@@ -14,7 +14,7 @@
     "confirmed": true
   },
   "style": "style.json",
-  "variant_notes": "M3A3 Bradley source OBJ (War Thunder extract), base vehicle. BUSK III kit deferred to a later task. Optics and headlights are destructible overlays (no isolated ammunition store, so no ammunition lid). Rear ramp, TOW deploy and gun elevation rigs are not yet set.",
+  "variant_notes": "M3A3 Bradley source OBJ (War Thunder extract), base vehicle. BUSK III kit in ArtSource/M3A3BradleyBUSK. Optics and headlights are destructible overlays (no isolated ammunition store, so no ammunition lid). Rear ramp, TOW deploy and gun elevation rigs are not yet set.",
   "blueprint_views": {},
   "parts": [
     {

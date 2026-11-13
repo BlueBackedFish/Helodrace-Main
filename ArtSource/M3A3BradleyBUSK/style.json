@@ -1,0 +1,116 @@
+{
+  "name": "m3a3_busk_ironfist_height_bands",
+  "description": "M3A3 Bradley: height-band paint (2026-11-13 user decision) - each near-planar surface takes one of 7 steps by its centre height per layer, walls one step darker; no highlights or smooth gradients.",
+  "tint": [
+    225,
+    213,
+    183
+  ],
+  "minimum": 25,
+  "maximum": 240,
+  "contact_step": 24,
+  "planes": {
+    "roof": 216,
+    "front_slope": 192,
+    "side_slope": 168,
+    "front_wall": 144,
+    "side_wall": 144,
+    "underside": 96
+  },
+  "roles": {
+    "paint": null,
+    "hatch": null,
+    "equipment": null,
+    "rubber": 40,
+    "track": 40,
+    "metal": 72,
+    "optics": 32,
+    "recess": 48
+  },
+  "render": {
+    "master": 1024,
+    "sizes": [
+      256,
+      512
+    ],
+    "hull_elevation": 64,
+    "turret_elevation": 90,
+    "padding": 0.12,
+    "hull_directions": [
+      "north",
+      "south",
+      "west"
+    ]
+  },
+  "boundary_lines": {
+    "width_256": 1,
+    "depth_step": 0.02,
+    "value": 56,
+    "layers": {
+      "hull_east": {
+        "depth_step": 0.06
+      }
+    },
+    "enabled": false
+  },
+  "height_paint": {
+    "ladder": [
+      216,
+      196,
+      179,
+      160,
+      145,
+      128,
+      106
+    ],
+    "plane_angle": 12,
+    "wall_steps": 1,
+    "layers": {
+      "hull": {
+        "thresholds": [
+          2.04,
+          1.78,
+          1.5,
+          1.2,
+          0.9,
+          0.65
+        ],
+        "ladder": [
+          236,
+          216,
+          196,
+          179,
+          160,
+          145,
+          128
+        ]
+      },
+      "turret": {
+        "thresholds": [
+          2.76,
+          2.66,
+          2.55,
+          2.42,
+          2.3,
+          2.18
+        ]
+      },
+      "barrel": {
+        "thresholds": [
+          2.76,
+          2.66,
+          2.55,
+          2.42,
+          2.3,
+          2.18
+        ]
+      }
+    }
+  },
+  "simplify": {
+    "weld": 1e-05,
+    "collapse_ratio": 1,
+    "min_faces": 200,
+    "planar_angle": 8
+  }
+}

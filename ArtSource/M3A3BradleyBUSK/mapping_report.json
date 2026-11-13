@@ -1,0 +1,46 @@
+{
+  "source_sha256": "511bee3226b59028107a798ec88f6eefd6281245989e4829ecf4552c77db781e",
+  "ring_seed": 200069,
+  "ring_radius": 0.6673679626494856,
+  "ring_residual": 0.013526809414106777,
+  "yaw_pivot": [
+    -0.188333,
+    0.226863,
+    2.01
+  ],
+  "omitted_faces_by_reason": {
+    "User-requested flat armour: remove separate shallow rivet / bolt heads; preserve the continuous backing plate and functional fittings": 53164,
+    "Sub-pixel rod/rail/wire (middle dimension < 3 cm, length > 12 cm): thinner than 1px at 256px, removed to reduce model noise (style section 3)": 637,
+    "BUSK III raises the headlamps; the kit's own lamps replace the WT ones (user decision 2026-11-14)": 6404
+  },
+  "source_faces": 236307,
+  "parts": 272,
+  "contacts": [],
+  "contact_levels": {},
+  "damage_layers": [
+    {
+      "id": "commanderViewer",
+      "layer": "turret",
+      "parts": [
+        "g0102",
+        "g0102_glass",
+        "g0102_handle_grip",
+        "g0102_handle_post"
+      ],
+      "label": "Commander's independent viewer (CIV)"
+    },
+    {
+      "id": "gunnerSight",
+      "layer": "turret",
+      "parts": [
+        "g0095",
+        "g0095_glass"
+      ],
+      "label": "Gunner's ISU sight head"
+    }
+  ],
+  "provisional_rigs": [
+    "GUN_ELEVATION",
+    "TURRET_HATCHES"
+  ]
+}

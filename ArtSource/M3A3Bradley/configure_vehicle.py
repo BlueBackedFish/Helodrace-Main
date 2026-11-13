@@ -1,4 +1,4 @@
-"""M3A3 Bradley rework on the common pipeline (base vehicle, BUSK deferred).
+"""M3A3 Bradley rework on the common pipeline (base vehicle; BUSK III + Iron Fist reuse it via configure(root, variant)).
 
 Height-band paint (style.json `height_paint`, 2026-11-13 user decision): no contact graph, highlight
 accents or smooth gradients. Polygon reduction via style `simplify` plus per-part collapse for curved
@@ -61,8 +61,33 @@ DAMAGE = [
 ]
 
 
-def configure():
-    profile = common.read_json(ROOT/"vehicle.json")
+def mirror_lamp(groups, parts, surface, extract, cKDTree):
+    ref = groups["ex_lantern_r_01"]
+    ref_inner = next(p for p in parts if p["id"] == ref["id"]+"_inner")["faces"]
+    ref_rest = [f for f in ref["faces"]
+                 if f not in {g for p in parts if p["source_group"] == ref["id"] and p["id"] != ref["id"] for g in p.get("faces", [])}]
+    pool = list(ref_inner)+ref_rest
+    tree = cKDTree([surface(f)[1] for f in pool])
+    inner_set = set(ref_inner)
+    group = groups["ex_lantern_l_01"]
+    taken = {f for p in parts if p["source_group"] == group["id"] and p["id"] != group["id"] for f in p.get("faces", [])}
+    other = [f for f in group["faces"] if f not in taken]
+    mirrored = np.array([surface(f)[1]*np.array([-1, 1, 1]) for f in other])
+    distance, nearest = tree.query(mirrored)
+    # Faces with an exact mirror twin copy its class; the extra blackout lamp has none, so it is
+    # inner when it sits inside the reference lamp's inner bounding box.
+    box = np.array([surface(f)[1] for f in ref_inner])
+    lo, hi = box.min(0)-.01, box.max(0)+.01
+    inner = [f for f, d, k, c in zip(other, distance, nearest, mirrored)
+             if (pool[k] in inner_set if d < .005 else bool(np.all((c >= lo) & (c <= hi))))]
+    extract(group, "inner", inner, height_steps=0)
+
+
+def configure(root=ROOT, variant=None):
+    """Write <root>/vehicle.json. `variant` (M3A3BradleyBUSK) adds kit groups on the same WT faces:
+    turret_groups, keep_antennas, omit {group: reason}, part_hook(name, part), post(ctx), damage, notes."""
+    variant = variant or {}
+    profile = common.read_json(root/"vehicle.json")
     source = profile["sources"]["obj"]
     if common.sha256(source["path"]) != source["sha256"]:
         raise ValueError("Source changed; remap the M3A3 instead of reusing face selections")
@@ -97,6 +122,7 @@ def configure():
 
     turret_groups = {"bone_turret", "roll_01", "roll_02", "ex_decor_02", "ex_decor_03", "hatch_02", "hatch_03",
                      "ex_armor_03", "bone_commander_sight_v", "antenna_01", "antenna_02", "turret_inside"} | TOW
+    turret_groups |= set(variant.get("turret_groups", ()))
     barrel_groups = {"bone_gun", "gun_barrel", "mg_twin", "ex_decor_01"}
     turret_planes = {"roof": 192, "front_slope": 144, "side_slope": 120, "front_wall": 96, "side_wall": 96, "underside": 72}
     for group in model["groups"]:
@@ -108,8 +134,13 @@ def configure():
         if layer == "turret":
             part["planes"] = dict(turret_planes)
         skirt = re.fullmatch(r"ex_armor_[lr]_0\d", name)
-        if name.startswith("antenna_"):
-            omit(part, WHIP_REASON)
+        if name in variant.get("omit", {}):
+            omit(part, variant["omit"][name])
+        elif name.startswith("antenna_"):
+            if variant.get("keep_antennas"):
+                part.update(role="metal", mode="flat", top=88)  # restored whips: dark grey
+            else:
+                omit(part, WHIP_REASON)
         elif name == "turret_inside":
             part.update(role="recess", mode="flat", top=48)
         elif skirt:
@@ -155,6 +186,8 @@ def configure():
             part.update(mode="two_tone", top=192 if layer == "hull" else 168, side=144)
         if name.startswith(CURVED_PREFIXES):
             part["simplify"] = dict(CURVED_SIMPLIFY)
+        if "part_hook" in variant and part.get("action") != "omit":
+            variant["part_hook"](name, part)
         parts.append(part)
 
         if part.get("action") == "omit":
@@ -232,7 +265,8 @@ def configure():
     # Headlamps: the two largest front-projected shells (guard, base) keep the brighter housing
     # step; lamp bodies, bezels and back plate inside them sit one step darker (height_steps 0).
     # Shells reaching outside the guard (the cable) stay with the housing.
-    for name in ("ex_lantern_r_01",):
+    wt_lamps = not {"ex_lantern_l_01", "ex_lantern_r_01"} & set(variant.get("omit", {}))
+    for name in ("ex_lantern_r_01",) if wt_lamps else ():
         group = groups[name]
         taken = {f for p in parts if p["source_group"] == group["id"] and p["id"] != group["id"] for f in p.get("faces", [])}
         shells = []
@@ -246,25 +280,8 @@ def configure():
         extract(group, "inner", inner, height_steps=0)
     # The left lamp's shells split differently; mirror the right classification face by face.
     from scipy.spatial import cKDTree
-    ref = groups["ex_lantern_r_01"]
-    ref_inner = next(p for p in parts if p["id"] == ref["id"]+"_inner")["faces"]
-    ref_rest = [f for f in ref["faces"]
-                 if f not in {g for p in parts if p["source_group"] == ref["id"] and p["id"] != ref["id"] for g in p.get("faces", [])}]
-    pool = list(ref_inner)+ref_rest
-    tree = cKDTree([surface(f)[1] for f in pool])
-    inner_set = set(ref_inner)
-    group = groups["ex_lantern_l_01"]
-    taken = {f for p in parts if p["source_group"] == group["id"] and p["id"] != group["id"] for f in p.get("faces", [])}
-    other = [f for f in group["faces"] if f not in taken]
-    mirrored = np.array([surface(f)[1]*np.array([-1, 1, 1]) for f in other])
-    distance, nearest = tree.query(mirrored)
-    # Faces with an exact mirror twin copy its class; the extra blackout lamp has none, so it is
-    # inner when it sits inside the reference lamp's inner bounding box.
-    box = np.array([surface(f)[1] for f in ref_inner])
-    lo, hi = box.min(0)-.01, box.max(0)+.01
-    inner = [f for f, d, k, c in zip(other, distance, nearest, mirrored)
-             if (pool[k] in inner_set if d < .005 else bool(np.all((c >= lo) & (c <= hi))))]
-    extract(group, "inner", inner, height_steps=0)
+    if wt_lamps:
+        mirror_lamp(groups, parts, surface, extract, cKDTree)
     # Commander's viewer roof handles: grips and posts Flat Dark Earth. Its round base plate
     # sits a half step below the viewer head so the two heights read apart.
     take("ex_armor_03", [207399], "base_plate", height_steps=.5)
@@ -299,6 +316,10 @@ def configure():
             extract(group, f"handle_grip_{min(comp)}", grip, inflate=.01)
     # Right-side engine louvre above the skirts: one mid value instead of height bands.
     take("@root", [493], "side_louvre", role="paint", mode="flat", fixed=179)
+
+    if "post" in variant:
+        variant["post"](dict(model=model, vertices=vertices, groups=groups, parts=parts, surface=surface,
+                             extract=extract, take=take))
 
     # Turret yaw axis: flattest round shell of the turret group, anchored on the hull roof.
     hull = groups["@root"]
@@ -340,19 +361,20 @@ def configure():
         {"id": "TURRET_HATCHES", "parent": "TURRET_YAW", "pivot": pivot, "axis": "z", "parts": sorted(turret_hatches),
          "confirmed": False, "animate": False, "evidence": "Hatches follow the turret; hinge axes not verified"}]
     damage_layers = []
-    for key, layer, names, label in DAMAGE:
+    for key, layer, names, label in variant.get("damage", DAMAGE):
         ids = [p["id"] for p in kept if p["source_group"] in {groups[n]["id"] for n in names}]
         damage_layers.append({"id": key, "layer": layer, "parts": ids, "label": label})
     profile.update(axes=axes, parts=parts, rigs=rigs, contacts=contacts, damage_layers=damage_layers,
-                   variant_notes=("M3A3 Bradley source OBJ (War Thunder extract), base vehicle. BUSK III kit deferred to a "
-                                  "later task. Optics and headlights are destructible overlays (no isolated ammunition store, so no ammunition lid). "
-                                  "Rear ramp, TOW deploy and gun elevation rigs are not yet set."))
+                   variant_notes=variant.get("notes", (
+                       "M3A3 Bradley source OBJ (War Thunder extract), base vehicle. BUSK III kit in ArtSource/M3A3BradleyBUSK. "
+                       "Optics and headlights are destructible overlays (no isolated ammunition store, so no ammunition lid). "
+                       "Rear ramp, TOW deploy and gun elevation rigs are not yet set.")))
     profile["review"] = {"blueprint": False, "style_reference": False, "native_size": False, "geometry": False, "game": False}
     profile["style_references"] = {"rimthunder": "C:/Program Files (x86)/Steam/steamapps/workshop/content/294100/3724793908/Textures/Vehicles/M2A3"}
     common.partition(model, profile)
-    levels = common.paint_levels(profile, common.read_json(ROOT/"style.json"))
-    common.write_json(ROOT/"vehicle.json", profile)
-    common.write_json(ROOT/"mapping_report.json", {
+    levels = common.paint_levels(profile, common.read_json(root/"style.json"))
+    common.write_json(root/"vehicle.json", profile)
+    common.write_json(root/"mapping_report.json", {
         "source_sha256": source["sha256"], "ring_seed": seed, "ring_radius": radius, "ring_residual": residual,
         "yaw_pivot": pivot, "omitted_faces_by_reason": dict(omissions), "source_faces": len(model["faces"]),
         "parts": len(parts), "contacts": contacts, "contact_levels": {c["upper"]: levels[c["upper"]] for c in contacts},

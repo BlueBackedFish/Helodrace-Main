@@ -1,0 +1,51 @@
+# M3A3 Bradley BUSK III + Iron Fist — 두 모델 합치기
+
+새로 모델링하지 않고 두 모델을 합쳤다. 바탕은 `ArtSource/M3A3Bradley`와 같은 War Thunder M3A3 OBJ다. 여기에 Broken Arrow M3 라인업(`.texture/ref/m3a2-m3a3-cfv-all-versions-broken-arrow/source/M3_CFV_Lineup.zip`)에서 잘라낸 킷만 붙였다.
+
+| 새 그룹 | 가져온 곳 | 레이어 |
+|---|---|---|
+| `kit_busk_hull` | #7 Iron Fist `Brat2` 1번째(차체 BRAT 타일, 높인 전조등) | 차체 |
+| `kit_busk_turret` | #7 Iron Fist `Brat2` 2번째(차장 관측장비 보호 링) | 포탑 |
+| `kit_ironfist` | #7 Iron Fist `APS`(발사기·센서) | 포탑 |
+| `kit_busk3_box` | #6 BUSK III `Box`(포탑 수납함·안테나 마스트) | 포탑 |
+
+위장망 면(`US_M3BradleyNetCamo*` 재질)은 BUSK 장비가 아니므로 뺐다.
+
+## 사용자 결정 (2026-11-14)
+
+- 바탕은 WT M3A3로 하고 킷만 이식한다. M3A3의 높이 채색과 세부 예외를 그대로 재사용한다.
+- 7번(BUSK III + Iron Fist)을 쓰고, 7번에 없는 6번의 포탑 수납함을 더한다.
+- WT 전조등은 제거한다. 킷의 높인 전조등이 그 역할을 한다.
+- WT 스커트와 측면 덧대는 유지한다. 라인업 BUSK 모델도 타일 밑에 스커트가 있다(`analysis/skirt_compare.png`).
+- WT 채찍 안테나를 복구해 어두운 회색으로 칠한다. 6번 수납함의 마스트도 유지한다.
+
+## 정렬 (`kit_alignment.json`, `align/`)
+
+1. 라인업 #7 차체를 WT `@root`에 맞췄다. PCA로 방향을 잡고, 유사 변환 ICP(점의 70%만 사용)를 적용했다.
+2. 바퀴 부분만으로 다시 맞췄다(배율 1.011, 바퀴 중앙값 오차 3.6 cm).
+3. 랜드마크로 보정했다. 두 모델의 비율이 달라서, 바퀴에 맞추면 라인업 차체가 15 cm 앞, 10 cm 위, 4 cm 넓게 놓인다. 그래서 옆벽 기준 X 배율(0.975), 앞·뒤 평균 Y, 지붕 Z를 맞췄다.
+4. 포탑 킷은 라인업 #7 포탑을 WT `bone_turret`에 따로 맞췄다(방향·배율·이동, 중앙값 6 cm).
+
+`align/*.py`는 정렬에 쓴 기록용 스크립트다. 라인업 OBJ를 압축 해제한 경로를 받는다. 결과 행렬은 `kit_alignment.json`에 고정했다.
+
+## 재생성
+
+저장소 루트에서 실행한다. 합친 OBJ는 원본 두 자산의 파생물이라 저장소 밖(`.texture/derived/`)에 쓴다.
+
+```powershell
+python ArtSource/M3A3BradleyBUSK/merge_kit.py
+python ArtSource/M3A3BradleyBUSK/configure_vehicle.py
+python ArtSource/VehiclePipeline/pipeline.py build ArtSource/M3A3BradleyBUSK/vehicle.json
+python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/vehicle.json
+```
+
+`merge_kit.py`가 출력한 SHA256이 바뀌면 `vehicle.json`의 `sources.obj.sha256`도 갱신한다. WT 면은 맨 앞에 그대로 복사되므로 M3A3의 seed 면 번호는 유효하다.
+
+## 상태
+
+- 1차 초안: 렌더 면 51,172. 킷은 아직 기본 높이 채색만 적용했다.
+- 남은 것:
+  - 킷 전조등 파괴 레이어
+  - 킷 세부 색(Iron Fist 발사기, BRAT 타일 경계 등)
+  - 포탑 링·수납함과 WT 부품의 간섭 검수
+  - 게임 내 확인
