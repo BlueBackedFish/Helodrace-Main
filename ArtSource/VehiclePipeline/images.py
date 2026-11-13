@@ -315,14 +315,15 @@ def segment_atlases(root, render):
     for name, by_key in layers.get("segment_depths", {}).items():
         for key, depths in by_key.items():
             spec = specs[key]
-            files = [root/f"{name}__{key}__seg{i:03d}.png" for i in range(1, len(spec["parts"])+1)]
+            groups = [[p] for p in spec["parts"]] if spec["segments"] is True else spec["segments"]
+            files = [root/f"{name}__{key}__seg{i:03d}.png" for i in range(1, len(groups)+1)]
             if not all(f.exists() for f in files):
                 continue  # postprocess re-run after packing: atlases already written
             temporary += files
             sources = [Image.open(f).convert("RGBA") for f in files]
             for size in [render["master"], *render["sizes"]]:
                 sprites = []
-                for i, (pid, image) in enumerate(zip(spec["parts"], sources), start=1):
+                for i, (pid, image) in enumerate(zip(groups, sources), start=1):
                     scaled = image if size == image.width else resize_linear(image, size)
                     box = scaled.getchannel("A").getbbox()
                     if box:
@@ -337,15 +338,15 @@ def segment_atlases(root, render):
                 entries = []
                 for i, pid, box, sprite, (ax, ay) in sorted(rects):
                     atlas.paste(sprite, (ax, ay))
-                    entries.append({"index": i, "part": pid, "atlas": [ax, ay, sprite.width, sprite.height],
-                                    "canvas": [box[0], box[1]], "depth": depths[pid]})
+                    entries.append({"index": i, "parts": pid, "atlas": [ax, ay, sprite.width, sprite.height],
+                                    "canvas": [box[0], box[1]], "depth": depths[str(i)]})
                 directory = root if size == render["master"] else root/str(size)
                 directory.mkdir(exist_ok=True)
                 atlas.save(directory/f"{name}__{key}_atlas.png")
                 write_json(directory/f"{name}__{key}_atlas.json", {
                     "view": name, "layer": spec["layer"], "canvas": [size, size], "draw_order": "larger depth is farther from the camera: draw in descending depth",
                     "segments": entries})
-            result.setdefault(name, {})[key] = len(spec["parts"])
+            result.setdefault(name, {})[key] = len(groups)
     for f in temporary:
         f.unlink()
     return result

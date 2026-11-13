@@ -317,6 +317,26 @@ def configure(root=ROOT, variant=None):
     # Right-side engine louvre above the skirts: one mid value instead of height bands.
     take("@root", [493], "side_louvre", role="paint", mode="flat", fixed=179)
 
+    # Rear ramp: static in the source @root; cut out by connectivity with the ReferenceFit rule
+    # (behind y 2.50, inside |x| 0.90, below the roof, not the tall thin door jambs).
+    group = groups["@root"]
+    taken = {f for p in parts if p["source_group"] == group["id"] and p["id"] != group["id"] for f in p.get("faces", [])}
+    ramp = []
+    for comp in common.components(model, [f for f in group["faces"] if f not in taken], 1e-6):
+        co = vertices[[v for f in comp for v in model["faces"][f]["vertices"]]]
+        lo, hi = co.min(0), co.max(0)
+        if lo[1] > 2.50 and lo[0] > -.90 and hi[0] < .90 and hi[2] < 1.998 and not (hi[0]-lo[0] < .10 and hi[2]-lo[2] > .5):
+            ramp += comp
+    extract(group, "rear_ramp", ramp)
+    # TOW launcher: the fixed bracket (shells holding source faces 0 and 24 of roll_05) stays on
+    # the turret; the rest swings out on TOW_DEPLOY (EmissionTrial/TOWDeploy fit).
+    group = groups["roll_05"]
+    taken = {f for p in parts if p["source_group"] == group["id"] and p["id"] != group["id"] for f in p.get("faces", [])}
+    seeds = {group["faces"][0], group["faces"][24]}
+    bracket = [f for comp in common.components(model, [f for f in group["faces"] if f not in taken], 1e-6)
+               if seeds & set(comp) for f in comp]
+    extract(group, "tow_bracket", bracket)
+
     if "post" in variant:
         variant["post"](dict(model=model, vertices=vertices, groups=groups, parts=parts, surface=surface,
                              extract=extract, take=take))
@@ -350,16 +370,29 @@ def configure(root=ROOT, variant=None):
 
     kept = [p for p in parts if p.get("action") != "omit"]
     turret_hatches = {p["id"] for p in kept if p["source_group"] in {groups["hatch_02"]["id"], groups["hatch_03"]["id"]}}
+    # Game states (roof / ramp open, TOW deployed): pivots from the earlier M2A3Bradley/TextureExport
+    # and TOWDeploy fits on this same OBJ, shifted from ReferenceFit space (z + 0.012) to canonical.
+    roof_hatch = [p["id"] for p in kept if p["source_group"] == groups["hatch_05"]["id"]]
+    rear_ramp = [p["id"] for p in kept if p["id"] in {groups["@root"]["id"]+"_rear_ramp", groups["@root"]["id"]+"_ramp_cables"}
+                 or p["source_group"] == groups["hatch_04"]["id"]]
+    tow_moving = [p["id"] for p in kept if p["source_group"] == groups["roll_05"]["id"] and not p["id"].endswith("_tow_bracket")]
     rigs = [
         {"id": "TURRET_YAW", "usage": "turret_yaw", "pivot": pivot, "axis": "z",
-         "parts": [p["id"] for p in kept if p["layer"] == "turret" and p["id"] not in turret_hatches],
+         "parts": [p["id"] for p in kept if p["layer"] == "turret" and p["id"] not in turret_hatches and p["id"] not in tow_moving],
          "confirmed": True, "animate": True, "angle": 35,
          "evidence": f"Turret basket floor circle seed {seed}; fitted radius {radius:.6f}, residual {residual:.6f}; anchor Z = hull roof"},
         {"id": "GUN_ELEVATION", "parent": "TURRET_YAW", "pivot": [-.25, -.6, 2.45], "axis": "x",
          "parts": [p["id"] for p in kept if p["layer"] == "barrel"], "confirmed": False, "animate": False,
          "evidence": "Provisional M242 trunnion; not verified"},
         {"id": "TURRET_HATCHES", "parent": "TURRET_YAW", "pivot": pivot, "axis": "z", "parts": sorted(turret_hatches),
-         "confirmed": False, "animate": False, "evidence": "Hatches follow the turret; hinge axes not verified"}]
+         "confirmed": False, "animate": False, "evidence": "Hatches follow the turret; hinge axes not verified"},
+        {"id": "ROOF_HATCH", "pivot": [0, 2.5, 2.048], "axis": "x", "parts": roof_hatch, "confirmed": True, "animate": False,
+         "open_degrees": -100, "evidence": "TextureExport roof_hatch: source rear hinge location, -100 deg game-art opening"},
+        {"id": "REAR_RAMP", "pivot": [0, 2.64, .578], "axis": "x", "parts": rear_ramp, "confirmed": True, "animate": False,
+         "open_degrees": -100, "evidence": "ReferenceFit REAR_RAMP_HINGE; personnel door rides closed on the ramp"},
+        {"id": "TOW_DEPLOY", "parent": "TURRET_YAW", "pivot": [.8184, -.0756, 2.727], "axis": "y", "parts": tow_moving,
+         "confirmed": True, "animate": False, "open_degrees": -90,
+         "evidence": "EmissionTrial/TOWDeploy pivot on the upper inboard launcher edge; bracket stays fixed"}]
     damage_layers = []
     for key, layer, names, label in variant.get("damage", DAMAGE):
         ids = [p["id"] for p in kept if p["source_group"] in {groups[n]["id"] for n in names}]
@@ -368,10 +401,17 @@ def configure(root=ROOT, variant=None):
     for key, layer, pairs, label, *extra in [*variant.get("damage_parts", ()), *(late() if late else ())]:
         # variant overlays built from extracted parts, given as (source group name, extract label);
         # part order follows `pairs` (segment index order for segmented layers)
-        order = [groups[g]["id"]+"_"+l for g, l in pairs]
+        # label None = the group's own base part; extra may hold "segments" as lists of such pairs
+        def pid(g, l):
+            return groups[g]["id"]+("_"+l if l else "")
         present = {p["id"] for p in kept}
-        damage_layers.append({"id": key, "layer": layer, "parts": [pid for pid in order if pid in present],
-                              "label": label, **(extra[0] if extra else {})})
+        spec = {"id": key, "layer": layer, "parts": [pid(g, l) for g, l in pairs if pid(g, l) in present], "label": label}
+        if extra:
+            spec.update(extra[0])
+            if isinstance(spec.get("segments"), list):
+                spec["segments"] = [[pid(g, l) for g, l in seg if pid(g, l) in present] for seg in spec["segments"]]
+                spec["segments"] = [seg for seg in spec["segments"] if seg]
+        damage_layers.append(spec)
     profile.update(axes=axes, parts=parts, rigs=rigs, contacts=contacts, damage_layers=damage_layers,
                    variant_notes=variant.get("notes", (
                        "M3A3 Bradley source OBJ (War Thunder extract), base vehicle. BUSK III kit in ArtSource/M3A3BradleyBUSK. "

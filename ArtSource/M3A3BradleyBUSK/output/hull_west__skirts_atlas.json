@@ -1,0 +1,167 @@
+{
+  "view": "hull_west",
+  "layer": "hull",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "draw_order": "larger depth is farther from the camera: draw in descending depth",
+  "segments": [
+    {
+      "index": 1,
+      "parts": [
+        "g0024",
+        "g0024_handle_feet_111316",
+        "g0024_handle_grip_111316",
+        "g0024_handle_feet_111268",
+        "g0024_handle_grip_111268"
+      ],
+      "atlas": [
+        97,
+        1,
+        111,
+        37
+      ],
+      "canvas": [
+        95,
+        687
+      ],
+      "depth": 27.040234
+    },
+    {
+      "index": 2,
+      "parts": [
+        "g0025",
+        "g0025_handle_feet_112478",
+        "g0025_handle_grip_112478"
+      ],
+      "atlas": [
+        209,
+        1,
+        97,
+        29
+      ],
+      "canvas": [
+        204,
+        685
+      ],
+      "depth": 26.939432
+    },
+    {
+      "index": 3,
+      "parts": [
+        "g0026",
+        "g0026_handle_feet_113386",
+        "g0026_handle_grip_113386"
+      ],
+      "atlas": [
+        307,
+        1,
+        98,
+        29
+      ],
+      "canvas": [
+        299,
+        685
+      ],
+      "depth": 26.939383
+    },
+    {
+      "index": 4,
+      "parts": [
+        "g0027",
+        "g0027_handle_feet_113910",
+        "g0027_handle_grip_113910"
+      ],
+      "atlas": [
+        406,
+        1,
+        98,
+        29
+      ],
+      "canvas": [
+        395,
+        685
+      ],
+      "depth": 26.939383
+    },
+    {
+      "index": 5,
+      "parts": [
+        "g0028",
+        "g0028_handle_feet_114414",
+        "g0028_handle_grip_114414"
+      ],
+      "atlas": [
+        603,
+        1,
+        97,
+        28
+      ],
+      "canvas": [
+        491,
+        685
+      ],
+      "depth": 26.939283
+    },
+    {
+      "index": 6,
+      "parts": [
+        "g0029",
+        "g0029_handle_feet_115302",
+        "g0029_handle_grip_115302"
+      ],
+      "atlas": [
+        505,
+        1,
+        97,
+        29
+      ],
+      "canvas": [
+        587,
+        685
+      ],
+      "depth": 26.939384
+    },
+    {
+      "index": 7,
+      "parts": [
+        "g0001",
+        "g0001_handle_feet_80921",
+        "g0001_handle_grip_80921",
+        "g0001_handle_feet_80977",
+        "g0001_handle_grip_80977"
+      ],
+      "atlas": [
+        1,
+        1,
+        95,
+        40
+      ],
+      "canvas": [
+        682,
+        685
+      ],
+      "depth": 27.037027
+    },
+    {
+      "index": 8,
+      "parts": [
+        "g0031",
+        "g0031_handle_feet_117088",
+        "g0031_handle_grip_117088"
+      ],
+      "atlas": [
+        701,
+        1,
+        5,
+        4
+      ],
+      "canvas": [
+        95,
+        351
+      ],
+      "depth": 28.400667
+    }
+  ]
+}

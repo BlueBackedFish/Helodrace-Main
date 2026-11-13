@@ -20,3 +20,6 @@
 /Source/HelodraceFacial/bin/
 /.temp/
 *.blend1
+
+# Posed state builds (ArtSource/VehiclePipeline/render_states.py): regenerable, large
+ArtSource/*/states/

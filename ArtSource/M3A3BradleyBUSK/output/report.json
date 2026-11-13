@@ -17,18 +17,18 @@
       "sha256": "511bee3226b59028107a798ec88f6eefd6281245989e4829ecf4552c77db781e"
     }
   },
-  "profile_sha256": "214a132545bb8ceb29834b01034986627dc2f08b880579b303cb9006195ee437",
-  "style_sha256": "fce7af4dccf358de218de839dee9618f1332e80687e88d34417a60f88639b0d7",
+  "profile_sha256": "9dc18e41eba9b1d40c405b41a746e594627d3695fb4ad0e3a8996344f474cd1c",
+  "style_sha256": "7b4bf2deacddbafab34372eb0f0cd83aa3db938f2b45e57d762400a29e160ce3",
   "source_faces": 236307,
   "preserved_faces": 17,
-  "explicitly_omitted_faces": 60529,
-  "box_replaced_faces": 175761,
+  "explicitly_omitted_faces": 55361,
+  "box_replaced_faces": 180929,
   "boxes": [],
   "simplified_parts": [
     {
       "part": "g0000",
-      "source_faces": 52857,
-      "faces": 18318,
+      "source_faces": 48372,
+      "faces": 16706,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -359,6 +359,24 @@
       "shell_shrink": 1
     },
     {
+      "part": "g0037",
+      "source_faces": 1506,
+      "faces": 325,
+      "collapse_ratio": 0.3,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0037_headlamp_lens",
+      "source_faces": 186,
+      "faces": 120,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
       "part": "g0038",
       "source_faces": 260,
       "faces": 76,
@@ -381,6 +399,24 @@
       "source_faces": 1518,
       "faces": 308,
       "collapse_ratio": 0.3,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0041",
+      "source_faces": 1268,
+      "faces": 250,
+      "collapse_ratio": 0.3,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0041_headlamp_lens",
+      "source_faces": 186,
+      "faces": 120,
+      "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
       "shell_shrink": 1
@@ -864,8 +900,8 @@
     },
     {
       "part": "g0093",
-      "source_faces": 3500,
-      "faces": 609,
+      "source_faces": 3392,
+      "faces": 586,
       "collapse_ratio": 0.3,
       "planar_angle": 8,
       "inflate": 0,
@@ -1127,6 +1163,24 @@
       "part": "g0085_hatch_03_hinge_axis",
       "source_faces": 44,
       "faces": 14,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0041_inner",
+      "source_faces": 914,
+      "faces": 383,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0037_inner",
+      "source_faces": 1108,
+      "faces": 472,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -1556,13 +1610,31 @@
       "shell_shrink": 1
     },
     {
+      "part": "g0000_rear_ramp",
+      "source_faces": 4485,
+      "faces": 1611,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0093_tow_bracket",
+      "source_faces": 108,
+      "faces": 36,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
       "part": "g0111_brat_001",
       "source_faces": 8,
       "faces": 5,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_002",
@@ -1571,7 +1643,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_003",
@@ -1580,7 +1652,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_004",
@@ -1589,7 +1661,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_005",
@@ -1598,7 +1670,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_006",
@@ -1607,7 +1679,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_007",
@@ -1616,7 +1688,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_008",
@@ -1625,7 +1697,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_009",
@@ -1634,7 +1706,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_010",
@@ -1643,7 +1715,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_011",
@@ -1652,7 +1724,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_012",
@@ -1661,7 +1733,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_013",
@@ -1670,7 +1742,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_014",
@@ -1679,7 +1751,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_015",
@@ -1688,7 +1760,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_016",
@@ -1697,7 +1769,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_017",
@@ -1706,7 +1778,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_018",
@@ -1715,7 +1787,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_019",
@@ -1724,7 +1796,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_020",
@@ -1733,7 +1805,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_021",
@@ -1742,7 +1814,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_022",
@@ -1751,7 +1823,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_023",
@@ -1760,7 +1832,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_024",
@@ -1769,7 +1841,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_025",
@@ -1778,7 +1850,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_026",
@@ -1787,7 +1859,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_027",
@@ -1796,7 +1868,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_028",
@@ -1805,7 +1877,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_029",
@@ -1814,7 +1886,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_030",
@@ -1823,7 +1895,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_031",
@@ -1832,7 +1904,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_032",
@@ -1841,7 +1913,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_033",
@@ -1850,7 +1922,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_034",
@@ -1859,7 +1931,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_035",
@@ -1868,7 +1940,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_036",
@@ -1877,7 +1949,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_037",
@@ -1886,7 +1958,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_038",
@@ -1895,7 +1967,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_039",
@@ -1904,7 +1976,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_040",
@@ -1913,7 +1985,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_041",
@@ -1922,7 +1994,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_042",
@@ -1931,7 +2003,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_043",
@@ -1940,7 +2012,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_044",
@@ -1949,7 +2021,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_045",
@@ -1958,7 +2030,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_046",
@@ -1967,7 +2039,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_047",
@@ -1976,7 +2048,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_048",
@@ -1985,7 +2057,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_049",
@@ -1994,7 +2066,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_050",
@@ -2003,7 +2075,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_051",
@@ -2012,7 +2084,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_052",
@@ -2021,7 +2093,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_053",
@@ -2030,7 +2102,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_054",
@@ -2039,7 +2111,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_055",
@@ -2048,7 +2120,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_056",
@@ -2057,7 +2129,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_057",
@@ -2066,7 +2138,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_058",
@@ -2075,7 +2147,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_059",
@@ -2084,7 +2156,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_060",
@@ -2093,7 +2165,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_061",
@@ -2102,7 +2174,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_062",
@@ -2111,7 +2183,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_063",
@@ -2120,7 +2192,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_064",
@@ -2129,7 +2201,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_065",
@@ -2138,7 +2210,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_066",
@@ -2147,7 +2219,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_067",
@@ -2156,7 +2228,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_068",
@@ -2165,7 +2237,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_069",
@@ -2174,7 +2246,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_070",
@@ -2183,7 +2255,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_071",
@@ -2192,7 +2264,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_072",
@@ -2201,7 +2273,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_073",
@@ -2210,7 +2282,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_074",
@@ -2219,7 +2291,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_075",
@@ -2228,7 +2300,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_076",
@@ -2237,7 +2309,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_077",
@@ -2246,7 +2318,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_078",
@@ -2255,7 +2327,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_079",
@@ -2264,7 +2336,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_080",
@@ -2273,7 +2345,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_081",
@@ -2282,7 +2354,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_082",
@@ -2291,7 +2363,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_083",
@@ -2300,7 +2372,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_084",
@@ -2309,7 +2381,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_085",
@@ -2318,7 +2390,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_086",
@@ -2327,7 +2399,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_087",
@@ -2336,7 +2408,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_088",
@@ -2345,7 +2417,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_089",
@@ -2354,7 +2426,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_090",
@@ -2363,7 +2435,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_091",
@@ -2372,7 +2444,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_092",
@@ -2381,7 +2453,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_093",
@@ -2390,7 +2462,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_094",
@@ -2399,7 +2471,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_095",
@@ -2408,7 +2480,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_brat_096",
@@ -2417,7 +2489,7 @@
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
-      "shell_shrink": 0.88
+      "shell_shrink": 1
     },
     {
       "part": "g0111_rail",
@@ -2492,7 +2564,7 @@
       "shell_shrink": 1
     }
   ],
-  "rendered_faces": 51086,
+  "rendered_faces": 52768,
   "imported_models": {
     "specs": [],
     "objects": [],
@@ -2504,21 +2576,21 @@
   "source_coordinates_preserved": true,
   "unlit_glb": true,
   "glb_animation_count": 1,
-  "mesh_count": 276,
+  "mesh_count": 284,
   "paint": {
     "g0000": {
       "top": 216,
       "luminances": {
-        "216": 4204,
-        "196": 3045,
-        "179": 2524,
-        "160": 2915,
-        "236": 1207,
-        "145": 1862,
-        "128": 2561
+        "216": 4120,
+        "196": 2926,
+        "179": 2350,
+        "160": 2582,
+        "128": 2097,
+        "145": 1426,
+        "236": 1205
       },
       "smooth": null,
-      "area": 245.36021367884604,
+      "area": 235.89958364304692,
       "upward_min_max": [
         128,
         236
@@ -2527,7 +2599,7 @@
         128,
         236
       ],
-      "source_faces": 52857
+      "source_faces": 48372
     },
     "g0000_grille_00": {
       "top": 96,
@@ -3229,6 +3301,42 @@
       ],
       "source_faces": 48
     },
+    "g0037": {
+      "top": 216,
+      "luminances": {
+        "179": 66,
+        "196": 175,
+        "216": 84
+      },
+      "smooth": null,
+      "area": 0.49436080524901627,
+      "upward_min_max": [
+        196,
+        216
+      ],
+      "wall_min_max": [
+        179,
+        216
+      ],
+      "source_faces": 1506
+    },
+    "g0037_headlamp_lens": {
+      "top": 192,
+      "luminances": {
+        "192": 120
+      },
+      "smooth": null,
+      "area": 0.025501418154817657,
+      "upward_min_max": [
+        192,
+        192
+      ],
+      "wall_min_max": [
+        192,
+        192
+      ],
+      "source_faces": 186
+    },
     "g0038": {
       "top": 192,
       "luminances": {
@@ -3285,6 +3393,42 @@
         236
       ],
       "source_faces": 1518
+    },
+    "g0041": {
+      "top": 216,
+      "luminances": {
+        "179": 72,
+        "196": 126,
+        "216": 52
+      },
+      "smooth": null,
+      "area": 0.6891062227969087,
+      "upward_min_max": [
+        196,
+        216
+      ],
+      "wall_min_max": [
+        179,
+        216
+      ],
+      "source_faces": 1268
+    },
+    "g0041_headlamp_lens": {
+      "top": 192,
+      "luminances": {
+        "192": 120
+      },
+      "smooth": null,
+      "area": 0.025473400313785532,
+      "upward_min_max": [
+        192,
+        192
+      ],
+      "wall_min_max": [
+        192,
+        192
+      ],
+      "source_faces": 186
     },
     "g0042": {
       "top": 192,
@@ -4223,16 +4367,16 @@
     "g0093": {
       "top": 216,
       "luminances": {
-        "145": 123,
-        "128": 122,
-        "196": 62,
-        "106": 79,
-        "160": 180,
+        "145": 121,
+        "128": 109,
+        "196": 63,
+        "160": 182,
+        "106": 68,
         "179": 41,
         "216": 2
       },
       "smooth": null,
-      "area": 10.069342797386525,
+      "area": 10.055967104035517,
       "upward_min_max": [
         106,
         216
@@ -4241,7 +4385,7 @@
         106,
         196
       ],
-      "source_faces": 3500
+      "source_faces": 3392
     },
     "g0094": {
       "top": 216,
@@ -4767,6 +4911,44 @@
         88
       ],
       "source_faces": 44
+    },
+    "g0041_inner": {
+      "top": 216,
+      "luminances": {
+        "179": 156,
+        "196": 213,
+        "160": 14
+      },
+      "smooth": null,
+      "area": 0.18644579539068218,
+      "upward_min_max": [
+        179,
+        196
+      ],
+      "wall_min_max": [
+        160,
+        196
+      ],
+      "source_faces": 914
+    },
+    "g0037_inner": {
+      "top": 216,
+      "luminances": {
+        "196": 191,
+        "179": 243,
+        "160": 38
+      },
+      "smooth": null,
+      "area": 0.4610671987720707,
+      "upward_min_max": [
+        179,
+        196
+      ],
+      "wall_min_max": [
+        160,
+        196
+      ],
+      "source_faces": 1108
     },
     "g0101_base_plate": {
       "top": 192,
@@ -5583,6 +5765,46 @@
       ],
       "source_faces": 58
     },
+    "g0000_rear_ramp": {
+      "top": 216,
+      "luminances": {
+        "128": 465,
+        "145": 432,
+        "216": 87,
+        "179": 174,
+        "196": 117,
+        "160": 336
+      },
+      "smooth": null,
+      "area": 9.460623936058255,
+      "upward_min_max": [
+        128,
+        216
+      ],
+      "wall_min_max": [
+        128,
+        216
+      ],
+      "source_faces": 4485
+    },
+    "g0093_tow_bracket": {
+      "top": 216,
+      "luminances": {
+        "128": 28,
+        "106": 8
+      },
+      "smooth": null,
+      "area": 0.011615433641509298,
+      "upward_min_max": [
+        128,
+        128
+      ],
+      "wall_min_max": [
+        106,
+        128
+      ],
+      "source_faces": 108
+    },
     "g0111_brat_001": {
       "top": 216,
       "luminances": {
@@ -5590,7 +5812,7 @@
         "160": 4
       },
       "smooth": null,
-      "area": 0.302679393440485,
+      "area": 0.37101785093545914,
       "upward_min_max": [
         236,
         236
@@ -5608,7 +5830,7 @@
         "160": 20
       },
       "smooth": null,
-      "area": 0.644279417116195,
+      "area": 0.7665719257201999,
       "upward_min_max": [
         236,
         236
@@ -5626,7 +5848,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091281682252884,
+      "area": 0.6075481250882149,
       "upward_min_max": [
         236,
         236
@@ -5644,7 +5866,7 @@
         "160": 5
       },
       "smooth": null,
-      "area": 0.5273484103381634,
+      "area": 0.6375697925686836,
       "upward_min_max": [
         236,
         236
@@ -5662,7 +5884,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091282352805138,
+      "area": 0.6075484678149223,
       "upward_min_max": [
         236,
         236
@@ -5680,7 +5902,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272324085235596,
+      "area": 0.6374381706118584,
       "upward_min_max": [
         236,
         236
@@ -5698,7 +5920,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091284438967705,
+      "area": 0.6075483337044716,
       "upward_min_max": [
         236,
         236
@@ -5716,7 +5938,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272486805915833,
+      "area": 0.637454017996788,
       "upward_min_max": [
         236,
         236
@@ -5734,7 +5956,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091288089752197,
+      "area": 0.6075488552451134,
       "upward_min_max": [
         236,
         236
@@ -5752,7 +5974,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273478701710701,
+      "area": 0.6375690996646881,
       "upward_min_max": [
         236,
         236
@@ -5770,7 +5992,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090511366724968,
+      "area": 0.6074569448828697,
       "upward_min_max": [
         236,
         236
@@ -5788,7 +6010,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5271423384547234,
+      "area": 0.6373258084058762,
       "upward_min_max": [
         236,
         236
@@ -5806,7 +6028,7 @@
         "236": 2
       },
       "smooth": null,
-      "area": 0.36927811801433563,
+      "area": 0.4453938107471913,
       "upward_min_max": [
         236,
         236
@@ -5824,7 +6046,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090793073177338,
+      "area": 0.6074886247515678,
       "upward_min_max": [
         236,
         236
@@ -5842,7 +6064,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091279447078705,
+      "area": 0.6075477376580238,
       "upward_min_max": [
         236,
         236
@@ -5860,7 +6082,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272904150187969,
+      "area": 0.6375038623809814,
       "upward_min_max": [
         236,
         236
@@ -5878,7 +6100,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090429559350014,
+      "area": 0.6074439138174057,
       "upward_min_max": [
         236,
         236
@@ -5896,7 +6118,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090435966849327,
+      "area": 0.6074445322155952,
       "upward_min_max": [
         236,
         236
@@ -5914,7 +6136,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272571109235287,
+      "area": 0.6374564990401268,
       "upward_min_max": [
         236,
         236
@@ -5932,7 +6154,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091278851032257,
+      "area": 0.6075477749109268,
       "upward_min_max": [
         236,
         236
@@ -5950,7 +6172,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091283470392227,
+      "area": 0.6075484976172447,
       "upward_min_max": [
         236,
         236
@@ -5968,7 +6190,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273488610982895,
+      "area": 0.6375701650977135,
       "upward_min_max": [
         236,
         236
@@ -5986,7 +6208,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.509042851626873,
+      "area": 0.6074438095092773,
       "upward_min_max": [
         236,
         236
@@ -6004,7 +6226,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.509042538702488,
+      "area": 0.6074435263872147,
       "upward_min_max": [
         236,
         236
@@ -6022,7 +6244,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272025242447853,
+      "area": 0.6373967453837395,
       "upward_min_max": [
         236,
         236
@@ -6040,7 +6262,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091286450624466,
+      "area": 0.6075487807393074,
       "upward_min_max": [
         236,
         236
@@ -6058,7 +6280,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091283470392227,
+      "area": 0.6075481101870537,
       "upward_min_max": [
         236,
         236
@@ -6076,7 +6298,7 @@
         "160": 5
       },
       "smooth": null,
-      "area": 0.527347806841135,
+      "area": 0.6375689581036568,
       "upward_min_max": [
         236,
         236
@@ -6094,7 +6316,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090515315532684,
+      "area": 0.6074571013450623,
       "upward_min_max": [
         236,
         236
@@ -6112,7 +6334,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090506970882416,
+      "area": 0.6074565052986145,
       "upward_min_max": [
         236,
         236
@@ -6130,7 +6352,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273477099835873,
+      "area": 0.6375689804553986,
       "upward_min_max": [
         236,
         236
@@ -6148,7 +6370,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091283991932869,
+      "area": 0.6075483560562134,
       "upward_min_max": [
         236,
         236
@@ -6166,7 +6388,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091289207339287,
+      "area": 0.6075491905212402,
       "upward_min_max": [
         236,
         236
@@ -6184,7 +6406,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272905044257641,
+      "area": 0.6375039964914322,
       "upward_min_max": [
         236,
         236
@@ -6202,7 +6424,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091275200247765,
+      "area": 0.6075472086668015,
       "upward_min_max": [
         236,
         236
@@ -6220,7 +6442,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091282874345779,
+      "area": 0.6075480207800865,
       "upward_min_max": [
         236,
         236
@@ -6238,7 +6460,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273489207029343,
+      "area": 0.6375702247023582,
       "upward_min_max": [
         236,
         236
@@ -6256,7 +6478,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091284140944481,
+      "area": 0.6075483560562134,
       "upward_min_max": [
         236,
         236
@@ -6274,7 +6496,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091278851032257,
+      "area": 0.6075477674603462,
       "upward_min_max": [
         236,
         236
@@ -6292,7 +6514,7 @@
         "236": 7
       },
       "smooth": null,
-      "area": 1.5623956944327801,
+      "area": 1.8587083194870502,
       "upward_min_max": [
         236,
         236
@@ -6310,7 +6532,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091281980276108,
+      "area": 0.6075477972626686,
       "upward_min_max": [
         236,
         236
@@ -6328,7 +6550,7 @@
         "236": 4
       },
       "smooth": null,
-      "area": 1.1257741675944999,
+      "area": 1.3488630435895175,
       "upward_min_max": [
         236,
         236
@@ -6346,7 +6568,7 @@
         "236": 5
       },
       "smooth": null,
-      "area": 1.539703548362013,
+      "area": 1.8839692501351237,
       "upward_min_max": [
         236,
         236
@@ -6364,7 +6586,7 @@
         "160": 20
       },
       "smooth": null,
-      "area": 0.6443104767240584,
+      "area": 0.7666117066983134,
       "upward_min_max": [
         236,
         236
@@ -6382,7 +6604,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091275945305824,
+      "area": 0.6075474172830582,
       "upward_min_max": [
         236,
         236
@@ -6400,7 +6622,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272877477109432,
+      "area": 0.6374999359250069,
       "upward_min_max": [
         236,
         236
@@ -6418,7 +6640,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090301781892776,
+      "area": 0.6074287295341492,
       "upward_min_max": [
         236,
         236
@@ -6436,7 +6658,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091284886002541,
+      "area": 0.6075484380126,
       "upward_min_max": [
         236,
         236
@@ -6454,7 +6676,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272303894162178,
+      "area": 0.6374347880482674,
       "upward_min_max": [
         236,
         236
@@ -6472,7 +6694,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090299397706985,
+      "area": 0.6074285730719566,
       "upward_min_max": [
         236,
         236
@@ -6490,7 +6712,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091290175914764,
+      "area": 0.607549212872982,
       "upward_min_max": [
         236,
         236
@@ -6508,7 +6730,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273452475667,
+      "area": 0.6375652551651001,
       "upward_min_max": [
         236,
         236
@@ -6526,7 +6748,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090305209159851,
+      "area": 0.6074291169643402,
       "upward_min_max": [
         236,
         236
@@ -6544,7 +6766,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.509128212928772,
+      "area": 0.607547827064991,
       "upward_min_max": [
         236,
         236
@@ -6562,7 +6784,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272883586585522,
+      "area": 0.6375003457069397,
       "upward_min_max": [
         236,
         236
@@ -6580,7 +6802,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090299472212791,
+      "area": 0.6074284464120865,
       "upward_min_max": [
         236,
         236
@@ -6598,7 +6820,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091279894113541,
+      "area": 0.6075477451086044,
       "upward_min_max": [
         236,
         236
@@ -6616,7 +6838,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.52723029255867,
+      "area": 0.63743457198143,
       "upward_min_max": [
         236,
         236
@@ -6634,7 +6856,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090792030096054,
+      "area": 0.6074883341789246,
       "upward_min_max": [
         236,
         236
@@ -6652,7 +6874,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091279447078705,
+      "area": 0.6075477376580238,
       "upward_min_max": [
         236,
         236
@@ -6670,7 +6892,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273454189300537,
+      "area": 0.6375654563307762,
       "upward_min_max": [
         236,
         236
@@ -6688,7 +6910,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090515464544296,
+      "area": 0.6074574589729309,
       "upward_min_max": [
         236,
         236
@@ -6706,7 +6928,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090510547161102,
+      "area": 0.6074566915631294,
       "upward_min_max": [
         236,
         236
@@ -6724,7 +6946,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.527345284819603,
+      "area": 0.6375653296709061,
       "upward_min_max": [
         236,
         236
@@ -6742,7 +6964,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091290846467018,
+      "area": 0.6075489148497581,
       "upward_min_max": [
         236,
         236
@@ -6760,7 +6982,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091286674141884,
+      "area": 0.6075487211346626,
       "upward_min_max": [
         236,
         236
@@ -6778,7 +7000,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272289514541626,
+      "area": 0.6374329924583435,
       "upward_min_max": [
         236,
         236
@@ -6796,7 +7018,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090423449873924,
+      "area": 0.6074432581663132,
       "upward_min_max": [
         236,
         236
@@ -6814,7 +7036,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.50904281437397,
+      "area": 0.6074437946081161,
       "upward_min_max": [
         236,
         236
@@ -6832,7 +7054,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272561833262444,
+      "area": 0.6374567076563835,
       "upward_min_max": [
         236,
         236
@@ -6850,7 +7072,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091284513473511,
+      "area": 0.6075484529137611,
       "upward_min_max": [
         236,
         236
@@ -6868,7 +7090,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091283544898033,
+      "area": 0.6075484454631805,
       "upward_min_max": [
         236,
         236
@@ -6886,7 +7108,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5273461751639843,
+      "area": 0.6375661715865135,
       "upward_min_max": [
         236,
         236
@@ -6904,7 +7126,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090432614088058,
+      "area": 0.6074441820383072,
       "upward_min_max": [
         236,
         236
@@ -6922,7 +7144,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090429410338402,
+      "area": 0.6074439734220505,
       "upward_min_max": [
         236,
         236
@@ -6940,7 +7162,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5271974205970764,
+      "area": 0.6373877748847008,
       "upward_min_max": [
         236,
         236
@@ -6958,7 +7180,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091283172369003,
+      "area": 0.6075480654835701,
       "upward_min_max": [
         236,
         236
@@ -6976,7 +7198,7 @@
         "160": 5
       },
       "smooth": null,
-      "area": 0.5091277733445168,
+      "area": 0.6075477823615074,
       "upward_min_max": [
         236,
         236
@@ -6994,7 +7216,7 @@
         "160": 5
       },
       "smooth": null,
-      "area": 0.5273449905216694,
+      "area": 0.6375648453831673,
       "upward_min_max": [
         236,
         236
@@ -7012,7 +7234,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090434774756432,
+      "area": 0.6074445769190788,
       "upward_min_max": [
         236,
         236
@@ -7030,7 +7252,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090435072779655,
+      "area": 0.6074446514248848,
       "upward_min_max": [
         236,
         236
@@ -7048,7 +7270,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5272543579339981,
+      "area": 0.6374520659446716,
       "upward_min_max": [
         236,
         236
@@ -7066,7 +7288,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091275870800018,
+      "area": 0.6075473576784134,
       "upward_min_max": [
         236,
         236
@@ -7084,7 +7306,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5091283842921257,
+      "area": 0.607548214495182,
       "upward_min_max": [
         236,
         236
@@ -7102,7 +7324,7 @@
         "236": 1
       },
       "smooth": null,
-      "area": 0.5090508684515953,
+      "area": 0.6074565276503563,
       "upward_min_max": [
         236,
         236
@@ -7120,7 +7342,7 @@
         "236": 7
       },
       "smooth": null,
-      "area": 1.5622661283705384,
+      "area": 1.858571125776507,
       "upward_min_max": [
         236,
         236
@@ -7138,7 +7360,7 @@
         "236": 4
       },
       "smooth": null,
-      "area": 1.1256906730122864,
+      "area": 1.3487214777851477,
       "upward_min_max": [
         236,
         236
@@ -7156,7 +7378,7 @@
         "160": 59
       },
       "smooth": null,
-      "area": 0.8644849524680467,
+      "area": 1.0521351701399908,
       "upward_min_max": [
         236,
         236
@@ -7174,7 +7396,7 @@
         "236": 40
       },
       "smooth": null,
-      "area": 1.3144623006446636,
+      "area": 1.6090869710824336,
       "upward_min_max": [
         236,
         236
@@ -7192,7 +7414,7 @@
         "236": 37
       },
       "smooth": null,
-      "area": 1.2927988532464951,
+      "area": 1.5850313304690644,
       "upward_min_max": [
         236,
         236
@@ -7210,7 +7432,7 @@
         "236": 37
       },
       "smooth": null,
-      "area": 1.2928544561145827,
+      "area": 1.5850908302236348,
       "upward_min_max": [
         236,
         236
@@ -7228,7 +7450,7 @@
         "160": 54
       },
       "smooth": null,
-      "area": 1.2929036613786593,
+      "area": 1.585146829020232,
       "upward_min_max": [
         236,
         236
@@ -7246,7 +7468,7 @@
         "236": 31
       },
       "smooth": null,
-      "area": 1.3045608500251547,
+      "area": 1.5977406849851832,
       "upward_min_max": [
         236,
         236
@@ -7264,7 +7486,7 @@
         "236": 31
       },
       "smooth": null,
-      "area": 1.3046272350475192,
+      "area": 1.5978182040853426,
       "upward_min_max": [
         236,
         236
@@ -7282,7 +7504,7 @@
         "160": 54
       },
       "smooth": null,
-      "area": 1.292791965068318,
+      "area": 1.5850191008066759,
       "upward_min_max": [
         236,
         236
@@ -7300,7 +7522,7 @@
         "236": 37
       },
       "smooth": null,
-      "area": 1.2928793968167156,
+      "area": 1.585121659329161,
       "upward_min_max": [
         236,
         236
@@ -7595,7 +7817,6 @@
         "g0090",
         "g0091",
         "g0092",
-        "g0093",
         "g0094",
         "g0095",
         "g0095_glass",
@@ -7617,6 +7838,7 @@
         "g0085_smoke_dischargers",
         "g0102_handle_grip",
         "g0102_handle_post",
+        "g0093_tow_bracket",
         "g0112_ring_glass",
         "g0113_ironfist_launcher",
         "g0114_mast"
@@ -7667,6 +7889,61 @@
       "confirmed": false,
       "animate": false,
       "evidence": "Hatches follow the turret; hinge axes not verified"
+    },
+    {
+      "id": "ROOF_HATCH",
+      "pivot": [
+        0,
+        2.5,
+        2.048
+      ],
+      "axis": "x",
+      "parts": [
+        "g0002",
+        "g0002_handle",
+        "g0002_hinge"
+      ],
+      "confirmed": true,
+      "animate": false,
+      "open_degrees": -100,
+      "evidence": "TextureExport roof_hatch: source rear hinge location, -100 deg game-art opening"
+    },
+    {
+      "id": "REAR_RAMP",
+      "pivot": [
+        0,
+        2.64,
+        0.578
+      ],
+      "axis": "x",
+      "parts": [
+        "g0023",
+        "g0023_hinge",
+        "g0023_handle",
+        "g0000_ramp_cables",
+        "g0000_rear_ramp"
+      ],
+      "confirmed": true,
+      "animate": false,
+      "open_degrees": -100,
+      "evidence": "ReferenceFit REAR_RAMP_HINGE; personnel door rides closed on the ramp"
+    },
+    {
+      "id": "TOW_DEPLOY",
+      "parent": "TURRET_YAW",
+      "pivot": [
+        0.8184,
+        -0.0756,
+        2.727
+      ],
+      "axis": "y",
+      "parts": [
+        "g0093"
+      ],
+      "confirmed": true,
+      "animate": false,
+      "open_degrees": -90,
+      "evidence": "EmissionTrial/TOWDeploy pivot on the upper inboard launcher edge; bracket stays fixed"
     }
   ],
   "rig_demo_angles_and_rest_return": true,
@@ -7679,56 +7956,56 @@
     ],
     "hull_elevation": 64,
     "turret_elevation": 90,
-    "padding": 0.12,
+    "padding": 0.08,
     "hull_directions": {
       "east": {
         "azimuth": 180,
         "hull_center_pixels": [
-          511.9996032714844,
-          571.2666625976562
+          560.4305419921875,
+          518.6371765136719
         ],
         "turret_anchor_pixels": [
-          475.0821228027344,
-          545.2609558105469
+          520.4263916015625,
+          490.355712890625
         ]
       },
       "north": {
         "azimuth": 90,
         "hull_center_pixels": [
-          511.9999084472656,
-          571.2667236328125
+          512.0,
+          446.8179931640625
         ],
         "turret_anchor_pixels": [
-          529.6694946289062,
-          562.5609741210938
+          531.033935546875,
+          437.3843994140625
         ]
       },
       "south": {
         "azimuth": 270,
         "hull_center_pixels": [
           512.0,
-          571.2669677734375
+          523.2315063476562
         ],
         "turret_anchor_pixels": [
-          494.3304443359375,
-          496.19873046875
+          492.9660339355469,
+          441.886962890625
         ]
       },
       "west": {
         "azimuth": 0,
         "hull_center_pixels": [
-          512.000244140625,
-          571.2666625976562
+          463.5694885253906,
+          515.2917175292969
         ],
         "turret_anchor_pixels": [
-          548.9177856445312,
-          513.4983520507812
+          503.5736083984375,
+          452.79498291015625
         ]
       }
     },
-    "ortho_scale": 9.561482429504395,
+    "ortho_scale": 8.823744773864746,
     "hull_target": [
-      -0.023345470428466797,
+      -0.024318456649780273,
       -0.11785006523132324,
       2.380192279815674
     ],
@@ -7737,9 +8014,31 @@
       0.22686299681663513,
       2.009999990463257
     ],
+    "hull_view_targets": {
+      "east": [
+        -0.4703029990196228,
+        0.2994762659072876,
+        2.1626710891723633
+      ],
+      "north": [
+        -0.02431757189333439,
+        0.8843644857406616,
+        1.8913795948028564
+      ],
+      "west": [
+        0.4475766122341156,
+        0.2994762659072876,
+        2.150033712387085
+      ],
+      "south": [
+        -0.024318456649780273,
+        -0.5282556414604187,
+        2.1800241470336914
+      ]
+    },
     "turret_anchor_pixels_top_origin": [
-      475.0821228027344,
-      545.2609558105469
+      520.4263916015625,
+      490.355712890625
     ],
     "placements": {},
     "damage_layers": {
@@ -7768,110 +8067,82 @@
           "id": "leftHeadlight",
           "layer": "hull",
           "parts": [
-            "g0111_lamp_body_l",
-            "g0111_lamp_lens_l"
+            "g0037",
+            "g0037_headlamp_lens",
+            "g0037_inner"
           ],
-          "label": "Left headlight (BUSK raised)"
+          "label": "Left headlight"
         },
         {
           "id": "rightHeadlight",
           "layer": "hull",
           "parts": [
-            "g0111_lamp_body_r",
-            "g0111_lamp_lens_r"
+            "g0041",
+            "g0041_headlamp_lens",
+            "g0041_inner"
           ],
-          "label": "Right headlight (BUSK raised)"
+          "label": "Right headlight"
         },
         {
-          "id": "bratTiles",
+          "id": "bratUpper",
           "layer": "hull",
           "parts": [
             "g0111_brat_001",
-            "g0111_brat_002",
             "g0111_brat_003",
-            "g0111_brat_004",
             "g0111_brat_005",
-            "g0111_brat_006",
             "g0111_brat_007",
-            "g0111_brat_008",
             "g0111_brat_009",
-            "g0111_brat_010",
             "g0111_brat_011",
-            "g0111_brat_012",
             "g0111_brat_013",
             "g0111_brat_014",
             "g0111_brat_015",
-            "g0111_brat_016",
             "g0111_brat_017",
             "g0111_brat_018",
-            "g0111_brat_019",
             "g0111_brat_020",
             "g0111_brat_021",
-            "g0111_brat_022",
             "g0111_brat_023",
             "g0111_brat_024",
-            "g0111_brat_025",
             "g0111_brat_026",
             "g0111_brat_027",
-            "g0111_brat_028",
             "g0111_brat_029",
             "g0111_brat_030",
-            "g0111_brat_031",
             "g0111_brat_032",
             "g0111_brat_033",
-            "g0111_brat_034",
             "g0111_brat_035",
             "g0111_brat_036",
-            "g0111_brat_037",
             "g0111_brat_038",
             "g0111_brat_039",
-            "g0111_brat_040",
             "g0111_brat_041",
             "g0111_brat_042",
             "g0111_brat_043",
-            "g0111_brat_044",
             "g0111_brat_045",
-            "g0111_brat_046",
             "g0111_brat_047",
             "g0111_brat_048",
-            "g0111_brat_049",
             "g0111_brat_050",
             "g0111_brat_051",
-            "g0111_brat_052",
             "g0111_brat_053",
             "g0111_brat_054",
-            "g0111_brat_055",
             "g0111_brat_056",
             "g0111_brat_057",
-            "g0111_brat_058",
             "g0111_brat_059",
             "g0111_brat_060",
-            "g0111_brat_061",
             "g0111_brat_062",
             "g0111_brat_063",
-            "g0111_brat_064",
             "g0111_brat_065",
             "g0111_brat_066",
-            "g0111_brat_067",
             "g0111_brat_068",
             "g0111_brat_069",
-            "g0111_brat_070",
             "g0111_brat_071",
             "g0111_brat_072",
-            "g0111_brat_073",
             "g0111_brat_074",
             "g0111_brat_075",
-            "g0111_brat_076",
             "g0111_brat_077",
             "g0111_brat_078",
-            "g0111_brat_079",
             "g0111_brat_080",
             "g0111_brat_081",
-            "g0111_brat_082",
             "g0111_brat_083",
             "g0111_brat_084",
             "g0111_brat_085",
-            "g0111_brat_086",
             "g0111_brat_087",
             "g0111_brat_088",
             "g0111_brat_089",
@@ -7883,446 +8154,764 @@
             "g0111_brat_095",
             "g0111_brat_096"
           ],
-          "label": "BUSK III BRAT reactive tiles (one segment per tile)",
+          "label": "BUSK III BRAT tiles, upper rows (reactive)",
           "segments": true
+        },
+        {
+          "id": "bratLower",
+          "layer": "hull",
+          "parts": [
+            "g0111_brat_002",
+            "g0111_brat_004",
+            "g0111_brat_006",
+            "g0111_brat_008",
+            "g0111_brat_010",
+            "g0111_brat_012",
+            "g0111_brat_016",
+            "g0111_brat_019",
+            "g0111_brat_022",
+            "g0111_brat_025",
+            "g0111_brat_028",
+            "g0111_brat_031",
+            "g0111_brat_034",
+            "g0111_brat_037",
+            "g0111_brat_040",
+            "g0111_brat_044",
+            "g0111_brat_046",
+            "g0111_brat_049",
+            "g0111_brat_052",
+            "g0111_brat_055",
+            "g0111_brat_058",
+            "g0111_brat_061",
+            "g0111_brat_064",
+            "g0111_brat_067",
+            "g0111_brat_070",
+            "g0111_brat_073",
+            "g0111_brat_076",
+            "g0111_brat_079",
+            "g0111_brat_082",
+            "g0111_brat_086"
+          ],
+          "label": "BUSK III BRAT tiles, lowest row (reactive, setting 2)",
+          "segments": true
+        },
+        {
+          "id": "skirts",
+          "layer": "hull",
+          "parts": [
+            "g0024",
+            "g0024_handle_feet_111316",
+            "g0024_handle_grip_111316",
+            "g0024_handle_feet_111268",
+            "g0024_handle_grip_111268",
+            "g0025",
+            "g0025_handle_feet_112478",
+            "g0025_handle_grip_112478",
+            "g0026",
+            "g0026_handle_feet_113386",
+            "g0026_handle_grip_113386",
+            "g0027",
+            "g0027_handle_feet_113910",
+            "g0027_handle_grip_113910",
+            "g0028",
+            "g0028_handle_feet_114414",
+            "g0028_handle_grip_114414",
+            "g0029",
+            "g0029_handle_feet_115302",
+            "g0029_handle_grip_115302",
+            "g0001",
+            "g0001_handle_feet_80921",
+            "g0001_handle_grip_80921",
+            "g0001_handle_feet_80977",
+            "g0001_handle_grip_80977",
+            "g0031",
+            "g0031_handle_feet_117088",
+            "g0031_handle_grip_117088",
+            "g0032",
+            "g0032_handle_feet_118010",
+            "g0032_handle_grip_118010",
+            "g0033",
+            "g0033_handle_feet_118918",
+            "g0033_handle_grip_118918",
+            "g0034",
+            "g0034_handle_feet_119490",
+            "g0034_handle_grip_119490",
+            "g0034_handle_feet_119830",
+            "g0034_handle_grip_119830",
+            "g0035",
+            "g0035_handle_feet_120294",
+            "g0035_handle_grip_120294",
+            "g0035_handle_feet_120634",
+            "g0035_handle_grip_120634",
+            "g0036",
+            "g0036_handle_feet_121450",
+            "g0036_handle_grip_121450",
+            "g0030",
+            "g0030_handle_feet_116178",
+            "g0030_handle_grip_116178"
+          ],
+          "label": "Track skirt panels (non-reactive modules with BUSK setting 1)",
+          "segments": [
+            [
+              "g0024",
+              "g0024_handle_feet_111316",
+              "g0024_handle_grip_111316",
+              "g0024_handle_feet_111268",
+              "g0024_handle_grip_111268"
+            ],
+            [
+              "g0025",
+              "g0025_handle_feet_112478",
+              "g0025_handle_grip_112478"
+            ],
+            [
+              "g0026",
+              "g0026_handle_feet_113386",
+              "g0026_handle_grip_113386"
+            ],
+            [
+              "g0027",
+              "g0027_handle_feet_113910",
+              "g0027_handle_grip_113910"
+            ],
+            [
+              "g0028",
+              "g0028_handle_feet_114414",
+              "g0028_handle_grip_114414"
+            ],
+            [
+              "g0029",
+              "g0029_handle_feet_115302",
+              "g0029_handle_grip_115302"
+            ],
+            [
+              "g0001",
+              "g0001_handle_feet_80921",
+              "g0001_handle_grip_80921",
+              "g0001_handle_feet_80977",
+              "g0001_handle_grip_80977"
+            ],
+            [
+              "g0031",
+              "g0031_handle_feet_117088",
+              "g0031_handle_grip_117088"
+            ],
+            [
+              "g0032",
+              "g0032_handle_feet_118010",
+              "g0032_handle_grip_118010"
+            ],
+            [
+              "g0033",
+              "g0033_handle_feet_118918",
+              "g0033_handle_grip_118918"
+            ],
+            [
+              "g0034",
+              "g0034_handle_feet_119490",
+              "g0034_handle_grip_119490",
+              "g0034_handle_feet_119830",
+              "g0034_handle_grip_119830"
+            ],
+            [
+              "g0035",
+              "g0035_handle_feet_120294",
+              "g0035_handle_grip_120294",
+              "g0035_handle_feet_120634",
+              "g0035_handle_grip_120634"
+            ],
+            [
+              "g0036",
+              "g0036_handle_feet_121450",
+              "g0036_handle_grip_121450"
+            ],
+            [
+              "g0030",
+              "g0030_handle_feet_116178",
+              "g0030_handle_grip_116178"
+            ]
+          ]
+        },
+        {
+          "id": "buskHullKit",
+          "layer": "hull",
+          "parts": [
+            "g0111",
+            "g0111_rail"
+          ],
+          "label": "BUSK III hull fittings and tile rails"
+        },
+        {
+          "id": "buskLeftHeadlight",
+          "layer": "hull",
+          "parts": [
+            "g0111_lamp_body_l",
+            "g0111_lamp_lens_l"
+          ],
+          "label": "Left headlight (BUSK raised)"
+        },
+        {
+          "id": "buskRightHeadlight",
+          "layer": "hull",
+          "parts": [
+            "g0111_lamp_body_r",
+            "g0111_lamp_lens_r"
+          ],
+          "label": "Right headlight (BUSK raised)"
+        },
+        {
+          "id": "buskTurretKit",
+          "layer": "turret",
+          "parts": [
+            "g0112",
+            "g0112_ring_glass",
+            "g0114",
+            "g0114_mast"
+          ],
+          "label": "BUSK III commander ring and turret box"
+        },
+        {
+          "id": "ironFist",
+          "layer": "turret",
+          "parts": [
+            "g0113",
+            "g0113_ironfist_launcher"
+          ],
+          "label": "Iron Fist launchers and sensors"
         }
       ],
       "views": {
         "hull_east": [
-          "bratTiles",
+          "bratLower",
+          "bratUpper",
+          "buskHullKit",
+          "buskLeftHeadlight",
+          "buskRightHeadlight",
           "leftHeadlight",
-          "rightHeadlight"
+          "rightHeadlight",
+          "skirts"
         ],
         "hull_north": [
-          "bratTiles",
+          "bratLower",
+          "bratUpper",
+          "buskHullKit",
+          "buskLeftHeadlight",
+          "buskRightHeadlight",
           "leftHeadlight",
-          "rightHeadlight"
+          "rightHeadlight",
+          "skirts"
         ],
         "hull_south": [
-          "bratTiles",
+          "bratLower",
+          "bratUpper",
+          "buskHullKit",
+          "buskLeftHeadlight",
+          "buskRightHeadlight",
           "leftHeadlight",
-          "rightHeadlight"
+          "rightHeadlight",
+          "skirts"
         ],
         "hull_west": [
-          "bratTiles",
+          "bratLower",
+          "bratUpper",
+          "buskHullKit",
+          "buskLeftHeadlight",
+          "buskRightHeadlight",
           "leftHeadlight",
-          "rightHeadlight"
+          "rightHeadlight",
+          "skirts"
         ],
         "turret_full_east": [
+          "buskTurretKit",
           "commanderViewer",
-          "gunnerSight"
+          "gunnerSight",
+          "ironFist"
         ],
         "turret_east": [
+          "buskTurretKit",
           "commanderViewer",
-          "gunnerSight"
+          "gunnerSight",
+          "ironFist"
         ],
         "barrel_east": []
       },
       "segment_depths": {
         "hull_east": {
-          "bratTiles": {
-            "g0111_brat_001": 28.055977,
-            "g0111_brat_002": 28.437183,
-            "g0111_brat_003": 28.032982,
-            "g0111_brat_004": 28.436422,
-            "g0111_brat_005": 28.027538,
-            "g0111_brat_006": 28.430996,
-            "g0111_brat_007": 28.02215,
-            "g0111_brat_008": 28.425573,
-            "g0111_brat_009": 28.016706,
-            "g0111_brat_010": 28.420147,
-            "g0111_brat_011": 28.011286,
-            "g0111_brat_012": 28.414732,
-            "g0111_brat_013": 27.681131,
-            "g0111_brat_014": 27.668505,
-            "g0111_brat_015": 28.005875,
-            "g0111_brat_016": 28.409298,
-            "g0111_brat_017": 27.663113,
-            "g0111_brat_018": 28.000443,
-            "g0111_brat_019": 28.403881,
-            "g0111_brat_020": 27.657681,
-            "g0111_brat_021": 27.995008,
-            "g0111_brat_022": 28.398449,
-            "g0111_brat_023": 27.652283,
-            "g0111_brat_024": 27.989611,
-            "g0111_brat_025": 28.393021,
-            "g0111_brat_026": 27.646849,
-            "g0111_brat_027": 27.984177,
-            "g0111_brat_028": 28.387617,
-            "g0111_brat_029": 27.641403,
-            "g0111_brat_030": 27.978731,
-            "g0111_brat_031": 28.382174,
-            "g0111_brat_032": 27.636017,
-            "g0111_brat_033": 27.973345,
-            "g0111_brat_034": 28.376768,
-            "g0111_brat_035": 27.630573,
-            "g0111_brat_036": 27.967901,
-            "g0111_brat_037": 28.371342,
-            "g0111_brat_038": 27.625151,
-            "g0111_brat_039": 27.962479,
-            "g0111_brat_040": 28.366184,
-            "g0111_brat_041": 27.619707,
-            "g0111_brat_042": 27.786367,
-            "g0111_brat_043": 26.463064,
-            "g0111_brat_044": 27.000978,
-            "g0111_brat_045": 26.617958,
-            "g0111_brat_046": 26.995811,
-            "g0111_brat_047": 26.275084,
-            "g0111_brat_048": 26.612549,
-            "g0111_brat_049": 26.990385,
-            "g0111_brat_050": 26.269661,
-            "g0111_brat_051": 26.607126,
-            "g0111_brat_052": 26.98498,
-            "g0111_brat_053": 26.264215,
-            "g0111_brat_054": 26.601683,
-            "g0111_brat_055": 26.979536,
-            "g0111_brat_056": 26.258829,
-            "g0111_brat_057": 26.596296,
-            "g0111_brat_058": 26.974131,
-            "g0111_brat_059": 26.253387,
-            "g0111_brat_060": 26.590851,
-            "g0111_brat_061": 26.968704,
-            "g0111_brat_062": 26.248011,
-            "g0111_brat_063": 26.58543,
-            "g0111_brat_064": 26.963282,
-            "g0111_brat_065": 26.242599,
-            "g0111_brat_066": 26.580019,
-            "g0111_brat_067": 26.957855,
-            "g0111_brat_068": 26.237165,
-            "g0111_brat_069": 26.574585,
-            "g0111_brat_070": 26.95244,
-            "g0111_brat_071": 26.231733,
-            "g0111_brat_072": 26.569153,
-            "g0111_brat_073": 26.947006,
-            "g0111_brat_074": 26.226299,
-            "g0111_brat_075": 26.563719,
-            "g0111_brat_076": 26.941572,
-            "g0111_brat_077": 26.220901,
-            "g0111_brat_078": 26.558321,
-            "g0111_brat_079": 26.936174,
-            "g0111_brat_080": 26.215467,
-            "g0111_brat_081": 26.552889,
-            "g0111_brat_082": 26.930742,
-            "g0111_brat_083": 26.210035,
-            "g0111_brat_084": 26.547455,
-            "g0111_brat_085": 26.204624,
-            "g0111_brat_086": 26.930832,
-            "g0111_brat_087": 26.390837,
-            "g0111_brat_088": 26.623461,
-            "g0111_brat_089": 27.665037,
-            "g0111_brat_090": 26.954056,
-            "g0111_brat_091": 27.091619,
-            "g0111_brat_092": 27.229227,
-            "g0111_brat_093": 27.387609,
-            "g0111_brat_094": 27.525187,
-            "g0111_brat_095": 26.678873,
-            "g0111_brat_096": 26.81649
+          "bratLower": {
+            "1": 28.441067,
+            "2": 28.436846,
+            "3": 28.431419,
+            "4": 28.425997,
+            "5": 28.42057,
+            "6": 28.415155,
+            "7": 28.409721,
+            "8": 28.404305,
+            "9": 28.398872,
+            "10": 28.393444,
+            "11": 28.388041,
+            "12": 28.382597,
+            "13": 28.377192,
+            "14": 28.371765,
+            "15": 28.362911,
+            "16": 27.001171,
+            "17": 26.996239,
+            "18": 26.99081,
+            "19": 26.985407,
+            "20": 26.979961,
+            "21": 26.974558,
+            "22": 26.969131,
+            "23": 26.963709,
+            "24": 26.958282,
+            "25": 26.952866,
+            "26": 26.947433,
+            "27": 26.941999,
+            "28": 26.936602,
+            "29": 26.931168,
+            "30": 26.928591
+          },
+          "bratUpper": {
+            "1": 28.058857,
+            "2": 28.033409,
+            "3": 28.027964,
+            "4": 28.022575,
+            "5": 28.017132,
+            "6": 28.011711,
+            "7": 27.675276,
+            "8": 27.668926,
+            "9": 28.0063,
+            "10": 27.663538,
+            "11": 28.000868,
+            "12": 27.658106,
+            "13": 27.995434,
+            "14": 27.652708,
+            "15": 27.990036,
+            "16": 27.647274,
+            "17": 27.984602,
+            "18": 27.641829,
+            "19": 27.979156,
+            "20": 27.636442,
+            "21": 27.97377,
+            "22": 27.630999,
+            "23": 27.968327,
+            "24": 27.625576,
+            "25": 27.962904,
+            "26": 27.620132,
+            "27": 27.779911,
+            "28": 26.454189,
+            "29": 26.618383,
+            "30": 26.275509,
+            "31": 26.612974,
+            "32": 26.270086,
+            "33": 26.607552,
+            "34": 26.264641,
+            "35": 26.602108,
+            "36": 26.259254,
+            "37": 26.59672,
+            "38": 26.253811,
+            "39": 26.591276,
+            "40": 26.248436,
+            "41": 26.585855,
+            "42": 26.243025,
+            "43": 26.580444,
+            "44": 26.237591,
+            "45": 26.57501,
+            "46": 26.232159,
+            "47": 26.569578,
+            "48": 26.226725,
+            "49": 26.564144,
+            "50": 26.221327,
+            "51": 26.558746,
+            "52": 26.215893,
+            "53": 26.553314,
+            "54": 26.210461,
+            "55": 26.54788,
+            "56": 26.20505,
+            "57": 26.381981,
+            "58": 26.619545,
+            "59": 27.659685,
+            "60": 26.950872,
+            "61": 27.088436,
+            "62": 27.226044,
+            "63": 27.384502,
+            "64": 27.522078,
+            "65": 26.675688,
+            "66": 26.813309
+          },
+          "skirts": {
+            "1": 28.50701,
+            "2": 28.403198,
+            "3": 28.403248,
+            "4": 28.403248,
+            "5": 28.403061,
+            "6": 28.403152,
+            "7": 28.5042,
+            "8": 26.976278,
+            "9": 26.959074,
+            "10": 26.959118,
+            "11": 27.052324,
+            "12": 27.053543,
+            "13": 26.959017,
+            "14": 26.957586
           }
         },
         "hull_north": {
-          "bratTiles": {
-            "g0111_brat_001": 28.315641,
-            "g0111_brat_002": 28.684813,
-            "g0111_brat_003": 28.163729,
-            "g0111_brat_004": 28.54796,
-            "g0111_brat_005": 28.012646,
-            "g0111_brat_006": 28.396891,
-            "g0111_brat_007": 27.861549,
-            "g0111_brat_008": 28.245785,
-            "g0111_brat_009": 27.710464,
-            "g0111_brat_010": 28.094698,
-            "g0111_brat_011": 27.559362,
-            "g0111_brat_012": 27.943609,
-            "g0111_brat_013": 27.22871,
-            "g0111_brat_014": 27.076693,
-            "g0111_brat_015": 27.408285,
-            "g0111_brat_016": 27.792507,
-            "g0111_brat_017": 26.925632,
-            "g0111_brat_018": 27.257183,
-            "g0111_brat_019": 27.641417,
-            "g0111_brat_020": 26.77453,
-            "g0111_brat_021": 27.106081,
-            "g0111_brat_022": 27.490314,
-            "g0111_brat_023": 26.623453,
-            "g0111_brat_024": 26.955004,
-            "g0111_brat_025": 27.339226,
-            "g0111_brat_026": 26.472351,
-            "g0111_brat_027": 26.803902,
-            "g0111_brat_028": 27.188135,
-            "g0111_brat_029": 26.321251,
-            "g0111_brat_030": 26.652802,
-            "g0111_brat_031": 27.037052,
-            "g0111_brat_032": 26.170172,
-            "g0111_brat_033": 26.501722,
-            "g0111_brat_034": 26.885944,
-            "g0111_brat_035": 26.019089,
-            "g0111_brat_036": 26.350639,
-            "g0111_brat_037": 26.734873,
-            "g0111_brat_038": 25.867968,
-            "g0111_brat_039": 26.199518,
-            "g0111_brat_040": 26.508863,
-            "g0111_brat_041": 25.716885,
-            "g0111_brat_042": 25.826145,
-            "g0111_brat_043": 28.274801,
-            "g0111_brat_044": 28.739782,
-            "g0111_brat_045": 28.219982,
-            "g0111_brat_046": 28.605139,
-            "g0111_brat_047": 27.737238,
-            "g0111_brat_048": 28.068924,
-            "g0111_brat_049": 28.454067,
-            "g0111_brat_050": 27.586117,
-            "g0111_brat_051": 27.917803,
-            "g0111_brat_052": 28.302959,
-            "g0111_brat_053": 27.435034,
-            "g0111_brat_054": 27.76672,
-            "g0111_brat_055": 28.151876,
-            "g0111_brat_056": 27.283937,
-            "g0111_brat_057": 27.615623,
-            "g0111_brat_058": 28.000767,
-            "g0111_brat_059": 27.132856,
-            "g0111_brat_060": 27.464539,
-            "g0111_brat_061": 27.849697,
-            "g0111_brat_062": 26.981796,
-            "g0111_brat_063": 27.313437,
-            "g0111_brat_064": 27.698576,
-            "g0111_brat_065": 26.830719,
-            "g0111_brat_066": 27.162359,
-            "g0111_brat_067": 27.547504,
-            "g0111_brat_068": 26.679617,
-            "g0111_brat_069": 27.011257,
-            "g0111_brat_070": 27.396406,
-            "g0111_brat_071": 26.528515,
-            "g0111_brat_072": 26.860155,
-            "g0111_brat_073": 27.245312,
-            "g0111_brat_074": 26.377413,
-            "g0111_brat_075": 26.709053,
-            "g0111_brat_076": 27.094212,
-            "g0111_brat_077": 26.226336,
-            "g0111_brat_078": 26.557976,
-            "g0111_brat_079": 26.943132,
-            "g0111_brat_080": 26.075233,
-            "g0111_brat_081": 26.406874,
-            "g0111_brat_082": 26.79203,
-            "g0111_brat_083": 25.924131,
-            "g0111_brat_084": 26.255772,
-            "g0111_brat_085": 25.773056,
-            "g0111_brat_086": 26.565908,
-            "g0111_brat_087": 25.881889,
-            "g0111_brat_088": 28.420435,
-            "g0111_brat_089": 28.229815,
-            "g0111_brat_090": 28.230333,
-            "g0111_brat_091": 28.224684,
-            "g0111_brat_092": 28.219059,
-            "g0111_brat_093": 28.230656,
-            "g0111_brat_094": 28.22496,
-            "g0111_brat_095": 28.241629,
-            "g0111_brat_096": 28.235998
+          "bratLower": {
+            "1": 28.689474,
+            "2": 28.54796,
+            "3": 28.396891,
+            "4": 28.245787,
+            "5": 28.094698,
+            "6": 27.943609,
+            "7": 27.792505,
+            "8": 27.641417,
+            "9": 27.490314,
+            "10": 27.339224,
+            "11": 27.188135,
+            "12": 27.037052,
+            "13": 26.885942,
+            "14": 26.734873,
+            "15": 26.51211,
+            "16": 28.744473,
+            "17": 28.605143,
+            "18": 28.454071,
+            "19": 28.302963,
+            "20": 28.15188,
+            "21": 28.000771,
+            "22": 27.849699,
+            "23": 27.698578,
+            "24": 27.547508,
+            "25": 27.396408,
+            "26": 27.245316,
+            "27": 27.094213,
+            "28": 26.943136,
+            "29": 26.792034,
+            "30": 26.569128
+          },
+          "bratUpper": {
+            "1": 28.319296,
+            "2": 28.163731,
+            "3": 28.012648,
+            "4": 27.861551,
+            "5": 27.710466,
+            "6": 27.559364,
+            "7": 27.226603,
+            "8": 27.076693,
+            "9": 27.408287,
+            "10": 26.925634,
+            "11": 27.257185,
+            "12": 26.774532,
+            "13": 27.106083,
+            "14": 26.623455,
+            "15": 26.955006,
+            "16": 26.472353,
+            "17": 26.803904,
+            "18": 26.321251,
+            "19": 26.652802,
+            "20": 26.170174,
+            "21": 26.501724,
+            "22": 26.019091,
+            "23": 26.350641,
+            "24": 25.86797,
+            "25": 26.19952,
+            "26": 25.716887,
+            "27": 25.820499,
+            "28": 28.269493,
+            "29": 28.219984,
+            "30": 27.73724,
+            "31": 28.068926,
+            "32": 27.586119,
+            "33": 27.917803,
+            "34": 27.435036,
+            "35": 27.766722,
+            "36": 27.283939,
+            "37": 27.615625,
+            "38": 27.132856,
+            "39": 27.46454,
+            "40": 26.981798,
+            "41": 27.313438,
+            "42": 26.830721,
+            "43": 27.162361,
+            "44": 26.679619,
+            "45": 27.011259,
+            "46": 26.528517,
+            "47": 26.860157,
+            "48": 26.377415,
+            "49": 26.709055,
+            "50": 26.226337,
+            "51": 26.557978,
+            "52": 26.075235,
+            "53": 26.406876,
+            "54": 25.924133,
+            "55": 26.255774,
+            "56": 25.773056,
+            "57": 25.876585,
+            "58": 28.414089,
+            "59": 28.21727,
+            "60": 28.223963,
+            "61": 28.218313,
+            "62": 28.21269,
+            "63": 28.224409,
+            "64": 28.218718,
+            "65": 28.235254,
+            "66": 28.22963
+          },
+          "skirts": {
+            "1": 28.906998,
+            "2": 28.473553,
+            "3": 28.108984,
+            "4": 27.745543,
+            "5": 27.385609,
+            "6": 27.027267,
+            "7": 26.744169,
+            "8": 28.856064,
+            "9": 28.471943,
+            "10": 28.107916,
+            "11": 27.810614,
+            "12": 27.508759,
+            "13": 27.026577,
+            "14": 26.665161
           }
         },
         "hull_south": {
-          "bratTiles": {
-            "g0111_brat_001": 26.301113,
-            "g0111_brat_002": 26.68886,
-            "g0111_brat_003": 26.428139,
-            "g0111_brat_004": 26.819149,
-            "g0111_brat_005": 26.56855,
-            "g0111_brat_006": 26.959547,
-            "g0111_brat_007": 26.708971,
-            "g0111_brat_008": 27.099976,
-            "g0111_brat_009": 26.849382,
-            "g0111_brat_010": 27.240393,
-            "g0111_brat_011": 26.989813,
-            "g0111_brat_012": 27.380808,
-            "g0111_brat_013": 26.665794,
-            "g0111_brat_014": 26.792791,
-            "g0111_brat_015": 27.130215,
-            "g0111_brat_016": 27.521236,
-            "g0111_brat_017": 26.933262,
-            "g0111_brat_018": 27.270643,
-            "g0111_brat_019": 27.661654,
-            "g0111_brat_020": 27.073692,
-            "g0111_brat_021": 27.411072,
-            "g0111_brat_022": 27.802082,
-            "g0111_brat_023": 27.214094,
-            "g0111_brat_024": 27.551476,
-            "g0111_brat_025": 27.942497,
-            "g0111_brat_026": 27.354525,
-            "g0111_brat_027": 27.691904,
-            "g0111_brat_028": 28.082912,
-            "g0111_brat_029": 27.494951,
-            "g0111_brat_030": 27.832333,
-            "g0111_brat_031": 28.223326,
-            "g0111_brat_032": 27.635355,
-            "g0111_brat_033": 27.972736,
-            "g0111_brat_034": 28.363758,
-            "g0111_brat_035": 27.775768,
-            "g0111_brat_036": 28.113148,
-            "g0111_brat_037": 28.504158,
-            "g0111_brat_038": 27.916214,
-            "g0111_brat_039": 28.253593,
-            "g0111_brat_040": 28.723785,
-            "g0111_brat_041": 28.056625,
-            "g0111_brat_042": 28.298162,
-            "g0111_brat_043": 26.120134,
-            "g0111_brat_044": 26.742987,
-            "g0111_brat_045": 26.48354,
-            "g0111_brat_046": 26.875444,
-            "g0111_brat_047": 26.286409,
-            "g0111_brat_048": 26.623926,
-            "g0111_brat_049": 27.015846,
-            "g0111_brat_050": 26.426855,
-            "g0111_brat_051": 26.764372,
-            "g0111_brat_052": 27.156279,
-            "g0111_brat_053": 26.567266,
-            "g0111_brat_054": 26.904783,
-            "g0111_brat_055": 27.29669,
-            "g0111_brat_056": 26.707685,
-            "g0111_brat_057": 27.045204,
-            "g0111_brat_058": 27.437122,
-            "g0111_brat_059": 26.848103,
-            "g0111_brat_060": 27.185616,
-            "g0111_brat_061": 27.577522,
-            "g0111_brat_062": 26.988573,
-            "g0111_brat_063": 27.326046,
-            "g0111_brat_064": 27.717968,
-            "g0111_brat_065": 27.128975,
-            "g0111_brat_066": 27.466448,
-            "g0111_brat_067": 27.858366,
-            "g0111_brat_068": 27.269403,
-            "g0111_brat_069": 27.606876,
-            "g0111_brat_070": 27.998791,
-            "g0111_brat_071": 27.409834,
-            "g0111_brat_072": 27.747305,
-            "g0111_brat_073": 28.139212,
-            "g0111_brat_074": 27.550262,
-            "g0111_brat_075": 27.887733,
-            "g0111_brat_076": 28.27964,
-            "g0111_brat_077": 27.690666,
-            "g0111_brat_078": 28.028137,
-            "g0111_brat_079": 28.420044,
-            "g0111_brat_080": 27.831095,
-            "g0111_brat_081": 28.168566,
-            "g0111_brat_082": 28.560472,
-            "g0111_brat_083": 27.971523,
-            "g0111_brat_084": 28.308994,
-            "g0111_brat_085": 28.111925,
-            "g0111_brat_086": 28.779924,
-            "g0111_brat_087": 28.353107,
-            "g0111_brat_088": 25.987722,
-            "g0111_brat_089": 25.96929,
-            "g0111_brat_090": 25.983156,
-            "g0111_brat_091": 25.977501,
-            "g0111_brat_092": 25.971907,
-            "g0111_brat_093": 25.984224,
-            "g0111_brat_094": 25.978615,
-            "g0111_brat_095": 25.994389,
-            "g0111_brat_096": 25.988796
+          "bratLower": {
+            "1": 26.687351,
+            "2": 26.819147,
+            "3": 26.959545,
+            "4": 27.099972,
+            "5": 27.240391,
+            "6": 27.380806,
+            "7": 27.521235,
+            "8": 27.661652,
+            "9": 27.80208,
+            "10": 27.942495,
+            "11": 28.082911,
+            "12": 28.223324,
+            "13": 28.363756,
+            "14": 28.504156,
+            "15": 28.714916,
+            "16": 26.741465,
+            "17": 26.875446,
+            "18": 27.015846,
+            "19": 27.156281,
+            "20": 27.296692,
+            "21": 27.437124,
+            "22": 27.577524,
+            "23": 27.71797,
+            "24": 27.858368,
+            "25": 27.998795,
+            "26": 28.139214,
+            "27": 28.279642,
+            "28": 28.420044,
+            "29": 28.560474,
+            "30": 28.771059
+          },
+          "bratUpper": {
+            "1": 26.297615,
+            "2": 26.428139,
+            "3": 26.56855,
+            "4": 26.708971,
+            "5": 26.849382,
+            "6": 26.989811,
+            "7": 26.655403,
+            "8": 26.792789,
+            "9": 27.130215,
+            "10": 26.933262,
+            "11": 27.270643,
+            "12": 27.073692,
+            "13": 27.411072,
+            "14": 27.214094,
+            "15": 27.551476,
+            "16": 27.354525,
+            "17": 27.691904,
+            "18": 27.494951,
+            "19": 27.832333,
+            "20": 27.635355,
+            "21": 27.972736,
+            "22": 27.775768,
+            "23": 28.113148,
+            "24": 27.916214,
+            "25": 28.253593,
+            "26": 28.056625,
+            "27": 28.287437,
+            "28": 26.11137,
+            "29": 26.48354,
+            "30": 26.286409,
+            "31": 26.623926,
+            "32": 26.426855,
+            "33": 26.764372,
+            "34": 26.567266,
+            "35": 26.904783,
+            "36": 26.707687,
+            "37": 27.045204,
+            "38": 26.848099,
+            "39": 27.185616,
+            "40": 26.988573,
+            "41": 27.326046,
+            "42": 27.128975,
+            "43": 27.466448,
+            "44": 27.269403,
+            "45": 27.606876,
+            "46": 27.409834,
+            "47": 27.747305,
+            "48": 27.550262,
+            "49": 27.887733,
+            "50": 27.690666,
+            "51": 28.028137,
+            "52": 27.831095,
+            "53": 28.168566,
+            "54": 27.971523,
+            "55": 28.308994,
+            "56": 28.111925,
+            "57": 28.342716,
+            "58": 25.988184,
+            "59": 25.968081,
+            "60": 25.982374,
+            "61": 25.976717,
+            "62": 25.971123,
+            "63": 25.983465,
+            "64": 25.977848,
+            "65": 25.993603,
+            "66": 25.988014
+          },
+          "skirts": {
+            "1": 26.640245,
+            "2": 26.869078,
+            "3": 27.233646,
+            "4": 27.597088,
+            "5": 27.956736,
+            "6": 28.315269,
+            "7": 28.79706,
+            "8": 26.520882,
+            "9": 26.870693,
+            "10": 27.234718,
+            "11": 27.721348,
+            "12": 28.025705,
+            "13": 28.315964,
+            "14": 28.675573
           }
         },
         "hull_west": {
-          "bratTiles": {
-            "g0111_brat_001": 26.560781,
-            "g0111_brat_002": 26.936491,
-            "g0111_brat_003": 26.558886,
-            "g0111_brat_004": 26.930689,
-            "g0111_brat_005": 26.553659,
-            "g0111_brat_006": 26.925444,
-            "g0111_brat_007": 26.54837,
-            "g0111_brat_008": 26.920191,
-            "g0111_brat_009": 26.543142,
-            "g0111_brat_010": 26.914946,
-            "g0111_brat_011": 26.537891,
-            "g0111_brat_012": 26.909689,
-            "g0111_brat_013": 26.213375,
-            "g0111_brat_014": 26.200983,
-            "g0111_brat_015": 26.532627,
-            "g0111_brat_016": 26.904448,
-            "g0111_brat_017": 26.195784,
-            "g0111_brat_018": 26.527388,
-            "g0111_brat_019": 26.899189,
-            "g0111_brat_020": 26.190544,
-            "g0111_brat_021": 26.522146,
-            "g0111_brat_022": 26.89395,
-            "g0111_brat_023": 26.185268,
-            "g0111_brat_024": 26.51687,
-            "g0111_brat_025": 26.888702,
-            "g0111_brat_026": 26.180029,
-            "g0111_brat_027": 26.511631,
-            "g0111_brat_028": 26.883432,
-            "g0111_brat_029": 26.174799,
-            "g0111_brat_030": 26.506403,
-            "g0111_brat_031": 26.878206,
-            "g0111_brat_032": 26.169512,
-            "g0111_brat_033": 26.501114,
-            "g0111_brat_034": 26.872934,
-            "g0111_brat_035": 26.164286,
-            "g0111_brat_036": 26.495886,
-            "g0111_brat_037": 26.867689,
-            "g0111_brat_038": 26.159031,
-            "g0111_brat_039": 26.490633,
-            "g0111_brat_040": 26.866467,
-            "g0111_brat_041": 26.153805,
-            "g0111_brat_042": 26.33794,
-            "g0111_brat_043": 27.931875,
-            "g0111_brat_044": 28.481792,
-            "g0111_brat_045": 28.085566,
-            "g0111_brat_046": 28.484776,
-            "g0111_brat_047": 27.748568,
-            "g0111_brat_048": 28.080303,
-            "g0111_brat_049": 28.47953,
-            "g0111_brat_050": 27.743313,
-            "g0111_brat_051": 28.07505,
-            "g0111_brat_052": 28.47426,
-            "g0111_brat_053": 27.738087,
-            "g0111_brat_054": 28.069822,
-            "g0111_brat_055": 28.469032,
-            "g0111_brat_056": 27.732796,
-            "g0111_brat_057": 28.064533,
-            "g0111_brat_058": 28.46376,
-            "g0111_brat_059": 27.727571,
-            "g0111_brat_060": 28.059307,
-            "g0111_brat_061": 28.458517,
-            "g0111_brat_062": 27.722363,
-            "g0111_brat_063": 28.054054,
-            "g0111_brat_064": 28.453262,
-            "g0111_brat_065": 27.717098,
-            "g0111_brat_066": 28.04879,
-            "g0111_brat_067": 28.448019,
-            "g0111_brat_068": 27.711857,
-            "g0111_brat_069": 28.04355,
-            "g0111_brat_070": 28.44276,
-            "g0111_brat_071": 27.706617,
-            "g0111_brat_072": 28.038309,
-            "g0111_brat_073": 28.437519,
-            "g0111_brat_074": 27.701378,
-            "g0111_brat_075": 28.03307,
-            "g0111_brat_076": 28.43228,
-            "g0111_brat_077": 27.696102,
-            "g0111_brat_078": 28.027794,
-            "g0111_brat_079": 28.427004,
-            "g0111_brat_080": 27.690861,
-            "g0111_brat_081": 28.022554,
-            "g0111_brat_082": 28.421762,
-            "g0111_brat_083": 27.685621,
-            "g0111_brat_084": 28.017313,
-            "g0111_brat_085": 27.680357,
-            "g0111_brat_086": 28.415001,
-            "g0111_brat_087": 27.84416,
-            "g0111_brat_088": 27.7847,
-            "g0111_brat_089": 26.534071,
-            "g0111_brat_090": 27.259438,
-            "g0111_brat_091": 27.110569,
-            "g0111_brat_092": 26.961742,
-            "g0111_brat_093": 26.827272,
-            "g0111_brat_094": 26.678391,
-            "g0111_brat_095": 27.557146,
-            "g0111_brat_096": 27.408308
+          "bratLower": {
+            "1": 26.93576,
+            "2": 26.930262,
+            "3": 26.925018,
+            "4": 26.919764,
+            "5": 26.914518,
+            "6": 26.909262,
+            "7": 26.90402,
+            "8": 26.898762,
+            "9": 26.893522,
+            "10": 26.888275,
+            "11": 26.883005,
+            "12": 26.877779,
+            "13": 26.872507,
+            "14": 26.867262,
+            "15": 26.864113,
+            "16": 28.484768,
+            "17": 28.484352,
+            "18": 28.479107,
+            "19": 28.473835,
+            "20": 28.468609,
+            "21": 28.463337,
+            "22": 28.458092,
+            "23": 28.452839,
+            "24": 28.447594,
+            "25": 28.442335,
+            "26": 28.437096,
+            "27": 28.431854,
+            "28": 28.426579,
+            "29": 28.421339,
+            "30": 28.411596
+          },
+          "bratUpper": {
+            "1": 26.558054,
+            "2": 26.558462,
+            "3": 26.553234,
+            "4": 26.547945,
+            "5": 26.542717,
+            "6": 26.537466,
+            "7": 26.20673,
+            "8": 26.200554,
+            "9": 26.532202,
+            "10": 26.195358,
+            "11": 26.526962,
+            "12": 26.190119,
+            "13": 26.521721,
+            "14": 26.184843,
+            "15": 26.516445,
+            "16": 26.179604,
+            "17": 26.511206,
+            "18": 26.174374,
+            "19": 26.505978,
+            "20": 26.169086,
+            "21": 26.500689,
+            "22": 26.16386,
+            "23": 26.495461,
+            "24": 26.158606,
+            "25": 26.490208,
+            "26": 26.153379,
+            "27": 26.328024,
+            "28": 27.926674,
+            "29": 28.08514,
+            "30": 27.748142,
+            "31": 28.079878,
+            "32": 27.742887,
+            "33": 28.074625,
+            "34": 27.737661,
+            "35": 28.069397,
+            "36": 27.73237,
+            "37": 28.064108,
+            "38": 27.727144,
+            "39": 28.058882,
+            "40": 27.721937,
+            "41": 28.053629,
+            "42": 27.716673,
+            "43": 28.048365,
+            "44": 27.711432,
+            "45": 28.043125,
+            "46": 27.706192,
+            "47": 28.037884,
+            "48": 27.700953,
+            "49": 28.032644,
+            "50": 27.695675,
+            "51": 28.027369,
+            "52": 27.690435,
+            "53": 28.022127,
+            "54": 27.685196,
+            "55": 28.016888,
+            "56": 27.679932,
+            "57": 27.83732,
+            "58": 27.782728,
+            "59": 26.525667,
+            "60": 27.255465,
+            "61": 27.106594,
+            "62": 26.957771,
+            "63": 26.823374,
+            "64": 26.67449,
+            "65": 27.553169,
+            "66": 27.404335
+          },
+          "skirts": {
+            "1": 27.040234,
+            "2": 26.939432,
+            "3": 26.939383,
+            "4": 26.939383,
+            "5": 26.939283,
+            "6": 26.939384,
+            "7": 27.037027,
+            "8": 28.400667,
+            "9": 28.383562,
+            "10": 28.383514,
+            "11": 28.479635,
+            "12": 28.480919,
+            "13": 28.383522,
+            "14": 28.383148
           }
         }
       }
     },
     "hull_center": [
-      -0.023345470428466797,
+      -0.024318456649780273,
       -0.11785006523132324,
       1.117799162864685
     ],
@@ -8372,245 +8961,253 @@
         "37": "g0034",
         "38": "g0035",
         "39": "g0036",
-        "40": "g0038",
-        "41": "g0039",
-        "42": "g0040",
-        "43": "g0042",
-        "44": "g0043",
-        "45": "g0044",
-        "46": "g0045",
-        "47": "g0046",
-        "48": "g0047",
-        "49": "g0048",
-        "50": "g0049",
-        "51": "g0050",
-        "52": "g0051",
-        "53": "g0052",
-        "54": "g0053",
-        "55": "g0054",
-        "56": "g0055",
-        "57": "g0056",
-        "58": "g0057",
-        "59": "g0058",
-        "60": "g0059",
-        "61": "g0060",
-        "62": "g0061",
-        "63": "g0062",
-        "64": "g0063",
-        "65": "g0064",
-        "66": "g0065",
-        "67": "g0066",
-        "68": "g0067",
-        "69": "g0068",
-        "70": "g0069",
-        "71": "g0070",
-        "72": "g0071",
-        "73": "g0072",
-        "74": "g0073",
-        "75": "g0074",
-        "76": "g0075",
-        "77": "g0076",
-        "78": "g0077",
-        "79": "g0078",
-        "80": "g0079",
-        "81": "g0080",
-        "82": "g0081",
-        "83": "g0082",
-        "84": "g0083",
-        "85": "g0084",
-        "86": "g0085",
-        "87": "g0085_glass",
-        "88": "g0086",
-        "89": "g0087",
-        "90": "g0087_bore",
-        "91": "g0088",
-        "92": "g0089",
-        "93": "g0090",
-        "94": "g0091",
-        "95": "g0092",
-        "96": "g0093",
-        "97": "g0094",
-        "98": "g0095",
-        "99": "g0095_glass",
-        "100": "g0096",
-        "101": "g0097",
-        "102": "g0098",
-        "103": "g0099",
-        "104": "g0100",
-        "105": "g0101",
-        "106": "g0102",
-        "107": "g0102_glass",
-        "108": "g0103",
-        "109": "g0104",
-        "110": "g0105",
-        "111": "g0106",
-        "112": "g0107",
-        "113": "g0108",
-        "114": "g0109",
-        "115": "g0110",
-        "116": "g0111",
-        "117": "g0112",
-        "118": "g0113",
-        "119": "g0114",
-        "120": "g0100_handle",
-        "121": "g0100_hinge",
-        "122": "g0100_hinge_axis",
-        "123": "g0099_handle",
-        "124": "g0099_hinge",
-        "125": "g0085_hatch_03_hinge_axis",
-        "126": "g0101_base_plate",
-        "127": "g0085_smoke_dischargers",
-        "128": "g0102_handle_grip",
-        "129": "g0102_handle_post",
-        "130": "g0002_handle",
-        "131": "g0002_hinge",
-        "132": "g0023_hinge",
-        "133": "g0023_handle",
-        "134": "g0000_glacis_recess",
-        "135": "g0000_ramp_cables",
-        "136": "g0001_handle_feet_80921",
-        "137": "g0001_handle_grip_80921",
-        "138": "g0001_handle_feet_80977",
-        "139": "g0001_handle_grip_80977",
-        "140": "g0024_handle_feet_111316",
-        "141": "g0024_handle_grip_111316",
-        "142": "g0024_handle_feet_111268",
-        "143": "g0024_handle_grip_111268",
-        "144": "g0025_handle_feet_112478",
-        "145": "g0025_handle_grip_112478",
-        "146": "g0026_handle_feet_113386",
-        "147": "g0026_handle_grip_113386",
-        "148": "g0027_handle_feet_113910",
-        "149": "g0027_handle_grip_113910",
-        "150": "g0028_handle_feet_114414",
-        "151": "g0028_handle_grip_114414",
-        "152": "g0029_handle_feet_115302",
-        "153": "g0029_handle_grip_115302",
-        "154": "g0030_handle_feet_116178",
-        "155": "g0030_handle_grip_116178",
-        "156": "g0031_handle_feet_117088",
-        "157": "g0031_handle_grip_117088",
-        "158": "g0032_handle_feet_118010",
-        "159": "g0032_handle_grip_118010",
-        "160": "g0033_handle_feet_118918",
-        "161": "g0033_handle_grip_118918",
-        "162": "g0034_handle_feet_119490",
-        "163": "g0034_handle_grip_119490",
-        "164": "g0034_handle_feet_119830",
-        "165": "g0034_handle_grip_119830",
-        "166": "g0035_handle_feet_120294",
-        "167": "g0035_handle_grip_120294",
-        "168": "g0035_handle_feet_120634",
-        "169": "g0035_handle_grip_120634",
-        "170": "g0036_handle_feet_121450",
-        "171": "g0036_handle_grip_121450",
-        "172": "g0000_side_louvre",
-        "173": "g0111_brat_001",
-        "174": "g0111_brat_002",
-        "175": "g0111_brat_003",
-        "176": "g0111_brat_004",
-        "177": "g0111_brat_005",
-        "178": "g0111_brat_006",
-        "179": "g0111_brat_007",
-        "180": "g0111_brat_008",
-        "181": "g0111_brat_009",
-        "182": "g0111_brat_010",
-        "183": "g0111_brat_011",
-        "184": "g0111_brat_012",
-        "185": "g0111_brat_013",
-        "186": "g0111_brat_014",
-        "187": "g0111_brat_015",
-        "188": "g0111_brat_016",
-        "189": "g0111_brat_017",
-        "190": "g0111_brat_018",
-        "191": "g0111_brat_019",
-        "192": "g0111_brat_020",
-        "193": "g0111_brat_021",
-        "194": "g0111_brat_022",
-        "195": "g0111_brat_023",
-        "196": "g0111_brat_024",
-        "197": "g0111_brat_025",
-        "198": "g0111_brat_026",
-        "199": "g0111_brat_027",
-        "200": "g0111_brat_028",
-        "201": "g0111_brat_029",
-        "202": "g0111_brat_030",
-        "203": "g0111_brat_031",
-        "204": "g0111_brat_032",
-        "205": "g0111_brat_033",
-        "206": "g0111_brat_034",
-        "207": "g0111_brat_035",
-        "208": "g0111_brat_036",
-        "209": "g0111_brat_037",
-        "210": "g0111_brat_038",
-        "211": "g0111_brat_039",
-        "212": "g0111_brat_040",
-        "213": "g0111_brat_041",
-        "214": "g0111_brat_042",
-        "215": "g0111_brat_043",
-        "216": "g0111_brat_044",
-        "217": "g0111_brat_045",
-        "218": "g0111_brat_046",
-        "219": "g0111_brat_047",
-        "220": "g0111_brat_048",
-        "221": "g0111_brat_049",
-        "222": "g0111_brat_050",
-        "223": "g0111_brat_051",
-        "224": "g0111_brat_052",
-        "225": "g0111_brat_053",
-        "226": "g0111_brat_054",
-        "227": "g0111_brat_055",
-        "228": "g0111_brat_056",
-        "229": "g0111_brat_057",
-        "230": "g0111_brat_058",
-        "231": "g0111_brat_059",
-        "232": "g0111_brat_060",
-        "233": "g0111_brat_061",
-        "234": "g0111_brat_062",
-        "235": "g0111_brat_063",
-        "236": "g0111_brat_064",
-        "237": "g0111_brat_065",
-        "238": "g0111_brat_066",
-        "239": "g0111_brat_067",
-        "240": "g0111_brat_068",
-        "241": "g0111_brat_069",
-        "242": "g0111_brat_070",
-        "243": "g0111_brat_071",
-        "244": "g0111_brat_072",
-        "245": "g0111_brat_073",
-        "246": "g0111_brat_074",
-        "247": "g0111_brat_075",
-        "248": "g0111_brat_076",
-        "249": "g0111_brat_077",
-        "250": "g0111_brat_078",
-        "251": "g0111_brat_079",
-        "252": "g0111_brat_080",
-        "253": "g0111_brat_081",
-        "254": "g0111_brat_082",
-        "255": "g0111_brat_083",
-        "256": "g0111_brat_084",
-        "257": "g0111_brat_085",
-        "258": "g0111_brat_086",
-        "259": "g0111_brat_087",
-        "260": "g0111_brat_088",
-        "261": "g0111_brat_089",
-        "262": "g0111_brat_090",
-        "263": "g0111_brat_091",
-        "264": "g0111_brat_092",
-        "265": "g0111_brat_093",
-        "266": "g0111_brat_094",
-        "267": "g0111_brat_095",
-        "268": "g0111_brat_096",
-        "269": "g0111_rail",
-        "270": "g0111_lamp_body_l",
-        "271": "g0111_lamp_body_r",
-        "272": "g0111_lamp_lens_l",
-        "273": "g0111_lamp_lens_r",
-        "274": "g0112_ring_glass",
-        "275": "g0113_ironfist_launcher",
-        "276": "g0114_mast"
+        "40": "g0037",
+        "41": "g0037_headlamp_lens",
+        "42": "g0038",
+        "43": "g0039",
+        "44": "g0040",
+        "45": "g0041",
+        "46": "g0041_headlamp_lens",
+        "47": "g0042",
+        "48": "g0043",
+        "49": "g0044",
+        "50": "g0045",
+        "51": "g0046",
+        "52": "g0047",
+        "53": "g0048",
+        "54": "g0049",
+        "55": "g0050",
+        "56": "g0051",
+        "57": "g0052",
+        "58": "g0053",
+        "59": "g0054",
+        "60": "g0055",
+        "61": "g0056",
+        "62": "g0057",
+        "63": "g0058",
+        "64": "g0059",
+        "65": "g0060",
+        "66": "g0061",
+        "67": "g0062",
+        "68": "g0063",
+        "69": "g0064",
+        "70": "g0065",
+        "71": "g0066",
+        "72": "g0067",
+        "73": "g0068",
+        "74": "g0069",
+        "75": "g0070",
+        "76": "g0071",
+        "77": "g0072",
+        "78": "g0073",
+        "79": "g0074",
+        "80": "g0075",
+        "81": "g0076",
+        "82": "g0077",
+        "83": "g0078",
+        "84": "g0079",
+        "85": "g0080",
+        "86": "g0081",
+        "87": "g0082",
+        "88": "g0083",
+        "89": "g0084",
+        "90": "g0085",
+        "91": "g0085_glass",
+        "92": "g0086",
+        "93": "g0087",
+        "94": "g0087_bore",
+        "95": "g0088",
+        "96": "g0089",
+        "97": "g0090",
+        "98": "g0091",
+        "99": "g0092",
+        "100": "g0093",
+        "101": "g0094",
+        "102": "g0095",
+        "103": "g0095_glass",
+        "104": "g0096",
+        "105": "g0097",
+        "106": "g0098",
+        "107": "g0099",
+        "108": "g0100",
+        "109": "g0101",
+        "110": "g0102",
+        "111": "g0102_glass",
+        "112": "g0103",
+        "113": "g0104",
+        "114": "g0105",
+        "115": "g0106",
+        "116": "g0107",
+        "117": "g0108",
+        "118": "g0109",
+        "119": "g0110",
+        "120": "g0111",
+        "121": "g0112",
+        "122": "g0113",
+        "123": "g0114",
+        "124": "g0100_handle",
+        "125": "g0100_hinge",
+        "126": "g0100_hinge_axis",
+        "127": "g0099_handle",
+        "128": "g0099_hinge",
+        "129": "g0085_hatch_03_hinge_axis",
+        "130": "g0041_inner",
+        "131": "g0037_inner",
+        "132": "g0101_base_plate",
+        "133": "g0085_smoke_dischargers",
+        "134": "g0102_handle_grip",
+        "135": "g0102_handle_post",
+        "136": "g0002_handle",
+        "137": "g0002_hinge",
+        "138": "g0023_hinge",
+        "139": "g0023_handle",
+        "140": "g0000_glacis_recess",
+        "141": "g0000_ramp_cables",
+        "142": "g0001_handle_feet_80921",
+        "143": "g0001_handle_grip_80921",
+        "144": "g0001_handle_feet_80977",
+        "145": "g0001_handle_grip_80977",
+        "146": "g0024_handle_feet_111316",
+        "147": "g0024_handle_grip_111316",
+        "148": "g0024_handle_feet_111268",
+        "149": "g0024_handle_grip_111268",
+        "150": "g0025_handle_feet_112478",
+        "151": "g0025_handle_grip_112478",
+        "152": "g0026_handle_feet_113386",
+        "153": "g0026_handle_grip_113386",
+        "154": "g0027_handle_feet_113910",
+        "155": "g0027_handle_grip_113910",
+        "156": "g0028_handle_feet_114414",
+        "157": "g0028_handle_grip_114414",
+        "158": "g0029_handle_feet_115302",
+        "159": "g0029_handle_grip_115302",
+        "160": "g0030_handle_feet_116178",
+        "161": "g0030_handle_grip_116178",
+        "162": "g0031_handle_feet_117088",
+        "163": "g0031_handle_grip_117088",
+        "164": "g0032_handle_feet_118010",
+        "165": "g0032_handle_grip_118010",
+        "166": "g0033_handle_feet_118918",
+        "167": "g0033_handle_grip_118918",
+        "168": "g0034_handle_feet_119490",
+        "169": "g0034_handle_grip_119490",
+        "170": "g0034_handle_feet_119830",
+        "171": "g0034_handle_grip_119830",
+        "172": "g0035_handle_feet_120294",
+        "173": "g0035_handle_grip_120294",
+        "174": "g0035_handle_feet_120634",
+        "175": "g0035_handle_grip_120634",
+        "176": "g0036_handle_feet_121450",
+        "177": "g0036_handle_grip_121450",
+        "178": "g0000_side_louvre",
+        "179": "g0000_rear_ramp",
+        "180": "g0093_tow_bracket",
+        "181": "g0111_brat_001",
+        "182": "g0111_brat_002",
+        "183": "g0111_brat_003",
+        "184": "g0111_brat_004",
+        "185": "g0111_brat_005",
+        "186": "g0111_brat_006",
+        "187": "g0111_brat_007",
+        "188": "g0111_brat_008",
+        "189": "g0111_brat_009",
+        "190": "g0111_brat_010",
+        "191": "g0111_brat_011",
+        "192": "g0111_brat_012",
+        "193": "g0111_brat_013",
+        "194": "g0111_brat_014",
+        "195": "g0111_brat_015",
+        "196": "g0111_brat_016",
+        "197": "g0111_brat_017",
+        "198": "g0111_brat_018",
+        "199": "g0111_brat_019",
+        "200": "g0111_brat_020",
+        "201": "g0111_brat_021",
+        "202": "g0111_brat_022",
+        "203": "g0111_brat_023",
+        "204": "g0111_brat_024",
+        "205": "g0111_brat_025",
+        "206": "g0111_brat_026",
+        "207": "g0111_brat_027",
+        "208": "g0111_brat_028",
+        "209": "g0111_brat_029",
+        "210": "g0111_brat_030",
+        "211": "g0111_brat_031",
+        "212": "g0111_brat_032",
+        "213": "g0111_brat_033",
+        "214": "g0111_brat_034",
+        "215": "g0111_brat_035",
+        "216": "g0111_brat_036",
+        "217": "g0111_brat_037",
+        "218": "g0111_brat_038",
+        "219": "g0111_brat_039",
+        "220": "g0111_brat_040",
+        "221": "g0111_brat_041",
+        "222": "g0111_brat_042",
+        "223": "g0111_brat_043",
+        "224": "g0111_brat_044",
+        "225": "g0111_brat_045",
+        "226": "g0111_brat_046",
+        "227": "g0111_brat_047",
+        "228": "g0111_brat_048",
+        "229": "g0111_brat_049",
+        "230": "g0111_brat_050",
+        "231": "g0111_brat_051",
+        "232": "g0111_brat_052",
+        "233": "g0111_brat_053",
+        "234": "g0111_brat_054",
+        "235": "g0111_brat_055",
+        "236": "g0111_brat_056",
+        "237": "g0111_brat_057",
+        "238": "g0111_brat_058",
+        "239": "g0111_brat_059",
+        "240": "g0111_brat_060",
+        "241": "g0111_brat_061",
+        "242": "g0111_brat_062",
+        "243": "g0111_brat_063",
+        "244": "g0111_brat_064",
+        "245": "g0111_brat_065",
+        "246": "g0111_brat_066",
+        "247": "g0111_brat_067",
+        "248": "g0111_brat_068",
+        "249": "g0111_brat_069",
+        "250": "g0111_brat_070",
+        "251": "g0111_brat_071",
+        "252": "g0111_brat_072",
+        "253": "g0111_brat_073",
+        "254": "g0111_brat_074",
+        "255": "g0111_brat_075",
+        "256": "g0111_brat_076",
+        "257": "g0111_brat_077",
+        "258": "g0111_brat_078",
+        "259": "g0111_brat_079",
+        "260": "g0111_brat_080",
+        "261": "g0111_brat_081",
+        "262": "g0111_brat_082",
+        "263": "g0111_brat_083",
+        "264": "g0111_brat_084",
+        "265": "g0111_brat_085",
+        "266": "g0111_brat_086",
+        "267": "g0111_brat_087",
+        "268": "g0111_brat_088",
+        "269": "g0111_brat_089",
+        "270": "g0111_brat_090",
+        "271": "g0111_brat_091",
+        "272": "g0111_brat_092",
+        "273": "g0111_brat_093",
+        "274": "g0111_brat_094",
+        "275": "g0111_brat_095",
+        "276": "g0111_brat_096",
+        "277": "g0111_rail",
+        "278": "g0111_lamp_body_l",
+        "279": "g0111_lamp_body_r",
+        "280": "g0111_lamp_lens_l",
+        "281": "g0111_lamp_lens_r",
+        "282": "g0112_ring_glass",
+        "283": "g0113_ironfist_launcher",
+        "284": "g0114_mast"
       },
-      "depth_range": 76.49185943603516,
+      "depth_range": 70.58995819091797,
       "encoding": "16-bit RGB: R,G = id low/high byte, B = view depth / depth_range"
     }
   },
@@ -8675,499 +9272,1083 @@
   },
   "alpha_bounds": {
     "256/hull_east": [
-      37,
-      92,
-      219,
-      195
+      42,
+      75,
+      238,
+      186
     ],
     "256/turret_east": [
-      82,
-      88,
-      164,
-      168
+      78,
+      85,
+      167,
+      171
     ],
     "256/barrel_east": [
-      128,
-      117,
-      202,
-      145
+      129,
+      116,
+      208,
+      146
     ],
     "256/turret_full_east": [
-      82,
-      88,
-      202,
-      168
+      78,
+      85,
+      208,
+      171
     ],
     "256/hull_north": [
-      77,
-      63,
-      179,
-      226
+      75,
+      26,
+      177,
+      201
     ],
     "256/hull_south": [
-      77,
-      53,
-      179,
-      228
+      79,
+      33,
+      181,
+      223
     ],
     "256/hull_west": [
-      37,
-      93,
-      219,
-      196
+      18,
+      75,
+      214,
+      187
     ],
-    "256/hull_east__bratTiles": [
-      43,
-      88,
+    "256/hull_east__bratLower": [
+      55,
+      80,
       213,
-      195
+      186
+    ],
+    "256/hull_east__bratUpper": [
+      47,
+      70,
+      233,
+      180
+    ],
+    "256/hull_east__buskHullKit": [
+      54,
+      76,
+      233,
+      185
+    ],
+    "256/hull_east__buskLeftHeadlight": [
+      219,
+      82,
+      232,
+      99
+    ],
+    "256/hull_east__buskRightHeadlight": [
+      218,
+      152,
+      232,
+      168
     ],
     "256/hull_east__leftHeadlight": [
-      200,
-      99,
       213,
-      115
+      82,
+      228,
+      99
     ],
     "256/hull_east__rightHeadlight": [
-      200,
-      163,
       213,
-      179
+      151,
+      228,
+      168
     ],
-    "256/hull_east__bratTiles_destroyed": [
-      43,
-      88,
+    "256/hull_east__skirts": [
+      59,
+      85,
+      235,
+      183
+    ],
+    "256/hull_east__bratLower_destroyed": [
+      55,
+      80,
       213,
-      195
+      186
+    ],
+    "256/hull_east__bratUpper_destroyed": [
+      47,
+      70,
+      233,
+      180
+    ],
+    "256/hull_east__buskHullKit_destroyed": [
+      54,
+      76,
+      233,
+      185
+    ],
+    "256/hull_east__buskLeftHeadlight_destroyed": [
+      219,
+      82,
+      232,
+      99
+    ],
+    "256/hull_east__buskRightHeadlight_destroyed": [
+      218,
+      152,
+      232,
+      168
     ],
     "256/hull_east__leftHeadlight_destroyed": [
-      200,
-      99,
       213,
-      115
+      82,
+      228,
+      99
     ],
     "256/hull_east__rightHeadlight_destroyed": [
-      200,
-      163,
       213,
-      179
+      151,
+      228,
+      168
+    ],
+    "256/hull_east__skirts_destroyed": [
+      59,
+      85,
+      235,
+      183
+    ],
+    "256/turret_east__buskTurretKit": [
+      80,
+      102,
+      133,
+      161
     ],
     "256/turret_east__commanderViewer": [
-      98,
-      146,
-      117,
-      162
+      96,
+      148,
+      116,
+      165
     ],
     "256/turret_east__gunnerSight": [
-      129,
       130,
-      144,
+      130,
+      147,
       138
+    ],
+    "256/turret_east__ironFist": [
+      88,
+      105,
+      164,
+      166
+    ],
+    "256/turret_east__buskTurretKit_destroyed": [
+      80,
+      102,
+      133,
+      161
     ],
     "256/turret_east__commanderViewer_destroyed": [
-      98,
-      146,
-      117,
-      162
+      96,
+      148,
+      116,
+      165
     ],
     "256/turret_east__gunnerSight_destroyed": [
-      129,
       130,
-      144,
+      130,
+      147,
       138
+    ],
+    "256/turret_east__ironFist_destroyed": [
+      88,
+      105,
+      164,
+      166
+    ],
+    "256/turret_full_east__buskTurretKit": [
+      80,
+      102,
+      133,
+      161
     ],
     "256/turret_full_east__commanderViewer": [
-      98,
-      146,
-      117,
-      162
+      96,
+      148,
+      116,
+      165
     ],
     "256/turret_full_east__gunnerSight": [
-      129,
       130,
-      144,
+      130,
+      147,
       138
+    ],
+    "256/turret_full_east__ironFist": [
+      88,
+      105,
+      164,
+      166
+    ],
+    "256/turret_full_east__buskTurretKit_destroyed": [
+      80,
+      102,
+      133,
+      161
     ],
     "256/turret_full_east__commanderViewer_destroyed": [
-      98,
-      146,
-      117,
-      162
+      96,
+      148,
+      116,
+      165
     ],
     "256/turret_full_east__gunnerSight_destroyed": [
-      129,
       130,
-      144,
+      130,
+      147,
       138
     ],
-    "256/hull_north__bratTiles": [
-      77,
-      64,
-      179,
-      218
+    "256/turret_full_east__ironFist_destroyed": [
+      88,
+      105,
+      164,
+      166
+    ],
+    "256/hull_north__bratLower": [
+      73,
+      47,
+      183,
+      194
+    ],
+    "256/hull_north__bratUpper": [
+      73,
+      25,
+      183,
+      191
+    ],
+    "256/hull_north__buskHullKit": [
+      73,
+      28,
+      183,
+      193
+    ],
+    "256/hull_north__buskLeftHeadlight": [
+      83,
+      22,
+      100,
+      36
+    ],
+    "256/hull_north__buskRightHeadlight": [
+      160,
+      23,
+      175,
+      38
     ],
     "256/hull_north__leftHeadlight": [
-      87,
-      60,
-      102,
-      73
+      82,
+      28,
+      98,
+      42
     ],
     "256/hull_north__rightHeadlight": [
-      157,
-      61,
-      172,
-      75
+      159,
+      28,
+      174,
+      43
     ],
-    "256/hull_north__bratTiles_destroyed": [
-      77,
-      64,
-      179,
-      218
+    "256/hull_north__skirts": [
+      75,
+      29,
+      180,
+      189
+    ],
+    "256/hull_north__bratLower_destroyed": [
+      73,
+      47,
+      183,
+      194
+    ],
+    "256/hull_north__bratUpper_destroyed": [
+      73,
+      25,
+      183,
+      191
+    ],
+    "256/hull_north__buskHullKit_destroyed": [
+      73,
+      28,
+      183,
+      193
+    ],
+    "256/hull_north__buskLeftHeadlight_destroyed": [
+      83,
+      22,
+      100,
+      36
+    ],
+    "256/hull_north__buskRightHeadlight_destroyed": [
+      160,
+      23,
+      175,
+      38
     ],
     "256/hull_north__leftHeadlight_destroyed": [
-      87,
-      60,
-      102,
-      73
+      82,
+      28,
+      98,
+      42
     ],
     "256/hull_north__rightHeadlight_destroyed": [
-      157,
-      61,
-      172,
-      75
+      159,
+      28,
+      174,
+      43
     ],
-    "256/hull_south__bratTiles": [
-      77,
-      61,
-      179,
-      217
+    "256/hull_north__skirts_destroyed": [
+      75,
+      29,
+      180,
+      189
+    ],
+    "256/hull_south__bratLower": [
+      73,
+      53,
+      183,
+      203
+    ],
+    "256/hull_south__bratUpper": [
+      73,
+      42,
+      183,
+      214
+    ],
+    "256/hull_south__buskHullKit": [
+      73,
+      43,
+      183,
+      214
+    ],
+    "256/hull_south__buskLeftHeadlight": [
+      156,
+      194,
+      173,
+      211
+    ],
+    "256/hull_south__buskRightHeadlight": [
+      81,
+      194,
+      96,
+      211
     ],
     "256/hull_south__leftHeadlight": [
-      154,
-      201,
-      169,
-      217
+      158,
+      190,
+      174,
+      208
     ],
     "256/hull_south__rightHeadlight": [
-      84,
-      201,
-      99,
+      82,
+      190,
+      97,
+      208
+    ],
+    "256/hull_south__skirts": [
+      76,
+      60,
+      181,
       217
     ],
-    "256/hull_south__bratTiles_destroyed": [
-      77,
-      61,
-      179,
-      217
+    "256/hull_south__bratLower_destroyed": [
+      73,
+      53,
+      183,
+      203
+    ],
+    "256/hull_south__bratUpper_destroyed": [
+      73,
+      42,
+      183,
+      214
+    ],
+    "256/hull_south__buskHullKit_destroyed": [
+      73,
+      43,
+      183,
+      214
+    ],
+    "256/hull_south__buskLeftHeadlight_destroyed": [
+      156,
+      194,
+      173,
+      211
+    ],
+    "256/hull_south__buskRightHeadlight_destroyed": [
+      81,
+      194,
+      96,
+      211
     ],
     "256/hull_south__leftHeadlight_destroyed": [
-      154,
-      201,
-      169,
-      217
+      158,
+      190,
+      174,
+      208
     ],
     "256/hull_south__rightHeadlight_destroyed": [
-      84,
-      201,
-      99,
+      82,
+      190,
+      97,
+      208
+    ],
+    "256/hull_south__skirts_destroyed": [
+      76,
+      60,
+      181,
       217
     ],
-    "256/hull_west__bratTiles": [
+    "256/hull_west__bratLower": [
       43,
-      88,
-      213,
-      195
+      81,
+      201,
+      185
+    ],
+    "256/hull_west__bratUpper": [
+      23,
+      69,
+      209,
+      179
+    ],
+    "256/hull_west__buskHullKit": [
+      26,
+      75,
+      202,
+      184
+    ],
+    "256/hull_west__buskLeftHeadlight": [
+      24,
+      147,
+      37,
+      166
+    ],
+    "256/hull_west__buskRightHeadlight": [
+      24,
+      79,
+      38,
+      98
     ],
     "256/hull_west__leftHeadlight": [
+      28,
+      149,
       43,
-      160,
-      56,
-      178
+      167
     ],
     "256/hull_west__rightHeadlight": [
+      28,
+      80,
       43,
-      97,
-      56,
-      115
+      99
     ],
-    "256/hull_west__bratTiles_destroyed": [
+    "256/hull_west__skirts": [
+      21,
+      87,
+      197,
+      184
+    ],
+    "256/hull_west__bratLower_destroyed": [
       43,
-      88,
-      213,
-      195
+      81,
+      201,
+      185
+    ],
+    "256/hull_west__bratUpper_destroyed": [
+      23,
+      69,
+      209,
+      179
+    ],
+    "256/hull_west__buskHullKit_destroyed": [
+      26,
+      75,
+      202,
+      184
+    ],
+    "256/hull_west__buskLeftHeadlight_destroyed": [
+      24,
+      147,
+      37,
+      166
+    ],
+    "256/hull_west__buskRightHeadlight_destroyed": [
+      24,
+      79,
+      38,
+      98
     ],
     "256/hull_west__leftHeadlight_destroyed": [
+      28,
+      149,
       43,
-      160,
-      56,
-      178
+      167
     ],
     "256/hull_west__rightHeadlight_destroyed": [
+      28,
+      80,
       43,
-      97,
-      56,
-      115
+      99
+    ],
+    "256/hull_west__skirts_destroyed": [
+      21,
+      87,
+      197,
+      184
     ],
     "256/preview_east": [
-      37,
-      88,
-      219,
-      195
+      42,
+      70,
+      238,
+      186
     ],
     "512/hull_east": [
-      77,
-      187,
-      435,
-      388
+      87,
+      152,
+      474,
+      370
     ],
     "512/turret_east": [
-      166,
-      178,
-      326,
-      333
+      158,
+      172,
+      332,
+      340
     ],
     "512/barrel_east": [
       256,
-      236,
-      402,
-      287
+      234,
+      414,
+      289
     ],
     "512/turret_full_east": [
-      166,
-      178,
-      402,
-      333
+      158,
+      172,
+      414,
+      340
     ],
     "512/hull_north": [
-      156,
-      129,
-      355,
-      449
+      153,
+      54,
+      352,
+      400
     ],
     "512/hull_south": [
-      157,
-      108,
-      356,
-      454
+      160,
+      69,
+      359,
+      444
     ],
     "512/hull_west": [
-      77,
-      189,
-      435,
-      390
+      38,
+      153,
+      425,
+      371
     ],
-    "512/hull_east__bratTiles": [
-      88,
-      178,
-      423,
-      387
+    "512/hull_east__bratLower": [
+      112,
+      162,
+      424,
+      370
+    ],
+    "512/hull_east__bratUpper": [
+      96,
+      142,
+      463,
+      358
+    ],
+    "512/hull_east__buskHullKit": [
+      111,
+      154,
+      463,
+      367
+    ],
+    "512/hull_east__buskLeftHeadlight": [
+      440,
+      167,
+      462,
+      196
+    ],
+    "512/hull_east__buskRightHeadlight": [
+      438,
+      306,
+      462,
+      334
     ],
     "512/hull_east__leftHeadlight": [
-      403,
-      201,
-      424,
-      228
+      429,
+      167,
+      453,
+      200
     ],
     "512/hull_east__rightHeadlight": [
-      402,
-      328,
-      424,
-      355
+      428,
+      304,
+      453,
+      333
     ],
-    "512/hull_east__bratTiles_destroyed": [
-      88,
-      178,
-      423,
-      387
+    "512/hull_east__skirts": [
+      121,
+      174,
+      467,
+      364
+    ],
+    "512/hull_east__bratLower_destroyed": [
+      112,
+      162,
+      424,
+      370
+    ],
+    "512/hull_east__bratUpper_destroyed": [
+      96,
+      142,
+      463,
+      358
+    ],
+    "512/hull_east__buskHullKit_destroyed": [
+      111,
+      154,
+      463,
+      367
+    ],
+    "512/hull_east__buskLeftHeadlight_destroyed": [
+      440,
+      167,
+      462,
+      196
+    ],
+    "512/hull_east__buskRightHeadlight_destroyed": [
+      438,
+      306,
+      462,
+      334
     ],
     "512/hull_east__leftHeadlight_destroyed": [
-      403,
-      201,
-      424,
-      228
+      429,
+      167,
+      453,
+      200
     ],
     "512/hull_east__rightHeadlight_destroyed": [
-      402,
-      328,
-      424,
-      355
+      428,
+      304,
+      453,
+      333
+    ],
+    "512/hull_east__skirts_destroyed": [
+      121,
+      174,
+      467,
+      364
+    ],
+    "512/turret_east__buskTurretKit": [
+      162,
+      207,
+      263,
+      320
     ],
     "512/turret_east__commanderViewer": [
-      198,
-      295,
-      231,
-      322
+      194,
+      299,
+      229,
+      328
     ],
     "512/turret_east__gunnerSight": [
-      261,
-      261,
-      288,
-      272
+      262,
+      262,
+      291,
+      273
+    ],
+    "512/turret_east__ironFist": [
+      178,
+      211,
+      325,
+      329
+    ],
+    "512/turret_east__buskTurretKit_destroyed": [
+      162,
+      207,
+      263,
+      320
     ],
     "512/turret_east__commanderViewer_destroyed": [
-      198,
-      295,
-      231,
-      322
+      194,
+      299,
+      229,
+      328
     ],
     "512/turret_east__gunnerSight_destroyed": [
-      261,
-      261,
-      288,
-      272
+      262,
+      262,
+      291,
+      273
+    ],
+    "512/turret_east__ironFist_destroyed": [
+      178,
+      211,
+      325,
+      329
+    ],
+    "512/turret_full_east__buskTurretKit": [
+      162,
+      207,
+      263,
+      320
     ],
     "512/turret_full_east__commanderViewer": [
-      198,
-      295,
-      231,
-      322
+      194,
+      299,
+      229,
+      328
     ],
     "512/turret_full_east__gunnerSight": [
-      261,
-      261,
-      288,
-      272
+      262,
+      262,
+      291,
+      273
+    ],
+    "512/turret_full_east__ironFist": [
+      178,
+      211,
+      325,
+      329
+    ],
+    "512/turret_full_east__buskTurretKit_destroyed": [
+      162,
+      207,
+      263,
+      320
     ],
     "512/turret_full_east__commanderViewer_destroyed": [
-      198,
-      295,
-      231,
-      322
+      194,
+      299,
+      229,
+      328
     ],
     "512/turret_full_east__gunnerSight_destroyed": [
-      261,
-      261,
-      288,
-      272
+      262,
+      262,
+      291,
+      273
     ],
-    "512/hull_north__bratTiles": [
-      156,
-      130,
-      356,
-      433
+    "512/turret_full_east__ironFist_destroyed": [
+      178,
+      211,
+      325,
+      329
+    ],
+    "512/hull_north__bratLower": [
+      148,
+      96,
+      363,
+      385
+    ],
+    "512/hull_north__bratUpper": [
+      148,
+      53,
+      364,
+      381
+    ],
+    "512/hull_north__buskHullKit": [
+      148,
+      58,
+      363,
+      383
+    ],
+    "512/hull_north__buskLeftHeadlight": [
+      169,
+      47,
+      197,
+      70
+    ],
+    "512/hull_north__buskRightHeadlight": [
+      322,
+      49,
+      348,
+      73
     ],
     "512/hull_north__leftHeadlight": [
-      176,
-      123,
-      201,
-      145
+      167,
+      58,
+      194,
+      81
     ],
     "512/hull_north__rightHeadlight": [
-      316,
-      124,
-      341,
-      147
+      320,
+      59,
+      346,
+      83
     ],
-    "512/hull_north__bratTiles_destroyed": [
-      156,
-      130,
-      356,
-      433
+    "512/hull_north__skirts": [
+      152,
+      57,
+      357,
+      375
+    ],
+    "512/hull_north__bratLower_destroyed": [
+      148,
+      96,
+      363,
+      385
+    ],
+    "512/hull_north__bratUpper_destroyed": [
+      148,
+      53,
+      364,
+      381
+    ],
+    "512/hull_north__buskHullKit_destroyed": [
+      148,
+      58,
+      363,
+      383
+    ],
+    "512/hull_north__buskLeftHeadlight_destroyed": [
+      169,
+      47,
+      197,
+      70
+    ],
+    "512/hull_north__buskRightHeadlight_destroyed": [
+      322,
+      49,
+      348,
+      73
     ],
     "512/hull_north__leftHeadlight_destroyed": [
-      176,
-      123,
-      201,
-      145
+      167,
+      58,
+      194,
+      81
     ],
     "512/hull_north__rightHeadlight_destroyed": [
-      316,
-      124,
-      341,
-      147
+      320,
+      59,
+      346,
+      83
     ],
-    "512/hull_south__bratTiles": [
-      156,
-      124,
-      356,
-      432
+    "512/hull_north__skirts_destroyed": [
+      152,
+      57,
+      357,
+      375
+    ],
+    "512/hull_south__bratLower": [
+      149,
+      109,
+      364,
+      403
+    ],
+    "512/hull_south__bratUpper": [
+      148,
+      86,
+      364,
+      427
+    ],
+    "512/hull_south__buskHullKit": [
+      149,
+      88,
+      364,
+      426
+    ],
+    "512/hull_south__buskLeftHeadlight": [
+      315,
+      390,
+      343,
+      420
+    ],
+    "512/hull_south__buskRightHeadlight": [
+      164,
+      391,
+      190,
+      420
     ],
     "512/hull_south__leftHeadlight": [
-      311,
-      404,
-      336,
-      432
+      318,
+      382,
+      345,
+      413
     ],
     "512/hull_south__rightHeadlight": [
-      171,
-      405,
-      196,
-      432
+      166,
+      382,
+      192,
+      413
     ],
-    "512/hull_south__bratTiles_destroyed": [
-      156,
-      124,
-      356,
-      432
+    "512/hull_south__skirts": [
+      155,
+      121,
+      360,
+      431
+    ],
+    "512/hull_south__bratLower_destroyed": [
+      149,
+      109,
+      364,
+      403
+    ],
+    "512/hull_south__bratUpper_destroyed": [
+      148,
+      86,
+      364,
+      427
+    ],
+    "512/hull_south__buskHullKit_destroyed": [
+      149,
+      88,
+      364,
+      426
+    ],
+    "512/hull_south__buskLeftHeadlight_destroyed": [
+      315,
+      390,
+      343,
+      420
+    ],
+    "512/hull_south__buskRightHeadlight_destroyed": [
+      164,
+      391,
+      190,
+      420
     ],
     "512/hull_south__leftHeadlight_destroyed": [
-      311,
-      404,
-      336,
-      432
+      318,
+      382,
+      345,
+      413
     ],
     "512/hull_south__rightHeadlight_destroyed": [
-      171,
-      405,
-      196,
-      432
+      166,
+      382,
+      192,
+      413
     ],
-    "512/hull_west__bratTiles": [
-      89,
-      179,
-      424,
-      387
+    "512/hull_south__skirts_destroyed": [
+      155,
+      121,
+      360,
+      431
+    ],
+    "512/hull_west__bratLower": [
+      88,
+      163,
+      400,
+      368
+    ],
+    "512/hull_west__bratUpper": [
+      49,
+      141,
+      416,
+      356
+    ],
+    "512/hull_west__buskHullKit": [
+      52,
+      153,
+      401,
+      366
+    ],
+    "512/hull_west__buskLeftHeadlight": [
+      50,
+      297,
+      72,
+      331
+    ],
+    "512/hull_west__buskRightHeadlight": [
+      50,
+      161,
+      74,
+      194
     ],
     "512/hull_west__leftHeadlight": [
-      88,
-      322,
-      109,
-      353
+      59,
+      301,
+      83,
+      332
     ],
     "512/hull_west__rightHeadlight": [
-      88,
-      196,
-      110,
-      227
+      59,
+      163,
+      84,
+      196
     ],
-    "512/hull_west__bratTiles_destroyed": [
-      89,
-      179,
-      424,
-      387
+    "512/hull_west__skirts": [
+      45,
+      175,
+      391,
+      365
+    ],
+    "512/hull_west__bratLower_destroyed": [
+      88,
+      163,
+      400,
+      368
+    ],
+    "512/hull_west__bratUpper_destroyed": [
+      49,
+      141,
+      416,
+      356
+    ],
+    "512/hull_west__buskHullKit_destroyed": [
+      52,
+      153,
+      401,
+      366
+    ],
+    "512/hull_west__buskLeftHeadlight_destroyed": [
+      50,
+      297,
+      72,
+      331
+    ],
+    "512/hull_west__buskRightHeadlight_destroyed": [
+      50,
+      161,
+      74,
+      194
     ],
     "512/hull_west__leftHeadlight_destroyed": [
-      88,
-      322,
-      109,
-      353
+      59,
+      301,
+      83,
+      332
     ],
     "512/hull_west__rightHeadlight_destroyed": [
-      88,
-      196,
-      110,
-      227
+      59,
+      163,
+      84,
+      196
+    ],
+    "512/hull_west__skirts_destroyed": [
+      45,
+      175,
+      391,
+      365
     ],
     "512/preview_east": [
-      77,
-      178,
-      435,
-      388
+      87,
+      142,
+      474,
+      370
     ]
   },
   "segment_atlases": {
     "hull_east": {
-      "bratTiles": 96
+      "bratLower": 30,
+      "bratUpper": 66,
+      "skirts": 14
     },
     "hull_north": {
-      "bratTiles": 96
+      "bratLower": 30,
+      "bratUpper": 66,
+      "skirts": 14
     },
     "hull_south": {
-      "bratTiles": 96
+      "bratLower": 30,
+      "bratUpper": 66,
+      "skirts": 14
     },
     "hull_west": {
-      "bratTiles": 96
+      "bratLower": 30,
+      "bratUpper": 66,
+      "skirts": 14
     }
   },
-  "model_sha256": "7d4c763848c9beb12f284b08426e89acc531235289089a2257211521027b5f64"
+  "model_sha256": "4bf7ce18ba35b279752f03c9411c649225940bb592866655a33e9cd06d789566"
 }

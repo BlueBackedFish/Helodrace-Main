@@ -35,7 +35,7 @@
     ],
     "hull_elevation": 64,
     "turret_elevation": 90,
-    "padding": 0.12,
+    "padding": 0.08,
     "hull_directions": [
       "north",
       "south",

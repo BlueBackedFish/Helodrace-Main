@@ -8,8 +8,8 @@
     128.0
   ],
   "hull_turret_anchor": [
-    118.75,
-    136.25
+    130.0,
+    122.5
   ],
   "outline_pixels": 2.0,
   "stroke": "black, each layer before compositing",

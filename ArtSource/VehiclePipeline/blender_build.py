@@ -695,15 +695,40 @@ def build(profile_path):
     if len(turret_rigs) > 1:
         raise ValueError("Only one main turret_yaw rig is supported")
     pivot = Vector(turret_rigs[0]["pivot"]) if turret_rigs else center.copy()
-    extent = 0
-    for elevation, azimuth, target in [(style["render"]["hull_elevation"], 180, center), (90, 180, center),
-                                        (0, 180, center), (0, 270, center), (30, 225, center),
-                                        (30, 45, center), (90, 180, pivot)]:
-        aim(target, elevation, azimuth)
+    # Frame every game state with one camera: rest points plus every rig at its `open_degrees`
+    # (hatch / ramp open, TOW deployed), so posed builds keep exactly the rest framing.
+    def layer_points(layers):
+        return [obj.matrix_world @ v.co for obj in objects.values() if obj["layer"] in layers for v in obj.data.vertices]
+    hull_frame, turret_frame = layer_points({"hull"}), layer_points({"turret", "barrel"})
+    opening = {k: r for k, r in rigs.items() if "open_degrees" in r and r["confirmed"]}
+    if opening:
+        saved = {k: empties[k].rotation_euler.copy() for k in opening}
+        for k, r in opening.items():
+            empties[k].rotation_euler["xyz".index(r.get("axis", "z"))] = math.radians(r["open_degrees"])
+        bpy.context.view_layer.update()
+        hull_frame += layer_points({"hull"})
+        turret_frame += layer_points({"turret", "barrel"})
+        for k in opening:
+            empties[k].rotation_euler = saved[k]
+        bpy.context.view_layer.update()
+    # Only the game views set the scale (review side / iso renders may crop tall whips and masts).
+    # Each hull direction is centred on its own projected extent over every state; the turret
+    # view stays centred on the yaw pivot. One ortho scale for all of them.
+    extent, hull_targets = 0, {}
+    for azimuth in (180, 90, 0, 270):
+        aim(center, style["render"]["hull_elevation"], azimuth)
         inverse = camera.matrix_world.inverted()
-        for point in all_points:
-            co = inverse @ point
-            extent = max(extent, abs(co.x), abs(co.y))
+        local = [inverse @ p for p in hull_frame]
+        lo = Vector((min(c.x for c in local), min(c.y for c in local), 0))
+        hi = Vector((max(c.x for c in local), max(c.y for c in local), 0))
+        mid = (lo+hi)/2
+        hull_targets[azimuth] = center + camera.matrix_world.to_3x3() @ Vector((mid.x, mid.y, 0))
+        extent = max(extent, (hi.x-lo.x)/2, (hi.y-lo.y)/2)
+    aim(pivot, 90, 180)
+    inverse = camera.matrix_world.inverted()
+    for point in turret_frame:
+        co = inverse @ point
+        extent = max(extent, abs(co.x), abs(co.y))
     camera_data.ortho_scale = 2*extent/(1-2*style["render"]["padding"])
     grids = {}
     for part in profile["parts"]:
@@ -783,19 +808,29 @@ def build(profile_path):
             damage_owner[part_id] = key
     damage_views, segment_depths = {}, {}
 
+    def segment_groups(spec):
+        """`segments: true` = one part per segment; or a list of part-id lists (multi-part pieces)."""
+        return [[p] for p in spec["parts"]] if spec["segments"] is True else spec["segments"]
+    for spec in damage_specs.values():
+        if spec.get("segments") and spec["segments"] is not True:
+            flat = [p for g in spec["segments"] for p in g]
+            if sorted(flat) != sorted(spec["parts"]):
+                raise ValueError(f"Segment groups of {spec['id']} must cover its parts exactly once")
+
     def render_segments(name, key, visible):
         """Segmented layer (spec `segments: true`): each segment part alone, every other damage part
         hidden and the rest as holdout, so a segment keeps the walls its neighbours used to cover.
         The render region is limited to the segment's projected box (full canvas, transparent)."""
         spec = damage_specs[key]
         depths = {}
-        for i, pid in enumerate(spec["parts"], start=1):
-            target = objects[pid]
+        for i, members in enumerate(segment_groups(spec), start=1):
+            members = set(members)
             for obj in visible:
                 owner = damage_owner.get(obj["part_id"])
-                obj.hide_render = owner is not None and obj["part_id"] != pid
-                obj.is_holdout = obj["part_id"] != pid
-            corners = [world_to_camera_view(scene, camera, target.matrix_world @ Vector(c)) for c in target.bound_box]
+                obj.hide_render = owner is not None and obj["part_id"] not in members
+                obj.is_holdout = obj["part_id"] not in members
+            points = [objects[m].matrix_world @ Vector(c) for m in members for c in objects[m].bound_box]
+            corners = [world_to_camera_view(scene, camera, c) for c in points]
             pad = 4/scene.render.resolution_x
             scene.render.use_border, scene.render.use_crop_to_border = True, False
             scene.render.border_min_x = max(0, min(c.x for c in corners)-pad)
@@ -804,8 +839,8 @@ def build(profile_path):
             scene.render.border_max_y = min(1, max(c.y for c in corners)+pad)
             scene.render.filepath = str(output_dir/f"{name}__{key}__seg{i:03d}.png")
             bpy.ops.render.render(write_still=True)
-            centre = sum((target.matrix_world @ Vector(c) for c in target.bound_box), Vector())/8
-            depths[pid] = round(float(world_to_camera_view(scene, camera, centre).z), 6)
+            centre = sum(points, Vector())/len(points)
+            depths[str(i)] = round(float(world_to_camera_view(scene, camera, centre).z), 6)
         scene.render.use_border = False
         for obj in visible:
             obj.is_holdout = False
@@ -843,6 +878,18 @@ def build(profile_path):
             for obj in visible:
                 obj.hide_render = obj["part_id"] in damage_owner
 
+    # Render-only pose (profile `pose`: {rig id: degrees}), e.g. hatch / ramp open or TOW deployed.
+    # The camera framing stays the rest framing so every state lines up in the game; the rig is
+    # returned to rest before the source-preservation checks.
+    pose = profile.get("pose", {})
+    for key, degrees in pose.items():
+        if key not in empties:
+            raise ValueError(f"Pose names an unknown rig: {key}")
+        if not rigs[key]["confirmed"]:
+            raise ValueError(f"Pose needs a confirmed pivot: {key}")
+        empties[key].animation_data_clear()
+        empties[key].rotation_euler["xyz".index(rigs[key].get("axis", "z"))] = math.radians(degrees)
+    bpy.context.view_layer.update()
     for name, elevation, azimuth in [("source_top", 90, 180), ("source_side", 0, 180),
                                       ("source_front", 0, 270), ("iso_front", 30, 225),
                                       ("iso_rear", 30, 45)]:
@@ -867,10 +914,11 @@ def build(profile_path):
         return [view.x*scene.render.resolution_x, (1-view.y)*scene.render.resolution_y]
 
     for direction in ["east", *[d for d in style["render"].get("hull_directions", []) if d != "east"]]:
-        render("hull_"+direction, style["render"]["hull_elevation"], azimuths[direction], layers={"hull"}, ids=True)
+        render("hull_"+direction, style["render"]["hull_elevation"], azimuths[direction], layers={"hull"},
+               target=hull_targets[azimuths[direction]], ids=True)
         hull_directions[direction] = {"azimuth": azimuths[direction], "hull_center_pixels": pixel(hull_center),
                                       "turret_anchor_pixels": pixel(pivot)}
-    aim(center, style["render"]["hull_elevation"])
+    aim(hull_targets[180], style["render"]["hull_elevation"])
     anchor = world_to_camera_view(scene, camera, pivot)
     anchor_pixel = [anchor.x*scene.render.resolution_x, (1-anchor.y)*scene.render.resolution_y]
     if any(o["layer"] in {"turret", "barrel"} for o in objects.values()):
@@ -906,6 +954,9 @@ def build(profile_path):
     for obj in objects.values():
         obj.hide_render = False
     aim(center, style["render"]["hull_elevation"])
+    for key in pose:
+        empties[key].rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
     # Validate preserved coordinates / polygons against the source with per-face provenance.
     seen, degenerate = set(), []
     boxed_parts = {b["part"] for b in boxes} | {s["part"] for s in simplified}
@@ -992,6 +1043,7 @@ def build(profile_path):
               "game_verified": profile["review"]["game"],
               "render": {**style["render"], "ortho_scale": camera_data.ortho_scale,
                          "hull_target": list(center), "turret_pivot": list(pivot),
+                         "hull_view_targets": {d: list(hull_targets[a]) for d, a in azimuths.items()},
                          "turret_anchor_pixels_top_origin": anchor_pixel,
                          "placements": placements,
                          "damage_layers": {"specs": profile.get("damage_layers", []), "views": damage_views,

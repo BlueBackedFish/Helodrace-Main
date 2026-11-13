@@ -54,21 +54,42 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 
 분류 확인 이미지: `analysis/kit_categories.png`. 전후 비교: `analysis/kit_colours_compare.png`.
 
-## BRAT 타일 개별 파괴 (`bratTiles`, 세그먼트 레이어)
+## 게임용 레이어 구성 (2026-11-14 사용자 결정)
 
-- 타일 셸 중 경계상자가 1 cm 넘게 서로 파고드는 것을 한 타일로 묶었다(`kit_parts.tiles`). 결과는 96개로 BRAT 구성과 같다.
-- 타일마다 부품 하나(`g0111_brat_001`~`096`, 왼쪽·오른쪽·앞 순서)로 만들고, 전부를 파괴 레이어 `bratTiles`(`segments: true`) 하나에 넣었다.
-- 빌드는 타일마다 **혼자** 렌더한다. 다른 타일은 숨기고 차체는 holdout으로 둔다. 그래서 이웃 타일이 사라져도 그 옆면이 남아 있다.
-- 방향·크기마다 `<view>__bratTiles_atlas.png`와 `.json`을 만든다. json에는 타일 번호, 부품, 아틀라스 영역, 레이어 캔버스 위 좌상단 위치, 깊이가 들어간다.
-- 게임에서는 차체 레이어 위에 살아 있는 타일만 **깊이가 큰 것(먼 것)부터** 그린다. 터진 타일은 그리지 않는다.
-- 각 방향에서 차체에 완전히 가려진 타일은 그 방향 아틀라스에 없다(동쪽 81개).
-- 확인 이미지: `analysis/brat_tiles_removed_check.png`(위: 전체, 아래: 4번째마다 제거).
-- 게임 쪽 아틀라스 그리기 코드는 아직 없다.
+합친 모델 하나에서 모든 변형을 만든다. 기본 차체·포탑 레이어에는 킷 부품을 넣지 않고, 킷 부품은 전부 오버레이로 따로 렌더한다. 게임에서는 장착한 업그레이드에 따라 오버레이를 골라 그린다(`configure_vehicle.py` 상단 설명).
+
+| 레이어 | 내용 | 쓰는 변형 |
+|---|---|---|
+| `leftHeadlight`, `rightHeadlight` | WT 전조등 | 기본형(BUSK 장착 시 숨김) |
+| `skirts` (14 세그먼트) | WT 스커트 판(판 + 손잡이) | 항상. BUSK 세팅 1에서는 비반응 모듈 |
+| `bratUpper` (66 세그먼트) | BRAT 위 두 줄 + 정면 | BUSK 세팅 1·2, 반응장갑 |
+| `bratLower` (30 세그먼트) | BRAT 맨 아래 줄 | BUSK 세팅 2 |
+| `buskHullKit`, `buskLeftHeadlight`, `buskRightHeadlight` | 레일·부속, 높인 전조등 | BUSK |
+| `buskTurretKit` | 차장 보호 링, 6번 수납함 마스트 | BUSK |
+| `ironFist` | 발사기·센서 | Iron Fist(따로 장착하는 업그레이드) |
+
+- 세그먼트 레이어는 조각마다 혼자 렌더한다. 그래서 이웃 조각이 사라져도 옆면이 남는다.
+- 방향·크기마다 `<view>__<key>_atlas.png`와 `.json`이 나온다.
+- 타일 틈은 모델 그대로 둔다(축소 취소).
+
+## 열린 상태 (`states/`, 저장소 제외)
+
+`python ArtSource/VehiclePipeline/render_states.py ArtSource/M3A3BradleyBUSK/vehicle.json roof_open=ROOF_HATCH ramp_open=REAR_RAMP all_open=ROOF_HATCH,REAR_RAMP,TOW_DEPLOY`
+
+| 리그 | 피벗 | 각도 | 근거 |
+|---|---|---|---|
+| `ROOF_HATCH`(후방 화물 해치) | (0, 2.5, 2.048), X | −100° | 예전 TextureExport 값 |
+| `REAR_RAMP`(램프 + 인원 문) | (0, 2.64, 0.578), X | −100° | 예전 ReferenceFit 값 |
+| `TOW_DEPLOY` | (0.818, −0.076, 2.727), Y | −90° | TOWDeploy 값. 고정 받침은 그대로 둠 |
+
+- 카메라 배율은 모든 상태에서 하나다. 각 차체 방향은 모든 상태를 합친 투영 범위의 중심에 맞춘다(`hull_view_targets`).
+- 현재 배율은 1024px에 8.82 m다(예전 8.7 m).
+- 확인 이미지: `analysis/states_and_layers.png`.
 
 ## 상태
 
 - 킷 세부 채색 적용(위 표).
 - 남은 것:
-  - 게임 쪽 `bratTiles` 아틀라스 그리기·파괴 처리 코드
+  - Arsenal 패키징(③), 업그레이드 2개·모듈 정의·테스트(④), 게임 내 확인(⑤)
   - 포탑 링·수납함과 WT 부품의 간섭 검수
   - 게임 내 확인
