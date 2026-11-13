@@ -29,7 +29,7 @@ BIN_REASON = "BUSK III bustle bin duplicates the WT bustle basket at the same pl
 # Kit colours (2026-11-14 user decisions). BRAT tiles: one colour a step above the armour,
 # each tile shrunk in its plane so the gaps read (tiles detonate individually in game).
 KIT_COLOURS = {
-    "brat_tile": dict(role="paint", mode="flat", fixed=236, fixed_wall=160, shell_shrink=.88),
+    "brat_tile": dict(role="paint", mode="flat", fixed=236, fixed_wall=160, shell_shrink=.88, shell_shrink_scope="part"),
     "rail": dict(role="paint", mode="flat", fixed=128),
     "lamp_body": dict(height_steps=-1),          # M3A3 headlamp rule: housing a step brighter
     "lamp_lens": dict(role="optics", mode="flat", top=192),
@@ -47,6 +47,9 @@ def part_hook(name, part):
         part.update(mode="armor")
 
 
+TILE_LABELS = []
+
+
 def post(ctx):
     model, vertices, groups, parts, extract = ctx["model"], ctx["vertices"], ctx["groups"], ctx["parts"], ctx["extract"]
     cats = kit_parts.classify(model, vertices, groups, base.common.components)
@@ -59,6 +62,12 @@ def post(ctx):
         if not settings:
             continue
         faces = [f for f in faces if f not in taken]
+        if key == "brat_tile":
+            # one part per physical tile (shells interpenetrating > 1 cm form one tile: 96 = BRAT kit)
+            for n, tile in enumerate(kit_parts.tiles(model, vertices, faces, base.common.components), start=1):
+                extract(groups["kit_busk_hull"], f"brat_{n:03d}", tile, **settings)
+                TILE_LABELS.append(f"brat_{n:03d}")
+            continue
         if key in ("lamp_body", "lamp_lens"):
             # split per side so each headlamp is its own destructible overlay
             for side, sign in (("l", 1), ("r", -1)):
@@ -81,6 +90,8 @@ VARIANT = {
     "damage": [d for d in base.DAMAGE if d[0] in {"commanderViewer", "gunnerSight"}],
     "damage_parts": [("leftHeadlight", "hull", [("kit_busk_hull", "lamp_body_l"), ("kit_busk_hull", "lamp_lens_l")], "Left headlight (BUSK raised)"),
                      ("rightHeadlight", "hull", [("kit_busk_hull", "lamp_body_r"), ("kit_busk_hull", "lamp_lens_r")], "Right headlight (BUSK raised)")],
+    "damage_parts_late": lambda: [("bratTiles", "hull", [("kit_busk_hull", l) for l in TILE_LABELS],
+                                   "BUSK III BRAT reactive tiles (one segment per tile)", {"segments": True})],
     "notes": ("M3A3 Bradley BUSK III + Iron Fist: WT M3A3 OBJ with Broken Arrow lineup kit grafted by merge_kit.py "
               "(hull BRAT tiles and raised headlamps from #7, turret BRAT ring and Iron Fist launchers from #7, "
               "turret box from #6 BUSK III). Base-vehicle colour rules from ArtSource/M3A3Bradley."),

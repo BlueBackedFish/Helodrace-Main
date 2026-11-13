@@ -194,11 +194,17 @@ def simplify_mesh(obj, part, style):
         bm.from_mesh(obj.data)
         bm.verts.ensure_lookup_table()
         seen = set()
+        whole = part.get("shell_shrink_scope") == "part"  # one multi-shell piece (e.g. a BRAT tile)
         for start in bm.verts:
             if start.index in seen:
                 continue
-            shell, stack = [], [start]
-            seen.add(start.index)
+            if whole:
+                shell = list(bm.verts)
+                seen.update(v.index for v in shell)
+                stack = []
+            else:
+                shell, stack = [], [start]
+                seen.add(start.index)
             while stack:
                 v = stack.pop()
                 shell.append(v)
@@ -775,7 +781,35 @@ def build(profile_path):
             if part_id in damage_owner:
                 raise ValueError(f"Part {part_id} belongs to two damage layers")
             damage_owner[part_id] = key
-    damage_views = {}
+    damage_views, segment_depths = {}, {}
+
+    def render_segments(name, key, visible):
+        """Segmented layer (spec `segments: true`): each segment part alone, every other damage part
+        hidden and the rest as holdout, so a segment keeps the walls its neighbours used to cover.
+        The render region is limited to the segment's projected box (full canvas, transparent)."""
+        spec = damage_specs[key]
+        depths = {}
+        for i, pid in enumerate(spec["parts"], start=1):
+            target = objects[pid]
+            for obj in visible:
+                owner = damage_owner.get(obj["part_id"])
+                obj.hide_render = owner is not None and obj["part_id"] != pid
+                obj.is_holdout = obj["part_id"] != pid
+            corners = [world_to_camera_view(scene, camera, target.matrix_world @ Vector(c)) for c in target.bound_box]
+            pad = 4/scene.render.resolution_x
+            scene.render.use_border, scene.render.use_crop_to_border = True, False
+            scene.render.border_min_x = max(0, min(c.x for c in corners)-pad)
+            scene.render.border_max_x = min(1, max(c.x for c in corners)+pad)
+            scene.render.border_min_y = max(0, min(c.y for c in corners)-pad)
+            scene.render.border_max_y = min(1, max(c.y for c in corners)+pad)
+            scene.render.filepath = str(output_dir/f"{name}__{key}__seg{i:03d}.png")
+            bpy.ops.render.render(write_still=True)
+            centre = sum((target.matrix_world @ Vector(c) for c in target.bound_box), Vector())/8
+            depths[pid] = round(float(world_to_camera_view(scene, camera, centre).z), 6)
+        scene.render.use_border = False
+        for obj in visible:
+            obj.is_holdout = False
+        segment_depths.setdefault(name, {})[key] = depths
 
     def render(name, elevation, azimuth=180, layers=None, target=None, ids=False):
         visible = [o for o in objects.values() if layers is None or o["layer"] in layers]
@@ -803,6 +837,8 @@ def build(profile_path):
                 bpy.ops.render.render(write_still=True)
                 for obj in visible:
                     obj.is_holdout = False
+                if damage_specs[key].get("segments"):
+                    render_segments(name, key, visible)
             damage_views[name] = overlays
             for obj in visible:
                 obj.hide_render = obj["part_id"] in damage_owner
@@ -958,7 +994,8 @@ def build(profile_path):
                          "hull_target": list(center), "turret_pivot": list(pivot),
                          "turret_anchor_pixels_top_origin": anchor_pixel,
                          "placements": placements,
-                         "damage_layers": {"specs": profile.get("damage_layers", []), "views": damage_views},
+                         "damage_layers": {"specs": profile.get("damage_layers", []), "views": damage_views,
+                                           "segment_depths": segment_depths},
                          "hull_directions": hull_directions, "hull_center": list(hull_center),
                          "top_pivot_pixels": [scene.render.resolution_x/2]*2,
                          "note": "turret_full includes barrel; never composite barrel twice",

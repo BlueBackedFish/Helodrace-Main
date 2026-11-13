@@ -54,10 +54,21 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 
 분류 확인 이미지: `analysis/kit_categories.png`. 전후 비교: `analysis/kit_colours_compare.png`.
 
+## BRAT 타일 개별 파괴 (`bratTiles`, 세그먼트 레이어)
+
+- 타일 셸 중 경계상자가 1 cm 넘게 서로 파고드는 것을 한 타일로 묶었다(`kit_parts.tiles`). 결과는 96개로 BRAT 구성과 같다.
+- 타일마다 부품 하나(`g0111_brat_001`~`096`, 왼쪽·오른쪽·앞 순서)로 만들고, 전부를 파괴 레이어 `bratTiles`(`segments: true`) 하나에 넣었다.
+- 빌드는 타일마다 **혼자** 렌더한다. 다른 타일은 숨기고 차체는 holdout으로 둔다. 그래서 이웃 타일이 사라져도 그 옆면이 남아 있다.
+- 방향·크기마다 `<view>__bratTiles_atlas.png`와 `.json`을 만든다. json에는 타일 번호, 부품, 아틀라스 영역, 레이어 캔버스 위 좌상단 위치, 깊이가 들어간다.
+- 게임에서는 차체 레이어 위에 살아 있는 타일만 **깊이가 큰 것(먼 것)부터** 그린다. 터진 타일은 그리지 않는다.
+- 각 방향에서 차체에 완전히 가려진 타일은 그 방향 아틀라스에 없다(동쪽 81개).
+- 확인 이미지: `analysis/brat_tiles_removed_check.png`(위: 전체, 아래: 4번째마다 제거).
+- 게임 쪽 아틀라스 그리기 코드는 아직 없다.
+
 ## 상태
 
 - 킷 세부 채색 적용(위 표).
 - 남은 것:
-  - BRAT 타일 하나씩 파괴되는 레이어(현재는 한 레이어)
+  - 게임 쪽 `bratTiles` 아틀라스 그리기·파괴 처리 코드
   - 포탑 링·수납함과 WT 부품의 간섭 검수
   - 게임 내 확인

@@ -302,6 +302,55 @@ def complete(root, name, render, size=None, layer=None):
     return image
 
 
+def segment_atlases(root, render):
+    """Pack the per-segment renders (`<view>__<key>__segNNN.png`) of segmented damage layers into
+    one atlas per view and size: `<view>__<key>_atlas.png` + `.json` with each segment's atlas rect,
+    its top-left position on the layer canvas and camera depth (draw far -> near). The runtime draws
+    the intact segments over the base layer; a destroyed segment is simply not drawn, and the
+    neighbours keep their full walls because each one was rendered alone. Temporary renders are
+    removed once packed."""
+    layers = render.get("damage_layers", {})
+    specs = {d["id"]: d for d in layers.get("specs", []) if d.get("segments")}
+    result, temporary = {}, []
+    for name, by_key in layers.get("segment_depths", {}).items():
+        for key, depths in by_key.items():
+            spec = specs[key]
+            files = [root/f"{name}__{key}__seg{i:03d}.png" for i in range(1, len(spec["parts"])+1)]
+            if not all(f.exists() for f in files):
+                continue  # postprocess re-run after packing: atlases already written
+            temporary += files
+            sources = [Image.open(f).convert("RGBA") for f in files]
+            for size in [render["master"], *render["sizes"]]:
+                sprites = []
+                for i, (pid, image) in enumerate(zip(spec["parts"], sources), start=1):
+                    scaled = image if size == image.width else resize_linear(image, size)
+                    box = scaled.getchannel("A").getbbox()
+                    if box:
+                        sprites.append((i, pid, box, scaled.crop(box)))
+                width, x, y, row, rects = size, 1, 1, 0, []
+                for i, pid, box, sprite in sorted(sprites, key=lambda s: -s[3].height):
+                    if x+sprite.width+1 > width:
+                        x, y, row = 1, y+row+1, 0
+                    rects.append((i, pid, box, sprite, (x, y)))
+                    x, row = x+sprite.width+1, max(row, sprite.height)
+                atlas = Image.new("RGBA", (width, max(1, y+row+1)), (0, 0, 0, 0))
+                entries = []
+                for i, pid, box, sprite, (ax, ay) in sorted(rects):
+                    atlas.paste(sprite, (ax, ay))
+                    entries.append({"index": i, "part": pid, "atlas": [ax, ay, sprite.width, sprite.height],
+                                    "canvas": [box[0], box[1]], "depth": depths[pid]})
+                directory = root if size == render["master"] else root/str(size)
+                directory.mkdir(exist_ok=True)
+                atlas.save(directory/f"{name}__{key}_atlas.png")
+                write_json(directory/f"{name}__{key}_atlas.json", {
+                    "view": name, "layer": spec["layer"], "canvas": [size, size], "draw_order": "larger depth is farther from the camera: draw in descending depth",
+                    "segments": entries})
+            result.setdefault(name, {})[key] = len(spec["parts"])
+    for f in temporary:
+        f.unlink()
+    return result
+
+
 def finish(profile_path):
     profile_path = Path(profile_path)
     profile = read_json(profile_path)
@@ -377,6 +426,7 @@ def finish(profile_path):
                                             for k, v in render.get("placements", {}).items()},
                    "filter": "linear-light premultiplied-alpha Lanczos",
                    "turret_full_includes_barrel": True})
+    report["segment_atlases"] = segment_atlases(root, render)
     blueprint = (Image.open(profile["sources"]["blueprint"]["path"]).convert("RGBA")
                  if "blueprint" in profile["sources"] else None)
     cells = [("청사진 전체 / 자동 비율 판정 안 함", blueprint)] if blueprint else []

@@ -70,6 +70,14 @@ M3A3 Bradley(`ArtSource/M3A3Bradley`, 2026-11-13)에서 사용자와 함께 정�
 
 부품 일부만 바꿀 때는 `configure_vehicle.py`에서 seed 면이 들어 있는 shell을 떼어 낸다(`take(group, [seed...], label, **settings)`). seed는 원본 OBJ 해시에 고정된 전역 면 번호다. 이 패턴은 M3A3 스크립트를 그대로 복사해 쓴다.
 
+### 개별 파괴 조각 (세그먼트 레이어)
+
+반응장갑 타일처럼 하나씩 터지는 부품이 많으면 파괴 레이어에 `"segments": true`를 준다. `parts` 순서가 조각 번호가 된다.
+- 빌드는 조각마다 혼자 렌더한다. 렌더 영역은 그 조각만큼으로 제한한다.
+- 결과는 방향·크기별 `<view>__<key>_atlas.png`와 `.json`(아틀라스 영역, 캔버스 위치, 깊이)이다.
+- 이웃 조각의 옆면이 남아야 하므로, 한 장으로 렌더한 레이어에 ID 맵으로 지우는 방식은 쓰지 않는다(사용자 반려).
+- 조각끼리 틈이 보이게 하려면 `shell_shrink`(+ 여러 셸로 된 조각은 `shell_shrink_scope: "part"`)를 쓰고, 고정색의 벽은 `fixed_wall`로 칠한다.
+
 ## 4. 부품 찾기 도구 — `inspect_parts.py`
 
 | 명령 | 언제 |

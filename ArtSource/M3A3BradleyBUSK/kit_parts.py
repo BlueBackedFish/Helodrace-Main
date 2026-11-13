@@ -54,3 +54,33 @@ def classify(model, vertices, groups, components):
                     key = "box_fitting"
             out[key] += list(comp)
     return out
+
+
+def tiles(model, vertices, faces, components, overlap=.01):
+    """Group BRAT tile shells into physical tiles: shells whose bounding boxes interpenetrate by
+    more than `overlap` on every axis belong together (gives the kit's 96 tiles). Ordered left side,
+    right side, then front; each front-to-back / top-to-bottom."""
+    shells = components(model, faces, 1e-6)
+    boxes = []
+    for s in shells:
+        co = vertices[[v for f in s for v in model["faces"][f]["vertices"]]]
+        boxes.append((co.min(0), co.max(0)))
+    parent = list(range(len(shells)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(len(shells)):
+        for j in range(i+1, len(shells)):
+            if np.all(np.minimum(boxes[i][1], boxes[j][1])-np.maximum(boxes[i][0], boxes[j][0]) > overlap):
+                parent[find(i)] = find(j)
+    groups = {}
+    for i, s in enumerate(shells):
+        groups.setdefault(find(i), []).extend(s)
+    def key(t):
+        c = vertices[[v for f in t for v in model["faces"][f]["vertices"]]].mean(0)
+        side = 0 if c[0] > 1.4 else 1 if c[0] < -1.4 else 2
+        return (side, round(c[1], 1), -round(c[2], 1), c[0])
+    return sorted(groups.values(), key=key)

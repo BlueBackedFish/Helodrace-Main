@@ -364,10 +364,14 @@ def configure(root=ROOT, variant=None):
     for key, layer, names, label in variant.get("damage", DAMAGE):
         ids = [p["id"] for p in kept if p["source_group"] in {groups[n]["id"] for n in names}]
         damage_layers.append({"id": key, "layer": layer, "parts": ids, "label": label})
-    for key, layer, pairs, label in variant.get("damage_parts", ()):
-        # variant overlays built from extracted parts, given as (source group name, extract label)
-        wanted = {groups[g]["id"]+"_"+l for g, l in pairs}
-        damage_layers.append({"id": key, "layer": layer, "parts": [p["id"] for p in kept if p["id"] in wanted], "label": label})
+    late = variant.get("damage_parts_late")
+    for key, layer, pairs, label, *extra in [*variant.get("damage_parts", ()), *(late() if late else ())]:
+        # variant overlays built from extracted parts, given as (source group name, extract label);
+        # part order follows `pairs` (segment index order for segmented layers)
+        order = [groups[g]["id"]+"_"+l for g, l in pairs]
+        present = {p["id"] for p in kept}
+        damage_layers.append({"id": key, "layer": layer, "parts": [pid for pid in order if pid in present],
+                              "label": label, **(extra[0] if extra else {})})
     profile.update(axes=axes, parts=parts, rigs=rigs, contacts=contacts, damage_layers=damage_layers,
                    variant_notes=variant.get("notes", (
                        "M3A3 Bradley source OBJ (War Thunder extract), base vehicle. BUSK III kit in ArtSource/M3A3BradleyBUSK. "
