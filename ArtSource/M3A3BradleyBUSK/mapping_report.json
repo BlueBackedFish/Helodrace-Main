@@ -14,7 +14,7 @@
     "BUSK III raises the headlamps; the kit's own lamps replace the WT ones (user decision 2026-11-14)": 6404
   },
   "source_faces": 236307,
-  "parts": 272,
+  "parts": 282,
   "contacts": [],
   "contact_levels": {},
   "damage_layers": [
@@ -37,6 +37,24 @@
         "g0095_glass"
       ],
       "label": "Gunner's ISU sight head"
+    },
+    {
+      "id": "leftHeadlight",
+      "layer": "hull",
+      "parts": [
+        "g0111_lamp_body_l",
+        "g0111_lamp_lens_l"
+      ],
+      "label": "Left headlight (BUSK raised)"
+    },
+    {
+      "id": "rightHeadlight",
+      "layer": "hull",
+      "parts": [
+        "g0111_lamp_body_r",
+        "g0111_lamp_lens_r"
+      ],
+      "label": "Right headlight (BUSK raised)"
     }
   ],
   "provisional_rigs": [

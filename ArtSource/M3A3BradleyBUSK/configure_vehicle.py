@@ -15,12 +15,28 @@ from pathlib import Path
 import importlib.util
 import sys
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import kit_parts
 spec = importlib.util.spec_from_file_location("m3a3_configure", ROOT.parent/"M3A3Bradley"/"configure_vehicle.py")
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
 KIT_TURRET = ("kit_busk_turret", "kit_ironfist", "kit_busk3_box")
+BIN_REASON = "BUSK III bustle bin duplicates the WT bustle basket at the same place (user decision 2026-11-14)"
+# Kit colours (2026-11-14 user decisions). BRAT tiles: one colour a step above the armour,
+# each tile shrunk in its plane so the gaps read (tiles detonate individually in game).
+KIT_COLOURS = {
+    "brat_tile": dict(role="paint", mode="flat", fixed=236, fixed_wall=160, shell_shrink=.88),
+    "rail": dict(role="paint", mode="flat", fixed=128),
+    "lamp_body": dict(height_steps=-1),          # M3A3 headlamp rule: housing a step brighter
+    "lamp_lens": dict(role="optics", mode="flat", top=192),
+    "ring_glass": dict(role="optics", mode="flat", top=32),
+    "ironfist_launcher": dict(role="metal", mode="flat", top=88),
+    "mast": dict(role="metal", mode="flat", top=88),
+}
 LAMP_REASON = "BUSK III raises the headlamps; the kit's own lamps replace the WT ones (user decision 2026-11-14)"
 
 
@@ -31,13 +47,40 @@ def part_hook(name, part):
         part.update(mode="armor")
 
 
+def post(ctx):
+    model, vertices, groups, parts, extract = ctx["model"], ctx["vertices"], ctx["groups"], ctx["parts"], ctx["extract"]
+    cats = kit_parts.classify(model, vertices, groups, base.common.components)
+    owner = {f: g["group"] for g in model["groups"] if g["group"].startswith("kit_") for f in g["faces"]}
+    taken = {f for p in parts for f in p.get("faces", [])}
+    for key, faces in cats.items():
+        settings = dict(KIT_COLOURS.get(key, {}))
+        if key == "bustle_bin":
+            settings = dict(action="omit", reason=BIN_REASON)
+        if not settings:
+            continue
+        faces = [f for f in faces if f not in taken]
+        if key in ("lamp_body", "lamp_lens"):
+            # split per side so each headlamp is its own destructible overlay
+            for side, sign in (("l", 1), ("r", -1)):
+                mine = [f for f in faces if np.sign(vertices[model["faces"][f]["vertices"]].mean(0)[0]) == sign]
+                extract(groups["kit_busk_hull"], f"{key}_{side}", mine, **settings)
+            continue
+        by_group = {}
+        for f in faces:
+            by_group.setdefault(owner[f], []).append(f)
+        for name, mine in by_group.items():
+            extract(groups[name], key, mine, **settings)
+
+
 VARIANT = {
     "turret_groups": KIT_TURRET,
     "keep_antennas": True,
     "omit": {"ex_lantern_l_01": LAMP_REASON, "ex_lantern_r_01": LAMP_REASON},
     "part_hook": part_hook,
-    # Headlight overlays move to the kit lamps once they are extracted; optics stay as on the M3A3.
+    "post": post,
     "damage": [d for d in base.DAMAGE if d[0] in {"commanderViewer", "gunnerSight"}],
+    "damage_parts": [("leftHeadlight", "hull", [("kit_busk_hull", "lamp_body_l"), ("kit_busk_hull", "lamp_lens_l")], "Left headlight (BUSK raised)"),
+                     ("rightHeadlight", "hull", [("kit_busk_hull", "lamp_body_r"), ("kit_busk_hull", "lamp_lens_r")], "Right headlight (BUSK raised)")],
     "notes": ("M3A3 Bradley BUSK III + Iron Fist: WT M3A3 OBJ with Broken Arrow lineup kit grafted by merge_kit.py "
               "(hull BRAT tiles and raised headlamps from #7, turret BRAT ring and Iron Fist launchers from #7, "
               "turret box from #6 BUSK III). Base-vehicle colour rules from ArtSource/M3A3Bradley."),

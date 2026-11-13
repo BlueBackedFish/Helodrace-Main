@@ -1,10 +1,10 @@
 {
-  "source_report_sha256": "c1fc1044f64a101874e9d4d37fc0d4a18f6b695da8b716dbefcd62920f725c66",
+  "source_report_sha256": "f8d1e442c30dd2db757143b72f3f8ab9222a9b848cfc3496348a7aac8bc566ed",
   "source_layer_sha256": {
-    "hull_east": "7313fc8c9886fd657b9df15940886117609aec5a50dfb113cf90f8236d4612a1",
-    "turret_east": "c1bc2183d82aa6042a30b2ed6de2c7dacfde937899e14d6351ee332e285d0841",
+    "hull_east": "6065e3ddecd72ba2bb97220676951eda6a3bd5526e73a4595c38e226f52a5b48",
+    "turret_east": "1808d67e986dcf3f48f4ef5e1fd6f094c3ce315f1d7d0cb468b9ebfd294b578e",
     "barrel_east": "f8842a8498bd42d0af37437b42cecd438ca1190eefe7fa171a7e8735cbb51a24",
-    "turret_full_east": "95ca61363495720f5b55fcf3667c2d12dd4eabdb7e00f4c175722c40dc29a3ee"
+    "turret_full_east": "414628965d3642aa5d1f7786fc898eafe1c5a171b60a037eb68708e10768dc37"
   },
   "outline_width_at_256": 2,
   "color": [
@@ -19,7 +19,7 @@
   "alpha_bounds": {
     "1024/hull_east": [
       151,
-      351,
+      352,
       873,
       779
     ],
@@ -43,13 +43,13 @@
     ],
     "1024/preview_east": [
       151,
-      351,
+      352,
       873,
       779
     ],
     "256/hull_east": [
-      36,
-      85,
+      35,
+      86,
       221,
       197
     ],
@@ -72,14 +72,14 @@
       169
     ],
     "256/preview_east": [
-      36,
-      85,
+      35,
+      86,
       221,
       197
     ],
     "512/hull_east": [
-      74,
-      173,
+      73,
+      174,
       439,
       392
     ],
@@ -102,8 +102,8 @@
       335
     ],
     "512/preview_east": [
-      74,
-      173,
+      73,
+      174,
       439,
       392
     ]

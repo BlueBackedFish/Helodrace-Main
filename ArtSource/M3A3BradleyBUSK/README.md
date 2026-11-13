@@ -41,11 +41,23 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 
 `merge_kit.py`가 출력한 SHA256이 바뀌면 `vehicle.json`의 `sources.obj.sha256`도 갱신한다. WT 면은 맨 앞에 그대로 복사되므로 M3A3의 seed 면 번호는 유효하다.
 
+## 킷 채색 (2026-11-14 사용자 결정, `kit_parts.py` 분류 → `configure_vehicle.py` `KIT_COLOURS`)
+
+| 분류 | 처리 |
+|---|---|
+| BRAT 타일 | 한 색 236(차체 장갑보다 한 단계 위), 벽 160. 게임에서 타일이 하나씩 터지므로 타일마다 면 방향 0.88배로 줄여 틈을 벌림(`shell_shrink`) |
+| 장착 레일·띠 | 128(틈 사이로 보이는 어두운 바탕) |
+| 킷 전조등 | M3A3 전조등 규칙(본체 한 단계 밝게, 렌즈는 광학창 192), 좌우 각각 파괴 레이어 |
+| 포탑 BUSK 링 | TAN 높이 규칙, 유리창 32 |
+| Iron Fist | 발사기 88(어두운 회색), 센서·받침은 TAN |
+| 6번 수납함 | 바구니는 WT 바구니와 겹쳐 제외, 안테나 마스트 88 |
+
+분류 확인 이미지: `analysis/kit_categories.png`. 전후 비교: `analysis/kit_colours_compare.png`.
+
 ## 상태
 
-- 1차 초안: 렌더 면 51,172. 킷은 아직 기본 높이 채색만 적용했다.
+- 킷 세부 채색 적용(위 표).
 - 남은 것:
-  - 킷 전조등 파괴 레이어
-  - 킷 세부 색(Iron Fist 발사기, BRAT 타일 경계 등)
+  - BRAT 타일 하나씩 파괴되는 레이어(현재는 한 레이어)
   - 포탑 링·수납함과 WT 부품의 간섭 검수
   - 게임 내 확인

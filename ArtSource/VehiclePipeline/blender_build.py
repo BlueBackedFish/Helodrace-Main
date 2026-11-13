@@ -84,7 +84,8 @@ def height_values(mesh, part, style):
     Per-part exceptions: `height_steps` shifts every surface (negative = brighter; fractions blend
     neighbouring steps),
     `slope_steps` adds to chamfers/slopes (normal z between the wall limit and .9),
-    `plane_angle` overrides the grouping angle, `fixed` paints one value regardless of height.
+    `plane_angle` overrides the grouping angle, `fixed` paints one value regardless of height
+    (`fixed_wall` for its walls).
     """
     from collections import defaultdict, deque
     spec = style["height_paint"]
@@ -97,7 +98,9 @@ def height_values(mesh, part, style):
         raise ValueError(f"height_paint thresholds for {part['layer']} must descend, one fewer than ladder steps")
     limit = math.cos(math.radians(part.get("plane_angle", spec.get("plane_angle", 12))))
     if "fixed" in part:
-        return [part["fixed"]]*len(mesh.polygons)
+        # `fixed_wall` optionally darkens the walls/edges of a fixed-value part (tile gaps read).
+        wall = part.get("fixed_wall", part["fixed"])
+        return [wall if p.normal.z < spec.get("wall_normal_z", .25) else part["fixed"] for p in mesh.polygons]
     shift, slope_steps = part.get("height_steps", 0), part.get("slope_steps", 0)
     wall_z, wall_steps = spec.get("wall_normal_z", .25), spec.get("wall_steps", 1)
     min_wall = style.get("min_wall_height", .03)
@@ -182,6 +185,37 @@ def simplify_mesh(obj, part, style):
         bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(angle), verts=bm.verts[:], edges=bm.edges[:])
         bm.to_mesh(obj.data)
         bm.free()
+    shrink = part.get("shell_shrink", 1)
+    if shrink != 1:
+        # Shrink every connected shell (e.g. each reactive tile) about its centre along its two
+        # longest principal axes, so the gaps between neighbouring tiles open up; thickness stays.
+        import numpy as np
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bm.verts.ensure_lookup_table()
+        seen = set()
+        for start in bm.verts:
+            if start.index in seen:
+                continue
+            shell, stack = [], [start]
+            seen.add(start.index)
+            while stack:
+                v = stack.pop()
+                shell.append(v)
+                for e in v.link_edges:
+                    o = e.other_vert(v)
+                    if o.index not in seen:
+                        seen.add(o.index)
+                        stack.append(o)
+            co = np.array([v.co[:] for v in shell])
+            centre = co.mean(0)
+            _, _, frame = np.linalg.svd(co-centre, full_matrices=False)
+            local = (co-centre) @ frame.T
+            local[:, :2] *= shrink
+            for v, c in zip(shell, local @ frame+centre):
+                v.co = c
+        bm.to_mesh(obj.data)
+        bm.free()
     inflate = part.get("inflate", 0)
     if inflate:
         # Thicken sub-pixel fittings (grab handles): push welded vertices out along their normals.
@@ -195,7 +229,7 @@ def simplify_mesh(obj, part, style):
     obj.data.update()
     after = len(obj.data.polygons)
     return {"source_faces": before, "faces": after, "collapse_ratio": ratio if before >= settings.get("min_faces", 200) else 1,
-            "planar_angle": angle, "inflate": inflate}
+            "planar_angle": angle, "inflate": inflate, "shell_shrink": shrink}
 
 
 def material(rgb, cache):
