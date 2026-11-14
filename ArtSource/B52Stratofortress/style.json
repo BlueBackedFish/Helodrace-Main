@@ -1,0 +1,83 @@
+{
+  "source_sha256": "f73331b8a52dae08061bc09c79ae37c1c8fbd1cf51b92169ada44344a14d8581",
+  "master_resolution": 4096,
+  "outline_pixels": 12,
+  "transparent_margin_pixels": 20,
+  "nominal_wingspan_m": 56.4,
+  "nominal_length_m": 48.5,
+  "reference_url": "https://www.afgsc.af.mil/About/Fact-Sheets/Article/630716/b-52-stratofortress/",
+  "palette": {
+    "body": [
+      160,
+      169,
+      174
+    ],
+    "wing": [
+      151,
+      161,
+      168
+    ],
+    "control": [
+      127,
+      139,
+      148
+    ],
+    "tail": [
+      151,
+      161,
+      168
+    ],
+    "radome": [
+      110,
+      120,
+      127
+    ],
+    "glass": [
+      53,
+      78,
+      88
+    ],
+    "engine": [
+      141,
+      152,
+      160
+    ],
+    "engine_lip": [
+      176,
+      184,
+      188
+    ],
+    "engine_inside": [
+      65,
+      75,
+      82
+    ],
+    "exhaust": [
+      91,
+      103,
+      112
+    ],
+    "mechanism": [
+      103,
+      114,
+      122
+    ],
+    "rubber": [
+      54,
+      61,
+      66
+    ],
+    "interior": [
+      85,
+      95,
+      103
+    ],
+    "joint": [
+      88,
+      101,
+      110
+    ]
+  },
+  "paint": "Fixed emission; flat aircraft panels and broad baked vertex colors on fuselage/nacelles; no source PBR",
+  "source_geometry": "All source groups and UVs retained; archive_reason controls visibility only"
+}

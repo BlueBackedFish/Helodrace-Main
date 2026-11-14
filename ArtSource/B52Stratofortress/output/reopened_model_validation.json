@@ -1,0 +1,1704 @@
+{
+  "passed": true,
+  "reopened_file": "b52h_stratofortress.blend",
+  "source_sha256": "f73331b8a52dae08061bc09c79ae37c1c8fbd1cf51b92169ada44344a14d8581",
+  "source_groups_checked": 338,
+  "source_faces_checked": 868808,
+  "coordinates_topology_uv_exact_float32": true,
+  "visibility_and_parenting_checked": true,
+  "only_fixed_emission_nodes": true,
+  "source_mesh_modifiers": 0,
+  "lights": 0,
+  "objects": [
+    {
+      "id": "g0000",
+      "faces": 1160,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0001",
+      "faces": 7571,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0002",
+      "faces": 7604,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0003",
+      "faces": 3018,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0004",
+      "faces": 180,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0005",
+      "faces": 180,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0006",
+      "faces": 3018,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0007",
+      "faces": 180,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0008",
+      "faces": 180,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0009",
+      "faces": 188,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0010",
+      "faces": 188,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0011",
+      "faces": 270,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0012",
+      "faces": 516,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0013",
+      "faces": 5066,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0014",
+      "faces": 4058,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0015",
+      "faces": 374,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0016",
+      "faces": 1369,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0017",
+      "faces": 400,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0018",
+      "faces": 496,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0019",
+      "faces": 968,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0020",
+      "faces": 300,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0021",
+      "faces": 372,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0022",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0023",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0024",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0025",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0026",
+      "faces": 171804,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0027",
+      "faces": 5805,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0028",
+      "faces": 84,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0029",
+      "faces": 78,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0030",
+      "faces": 172,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0031",
+      "faces": 1624,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0032",
+      "faces": 8055,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0033",
+      "faces": 946,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0034",
+      "faces": 6730,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0035",
+      "faces": 11500,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0036",
+      "faces": 868,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0037",
+      "faces": 216,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0038",
+      "faces": 2014,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0039",
+      "faces": 5805,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0040",
+      "faces": 8055,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0041",
+      "faces": 6730,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0042",
+      "faces": 11500,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0043",
+      "faces": 868,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0044",
+      "faces": 946,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0045",
+      "faces": 1624,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0046",
+      "faces": 78,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0047",
+      "faces": 172,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0048",
+      "faces": 84,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0049",
+      "faces": 216,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0050",
+      "faces": 2028,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0051",
+      "faces": 1600,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0052",
+      "faces": 5805,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0053",
+      "faces": 78,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0054",
+      "faces": 172,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0055",
+      "faces": 84,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0056",
+      "faces": 1624,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0057",
+      "faces": 9479,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0058",
+      "faces": 6730,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0059",
+      "faces": 11500,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0060",
+      "faces": 868,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0061",
+      "faces": 946,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0062",
+      "faces": 216,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0063",
+      "faces": 2516,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0064",
+      "faces": 5805,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0065",
+      "faces": 1624,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0066",
+      "faces": 8055,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0067",
+      "faces": 946,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0068",
+      "faces": 6730,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0069",
+      "faces": 11500,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0070",
+      "faces": 868,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0071",
+      "faces": 78,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0072",
+      "faces": 172,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0073",
+      "faces": 84,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0074",
+      "faces": 216,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0075",
+      "faces": 2312,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0076",
+      "faces": 4058,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0077",
+      "faces": 1369,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0078",
+      "faces": 968,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0079",
+      "faces": 400,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0080",
+      "faces": 496,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0081",
+      "faces": 300,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0082",
+      "faces": 372,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0083",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0084",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0085",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0086",
+      "faces": 4984,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0087",
+      "faces": 840,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0088",
+      "faces": 5066,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0089",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0090",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0091",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0092",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0093",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0094",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0095",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0096",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0097",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0098",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0099",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0100",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0101",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0102",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0103",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0104",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0105",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0106",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0107",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0108",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0109",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0110",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0111",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0112",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0113",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0114",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0115",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0116",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0117",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0118",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0119",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0120",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0121",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0122",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0123",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0124",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0125",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0126",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0127",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0128",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0129",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0130",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0131",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0132",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0133",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0134",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0135",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0136",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0137",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0138",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0139",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0140",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0141",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0142",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0143",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0144",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0145",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0146",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0147",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0148",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0149",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0150",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0151",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0152",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0153",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0154",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0155",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0156",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0157",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0158",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0159",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0160",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0161",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0162",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0163",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0164",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0165",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0166",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0167",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0168",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0169",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0170",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0171",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0172",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0173",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0174",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0175",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0176",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0177",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0178",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0179",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0180",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0181",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0182",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0183",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0184",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0185",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0186",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0187",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0188",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0189",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0190",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0191",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0192",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0193",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0194",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0195",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0196",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0197",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0198",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0199",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0200",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0201",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0202",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0203",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0204",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0205",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0206",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0207",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0208",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0209",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0210",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0211",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0212",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0213",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0214",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0215",
+      "faces": 36,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0216",
+      "faces": 44,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0217",
+      "faces": 2260,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0218",
+      "faces": 1812,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0219",
+      "faces": 1814,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0220",
+      "faces": 1985,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0221",
+      "faces": 1983,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0222",
+      "faces": 2260,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0223",
+      "faces": 270,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0224",
+      "faces": 516,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0225",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0226",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0227",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0228",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0229",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0230",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0231",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0232",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0233",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0234",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0235",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0236",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0237",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0238",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0239",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0240",
+      "faces": 30,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0241",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0242",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0243",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0244",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0245",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0246",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0247",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0248",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0249",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0250",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0251",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0252",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0253",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0254",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0255",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0256",
+      "faces": 2,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0257",
+      "faces": 86075,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0258",
+      "faces": 1040,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0259",
+      "faces": 548,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0260",
+      "faces": 200,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0261",
+      "faces": 212,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0262",
+      "faces": 1068,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0263",
+      "faces": 1079,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0264",
+      "faces": 6236,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0265",
+      "faces": 508,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0266",
+      "faces": 184,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0267",
+      "faces": 162,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0268",
+      "faces": 122,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0269",
+      "faces": 290,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0270",
+      "faces": 96,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0271",
+      "faces": 1152,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0272",
+      "faces": 540,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0273",
+      "faces": 96,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0274",
+      "faces": 85871,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0275",
+      "faces": 1040,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0276",
+      "faces": 212,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0277",
+      "faces": 1068,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0278",
+      "faces": 548,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0279",
+      "faces": 200,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0280",
+      "faces": 1079,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0281",
+      "faces": 6236,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0282",
+      "faces": 508,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0283",
+      "faces": 184,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0284",
+      "faces": 162,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0285",
+      "faces": 122,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0286",
+      "faces": 290,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0287",
+      "faces": 96,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0288",
+      "faces": 1152,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0289",
+      "faces": 540,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0290",
+      "faces": 96,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0291",
+      "faces": 24153,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0292",
+      "faces": 688,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0293",
+      "faces": 798,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0294",
+      "faces": 4100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0295",
+      "faces": 17471,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0296",
+      "faces": 17471,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0297",
+      "faces": 23460,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0298",
+      "faces": 23460,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0299",
+      "faces": 13952,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0300",
+      "faces": 13952,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0301",
+      "faces": 10,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0302",
+      "faces": 10,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0303",
+      "faces": 2200,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0304",
+      "faces": 4,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0305",
+      "faces": 8710,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0306",
+      "faces": 268,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0307",
+      "faces": 8710,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0308",
+      "faces": 268,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0309",
+      "faces": 166,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0310",
+      "faces": 166,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0311",
+      "faces": 188,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0312",
+      "faces": 166,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0313",
+      "faces": 166,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0314",
+      "faces": 188,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0315",
+      "faces": 400,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0316",
+      "faces": 12,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0317",
+      "faces": 12,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0318",
+      "faces": 12,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0319",
+      "faces": 12,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0320",
+      "faces": 6728,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0321",
+      "faces": 1297,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0322",
+      "faces": 6728,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0323",
+      "faces": 1297,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0324",
+      "faces": 2747,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0325",
+      "faces": 2747,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0326",
+      "faces": 3550,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0327",
+      "faces": 352,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0328",
+      "faces": 36656,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0329",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0330",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0331",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0332",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0333",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0334",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0335",
+      "faces": 76,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0336",
+      "faces": 100,
+      "position_topology_uv_passed": true
+    },
+    {
+      "id": "g0337",
+      "faces": 7414,
+      "position_topology_uv_passed": true
+    }
+  ]
+}

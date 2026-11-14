@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "images": {
+    "plain": {
+      "sha256": "96024ac63be826da3fd953eff1d13539e9b1590343e3d5d88370059a20da125e",
+      "bounds": [
+        29,
+        242,
+        3426,
+        3213
+      ],
+      "minimum_margin_pixels": 29
+    },
+    "outlined": {
+      "sha256": "68a44151de038496b57da9927de74ed6ae58bd8c1104f4e464a80a8c459f1491",
+      "bounds": [
+        17,
+        231,
+        3438,
+        3225
+      ],
+      "minimum_margin_pixels": 17
+    }
+  },
+  "resolution": [
+    3455,
+    3455
+  ],
+  "outline_pixels": 12,
+  "draw_size_tiles": [
+    20.244740975164646,
+    20.244740975164646
+  ],
+  "pixels_per_tile": 170.66160561098022,
+  "pivot_normalized": [
+    0.5,
+    0.5
+  ],
+  "nose_up": true,
+  "uniform_scale": true,
+  "plain_silhouette_aspect_error": 0.00013736962270272102,
+  "runtime_export_identical": true,
+  "in_game_tested": false,
+  "blueprint_validated": false,
+  "texture": "Textures/Effects/Aircraft/B52/HD_B52.png"
+}

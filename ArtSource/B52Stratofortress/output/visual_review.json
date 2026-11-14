@@ -1,0 +1,20 @@
+{
+  "reviewed": true,
+  "images": [
+    "model_review.png",
+    "scale_review.png",
+    "preview.png",
+    "C17_B52_real_scale.png"
+  ],
+  "top_oblique_side": "Nose, swept wings, four paired engine pods and complete vertical tail inspected; oblique/side cameras do not clip the aircraft.",
+  "native_size": "256px and 512px inspected; aircraft silhouette, cockpit and paired nacelles read; subpixel fittings remain in source geometry.",
+  "alpha_backgrounds": "Light, middle and dark backgrounds inspected; black outside stroke remains distinct.",
+  "known_differences": [
+    "Source asymmetric spoiler pose retained.",
+    "No blueprint provided; direct B52 RimThunder comparison not performed.",
+    "Published length 48.5m differs from source tail-gun-inclusive length 49.3214m; uniform span calibration preserves source proportions."
+  ],
+  "in_game_tested": false,
+  "animation_added": false,
+  "user_style_approval": false
+}
