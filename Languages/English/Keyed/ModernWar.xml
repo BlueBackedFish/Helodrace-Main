@@ -31,4 +31,5 @@
   <HD_TOW_ChangeTarget_WireBroken>The TOW guidance wire is broken.</HD_TOW_ChangeTarget_WireBroken>
   <HD_TOW_TargetChanged>TOW missile target changed.</HD_TOW_TargetChanged>
   <HD_TOW_ActiveMissileBlocksFire>Cannot fire while the previously launched TOW missile is still in flight.</HD_TOW_ActiveMissileBlocksFire>
+  <HD_TOW_GuidanceLostSmoke>The TOW gunner lost sight in smoke; the missile is unguided.</HD_TOW_GuidanceLostSmoke>
 </LanguageData>

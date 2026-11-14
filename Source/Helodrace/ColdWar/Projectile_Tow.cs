@@ -195,6 +195,10 @@ namespace Helodrace
             {
                 SeverGuidanceWire(tree);
             }
+            else if (guidanceActive && flightTicks % SmokeCheckInterval == 0 && SightObscuredBySmoke())
+            {
+                LoseSightInSmoke();
+            }
 
             EmitMotorEffects();
             flightTicks++;
@@ -649,6 +653,33 @@ namespace Helodrace
             }
 
             return false;
+        }
+
+        private const int SmokeCheckInterval = 6;
+
+        // SACLOS: the gunner must see both the missile and the target. A covering smoke screen on either
+        // sight line ends guidance; the missile then flies on its last heading.
+        private bool SightObscuredBySmoke()
+        {
+            if (launcherPlatform == null || Map == null) return false;
+            IntVec3 launcher = launcherPlatform.Position;
+            IntVec3 missile = ExactPosition.ToIntVec3();
+            IntVec3 target = intendedTarget.Cell;
+            return LineSmoked(launcher, missile) || (target.IsValid && LineSmoked(launcher, target));
+        }
+
+        private bool LineSmoked(IntVec3 from, IntVec3 to)
+        {
+            foreach (IntVec3 cell in GenSight.PointsOnLineOfSight(from, to))
+                if (RaidSmokeUtility.CoveringSmokeAt(Map, cell)) return true;
+            return false;
+        }
+
+        private void LoseSightInSmoke()
+        {
+            guidanceActive = false;
+            if (Map != null && launcherPlatform?.Faction == Faction.OfPlayer)
+                Messages.Message("HD_TOW_GuidanceLostSmoke".Translate(), this, MessageTypeDefOf.NegativeEvent, false);
         }
 
         private void SeverGuidanceWire(Thing obstruction = null)
