@@ -1,0 +1,309 @@
+{
+  "passed": true,
+  "baseline_commit": "b77d846e",
+  "chroma_factor": 1.6,
+  "display_luma_weights": [
+    0.2126,
+    0.7152,
+    0.0722
+  ],
+  "maximum_8bit_luma_drift": 0.43440000000000367,
+  "palette": {
+    "body": {
+      "before": [
+        80,
+        85,
+        87
+      ],
+      "after": [
+        78,
+        86,
+        89
+      ],
+      "before_weighted_luma": 84.0814,
+      "after_weighted_luma": 84.5158,
+      "luma_drift": 0.43439999999999657
+    },
+    "wing": {
+      "before": [
+        73,
+        78,
+        81
+      ],
+      "after": [
+        71,
+        79,
+        83
+      ],
+      "before_weighted_luma": 77.1536,
+      "after_weighted_luma": 77.588,
+      "luma_drift": 0.43439999999999657
+    },
+    "control": {
+      "before": [
+        64,
+        70,
+        74
+      ],
+      "after": [
+        61,
+        71,
+        77
+      ],
+      "before_weighted_luma": 69.0132,
+      "after_weighted_luma": 69.3072,
+      "luma_drift": 0.29399999999999693
+    },
+    "radome": {
+      "before": [
+        83,
+        88,
+        90
+      ],
+      "after": [
+        81,
+        89,
+        92
+      ],
+      "before_weighted_luma": 87.0814,
+      "after_weighted_luma": 87.5158,
+      "luma_drift": 0.43439999999999657
+    },
+    "glass": {
+      "before": [
+        27,
+        39,
+        44
+      ],
+      "after": [
+        21,
+        40,
+        48
+      ],
+      "before_weighted_luma": 36.809799999999996,
+      "after_weighted_luma": 36.538199999999996,
+      "luma_drift": -0.2715999999999994
+    },
+    "engine": {
+      "before": [
+        59,
+        65,
+        70
+      ],
+      "after": [
+        56,
+        66,
+        74
+      ],
+      "before_weighted_luma": 64.08539999999999,
+      "after_weighted_luma": 64.4516,
+      "luma_drift": 0.3662000000000063
+    },
+    "engine_lip": {
+      "before": [
+        88,
+        92,
+        94
+      ],
+      "after": [
+        86,
+        92,
+        96
+      ],
+      "before_weighted_luma": 91.294,
+      "after_weighted_luma": 91.0132,
+      "luma_drift": -0.2807999999999993
+    },
+    "engine_inside": {
+      "before": [
+        33,
+        38,
+        41
+      ],
+      "after": [
+        31,
+        39,
+        43
+      ],
+      "before_weighted_luma": 37.1536,
+      "after_weighted_luma": 37.588,
+      "luma_drift": 0.43440000000000367
+    },
+    "exhaust": {
+      "before": [
+        46,
+        52,
+        56
+      ],
+      "after": [
+        43,
+        53,
+        59
+      ],
+      "before_weighted_luma": 51.0132,
+      "after_weighted_luma": 51.3072,
+      "luma_drift": 0.29400000000000404
+    },
+    "mechanism": {
+      "before": [
+        52,
+        57,
+        61
+      ],
+      "after": [
+        49,
+        57,
+        64
+      ],
+      "before_weighted_luma": 56.2258,
+      "after_weighted_luma": 55.8046,
+      "luma_drift": -0.4211999999999989
+    },
+    "rubber": {
+      "before": [
+        27,
+        31,
+        33
+      ],
+      "after": [
+        25,
+        31,
+        35
+      ],
+      "before_weighted_luma": 30.294,
+      "after_weighted_luma": 30.013199999999998,
+      "luma_drift": -0.2808000000000028
+    },
+    "interior": {
+      "before": [
+        43,
+        48,
+        52
+      ],
+      "after": [
+        40,
+        48,
+        55
+      ],
+      "before_weighted_luma": 47.2258,
+      "after_weighted_luma": 46.8046,
+      "luma_drift": -0.4211999999999989
+    },
+    "joint": {
+      "before": [
+        44,
+        51,
+        55
+      ],
+      "after": [
+        41,
+        52,
+        58
+      ],
+      "before_weighted_luma": 49.800599999999996,
+      "after_weighted_luma": 50.0946,
+      "luma_drift": 0.29400000000000404
+    },
+    "vertical_tail": {
+      "before": [
+        92,
+        96,
+        98
+      ],
+      "after": [
+        90,
+        96,
+        100
+      ],
+      "before_weighted_luma": 95.294,
+      "after_weighted_luma": 95.0132,
+      "luma_drift": -0.2807999999999993
+    },
+    "horizontal_tail": {
+      "before": [
+        66,
+        72,
+        76
+      ],
+      "after": [
+        63,
+        73,
+        79
+      ],
+      "before_weighted_luma": 71.0132,
+      "after_weighted_luma": 71.3072,
+      "luma_drift": 0.29399999999999693
+    },
+    "antenna": {
+      "before": [
+        69,
+        74,
+        77
+      ],
+      "after": [
+        67,
+        75,
+        79
+      ],
+      "before_weighted_luma": 73.1536,
+      "after_weighted_luma": 73.588,
+      "luma_drift": 0.43439999999999657
+    },
+    "wiper": {
+      "before": [
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0
+      ],
+      "before_weighted_luma": 0.0,
+      "after_weighted_luma": 0.0,
+      "luma_drift": 0.0
+    }
+  },
+  "actual_render_samples": {
+    "body": {
+      "pixel": [
+        2048,
+        1748
+      ],
+      "rendered_srgb": [
+        78,
+        86,
+        89
+      ],
+      "expected_srgb": [
+        78,
+        86,
+        89
+      ]
+    },
+    "radome": {
+      "pixel": [
+        2048,
+        337
+      ],
+      "rendered_srgb": [
+        81,
+        89,
+        92
+      ],
+      "expected_srgb": [
+        81,
+        89,
+        92
+      ]
+    }
+  },
+  "black_wipers_preserved": true,
+  "radome_body_offset": [
+    3,
+    3,
+    3
+  ],
+  "geometry_projection_and_scale_unchanged": true
+}

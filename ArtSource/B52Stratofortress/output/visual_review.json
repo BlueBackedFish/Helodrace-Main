@@ -1,14 +1,14 @@
 {
   "reviewed": true,
   "images": [
-    "brightness_review.png",
+    "saturation_review.png",
     "cockpit_detail.png",
     "model_review.png",
     "scale_review.png",
     "preview.png"
   ],
   "top_oblique_side": "Nose, swept wings, four paired engine pods and complete vertical tail inspected; oblique/side cameras do not clip the aircraft.",
-  "native_size": "256px and 512px reviewed; original body/wing/tail/engine relationships preserved at half palette brightness. Detailed windshield render verifies black wiper assemblies and subtle lighter radome.",
+  "native_size": "256px/512px and windshield detail reviewed: richer blue-gray with previous dark brightness and part separation preserved; no geometry or line changes.",
   "alpha_backgrounds": "Light, middle and dark backgrounds inspected; black outside stroke remains distinct.",
   "known_differences": [
     "Original asymmetric spoiler pose and major control hinges retained.",
@@ -18,8 +18,8 @@
   "in_game_tested": false,
   "animation_added": false,
   "user_style_approval": false,
-  "baseline_commit": "08b53c07",
-  "flat_finish": "All prior sRGB palette channels halved with half-up rounding. Body 80/85/87; radome body+3 =83/88/90; wipers pure black.",
+  "baseline_commit": "b77d846e",
+  "flat_finish": "Chroma 1.6x around weighted display luma; maximum integer-rounding brightness drift 0.4344/255. Body 78/86/89, radome 81/89/92; pure black wipers retained.",
   "spike_cleanup": "Exterior skin component selection excludes internal wing/tail ribs. Dangling line branches removed. Nacelle paint follows whole connected components instead of triangle-centroid bounds.",
   "fuselage_lines": "Only three closed, planar source hatch footprints remain; original source rib strokes omitted. 0.0525m diameter retained.",
   "radome": "World-Y binary plane at 19m cuts the body/radome seam across source triangles without pointed per-face boundaries.",
