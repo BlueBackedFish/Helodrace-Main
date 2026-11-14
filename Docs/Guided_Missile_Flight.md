@@ -1,6 +1,6 @@
 # 유도 미사일 비행 모델
 
-2026-11-14. 설계 및 구현 기록. 대상은 헤로드 본체의 지상 유도 미사일(BGM-71A TOW, M222 Dragon)과 Lobos Arsenal의 TOW 2A, 그리고 같은 기체를 쓰는 이후 미사일이다. Combat Extended 쪽 미사일(`Projectile_TowCE`, `Projectile_M47DragonCE`)은 자체 탄도를 그대로 쓴다. 모든 수치는 지도 단위(칸·틱)의 **[게임]** 값이다. 실제 성능을 재현하는 값이 아니다.
+2026-11-14. 설계 및 구현 기록. 대상은 헤로드 본체의 지상 유도 미사일(BGM-71A TOW, M222 Dragon)과 Lobos Arsenal의 TOW 2A, 그리고 같은 기체를 쓰는 이후 미사일이다. Combat Extended 쪽 미사일(`Projectile_TowCE`, `Projectile_M47DragonCE`)도 같은 기체 모델과 수치를 쓴다(§8). 모든 수치는 지도 단위(칸·틱)의 **[게임]** 값이다. 실제 성능을 재현하는 값이 아니다.
 
 ## 1. 바꾼 이유
 
@@ -89,3 +89,18 @@
   - 시야를 잃은 TOW 5발이 모두 차량에서 7–13칸 떨어진 곳에 낙하
   - 이 검사는 차량 체력 감소 대신 착탄 지점으로 명중을 판정하도록 바꿨다. 적 차량 승무원의 25 mm 사격이 체력 감소에 섞이기 때문이다.
 - 1.7 전환 패리티 검사 `native-tow`, `native-m47`(FrozenTow/FrozenM47 비교)은 비행 방식이 바뀌어 비교 대상이 없어졌으므로 제거했다.
+
+## 8. Combat Extended (2026-11-14)
+
+- `Helodrace-CombatExtended`의 `Projectile_WireGuidedCE`가 `Projectile_GuidedMissile`에 대응한다.
+  - 같은 `GuidedMissileExtension` 기체·프로파일 수치로 `MissileFlightModel.Step`을 돌린다. 그 틱의 변위를 CE 속도로 넘긴다.
+  - CE 궤적 작업자 `GuidedMissileTrajectoryWorkerCE`는 중력·항력을 더하지 않는다. 비행 시간도 끝나지 않게 매 틱 늘린다.
+- 유도 계산은 바닐라와 같다: 조준점 선도, 흔들림, 추적기 시야, 표적 통과, 유선 소진, 연막 이탈 뒤 표류, Dragon 측면 추력 펄스. 유선은 `GuidanceWire`를 그대로 쓴다.
+- CE가 맡는 것: 폰·엄폐물·벽·표적과의 3차원 충돌, 관통, 파편, 폭발.
+  - 높이가 0이 되면 CE가 지면 착탄으로 처리한다. 유도를 잃은 미사일은 정해진 목적지가 아니라 떨어진 자리에서 터진다.
+- 표적 높이는 CE의 `CollisionVertical`을 쓴다. 조준 높이는 그 범위의 55%다. CE 충돌 판정과 같은 높이를 노리기 위해서다.
+- 발사 높이는 CE 사격 높이(`shotHeight`)다. 단 def의 `launchHeight`보다 낮게 잡지 않는다.
+- CE는 남은 속도 비율로 관통력을 줄인다. 성형작약 관통은 미사일 속도와 무관하므로 매 틱 `initialSpeed`를 현재 속도로 맞춘다.
+- 오버플라이 신관도 같은 규칙으로 작동하고, CE `Impact(표적)`로 직격한다.
+- CE만 읽던 `TowProjectileExtension` 필드(`ignitionDelayTicks`, `thrustTicks`, `decelerationTicks`, `coastSpeedFactor`, `turnDegreesPerTick`)는 없앴다.
+- 검증은 빌드까지다. 배포된 CE 16.7.4는 1.6 빌드다. 1.7 게임에서는 CE 어셈블리는 로드되지만 XML이 로드되지 않고 퀵테스트 맵 생성이 실패해, 실제 게임 추적은 하지 못했다.

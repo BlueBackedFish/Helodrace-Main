@@ -13,18 +13,13 @@ namespace Helodrace
 {
     /// <summary>
     /// TOW guidance and appearance. The airframe, motor and attack profile are the projectile's
-    /// <see cref="GuidedMissileExtension"/>. Combat Extended's TOW (Projectile_TowCE) still flies on its own trajectory
-    /// and reads the motor, coast and turn fields here; the vanilla missile does not.
+    /// <see cref="GuidedMissileExtension"/>. Combat Extended's TOW (Projectile_TowCE) flies the same airframe and reads
+    /// these guidance fields too.
     /// </summary>
     public class TowProjectileExtension : DefModExtension
     {
         public string normalTexPath;
         public string ignitionTexPath;
-        public int ignitionDelayTicks = 3;
-        public int thrustTicks = 96;
-        public int decelerationTicks = 120;
-        public float coastSpeedFactor = 0.58f;
-        public float turnDegreesPerTick = 2.5f;
         public float oscillationDegrees = 0.45f;
         public float oscillationCyclesPerSecond = 1.15f;
         public float terminalGuidanceDistance = 12f;
