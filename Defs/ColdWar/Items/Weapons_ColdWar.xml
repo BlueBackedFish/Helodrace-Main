@@ -212,6 +212,99 @@
     </modExtensions>
   </ThingDef>
 
+  <!-- TOW 2B: overflies the target and fires two downward warheads into the roof. Shares the TOW guidance and
+       launchers; flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_BGM71F_Proj</defName>
+    <label>BGM-71F TOW 2B missile</label>
+    <thingClass>Helodrace.Projectile_Tow</thingClass>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/BGM-71F/HD_BGM71F</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>70</damageAmountBase>
+      <armorPenetrationBase>2.0</armorPenetrationBase>
+      <stoppingPower>3</stoppingPower>
+      <speed>75</speed>
+      <explosionRadius>1.0</explosionRadius>
+      <soundExplode>Explosion_Bomb</soundExplode>
+    </projectile>
+    <modExtensions>
+      <!-- The two downward warheads strike as one direct hit; the burst around them is smaller than a side-attack
+           warhead's [game]. -->
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>160</directDamageAmount></li>
+      <!-- Self-forging slugs are modelled as a slow, heavy jet against a roof; the figure is a game value [game]. -->
+      <li Class="Helodrace.Ballistics.ShapedChargeExtension">
+        <penetrationRhaMillimeters>140</penetrationRhaMillimeters>
+        <tipVelocityMetersPerSecond>2200</tipVelocityMetersPerSecond>
+        <tailVelocityMetersPerSecond>1800</tailVelocityMetersPerSecond>
+      </li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <launchSpeed>0.4</launchSpeed>
+        <ignitionDelayTicks>3</ignitionDelayTicks>
+        <boostTicks>12</boostTicks>
+        <thrustTicks>96</thrustTicks>
+        <maxLoadG>8</maxLoadG>
+        <profile>Overfly</profile>
+        <overflyHeight>1</overflyHeight>
+        <overflyFuzeRadius>0.7</overflyFuzeRadius>
+        <hitRadius>0.75</hitRadius>
+        <guidanceTicks>200</guidanceTicks>
+      </li>
+      <li Class="Helodrace.TowProjectileExtension">
+        <normalTexPath>Weapons/ColdWar/Projectiles/BGM-71F/HD_BGM71F</normalTexPath>
+        <ignitionTexPath>Weapons/ColdWar/Projectiles/BGM-71F/HD_BGM71F_Fire</ignitionTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Javelin: fire and forget. Soft launch, lofts, then dives onto the roof. Graphics are the M222's until the
+       Javelin art exists; flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_FGM148_Proj</defName>
+    <label>FGM-148 missile</label>
+    <thingClass>Helodrace.Ballistics.Projectile_GuidedMissile</thingClass>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/M222/HD_M47M222Missile</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>130</damageAmountBase>
+      <armorPenetrationBase>2.4</armorPenetrationBase>
+      <stoppingPower>3.5</stoppingPower>
+      <speed>50</speed>
+      <explosionRadius>1.3</explosionRadius>
+      <soundExplode>Explosion_Bomb</soundExplode>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>140</directDamageAmount></li>
+      <!-- Tandem shaped charge; figures are game values [game]. -->
+      <li Class="Helodrace.Ballistics.ShapedChargeExtension">
+        <penetrationRhaMillimeters>750</penetrationRhaMillimeters>
+        <precursorPenetrationRhaMillimeters>40</precursorPenetrationRhaMillimeters>
+      </li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <!-- Ejected from the tube, the flight motor lights clear of the operator. -->
+        <launchSpeed>0.2</launchSpeed>
+        <ignitionDelayTicks>8</ignitionDelayTicks>
+        <boostTicks>14</boostTicks>
+        <thrustTicks>300</thrustTicks>
+        <maxLoadG>12</maxLoadG>
+        <profile>Dive</profile>
+        <launchElevationDegrees>18</launchElevationDegrees>
+        <loftHeight>10</loftHeight>
+        <diveDegrees>60</diveDegrees>
+        <seekerFieldDegrees>60</seekerFieldDegrees>
+        <hitRadius>0.5</hitRadius>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
   <ThingDef ParentName="BaseWeaponTurret">
     <defName>HD_Gun_M220TOW_TurretGun</defName>
     <label>M220 TOW launcher</label>
@@ -250,6 +343,7 @@
         <filter>
           <thingDefs>
             <li>HD_BGM71A_Round</li>
+            <li>HD_BGM71F_Round</li>
           </thingDefs>
         </filter>
       </fixedStorageSettings>
@@ -257,6 +351,7 @@
         <filter>
           <thingDefs>
             <li>HD_BGM71A_Round</li>
+            <li>HD_BGM71F_Round</li>
           </thingDefs>
         </filter>
       </defaultStorageSettings>
@@ -395,6 +490,94 @@
         <burstShotCount>1</burstShotCount>
         <targetParams>
           <canTargetLocations>true</canTargetLocations>
+        </targetParams>
+        <soundCast>Shot_IncendiaryLauncher</soundCast>
+        <soundCastTail>GunTail_Heavy</soundCastTail>
+        <muzzleFlashScale>10</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>launch tube</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>8</power>
+        <cooldownTime>2.5</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>2</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_FGM148_Javelin</defName>
+    <label>FGM-148 Javelin</label>
+    <description>A man-portable anti-tank missile system. Its reusable command launch unit is clamped onto a sealed FGM-148 launch tube, which is discarded after firing. The operator locks the missile's seeker onto the target before launch; from then on the missile steers itself, climbs high and dives onto the target's roof, and the operator is free to take cover.</description>
+    <weaponTags>
+      <li>HD_ModernWarGuidedWeapon</li>
+    </weaponTags>
+    <graphicData>
+      <texPath>Weapons/ColdWar/HD_M47</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>18000</WorkToMake>
+      <Mass>6.4</Mass>
+      <MarketValue>2600</MarketValue>
+      <MaxHitPoints>100</MaxHitPoints>
+      <AccuracyTouch>0.20</AccuracyTouch>
+      <AccuracyShort>0.55</AccuracyShort>
+      <AccuracyMedium>0.78</AccuracyMedium>
+      <AccuracyLong>0.82</AccuracyLong>
+      <RangedWeapon_Cooldown>3.0</RangedWeapon_Cooldown>
+    </statBases>
+    <!-- Graphics are the M47's until the Javelin art exists. -->
+    <costList>
+      <Steel>60</Steel>
+      <HD_ElectronicComponent>12</HD_ElectronicComponent>
+    </costList>
+    <recipeMaker>
+      <defaultIngredientFilter>
+        <thingDefs>
+          <li>Steel</li>
+          <li>HD_ElectronicComponent</li>
+        </thingDefs>
+      </defaultIngredientFilter>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+      <skillRequirements>
+        <Crafting>9</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTopAttackMissile</researchPrerequisite>
+    </recipeMaker>
+    <comps>
+      <li Class="Helodrace.CompProperties_RecoillessWeapon">
+        <ammoDef>HD_FGM148_Round</ammoDef>
+        <reloadTicks>600</reloadTicks>
+        <crewReloadTicks>360</crewReloadTicks>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="Helodrace.UnloadedWeaponGraphicExtension">
+        <texPath>Weapons/ColdWar/HD_M47_Tracker</texPath>
+      </li>
+    </modExtensions>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_FGM148_Proj</defaultProjectile>
+        <!-- Seeker lock before launch. -->
+        <warmupTime>4.5</warmupTime>
+        <range>79.9</range>
+        <minRange>9.9</minRange>
+        <forcedMissRadius>0.9</forcedMissRadius>
+        <requireLineOfSight>true</requireLineOfSight>
+        <burstShotCount>1</burstShotCount>
+        <targetParams>
+          <canTargetLocations>false</canTargetLocations>
         </targetParams>
         <soundCast>Shot_IncendiaryLauncher</soundCast>
         <soundCastTail>GunTail_Heavy</soundCastTail>

@@ -6,4 +6,6 @@
   <HD_20x102mmAmmunition.modExtensions.0.caliber>20×102mm</HD_20x102mmAmmunition.modExtensions.0.caliber>
   <HD_DragonMunitions.label>드래곤 미사일</HD_DragonMunitions.label>
   <HD_DragonMunitions.modExtensions.0.caliber>140mm</HD_DragonMunitions.modExtensions.0.caliber>
+  <HD_JavelinMunitions.label>재블린 미사일</HD_JavelinMunitions.label>
+  <HD_JavelinMunitions.modExtensions.0.caliber>127mm</HD_JavelinMunitions.modExtensions.0.caliber>
 </LanguageData>

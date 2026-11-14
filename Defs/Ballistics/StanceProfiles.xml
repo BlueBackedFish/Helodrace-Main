@@ -54,7 +54,7 @@
     <label>launcher</label>
     <family>Launcher</family>
     <torsoOffsetDegrees>30</torsoOffsetDegrees>
-    <!-- Its guided missile is not a Projectile_Explosive subclass, so the heuristic would call it a rifle. -->
-    <weaponDefs><li>HD_Gun_M47_Dragon</li></weaponDefs>
+    <!-- Listed explicitly so the shoulder-fired missile launchers never fall to the rifle heuristic. -->
+    <weaponDefs><li>HD_Gun_M47_Dragon</li><li>HD_Gun_FGM148_Javelin</li></weaponDefs>
   </Helodrace.Ballistics.StanceProfileDef>
 </Defs>

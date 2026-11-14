@@ -96,4 +96,64 @@
     </thingCategories>
   </ThingDef>
 
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_BGM71F_Round</defName>
+    <label>BGM-71F TOW 2B missile</label>
+    <description>A TOW missile that flies over its target instead of into it. Sensors in its body look down as it passes, and two warheads fire straight down into the roof. It fits the M220 and the M2A4 twin launcher.</description>
+    <projectileWhenLoaded>HD_BGM71F_Proj</projectileWhenLoaded>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Ammo/BGM-71F/HD_BGM71F</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>2200</MarketValue>
+      <Mass>22.6</Mass>
+      <Flammability>0.55</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>HD_TOWMunitions</li>
+    </thingCategories>
+    <modExtensions>
+      <li Class="Helodrace.TowLoadedGraphicExtension">
+        <loadedLineTexPath>Weapons/ColdWar/Ammo/BGM-71F/HD_BGM71F_LoadedLine</loadedLineTexPath>
+        <loadedTexPath>Weapons/ColdWar/Ammo/BGM-71F/HD_BGM71F_Loaded</loadedTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingCategoryDef>
+    <defName>HD_JavelinMunitions</defName>
+    <label>Javelin missiles</label>
+    <parent>Manufactured</parent>
+    <modExtensions><li Class="Helodrace.AmmoCaliberExtension"><caliber>127mm</caliber></li></modExtensions>
+  </ThingCategoryDef>
+
+  <!-- Graphics are the FGM-77A's until the Javelin art exists. -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FGM148_Round</defName>
+    <label>FGM-148 missile</label>
+    <description>A sealed launch tube holding a self-guided anti-tank missile for the Javelin command launch unit. The unit is clamped onto the tube before firing. The empty tube is discarded after launch and the unit is kept for the next round.</description>
+    <projectileWhenLoaded>HD_FGM148_Proj</projectileWhenLoaded>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Ammo/FGM-77A/HD_FGM77A</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <stackLimit>4</stackLimit>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>1600</MarketValue>
+      <Mass>15.5</Mass>
+      <Flammability>0.55</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>HD_JavelinMunitions</li>
+    </thingCategories>
+  </ThingDef>
+
 </Defs>

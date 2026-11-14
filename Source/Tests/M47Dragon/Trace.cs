@@ -22,9 +22,9 @@ public sealed class Trace : GameComponent
     private static readonly string[] Scenarios =
     {
         "still30", "crossing30", "fleeing25", "approaching40", "sandbagTarget", "long44", "autoFire", "wireCut",
-        "dive35", "overfly30", "killedCorpse", "survivorShare",
+        "dive35", "overfly30", "javelin30", "tow2b30", "killedCorpse", "survivorShare",
     };
-    private static readonly HashSet<string> MustHit = new HashSet<string> { "still30", "sandbagTarget", "long44", "dive35", "overfly30" };
+    private static readonly HashSet<string> MustHit = new HashSet<string> { "still30", "sandbagTarget", "long44", "dive35", "overfly30", "javelin30", "tow2b30" };
 
     internal static Trace Active;
     internal readonly List<(Projectile projectile, Thing hit, float descent, float altitude)> impacts = new();
@@ -36,7 +36,8 @@ public sealed class Trace : GameComponent
     private string output;
     private Map map;
     private Pawn gunner, enemy, bystander;
-    private ThingWithComps weapon;
+    private ThingWithComps weapon, javelin;
+    private Building_TurretGun towLauncher;
     private CompRecoillessWeapon comp;
     private ThingDef projectileDef;
     private Projectile_GuidedMissile missile;
@@ -96,6 +97,7 @@ public sealed class Trace : GameComponent
         gunner.equipment.AddEquipment(weapon);
         gunner.skills.GetSkill(SkillDefOf.Shooting).Level = 10;
         gunner.drafter.Drafted = true;
+        javelin = (ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_Gun_FGM148_Javelin"));
         hostile = Find.FactionManager.RandomEnemyFaction(false, false, true);
         Write($"gunner={gunner.Position} accuracy={gunner.GetStatValue(StatDefOf.ShootingAccuracyPawn):F2}");
         NextShot();
@@ -132,6 +134,16 @@ public sealed class Trace : GameComponent
     {
         Job go = JobMaker.MakeJob(JobDefOf.Goto, to); go.locomotionUrgency = LocomotionUrgency.Sprint; go.expiryInterval = -1;
         p.jobs.StartJob(go, JobCondition.InterruptForced);
+    }
+
+    private CompRecoillessWeapon CurrentLauncher => gunner.equipment.Primary.TryGetComp<CompRecoillessWeapon>();
+
+    private void Equip(ThingWithComps w)
+    {
+        if (gunner.equipment.Primary == w) return;
+        if (gunner.equipment.Primary != null) gunner.equipment.Remove(gunner.equipment.Primary);
+        gunner.equipment.AddEquipment(w);
+        gunner.drafter.Drafted = true;
     }
 
     private void Launch(string defName, IntVec3 from)
@@ -180,6 +192,12 @@ public sealed class Trace : GameComponent
             case "wireCut": enemy = Enemy(c0 + new IntVec3(0, 0, 44), true); break;
             case "dive35": enemy = Enemy(c0 + new IntVec3(0, 0, 35), true); fireM47 = false; break;
             case "overfly30": enemy = Enemy(c0 + new IntVec3(0, 0, 30), true); fireM47 = false; break;
+            case "javelin30": enemy = Enemy(c0 + new IntVec3(0, 0, 30), true); Equip(javelin); break;
+            case "tow2b30":
+                enemy = Enemy(c0 + new IntVec3(0, 0, 30), true); fireM47 = false;
+                towLauncher = (Building_TurretGun)ThingMaker.MakeThing(ThingDef.Named("HD_Building_M220TOW"));
+                towLauncher.SetFaction(Faction.OfPlayer); GenSpawn.Spawn(towLauncher, c0 + new IntVec3(-4, 0, 0), map); scenery.Add(towLauncher);
+                break;
             case "killedCorpse":
             case "survivorShare":
                 enemy = Enemy(c0 + new IntVec3(0, 0, 12), true);
@@ -190,8 +208,18 @@ public sealed class Trace : GameComponent
         Write($"--- shot {shot} {Name} enemy={enemy.Position} dist={enemy.Position.DistanceTo(gunner.Position):F1}");
         missile = null; flightTicks = 0; step = 1; deadline = GenTicks.TicksGame + 1200;
         if (Name == "killedCorpse" || Name == "survivorShare") { Deliver(); step = 4; deadline = GenTicks.TicksGame + 60; return; }
+        if (Name == "tow2b30")
+        {
+            // The M220 accepts the TOW 2B round and fires its missile; launched from the building so the wire has a source.
+            var round = DefDatabase<ThingDef>.GetNamed("HD_BGM71F_Round");
+            Expect(towLauncher.gun.def.building.fixedStorageSettings.filter.Allows(round), "the M220 accepts the TOW 2B round");
+            var p = (Projectile)GenSpawn.Spawn(round.projectileWhenLoaded, towLauncher.Position, map);
+            p.Launch(towLauncher, towLauncher.DrawPos, target, target, ProjectileHitFlags.IntendedTarget, false);
+            return;
+        }
         if (!fireM47) { Launch(Name == "dive35" ? DiveDef : OverflyDef, c0); return; }
-        comp.Load();
+        if (Name != "javelin30") Equip(weapon);
+        CurrentLauncher.Load();
         if (Name != "autoFire")
         {
             Job attack = JobMaker.MakeJob(JobDefOf.AttackStatic, target);
@@ -285,6 +313,15 @@ public sealed class Trace : GameComponent
             case "dive35":
                 Expect(peakAltitude > 6f, "the dive missile lofted first (peak " + peakAltitude.ToString("F1") + ")");
                 Expect(impact.hit == enemy && impact.descent >= 30f, "it struck the target steeply from above (" + impact.descent.ToString("F0") + " deg)");
+                break;
+            case "javelin30":
+                Expect(missile.def.defName == "HD_FGM148_Proj", "the Javelin fired its FGM-148");
+                Expect(peakAltitude > 6f, "the Javelin lofted first (peak " + peakAltitude.ToString("F1") + ")");
+                Expect(impact.hit == enemy && impact.descent >= 30f, "the Javelin struck the target from above (" + impact.descent.ToString("F0") + " deg)");
+                break;
+            case "tow2b30":
+                Expect(missile.def.defName == "HD_BGM71F_Proj" && missile.GuidanceActive, "the TOW 2B flew under wire guidance from the M220");
+                Expect(impact.hit == enemy && impact.descent >= 89f, "the TOW 2B fired straight down into the target (" + impact.descent.ToString("F0") + " deg)");
                 break;
             case "overfly30":
                 Expect(impact.hit == enemy && impact.descent >= 89f, "the overfly warhead fired straight down into the target (" + impact.descent.ToString("F0") + " deg)");
