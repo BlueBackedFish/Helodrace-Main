@@ -14,6 +14,7 @@
     <Compile Include="ShapedChargeTests.cs" />
     <Compile Include="InteriorTests.cs" />
     <Compile Include="BlastTests.cs" />
+    <Compile Include="MissileFlightTests.cs" />
     <Compile Include="../../Helodrace/Ballistics/Core/*.cs" LinkBase="Core" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test-only missiles for the guided missile trace: the two top-attack profiles on the shared airframe. -->
+<Defs>
+  <ThingDef ParentName="BaseBullet">
+    <defName>HDTest_DiveMissile</defName>
+    <label>test dive missile</label>
+    <thingClass>Helodrace.Ballistics.Projectile_GuidedMissile</thingClass>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/BGM-71A/HD_BGM71A</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>100</damageAmountBase>
+      <armorPenetrationBase>1.8</armorPenetrationBase>
+      <speed>50</speed>
+      <explosionRadius>1.2</explosionRadius>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>100</directDamageAmount></li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <launchSpeed>0.25</launchSpeed>
+        <thrustTicks>300</thrustTicks>
+        <maxLoadG>12</maxLoadG>
+        <profile>Dive</profile>
+        <loftHeight>10</loftHeight>
+        <diveDegrees>60</diveDegrees>
+        <launchElevationDegrees>20</launchElevationDegrees>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>HDTest_OverflyMissile</defName>
+    <label>test overfly missile</label>
+    <thingClass>Helodrace.Ballistics.Projectile_GuidedMissile</thingClass>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/BGM-71A/HD_BGM71A</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>60</damageAmountBase>
+      <armorPenetrationBase>1.5</armorPenetrationBase>
+      <speed>75</speed>
+      <explosionRadius>0.9</explosionRadius>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>120</directDamageAmount></li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <profile>Overfly</profile>
+        <overflyHeight>1</overflyHeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

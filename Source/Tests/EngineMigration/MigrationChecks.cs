@@ -23,8 +23,6 @@ namespace Helodrace.Tests
         private bool blancasGenerationPrepared;
         private bool lra7Prepared;
         private bool grenadePrepared;
-        private bool towPrepared;
-        private bool m47Prepared;
         private bool shotgunPrepared;
         private bool switchbladePrepared;
         private bool casPrepared;
@@ -33,8 +31,6 @@ namespace Helodrace.Tests
 #if HELODRACE_MAIN_CHECKS
         private bool lra7VerifiedOnLoad;
         private bool grenadeVerifiedOnLoad;
-        private bool towVerifiedOnLoad;
-        private bool m47VerifiedOnLoad;
         private bool shotgunVerifiedOnLoad;
         private bool switchbladeVerifiedOnLoad;
         private bool casVerifiedOnLoad;
@@ -57,8 +53,6 @@ namespace Helodrace.Tests
             Scribe_Values.Look(ref blancasGenerationPrepared, "migrationBlancasGenerationPrepared", false);
             Scribe_Values.Look(ref lra7Prepared, "migrationLra7Prepared", false);
             Scribe_Values.Look(ref grenadePrepared, "migrationGrenadePrepared", false);
-            Scribe_Values.Look(ref towPrepared, "migrationTowPrepared", false);
-            Scribe_Values.Look(ref m47Prepared, "migrationM47Prepared", false);
             Scribe_Values.Look(ref shotgunPrepared, "migrationShotgunPrepared", false);
             Scribe_Values.Look(ref switchbladePrepared, "migrationSwitchbladePrepared", false);
             Scribe_Values.Look(ref casPrepared, "migrationCasPrepared", false);
@@ -159,7 +153,7 @@ namespace Helodrace.Tests
             }
 #if HELODRACE_MAIN_CHECKS
             if (!GenCommandLine.TryGetCommandLineArg("hdMigrationCase", out string activeCase)
-                || !((lra7Prepared && activeCase == "native-lra7") || (grenadePrepared && activeCase == "native-grenades") || (towPrepared && activeCase == "native-tow") || (m47Prepared && activeCase == "native-m47") || (shotgunPrepared && activeCase == "native-shotgun") || (switchbladePrepared && activeCase == "native-switchblade") || (casPrepared && activeCase == "native-cas") || (cigarettePrepared && activeCase == "native-cigarette") || (mh60Prepared && activeCase == "native-mh60"))
+                || !((lra7Prepared && activeCase == "native-lra7") || (grenadePrepared && activeCase == "native-grenades") || (shotgunPrepared && activeCase == "native-shotgun") || (switchbladePrepared && activeCase == "native-switchblade") || (casPrepared && activeCase == "native-cas") || (cigarettePrepared && activeCase == "native-cigarette") || (mh60Prepared && activeCase == "native-mh60"))
                 || !GenCommandLine.TryGetCommandLineArg("hdMigrationOutput", out output)) return;
             try
             {
@@ -173,16 +167,6 @@ namespace Helodrace.Tests
                 {
                     NativeGrenadeChecks.Verify(output, Check);
                     grenadeVerifiedOnLoad = true;
-                }
-                else if (activeCase == "native-tow")
-                {
-                    NativeTowChecks.Verify(output, Check);
-                    towVerifiedOnLoad = true;
-                }
-                else if (activeCase == "native-m47")
-                {
-                    NativeM47Checks.Verify(output, Check);
-                    m47VerifiedOnLoad = true;
                 }
                 else if (activeCase == "native-shotgun")
                 {
@@ -257,7 +241,7 @@ namespace Helodrace.Tests
             try
             {
                 if (mode != "blancas-chronic-load" && mode != "blancas-chronic-main" && mode != "blancas-phase-load" && mode != "blancas-phase-main" && mode != "blancas-drug-load" && mode != "blancas-drug-main" && mode != "blancas-mkultra-load" && mode != "blancas-mkultra-main" && mode != "blancas-sleep-load" && mode != "blancas-sleep-main" && (mode != "main-state" || !mainStatePrepared) && (mode != "blancas-generation" || !blancasGenerationPrepared)
-                    && (mode != "native-lra7" || !lra7Prepared) && (mode != "native-grenades" || !grenadePrepared) && (mode != "native-tow" || !towPrepared) && (mode != "native-m47" || !m47Prepared) && (mode != "native-shotgun" || !shotgunPrepared) && (mode != "native-switchblade" || !switchbladePrepared) && (mode != "native-cas" || !casPrepared) && (mode != "native-mh60" || !mh60Prepared) && (mode != "native-cigarette" || !cigarettePrepared))
+                    && (mode != "native-lra7" || !lra7Prepared) && (mode != "native-grenades" || !grenadePrepared) && (mode != "native-shotgun" || !shotgunPrepared) && (mode != "native-switchblade" || !switchbladePrepared) && (mode != "native-cas" || !casPrepared) && (mode != "native-mh60" || !mh60Prepared) && (mode != "native-cigarette" || !cigarettePrepared))
                     File.WriteAllText(Path.Combine(output, "checks.txt"), "Engine migration: " + mode + "\n");
                 else File.AppendAllText(Path.Combine(output, "checks.txt"), "Loaded new 1.7 state\n");
                 Check(DefDatabase<ThingDef>.GetNamedSilentFail("BD_Ketamine") != null, "Blancas drug definitions loaded");
@@ -444,30 +428,6 @@ namespace Helodrace.Tests
                         GameDataSaveLoader.LoadGame("CigaretteNativeState17"); return;
                     }
                     Check(cigaretteVerifiedOnLoad, "native cigarette state verified before first simulation tick");
-                }
-                else if (mode == "native-m47")
-                {
-                    if (!m47Prepared)
-                    {
-                        NativeM47Checks.Create(output, Check);
-                        m47Prepared = true;
-                        GameDataSaveLoader.SaveGame("M47NativeState17");
-                        GameDataSaveLoader.LoadGame("M47NativeState17");
-                        return;
-                    }
-                    Check(m47VerifiedOnLoad, "native M47 state verified before the first simulation tick");
-                }
-                else if (mode == "native-tow")
-                {
-                    if (!towPrepared)
-                    {
-                        NativeTowChecks.Create(output, Check);
-                        towPrepared = true;
-                        GameDataSaveLoader.SaveGame("TowNativeState17");
-                        GameDataSaveLoader.LoadGame("TowNativeState17");
-                        return;
-                    }
-                    Check(towVerifiedOnLoad, "native TOW state verified before the first simulation tick");
                 }
                 else if (mode == "native-grenades")
                 {

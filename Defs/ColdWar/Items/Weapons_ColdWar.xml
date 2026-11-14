@@ -185,6 +185,21 @@
       <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>100</directDamageAmount></li>
       <!-- Single 127 mm shaped charge against vehicle armour; about 430 mm RHA is a game value within public claims [game]. -->
       <li Class="Helodrace.Ballistics.ShapedChargeExtension"><penetrationRhaMillimeters>430</penetrationRhaMillimeters></li>
+      <!-- Airframe and profile of the vanilla missile (Docs/Guided_Missile_Flight.md); all game values [game].
+           Sustained speed is the projectile speed. The wire runs out after guidanceTicks; the missile then falls. -->
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <launchSpeed>0.4</launchSpeed>
+        <ignitionDelayTicks>3</ignitionDelayTicks>
+        <boostTicks>12</boostTicks>
+        <thrustTicks>96</thrustTicks>
+        <maxLoadG>8</maxLoadG>
+        <profile>Direct</profile>
+        <cruiseHeight>1</cruiseHeight>
+        <terminalRange>6</terminalRange>
+        <hitRadius>0.75</hitRadius>
+        <guidanceTicks>200</guidanceTicks>
+      </li>
+      <!-- Guidance and look; the motor, coast and turn fields are read only by the Combat Extended missile. -->
       <li Class="Helodrace.TowProjectileExtension">
         <normalTexPath>Weapons/ColdWar/Projectiles/BGM-71A/HD_BGM71A</normalTexPath>
         <ignitionTexPath>Weapons/ColdWar/Projectiles/BGM-71A/HD_BGM71A_Fire</ignitionTexPath>
@@ -198,7 +213,6 @@
         <oscillationCyclesPerSecond>1.15</oscillationCyclesPerSecond>
         <terminalGuidanceDistance>12</terminalGuidanceDistance>
         <terminalOscillationFactor>0.15</terminalOscillationFactor>
-        <directHitRadius>0.75</directHitRadius>
         <maximumLaunchDeviationDegrees>55</maximumLaunchDeviationDegrees>
       </li>
     </modExtensions>
@@ -284,6 +298,20 @@
       <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>120</directDamageAmount></li>
       <!-- Single 140 mm shaped charge; about 450 mm RHA is a game value within public claims [game]. -->
       <li Class="Helodrace.Ballistics.ShapedChargeExtension"><penetrationRhaMillimeters>450</penetrationRhaMillimeters></li>
+      <!-- Airframe of the vanilla missile (Docs/Guided_Missile_Flight.md); game values [game]. No fins: the steering
+           pulses hold it up, so maxLoadG does not apply. The wire runs out after guidanceTicks. -->
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <launchSpeed>0.3</launchSpeed>
+        <ignitionDelayTicks>0</ignitionDelayTicks>
+        <boostTicks>10</boostTicks>
+        <thrustTicks>400</thrustTicks>
+        <profile>Direct</profile>
+        <cruiseHeight>1.2</cruiseHeight>
+        <terminalRange>5</terminalRange>
+        <heightLookAhead>4</heightLookAhead>
+        <hitRadius>0.42</hitRadius>
+        <guidanceTicks>190</guidanceTicks>
+      </li>
       <li Class="Helodrace.M47DragonProjectileExtension">
         <!-- Increasing this angle produces wider weaving and a lower practical hit chance. -->
         <steeringOscillationDegrees>1.1</steeringOscillationDegrees>
@@ -296,11 +324,9 @@
         <terminalGuidanceDistance>14</terminalGuidanceDistance>
         <terminalOscillationFactor>0.15</terminalOscillationFactor>
         <terminalSteeringMultiplier>1.6</terminalSteeringMultiplier>
-        <directHitRadius>0.42</directHitRadius>
         <alignedCoastAngleDegrees>2</alignedCoastAngleDegrees>
         <maximumLaunchDeviationDegrees>55</maximumLaunchDeviationDegrees>
         <!-- Guided flight keeps extending toward the target until this total distance is flown. -->
-        <maximumFlightDistance>90</maximumFlightDistance>
       </li>
     </modExtensions>
   </ThingDef>
