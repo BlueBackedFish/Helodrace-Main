@@ -181,6 +181,8 @@
       <soundExplode>Explosion_Bomb</soundExplode>
     </projectile>
     <modExtensions>
+      <!-- Direct hit is the jet (Bullet); the explosion keeps 25% on a standing direct target [game]. -->
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>100</directDamageAmount></li>
       <!-- Single 127 mm shaped charge against vehicle armour; about 430 mm RHA is a game value within public claims [game]. -->
       <li Class="Helodrace.Ballistics.ShapedChargeExtension"><penetrationRhaMillimeters>430</penetrationRhaMillimeters></li>
       <li Class="Helodrace.TowProjectileExtension">
@@ -278,6 +280,8 @@
       <soundExplode>Explosion_Bomb</soundExplode>
     </projectile>
     <modExtensions>
+      <!-- Direct hit is the jet (Bullet); the explosion keeps 25% on a standing direct target [game]. -->
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>120</directDamageAmount></li>
       <!-- Single 140 mm shaped charge; about 450 mm RHA is a game value within public claims [game]. -->
       <li Class="Helodrace.Ballistics.ShapedChargeExtension"><penetrationRhaMillimeters>450</penetrationRhaMillimeters></li>
       <li Class="Helodrace.M47DragonProjectileExtension">

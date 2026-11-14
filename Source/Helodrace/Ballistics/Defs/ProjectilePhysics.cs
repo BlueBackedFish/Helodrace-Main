@@ -91,8 +91,13 @@ namespace Helodrace.Ballistics
             return projectile.projectile?.flyOverhead == true ? OverheadDescentDegrees : 0f;
         }
 
+        /// <summary>Descent of a live projectile: its own flight state when it has one (guided missiles), else its def.</summary>
+        public static float DescentDegrees(Projectile projectile) => projectile is IProjectileFlightState flight
+            ? flight.FlightDescentDegrees : DescentDegrees(projectile?.def);
+
         /// <summary>Travel heading of a live projectile (0 = north, clockwise).</summary>
-        public static float HeadingDegrees(Projectile projectile) => projectile.ExactRotation.eulerAngles.y;
+        public static float HeadingDegrees(Projectile projectile) => projectile is IProjectileFlightState flight
+            ? flight.FlightHeadingDegrees : projectile.ExactRotation.eulerAngles.y;
 
         /// <summary>Horizontal distance flown so far, cells.</summary>
         public static float DistanceFlown(Projectile projectile) =>
@@ -115,7 +120,7 @@ namespace Helodrace.Ballistics
                 : BulletBallisticsRules.RetainedVelocity(1f, DistanceFlown(projectile), physics.velocityHalfDistance);
             float speed = physics.referenceVelocityMetersPerSecond * velocityFactor;
             headingDegrees = HeadingDegrees(projectile);
-            descentDegrees = DescentDegrees(projectile.def);
+            descentDegrees = DescentDegrees(projectile);
             Vector3 travel = BallisticGeometry.TravelDirection(headingDegrees, descentDegrees);
             round = RoundOf(physics);
             state = PenetratorState.Projectile(physics.mechanism, physics.projectileMassGrams * 0.001f, travel * speed,
