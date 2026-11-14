@@ -17,6 +17,8 @@ namespace Helodrace.Economy
         public int DispatchTick;
         public int ExpiryTick;
         public bool OverdueNotified;
+        public int SignedTick;
+        public string SignerName;
 
         public void ExposeData()
         {
@@ -28,6 +30,8 @@ namespace Helodrace.Economy
             Scribe_Values.Look(ref DispatchTick, "dispatchTick");
             Scribe_Values.Look(ref ExpiryTick, "expiryTick");
             Scribe_Values.Look(ref OverdueNotified, "overdueNotified");
+            Scribe_Values.Look(ref SignedTick, "signedTick");
+            Scribe_Values.Look(ref SignerName, "signerName");
             Scribe_Values.Look(ref Account.ApprovedAmount, "approvedAmount");
             Scribe_Values.Look(ref Account.DurationDays, "durationDays");
             Scribe_Values.Look(ref Account.Disbursed, "disbursed");
@@ -100,7 +104,7 @@ namespace Helodrace.Economy
             int now = Find.TickManager.TicksGame;
             contracts.Add(new LoanContract
             {
-                Lender = lender, Destination = terminal.parent.Map,
+                Lender = lender, Destination = terminal.parent.Map, SignedTick = now, SignerName = actor?.LabelShort,
                 DispatchTick = now + Rand.RangeInclusive(60000, 120000), ExpiryTick = now + 240000,
                 Account = new LoanAccount { ApprovedAmount = amount, DurationDays = days }
             });

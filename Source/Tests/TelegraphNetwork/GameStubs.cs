@@ -71,6 +71,7 @@ namespace Verse
     public class Pawn : Thing
     {
         public bool Dead, Downed, InMentalState, Protected;
+        public string LabelShort = "Pawn";
         public RimWorld.Pawn_TraderTracker trader;
         public AI.Group.Lord Lord;
         public readonly Health health = new Health();
