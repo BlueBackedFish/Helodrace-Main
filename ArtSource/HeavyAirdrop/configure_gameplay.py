@@ -1,10 +1,10 @@
-"""Split reusable equipment, localize 30 t preparation and register animated cord anchors."""
+"""Split reusable equipment, localize 30 t preparation and register the pallet sling anchors."""
 from pathlib import Path
 import argparse,copy,json,math
 import xml.etree.ElementTree as E
 from PIL import Image
 ROOT=Path(__file__).resolve().parent
-parser=argparse.ArgumentParser();parser.add_argument('--mod-root',type=Path,required=True);mod=parser.parse_args().mod_root.resolve();runtime=mod/'1.6'
+parser=argparse.ArgumentParser();parser.add_argument('--mod-root',type=Path,required=True);mod=parser.parse_args().mod_root.resolve();runtime=mod
 def setv(p,tag,value):
     n=p.find(tag)
     if n is None:n=E.SubElement(p,tag)
@@ -78,29 +78,21 @@ for folder,values in [('English',english),('Korean (한국어)',korean)]:
         if n.tag=='HDA_Drop_NeedKit':r.remove(n)
     for k,v in values.items():setv(r,k,v)
     write(r,p)
-# Derive exact attachment pixels from the four separate canopy silhouettes in each source render.
-artpath=runtime/'Defs/Vehicles/HeavyDropArt.xml';art=E.parse(artpath).getroot();layers=art.findall('.//layers/li');records={}
-for layer in layers:
+# Sling anchors near the pallet corners. Canopies, risers and suspension lines are drawn at runtime by
+# Main's shared ParachuteRig (Helodrace.Airdrop), so only pallet and restraint layers are registered.
+artpath=runtime/'Defs/Vehicles/HeavyDropArt.xml';art=E.parse(artpath).getroot();layers_node=art.find('.//layers');records={}
+for layer in list(layers_node):
     variant,direction,part=layer.findtext('key').split(':')
-    if part!='canopy':continue
-    previous=layer.find('clusters')
+    if part in ('canopy','lines'):layers_node.remove(layer);continue
+    if part!='pallet':continue
+    previous=layer.find('slingAnchors')
     if previous is not None:layer.remove(previous)
-    clusters=E.SubElement(layer,'clusters')
-    image=Image.open(runtime/'Textures'/(layer.findtext('path')+'.png')).convert('RGBA');w,h=image.size
-    size=parse(layer.findtext('size'));offset=parse(layer.findtext('offset'))
-    pallet=next(l for l in layers if l.findtext('key')==variant+':'+direction+':pallet');ps=parse(pallet.findtext('size'));po=parse(pallet.findtext('offset'))
-    rows=[]
+    anchors=E.SubElement(layer,'slingAnchors');ps=parse(layer.findtext('size'));po=parse(layer.findtext('offset'));rows=[]
     for sy in [0,1]:
         for sx in [0,1]:
-            box=(sx*w//2,sy*h//2,(sx+1)*w//2,(sy+1)*h//2);mask=image.crop(box).getchannel('A').point(lambda a:255 if a>=128 else 0);b=mask.getbbox();assert b
-            x0,y0,x1,y1=b;x0+=box[0];x1+=box[0];y0+=box[1];y1+=box[1]
-            cluster=E.SubElement(clusters,'li');anchor=(po[0]+(-1 if sx==0 else 1)*ps[0]*.43,po[1]+(1 if sy==0 else -1)*ps[1]*.43);setv(cluster,'baseAnchor',vec(anchor));rim=E.SubElement(cluster,'rim')
-            points=[]
-            for i in range(9):
-                angle=math.pi*i/8;px=(x0+x1)/2+math.cos(angle)*(x1-x0)*.42;py=(y0+y1)/2+math.sin(angle)*(y1-y0)*.42
-                point=(offset[0]+(px/w-.5)*size[0],offset[1]+(.5-py/h)*size[1]);E.SubElement(rim,'li').text=vec(point);points.append(point)
-            rows.append(dict(base=anchor,rim=points))
+            anchor=(po[0]+(-1 if sx==0 else 1)*ps[0]*.43,po[1]+(1 if sy==0 else -1)*ps[1]*.43)
+            E.SubElement(anchors,'li').text=vec(anchor);rows.append(anchor)
     records[variant+':'+direction]=rows
 write(art,artpath)
 (ROOT/'output/cord_anchors.json').write_text(json.dumps(records,indent=2)+'\n')
-print('AIRDROP_EQUIPMENT_PASS: separate 700 kg pallet + 300 kg parachutes; 30 t; boarding/preparation text; 12 x 4 cord clusters')
+print('AIRDROP_EQUIPMENT_PASS: separate 700 kg pallet + 300 kg parachutes; 30 t; boarding/preparation text; 12 x 4 sling anchors')

@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Waylith.Math;
+using Vector2 = System.Numerics.Vector2;
+using Vector3 = System.Numerics.Vector3;
+using Quaternion = System.Numerics.Quaternion;
+using Matrix4x4 = System.Numerics.Matrix4x4;
+
+namespace Helodrace.Airdrop
+{
+    // General supplies descending under cargo parachutes. On touchdown the contents are placed
+    // around the landing cell as ordinary items and the bundle and canopies are gone.
+    public class ParachuteCargo : ThingWithComps, IThingHolder
+    {
+        public const float BundleDrawSize = 1.5f;
+        // Bundle top-face suspension rings, as fractions of the bundle sprite (ArtSource/ParachuteCargo).
+        private static readonly Vector2[] HangFractions =
+            { new Vector2(-.354f, .381f), new Vector2(.353f, .381f), new Vector2(-.354f, -.079f), new Vector2(.353f, -.079f) };
+        private const float BundleAspect = .8945f;
+
+        private ThingOwner<Thing> contents;
+        private int elapsed;
+        private Vector3 releaseOffset;
+        private ParachuteRig rig;
+        private readonly List<Vector3> hangPoints = new List<Vector3>();
+
+        public ParachuteCargo() { contents = new ThingOwner<Thing>(this, false, LookMode.Deep); }
+        public ThingOwner<Thing> Contents => contents;
+        public int Elapsed => elapsed;
+        public float CargoMass => contents.Sum(ParachuteDropUtility.Mass);
+        public int CanopyCount => ParachuteDropUtility.CanopiesFor(CargoMass);
+        public float Progress => Mathf.Clamp01(elapsed / (float)ParachuteDropMotion.DescentTicks);
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Deep.Look(ref contents, "parachuteCargo", this);
+            Scribe_Values.Look(ref elapsed, "descentElapsed");
+            NativeVectorScribe.Look(ref releaseOffset, "releaseOffset");
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && contents == null) contents = new ThingOwner<Thing>(this, false, LookMode.Deep);
+        }
+
+        // releaseGround: flat ground point under the load at release. delayTicks hides the bundle until
+        // it leaves the aircraft, so a stick of bundles exits one after another.
+        public void BeginDescent(Vector3 releaseGround, int delayTicks = 0)
+        {
+            Vector3 landing = Position.ToVector3Shifted().ToNative(); landing.Y = 0;
+            releaseGround.Y = 0;
+            releaseOffset = releaseGround - landing;
+            elapsed = -Math.Max(0, delayTicks);
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            if (contents.Count == 0) { Destroy(); return; }
+            if (++elapsed < ParachuteDropMotion.DescentTicks) return;
+            Land();
+        }
+
+        private void Land()
+        {
+            Map map = Map; IntVec3 cell = ParachuteDropUtility.LandingCell(map, Position);
+            if (!cell.IsValid) cell = Position;
+            foreach (Thing thing in contents.ToList())
+            {
+                contents.Remove(thing);
+                if (!GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near))
+                    GenSpawn.Spawn(thing, CellFinder.RandomClosewalkCellNear(cell, map, 6), map);
+            }
+            FleckMaker.ThrowDustPuff(cell.ToVector3Shifted(), map, 1.4f);
+            Destroy(DestroyMode.Vanish);
+        }
+
+        protected override void DrawAt(UnityEngine.Vector3 gameDrawLoc, bool flip = false)
+        {
+            if (elapsed < 0 || contents.Count == 0) return;
+            float progress = Progress;
+            var sample = ParachuteDropMotion.At(progress);
+            Vector3 landing = Position.ToVector3Shifted().ToNative(); landing.Y = 0;
+            Vector3 ground = ParachuteDropMotion.GroundPosition(landing, releaseOffset, sample);
+            Vector3 screen = ground + ParachuteRig.Project(Vector3.UnitY * sample.Height);
+            float altitude = AltitudeLayer.Skyfaller.AltitudeFor();
+            Vector3 riser = ParachuteDropMotion.RiserDirection(releaseOffset, progress);
+            // The bundle swings under the clevis: a small screen-plane lean toward the canopies.
+            float lean = Math.Clamp(-ParachuteRig.Project(riser).X * 12f, -10f, 10f) * sample.Opening;
+            var size = new Vector3(BundleDrawSize, 1, BundleDrawSize * BundleAspect);
+            Matrix4x4 bundle = Matrix4x4.CreateScale(size) *
+                Matrix4x4.CreateFromQuaternion(Quaternion.CreateFromAxisAngle(Vector3.UnitY, lean * Mathf.Deg2Rad)) *
+                Matrix4x4.CreateTranslation(new Vector3(screen.X, altitude, screen.Z));
+            Graphics.DrawMesh(MeshPool.plane10, bundle.ToGame(), MaterialPool.MatFrom("Items/Airdrop/CargoBundle", ShaderDatabase.Transparent), 0);
+            hangPoints.Clear();
+            foreach (var f in HangFractions) hangPoints.Add(Vector3.Transform(new Vector3(f.X, 0, f.Y), bundle));
+            rig ??= new ParachuteRig();
+            rig.Draw(hangPoints, riser, ParachuteRigLayout.ForCanopies(CanopyCount, .8f), ParachuteDropUtility.Canopy,
+                sample.Opening, sample.Alpha, altitude, elapsed);
+        }
+
+        public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+        {
+            rig?.Dispose(); rig = null;
+            base.Destroy(mode);
+        }
+
+        public override string GetInspectString()
+        {
+            string text = base.GetInspectString();
+            string state = elapsed < 0 ? "HD_Airdrop_Releasing".Translate() :
+                "HD_Airdrop_Descending".Translate((100f * Progress).ToString("F0"), CargoMass.ToString("N0"));
+            return text.NullOrEmpty() ? state : text + "\n" + state;
+        }
+
+        public ThingOwner GetDirectlyHeldThings() => contents;
+        public void GetChildHolders(List<IThingHolder> children) => ThingOwnerUtility.AppendThingHoldersFromThings(children, contents);
+    }
+
+    public static class ParachuteDropUtility
+    {
+        // One G-12 class cargo canopy per bundle; bundles are split at this mass.
+        public const float BundleMassLimit = 1000;
+        public const float CanopyMassRating = 450;
+        public const float StickSpacing = 2.5f;
+        public const int StickIntervalTicks = 12;
+        public const float LandingSearchRadius = 12;
+        // Load leaves the aircraft this far behind the drop point, matching the C-17 tail offset.
+        public const float DefaultReleaseDistance = 6;
+
+        public static ParachuteCanopyDef Canopy => DefDatabase<ParachuteCanopyDef>.GetNamed("HD_CargoCanopy");
+        public static ThingDef CargoDef => DefDatabase<ThingDef>.GetNamed("HD_ParachuteCargo");
+
+        public static float Mass(Thing thing) => thing.GetStatValue(StatDefOf.Mass) * thing.stackCount;
+        public static int CanopiesFor(float mass) => Math.Clamp(Mathf.CeilToInt(mass / CanopyMassRating), 1, 3);
+
+        public static bool CanLand(Map map, IntVec3 cell) =>
+            map != null && cell.InBounds(map) && !cell.Roofed(map) && cell.Standable(map) && !cell.Fogged(map);
+
+        public static IntVec3 LandingCell(Map map, IntVec3 cell)
+        {
+            if (CanLand(map, cell)) return cell;
+            foreach (IntVec3 candidate in GenRadial.RadialCellsAround(cell, LandingSearchRadius, false))
+                if (CanLand(map, candidate)) return candidate;
+            return IntVec3.Invalid;
+        }
+
+        // Splits loose items into bundles of at most BundleMassLimit, splitting heavy stacks.
+        public static List<List<Thing>> MakeBundles(IEnumerable<Thing> things, float limit = BundleMassLimit)
+        {
+            var bundles = new List<List<Thing>>();
+            List<Thing> current = null; float mass = 0;
+            foreach (Thing original in things.Where(t => t != null && !(t is Pawn)).ToList())
+            {
+                Thing thing = original;
+                while (thing != null)
+                {
+                    float unit = thing.GetStatValue(StatDefOf.Mass);
+                    if (current == null || mass >= limit - .001f) { current = new List<Thing>(); bundles.Add(current); mass = 0; }
+                    int fit = unit <= 0 ? thing.stackCount : Math.Max(current.Count == 0 ? 1 : 0, Mathf.FloorToInt((limit - mass) / unit));
+                    if (fit <= 0) { current = null; continue; }
+                    if (fit >= thing.stackCount) { current.Add(thing); mass += unit * thing.stackCount; thing = null; }
+                    else { Thing part = thing.SplitOff(fit); current.Add(part); mass += unit * fit; current = null; }
+                }
+            }
+            return bundles;
+        }
+
+        // Drops the items as a stick of parachute bundles laid along the heading, centred on cell.
+        // Items must not be spawned or held. releaseGround is the flat ground point under the first
+        // bundle as it leaves the aircraft; without one the drop starts DefaultReleaseDistance behind.
+        public static List<ParachuteCargo> Drop(Map map, IntVec3 cell, IEnumerable<Thing> things, float headingDegrees,
+            Vector3? releaseGround = null)
+        {
+            var result = new List<ParachuteCargo>();
+            if (map == null) return result;
+            var bundles = MakeBundles(things);
+            var forward = new Vector3(MathF.Sin(headingDegrees * Mathf.Deg2Rad), 0, MathF.Cos(headingDegrees * Mathf.Deg2Rad));
+            Vector3 center = cell.ToVector3Shifted().ToNative(); center.Y = 0;
+            Vector3 firstRelease = releaseGround ?? center - forward * DefaultReleaseDistance;
+            firstRelease.Y = 0;
+            for (int i = 0; i < bundles.Count; i++)
+            {
+                float along = (i - (bundles.Count - 1) / 2f) * StickSpacing;
+                Vector3 point = center + forward * along;
+                IntVec3 target = new IntVec3((int)MathF.Floor(point.X), 0, (int)MathF.Floor(point.Z)).ClampInsideMap(map);
+                IntVec3 landing = LandingCell(map, target);
+                if (!landing.IsValid) landing = target;
+                var cargo = (ParachuteCargo)ThingMaker.MakeThing(CargoDef);
+                GenSpawn.Spawn(cargo, landing, map);
+                foreach (Thing thing in bundles[i]) cargo.Contents.TryAdd(thing, false);
+                // Each bundle leaves the same aircraft point later, so it is released further along the track.
+                cargo.BeginDescent(firstRelease + forward * (i * StickSpacing * .4f), i * StickIntervalTicks);
+                result.Add(cargo);
+            }
+            return result;
+        }
+    }
+}

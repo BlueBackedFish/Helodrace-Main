@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <Helodrace.Airdrop.ParachuteCanopyDef>
+    <defName>HD_CargoCanopy</defName>
+    <label>cargo parachute</label>
+    <texPath>Items/Airdrop/Canopy</texPath>
+    <drawSize>(3.7676,3.4043)</drawSize>
+    <skirtCenter>(0,0)</skirtCenter>
+    <skirtRadius>(0.42,0.42)</skirtRadius>
+    <suspensionLines>9</suspensionLines>
+  </Helodrace.Airdrop.ParachuteCanopyDef>
+  <ThingDef>
+    <defName>HD_ParachuteCargo</defName>
+    <label>parachuting supplies</label>
+    <description>A cargo bundle descending under its parachutes. The supplies are set down around the landing point.</description>
+    <thingClass>Helodrace.Airdrop.ParachuteCargo</thingClass>
+    <category>Ethereal</category>
+    <size>(1,1)</size>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <selectable>true</selectable>
+    <altitudeLayer>Skyfaller</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <saveCompressible>false</saveCompressible>
+  </ThingDef>
+</Defs>
