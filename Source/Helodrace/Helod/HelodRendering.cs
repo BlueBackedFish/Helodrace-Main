@@ -19,8 +19,14 @@ namespace Helodrace
                 ? "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Thin"
                 : "Helod/Bodies/Naked_" + (pawn.DevelopmentalStage.Baby() ? "Baby"
                     : pawn.DevelopmentalStage.Child() ? "Child" : "Female");
-            if (pawn.Drawer.renderer.CurRotDrawMode != RotDrawMode.Dessicated && HelodBodyVariants.Active(pawn))
-                path = HelodBodyVariants.BodyPath(pawn);
+            if (pawn.Drawer.renderer.CurRotDrawMode != RotDrawMode.Dessicated)
+            {
+                // With variants on, children draw the None frame scaled by age
+                // (HelodRace.ChildScale) instead of the separate child body.
+                if (HelodBodyVariants.Active(pawn)) path = HelodBodyVariants.BodyPath(pawn);
+                else if (RaidSettings.BodyVariants && pawn.DevelopmentalStage.Child())
+                    path = HelodBodyVariants.ChildBodyPath;
+            }
             return GraphicDatabase.Get<Graphic_Multi>(path, ShaderFor(pawn), Vector2.one, ColorFor(pawn));
         }
     }
@@ -42,7 +48,8 @@ namespace Helodrace
             string normalPath = pawn.story.headType.graphicPath;
             int slash = normalPath.LastIndexOf('/');
             string headName = slash >= 0 ? normalPath.Substring(slash + 1) : normalPath;
-            string babyPath = "Helod/Heads/Baby/" + headName;
+            // Baby heads sit in a Baby folder beside the adult head (Heads/Female/Baby/...).
+            string babyPath = (slash >= 0 ? normalPath.Substring(0, slash + 1) : "") + "Baby/" + headName;
             if (ContentFinder<Texture2D>.Get(babyPath + "_south", false) == null)
                 return pawn.story.headType.GetGraphic(pawn, ColorFor(pawn));
 
@@ -239,13 +246,20 @@ namespace Helodrace
             yield return AccessTools.Method(typeof(HumanlikeMeshPoolUtility), "GetHumanlikeHairSetForPawn");
             yield return AccessTools.Method(typeof(HumanlikeMeshPoolUtility), "GetHumanlikeBeardSetForPawn");
         }
+        internal static float ChildFactor(Pawn pawn) => HelodChildFrame.Uses(pawn) ? HelodRace.ChildScale(pawn) : 1f;
+
         public static void Prefix(Pawn pawn, ref float wFactor, ref float hFactor)
         {
             if (!HelodRace.IsHelod(pawn)) return;
-            float scale = HelodRace.DrawScale * HelodBodyScale.DrawScaleFactor(pawn);
+            float scale = HelodRace.DrawScale * HelodBodyScale.DrawScaleFactor(pawn) * ChildFactor(pawn);
             wFactor *= scale;
             hFactor *= scale;
         }
+    }
+
+    internal static class HelodChildFrame
+    {
+        public static bool Uses(Pawn pawn) => RaidSettings.BodyVariants && pawn.DevelopmentalStage.Child();
     }
 
     [HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.BaseHeadOffsetAt))]
@@ -257,7 +271,7 @@ namespace Helodrace
             if (!HelodRace.IsHelod(___pawn)) return;
             float age = ___pawn.ageTracker.AgeBiologicalYearsFloat;
             HelodHeadOffset entry = OffsetForAge(age);
-            float frame = HelodBodyScale.DrawScaleFactor(___pawn);
+            float frame = HelodBodyScale.DrawScaleFactor(___pawn) * Patch_HelodMeshScale.ChildFactor(___pawn);
             if (entry == null && frame == 1f) return;
             NativeVector3 result = __result.ToNative();
             if (entry != null)

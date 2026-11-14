@@ -129,7 +129,7 @@ namespace Helodrace
         public static void Prefix(Pawn ___pawn, ref IEnumerable<HeadTypeDef> options)
         {
             if (HelodRace.Settings == null || options == null) return;
-            if (HelodRace.IsHelod(___pawn)) options = HelodRace.Settings.headTypes;
+            if (HelodRace.IsHelod(___pawn)) options = HelodRace.HeadsFor(___pawn.gender);
             else options = options.Where(head => !HelodRace.NonHumanHeads.Contains(head));
         }
     }
@@ -141,7 +141,7 @@ namespace Helodrace
         {
             if (!HelodRace.IsHelod(pawn)) return true;
             if (styleItemDef is HairDef hair)
-                __result = HelodRace.HairSet.Contains(hair);
+                __result = HelodRace.HairAllowed(hair, pawn.gender);
             else if (styleItemDef is BeardDef)
                 __result = styleItemDef == BeardDefOf.NoBeard;
             else if (styleItemDef is TattooDef)
@@ -157,8 +157,9 @@ namespace Helodrace
     {
         public static void Postfix(Pawn pawn, ref HairDef __result)
         {
-            if (!HelodRace.IsHelod(pawn) || HelodRace.HairSet.Contains(__result)) return;
-            if (HelodRace.HelodHairs.Count > 0) __result = HelodRace.HelodHairs.RandomElement();
+            if (!HelodRace.IsHelod(pawn) || __result != null && HelodRace.HairAllowed(__result, pawn.gender)) return;
+            if (HelodRace.HelodHairs.Where(h => HelodRace.HairAllowed(h, pawn.gender))
+                .TryRandomElement(out HairDef hair)) __result = hair;
         }
     }
 

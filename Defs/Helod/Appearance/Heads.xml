@@ -1,63 +1,54 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
+  <!-- Heads live in Heads/Female, Heads/Male or Heads/Unisex. Which gender may use
+       a head is set by the femaleHeadTypes / maleHeadTypes / headTypes lists in
+       HelodRaceSettings. Baby heads go in a Baby folder beside the adult head. -->
   <HeadTypeDef ParentName="AverageBase" Name="HelodHeadBase" Abstract="True">
     <randomChosen>false</randomChosen>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead000000</defName>
-    <graphicPath>Helod/Heads/HelodHead000000</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead000000</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010101</defName>
-    <graphicPath>Helod/Heads/HelodHead010101</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010101</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010201</defName>
-    <graphicPath>Helod/Heads/HelodHead010201</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010201</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010301</defName>
-    <graphicPath>Helod/Heads/HelodHead010301</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010301</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010401</defName>
-    <graphicPath>Helod/Heads/HelodHead010401</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010401</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010501</defName>
-    <graphicPath>Helod/Heads/HelodHead010501</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010501</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010601</defName>
-    <graphicPath>Helod/Heads/HelodHead010601</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010601</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010701</defName>
-    <graphicPath>Helod/Heads/HelodHead010701</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010701</graphicPath>
   </HeadTypeDef>
 
   <HeadTypeDef ParentName="HelodHeadBase">
     <defName>HD_HelodHead010801</defName>
-    <graphicPath>Helod/Heads/HelodHead010801</graphicPath>
-  </HeadTypeDef>
-
-  <!-- Legacy save compatibility. These are intentionally omitted from the
-       race's random head pool, but keep old pawns' saved headType references valid. -->
-  <HeadTypeDef ParentName="HelodHeadBase">
-    <defName>HD_HelodHead01</defName>
-    <graphicPath>Helod/Heads/HelodHead010101</graphicPath>
-  </HeadTypeDef>
-
-  <HeadTypeDef ParentName="HelodHeadBase">
-    <defName>HD_HelodHead02</defName>
-    <graphicPath>Helod/Heads/HelodHead010102</graphicPath>
+    <graphicPath>Helod/Heads/Female/HelodHead010801</graphicPath>
   </HeadTypeDef>
 </Defs>

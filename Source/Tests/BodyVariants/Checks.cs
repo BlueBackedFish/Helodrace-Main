@@ -61,7 +61,7 @@ public sealed class Checks : GameComponent
                     && pawn.apparel.WornApparel.Any(a => a.def.defName == "Apparel_Pants"), "Existing save changes back to original-body hoodie and pants");
                 Check(pawn.apparel.WornApparel.Contains(armor) && pawn.apparel.WornApparel.Contains(cap), "Armor and headgear survive save/load and setting change");
                 Check(HelodBodyVariants.SizeFor(pawn) == savedSize, "Saved body variant does not reroll while disabled");
-                Check(HelodBodyVariants.SizeFor(tinyMale) == "Tiny", "Male Tiny variant survives save/load while disabled");
+                Check(HelodBodyVariants.SizeFor(tinyMale) == "None", "Male with a stored variant still draws None after save/load");
                 Check(originalShirt.Spawned && !originalShirt.Destroyed, "Removed original garment survives save/load");
                 Check(worldPawn.apparel.WornApparel.Any(a => a.def.defName == "Apparel_Pants"), "World pawn migrates on loading with changed setting");
                 Graphic(pawn.apparel.WornApparel.First(a => a.def.defName == "HD_Apparel_Hoodie"), "Original-body hoodie");
@@ -71,7 +71,7 @@ public sealed class Checks : GameComponent
                 HelodraceBase.Instance.RaidOptions.bodyVariants = true;
                 HelodBodyVariants.ApplyToLoadedPawns();
                 Check(HelodBodyVariants.SizeFor(pawn) == savedSize, "Re-enabling restores saved variant");
-                Check(HelodBodyVariants.SizeFor(tinyMale) == "Tiny", "Re-enabling preserves male Tiny variant");
+                Check(HelodBodyVariants.SizeFor(tinyMale) == "None", "Re-enabling keeps males on None");
                 var hoodie = pawn.apparel.WornApparel.First(a => a.def.defName == "HD_Apparel_Hoodie");
                 HelodBodyVariants.ApplyToLoadedPawns();
                 Check(pawn.apparel.WornApparel.Contains(hoodie), "Repeated synchronization does not replace garments");
@@ -118,30 +118,30 @@ public sealed class Checks : GameComponent
         foreach (string allowed in new[] { "Apparel_FlakVest", "HD_Apparel_IBTVAssault", "HD_Apparel_M1952AFlakJacket", "HD_WildWestMetalVest", "HD_Apparel_FASTMT", "HD_Apparel_UCPPants", "HD_Apparel_MOLLEBattleBelt", "HD_Apparel_GreatWarMedibag", "HD_Apparel_GreatWarCBRNPouch" })
             Check(HelodRace.CanWear(pawn, Def(allowed)), allowed + " remains wearable");
         var male = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer, fixedGender: Gender.Male));
-        Check(new[] { "None", "Tiny" }.Contains(HelodBodyVariants.SizeFor(male)), "Male Helod uses only None or Tiny");
+        Check(HelodBodyVariants.SizeFor(male) == "None", "Male Helod uses None");
         Find.WorldPawns.PassToWorld(male, PawnDiscardDecideMode.KeepForever);
         var choose = (Func<Pawn, int>)AccessTools.Method(typeof(HelodBodyVariants), "DefaultVariant")
             .CreateDelegate(typeof(Func<Pawn, int>));
         var probe = new Pawn { gender = Gender.Male };
-        int tinyCount = 0;
-        bool onlyMaleSizes = true, stable = true;
+        bool onlyNone = true;
         for (int id = 1; id <= 20000; id++)
         {
             probe.thingIDNumber = id;
-            int variant = choose(probe);
-            onlyMaleSizes &= variant == 0 || variant == 1;
-            stable &= choose(probe) == variant;
-            if (variant == 1) tinyCount++;
+            onlyNone &= choose(probe) == 0;
         }
-        Check(onlyMaleSizes && stable, "Male assignment is deterministic and excludes Small through Huge");
-        Check(tinyCount >= 800 && tinyCount <= 1200,
-            "Male Tiny probability is approximately 5% across 20000 IDs: " + tinyCount);
+        Check(onlyNone, "Male default assignment is always None across 20000 IDs");
+        var teen = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer,
+            fixedGender: Gender.Female, fixedBiologicalAge: 15, fixedChronologicalAge: 15));
+        AccessTools.Field(typeof(CompHelodBodyVariant), "variant").SetValue(teen.TryGetComp<CompHelodBodyVariant>(), 5);
+        Check(HelodBodyVariants.SizeFor(teen) == "None", "Teenagers draw None regardless of the stored variant");
+        Find.WorldPawns.PassToWorld(teen, PawnDiscardDecideMode.KeepForever);
         tinyMale = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer, fixedGender: Gender.Male));
         AccessTools.Field(typeof(CompHelodBodyVariant), "variant").SetValue(tinyMale.TryGetComp<CompHelodBodyVariant>(), 1);
         Find.WorldPawns.PassToWorld(tinyMale, PawnDiscardDecideMode.KeepForever);
         var child = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer,
             fixedBiologicalAge: 6, fixedChronologicalAge: 6, developmentalStages: DevelopmentalStage.Child));
-        Check(child.DevelopmentalStage.Child() && !HelodBodyVariants.Active(child), "Children retain their existing body art");
+        Check(child.DevelopmentalStage.Child() && !HelodBodyVariants.Active(child), "Children keep child clothing rules");
+        Check(HelodRace.ChildScale(child) > 1f && HelodRace.ChildScale(child) < 1.15f, "Six-year-old child frame scale lies between ages 3 and 13: " + HelodRace.ChildScale(child));
         Check(HelodRace.CanWear(child, Def("Apparel_BasicShirt"))
             && !Def("HD_Apparel_Hoodie").apparel.PawnCanWear(child, true), "Children keep normal clothing and cannot select adult-only hoodie");
         Find.WorldPawns.PassToWorld(child, PawnDiscardDecideMode.KeepForever);

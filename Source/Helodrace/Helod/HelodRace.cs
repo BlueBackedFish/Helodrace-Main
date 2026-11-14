@@ -19,7 +19,14 @@ namespace Helodrace
     {
         public List<HelodHeadOffset> headOffsets = new List<HelodHeadOffset>();
         public List<HelodAppendageOffset> appendageOffsets = new List<HelodAppendageOffset>();
+        // Shared face shape; eyes and hair carry the gender read. headTypes are
+        // unisex, the other two lists are only offered to that gender.
         public List<HeadTypeDef> headTypes = new List<HeadTypeDef>();
+        public List<HeadTypeDef> femaleHeadTypes = new List<HeadTypeDef>();
+        public List<HeadTypeDef> maleHeadTypes = new List<HeadTypeDef>();
+        // Children draw the None body; this mesh factor by age grows it smoothly
+        // into the teenager frame instead of switching size at the life stage.
+        public List<HelodChildScale> childScale = new List<HelodChildScale>();
         public List<HelodApparelGraphic> apparelGraphics = new List<HelodApparelGraphic>();
         public List<ThingDef> apparelList = new List<ThingDef>();
         public List<ThingDef> whiteApparelList = new List<ThingDef>();
@@ -33,6 +40,12 @@ namespace Helodrace
         public float maleProbability = 0.3f;
         public float socialFightDamageLimit = 6f;
         public HelodConfrontationSettings confrontation = new HelodConfrontationSettings();
+    }
+
+    public sealed class HelodChildScale
+    {
+        public float age;
+        public float scale = 1f;
     }
 
     public sealed class HelodHeadOffset
@@ -123,7 +136,9 @@ namespace Helodrace
             HelodRaceSettingsDef settings = Settings;
             if (settings == null) { RaceDef = null; return; }
             HeadTypes.UnionWith(settings.headTypes);
-            NonHumanHeads.UnionWith(settings.headTypes);
+            HeadTypes.UnionWith(settings.femaleHeadTypes);
+            HeadTypes.UnionWith(settings.maleHeadTypes);
+            NonHumanHeads.UnionWith(HeadTypes);
             foreach (HeadTypeDef head in DefDatabase<HeadTypeDef>.AllDefsListForReading)
                 if (head.defName.StartsWith("HD_HelodHead", StringComparison.Ordinal)) NonHumanHeads.Add(head);
             EarCoveringApparel.UnionWith(settings.earCoveringApparel);
@@ -179,11 +194,51 @@ namespace Helodrace
                     && Def.race.meatDef != null)
                     recipe.defaultIngredientFilter.SetAllow(Def.race.meatDef, false);
             Log.Message("[Helodrace] Standalone race initialized: "
-                + settings.headTypes.Count + " heads, " + apparelPaths.Count
+                + HeadTypes.Count + " heads, " + apparelPaths.Count
                 + " apparel graphics, " + Def.recipes.Count + " operations.");
         }
 
         internal static bool HasApparelGraphic(ThingDef def) => apparelPaths.ContainsKey(def);
+
+        // Gender-specific entries plus unisex ones. A gender without authored art
+        // yet falls back to the whole pool so nobody is generated bald or headless.
+        public static List<HeadTypeDef> HeadsFor(Gender gender)
+        {
+            HelodRaceSettingsDef settings = Settings;
+            var result = new List<HeadTypeDef>(settings.headTypes);
+            if (gender == Gender.Female) result.AddRange(settings.femaleHeadTypes);
+            else if (gender == Gender.Male) result.AddRange(settings.maleHeadTypes);
+            return result.Count > 0 ? result : HeadTypes.ToList();
+        }
+
+        public static bool HairFits(HairDef hair, Gender gender)
+        {
+            switch (hair.styleGender)
+            {
+                case StyleGender.Female: return gender != Gender.Male;
+                case StyleGender.Male: return gender != Gender.Female;
+                default: return true;
+            }
+        }
+
+        public static bool HairAllowed(HairDef hair, Gender gender) => HairSet.Contains(hair)
+            && (HairFits(hair, gender) || !HelodHairs.Any(h => HairFits(h, gender)));
+
+        public static float ChildScale(Pawn pawn)
+        {
+            var entries = Settings?.childScale;
+            if (entries == null || entries.Count == 0 || !pawn.DevelopmentalStage.Child()) return 1f;
+            float age = pawn.ageTracker.AgeBiologicalYearsFloat;
+            HelodChildScale below = null, above = null;
+            foreach (var entry in entries)
+            {
+                if (entry.age <= age && (below == null || entry.age > below.age)) below = entry;
+                if (entry.age >= age && (above == null || entry.age < above.age)) above = entry;
+            }
+            if (below == null) return above.scale;
+            if (above == null || above.age <= below.age) return below.scale;
+            return below.scale + (above.scale - below.scale) * (age - below.age) / (above.age - below.age);
+        }
 
         public static string ApparelPath(Apparel apparel)
         {

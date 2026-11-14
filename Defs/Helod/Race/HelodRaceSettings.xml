@@ -71,7 +71,9 @@
       <durationTicks>360~600</durationTicks>
       <fullMediationTicks>120</fullMediationTicks>
     </confrontation>
-    <headTypes>
+    <!-- Unisex heads; empty until neutral eye/hair art is supplied. -->
+    <headTypes />
+    <femaleHeadTypes>
       <li>HD_HelodHead000000</li>
       <li>HD_HelodHead010101</li>
       <li>HD_HelodHead010201</li>
@@ -81,7 +83,15 @@
       <li>HD_HelodHead010601</li>
       <li>HD_HelodHead010701</li>
       <li>HD_HelodHead010801</li>
-    </headTypes>
+    </femaleHeadTypes>
+    <!-- Male heads; males use the female and unisex pool until art is supplied. -->
+    <maleHeadTypes />
+    <!-- With body variants on, children (3-13) draw the None body. Mesh factor
+         by age, interpolated; 13 matches the teenager frame. -->
+    <childScale>
+      <li><age>3</age><scale>1</scale></li>
+      <li><age>13</age><scale>1.15</scale></li>
+    </childScale>
     <apparelGraphics>
       <li>
         <key>Apparel_AdvancedHelmet</key>

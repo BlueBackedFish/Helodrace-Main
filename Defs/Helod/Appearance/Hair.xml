@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
+  <!-- Hair lives in Hair/Female, Hair/Male or Hair/Unisex. styleGender decides who
+       may use it: Female, Male, or Any for unisex styles. A gender with no matching
+       Helod hair yet falls back to every Helod hair. -->
   <HairDef>
     <defName>HD_HelodHair1</defName>
     <label>Helod Hair 1</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair1</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair1</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -14,8 +17,8 @@
   <HairDef>
     <defName>HD_HelodHair2</defName>
     <label>Helod Hair 2</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair2</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair2</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -25,8 +28,8 @@
   <HairDef>
     <defName>HD_HelodHair3</defName>
     <label>Helod Hair 3</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair3</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair3</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -36,8 +39,8 @@
   <HairDef>
     <defName>HD_HelodHair4</defName>
     <label>Helod Hair 4</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair4</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair4</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -47,8 +50,8 @@
   <HairDef>
     <defName>HD_HelodHair5</defName>
     <label>Helod Hair 5</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair5</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair5</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -58,8 +61,8 @@
   <HairDef>
     <defName>HD_HelodHair6</defName>
     <label>Helod Hair 6</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair6</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair6</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -69,8 +72,8 @@
   <HairDef>
     <defName>HD_HelodHair7</defName>
     <label>Helod Hair 7</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair7</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair7</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -80,8 +83,8 @@
   <HairDef>
     <defName>HD_HelodHair8</defName>
     <label>Helod Hair 8</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair8</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair8</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -91,8 +94,8 @@
   <HairDef>
     <defName>HD_HelodHair9</defName>
     <label>Helod Hair 9</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair9</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair9</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>
@@ -102,8 +105,8 @@
   <HairDef>
     <defName>HD_HelodHair10</defName>
     <label>Helod Hair 10</label>
-    <styleGender>Any</styleGender>
-    <texPath>Helod/Hair/Hair10</texPath>
+    <styleGender>Female</styleGender>
+    <texPath>Helod/Hair/Female/Hair10</texPath>
     <overrideShaderTypeDef>CutoutComplex</overrideShaderTypeDef>
     <styleTags>
       <li>HelodHair</li>

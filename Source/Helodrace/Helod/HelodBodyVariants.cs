@@ -34,16 +34,24 @@ namespace Helodrace
         public static bool Active(Pawn pawn) => RaidSettings.BodyVariants
             && HelodRace.IsHelod(pawn) && pawn.DevelopmentalStage.Adult();
 
+        // Males, children and teenagers always draw the flat None frame. The stored
+        // variant only takes effect from the adult life stage onward.
+        public const int VariantAge = 18;
+
+        public static bool UsesVariant(Pawn pawn) => pawn.gender == Gender.Female
+            && pawn.ageTracker.AgeBiologicalYears >= VariantAge;
+
         public static string SizeFor(Pawn pawn)
         {
+            if (!UsesVariant(pawn)) return Sizes[0];
             var comp = pawn.TryGetComp<CompHelodBodyVariant>();
             return Sizes[comp?.Variant ?? DefaultVariant(pawn)];
         }
 
         internal static int DefaultVariant(Pawn pawn) => pawn.gender == Gender.Male
-            ? (Rand.ChanceSeeded(0.05f, pawn.thingIDNumber) ? 1 : 0)
-            : (int)((uint)pawn.thingIDNumber % (uint)Sizes.Length);
+            ? 0 : (int)((uint)pawn.thingIDNumber % (uint)Sizes.Length);
 
+        public const string ChildBodyPath = "Helod/BodyVariants/Bodies/Naked_Female_None";
         public static string BodyPath(Pawn pawn) => "Helod/BodyVariants/Bodies/Naked_Female_" + SizeFor(pawn);
 
         public static string ApparelPath(Apparel apparel)
