@@ -48,6 +48,8 @@ namespace Helodrace
 
         private bool flightInitialized;
         private bool guidanceActive = true;
+        private float driftDegreesPerTick;
+        private float driftDegreesLeft;
         private int flightTicks;
         private Vector3 exactPosition;
         private Vector3 flightDirection;
@@ -112,6 +114,8 @@ namespace Helodrace
             base.ExposeData();
             Scribe_Values.Look(ref flightInitialized, "towFlightInitialized");
             Scribe_Values.Look(ref guidanceActive, "towGuidanceActive", true);
+            Scribe_Values.Look(ref driftDegreesPerTick, "towDriftDegreesPerTick");
+            Scribe_Values.Look(ref driftDegreesLeft, "towDriftDegreesLeft");
             Scribe_Values.Look(ref flightTicks, "towFlightTicks");
             NativeVectorScribe.Look(ref exactPosition, "towExactPosition");
             NativeVectorScribe.Look(ref flightDirection, "towFlightDirection");
@@ -161,6 +165,13 @@ namespace Helodrace
             // Start/maintain audio before movement so an impact on this tick
             // still terminates the active ignition sound and plays its end cue.
             MaintainIgnitionSound();
+
+            if (!guidanceActive && driftDegreesLeft > 0f)
+            {
+                float turn = Mathf.Min(Mathf.Abs(driftDegreesPerTick), driftDegreesLeft);
+                driftDegreesLeft -= turn;
+                flightDirection = Vector3.Normalize(SpatialMath.RotateAroundY(flightDirection, turn * Mathf.Sign(driftDegreesPerTick)));
+            }
 
             Vector3 previousPosition = exactPosition;
             exactPosition += flightDirection * CurrentSpeedPerTick;
@@ -675,9 +686,18 @@ namespace Helodrace
             return false;
         }
 
+        private const float SmokeDriftMin = 2f;
+        private const float SmokeDriftMax = 3f;
+        private const float SmokeDriftTotalMin = 20f;
+        private const float SmokeDriftTotalMax = 40f;
+
         private void LoseSightInSmoke()
         {
             guidanceActive = false;
+            // Without the gunner's corrections the missile wanders off its line instead of flying true:
+            // a steady random turn of 20-40 degrees in all, then straight, so a hit becomes unlikely beyond a few cells.
+            driftDegreesPerTick = Rand.Range(SmokeDriftMin, SmokeDriftMax) * (Rand.Bool ? 1f : -1f);
+            driftDegreesLeft = Rand.Range(SmokeDriftTotalMin, SmokeDriftTotalMax);
             if (Map != null && launcherPlatform?.Faction == Faction.OfPlayer)
                 Messages.Message("HD_TOW_GuidanceLostSmoke".Translate(), this, MessageTypeDefOf.NegativeEvent, false);
         }
