@@ -10,7 +10,7 @@ out every kit piece, and each piece is a damage overlay the game draws by instal
 - BUSK III setting 1: + upper BRAT rows (bratUpper, reactive) + the WT skirts as 14 non-reactive
   modules (skirts segments) + BUSK hull fittings, raised lamps and turret ring; WT lamps hidden.
 - BUSK III setting 2: as setting 1 + the lowest BRAT row (bratLower, reactive).
-- Iron Fist (independent upgrade): + ironFist launchers and sensors on the turret.
+- Iron Fist (independent upgrade): + ironFist sensors, ironFistFront / ironFistRear launchers (VF parts).
 WT whip antennas restored (dark grey).
 """
 from pathlib import Path
@@ -73,6 +73,12 @@ def post(ctx):
                 extract(groups["kit_busk_hull"], f"brat_{n:03d}", tile, **settings)
                 TILES[row].append(f"brat_{n:03d}")
             continue
+        if key == "ironfist_launcher":
+            # two launcher assemblies (front-right, rear): each its own destructible VF part
+            for name, front in (("front", True), ("rear", False)):
+                mine = [f for f in faces if (vertices[model["faces"][f]["vertices"]].mean(0)[1] < .3) == front]
+                extract(groups["kit_ironfist"], f"launcher_{name}", mine, **settings)
+            continue
         if key in ("lamp_body", "lamp_lens"):
             # split per side so each raised headlamp is its own destructible overlay
             for side, sign in (("l", 1), ("r", -1)):
@@ -106,7 +112,9 @@ def late_layers():
         ("buskRightHeadlight", "hull", [(hull, "lamp_body_r"), (hull, "lamp_lens_r")], "Right headlight (BUSK raised)"),
         ("buskTurretKit", "turret", [("kit_busk_turret", None), ("kit_busk_turret", "ring_glass"),
                                      ("kit_busk3_box", None), ("kit_busk3_box", "mast")], "BUSK III commander ring and turret box"),
-        ("ironFist", "turret", [("kit_ironfist", None), ("kit_ironfist", "ironfist_launcher")], "Iron Fist launchers and sensors"),
+        ("ironFist", "turret", [("kit_ironfist", None)], "Iron Fist sensors and mounts"),
+        ("ironFistFront", "turret", [("kit_ironfist", "launcher_front")], "Iron Fist front launcher (VF part)"),
+        ("ironFistRear", "turret", [("kit_ironfist", "launcher_rear")], "Iron Fist rear launcher (VF part)"),
     ]
 
 

@@ -66,7 +66,7 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 | `bratLower` (30 세그먼트) | BRAT 맨 아래 줄 | BUSK 세팅 2 |
 | `buskHullKit`, `buskLeftHeadlight`, `buskRightHeadlight` | 레일·부속, 높인 전조등 | BUSK |
 | `buskTurretKit` | 차장 보호 링, 6번 수납함 마스트 | BUSK |
-| `ironFist` | 발사기·센서 | Iron Fist(따로 장착하는 업그레이드) |
+| `ironFist`, `ironFistFront`, `ironFistRear` | 감지기·받침, 앞·뒤 발사기(VF 부품) | Iron Fist(따로 장착하는 업그레이드) |
 
 - 세그먼트 레이어는 조각마다 혼자 렌더한다. 그래서 이웃 조각이 사라져도 옆면이 남는다.
 - 방향·크기마다 `<view>__<key>_atlas.png`와 `.json`이 나온다.
@@ -90,6 +90,12 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 
 - 킷 세부 채색 적용(위 표).
 - 남은 것:
-  - Arsenal 패키징(③), 업그레이드 2개·모듈 정의·테스트(④), 게임 내 확인(⑤)
   - 포탑 링·수납함과 WT 부품의 간섭 검수
   - 게임 내 확인
+
+## 게임 반영 (2026-11-14)
+
+- `python ArtSource/VehicleRuntime/package_bradley_kits.py --mod-root ../Helodrace-LobosArsenal`로 Arsenal의 `Textures/Vehicles/M3A3/Kits`, `M3A3Art.xml`, 모듈 목록을 다시 만든다.
+- 다음으로 `Tools/Configure-BradleyComponents.py`를 실행한다.
+- 업그레이드는 `BUSK1`·`BUSK2`(서로 배타)와 `IRONFIST`다.
+- 게임 내 검사: `Tools/Run-Game17Checks.ps1 -Case BradleyKits`(pwsh)로 32개 통과. 화면은 `analysis/ingame_variants.png`.

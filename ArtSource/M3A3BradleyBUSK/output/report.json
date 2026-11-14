@@ -17,7 +17,7 @@
       "sha256": "511bee3226b59028107a798ec88f6eefd6281245989e4829ecf4552c77db781e"
     }
   },
-  "profile_sha256": "9dc18e41eba9b1d40c405b41a746e594627d3695fb4ad0e3a8996344f474cd1c",
+  "profile_sha256": "cfc3057a254331d39f87ad82775a4707ff3520c3583253da51cd1dbba9ed236e",
   "style_sha256": "7b4bf2deacddbafab34372eb0f0cd83aa3db938f2b45e57d762400a29e160ce3",
   "source_faces": 236307,
   "preserved_faces": 17,
@@ -2546,9 +2546,18 @@
       "shell_shrink": 1
     },
     {
-      "part": "g0113_ironfist_launcher",
-      "source_faces": 964,
-      "faces": 332,
+      "part": "g0113_launcher_front",
+      "source_faces": 482,
+      "faces": 166,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0113_launcher_rear",
+      "source_faces": 482,
+      "faces": 166,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2576,7 +2585,7 @@
   "source_coordinates_preserved": true,
   "unlit_glb": true,
   "glb_animation_count": 1,
-  "mesh_count": 284,
+  "mesh_count": 285,
   "paint": {
     "g0000": {
       "top": 216,
@@ -7630,13 +7639,13 @@
       ],
       "source_faces": 16
     },
-    "g0113_ironfist_launcher": {
+    "g0113_launcher_front": {
       "top": 88,
       "luminances": {
-        "88": 332
+        "88": 166
       },
       "smooth": null,
-      "area": 1.1265473673738597,
+      "area": 0.5632220198676805,
       "upward_min_max": [
         88,
         88
@@ -7645,7 +7654,24 @@
         88,
         88
       ],
-      "source_faces": 964
+      "source_faces": 482
+    },
+    "g0113_launcher_rear": {
+      "top": 88,
+      "luminances": {
+        "88": 166
+      },
+      "smooth": null,
+      "area": 0.5633253773085016,
+      "upward_min_max": [
+        88,
+        88
+      ],
+      "wall_min_max": [
+        88,
+        88
+      ],
+      "source_faces": 482
     },
     "g0114_mast": {
       "top": 88,
@@ -7840,7 +7866,8 @@
         "g0102_handle_post",
         "g0093_tow_bracket",
         "g0112_ring_glass",
-        "g0113_ironfist_launcher",
+        "g0113_launcher_front",
+        "g0113_launcher_rear",
         "g0114_mast"
       ],
       "confirmed": true,
@@ -8374,10 +8401,25 @@
           "id": "ironFist",
           "layer": "turret",
           "parts": [
-            "g0113",
-            "g0113_ironfist_launcher"
+            "g0113"
           ],
-          "label": "Iron Fist launchers and sensors"
+          "label": "Iron Fist sensors and mounts"
+        },
+        {
+          "id": "ironFistFront",
+          "layer": "turret",
+          "parts": [
+            "g0113_launcher_front"
+          ],
+          "label": "Iron Fist front launcher (VF part)"
+        },
+        {
+          "id": "ironFistRear",
+          "layer": "turret",
+          "parts": [
+            "g0113_launcher_rear"
+          ],
+          "label": "Iron Fist rear launcher (VF part)"
         }
       ],
       "views": {
@@ -8425,13 +8467,17 @@
           "buskTurretKit",
           "commanderViewer",
           "gunnerSight",
-          "ironFist"
+          "ironFist",
+          "ironFistFront",
+          "ironFistRear"
         ],
         "turret_east": [
           "buskTurretKit",
           "commanderViewer",
           "gunnerSight",
-          "ironFist"
+          "ironFist",
+          "ironFistFront",
+          "ironFistRear"
         ],
         "barrel_east": []
       },
@@ -8898,7 +8944,7 @@
             "4": 26.939383,
             "5": 26.939283,
             "6": 26.939384,
-            "7": 27.037027,
+            "7": 27.037029,
             "8": 28.400667,
             "9": 28.383562,
             "10": 28.383514,
@@ -9204,8 +9250,9 @@
         "280": "g0111_lamp_lens_l",
         "281": "g0111_lamp_lens_r",
         "282": "g0112_ring_glass",
-        "283": "g0113_ironfist_launcher",
-        "284": "g0114_mast"
+        "283": "g0113_launcher_front",
+        "284": "g0113_launcher_rear",
+        "285": "g0114_mast"
       },
       "depth_range": 70.58995819091797,
       "encoding": "16-bit RGB: R,G = id low/high byte, B = view depth / depth_range"
@@ -9430,8 +9477,20 @@
     "256/turret_east__ironFist": [
       88,
       105,
-      164,
+      161,
       166
+    ],
+    "256/turret_east__ironFistFront": [
+      147,
+      144,
+      164,
+      157
+    ],
+    "256/turret_east__ironFistRear": [
+      88,
+      118,
+      105,
+      131
     ],
     "256/turret_east__buskTurretKit_destroyed": [
       80,
@@ -9454,8 +9513,20 @@
     "256/turret_east__ironFist_destroyed": [
       88,
       105,
-      164,
+      161,
       166
+    ],
+    "256/turret_east__ironFistFront_destroyed": [
+      147,
+      144,
+      164,
+      157
+    ],
+    "256/turret_east__ironFistRear_destroyed": [
+      88,
+      118,
+      105,
+      131
     ],
     "256/turret_full_east__buskTurretKit": [
       80,
@@ -9478,8 +9549,20 @@
     "256/turret_full_east__ironFist": [
       88,
       105,
-      164,
+      161,
       166
+    ],
+    "256/turret_full_east__ironFistFront": [
+      147,
+      144,
+      164,
+      157
+    ],
+    "256/turret_full_east__ironFistRear": [
+      88,
+      118,
+      105,
+      131
     ],
     "256/turret_full_east__buskTurretKit_destroyed": [
       80,
@@ -9502,8 +9585,20 @@
     "256/turret_full_east__ironFist_destroyed": [
       88,
       105,
-      164,
+      161,
       166
+    ],
+    "256/turret_full_east__ironFistFront_destroyed": [
+      147,
+      144,
+      164,
+      157
+    ],
+    "256/turret_full_east__ironFistRear_destroyed": [
+      88,
+      118,
+      105,
+      131
     ],
     "256/hull_north__bratLower": [
       73,
@@ -9958,8 +10053,20 @@
     "512/turret_east__ironFist": [
       178,
       211,
-      325,
+      320,
       329
+    ],
+    "512/turret_east__ironFistFront": [
+      297,
+      291,
+      325,
+      311
+    ],
+    "512/turret_east__ironFistRear": [
+      179,
+      239,
+      207,
+      259
     ],
     "512/turret_east__buskTurretKit_destroyed": [
       162,
@@ -9982,8 +10089,20 @@
     "512/turret_east__ironFist_destroyed": [
       178,
       211,
-      325,
+      320,
       329
+    ],
+    "512/turret_east__ironFistFront_destroyed": [
+      297,
+      291,
+      325,
+      311
+    ],
+    "512/turret_east__ironFistRear_destroyed": [
+      179,
+      239,
+      207,
+      259
     ],
     "512/turret_full_east__buskTurretKit": [
       162,
@@ -10006,8 +10125,20 @@
     "512/turret_full_east__ironFist": [
       178,
       211,
-      325,
+      320,
       329
+    ],
+    "512/turret_full_east__ironFistFront": [
+      297,
+      291,
+      325,
+      311
+    ],
+    "512/turret_full_east__ironFistRear": [
+      179,
+      239,
+      207,
+      259
     ],
     "512/turret_full_east__buskTurretKit_destroyed": [
       162,
@@ -10030,8 +10161,20 @@
     "512/turret_full_east__ironFist_destroyed": [
       178,
       211,
-      325,
+      320,
       329
+    ],
+    "512/turret_full_east__ironFistFront_destroyed": [
+      297,
+      291,
+      325,
+      311
+    ],
+    "512/turret_full_east__ironFistRear_destroyed": [
+      179,
+      239,
+      207,
+      259
     ],
     "512/hull_north__bratLower": [
       148,
@@ -10350,5 +10493,5 @@
       "skirts": 14
     }
   },
-  "model_sha256": "4bf7ce18ba35b279752f03c9411c649225940bb592866655a33e9cd06d789566"
+  "model_sha256": "eb7033bb6d0cc85e0969b2117a63e4aa4a3c1c5a65e74533fc7201f14b7bd9df"
 }

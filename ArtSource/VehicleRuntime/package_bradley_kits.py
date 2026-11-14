@@ -99,7 +99,6 @@ def geometry():
 def module_specs(profile, model, vertices, selection):
     """Module per BRAT tile / skirt panel: id, frame, outward normal (game frame), PCA box volume."""
     layers = {d["id"]: d for d in profile["damage_layers"]}
-    hull_centre = np.array([0, -.1, 1.2])
     out = []
     for key, family in (("bratUpper", "brat"), ("bratLower", "brat"), ("skirts", "skirt")):
         spec = layers[key]
@@ -115,9 +114,9 @@ def module_specs(profile, model, vertices, selection):
                 if np.linalg.norm(n) > 0:
                     normals.append(n/np.linalg.norm(n)); areas.append(np.linalg.norm(n)/2)
             normals, areas = np.array(normals), np.array(areas)
-            outward = centre-hull_centre
-            outward[2] = max(outward[2], 0)
-            facing = normals @ (outward/np.linalg.norm(outward)) > .5
+            # side tiles / skirts face straight out sideways, front tiles forward and up
+            outward = np.array([np.sign(centre[0]), 0, 0]) if abs(centre[0]) > 1.4 else np.array([0, -1.0, .6])
+            facing = normals @ (outward/np.linalg.norm(outward)) > .7
             n = (normals[facing]*areas[facing, None]).sum(0) if facing.any() else outward
             n /= np.linalg.norm(n)
             _, _, frame = np.linalg.svd(co-centre, full_matrices=False)
@@ -238,7 +237,9 @@ def main():
             rel = lambda name: f"Turret/{state}/{direction}/{name}.png"
             add_layer(layers, crop(turn("turret_east"), textures, rel("base")))
             for key, extra in (("turret_east__commanderViewer", {}), ("turret_east__gunnerSight", {"component": "gunnerSight"}),
-                               ("turret_east__buskTurretKit", {"requires": "busk"}), ("turret_east__ironFist", {"requires": "ironfist"})):
+                               ("turret_east__buskTurretKit", {"requires": "busk"}), ("turret_east__ironFist", {"requires": "ironfist"}),
+                               ("turret_east__ironFistFront", {"requires": "ironfist", "component": "ironFistFront"}),
+                               ("turret_east__ironFistRear", {"requires": "ironfist", "component": "ironFistRear"})):
                 add_layer(layers, crop(turn(key), textures, rel(key.split("__")[1])), **extra)
             add_layer(layers, crop(turn("barrel_east"), textures, rel("gun")), recoiling=True)
 
@@ -317,6 +318,7 @@ def main():
         full.save(sprites/f"vehicle_{direction}.png")
         turret.save(sprites/f"turret_{direction}.png")
     composite("east", set())[0].save(sprites/"UI.png")
+    composite("east", {"busk", "busk1"})[0].save(sprites/"BUSK1Kit.png")
     composite("east", {"busk", "busk2"})[0].save(sprites/"BUSKKit.png")
     composite("east", {"ironfist"})[0].save(sprites/"IronFistKit.png")
 

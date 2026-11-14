@@ -13,7 +13,7 @@
     "Sub-pixel rod/rail/wire (middle dimension < 3 cm, length > 12 cm): thinner than 1px at 256px, removed to reduce model noise (style section 3)": 637
   },
   "source_faces": 236307,
-  "parts": 385,
+  "parts": 386,
   "contacts": [],
   "contact_levels": {},
   "damage_layers": [
@@ -348,10 +348,25 @@
       "id": "ironFist",
       "layer": "turret",
       "parts": [
-        "g0113",
-        "g0113_ironfist_launcher"
+        "g0113"
       ],
-      "label": "Iron Fist launchers and sensors"
+      "label": "Iron Fist sensors and mounts"
+    },
+    {
+      "id": "ironFistFront",
+      "layer": "turret",
+      "parts": [
+        "g0113_launcher_front"
+      ],
+      "label": "Iron Fist front launcher (VF part)"
+    },
+    {
+      "id": "ironFistRear",
+      "layer": "turret",
+      "parts": [
+        "g0113_launcher_rear"
+      ],
+      "label": "Iron Fist rear launcher (VF part)"
     }
   ],
   "provisional_rigs": [
