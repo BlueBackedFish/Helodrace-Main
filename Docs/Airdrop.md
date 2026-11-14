@@ -24,7 +24,8 @@
 ## 일반 화물
 
 - `ParachuteDropUtility.Drop(map, cell, things, heading, releaseGround)`가 스폰되지 않은 아이템을 1,000kg 이하 묶음으로 나누고(무거운 더미 분할, 폰 제외) 비행 방향을 따라 2.5칸 간격, 12틱 간격으로 투하한다. `releaseGround`를 생략하면 착지 지점 6칸 뒤에서 시작한다.
-- 묶음 낙하산 수는 450kg당 1개, 최대 3개다. 묶음 그림은 1.5칸이고 네 모서리 고리에서 슬링이 나간다.
+- 묶음 낙하산 수는 450kg당 1개, 최대 3개다. 묶음은 3D 모델(`ArtSource/ParachuteCargo/`, 합판 받침 위 FDE 화물백)의 네 방향 그림을 쓰며 비행 방향에 맞는 그림을 고른다. 슬링은 모델에서 투영한 네 모서리 D링 위치에서 나간다.
+- `ParachuteLoadArt`(DefModExtension): 4방향 그림 경로, 선택적 겹침층 경로, drawSize, 지면 drawOffset, 방향별 슬링 고정점. 일반 묶음과 Lobos HELLVADS 화물 플랫폼이 함께 쓴다.
 - 착지 칸 조건은 지도 안, 지붕 없음, 설 수 있음, 안개 없음이다. 막히면 12칸 안의 가장 가까운 칸을 쓴다. 착지하면 내용물을 `GenPlace` Near로 내려놓고 화물은 사라진다.
 - 저장: 내용물(깊은 저장), 경과 틱(투하 대기 중 음수), 투하 오프셋.
 

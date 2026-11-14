@@ -1,6 +1,7 @@
-2026-11-15 shared parachute rig (Main Source/Helodrace/Airdrop):
+2026-11-15 shared parachute rig (Main Source/Helodrace/Airdrop), 3D cargo models and HELLVADS cargo platform:
 PASS: DropMotion.Tests 4,792 deterministic motion + riser direction checks.
-PASS: Run-AirdropGameChecks.ps1 -Name LobosAirdrop4 on the real RimWorld 1.7 engine: 70 checks (rig geometry vs airflow,
-      bundling, HELLVADS and cargo touchdown, C-17 cargo drop refusal/designation/release/landing) and 26 screenshots.
-descent_review.png: east M8, northeast Bradley, north M8, west/south cargo sticks and the C-17 release from that run.
-Not run: save/reload during a descent, world-map flight into the map before a drop.
+PASS: Run-AirdropGameChecks.ps1 -Name LobosAirdrop15 on the real RimWorld 1.7 engine: 114 checks (rig geometry vs airflow,
+      projected sling anchors, bundling, HELLVADS and cargo touchdown, C-17 cargo drop, the shared 40,000 kg hold,
+      cargo platform deck cargo -> load -> drop -> landing -> deconstruction) and 29 screenshots.
+descent_review.png: vehicles, 3D FDE cargo bundles and the netted cargo platform from that run.
+Not run: save/reload during a descent, world-map flight into the map before a drop, pawns hauling onto the platform by job.

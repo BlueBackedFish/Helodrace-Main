@@ -22,5 +22,36 @@
     <altitudeLayer>Skyfaller</altitudeLayer>
     <useHitPoints>false</useHitPoints>
     <saveCompressible>false</saveCompressible>
+    <modExtensions>
+      <li Class="Helodrace.Airdrop.ParachuteLoadArt">
+        <texPath>Items/Airdrop/HD_CargoBundle</texPath>
+        <drawSize>1.5000</drawSize>
+        <drawOffsetZ>0.00199</drawOffsetZ>
+        <anchorsNorth>
+          <li>(-0.36000,-0.09123)</li>
+          <li>(-0.36000,0.55590)</li>
+          <li>(0.36000,-0.09123)</li>
+          <li>(0.36000,0.55590)</li>
+        </anchorsNorth>
+        <anchorsEast>
+          <li>(-0.36000,0.55590)</li>
+          <li>(0.36000,0.55590)</li>
+          <li>(-0.36000,-0.09123)</li>
+          <li>(0.36000,-0.09123)</li>
+        </anchorsEast>
+        <anchorsSouth>
+          <li>(0.36000,0.55590)</li>
+          <li>(0.36000,-0.09123)</li>
+          <li>(-0.36000,0.55590)</li>
+          <li>(-0.36000,-0.09123)</li>
+        </anchorsSouth>
+        <anchorsWest>
+          <li>(0.36000,-0.09123)</li>
+          <li>(-0.36000,-0.09123)</li>
+          <li>(0.36000,0.55590)</li>
+          <li>(-0.36000,0.55590)</li>
+        </anchorsWest>
+      </li>
+    </modExtensions>
   </ThingDef>
 </Defs>

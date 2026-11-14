@@ -12,15 +12,41 @@ using Matrix4x4 = System.Numerics.Matrix4x4;
 
 namespace Helodrace.Airdrop
 {
+    // Four-view 3D-rendered load sprite and its sling attachment points, projected from the model through
+    // each of its 64-degree cameras (ArtSource/ParachuteCargo/configure.py writes these values).
+    public class ParachuteLoadArt : DefModExtension
+    {
+        public string texPath;
+        // Optional second layer rendered with the same cameras (for example a netted load on a platform).
+        public string overlayTexPath;
+        public float drawSize = 1.5f;
+        public float drawOffsetZ;
+        // XML authoring fields (game vectors): tile offsets from the ground origin, x right, z up the screen.
+        public List<UnityEngine.Vector2> anchorsNorth = new List<UnityEngine.Vector2>(), anchorsEast = new List<UnityEngine.Vector2>(),
+            anchorsSouth = new List<UnityEngine.Vector2>(), anchorsWest = new List<UnityEngine.Vector2>();
+
+        public List<UnityEngine.Vector2> Anchors(Rot4 rotation) => rotation.AsInt switch
+        { 0 => anchorsNorth, 1 => anchorsEast, 2 => anchorsSouth, _ => anchorsWest };
+        public string TexPathFor(Rot4 rotation) => texPath + Suffix(rotation);
+        public string OverlayPathFor(Rot4 rotation) => overlayTexPath + Suffix(rotation);
+        private static string Suffix(Rot4 rotation) => "_" + rotation.AsInt switch
+        { 0 => "north", 1 => "east", 2 => "south", _ => "west" };
+        public static Rot4 Facing(float headingDegrees) =>
+            new Rot4((int)MathF.Floor(((headingDegrees % 360 + 360) % 360 + 45) / 90) % 4);
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (new[] { anchorsNorth, anchorsEast, anchorsSouth, anchorsWest }.Any(a => a.Count == 0 || a.Count != anchorsNorth.Count))
+                yield return "Every view needs the same non-zero number of sling anchors.";
+        }
+    }
+
     // General supplies descending under cargo parachutes. On touchdown the contents are placed
     // around the landing cell as ordinary items and the bundle and canopies are gone.
     public class ParachuteCargo : ThingWithComps, IThingHolder
     {
-        public const float BundleDrawSize = 1.5f;
-        // Bundle top-face suspension rings, as fractions of the bundle sprite (ArtSource/ParachuteCargo).
-        private static readonly Vector2[] HangFractions =
-            { new Vector2(-.354f, .381f), new Vector2(.353f, .381f), new Vector2(-.354f, -.079f), new Vector2(.353f, -.079f) };
-        private const float BundleAspect = .8945f;
+        public ParachuteLoadArt Art => def.GetModExtension<ParachuteLoadArt>();
 
         private ThingOwner<Thing> contents;
         private int elapsed;
@@ -88,13 +114,17 @@ namespace Helodrace.Airdrop
             Vector3 riser = ParachuteDropMotion.RiserDirection(releaseOffset, progress);
             // The bundle swings under the clevis: a small screen-plane lean toward the canopies.
             float lean = Math.Clamp(-ParachuteRig.Project(riser).X * 12f, -10f, 10f) * sample.Opening;
-            var size = new Vector3(BundleDrawSize, 1, BundleDrawSize * BundleAspect);
-            Matrix4x4 bundle = Matrix4x4.CreateScale(size) *
-                Matrix4x4.CreateFromQuaternion(Quaternion.CreateFromAxisAngle(Vector3.UnitY, lean * Mathf.Deg2Rad)) *
+            var art = Art;
+            // The bag faces its flight direction; release lies behind the landing point.
+            Rot4 facing = releaseOffset.LengthSquared() < 1e-6f ? Rot4.North
+                : ParachuteLoadArt.Facing(MathF.Atan2(-releaseOffset.X, -releaseOffset.Z) * Mathf.Rad2Deg);
+            Matrix4x4 frame = Matrix4x4.CreateFromQuaternion(Quaternion.CreateFromAxisAngle(Vector3.UnitY, lean * Mathf.Deg2Rad)) *
                 Matrix4x4.CreateTranslation(new Vector3(screen.X, altitude, screen.Z));
-            Graphics.DrawMesh(MeshPool.plane10, bundle.ToGame(), MaterialPool.MatFrom("Items/Airdrop/CargoBundle", ShaderDatabase.Transparent), 0);
+            Matrix4x4 sprite = Matrix4x4.CreateScale(new Vector3(art.drawSize, 1, art.drawSize)) *
+                Matrix4x4.CreateTranslation(new Vector3(0, 0, art.drawOffsetZ)) * frame;
+            Graphics.DrawMesh(MeshPool.plane10, sprite.ToGame(), MaterialPool.MatFrom(art.TexPathFor(facing), ShaderDatabase.Transparent), 0);
             hangPoints.Clear();
-            foreach (var f in HangFractions) hangPoints.Add(Vector3.Transform(new Vector3(f.X, 0, f.Y), bundle));
+            foreach (var a in art.Anchors(facing)) hangPoints.Add(Vector3.Transform(new Vector3(a.x, 0, a.y), frame));
             rig ??= new ParachuteRig();
             rig.Draw(hangPoints, riser, ParachuteRigLayout.ForCanopies(CanopyCount, .8f), ParachuteDropUtility.Canopy,
                 sample.Opening, sample.Alpha, altitude, elapsed);

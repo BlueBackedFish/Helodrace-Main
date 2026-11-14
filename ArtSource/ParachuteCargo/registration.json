@@ -1,4 +1,223 @@
 {
+  "HD_CargoBundle": {
+    "footprint": [
+      1,
+      1
+    ],
+    "resolution": 256,
+    "draw_size": 1.5,
+    "draw_offset_z": 0.001990903956972545,
+    "pixels_per_game_unit": 170.66666666666666,
+    "outline_pixels": 12,
+    "views": {
+      "north": {
+        "minimum_margin": 12,
+        "sling_anchors": [
+          [
+            -0.36,
+            -0.09123
+          ],
+          [
+            -0.36,
+            0.5559
+          ],
+          [
+            0.36,
+            -0.09123
+          ],
+          [
+            0.36,
+            0.5559
+          ]
+        ]
+      },
+      "east": {
+        "minimum_margin": 12,
+        "sling_anchors": [
+          [
+            -0.36,
+            0.5559
+          ],
+          [
+            0.36,
+            0.5559
+          ],
+          [
+            -0.36,
+            -0.09123
+          ],
+          [
+            0.36,
+            -0.09123
+          ]
+        ]
+      },
+      "south": {
+        "minimum_margin": 12,
+        "sling_anchors": [
+          [
+            0.36,
+            0.5559
+          ],
+          [
+            0.36,
+            -0.09123
+          ],
+          [
+            -0.36,
+            0.5559
+          ],
+          [
+            -0.36,
+            -0.09123
+          ]
+        ]
+      },
+      "west": {
+        "minimum_margin": 12,
+        "sling_anchors": [
+          [
+            0.36,
+            -0.09123
+          ],
+          [
+            -0.36,
+            -0.09123
+          ],
+          [
+            0.36,
+            0.5559
+          ],
+          [
+            -0.36,
+            0.5559
+          ]
+        ]
+      }
+    }
+  },
+  "HDA_HELLVADSCargoPlatform": {
+    "footprint": [
+      3,
+      5
+    ],
+    "resolution": 1280,
+    "draw_size": 7.5,
+    "draw_offset_z": 0.0,
+    "pixels_per_game_unit": 170.66666666666666,
+    "outline_pixels": 12,
+    "views": {
+      "north": {
+        "minimum_margin": 220,
+        "sling_anchors": [
+          [
+            -1.4,
+            -1.98021
+          ],
+          [
+            -1.4,
+            2.20817
+          ],
+          [
+            1.4,
+            -1.98021
+          ],
+          [
+            1.4,
+            2.20817
+          ]
+        ]
+      },
+      "east": {
+        "minimum_margin": 193,
+        "sling_anchors": [
+          [
+            -2.33,
+            1.37229
+          ],
+          [
+            2.33,
+            1.37229
+          ],
+          [
+            -2.33,
+            -1.14433
+          ],
+          [
+            2.33,
+            -1.14434
+          ]
+        ]
+      },
+      "south": {
+        "minimum_margin": 220,
+        "sling_anchors": [
+          [
+            1.4,
+            2.20817
+          ],
+          [
+            1.4,
+            -1.98021
+          ],
+          [
+            -1.4,
+            2.20817
+          ],
+          [
+            -1.4,
+            -1.98021
+          ]
+        ]
+      },
+      "west": {
+        "minimum_margin": 193,
+        "sling_anchors": [
+          [
+            2.33,
+            -1.14433
+          ],
+          [
+            -2.33,
+            -1.14434
+          ],
+          [
+            2.33,
+            1.37229
+          ],
+          [
+            -2.33,
+            1.37229
+          ]
+        ]
+      }
+    }
+  },
+  "HDA_HELLVADSCargoLoad": {
+    "footprint": [
+      3,
+      5
+    ],
+    "resolution": 1280,
+    "draw_size": 7.5,
+    "draw_offset_z": 0.0,
+    "pixels_per_game_unit": 170.66666666666666,
+    "outline_pixels": 12,
+    "views": {
+      "north": {
+        "minimum_margin": 255
+      },
+      "east": {
+        "minimum_margin": 224
+      },
+      "south": {
+        "minimum_margin": 206
+      },
+      "west": {
+        "minimum_margin": 224
+      }
+    }
+  },
   "canopy": {
     "pixels": [
       643,
@@ -17,29 +236,11 @@
       0.42
     ]
   },
-  "bundle": {
-    "pixels": [
-      256,
-      229
-    ],
-    "aspect": 0.8945,
-    "hang_points": [
-      [
-        -0.3545,
-        0.3809
-      ],
-      [
-        0.3533,
-        0.3809
-      ],
-      [
-        -0.3545,
-        -0.0792
-      ],
-      [
-        0.3533,
-        -0.0792
-      ]
-    ]
+  "validation": {
+    "geometry_palette_sha256": "44494000eae6d6514725c98bce854d7a73bf876ea6f5935e880ccd60a88551c3",
+    "geometry_preserved_after_save_reload": true,
+    "lighting": "fixed RGB Emission only",
+    "downward_degrees": 64,
+    "in_game_tested": false
   }
 }
