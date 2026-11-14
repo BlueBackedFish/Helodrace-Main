@@ -1,0 +1,297 @@
+{
+  "footprint_cells": [
+    1,
+    1
+  ],
+  "swept_bounds_xy": [
+    -0.5,
+    -0.5,
+    0.5,
+    0.5
+  ],
+  "mesh_bounds": {
+    "min": [
+      -0.4491492509841919,
+      -0.49301478266716003,
+      0.0
+    ],
+    "max": [
+      0.4491492509841919,
+      0.49301478266716003,
+      0.2759999930858612
+    ]
+  },
+  "forward": "-Y",
+  "up": "+Z",
+  "mesh_objects": 68,
+  "faces": 2358,
+  "closed_nondegenerate_meshes": true,
+  "rotor_frames_checked": 25,
+  "rotors": [
+    {
+      "name": "Rotor_1_pivot",
+      "pivot": [
+        -0.29499998688697815,
+        -0.29499998688697815,
+        0.13699999451637268
+      ],
+      "radius": 0.205,
+      "spin_direction": 1
+    },
+    {
+      "name": "Rotor_2_pivot",
+      "pivot": [
+        0.29499998688697815,
+        -0.29499998688697815,
+        0.13699999451637268
+      ],
+      "radius": 0.205,
+      "spin_direction": -1
+    },
+    {
+      "name": "Rotor_3_pivot",
+      "pivot": [
+        0.29499998688697815,
+        0.29499998688697815,
+        0.13699999451637268
+      ],
+      "radius": 0.205,
+      "spin_direction": 1
+    },
+    {
+      "name": "Rotor_4_pivot",
+      "pivot": [
+        -0.29499998688697815,
+        0.29499998688697815,
+        0.13699999451637268
+      ],
+      "radius": 0.205,
+      "spin_direction": -1
+    }
+  ],
+  "palette_srgb": {
+    "carbon_top": [
+      83,
+      91,
+      99
+    ],
+    "carbon_edge": [
+      43,
+      49,
+      56
+    ],
+    "deck_top": [
+      130,
+      141,
+      149
+    ],
+    "deck_edge": [
+      79,
+      89,
+      98
+    ],
+    "motor_side": [
+      70,
+      78,
+      86
+    ],
+    "motor_cap": [
+      153,
+      162,
+      170
+    ],
+    "teal_top": [
+      76,
+      181,
+      173
+    ],
+    "teal_edge": [
+      39,
+      112,
+      114
+    ],
+    "battery_top": [
+      225,
+      158,
+      85
+    ],
+    "battery_edge": [
+      166,
+      108,
+      64
+    ],
+    "rubber": [
+      35,
+      40,
+      46
+    ],
+    "lens": [
+      33,
+      69,
+      83
+    ],
+    "lens_inner": [
+      19,
+      30,
+      39
+    ],
+    "lens_glint": [
+      126,
+      186,
+      196
+    ],
+    "plug": [
+      207,
+      183,
+      93
+    ],
+    "wire_red": [
+      152,
+      77,
+      63
+    ]
+  },
+  "fixed_emission": true,
+  "lights": 0,
+  "camera": {
+    "orthographic_scale": 1.28,
+    "target": [
+      0,
+      0,
+      0.11
+    ],
+    "views": {
+      "south": [
+        -90,
+        64
+      ],
+      "east": [
+        0,
+        64
+      ],
+      "north": [
+        90,
+        64
+      ],
+      "west": [
+        180,
+        64
+      ],
+      "top": [
+        -90,
+        90
+      ],
+      "iso_front": [
+        -55,
+        32
+      ],
+      "iso_rear": [
+        125,
+        32
+      ]
+    }
+  },
+  "suggested_draw_size": [
+    1.28,
+    1.28
+  ],
+  "review": {
+    "game_integration": "not requested; no Def or runtime changes",
+    "blueprint": "not provided; original generic civilian design",
+    "rimthunder_same_aircraft": "not available; no matching reference claimed"
+  },
+  "postprocess": {
+    "native_sprite_bounds": {
+      "256/east": [
+        27,
+        42,
+        229,
+        209
+      ],
+      "512/east": [
+        56,
+        86,
+        456,
+        415
+      ],
+      "256/iso_front": [
+        10,
+        56,
+        246,
+        197
+      ],
+      "512/iso_front": [
+        23,
+        114,
+        489,
+        391
+      ],
+      "256/iso_rear": [
+        10,
+        56,
+        246,
+        197
+      ],
+      "512/iso_rear": [
+        23,
+        114,
+        489,
+        391
+      ],
+      "256/north": [
+        36,
+        34,
+        220,
+        217
+      ],
+      "512/north": [
+        74,
+        70,
+        438,
+        431
+      ],
+      "256/south": [
+        36,
+        34,
+        220,
+        217
+      ],
+      "512/south": [
+        74,
+        70,
+        438,
+        431
+      ],
+      "256/top": [
+        36,
+        27,
+        220,
+        229
+      ],
+      "512/top": [
+        74,
+        56,
+        438,
+        456
+      ],
+      "256/west": [
+        27,
+        42,
+        229,
+        209
+      ],
+      "512/west": [
+        56,
+        86,
+        456,
+        415
+      ]
+    },
+    "master_pixels_unchanged": true,
+    "review_outline_width_256": 2,
+    "linear_premultiplied_resize": true,
+    "glb_meshes": 68,
+    "glb_animation": true,
+    "glb_all_materials_unlit": true
+  }
+}
