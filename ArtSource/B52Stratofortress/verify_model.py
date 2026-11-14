@@ -56,8 +56,10 @@ for name,selection,role in [('fuse','skin_faces','straight radome paint'),('tail
     assert count>100
 # Compare the edited runtime mesh to the explicit remaining source subset.
 removed=set(paint['groups']['fuse']['removed_fitting_faces']);antennas=set(paint['groups']['fuse']['antenna_faces'])
+wipers=set(paint['groups']['fuse']['wiper_faces'])
 fuse=bpy.data.objects['fuse'];source_group=next(g for g in model['groups'] if g['group']=='fuse')
 retained=list(fuse['source_face_ids']);assert set(retained)==set(source_group['faces'])-removed
+assert wipers <= set(retained) and not wipers & removed
 assert not removed & set(paint['groups']['fuse']['skin_faces'])
 ids=sorted({vi for fi in retained for vi in model['faces'][fi]['vertices']});local={vi:i for i,vi in enumerate(ids)}
 expected=np.asarray([(model['vertices'][i][2]*scale,model['vertices'][i][0]*scale,model['vertices'][i][1]*scale) for i in ids],dtype=np.float32)
@@ -68,11 +70,21 @@ for p,fi in zip(fuse.data.polygons,retained):
     for li,ti in zip(p.loop_indices,face['uv']):
         if ti is not None:assert np.array_equal(np.asarray(fuse.data.uv_layers[0].data[li].uv,dtype=np.float32),np.asarray(model['uv'][ti],dtype=np.float32))
     if fi in antennas:assert fuse.data.materials[p.material_index].name=='B52 antenna'
+    if fi in wipers:assert fuse.data.materials[p.material_index].name=='B52 wiper'
 assert len(removed)==report['visible_fitting_faces_removed'] and len(removed)>0
 radome=bpy.data.materials['B52 straight radome paint']
 math_nodes=[n for n in radome.node_tree.nodes if n.type=='MATH']
 assert len(math_nodes)==1 and math_nodes[0].operation=='GREATER_THAN'
 assert math_nodes[0].inputs[1].default_value==style['radome_boundary_y_m']
+def linear(c):
+    c=c/255
+    return c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
+for role,rgb in style['palette'].items():
+    material=bpy.data.materials['B52 '+role]
+    emission=next(n for n in material.node_tree.nodes if n.type=='EMISSION')
+    assert all(abs(a-linear(b))<1e-6 for a,b in zip(emission.inputs[0].default_value,rgb)),role
+assert style['palette']['wiper']==[0,0,0]
+assert style['palette']['radome']==[v+3 for v in style['palette']['body']]
 assert all(style['palette']['engine'][i]<style['palette']['wing'][i] for i in range(3))
 assert all(style['palette']['antenna'][i]<style['palette']['body'][i] for i in range(3))
 assert all(style['palette']['vertical_tail'][i]>style['palette']['body'][i]>style['palette']['wing'][i]>style['palette']['horizontal_tail'][i] for i in range(3))
@@ -87,6 +99,8 @@ result=dict(passed=True,reopened_file=str(Path(bpy.data.filepath).name),source_s
     original_source_coordinates_topology_uv_exact_float32=True,runtime_retained_faces_uv_exact_float32=True,
     visible_fitting_faces_removed=len(removed),original_edited_group_archived=True,straight_radome_binary_plane_checked=True,
     final_hatch_curves_closed_and_planar=True,
+    black_wiper_faces=len(wipers),complete_wipers_retained=True,saved_emission_palette_verified=True,
+    body_srgb=style['palette']['body'],radome_srgb=style['palette']['radome'],
     visibility_and_parenting_checked=True,
     only_fixed_emission_nodes=True,constant_surface_paint=True,requested_tail_wing_brightness_checked=True,
     fuselage_joint_diameter_m=.0525,source_mesh_modifiers=0,lights=0,objects=checks)

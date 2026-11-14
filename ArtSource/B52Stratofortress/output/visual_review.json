@@ -1,14 +1,14 @@
 {
   "reviewed": true,
   "images": [
-    "cleanup_review.png",
-    "cleanup_detail_review.png",
+    "brightness_review.png",
+    "cockpit_detail.png",
     "model_review.png",
     "scale_review.png",
     "preview.png"
   ],
   "top_oblique_side": "Nose, swept wings, four paired engine pods and complete vertical tail inspected; oblique/side cameras do not clip the aircraft.",
-  "native_size": "256px/512px reviewed: darker engines, retained antennas and separated wing/tail paint; small removed fittings no longer break fuselage outline.",
+  "native_size": "256px and 512px reviewed; original body/wing/tail/engine relationships preserved at half palette brightness. Detailed windshield render verifies black wiper assemblies and subtle lighter radome.",
   "alpha_backgrounds": "Light, middle and dark backgrounds inspected; black outside stroke remains distinct.",
   "known_differences": [
     "Original asymmetric spoiler pose and major control hinges retained.",
@@ -18,16 +18,17 @@
   "in_game_tested": false,
   "animation_added": false,
   "user_style_approval": false,
-  "baseline_commit": "13fef628",
-  "flat_finish": "Existing body/wing/tail brightness retained. Engines 117/129/139; small antennas 137/147/154. Constant emission throughout.",
+  "baseline_commit": "08b53c07",
+  "flat_finish": "All prior sRGB palette channels halved with half-up rounding. Body 80/85/87; radome body+3 =83/88/90; wipers pure black.",
   "spike_cleanup": "Exterior skin component selection excludes internal wing/tail ribs. Dangling line branches removed. Nacelle paint follows whole connected components instead of triangle-centroid bounds.",
   "fuselage_lines": "Only three closed, planar source hatch footprints remain; original source rib strokes omitted. 0.0525m diameter retained.",
   "radome": "World-Y binary plane at 19m cuts the body/radome seam across source triangles without pointed per-face boundaries.",
   "fuselage_cleanup": {
-    "removed_components": 27,
-    "removed_visible_faces": 4224,
+    "removed_components": 7,
+    "removed_visible_faces": 3056,
     "source_archive": "SOURCE_ORIGINAL_fuse",
     "primary_skin_unchanged": true,
-    "review": "Nose/roof latch rings, handles and dorsal cover/pedestal removed; main skin remains continuous."
-  }
+    "wipers_restored": true
+  },
+  "wipers": "Verified original arms/blades/links/mounts in identification atlas; all 26 components / 1328 faces retained and black. Prior omission was corrected."
 }

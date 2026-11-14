@@ -49,6 +49,7 @@ report=[]; visible=[]; color_counts=Counter()
 def face_role(name, base, face, polygon, source_face):
     x,y,z=polygon.center
     surface=surfaces.get(name,{})
+    if source_face in surface.get('wiper_faces',set()):return 'wiper'
     if name.startswith('antenna_') or source_face in surface.get('antenna_faces',set()):return 'antenna'
     if name in ('wing_l','wing_r'):
         return 'engine' if source_face in surface['engine_faces'] else 'wing'
@@ -220,6 +221,8 @@ oblique=m.camera('B52 oblique inspection',-55,35,66,center)
 oblique.location=center+(oblique.location-center)*10;m.render(OUT/'oblique.png',oblique,1400)
 side=m.camera('B52 side inspection',0,0,60,center)
 side.location=center+(side.location-center)*10;m.render(OUT/'side.png',side,1200)
+cockpit=m.camera('B52 windshield inspection',90,40,4,(0,18.5,1.4))
+m.render(OUT/'cockpit_detail.png',cockpit,1100)
 scene.camera=camera;scene.render.resolution_x=scene.render.resolution_y=style['master_resolution']
 with tempfile.NamedTemporaryFile(dir=OUT,suffix='.blend',delete=False) as stream:temporary=Path(stream.name)
 temporary.unlink();m.save(temporary);os.replace(temporary,OUT/'b52h_stratofortress.blend')

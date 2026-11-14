@@ -2,7 +2,7 @@
   "passed": true,
   "images": {
     "plain": {
-      "sha256": "62fdccd98e47bae0289c56bce4e0c75bf3b51bfe065d7f90e3e56d8ea4d14d9f",
+      "sha256": "2d2a686385af4c138b6538f88465eecab6f29756ab845e95722ba4ebd126e9b7",
       "bounds": [
         29,
         242,
@@ -12,7 +12,7 @@
       "minimum_margin_pixels": 29
     },
     "outlined": {
-      "sha256": "24327e6b600cc9ad55b86afa761b06077560eea6adf76cadf87faed4ed3acf8e",
+      "sha256": "8468a7e4d0d9455a67eada37b307f0bbc2ea635927efec5840c036e9905290e6",
       "bounds": [
         17,
         231,
@@ -27,6 +27,40 @@
     3455
   ],
   "outline_pixels": 12,
+  "rendered_paint_samples": {
+    "body": {
+      "pixel": [
+        2048,
+        1748
+      ],
+      "rendered_srgb": [
+        80,
+        85,
+        87
+      ],
+      "expected_srgb": [
+        80,
+        85,
+        87
+      ]
+    },
+    "radome": {
+      "pixel": [
+        2048,
+        337
+      ],
+      "rendered_srgb": [
+        83,
+        88,
+        90
+      ],
+      "expected_srgb": [
+        83,
+        88,
+        90
+      ]
+    }
+  },
   "draw_size_tiles": [
     20.244740975164646,
     20.244740975164646

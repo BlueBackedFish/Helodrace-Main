@@ -6,9 +6,23 @@
   "source_faces_checked": 868808,
   "original_source_coordinates_topology_uv_exact_float32": true,
   "runtime_retained_faces_uv_exact_float32": true,
-  "visible_fitting_faces_removed": 4224,
+  "visible_fitting_faces_removed": 3056,
   "original_edited_group_archived": true,
   "straight_radome_binary_plane_checked": true,
+  "final_hatch_curves_closed_and_planar": true,
+  "black_wiper_faces": 1328,
+  "complete_wipers_retained": true,
+  "saved_emission_palette_verified": true,
+  "body_srgb": [
+    80,
+    85,
+    87
+  ],
+  "radome_srgb": [
+    83,
+    88,
+    90
+  ],
   "visibility_and_parenting_checked": true,
   "only_fixed_emission_nodes": true,
   "constant_surface_paint": true,
@@ -1707,6 +1721,5 @@
       "faces": 7414,
       "position_topology_uv_passed": true
     }
-  ],
-  "final_hatch_curves_closed_and_planar": true
+  ]
 }

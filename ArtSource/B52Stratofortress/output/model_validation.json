@@ -6,7 +6,7 @@
   "retained_source_faces": 868808,
   "archived_faces": 29282,
   "original_topology_uv_preserved_in_source_archive": true,
-  "visible_fitting_faces_removed": 4224,
+  "visible_fitting_faces_removed": 3056,
   "radome_paint_boundary": {
     "axis": "world Y",
     "position_m": 19.0,
@@ -53,8 +53,9 @@
     "wing": 148694,
     "vertical_tail": 3119,
     "engine_inside": 44992,
-    "fuselage_paint": 119056,
+    "fuselage_paint": 117728,
     "antenna": 3874,
+    "wiper": 1328,
     "glass": 688,
     "mechanism": 123200,
     "rubber": 58472,
@@ -356,7 +357,7 @@
       "archived": false,
       "reason": null,
       "coordinates_topology_uv_checked": true,
-      "visible_fitting_faces_removed": 4224,
+      "visible_fitting_faces_removed": 3056,
       "original_archive": "SOURCE_ORIGINAL_fuse"
     },
     {

@@ -19,7 +19,15 @@ def sheet(entries,target,**options):
         if temporary.exists():temporary.unlink()
 from outline_review import black_outline
 report=json.loads((OUT/'model_validation.json').read_text(encoding='utf-8'))
+style=json.loads((ROOT/'style.json').read_text(encoding='utf-8'))
 size=report['delivery_resolution'];master=Image.open(OUT/'top_plain_4096.png').convert('RGBA')
+paint_samples={}
+for role,y in [('body',0),('radome',19.8)]:
+    center=report['camera_center'];ortho=report['ortho_scale']
+    pixel=(round((.5-center[0]/ortho)*master.width),round((.5-(y-center[1])/ortho)*master.height))
+    value=master.getpixel(pixel);assert value[3]==255
+    assert all(abs(a-b)<=1 for a,b in zip(value[:3],style['palette'][role])),(role,value)
+    paint_samples[role]=dict(pixel=pixel,rendered_srgb=value[:3],expected_srgb=style['palette'][role])
 outlined=black_outline(master,report['outline_pixels']*master.width/size)
 images={};checks={}
 for label,im in [('plain',master),('outlined',outlined)]:
@@ -61,6 +69,7 @@ pixel_aspect=(x.max()-x.min()+1)/(y.max()-y.min()+1)
 lo,hi=report['physical_bounds'];model_aspect=(hi[0]-lo[0])/(hi[1]-lo[1])
 assert abs(pixel_aspect/model_aspect-1)<.006
 validation=dict(passed=True,images=checks,resolution=[size,size],outline_pixels=report['outline_pixels'],
+    rendered_paint_samples=paint_samples,
     draw_size_tiles=report['draw_size_tiles'],pixels_per_tile=size/report['draw_size_tiles'][0],
     pivot_normalized=[.5,.5],nose_up=True,uniform_scale=True,plain_silhouette_aspect_error=float(pixel_aspect/model_aspect-1),
     runtime_export_identical=True,in_game_tested=False,blueprint_validated=False,

@@ -8,84 +8,89 @@
   "reference_url": "https://www.afgsc.af.mil/About/Fact-Sheets/Article/630716/b-52-stratofortress/",
   "palette": {
     "body": [
-      160,
-      169,
-      174
+      80,
+      85,
+      87
     ],
     "wing": [
-      145,
-      155,
-      162
+      73,
+      78,
+      81
     ],
     "control": [
-      127,
-      139,
-      148
+      64,
+      70,
+      74
     ],
     "radome": [
-      110,
-      120,
-      127
+      83,
+      88,
+      90
     ],
     "glass": [
-      53,
-      78,
-      88
+      27,
+      39,
+      44
     ],
     "engine": [
-      117,
-      129,
-      139
+      59,
+      65,
+      70
     ],
     "engine_lip": [
-      176,
-      184,
-      188
+      88,
+      92,
+      94
     ],
     "engine_inside": [
-      65,
-      75,
-      82
+      33,
+      38,
+      41
     ],
     "exhaust": [
-      91,
-      103,
-      112
+      46,
+      52,
+      56
     ],
     "mechanism": [
-      103,
-      114,
-      122
+      52,
+      57,
+      61
     ],
     "rubber": [
-      54,
-      61,
-      66
+      27,
+      31,
+      33
     ],
     "interior": [
-      85,
-      95,
-      103
+      43,
+      48,
+      52
     ],
     "joint": [
-      88,
-      101,
-      110
+      44,
+      51,
+      55
     ],
     "vertical_tail": [
-      183,
-      191,
-      196
+      92,
+      96,
+      98
     ],
     "horizontal_tail": [
-      132,
-      143,
-      151
+      66,
+      72,
+      76
     ],
     "antenna": [
-      137,
-      147,
-      154
+      69,
+      74,
+      77
+    ],
+    "wiper": [
+      0,
+      0,
+      0
     ]
   },
   "paint": "Constant RGB emission on whole source components; flat fuselage/nacelles, darker wings/horizontal tail, brighter vertical tail",
@@ -98,30 +103,10 @@
   "fuselage_cleanup": {
     "removed_component_local_seeds": [
       521,
-      1276,
-      1310,
       1645,
-      1680,
-      1706,
-      1724,
-      1736,
-      1748,
-      1786,
-      1798,
       1810,
       1924,
-      1959,
-      1985,
-      2003,
-      2015,
-      2027,
-      2065,
-      2077,
       2089,
-      5946,
-      6024,
-      7506,
-      7584,
       8658,
       8698
     ],
@@ -133,6 +118,49 @@
       1372,
       8765
     ],
-    "reason": "User requested flush fuselage: omit inspected small external handles, latch rings, dorsal cover and pedestal; retain and darken actual antennas."
+    "reason": "User requested flush fuselage: omit inspected external latch rings, dorsal cover and pedestal; retain antennas and complete windshield wiper assemblies.",
+    "wiper_component_local_seeds": [
+      1276,
+      1310,
+      1680,
+      1706,
+      1724,
+      1736,
+      1748,
+      1760,
+      1778,
+      1786,
+      1798,
+      1959,
+      1985,
+      2003,
+      2015,
+      2027,
+      2039,
+      2057,
+      2065,
+      2077,
+      5946,
+      6024,
+      6061,
+      7506,
+      7584,
+      7621
+    ]
+  },
+  "brightness_adjustment": {
+    "baseline_commit": "08b53c07",
+    "srgb_factor": 0.5,
+    "rounding": "nearest integer, half up",
+    "radome_above_body_rgb": [
+      3,
+      3,
+      3
+    ],
+    "wiper_rgb": [
+      0,
+      0,
+      0
+    ]
   }
 }
