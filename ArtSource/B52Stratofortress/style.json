@@ -13,19 +13,14 @@
       174
     ],
     "wing": [
-      151,
-      161,
-      168
+      145,
+      155,
+      162
     ],
     "control": [
       127,
       139,
       148
-    ],
-    "tail": [
-      151,
-      161,
-      168
     ],
     "radome": [
       110,
@@ -76,8 +71,22 @@
       88,
       101,
       110
+    ],
+    "vertical_tail": [
+      183,
+      191,
+      196
+    ],
+    "horizontal_tail": [
+      132,
+      143,
+      151
     ]
   },
-  "paint": "Fixed emission; flat aircraft panels and broad baked vertex colors on fuselage/nacelles; no source PBR",
-  "source_geometry": "All source groups and UVs retained; archive_reason controls visibility only"
+  "paint": "Constant RGB emission on whole source components; flat fuselage/nacelles, darker wings/horizontal tail, brighter vertical tail",
+  "source_geometry": "All source groups and UVs retained; archive_reason controls visibility only",
+  "joint_diameter_m": {
+    "fuselage": 0.0525,
+    "other": 0.035
+  }
 }

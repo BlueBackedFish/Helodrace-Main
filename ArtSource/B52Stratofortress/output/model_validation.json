@@ -41,19 +41,18 @@
   "pixels_per_tile": 170.66666666666666,
   "outline_pixels": 12,
   "palette_face_counts": {
-    "body": 168314,
-    "interior": 243184,
-    "control": 28376,
-    "engine_inside": 50461,
+    "body": 187382,
+    "interior": 231867,
+    "control": 5926,
+    "wing": 148694,
+    "vertical_tail": 3119,
+    "engine_inside": 44992,
     "radome": 1720,
     "glass": 688,
     "mechanism": 123200,
     "rubber": 58472,
-    "wing": 57190,
-    "engine": 90514,
-    "engine_lip": 6003,
-    "exhaust": 9158,
-    "tail": 31528
+    "engine": 45328,
+    "horizontal_tail": 17420
   },
   "objects": [
     {
@@ -3102,90 +3101,114 @@
   "panel_joints": [
     {
       "object": "flap_l",
-      "segments": 46,
+      "segments": 44,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 97,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "flap1_l",
-      "segments": 35,
+      "segments": 46,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 96,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "fuse",
       "segments": 354,
-      "diameter_m": 0.035,
+      "diameter_m": 0.0525,
       "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 0,
+      "source": "Original fuselage hatch seams"
     },
     {
       "object": "flap1_r",
-      "segments": 35,
+      "segments": 46,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 96,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "flap_r",
-      "segments": 46,
+      "segments": 44,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 97,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "wing_l",
-      "segments": 591,
+      "segments": 294,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 100,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "wing_r",
-      "segments": 591,
+      "segments": 294,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 100,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "tail",
-      "segments": 334,
+      "segments": 480,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 386,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "stab1",
-      "segments": 27,
+      "segments": 0,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 18,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "elevator0",
-      "segments": 2,
+      "segments": 0,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 5,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "stab2",
-      "segments": 27,
+      "segments": 0,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 18,
+      "source": "Exterior skin components only; dangling traces pruned"
     },
     {
       "object": "elevator1",
-      "segments": 2,
+      "segments": 0,
       "diameter_m": 0.035,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38
+      "minimum_edge_m": 0.03,
+      "dihedral_degrees": 38,
+      "dangling_segments_removed": 5,
+      "source": "Exterior skin components only; dangling traces pruned"
     }
   ],
-  "lighting": "Fixed emission only; broad baked vertex colors on body and nacelles; no lights/AO/shadows/PBR",
+  "lighting": "Constant RGB emission by whole source skin component; no curvature gradient, lights, AO, shadows or PBR",
   "blueprint_validated": false,
   "in_game_tested": false,
   "game_definition_added": false,

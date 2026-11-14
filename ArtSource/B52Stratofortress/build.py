@@ -23,63 +23,32 @@ active=bpy.data.collections.new('B52 aircraft');scene.collection.children.link(a
 archive=bpy.data.collections.new('SOURCE archive - options and effects');scene.collection.children.link(archive)
 roles=list(materials); role_index={role:i for i,role in enumerate(roles)}
 parts={p['source_group']:p for p in profile['parts']}
+paint_plan=json.loads((ROOT/'surface_paint.json').read_text(encoding='utf-8'))
+assert paint_plan['source_sha256']==style['source_sha256']
+surfaces={name:{key:set(value) for key,value in spec.items() if key.endswith('_faces')} for name,spec in paint_plan['groups'].items()}
 # Native span is already in metres. Calibrate uniformly to the published span.
 wing_vertices={v for g in model['groups'] if g['group'] in ('wing_l','wing_r') for fi in g['faces'] for v in model['faces'][fi]['vertices']}
 native_span=max(model['vertices'][i][2] for i in wing_vertices)-min(model['vertices'][i][2] for i in wing_vertices)
 scale=style['nominal_wingspan_m']/native_span
 report=[]; visible=[]; color_counts=Counter()
 
-def face_role(name, base, face, polygon):
-    x,y,z=polygon.center; n=polygon.normal
+def face_role(name, base, face, polygon, source_face):
+    x,y,z=polygon.center
+    surface=surfaces.get(name,{})
+    if name in ('wing_l','wing_r'):
+        return 'engine' if source_face in surface['engine_faces'] else 'wing'
+    if name=='tail':
+        return 'vertical_tail' if source_face in surface['vertical_fin_faces'] else 'body'
+    if name=='rudder':return 'vertical_tail'
+    if name in ('stab1','stab2'):return 'horizontal_tail'
+    if name.startswith(('flap','aileron_interceptor','elevator')):
+        background='horizontal_tail' if name.startswith('elevator') else 'wing'
+        return 'control' if source_face in surface.get('skin_faces',set()) else background
     if face['material']=='dynamic_glass_chrome':
         return 'glass' if name in ('fuse','blister1','blister2') and y>15 else base
-    if any(t in face['material'] for t in ('inside','interior','seat','bomb_bay')): return 'interior'
-    if name in ('wing_l','wing_r'):
-        # Nacelles are part of the source wing groups. These spatial selections
-        # follow the inspected four paired pods, not wing-wide normal shading.
-        pod=None
-        for a,b,front,rear in [(9.0,12.2,8.2,3.6),(16.7,19.9,2.3,-2.5)]:
-            if a<abs(x)<b and rear<y<front and z<.7:
-                pod=(front,rear)
-        if pod:
-            front,rear=pod
-            if y>front-.5 and n.y>.35:return 'engine_inside'
-            if y<rear+.55:return 'exhaust'
-            if y>front-.45:return 'engine_lip'
-            return 'engine'
-        return 'wing'
+    if any(t in face['material'] for t in ('inside','interior','seat','bomb_bay')):return 'interior'
     if name=='fuse' and y>19.0:return 'radome'
-    if name in ('tail','stab1','stab2'):return 'tail'
     return base
-
-def baked_curves(obj):
-    """Fixed broad curvature for body paint only, without light or camera inputs."""
-    mesh=obj.data
-    # Area-weighted normals are merged at coincident source positions, including UV seams.
-    coords=np.empty(len(mesh.vertices)*3,dtype=np.float32);mesh.vertices.foreach_get('co',coords)
-    coords=coords.reshape(-1,3); _,inverse=np.unique(np.round(coords,4),axis=0,return_inverse=True)
-    sums=np.zeros((inverse.max()+1,3),dtype=np.float64)
-    for p in mesh.polygons:
-        if roles[p.material_index] not in ('body','engine','radome'):continue
-        for vi in p.vertices:sums[inverse[vi]]+=np.asarray(p.normal)*p.area
-    length=np.linalg.norm(sums,axis=1);sums/=np.maximum(length[:,None],1e-10)
-    attr=mesh.color_attributes.new('Fixed surface color','FLOAT_COLOR','CORNER')
-    colors=np.empty((len(mesh.loops),4),dtype=np.float32);colors[:,3]=1
-    for p in mesh.polygons:
-        role=roles[p.material_index];rgb=np.array(style['palette'][role],dtype=float)
-        for li in p.loop_indices:
-            if role in ('body','engine','radome'):
-                nz=max(0,float(sums[inverse[mesh.loops[li].vertex_index],2]))
-                c=np.maximum(0,rgb-32*(1-nz))
-            else:c=rgb
-            c=c/255;colors[li,:3]=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-    attr.data.foreach_set('color',colors.ravel())
-    material=bpy.data.materials.new(obj.name+' fixed baked colors');material.use_nodes=True
-    nodes=material.node_tree.nodes;nodes.clear();v=nodes.new('ShaderNodeVertexColor');v.layer_name=attr.name
-    emission=nodes.new('ShaderNodeEmission');out=nodes.new('ShaderNodeOutputMaterial')
-    material.node_tree.links.new(v.outputs['Color'],emission.inputs[0]);material.node_tree.links.new(emission.outputs[0],out.inputs[0])
-    mesh.materials.clear();mesh.materials.append(material)
-    for p in mesh.polygons:p.material_index=0
 
 for group in model['groups']:
     part=parts[group['id']];name=group['group'];faces=[model['faces'][fi] for fi in group['faces']]
@@ -97,24 +66,27 @@ for group in model['groups']:
     obj=bpy.data.objects.new(name,mesh);(archive if 'archive_reason' in part else active).objects.link(obj);obj.parent=origin
     obj['source_group']=group['id'];obj['source_face_range']=str([min(group['faces']),max(group['faces'])])
     for mat in materials.values():mesh.materials.append(mat)
-    for polygon,face in zip(mesh.polygons,faces):
-        role=face_role(name,part['role'],face,polygon);polygon.material_index=role_index[role];color_counts[role]+=1
+    for polygon,face,source_face in zip(mesh.polygons,faces,group['faces']):
+        role=face_role(name,part['role'],face,polygon,source_face);polygon.material_index=role_index[role];color_counts[role]+=1
     hidden='archive_reason' in part;obj.hide_render=hidden;obj.hide_set(hidden)
     if hidden:obj['archive_reason']=part['archive_reason']
     else:
         visible.append(obj)
-        if name in ('fuse','wing_l','wing_r'):baked_curves(obj)
     report.append(dict(id=group['id'],object=name,source_faces=len(faces),vertices=len(coords),archived=hidden,reason=part.get('archive_reason'),coordinates_topology_uv_checked=True))
     if len(report)%50==0:print('B52 imported',len(report),'groups',flush=True)
 
 def upper_joints(obj):
     """Trace actual long upper-skin boundaries/creases, never triangle tessellation."""
     records={};mesh=obj.data
-    for face in mesh.polygons:
+    source_group=next(g for g in model['groups'] if g['id']==obj['source_group'])
+    skin=(set(source_group['faces']) if obj.name=='fuse' else
+        surfaces[obj.name]['skin_faces'] | surfaces[obj.name].get('vertical_fin_faces',set()))
+    for face,source_face in zip(mesh.polygons,source_group['faces']):
+        if source_face not in skin:continue
         indices=list(face.vertices)
         for a,b in zip(indices,indices[1:]+indices[:1]):
             pa,pb=mesh.vertices[a].co,mesh.vertices[b].co
-            if (pa-pb).length<.45:continue
+            if (pa-pb).length<(.45 if obj.name=='fuse' else .03):continue
             key=tuple(sorted((tuple(round(v,4) for v in pa),tuple(round(v,4) for v in pb))))
             item=records.setdefault(key,dict(points=(pa.copy(),pb.copy()),normals=[]))
             item['normals'].append(face.normal.copy())
@@ -123,14 +95,33 @@ def upper_joints(obj):
         ns=item['normals']
         if not any(n.z>.65 for n in ns):continue
         if len(ns)==1 or any(a.dot(b)<math.cos(math.radians(38)) for a in ns for b in ns):segments.append(item['points'])
+    # Remove dangling rib/triangle traces; keep closed exterior-panel networks.
+    adjacency={};degree=Counter()
+    for index,(pa,pb) in enumerate(segments):
+        for point in (pa,pb):
+            key=tuple(round(v,4) for v in point)
+            adjacency.setdefault(key,[]).append(index);degree[key]+=1
+    queue=[key for key,n in degree.items() if n==1];removed=set()
+    while queue:
+        key=queue.pop()
+        for index in adjacency[key]:
+            if index in removed:continue
+            removed.add(index)
+            for point in segments[index]:
+                other=tuple(round(v,4) for v in point);degree[other]-=1
+                if degree[other]==1:queue.append(other)
+    # Fuselage hatch seams were already readable; preserve their original traces.
+    if obj.name=='fuse':removed=set()
+    segments=[points for index,points in enumerate(segments) if index not in removed]
+    diameter=style['joint_diameter_m']['fuselage' if obj.name=='fuse' else 'other']
     data=bpy.data.curves.new('Upper skin joints '+obj.name,'CURVE');data.dimensions='3D'
-    data.resolution_u=1;data.bevel_depth=.0175;data.bevel_resolution=1;data.use_fill_caps=True
+    data.resolution_u=1;data.bevel_depth=diameter/2;data.bevel_resolution=1;data.use_fill_caps=True
     for pa,pb in segments:
         spline=data.splines.new('POLY');spline.points.add(1)
         for point,co in zip(spline.points,(pa,pb)):point.co=(*tuple(co+Vector((0,0,.004))),1)
     line=bpy.data.objects.new('DETAIL joints '+obj.name,data);active.objects.link(line);line.parent=obj
     data.materials.append(materials['joint'])
-    return dict(object=obj.name,segments=len(segments),diameter_m=.035,minimum_edge_m=.45,dihedral_degrees=38)
+    return dict(object=obj.name,segments=len(segments),diameter_m=diameter,minimum_edge_m=.45 if obj.name=='fuse' else .03,dihedral_degrees=38,dangling_segments_removed=len(removed),source='Original fuselage hatch seams' if obj.name=='fuse' else 'Exterior skin components only; dangling traces pruned')
 
 joints=[upper_joints(obj) for obj in visible if obj.name in ('fuse','wing_l','wing_r','tail','stab1','stab2','flap_l','flap_r','flap1_l','flap1_r','elevator0','elevator1')]
 points=[v.co for obj in visible for v in obj.data.vertices]
@@ -164,7 +155,7 @@ result=dict(passed=True,source_sha256=style['source_sha256'],source_groups=len(r
     nominal_length_m=48.5,nominal_wingspan_m=56.4,reference_url=style['reference_url'],
     ortho_scale=ortho,camera_center=list(center),delivery_resolution=size,draw_size_tiles=[draw_size,draw_size],
     tiles_per_meter=tiles_per_meter,pixels_per_tile=density,outline_pixels=style['outline_pixels'],
-    palette_face_counts=dict(color_counts),objects=report,panel_joints=joints,lighting='Fixed emission only; broad baked vertex colors on body and nacelles; no lights/AO/shadows/PBR',
+    palette_face_counts=dict(color_counts),objects=report,panel_joints=joints,lighting='Constant RGB emission by whole source skin component; no curvature gradient, lights, AO, shadows or PBR',
     blueprint_validated=False,in_game_tested=False,game_definition_added=False,articulation='Original separate control meshes retained; no animation added')
 (OUT/'model_validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
 print('B52_MODEL_PASS',len(report),'groups;',len(model['faces']),'faces;',size,'px',flush=True)

@@ -34,12 +34,13 @@ style = dict(source_sha256=profile['sources']['obj']['sha256'], master_resolutio
     outline_pixels=12, transparent_margin_pixels=20,
     nominal_wingspan_m=56.4, nominal_length_m=48.5,
     reference_url='https://www.afgsc.af.mil/About/Fact-Sheets/Article/630716/b-52-stratofortress/',
-    palette=dict(body=[160,169,174], wing=[151,161,168], control=[127,139,148],
-        tail=[151,161,168], radome=[110,120,127], glass=[53,78,88],
+    palette=dict(body=[160,169,174], wing=[145,155,162], control=[127,139,148],
+        vertical_tail=[183,191,196], horizontal_tail=[132,143,151], radome=[110,120,127], glass=[53,78,88],
         engine=[141,152,160], engine_lip=[176,184,188], engine_inside=[65,75,82],
         exhaust=[91,103,112], mechanism=[103,114,122], rubber=[54,61,66],
         interior=[85,95,103], joint=[88,101,110]),
-    paint='Fixed emission; flat aircraft panels and broad baked vertex colors on fuselage/nacelles; no source PBR',
+    paint='Constant RGB emission on whole source components; flat fuselage/nacelles, darker wings/horizontal tail, brighter vertical tail',
+    joint_diameter_m=dict(fuselage=.0525,other=.035),
     source_geometry='All source groups and UVs retained; archive_reason controls visibility only')
 write(ROOT/'style.json', style)
 # Contiguous face ranges retain the stable source mapping without repeating 868k integers.

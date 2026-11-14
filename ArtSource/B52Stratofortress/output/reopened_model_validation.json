@@ -7,6 +7,9 @@
   "coordinates_topology_uv_exact_float32": true,
   "visibility_and_parenting_checked": true,
   "only_fixed_emission_nodes": true,
+  "constant_surface_paint": true,
+  "requested_tail_wing_brightness_checked": true,
+  "fuselage_joint_diameter_m": 0.0525,
   "source_mesh_modifiers": 0,
   "lights": 0,
   "objects": [
