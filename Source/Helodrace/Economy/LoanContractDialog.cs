@@ -6,22 +6,18 @@ using Rect = Waylith.Math.Rect;
 using Vector2 = System.Numerics.Vector2;
 using Color = Waylith.Math.Color;
 using Verse;
+using static Helodrace.ContractPaper;
 
 namespace Helodrace.Economy
 {
-    // The whole window is drawn as the company's printed loan form: letterhead,
-    // party table, numbered articles, collateral schedule, signature block and a
-    // detachable repayment slip once the agreement has been signed.
+    // The window is the company's printed loan form itself, with no window frame:
+    // letterhead, party table, numbered articles, collateral schedule, signature
+    // block and a detachable repayment slip once the agreement has been signed.
     public sealed class Dialog_LoanContract : Window
     {
-        private static readonly Color Paper = new Color(0.955f, 0.937f, 0.882f);
-        private static readonly Color Shade = new Color(0.895f, 0.866f, 0.792f);
-        private static readonly Color Ink = new Color(0.13f, 0.12f, 0.11f);
-        private static readonly Color Faded = new Color(0.42f, 0.39f, 0.34f);
-        private static readonly Color Rule = new Color(0.30f, 0.27f, 0.23f);
-        private static readonly Color SealRed = new Color(0.72f, 0.13f, 0.10f);
-        private static readonly Color StampBlue = new Color(0.16f, 0.27f, 0.55f);
-        private const float PageMargin = 44f;
+        private const float Border = 20f;
+        private const float PageMargin = 24f;
+        private const float ScreenGap = 40f;
         private const float LabelColumn = 0.38f;
 
         private readonly Pawn actor;
@@ -32,8 +28,9 @@ namespace Helodrace.Economy
         private int repayment;
         private string amountBuffer = "100", daysBuffer = "15", repaymentBuffer;
         private Vector2 scroll;
-        private float pageHeight = 1200f;
-        public override UnityEngine.Vector2 InitialSize => (new Vector2(760f, Mathf.Min(1000f, UI.screenHeight - 60f))).ToGame();
+        private float pageHeight = 1100f;
+        public override UnityEngine.Vector2 InitialSize => (new Vector2(720f, Mathf.Min(1100f, UI.screenHeight - ScreenGap))).ToGame();
+        protected override float Margin => 0f;
 
         public Dialog_LoanContract(Pawn actor, CompTelegraphTable terminal)
         {
@@ -45,28 +42,39 @@ namespace Helodrace.Economy
             forcePause = true;
             absorbInputAroundWindow = true;
             closeOnClickedOutside = false;
-            doCloseX = true;
+            doCloseX = false;
+            doWindowBackground = false;
+            draggable = true;
         }
 
         public override void DoWindowContents(UnityEngine.Rect gameRect)
         {
-            Rect inRect = gameRect.ToNative();
-            Rect viewport = new Rect(inRect.x, inRect.y, inRect.width, inRect.height - 48f);
-            Rect paper = new Rect(0f, 0f, viewport.width - 18f, Mathf.Max(viewport.height, pageHeight));
+            Rect sheet = gameRect.ToNative();
+            Sheet(sheet);
+            Rect viewport = UiMath.Inset(sheet, Border);
+            bool scrolls = pageHeight > viewport.height + 0.5f;
+            Rect page = new Rect(0f, 0f, viewport.width - (scrolls ? 16f : 0f), Mathf.Max(viewport.height, pageHeight));
             UnityEngine.Vector2 gameScroll = scroll.ToGame();
-            Widgets.BeginScrollView(viewport.ToGame(), ref gameScroll, paper.ToGame());
+            Widgets.BeginScrollView(viewport.ToGame(), ref gameScroll, page.ToGame(), scrolls);
             scroll = gameScroll.ToNative();
-            Widgets.DrawBoxSolid(paper.ToGame(), Paper.ToGame());
-            Outline(UiMath.Inset(paper, 12f), 2f, Rule);
-            Outline(UiMath.Inset(paper, 17f), 1f, Rule);
-            float end = DrawDocument(new Rect(PageMargin, PageMargin, paper.width - PageMargin * 2f, 0f));
+            float end = DrawDocument(new Rect(PageMargin, PageMargin, page.width - PageMargin * 2f, 0f));
             pageHeight = end + PageMargin;
             GUI.color = Color.white.ToGame();
             GUI.enabled = true;
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
             Widgets.EndScrollView();
-            if (Widgets.ButtonText((new Rect(inRect.xMax - 140f, inRect.yMax - 38f, 140f, 38f)).ToGame(), "CloseButton".Translate())) Close();
+            if (CloseMark(sheet)) Close();
+            FitToPage();
+        }
+
+        // The sheet grows to the document's height, scrolling only when the screen is shorter.
+        private void FitToPage()
+        {
+            float height = Mathf.Min(pageHeight + Border * 2f, UI.screenHeight - ScreenGap);
+            if (Mathf.Abs(windowRect.height - height) < 0.5f) return;
+            windowRect.height = height;
+            windowRect.y = Mathf.Clamp(windowRect.y, 0f, Mathf.Max(0f, UI.screenHeight - height));
         }
 
         private float DrawDocument(Rect page)
@@ -171,20 +179,8 @@ namespace Helodrace.Economy
             float line = y + 72f;
             Text.Font = GameFont.Small;
             Label(new Rect(x, line - 26f, half - 70f, 24f), lender?.Name ?? "?", Ink);
-            Rect seal = new Rect(x + half - 60f, line - 52f, 56f, 56f);
-            if (contract == null)
-            {
-                Outline(seal, 1f, Faded);
-                Text.Font = GameFont.Tiny;
-                Label(seal, "HD_Loan_SealBlank".Translate(), Faded, TextAnchor.MiddleCenter);
-            }
-            else
-            {
-                Outline(seal, 2f, SealRed);
-                Outline(UiMath.Inset(seal, 4f), 1f, SealRed);
-                Text.Font = GameFont.Tiny;
-                Label(UiMath.Inset(seal, 5f), "HD_Loan_Seal".Translate(), SealRed, TextAnchor.MiddleCenter);
-            }
+            Seal(new Rect(x + half - 60f, line - 52f, 56f, 56f),
+                contract == null ? null : "HD_Loan_Seal".Translate().ToString(), "HD_Loan_SealBlank".Translate());
             Solid(x, line, half, 1f, Rule);
             Solid(right, line, half, 1f, Rule);
             Text.Font = GameFont.Tiny;
@@ -218,7 +214,7 @@ namespace Helodrace.Economy
         private float RepaymentSlip(float x, float y, float w, Faction lender, GameComponent_Loans loans)
         {
             LoanAccount account = contract.Account;
-            for (float dash = x - 20f; dash < x + w + 20f; dash += 12f) Solid(dash, y, 6f, 1f, Faded);
+            Dashed(x - 20f, y, w + 40f, Faded);
             y += 16f;
             Text.Font = GameFont.Medium;
             Label(new Rect(x, y, w, 32f), "HD_Loan_SlipTitle".Translate(), Ink, TextAnchor.UpperCenter);
@@ -352,34 +348,6 @@ namespace Helodrace.Economy
             Label(new Rect(x + w - valueWidth, y + 4f, valueWidth, h), value, Ink, TextAnchor.UpperRight);
             Solid(x, y + h + 3f, w, 1f, Faded);
             return y + h + 12f;
-        }
-
-        private static void Stamp(Rect rect, string text, Color color)
-        {
-            Outline(rect, 2f, color);
-            Outline(UiMath.Inset(rect, 4f), 1f, color);
-            Text.Font = GameFont.Small;
-            Label(rect, text, color, TextAnchor.MiddleCenter);
-        }
-
-        private static void Label(Rect rect, string text, Color color, TextAnchor anchor = TextAnchor.UpperLeft)
-        {
-            GUI.color = color.ToGame();
-            Text.Anchor = anchor;
-            Widgets.Label(rect.ToGame(), text);
-            Text.Anchor = TextAnchor.UpperLeft;
-            GUI.color = Color.white.ToGame();
-        }
-
-        private static void Solid(float x, float y, float width, float height, Color color)
-            => Widgets.DrawBoxSolid((new Rect(x, y, width, height)).ToGame(), color.ToGame());
-
-        private static void Outline(Rect rect, float thickness, Color color)
-        {
-            Solid(rect.x, rect.y, rect.width, thickness, color);
-            Solid(rect.x, rect.yMax - thickness, rect.width, thickness, color);
-            Solid(rect.x, rect.y, thickness, rect.height, color);
-            Solid(rect.xMax - thickness, rect.y, thickness, rect.height, color);
         }
     }
 }

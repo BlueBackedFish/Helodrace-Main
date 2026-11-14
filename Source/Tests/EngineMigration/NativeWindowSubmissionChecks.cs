@@ -37,7 +37,7 @@ namespace Helodrace.Tests
         private static bool clicked;
         private static string popupSelection;
         private static int popupFrames;
-        private static int components, frames, widgets, scrollCalls, helperCases, animations, drafts, editors, casFrames, supportFrames, ammoFrames;
+        private static int components, frames, widgets, scrollCalls, helperCases, animations, editors, casFrames, supportFrames, ammoFrames;
         private static float maximumError;
         private static readonly Dictionary<string, float> differences = new Dictionary<string, float>();
         private static object Get(object v, string name) => v.GetType().GetField(name, All).GetValue(v);
@@ -194,15 +194,6 @@ namespace Helodrace.Tests
                     a.GetType().GetProperty("SelectedCompany", All).SetValue(a, company); e.GetType().GetProperty("SelectedCompany", All).SetValue(e, company);
                     Frame(() => Call(a, "DrawCompanyPage", rect, terminal), () => Call(e, "DrawCompanyPage", rect, terminal)); State(a, e);
                 }
-                foreach (string kind in new[] { "PB", "FB", "COP", "FOB" })
-                    foreach (string cost in new[] { "FFP", "CostReimbursement" })
-                        foreach (string duration in new[] { "Days30", "Days60", "Days120", "Days240" })
-                            foreach (float available in new[] { 0f, 100000f })
-                            {
-                                credit = available;
-                                foreach (object v in new object[] { a, e }) { EnumField(v, "selectedForwardBaseKind", kind); EnumField(v, "selectedContractCostKind", cost); EnumField(v, "selectedContractDuration", duration); Call(v, "ApplySelectedServiceFlags", Enumerable.Repeat(true, 13).ToArray()); }
-                                Frame(() => Call(a, "DrawA4StandaloneForwardBaseContract", rect), () => Call(e, "DrawA4StandaloneForwardBaseContract", rect)); State(a, e); drafts++;
-                            }
                 credit = 100000;
                 var ae = (Window)Nested(a, "ForwardBaseServiceEditor", a); var ee = (Window)Nested(e, "ForwardBaseServiceEditor", e);
                 foreach (int mode in new[] { 1, 0, 2 })
@@ -226,9 +217,6 @@ namespace Helodrace.Tests
                     popupSelection = null; popupFrames++;
                 }
                 foreach (int value in ((IDictionary)Get(a, "ffpServiceUnitCounts")).Values) if (value < 1 || value > 999999) throw new InvalidOperationException("Service unit input escaped its production clamp.");
-                var viewerA = (Window)Nested(a, "ForwardBaseContractViewer", null, "A controlled contract record\nwith multiple lines.");
-                var viewerE = (Window)Nested(e, "ForwardBaseContractViewer", null, "A controlled contract record\nwith multiple lines.");
-                Frame(() => viewerA.DoWindowContents(rect), () => viewerE.DoWindowContents(rect));
             }
             foreach (double time in new[] { 100d, 100.001d, 100.125d, 100.3d, 100.5999d, 100.6d, 101d })
             {
@@ -303,12 +291,12 @@ namespace Helodrace.Tests
                 if (Waylith.Time.RealtimeSinceStartupAsDouble != 100) throw new InvalidOperationException("Controlled UI clock did not bind.");
                 Helpers(); Telegraph(table, pawn); Support(map, pawn);
                 check(helperCases > 0, "native rectangle inset and 2D interpolation match actual 1.7 arithmetic including negative extents and clamp boundaries");
-                check(drafts == 192 && editors == 36 && popupFrames == 9, "current A4 contract variants, live popup callbacks and service-editor layout/selection/unit clamps match frozen windows");
+                check(editors == 36 && popupFrames == 9, "live contract popup callbacks and service-editor layout/selection/unit clamps match frozen windows");
                 check(animations == 7 && scrollCalls > 0, "native window sizes, entrance animation and by-ref scroll state match frozen UI contracts");
                 check(casFrames == 12 && ammoFrames == 9 && supportFrames == 3, "CAS/loadout/playtime palette and forward-base/ammunition window submission geometry match frozen implementations");
             }
             finally { active = false; trace = null; h.UnpatchAll(h.Id); pawn.Destroy(); table.Destroy(); terminal = null; }
-            File.WriteAllText(Path.Combine(output, "native-telegraph-ui.json"), JsonSerializer.Serialize(new { Frames = frames, WidgetSubmissions = widgets, ScrollObservationsBoth = scrollCalls, HelperCases = helperCases, ContractDraftFrames = drafts, ServiceEditorFrames = editors, PopupFrames = popupFrames, EntranceCases = animations, CasFrames = casFrames, SupportFrames = supportFrames, AmmoFrames = ammoFrames, Components = components, MaximumFloatError = maximumError, NonzeroDifferences = differences, Baseline = "6474bd48", ControlledTextMetrics = true }, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(Path.Combine(output, "native-telegraph-ui.json"), JsonSerializer.Serialize(new { Frames = frames, WidgetSubmissions = widgets, ScrollObservationsBoth = scrollCalls, HelperCases = helperCases, ServiceEditorFrames = editors, PopupFrames = popupFrames, EntranceCases = animations, CasFrames = casFrames, SupportFrames = supportFrames, AmmoFrames = ammoFrames, Components = components, MaximumFloatError = maximumError, NonzeroDifferences = differences, Baseline = "6474bd48", ControlledTextMetrics = true }, new JsonSerializerOptions { WriteIndented = true }));
         }
     }
 }

@@ -543,11 +543,10 @@ namespace Helodrace
             EnsureForwardBaseSelectionCredit(credit);
 
             Rect paper = forwardBaseDocumentSurface.Begin(inRect);
-            Widgets.DrawBoxSolid(paper.ToGame(), Color.white.ToGame());
-            Widgets.DrawBox(paper.ToGame());
-            Rect content = UiMath.Inset(paper, 22f);
+            ContractPaper.Sheet(paper);
+            Rect content = UiMath.Inset(paper, 34f);
             float y = content.y;
-            GUI.color = Color.black.ToGame();
+            GUI.color = ContractPaper.Ink.ToGame();
             Text.Anchor = TextAnchor.UpperLeft;
 
             Texture2D logo = SelectedProviderLogo();
@@ -555,21 +554,24 @@ namespace Helodrace
             {
                 GUI.color = Color.white.ToGame();
                 Widgets.DrawTextureFitted((new Rect(content.x, y, 88f, 88f)).ToGame(), logo, 0.9f);
-                GUI.color = Color.black.ToGame();
+                GUI.color = ContractPaper.Ink.ToGame();
             }
 
             Text.Font = GameFont.Medium;
             Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), ProviderCompanyName());
             Text.Font = GameFont.Small;
-            GUI.color = (new Color(0.12f, 0.12f, 0.12f)).ToGame();
+            GUI.color = ContractPaper.Faded.ToGame();
             Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "EXPEDITIONARY LOGISTICS DIVISION");
             Widgets.Label((new Rect(content.x + 106f, y + 61f, content.width - 260f, 22f)).ToGame(), "Official provider document");
+            Text.Anchor = TextAnchor.UpperRight;
             Widgets.Label((new Rect(content.xMax - 150f, y + 8f, 150f, 22f)).ToGame(), "FORM FB-01");
-            Widgets.Label((new Rect(content.xMax - 150f, y + 34f, 150f, 22f)).ToGame(), "DRAFT / UNEXECUTED");
-            GUI.color = Color.black.ToGame();
+            Text.Anchor = TextAnchor.UpperLeft;
+            ContractPaper.Stamp(new Rect(content.xMax - 170f, y + 36f, 170f, 38f), "DRAFT / UNEXECUTED", ContractPaper.StampBlue);
+            GUI.color = ContractPaper.Ink.ToGame();
             y += 100f;
-            Widgets.DrawLineHorizontal(content.x, y, content.width);
-            y += 18f;
+            ContractPaper.Solid(content.x, y, content.width, 2f, ContractPaper.Rule);
+            ContractPaper.Solid(content.x, y + 5f, content.width, 1f, ContractPaper.Rule);
+            y += 20f;
 
             Text.Anchor = TextAnchor.MiddleCenter;
             Text.Font = GameFont.Medium;
@@ -619,7 +621,8 @@ namespace Helodrace
 
             y = DrawContractArticleHeader(content, y, "3. SCHEDULE A - SELECTED SERVICES");
             Rect servicesRect = new Rect(content.x, y, content.width, 250f);
-            Widgets.DrawBox(servicesRect.ToGame());
+            ContractPaper.Solid(servicesRect.x, servicesRect.y, servicesRect.width, 36f, ContractPaper.Shade);
+            ContractPaper.Outline(servicesRect, 1f, ContractPaper.Rule);
             Widgets.DrawHighlightIfMouseover(servicesRect.ToGame());
             Widgets.Label((new Rect(servicesRect.x + 12f, servicesRect.y + 10f, servicesRect.width - 24f, 22f)).ToGame(), "The following services are incorporated into this agreement:");
             DrawContractServiceText(UiMath.Inset(servicesRect, 12f));
@@ -627,7 +630,7 @@ namespace Helodrace
             {
                 GUI.color = Color.white.ToGame();
                 Find.WindowStack.Add(new ForwardBaseServiceEditor(this));
-                GUI.color = Color.black.ToGame();
+                GUI.color = ContractPaper.Ink.ToGame();
             }
             y += 266f;
 
@@ -650,28 +653,25 @@ namespace Helodrace
             y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "This draft becomes effective when the contracting party authorizes construction and supplies the required primary cell.") + 10f;
             float signatureGap = 24f;
             float signatureWidth = (content.width - signatureGap) * 0.5f;
-            Widgets.DrawLineHorizontal(content.x, y, signatureWidth);
-            Widgets.DrawLineHorizontal(content.x + signatureWidth + signatureGap, y, signatureWidth);
-            Widgets.Label((new Rect(content.x, y + 8f, signatureWidth, 22f)).ToGame(), "AUTHORIZED PROVIDER");
-            Widgets.Label((new Rect(content.x + signatureWidth + signatureGap, y + 8f, signatureWidth, 22f)).ToGame(), "CONTRACTING PARTY");
-            Rect executeRect = new Rect(content.x + signatureWidth + signatureGap, y + 32f, signatureWidth, 36f);
+            y += 56f;
+            ContractPaper.Seal(new Rect(content.x + signatureWidth - 56f, y - 54f, 52f, 52f), null);
+            ContractPaper.Solid(content.x, y, signatureWidth, 1f, ContractPaper.Rule);
+            ContractPaper.Solid(content.x + signatureWidth + signatureGap, y, signatureWidth, 1f, ContractPaper.Rule);
+            GUI.color = ContractPaper.Faded.ToGame();
+            Widgets.Label((new Rect(content.x, y + 6f, signatureWidth, 22f)).ToGame(), "AUTHORIZED PROVIDER");
+            Widgets.Label((new Rect(content.x + signatureWidth + signatureGap, y + 6f, signatureWidth, 22f)).ToGame(), "CONTRACTING PARTY");
+            GUI.color = ContractPaper.Ink.ToGame();
+            // The execute button sits on the contracting party's signature line.
+            Rect executeRect = new Rect(content.x + signatureWidth + signatureGap, y - 40f, signatureWidth, 36f);
             GUI.color = Color.white.ToGame();
             if (Widgets.ButtonText(executeRect.ToGame(), "CONCLUDE CONTRACT"))
             {
                 TryStartForwardBaseConstructionContract(credit, distance);
             }
-            GUI.color = Color.black.ToGame();
+            GUI.color = ContractPaper.Ink.ToGame();
             forwardBaseDocumentSurface.End();
 
-            Rect closeRect = new Rect(inRect.xMax - 34f, inRect.y + 2f, 30f, 30f);
-            Widgets.DrawHighlightIfMouseover(closeRect.ToGame());
-            GUI.color = Color.black.ToGame();
-            Text.Font = GameFont.Medium;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(closeRect.ToGame(), "×");
-            Text.Anchor = TextAnchor.UpperLeft;
-            Text.Font = GameFont.Small;
-            if (Widgets.ButtonInvisible(closeRect.ToGame()))
+            if (ContractPaper.CloseMark(paper))
             {
                 Close();
             }
@@ -680,21 +680,22 @@ namespace Helodrace
 
         private static float DrawContractArticleHeader(Rect content, float y, string title)
         {
-            GUI.color = (new Color(0.1f, 0.1f, 0.1f)).ToGame();
+            GUI.color = ContractPaper.Ink.ToGame();
             Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), title);
-            GUI.color = Color.black.ToGame();
-            Widgets.DrawLineHorizontal(content.x, y + 24f, content.width);
+            ContractPaper.Solid(content.x, y + 24f, content.width, 1f, ContractPaper.Rule);
             return y + 28f;
         }
 
+        // A printed caption and a dashed fill-in blank; the whole row is the click target.
         private bool DrawContractEditableRow(Rect rect, string caption, string value)
         {
             Widgets.DrawHighlightIfMouseover(rect.ToGame());
-            GUI.color = (new Color(0.1f, 0.1f, 0.1f)).ToGame();
+            GUI.color = ContractPaper.Faded.ToGame();
             Widgets.Label((new Rect(rect.x + 8f, rect.y + 6f, 154f, rect.height - 12f)).ToGame(), caption);
-            GUI.color = Color.black.ToGame();
+            GUI.color = ContractPaper.Ink.ToGame();
             Widgets.Label((new Rect(rect.x + 164f, rect.y + 6f, rect.width - 172f, rect.height - 12f)).ToGame(), value);
-            GUI.color = Color.black.ToGame();
+            ContractPaper.Dashed(rect.x + 164f, rect.yMax - 3f, rect.width - 172f, ContractPaper.Faded);
+            GUI.color = ContractPaper.Ink.ToGame();
             return Widgets.ButtonInvisible(rect.ToGame());
         }
 
@@ -706,7 +707,7 @@ namespace Helodrace
         private static float DrawContractParagraph(Rect rect, string text)
         {
             float height = Mathf.Max(22f, Text.CalcHeight(text, rect.width));
-            GUI.color = Color.black.ToGame();
+            GUI.color = ContractPaper.Ink.ToGame();
             Widgets.Label((new Rect(rect.x, rect.y, rect.width, height)).ToGame(), text);
             return height;
         }
@@ -725,9 +726,9 @@ namespace Helodrace
             DrawContractServiceGroup(rightColumn, ref rightY, ForwardBaseServiceType.Logistics, LogisticsServices);
             if (leftY <= leftColumn.y + 26f && rightY <= rightColumn.y + 26f)
             {
-                GUI.color = (new Color(0.16f, 0.16f, 0.16f)).ToGame();
+                GUI.color = ContractPaper.Faded.ToGame();
                 Widgets.Label((new Rect(rect.x, rect.y + 26f, rect.width, 22f)).ToGame(), "- " + "HD_TelegraphTable_ForwardBase_Service_None".Translate());
-                GUI.color = Color.black.ToGame();
+                GUI.color = ContractPaper.Ink.ToGame();
             }
         }
 
@@ -748,9 +749,9 @@ namespace Helodrace
                 return;
             }
 
-            GUI.color = (new Color(0.12f, 0.12f, 0.12f)).ToGame();
+            GUI.color = ContractPaper.Faded.ToGame();
             Widgets.Label((new Rect(rect.x, y, rect.width, 20f)).ToGame(), ForwardBaseServiceTypeLabel(type).ToUpperInvariant());
-            GUI.color = Color.black.ToGame();
+            GUI.color = ContractPaper.Ink.ToGame();
             y += 20f;
             for (int i = 0; i < services.Length; i++)
             {
@@ -1593,26 +1594,24 @@ namespace Helodrace
             public override void DoWindowContents(UnityEngine.Rect gameRect)
             {
                 Rect inRect = gameRect.ToNative();
-                Widgets.DrawBoxSolid(inRect.ToGame(), Color.white.ToGame());
                 float pageWidth = 740f;
                 float pageHeight = pageWidth * (297f / 210f);
                 float noteWidth = 120f;
-                float noteGap = 14f;
-                float compositionWidth = pageWidth + noteGap + noteWidth;
+                float noteOverlap = 26f;
+                float compositionWidth = pageWidth + noteWidth - noteOverlap;
                 Rect paper = new Rect((inRect.width - compositionWidth) * 0.5f, 14f, pageWidth, pageHeight);
-                Widgets.DrawBoxSolid(paper.ToGame(), Color.white.ToGame());
-                Widgets.DrawBox(paper.ToGame());
-                Rect content = UiMath.Inset(paper, 22f);
+                ContractPaper.Sheet(paper);
+                Rect content = UiMath.Inset(paper, 34f);
                 Faction faction = contract?.Faction;
                 float y = content.y;
 
-                GUI.color = Color.black.ToGame();
+                GUI.color = ContractPaper.Ink.ToGame();
                 Texture2D logo = ContentFinder<Texture2D>.Get("Icons/HD_POSC", false);
                 if (logo != null)
                 {
                     GUI.color = Color.white.ToGame();
                     Widgets.DrawTextureFitted((new Rect(content.x, y, 88f, 88f)).ToGame(), logo, 0.9f);
-                    GUI.color = Color.black.ToGame();
+                    GUI.color = ContractPaper.Ink.ToGame();
                 }
 
                 Text.Font = GameFont.Medium;
@@ -1623,8 +1622,9 @@ namespace Helodrace
                 Widgets.Label((new Rect(content.xMax - 170f, y + 8f, 170f, 22f)).ToGame(), "CONTRACT RECORD");
                 Widgets.Label((new Rect(content.xMax - 170f, y + 34f, 170f, 22f)).ToGame(), contract?.LabelCap ?? "Unknown contract");
                 y += 100f;
-                Widgets.DrawLineHorizontal(content.x, y, content.width);
-                y += 18f;
+                ContractPaper.Solid(content.x, y, content.width, 2f, ContractPaper.Rule);
+                ContractPaper.Solid(content.x, y + 5f, content.width, 1f, ContractPaper.Rule);
+                y += 20f;
 
                 Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "PROVIDER");
                 y += 24f;
@@ -1638,13 +1638,14 @@ namespace Helodrace
                 y += 18f;
                 Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "CONTRACT TERMS");
                 y += 30f;
-                GUI.color = Color.black.ToGame();
+                GUI.color = ContractPaper.Ink.ToGame();
                 float infoHeight = Mathf.Max(22f, Text.CalcHeight(contractInfo, content.width));
                 Rect termsRect = new Rect(content.x, y, content.width, infoHeight + 16f);
-                Widgets.DrawBox(termsRect.ToGame());
+                ContractPaper.Outline(termsRect, 1f, ContractPaper.Rule);
                 Widgets.Label((UiMath.Inset(termsRect, 8f)).ToGame(), contractInfo);
 
-                Rect noteRect = new Rect(paper.xMax + noteGap, paper.y + 176f, noteWidth, 126f);
+                // The note is stuck over the sheet's right edge rather than floating beside it.
+                Rect noteRect = new Rect(paper.xMax - noteOverlap, paper.y + 176f, noteWidth, 126f);
                 Widgets.DrawBoxSolid(noteRect.ToGame(), (new Color(1f, 0.93f, 0.45f)).ToGame());
                 Widgets.DrawBox(noteRect.ToGame());
                 Text.Font = GameFont.Medium;
@@ -1653,14 +1654,7 @@ namespace Helodrace
                 Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 42f, noteRect.width - 20f, 22f)).ToGame(), "TIME REMAINING");
                 Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 68f, noteRect.width - 20f, 42f)).ToGame(), RemainingContractTime());
 
-                Rect closeRect = new Rect(inRect.xMax - 34f, inRect.y + 2f, 30f, 30f);
-                Widgets.DrawHighlightIfMouseover(closeRect.ToGame());
-                Text.Font = GameFont.Medium;
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(closeRect.ToGame(), "×");
-                Text.Anchor = TextAnchor.UpperLeft;
-                Text.Font = GameFont.Small;
-                if (Widgets.ButtonInvisible(closeRect.ToGame()))
+                if (ContractPaper.CloseMark(paper))
                 {
                     Close();
                 }
@@ -1692,7 +1686,6 @@ namespace Helodrace
         {
             public Rect Begin(Rect windowRect)
             {
-                Widgets.DrawBoxSolid(windowRect.ToGame(), Color.white.ToGame());
                 float pageWidth = Mathf.Min(740f, windowRect.width - 28f);
                 float pageHeight = pageWidth * (297f / 210f);
                 return new Rect((windowRect.width - pageWidth) * 0.5f, 14f, pageWidth, pageHeight);

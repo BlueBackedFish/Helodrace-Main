@@ -189,3 +189,7 @@ TryConsumeServiceUse / TryConsumeAmmunitionSupport
 
 - `Languages/English/Keyed/TelegraphTable.xml`
 - `Languages/Korean (한국어)/Keyed/TelegraphTable.xml`
+
+## 계약서 화면
+
+전진기지 계약 초안(서식 FB-01)과 체결 계약 기록은 대출 계약서와 같은 `ContractPaper` 용지를 쓴다. 미색 종이에 이중 괘선을 두르고 창 바탕을 칠하지 않는다. 서두 아래는 이중선으로 나눈다. 초안 표시는 파란 고무인으로 찍는다. 클릭으로 고치는 항목은 흐린 제목과 점선 기입란으로 그린다. 서비스 별표 상단은 음영 처리하고 공급자 서명란에는 빈 날인 칸을 둔다. 계약 체결 버튼은 계약 당사자 서명선 위에 있다. 닫기 ×는 종이 우상단 여백에 있다. 기록 화면의 남은 기간 메모지는 종이 오른쪽 가장자리에 겹쳐 붙인다.
