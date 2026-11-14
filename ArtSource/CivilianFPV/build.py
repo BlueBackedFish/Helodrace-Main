@@ -24,14 +24,14 @@ scene.render.fps = 24
 scene.frame_end = 25
 
 PALETTE = {
-    'carbon_top': [83, 91, 99], 'carbon_edge': [43, 49, 56],
-    'deck_top': [130, 141, 149], 'deck_edge': [79, 89, 98],
-    'motor_side': [70, 78, 86], 'motor_cap': [153, 162, 170],
-    'teal_top': [76, 181, 173], 'teal_edge': [39, 112, 114],
-    'battery_top': [225, 158, 85], 'battery_edge': [166, 108, 64],
-    'rubber': [35, 40, 46], 'lens': [33, 69, 83],
-    'lens_inner': [19, 30, 39], 'lens_glint': [126, 186, 196],
-    'plug': [207, 183, 93], 'wire_red': [152, 77, 63],
+    'carbon_top': [72, 75, 78], 'carbon_edge': [43, 45, 48],
+    'deck_top': [119, 122, 125], 'deck_edge': [74, 77, 80],
+    'motor_side': [65, 68, 71], 'motor_cap': [133, 136, 139],
+    'polymer_top': [62, 65, 68], 'polymer_edge': [37, 40, 43],
+    'battery_top': [101, 104, 106], 'battery_edge': [72, 75, 77],
+    'rubber': [29, 31, 33], 'lens': [39, 52, 58],
+    'lens_inner': [19, 25, 29], 'lens_glint': [109, 128, 135],
+    'plug': [160, 143, 87], 'wire_red': [118, 65, 59],
 }
 M = {key: material(key, rgb) for key, rgb in PALETTE.items()}
 root = bpy.data.objects.new('CivilianFPV_1x1', None)
@@ -67,8 +67,8 @@ def prism(name, xy, z, thickness, parent):
     faces += [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
-    mesh.materials.append(M['teal_edge'])
-    mesh.materials.append(M['teal_top'])
+    mesh.materials.append(M['polymer_edge'])
+    mesh.materials.append(M['polymer_top'])
     mesh.polygons[1].material_index = 1
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
@@ -82,7 +82,7 @@ block('Lower_carbon_plate', (0, 0, 0.065), (0.23, 0.40, 0.022))
 block('Upper_equipment_deck', (0, 0.005, 0.119), (0.225, 0.35, 0.018), 'deck_top', 'deck_edge')
 for x in (-0.085, 0.085):
     for y in (-0.125, 0.125):
-        tube('Deck_standoff', (x, y, 0.073), (x, y, 0.112), 0.013, 'teal_edge', 'teal_top', 12)
+        tube('Deck_standoff', (x, y, 0.073), (x, y, 0.112), 0.013, 'polymer_edge', 'polymer_top', 12)
         tube('Deck_fastener', (x, y, 0.129), (x, y, 0.133), 0.010, 'motor_side', 'motor_cap', 12)
 
 rotors = []
@@ -134,7 +134,7 @@ block('Battery_connector', (.090, .172, .130), (.030, .034, .024), 'plug', 'batt
 
 # Forward-facing FPV camera: suspended between two front mounting cheeks.
 for x in (-.074, .074):
-    block('Camera_mount_cheek', (x, -.174, .125), (.025, .096, .085), 'teal_top', 'teal_edge')
+    block('Camera_mount_cheek', (x, -.174, .125), (.025, .096, .085), 'polymer_top', 'polymer_edge')
 block('FPV_camera_housing', (0, -.195, .128), (.116, .083, .075), 'deck_top', 'deck_edge', .012)
 tube('Camera_lens_bezel', (0, -.231, .132), (0, -.255, .132), .038, 'rubber', 'motor_side')
 tube('Camera_optical_glass', (0, -.255, .132), (0, -.258, .132), .028, 'lens', 'lens')
@@ -144,7 +144,7 @@ tube('Camera_fixed_glass_mark', (-.012, -.260, .146), (-.012, -.261, .146), .005
 # Short rear video antenna and receiver: no weapon or payload mounting hardware.
 block('Video_transmitter', (0, .175, .109), (.083, .070, .035), 'deck_top', 'deck_edge')
 tube('Antenna_stem', (0, .190, .124), (0, .250, .258), .009, 'rubber', segments=12)
-tube('Antenna_cap', (0, .250, .247), (0, .250, .276), .026, 'teal_edge', 'teal_top', 16)
+tube('Antenna_cap', (0, .250, .247), (0, .250, .276), .026, 'polymer_edge', 'polymer_top', 16)
 scene.frame_set(1)
 bpy.context.view_layer.update()
 

@@ -5,6 +5,10 @@ map cell. Four motor centers at `(±0.295, ±0.295)` and rotor radius `0.205` gi
 exact **1 × 1 swept footprint**, including all rotor positions. Height: 0.276.
 Forward: **−Y**, up: **+Z**, ground at Z=0; root pivot at the footprint center.
 
+Material colors use dark carbon gray, black polymer propellers and mounts,
+graphite battery wrap and neutral metal fittings. Muted color remains only on
+the small power connector, lead and optical glass.
+
 - `output/civilian_fpv.blend`: editable parts, cameras and four rotor pivots.
 - `output/civilian_fpv.glb`: exchange model with unlit materials and rotor animation.
 - `output/256`, `output/512`: transparent direction sprites, top and two inspection views.
