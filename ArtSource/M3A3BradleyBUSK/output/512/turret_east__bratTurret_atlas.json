@@ -1,0 +1,198 @@
+{
+  "view": "turret_east",
+  "layer": "turret",
+  "canvas": [
+    512,
+    512
+  ],
+  "draw_order": "larger depth is farther from the camera: draw in descending depth",
+  "segments": [
+    {
+      "index": 1,
+      "parts": [
+        "g0115_brat_01"
+      ],
+      "atlas": [
+        36,
+        1,
+        20,
+        15
+      ],
+      "canvas": [
+        298,
+        241
+      ],
+      "depth": 25.854225
+    },
+    {
+      "index": 3,
+      "parts": [
+        "g0115_brat_03"
+      ],
+      "atlas": [
+        145,
+        1,
+        8,
+        7
+      ],
+      "canvas": [
+        306,
+        233
+      ],
+      "depth": 25.864513
+    },
+    {
+      "index": 5,
+      "parts": [
+        "g0115_brat_05"
+      ],
+      "atlas": [
+        154,
+        1,
+        4,
+        4
+      ],
+      "canvas": [
+        296,
+        307
+      ],
+      "depth": 25.904716
+    },
+    {
+      "index": 6,
+      "parts": [
+        "g0115_brat_06"
+      ],
+      "atlas": [
+        159,
+        1,
+        2,
+        2
+      ],
+      "canvas": [
+        295,
+        306
+      ],
+      "depth": 25.746895
+    },
+    {
+      "index": 9,
+      "parts": [
+        "g0115_brat_09"
+      ],
+      "atlas": [
+        128,
+        1,
+        16,
+        10
+      ],
+      "canvas": [
+        265,
+        314
+      ],
+      "depth": 25.724554
+    },
+    {
+      "index": 10,
+      "parts": [
+        "g0115_brat_10"
+      ],
+      "atlas": [
+        75,
+        1,
+        17,
+        14
+      ],
+      "canvas": [
+        264,
+        317
+      ],
+      "depth": 25.903587
+    },
+    {
+      "index": 11,
+      "parts": [
+        "g0115_brat_11"
+      ],
+      "atlas": [
+        93,
+        1,
+        17,
+        12
+      ],
+      "canvas": [
+        252,
+        312
+      ],
+      "depth": 25.739929
+    },
+    {
+      "index": 12,
+      "parts": [
+        "g0115_brat_12"
+      ],
+      "atlas": [
+        18,
+        1,
+        17,
+        16
+      ],
+      "canvas": [
+        252,
+        316
+      ],
+      "depth": 25.917816
+    },
+    {
+      "index": 13,
+      "parts": [
+        "g0115_brat_13"
+      ],
+      "atlas": [
+        57,
+        1,
+        17,
+        15
+      ],
+      "canvas": [
+        239,
+        320
+      ],
+      "depth": 26.037779
+    },
+    {
+      "index": 14,
+      "parts": [
+        "g0115_brat_14"
+      ],
+      "atlas": [
+        111,
+        1,
+        16,
+        11
+      ],
+      "canvas": [
+        230,
+        313
+      ],
+      "depth": 25.765526
+    },
+    {
+      "index": 15,
+      "parts": [
+        "g0115_brat_15"
+      ],
+      "atlas": [
+        1,
+        1,
+        16,
+        17
+      ],
+      "canvas": [
+        228,
+        316
+      ],
+      "depth": 25.938709
+    }
+  ]
+}

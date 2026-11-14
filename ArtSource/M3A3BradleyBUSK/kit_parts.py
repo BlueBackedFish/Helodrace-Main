@@ -17,12 +17,14 @@ CATEGORIES = {
     "bustle_bin": "BUSK III turret bustle bin (large box shells)",
     "mast": "Antenna masts and bases",
     "box_fitting": "Other turret box fittings",
+    "turret_tile": "BUSK III turret BRAT tiles (fitted only without Iron Fist)",
 }
 
 
 def classify(model, vertices, groups, components):
     """{category: [face ids]} for the kit_* groups."""
     out = {k: [] for k in CATEGORIES}
+    out["turret_tile"] = list(groups["kit_turret_era"]["faces"])
     for name in ("kit_busk_hull", "kit_busk_turret", "kit_ironfist", "kit_busk3_box"):
         group = groups[name]
         for comp in components(model, group["faces"], 1e-6):
@@ -57,14 +59,18 @@ def classify(model, vertices, groups, components):
 
 
 def tiles(model, vertices, faces, components, overlap=.01):
-    """Group BRAT tile shells into physical tiles: shells whose bounding boxes interpenetrate by
-    more than `overlap` on every axis belong together (gives the kit's 96 tiles). Ordered left side,
-    right side, then front; each front-to-back / top-to-bottom."""
+    """Group BRAT tile shells into physical tiles.
+
+    Side tiles: shells whose bounding boxes interpenetrate by more than `overlap` on every axis.
+    Front (glacis) tiles touch their row neighbours, so a shell joins another only when its centre
+    lies inside that shell's box (26 front tiles = M3 18 + M4 8). Ordered left side, right side,
+    then front; each front-to-back / top-to-bottom.
+    """
     shells = components(model, faces, 1e-6)
-    boxes = []
+    info = []
     for s in shells:
         co = vertices[[v for f in s for v in model["faces"][f]["vertices"]]]
-        boxes.append((co.min(0), co.max(0)))
+        info.append((co.min(0), co.max(0), co.mean(0)))
     parent = list(range(len(shells)))
 
     def find(i):
@@ -72,15 +78,29 @@ def tiles(model, vertices, faces, components, overlap=.01):
             parent[i] = parent[parent[i]]
             i = parent[i]
         return i
+    front = [abs(c[0]) <= 1.4 for _, _, c in info]
     for i in range(len(shells)):
         for j in range(i+1, len(shells)):
-            if np.all(np.minimum(boxes[i][1], boxes[j][1])-np.maximum(boxes[i][0], boxes[j][0]) > overlap):
+            if front[i] != front[j]:
+                continue
+            if front[i]:
+                inside = any(np.all(info[b][2] > info[a][0]+.005) and np.all(info[b][2] < info[a][1]-.005) for a, b in ((i, j), (j, i)))
+                if inside:
+                    parent[find(i)] = find(j)
+            elif np.all(np.minimum(info[i][1], info[j][1])-np.maximum(info[i][0], info[j][0]) > overlap):
                 parent[find(i)] = find(j)
     groups = {}
     for i, s in enumerate(shells):
         groups.setdefault(find(i), []).extend(s)
-    def key(t):
-        c = vertices[[v for f in t for v in model["faces"][f]["vertices"]]].mean(0)
-        side = 0 if c[0] > 1.4 else 1 if c[0] < -1.4 else 2
-        return (side, round(c[1], 1), -round(c[2], 1), c[0])
-    return sorted(groups.values(), key=key)
+    return sorted(groups.values(), key=lambda t: order_key(model, vertices, t))
+
+
+def turret_tiles(model, vertices, faces, components):
+    """Turret tiles are open quads; merging coincident positions closes each tile's box (15)."""
+    return sorted(components(model, faces, 1e-4), key=lambda t: order_key(model, vertices, t))
+
+
+def order_key(model, vertices, tile):
+    c = vertices[[v for f in tile for v in model["faces"][f]["vertices"]]].mean(0)
+    side = 0 if c[0] > 1.4 else 1 if c[0] < -1.4 else 2
+    return (side, round(c[1], 1), -round(c[2], 1), c[0])

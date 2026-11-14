@@ -33,6 +33,9 @@ KIT = [
     ("kit_ironfist", "7_M3A3_Iron_Fist__APS", 1, "turret", 0),
     ("kit_busk3_box", "6_M3A3_BUSK_III__Box", 1, "turret", 1),
 ]
+# Turret BRAT tiles BUSK III carries without Iron Fist: #6's turret armour minus what #7 keeps
+# (the commander's ring). Iron Fist launchers take their place on #7.
+DIFFERENCE = [("kit_turret_era", ("6_M3A3_BUSK_III__Brat2", 2, 1), ("7_M3A3_Iron_Fist__Brat2", 2, 0), "turret")]
 
 
 # The lineup drapes camouflage netting over the kit; it is not part of BUSK / Iron Fist.
@@ -69,15 +72,37 @@ def main():
     axes = P.read_json(WT_PROFILE)["axes"]
     # canonical = R @ raw (orthonormal); raw = R.T @ canonical
     R = np.array([P.transform(e, axes) for e in np.eye(3)]).T
-    vertices, faces = lineup_objects(lineup["path"], lineup["member"], [(k[1], k[2]) for k in KIT])
+    wanted = [(k[1], k[2]) for k in KIT] + [d[i][:2] for d in DIFFERENCE for i in (1, 2)]
+    vertices, faces = lineup_objects(lineup["path"], lineup["member"], wanted)
     step = np.array(alignment["instance_step"])
 
     text = Path(wt["path"]).read_text(encoding="utf-8", errors="replace")
     wt_vertex_count = sum(1 for line in text.splitlines() if line.startswith("v "))
     out = [text.rstrip("\n"), "", "# ---- kit grafted by ArtSource/M3A3BradleyBUSK/merge_kit.py ----"]
     offset, report = wt_vertex_count, []
-    for group, name, occurrence, frame, back in KIT:
-        polys = faces[(name, occurrence)]
+    entries = [(group, name, occurrence, frame, back, faces[(name, occurrence)]) for group, name, occurrence, frame, back in KIT]
+    for group, (name, occurrence, back), (other, other_occurrence, other_back), frame in DIFFERENCE:
+        def shells(polys, shift):
+            parent = {}
+
+            def find(v):
+                parent.setdefault(v, v)
+                while parent[v] != v:
+                    parent[v] = parent[parent[v]]
+                    v = parent[v]
+                return v
+            for f, _ in polys:
+                for v in f[1:]:
+                    parent[find(v)] = find(f[0])
+            out = {}
+            for poly in polys:
+                out.setdefault(find(poly[0][0]), []).append(poly)
+            return [(ps, (vertices[sorted({v for f, _ in ps for v in f})]+step*shift).mean(0)) for ps in out.values()]
+        kept = [c for _, c in shells(faces[(other, other_occurrence)], other_back)]
+        polys = [poly for ps, c in shells(faces[(name, occurrence)], back)
+                 if min(np.linalg.norm(c-k) for k in kept) > .03 for poly in ps]
+        entries.append((group, f"{name} minus {other}", occurrence, frame, back, polys))
+    for group, name, occurrence, frame, back, polys in entries:
         if not polys:
             raise ValueError(f"Lineup object not found: {name} #{occurrence}")
         M = np.array(alignment[frame])

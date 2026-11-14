@@ -100,7 +100,8 @@ def module_specs(profile, model, vertices, selection):
     """Module per BRAT tile / skirt panel: id, frame, outward normal (game frame), PCA box volume."""
     layers = {d["id"]: d for d in profile["damage_layers"]}
     out = []
-    for key, family in (("bratUpper", "brat"), ("bratLower", "brat"), ("skirts", "skirt")):
+    pivot = np.array(next(r for r in profile["rigs"] if r["id"] == "TURRET_YAW")["pivot"])
+    for key, family in (("bratUpper", "brat"), ("bratLower", "brat"), ("bratTurret", "brat"), ("skirts", "skirt")):
         spec = layers[key]
         groups = [[p] for p in spec["parts"]] if spec["segments"] is True else spec["segments"]
         for members in groups:
@@ -114,15 +115,20 @@ def module_specs(profile, model, vertices, selection):
                 if np.linalg.norm(n) > 0:
                     normals.append(n/np.linalg.norm(n)); areas.append(np.linalg.norm(n)/2)
             normals, areas = np.array(normals), np.array(areas)
-            # side tiles / skirts face straight out sideways, front tiles forward and up
-            outward = np.array([np.sign(centre[0]), 0, 0]) if abs(centre[0]) > 1.4 else np.array([0, -1.0, .6])
+            # side tiles / skirts face straight out sideways, front tiles forward and up,
+            # turret tiles radially out from the yaw axis
+            if key == "bratTurret":
+                outward = np.append((centre-pivot)[:2], 0)
+            else:
+                outward = np.array([np.sign(centre[0]), 0, 0]) if abs(centre[0]) > 1.4 else np.array([0, -1.0, .6])
             facing = normals @ (outward/np.linalg.norm(outward)) > .7
             n = (normals[facing]*areas[facing, None]).sum(0) if facing.any() else outward
             n /= np.linalg.norm(n)
             _, _, frame = np.linalg.svd(co-centre, full_matrices=False)
             volume = float(np.prod(np.ptp((co-centre) @ frame.T, axis=0)))
             side = "L" if centre[0] > 1.4 else "R" if centre[0] < -1.4 else "F"
-            out.append(dict(layer=key, family=family, members=members, centre=centre, side=side,
+            out.append(dict(layer=key, family=family, members=members, centre=centre, side="T" if key == "bratTurret" else side,
+                            turret=key == "bratTurret",
                             normal=[-n[0], n[2], -n[1]], volume=max(volume, 1e-4)))
     counters = {}
     for m in sorted(out, key=lambda m: (m["family"], m["side"], m["layer"], m["centre"][1], -m["centre"][2])):
@@ -178,7 +184,7 @@ def main():
             raise ValueError(f"Projection check failed for {direction}: {got} vs {want}")
     profile, model, vertices, selection = geometry()
     modules = module_specs(profile, model, vertices, selection)
-    by_segment = {(m["layer"], i+1): m for key in ("bratUpper", "bratLower", "skirts")
+    by_segment = {(m["layer"], i+1): m for key in ("bratUpper", "bratLower", "bratTurret", "skirts")
                   for i, m in enumerate([m for m in modules if m["layer"] == key])}
     draw_size = OLD_DRAW_SIZE*rest["ortho_scale"]/OLD_ORTHO
 
@@ -236,6 +242,11 @@ def main():
             turn = lambda name: Image.open(out/f"{name}.png").convert("RGBA").rotate(TURRET_ROTATION[direction])
             rel = lambda name: f"Turret/{state}/{direction}/{name}.png"
             add_layer(layers, crop(turn("turret_east"), textures, rel("base")))
+            # BUSK III turret tiles: only without Iron Fist, far to near
+            for index, (image, depth) in sorted(segment_images(out, "turret_east", "bratTurret", size).items(), key=lambda kv: -kv[1][1]):
+                module = by_segment[("bratTurret", index)]
+                add_layer(layers, crop(image.rotate(TURRET_ROTATION[direction]), textures, rel(module["id"])),
+                          requires="busk,!ironfist", module=module["id"])
             for key, extra in (("turret_east__commanderViewer", {}), ("turret_east__gunnerSight", {"component": "gunnerSight"}),
                                ("turret_east__buskTurretKit", {"requires": "busk"}), ("turret_east__ironFist", {"requires": "ironfist"}),
                                ("turret_east__ironFistFront", {"requires": "ironfist", "component": "ironFistFront"}),
@@ -256,7 +267,8 @@ def main():
             setv(anchor, k, v)
         for m in modules:
             p = E.SubElement(positions, "li")
-            for k, v in dict(direction=direction, module=m["id"], pixel=vec(camera.hull(direction, m["centre"]))).items():
+            pixel = camera.turret(direction, m["centre"]) if m["turret"] else camera.hull(direction, m["centre"])
+            for k, v in dict(direction=direction, module=m["id"], pixel=vec(pixel)).items():
                 setv(p, k, v)
 
     # TOW muzzle (deployed): the launcher's front-most points after the TOW_DEPLOY rotation.
@@ -276,7 +288,7 @@ def main():
     module_list.clear()
     for m in modules:
         li = E.SubElement(module_list, "li")
-        for k, v in dict(id=m["id"], turret="false", reactive=str(m["family"] == "brat").lower(), health=HEALTH[m["family"]],
+        for k, v in dict(id=m["id"], turret=str(m["turret"]).lower(), reactive=str(m["family"] == "brat").lower(), health=HEALTH[m["family"]],
                          volume=f"{m['volume']:.10f}", normal=vec(m["normal"])).items():
             setv(li, k, v)
     setv(props, "drawSize", f"{draw_size:.8f}")

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "511bee3226b59028107a798ec88f6eefd6281245989e4829ecf4552c77db781e",
+  "source_sha256": "59af4f96b0a37ec6461848de4ddedade49af8fe01060639e9861eb9fccd698e6",
   "ring_seed": 200069,
   "ring_radius": 0.6673679626494856,
   "ring_residual": 0.013526809414106777,
@@ -12,8 +12,8 @@
     "User-requested flat armour: remove separate shallow rivet / bolt heads; preserve the continuous backing plate and functional fittings": 54400,
     "Sub-pixel rod/rail/wire (middle dimension < 3 cm, length > 12 cm): thinner than 1px at 256px, removed to reduce model noise (style section 3)": 637
   },
-  "source_faces": 236307,
-  "parts": 386,
+  "source_faces": 236499,
+  "parts": 419,
   "contacts": [],
   "contact_levels": {},
   "damage_layers": [
@@ -126,7 +126,24 @@
         "g0111_brat_093",
         "g0111_brat_094",
         "g0111_brat_095",
-        "g0111_brat_096"
+        "g0111_brat_096",
+        "g0111_brat_097",
+        "g0111_brat_098",
+        "g0111_brat_099",
+        "g0111_brat_100",
+        "g0111_brat_101",
+        "g0111_brat_102",
+        "g0111_brat_103",
+        "g0111_brat_104",
+        "g0111_brat_105",
+        "g0111_brat_106",
+        "g0111_brat_107",
+        "g0111_brat_108",
+        "g0111_brat_109",
+        "g0111_brat_110",
+        "g0111_brat_111",
+        "g0111_brat_112",
+        "g0111_brat_113"
       ],
       "label": "BUSK III BRAT tiles, upper rows (reactive)",
       "segments": true
@@ -167,6 +184,29 @@
         "g0111_brat_086"
       ],
       "label": "BUSK III BRAT tiles, lowest row (reactive, setting 2)",
+      "segments": true
+    },
+    {
+      "id": "bratTurret",
+      "layer": "turret",
+      "parts": [
+        "g0115_brat_01",
+        "g0115_brat_02",
+        "g0115_brat_03",
+        "g0115_brat_04",
+        "g0115_brat_05",
+        "g0115_brat_06",
+        "g0115_brat_07",
+        "g0115_brat_08",
+        "g0115_brat_09",
+        "g0115_brat_10",
+        "g0115_brat_11",
+        "g0115_brat_12",
+        "g0115_brat_13",
+        "g0115_brat_14",
+        "g0115_brat_15"
+      ],
+      "label": "BUSK III turret BRAT tiles (reactive, only without Iron Fist)",
       "segments": true
     },
     {

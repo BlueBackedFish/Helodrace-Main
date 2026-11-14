@@ -1,6 +1,6 @@
 {
  "output": "C:\\Users\\human\\Documents\\GitHub\\.texture\\derived\\m3a3_busk_ironfist.obj",
- "sha256": "511bee3226b59028107a798ec88f6eefd6281245989e4829ecf4552c77db781e",
+ "sha256": "59af4f96b0a37ec6461848de4ddedade49af8fe01060639e9861eb9fccd698e6",
  "wt_source": {
   "path": "C:\\Users\\human\\Downloads\\Dagor-Asset-Explorer-1.0.0\\Dagor-Asset-Explorer-1.0.0\\ext\\m3a3_bradley_0.obj",
   "sha256": "8cf128f1c44037f3caff8db7104a83ff6c6e70b05d06a1e89dbe5b5ab420b813"
@@ -75,6 +75,24 @@
      0.628,
      1.795,
      4.764
+    ]
+   ]
+  },
+  {
+   "group": "kit_turret_era",
+   "from": "6_M3A3_BUSK_III__Brat2 minus 7_M3A3_Iron_Fist__Brat2 #2",
+   "faces": 192,
+   "vertices": 370,
+   "bounds_canonical": [
+    [
+     -1.494,
+     -0.796,
+     2.159
+    ],
+    [
+     0.522,
+     0.67,
+     2.678
     ]
    ]
   }

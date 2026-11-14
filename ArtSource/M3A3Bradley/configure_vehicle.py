@@ -110,7 +110,7 @@ def configure(root=ROOT, variant=None):
             return None
         owner = next(p for p in parts if p["id"] == group["id"])
         part = {**owner, "id": group["id"]+"_"+label, "label": label, "faces": sorted(faces), **settings}
-        for key in ("planes", "side", "cylinder_axis", "cap", "simplify", "height_steps", "slope_steps", "plane_angle", "rgb", "inflate"):
+        for key in ("planes", "side", "cylinder_axis", "cap", "simplify", "height_steps", "slope_steps", "plane_angle", "rgb", "inflate", "tint", "height_paint"):
             if key not in settings:
                 part.pop(key, None)
         parts.append(part)

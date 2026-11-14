@@ -14,15 +14,15 @@
   "sources": {
     "obj": {
       "path": "C:\\Users\\human\\Documents\\GitHub\\.texture\\derived\\m3a3_busk_ironfist.obj",
-      "sha256": "511bee3226b59028107a798ec88f6eefd6281245989e4829ecf4552c77db781e"
+      "sha256": "59af4f96b0a37ec6461848de4ddedade49af8fe01060639e9861eb9fccd698e6"
     }
   },
-  "profile_sha256": "cfc3057a254331d39f87ad82775a4707ff3520c3583253da51cd1dbba9ed236e",
+  "profile_sha256": "ceaef9442a850eba11dee9e73e3ce3942a7d02b0cf497ce470be347db37153a3",
   "style_sha256": "7b4bf2deacddbafab34372eb0f0cd83aa3db938f2b45e57d762400a29e160ce3",
-  "source_faces": 236307,
+  "source_faces": 236499,
   "preserved_faces": 17,
   "explicitly_omitted_faces": 55361,
-  "box_replaced_faces": 180929,
+  "box_replaced_faces": 181121,
   "boxes": [],
   "simplified_parts": [
     {
@@ -2412,8 +2412,8 @@
     },
     {
       "part": "g0111_brat_088",
-      "source_faces": 296,
-      "faces": 91,
+      "source_faces": 188,
+      "faces": 61,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2421,8 +2421,8 @@
     },
     {
       "part": "g0111_brat_089",
-      "source_faces": 384,
-      "faces": 122,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2430,8 +2430,8 @@
     },
     {
       "part": "g0111_brat_090",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2439,8 +2439,8 @@
     },
     {
       "part": "g0111_brat_091",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2448,8 +2448,8 @@
     },
     {
       "part": "g0111_brat_092",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2457,8 +2457,8 @@
     },
     {
       "part": "g0111_brat_093",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2466,8 +2466,8 @@
     },
     {
       "part": "g0111_brat_094",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2475,8 +2475,8 @@
     },
     {
       "part": "g0111_brat_095",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 108,
+      "faces": 30,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2484,8 +2484,161 @@
     },
     {
       "part": "g0111_brat_096",
-      "source_faces": 328,
-      "faces": 91,
+      "source_faces": 164,
+      "faces": 61,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_097",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_098",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_099",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_100",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_101",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_102",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_103",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_104",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_105",
+      "source_faces": 108,
+      "faces": 30,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_106",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_107",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_108",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_109",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_110",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_111",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_112",
+      "source_faces": 112,
+      "faces": 31,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0111_brat_113",
+      "source_faces": 112,
+      "faces": 31,
       "collapse_ratio": 1,
       "planar_angle": 8,
       "inflate": 0,
@@ -2571,9 +2724,144 @@
       "planar_angle": 8,
       "inflate": 0,
       "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_01",
+      "source_faces": 10,
+      "faces": 5,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_02",
+      "source_faces": 10,
+      "faces": 5,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_03",
+      "source_faces": 14,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_04",
+      "source_faces": 14,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_05",
+      "source_faces": 10,
+      "faces": 5,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_06",
+      "source_faces": 14,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_07",
+      "source_faces": 10,
+      "faces": 5,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_08",
+      "source_faces": 14,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_09",
+      "source_faces": 16,
+      "faces": 7,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_10",
+      "source_faces": 12,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_11",
+      "source_faces": 16,
+      "faces": 7,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_12",
+      "source_faces": 12,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_13",
+      "source_faces": 12,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_14",
+      "source_faces": 16,
+      "faces": 7,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
+    },
+    {
+      "part": "g0115_brat_15",
+      "source_faces": 12,
+      "faces": 6,
+      "collapse_ratio": 1,
+      "planar_angle": 8,
+      "inflate": 0,
+      "shell_shrink": 1
     }
   ],
-  "rendered_faces": 52768,
+  "rendered_faces": 52857,
   "imported_models": {
     "specs": [],
     "objects": [],
@@ -2585,7 +2873,7 @@
   "source_coordinates_preserved": true,
   "unlit_glb": true,
   "glb_animation_count": 1,
-  "mesh_count": 285,
+  "mesh_count": 317,
   "paint": {
     "g0000": {
       "top": 216,
@@ -4774,23 +5062,22 @@
     "g0113": {
       "top": 192,
       "luminances": {
-        "128": 33,
-        "145": 132,
-        "160": 229,
-        "179": 214,
-        "196": 94,
-        "106": 16,
-        "216": 38
+        "106": 49,
+        "128": 132,
+        "145": 229,
+        "160": 214,
+        "179": 94,
+        "196": 38
       },
       "smooth": null,
       "area": 4.026972015763022,
       "upward_min_max": [
-        128,
-        216
+        106,
+        196
       ],
       "wall_min_max": [
         106,
-        216
+        196
       ],
       "source_faces": 2098
     },
@@ -7383,11 +7670,11 @@
     "g0111_brat_088": {
       "top": 216,
       "luminances": {
-        "236": 32,
-        "160": 59
+        "160": 39,
+        "236": 22
       },
       "smooth": null,
-      "area": 1.0521351701399908,
+      "area": 0.5335709357686937,
       "upward_min_max": [
         236,
         236
@@ -7396,16 +7683,16 @@
         160,
         236
       ],
-      "source_faces": 296
+      "source_faces": 188
     },
     "g0111_brat_089": {
       "top": 216,
       "luminances": {
-        "160": 82,
-        "236": 40
+        "160": 18,
+        "236": 12
       },
       "smooth": null,
-      "area": 1.6090869710824336,
+      "area": 0.5135039133019745,
       "upward_min_max": [
         236,
         236
@@ -7414,16 +7701,16 @@
         160,
         236
       ],
-      "source_faces": 384
+      "source_faces": 108
     },
     "g0111_brat_090": {
       "top": 216,
       "luminances": {
-        "160": 54,
-        "236": 37
+        "160": 18,
+        "236": 12
       },
       "smooth": null,
-      "area": 1.5850313304690644,
+      "area": 0.5135691999457777,
       "upward_min_max": [
         236,
         236
@@ -7432,16 +7719,16 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 108
     },
     "g0111_brat_091": {
       "top": 216,
       "luminances": {
-        "160": 54,
-        "236": 37
+        "160": 18,
+        "236": 12
       },
       "smooth": null,
-      "area": 1.5850908302236348,
+      "area": 0.5134651875123382,
       "upward_min_max": [
         236,
         236
@@ -7450,16 +7737,16 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 108
     },
     "g0111_brat_092": {
       "top": 216,
       "luminances": {
-        "236": 37,
-        "160": 54
+        "236": 12,
+        "160": 18
       },
       "smooth": null,
-      "area": 1.585146829020232,
+      "area": 0.5136162230046466,
       "upward_min_max": [
         236,
         236
@@ -7468,16 +7755,16 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 108
     },
     "g0111_brat_093": {
       "top": 216,
       "luminances": {
-        "160": 60,
-        "236": 31
+        "236": 12,
+        "160": 18
       },
       "smooth": null,
-      "area": 1.5977406849851832,
+      "area": 0.5135025716153905,
       "upward_min_max": [
         236,
         236
@@ -7486,16 +7773,16 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 108
     },
     "g0111_brat_094": {
       "top": 216,
       "luminances": {
-        "160": 60,
-        "236": 31
+        "160": 20,
+        "236": 10
       },
       "smooth": null,
-      "area": 1.5978182040853426,
+      "area": 0.5173931033350527,
       "upward_min_max": [
         236,
         236
@@ -7504,16 +7791,16 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 108
     },
     "g0111_brat_095": {
       "top": 216,
       "luminances": {
-        "236": 37,
-        "160": 54
+        "160": 20,
+        "236": 10
       },
       "smooth": null,
-      "area": 1.5850191008066759,
+      "area": 0.5174571776296943,
       "upward_min_max": [
         236,
         236
@@ -7522,16 +7809,16 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 108
     },
     "g0111_brat_096": {
       "top": 216,
       "luminances": {
-        "160": 54,
-        "236": 37
+        "236": 19,
+        "160": 42
       },
       "smooth": null,
-      "area": 1.585121659329161,
+      "area": 0.528666957099631,
       "upward_min_max": [
         236,
         236
@@ -7540,7 +7827,313 @@
         160,
         236
       ],
-      "source_faces": 328
+      "source_faces": 164
+    },
+    "g0111_brat_097": {
+      "top": 216,
+      "luminances": {
+        "236": 12,
+        "160": 18
+      },
+      "smooth": null,
+      "area": 0.5133876106701791,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_098": {
+      "top": 216,
+      "luminances": {
+        "160": 18,
+        "236": 12
+      },
+      "smooth": null,
+      "area": 0.5133124758722261,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_099": {
+      "top": 216,
+      "luminances": {
+        "160": 18,
+        "236": 12
+      },
+      "smooth": null,
+      "area": 0.5134594113333151,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_100": {
+      "top": 216,
+      "luminances": {
+        "160": 20,
+        "236": 10
+      },
+      "smooth": null,
+      "area": 0.5177527480991557,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_101": {
+      "top": 216,
+      "luminances": {
+        "236": 10,
+        "160": 20
+      },
+      "smooth": null,
+      "area": 0.5176910824375227,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_102": {
+      "top": 216,
+      "luminances": {
+        "160": 20,
+        "236": 10
+      },
+      "smooth": null,
+      "area": 0.5185642539290711,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_103": {
+      "top": 216,
+      "luminances": {
+        "160": 18,
+        "236": 12
+      },
+      "smooth": null,
+      "area": 0.5133622466819361,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_104": {
+      "top": 216,
+      "luminances": {
+        "160": 18,
+        "236": 12
+      },
+      "smooth": null,
+      "area": 0.5133402872597799,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_105": {
+      "top": 216,
+      "luminances": {
+        "236": 10,
+        "160": 20
+      },
+      "smooth": null,
+      "area": 0.5177822682308033,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 108
+    },
+    "g0111_brat_106": {
+      "top": 216,
+      "luminances": {
+        "160": 18,
+        "236": 13
+      },
+      "smooth": null,
+      "area": 0.5581848656293005,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_107": {
+      "top": 216,
+      "luminances": {
+        "236": 13,
+        "160": 18
+      },
+      "smooth": null,
+      "area": 0.5581529333721846,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_108": {
+      "top": 216,
+      "luminances": {
+        "236": 13,
+        "160": 18
+      },
+      "smooth": null,
+      "area": 0.5582121721236035,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_109": {
+      "top": 216,
+      "luminances": {
+        "236": 13,
+        "160": 18
+      },
+      "smooth": null,
+      "area": 0.5581785322865471,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_110": {
+      "top": 216,
+      "luminances": {
+        "160": 18,
+        "236": 13
+      },
+      "smooth": null,
+      "area": 0.5581621313467622,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_111": {
+      "top": 216,
+      "luminances": {
+        "160": 20,
+        "236": 11
+      },
+      "smooth": null,
+      "area": 0.5625653134193271,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_112": {
+      "top": 216,
+      "luminances": {
+        "160": 20,
+        "236": 11
+      },
+      "smooth": null,
+      "area": 0.5626082736998796,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
+    },
+    "g0111_brat_113": {
+      "top": 216,
+      "luminances": {
+        "236": 11,
+        "160": 20
+      },
+      "smooth": null,
+      "area": 0.5627289632102475,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 112
     },
     "g0111_rail": {
       "top": 216,
@@ -7640,36 +8233,41 @@
       "source_faces": 16
     },
     "g0113_launcher_front": {
-      "top": 88,
+      "top": 192,
       "luminances": {
-        "88": 166
+        "160": 23,
+        "128": 62,
+        "145": 50,
+        "106": 31
       },
       "smooth": null,
       "area": 0.5632220198676805,
       "upward_min_max": [
-        88,
-        88
+        106,
+        160
       ],
       "wall_min_max": [
-        88,
-        88
+        106,
+        160
       ],
       "source_faces": 482
     },
     "g0113_launcher_rear": {
-      "top": 88,
+      "top": 192,
       "luminances": {
-        "88": 166
+        "145": 100,
+        "128": 9,
+        "160": 57
       },
       "smooth": null,
       "area": 0.5633253773085016,
       "upward_min_max": [
-        88,
-        88
+        128,
+        160
       ],
       "wall_min_max": [
-        88,
-        88
+        128,
+        160
       ],
       "source_faces": 482
     },
@@ -7689,6 +8287,276 @@
         88
       ],
       "source_faces": 1390
+    },
+    "g0115_brat_01": {
+      "top": 192,
+      "luminances": {
+        "236": 2,
+        "160": 3
+      },
+      "smooth": null,
+      "area": 0.10062013007700443,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 10
+    },
+    "g0115_brat_02": {
+      "top": 192,
+      "luminances": {
+        "236": 2,
+        "160": 3
+      },
+      "smooth": null,
+      "area": 0.15625426545739174,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 10
+    },
+    "g0115_brat_03": {
+      "top": 192,
+      "luminances": {
+        "160": 3,
+        "236": 3
+      },
+      "smooth": null,
+      "area": 0.1098157437518239,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 14
+    },
+    "g0115_brat_04": {
+      "top": 192,
+      "luminances": {
+        "236": 3,
+        "160": 3
+      },
+      "smooth": null,
+      "area": 0.10976999870035797,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 14
+    },
+    "g0115_brat_05": {
+      "top": 192,
+      "luminances": {
+        "236": 2,
+        "160": 3
+      },
+      "smooth": null,
+      "area": 0.16796294786036015,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 10
+    },
+    "g0115_brat_06": {
+      "top": 192,
+      "luminances": {
+        "160": 3,
+        "236": 3
+      },
+      "smooth": null,
+      "area": 0.08939752751030028,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 14
+    },
+    "g0115_brat_07": {
+      "top": 192,
+      "luminances": {
+        "160": 3,
+        "236": 2
+      },
+      "smooth": null,
+      "area": 0.168283274397254,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 10
+    },
+    "g0115_brat_08": {
+      "top": 192,
+      "luminances": {
+        "236": 3,
+        "160": 3
+      },
+      "smooth": null,
+      "area": 0.08852092095185071,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 14
+    },
+    "g0115_brat_09": {
+      "top": 192,
+      "luminances": {
+        "236": 3,
+        "160": 4
+      },
+      "smooth": null,
+      "area": 0.12296431884169579,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 16
+    },
+    "g0115_brat_10": {
+      "top": 192,
+      "luminances": {
+        "160": 4,
+        "236": 2
+      },
+      "smooth": null,
+      "area": 0.20976202189922333,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 12
+    },
+    "g0115_brat_11": {
+      "top": 192,
+      "luminances": {
+        "160": 4,
+        "236": 3
+      },
+      "smooth": null,
+      "area": 0.11290708463639021,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 16
+    },
+    "g0115_brat_12": {
+      "top": 192,
+      "luminances": {
+        "160": 4,
+        "236": 2
+      },
+      "smooth": null,
+      "area": 0.22301522456109524,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 12
+    },
+    "g0115_brat_13": {
+      "top": 192,
+      "luminances": {
+        "236": 2,
+        "160": 4
+      },
+      "smooth": null,
+      "area": 0.171793382614851,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 12
+    },
+    "g0115_brat_14": {
+      "top": 192,
+      "luminances": {
+        "160": 4,
+        "236": 3
+      },
+      "smooth": null,
+      "area": 0.11402615113183856,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 16
+    },
+    "g0115_brat_15": {
+      "top": 192,
+      "luminances": {
+        "160": 4,
+        "236": 2
+      },
+      "smooth": null,
+      "area": 0.21916321478784084,
+      "upward_min_max": [
+        236,
+        236
+      ],
+      "wall_min_max": [
+        160,
+        236
+      ],
+      "source_faces": 12
     }
   },
   "contact_checks": [],
@@ -7859,6 +8727,7 @@
         "g0112",
         "g0113",
         "g0114",
+        "g0115",
         "g0085_hatch_03_hinge_axis",
         "g0101_base_plate",
         "g0085_smoke_dischargers",
@@ -7868,7 +8737,22 @@
         "g0112_ring_glass",
         "g0113_launcher_front",
         "g0113_launcher_rear",
-        "g0114_mast"
+        "g0114_mast",
+        "g0115_brat_01",
+        "g0115_brat_02",
+        "g0115_brat_03",
+        "g0115_brat_04",
+        "g0115_brat_05",
+        "g0115_brat_06",
+        "g0115_brat_07",
+        "g0115_brat_08",
+        "g0115_brat_09",
+        "g0115_brat_10",
+        "g0115_brat_11",
+        "g0115_brat_12",
+        "g0115_brat_13",
+        "g0115_brat_14",
+        "g0115_brat_15"
       ],
       "confirmed": true,
       "animate": true,
@@ -8179,7 +9063,24 @@
             "g0111_brat_093",
             "g0111_brat_094",
             "g0111_brat_095",
-            "g0111_brat_096"
+            "g0111_brat_096",
+            "g0111_brat_097",
+            "g0111_brat_098",
+            "g0111_brat_099",
+            "g0111_brat_100",
+            "g0111_brat_101",
+            "g0111_brat_102",
+            "g0111_brat_103",
+            "g0111_brat_104",
+            "g0111_brat_105",
+            "g0111_brat_106",
+            "g0111_brat_107",
+            "g0111_brat_108",
+            "g0111_brat_109",
+            "g0111_brat_110",
+            "g0111_brat_111",
+            "g0111_brat_112",
+            "g0111_brat_113"
           ],
           "label": "BUSK III BRAT tiles, upper rows (reactive)",
           "segments": true
@@ -8220,6 +9121,29 @@
             "g0111_brat_086"
           ],
           "label": "BUSK III BRAT tiles, lowest row (reactive, setting 2)",
+          "segments": true
+        },
+        {
+          "id": "bratTurret",
+          "layer": "turret",
+          "parts": [
+            "g0115_brat_01",
+            "g0115_brat_02",
+            "g0115_brat_03",
+            "g0115_brat_04",
+            "g0115_brat_05",
+            "g0115_brat_06",
+            "g0115_brat_07",
+            "g0115_brat_08",
+            "g0115_brat_09",
+            "g0115_brat_10",
+            "g0115_brat_11",
+            "g0115_brat_12",
+            "g0115_brat_13",
+            "g0115_brat_14",
+            "g0115_brat_15"
+          ],
+          "label": "BUSK III turret BRAT tiles (reactive, only without Iron Fist)",
           "segments": true
         },
         {
@@ -8464,6 +9388,7 @@
           "skirts"
         ],
         "turret_full_east": [
+          "bratTurret",
           "buskTurretKit",
           "commanderViewer",
           "gunnerSight",
@@ -8472,6 +9397,7 @@
           "ironFistRear"
         ],
         "turret_east": [
+          "bratTurret",
           "buskTurretKit",
           "commanderViewer",
           "gunnerSight",
@@ -8573,15 +9499,32 @@
             "55": 26.54788,
             "56": 26.20505,
             "57": 26.381981,
-            "58": 26.619545,
-            "59": 27.659685,
-            "60": 26.950872,
-            "61": 27.088436,
-            "62": 27.226044,
-            "63": 27.384502,
-            "64": 27.522078,
-            "65": 26.675688,
-            "66": 26.813309
+            "58": 26.701912,
+            "59": 26.823132,
+            "60": 26.960695,
+            "61": 27.098253,
+            "62": 27.235849,
+            "63": 27.373426,
+            "64": 27.531626,
+            "65": 27.669474,
+            "66": 27.80641,
+            "67": 26.933495,
+            "68": 27.07107,
+            "69": 27.20862,
+            "70": 27.504486,
+            "71": 27.642275,
+            "72": 26.535532,
+            "73": 26.658339,
+            "74": 26.795902,
+            "75": 27.367153,
+            "76": 27.061253,
+            "77": 26.510895,
+            "78": 26.648518,
+            "79": 26.786112,
+            "80": 26.923643,
+            "81": 27.219742,
+            "82": 27.357271,
+            "83": 27.494894
           },
           "skirts": {
             "1": 28.50701,
@@ -8691,15 +9634,32 @@
             "55": 26.255774,
             "56": 25.773056,
             "57": 25.876585,
-            "58": 28.414089,
-            "59": 28.21727,
-            "60": 28.223963,
-            "61": 28.218313,
-            "62": 28.21269,
-            "63": 28.224409,
-            "64": 28.218718,
-            "65": 28.235254,
-            "66": 28.22963
+            "58": 28.559105,
+            "59": 28.532082,
+            "60": 28.526411,
+            "61": 28.520735,
+            "62": 28.515131,
+            "63": 28.509464,
+            "64": 28.520918,
+            "65": 28.515499,
+            "66": 28.513838,
+            "67": 28.230703,
+            "68": 28.225029,
+            "69": 28.219366,
+            "70": 28.225245,
+            "71": 28.219814,
+            "72": 28.264147,
+            "73": 28.241983,
+            "74": 28.236317,
+            "75": 28.23114,
+            "76": 27.922598,
+            "77": 27.945156,
+            "78": 27.939535,
+            "79": 27.933912,
+            "80": 27.928209,
+            "81": 27.934345,
+            "82": 27.928631,
+            "83": 27.923021
           },
           "skirts": {
             "1": 28.906998,
@@ -8809,15 +9769,32 @@
             "55": 28.308994,
             "56": 28.111925,
             "57": 28.342716,
-            "58": 25.988184,
-            "59": 25.968081,
-            "60": 25.982374,
-            "61": 25.976717,
-            "62": 25.971123,
-            "63": 25.983465,
-            "64": 25.977848,
-            "65": 25.993603,
-            "66": 25.988014
+            "58": 26.00646,
+            "59": 25.989052,
+            "60": 25.983416,
+            "61": 25.977787,
+            "62": 25.972174,
+            "63": 25.966536,
+            "64": 25.978594,
+            "65": 25.973249,
+            "66": 25.963243,
+            "67": 25.941229,
+            "68": 25.9356,
+            "69": 25.929953,
+            "70": 25.936464,
+            "71": 25.931044,
+            "72": 25.974833,
+            "73": 25.952471,
+            "74": 25.946831,
+            "75": 25.942331,
+            "76": 25.934538,
+            "77": 25.957024,
+            "78": 25.951429,
+            "79": 25.945835,
+            "80": 25.940144,
+            "81": 25.946941,
+            "82": 25.941256,
+            "83": 25.935654
           },
           "skirts": {
             "1": 26.640245,
@@ -8927,15 +9904,32 @@
             "55": 28.016888,
             "56": 27.679932,
             "57": 27.83732,
-            "58": 27.782728,
-            "59": 26.525667,
-            "60": 27.255465,
-            "61": 27.106594,
-            "62": 26.957771,
-            "63": 26.823374,
-            "64": 26.67449,
-            "65": 27.553169,
-            "66": 27.404335
+            "58": 27.863655,
+            "59": 27.698002,
+            "60": 27.549133,
+            "61": 27.400269,
+            "62": 27.251455,
+            "63": 27.102575,
+            "64": 26.967888,
+            "65": 26.819275,
+            "66": 26.670671,
+            "67": 27.23844,
+            "68": 27.08956,
+            "69": 26.940701,
+            "70": 26.657223,
+            "71": 26.508585,
+            "72": 27.703449,
+            "73": 27.536116,
+            "74": 27.387247,
+            "75": 26.806318,
+            "76": 26.795885,
+            "77": 27.391285,
+            "78": 27.242449,
+            "79": 27.093636,
+            "80": 26.94471,
+            "81": 26.661545,
+            "82": 26.512617,
+            "83": 26.363781
           },
           "skirts": {
             "1": 27.040234,
@@ -8944,7 +9938,7 @@
             "4": 26.939383,
             "5": 26.939283,
             "6": 26.939384,
-            "7": 27.037029,
+            "7": 27.037027,
             "8": 28.400667,
             "9": 28.383562,
             "10": 28.383514,
@@ -8952,6 +9946,44 @@
             "12": 28.480919,
             "13": 28.383522,
             "14": 28.383148
+          }
+        },
+        "turret_full_east": {
+          "bratTurret": {
+            "1": 25.854225,
+            "2": 25.864475,
+            "3": 25.864513,
+            "4": 25.852625,
+            "5": 25.904716,
+            "6": 25.746895,
+            "7": 25.903446,
+            "8": 25.745232,
+            "9": 25.724554,
+            "10": 25.903587,
+            "11": 25.739929,
+            "12": 25.917816,
+            "13": 26.037779,
+            "14": 25.765526,
+            "15": 25.938709
+          }
+        },
+        "turret_east": {
+          "bratTurret": {
+            "1": 25.854225,
+            "2": 25.864475,
+            "3": 25.864513,
+            "4": 25.852625,
+            "5": 25.904716,
+            "6": 25.746895,
+            "7": 25.903446,
+            "8": 25.745232,
+            "9": 25.724554,
+            "10": 25.903587,
+            "11": 25.739929,
+            "12": 25.917816,
+            "13": 26.037779,
+            "14": 25.765526,
+            "15": 25.938709
           }
         }
       }
@@ -9244,15 +10276,47 @@
         "274": "g0111_brat_094",
         "275": "g0111_brat_095",
         "276": "g0111_brat_096",
-        "277": "g0111_rail",
-        "278": "g0111_lamp_body_l",
-        "279": "g0111_lamp_body_r",
-        "280": "g0111_lamp_lens_l",
-        "281": "g0111_lamp_lens_r",
-        "282": "g0112_ring_glass",
-        "283": "g0113_launcher_front",
-        "284": "g0113_launcher_rear",
-        "285": "g0114_mast"
+        "277": "g0111_brat_097",
+        "278": "g0111_brat_098",
+        "279": "g0111_brat_099",
+        "280": "g0111_brat_100",
+        "281": "g0111_brat_101",
+        "282": "g0111_brat_102",
+        "283": "g0111_brat_103",
+        "284": "g0111_brat_104",
+        "285": "g0111_brat_105",
+        "286": "g0111_brat_106",
+        "287": "g0111_brat_107",
+        "288": "g0111_brat_108",
+        "289": "g0111_brat_109",
+        "290": "g0111_brat_110",
+        "291": "g0111_brat_111",
+        "292": "g0111_brat_112",
+        "293": "g0111_brat_113",
+        "294": "g0111_rail",
+        "295": "g0111_lamp_body_l",
+        "296": "g0111_lamp_body_r",
+        "297": "g0111_lamp_lens_l",
+        "298": "g0111_lamp_lens_r",
+        "299": "g0112_ring_glass",
+        "300": "g0113_launcher_front",
+        "301": "g0113_launcher_rear",
+        "302": "g0114_mast",
+        "303": "g0115_brat_01",
+        "304": "g0115_brat_02",
+        "305": "g0115_brat_03",
+        "306": "g0115_brat_04",
+        "307": "g0115_brat_05",
+        "308": "g0115_brat_06",
+        "309": "g0115_brat_07",
+        "310": "g0115_brat_08",
+        "311": "g0115_brat_09",
+        "312": "g0115_brat_10",
+        "313": "g0115_brat_11",
+        "314": "g0115_brat_12",
+        "315": "g0115_brat_13",
+        "316": "g0115_brat_14",
+        "317": "g0115_brat_15"
       },
       "depth_range": 70.58995819091797,
       "encoding": "16-bit RGB: R,G = id low/high byte, B = view depth / depth_range"
@@ -9456,6 +10520,12 @@
       235,
       183
     ],
+    "256/turret_east__bratTurret": [
+      113,
+      115,
+      160,
+      169
+    ],
     "256/turret_east__buskTurretKit": [
       80,
       102,
@@ -9491,6 +10561,12 @@
       118,
       105,
       131
+    ],
+    "256/turret_east__bratTurret_destroyed": [
+      113,
+      115,
+      160,
+      169
     ],
     "256/turret_east__buskTurretKit_destroyed": [
       80,
@@ -9528,6 +10604,12 @@
       105,
       131
     ],
+    "256/turret_full_east__bratTurret": [
+      113,
+      115,
+      160,
+      169
+    ],
     "256/turret_full_east__buskTurretKit": [
       80,
       102,
@@ -9563,6 +10645,12 @@
       118,
       105,
       131
+    ],
+    "256/turret_full_east__bratTurret_destroyed": [
+      113,
+      115,
+      160,
+      169
     ],
     "256/turret_full_east__buskTurretKit_destroyed": [
       80,
@@ -10032,6 +11120,12 @@
       467,
       364
     ],
+    "512/turret_east__bratTurret": [
+      228,
+      233,
+      318,
+      335
+    ],
     "512/turret_east__buskTurretKit": [
       162,
       207,
@@ -10067,6 +11161,12 @@
       239,
       207,
       259
+    ],
+    "512/turret_east__bratTurret_destroyed": [
+      228,
+      233,
+      318,
+      335
     ],
     "512/turret_east__buskTurretKit_destroyed": [
       162,
@@ -10104,6 +11204,12 @@
       207,
       259
     ],
+    "512/turret_full_east__bratTurret": [
+      228,
+      233,
+      318,
+      335
+    ],
     "512/turret_full_east__buskTurretKit": [
       162,
       207,
@@ -10139,6 +11245,12 @@
       239,
       207,
       259
+    ],
+    "512/turret_full_east__bratTurret_destroyed": [
+      228,
+      233,
+      318,
+      335
     ],
     "512/turret_full_east__buskTurretKit_destroyed": [
       162,
@@ -10474,24 +11586,30 @@
   "segment_atlases": {
     "hull_east": {
       "bratLower": 30,
-      "bratUpper": 66,
+      "bratUpper": 83,
       "skirts": 14
     },
     "hull_north": {
       "bratLower": 30,
-      "bratUpper": 66,
+      "bratUpper": 83,
       "skirts": 14
     },
     "hull_south": {
       "bratLower": 30,
-      "bratUpper": 66,
+      "bratUpper": 83,
       "skirts": 14
     },
     "hull_west": {
       "bratLower": 30,
-      "bratUpper": 66,
+      "bratUpper": 83,
       "skirts": 14
+    },
+    "turret_full_east": {
+      "bratTurret": 15
+    },
+    "turret_east": {
+      "bratTurret": 15
     }
   },
-  "model_sha256": "eb7033bb6d0cc85e0969b2117a63e4aa4a3c1c5a65e74533fc7201f14b7bd9df"
+  "model_sha256": "759b1c241add6ceee81826696c6fe468fc9347fba34fa27a94c2c6157067efe2"
 }

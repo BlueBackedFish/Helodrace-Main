@@ -73,7 +73,7 @@ def value_for(normal, part, top, style):
     return part.get("planes", {}).get(key, planes[key] + top-planes["roof"])
 
 
-def height_values(mesh, part, style):
+def height_values(mesh, part, style, pose=None):
     """Height-band paint (style `height_paint`): one value per near-planar surface.
 
     Connected faces whose normals stay within `plane_angle` of the region's first face form
@@ -81,6 +81,8 @@ def height_values(mesh, part, style):
     (higher = brighter). Walls and undersides sit `wall_steps` lower. Thin wall strips keep
     their surface's step so plate edges do not draw seams. Returns one value per polygon.
 
+    `pose` (a 4x4 Matrix) paints the part where a posed state puts it (open hatch, lowered ramp,
+    deployed TOW), so heights and wall/slope classes follow the posed geometry.
     Per-part exceptions: `height_steps` shifts every surface (negative = brighter; fractions blend
     neighbouring steps),
     `slope_steps` adds to chamfers/slopes (normal z between the wall limit and .9),
@@ -114,6 +116,11 @@ def height_values(mesh, part, style):
     for faces in edge_faces.values():
         for f in faces:
             neighbours[f].update(g for g in faces if g != f)
+    from mathutils import Matrix
+    pose = pose or Matrix.Identity(4)
+    turn = pose.to_3x3()
+    normals = [(turn @ p.normal).normalized() for p in mesh.polygons]
+    centres = [pose @ p.center for p in mesh.polygons]
     region = [-1]*len(mesh.polygons)
     values = [0]*len(mesh.polygons)
     for seed in mesh.polygons:
@@ -123,18 +130,18 @@ def height_values(mesh, part, style):
         region[seed.index] = seed.index
         while queue:
             for g in neighbours[queue.popleft()]:
-                if region[g] < 0 and mesh.polygons[g].normal.dot(seed.normal) >= limit:
+                if region[g] < 0 and normals[g].dot(normals[seed.index]) >= limit:
                     region[g] = seed.index
                     members.append(g)
                     queue.append(g)
         area = sum(mesh.polygons[f].area for f in members) or 1e-12
-        z = sum(mesh.polygons[f].center.z*mesh.polygons[f].area for f in members)/area
-        normal = sum((mesh.polygons[f].normal*mesh.polygons[f].area for f in members), Vector()).normalized()
+        z = sum(centres[f].z*mesh.polygons[f].area for f in members)/area
+        normal = sum((normals[f]*mesh.polygons[f].area for f in members), Vector()).normalized()
         step = sum(1 for t in bands if z < t)+shift
         if wall_z <= normal.z < .9:
             step += slope_steps
         if normal.z < wall_z:
-            zs = [mesh.vertices[v].co.z for f in members for v in mesh.polygons[f].vertices]
+            zs = [(pose @ mesh.vertices[v].co).z for f in members for v in mesh.polygons[f].vertices]
             if max(zs)-min(zs) >= min_wall:
                 step += wall_steps
         # Fractional steps (e.g. 0.5) blend two neighbouring ladder values: an extra in-between
@@ -449,6 +456,18 @@ def build(profile_path):
     scene.world = bpy.data.worlds.new("No lighting")
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0
+    def pose_matrix(part_id):
+        """World transform a render-only pose applies to this part (rig chain, child first)."""
+        from mathutils import Matrix
+        matrix, rig = Matrix.Identity(4), owners.get(part_id)
+        while rig is not None:
+            spec = rigs[rig]
+            if rig in profile.get("pose", {}):
+                pivot = Vector(spec["pivot"])
+                turn = Matrix.Rotation(math.radians(profile["pose"][rig]), 4, spec.get("axis", "z").upper())
+                matrix = Matrix.Translation(pivot) @ turn @ Matrix.Translation(-pivot) @ matrix
+            rig = spec.get("parent")
+        return matrix
     objects, cache, paint_report = {}, {}, {}
     omitted, replaced, boxes, simplified = [], [], [], []
     for part in profile["parts"]:
@@ -499,8 +518,8 @@ def build(profile_path):
         if "height_paint" in style:
             if "accent" in part or "smooth" in part:
                 raise ValueError(f"height_paint replaces accents and smooth gradients; remove them: {part['id']}")
-            if part["role"] in style["height_paint"].get("roles", ["paint", "hatch", "equipment"]):
-                by_height = height_values(mesh, part, style)
+            if part.get("height_paint") or part["role"] in style["height_paint"].get("roles", ["paint", "hatch", "equipment"]):
+                by_height = height_values(mesh, part, style, pose_matrix(part["id"]))
         for poly in mesh.polygons:
             value = value_for(poly.normal, part, levels[part["id"]], style)
             if by_height is not None:
@@ -513,7 +532,7 @@ def build(profile_path):
                     value = levels[part["id"]] if part["mode"] == "two_tone" else value_for(Vector((0, 0, 1)), part, levels[part["id"]], style)
             if not style["minimum"] <= value <= style["maximum"]:
                 raise ValueError(f"Paint outside range: {part['id']} = {value}; fix its planes")
-            rgb = tuple(part["rgb"]) if "rgb" in part else paint_rgb(value, part["role"], style)
+            rgb = tuple(part["rgb"]) if "rgb" in part else paint_rgb(value, part["role"], {**style, "tint": part["tint"]} if "tint" in part else style)
             mat = material(rgb, cache)
             if mat.name not in slots:
                 slots[mat.name] = len(mesh.materials)
