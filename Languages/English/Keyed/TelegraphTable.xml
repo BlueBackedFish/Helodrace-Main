@@ -284,4 +284,45 @@
   <HD_CAS_AmmoExhausted>No ammunition remains for that weapon.</HD_CAS_AmmoExhausted>
   <HD_CAS_AGR20LaunchCountOption>Launch {0} AGR-20A</HD_CAS_AGR20LaunchCountOption>
   <HD_CAS_AreaTargetPrompt>Entry point set. Click the center of the area to attack.</HD_CAS_AreaTargetPrompt>
+  <HD_TelegraphTable_ForwardBaseDoc_Division>EXPEDITIONARY LOGISTICS DIVISION</HD_TelegraphTable_ForwardBaseDoc_Division>
+  <HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>Official provider document</HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>
+  <HD_TelegraphTable_ForwardBaseDoc_FormNumber>FORM FB-01</HD_TelegraphTable_ForwardBaseDoc_FormNumber>
+  <HD_TelegraphTable_ForwardBaseDoc_DraftStamp>DRAFT / UNEXECUTED</HD_TelegraphTable_ForwardBaseDoc_DraftStamp>
+  <HD_TelegraphTable_ForwardBaseDoc_Title>FORWARD BASE SERVICE AGREEMENT</HD_TelegraphTable_ForwardBaseDoc_Title>
+  <HD_TelegraphTable_ForwardBaseDoc_Preamble>This agreement records the terms under which the provider will establish and operate a forward base for the contracting party. Click any field to amend the draft.</HD_TelegraphTable_ForwardBaseDoc_Preamble>
+  <HD_TelegraphTable_ForwardBaseDoc_Article1>1. PARTIES AND DESTINATION</HD_TelegraphTable_ForwardBaseDoc_Article1>
+  <HD_TelegraphTable_ForwardBaseDoc_ProviderLine>PROVIDER: {0}</HD_TelegraphTable_ForwardBaseDoc_ProviderLine>
+  <HD_TelegraphTable_ForwardBaseDoc_Destination>DESTINATION</HD_TelegraphTable_ForwardBaseDoc_Destination>
+  <HD_TelegraphTable_ForwardBaseDoc_DestinationValue>Tile {0}  /  {1} tiles from nearest settlement</HD_TelegraphTable_ForwardBaseDoc_DestinationValue>
+  <HD_TelegraphTable_ForwardBaseDoc_DestinationUnset>Select a world tile</HD_TelegraphTable_ForwardBaseDoc_DestinationUnset>
+  <HD_TelegraphTable_ForwardBaseDoc_Article2>2. SERVICE TERM</HD_TelegraphTable_ForwardBaseDoc_Article2>
+  <HD_TelegraphTable_ForwardBaseDoc_BaseType>BASE TYPE</HD_TelegraphTable_ForwardBaseDoc_BaseType>
+  <HD_TelegraphTable_ForwardBaseDoc_CostModel>COST MODEL</HD_TelegraphTable_ForwardBaseDoc_CostModel>
+  <HD_TelegraphTable_ForwardBaseDoc_Term>TERM</HD_TelegraphTable_ForwardBaseDoc_Term>
+  <HD_TelegraphTable_ForwardBaseDoc_Article3>3. SCHEDULE A - SELECTED SERVICES</HD_TelegraphTable_ForwardBaseDoc_Article3>
+  <HD_TelegraphTable_ForwardBaseDoc_ServicesIntro>The following services are incorporated into this agreement:</HD_TelegraphTable_ForwardBaseDoc_ServicesIntro>
+  <HD_TelegraphTable_ForwardBaseDoc_PerThirtyDays>{0} per 30 days</HD_TelegraphTable_ForwardBaseDoc_PerThirtyDays>
+  <HD_TelegraphTable_ForwardBaseDoc_Article4>4. COMMERCIAL TERMS</HD_TelegraphTable_ForwardBaseDoc_Article4>
+  <HD_TelegraphTable_ForwardBaseDoc_CreditAvailable>CREDIT AVAILABLE     {0}</HD_TelegraphTable_ForwardBaseDoc_CreditAvailable>
+  <HD_TelegraphTable_ForwardBaseDoc_EstimatedValue>ESTIMATED VALUE</HD_TelegraphTable_ForwardBaseDoc_EstimatedValue>
+  <HD_TelegraphTable_ForwardBaseDoc_CommercialTerms>FFP service quantities are stocked per 30-day billing period. Cost reimbursement services remain available without a contracted credit or call-count ceiling.</HD_TelegraphTable_ForwardBaseDoc_CommercialTerms>
+  <HD_TelegraphTable_ForwardBaseDoc_Article5>5. EXECUTION</HD_TelegraphTable_ForwardBaseDoc_Article5>
+  <HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms>This draft becomes effective when the contracting party authorizes construction and supplies the required primary cell.</HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms>
+  <HD_TelegraphTable_ForwardBaseDoc_SignProvider>AUTHORIZED PROVIDER</HD_TelegraphTable_ForwardBaseDoc_SignProvider>
+  <HD_TelegraphTable_ForwardBaseDoc_SignParty>CONTRACTING PARTY</HD_TelegraphTable_ForwardBaseDoc_SignParty>
+  <HD_TelegraphTable_ForwardBaseDoc_Conclude>CONCLUDE CONTRACT</HD_TelegraphTable_ForwardBaseDoc_Conclude>
+  <HD_TelegraphTable_ForwardBaseDoc_RecordSubtitle>EXECUTED CONTRACT RECORD</HD_TelegraphTable_ForwardBaseDoc_RecordSubtitle>
+  <HD_TelegraphTable_ForwardBaseDoc_RecordLabel>CONTRACT RECORD</HD_TelegraphTable_ForwardBaseDoc_RecordLabel>
+  <HD_TelegraphTable_ForwardBaseDoc_UnknownContract>Unknown contract</HD_TelegraphTable_ForwardBaseDoc_UnknownContract>
+  <HD_TelegraphTable_ForwardBaseDoc_UnknownFaction>Unknown faction</HD_TelegraphTable_ForwardBaseDoc_UnknownFaction>
+  <HD_TelegraphTable_ForwardBaseDoc_Provider>PROVIDER</HD_TelegraphTable_ForwardBaseDoc_Provider>
+  <HD_TelegraphTable_ForwardBaseDoc_Status>STATUS</HD_TelegraphTable_ForwardBaseDoc_Status>
+  <HD_TelegraphTable_ForwardBaseDoc_ContractTerms>CONTRACT TERMS</HD_TelegraphTable_ForwardBaseDoc_ContractTerms>
+  <HD_TelegraphTable_ForwardBaseDoc_Note>NOTE</HD_TelegraphTable_ForwardBaseDoc_Note>
+  <HD_TelegraphTable_ForwardBaseDoc_TimeRemaining>TIME REMAINING</HD_TelegraphTable_ForwardBaseDoc_TimeRemaining>
+  <HD_TelegraphTable_ForwardBaseDoc_Completed>Completed</HD_TelegraphTable_ForwardBaseDoc_Completed>
+  <HD_TelegraphTable_ForwardBaseDoc_EditorTitle>EDIT SELECTED SERVICES</HD_TelegraphTable_ForwardBaseDoc_EditorTitle>
+  <HD_TelegraphTable_ForwardBaseDoc_EditorHelp>Click a text line to include or remove it. FFP lines also define stock per 30 days.</HD_TelegraphTable_ForwardBaseDoc_EditorHelp>
+  <HD_TelegraphTable_ForwardBaseDoc_Unavailable>(unavailable)</HD_TelegraphTable_ForwardBaseDoc_Unavailable>
+  <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>per 30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
 </LanguageData>

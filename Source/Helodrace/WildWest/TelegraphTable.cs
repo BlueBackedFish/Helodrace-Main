@@ -562,12 +562,12 @@ namespace Helodrace
             Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), ProviderCompanyName());
             Text.Font = GameFont.Small;
             GUI.color = ContractPaper.Faded.ToGame();
-            Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "EXPEDITIONARY LOGISTICS DIVISION");
-            Widgets.Label((new Rect(content.x + 106f, y + 61f, content.width - 260f, 22f)).ToGame(), "Official provider document");
+            Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Division".Translate());
+            Widgets.Label((new Rect(content.x + 106f, y + 61f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_OfficialDocument".Translate());
             Text.Anchor = TextAnchor.UpperRight;
-            Widgets.Label((new Rect(content.xMax - 150f, y + 8f, 150f, 22f)).ToGame(), "FORM FB-01");
+            Widgets.Label((new Rect(content.xMax - 150f, y + 8f, 150f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_FormNumber".Translate());
             Text.Anchor = TextAnchor.UpperLeft;
-            ContractPaper.Stamp(new Rect(content.xMax - 170f, y + 36f, 170f, 38f), "DRAFT / UNEXECUTED", ContractPaper.StampBlue);
+            ContractPaper.Stamp(new Rect(content.xMax - 170f, y + 36f, 170f, 38f), "HD_TelegraphTable_ForwardBaseDoc_DraftStamp".Translate(), ContractPaper.StampBlue);
             GUI.color = ContractPaper.Ink.ToGame();
             y += 100f;
             ContractPaper.Solid(content.x, y, content.width, 2f, ContractPaper.Rule);
@@ -576,55 +576,55 @@ namespace Helodrace
 
             Text.Anchor = TextAnchor.MiddleCenter;
             Text.Font = GameFont.Medium;
-            Widgets.Label((new Rect(content.x, y, content.width, 30f)).ToGame(), "FORWARD BASE SERVICE AGREEMENT");
+            Widgets.Label((new Rect(content.x, y, content.width, 30f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Title".Translate());
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
             y += 36f;
-            y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "This agreement records the terms under which the provider will establish and operate a forward base for the contracting party. Click any field to amend the draft.") + 12f;
+            y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "HD_TelegraphTable_ForwardBaseDoc_Preamble".Translate()) + 12f;
 
-            y = DrawContractArticleHeader(content, y, "1. PARTIES AND DESTINATION");
+            y = DrawContractArticleHeader(content, y, "HD_TelegraphTable_ForwardBaseDoc_Article1".Translate());
             string providerValue = ProviderCompanyName() + "  /  " + MilitaryFactionLabel(selectedFaction);
             float providerHeight = ContractEditableRowHeight(providerValue, content.width);
             Rect providerRect = new Rect(content.x, y, content.width, providerHeight);
-            Widgets.Label(providerRect.ToGame(), "PROVIDER: " + providerValue);
+            Widgets.Label(providerRect.ToGame(), "HD_TelegraphTable_ForwardBaseDoc_ProviderLine".Translate(providerValue));
             y += providerHeight + 8f;
             string locationValue = hasSelectedTile
-                ? "Tile " + selectedForwardBaseTile + "  /  " + distance.ToString("F0") + " tiles from nearest settlement"
-                : "Select a world tile";
+                ? "HD_TelegraphTable_ForwardBaseDoc_DestinationValue".Translate(selectedForwardBaseTile, distance.ToString("F0")).ToString()
+                : "HD_TelegraphTable_ForwardBaseDoc_DestinationUnset".Translate().ToString();
             float locationHeight = ContractEditableRowHeight(locationValue, content.width);
             Rect locationRect = new Rect(content.x, y, content.width, locationHeight);
-            if (DrawContractEditableRow(locationRect, "DESTINATION", locationValue))
+            if (DrawContractEditableRow(locationRect, "HD_TelegraphTable_ForwardBaseDoc_Destination".Translate(), locationValue))
             {
                 BeginForwardBaseTileTargeting();
                 return;
             }
             y += locationHeight + 10f;
 
-            y = DrawContractArticleHeader(content, y, "2. SERVICE TERM");
+            y = DrawContractArticleHeader(content, y, "HD_TelegraphTable_ForwardBaseDoc_Article2".Translate());
             Rect baseRect = new Rect(content.x, y, content.width * 0.5f - 9f, 32f);
-            if (DrawContractEditableRow(baseRect, "BASE TYPE", ForwardBaseKindLabel(selectedForwardBaseKind)))
+            if (DrawContractEditableRow(baseRect, "HD_TelegraphTable_ForwardBaseDoc_BaseType".Translate(), ForwardBaseKindLabel(selectedForwardBaseKind)))
             {
                 OpenBaseKindEditor(credit);
             }
             Rect costRect = new Rect(content.x + content.width * 0.5f + 9f, y, content.width * 0.5f - 9f, 32f);
-            if (DrawContractEditableRow(costRect, "COST MODEL", ContractCostKindLabel(selectedContractCostKind)))
+            if (DrawContractEditableRow(costRect, "HD_TelegraphTable_ForwardBaseDoc_CostModel".Translate(), ContractCostKindLabel(selectedContractCostKind)))
             {
                 OpenCostKindEditor(credit);
             }
             y += 36f;
             Rect durationRect = new Rect(content.x, y, content.width, 32f);
-            if (DrawContractEditableRow(durationRect, "TERM", ContractDurationLabel(selectedContractDuration)))
+            if (DrawContractEditableRow(durationRect, "HD_TelegraphTable_ForwardBaseDoc_Term".Translate(), ContractDurationLabel(selectedContractDuration)))
             {
                 OpenDurationEditor();
             }
             y += 42f;
 
-            y = DrawContractArticleHeader(content, y, "3. SCHEDULE A - SELECTED SERVICES");
+            y = DrawContractArticleHeader(content, y, "HD_TelegraphTable_ForwardBaseDoc_Article3".Translate());
             Rect servicesRect = new Rect(content.x, y, content.width, forwardBaseServicesHeight);
             ContractPaper.Solid(servicesRect.x, servicesRect.y, servicesRect.width, 36f, ContractPaper.Shade);
             ContractPaper.Outline(servicesRect, 1f, ContractPaper.Rule);
             Widgets.DrawHighlightIfMouseover(servicesRect.ToGame());
-            Widgets.Label((new Rect(servicesRect.x + 12f, servicesRect.y + 10f, servicesRect.width - 24f, 22f)).ToGame(), "The following services are incorporated into this agreement:");
+            Widgets.Label((new Rect(servicesRect.x + 12f, servicesRect.y + 10f, servicesRect.width - 24f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_ServicesIntro".Translate());
             // The schedule box fits the listed services, measured on the previous frame.
             forwardBaseServicesHeight = Mathf.Max(96f, DrawContractServiceText(UiMath.Inset(servicesRect, 12f)) - servicesRect.y + 12f);
             if (Widgets.ButtonInvisible(servicesRect.ToGame()))
@@ -635,23 +635,23 @@ namespace Helodrace
             }
             y += servicesRect.height + 14f;
 
-            y = DrawContractArticleHeader(content, y, "4. COMMERCIAL TERMS");
+            y = DrawContractArticleHeader(content, y, "HD_TelegraphTable_ForwardBaseDoc_Article4".Translate());
             Rect creditRect = new Rect(content.x, y, content.width, 26f);
-            Widgets.Label(creditRect.ToGame(), "CREDIT AVAILABLE     " + credit.ToString("F0"));
+            Widgets.Label(creditRect.ToGame(), "HD_TelegraphTable_ForwardBaseDoc_CreditAvailable".Translate(credit.ToString("F0")));
             y += 24f;
             string total = hasSelectedTile
                 ? FormatContractValue(EstimateForwardBaseCost(credit, distance))
                 : "HD_TelegraphTable_ForwardBase_CostPending".Translate().ToString();
             Rect amountRect = new Rect(content.x, y, content.width, 32f);
-            if (DrawContractEditableRow(amountRect, "ESTIMATED VALUE", ContractAmountLabel(selectedContractCostKind) + "  /  " + total))
+            if (DrawContractEditableRow(amountRect, "HD_TelegraphTable_ForwardBaseDoc_EstimatedValue".Translate(), ContractAmountLabel(selectedContractCostKind) + "  /  " + total))
             {
                 OpenCostKindEditor(credit);
             }
             y += 36f;
-            y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "FFP service quantities are stocked per 30-day billing period. Cost reimbursement services remain available without a contracted credit or call-count ceiling.") + 12f;
+            y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "HD_TelegraphTable_ForwardBaseDoc_CommercialTerms".Translate()) + 12f;
 
-            y = DrawContractArticleHeader(content, y, "5. EXECUTION");
-            y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "This draft becomes effective when the contracting party authorizes construction and supplies the required primary cell.") + 10f;
+            y = DrawContractArticleHeader(content, y, "HD_TelegraphTable_ForwardBaseDoc_Article5".Translate());
+            y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms".Translate()) + 10f;
             float signatureGap = 24f;
             float signatureWidth = (content.width - signatureGap) * 0.5f;
             y += 50f;
@@ -659,13 +659,13 @@ namespace Helodrace
             ContractPaper.Solid(content.x, y, signatureWidth, 1f, ContractPaper.Rule);
             ContractPaper.Solid(content.x + signatureWidth + signatureGap, y, signatureWidth, 1f, ContractPaper.Rule);
             GUI.color = ContractPaper.Faded.ToGame();
-            Widgets.Label((new Rect(content.x, y + 6f, signatureWidth, 22f)).ToGame(), "AUTHORIZED PROVIDER");
-            Widgets.Label((new Rect(content.x + signatureWidth + signatureGap, y + 6f, signatureWidth, 22f)).ToGame(), "CONTRACTING PARTY");
+            Widgets.Label((new Rect(content.x, y + 6f, signatureWidth, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_SignProvider".Translate());
+            Widgets.Label((new Rect(content.x + signatureWidth + signatureGap, y + 6f, signatureWidth, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_SignParty".Translate());
             GUI.color = ContractPaper.Ink.ToGame();
             // The execute button sits on the contracting party's signature line.
             Rect executeRect = new Rect(content.x + signatureWidth + signatureGap, y - 40f, signatureWidth, 36f);
             GUI.color = Color.white.ToGame();
-            if (Widgets.ButtonText(executeRect.ToGame(), "CONCLUDE CONTRACT"))
+            if (Widgets.ButtonText(executeRect.ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Conclude".Translate()))
             {
                 TryStartForwardBaseConstructionContract(credit, distance);
             }
@@ -776,7 +776,7 @@ namespace Helodrace
                 string line = "- " + ForwardBaseServiceLabel(service);
                 if (selectedContractCostKind == ContractCostKind.FFP)
                 {
-                    line += "  /  " + FfpServiceUnitCount(service).ToString() + " per 30 days";
+                    line += "  /  " + "HD_TelegraphTable_ForwardBaseDoc_PerThirtyDays".Translate(FfpServiceUnitCount(service));
                 }
                 float lineHeight = Mathf.Max(20f, Text.CalcHeight(line, rect.width - 12f));
                 Widgets.Label((new Rect(rect.x + 12f, y, rect.width - 12f, lineHeight)).ToGame(), line);
@@ -801,7 +801,7 @@ namespace Helodrace
                     selectedForwardBaseKind = kind;
                     EnsureForwardBaseSelectionCredit(credit);
                 } : null;
-                options.Add(new FloatMenuOption(ForwardBaseKindLabel(kind) + (unlocked ? string.Empty : "  (locked)"), baseAction));
+                options.Add(new FloatMenuOption(ForwardBaseKindLabel(kind) + (unlocked ? string.Empty : "  " + "HD_TelegraphTable_ForwardBase_Locked".Translate(RequiredCredit(kind).ToString("F0"))), baseAction));
             }
 
             Find.WindowStack.Add(new FloatMenu(options));
@@ -819,7 +819,7 @@ namespace Helodrace
             {
                 selectedContractCostKind = ContractCostKind.CostReimbursement;
             } : null;
-            options.Add(new FloatMenuOption(ContractCostKindLabel(ContractCostKind.CostReimbursement) + (reimbursementUnlocked ? string.Empty : "  (locked)"), reimbursementAction));
+            options.Add(new FloatMenuOption(ContractCostKindLabel(ContractCostKind.CostReimbursement) + (reimbursementUnlocked ? string.Empty : "  " + "HD_TelegraphTable_ForwardBase_Locked".Translate(RequiredCredit(ContractCostKind.CostReimbursement).ToString("F0"))), reimbursementAction));
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
@@ -1629,26 +1629,26 @@ namespace Helodrace
                 Text.Font = GameFont.Medium;
                 Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName());
                 Text.Font = GameFont.Small;
-                Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "FORWARD BASE SERVICE AGREEMENT");
-                Widgets.Label((new Rect(content.x + 106f, y + 61f, content.width - 260f, 22f)).ToGame(), "EXECUTED CONTRACT RECORD");
-                Widgets.Label((new Rect(content.xMax - 170f, y + 8f, 170f, 22f)).ToGame(), "CONTRACT RECORD");
-                Widgets.Label((new Rect(content.xMax - 170f, y + 34f, 170f, 22f)).ToGame(), contract?.LabelCap ?? "Unknown contract");
+                Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Title".Translate());
+                Widgets.Label((new Rect(content.x + 106f, y + 61f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_RecordSubtitle".Translate());
+                Widgets.Label((new Rect(content.xMax - 170f, y + 8f, 170f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_RecordLabel".Translate());
+                Widgets.Label((new Rect(content.xMax - 170f, y + 34f, 170f, 22f)).ToGame(), contract?.LabelCap ?? "HD_TelegraphTable_ForwardBaseDoc_UnknownContract".Translate().ToString());
                 y += 100f;
                 ContractPaper.Solid(content.x, y, content.width, 2f, ContractPaper.Rule);
                 ContractPaper.Solid(content.x, y + 5f, content.width, 1f, ContractPaper.Rule);
                 y += 20f;
 
-                Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "PROVIDER");
+                Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Provider".Translate());
                 y += 24f;
-                Widgets.Label((new Rect(content.x + 12f, y, content.width - 12f, 24f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName() + "  /  " + (faction?.Name ?? "Unknown faction"));
+                Widgets.Label((new Rect(content.x + 12f, y, content.width - 12f, 24f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName() + "  /  " + (faction?.Name ?? "HD_TelegraphTable_ForwardBaseDoc_UnknownFaction".Translate().ToString()));
                 y += 36f;
-                Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "STATUS");
+                Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Status".Translate());
                 y += 24f;
                 Widgets.Label((new Rect(content.x + 12f, y, content.width - 12f, 24f)).ToGame(), Dialog_TelegraphTable.ForwardBaseContractStatus(contract));
                 y += 42f;
                 Widgets.DrawLineHorizontal(content.x, y, content.width);
                 y += 18f;
-                Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "CONTRACT TERMS");
+                Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_ContractTerms".Translate());
                 y += 30f;
                 GUI.color = ContractPaper.Ink.ToGame();
                 float infoHeight = Mathf.Max(22f, Text.CalcHeight(contractInfo, content.width));
@@ -1661,9 +1661,9 @@ namespace Helodrace
                 Widgets.DrawBoxSolid(noteRect.ToGame(), (new Color(1f, 0.93f, 0.45f)).ToGame());
                 Widgets.DrawBox(noteRect.ToGame());
                 Text.Font = GameFont.Medium;
-                Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 10f, noteRect.width - 20f, 24f)).ToGame(), "POST-IT");
+                Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 10f, noteRect.width - 20f, 24f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Note".Translate());
                 Text.Font = GameFont.Small;
-                Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 42f, noteRect.width - 20f, 22f)).ToGame(), "TIME REMAINING");
+                Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 42f, noteRect.width - 20f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_TimeRemaining".Translate());
                 Widgets.Label((new Rect(noteRect.x + 10f, noteRect.y + 68f, noteRect.width - 20f, 42f)).ToGame(), RemainingContractTime());
 
                 if (ContractPaper.CloseMark(paper))
@@ -1690,7 +1690,7 @@ namespace Helodrace
                     }
                 }
 
-                return ticksLeft > 0 ? ticksLeft.ToStringTicksToPeriod() : "Completed";
+                return ticksLeft > 0 ? ticksLeft.ToStringTicksToPeriod() : "HD_TelegraphTable_ForwardBaseDoc_Completed".Translate().ToString();
             }
         }
 
@@ -1737,9 +1737,9 @@ namespace Helodrace
                 Text.Anchor = TextAnchor.UpperLeft;
                 Widgets.DrawWindowBackground(inRect.ToGame());
                 Text.Font = GameFont.Medium;
-                Widgets.Label((new Rect(inRect.x + 16f, inRect.y + 12f, inRect.width - 32f, 30f)).ToGame(), "EDIT SELECTED SERVICES");
+                Widgets.Label((new Rect(inRect.x + 16f, inRect.y + 12f, inRect.width - 32f, 30f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_EditorTitle".Translate());
                 Text.Font = GameFont.Small;
-                float descriptionHeight = Dialog_TelegraphTable.DrawContractParagraph(new Rect(inRect.x + 16f, inRect.y + 45f, inRect.width - 32f, 60f), "Click a text line to include or remove it. FFP lines also define stock per 30 days.");
+                float descriptionHeight = Dialog_TelegraphTable.DrawContractParagraph(new Rect(inRect.x + 16f, inRect.y + 45f, inRect.width - 32f, 60f), "HD_TelegraphTable_ForwardBaseDoc_EditorHelp".Translate());
                 GUI.color = Color.white.ToGame();
 
                 Rect listRect = new Rect(inRect.x + 16f, inRect.y + 52f + descriptionHeight, inRect.width - 32f, inRect.height - 68f - descriptionHeight);
@@ -1772,7 +1772,7 @@ namespace Helodrace
                     if (!available)
                     {
                         GUI.color = (new Color(0.22f, 0.22f, 0.22f)).ToGame();
-                        Widgets.Label((new Rect(row.x + 10f, row.y + 6f, row.width - 20f, 20f)).ToGame(), "- " + Dialog_TelegraphTable.ForwardBaseServiceLabel(service) + "  (unavailable)");
+                        Widgets.Label((new Rect(row.x + 10f, row.y + 6f, row.width - 20f, 20f)).ToGame(), "- " + Dialog_TelegraphTable.ForwardBaseServiceLabel(service) + "  " + "HD_TelegraphTable_ForwardBaseDoc_Unavailable".Translate());
                         GUI.color = Color.white.ToGame();
                         y += 38f;
                         continue;
@@ -1789,7 +1789,7 @@ namespace Helodrace
                     {
                         int units = owner.FfpServiceUnitCount(service);
                         string buffer = owner.FfpServiceUnitBuffer(service);
-                        Widgets.Label((new Rect(row.xMax - countWidth, row.y + 6f, 60f, 20f)).ToGame(), "per 30d");
+                        Widgets.Label((new Rect(row.xMax - countWidth, row.y + 6f, 60f, 20f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort".Translate());
                         Widgets.TextFieldNumeric((new Rect(row.xMax - 48f, row.y + 3f, 48f, 26f)).ToGame(), ref units, ref buffer, 1, 999999);
                         owner.ffpServiceUnitCounts[service] = Mathf.Clamp(units, 1, 999999);
                         owner.ffpServiceUnitBuffers[service] = buffer;
