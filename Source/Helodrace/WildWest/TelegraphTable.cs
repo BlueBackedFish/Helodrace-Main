@@ -87,6 +87,7 @@ namespace Helodrace
         private readonly Dictionary<ForwardBaseService, int> ffpServiceUnitCounts = new Dictionary<ForwardBaseService, int>();
         private readonly Dictionary<ForwardBaseService, string> ffpServiceUnitBuffers = new Dictionary<ForwardBaseService, string>();
         private readonly ContractDocumentSurface forwardBaseDocumentSurface = new ContractDocumentSurface();
+        private float forwardBaseServicesHeight = 250f;
         private Vector2 forwardBaseContractsScroll;
 
         private static readonly Vector2 TelegraphWindowSize = new Vector2(960f, 760f);
@@ -594,7 +595,6 @@ namespace Helodrace
             Rect locationRect = new Rect(content.x, y, content.width, locationHeight);
             if (DrawContractEditableRow(locationRect, "DESTINATION", locationValue))
             {
-                forwardBaseDocumentSurface.End();
                 BeginForwardBaseTileTargeting();
                 return;
             }
@@ -620,19 +620,20 @@ namespace Helodrace
             y += 42f;
 
             y = DrawContractArticleHeader(content, y, "3. SCHEDULE A - SELECTED SERVICES");
-            Rect servicesRect = new Rect(content.x, y, content.width, 250f);
+            Rect servicesRect = new Rect(content.x, y, content.width, forwardBaseServicesHeight);
             ContractPaper.Solid(servicesRect.x, servicesRect.y, servicesRect.width, 36f, ContractPaper.Shade);
             ContractPaper.Outline(servicesRect, 1f, ContractPaper.Rule);
             Widgets.DrawHighlightIfMouseover(servicesRect.ToGame());
             Widgets.Label((new Rect(servicesRect.x + 12f, servicesRect.y + 10f, servicesRect.width - 24f, 22f)).ToGame(), "The following services are incorporated into this agreement:");
-            DrawContractServiceText(UiMath.Inset(servicesRect, 12f));
+            // The schedule box fits the listed services, measured on the previous frame.
+            forwardBaseServicesHeight = Mathf.Max(96f, DrawContractServiceText(UiMath.Inset(servicesRect, 12f)) - servicesRect.y + 12f);
             if (Widgets.ButtonInvisible(servicesRect.ToGame()))
             {
                 GUI.color = Color.white.ToGame();
                 Find.WindowStack.Add(new ForwardBaseServiceEditor(this));
                 GUI.color = ContractPaper.Ink.ToGame();
             }
-            y += 266f;
+            y += servicesRect.height + 14f;
 
             y = DrawContractArticleHeader(content, y, "4. COMMERCIAL TERMS");
             Rect creditRect = new Rect(content.x, y, content.width, 26f);
@@ -653,7 +654,7 @@ namespace Helodrace
             y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "This draft becomes effective when the contracting party authorizes construction and supplies the required primary cell.") + 10f;
             float signatureGap = 24f;
             float signatureWidth = (content.width - signatureGap) * 0.5f;
-            y += 56f;
+            y += 50f;
             ContractPaper.Seal(new Rect(content.x + signatureWidth - 56f, y - 54f, 52f, 52f), null);
             ContractPaper.Solid(content.x, y, signatureWidth, 1f, ContractPaper.Rule);
             ContractPaper.Solid(content.x + signatureWidth + signatureGap, y, signatureWidth, 1f, ContractPaper.Rule);
@@ -669,7 +670,16 @@ namespace Helodrace
                 TryStartForwardBaseConstructionContract(credit, distance);
             }
             GUI.color = ContractPaper.Ink.ToGame();
-            forwardBaseDocumentSurface.End();
+            forwardBaseDocumentSurface.End(paper, y + 28f);
+            float windowHeight = Mathf.Min(forwardBaseDocumentSurface.WindowHeight(paper, Margin), UI.screenHeight);
+            if (Mathf.Abs(windowRect.height - windowHeight) >= 0.5f)
+            {
+                windowRect.height = windowHeight;
+                if (!contractEntranceAnimating)
+                {
+                    windowRect.y = Mathf.Clamp(windowRect.y, 0f, Mathf.Max(0f, UI.screenHeight - windowHeight));
+                }
+            }
 
             if (ContractPaper.CloseMark(paper))
             {
@@ -712,7 +722,7 @@ namespace Helodrace
             return height;
         }
 
-        private void DrawContractServiceText(Rect rect)
+        private float DrawContractServiceText(Rect rect)
         {
             float columnGap = 18f;
             float columnWidth = (rect.width - columnGap) * 0.5f;
@@ -729,7 +739,9 @@ namespace Helodrace
                 GUI.color = ContractPaper.Faded.ToGame();
                 Widgets.Label((new Rect(rect.x, rect.y + 26f, rect.width, 22f)).ToGame(), "- " + "HD_TelegraphTable_ForwardBase_Service_None".Translate());
                 GUI.color = ContractPaper.Ink.ToGame();
+                return rect.y + 48f;
             }
+            return Mathf.Max(leftY, rightY);
         }
 
         private void DrawContractServiceGroup(Rect rect, ref float y, ForwardBaseServiceType type, ForwardBaseService[] services)
@@ -1684,16 +1696,22 @@ namespace Helodrace
 
         private sealed class ContractDocumentSurface
         {
+            private const float BottomMargin = 40f;
+            private float contentHeight = 1046f;
+
+            // The sheet is as tall as the last frame's content plus a bottom margin.
             public Rect Begin(Rect windowRect)
             {
                 float pageWidth = Mathf.Min(740f, windowRect.width - 28f);
-                float pageHeight = pageWidth * (297f / 210f);
-                return new Rect((windowRect.width - pageWidth) * 0.5f, 14f, pageWidth, pageHeight);
+                return new Rect((windowRect.width - pageWidth) * 0.5f, 0f, pageWidth, contentHeight);
             }
 
-            public void End()
+            public void End(Rect paper, float contentBottom)
             {
+                contentHeight = contentBottom - paper.y + BottomMargin;
             }
+
+            public float WindowHeight(Rect paper, float windowMargin) => paper.height + windowMargin * 2f;
         }
 
         private class ForwardBaseServiceEditor : Window
