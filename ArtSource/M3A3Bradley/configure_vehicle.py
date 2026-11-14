@@ -184,6 +184,8 @@ def configure(root=ROOT, variant=None):
             part.update(role="equipment", mode="two_tone", top=HULL_TOP, side=144)
         elif name.startswith("ex_decor") or name.startswith("ex_armor"):
             part.update(mode="two_tone", top=192 if layer == "hull" else 168, side=144)
+        if name == "roll_05":
+            part["posed_contrast"] = True  # deployed TOW: top plane brighter, slopes kept, rest darker
         if name.startswith(CURVED_PREFIXES):
             part["simplify"] = dict(CURVED_SIMPLIFY)
         if "part_hook" in variant and part.get("action") != "omit":

@@ -9,7 +9,7 @@ def setv(p,tag,value):
     n.text=str(value);return n
 def write(root,path):
     E.indent(root,space='  ');E.ElementTree(root).write(path,encoding='utf-8',xml_declaration=True)
-for filename,name,distance,step,return_speed in [('M3A3Weapons.xml','HDA_M3A3_M242',.09,.045,.40),('M8Weapons.xml','HDA_M8_M35',.32,.08,.18)]:
+for filename,name,distance,step,return_speed in [('M2A4Weapons.xml','HDA_M2A4_M242',.09,.045,.40),('M8Weapons.xml','HDA_M8_M35',.32,.08,.18)]:
     root=E.parse(defs/filename).getroot();t=next(n for n in root if n.findtext('defName')==name)
     recoil=t.find('recoil')
     if recoil is None:recoil=E.SubElement(t,'recoil')
@@ -44,7 +44,7 @@ setv(mg.find('graphicData'),'texPath','Vehicles/M8/m2hb_north')
 mg.find('ammunition/thingDefs/li').text='HDA_50BMG_Round'
 mode=mg.find('fireModes/li')
 for k,v in dict(shotsPerBurst=10,ticksBetweenShots=8,ticksBetweenBursts=30).items():setv(mode,k,v)
-source=E.parse(defs/'M3A3Weapons.xml').getroot()
+source=E.parse(defs/'M2A4Weapons.xml').getroot()
 ammo=copy.deepcopy(next(n for n in source if n.findtext('defName')=='HDA_25mmAP_Round'));root.append(ammo)
 for k,v in dict(defName='HDA_50BMG_Round',label='.50 BMG ammunition',description='Ammunition for the M8 commander-operated M2HB.',stackLimit=500,projectileWhenLoaded='HD_Bullet_12799M8_Proj').items():setv(ammo,k,v)
 setv(ammo.find('statBases'),'Mass',.115);setv(ammo.find('statBases'),'MarketValue',3)

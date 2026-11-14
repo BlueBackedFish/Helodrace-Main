@@ -82,6 +82,8 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 | `REAR_RAMP`(램프 + 인원 문) | (0, 2.64, 0.578), X | −100° | 예전 ReferenceFit 값 |
 | `TOW_DEPLOY` | (0.818, −0.076, 2.727), Y | −90° | TOWDeploy 값. 고정 받침은 그대로 둠 |
 
+- 전개된 TOW 발사기(`roll_05`)는 `posed_contrast`로 높낮이를 구분한다. 전개 자세에서 가장 높은 수평면은 한 단계 밝게, 경사면은 그대로, 나머지 면은 한 단계 어둡게 칠한다. 닫힌 상태에는 영향이 없다.
+
 - 카메라 배율은 모든 상태에서 하나다. 각 차체 방향은 모든 상태를 합친 투영 범위의 중심에 맞춘다(`hull_view_targets`).
 - 현재 배율은 1024px에 8.82 m다(예전 8.7 m).
 - 확인 이미지: `analysis/states_and_layers.png`.
@@ -95,7 +97,9 @@ python ArtSource/VehiclePipeline/outline_review.py ArtSource/M3A3BradleyBUSK/veh
 
 ## 게임 반영 (2026-11-14)
 
-- `python ArtSource/VehicleRuntime/package_bradley_kits.py --mod-root ../Helodrace-LobosArsenal`로 Arsenal의 `Textures/Vehicles/M3A3/Kits`, `M3A3Art.xml`, 모듈 목록을 다시 만든다.
+- 게임 차량 이름은 M2A4다(보병 6명). 원본 모델 폴더 이름(`M3A3Bradley*`)은 원본 WT M3A3 OBJ를 가리키므로 그대로 둔다.
+
+- `python ArtSource/VehicleRuntime/package_bradley_kits.py --mod-root ../Helodrace-LobosArsenal`로 Arsenal의 `Textures/Vehicles/M2A4/Kits`, `M2A4Art.xml`, 모듈 목록을 다시 만든다.
 - 다음으로 `Tools/Configure-BradleyComponents.py`를 실행한다.
 - 업그레이드는 `BUSK1`·`BUSK2`(서로 배타)와 `IRONFIST`다.
 - 게임 내 검사: `Tools/Run-Game17Checks.ps1 -Case BradleyKits`(pwsh)로 32개 통과. 화면은 `analysis/ingame_variants.png`.

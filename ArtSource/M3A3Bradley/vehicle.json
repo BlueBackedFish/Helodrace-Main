@@ -54528,6 +54528,7 @@
         "underside": 72
       },
       "side": 144,
+      "posed_contrast": true,
       "simplify": {
         "collapse_ratio": 0.3
       }
@@ -54541,6 +54542,7 @@
       "layer": "turret",
       "top": 216,
       "confirmed": true,
+      "posed_contrast": true,
       "faces": [
         193808,
         193809,
@@ -76064,6 +76066,7 @@
       "layer": "turret",
       "top": 216,
       "confirmed": true,
+      "posed_contrast": true,
       "faces": [
         193716,
         193738,

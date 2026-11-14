@@ -271,7 +271,7 @@ def defs(layout):
     <fireModes>
       <li>
         <label>single shot</label>
-        <texPath>Vehicles/M3A3/Icons/FireBurst</texPath>
+        <texPath>Vehicles/M2A4/Icons/FireBurst</texPath>
         <shotsPerBurst>1</shotsPerBurst>
         <ticksBetweenShots>420</ticksBetweenShots>
         <ticksBetweenBursts>420</ticksBetweenBursts>
@@ -298,7 +298,7 @@ def defs(layout):
     <fireModes>
       <li>
         <label>burst</label>
-        <texPath>Vehicles/M3A3/Icons/FireBurst</texPath>
+        <texPath>Vehicles/M2A4/Icons/FireBurst</texPath>
         <shotsPerBurst>8</shotsPerBurst>
         <ticksBetweenShots>6</ticksBetweenShots>
         <ticksBetweenBursts>30</ticksBetweenBursts>
@@ -325,7 +325,7 @@ def defs(layout):
     <fireModes>
       <li>
         <label>burst</label>
-        <texPath>Vehicles/M3A3/Icons/FireBurst</texPath>
+        <texPath>Vehicles/M2A4/Icons/FireBurst</texPath>
         <shotsPerBurst>8</shotsPerBurst>
         <ticksBetweenShots>8</ticksBetweenShots>
         <ticksBetweenBursts>30</ticksBetweenBursts>

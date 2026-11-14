@@ -18,7 +18,7 @@ plane=next(n for n in defs if n.findtext('defName')=='HDA_C17')
 flight=plane.find("modExtensions/li[@Class='Helodrace.Aircraft.AircraftDefExtension']")
 setv(flight,'takeoffDistance',150);setv(flight,'landingDistance',150)
 # Keep the vehicle and its construction placeholder consistent with the selected game balance.
-bradley_path=runtime/'Defs/Vehicles/M3A3.xml';bradley=E.parse(bradley_path).getroot()
+bradley_path=runtime/'Defs/Vehicles/M2A4.xml';bradley=E.parse(bradley_path).getroot()
 for mass in bradley.findall('.//vehicleStats/Mass')+bradley.findall('.//statBases/Mass'):mass.text='23000'
 write(bradley,bradley_path)
 template=next(n for n in defs if n.findtext('defName') in ['HDA_HELLVADS_Kit','HDA_HELLVADS_Pallet'])

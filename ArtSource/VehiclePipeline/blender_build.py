@@ -123,6 +123,7 @@ def height_values(mesh, part, style, pose=None):
     centres = [pose @ p.center for p in mesh.polygons]
     region = [-1]*len(mesh.polygons)
     values = [0]*len(mesh.polygons)
+    regions = []
     for seed in mesh.polygons:
         if region[seed.index] >= 0:
             continue
@@ -140,6 +141,17 @@ def height_values(mesh, part, style, pose=None):
         step = sum(1 for t in bands if z < t)+shift
         if wall_z <= normal.z < .9:
             step += slope_steps
+        regions.append((members, z, normal, step))
+    # `posed_contrast` (e.g. the deployed TOW launcher): only while posed, the highest flat plane
+    # is one step brighter, slopes stay, every other surface is one step darker.
+    posed = part.get("posed_contrast") and pose != Matrix.Identity(4)
+    top_z = max((z for _, z, n, _ in regions if n.z >= .9), default=None)
+    for members, z, normal, step in regions:
+        if posed:
+            if normal.z >= .9 and z >= top_z-.01:
+                step -= 1
+            elif not (wall_z <= normal.z < .9):
+                step += 1
         if normal.z < wall_z:
             zs = [(pose @ mesh.vertices[v].co).z for f in members for v in mesh.polygons[f].vertices]
             if max(zs)-min(zs) >= min_wall:

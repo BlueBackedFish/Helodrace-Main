@@ -6,8 +6,8 @@ piece is a layer with a `requires` condition the game resolves from the installe
   busk (either BUSK III setting), busk1, busk2, ironfist; "!flag" negates; comma = all must hold.
 BRAT tiles and track skirts are per-module crops (one layer per module per state/direction).
 
-Writes <mod>/Textures/Vehicles/M3A3/Kits/**, <mod>/Defs/Vehicles/M3A3Art.xml and the size /
-module list in <mod>/Defs/Vehicles/M3A3.xml. Usage:
+Writes <mod>/Textures/Vehicles/M2A4/Kits/**, <mod>/Defs/Vehicles/M2A4Art.xml and the size /
+module list in <mod>/Defs/Vehicles/M2A4.xml. Usage:
   python ArtSource/VehicleRuntime/package_bradley_kits.py --mod-root <Helodrace-LobosArsenal>
 """
 from pathlib import Path
@@ -29,7 +29,7 @@ from outline_review import black_outline
 
 VEHICLE = ROOT/"ArtSource/M3A3BradleyBUSK"
 NS = "Helodrace.LobosArsenal.Vehicles."
-TEXTURE_ROOT = "Vehicles/M3A3/Kits"
+TEXTURE_ROOT = "Vehicles/M2A4/Kits"
 HULL_STATES = {"roof_closed_ramp_closed": "output", "roof_open_ramp_closed": "states/roof_open/output",
                "roof_closed_ramp_open": "states/ramp_open/output", "roof_open_ramp_open": "states/all_open/output"}
 TURRET_STATES = {"stowed": "output", "deployed": "states/all_open/output"}
@@ -188,9 +188,9 @@ def main():
                   for i, m in enumerate([m for m in modules if m["layer"] == key])}
     draw_size = OLD_DRAW_SIZE*rest["ortho_scale"]/OLD_ORTHO
 
-    bradley = E.parse(defs/"M3A3.xml").getroot()
+    bradley = E.parse(defs/"M2A4.xml").getroot()
     props = bradley.find(f".//li[@Class='{NS}CompProperties_Bradley']")
-    art_tree = E.parse(defs/"M3A3Art.xml")
+    art_tree = E.parse(defs/"M2A4Art.xml")
     art = art_tree.getroot()[0]
     old_anchors = {n.findtext("direction"): n for n in art.find("anchors")}
     old_size = float(props.findtext("drawSize"))
@@ -283,7 +283,7 @@ def main():
         setv(m, "direction", direction)
         setv(m, "pixel", vec(camera.turret(direction, mouth)))
 
-    # Module list (M3A3.xml): BRAT tiles reactive, skirts non-reactive (BUSK setting 1 only).
+    # Module list (M2A4.xml): BRAT tiles reactive, skirts non-reactive (BUSK setting 1 only).
     module_list = props.find("modules")
     module_list.clear()
     for m in modules:
@@ -294,10 +294,10 @@ def main():
     setv(props, "drawSize", f"{draw_size:.8f}")
     setv(props, "textureRoot", TEXTURE_ROOT)
     for graphic in bradley.iter("graphicData"):
-        if graphic.find("drawSize") is not None and graphic.findtext("texPath", "").startswith("Vehicles/M3A3/vehicle"):
+        if graphic.find("drawSize") is not None and graphic.findtext("texPath", "").startswith("Vehicles/M2A4/vehicle"):
             setv(graphic, "drawSize", vec([draw_size, draw_size]))
-    write(bradley, defs/"M3A3.xml")
-    write(art_tree.getroot(), defs/"M3A3Art.xml")
+    write(bradley, defs/"M2A4.xml")
+    write(art_tree.getroot(), defs/"M2A4Art.xml")
 
     # Composite sprites for VF menus / icons (outlined, Standard and kit previews).
     outline = int(props.findtext("outlineWidth"))
@@ -324,7 +324,7 @@ def main():
         full = hull.copy()
         full.alpha_composite(turret, (round(ax-size/2), round(ay-size/2)))
         return full, turret
-    sprites = mod/"Textures/Vehicles/M3A3"
+    sprites = mod/"Textures/Vehicles/M2A4"
     for direction in DIRECTIONS:
         full, turret = composite(direction, set())
         full.save(sprites/f"vehicle_{direction}.png")
