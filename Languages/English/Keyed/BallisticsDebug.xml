@@ -18,7 +18,11 @@
   <HD_Ballistics_DebugRays>{0} bundle rays · initial speed {1} m/s</HD_Ballistics_DebugRays>
   <HD_Ballistics_DebugLegend>Fragment paths: &lt;color=#FFA626&gt;orange: continues&lt;/color&gt; · &lt;color=#59CCFF&gt;blue: stopped&lt;/color&gt; · &lt;color=#FF40E6&gt;magenta: crew hit&lt;/color&gt;
 Crosses mark stops and the first crew hit on each ray. Up to 32 recent hits are retained.</HD_Ballistics_DebugLegend>
-  <HD_Ballistics_Result_None>No physical armour decision / uncovered</HD_Ballistics_Result_None>
+  <HD_Ballistics_Result_None>No armour over the hit point</HD_Ballistics_Result_None>
+  <HD_Ballistics_Result_Unmodelled_Blast>Blast or other non-projectile damage · vehicle base armour applies</HD_Ballistics_Result_Unmodelled_Blast>
+  <HD_Ballistics_Result_Unmodelled_OutsideShell>Shot line missed the armour shell · vehicle base armour applies</HD_Ballistics_Result_Unmodelled_OutsideShell>
+  <HD_Ballistics_Result_Unmodelled_OpenAperture>Through an open hatch</HD_Ballistics_Result_Unmodelled_OpenAperture>
+  <HD_Ballistics_Result_Unmodelled_NoPhysics>Round has no physical data · vehicle base armour applies</HD_Ballistics_Result_Unmodelled_NoPhysics>
   <HD_Ballistics_Result_Ricochet>Ricochet</HD_Ballistics_Result_Ricochet>
   <HD_Ballistics_Result_Shatter>Projectile shattered</HD_Ballistics_Result_Shatter>
   <HD_Ballistics_Result_Stopped>Stopped · no perforation</HD_Ballistics_Result_Stopped>

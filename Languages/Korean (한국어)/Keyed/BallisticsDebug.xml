@@ -18,7 +18,11 @@
   <HD_Ballistics_DebugRays>대표 광선 {0}개 · 초기 속도 {1} m/s</HD_Ballistics_DebugRays>
   <HD_Ballistics_DebugLegend>파편 경로: &lt;color=#FFA626&gt;주황: 계속 진행&lt;/color&gt; · &lt;color=#59CCFF&gt;파랑: 정지&lt;/color&gt; · &lt;color=#FF40E6&gt;자홍: 승무원 명중&lt;/color&gt;
 십자는 정지 지점과 각 광선의 첫 승무원 명중 지점입니다. 최근 피격을 최대 32건 유지합니다.</HD_Ballistics_DebugLegend>
-  <HD_Ballistics_Result_None>물리 장갑 판정 없음 / 피복 밖</HD_Ballistics_Result_None>
+  <HD_Ballistics_Result_None>피격 부위에 방어구 없음</HD_Ballistics_Result_None>
+  <HD_Ballistics_Result_Unmodelled_Blast>폭풍 등 탄체가 아닌 피해 · 차량 기본 장갑 적용</HD_Ballistics_Result_Unmodelled_Blast>
+  <HD_Ballistics_Result_Unmodelled_OutsideShell>탄도선이 장갑 셸에 닿지 않음 · 차량 기본 장갑 적용</HD_Ballistics_Result_Unmodelled_OutsideShell>
+  <HD_Ballistics_Result_Unmodelled_OpenAperture>열린 해치로 들어감</HD_Ballistics_Result_Unmodelled_OpenAperture>
+  <HD_Ballistics_Result_Unmodelled_NoPhysics>탄에 물리 자료 없음 · 차량 기본 장갑 적용</HD_Ballistics_Result_Unmodelled_NoPhysics>
   <HD_Ballistics_Result_Ricochet>도탄</HD_Ballistics_Result_Ricochet>
   <HD_Ballistics_Result_Shatter>탄체 파쇄</HD_Ballistics_Result_Shatter>
   <HD_Ballistics_Result_Stopped>비관통 · 정지</HD_Ballistics_Result_Stopped>

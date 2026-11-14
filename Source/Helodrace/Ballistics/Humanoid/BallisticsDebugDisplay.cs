@@ -29,10 +29,14 @@ namespace Helodrace.Ballistics
                 energyIn, energyOut, rays, Math.Clamp(Settings.ballisticDebugSeconds, 1f, 20f));
         }
 
+        /// <summary>Trace stage whose note says why a vehicle hit had no plate decision (blast, open hatch, outside the shell).</summary>
+        public const string UnmodelledStage = "Unmodelled";
+
         internal static string Describe(Thing target, ImpactTrace trace, float energyIn, float energyOut,
             IReadOnlyList<SpallDebugRay> rays)
         {
-            string result = ("HD_Ballistics_Result_" + trace.Result).Translate();
+            string unmodelled = trace.Result == ImpactResult.None ? trace.Find(UnmodelledStage)?.Note : null;
+            string result = (unmodelled != null ? "HD_Ballistics_Result_Unmodelled_" + unmodelled : "HD_Ballistics_Result_" + trace.Result).Translate();
             string color = trace.Result == ImpactResult.Perforation || trace.Result == ImpactResult.Overmatch ? "FF7777"
                 : trace.Result == ImpactResult.Ricochet ? "77CCFF" : "FFDD77";
             string projectile = DefDatabase<ThingDef>.GetNamedSilentFail(trace.ProjectileDefName)?.LabelCap
