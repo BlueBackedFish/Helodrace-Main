@@ -1,25 +1,33 @@
 {
   "reviewed": true,
   "images": [
-    "paint_review.png",
-    "detail_paint_review.png",
+    "cleanup_review.png",
+    "cleanup_detail_review.png",
     "model_review.png",
     "scale_review.png",
-    "preview.png",
-    "C17_B52_real_scale.png"
+    "preview.png"
   ],
   "top_oblique_side": "Nose, swept wings, four paired engine pods and complete vertical tail inspected; oblique/side cameras do not clip the aircraft.",
-  "native_size": "256px and 512px inspected; fuselage/wing/tail brightness separates the airframe parts; fine fittings remain source geometry.",
+  "native_size": "256px/512px reviewed: darker engines, retained antennas and separated wing/tail paint; small removed fittings no longer break fuselage outline.",
   "alpha_backgrounds": "Light, middle and dark backgrounds inspected; black outside stroke remains distinct.",
   "known_differences": [
-    "Original asymmetric spoiler pose and actual control hinges retained.",
-    "No blueprint or in-game verification."
+    "Original asymmetric spoiler pose and major control hinges retained.",
+    "Cockpit glazing, primary sensors, retracted gear and tail gun preserved.",
+    "No blueprint comparison or in-game verification."
   ],
   "in_game_tested": false,
   "animation_added": false,
   "user_style_approval": false,
-  "baseline_commit": "771fe5de",
-  "flat_finish": "Body and nacelles constant emission RGB; broad curvature gradient removed. Main wing darker, vertical fin brighter, horizontal tail darker.",
+  "baseline_commit": "13fef628",
+  "flat_finish": "Existing body/wing/tail brightness retained. Engines 117/129/139; small antennas 137/147/154. Constant emission throughout.",
   "spike_cleanup": "Exterior skin component selection excludes internal wing/tail ribs. Dangling line branches removed. Nacelle paint follows whole connected components instead of triangle-centroid bounds.",
-  "fuselage_lines": "Original hatch traces retained; diameter 0.035m to 0.0525m (50% thicker)."
+  "fuselage_lines": "Only three closed, planar source hatch footprints remain; original source rib strokes omitted. 0.0525m diameter retained.",
+  "radome": "World-Y binary plane at 19m cuts the body/radome seam across source triangles without pointed per-face boundaries.",
+  "fuselage_cleanup": {
+    "removed_components": 27,
+    "removed_visible_faces": 4224,
+    "source_archive": "SOURCE_ORIGINAL_fuse",
+    "primary_skin_unchanged": true,
+    "review": "Nose/roof latch rings, handles and dorsal cover/pedestal removed; main skin remains continuous."
+  }
 }

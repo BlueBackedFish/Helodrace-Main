@@ -4,7 +4,11 @@
   "source_sha256": "f73331b8a52dae08061bc09c79ae37c1c8fbd1cf51b92169ada44344a14d8581",
   "source_groups_checked": 338,
   "source_faces_checked": 868808,
-  "coordinates_topology_uv_exact_float32": true,
+  "original_source_coordinates_topology_uv_exact_float32": true,
+  "runtime_retained_faces_uv_exact_float32": true,
+  "visible_fitting_faces_removed": 4224,
+  "original_edited_group_archived": true,
+  "straight_radome_binary_plane_checked": true,
   "visibility_and_parenting_checked": true,
   "only_fixed_emission_nodes": true,
   "constant_surface_paint": true,
@@ -1703,5 +1707,6 @@
       "faces": 7414,
       "position_topology_uv_passed": true
     }
-  ]
+  ],
+  "final_hatch_curves_closed_and_planar": true
 }

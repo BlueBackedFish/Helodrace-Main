@@ -33,9 +33,9 @@
       88
     ],
     "engine": [
-      141,
-      152,
-      160
+      117,
+      129,
+      139
     ],
     "engine_lip": [
       176,
@@ -81,12 +81,58 @@
       132,
       143,
       151
+    ],
+    "antenna": [
+      137,
+      147,
+      154
     ]
   },
   "paint": "Constant RGB emission on whole source components; flat fuselage/nacelles, darker wings/horizontal tail, brighter vertical tail",
-  "source_geometry": "All source groups and UVs retained; archive_reason controls visibility only",
+  "source_geometry": "Source preserved in hidden original archive for edited groups; inspected minor fuselage fittings omitted from visible mesh",
   "joint_diameter_m": {
     "fuselage": 0.0525,
     "other": 0.035
+  },
+  "radome_boundary_y_m": 19.0,
+  "fuselage_cleanup": {
+    "removed_component_local_seeds": [
+      521,
+      1276,
+      1310,
+      1645,
+      1680,
+      1706,
+      1724,
+      1736,
+      1748,
+      1786,
+      1798,
+      1810,
+      1924,
+      1959,
+      1985,
+      2003,
+      2015,
+      2027,
+      2065,
+      2077,
+      2089,
+      5946,
+      6024,
+      7506,
+      7584,
+      8658,
+      8698
+    ],
+    "antenna_component_local_seeds": [
+      27,
+      1360,
+      1364,
+      1368,
+      1372,
+      8765
+    ],
+    "reason": "User requested flush fuselage: omit inspected small external handles, latch rings, dorsal cover and pedestal; retain and darken actual antennas."
   }
 }

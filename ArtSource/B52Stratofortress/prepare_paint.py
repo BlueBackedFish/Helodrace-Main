@@ -50,6 +50,15 @@ for group in model['groups']:
         # Fin fittings and internal ribs use the same flat fin paint; do not let
         # small parts piercing the source skin leave isolated darker patches.
         record['vertical_fin_faces']=[fi for e in entries if e is not main and e['bounds'][1][2]>2.1 for fi in e['faces']]
+    if name=='fuse':
+        cleanup=style['fuselage_cleanup'];offset=group['faces'][0]
+        for config_key,output_key in [('removed_component_local_seeds','removed_fitting_faces'),('antenna_component_local_seeds','antenna_faces')]:
+            seeds=set(cleanup[config_key]);selected=[e for e in entries if e['faces'][0]-offset in seeds]
+            assert len(selected)==len(seeds),(output_key,len(selected),len(seeds))
+            record[output_key]=sorted(fi for e in selected for fi in e['faces'])
+        record['flush_cover_faces']=next(e['faces'] for e in entries if e['faces'][0]-offset==8658)
+        assert not set(record['removed_fitting_faces']) & set(record['skin_faces'])
+        assert not set(record['removed_fitting_faces']) & set(record['antenna_faces'])
     groups[name]=record
 data=dict(source_sha256=sha256(source),selection='Position-connected source components; no geometry edits',groups=groups)
 (ROOT/'surface_paint.json').write_text(json.dumps(data,separators=(',',':'))+'\n',encoding='utf-8')

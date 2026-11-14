@@ -5,7 +5,13 @@
   "source_faces": 868808,
   "retained_source_faces": 868808,
   "archived_faces": 29282,
-  "original_topology_uv_preserved": true,
+  "original_topology_uv_preserved_in_source_archive": true,
+  "visible_fitting_faces_removed": 4224,
+  "radome_paint_boundary": {
+    "axis": "world Y",
+    "position_m": 19.0,
+    "method": "Binary coordinate plane; independent of triangle centers"
+  },
   "uniform_source_scale": 1.0006316043460055,
   "source_forward": "+X",
   "source_up": "+Y",
@@ -41,13 +47,14 @@
   "pixels_per_tile": 170.66666666666666,
   "outline_pixels": 12,
   "palette_face_counts": {
-    "body": 187382,
+    "body": 66172,
     "interior": 231867,
     "control": 5926,
     "wing": 148694,
     "vertical_tail": 3119,
     "engine_inside": 44992,
-    "radome": 1720,
+    "fuselage_paint": 119056,
+    "antenna": 3874,
     "glass": 688,
     "mechanism": 123200,
     "rubber": 58472,
@@ -62,7 +69,9 @@
       "vertices": 694,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0001",
@@ -71,7 +80,9 @@
       "vertices": 8896,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0002",
@@ -80,7 +91,9 @@
       "vertices": 8929,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0003",
@@ -89,7 +102,9 @@
       "vertices": 4028,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0004",
@@ -98,7 +113,9 @@
       "vertices": 197,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0005",
@@ -107,7 +124,9 @@
       "vertices": 197,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0006",
@@ -116,7 +135,9 @@
       "vertices": 4027,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0007",
@@ -125,7 +146,9 @@
       "vertices": 197,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0008",
@@ -134,7 +157,9 @@
       "vertices": 197,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0009",
@@ -143,7 +168,9 @@
       "vertices": 134,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0010",
@@ -152,7 +179,9 @@
       "vertices": 134,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0011",
@@ -161,7 +190,9 @@
       "vertices": 310,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0012",
@@ -170,7 +201,9 @@
       "vertices": 570,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0013",
@@ -179,7 +212,9 @@
       "vertices": 5476,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0014",
@@ -188,7 +223,9 @@
       "vertices": 4472,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0015",
@@ -197,7 +234,9 @@
       "vertices": 403,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0016",
@@ -206,7 +245,9 @@
       "vertices": 1933,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0017",
@@ -215,7 +256,9 @@
       "vertices": 456,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0018",
@@ -224,7 +267,9 @@
       "vertices": 552,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0019",
@@ -233,7 +278,9 @@
       "vertices": 1367,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0020",
@@ -242,7 +289,9 @@
       "vertices": 342,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0021",
@@ -251,7 +300,9 @@
       "vertices": 414,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0022",
@@ -260,7 +311,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0023",
@@ -269,7 +322,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0024",
@@ -278,7 +333,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0025",
@@ -287,7 +344,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0026",
@@ -296,7 +355,9 @@
       "vertices": 174877,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 4224,
+      "original_archive": "SOURCE_ORIGINAL_fuse"
     },
     {
       "id": "g0027",
@@ -305,7 +366,9 @@
       "vertices": 6120,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0028",
@@ -314,7 +377,9 @@
       "vertices": 106,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0029",
@@ -323,7 +388,9 @@
       "vertices": 88,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0030",
@@ -332,7 +399,9 @@
       "vertices": 191,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0031",
@@ -341,7 +410,9 @@
       "vertices": 969,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0032",
@@ -350,7 +421,9 @@
       "vertices": 8287,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0033",
@@ -359,7 +432,9 @@
       "vertices": 1018,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0034",
@@ -368,7 +443,9 @@
       "vertices": 8305,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0035",
@@ -377,7 +454,9 @@
       "vertices": 9653,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0036",
@@ -386,7 +465,9 @@
       "vertices": 908,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0037",
@@ -395,7 +476,9 @@
       "vertices": 274,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0038",
@@ -404,7 +487,9 @@
       "vertices": 2090,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0039",
@@ -413,7 +498,9 @@
       "vertices": 6120,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0040",
@@ -422,7 +509,9 @@
       "vertices": 8288,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0041",
@@ -431,7 +520,9 @@
       "vertices": 8304,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0042",
@@ -440,7 +531,9 @@
       "vertices": 9653,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0043",
@@ -449,7 +542,9 @@
       "vertices": 908,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0044",
@@ -458,7 +553,9 @@
       "vertices": 1018,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0045",
@@ -467,7 +564,9 @@
       "vertices": 969,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0046",
@@ -476,7 +575,9 @@
       "vertices": 88,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0047",
@@ -485,7 +586,9 @@
       "vertices": 191,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0048",
@@ -494,7 +597,9 @@
       "vertices": 106,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0049",
@@ -503,7 +608,9 @@
       "vertices": 274,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0050",
@@ -512,7 +619,9 @@
       "vertices": 2097,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0051",
@@ -521,7 +630,9 @@
       "vertices": 1680,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0052",
@@ -530,7 +641,9 @@
       "vertices": 6120,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0053",
@@ -539,7 +652,9 @@
       "vertices": 88,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0054",
@@ -548,7 +663,9 @@
       "vertices": 191,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0055",
@@ -557,7 +674,9 @@
       "vertices": 106,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0056",
@@ -566,7 +685,9 @@
       "vertices": 969,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0057",
@@ -575,7 +696,9 @@
       "vertices": 9331,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0058",
@@ -584,7 +707,9 @@
       "vertices": 8305,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0059",
@@ -593,7 +718,9 @@
       "vertices": 9653,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0060",
@@ -602,7 +729,9 @@
       "vertices": 908,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0061",
@@ -611,7 +740,9 @@
       "vertices": 1018,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0062",
@@ -620,7 +751,9 @@
       "vertices": 274,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0063",
@@ -629,7 +762,9 @@
       "vertices": 2472,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0064",
@@ -638,7 +773,9 @@
       "vertices": 6120,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0065",
@@ -647,7 +784,9 @@
       "vertices": 969,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0066",
@@ -656,7 +795,9 @@
       "vertices": 8285,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0067",
@@ -665,7 +806,9 @@
       "vertices": 1018,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0068",
@@ -674,7 +817,9 @@
       "vertices": 8305,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0069",
@@ -683,7 +828,9 @@
       "vertices": 9653,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0070",
@@ -692,7 +839,9 @@
       "vertices": 908,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0071",
@@ -701,7 +850,9 @@
       "vertices": 88,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0072",
@@ -710,7 +861,9 @@
       "vertices": 191,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0073",
@@ -719,7 +872,9 @@
       "vertices": 106,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0074",
@@ -728,7 +883,9 @@
       "vertices": 274,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0075",
@@ -737,7 +894,9 @@
       "vertices": 2464,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0076",
@@ -746,7 +905,9 @@
       "vertices": 4472,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0077",
@@ -755,7 +916,9 @@
       "vertices": 1933,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0078",
@@ -764,7 +927,9 @@
       "vertices": 1367,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0079",
@@ -773,7 +938,9 @@
       "vertices": 456,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0080",
@@ -782,7 +949,9 @@
       "vertices": 552,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0081",
@@ -791,7 +960,9 @@
       "vertices": 342,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0082",
@@ -800,7 +971,9 @@
       "vertices": 414,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0083",
@@ -809,7 +982,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0084",
@@ -818,7 +993,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0085",
@@ -827,7 +1004,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0086",
@@ -836,7 +1015,9 @@
       "vertices": 4788,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0087",
@@ -845,7 +1026,9 @@
       "vertices": 1276,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0088",
@@ -854,7 +1037,9 @@
       "vertices": 5477,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0089",
@@ -863,7 +1048,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0090",
@@ -872,7 +1059,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0091",
@@ -881,7 +1070,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0092",
@@ -890,7 +1081,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0093",
@@ -899,7 +1092,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0094",
@@ -908,7 +1103,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0095",
@@ -917,7 +1114,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0096",
@@ -926,7 +1125,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0097",
@@ -935,7 +1136,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0098",
@@ -944,7 +1147,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0099",
@@ -953,7 +1158,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0100",
@@ -962,7 +1169,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0101",
@@ -971,7 +1180,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0102",
@@ -980,7 +1191,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0103",
@@ -989,7 +1202,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0104",
@@ -998,7 +1213,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0105",
@@ -1007,7 +1224,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0106",
@@ -1016,7 +1235,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0107",
@@ -1025,7 +1246,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0108",
@@ -1034,7 +1257,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0109",
@@ -1043,7 +1268,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0110",
@@ -1052,7 +1279,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0111",
@@ -1061,7 +1290,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0112",
@@ -1070,7 +1301,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0113",
@@ -1079,7 +1312,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0114",
@@ -1088,7 +1323,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0115",
@@ -1097,7 +1334,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0116",
@@ -1106,7 +1345,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0117",
@@ -1115,7 +1356,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0118",
@@ -1124,7 +1367,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0119",
@@ -1133,7 +1378,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0120",
@@ -1142,7 +1389,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0121",
@@ -1151,7 +1400,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0122",
@@ -1160,7 +1411,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0123",
@@ -1169,7 +1422,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0124",
@@ -1178,7 +1433,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0125",
@@ -1187,7 +1444,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0126",
@@ -1196,7 +1455,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0127",
@@ -1205,7 +1466,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0128",
@@ -1214,7 +1477,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0129",
@@ -1223,7 +1488,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0130",
@@ -1232,7 +1499,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0131",
@@ -1241,7 +1510,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0132",
@@ -1250,7 +1521,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0133",
@@ -1259,7 +1532,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0134",
@@ -1268,7 +1543,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0135",
@@ -1277,7 +1554,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0136",
@@ -1286,7 +1565,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0137",
@@ -1295,7 +1576,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0138",
@@ -1304,7 +1587,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0139",
@@ -1313,7 +1598,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0140",
@@ -1322,7 +1609,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0141",
@@ -1331,7 +1620,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0142",
@@ -1340,7 +1631,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0143",
@@ -1349,7 +1642,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0144",
@@ -1358,7 +1653,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0145",
@@ -1367,7 +1664,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0146",
@@ -1376,7 +1675,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0147",
@@ -1385,7 +1686,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0148",
@@ -1394,7 +1697,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0149",
@@ -1403,7 +1708,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0150",
@@ -1412,7 +1719,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0151",
@@ -1421,7 +1730,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0152",
@@ -1430,7 +1741,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0153",
@@ -1439,7 +1752,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0154",
@@ -1448,7 +1763,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0155",
@@ -1457,7 +1774,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0156",
@@ -1466,7 +1785,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0157",
@@ -1475,7 +1796,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0158",
@@ -1484,7 +1807,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0159",
@@ -1493,7 +1818,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0160",
@@ -1502,7 +1829,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0161",
@@ -1511,7 +1840,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0162",
@@ -1520,7 +1851,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0163",
@@ -1529,7 +1862,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0164",
@@ -1538,7 +1873,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0165",
@@ -1547,7 +1884,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0166",
@@ -1556,7 +1895,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0167",
@@ -1565,7 +1906,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0168",
@@ -1574,7 +1917,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0169",
@@ -1583,7 +1928,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0170",
@@ -1592,7 +1939,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0171",
@@ -1601,7 +1950,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0172",
@@ -1610,7 +1961,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0173",
@@ -1619,7 +1972,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0174",
@@ -1628,7 +1983,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0175",
@@ -1637,7 +1994,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0176",
@@ -1646,7 +2005,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0177",
@@ -1655,7 +2016,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0178",
@@ -1664,7 +2027,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0179",
@@ -1673,7 +2038,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0180",
@@ -1682,7 +2049,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0181",
@@ -1691,7 +2060,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0182",
@@ -1700,7 +2071,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0183",
@@ -1709,7 +2082,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0184",
@@ -1718,7 +2093,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0185",
@@ -1727,7 +2104,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0186",
@@ -1736,7 +2115,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0187",
@@ -1745,7 +2126,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0188",
@@ -1754,7 +2137,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0189",
@@ -1763,7 +2148,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0190",
@@ -1772,7 +2159,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0191",
@@ -1781,7 +2170,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0192",
@@ -1790,7 +2181,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0193",
@@ -1799,7 +2192,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0194",
@@ -1808,7 +2203,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0195",
@@ -1817,7 +2214,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0196",
@@ -1826,7 +2225,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0197",
@@ -1835,7 +2236,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0198",
@@ -1844,7 +2247,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0199",
@@ -1853,7 +2258,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0200",
@@ -1862,7 +2269,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0201",
@@ -1871,7 +2280,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0202",
@@ -1880,7 +2291,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0203",
@@ -1889,7 +2302,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0204",
@@ -1898,7 +2313,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0205",
@@ -1907,7 +2324,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0206",
@@ -1916,7 +2335,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0207",
@@ -1925,7 +2346,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0208",
@@ -1934,7 +2357,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0209",
@@ -1943,7 +2368,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0210",
@@ -1952,7 +2379,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0211",
@@ -1961,7 +2390,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0212",
@@ -1970,7 +2401,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0213",
@@ -1979,7 +2412,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0214",
@@ -1988,7 +2423,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0215",
@@ -1997,7 +2434,9 @@
       "vertices": 48,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0216",
@@ -2006,7 +2445,9 @@
       "vertices": 56,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0217",
@@ -2015,7 +2456,9 @@
       "vertices": 1590,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0218",
@@ -2024,7 +2467,9 @@
       "vertices": 1168,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0219",
@@ -2033,7 +2478,9 @@
       "vertices": 1170,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0220",
@@ -2042,7 +2489,9 @@
       "vertices": 1289,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0221",
@@ -2051,7 +2500,9 @@
       "vertices": 1287,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0222",
@@ -2060,7 +2511,9 @@
       "vertices": 1590,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0223",
@@ -2069,7 +2522,9 @@
       "vertices": 310,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0224",
@@ -2078,7 +2533,9 @@
       "vertices": 570,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0225",
@@ -2087,7 +2544,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0226",
@@ -2096,7 +2555,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0227",
@@ -2105,7 +2566,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0228",
@@ -2114,7 +2577,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0229",
@@ -2123,7 +2588,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0230",
@@ -2132,7 +2599,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0231",
@@ -2141,7 +2610,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0232",
@@ -2150,7 +2621,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0233",
@@ -2159,7 +2632,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0234",
@@ -2168,7 +2643,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0235",
@@ -2177,7 +2654,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0236",
@@ -2186,7 +2665,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0237",
@@ -2195,7 +2676,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0238",
@@ -2204,7 +2687,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0239",
@@ -2213,7 +2698,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0240",
@@ -2222,7 +2709,9 @@
       "vertices": 39,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0241",
@@ -2231,7 +2720,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0242",
@@ -2240,7 +2731,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0243",
@@ -2249,7 +2742,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0244",
@@ -2258,7 +2753,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0245",
@@ -2267,7 +2764,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0246",
@@ -2276,7 +2775,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0247",
@@ -2285,7 +2786,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0248",
@@ -2294,7 +2797,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0249",
@@ -2303,7 +2808,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0250",
@@ -2312,7 +2819,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0251",
@@ -2321,7 +2830,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0252",
@@ -2330,7 +2841,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0253",
@@ -2339,7 +2852,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0254",
@@ -2348,7 +2863,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0255",
@@ -2357,7 +2874,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0256",
@@ -2366,7 +2885,9 @@
       "vertices": 4,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0257",
@@ -2375,7 +2896,9 @@
       "vertices": 82918,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0258",
@@ -2384,7 +2907,9 @@
       "vertices": 1121,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0259",
@@ -2393,7 +2918,9 @@
       "vertices": 716,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0260",
@@ -2402,7 +2929,9 @@
       "vertices": 212,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0261",
@@ -2411,7 +2940,9 @@
       "vertices": 226,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0262",
@@ -2420,7 +2951,9 @@
       "vertices": 1161,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0263",
@@ -2429,7 +2962,9 @@
       "vertices": 1059,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0264",
@@ -2438,7 +2973,9 @@
       "vertices": 5737,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0265",
@@ -2447,7 +2984,9 @@
       "vertices": 496,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0266",
@@ -2456,7 +2995,9 @@
       "vertices": 204,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0267",
@@ -2465,7 +3006,9 @@
       "vertices": 174,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0268",
@@ -2474,7 +3017,9 @@
       "vertices": 133,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0269",
@@ -2483,7 +3028,9 @@
       "vertices": 309,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0270",
@@ -2492,7 +3039,9 @@
       "vertices": 108,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0271",
@@ -2501,7 +3050,9 @@
       "vertices": 839,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0272",
@@ -2510,7 +3061,9 @@
       "vertices": 496,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0273",
@@ -2519,7 +3072,9 @@
       "vertices": 120,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0274",
@@ -2528,7 +3083,9 @@
       "vertices": 82053,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0275",
@@ -2537,7 +3094,9 @@
       "vertices": 1121,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0276",
@@ -2546,7 +3105,9 @@
       "vertices": 226,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0277",
@@ -2555,7 +3116,9 @@
       "vertices": 1161,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0278",
@@ -2564,7 +3127,9 @@
       "vertices": 716,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0279",
@@ -2573,7 +3138,9 @@
       "vertices": 212,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0280",
@@ -2582,7 +3149,9 @@
       "vertices": 1059,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0281",
@@ -2591,7 +3160,9 @@
       "vertices": 5739,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0282",
@@ -2600,7 +3171,9 @@
       "vertices": 496,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0283",
@@ -2609,7 +3182,9 @@
       "vertices": 204,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0284",
@@ -2618,7 +3193,9 @@
       "vertices": 174,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0285",
@@ -2627,7 +3204,9 @@
       "vertices": 133,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0286",
@@ -2636,7 +3215,9 @@
       "vertices": 309,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0287",
@@ -2645,7 +3226,9 @@
       "vertices": 108,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0288",
@@ -2654,7 +3237,9 @@
       "vertices": 839,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0289",
@@ -2663,7 +3248,9 @@
       "vertices": 496,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0290",
@@ -2672,7 +3259,9 @@
       "vertices": 120,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0291",
@@ -2681,7 +3270,9 @@
       "vertices": 19665,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0292",
@@ -2690,7 +3281,9 @@
       "vertices": 549,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0293",
@@ -2699,7 +3292,9 @@
       "vertices": 502,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0294",
@@ -2708,7 +3303,9 @@
       "vertices": 4587,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0295",
@@ -2717,7 +3314,9 @@
       "vertices": 18335,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0296",
@@ -2726,7 +3325,9 @@
       "vertices": 18336,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0297",
@@ -2735,7 +3336,9 @@
       "vertices": 24563,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0298",
@@ -2744,7 +3347,9 @@
       "vertices": 24568,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0299",
@@ -2753,7 +3358,9 @@
       "vertices": 14243,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0300",
@@ -2762,7 +3369,9 @@
       "vertices": 14245,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0301",
@@ -2771,7 +3380,9 @@
       "vertices": 20,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0302",
@@ -2780,7 +3391,9 @@
       "vertices": 20,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0303",
@@ -2789,7 +3402,9 @@
       "vertices": 1787,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0304",
@@ -2798,7 +3413,9 @@
       "vertices": 10,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0305",
@@ -2807,7 +3424,9 @@
       "vertices": 9937,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0306",
@@ -2816,7 +3435,9 @@
       "vertices": 222,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0307",
@@ -2825,7 +3446,9 @@
       "vertices": 9937,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0308",
@@ -2834,7 +3457,9 @@
       "vertices": 222,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0309",
@@ -2843,7 +3468,9 @@
       "vertices": 168,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0310",
@@ -2852,7 +3479,9 @@
       "vertices": 170,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0311",
@@ -2861,7 +3490,9 @@
       "vertices": 196,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0312",
@@ -2870,7 +3501,9 @@
       "vertices": 168,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0313",
@@ -2879,7 +3512,9 @@
       "vertices": 170,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0314",
@@ -2888,7 +3523,9 @@
       "vertices": 196,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0315",
@@ -2897,7 +3534,9 @@
       "vertices": 616,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0316",
@@ -2906,7 +3545,9 @@
       "vertices": 24,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0317",
@@ -2915,7 +3556,9 @@
       "vertices": 24,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0318",
@@ -2924,7 +3567,9 @@
       "vertices": 24,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0319",
@@ -2933,7 +3578,9 @@
       "vertices": 24,
       "archived": true,
       "reason": "Source effect/billboard, retained in hidden archive; physical fan meshes remain.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0320",
@@ -2942,7 +3589,9 @@
       "vertices": 10367,
       "archived": true,
       "reason": "Overlapping alternative weapon pylons; clean aircraft export, all options archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0321",
@@ -2951,7 +3600,9 @@
       "vertices": 1088,
       "archived": true,
       "reason": "Overlapping alternative weapon pylons; clean aircraft export, all options archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0322",
@@ -2960,7 +3611,9 @@
       "vertices": 10367,
       "archived": true,
       "reason": "Overlapping alternative weapon pylons; clean aircraft export, all options archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0323",
@@ -2969,7 +3622,9 @@
       "vertices": 1088,
       "archived": true,
       "reason": "Overlapping alternative weapon pylons; clean aircraft export, all options archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0324",
@@ -2978,7 +3633,9 @@
       "vertices": 2135,
       "archived": true,
       "reason": "Overlapping alternative weapon pylons; clean aircraft export, all options archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0325",
@@ -2987,7 +3644,9 @@
       "vertices": 2135,
       "archived": true,
       "reason": "Overlapping alternative weapon pylons; clean aircraft export, all options archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0326",
@@ -2996,7 +3655,9 @@
       "vertices": 3274,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0327",
@@ -3005,7 +3666,9 @@
       "vertices": 326,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0328",
@@ -3014,7 +3677,9 @@
       "vertices": 35144,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0329",
@@ -3023,7 +3688,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0330",
@@ -3032,7 +3699,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0331",
@@ -3041,7 +3710,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0332",
@@ -3050,7 +3721,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0333",
@@ -3059,7 +3732,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0334",
@@ -3068,7 +3743,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0335",
@@ -3077,7 +3754,9 @@
       "vertices": 82,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0336",
@@ -3086,7 +3765,9 @@
       "vertices": 130,
       "archived": false,
       "reason": null,
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     },
     {
       "id": "g0337",
@@ -3095,7 +3776,9 @@
       "vertices": 4092,
       "archived": true,
       "reason": "Detached source cover laid out about 28 m outside the airframe; original position archived.",
-      "coordinates_topology_uv_checked": true
+      "coordinates_topology_uv_checked": true,
+      "visible_fitting_faces_removed": 0,
+      "original_archive": null
     }
   ],
   "panel_joints": [
@@ -3119,12 +3802,26 @@
     },
     {
       "object": "fuse",
-      "segments": 354,
+      "segments": 387,
       "diameter_m": 0.0525,
-      "minimum_edge_m": 0.45,
-      "dihedral_degrees": 38,
-      "dangling_segments_removed": 0,
-      "source": "Original fuselage hatch seams"
+      "source": "Closed source hatch footprints only; internal rib and dangling traces removed",
+      "flush_hatches": [
+        {
+          "source": "dorsal flush cover",
+          "segments": 111,
+          "projection": "Source footprint at ray-sampled local maximum; closed planar line"
+        },
+        {
+          "source": "blister3",
+          "segments": 138,
+          "projection": "Source footprint at ray-sampled local maximum; closed planar line"
+        },
+        {
+          "source": "blister4",
+          "segments": 138,
+          "projection": "Source footprint at ray-sampled local maximum; closed planar line"
+        }
+      ]
     },
     {
       "object": "flap1_r",
