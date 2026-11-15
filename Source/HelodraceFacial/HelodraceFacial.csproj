@@ -14,6 +14,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="Helodrace">
+      <HintPath>$(HelodAssembly)</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="FacialAnimation">
       <HintPath>$(FacialAnimationAssemblyPath)</HintPath>
       <Private>false</Private>

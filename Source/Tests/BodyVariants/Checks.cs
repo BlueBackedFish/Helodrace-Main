@@ -124,6 +124,102 @@ public sealed class Checks : GameComponent
         Find.WorldPawns.PassToWorld(human, PawnDiscardDecideMode.KeepForever);
     }
 
+    private static readonly System.Collections.Generic.List<string> facialPaths = new System.Collections.Generic.List<string>();
+    public static void FacialProbe(string __result)
+    {
+        if (__result != null && __result.Contains("Heads_Blank")) facialPaths.Add(__result);
+    }
+
+    // With Facial Animation loaded, the blank head follows the skin gene, baby stage and ghoul state.
+    private void FacialSkin()
+    {
+        Type headComp = AccessTools.TypeByName("FacialAnimation.HeadControllerComp");
+        if (headComp == null) { File.AppendAllText(Path.Combine(output, "checks.txt"), "SKIP: Facial Animation not loaded\n"); return; }
+        var probe = new Harmony("helodrace.tests.bodyvariants.facial");
+        probe.Patch(AccessTools.Method(AccessTools.TypeByName("FacialAnimation.GraphicHelper"), "GetTexPathPrefix"),
+            postfix: new HarmonyMethod(typeof(Checks), nameof(FacialProbe)) { priority = Priority.Last });
+        string HeadPath(Pawn p)
+        {
+            facialPaths.Clear();
+            ThingComp comp = p.AllComps.First(c => headComp.IsInstanceOfType(c));
+            AccessTools.Method(headComp, "InitializeIfNeed").Invoke(comp, null);
+            AccessTools.Method(headComp, "SetDirty").Invoke(comp, null);
+            AccessTools.Method(headComp, "ReloadIfNeed").Invoke(comp, null);
+            return facialPaths.LastOrDefault();
+        }
+        void SetSkin(Pawn p, string gene)
+        {
+            foreach (Gene g in p.genes.GenesListForReading.Where(g => HelodSkin.IsSkinGene(g.def)).ToList()) p.genes.RemoveGene(g);
+            p.genes.AddGene(DefDatabase<GeneDef>.GetNamed(gene), false);
+        }
+        var adult = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer, fixedGender: Gender.Female));
+        var baby = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer,
+            fixedBiologicalAge: 0.5f, fixedChronologicalAge: 0.5f, developmentalStages: DevelopmentalStage.Baby, allowDowned: true));
+        foreach (var (gene, suffix) in new[] { ("HD_Gene_Skin_Fair", ""), ("HD_Gene_Skin_Tanned", "_Tanned"), ("HD_Gene_Skin_Freckled", "_Freckles"), ("HD_Gene_Skin_Ebony", "_Ebony") })
+        {
+            foreach (var (p, stage) in new[] { (adult, ""), (baby, "_Baby") })
+            {
+                SetSkin(p, gene);
+                string path = HeadPath(p);
+                string expected = "Things/Pawn/Helod/Heads_Blank/Helod" + stage + suffix;
+                Check(path != null && path.StartsWith(expected) && (path.Length == expected.Length || path[expected.Length] == '/'),
+                    "Facial blank head for " + gene + (stage == "" ? " adult" : " baby") + ": " + path);
+                Check(ContentFinder<UnityEngine.Texture2D>.Get(expected + "/Unisex/normal_south", false) != null, "Facial head texture exists: " + expected);
+            }
+        }
+        if (ModsConfig.AnomalyActive)
+        {
+            MutantUtility.SetPawnAsMutantInstantly(adult, MutantDefOf.Ghoul);
+            string path = HeadPath(adult);
+            Check(adult.IsGhoul && path != null && path.StartsWith("Things/Pawn/Helod/Heads_Blank/Helod_Ghoul"), "Ghoul Helod uses the ghoul facial head: " + path);
+        }
+        probe.UnpatchAll(probe.Id);
+        Find.WorldPawns.PassToWorld(adult, PawnDiscardDecideMode.KeepForever);
+        Find.WorldPawns.PassToWorld(baby, PawnDiscardDecideMode.KeepForever);
+    }
+
+    // Underwear is drawn only for the variant frames, sits under every other layer and has male trunks.
+    private void Underwear()
+    {
+        ThingDef def = Def("HD_Apparel_SportUnderwear");
+        var female = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer, fixedGender: Gender.Female));
+        var male = PawnGenerator.GeneratePawn(new PawnGenerationRequest(HelodRace.ColonistKind, Faction.OfPlayer, fixedGender: Gender.Male));
+        female.apparel.DestroyAll(); male.apparel.DestroyAll();
+        var comp = female.TryGetComp<CompHelodBodyVariant>();
+        foreach (int size in Enumerable.Range(0, 6))
+        {
+            AccessTools.Field(typeof(CompHelodBodyVariant), "variant").SetValue(comp, size);
+            string label = HelodBodyVariants.Sizes[size] + " underwear";
+            Check(HelodRace.CanWear(female, def) && def.apparel.PawnCanWear(female, true), label + " permission");
+            var underwear = Wear(female, "HD_Apparel_SportUnderwear");
+            var hoodie = Wear(female, "HD_Apparel_Hoodie");
+            var pants = Wear(female, "HD_Apparel_UCPPants");
+            Check(female.apparel.WornApparel.Contains(underwear) && female.apparel.WornApparel.Contains(hoodie) && female.apparel.WornApparel.Contains(pants),
+                label + " is worn together with hoodie and pants");
+            Check(female.apparel.WornApparel.First() == underwear, label + " draws beneath the other clothes");
+            Check(HelodBodyVariants.ApparelPath(underwear).Contains("/" + HelodBodyVariants.Sizes[size] + "/"), label + " uses its frame art");
+            Check(ApparelGraphicRecordGetter.TryGetGraphicApparel(underwear, female.story.bodyType, false, out var record), label + " graphic record");
+            foreach (Rot4 facing in new[] { Rot4.South, Rot4.North, Rot4.East, Rot4.West })
+                Check(record.graphic.MatAt(facing).mainTexture != BaseContent.BadTex, label + " " + facing + " texture");
+            female.apparel.DestroyAll();
+        }
+        var trunks = Wear(male, "HD_Apparel_SportUnderwear");
+        Check(HelodBodyVariants.ApparelPath(trunks).Contains("/Male/"), "Male Helods wear the trunks art");
+        Check(ApparelGraphicRecordGetter.TryGetGraphicApparel(trunks, male.story.bodyType, false, out var maleRecord)
+            && new[] { Rot4.South, Rot4.North, Rot4.East, Rot4.West }.All(f => maleRecord.graphic.MatAt(f).mainTexture != BaseContent.BadTex), "Male trunks textures exist");
+        var human = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer));
+        Check(!HelodRace.CanWear(human, def), "Humans cannot wear Helod underwear");
+        HelodraceBase.Instance.RaidOptions.bodyVariants = false;
+        Check(!HelodRace.CanWear(female, def), "Underwear is unavailable on the legacy single body");
+        male.TryGetComp<CompHelodBodyVariant>().Synchronize();
+        Check(!male.apparel.WornApparel.Contains(trunks), "Turning body variants off takes the underwear off");
+        HelodraceBase.Instance.RaidOptions.bodyVariants = true;
+        male.TryGetComp<CompHelodBodyVariant>().Synchronize();
+        var again = Wear(male, "HD_Apparel_SportUnderwear");
+        Check(male.apparel.WornApparel.Contains(again), "Underwear can be worn again with variants on");
+        foreach (var p in new[] { female, male, human }) Find.WorldPawns.PassToWorld(p, PawnDiscardDecideMode.KeepForever);
+    }
+
     private void Run()
     {
         File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual RimWorld 1.7 body variant integration checks\n");
@@ -181,6 +277,8 @@ public sealed class Checks : GameComponent
         Check(!HelodBodyVariants.Active(human) && HelodRace.CanWear(human, Def("Apparel_BasicShirt"))
             && !HelodRace.CanWear(human, Def("HD_Apparel_Hoodie")), "Human apparel permissions remain unchanged");
         Find.WorldPawns.PassToWorld(human, PawnDiscardDecideMode.KeepForever);
+        Underwear();
+        FacialSkin();
         var comp = pawn.TryGetComp<CompHelodBodyVariant>();
         foreach (int size in Enumerable.Range(0, 6))
         {

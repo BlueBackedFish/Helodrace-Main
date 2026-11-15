@@ -83,3 +83,15 @@
 검증: `.codex-staging/body-variants/kid-apparel-02` 실제 1.7 체형 검사 **548개 통과, COMPLETE**, 저장·재로드 완료. `None` 몸 6세 아동이 세 옷을 실제로 입고 네 방향 텍스처가 아동 경로로 해석됐고, 성인 셔츠·기병 군복은 입을 수 없었다. 흰 피부·체형 분리 꺼짐 아동은 후드티·아동 바지를 입을 수 없고 모자는 쓸 수 있으며, 그을린 피부를 주면 다시 입을 수 있었다. 인간 아동은 바닐라 아동 바지를 그대로 입고 헤로드 후드티는 입을 수 없다. 화면 비교는 하지 않았다.
 
 모든 아동 `None` 몸 적용 검증: `.codex-staging/body-variants/all-children-01` 실제 1.7 체형 검사 **548개 통과, COMPLETE**, 저장·재로드 완료. 체형 분리를 끈 흰 피부 아동도 몸 그래픽이 `Naked_Female_None`으로 해석되고 나이별 배율(>1)을 받으며 후드티·아동 바지·모자를 입을 수 있었다. 화면 비교는 하지 않았다.
+
+## 속옷 (2026-11-16)
+
+**헤로드 스포츠 속옷**(`HD_Apparel_SportUnderwear`)을 추가했다. 여성은 스포츠 브라와 팬티, 남성은 드로즈를 그린다. 새 의류 층 `HD_Underwear`(그리기 순서 -10)를 써서 셔츠·바지 등 다른 모든 층 아래에 입고 함께 착용할 수 있다. 몸통·다리를 덮으며 천·가죽으로 손·전기 재봉 작업대에서 만든다. 헤로드 전용이고 성인만 입는다.
+
+텍스처는 `BodyVariants/Apparel/HD_Underwear_Sport/<체형>/`과 남성용 `Male/`에 있다(`ArtSource/helod/HD_Underwear_Sport` 원본을 엔진의 `_Female` 접미사로 정리, 이름이 어긋난 Tiny 북쪽 그림 포함). 기존 단일 체형용 그림이 없으므로 체형 분리가 켜져 있을 때만 입을 수 있고, 설정을 끄면 다른 옷 갈아입히기와 함께 벗겨 보존한다.
+
+## Facial Animation 피부색 (2026-11-16)
+
+Facial Animation이 켜져 있으면 빈 얼굴 텍스처가 피부를 따른다. `Compat/FacialAnimation/.../Heads_Blank/Helod[_Baby][_Tanned|_Freckles|_Ebony]`, 구울은 `Helod_Ghoul`(유아 없음)을 쓴다. `HelodraceFacial`이 `HelodSkin.SkinFolder`로 피부를 읽어 경로를 바꾸고, 피부 유전자 추가·제거와 구울 변이·복귀 때 얼굴 텍스처를 다시 불러온다. 같은 묶음의 새 눈(`Normal3`/`Baby3`)과 입(`Normal8`·`9`/`Baby8`·`9`)도 등록했다. 원본의 PSD·KRA·백업(`~`)·`- .png` 파일과 철자가 틀린 `Norma13` 사본은 가져오지 않았고, `Helod_Freckels`는 `Helod_Freckles`로 옮겼다.
+
+검증: `.codex-staging/body-variants/underwear-facial-03` 실제 1.7 체형 검사(Facial Animation 1.7 함께 로드) **625개 통과, COMPLETE**, 저장·재로드 완료. 여섯 체형 속옷의 착용 권한·후드티·UCP 바지와 동시 착용·맨 아래 그리기 순서·네 방향 텍스처, 남성 드로즈, 인간 착용 불가, 체형 분리 꺼짐 시 착용 불가와 벗기기를 확인했다. 네 피부 × 성인·유아의 빈 얼굴 경로와 텍스처, 구울 얼굴을 Facial Animation의 실제 경로 계산에서 확인했다. 검사 런타임에 `Compat`과 `LoadFolders.xml`을 함께 연결하도록 바꿨다. 새 눈·입의 무작위 선택과 화면 비교는 하지 않았다.

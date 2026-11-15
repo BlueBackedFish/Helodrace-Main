@@ -101,11 +101,20 @@ namespace HelodraceFacial
     [HarmonyPatch(typeof(GraphicHelper), nameof(GraphicHelper.GetTexPathPrefix))]
     internal static class BabyFacialPathPatch
     {
+        private const string HeadPrefix = "Things/Pawn/Helod/Heads_Blank/Helod";
+
         private static void Postfix(FaceTypeDef __0, ref string __result)
         {
             Pawn pawn = BabyFacialPathContext.CurrentPawn;
 
-            if (pawn?.def?.defName != "Helod" || !pawn.DevelopmentalStage.Baby())
+            if (pawn?.def?.defName != "Helod")
+            {
+                return;
+            }
+
+            // The blank head carries the skin tone: Heads_Blank/Helod[_Baby][_<skin>].
+            ReplacePath(__0, ref __result, HeadPrefix, HeadPrefix + SkinSuffix(pawn));
+            if (!pawn.DevelopmentalStage.Baby())
             {
                 return;
             }
@@ -122,9 +131,15 @@ namespace HelodraceFacial
             ReplacePath(__0, ref __result,
                 "Things/Pawn/Helod/LidOptions/Normal",
                 "Things/Pawn/Helod/LidOptions/Baby");
-            ReplacePath(__0, ref __result,
-                "Things/Pawn/Helod/Heads_Blank/Helod",
-                "Things/Pawn/Helod/Heads_Blank/Helod_Baby");
+        }
+
+        private static string SkinSuffix(Pawn pawn)
+        {
+            bool baby = pawn.DevelopmentalStage.Baby();
+            string skin = Helodrace.HelodSkin.SkinFolder(pawn);
+            // Ghouls are never babies; there is no baby ghoul head.
+            if (baby && skin == Helodrace.HelodSkin.GhoulFolder) skin = null;
+            return (baby ? "_Baby" : "") + (skin == null ? "" : "_" + skin);
         }
 
         private static void ReplacePath(
@@ -133,7 +148,7 @@ namespace HelodraceFacial
             string normalPrefix,
             string babyPrefix)
         {
-            if (faceTypeDef?.texPath == null
+            if (faceTypeDef?.texPath == null || normalPrefix == babyPrefix
                 || !faceTypeDef.texPath.StartsWith(normalPrefix, StringComparison.Ordinal)
                 || result == null
                 || !result.StartsWith(normalPrefix, StringComparison.Ordinal))

@@ -58,9 +58,11 @@ function New-Game17Runtime {
     foreach($file in Get-ChildItem -LiteralPath $GameRoot -File){
         New-Item -ItemType HardLink -Path (Join-Path $game $file.Name) -Target $file.FullName | Out-Null
     }
-    foreach($directory in @('About','Defs','Patches','Languages','Textures','Sounds')){
+    foreach($directory in @('About','Defs','Patches','Languages','Textures','Sounds','Compat')){
         New-Item -ItemType Junction -Path (Join-Path $game ('Mods/Main/'+$directory)) -Target (Join-Path $repository $directory) | Out-Null
     }
+    # LoadFolders.xml enables the Compat folders for optional mods loaded through -ExtraModRoots.
+    Copy-Item -LiteralPath (Join-Path $repository 'LoadFolders.xml') -Destination (Join-Path $game 'Mods/Main/LoadFolders.xml')
     New-Item -ItemType Junction -Path (Join-Path $game 'Mods/Harmony') -Target $HarmonyRoot | Out-Null
     New-Item -ItemType Junction -Path (Join-Path $game 'Mods/Blancas') -Target $BlancasRoot | Out-Null
     for($i=0;$i -lt $extraMods.Count;$i++){

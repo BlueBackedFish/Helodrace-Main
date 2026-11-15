@@ -56,6 +56,22 @@
     <enableUnisexTexPath>True</enableUnisexTexPath>
   </FacialAnimation.MouthTypeDef>
 
+  <FacialAnimation.MouthTypeDef>
+    <defName>HD_FA_MouthNormal8</defName>
+    <texPath>Things/Pawn/Helod/Mouth/Normal8</texPath>
+    <raceName>Helod</raceName>
+    <shader>Map/Transparent</shader>
+    <enableUnisexTexPath>True</enableUnisexTexPath>
+  </FacialAnimation.MouthTypeDef>
+
+  <FacialAnimation.MouthTypeDef>
+    <defName>HD_FA_MouthNormal9</defName>
+    <texPath>Things/Pawn/Helod/Mouth/Normal9</texPath>
+    <raceName>Helod</raceName>
+    <shader>Map/Transparent</shader>
+    <enableUnisexTexPath>True</enableUnisexTexPath>
+  </FacialAnimation.MouthTypeDef>
+
   <!-- Selected only by Normal0PairComp, never by Facial Animation's ordinary roll. -->
   <FacialAnimation.MouthTypeDef>
     <defName>HD_FA_MouthNormal0</defName>

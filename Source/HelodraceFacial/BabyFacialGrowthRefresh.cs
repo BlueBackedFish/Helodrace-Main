@@ -23,13 +23,18 @@ namespace HelodraceFacial
                 return;
             }
 
-            MarkDirty(___pawn.GetComp<HeadControllerComp>());
-            MarkDirty(___pawn.GetComp<EyeballControllerComp>());
-            MarkDirty(___pawn.GetComp<LidControllerComp>());
-            MarkDirty(___pawn.GetComp<MouthControllerComp>());
-            MarkDirty(___pawn.GetComp<LidOptionControllerComp>());
+            Refresh(___pawn);
+        }
 
-            ___pawn.Drawer?.renderer?.SetAllGraphicsDirty();
+        internal static void Refresh(Pawn pawn)
+        {
+            MarkDirty(pawn.GetComp<HeadControllerComp>());
+            MarkDirty(pawn.GetComp<EyeballControllerComp>());
+            MarkDirty(pawn.GetComp<LidControllerComp>());
+            MarkDirty(pawn.GetComp<MouthControllerComp>());
+            MarkDirty(pawn.GetComp<LidOptionControllerComp>());
+
+            pawn.Drawer?.renderer?.SetAllGraphicsDirty();
         }
 
         private static void MarkDirty(IFacialAnimationController controller)
@@ -40,6 +45,42 @@ namespace HelodraceFacial
             }
 
             controller.SetDirty();
+        }
+    }
+
+    // Skin genes and ghoul conversion change the blank head's tone.
+    [HarmonyPatch(typeof(Helodrace.Gene_HelodSkin), nameof(Helodrace.Gene_HelodSkin.PostAdd))]
+    internal static class SkinGeneAddFacialRefreshPatch
+    {
+        private static void Postfix(Helodrace.Gene_HelodSkin __instance)
+        {
+            if (__instance.pawn?.def?.defName == "Helod") BabyFacialGrowthRefreshPatch.Refresh(__instance.pawn);
+        }
+    }
+
+    [HarmonyPatch(typeof(Helodrace.Gene_HelodSkin), nameof(Helodrace.Gene_HelodSkin.PostRemove))]
+    internal static class SkinGeneRemoveFacialRefreshPatch
+    {
+        private static void Postfix(Helodrace.Gene_HelodSkin __instance)
+        {
+            if (__instance.pawn?.def?.defName == "Helod") BabyFacialGrowthRefreshPatch.Refresh(__instance.pawn);
+        }
+    }
+
+    [HarmonyPatch(typeof(RimWorld.Pawn_MutantTracker))]
+    internal static class MutantFacialRefreshPatch
+    {
+        [HarmonyPatch(nameof(RimWorld.Pawn_MutantTracker.Turn))]
+        [HarmonyPostfix]
+        private static void AfterTurn(Pawn ___pawn) => Refresh(___pawn);
+
+        [HarmonyPatch(nameof(RimWorld.Pawn_MutantTracker.Revert))]
+        [HarmonyPostfix]
+        private static void AfterRevert(Pawn ___pawn) => Refresh(___pawn);
+
+        private static void Refresh(Pawn pawn)
+        {
+            if (pawn?.def?.defName == "Helod") BabyFacialGrowthRefreshPatch.Refresh(pawn);
         }
     }
 }
