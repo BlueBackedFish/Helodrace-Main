@@ -73,7 +73,7 @@
         <heatPushMaxTemperature>105</heatPushMaxTemperature>
       </li>
     </comps>
-    <modExtensions><li Class="Helodrace.FacilityCapabilityExtension"><capabilities><HD_InductionMelting>1</HD_InductionMelting></capabilities></li></modExtensions>
+    <modExtensions><li Class="Helodrace.FacilityCapabilityExtension"><capabilities><HD_InductionMelting>2</HD_InductionMelting></capabilities></li></modExtensions>
     <building>
       <spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity>
     </building>

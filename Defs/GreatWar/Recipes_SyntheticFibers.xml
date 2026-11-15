@@ -107,7 +107,7 @@
   <RecipeDef>
     <defName>HD_SpinMineralWool</defName>
     <label>spin mineral wool</label>
-    <description>Melt stone blocks in the induction furnace and draw the melt through the spinning module into mineral wool. Requires an adjacent, powered vacuum induction melting furnace.</description>
+    <description>Melt stone blocks in the adjacent furnace and draw the melt through the spinning module into mineral wool. Requires an adjacent, powered electric arc furnace or vacuum induction melting furnace.</description>
     <jobString>Spinning mineral wool.</jobString>
     <workAmount>3000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>

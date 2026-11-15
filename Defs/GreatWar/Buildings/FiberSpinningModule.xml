@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>HD_FiberSpinningModule</defName>
     <label>fiber spinning module</label>
-    <description>A compact spinneret, drawing rollers and take-up reel. Place directly beside a stirred-tank reactor to spin nylon or aramid, or beside a vacuum induction melting furnace to spin mineral wool from molten stone. Queue the work here; the module and its feeding machine must both be powered and switched on.</description>
+    <description>A compact spinneret, drawing rollers and take-up reel. Place directly beside a stirred-tank reactor to spin nylon or aramid, or beside an electric arc furnace or vacuum induction melting furnace to spin mineral wool from molten stone. Queue the work here; the module and its feeding machine must both be powered and switched on.</description>
     <thingClass>Helodrace.Building_WorkTable_FiberSpinningModule</thingClass>
     <graphicData>
       <texPath>Buildings/HD_FiberSpinningModule</texPath>
@@ -60,6 +60,7 @@
       <li Class="CompProperties_AffectedByFacilities">
         <linkableFacilities>
           <li>HD_StirredTankReactor</li>
+          <li>HD_SAFurnace</li>
           <li>HD_VIMFurnace</li>
         </linkableFacilities>
       </li>

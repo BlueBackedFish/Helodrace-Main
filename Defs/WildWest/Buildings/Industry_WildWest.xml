@@ -1506,7 +1506,11 @@
         <heatPerSecond>28</heatPerSecond>
         <heatPushMaxTemperature>140</heatPushMaxTemperature>
       </li>
+      <li Class="CompProperties_Facility">
+        <maxSimultaneous>1</maxSimultaneous><maxDistance>4</maxDistance><mustBePlacedAdjacent>true</mustBePlacedAdjacent>
+      </li>
     </comps>
+    <modExtensions><li Class="Helodrace.FacilityCapabilityExtension"><capabilities><HD_InductionMelting>1</HD_InductionMelting></capabilities></li></modExtensions>
     <building>
       <spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity>
     </building>
