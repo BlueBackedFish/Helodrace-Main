@@ -1,18 +1,42 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
 namespace Helodrace.Economy;
 
-// Helod scenarios open with the Mercantile Association (LOW) allied to the colony
-// at a modest goodwill, and with LOW and the Vesenica State (HIGH) merely neutral
-// toward each other. Runs once after world generation, before the colony lands.
+// Helod scenarios set the colony's opening standing with the Mercantile Association
+// (LOW) and, optionally, the Vesenica State (HIGH), plus each lender's financial
+// goodwill. LOW and HIGH are always neutral toward each other. Runs once after world
+// generation, before the colony lands.
 public sealed class ScenPart_HelodStartingRelations : ScenPart
 {
     public const string LowFaction = "HD_HelodCivilLowFaction";
     public const string HighFaction = "HD_HelodCivilHighFaction";
     public int lowGoodwill = 20;
+    public FactionRelationKind lowKind = FactionRelationKind.Ally;
+    public bool setHighRelation;
+    public int highGoodwill;
+    public FactionRelationKind highKind = FactionRelationKind.Neutral;
+    public float lowFinancialGoodwill;
+    public float highFinancialGoodwill;
 
-    public override string Summary(Scenario scen) => "HD_StartingRelations_Summary".Translate(lowGoodwill);
+    public override string Summary(Scenario scen)
+    {
+        var lines = new List<string> { Line(LowFaction, lowKind, lowGoodwill) };
+        if (setHighRelation) lines.Add(Line(HighFaction, highKind, highGoodwill));
+        if (lowFinancialGoodwill != 0f) lines.Add(FinancialLine(LowFaction, lowFinancialGoodwill));
+        if (highFinancialGoodwill != 0f) lines.Add(FinancialLine(HighFaction, highFinancialGoodwill));
+        return string.Join("\n", lines);
+    }
+
+    private static string FactionLabel(string defName)
+        => DefDatabase<FactionDef>.GetNamedSilentFail(defName)?.label ?? defName;
+
+    private static string Line(string faction, FactionRelationKind kind, int goodwill)
+        => "HD_StartingRelations_Summary".Translate(FactionLabel(faction), kind.GetLabel(), goodwill);
+
+    private static string FinancialLine(string faction, float goodwill)
+        => "HD_StartingRelations_FinancialSummary".Translate(FactionLabel(faction), goodwill.ToString("0.##"));
 
     public override void PostWorldGenerate()
     {
@@ -25,8 +49,13 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
         Faction player = manager.OfPlayer;
         Faction low = manager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamedSilentFail(LowFaction));
         Faction high = manager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamedSilentFail(HighFaction));
-        if (player != null && low != null) Set(player, low, FactionRelationKind.Ally, lowGoodwill);
+        if (player != null && low != null) Set(player, low, lowKind, lowGoodwill);
+        if (player != null && high != null && setHighRelation) Set(player, high, highKind, highGoodwill);
         if (low != null && high != null) Set(low, high, FactionRelationKind.Neutral, 0);
+        var ledger = GameComponent_FinancialGoodwill.Current;
+        if (ledger == null) return;
+        if (low != null && lowFinancialGoodwill != 0f) ledger.TrySet(low, lowFinancialGoodwill);
+        if (high != null && highFinancialGoodwill != 0f) ledger.TrySet(high, highFinancialGoodwill);
     }
 
     private static void Set(Faction a, Faction b, FactionRelationKind kind, int goodwill)
@@ -40,5 +69,11 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
     {
         base.ExposeData();
         Scribe_Values.Look(ref lowGoodwill, "lowGoodwill", 20);
+        Scribe_Values.Look(ref lowKind, "lowKind", FactionRelationKind.Ally);
+        Scribe_Values.Look(ref setHighRelation, "setHighRelation");
+        Scribe_Values.Look(ref highGoodwill, "highGoodwill");
+        Scribe_Values.Look(ref highKind, "highKind", FactionRelationKind.Neutral);
+        Scribe_Values.Look(ref lowFinancialGoodwill, "lowFinancialGoodwill");
+        Scribe_Values.Look(ref highFinancialGoodwill, "highFinancialGoodwill");
     }
 }

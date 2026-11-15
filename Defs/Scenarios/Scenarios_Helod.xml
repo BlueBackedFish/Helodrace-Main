@@ -275,4 +275,149 @@
     </scenario>
   </ScenarioDef>
 
+
+  <ScenarioDef ParentName="ScenarioBase">
+    <defName>HD_Scenario_Caravan</defName>
+    <label>Helod Caravan</label>
+    <description>Four Helod traders set out with a wagon of sandwich panels, a few guns and enough rations for the road. The money to start over was borrowed from the Helod Mercantile Association, and the note falls due in a year.</description>
+    <scenario>
+      <name>Helod Caravan</name>
+      <description>Four Helod traders set out with a wagon of sandwich panels, a few guns and enough rations for the road. The money to start over was borrowed from the Helod Mercantile Association, and the note falls due in a year.</description>
+      <summary>Four Helod caravaneers starting with Sthaler money, a one-year Mercantile Association loan, sandwich panels, FLAM, hardtack, an M1911, an M16A1 with a TA11 scope and two M1A1 carbines.</summary>
+      <playerFaction>
+        <def>PlayerFaction</def>
+        <factionDef>HD_HelodPlayerColony</factionDef>
+      </playerFaction>
+      <parts Inherit="False">
+        <!-- Neutral with both Helod states; each lender starts at 30 financial goodwill. -->
+        <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations">
+          <def>HD_HelodStartingRelations</def>
+          <lowGoodwill>40</lowGoodwill>
+          <lowKind>Neutral</lowKind>
+          <setHighRelation>true</setHighRelation>
+          <highGoodwill>20</highGoodwill>
+          <highKind>Neutral</highKind>
+          <lowFinancialGoodwill>30</lowFinancialGoodwill>
+          <highFinancialGoodwill>30</highFinancialGoodwill>
+        </li>
+        <!-- 1200 Sthaler from LOW, due in one year (60 days). Its 60 collateral exceeds the
+             starting 30 financial goodwill, so LOW financial goodwill starts at 0. -->
+        <li Class="Helodrace.Economy.ScenPart_StartingLoan">
+          <def>HD_StartingLoan</def>
+          <lender>HD_HelodCivilLowFaction</lender>
+          <amount>1200</amount>
+          <days>60</days>
+        </li>
+        <li Class="ScenPart_PlayerPawnsArriveMethod">
+          <def>PlayerPawnsArriveMethod</def>
+          <visible>false</visible>
+          <method>Standing</method>
+        </li>
+
+        <!-- Research uses the same tech-level penalty as a medieval colony. -->
+        <li Class="Helodrace.ScenPart_ResearchTechBaseline">
+          <def>HD_ResearchTechBaseline</def>
+        </li>
+
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes">
+          <def>ConfigurePawnsXenotypes</def>
+          <pawnChoiceCount>4</pawnChoiceCount>
+          <customSummary>Start with a Mackenzie commander-medic, Mexican mercenary, arctic scout and eastern researcher-crafter.</customSummary>
+          <overrideKinds>
+            <li>
+              <xenotype>HD_MackenzieValleyHelod</xenotype>
+              <pawnKind>HD_WW_HelodColonist</pawnKind>
+            </li>
+            <li>
+              <xenotype>HD_MexicanHelod</xenotype>
+              <pawnKind>HD_WW_HelodColonist</pawnKind>
+            </li>
+            <li>
+              <xenotype>HD_ArcticHelod</xenotype>
+              <pawnKind>HD_WW_HelodColonist</pawnKind>
+            </li>
+            <li>
+              <xenotype>HD_EasternHelod</xenotype>
+              <pawnKind>HD_WW_HelodColonist</pawnKind>
+            </li>
+          </overrideKinds>
+          <xenotypeCounts>
+            <li>
+              <xenotype>HD_MackenzieValleyHelod</xenotype>
+              <count>1</count>
+              <requiredAtStart>true</requiredAtStart>
+            </li>
+            <li>
+              <xenotype>HD_MexicanHelod</xenotype>
+              <count>1</count>
+              <requiredAtStart>true</requiredAtStart>
+            </li>
+            <li>
+              <xenotype>HD_ArcticHelod</xenotype>
+              <count>1</count>
+              <requiredAtStart>true</requiredAtStart>
+            </li>
+            <li>
+              <xenotype>HD_EasternHelod</xenotype>
+              <count>1</count>
+              <requiredAtStart>true</requiredAtStart>
+            </li>
+          </xenotypeCounts>
+        </li>
+
+        <!-- Starting Items -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_Money</thingDef>
+          <count>450</count> <!-- 450 Sthaler Banknotes -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_SandwichPanel</thingDef>
+          <count>46</count> <!-- Sandwich panels -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>WoodLog</thingDef>
+          <count>100</count> <!-- Starting Wood -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_Gun_M1911_Weapon</thingDef>
+          <count>1</count> <!-- Ironfang M1911 -->
+        </li>
+        <li Class="Helodrace.ModernWar.ScenPart_StartingModularWeapon">
+          <def>HD_StartingModularWeapon</def>
+          <preset>HD_WeaponPreset_ModularM16A1_TA11</preset>
+          <count>1</count> <!-- M16A1 with a TA11 scope and a 30-round STANAG magazine -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_Gun_M1A1Carbine_Weapon</thingDef>
+          <count>2</count> <!-- M1A1 carbines -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>MedicineIndustrial</thingDef>
+          <count>20</count> <!-- Medicine -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_FLAM</thingDef>
+          <count>20</count> <!-- FLAM ration blocks -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_Hardtack</thingDef>
+          <count>100</count> <!-- Hardtack -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>MealSimple</thingDef>
+          <count>10</count> <!-- Simple meals -->
+        </li>
+      </parts>
+    </scenario>
+  </ScenarioDef>
+
 </Defs>

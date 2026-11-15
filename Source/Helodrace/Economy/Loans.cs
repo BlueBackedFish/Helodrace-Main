@@ -112,6 +112,26 @@ namespace Helodrace.Economy
             return true;
         }
 
+        // A loan already paid out before the colony lands, as a scenario start.
+        // The collateral is taken from financial goodwill without going below zero.
+        public LoanContract AddFundedLoan(Faction lender, Map destination, int amount, int days, string signer)
+        {
+            int now = Find.TickManager.TicksGame;
+            var account = new LoanAccount { ApprovedAmount = amount, DurationDays = days };
+            account.TryDisburse(amount);
+            account.FinishDelivery(now);
+            var contract = new LoanContract
+            {
+                Lender = lender, Destination = destination, SignedTick = now, SignerName = signer,
+                Dispatched = true, DispatchTick = now, ExpiryTick = now, Account = account
+            };
+            contracts.Add(contract);
+            var ledger = GameComponent_FinancialGoodwill.Current;
+            if (ledger != null)
+                ledger.TrySet(lender, System.Math.Max(0f, ledger.Get(lender) - LoanRules.CreditFor(amount)));
+            return contract;
+        }
+
         public bool TryRepay(Pawn actor, CompTelegraphTable terminal, LoanContract contract, int amount, out string reason)
         {
             reason = ConnectionFailure(actor, terminal);

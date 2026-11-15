@@ -30,4 +30,24 @@
     <canBeRandomlyAdded>false</canBeRandomlyAdded>
     <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
   </ScenPartDef>
+
+  <ScenPartDef>
+    <defName>HD_StartingLoan</defName>
+    <label>starting loan</label>
+    <category>Rule</category>
+    <scenPartClass>Helodrace.Economy.ScenPart_StartingLoan</scenPartClass>
+    <summaryPriority>23</summaryPriority>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
+  </ScenPartDef>
+
+  <ScenPartDef>
+    <defName>HD_StartingModularWeapon</defName>
+    <label>start with configured weapon</label>
+    <category>StartingItem</category>
+    <scenPartClass>Helodrace.ModernWar.ScenPart_StartingModularWeapon</scenPartClass>
+    <summaryPriority>400</summaryPriority>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
+  </ScenPartDef>
 </Defs>

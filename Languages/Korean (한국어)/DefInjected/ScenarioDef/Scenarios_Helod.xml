@@ -13,4 +13,11 @@
   <HD_Scenario_GWTech.scenario.description>전쟁은 끝났습니다. 헤로드 참전용사 다섯 명이 군복을 입은 채 변방으로 와 새로 시작하려 합니다. 석유 정제와 제강, 무연화약 제조를 할 줄 알지만 대부분은 벤제드린 없이는 버티기 힘든 몸으로 돌아왔습니다.</HD_Scenario_GWTech.scenario.description>
   <HD_Scenario_GWTech.scenario.summary>개척기 연구를 마친 상태에서 스탈레르 화폐, FLAM과 건빵, 벤제드린, M1897 산탄총 한 정, M1A1 헤링턴 한 정, M1 하츠웰 소총 세 정을 가진 헤로드 참전용사 다섯 명으로 시작합니다.</HD_Scenario_GWTech.scenario.summary>
   <HD_Scenario_GWTech.scenario.parts.ConfigurePawnsXenotypes.customSummary>매켄지 지휘·의료, 북극 정찰·사격, 동부 연구·제작 담당 한 명씩과 멕시코 용병 두 명으로 시작합니다.</HD_Scenario_GWTech.scenario.parts.ConfigurePawnsXenotypes.customSummary>
+
+  <HD_Scenario_Caravan.label>헤로드 캐러밴</HD_Scenario_Caravan.label>
+  <HD_Scenario_Caravan.description>헤로드 상인 네 명이 샌드위치 패널을 실은 수레와 총 몇 자루, 길에서 먹을 식량을 챙겨 길을 나섭니다. 새로 시작할 밑천은 헤로드 상업조합에서 빌렸으며, 그 어음의 만기는 1년 뒤입니다.</HD_Scenario_Caravan.description>
+  <HD_Scenario_Caravan.scenario.name>헤로드 캐러밴</HD_Scenario_Caravan.scenario.name>
+  <HD_Scenario_Caravan.scenario.description>헤로드 상인 네 명이 샌드위치 패널을 실은 수레와 총 몇 자루, 길에서 먹을 식량을 챙겨 길을 나섭니다. 새로 시작할 밑천은 헤로드 상업조합에서 빌렸으며, 그 어음의 만기는 1년 뒤입니다.</HD_Scenario_Caravan.scenario.description>
+  <HD_Scenario_Caravan.scenario.summary>스탈레르 화폐, 상업조합의 1년 만기 대출금, 샌드위치 패널, FLAM, 건빵, M1911 한 정, TA11 조준경을 단 M16A1 한 정, M1A1 카빈 두 정을 가진 헤로드 상인 네 명으로 시작합니다.</HD_Scenario_Caravan.scenario.summary>
+  <HD_Scenario_Caravan.scenario.parts.ConfigurePawnsXenotypes.customSummary>매켄지 지휘·의료, 멕시코 용병, 북극 정찰·사격, 동부 연구·제작 담당 한 명씩으로 시작합니다.</HD_Scenario_Caravan.scenario.parts.ConfigurePawnsXenotypes.customSummary>
 </LanguageData>
