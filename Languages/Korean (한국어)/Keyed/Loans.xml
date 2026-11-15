@@ -28,7 +28,7 @@
   <HD_Loan_FormNumber>서식 NICC-L01</HD_Loan_FormNumber>
   <HD_Loan_Number>계약 번호 {0}</HD_Loan_Number>
   <HD_Loan_NumberBlank>계약 번호 서명 시 부여</HD_Loan_NumberBlank>
-  <HD_Loan_Preamble>아래에 기재한 대주와 차주는 다음 조건으로 이 계약을 체결한다.</HD_Loan_Preamble>
+  <HD_Loan_Preamble>아래에 기재한 대주와 차주는 다음 조건으로 이 계약을 체결합니다.</HD_Loan_Preamble>
   <HD_Loan_RowLender>대주</HD_Loan_RowLender>
   <HD_Loan_RowBorrower>차주</HD_Loan_RowBorrower>
   <HD_Loan_RowDestination>현금 인도 장소</HD_Loan_RowDestination>

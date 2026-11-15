@@ -307,7 +307,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_EstimatedValue>예상 금액</HD_TelegraphTable_ForwardBaseDoc_EstimatedValue>
   <HD_TelegraphTable_ForwardBaseDoc_CommercialTerms>FFP 용역 수량은 30일 청구 기간마다 비축합니다. 실비 정산 용역은 계약 신용이나 호출 횟수 상한 없이 이용할 수 있습니다.</HD_TelegraphTable_ForwardBaseDoc_CommercialTerms>
   <HD_TelegraphTable_ForwardBaseDoc_Article5>제5조  계약 체결</HD_TelegraphTable_ForwardBaseDoc_Article5>
-  <HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms>이 초안은 계약 당사자가 건설을 승인하고 필요한 일차전지를 제공하면 효력이 생깁니다.</HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms>
+  <HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms>이 초안은 계약 당사자가 건설을 승인하면 효력이 생깁니다.</HD_TelegraphTable_ForwardBaseDoc_ExecutionTerms>
   <HD_TelegraphTable_ForwardBaseDoc_SignProvider>공급사 서명권자</HD_TelegraphTable_ForwardBaseDoc_SignProvider>
   <HD_TelegraphTable_ForwardBaseDoc_SignParty>계약 당사자</HD_TelegraphTable_ForwardBaseDoc_SignParty>
   <HD_TelegraphTable_ForwardBaseDoc_Conclude>계약 체결</HD_TelegraphTable_ForwardBaseDoc_Conclude>
