@@ -55,7 +55,7 @@
       <Flammability>0</Flammability>
     </statBases>
     <costList>
-      <BlocksGranite>3</BlocksGranite>
+      <HD_MineralWool>3</HD_MineralWool>
       <HD_AluminiumAlloy>1</HD_AluminiumAlloy>
     </costList>
     <modExtensions>
@@ -264,8 +264,7 @@
       <Mass>8</Mass>
     </statBases>
     <costList>
-      <HD_ExpandedPolystyrene>6</HD_ExpandedPolystyrene>
-      <HD_AluminiumAlloy>2</HD_AluminiumAlloy>
+      <HD_SandwichPanel>1</HD_SandwichPanel>
     </costList>
     <building>
       <!-- Inherited from Wall, isStuffableAirtight reads the construction stuff,
@@ -307,6 +306,73 @@
         <totalSmoke>24</totalSmoke>
       </li>
     </comps>
+  </ThingDef>
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_MineralWool</defName>
+    <label>mineral wool</label>
+    <description>Fine fibers of molten stone, drawn out and matted into dense, springy batts. It does not burn and slows the passage of heat.</description>
+    <stackLimit>150</stackLimit>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <graphicData>
+      <texPath>Items/HD_MineralWool</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Mass>0.1</Mass>
+      <MarketValue>1.5</MarketValue>
+      <Flammability>0</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+  </ThingDef>
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_SandwichPanel</defName>
+    <label>sandwich panel</label>
+    <description>A rigid board of polystyrene foam bonded between two ribbed aluminium skins, cut to wall height for quick assembly.</description>
+    <stackLimit>25</stackLimit>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <burnableByRecipe>true</burnableByRecipe>
+    <graphicData>
+      <texPath>Items/HD_SandwichPanel</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Mass>3</Mass>
+      <MarketValue>22</MarketValue>
+      <Flammability>1</Flammability>
+      <WorkToMake>900</WorkToMake>
+    </statBases>
+    <costList>
+      <HD_ExpandedPolystyrene>6</HD_ExpandedPolystyrene>
+      <HD_AluminiumAlloy>2</HD_AluminiumAlloy>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <researchPrerequisite>HelodIndustrialAutomation</researchPrerequisite>
+      <recipeUsers>
+        <li>HD_BasicWorkbench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <tickerType>Rare</tickerType>
+    <comps>
+      <li Class="Helodrace.Panels.CompProperties_PolymerCore">
+        <burnTicks>3000</burnTicks>
+        <totalSmoke>72</totalSmoke>
+      </li>
+    </comps>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Pressing>2</HD_Pressing></requirements></li></modExtensions>
   </ThingDef>
   <RecipeDef>
     <defName>HD_MakeExpandedPolystyrene</defName>

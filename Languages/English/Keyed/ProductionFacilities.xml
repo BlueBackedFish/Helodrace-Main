@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_Production_RequiredFacilities>Required facilities</HD_Production_RequiredFacilities>
-  <HD_Production_RequiredFacilitiesDesc>Each requirement is a production field and a minimum level. Any facility linked to the production workbench that offers the field at that level or higher meets it, so higher-level machines and combined machines that cover several fields can replace earlier equipment. Pressing and chemical reaction facilities must also be powered, switched on and in working order. Losing power, unlinking or removing a required facility stops the production job.</HD_Production_RequiredFacilitiesDesc>
+  <HD_Production_RequiredFacilitiesDesc>Each requirement is a production field and a minimum level. Any facility linked to the production workbench that offers the field at that level or higher meets it, so higher-level machines and combined machines that cover several fields can replace earlier equipment. Pressing, chemical reaction and induction melting facilities must also be powered, switched on and in working order. Losing power, unlinking or removing a required facility stops the production job.</HD_Production_RequiredFacilitiesDesc>
   <HD_Production_FacilityLevel>{0} Lv.{1}</HD_Production_FacilityLevel>
   <HD_Production_NoFacility>None</HD_Production_NoFacility>
   <HD_Production_FacilityFields>Facility fields</HD_Production_FacilityFields>

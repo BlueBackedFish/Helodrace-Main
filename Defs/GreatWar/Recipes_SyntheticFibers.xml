@@ -104,4 +104,47 @@
       </li>
     </modExtensions>
   </RecipeDef>
+  <RecipeDef>
+    <defName>HD_SpinMineralWool</defName>
+    <label>spin mineral wool</label>
+    <description>Melt stone blocks in the induction furnace and draw the melt through the spinning module into mineral wool. Requires an adjacent, powered vacuum induction melting furnace.</description>
+    <jobString>Spinning mineral wool.</jobString>
+    <workAmount>3000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
+    <researchPrerequisite>HelodColdWarTech</researchPrerequisite>
+    <ingredients>
+      <li>
+        <filter>
+          <categories>
+            <li>StoneBlocks</li>
+          </categories>
+        </filter>
+        <count>10</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories>
+        <li>StoneBlocks</li>
+      </categories>
+    </fixedIngredientFilter>
+    <products>
+      <HD_MineralWool>20</HD_MineralWool>
+    </products>
+    <recipeUsers>
+      <li>HD_FiberSpinningModule</li>
+    </recipeUsers>
+    <skillRequirements>
+      <Crafting>6</Crafting>
+    </skillRequirements>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension">
+        <requirements><HD_InductionMelting>1</HD_InductionMelting></requirements>
+      </li>
+    </modExtensions>
+  </RecipeDef>
 </Defs>

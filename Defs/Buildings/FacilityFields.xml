@@ -30,5 +30,13 @@
     <label>chemical reaction</label>
     <order>50</order>
     <requiresOperational>true</requiresOperational>
+    <drivesFacilityWork>true</drivesFacilityWork>
+  </Helodrace.FacilityFieldDef>
+  <Helodrace.FacilityFieldDef>
+    <defName>HD_InductionMelting</defName>
+    <label>induction melting</label>
+    <order>60</order>
+    <requiresOperational>true</requiresOperational>
+    <drivesFacilityWork>true</drivesFacilityWork>
   </Helodrace.FacilityFieldDef>
 </Defs>

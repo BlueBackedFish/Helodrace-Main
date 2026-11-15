@@ -17,19 +17,21 @@ public sealed partial class Checks
             &&!nylon.Worker.AvailableOnNow(module),"A detached module cannot spin fiber");
         Check(new[]{nylon,aramid}.All(r=>module.def.AllRecipes.Contains(r)&&!reactor.def.AllRecipes.Contains(r)),"Fiber bills belong to the module, not the reactor");
         Check(new[]{nylon,aramid}.All(r=>r.unfinishedThingDef?.defName=="HD_UnfinishedIndustrialBatch"),"Fiber recipes retain real unfinished work and ingredients");
+        var wool=Def<RecipeDef>("HD_SpinMineralWool");
+        Check(module.def.AllRecipes.Contains(wool)&&wool.GetModExtension<FacilityRequirementExtension>().requirements.Single().field.defName=="HD_InductionMelting"&&!wool.Worker.AvailableOnNow(module),"Mineral wool spins on the module only from a linked induction furnace");
         module.DeSpawn();GenSpawn.Spawn(module,playMap.Center+new IntVec3(-10,0,3),playMap);
         foreach(var cell in module.OccupiedRect())playMap.roofGrid.SetRoof(cell,RoofDefOf.RoofConstructed);
         playMap.powerNetManager.UpdatePowerNetsAndConnections_First();yield return 1200;
         Check(module.GetComp<CompPowerTrader>().PowerOn&&reactor.GetComp<CompPowerTrader>().PowerOn,"Real electrical network powers both machines");
-        Check(module.OperationalReactor==reactor&&module.GetComp<CompAffectedByFacilities>().LinkedFacilitiesListForReading.Contains(reactor),"Native adjacency links module to its stirred reactor");
+        Check(module.FeedSource==reactor&&module.GetComp<CompAffectedByFacilities>().LinkedFacilitiesListForReading.Contains(reactor),"Native adjacency links module to its stirred reactor");
         Find.ResearchManager.FinishProject(Def<ResearchProjectDef>("HelodHaberBosch"),doCompletionDialog:false);
         Check(nylon.Worker.AvailableOnNow(module)&&module.UsableForBillsAfterFueling(),"Powered linked module accepts nylon production");
         module.GetComp<CompFlickable>().SwitchIsOn=false;
         Check(!module.UsableForBillsAfterFueling(),"Module switch off blocks work");module.GetComp<CompFlickable>().SwitchIsOn=true;
         reactor.GetComp<CompFlickable>().SwitchIsOn=false;
-        Check(module.OperationalReactor==null&&!nylon.Worker.AvailableOnNow(module)&&!module.UsableForBillsAfterFueling(),"Reactor switch off blocks acquisition and work");reactor.GetComp<CompFlickable>().SwitchIsOn=true;
+        Check(module.FeedSource==null&&!nylon.Worker.AvailableOnNow(module)&&!module.UsableForBillsAfterFueling(),"Reactor switch off blocks acquisition and work");reactor.GetComp<CompFlickable>().SwitchIsOn=true;
         reactor.GetComp<CompPowerTrader>().PowerOn=false;
-        Check(module.OperationalReactor==null&&!nylon.Worker.AvailableOnNow(module),"Reactor power loss disables the linked facility");reactor.GetComp<CompPowerTrader>().PowerOn=true;
+        Check(module.FeedSource==null&&!nylon.Worker.AvailableOnNow(module),"Reactor power loss disables the linked facility");reactor.GetComp<CompPowerTrader>().PowerOn=true;
         playMap.powerNetManager.UpdatePowerNetsAndConnections_First();yield return 600;
         Check(module.UsableForBillsAfterFueling()&&module.GetComp<CompPowerTrader>().PowerOn,"Native grid restores module power after switch tests");
         bool interrupted=false,loadObserved=false;
@@ -65,8 +67,8 @@ public sealed partial class Checks
         }
         foreach(var rotation in new[]{Rot4.North,Rot4.East,Rot4.South,Rot4.West})Check(module.Graphic.MatAt(rotation)!=BaseContent.BadMat,"Module directional graphic loads: "+rotation);
         Check(Math.Abs(module.def.graphicData.drawSize.x-1.5f)<.001f,"One-tile module uses the calibrated 1.5-tile canvas");
-        reactor.DeSpawn();Check(module.OperationalReactor==null&&!nylon.Worker.AvailableOnNow(module),"Removing reactor removes production access");
+        reactor.DeSpawn();Check(module.FeedSource==null&&!nylon.Worker.AvailableOnNow(module),"Removing reactor removes production access");
         GenSpawn.Spawn(reactor,playMap.Center+new IntVec3(-12,0,3),playMap);playMap.powerNetManager.UpdatePowerNetsAndConnections_First();yield return 1200;
-        Check(module.OperationalReactor==reactor&&nylon.Worker.AvailableOnNow(module),"Reinstalling reactor rebuilds its native link");
+        Check(module.FeedSource==reactor&&nylon.Worker.AvailableOnNow(module),"Reinstalling reactor rebuilds its native link");
     }
 }
