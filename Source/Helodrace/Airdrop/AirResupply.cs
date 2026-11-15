@@ -45,7 +45,7 @@ namespace Helodrace.Airdrop
         private float heading;
         private Vector3 ground;
         private float releaseAt, exitAt, travelled;
-        private bool released;
+        private bool released, freeFall;
 
         public AirResupplyAircraft() { cargo = new ThingOwner<Thing>(this, false, LookMode.Deep); }
 
@@ -54,6 +54,8 @@ namespace Helodrace.Airdrop
         public IntVec3 Target => target;
         public float Heading => heading;
         public bool Released => released;
+        // Padded bundles dropped without parachutes instead of parachute bundles.
+        public bool FreeFall { get => freeFall; set => freeFall = value; }
         // Flat ground point under the sprite centre.
         public Vector3 Ground => ground;
         public Vector3 Forward => AirResupply.Forward(heading);
@@ -74,6 +76,7 @@ namespace Helodrace.Airdrop
             Scribe_Values.Look(ref exitAt, "exitAt");
             Scribe_Values.Look(ref travelled, "travelled");
             Scribe_Values.Look(ref released, "released");
+            Scribe_Values.Look(ref freeFall, "freeFall");
             if (Scribe.mode == LoadSaveMode.PostLoadInit && cargo == null) cargo = new ThingOwner<Thing>(this, false, LookMode.Deep);
         }
 
@@ -120,7 +123,7 @@ namespace Helodrace.Airdrop
             // Bundles leave the door one stick spacing apart along the track.
             float speed = Flight.TilesPerTick;
             int interval = Math.Max(1, (int)MathF.Round(ParachuteDropUtility.StickSpacing / speed));
-            ParachuteDropUtility.Drop(Map, target, things, heading, DoorGround, speed, interval);
+            ParachuteDropUtility.Drop(Map, target, things, heading, DoorGround, speed, interval, freeFall);
         }
 
         // Keeps the Thing's cell inside the map so it stays registered and drawn while its sprite is visible.
@@ -168,13 +171,16 @@ namespace Helodrace.Airdrop
         }
 
         // Sends a transport across the map that drops things (unspawned items) by parachute on target and
-        // flies on. Without a heading the approach direction is random.
-        public static AirResupplyAircraft Send(Map map, IntVec3 target, IEnumerable<Thing> things, float? headingDegrees = null)
+        // flies on. Without a heading the approach direction is random. freeFall drops padded bundles
+        // without parachutes.
+        public static AirResupplyAircraft Send(Map map, IntVec3 target, IEnumerable<Thing> things, float? headingDegrees = null,
+            bool freeFall = false)
         {
             if (map == null || !target.InBounds(map)) return null;
             var aircraft = (AirResupplyAircraft)ThingMaker.MakeThing(AircraftDef);
             foreach (Thing thing in things.Where(t => t != null && !(t is Pawn)).ToList())
                 aircraft.Cargo.TryAdd(thing, false);
+            aircraft.FreeFall = freeFall;
             GenSpawn.Spawn(aircraft, target, map);
             aircraft.Plan(target, headingDegrees ?? Rand.Range(0f, 360f));
             return aircraft;
@@ -194,11 +200,14 @@ namespace Helodrace.Airdrop
 
         [DebugAction("Helodrace", "Air resupply (C-17)", actionType = DebugActionType.ToolMap,
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void DebugSend()
-        {
-            var supplies = Stacks(ThingDefOf.Steel, 1500).Concat(Stacks(ThingDefOf.MealSurvivalPack, 60))
+        private static void DebugSend() => Send(Find.CurrentMap, UI.MouseCell(), DebugSupplies());
+
+        [DebugAction("Helodrace", "Air resupply free drop (C-17)", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DebugSendFreeDrop() => Send(Find.CurrentMap, UI.MouseCell(), DebugSupplies(), freeFall: true);
+
+        private static IEnumerable<Thing> DebugSupplies() =>
+            Stacks(ThingDefOf.Steel, 1500).Concat(Stacks(ThingDefOf.MealSurvivalPack, 60))
                 .Concat(Stacks(ThingDefOf.MedicineIndustrial, 30)).Concat(Stacks(ThingDefOf.ComponentIndustrial, 20));
-            Send(Find.CurrentMap, UI.MouseCell(), supplies);
-        }
     }
 }

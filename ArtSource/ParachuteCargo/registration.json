@@ -96,6 +96,31 @@
       }
     }
   },
+  "HD_FreeDropBundle": {
+    "footprint": [
+      1,
+      1
+    ],
+    "resolution": 256,
+    "draw_size": 1.5,
+    "draw_offset_z": 0.15115536848229993,
+    "pixels_per_game_unit": 170.66666666666666,
+    "outline_pixels": 12,
+    "views": {
+      "north": {
+        "minimum_margin": 12
+      },
+      "east": {
+        "minimum_margin": 12
+      },
+      "south": {
+        "minimum_margin": 12
+      },
+      "west": {
+        "minimum_margin": 12
+      }
+    }
+  },
   "HDA_HELLVADSCargoPlatform": {
     "footprint": [
       3,
@@ -237,7 +262,7 @@
     ]
   },
   "validation": {
-    "geometry_palette_sha256": "44494000eae6d6514725c98bce854d7a73bf876ea6f5935e880ccd60a88551c3",
+    "geometry_palette_sha256": "4dc79f9526480162ab8e7ac8ee2de30e7385e268847a60c8cf7434a48690cd55",
     "geometry_preserved_after_save_reload": true,
     "lighting": "fixed RGB Emission only",
     "downward_degrees": 64,

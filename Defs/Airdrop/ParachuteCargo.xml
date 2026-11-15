@@ -54,19 +54,8 @@
       </li>
     </modExtensions>
   </ThingDef>
-  <ThingDef ParentName="BuildingBase">
-    <defName>HD_SupplyBundle</defName>
-    <label>supply bundle</label>
-    <description>An airdropped cargo bag strapped to a plywood base with coyote webbing. The supplies stay inside until the straps are cut and the bag is opened.</description>
+  <ThingDef Name="HD_SupplyBundleBase" ParentName="BuildingBase" Abstract="True">
     <thingClass>Helodrace.Airdrop.ParachuteSupplyBundle</thingClass>
-    <graphicData>
-      <texPath>Items/Airdrop/HD_CargoBundle</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <shaderType>Transparent</shaderType>
-      <drawSize>(1.5,1.5)</drawSize>
-      <drawOffset>(0,0,0.00199)</drawOffset>
-    </graphicData>
-    <uiIconPath>Items/Airdrop/HD_CargoBundle_north</uiIconPath>
     <size>(1,1)</size>
     <rotatable>true</rotatable>
     <altitudeLayer>Building</altitudeLayer>
@@ -90,5 +79,51 @@
       <isInert>true</isInert>
       <expandHomeArea>false</expandHomeArea>
     </building>
+  </ThingDef>
+  <ThingDef ParentName="HD_SupplyBundleBase">
+    <defName>HD_SupplyBundle</defName>
+    <label>supply bundle</label>
+    <description>An airdropped cargo bag strapped to a plywood base with coyote webbing. The supplies stay inside until the straps are cut and the bag is opened.</description>
+    <graphicData>
+      <texPath>Items/Airdrop/HD_CargoBundle</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(1.5,1.5)</drawSize>
+      <drawOffset>(0,0,0.00199)</drawOffset>
+    </graphicData>
+    <uiIconPath>Items/Airdrop/HD_CargoBundle_north</uiIconPath>
+  </ThingDef>
+  <ThingDef ParentName="HD_SupplyBundleBase">
+    <defName>HD_FreeDropBundle</defName>
+    <label>free-drop bundle</label>
+    <description>A cargo bag dropped without a parachute. It rides on a deep stack of kraft honeycomb that crushes on impact, with foam bumpers on its edges and a foam cushion on top, all strapped to a plywood base. The supplies stay inside until the straps are cut and the bag is opened.</description>
+    <graphicData>
+      <texPath>Items/Airdrop/HD_FreeDropBundle</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(1.5,1.5)</drawSize>
+      <drawOffset>(0,0,0.15116)</drawOffset>
+    </graphicData>
+    <uiIconPath>Items/Airdrop/HD_FreeDropBundle_north</uiIconPath>
+  </ThingDef>
+  <ThingDef>
+    <defName>HD_FreeDropCargo</defName>
+    <label>falling supplies</label>
+    <description>A padded cargo bundle falling without a parachute.</description>
+    <thingClass>Helodrace.Airdrop.FreeDropCargo</thingClass>
+    <category>Ethereal</category>
+    <size>(1,1)</size>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <selectable>true</selectable>
+    <altitudeLayer>Skyfaller</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <saveCompressible>false</saveCompressible>
+    <modExtensions>
+      <li Class="Helodrace.Airdrop.FreeDropProperties">
+        <landedDef>HD_FreeDropBundle</landedDef>
+        <fallTicks>75</fallTicks>
+      </li>
+    </modExtensions>
   </ThingDef>
 </Defs>

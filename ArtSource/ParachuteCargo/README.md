@@ -1,14 +1,16 @@
 # 낙하산 보급 화물 3D 모델
 
-`build.py`가 Blender에서 모델 3개를 만들고 네 방향 그림을 출력한다. 단위 1 = 게임 1칸, 앞 −Y, 위 +Z, 지면 Z=0, 기준점은 점유 영역 중심이다.
+`build.py`가 Blender에서 모델 4개를 만들고 네 방향 그림을 출력한다. 단위 1 = 게임 1칸, 앞 −Y, 위 +Z, 지면 Z=0, 기준점은 점유 영역 중심이다.
 
 | 모델 | 점유 | 그림 | 용도 |
 | --- | --- | --- | --- |
-| `HD_CargoBundle` | 1×1 | Main `Textures/Items/Airdrop/HD_CargoBundle_{north,east,south,west}.png` 256px | 일반 보급 묶음(`HD_ParachuteCargo`) |
+| `HD_CargoBundle` | 1×1 | Main `Textures/Items/Airdrop/HD_CargoBundle_{north,east,south,west}.png` 256px | 낙하산 보급 묶음(`HD_ParachuteCargo`, `HD_SupplyBundle`) |
+| `HD_FreeDropBundle` | 1×1 | Main `Textures/Items/Airdrop/HD_FreeDropBundle_{north,east,south,west}.png` 256px | 자유낙하 묶음(`HD_FreeDropCargo`, `HD_FreeDropBundle`) |
 | `HDA_HELLVADSCargoPlatform` | 3×5 | Lobos `Textures/Vehicles/HeavyDrop/…` 1280px | HELLVADS 화물 플랫폼 건물 |
 | `HDA_HELLVADSCargoLoad` | 3×5 | Lobos `Textures/Vehicles/HeavyDrop/…` 1280px | 강하 중 플랫폼 위 그물 화물 겹침층 |
 
 - **보급 묶음:** 합판 받침과 활주대, 허니컴 패드, FDE 캔버스 화물백과 덮개, 코요테색 웨빙(상면 십자 2줄씩·측면·허리), 네 모서리 현수 D링.
+- **자유낙하 묶음:** 낙하산 묶음보다 조금 큰 0.86칸 화물백, 0.98칸 합판 받침과 활주대, 3겹 크래프트 허니컴 완충판과 어두운 칸막이 판, 합판 적재판, 네 모서리 FDE 폼 범퍼, 위 폼 쿠션, 코요테색 웨빙. 낙하산 고리 없음.
 - **화물 플랫폼:** 금속 갑판 패널 10장과 이음매, 측면 레일, 결속 고리, 양 끝 브래킷과 견인 러그, 네 모서리 현수 클레비스.
 - **그물 화물:** 서로 맞닿은 FDE 화물 상자 두 줄과 위에 올린 코요테색 드럼, 화물 그물.
 
@@ -31,6 +33,10 @@
 | FDE 덮개 | 181,158,120 | 160,138,103 | 146,125,92 |
 | 코요테 웨빙 | 122,101,71 | 108,89,62 | 99,81,57 |
 | 합판 | 203,174,128 | 178,149,106 | 165,137,97 |
+| 허니컴 밝은 층 | 204,176,128 | 184,156,111 | 171,145,102 |
+| 허니컴 어두운 층 | 178,150,106 | 160,133,93 | 148,123,86 |
+| 칸막이 판 | 120,98,68 | 106,86,59 | 98,80,55 |
+| FDE 폼 | 196,181,148 | 176,161,129 | 163,149,119 |
 | FDE 상자 | 160,136,100 | 141,119,87 | 129,109,79 |
 | 플랫폼 갑판 | 150,152,149 | 128,130,127 | 118,120,117 |
 

@@ -8,7 +8,9 @@
 | --- | --- |
 | `ParachuteDropMotion.cs` | 순수 계산. 6초(360틱) 강하, 7칸 높이에서 시작. 55%까지 수평 표류가 줄어들고 이후 수직. 낙하산 개방·투명도, 착지 방향 정렬, 라이저 방향 |
 | `ParachuteRig.cs` | `ParachuteCanopyDef`(캐노피 그림 등록), `ParachuteRigLayout`(캐노피 수별 길이), `ParachuteRig`(슬링·라이저·현수줄 메시와 캐노피 그리기) |
-| `ParachuteCargo.cs` | `ParachuteCargo` 낙하 화물 Thing과 `ParachuteDropUtility`(묶음 분할, 착지 칸, 투하) |
+| `AirdropCargo.cs` | 내려오는 화물 공통 기반(내용물, 투하 대기, 투하 오프셋, 착지 시 닫힌 묶음으로 바뀜) |
+| `ParachuteCargo.cs` | `ParachuteCargo` 낙하산 화물, `ParachuteSupplyBundle` 착지한 묶음, `ParachuteDropUtility`(묶음 분할, 착지 칸, 투하) |
+| `FreeDrop.cs` | `FreeDropMotion`(자유낙하 순수 계산), `FreeDropCargo` 자유낙하 화물 |
 
 ## 운동과 낙하산 방향
 
@@ -31,6 +33,17 @@
 - 묶음은 바닐라 열기(`IOpenable`) 흐름으로 연다. 열기 명령(또는 명령 탭의 열기 지정)을 주면 기본 작업 정착민이 와서 3초(180틱) 동안 끈을 풀고, 묶음은 사라지며 물자가 주변에 놓인다. 불·파괴로 없어지면 내용물은 주변에 쏟아진다.
 - 저장: 내용물(깊은 저장), 경과 틱(투하 대기 중 음수), 투하 오프셋.
 
+## 자유낙하
+
+`Drop(..., freeFall: true)`는 낙하산 없이 완충 포장 묶음(`HD_FreeDropCargo` → 착지 후 `HD_FreeDropBundle`)을 떨어뜨린다. 묶음 나누기·간격·투하 지점·착지 칸·열기는 낙하산 투하와 같다.
+
+- 75틱 동안 떨어진다(`FreeDropProperties.fallTicks`). 높이는 7칸에서 `7 × (1 − t²)`로 점점 빨리 떨어진다.
+- 항공기에서 받은 전진 속도는 공기 저항으로 줄어든다. 남은 수평 오프셋은 `(1 − t)²`다.
+- 화면 평면에서 최대 14°로 흔들리며 돌다가 땅에 닿을 때 멈춘다. 지면 그림자는 내려올수록 진해진다.
+- 착지하면 낙하산 착지보다 먼지가 많이 인다(가운데와 네 방향).
+- 내용물 손상은 없다.
+- 그림: `ArtSource/ParachuteCargo/build.py`의 `HD_FreeDropBundle`. 낙하산 묶음보다 조금 큰 FDE 화물백이 3겹 크래프트 허니컴 완충판(사이에 어두운 칸막이 판) 위에 있고, 네 모서리에 폼 범퍼, 위에 폼 쿠션을 댔다. 낙하산 고리는 없다. 1×1, drawSize 1.5, drawOffset 0.151.
+
 ## 공중 보급 비행 (C-17)
 
 `AirResupply.cs`의 `AirResupply.Send(map, target, things, heading)`가 C-17 수송기(`HD_AirResupplyAircraft`, 정의 `Defs/Airdrop/AirResupply.xml`)를 띄운다. 수송기는 착륙하지 않고 지도를 직선으로 가로지르며 강하 지점 위에서 화물을 떨어뜨린 뒤 반대편 가장자리로 사라진다. 방향을 주지 않으면 무작위다.
@@ -41,6 +54,7 @@
 - 진입·이탈 지점은 그림과 그림자가 모두 지도 밖에 있도록 정한다(반 길이 + 투하 높이 + 4칸).
 - 꼬리 화물문(중심 뒤 6칸)이 첫 묶음의 투하 지점(첫 착지 지점 6칸 앞)에 닿으면 `ParachuteDropUtility.Drop`을 부른다. 묶음 간격은 2.5칸 ÷ 비행 속도(24칸/초에서 6틱)로 정해, 투하 지점이 착지 간격과 같게 2.5칸씩 이어진다.
 - 저장: 화물(깊은 저장), 강하 지점, 방향, 지면 위치, 비행 거리, 투하·이탈 거리, 투하 여부.
-- 개발자 동작 `Helodrace > Air resupply (C-17)`: 누른 칸에 강철 1,500·생존 식량 60·의약품 30·부품 20을 투하한다.
+- `Send(..., freeFall: true)`이면 같은 비행으로 자유낙하 묶음을 떨어뜨린다(저장됨).
+- 개발자 동작 `Helodrace > Air resupply (C-17)`(낙하산)와 `Air resupply free drop (C-17)`(자유낙하): 누른 칸에 강철 1,500·생존 식량 60·의약품 30·부품 20을 투하한다.
 
 호출 UI와 비용은 없다. 전진기지 공수 보급 서비스는 이후 이 API를 호출하도록 연결한다.

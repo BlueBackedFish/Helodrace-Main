@@ -6,4 +6,8 @@
   <HD_AirResupplyAircraft.description>투하 고도로 지나가는 대형 수송기입니다. 강하 지점 위에서 화물을 낙하산으로 떨어뜨리고 착륙하지 않고 그대로 날아갑니다.</HD_AirResupplyAircraft.description>
   <HD_SupplyBundle.label>보급 묶음</HD_SupplyBundle.label>
   <HD_SupplyBundle.description>코요테색 웨빙으로 합판 받침에 묶은 공중 투하 화물백입니다. 끈을 끊고 열기 전까지 물자는 안에 들어 있습니다.</HD_SupplyBundle.description>
+  <HD_FreeDropBundle.label>자유낙하 묶음</HD_FreeDropBundle.label>
+  <HD_FreeDropBundle.description>낙하산 없이 떨어뜨리는 화물백입니다. 충격에 찌그러지는 두꺼운 크래프트 허니컴 받침 위에 얹고, 모서리에는 폼 범퍼를, 위에는 폼 쿠션을 대어 합판 받침에 묶었습니다. 끈을 끊고 열기 전까지 물자는 안에 들어 있습니다.</HD_FreeDropBundle.description>
+  <HD_FreeDropCargo.label>떨어지는 보급 물자</HD_FreeDropCargo.label>
+  <HD_FreeDropCargo.description>낙하산 없이 떨어지는 완충 포장 화물 묶음입니다.</HD_FreeDropCargo.description>
 </LanguageData>

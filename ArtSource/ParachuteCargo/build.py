@@ -2,6 +2,8 @@
 
 Models (one model unit = one game tile, forward -Y, up +Z, ground at Z=0, root at the footprint centre):
   HD_CargoBundle            1x1 soft cargo bag on a plywood skid, FDE canvas and coyote webbing (Main).
+  HD_FreeDropBundle         1x1 free-drop bundle: a slightly larger bag on a stacked honeycomb crush pad, with
+                            foam corner bumpers and a foam top cushion; no parachute hardware (Main).
   HDA_HELLVADSCargoPlatform 3x5 HELLVADS cargo platform: metal deck, side rails, tie-downs, corner clevises (Lobos).
   HDA_HELLVADSCargoLoad     netted FDE load stack, rendered with the platform's cameras as a descent overlay (Lobos).
 
@@ -89,6 +91,49 @@ def bundle():
             pts.append(p)
     anchors['HD_CargoBundle'] = pts
 
+# Free drop: no canopy, so the impact is taken by a deep kraft honeycomb stack under the bag, foam
+# bumpers on the vertical edges and a foam cushion on top. The bag is a little larger than the
+# parachute bundle and the whole load fills more of its tile.
+honeycomb_a = s.pal('Honeycomb_layer_light_', [(204, 176, 128), (184, 156, 111), (171, 145, 102)], False)
+honeycomb_b = s.pal('Honeycomb_layer_dark_', [(178, 150, 106), (160, 133, 93), (148, 123, 86)], False)
+liner = s.pal('Pad_divider_sheet_', [(120, 98, 68), (106, 86, 59), (98, 80, 55)], False)
+foam = s.pal('FDE_foam_bumper_', [(196, 181, 148), (176, 161, 129), (163, 149, 119)], False)
+
+@tag('freedrop')
+def freedrop():
+    for x in (-.33, .33):
+        s.cube('FreeDrop_01_skid_runner', (x, 0, .025), (.11, .96, .05), runner)
+    s.cube('FreeDrop_02_plywood_skid', (0, 0, .07), (.98, .98, .04), ply)
+    # Three honeycomb layers separated by dark divider sheets: the crush pad.
+    z = .09
+    for i, mats in enumerate((honeycomb_a, honeycomb_b, honeycomb_a)):
+        s.cube(f'FreeDrop_03_honeycomb_layer_{i}', (0, 0, z + .03), (.94, .94, .06), mats)
+        z += .06
+        s.cube(f'FreeDrop_04_divider_sheet_{i}', (0, 0, z + .005), (.95, .95, .01), liner)
+        z += .01
+    base = z  # top of the crush pad
+    s.cube('FreeDrop_05_plywood_load_board', (0, 0, base + .015), (.92, .92, .03), ply)
+    base += .03
+    bag_h = .36
+    s.cube('FreeDrop_06_canvas_bag', (0, 0, base + bag_h / 2), (.86, .86, bag_h), fde)
+    s.cube('FreeDrop_07_cover_flap', (0, 0, base + bag_h + .02), (.80, .80, .04), fde_cover)
+    s.cube('FreeDrop_08_foam_top_cushion', (0, 0, base + bag_h + .065), (.62, .62, .05), foam)
+    top = base + bag_h + .09
+    # Foam edge bumpers on all four vertical edges of the bag.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            s.cube('FreeDrop_09_foam_corner_bumper', (sx * .43, sy * .43, base + bag_h / 2 + .01), (.13, .13, bag_h + .04), foam)
+    # Webbing: two straps each way over the cushion and down to the skid, plus a girth strap.
+    for d in (-.2, .2):
+        s.cube('FreeDrop_10_strap_X', (0, d, top + .006), (.90, .07, .012), coyote)
+        s.cube('FreeDrop_10_strap_Y', (d, 0, top + .008), (.07, .90, .012), coyote)
+        for sx in (-1, 1):
+            s.cube('FreeDrop_11_strap_side_X', (sx * .436, d, (top + .07) / 2), (.012, .07, top - .07), coyote)
+            s.cube('FreeDrop_11_strap_side_Y', (d, sx * .436, (top + .07) / 2), (.07, .012, top - .07), coyote)
+    for sx in (-1, 1):
+        s.cube('FreeDrop_12_girth_X', (sx * .437, 0, base + bag_h * .45), (.012, .74, .06), coyote)
+        s.cube('FreeDrop_12_girth_Y', (0, sx * .437, base + bag_h * .45), (.74, .012, .06), coyote)
+
 @tag('platform')
 def platform():
     width, length = 2.9, 4.9
@@ -145,7 +190,7 @@ def load():
         points = [Vector((x, y, height_at(x, y))) for x in np.linspace(-1.27, 1.27, 14)]
         s.path('Load_04_net_cord_cross', points, .016, net)
 
-bundle(); platform(); load()
+bundle(); freedrop(); platform(); load()
 assert all(o.type != 'LIGHT' for o in scene.objects)
 assert all(n.type != 'BSDF_PRINCIPLED' for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes)
 
@@ -240,6 +285,7 @@ meshes = lambda key: [o for o in groups[key] if o.type == 'MESH']
 before = shape_hash(scene.objects)
 registration = {}
 registration['HD_CargoBundle'] = publish('HD_CargoBundle', meshes('bundle'), (1, 1), MAIN / 'Textures/Items/Airdrop')
+registration['HD_FreeDropBundle'] = publish('HD_FreeDropBundle', meshes('freedrop'), (1, 1), MAIN / 'Textures/Items/Airdrop')
 platform_and_load = meshes('platform') + meshes('load')
 registration['HDA_HELLVADSCargoPlatform'] = publish('HDA_HELLVADSCargoPlatform', meshes('platform'), (3, 5),
                                                      LOBOS / 'Textures/Vehicles/HeavyDrop', platform_and_load)

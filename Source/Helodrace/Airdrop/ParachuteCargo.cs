@@ -44,72 +44,23 @@ namespace Helodrace.Airdrop
 
     // General supplies descending under cargo parachutes. On touchdown the canopies are gone and the
     // bundle stays on the ground as a ParachuteSupplyBundle until a colonist opens it.
-    public class ParachuteCargo : ThingWithComps, IThingHolder
+    public class ParachuteCargo : AirdropCargo
     {
         public ParachuteLoadArt Art => def.GetModExtension<ParachuteLoadArt>();
 
-        private ThingOwner<Thing> contents;
-        private int elapsed;
-        private Vector3 releaseOffset;
         private ParachuteRig rig;
         private readonly List<Vector3> hangPoints = new List<Vector3>();
 
-        public ParachuteCargo() { contents = new ThingOwner<Thing>(this, false, LookMode.Deep); }
-        public ThingOwner<Thing> Contents => contents;
-        public int Elapsed => elapsed;
-        public float CargoMass => contents.Sum(ParachuteDropUtility.Mass);
         public int CanopyCount => ParachuteDropUtility.CanopiesFor(CargoMass);
-        public float Progress => Mathf.Clamp01(elapsed / (float)ParachuteDropMotion.DescentTicks);
-
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            Scribe_Deep.Look(ref contents, "parachuteCargo", this);
-            Scribe_Values.Look(ref elapsed, "descentElapsed");
-            NativeVectorScribe.Look(ref releaseOffset, "releaseOffset");
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && contents == null) contents = new ThingOwner<Thing>(this, false, LookMode.Deep);
-        }
-
-        // releaseGround: flat ground point under the load at release. delayTicks hides the bundle until
-        // it leaves the aircraft, so a stick of bundles exits one after another.
-        public void BeginDescent(Vector3 releaseGround, int delayTicks = 0)
-        {
-            Vector3 landing = Position.ToVector3Shifted().ToNative(); landing.Y = 0;
-            releaseGround.Y = 0;
-            releaseOffset = releaseGround - landing;
-            elapsed = -Math.Max(0, delayTicks);
-        }
-
-        protected override void Tick()
-        {
-            base.Tick();
-            if (contents.Count == 0) { Destroy(); return; }
-            if (++elapsed < ParachuteDropMotion.DescentTicks) return;
-            Land();
-        }
-
-        // The bag faces its flight direction; release lies behind the landing point.
-        public Rot4 Facing => releaseOffset.LengthSquared() < 1e-6f ? Rot4.North
-            : ParachuteLoadArt.Facing(MathF.Atan2(-releaseOffset.X, -releaseOffset.Z) * Mathf.Rad2Deg);
-
-        private void Land()
-        {
-            Map map = Map; IntVec3 cell = ParachuteDropUtility.BundleCell(map, Position);
-            var bundle = (ParachuteSupplyBundle)ThingMaker.MakeThing(ParachuteDropUtility.BundleDef);
-            contents.TryTransferAllToContainer(bundle.Contents, false);
-            Rot4 facing = Facing;
-            Destroy(DestroyMode.Vanish);
-            GenSpawn.Spawn(bundle, cell, map, facing, WipeMode.VanishOrMoveAside);
-            FleckMaker.ThrowDustPuff(cell.ToVector3Shifted(), map, 1.4f);
-        }
+        public override int DescentTicks => ParachuteDropMotion.DescentTicks;
+        public override ThingDef LandedDef => ParachuteDropUtility.BundleDef;
 
         protected override void DrawAt(UnityEngine.Vector3 gameDrawLoc, bool flip = false)
         {
             if (elapsed < 0 || contents.Count == 0) return;
             float progress = Progress;
             var sample = ParachuteDropMotion.At(progress);
-            Vector3 landing = Position.ToVector3Shifted().ToNative(); landing.Y = 0;
-            Vector3 ground = ParachuteDropMotion.GroundPosition(landing, releaseOffset, sample);
+            Vector3 ground = ParachuteDropMotion.GroundPosition(Landing, releaseOffset, sample);
             Vector3 screen = ground + ParachuteRig.Project(Vector3.UnitY * sample.Height);
             float altitude = AltitudeLayer.Skyfaller.AltitudeFor();
             Vector3 riser = ParachuteDropMotion.RiserDirection(releaseOffset, progress);
@@ -143,8 +94,6 @@ namespace Helodrace.Airdrop
             return text.NullOrEmpty() ? state : text + "\n" + state;
         }
 
-        public ThingOwner GetDirectlyHeldThings() => contents;
-        public void GetChildHolders(List<IThingHolder> children) => ThingOwnerUtility.AppendThingHoldersFromThings(children, contents);
     }
 
     // A landed supply bundle: the 3D cargo bag on its plywood base, still strapped shut. Colonists open it
@@ -227,6 +176,7 @@ namespace Helodrace.Airdrop
         public static ParachuteCanopyDef Canopy => DefDatabase<ParachuteCanopyDef>.GetNamed("HD_CargoCanopy");
         public static ThingDef CargoDef => DefDatabase<ThingDef>.GetNamed("HD_ParachuteCargo");
         public static ThingDef BundleDef => DefDatabase<ThingDef>.GetNamed("HD_SupplyBundle");
+        public static ThingDef FreeDropCargoDef => DefDatabase<ThingDef>.GetNamed("HD_FreeDropCargo");
 
         public static float Mass(Thing thing) => thing.GetStatValue(StatDefOf.Mass) * thing.stackCount;
         public static int CanopiesFor(float mass) => Math.Clamp(Mathf.CeilToInt(mass / CanopyMassRating), 1, 3);
@@ -288,11 +238,13 @@ namespace Helodrace.Airdrop
         // Items must not be spawned or held. releaseGround is the flat ground point under the first
         // bundle as it leaves the aircraft; without one the drop starts DefaultReleaseDistance behind.
         // releaseSpeed is the aircraft's ground speed in tiles per tick: each later bundle leaves the
-        // same door intervalTicks later, that much further along the track.
-        public static List<ParachuteCargo> Drop(Map map, IntVec3 cell, IEnumerable<Thing> things, float headingDegrees,
-            Vector3? releaseGround = null, float releaseSpeed = DefaultReleaseSpeed, int intervalTicks = StickIntervalTicks)
+        // same door intervalTicks later, that much further along the track. freeFall drops padded
+        // bundles without parachutes (FreeDropCargo) instead.
+        public static List<AirdropCargo> Drop(Map map, IntVec3 cell, IEnumerable<Thing> things, float headingDegrees,
+            Vector3? releaseGround = null, float releaseSpeed = DefaultReleaseSpeed, int intervalTicks = StickIntervalTicks,
+            bool freeFall = false)
         {
-            var result = new List<ParachuteCargo>();
+            var result = new List<AirdropCargo>();
             if (map == null) return result;
             var bundles = MakeBundles(things);
             var forward = new Vector3(MathF.Sin(headingDegrees * Mathf.Deg2Rad), 0, MathF.Cos(headingDegrees * Mathf.Deg2Rad));
@@ -306,7 +258,7 @@ namespace Helodrace.Airdrop
                 IntVec3 target = new IntVec3((int)MathF.Floor(point.X), 0, (int)MathF.Floor(point.Z)).ClampInsideMap(map);
                 IntVec3 landing = LandingCell(map, target);
                 if (!landing.IsValid) landing = target;
-                var cargo = (ParachuteCargo)ThingMaker.MakeThing(CargoDef);
+                var cargo = (AirdropCargo)ThingMaker.MakeThing(freeFall ? FreeDropCargoDef : CargoDef);
                 GenSpawn.Spawn(cargo, landing, map);
                 foreach (Thing thing in bundles[i]) cargo.Contents.TryAdd(thing, false);
                 // Each bundle leaves the same aircraft point later, so it is released further along the track.
