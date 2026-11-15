@@ -5,5 +5,5 @@
   <HD_StarterSupply_Delayed>진입로·기후·외교 조건 때문에 보급 상단이 지연되고 있습니다. 조건이 갖춰진 플레이어 정착지로 계속 도착을 시도합니다.</HD_StarterSupply_Delayed>
   <HD_StartingRelations_Summary>{0}: 우호도 {2}의 {1} 관계로 시작합니다.</HD_StartingRelations_Summary>
   <HD_StartingRelations_FinancialSummary>{0}: 금융 우호도 {1}에서 시작합니다.</HD_StartingRelations_FinancialSummary>
-  <HD_StartingLoan_Summary>{0}에 갚아야 할 {1} 스탈레르 대출을 안고 시작합니다. 상환 기한은 {2}일이며, 담보로 잡힌 금융 우호도는 {3}입니다.</HD_StartingLoan_Summary>
+  <HD_StartingLoan_Summary>{0}에 갚아야 할 {1} 스탈러 대출을 안고 시작합니다. 상환 기한은 {2}일이며, 담보로 잡힌 금융 우호도는 {3}입니다.</HD_StartingLoan_Summary>
 </LanguageData>

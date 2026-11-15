@@ -17029,7 +17029,7 @@
     "FactionDef|HD_HelodPlayerColony": "헤로드 개척 정착지",
     "FactionDef|HD_HelodCivilLowFaction": "헤로드 정착지 연합",
     "FactionDef|HD_HelodCivilHighFaction": "베세니카 주",
-    "ThingDef|HD_Money": "스탈레르 지폐",
+    "ThingDef|HD_Money": "스탈러 지폐",
     "ThingDef|HD_GovernmentBond": "정부 채권",
     "ThingDef|HD_ContinentalPetroleumBond": "대륙 석유회사 채권",
     "ThingCategoryDef|ResourcesValue": "고가치 자원",

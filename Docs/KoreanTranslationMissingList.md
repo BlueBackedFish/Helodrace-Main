@@ -877,8 +877,8 @@ English Keyed의 모든 키에 대응하는 한국어 키가 존재합니다.
 | 번호 | Def 유형 | 번역 키 | 영문 원문 | 임시 한국어 번역 |
 |---:|---|---|---|---|
 | 622 | ScenarioDef | `HD_Scenario_WWTech.label` | Helod Gilded Pioneers | 헤로드 도금시대 개척자들 |
-| 623 | ScenarioDef | `HD_Scenario_WWTech.description` | Four Helod pioneers venture deep into the harsh, untamed frontier to establish an industrial outpost. Equipped with high starting funds of Sthaler banknotes, raw pemmican rations, three Graylock M1861 rifled muskets, and a steel knife (iron dagger), they are ready to seize control of local petroleum and build their financial empire. | 헤로드 개척자 네 명이 거칠고 길들지 않은 변방 깊숙이 들어가 산업 전초기지를 세우려 합니다. 넉넉한 스탈레르 지폐, 생 페미컨, 그레이록 M1861 강선 머스킷 세 정과 강철 칼을 갖추고 현지 석유를 장악해 금융 제국을 건설할 준비를 마쳤습니다. |
-| 624 | ScenarioDef | `HD_Scenario_WWTech.scenario.summary` | Four Helod settlers starting with Sthaler money, pemmican, three M1861 rifles, and a steel knife. | 스탈레르 화폐, 페미컨, M1861 소총 세 정과 강철 칼을 가진 헤로드 정착민 네 명으로 시작합니다. |
+| 623 | ScenarioDef | `HD_Scenario_WWTech.description` | Four Helod pioneers venture deep into the harsh, untamed frontier to establish an industrial outpost. Equipped with high starting funds of Sthaler banknotes, raw pemmican rations, three Graylock M1861 rifled muskets, and a steel knife (iron dagger), they are ready to seize control of local petroleum and build their financial empire. | 헤로드 개척자 네 명이 거칠고 길들지 않은 변방 깊숙이 들어가 산업 전초기지를 세우려 합니다. 넉넉한 스탈러 지폐, 생 페미컨, 그레이록 M1861 강선 머스킷 세 정과 강철 칼을 갖추고 현지 석유를 장악해 금융 제국을 건설할 준비를 마쳤습니다. |
+| 624 | ScenarioDef | `HD_Scenario_WWTech.scenario.summary` | Four Helod settlers starting with Sthaler money, pemmican, three M1861 rifles, and a steel knife. | 스탈러 화폐, 페미컨, M1861 소총 세 정과 강철 칼을 가진 헤로드 정착민 네 명으로 시작합니다. |
 | 625 | ScenarioDef | `HD_Scenario_WWTech.scenario.parts.ConfigurePawnsXenotypes.customSummary` | 네 명의 다양한 헤로드 아종 개척자로 시작합니다. | 네 명의 다양한 헤로드 아종 개척자로 시작합니다. |
 
 ### Defs/Tactical/TacticalMovement_Hediffs.xml
