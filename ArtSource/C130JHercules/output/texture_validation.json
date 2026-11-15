@@ -2,7 +2,7 @@
   "passed": true,
   "images": {
     "plain": {
-      "sha256": "510bfef5cc11a45acada98aea558307351b0b1643cc9fbfe97d649fc0baa0e2e",
+      "sha256": "8bb52c5274be1e84165328f101349b9156fc907942baba28c18474a9c4acc8f3",
       "bounds": [
         29,
         338,
@@ -12,7 +12,7 @@
       "minimum_margin_pixels": 29
     },
     "outlined": {
-      "sha256": "fb95b2cd4c376b9bb6747350d822bc829fd6cf87031bfba32f455038a159a7ac",
+      "sha256": "8ca080ac8d81a02b6d774796b2ccdc640a592714e2312c94c48c2cbc14765e96",
       "bounds": [
         17,
         326,

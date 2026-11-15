@@ -1,6 +1,6 @@
 # C-130J Super Hercules
 
-Editable C-130J artwork from the supplied FBX archive. The short-body source proportions, four six-bladed propellers, two external fuel tanks and all 66 original meshes are retained. Flat blue-gray emission follows the B-52 finish developed in this chat: darker wings/engines/horizontal tail, brighter vertical tail, dark glazing and black wipers. No lights, AO, shadows, source weathering or PBR textures are used.
+Editable C-130J artwork from the supplied FBX archive. The short-body source proportions, four six-bladed propellers, two external fuel tanks and all 66 original meshes are retained. Flat light blue-gray emission uses the C-17 palette requested in this chat: body, wings, controls, engines and glazing reuse C17Globemaster/style.json colors. The vertical tail uses fin_detail, horizontal tail uses rudder, and radome is body +3 RGB. Propellers remain dark and wipers black. No lights, AO, shadows, source weathering or PBR textures are used.
 
 - Model: `output/c130j_hercules.blend`.
 - Transparent sprite: `output/HD_C130J.png`, **2494×2494 RGBA**, one **12px outside outline**.

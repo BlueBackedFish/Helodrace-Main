@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "reference": "ArtSource/C17Globemaster/style.json",
+  "exact_role_mapping": {
+    "body": "body",
+    "wing": "wing",
+    "control": "control",
+    "glass": "glass",
+    "engine": "engine",
+    "engine_lip": "engine_lip",
+    "vertical_tail": "fin_detail",
+    "horizontal_tail": "rudder"
+  },
+  "radome_body_rgb_offset": [
+    3,
+    3,
+    3
+  ],
+  "propeller_rgb": [
+    18,
+    24,
+    28
+  ],
+  "wiper_rgb": [
+    0,
+    0,
+    0
+  ]
+}

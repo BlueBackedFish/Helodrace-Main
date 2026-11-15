@@ -7,84 +7,84 @@
   "reference_url": "https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/C-130FastFacts/April%202025%20C-130J%20Fast%20Facts.pdf",
   "palette": {
     "body": [
-      78,
-      86,
-      89
+      169,
+      175,
+      180
     ],
     "wing": [
-      71,
-      79,
-      83
+      154,
+      162,
+      169
     ],
     "control": [
-      61,
-      71,
-      77
+      143,
+      151,
+      158
     ],
     "radome": [
-      81,
-      89,
-      92
+      172,
+      178,
+      183
     ],
     "glass": [
-      21,
-      40,
-      48
+      69,
+      103,
+      122
     ],
     "engine": [
-      56,
-      66,
-      74
+      183,
+      190,
+      195
     ],
     "engine_lip": [
-      86,
-      92,
-      96
+      204,
+      210,
+      214
     ],
     "engine_inside": [
-      31,
-      39,
-      43
+      59,
+      67,
+      75
     ],
     "exhaust": [
-      43,
-      53,
-      59
+      59,
+      67,
+      75
     ],
     "mechanism": [
-      49,
-      57,
-      64
+      97,
+      111,
+      122
     ],
     "rubber": [
-      25,
-      31,
-      35
+      45,
+      49,
+      53
     ],
     "interior": [
-      40,
-      48,
-      55
+      59,
+      67,
+      75
     ],
     "joint": [
-      41,
-      52,
-      58
+      79,
+      96,
+      110
     ],
     "vertical_tail": [
-      90,
-      96,
-      100
+      188,
+      194,
+      199
     ],
     "horizontal_tail": [
-      63,
-      73,
-      79
+      145,
+      154,
+      162
     ],
     "antenna": [
-      67,
-      75,
-      79
+      143,
+      151,
+      158
     ],
     "wiper": [
       0,
@@ -92,7 +92,7 @@
       0
     ]
   },
-  "palette_basis": "Conversation B-52 finish; constant unlit blue-gray, no curve shading",
+  "palette_basis": "C17Globemaster/style.json roles and detail_colors; flat unlit finish. Vertical tail uses fin_detail, horizontal tail uses rudder, radome is body +3 RGB.",
   "archive_objects": {
     "model_11": "Source deployed landing-gear assembly, retained hidden for flight artwork"
   },
