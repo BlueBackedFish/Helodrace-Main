@@ -197,11 +197,23 @@ namespace Helodrace.Airdrop
             return bundles;
         }
 
+        // Ground speed of the releasing aircraft assumed when the caller gives none (tiles per tick).
+        public const float DefaultReleaseSpeed = StickSpacing * .4f / StickIntervalTicks;
+
+        // Approximate number of bundles MakeBundles will form, without splitting anything.
+        public static int BundleCountEstimate(IEnumerable<Thing> things) =>
+            Math.Max(1, Mathf.CeilToInt(things.Where(t => t != null && !(t is Pawn)).Sum(Mass) / BundleMassLimit));
+
+        // Distance from the stick's centre back to its first bundle's landing point.
+        public static float HalfStickLength(int bundles) => (Math.Max(1, bundles) - 1) / 2f * StickSpacing;
+
         // Drops the items as a stick of parachute bundles laid along the heading, centred on cell.
         // Items must not be spawned or held. releaseGround is the flat ground point under the first
         // bundle as it leaves the aircraft; without one the drop starts DefaultReleaseDistance behind.
+        // releaseSpeed is the aircraft's ground speed in tiles per tick: each later bundle leaves the
+        // same door StickIntervalTicks later, that much further along the track.
         public static List<ParachuteCargo> Drop(Map map, IntVec3 cell, IEnumerable<Thing> things, float headingDegrees,
-            Vector3? releaseGround = null)
+            Vector3? releaseGround = null, float releaseSpeed = DefaultReleaseSpeed)
         {
             var result = new List<ParachuteCargo>();
             if (map == null) return result;
@@ -221,7 +233,7 @@ namespace Helodrace.Airdrop
                 GenSpawn.Spawn(cargo, landing, map);
                 foreach (Thing thing in bundles[i]) cargo.Contents.TryAdd(thing, false);
                 // Each bundle leaves the same aircraft point later, so it is released further along the track.
-                cargo.BeginDescent(firstRelease + forward * (i * StickSpacing * .4f), i * StickIntervalTicks);
+                cargo.BeginDescent(firstRelease + forward * (i * StickIntervalTicks * releaseSpeed), i * StickIntervalTicks);
                 result.Add(cargo);
             }
             return result;

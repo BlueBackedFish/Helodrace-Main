@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef>
+    <defName>HD_AirResupplyAircraft</defName>
+    <label>C-17 resupply flight</label>
+    <description>A heavy transport crossing at drop height. It releases its cargo by parachute over the drop zone and flies on without landing.</description>
+    <thingClass>Helodrace.Airdrop.AirResupplyAircraft</thingClass>
+    <category>Ethereal</category>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Vehicles/C17/HD_C17</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(19,19)</drawSize>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <selectable>false</selectable>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <saveCompressible>false</saveCompressible>
+    <modExtensions>
+      <li Class="Helodrace.Airdrop.AirResupplyFlightProperties">
+        <speed>10</speed>
+        <drawSize>19</drawSize>
+        <doorOffset>6</doorOffset>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>
