@@ -30,8 +30,7 @@ namespace Helodrace
             // With variants on, children draw the None frame scaled by age
             // (HelodRace.ChildScale) instead of the separate child body.
             if (HelodBodyVariants.Active(pawn)) return HelodBodyVariants.BodyPath(pawn);
-            if (RaidSettings.BodyVariants && pawn.DevelopmentalStage.Child())
-                return HelodBodyVariants.ChildBodyPath;
+            if (HelodChildFrame.Uses(pawn)) return HelodBodyVariants.ChildBodyPath;
             return "Helod/Bodies/Naked_" + (pawn.DevelopmentalStage.Baby() ? "Baby"
                 : pawn.DevelopmentalStage.Child() ? "Child" : "Female");
         }
@@ -267,7 +266,10 @@ namespace Helodrace
 
     internal static class HelodChildFrame
     {
-        public static bool Uses(Pawn pawn) => RaidSettings.BodyVariants && pawn.DevelopmentalStage.Child();
+        // The legacy child body has no skin sets, so skinned children use the scaled
+        // None frame even with body variants off.
+        public static bool Uses(Pawn pawn) => pawn.DevelopmentalStage.Child()
+            && (RaidSettings.BodyVariants || HelodSkin.SkinFolder(pawn) != null);
     }
 
     [HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.BaseHeadOffsetAt))]

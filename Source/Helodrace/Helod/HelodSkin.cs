@@ -71,8 +71,14 @@ namespace Helodrace
             return null;
         }
 
-        private static string WantedFolder(Pawn pawn)
+        // The legacy adult body has no skin sets; Big is the variant frame that fits
+        // inside its silhouette most closely, so skinned adults use it instead.
+        public const string LegacyAdultBody = "Naked_Female";
+        public const string LegacyAdultSkinFrame = "Naked_Female_Big";
+
+        public static string SkinFolder(Pawn pawn)
         {
+            if (pawn == null) return null;
             if (pawn.IsGhoul) return GhoulFolder;
             string folder = ActiveGene(pawn)?.GetModExtension<HelodSkinExtension>().folder;
             return string.IsNullOrEmpty(folder) ? null : folder;
@@ -82,6 +88,12 @@ namespace Helodrace
         {
             int slash = path.LastIndexOf('/');
             return slash >= 0 ? path.Substring(slash + 1) : path;
+        }
+
+        private static string SkinBodyName(string defaultBodyPath)
+        {
+            string name = Name(defaultBodyPath);
+            return name == LegacyAdultBody ? LegacyAdultSkinFrame : name;
         }
 
         private static bool TextureExists(string path)
@@ -95,18 +107,18 @@ namespace Helodrace
         }
 
         // Skin applies only when the current body frame has that skin painted, so the
-        // head never changes tone without the body (e.g. the single legacy frames).
+        // head never changes tone without the body.
         public static string ActiveFolder(Pawn pawn, string defaultBodyPath)
         {
-            string folder = WantedFolder(pawn);
+            string folder = SkinFolder(pawn);
             if (folder == null) return null;
-            return TextureExists(Root + folder + "/Bodies/" + Name(defaultBodyPath)) ? folder : null;
+            return TextureExists(Root + folder + "/Bodies/" + SkinBodyName(defaultBodyPath)) ? folder : null;
         }
 
         public static string BodyPath(Pawn pawn, string defaultBodyPath)
         {
             string folder = ActiveFolder(pawn, defaultBodyPath);
-            return folder == null ? defaultBodyPath : Root + folder + "/Bodies/" + Name(defaultBodyPath);
+            return folder == null ? defaultBodyPath : Root + folder + "/Bodies/" + SkinBodyName(defaultBodyPath);
         }
 
         // Returns null when the skin has no matching head; the caller keeps the default head.

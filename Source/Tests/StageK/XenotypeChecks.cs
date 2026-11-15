@@ -139,7 +139,11 @@ public sealed partial class Checks
                     if(head!=null)Check(ContentFinder<UnityEngine.Texture2D>.Get(head+rot,false)!=null,"Skin head texture exists: "+head+rot);
                 }
                 HelodraceBase.Instance.RaidOptions.bodyVariants=false;
-                Check(HelodSkin.BodyPath(pawn,HelodRendering.DefaultBodyPath(pawn))=="Helod/Bodies/Naked_Female"&&HelodSkin.HeadPath(pawn,pawn.story.headType.graphicPath,false)==null,"Legacy single frame keeps default body and head together: "+skin);
+                string legacyBody=HelodSkin.BodyPath(pawn,HelodRendering.DefaultBodyPath(pawn));
+                string legacyHead=HelodSkin.HeadPath(pawn,pawn.story.headType.graphicPath,false);
+                Check(fair?legacyBody=="Helod/Bodies/Naked_Female"&&legacyHead==null
+                    :legacyBody==HelodSkin.Root+HelodSkin.SkinFolder(pawn)+"/Bodies/"+HelodSkin.LegacyAdultSkinFrame&&legacyHead!=null&&ContentFinder<UnityEngine.Texture2D>.Get(legacyBody+"_south",false)!=null,
+                    "Skins also apply with body variants off (legacy adult uses the Big skin frame): "+skin+" body="+legacyBody+" head="+legacyHead);
             }
         }
         finally{HelodraceBase.Instance.RaidOptions.bodyVariants=saved;}
