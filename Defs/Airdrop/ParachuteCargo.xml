@@ -12,7 +12,7 @@
   <ThingDef>
     <defName>HD_ParachuteCargo</defName>
     <label>parachuting supplies</label>
-    <description>A cargo bundle descending under its parachutes. The supplies are set down around the landing point.</description>
+    <description>A cargo bundle descending under its parachutes. It comes to rest strapped shut on its plywood base.</description>
     <thingClass>Helodrace.Airdrop.ParachuteCargo</thingClass>
     <category>Ethereal</category>
     <size>(1,1)</size>
@@ -53,5 +53,42 @@
         </anchorsWest>
       </li>
     </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_SupplyBundle</defName>
+    <label>supply bundle</label>
+    <description>An airdropped cargo bag strapped to a plywood base with coyote webbing. The supplies stay inside until the straps are cut and the bag is opened.</description>
+    <thingClass>Helodrace.Airdrop.ParachuteSupplyBundle</thingClass>
+    <graphicData>
+      <texPath>Items/Airdrop/HD_CargoBundle</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(1.5,1.5)</drawSize>
+      <drawOffset>(0,0,0.00199)</drawOffset>
+    </graphicData>
+    <uiIconPath>Items/Airdrop/HD_CargoBundle_north</uiIconPath>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <blockWind>false</blockWind>
+    <castEdgeShadows>false</castEdgeShadows>
+    <staticSunShadowHeight>0</staticSunShadowHeight>
+    <tickerType>Never</tickerType>
+    <selectable>true</selectable>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Flammability>0.6</Flammability>
+      <Beauty>-2</Beauty>
+    </statBases>
+    <building>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <isInert>true</isInert>
+      <expandHomeArea>false</expandHomeArea>
+    </building>
   </ThingDef>
 </Defs>

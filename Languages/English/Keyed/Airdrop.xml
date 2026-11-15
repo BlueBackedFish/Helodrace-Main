@@ -2,4 +2,5 @@
 <LanguageData>
   <HD_Airdrop_Releasing>Leaving the aircraft</HD_Airdrop_Releasing>
   <HD_Airdrop_Descending>Descending: {0}% ({1} kg)</HD_Airdrop_Descending>
+  <HD_Airdrop_BundleContents>Strapped shut: {0} kg. Contents: {1}</HD_Airdrop_BundleContents>
 </LanguageData>

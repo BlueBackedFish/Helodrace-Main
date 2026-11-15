@@ -42,8 +42,8 @@ namespace Helodrace.Airdrop
         }
     }
 
-    // General supplies descending under cargo parachutes. On touchdown the contents are placed
-    // around the landing cell as ordinary items and the bundle and canopies are gone.
+    // General supplies descending under cargo parachutes. On touchdown the canopies are gone and the
+    // bundle stays on the ground as a ParachuteSupplyBundle until a colonist opens it.
     public class ParachuteCargo : ThingWithComps, IThingHolder
     {
         public ParachuteLoadArt Art => def.GetModExtension<ParachuteLoadArt>();
@@ -88,18 +88,19 @@ namespace Helodrace.Airdrop
             Land();
         }
 
+        // The bag faces its flight direction; release lies behind the landing point.
+        public Rot4 Facing => releaseOffset.LengthSquared() < 1e-6f ? Rot4.North
+            : ParachuteLoadArt.Facing(MathF.Atan2(-releaseOffset.X, -releaseOffset.Z) * Mathf.Rad2Deg);
+
         private void Land()
         {
-            Map map = Map; IntVec3 cell = ParachuteDropUtility.LandingCell(map, Position);
-            if (!cell.IsValid) cell = Position;
-            foreach (Thing thing in contents.ToList())
-            {
-                contents.Remove(thing);
-                if (!GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near))
-                    GenSpawn.Spawn(thing, CellFinder.RandomClosewalkCellNear(cell, map, 6), map);
-            }
-            FleckMaker.ThrowDustPuff(cell.ToVector3Shifted(), map, 1.4f);
+            Map map = Map; IntVec3 cell = ParachuteDropUtility.BundleCell(map, Position);
+            var bundle = (ParachuteSupplyBundle)ThingMaker.MakeThing(ParachuteDropUtility.BundleDef);
+            contents.TryTransferAllToContainer(bundle.Contents, false);
+            Rot4 facing = Facing;
             Destroy(DestroyMode.Vanish);
+            GenSpawn.Spawn(bundle, cell, map, facing, WipeMode.VanishOrMoveAside);
+            FleckMaker.ThrowDustPuff(cell.ToVector3Shifted(), map, 1.4f);
         }
 
         protected override void DrawAt(UnityEngine.Vector3 gameDrawLoc, bool flip = false)
@@ -115,9 +116,7 @@ namespace Helodrace.Airdrop
             // The bundle swings under the clevis: a small screen-plane lean toward the canopies.
             float lean = Math.Clamp(-ParachuteRig.Project(riser).X * 12f, -10f, 10f) * sample.Opening;
             var art = Art;
-            // The bag faces its flight direction; release lies behind the landing point.
-            Rot4 facing = releaseOffset.LengthSquared() < 1e-6f ? Rot4.North
-                : ParachuteLoadArt.Facing(MathF.Atan2(-releaseOffset.X, -releaseOffset.Z) * Mathf.Rad2Deg);
+            Rot4 facing = Facing;
             Matrix4x4 frame = Matrix4x4.CreateFromQuaternion(Quaternion.CreateFromAxisAngle(Vector3.UnitY, lean * Mathf.Deg2Rad)) *
                 Matrix4x4.CreateTranslation(new Vector3(screen.X, altitude, screen.Z));
             Matrix4x4 sprite = Matrix4x4.CreateScale(new Vector3(art.drawSize, 1, art.drawSize)) *
@@ -148,6 +147,72 @@ namespace Helodrace.Airdrop
         public void GetChildHolders(List<IThingHolder> children) => ThingOwnerUtility.AppendThingHoldersFromThings(children, contents);
     }
 
+    // A landed supply bundle: the 3D cargo bag on its plywood base, still strapped shut. Colonists open it
+    // through the vanilla Open designation and job; the supplies are then set down around it.
+    public class ParachuteSupplyBundle : Building, IOpenable, IThingHolder
+    {
+        public const int OpenDuration = 180;
+        private ThingOwner<Thing> contents;
+
+        public ParachuteSupplyBundle() { contents = new ThingOwner<Thing>(this, false, LookMode.Deep); }
+        public ThingOwner<Thing> Contents => contents;
+        public float CargoMass => contents.Sum(ParachuteDropUtility.Mass);
+
+        public bool CanOpen => Spawned && contents.Count > 0;
+        public int OpenTicks => OpenDuration;
+        public bool OpenDesignated => Spawned && Map.designationManager.DesignationOn(this, DesignationDefOf.Open) != null;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Deep.Look(ref contents, "bundleContents", this);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && contents == null) contents = new ThingOwner<Thing>(this, false, LookMode.Deep);
+        }
+
+        public void Open()
+        {
+            if (!Spawned) return;
+            Map map = Map; IntVec3 cell = Position;
+            var things = contents.ToList();
+            contents.Clear();
+            Destroy(DestroyMode.Vanish);
+            foreach (Thing thing in things)
+                if (!GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near))
+                    GenSpawn.Spawn(thing, CellFinder.RandomClosewalkCellNear(cell, map, 6), map);
+        }
+
+        // Never lose the supplies with the bag (fire, damage, cleanup): they spill around it.
+        public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+        {
+            Map map = MapHeld; IntVec3 cell = PositionHeld;
+            base.Destroy(mode);
+            if (contents.Count > 0 && map != null) contents.TryDropAll(cell, map, ThingPlaceMode.Near);
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo gizmo in base.GetGizmos()) yield return gizmo;
+            if (!CanOpen || OpenDesignated) yield break;
+            yield return new Command_Action
+            {
+                defaultLabel = "DesignatorOpen".Translate(),
+                defaultDesc = "DesignatorOpenDesc".Translate(),
+                icon = ContentFinder<Texture2D>.Get("UI/Designators/Open"),
+                action = () => Map.designationManager.AddDesignation(new Designation(this, DesignationDefOf.Open)),
+            };
+        }
+
+        public override string GetInspectString()
+        {
+            string text = base.GetInspectString();
+            string state = "HD_Airdrop_BundleContents".Translate(CargoMass.ToString("N0"), contents.ContentsString);
+            return text.NullOrEmpty() ? state : text + "\n" + state;
+        }
+
+        public ThingOwner GetDirectlyHeldThings() => contents;
+        public void GetChildHolders(List<IThingHolder> children) => ThingOwnerUtility.AppendThingHoldersFromThings(children, contents);
+    }
+
     public static class ParachuteDropUtility
     {
         // One G-12 class cargo canopy per bundle; bundles are split at this mass.
@@ -161,6 +226,7 @@ namespace Helodrace.Airdrop
 
         public static ParachuteCanopyDef Canopy => DefDatabase<ParachuteCanopyDef>.GetNamed("HD_CargoCanopy");
         public static ThingDef CargoDef => DefDatabase<ThingDef>.GetNamed("HD_ParachuteCargo");
+        public static ThingDef BundleDef => DefDatabase<ThingDef>.GetNamed("HD_SupplyBundle");
 
         public static float Mass(Thing thing) => thing.GetStatValue(StatDefOf.Mass) * thing.stackCount;
         public static int CanopiesFor(float mass) => Math.Clamp(Mathf.CeilToInt(mass / CanopyMassRating), 1, 3);
@@ -174,6 +240,17 @@ namespace Helodrace.Airdrop
             foreach (IntVec3 candidate in GenRadial.RadialCellsAround(cell, LandingSearchRadius, false))
                 if (CanLand(map, candidate)) return candidate;
             return IntVec3.Invalid;
+        }
+
+        // Where a landed bundle rests: a landable cell with no building and no items, near the touchdown.
+        public static IntVec3 BundleCell(Map map, IntVec3 cell)
+        {
+            bool Free(IntVec3 c) => CanLand(map, c) && c.GetFirstBuilding(map) == null && c.GetFirstItem(map) == null;
+            if (Free(cell)) return cell;
+            foreach (IntVec3 candidate in GenRadial.RadialCellsAround(cell, LandingSearchRadius, false))
+                if (Free(candidate)) return candidate;
+            IntVec3 landing = LandingCell(map, cell);
+            return landing.IsValid ? landing : cell;
         }
 
         // Splits loose items into bundles of at most BundleMassLimit, splitting heavy stacks.
@@ -211,9 +288,9 @@ namespace Helodrace.Airdrop
         // Items must not be spawned or held. releaseGround is the flat ground point under the first
         // bundle as it leaves the aircraft; without one the drop starts DefaultReleaseDistance behind.
         // releaseSpeed is the aircraft's ground speed in tiles per tick: each later bundle leaves the
-        // same door StickIntervalTicks later, that much further along the track.
+        // same door intervalTicks later, that much further along the track.
         public static List<ParachuteCargo> Drop(Map map, IntVec3 cell, IEnumerable<Thing> things, float headingDegrees,
-            Vector3? releaseGround = null, float releaseSpeed = DefaultReleaseSpeed)
+            Vector3? releaseGround = null, float releaseSpeed = DefaultReleaseSpeed, int intervalTicks = StickIntervalTicks)
         {
             var result = new List<ParachuteCargo>();
             if (map == null) return result;
@@ -233,7 +310,7 @@ namespace Helodrace.Airdrop
                 GenSpawn.Spawn(cargo, landing, map);
                 foreach (Thing thing in bundles[i]) cargo.Contents.TryAdd(thing, false);
                 // Each bundle leaves the same aircraft point later, so it is released further along the track.
-                cargo.BeginDescent(firstRelease + forward * (i * StickIntervalTicks * releaseSpeed), i * StickIntervalTicks);
+                cargo.BeginDescent(firstRelease + forward * (i * intervalTicks * releaseSpeed), i * intervalTicks);
                 result.Add(cargo);
             }
             return result;

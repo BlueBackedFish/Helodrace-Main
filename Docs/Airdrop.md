@@ -23,21 +23,23 @@
 
 ## 일반 화물
 
-- `ParachuteDropUtility.Drop(map, cell, things, heading, releaseGround)`가 스폰되지 않은 아이템을 1,000kg 이하 묶음으로 나누고(무거운 더미 분할, 폰 제외) 비행 방향을 따라 2.5칸 간격, 12틱 간격으로 투하한다. `releaseGround`를 생략하면 착지 지점 6칸 뒤에서 시작한다.
+- `ParachuteDropUtility.Drop(map, cell, things, heading, releaseGround)`가 스폰되지 않은 아이템을 1,000kg 이하 묶음으로 나누고(무거운 더미 분할, 폰 제외) 비행 방향을 따라 2.5칸 간격으로 투하한다. 묶음은 `intervalTicks`(기본 12틱) 간격으로 같은 화물문에서 나오며, 투하 지점은 그동안 항공기가 `releaseSpeed`(틱당 칸)로 간 만큼씩 이어진다. `releaseGround`를 생략하면 착지 지점 6칸 뒤에서 시작한다.
 - 묶음 낙하산 수는 450kg당 1개, 최대 3개다. 묶음은 3D 모델(`ArtSource/ParachuteCargo/`, 합판 받침 위 FDE 화물백)의 네 방향 그림을 쓰며 비행 방향에 맞는 그림을 고른다. 슬링은 모델에서 투영한 네 모서리 D링 위치에서 나간다.
 - `ParachuteLoadArt`(DefModExtension): 4방향 그림 경로, 선택적 겹침층 경로, drawSize, 지면 drawOffset, 방향별 슬링 고정점. 일반 묶음과 Lobos HELLVADS 화물 플랫폼이 함께 쓴다.
-- 착지 칸 조건은 지도 안, 지붕 없음, 설 수 있음, 안개 없음이다. 막히면 12칸 안의 가장 가까운 칸을 쓴다. 착지하면 내용물을 `GenPlace` Near로 내려놓고 화물은 사라진다.
+- 착지 칸 조건은 지도 안, 지붕 없음, 설 수 있음, 안개 없음이다. 막히면 12칸 안의 가장 가까운 칸을 쓴다.
+- 착지하면 낙하산은 사라지고 묶음이 포장된 채 바닥에 남는다(`HD_SupplyBundle`, `ParachuteSupplyBundle`). 같은 3D 그림을 비행 방향에 맞춰 쓰는 1×1 건물이고, 건물·아이템이 없는 칸을 찾아 놓인다. 선택하면 무게와 내용물을 보여준다.
+- 묶음은 바닐라 열기(`IOpenable`) 흐름으로 연다. 열기 명령(또는 명령 탭의 열기 지정)을 주면 기본 작업 정착민이 와서 3초(180틱) 동안 끈을 풀고, 묶음은 사라지며 물자가 주변에 놓인다. 불·파괴로 없어지면 내용물은 주변에 쏟아진다.
 - 저장: 내용물(깊은 저장), 경과 틱(투하 대기 중 음수), 투하 오프셋.
 
 ## 공중 보급 비행 (C-17)
 
 `AirResupply.cs`의 `AirResupply.Send(map, target, things, heading)`가 C-17 수송기(`HD_AirResupplyAircraft`, 정의 `Defs/Airdrop/AirResupply.xml`)를 띄운다. 수송기는 착륙하지 않고 지도를 직선으로 가로지르며 강하 지점 위에서 화물을 떨어뜨린 뒤 반대편 가장자리로 사라진다. 방향을 주지 않으면 무작위다.
 
-- 속력 10칸/초(보통 속도 기준, 틱당 1/6칸). 값은 정의의 `AirResupplyFlightProperties.speed`다.
+- 속력 24칸/초(보통 속도 기준, 틱당 0.4칸). 값은 정의의 `AirResupplyFlightProperties.speed`다.
 - 그림은 아스널 C-17과 같은 `Textures/Vehicles/C17/HD_C17.png`(기수가 위, 19칸)다. Main으로 옮겨 두 모드가 함께 쓴다.
 - 투하 고도(7칸)로 그리며 높이는 화면 북쪽 이동으로 나타낸다. 지면에는 반투명 그림자를 그린다.
 - 진입·이탈 지점은 그림과 그림자가 모두 지도 밖에 있도록 정한다(반 길이 + 투하 높이 + 4칸).
-- 꼬리 화물문(중심 뒤 6칸)이 첫 묶음의 투하 지점(첫 착지 지점 6칸 앞)에 닿으면 `ParachuteDropUtility.Drop`을 부른다. 묶음은 12틱 간격으로 같은 화물문에서 나오므로 투하 지점이 비행 속도만큼(2칸씩) 이어진다(`releaseSpeed`).
+- 꼬리 화물문(중심 뒤 6칸)이 첫 묶음의 투하 지점(첫 착지 지점 6칸 앞)에 닿으면 `ParachuteDropUtility.Drop`을 부른다. 묶음 간격은 2.5칸 ÷ 비행 속도(24칸/초에서 6틱)로 정해, 투하 지점이 착지 간격과 같게 2.5칸씩 이어진다.
 - 저장: 화물(깊은 저장), 강하 지점, 방향, 지면 위치, 비행 거리, 투하·이탈 거리, 투하 여부.
 - 개발자 동작 `Helodrace > Air resupply (C-17)`: 누른 칸에 강철 1,500·생존 식량 60·의약품 30·부품 20을 투하한다.
 

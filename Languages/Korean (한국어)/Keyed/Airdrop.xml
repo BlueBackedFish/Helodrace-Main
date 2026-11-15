@@ -2,4 +2,5 @@
 <LanguageData>
   <HD_Airdrop_Releasing>항공기에서 이탈 중</HD_Airdrop_Releasing>
   <HD_Airdrop_Descending>강하 중: {0}% ({1}kg)</HD_Airdrop_Descending>
+  <HD_Airdrop_BundleContents>포장된 상태: {0}kg. 내용물: {1}</HD_Airdrop_BundleContents>
 </LanguageData>

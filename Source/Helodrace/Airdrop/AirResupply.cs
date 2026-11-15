@@ -17,7 +17,7 @@ namespace Helodrace.Airdrop
     public class AirResupplyFlightProperties : DefModExtension
     {
         // Ground speed in tiles per second at normal game speed.
-        public float speed = 10f;
+        public float speed = 24f;
         // Length of the aircraft sprite in tiles (nose up in the texture).
         public float drawSize = 19f;
         // Ground distance from the sprite centre back to the cargo door.
@@ -117,7 +117,10 @@ namespace Helodrace.Airdrop
             if (cargo.Count == 0) return;
             var things = cargo.ToList();
             foreach (Thing thing in things) cargo.Remove(thing);
-            ParachuteDropUtility.Drop(Map, target, things, heading, DoorGround, Flight.TilesPerTick);
+            // Bundles leave the door one stick spacing apart along the track.
+            float speed = Flight.TilesPerTick;
+            int interval = Math.Max(1, (int)MathF.Round(ParachuteDropUtility.StickSpacing / speed));
+            ParachuteDropUtility.Drop(Map, target, things, heading, DoorGround, speed, interval);
         }
 
         // Keeps the Thing's cell inside the map so it stays registered and drawn while its sprite is visible.

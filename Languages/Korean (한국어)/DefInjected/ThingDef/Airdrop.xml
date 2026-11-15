@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_ParachuteCargo.label>낙하산 보급 물자</HD_ParachuteCargo.label>
-  <HD_ParachuteCargo.description>낙하산에 매달려 내려오는 화물 묶음입니다. 물자는 착지 지점 주변에 내려놓입니다.</HD_ParachuteCargo.description>
+  <HD_ParachuteCargo.description>낙하산에 매달려 내려오는 화물 묶음입니다. 합판 받침째 포장된 채로 내려앉습니다.</HD_ParachuteCargo.description>
   <HD_AirResupplyAircraft.label>C-17 보급 수송기</HD_AirResupplyAircraft.label>
   <HD_AirResupplyAircraft.description>투하 고도로 지나가는 대형 수송기입니다. 강하 지점 위에서 화물을 낙하산으로 떨어뜨리고 착륙하지 않고 그대로 날아갑니다.</HD_AirResupplyAircraft.description>
+  <HD_SupplyBundle.label>보급 묶음</HD_SupplyBundle.label>
+  <HD_SupplyBundle.description>코요테색 웨빙으로 합판 받침에 묶은 공중 투하 화물백입니다. 끈을 끊고 열기 전까지 물자는 안에 들어 있습니다.</HD_SupplyBundle.description>
 </LanguageData>

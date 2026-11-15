@@ -21,7 +21,7 @@
     <saveCompressible>false</saveCompressible>
     <modExtensions>
       <li Class="Helodrace.Airdrop.AirResupplyFlightProperties">
-        <speed>10</speed>
+        <speed>24</speed>
         <drawSize>19</drawSize>
         <doorOffset>6</doorOffset>
       </li>
