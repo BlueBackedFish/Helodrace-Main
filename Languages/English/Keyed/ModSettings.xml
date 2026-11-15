@@ -10,5 +10,48 @@
   <HD_Settings_UnifiedBallistics_Desc>Bullets with ballistic data are resolved against physical armour layers: plates, soft panels, helmet shells and shields, with impact angle, plate coverage, residual velocity and blunt trauma. When off, all damage uses the vanilla armour roll. Takes effect from the next hit. Always on while Lobos Arsenal is active.</HD_Settings_UnifiedBallistics_Desc>
   <HD_Settings_UnifiedBallistics_Locked>Unified armour and ballistics system: always on while Lobos Arsenal is active.</HD_Settings_UnifiedBallistics_Locked>
   <HD_UpdateNotice_Title>Helodrace update</HD_UpdateNotice_Title>
-  <HD_UpdateNotice_Body>This is a test feature.</HD_UpdateNotice_Body>
+  <HD_UpdateNotice_Body>[Building materials minor update]
+Panels that attach to walls and doors, and the sandwich panel wall, have been added.
+
+- Mineral wool panel: insulation, non-flammable
+- Expanded foam panel: insulation. Releases toxic gas when it burns.
+- Sandwich panel wall: insulation. Releases a lot of toxic gas when it burns.
+- Electromagnetic shielding panel: when every face of a room is covered, equipment in the room is protected from solar flares.
+- Rolled armor panel: more durability, ricochet (currently not working)
+- Aramid reinforcement panel: more durability
+
+[New apparel]
+- Hoodie, baseball cap, underwear
+
+[Air resupply foundation]
+- Parachute drops and free drops have been added.
+
+[Contract forms revised]
+- The loan and forward base contract UI forms have been revised.
+
+[New Cold War scenario]
+- Start with four colonists from the Mackenzie Valley, Mexico, the East and the Arctic.
+- Start owing 1,200 Sthaler.
+
+[Skin tones]
+- Each xenotype has its own chances for each skin tone.
+
+[Missile behaviour revised]
+- Missiles now share common flight physics, with a different flight profile for each missile.
+- Added the FGM-148 and BGM-71F as test items for fly-over and dive profiles.
+
+[Update notes]
+- The notes for the latest update are shown on the first launch after an update.
+
+[Experimental features and changes]
+- Unified protection system
+    · Composite armour by material, ricochets and kinetic-energy-based damage.
+    · Each firearm has its own firing stance, which changes the angle of the armour plates.
+- Six body types
+    · Removed gynecomastia from males.
+
+[Minor changes]
+- The OR condition of the vanilla "Flak armor" research changed from "Numerical control + The First Layer (flak jacket)" to "Numerical control + Beyond Shrapnel (PASGT armour)".
+- Instead of requiring the vacuum induction melting furnace, recipes now require induction melting level 1 (electric arc furnace) or level 2 (vacuum induction melting furnace).
+- The Korean name of the banknotes is now unified as "스탈러".</HD_UpdateNotice_Body>
 </LanguageData>

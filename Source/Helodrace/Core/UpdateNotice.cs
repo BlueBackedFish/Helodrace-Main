@@ -8,7 +8,7 @@ namespace Helodrace
     /// </summary>
     public static class UpdateNotice
     {
-        public const string CurrentId = "test-1";
+        public const string CurrentId = "2026-11-16-building-materials";
 
         internal static void ScheduleIfUnseen()
         {
