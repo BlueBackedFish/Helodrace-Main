@@ -91,6 +91,39 @@ public sealed class Checks : GameComponent
         load = false;
         GameDataSaveLoader.LoadGame("HelodBodyVariants");
     }
+    // Child clothes fitted to the None frame: hoodie and kid pants need that frame, the cap does not.
+    private void ChildApparel(Pawn child)
+    {
+        string[] kidClothes = { "HD_Apparel_Hoodie", "Apparel_KidPants", "HD_Apparel_BaseballCap" };
+        Check(HelodChildFrame.Uses(child), "Child draws the None frame with body variants on");
+        foreach (string name in kidClothes)
+        {
+            Check(HelodRace.CanWear(child, Def(name)) && Def(name).apparel.PawnCanWear(child, true), name + " is wearable by a None-frame child");
+            var apparel = Wear(child, name);
+            Check(child.apparel.WornApparel.Contains(apparel), name + " is actually worn by the child");
+            Check(ApparelGraphicRecordGetter.TryGetGraphicApparel(apparel, child.story.bodyType, false, out var record), name + " child graphic record");
+            foreach (Rot4 facing in new[] { Rot4.South, Rot4.North, Rot4.East, Rot4.West })
+                Check(record.graphic.MatAt(facing).mainTexture != BaseContent.BadTex, name + " child " + facing + " texture " + record.graphic.path);
+        }
+        Check(!Def("Apparel_BasicShirt").apparel.PawnCanWear(child, true) && !Def("HD_Apparel_CarvalyUniform").apparel.PawnCanWear(child, true),
+            "Adult shirts and uniforms stay unavailable to children");
+        child.apparel.DestroyAll();
+        bool saved = HelodraceBase.Instance.RaidOptions.bodyVariants;
+        HelodraceBase.Instance.RaidOptions.bodyVariants = false;
+        foreach (Gene gene in child.genes.GenesListForReading.Where(g => HelodSkin.IsSkinGene(g.def)).ToList()) child.genes.RemoveGene(gene);
+        Check(!HelodChildFrame.Uses(child) && !HelodRace.CanWear(child, Def("HD_Apparel_Hoodie"))
+            && !HelodRace.CanWear(child, Def("Apparel_KidPants")) && HelodRace.CanWear(child, Def("HD_Apparel_BaseballCap")),
+            "A fair child on the legacy body cannot wear None-frame child clothes but keeps the cap");
+        child.genes.AddGene(DefDatabase<GeneDef>.GetNamed("HD_Gene_Skin_Tanned"), false);
+        Check(HelodChildFrame.Uses(child) && HelodRace.CanWear(child, Def("HD_Apparel_Hoodie")) && HelodRace.CanWear(child, Def("Apparel_KidPants")),
+            "A skinned child uses the None frame and its clothes with body variants off");
+        HelodraceBase.Instance.RaidOptions.bodyVariants = saved;
+        var human = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer,
+            fixedBiologicalAge: 6, fixedChronologicalAge: 6, developmentalStages: DevelopmentalStage.Child));
+        Check(HelodRace.CanWear(human, Def("Apparel_KidPants")) && !HelodRace.CanWear(human, Def("HD_Apparel_Hoodie")), "Human children keep vanilla kid pants and no Helod hoodie");
+        Find.WorldPawns.PassToWorld(human, PawnDiscardDecideMode.KeepForever);
+    }
+
     private void Run()
     {
         File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual RimWorld 1.7 body variant integration checks\n");
@@ -142,8 +175,7 @@ public sealed class Checks : GameComponent
             fixedBiologicalAge: 6, fixedChronologicalAge: 6, developmentalStages: DevelopmentalStage.Child));
         Check(child.DevelopmentalStage.Child() && !HelodBodyVariants.Active(child), "Children keep child clothing rules");
         Check(HelodRace.ChildScale(child) > 1f && HelodRace.ChildScale(child) < 1.15f, "Six-year-old child frame scale lies between ages 3 and 13: " + HelodRace.ChildScale(child));
-        Check(HelodRace.CanWear(child, Def("Apparel_BasicShirt"))
-            && !Def("HD_Apparel_Hoodie").apparel.PawnCanWear(child, true), "Children keep normal clothing and cannot select adult-only hoodie");
+        ChildApparel(child);
         Find.WorldPawns.PassToWorld(child, PawnDiscardDecideMode.KeepForever);
         var human = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer));
         Check(!HelodBodyVariants.Active(human) && HelodRace.CanWear(human, Def("Apparel_BasicShirt"))

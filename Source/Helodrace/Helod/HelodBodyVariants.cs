@@ -58,6 +58,9 @@ namespace Helodrace
         {
             if (apparel == null) return null;
             bool hoodie = apparel.def.defName == "HD_Apparel_Hoodie";
+            // Children wear the None-frame hoodie; the engine appends their _Child body type.
+            if (hoodie && apparel.Wearer != null && apparel.Wearer.DevelopmentalStage.Child())
+                return "Helod/BodyVariants/Apparel/HD_Hoodie/Child/HD_Hoodie";
             if (!Active(apparel.Wearer)) return hoodie
                 ? "Helod/BodyVariants/Apparel/HD_Hoodie/Huge/HD_Hoodie" : null;
             if (apparel.def.defName == "HD_Apparel_UCPPants")

@@ -9,7 +9,7 @@ namespace Helodrace
         public static void Postfix(PawnRenderNode n, PawnDrawParms parms, ref UnityEngine.Vector3 __result)
         {
             if (n?.apparel?.def.defName != "HD_Apparel_Hoodie" || !HelodRace.IsHelod(parms.pawn)
-                || HelodBodyVariants.Active(parms.pawn)) return;
+                || HelodBodyVariants.Active(parms.pawn) || parms.pawn.DevelopmentalStage.Child()) return;
             // The original torso is broader than the supplied Huge variant in
             // all three authored views. Widen the garment without moving its hem.
             System.Numerics.Vector3 scale = __result.ToNative();

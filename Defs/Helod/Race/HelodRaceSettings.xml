@@ -113,6 +113,10 @@
         <key>Apparel_KidRomper</key>
         <value>Helod/VanillaApparel/KidRomper/KidRomper</value>
       </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <key>Apparel_KidPants</key>
+        <value>Helod/VanillaApparel/KidPants/KidPants</value>
+      </li>
       <li>
         <key>Apparel_BasicShirt</key>
         <value>Helod/VanillaApparel/ShirtBasic/ShirtBasic</value>
@@ -309,6 +313,7 @@
       <li>Apparel_BowlerHat</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">Apparel_KidHelmet</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">Apparel_KidRomper</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">Apparel_KidPants</li>
       <li>Apparel_BasicShirt</li>
       <li MayRequireAnyOf="Ludeon.RimWorld.Royalty,Ludeon.RimWorld.Biotech">Apparel_Cape</li>
       <li MayRequire="Ludeon.RimWorld.Royalty">Apparel_ArmorCataphract</li>
@@ -390,6 +395,11 @@
       <li MayRequire="Ludeon.RimWorld.Biotech"><gene>HD_Gene_Skin_Tanned</gene><weight>25</weight></li>
       <li MayRequire="Ludeon.RimWorld.Biotech"><gene>HD_Gene_Skin_Ebony</gene><weight>15</weight></li>
     </skinWeights>
+    <!-- Child clothes drawn for the None frame; children on the legacy child body cannot wear them. -->
+    <childFrameApparel>
+      <li>HD_Apparel_Hoodie</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">Apparel_KidPants</li>
+    </childFrameApparel>
     <earCoveringApparel>
       <li>HD_Apparel_CarvalyHat</li>
       <li>Apparel_AdvancedHelmet</li>

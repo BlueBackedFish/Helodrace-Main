@@ -264,7 +264,7 @@ namespace Helodrace
         }
     }
 
-    internal static class HelodChildFrame
+    public static class HelodChildFrame
     {
         // The legacy child body has no skin sets, so skinned children use the scaled
         // None frame even with body variants off.

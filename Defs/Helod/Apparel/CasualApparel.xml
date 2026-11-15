@@ -21,7 +21,7 @@
     </statBases>
     <thingCategories><li>Apparel</li></thingCategories>
     <apparel>
-      <developmentalStageFilter>Adult</developmentalStageFilter>
+      <developmentalStageFilter>Child, Adult</developmentalStageFilter>
       <bodyPartGroups><li>Torso</li><li>Shoulders</li><li>Arms</li></bodyPartGroups>
       <wornGraphicPath>Helod/BodyVariants/Apparel/HD_Hoodie/Huge/HD_Hoodie</wornGraphicPath>
       <useWornGraphicMask>true</useWornGraphicMask>
@@ -59,6 +59,7 @@
       <bodyPartGroups><li>UpperHead</li></bodyPartGroups>
       <wornGraphicPath>Helod/BodyVariants/Apparel/HD_Baseballcap_Muji/HD_Baseballcap_Muji</wornGraphicPath>
       <useWornGraphicMask>true</useWornGraphicMask>
+      <developmentalStageFilter>Child, Adult</developmentalStageFilter>
       <layers><li>Overhead</li></layers>
       <tags><li>HD_Apparel</li></tags>
       <defaultOutfitTags><li>Worker</li></defaultOutfitTags>
