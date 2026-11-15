@@ -1,8 +1,8 @@
-param([Parameter(Mandatory)][string]$RuntimeRoot)
+param([Parameter(Mandatory)][string]$RuntimeRoot,[string[]]$ExtraModRoots=@())
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
-$runtime=New-Game17Runtime -RuntimeRoot $RuntimeRoot -ExtraPackageIds @('helodrace.tests.scenariocaravan')
+$runtime=New-Game17Runtime -RuntimeRoot $RuntimeRoot -ExtraPackageIds @('helodrace.tests.scenariocaravan') -ExtraModRoots $ExtraModRoots
 $checks=Join-Path $runtime.Game 'Mods/ScenarioCaravanChecks'
 New-Item -ItemType Directory -Path (Join-Path $checks 'About') -Force | Out-Null
 [IO.File]::WriteAllText((Join-Path $checks 'About/About.xml'),'<ModMetaData><name>Helod caravan scenario checks</name><author>Helodrace tests</author><packageId>helodrace.tests.scenariocaravan</packageId><supportedVersions><li>1.7</li></supportedVersions><loadAfter><li>BlueBackedFish.Helodrace.Main</li></loadAfter></ModMetaData>')

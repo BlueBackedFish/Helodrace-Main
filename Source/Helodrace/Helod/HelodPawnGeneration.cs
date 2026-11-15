@@ -16,6 +16,7 @@ namespace Helodrace
     {
         public static void Prefix(ref PawnGenerationRequest request)
         {
+            Patch_HelodKeepScenarioSlotKind.Restore(ref request);
             HelodRaceSettingsDef settings = HelodRace.Settings;
             if (settings == null || HelodRace.ColonistKind == null || request.KindDef == null) return;
             PawnKindDef colonist = HelodRace.ColonistKind;
@@ -108,6 +109,56 @@ namespace Helodrace
                 __result.KindDef = HelodRace.ColonistKind;
                 __result.ForcedXenotype = null;
             }
+        }
+    }
+
+    // Scenario xenotype slots store a per-xenotype kind getter (e.g. fixed caravan outfits).
+    // Humanoid Alien Races' reroll option swaps the slot to its default request while the pawn
+    // is generated, which yields a generic colonist. Capture the slot's own request before that
+    // swap and restore its getter and xenotype on the request actually generated.
+    [HarmonyPatch(typeof(StartingPawnUtility), "NewGeneratedStartingPawn")]
+    public static class Patch_HelodKeepScenarioSlotKind
+    {
+        private static readonly AccessTools.FieldRef<List<PawnGenerationRequest>> Requests =
+            AccessTools.StaticFieldRefAccess<List<PawnGenerationRequest>>(
+                AccessTools.Field(typeof(StartingPawnUtility), "StartingAndOptionalPawnGenerationRequests"));
+
+        [ThreadStatic] private static Func<XenotypeDef, PawnKindDef> slotGetter;
+        [ThreadStatic] private static XenotypeDef slotXenotype;
+
+        [HarmonyPriority(Priority.First)]
+        public static void Prefix(int index, out (Func<XenotypeDef, PawnKindDef>, XenotypeDef) __state)
+        {
+            __state = (slotGetter, slotXenotype);
+            List<PawnGenerationRequest> requests = Requests();
+            bool valid = requests != null && index >= 0 && index < requests.Count;
+            slotGetter = valid ? requests[index].PawnKindDefGetter : null;
+            slotXenotype = valid ? requests[index].ForcedXenotype : null;
+        }
+
+        // HAR also leaves its default request in the slot afterwards; put the slot's
+        // getter and xenotype back so later rerolls and the page keep the scenario kind.
+        public static void Finalizer(int index, (Func<XenotypeDef, PawnKindDef>, XenotypeDef) __state)
+        {
+            List<PawnGenerationRequest> requests = Requests();
+            if (slotGetter != null && requests != null && index >= 0 && index < requests.Count)
+            {
+                PawnGenerationRequest stored = requests[index];
+                if (stored.PawnKindDefGetter == null)
+                {
+                    Restore(ref stored);
+                    requests[index] = stored;
+                }
+            }
+            (slotGetter, slotXenotype) = __state;
+        }
+
+        internal static void Restore(ref PawnGenerationRequest request)
+        {
+            if (slotGetter == null || request.PawnKindDefGetter != null) return;
+            request.PawnKindDefGetter = slotGetter;
+            if (request.ForcedCustomXenotype == null && slotXenotype != null)
+                request.ForcedXenotype = slotXenotype;
         }
     }
 
