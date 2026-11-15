@@ -283,7 +283,7 @@
     <scenario>
       <name>Helod Caravan</name>
       <description>Four Helod traders set out with a wagon of sandwich panels, a few guns and enough rations for the road. The money to start over was borrowed from the Helod Mercantile Association, and the note falls due in a year.</description>
-      <summary>Four Helod caravaneers starting with Sthaler money, a one-year Mercantile Association loan, sandwich panels, FLAM, hardtack, an M1911, an M16A1 with a TA11 scope and two M1A1 carbines.</summary>
+      <summary>Four Helod caravaneers starting with Sthaler money, a one-year Mercantile Association loan, sandwich panels, FLAM, hardtack, plain dog chews, an M1911, an M16A1 with a TA11 scope and two M1A1 carbines.</summary>
       <playerFaction>
         <def>PlayerFaction</def>
         <factionDef>HD_HelodPlayerColony</factionDef>
@@ -415,6 +415,11 @@
           <def>StartingThing_Defined</def>
           <thingDef>MealSimple</thingDef>
           <count>10</count> <!-- Simple meals -->
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>HD_PlainDogChew</thingDef>
+          <count>16</count> <!-- BTX dog chews for the Helod BTX dependency -->
         </li>
       </parts>
     </scenario>

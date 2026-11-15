@@ -57,6 +57,7 @@ public sealed class Checks : GameComponent
                 "46 sandwich panels, one M1911 and two M1A1 carbines");
             Check(Count("HD_FLAM") > 0 && Count("HD_Hardtack") > 0 && Count("MealSimple") > 0 && Count("MedicineIndustrial") > 0 && Count("WoodLog") > 0,
                 "FLAM, hardtack, simple meals, medicine and wood are included");
+            Check(Count("HD_PlainDogChew") == 16, "16 BTX dog chews cover the Helod BTX dependency");
             Thing rifle = things.Single(t => t.def.defName == "HD_Gun_M16A1_Weapon");
             List<string> parts = Tree(rifle).Select(t => t.def.defName).ToList();
             Write("M16A1 parts: " + string.Join(", ", parts));

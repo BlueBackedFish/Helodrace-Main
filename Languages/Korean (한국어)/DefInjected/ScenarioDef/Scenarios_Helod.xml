@@ -18,6 +18,6 @@
   <HD_Scenario_Caravan.description>헤로드 상인 네 명이 샌드위치 패널을 실은 수레와 총 몇 자루, 길에서 먹을 식량을 챙겨 길을 나섭니다. 새로 시작할 밑천은 헤로드 상업조합에서 빌렸으며, 그 어음의 만기는 1년 뒤입니다.</HD_Scenario_Caravan.description>
   <HD_Scenario_Caravan.scenario.name>헤로드 캐러밴</HD_Scenario_Caravan.scenario.name>
   <HD_Scenario_Caravan.scenario.description>헤로드 상인 네 명이 샌드위치 패널을 실은 수레와 총 몇 자루, 길에서 먹을 식량을 챙겨 길을 나섭니다. 새로 시작할 밑천은 헤로드 상업조합에서 빌렸으며, 그 어음의 만기는 1년 뒤입니다.</HD_Scenario_Caravan.scenario.description>
-  <HD_Scenario_Caravan.scenario.summary>스탈레르 화폐, 상업조합의 1년 만기 대출금, 샌드위치 패널, FLAM, 건빵, M1911 한 정, TA11 조준경을 단 M16A1 한 정, M1A1 카빈 두 정을 가진 헤로드 상인 네 명으로 시작합니다.</HD_Scenario_Caravan.scenario.summary>
+  <HD_Scenario_Caravan.scenario.summary>스탈레르 화폐, 상업조합의 1년 만기 대출금, 샌드위치 패널, FLAM, 건빵, 무첨가 개껌, M1911 한 정, TA11 조준경을 단 M16A1 한 정, M1A1 카빈 두 정을 가진 헤로드 상인 네 명으로 시작합니다.</HD_Scenario_Caravan.scenario.summary>
   <HD_Scenario_Caravan.scenario.parts.ConfigurePawnsXenotypes.customSummary>매켄지 지휘·의료, 멕시코 용병, 북극 정찰·사격, 동부 연구·제작 담당 한 명씩으로 시작합니다.</HD_Scenario_Caravan.scenario.parts.ConfigurePawnsXenotypes.customSummary>
 </LanguageData>
