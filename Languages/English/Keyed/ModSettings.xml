@@ -9,4 +9,6 @@
   <HD_Settings_UnifiedBallistics>Unified armour and ballistics system</HD_Settings_UnifiedBallistics>
   <HD_Settings_UnifiedBallistics_Desc>Bullets with ballistic data are resolved against physical armour layers: plates, soft panels, helmet shells and shields, with impact angle, plate coverage, residual velocity and blunt trauma. When off, all damage uses the vanilla armour roll. Takes effect from the next hit. Always on while Lobos Arsenal is active.</HD_Settings_UnifiedBallistics_Desc>
   <HD_Settings_UnifiedBallistics_Locked>Unified armour and ballistics system: always on while Lobos Arsenal is active.</HD_Settings_UnifiedBallistics_Locked>
+  <HD_UpdateNotice_Title>Helodrace update</HD_UpdateNotice_Title>
+  <HD_UpdateNotice_Body>This is a test feature.</HD_UpdateNotice_Body>
 </LanguageData>
