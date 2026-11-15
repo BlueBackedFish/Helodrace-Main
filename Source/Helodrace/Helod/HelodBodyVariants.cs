@@ -19,8 +19,13 @@ namespace Helodrace
             { "HD_Apparel_GreatWarStormFrontOuter", "HD_GreatWarStormFrontOuter" },
             { "HD_Apparel_GreatWarStormFrontChestRig", "HD_GreatWarStormFrontBelt" },
             { "HD_Apparel_ACSUpper", "HD_ACSUpper" },
-            { "HD_Apparel_UCPBlouse", "HD_UCPBlouse" }
+            { "HD_Apparel_UCPBlouse", "HD_UCPBlouse" },
+            { "HD_Apparel_SportUnderwear", "HD_Underwear_Sport" }
         };
+        // Only drawn for the variant frames; there is no art for the legacy single body.
+        private static readonly HashSet<string> VariantOnly = new HashSet<string> { "HD_Apparel_SportUnderwear" };
+        // Male Helods wear trunks instead of the female bra and briefs.
+        private static readonly HashSet<string> MaleArt = new HashSet<string> { "HD_Apparel_SportUnderwear" };
         // These rigid shells keep the authored single-body graphics. Do not infer
         // compatibility from armor stats: ordinary shirts can also have armor stats.
         private static readonly HashSet<string> Independent = new HashSet<string>
@@ -66,13 +71,17 @@ namespace Helodrace
             if (apparel.def.defName == "HD_Apparel_UCPPants")
                 return "Helod/BodyVariants/Apparel/HD_UCPPants/HD_UCPPants";
             return Fitted.TryGetValue(apparel.def.defName, out string name)
-                ? "Helod/BodyVariants/Apparel/" + name + "/" + SizeFor(apparel.Wearer) + "/" + name
+                ? "Helod/BodyVariants/Apparel/" + name + "/"
+                    + (apparel.Wearer.gender == Gender.Male && MaleArt.Contains(apparel.def.defName) ? "Male" : SizeFor(apparel.Wearer))
+                    + "/" + name
                     + (apparel.def.apparel.LastLayer == ApparelLayerDefOf.Belt ? "_Female" : "")
                 : null;
         }
 
-        public static bool Supports(Pawn pawn, ThingDef def) => !Active(pawn)
-            || Fitted.ContainsKey(def.defName) || IsIndependent(def);
+        public static bool Supports(Pawn pawn, ThingDef def) => VariantOnly.Contains(def.defName) ? Active(pawn)
+            : !Active(pawn) || Fitted.ContainsKey(def.defName) || IsIndependent(def);
+
+        public static bool IsVariantOnly(ThingDef def) => VariantOnly.Contains(def.defName);
 
         public static bool IsIndependent(ThingDef def)
         {
@@ -142,6 +151,8 @@ namespace Helodrace
             // Preserve removed garments and their quality, dye, damage and installed parts.
             foreach (Apparel item in pawn.apparel.WornApparel.ToArray())
             {
+                // Underwear stays on while the frame supports it and comes off otherwise.
+                if (HelodBodyVariants.IsVariantOnly(item.def) && HelodRace.CanWear(pawn, item.def)) continue;
                 bool fittedClothing = item.def.apparel.bodyPartGroups.Contains(BodyPartGroupDefOf.Torso)
                     && !HelodBodyVariants.IsIndependent(item.def);
                 if (!fittedClothing && HelodRace.CanWear(pawn, item.def)

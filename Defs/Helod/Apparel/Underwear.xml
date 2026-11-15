@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Worn beneath every other layer, so it can be paired with shirts and trousers. -->
+  <ApparelLayerDef>
+    <defName>HD_Underwear</defName>
+    <label>underwear</label>
+    <drawOrder>-10</drawOrder>
+  </ApparelLayerDef>
+
+  <ThingDef ParentName="ApparelBase">
+    <defName>HD_Apparel_SportUnderwear</defName>
+    <label>Helod sport underwear</label>
+    <description>Close-fitting underwear of stretch fabric, cut for a Helod's frame: a sports bra and briefs, or trunks for men.</description>
+    <graphicData>
+      <texPath>Helod/BodyVariants/Apparel/HD_Underwear_Sport/HD_Underwear_Sport</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.15</Mass>
+      <StuffEffectMultiplierArmor>0.02</StuffEffectMultiplierArmor>
+      <StuffEffectMultiplierInsulation_Cold>0.1</StuffEffectMultiplierInsulation_Cold>
+      <StuffEffectMultiplierInsulation_Heat>0.05</StuffEffectMultiplierInsulation_Heat>
+      <EquipDelay>1</EquipDelay>
+    </statBases>
+    <thingCategories><li>Apparel</li></thingCategories>
+    <apparel>
+      <bodyPartGroups><li>Torso</li><li>Legs</li></bodyPartGroups>
+      <wornGraphicPath>Helod/BodyVariants/Apparel/HD_Underwear_Sport/None/HD_Underwear_Sport</wornGraphicPath>
+      <useWornGraphicMask>true</useWornGraphicMask>
+      <layers><li>HD_Underwear</li></layers>
+      <tags><li>HD_Apparel</li></tags>
+      <defaultOutfitTags><li>Worker</li></defaultOutfitTags>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+    </apparel>
+    <stuffCategories><li>Fabric</li><li>Leathery</li></stuffCategories>
+    <costStuffCount>15</costStuffCount>
+    <colorGenerator Class="ColorGenerator_StandardApparel" />
+    <recipeMaker>
+      <workSkill>Crafting</workSkill>
+      <recipeUsers><li>ElectricTailoringBench</li><li>HandTailoringBench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+</Defs>
