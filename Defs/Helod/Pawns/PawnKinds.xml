@@ -128,6 +128,75 @@
 		<initialResistanceRange>10~15</initialResistanceRange>
 	</PawnKindDef>
 
+	<!-- Helod Caravan scenario colonists. Each xenotype wears only its fixed outfit:
+	     no apparel tags, so nothing is generated beyond apparelRequired. -->
+	<PawnKindDef Name="HD_Caravan_HelodColonistBase" ParentName="HD_HelodBasePawnKind" Abstract="True">
+		<defaultFactionType>PlayerColony</defaultFactionType>
+		<backstoryFiltersOverride>
+			<li>
+				<categories>
+					<li>HD_Helod</li>
+				</categories>
+			</li>
+		</backstoryFiltersOverride>
+		<chemicalAddictionChance>0.02</chemicalAddictionChance>
+		<apparelAllowHeadgearChance>0</apparelAllowHeadgearChance>
+		<techHediffsChance>0.03</techHediffsChance>
+		<techHediffsMoney>
+			<min>50</min>
+			<max>800</max>
+		</techHediffsMoney>
+		<techHediffsTags>
+			<li>Simple</li>
+		</techHediffsTags>
+		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<initialWillRange>0~0</initialWillRange>
+		<initialResistanceRange>10~15</initialResistanceRange>
+	</PawnKindDef>
+
+	<PawnKindDef ParentName="HD_Caravan_HelodColonistBase">
+		<defName>HD_Caravan_MackenzieColonist</defName>
+		<label>Helod caravan leader</label>
+		<apparelRequired>
+			<li>HD_Apparel_WildWestFormalShirt</li>
+			<li>HD_Apparel_WildWestFrockCoat</li>
+			<li>HD_Apparel_WildWestTopHat</li>
+		</apparelRequired>
+	</PawnKindDef>
+
+	<PawnKindDef ParentName="HD_Caravan_HelodColonistBase">
+		<defName>HD_Caravan_EasternColonist</defName>
+		<label>Helod caravan clerk</label>
+		<apparelRequired>
+			<li>HD_Apparel_BaseballCap</li>
+			<li>HD_Apparel_Hoodie</li>
+			<li>Apparel_Pants</li>
+		</apparelRequired>
+	</PawnKindDef>
+
+	<PawnKindDef ParentName="HD_Caravan_HelodColonistBase">
+		<defName>HD_Caravan_ArcticColonist</defName>
+		<label>Helod caravan scout</label>
+		<apparelRequired>
+			<li>HD_Apparel_CowboyHat</li>
+			<li>HD_Apparel_GreatWarStormFrontInner</li>
+			<li>HD_Apparel_GreatWarStormFrontOuter</li>
+		</apparelRequired>
+	</PawnKindDef>
+
+	<PawnKindDef ParentName="HD_Caravan_HelodColonistBase">
+		<defName>HD_Caravan_MexicanColonist</defName>
+		<label>Helod caravan guard</label>
+		<!-- The player faction allows only cloth for starting apparel; the steel helmet needs this. -->
+		<ignoreFactionApparelStuffRequirements>true</ignoreFactionApparelStuffRequirements>
+		<apparelRequired>
+			<li>Apparel_SimpleHelmet</li>
+			<li>HD_Apparel_M1952AFlakJacket</li>
+			<li>Apparel_Pants</li>
+			<li>Apparel_CollarShirt</li>
+		</apparelRequired>
+	</PawnKindDef>
+
 	<!-- Helod NPC settler -->
 	<PawnKindDef Name="HD_WW_HelodSettlerBase" ParentName="HD_HelodBasePawnKind">
 		<defName>HD_WW_HelodSettler</defName>

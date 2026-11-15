@@ -279,17 +279,17 @@
   <ScenarioDef ParentName="ScenarioBase">
     <defName>HD_Scenario_Caravan</defName>
     <label>Helod Caravan</label>
-    <description>Four Helod traders set out with a wagon of sandwich panels, a few guns and enough rations for the road. The money to start over was borrowed from the Helod Mercantile Association, and the note falls due in a year.</description>
+    <description>For years this Helod caravan ran goods back and forth between the Helod Mercantile Association and the Providence State, and both know its credit. Now the four traders mean to settle. They borrowed from the Mercantile Association, spent it all on sandwich panels in the Providence State, and are hauling the panels to a site of their own. The note falls due in a year.</description>
     <scenario>
       <name>Helod Caravan</name>
-      <description>Four Helod traders set out with a wagon of sandwich panels, a few guns and enough rations for the road. The money to start over was borrowed from the Helod Mercantile Association, and the note falls due in a year.</description>
-      <summary>Four Helod caravaneers starting with Sthaler money, a one-year Mercantile Association loan, sandwich panels, FLAM, hardtack, plain dog chews, an M1911, an M16A1 with a TA11 scope and two M1A1 carbines.</summary>
+      <description>For years this Helod caravan ran goods back and forth between the Helod Mercantile Association and the Providence State, and both know its credit. Now the four traders mean to settle. They borrowed from the Mercantile Association, spent it all on sandwich panels in the Providence State, and are hauling the panels to a site of their own. The note falls due in a year.</description>
+      <summary>Four Helod caravaneers starting with Sthaler money, a one-year Mercantile Association debt, existing credit with both Helod factions, sandwich panels, FLAM, plain dog chews, two M8 smoke grenades, an M1911, an M16A1 with a TA11 scope and two M1A1 carbines.</summary>
       <playerFaction>
         <def>PlayerFaction</def>
         <factionDef>HD_HelodPlayerColony</factionDef>
       </playerFaction>
       <parts Inherit="False">
-        <!-- Neutral with both Helod states; each lender starts at 30 financial goodwill. -->
+        <!-- Years of trading between LOW and HIGH left 30 financial goodwill with each. -->
         <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations">
           <def>HD_HelodStartingRelations</def>
           <lowGoodwill>40</lowGoodwill>
@@ -300,13 +300,26 @@
           <lowFinancialGoodwill>30</lowFinancialGoodwill>
           <highFinancialGoodwill>30</highFinancialGoodwill>
         </li>
-        <!-- 1200 Sthaler from LOW, due in one year (60 days). Its 60 collateral exceeds the
-             starting 30 financial goodwill, so LOW financial goodwill starts at 0. -->
+        <!-- 1200 Sthaler owed to LOW, due in one year (60 days). The money was spent on panels
+             in HIGH before the start, so only the debt arrives. Its 60 collateral exceeds the
+             30 financial goodwill, so LOW financial goodwill starts at 0. -->
         <li Class="Helodrace.Economy.ScenPart_StartingLoan">
           <def>HD_StartingLoan</def>
           <lender>HD_HelodCivilLowFaction</lender>
           <amount>1200</amount>
           <days>60</days>
+        </li>
+        <!-- Mild nicotine dependence among the Mexican and arctic caravaneers. -->
+        <li Class="Helodrace.ScenPart_XenotypeForcedHediff">
+          <def>HD_XenotypeForcedHediff</def>
+          <context>PlayerStarter</context>
+          <chance>0.4</chance>
+          <hediff>HD_NicotineAddiction</hediff>
+          <severityRange>0.2~0.4</severityRange>
+          <xenotypes>
+            <li>HD_MexicanHelod</li>
+            <li>HD_ArcticHelod</li>
+          </xenotypes>
         </li>
         <li Class="ScenPart_PlayerPawnsArriveMethod">
           <def>PlayerPawnsArriveMethod</def>
@@ -314,10 +327,12 @@
           <method>Standing</method>
         </li>
 
-        <!-- Research uses the same tech-level penalty as a medieval colony. -->
-        <li Class="Helodrace.ScenPart_ResearchTechBaseline">
-          <def>HD_ResearchTechBaseline</def>
-        </li>
+        <!-- No medieval research penalty. FinishProject also completes prerequisites and
+             linked base-game research. -->
+        <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodColdWarTech</project></li>
+        <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodFlakJacket</project></li>
+        <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodNumericalControl</project></li>
+        <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodFirstAid</project></li>
 
         <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes">
           <def>ConfigurePawnsXenotypes</def>
@@ -326,19 +341,19 @@
           <overrideKinds>
             <li>
               <xenotype>HD_MackenzieValleyHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_Caravan_MackenzieColonist</pawnKind>
             </li>
             <li>
               <xenotype>HD_MexicanHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_Caravan_MexicanColonist</pawnKind>
             </li>
             <li>
               <xenotype>HD_ArcticHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_Caravan_ArcticColonist</pawnKind>
             </li>
             <li>
               <xenotype>HD_EasternHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_Caravan_EasternColonist</pawnKind>
             </li>
           </overrideKinds>
           <xenotypeCounts>
@@ -374,7 +389,7 @@
         <li Class="ScenPart_StartingThing_Defined">
           <def>StartingThing_Defined</def>
           <thingDef>HD_SandwichPanel</thingDef>
-          <count>46</count> <!-- Sandwich panels -->
+          <count>50</count> <!-- Sandwich panels -->
         </li>
         <li Class="ScenPart_StartingThing_Defined">
           <def>StartingThing_Defined</def>
@@ -404,12 +419,12 @@
         <li Class="ScenPart_StartingThing_Defined">
           <def>StartingThing_Defined</def>
           <thingDef>HD_FLAM</thingDef>
-          <count>20</count> <!-- FLAM ration blocks -->
+          <count>37</count> <!-- 20 FLAM plus 17 in place of 100 hardtack (15 nutrition) -->
         </li>
         <li Class="ScenPart_StartingThing_Defined">
           <def>StartingThing_Defined</def>
-          <thingDef>HD_Hardtack</thingDef>
-          <count>100</count> <!-- Hardtack -->
+          <thingDef>HD_Grenade_M8_Item</thingDef>
+          <count>2</count> <!-- M8 HC smoke grenades -->
         </li>
         <li Class="ScenPart_StartingThing_Defined">
           <def>StartingThing_Defined</def>

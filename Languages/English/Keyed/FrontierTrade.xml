@@ -6,4 +6,5 @@
   <HD_StartingRelations_Summary>Relations with the {0} begin at {2} goodwill ({1}).</HD_StartingRelations_Summary>
   <HD_StartingRelations_FinancialSummary>Financial goodwill with the {0} begins at {1}.</HD_StartingRelations_FinancialSummary>
   <HD_StartingLoan_Summary>Begins owing {1} Sthaler to the {0}, due in {2} days. The loan holds {3} financial goodwill as collateral.</HD_StartingLoan_Summary>
+  <HD_XenotypeForcedHediff_Summary>{0} colonists have a {1} chance of starting with {2}.</HD_XenotypeForcedHediff_Summary>
 </LanguageData>

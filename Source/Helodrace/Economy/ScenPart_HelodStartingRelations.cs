@@ -5,7 +5,7 @@ using Verse;
 namespace Helodrace.Economy;
 
 // Helod scenarios set the colony's opening standing with the Mercantile Association
-// (LOW) and, optionally, the Vesenica State (HIGH), plus each lender's financial
+// (LOW) and, optionally, the Providence State (HIGH), plus each lender's financial
 // goodwill. LOW and HIGH are always neutral toward each other. Runs once after world
 // generation, before the colony lands.
 public sealed class ScenPart_HelodStartingRelations : ScenPart
@@ -29,8 +29,11 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
         return string.Join("\n", lines);
     }
 
-    private static string FactionLabel(string defName)
-        => DefDatabase<FactionDef>.GetNamedSilentFail(defName)?.label ?? defName;
+    // The faction's own name (e.g. Providence State), not its kind label (Vesenica State).
+    public static string FactionName(FactionDef def)
+        => def == null ? "?" : def.fixedName.NullOrEmpty() ? def.label : def.fixedName;
+
+    private static string FactionLabel(string defName) => FactionName(DefDatabase<FactionDef>.GetNamedSilentFail(defName));
 
     private static string Line(string faction, FactionRelationKind kind, int goodwill)
         => "HD_StartingRelations_Summary".Translate(FactionLabel(faction), kind.GetLabel(), goodwill);

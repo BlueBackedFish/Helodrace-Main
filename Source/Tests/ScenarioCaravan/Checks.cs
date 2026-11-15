@@ -38,7 +38,15 @@ public sealed class Checks : GameComponent
             Directory.CreateDirectory(output);
             File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual RimWorld 1.7 Helod Caravan scenario audit\n");
             Scenario scen = DefDatabase<ScenarioDef>.GetNamed("HD_Scenario_Caravan").scenario;
+            foreach (string error in scen.ConfigErrors()) Write("CONFIG ERROR: " + error);
             Check(!scen.ConfigErrors().Any(), "Scenario has no config errors");
+            Check(!scen.AllParts.OfType<ScenPart_ResearchTechBaseline>().Any(), "No medieval research baseline");
+            string[] research = scen.AllParts.OfType<ScenPart_StartingResearch>()
+                .Select(r => ((ResearchProjectDef)HarmonyLib.AccessTools.Field(typeof(ScenPart_StartingResearch), "project").GetValue(r)).defName)
+                .OrderBy(n => n).ToArray();
+            Write("RESEARCH " + string.Join(", ", research));
+            Check(research.SequenceEqual(new[] { "HelodColdWarTech", "HelodFirstAid", "HelodFlakJacket", "HelodNumericalControl" }),
+                "Starts with Cold War tech, first flak jacket, numerical control and first aid research");
             Faction player = Faction.OfPlayer;
             Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed(ScenPart_HelodStartingRelations.LowFaction));
             Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed(ScenPart_HelodStartingRelations.HighFaction));
@@ -52,11 +60,13 @@ public sealed class Checks : GameComponent
 
             List<Thing> things = scen.AllParts.SelectMany(p => p.PlayerStartingThings()).ToList();
             int Count(string def) => things.Where(t => t.def.defName == def).Sum(t => t.stackCount);
-            Check(Count("HD_Money") == 450 + 1200, "Starting cash is 450 plus the 1200 loan");
-            Check(Count("HD_SandwichPanel") == 46 && Count("HD_Gun_M1911_Weapon") == 1 && Count("HD_Gun_M1A1Carbine_Weapon") == 2,
-                "46 sandwich panels, one M1911 and two M1A1 carbines");
-            Check(Count("HD_FLAM") > 0 && Count("HD_Hardtack") > 0 && Count("MealSimple") > 0 && Count("MedicineIndustrial") > 0 && Count("WoodLog") > 0,
-                "FLAM, hardtack, simple meals, medicine and wood are included");
+            Check(Count("HD_Money") == 450, "Starting cash is 450; the loan brings only debt");
+            Check(Count("HD_SandwichPanel") == 50 && Count("HD_Gun_M1911_Weapon") == 1 && Count("HD_Gun_M1A1Carbine_Weapon") == 2,
+                "50 sandwich panels, one M1911 and two M1A1 carbines");
+            Check(Count("HD_FLAM") == 37 && Count("HD_Hardtack") == 0 && Count("HD_Grenade_M8_Item") == 2,
+                "37 FLAM replace the hardtack at equal nutrition, plus two M8 smoke grenades");
+            Check(Count("MealSimple") > 0 && Count("MedicineIndustrial") > 0 && Count("WoodLog") > 0,
+                "Simple meals, medicine and wood are included");
             Check(Count("HD_PlainDogChew") == 16, "16 BTX dog chews cover the Helod BTX dependency");
             Thing rifle = things.Single(t => t.def.defName == "HD_Gun_M16A1_Weapon");
             List<string> parts = Tree(rifle).Select(t => t.def.defName).ToList();
@@ -71,7 +81,88 @@ public sealed class Checks : GameComponent
                 && contract.Account.DueTick == now + 60 * 60000, "A funded 1200 Sthaler LOW loan is due in 60 days");
             Check(ledger.Get(low) == 0f && ledger.Get(high) == 30f, "Loan collateral takes LOW financial goodwill to 0 and leaves HIGH at 30");
 
-            foreach (ScenPart part in scen.AllParts.Where(p => p is ScenPart_HelodStartingRelations || p is ScenPart_StartingLoan || p is ScenPart_StartingModularWeapon))
+            var outfits = new Dictionary<string, string[]>
+            {
+                ["HD_MackenzieValleyHelod"] = new[] { "HD_Apparel_WildWestFormalShirt", "HD_Apparel_WildWestFrockCoat", "HD_Apparel_WildWestTopHat" },
+                ["HD_EasternHelod"] = new[] { "HD_Apparel_BaseballCap", "HD_Apparel_Hoodie", "Apparel_Pants" },
+                ["HD_ArcticHelod"] = new[] { "HD_Apparel_CowboyHat", "HD_Apparel_GreatWarStormFrontInner", "HD_Apparel_GreatWarStormFrontOuter" },
+                ["HD_MexicanHelod"] = new[] { "Apparel_SimpleHelmet", "HD_Apparel_M1952AFlakJacket", "Apparel_Pants", "Apparel_CollarShirt" },
+            };
+            var config = scen.AllParts.OfType<ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes>().Single();
+            foreach (var kinds in config.overrideKinds)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    var request = new PawnGenerationRequest(kinds.pawnKind, Faction.OfPlayer, forcedXenotype: kinds.xenotype, canGeneratePawnRelations: false);
+                    Pawn pawn = PawnGenerator.GeneratePawn(request);
+                    string[] worn = pawn.apparel.WornApparel.Select(a => a.def.defName).OrderBy(n => n).ToArray();
+                    if (i == 0) Write("OUTFIT " + kinds.xenotype.defName + ": " + string.Join(", ", worn));
+                    Check(worn.SequenceEqual(outfits[kinds.xenotype.defName].OrderBy(n => n)), kinds.xenotype.defName + " wears exactly its fixed outfit (sample " + (i + 1) + ")");
+                    pawn.Destroy(DestroyMode.Vanish);
+                }
+            }
+            // Real start-page path: the scenario part stores per-slot requests and the page's
+            // reroll regenerates from them. Run with -ExtraModRoots for Humanoid Alien Races,
+            // whose reroll option swaps in its default request.
+            GameInitData savedInit = Current.Game.InitData;
+            try
+            {
+                Current.Game.InitData = new GameInitData { startingPawnCount = 4 };
+                HarmonyLib.AccessTools.Method(config.GetType(), "GenerateStartingPawns").Invoke(config, null);
+                for (int slot = 0; slot < 4; slot++)
+                {
+                    for (int roll = 0; roll <= 3; roll++)
+                    {
+                        if (roll > 0) StartingPawnUtility.RandomizePawn(slot);
+                        Pawn pawn = Find.GameInitData.startingAndOptionalPawns[slot];
+                        string xenotype = pawn.genes?.Xenotype?.defName ?? "none";
+                        string[] worn = pawn.apparel.WornApparel.Select(a => a.def.defName).OrderBy(n => n).ToArray();
+                        Write("START slot " + slot + " roll " + roll + ": " + xenotype + " kind=" + pawn.kindDef.defName + " worn=" + string.Join(", ", worn));
+                        Check(outfits.ContainsKey(xenotype) && worn.SequenceEqual(outfits[xenotype].OrderBy(n => n)),
+                            "Start page slot " + slot + (roll == 0 ? " generates" : " reroll " + roll + " keeps") + " the fixed outfit: " + xenotype + " kind=" + pawn.kindDef.defName);
+                    }
+                }
+            }
+            finally
+            {
+                foreach (Pawn pawn in Find.GameInitData?.startingAndOptionalPawns ?? new List<Pawn>())
+                    if (!pawn.Destroyed) pawn.Destroy(DestroyMode.Vanish);
+                Current.Game.InitData = savedInit;
+            }
+            foreach (string name in new[] { "HD_Apparel_Hoodie", "HD_Apparel_BaseballCap" })
+            {
+                ThingDef def = DefDatabase<ThingDef>.GetNamed(name);
+                RecipeDef recipe = DefDatabase<RecipeDef>.AllDefs.Single(r => r.ProducedThingDef == def);
+                Check(def.MadeFromStuff && def.stuffCategories.Contains(StuffCategoryDefOf.Fabric) && def.stuffCategories.Contains(StuffCategoryDefOf.Leathery)
+                    && recipe.ingredients.Single().filter.Allows(ThingDefOf.Cloth) && recipe.ingredients.Single().filter.Allows(DefDatabase<ThingDef>.GetNamed("Leather_Plain")),
+                    name + " is tailored from a chosen fabric or leather");
+                Check(def.HasComp(typeof(CompColorable)) && def.graphicData.shaderType == ShaderTypeDefOf.CutoutComplex, name + " can be dyed");
+                Thing cloth = ThingMaker.MakeThing(def, ThingDefOf.Cloth);
+                Write("STATS " + name + " cloth: sharp=" + cloth.GetStatValue(StatDefOf.ArmorRating_Sharp) + " cold=" + cloth.GetStatValue(StatDefOf.Insulation_Cold) + " heat=" + cloth.GetStatValue(StatDefOf.Insulation_Heat));
+            }
+            var nicotine = scen.AllParts.OfType<ScenPart_XenotypeForcedHediff>().Single();
+            HediffDef addiction = DefDatabase<HediffDef>.GetNamed("HD_NicotineAddiction");
+            foreach (var kinds in config.overrideKinds)
+            {
+                int addicted = 0; const int samples = 200;
+                for (int i = 0; i < samples; i++)
+                {
+                    var request = new PawnGenerationRequest(kinds.pawnKind, Faction.OfPlayer, forcedXenotype: kinds.xenotype, canGeneratePawnRelations: false);
+                    Pawn pawn = PawnGenerator.GeneratePawn(request);
+                    pawn.health.RemoveAllHediffs();
+                    nicotine.Notify_PawnGenerated(pawn, PawnGenerationContext.PlayerStarter, false);
+                    Hediff h = pawn.health.hediffSet.GetFirstHediffOfDef(addiction);
+                    if (h != null) { addicted++; Check(h.Severity >= 0.2f && h.Severity <= 0.4f, "Nicotine dependence is mild"); }
+                    pawn.Destroy(DestroyMode.Vanish);
+                }
+                bool eligible = kinds.xenotype.defName == "HD_MexicanHelod" || kinds.xenotype.defName == "HD_ArcticHelod";
+                Write("NICOTINE " + kinds.xenotype.defName + ": " + addicted + "/" + samples);
+                Check(eligible ? addicted >= 55 && addicted <= 105 : addicted == 0,
+                    kinds.xenotype.defName + (eligible ? " has about a 40% nicotine chance" : " never starts with nicotine dependence"));
+            }
+            Check(relations.Summary(scen).Contains(high.def.fixedName) && high.def.fixedName != high.def.label, "Summary names HIGH by its own name, not its kind label");
+
+            foreach (ScenPart part in scen.AllParts.Where(p => p is ScenPart_HelodStartingRelations || p is ScenPart_XenotypeForcedHediff || p is ScenPart_StartingLoan || p is ScenPart_StartingModularWeapon))
             {
                 string summary = part.Summary(scen) + string.Join("", part.GetSummaryListEntries(ScenPart_StartingThing_Defined.PlayerStartWithTag));
                 Write("SUMMARY " + part.GetType().Name + ": " + summary);

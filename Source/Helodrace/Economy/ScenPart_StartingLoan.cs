@@ -5,8 +5,9 @@ using Verse;
 
 namespace Helodrace.Economy;
 
-// The colony lands carrying banknotes already lent by a Helod lender. The contract is
-// funded from the first tick, so its due date counts from the game start.
+// The colony starts owing a Helod lender for money spent before landing: only the
+// debt arrives. The contract is funded from the first tick, so its due date counts
+// from the game start.
 public sealed class ScenPart_StartingLoan : ScenPart
 {
     public FactionDef lender;
@@ -14,19 +15,7 @@ public sealed class ScenPart_StartingLoan : ScenPart
     public int days = LoanRules.MaximumDays;
 
     public override string Summary(Scenario scen)
-        => "HD_StartingLoan_Summary".Translate(lender?.label ?? "?", amount, days, LoanRules.CreditFor(amount).ToString("0.##"));
-
-    public override IEnumerable<Thing> PlayerStartingThings()
-    {
-        ThingDef moneyDef = HelodMoneyTrading.MoneyDef;
-        for (int left = amount; left > 0;)
-        {
-            Thing notes = ThingMaker.MakeThing(moneyDef);
-            notes.stackCount = System.Math.Min(moneyDef.stackLimit, left);
-            left -= notes.stackCount;
-            yield return notes;
-        }
-    }
+        => "HD_StartingLoan_Summary".Translate(ScenPart_HelodStartingRelations.FactionName(lender), amount, days, LoanRules.CreditFor(amount).ToString("0.##"));
 
     public override void PostGameStart()
     {

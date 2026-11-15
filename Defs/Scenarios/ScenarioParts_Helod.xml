@@ -50,4 +50,13 @@
     <canBeRandomlyAdded>false</canBeRandomlyAdded>
     <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
   </ScenPartDef>
+  <ScenPartDef>
+    <defName>HD_XenotypeForcedHediff</defName>
+    <label>xenotype-limited forced health condition</label>
+    <category>PlayerPawnModifier</category>
+    <scenPartClass>Helodrace.ScenPart_XenotypeForcedHediff</scenPartClass>
+    <summaryPriority>101</summaryPriority>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
+  </ScenPartDef>
 </Defs>
