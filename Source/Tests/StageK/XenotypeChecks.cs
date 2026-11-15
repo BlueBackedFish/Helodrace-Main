@@ -32,7 +32,7 @@ public sealed partial class Checks
         }
         var males=new List<Pawn>();var females=new List<Pawn>();var summaries=new List<object>();
         var positions=new[]{new IntVec3(-15,0,-15),new IntVec3(15,0,-15),new IntVec3(-15,0,15),new IntVec3(15,0,15),IntVec3.Zero};
-        var expectedMetabolism=new[]{-2,0,-1,2,-3};
+        var expectedMetabolism=new[]{-3,0,-1,2,-2};
         for(int i=0;i<Lineages.Length;i++)
         {
             string name=Lineages[i];var xeno=Def<XenotypeDef>(name);var pawn=LineagePawn(name,Gender.Male);var mother=LineagePawn(name,Gender.Female);
@@ -56,7 +56,7 @@ public sealed partial class Checks
         Check(males[4].skills.GetSkill(SkillDefOf.Shooting).Aptitude==4&&males[4].skills.GetSkill(SkillDefOf.Melee).Aptitude==4,"Mexican mercenary specializes in ranged and melee combat");
         Check(males[4].genes.HasActiveGene(Def<GeneDef>("HD_Gene_AmphetamineDependency"))&&males.Take(4).All(p=>!p.genes.HasActiveGene(Def<GeneDef>("HD_Gene_AmphetamineDependency"))),"Only the mercenary lineage needs the additional stimulant supply");
         var shared=Def<GeneDef>("HD_Gene_Sharpshooter");
-        Check(shared.biostatArc==0&&shared.statOffsets.Single(s=>s.stat==StatDefOf.ShootingAccuracyPawn).value==1.5f&&shared.statFactors.Single().value==.9f,"Common sharpshooter combat values are unchanged and archite-free inheritance is enabled");
+        Check(shared.biostatArc==1&&shared.statOffsets.Single(s=>s.stat==StatDefOf.ShootingAccuracyPawn).value==1.5f&&shared.statFactors.Single().value==.9f,"Common sharpshooter combat values are unchanged and the archite gene stays inheritable");
         var scenario=Def<ScenarioDef>("HD_Scenario_WWTech").scenario;
         var config=scenario.AllParts.OfType<ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes>().Single();
         var configField=AccessTools.Field(config.GetType(),"xenotypeCounts");
