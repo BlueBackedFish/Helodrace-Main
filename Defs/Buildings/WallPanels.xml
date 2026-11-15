@@ -240,7 +240,7 @@
   <ThingDef ParentName="Wall">
     <defName>HD_Building_StyrofoamSandwichWall</defName>
     <label>sandwich panel wall</label>
-    <description>A lightweight wall assembled from metal-faced polystyrene panels. The foam core gives off dense toxic smoke when it burns.</description>
+    <description>A lightweight wall assembled from metal-faced polyurethane panels. The foam core gives off dense toxic smoke when it burns.</description>
     <thingClass>Helodrace.Panels.Building_SandwichPanelWall</thingClass>
     <costStuffCount>0</costStuffCount>
     <useStuffTerrainAffordance>false</useStuffTerrainAffordance>
@@ -332,7 +332,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_SandwichPanel</defName>
     <label>sandwich panel</label>
-    <description>A rigid board of polystyrene foam bonded between two ribbed aluminium skins, cut to wall height for quick assembly.</description>
+    <description>A rigid board of polyurethane foam expanded between two ribbed aluminium skins and cured under the press platens. It comes cut to wall height for quick assembly.</description>
     <stackLimit>25</stackLimit>
     <healthAffectsPrice>false</healthAffectsPrice>
     <burnableByRecipe>true</burnableByRecipe>
@@ -349,8 +349,9 @@
       <WorkToMake>900</WorkToMake>
     </statBases>
     <costList>
-      <HD_ExpandedPolystyrene>6</HD_ExpandedPolystyrene>
       <HD_AluminiumAlloy>2</HD_AluminiumAlloy>
+      <HD_AromaticBaseOil>2</HD_AromaticBaseOil>
+      <Chemfuel>1</Chemfuel>
     </costList>
     <recipeMaker>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -359,7 +360,7 @@
       <soundWorking>Recipe_Machining</soundWorking>
       <researchPrerequisite>HelodIndustrialAutomation</researchPrerequisite>
       <recipeUsers>
-        <li>HD_BasicWorkbench</li>
+        <li>HD_ElectricHydraulicPress</li>
       </recipeUsers>
     </recipeMaker>
     <thingCategories>
@@ -372,7 +373,7 @@
         <totalSmoke>72</totalSmoke>
       </li>
     </comps>
-    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Pressing>2</HD_Pressing></requirements></li></modExtensions>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_ChemicalReaction>1</HD_ChemicalReaction></requirements></li></modExtensions>
   </ThingDef>
   <RecipeDef>
     <defName>HD_MakeExpandedPolystyrene</defName>

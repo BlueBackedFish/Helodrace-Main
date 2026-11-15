@@ -48,8 +48,16 @@
     <inspectorTabs>
       <li>ITab_Bills</li>
     </inspectorTabs>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
     <comps>
       <li Class="CompProperties_Facility"><maxSimultaneous>1</maxSimultaneous><maxDistance>6</maxDistance></li>
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities>
+          <li>HD_StirredTankReactor</li>
+        </linkableFacilities>
+      </li>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
         <basePowerConsumption>1800</basePowerConsumption>
@@ -73,6 +81,10 @@
       <li>HD_MakePressComponentBulk5</li>
       <li>HD_MakePressComponentBulk10</li>
     </recipes>
-    <modExtensions><li Class="Helodrace.FacilityCapabilityExtension"><capabilities><HD_Pressing>2</HD_Pressing></capabilities></li></modExtensions>
+    <modExtensions>
+      <li Class="Helodrace.FacilityCapabilityExtension"><capabilities><HD_Pressing>2</HD_Pressing></capabilities></li>
+      <!-- The reactor pipes foam feed to the press from anywhere on the map. -->
+      <li Class="Helodrace.RemoteFacilityLinkExtension"><facilities><li>HD_StirredTankReactor</li></facilities></li>
+    </modExtensions>
   </ThingDef>
 </Defs>
