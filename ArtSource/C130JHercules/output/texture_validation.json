@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "images": {
+    "plain": {
+      "sha256": "510bfef5cc11a45acada98aea558307351b0b1643cc9fbfe97d649fc0baa0e2e",
+      "bounds": [
+        29,
+        338,
+        2465,
+        2156
+      ],
+      "minimum_margin_pixels": 29
+    },
+    "outlined": {
+      "sha256": "fb95b2cd4c376b9bb6747350d822bc829fd6cf87031bfba32f455038a159a7ac",
+      "bounds": [
+        17,
+        326,
+        2477,
+        2168
+      ],
+      "minimum_margin_pixels": 17
+    }
+  },
+  "resolution": [
+    2494,
+    2494
+  ],
+  "draw_size_tiles": [
+    14.611402070858412,
+    14.611402070858412
+  ],
+  "outline_pixels": 12,
+  "pivot_normalized": [
+    0.5,
+    0.5
+  ],
+  "nose_up": true,
+  "actual_pixels_per_tile": 170.68861618517343,
+  "silhouette_aspect_error": -0.00033410790018606473,
+  "runtime_export_identical": true,
+  "shared_physical_scale": true,
+  "texture": "Textures/Effects/Aircraft/C130J/HD_C130J.png",
+  "blueprint_validated": false,
+  "in_game_tested": false
+}

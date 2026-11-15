@@ -1,0 +1,9 @@
+{
+  "archive": "C:\\Users\\human\\Documents\\GitHub\\.texture\\ref\\lockheed-martin-c130jsuper-hercules-reupload\\source\\Lockheed Martin C-130J _Super Hercules_.rar",
+  "archive_sha256": "7cc71ae4ed8a1d59f03132be815fd58b9d1bcb81b8177fbea33b944895a02612",
+  "fbx_member": "Lockheed Martin C-130J _Super Hercules_/C130J.fbx",
+  "fbx_sha256": "1eecb74e5c43cca93281331e89076124d79eca6276821d412108b9fcb905f580",
+  "seven_zip": "C:/Program Files/7-Zip/7z.exe",
+  "derived_obj": ".temp/c130_source_pose.obj",
+  "metadata": ".temp/c130_source_metadata.json"
+}

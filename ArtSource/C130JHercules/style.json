@@ -1,0 +1,111 @@
+{
+  "master_resolution": 3072,
+  "outline_pixels": 12,
+  "transparent_margin_pixels": 20,
+  "physical_wingspan_m": 40.41,
+  "nominal_length_m": 29.79,
+  "reference_url": "https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/C-130FastFacts/April%202025%20C-130J%20Fast%20Facts.pdf",
+  "palette": {
+    "body": [
+      78,
+      86,
+      89
+    ],
+    "wing": [
+      71,
+      79,
+      83
+    ],
+    "control": [
+      61,
+      71,
+      77
+    ],
+    "radome": [
+      81,
+      89,
+      92
+    ],
+    "glass": [
+      21,
+      40,
+      48
+    ],
+    "engine": [
+      56,
+      66,
+      74
+    ],
+    "engine_lip": [
+      86,
+      92,
+      96
+    ],
+    "engine_inside": [
+      31,
+      39,
+      43
+    ],
+    "exhaust": [
+      43,
+      53,
+      59
+    ],
+    "mechanism": [
+      49,
+      57,
+      64
+    ],
+    "rubber": [
+      25,
+      31,
+      35
+    ],
+    "interior": [
+      40,
+      48,
+      55
+    ],
+    "joint": [
+      41,
+      52,
+      58
+    ],
+    "vertical_tail": [
+      90,
+      96,
+      100
+    ],
+    "horizontal_tail": [
+      63,
+      73,
+      79
+    ],
+    "antenna": [
+      67,
+      75,
+      79
+    ],
+    "wiper": [
+      0,
+      0,
+      0
+    ]
+  },
+  "palette_basis": "Conversation B-52 finish; constant unlit blue-gray, no curve shading",
+  "archive_objects": {
+    "model_11": "Source deployed landing-gear assembly, retained hidden for flight artwork"
+  },
+  "propeller_objects": [
+    "model_62",
+    "model_62.001",
+    "model_62.002",
+    "model_62.003"
+  ],
+  "propeller_rgb": [
+    18,
+    24,
+    28
+  ],
+  "panel_line_m": 0.035
+}

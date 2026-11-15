@@ -1,0 +1,346 @@
+{
+  "passed": true,
+  "source_objects": 66,
+  "source_faces": 83994,
+  "source_coordinates_topology_uv_exact_float32": true,
+  "world_transform_uniform": true,
+  "source_archive_sha256": "7cc71ae4ed8a1d59f03132be815fd58b9d1bcb81b8177fbea33b944895a02612",
+  "original_pivots_verified": 4,
+  "propellers_move_independently": true,
+  "additional_glass_panes": 21,
+  "landing_gear_archived": true,
+  "material_nodes": "Fixed emission colors and binary native-coordinate boundaries only; no image textures/lights",
+  "objects": [
+    {
+      "object": "model_0",
+      "faces": 603,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_1",
+      "faces": 852,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_2",
+      "faces": 1595,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_3",
+      "faces": 4012,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_4",
+      "faces": 398,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_5",
+      "faces": 1592,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_6",
+      "faces": 1208,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_7",
+      "faces": 2215,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_8",
+      "faces": 1079,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_9",
+      "faces": 250,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_10",
+      "faces": 3437,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_11",
+      "faces": 5118,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_12",
+      "faces": 76,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_13",
+      "faces": 204,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_14",
+      "faces": 858,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_16",
+      "faces": 356,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_17",
+      "faces": 2960,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_18",
+      "faces": 2980,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_19",
+      "faces": 288,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_20",
+      "faces": 1362,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_21",
+      "faces": 596,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_22",
+      "faces": 576,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_23",
+      "faces": 146,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_24",
+      "faces": 28,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_25",
+      "faces": 5263,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_26",
+      "faces": 288,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_27",
+      "faces": 61,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_28",
+      "faces": 1743,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_29",
+      "faces": 260,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_30",
+      "faces": 214,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_31",
+      "faces": 171,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_32",
+      "faces": 330,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_33",
+      "faces": 450,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_34",
+      "faces": 14,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_35",
+      "faces": 14,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_36",
+      "faces": 12,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_37",
+      "faces": 2390,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_38",
+      "faces": 828,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_39",
+      "faces": 1221,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_40",
+      "faces": 352,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_41",
+      "faces": 1614,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_42",
+      "faces": 300,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_43",
+      "faces": 614,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_44",
+      "faces": 12,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_45",
+      "faces": 216,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_46",
+      "faces": 220,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_47",
+      "faces": 336,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_48",
+      "faces": 645,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_49",
+      "faces": 376,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_50",
+      "faces": 152,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_51",
+      "faces": 1451,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_52",
+      "faces": 10118,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_53",
+      "faces": 1125,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_54",
+      "faces": 1603,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_55",
+      "faces": 172,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_56",
+      "faces": 32,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_57",
+      "faces": 4691,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_58",
+      "faces": 29,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_59",
+      "faces": 299,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_60",
+      "faces": 128,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_61",
+      "faces": 9633,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_62",
+      "faces": 945,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_68",
+      "faces": 48,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_62.001",
+      "faces": 945,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_62.002",
+      "faces": 945,
+      "coordinates_topology_uv_exact": true
+    },
+    {
+      "object": "model_62.003",
+      "faces": 945,
+      "coordinates_topology_uv_exact": true
+    }
+  ],
+  "in_game_tested": false
+}
