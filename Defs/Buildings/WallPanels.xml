@@ -238,7 +238,7 @@
     </modExtensions>
   </ThingDef>
   <ThingDef ParentName="Wall">
-    <defName>HD_Building_StyrofoamSandwichWall</defName>
+    <defName>HD_Building_SandwichPanelWall</defName>
     <label>sandwich panel wall</label>
     <description>A lightweight wall assembled from metal-faced polyurethane panels. The foam core gives off dense toxic smoke when it burns.</description>
     <thingClass>Helodrace.Panels.Building_SandwichPanelWall</thingClass>
