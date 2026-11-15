@@ -95,7 +95,7 @@ public sealed class Checks : GameComponent
     private void ChildApparel(Pawn child)
     {
         string[] kidClothes = { "HD_Apparel_Hoodie", "Apparel_KidPants", "HD_Apparel_BaseballCap" };
-        Check(HelodChildFrame.Uses(child), "Child draws the None frame with body variants on");
+        Check(HelodRendering.DefaultBodyPath(child) == HelodBodyVariants.ChildBodyPath, "Child draws the None frame with body variants on");
         foreach (string name in kidClothes)
         {
             Check(HelodRace.CanWear(child, Def(name)) && Def(name).apparel.PawnCanWear(child, true), name + " is wearable by a None-frame child");
@@ -111,12 +111,12 @@ public sealed class Checks : GameComponent
         bool saved = HelodraceBase.Instance.RaidOptions.bodyVariants;
         HelodraceBase.Instance.RaidOptions.bodyVariants = false;
         foreach (Gene gene in child.genes.GenesListForReading.Where(g => HelodSkin.IsSkinGene(g.def)).ToList()) child.genes.RemoveGene(gene);
-        Check(!HelodChildFrame.Uses(child) && !HelodRace.CanWear(child, Def("HD_Apparel_Hoodie"))
-            && !HelodRace.CanWear(child, Def("Apparel_KidPants")) && HelodRace.CanWear(child, Def("HD_Apparel_BaseballCap")),
-            "A fair child on the legacy body cannot wear None-frame child clothes but keeps the cap");
-        child.genes.AddGene(DefDatabase<GeneDef>.GetNamed("HD_Gene_Skin_Tanned"), false);
-        Check(HelodChildFrame.Uses(child) && HelodRace.CanWear(child, Def("HD_Apparel_Hoodie")) && HelodRace.CanWear(child, Def("Apparel_KidPants")),
-            "A skinned child uses the None frame and its clothes with body variants off");
+        Check(HelodRendering.DefaultBodyPath(child) == HelodBodyVariants.ChildBodyPath && HelodRace.ChildScale(child) > 1f
+            && HelodRace.CanWear(child, Def("HD_Apparel_Hoodie")) && HelodRace.CanWear(child, Def("Apparel_KidPants"))
+            && HelodRace.CanWear(child, Def("HD_Apparel_BaseballCap")),
+            "A fair child with body variants off also draws the scaled None frame and wears the child clothes");
+        var bodyNode = new PawnRenderNode_HelodBody(child, new PawnRenderNodeProperties(), child.Drawer.renderer.renderTree);
+        Check(bodyNode.GraphicFor(child).path == HelodBodyVariants.ChildBodyPath, "Fair child body graphic is the None frame with variants off");
         HelodraceBase.Instance.RaidOptions.bodyVariants = saved;
         var human = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer,
             fixedBiologicalAge: 6, fixedChronologicalAge: 6, developmentalStages: DevelopmentalStage.Child));

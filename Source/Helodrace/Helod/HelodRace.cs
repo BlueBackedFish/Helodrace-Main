@@ -33,8 +33,6 @@ namespace Helodrace
         public List<ThingDef> earCoveringApparel = new List<ThingDef>();
         // Hides the ear render nodes without the covered-ears hediff.
         public List<ThingDef> earHidingApparel = new List<ThingDef>();
-        // Child clothes drawn for the None frame; children on the legacy child body cannot wear them.
-        public List<ThingDef> childFrameApparel = new List<ThingDef>();
         public List<GeneDef> blackGeneList = new List<GeneDef>();
         public List<EndogeneCategory> blackEndoCategories = new List<EndogeneCategory>();
         public List<XenotypeDef> xenotypeList = new List<XenotypeDef>();
@@ -110,7 +108,6 @@ namespace Helodrace
         private static readonly Dictionary<ThingDef, string> apparelPaths =
             new Dictionary<ThingDef, string>();
         private static readonly HashSet<ThingDef> permittedApparel = new HashSet<ThingDef>();
-        private static readonly HashSet<ThingDef> childFrameApparel = new HashSet<ThingDef>();
         private static readonly HashSet<ThingDef> exclusiveApparel = new HashSet<ThingDef>();
 
         // Explicit rebuild boundary: startup after Def loading, never a rendering fallback.
@@ -137,7 +134,6 @@ namespace Helodrace
             apparelOwners.Clear();
             apparelPaths.Clear();
             permittedApparel.Clear();
-            childFrameApparel.Clear();
             exclusiveApparel.Clear();
             HelodRaceSettingsDef settings = Settings;
             if (settings == null) { RaceDef = null; return; }
@@ -173,7 +169,6 @@ namespace Helodrace
             exclusiveApparel.UnionWith(settings.apparelList);
             permittedApparel.UnionWith(settings.apparelList);
             permittedApparel.UnionWith(settings.whiteApparelList);
-            childFrameApparel.UnionWith(settings.childFrameApparel);
             PatchHelodShellApparelLayer.RebuildCache();
         }
 
@@ -259,7 +254,6 @@ namespace Helodrace
         {
             if (Settings == null || apparel == null || !apparel.IsApparel) return true;
             return IsHelod(pawn) ? permittedApparel.Contains(apparel) && HelodBodyVariants.Supports(pawn, apparel)
-                    && (!childFrameApparel.Contains(apparel) || !pawn.DevelopmentalStage.Child() || HelodChildFrame.Uses(pawn))
                 : !exclusiveApparel.Contains(apparel);
         }
 

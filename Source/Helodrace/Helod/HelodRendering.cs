@@ -27,12 +27,10 @@ namespace Helodrace
         // The default-skin body for the pawn's life stage and frame setting.
         public static string DefaultBodyPath(Pawn pawn)
         {
-            // With variants on, children draw the None frame scaled by age
-            // (HelodRace.ChildScale) instead of the separate child body.
             if (HelodBodyVariants.Active(pawn)) return HelodBodyVariants.BodyPath(pawn);
-            if (HelodChildFrame.Uses(pawn)) return HelodBodyVariants.ChildBodyPath;
-            return "Helod/Bodies/Naked_" + (pawn.DevelopmentalStage.Baby() ? "Baby"
-                : pawn.DevelopmentalStage.Child() ? "Child" : "Female");
+            // Children always draw the None frame scaled by age (HelodRace.ChildScale).
+            if (pawn.DevelopmentalStage.Child()) return HelodBodyVariants.ChildBodyPath;
+            return "Helod/Bodies/Naked_" + (pawn.DevelopmentalStage.Baby() ? "Baby" : "Female");
         }
     }
 
@@ -253,7 +251,7 @@ namespace Helodrace
             yield return AccessTools.Method(typeof(HumanlikeMeshPoolUtility), "GetHumanlikeHairSetForPawn");
             yield return AccessTools.Method(typeof(HumanlikeMeshPoolUtility), "GetHumanlikeBeardSetForPawn");
         }
-        internal static float ChildFactor(Pawn pawn) => HelodChildFrame.Uses(pawn) ? HelodRace.ChildScale(pawn) : 1f;
+        internal static float ChildFactor(Pawn pawn) => HelodRace.ChildScale(pawn);
 
         public static void Prefix(Pawn pawn, ref float wFactor, ref float hFactor)
         {
@@ -262,14 +260,6 @@ namespace Helodrace
             wFactor *= scale;
             hFactor *= scale;
         }
-    }
-
-    public static class HelodChildFrame
-    {
-        // The legacy child body has no skin sets, so skinned children use the scaled
-        // None frame even with body variants off.
-        public static bool Uses(Pawn pawn) => pawn.DevelopmentalStage.Child()
-            && (RaidSettings.BodyVariants || HelodSkin.SkinFolder(pawn) != null);
     }
 
     [HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.BaseHeadOffsetAt))]
