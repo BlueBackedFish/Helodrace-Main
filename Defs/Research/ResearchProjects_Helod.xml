@@ -721,20 +721,6 @@ Develops the M1902 saber and service dress.</description>
     </ResearchProjectDef>
 
     <ResearchProjectDef>
-        <defName>HelodTopAttackMissile</defName>
-        <label>Letting Go of the Wire</label>
-        <description>Develops anti-tank missiles that steer themselves onto the target and strike it from above, including the FGM-148 Javelin and the BGM-71F TOW 2B.</description>
-        <baseCost>3000</baseCost>
-        <techLevel>Industrial</techLevel>
-        <prerequisites>
-            <li>HelodWireGuidedMissile</li>
-        </prerequisites>
-        <tab>HelodTechTab</tab>
-        <researchViewX>16</researchViewX>
-        <researchViewY>5.6</researchViewY>
-    </ResearchProjectDef>
-
-    <ResearchProjectDef>
         <defName>HelodColdWarTech</defName>
         <label>Better Living</label>
         <description>Expands civilian and military manufacturing for Cold War equipment.</description>

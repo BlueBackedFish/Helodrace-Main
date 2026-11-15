@@ -539,19 +539,7 @@
       <Steel>60</Steel>
       <HD_ElectronicComponent>12</HD_ElectronicComponent>
     </costList>
-    <recipeMaker>
-      <defaultIngredientFilter>
-        <thingDefs>
-          <li>Steel</li>
-          <li>HD_ElectronicComponent</li>
-        </thingDefs>
-      </defaultIngredientFilter>
-      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
-      <skillRequirements>
-        <Crafting>9</Crafting>
-      </skillRequirements>
-      <researchPrerequisite>HelodTopAttackMissile</researchPrerequisite>
-    </recipeMaker>
+    <recipeMaker Inherit="False" IsNull="True" />
     <comps>
       <li Class="Helodrace.CompProperties_RecoillessWeapon">
         <ammoDef>HD_FGM148_Round</ammoDef>
