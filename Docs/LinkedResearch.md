@@ -25,7 +25,7 @@
 | `HD_Link_GasOperation` | 가스압 장치 `GasOperation` | 소총수의 세기 `HelodBasicModernRifle` + 탄막 지대 `HelodHighMachineGun` + 수치제어 `HelodNumericalControl` |
 | `HD_Link_PrecisionRifling` | 정교한 강선 `PrecisionRifling` | 서브 MOA 정밀도 `HelodSniperRifle` + 사격과 기동 `HelodLowAutomaticRifle` + 수치제어 `HelodNumericalControl` + 실리콘 혁명 `HelodTransistor` |
 | `HD_Link_Mortars` | 박격포 `Mortars` | 분해식 포대 `HelodLowLightArtillery` + 수치제어 `HelodNumericalControl` |
-| `HD_Link_FlakArmor` | 방탄 장비 `FlakArmor` | 첫 번째 방호층 `HelodFlakJacket` + 수치제어 `HelodNumericalControl` |
+| `HD_Link_FlakArmor` | 방탄 장비 `FlakArmor` | 파편 너머의 방호 `HelodPASGT` + 수치제어 `HelodNumericalControl` |
 | `HD_Link_MultibarrelWeapons` | 다중 총열 `MultibarrelWeapons` | 강철의 장벽 `HelodAntiAirMachineGun` + 실리콘 혁명 `HelodTransistor` |
 
 바닐라 전기는 진공관의 시대를 완료한 시점, 기계 가공은 수치제어를 완료한

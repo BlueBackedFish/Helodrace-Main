@@ -154,7 +154,7 @@
     <defName>HD_Link_FlakArmor</defName>
     <leftProjects><li>FlakArmor</li></leftProjects>
     <rightProjects>
-      <li>HelodFlakJacket</li>
+      <li>HelodPASGT</li>
       <li>HelodNumericalControl</li>
     </rightProjects>
   </Helodrace.ResearchLinkDef>
