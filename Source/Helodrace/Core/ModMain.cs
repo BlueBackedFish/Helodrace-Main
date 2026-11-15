@@ -20,7 +20,6 @@ namespace Helodrace
             
             RemoveQualityFromHelodraceGuns();
             Economy.HelodMoneyTrading.AddMoneyStockToTraderKinds();
-            UpdateNotice.ScheduleIfUnseen();
         }
 
         private static void RemoveQualityFromHelodraceGuns()
