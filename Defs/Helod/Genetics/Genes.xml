@@ -142,4 +142,72 @@
       </li>
     </conditionalStatAffecters>
   </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_Skin_Fair</defName>
+    <label>fair skin</label>
+    <description>Carriers have pale, rosy skin that holds little pigment. The trait runs through Helod families from cold northern valleys and polar coasts, where the sun stays low for much of the year.</description>
+    <geneClass>Helodrace.Gene_HelodSkin</geneClass>
+    <iconPath>UI/Icons/Genes/Gene_SkinColorOverride</iconPath>
+    <displayCategory>Cosmetic_Skin</displayCategory>
+    <displayOrderInCategory>201</displayOrderInCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodSkin</li>
+    </exclusionTags>
+    <modExtensions>
+      <li Class="Helodrace.HelodSkinExtension"></li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_Skin_Freckled</defName>
+    <label>freckled skin</label>
+    <description>Carriers have light skin scattered with freckles across the face, shoulders and back. It is common in Helod families from temperate forests and river valleys.</description>
+    <geneClass>Helodrace.Gene_HelodSkin</geneClass>
+    <iconPath>UI/Icons/Genes/Gene_SkinColorOverride</iconPath>
+    <displayCategory>Cosmetic_Skin</displayCategory>
+    <displayOrderInCategory>202</displayOrderInCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodSkin</li>
+    </exclusionTags>
+    <modExtensions>
+      <li Class="Helodrace.HelodSkinExtension"><folder>Freckles</folder></li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_Skin_Tanned</defName>
+    <label>tanned skin</label>
+    <description>Carriers have warm, sun-browned skin that darkens readily outdoors. It is common among Helods raised on hot, open plains and southern ranges.</description>
+    <geneClass>Helodrace.Gene_HelodSkin</geneClass>
+    <iconPath>UI/Icons/Genes/Gene_SkinColorOverride</iconPath>
+    <displayCategory>Cosmetic_Skin</displayCategory>
+    <displayOrderInCategory>203</displayOrderInCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodSkin</li>
+    </exclusionTags>
+    <modExtensions>
+      <li Class="Helodrace.HelodSkinExtension"><folder>Tanned</folder></li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_Skin_Ebony</defName>
+    <label>ebony skin</label>
+    <description>Carriers have deep brown skin rich in pigment. It is widespread in the hot south and in the old trading cities of the east, where many lineages meet.</description>
+    <geneClass>Helodrace.Gene_HelodSkin</geneClass>
+    <iconPath>UI/Icons/Genes/Gene_SkinColorOverride</iconPath>
+    <displayCategory>Cosmetic_Skin</displayCategory>
+    <displayOrderInCategory>204</displayOrderInCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodSkin</li>
+    </exclusionTags>
+    <modExtensions>
+      <li Class="Helodrace.HelodSkinExtension"><folder>Ebony</folder></li>
+    </modExtensions>
+  </GeneDef>
 </Defs>

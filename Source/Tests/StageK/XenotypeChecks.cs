@@ -39,7 +39,7 @@ public sealed partial class Checks
             males.Add(pawn);females.Add(mother);GenSpawn.Spawn(pawn,playMap.Center+positions[i],playMap);fixtures.Add(pawn);
             Check(HelodRace.IsHelod(pawn)&&pawn.genes.Xenotype==xeno&&xeno.inheritable,"Explicit lineage creates the intended heritable Helod: "+name);
             File.WriteAllText(Path.Combine(output,name+"-generated.json"),JsonSerializer.Serialize(new{expected=xeno.genes.Select(g=>g.defName),endogenes=pawn.genes.Endogenes.Select(g=>g.def.defName),xenogenes=pawn.genes.Xenogenes.Select(g=>g.def.defName)},new JsonSerializerOptions{WriteIndented=true}));
-            Check(pawn.genes.Xenogenes.Count==0&&pawn.genes.Endogenes.Count==xeno.genes.Count,"Lineage genes are endogenes without accidental extra genes: "+name+" endogenes="+string.Join(",",pawn.genes.Endogenes.Select(g=>g.def.defName))+" xenogenes="+string.Join(",",pawn.genes.Xenogenes.Select(g=>g.def.defName)));
+            Check(pawn.genes.Xenogenes.Count==0&&pawn.genes.Endogenes.Count==xeno.genes.Count+1&&pawn.genes.Endogenes.Count(g=>HelodSkin.IsSkinGene(g.def))==1,"Lineage genes plus one lineage skin gene are endogenes without accidental extra genes: "+name+" endogenes="+string.Join(",",pawn.genes.Endogenes.Select(g=>g.def.defName))+" xenogenes="+string.Join(",",pawn.genes.Xenogenes.Select(g=>g.def.defName)));
             Check(pawn.genes.HasActiveGene(Def<GeneDef>("HD_Gene_BTXDependency"))&&pawn.genes.HasActiveGene(Def<GeneDef>("HD_Gene_Sharpshooter")),"Shared BTX and sharpshooter genes remain active: "+name);
             Check(xeno.genes.Distinct().Count()==xeno.genes.Count&&!xeno.genes.Any(a=>xeno.genes.Any(b=>a!=b&&a.ConflictsWith(b))),"Lineage has no duplicate or conflicting genes: "+name);
             int metabolism=xeno.genes.Sum(g=>g.biostatMet);
@@ -48,6 +48,7 @@ public sealed partial class Checks
                 genes=xeno.genes.Select(g=>g.defName),aptitudes=pawn.skills.skills.ToDictionary(s=>s.def.defName,s=>s.Aptitude)});
         }
         File.WriteAllText(Path.Combine(output,"lineages.json"),JsonSerializer.Serialize(summaries,new JsonSerializerOptions{WriteIndented=true}));
+        LineageSkins(males,females);
         Check(males[0].skills.GetSkill(SkillDefOf.Medicine).Aptitude==4&&males[0].skills.GetSkill(SkillDefOf.Social).Aptitude==8,"Mackenzie supplies strong medicine and remarkable leadership");
         Check(males[1].skills.GetSkill(SkillDefOf.Plants).Aptitude==4&&males[1].skills.GetSkill(SkillDefOf.Animals).Aptitude==4,"Texas supplies farming and animal handling");
         Check(males[2].skills.GetSkill(SkillDefOf.Shooting).Aptitude==8,"Arctic specializes in shooting aptitude");
@@ -77,6 +78,7 @@ public sealed partial class Checks
             forceNoGear:true,forceNoBackstory:true,forceNoIdeo:true));
         var actualGenes=newborn.genes.Endogenes.Select(g=>g.def).ToHashSet();
         File.WriteAllText(Path.Combine(output,"newborn-genes.json"),JsonSerializer.Serialize(new{inherited=babyGenes.Select(g=>g.defName),actual=actualGenes.Select(g=>g.defName),xenotype=newborn.genes.Xenotype.defName},new JsonSerializerOptions{WriteIndented=true}));
+        Check(babyGenes.Count(HelodSkin.IsSkinGene)==1&&actualGenes.Count(HelodSkin.IsSkinGene)==1,"Mixed-parent newborn inherits exactly one parent skin gene: "+string.Join(",",babyGenes.Where(HelodSkin.IsSkinGene).Select(g=>g.defName)));
         Check(babyGenes.All(actualGenes.Contains)&&actualGenes.Except(babyGenes).All(g=>g==newborn.genes.GetHairColorGene())&&newborn.genes.Xenotype==XenotypeDefOf.Baseliner,"Actual mixed-parent newborn preserves inherited genes without receiving an unrelated adult lineage; native hair completion is allowed");
         newborn.Destroy();foreach(var p in males.Concat(females))p.Destroy();
     }
@@ -102,6 +104,45 @@ public sealed partial class Checks
         friend.health.RemoveHediff(anesthesia);friend.Position=far;
         var human=Player(mercenary.Position+IntVec3.West);Check(!HelodRace.IsHelod(human)&&Math.Abs(Stat(mercenary,StatDefOf.MeleeDodgeChance)-dodge)<.001f,"A human ally does not accidentally grant Helod-only cohesion");human.Destroy();
         yield return 1;
+    }
+    private void LineageSkins(List<Pawn> males,List<Pawn> females)
+    {
+        var skins=new[]{"HD_Gene_Skin_Fair","HD_Gene_Skin_Freckled","HD_Gene_Skin_Tanned","HD_Gene_Skin_Ebony"};
+        var expected=new[]{new[]{45,30,20,5},new[]{10,20,55,15},new[]{70,20,7,3},new[]{35,30,15,20},new[]{10,5,45,40}};
+        var report=new List<object>();
+        for(int i=0;i<Lineages.Length;i++)
+        {
+            var xeno=Def<XenotypeDef>(Lineages[i]);var counts=skins.ToDictionary(s=>s,s=>0);
+            for(int n=0;n<20000;n++)counts[HelodSkin.Choose(xeno).defName]++;
+            report.Add(new{lineage=Lineages[i],counts});
+            for(int k=0;k<skins.Length;k++)
+                Check(Math.Abs(counts[skins[k]]/200f-expected[i][k])<2f,"Lineage skin weight "+Lineages[i]+" "+skins[k]+" = "+counts[skins[k]]/200f+"% (expected "+expected[i][k]+"%)");
+        }
+        File.WriteAllText(Path.Combine(output,"skin-weights.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
+        bool saved=HelodraceBase.Instance.RaidOptions.bodyVariants;
+        try
+        {
+            var pawn=females[0];
+            foreach(string skin in skins)
+            {
+                foreach(var g in pawn.genes.GenesListForReading.Where(g=>HelodSkin.IsSkinGene(g.def)).ToList())pawn.genes.RemoveGene(g);
+                pawn.genes.AddGene(Def<GeneDef>(skin),false);
+                Check(HelodSkin.ActiveGene(pawn)?.defName==skin,"Skin gene is active after replacement: "+skin);
+                HelodraceBase.Instance.RaidOptions.bodyVariants=true;
+                string body=HelodSkin.BodyPath(pawn,HelodRendering.DefaultBodyPath(pawn));
+                string head=HelodSkin.HeadPath(pawn,pawn.story.headType.graphicPath,false);
+                bool fair=skin=="HD_Gene_Skin_Fair";
+                Check(fair?body==HelodRendering.DefaultBodyPath(pawn)&&head==null:body.StartsWith(HelodSkin.Root)&&head!=null&&head.StartsWith(HelodSkin.Root),"Variant frame resolves skin body and head: "+skin+" body="+body+" head="+head);
+                foreach(var rot in new[]{"_south","_north","_east"})
+                {
+                    Check(ContentFinder<UnityEngine.Texture2D>.Get(body+rot,false)!=null,"Skin body texture exists: "+body+rot);
+                    if(head!=null)Check(ContentFinder<UnityEngine.Texture2D>.Get(head+rot,false)!=null,"Skin head texture exists: "+head+rot);
+                }
+                HelodraceBase.Instance.RaidOptions.bodyVariants=false;
+                Check(HelodSkin.BodyPath(pawn,HelodRendering.DefaultBodyPath(pawn))=="Helod/Bodies/Naked_Female"&&HelodSkin.HeadPath(pawn,pawn.story.headType.graphicPath,false)==null,"Legacy single frame keeps default body and head together: "+skin);
+            }
+        }
+        finally{HelodraceBase.Instance.RaidOptions.bodyVariants=saved;}
     }
     private void LineageWeights()
     {

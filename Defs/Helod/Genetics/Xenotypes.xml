@@ -24,6 +24,16 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Shooting</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeRemarkable_Social</li>
     </genes>
+    <modExtensions>
+      <li Class="Helodrace.HelodXenotypeSkinExtension">
+        <skins>
+          <li><gene>HD_Gene_Skin_Fair</gene><weight>45</weight></li>
+          <li><gene>HD_Gene_Skin_Freckled</gene><weight>30</weight></li>
+          <li><gene>HD_Gene_Skin_Tanned</gene><weight>20</weight></li>
+          <li><gene>HD_Gene_Skin_Ebony</gene><weight>5</weight></li>
+        </skins>
+      </li>
+    </modExtensions>
   </XenotypeDef>
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_TexasHelod</defName>
@@ -48,6 +58,16 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Shooting</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudePoor_Social</li>
     </genes>
+    <modExtensions>
+      <li Class="Helodrace.HelodXenotypeSkinExtension">
+        <skins>
+          <li><gene>HD_Gene_Skin_Fair</gene><weight>10</weight></li>
+          <li><gene>HD_Gene_Skin_Freckled</gene><weight>20</weight></li>
+          <li><gene>HD_Gene_Skin_Tanned</gene><weight>55</weight></li>
+          <li><gene>HD_Gene_Skin_Ebony</gene><weight>15</weight></li>
+        </skins>
+      </li>
+    </modExtensions>
   </XenotypeDef>
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_ArcticHelod</defName>
@@ -72,6 +92,16 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudePoor_Social</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">Immunity_Weak</li>
     </genes>
+    <modExtensions>
+      <li Class="Helodrace.HelodXenotypeSkinExtension">
+        <skins>
+          <li><gene>HD_Gene_Skin_Fair</gene><weight>70</weight></li>
+          <li><gene>HD_Gene_Skin_Freckled</gene><weight>20</weight></li>
+          <li><gene>HD_Gene_Skin_Tanned</gene><weight>7</weight></li>
+          <li><gene>HD_Gene_Skin_Ebony</gene><weight>3</weight></li>
+        </skins>
+      </li>
+    </modExtensions>
   </XenotypeDef>
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_EasternHelod</defName>
@@ -94,6 +124,16 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Crafting</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Social</li>
     </genes>
+    <modExtensions>
+      <li Class="Helodrace.HelodXenotypeSkinExtension">
+        <skins>
+          <li><gene>HD_Gene_Skin_Fair</gene><weight>35</weight></li>
+          <li><gene>HD_Gene_Skin_Freckled</gene><weight>30</weight></li>
+          <li><gene>HD_Gene_Skin_Tanned</gene><weight>15</weight></li>
+          <li><gene>HD_Gene_Skin_Ebony</gene><weight>20</weight></li>
+        </skins>
+      </li>
+    </modExtensions>
   </XenotypeDef>
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_MexicanHelod</defName>
@@ -120,5 +160,15 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Melee</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudePoor_Social</li>
     </genes>
+    <modExtensions>
+      <li Class="Helodrace.HelodXenotypeSkinExtension">
+        <skins>
+          <li><gene>HD_Gene_Skin_Fair</gene><weight>10</weight></li>
+          <li><gene>HD_Gene_Skin_Freckled</gene><weight>5</weight></li>
+          <li><gene>HD_Gene_Skin_Tanned</gene><weight>45</weight></li>
+          <li><gene>HD_Gene_Skin_Ebony</gene><weight>40</weight></li>
+        </skins>
+      </li>
+    </modExtensions>
   </XenotypeDef>
 </Defs>

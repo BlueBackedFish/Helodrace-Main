@@ -384,6 +384,12 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">HD_EasternHelod</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">HD_MexicanHelod</li>
     </xenotypeList>
+    <skinWeights MayRequire="Ludeon.RimWorld.Biotech">
+      <li MayRequire="Ludeon.RimWorld.Biotech"><gene>HD_Gene_Skin_Fair</gene><weight>40</weight></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><gene>HD_Gene_Skin_Freckled</gene><weight>20</weight></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><gene>HD_Gene_Skin_Tanned</gene><weight>25</weight></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><gene>HD_Gene_Skin_Ebony</gene><weight>15</weight></li>
+    </skinWeights>
     <earCoveringApparel>
       <li>HD_Apparel_CarvalyHat</li>
       <li>Apparel_AdvancedHelmet</li>

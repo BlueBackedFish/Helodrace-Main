@@ -36,6 +36,8 @@ namespace Helodrace
         public List<GeneDef> blackGeneList = new List<GeneDef>();
         public List<EndogeneCategory> blackEndoCategories = new List<EndogeneCategory>();
         public List<XenotypeDef> xenotypeList = new List<XenotypeDef>();
+        // Skin genes for Helods without a lineage table (custom or mixed xenotypes).
+        public List<HelodSkinWeight> skinWeights = new List<HelodSkinWeight>();
         public float drawScale = 0.8f;
         public float maleProbability = 0.3f;
         public float socialFightDamageLimit = 6f;

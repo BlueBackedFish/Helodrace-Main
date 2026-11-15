@@ -17,17 +17,23 @@ namespace Helodrace
         {
             string path = pawn.Drawer.renderer.CurRotDrawMode == RotDrawMode.Dessicated
                 ? "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Thin"
-                : "Helod/Bodies/Naked_" + (pawn.DevelopmentalStage.Baby() ? "Baby"
-                    : pawn.DevelopmentalStage.Child() ? "Child" : "Female");
-            if (pawn.Drawer.renderer.CurRotDrawMode != RotDrawMode.Dessicated)
-            {
-                // With variants on, children draw the None frame scaled by age
-                // (HelodRace.ChildScale) instead of the separate child body.
-                if (HelodBodyVariants.Active(pawn)) path = HelodBodyVariants.BodyPath(pawn);
-                else if (RaidSettings.BodyVariants && pawn.DevelopmentalStage.Child())
-                    path = HelodBodyVariants.ChildBodyPath;
-            }
+                : HelodSkin.BodyPath(pawn, HelodRendering.DefaultBodyPath(pawn));
             return GraphicDatabase.Get<Graphic_Multi>(path, ShaderFor(pawn), Vector2.one, ColorFor(pawn));
+        }
+    }
+
+    public static class HelodRendering
+    {
+        // The default-skin body for the pawn's life stage and frame setting.
+        public static string DefaultBodyPath(Pawn pawn)
+        {
+            // With variants on, children draw the None frame scaled by age
+            // (HelodRace.ChildScale) instead of the separate child body.
+            if (HelodBodyVariants.Active(pawn)) return HelodBodyVariants.BodyPath(pawn);
+            if (RaidSettings.BodyVariants && pawn.DevelopmentalStage.Child())
+                return HelodBodyVariants.ChildBodyPath;
+            return "Helod/Bodies/Naked_" + (pawn.DevelopmentalStage.Baby() ? "Baby"
+                : pawn.DevelopmentalStage.Child() ? "Child" : "Female");
         }
     }
 
@@ -42,20 +48,22 @@ namespace Helodrace
             if (pawn.Drawer.renderer.CurRotDrawMode == RotDrawMode.Dessicated)
                 return HeadTypeDefOf.Skull.GetGraphic(pawn, Color.white);
             if (pawn.story?.headType == null) return null;
-            if (!pawn.DevelopmentalStage.Baby())
-                return pawn.story.headType.GetGraphic(pawn, ColorFor(pawn));
-
             string normalPath = pawn.story.headType.graphicPath;
-            int slash = normalPath.LastIndexOf('/');
-            string headName = slash >= 0 ? normalPath.Substring(slash + 1) : normalPath;
-            // Baby heads sit in a Baby folder beside the adult head (Heads/Female/Baby/...).
-            string babyPath = (slash >= 0 ? normalPath.Substring(0, slash + 1) : "") + "Baby/" + headName;
-            if (ContentFinder<Texture2D>.Get(babyPath + "_south", false) == null)
-                return pawn.story.headType.GetGraphic(pawn, ColorFor(pawn));
+            bool baby = pawn.DevelopmentalStage.Baby();
+            string path = HelodSkin.HeadPath(pawn, normalPath, baby);
+            if (path == null && baby)
+            {
+                int slash = normalPath.LastIndexOf('/');
+                string headName = slash >= 0 ? normalPath.Substring(slash + 1) : normalPath;
+                // Baby heads sit in a Baby folder beside the adult head (Heads/Female/Baby/...).
+                string babyPath = (slash >= 0 ? normalPath.Substring(0, slash + 1) : "") + "Baby/" + headName;
+                if (ContentFinder<Texture2D>.Get(babyPath + "_south", false) != null) path = babyPath;
+            }
+            if (path == null) return pawn.story.headType.GetGraphic(pawn, ColorFor(pawn));
 
             Shader shader = pawn.Drawer.renderer.StatueColor.HasValue
                 ? ShaderDatabase.Cutout : ShaderUtility.GetSkinShader(pawn);
-            return GraphicDatabase.Get<Graphic_Multi>(babyPath, shader, Vector2.one, ColorFor(pawn));
+            return GraphicDatabase.Get<Graphic_Multi>(path, shader, Vector2.one, ColorFor(pawn));
         }
     }
 

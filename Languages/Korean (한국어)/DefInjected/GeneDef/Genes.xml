@@ -20,4 +20,12 @@
   <HD_Gene_CityBred.description>연구·일반 노동 속도가 각각 5% 빨라집니다. 거래 가격 개선이 8%p, 협상 능력이 10%p 높아집니다.</HD_Gene_CityBred.description>
   <HD_Gene_MercenaryCohesion.label>무리 본능</HD_Gene_MercenaryCohesion.label>
   <HD_Gene_MercenaryCohesion.description>8칸 이내에 쓰러지지 않은 같은 세력의 헤로드 전우가 있으면 통증 쇼크 임계치가 10%p 높아지고 근접 공격을 더 잘 피합니다. 혼자 있거나 쓰러진 전우·적과 함께 있을 때는 적용되지 않습니다.</HD_Gene_MercenaryCohesion.description>
+  <HD_Gene_Skin_Fair.label>흰 피부</HD_Gene_Skin_Fair.label>
+  <HD_Gene_Skin_Fair.description>색소가 적어 희고 발그레한 피부입니다. 한 해의 대부분 해가 낮게 뜨는 북부의 추운 계곡과 극지 해안 출신 헤로드 가계에 이어져 내려옵니다.</HD_Gene_Skin_Fair.description>
+  <HD_Gene_Skin_Freckled.label>주근깨 피부</HD_Gene_Skin_Freckled.label>
+  <HD_Gene_Skin_Freckled.description>밝은 피부의 얼굴과 어깨, 등에 주근깨가 흩어져 있습니다. 온대 숲과 강 유역 출신 헤로드 가계에 흔합니다.</HD_Gene_Skin_Freckled.description>
+  <HD_Gene_Skin_Tanned.label>그을린 피부</HD_Gene_Skin_Tanned.label>
+  <HD_Gene_Skin_Tanned.description>햇볕에 그을린 따뜻한 갈색 피부로, 바깥에 나가면 쉽게 더 짙어집니다. 덥고 탁 트인 평원과 남부 방목지에서 자란 헤로드에게 흔합니다.</HD_Gene_Skin_Tanned.description>
+  <HD_Gene_Skin_Ebony.label>흑단빛 피부</HD_Gene_Skin_Ebony.label>
+  <HD_Gene_Skin_Ebony.description>색소가 풍부한 짙은 갈색 피부입니다. 더운 남부와, 여러 가계가 만나는 동부의 오래된 교역 도시에 널리 퍼져 있습니다.</HD_Gene_Skin_Ebony.description>
 </LanguageData>
