@@ -105,7 +105,7 @@
       <turretBurstCooldownTime>0.2</turretBurstCooldownTime>
       <turretTopDrawSize>3.2</turretTopDrawSize>
     </building>
-    <placeWorkers><li>PlaceWorker_TurretTop</li></placeWorkers>
+    <placeWorkers><li>Helodrace.PlaceWorker_LayeredTurretGhost</li></placeWorkers>
     <comps>
       <li Class="Helodrace.CompProperties_CrowsAmmo">
         <fuelLabel>CROWS ammunition</fuelLabel>

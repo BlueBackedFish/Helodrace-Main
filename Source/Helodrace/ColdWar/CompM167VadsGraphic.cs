@@ -5,12 +5,13 @@ using UnityEngine;
 using Verse;
 using Verse.Sound;
 using Vector3 = System.Numerics.Vector3;
+using NativeColor = Waylith.Math.Color;
 using Quaternion = System.Numerics.Quaternion;
 using Matrix4x4 = System.Numerics.Matrix4x4;
 
 namespace Helodrace
 {
-    public class CompProperties_M167VadsGraphic : CompProperties
+    public class CompProperties_M167VadsGraphic : CompProperties, ITurretGhostLayers
     {
         public string topOutlineTexPath;
         public List<string> barrelTexPaths = new List<string>();
@@ -30,6 +31,21 @@ namespace Helodrace
         public CompProperties_M167VadsGraphic()
         {
             compClass = typeof(CompM167VadsGraphic);
+        }
+
+        public void DrawGhostLayers(ThingDef def, Vector3 center, Rot4 rot, NativeColor ghostCol)
+        {
+            // The vanilla turret-top ghost is drawn without this offset, so the
+            // whole top is drawn here and PlaceWorker_TurretTop is not used.
+            Vector3 pos = center + SpatialMath.RotateAroundY(
+                new Vector3(turretCenterOffset.x, 0f, turretCenterOffset.y), rot.AsAngle);
+            float angle = rot.AsAngle + rotationOffsetDegrees;
+            TurretGhostUtility.DrawLayer(ref pos, def.building.turretGunDef?.graphicData?.texPath,
+                rot.AsAngle + TurretTop.ArtworkRotation, def.building.turretTopDrawSize, ghostCol);
+            if (barrelTexPaths.Count > 0)
+            {
+                TurretGhostUtility.DrawLayer(ref pos, barrelTexPaths[0], angle, drawSize, ghostCol);
+            }
         }
     }
 

@@ -2,19 +2,28 @@ using RimWorld;
 using UnityEngine;
 using Waylith.Math;
 using Vector3 = System.Numerics.Vector3;
+using NativeColor = Waylith.Math.Color;
 using Quaternion = System.Numerics.Quaternion;
 using Verse;
 
 namespace Helodrace
 {
-    public sealed class CompProperties_CrowsGraphic : CompProperties
+    public sealed class CompProperties_CrowsGraphic : CompProperties, ITurretGhostLayers
     {
         public CompProperties_CrowsGraphic() { compClass = typeof(CompCrowsGraphic); }
+
+        public void DrawGhostLayers(ThingDef def, Vector3 center, Rot4 rot, NativeColor ghostCol)
+        {
+            // A new mount is built without a weapon installed.
+            float size = def.building.turretTopDrawSize;
+            TurretGhostUtility.DrawLayer(ref center, CompCrowsGraphic.Root + "HD_CROWSII_M2_Base", rot.AsAngle, size, ghostCol);
+            TurretGhostUtility.DrawLayer(ref center, CompCrowsGraphic.Root + "Unarmed/HD_CROWSII_Unarmed_Frame", rot.AsAngle, size, ghostCol);
+        }
     }
 
     public sealed class CompCrowsGraphic : ThingComp
     {
-        private const string Root = "Buildings/Security/CROWSII/";
+        internal const string Root = "Buildings/Security/CROWSII/";
         private Material baseMaterial, frameMaterial, barrelMaterial, bodyMaterial, feedMaterial;
         private CrowsWeaponDef cachedWeapon;
         private int lastShotTick = -99999;

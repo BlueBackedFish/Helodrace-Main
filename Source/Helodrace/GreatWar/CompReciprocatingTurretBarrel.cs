@@ -3,12 +3,13 @@ using RimWorld;
 using UnityEngine;
 using Waylith.Math;
 using Vector3 = System.Numerics.Vector3;
+using NativeColor = Waylith.Math.Color;
 using Quaternion = System.Numerics.Quaternion;
 using Verse;
 
 namespace Helodrace
 {
-    public class CompProperties_ReciprocatingTurretBarrel : CompProperties
+    public class CompProperties_ReciprocatingTurretBarrel : CompProperties, ITurretGhostLayers
     {
         public string barrelTexPath;
         public string bodyTexPath;
@@ -20,6 +21,15 @@ namespace Helodrace
         public CompProperties_ReciprocatingTurretBarrel()
         {
             compClass = typeof(CompReciprocatingTurretBarrel);
+        }
+
+        public void DrawGhostLayers(ThingDef def, Vector3 center, Rot4 rot, NativeColor ghostCol)
+        {
+            float angle = rot.AsAngle;
+            Vector3 pos = center + Vector3.Transform(Vector3.UnitZ, Quaternion.AngleAxis(angle, Vector3.UnitY)) * drawOffset;
+            float size = drawSize / 10f;
+            TurretGhostUtility.DrawLayer(ref pos, barrelTexPath, angle, size, ghostCol);
+            TurretGhostUtility.DrawLayer(ref pos, bodyTexPath, angle, size, ghostCol);
         }
     }
 

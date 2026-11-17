@@ -3,13 +3,14 @@ using RimWorld;
 using UnityEngine;
 using Waylith.Math;
 using Vector3 = System.Numerics.Vector3;
+using NativeColor = Waylith.Math.Color;
 using Quaternion = System.Numerics.Quaternion;
 using Verse;
 using Verse.Sound;
 
 namespace Helodrace
 {
-    public class CompProperties_M2A2HowitzerGraphic : CompProperties
+    public class CompProperties_M2A2HowitzerGraphic : CompProperties, ITurretGhostLayers
     {
         public string baseTexPath;
         public string bodyOutlineTexPath;
@@ -68,6 +69,26 @@ namespace Helodrace
         public CompProperties_M2A2HowitzerGraphic()
         {
             compClass = typeof(CompM2A2HowitzerGraphic);
+        }
+
+        public void DrawGhostLayers(ThingDef def, Vector3 center, Rot4 rot, NativeColor ghostCol)
+        {
+            float angle = rot.AsInt * 90f + rotationOffsetDegrees;
+            if (!useM114LayerLayout)
+            {
+                TurretGhostUtility.DrawLayer(ref center, baseTexPath, angle, drawSize, ghostCol);
+                TurretGhostUtility.DrawLayer(ref center, bodyTexPath, angle, drawSize, ghostCol);
+                TurretGhostUtility.DrawLayer(ref center, barrelTexPath, angle, drawSize, ghostCol);
+                return;
+            }
+
+            Vector3 forward = Vector3.Transform(Vector3.UnitX, Quaternion.AngleAxis(angle, Vector3.UnitY));
+            Vector3 right = new Vector3(forward.Z, 0f, -forward.X);
+            center += right * m114GraphicRightOffset - forward * m114GraphicDownOffset;
+            TurretGhostUtility.DrawLayer(ref center, baseTexPath, angle, drawSize, ghostCol);
+            TurretGhostUtility.DrawLayer(ref center, topUnderTexPath, angle, drawSize, ghostCol);
+            TurretGhostUtility.DrawLayer(ref center, barrelTexPath, angle, drawSize, ghostCol);
+            TurretGhostUtility.DrawLayer(ref center, topTopTexPath, angle, drawSize, ghostCol);
         }
     }
 

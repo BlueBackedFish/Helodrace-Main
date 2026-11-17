@@ -2,6 +2,7 @@ using RimWorld;
 using UnityEngine;
 using Waylith.Math;
 using Vector3 = System.Numerics.Vector3;
+using NativeColor = Waylith.Math.Color;
 using Quaternion = System.Numerics.Quaternion;
 using Verse;
 
@@ -17,7 +18,7 @@ namespace Helodrace
         public string loadedTexPath;
     }
 
-    public class CompProperties_TowLauncherGraphic : CompProperties
+    public class CompProperties_TowLauncherGraphic : CompProperties, ITurretGhostLayers
     {
         public string lowTexPath;
         public string highTexPath;
@@ -27,6 +28,15 @@ namespace Helodrace
         public CompProperties_TowLauncherGraphic()
         {
             compClass = typeof(CompTowLauncherGraphic);
+        }
+
+        public void DrawGhostLayers(ThingDef def, Vector3 center, Rot4 rot, NativeColor ghostCol)
+        {
+            // PlaceWorker_TurretTop draws the base; a new launcher is unloaded.
+            float angle = rot.AsAngle + rotationOffsetDegrees;
+            center.Y += TurretGhostUtility.LayerStep;
+            TurretGhostUtility.DrawLayer(ref center, lowTexPath, angle, drawSize, ghostCol);
+            TurretGhostUtility.DrawLayer(ref center, highTexPath, angle, drawSize, ghostCol);
         }
     }
 

@@ -60,6 +60,7 @@
     </building>
     <placeWorkers>
       <li>PlaceWorker_TurretTop</li>
+      <li>Helodrace.PlaceWorker_LayeredTurretGhost</li>
       <li>Helodrace.PlaceWorker_ShowExtendedTurretRadius</li>
     </placeWorkers>
     <inspectorTabs>
@@ -143,7 +144,7 @@
       <turretBurstCooldownTime>0.75</turretBurstCooldownTime>
     </building>
     <placeWorkers>
-      <li>PlaceWorker_TurretTop</li>
+      <li>Helodrace.PlaceWorker_LayeredTurretGhost</li>
       <li>Helodrace.PlaceWorker_ShowExtendedTurretRadius</li>
     </placeWorkers>
     <comps>

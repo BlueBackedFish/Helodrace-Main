@@ -37,3 +37,20 @@ RimWorld 1.7.4995 rev309의 `-SupportWeapons` 검사에서 **43 PASS / COMPLETE*
 첫 실행은 건설 검사를 통과했으나 이미 컴파일된 그리기 호출을 검사 후크가 관찰하지 못했다. 후크 설치 후 호출자를 재컴파일하도록 **검사 코드만** 보완해 다시 통과했다. 제품 C#은 변경하지 않았다. Unity 타입은 엔진의 실제 `DrawMesh`/`DrawTurret` 호출을 관찰하는 검사 경계에서만 받고, 크기 측정은 `System.Numerics.Vector3`로 수행한다.
 
 로그는 [native-checks.txt](Data/SupportWeapons/native-checks.txt), 검사한 DLL 해시·실행 경로·한계는 [verification.json](Data/SupportWeapons/verification.json)에 보존했다. 수집 전에 호스트가 종료되어 종료 코드는 확보하지 못했다. 기존 Workshop 폴더 누락 및 영어 번역 경고 37건은 유지된다. 실사격·유도·실제 화면 픽셀 검사는 이번 범위에 포함하지 않았다.
+
+## 건설 미리보기 (2026-11-17)
+
+M2HB·M2A2·M114·CROWS II는 포탑 상단을 전용 컴포넌트가 여러 레이어로 그리고 `turretGunDef` 그래픽은 투명이라, 바닐라 `PlaceWorker_TurretTop` 미리보기에 상단이 보이지 않았다. TOW는 받침대만, M167은 중심 오프셋 없이 상단만 보였다.
+
+`Helodrace.PlaceWorker_LayeredTurretGhost`가 각 그래픽 CompProperties의 `ITurretGhostLayers` 구현을 호출해 정지 상태 레이어를 배치 방향으로 그린다.
+
+| 포탑 | 미리보기 레이어 |
+| --- | --- |
+| M2HB | 총열·기관부 (`CompProperties_ReciprocatingTurretBarrel`) |
+| M2A2 | 포가·포신 몸체·포신 |
+| M114 | 포가·하부 요람·포신·상부 요람 (M114 오른쪽·아래 오프셋 적용) |
+| CROWS II | 받침·무장 없는 프레임 (신규 건설은 무장 미장착) |
+| TOW | 바닐라 받침대 + 발사관 하부·상부 (미장전) |
+| M167 | 상단과 첫 총열 프레임, 중심 오프셋 적용 (바닐라 상단 미리보기 대체) |
+
+조작 레버·약실·외곽선·탄피는 미리보기에서 생략한다. 빌드만 확인했고 실제 게임 화면 확인은 하지 않았다.
