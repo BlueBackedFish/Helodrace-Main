@@ -604,7 +604,17 @@
   "texture_step": 10,
   "min_area_px": 60,
   "paint_tolerance": 10,
-  "simplify_deg": 5
+  "simplify_deg": 5,
+  "decal_overrides": [
+   {
+    "uv": [
+     0.7959,
+     0.5762
+    ],
+    "as": "paint",
+    "reason": "Exhaust nacelle body: same darkness as the grey deck panels, but the user wants only the exhaust opening (inner oval) grey and the nacelle tan (2026-11-17)"
+   }
+  ]
  },
  "paint_tuning": {
   "objective": "boundary_f1 - 0.01*lum_mae",
@@ -1841,5 +1851,8 @@
    }
   ]
  },
- "paint_choice": "Balanced pick from paint_tuning: boundary F1 within 0.004 of the best while keeping colour-class agreement 0.84 (best-F1 row drops to 0.80)"
+ "paint_choice": "Balanced pick from paint_tuning: boundary F1 within 0.004 of the best while keeping colour-class agreement 0.84 (best-F1 row drops to 0.80)",
+ "decal_textures": [
+  "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_d.png"
+ ]
 }

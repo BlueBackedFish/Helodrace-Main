@@ -58,7 +58,12 @@
     "#917e6b",
     "#96826e"
    ],
-   "min_contrast": 3.0,
+   "min_contrast": 0.0,
+   "grey_only_decals": true,
+   "harmonise": 0.5,
+   "harmonise_iterations": 8,
+   "sandwich_gap_m": 0.05,
+   "sandwich_min_step": 2.0,
    "crease_deg": 20,
    "texture_step": 8,
    "min_area_px": 30,
@@ -77,8 +82,8 @@
   "boundary_precision": 0.7103171997110396,
   "boundary_recall": 0.7928362457499802,
   "boundary_f1": 0.749311686855517,
-  "lum_mae": 10.4787413692007,
-  "class_agreement": 0.8466592943112848,
+  "lum_mae": 10.296372842300174,
+  "class_agreement": 0.8472507972430819,
   "shapes": 181
  },
  "hand_shapes": 140

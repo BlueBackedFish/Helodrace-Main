@@ -17,8 +17,9 @@ python ArtSource/VectorTrace/fit_camera.py <job.json> <out>/masks
 & blender -b <model.blend> --python-exit-code 1 --python ArtSource/VectorTrace/render_passes.py -- <job.json> <abs out>/passes passes
 # 3. 손 트레이싱 측정 (정답이 있을 때)
 python ArtSource/VectorTrace/measure.py <job.json> <out>/passes ArtSource/VectorTrace/analysis/<name>
-# 4a. 3D 경로: 면 묶음 에미션 채색 → paint.png(AA) / paint_flat.png(채점용) / painted.blend
-& blender -b <model.blend> --python-exit-code 1 --python ArtSource/VectorTrace/paint_model.py -- <job.json> <abs out>/paint
+# 4a. 3D 경로: 데칼 다각형(일반 Python) → 메시 절단·면 묶음 에미션 채색 → paint.png(AA) / paint_flat.png(채점용) / painted.blend
+python ArtSource/VectorTrace/decals.py <job.json> <out>/passes <out>/decals.json
+& blender -b <model.blend> --python-exit-code 1 --python ArtSource/VectorTrace/paint_model.py -- <job.json> <abs out>/paint <abs out>/decals.json
 python ArtSource/VectorTrace/validate.py <job.json> - <out>/paint --image <out>/paint/paint_flat.png --display <out>/paint/paint.png
 python ArtSource/VectorTrace/tune_paint.py <job.json> <out>/tune_paint      # 정답이 있을 때 매개변수 맞춤
 # 4b. 2D 경로: 화면 공간 트레이싱 → trace.svg / trace.png
@@ -35,7 +36,8 @@ Blender 경로는 절대 경로로 준다. 상대 경로는 Blender 작업 폴�
 | `fit_camera.py` | 정답 실루엣에 맞는 앙각·배율·중심 |
 | `measure.py` | 손 트레이싱의 경계·단순화·색·생략 측정 |
 | `rules.py` | 측정한 색 규칙(두 경로 공용): 도장 알베도, 지붕 높이, 높이→TAN, 이웃 대비 |
-| `paint_model.py` | 3D 경로: 면 묶음 → 에미션 색 → (선택) 평면 단순화 → 렌더 |
+| `decals.py` | 텍스처 데칼(회색 판·그릴·배기구)을 직선 UV 다각형으로, 삼각형 UV 절단 함수 |
+| `paint_model.py` | 3D 경로: 데칼 절단 → 면 묶음 → 에미션 색 → (선택) 평면 단순화 → 렌더 |
 | `tune_paint.py` | 3D 경로 매개변수 격자 탐색 |
 | `trace.py` | 2D 경로 |
 | `validate.py` | 정답 대비 점수, 매개변수 격자 탐색 |
@@ -66,9 +68,22 @@ Blender 경로는 절대 경로로 준다. 상대 경로는 Blender 작업 폴�
 
 1. **도장 알베도** = 카메라에 보이는 면적 가중 알베도 명도의 최빈값(UH-60M: 36.5).
 2. **지붕 높이** = 보이는 위향 면(법선 z > 0.9) 높이의 면적 가중 80% 지점(UH-60M: 2.85 m). 큰 평판 하나(수평 안정판)에 끌리지 않게 최빈값 대신 분위수를 쓴다.
-3. **분류**: 알베도 < `glass_below`(8) → 유리 `#1c1c1c`. 도장보다 `paint_tolerance` 넘게 어두우면 회색 판 `#5e5e5e`, `light_tolerance` 넘게 밝으면 연회색 `#7f7f7f`. 나머지는 TAN.
+3. **분류**: 알베도 < `glass_below`(8) → 유리 `#1c1c1c`. **회색 `#5e5e5e`은 메시에 잘라 넣은 데칼 면에만** 쓴다(사용자 결정 2026-11-17). 텍스처가 도장보다 어둡기만 한 면은 TAN이다. `light_tolerance` 넘게 밝으면 연회색 `#7f7f7f`.
 4. **TAN 밝기**: 높이/지붕 비율 → `tone_by_roof` 계단표(0.45 미만 96, 0.45–0.65 103, 0.65–0.82 111, 0.82–1.0 118, 1.0–1.045 119–125, 그 위 127). 손 트레이싱의 TAN 19색에 맞춘다.
-5. **이웃 대비**: 맞닿은 TAN 묶음의 명도 차가 `min_contrast`(3) 미만이면 작은 쪽을 한 단계 옮긴다.
+5. **주변 면과 맞추기 우선**(사용자 결정 2026-11-17): 각 TAN 묶음의 밝기를 이웃 묶음 평균 쪽으로 당긴다(`harmonise` 0.5, 8회, 공유 변 길이 가중). 바로 위·아래 묶음보다 모두 밝거나 모두 어두운 띠는 위·아래 평균을 쓴다. 한 벽에 어두움-밝음-어두움이 쌓이지 않게 한다(꼬리 붐). 손 트레이싱의 "맞닿은 판은 다른 색" 규칙(`min_contrast`)은 기본으로 끈다.
+
+### 데칼 (`decals.py`)
+
+모델에 홈이 없고 텍스처에만 그려진 판·그릴·배기구 구멍을 메시에 직접 잘라 넣는다.
+
+1. 텍스처 명도 띠마다 따로 영역을 만든다: 아주 어두움(8–15, 배기구 구멍), 회색 판(15 ~ 도장−7). 띠가 다르면 다른 영역이다.
+2. 2px 이하의 밝은 틈은 옆의 어두운 줄이 5px 이하(그릴 줄무늬)일 때만 메운다. 큰 판 사이 이음선(밝음2-어두움1-밝음2)은 남아 판이 나뉜다. 1px 열림으로 가는 선을 지운다.
+3. 면적 300px², 두께(2×면적/둘레) 5px, 볼록도 0.6 미만 영역은 버린다. 글자·작은 표식이 빠진다.
+4. 외곽선을 직선으로 단순화(1.5px)한다. 볼록도 0.9 이상이면 볼록 껍질 하나, 아니면 삼각형들로 나눈다.
+5. 모델별 예외: `paint.decal_overrides`에 UV 점과 `"as": "paint"`, 이유를 적으면 그 영역은 도장으로 둔다. UH-60M은 배기구 몸통을 도장으로 두고 안쪽 구멍만 회색으로 했다.
+6. Blender에서 메시를 삼각형으로 나누고 각 삼각형을 UV 공간에서 데칼 조각으로 자른다. 무게중심 좌표로 3D 위치를 정하고 1e-5 m로 용접한다. 잘린 면에는 데칼 영역 번호가 붙는다. 면 묶음은 다른 데칼 영역과 섞이지 않는다.
+
+`debug_regions: true`이면 데칼 영역별 색 렌더(`decal_ids.png`)를 낸다. 번호를 찍은 검수 이미지는 `analysis/uh60m/decal_regions_numbered.png`(초기 버전)다.
 
 ### 3D 경로 (`paint_model.py`)
 
@@ -86,10 +101,11 @@ Blender 경로는 절대 경로로 준다. 상대 경로는 Blender 작업 폴�
 
 | 경로 | 설정 | 실루엣 IoU | 경계 정밀도 | 경계 재현율 | 경계 F1 | 명도 오차 | 색 분류 일치 |
 |---|---|---|---|---|---|---|---|
-| 3D (기본) | crease 15°, texture 10, area 60, 도장 허용 10, 평면 병합 5° | 0.978 | 0.63 | 0.60 | 0.61 | 10.7 | 0.84 |
-| 2D | crease 20°, texture 8, area 30 | 0.969 | 0.71 | 0.79 | 0.75 | 10.5 | 0.85 |
+| 3D (기본, 데칼 절단·이웃 맞춤) | crease 15°, texture 10, area 60, 평면 병합 5°, 데칼 46개(예외 1) | 0.979 | 0.66 | 0.64 | 0.65 | 9.5 | 0.85 |
+| 3D (첫 버전, 면 단위 회색) | 같은 설정, 데칼 없음, 이웃 대비 | 0.978 | 0.63 | 0.60 | 0.61 | 10.7 | 0.84 |
+| 2D | crease 20°, texture 8, area 30, 이웃 맞춤 | 0.969 | 0.71 | 0.79 | 0.75 | 10.3 | 0.85 |
 
-3D 경로는 4,926면 → 745개 면 묶음, 평면 병합 5°로 3,453면(−30%)이 되며 렌더 차이는 0.04% 픽셀이다. 3D 경로의 경계 재현율이 낮은 이유는 텍스처 안에만 그려진 패널 선(면 하나 안의 경계)을 면 단위 색으로는 나눌 수 없기 때문이다. 3D 경로 매개변수 탐색 81회 중 경계 F1 최고(0.615)는 색 분류 일치가 0.80으로 떨어져, 일치 0.84를 유지하는 근접 설정을 골랐다(`jobs/uh60m.json`의 `paint_tuning`, `paint_choice`).
+첫 3D 버전은 4,926면 → 745개 면 묶음, 평면 병합 5°로 3,453면(−30%)이었고 렌더 차이는 0.04% 픽셀이었다. 데칼 절단 버전은 삼각형 분할·절단 후 14,406면을 평면 병합해 5,012면이다. 3D 경로의 경계 재현율이 낮은 이유는 텍스처 안에만 그려진 패널 선(면 하나 안의 경계)을 면 단위 색으로는 나눌 수 없기 때문이다. 3D 경로 매개변수 탐색 81회 중 경계 F1 최고(0.615)는 색 분류 일치가 0.80으로 떨어져, 일치 0.84를 유지하는 근접 설정을 골랐다(`jobs/uh60m.json`의 `paint_tuning`, `paint_choice`).
 
 비교 이미지: `analysis/uh60m/review_3d_paint.png`, `review_2d_trace.png`. 측정 원자료: `analysis/uh60m/measure.json`, `boundaries.png`.
 
