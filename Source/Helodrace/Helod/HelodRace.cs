@@ -369,4 +369,16 @@ namespace Helodrace
             return false;
         }
     }
+
+    [HarmonyPatch(typeof(Pawn_StoryTracker), "get_SkinColor")]
+    public static class Patch_HelodSkinColorFinal
+    {
+        public static bool Prefix(Pawn ___pawn, ref Color __result)
+        {
+            if (!HelodRace.IsHelod(___pawn)) return true;
+            // Gene, mutant and other skin color overrides would tint the painted skin textures.
+            __result = Color.white;
+            return false;
+        }
+    }
 }
