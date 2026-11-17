@@ -957,6 +957,21 @@
     ],
     "reason": "Probe tube under 8px wide at 256: one tan for the whole tube and fittings (fitting greys read as breaks), only the bright metal tip #969696, user request 2026-11-17"
    }
+  },
+  "object_regions": {
+   "Mod stub_wings": [
+    {
+     "z_below": 1.72,
+     "colour": "#5b5149",
+     "reason": "pylons and hardpoints under the wing plate (plate z 1.75-1.8, display lum about 103): one ladder step darker (lum about 81) and desaturated toward grey like other darkened paint, so they read as mounted parts, user request 2026-11-17"
+    },
+    {
+     "y_above": -3.0,
+     "min_abs_x": 1.6,
+     "colour": "#5b5149",
+     "reason": "pylon tops aft of the wing trailing edge (wing chord y -3.5..-3.0), same darker step"
+    }
+   ]
   }
  },
  "paint_tuning": {

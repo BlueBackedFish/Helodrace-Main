@@ -377,6 +377,9 @@ for c in meshes:
             if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))
             p.material_index=slots[hexc];continue
         if c.name in exempt:
+            for rg in P.get('object_regions',{}).get(c.name[len('PAINT_'):],[]):  # e.g. pylon sides under a stub wing
+                cc_=F['centre'][start+i];nz_=abs(p.normal.z)
+                if cc_[2]<=rg.get('z_below',1e9) and cc_[1]>=rg.get('y_above',-1e9) and nz_<=rg.get('max_abs_nz',1.0) and abs(cc_[0])>=rg.get('min_abs_x',0):hexc=rg['colour'];break
             if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))
             p.material_index=slots[hexc];continue
         wv=int(F['wheel'][start+i])
