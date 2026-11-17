@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- FPV drone: Docs/Drone_Flight.md. The kit's charges are the drones it carries; refill them with HD_FPVDrone. -->
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FPVDrone</defName>
+    <label>FPV drone</label>
+    <description>A small four-rotor drone with a forward camera and a video transmitter, flown from a head-mounted display. A shaped charge is strapped under its frame.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVDrone</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <stackLimit>5</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <MarketValue>220</MarketValue>
+      <Mass>1.1</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>6000</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <costList>
+      <Steel>6</Steel>
+      <HD_ElectronicComponent>2</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>2</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>HD_FPVDroneKit</defName>
+    <label>FPV drone kit</label>
+    <description>A belt case holding a head-mounted video display, a hand controller and two FPV drones.</description>
+    <smeltable>false</smeltable>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVDroneKit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.0,1.0)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>620</MarketValue>
+      <Mass>3.4</Mass>
+      <Flammability>0.5</Flammability>
+      <EquipDelay>1.2</EquipDelay>
+      <WorkToMake>15000</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <costList>
+      <Steel>20</Steel>
+      <HD_ElectronicComponent>8</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>6</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+    <apparel>
+      <bodyPartGroups>
+        <li>Waist</li>
+      </bodyPartGroups>
+      <useWornGraphicMask>false</useWornGraphicMask>
+      <parentTagDef>ApparelBody</parentTagDef>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <tags>
+        <li>HD_Apparel</li>
+      </tags>
+    </apparel>
+    <verbs>
+      <li>
+        <verbClass>Helodrace.Verb_LaunchFpvDrone</verbClass>
+        <label>launch FPV drone</label>
+        <hasStandardCommand>true</hasStandardCommand>
+        <onlyManualCast>true</onlyManualCast>
+        <violent>true</violent>
+        <warmupTime>1.5</warmupTime>
+        <range>44.9</range>
+        <requireLineOfSight>false</requireLineOfSight>
+        <targetParams>
+          <canTargetLocations>true</canTargetLocations>
+          <canTargetPawns>true</canTargetPawns>
+          <canTargetBuildings>true</canTargetBuildings>
+        </targetParams>
+      </li>
+    </verbs>
+    <comps>
+      <li Class="CompProperties_ApparelReloadable">
+        <maxCharges>2</maxCharges>
+        <ammoDef>HD_FPVDrone</ammoDef>
+        <ammoCountPerCharge>1</ammoCountPerCharge>
+        <baseReloadTicks>120</baseReloadTicks>
+        <soundReload>Standard_Reload</soundReload>
+        <chargeNoun>drone</chargeNoun>
+        <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+      </li>
+      <li Class="Helodrace.CompProperties_FpvDroneKit" />
+    </comps>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>HD_FPVDrone_Flying</defName>
+    <label>FPV drone</label>
+    <thingClass>Helodrace.FpvDrone</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <uiIconPath>Weapons/ModernWar/Drones/HD_FPVDrone</uiIconPath>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVDrone_Top</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.28,1.28)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+</Defs>
