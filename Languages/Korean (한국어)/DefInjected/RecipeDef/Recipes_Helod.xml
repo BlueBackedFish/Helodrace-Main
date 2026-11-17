@@ -92,9 +92,6 @@
   <HD_MakePressComponent.label>프레스 부품 제작</HD_MakePressComponent.label>
   <HD_MakePressComponent.description>유압 프레스에서 탄소강을 찍어 프레스 부품을 만듭니다.</HD_MakePressComponent.description>
   <HD_MakePressComponent.jobString>프레스 부품을 찍어내는 중</HD_MakePressComponent.jobString>
-  <HD_ConvertIndustrialComponentToGeneralMachinePart.label>범용 기계 부품으로 개조</HD_ConvertIndustrialComponentToGeneralMachinePart.label>
-  <HD_ConvertIndustrialComponentToGeneralMachinePart.description>기초 작업대에서 표준 산업 부품을 범용 기계 부품으로 다시 맞춰 가공합니다.</HD_ConvertIndustrialComponentToGeneralMachinePart.description>
-  <HD_ConvertIndustrialComponentToGeneralMachinePart.jobString>범용 기계 부품으로 개조하는 중</HD_ConvertIndustrialComponentToGeneralMachinePart.jobString>
   <HD_MillGeneralMachinePart.label>범용 기계 부품 밀링</HD_MillGeneralMachinePart.label>
   <HD_MillGeneralMachinePart.description>밀링 머신에서 탄소강을 깎아 범용 기계 부품을 만듭니다.</HD_MillGeneralMachinePart.description>
   <HD_MillGeneralMachinePart.jobString>범용 기계 부품을 밀링하는 중</HD_MillGeneralMachinePart.jobString>
@@ -185,12 +182,6 @@
   <HD_Make_Gun_M60E3_Weapon.description>고급 총기 부품으로 M60E3 다목적기관총을 제작합니다.</HD_Make_Gun_M60E3_Weapon.description>
   <HD_Make_Gun_M60E3_Weapon.jobString>M60E3 다목적기관총 제작 중.</HD_Make_Gun_M60E3_Weapon.jobString>
 
-  <HD_ConvertIndustrialComponentToGeneralMachinePartBulk5.label>범용 기계 부품으로 개조 x5</HD_ConvertIndustrialComponentToGeneralMachinePartBulk5.label>
-  <HD_ConvertIndustrialComponentToGeneralMachinePartBulk5.description>기초 작업대에서 표준 산업 부품을 범용 기계 부품으로 다시 맞춰 가공합니다. 5개를 한 배치로 생산합니다. 재료는 단품 5개와 같고 개당 작업량은 10% 적습니다. 중단된 배치의 재료와 진행량을 보존합니다.</HD_ConvertIndustrialComponentToGeneralMachinePartBulk5.description>
-  <HD_ConvertIndustrialComponentToGeneralMachinePartBulk5.jobString>범용 기계 부품으로 개조하는 중</HD_ConvertIndustrialComponentToGeneralMachinePartBulk5.jobString>
-  <HD_ConvertIndustrialComponentToGeneralMachinePartBulk10.label>범용 기계 부품으로 개조 x10</HD_ConvertIndustrialComponentToGeneralMachinePartBulk10.label>
-  <HD_ConvertIndustrialComponentToGeneralMachinePartBulk10.description>기초 작업대에서 표준 산업 부품을 범용 기계 부품으로 다시 맞춰 가공합니다. 10개를 한 배치로 생산합니다. 재료는 단품 10개와 같고 개당 작업량은 20% 적습니다. 중단된 배치의 재료와 진행량을 보존합니다.</HD_ConvertIndustrialComponentToGeneralMachinePartBulk10.description>
-  <HD_ConvertIndustrialComponentToGeneralMachinePartBulk10.jobString>범용 기계 부품으로 개조하는 중</HD_ConvertIndustrialComponentToGeneralMachinePartBulk10.jobString>
   <HD_MakeBasicElectricalComponentsBulk5.label>기초 전기 부품 제작 x5</HD_MakeBasicElectricalComponentsBulk5.label>
   <HD_MakeBasicElectricalComponentsBulk5.description>초기 전기 기계에 쓰이는 절연 전선, 단자, 스위치와 단순 저항 소자를 제작합니다. 5개를 한 배치로 생산합니다. 재료는 단품 5개와 같고 개당 작업량은 10% 적습니다. 중단된 배치의 재료와 진행량을 보존합니다.</HD_MakeBasicElectricalComponentsBulk5.description>
   <HD_MakeBasicElectricalComponentsBulk5.jobString>기초 전기 부품 제작 중.</HD_MakeBasicElectricalComponentsBulk5.jobString>

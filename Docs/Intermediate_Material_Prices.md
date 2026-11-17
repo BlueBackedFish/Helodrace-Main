@@ -59,3 +59,18 @@
 이전 재료 소계는 가격표의 이전 값으로 같은 투입 수량을 계산한 값이며, 이전 엔진 시장가 실측과 구분한다. 최종 게임 ERROR는 작업 전부터 있던 Workshop 항목 3781143823의 폴더 부재뿐이다.
 
 가격 조정 후 `.codex-staging/PriceStageH/trade-regression/Evidence/checks.txt`에서 H 그룹 99개 PASS·COMPLETE를 확인했다. 시작 자금 장바구니, 두 정착지와 잡상단 거래, 낮아진 상품 가격에서의 최소 거래액 약정 이행·취소·공격·저장 정산을 다시 통과했다. `.codex-staging/PriceStageH/planner-regression/Evidence/checks.txt`에서는 자동 생산 계획대 25개 PASS·COMPLETE로 여섯 목표 재고와 중복 방지·자재 예산·미완성품·두 저장/로드를 다시 검증했다. 세 실행 모두 새 ERROR나 저장 참조 경고가 없다.
+
+## 바닐라 산업용 부품 교환 (2026-11-17)
+
+기초 작업대에서 바닐라 `ComponentIndustrial`(32 은)과 전용 부품 6종을 양방향으로 교환한다. 어느 방향이든 산출물 시장가는 투입물 시장가의 절반이다. 기존 1:1 `HD_ConvertIndustrialComponentToGeneralMachinePart`(단일·x5·x10)는 이 표로 대체해 삭제했다. 정의: `Defs/Recipes/Recipes_ComponentExchange.xml`.
+
+| 전용 부품 | 기준가 | 산업용 부품 → 전용 부품 | 전용 부품 → 산업용 부품 | 연구 |
+| --- | ---: | --- | --- | --- |
+| 기초 전기 부품 | 6 | 3 → 8 | 32 → 3 | `HelodBasicElectronics` |
+| 기초 전자 부품 | 12 | 3 → 4 | 16 → 3 | `HelodHighElectronics` |
+| 범용 기계 부품 | 6 | 3 → 8 | 32 → 3 | 없음 |
+| 샤프트 | 6 | 3 → 8 | 32 → 3 | `HelodBasicMachineTool` |
+| 프레스 부품 | 3.2 | 1 → 5 | 20 → 1 | `HelodMetalFormingMachine` |
+| 전자 부품 | 32 | 2 → 1 | 2 → 1 | `HelodTransistor` |
+
+수량은 정수로 정확히 절반이 되는 최소 묶음이다. 연구 조건은 해당 전용 부품의 기존 생산 연구를 따른다. 작업량은 산업용 부품 1개당 600이다. 생산 계획대 자동 생산에서는 제외한다. `Verify-RecipePlacement.ps1` 통과. 게임 실행 검증은 하지 않았다.

@@ -34,5 +34,5 @@ for file in (ROOT / 'Defs').rglob('*.xml'):
         if d.tag == 'RecipeDef':
             inputs = {i.text for i in d.findall('ingredients/li/filter/thingDefs/li')}
             if inputs & BANNED:
-                assert name.startswith('HD_ConvertIndustrialComponentToGeneralMachinePart') and d.find('products/HD_GeneralMachinePart') is not None, (file, name)
+                assert name.startswith('HD_ExchangeComponentsFor') and d.find('products/ComponentIndustrial') is None, (file, name)
 print('PASS: 70 equipment definitions, merged conversion inputs, base stats preserved except documented weapon masses, unchanged assembly policy, no vanilla components in any mod costList, and no shield plasteel.')

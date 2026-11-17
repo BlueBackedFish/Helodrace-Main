@@ -30,7 +30,7 @@ public sealed partial class Checks
             "Actual steam engine and shafts power all primary component machines");
         var families = new[] {
             ("HD_MakePressComponent", press), ("HD_MillGeneralMachinePart", mill), ("HD_MakeShaft", lathe),
-            ("HD_RollUniformSteelPlate", roller), ("HD_ConvertIndustrialComponentToGeneralMachinePart", bench),
+            ("HD_RollUniformSteelPlate", roller),
             ("HD_MakeBasicElectricalComponents", bench), ("HD_MakeBasicElectronicComponents", bench)
         };
         foreach (var (name, table) in families)

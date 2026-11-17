@@ -67,7 +67,6 @@ foreach ($entry in $foldedGunCosts.GetEnumerator()) {
 }
 
 $componentUsers = [ordered]@{
-    HD_ConvertIndustrialComponentToGeneralMachinePart = @('HD_BasicWorkbench')
     HD_MakePressComponent = @('HD_LineShaftHydraulicPress')
     HD_MillGeneralMachinePart = @('HD_LineShaftMillingMachine')
     HD_MakeShaft = @('HD_TreadleLathe', 'HD_LineShaftTurretLathe')
