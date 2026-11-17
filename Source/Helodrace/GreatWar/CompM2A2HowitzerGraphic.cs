@@ -276,7 +276,8 @@ namespace Helodrace
             DrawMovingLayer(ref drawPos, lever3Offset, rotation, scale, Lever3OutlineMaterial);
 
             // Filled artwork order: carriage, controls, receiver, recoiling tube.
-            DrawLayer(ref drawPos, rotation, scale, BaseMaterial);
+            // The carriage and trails stay laid; only the top carriage traverses.
+            DrawLayer(ref drawPos, BaseRotation, scale, BaseMaterial);
             DrawMovingLayer(ref drawPos, lever1Offset, rotation, scale, Lever1Material);
             DrawMovingLayer(ref drawPos, lever2Offset, rotation, scale, Lever2Material);
             DrawMovingLayer(ref drawPos, lever3Offset, rotation, scale, Lever3Material);
@@ -294,9 +295,9 @@ namespace Helodrace
             Vector3 forward,
             Vector3 scale)
         {
-            drawPos -= forward * Props.m114GraphicDownOffset;
-            Vector3 right = new Vector3(forward.Z, 0f, -forward.X);
-            drawPos += right * Props.m114GraphicRightOffset;
+            Quaternion baseRotation = BaseRotation;
+            Vector3 basePos = drawPos + M114GraphicOffset(Vector3.Transform(Vector3.UnitX, baseRotation));
+            drawPos += M114GraphicOffset(forward);
             GetM114LeverOffsets(
                 turret,
                 rotation,
@@ -329,7 +330,10 @@ namespace Helodrace
 
             // Filled order from bottom to top: carriage, lower cradle,
             // chamber, barrel, upper cradle, then the two control handles.
-            DrawLayer(ref drawPos, rotation, scale, BaseMaterial);
+            // The carriage and trails stay laid; only the top carriage traverses.
+            basePos.Y = drawPos.Y;
+            DrawLayer(ref basePos, baseRotation, scale, BaseMaterial);
+            drawPos.Y = basePos.Y;
             DrawLayer(ref drawPos, rotation, scale, TopUnderMaterial);
             DrawRotatedOffsetRecoilLayer(
                 ref drawPos,
@@ -348,6 +352,15 @@ namespace Helodrace
             DrawLayer(ref drawPos, rotation, scale, TopTopMaterial);
             DrawMovingLayer(ref drawPos, lever1Offset, rotation, scale, Lever1Material);
             DrawMovingLayer(ref drawPos, lever2Offset, rotation, scale, Lever2Material);
+        }
+
+        private Quaternion BaseRotation =>
+            Quaternion.AngleAxis(InitialGraphicRotationDegrees, Vector3.UnitY);
+
+        private Vector3 M114GraphicOffset(Vector3 forward)
+        {
+            Vector3 right = new Vector3(forward.Z, 0f, -forward.X);
+            return right * Props.m114GraphicRightOffset - forward * Props.m114GraphicDownOffset;
         }
 
         private void DrawEjectedCasing()

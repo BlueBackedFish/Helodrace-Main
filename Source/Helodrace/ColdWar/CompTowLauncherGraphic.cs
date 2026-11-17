@@ -22,6 +22,8 @@ namespace Helodrace
     {
         public string lowTexPath;
         public string highTexPath;
+        public string baseTexPath;
+        public float baseDrawSize = 1.3f;
         public float drawSize = 2f;
         public float rotationOffsetDegrees = -90f;
 
@@ -32,9 +34,9 @@ namespace Helodrace
 
         public void DrawGhostLayers(ThingDef def, Vector3 center, Rot4 rot, NativeColor ghostCol)
         {
-            // PlaceWorker_TurretTop draws the base; a new launcher is unloaded.
+            // A new launcher is unloaded.
             float angle = rot.AsAngle + rotationOffsetDegrees;
-            center.Y += TurretGhostUtility.LayerStep;
+            TurretGhostUtility.DrawLayer(ref center, baseTexPath, angle, baseDrawSize, ghostCol);
             TurretGhostUtility.DrawLayer(ref center, lowTexPath, angle, drawSize, ghostCol);
             TurretGhostUtility.DrawLayer(ref center, highTexPath, angle, drawSize, ghostCol);
         }
@@ -49,6 +51,7 @@ namespace Helodrace
     {
         private Material lowMaterial;
         private Material highMaterial;
+        private Material baseMaterial;
         private ThingDef cachedShellDef;
         private Material loadedLineMaterial;
         private Material loadedMaterial;
@@ -72,6 +75,14 @@ namespace Helodrace
             Vector3 drawPos = parent.DrawPos.ToNative();
             drawPos.Y = AltitudeLayer.BuildingOnTop.AltitudeFor();
             Vector3 scale = new Vector3(Props.drawSize, 1f, Props.drawSize);
+
+            // The tripod stays laid in the building's facing; only the launcher traverses.
+            Vector3 basePos = drawPos;
+            basePos.Y -= 0.002f;
+            DrawLayer(basePos,
+                Quaternion.AngleAxis(parent.Rotation.AsAngle + Props.rotationOffsetDegrees, Vector3.UnitY),
+                new Vector3(Props.baseDrawSize, 1f, Props.baseDrawSize),
+                BaseMaterial);
 
             CompChangeableProjectile loader = turret.GunCompEq?.parent?.TryGetComp<CompChangeableProjectile>();
             TowLoadedGraphicExtension shellGraphic = loader?.Loaded == true
@@ -125,6 +136,7 @@ namespace Helodrace
         }
 
         private Material LowMaterial => lowMaterial ?? (lowMaterial = MaterialFrom(Props.lowTexPath));
+        private Material BaseMaterial => baseMaterial ?? (baseMaterial = MaterialFrom(Props.baseTexPath));
         private Material HighMaterial => highMaterial ?? (highMaterial = MaterialFrom(Props.highTexPath));
     }
 }

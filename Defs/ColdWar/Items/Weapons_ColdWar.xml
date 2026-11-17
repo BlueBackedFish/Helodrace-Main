@@ -309,7 +309,7 @@
     <defName>HD_Gun_M220TOW_TurretGun</defName>
     <label>M220 TOW launcher</label>
     <graphicData>
-      <texPath>Buildings/Security/HD_TOWBase</texPath>
+      <texPath>Buildings/Security/HD_Transparent</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>

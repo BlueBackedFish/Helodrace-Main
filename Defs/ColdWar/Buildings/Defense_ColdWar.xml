@@ -59,7 +59,6 @@
       <turretBurstCooldownTime>8</turretBurstCooldownTime>
     </building>
     <placeWorkers>
-      <li>PlaceWorker_TurretTop</li>
       <li>Helodrace.PlaceWorker_LayeredTurretGhost</li>
       <li>Helodrace.PlaceWorker_ShowExtendedTurretRadius</li>
     </placeWorkers>
@@ -73,6 +72,8 @@
       <li Class="Helodrace.CompProperties_TowLauncherGraphic">
         <lowTexPath>Buildings/Security/HD_M220TOW_TopLow</lowTexPath>
         <highTexPath>Buildings/Security/HD_M220TOW_TopHigh</highTexPath>
+        <baseTexPath>Buildings/Security/HD_TOWBase</baseTexPath>
+        <baseDrawSize>1.3</baseDrawSize>
         <drawSize>2</drawSize>
         <rotationOffsetDegrees>-90</rotationOffsetDegrees>
       </li>
