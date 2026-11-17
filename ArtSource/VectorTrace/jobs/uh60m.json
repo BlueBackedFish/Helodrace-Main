@@ -724,16 +724,13 @@
       0.56
      ]
     ],
-    "rings": [
-     0.6,
-     0.3
-    ],
+    "rings": [],
     "colours": [
      "#353535",
      "#4f4f4f",
      "#474747"
     ],
-    "reason": "starboard main wheel. Wheel painted with geometry: hub circles cut into the side faces (tyre #353535, hub ring #4f4f4f, centre #474747 as in the hand trace), user request 2026-11-17"
+    "reason": "starboard main wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
    },
    {
     "box": [
@@ -748,16 +745,13 @@
       0.56
      ]
     ],
-    "rings": [
-     0.6,
-     0.3
-    ],
+    "rings": [],
     "colours": [
      "#353535",
      "#4f4f4f",
      "#474747"
     ],
-    "reason": "port main wheel. Wheel painted with geometry: hub circles cut into the side faces (tyre #353535, hub ring #4f4f4f, centre #474747 as in the hand trace), user request 2026-11-17"
+    "reason": "port main wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
    },
    {
     "box": [
@@ -772,16 +766,13 @@
       0.37
      ]
     ],
-    "rings": [
-     0.6,
-     0.3
-    ],
+    "rings": [],
     "colours": [
      "#353535",
      "#4f4f4f",
      "#474747"
     ],
-    "reason": "tail wheel. Wheel painted with geometry: hub circles cut into the side faces (tyre #353535, hub ring #4f4f4f, centre #474747 as in the hand trace), user request 2026-11-17"
+    "reason": "tail wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
    }
   ],
   "colour_cylinders": [
