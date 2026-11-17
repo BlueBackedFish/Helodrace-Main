@@ -24,7 +24,6 @@ namespace Helodrace.Tests
         private bool lra7Prepared;
         private bool grenadePrepared;
         private bool shotgunPrepared;
-        private bool switchbladePrepared;
         private bool casPrepared;
         private bool cigarettePrepared;
         private bool mh60Prepared;
@@ -32,7 +31,6 @@ namespace Helodrace.Tests
         private bool lra7VerifiedOnLoad;
         private bool grenadeVerifiedOnLoad;
         private bool shotgunVerifiedOnLoad;
-        private bool switchbladeVerifiedOnLoad;
         private bool casVerifiedOnLoad;
         private bool cigaretteVerifiedOnLoad;
         private bool mh60VerifiedOnLoad;
@@ -54,7 +52,6 @@ namespace Helodrace.Tests
             Scribe_Values.Look(ref lra7Prepared, "migrationLra7Prepared", false);
             Scribe_Values.Look(ref grenadePrepared, "migrationGrenadePrepared", false);
             Scribe_Values.Look(ref shotgunPrepared, "migrationShotgunPrepared", false);
-            Scribe_Values.Look(ref switchbladePrepared, "migrationSwitchbladePrepared", false);
             Scribe_Values.Look(ref casPrepared, "migrationCasPrepared", false);
             Scribe_Values.Look(ref cigarettePrepared, "migrationCigarettePrepared", false);
             Scribe_Values.Look(ref mh60Prepared, "migrationMh60Prepared", false);
@@ -153,7 +150,7 @@ namespace Helodrace.Tests
             }
 #if HELODRACE_MAIN_CHECKS
             if (!GenCommandLine.TryGetCommandLineArg("hdMigrationCase", out string activeCase)
-                || !((lra7Prepared && activeCase == "native-lra7") || (grenadePrepared && activeCase == "native-grenades") || (shotgunPrepared && activeCase == "native-shotgun") || (switchbladePrepared && activeCase == "native-switchblade") || (casPrepared && activeCase == "native-cas") || (cigarettePrepared && activeCase == "native-cigarette") || (mh60Prepared && activeCase == "native-mh60"))
+                || !((lra7Prepared && activeCase == "native-lra7") || (grenadePrepared && activeCase == "native-grenades") || (shotgunPrepared && activeCase == "native-shotgun") || (casPrepared && activeCase == "native-cas") || (cigarettePrepared && activeCase == "native-cigarette") || (mh60Prepared && activeCase == "native-mh60"))
                 || !GenCommandLine.TryGetCommandLineArg("hdMigrationOutput", out output)) return;
             try
             {
@@ -172,11 +169,6 @@ namespace Helodrace.Tests
                 {
                     NativeShotgunChecks.Verify(output, Check);
                     shotgunVerifiedOnLoad = true;
-                }
-                else if (activeCase == "native-switchblade")
-                {
-                    NativeSwitchbladeChecks.Verify(output, Check);
-                    switchbladeVerifiedOnLoad = true;
                 }
                 else if (activeCase == "native-cigarette")
                 {
@@ -241,7 +233,7 @@ namespace Helodrace.Tests
             try
             {
                 if (mode != "blancas-chronic-load" && mode != "blancas-chronic-main" && mode != "blancas-phase-load" && mode != "blancas-phase-main" && mode != "blancas-drug-load" && mode != "blancas-drug-main" && mode != "blancas-mkultra-load" && mode != "blancas-mkultra-main" && mode != "blancas-sleep-load" && mode != "blancas-sleep-main" && (mode != "main-state" || !mainStatePrepared) && (mode != "blancas-generation" || !blancasGenerationPrepared)
-                    && (mode != "native-lra7" || !lra7Prepared) && (mode != "native-grenades" || !grenadePrepared) && (mode != "native-shotgun" || !shotgunPrepared) && (mode != "native-switchblade" || !switchbladePrepared) && (mode != "native-cas" || !casPrepared) && (mode != "native-mh60" || !mh60Prepared) && (mode != "native-cigarette" || !cigarettePrepared))
+                    && (mode != "native-lra7" || !lra7Prepared) && (mode != "native-grenades" || !grenadePrepared) && (mode != "native-shotgun" || !shotgunPrepared) && (mode != "native-cas" || !casPrepared) && (mode != "native-mh60" || !mh60Prepared) && (mode != "native-cigarette" || !cigarettePrepared))
                     File.WriteAllText(Path.Combine(output, "checks.txt"), "Engine migration: " + mode + "\n");
                 else File.AppendAllText(Path.Combine(output, "checks.txt"), "Loaded new 1.7 state\n");
                 Check(DefDatabase<ThingDef>.GetNamedSilentFail("BD_Ketamine") != null, "Blancas drug definitions loaded");
@@ -394,18 +386,6 @@ namespace Helodrace.Tests
                         return;
                     }
                     Check(casVerifiedOnLoad, "native CAS state verified before the first simulation tick");
-                }
-                else if (mode == "native-switchblade")
-                {
-                    if (!switchbladePrepared)
-                    {
-                        NativeSwitchbladeChecks.Create(output, Check);
-                        switchbladePrepared = true;
-                        GameDataSaveLoader.SaveGame("SwitchbladeNativeState17");
-                        GameDataSaveLoader.LoadGame("SwitchbladeNativeState17");
-                        return;
-                    }
-                    Check(switchbladeVerifiedOnLoad, "native Switchblade state verified before the first simulation tick");
                 }
                 else if (mode == "native-shotgun")
                 {

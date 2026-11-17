@@ -1,0 +1,221 @@
+using System;
+using System.Numerics;
+using Helodrace.Ballistics;
+
+// Simple drone handling (Docs/Drone_Flight.md): eased turns, hover, fixed-wing arcs and off-map turns.
+internal static class DroneFlightTests
+{
+    private static Action<bool, string> check;
+    private static Action<double, double, double, string> near;
+
+    public static void Run(Action<bool, string> checkFn, Action<double, double, double, string> nearFn)
+    {
+        check = checkFn;
+        near = nearFn;
+        Headings();
+        TurnRateIsBoundedAndEased();
+        RotaryHoversAtPoint();
+        RotaryTurnsTightBehind();
+        FixedWingNeverStops();
+        FixedWingExtendsBeforeTurningOntoClosePoint();
+        FixedWingOrbitHoldsRadius();
+        OffMapTurnComesBack();
+        SwitchbladeAttackRunNearEdge();
+    }
+
+    // Same figures and sequence as SwitchbladeDrone: loiter at the edge, turn onto a target behind, dive, impact.
+    private static void SwitchbladeAttackRunNearEdge()
+    {
+        const float cruise = 0.384f;
+        var profile = new DroneFlightProfile
+        {
+            CruiseSpeed = cruise, MaxSpeed = cruise * 1.8f, MinSpeed = cruise * 0.8f, Acceleration = 0.012f, Deceleration = 0.01f,
+            MaxTurnDegreesPerTick = 5.2f, TurnRateChangePerTick = 0.6f, HeadingGain = 0.15f
+        };
+        Vector2 map = new Vector2(120f, 120f);
+        float margin = DroneFlightModel.OffMapMargin(profile);
+        Vector2 center = new Vector2(115f, 60f);
+        var s = new DroneFlightState { Position = new Vector2(100f, 60f), Heading = 90f, Speed = cruise };
+        int sign = DroneFlightModel.OrbitSign(s, center);
+        bool leftWhileLoitering = false;
+        for (int i = 0; i < 600; i++)
+        {
+            float heading = DroneFlightModel.KeepNearMap(s.Position, map, margin, DroneFlightModel.OrbitHeading(s, center, 8f, sign));
+            DroneFlightModel.Step(profile, ref s, heading, cruise);
+            if (!DroneFlightModel.IsInside(s.Position, map)) leftWhileLoitering = true;
+        }
+        check(leftWhileLoitering, "an edge loiter circle passes off the map");
+
+        Vector2 target = new Vector2(112f, 64f);
+        bool diving = false, impact = false;
+        float diveStart = 0f;
+        var trace = new System.Text.StringBuilder();
+        for (int i = 0; i < 1500 && !impact; i++)
+        {
+            if (i % 25 == 0) trace.Append($" [{i} {s.Position.X:F1},{s.Position.Y:F1} h{s.Heading:F0} v{s.Speed:F2} d{diving}]");
+            Vector2 previous = s.Position;
+            float heading = DroneFlightModel.HeadingToward(profile, s, target);
+            heading = DroneFlightModel.KeepNearMap(s.Position, map, margin, heading);
+            DroneFlightModel.Step(profile, ref s, heading, diving ? profile.MaxSpeed : cruise);
+            check(s.Position.X <= map.X + margin + 1f, "attack run stays within the off-map margin");
+            Vector2 segment = s.Position - previous;
+            float t = segment.LengthSquared() < 1e-6f ? 0f : Math.Clamp(Vector2.Dot(target - previous, segment) / segment.LengthSquared(), 0f, 1f);
+            if (diving && Vector2.Distance(target, previous + segment * t) <= 0.65f) impact = true;
+            Vector2 offset = target - s.Position;
+            if (!diving && DroneFlightModel.IsInside(s.Position, map)
+                && MathF.Abs(DroneFlightModel.DeltaAngle(s.Heading, DroneFlightModel.HeadingOf(offset))) < 4f)
+            {
+                diving = true;
+                diveStart = offset.Length();
+            }
+            else if (diving && offset.Length() > diveStart + 2f)
+            {
+                diving = false;
+            }
+        }
+        check(impact, "Switchblade turns onto a target near the edge and impacts" + trace);
+    }
+
+    private static DroneFlightProfile Rotary() => new DroneFlightProfile
+    {
+        CruiseSpeed = 0.32f, MaxSpeed = 0.42f, MinSpeed = 0f, Acceleration = 0.012f, Deceleration = 0.02f,
+        MaxTurnDegreesPerTick = 9f, TurnRateChangePerTick = 1.5f, HeadingGain = 0.25f, TurningSlowdown = 0.85f
+    };
+
+    private static DroneFlightProfile FixedWing() => new DroneFlightProfile
+    {
+        CruiseSpeed = 0.38f, MaxSpeed = 0.7f, MinSpeed = 0.3f, Acceleration = 0.01f, Deceleration = 0.01f,
+        MaxTurnDegreesPerTick = 2.7f, TurnRateChangePerTick = 0.35f, HeadingGain = 0.15f
+    };
+
+    private static void Headings()
+    {
+        near(0, DroneFlightModel.HeadingOf(new Vector2(0f, 1f)), 1e-4, "north is 0");
+        near(90, DroneFlightModel.HeadingOf(new Vector2(1f, 0f)), 1e-4, "east is 90 (clockwise)");
+        near(-10, DroneFlightModel.DeltaAngle(5f, 355f), 1e-4, "shortest turn wraps");
+        Vector2 east = DroneFlightModel.Direction(90f);
+        near(1, east.X, 1e-5, "direction east");
+    }
+
+    private static void TurnRateIsBoundedAndEased()
+    {
+        var profile = Rotary();
+        var s = new DroneFlightState { Position = Vector2.Zero, Heading = 0f, Speed = 0f };
+        float previousRate = 0f;
+        bool overshoot = false;
+        for (int i = 0; i < 120; i++)
+        {
+            float before = s.Heading;
+            DroneFlightModel.Step(profile, ref s, 120f, 0f);
+            float change = DroneFlightModel.DeltaAngle(before, s.Heading);
+            check(MathF.Abs(change) <= profile.MaxTurnDegreesPerTick + 1e-4f, "turn limited per tick");
+            check(MathF.Abs(change - previousRate) <= profile.TurnRateChangePerTick + 1e-3f || MathF.Abs(change) <= MathF.Abs(previousRate), "turn rate rolls in");
+            if (DroneFlightModel.DeltaAngle(s.Heading, 120f) < -0.5f) overshoot = true;
+            previousRate = change;
+        }
+        check(!overshoot, "eased heading does not overshoot");
+        near(120, s.Heading, 0.05, "heading settles on target");
+    }
+
+    private static void RotaryHoversAtPoint()
+    {
+        var profile = Rotary();
+        var s = new DroneFlightState { Position = Vector2.Zero, Heading = 0f };
+        Vector2 target = new Vector2(10f, 20f);
+        for (int i = 0; i < 400; i++)
+        {
+            float distance = Vector2.Distance(s.Position, target);
+            float speed = MathF.Min(profile.CruiseSpeed, DroneFlightModel.StoppingSpeed(profile, distance - 0.1f));
+            DroneFlightModel.Step(profile, ref s, DroneFlightModel.HeadingToward(profile, s, target), speed);
+        }
+        check(Vector2.Distance(s.Position, target) < 0.6f, "rotary drone arrives: " + Vector2.Distance(s.Position, target));
+        check(s.Speed < 0.02f, "rotary drone hovers at the point");
+    }
+
+    private static void RotaryTurnsTightBehind()
+    {
+        var profile = Rotary();
+        var s = new DroneFlightState { Position = Vector2.Zero, Heading = 0f, Speed = profile.CruiseSpeed };
+        Vector2 target = new Vector2(0f, -3f);
+        float farthest = 0f;
+        for (int i = 0; i < 200 && Vector2.Distance(s.Position, target) > 0.5f; i++)
+        {
+            DroneFlightModel.Step(profile, ref s, DroneFlightModel.HeadingToward(profile, s, target), profile.CruiseSpeed);
+            farthest = MathF.Max(farthest, s.Position.Y);
+        }
+        check(Vector2.Distance(s.Position, target) <= 0.5f, "rotary drone reaches a point behind it");
+        check(farthest < 2.5f, "rotary drone turns tight: overran by " + farthest);
+    }
+
+    private static void FixedWingNeverStops()
+    {
+        var profile = FixedWing();
+        var s = new DroneFlightState { Position = Vector2.Zero, Heading = 0f, Speed = profile.CruiseSpeed };
+        for (int i = 0; i < 300; i++)
+        {
+            DroneFlightModel.Step(profile, ref s, 200f, 0f);
+            check(s.Speed >= profile.MinSpeed - 1e-5f, "fixed wing keeps flying");
+        }
+    }
+
+    private static void FixedWingExtendsBeforeTurningOntoClosePoint()
+    {
+        var profile = FixedWing();
+        float radius = profile.TurnRadius(profile.CruiseSpeed);
+        var s = new DroneFlightState { Position = Vector2.Zero, Heading = 0f, Speed = profile.CruiseSpeed };
+        Vector2 target = new Vector2(radius * 0.8f, 0f); // abeam, inside the right-hand turn circle
+        bool reached = false;
+        for (int i = 0; i < 1200 && !reached; i++)
+        {
+            DroneFlightModel.Step(profile, ref s, DroneFlightModel.HeadingToward(profile, s, target), profile.CruiseSpeed);
+            reached = Vector2.Distance(s.Position, target) < 0.8f;
+        }
+        check(reached, "fixed wing extends and comes round onto a point inside its turn circle");
+    }
+
+    private static void FixedWingOrbitHoldsRadius()
+    {
+        var profile = FixedWing();
+        Vector2 center = new Vector2(50f, 50f);
+        float radius = 9f;
+        var s = new DroneFlightState { Position = new Vector2(40f, 30f), Heading = 45f, Speed = profile.CruiseSpeed };
+        int sign = DroneFlightModel.OrbitSign(s, center);
+        float minimum = float.MaxValue, maximum = 0f;
+        for (int i = 0; i < 900; i++)
+        {
+            DroneFlightModel.Step(profile, ref s, DroneFlightModel.OrbitHeading(s, center, radius, sign), profile.CruiseSpeed);
+            if (i < 400) continue;
+            float d = Vector2.Distance(s.Position, center);
+            minimum = MathF.Min(minimum, d);
+            maximum = MathF.Max(maximum, d);
+        }
+        check(minimum > radius - 2.5f && maximum < radius + 2.5f, "orbit settles near its radius: " + minimum + ".." + maximum);
+    }
+
+    private static void OffMapTurnComesBack()
+    {
+        var profile = FixedWing();
+        Vector2 map = new Vector2(100f, 100f);
+        float margin = DroneFlightModel.OffMapMargin(profile);
+        // Heading out over the north edge with the target just behind it.
+        var s = new DroneFlightState { Position = new Vector2(50f, 97f), Heading = 0f, Speed = profile.CruiseSpeed };
+        Vector2 target = new Vector2(50f, 92f);
+        bool left = false, back = false, reached = false;
+        float farthest = 0f;
+        for (int i = 0; i < 2000 && !reached; i++)
+        {
+            float heading = DroneFlightModel.HeadingToward(profile, s, target);
+            heading = DroneFlightModel.KeepNearMap(s.Position, map, margin, heading);
+            DroneFlightModel.Step(profile, ref s, heading, profile.CruiseSpeed);
+            check(float.IsFinite(s.Position.X) && float.IsFinite(s.Position.Y), "finite position");
+            bool inside = DroneFlightModel.IsInside(s.Position, map);
+            if (!inside) left = true;
+            if (left && inside) back = true;
+            farthest = MathF.Max(farthest, s.Position.Y - map.Y);
+            reached = Vector2.Distance(s.Position, target) < 0.8f;
+        }
+        check(left, "wide turn leaves the map");
+        check(back && reached, "drone comes back in and reaches the target");
+        check(farthest <= margin + 1f, "drone stays within the off-map margin: " + farthest + " > " + margin);
+    }
+}

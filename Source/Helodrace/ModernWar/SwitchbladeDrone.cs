@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Helodrace.Ballistics;
 using RimWorld;
 using UnityEngine;
 using Waylith.Math;
@@ -192,7 +194,6 @@ namespace Helodrace
     {
         private IntVec3 loiterCenter;
         private float loiterRadius = 8f;
-        private float angle;
         private Vector3 exactPosition;
         private Thing linkedTablet;
         private Pawn linkedOperator;
@@ -206,11 +207,14 @@ namespace Helodrace
         private Thing targetThing;
         private float diveStartDistance;
         private int loiterTurnSign = 1;
+        private float speed = CruiseSpeed;
+        private float turnRate;
+        private float lastDesiredHeading;
+        private bool hasDesiredHeading;
 
         private const int DeploymentStageTicks = 3;
         private const int DeploymentCompleteTicks = 9;
-        private const float LoiterAngularSpeed = 0.048f;
-        private const float LoiterTurnDegreesPerTick = 2.7f;
+        private const float CruiseSpeed = 0.384f;
         private const float AttackTurnDegreesPerTick = 5.2f;
         private const float DiveSpeedMultiplier = 1.8f;
         private const float ImpactDistance = 0.65f;
@@ -237,12 +241,13 @@ namespace Helodrace
         public void InitializeLoiter(IntVec3 center, float radius, Thing tablet, Pawn operatorPawn, Vector3 launchDirection)
         {
             loiterCenter = center;
-            loiterRadius = Mathf.Max(2f, radius);
+            loiterRadius = MathF.Max(2f, radius);
             linkedTablet = tablet;
             linkedOperator = operatorPawn;
-            angle = Rand.Range(0f, Mathf.PI * 2f);
             exactPosition = Position.ToVector3Shifted().ToNative();
-            drawRotationDegrees = RotationDegreesForDirection(launchDirection);
+            drawRotationDegrees = DroneFlightModel.HeadingOf(MapPoint(launchDirection));
+            speed = CruiseSpeed;
+            turnRate = 0f;
             UpdateLoiterTurnSign();
             deploymentTicks = 0;
             mode = SwitchbladeDroneMode.Deploying;
@@ -301,7 +306,10 @@ namespace Helodrace
             base.ExposeData();
             Scribe_Values.Look(ref loiterCenter, "loiterCenter");
             Scribe_Values.Look(ref loiterRadius, "loiterRadius", 8f);
-            Scribe_Values.Look(ref angle, "angle");
+            Scribe_Values.Look(ref speed, "speed", CruiseSpeed);
+            Scribe_Values.Look(ref turnRate, "turnRate");
+            Scribe_Values.Look(ref lastDesiredHeading, "lastDesiredHeading");
+            Scribe_Values.Look(ref hasDesiredHeading, "hasDesiredHeading");
             NativeVectorScribe.Look(ref exactPosition, "exactPosition");
             Scribe_Values.Look(ref ticksSinceSmoke, "ticksSinceSmoke");
             Scribe_Values.Look(ref deploymentTicks, "deploymentTicks");
@@ -320,7 +328,7 @@ namespace Helodrace
             base.Tick();
             TickMovement();
             ticksSinceSmoke++;
-            if (Map != null && ticksSinceSmoke >= 18)
+            if (Map != null && IsOverMap && ticksSinceSmoke >= 18)
             {
                 FleckMaker.ThrowSmoke(exactPosition.ToGame(), Map, 0.25f);
                 ticksSinceSmoke = 0;
@@ -394,19 +402,18 @@ namespace Helodrace
         private void TickDeploying()
         {
             deploymentTicks++;
-            AdvanceForward(LoiterSpeed);
+            Fly(drawRotationDegrees, Profile.CruiseSpeed);
             if (deploymentTicks >= DeploymentCompleteTicks)
             {
                 mode = SwitchbladeDroneMode.Loiter;
-                TickLoiter();
             }
         }
 
         private void TickLoiter()
         {
-            Vector3 desiredDirection = DesiredLoiterDirection();
-            TurnTowardsDirection(desiredDirection, LoiterTurnDegreesPerTick);
-            AdvanceForward(LoiterSpeed);
+            DroneFlightState state = FlightState;
+            Vector2 center = MapPoint(loiterCenter.ToVector3Shifted().ToNative());
+            Fly(DroneFlightModel.OrbitHeading(state, center, loiterRadius, loiterTurnSign), Profile.CruiseSpeed);
         }
 
         private void TickTurningToTarget()
@@ -414,17 +421,19 @@ namespace Helodrace
             if (!TryUpdateTargetCell())
             {
                 mode = SwitchbladeDroneMode.Loiter;
+                UpdateLoiterTurnSign();
                 return;
             }
 
-            Vector3 desiredDirection = targetCell.ToVector3Shifted().ToNative() - exactPosition;
-            desiredDirection.Y = 0f;
-            TurnTowardsDirection(desiredDirection, AttackTurnDegreesPerTick);
-            AdvanceForward(LoiterSpeed);
+            Vector2 target = MapPoint(targetCell.ToVector3Shifted().ToNative());
+            DroneFlightState state = FlightState;
+            Fly(DroneFlightModel.HeadingToward(Profile, state, target), Profile.CruiseSpeed);
 
-            if (Mathf.Abs(Mathf.DeltaAngle(drawRotationDegrees, RotationDegreesForDirection(desiredDirection))) < 4f)
+            state = FlightState;
+            Vector2 offset = target - state.Position;
+            if (Map != null && IsOverMap && MathF.Abs(DroneFlightModel.DeltaAngle(state.Heading, DroneFlightModel.HeadingOf(offset))) < 4f)
             {
-                diveStartDistance = Mathf.Max(1f, desiredDirection.Length());
+                diveStartDistance = MathF.Max(1f, offset.Length());
                 mode = SwitchbladeDroneMode.Diving;
             }
         }
@@ -434,27 +443,90 @@ namespace Helodrace
             if (!TryUpdateTargetCell())
             {
                 mode = SwitchbladeDroneMode.Loiter;
+                UpdateLoiterTurnSign();
                 return;
             }
 
-            Vector3 target = targetCell.ToVector3Shifted().ToNative();
-            Vector3 direction = target - exactPosition;
-            direction.Y = 0f;
-            float distance = direction.Length();
-            if (distance <= ImpactDistance)
+            Vector2 target = MapPoint(targetCell.ToVector3Shifted().ToNative());
+            Vector2 previous = FlightState.Position;
+            DroneFlightState state = FlightState;
+            Fly(DroneFlightModel.HeadingToward(Profile, state, target), Profile.MaxSpeed);
+
+            Vector2 current = FlightState.Position;
+            if (DistanceToSegment(target, previous, current) <= ImpactDistance)
             {
+                exactPosition = new Vector3(target.X, exactPosition.Y, target.Y);
+                SetPositionFromExactPosition();
                 Impact();
                 return;
             }
 
-            float speed = LoiterSpeed * DiveSpeedMultiplier;
-            Vector3 normalizedDirection = direction.normalized;
-            drawRotationDegrees = RotationDegreesForDirection(normalizedDirection);
-            exactPosition += normalizedDirection * Mathf.Min(speed, distance);
+            // Missed the turn onto a moving target: come round and line up again.
+            if (Vector2.Distance(current, target) > diveStartDistance + 2f)
+            {
+                mode = SwitchbladeDroneMode.TurningToTarget;
+            }
+        }
+
+        private static readonly DroneFlightProfile Profile = new DroneFlightProfile
+        {
+            CruiseSpeed = CruiseSpeed,
+            MaxSpeed = CruiseSpeed * DiveSpeedMultiplier,
+            MinSpeed = CruiseSpeed * 0.8f,
+            Acceleration = 0.012f,
+            Deceleration = 0.01f,
+            MaxTurnDegreesPerTick = AttackTurnDegreesPerTick,
+            TurnRateChangePerTick = 0.6f,
+            HeadingGain = 0.15f
+        };
+
+        private DroneFlightState FlightState => new DroneFlightState
+        {
+            Position = MapPoint(exactPosition),
+            Heading = drawRotationDegrees,
+            Speed = speed,
+            TurnRate = turnRate,
+            LastDesiredHeading = lastDesiredHeading,
+            HasDesiredHeading = hasDesiredHeading
+        };
+
+        private static float Clamp01(float value) => Math.Clamp(value, 0f, 1f);
+
+        private static Vector2 MapPoint(Vector3 position) => new Vector2(position.X, position.Z);
+
+        /// <summary>
+        /// Flies one tick. The drone may leave the map to finish a wide turn: it then stays on the edge cell for the
+        /// game, is not drawn and does not act, and heads back in once it is past the off-map margin.
+        /// </summary>
+        private void Fly(float desiredHeading, float desiredSpeed)
+        {
+            if (Map == null)
+            {
+                return;
+            }
+
+            DroneFlightState state = FlightState;
+            Vector2 mapSize = new Vector2(Map.Size.x, Map.Size.z);
+            desiredHeading = DroneFlightModel.KeepNearMap(state.Position, mapSize, DroneFlightModel.OffMapMargin(Profile), desiredHeading);
+            DroneFlightModel.Step(Profile, ref state, desiredHeading, desiredSpeed);
+            exactPosition = new Vector3(state.Position.X, exactPosition.Y, state.Position.Y);
+            drawRotationDegrees = state.Heading;
+            speed = state.Speed;
+            turnRate = state.TurnRate;
+            lastDesiredHeading = state.LastDesiredHeading;
+            hasDesiredHeading = state.HasDesiredHeading;
             SetPositionFromExactPosition();
         }
 
-        private float LoiterSpeed => LoiterAngularSpeed * loiterRadius;
+        private bool IsOverMap => Map != null && DroneFlightModel.IsInside(MapPoint(exactPosition), new Vector2(Map.Size.x, Map.Size.z));
+
+        private static float DistanceToSegment(Vector2 point, Vector2 start, Vector2 end)
+        {
+            Vector2 segment = end - start;
+            float lengthSquared = segment.LengthSquared();
+            float t = lengthSquared < 1e-6f ? 0f : Clamp01(Vector2.Dot(point - start, segment) / lengthSquared);
+            return Vector2.Distance(point, start + segment * t);
+        }
 
         private bool TryUpdateTargetCell()
         {
@@ -476,35 +548,15 @@ namespace Helodrace
             return targetCell.InBounds(Map);
         }
 
-        private Vector3 DesiredLoiterDirection()
-        {
-            Vector3 radial = exactPosition - loiterCenter.ToVector3Shifted().ToNative();
-            radial.Y = 0f;
-            if (radial.LengthSquared() < 0.001f)
-            {
-                return DirectionForRotationDegrees(drawRotationDegrees);
-            }
-
-            float distance = radial.Length();
-            Vector3 radialDirection = radial / distance;
-            Vector3 tangentDirection = new Vector3(-radialDirection.Z, 0f, radialDirection.X) * loiterTurnSign;
-            float radialCorrection = Mathf.Clamp((distance - loiterRadius) / loiterRadius, -0.85f, 0.85f);
-            return (tangentDirection - radialDirection * radialCorrection).normalized;
-        }
-
         private void UpdateLoiterTurnSign()
         {
-            Vector3 radial = exactPosition - loiterCenter.ToVector3Shifted().ToNative();
-            radial.Y = 0f;
-            if (radial.LengthSquared() < 0.001f)
+            Vector2 center = MapPoint(loiterCenter.ToVector3Shifted().ToNative());
+            if (Vector2.DistanceSquared(FlightState.Position, center) < 0.001f)
             {
                 return;
             }
 
-            Vector3 radialDirection = radial.normalized;
-            Vector3 clockwiseTangent = new Vector3(-radialDirection.Z, 0f, radialDirection.X);
-            Vector3 currentDirection = DirectionForRotationDegrees(drawRotationDegrees);
-            loiterTurnSign = Vector3.Dot(currentDirection, clockwiseTangent) >= 0f ? 1 : -1;
+            loiterTurnSign = DroneFlightModel.OrbitSign(FlightState, center);
         }
 
         private void Impact()
@@ -540,30 +592,7 @@ namespace Helodrace
             targetThing.TakeDamage(damageInfo);
         }
 
-        private void AdvanceForward(float speed)
-        {
-            if (Map == null)
-            {
-                return;
-            }
-
-            Vector3 direction = DirectionForRotationDegrees(drawRotationDegrees);
-            Vector3 nextPosition = exactPosition + direction * speed;
-            if (!nextPosition.ToGame().ToIntVec3().InBounds(Map))
-            {
-                Vector3 recoveryDirection = loiterCenter.ToVector3Shifted().ToNative() - exactPosition;
-                recoveryDirection.Y = 0f;
-                if (recoveryDirection.LengthSquared() > 0.001f)
-                {
-                    drawRotationDegrees = RotationDegreesForDirection(recoveryDirection);
-                    nextPosition = exactPosition + DirectionForRotationDegrees(drawRotationDegrees) * speed;
-                }
-            }
-
-            exactPosition = nextPosition;
-            SetPositionFromExactPosition();
-        }
-
+        /// <summary>The game cell is the nearest map cell; the exact position may lie beyond the edge.</summary>
         private void SetPositionFromExactPosition()
         {
             if (Map == null)
@@ -572,65 +601,23 @@ namespace Helodrace
             }
 
             IntVec3 cell = exactPosition.ToGame().ToIntVec3();
-            if (!cell.InBounds(Map))
+            cell = new IntVec3(
+                Math.Clamp(cell.x, 0, Map.Size.x - 1),
+                0,
+                Math.Clamp(cell.z, 0, Map.Size.z - 1));
+            if (cell != Position)
             {
-                cell = new IntVec3(
-                    Mathf.Clamp(cell.x, 0, Map.Size.x - 1),
-                    0,
-                    Mathf.Clamp(cell.z, 0, Map.Size.z - 1));
-                exactPosition = cell.ToVector3Shifted().ToNative();
+                Position = cell;
             }
-
-            Position = cell;
-        }
-
-        private void TurnTowardsDirection(Vector3 desiredDirection, float maxDegrees)
-        {
-            desiredDirection.Y = 0f;
-            if (desiredDirection.LengthSquared() < 0.001f)
-            {
-                return;
-            }
-
-            float desiredDegrees = RotationDegreesForDirection(desiredDirection);
-            drawRotationDegrees = AngleMath.MoveTowards(drawRotationDegrees, desiredDegrees, maxDegrees);
-        }
-
-        private static float NormalizeAngle(float value)
-        {
-            while (value < 0f)
-            {
-                value += Mathf.PI * 2f;
-            }
-
-            while (value >= Mathf.PI * 2f)
-            {
-                value -= Mathf.PI * 2f;
-            }
-
-            return value;
-        }
-
-        private static float RotationDegreesForDirection(Vector3 direction)
-        {
-            direction.Y = 0f;
-            if (direction.LengthSquared() < 0.001f)
-            {
-                return 0f;
-            }
-
-            direction = direction.normalized;
-            return Mathf.Atan2(direction.X, direction.Z) * Mathf.Rad2Deg;
-        }
-
-        private static Vector3 DirectionForRotationDegrees(float rotationDegrees)
-        {
-            float radians = rotationDegrees * Mathf.Deg2Rad;
-            return new Vector3(Mathf.Sin(radians), 0f, Mathf.Cos(radians));
         }
 
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
+            if (!IsOverMap)
+            {
+                return;
+            }
+
             Material material = CurrentMaterial;
             if (material == null)
             {
