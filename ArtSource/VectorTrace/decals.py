@@ -23,6 +23,11 @@ DEFAULTS=dict(decal_tolerance=7,decal_close_px=0,decal_open_px=1,decal_min_area_
     # slats: inside bright decal panels, thin repeating lines of another level (<= slat_max_px wide, differing by
     # > slat_step) are cut as separate dark slats, grown by slat_grow_px (hand louvre: #464646 bars on #6d6d6d)
     slat_bands=['light'],slat_max_px=3,slat_step=6,slat_grow_px=1,slat_min_area_px=60,slat_min_length_px=12,
+    # grilles: where stripe gaps were filled densely (colour texture) or where the normal map has dense relief
+    # stripes (UH-60M exhaust louvres exist only in the normal map) -> own regions, band 'grille'
+    grille_zone_close=3,normal_relief=24,normal_gap_px=6,normal_stripe_px=6,normal_open_px=2,
+    # 'as': 'tones' override: split the region into `levels` texture tone levels (wheel: tyre / rim / hub)
+    tone_min_area_px=40,tone_min_thickness_px=2,tone_smooth_px=5,
     # 'light' = brighter than paint + decal_light_tolerance (UH-60M cabin louvre panel, lum 51/64 stripes)
     # per-model exceptions: [{"uv":[u,v],"as":"paint","reason":...}] turns the region under the UV point back to paint
     decal_overrides=[])
@@ -80,16 +85,26 @@ def _ear_clip(poly):
     if len(v)==3:tris.append(np.array(v))
     return tris
 
-def regions(lum,paint,params=None):
-    """lum: texture luminance (rows bottom-up as Blender stores pixels, 0-255)."""
+def regions(lum,paint,params=None,normal=None):
+    """lum: texture luminance (rows bottom-up as Blender stores pixels, 0-255). normal: optional normal map RGB
+    (same orientation) for relief-only grilles. Earlier regions win where they overlap (grilles first)."""
     import contourpy
     from scipy import ndimage
     t={**DEFAULTS,**(params or {})};h,w=lum.shape;out=[];keep=np.zeros(lum.shape,bool)
+    if normal is not None:
+        r=normal.astype(float);relief=(np.abs(r[...,0]-128)>t['normal_relief'])|(np.abs(r[...,1]-128)>t['normal_relief'])
+        g=_fill_stripe_gaps(relief,t['normal_gap_px'],t['normal_stripe_px'])
+        g=ndimage.binary_opening(g,iterations=t['normal_open_px'])  # single seam lines vanish, filled stripe fields stay
+        out+=_band_regions(g,t,h,w,keep,('grille',None))
     for lo,hi in t['decal_bands']:
         if lo=='light':lo=paint+t['decal_light_tolerance']
         else:hi=paint-t['decal_tolerance'] if hi is None else min(hi,paint-t['decal_tolerance'])
-        m=(lum>=lo)&(lum<hi)
-        if t['decal_gap_px']:m=_fill_stripe_gaps(m,t['decal_gap_px'],t['decal_stripe_px'])
+        raw=(lum>=lo)&(lum<hi);m=raw
+        if t['decal_gap_px']:
+            m=_fill_stripe_gaps(raw,t['decal_gap_px'],t['decal_stripe_px'])
+            zone=ndimage.binary_closing(m&~raw,iterations=t['grille_zone_close'])&m
+            zone=ndimage.binary_opening(zone,iterations=1)
+            out+=_band_regions(zone,t,h,w,keep,('grille',None));m=m&~zone
         if t['decal_close_px']:m=ndimage.binary_closing(m,iterations=t['decal_close_px'])
         if t['decal_open_px']:m=ndimage.binary_opening(m,iterations=t['decal_open_px'])
         found=_band_regions(m,t,h,w,keep,(lo,hi))
@@ -130,6 +145,21 @@ def _slats(lum,region,t,h,w):
         pieces=[uv(hull)] if sol>=t['decal_convex_solidity'] else [uv(tri) for tri in _ear_clip(ring)]
         out.append(dict(polygon=uv(ring),pieces=pieces,area_px=int(r.sum()),solidity=float(sol),band=['slat',None]))
     return out
+
+def tone_regions(lum,region,levels,t,h,w):
+    """Split one decal region into texture tone levels (darkest = level 0)."""
+    from scipy import ndimage
+    (y0,x0),inside=region['mask'];sub=ndimage.median_filter(lum[y0:y0+inside.shape[0],x0:x0+inside.shape[1]],size=t['tone_smooth_px']);v=sub[inside]
+    c=np.quantile(v,np.linspace(0,1,levels+2)[1:-1])
+    for _ in range(20):
+        lab=np.abs(v[:,None]-c[None]).argmin(1);c=np.array([v[lab==k].mean() if (lab==k).any() else c[k] for k in range(levels)])
+    order=np.argsort(c);level=np.full(sub.shape,-1);level[inside]=np.argsort(order)[np.abs(v[:,None]-c[None]).argmin(1)]
+    tt={**t,'decal_min_area_px':t['tone_min_area_px'],'decal_min_thickness_px':t['tone_min_thickness_px'],'decal_min_solidity':0.0}
+    out=[]
+    for k in range(levels-1,-1,-1):  # lighter (inner hub) levels claim first
+        m=np.zeros(lum.shape,bool);m[y0:y0+inside.shape[0],x0:x0+inside.shape[1]]=ndimage.binary_opening(level==k,iterations=1)
+        out+=_band_regions(m,tt,h,w,np.zeros(lum.shape,bool),('tone',k))
+    return out+[dict(region,band=['tone',0])]  # the whole region underneath: leftovers read as the darkest tone
 
 def _band_regions(m,t,h,w,keep,band):
     import contourpy
@@ -210,10 +240,16 @@ if __name__=='__main__':
     paint=rules.paint_albedo(al[fid>=0]);params={**job.get('paint',{})};out={}
     for path in job.get('decal_textures',[]):
         im=np.asarray(Image.open(path).convert('RGB')).astype(float)[::-1]  # bottom-up like Blender pixels
-        L=0.2126*im[...,0]+0.7152*im[...,1]+0.0722*im[...,2];regs,_=regions(L,paint,params);dropped=[]
-        for ov in {**DEFAULTS,**params}['decal_overrides']:
-            hit=[k for k,r in enumerate(regs) if _inside(ov['uv'],r['polygon'])]
+        L=0.2126*im[...,0]+0.7152*im[...,1]+0.0722*im[...,2]
+        npath=job.get('decal_normals',{}).get(Path(path).name);nrm=np.asarray(Image.open(npath).convert('RGB'))[::-1] if npath else None
+        regs,_=regions(L,paint,params,normal=nrm);dropped=[];tones=[];tt={**DEFAULTS,**params}
+        for ov in tt['decal_overrides']:
+            hit=[k for k,r in enumerate(regs) if _inside(ov['uv'],r['polygon']) and r['band'][0]!='grille']
             if ov.get('as')=='paint':dropped+=[dict(ov,region_area_px=regs[k]['area_px']) for k in hit];regs=[r for k,r in enumerate(regs) if k not in hit]
+            elif ov.get('as')=='tones':
+                for k in hit:tones+=tone_regions(L,regs[k],ov.get('levels',3),tt,*L.shape)
+                dropped+=[dict(ov,region_area_px=regs[k]['area_px']) for k in hit];regs=[r for k,r in enumerate(regs) if k not in hit]
+        regs=tones+regs  # tone levels claim their area first
         out[Path(path).name]=dict(regions=len(regs),pieces=[np.asarray(pc).round(6).tolist() for r in regs for pc in r['pieces']],
             piece_region=[i for i,r in enumerate(regs) for _ in r['pieces']],
             polygons=[np.asarray(r['polygon']).round(6).tolist() for r in regs],bands=[r['band'] for r in regs],overridden=dropped)

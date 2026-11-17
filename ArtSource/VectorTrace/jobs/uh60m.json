@@ -613,6 +613,68 @@
     ],
     "as": "paint",
     "reason": "Exhaust nacelle body: same darkness as the grey deck panels, but the user wants only the exhaust opening (inner oval) grey and the nacelle tan (2026-11-17)"
+   },
+   {
+    "uv": [
+     0.0508,
+     0.5137
+    ],
+    "as": "tones",
+    "levels": 3,
+    "reason": "Wheel tyre texture: colour like the texture (tyre / rim / hub), user 2026-11-17"
+   }
+  ],
+  "colour_boxes": [
+   {
+    "box": [
+     [
+      -1.8,
+      -4.6,
+      0.0
+     ],
+     [
+      -1.0,
+      -2.9,
+      0.9
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "starboard main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
+    "dark": "#353535"
+   },
+   {
+    "box": [
+     [
+      1.0,
+      -4.6,
+      0.0
+     ],
+     [
+      1.8,
+      -2.9,
+      0.9
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "port main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
+    "dark": "#353535"
+   },
+   {
+    "box": [
+     [
+      -0.15,
+      4.6,
+      0.1
+     ],
+     [
+      0.15,
+      5.5,
+      0.85
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "tail gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
+    "dark": "#353535"
    }
   ]
  },
@@ -1854,5 +1916,8 @@
  "paint_choice": "Balanced pick from paint_tuning: boundary F1 within 0.004 of the best while keeping colour-class agreement 0.84 (best-F1 row drops to 0.80)",
  "decal_textures": [
   "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_d.png"
- ]
+ ],
+ "decal_normals": {
+  "UH60M_d.png": "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_n.png"
+ }
 }

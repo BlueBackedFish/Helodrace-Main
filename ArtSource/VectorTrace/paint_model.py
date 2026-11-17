@@ -164,13 +164,23 @@ def wmedian(v):
 alb=wmedian(F['alb']);hz=wmedian(F['z']);parea=np.bincount(inv,weights=w)
 pdecal=np.bincount(inv,weights=F['decal']*w)>0.5*parea
 # decal colour per patch from its region's darkness band (bright band -> grey_decal_light)
-band_of={}
+band_full={}
 for name_,d_ in DECALS.items():
-    for k_,(lo_,hi_) in enumerate(d_.get('bands',[])):band_of[k_]=lo_
+    for k_,bd in enumerate(d_.get('bands',[])):band_full[k_]=bd
+def decal_colour(bd):
+    """decal band -> colour: tone level / slat / grille / vent opening (very dark) / bright panel / grey panel"""
+    if bd is None:return P['grey']
+    lo_,hi_=bd
+    if lo_=='tone':return P['tones'][min(int(hi_),len(P['tones'])-1)]
+    if lo_=='slat':return P['slat']
+    if lo_=='grille':return P['grille']
+    if lo_>=paint:return P['grey_decal_light']
+    if hi_ is not None and hi_<=15:return P['vent']
+    return P['grey']
 pcolour=[False]*len(ids)
 for k_ in np.flatnonzero(pdecal):
     regs_=F['region'][inv==k_];regs_=regs_[regs_>=0];r_=int(np.bincount(regs_).argmax()) if len(regs_) else -1
-    lo_=band_of.get(r_);pcolour[k_]=P['slat'] if lo_=='slat' else P['grey_decal_light'] if (isinstance(lo_,(int,float)) and lo_>=paint) else P['grey']
+    pcolour[k_]=decal_colour(band_full.get(r_))
 la,lb=inv[i0],inv[i1];m=la!=lb
 pairs=np.sort(np.stack([la[m],lb[m]],1),1);u,idx=np.unique(pairs,axis=0,return_inverse=True);shared=np.bincount(idx,weights=E[m,3])
 # where each decal region shows on the canvas (for numbered review images)
@@ -195,6 +205,13 @@ for c in meshes:
     me=c.data;me.materials.clear();slots={}
     for i,p in enumerate(me.polygons):
         hexc=colour[int(inv[start+i])]
+        bd=band_full.get(int(F['region'][start+i])) if F['region'][start+i]>=0 else None
+        if not (bd and bd[0]=='tone'):
+            cc=F['centre'][start+i]
+            for bx in P.get('colour_boxes',[]):
+                if all(bx['box'][0][a_]<=cc[a_]<=bx['box'][1][a_] for a_ in range(3)):
+                    # rubber etc.: faces clearly darker than the paint keep a dark colour inside the box
+                    hexc=bx['dark'] if ('dark' in bx and F['alb'][start+i]<paint-P['paint_tolerance']) else bx['colour']
         if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))
         p.material_index=slots[hexc]
     start+=len(me.polygons)

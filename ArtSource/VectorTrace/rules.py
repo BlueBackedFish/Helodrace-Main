@@ -10,6 +10,11 @@ DEFAULTS=dict(
     glass_below=8,paint_tolerance=7,light_tolerance=15,glass='#1c1c1c',grey='#5e5e5e',grey_light='#7f7f7f',
     grey_decal_light='#6d6d6d',  # bright decals (louvre panel), the hand trace's louvre grey
     slat='#464646',  # louvre slats inside bright decals
+    # decal colours by type (user 2026-11-17: not every decal the same grey); hand-trace fills
+    vent='#353535',grille='#756e68',tones=['#353535','#4f4f4f','#474747'],
+    # touching decals that end up the same colour step apart along this grey ladder (hand-trace greys)
+    grey_palette=['#353535','#3c3c3c','#464646','#4f4f4f','#585858','#5e5e5e','#676767','#6d6d6d','#757575','#7f7f7f'],
+    decal_contrast=True,
     # tan brightness vs height / roof height (isotonic fit of the hand trace), stepwise
     tone_by_roof=[[0.0,95.9],[0.45,103.3],[0.65,111.4],[0.82,117.8],[1.0,118.9],[1.017,124.5],[1.045,126.7]],
     # the hand trace's tan fills: the palette the tone snaps to
@@ -72,6 +77,14 @@ def colour_regions(ids,albedo,height,area,pairs,shared,roof,paint,params=None,de
             if (level[i]-max(lu,ld)>=t['sandwich_min_step']) or (min(lu,ld)-level[i]>=t['sandwich_min_step']):level[i]=(lu+ld)/2
     for i in target:
         j=int(np.abs(pal_l-level[i]).argmin());tan_idx[i]=j;colour[i]=pal[j]
+    # touching decal regions of the same colour: the smaller one steps one grey away (lighter if possible)
+    if t['decal_contrast'] and dec:
+        gp=[g for g in t['grey_palette']]
+        for k in np.argsort(-np.asarray(shared)):
+            a_,b_=int(pairs[k][0]),int(pairs[k][1])
+            if dec.get(a_) and dec.get(b_) and colour[a_]==colour[b_] and colour[a_] in gp:
+                s,o=(a_,b_) if area_of[a_]<area_of[b_] else (b_,a_);j=gp.index(colour[s])
+                colour[s]=gp[j+1] if j+1<len(gp) else gp[j-1]
     # optional: touching tan regions closer than min_contrast step apart (hand-trace panel separation)
     order=np.argsort(-np.asarray(shared))
     for _ in range(4 if t['min_contrast']>0 else 0):

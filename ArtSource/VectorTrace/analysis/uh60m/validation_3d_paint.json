@@ -1,12 +1,12 @@
 {
- "image": ".temp/VectorTrace/uh60m/paint5/paint_flat.png",
+ "image": ".temp/VectorTrace/uh60m/paint6/paint_flat.png",
  "score": {
-  "silhouette_iou": 0.9789652501936096,
-  "boundary_precision": 0.7133021564042609,
-  "boundary_recall": 0.7741002815186792,
-  "boundary_f1": 0.7424586460292276,
-  "lum_mae": 9.354203947737771,
-  "class_agreement": 0.8815168295608238,
-  "shapes": 364
+  "silhouette_iou": 0.9784408998363707,
+  "boundary_precision": 0.7140853302162478,
+  "boundary_recall": 0.8310502283105022,
+  "boundary_f1": 0.768140728409907,
+  "lum_mae": 8.37420079149273,
+  "class_agreement": 0.9182592266350069,
+  "shapes": 512
  }
 }
