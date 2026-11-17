@@ -93,6 +93,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>120</minRelayTicks>
         <relayTicksPerDegree>2.9</relayTicksPerDegree>
+        <maxRelayWorkers>2</maxRelayWorkers>
         <freeTraverse>true</freeTraverse>
         <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
         <modeSwitchTicks>90</modeSwitchTicks>
@@ -197,6 +198,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>120</minRelayTicks>
         <relayTicksPerDegree>3.4</relayTicksPerDegree>
+        <maxRelayWorkers>2</maxRelayWorkers>
         <freeTraverse>true</freeTraverse>
         <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
         <modeSwitchTicks>90</modeSwitchTicks>
@@ -271,6 +273,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>150</minRelayTicks>
         <relayTicksPerDegree>3.9</relayTicksPerDegree>
+        <maxRelayWorkers>3</maxRelayWorkers>
       </li>
     </comps>
     <modExtensions>
@@ -349,6 +352,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>150</minRelayTicks>
         <relayTicksPerDegree>3.0</relayTicksPerDegree>
+        <maxRelayWorkers>2</maxRelayWorkers>
       </li>
     </comps>
     <modExtensions>
@@ -428,6 +432,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>150</minRelayTicks>
         <relayTicksPerDegree>3.5</relayTicksPerDegree>
+        <maxRelayWorkers>2</maxRelayWorkers>
       </li>
     </comps>
     <modExtensions>
@@ -622,6 +627,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>600</minRelayTicks>
         <relayTicksPerDegree>20.9</relayTicksPerDegree>
+        <maxRelayWorkers>4</maxRelayWorkers>
       </li>
     </comps>
     <modExtensions>
@@ -820,6 +826,7 @@
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>900</minRelayTicks>
         <relayTicksPerDegree>33.4</relayTicksPerDegree>
+        <maxRelayWorkers>6</maxRelayWorkers>
       </li>
     </comps>
     <modExtensions>

@@ -11,10 +11,16 @@ namespace Helodrace
 {
     public class CompProperties_TurretMount : CompProperties
     {
-        /// <summary>Work ticks for any re-lay, however small the turn.</summary>
+        /// <summary>Work ticks to lift the legs, trails or baseplate before they start to turn.</summary>
         public int minRelayTicks = 150;
-        /// <summary>Extra work ticks per degree turned.</summary>
+        /// <summary>Work ticks for each degree the lifted mount is carried round.</summary>
         public float relayTicksPerDegree = 3f;
+        /// <summary>Colonists who can carry the mount at once; their work adds up.</summary>
+        public int maxRelayWorkers = 2;
+        /// <summary>Distance from the center to the carrying hands; 0 derives it from the footprint.</summary>
+        public float carryRadius;
+        /// <summary>Carrying posts in degrees clockwise from the mount heading, filled in order.</summary>
+        public List<float> carryAngles = new List<float> { 180f, 140f, 220f, 100f, 260f, 60f, 300f, 0f };
         /// <summary>Free carrying capacity (kg) at which the worker's capacity factor is 1.</summary>
         public float referenceFreeCapacity = 35f;
         public float minCapacityFactor = 0.5f;
@@ -31,23 +37,31 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// The laid direction of a fixed weapon's legs or trails. It can be re-laid
-    /// to any heading, and moves the traverse arc and the crew positions with it.
+    /// The laid direction of a fixed weapon's legs or trails. Colonists lift it
+    /// and carry it round to any heading; the traverse arc, the gun and the crew
+    /// positions turn with it.
     /// </summary>
     public class CompTurretMount : ThingComp
     {
         public const string RelayJobDefName = "HD_RelayTurretMount";
+        /// <summary>Degrees the mount must turn before the map mesh is printed again.</summary>
+        private const float ReprintDegrees = 1.5f;
 
         private float mountAngle = float.NaN;
         private float pendingAngle = float.NaN;
+        private float liftWork;
+        private float turnedDegrees;
         private bool freeMode;
         private int switchTicksLeft;
+        private float printedAngle = float.NaN;
 
         public CompProperties_TurretMount Props => (CompProperties_TurretMount)props;
 
         public float MountAngle => float.IsNaN(mountAngle) ? parent.Rotation.AsAngle : mountAngle;
         public bool RelayPending => !float.IsNaN(pendingAngle);
         public float PendingAngle => pendingAngle;
+        /// <summary>The mount is off the ground and cannot fire.</summary>
+        public bool Lifted => RelayPending && liftWork >= Props.minRelayTicks;
         public bool Switching => switchTicksLeft > 0;
         public bool FreeTraverse => Props.freeTraverse && freeMode && !Switching;
         public float AccuracyFactor => FreeTraverse ? Props.freeTraverseAccuracyFactor : 1f;
@@ -62,10 +76,12 @@ namespace Helodrace
             {
                 // A newly built or reinstalled weapon is laid in its placement facing.
                 mountAngle = parent.Rotation.AsAngle;
-                pendingAngle = float.NaN;
                 freeMode = false;
                 switchTicksLeft = 0;
+                ClearRelay();
             }
+
+            printedAngle = MountAngle;
         }
 
         public override void CompTick()
@@ -82,6 +98,8 @@ namespace Helodrace
             base.PostExposeData();
             Scribe_Values.Look(ref mountAngle, "mountAngle", float.NaN);
             Scribe_Values.Look(ref pendingAngle, "pendingMountAngle", float.NaN);
+            Scribe_Values.Look(ref liftWork, "relayLiftWork");
+            Scribe_Values.Look(ref turnedDegrees, "relayTurnedDegrees");
             Scribe_Values.Look(ref freeMode, "freeTraverse");
             Scribe_Values.Look(ref switchTicksLeft, "traverseSwitchTicksLeft");
         }
@@ -101,7 +119,7 @@ namespace Helodrace
             yield return new Command_Action
             {
                 defaultLabel = "HD_TurretMount_Relay".Translate(),
-                defaultDesc = "HD_TurretMount_RelayDesc".Translate(),
+                defaultDesc = "HD_TurretMount_RelayDesc".Translate(Props.maxRelayWorkers),
                 icon = parent.def.uiIcon,
                 action = BeginRelayTargeting
             };
@@ -112,7 +130,7 @@ namespace Helodrace
                 {
                     defaultLabel = "HD_TurretMount_CancelRelay".Translate(),
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/Cancel"),
-                    action = () => pendingAngle = float.NaN
+                    action = CancelRelay
                 };
             }
 
@@ -153,7 +171,7 @@ namespace Helodrace
 
             if (RelayPending)
             {
-                lines.Add("HD_TurretMount_RelayPendingInspect".Translate(
+                lines.Add((Lifted ? "HD_TurretMount_RelayingInspect" : "HD_TurretMount_RelayPendingInspect").Translate(
                     PendingTurnDegrees.ToString("0"),
                     ((int)BaseRelayWorkTicks).ToStringSecondsFromTicks()).ToString());
             }
@@ -189,29 +207,157 @@ namespace Helodrace
                     }
 
                     pendingAngle = TurretTraverseUtility.Normalize(TurretTraverseUtility.Heading(offset));
+                    OrderCrewToRelay();
                 });
         }
 
-        public void CompleteRelay()
+        /// <summary>
+        /// The crew already at the gun puts it down and carries the mount round
+        /// at once, whatever their work settings, then goes back to their posts.
+        /// </summary>
+        private void OrderCrewToRelay()
+        {
+            Map map = parent.Map;
+            JobDef relayDef = DefDatabase<JobDef>.GetNamedSilentFail(RelayJobDefName);
+            if (map == null || relayDef == null)
+            {
+                return;
+            }
+
+            CompMultiCrewTurret crew = parent.GetComp<CompMultiCrewTurret>();
+            Pawn manning = parent.TryGetComp<CompMannable>()?.ManningPawn;
+            List<Pawn> operators = new List<Pawn>();
+            foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+            {
+                Job job = pawn.CurJob;
+                if (job != null && job.targetA.Thing == parent
+                    && (pawn == manning || job.def.defName == CompMultiCrewTurret.OperateJobDefName))
+                {
+                    operators.Add(pawn);
+                }
+            }
+
+            foreach (Pawn pawn in operators)
+            {
+                Job previous = pawn.CurJob;
+                JobDef resumeDef = previous.def;
+                int resumeRole = previous.def.defName == CompMultiCrewTurret.OperateJobDefName ? previous.count : -1;
+                if (resumeRole >= 0 && crew?.RoleAt(resumeRole) == null)
+                {
+                    continue;
+                }
+
+                Job relay = JobMaker.MakeJob(relayDef, parent);
+                if (pawn.jobs.TryTakeOrderedJob(relay) && pawn.jobs.curDriver is JobDriver_RelayTurretMount driver)
+                {
+                    driver.SetResume(resumeDef, resumeRole);
+                }
+            }
+        }
+
+        private void CancelRelay()
+        {
+            ClearRelay();
+            Reprint(true);
+        }
+
+        private void ClearRelay()
+        {
+            pendingAngle = float.NaN;
+            liftWork = 0f;
+            turnedDegrees = 0f;
+        }
+
+        /// <summary>
+        /// One tick of <paramref name="pawn"/>'s work: lift the mount first, then
+        /// carry it toward the new heading a little at a time.
+        /// </summary>
+        public void DoRelayWork(Pawn pawn)
         {
             if (!RelayPending)
             {
                 return;
             }
 
-            mountAngle = pendingAngle;
-            pendingAngle = float.NaN;
-            parent.Map?.mapDrawer.MapMeshDirty(parent.Position, MapMeshFlagDefOf.Things);
-            if (parent is Building_TurretGun turret && turret.Top != null)
+            float work = WorkRate(pawn);
+            if (liftWork < Props.minRelayTicks)
             {
-                turret.Top.CurRotation = mountAngle;
+                float lift = Math.Min(work, Props.minRelayTicks - liftWork);
+                liftWork += lift;
+                work -= lift;
+                if (work <= 0f)
+                {
+                    return;
+                }
             }
 
-            // Crew still standing at the old positions walk to the new ones.
-            CompMannable mannable = parent.TryGetComp<CompMannable>();
-            if (mannable?.ManningPawn?.jobs != null)
+            float remaining = TurretTraverseUtility.DeltaAngle(MountAngle, pendingAngle);
+            float step = work / Math.Max(0.01f, Props.relayTicksPerDegree);
+            if (Math.Abs(remaining) <= step)
             {
-                mannable.ManningPawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                TurnBy(remaining);
+                CompleteRelay();
+            }
+            else
+            {
+                TurnBy(Math.Sign(remaining) * step);
+            }
+        }
+
+        /// <summary>Turns the mount, and the gun on it, by <paramref name="degrees"/>.</summary>
+        private void TurnBy(float degrees)
+        {
+            if (degrees == 0f)
+            {
+                return;
+            }
+
+            mountAngle = TurretTraverseUtility.Normalize(MountAngle + degrees);
+            turnedDegrees += Math.Abs(degrees);
+            if (parent is Building_TurretGun turret && turret.Top != null)
+            {
+                turret.Top.CurRotation = TurretTraverseUtility.Normalize(turret.Top.CurRotation + degrees);
+            }
+
+            Reprint(false);
+        }
+
+        private void Reprint(bool force)
+        {
+            if (parent.Map == null)
+            {
+                return;
+            }
+
+            if (force || float.IsNaN(printedAngle)
+                || Math.Abs(TurretTraverseUtility.DeltaAngle(printedAngle, MountAngle)) >= ReprintDegrees)
+            {
+                printedAngle = MountAngle;
+                parent.Map.mapDrawer.MapMeshDirty(parent.Position, MapMeshFlagDefOf.Things);
+            }
+        }
+
+        private void CompleteRelay()
+        {
+            ClearRelay();
+            Reprint(true);
+
+            // Crew who stayed at the old positions walk to the new ones.
+            Pawn manning = parent.TryGetComp<CompMannable>()?.ManningPawn;
+            if (manning?.jobs != null && !(manning.jobs.curDriver is JobDriver_RelayTurretMount))
+            {
+                manning.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            }
+        }
+
+        /// <summary>Share of the whole re-lay done so far, lifting included.</summary>
+        public float RelayProgress
+        {
+            get
+            {
+                float total = Props.minRelayTicks + Props.relayTicksPerDegree * (turnedDegrees + PendingTurnDegrees);
+                float done = Math.Min(liftWork, Props.minRelayTicks) + Props.relayTicksPerDegree * turnedDegrees;
+                return total <= 0f ? 1f : Math.Clamp(done / total, 0f, 1f);
             }
         }
 
@@ -234,23 +380,63 @@ namespace Helodrace
                 return IntVec3.Invalid;
             }
 
-            Vector3 pos = CrewPosition(northOffset);
+            return StandableCellAt(CrewPosition(northOffset));
+        }
+
+        /// <summary>Where the hands of the colonist in carrying post <paramref name="slot"/> hold the mount.</summary>
+        public Vector3 CarryPosition(int slot)
+        {
+            List<float> angles = Props.carryAngles;
+            float relative = angles == null || angles.Count == 0 ? 180f : angles[Math.Max(0, slot) % angles.Count];
+            float radius = Props.carryRadius > 0f
+                ? Props.carryRadius
+                : Math.Max(parent.def.size.x, parent.def.size.z) * 0.5f + 0.35f;
+            return parent.TrueCenter().ToNative() + SpatialMath.RotateAroundY(new Vector3(0f, 0f, radius), MountAngle + relative);
+        }
+
+        /// <summary>The cell to stand in for carrying post <paramref name="slot"/>, or Invalid.</summary>
+        public IntVec3 CarryCell(int slot) => parent.Map == null ? IntVec3.Invalid : StandableCellAt(CarryPosition(slot));
+
+        private IntVec3 StandableCellAt(Vector3 pos)
+        {
             IntVec3 cell = new IntVec3((int)MathF.Floor(pos.X), 0, (int)MathF.Floor(pos.Z));
             return cell.InBounds(parent.Map) && !parent.OccupiedRect().Contains(cell) && cell.Standable(parent.Map)
                 ? cell
                 : IntVec3.Invalid;
         }
 
-        /// <summary>Degrees the pending re-lay turns the mount.</summary>
+        /// <summary>The lowest carrying post no other colonist holds.</summary>
+        public int FreeCarrySlot(Pawn pawn)
+        {
+            HashSet<int> taken = new HashSet<int>();
+            foreach (Pawn other in parent.Map.mapPawns.AllPawnsSpawned)
+            {
+                if (other != pawn && other.jobs?.curDriver is JobDriver_RelayTurretMount driver && driver.Mount == this)
+                {
+                    taken.Add(driver.Slot);
+                }
+            }
+
+            int slot = 0;
+            while (taken.Contains(slot))
+            {
+                slot++;
+            }
+
+            return slot;
+        }
+
+        /// <summary>Degrees the pending re-lay still has to turn the mount.</summary>
         public float PendingTurnDegrees => RelayPending
             ? Math.Abs(TurretTraverseUtility.DeltaAngle(MountAngle, pendingAngle))
             : 0f;
 
         /// <summary>
-        /// Work ticks for the pending re-lay at construction speed 1 and the
-        /// reference free capacity: a fixed minimum plus time for each degree.
+        /// Work ticks left for the pending re-lay for one worker at construction
+        /// speed 1 and the reference free capacity.
         /// </summary>
-        public float BaseRelayWorkTicks => Props.minRelayTicks + Props.relayTicksPerDegree * PendingTurnDegrees;
+        public float BaseRelayWorkTicks =>
+            Math.Max(0f, Props.minRelayTicks - liftWork) + Props.relayTicksPerDegree * PendingTurnDegrees;
 
         /// <summary>
         /// The worker's carrying capacity left after the apparel and weapon they
@@ -264,14 +450,11 @@ namespace Helodrace
         }
 
         /// <summary>
-        /// Work ticks for <paramref name="pawn"/>: construction skill (through
-        /// Construction Speed) and free carrying capacity shorten it.
+        /// Work <paramref name="pawn"/> adds each tick: construction skill (through
+        /// Construction Speed) and free carrying capacity raise it.
         /// </summary>
-        public int RelayWorkTicks(Pawn pawn)
-        {
-            float speed = Math.Max(0.1f, pawn.GetStatValue(StatDefOf.ConstructionSpeed)) * CapacityFactor(pawn);
-            return Math.Max(1, (int)Math.Ceiling(BaseRelayWorkTicks / speed));
-        }
+        public float WorkRate(Pawn pawn) =>
+            Math.Max(0.1f, pawn.GetStatValue(StatDefOf.ConstructionSpeed)) * CapacityFactor(pawn);
 
         public static CompTurretMount For(Thing thing) => (thing as ThingWithComps)?.GetComp<CompTurretMount>();
     }
@@ -306,11 +489,12 @@ namespace Helodrace
 
         public override bool HasJobOnThing(Pawn pawn, Thing thing, bool forced = false)
         {
-            return CompTurretMount.For(thing)?.RelayPending == true
+            CompTurretMount mount = CompTurretMount.For(thing);
+            return mount?.RelayPending == true
                 && thing.Faction == pawn.Faction
                 && !thing.IsForbidden(pawn)
                 && !thing.IsBurning()
-                && pawn.CanReserveAndReach(thing, PathEndMode.Touch, pawn.NormalMaxDanger(), 1, -1, null, forced);
+                && pawn.CanReserveAndReach(thing, PathEndMode.Touch, pawn.NormalMaxDanger(), mount.Props.maxRelayWorkers, 0, null, forced);
         }
 
         public override Job JobOnThing(Pawn pawn, Thing thing, bool forced = false)
@@ -319,27 +503,130 @@ namespace Helodrace
         }
     }
 
+    /// <summary>
+    /// A colonist takes a carrying post on the mount, lifts it with the others
+    /// and walks it round to the new heading.
+    /// </summary>
     public class JobDriver_RelayTurretMount : JobDriver
     {
-        private CompTurretMount Mount => CompTurretMount.For(TargetThingA);
+        private int slot = -1;
+        private bool carrying;
+        private JobDef resumeDef;
+        private int resumeRole = -1;
+
+        public CompTurretMount Mount => CompTurretMount.For(TargetThingA);
+        public int Slot => slot;
+        /// <summary>The colonist is holding the mount at their carrying post.</summary>
+        public bool Carrying => carrying;
+
+        /// <summary>The crew post to go back to once the mount is laid.</summary>
+        public void SetResume(JobDef def, int role)
+        {
+            resumeDef = def;
+            resumeRole = role;
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref slot, "carrySlot", -1);
+            Scribe_Values.Look(ref carrying, "carrying");
+            Scribe_Defs.Look(ref resumeDef, "resumeJob");
+            Scribe_Values.Look(ref resumeRole, "resumeRole", -1);
+        }
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
+            return pawn.Reserve(job.targetA, job, Mount?.Props.maxRelayWorkers ?? 1, 0, null, errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
+            this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOnBurningImmobile(TargetIndex.A);
-            this.FailOn(() => Mount?.RelayPending != true);
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            this.FailOn(() => !carrying && Mount?.RelayPending != true);
 
-            Toil relay = Toils_General.Wait(Mount.RelayWorkTicks(pawn), TargetIndex.A);
-            relay.WithProgressBarToilDelay(TargetIndex.A);
-            relay.FailOn(() => Mount?.RelayPending != true);
-            yield return relay;
-            yield return Toils_General.Do(() => Mount?.CompleteRelay());
+            Toil approach = ToilMaker.MakeToil("GotoCarryPost");
+            approach.initAction = () =>
+            {
+                if (slot < 0)
+                {
+                    slot = Mount.FreeCarrySlot(pawn);
+                }
+
+                IntVec3 post = Mount.CarryCell(slot);
+                if (post.IsValid && pawn.CanReach(post, PathEndMode.OnCell, pawn.NormalMaxDanger()))
+                {
+                    pawn.pather.StartPath(post, PathEndMode.OnCell);
+                }
+                else
+                {
+                    pawn.pather.StartPath(TargetThingA, PathEndMode.Touch);
+                }
+            };
+            approach.defaultCompleteMode = ToilCompleteMode.PatherArrival;
+            yield return approach;
+
+            Toil carry = ToilMaker.MakeToil("CarryMount");
+            carry.initAction = () => carrying = true;
+            carry.tickAction = () =>
+            {
+                CompTurretMount mount = Mount;
+                if (mount?.RelayPending != true)
+                {
+                    ReadyForNextToil();
+                    return;
+                }
+
+                mount.DoRelayWork(pawn);
+                FollowCarryPost(mount);
+                pawn.rotationTracker.FaceCell(TargetThingA.Position);
+                if (mount.RelayPending != true)
+                {
+                    ReadyForNextToil();
+                }
+            };
+            carry.handlingFacing = true;
+            carry.defaultCompleteMode = ToilCompleteMode.Never;
+            carry.WithProgressBar(TargetIndex.A, () => Mount?.RelayProgress ?? 1f);
+            carry.AddFinishAction(() => carrying = false);
+            yield return carry;
+
+            yield return Toils_General.Do(ResumePost);
+        }
+
+        /// <summary>Steps into the next cell as the carrying post swings round.</summary>
+        private void FollowCarryPost(CompTurretMount mount)
+        {
+            IntVec3 cell = mount.CarryCell(slot);
+            if (cell.IsValid && cell != pawn.Position && cell.AdjacentTo8Way(pawn.Position))
+            {
+                pawn.Position = cell;
+            }
+        }
+
+        private void ResumePost()
+        {
+            if (resumeDef == null || TargetThingA == null || !TargetThingA.Spawned)
+            {
+                return;
+            }
+
+            Job resume = JobMaker.MakeJob(resumeDef, TargetThingA);
+            if (resumeRole >= 0)
+            {
+                CompMultiCrewTurret crew = TargetThingA.TryGetComp<CompMultiCrewTurret>();
+                MultiCrewTurretRole role = crew?.RoleAt(resumeRole);
+                if (role == null)
+                {
+                    return;
+                }
+
+                resume.targetB = crew.InteractionCell(role);
+                resume.count = resumeRole;
+            }
+
+            pawn.jobs.jobQueue.EnqueueFirst(resume);
         }
     }
 
@@ -370,6 +657,9 @@ namespace Helodrace
     [HarmonyPatch(typeof(Pawn_DrawTracker), "get_DrawPos")]
     public static class Patch_PawnDrawTracker_DrawPos_TurretMount
     {
+        /// <summary>Furthest a carrier is drawn from its cell, so a blocked post never shows it inside a wall.</summary>
+        private const float MaxCarryDrawOffset = 1.2f;
+
         public static void Postfix(Pawn ___pawn, ref UnityEngine.Vector3 __result)
         {
             Job job = ___pawn?.CurJob;
@@ -379,7 +669,29 @@ namespace Helodrace
             }
 
             CompTurretMount mount = CompTurretMount.For(job.targetA.Thing);
-            if (mount == null || mount.LaidInFacing)
+            if (mount == null)
+            {
+                return;
+            }
+
+            if (___pawn.jobs?.curDriver is JobDriver_RelayTurretMount carrier)
+            {
+                // Carriers are drawn holding their post on the mount as it swings round.
+                if (carrier.Carrying)
+                {
+                    Vector3 hands = mount.CarryPosition(carrier.Slot);
+                    float dx = hands.X - (___pawn.Position.x + 0.5f);
+                    float dz = hands.Z - (___pawn.Position.z + 0.5f);
+                    if (dx * dx + dz * dz <= MaxCarryDrawOffset * MaxCarryDrawOffset)
+                    {
+                        __result = new UnityEngine.Vector3(hands.X, __result.y, hands.Z);
+                    }
+                }
+
+                return;
+            }
+
+            if (mount.LaidInFacing)
             {
                 return;
             }

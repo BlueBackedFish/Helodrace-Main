@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_TurretMount_Relay>Re-lay mount</HD_TurretMount_Relay>
-  <HD_TurretMount_RelayDesc>Choose a new direction for the legs, trails or baseplate. A colonist with construction work enabled moves the mount; the field of fire and the crew positions turn with it. A wider turn takes longer; a better builder, and one with more carrying capacity left over after their gear, works faster.</HD_TurretMount_RelayDesc>
+  <HD_TurretMount_RelayDesc>Choose a new direction for the legs, trails or baseplate. The crew at the gun sets to it at once, and colonists with construction work enabled join them, up to {0} at a time. They lift the mount, then carry it round slowly; the gun, the field of fire and the crew positions turn with it. A wider turn takes longer; more hands, better builders, and builders with more carrying capacity left over after their gear work faster. The gun cannot fire while the mount is lifted.</HD_TurretMount_RelayDesc>
   <HD_TurretMount_CancelRelay>Cancel re-lay</HD_TurretMount_CancelRelay>
-  <HD_TurretMount_RelayPendingInspect>Waiting to be re-laid: {0}° turn, about {1} of work for an average unburdened builder.</HD_TurretMount_RelayPendingInspect>
+  <HD_TurretMount_RelayPendingInspect>Waiting to be re-laid: {0}° turn, about {1} of work for one average unburdened builder.</HD_TurretMount_RelayPendingInspect>
+  <HD_TurretMount_RelayingInspect>Being carried round: {0}° to go, about {1} of work left for one average unburdened builder.</HD_TurretMount_RelayingInspect>
+  <HD_TurretMount_Lifted>The mount is lifted to be re-laid.</HD_TurretMount_Lifted>
   <HD_TurretMount_FreeTraverse>Free traverse</HD_TurretMount_FreeTraverse>
   <HD_TurretMount_FreeTraverseDesc>Release the traversing mechanism and swing the gun through a full circle. Accuracy drops to {0} while traversing freely. Changing mode takes {1}, during which the gun cannot fire.</HD_TurretMount_FreeTraverseDesc>
   <HD_TurretMount_Switching>Changing traverse mode.</HD_TurretMount_Switching>

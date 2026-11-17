@@ -65,8 +65,15 @@ namespace Helodrace
             return mount?.FreeTraverse == true ? null : LimitFor(turret?.def);
         }
 
-        /// <summary>The mount is changing between free and fixed traverse and cannot fire.</summary>
-        public static bool Switching(Thing turret) => CompTurretMount.For(turret)?.Switching == true;
+        /// <summary>
+        /// The mount is changing between free and fixed traverse, or is lifted
+        /// off the ground to be re-laid, and cannot fire.
+        /// </summary>
+        public static bool Switching(Thing turret)
+        {
+            CompTurretMount mount = CompTurretMount.For(turret);
+            return mount != null && (mount.Switching || mount.Lifted);
+        }
 
         public static bool InArc(Thing turret, LocalTargetInfo target)
         {
@@ -162,7 +169,8 @@ namespace Helodrace
         {
             if (TurretTraverseUtility.Switching(__instance))
             {
-                Messages.Message("HD_TurretMount_Switching".Translate(), MessageTypeDefOf.RejectInput, false);
+                string key = CompTurretMount.For(__instance).Lifted ? "HD_TurretMount_Lifted" : "HD_TurretMount_Switching";
+                Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
                 return false;
             }
 
