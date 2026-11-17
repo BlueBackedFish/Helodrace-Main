@@ -50,9 +50,9 @@ def lum_at(img,uvs):
     xs=(np.mod(pts[:,0],1)*(w-1)).astype(int);ys=(np.mod(pts[:,1],1)*(h-1)).astype(int);return float(np.median(L[ys,xs]))
 
 def face_table(meshes):
-    F=dict(obj=[],area=[],z=[],nz=[],alb=[],decal=[],region=[],centre=[]);edges=[];offset=0
+    F=dict(obj=[],area=[],z=[],nz=[],alb=[],decal=[],region=[],centre=[],wheel=[],disc=[]);edges=[];offset=0
     for k_,c in enumerate(meshes):
-        me=c.data;bm=bmesh.new();bm.from_mesh(me);bm.faces.ensure_lookup_table();uv=bm.loops.layers.uv.active;dl=bm.faces.layers.int.get('decal')
+        me=c.data;bm=bmesh.new();bm.from_mesh(me);bm.faces.ensure_lookup_table();uv=bm.loops.layers.uv.active;dl=bm.faces.layers.int.get('decal');wl_=bm.faces.layers.int.get('wheel');dk_=bm.faces.layers.int.get('disc')
         for f in bm.faces:
             mat=me.materials[f.material_index] if f.material_index<len(me.materials) else None;img=base_image(mat);a=255.0
             if img is not None and uv is not None:a=lum_at(img,np.array([l[uv].uv[:] for l in f.loops]))
@@ -60,7 +60,11 @@ def face_table(meshes):
                 b=[n_ for n_ in mat.node_tree.nodes if n_.type=='BSDF_PRINCIPLED']
                 if b:col=np.array(b[0].inputs['Base Color'].default_value[:3]);a=float((0.2126*srgb(col[0])+0.7152*srgb(col[1])+0.0722*srgb(col[2]))*255)
             F['obj'].append(k_);F['area'].append(f.calc_area());F['z'].append(f.calc_center_median().z);F['nz'].append(f.normal.z);F['alb'].append(a)
-            F['decal'].append(bool(f[dl]) if dl is not None else False);F['region'].append(int(f[dl])-1 if dl is not None else -1);F['centre'].append(tuple(f.calc_center_median()))
+            wv=f[wl_] if wl_ is not None else 0
+            F['decal'].append(bool(f[dl]) if dl is not None else False);F['region'].append((int(f[dl])-1 if dl is not None else -1) if not wv else -1000-wv);F['centre'].append(tuple(f.calc_center_median()))
+            F['wheel'].append(int(wv))
+            F['disc'].append(int(f[dk_]) if dk_ is not None else 0)
+            if F['disc'][-1]:F['region'][-1]=-2000-F['disc'][-1]
         for e_ in bm.edges:
             if len(e_.link_faces)==2:
                 f0,f1=e_.link_faces;edges.append((offset+f0.index,offset+f1.index,f0.normal.angle(f1.normal,0.0),e_.calc_length()))
@@ -125,12 +129,131 @@ dg=bpy.context.evaluated_depsgraph_get();meshes=[]
 for o in [o for o in bpy.data.objects if o.name in wanted]:
     me=bpy.data.meshes.new_from_object(o.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg);me.transform(o.matrix_world)
     c=bpy.data.objects.new('PAINT_'+o.name,me);scene.collection.objects.link(c);meshes.append(c)
+def omit_uv_parts(c):
+    """Delete loose parts whose faces mostly sample one of the job's omit_uv_boxes (texture px, top-down)."""
+    boxes=P.get('omit_uv_boxes',[])
+    if not boxes:return 0
+    me=c.data;bm=bmesh.new();bm.from_mesh(me);uv=bm.loops.layers.uv.active;bm.faces.ensure_lookup_table();gone=0
+    if uv is None:bm.free();return 0
+    def in_box(f):
+        mat=me.materials[f.material_index] if f.material_index<len(me.materials) else None;img=base_image(mat)
+        if img is None:return False
+        u=np.mean([l[uv].uv[:] for l in f.loops],0);x,y=u[0]*img.size[0],(1-u[1])*img.size[1]
+        return any(b['box'][0]<=x<=b['box'][2] and b['box'][1]<=y<=b['box'][3] for b in boxes)
+    seen=set();doomed=[]
+    for f in bm.faces:
+        if f.index in seen:continue
+        part=[];stack=[f];seen.add(f.index)
+        while stack:
+            g=stack.pop();part.append(g)
+            for e in g.edges:
+                for h_ in e.link_faces:
+                    if h_.index not in seen:seen.add(h_.index);stack.append(h_)
+        if sum(in_box(g) for g in part)>0.5*len(part):doomed+=part
+    if doomed:bmesh.ops.delete(bm,geom=doomed,context='FACES');gone=len(doomed)
+    bm.to_mesh(me);me.update();bm.free();return gone
+
+def wheel_cut(c):
+    """Wheels painted with geometry: side faces clipped by circles around the axle (hub rings), user 2026-11-17."""
+    wheels=P.get('wheels',[])
+    if not wheels:return 0
+    me=c.data;bm=bmesh.new();bm.from_mesh(me);bm.faces.ensure_lookup_table();wl=bm.faces.layers.int.get('wheel') or bm.faces.layers.int.new('wheel')
+    uv=bm.loops.layers.uv.active;dl=bm.faces.layers.int.get('decal');made=0
+    for wi,wh in enumerate(wheels):
+        lo_,hi_=np.array(wh['box'][0]),np.array(wh['box'][1])
+        fs=[f for f in bm.faces if f.is_valid and ((np.array(f.calc_center_median()[:])>=lo_)&(np.array(f.calc_center_median()[:])<=hi_)).all()]
+        if not fs:continue
+        V=np.array([v.co[:] for f in fs for v in f.verts]);C=V.mean(0);_,_,vt=np.linalg.svd(V-C,full_matrices=False);ax=vt[2]
+        e1=vt[0];e2=np.cross(ax,e1);R=np.max(np.linalg.norm((V-C)-np.outer((V-C)@ax,ax),axis=1))
+        circles=[[(R*r*np.cos(a),R*r*np.sin(a)) for a in np.linspace(0,2*np.pi,32,endpoint=False)] for r in sorted(wh['rings'])]  # small first
+        for f in fs:
+            n_=np.array(f.normal[:]);f[wl]=wi*10+1  # tread / tyre by default
+            if abs(n_@ax)<wh.get('side_dot',0.7):continue
+            P3=[np.array(v.co[:]) for v in f.verts];Q=[((p-C)@e1,(p-C)@e2) for p in P3]
+            if dc._area(Q)<0:Q=Q[::-1];P3=P3[::-1]
+            parts=dc.split_polygon(Q,[np.array(cc) for cc in circles],labels=list(range(len(circles),0,-1)))
+            if len(parts)==1 and parts[0][1] is False:continue
+            f0=P3[0];muv=np.mean([l[uv].uv[:] for l in f.loops],0) if uv else None;mi=f.material_index;dv=f[dl] if dl else 0
+            for poly,lab in parts:
+                pts=[]
+                for (a_,b_) in poly:
+                    q=C+a_*e1+b_*e2;den=ax@n_;tt_=((f0-q)@n_)/den if abs(den)>1e-9 else 0.0;pts.append(Vector(q+tt_*ax))
+                try:nf=bm.faces.new([bm.verts.new(p) for p in pts])
+                except ValueError:continue
+                nf.material_index=mi;nf[wl]=wi*10+1+(int(lab) if lab else 0)
+                if dl:nf[dl]=dv
+                if uv:
+                    for l in nf.loops:l[uv].uv=muv
+                nf.normal_update()
+                if np.array(nf.normal[:])@n_<0:nf.normal_flip()
+                made+=1
+            bm.faces.remove(f)
+    bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-5);bm.to_mesh(me);me.update();bm.free();return made
+
+def disc_cut(c):
+    """Colour discs cut into up-facing faces: circle (centre, radius) projected along Z, height range z."""
+    discs=P.get('colour_discs',[])
+    if not discs:return 0
+    me=c.data;bm=bmesh.new();bm.from_mesh(me);bm.faces.ensure_lookup_table();dk=bm.faces.layers.int.get('disc') or bm.faces.layers.int.new('disc')
+    uv=bm.loops.layers.uv.active;dl=bm.faces.layers.int.get('decal');wl=bm.faces.layers.int.get('wheel');made=0
+    # 'replace': faces entirely inside the cylinder are deleted and a flat disc is laid at height `top`
+    # (hub base simplified to the hand trace's flat ellipse); later discs sit 1 mm higher
+    replaced=False
+    for di,dsc in enumerate(discs):
+        if not dsc.get('replace'):continue
+        cx,cy=dsc['centre'];R=dsc['radius']
+        gone=[f for f in bm.faces if f.is_valid and all(np.hypot(v.co.x-cx,v.co.y-cy)<=R*1.02 and dsc['z'][0]<=v.co.z<=dsc['z'][1] for v in f.verts)]
+        if gone:bmesh.ops.delete(bm,geom=gone,context='FACES');replaced=True
+    for di,dsc in enumerate(discs):
+        if not dsc.get('replace') or not replaced:continue  # lay the disc only in the mesh whose hub faces were removed
+        cx,cy=dsc['centre'];R=dsc['radius'];zt=dsc['top']+0.001*di
+        nf=bm.faces.new([bm.verts.new((cx+R*np.cos(a),cy+R*np.sin(a),zt)) for a in np.linspace(0,2*np.pi,48,endpoint=False)])
+        nf.normal_update()
+        if nf.normal.z<0:nf.normal_flip()
+        nf[dk]=di+1;made+=1
+        if uv:
+            for l in nf.loops:l[uv].uv=(0.5,0.5)
+    for di,dsc in enumerate(discs):
+        if dsc.get('replace'):continue
+        cx,cy=dsc['centre'];R=dsc['radius'];circle=[[(R*np.cos(a),R*np.sin(a)) for a in np.linspace(0,2*np.pi,48,endpoint=False)]]
+        for f in [f for f in bm.faces if f.is_valid]:
+            cc=f.calc_center_median();n_=np.array(f.normal[:])
+            if n_[2]<dsc.get('min_nz',0.3) or not (dsc['z'][0]<=cc.z<=dsc['z'][1]):continue
+            P3=[np.array(v.co[:]) for v in f.verts];Q=[(p[0]-cx,p[1]-cy) for p in P3]
+            if min(np.hypot(*q) for q in Q)>R+2:continue
+            if dc._area(Q)<0:Q=Q[::-1];P3=P3[::-1]
+            prev=f[dk];parts=dc.split_polygon(Q,[np.array(circle[0])],labels=[di+1])
+            if len(parts)==1:
+                if parts[0][1]:f[dk]=di+1
+                continue
+            muv=np.mean([l[uv].uv[:] for l in f.loops],0) if uv else None;mi=f.material_index;dv=f[dl] if dl else 0;wv=f[wl] if wl else 0;f0=P3[0]
+            for poly,lab in parts:
+                pts=[]
+                for (a_,b_) in poly:
+                    q=np.array([a_+cx,b_+cy,0.0]);q[2]=f0[2]-((q[0]-f0[0])*n_[0]+(q[1]-f0[1])*n_[1])/n_[2];pts.append(Vector(q))
+                try:nf=bm.faces.new([bm.verts.new(p) for p in pts])
+                except ValueError:continue
+                nf.material_index=mi;nf[dk]=int(lab) if lab else prev  # outside this circle: keep an earlier disc's label
+                if dl:nf[dl]=dv
+                if wl:nf[wl]=wv
+                if uv:
+                    for l in nf.loops:l[uv].uv=muv
+                nf.normal_update()
+                if np.array(nf.normal[:])@n_<0:nf.normal_flip()
+                made+=1
+            bm.faces.remove(f)
+    bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-5);bm.to_mesh(me);me.update();bm.free();return made
+
+omitted_faces=sum(omit_uv_parts(c) for c in meshes)
 F,E,n=face_table(meshes)
 vis=visible_area(meshes,n)
 roof=rules.roof_height(F['z'],F['nz'],vis);paint=rules.paint_albedo(F['alb'],vis)
 cut_faces=0
 if P['decals'] and DECALS:
-    cut_faces=sum(cut_decals(c,paint) for c in meshes);F,E,n=face_table(meshes)
+    cut_faces=sum(cut_decals(c,paint) for c in meshes)
+wheel_faces=sum(wheel_cut(c) for c in meshes)
+disc_faces=sum(disc_cut(c) for c in meshes)
+F,E,n=face_table(meshes)
 
 parent=np.arange(n)
 def find(i):
@@ -171,6 +294,7 @@ def decal_colour(bd):
     """decal band -> colour: tone level / slat / grille / vent opening (very dark) / bright panel / grey panel"""
     if bd is None:return P['grey']
     lo_,hi_=bd
+    if lo_=='colour':return hi_
     if lo_=='tone':return P['tones'][min(int(hi_),len(P['tones'])-1)]
     if lo_=='slat':return P['slat']
     if lo_=='grille':return P['grille']
@@ -205,8 +329,16 @@ for c in meshes:
     me=c.data;me.materials.clear();slots={}
     for i,p in enumerate(me.polygons):
         hexc=colour[int(inv[start+i])]
+        wv=int(F['wheel'][start+i])
+        dv_=int(F['disc'][start+i])
+        if dv_:hexc=P['colour_discs'][dv_-1]['colour']
+        if wv:
+            wh=P['wheels'][(wv-1)//10];hexc=wh['colours'][(wv-1)%10]
         bd=band_full.get(int(F['region'][start+i])) if F['region'][start+i]>=0 else None
-        if not (bd and bd[0]=='tone'):
+        cc=F['centre'][start+i]
+        for cy in P.get('colour_cylinders',[]):
+            if np.hypot(cc[0]-cy['centre'][0],cc[1]-cy['centre'][1])<=cy['radius'] and cy['z'][0]<=cc[2]<=cy['z'][1]:hexc=cy['colour']
+        if not (bd and bd[0]=='tone') and not wv:
             cc=F['centre'][start+i]
             for bx in P.get('colour_boxes',[]):
                 if all(bx['box'][0][a_]<=cc[a_]<=bx['box'][1][a_] for a_ in range(3)):
@@ -253,7 +385,7 @@ if P.get('debug_regions'):  # decal regions in distinct colours (exact flat rend
     scene.render.filepath=str(out/'decal_ids.png');bpy.ops.render.render(write_still=True)
     (out/'decal_ids.json').write_text(json.dumps({str(r):'#%02x%02x%02x'%tuple(int(round(((x/12.92 if False else x)**(1/2.4)*1.055-0.055 if x>0.0031308 else 12.92*x)*255)) for x in m.node_tree.nodes['Emission'].inputs[0].default_value[:3]) for r,m in reg_mats.items()}))
 faces_after=sum(len(c.data.polygons) for c in meshes)
-(out/'patches.json').write_text(json.dumps(dict(params=P,decal_regions_px=regions_px,decal_cut_triangles=int(cut_faces),decal_patches=int(pdecal.sum()),visible_faces=int((vis>0).sum()),
+(out/'patches.json').write_text(json.dumps(dict(params=P,disc_faces=int(disc_faces),omitted_faces=int(omitted_faces),wheel_faces=int(wheel_faces),decal_regions_px=regions_px,decal_cut_triangles=int(cut_faces),decal_patches=int(pdecal.sum()),visible_faces=int((vis>0).sum()),
     faces=int(n),faces_after_simplify=int(faces_after),patches=int(len(ids)),roof_m=roof,paint_albedo_lum=paint,
     colours={h:int(sum(1 for v in colour.values() if v==h)) for h in sorted(set(colour.values()))}),indent=1))
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'painted.blend'),compress=True)

@@ -146,6 +146,16 @@ def _slats(lum,region,t,h,w):
         out.append(dict(polygon=uv(ring),pieces=pieces,area_px=int(r.sum()),solidity=float(sol),band=['slat',None]))
     return out
 
+def mark_region(rgb,uv,colour,tol,t,h,w,window=60):
+    """Small texture mark under a UV point (pixels within tol of its colour, connected), as a fixed-colour region."""
+    from scipy import ndimage
+    x=int(uv[0]*w);y=int(uv[1]*h);x0,y0=max(0,x-window),max(0,y-window);sub=rgb[y0:y+window,x0:x+window].astype(float)
+    ref=rgb[y,x].astype(float);m=np.abs(sub-ref).max(2)<=tol;lab,_=ndimage.label(m);k=lab[y-y0,x-x0]
+    if k==0:return []
+    full=np.zeros((h,w),bool);full[y0:y0+sub.shape[0],x0:x0+sub.shape[1]]=lab==k
+    tt={**t,'decal_min_area_px':1,'decal_min_thickness_px':0,'decal_min_solidity':0.0,'decal_simplify_px':0.5}
+    return _band_regions(full,tt,h,w,np.zeros((h,w),bool),('colour',colour))
+
 def tone_regions(lum,region,levels,t,h,w):
     """Split one decal region into texture tone levels (darkest = level 0)."""
     from scipy import ndimage
@@ -249,7 +259,15 @@ if __name__=='__main__':
             elif ov.get('as')=='tones':
                 for k in hit:tones+=tone_regions(L,regs[k],ov.get('levels',3),tt,*L.shape)
                 dropped+=[dict(ov,region_area_px=regs[k]['area_px']) for k in hit];regs=[r for k,r in enumerate(regs) if k not in hit]
-        regs=tones+regs  # tone levels claim their area first
+        marks=[]
+        apath=job.get('decal_alpha',{}).get(Path(path).name)
+        if apath:  # alpha cut-outs (material alpha = colour > 0.5): the hand trace drew these holes as dark squares
+            A=np.asarray(Image.open(apath['texture']).convert('RGB')).astype(float)[::-1].mean(2)
+            at={**tt,'decal_min_area_px':apath.get('min_area_px',20),'decal_min_thickness_px':0,'decal_min_solidity':0.0,'decal_simplify_px':0.5}
+            marks+=_band_regions(A<128,at,*L.shape,np.zeros(L.shape,bool),('colour',apath['colour']))
+        for ov in tt['decal_overrides']:
+            if ov.get('as')=='colour':marks+=mark_region(im,ov['uv'],ov['colour'],ov.get('tolerance',24),tt,*L.shape)
+        regs=marks+tones+regs  # marks and tone levels claim their area first
         out[Path(path).name]=dict(regions=len(regs),pieces=[np.asarray(pc).round(6).tolist() for r in regs for pc in r['pieces']],
             piece_region=[i for i,r in enumerate(regs) for _ in r['pieces']],
             polygons=[np.asarray(r['polygon']).round(6).tolist() for r in regs],bands=[r['band'] for r in regs],overridden=dropped)

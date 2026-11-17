@@ -616,12 +616,21 @@
    },
    {
     "uv": [
-     0.0508,
-     0.5137
+     0.3853,
+     0.626
     ],
-    "as": "tones",
-    "levels": 3,
-    "reason": "Wheel tyre texture: colour like the texture (tyre / rim / hub), user 2026-11-17"
+    "as": "colour",
+    "colour": "#a98718",
+    "reason": "Horizontal stabilator yellow stroke as in the hand trace, user request 2026-11-17"
+   },
+   {
+    "uv": [
+     0.251,
+     0.666
+    ],
+    "as": "colour",
+    "colour": "#a98718",
+    "reason": "Horizontal stabilator yellow stroke (end bar), user request 2026-11-17"
    }
   ],
   "colour_boxes": [
@@ -675,6 +684,140 @@
     "colour": "#7f7f7f",
     "reason": "tail gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
     "dark": "#353535"
+   }
+  ],
+  "omit_uv_boxes": [
+   {
+    "box": [
+     0,
+     895,
+     430,
+     1024
+    ],
+    "reason": "Door gun (minigun texture area): removed, user request 2026-11-17"
+   }
+  ],
+  "wheels": [
+   {
+    "box": [
+     [
+      -1.46,
+      -3.62,
+      -0.05
+     ],
+     [
+      -1.27,
+      -3.0,
+      0.56
+     ]
+    ],
+    "rings": [
+     0.6,
+     0.3
+    ],
+    "colours": [
+     "#353535",
+     "#4f4f4f",
+     "#474747"
+    ],
+    "reason": "starboard main wheel. Wheel painted with geometry: hub circles cut into the side faces (tyre #353535, hub ring #4f4f4f, centre #474747 as in the hand trace), user request 2026-11-17"
+   },
+   {
+    "box": [
+     [
+      1.27,
+      -3.62,
+      -0.05
+     ],
+     [
+      1.46,
+      -3.0,
+      0.56
+     ]
+    ],
+    "rings": [
+     0.6,
+     0.3
+    ],
+    "colours": [
+     "#353535",
+     "#4f4f4f",
+     "#474747"
+    ],
+    "reason": "port main wheel. Wheel painted with geometry: hub circles cut into the side faces (tyre #353535, hub ring #4f4f4f, centre #474747 as in the hand trace), user request 2026-11-17"
+   },
+   {
+    "box": [
+     [
+      -0.07,
+      5.1,
+      -0.01
+     ],
+     [
+      0.07,
+      5.48,
+      0.37
+     ]
+    ],
+    "rings": [
+     0.6,
+     0.3
+    ],
+    "colours": [
+     "#353535",
+     "#4f4f4f",
+     "#474747"
+    ],
+    "reason": "tail wheel. Wheel painted with geometry: hub circles cut into the side faces (tyre #353535, hub ring #4f4f4f, centre #474747 as in the hand trace), user request 2026-11-17"
+   }
+  ],
+  "colour_cylinders": [
+   {
+    "centre": [
+     0.0,
+     -2.3
+    ],
+    "radius": 0.3,
+    "z": [
+     2.975,
+     4.4
+    ],
+    "colour": "#676767",
+    "reason": "Main rotor mast column grey like the hand trace (#676767) so no tan shows, user request 2026-11-17"
+   }
+  ],
+  "colour_discs": [
+   {
+    "centre": [
+     0.0,
+     -2.3
+    ],
+    "radius": 0.6,
+    "z": [
+     2.6,
+     3.05
+    ],
+    "min_nz": 0.05,
+    "replace": true,
+    "top": 2.97,
+    "colour": "#585858",
+    "reason": "outer disc. Main rotor hub base simplified to a flat disc like the hand trace ellipse: faces inside the cylinder are replaced by a flat disc, user request 2026-11-17"
+   },
+   {
+    "centre": [
+     0.0,
+     -2.3
+    ],
+    "radius": 0.4,
+    "z": [
+     2.6,
+     3.05
+    ],
+    "min_nz": 0.05,
+    "replace": true,
+    "top": 2.97,
+    "colour": "#5f5f5f",
+    "reason": "inner disc. Main rotor hub base simplified to a flat disc like the hand trace ellipse: faces inside the cylinder are replaced by a flat disc, user request 2026-11-17"
    }
   ]
  },
@@ -1919,5 +2062,12 @@
  ],
  "decal_normals": {
   "UH60M_d.png": "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_n.png"
+ },
+ "decal_alpha": {
+  "UH60M_d.png": {
+   "texture": "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_a.png",
+   "colour": "#1a1a1a",
+   "reason": "Alpha cut-outs (stabilator holes, shown as white squares in the source render) drawn as black squares like the hand trace, user request 2026-11-17"
+  }
  }
 }

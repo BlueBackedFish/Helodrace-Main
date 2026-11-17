@@ -8,7 +8,7 @@ job.json:
                 azimuth 0 = camera on the -X side looking +X (screen right = -Y), as the UH-60M trace
   fit           {elevations:[...], ortho_scale, centre, resolution} for `masks`
 masks : silhouette PNG per elevation (fit_camera.py)
-passes: face_id.npy (int32, -1 empty), normal.npy (world, per face, flat), albedo.npy (linear RGB of the
+passes: face_id.npy (int32, -1 empty), normal.npy (world, per face, flat), uv.npy (active UV per pixel, -1 empty), albedo.npy (linear RGB of the
         material base colour, unlit), lit.png (the file's own lights/materials), faces.npz
         (per-face object, area, centroid, normal, mean UV albedo) and camera.json
 """
@@ -107,6 +107,12 @@ ids=render_exr('face_id',attr_mat('trace_id'))
 face_id=np.where(ids[:,:,3]>0.5,np.round(ids[:,:,0]*4096).astype(np.int64)+np.round(ids[:,:,1]*4096).astype(np.int64)*4096-1,-1).astype(np.int32)
 np.save(out/'face_id.npy',face_id)
 nrm=render_exr('normal',attr_mat('trace_normal'));nv=nrm[:,:,:3]*2-1;nv/=np.maximum(np.linalg.norm(nv,axis=2,keepdims=True),1e-9);nv[face_id<0]=0;np.save(out/'normal.npy',nv.astype(np.float32))
+# texture coordinates per pixel (active UV map): where on the texture each visible pixel samples
+def uv_mat():
+    def b_(t,em):
+        u=t.nodes.new('ShaderNodeUVMap');t.links.new(u.outputs['UV'],em.inputs['Color'])
+    return emission_material('TRACE uv',b_)
+uvp=render_exr('uv',uv_mat());uvp=uvp[:,:,:2].copy();uvp[face_id<0]=-1;np.save(out/'uv.npy',uvp.astype(np.float32))
 # Unlit albedo: each copy keeps its own material slots, with base colour routed to emission.
 alb_mats={}
 for c,name in zip(copies,names):
