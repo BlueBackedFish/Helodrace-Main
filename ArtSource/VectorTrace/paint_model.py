@@ -361,6 +361,21 @@ scene.render.resolution_percentage=100
 for name,res,samples,filt in (('paint.png',2*N,16,1.5),('paint_flat.png',N,1,0.01)):
     scene.cycles.samples=samples;scene.render.filter_size=filt;scene.render.resolution_x=scene.render.resolution_y=res
     scene.render.filepath=str(out/name);bpy.ops.render.render(write_still=True)
+spin=job.get('spin')
+if spin:  # rotor turned about its own hub axis, one render per angle (motion-blur source frames)
+    rot=next(c for c in meshes if c.name=='PAINT_'+spin['object'])
+    V=np.array([v.co[:] for v in rot.data.vertices]);C=V.mean(0);_,_,vt=np.linalg.svd(V-C,full_matrices=False);ax=vt[2]*(1 if vt[2][2]>=0 else -1)
+    from mathutils import Matrix
+    rot.data.transform(Matrix.Translation(-Vector(C)));rot.location=Vector(C);rot.rotation_mode='AXIS_ANGLE'
+    for c in meshes:c.hide_render=c is not rot
+    sd=out/'spin';sd.mkdir(exist_ok=True);scene.cycles.samples=spin.get('samples',16);scene.render.filter_size=1.5;scene.render.resolution_x=scene.render.resolution_y=N
+    for a in range(0,spin.get('range_deg',90),spin.get('step_deg',1)):
+        rot.rotation_axis_angle=(math.radians(a),*ax);bpy.context.view_layer.update()
+        scene.render.filepath=str(sd/f'{a:03d}.png');bpy.ops.render.render(write_still=True)
+    rot.rotation_axis_angle=(0,*ax)
+    for c in meshes:c.hide_render=False
+    (sd/'spin.json').write_text(json.dumps(dict(object=spin['object'],pivot=C.tolist(),axis=ax.tolist(),range_deg=spin.get('range_deg',90),step_deg=spin.get('step_deg',1),
+        note='positive angle = right-handed about axis (axis points up: counter-clockwise seen from above)')))
 if P.get('debug_regions'):  # decal regions in distinct colours (exact flat render) for numbered review images
     import colorsys
     for c,(s0,s1) in zip(meshes,[(0,0)]*len(meshes)):pass

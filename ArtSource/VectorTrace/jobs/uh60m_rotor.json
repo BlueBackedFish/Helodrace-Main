@@ -68,5 +68,39 @@
     "reason": "Blade marking lines (olive in the texture) drawn as the hand trace yellow strokes, user request 2026-11-17 (blades)"
    }
   ]
+ },
+ "spin": {
+  "object": "main rotor prop",
+  "range_deg": 90,
+  "step_deg": 1,
+  "samples": 16
+ },
+ "blur_reference": {
+  "psd": "C:/Users/human/Documents/GitHub/.texture/HD_MH60M.psd",
+  "layers": [
+   "1.png",
+   "2.png",
+   "3.png",
+   "4.png"
+  ]
+ },
+ "blur": {
+  "dir": 1,
+  "trail_deg": 25,
+  "gamma": 1.8,
+  "trail_opacity": 0.6,
+  "lead_opacity": 1.0,
+  "ghost_offset_deg": 45,
+  "ghost_opacity": 0.35,
+  "leads": [
+   88,
+   24,
+   46,
+   24
+  ]
+ },
+ "blur_fit": {
+  "error": 0.3024448752403259,
+  "method": "1/4 scale, leads per frame, grid over trail/gamma/opacities"
  }
 }
