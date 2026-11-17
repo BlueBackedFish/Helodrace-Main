@@ -8,6 +8,8 @@ import numpy as np
 
 DEFAULTS=dict(
     glass_below=8,paint_tolerance=7,light_tolerance=15,glass='#1c1c1c',grey='#5e5e5e',grey_light='#7f7f7f',
+    grey_decal_light='#6d6d6d',  # bright decals (louvre panel), the hand trace's louvre grey
+    slat='#464646',  # louvre slats inside bright decals
     # tan brightness vs height / roof height (isotonic fit of the hand trace), stepwise
     tone_by_roof=[[0.0,95.9],[0.45,103.3],[0.65,111.4],[0.82,117.8],[1.0,118.9],[1.017,124.5],[1.045,126.7]],
     # the hand trace's tan fills: the palette the tone snaps to
@@ -36,14 +38,14 @@ def roof_height(heights,normal_z,weights,percentile=80):
 
 def colour_regions(ids,albedo,height,area,pairs,shared,roof,paint,params=None,decal=None):
     """ids/albedo/height/area: per region arrays. pairs: (M,2) touching region ids, shared: (M,) border weight.
-    decal: per region bool (cut decal faces) when the 3D route cut them."""
+    decal: per region False / True (grey) / hex colour, for cut decal faces when the 3D route cut them."""
     t={**DEFAULTS,**(params or {})}
     pal=sorted(t['tan_palette'],key=hex_lum);pal_l=np.array([hex_lum(h) for h in pal]);tone=np.array(t['tone_by_roof'])
     colour={};tan_idx={};area_of=dict(zip(map(int,ids),area));target={};h_of=dict(zip(map(int,ids),height))
     dec=dict(zip(map(int,ids),decal)) if decal is not None else {}
     for i,a,h in zip(ids,albedo,height):
         i=int(i)
-        if dec.get(i):c=t['grey']
+        if dec.get(i):c=dec[i] if isinstance(dec[i],str) else t['grey']
         elif a<t['glass_below']:c=t['glass']
         elif a>paint+t['light_tolerance']:c=t['grey_light']
         elif a<paint-t['paint_tolerance'] and not (t['grey_only_decals'] and decal is not None):c=t['grey']

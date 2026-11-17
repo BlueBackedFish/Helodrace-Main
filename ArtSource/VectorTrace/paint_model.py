@@ -143,8 +143,8 @@ for a,b in E[ok][:,:2].astype(int):
     if ra!=rb:parent[ra]=rb
 def labels():return np.array([find(i) for i in range(n)])
 min_area=P['min_area_px']/ppm**2
-for _ in range(20):  # merge small patches into the neighbour with the longest shared edge (same decal state)
-    lab=labels();area=np.bincount(lab,weights=F['area'],minlength=n);dflag=np.bincount(lab,weights=F['decal']*F['area'],minlength=n)>0.5*area
+for _ in range(20):  # merge small patches into the neighbour with the longest shared edge (same decal region)
+    lab=labels();area=np.bincount(lab,weights=F['area'],minlength=n);dflag=np.full(n,-2);dflag[lab]=F['region']  # every face of a patch shares one decal region (-1 = none)
     la,lb=lab[i0],lab[i1];m=la!=lb
     best={}
     for a,b,L in zip(la[m],lb[m],E[m,3]):
@@ -163,6 +163,14 @@ def wmedian(v):
     return out_
 alb=wmedian(F['alb']);hz=wmedian(F['z']);parea=np.bincount(inv,weights=w)
 pdecal=np.bincount(inv,weights=F['decal']*w)>0.5*parea
+# decal colour per patch from its region's darkness band (bright band -> grey_decal_light)
+band_of={}
+for name_,d_ in DECALS.items():
+    for k_,(lo_,hi_) in enumerate(d_.get('bands',[])):band_of[k_]=lo_
+pcolour=[False]*len(ids)
+for k_ in np.flatnonzero(pdecal):
+    regs_=F['region'][inv==k_];regs_=regs_[regs_>=0];r_=int(np.bincount(regs_).argmax()) if len(regs_) else -1
+    lo_=band_of.get(r_);pcolour[k_]=P['slat'] if lo_=='slat' else P['grey_decal_light'] if (isinstance(lo_,(int,float)) and lo_>=paint) else P['grey']
 la,lb=inv[i0],inv[i1];m=la!=lb
 pairs=np.sort(np.stack([la[m],lb[m]],1),1);u,idx=np.unique(pairs,axis=0,return_inverse=True);shared=np.bincount(idx,weights=E[m,3])
 # where each decal region shows on the canvas (for numbered review images)
@@ -174,7 +182,7 @@ if P['decals'] and DECALS:
         if not sel.any():continue
         C=np.average(F['centre'][sel],axis=0,weights=vis2[sel]);q=Vector(C)-Vector(cam['centre'])
         regions_px[int(r)]=dict(x=float(N/2+q.dot(right)*ppm),y=float(N/2-q.dot(up)*ppm),visible_m2=float(vis2[sel].sum()))
-colour=rules.colour_regions(np.arange(len(ids)),alb,hz,parea,u,shared,roof,paint,P,decal=pdecal if (P['decals'] and DECALS) else None)
+colour=rules.colour_regions(np.arange(len(ids)),alb,hz,parea,u,shared,roof,paint,P,decal=pcolour if (P['decals'] and DECALS) else None)
 
 def emission(hexc):
     name='PAINT '+hexc

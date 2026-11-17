@@ -19,7 +19,11 @@ DEFAULTS=dict(decal_tolerance=7,decal_close_px=0,decal_open_px=1,decal_min_area_
     # grille L2/D3 repeating)
     decal_gap_px=2,decal_stripe_px=5,
     # darkness bands are separate regions (very dark vent opening vs grey panel); upper bound None = paint - tolerance
-    decal_bands=[[8,15],[15,None]],
+    decal_bands=[[8,15],[15,None],['light',256]],decal_light_tolerance=12,
+    # slats: inside bright decal panels, thin repeating lines of another level (<= slat_max_px wide, differing by
+    # > slat_step) are cut as separate dark slats, grown by slat_grow_px (hand louvre: #464646 bars on #6d6d6d)
+    slat_bands=['light'],slat_max_px=3,slat_step=6,slat_grow_px=1,slat_min_area_px=60,slat_min_length_px=12,
+    # 'light' = brighter than paint + decal_light_tolerance (UH-60M cabin louvre panel, lum 51/64 stripes)
     # per-model exceptions: [{"uv":[u,v],"as":"paint","reason":...}] turns the region under the UV point back to paint
     decal_overrides=[])
 
@@ -82,13 +86,50 @@ def regions(lum,paint,params=None):
     from scipy import ndimage
     t={**DEFAULTS,**(params or {})};h,w=lum.shape;out=[];keep=np.zeros(lum.shape,bool)
     for lo,hi in t['decal_bands']:
-        hi=paint-t['decal_tolerance'] if hi is None else min(hi,paint-t['decal_tolerance'])
+        if lo=='light':lo=paint+t['decal_light_tolerance']
+        else:hi=paint-t['decal_tolerance'] if hi is None else min(hi,paint-t['decal_tolerance'])
         m=(lum>=lo)&(lum<hi)
         if t['decal_gap_px']:m=_fill_stripe_gaps(m,t['decal_gap_px'],t['decal_stripe_px'])
         if t['decal_close_px']:m=ndimage.binary_closing(m,iterations=t['decal_close_px'])
         if t['decal_open_px']:m=ndimage.binary_opening(m,iterations=t['decal_open_px'])
-        out+=_band_regions(m,t,h,w,keep,(lo,hi))
+        found=_band_regions(m,t,h,w,keep,(lo,hi))
+        if 'light' in t['slat_bands'] and lo==paint+t['decal_light_tolerance']:
+            for r in found:out+=_slats(lum,r,t,h,w)
+        out+=found
     return out,keep
+
+def _slats(lum,region,t,h,w):
+    """Thin repeating lines of another level inside a bright decal panel, as separate 'slat' regions."""
+    from scipy import ndimage
+    import contourpy
+    (y0,x0),inside=region['mask'];sub=lum[y0:y0+inside.shape[0],x0:x0+inside.shape[1]]
+    if inside.sum()<50:return []
+    level=np.median(sub[inside]);other=inside&(np.abs(sub-level)>t['slat_step'])
+    best=None
+    for axis in (0,1):  # slats run along one direction: long along it, thin across it (dividers dropped)
+        along=np.ones((1,t['slat_min_length_px'])) if axis==1 else np.ones((t['slat_min_length_px'],1))
+        across=np.ones((t['slat_max_px']+1,1)) if axis==1 else np.ones((1,t['slat_max_px']+1))
+        lines=ndimage.binary_opening(other,structure=along)&~ndimage.binary_opening(other,structure=across)
+        if best is None or lines.sum()>best[1].sum():best=(axis,lines)
+    axis,thin=best
+    if t['slat_grow_px']:
+        grow=np.ones((2*t['slat_grow_px']+1,1)) if axis==1 else np.ones((1,2*t['slat_grow_px']+1))
+        thin=ndimage.binary_dilation(thin,structure=grow)&inside
+    lab,n=ndimage.label(thin);out=[]
+    for i in range(1,n+1):
+        r=lab==i
+        if r.sum()<t['slat_min_area_px']:continue
+        gen=contourpy.contour_generator(z=np.pad(r.astype(float),1),line_type='Separate')
+        rings=sorted(gen.lines(0.5),key=lambda q:-abs(_area(q)))
+        if not rings:continue
+        ring=_dp(np.asarray(rings[0])-1+np.array([x0,y0]),t['decal_simplify_px'])
+        if len(ring)<3:continue
+        if _area(ring)<0:ring=ring[::-1]
+        uv=lambda p:np.stack([(p[:,0]+0.5)/w,(p[:,1]+0.5)/h],1)
+        hull=_hull(ring);sol=_area(ring)/max(_area(hull),1e-9)
+        pieces=[uv(hull)] if sol>=t['decal_convex_solidity'] else [uv(tri) for tri in _ear_clip(ring)]
+        out.append(dict(polygon=uv(ring),pieces=pieces,area_px=int(r.sum()),solidity=float(sol),band=['slat',None]))
+    return out
 
 def _band_regions(m,t,h,w,keep,band):
     import contourpy
@@ -111,7 +152,7 @@ def _band_regions(m,t,h,w,keep,band):
         if solidity<t['decal_min_solidity']:continue
         uv=lambda p:np.stack([(p[:,0]+0.5)/w,(p[:,1]+0.5)/h],1)
         pieces=[uv(hull)] if solidity>=t['decal_convex_solidity'] else [uv(tri) for tri in _ear_clip(ring)]
-        out.append(dict(polygon=uv(ring),pieces=pieces,area_px=int(area[i]),solidity=float(solidity),band=list(band)));keep|=r
+        out.append(dict(polygon=uv(ring),pieces=pieces,area_px=int(area[i]),solidity=float(solidity),band=list(band),mask=((sl[0].start,sl[1].start),sub)));keep|=r
     return out
 
 def _inside(pt,poly):
