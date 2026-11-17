@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>HD_SemiconductorFab</defName>
     <label>early semiconductor fab</label>
-    <description>A compact transistor-era fabrication workshop. A horizontal diffusion furnace, bell-jar vacuum evaporator, wet-processing bench and microscope inspection station share a 3-by-3 equipment platform. Fabricates solid-state electronic components. Requires electricity and a skilled operator.</description>
+    <description>A compact transistor-era fabrication workshop. A horizontal diffusion furnace, bell-jar vacuum evaporator, wet-processing bench and microscope inspection station share a 2-by-2 equipment platform. Fabricates solid-state electronic components. Requires electricity and a skilled operator.</description>
     <thingClass>Building_WorkTable</thingClass>
     <graphicData>
       <texPath>Buildings/HD_SemiconductorFab</texPath>
@@ -11,7 +11,7 @@
       <shaderType>CutoutComplex</shaderType>
       <colorTwo>(105,105,105)</colorTwo>
       <color>(255,255,255)</color>
-      <drawSize>(4.5,4.5)</drawSize>
+      <drawSize>(2.0703125,2.78125)</drawSize>
       <drawOffset>(0,0,0)</drawOffset>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
@@ -32,9 +32,9 @@
       <HD_BasicElectronicComponents>12</HD_BasicElectronicComponents>
       <Silver>20</Silver>
     </costList>
-    <size>(3,3)</size>
+    <size>(2,2)</size>
     <hasInteractionCell>true</hasInteractionCell>
-    <interactionCellOffset>(0,0,-2)</interactionCellOffset>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <surfaceType>Item</surfaceType>
     <rotatable>true</rotatable>
     <tickerType>Rare</tickerType>
