@@ -13,11 +13,12 @@ namespace Helodrace
     {
         /// <summary>Work ticks for any re-lay, however small the turn.</summary>
         public int minRelayTicks = 150;
-        /// <summary>
-        /// Extra work ticks per degree turned, per square root of the weapon's
-        /// mass in kg: a heavier mount takes longer to drag round.
-        /// </summary>
-        public float relayTicksPerDegreePerSqrtKg = 0.44f;
+        /// <summary>Extra work ticks per degree turned.</summary>
+        public float relayTicksPerDegree = 3f;
+        /// <summary>Free carrying capacity (kg) at which the worker's capacity factor is 1.</summary>
+        public float referenceFreeCapacity = 35f;
+        public float minCapacityFactor = 0.5f;
+        public float maxCapacityFactor = 1.5f;
         /// <summary>The mount can release its traversing mechanism and swing freely through 360 degrees.</summary>
         public bool freeTraverse;
         public float freeTraverseAccuracyFactor = 0.9f;
@@ -246,22 +247,29 @@ namespace Helodrace
             : 0f;
 
         /// <summary>
-        /// Work ticks for the pending re-lay at construction speed 1: a fixed
-        /// minimum plus time for each degree, scaled by the weapon's mass.
+        /// Work ticks for the pending re-lay at construction speed 1 and the
+        /// reference free capacity: a fixed minimum plus time for each degree.
         /// </summary>
-        public float BaseRelayWorkTicks
+        public float BaseRelayWorkTicks => Props.minRelayTicks + Props.relayTicksPerDegree * PendingTurnDegrees;
+
+        /// <summary>
+        /// The worker's carrying capacity left after the apparel and weapon they
+        /// wear: more free capacity means more strength to spare for the mount.
+        /// </summary>
+        public float CapacityFactor(Pawn pawn)
         {
-            get
-            {
-                float mass = Math.Max(0f, parent.GetStatValue(StatDefOf.Mass));
-                return Props.minRelayTicks + Props.relayTicksPerDegreePerSqrtKg * MathF.Sqrt(mass) * PendingTurnDegrees;
-            }
+            float free = Math.Max(0f, MassUtility.Capacity(pawn) - MassUtility.GearMass(pawn));
+            float factor = 0.5f + 0.5f * free / Math.Max(1f, Props.referenceFreeCapacity);
+            return Math.Clamp(factor, Props.minCapacityFactor, Props.maxCapacityFactor);
         }
 
-        /// <summary>Work ticks for <paramref name="pawn"/>; construction skill shortens it through Construction Speed.</summary>
+        /// <summary>
+        /// Work ticks for <paramref name="pawn"/>: construction skill (through
+        /// Construction Speed) and free carrying capacity shorten it.
+        /// </summary>
         public int RelayWorkTicks(Pawn pawn)
         {
-            float speed = Math.Max(0.1f, pawn.GetStatValue(StatDefOf.ConstructionSpeed));
+            float speed = Math.Max(0.1f, pawn.GetStatValue(StatDefOf.ConstructionSpeed)) * CapacityFactor(pawn);
             return Math.Max(1, (int)Math.Ceiling(BaseRelayWorkTicks / speed));
         }
 

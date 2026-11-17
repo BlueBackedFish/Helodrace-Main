@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_TurretMount_Relay>Re-lay mount</HD_TurretMount_Relay>
-  <HD_TurretMount_RelayDesc>Choose a new direction for the legs, trails or baseplate. A colonist with construction work enabled moves the mount; the field of fire and the crew positions turn with it. A wider turn and a heavier weapon take longer, and a better builder works faster.</HD_TurretMount_RelayDesc>
+  <HD_TurretMount_RelayDesc>Choose a new direction for the legs, trails or baseplate. A colonist with construction work enabled moves the mount; the field of fire and the crew positions turn with it. A wider turn takes longer; a better builder, and one with more carrying capacity left over after their gear, works faster.</HD_TurretMount_RelayDesc>
   <HD_TurretMount_CancelRelay>Cancel re-lay</HD_TurretMount_CancelRelay>
-  <HD_TurretMount_RelayPendingInspect>Waiting to be re-laid: {0}° turn, about {1} of work at normal construction speed.</HD_TurretMount_RelayPendingInspect>
+  <HD_TurretMount_RelayPendingInspect>Waiting to be re-laid: {0}° turn, about {1} of work for an average unburdened builder.</HD_TurretMount_RelayPendingInspect>
   <HD_TurretMount_FreeTraverse>Free traverse</HD_TurretMount_FreeTraverse>
   <HD_TurretMount_FreeTraverseDesc>Release the traversing mechanism and swing the gun through a full circle. Accuracy drops to {0} while traversing freely. Changing mode takes {1}, during which the gun cannot fire.</HD_TurretMount_FreeTraverseDesc>
   <HD_TurretMount_Switching>Changing traverse mode.</HD_TurretMount_Switching>
