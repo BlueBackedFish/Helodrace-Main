@@ -142,7 +142,7 @@ namespace Helodrace
             (CompProperties_M2A2HowitzerGraphic)props;
 
         private float InitialGraphicRotationDegrees =>
-            parent.Rotation.AsInt * 90f + Props.rotationOffsetDegrees;
+            (CompTurretMount.For(parent)?.MountAngle ?? parent.Rotation.AsAngle) + Props.rotationOffsetDegrees;
 
         public void NotifyShotFired()
         {

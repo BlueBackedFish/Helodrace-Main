@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_TurretMount_Relay>거치 방향 조정</HD_TurretMount_Relay>
+  <HD_TurretMount_RelayDesc>다리·포다리·받침판을 놓을 새 방향을 고릅니다. 건설 작업이 켜진 정착민이 거치대를 옮기며, 사격 범위와 승무원 위치도 함께 돌아갑니다.</HD_TurretMount_RelayDesc>
+  <HD_TurretMount_CancelRelay>방향 조정 취소</HD_TurretMount_CancelRelay>
+  <HD_TurretMount_RelayPendingInspect>방향 조정 대기 중.</HD_TurretMount_RelayPendingInspect>
+  <HD_TurretMount_FreeTraverse>자유 선회</HD_TurretMount_FreeTraverse>
+  <HD_TurretMount_FreeTraverseDesc>선회 장치를 풀고 총을 360° 자유롭게 돌립니다. 자유 선회 중에는 명중률이 {0}로 떨어집니다. 전환에는 {1}이 걸리며 그동안 사격할 수 없습니다.</HD_TurretMount_FreeTraverseDesc>
+  <HD_TurretMount_Switching>선회 방식 전환 중.</HD_TurretMount_Switching>
+  <HD_TurretMount_ModeFree>선회: 자유 (360°)</HD_TurretMount_ModeFree>
+  <HD_TurretMount_ModeFixed>선회: 선회 장치 고정</HD_TurretMount_ModeFixed>
+</LanguageData>

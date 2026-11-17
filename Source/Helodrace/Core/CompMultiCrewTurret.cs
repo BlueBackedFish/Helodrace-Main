@@ -221,9 +221,14 @@ namespace Helodrace
 
         public IntVec3 InteractionCell(MultiCrewTurretRole role)
         {
-            return role == null
-                ? IntVec3.Invalid
-                : parent.Position + role.interactionOffset.RotatedBy(parent.Rotation);
+            if (role == null)
+            {
+                return IntVec3.Invalid;
+            }
+
+            // A re-laid mount moves the crew posts with its trails.
+            IntVec3 laid = CompTurretMount.For(parent)?.CrewCell(role.interactionOffset) ?? IntVec3.Invalid;
+            return laid.IsValid ? laid : parent.Position + role.interactionOffset.RotatedBy(parent.Rotation);
         }
 
         public MultiCrewTurretRole RoleAt(int roleIndex)

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>HD_RelayTurretMount</defName>
+    <driverClass>Helodrace.JobDriver_RelayTurretMount</driverClass>
+    <reportString>re-laying TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>HD_RelayTurretMount</defName>
+    <label>re-lay fixed weapons</label>
+    <giverClass>Helodrace.WorkGiver_RelayTurretMount</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>110</priorityInType>
+    <verb>re-lay</verb>
+    <gerund>re-laying</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+</Defs>

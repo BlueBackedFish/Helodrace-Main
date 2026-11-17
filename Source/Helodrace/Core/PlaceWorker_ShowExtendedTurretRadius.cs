@@ -37,9 +37,9 @@ namespace Helodrace
             Map map = Find.CurrentMap;
             DrawRange(center, verb.range, map);
             DrawRange(center, verb.minRange, map);
-            TurretTraverseUtility.DrawArc(def,
+            TurretTraverseUtility.DrawArc(TurretTraverseUtility.LimitFor(def),
                 GenThing.TrueCenter(center, rot, def.Size, AltitudeLayer.MetaOverlays.AltitudeFor()).ToNative(),
-                rot, TurretTraverseUtility.ArcLength(def));
+                rot.AsAngle, TurretTraverseUtility.ArcLength(def));
         }
 
         private static bool IsTurretVerb(VerbProperties verb)

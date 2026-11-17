@@ -9,6 +9,11 @@
     <thingCategories><li>BuildingsSecurity</li></thingCategories>
     <modExtensions>
       <li Class="Helodrace.HeavyMachineGunAccuracyExtension"><gunnerBaseAccuracy>0.5</gunnerBaseAccuracy></li>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- M1917A1 tripod: no sourced fixed-mechanism figure; uses the M3 traversing bar value -->
+        <leftDegrees>22.5</leftDegrees>
+        <rightDegrees>22.5</rightDegrees>
+      </li>
     </modExtensions>
     <label>M1917 heavy machine gun</label>
     <description>A tripod-mounted, water-cooled heavy machine gun fed by its crew from a 250-round belt.</description>
@@ -85,6 +90,12 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <relayTicks>300</relayTicks>
+        <freeTraverse>true</freeTraverse>
+        <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
+        <modeSwitchTicks>90</modeSwitchTicks>
+      </li>
     </comps>
   </ThingDef>
 
@@ -94,6 +105,11 @@
     <thingCategories><li>BuildingsSecurity</li></thingCategories>
     <modExtensions>
       <li Class="Helodrace.HeavyMachineGunAccuracyExtension"><gunnerBaseAccuracy>0.5</gunnerBaseAccuracy></li>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- M3 tripod traversing bar: 400 mils left and right with the T&amp;E engaged -->
+        <leftDegrees>22.5</leftDegrees>
+        <rightDegrees>22.5</rightDegrees>
+      </li>
     </modExtensions>
     <label>M2HB heavy machine gun</label>
     <description>A pedestal-mounted .50 caliber heavy machine gun fed from a 100-round belt. Its powerful rounds threaten personnel and lightly armored targets.</description>
@@ -177,6 +193,12 @@
         <recoilDistance>0.125</recoilDistance>
         <recoilTicks>4</recoilTicks>
       </li>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <relayTicks>300</relayTicks>
+        <freeTraverse>true</freeTraverse>
+        <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
+        <modeSwitchTicks>90</modeSwitchTicks>
+      </li>
     </comps>
   </ThingDef>
 
@@ -244,6 +266,9 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <relayTicks>400</relayTicks>
+      </li>
     </comps>
     <modExtensions>
       <li Class="Helodrace.TurretTraverseLimit">
@@ -386,6 +411,9 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_M1MortarDisassembly"/>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <relayTicks>450</relayTicks>
+      </li>
     </comps>
     <modExtensions>
       <li Class="Helodrace.TurretTraverseLimit">
@@ -575,6 +603,9 @@
         <frontSmokeCoreHalfAngle>50.0</frontSmokeCoreHalfAngle>
         <screenShakeMagnitude>1.1</screenShakeMagnitude>
         <screenShakeDurationTicks>12</screenShakeDurationTicks>
+      </li>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <relayTicks>1800</relayTicks>
       </li>
     </comps>
     <modExtensions>
@@ -769,6 +800,9 @@
         <frontSmokeCoreHalfAngle>50.0</frontSmokeCoreHalfAngle>
         <screenShakeMagnitude>1.4</screenShakeMagnitude>
         <screenShakeDurationTicks>16</screenShakeDurationTicks>
+      </li>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <relayTicks>3000</relayTicks>
       </li>
     </comps>
     <modExtensions>

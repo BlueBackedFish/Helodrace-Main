@@ -9,7 +9,8 @@ namespace Helodrace
 {
     /// <summary>
     /// Limits a fixed weapon to the traverse its mount allows without being
-    /// re-laid. Angles are measured from the building's facing; left is
+    /// re-laid. Angles are measured from the laid mount direction
+    /// (CompTurretMount, else the building's facing); left is
     /// counter-clockwise on the map.
     /// </summary>
     public class TurretTraverseLimit : DefModExtension
@@ -50,16 +51,33 @@ namespace Helodrace
             return offset.X == 0f && offset.Z == 0f ? 0f : MathF.Atan2(offset.X, offset.Z) * (180f / MathF.PI);
         }
 
+        public static float Normalize(float degrees)
+        {
+            degrees %= 360f;
+            return degrees < 0f ? degrees + 360f : degrees;
+        }
+
+        /// <summary>The arc currently in force, or null when the weapon may traverse freely.</summary>
+        public static TurretTraverseLimit ActiveLimit(Thing turret, out float center)
+        {
+            CompTurretMount mount = CompTurretMount.For(turret);
+            center = mount?.MountAngle ?? turret?.Rotation.AsAngle ?? 0f;
+            return mount?.FreeTraverse == true ? null : LimitFor(turret?.def);
+        }
+
+        /// <summary>The mount is changing between free and fixed traverse and cannot fire.</summary>
+        public static bool Switching(Thing turret) => CompTurretMount.For(turret)?.Switching == true;
+
         public static bool InArc(Thing turret, LocalTargetInfo target)
         {
-            TurretTraverseLimit limit = LimitFor(turret?.def);
+            TurretTraverseLimit limit = ActiveLimit(turret, out float center);
             if (limit == null || !target.IsValid)
             {
                 return true;
             }
 
             Vector3 offset = target.CenterVector3.ToNative() - turret.TrueCenter().ToNative();
-            float delta = DeltaAngle(turret.Rotation.AsAngle, Heading(offset));
+            float delta = DeltaAngle(center, Heading(offset));
             return delta >= -limit.leftDegrees && delta <= limit.rightDegrees;
         }
 
@@ -70,13 +88,14 @@ namespace Helodrace
                 return;
             }
 
-            TurretTraverseLimit limit = LimitFor(turret.def);
-            if (limit == null)
+            bool switching = Switching(turret);
+            TurretTraverseLimit limit = ActiveLimit(turret, out float facing);
+            if (limit == null && !switching)
             {
                 return;
             }
 
-            if (turret.CurrentTarget.IsValid && !InArc(turret, turret.CurrentTarget))
+            if (turret.CurrentTarget.IsValid && (switching || !InArc(turret, turret.CurrentTarget)))
             {
                 // Clear the current target first: resetting the forced target may
                 // immediately pick a new target, which must stay selected.
@@ -84,7 +103,11 @@ namespace Helodrace
                 ResetForcedTarget(turret);
             }
 
-            float facing = turret.Rotation.AsAngle;
+            if (limit == null)
+            {
+                return;
+            }
+
             float delta = DeltaAngle(facing, top.CurRotation);
             float clamped = Math.Clamp(delta, -limit.leftDegrees, limit.rightDegrees);
             if (clamped != delta)
@@ -94,23 +117,22 @@ namespace Helodrace
         }
 
         /// <summary>Draws the two edges of the field of fire from the building center.</summary>
-        public static void DrawArc(ThingDef def, Vector3 center, Rot4 rot, float length)
+        public static void DrawArc(TurretTraverseLimit limit, Vector3 center, float facing, float length)
         {
-            TurretTraverseLimit limit = LimitFor(def);
             if (limit == null || length <= 0f)
             {
                 return;
             }
 
-            DrawEdge(center, rot.AsAngle - limit.leftDegrees, length);
-            DrawEdge(center, rot.AsAngle + limit.rightDegrees, length);
+            DrawHeading(center, facing - limit.leftDegrees, length, SimpleColor.Orange);
+            DrawHeading(center, facing + limit.rightDegrees, length, SimpleColor.Orange);
         }
 
-        private static void DrawEdge(Vector3 center, float heading, float length)
+        public static void DrawHeading(Vector3 center, float heading, float length, SimpleColor color)
         {
             float radians = heading * (MathF.PI / 180f);
             Vector3 end = center + new Vector3(MathF.Sin(radians), 0f, MathF.Cos(radians)) * length;
-            GenDraw.DrawLineBetween(center.ToGame(), end.ToGame(), SimpleColor.Orange);
+            GenDraw.DrawLineBetween(center.ToGame(), end.ToGame(), color);
         }
 
         public static float ArcLength(ThingDef def)
@@ -126,7 +148,7 @@ namespace Helodrace
         [HarmonyPriority(Priority.Last)]
         public static void Postfix(Building_TurretGun __instance, Thing t, ref bool __result)
         {
-            if (__result && !TurretTraverseUtility.InArc(__instance, t))
+            if (__result && (TurretTraverseUtility.Switching(__instance) || !TurretTraverseUtility.InArc(__instance, t)))
             {
                 __result = false;
             }
@@ -138,6 +160,12 @@ namespace Helodrace
     {
         public static bool Prefix(Building_TurretGun __instance, LocalTargetInfo targ)
         {
+            if (TurretTraverseUtility.Switching(__instance))
+            {
+                Messages.Message("HD_TurretMount_Switching".Translate(), MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+
             if (TurretTraverseUtility.InArc(__instance, targ))
             {
                 return true;
@@ -159,7 +187,8 @@ namespace Helodrace
     {
         public static void Postfix(Building_TurretGun __instance)
         {
-            TurretTraverseUtility.DrawArc(__instance.def, __instance.TrueCenter().ToNative(), __instance.Rotation,
+            TurretTraverseLimit limit = TurretTraverseUtility.ActiveLimit(__instance, out float facing);
+            TurretTraverseUtility.DrawArc(limit, __instance.TrueCenter().ToNative(), facing,
                 TurretTraverseUtility.ArcLength(__instance.def));
         }
     }

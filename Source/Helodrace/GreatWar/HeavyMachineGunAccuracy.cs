@@ -39,13 +39,17 @@ namespace Helodrace
             HeavyMachineGunAccuracyExtension settings = caster?.def?.GetModExtension<HeavyMachineGunAccuracyExtension>();
             if (settings == null) return;
             Pawn gunner = HeavyMachineGunAccuracy.Gunner(caster);
-            if (gunner == null) return;
+            if (gunner != null)
+            {
+                // Vanilla applies the pawn's real shooting stat, range factors and
+                // distance decay once. Do not multiply Shooting skill a second time
+                // or replace the report with a distance-independent skill bonus.
+                float original = ShotReport.HitFactorFromShooter(gunner, distance);
+                __result = HeavyMachineGunAccuracy.Correct(original, settings.gunnerBaseAccuracy);
+            }
 
-            // Vanilla applies the pawn's real shooting stat, range factors and
-            // distance decay once. Do not multiply Shooting skill a second time
-            // or replace the report with a distance-independent skill bonus.
-            float original = ShotReport.HitFactorFromShooter(gunner, distance);
-            __result = HeavyMachineGunAccuracy.Correct(original, settings.gunnerBaseAccuracy);
+            // Free traverse leaves the gun unsupported by the traversing mechanism.
+            __result *= CompTurretMount.For(caster)?.AccuracyFactor ?? 1f;
         }
     }
 }
