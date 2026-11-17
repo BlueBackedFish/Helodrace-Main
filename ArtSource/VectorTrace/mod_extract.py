@@ -3,8 +3,9 @@
   blender -b <UH60M.blend> --python-exit-code 1 --python ArtSource/VectorTrace/mod_extract.py -- <mod.json> <out parts.blend>
 
 Alignment: ArtSource/MH60M/canonical.py frame (+X right, +Y nose, +Z up, origin under the main rotor), mirrored to the
-UH-60M frame (nose -Y, starboard -X), hub moved to y=hub_y, ground to z=ground_z, scale 1 (fuselage length, height and
-the main wheels line up; the low-poly rotor blades are shorter than the real ones, so they are not used for scale).
+UH-60M frame (nose -Y, starboard -X), hub moved to y=hub_y (+shift_y), ground to z=ground_z, then scaled per axis about the hub foot. `scale` [x, y, z] and
+`shift_y` come from a grid search maximising the share of MH body vertices within 4 cm of the UH-60M skin: the UH
+low-poly is about 8% narrower and 5% shorter than the MH-60M model at the same height (the rotor blades are not used).
 A connected piece of the MH mesh belongs to a part when it lies fully inside the part box, its median distance to the
 UH-60M skin is at least `min_dist` (pieces lying on the skin are the MH copy of panels the UH already has), and the
 optional filters pass: `min_abs_x` (piece reaches that far sideways: stub wings, not cabin panels), `axis` [x, z, r]
@@ -21,7 +22,7 @@ A=cfg['align']
 uh=[bpy.data.objects[n] for n in A['skin_objects']]
 bpy.ops.wm.obj_import(filepath=cfg['mh_obj']);mh=bpy.context.selected_objects[0];mh.matrix_world=Matrix.Identity(4)
 B=np.array([v.co[:] for v in mh.data.vertices]);C=cn.to_canonical(B)  # importer keeps the file's raw coordinates
-S=A.get('scale',1.0);Wd=np.stack([-C[:,0]*S,-C[:,1]*S+A['hub_y'],C[:,2]*S+A['ground_z']],-1)
+S=np.broadcast_to(np.array(A.get('scale',1.0),float),(3,));Wd=np.stack([-C[:,0]*S[0],-C[:,1]*S[1]+A['hub_y']+A.get('shift_y',0),C[:,2]*S[2]+A['ground_z']],-1)
 for v,c in zip(mh.data.vertices,Wd):v.co=c
 def bvh(o):
     bm=bmesh.new();bm.from_mesh(o.data);bm.transform(o.matrix_world);return BVHTree.FromBMesh(bm)

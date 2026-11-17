@@ -39,7 +39,26 @@ for name,p in cfg['parts'].items():
                     if h not in seen:seen.add(h);st.append(h)
         if sum(g.calc_area() for g in grp)<p.get('min_piece_m2',0):drop+=grp
     bmesh.ops.delete(bm,geom=drop,context='FACES');bm.to_mesh(o.data);bm.free()
-    v,w=face_lum(o);allv.append(v);allw.append(w)
+    at=p.get('attach')
+    if at:  # close the gap left by the body shape difference: move the part (each side on its own) along `dir` onto the skin
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        sk=bmesh.new()
+        for n_ in at.get('skin',['Fuselage']):
+            so=bpy.data.objects[n_];tmp=bmesh.new();tmp.from_mesh(so.data);tmp.transform(so.matrix_world);me_=bpy.data.meshes.new('t');tmp.to_mesh(me_);sk.from_mesh(me_);tmp.free()
+        T=BVHTree.FromBMesh(sk);V=np.array([v.co[:] for v in o.data.vertices]);moved=[]
+        for side in ((-1,1) if at.get('per_side') else (0,)):
+            sel=np.flatnonzero(np.sign(V[:,0])==side) if side else np.arange(len(V))
+            d=np.array(at['dir'],float)*(-side if side else 1)  # per_side: dir is the inward direction for the starboard (-x) half mirrored
+            if at.get('per_side'):d=np.array([-side*abs(at['dir'][0]),at['dir'][1],at['dir'][2]],float)
+            hits=[T.ray_cast(Vector(V[i]),Vector(d),at.get('max_shift',0.5))[3] for i in sel];hits=[h for h in hits if h is not None]
+            g=min(hits) if hits else 0.0
+            if g>at.get('min_gap',0.01):
+                for i in sel:o.data.vertices[i].co=Vector(V[i]+d/np.linalg.norm(d)*(g-at.get('overlap',0.01)))
+            moved.append(round(float(g),3))
+        report.setdefault('attach',{})[name]=moved
+    v,w=face_lum(o)
+    if name in cfg.get('paint_ref_parts',cfg['parts']):allv.append(v);allw.append(w)  # painted parts set the brightness match (not the bare-metal probe)
     report[name]=dict(faces_before=before,faces_after=len(o.data.polygons))
 v=np.concatenate(allv);w=np.concatenate(allw);h=np.bincount(np.clip(v,0,255).astype(int),weights=w,minlength=256)
 mode=int(np.convolve(h,np.ones(3)/3,'same').argmax())+0.5;k=cfg['uh_paint_lum']/mode
@@ -47,8 +66,17 @@ img=bpy.data.images.new('MH60M_mod_d',W,H);q=px.copy();q[...,:3]=np.clip(q[...,:
 tex=out.parent/'MH60M_mod_d.png';img.filepath_raw=str(tex);img.file_format='PNG';img.save()
 mat=bpy.data.materials.new('MH60M_mod');mat.use_nodes=True;nt=mat.node_tree;b=nt.nodes['Principled BSDF']
 t=nt.nodes.new('ShaderNodeTexImage');t.image=img;nt.links.new(t.outputs['Color'],b.inputs['Base Color'])
-for name in cfg['parts']:
-    o=bpy.data.objects['Mod '+name];o.data.materials.clear();o.data.materials.append(mat);o.hide_render=False;o.hide_viewport=False
+flat=None
+for name,p in cfg['parts'].items():
+    o=bpy.data.objects['Mod '+name];o.data.materials.clear();o.hide_render=False;o.hide_viewport=False
+    if p.get('flat_paint'):  # painted airframe part: texture panel lines/stains ignored, so the tan height rules colour it whole
+        if flat is None:
+            fi=bpy.data.images.new('MH60M_mod_paint',4,4);g=cfg['uh_paint_lum']/255;fi.pixels[:]=[g,g,g,1.0]*16
+            fp=out.parent/'MH60M_mod_paint.png';fi.filepath_raw=str(fp);fi.file_format='PNG';fi.save()
+            flat=bpy.data.materials.new('MH60M_mod_paint');flat.use_nodes=True;ft=flat.node_tree;tn=ft.nodes.new('ShaderNodeTexImage');tn.image=fi
+            ft.links.new(tn.outputs['Color'],ft.nodes['Principled BSDF'].inputs['Base Color'])
+        o.data.materials.append(flat)
+    else:o.data.materials.append(mat)
 bpy.ops.file.make_paths_absolute()
 bpy.ops.wm.save_as_mainfile(filepath=str(out))
 report.update(mh_paint_lum=mode,scale=k,texture=str(tex));print('MOD_PARTS',json.dumps(report))

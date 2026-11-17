@@ -4,64 +4,96 @@
  "uh_paint_lum": 36.5,
  "parts": {
   "probe": {
-   "faces": 160,
+   "faces": 400,
    "planar_deg": 5,
    "box": [
     [
-     -1.6,
-     -9.6,
+     -1.472,
+     -9.085,
      0.3
     ],
     [
-     -0.9,
-     -1.0,
+     -0.828,
+     -0.915,
      1.3
     ]
    ],
    "axis": [
-    -1.3,
+    -1.196,
     0.78,
     0.25
    ],
    "min_dist": 0.0,
-   "min_piece_m2": 0.003
+   "min_piece_m2": 0.003,
+   "attach": {
+    "dir": [
+     1,
+     0,
+     0
+    ],
+    "per_side": true,
+    "max_shift": 0.5,
+    "overlap": 0.01
+   }
   },
   "flir": {
    "faces": 220,
    "planar_deg": 5,
    "box": [
     [
-     -0.6,
-     -8.0,
+     -0.552,
+     -7.565,
      0.1
     ],
     [
-     0.6,
-     -6.3,
+     0.552,
+     -5.95,
      1.5
     ]
    ],
-   "min_piece_m2": 0.003
+   "min_piece_m2": 0.003,
+   "attach": {
+    "dir": [
+     0,
+     1,
+     0
+    ],
+    "max_shift": 0.6,
+    "overlap": 0.01
+   }
   },
   "stub_wings": {
    "faces": 600,
    "planar_deg": 5,
    "box": [
     [
-     -3.0,
-     -3.8,
+     -2.76,
+     -3.575,
      0.7
     ],
     [
-     3.0,
-     -0.8,
+     2.76,
+     -0.725,
      2.6
     ]
    ],
    "min_dist": 0.06,
-   "min_abs_x": 1.5,
+   "min_abs_x": 1.4,
    "note": "MLASS = the stub wings (user answer 2026-11-17)",
-   "min_piece_m2": 0.003
+   "min_piece_m2": 0.003,
+   "attach": {
+    "dir": [
+     1,
+     0,
+     0
+    ],
+    "per_side": true,
+    "max_shift": 0.5,
+    "overlap": 0.01,
+    "reason": "wing struts meet the UH cabin wall (user: wings were floating)"
+   },
+   "flat_paint": true,
+   "flat_paint_reason": "MH wing texture panels read as grey decals; the wings are airframe paint, so tan by the height rules"
   }
  },
  "mh_obj": "C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/MH60MSource/mh60m_clean.obj",
@@ -73,6 +105,16 @@
   ],
   "hub_y": -2.2956,
   "ground_z": -0.036,
-  "scale": 1.0
- }
+  "scale": [
+   0.92,
+   0.95,
+   1.0
+  ],
+  "shift_y": 0.15,
+  "fit": "grid search 2026-11-17: share of MH body vertices within 4 cm of the UH skin 0.31 (scale 1: 0.24)"
+ },
+ "paint_ref_parts": [
+  "stub_wings",
+  "flir"
+ ]
 }
