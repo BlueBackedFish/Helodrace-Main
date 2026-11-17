@@ -245,6 +245,13 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
     </comps>
+    <modExtensions>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- FM 23-75 / TM 9-2005: 16 left, 22 right -->
+        <leftDegrees>16</leftDegrees>
+        <rightDegrees>22</rightDegrees>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="BuildingBase">
@@ -380,6 +387,13 @@
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_M1MortarDisassembly"/>
     </comps>
+    <modExtensions>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- Mount M4: 95 mils left or right of center without moving the bipod -->
+        <leftDegrees>5.34</leftDegrees>
+        <rightDegrees>5.34</rightDegrees>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="BuildingBase">
@@ -563,6 +577,13 @@
         <screenShakeDurationTicks>12</screenShakeDurationTicks>
       </li>
     </comps>
+    <modExtensions>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- Carriage M2A2: 46 degrees total on-carriage traverse -->
+        <leftDegrees>23</leftDegrees>
+        <rightDegrees>23</rightDegrees>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="BuildingBase">
@@ -750,6 +771,13 @@
         <screenShakeDurationTicks>16</screenShakeDurationTicks>
       </li>
     </comps>
+    <modExtensions>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- M114: 24 left, 25 right on-carriage traverse -->
+        <leftDegrees>24</leftDegrees>
+        <rightDegrees>25</rightDegrees>
+      </li>
+    </modExtensions>
   </ThingDef>
 
 </Defs>
