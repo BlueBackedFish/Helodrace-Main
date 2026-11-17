@@ -56,17 +56,25 @@ namespace Helodrace
         private float printedAngle = float.NaN;
         private readonly List<CrewReturn> returningCrew = new List<CrewReturn>();
 
-        /// <summary>A crew member waiting for the carriers to let go before going back to their post.</summary>
+        private int crewReturnDeadline = -1;
+        private readonly Dictionary<IntVec3, IntVec3> crewCells = new Dictionary<IntVec3, IntVec3>();
+        private float crewCellsAngle = float.NaN;
+        private int crewCellsTick = -1;
+
+        /// <summary>A crew member to send back to their post once the re-lay is over.</summary>
         private struct CrewReturn
         {
             public Pawn pawn;
             public JobDef def;
             public int role;
-            public int expireTick;
         }
 
-        /// <summary>Ticks a crew member waits for the other carriers before giving up on their post.</summary>
+        /// <summary>Ticks the crew waits for the last carriers to let go before being sent back anyway.</summary>
         private const int CrewReturnTimeoutTicks = 120;
+        /// <summary>Ticks a crew post assignment is reused before standability is checked again.</summary>
+        private const int CrewCellsRefreshTicks = 60;
+        /// <summary>How far from its laid position a crew post may move to avoid a shared or blocked cell.</summary>
+        private const float CrewCellSearchRadius = 2.9f;
 
         public CompProperties_TurretMount Props => (CompProperties_TurretMount)props;
 
@@ -111,29 +119,42 @@ namespace Helodrace
             }
         }
 
-        /// <summary>Sends <paramref name="pawn"/> back to their crew post once every carrier has let go.</summary>
-        public void QueueReturn(Pawn pawn, JobDef def, int role)
+        /// <summary>Remembers <paramref name="pawn"/>'s crew post to send them back to after the re-lay.</summary>
+        private void QueueReturn(Pawn pawn, JobDef def, int role)
         {
             returningCrew.RemoveAll(entry => entry.pawn == pawn);
-            returningCrew.Add(new CrewReturn
-            {
-                pawn = pawn,
-                def = def,
-                role = role,
-                expireTick = Find.TickManager.TicksGame + CrewReturnTimeoutTicks
-            });
+            returningCrew.Add(new CrewReturn { pawn = pawn, def = def, role = role });
         }
 
+        /// <summary>
+        /// Sends the whole crew back to their posts once the re-lay is finished
+        /// or cancelled: those who carried the mount, and those who stayed at
+        /// the gun or lost their post while it turned.
+        /// </summary>
         private void ReturnCrewToPosts()
         {
-            // The carriers' shared reservation on the gun blocks the crew jobs,
-            // so wait until nobody is still carrying.
-            foreach (Pawn other in parent.Map.mapPawns.AllPawnsSpawned)
+            if (RelayPending)
             {
-                if (other.jobs?.curDriver is JobDriver_RelayTurretMount driver && driver.Mount == this)
+                crewReturnDeadline = -1;
+                return;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            if (crewReturnDeadline < 0)
+            {
+                crewReturnDeadline = now + CrewReturnTimeoutTicks;
+            }
+
+            // The carriers' shared reservation on the gun blocks the crew jobs,
+            // so wait until the last of them lets go.
+            if (now < crewReturnDeadline)
+            {
+                foreach (Pawn other in parent.Map.mapPawns.AllPawnsSpawned)
                 {
-                    returningCrew.RemoveAll(entry => Find.TickManager.TicksGame > entry.expireTick);
-                    return;
+                    if (other.jobs?.curDriver is JobDriver_RelayTurretMount driver && driver.Mount == this)
+                    {
+                        return;
+                    }
                 }
             }
 
@@ -142,6 +163,13 @@ namespace Helodrace
             {
                 Pawn pawn = entry.pawn;
                 if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != parent.Map || pawn.jobs == null)
+                {
+                    continue;
+                }
+
+                // A colonist the player sent elsewhere meanwhile stays on that order.
+                Job current = pawn.CurJob;
+                if (current != null && current.playerForced && current.targetA.Thing != parent)
                 {
                     continue;
                 }
@@ -159,9 +187,16 @@ namespace Helodrace
                     job.count = entry.role;
                 }
 
+                if (current != null && current.def == job.def && current.targetA.Thing == parent
+                    && current.count == job.count && current.targetB == job.targetB)
+                {
+                    continue;
+                }
+
                 pawn.jobs.TryTakeOrderedJob(job);
             }
 
+            crewReturnDeadline = -1;
             returningCrew.Clear();
         }
 
@@ -299,30 +334,42 @@ namespace Helodrace
             CompMultiCrewTurret crew = parent.GetComp<CompMultiCrewTurret>();
             Pawn manning = parent.TryGetComp<CompMannable>()?.ManningPawn;
             List<Pawn> operators = new List<Pawn>();
+            int carriers = 0;
             foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
             {
                 Job job = pawn.CurJob;
-                if (job != null && job.targetA.Thing == parent
-                    && (pawn == manning || job.def.defName == CompMultiCrewTurret.OperateJobDefName))
+                if (job == null || job.targetA.Thing != parent)
                 {
-                    operators.Add(pawn);
+                    continue;
+                }
+
+                if (pawn.jobs.curDriver is JobDriver_RelayTurretMount)
+                {
+                    carriers++;
+                }
+                else if (pawn == manning || job.def.defName == CompMultiCrewTurret.OperateJobDefName)
+                {
+                    // The gunner goes first: their reservation on the gun would
+                    // otherwise keep the carriers from taking hold.
+                    operators.Insert(pawn == manning ? 0 : operators.Count, pawn);
                 }
             }
 
             foreach (Pawn pawn in operators)
             {
                 Job previous = pawn.CurJob;
-                JobDef resumeDef = previous.def;
-                int resumeRole = previous.def.defName == CompMultiCrewTurret.OperateJobDefName ? previous.count : -1;
-                if (resumeRole >= 0 && crew?.RoleAt(resumeRole) == null)
+                int role = previous.def.defName == CompMultiCrewTurret.OperateJobDefName ? previous.count : -1;
+                if (role >= 0 && crew?.RoleAt(role) == null)
                 {
                     continue;
                 }
 
-                Job relay = JobMaker.MakeJob(relayDef, parent);
-                if (pawn.jobs.TryTakeOrderedJob(relay) && pawn.jobs.curDriver is JobDriver_RelayTurretMount driver)
+                // Every crew member goes back to their post afterwards, whether
+                // they carry the mount or stand by.
+                QueueReturn(pawn, previous.def, role);
+                if (carriers < Props.maxRelayWorkers && pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(relayDef, parent)))
                 {
-                    driver.SetResume(resumeDef, resumeRole);
+                    carriers++;
                 }
             }
         }
@@ -444,7 +491,12 @@ namespace Helodrace
             return parent.TrueCenter().ToNative() + SpatialMath.RotateAroundY(local, MountAngle);
         }
 
-        /// <summary>The cell a crew member stands in for the post, or Invalid to keep the vanilla cell.</summary>
+        /// <summary>
+        /// The cell a crew member stands in for the post, or Invalid to keep the
+        /// vanilla cell. Every post of the weapon gets its own cell: when two
+        /// laid posts fall into one cell, or a post's cell is blocked, the later
+        /// post takes the nearest free standable cell instead.
+        /// </summary>
         public IntVec3 CrewCell(IntVec3 northOffset)
         {
             if (LaidInFacing || parent.Map == null)
@@ -452,8 +504,72 @@ namespace Helodrace
                 return IntVec3.Invalid;
             }
 
-            return StandableCellAt(CrewPosition(northOffset));
+            int now = Find.TickManager.TicksGame;
+            if (crewCellsAngle != MountAngle || now - crewCellsTick >= CrewCellsRefreshTicks || now < crewCellsTick)
+            {
+                AssignCrewCells();
+                crewCellsAngle = MountAngle;
+                crewCellsTick = now;
+            }
+
+            return crewCells.TryGetValue(northOffset, out IntVec3 cell) ? cell : IntVec3.Invalid;
         }
+
+        private void AssignCrewCells()
+        {
+            crewCells.Clear();
+            List<IntVec3> posts = new List<IntVec3>();
+            if (parent.def.hasInteractionCell)
+            {
+                posts.Add(parent.def.interactionCellOffset);
+            }
+
+            CompMultiCrewTurret crew = parent.GetComp<CompMultiCrewTurret>();
+            if (crew != null)
+            {
+                foreach (MultiCrewTurretRole role in crew.Roles)
+                {
+                    if (role != null && !posts.Contains(role.interactionOffset))
+                    {
+                        posts.Add(role.interactionOffset);
+                    }
+                }
+            }
+
+            HashSet<IntVec3> taken = new HashSet<IntVec3>();
+            foreach (IntVec3 offset in posts)
+            {
+                Vector3 pos = CrewPosition(offset);
+                IntVec3 laid = new IntVec3((int)MathF.Floor(pos.X), 0, (int)MathF.Floor(pos.Z));
+                IntVec3 best = IntVec3.Invalid;
+                float bestDistance = float.MaxValue;
+                foreach (IntVec3 cell in GenRadial.RadialCellsAround(laid, CrewCellSearchRadius, true))
+                {
+                    if (taken.Contains(cell) || !IsCrewStandable(cell))
+                    {
+                        continue;
+                    }
+
+                    float dx = cell.x + 0.5f - pos.X;
+                    float dz = cell.z + 0.5f - pos.Z;
+                    float distance = dx * dx + dz * dz;
+                    if (distance < bestDistance)
+                    {
+                        best = cell;
+                        bestDistance = distance;
+                    }
+                }
+
+                if (best.IsValid)
+                {
+                    taken.Add(best);
+                    crewCells[offset] = best;
+                }
+            }
+        }
+
+        private bool IsCrewStandable(IntVec3 cell) =>
+            cell.InBounds(parent.Map) && !parent.OccupiedRect().Contains(cell) && cell.Standable(parent.Map);
 
         /// <summary>Where the hands of the colonist in carrying post <paramref name="slot"/> hold the mount.</summary>
         public Vector3 CarryPosition(int slot)
@@ -472,9 +588,7 @@ namespace Helodrace
         private IntVec3 StandableCellAt(Vector3 pos)
         {
             IntVec3 cell = new IntVec3((int)MathF.Floor(pos.X), 0, (int)MathF.Floor(pos.Z));
-            return cell.InBounds(parent.Map) && !parent.OccupiedRect().Contains(cell) && cell.Standable(parent.Map)
-                ? cell
-                : IntVec3.Invalid;
+            return IsCrewStandable(cell) ? cell : IntVec3.Invalid;
         }
 
         /// <summary>The lowest carrying post no other colonist holds.</summary>
@@ -583,28 +697,17 @@ namespace Helodrace
     {
         private int slot = -1;
         private bool carrying;
-        private JobDef resumeDef;
-        private int resumeRole = -1;
 
         public CompTurretMount Mount => CompTurretMount.For(TargetThingA);
         public int Slot => slot;
         /// <summary>The colonist is holding the mount at their carrying post.</summary>
         public bool Carrying => carrying;
 
-        /// <summary>The crew post to go back to once the mount is laid.</summary>
-        public void SetResume(JobDef def, int role)
-        {
-            resumeDef = def;
-            resumeRole = role;
-        }
-
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Values.Look(ref slot, "carrySlot", -1);
             Scribe_Values.Look(ref carrying, "carrying");
-            Scribe_Defs.Look(ref resumeDef, "resumeJob");
-            Scribe_Values.Look(ref resumeRole, "resumeRole", -1);
         }
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
@@ -616,8 +719,6 @@ namespace Helodrace
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOnBurningImmobile(TargetIndex.A);
-            Toil returnToPost = Toils_General.Do(ResumePost);
-
             Toil approach = ToilMaker.MakeToil("GotoCarryPost");
             approach.initAction = () =>
             {
@@ -641,7 +742,7 @@ namespace Helodrace
                 if (Mount?.RelayPending != true)
                 {
                     pawn.pather.StopDead();
-                    JumpToToil(returnToPost);
+                    EndJobWith(JobCondition.Succeeded);
                 }
             });
             approach.defaultCompleteMode = ToilCompleteMode.PatherArrival;
@@ -671,8 +772,6 @@ namespace Helodrace
             carry.WithProgressBar(TargetIndex.A, () => Mount?.RelayProgress ?? 1f);
             carry.AddFinishAction(() => carrying = false);
             yield return carry;
-
-            yield return returnToPost;
         }
 
         /// <summary>Steps into the next cell as the carrying post swings round.</summary>
@@ -685,13 +784,6 @@ namespace Helodrace
             }
         }
 
-        private void ResumePost()
-        {
-            if (resumeDef != null && TargetThingA != null && TargetThingA.Spawned)
-            {
-                Mount?.QueueReturn(pawn, resumeDef, resumeRole);
-            }
-        }
     }
 
     /// <summary>Moves the main crew post (vanilla interaction cell) around a re-laid mount.</summary>
@@ -780,7 +872,14 @@ namespace Helodrace
                 return;
             }
 
+            // A post moved to a neighbouring cell to keep clear of another
+            // post is drawn in its own cell.
             Vector3 post = mount.CrewPosition(offset);
+            if ((int)MathF.Floor(post.X) != ___pawn.Position.x || (int)MathF.Floor(post.Z) != ___pawn.Position.z)
+            {
+                return;
+            }
+
             __result = new UnityEngine.Vector3(post.X, __result.y, post.Z);
         }
     }
