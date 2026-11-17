@@ -165,6 +165,34 @@ def wheel_cut(c):
         if not fs:continue
         V=np.array([v.co[:] for f in fs for v in f.verts]);C=V.mean(0);_,_,vt=np.linalg.svd(V-C,full_matrices=False);ax=vt[2]
         e1=vt[0];e2=np.cross(ax,e1);R=np.max(np.linalg.norm((V-C)-np.outer((V-C)@ax,ax),axis=1))
+        if wh.get('rebuild'):
+            # low-poly tyre replaced by a smooth cylinder (seg sides) with flat hub rings on both side faces
+            # tyre side faces (largest flat faces in the box) give axle, centre and radius; struts in the box are ignored
+            amax=max(f.calc_area() for f in fs);side=[f for f in fs if f.calc_area()>=0.5*amax]
+            ax=np.array(side[0].normal[:]);ax/=np.linalg.norm(ax);SV=np.array([v.co[:] for f in side for v in f.verts])
+            e1=np.cross(ax,[0,0,1.0]) if abs(ax[2])<0.9 else np.cross(ax,[1.0,0,0]);e1/=np.linalg.norm(e1);e2=np.cross(ax,e1)
+            # centre/radius from the extent of everything in the box across the axle (decal cuts split the side faces)
+            Vb=V[((V>=lo_-1e-4)&(V<=hi_+1e-4)).all(1)];u1,u2=Vb@e1,Vb@e2;C=e1*(u1.min()+u1.max())/2+e2*(u2.min()+u2.max())/2+ax*float(np.mean(SV@ax))
+            R=wh.get('radius',float(max(u1.max()-u1.min(),u2.max()-u2.min())/2))
+            t_=(SV-C)@ax;w0,w1=t_.min(),t_.max();Cc=C+ax*(w0+w1)/2;hw=max((w1-w0)/2,0.01)
+            mi=side[0].material_index;muv=np.mean([l[uv].uv[:] for l in side[0].loops],0) if uv else None
+            fs=[f for f in fs if np.linalg.norm(((np.array(f.calc_center_median()[:])-Cc)-((np.array(f.calc_center_median()[:])-Cc)@ax)*ax))<=R*1.05 and abs((np.array(f.calc_center_median()[:])-Cc)@ax)<=hw*1.5]
+            bmesh.ops.delete(bm,geom=fs,context='FACES');seg=wh.get('segments',48);A=np.linspace(0,2*np.pi,seg,endpoint=False)
+            ring=lambda r,o:[bm.verts.new(Vector(Cc+o*ax+r*(np.cos(a)*e1+np.sin(a)*e2))) for a in A]
+            def face(vs,lab,out):
+                nf=bm.faces.new(vs);nf.material_index=mi;nf[wl]=wi*10+lab
+                if dl:nf[dl]=0
+                if uv:
+                    for l in nf.loops:l[uv].uv=muv
+                nf.normal_update()
+                if np.array(nf.normal[:])@out<0:nf.normal_flip()
+            for s in (-1,1):
+                outer=ring(R,s*hw);face(outer,1,s*ax)
+                for k,r in enumerate(sorted(wh['rings'],reverse=True)):face(ring(R*r,s*(hw+0.002*(k+1))),2+k,s*ax)  # hub rings sit 2 mm proud
+            a_=ring(R,-hw);b_=ring(R,hw)
+            for k in range(seg):
+                m_=(A[k]+A[(k+1)%seg])/2;face([a_[k],a_[(k+1)%seg],b_[(k+1)%seg],b_[k]],1,np.cos(m_)*e1+np.sin(m_)*e2)
+            made+=2+2*len(wh['rings'])+seg;continue
         circles=[[(R*r*np.cos(a),R*r*np.sin(a)) for a in np.linspace(0,2*np.pi,32,endpoint=False)] for r in sorted(wh['rings'])]  # small first
         for f in fs:
             n_=np.array(f.normal[:]);f[wl]=wi*10+1  # tread / tyre by default
@@ -331,6 +359,17 @@ def object_colour(rule,a):
     return next((c_ for m_,c_ in sorted(rule['ladder'],key=lambda x:x[0]) if a<m_),rule['ladder'][-1][1])
 for c in meshes:
     me=c.data;me.materials.clear();slots={};orule=P.get('object_colours',{}).get(c.name[len('PAINT_'):])
+    bmp=bmesh.new();bmp.from_mesh(me);bmp.faces.ensure_lookup_table();psize=np.zeros(len(bmp.faces),int);seen_=set()  # faces per loose part
+    for f_ in bmp.faces:
+        if f_.index in seen_:continue
+        st_=[f_];seen_.add(f_.index);grp_=[]
+        while st_:
+            g_=st_.pop();grp_.append(g_.index)
+            for e_ in g_.edges:
+                for h_ in e_.link_faces:
+                    if h_.index not in seen_:seen_.add(h_.index);st_.append(h_)
+        psize[grp_]=len(grp_)
+    bmp.free()
     for i,p in enumerate(me.polygons):
         hexc=colour[int(inv[start+i])]
         if orule:
@@ -347,12 +386,13 @@ for c in meshes:
             wh=P['wheels'][(wv-1)//10];hexc=wh['colours'][(wv-1)%10]
         bd=band_full.get(int(F['region'][start+i])) if F['region'][start+i]>=0 else None
         cc=F['centre'][start+i]
-        for cy in P.get('colour_cylinders',[]):
+        for cy in ([] if dv_ else P.get('colour_cylinders',[])):  # a disc cut on top keeps its colour
             if np.hypot(cc[0]-cy['centre'][0],cc[1]-cy['centre'][1])<=cy['radius'] and cy['z'][0]<=cc[2]<=cy['z'][1]:hexc=cy['colour']
-        if not (bd and bd[0]=='tone') and not wv:
+        if not (bd and bd[0]=='tone') and not wv and not dv_:
             cc=F['centre'][start+i]
             for bx in P.get('colour_boxes',[]):
-                if all(bx['box'][0][a_]<=cc[a_]<=bx['box'][1][a_] for a_ in range(3)):
+                # max_part_faces: only small loose parts (struts), not the fuselage skin reaching into the box
+                if all(bx['box'][0][a_]<=cc[a_]<=bx['box'][1][a_] for a_ in range(3)) and (psize[i]<=bx.get('max_part_faces',10**9) or cc[2]<=bx.get('skin_below_z',-1e9)):
                     # rubber etc.: faces clearly darker than the paint keep a dark colour inside the box
                     hexc=bx['dark'] if ('dark' in bx and F['alb'][start+i]<paint-P['paint_tolerance']) else bx['colour']
         if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))

@@ -115,8 +115,10 @@
      ]
     ],
     "colour": "#7f7f7f",
-    "reason": "starboard main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
-    "dark": "#353535"
+    "dark": "#353535",
+    "max_part_faces": 200,
+    "skin_below_z": 0.72,
+    "reason": "starboard main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them; only loose parts up to 200 faces (struts, fittings) so the fuselage skin reaching into the box stays tan, and skin faces below z 0.72 (the brace sleeve under the sponson) also grey, user request 2026-11-17 (gear)"
    },
    {
     "box": [
@@ -132,8 +134,10 @@
      ]
     ],
     "colour": "#7f7f7f",
-    "reason": "port main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
-    "dark": "#353535"
+    "dark": "#353535",
+    "max_part_faces": 200,
+    "skin_below_z": 0.72,
+    "reason": "port main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them; only loose parts up to 200 faces (struts, fittings) so the fuselage skin reaching into the box stays tan, and skin faces below z 0.72 (the brace sleeve under the sponson) also grey, user request 2026-11-17 (gear)"
    },
    {
     "box": [
@@ -149,8 +153,41 @@
      ]
     ],
     "colour": "#7f7f7f",
-    "reason": "tail gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
-    "dark": "#353535"
+    "reason": "tail gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); only loose parts up to 200 faces (struts, fittings) so the fuselage skin reaching into the box stays tan, user request 2026-11-17 (wheels / gear / top part)",
+    "dark": "#353535",
+    "max_part_faces": 200
+   },
+   {
+    "box": [
+     [
+      -1.8,
+      -4.72,
+      0.45
+     ],
+     [
+      -1.0,
+      -4.1,
+      0.95
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "starboard main gear brace fairing: the fuselage skin around the brace root is grey to the rounded end like the hand trace, so no tan block or teeth cut into the brace, user request 2026-11-17"
+   },
+   {
+    "box": [
+     [
+      1.0,
+      -4.72,
+      0.45
+     ],
+     [
+      1.8,
+      -4.1,
+      0.95
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "port main gear brace fairing: the fuselage skin around the brace root is grey to the rounded end like the hand trace, so no tan block or teeth cut into the brace, user request 2026-11-17"
    }
   ],
   "omit_uv_boxes": [
@@ -178,13 +215,18 @@
       0.56
      ]
     ],
-    "rings": [],
+    "rings": [
+     0.55,
+     0.33
+    ],
     "colours": [
      "#353535",
-     "#4f4f4f",
+     "#4c4c4c",
      "#474747"
     ],
-    "reason": "starboard main wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
+    "reason": "starboard main wheel. Low-poly tyre rebuilt as a smooth 48-sided cylinder with two flat hub circles on each side (tyre / hub ring / hub centre colours sampled from the hand trace), user request 2026-11-17 (wheels / gear / top part)",
+    "rebuild": true,
+    "segments": 48
    },
    {
     "box": [
@@ -199,13 +241,18 @@
       0.56
      ]
     ],
-    "rings": [],
+    "rings": [
+     0.55,
+     0.33
+    ],
     "colours": [
      "#353535",
-     "#4f4f4f",
+     "#4c4c4c",
      "#474747"
     ],
-    "reason": "port main wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
+    "reason": "port main wheel. Low-poly tyre rebuilt as a smooth 48-sided cylinder with two flat hub circles on each side (tyre / hub ring / hub centre colours sampled from the hand trace), user request 2026-11-17 (wheels / gear / top part)",
+    "rebuild": true,
+    "segments": 48
    },
    {
     "box": [
@@ -220,13 +267,18 @@
       0.37
      ]
     ],
-    "rings": [],
+    "rings": [
+     0.55,
+     0.33
+    ],
     "colours": [
      "#353535",
-     "#4f4f4f",
+     "#5a5a5a",
      "#474747"
     ],
-    "reason": "tail wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
+    "reason": "tail wheel. Low-poly tyre rebuilt as a smooth 48-sided cylinder with two flat hub circles on each side (tyre / hub ring / hub centre colours sampled from the hand trace), user request 2026-11-17 (wheels / gear / top part)",
+    "rebuild": true,
+    "segments": 48
    }
   ],
   "colour_cylinders": [
@@ -242,6 +294,19 @@
     ],
     "colour": "#676767",
     "reason": "Main rotor mast column grey like the hand trace (#676767) so no tan shows, user request 2026-11-17"
+   },
+   {
+    "centre": [
+     0.0,
+     -0.9
+    ],
+    "radius": 0.24,
+    "z": [
+     2.95,
+     3.1
+    ],
+    "colour": "#93806c",
+    "reason": "top part cap sides, same lighter tan as the ring, user request 2026-11-17 (wheels / gear / top part)"
    }
   ],
   "colour_discs": [
@@ -276,6 +341,34 @@
     "top": 2.97,
     "colour": "#5f5f5f",
     "reason": "inner disc. Main rotor hub base simplified to a flat disc like the hand trace ellipse: faces inside the cylinder are replaced by a flat disc, user request 2026-11-17"
+   },
+   {
+    "centre": [
+     0.0,
+     -0.9
+    ],
+    "radius": 0.22,
+    "z": [
+     3.0,
+     3.1
+    ],
+    "min_nz": 0.5,
+    "colour": "#93806c",
+    "reason": "top part (round cap on the cabin-roof plate) outer ring, lighter tan like the hand trace instead of the black texture cap, user request 2026-11-17 (wheels / gear / top part)"
+   },
+   {
+    "centre": [
+     0.0,
+     -0.9
+    ],
+    "radius": 0.13,
+    "z": [
+     3.0,
+     3.1
+    ],
+    "min_nz": 0.5,
+    "colour": "#867462",
+    "reason": "top part centre, darker tan like the hand trace, user request 2026-11-17 (wheels / gear / top part)"
    }
   ]
  },
