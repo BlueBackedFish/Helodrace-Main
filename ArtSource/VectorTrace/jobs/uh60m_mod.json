@@ -1,0 +1,2123 @@
+{
+ "name": "UH-60M low-poly + MH-60M probe/FLIR/MLASS stub wings (modification, no hand trace)",
+ "blend": "C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/VectorTrace/uh60m_mod/UH60M_mod.blend",
+ "kra": "C:/Users/human/Documents/GitHub/.texture/HD_MH60M.kra",
+ "objects": [
+  "Fuselage",
+  "Door open",
+  "Mod probe",
+  "Mod flir",
+  "Mod stub_wings"
+ ],
+ "target_layers": [
+  "layer13",
+  "layer14",
+  "layer11",
+  "layer10"
+ ],
+ "camera": {
+  "elevation_deg": 54,
+  "azimuth_deg": 0,
+  "ortho_scale": 20.356234096692113,
+  "centre": [
+   -0.41815,
+   -0.65118,
+   1.6962
+  ],
+  "resolution": 2048
+ },
+ "fit": {
+  "elevations": [
+   50,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   60
+  ],
+  "ortho_scale": 20,
+  "centre": [
+   0,
+   0.8,
+   2.0
+  ],
+  "resolution": 1024,
+  "scale_range": [
+   0.9,
+   1.1
+  ]
+ },
+ "camera_fit": {
+  "target_layers": [
+   "layer13",
+   "layer14",
+   "layer11",
+   "layer10"
+  ],
+  "rows": [
+   {
+    "elevation_deg": 50,
+    "iou": 0.9635,
+    "scale": 0.985,
+    "shift_px": [
+     -72,
+     -28
+    ]
+   },
+   {
+    "elevation_deg": 52,
+    "iou": 0.9728,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -27
+    ]
+   },
+   {
+    "elevation_deg": 53,
+    "iou": 0.9767,
+    "scale": 0.985,
+    "shift_px": [
+     -73,
+     -27
+    ]
+   },
+   {
+    "elevation_deg": 54,
+    "iou": 0.9776,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -26
+    ]
+   },
+   {
+    "elevation_deg": 55,
+    "iou": 0.9762,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -26
+    ]
+   },
+   {
+    "elevation_deg": 56,
+    "iou": 0.9705,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -26
+    ]
+   },
+   {
+    "elevation_deg": 57,
+    "iou": 0.9631,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -25
+    ]
+   },
+   {
+    "elevation_deg": 58,
+    "iou": 0.9574,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -25
+    ]
+   },
+   {
+    "elevation_deg": 60,
+    "iou": 0.9442,
+    "scale": 0.9825,
+    "shift_px": [
+     -73,
+     -24
+    ]
+   }
+  ],
+  "best": {
+   "elevation_deg": 54,
+   "iou": 0.9776,
+   "scale": 0.9825,
+   "shift_px": [
+    -73,
+    -26
+   ]
+  },
+  "pixels_per_meter": 50.304
+ },
+ "tune_grid": {
+  "crease_deg": [
+   10,
+   15,
+   20
+  ],
+  "texture_step": [
+   8,
+   10,
+   12
+  ],
+  "min_area_px": [
+   30
+  ],
+  "min_width_px": [
+   0,
+   1.5,
+   3
+  ]
+ },
+ "trace": {
+  "crease_deg": 20,
+  "texture_step": 8,
+  "min_area_px": 30,
+  "min_width_px": 0
+ },
+ "tuning": {
+  "objective": "boundary_f1 - 0.01*lum_mae",
+  "best": {
+   "params": {
+    "crease_deg": 20,
+    "texture_step": 8,
+    "min_area_px": 30,
+    "min_width_px": 0
+   },
+   "silhouette_iou": 0.9686491872703494,
+   "boundary_precision": 0.7103171997110396,
+   "boundary_recall": 0.7928362457499802,
+   "boundary_f1": 0.749311686855517,
+   "lum_mae": 10.106266063162224,
+   "class_agreement": 0.8466592943112848,
+   "shapes": 181
+  },
+  "rows": [
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9675611730278314,
+    "boundary_precision": 0.6332044198895027,
+    "boundary_recall": 0.8439075972018871,
+    "boundary_f1": 0.7235280931215976,
+    "lum_mae": 10.321223124839124,
+    "class_agreement": 0.8462548262548263,
+    "shapes": 250
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.970886359674246,
+    "boundary_precision": 0.6506141310957072,
+    "boundary_recall": 0.7988897700237907,
+    "boundary_f1": 0.717168092012507,
+    "lum_mae": 9.855852398419865,
+    "class_agreement": 0.8371254873794377,
+    "shapes": 215
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9714246616242038,
+    "boundary_precision": 0.6484134657642612,
+    "boundary_recall": 0.5916957702755141,
+    "boundary_f1": 0.6187575963995072,
+    "lum_mae": 10.09720503028673,
+    "class_agreement": 0.8383981968829639,
+    "shapes": 114
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9680754331552134,
+    "boundary_precision": 0.6188089622641509,
+    "boundary_recall": 0.7653920933246922,
+    "boundary_f1": 0.6843391501301157,
+    "lum_mae": 10.906172542460112,
+    "class_agreement": 0.8063690169840453,
+    "shapes": 238
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9713563395892748,
+    "boundary_precision": 0.6320371445153802,
+    "boundary_recall": 0.7234143262858946,
+    "boundary_f1": 0.6746456585671283,
+    "lum_mae": 10.545066543585007,
+    "class_agreement": 0.792620228983166,
+    "shapes": 205
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9719059883294141,
+    "boundary_precision": 0.6142482262610555,
+    "boundary_recall": 0.506684182057028,
+    "boundary_f1": 0.5553053115308741,
+    "lum_mae": 11.066955273635024,
+    "class_agreement": 0.7855725532868207,
+    "shapes": 105
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.967917102575599,
+    "boundary_precision": 0.6172735984666986,
+    "boundary_recall": 0.7554638173870811,
+    "boundary_f1": 0.6794130671813559,
+    "lum_mae": 11.12501999330897,
+    "class_agreement": 0.7940964537546966,
+    "shapes": 229
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9712417486611035,
+    "boundary_precision": 0.6294914588651089,
+    "boundary_recall": 0.7136667979519495,
+    "boundary_f1": 0.6689415063433619,
+    "lum_mae": 10.733608368705196,
+    "class_agreement": 0.7814724099460125,
+    "shapes": 197
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9719909913272861,
+    "boundary_precision": 0.6179577464788732,
+    "boundary_recall": 0.5083975346687211,
+    "boundary_f1": 0.5578491974915861,
+    "lum_mae": 11.035166557427415,
+    "class_agreement": 0.778342465051974,
+    "shapes": 101
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.967938018484841,
+    "boundary_precision": 0.6843083193478782,
+    "boundary_recall": 0.8323329331732693,
+    "boundary_f1": 0.7510970042399633,
+    "lum_mae": 10.523101608585986,
+    "class_agreement": 0.8451639470839554,
+    "shapes": 198
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9714079350452044,
+    "boundary_precision": 0.6968945720250522,
+    "boundary_recall": 0.7870802238805971,
+    "boundary_f1": 0.7392469700752589,
+    "lum_mae": 9.838168684460168,
+    "class_agreement": 0.835858780093839,
+    "shapes": 164
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9720843440940474,
+    "boundary_precision": 0.6954897749556448,
+    "boundary_recall": 0.5960117031105636,
+    "boundary_f1": 0.6419195832248923,
+    "lum_mae": 10.505055471519432,
+    "class_agreement": 0.8378700042231351,
+    "shapes": 87
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9679239642243205,
+    "boundary_precision": 0.6786162276358355,
+    "boundary_recall": 0.7448087869798765,
+    "boundary_f1": 0.7101734536634682,
+    "lum_mae": 11.188750490972032,
+    "class_agreement": 0.796803212231188,
+    "shapes": 188
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9713720020919981,
+    "boundary_precision": 0.6876305741661264,
+    "boundary_recall": 0.7004985200186945,
+    "boundary_f1": 0.6940049042136759,
+    "lum_mae": 10.75241806248157,
+    "class_agreement": 0.7825195174792006,
+    "shapes": 155
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9721607165070283,
+    "boundary_precision": 0.6725177686840405,
+    "boundary_recall": 0.5008457634937721,
+    "boundary_f1": 0.5741233063456808,
+    "lum_mae": 10.998507477735691,
+    "class_agreement": 0.77882843689221,
+    "shapes": 79
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9678925933767576,
+    "boundary_precision": 0.6796801505174036,
+    "boundary_recall": 0.7291783342667414,
+    "boundary_f1": 0.7035597192210287,
+    "lum_mae": 11.469060508267384,
+    "class_agreement": 0.7798751849707264,
+    "shapes": 181
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9714207439323562,
+    "boundary_precision": 0.6872753942060873,
+    "boundary_recall": 0.6846112017400762,
+    "boundary_f1": 0.6859407110531727,
+    "lum_mae": 11.138731976207566,
+    "class_agreement": 0.7666905958363245,
+    "shapes": 149
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9721724635517739,
+    "boundary_precision": 0.672476558190844,
+    "boundary_recall": 0.49047619047619045,
+    "boundary_f1": 0.5672349815141462,
+    "lum_mae": 11.210800424818617,
+    "class_agreement": 0.7639185679006026,
+    "shapes": 74
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9686491872703494,
+    "boundary_precision": 0.7103171997110396,
+    "boundary_recall": 0.7928362457499802,
+    "boundary_f1": 0.749311686855517,
+    "lum_mae": 10.106266063162224,
+    "class_agreement": 0.8466592943112848,
+    "shapes": 181
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9714694894146949,
+    "boundary_precision": 0.7166006481814908,
+    "boundary_recall": 0.743873887935071,
+    "boundary_f1": 0.7299826146602717,
+    "lum_mae": 9.315668569011265,
+    "class_agreement": 0.8377494904434104,
+    "shapes": 154
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 8,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9720473714328366,
+    "boundary_precision": 0.7183497795507033,
+    "boundary_recall": 0.5551096017289286,
+    "boundary_f1": 0.626267105006143,
+    "lum_mae": 10.102380432306528,
+    "class_agreement": 0.8378274613189316,
+    "shapes": 81
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9687597314433054,
+    "boundary_precision": 0.7061438670650827,
+    "boundary_recall": 0.7067277321541378,
+    "boundary_f1": 0.7064356789693332,
+    "lum_mae": 10.637755506409679,
+    "class_agreement": 0.7983104676430124,
+    "shapes": 172
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9715701779510105,
+    "boundary_precision": 0.7077071445792815,
+    "boundary_recall": 0.6584054243628712,
+    "boundary_f1": 0.682166658070018,
+    "lum_mae": 10.102060989489873,
+    "class_agreement": 0.784965393488849,
+    "shapes": 146
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9723227724496524,
+    "boundary_precision": 0.7038273518540599,
+    "boundary_recall": 0.4768770611243193,
+    "boundary_f1": 0.5685404668631867,
+    "lum_mae": 10.630620975871862,
+    "class_agreement": 0.7797124069288437,
+    "shapes": 75
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 0
+    },
+    "silhouette_iou": 0.9684884416102033,
+    "boundary_precision": 0.7066497688981661,
+    "boundary_recall": 0.6914059405940594,
+    "boundary_f1": 0.6989447485080039,
+    "lum_mae": 10.927689009490983,
+    "class_agreement": 0.7815530234831143,
+    "shapes": 165
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 1.5
+    },
+    "silhouette_iou": 0.9712346678289023,
+    "boundary_precision": 0.7073030003297066,
+    "boundary_recall": 0.6422872340425532,
+    "boundary_f1": 0.6732290678186076,
+    "lum_mae": 10.392980101288542,
+    "class_agreement": 0.7692672607218412,
+    "shapes": 140
+   },
+   {
+    "params": {
+     "crease_deg": 20,
+     "texture_step": 12,
+     "min_area_px": 30,
+     "min_width_px": 3
+    },
+    "silhouette_iou": 0.9720988667885708,
+    "boundary_precision": 0.7024323990616126,
+    "boundary_recall": 0.4631481766425604,
+    "boundary_f1": 0.558228734454502,
+    "lum_mae": 10.774444523212365,
+    "class_agreement": 0.764344576956544,
+    "shapes": 71
+   }
+  ]
+ },
+ "paint": {
+  "crease_deg": 15,
+  "texture_step": 10,
+  "min_area_px": 60,
+  "paint_tolerance": 10,
+  "simplify_deg": 5,
+  "decal_overrides": [
+   {
+    "uv": [
+     0.7959,
+     0.5762
+    ],
+    "as": "paint",
+    "reason": "Exhaust nacelle body: same darkness as the grey deck panels, but the user wants only the exhaust opening (inner oval) grey and the nacelle tan (2026-11-17)"
+   },
+   {
+    "uv": [
+     0.3853,
+     0.626
+    ],
+    "as": "colour",
+    "colour": "#a98718",
+    "reason": "Horizontal stabilator yellow stroke as in the hand trace, user request 2026-11-17"
+   },
+   {
+    "uv": [
+     0.251,
+     0.666
+    ],
+    "as": "colour",
+    "colour": "#a98718",
+    "reason": "Horizontal stabilator yellow stroke (end bar), user request 2026-11-17"
+   },
+   {
+    "box": [
+     340,
+     505,
+     525,
+     600
+    ],
+    "as": "marks",
+    "colour": "#333333",
+    "grow_px": 1,
+    "max_area_px": 400,
+    "reason": "Cabin door window corner brackets drawn from the texture decal like the hand trace (#333333 strokes), user request 2026-11-17"
+   }
+  ],
+  "colour_boxes": [
+   {
+    "box": [
+     [
+      -1.8,
+      -4.6,
+      0.0
+     ],
+     [
+      -1.0,
+      -2.9,
+      0.9
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "starboard main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
+    "dark": "#353535"
+   },
+   {
+    "box": [
+     [
+      1.0,
+      -4.6,
+      0.0
+     ],
+     [
+      1.8,
+      -2.9,
+      0.9
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "port main gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
+    "dark": "#353535"
+   },
+   {
+    "box": [
+     [
+      -0.15,
+      4.6,
+      0.1
+     ],
+     [
+      0.15,
+      5.5,
+      0.85
+     ]
+    ],
+    "colour": "#7f7f7f",
+    "reason": "tail gear. Landing-gear struts grey like the hand trace and the user request (2026-11-17); the struts share the paint texture, so a world box selects them",
+    "dark": "#353535"
+   }
+  ],
+  "omit_uv_boxes": [
+   {
+    "box": [
+     0,
+     895,
+     430,
+     1024
+    ],
+    "reason": "Door gun (minigun texture area): removed, user request 2026-11-17"
+   }
+  ],
+  "wheels": [
+   {
+    "box": [
+     [
+      -1.46,
+      -3.62,
+      -0.05
+     ],
+     [
+      -1.27,
+      -3.0,
+      0.56
+     ]
+    ],
+    "rings": [],
+    "colours": [
+     "#353535",
+     "#4f4f4f",
+     "#474747"
+    ],
+    "reason": "starboard main wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
+   },
+   {
+    "box": [
+     [
+      1.27,
+      -3.62,
+      -0.05
+     ],
+     [
+      1.46,
+      -3.0,
+      0.56
+     ]
+    ],
+    "rings": [],
+    "colours": [
+     "#353535",
+     "#4f4f4f",
+     "#474747"
+    ],
+    "reason": "port main wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
+   },
+   {
+    "box": [
+     [
+      -0.07,
+      5.1,
+      -0.01
+     ],
+     [
+      0.07,
+      5.48,
+      0.37
+     ]
+    ],
+    "rings": [],
+    "colours": [
+     "#353535",
+     "#4f4f4f",
+     "#474747"
+    ],
+    "reason": "tail wheel. Wheel left as a plain side circle (one tyre colour); the user will edit the wheel art themselves (2026-11-17)"
+   }
+  ],
+  "colour_cylinders": [
+   {
+    "centre": [
+     0.0,
+     -2.3
+    ],
+    "radius": 0.3,
+    "z": [
+     2.975,
+     4.4
+    ],
+    "colour": "#676767",
+    "reason": "Main rotor mast column grey like the hand trace (#676767) so no tan shows, user request 2026-11-17"
+   }
+  ],
+  "colour_discs": [
+   {
+    "centre": [
+     0.0,
+     -2.3
+    ],
+    "radius": 0.6,
+    "z": [
+     2.6,
+     3.05
+    ],
+    "min_nz": 0.05,
+    "replace": true,
+    "top": 2.97,
+    "colour": "#585858",
+    "reason": "outer disc. Main rotor hub base simplified to a flat disc like the hand trace ellipse: faces inside the cylinder are replaced by a flat disc, user request 2026-11-17"
+   },
+   {
+    "centre": [
+     0.0,
+     -2.3
+    ],
+    "radius": 0.4,
+    "z": [
+     2.6,
+     3.05
+    ],
+    "min_nz": 0.05,
+    "replace": true,
+    "top": 2.97,
+    "colour": "#5f5f5f",
+    "reason": "inner disc. Main rotor hub base simplified to a flat disc like the hand trace ellipse: faces inside the cylinder are replaced by a flat disc, user request 2026-11-17"
+   }
+  ],
+  "box_exempt_objects": [
+   "Mod probe",
+   "Mod flir",
+   "Mod stub_wings"
+  ],
+  "box_exempt_reason": "colour_boxes/cylinders are UH-60M positions (gear struts, mast); added parts are coloured by their own rules",
+  "object_colours": {
+   "Mod flir": {
+    "ladder": [
+     [
+      22,
+      "#1c1c1c"
+     ],
+     [
+      50,
+      "#5e5e5e"
+     ],
+     [
+      256,
+      "#6d6d6d"
+     ]
+    ],
+    "reason": "FLIR turret is unpainted equipment: grey body like the grey panels, dark sensor windows like glass, user request 2026-11-17 (MH-60M modification)"
+   },
+   "Mod probe": {
+    "ladder": [
+     [
+      34,
+      "#5e5e5e"
+     ],
+     [
+      60,
+      "#827262"
+     ],
+     [
+      256,
+      "#969696"
+     ]
+    ],
+    "reason": "Probe tube under 8px wide at 256: one tan for the tube (not height steps), grey fittings, metal tip like the rotor edge strip, user request 2026-11-17 (MH-60M modification)"
+   }
+  }
+ },
+ "paint_tuning": {
+  "objective": "boundary_f1 - 0.01*lum_mae",
+  "best": {
+   "params": {
+    "crease_deg": 15,
+    "texture_step": 16,
+    "min_area_px": 60,
+    "paint_tolerance": 10
+   },
+   "silhouette_iou": 0.9778285742836443,
+   "boundary_precision": 0.635281711358843,
+   "boundary_recall": 0.5957365816520747,
+   "boundary_f1": 0.6148739742694314,
+   "lum_mae": 10.14263828928375,
+   "class_agreement": 0.7966225106344929,
+   "shapes": 378
+  },
+  "rows": [
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5782021304234867,
+    "boundary_recall": 0.6092120289303388,
+    "boundary_f1": 0.5933021603832399,
+    "lum_mae": 11.215924313069248,
+    "class_agreement": 0.8391349335104684,
+    "shapes": 575
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5782021304234867,
+    "boundary_recall": 0.6092120289303388,
+    "boundary_f1": 0.5933021603832399,
+    "lum_mae": 11.21579298442829,
+    "class_agreement": 0.8391349335104684,
+    "shapes": 575
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5778858625162127,
+    "boundary_recall": 0.6095926912828321,
+    "boundary_f1": 0.5933159753640044,
+    "lum_mae": 11.215569165719247,
+    "class_agreement": 0.8389305468620263,
+    "shapes": 580
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5820589208871235,
+    "boundary_recall": 0.6094404263418348,
+    "boundary_f1": 0.5954350503447685,
+    "lum_mae": 11.210470025420587,
+    "class_agreement": 0.8385473218961972,
+    "shapes": 508
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5820589208871235,
+    "boundary_recall": 0.6094404263418348,
+    "boundary_f1": 0.5954350503447685,
+    "lum_mae": 11.210470025420587,
+    "class_agreement": 0.8385473218961972,
+    "shapes": 508
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.581459931235123,
+    "boundary_recall": 0.6092881614008374,
+    "boundary_f1": 0.595048868222401,
+    "lum_mae": 11.210052305098168,
+    "class_agreement": 0.8385217735651419,
+    "shapes": 512
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5900150252697719,
+    "boundary_recall": 0.6075371145793681,
+    "boundary_f1": 0.5986478819302619,
+    "lum_mae": 11.366568486133641,
+    "class_agreement": 0.8369250028741873,
+    "shapes": 444
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5900150252697719,
+    "boundary_recall": 0.6075371145793681,
+    "boundary_f1": 0.5986478819302619,
+    "lum_mae": 11.366568486133641,
+    "class_agreement": 0.8369250028741873,
+    "shapes": 444
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5894184223085839,
+    "boundary_recall": 0.6074609821088695,
+    "boundary_f1": 0.5983037094082218,
+    "lum_mae": 11.364419010513137,
+    "class_agreement": 0.8369633253707701,
+    "shapes": 449
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5782153766166245,
+    "boundary_recall": 0.6092120289303388,
+    "boundary_f1": 0.5933091338498705,
+    "lum_mae": 11.205746394491777,
+    "class_agreement": 0.8391349335104684,
+    "shapes": 573
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5782153766166245,
+    "boundary_recall": 0.6092120289303388,
+    "boundary_f1": 0.5933091338498705,
+    "lum_mae": 11.205563969188711,
+    "class_agreement": 0.8391349335104684,
+    "shapes": 574
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.577898903380702,
+    "boundary_recall": 0.6095926912828321,
+    "boundary_f1": 0.5933228485731825,
+    "lum_mae": 11.205340150479667,
+    "class_agreement": 0.8389305468620263,
+    "shapes": 579
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5820589208871235,
+    "boundary_recall": 0.6094404263418348,
+    "boundary_f1": 0.5954350503447685,
+    "lum_mae": 11.211280860467788,
+    "class_agreement": 0.8385473218961972,
+    "shapes": 509
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5820589208871235,
+    "boundary_recall": 0.6094404263418348,
+    "boundary_f1": 0.5954350503447685,
+    "lum_mae": 11.211280860467788,
+    "class_agreement": 0.8385473218961972,
+    "shapes": 509
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.581459931235123,
+    "boundary_recall": 0.6092881614008374,
+    "boundary_f1": 0.595048868222401,
+    "lum_mae": 11.210863140145369,
+    "class_agreement": 0.8385217735651419,
+    "shapes": 513
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5901796080038244,
+    "boundary_recall": 0.6075371145793681,
+    "boundary_f1": 0.5987325873799361,
+    "lum_mae": 11.362672564924695,
+    "class_agreement": 0.8369250028741873,
+    "shapes": 443
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5901796080038244,
+    "boundary_recall": 0.6075371145793681,
+    "boundary_f1": 0.5987325873799361,
+    "lum_mae": 11.362672564924695,
+    "class_agreement": 0.8369250028741873,
+    "shapes": 443
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5895827652031633,
+    "boundary_recall": 0.6074609821088695,
+    "boundary_f1": 0.5983883653191467,
+    "lum_mae": 11.360523089304188,
+    "class_agreement": 0.8369633253707701,
+    "shapes": 448
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5814426229508197,
+    "boundary_recall": 0.6060905976398934,
+    "boundary_f1": 0.593510818438026,
+    "lum_mae": 10.538405186311202,
+    "class_agreement": 0.8128201525235365,
+    "shapes": 588
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5814426229508197,
+    "boundary_recall": 0.6060905976398934,
+    "boundary_f1": 0.593510818438026,
+    "lum_mae": 10.538222761008134,
+    "class_agreement": 0.8128201525235365,
+    "shapes": 589
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5811182401466545,
+    "boundary_recall": 0.6064712599923867,
+    "boundary_f1": 0.5935241281015666,
+    "lum_mae": 10.53799894229909,
+    "class_agreement": 0.8126157658750942,
+    "shapes": 594
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5853821485836451,
+    "boundary_recall": 0.6062428625808908,
+    "boundary_f1": 0.5956299106449354,
+    "lum_mae": 10.541499061098833,
+    "class_agreement": 0.8122325409092651,
+    "shapes": 524
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5853821485836451,
+    "boundary_recall": 0.6062428625808908,
+    "boundary_f1": 0.5956299106449354,
+    "lum_mae": 10.541499061098833,
+    "class_agreement": 0.8122325409092651,
+    "shapes": 524
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5847734703409622,
+    "boundary_recall": 0.6060905976398934,
+    "boundary_f1": 0.5952412397896045,
+    "lum_mae": 10.541081340776412,
+    "class_agreement": 0.8122069925782098,
+    "shapes": 528
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5847619047619048,
+    "boundary_recall": 0.5815759421393224,
+    "boundary_f1": 0.5831645720708398,
+    "lum_mae": 10.79112769822311,
+    "class_agreement": 0.8014766935349948,
+    "shapes": 429
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5847619047619048,
+    "boundary_recall": 0.5815759421393224,
+    "boundary_f1": 0.5831645720708398,
+    "lum_mae": 10.79112769822311,
+    "class_agreement": 0.8014766935349948,
+    "shapes": 429
+   },
+   {
+    "params": {
+     "crease_deg": 10,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.5841549295774648,
+    "boundary_recall": 0.5814998096688238,
+    "boundary_f1": 0.5828243457167114,
+    "lum_mae": 10.788978222602607,
+    "class_agreement": 0.8015150160315777,
+    "shapes": 434
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.617180271866771,
+    "boundary_recall": 0.6017510468214694,
+    "boundary_f1": 0.6093680078268244,
+    "lum_mae": 10.573729931147245,
+    "class_agreement": 0.8392371268346895,
+    "shapes": 497
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.617180271866771,
+    "boundary_recall": 0.6017510468214694,
+    "boundary_f1": 0.6093680078268244,
+    "lum_mae": 10.573598602506289,
+    "class_agreement": 0.8392371268346895,
+    "shapes": 497
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6172944598141449,
+    "boundary_recall": 0.6028169014084507,
+    "boundary_f1": 0.609969786936322,
+    "lum_mae": 10.573374783797245,
+    "class_agreement": 0.8390327401862473,
+    "shapes": 503
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6182542557044549,
+    "boundary_recall": 0.5957365816520747,
+    "boundary_f1": 0.6067865844642301,
+    "lum_mae": 10.563913444809215,
+    "class_agreement": 0.8390199660207197,
+    "shapes": 436
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6182542557044549,
+    "boundary_recall": 0.5957365816520747,
+    "boundary_f1": 0.6067865844642301,
+    "lum_mae": 10.563913444809215,
+    "class_agreement": 0.8390199660207197,
+    "shapes": 436
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.618277629394355,
+    "boundary_recall": 0.5968024362390559,
+    "boundary_f1": 0.6073502577006035,
+    "lum_mae": 10.563689626100174,
+    "class_agreement": 0.8388155793722775,
+    "shapes": 441
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.627163280662152,
+    "boundary_recall": 0.5944423296535972,
+    "boundary_f1": 0.6103645865438377,
+    "lum_mae": 10.676432114252135,
+    "class_agreement": 0.8380746777716745,
+    "shapes": 373
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.627163280662152,
+    "boundary_recall": 0.5944423296535972,
+    "boundary_f1": 0.6103645865438377,
+    "lum_mae": 10.676432114252135,
+    "class_agreement": 0.8380746777716745,
+    "shapes": 373
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6272393373810059,
+    "boundary_recall": 0.5955843167110773,
+    "boundary_f1": 0.6110021030722452,
+    "lum_mae": 10.674476540245006,
+    "class_agreement": 0.8379341619508706,
+    "shapes": 378
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6169621875667592,
+    "boundary_recall": 0.6009897221164827,
+    "boundary_f1": 0.6088712217850315,
+    "lum_mae": 10.57360102959774,
+    "class_agreement": 0.8391349335104684,
+    "shapes": 495
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6169621875667592,
+    "boundary_recall": 0.6009897221164827,
+    "boundary_f1": 0.6088712217850315,
+    "lum_mae": 10.573418604294671,
+    "class_agreement": 0.8391349335104684,
+    "shapes": 496
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6170771523883881,
+    "boundary_recall": 0.602055576703464,
+    "boundary_f1": 0.6094738201778382,
+    "lum_mae": 10.57319478558563,
+    "class_agreement": 0.8389305468620263,
+    "shapes": 502
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6182819064174996,
+    "boundary_recall": 0.5957365816520747,
+    "boundary_f1": 0.6067999013955384,
+    "lum_mae": 10.562011018995182,
+    "class_agreement": 0.839045514351775,
+    "shapes": 438
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6182819064174996,
+    "boundary_recall": 0.5957365816520747,
+    "boundary_f1": 0.6067999013955384,
+    "lum_mae": 10.562011018995182,
+    "class_agreement": 0.839045514351775,
+    "shapes": 438
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6183051826187382,
+    "boundary_recall": 0.5968024362390559,
+    "boundary_f1": 0.6073635513420029,
+    "lum_mae": 10.56178720028614,
+    "class_agreement": 0.8388411277033327,
+    "shapes": 443
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6266726807998797,
+    "boundary_recall": 0.5944423296535972,
+    "boundary_f1": 0.6101321580947648,
+    "lum_mae": 10.674149335104682,
+    "class_agreement": 0.8381002261027298,
+    "shapes": 380
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6266726807998797,
+    "boundary_recall": 0.5944423296535972,
+    "boundary_f1": 0.6101321580947648,
+    "lum_mae": 10.674149335104682,
+    "class_agreement": 0.8381002261027298,
+    "shapes": 380
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.62675054294915,
+    "boundary_recall": 0.5955843167110773,
+    "boundary_f1": 0.610770102677801,
+    "lum_mae": 10.672193761097555,
+    "class_agreement": 0.8379597102819258,
+    "shapes": 385
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.62306751995398,
+    "boundary_recall": 0.597944423296536,
+    "boundary_f1": 0.6102475097858189,
+    "lum_mae": 10.159853855881861,
+    "class_agreement": 0.7945275474879604,
+    "shapes": 516
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.62306751995398,
+    "boundary_recall": 0.597944423296536,
+    "boundary_f1": 0.6102475097858189,
+    "lum_mae": 10.159671430578795,
+    "class_agreement": 0.7945275474879604,
+    "shapes": 517
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6231634773883753,
+    "boundary_recall": 0.5990102778835174,
+    "boundary_f1": 0.6108482139255675,
+    "lum_mae": 10.159447611869751,
+    "class_agreement": 0.7943231608395181,
+    "shapes": 523
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6245793708851499,
+    "boundary_recall": 0.5927674153026266,
+    "boundary_f1": 0.608257734824007,
+    "lum_mae": 10.146903238250959,
+    "class_agreement": 0.7944381283292669,
+    "shapes": 460
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6245793708851499,
+    "boundary_recall": 0.5927674153026266,
+    "boundary_f1": 0.608257734824007,
+    "lum_mae": 10.146903238250959,
+    "class_agreement": 0.7944381283292669,
+    "shapes": 460
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6245808426884385,
+    "boundary_recall": 0.5938332698896079,
+    "boundary_f1": 0.6088190875256694,
+    "lum_mae": 10.146679419541915,
+    "class_agreement": 0.7942337416808247,
+    "shapes": 465
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6353323754064887,
+    "boundary_recall": 0.5945945945945946,
+    "boundary_f1": 0.6142888242987454,
+    "lum_mae": 10.144593863290877,
+    "class_agreement": 0.7967630264552968,
+    "shapes": 372
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6353323754064887,
+    "boundary_recall": 0.5945945945945946,
+    "boundary_f1": 0.6142888242987454,
+    "lum_mae": 10.144593863290877,
+    "class_agreement": 0.7967630264552968,
+    "shapes": 372
+   },
+   {
+    "params": {
+     "crease_deg": 15,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.635281711358843,
+    "boundary_recall": 0.5957365816520747,
+    "boundary_f1": 0.6148739742694314,
+    "lum_mae": 10.14263828928375,
+    "class_agreement": 0.7966225106344929,
+    "shapes": 378
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6323449647441692,
+    "boundary_recall": 0.5083365055196041,
+    "boundary_f1": 0.563599984817211,
+    "lum_mae": 12.2129513738615,
+    "class_agreement": 0.8391221593449408,
+    "shapes": 402
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6323449647441692,
+    "boundary_recall": 0.5083365055196041,
+    "boundary_f1": 0.563599984817211,
+    "lum_mae": 12.212820045220544,
+    "class_agreement": 0.8391221593449408,
+    "shapes": 402
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6323277802791535,
+    "boundary_recall": 0.5090216977540921,
+    "boundary_f1": 0.564014031546954,
+    "lum_mae": 12.212475038003141,
+    "class_agreement": 0.8389816435241367,
+    "shapes": 404
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6328961950498707,
+    "boundary_recall": 0.49958127141225733,
+    "boundary_f1": 0.5583918358795321,
+    "lum_mae": 12.204223777831713,
+    "class_agreement": 0.8392882234968001,
+    "shapes": 338
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6328961950498707,
+    "boundary_recall": 0.49958127141225733,
+    "boundary_f1": 0.5583918358795321,
+    "lum_mae": 12.204223777831713,
+    "class_agreement": 0.8392882234968001,
+    "shapes": 338
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6325234676974048,
+    "boundary_recall": 0.4997335363532547,
+    "boundary_f1": 0.5583417690648352,
+    "lum_mae": 12.203684869000933,
+    "class_agreement": 0.839326545993383,
+    "shapes": 340
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6454081632653061,
+    "boundary_recall": 0.5057480015226494,
+    "boundary_f1": 0.567106181980024,
+    "lum_mae": 12.117173915153991,
+    "class_agreement": 0.8393648684899659,
+    "shapes": 268
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6454081632653061,
+    "boundary_recall": 0.5057480015226494,
+    "boundary_f1": 0.567106181980024,
+    "lum_mae": 12.117173915153991,
+    "class_agreement": 0.8393648684899659,
+    "shapes": 268
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 6,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.64499435453519,
+    "boundary_recall": 0.5059763989341454,
+    "boundary_f1": 0.5670898584640078,
+    "lum_mae": 12.114830537920108,
+    "class_agreement": 0.8395053843107699,
+    "shapes": 270
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6319652079369393,
+    "boundary_recall": 0.5081081081081081,
+    "boundary_f1": 0.5633087656308194,
+    "lum_mae": 12.223955267427154,
+    "class_agreement": 0.8390327401862473,
+    "shapes": 397
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6319652079369393,
+    "boundary_recall": 0.5081081081081081,
+    "boundary_f1": 0.5633087656308194,
+    "lum_mae": 12.223772842124088,
+    "class_agreement": 0.8390327401862473,
+    "shapes": 398
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6319494584837545,
+    "boundary_recall": 0.5087933003425961,
+    "boundary_f1": 0.5637233252525269,
+    "lum_mae": 12.223427834906683,
+    "class_agreement": 0.8388922243654433,
+    "shapes": 400
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6324509440947798,
+    "boundary_recall": 0.49935287400076134,
+    "boundary_f1": 0.5580758635885137,
+    "lum_mae": 12.216172801246756,
+    "class_agreement": 0.8391988043381066,
+    "shapes": 335
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6324509440947798,
+    "boundary_recall": 0.49935287400076134,
+    "boundary_f1": 0.5580758635885137,
+    "lum_mae": 12.216172801246756,
+    "class_agreement": 0.8391988043381066,
+    "shapes": 335
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6320789522228372,
+    "boundary_recall": 0.4995051389417587,
+    "boundary_f1": 0.5580260226657874,
+    "lum_mae": 12.215633892415978,
+    "class_agreement": 0.8392371268346895,
+    "shapes": 337
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6449815881408744,
+    "boundary_recall": 0.5057480015226494,
+    "boundary_f1": 0.5669414468025158,
+    "lum_mae": 12.11601580419759,
+    "class_agreement": 0.8393648684899659,
+    "shapes": 269
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6449815881408744,
+    "boundary_recall": 0.5057480015226494,
+    "boundary_f1": 0.5669414468025158,
+    "lum_mae": 12.11601580419759,
+    "class_agreement": 0.8393648684899659,
+    "shapes": 269
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 10,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6445698166431594,
+    "boundary_recall": 0.5059763989341454,
+    "boundary_f1": 0.5669257093216438,
+    "lum_mae": 12.113672426963708,
+    "class_agreement": 0.8395053843107699,
+    "shapes": 271
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6367866299496724,
+    "boundary_recall": 0.48328892272554247,
+    "boundary_f1": 0.5495199384708718,
+    "lum_mae": 11.590199652542697,
+    "class_agreement": 0.8020643051492661,
+    "shapes": 402
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6367866299496724,
+    "boundary_recall": 0.48328892272554247,
+    "boundary_f1": 0.5495199384708718,
+    "lum_mae": 11.59001722723963,
+    "class_agreement": 0.8020643051492661,
+    "shapes": 403
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 15,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6367505201437488,
+    "boundary_recall": 0.48397411496003045,
+    "boundary_f1": 0.5499491307396366,
+    "lum_mae": 11.589672220022226,
+    "class_agreement": 0.8019237893284621,
+    "shapes": 405
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6372291848829301,
+    "boundary_recall": 0.4732394366197183,
+    "boundary_f1": 0.5431256221244266,
+    "lum_mae": 11.584142833054427,
+    "class_agreement": 0.8022303693011255,
+    "shapes": 340
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6372291848829301,
+    "boundary_recall": 0.4732394366197183,
+    "boundary_f1": 0.5431256221244266,
+    "lum_mae": 11.584142833054427,
+    "class_agreement": 0.8022303693011255,
+    "shapes": 340
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 30,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6368212176943181,
+    "boundary_recall": 0.47339170156071564,
+    "boundary_f1": 0.5430775927856567,
+    "lum_mae": 11.583603924223647,
+    "class_agreement": 0.8022686917977083,
+    "shapes": 342
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 5
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6450194824657808,
+    "boundary_recall": 0.47087933003425964,
+    "boundary_f1": 0.5443617976115029,
+    "lum_mae": 11.47902302926561,
+    "class_agreement": 0.8024986267772057,
+    "shapes": 272
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 7
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6450194824657808,
+    "boundary_recall": 0.47087933003425964,
+    "boundary_f1": 0.5443617976115029,
+    "lum_mae": 11.47902302926561,
+    "class_agreement": 0.8024986267772057,
+    "shapes": 272
+   },
+   {
+    "params": {
+     "crease_deg": 25,
+     "texture_step": 16,
+     "min_area_px": 60,
+     "paint_tolerance": 10
+    },
+    "silhouette_iou": 0.9778285742836443,
+    "boundary_precision": 0.6445837063563116,
+    "boundary_recall": 0.47110772744575563,
+    "boundary_f1": 0.5443590509882098,
+    "lum_mae": 11.476679652031729,
+    "class_agreement": 0.8026391425980098,
+    "shapes": 274
+   }
+  ]
+ },
+ "paint_choice": "Balanced pick from paint_tuning: boundary F1 within 0.004 of the best while keeping colour-class agreement 0.84 (best-F1 row drops to 0.80)",
+ "decal_textures": [
+  "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_d.png"
+ ],
+ "decal_normals": {
+  "UH60M_d.png": "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_n.png"
+ },
+ "decal_alpha": {
+  "UH60M_d.png": {
+   "texture": "C:/Users/human/Documents/GitHub/.texture/ref/us-army-uh-60m-black-hawk-low-poly-model/source/UH60M_upload/UH60M_a.png",
+   "colour": "#1a1a1a",
+   "reason": "Alpha cut-outs (stabilator holes, shown as white squares in the source render) drawn as black squares like the hand trace, user request 2026-11-17"
+  }
+ },
+ "blend_build": "ArtSource/VectorTrace/jobs/uh60m_mod_parts.json"
+}

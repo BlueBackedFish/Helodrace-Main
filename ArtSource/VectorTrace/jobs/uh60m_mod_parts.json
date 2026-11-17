@@ -1,0 +1,78 @@
+{
+ "note": "MH-60M parts added to the UH-60M low-poly: refuelling probe, nose FLIR, MLASS stub wings (user request 2026-11-17)",
+ "mh_texture": "C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/MH60MSource/textures/US_MH60M_BaseColor.png",
+ "uh_paint_lum": 36.5,
+ "parts": {
+  "probe": {
+   "faces": 160,
+   "planar_deg": 5,
+   "box": [
+    [
+     -1.6,
+     -9.6,
+     0.3
+    ],
+    [
+     -0.9,
+     -1.0,
+     1.3
+    ]
+   ],
+   "axis": [
+    -1.3,
+    0.78,
+    0.25
+   ],
+   "min_dist": 0.0,
+   "min_piece_m2": 0.003
+  },
+  "flir": {
+   "faces": 220,
+   "planar_deg": 5,
+   "box": [
+    [
+     -0.6,
+     -8.0,
+     0.1
+    ],
+    [
+     0.6,
+     -6.3,
+     1.5
+    ]
+   ],
+   "min_piece_m2": 0.003
+  },
+  "stub_wings": {
+   "faces": 600,
+   "planar_deg": 5,
+   "box": [
+    [
+     -3.0,
+     -3.8,
+     0.7
+    ],
+    [
+     3.0,
+     -0.8,
+     2.6
+    ]
+   ],
+   "min_dist": 0.06,
+   "min_abs_x": 1.5,
+   "note": "MLASS = the stub wings (user answer 2026-11-17)",
+   "min_piece_m2": 0.003
+  }
+ },
+ "mh_obj": "C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/MH60MSource/mh60m_clean.obj",
+ "mh_obj_note": "made by ArtSource/MH60M/prepare_source.py from the pinned DAP lineup archive",
+ "align": {
+  "skin_objects": [
+   "Fuselage",
+   "Door open"
+  ],
+  "hub_y": -2.2956,
+  "ground_z": -0.036,
+  "scale": 1.0
+ }
+}

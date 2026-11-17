@@ -117,6 +117,24 @@ Blender 경로는 절대 경로로 준다. 상대 경로는 Blender 작업 폴�
 
 블레이드·허브는 도장이 아니므로 동체 규칙(높이별 TAN, 도장 대비 데칼)을 쓰지 않는다. `paint.colour_mode: "albedo"`로 텍스처 밝기를 `albedo_ladder`에 대응시킨다. UH-60M 로터 텍스처의 밝기 덩어리는 약 5(블레이드), 37(허브 도장), 62(허브 금속), 100(가장자리 띠)이다. 각각 손 트레이싱 로터 채움 `#3b3b3b` / `#747474` / `#7e7e7e` / `#969696`에 대응한다. 도장 대비 데칼 띠는 끈다(`decal_bands: []`). 블레이드 표식은 `"as": "hue_marks"`로 만든다. 텍스처 상자 안의 노란·올리브 줄이 손 트레이싱의 노란 줄 `#a98718`이 된다.
 
+### 개조: MH-60M 부품 붙이기 (2026-11-17 사용자 요청)
+
+UH-60M 형상은 그대로 두고 MH-60M DAP 모델에서 공중급유 프로브·기수 FLIR·MLASS(스텁 날개)만 떼어 붙인다. 설정은 `jobs/uh60m_mod_parts.json`, 채색 작업은 `jobs/uh60m_mod.json`(우현)·`uh60m_mod_port.json`(좌현)이다.
+
+```powershell
+& blender -b <UH60M.blend> --python-exit-code 1 --python ArtSource/VectorTrace/mod_extract.py -- jobs/uh60m_mod_parts.json <abs out>/parts.blend
+& blender -b <abs out>/parts.blend --python-exit-code 1 --python ArtSource/VectorTrace/mod_parts.py -- jobs/uh60m_mod_parts.json <abs out>/UH60M_mod.blend
+# 이후 render_passes → decals → paint_model (위 흐름과 같음, 모델은 UH60M_mod.blend)
+```
+
+1. **정렬** (`mod_extract.py`): MH `canonical.py` 좌표를 UH 좌표로 뒤집고(기수 -Y, 우현 -X) 허브·지면을 맞춘다. 배율은 1이다. 동체 길이·높이·주바퀴가 겹친다. UH 로우폴리 블레이드가 실물보다 짧아서 로터로는 배율을 재지 않는다.
+2. **부품 고르기**: MH 메시의 연결 조각 중 부품 상자 안에 완전히 들어가고 UH 외피에서 `min_dist` 이상 떨어진 것만 고른다. 외피 위에 붙은 조각은 UH에 이미 있는 패널의 MH판이므로 버린다. 날개는 `min_abs_x`로 옆으로 뻗은 조각만 남겨 객실 패널을 뺀다. 프로브는 `axis`로 관 주변 조각만 남긴다.
+3. **로우폴리** (`mod_parts.py`): 용접 → 축소(collapse)로 `faces`까지 → 평면 병합 → `min_piece_m2` 미만 부스러기 삭제. 결과: 프로브 874→111면, FLIR 729→176면, 날개 2400→445면.
+4. **텍스처 밝기 맞춤**: 데칼·회색 판정이 UH 도장 밝기(36.5)를 기준으로 하므로 MH 텍스처를 부품 면의 도장 밝기(40.5)가 36.5가 되게 0.90배 한다.
+5. **채색 예외**: `box_exempt_objects`의 부품에는 UH 위치 기준 색 상자(착륙장치 지주·마스트 기둥)를 적용하지 않는다. `object_colours`는 부품별 텍스처 밝기 사다리다. FLIR은 도장이 아닌 장비라 회색 몸체 `#5e5e5e`/`#6d6d6d`와 유리색 센서창 `#1c1c1c`을 쓴다. 프로브 관은 256px에서 폭 8px 미만이라 높이 단계 대신 TAN 한 색 `#827262`, 이음쇠 `#5e5e5e`, 끝 금속 `#969696`이다. 날개는 동체 규칙을 그대로 따른다.
+
+검수 이미지: `analysis/uh60m/mod_compare.png` (위 우현, 아래 좌현 좌우반전). 손 트레이싱 정답이 없어 눈으로만 확인했다.
+
 ### 2D 경로 (`trace.py`)
 
 - 픽셀을 꺾임 ≥ `crease_deg`, 알베도 차 > `texture_step`에서 자르고, `min_area_px`·`min_width_px` 미만 영역은 이웃에 합친다.

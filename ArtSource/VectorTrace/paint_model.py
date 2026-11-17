@@ -325,10 +325,21 @@ def emission(hexc):
     mat=bpy.data.materials.new(name);mat.use_nodes=True;t=mat.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');o=t.nodes.new('ShaderNodeOutputMaterial')
     e.inputs[0].default_value=tuple(lin(int(hexc[j:j+2],16)) for j in (1,3,5))+(1,);t.links.new(e.outputs[0],o.inputs[0]);return mat
 start=0
+exempt={'PAINT_'+o for o in P.get('box_exempt_objects',[])}  # added parts keep out of the base model's position boxes
+def object_colour(rule,a):
+    """per-object colour: texture-brightness ladder [[below_lum, colour], ...] (equipment that is not airframe paint)"""
+    return next((c_ for m_,c_ in sorted(rule['ladder'],key=lambda x:x[0]) if a<m_),rule['ladder'][-1][1])
 for c in meshes:
-    me=c.data;me.materials.clear();slots={}
+    me=c.data;me.materials.clear();slots={};orule=P.get('object_colours',{}).get(c.name[len('PAINT_'):])
     for i,p in enumerate(me.polygons):
         hexc=colour[int(inv[start+i])]
+        if orule:
+            hexc=object_colour(orule,F['alb'][start+i])
+            if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))
+            p.material_index=slots[hexc];continue
+        if c.name in exempt:
+            if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))
+            p.material_index=slots[hexc];continue
         wv=int(F['wheel'][start+i])
         dv_=int(F['disc'][start+i])
         if dv_:hexc=P['colour_discs'][dv_-1]['colour']
