@@ -15,6 +15,9 @@
   <DoBillsHD_BasicWorkbench.label>기초 작업대 사용</DoBillsHD_BasicWorkbench.label>
   <DoBillsHD_BasicWorkbench.verb>수공예 작업</DoBillsHD_BasicWorkbench.verb>
   <DoBillsHD_BasicWorkbench.gerund>수공예 작업하는 중</DoBillsHD_BasicWorkbench.gerund>
+  <DoBillsCookHD_BasicWorkbench.label>기초 작업대에서 요리</DoBillsCookHD_BasicWorkbench.label>
+  <DoBillsCookHD_BasicWorkbench.verb>요리</DoBillsCookHD_BasicWorkbench.verb>
+  <DoBillsCookHD_BasicWorkbench.gerund>요리하는 중</DoBillsCookHD_BasicWorkbench.gerund>
 
   <DoBillsHD_GunSmithTable.label>무기 제작대 사용</DoBillsHD_GunSmithTable.label>
   <DoBillsHD_GunSmithTable.verb>무기 제작</DoBillsHD_GunSmithTable.verb>
