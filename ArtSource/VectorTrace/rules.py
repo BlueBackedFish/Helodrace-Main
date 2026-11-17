@@ -48,6 +48,11 @@ def colour_regions(ids,albedo,height,area,pairs,shared,roof,paint,params=None,de
     pal=sorted(t['tan_palette'],key=hex_lum);pal_l=np.array([hex_lum(h) for h in pal]);tone=np.array(t['tone_by_roof'])
     colour={};tan_idx={};area_of=dict(zip(map(int,ids),area));target={};h_of=dict(zip(map(int,ids),height))
     dec=dict(zip(map(int,ids),decal)) if decal is not None else {}
+    if t.get('colour_mode')=='albedo':  # parts without paint (rotors): colour straight from texture brightness
+        lad=sorted(t['albedo_ladder'],key=lambda x:x[0])
+        for i,a in zip(ids,albedo):
+            i=int(i);colour[i]=dec[i] if isinstance(dec.get(i),str) else next((c for m_,c in lad if a<m_),lad[-1][1])
+        return colour
     for i,a,h in zip(ids,albedo,height):
         i=int(i)
         if dec.get(i):c=dec[i] if isinstance(dec[i],str) else t['grey']

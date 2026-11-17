@@ -166,6 +166,16 @@ def box_marks(lum,box,paint,colour,t,h,w,grow=1,max_area=400):
     tt={**t,'decal_min_area_px':2,'decal_min_thickness_px':0,'decal_min_solidity':0.0,'decal_simplify_px':0.5}
     return _band_regions(keep,tt,h,w,np.zeros((h,w),bool),('colour',colour))
 
+def hue_marks(rgb,box,colour,t,h,w,min_warm=12,min_lum=60,grow=0):
+    """Warm (yellow/olive) thin marks inside a texture box (top-down px) as fixed-colour regions (blade stripes)."""
+    from scipy import ndimage
+    x0,y0t,x1,y1t=box;y0,y1=h-y1t,h-y0t
+    sub=rgb[y0:y1,x0:x1].astype(float);lum=0.2126*sub[...,0]+0.7152*sub[...,1]+0.0722*sub[...,2]
+    m=np.zeros((h,w),bool);m[y0:y1,x0:x1]=((sub[...,0]-sub[...,2])>=min_warm)&(lum>=min_lum)
+    if grow:m=ndimage.binary_dilation(m,iterations=grow)
+    tt={**t,'decal_min_area_px':2,'decal_min_thickness_px':0,'decal_min_solidity':0.0,'decal_simplify_px':0.5}
+    return _band_regions(m,tt,h,w,np.zeros((h,w),bool),('colour',colour))
+
 def tone_regions(lum,region,levels,t,h,w):
     """Split one decal region into texture tone levels (darkest = level 0)."""
     from scipy import ndimage
@@ -278,6 +288,7 @@ if __name__=='__main__':
             marks+=_band_regions(A<128,at,*L.shape,np.zeros(L.shape,bool),('colour',apath['colour']))
         for ov in tt['decal_overrides']:
             if ov.get('as')=='colour':marks+=mark_region(im,ov['uv'],ov['colour'],ov.get('tolerance',24),tt,*L.shape)
+            if ov.get('as')=='hue_marks':marks+=hue_marks(im,ov['box'],ov['colour'],tt,*L.shape,min_warm=ov.get('min_warm',12),min_lum=ov.get('min_lum',60),grow=ov.get('grow_px',0))
             if ov.get('as')=='marks':marks+=box_marks(L,ov['box'],paint,ov['colour'],tt,*L.shape,grow=ov.get('grow_px',1),max_area=ov.get('max_area_px',400))
         regs=marks+tones+regs  # marks and tone levels claim their area first
         out[Path(path).name]=dict(regions=len(regs),pieces=[np.asarray(pc).round(6).tolist() for r in regs for pc in r['pieces']],
