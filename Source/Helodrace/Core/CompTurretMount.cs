@@ -11,8 +11,13 @@ namespace Helodrace
 {
     public class CompProperties_TurretMount : CompProperties
     {
-        /// <summary>Base work ticks for one colonist to re-lay the legs, trails or baseplate.</summary>
-        public int relayTicks = 600;
+        /// <summary>Work ticks for any re-lay, however small the turn.</summary>
+        public int minRelayTicks = 150;
+        /// <summary>
+        /// Extra work ticks per degree turned, per square root of the weapon's
+        /// mass in kg: a heavier mount takes longer to drag round.
+        /// </summary>
+        public float relayTicksPerDegreePerSqrtKg = 0.44f;
         /// <summary>The mount can release its traversing mechanism and swing freely through 360 degrees.</summary>
         public bool freeTraverse;
         public float freeTraverseAccuracyFactor = 0.9f;
@@ -147,7 +152,9 @@ namespace Helodrace
 
             if (RelayPending)
             {
-                lines.Add("HD_TurretMount_RelayPendingInspect".Translate().ToString());
+                lines.Add("HD_TurretMount_RelayPendingInspect".Translate(
+                    PendingTurnDegrees.ToString("0"),
+                    ((int)BaseRelayWorkTicks).ToStringSecondsFromTicks()).ToString());
             }
 
             return lines.Count == 0 ? null : string.Join("\n", lines);
@@ -233,6 +240,31 @@ namespace Helodrace
                 : IntVec3.Invalid;
         }
 
+        /// <summary>Degrees the pending re-lay turns the mount.</summary>
+        public float PendingTurnDegrees => RelayPending
+            ? Math.Abs(TurretTraverseUtility.DeltaAngle(MountAngle, pendingAngle))
+            : 0f;
+
+        /// <summary>
+        /// Work ticks for the pending re-lay at construction speed 1: a fixed
+        /// minimum plus time for each degree, scaled by the weapon's mass.
+        /// </summary>
+        public float BaseRelayWorkTicks
+        {
+            get
+            {
+                float mass = Math.Max(0f, parent.GetStatValue(StatDefOf.Mass));
+                return Props.minRelayTicks + Props.relayTicksPerDegreePerSqrtKg * MathF.Sqrt(mass) * PendingTurnDegrees;
+            }
+        }
+
+        /// <summary>Work ticks for <paramref name="pawn"/>; construction skill shortens it through Construction Speed.</summary>
+        public int RelayWorkTicks(Pawn pawn)
+        {
+            float speed = Math.Max(0.1f, pawn.GetStatValue(StatDefOf.ConstructionSpeed));
+            return Math.Max(1, (int)Math.Ceiling(BaseRelayWorkTicks / speed));
+        }
+
         public static CompTurretMount For(Thing thing) => (thing as ThingWithComps)?.GetComp<CompTurretMount>();
     }
 
@@ -295,8 +327,7 @@ namespace Helodrace
             this.FailOn(() => Mount?.RelayPending != true);
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
 
-            float speed = Math.Max(0.1f, pawn.GetStatValue(StatDefOf.ConstructionSpeed));
-            Toil relay = Toils_General.Wait((int)Math.Ceiling(Mount.Props.relayTicks / speed), TargetIndex.A);
+            Toil relay = Toils_General.Wait(Mount.RelayWorkTicks(pawn), TargetIndex.A);
             relay.WithProgressBarToilDelay(TargetIndex.A);
             relay.FailOn(() => Mount?.RelayPending != true);
             yield return relay;

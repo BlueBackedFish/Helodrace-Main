@@ -91,7 +91,7 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_TurretMount">
-        <relayTicks>300</relayTicks>
+        <minRelayTicks>120</minRelayTicks>
         <freeTraverse>true</freeTraverse>
         <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
         <modeSwitchTicks>90</modeSwitchTicks>
@@ -194,7 +194,7 @@
         <recoilTicks>4</recoilTicks>
       </li>
       <li Class="Helodrace.CompProperties_TurretMount">
-        <relayTicks>300</relayTicks>
+        <minRelayTicks>120</minRelayTicks>
         <freeTraverse>true</freeTraverse>
         <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
         <modeSwitchTicks>90</modeSwitchTicks>
@@ -267,7 +267,7 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_TurretMount">
-        <relayTicks>400</relayTicks>
+        <minRelayTicks>150</minRelayTicks>
       </li>
     </comps>
     <modExtensions>
@@ -343,7 +343,17 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <minRelayTicks>150</minRelayTicks>
+      </li>
     </comps>
+    <modExtensions>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- No sourced Stokes figure; same bipod-mortar value as the M1 81mm -->
+        <leftDegrees>5.34</leftDegrees>
+        <rightDegrees>5.34</rightDegrees>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="BuildingBase">
@@ -412,7 +422,7 @@
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_M1MortarDisassembly"/>
       <li Class="Helodrace.CompProperties_TurretMount">
-        <relayTicks>450</relayTicks>
+        <minRelayTicks>150</minRelayTicks>
       </li>
     </comps>
     <modExtensions>
@@ -605,7 +615,7 @@
         <screenShakeDurationTicks>12</screenShakeDurationTicks>
       </li>
       <li Class="Helodrace.CompProperties_TurretMount">
-        <relayTicks>1800</relayTicks>
+        <minRelayTicks>600</minRelayTicks>
       </li>
     </comps>
     <modExtensions>
@@ -802,7 +812,7 @@
         <screenShakeDurationTicks>16</screenShakeDurationTicks>
       </li>
       <li Class="Helodrace.CompProperties_TurretMount">
-        <relayTicks>3000</relayTicks>
+        <minRelayTicks>900</minRelayTicks>
       </li>
     </comps>
     <modExtensions>
