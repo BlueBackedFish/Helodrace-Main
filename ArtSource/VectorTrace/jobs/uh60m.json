@@ -631,6 +631,19 @@
     "as": "colour",
     "colour": "#a98718",
     "reason": "Horizontal stabilator yellow stroke (end bar), user request 2026-11-17"
+   },
+   {
+    "box": [
+     340,
+     505,
+     525,
+     600
+    ],
+    "as": "marks",
+    "colour": "#333333",
+    "grow_px": 1,
+    "max_area_px": 400,
+    "reason": "Cabin door window corner brackets drawn from the texture decal like the hand trace (#333333 strokes), user request 2026-11-17"
    }
   ],
   "colour_boxes": [

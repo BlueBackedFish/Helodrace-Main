@@ -156,6 +156,16 @@ def mark_region(rgb,uv,colour,tol,t,h,w,window=60):
     tt={**t,'decal_min_area_px':1,'decal_min_thickness_px':0,'decal_min_solidity':0.0,'decal_simplify_px':0.5}
     return _band_regions(full,tt,h,w,np.zeros((h,w),bool),('colour',colour))
 
+def box_marks(lum,box,paint,colour,t,h,w,grow=1,max_area=400):
+    """All small dark marks inside a texture box (top-down px) as fixed-colour regions (door window corners)."""
+    from scipy import ndimage
+    x0,y0t,x1,y1t=box;y0,y1=h-y1t,h-y0t  # to bottom-up rows
+    m=np.zeros((h,w),bool);sub=lum[y0:y1,x0:x1];m[y0:y1,x0:x1]=(sub<paint-t['decal_tolerance'])&(sub>=t['glass_below'])
+    lab,n=ndimage.label(m);area=np.bincount(lab.ravel());keep=np.isin(lab,[i for i in range(1,n+1) if area[i]<=max_area])
+    if grow:keep=ndimage.binary_dilation(keep,iterations=grow)
+    tt={**t,'decal_min_area_px':2,'decal_min_thickness_px':0,'decal_min_solidity':0.0,'decal_simplify_px':0.5}
+    return _band_regions(keep,tt,h,w,np.zeros((h,w),bool),('colour',colour))
+
 def tone_regions(lum,region,levels,t,h,w):
     """Split one decal region into texture tone levels (darkest = level 0)."""
     from scipy import ndimage
@@ -254,6 +264,7 @@ if __name__=='__main__':
         npath=job.get('decal_normals',{}).get(Path(path).name);nrm=np.asarray(Image.open(npath).convert('RGB'))[::-1] if npath else None
         regs,_=regions(L,paint,params,normal=nrm);dropped=[];tones=[];tt={**DEFAULTS,**params}
         for ov in tt['decal_overrides']:
+            if ov.get('as') not in ('paint','tones'):continue
             hit=[k for k,r in enumerate(regs) if _inside(ov['uv'],r['polygon']) and r['band'][0]!='grille']
             if ov.get('as')=='paint':dropped+=[dict(ov,region_area_px=regs[k]['area_px']) for k in hit];regs=[r for k,r in enumerate(regs) if k not in hit]
             elif ov.get('as')=='tones':
@@ -267,6 +278,7 @@ if __name__=='__main__':
             marks+=_band_regions(A<128,at,*L.shape,np.zeros(L.shape,bool),('colour',apath['colour']))
         for ov in tt['decal_overrides']:
             if ov.get('as')=='colour':marks+=mark_region(im,ov['uv'],ov['colour'],ov.get('tolerance',24),tt,*L.shape)
+            if ov.get('as')=='marks':marks+=box_marks(L,ov['box'],paint,ov['colour'],tt,*L.shape,grow=ov.get('grow_px',1),max_area=ov.get('max_area_px',400))
         regs=marks+tones+regs  # marks and tone levels claim their area first
         out[Path(path).name]=dict(regions=len(regs),pieces=[np.asarray(pc).round(6).tolist() for r in regs for pc in r['pieces']],
             piece_region=[i for i,r in enumerate(regs) for _ in r['pieces']],
