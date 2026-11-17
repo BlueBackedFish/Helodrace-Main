@@ -1,0 +1,12 @@
+{
+ "image": ".temp/VectorTrace/uh60m/paint/paint_flat.png",
+ "score": {
+  "silhouette_iou": 0.9778285742836443,
+  "boundary_precision": 0.62675054294915,
+  "boundary_recall": 0.5955843167110773,
+  "boundary_f1": 0.610770102677801,
+  "lum_mae": 10.672193761097555,
+  "class_agreement": 0.8379597102819258,
+  "shapes": 385
+ }
+}

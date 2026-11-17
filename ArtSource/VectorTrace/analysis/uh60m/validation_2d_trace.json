@@ -1,0 +1,85 @@
+{
+ "trace": {
+  "params": {
+   "glass_below": 8,
+   "paint_tolerance": 7,
+   "light_tolerance": 15,
+   "glass": "#1c1c1c",
+   "grey": "#5e5e5e",
+   "grey_light": "#7f7f7f",
+   "tone_by_roof": [
+    [
+     0.0,
+     95.9
+    ],
+    [
+     0.45,
+     103.3
+    ],
+    [
+     0.65,
+     111.4
+    ],
+    [
+     0.82,
+     117.8
+    ],
+    [
+     1.0,
+     118.9
+    ],
+    [
+     1.017,
+     124.5
+    ],
+    [
+     1.045,
+     126.7
+    ]
+   ],
+   "tan_palette": [
+    "#685c50",
+    "#6b5e52",
+    "#716356",
+    "#736557",
+    "#736558",
+    "#796a5c",
+    "#7a6b5c",
+    "#7f6f60",
+    "#807061",
+    "#827262",
+    "#847364",
+    "#867462",
+    "#867563",
+    "#867564",
+    "#877665",
+    "#8c7a68",
+    "#8e7c6a",
+    "#917e6b",
+    "#96826e"
+   ],
+   "min_contrast": 3.0,
+   "crease_deg": 20,
+   "texture_step": 8,
+   "min_area_px": 30,
+   "min_width_px": 0,
+   "simplify_px": 0.8,
+   "min_piece_px": 6,
+   "merge_same_colour": false
+  },
+  "roof_m": 2.8629581928253174,
+  "paint_albedo_lum": 36.5,
+  "shapes": 181,
+  "nodes": 2010
+ },
+ "score": {
+  "silhouette_iou": 0.9686491872703494,
+  "boundary_precision": 0.7103171997110396,
+  "boundary_recall": 0.7928362457499802,
+  "boundary_f1": 0.749311686855517,
+  "lum_mae": 10.4787413692007,
+  "class_agreement": 0.8466592943112848,
+  "shapes": 181
+ },
+ "hand_shapes": 140
+}
