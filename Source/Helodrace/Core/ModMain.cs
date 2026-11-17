@@ -16,6 +16,7 @@ namespace Helodrace
             TacticalEngineSelection.InstallPatches(harmony, Assembly.GetExecutingAssembly());
             DoorBreachFaultUtility.InitializeDoorDefs();
             HelodRace.Initialize();
+            HelodGeneDrugLinks.Apply();
             CigaretteSmokingUtility.LogPatchStatus();
             
             RemoveQualityFromHelodraceGuns();
