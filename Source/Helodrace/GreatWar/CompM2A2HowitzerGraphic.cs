@@ -108,6 +108,7 @@ namespace Helodrace
         private int warmupDurationTicks;
         private bool displayedRotationInitialized;
         private float displayedRotationDegrees;
+        private float displayedMountAngle = float.NaN;
         private float casingEjectRotationDegrees;
         private float lastAimedDistance = -1f;
         private float pendingAimDistance = -1f;
@@ -567,6 +568,19 @@ namespace Helodrace
             {
                 displayedRotationDegrees = InitialGraphicRotationDegrees;
                 displayedRotationInitialized = true;
+            }
+
+            // The barrel rides on the carriage: when the trails are carried
+            // round, the retained aim turns by the same angle.
+            CompTurretMount mount = CompTurretMount.For(turret);
+            if (mount != null)
+            {
+                if (!float.IsNaN(displayedMountAngle))
+                {
+                    displayedRotationDegrees += TurretTraverseUtility.DeltaAngle(displayedMountAngle, mount.MountAngle);
+                }
+
+                displayedMountAngle = mount.MountAngle;
             }
 
             // Follow the real turret angle only while it has a target. Once

@@ -54,6 +54,19 @@ namespace Helodrace
         private bool freeMode;
         private int switchTicksLeft;
         private float printedAngle = float.NaN;
+        private readonly List<CrewReturn> returningCrew = new List<CrewReturn>();
+
+        /// <summary>A crew member waiting for the carriers to let go before going back to their post.</summary>
+        private struct CrewReturn
+        {
+            public Pawn pawn;
+            public JobDef def;
+            public int role;
+            public int expireTick;
+        }
+
+        /// <summary>Ticks a crew member waits for the other carriers before giving up on their post.</summary>
+        private const int CrewReturnTimeoutTicks = 120;
 
         public CompProperties_TurretMount Props => (CompProperties_TurretMount)props;
 
@@ -91,6 +104,65 @@ namespace Helodrace
             {
                 switchTicksLeft--;
             }
+
+            if (returningCrew.Count > 0)
+            {
+                ReturnCrewToPosts();
+            }
+        }
+
+        /// <summary>Sends <paramref name="pawn"/> back to their crew post once every carrier has let go.</summary>
+        public void QueueReturn(Pawn pawn, JobDef def, int role)
+        {
+            returningCrew.RemoveAll(entry => entry.pawn == pawn);
+            returningCrew.Add(new CrewReturn
+            {
+                pawn = pawn,
+                def = def,
+                role = role,
+                expireTick = Find.TickManager.TicksGame + CrewReturnTimeoutTicks
+            });
+        }
+
+        private void ReturnCrewToPosts()
+        {
+            // The carriers' shared reservation on the gun blocks the crew jobs,
+            // so wait until nobody is still carrying.
+            foreach (Pawn other in parent.Map.mapPawns.AllPawnsSpawned)
+            {
+                if (other.jobs?.curDriver is JobDriver_RelayTurretMount driver && driver.Mount == this)
+                {
+                    returningCrew.RemoveAll(entry => Find.TickManager.TicksGame > entry.expireTick);
+                    return;
+                }
+            }
+
+            CompMultiCrewTurret crew = parent.GetComp<CompMultiCrewTurret>();
+            foreach (CrewReturn entry in returningCrew)
+            {
+                Pawn pawn = entry.pawn;
+                if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != parent.Map || pawn.jobs == null)
+                {
+                    continue;
+                }
+
+                Job job = JobMaker.MakeJob(entry.def, parent);
+                if (entry.role >= 0)
+                {
+                    MultiCrewTurretRole role = crew?.RoleAt(entry.role);
+                    if (role == null)
+                    {
+                        continue;
+                    }
+
+                    job.targetB = crew.InteractionCell(role);
+                    job.count = entry.role;
+                }
+
+                pawn.jobs.TryTakeOrderedJob(job);
+            }
+
+            returningCrew.Clear();
         }
 
         public override void PostExposeData()
@@ -544,7 +616,7 @@ namespace Helodrace
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOnBurningImmobile(TargetIndex.A);
-            this.FailOn(() => !carrying && Mount?.RelayPending != true);
+            Toil returnToPost = Toils_General.Do(ResumePost);
 
             Toil approach = ToilMaker.MakeToil("GotoCarryPost");
             approach.initAction = () =>
@@ -564,6 +636,14 @@ namespace Helodrace
                     pawn.pather.StartPath(TargetThingA, PathEndMode.Touch);
                 }
             };
+            approach.AddPreTickAction(() =>
+            {
+                if (Mount?.RelayPending != true)
+                {
+                    pawn.pather.StopDead();
+                    JumpToToil(returnToPost);
+                }
+            });
             approach.defaultCompleteMode = ToilCompleteMode.PatherArrival;
             yield return approach;
 
@@ -592,7 +672,7 @@ namespace Helodrace
             carry.AddFinishAction(() => carrying = false);
             yield return carry;
 
-            yield return Toils_General.Do(ResumePost);
+            yield return returnToPost;
         }
 
         /// <summary>Steps into the next cell as the carrying post swings round.</summary>
@@ -607,26 +687,10 @@ namespace Helodrace
 
         private void ResumePost()
         {
-            if (resumeDef == null || TargetThingA == null || !TargetThingA.Spawned)
+            if (resumeDef != null && TargetThingA != null && TargetThingA.Spawned)
             {
-                return;
+                Mount?.QueueReturn(pawn, resumeDef, resumeRole);
             }
-
-            Job resume = JobMaker.MakeJob(resumeDef, TargetThingA);
-            if (resumeRole >= 0)
-            {
-                CompMultiCrewTurret crew = TargetThingA.TryGetComp<CompMultiCrewTurret>();
-                MultiCrewTurretRole role = crew?.RoleAt(resumeRole);
-                if (role == null)
-                {
-                    return;
-                }
-
-                resume.targetB = crew.InteractionCell(role);
-                resume.count = resumeRole;
-            }
-
-            pawn.jobs.jobQueue.EnqueueFirst(resume);
         }
     }
 
