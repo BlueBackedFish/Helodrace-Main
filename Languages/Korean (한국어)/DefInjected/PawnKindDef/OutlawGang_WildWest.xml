@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_OutlawBoss.label>무법자 두목</HD_OutlawBoss.label>
+  <HD_OutlawBoss.labelPlural>무법자 두목들</HD_OutlawBoss.labelPlural>
+  <HD_OutlawGunman.label>무법자 총잡이</HD_OutlawGunman.label>
+  <HD_OutlawGunman.labelPlural>무법자 총잡이들</HD_OutlawGunman.labelPlural>
+  <HD_OutlawRifleman.label>무법자 소총수</HD_OutlawRifleman.label>
+  <HD_OutlawRifleman.labelPlural>무법자 소총수들</HD_OutlawRifleman.labelPlural>
+</LanguageData>

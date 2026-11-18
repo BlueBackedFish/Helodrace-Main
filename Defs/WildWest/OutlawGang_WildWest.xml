@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Quest-site ambushes and caravan ambushes by the listed factions are
+       replaced at this chance by a 4-5 pawn outlaw gang of the same faction,
+       only when the original group's threat points fall in pointsRange. -->
+  <Helodrace.HelodOutlawGangDef>
+    <defName>HD_OutlawGang</defName>
+    <chance>0.22</chance>
+    <countRange>4~5</countRange>
+    <pointsRange>200~1200</pointsRange>
+    <factions>
+      <li>Pirate</li>
+    </factions>
+    <leaderKind>HD_OutlawBoss</leaderKind>
+    <memberKinds>
+      <li>HD_OutlawGunman</li>
+      <li>HD_OutlawRifleman</li>
+    </memberKinds>
+  </Helodrace.HelodOutlawGangDef>
+
+  <PawnKindDef Name="HD_OutlawBase" ParentName="HD_HelodBasePawnKind" Abstract="True">
+    <isFighter>true</isFighter>
+    <minGenerationAge>18</minGenerationAge>
+    <maxGenerationAge>50</maxGenerationAge>
+    <backstoryFiltersOverride>
+      <li>
+        <categories>
+          <li>HD_Helod</li>
+        </categories>
+      </li>
+    </backstoryFiltersOverride>
+    <requiredWorkTags>
+      <li>Violent</li>
+    </requiredWorkTags>
+    <chemicalAddictionChance>0.1</chemicalAddictionChance>
+    <invNutrition>1.5</invNutrition>
+    <gearHealthRange>0.6~1</gearHealthRange>
+    <weaponMoney>300~2000</weaponMoney>
+    <ignoreIdeoApparelColors>true</ignoreIdeoApparelColors>
+    <ignoreFactionApparelStuffRequirements>true</ignoreFactionApparelStuffRequirements>
+    <apparelAllowHeadgearChance>1</apparelAllowHeadgearChance>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~12</range>
+      </li>
+    </skills>
+    <initialWillRange>1~3</initialWillRange>
+    <initialResistanceRange>8~14</initialResistanceRange>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="HD_OutlawBase">
+    <defName>HD_OutlawBoss</defName>
+    <label>outlaw boss</label>
+    <labelPlural>outlaw bosses</labelPlural>
+    <combatPower>100</combatPower>
+    <minGenerationAge>25</minGenerationAge>
+    <itemQuality>Good</itemQuality>
+    <weaponTags>
+      <li>HD_WildWestRevolver</li>
+    </weaponTags>
+    <apparelRequired>
+      <li>HD_Apparel_CowboyHat</li>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+    </apparelRequired>
+    <specificApparelRequirements>
+      <li>
+        <apparelDef>HD_Apparel_CowboyHat</apparelDef>
+        <color>(38,34,32)</color>
+      </li>
+      <li>
+        <apparelDef>Apparel_Duster</apparelDef>
+        <stuff>Leather_Plain</stuff>
+        <color>(46,40,36)</color>
+      </li>
+    </specificApparelRequirements>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>10~15</range>
+      </li>
+    </skills>
+    <inventoryOptions>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>Silver</thingDef>
+          <countRange>40~120</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="HD_OutlawBase">
+    <defName>HD_OutlawGunman</defName>
+    <label>outlaw gunman</label>
+    <labelPlural>outlaw gunmen</labelPlural>
+    <combatPower>70</combatPower>
+    <weaponTags>
+      <li>HD_WildWestRevolver</li>
+    </weaponTags>
+    <apparelRequired>
+      <li>HD_Apparel_CowboyHat</li>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+    </apparelRequired>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="HD_OutlawBase">
+    <defName>HD_OutlawRifleman</defName>
+    <label>outlaw rifleman</label>
+    <labelPlural>outlaw riflemen</labelPlural>
+    <combatPower>75</combatPower>
+    <weaponTags>
+      <li>HD_WildWestLeverActionRifle</li>
+    </weaponTags>
+    <apparelRequired>
+      <li>HD_Apparel_CowboyHat</li>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>HD_WildWestLeatherVest</li>
+    </apparelRequired>
+  </PawnKindDef>
+</Defs>
