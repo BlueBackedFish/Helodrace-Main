@@ -15,13 +15,30 @@ namespace Helodrace
     // world tile sits at the centre of its traverse, then the barrel turns
     // onto that bearing, then the gun fires with its own crew, loaded shell,
     // warmup and cooldown. Time-on-target plans one round per gun once the
-    // whole battery is laid, so every round lands on the same tick.
+    // whole battery is laid, so every round lands on the same tick. MRSI
+    // plans several rounds per gun on different arcs that land together;
+    // how many depends on the gun's rate of fire.
+    public enum LongRangeFireMode
+    {
+        Continuous,
+        TimeOnTarget,
+        Mrsi
+    }
+
     public class CompProperties_LongRangeFire : CompProperties
     {
-        // World-tile range for continuous long-range fire.
+        // World-tile range for continuous fire and time on target.
         public float rangeTiles = 2f;
-        // World-tile range for time-on-target missions (shorter than rangeTiles).
-        public float totRangeTiles = 1f;
+        // World-tile range for MRSI (shorter than rangeTiles: near maximum
+        // range only one usable arc is left).
+        public float mrsiRangeTiles = 1f;
+        // Flight-time spread between the highest and lowest usable arc.
+        // Rounds = 1 + window / round interval (the gun's cooldown).
+        public int mrsiWindowTicks = 1200;
+        public int mrsiMaxRounds = 3;
+        // Ready rounds stacked within this radius of the gun are loaded
+        // between MRSI rounds.
+        public float readyAmmoRadius = 2.9f;
         // Multiplier on the gun's own forced-miss radius.
         public float errorMultiplier = 2f;
         // Shell flight between maps: base + per world tile.
@@ -41,9 +58,9 @@ namespace Helodrace
             {
                 yield return error;
             }
-            if (totRangeTiles > rangeTiles)
+            if (mrsiRangeTiles > rangeTiles)
             {
-                yield return "totRangeTiles must not exceed rangeTiles";
+                yield return "mrsiRangeTiles must not exceed rangeTiles";
             }
             if (!typeof(Building_TurretGun).IsAssignableFrom(parentDef.thingClass))
             {
@@ -72,6 +89,10 @@ namespace Helodrace
         private int totFireTick = -1;
         private int totImpactTick = -1;
         private bool totWarmupNotified;
+        private bool mrsi;
+        private int salvoRounds = 1;
+        private int salvoInterval;
+        private int salvoRoundsDone;
         private int warmupEndTick = -1;
         private int nextShotTick;
         private int roundsFired;
@@ -83,6 +104,11 @@ namespace Helodrace
         public float AimHeading => aimHeading;
         public int TotBatteryId => timeOnTarget ? totBatteryId : -1;
         public bool TotPlanned => timeOnTarget && totFireTick >= 0;
+        public bool IsMrsi => timeOnTarget && mrsi;
+        public int SalvoRounds => salvoRounds;
+        public int SalvoInterval => salvoInterval;
+        public int SalvoRoundsDone => salvoRoundsDone;
+        public int LastFireTick { get; private set; } = -1;
         private CompTurretMount Mount => parent.GetComp<CompTurretMount>();
 
         // The legs or trails point at the target world tile.
@@ -102,10 +128,67 @@ namespace Helodrace
 
         public bool ReadyForTot => HoldsAim && Laid && Aimed && NotReadyReason() == null;
 
-        public bool InRange(Map map, bool tot)
+        public float RangeTiles(LongRangeFireMode mode) =>
+            mode == LongRangeFireMode.Mrsi ? Props.mrsiRangeTiles : Props.rangeTiles;
+
+        public bool InRange(Map map, LongRangeFireMode mode)
         {
             float distance = LongRangeFireUtility.DistanceTiles(parent.Map, map);
-            return distance >= 0f && distance <= (tot ? Props.totRangeTiles : Props.rangeTiles);
+            return distance >= 0f && distance <= RangeTiles(mode);
+        }
+
+        // Rounds one gun can put in the air before the first lands: the
+        // spread between its highest and lowest arc over its round interval.
+        public int MrsiRoundsByRate() => Mathf.Clamp(
+            1 + Props.mrsiWindowTicks / CooldownTicks(), 1, Mathf.Max(1, Props.mrsiMaxRounds));
+
+        private IEnumerable<Thing> ReadyRounds()
+        {
+            CompChangeableProjectile loader = Turret?.gun?.TryGetComp<CompChangeableProjectile>();
+            if (loader == null || !parent.Spawned)
+            {
+                yield break;
+            }
+            Map map = parent.Map;
+            int cells = GenRadial.NumCellsInRadius(Props.readyAmmoRadius);
+            for (int i = 0; i < cells; i++)
+            {
+                IntVec3 cell = parent.Position + GenRadial.RadialPattern[i];
+                if (!cell.InBounds(map))
+                {
+                    continue;
+                }
+                foreach (Thing thing in cell.GetThingList(map))
+                {
+                    if (thing.def.category == ThingCategory.Item && thing.def.projectileWhenLoaded != null
+                        && !thing.IsForbidden(Faction.OfPlayer) && loader.allowedShellsSettings.AllowedToAccept(thing))
+                    {
+                        yield return thing;
+                    }
+                }
+            }
+        }
+
+        public int ReadyRoundCount() => ReadyRounds().Sum(thing => thing.stackCount);
+
+        // MRSI rounds this gun can fire now: its rate of fire, limited by the
+        // loaded shell plus the ready rounds beside it.
+        public int MrsiRoundsAvailable() =>
+            Mathf.Min(MrsiRoundsByRate(), (LoadedProjectile != null ? 1 : 0) + ReadyRoundCount());
+
+        // The loader hands the next ready round into the gun.
+        private bool LoadReadyRound()
+        {
+            CompChangeableProjectile loader = Turret?.gun?.TryGetComp<CompChangeableProjectile>();
+            Thing round = ReadyRounds().FirstOrDefault();
+            if (loader == null || round == null)
+            {
+                return false;
+            }
+            ThingDef shell = round.def;
+            round.SplitOff(1).Destroy();
+            loader.LoadShell(shell, 1);
+            return true;
         }
 
         public float ScatterRadius =>
@@ -126,7 +209,7 @@ namespace Helodrace
             return Mathf.Max(1, seconds.SecondsToTicks());
         }
 
-        private int CooldownTicks()
+        public int CooldownTicks()
         {
             float seconds = BurstCooldownTimeMethod != null && Turret != null
                 ? (float)BurstCooldownTimeMethod.Invoke(Turret, null)
@@ -181,7 +264,9 @@ namespace Helodrace
             StopLocalEngagement();
         }
 
-        public void StartTimeOnTarget(Map map, IntVec3 cell, int batteryId)
+        // A time-on-target (one round) or MRSI (several rounds) salvo that
+        // waits for the rest of its battery before the fire times are fixed.
+        public void StartSalvo(Map map, IntVec3 cell, int batteryId, bool mrsiSalvo, int rounds)
         {
             ClearMission();
             targetMap = map;
@@ -189,14 +274,21 @@ namespace Helodrace
             aimHeading = LongRangeFireUtility.BearingDegrees(parent.Map, map);
             timeOnTarget = true;
             totBatteryId = batteryId;
+            mrsi = mrsiSalvo;
+            salvoRounds = Mathf.Max(1, rounds);
             StopLocalEngagement();
         }
 
-        public void SetTotTimes(int fireTick, int impactTick)
+        // Round k fires at firstFireTick + k * interval; all land at impactTick.
+        public void SetTotTimes(int firstFireTick, int impactTick, int interval, int rounds)
         {
-            totFireTick = fireTick;
+            totFireTick = firstFireTick;
             totImpactTick = impactTick;
+            salvoInterval = interval;
+            salvoRounds = Mathf.Max(1, rounds);
         }
+
+        private int NextSalvoFireTick => totFireTick + salvoRoundsDone * salvoInterval;
 
         public void ClearMission()
         {
@@ -208,6 +300,10 @@ namespace Helodrace
             totFireTick = -1;
             totImpactTick = -1;
             totWarmupNotified = false;
+            mrsi = false;
+            salvoRounds = 1;
+            salvoInterval = 0;
+            salvoRoundsDone = 0;
             warmupEndTick = -1;
             roundsFired = 0;
         }
@@ -241,7 +337,7 @@ namespace Helodrace
             if (!LayAndAim())
             {
                 warmupEndTick = -1;
-                if (TotPlanned && now >= totFireTick)
+                if (TotPlanned && now >= NextSalvoFireTick)
                 {
                     Messages.Message("HD_LongRangeFire_TotAborted".Translate(parent.LabelShort,
                         "HD_LongRangeFire_NotAimed".Translate()), parent, MessageTypeDefOf.NegativeEvent, false);
@@ -261,9 +357,13 @@ namespace Helodrace
                     parent.TryGetComp<CompM2A2HowitzerGraphic>()?.NotifyWarmupStarted(
                         Mathf.Max(1, totFireTick - now));
                 }
-                if (now < totFireTick)
+                if (now < NextSalvoFireTick)
                 {
                     return;
+                }
+                if (salvoRoundsDone > 0 && LoadedProjectile == null)
+                {
+                    LoadReadyRound();
                 }
                 string reason = NotReadyReason();
                 if (reason != null)
@@ -275,7 +375,11 @@ namespace Helodrace
                 {
                     Fire(totImpactTick);
                 }
-                ClearMission();
+                salvoRoundsDone++;
+                if (salvoRoundsDone >= salvoRounds)
+                {
+                    ClearMission();
+                }
                 return;
             }
 
@@ -356,6 +460,7 @@ namespace Helodrace
                 targetMap, impact, edge, projectile, turret, turret.gun,
                 mannable?.ManningPawn, Mathf.Max(now + 1, arrival), impactTick));
             loader.Notify_ProjectileLaunched();
+            LastFireTick = now;
 
             VerbProperties verbProps = turret.AttackVerb?.verbProps;
             verbProps?.soundCast?.PlayOneShot(new TargetInfo(parent.Position, map));
@@ -377,8 +482,9 @@ namespace Helodrace
                 yield break;
             }
 
-            yield return new Command_HDLongRangeFire(this, false);
-            yield return new Command_HDLongRangeFire(this, true);
+            yield return new Command_HDLongRangeFire(this, LongRangeFireMode.Continuous);
+            yield return new Command_HDLongRangeFire(this, LongRangeFireMode.TimeOnTarget);
+            yield return new Command_HDLongRangeFire(this, LongRangeFireMode.Mrsi);
             if (HasMission)
             {
                 yield return new Command_Action
@@ -410,6 +516,16 @@ namespace Helodrace
             {
                 return "HD_LongRangeFire_InspectTotWaiting".Translate(mapLabel);
             }
+            if (timeOnTarget && mrsi)
+            {
+                int now = Find.TickManager.TicksGame;
+                return "HD_LongRangeFire_InspectMrsi".Translate(
+                    mapLabel,
+                    salvoRoundsDone,
+                    salvoRounds,
+                    Mathf.Max(0, NextSalvoFireTick - now).ToStringSecondsFromTicks(),
+                    Mathf.Max(0, totImpactTick - now).ToStringSecondsFromTicks());
+            }
             if (timeOnTarget)
             {
                 int now = Find.TickManager.TicksGame;
@@ -434,6 +550,10 @@ namespace Helodrace
             Scribe_Values.Look(ref totFireTick, "hdLongRangeTotFireTick", -1);
             Scribe_Values.Look(ref totImpactTick, "hdLongRangeTotImpactTick", -1);
             Scribe_Values.Look(ref totWarmupNotified, "hdLongRangeTotWarmupNotified");
+            Scribe_Values.Look(ref mrsi, "hdLongRangeMrsi");
+            Scribe_Values.Look(ref salvoRounds, "hdLongRangeSalvoRounds", 1);
+            Scribe_Values.Look(ref salvoInterval, "hdLongRangeSalvoInterval");
+            Scribe_Values.Look(ref salvoRoundsDone, "hdLongRangeSalvoRoundsDone");
             Scribe_Values.Look(ref warmupEndTick, "hdLongRangeWarmupEndTick", -1);
             Scribe_Values.Look(ref nextShotTick, "hdLongRangeNextShotTick");
             Scribe_Values.Look(ref roundsFired, "hdLongRangeRoundsFired");
@@ -444,21 +564,35 @@ namespace Helodrace
     // whole battery instead of starting a targeting session per gun.
     public class Command_HDLongRangeFire : Command
     {
-        private readonly bool timeOnTarget;
+        private readonly LongRangeFireMode mode;
         private readonly List<CompLongRangeFire> guns = new List<CompLongRangeFire>();
 
-        public Command_HDLongRangeFire(CompLongRangeFire gun, bool timeOnTarget)
+        public Command_HDLongRangeFire(CompLongRangeFire gun, LongRangeFireMode mode)
         {
-            this.timeOnTarget = timeOnTarget;
+            this.mode = mode;
             guns.Add(gun);
             CompProperties_LongRangeFire props = gun.Props;
-            if (timeOnTarget)
+            if (mode == LongRangeFireMode.TimeOnTarget)
             {
                 defaultLabel = "HD_LongRangeFire_TotLabel".Translate();
                 defaultDesc = "HD_LongRangeFire_TotDesc".Translate(
-                    props.totRangeTiles.ToString("0.#"), gun.ScatterRadius.ToString("0.#"));
+                    props.rangeTiles.ToString("0.#"), gun.ScatterRadius.ToString("0.#"));
                 icon = ContentFinder<UnityEngine.Texture2D>.Get("UI/Commands/Attack", false)
                     ?? BaseContent.BadTex;
+            }
+            else if (mode == LongRangeFireMode.Mrsi)
+            {
+                int rounds = gun.MrsiRoundsByRate();
+                defaultLabel = "HD_LongRangeFire_MrsiLabel".Translate();
+                defaultDesc = "HD_LongRangeFire_MrsiDesc".Translate(
+                    props.mrsiRangeTiles.ToString("0.#"), gun.ScatterRadius.ToString("0.#"), rounds,
+                    gun.CooldownTicks().ToStringSecondsFromTicks(), props.readyAmmoRadius.ToString("0"));
+                icon = ContentFinder<UnityEngine.Texture2D>.Get("UI/Commands/FireAtWill", false)
+                    ?? BaseContent.BadTex;
+                if (rounds < 2)
+                {
+                    Disable("HD_LongRangeFire_MrsiRateTooLow".Translate());
+                }
             }
             else
             {
@@ -468,14 +602,14 @@ namespace Helodrace
                 icon = ContentFinder<UnityEngine.Texture2D>.Get("UI/Commands/LaunchReport", false)
                     ?? BaseContent.BadTex;
             }
-            if (!LongRangeFireUtility.TargetMaps(gun.parent.Map).Any(map => gun.InRange(map, timeOnTarget)))
+            if (!disabled && !LongRangeFireUtility.TargetMaps(gun.parent.Map).Any(map => gun.InRange(map, mode)))
             {
                 Disable("HD_LongRangeFire_NoMaps".Translate());
             }
         }
 
         public override bool GroupsWith(Gizmo other) =>
-            other is Command_HDLongRangeFire command && command.timeOnTarget == timeOnTarget;
+            other is Command_HDLongRangeFire command && command.mode == mode;
 
         public override void MergeWith(Gizmo other)
         {
@@ -500,7 +634,7 @@ namespace Helodrace
         public override void ProcessInput(UnityEngine.Event ev)
         {
             base.ProcessInput(ev);
-            LongRangeFireUtility.BeginOrder(guns, timeOnTarget);
+            LongRangeFireUtility.BeginOrder(guns, mode);
         }
     }
 
@@ -570,7 +704,7 @@ namespace Helodrace
             return speed > 0f ? Mathf.CeilToInt((edge - impact).LengthHorizontal / speed) : 0;
         }
 
-        public static void BeginOrder(List<CompLongRangeFire> selected, bool tot)
+        public static void BeginOrder(List<CompLongRangeFire> selected, LongRangeFireMode mode)
         {
             Map gunMap = selected.FirstOrDefault(gun => gun.parent.Spawned)?.parent.Map;
             List<CompLongRangeFire> guns = selected
@@ -584,7 +718,7 @@ namespace Helodrace
             var options = new List<FloatMenuOption>();
             foreach (Map map in TargetMaps(gunMap))
             {
-                List<CompLongRangeFire> inRange = guns.Where(gun => gun.InRange(map, tot)).ToList();
+                List<CompLongRangeFire> inRange = guns.Where(gun => gun.InRange(map, mode)).ToList();
                 string label = "HD_LongRangeFire_MapOption".Translate(
                     MapLabel(map), DistanceTiles(gunMap, map).ToString("0.#"), inRange.Count, guns.Count);
                 if (inRange.Count == 0)
@@ -594,7 +728,7 @@ namespace Helodrace
                     continue;
                 }
                 Map capturedMap = map;
-                options.Add(new FloatMenuOption(label, () => BeginCellTargeting(inRange, capturedMap, tot)));
+                options.Add(new FloatMenuOption(label, () => BeginCellTargeting(inRange, capturedMap, mode)));
             }
             if (options.Count == 0)
             {
@@ -604,7 +738,7 @@ namespace Helodrace
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        private static void BeginCellTargeting(List<CompLongRangeFire> guns, Map target, bool tot)
+        private static void BeginCellTargeting(List<CompLongRangeFire> guns, Map target, LongRangeFireMode mode)
         {
             float ring = guns.Max(gun => gun.ScatterRadius);
             Find.Targeter.StopTargeting();
@@ -616,7 +750,7 @@ namespace Helodrace
                     canTargetLocations = true,
                     validator = t => t.Cell.InBounds(target) && !t.Cell.Fogged(target)
                 },
-                t => Order(guns, target, t.Cell, tot),
+                t => Order(guns, target, t.Cell, mode),
                 highlightAction: t =>
                 {
                     if (t.Cell.InBounds(target))
@@ -633,14 +767,14 @@ namespace Helodrace
                 onUpdateAction: null);
         }
 
-        public static void Order(List<CompLongRangeFire> guns, Map target, IntVec3 cell, bool tot)
+        public static void Order(List<CompLongRangeFire> guns, Map target, IntVec3 cell, LongRangeFireMode mode)
         {
-            guns = guns.Where(gun => gun.parent.Spawned && gun.InRange(target, tot)).ToList();
+            guns = guns.Where(gun => gun.parent.Spawned && gun.InRange(target, mode)).ToList();
             if (!cell.InBounds(target) || cell.Fogged(target) || guns.Count == 0)
             {
                 return;
             }
-            if (!tot)
+            if (mode == LongRangeFireMode.Continuous)
             {
                 foreach (CompLongRangeFire gun in guns)
                 {
@@ -657,6 +791,12 @@ namespace Helodrace
             foreach (CompLongRangeFire gun in guns)
             {
                 string reason = gun.NotReadyReason();
+                if (reason == null && mode == LongRangeFireMode.Mrsi && gun.MrsiRoundsAvailable() < 2)
+                {
+                    reason = gun.MrsiRoundsByRate() < 2
+                        ? "HD_LongRangeFire_MrsiRateTooLow".Translate()
+                        : "HD_LongRangeFire_MrsiNoReadyRounds".Translate();
+                }
                 if (reason != null)
                 {
                     Messages.Message("HD_LongRangeFire_TotExcluded".Translate(gun.parent.LabelShort, reason),
@@ -669,7 +809,15 @@ namespace Helodrace
             {
                 return;
             }
-            GameComponent_HDLongRangeFire.Instance.AddBattery(ready, target, cell);
+            bool mrsi = mode == LongRangeFireMode.Mrsi;
+            GameComponent_HDLongRangeFire.Instance.AddBattery(ready, target, cell, mrsi);
+            if (mrsi)
+            {
+                Messages.Message("HD_LongRangeFire_MrsiOrdered".Translate(ready.Count, MapLabel(target),
+                        ready.Sum(gun => gun.SalvoRounds)),
+                    new TargetInfo(cell, target), MessageTypeDefOf.NeutralEvent, false);
+                return;
+            }
             Messages.Message("HD_LongRangeFire_TotOrdered".Translate(ready.Count, MapLabel(target)),
                 new TargetInfo(cell, target), MessageTypeDefOf.NeutralEvent, false);
         }
@@ -680,17 +828,26 @@ namespace Helodrace
             int now = Find.TickManager.TicksGame;
             IntVec3 edge = IncomingEdgeCell(target, battery[0].parent.Map);
             var leadTicks = new Dictionary<CompLongRangeFire, int>();
+            var rounds = new Dictionary<CompLongRangeFire, int>();
+            var intervals = new Dictionary<CompLongRangeFire, int>();
             int impactTick = now;
             foreach (CompLongRangeFire gun in battery)
             {
+                // The last round flies the lowest usable arc (the normal
+                // flight); each earlier round flies a higher, longer arc.
                 int lead = gun.FlightTicks(target) + EdgeTravelTicks(gun.LoadedProjectile, edge, cell);
+                int count = gun.IsMrsi ? Mathf.Clamp(gun.MrsiRoundsAvailable(), 1, gun.SalvoRounds) : 1;
+                int interval = gun.CooldownTicks();
                 leadTicks[gun] = lead;
-                impactTick = Mathf.Max(impactTick, now + gun.WarmupTicks() + lead);
+                rounds[gun] = count;
+                intervals[gun] = interval;
+                impactTick = Mathf.Max(impactTick, now + gun.WarmupTicks() + (count - 1) * interval + lead);
             }
             impactTick += TotPlanningMarginTicks;
             foreach (CompLongRangeFire gun in battery)
             {
-                gun.SetTotTimes(impactTick - leadTicks[gun], impactTick);
+                int first = impactTick - leadTicks[gun] - (rounds[gun] - 1) * intervals[gun];
+                gun.SetTotTimes(first, impactTick, intervals[gun], rounds[gun]);
             }
             return impactTick;
         }
@@ -775,7 +932,7 @@ namespace Helodrace
 
         public void Queue(LongRangeShell shell) => shells.Add(shell);
 
-        public void AddBattery(List<CompLongRangeFire> guns, Map target, IntVec3 cell)
+        public void AddBattery(List<CompLongRangeFire> guns, Map target, IntVec3 cell, bool mrsi)
         {
             var battery = new TotBattery
             {
@@ -786,7 +943,7 @@ namespace Helodrace
             };
             foreach (CompLongRangeFire gun in guns)
             {
-                gun.StartTimeOnTarget(target, cell, battery.id);
+                gun.StartSalvo(target, cell, battery.id, mrsi, mrsi ? gun.MrsiRoundsAvailable() : 1);
             }
             batteries.Add(battery);
         }

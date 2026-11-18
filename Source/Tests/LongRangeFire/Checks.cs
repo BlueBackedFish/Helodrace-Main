@@ -114,6 +114,16 @@ public sealed class Checks : GameComponent
         return turret.GetComp<CompLongRangeFire>();
     }
 
+    private void ReadyAmmo(CompLongRangeFire gun, string shell, int count)
+    {
+        IntVec3 cell = gun.parent.Position + new IntVec3(0, 0, 2);
+        foreach (Thing t in cell.GetThingList(home).ToList()) if (t.def.category == ThingCategory.Item) t.Destroy();
+        Thing stack = ThingMaker.MakeThing(Def<ThingDef>(shell));
+        stack.stackCount = count;
+        GenSpawn.Spawn(stack, cell, home);
+        stack.SetForbidden(false, false);
+    }
+
     private static void Load(CompLongRangeFire gun, string shell) =>
         gun.Turret.gun.TryGetComp<CompChangeableProjectile>().LoadShell(Def<ThingDef>(shell), 1);
 
@@ -124,7 +134,7 @@ public sealed class Checks : GameComponent
         foreach (string name in new[] { "HD_Building_3InchHawkinsMortar", "HD_Building_M1_81mmMortar", "HD_Building_M2A2LightHowitzer", "HD_Building_M114Howitzer" })
         {
             var props = Def<ThingDef>(name).GetCompProperties<CompProperties_LongRangeFire>();
-            Check(props != null && props.totRangeTiles < props.rangeTiles && props.errorMultiplier == 2f, name + " has long-range fire with a shorter ToT range");
+            Check(props != null && props.mrsiRangeTiles < props.rangeTiles && props.errorMultiplier == 2f && props.mrsiMaxRounds >= 2, name + " has long-range fire with a shorter MRSI range");
         }
         float[] ranges = new[] { "HD_Building_3InchHawkinsMortar", "HD_Building_M1_81mmMortar", "HD_Building_M2A2LightHowitzer", "HD_Building_M114Howitzer" }
             .Select(n => Def<ThingDef>(n).GetCompProperties<CompProperties_LongRangeFire>().rangeTiles).ToArray();
@@ -153,11 +163,16 @@ public sealed class Checks : GameComponent
         Check(Math.Abs(TurretTraverseUtility.DeltaAngle(CompTurretMount.For(a.parent).MountAngle, bearing)) > 90f, "Gun starts laid away from the site");
 
         Check(LongRangeFireUtility.TargetMaps(home).Contains(near) && !LongRangeFireUtility.TargetMaps(home).Contains(home), "Loaded site maps are targets; home is not");
-        Check(a.InRange(near, false) && a.InRange(near, true), "81mm reaches the near site in both modes");
-        Check(a.InRange(far, false) && !a.InRange(far, true), "81mm reaches the far site but not for ToT");
+        Check(a.InRange(near, LongRangeFireMode.Continuous) && a.InRange(near, LongRangeFireMode.TimeOnTarget) && a.InRange(near, LongRangeFireMode.Mrsi), "81mm reaches the near site in every mode");
+        Check(a.InRange(far, LongRangeFireMode.Continuous) && a.InRange(far, LongRangeFireMode.TimeOnTarget) && !a.InRange(far, LongRangeFireMode.Mrsi), "81mm reaches the far site for fire and ToT but not MRSI");
         Check(Math.Abs(a.ScatterRadius - 2f * a.Turret.AttackVerb.verbProps.ForcedMissRadius) < 0.01f, "Long-range scatter is twice the gun's forced-miss radius (" + a.ScatterRadius + ")");
         Check(a.NotReadyReason() != null, "Unloaded gun is not ready: " + a.NotReadyReason());
-        Check(a.CompGetGizmosExtra().OfType<Command_HDLongRangeFire>().Count(g => !g.Disabled) == 2, "Both fire commands are enabled with a site in range");
+        Check(a.CompGetGizmosExtra().OfType<Command_HDLongRangeFire>().Count(g => !g.Disabled) == 3, "Fire, ToT and MRSI commands are enabled with a site in range");
+        foreach (CompLongRangeFire gun in new[] { a, c })
+        {
+            int expected = Math.Min(gun.Props.mrsiMaxRounds, 1 + gun.Props.mrsiWindowTicks / gun.CooldownTicks());
+            Check(gun.MrsiRoundsByRate() == expected && expected >= 2, gun.parent.LabelShort + " MRSI rounds follow its rate of fire: " + expected + " (one per " + gun.CooldownTicks() + " ticks)");
+        }
 
         int maxDist = 0;
         for (int i = 0; i < 2000; i++) maxDist = Math.Max(maxDist, (int)(LongRangeFireUtility.ScatterCell(near.Center, near, a.ScatterRadius) - near.Center).LengthHorizontal);
@@ -168,7 +183,7 @@ public sealed class Checks : GameComponent
         IntVec3 target = near.Center;
         Impacts.Clear();
         int ordered = Find.TickManager.TicksGame;
-        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, near, target, false);
+        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, near, target, LongRangeFireMode.Continuous);
         Check(a.HasMission, "Continuous order starts a mission");
         CompTurretMount mountA = CompTurretMount.For(a.parent);
         yield return 1;
@@ -211,12 +226,12 @@ public sealed class Checks : GameComponent
         foreach (CompLongRangeFire gun in new[] { a, b }) Load(gun, "HD_81mmMortarShell_M43HE");
         Load(c, "HD_3InchMortarShell_HE");
         yield return 2;
-        var battery = new List<CompLongRangeFire> { a, b, c }.Where(g => g.InRange(near, true)).ToList();
+        var battery = new List<CompLongRangeFire> { a, b, c }.Where(g => g.InRange(near, LongRangeFireMode.TimeOnTarget)).ToList();
         Write("ToT battery: " + battery.Count + " guns");
         Check(battery.Count >= 2, "At least two guns can join ToT");
         Impacts.Clear();
         Current.Game.CurrentMap = near; // the player watches the target map; background maps tick in batches
-        LongRangeFireUtility.Order(battery, near, target, true);
+        LongRangeFireUtility.Order(battery, near, target, LongRangeFireMode.TimeOnTarget);
         Check(battery.All(g => g.HasMission), "ToT plan set on every ready gun");
         Check(!battery.Any(g => g.TotPlanned), "ToT times wait while guns are still being laid");
         var fireTicks = new Dictionary<CompLongRangeFire, int>();
@@ -244,11 +259,57 @@ public sealed class Checks : GameComponent
         if (battery.Contains(c)) Check(fireTicks[c] != fireTicks[a], "Guns with different flight times fire at different ticks (" + string.Join(", ", fireTicks.Values) + ")");
         Check(battery.All(g => !g.HasMission), "ToT missions end after one round");
 
-        // ToT refuses a gun out of ToT range.
+        // MRSI: several rounds per gun on different arcs, all landing together.
+        yield return 2500;
+        foreach (CompLongRangeFire gun in new[] { a, b }) Load(gun, "HD_81mmMortarShell_M43HE");
+        Load(c, "HD_3InchMortarShell_HE");
+        Check(a.MrsiRoundsAvailable() == 1, "Without ready rounds only the loaded shell is available");
+        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, near, target, LongRangeFireMode.Mrsi);
+        Check(!a.HasMission, "MRSI is refused without ready rounds beside the gun");
+        ReadyAmmo(a, "HD_81mmMortarShell_M43HE", 5);
+        ReadyAmmo(b, "HD_81mmMortarShell_M43HE", 5);
+        ReadyAmmo(c, "HD_3InchMortarShell_HE", 5);
+        Check(new[] { a, b, c }.All(g => g.ReadyRoundCount() == 5), "Ready rounds stacked beside each gun");
+        var mrsiBattery = new List<CompLongRangeFire> { a, b, c }.Where(g => g.InRange(near, LongRangeFireMode.Mrsi)).ToList();
+        var byRate = mrsiBattery.ToDictionary(g => g, g => g.MrsiRoundsByRate());
+        Impacts.Clear();
+        Current.Game.CurrentMap = near;
+        LongRangeFireUtility.Order(mrsiBattery, near, target, LongRangeFireMode.Mrsi);
+        Check(mrsiBattery.All(g => g.IsMrsi && g.SalvoRounds == byRate[g]), "MRSI salvo sized by rate of fire: " + string.Join(", ", mrsiBattery.Select(g => g.SalvoRounds)));
+        int expectedRounds = mrsiBattery.Sum(g => byRate[g]);
+        var roundTicks = mrsiBattery.ToDictionary(g => g, g => new List<int>());
+        var seen = mrsiBattery.ToDictionary(g => g, g => g.LastFireTick);
+        for (int i = 0; i < 12000 && Impacts.Count(x => x.map == near && shells.Contains(x.def)) < expectedRounds; i++)
+        {
+            yield return 1;
+            foreach (CompLongRangeFire g in mrsiBattery)
+            {
+                if (g.LastFireTick != seen[g]) { seen[g] = g.LastFireTick; roundTicks[g].Add(g.LastFireTick); }
+            }
+        }
+        var mrsiImpacts = Impacts.Where(x => x.map == near && shells.Contains(x.def)).ToList();
+        Write("MRSI round ticks " + string.Join(" | ", roundTicks.Select(kv => string.Join(",", kv.Value))) + "; impacts " + string.Join(", ", mrsiImpacts.Select(x => x.tick)));
+        Check(mrsiImpacts.Count == expectedRounds, "Every MRSI round landed (" + mrsiImpacts.Count + "/" + expectedRounds + ")");
+        int mrsiSpread = mrsiImpacts.Max(x => x.tick) - mrsiImpacts.Min(x => x.tick);
+        Check(mrsiSpread <= 2, "MRSI rounds land together (spread " + mrsiSpread + " ticks)");
+        foreach (CompLongRangeFire g in mrsiBattery)
+        {
+            List<int> ticks = roundTicks[g];
+            Check(ticks.Count == byRate[g] && ticks.Zip(ticks.Skip(1), (x, y) => y - x).All(d => Math.Abs(d - g.CooldownTicks()) <= 1),
+                g.parent.LabelShort + " rounds leave one rate-of-fire interval apart (" + string.Join(",", ticks) + ")");
+            Check(g.ReadyRoundCount() == 5 - (byRate[g] - 1), g.parent.LabelShort + " loaders used one ready round per extra MRSI round");
+        }
+        Current.Game.CurrentMap = home;
+        Check(mrsiBattery.All(g => !g.HasMission), "MRSI missions end after the salvo");
+
+        // MRSI refuses a target beyond its shorter range; ToT keeps the full range.
         Load(a, "HD_81mmMortarShell_M43HE");
-        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, far, far.Center, true);
-        Check(!a.HasMission, "ToT order beyond ToT range is ignored");
-        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, far, far.Center, false);
+        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, far, far.Center, LongRangeFireMode.Mrsi);
+        Check(!a.HasMission, "MRSI order beyond MRSI range is ignored");
+        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, far, far.Center, LongRangeFireMode.TimeOnTarget);
+        Check(a.HasMission && a.TotBatteryId > 0, "ToT order to the far site is accepted");
+        a.ClearMission();
+        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, far, far.Center, LongRangeFireMode.Continuous);
         Check(a.HasMission, "Continuous order to the far site is accepted");
         a.ClearMission();
     }

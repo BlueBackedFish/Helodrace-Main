@@ -351,7 +351,9 @@
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
         <rangeTiles>1.6</rangeTiles>
-        <totRangeTiles>1.2</totRangeTiles>
+        <mrsiRangeTiles>1.2</mrsiRangeTiles>
+        <mrsiWindowTicks>1200</mrsiWindowTicks>
+        <mrsiMaxRounds>3</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>660</flightTicksPerTile>
         <barrelTraverseDegreesPerSecond>8</barrelTraverseDegreesPerSecond>
@@ -437,7 +439,9 @@
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
         <rangeTiles>2.6</rangeTiles>
-        <totRangeTiles>1.6</totRangeTiles>
+        <mrsiRangeTiles>1.6</mrsiRangeTiles>
+        <mrsiWindowTicks>1200</mrsiWindowTicks>
+        <mrsiMaxRounds>3</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>600</flightTicksPerTile>
         <barrelTraverseDegreesPerSecond>8</barrelTraverseDegreesPerSecond>
@@ -525,7 +529,9 @@
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
         <rangeTiles>5.2</rangeTiles>
-        <totRangeTiles>3.2</totRangeTiles>
+        <mrsiRangeTiles>3.2</mrsiRangeTiles>
+        <mrsiWindowTicks>1500</mrsiWindowTicks>
+        <mrsiMaxRounds>4</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>480</flightTicksPerTile>
         <barrelTraverseDegreesPerSecond>5</barrelTraverseDegreesPerSecond>
@@ -727,7 +733,9 @@
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
         <rangeTiles>7.2</rangeTiles>
-        <totRangeTiles>4.2</totRangeTiles>
+        <mrsiRangeTiles>4.2</mrsiRangeTiles>
+        <mrsiWindowTicks>1500</mrsiWindowTicks>
+        <mrsiMaxRounds>3</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>480</flightTicksPerTile>
         <barrelTraverseDegreesPerSecond>5</barrelTraverseDegreesPerSecond>

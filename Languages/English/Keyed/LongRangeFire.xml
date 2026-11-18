@@ -26,4 +26,13 @@
   <HD_LongRangeFire_InspectTotWaiting>Time on target at {0}: waiting for the battery to lay</HD_LongRangeFire_InspectTotWaiting>
   <HD_LongRangeFire_MountLifted>mount lifted</HD_LongRangeFire_MountLifted>
   <HD_LongRangeFire_NotAimed>not laid on the target</HD_LongRangeFire_NotAimed>
+  <HD_LongRangeFire_MrsiLabel>MRSI</HD_LongRangeFire_MrsiLabel>
+  <HD_LongRangeFire_MrsiDesc>Multiple rounds, simultaneous impact. Each selected gun fires several rounds on successively lower arcs so that all of them land on a revealed location at the same moment. Each gun must be crewed and loaded when ordered; between rounds the loaders take ready rounds stacked within {4} cells of the gun.
+
+Range: {0} world tiles. Scatter radius: {1} cells.
+Rounds at the current rate of fire: {2} (one round every {3}).</HD_LongRangeFire_MrsiDesc>
+  <HD_LongRangeFire_MrsiRateTooLow>rate of fire too low for more than one round</HD_LongRangeFire_MrsiRateTooLow>
+  <HD_LongRangeFire_MrsiNoReadyRounds>no ready rounds beside the gun</HD_LongRangeFire_MrsiNoReadyRounds>
+  <HD_LongRangeFire_MrsiOrdered>{0} gun(s) laying for MRSI at {1}: {2} rounds in all.</HD_LongRangeFire_MrsiOrdered>
+  <HD_LongRangeFire_InspectMrsi>MRSI at {0}: {1}/{2} rounds fired, next in {3}, impact in {4}</HD_LongRangeFire_InspectMrsi>
 </LanguageData>
