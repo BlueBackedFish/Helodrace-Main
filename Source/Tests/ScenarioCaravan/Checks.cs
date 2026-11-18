@@ -77,9 +77,10 @@ public sealed class Checks : GameComponent
             int now = Find.TickManager.TicksGame;
             scen.AllParts.OfType<ScenPart_StartingLoan>().Single().PostGameStart();
             LoanContract contract = GameComponent_Loans.Current.OpenContract(low);
-            Check(contract != null && contract.Account.Outstanding == 1200 && contract.Account.DeliveryFinished
+            Check(contract != null && contract.Account.Owed == 1200 && contract.Account.DeliveryFinished
                 && contract.Account.DueTick == now + 60 * 60000, "A funded 1200 Sthaler LOW loan is due in 60 days");
-            Check(ledger.Get(low) == 0f && ledger.Get(high) == 30f, "Loan collateral takes LOW financial goodwill to 0 and leaves HIGH at 30");
+            Check(contract.Account.OwedAt(contract.Account.DueTick, LoanRules.Terms) == 1560, "The starting loan owes 360 Sthaler of interest at its due date");
+            Check(ledger.Get(low) == 30f && ledger.Get(high) == 30f, "The starting loan leaves both 30 financial goodwill balances intact");
 
             var outfits = new Dictionary<string, string[]>
             {

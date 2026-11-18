@@ -17,6 +17,7 @@ namespace Helodrace.Economy
         public int DispatchTick;
         public int ExpiryTick;
         public bool OverdueNotified;
+        public int NextCollectionTick = -1;
         public int SignedTick;
         public string SignerName;
 
@@ -30,12 +31,16 @@ namespace Helodrace.Economy
             Scribe_Values.Look(ref DispatchTick, "dispatchTick");
             Scribe_Values.Look(ref ExpiryTick, "expiryTick");
             Scribe_Values.Look(ref OverdueNotified, "overdueNotified");
+            Scribe_Values.Look(ref NextCollectionTick, "nextCollectionTick", -1);
             Scribe_Values.Look(ref SignedTick, "signedTick");
             Scribe_Values.Look(ref SignerName, "signerName");
             Scribe_Values.Look(ref Account.ApprovedAmount, "approvedAmount");
             Scribe_Values.Look(ref Account.DurationDays, "durationDays");
             Scribe_Values.Look(ref Account.Disbursed, "disbursed");
             Scribe_Values.Look(ref Account.Repaid, "repaid");
+            Scribe_Values.Look(ref Account.Interest, "interest");
+            Scribe_Values.Look(ref Account.InterestPaid, "interestPaid");
+            Scribe_Values.Look(ref Account.AccruedTick, "accruedTick", -1);
             Scribe_Values.Look(ref Account.FundedTick, "fundedTick", -1);
             Scribe_Values.Look(ref Account.DeliveryFinished, "deliveryFinished");
         }
@@ -75,29 +80,24 @@ namespace Helodrace.Economy
                 return "HD_Telegraph_Status_ProviderUnavailable".Translate();
             if (contracts.Any(c => c.Account.Overdue(Find.TickManager.TicksGame))) return "HD_Loan_OverdueBlock".Translate();
             if (OpenContract(lender) != null) return "HD_Loan_AlreadyOpen".Translate();
-            float financial = GameComponent_FinancialGoodwill.Current?.Get(lender) ?? 0f;
-            if (lender.PlayerGoodwill + financial < LoanRules.RequiredCombinedGoodwill)
-                return "HD_Loan_NeedsCombined".Translate(LoanRules.RequiredCombinedGoodwill);
-            if (!LoanRules.CanBorrow(lender.PlayerGoodwill, financial, amount, days))
-                return "HD_Loan_InvalidTerms".Translate(LoanRules.MaximumDays, financial.ToString("0.##"));
+            LoanTermsDef terms = LoanRules.Terms;
+            float financial = CreditStanding(lender);
+            if (lender.PlayerGoodwill + financial < terms.requiredCombinedGoodwill)
+                return "HD_Loan_NeedsCombined".Translate(terms.requiredCombinedGoodwill);
+            if (!LoanRules.CanBorrow(terms, lender.PlayerGoodwill, financial, amount, days))
+                return "HD_Loan_InvalidTerms".Translate(terms.minimumDays, terms.maximumDays, LoanRules.CreditLimit(terms, financial));
             return null;
         }
+
+        public static float CreditStanding(Faction lender) => GameComponent_FinancialGoodwill.Current?.Get(lender) ?? 0f;
 
         public bool TryBorrow(Pawn actor, CompTelegraphTable terminal, int amount, int days, out string reason)
         {
             reason = ConnectionFailure(actor, terminal) ?? BorrowFailure(terminal.Provider, amount, days);
             if (reason != null) return false;
-            var ledger = GameComponent_FinancialGoodwill.Current;
             Faction lender = terminal.Provider;
-            float cost = LoanRules.CreditFor(amount);
-            if (ledger == null || !ledger.TrySpend(lender, cost))
-            {
-                reason = "HD_Loan_InvalidTerms".Translate(LoanRules.MaximumDays, ledger?.Get(lender) ?? 0f);
-                return false;
-            }
             if (!terminal.TryTransmit())
             {
-                ledger.Adjust(lender, cost);
                 reason = "HD_Company_NeedsCells".Translate(1);
                 return false;
             }
@@ -108,12 +108,12 @@ namespace Helodrace.Economy
                 DispatchTick = now + Rand.RangeInclusive(60000, 120000), ExpiryTick = now + 240000,
                 Account = new LoanAccount { ApprovedAmount = amount, DurationDays = days }
             });
-            Messages.Message("HD_Loan_Signed".Translate(amount, days, cost.ToString("0.##")), actor, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("HD_Loan_Signed".Translate(amount, days, LoanRules.InterestAtTerm(LoanRules.Terms, amount, days)),
+                actor, MessageTypeDefOf.PositiveEvent);
             return true;
         }
 
         // A loan already paid out before the colony lands, as a scenario start.
-        // The collateral is taken from financial goodwill without going below zero.
         public LoanContract AddFundedLoan(Faction lender, Map destination, int amount, int days, string signer)
         {
             int now = Find.TickManager.TicksGame;
@@ -126,9 +126,6 @@ namespace Helodrace.Economy
                 Dispatched = true, DispatchTick = now, ExpiryTick = now, Account = account
             };
             contracts.Add(contract);
-            var ledger = GameComponent_FinancialGoodwill.Current;
-            if (ledger != null)
-                ledger.TrySet(lender, System.Math.Max(0f, ledger.Get(lender) - LoanRules.CreditFor(amount)));
             return contract;
         }
 
@@ -136,17 +133,20 @@ namespace Helodrace.Economy
         {
             reason = ConnectionFailure(actor, terminal);
             if (reason != null) return false;
+            int now = Find.TickManager.TicksGame;
             if (contract == null || !contracts.Contains(contract) || contract.Lender != terminal.Provider
-                || !contract.Account.DeliveryFinished || amount <= 0 || amount > contract.Account.Outstanding)
+                || !contract.Account.DeliveryFinished || amount <= 0 || amount > contract.Account.OwedAt(now, LoanRules.Terms))
             {
                 reason = "HD_Loan_InvalidRepayment".Translate();
                 return false;
             }
-            ProcessOverdue(contract, Find.TickManager.TicksGame);
+            contract.Account.Accrue(now, LoanRules.Terms);
+            ProcessOverdue(contract, now);
             if (!terminal.Network.TryPay(actor, amount, out reason)) return false;
-            contract.Account.TryRepay(amount, out float restore);
-            GameComponent_FinancialGoodwill.Current.Adjust(contract.Lender, restore);
-            Messages.Message("HD_Loan_Repaid".Translate(amount, restore.ToString("0.##"), contract.Account.Outstanding),
+            contract.Account.TryRepay(amount, out int interest);
+            // Interest is the lender's fee, so it builds credit like a paid service.
+            if (interest > 0) GameComponent_FinancialGoodwill.Current?.RecordServicePayment(contract.Lender, interest);
+            Messages.Message("HD_Loan_Repaid".Translate(amount, interest, amount - interest, contract.Account.Owed),
                 actor, MessageTypeDefOf.PositiveEvent);
             return true;
         }
@@ -155,24 +155,61 @@ namespace Helodrace.Economy
         {
             int now = Find.TickManager.TicksGame;
             if (now % 250 != 0) return;
+            LoanTermsDef terms = LoanRules.Terms;
             foreach (LoanContract contract in contracts)
             {
                 if (!contract.Account.DeliveryFinished) TickDelivery(contract, now);
+                contract.Account.Accrue(now, terms);
                 ProcessOverdue(contract, now);
+                ProcessCollection(contract, now, terms);
             }
         }
 
         private static void ProcessOverdue(LoanContract contract, int now)
         {
             if (contract.OverdueNotified || !contract.Account.Overdue(now)) return;
+            LoanTermsDef terms = LoanRules.Terms;
             contract.OverdueNotified = true;
-            // Undelivered funds had their collateral refunded; repayments do not
-            // reduce the collateral originally used by the funded loan.
+            contract.NextCollectionTick = contract.Account.DueTick + terms.collectionIntervalDays * 60000;
+            // The financial charge is based on the delivered principal, not the current balance.
             ContractArrears.Process(contract.Lender, CaravanLossKind.LoanOverdue, "Loan_" + contract.ContractId,
                 TelegraphCompanies.Name(TelegraphCompany.NationalIndustrialCredit), contract.Destination?.Parent.LabelCap,
-                contract.Account.Outstanding, LoanRules.CreditFor(contract.Account.Disbursed));
+                contract.Account.Owed, LoanRules.CreditFor(contract.Account.Disbursed));
             Find.LetterStack.ReceiveLetter("HD_Loan_OverdueTitle".Translate(),
-                "HD_Loan_Overdue".Translate(contract.Lender?.Name ?? "?", contract.Account.Outstanding), LetterDefOf.NegativeEvent);
+                "HD_Loan_Overdue".Translate(contract.Lender?.Name ?? "?", contract.Account.Owed,
+                    (terms.overdueDailyInterest * 100f).ToString("0.##"), terms.collectionIntervalDays), LetterDefOf.NegativeEvent);
+        }
+
+        // Collectors visit the settlement at a fixed interval while the debt is overdue,
+        // take whatever Sthaler they find there, and cut goodwill if it falls short.
+        private static void ProcessCollection(LoanContract contract, int now, LoanTermsDef terms)
+        {
+            if (!contract.OverdueNotified || contract.NextCollectionTick < 0 || now < contract.NextCollectionTick
+                || !contract.Account.Overdue(now)) return;
+            contract.NextCollectionTick = now + terms.collectionIntervalDays * 60000;
+            int seized = 0;
+            Map map = contract.Destination;
+            ThingDef moneyDef = HelodMoneyTrading.MoneyDef;
+            if (map != null && Find.Maps.Contains(map) && moneyDef != null)
+                foreach (Thing note in map.listerThings.ThingsOfDef(moneyDef).Where(t => !t.Position.Fogged(map)).ToList())
+                {
+                    int count = System.Math.Min(contract.Account.Owed - seized, note.stackCount);
+                    if (count <= 0) break;
+                    note.SplitOff(count).Destroy();
+                    seized += count;
+                }
+            if (seized > 0) contract.Account.TryRepay(seized, out _);
+            int penalty = 0;
+            if (contract.Account.Owed > 0 && contract.Lender != null)
+            {
+                int before = contract.Lender.PlayerGoodwill;
+                contract.Lender.TryAffectGoodwillWith(Faction.OfPlayer, -terms.shortfallGoodwillPenalty);
+                penalty = System.Math.Max(0, before - contract.Lender.PlayerGoodwill);
+            }
+            Find.LetterStack.ReceiveLetter("HD_Loan_CollectionTitle".Translate(),
+                (contract.Account.Owed > 0 ? "HD_Loan_CollectionShort" : "HD_Loan_CollectionSettled")
+                    .Translate(contract.Lender?.Name ?? "?", seized, contract.Account.Owed, penalty, terms.collectionIntervalDays),
+                LetterDefOf.NegativeEvent);
         }
 
         private void TickDelivery(LoanContract contract, int now)
@@ -231,10 +268,9 @@ namespace Helodrace.Economy
 
         private static void FinishDelivery(LoanContract contract, int now)
         {
-            float refund = contract.Account.FinishDelivery(now);
-            if (refund > 0f) GameComponent_FinancialGoodwill.Current?.Adjust(contract.Lender, refund);
+            contract.Account.FinishDelivery(now);
             Messages.Message((contract.Account.Disbursed > 0 ? "HD_Loan_Delivered" : "HD_Loan_DeliveryCancelled")
-                .Translate(contract.Account.Disbursed, contract.Account.DurationDays, refund.ToString("0.##")),
+                .Translate(contract.Account.Disbursed, contract.Account.DurationDays),
                 MessageTypeDefOf.NeutralEvent);
         }
     }

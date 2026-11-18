@@ -37,7 +37,7 @@ namespace Helodrace.Economy
             this.actor = actor;
             this.terminal = terminal;
             contract = GameComponent_Loans.Current.OpenContract(terminal.Provider);
-            repayment = contract?.Account.Outstanding ?? 0;
+            repayment = contract?.Account.OwedAt(Find.TickManager.TicksGame, LoanRules.Terms) ?? 0;
             repaymentBuffer = repayment.ToString();
             forcePause = true;
             absorbInputAroundWindow = true;
@@ -81,7 +81,9 @@ namespace Helodrace.Economy
         {
             var loans = GameComponent_Loans.Current;
             Faction lender = contract?.Lender ?? terminal.Provider;
-            float financial = GameComponent_FinancialGoodwill.Current?.Get(lender) ?? 0f;
+            float financial = GameComponent_Loans.CreditStanding(lender);
+            LoanTermsDef terms = LoanRules.Terms;
+            int limit = LoanRules.CreditLimit(terms, financial);
             float x = page.x, w = page.width, y = page.y;
             int now = Find.TickManager.TicksGame;
 
@@ -120,31 +122,36 @@ namespace Helodrace.Economy
             // Articles 1-2: the blanks to fill in while drafting, written in once signed.
             if (contract == null)
             {
-                y = FillIn(x, y, w, "HD_Loan_Amount".Translate(), "HD_Loan_UnitSthaler".Translate(), ref amount, ref amountBuffer, 1, LoanRules.MaximumAmount);
-                y = FillIn(x, y, w, "HD_Loan_Days".Translate(), "HD_Loan_UnitDays".Translate(), ref days, ref daysBuffer, LoanRules.MinimumDays, LoanRules.MaximumDays);
+                y = FillIn(x, y, w, "HD_Loan_Amount".Translate(limit), "HD_Loan_UnitSthaler".Translate(), ref amount, ref amountBuffer, 1, Mathf.Max(1, limit));
+                y = FillIn(x, y, w, "HD_Loan_Days".Translate(terms.minimumDays, terms.maximumDays), "HD_Loan_UnitDays".Translate(), ref days, ref daysBuffer, terms.minimumDays, terms.maximumDays);
             }
             else
             {
-                y = Written(x, y, w, "HD_Loan_Amount".Translate(), "HD_Loan_SthalerValue".Translate(contract.Account.ApprovedAmount));
-                y = Written(x, y, w, "HD_Loan_Days".Translate(), "HD_Loan_DaysValue".Translate(contract.Account.DurationDays));
+                y = Written(x, y, w, "HD_Loan_AmountSigned".Translate(), "HD_Loan_SthalerValue".Translate(contract.Account.ApprovedAmount));
+                y = Written(x, y, w, "HD_Loan_DaysSigned".Translate(), "HD_Loan_DaysValue".Translate(contract.Account.DurationDays));
             }
             y += 14f;
 
-            int principal = contract?.Account.ApprovedAmount ?? amount;
-            float reserved = LoanRules.CreditFor(principal);
-            y = Heading(x, y, w, "HD_Loan_CollateralTitle".Translate());
-            var collateral = new List<(string, string)>
+            string daily = (terms.dailyInterest * 100f).ToString("0.##"), overdue = (terms.overdueDailyInterest * 100f).ToString("0.##");
+            y = Heading(x, y, w, "HD_Loan_CreditTitle".Translate());
+            var credit = new List<(string, string)>
             {
                 ("HD_Loan_RowDiplomatic".Translate(), (lender?.PlayerGoodwill ?? 0).ToString()),
                 ("HD_Loan_RowFinancial".Translate(), financial.ToString("0.##")),
-                ("HD_Loan_RowRequirement".Translate(), "HD_Loan_RequirementValue".Translate(LoanRules.RequiredCombinedGoodwill)),
-                ("HD_Loan_RowReserved".Translate(), reserved.ToString("0.##")),
+                ("HD_Loan_RowRequirement".Translate(), "HD_Loan_RequirementValue".Translate(terms.requiredCombinedGoodwill)),
+                ("HD_Loan_RowLimit".Translate(), "HD_Loan_LimitValue".Translate(limit, terms.baseCredit, terms.creditPerFinancialGoodwill.ToString("0.##"))),
+                ("HD_Loan_RowRate".Translate(), "HD_Loan_RateValue".Translate(daily, overdue)),
             };
-            if (contract == null) collateral.Add(("HD_Loan_RowAfter".Translate(), (financial - reserved).ToString("0.##")));
-            y = Table(x, y, w, collateral) + 22f;
+            if (contract == null)
+            {
+                int interest = LoanRules.InterestAtTerm(terms, amount, days);
+                credit.Add(("HD_Loan_RowInterestAtTerm".Translate(), "HD_Loan_SthalerValue".Translate(interest)));
+                credit.Add(("HD_Loan_RowTotalAtTerm".Translate(), "HD_Loan_SthalerValue".Translate(amount + interest)));
+            }
+            y = Table(x, y, w, credit) + 22f;
 
-            string terms = "HD_Loan_Terms".Translate(terminal.TransmissionCostLabel);
-            y = Paragraph(x, y, w, terms) + 18f;
+            y = Paragraph(x, y, w, "HD_Loan_Terms".Translate(terminal.TransmissionCostLabel, daily, overdue,
+                terms.collectionIntervalDays, terms.shortfallGoodwillPenalty)) + 18f;
 
             if (contract != null)
             {
@@ -153,8 +160,11 @@ namespace Helodrace.Economy
                 y = Table(x, y, w, new List<(string, string)>
                 {
                     ("HD_Loan_RowDelivered".Translate(), "HD_Loan_SthalerValue".Translate(account.Disbursed)),
-                    ("HD_Loan_RowRepaid".Translate(), "HD_Loan_SthalerValue".Translate(account.Repaid)),
-                    ("HD_Loan_RowOutstanding".Translate(), "HD_Loan_SthalerValue".Translate(account.Outstanding)),
+                    ("HD_Loan_RowRepaid".Translate(), "HD_Loan_PaidValue".Translate(account.Repaid, account.InterestPaid)),
+                    ("HD_Loan_RowOutstanding".Translate(), "HD_Loan_SthalerValue".Translate(account.Principal)),
+                    ("HD_Loan_RowInterest".Translate(), "HD_Loan_InterestValue".Translate(account.InterestAt(now, terms).ToString("0.##"))),
+                    ("HD_Loan_RowOwed".Translate(), "HD_Loan_SthalerValue".Translate(account.OwedAt(now, terms))),
+                    ("HD_Loan_RowDue".Translate(), account.DueTick < 0 ? "HD_Loan_DueBlank".Translate().ToString() : DateAt(account.DueTick)),
                     ("HD_Loan_RowStatus".Translate(), StatusText(account, now)),
                 }) + 22f;
             }
@@ -214,6 +224,11 @@ namespace Helodrace.Economy
         private float RepaymentSlip(float x, float y, float w, Faction lender, GameComponent_Loans loans)
         {
             LoanAccount account = contract.Account;
+            int now = Find.TickManager.TicksGame;
+            LoanTermsDef terms = LoanRules.Terms;
+            int owed = account.OwedAt(now, terms);
+            double interestNow = account.InterestAt(now, terms);
+            int interestDue = interestNow <= 1e-6 ? 0 : (int)System.Math.Ceiling(interestNow - 1e-6);
             Dashed(x - 20f, y, w + 40f, Faded);
             y += 16f;
             Text.Font = GameFont.Medium;
@@ -221,19 +236,22 @@ namespace Helodrace.Economy
             y += 38f;
             Text.Font = GameFont.Tiny;
             Label(new Rect(x, y, w, 18f), "HD_Loan_SlipReference".Translate(contract.ContractId.Substring(0, 8).ToUpperInvariant(),
-                account.Outstanding), Faded, TextAnchor.UpperCenter);
+                owed), Faded, TextAnchor.UpperCenter);
             y += 26f;
             Text.Font = GameFont.Small;
             y = Paragraph(x, y, w, "HD_Loan_RepaymentTerms".Translate()) + 14f;
-            if (repayment <= 0 || repayment > account.Outstanding)
+            if (repayment <= 0 || repayment > owed)
             {
-                repayment = account.Outstanding;
+                repayment = owed;
                 repaymentBuffer = repayment.ToString();
             }
-            y = FillIn(x, y, w, "HD_Loan_Repayment".Translate(), "HD_Loan_UnitSthaler".Translate(), ref repayment, ref repaymentBuffer, 1, account.Outstanding);
+            y = FillIn(x, y, w, "HD_Loan_Repayment".Translate(), "HD_Loan_UnitSthaler".Translate(), ref repayment, ref repaymentBuffer, 1, owed);
+            int toInterest = Mathf.Min(repayment, interestDue);
             y = Table(x, y + 4f, w, new List<(string, string)>
             {
-                ("HD_Loan_RowRestored".Translate(), "HD_Loan_RestoreValue".Translate(LoanRules.CreditFor(repayment).ToString("0.##"))),
+                ("HD_Loan_RowToInterest".Translate(), "HD_Loan_SthalerValue".Translate(toInterest)),
+                ("HD_Loan_RowToPrincipal".Translate(), "HD_Loan_SthalerValue".Translate(repayment - toInterest)),
+                ("HD_Loan_RowEarned".Translate(), "HD_Loan_EarnedValue".Translate(LoanRules.CreditFor(toInterest).ToString("0.##"))),
             }) + 18f;
             string failure = terminal.TransmissionFailure(lender, true);
             Rect button = new Rect(x + w * 0.5f, y, w * 0.5f, 40f);

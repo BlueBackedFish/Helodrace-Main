@@ -300,9 +300,8 @@
           <lowFinancialGoodwill>30</lowFinancialGoodwill>
           <highFinancialGoodwill>30</highFinancialGoodwill>
         </li>
-        <!-- 1200 Sthaler owed to LOW, due in one year (60 days). The money was spent on panels
-             in HIGH before the start, so only the debt arrives. Its 60 collateral exceeds the
-             30 financial goodwill, so LOW financial goodwill starts at 0. -->
+        <!-- 1200 Sthaler owed to LOW, due in one year (60 days), with interest from the start.
+             The money was spent on panels in HIGH before the start, so only the debt arrives. -->
         <li Class="Helodrace.Economy.ScenPart_StartingLoan">
           <def>HD_StartingLoan</def>
           <lender>HD_HelodCivilLowFaction</lender>

@@ -7,6 +7,7 @@ using Verse.AI.Group;
 namespace Verse
 {
     public interface IExposable { void ExposeData(); }
+    public class Def { public string defName, label; }
     public enum LoadSaveMode { Saving, LoadingVars, PostLoadInit }
     public struct IntVec3 { }
     public sealed class MapPawns { public readonly List<Pawn> AllPawnsSpawned = new List<Pawn>(); }

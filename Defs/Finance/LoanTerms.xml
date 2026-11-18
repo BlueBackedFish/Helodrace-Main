@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- National Industrial Credit Corporation loan terms. A new colony can borrow the
+       base credit at once; each financial goodwill point widens it by 20 Sthaler.
+       Interest is simple and accrues on unpaid principal from delivery. -->
+  <Helodrace.Economy.LoanTermsDef>
+    <defName>HD_LoanTerms</defName>
+    <label>loan terms</label>
+    <requiredCombinedGoodwill>0</requiredCombinedGoodwill>
+    <baseCredit>400</baseCredit>
+    <creditPerFinancialGoodwill>20</creditPerFinancialGoodwill>
+    <maximumAmount>2400</maximumAmount>
+    <minimumDays>1</minimumDays>
+    <maximumDays>60</maximumDays>
+    <dailyInterest>0.005</dailyInterest>
+    <overdueDailyInterest>0.02</overdueDailyInterest>
+    <collectionIntervalDays>3</collectionIntervalDays>
+    <shortfallGoodwillPenalty>10</shortfallGoodwillPenalty>
+  </Helodrace.Economy.LoanTermsDef>
+</Defs>

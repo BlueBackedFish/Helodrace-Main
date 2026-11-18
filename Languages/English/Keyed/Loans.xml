@@ -2,29 +2,34 @@
 <LanguageData>
   <HD_Loan_Open>Loan agreement and repayment</HD_Loan_Open>
   <HD_Loan_Title>Sthaler loan agreement</HD_Loan_Title>
-  <HD_Loan_Amount>Article 1. Principal (Sthaler)</HD_Loan_Amount>
-  <HD_Loan_Days>Article 2. Repayment term (1–60 days)</HD_Loan_Days>
-  <HD_Loan_Terms>Article 3. Delivery and repayment\nThis loan carries no interest. Sending the agreement requires {0} and deducts one financial goodwill per 20 Sthaler. A loan cannot reduce financial goodwill below zero.\n\nA financial caravan arrives in approximately 1–2 days and puts the cash on the ground. The repayment term begins when delivery is completed. Financial goodwill reserved for undelivered funds is returned. Only one open loan per faction is allowed.\n\nArticle 4. Overdue loans\nNo late interest is charged. The first default records the outstanding principal in the loss ledger and additionally deducts 30 diplomatic goodwill and 50% of the financial goodwill used by this loan agreement. Partial repayments and the current balance do not change this penalty basis. It applies once per default and is not restored by principal repayment. New loans are unavailable until overdue principal is repaid.</HD_Loan_Terms>
+  <HD_Loan_Amount>Article 1. Principal (up to {0} Sthaler)</HD_Loan_Amount>
+  <HD_Loan_Days>Article 2. Repayment term ({0}–{1} days)</HD_Loan_Days>
+  <HD_Loan_AmountSigned>Article 1. Principal</HD_Loan_AmountSigned>
+  <HD_Loan_DaysSigned>Article 2. Repayment term</HD_Loan_DaysSigned>
+  <HD_Loan_Terms>Article 3. Delivery and interest\nSending the agreement requires {0}. A financial caravan arrives in approximately 1–2 days and puts the cash on the ground. The repayment term begins when delivery is completed. Only one open loan per faction is allowed.\n\nSimple interest of {1}% per day accrues on the unpaid principal from delivery until the due date. Interest paid is the Lender's fee and earns one financial goodwill per 20 Sthaler, like any paid service.\n\nArticle 4. Overdue loans\nFrom the due date, interest rises to {2}% per day. The first default records the amount owed in the loss ledger and deducts 30 diplomatic goodwill and financial goodwill equal to half of one point per 20 Sthaler delivered. Every {3} days while the loan is overdue, collectors visit the delivery settlement and take any Sthaler they find there toward the debt. If the debt remains, a further {4} diplomatic goodwill is deducted. New loans are unavailable until the overdue debt is repaid.</HD_Loan_Terms>
   <HD_Loan_Sign>Sign agreement and request cash delivery</HD_Loan_Sign>
-  <HD_Loan_RepaymentTerms>Article 5. Repayment\nOpen this agreement through a telegraph or radio and specify a repayment amount. Accessible Sthaler cash can be used for partial or full repayment.\n\nEach 20 Sthaler repaid restores one financial goodwill deducted for the loan. Repayments do not also earn paid-service goodwill. Early and overdue repayment are both accepted. Repaying principal does not restore the additional default penalties.</HD_Loan_RepaymentTerms>
+  <HD_Loan_RepaymentTerms>Article 5. Repayment\nOpen this agreement through a telegraph or radio and specify a repayment amount. Accessible Sthaler cash can be used for partial or full repayment, before or after the due date. Each payment settles accrued interest first and then principal; interest stops on repaid principal. Repayment does not restore default penalties.</HD_Loan_RepaymentTerms>
   <HD_Loan_Repayment>Repayment amount (Sthaler)</HD_Loan_Repayment>
-  <HD_Loan_Repay>Repay principal</HD_Loan_Repay>
+  <HD_Loan_Repay>Make repayment</HD_Loan_Repay>
   <HD_Loan_Pending>Awaiting cash delivery</HD_Loan_Pending>
-  <HD_Loan_Cancelled>Delivery cancelled / reserved goodwill returned</HD_Loan_Cancelled>
+  <HD_Loan_Cancelled>Delivery cancelled</HD_Loan_Cancelled>
   <HD_Loan_PaidOff>Repaid in full</HD_Loan_PaidOff>
-  <HD_Loan_OverdueStatus>Overdue / new loans restricted</HD_Loan_OverdueStatus>
+  <HD_Loan_OverdueStatus>Overdue / penalty interest and collection / new loans restricted</HD_Loan_OverdueStatus>
   <HD_Loan_DueIn>Repayment due in {0}</HD_Loan_DueIn>
   <HD_Loan_NeedsCombined>Diplomatic and financial goodwill must total at least {0} to apply for a loan.</HD_Loan_NeedsCombined>
-  <HD_Loan_InvalidTerms>Check the amount and term. Terms must be 1–{0} days. Each 20 Sthaler requires one financial goodwill. Current financial goodwill: {1}. Loans cannot reduce this balance below zero.</HD_Loan_InvalidTerms>
-  <HD_Loan_AlreadyOpen>An agreement with this faction is already open. Complete cash delivery and repay the principal first.</HD_Loan_AlreadyOpen>
+  <HD_Loan_InvalidTerms>Check the amount and term. Terms must be {0}–{1} days, and the principal cannot exceed the current credit limit of {2} Sthaler.</HD_Loan_InvalidTerms>
+  <HD_Loan_AlreadyOpen>An agreement with this faction is already open. Complete cash delivery and repay it first.</HD_Loan_AlreadyOpen>
   <HD_Loan_OverdueBlock>An overdue loan must be repaid in full before any new loan can be taken.</HD_Loan_OverdueBlock>
-  <HD_Loan_InvalidRepayment>The agreement cannot accept this payment, or the amount exceeds the outstanding principal.</HD_Loan_InvalidRepayment>
-  <HD_Loan_Signed>Signed a loan for {0} Sthaler, due {1} days after delivery. Deducted {2} financial goodwill. A financial caravan will arrive in approximately 1–2 days.</HD_Loan_Signed>
-  <HD_Loan_Delivered>The financial caravan has placed {0} Sthaler on the ground. Repayment is due in {1} days from now. Financial goodwill returned for undelivered funds: {2}.</HD_Loan_Delivered>
-  <HD_Loan_DeliveryCancelled>Loan cash delivery was cancelled. Returned {2} financial goodwill reserved for undelivered funds.</HD_Loan_DeliveryCancelled>
-  <HD_Loan_Repaid>Repaid {0} Sthaler and restored {1} financial goodwill. Outstanding principal: {2}.</HD_Loan_Repaid>
+  <HD_Loan_InvalidRepayment>The agreement cannot accept this payment, or the amount exceeds the total owed.</HD_Loan_InvalidRepayment>
+  <HD_Loan_Signed>Signed a loan for {0} Sthaler, due {1} days after delivery. Interest at the due date: {2} Sthaler. A financial caravan will arrive in approximately 1–2 days.</HD_Loan_Signed>
+  <HD_Loan_Delivered>The financial caravan has placed {0} Sthaler on the ground. Repayment is due in {1} days from now, and interest accrues from today.</HD_Loan_Delivered>
+  <HD_Loan_DeliveryCancelled>Loan cash delivery was cancelled. Nothing is owed for the undelivered amount.</HD_Loan_DeliveryCancelled>
+  <HD_Loan_Repaid>Repaid {0} Sthaler: {1} toward interest and {2} toward principal. Still owed: {3} Sthaler.</HD_Loan_Repaid>
   <HD_Loan_OverdueTitle>Loan repayment overdue</HD_Loan_OverdueTitle>
-  <HD_Loan_Overdue>The loan from {0} is overdue, with {1} Sthaler outstanding. Repay it through the National Industrial Credit Corporation loan agreement on a telegraph or radio. This default was recorded in the loss ledger and additionally deducted 30 diplomatic goodwill and 50% of the financial goodwill used by this loan agreement. New loans remain unavailable until overdue principal is repaid.</HD_Loan_Overdue>
+  <HD_Loan_Overdue>The loan from {0} is overdue, with {1} Sthaler owed. Repay it through the National Industrial Credit Corporation loan agreement on a telegraph or radio.\n\nThis default was recorded in the loss ledger and deducted 30 diplomatic goodwill and part of the financial goodwill. Interest now accrues at {2}% per day, and collectors will visit every {3} days to take the Sthaler kept at the settlement. New loans remain unavailable until the debt is repaid.</HD_Loan_Overdue>
+  <HD_Loan_CollectionTitle>Debt collectors</HD_Loan_CollectionTitle>
+  <HD_Loan_CollectionShort>Collectors from {0} took {1} Sthaler from the settlement toward the overdue loan. {2} Sthaler is still owed, and the shortfall cost {3} diplomatic goodwill. They will return in {4} days.</HD_Loan_CollectionShort>
+  <HD_Loan_CollectionSettled>Collectors from {0} took {1} Sthaler from the settlement and closed the overdue loan.</HD_Loan_CollectionSettled>
   <HD_Loan_FormNumber>Form NICC-L01</HD_Loan_FormNumber>
   <HD_Loan_Number>Agreement no. {0}</HD_Loan_Number>
   <HD_Loan_NumberBlank>Agreement no. assigned at signing</HD_Loan_NumberBlank>
@@ -37,17 +42,27 @@
   <HD_Loan_UnitDays>days</HD_Loan_UnitDays>
   <HD_Loan_SthalerValue>{0} Sthaler</HD_Loan_SthalerValue>
   <HD_Loan_DaysValue>{0} days from delivery</HD_Loan_DaysValue>
-  <HD_Loan_CollateralTitle>Schedule. Goodwill collateral</HD_Loan_CollateralTitle>
+  <HD_Loan_CreditTitle>Schedule. Credit and interest</HD_Loan_CreditTitle>
   <HD_Loan_RowDiplomatic>Diplomatic goodwill</HD_Loan_RowDiplomatic>
   <HD_Loan_RowFinancial>Financial goodwill</HD_Loan_RowFinancial>
   <HD_Loan_RowRequirement>Required to apply</HD_Loan_RowRequirement>
   <HD_Loan_RequirementValue>Combined total of {0} or more</HD_Loan_RequirementValue>
-  <HD_Loan_RowReserved>Financial goodwill reserved</HD_Loan_RowReserved>
-  <HD_Loan_RowAfter>Financial goodwill after signing</HD_Loan_RowAfter>
+  <HD_Loan_RowLimit>Credit limit</HD_Loan_RowLimit>
+  <HD_Loan_LimitValue>{0} Sthaler (base {1}, plus {2} per financial goodwill)</HD_Loan_LimitValue>
+  <HD_Loan_RowRate>Interest</HD_Loan_RowRate>
+  <HD_Loan_RateValue>{0}% per day / {1}% per day when overdue</HD_Loan_RateValue>
+  <HD_Loan_RowInterestAtTerm>Interest at the due date</HD_Loan_RowInterestAtTerm>
+  <HD_Loan_RowTotalAtTerm>Total to repay at the due date</HD_Loan_RowTotalAtTerm>
   <HD_Loan_StatementTitle>Account statement</HD_Loan_StatementTitle>
   <HD_Loan_RowDelivered>Delivered</HD_Loan_RowDelivered>
   <HD_Loan_RowRepaid>Repaid</HD_Loan_RowRepaid>
+  <HD_Loan_PaidValue>{0} Sthaler principal / {1} Sthaler interest</HD_Loan_PaidValue>
   <HD_Loan_RowOutstanding>Outstanding principal</HD_Loan_RowOutstanding>
+  <HD_Loan_RowInterest>Interest accrued</HD_Loan_RowInterest>
+  <HD_Loan_InterestValue>{0} Sthaler</HD_Loan_InterestValue>
+  <HD_Loan_RowOwed>Total owed now</HD_Loan_RowOwed>
+  <HD_Loan_RowDue>Due date</HD_Loan_RowDue>
+  <HD_Loan_DueBlank>Set at delivery</HD_Loan_DueBlank>
   <HD_Loan_RowStatus>Status</HD_Loan_RowStatus>
   <HD_Loan_Rejected>This agreement cannot be signed: {0}</HD_Loan_Rejected>
   <HD_Loan_SignLender>FOR THE LENDER</HD_Loan_SignLender>
@@ -61,7 +76,9 @@
   <HD_Loan_StampPaid>PAID IN FULL</HD_Loan_StampPaid>
   <HD_Loan_StampCancelled>CANCELLED</HD_Loan_StampCancelled>
   <HD_Loan_SlipTitle>Repayment slip</HD_Loan_SlipTitle>
-  <HD_Loan_SlipReference>Agreement no. {0} / outstanding principal {1} Sthaler</HD_Loan_SlipReference>
-  <HD_Loan_RowRestored>Financial goodwill restored</HD_Loan_RowRestored>
-  <HD_Loan_RestoreValue>{0} (maximum balance 100)</HD_Loan_RestoreValue>
+  <HD_Loan_SlipReference>Agreement no. {0} / total owed {1} Sthaler</HD_Loan_SlipReference>
+  <HD_Loan_RowToInterest>Applied to interest</HD_Loan_RowToInterest>
+  <HD_Loan_RowToPrincipal>Applied to principal</HD_Loan_RowToPrincipal>
+  <HD_Loan_RowEarned>Financial goodwill earned</HD_Loan_RowEarned>
+  <HD_Loan_EarnedValue>{0} (maximum balance 100)</HD_Loan_EarnedValue>
 </LanguageData>

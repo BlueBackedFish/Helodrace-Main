@@ -6,16 +6,17 @@ using Verse;
 namespace Helodrace.Economy;
 
 // The colony starts owing a Helod lender for money spent before landing: only the
-// debt arrives. The contract is funded from the first tick, so its due date counts
-// from the game start.
+// debt arrives. The contract is funded from the first tick, so its due date and
+// interest count from the game start.
 public sealed class ScenPart_StartingLoan : ScenPart
 {
     public FactionDef lender;
     public int amount = 1000;
-    public int days = LoanRules.MaximumDays;
+    public int days = 60;
 
     public override string Summary(Scenario scen)
-        => "HD_StartingLoan_Summary".Translate(ScenPart_HelodStartingRelations.FactionName(lender), amount, days, LoanRules.CreditFor(amount).ToString("0.##"));
+        => "HD_StartingLoan_Summary".Translate(ScenPart_HelodStartingRelations.FactionName(lender), amount, days,
+            (LoanRules.Terms.dailyInterest * 100f).ToString("0.##"), LoanRules.InterestAtTerm(LoanRules.Terms, amount, days));
 
     public override void PostGameStart()
     {
@@ -31,8 +32,9 @@ public sealed class ScenPart_StartingLoan : ScenPart
     {
         foreach (string error in base.ConfigErrors()) yield return error;
         if (lender == null || !FinancialFactionPolicy.Includes(lender.defName)) yield return "lender is not a Helod financial faction";
-        if (amount <= 0 || amount > LoanRules.MaximumAmount) yield return "amount is outside the loan limits";
-        if (days < LoanRules.MinimumDays || days > LoanRules.MaximumDays) yield return "days is outside the loan limits";
+        LoanTermsDef terms = LoanRules.Terms;
+        if (amount <= 0 || amount > terms.maximumAmount) yield return "amount is outside the loan limits";
+        if (days < terms.minimumDays || days > terms.maximumDays) yield return "days is outside the loan limits";
     }
 
     public override void ExposeData()
@@ -40,6 +42,6 @@ public sealed class ScenPart_StartingLoan : ScenPart
         base.ExposeData();
         Scribe_Defs.Look(ref lender, "lender");
         Scribe_Values.Look(ref amount, "amount", 1000);
-        Scribe_Values.Look(ref days, "days", LoanRules.MaximumDays);
+        Scribe_Values.Look(ref days, "days", 60);
     }
 }

@@ -65,32 +65,33 @@ internal static partial class Program
             && negative.PlayerGoodwill == 5 && financial.Get(negative) == -100f,
             "Fixed forward-base penalties apply to negative balances while respecting the financial floor");
         Check(ContractArrears.LoanFinancialCharge(0.05f) == 0.03f,
-            "Half of a one-note loan's collateral rounds consistently to two decimal places");
+            "Half of a one-note loan's credit equivalent rounds consistently to two decimal places");
 
         // A repayment after the deadline but before the next 250-tick sweep is still overdue.
         var s = LoanSettlement();
         Check(s.loans.TryBorrow(s.actor, s.terminal, 400, 1, out _), "Repayment-boundary fixture signs a loan");
         var loan = s.loans.OpenContract(s.lender);
-        loan.Account.TryDisburse(400); loan.Account.FinishDelivery(Find.TickManager.TicksGame); Notes(s.map, 400);
+        loan.Account.TryDisburse(400); loan.Account.FinishDelivery(Find.TickManager.TicksGame); Notes(s.map, 410);
         Find.TickManager.TicksGame = loan.Account.DueTick + 1;
-        Check(s.loans.TryRepay(s.actor, s.terminal, loan, 400, out _) && loan.Account.Closed,
-            "Immediate overdue repayment can still close the loan");
-        Check(s.lender.PlayerGoodwill == 0 && s.ledger.Get(s.lender) == 30f
-            && GameComponent_CaravanLosses.Current.Total(s.lender, CaravanLossKind.LoanOverdue) == 2000d,
+        int owed = loan.Account.OwedAt(Find.TickManager.TicksGame, LoanRules.Terms);
+        Check(owed == 403 && s.loans.TryRepay(s.actor, s.terminal, loan, owed, out _) && loan.Account.Closed,
+            "Immediate overdue repayment of principal and interest can still close the loan");
+        Check(s.lender.PlayerGoodwill == 0 && s.ledger.Get(s.lender).ToString("0.##") == "30.15"
+            && GameComponent_CaravanLosses.Current.Total(s.lender, CaravanLossKind.LoanOverdue) == 2015d,
             "Repayment cannot bypass first-default recording or penalties between scheduler ticks");
 
         s = LoanSettlement();
         Check(s.loans.TryBorrow(s.actor, s.terminal, 800, 1, out _), "Partial-delivery fixture signs a loan");
         loan = s.loans.OpenContract(s.lender);
         loan.Account.TryDisburse(200);
-        s.ledger.Adjust(s.lender, loan.Account.FinishDelivery(Find.TickManager.TicksGame));
+        loan.Account.FinishDelivery(Find.TickManager.TicksGame);
         Notes(s.map, 200);
         Check(s.loans.TryRepay(s.actor, s.terminal, loan, 50, out _), "Partial delivery can be partly repaid before default");
         Find.TickManager.TicksGame = loan.Account.DueTick;
         s.loans.GameComponentTick();
         var partialEntry = GameComponent_CaravanLosses.Current.Entries(s.lender).Single();
-        Check(partialEntry.Count == 150 && partialEntry.FinancialPenalty == 5f && s.ledger.Get(s.lender) == 27.5f,
-            "Loan penalties use only the collateral actually used by the funded principal, excluding undelivered refunds and ignoring repayments");
+        Check(partialEntry.Count == 151 && partialEntry.FinancialPenalty == 5f && s.ledger.Get(s.lender) == 35f,
+            "Loan penalties use the delivered principal only, ignoring undelivered funds and repayments");
         Current.Game = null;
     }
 }
