@@ -47,15 +47,18 @@ namespace Helodrace
         public static bool AvailablePatient(Pawn pawn, Map map) => Eligible(pawn, map)
             && !map.listerThings.AllThings.OfType<HelodSupportHelicopter>().Any(h => h.ReservesPatient(pawn));
 
-        public static void Request(Map map, HelodForwardBase source, Pawn caller, HelodForwardBaseService service)
-        {
-            if (service == HelodForwardBaseService.HelicopterMedevac)
-                Find.WindowStack.Add(new Dialog_HelodMedevac(map, patients => TargetDZ(map, source, caller, service, patients)));
-            else TargetDZ(map, source, caller, service, new List<Pawn>());
-        }
+        // MEDEVAC takes the worst casualties first: downed, then those whose
+        // MIST card is ready, then anyone with wounds needing tending.
+        public static List<Pawn> MedevacPatients(Map map) => map.mapPawns.AllPawnsSpawned
+            .Where(p => AvailablePatient(p, map) && (p.Downed || Tactical.TcccUtility.MistReady(p)
+                || p.health.HasHediffsNeedingTend()))
+            .OrderByDescending(p => p.Downed)
+            .ThenByDescending(p => Tactical.TcccUtility.MistReady(p))
+            .ThenByDescending(p => p.health.hediffSet.BleedRateTotal)
+            .Take(3).ToList();
 
-        private static void TargetDZ(Map map, HelodForwardBase source, Pawn caller,
-            HelodForwardBaseService service, List<Pawn> patients)
+        public static void Request(Map map, HelodForwardBase source, Pawn caller,
+            CompTelegraphTable station, HelodForwardBaseService service, List<Pawn> patients)
         {
             Messages.Message("HD_Heli_SelectDZ".Translate(), MessageTypeDefOf.NeutralEvent);
             Find.Targeter.BeginTargeting(new TargetingParameters
@@ -64,8 +67,15 @@ namespace Helodrace
                 validator = t => ValidDZ(map, t.Cell)
             }, target =>
             {
-                if (Find.CurrentMap != map || caller == null || caller.Map != map || source == null
-                    || source.Destroyed || !source.HasService(service) || SCR300RadioUtility.IsBlackout(map)
+                string stationFailure = station?.TransmissionFailure(source?.Faction);
+                if (stationFailure != null)
+                {
+                    Messages.Message(stationFailure, MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                if (Find.CurrentMap != map
+                    || (caller != null && (caller.Map != map || SCR300RadioUtility.IsBlackout(map)))
+                    || source == null || source.Destroyed || !source.HasService(service)
                     || !source.HasServiceCapacity(service) || source.Tile < 0 || map.Tile < 0
                     || !ValidDZ(map, target.Cell)
                     || Find.WorldGrid.ApproxDistanceInTiles(source.Tile, map.Tile) > HelodForwardBaseServiceUtility.SupportRange(service)
@@ -89,6 +99,7 @@ namespace Helodrace
                     Messages.Message(reason, MessageTypeDefOf.RejectInput);
                     return;
                 }
+                station?.TryTransmit();
                 GenSpawn.Spawn(aircraft, target.Cell, map);
             }, null, () =>
             {
@@ -96,50 +107,6 @@ namespace Helodrace
                     GenDraw.DrawFieldEdges(LandingRect(UI.MouseCell()).Where(c => c.InBounds(map)).ToList(),
                         ValidDZ(map, UI.MouseCell()) ? Color.green : Color.red);
             });
-        }
-    }
-
-    public sealed class Dialog_HelodMedevac : Window
-    {
-        private readonly Map map;
-        private readonly Action<List<Pawn>> accept;
-        private readonly List<Pawn> selected = new List<Pawn>();
-        private Vector2 scroll;
-        public override UnityEngine.Vector2 InitialSize => new UnityEngine.Vector2(520f, 550f);
-        public Dialog_HelodMedevac(Map map, Action<List<Pawn>> accept)
-        {
-            this.map = map; this.accept = accept;
-            forcePause = true; doCloseX = true; closeOnClickedOutside = true; absorbInputAroundWindow = true;
-        }
-        public override void DoWindowContents(UnityEngine.Rect gameRect)
-        {
-            Rect rect = gameRect.ToNative();
-            Widgets.Label(new Rect(0, 0, rect.width, 55).ToGame(), "HD_Heli_SelectPatients".Translate(selected.Count));
-            var pawns = map.mapPawns.AllPawnsSpawned.Where(p => HelodHelicopterSupport.AvailablePatient(p, map)).ToList();
-            selected.RemoveAll(p => !pawns.Contains(p));
-            Rect list = new Rect(0, 60, rect.width, rect.height - 115);
-            UnityEngine.Vector2 gameScroll = scroll.ToGame();
-            Widgets.BeginScrollView(list.ToGame(), ref gameScroll,
-                new Rect(0, 0, list.width - 18, pawns.Count * 34).ToGame());
-            scroll = gameScroll.ToNative();
-            for (int i = 0; i < pawns.Count; i++)
-            {
-                Pawn pawn = pawns[i];
-                bool value = selected.Contains(pawn), previous = value;
-                Widgets.CheckboxLabeled(new Rect(0, i * 34, list.width - 22, 30).ToGame(), pawn.LabelShortCap
-                    + (Tactical.TcccUtility.MistReady(pawn) ? " (MIST)" : ""), ref value);
-                if (Tactical.TcccUtility.MistReady(pawn))
-                    TooltipHandler.TipRegion(new Rect(0, i * 34, list.width - 22, 30).ToGame(),
-                        Tactical.TcccUtility.Effect(pawn, "HD_TCCC_Mist").report);
-                if (value && !previous && selected.Count < 3) selected.Add(pawn);
-                if (!value) selected.Remove(pawn);
-            }
-            Widgets.EndScrollView();
-            if (Widgets.ButtonText(new Rect(0, rect.height - 42, rect.width, 38).ToGame(), "HD_Heli_ChooseDZ".Translate())
-                && selected.Count > 0)
-            {
-                Close(); accept(new List<Pawn>(selected));
-            }
         }
     }
 

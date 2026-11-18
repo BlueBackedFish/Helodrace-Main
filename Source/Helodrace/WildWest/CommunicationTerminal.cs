@@ -20,6 +20,7 @@ namespace Helodrace
     public class CompTelegraphTable : ThingComp
     {
         private const string UseJobDefName = "HD_UseTelegraphTable";
+        private SupportRequest lastSupportRequest;
 
         private CompRefuelable Refuelable => parent.TryGetComp<CompRefuelable>();
 
@@ -57,6 +58,31 @@ namespace Helodrace
             if (!allowHostileTrade && target?.HostileTo(Faction.OfPlayer) == true)
                 return "HD_Company_HostileServiceUnavailable".Translate();
             return target != Provider ? (IsWireless ? "HD_Radio_WrongProvider" : "HD_Telegraph_WrongProvider").Translate().ToString() : null;
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            Scribe_Deep.Look(ref lastSupportRequest, "lastSupportRequest");
+        }
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            foreach (Gizmo gizmo in base.CompGetGizmosExtra())
+            {
+                yield return gizmo;
+            }
+
+            if (parent.Faction != Faction.OfPlayer)
+            {
+                yield break;
+            }
+
+            foreach (Gizmo gizmo in SupportRadioMenu.Gizmos(new SupportRadioSource(this),
+                parent.def.uiIcon, lastSupportRequest, request => lastSupportRequest = request))
+            {
+                yield return gizmo;
+            }
         }
 
         public override string CompInspectStringExtra()

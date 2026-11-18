@@ -24,7 +24,7 @@ IDIQ 계약과 IDIQ 서비스 지시 방식은 제거되었다.
 | `Source/Helodrace/WildWest/SniperSupport.cs` | 저격지원 호출 및 실행 시점 처리 |
 | `Source/Helodrace/WildWest/CasSupport.cs` | CAS 호출 및 탄약·비행시간 처리 |
 | `Source/Helodrace/WildWest/MortarSupport.cs` | 박격포·105mm·155mm 포병지원 처리 |
-| `Source/Helodrace/GreatWar/CompSCR300.cs` | SCR-300을 통한 계약 서비스 요청 |
+| `Source/Helodrace/WildWest/SupportRadio.cs` | SCR-300·무전기·전신기 공용 지원 요청 메뉴와 마지막 요청 반복 (`ForwardBase_Support_Radio.md`) |
 
 ## 3. 계약 생성 흐름
 

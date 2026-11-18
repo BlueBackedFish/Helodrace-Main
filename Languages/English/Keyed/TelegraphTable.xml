@@ -8,16 +8,11 @@
   <HD_TelegraphTable_PrimaryCellsStored>Primary cells: {0}/{1}</HD_TelegraphTable_PrimaryCellsStored>
   <HD_TelegraphTable_Window_Title>Telegraph table</HD_TelegraphTable_Window_Title>
   <HD_TelegraphTable_Operator>Operator: {0}</HD_TelegraphTable_Operator>
-  <HD_TelegraphTable_Military_RequestSupport>Request support</HD_TelegraphTable_Military_RequestSupport>
-  <HD_SniperSupport_ControlTitle>Sniper support control</HD_SniperSupport_ControlTitle>
   <HD_SniperSupport_SetupDesc>Select a map edge and request support for {0} in-game hours with {1} actions. Each target request fires one shot.</HD_SniperSupport_SetupDesc>
   <HD_SniperSupport_Direction_North>North</HD_SniperSupport_Direction_North>
   <HD_SniperSupport_Direction_East>East</HD_SniperSupport_Direction_East>
   <HD_SniperSupport_Direction_South>South</HD_SniperSupport_Direction_South>
   <HD_SniperSupport_Direction_West>West</HD_SniperSupport_Direction_West>
-  <HD_SniperSupport_NotRequested>Support has not been requested.</HD_SniperSupport_NotRequested>
-  <HD_SniperSupport_Status>Direction: {0}\nTime remaining: {1} | Actions remaining: {2} / {3}</HD_SniperSupport_Status>
-  <HD_SniperSupport_Request>Request sniper support</HD_SniperSupport_Request>
   <HD_SniperSupport_Ready>Sniper support is ready on the {0} map edge.</HD_SniperSupport_Ready>
   <HD_SniperSupport_NotReady>Request active sniper support with actions remaining first. Only one shot can be pending per team.</HD_SniperSupport_NotReady>
   <HD_SniperSupport_Busy>The sniper is handling a request. The direction stays fixed until support ends.</HD_SniperSupport_Busy>
@@ -30,31 +25,10 @@
   <HD_SniperSupport_InvalidTarget>Select an enemy visible from the chosen map edge.</HD_SniperSupport_InvalidTarget>
   <HD_SniperSupport_Called>Sniper support is aiming.</HD_SniperSupport_Called>
   <HD_SniperSupport_LostTarget>Sniper support lost the target.</HD_SniperSupport_LostTarget>
-  <HD_TelegraphTable_Support_Title>Forward-base support request</HD_TelegraphTable_Support_Title>
-  <HD_TelegraphTable_Support_Base>1. Select forward base</HD_TelegraphTable_Support_Base>
-  <HD_TelegraphTable_Support_TargetMap>2. Select settlement or encounter map</HD_TelegraphTable_Support_TargetMap>
-  <HD_TelegraphTable_Support_Settlement>Settlement</HD_TelegraphTable_Support_Settlement>
-  <HD_TelegraphTable_Support_Encounter>Encounter</HD_TelegraphTable_Support_Encounter>
-  <HD_TelegraphTable_Support_Sniper>Request sniper support</HD_TelegraphTable_Support_Sniper>
   <HD_TelegraphTable_Support_MortarComing>Mortar support (next step)</HD_TelegraphTable_Support_MortarComing>
   <HD_TelegraphTable_Support_Mortar>Mortar support: {0}</HD_TelegraphTable_Support_Mortar>
   <HD_TelegraphTable_Support_MortarSelect>Mortar support — select ammunition</HD_TelegraphTable_Support_MortarSelect>
-  <HD_TelegraphTable_Support_Catalog>Contracted support services</HD_TelegraphTable_Support_Catalog>
-  <HD_TelegraphTable_Support_SniperDesc>Select a direction and request timed sniper support. Choose targets for each shot.</HD_TelegraphTable_Support_SniperDesc>
-  <HD_TelegraphTable_Support_MortarCatalog>Mortar support</HD_TelegraphTable_Support_MortarCatalog>
-  <HD_TelegraphTable_Support_MortarDesc>Choose ammunition, then designate the bombardment area.</HD_TelegraphTable_Support_MortarDesc>
-  <HD_TelegraphTable_Support_Select>Select service</HD_TelegraphTable_Support_Select>
-  <HD_TelegraphTable_Support_UnavailableShort>Out of range or unavailable</HD_TelegraphTable_Support_UnavailableShort>
-  <HD_TelegraphTable_Support_SelectFirst>Select a forward base and target map to view its service catalog.</HD_TelegraphTable_Support_SelectFirst>
-  <HD_TelegraphTable_Support_SelectBaseOnMap>Select forward base on world map</HD_TelegraphTable_Support_SelectBaseOnMap>
-  <HD_TelegraphTable_Support_SelectTargetOnMap>Select service location on world map</HD_TelegraphTable_Support_SelectTargetOnMap>
-  <HD_TelegraphTable_Support_InvalidBase>Select a contracted forward base that provides support services.</HD_TelegraphTable_Support_InvalidBase>
-  <HD_TelegraphTable_Support_InvalidTargetMap>Select an in-range settlement or encounter map that is currently loaded.</HD_TelegraphTable_Support_InvalidTargetMap>
   <HD_MortarSupport_AmmoPrompt>Ammunition: {0}\nScatter radius: {1} cells\nFire {2} shells per volley, {3} volleys at 3-second intervals.\nPricing: {4}</HD_MortarSupport_AmmoPrompt>
-  <HD_MortarSupport_Pricing_Included>Included in FFP contract</HD_MortarSupport_Pricing_Included>
-  <HD_MortarSupport_Pricing_PerCall>{0} per call</HD_MortarSupport_Pricing_PerCall>
-  <HD_MortarSupport_SelectAmmoTitle>Mortar support — ammunition selection</HD_MortarSupport_SelectAmmoTitle>
-  <HD_MortarSupport_SelectAmmoDesc>Target service location: {0}</HD_MortarSupport_SelectAmmoDesc>
   <HD_MortarSupport_SmokeDragPrompt>Left-drag on the map to draw the smoke barrage line.</HD_MortarSupport_SmokeDragPrompt>
   <HD_MortarSupport_Unavailable>Mortar support is unavailable.</HD_MortarSupport_Unavailable>
   <HD_MortarSupport_Called>Mortar support requested: {0} shells incoming.</HD_MortarSupport_Called>
@@ -156,13 +130,6 @@
   <HD_TelegraphTable_ForwardBase_Service_Artillery105mmSupport>M2A2 105mm artillery support</HD_TelegraphTable_ForwardBase_Service_Artillery105mmSupport>
   <HD_TelegraphTable_ForwardBase_Service_Artillery155mmSupport>M114 155mm artillery support</HD_TelegraphTable_ForwardBase_Service_Artillery155mmSupport>
   <HD_TelegraphTable_ForwardBase_Service_W48Support>W48 nuclear artillery support</HD_TelegraphTable_ForwardBase_Service_W48Support>
-  <HD_Artillery105_Support_Title>M2A2 105mm bombardment</HD_Artillery105_Support_Title>
-  <HD_Artillery105_Support_Desc>Select 105mm ammunition and designate a bombardment area.</HD_Artillery105_Support_Desc>
-  <HD_Artillery155_Support_Title>M114 155mm bombardment</HD_Artillery155_Support_Title>
-  <HD_Artillery155_Support_Desc>Select 155mm ammunition and designate a bombardment area.</HD_Artillery155_Support_Desc>
-  <HD_ArtillerySupport_SelectAmmoTitle>Artillery support — ammunition selection</HD_ArtillerySupport_SelectAmmoTitle>
-  <HD_W48_Service_Title>W48 nuclear fire mission</HD_W48_Service_Title>
-  <HD_W48_Service_Desc>Delivery takes 5 hours; final authorization remains open for 5 hours.</HD_W48_Service_Desc>
   <HD_W48_Status_Delivering>W48 delivery in progress. Time remaining: {0}</HD_W48_Status_Delivering>
   <HD_W48_Status_AwaitingAuthorization>W48 ready. Final authorization expires in {0}.</HD_W48_Status_AwaitingAuthorization>
   <HD_W48_RequestPrompt>Request one W48 shell and designate its target? Delivery takes {0} hours. After delivery, final authorization must be issued within {1} hours.</HD_W48_RequestPrompt>
@@ -171,7 +138,7 @@
   <HD_W48_Authorize>Authorize launch</HD_W48_Authorize>
   <HD_W48_Launched>W48 launch authorized. Nuclear shell incoming.</HD_W48_Launched>
   <HD_W48_ReadyLetterLabel>W48 awaiting authorization</HD_W48_ReadyLetterLabel>
-  <HD_W48_ReadyLetterText>The W48 fire mission is ready. Final launch authorization must be issued from the forward-base support screen or an SCR-300 radio within {0} hours.</HD_W48_ReadyLetterText>
+  <HD_W48_ReadyLetterText>The W48 fire mission is ready. Final launch authorization must be issued from a radio station or an SCR-300 radio within {0} hours.</HD_W48_ReadyLetterText>
   <HD_W48_ReadyAlarm>W48 delivery complete. Final authorization is available for {0} hours.</HD_W48_ReadyAlarm>
   <HD_W48_AlreadyPending>A W48 request is already pending at this battery.</HD_W48_AlreadyPending>
   <HD_W48_Unavailable>W48 service is unavailable.</HD_W48_Unavailable>
@@ -184,27 +151,13 @@
   <HD_TelegraphTable_ForwardBase_Service_SupplyConvoy>Supply convoy</HD_TelegraphTable_ForwardBase_Service_SupplyConvoy>
   <HD_TelegraphTable_ForwardBase_Service_ArtilleryLiaison>Artillery liaison</HD_TelegraphTable_ForwardBase_Service_ArtilleryLiaison>
   <HD_TelegraphTable_ForwardBase_Service_Bombardment>Bombardment</HD_TelegraphTable_ForwardBase_Service_Bombardment>
-  <HD_SCR300_SelectedBase_None>Selected forward base: none</HD_SCR300_SelectedBase_None>
-  <HD_SCR300_SelectedBase>Selected forward base: {0} (tile {1})</HD_SCR300_SelectedBase>
-  <HD_SCR300_SelectBase_Label>Select forward base</HD_SCR300_SelectBase_Label>
-  <HD_SCR300_SelectBase_Desc>Select a contracted forward base with at least one service in range of the wearer's current map.</HD_SCR300_SelectBase_Desc>
   <HD_SCR300_RequestCAS_Label>Request CAS</HD_SCR300_RequestCAS_Label>
   <HD_SCR300_RequestCAS_Desc>Request close air support from {0} against a position on the wearer's current map.</HD_SCR300_RequestCAS_Desc>
-  <HD_SCR300_None>none</HD_SCR300_None>
-  <HD_SCR300_NoBase>No contracted forward base with an in-range service is available.</HD_SCR300_NoBase>
-  <HD_SCR300_InvalidBase>Select a contracted forward base that can support the current map.</HD_SCR300_InvalidBase>
-  <HD_SCR300_BaseSelected>SCR-300 linked to {0}.</HD_SCR300_BaseSelected>
-  <HD_SCR300_SelectBase_First>Select a forward base first.</HD_SCR300_SelectBase_First>
   <HD_SCR300_BaseNoCAS>The selected forward base does not provide CAS.</HD_SCR300_BaseNoCAS>
-  <HD_SCR300_BaseOutOfRange>None of the selected forward base's services can reach the current map.</HD_SCR300_BaseOutOfRange>
   <HD_SCR300_ServiceUnavailable>The selected forward base cannot provide CAS service.</HD_SCR300_ServiceUnavailable>
   <HD_CAS_Unavailable>Close air support is unavailable from the selected forward base.</HD_CAS_Unavailable>
   <HD_CAS_TargetPrompt>Select the center of the CAS attack run. Strike radius: {0} cells.</HD_CAS_TargetPrompt>
   <HD_CAS_Called>{0} acknowledged the CAS request. Aircraft arrive in approximately {1} seconds. Mountain-roof cells on approach: {2}.</HD_CAS_Called>
-  <HD_SCR300_RequestSupport_Label>Request support</HD_SCR300_RequestSupport_Label>
-  <HD_SCR300_RequestSupport_Desc>Use the SCR-300 to request one of {0}'s contracted services for the wearer's current map.</HD_SCR300_RequestSupport_Desc>
-  <HD_SCR300_NoContractedServices>The selected forward base has no contracted services.</HD_SCR300_NoContractedServices>
-  <HD_SCR300_ServiceOutOfRange>out of range</HD_SCR300_ServiceOutOfRange>
   <HD_SCR300_ServiceNotImplemented>This service cannot be dispatched to the current map.</HD_SCR300_ServiceNotImplemented>
   <HD_SCR300_SuppliesDispatched>{1} dispatched {0} to the radio operator's position.</HD_SCR300_SuppliesDispatched>
   <HD_SCR300_InfantryDispatched>{0} deployed {1} supporting infantry near the radio operator.</HD_SCR300_InfantryDispatched>
@@ -214,7 +167,6 @@
   <HD_M8Flare_TimeRemaining>Flare burn time remaining: {0}</HD_M8Flare_TimeRemaining>
   <HD_CAS_Guidance_TalkOn>Talk-on guidance</HD_CAS_Guidance_TalkOn>
   <HD_CAS_Guidance_Flare>Flare guidance</HD_CAS_Guidance_Flare>
-  <HD_CAS_Guidance_FlareUnavailable>Flare guidance (no active flare)</HD_CAS_Guidance_FlareUnavailable>
   <HD_CAS_Guidance_Laser>Laser guidance</HD_CAS_Guidance_Laser>
   <HD_CAS_NoActiveFlare>No active M8 flare is available on this map.</HD_CAS_NoActiveFlare>
   <HD_CAS_FlareTargetPrompt>Select an active M8 flare as the CAS designation target.</HD_CAS_FlareTargetPrompt>
@@ -241,24 +193,15 @@
   <HD_CAS_AircraftAssigned>Aircraft assigned to this request: {0}.</HD_CAS_AircraftAssigned>
   <HD_CAS_PlaytimeGuidancePenalty>{0}: three additional guidance failures reduced the P-47 flight's playtime.</HD_CAS_PlaytimeGuidancePenalty>
   <HD_CAS_PlaytimeTimePenalty>{0}: two hours on station reduced the P-47 flight's playtime by {1}.</HD_CAS_PlaytimeTimePenalty>
-  <HD_CAS_Control_Title>CAS Operations</HD_CAS_Control_Title>
-  <HD_CAS_Control_Base>Forward base: {0}</HD_CAS_Control_Base>
   <HD_CAS_Control_StatusActive>P-47 flight on station</HD_CAS_Control_StatusActive>
   <HD_CAS_Control_StatusExhausted>P-47 flight has left the station</HD_CAS_Control_StatusExhausted>
   <HD_CAS_Control_StatusNotRequested>No P-47 flight requested</HD_CAS_Control_StatusNotRequested>
-  <HD_CAS_Control_Playtime>On-station playtime</HD_CAS_Control_Playtime>
-  <HD_CAS_Control_ReservedAircraft>Aircraft held for the follow-up bombing run: {0}</HD_CAS_Control_ReservedAircraft>
   <HD_CAS_Control_RequestFlight>Request P-47 flight</HD_CAS_Control_RequestFlight>
   <HD_CAS_FlightRequested>{0}: P-47 flight requested. On-station playtime has started.</HD_CAS_FlightRequested>
   <HD_CAS_Control_BombingDesc>Select an entry point, then click the center of the bombing area.</HD_CAS_Control_BombingDesc>
   <HD_CAS_Control_StrafingDesc>Select an entry point, then click the center of the strafing corridor.</HD_CAS_Control_StrafingDesc>
-  <HD_CAS_Control_Select>Select</HD_CAS_Control_Select>
   <HD_CAS_Control_MissionActive>A CAS mission is already active for this radio operator.</HD_CAS_Control_MissionActive>
-  <HD_CAS_Control_NoCapacity>The selected forward base cannot accept another CAS request.</HD_CAS_Control_NoCapacity>
   <HD_CAS_Control_PlaytimeTooltip>Remaining P-47 on-station playtime. Each attack request consumes one segment; time on station and repeated guidance failures can also reduce it.</HD_CAS_Control_PlaytimeTooltip>
-  <HD_CAS_Control_StatusActiveAircraft>{0} flight on station</HD_CAS_Control_StatusActiveAircraft>
-  <HD_CAS_Control_StatusExhaustedAircraft>{0} flight has left the station</HD_CAS_Control_StatusExhaustedAircraft>
-  <HD_CAS_Control_StatusNotRequestedAircraft>No {0} flight requested</HD_CAS_Control_StatusNotRequestedAircraft>
   <HD_CAS_Control_RequestAircraft>Request {0} flight</HD_CAS_Control_RequestAircraft>
   <HD_CAS_FlightRequestedAircraft>{0}: {1} flight requested. On-station playtime has started.</HD_CAS_FlightRequestedAircraft>
   <HD_CAS_Control_PlaytimeTooltipAircraft>Remaining {0} on-station playtime. Each attack request consumes one segment; time on station and repeated guidance failures can also reduce it.</HD_CAS_Control_PlaytimeTooltipAircraft>
@@ -280,7 +223,6 @@
   <HD_CAS_SequentialTargetPrompt>Entry point set. Select {0} targets in firing order. A target may be selected repeatedly.</HD_CAS_SequentialTargetPrompt>
   <HD_CAS_SequentialTargetProgress>Target {0}/{1} designated. Select the next target.</HD_CAS_SequentialTargetProgress>
   <HD_CAS_HydraRoutePrompt>Drag from within {0} cells of the map edge to the center of the rocket attack area. Seven rockets will cover a corridor {1} cells long and {2} cells wide.</HD_CAS_HydraRoutePrompt>
-  <HD_CAS_AmmoCount>{0} (ammo {1})</HD_CAS_AmmoCount>
   <HD_CAS_AmmoExhausted>No ammunition remains for that weapon.</HD_CAS_AmmoExhausted>
   <HD_CAS_AGR20LaunchCountOption>Launch {0} AGR-20A</HD_CAS_AGR20LaunchCountOption>
   <HD_CAS_AreaTargetPrompt>Entry point set. Click the center of the area to attack.</HD_CAS_AreaTargetPrompt>
@@ -325,4 +267,28 @@
   <HD_TelegraphTable_ForwardBaseDoc_EditorHelp>Click a text line to include or remove it. FFP lines also define stock per 30 days.</HD_TelegraphTable_ForwardBaseDoc_EditorHelp>
   <HD_TelegraphTable_ForwardBaseDoc_Unavailable>(unavailable)</HD_TelegraphTable_ForwardBaseDoc_Unavailable>
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>per 30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
+  <!-- Support radio menu -->
+  <HD_SupportRadio_Call_Label>Call support</HD_SupportRadio_Call_Label>
+  <HD_SupportRadio_Call_Desc>Request a service from a contracted forward base in range. Each entry shows the uses left this billing period or the price of one call. Entries that need a target start targeting at once.</HD_SupportRadio_Call_Desc>
+  <HD_SupportRadio_Repeat_Label>Repeat last request</HD_SupportRadio_Repeat_Label>
+  <HD_SupportRadio_Repeat_Desc>Send the last request again:
+{0}</HD_SupportRadio_Repeat_Desc>
+  <HD_SupportRadio_RepeatUnavailable>The last request is no longer available from this radio.</HD_SupportRadio_RepeatUnavailable>
+  <HD_SupportRadio_NotDeployed>The radio is not on a map.</HD_SupportRadio_NotDeployed>
+  <HD_SupportRadio_NoneInRange>No contracted forward-base service can reach this map.</HD_SupportRadio_NoneInRange>
+  <HD_SupportRadio_NoUsesLeft>no uses left this billing period</HD_SupportRadio_NoUsesLeft>
+  <HD_SupportRadio_UsesLeft>{0}/{1} left</HD_SupportRadio_UsesLeft>
+  <HD_SupportRadio_NoCasualties>no casualties to evacuate</HD_SupportRadio_NoCasualties>
+  <HD_SupportRadio_Patients>{0} patients</HD_SupportRadio_Patients>
+  <HD_SupportRadio_MedevacPatients>Up to three casualties are evacuated, downed colonists first: {0}. The forward base stops their bleeding and returns them after 2 hours.</HD_SupportRadio_MedevacPatients>
+  <HD_SupportRadio_DropAtOperator>The forward base drops the shipment at the radio operator's position.</HD_SupportRadio_DropAtOperator>
+  <HD_SupportRadio_DropAtCell>Select where the forward base should drop the shipment.</HD_SupportRadio_DropAtCell>
+  <HD_SupportRadio_SniperDeploy>Sniper support: deploy on the {0} edge</HD_SupportRadio_SniperDeploy>
+  <HD_SupportRadio_SniperStatus>{0} edge, {1}/{2} actions, {3} left</HD_SupportRadio_SniperStatus>
+  <HD_SupportRadio_CasNeedsOperator>CAS needs a radio operator on the ground</HD_SupportRadio_CasNeedsOperator>
+  <HD_SupportRadio_CasBusy>the flight is still finishing its last attack</HD_SupportRadio_CasBusy>
+  <HD_SupportRadio_CasPlaytime>{0} on station</HD_SupportRadio_CasPlaytime>
+  <HD_SupportRadio_CasAmmo>ammo {0}</HD_SupportRadio_CasAmmo>
+  <HD_SupportRadio_CasNoAmmo>out of ammunition</HD_SupportRadio_CasNoAmmo>
+  <HD_SupportRadio_W48Authorize>W48: authorize launch</HD_SupportRadio_W48Authorize>
 </LanguageData>

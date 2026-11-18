@@ -45,17 +45,6 @@ namespace Helodrace
             return ("HD_SniperSupport_Direction_" + direction).Translate().ToString();
         }
 
-        public static void OpenSupportDialog(Map map, HelodForwardBase forwardBase,
-            CompTelegraphTable telegraphComp = null, Pawn caller = null)
-        {
-            if (!IsBaseInRange(map, forwardBase))
-            {
-                Messages.Message("HD_SniperSupport_Unavailable".Translate(), MessageTypeDefOf.RejectInput);
-                return;
-            }
-            Find.WindowStack.Add(new Dialog_HelodSniperControl(map, forwardBase, telegraphComp, caller));
-        }
-
         public static bool IsBaseInRange(Map map, HelodForwardBase forwardBase)
         {
             if (map == null || forwardBase == null || forwardBase.Tile < 0

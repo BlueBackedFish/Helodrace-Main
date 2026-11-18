@@ -10,21 +10,31 @@ namespace Helodrace
     {
         private const float InfantryDeploymentPoints = 700f;
 
+        // A worn radio drops at the operator; a station has the player pick the cell.
         public static bool TryDispatch(HelodForwardBaseService service, Map map,
-            HelodForwardBase forwardBase, Pawn caller)
+            HelodForwardBase forwardBase, IntVec3 dropCell, Pawn caller, CompTelegraphTable station)
         {
-            if (map == null || forwardBase == null || caller == null || caller.Map != map
+            if (map == null || forwardBase == null || !dropCell.InBounds(map)
+                || (caller != null && (caller.Map != map || SCR300RadioUtility.IsBlackout(map)))
                 || !forwardBase.HasService(service) || !forwardBase.HasServiceCapacity(service)
-                || !IsInRange(service, map, forwardBase)
-                || SCR300RadioUtility.IsBlackout(map))
+                || !IsInRange(service, map, forwardBase))
             {
                 Messages.Message("HD_SCR300_ServiceUnavailable".Translate(), MessageTypeDefOf.RejectInput);
                 return false;
             }
 
+            string stationFailure = station?.TransmissionFailure(forwardBase.Faction);
+            if (stationFailure != null)
+            {
+                Messages.Message(stationFailure, MessageTypeDefOf.RejectInput);
+                return false;
+            }
+
             if (service == HelodForwardBaseService.InfantryDeployment)
             {
-                return TryDeployInfantry(map, forwardBase, caller);
+                if (!TryDeployInfantry(map, forwardBase, dropCell)) return false;
+                station?.TryTransmit();
+                return true;
             }
 
             List<Thing> supplies = MakeSupplies(service);
@@ -41,10 +51,12 @@ namespace Helodrace
                 return false;
             }
 
-            DropPodUtility.DropThingsNear(caller.Position, map, supplies, 110,
+            station?.TryTransmit();
+            DropPodUtility.DropThingsNear(dropCell, map, supplies, 110,
                 false, false, true, false, true, forwardBase.Faction);
             Messages.Message("HD_SCR300_SuppliesDispatched".Translate(
-                ServiceLabel(service), forwardBase.LabelCap), caller, MessageTypeDefOf.PositiveEvent);
+                ServiceLabel(service), forwardBase.LabelCap), new TargetInfo(dropCell, map),
+                MessageTypeDefOf.PositiveEvent);
             return true;
         }
 
@@ -57,7 +69,7 @@ namespace Helodrace
                     <= HelodForwardBaseServiceUtility.SupportRange(service);
         }
 
-        private static bool TryDeployInfantry(Map map, HelodForwardBase forwardBase, Pawn caller)
+        private static bool TryDeployInfantry(Map map, HelodForwardBase forwardBase, IntVec3 dropCell)
         {
             Faction faction = forwardBase.Faction;
             if (faction == null)
@@ -97,15 +109,15 @@ namespace Helodrace
             List<Pawn> spawned = new List<Pawn>();
             for (int i = 0; i < pawns.Count; i++)
             {
-                IntVec3 cell = CellFinder.RandomClosewalkCellNear(caller.Position, map, 8);
+                IntVec3 cell = CellFinder.RandomClosewalkCellNear(dropCell, map, 8);
                 Pawn pawn = (Pawn)GenSpawn.Spawn(pawns[i], cell, map);
                 spawned.Add(pawn);
             }
 
             LordMaker.MakeNewLord(faction,
-                new LordJob_AssistColony(Faction.OfPlayer, caller.Position), map, spawned);
+                new LordJob_AssistColony(Faction.OfPlayer, dropCell), map, spawned);
             Messages.Message("HD_SCR300_InfantryDispatched".Translate(
-                forwardBase.LabelCap, spawned.Count), caller, MessageTypeDefOf.PositiveEvent);
+                forwardBase.LabelCap, spawned.Count), new TargetInfo(dropCell, map), MessageTypeDefOf.PositiveEvent);
             return true;
         }
 

@@ -1,4 +1,4 @@
-// Frozen from 9066b886; original helicopter visual and medevac dialog geometry.
+// Frozen from 9066b886; original helicopter visual geometry.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,46 +7,6 @@ using UnityEngine;
 using Verse;
 namespace Helodrace.Tests.Frozen
 {
-    public sealed class Dialog_HelodMedevac : Window
-    {
-        private readonly Map map;
-        private readonly Action<List<Pawn>> accept;
-        private readonly List<Pawn> selected = new List<Pawn>();
-        private Vector2 scroll;
-        public override Vector2 InitialSize => new Vector2(520f, 550f);
-        public Dialog_HelodMedevac(Map map, Action<List<Pawn>> accept)
-        {
-            this.map = map; this.accept = accept;
-            forcePause = true; doCloseX = true; closeOnClickedOutside = true; absorbInputAroundWindow = true;
-        }
-        public override void DoWindowContents(Rect rect)
-        {
-            Widgets.Label(new Rect(0, 0, rect.width, 55), "HD_Heli_SelectPatients".Translate(selected.Count));
-            var pawns = map.mapPawns.AllPawnsSpawned.Where(p => HelodHelicopterSupport.AvailablePatient(p, map)).ToList();
-            selected.RemoveAll(p => !pawns.Contains(p));
-            Rect list = new Rect(0, 60, rect.width, rect.height - 115);
-            Widgets.BeginScrollView(list, ref scroll, new Rect(0, 0, list.width - 18, pawns.Count * 34));
-            for (int i = 0; i < pawns.Count; i++)
-            {
-                Pawn pawn = pawns[i];
-                bool value = selected.Contains(pawn), previous = value;
-                Widgets.CheckboxLabeled(new Rect(0, i * 34, list.width - 22, 30), pawn.LabelShortCap
-                    + (Tactical.TcccUtility.MistReady(pawn) ? " (MIST)" : ""), ref value);
-                if (Tactical.TcccUtility.MistReady(pawn))
-                    TooltipHandler.TipRegion(new Rect(0, i * 34, list.width - 22, 30),
-                        Tactical.TcccUtility.Effect(pawn, "HD_TCCC_Mist").report);
-                if (value && !previous && selected.Count < 3) selected.Add(pawn);
-                if (!value) selected.Remove(pawn);
-            }
-            Widgets.EndScrollView();
-            if (Widgets.ButtonText(new Rect(0, rect.height - 42, rect.width, 38), "HD_Heli_ChooseDZ".Translate())
-                && selected.Count > 0)
-            {
-                Close(); accept(new List<Pawn>(selected));
-            }
-        }
-    }
-
     internal sealed class SupportHelicopterVisual
     {
         private static readonly Material[] BodyMaterials = { AircraftMaterial("DoorOutline"), AircraftMaterial("Base"),

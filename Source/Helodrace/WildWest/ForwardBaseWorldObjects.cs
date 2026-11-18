@@ -297,6 +297,20 @@ namespace Helodrace
             return HasService(service) && UsesReimbursableUsageCost;
         }
 
+        // Short billing line for radio menus: uses left this period, or the
+        // reimbursed price of one call.
+        public string ServiceUseSummary(HelodForwardBaseService service, float callCost)
+        {
+            EnsureUsagePeriod();
+            if (UsesFixedPriceUsageCost)
+            {
+                int capacity = ServiceUnitCapacity(service);
+                return "HD_SupportRadio_UsesLeft".Translate(
+                    Mathf.Max(0, capacity - CurrentUsageCount(service)), capacity).ToString();
+            }
+            return HelodForwardBaseServiceUtility.FormatSthalerValue(callCost);
+        }
+
         public bool TryConsumeServiceUse(HelodForwardBaseService service, out string failReason)
         {
             failReason = null;

@@ -37,7 +37,7 @@ namespace Helodrace.Tests
         private static bool clicked;
         private static string popupSelection;
         private static int popupFrames;
-        private static int components, frames, widgets, scrollCalls, helperCases, animations, editors, casFrames, supportFrames, ammoFrames;
+        private static int components, frames, widgets, scrollCalls, helperCases, animations, editors;
         private static float maximumError;
         private static readonly Dictionary<string, float> differences = new Dictionary<string, float>();
         private static object Get(object v, string name) => v.GetType().GetField(name, All).GetValue(v);
@@ -225,37 +225,6 @@ namespace Helodrace.Tests
             }
             realtime = 100; failure = null; credit = 100000;
         }
-        private static void Support(Map map, Pawn pawn)
-        {
-            var baseObject = (HelodForwardBase)WorldObjectMaker.MakeWorldObject(DefDatabase<WorldObjectDef>.GetNamed("HD_ForwardBase")); baseObject.SetFaction(provider); baseObject.Tile = map.Tile;
-            baseObject.SetContractServices(Enum.GetValues<HelodForwardBaseService>(), Enumerable.Repeat(100, Enum.GetValues<HelodForwardBaseService>().Length));
-            var support = map.GetComponent<MapComponent_HelodCasSupport>(); var original = Get(support, "playtimeStates");
-            try
-            {
-                foreach (GR rect in new[] { new GR(0, 0, 720, 650), new GR(1.125f, -.25f, 960, 820), new GR(0, 0, 420, 540) })
-                {
-                    var sa = new Dialog_ForwardBaseSupport(provider); var se = new Frozen.Dialog_ForwardBaseSupport(provider);
-                    Frame(() => sa.DoWindowContents(rect), () => se.DoWindowContents(rect)); supportFrames++;
-                    foreach (HelodCasAircraftKind aircraft in Enum.GetValues<HelodCasAircraftKind>())
-                    {
-                        var a = new Dialog_HelodCasControl(map, baseObject, pawn, null); var e = new Frozen.Dialog_HelodCasControl(map, baseObject, pawn, null);
-                        Set(a, "selectedAircraft", aircraft); Set(e, "selectedAircraft", aircraft);
-                        foreach (bool requested in new[] { false, true })
-                        {
-                            Action reset = () => { Set(support, "playtimeStates", new List<HelodCasPlaytimeState>()); if (requested) ((List<HelodCasPlaytimeState>)Get(support, "playtimeStates")).Add(new HelodCasPlaytimeState(baseObject, aircraft)); if (requested) ((List<HelodCasPlaytimeState>)Get(support, "playtimeStates"))[0].RequestFlight(Find.TickManager.TicksGame); };
-                            Frame(() => a.DoWindowContents(rect), () => e.DoWindowContents(rect), reset); casFrames++;
-                        }
-                        foreach (float fraction in new[] { -.1f, 0f, .125f, .5f, 1f, 2f }) Frame(() => Static(a.GetType(), "DrawPlaytimeBar", rect, fraction, "controlled"), () => Static(e.GetType(), "DrawPlaytimeBar", rect, fraction, "controlled"));
-                    }
-                    foreach (HelodForwardBaseService service in new[] { HelodForwardBaseService.InfantryMortarSupport, HelodForwardBaseService.Artillery105mmSupport, HelodForwardBaseService.Artillery155mmSupport })
-                    {
-                        var a = new Dialog_MortarAmmoSelection(map, baseObject, null, pawn, service); var e = new Frozen.Dialog_MortarAmmoSelection(map, baseObject, null, pawn, service);
-                        Frame(() => a.DoWindowContents(rect), () => e.DoWindowContents(rect)); State(a, e); ammoFrames++;
-                    }
-                }
-            }
-            finally { Set(support, "playtimeStates", original); }
-        }
         private static void Patch(Harmony h, Type type, string method, string prefix) => h.Patch(AccessTools.Method(type, method), prefix: new HarmonyMethod(typeof(NativeWindowSubmissionChecks), prefix));
         private static void InstallUi(Harmony h, string scrollPrefix = nameof(Scroll), string numericPrefix = nameof(Numeric), string closePrefix = nameof(Close), string boolPrefix = nameof(BoolWidget))
         {
@@ -289,14 +258,13 @@ namespace Helodrace.Tests
             try
             {
                 if (Waylith.Time.RealtimeSinceStartupAsDouble != 100) throw new InvalidOperationException("Controlled UI clock did not bind.");
-                Helpers(); Telegraph(table, pawn); Support(map, pawn);
+                Helpers(); Telegraph(table, pawn);
                 check(helperCases > 0, "native rectangle inset and 2D interpolation match actual 1.7 arithmetic including negative extents and clamp boundaries");
                 check(editors == 36 && popupFrames == 9, "live contract popup callbacks and service-editor layout/selection/unit clamps match frozen windows");
                 check(animations == 7 && scrollCalls > 0, "native window sizes, entrance animation and by-ref scroll state match frozen UI contracts");
-                check(casFrames == 12 && ammoFrames == 9 && supportFrames == 3, "CAS/loadout/playtime palette and forward-base/ammunition window submission geometry match frozen implementations");
             }
             finally { active = false; trace = null; h.UnpatchAll(h.Id); pawn.Destroy(); table.Destroy(); terminal = null; }
-            File.WriteAllText(Path.Combine(output, "native-telegraph-ui.json"), JsonSerializer.Serialize(new { Frames = frames, WidgetSubmissions = widgets, ScrollObservationsBoth = scrollCalls, HelperCases = helperCases, ServiceEditorFrames = editors, PopupFrames = popupFrames, EntranceCases = animations, CasFrames = casFrames, SupportFrames = supportFrames, AmmoFrames = ammoFrames, Components = components, MaximumFloatError = maximumError, NonzeroDifferences = differences, Baseline = "6474bd48", ControlledTextMetrics = true }, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(Path.Combine(output, "native-telegraph-ui.json"), JsonSerializer.Serialize(new { Frames = frames, WidgetSubmissions = widgets, ScrollObservationsBoth = scrollCalls, HelperCases = helperCases, ServiceEditorFrames = editors, PopupFrames = popupFrames, EntranceCases = animations, Components = components, MaximumFloatError = maximumError, NonzeroDifferences = differences, Baseline = "6474bd48", ControlledTextMetrics = true }, new JsonSerializerOptions { WriteIndented = true }));
         }
     }
 }

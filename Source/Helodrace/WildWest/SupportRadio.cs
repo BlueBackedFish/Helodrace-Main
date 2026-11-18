@@ -1,0 +1,525 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace Helodrace
+{
+    // The radio a support request goes out on: a worn SCR-300 or a fixed station
+    // (radio or telegraph table). Both feed the same request menu.
+    public sealed class SupportRadioSource
+    {
+        public readonly Pawn Operator;
+        public readonly CompTelegraphTable Station;
+
+        public SupportRadioSource(Pawn radioOperator) { Operator = radioOperator; }
+        public SupportRadioSource(CompTelegraphTable station) { Station = station; }
+
+        public Map HomeMap => Operator != null
+            ? (Operator.Spawned ? Operator.Map : null)
+            : (Station.parent.Spawned ? Station.parent.Map : null);
+
+        public string ConnectionFailure
+        {
+            get
+            {
+                Map home = HomeMap;
+                if (home == null) return "HD_SupportRadio_NotDeployed".Translate().ToString();
+                if (Operator == null) return Station.ConnectionFailure;
+                return SCR300RadioUtility.IsBlackout(home) ? "HD_SCR300_SolarFlare".Translate().ToString() : null;
+            }
+        }
+
+        // A station can only raise its own provider's bases.
+        public bool Reaches(HelodForwardBase forwardBase) => Station == null || forwardBase.Faction == Station.Provider;
+
+        // A station relays to any loaded map with colonists on it; a worn radio
+        // reaches only the operator's own map.
+        public List<Map> TargetMaps()
+        {
+            List<Map> maps = new List<Map>();
+            Map home = HomeMap;
+            if (home == null) return maps;
+            maps.Add(home);
+            if (Station != null)
+                maps.AddRange(Find.Maps.Where(map => map != home && map.mapPawns.FreeColonistsSpawnedCount > 0));
+            return maps;
+        }
+    }
+
+    // Identifies one menu entry so the radio can repeat it.
+    public sealed class SupportRequest : IExposable
+    {
+        public HelodForwardBase forwardBase;
+        public int mapId = -1;
+        public HelodForwardBaseService service;
+        public string variant = "";
+        public string label = "";
+
+        public SupportRequest() { }
+
+        public SupportRequest(HelodForwardBase forwardBase, Map map, HelodForwardBaseService service, string variant)
+        {
+            this.forwardBase = forwardBase;
+            mapId = map.uniqueID;
+            this.service = service;
+            this.variant = variant ?? "";
+        }
+
+        public bool Matches(SupportRequest other) => other != null && other.forwardBase == forwardBase
+            && other.mapId == mapId && other.service == service && other.variant == variant;
+
+        public void ExposeData()
+        {
+            Scribe_References.Look(ref forwardBase, "forwardBase");
+            Scribe_Values.Look(ref mapId, "mapId", -1);
+            Scribe_Values.Look(ref service, "service");
+            Scribe_Values.Look(ref variant, "variant", "");
+            Scribe_Values.Look(ref label, "label", "");
+        }
+    }
+
+    public sealed class SupportOption
+    {
+        public SupportRequest Request;
+        public Map Map;
+        public HelodForwardBase Base;
+        public string Label;
+        public string Status;
+        public string Disabled;
+        public string Tooltip;
+        public Action Execute;
+
+        public string FullLabel(bool showBase, bool showMap)
+        {
+            string text = (showBase ? Base.LabelCap + ": " : "") + Label;
+            if (showMap) text += " → " + Map.Parent?.LabelCap;
+            if (!Status.NullOrEmpty()) text += " [" + Status + "]";
+            return Disabled == null ? text : text + " (" + Disabled + ")";
+        }
+    }
+
+    public static class SupportRadioMenu
+    {
+        private static readonly Dictionary<HelodForwardBaseService, List<ThingDef>> shellCache =
+            new Dictionary<HelodForwardBaseService, List<ThingDef>>();
+
+        private static readonly HelodCasGuidanceMode[] GuidanceModes =
+            { HelodCasGuidanceMode.TalkOn, HelodCasGuidanceMode.Flare, HelodCasGuidanceMode.Laser };
+
+        public static IEnumerable<Gizmo> Gizmos(SupportRadioSource source, UnityEngine.Texture2D icon,
+            SupportRequest last, Action<SupportRequest> remember)
+        {
+            Command_Action call = new Command_Action
+            {
+                defaultLabel = "HD_SupportRadio_Call_Label".Translate(),
+                defaultDesc = "HD_SupportRadio_Call_Desc".Translate(),
+                icon = icon,
+                action = () => OpenMenu(source, remember)
+            };
+            string failure = source.ConnectionFailure;
+            if (failure != null) call.Disable(failure);
+            else if (!AnyServiceInRange(source)) call.Disable("HD_SupportRadio_NoneInRange".Translate());
+            yield return call;
+
+            if (last == null) yield break;
+            SupportOption match = FindOption(source, last);
+            Command_Action repeat = new Command_Action
+            {
+                defaultLabel = "HD_SupportRadio_Repeat_Label".Translate(),
+                defaultDesc = "HD_SupportRadio_Repeat_Desc".Translate(last.label),
+                icon = TexCommand.Attack,
+                action = () =>
+                {
+                    SupportOption current = FindOption(source, last);
+                    if (current?.Execute == null || current.Disabled != null)
+                    {
+                        Messages.Message(current?.Disabled ?? "HD_SupportRadio_RepeatUnavailable".Translate().ToString(),
+                            MessageTypeDefOf.RejectInput);
+                        return;
+                    }
+                    Run(current, remember);
+                }
+            };
+            if (match == null) repeat.Disable("HD_SupportRadio_RepeatUnavailable".Translate());
+            else if (match.Disabled != null) repeat.Disable(match.Disabled);
+            yield return repeat;
+        }
+
+        private static void OpenMenu(SupportRadioSource source, Action<SupportRequest> remember)
+        {
+            List<SupportOption> options = Options(source);
+            if (options.Count == 0)
+            {
+                Messages.Message("HD_SupportRadio_NoneInRange".Translate(), MessageTypeDefOf.RejectInput);
+                return;
+            }
+            bool showBase = options.Select(o => o.Base).Distinct().Count() > 1;
+            bool showMap = options.Select(o => o.Map).Distinct().Count() > 1;
+            List<FloatMenuOption> menu = new List<FloatMenuOption>();
+            foreach (SupportOption option in options)
+            {
+                SupportOption local = option;
+                FloatMenuOption entry = new FloatMenuOption(local.FullLabel(showBase, showMap),
+                    local.Disabled == null && local.Execute != null ? () => Run(local, remember) : (Action)null);
+                string tip = local.Tooltip;
+                if (local.Disabled != null) tip = tip.NullOrEmpty() ? local.Disabled : tip + "\n\n" + local.Disabled;
+                if (!tip.NullOrEmpty()) entry.tooltip = new TipSignal(tip);
+                menu.Add(entry);
+            }
+            Find.WindowStack.Add(new FloatMenu(menu));
+        }
+
+        private static void Run(SupportOption option, Action<SupportRequest> remember)
+        {
+            option.Request.label = option.FullLabel(false, false);
+            remember?.Invoke(option.Request);
+            option.Execute();
+        }
+
+        private static IEnumerable<HelodForwardBase> Bases(SupportRadioSource source)
+            => Find.WorldObjects.AllWorldObjects.OfType<HelodForwardBase>()
+                .Where(b => !b.Destroyed && b.ContractServices != null && source.Reaches(b));
+
+        private static bool AnyServiceInRange(SupportRadioSource source)
+        {
+            List<Map> maps = source.TargetMaps();
+            return Bases(source).Any(b => b.ContractServices.Any(service => b.HasService(service)
+                && maps.Any(map => InRange(map, b, service))));
+        }
+
+        public static List<SupportOption> Options(SupportRadioSource source)
+        {
+            List<SupportOption> result = new List<SupportOption>();
+            List<Map> maps = source.TargetMaps();
+            foreach (Map map in maps)
+                foreach (HelodForwardBase forwardBase in Bases(source))
+                    foreach (HelodForwardBaseService service in forwardBase.ContractServices.Distinct().OrderBy(s => (int)s))
+                        AddServiceOptions(source, map, map == maps[0], forwardBase, service, result);
+            return result;
+        }
+
+        // Rebuilds only the entries of the remembered service so the repeat
+        // gizmo stays cheap to draw.
+        private static SupportOption FindOption(SupportRadioSource source, SupportRequest request)
+        {
+            HelodForwardBase forwardBase = request.forwardBase;
+            List<Map> maps = source.TargetMaps();
+            Map map = maps.FirstOrDefault(m => m.uniqueID == request.mapId);
+            if (map == null || forwardBase == null || forwardBase.Destroyed || !source.Reaches(forwardBase)
+                || forwardBase.ContractServices?.Contains(request.service) != true) return null;
+            List<SupportOption> options = new List<SupportOption>();
+            AddServiceOptions(source, map, map == maps[0], forwardBase, request.service, options);
+            return options.FirstOrDefault(o => o.Request.Matches(request));
+        }
+
+        private static bool InRange(Map map, HelodForwardBase forwardBase, HelodForwardBaseService service)
+        {
+            int mapTile = map.Tile >= 0 ? map.Tile : map.Parent?.Tile ?? -1;
+            return mapTile >= 0 && forwardBase.Tile >= 0
+                && Find.WorldGrid.ApproxDistanceInTiles(forwardBase.Tile, mapTile)
+                    <= HelodForwardBaseServiceUtility.SupportRange(service);
+        }
+
+        private static string Rejection(SupportRadioSource source, HelodForwardBase forwardBase,
+            HelodForwardBaseService service, bool needsCapacity = true)
+        {
+            string failure = source.ConnectionFailure
+                ?? source.Station?.TransmissionFailure(forwardBase.Faction);
+            if (failure != null) return failure;
+            return needsCapacity && !forwardBase.HasServiceCapacity(service)
+                ? "HD_SupportRadio_NoUsesLeft".Translate().ToString() : null;
+        }
+
+        private static string ServiceLabel(HelodForwardBaseService service)
+            => ("HD_TelegraphTable_ForwardBase_Service_" + service).Translate().ToString();
+
+        private static List<ThingDef> Shells(HelodForwardBaseService service)
+        {
+            if (!shellCache.TryGetValue(service, out List<ThingDef> shells))
+            {
+                shells = HelodForwardBaseServiceUtility.AvailableSupportShells(service);
+                shellCache[service] = shells;
+            }
+            return shells;
+        }
+
+        private static void AddServiceOptions(SupportRadioSource source, Map map, bool homeMap,
+            HelodForwardBase forwardBase, HelodForwardBaseService service, List<SupportOption> result)
+        {
+            if (!forwardBase.HasService(service) || !InRange(map, forwardBase, service)) return;
+            Pawn op = source.Operator;
+            CompTelegraphTable station = source.Station;
+            string useStatus = forwardBase.ServiceUseSummary(service, HelodForwardBaseServiceUtility.ServiceUseCost(service));
+
+            void Add(string variant, string label, string status, string disabled, string tooltip, Action execute)
+            {
+                result.Add(new SupportOption
+                {
+                    Request = new SupportRequest(forwardBase, map, service, variant),
+                    Map = map,
+                    Base = forwardBase,
+                    Label = label,
+                    Status = status,
+                    Disabled = disabled,
+                    Tooltip = tooltip,
+                    Execute = execute
+                });
+            }
+
+            switch (service)
+            {
+                case HelodForwardBaseService.InfantryMortarSupport:
+                case HelodForwardBaseService.Artillery105mmSupport:
+                case HelodForwardBaseService.Artillery155mmSupport:
+                {
+                    string rejection = Rejection(source, forwardBase, service);
+                    int shellCount = HelodMortarSupportUtility.VolleyCount * HelodMortarSupportUtility.ShellsPerVolley;
+                    foreach (ThingDef shell in Shells(service))
+                    {
+                        ThingDef localShell = shell;
+                        string status = forwardBase.ServiceUseSummary(service,
+                            HelodForwardBaseServiceUtility.MortarCallCost(shell, shellCount));
+                        Add(shell.defName, ServiceLabel(service) + ": " + shell.LabelCap, status, rejection,
+                            "HD_MortarSupport_AmmoPrompt".Translate(shell.LabelCap, HelodMortarSupportUtility.ScatterRadius,
+                                HelodMortarSupportUtility.ShellsPerVolley, HelodMortarSupportUtility.VolleyCount, status).ToString(),
+                            () => HelodMortarSupportUtility.BeginTargeting(map, forwardBase, localShell, station, op, service));
+                    }
+                    break;
+                }
+                case HelodForwardBaseService.InfantrySniperSupport:
+                    AddSniperOptions(source, map, forwardBase, useStatus, Add);
+                    break;
+                case HelodForwardBaseService.CloseAirSupport:
+                    AddCasOptions(source, map, forwardBase, useStatus, Add);
+                    break;
+                case HelodForwardBaseService.W48Support:
+                    AddW48Options(source, map, homeMap, forwardBase, useStatus, Add);
+                    break;
+                case HelodForwardBaseService.HelicopterQRF:
+                    Add("", ServiceLabel(service), useStatus, Rejection(source, forwardBase, service),
+                        "HD_Heli_SelectDZ".Translate().ToString(),
+                        () => HelodHelicopterSupport.Request(map, forwardBase, op, station, service, new List<Pawn>()));
+                    break;
+                case HelodForwardBaseService.HelicopterMedevac:
+                {
+                    List<Pawn> patients = HelodHelicopterSupport.MedevacPatients(map);
+                    string rejection = Rejection(source, forwardBase, service)
+                        ?? (patients.Count == 0 ? "HD_SupportRadio_NoCasualties".Translate().ToString() : null);
+                    Add("", ServiceLabel(service),
+                        useStatus + ", " + "HD_SupportRadio_Patients".Translate(patients.Count), rejection,
+                        "HD_SupportRadio_MedevacPatients".Translate(
+                            string.Join(", ", patients.Select(p => p.LabelShortCap))).ToString(),
+                        () => HelodHelicopterSupport.Request(map, forwardBase, op, station, service,
+                            HelodHelicopterSupport.MedevacPatients(map)));
+                    break;
+                }
+                default:
+                    Add("", ServiceLabel(service), useStatus, Rejection(source, forwardBase, service),
+                        (op != null ? "HD_SupportRadio_DropAtOperator" : "HD_SupportRadio_DropAtCell").Translate().ToString(),
+                        () => Dispatch(map, forwardBase, service, op, station));
+                    break;
+            }
+        }
+
+        private static void Dispatch(Map map, HelodForwardBase forwardBase, HelodForwardBaseService service,
+            Pawn op, CompTelegraphTable station)
+        {
+            if (op != null)
+            {
+                HelodForwardBaseDispatchUtility.TryDispatch(service, map, forwardBase, op.Position, op, null);
+                return;
+            }
+            Current.Game.CurrentMap = map;
+            Find.Targeter.BeginTargeting(new TargetingParameters
+            {
+                canTargetLocations = true,
+                canTargetPawns = false,
+                canTargetBuildings = false,
+                validator = t => t.Cell.InBounds(map) && t.Cell.Standable(map) && !t.Cell.Fogged(map)
+            }, target => HelodForwardBaseDispatchUtility.TryDispatch(service, map, forwardBase, target.Cell, null, station));
+        }
+
+        private static void AddSniperOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
+            string useStatus, Action<string, string, string, string, string, Action> add)
+        {
+            Pawn op = source.Operator;
+            CompTelegraphTable station = source.Station;
+            MapComponent_HelodSniperSupport support = map.GetComponent<MapComponent_HelodSniperSupport>();
+            HelodSniperSupportSession session = support.GetSession(forwardBase);
+            int now = Find.TickManager.TicksGame;
+            string rejection = Rejection(source, forwardBase, HelodForwardBaseService.InfantrySniperSupport)
+                ?? HelodSniperSupportUtility.RequestRejection(map, forwardBase, station, op)
+                ?? (support.HasActiveStrike(forwardBase) ? "HD_SniperSupport_Busy".Translate().ToString() : null);
+            if (session?.CanRequestShot(now) == true)
+            {
+                string status = "HD_SupportRadio_SniperStatus".Translate(
+                    HelodSniperSupportUtility.DirectionLabel(session.Direction), session.RemainingActions,
+                    HelodSniperSupportSession.MaxActions, session.RemainingTicks(now).ToStringTicksToPeriod()).ToString();
+                foreach (HelodSniperSupportMode mode in new[] { HelodSniperSupportMode.Suppress, HelodSniperSupportMode.Kill })
+                {
+                    HelodSniperSupportMode localMode = mode;
+                    add("Shot_" + mode, ("HD_SniperSupport_" + mode).Translate().ToString(), status, rejection,
+                        "HD_SniperSupport_TargetHint".Translate().ToString(),
+                        () => HelodSniperSupportUtility.BeginTargeting(map, localMode, forwardBase, station, op));
+                }
+                return;
+            }
+            string tooltip = "HD_SniperSupport_SetupDesc".Translate(HelodSniperSupportSession.DurationTicks / 2500,
+                HelodSniperSupportSession.MaxActions).ToString();
+            foreach (HelodSniperSupportDirection direction in Enum.GetValues(typeof(HelodSniperSupportDirection)))
+            {
+                HelodSniperSupportDirection localDirection = direction;
+                add("Deploy_" + direction, "HD_SupportRadio_SniperDeploy".Translate(
+                        HelodSniperSupportUtility.DirectionLabel(direction)).ToString(), useStatus, rejection, tooltip,
+                    () =>
+                    {
+                        if (support.TryRequestSupport(forwardBase, localDirection, station, op))
+                            Messages.Message("HD_SniperSupport_Ready".Translate(
+                                HelodSniperSupportUtility.DirectionLabel(localDirection)), MessageTypeDefOf.PositiveEvent);
+                    });
+            }
+        }
+
+        private static void AddCasOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
+            string useStatus, Action<string, string, string, string, string, Action> add)
+        {
+            const HelodForwardBaseService service = HelodForwardBaseService.CloseAirSupport;
+            Pawn op = source.Operator;
+            HelodCasAircraftKind aircraft = HelodCasSupportUtility.AircraftForForwardBase(forwardBase);
+            string aircraftLabel = HelodCasSupportUtility.AircraftLabel(aircraft);
+            if (op == null)
+            {
+                add("Flight", "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
+                    "HD_SupportRadio_CasNeedsOperator".Translate().ToString(), null, null);
+                return;
+            }
+            MapComponent_HelodCasSupport support = map.GetComponent<MapComponent_HelodCasSupport>();
+            support.GetPlaytimeStatus(forwardBase, aircraft, out _, out int playtime, out _);
+            string rejection = Rejection(source, forwardBase, service);
+            if (playtime <= 0)
+            {
+                add("Flight", "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
+                    rejection ?? (support.CanRequestFlight(forwardBase, aircraft) ? null
+                        : "HD_SupportRadio_CasBusy".Translate().ToString()),
+                    "HD_CAS_Control_PlaytimeTooltipAircraft".Translate(aircraftLabel).ToString(),
+                    () =>
+                    {
+                        if (support.TryRequestFlight(forwardBase, aircraft, Find.TickManager.TicksGame))
+                            Messages.Message("HD_CAS_FlightRequestedAircraft".Translate(forwardBase.LabelCap, aircraftLabel),
+                                op, MessageTypeDefOf.PositiveEvent);
+                    });
+                return;
+            }
+
+            if (rejection == null && support.HasActiveStrike(op))
+                rejection = "HD_CAS_Control_MissionActive".Translate().ToString();
+            string playtimeStatus = "HD_SupportRadio_CasPlaytime".Translate(
+                ((float)playtime / HelodCasSupportUtility.Playtime(aircraft)).ToStringPercent()).ToString();
+            bool flare = CasFlareTargetUtility.ActiveFlares(map).Any();
+            bool laser = HelodCasSupportUtility.TryGetBestLaserDesignator(op, out _);
+            foreach (HelodCasAttackKind attack in Enum.GetValues(typeof(HelodCasAttackKind)))
+            {
+                if (!HelodCasSupportUtility.SupportsAttack(aircraft, attack)) continue;
+                int munitionCount = attack == HelodCasAttackKind.Strafing || attack == HelodCasAttackKind.AGR20A
+                    ? 1 : HelodCasSupportUtility.MunitionCount(attack);
+                bool hasAmmo = support.HasAmmoForAttack(forwardBase, aircraft, attack, munitionCount, out _);
+                string attackRejection = rejection
+                    ?? (hasAmmo ? null : "HD_SupportRadio_CasNoAmmo".Translate().ToString());
+                string status = "HD_SupportRadio_CasAmmo".Translate(
+                    support.GetAmmoRemaining(forwardBase, aircraft, attack)) + ", " + playtimeStatus;
+                string description = (attack == HelodCasAttackKind.Bombing ? "HD_CAS_Control_BombingDesc"
+                    : aircraft == HelodCasAircraftKind.P47 ? "HD_CAS_Control_StrafingDesc"
+                    : "HD_CAS_Desc_" + attack).Translate().ToString();
+                foreach (HelodCasGuidanceMode guidance in GuidanceModes)
+                {
+                    if ((guidance == HelodCasGuidanceMode.Flare && !flare)
+                        || (guidance == HelodCasGuidanceMode.Laser && !laser)) continue;
+                    HelodCasAttackKind localAttack = attack;
+                    HelodCasGuidanceMode localGuidance = guidance;
+                    add(attack + "_" + guidance,
+                        aircraftLabel + " " + ("HD_CAS_Attack_" + attack).Translate() + " — "
+                            + ("HD_CAS_Guidance_" + guidance).Translate(),
+                        status, attackRejection, description,
+                        () => BeginCas(map, forwardBase, op, localGuidance, localAttack, aircraft));
+                }
+            }
+        }
+
+        private static void BeginCas(Map map, HelodForwardBase forwardBase, Pawn op,
+            HelodCasGuidanceMode guidance, HelodCasAttackKind attack, HelodCasAircraftKind aircraft)
+        {
+            switch (guidance)
+            {
+                case HelodCasGuidanceMode.Flare:
+                    HelodCasSupportUtility.BeginFlareTargeting(map, forwardBase, op, attack, aircraft);
+                    break;
+                case HelodCasGuidanceMode.Laser:
+                    HelodCasSupportUtility.BeginLaserTargeting(map, forwardBase, op, attack, aircraft);
+                    break;
+                default:
+                    HelodCasSupportUtility.BeginTalkOnTargeting(map, forwardBase, op, attack, aircraft);
+                    break;
+            }
+        }
+
+        private static void AddW48Options(SupportRadioSource source, Map map, bool homeMap,
+            HelodForwardBase forwardBase, string useStatus, Action<string, string, string, string, string, Action> add)
+        {
+            const HelodForwardBaseService service = HelodForwardBaseService.W48Support;
+            Pawn op = source.Operator;
+            CompTelegraphTable station = source.Station;
+            int now = Find.TickManager.TicksGame;
+            if (forwardBase.HasPendingW48Order)
+            {
+                // A pending order is already bound to its target; list it once.
+                if (!homeMap) return;
+                if (forwardBase.W48AwaitingAuthorization)
+                {
+                    add("Authorize", "HD_SupportRadio_W48Authorize".Translate().ToString(),
+                        "HD_W48_Status_AwaitingAuthorization".Translate(
+                            (forwardBase.W48AuthorizationExpiryTick - now).ToStringTicksToPeriod()).ToString(),
+                        Rejection(source, forwardBase, service, false),
+                        "HD_W48_FinalAuthorizationPrompt".Translate().ToString(),
+                        () => ConfirmW48(source, forwardBase));
+                    return;
+                }
+                add("Request", ServiceLabel(service),
+                    "HD_W48_Status_Delivering".Translate(
+                        Math.Max(0, forwardBase.W48DeliveryTick - now).ToStringTicksToPeriod()).ToString(),
+                    "HD_W48_NotReady".Translate().ToString(), null, null);
+                return;
+            }
+            add("Request", ServiceLabel(service), useStatus,
+                Rejection(source, forwardBase, service)
+                    ?? (HelodW48SupportUtility.CanRequest(map, forwardBase) ? null : "HD_W48_Unavailable".Translate().ToString()),
+                "HD_W48_RequestPrompt".Translate(HelodForwardBase.W48DeliveryHours,
+                    HelodForwardBase.W48AuthorizationHours).ToString(),
+                () => HelodW48SupportUtility.BeginRequestTargeting(map, forwardBase, station, op));
+        }
+
+        // Nuclear release keeps its own confirmation.
+        private static void ConfirmW48(SupportRadioSource source, HelodForwardBase forwardBase)
+        {
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                "HD_W48_FinalAuthorizationPrompt".Translate(),
+                "HD_W48_Authorize".Translate(),
+                () =>
+                {
+                    string failure = Rejection(source, forwardBase, HelodForwardBaseService.W48Support, false);
+                    if (failure != null)
+                    {
+                        Messages.Message(failure, MessageTypeDefOf.RejectInput);
+                        return;
+                    }
+                    if (forwardBase.TryAuthorizeW48(out string reason))
+                        Messages.Message("HD_W48_Launched".Translate(), forwardBase, MessageTypeDefOf.ThreatBig);
+                    else
+                        Messages.Message(reason, MessageTypeDefOf.RejectInput);
+                },
+                "CancelButton".Translate(),
+                null));
+        }
+    }
+}

@@ -382,7 +382,7 @@ namespace Helodrace.Tests.Frozen
         private void DrawMilitaryActivityList(Rect rect)
         {
             Widgets.Label(new Rect(rect.x, rect.y, rect.width, 50f), "HD_Company_PioneerDesc".Translate());
-            float width = (rect.width - 24f) / 3f;
+            float width = (rect.width - 12f) / 2f;
             if (Widgets.ButtonText(new Rect(rect.x, rect.y + 68f, width, 42f), "HD_TelegraphTable_Military_ForwardBase".Translate()))
             {
                 selectedMilitaryActivity = MilitaryActivity.ForwardBaseContract;
@@ -394,9 +394,6 @@ namespace Helodrace.Tests.Frozen
             }
             if (Widgets.ButtonText(new Rect(rect.x + width + 12f, rect.y + 68f, width, 42f), "HD_TelegraphTable_Military_ForwardBaseContracts".Translate()))
                 selectedMilitaryActivity = MilitaryActivity.ForwardBaseContracts;
-            if (Widgets.ButtonText(new Rect(rect.x + (width + 12f) * 2f, rect.y + 68f, width, 42f), "HD_TelegraphTable_Military_RequestSupport".Translate()))
-                Find.WindowStack.Add(new Dialog_ForwardBaseSupport(SelectedMilitaryFaction(), this,
-                    telegraphTable.TryGetComp<CompTelegraphTable>()));
         }
 
         private Faction SelectedMilitaryFaction() => telegraphTable?.TryGetComp<CompTelegraphTable>()?.Provider;
