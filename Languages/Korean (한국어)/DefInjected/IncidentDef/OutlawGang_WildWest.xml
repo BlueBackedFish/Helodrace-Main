@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_OutlawCaravanAmbush.label>무법자 매복</HD_OutlawCaravanAmbush.label>
+  <HD_OutlawCaravanAmbush.letterLabel>무법자 패거리</HD_OutlawCaravanAmbush.letterLabel>
+  <HD_OutlawCaravanAmbush.letterText>{0}이(가) {1}에서 떨어져 나온 무법자 패거리에게 매복 공격을 받았습니다. 긴 코트와 챙 넓은 모자 차림에 리볼버와 레버액션 소총을 들었습니다.
+
+{1}은(는) 이들을 감싸지 않습니다. 싸우는 동안 쏘거나 죽이거나 붙잡아도 우호도는 변하지 않습니다. 도주하기 시작한 뒤에 공격하면 우호도가 변합니다.</HD_OutlawCaravanAmbush.letterText>
+</LanguageData>

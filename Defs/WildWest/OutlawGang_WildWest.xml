@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Caravan ambushes by the listed factions are replaced at this chance by a
-       4-5 pawn outlaw gang of gangFaction, only when the original group's threat
-       points fall in pointsRange. The gang appears whatever gangFaction's goodwill
-       is and fights the player on its own; its faction relation stays as it is. -->
+  <!-- The outlaw gang ambushes player caravans in its own incident, beside the
+       native bandit ambush. It is a 4-5 pawn gang of gangFaction and only comes
+       when the threat points fall in pointsRange. The gang appears whatever
+       gangFaction's goodwill is and fights the player on its own; its faction
+       relation stays as it is. -->
   <Helodrace.HelodOutlawGangDef>
     <defName>HD_OutlawGang</defName>
-    <chance>0.22</chance>
     <countRange>4~5</countRange>
     <pointsRange>200~1200</pointsRange>
-    <factions>
-      <li>Pirate</li>
-    </factions>
     <gangFaction>HD_HelodCivilLowFaction</gangFaction>
     <leaderKind>HD_OutlawBoss</leaderKind>
     <memberKinds>
@@ -19,6 +16,40 @@
       <li>HD_OutlawRifleman</li>
     </memberKinds>
   </Helodrace.HelodOutlawGangDef>
+
+  <IncidentDef>
+    <defName>HD_OutlawCaravanAmbush</defName>
+    <label>outlaw ambush</label>
+    <category>ThreatBig</category>
+    <targetTags>
+      <li>Caravan</li>
+      <li>Map_TempIncident</li>
+    </targetTags>
+    <workerClass>Helodrace.IncidentWorker_OutlawCaravanAmbush</workerClass>
+    <pointsScaleable>true</pointsScaleable>
+    <minRefireDays>3</minRefireDays>
+    <letterLabel>Outlaw gang</letterLabel>
+    <letterText>{0} has been ambushed by an outlaw gang that has broken with {1}. They wear long coats and wide-brimmed hats and carry revolvers and lever-action rifles.
+
+{1} does not stand behind them: shooting, killing or capturing them while they fight does not affect goodwill. Attacking them once they flee does.</letterText>
+    <letterDef>ThreatBig</letterDef>
+    <tale>CaravanAmbushedByHumanlike</tale>
+    <!-- About a fifth as often as the native bandit ambush. -->
+    <mtbDaysByBiome>
+      <TemperateForest>90</TemperateForest>
+      <BorealForest>90</BorealForest>
+      <TropicalRainforest>90</TropicalRainforest>
+      <AridShrubland>70</AridShrubland>
+      <Desert>90</Desert>
+      <Tundra>135</Tundra>
+      <TropicalSwamp>135</TropicalSwamp>
+      <TemperateSwamp>135</TemperateSwamp>
+      <ColdBog>160</ColdBog>
+      <ExtremeDesert>120</ExtremeDesert>
+      <IceSheet>180</IceSheet>
+      <SeaIce>270</SeaIce>
+    </mtbDaysByBiome>
+  </IncidentDef>
 
   <PawnKindDef Name="HD_OutlawBase" ParentName="HD_HelodBasePawnKind" Abstract="True">
     <isFighter>true</isFighter>

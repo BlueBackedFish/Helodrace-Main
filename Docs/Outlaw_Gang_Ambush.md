@@ -1,15 +1,14 @@
 # 무법자 패거리 상단 피습
 
-2026-11-18. 상단 피습(`Ambush`) 사건에서 일반 해적 무리를 일정 확률로 서부극 차림의 헤로드 무법자 4~5명으로 바꾼다. 무법자는 새 팩션이 아니라 기존 LOW 팩션(`HD_HelodCivilLowFaction`, 헤로드 상업 연합) 소속이며, LOW와의 관계를 바꾸지 않고 폰 단위로만 플레이어와 싸운다.
+2026-11-18. 상단 피습과 별개인 사건 `HD_OutlawCaravanAmbush`('무법자 매복')로 서부극 차림의 헤로드 무법자 4~5명이 플레이어 캐러밴을 습격한다. 바닐라 상단 피습(`Ambush`)은 건드리지 않아 해적 무리는 그대로 나온다. 무법자는 새 팩션이 아니라 기존 LOW 팩션(`HD_HelodCivilLowFaction`, 헤로드 상업 연합) 소속이며, LOW와의 관계를 바꾸지 않고 폰 단위로만 플레이어와 싸운다.
 
-## 연결 지점
+## 사건 (`Defs/WildWest/OutlawGang_WildWest.xml`)
 
-| 지점 | 내용 |
-| --- | --- |
-| `IncidentWorker_Ambush_EnemyFaction.GeneratePawns` 후처리 | 바닐라가 고른 팩션이 `HD_OutlawGang.factions`(기본 `Pirate`)이고 플레이어에게 적대적이며 위협 점수가 `pointsRange`(200~1200) 안일 때 `chance`(22%)로 굴린다. 맞으면 원래 폰을 `PawnDiscardDecideMode.Discard`로 버리고 무법자를 `gangFaction`(LOW) 소속으로 만든 뒤 `parms.faction`을 LOW로 바꾼다. 바닐라 `DoExecute`가 이 팩션으로 `LordJob_AssaultColony`와 편지를 만든다. |
-| `IncidentWorker_Ambush.GetLetterLabel`, `IncidentWorker_Ambush_EnemyFaction.GetLetterText` | 무법자 폰이면 '무법자 패거리' 제목과 본문으로 바꾼다. 본문에 우호도 규칙을 적는다. |
+- `IncidentDef HD_OutlawCaravanAmbush`: `ThreatBig`, 대상 `Caravan`·`Map_TempIncident`, `IncidentWorker_OutlawCaravanAmbush`(`IncidentWorker_Ambush` 파생). 발생 간격(`mtbDaysByBiome`)은 바닐라 상단 피습의 약 4.5배(온대림 90일, 사막 90일, 해빙 270일 등), 재발생 최소 3일.
+- 발생 조건: 위협 점수가 `HD_OutlawGang.pointsRange`(200~1200) 안이고 LOW 팩션이 있고 패배하지 않았을 때. 무리가 4~5명으로 고정이라 점수가 높은 습격은 바닐라 사건에 맡긴다. LOW 우호도는 판정에 쓰지 않는다.
+- `GeneratePawns`: 무법자를 LOW 소속으로 만들고 `parms.faction`을 LOW로 둔다. `CreateLordJob`은 LOW의 `LordJob_AssaultColony`. 편지 제목·본문은 사건 정의의 `letterLabel`·`letterText`(번역: `DefInjected/IncidentDef/OutlawGang_WildWest.xml`)이며 본문에 우호도 규칙을 적는다.
 
-퀘스트 장소 매복(`SignalAction_Ambush`), 정착지 습격, 해적 캠프, 짐승 매복, 물건 요구(`CaravanDemand`)는 건드리지 않는다. LOW 팩션이 없거나 패배했으면 바꾸지 않는다. LOW 우호도는 판정에 쓰지 않는다.
+퀘스트 장소 매복(`SignalAction_Ambush`), 정착지 습격, 해적 캠프, 짐승 매복, 물건 요구(`CaravanDemand`)는 건드리지 않는다.
 
 ## 적대와 우호도
 
@@ -36,12 +35,14 @@
 
 ## 검증
 
-실제 1.7 검사: `Source/Tests/OutlawGang/Start-Checks.ps1 -RuntimeRoot .codex-staging/OutlawGang/<run>`. `run-08`: **149 PASS, COMPLETE**.
+실제 1.7 검사: `Source/Tests/OutlawGang/Start-Checks.ps1 -RuntimeRoot .codex-staging/OutlawGang/<run>`. `split-04`: **120 PASS, COMPLETE**, 새 ERROR 없음.
 
-- LOW 우호도를 80(비적대)으로 두고 확률 1로 바닐라 `GeneratePawns`를 호출: 바닐라가 `Pirate`를 고른 4회 모두 LOW 소속 무법자 4~5명, 두목 1명, 장비·의상, `parms.faction` LOW, 편지 제목·본문 교체. 다른 팩션(무작위로 고른 바닐라 적 팩션)은 그대로. 점수 3000과 확률 0은 10회씩 바닐라 무리.
+- 바닐라 `Ambush`는 `IncidentWorker_Ambush_EnemyFaction` 그대로, `HD_OutlawCaravanAmbush`는 캐러밴 대상 별도 사건. `CanAmbush`는 500점 허용, 150·3000점 거부.
+- LOW 우호도 80(비적대)에서 사건 `GeneratePawns` 4회: LOW 소속 무법자 4~5명, 두목 1명, 장비·의상, `parms.faction` LOW, 사건 정의 편지 본문.
 - 월드로 보낸 무법자는 `HD_WW_HelodSettler`로 바뀜.
 - 홈 맵에 무법자를 `LordJob_AssaultColony`(LOW)로 스폰: 무법자↔정착민 상호 적대, 일반 LOW 폰과 LOW 팩션은 비적대, 이름 색이 일반 LOW 폰과 같음, 양쪽 표적 탐색이 서로를 찾고 정착민은 일반 LOW 폰을 표적으로 삼지 않음.
 - 정착민이 쏘기·죽이기, `Notify_MemberCaptured` 호출 뒤 우호도 80 유지. `PanicFlee` 상태 무법자는 적대가 풀리고 쏘면 80→74. 일반 LOW 폰을 쏘면 여전히 감소.
-- 900틱 진행 뒤 남은 무법자가 스스로 정착민을 표적으로 잡음(`Wait_Combat`, `Goto`). 이후에도 LOW는 비적대.
+- 900틱 진행 뒤 남은 무법자가 스스로 정착민을 표적으로 잡음. 이후에도 LOW는 비적대.
+- 같은 검사에서 헤로드 난민 사건 분리와 디버그 퀘스트 명령도 확인한다(`Update_Plan_20261117.md`의 난민·디버그 항목).
 
-확인하지 않음: 실제 캐러밴이 월드에서 이동하다 사건을 맞아 캐러밴 전투 맵이 생성되는 전체 흐름, 실제로 포획 작업을 수행하는 경로(검사는 `Notify_MemberCaptured`를 직접 호출), 전투 균형, 외형 스크린샷.
+확인하지 않음: 실제 캐러밴이 월드에서 이동하다 사건을 맞아 캐러밴 전투 맵이 생성되는 전체 흐름(디버그 명령 'Fire outlaw caravan ambush'로 확인 가능), 실제로 포획 작업을 수행하는 경로, 전투 균형, 외형 스크린샷.
