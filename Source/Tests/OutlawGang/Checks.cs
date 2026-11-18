@@ -52,64 +52,59 @@ public sealed class Checks:GameComponent
     {
         Find.TickManager.Pause();var map=Find.CurrentMap;
         var settings=HelodOutlawGangDef.Settings;
-        Check(settings!=null&&Math.Abs(settings.chance-.22f)<.001f&&settings.countRange.min==4&&settings.countRange.max==5,"Tuning def loads with 22% chance and 4-5 pawns");
+        Check(settings!=null&&settings.countRange.min==4&&settings.countRange.max==5,"Tuning def loads with 4-5 pawns");
         low=OutlawGangReplacement.GangFaction();
         Check(low!=null&&low.def.defName=="HD_HelodCivilLowFaction","Gang faction is the existing LOW faction");
         SetGoodwill(low,80);
         Check(!low.HostileTo(Faction.OfPlayer)&&low.PlayerGoodwill==80,"LOW starts friendly (goodwill 80)");
-        var pirateDef=DefDatabase<FactionDef>.GetNamed("Pirate");
-        var pirate=Find.FactionManager.FirstFactionOfDef(pirateDef);
-        if(pirate==null)
+        var def=DefDatabase<IncidentDef>.GetNamed("HD_OutlawCaravanAmbush");
+        Check(def.Worker is IncidentWorker_OutlawCaravanAmbush&&def.targetTags.Any(t=>t.defName=="Caravan"),"Outlaw ambush is its own caravan incident");
+        var native=DefDatabase<IncidentDef>.GetNamed("Ambush");
+        Check(native.Worker.GetType()==typeof(IncidentWorker_Ambush_EnemyFaction),"Native bandit ambush keeps its own worker");
+        var worker=(IncidentWorker_OutlawCaravanAmbush)def.Worker;
+        var generate=AccessTools.Method(typeof(IncidentWorker_OutlawCaravanAmbush),"GeneratePawns");
+        var text=AccessTools.Method(typeof(IncidentWorker_OutlawCaravanAmbush),"GetLetterText");
+        Check(OutlawGangReplacement.CanAmbush(500)&&!OutlawGangReplacement.CanAmbush(150)&&!OutlawGangReplacement.CanAmbush(3000),"Gang ambushes only inside 200-1200 threat points");
+        for(int i=0;i<4;i++)
         {
-            // The quicktest world may not roll a pirate band.
-            pirate=FactionGenerator.NewGeneratedFaction(new FactionGeneratorParms(pirateDef));
-            Find.FactionManager.Add(pirate);
-            Write("NOTE: generated a Pirate faction for the quicktest world");
-        }
-        Check(pirate.HostileTo(Faction.OfPlayer),"Pirate faction exists and is hostile");
-        float chance=settings.chance;
-        var worker=(IncidentWorker_Ambush_EnemyFaction)DefDatabase<IncidentDef>.GetNamed("Ambush").Worker;
-        var generate=AccessTools.Method(typeof(IncidentWorker_Ambush_EnemyFaction),"GeneratePawns");
-        var text=AccessTools.Method(typeof(IncidentWorker_Ambush_EnemyFaction),"GetLetterText");
-        var label=AccessTools.Method(typeof(IncidentWorker_Ambush),"GetLetterLabel");
-        IncidentParms Parms(Faction f,float points)=>new IncidentParms{target=map,faction=f,points=points};
-        settings.chance=1f;
-        // Native GeneratePawns rolls the ambushing faction itself.
-        int hits=0;
-        for(int attempt=0;attempt<80&&hits<4;attempt++)
-        {
-            var parms=Parms(pirate,500);
+            var parms=new IncidentParms{target=map,points=500};
             var gang=(List<Pawn>)generate.Invoke(worker,new object[]{parms});
-            if(parms.faction!=low)
+            Check(parms.faction==low,"Ambush parms carry the LOW faction");
+            CheckGang(gang,low,"Outlaw ambush");
+            if(i==0)
             {
-                Check(parms.faction!=pirate&&!gang.Any(OutlawGangReplacement.IsOutlaw),"Caravan ambush by "+parms.faction?.def.defName+" stays native");
-                foreach(var p in gang)Find.WorldPawns.PassToWorld(p,PawnDiscardDecideMode.Discard);
-                continue;
+                string letter=(string)text.Invoke(worker,new object[]{gang[0],parms});
+                string expected=def.letterText.Formatted("yourCaravan".TranslateSimple(),low.NameColored).Resolve().CapitalizeFirst();
+                Check(letter==expected,"Outlaw ambush letter uses the incident text");
+                fighters=gang;
             }
-            hits++;
-            CheckGang(gang,low,"Caravan ambush");
-            string letter=(string)text.Invoke(worker,new object[]{gang[0],parms});
-            string expected="HD_OutlawGang_CaravanLetterText".Translate("yourCaravan".TranslateSimple(),low.NameColored).Resolve().CapitalizeFirst();
-            Check(letter==expected,"Caravan ambush letter uses the outlaw text");
-            Check((string)label.Invoke(worker,new object[]{gang[0],parms})=="HD_OutlawGang_LetterLabel".Translate(),"Caravan ambush letter label names the outlaw gang");
-            if(hits==1)fighters=gang;
             else foreach(var p in gang)Find.WorldPawns.PassToWorld(p,PawnDiscardDecideMode.Discard);
         }
-        Check(hits==4,"Pirate caravan ambushes became LOW outlaw gangs four times");
-        for(int i=0;i<10;i++)
+        // The Helod refugee event is separate: vanilla refugee incidents stay vanilla.
+        int HelodRefugees()=>PawnsFinder.All_AliveOrDead.Count(p=>p.kindDef?.defName=="HD_HelodRefugee");
+        int before=HelodRefugees();
+        var vanillaPod=DefDatabase<IncidentDef>.GetNamed("RefugeePodCrash");
+        var vanillaParms=StorytellerUtility.DefaultParmsNow(vanillaPod.category,map);
+        Check(vanillaPod.Worker.TryExecute(vanillaParms)&&HelodRefugees()==before,"Vanilla refugee pod crash keeps a vanilla refugee");
+        var refugeeDef=DefDatabase<IncidentDef>.GetNamed("HD_HelodRefugees");
+        var refugeeParms=StorytellerUtility.DefaultParmsNow(refugeeDef.category,map);
+        Check(refugeeDef.Worker.CanFireNow(refugeeParms)&&refugeeDef.Worker.TryExecute(refugeeParms),"Helod refugee event fires");
+        Check(HelodRefugees()>before,"Helod refugee event generates Helod refugees ("+(HelodRefugees()-before)+")");
+        Write("Helod refugee quest: "+Find.QuestManager.QuestsListForReading.Last().root.defName);
+        // The debug command starts every Helodrace quest that can run here.
+        Find.ResearchManager.DebugSetAllProjectsFinished();
+        var startQuest=AccessTools.Method(typeof(QuestDebugActions),"GenerateQuest");
+        foreach(var quest in DefDatabase<QuestScriptDef>.AllDefs.Where(q=>q.defName.StartsWith("HD_")&&q.root!=null).ToList())
         {
-            var high=(List<Pawn>)generate.Invoke(worker,new object[]{Parms(pirate,3000)});
-            Check(high.Count>0&&!high.Any(OutlawGangReplacement.IsOutlaw),"Points above the range keep the native group ("+high.Count+" pawns)");
-            foreach(var p in high)Find.WorldPawns.PassToWorld(p,PawnDiscardDecideMode.Discard);
+            int count=Find.QuestManager.QuestsListForReading.Count;
+            var slate=new RimWorld.QuestGen.Slate();slate.Set("points",StorytellerUtility.DefaultThreatPointsNow(map));
+            bool canRun=quest.CanRun(slate,map);
+            startQuest.Invoke(null,new object[]{quest});
+            int added=Find.QuestManager.QuestsListForReading.Count-count;
+            Write("Debug quest "+quest.defName+": canRun="+canRun+" added="+added);
+            Check(!canRun||added==1,"Debug command starts "+quest.defName);
+            if(quest.defName.StartsWith("HD_Recon_"))Check(canRun&&added==1,"Recon quest "+quest.defName+" can be started");
         }
-        settings.chance=0f;
-        for(int i=0;i<10;i++)
-        {
-            var normal=(List<Pawn>)generate.Invoke(worker,new object[]{Parms(pirate,500)});
-            Check(normal.Count>0&&!normal.Any(OutlawGangReplacement.IsOutlaw),"Chance 0 keeps ordinary bandits");
-            foreach(var p in normal)Find.WorldPawns.PassToWorld(p,PawnDiscardDecideMode.Discard);
-        }
-        settings.chance=chance;
         // An outlaw that leaves alive becomes an ordinary LOW member in the world.
         var leaver=OutlawGangReplacement.Generate(low,map.Tile)[0];
         Find.WorldPawns.PassToWorld(leaver,PawnDiscardDecideMode.KeepForever);

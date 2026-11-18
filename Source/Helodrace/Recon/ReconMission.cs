@@ -25,7 +25,8 @@ namespace Helodrace.Recon
         [NoTranslate] public SlateRef<string> outSignalSuccess;
         [NoTranslate] public SlateRef<string> outSignalFail;
 
-        protected override bool TestRunInt(Slate slate) => site.GetValue(slate) != null;
+        // The site is only generated in the real run, so the test run cannot check it.
+        protected override bool TestRunInt(Slate slate) => true;
 
         protected override void RunInt()
         {

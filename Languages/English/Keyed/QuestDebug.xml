@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_DebugQuest_PickQuest>Helodrace quest to start</HD_DebugQuest_PickQuest>
+  <HD_DebugQuest_PickCaravan>Caravan to ambush</HD_DebugQuest_PickCaravan>
+  <HD_DebugQuest_NoQuests>No Helodrace quests are loaded.</HD_DebugQuest_NoQuests>
+  <HD_DebugQuest_NoCaravan>There is no player caravan to ambush. Form a caravan first.</HD_DebugQuest_NoCaravan>
+  <HD_DebugQuest_CannotRunTag>{0} (cannot run now)</HD_DebugQuest_CannotRunTag>
+  <HD_DebugQuest_CannotRun>{0} cannot start here now (threat points {1}). Check what it needs: production contracts need a built workbench that can make the product, a non-hostile client and supplier faction and a client settlement nearby; recon needs a non-hostile faction leader to ask and a hostile camp site within reach.</HD_DebugQuest_CannotRun>
+  <HD_DebugQuest_CannotFire>{0} cannot fire here now (threat points {1}).</HD_DebugQuest_CannotFire>
+</LanguageData>

@@ -48,6 +48,36 @@
 - **HIGH 팩션 전용 습격·회사·서비스, 본격적 접선 수단, 무전기 회사 추가**: 회사 목록은 `Telegraph_Company_Directory.md`를 확장. 접선 수단(무전·전진기지·대사관 등)이 정해져야 무전기 목록과 서비스가 결정된다. 세 항목을 하나의 설계로 묶는다.
 - **현대 기술 추가 검토**: 현재 `ModernWar` 연구·장비 범위 점검 후 빈 영역 목록부터.
 
+## 헤로드 난민 사건 (2026-11-18)
+
+바닐라 난민 사건·퀘스트는 그대로 두고, 별도 사건 `HD_HelodRefugees`('헤로드 난민')가 바닐라 난민 퀘스트 하나를 헤로드 난민으로 준다 (`Defs/Helod/Refugees/Refugees_Helod.xml`, `Source/Helodrace/Helod/HelodRefugees.cs`).
+
+- 사건: `Misc`, 대상 `Map_PlayerHome`, `IncidentWorker_HelodRefugees`(`IncidentWorker_GiveQuest` 파생), 기본 확률 1.5(바닐라 탈출 포드 추락과 같음). `HD_RefugeeSettings.quests` 중 지금 실행 가능한 것을 무작위로 고른다: `RefugeePodCrash`, Royalty가 있으면 `Hospitality_Refugee`.
+- 빈도: 플레이어가 헤로드면 기본 확률 × 1, 아니면 × 0.15 (`helodPlayerChanceFactor`, `otherPlayerChanceFactor`). 헤로드 판정은 플레이어 팩션이 `HD_HelodPlayerColony`이거나 자유 정착민의 절반 이상이 헤로드일 때.
+- 이 사건이 퀘스트를 만드는 동안 생성되는 `refugeeKinds`(`Refugee`, `SpaceRefugee`, `SpaceRefugee_Clothed`) 폰만 `HD_HelodRefugee`로 바뀐다. 퀘스트 문구·보상·팩션은 바닐라 그대로다. 바닐라 사건으로 나온 난민은 바꾸지 않는다.
+- 말썽꾼: 헤로드 난민 사건 무리의 12%에 성인 1명(25% 확률로 2명)이 숨은 `HD_RefugeeTroublemaker`를 가진다 (`Hediff_RefugeeTroublemaker`, `HelodRefugeeTroublemaker.cs`). 플레이어 거점 맵에서 깨어 있고 징집·정신 상태·전투 중이 아닐 때, 첫 행동은 1.5~3일 뒤, 이후 5~9일마다 다음 중 하나를 한다.
+  - 도둑질: 창고의 물건(가치 40~1200)을 자기 소지품에 넣는다. 퀘스트 손님은 떠날 때 그대로 가져간다.
+  - 방화: 거주 구역 안의 가연성 건물에 작은 불을 낸다.
+  - 파손: 고장 가능한 건물을 고장 내고, 없으면 의자·침대·작업대에 최대 내구도 30% 피해.
+  - 들킬 확률 30% + 시야 안 깨어 있는 정착민 1명당 25%(최대 95%). 들키면 범인을 지목하는 편지가 오고 건강 탭에 '말썽꾼'이 드러난다. 들키지 않으면 범인 없는 메시지만 뜬다(고장은 바닐라 고장 메시지).
+
+실제 1.7 검사(`Source/Tests/OutlawGang`, split-04): 바닐라 `RefugeePodCrash` 사건은 헤로드 난민을 만들지 않고, `HD_HelodRefugees`는 발생해 헤로드 난민을 만든다(`RefugeePodCrash`, `Hospitality_Refugee` 각각 확인). 게임 내 확인 필요: 말썽꾼 세 행동과 편지, 도둑질한 손님이 떠날 때 물건 소지.
+
+아직 하지 않음: 도둑질 후 맵 밖으로 달아나는 행동(현재는 소지품에 숨기기만 한다), 헤로드 난민 전용 퀘스트 문구(지금은 바닐라 퀘스트 문구를 쓴다).
+
+## 무법자 매복 (2026-11-18)
+
+상단 피습과 별개인 캐러밴 사건 `HD_OutlawCaravanAmbush`('무법자 매복')로 서부극 무법자 4~5명이 습격한다 (`Defs/WildWest/OutlawGang_WildWest.xml`, `Source/Helodrace/WildWest/OutlawGangReplacement.cs`, 상세: `Outlaw_Gang_Ambush.md`). 바닐라 상단 피습(`Ambush`)과 퀘스트 장소 매복은 바꾸지 않는다.
+
+- 발생: `ThreatBig` 캐러밴 사건, 바닐라 상단 피습의 약 4.5배 간격, 위협 점수 200~1200일 때만. 무법자는 기존 LOW 팩션(`HD_HelodCivilLowFaction`) 소속이며, 습격 Lord와 편지도 LOW 이름으로 나온다. LOW 우호도와 관계없이 나온다.
+- 적대: 팩션 관계는 그대로 두고 폰 단위로만 적대한다(`GenHostility.HostileTo` 두 오버로드, LOW 탐색자에 플레이어 표적을 더하는 `AttackTargetsCache.GetPotentialTargetsFor`). 이름 색은 팩션 관계를 따르므로 일반 LOW 폰과 같다.
+- 우호도: 싸우는 동안 쏘기·죽이기·붙잡기는 우호도 변화 없음. 도주(`PanicFlee` 정신 상태, `LordToil_PanicFlee`·`LordToil_ExitMap`) 중에는 적대가 풀리고 공격하면 바닐라대로 우호도가 깎인다. 살아서 월드로 나간 무법자는 LOW 기본 PawnKind로 바뀌어 다시 적대 폰으로 쓰이지 않는다.
+- 구성: 두목 1명(검은 모자·더스터, 리볼버) + 총잡이(리볼버)·소총수(레버액션 소총, 가죽 조끼) 무작위.
+
+실제 1.7 검사(`Source/Tests/OutlawGang`, split-04) 120 PASS: 별도 사건 정의·점수 범위, LOW 무법자 생성·편지, 홈 맵에서 상호 적대·이름 색·표적 탐색, 사격·사살·포획 시 우호도 80 유지, 도주 시 적대 해제와 우호도 감소(80→74), 900틱 뒤 무법자가 스스로 정착민을 겨냥함을 확인. 실제 캐러밴 이동 중 사건 발생 흐름과 전투 균형은 확인하지 않았다.
+
+아직 하지 않음: 물건 요구(`CaravanDemand`) 사건 대체, 해적 캠프를 무법자 은신처로 바꾸는 별도 장소.
+
 ## 정찰·위력정찰 퀘스트 (2026-11-18)
 
 바닐라 도적 주둔지 퀘스트 구조(`BanditCamp` 태그 현장)에 관측 임무 QuestPart를 얹었다 (`Defs/Recon/QuestScripts_Recon.xml`, `Source/Helodrace/Recon/ReconMission.cs`). 두 QuestScriptDef `HD_Recon_Covert`(정찰), `HD_Recon_InForce`(위력정찰), 각각 `rootSelectionWeight` 0.5, `rootMinPoints` 350, 필요 연구 없음.
@@ -58,39 +88,9 @@
 - 조건을 채우기 전에 맵을 떠나거나 현장이 사라지면 실패. 수치는 XML의 `QuestNode_HDRecon` 필드(`holdHours`, `zoneRadius`, `withdrawDistance`, `maxCasualties`, `maxInjury`)로 조정한다.
 - 보상: 바닐라 `QuestNode_GiveRewards`(호감도·명예 허용). 보상 가치는 현장 위협 점수 기준값 × 1.0(정찰), × 1.25(위력정찰). 도적 주둔지 소탕(× 1.75)보다 낮다.
 
-빌드만 확인했다(다른 세션의 미완성 변경 때문에 HEAD 사본에 이 파일을 넣어 컴파일 확인). 게임 내 확인 필요: 퀘스트 생성·현장 도착 시 관측 지점 위치와 테두리 표시, 경고 진행도, 발각도 수치 감도(낮·밤), 사격 시 즉시 실패와 적 공격 전환, 위력정찰 철수 판정과 맵 이탈 성공, 보상 지급.
+수정: `QuestNode_HDRecon.TestRunInt`가 테스트 실행에서 아직 만들어지지 않은 `$site`를 검사해 두 퀘스트가 한 번도 실행될 수 없었다. 테스트 실행에서는 항상 통과하게 바꿨다. 실제 1.7 검사(`Source/Tests/OutlawGang`, split-04)에서 디버그 명령으로 두 퀘스트 생성 확인. 게임 내 확인 필요: 현장 도착 시 관측 지점 위치와 테두리 표시, 경고 진행도, 발각도 수치 감도(낮·밤), 사격 시 즉시 실패와 적 공격 전환, 위력정찰 철수 판정과 맵 이탈 성공, 보상 지급.
 
 아직 하지 않음: 헤로드 팩션 전용 의뢰인·필요 연구, 정찰 결과(정보) 보상, 발각도 표시 막대, 플레이어가 직접 관측 지점을 지정하는 방식.
-
-## 난민 대체 (2026-11-18)
-
-바닐라 난민 퀘스트 구조는 그대로 두고 폰 생성 시점에서 종류만 바꾼다 (`Defs/Helod/Refugees/Refugees_Helod.xml`, `Source/Helodrace/Helod/HelodRefugees.cs`).
-
-- 대상 PawnKind: `Refugee`(Royalty `Hospitality_Refugee`), `SpaceRefugee`·`SpaceRefugee_Clothed`(`RefugeePodCrash`, `OpportunitySite_DownedRefugee`, 추격당하는 난민 등). `HD_RefugeeSettings.replacements`에서 바꾼다.
-- 대체 확률: 플레이어가 헤로드면 70%, 아니면 10% (`helodPlayerReplaceChance`, `otherPlayerReplaceChance`). 헤로드 판정은 플레이어 팩션이 `HD_HelodPlayerColony`이거나 자유 정착민의 절반 이상이 헤로드일 때.
-- 퀘스트 생성 중에는 같은 퀘스트의 난민이 한 번만 굴린 결과를 공유해 무리 전체가 헤로드이거나 전체가 바닐라다. 대체 폰은 `HD_HelodRefugee`이며 팩션은 바닐라 그대로다.
-- 말썽꾼: 난민 무리(바닐라 포함)의 12%에 성인 1명(25% 확률로 2명)이 숨은 `HD_RefugeeTroublemaker`를 가진다 (`Hediff_RefugeeTroublemaker`, `HelodRefugeeTroublemaker.cs`). 플레이어 거점 맵에서 깨어 있고 징집·정신 상태·전투 중이 아닐 때, 첫 행동은 1.5~3일 뒤, 이후 5~9일마다 다음 중 하나를 한다.
-  - 도둑질: 창고의 물건(가치 40~1200)을 자기 소지품에 넣는다. 퀘스트 손님은 떠날 때 그대로 가져간다.
-  - 방화: 거주 구역 안의 가연성 건물에 작은 불을 낸다.
-  - 파손: 고장 가능한 건물을 고장 내고, 없으면 의자·침대·작업대에 최대 내구도 30% 피해.
-  - 들킬 확률 30% + 시야 안 깨어 있는 정착민 1명당 25%(최대 95%). 들키면 범인을 지목하는 편지가 오고 건강 탭에 '말썽꾼'이 드러난다. 들키지 않으면 범인 없는 메시지만 뜬다(고장은 바닐라 고장 메시지).
-
-빌드만 확인했다. 게임 내 확인 필요: 각 퀘스트에서 헤로드 난민 생성, 말썽꾼 세 행동과 편지, 도둑질한 손님이 떠날 때 물건 소지.
-
-아직 하지 않음: 도둑질 후 맵 밖으로 달아나는 행동(현재는 소지품에 숨기기만 한다), 헤로드 난민 전용 퀘스트 문구.
-
-## 무법자 패거리 대체 (2026-11-18)
-
-상단 피습(`Ambush`, `IncidentWorker_Ambush_EnemyFaction`) 사건에서 일반 해적 무리를 서부극 무법자 4~5명으로 바꾼다 (`Defs/WildWest/OutlawGang_WildWest.xml`, `Source/Helodrace/WildWest/OutlawGangReplacement.cs`, 상세: `Outlaw_Gang_Ambush.md`). 퀘스트 장소 매복(`SignalAction_Ambush`)은 바꾸지 않는다.
-
-- 판정: 바닐라가 고른 팩션이 `Pirate`이고 위협 점수 200~1200일 때 22%. 맞으면 원래 폰을 버리고 무법자를 기존 LOW 팩션(`HD_HelodCivilLowFaction`) 소속으로 만들며, 습격 Lord와 편지도 LOW 이름으로 나온다. LOW 우호도와 관계없이 나온다.
-- 적대: 팩션 관계는 그대로 두고 폰 단위로만 적대한다(`GenHostility.HostileTo` 두 오버로드, LOW 탐색자에 플레이어 표적을 더하는 `AttackTargetsCache.GetPotentialTargetsFor`). 이름 색은 팩션 관계를 따르므로 일반 LOW 폰과 같다.
-- 우호도: 싸우는 동안 쏘기·죽이기·붙잡기는 우호도 변화 없음. 도주(`PanicFlee` 정신 상태, `LordToil_PanicFlee`·`LordToil_ExitMap`) 중에는 적대가 풀리고 공격하면 바닐라대로 우호도가 깎인다. 살아서 월드로 나간 무법자는 LOW 기본 PawnKind로 바뀌어 다시 적대 폰으로 쓰이지 않는다.
-- 구성: 두목 1명(검은 모자·더스터, 리볼버) + 총잡이(리볼버)·소총수(레버액션 소총, 가죽 조끼) 무작위.
-
-실제 1.7 검사(`Source/Tests/OutlawGang`, run-08) 149 PASS: LOW 우호도 80에서 바닐라 `GeneratePawns` 호출 시 LOW 무법자 생성·편지, 다른 팩션·범위 밖 점수·확률 0 유지, 홈 맵에서 상호 적대·이름 색·표적 탐색, 사격·사살·포획 시 우호도 80 유지, 도주 시 적대 해제와 우호도 감소(80→74), 900틱 뒤 무법자가 스스로 정착민을 겨냥함을 확인. 실제 캐러밴 이동 중 사건 발생 흐름과 전투 균형은 확인하지 않았다.
-
-아직 하지 않음: 물건 요구(`CaravanDemand`) 사건 대체, 해적 캠프를 무법자 은신처로 바꾸는 별도 장소.
 
 ## 대량 생산·군수품 발주 퀘스트 (2026-11-18)
 
@@ -133,3 +133,13 @@
 3. HIGH 팩션 접선·회사·서비스·무전기 → 전용 퀘스트·이벤트 → 수송 드론.
 4. 드론 공통 기반 → FPV·정찰 → 공격·배회형.
 5. 텍스처 준비에 맞춰 군용 밥, 재단 팩션.
+
+## 퀘스트·사건 디버그 명령 (2026-11-18)
+
+개발자 모드 디버그 동작 'Helodrace quests' 분류 (`Source/Helodrace/Core/QuestDebugActions.cs`).
+
+- Start Helodrace quest...: `HD_`로 시작하는 QuestScriptDef 목록. 현재 맵 위협 점수로 실행 가능 여부를 보고, 안 되는 퀘스트는 '(지금 실행 불가)'로 표시한다. 고르면 퀘스트를 만들어 퀘스트 목록에 올리고 알림 편지를 보낸다. 실행할 수 없으면 필요 조건(생산 계약: 제품을 만들 수 있는 작업대·비적대 발주/공급 팩션·가까운 정착지, 정찰: 비적대 팩션 지도자·닿는 적대 진지)을 메시지로 알린다.
+- Fire Helod refugees: 현재 맵에 `HD_HelodRefugees` 사건을 일으킨다.
+- Fire outlaw caravan ambush: 플레이어 캐러밴(여럿이면 선택)에 `HD_OutlawCaravanAmbush`를 일으킨다. 위협 점수는 200~1200으로 맞춘다.
+
+검사(split-04): 정찰 두 퀘스트는 명령으로 생성됨. 생산 계약 두 퀘스트는 빠른 테스트 세계에 작업대·정착지 조건이 없어 실행 불가로 표시됨(생산 계약 자체 검사 `Source/Tests/ProductionContracts`가 조건을 갖춘 생성을 다룬다).
