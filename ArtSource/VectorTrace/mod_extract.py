@@ -44,11 +44,17 @@ for f in bm.faces:
            ('axis' not in b or np.hypot(V[:,0]-b['axis'][0],V[:,2]-b['axis'][1]).max()<=b['axis'][2]):pick[k]+=ids
         break
 res={}
+# contact points: part vertices that touched the rest of the MH mesh (brace ends on the MH skin). mod_parts.py `snap`
+# pulls them onto the narrower UH skin, so the braces reach it.
+rest=bmesh.new();rest.from_mesh(mh.data);rest.faces.ensure_lookup_table();used=set(i for ids in pick.values() for i in ids)
+bmesh.ops.delete(rest,geom=[f for f in rest.faces if f.index in used],context='FACES');TR=BVHTree.FromBMesh(rest)
 for k,ids in pick.items():
     o=mh.copy();o.data=mh.data.copy();o.name='Mod '+k;bpy.context.scene.collection.objects.link(o)
     b2=bmesh.new();b2.from_mesh(o.data);b2.faces.ensure_lookup_table();keep=set(ids)
     bmesh.ops.delete(b2,geom=[f for f in b2.faces if f.index not in keep],context='FACES');b2.to_mesh(o.data);b2.free()
     V=np.array([v.co[:] for v in o.data.vertices]);res[k]=dict(faces=len(o.data.polygons),lo=V.min(0).round(3).tolist(),hi=V.max(0).round(3).tolist())
+    cd=cfg['parts'][k].get('contact_dist',0.03);CP=[p for p in V if TR.find_nearest(Vector(p),cd)[0] is not None]
+    o['mh_contact']=np.array(CP).ravel().tolist();res[k]['contact_points']=len(CP)
 bpy.data.objects.remove(mh)
 bpy.ops.file.make_paths_absolute();bpy.ops.wm.save_as_mainfile(filepath=str(out))
 print('MOD_EXTRACT',json.dumps(res))

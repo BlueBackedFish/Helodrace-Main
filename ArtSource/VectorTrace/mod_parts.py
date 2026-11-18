@@ -32,6 +32,7 @@ for name,p in cfg['parts'].items():
         for n_ in at.get('skin',['Fuselage']):
             so=bpy.data.objects[n_];tmp=bmesh.new();tmp.from_mesh(so.data);tmp.transform(so.matrix_world);me_=bpy.data.meshes.new('t');tmp.to_mesh(me_);sk.from_mesh(me_);tmp.free()
         T=BVHTree.FromBMesh(sk);V=np.array([v.co[:] for v in o.data.vertices]);moved=[]
+        CP=np.array(o.get('mh_contact',[]),float).reshape(-1,3)
         for side in ((-1,1) if at.get('per_side') else (0,)):
             sel=np.flatnonzero(np.sign(V[:,0])==side) if side else np.arange(len(V))
             d=np.array(at['dir'],float)*(-side if side else 1)  # per_side: dir is the inward direction for the starboard (-x) half mirrored
@@ -39,9 +40,27 @@ for name,p in cfg['parts'].items():
             hits=[T.ray_cast(Vector(V[i]),Vector(d),at.get('max_shift',0.5))[3] for i in sel];hits=[h for h in hits if h is not None]
             g=min(hits) if hits else 0.0
             if g>at.get('min_gap',0.01):
-                for i in sel:o.data.vertices[i].co=Vector(V[i]+d/np.linalg.norm(d)*(g-at.get('overlap',0.01)))
+                sh=d/np.linalg.norm(d)*(g-at.get('overlap',0.01))
+                for i in sel:o.data.vertices[i].co=Vector(V[i]+sh)
+                if len(CP):CP[(np.sign(CP[:,0])==side) if side else slice(None)]+=sh
             moved.append(round(float(g),3))
         report.setdefault('attach',{})[name]=moved
+        sn=at.get('snap')
+        if sn and len(CP):  # brace ends that sat on the MH skin stop short of the narrower UH skin: pull them on, stretch nearby
+            V=np.array([v.co[:] for v in o.data.vertices])
+            dc=np.array([np.min(np.linalg.norm(CP-v,axis=1)) for v in V]);cont=np.flatnonzero(dc<=sn.get('match_m',0.05))
+            disp={}
+            for i in cont:
+                q,nrm,_,dist=T.find_nearest(Vector(V[i]),sn.get('max_m',0.4))
+                if q is None or (Vector(V[i])-q).dot(nrm)<=0:continue  # out of reach, or already inside the skin
+                u=np.array(q-Vector(V[i]));disp[i]=u+u/max(np.linalg.norm(u),1e-9)*sn.get('overlap',0.01)
+            if disp:
+                ci=np.array(list(disp));D=np.array([disp[i] for i in ci]);fo=sn.get('falloff_m',0.4)
+                for j in range(len(V)):
+                    r=np.linalg.norm(V[ci]-V[j],axis=1);k=max(0.0,1-r.min()/fo)
+                    if k<=0:continue
+                    wgt=1/(r+1e-4)**2;o.data.vertices[j].co=Vector(V[j]+k*(wgt[:,None]*D).sum(0)/wgt.sum())
+            report.setdefault('snap',{})[name]=dict(contacts=int(len(cont)),moved=len(disp),max_m=round(float(max((np.linalg.norm(x) for x in disp.values()),default=0)),3))
     v,w=face_lum(o)
     if name in cfg.get('paint_ref_parts',cfg['parts']):allv.append(v);allw.append(w)  # painted parts set the brightness match (not the bare-metal probe)
     report[name]=dict(faces_before=before,faces_after=len(o.data.polygons),capped_faces=capped)

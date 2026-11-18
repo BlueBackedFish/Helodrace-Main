@@ -90,7 +90,13 @@
     "per_side": true,
     "max_shift": 0.5,
     "overlap": 0.01,
-    "reason": "wing struts meet the UH cabin wall (user: wings were floating)"
+    "reason": "wing struts meet the UH cabin wall (user: wings were floating)",
+    "snap": {
+     "match_m": 0.05,
+     "max_m": 0.4,
+     "falloff_m": 0.4,
+     "overlap": 0.01
+    }
    },
    "flat_paint": true,
    "flat_paint_reason": "MH wing texture panels read as grey decals; the wings are airframe paint, so tan by the height rules"
