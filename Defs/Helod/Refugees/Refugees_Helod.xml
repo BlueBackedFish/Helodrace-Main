@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Replaces vanilla refugee pawn kinds at generation, so the quests stay vanilla. -->
+  <Helodrace.HelodRefugeeSettingsDef>
+    <defName>HD_RefugeeSettings</defName>
+    <helodPlayerFactions>
+      <li>HD_HelodPlayerColony</li>
+    </helodPlayerFactions>
+    <!-- A colony whose free colonists are at least this share Helod also counts as Helod. -->
+    <helodColonistShare>0.5</helodColonistShare>
+    <helodPlayerReplaceChance>0.7</helodPlayerReplaceChance>
+    <otherPlayerReplaceChance>0.1</otherPlayerReplaceChance>
+    <replacements>
+      <li MayRequire="Ludeon.RimWorld.Royalty">
+        <from>Refugee</from>
+        <to>HD_HelodRefugee</to>
+      </li>
+      <li>
+        <from>SpaceRefugee</from>
+        <to>HD_HelodRefugee</to>
+      </li>
+      <li>
+        <from>SpaceRefugee_Clothed</from>
+        <to>HD_HelodRefugee</to>
+      </li>
+    </replacements>
+    <troublemakerHediff>HD_RefugeeTroublemaker</troublemakerHediff>
+    <troublemakerGroupChance>0.12</troublemakerGroupChance>
+    <secondTroublemakerChance>0.25</secondTroublemakerChance>
+    <secondTroublemakerMinGroup>3</secondTroublemakerMinGroup>
+    <firstMisdeedDelayDays>1.5~3</firstMisdeedDelayDays>
+    <misdeedIntervalDays>5~9</misdeedIntervalDays>
+    <retryDelayDays>0.5</retryDelayDays>
+    <theftWeight>0.45</theftWeight>
+    <arsonWeight>0.2</arsonWeight>
+    <sabotageWeight>0.35</sabotageWeight>
+    <stealValueRange>40~1200</stealValueRange>
+    <arsonFireSize>0.3</arsonFireSize>
+    <sabotageDamageFraction>0.3</sabotageDamageFraction>
+    <baseDiscoveryChance>0.3</baseDiscoveryChance>
+    <discoveryChancePerWitness>0.25</discoveryChancePerWitness>
+    <witnessRadius>12</witnessRadius>
+  </Helodrace.HelodRefugeeSettingsDef>
+
+  <PawnKindDef ParentName="HD_HelodBasePawnKind">
+    <defName>HD_HelodRefugee</defName>
+    <label>Helod refugee</label>
+    <combatPower>35</combatPower>
+    <chemicalAddictionChance>0.08</chemicalAddictionChance>
+    <backstoryCryptosleepCommonality>0.05</backstoryCryptosleepCommonality>
+    <backstoryFiltersOverride>
+      <li>
+        <categories>
+          <li>HD_Helod</li>
+        </categories>
+      </li>
+    </backstoryFiltersOverride>
+    <invNutrition>0</invNutrition>
+    <gearHealthRange>0.2~0.6</gearHealthRange>
+    <itemQuality>Poor</itemQuality>
+    <apparelTags>
+      <li>HD_Apparel_Casual</li>
+    </apparelTags>
+    <specificApparelRequirements>
+      <li>
+        <bodyPartGroup>Torso</bodyPartGroup>
+        <apparelLayer>OnSkin</apparelLayer>
+        <requiredTag>HD_Apparel_Casual</requiredTag>
+      </li>
+      <li>
+        <bodyPartGroup>Legs</bodyPartGroup>
+        <apparelLayer>OnSkin</apparelLayer>
+        <requiredTag>HD_Apparel_Casual</requiredTag>
+      </li>
+    </specificApparelRequirements>
+    <apparelMoney>150~450</apparelMoney>
+    <apparelAllowHeadgearChance>0.2</apparelAllowHeadgearChance>
+    <weaponMoney>60~200</weaponMoney>
+    <weaponTags>
+      <li>MedievalMeleeBasic</li>
+      <li>NeolithicMeleeBasic</li>
+    </weaponTags>
+    <techHediffsChance>0.03</techHediffsChance>
+    <techHediffsMoney>50~50</techHediffsMoney>
+    <techHediffsTags>
+      <li>Poor</li>
+    </techHediffsTags>
+    <inventoryOptions>
+      <skipChance>0.9</skipChance>
+      <subOptionsChooseOne>
+        <li>
+          <thingDef>HD_Money</thingDef>
+          <countRange>30~70</countRange>
+        </li>
+        <li>
+          <thingDef>MedicineHerbal</thingDef>
+          <countRange>1~2</countRange>
+        </li>
+      </subOptionsChooseOne>
+    </inventoryOptions>
+    <initialWillRange>0~1</initialWillRange>
+    <initialResistanceRange>8~14</initialResistanceRange>
+  </PawnKindDef>
+
+  <HediffDef>
+    <defName>HD_RefugeeTroublemaker</defName>
+    <hediffClass>Helodrace.Hediff_RefugeeTroublemaker</hediffClass>
+    <label>troublemaker</label>
+    <description>This person has been caught stealing, setting fires or damaging the colony's equipment. They will do it again when no one is watching.</description>
+    <defaultLabelColor>(0.85, 0.55, 0.35)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <scenarioCanAdd>false</scenarioCanAdd>
+  </HediffDef>
+
+  <JobDef>
+    <defName>HD_RefugeeSteal</defName>
+    <driverClass>Helodrace.JobDriver_RefugeeMisdeed</driverClass>
+    <reportString>looking over TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>HD_RefugeeArson</defName>
+    <driverClass>Helodrace.JobDriver_RefugeeMisdeed</driverClass>
+    <reportString>loitering near TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>HD_RefugeeSabotage</defName>
+    <driverClass>Helodrace.JobDriver_RefugeeMisdeed</driverClass>
+    <reportString>inspecting TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+</Defs>

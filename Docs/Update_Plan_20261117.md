@@ -56,6 +56,23 @@
 
 아직 하지 않음: 헤로드 팩션 전용 의뢰인·필요 연구, 정찰 결과(정보) 보상, 발각도 표시 막대, 플레이어가 직접 관측 지점을 지정하는 방식.
 
+## 난민 대체 (2026-11-18)
+
+바닐라 난민 퀘스트 구조는 그대로 두고 폰 생성 시점에서 종류만 바꾼다 (`Defs/Helod/Refugees/Refugees_Helod.xml`, `Source/Helodrace/Helod/HelodRefugees.cs`).
+
+- 대상 PawnKind: `Refugee`(Royalty `Hospitality_Refugee`), `SpaceRefugee`·`SpaceRefugee_Clothed`(`RefugeePodCrash`, `OpportunitySite_DownedRefugee`, 추격당하는 난민 등). `HD_RefugeeSettings.replacements`에서 바꾼다.
+- 대체 확률: 플레이어가 헤로드면 70%, 아니면 10% (`helodPlayerReplaceChance`, `otherPlayerReplaceChance`). 헤로드 판정은 플레이어 팩션이 `HD_HelodPlayerColony`이거나 자유 정착민의 절반 이상이 헤로드일 때.
+- 퀘스트 생성 중에는 같은 퀘스트의 난민이 한 번만 굴린 결과를 공유해 무리 전체가 헤로드이거나 전체가 바닐라다. 대체 폰은 `HD_HelodRefugee`이며 팩션은 바닐라 그대로다.
+- 말썽꾼: 난민 무리(바닐라 포함)의 12%에 성인 1명(25% 확률로 2명)이 숨은 `HD_RefugeeTroublemaker`를 가진다 (`Hediff_RefugeeTroublemaker`, `HelodRefugeeTroublemaker.cs`). 플레이어 거점 맵에서 깨어 있고 징집·정신 상태·전투 중이 아닐 때, 첫 행동은 1.5~3일 뒤, 이후 5~9일마다 다음 중 하나를 한다.
+  - 도둑질: 창고의 물건(가치 40~1200)을 자기 소지품에 넣는다. 퀘스트 손님은 떠날 때 그대로 가져간다.
+  - 방화: 거주 구역 안의 가연성 건물에 작은 불을 낸다.
+  - 파손: 고장 가능한 건물을 고장 내고, 없으면 의자·침대·작업대에 최대 내구도 30% 피해.
+  - 들킬 확률 30% + 시야 안 깨어 있는 정착민 1명당 25%(최대 95%). 들키면 범인을 지목하는 편지가 오고 건강 탭에 '말썽꾼'이 드러난다. 들키지 않으면 범인 없는 메시지만 뜬다(고장은 바닐라 고장 메시지).
+
+빌드만 확인했다. 게임 내 확인 필요: 각 퀘스트에서 헤로드 난민 생성, 말썽꾼 세 행동과 편지, 도둑질한 손님이 떠날 때 물건 소지.
+
+아직 하지 않음: 도둑질 후 맵 밖으로 달아나는 행동(현재는 소지품에 숨기기만 한다), 헤로드 난민 전용 퀘스트 문구.
+
 ## 드론 마이너 업데이트
 
 드론 공통 기반(비행 Thing, 조종 직업/조종기 아이템, 배터리·회수, 피격 판정)을 먼저 정하고 기종을 얹는다. 기존 스위치블레이드 발사기(`HD_Building_Switchblade600Launcher`)의 유도 코드를 공통 기반의 출발점으로 검토한다.

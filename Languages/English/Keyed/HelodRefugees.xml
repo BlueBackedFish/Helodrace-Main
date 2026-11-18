@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Refugee_TheftCaughtLabel>Theft: {PAWN_labelShort}</HD_Refugee_TheftCaughtLabel>
+  <HD_Refugee_TheftCaughtText>{PAWN_nameDef} was seen slipping {THING} out of storage and into {PAWN_possessive} pack.
+
+This has been going on quietly. Search {PAWN_objective}, arrest {PAWN_objective}, or send {PAWN_objective} away.</HD_Refugee_TheftCaughtText>
+  <HD_Refugee_TheftUnseen>{THING} has gone missing from storage. No one saw who took it.</HD_Refugee_TheftUnseen>
+  <HD_Refugee_ArsonCaughtLabel>Arson: {PAWN_labelShort}</HD_Refugee_ArsonCaughtLabel>
+  <HD_Refugee_ArsonCaughtText>{PAWN_nameDef} was seen setting fire to {THING}.
+
+The fire was no accident. Put it out, then decide what to do with {PAWN_objective}.</HD_Refugee_ArsonCaughtText>
+  <HD_Refugee_ArsonUnseen>A fire has broken out at {THING}. No one saw how it started.</HD_Refugee_ArsonUnseen>
+  <HD_Refugee_SabotageCaughtLabel>Sabotage: {PAWN_labelShort}</HD_Refugee_SabotageCaughtLabel>
+  <HD_Refugee_SabotageCaughtText>{PAWN_nameDef} was seen tampering with {THING} until it broke.
+
+The damage was deliberate. Repair it, then decide what to do with {PAWN_objective}.</HD_Refugee_SabotageCaughtText>
+  <HD_Refugee_SabotageUnseen>{THING} has been damaged. No one saw who did it.</HD_Refugee_SabotageUnseen>
+</LanguageData>
