@@ -438,9 +438,19 @@ scene.render.engine='CYCLES';scene.cycles.use_denoising=False;scene.render.film_
 scene.view_settings.view_transform='Standard';scene.view_settings.look='None';scene.view_settings.exposure=0;scene.view_settings.gamma=1
 scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGBA';scene.render.image_settings.color_depth='8';scene.render.dither_intensity=0
 scene.render.resolution_percentage=100
+# `layers` {name: [objects]}: attachable equipment (weapons) is coloured with the model but kept out of paint.png; each
+# layer renders alone as layer_<name>.png with every other mesh as a holdout, so it shows only where it is in front of
+# the body and any combination of layers composites over paint.png
+LAYERS={k:{'PAINT_'+n for n in v} for k,v in job.get('layers',{}).items()};in_layer=set().union(*LAYERS.values()) if LAYERS else set()
+for c in meshes:c.hide_render=c.name in in_layer
 for name,res,samples,filt in (('paint.png',2*N,16,1.5),('paint_flat.png',N,1,0.01)):
     scene.cycles.samples=samples;scene.render.filter_size=filt;scene.render.resolution_x=scene.render.resolution_y=res
     scene.render.filepath=str(out/name);bpy.ops.render.render(write_still=True)
+for lname,objs in LAYERS.items():
+    for c in meshes:c.hide_render=c.name in in_layer and c.name not in objs;c.is_holdout=c.name not in objs
+    scene.cycles.samples=16;scene.render.filter_size=1.5;scene.render.resolution_x=scene.render.resolution_y=2*N
+    scene.render.filepath=str(out/f'layer_{lname}.png');bpy.ops.render.render(write_still=True)
+for c in meshes:c.hide_render=c.name in in_layer;c.is_holdout=False
 spin=job.get('spin')
 if spin:  # rotor turned about its own hub axis, one render per angle (motion-blur source frames)
     rot=next(c for c in meshes if c.name=='PAINT_'+spin['object'])

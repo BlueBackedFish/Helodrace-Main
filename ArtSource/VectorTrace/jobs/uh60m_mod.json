@@ -7,7 +7,11 @@
   "Door open",
   "Mod probe",
   "Mod flir",
-  "Mod stub_wings"
+  "Mod stub_wings",
+  "Weapon m230",
+  "Weapon hydra",
+  "Weapon hydra7",
+  "Weapon stinger"
  ],
  "target_layers": [
   "layer13",
@@ -921,9 +925,13 @@
    }
   ],
   "box_exempt_objects": [
-   "Mod probe",
    "Mod flir",
-   "Mod stub_wings"
+   "Mod probe",
+   "Mod stub_wings",
+   "Weapon hydra",
+   "Weapon hydra7",
+   "Weapon m230",
+   "Weapon stinger"
   ],
   "box_exempt_reason": "colour_boxes/cylinders are UH-60M positions (gear struts, mast); added parts are coloured by their own rules",
   "object_colours": {
@@ -956,6 +964,66 @@
      ]
     ],
     "reason": "Probe tube under 8px wide at 256: one tan for the whole tube and fittings (fitting greys read as breaks), only the bright metal tip #969696, user request 2026-11-17"
+   },
+   "Weapon m230": {
+    "ladder": [
+     [
+      50,
+      "#2e3133"
+     ],
+     [
+      90,
+      "#4d5254"
+     ],
+     [
+      256,
+      "#8c8c8c"
+     ]
+    ],
+    "reason": "M230 IDAP texture 38-108: dark gun metal, white muzzle sleeve light (2026-11-18)"
+   },
+   "Weapon hydra": {
+    "ladder": [
+     [
+      90,
+      "#3e3e3e"
+     ],
+     [
+      145,
+      "#7a7a7a"
+     ],
+     [
+      256,
+      "#959595"
+     ]
+    ],
+    "reason": "Hydra M261 pod texture 111-182 light grey; tube openings dark (2026-11-18)"
+   },
+   "Weapon hydra7": {
+    "ladder": [
+     [
+      45,
+      "#2b2d26"
+     ],
+     [
+      256,
+      "#525848"
+     ]
+    ],
+    "reason": "Hydra M260 pod texture 56-71 olive: one olive (texture noise would make patches) (2026-11-18)"
+   },
+   "Weapon stinger": {
+    "ladder": [
+     [
+      25,
+      "#1f201b"
+     ],
+     [
+      256,
+      "#474a3c"
+     ]
+    ],
+    "reason": "Stinger ATAS texture 30-38 dark olive (2026-11-18)"
    }
   },
   "object_regions": {
@@ -2229,5 +2297,19 @@
    "reason": "Alpha cut-outs (stabilator holes, shown as white squares in the source render) drawn as black squares like the hand trace, user request 2026-11-17"
   }
  },
- "blend_build": "ArtSource/VectorTrace/jobs/uh60m_mod_parts.json"
+ "blend_build": "ArtSource/VectorTrace/jobs/uh60m_mod_parts.json",
+ "layers": {
+  "m230": [
+   "Weapon m230"
+  ],
+  "hydra": [
+   "Weapon hydra"
+  ],
+  "hydra7": [
+   "Weapon hydra7"
+  ],
+  "stinger": [
+   "Weapon stinger"
+  ]
+ }
 }

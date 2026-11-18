@@ -116,5 +116,54 @@
  "paint_ref_parts": [
   "stub_wings",
   "flir"
- ]
+ ],
+ "lineup_obj": "C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/MH60MSource/MH60M_DAP_Lineup.obj",
+ "lineup_reference_base": "1_MH_60M_clean__MH_60M_BASE",
+ "weapons": {
+  "m230": {
+   "base": "2_MH_60M_2__MH_60M_BASE",
+   "objects": [
+    "2_MH_60M_2__HP2_M230_IDAP_IDAP_M230",
+    "2_MH_60M_2__HP3_M230_IDAP_IDAP_M230"
+   ],
+   "faces": 1500,
+   "planar_deg": 5,
+   "min_piece_m2": 0.001,
+   "cap_fan_max_m": 0.06,
+   "inside_abs_x": 1.25
+  },
+  "hydra": {
+   "base": "3_MH_60M_3__MH_60M_BASE",
+   "objects": [
+    "3_MH_60M_3__HP2_Hydra_M261",
+    "3_MH_60M_3__HP3_Hydra_M261"
+   ],
+   "faces": 500,
+   "planar_deg": 5,
+   "min_piece_m2": 0.001,
+   "cap_fan_max_m": 0.06
+  },
+  "hydra7": {
+   "base": "3_MH_60M_3__MH_60M_BASE",
+   "objects": [
+    "3_MH_60M_3__HP4_M260_M260",
+    "3_MH_60M_3__HP5_M260_M260"
+   ],
+   "faces": 500,
+   "planar_deg": 5,
+   "min_piece_m2": 0.001,
+   "cap_fan_max_m": 0.06
+  },
+  "stinger": {
+   "base": "5_MH_60M_5__MH_60M_BASE",
+   "objects": [
+    "5_MH_60M_5__HP4_ATAS_ATAS2",
+    "5_MH_60M_5__HP5_ATAS_ATAS2"
+   ],
+   "faces": 6000,
+   "planar_deg": 5,
+   "min_piece_m2": 0.001,
+   "cap_fan_max_m": 0.06
+  }
+ }
 }
