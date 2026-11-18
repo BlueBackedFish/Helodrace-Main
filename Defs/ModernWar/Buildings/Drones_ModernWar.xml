@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- FPV drone: Docs/Drone_Flight.md. Stands on the ground as a building; launching swaps it for HD_FPVDrone_Flying. -->
+  <!-- FPV drone: Docs/Drone_Flight.md. Stands on the ground as a building; launching swaps it for HD_FPVDrone_Flying.
+       Sprites: ArtSource/CivilianFPV render_game.py + publish_game.py (256px, drawSize 1.5, 12px outline). -->
 
   <ThingDef ParentName="BuildingBase">
     <defName>HD_FPVDrone</defName>
@@ -15,7 +16,7 @@
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVDrone</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.28,1.28)</drawSize>
+      <drawSize>(1.5,1.5)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>
@@ -54,9 +55,9 @@
     <useHitPoints>false</useHitPoints>
     <selectable>true</selectable>
     <graphicData>
-      <texPath>Weapons/ModernWar/Drones/HD_FPVDrone</texPath>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVDrone_Flying</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.28,1.28)</drawSize>
+      <drawSize>(1.5,1.5)</drawSize>
     </graphicData>
   </ThingDef>
 

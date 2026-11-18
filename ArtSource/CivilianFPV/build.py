@@ -34,6 +34,30 @@ PALETTE = {
     'plug': [160, 143, 87], 'wire_red': [118, 65, 59],
 }
 M = {key: material(key, rgb) for key, rgb in PALETTE.items()}
+# Spinning-rotor discs for the in-flight sprite: fixed Emission mixed with transparency.
+DISC_PALETTE = {'rotor_disc': ([62, 65, 68], .30), 'rotor_disc_rim': ([37, 40, 43], .55)}
+
+
+def translucent(name, rgb, alpha):
+    mat = material(name, rgb)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    emission = next(n for n in nodes if n.type == 'EMISSION')
+    output = next(n for n in nodes if n.type == 'OUTPUT_MATERIAL')
+    clear = nodes.new('ShaderNodeBsdfTransparent')
+    mix = nodes.new('ShaderNodeMixShader')
+    mix.inputs[0].default_value = alpha
+    links.new(clear.outputs[0], mix.inputs[1])
+    links.new(emission.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], output.inputs[0])
+    mat.blend_method = 'BLEND'
+    mat['alpha'] = alpha
+    return mat
+
+
+M.update({key: translucent(key, rgb, alpha) for key, (rgb, alpha) in DISC_PALETTE.items()})
+flight_discs = bpy.data.collections.new('Flight_rotor_discs')
+scene.collection.children.link(flight_discs)
+static_blades = []
 root = bpy.data.objects.new('CivilianFPV_1x1', None)
 scene.collection.objects.link(root)
 root['footprint_cells'] = [1, 1]
@@ -112,7 +136,23 @@ for index, (sx, sy) in enumerate([(-1, -1), (1, -1), (1, 1), (-1, 1)]):
         angle = math.radians(blade * 120 + 15 + index * 30)
         xy = [(a * math.cos(angle) - b * math.sin(angle),
                a * math.sin(angle) + b * math.cos(angle)) for a, b in outline]
-        prism(f'Rotor_{index + 1}_blade_{blade + 1}', xy, 0, .006, pivot)
+        static_blades.append(prism(f'Rotor_{index + 1}_blade_{blade + 1}', xy, 0, .006, pivot))
+    # In flight the blades are replaced by a translucent swept disc with a denser rim.
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=.205, depth=.004, location=(0, 0, .003))
+    disc = bpy.context.object
+    disc.name = f'Rotor_{index + 1}_flight_disc'
+    disc.data.materials.append(M['rotor_disc'])
+    bpy.ops.mesh.primitive_torus_add(major_segments=48, minor_segments=8, major_radius=.199,
+                                     minor_radius=.006, location=(0, 0, .003))
+    rim = bpy.context.object
+    rim.name = f'Rotor_{index + 1}_flight_disc_rim'
+    rim.data.materials.append(M['rotor_disc_rim'])
+    for obj in (disc, rim):
+        obj.parent = pivot
+        for collection in list(obj.users_collection):
+            collection.objects.unlink(obj)
+        flight_discs.objects.link(obj)
+        obj.hide_render = True
     hub = tube(f'Rotor_{index + 1}_hub', (0, 0, -.002), (0, 0, .014), .025, 'motor_side', 'motor_cap', 16)
     hub.parent = pivot
     pivot.rotation_euler.z = 0
@@ -191,7 +231,7 @@ save(OUT / 'civilian_fpv.blend')
 # Blender 5.1 recognizes a color-to-surface link as KHR_materials_unlit.
 # The editable model and raster renders retain their explicit Emission nodes.
 export_nodes = []
-for mat in M.values():
+for mat in (M[key] for key in PALETTE):
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     emission = next(n for n in nodes if n.type == 'EMISSION')
     output = next(n for n in nodes if n.type == 'OUTPUT_MATERIAL')
@@ -214,6 +254,8 @@ report = {
     'rotors': [{'name': r.name, 'pivot': list(r.location), 'radius': .205,
                 'spin_direction': r['spin_direction']} for r in rotors],
     'palette_srgb': PALETTE, 'fixed_emission': True, 'lights': 0,
+    'flight_rotor_discs': {'collection': 'Flight_rotor_discs', 'hidden_in_review_renders': True,
+                           'radius': .205, 'srgb_alpha': DISC_PALETTE},
     'camera': {'orthographic_scale': 1.28, 'target': [0, 0, .11], 'views': views},
     'suggested_draw_size': [1.28, 1.28],
     'review': {'game_integration': 'not requested; no Def or runtime changes',

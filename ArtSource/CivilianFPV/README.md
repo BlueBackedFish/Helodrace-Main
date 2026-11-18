@@ -19,7 +19,7 @@ the small power connector, lead and optical glass.
 The 1.28-unit orthographic canvas includes transparent padding. Suggested square
 sprite drawSize is `(1.28, 1.28)` to retain the 1 × 1 world footprint; the canvas
 size must not be confused with the occupied size. No game Def or runtime feature
-is added by this art-only asset. In-game scale and projection remain unverified.
+is added by the review outputs above. In-game scale and projection remain unverified.
 
 ## Rebuild
 
@@ -33,3 +33,25 @@ It reuses `VehiclePipeline/images.py` and `outline_review.black_outline`; the
 authored model reuses `PropAssets/modeling.py`. This is a new procedural model,
 so the OBJ+blueprint import pipeline is not used. No source model or blueprint
 was supplied, and no particular real-world brand/model is reproduced.
+
+## Game textures
+
+`HD_FPVDrone` (building) and `HD_FPVDrone_Flying` use the fixed building tile density from
+`ArtSource/IndustrialMachines/PRESENTATION_CALIBRATION.md`: 256px canvas, orthographic scale and
+drawSize 1.5, 64-degree cameras aimed at the ground origin, 12px external outline, >=12px margin.
+Game camera azimuths point the nose (-Y) to each direction: north 90, south -90, east 180 (the review
+`east.png` above is named by camera position and shows the nose to the west).
+
+The `Flight_rotor_discs` collection (translucent swept discs with a denser rim, hidden in review
+renders) replaces the blades in flight. The flight sprite outlines the bladeless body and lays the disc
+layer, rendered with the body as holdout, over it without its own outline. The shadow is a straight-down
+silhouette of the flying model.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --threads 8 --python ArtSource/CivilianFPV/build.py
+& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --threads 8 --python ArtSource/CivilianFPV/render_game.py
+python ArtSource/CivilianFPV/publish_game.py
+```
+
+`output/game_review.png` shows ground (top row), flight (bottom row) and the shadow; checks are in
+`output/game_validation.json`. No in-game verification has been performed.

@@ -126,7 +126,8 @@ namespace Helodrace
         private const int DirectHitDamage = 90;
         private const float DirectHitArmorPenetration = 2.4f;
         private const int LandingSearchCells = 40;
-        private static readonly Color ShadowColor = new Color(0f, 0f, 0f, 0.22f);
+        private const string ShadowTexPath = "Weapons/ModernWar/Drones/HD_FPVDrone_Shadow";
+        private static readonly Color ShadowColor = new Color(1f, 1f, 1f, 0.3f);
         private static Material shadowMaterial;
 
         private static readonly DroneFlightProfile Profile = new DroneFlightProfile
@@ -598,8 +599,8 @@ namespace Helodrace
         }
 
         /// <summary>
-        /// Drawn with the three-direction 64-degree sprites of the ground building: the one nearest the heading,
-        /// unrotated (west mirrors east), lifted and enlarged slightly with altitude over a ground shadow.
+        /// Drawn with the three-direction 64-degree flight sprites (rotor discs instead of blades): the one nearest
+        /// the heading, unrotated (west mirrors east), lifted and enlarged slightly with altitude over a ground shadow.
         /// </summary>
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
@@ -613,11 +614,13 @@ namespace Helodrace
             Vector3 position = NativeDrawPosition;
             Vector2 drawSize = new Vector2(Graphic.drawSize.x, Graphic.drawSize.y);
 
+            // Top-down silhouette of the flying drone (rotor discs included), turned with the heading.
             Vector3 shadow = position;
             shadow.Y = AltitudeLayer.Shadows.AltitudeFor();
-            float shadowScale = 0.55f - altitude * 0.12f;
-            Vector3 shadowSize = new Vector3(drawSize.X * shadowScale, 1f, drawSize.Y * shadowScale * 0.5f);
-            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadow, Quaternion.Identity, shadowSize).ToGame(), ShadowMaterial, 0);
+            float shadowScale = 1f - altitude * 0.12f;
+            Vector3 shadowSize = new Vector3(drawSize.X * shadowScale, 1f, drawSize.Y * shadowScale);
+            Quaternion shadowRotation = Quaternion.AngleAxis(heading, Vector3.UnitY);
+            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadow, shadowRotation, shadowSize).ToGame(), ShadowMaterial, 0);
 
             position.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
             position.Z += altitude * 0.45f;
@@ -626,6 +629,6 @@ namespace Helodrace
             Graphics.DrawMesh(Graphic.MeshAt(facing), SpatialMath.CreateTransform(position, Quaternion.Identity, size).ToGame(), Graphic.MatAt(facing), 0);
         }
 
-        private static Material ShadowMaterial => shadowMaterial ?? (shadowMaterial = SolidColorMaterials.SimpleSolidColorMaterial(ShadowColor.ToGame(), false));
+        private static Material ShadowMaterial => shadowMaterial ?? (shadowMaterial = MaterialPool.MatFrom(ShadowTexPath, ShaderDatabase.Transparent, ShadowColor.ToGame()));
     }
 }
