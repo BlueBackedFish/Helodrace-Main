@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Supplier caravan for production contracts. Its stock is the order's material list. -->
+  <TraderKindDef>
+    <defName>HD_Caravan_ContractSupplier</defName>
+    <label>contract supply caravan</label>
+    <requestable>false</requestable>
+    <commonality>0</commonality>
+    <stockGenerators>
+      <li Class="Helodrace.Economy.ProductionContracts.StockGenerator_ProductionContractMaterials" />
+    </stockGenerators>
+  </TraderKindDef>
+
+  <!--
+    suitability scales the crafting budget: simple standardized items (M1 Hartwell,
+    M3A1, shells) get larger orders than complex or low-volume ones.
+  -->
+  <Helodrace.Economy.ProductionContracts.ProductionContractDef>
+    <defName>HD_Contract_MassProduction</defName>
+    <label>mass production order</label>
+    <clientFaction>HD_HelodCivilLowFaction</clientFaction>
+    <supplierFaction>HD_HelodCivilLowFaction</supplierFaction>
+    <supplierTraderKind>HD_Caravan_ContractSupplier</supplierTraderKind>
+    <workDaysRange>3~6</workDaysRange>
+    <materialBudgetByWealth>
+      <points>
+        <li>(0, 1500)</li>
+        <li>(40000, 3500)</li>
+        <li>(100000, 6000)</li>
+        <li>(250000, 10000)</li>
+        <li>(600000, 16000)</li>
+      </points>
+    </materialBudgetByWealth>
+    <rewardPerWorkTick>0.0036</rewardPerWorkTick>
+    <rewardFractionOfMaterials>0.1</rewardFractionOfMaterials>
+    <depositFractionOfMaterials>0.25</depositFractionOfMaterials>
+    <supplyPriceFactorRange>0.9~1</supplyPriceFactorRange>
+    <failureGoodwill>-15</failureGoodwill>
+    <items>
+      <li><recipe>HD_MillGeneralMachinePartBulk10</recipe><suitability>1.2</suitability></li>
+      <li><recipe>HD_MakePressComponentBulk10</recipe><suitability>1.4</suitability></li>
+      <li><recipe>HD_MakeShaftBulk10</recipe><suitability>1.2</suitability></li>
+      <li><recipe>HD_RollUniformSteelPlateBulk10</recipe><suitability>1.2</suitability></li>
+      <li><recipe>HD_MakeBasicElectricalComponentsBulk10</recipe><suitability>1</suitability></li>
+      <li><recipe>HD_MakeBasicElectronicComponentsBulk10</recipe><suitability>0.7</suitability></li>
+      <li><recipe>HD_MakePrimaryCell</recipe><suitability>1.2</suitability></li>
+    </items>
+  </Helodrace.Economy.ProductionContracts.ProductionContractDef>
+
+  <Helodrace.Economy.ProductionContracts.ProductionContractDef>
+    <defName>HD_Contract_Munitions</defName>
+    <label>munitions contract</label>
+    <clientFaction>HD_HelodCivilHighFaction</clientFaction>
+    <supplierFaction>HD_HelodCivilLowFaction</supplierFaction>
+    <supplierTraderKind>HD_Caravan_ContractSupplier</supplierTraderKind>
+    <workDaysRange>3~6</workDaysRange>
+    <materialBudgetByWealth>
+      <points>
+        <li>(0, 2000)</li>
+        <li>(40000, 4000)</li>
+        <li>(100000, 7000)</li>
+        <li>(250000, 12000)</li>
+        <li>(600000, 20000)</li>
+      </points>
+    </materialBudgetByWealth>
+    <rewardPerWorkTick>0.0045</rewardPerWorkTick>
+    <rewardFractionOfMaterials>0.12</rewardFractionOfMaterials>
+    <depositFractionOfMaterials>0.3</depositFractionOfMaterials>
+    <supplyPriceFactorRange>0.9~1</supplyPriceFactorRange>
+    <failureGoodwill>-20</failureGoodwill>
+    <items>
+      <li><recipe>HD_Make_Gun_M1Garand_Weapon</recipe><suitability>2.5</suitability><weight>1.5</weight></li>
+      <li><recipe>HD_Make_Gun_M3A1_Weapon</recipe><suitability>2.5</suitability></li>
+      <li><recipe>HD_Make_Gun_M1A1Carbine_Weapon</recipe><suitability>2</suitability></li>
+      <li><recipe>HD_Make_Gun_SprMThree_Weapon</recipe><suitability>1.5</suitability></li>
+      <li><recipe>HD_Make_Gun_M1911_Weapon</recipe><suitability>1.5</suitability></li>
+      <li><recipe>HD_Make_Gun_M1918A2HAR_Weapon</recipe><suitability>0.8</suitability></li>
+      <li><recipe>HD_Make_Gun_M1919A6LMG_Weapon</recipe><suitability>0.6</suitability></li>
+      <li><recipe>HD_Make_Gun_M9A1_Weapon</recipe><suitability>0.8</suitability></li>
+      <li><recipe>HD_Make_Gun_M60E3_Weapon</recipe><suitability>0.8</suitability></li>
+      <li><recipe>HD_Make37mmShellHE</recipe><suitability>1.5</suitability></li>
+      <li><recipe>HD_Make3InchMortarShellHE</recipe><suitability>1.5</suitability></li>
+      <li><recipe>HD_Make81mmMortarShellM43HE</recipe><suitability>1.5</suitability></li>
+      <li><recipe>HD_Make105mmShellM1HE</recipe><suitability>1</suitability></li>
+      <li><recipe>HD_Make155mmShellM107HE</recipe><suitability>0.8</suitability></li>
+      <li><recipe>HD_MakeM6A3HEATRocket</recipe><suitability>1.2</suitability></li>
+      <li><recipe>HD_Make20x102mmMixedRounds</recipe><suitability>1</suitability></li>
+      <li><recipe>HD_MakeBGM71AMissile</recipe><suitability>0.4</suitability></li>
+    </items>
+  </Helodrace.Economy.ProductionContracts.ProductionContractDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_MassProductionContract</defName>
+    <rootSelectionWeight>0.6</rootSelectionWeight>
+    <rootMinProgressScore>4</rootMinProgressScore>
+    <defaultChallengeRating>1</defaultChallengeRating>
+    <expireDaysRange>4~8</expireDaysRange>
+    <questNameRules><rulesStrings><li>questName->[contractName]</li></rulesStrings></questNameRules>
+    <questDescriptionRules><rulesStrings><li>questDescription->[contractDescription]</li></rulesStrings></questDescriptionRules>
+    <root Class="Helodrace.Economy.ProductionContracts.QuestNode_Root_ProductionContract">
+      <contract>HD_Contract_MassProduction</contract>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_MunitionsContract</defName>
+    <rootSelectionWeight>0.6</rootSelectionWeight>
+    <rootMinProgressScore>6</rootMinProgressScore>
+    <defaultChallengeRating>1</defaultChallengeRating>
+    <expireDaysRange>4~8</expireDaysRange>
+    <questNameRules><rulesStrings><li>questName->[contractName]</li></rulesStrings></questNameRules>
+    <questDescriptionRules><rulesStrings><li>questDescription->[contractDescription]</li></rulesStrings></questDescriptionRules>
+    <root Class="Helodrace.Economy.ProductionContracts.QuestNode_Root_ProductionContract">
+      <contract>HD_Contract_Munitions</contract>
+    </root>
+  </QuestScriptDef>
+
+</Defs>

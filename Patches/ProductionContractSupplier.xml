@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Escort and pack animals for the production contract supply caravan. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/FactionDef[defName="HD_HelodCivilLowFaction"]/pawnGroupMakers</xpath>
+    <value>
+      <li Class="Helodrace.Economy.TraderSpecificPawnGroupMaker">
+        <kindDef>Trader</kindDef>
+        <traderKindDefName>HD_Caravan_ContractSupplier</traderKindDefName>
+        <minimumGuardPoints>120</minimumGuardPoints>
+        <traders><HD_GW_HelodCaravanMaster>1</HD_GW_HelodCaravanMaster></traders>
+        <carriers><Horse>18</Horse><Muffalo>2</Muffalo><Dromedary>1</Dromedary><Alpaca>1</Alpaca></carriers>
+        <guards><HD_GW_HelodCaravanGuard>12</HD_GW_HelodCaravanGuard><HD_GW_HelodCaravanLaborer>3</HD_GW_HelodCaravanLaborer></guards>
+      </li>
+    </value>
+  </Operation>
+</Patch>
