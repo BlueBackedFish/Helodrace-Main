@@ -1,24 +1,23 @@
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using RimWorld.QuestGen;
 using Verse;
 
 namespace Helodrace
 {
-    public sealed class HelodRefugeeReplacement
-    {
-        public PawnKindDef from;
-        public PawnKindDef to;
-    }
-
     public sealed class HelodRefugeeSettingsDef : Def
     {
         public List<FactionDef> helodPlayerFactions = new List<FactionDef>();
         public float helodColonistShare = 0.5f;
-        public float helodPlayerReplaceChance = 0.7f;
-        public float otherPlayerReplaceChance = 0.1f;
-        public List<HelodRefugeeReplacement> replacements = new List<HelodRefugeeReplacement>();
+        // Base chance factor of the Helod refugee incident for a Helod or other colony.
+        public float helodPlayerChanceFactor = 1f;
+        public float otherPlayerChanceFactor = 0.15f;
+        // Vanilla refugee quests the incident gives; the first that can run is picked at random.
+        public List<QuestScriptDef> quests = new List<QuestScriptDef>();
+        // Vanilla refugee kinds the incident's quest generates, swapped for helodKind.
+        public List<PawnKindDef> refugeeKinds = new List<PawnKindDef>();
+        public PawnKindDef helodKind;
 
         public HediffDef troublemakerHediff;
         public float troublemakerGroupChance = 0.12f;
@@ -41,28 +40,20 @@ namespace Helodrace
         public static HelodRefugeeSettingsDef Settings =>
             cached ?? (cached = DefDatabase<HelodRefugeeSettingsDef>.GetNamedSilentFail("HD_RefugeeSettings"));
 
-        public PawnKindDef ReplacementFor(PawnKindDef kind)
+        public override IEnumerable<string> ConfigErrors()
         {
-            if (kind == null) return null;
-            for (int i = 0; i < replacements.Count; i++)
-                if (replacements[i].from == kind) return replacements[i].to;
-            return null;
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (helodKind == null) yield return "helodKind is null";
+            if (quests.NullOrEmpty()) yield return "quests is empty";
         }
     }
 
-    // One roll per refugee group. Quest-generated groups share the roll of their
-    // quest so a lodger party is either all Helod or all vanilla; pawns generated
-    // outside quest generation roll alone.
+    // The refugees of one Helod refugee incident. Their vanilla quest runs
+    // unchanged; only the pawns it generates meanwhile become Helod.
     internal static class HelodRefugeeGroups
     {
-        private sealed class GroupRoll
-        {
-            public bool helod;
-            public int troublemakersLeft;
-        }
-
-        private static Quest rolledQuest;
-        private static GroupRoll questRoll;
+        private static bool active;
+        private static int troublemakersLeft;
 
         internal static bool PlayerIsHelod(HelodRefugeeSettingsDef settings)
         {
@@ -76,60 +67,79 @@ namespace Helodrace
             return helod >= colonists.Count * settings.helodColonistShare;
         }
 
-        private static GroupRoll NewRoll(HelodRefugeeSettingsDef settings)
+        internal static void Begin(HelodRefugeeSettingsDef settings)
         {
-            float chance = PlayerIsHelod(settings)
-                ? settings.helodPlayerReplaceChance
-                : settings.otherPlayerReplaceChance;
-            int troublemakers = 0;
+            active = true;
+            troublemakersLeft = 0;
             if (Rand.Chance(settings.troublemakerGroupChance))
-                troublemakers = Rand.Chance(settings.secondTroublemakerChance) ? 2 : 1;
-            return new GroupRoll { helod = Rand.Chance(chance), troublemakersLeft = troublemakers };
+                troublemakersLeft = Rand.Chance(settings.secondTroublemakerChance) ? 2 : 1;
         }
 
-        private static GroupRoll Current(HelodRefugeeSettingsDef settings)
-        {
-            Quest quest = QuestGen.quest;
-            if (quest == null) return NewRoll(settings);
-            if (rolledQuest != quest)
-            {
-                rolledQuest = quest;
-                questRoll = NewRoll(settings);
-            }
-            return questRoll;
-        }
+        internal static void End() => active = false;
 
-        // Returns whether this request is a refugee and swaps its kind when the group rolled Helod.
-        internal static bool Apply(ref PawnGenerationRequest request, out bool troublemaker)
+        // Returns whether this request is one of the group's refugees and swaps its kind.
+        internal static bool Apply(ref PawnGenerationRequest request)
         {
-            troublemaker = false;
+            if (!active) return false;
             HelodRefugeeSettingsDef settings = HelodRefugeeSettingsDef.Settings;
-            PawnKindDef replacement = settings?.ReplacementFor(request.KindDef);
-            if (replacement == null) return false;
-            GroupRoll roll = Current(settings);
-            if (roll.helod)
-            {
-                request.PawnKindDefGetter = null;
-                request.KindDef = replacement;
-                request.ForcedXenotype = null;
-            }
-            troublemaker = roll.troublemakersLeft > 0;
+            if (settings?.helodKind == null || request.KindDef == null || !settings.refugeeKinds.Contains(request.KindDef))
+                return false;
+            request.PawnKindDefGetter = null;
+            request.KindDef = settings.helodKind;
+            request.ForcedXenotype = null;
             return true;
         }
 
         internal static void MarkTroublemaker(Pawn pawn)
         {
             HelodRefugeeSettingsDef settings = HelodRefugeeSettingsDef.Settings;
-            if (settings?.troublemakerHediff == null || pawn == null || !pawn.RaceProps.Humanlike
-                || !pawn.DevelopmentalStage.Adult()) return;
-            GroupRoll roll = QuestGen.quest != null && rolledQuest == QuestGen.quest ? questRoll : null;
-            if (roll != null)
-            {
-                if (roll.troublemakersLeft <= 0) return;
-                roll.troublemakersLeft--;
-            }
+            if (troublemakersLeft <= 0 || settings?.troublemakerHediff == null || pawn == null
+                || !pawn.RaceProps.Humanlike || !pawn.DevelopmentalStage.Adult()) return;
             if (pawn.health.hediffSet.HasHediff(settings.troublemakerHediff)) return;
+            troublemakersLeft--;
             pawn.health.AddHediff(settings.troublemakerHediff);
+        }
+    }
+
+    // A refugee event of its own: gives one of the vanilla refugee quests with
+    // Helod refugees, more often for a Helod colony.
+    public class IncidentWorker_HelodRefugees : IncidentWorker_GiveQuest
+    {
+        public override float BaseChanceThisGame
+        {
+            get
+            {
+                HelodRefugeeSettingsDef settings = HelodRefugeeSettingsDef.Settings;
+                if (settings == null) return 0f;
+                return base.BaseChanceThisGame * (HelodRefugeeGroups.PlayerIsHelod(settings)
+                    ? settings.helodPlayerChanceFactor
+                    : settings.otherPlayerChanceFactor);
+            }
+        }
+
+        private static IEnumerable<QuestScriptDef> RunnableQuests(IncidentParms parms)
+        {
+            HelodRefugeeSettingsDef settings = HelodRefugeeSettingsDef.Settings;
+            if (settings == null) return Enumerable.Empty<QuestScriptDef>();
+            return settings.quests.Where(quest => quest != null && quest.CanRun(parms.points, parms.target));
+        }
+
+        protected override bool CanFireNowSub(IncidentParms parms)
+            => HelodRefugeeSettingsDef.Settings?.helodKind != null && RunnableQuests(parms).Any();
+
+        protected override bool TryExecuteWorker(IncidentParms parms)
+        {
+            if (!RunnableQuests(parms).TryRandomElement(out QuestScriptDef quest)) return false;
+            HelodRefugeeGroups.Begin(HelodRefugeeSettingsDef.Settings);
+            try
+            {
+                GiveQuest(parms, quest);
+            }
+            finally
+            {
+                HelodRefugeeGroups.End();
+            }
+            return true;
         }
     }
 
@@ -141,8 +151,7 @@ namespace Helodrace
         [HarmonyPriority(Priority.VeryHigh)]
         public static void Prefix(ref PawnGenerationRequest request, out bool __state)
         {
-            __state = false;
-            if (HelodRefugeeGroups.Apply(ref request, out bool troublemaker)) __state = troublemaker;
+            __state = HelodRefugeeGroups.Apply(ref request);
         }
 
         public static void Postfix(Pawn __result, bool __state)

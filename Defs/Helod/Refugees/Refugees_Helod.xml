@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Replaces vanilla refugee pawn kinds at generation, so the quests stay vanilla. -->
+  <!-- The Helod refugee incident gives one of these vanilla refugee quests
+       unchanged, with its refugees generated as Helod. -->
   <Helodrace.HelodRefugeeSettingsDef>
     <defName>HD_RefugeeSettings</defName>
     <helodPlayerFactions>
@@ -9,22 +10,18 @@
     </helodPlayerFactions>
     <!-- A colony whose free colonists are at least this share Helod also counts as Helod. -->
     <helodColonistShare>0.5</helodColonistShare>
-    <helodPlayerReplaceChance>0.7</helodPlayerReplaceChance>
-    <otherPlayerReplaceChance>0.1</otherPlayerReplaceChance>
-    <replacements>
-      <li MayRequire="Ludeon.RimWorld.Royalty">
-        <from>Refugee</from>
-        <to>HD_HelodRefugee</to>
-      </li>
-      <li>
-        <from>SpaceRefugee</from>
-        <to>HD_HelodRefugee</to>
-      </li>
-      <li>
-        <from>SpaceRefugee_Clothed</from>
-        <to>HD_HelodRefugee</to>
-      </li>
-    </replacements>
+    <helodPlayerChanceFactor>1</helodPlayerChanceFactor>
+    <otherPlayerChanceFactor>0.15</otherPlayerChanceFactor>
+    <quests>
+      <li>RefugeePodCrash</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">Hospitality_Refugee</li>
+    </quests>
+    <refugeeKinds>
+      <li MayRequire="Ludeon.RimWorld.Royalty">Refugee</li>
+      <li>SpaceRefugee</li>
+      <li>SpaceRefugee_Clothed</li>
+    </refugeeKinds>
+    <helodKind>HD_HelodRefugee</helodKind>
     <troublemakerHediff>HD_RefugeeTroublemaker</troublemakerHediff>
     <troublemakerGroupChance>0.12</troublemakerGroupChance>
     <secondTroublemakerChance>0.25</secondTroublemakerChance>
@@ -42,6 +39,21 @@
     <discoveryChancePerWitness>0.25</discoveryChancePerWitness>
     <witnessRadius>12</witnessRadius>
   </Helodrace.HelodRefugeeSettingsDef>
+
+  <IncidentDef>
+    <defName>HD_HelodRefugees</defName>
+    <label>Helod refugees</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>Helodrace.IncidentWorker_HelodRefugees</workerClass>
+    <!-- Required by the quest incident worker; the settings above pick the quest. -->
+    <questScriptDef>RefugeePodCrash</questScriptDef>
+    <baseChance>1.5</baseChance>
+    <populationEffect>IncreaseMedium</populationEffect>
+    <requireColonistsPresent>True</requireColonistsPresent>
+  </IncidentDef>
 
   <PawnKindDef ParentName="HD_HelodBasePawnKind">
     <defName>HD_HelodRefugee</defName>
