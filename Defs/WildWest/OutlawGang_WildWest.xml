@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Quest-site ambushes and caravan ambushes by the listed factions are
-       replaced at this chance by a 4-5 pawn outlaw gang of the same faction,
-       only when the original group's threat points fall in pointsRange. -->
+  <!-- Caravan ambushes by the listed factions are replaced at this chance by a
+       4-5 pawn outlaw gang of gangFaction, only when the original group's threat
+       points fall in pointsRange. The gang appears whatever gangFaction's goodwill
+       is and fights the player on its own; its faction relation stays as it is. -->
   <Helodrace.HelodOutlawGangDef>
     <defName>HD_OutlawGang</defName>
     <chance>0.22</chance>
@@ -11,6 +12,7 @@
     <factions>
       <li>Pirate</li>
     </factions>
+    <gangFaction>HD_HelodCivilLowFaction</gangFaction>
     <leaderKind>HD_OutlawBoss</leaderKind>
     <memberKinds>
       <li>HD_OutlawGunman</li>

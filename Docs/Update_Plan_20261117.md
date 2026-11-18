@@ -81,16 +81,16 @@
 
 ## 무법자 패거리 대체 (2026-11-18)
 
-퀘스트 장소 매복과 캐러밴 매복에서 일반 해적 무리를 서부극 무법자 4~5명으로 바꾼다 (`Defs/WildWest/OutlawGang_WildWest.xml`, `Source/Helodrace/WildWest/OutlawGangReplacement.cs`, 상세: `Outlaw_Gang_Ambush.md`).
+상단 피습(`Ambush`, `IncidentWorker_Ambush_EnemyFaction`) 사건에서 일반 해적 무리를 서부극 무법자 4~5명으로 바꾼다 (`Defs/WildWest/OutlawGang_WildWest.xml`, `Source/Helodrace/WildWest/OutlawGangReplacement.cs`, 상세: `Outlaw_Gang_Ambush.md`). 퀘스트 장소 매복(`SignalAction_Ambush`)은 바꾸지 않는다.
 
-- 대상: `SignalAction_Ambush`의 일반(Normal) 매복 — `AmbushHidden`·`AmbushEdge` 장소 부품을 쓰는 아이템 은닉처, 추락 난민, 광물 덩어리 등 퀘스트 — 과 `Ambush`(`IncidentWorker_Ambush_EnemyFaction`) 캐러밴 매복. 바닐라가 무리를 만든 뒤 그 팩션·위협 점수로 판정하고, 맞으면 원래 폰을 버리고 무법자를 같은 팩션으로 만든다.
-- `HD_OutlawGang` 설정: 확률 22%, 4~5명, 원래 위협 점수 200~1200, 팩션 `Pirate`만. 두목 1명(검은 모자·더스터, 리볼버) + 총잡이(리볼버)·소총수(레버액션 소총, 가죽 조끼) 무작위.
-- 편지: 장소 매복은 '무법자 패거리' 편지를 따로 보내고, 캐러밴 매복은 바닐라 편지 제목·본문을 바꾼다.
-- 바꾸지 않음: 정착지 습격, 해적 캠프(`BanditCamp` 전초기지는 수십 명과 포탑을 가진 기지라 4~5명 규모와 맞지 않는다), 짐승·기계 매복, 다른 팩션.
+- 판정: 바닐라가 고른 팩션이 `Pirate`이고 위협 점수 200~1200일 때 22%. 맞으면 원래 폰을 버리고 무법자를 기존 LOW 팩션(`HD_HelodCivilLowFaction`) 소속으로 만들며, 습격 Lord와 편지도 LOW 이름으로 나온다. LOW 우호도와 관계없이 나온다.
+- 적대: 팩션 관계는 그대로 두고 폰 단위로만 적대한다(`GenHostility.HostileTo` 두 오버로드, LOW 탐색자에 플레이어 표적을 더하는 `AttackTargetsCache.GetPotentialTargetsFor`). 이름 색은 팩션 관계를 따르므로 일반 LOW 폰과 같다.
+- 우호도: 싸우는 동안 쏘기·죽이기·붙잡기는 우호도 변화 없음. 도주(`PanicFlee` 정신 상태, `LordToil_PanicFlee`·`LordToil_ExitMap`) 중에는 적대가 풀리고 공격하면 바닐라대로 우호도가 깎인다. 살아서 월드로 나간 무법자는 LOW 기본 PawnKind로 바뀌어 다시 적대 폰으로 쓰이지 않는다.
+- 구성: 두목 1명(검은 모자·더스터, 리볼버) + 총잡이(리볼버)·소총수(레버액션 소총, 가죽 조끼) 무작위.
 
-실제 1.7 검사(`Source/Tests/OutlawGang`, run-06) 165 PASS: 두 경로의 실제 바닐라 호출에서 무법자 구성·장비·편지, 다른 팩션·범위 밖 점수·확률 0에서 바닐라 유지 확인. 실제 퀘스트를 수락해 장소에 가는 전체 흐름과 전투 균형은 확인하지 않았다.
+실제 1.7 검사(`Source/Tests/OutlawGang`, run-08) 149 PASS: LOW 우호도 80에서 바닐라 `GeneratePawns` 호출 시 LOW 무법자 생성·편지, 다른 팩션·범위 밖 점수·확률 0 유지, 홈 맵에서 상호 적대·이름 색·표적 탐색, 사격·사살·포획 시 우호도 80 유지, 도주 시 적대 해제와 우호도 감소(80→74), 900틱 뒤 무법자가 스스로 정착민을 겨냥함을 확인. 실제 캐러밴 이동 중 사건 발생 흐름과 전투 균형은 확인하지 않았다.
 
-아직 하지 않음: 해적 캠프를 무법자 은신처로 바꾸는 별도 장소, 생물군계·연구 시대에 따른 등장 조건.
+아직 하지 않음: 물건 요구(`CaravanDemand`) 사건 대체, 해적 캠프를 무법자 은신처로 바꾸는 별도 장소.
 
 ## 대량 생산·군수품 발주 퀘스트 (2026-11-18)
 

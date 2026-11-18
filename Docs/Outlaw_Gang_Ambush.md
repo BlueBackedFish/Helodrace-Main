@@ -1,19 +1,28 @@
-# 무법자 패거리 매복 대체
+# 무법자 패거리 상단 피습
 
-2026-11-18. 월드 퀘스트·이벤트에 나오는 일반 해적 무리를 일정 확률로 서부극 차림의 헤로드 무법자 4~5명으로 바꾼다. 퀘스트 구조와 바닐라 생성 경로는 그대로 두고, 바닐라가 무리를 만든 직후에 결과만 바꾼다.
+2026-11-18. 상단 피습(`Ambush`) 사건에서 일반 해적 무리를 일정 확률로 서부극 차림의 헤로드 무법자 4~5명으로 바꾼다. 무법자는 새 팩션이 아니라 기존 LOW 팩션(`HD_HelodCivilLowFaction`, 헤로드 상업 연합) 소속이며, LOW와의 관계를 바꾸지 않고 폰 단위로만 플레이어와 싸운다.
 
-## 대상과 연결 지점
+## 연결 지점
 
-| 경로 | 바닐라 지점 | 쓰이는 곳 |
-| --- | --- | --- |
-| 퀘스트 장소 매복 | `SignalAction_Ambush.GenerateAmbushPawns` (`ambushType == Normal`) | `AmbushHidden`·`AmbushEdge` 장소 부품: 아이템 은닉처, 추락 난민, 광물 덩어리, 퀘스트 방어 위협 |
-| 캐러밴 매복 | `IncidentWorker_Ambush_EnemyFaction.GeneratePawns` | `Ambush` 사건 |
+| 지점 | 내용 |
+| --- | --- |
+| `IncidentWorker_Ambush_EnemyFaction.GeneratePawns` 후처리 | 바닐라가 고른 팩션이 `HD_OutlawGang.factions`(기본 `Pirate`)이고 플레이어에게 적대적이며 위협 점수가 `pointsRange`(200~1200) 안일 때 `chance`(22%)로 굴린다. 맞으면 원래 폰을 `PawnDiscardDecideMode.Discard`로 버리고 무법자를 `gangFaction`(LOW) 소속으로 만든 뒤 `parms.faction`을 LOW로 바꾼다. 바닐라 `DoExecute`가 이 팩션으로 `LordJob_AssaultColony`와 편지를 만든다. |
+| `IncidentWorker_Ambush.GetLetterLabel`, `IncidentWorker_Ambush_EnemyFaction.GetLetterText` | 무법자 폰이면 '무법자 패거리' 제목과 본문으로 바꾼다. 본문에 우호도 규칙을 적는다. |
 
-- 원래 무리의 팩션이 `HD_OutlawGang.factions`(기본 `Pirate`)에 있고, 플레이어에게 적대적이고, 원래 위협 점수가 `pointsRange`(200~1200) 안일 때만 `chance`(22%)로 굴린다.
-- 바뀌면 원래 폰은 생성만 된 상태로 `PawnDiscardDecideMode.Discard` 처리하고(바닐라 매복이 자리를 못 찾은 폰에 쓰는 방식), 무법자를 같은 팩션·같은 타일로 만든다. 로드(습격 행동)·적대 관계·호감도는 원래 팩션 그대로다.
-- 장소 매복은 원래 맵 팩션이 적대가 아니면 바닐라가 무작위 적 팩션을 고르므로, 판정은 실제로 생성된 첫 인간형 폰의 팩션으로 한다.
-- 짐승(`Manhunters`)·기계(`Mechanoids`) 매복, 정착지 습격, 다른 팩션은 건드리지 않는다.
-- 해적 캠프(`BanditCamp`, `GenStep_Outpost`)는 수십 명과 포탑을 가진 전초기지라 4~5명 무리로 바꾸지 않았다. 무법자 은신처는 별도 장소로 설계해야 한다.
+퀘스트 장소 매복(`SignalAction_Ambush`), 정착지 습격, 해적 캠프, 짐승 매복, 물건 요구(`CaravanDemand`)는 건드리지 않는다. LOW 팩션이 없거나 패배했으면 바꾸지 않는다. LOW 우호도는 판정에 쓰지 않는다.
+
+## 적대와 우호도
+
+'싸우는 무법자' = 무법자 PawnKind, 플레이어 소속·포로·노예가 아님, 도주 중이 아님. 도주는 `PanicFlee` 정신 상태 또는 Lord의 현재 단계가 `LordToil_PanicFlee`·`LordToil_ExitMap`(파생 포함)인 경우다.
+
+- `GenHostility.HostileTo(Thing, Thing)`: 싸우는 무법자와 플레이어 소속 대상은 서로 적대.
+- `GenHostility.HostileTo(Thing, Faction)`: 싸우는 무법자는 플레이어 팩션에 적대. 반대 방향(플레이어 폰 → LOW 팩션)은 바꾸지 않아 일반 LOW 폰은 플레이어를 노리지 않는다.
+- `AttackTargetsCache.GetPotentialTargetsFor`: 표적 캐시는 탐색자 팩션 단위라 LOW가 적대가 아니면 무법자가 플레이어 폰을 찾지 못한다. LOW가 비적대일 때 무법자 탐색 결과에 적대 판정을 통과한 플레이어 소속 표적을 더한다. 모드 분대 AI도 이 메서드를 쓴다.
+- 이름 색: `PawnNameColorUtility.PawnNameColorOf`는 팩션 관계(`FactionUtility.HostileTo`)를 보므로 일반 LOW 폰과 같은 색이다. 따로 패치하지 않는다.
+- `Faction.Notify_MemberTookDamage`: 플레이어가 싸우는 무법자를 다치게 하면 처리를 건너뛴다(공격 우호도 감소, `factionHostileOnHarmByPlayer` 없음).
+- `Pawn.Kill`·`Faction.Notify_MemberCaptured`: 죽기 직전(Lord·정신 상태가 남아 있을 때) 싸우는 무법자였거나, 붙잡힐 때 도주 중이 아니었으면 그 처리 동안 LOW↔플레이어 우호도 감소(`Faction.TryAffectGoodwillWith`)를 막는다. 사망 시 이념·지도자 처리 등 나머지는 바닐라 그대로다.
+- 도주 중인 무법자는 적대가 풀린다. 이때 공격하면 바닐라대로 우호도가 깎인다.
+- `WorldPawns.PassToWorld`: 살아서 월드로 나간 무법자는 소속 팩션의 `basicMemberKind`로 바뀐다. 월드 폰 재사용으로 다른 LOW 무리에 적대 폰이 섞이지 않게 한다.
 
 ## 폰 구성 (`Defs/WildWest/OutlawGang_WildWest.xml`)
 
@@ -25,18 +34,14 @@
 
 리볼버는 SAA·M1860·Model 3, 레버액션 소총은 Henry·M1895다. 레버액션 산탄총 태그는 1897 펌프 산탄총도 갖고 있어 쓰지 않았다. 종족은 헤로드(`HD_HelodBasePawnKind` 상속), 폭력 가능 필수, 사격 6~12(두목 10~15). 세력·이념의 의상 재료·색상 제한은 무시한다.
 
-## 편지
-
-- 장소 매복: `HD_OutlawGang_LetterLabel`/`HD_OutlawGang_SiteLetterText`로 위협(소) 편지를 따로 보낸다. 바닐라가 기존 맵 매복 편지를 함께 보내는 경우 편지가 두 장이 된다.
-- 캐러밴 매복: `IncidentWorker_Ambush.GetLetterLabel`·`IncidentWorker_Ambush_EnemyFaction.GetLetterText` 결과를 무법자 폰일 때만 바꾼다.
-
 ## 검증
 
-실제 1.7 검사: `Source/Tests/OutlawGang/Start-Checks.ps1 -RuntimeRoot .codex-staging/OutlawGang/<run>`. `run-06`: **165 PASS, COMPLETE**. 확률을 1·0으로 바꿔 바닐라 생성 경로를 그대로 호출했다.
+실제 1.7 검사: `Source/Tests/OutlawGang/Start-Checks.ps1 -RuntimeRoot .codex-staging/OutlawGang/<run>`. `run-08`: **149 PASS, COMPLETE**.
 
-- 캐러밴 매복(`GeneratePawns` 실제 호출): 바닐라가 `Pirate`를 고른 4회 모두 무법자 4~5명, 두목 정확히 1명, 전원 헤로드·같은 해적 팩션, 총잡이·두목은 리볼버(SAA·M1860·Model 3), 소총수는 M1895/Henry, 모자·셔츠·바지·더스터(소총수는 가죽 조끼) 착용. 편지 제목·본문 교체 확인.
-- 바닐라가 고른 다른 팩션(PirateYttakin, PirateWaster, OutlanderRoughPig, TribeRoughNeanderthal, TribeSavageImpid)은 그대로였다. 점수 3000(범위 밖)은 10회 모두 바닐라 무리(21~39명), 확률 0은 10회 모두 바닐라.
-- 장소 매복(`SignalAction_Ambush`를 맵에 놓고 `DoAction` 호출): 해적이 걸리면 무법자 5명이 실제로 스폰되고 '무법자 패거리' 편지가 온다. 다른 팩션은 그대로.
-- 초기 run-02~05 실패는 검사 쪽 문제였다(퀵테스트 세계에 해적 팩션이 없음, 바닐라가 `parms.faction`을 무작위로 다시 고름).
+- LOW 우호도를 80(비적대)으로 두고 확률 1로 바닐라 `GeneratePawns`를 호출: 바닐라가 `Pirate`를 고른 4회 모두 LOW 소속 무법자 4~5명, 두목 1명, 장비·의상, `parms.faction` LOW, 편지 제목·본문 교체. 다른 팩션(무작위로 고른 바닐라 적 팩션)은 그대로. 점수 3000과 확률 0은 10회씩 바닐라 무리.
+- 월드로 보낸 무법자는 `HD_WW_HelodSettler`로 바뀜.
+- 홈 맵에 무법자를 `LordJob_AssaultColony`(LOW)로 스폰: 무법자↔정착민 상호 적대, 일반 LOW 폰과 LOW 팩션은 비적대, 이름 색이 일반 LOW 폰과 같음, 양쪽 표적 탐색이 서로를 찾고 정착민은 일반 LOW 폰을 표적으로 삼지 않음.
+- 정착민이 쏘기·죽이기, `Notify_MemberCaptured` 호출 뒤 우호도 80 유지. `PanicFlee` 상태 무법자는 적대가 풀리고 쏘면 80→74. 일반 LOW 폰을 쏘면 여전히 감소.
+- 900틱 진행 뒤 남은 무법자가 스스로 정착민을 표적으로 잡음(`Wait_Combat`, `Goto`). 이후에도 LOW는 비적대.
 
-확인하지 않음: 실제 퀘스트(아이템 은닉처 등)를 수락해 장소에 도착하는 전체 흐름, 전투 균형, 외형 스크린샷, 바닐라 기존 맵 매복 편지와의 중복 여부.
+확인하지 않음: 실제 캐러밴이 월드에서 이동하다 사건을 맞아 캐러밴 전투 맵이 생성되는 전체 흐름, 실제로 포획 작업을 수행하는 경로(검사는 `Notify_MemberCaptured`를 직접 호출), 전투 균형, 외형 스크린샷.
