@@ -972,6 +972,12 @@
      "reason": "pylon tops aft of the wing trailing edge (wing chord y -3.5..-3.0), same darker step"
     }
    ]
+  },
+  "mirror": {
+   "reference": "starboard",
+   "tolerance_m": 0.03,
+   "min_normal_dot": 0.7,
+   "centre_x": 0.02
   }
  },
  "paint_tuning": {

@@ -370,7 +370,13 @@
     "colour": "#867462",
     "reason": "top part centre, darker tan like the hand trace, user request 2026-11-17 (wheels / gear / top part)"
    }
-  ]
+  ],
+  "mirror": {
+   "reference": "starboard",
+   "tolerance_m": 0.03,
+   "min_normal_dot": 0.7,
+   "centre_x": 0.02
+  }
  },
  "paint_choice": "Balanced pick from paint_tuning: boundary F1 within 0.004 of the best while keeping colour-class agreement 0.84 (best-F1 row drops to 0.80)",
  "decal_textures": [

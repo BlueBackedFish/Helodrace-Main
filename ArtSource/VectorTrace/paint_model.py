@@ -401,6 +401,32 @@ for c in meshes:
         if hexc not in slots:slots[hexc]=len(me.materials);me.materials.append(emission(hexc))
         p.material_index=slots[hexc]
     start+=len(me.polygons)
+mirror_report={}
+MR=P.get('mirror')
+if MR:  # left/right match: a face whose mirror (x -> -x) lies on the reference side's surface takes that face's colour
+    from mathutils.bvhtree import BVHTree
+    ref_sign=-1 if MR.get('reference','starboard')=='starboard' else 1;eps=MR.get('centre_x',0.02);tol=MR.get('tolerance_m',0.03);ndot=MR.get('min_normal_dot',0.7)
+    RV=[];RP=[];RH=[];RN=[]
+    for c in meshes:
+        me=c.data;vo=len(RV);RV+=[tuple(v.co) for v in me.vertices]
+        for p in me.polygons:
+            if p.center.x*ref_sign>eps:RP.append([vo+j for j in p.vertices]);RH.append(me.materials[p.material_index].name);RN.append(tuple(p.normal))
+    T=BVHTree.FromPolygons(RV,RP,all_triangles=False) if RP else None;changed=0;matched=0
+    for c in meshes:
+        me=c.data;idx={m_.name:k for k,m_ in enumerate(me.materials)}
+        for p in me.polygons:
+            if T is None or p.center.x*ref_sign>=-eps:continue
+            q=p.center.copy();q.x=-q.x;hit=T.find_nearest(q,tol)
+            if hit[0] is None:continue
+            nm=p.normal.copy();nm.x=-nm.x
+            if nm.dot(Vector(RN[hit[2]]))<ndot:continue
+            matched+=1;mn=RH[hit[2]]
+            if me.materials[p.material_index].name!=mn:
+                if mn not in idx:idx[mn]=len(me.materials);me.materials.append(bpy.data.materials[mn])
+                p.material_index=idx[mn];changed+=1
+    mirror_report=dict(reference_faces=len(RP),matched=matched,recoloured=changed)
+    print('MIRROR',mirror_report)
+for c in meshes:
     if P['simplify_deg']>0:
         mod=c.modifiers.new('planar','DECIMATE');mod.decimate_type='DISSOLVE';mod.angle_limit=math.radians(P['simplify_deg']);mod.delimit={'MATERIAL'}
         with bpy.context.temp_override(object=c,active_object=c):bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -454,7 +480,7 @@ if P.get('debug_regions'):  # decal regions in distinct colours (exact flat rend
     scene.render.filepath=str(out/'decal_ids.png');bpy.ops.render.render(write_still=True)
     (out/'decal_ids.json').write_text(json.dumps({str(r):'#%02x%02x%02x'%tuple(int(round(((x/12.92 if False else x)**(1/2.4)*1.055-0.055 if x>0.0031308 else 12.92*x)*255)) for x in m.node_tree.nodes['Emission'].inputs[0].default_value[:3]) for r,m in reg_mats.items()}))
 faces_after=sum(len(c.data.polygons) for c in meshes)
-(out/'patches.json').write_text(json.dumps(dict(params=P,disc_faces=int(disc_faces),omitted_faces=int(omitted_faces),wheel_faces=int(wheel_faces),decal_regions_px=regions_px,decal_cut_triangles=int(cut_faces),decal_patches=int(pdecal.sum()),visible_faces=int((vis>0).sum()),
+(out/'patches.json').write_text(json.dumps(dict(params=P,mirror=mirror_report,disc_faces=int(disc_faces),omitted_faces=int(omitted_faces),wheel_faces=int(wheel_faces),decal_regions_px=regions_px,decal_cut_triangles=int(cut_faces),decal_patches=int(pdecal.sum()),visible_faces=int((vis>0).sum()),
     faces=int(n),faces_after_simplify=int(faces_after),patches=int(len(ids)),roof_m=roof,paint_albedo_lum=paint,
     colours={h:int(sum(1 for v in colour.values() if v==h)) for h in sorted(set(colour.values()))}),indent=1))
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'painted.blend'),compress=True)
