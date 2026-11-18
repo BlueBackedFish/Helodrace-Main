@@ -36,12 +36,14 @@
   <HD_TOW_WireSnagged>The TOW guidance wire caught on {0} and was severed.</HD_TOW_WireSnagged>
   <HD_M47Dragon_WireSevered>The M47 Dragon guidance wire was severed.</HD_M47Dragon_WireSevered>
   <HD_M47Dragon_WireSnagged>The M47 Dragon guidance wire caught on {0} and was severed.</HD_M47Dragon_WireSnagged>
+  <HD_FpvDrone_Launch_Label>Launch</HD_FpvDrone_Launch_Label>
+  <HD_FpvDrone_Launch_Desc>Launch the FPV drone. Pick a spot to fly to and hover over, or a person or building to fly into; its charge detonates on impact. Range: 44.9.</HD_FpvDrone_Launch_Desc>
   <HD_FpvDrone_Strike_Label>Strike</HD_FpvDrone_Strike_Label>
   <HD_FpvDrone_Strike_Desc>Send the FPV drone at a target. It flies straight in and its charge detonates on impact.</HD_FpvDrone_Strike_Desc>
   <HD_FpvDrone_Move_Label>Move drone</HD_FpvDrone_Move_Label>
   <HD_FpvDrone_Move_Desc>Fly the FPV drone to a spot and hover there.</HD_FpvDrone_Move_Desc>
   <HD_FpvDrone_Return_Label>Recall drone</HD_FpvDrone_Return_Label>
-  <HD_FpvDrone_Return_Desc>Fly the FPV drone back to its operator. It lands beside them and can be loaded into the kit again.</HD_FpvDrone_Return_Desc>
+  <HD_FpvDrone_Return_Desc>Fly the FPV drone back to where it was launched and land it there.</HD_FpvDrone_Return_Desc>
   <HD_FpvDrone_Landing>The drone is landing.</HD_FpvDrone_Landing>
   <HD_FpvDrone_Battery>Battery: {0}</HD_FpvDrone_Battery>
   <HD_FpvDrone_BatteryFlat>An FPV drone's battery has run flat. It is landing where it is.</HD_FpvDrone_BatteryFlat>

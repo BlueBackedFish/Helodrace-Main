@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- FPV drone: Docs/Drone_Flight.md. Stands on the ground as a building; launching swaps it for HD_FPVDrone_Flying. -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_FPVDrone</defName>
+    <label>FPV drone</label>
+    <description>A small four-rotor drone with a forward camera and a video transmitter, flown from a head-mounted display. A shaped charge is strapped under its frame.</description>
+    <thingClass>Helodrace.Building_FpvDrone</thingClass>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsSecurity</li></thingCategories>
+    <designationCategory>Security</designationCategory>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVDrone</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.28,1.28)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <fillPercent>0.10</fillPercent>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <researchPrerequisites>
+      <li>HelodTransistor</li>
+    </researchPrerequisites>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Flammability>0.6</Flammability>
+      <Mass>1.1</Mass>
+    </statBases>
+    <costList>
+      <Steel>8</Steel>
+      <HD_ElectronicComponent>3</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>2</HD_BasicElectricalComponents>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Forbiddable"/>
+    </comps>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>HD_FPVDrone_Flying</defName>
+    <label>FPV drone</label>
+    <thingClass>Helodrace.FpvDrone</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVDrone</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.28,1.28)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+</Defs>

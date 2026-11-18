@@ -2,9 +2,5 @@
 <LanguageData>
   <HD_FPVDrone.label>FPV 드론</HD_FPVDrone.label>
   <HD_FPVDrone.description>전방 카메라와 영상 송신기를 단 소형 4로터 드론입니다. 머리에 쓰는 영상 표시기를 보며 조종합니다. 기체 아래에 성형작약이 묶여 있습니다.</HD_FPVDrone.description>
-  <HD_FPVDroneKit.label>FPV 드론 키트</HD_FPVDroneKit.label>
-  <HD_FPVDroneKit.description>머리에 쓰는 영상 표시기, 손 조종기, FPV 드론 두 대를 담은 허리 장착 케이스입니다.</HD_FPVDroneKit.description>
-  <HD_FPVDroneKit.verbs.0.label>FPV 드론 발진</HD_FPVDroneKit.verbs.0.label>
-  <HD_FPVDroneKit.comps.0.chargeNoun>드론</HD_FPVDroneKit.comps.0.chargeNoun>
   <HD_FPVDrone_Flying.label>FPV 드론</HD_FPVDrone_Flying.label>
 </LanguageData>

@@ -14,84 +14,85 @@ using Verse.Sound;
 namespace Helodrace
 {
     /// <summary>
-    /// Launches an FPV drone from a worn kit. The kit's charges are the drones it carries and are refilled with
-    /// FPV drone items through the vanilla reload order.
+    /// An FPV drone standing on the ground as a building. Its launch command swaps it for a flying
+    /// <see cref="FpvDrone"/>, which carries this building and sets it down again when it lands.
     /// </summary>
-    public class Verb_LaunchFpvDrone : Verb
+    public class Building_FpvDrone : Building
     {
-        protected override bool TryCastShot()
+        public const float LaunchRange = 44.9f;
+
+        public override IEnumerable<Gizmo> GetGizmos()
         {
-            Pawn pawn = CasterPawn;
-            Map map = pawn?.Map;
-            if (map == null || !currentTarget.IsValid || !currentTarget.Cell.InBounds(map))
-            {
-                return false;
-            }
-
-            ThingDef droneDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvDrone.FlyingDefName);
-            if (droneDef == null)
-            {
-                Log.ErrorOnce("Helodrace: " + FpvDrone.FlyingDefName + " ThingDef is missing.", 97160401);
-                return false;
-            }
-
-            if (!(GenSpawn.Spawn(ThingMaker.MakeThing(droneDef), pawn.Position, map) is FpvDrone drone))
-            {
-                Log.ErrorOnce("Helodrace: " + FpvDrone.FlyingDefName + " does not use the FpvDrone thingClass.", 97160402);
-                return false;
-            }
-
-            drone.Launch(pawn, currentTarget);
-            ReloadableCompSource?.parent.TryGetComp<CompFpvDroneKit>()?.SetActiveDrone(drone);
-            SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(pawn.Position, map));
-            ReloadableCompSource?.UsedOnce();
-            return true;
-        }
-
-        public override bool ValidateTarget(LocalTargetInfo target, bool showMessages = true)
-        {
-            return target.IsValid && caster?.Map != null && target.Cell.InBounds(caster.Map) && base.ValidateTarget(target, showMessages);
-        }
-    }
-
-    public class CompProperties_FpvDroneKit : CompProperties
-    {
-        public CompProperties_FpvDroneKit()
-        {
-            compClass = typeof(CompFpvDroneKit);
-        }
-    }
-
-    /// <summary>Keeps the kit's last launched drone and shows its commands while the kit is worn.</summary>
-    public class CompFpvDroneKit : ThingComp
-    {
-        private Thing activeDrone;
-
-        public void SetActiveDrone(FpvDrone drone)
-        {
-            activeDrone = drone;
-        }
-
-        public override void PostExposeData()
-        {
-            base.PostExposeData();
-            Scribe_References.Look(ref activeDrone, "activeDrone");
-        }
-
-        public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
-        {
-            foreach (Gizmo gizmo in base.CompGetWornGizmosExtra())
+            foreach (Gizmo gizmo in base.GetGizmos())
             {
                 yield return gizmo;
             }
 
-            if (activeDrone is FpvDrone drone && !drone.Destroyed && drone.Spawned
-                && parent.ParentHolder is Pawn_ApparelTracker tracker && tracker.pawn.Map == drone.Map)
+            if (Faction != Faction.OfPlayer)
             {
-                foreach (Gizmo gizmo in drone.CommandGizmos())
+                yield break;
+            }
+
+            yield return new Command_Action
+            {
+                defaultLabel = "HD_FpvDrone_Launch_Label".Translate().ToString(),
+                defaultDesc = "HD_FpvDrone_Launch_Desc".Translate().ToString(),
+                icon = def.uiIcon ?? BaseContent.BadTex,
+                action = BeginLaunchTargeting
+            };
+        }
+
+        private void BeginLaunchTargeting()
+        {
+            Map map = Map;
+            IntVec3 origin = Position;
+            if (map == null)
+            {
+                return;
+            }
+
+            Find.Targeter.BeginTargeting(new TargetingParameters
+            {
+                canTargetLocations = true,
+                canTargetBuildings = true,
+                canTargetItems = false,
+                canTargetPawns = true,
+                validator = target => target.Cell.InBounds(map) && target.Cell.InHorDistOf(origin, LaunchRange)
+            }, target =>
+            {
+                if (Spawned && Map == map)
                 {
-                    yield return gizmo;
+                    Launch(target);
                 }
+            }, target => GenDraw.DrawRadiusRing(origin, LaunchRange));
+            MapComponent_PersistentTargetingOverlay.Set(map, target => GenDraw.DrawRadiusRing(origin, LaunchRange));
+        }
+
+        public void Launch(LocalTargetInfo target)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvDrone.FlyingDefName);
+            if (flyingDef == null)
+            {
+                Log.ErrorOnce("Helodrace: " + FpvDrone.FlyingDefName + " ThingDef is missing.", 97160401);
+                return;
+            }
+
+            Map map = Map;
+            IntVec3 cell = Position;
+            bool wasSelected = Find.Selector.IsSelected(this);
+            DeSpawn();
+            if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), cell, map) is FpvDrone drone))
+            {
+                Log.ErrorOnce("Helodrace: " + FpvDrone.FlyingDefName + " does not use the FpvDrone thingClass.", 97160402);
+                GenSpawn.Spawn(this, cell, map, Rotation);
+                return;
+            }
+
+            drone.Launch(this, target);
+            SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(cell, map));
+            if (wasSelected)
+            {
+                Find.Selector.Select(drone, playSound: false, forceDesignatorDeselect: false);
             }
         }
     }
@@ -105,29 +106,27 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// A rotary-wing FPV drone. It flies to a cell and hovers there, strikes a designated target with its charge,
-    /// or flies back to its operator and lands as an item. When its battery runs flat it lands where it is.
-    /// The player commands it by selecting it.
+    /// A flying rotary-wing FPV drone. It flies to a cell and hovers there, strikes a designated target with its
+    /// charge, or flies back to its launch spot and lands. When its battery runs flat it lands where it is. On
+    /// landing it becomes the ground building again. The player commands it by selecting it.
     /// </summary>
     [StaticConstructorOnStartup]
     public class FpvDrone : ThingWithComps
     {
         public const string FlyingDefName = "HD_FPVDrone_Flying";
-        public const string ItemDefName = "HD_FPVDrone";
 
         private const int BatteryTicks = 3600;
         private const int LandingTicks = 45;
         private const float ImpactDistance = 0.6f;
         private const float ArrivalDistance = 0.15f;
-        private const float RecoverDistance = 1.2f;
+        private const float LandDistance = 0.6f;
         private const float ExplosionRadius = 1.9f;
         private const int ExplosionDamage = 55;
         private const float ExplosionArmorPenetration = 1.2f;
         private const int DirectHitDamage = 90;
         private const float DirectHitArmorPenetration = 2.4f;
-        private const float BodyDrawSize = 1.28f;
+        private const int LandingSearchCells = 40;
         private static readonly Color ShadowColor = new Color(0f, 0f, 0f, 0.22f);
-        private static Material bodyMaterial;
         private static Material shadowMaterial;
 
         private static readonly DroneFlightProfile Profile = new DroneFlightProfile
@@ -143,7 +142,9 @@ namespace Helodrace
             TurningSlowdown = 0.85f
         };
 
-        private Pawn linkedOperator;
+        /// <summary>The ground building this flight came from; spawned again on landing.</summary>
+        private Thing grounded;
+        private IntVec3 home = IntVec3.Invalid;
         private Vector3 exactPosition;
         private float heading;
         private float speed;
@@ -161,17 +162,21 @@ namespace Helodrace
         private Vector3 NativeDrawPosition => exactPosition == default ? base.DrawPos.ToNative() : exactPosition;
         public override UnityEngine.Vector3 DrawPos => NativeDrawPosition.ToGame();
         private Vector2 FlatPosition => new Vector2(exactPosition.X, exactPosition.Z);
+        private Faction OwnerFaction => grounded?.Faction;
 
-        public void Launch(Pawn operatorPawn, LocalTargetInfo target)
+        public void Launch(Thing groundBuilding, LocalTargetInfo target)
         {
-            linkedOperator = operatorPawn;
+            grounded = groundBuilding;
+            home = Position;
             exactPosition = Position.ToVector3Shifted().ToNative();
             Vector2 offset = new Vector2(target.Cell.x + 0.5f, target.Cell.z + 0.5f) - FlatPosition;
-            heading = offset.LengthSquared() > 0.01f ? DroneFlightModel.HeadingOf(offset) : operatorPawn.Rotation.AsAngle;
+            heading = offset.LengthSquared() > 0.01f ? DroneFlightModel.HeadingOf(offset) : groundBuilding.Rotation.AsAngle;
             speed = 0f;
             turnRate = 0f;
+            hasDesiredHeading = false;
             batteryTicks = BatteryTicks;
-            if (target.Thing != null && target.Thing != operatorPawn)
+            ticksSinceLaunch = 0;
+            if (target.Thing != null)
             {
                 Strike(target);
             }
@@ -205,7 +210,7 @@ namespace Helodrace
             mode = FpvDroneMode.Strike;
         }
 
-        public void ReturnToOperator()
+        public void ReturnHome()
         {
             if (mode == FpvDroneMode.Landing)
             {
@@ -229,7 +234,8 @@ namespace Helodrace
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_References.Look(ref linkedOperator, "linkedOperator");
+            Scribe_Deep.Look(ref grounded, "grounded");
+            Scribe_Values.Look(ref home, "home", IntVec3.Invalid);
             NativeVectorScribe.Look(ref exactPosition, "exactPosition");
             Scribe_Values.Look(ref heading, "heading");
             Scribe_Values.Look(ref speed, "speed");
@@ -323,17 +329,17 @@ namespace Helodrace
 
         private void TickReturn()
         {
-            if (linkedOperator == null || linkedOperator.Destroyed || !linkedOperator.Spawned || linkedOperator.Map != Map)
+            if (!home.IsValid || !home.InBounds(Map))
             {
-                MoveTo(Position);
-                return;
+                home = Position;
             }
 
-            Vector2 target = CellCenter(linkedOperator.Position);
+            Vector2 target = CellCenter(home);
             FlyToward(target, stop: true, Profile.CruiseSpeed);
-            if (Vector2.Distance(FlatPosition, target) <= RecoverDistance)
+            if (Vector2.Distance(FlatPosition, target) <= LandDistance)
             {
-                SetDown(linkedOperator.Position);
+                mode = FpvDroneMode.Landing;
+                landingTicks = 0;
             }
         }
 
@@ -343,7 +349,7 @@ namespace Helodrace
             Fly(heading, 0f);
             if (landingTicks >= LandingTicks)
             {
-                SetDown(Position);
+                SetDown();
             }
         }
 
@@ -407,25 +413,59 @@ namespace Helodrace
             Map map = Map;
             IntVec3 cell = destination.IsValid && destination.InBounds(map) ? destination : Position;
             Thing target = targetThing;
+            Thing carried = grounded;
+            grounded = null;
             Destroy(DestroyMode.Vanish);
+            if (carried != null && !carried.Destroyed)
+            {
+                carried.Destroy(DestroyMode.Vanish);
+            }
+
             List<Thing> ignored = target != null && !target.Destroyed ? new List<Thing> { target } : null;
-            GenExplosion.DoExplosion(cell, map, ExplosionRadius, DamageDefOf.Bomb, linkedOperator, ExplosionDamage, ExplosionArmorPenetration, ignoredThings: ignored);
+            GenExplosion.DoExplosion(cell, map, ExplosionRadius, DamageDefOf.Bomb, null, ExplosionDamage, ExplosionArmorPenetration, ignoredThings: ignored);
             if (target != null && !target.Destroyed && target.Spawned && target.Map == map)
             {
-                target.TakeDamage(new DamageInfo(DamageDefOf.Bomb, DirectHitDamage, DirectHitArmorPenetration, -1f, linkedOperator));
+                target.TakeDamage(new DamageInfo(DamageDefOf.Bomb, DirectHitDamage, DirectHitArmorPenetration, -1f));
             }
         }
 
-        /// <summary>Lands and becomes an FPV drone item again near <paramref name="cell"/>.</summary>
-        private void SetDown(IntVec3 cell)
+        /// <summary>Lands: the ground building comes back on the nearest free cell, or packed up if there is none.</summary>
+        private void SetDown()
         {
             Map map = Map;
-            ThingDef itemDef = DefDatabase<ThingDef>.GetNamedSilentFail(ItemDefName);
+            IntVec3 near = Position;
+            Thing carried = grounded;
+            grounded = null;
+            bool wasSelected = Find.Selector.IsSelected(this);
             Destroy(DestroyMode.Vanish);
-            if (itemDef != null && map != null)
+            if (carried == null || carried.Destroyed || map == null)
             {
-                GenPlace.TryPlaceThing(ThingMaker.MakeThing(itemDef), cell, map, ThingPlaceMode.Near);
+                return;
             }
+
+            Rot4 rotation = Rot4.FromAngleFlat(heading);
+            for (int i = 0; i < LandingSearchCells; i++)
+            {
+                IntVec3 cell = near + GenRadial.RadialPattern[i];
+                if (CanLandOn(cell, map))
+                {
+                    GenSpawn.Spawn(carried, cell, map, rotation);
+                    if (wasSelected)
+                    {
+                        Find.Selector.Select(carried, playSound: false, forceDesignatorDeselect: false);
+                    }
+
+                    return;
+                }
+            }
+
+            GenPlace.TryPlaceThing(MinifyUtility.MakeMinified(carried), near, map, ThingPlaceMode.Near);
+        }
+
+        private static bool CanLandOn(IntVec3 cell, Map map)
+        {
+            return cell.InBounds(map) && cell.Standable(map) && !cell.Fogged(map)
+                && cell.GetEdifice(map) == null && cell.GetFirstBuilding(map) == null;
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -435,16 +475,7 @@ namespace Helodrace
                 yield return gizmo;
             }
 
-            foreach (Gizmo gizmo in CommandGizmos())
-            {
-                yield return gizmo;
-            }
-        }
-
-        /// <summary>Strike, move and return commands; shown on the drone and on the operator's kit.</summary>
-        public IEnumerable<Gizmo> CommandGizmos()
-        {
-            if (linkedOperator?.Faction != Faction.OfPlayer || Destroyed || !Spawned)
+            if (OwnerFaction != Faction.OfPlayer)
             {
                 yield break;
             }
@@ -479,7 +510,7 @@ namespace Helodrace
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/Halt", false) ?? BaseContent.BadTex,
                 Disabled = landing,
                 disabledReason = landingReason,
-                action = ReturnToOperator
+                action = ReturnHome
             };
         }
 
@@ -500,6 +531,11 @@ namespace Helodrace
                 validator = target => target.Cell.InBounds(map)
             }, target =>
             {
+                if (Destroyed || !Spawned)
+                {
+                    return;
+                }
+
                 if (strike)
                 {
                     Strike(target);
@@ -561,6 +597,10 @@ namespace Helodrace
             }
         }
 
+        /// <summary>
+        /// Drawn with the three-direction 64-degree sprites of the ground building: the one nearest the heading,
+        /// unrotated (west mirrors east), lifted and enlarged slightly with altitude over a ground shadow.
+        /// </summary>
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
             if (!IsOverMap)
@@ -569,21 +609,23 @@ namespace Helodrace
             }
 
             float altitude = AltitudeFactor;
+            Rot4 facing = Rot4.FromAngleFlat(heading);
             Vector3 position = NativeDrawPosition;
-            Quaternion rotation = Quaternion.AngleAxis(heading, Vector3.UnitY);
+            Vector2 drawSize = new Vector2(Graphic.drawSize.x, Graphic.drawSize.y);
 
             Vector3 shadow = position;
             shadow.Y = AltitudeLayer.Shadows.AltitudeFor();
-            shadow.Z -= altitude * 0.45f;
-            float shadowSize = BodyDrawSize * (0.75f - altitude * 0.15f);
-            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadow, rotation, new Vector3(shadowSize, 1f, shadowSize)).ToGame(), ShadowMaterial, 0);
+            float shadowScale = 0.55f - altitude * 0.12f;
+            Vector3 shadowSize = new Vector3(drawSize.X * shadowScale, 1f, drawSize.Y * shadowScale * 0.5f);
+            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadow, Quaternion.Identity, shadowSize).ToGame(), ShadowMaterial, 0);
 
             position.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
-            float size = BodyDrawSize * (0.85f + altitude * 0.2f);
-            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(position, rotation, new Vector3(size, 1f, size)).ToGame(), BodyMaterial, 0);
+            position.Z += altitude * 0.45f;
+            float scale = 0.9f + altitude * 0.15f;
+            Vector3 size = new Vector3(scale, 1f, scale);
+            Graphics.DrawMesh(Graphic.MeshAt(facing), SpatialMath.CreateTransform(position, Quaternion.Identity, size).ToGame(), Graphic.MatAt(facing), 0);
         }
 
-        private Material BodyMaterial => bodyMaterial ?? (bodyMaterial = MaterialPool.MatFrom(def.graphicData.texPath, ShaderDatabase.Cutout));
         private static Material ShadowMaterial => shadowMaterial ?? (shadowMaterial = SolidColorMaterials.SimpleSolidColorMaterial(ShadowColor.ToGame(), false));
     }
 }

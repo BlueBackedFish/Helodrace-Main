@@ -36,12 +36,14 @@
   <HD_TOW_WireSnagged>TOW &#50976;&#46020;&#49440;&#51060; {0}&#50640; &#44152;&#47140; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_TOW_WireSnagged>
   <HD_M47Dragon_WireSevered>M47 &#46300;&#47000;&#44260; &#50976;&#46020;&#49440;&#51060; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_M47Dragon_WireSevered>
   <HD_M47Dragon_WireSnagged>M47 &#46300;&#47000;&#44260; &#50976;&#46020;&#49440;&#51060; {0}&#50640; &#44152;&#47140; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_M47Dragon_WireSnagged>
+  <HD_FpvDrone_Launch_Label>발진</HD_FpvDrone_Launch_Label>
+  <HD_FpvDrone_Launch_Desc>FPV 드론을 띄웁니다. 칸을 고르면 그곳으로 가서 정지 비행하고, 사람이나 건물을 고르면 그대로 돌입해 부딪치는 순간 장약이 기폭합니다. 사거리: 44.9.</HD_FpvDrone_Launch_Desc>
   <HD_FpvDrone_Strike_Label>돌입 공격</HD_FpvDrone_Strike_Label>
   <HD_FpvDrone_Strike_Desc>FPV 드론을 표적으로 돌입시킵니다. 곧장 날아가 부딪치는 순간 장약이 기폭합니다.</HD_FpvDrone_Strike_Desc>
   <HD_FpvDrone_Move_Label>드론 이동</HD_FpvDrone_Move_Label>
   <HD_FpvDrone_Move_Desc>FPV 드론을 지정한 곳으로 보내 그 자리에서 정지 비행합니다.</HD_FpvDrone_Move_Desc>
   <HD_FpvDrone_Return_Label>드론 회수</HD_FpvDrone_Return_Label>
-  <HD_FpvDrone_Return_Desc>FPV 드론을 조종자에게 되돌립니다. 조종자 옆에 착륙하며, 키트에 다시 장전할 수 있습니다.</HD_FpvDrone_Return_Desc>
+  <HD_FpvDrone_Return_Desc>FPV 드론을 발진한 자리로 되돌려 착륙시킵니다.</HD_FpvDrone_Return_Desc>
   <HD_FpvDrone_Landing>드론이 착륙하는 중입니다.</HD_FpvDrone_Landing>
   <HD_FpvDrone_Battery>배터리: {0}</HD_FpvDrone_Battery>
   <HD_FpvDrone_BatteryFlat>FPV 드론의 배터리가 다 닳았습니다. 그 자리에 착륙합니다.</HD_FpvDrone_BatteryFlat>
