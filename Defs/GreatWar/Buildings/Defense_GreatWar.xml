@@ -349,6 +349,12 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_LongRangeFire">
+        <rangeTiles>1.6</rangeTiles>
+        <totRangeTiles>1.2</totRangeTiles>
+        <errorMultiplier>2</errorMultiplier>
+        <flightTicksPerTile>660</flightTicksPerTile>
+      </li>
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>150</minRelayTicks>
         <relayTicksPerDegree>3.0</relayTicksPerDegree>
@@ -428,6 +434,12 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_LongRangeFire">
+        <rangeTiles>2.6</rangeTiles>
+        <totRangeTiles>1.6</totRangeTiles>
+        <errorMultiplier>2</errorMultiplier>
+        <flightTicksPerTile>600</flightTicksPerTile>
+      </li>
       <li Class="Helodrace.CompProperties_M1MortarDisassembly"/>
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>150</minRelayTicks>
@@ -509,6 +521,12 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_LongRangeFire">
+        <rangeTiles>5.2</rangeTiles>
+        <totRangeTiles>3.2</totRangeTiles>
+        <errorMultiplier>2</errorMultiplier>
+        <flightTicksPerTile>480</flightTicksPerTile>
+      </li>
       <li Class="Helodrace.CompProperties_MultiCrewTurret">
         <roles>
           <li>
@@ -704,6 +722,12 @@
         <manWorkType>Violent</manWorkType>
       </li>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_LongRangeFire">
+        <rangeTiles>7.2</rangeTiles>
+        <totRangeTiles>4.2</totRangeTiles>
+        <errorMultiplier>2</errorMultiplier>
+        <flightTicksPerTile>480</flightTicksPerTile>
+      </li>
       <li Class="Helodrace.CompProperties_MultiCrewTurret">
         <roles>
           <li>

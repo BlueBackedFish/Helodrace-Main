@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_LongRangeFire_Label>Long-range fire</HD_LongRangeFire_Label>
+  <HD_LongRangeFire_Desc>Fire this gun's loaded shells at a revealed location on another loaded encounter map within {0} world tiles. The crew keeps firing until the order is cancelled.\n\nScatter radius: {1} cells.</HD_LongRangeFire_Desc>
+  <HD_LongRangeFire_TotLabel>Time on target</HD_LongRangeFire_TotLabel>
+  <HD_LongRangeFire_TotDesc>Plan one round from every selected gun so that all rounds land on a revealed location at the same moment. Each gun must be crewed and loaded when the plan is made.\n\nRange: {0} world tiles. Scatter radius: {1} cells.</HD_LongRangeFire_TotDesc>
+  <HD_LongRangeFire_Cancel>Cancel long-range fire</HD_LongRangeFire_Cancel>
+  <HD_LongRangeFire_CancelDesc>Cancel this gun's long-range fire mission. Shells already in flight still land.</HD_LongRangeFire_CancelDesc>
+  <HD_LongRangeFire_NoMaps>No loaded encounter map is within range.</HD_LongRangeFire_NoMaps>
+  <HD_LongRangeFire_MapOption>{0} ({1} tiles, {2}/{3} guns in range)</HD_LongRangeFire_MapOption>
+  <HD_LongRangeFire_OutOfRange>out of range</HD_LongRangeFire_OutOfRange>
+  <HD_LongRangeFire_Ordered>{0} gun(s) opened long-range fire on {1}.</HD_LongRangeFire_Ordered>
+  <HD_LongRangeFire_TotOrdered>{0} gun(s) set for time on target at {1}. Impact in {2}.</HD_LongRangeFire_TotOrdered>
+  <HD_LongRangeFire_TotExcluded>{0} left out of time on target: {1}.</HD_LongRangeFire_TotExcluded>
+  <HD_LongRangeFire_TotAborted>{0} missed its time-on-target fire time: {1}.</HD_LongRangeFire_TotAborted>
+  <HD_LongRangeFire_TargetLost>{0}: the long-range target map is no longer loaded. Fire mission cancelled.</HD_LongRangeFire_TargetLost>
+  <HD_LongRangeFire_InspectContinuous>Long-range fire on {0}: {1} rounds fired</HD_LongRangeFire_InspectContinuous>
+  <HD_LongRangeFire_InspectTot>Time on target at {0}: fires in {1}, impact in {2}</HD_LongRangeFire_InspectTot>
+  <HD_LongRangeFire_NotReady>unavailable</HD_LongRangeFire_NotReady>
+  <HD_LongRangeFire_NotManned>not manned</HD_LongRangeFire_NotManned>
+  <HD_LongRangeFire_NoCrew>crew incomplete</HD_LongRangeFire_NoCrew>
+  <HD_LongRangeFire_NotLoaded>no shell loaded</HD_LongRangeFire_NotLoaded>
+</LanguageData>

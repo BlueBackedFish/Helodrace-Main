@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_LongRangeFire_Label>장거리 포격</HD_LongRangeFire_Label>
+  <HD_LongRangeFire_Desc>장전된 포탄을 월드 {0}타일 안에 로드된 다른 인카운터 맵의 드러난 지점으로 쏩니다. 명령을 취소할 때까지 포반이 계속 사격합니다.\n\n산포 반경: {1}칸.</HD_LongRangeFire_Desc>
+  <HD_LongRangeFire_TotLabel>동시 탄착(ToT)</HD_LongRangeFire_TotLabel>
+  <HD_LongRangeFire_TotDesc>선택한 모든 포에서 한 발씩, 모든 포탄이 드러난 지점에 같은 순간 떨어지도록 사격 계획을 세웁니다. 계획할 때 각 포에 포반이 배치되고 포탄이 장전되어 있어야 합니다.\n\n사거리: 월드 {0}타일. 산포 반경: {1}칸.</HD_LongRangeFire_TotDesc>
+  <HD_LongRangeFire_Cancel>장거리 포격 중지</HD_LongRangeFire_Cancel>
+  <HD_LongRangeFire_CancelDesc>이 포의 장거리 사격 임무를 취소합니다. 이미 날아가는 포탄은 그대로 떨어집니다.</HD_LongRangeFire_CancelDesc>
+  <HD_LongRangeFire_NoMaps>사거리 안에 로드된 인카운터 맵이 없습니다.</HD_LongRangeFire_NoMaps>
+  <HD_LongRangeFire_MapOption>{0} ({1}타일, 사거리 안 {2}/{3}문)</HD_LongRangeFire_MapOption>
+  <HD_LongRangeFire_OutOfRange>사거리 밖</HD_LongRangeFire_OutOfRange>
+  <HD_LongRangeFire_Ordered>포 {0}문이 {1}에 장거리 포격을 시작했습니다.</HD_LongRangeFire_Ordered>
+  <HD_LongRangeFire_TotOrdered>포 {0}문이 {1}에 동시 탄착 사격을 준비했습니다. {2} 후 탄착.</HD_LongRangeFire_TotOrdered>
+  <HD_LongRangeFire_TotExcluded>{0}: 동시 탄착 사격에서 제외됨 - {1}.</HD_LongRangeFire_TotExcluded>
+  <HD_LongRangeFire_TotAborted>{0}: 동시 탄착 사격 시각을 놓침 - {1}.</HD_LongRangeFire_TotAborted>
+  <HD_LongRangeFire_TargetLost>{0}: 장거리 포격 목표 맵이 더 이상 로드되어 있지 않아 사격 임무를 취소했습니다.</HD_LongRangeFire_TargetLost>
+  <HD_LongRangeFire_InspectContinuous>{0} 장거리 포격 중: {1}발 발사</HD_LongRangeFire_InspectContinuous>
+  <HD_LongRangeFire_InspectTot>{0} 동시 탄착 대기: {1} 후 발사, {2} 후 탄착</HD_LongRangeFire_InspectTot>
+  <HD_LongRangeFire_NotReady>사용 불가</HD_LongRangeFire_NotReady>
+  <HD_LongRangeFire_NotManned>배치된 인원 없음</HD_LongRangeFire_NotManned>
+  <HD_LongRangeFire_NoCrew>포반 인원 부족</HD_LongRangeFire_NoCrew>
+  <HD_LongRangeFire_NotLoaded>장전된 포탄 없음</HD_LongRangeFire_NotLoaded>
+</LanguageData>
