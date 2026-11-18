@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_LongRangeFire_Label>Long-range fire</HD_LongRangeFire_Label>
-  <HD_LongRangeFire_Desc>Fire this gun's loaded shells at a revealed location on another loaded encounter map within {0} world tiles. The crew keeps firing until the order is cancelled.\n\nScatter radius: {1} cells.</HD_LongRangeFire_Desc>
+  <HD_LongRangeFire_Desc>Fire this gun's loaded shells at a revealed location on another loaded encounter map within {0} world tiles. The crew first re-lays the mount toward the target, then traverses the barrel, then keeps firing until the order is cancelled.\n\nScatter radius: {1} cells.</HD_LongRangeFire_Desc>
   <HD_LongRangeFire_TotLabel>Time on target</HD_LongRangeFire_TotLabel>
-  <HD_LongRangeFire_TotDesc>Plan one round from every selected gun so that all rounds land on a revealed location at the same moment. Each gun must be crewed and loaded when the plan is made.\n\nRange: {0} world tiles. Scatter radius: {1} cells.</HD_LongRangeFire_TotDesc>
+  <HD_LongRangeFire_TotDesc>Plan one round from every selected gun so that all rounds land on a revealed location at the same moment. Each gun must be crewed and loaded when ordered. Fire times are fixed once every gun is laid and aimed.\n\nRange: {0} world tiles. Scatter radius: {1} cells.</HD_LongRangeFire_TotDesc>
   <HD_LongRangeFire_Cancel>Cancel long-range fire</HD_LongRangeFire_Cancel>
   <HD_LongRangeFire_CancelDesc>Cancel this gun's long-range fire mission. Shells already in flight still land.</HD_LongRangeFire_CancelDesc>
   <HD_LongRangeFire_NoMaps>No loaded encounter map is within range.</HD_LongRangeFire_NoMaps>
   <HD_LongRangeFire_MapOption>{0} ({1} tiles, {2}/{3} guns in range)</HD_LongRangeFire_MapOption>
   <HD_LongRangeFire_OutOfRange>out of range</HD_LongRangeFire_OutOfRange>
   <HD_LongRangeFire_Ordered>{0} gun(s) opened long-range fire on {1}.</HD_LongRangeFire_Ordered>
-  <HD_LongRangeFire_TotOrdered>{0} gun(s) set for time on target at {1}. Impact in {2}.</HD_LongRangeFire_TotOrdered>
+  <HD_LongRangeFire_TotOrdered>{0} gun(s) laying for time on target at {1}.</HD_LongRangeFire_TotOrdered>
   <HD_LongRangeFire_TotExcluded>{0} left out of time on target: {1}.</HD_LongRangeFire_TotExcluded>
   <HD_LongRangeFire_TotAborted>{0} missed its time-on-target fire time: {1}.</HD_LongRangeFire_TotAborted>
   <HD_LongRangeFire_TargetLost>{0}: the long-range target map is no longer loaded. Fire mission cancelled.</HD_LongRangeFire_TargetLost>
@@ -20,4 +20,10 @@
   <HD_LongRangeFire_NotManned>not manned</HD_LongRangeFire_NotManned>
   <HD_LongRangeFire_NoCrew>crew incomplete</HD_LongRangeFire_NoCrew>
   <HD_LongRangeFire_NotLoaded>no shell loaded</HD_LongRangeFire_NotLoaded>
+  <HD_LongRangeFire_TotPlanned>Time on target at {1} fixed for {0} gun(s). Impact in {2}.</HD_LongRangeFire_TotPlanned>
+  <HD_LongRangeFire_InspectLaying>Long-range fire on {0}: re-laying the mount to {1} degrees</HD_LongRangeFire_InspectLaying>
+  <HD_LongRangeFire_InspectAiming>Long-range fire on {0}: traversing the barrel to {1} degrees</HD_LongRangeFire_InspectAiming>
+  <HD_LongRangeFire_InspectTotWaiting>Time on target at {0}: waiting for the battery to lay</HD_LongRangeFire_InspectTotWaiting>
+  <HD_LongRangeFire_MountLifted>mount lifted</HD_LongRangeFire_MountLifted>
+  <HD_LongRangeFire_NotAimed>not laid on the target</HD_LongRangeFire_NotAimed>
 </LanguageData>

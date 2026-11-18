@@ -354,6 +354,7 @@
         <totRangeTiles>1.2</totRangeTiles>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>660</flightTicksPerTile>
+        <barrelTraverseDegreesPerSecond>8</barrelTraverseDegreesPerSecond>
       </li>
       <li Class="Helodrace.CompProperties_TurretMount">
         <minRelayTicks>150</minRelayTicks>
@@ -439,6 +440,7 @@
         <totRangeTiles>1.6</totRangeTiles>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>600</flightTicksPerTile>
+        <barrelTraverseDegreesPerSecond>8</barrelTraverseDegreesPerSecond>
       </li>
       <li Class="Helodrace.CompProperties_M1MortarDisassembly"/>
       <li Class="Helodrace.CompProperties_TurretMount">
@@ -526,6 +528,7 @@
         <totRangeTiles>3.2</totRangeTiles>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>480</flightTicksPerTile>
+        <barrelTraverseDegreesPerSecond>5</barrelTraverseDegreesPerSecond>
       </li>
       <li Class="Helodrace.CompProperties_MultiCrewTurret">
         <roles>
@@ -727,6 +730,7 @@
         <totRangeTiles>4.2</totRangeTiles>
         <errorMultiplier>2</errorMultiplier>
         <flightTicksPerTile>480</flightTicksPerTile>
+        <barrelTraverseDegreesPerSecond>5</barrelTraverseDegreesPerSecond>
       </li>
       <li Class="Helodrace.CompProperties_MultiCrewTurret">
         <roles>

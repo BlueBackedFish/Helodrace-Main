@@ -6,13 +6,16 @@ using RimWorld;
 using RimWorld.Planet;
 using Verse;
 using Verse.Sound;
+using Vector3 = System.Numerics.Vector3;
 
 namespace Helodrace
 {
     // Off-map indirect fire from a player mortar or howitzer onto another
-    // loaded encounter map. The gun keeps its own crew, loaded shell, warmup
-    // and cooldown; only the impact moves to the other map. Time-on-target
-    // plans one round per gun so every round lands on the same tick.
+    // loaded encounter map. The crew first re-lays the mount so the target
+    // world tile sits at the centre of its traverse, then the barrel turns
+    // onto that bearing, then the gun fires with its own crew, loaded shell,
+    // warmup and cooldown. Time-on-target plans one round per gun once the
+    // whole battery is laid, so every round lands on the same tick.
     public class CompProperties_LongRangeFire : CompProperties
     {
         // World-tile range for continuous long-range fire.
@@ -24,6 +27,8 @@ namespace Helodrace
         // Shell flight between maps: base + per world tile.
         public int flightTicksBase = 120;
         public int flightTicksPerTile = 600;
+        // Barrel traverse rate once the mount is laid.
+        public float barrelTraverseDegreesPerSecond = 6f;
 
         public CompProperties_LongRangeFire()
         {
@@ -56,9 +61,14 @@ namespace Helodrace
         private static readonly MethodInfo BurstCooldownTimeMethod =
             AccessTools.Method(typeof(Building_TurretGun), "BurstCooldownTime");
 
+        private const float MountToleranceDegrees = 0.5f;
+        private const float BarrelToleranceDegrees = 0.1f;
+
         private Map targetMap;
         private IntVec3 targetCell = IntVec3.Invalid;
+        private float aimHeading = float.NaN;
         private bool timeOnTarget;
+        private int totBatteryId = -1;
         private int totFireTick = -1;
         private int totImpactTick = -1;
         private bool totWarmupNotified;
@@ -69,6 +79,28 @@ namespace Helodrace
         public CompProperties_LongRangeFire Props => (CompProperties_LongRangeFire)props;
         public Building_TurretGun Turret => parent as Building_TurretGun;
         public bool HasMission => targetMap != null;
+        public bool HoldsAim => targetMap != null && !float.IsNaN(aimHeading);
+        public float AimHeading => aimHeading;
+        public int TotBatteryId => timeOnTarget ? totBatteryId : -1;
+        public bool TotPlanned => timeOnTarget && totFireTick >= 0;
+        private CompTurretMount Mount => parent.GetComp<CompTurretMount>();
+
+        // The legs or trails point at the target world tile.
+        public bool Laid
+        {
+            get
+            {
+                CompTurretMount mount = Mount;
+                return mount == null || (!mount.RelayPending && System.Math.Abs(
+                    TurretTraverseUtility.DeltaAngle(mount.MountAngle, aimHeading)) <= MountToleranceDegrees);
+            }
+        }
+
+        // The barrel is on the bearing to the target world tile.
+        public bool Aimed => Turret?.Top == null || System.Math.Abs(
+            TurretTraverseUtility.DeltaAngle(Turret.Top.CurRotation, aimHeading)) <= BarrelToleranceDegrees;
+
+        public bool ReadyForTot => HoldsAim && Laid && Aimed && NotReadyReason() == null;
 
         public bool InRange(Map map, bool tot)
         {
@@ -123,6 +155,10 @@ namespace Helodrace
             {
                 return "HD_LongRangeFire_NoCrew".Translate();
             }
+            if (TurretTraverseUtility.Switching(turret))
+            {
+                return "HD_LongRangeFire_MountLifted".Translate();
+            }
             CompPowerTrader power = turret.TryGetComp<CompPowerTrader>();
             if (power != null && !power.PowerOn)
             {
@@ -140,26 +176,35 @@ namespace Helodrace
             ClearMission();
             targetMap = map;
             targetCell = cell;
+            aimHeading = LongRangeFireUtility.BearingDegrees(parent.Map, map);
             nextShotTick = Find.TickManager.TicksGame;
             StopLocalEngagement();
         }
 
-        public void StartTimeOnTarget(Map map, IntVec3 cell, int fireTick, int impactTick)
+        public void StartTimeOnTarget(Map map, IntVec3 cell, int batteryId)
         {
             ClearMission();
             targetMap = map;
             targetCell = cell;
+            aimHeading = LongRangeFireUtility.BearingDegrees(parent.Map, map);
             timeOnTarget = true;
+            totBatteryId = batteryId;
+            StopLocalEngagement();
+        }
+
+        public void SetTotTimes(int fireTick, int impactTick)
+        {
             totFireTick = fireTick;
             totImpactTick = impactTick;
-            StopLocalEngagement();
         }
 
         public void ClearMission()
         {
             targetMap = null;
             targetCell = IntVec3.Invalid;
+            aimHeading = float.NaN;
             timeOnTarget = false;
+            totBatteryId = -1;
             totFireTick = -1;
             totImpactTick = -1;
             totWarmupNotified = false;
@@ -193,8 +238,23 @@ namespace Helodrace
             }
 
             int now = Find.TickManager.TicksGame;
+            if (!LayAndAim())
+            {
+                warmupEndTick = -1;
+                if (TotPlanned && now >= totFireTick)
+                {
+                    Messages.Message("HD_LongRangeFire_TotAborted".Translate(parent.LabelShort,
+                        "HD_LongRangeFire_NotAimed".Translate()), parent, MessageTypeDefOf.NegativeEvent, false);
+                    ClearMission();
+                }
+                return;
+            }
             if (timeOnTarget)
             {
+                if (totFireTick < 0)
+                {
+                    return; // waiting for the rest of the battery to lay
+                }
                 if (!totWarmupNotified && now >= totFireTick - WarmupTicks())
                 {
                     totWarmupNotified = true;
@@ -243,6 +303,39 @@ namespace Helodrace
             roundsFired++;
             warmupEndTick = -1;
             nextShotTick = now + CooldownTicks();
+        }
+
+        // Re-lays the mount onto the target bearing first, then turns the
+        // barrel onto it. True once both are on the bearing.
+        private bool LayAndAim()
+        {
+            CompTurretMount mount = Mount;
+            if (!Laid)
+            {
+                if (!mount.RelayPending || System.Math.Abs(
+                    TurretTraverseUtility.DeltaAngle(mount.PendingAngle, aimHeading)) > MountToleranceDegrees)
+                {
+                    mount.RequestRelay(aimHeading);
+                }
+                return false;
+            }
+            TurretTop top = Turret?.Top;
+            if (top == null || Aimed)
+            {
+                return true;
+            }
+            // Someone has to be at the gun to traverse it; a missing shell does not stop it.
+            CompMannable mannable = parent.TryGetComp<CompMannable>();
+            if ((mannable != null && !mannable.MannedNow) || TurretTraverseUtility.Switching(parent))
+            {
+                return false;
+            }
+            float step = Props.barrelTraverseDegreesPerSecond / GenTicks.TicksPerRealSecond;
+            float delta = TurretTraverseUtility.DeltaAngle(top.CurRotation, aimHeading);
+            top.CurRotation = System.Math.Abs(delta) <= step
+                ? TurretTraverseUtility.Normalize(aimHeading)
+                : TurretTraverseUtility.Normalize(top.CurRotation + System.Math.Sign(delta) * step);
+            return Aimed;
         }
 
         private void Fire(int impactTick)
@@ -305,6 +398,18 @@ namespace Helodrace
                 return null;
             }
             string mapLabel = LongRangeFireUtility.MapLabel(targetMap);
+            if (!Laid)
+            {
+                return "HD_LongRangeFire_InspectLaying".Translate(mapLabel, aimHeading.ToString("0"));
+            }
+            if (!Aimed)
+            {
+                return "HD_LongRangeFire_InspectAiming".Translate(mapLabel, aimHeading.ToString("0"));
+            }
+            if (timeOnTarget && totFireTick < 0)
+            {
+                return "HD_LongRangeFire_InspectTotWaiting".Translate(mapLabel);
+            }
             if (timeOnTarget)
             {
                 int now = Find.TickManager.TicksGame;
@@ -323,7 +428,9 @@ namespace Helodrace
             base.PostExposeData();
             Scribe_References.Look(ref targetMap, "hdLongRangeTargetMap");
             Scribe_Values.Look(ref targetCell, "hdLongRangeTargetCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref aimHeading, "hdLongRangeAimHeading", float.NaN);
             Scribe_Values.Look(ref timeOnTarget, "hdLongRangeTot");
+            Scribe_Values.Look(ref totBatteryId, "hdLongRangeTotBattery", -1);
             Scribe_Values.Look(ref totFireTick, "hdLongRangeTotFireTick", -1);
             Scribe_Values.Look(ref totImpactTick, "hdLongRangeTotImpactTick", -1);
             Scribe_Values.Look(ref totWarmupNotified, "hdLongRangeTotWarmupNotified");
@@ -425,6 +532,21 @@ namespace Helodrace
                 return -1f;
             }
             return Find.WorldGrid.ApproxDistanceInTiles(from.Tile, to.Tile);
+        }
+
+        // Map heading (0 north, 90 east) on the source map that points at the
+        // target map's world tile, in the same local frame as the incoming-shell edge.
+        public static float BearingDegrees(Map from, Map to)
+        {
+            Vector3 origin = Vector3.Normalize(Find.WorldGrid.GetTileCenter(from.Tile).ToNative());
+            Vector3 target = Vector3.Normalize(Find.WorldGrid.GetTileCenter(to.Tile).ToNative());
+            Vector3 toward = target - origin;
+            toward -= origin * Vector3.Dot(toward, origin);
+            Vector3 east = Vector3.Cross(Vector3.UnitY, origin);
+            east = east.LengthSquared() < 0.0001f ? Vector3.UnitX : Vector3.Normalize(east);
+            Vector3 north = Vector3.Cross(origin, east);
+            var flat = new Vector3(Vector3.Dot(toward, east), 0f, Vector3.Dot(toward, north));
+            return TurretTraverseUtility.Normalize(TurretTraverseUtility.Heading(flat));
         }
 
         public static string MapLabel(Map map) =>
@@ -529,8 +651,8 @@ namespace Helodrace
                 return;
             }
 
-            // Every gun must be crewed and loaded when the plan is made so
-            // its fire time can be fixed now.
+            // Every gun must be crewed and loaded when ordered. The fire
+            // times are fixed once the whole battery is laid and aimed.
             var ready = new List<CompLongRangeFire>();
             foreach (CompLongRangeFire gun in guns)
             {
@@ -547,25 +669,48 @@ namespace Helodrace
             {
                 return;
             }
+            GameComponent_HDLongRangeFire.Instance.AddBattery(ready, target, cell);
+            Messages.Message("HD_LongRangeFire_TotOrdered".Translate(ready.Count, MapLabel(target)),
+                new TargetInfo(cell, target), MessageTypeDefOf.NeutralEvent, false);
+        }
 
+        // Fixes the fire ticks of a laid battery so all rounds land together.
+        public static int PlanTimeOnTarget(List<CompLongRangeFire> battery, Map target, IntVec3 cell)
+        {
             int now = Find.TickManager.TicksGame;
-            IntVec3 edge = IncomingEdgeCell(target, ready[0].parent.Map);
+            IntVec3 edge = IncomingEdgeCell(target, battery[0].parent.Map);
             var leadTicks = new Dictionary<CompLongRangeFire, int>();
             int impactTick = now;
-            foreach (CompLongRangeFire gun in ready)
+            foreach (CompLongRangeFire gun in battery)
             {
                 int lead = gun.FlightTicks(target) + EdgeTravelTicks(gun.LoadedProjectile, edge, cell);
                 leadTicks[gun] = lead;
                 impactTick = Mathf.Max(impactTick, now + gun.WarmupTicks() + lead);
             }
             impactTick += TotPlanningMarginTicks;
-            foreach (CompLongRangeFire gun in ready)
+            foreach (CompLongRangeFire gun in battery)
             {
-                gun.StartTimeOnTarget(target, cell, impactTick - leadTicks[gun], impactTick);
+                gun.SetTotTimes(impactTick - leadTicks[gun], impactTick);
             }
-            Messages.Message("HD_LongRangeFire_TotOrdered".Translate(
-                    ready.Count, MapLabel(target), (impactTick - now).ToStringSecondsFromTicks()),
-                new TargetInfo(cell, target), MessageTypeDefOf.NeutralEvent, false);
+            return impactTick;
+        }
+    }
+
+    // Guns ordered into one time-on-target mission. They wait until every
+    // one is laid and aimed before the fire times are fixed.
+    public class TotBattery : IExposable
+    {
+        public int id;
+        public List<Thing> guns = new List<Thing>();
+        public Map target;
+        public IntVec3 cell;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref id, "id");
+            Scribe_Collections.Look(ref guns, "guns", LookMode.Reference);
+            Scribe_References.Look(ref target, "target");
+            Scribe_Values.Look(ref cell, "cell");
         }
     }
 
@@ -620,6 +765,8 @@ namespace Helodrace
             AccessTools.FieldRefAccess<Projectile, int>("ticksToImpact");
 
         private List<LongRangeShell> shells = new List<LongRangeShell>();
+        private List<TotBattery> batteries = new List<TotBattery>();
+        private int nextBatteryId = 1;
 
         public static GameComponent_HDLongRangeFire Instance =>
             Current.Game?.GetComponent<GameComponent_HDLongRangeFire>();
@@ -628,8 +775,55 @@ namespace Helodrace
 
         public void Queue(LongRangeShell shell) => shells.Add(shell);
 
+        public void AddBattery(List<CompLongRangeFire> guns, Map target, IntVec3 cell)
+        {
+            var battery = new TotBattery
+            {
+                id = nextBatteryId++,
+                guns = guns.Select(gun => (Thing)gun.parent).ToList(),
+                target = target,
+                cell = cell
+            };
+            foreach (CompLongRangeFire gun in guns)
+            {
+                gun.StartTimeOnTarget(target, cell, battery.id);
+            }
+            batteries.Add(battery);
+        }
+
+        private void TickBatteries()
+        {
+            for (int i = batteries.Count - 1; i >= 0; i--)
+            {
+                TotBattery battery = batteries[i];
+                List<CompLongRangeFire> guns = battery.guns
+                    .Select(thing => thing?.TryGetComp<CompLongRangeFire>())
+                    .Where(gun => gun != null && gun.parent.Spawned && gun.TotBatteryId == battery.id)
+                    .ToList();
+                if (guns.Count == 0 || battery.target == null || !Find.Maps.Contains(battery.target))
+                {
+                    batteries.RemoveAt(i);
+                    continue;
+                }
+                if (!guns.All(gun => gun.ReadyForTot))
+                {
+                    continue;
+                }
+                int impactTick = LongRangeFireUtility.PlanTimeOnTarget(guns, battery.target, battery.cell);
+                batteries.RemoveAt(i);
+                Messages.Message("HD_LongRangeFire_TotPlanned".Translate(guns.Count,
+                        LongRangeFireUtility.MapLabel(battery.target),
+                        (impactTick - Find.TickManager.TicksGame).ToStringSecondsFromTicks()),
+                    new TargetInfo(battery.cell, battery.target), MessageTypeDefOf.NeutralEvent, false);
+            }
+        }
+
         public override void GameComponentTick()
         {
+            if (batteries.Count > 0)
+            {
+                TickBatteries();
+            }
             if (shells.Count == 0)
             {
                 return;
@@ -683,11 +877,12 @@ namespace Helodrace
         {
             base.ExposeData();
             Scribe_Collections.Look(ref shells, "hdLongRangeShells", LookMode.Deep);
-            if (shells == null)
-            {
-                shells = new List<LongRangeShell>();
-            }
+            Scribe_Collections.Look(ref batteries, "hdLongRangeTotBatteries", LookMode.Deep);
+            Scribe_Values.Look(ref nextBatteryId, "hdLongRangeNextBatteryId", 1);
+            shells ??= new List<LongRangeShell>();
+            batteries ??= new List<TotBattery>();
             shells.RemoveAll(shell => shell == null);
+            batteries.RemoveAll(battery => battery == null);
         }
     }
 
@@ -699,6 +894,17 @@ namespace Helodrace
         [HarmonyPriority(Priority.First)]
         public static bool Prefix(Building_TurretGun __instance) =>
             __instance?.TryGetComp<CompLongRangeFire>()?.HasMission != true;
+    }
+
+    // The barrel holds the long-range bearing instead of idling round.
+    [HarmonyPatch(typeof(TurretTop), nameof(TurretTop.TurretTopTick))]
+    public static class Patch_TurretTop_TurretTopTick_LongRangeFire
+    {
+        private static readonly AccessTools.FieldRef<TurretTop, Building_Turret> ParentTurret =
+            AccessTools.FieldRefAccess<TurretTop, Building_Turret>("parentTurret");
+
+        public static bool Prefix(TurretTop __instance) =>
+            (ParentTurret(__instance) as ThingWithComps)?.GetComp<CompLongRangeFire>()?.HoldsAim != true;
     }
 
     [HarmonyPatch(typeof(Building_TurretGun), nameof(Building_TurretGun.OrderAttack))]

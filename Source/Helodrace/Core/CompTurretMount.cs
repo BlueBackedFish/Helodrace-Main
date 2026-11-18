@@ -374,6 +374,16 @@ namespace Helodrace
             }
         }
 
+        /// <summary>
+        /// Orders the mount re-laid to <paramref name="heading"/> (0 north, 90 east)
+        /// and sends the crew at the gun to carry it, as the re-lay command does.
+        /// </summary>
+        public void RequestRelay(float heading)
+        {
+            pendingAngle = TurretTraverseUtility.Normalize(heading);
+            OrderCrewToRelay();
+        }
+
         private void CancelRelay()
         {
             ClearRelay();
