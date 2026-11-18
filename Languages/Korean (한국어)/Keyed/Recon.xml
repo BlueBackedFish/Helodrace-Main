@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Recon_ZoneLabel>관측 지점 표시됨</HD_Recon_ZoneLabel>
+  <HD_Recon_ZoneText>주둔지 근처에 관측 지점이 표시되었습니다. 발각되지 않은 채로 정착민 한 명 이상을 그 안에 합계 {0}시간 동안 머물게 하십시오.\n\n어둠, 엄폐, 정지는 팀을 발견하기 어렵게 만듭니다. 무기를 쏘면 즉시 발각됩니다.</HD_Recon_ZoneText>
+  <HD_Recon_ZoneTextInForce>주둔지 근처에 관측 지점이 표시되었습니다. 주둔지에 사격해 적의 대응을 끌어내고, 정착민 한 명 이상을 관측 지점 안에 합계 {0}시간 동안 머물게 한 뒤 물러나거나 맵을 떠나십시오.</HD_Recon_ZoneTextInForce>
+  <HD_Recon_ResponseDrawn>주둔지가 대응하고 있습니다. 남은 관측 시간: {0}시간.</HD_Recon_ResponseDrawn>
+  <HD_Recon_FailLabel>임무 실패: {0}</HD_Recon_FailLabel>
+  <HD_Recon_FailFired>정착민이 사격해 관측 팀의 위치가 드러났습니다. 경계 태세에 들어간 주둔지가 공격해 옵니다.</HD_Recon_FailFired>
+  <HD_Recon_FailDetected>적이 관측 팀을 발견했습니다. 경계 태세에 들어간 주둔지가 공격해 옵니다.</HD_Recon_FailDetected>
+  <HD_Recon_FailLosses>팀이 물러나기 전에 너무 큰 피해를 입었습니다.</HD_Recon_FailLosses>
+  <HD_Recon_FailAbandoned>팀이 관측을 마치기 전에 현장을 떠났습니다.</HD_Recon_FailAbandoned>
+  <HD_Recon_AlertLabel>정찰 진행 중</HD_Recon_AlertLabel>
+  <HD_Recon_AlertLabelInForce>위력정찰 진행 중</HD_Recon_AlertLabelInForce>
+  <HD_Recon_StatusHold>관측: {0} / {1}시간</HD_Recon_StatusHold>
+  <HD_Recon_StatusDetection>발각도: {0}%</HD_Recon_StatusDetection>
+  <HD_Recon_StatusNoResponse>적 대응: 아직 없음</HD_Recon_StatusNoResponse>
+  <HD_Recon_StatusResponded>적 대응: 끌어냄</HD_Recon_StatusResponded>
+  <HD_Recon_StatusLosses>피해: 쓰러짐 {0} / {1}명, 부상 {2} / {3}</HD_Recon_StatusLosses>
+  <HD_Recon_StatusWithdraw>관측 지점 중심에서 {0}칸 이상 물러나거나 맵을 떠나십시오.</HD_Recon_StatusWithdraw>
+</LanguageData>

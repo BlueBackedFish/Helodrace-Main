@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Recon_Covert.questNameRules.rulesStrings>
+    <li>questName-&gt;[camp] 감시</li>
+    <li>questName-&gt;[camp] 은밀 정찰</li>
+    <li>questName-&gt;[asker_nameDef]의 은밀한 부탁</li>
+    <li>camp-&gt;주둔지</li>
+    <li>camp-&gt;전초기지</li>
+    <li>camp-&gt;야영지</li>
+  </HD_Recon_Covert.questNameRules.rulesStrings>
+  <HD_Recon_Covert.questDescriptionRules.rulesStrings>
+    <li>questDescription->[asker_faction_name]의 [asker_faction_leaderTitle] [asker_nameFull](이)가 [siteFaction_name]의 주둔지를 상대가 눈치채지 못하게 지켜봐 달라고 요청했습니다. [asker_label]의 말로는 그곳에 [sitePart0_description](이)가 있습니다.
+
+현장에 팀을 보내십시오. 주둔지에서 떨어진 곳에 관측 지점이 표시됩니다. 발각되지 않은 채로 정착민 한 명 이상을 그 안에 합계 3시간 동안 머물게 해야 합니다.
+
+적의 눈과 귀는 발각도를 쌓습니다. 어둠, 엄폐, 정지는 발각도를 낮추고 이동, 밝은 빛, 근접은 높입니다. 무기를 쏘면 즉시 발각됩니다. 발각되면 임무는 실패하고 주둔지가 공격해 옵니다.</li>
+  </HD_Recon_Covert.questDescriptionRules.rulesStrings>
+  <HD_Recon_Covert.LetterLabelQuestExpired.slateRef>임무 만료: [resolvedQuestName]</HD_Recon_Covert.LetterLabelQuestExpired.slateRef>
+  <HD_Recon_Covert.LetterTextQuestExpired.slateRef>주둔지가 다른 곳으로 옮겨가 [resolvedQuestName] 임무가 만료되었습니다.</HD_Recon_Covert.LetterTextQuestExpired.slateRef>
+  <HD_Recon_Covert.LetterLabelPaymentArrived.slateRef>보상 도착함</HD_Recon_Covert.LetterLabelPaymentArrived.slateRef>
+  <HD_Recon_Covert.LetterTextPaymentArrived.slateRef>팀이 들키지 않고 정해진 시간 동안 주둔지를 지켜보았습니다.
+
+[asker_faction_name](이)가 약속했던 보상을 보냅니다.</HD_Recon_Covert.LetterTextPaymentArrived.slateRef>
+  <HD_Recon_Covert.LetterLabelFavorReceiver.slateRef>[asker_faction_royalFavorLabel]</HD_Recon_Covert.LetterLabelFavorReceiver.slateRef>
+  <HD_Recon_Covert.LetterTextFavorReceiver.slateRef>이 정착민들은 [resolvedQuestName] 임무에 참여했습니다. [asker_definite](은)는 누가 [asker_faction_royalFavorLabel]의 [royalFavorReward_amount](을)를 받아야 하는지 알고 싶어합니다.</HD_Recon_Covert.LetterTextFavorReceiver.slateRef>
+
+  <HD_Recon_InForce.questNameRules.rulesStrings>
+    <li>questName-&gt;[camp] 위력정찰</li>
+    <li>questName-&gt;[camp] 찔러보기</li>
+    <li>questName-&gt;[asker_nameDef]와(과) [camp]</li>
+    <li>camp-&gt;주둔지</li>
+    <li>camp-&gt;전초기지</li>
+    <li>camp-&gt;야영지</li>
+  </HD_Recon_InForce.questNameRules.rulesStrings>
+  <HD_Recon_InForce.questDescriptionRules.rulesStrings>
+    <li>questDescription->[asker_faction_name]의 [asker_faction_leaderTitle] [asker_nameFull](이)가 [siteFaction_name](이)가 주둔지를 어떻게 방어하는지 알고 싶어 합니다. [asker_label]의 말로는 그곳에 [sitePart0_description](이)가 있습니다.
+
+현장에 팀을 보내십시오. 주둔지에서 떨어진 곳에 관측 지점이 표시됩니다. 주둔지에 사격해 적의 대응을 끌어내고, 정착민 한 명 이상을 관측 지점 안에 합계 1시간 동안 머물게 하십시오. 그 뒤 관측 지점에서 25칸 이상 물러나거나 맵을 떠나야 합니다.
+
+정착민이 두 명 이상 쓰러지거나 죽으면, 또는 팀이 입은 부상이 합계 60을 넘으면 임무는 실패합니다.</li>
+  </HD_Recon_InForce.questDescriptionRules.rulesStrings>
+  <HD_Recon_InForce.LetterLabelQuestExpired.slateRef>임무 만료: [resolvedQuestName]</HD_Recon_InForce.LetterLabelQuestExpired.slateRef>
+  <HD_Recon_InForce.LetterTextQuestExpired.slateRef>주둔지가 다른 곳으로 옮겨가 [resolvedQuestName] 임무가 만료되었습니다.</HD_Recon_InForce.LetterTextQuestExpired.slateRef>
+  <HD_Recon_InForce.LetterLabelPaymentArrived.slateRef>보상 도착함</HD_Recon_InForce.LetterLabelPaymentArrived.slateRef>
+  <HD_Recon_InForce.LetterTextPaymentArrived.slateRef>팀이 주둔지의 대응을 끌어낸 뒤 물러났습니다.
+
+[asker_faction_name](이)가 약속했던 보상을 보냅니다.</HD_Recon_InForce.LetterTextPaymentArrived.slateRef>
+  <HD_Recon_InForce.LetterLabelFavorReceiver.slateRef>[asker_faction_royalFavorLabel]</HD_Recon_InForce.LetterLabelFavorReceiver.slateRef>
+  <HD_Recon_InForce.LetterTextFavorReceiver.slateRef>이 정착민들은 [resolvedQuestName] 임무에 참여했습니다. [asker_definite](은)는 누가 [asker_faction_royalFavorLabel]의 [royalFavorReward_amount](을)를 받아야 하는지 알고 싶어합니다.</HD_Recon_InForce.LetterTextFavorReceiver.slateRef>
+</LanguageData>
