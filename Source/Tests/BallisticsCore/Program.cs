@@ -39,6 +39,7 @@ internal static class Program
         BlastTests.Run(Check, Near);
         MissileFlightTests.Run(Check, Near);
         DroneFlightTests.Run(Check, Near);
+        FragmentFieldTests.Run(Check, Near);
         AmmoTests.Run(Check, Near);
         AdvancedTests.Run(Check, Near);
         OrientationTests.Run(args.Length > 0 ? args[0] : null, Check, Near);

@@ -28,6 +28,13 @@ namespace Helodrace.ModernWar
         public float longRangeFragmentFraction = 0.15f;
         public float longRangeRadius = 12f;
         public float longRangeMinimumFactor = 0.7f;
+        /// <summary>
+        /// Above zero: resolve this many fragments as a virtual fragment field (VirtualFragmentField, per target,
+        /// no flying fragment Things) instead of fragmentCount projectiles. The aim fields above do not apply.
+        /// </summary>
+        public int virtualFragmentCount;
+        /// <summary>Virtual fragments leave below this elevation, degrees.</summary>
+        public float maxElevationDegrees = 25f;
     }
 
     internal sealed class Verb_GrenadeFragmentShot : Verb_LaunchProjectile
@@ -167,6 +174,12 @@ namespace Helodrace.ModernWar
             Thing shotCaster)
         {
             ThingDef fragmentDef = extension?.fragmentProjectile;
+            if (extension != null && extension.virtualFragmentCount > 0)
+            {
+                VirtualFragmentField.Burst(center, map, extension, instigator, shotCaster);
+                return;
+            }
+
             if (map == null
                 || fragmentDef == null
                 || fragmentDef.projectile == null
@@ -422,6 +435,9 @@ namespace Helodrace.ModernWar
                 targetCoverDef);
             return fragment;
         }
+
+        /// <summary>First full-height edifice (closed door included) on the cell line from start to end.</summary>
+        internal static Thing BlockingEdificeOnLine(IntVec3 start, IntVec3 end, Map map) => FirstBlockingEdificeOnLine(start, end, map);
 
         private static Thing FirstBlockingEdificeOnLine(
             IntVec3 start,

@@ -75,7 +75,7 @@ namespace Helodrace
             {
                 return heFragments ??= new ModernWar.FragmentationGrenadeExtension
                 {
-                    fragmentProjectile = fragment, fragmentCount = 64, radius = 12f, minimumRangeFactor = 0.5f,
+                    fragmentProjectile = fragment, fragmentCount = 64, virtualFragmentCount = 400, radius = 12f, minimumRangeFactor = 0.5f,
                     targetedFragmentFraction = 0.65f, closeAimMultiplier = 1.9f, edgeAimMultiplier = 0.3f,
                     minimumTargetedAimChance = 0.4f, longRangeFragmentFraction = 0.2f, longRangeRadius = 18f,
                     longRangeMinimumFactor = 0.7f
@@ -86,7 +86,7 @@ namespace Helodrace
             {
                 return heatFragments ??= new ModernWar.FragmentationGrenadeExtension
                 {
-                    fragmentProjectile = fragment, fragmentCount = 20, radius = 6f, minimumRangeFactor = 0.45f,
+                    fragmentProjectile = fragment, fragmentCount = 20, virtualFragmentCount = 120, radius = 6f, minimumRangeFactor = 0.45f,
                     targetedFragmentFraction = 0.5f, closeAimMultiplier = 1.6f, edgeAimMultiplier = 0.3f,
                     minimumTargetedAimChance = 0.35f, longRangeFragmentFraction = 0.1f, longRangeRadius = 9f,
                     longRangeMinimumFactor = 0.7f

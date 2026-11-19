@@ -99,7 +99,7 @@ FPV는 모듈식이다. 지상 건물(`Building_FpvDrone`, `ModernWar/FpvModules
 | 표적 획득 | 이동, 회수 | 정지 비행 중 12칸 안의 안개 낀 지붕 없는 칸을 밝힌다. 그 12칸 안을 노린 사격의 강제 빗나감(`VerbUtility.CalculateAdjustedForcedMiss`, 박격포·포병)과 장거리 포격 산포(`LongRangeFireUtility.ScatterCell`)를 ×0.35로 줄인다 |
 
 - 직격과 폭발은 `WarheadDelivery.Strike`로 순서를 맞춘다(스위치블레이드도 같음): 직격으로 죽은 표적의 시체는 폭발을 받지 않고, 살아남은 표적은 폭발의 25%만 받는다. 이전에는 시체가 뒤이은 폭발에 부서졌다.
-- 파편은 기존 수류탄·포탄 파편 체계(`GrenadeExplosionEffectUtility.ThrowFragments`)로 던진다. 파편을 겨누는 시전자가 맵에 있어야 하므로 드론·투하탄을 없애기 직전에 던진다.
+- 파편은 가상 파편장(`Docs/Virtual_Fragments.md`)으로 처리한다: HE 400개, HEAT 120개, 60mm M720 350개를 표적별로 계산하고 날아가는 파편 Thing은 만들지 않는다. 진입점은 기존 `GrenadeExplosionEffectUtility.ThrowFragments`다. 파편을 겨누는 시전자가 맵에 있어야 하므로 드론·투하탄을 없애기 직전에 던진다.
 - **광섬유 통**: 조종 거리를 발진 지점에서 44.9칸 → 89.9칸으로 늘린다(발진·이동·돌입·투하 표적 모두 이 거리 안). 비행 중 발진 지점에서 드론까지 옅은 광섬유 선을 그린다. 착륙하면 광섬유는 다 풀린 것으로 보고 통이 사라진다.
 - 발진 표적: HEAT/HE는 사람·건물을 고르면 돌입, 장전한 투하 모듈은 사람·건물을 고르면 투하, 칸은 정지 비행.
 

@@ -71,7 +71,8 @@
     <modExtensions>
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_81mmHEFragment</fragmentProjectile>
-        <fragmentCount>34</fragmentCount><radius>11</radius><minimumRangeFactor>0.45</minimumRangeFactor>
+        <!-- Virtual fragment field (Docs/Virtual_Fragments.md): 350 fragments resolved per target. -->
+        <fragmentCount>34</fragmentCount><virtualFragmentCount>350</virtualFragmentCount><maxElevationDegrees>30</maxElevationDegrees><radius>11</radius><minimumRangeFactor>0.45</minimumRangeFactor>
         <targetedFragmentFraction>0.60</targetedFragmentFraction><closeAimMultiplier>1.85</closeAimMultiplier><edgeAimMultiplier>0.44</edgeAimMultiplier><minimumTargetedAimChance>0.42</minimumTargetedAimChance>
         <longRangeFragmentFraction>0.15</longRangeFragmentFraction><longRangeRadius>16</longRangeRadius><longRangeMinimumFactor>0.72</longRangeMinimumFactor>
       </li>
