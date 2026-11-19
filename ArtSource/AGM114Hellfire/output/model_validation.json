@@ -2,13 +2,10 @@
  "parts": {
   "Body": {
    "source_faces": 3860,
-   "faces": 1582,
+   "faces": 1580,
    "roles": [
     "band",
     "body_1",
-    "body_2",
-    "body_3",
-    "body_4",
     "dark",
     "metal"
    ]
@@ -17,10 +14,7 @@
    "source_faces": 368,
    "faces": 92,
    "roles": [
-    "body_1",
-    "body_2",
-    "body_3",
-    "body_4"
+    "fin"
    ]
   },
   "Seeker": {
@@ -109,7 +103,8 @@
   "AGM114 band",
   "AGM114 metal",
   "AGM114 dark",
-  "AGM114 dome"
+  "AGM114 dome",
+  "AGM114 fin"
  ],
  "palettes": [
   "fde",

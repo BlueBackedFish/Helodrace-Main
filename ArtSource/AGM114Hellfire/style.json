@@ -58,12 +58,13 @@
     }
   ],
   "facing_bands": {
+    "single": true,
     "nz": [
       0.85,
       0.5,
       0.15
     ],
-    "basis": "Top-down facing steps like the Maverick sprite (centre stripe lightest, sides darker): body_1 nz>0.85, body_2 >0.5, body_3 >0.15, body_4 below"
+    "basis": "User request 2026-11-19: no cylinder shading, one body colour (like the AIM-9X / AIM-120C)"
   },
   "simplify_planar_deg": 5,
   "sprite": {
@@ -91,7 +92,9 @@
       "band": "#c9a227",
       "metal": "#727272",
       "dark": "#2e2e2e",
-      "dome": "#1c1c1c"
+      "dome": "#1c1c1c",
+      "fin": "#9a8468",
+      "fin_basis": "fins lighter than the body (same as the AIM-9X / AIM-120C / Stinger / Javelin)"
     },
     "black": {
       "basis": "Source texture (AGM-114K/R black body), same luminance steps as the TAN family shifted dark",
@@ -102,7 +105,19 @@
       "band": "#c9a227",
       "metal": "#727272",
       "dark": "#1f1f1f",
-      "dome": "#151515"
+      "dome": "#151515",
+      "fin": "#5a5b5c",
+      "fin_basis": "fins lighter than the body (same as the AIM-9X / AIM-120C / Stinger / Javelin)"
     }
+  },
+  "fin_role": {
+    "role": "fin",
+    "parts": [
+      "Fins"
+    ],
+    "min_radius": 0.0,
+    "max_radial_normal": 0.5,
+    "max_axial_normal": 0.8,
+    "basis": "User request 2026-11-19: lighter wings. The Fins part (rear wings + canards) is all fin"
   }
 }
