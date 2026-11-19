@@ -1,17 +1,17 @@
-"""Compose the AGM-114 projectile sprite like the existing CAS missiles (HD_Maverick_proj.png and family).
+"""Compose a missile projectile sprite like the existing CAS missiles (HD_Maverick_proj.png and family).
 
-  python ArtSource/AGM114Hellfire/sprite.py
-For each palette: output/render_<palette>.png (build.py, exact-colour top-down render, nose up, nose at y 16, tail at
-y 286 on the 512 canvas) + 3 px black outline + the shared exhaust flame stamp taken from the Maverick sprite (its
-flame-coloured pixels from y 286 down), drawn under the missile like the references.
-Writes output/HD_AGM114_proj_<palette>.png and output/review_sprite.png (references beside the new sprites, 2x).
+  python ArtSource/MissileSprite/sprite.py <missile dir>
+For each palette: <dir>/output/render_<palette>.png (build.py, exact-colour top-down render, nose up, nose at y 16,
+tail at y 286 on the 512 canvas) + 3 px black outline + the shared exhaust flame stamp taken from the Maverick sprite
+(its flame-coloured pixels from y 286 down), drawn under the missile like the references.
+Writes output/HD_<prefix>_proj_<palette>.png and output/review_sprite.png (references beside the new sprites, 2x).
 """
 from pathlib import Path
-import json
+import json,sys
 import numpy as np
 from PIL import Image
-ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1];OUT=ROOT/'output'
-style=json.loads((ROOT/'style.json').read_text());sp=style['sprite'];N=sp['canvas']
+REPO=Path(__file__).resolve().parents[2];D=Path(sys.argv[1]).resolve();OUT=D/'output'
+style=json.loads((D/'style.json').read_text(encoding='utf-8'));sp=style['sprite'];N=sp['canvas'];PX=style['prefix']
 ref=np.array(Image.open(REPO/sp['flame_source']).convert('RGBA'))
 # flame = every visible pixel below the nozzle inside the flame columns, except the Maverick's own black outline/fins
 x0,x1=sp['flame_x'];flame=(ref[...,3]>0)&(ref[...,:3].max(-1)>=96);flame[:sp['nozzle_px']]=False;flame[:,:x0]=False;flame[:,x1+1:]=False
@@ -24,7 +24,7 @@ for name in style['palettes']:
             if dx*dx+dy*dy<=R_*R_+R_:grown|=np.roll(np.roll(body,dy,0),dx,1)
     img=np.zeros((N,N,4),np.uint8);img[flame]=ref[flame]
     img[grown]=(0,0,0,255);img[body,:3]=r[body,:3];img[body,3]=255
-    Image.fromarray(img).save(OUT/f'HD_AGM114_proj_{name}.png');outs.append(img)
+    Image.fromarray(img).save(OUT/f'HD_{PX}_proj_{name}.png');outs.append(img)
     ys,xs=np.nonzero(body);print('SPRITE',name,'body y',ys.min(),ys.max(),'x',xs.min(),xs.max())
 refs=[np.array(Image.open(REPO/f'Textures/Effects/CAS/Bombs/{n}.png').convert('RGBA')) for n in ('HD_Maverick_proj','HD_AGR20A_proj','HD_Hydra70_proj')]
 tiles=[]

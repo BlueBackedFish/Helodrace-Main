@@ -1,0 +1,92 @@
+{
+ "parts": {
+  "Missile": {
+   "source_faces": 8798,
+   "faces": 3364,
+   "roles": [
+    "band",
+    "band_motor",
+    "body_1",
+    "body_2",
+    "body_3",
+    "body_4",
+    "dark"
+   ]
+  }
+ },
+ "orient": {
+  "source_axis": "Y",
+  "nose": "-",
+  "roll_deg": 0
+ },
+ "clusters": {
+  "band": [
+   [
+    0.1444,
+    0.1991,
+    45401
+   ]
+  ],
+  "band_motor": [
+   [
+    -0.41136,
+    -0.36121,
+    45887
+   ],
+   [
+    -1.19779,
+    -1.14898,
+    45651
+   ],
+   [
+    0.1444,
+    0.19654,
+    7886
+   ],
+   [
+    -1.82771,
+    -1.82771,
+    77
+   ]
+  ]
+ },
+ "bands": {
+  "band": [
+   [
+    0.1444,
+    0.1991
+   ]
+  ],
+  "band_motor": [
+   [
+    -1.1978,
+    -1.149
+   ],
+   [
+    -0.4114,
+    -0.3612
+   ]
+  ]
+ },
+ "length_m": 3.6603,
+ "max_diameter_m": 0.447,
+ "sprite_ppm": 73.76,
+ "materials": [
+  "AIM120C body_1",
+  "AIM120C body_2",
+  "AIM120C body_3",
+  "AIM120C body_4",
+  "AIM120C band",
+  "AIM120C band_motor",
+  "AIM120C metal",
+  "AIM120C dark",
+  "AIM120C dome",
+  "AIM120C radome"
+ ],
+ "palettes": [
+  "fde",
+  "grey"
+ ],
+ "lighting": "Constant emission only",
+ "in_game_tested": false
+}

@@ -1,0 +1,72 @@
+{
+ "parts": {
+  "Missile": {
+   "source_faces": 1299,
+   "faces": 486,
+   "roles": [
+    "band",
+    "body_1",
+    "body_2",
+    "body_3",
+    "body_4",
+    "dark",
+    "metal"
+   ]
+  },
+  "Seeker": {
+   "source_faces": 126,
+   "faces": 65,
+   "roles": [
+    "dome"
+   ]
+  }
+ },
+ "orient": {
+  "source_axis": "Y",
+  "nose": "+",
+  "roll_deg": 0
+ },
+ "clusters": {
+  "band": [
+   [
+    0.41372,
+    0.44317,
+    1512
+   ],
+   [
+    0.35482,
+    0.35482,
+    7
+   ]
+  ]
+ },
+ "bands": {
+  "band": [
+   [
+    0.4137,
+    0.4432
+   ]
+  ]
+ },
+ "length_m": 3.0105,
+ "max_diameter_m": 0.4355,
+ "sprite_ppm": 89.69,
+ "materials": [
+  "AIM9X body_1",
+  "AIM9X body_2",
+  "AIM9X body_3",
+  "AIM9X body_4",
+  "AIM9X band",
+  "AIM9X band_motor",
+  "AIM9X metal",
+  "AIM9X dark",
+  "AIM9X dome",
+  "AIM9X radome"
+ ],
+ "palettes": [
+  "fde",
+  "grey"
+ ],
+ "lighting": "Constant emission only",
+ "in_game_tested": false
+}

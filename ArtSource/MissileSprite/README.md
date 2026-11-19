@@ -1,0 +1,32 @@
+# 미사일 모델·스프라이트 공용 도구
+
+기존 공중 투사체(`Textures/Effects/CAS/Bombs`: 매버릭, AGR-20A, 하이드라 70 등, 모델을 따라 그린 평면 벡터)와 같은 모양으로 3D 미사일을 칠하고 투사체 스프라이트를 만든다. 헬파이어(`AGM114Hellfire`)에서 만든 방식을 공용으로 옮겼다(2026-11-19). 헬파이어는 옮긴 뒤에도 스프라이트가 픽셀 단위로 같다.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' -b --python-exit-code 1 --python ArtSource/MissileSprite/build.py -- <절대경로 미사일 폴더>
+python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
+```
+
+## 미사일 폴더
+
+- `source.json`: `model`(glb / fbx / obj), `model_sha256`, `format`.
+- `style.json`:
+  - `prefix`: 머티리얼·파일 이름(`<prefix> <역할>`, `HD_<prefix>_proj_<프리셋>.png`)
+  - `keep_objects`: 쓸 원본 오브젝트(없으면 전부), `parts`: 합칠 오브젝트(`["*"]` = 남은 전부)
+  - `orient`: 원본 축(`axis`)과 기수 방향(`nose`: `+` / `-` / `auto` = 단면이 작은 쪽), `roll_deg`. 결과는 축 +Y, 기수 +Y, 축이 원점
+  - `material_roles`: 원본 머티리얼 → 역할(유리 → `dome` 등)
+  - `texture_roles`: 면 텍스처 색(가운데 + 변 중점의 중앙값) 조건 → 역할. `min`/`max`(RGB), `min_r_minus_b`, `min_r_minus_g`, `min_lum`/`max_lum`, `max_chroma`
+  - `band_rules`: 텍스처 띠(탄두 노랑, 모터 갈색)를 고리로 잘라 넣는다. 외피 삼각형마다 40단 무게중심 격자로 색 지점을 찾고, Y 방향으로 `merge_gap_m` 안에서 이어 붙인 뭉치 중 가장 진한 뭉치의 `min_cluster_fraction` 이상이고 `min_length_m` 이상인 것만 남겨 이등분 평면으로 자른다. 외피 = `materials`, 축에서 `skin_min_radius` 이상, `radial_normal_min`(있으면) 이상 바깥을 향한 면(날개 제외)
+  - `facing_bands`: 나머지 면은 위에서 본 법선 z로 `body_1..4`(가운데 밝게)
+  - `sprite`: 512 캔버스, 기수 y 16, 꼬리 y 286, 외곽선 3px, 매버릭 불꽃(`flame_source`, `flame_x`)
+  - `palettes`, `default_palette`: 역할 → 색. 미사일 기본은 `fde`(`ArtSource/MissileFDE`로 고친 FDE 4단)
+
+## 만든 미사일
+
+| 폴더 | 원본 | 길이 | 띠 | 프리셋 |
+|---|---|---|---|---|
+| `AGM114Hellfire` | GLB (Sketchfab) | 1.63 m | 노랑 3 | fde, black |
+| `AIM9X` | us-weapon-pack FBX의 `us_aim-9x` + 유리 | 3.01 m | 노랑 1 | fde, grey |
+| `AIM120C` | War Thunder AIM-120C-5 OBJ | 3.66 m | 노랑 1, 모터 갈색 2 | fde, grey |
+
+비교: `review_aam.png`(왼쪽부터 매버릭, AGR-20A, 헬파이어, AIM-9X fde, AIM-120C fde, AIM-9X grey, AIM-120C grey). 게임에는 넣지 않았다(Textures 복사·Def 연결 없음).

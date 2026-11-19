@@ -1,0 +1,115 @@
+{
+  "note": "AIM-120C AMRAAM: built by the shared ArtSource/MissileSprite tools (build.py, sprite.py), user request 2026-11-19 (\"c람\").",
+  "prefix": "AIM120C",
+  "orient": {
+    "axis": "Y",
+    "nose": "auto"
+  },
+  "parts": {
+    "Missile": [
+      "*"
+    ]
+  },
+  "texture_roles": [
+    {
+      "role": "dark",
+      "max_lum": 30,
+      "basis": "near-black texture only (nozzle); lettering and grime stay paint"
+    }
+  ],
+  "band_rules": [
+    {
+      "role": "band",
+      "parts": [
+        "Missile"
+      ],
+      "skin_min_radius": 0.08,
+      "radial_normal_min": 0.7,
+      "grid": 40,
+      "merge_gap_m": 0.008,
+      "min_length_m": 0.01,
+      "min_cluster_fraction": 0.2,
+      "basis": "Yellow warhead band (texture), cut in as a ring",
+      "min": [
+        150,
+        110,
+        0
+      ],
+      "max": [
+        255,
+        255,
+        110
+      ],
+      "min_r_minus_b": 70,
+      "min_lum": 140
+    },
+    {
+      "role": "band_motor",
+      "parts": [
+        "Missile"
+      ],
+      "skin_min_radius": 0.08,
+      "radial_normal_min": 0.7,
+      "grid": 40,
+      "merge_gap_m": 0.008,
+      "min_length_m": 0.01,
+      "min_cluster_fraction": 0.2,
+      "min_r_minus_b": 50,
+      "min_r_minus_g": 25,
+      "max_lum": 135,
+      "min_lum": 45,
+      "basis": "Brown rocket-motor band (texture), cut in as a ring"
+    }
+  ],
+  "facing_bands": {
+    "nz": [
+      0.85,
+      0.5,
+      0.15
+    ],
+    "basis": "Top-down facing steps like the Maverick sprite"
+  },
+  "simplify_planar_deg": 5,
+  "sprite": {
+    "canvas": 512,
+    "nose_px": 16,
+    "nozzle_px": 286,
+    "outline_px": 3,
+    "flame_x": [
+      233,
+      278
+    ],
+    "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
+    "basis": "Same layout as the CAS missiles and the Hellfire (ArtSource/AGM114Hellfire)"
+  },
+  "default_palette": "fde",
+  "palettes": {
+    "fde": {
+      "basis": "Missile FDE (user 2026-11-19): body steps of the corrected CAS FDE (ArtSource/MissileFDE), same as the Hellfire",
+      "body_1": "#867159",
+      "body_2": "#7c6852",
+      "body_3": "#73624d",
+      "body_4": "#6a5a48",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c",
+      "radome": "#a3a3a3"
+    },
+    "grey": {
+      "basis": "Real light grey AAM body, same step gaps",
+      "body_1": "#b4b8bb",
+      "body_2": "#a8acaf",
+      "body_3": "#9c9fa2",
+      "body_4": "#909396",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c",
+      "radome": "#a3a3a3"
+    }
+  },
+  "texture_roles_note": "No radome role: the white radome texture is mottled with lettering / grime and turned the nose into speckles; the nose is airframe paint like the other CAS missile noses"
+}
