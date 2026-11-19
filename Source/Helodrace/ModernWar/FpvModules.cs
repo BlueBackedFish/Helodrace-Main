@@ -30,7 +30,7 @@ namespace Helodrace
         public const float PartsRadius = 8f;
         public const float RadioRange = 44.9f;
         public const float FiberRange = 89.9f;
-        public const int MaxDropRounds = 2;
+        public const int MaxDropRounds = 1;
         public const float SpotterRadius = 12f;
         public const float SpottedScatterFactor = 0.35f;
 
@@ -304,7 +304,7 @@ namespace Helodrace
                 Command_Action load = new Command_Action
                 {
                     defaultLabel = "HD_FpvDrop_Load_Label".Translate().ToString(),
-                    defaultDesc = "HD_FpvDrop_Load_Desc".Translate(FpvModules.PartsRadius.ToString("0"), FpvModules.MaxDropRounds).ToString(),
+                    defaultDesc = "HD_FpvDrop_Load_Desc".Translate(FpvModules.PartsRadius.ToString("0")).ToString(),
                     icon = roundDef?.uiIcon ?? ContentFinder<Texture2D>.Get("UI/Commands/LaunchReport", false) ?? BaseContent.BadTex,
                     action = LoadRounds
                 };

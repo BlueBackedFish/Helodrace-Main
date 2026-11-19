@@ -13,18 +13,18 @@
     "min": [
       -0.5,
       -0.5,
-      0.0
+      -2.622683181741081e-10
     ],
     "max": [
       0.5,
       0.5,
-      0.3310000002384186
+      0.37800002098083496
     ]
   },
   "forward": "-Y",
   "up": "+Z",
-  "mesh_objects": 111,
-  "faces": 5542,
+  "mesh_objects": 102,
+  "faces": 5152,
   "closed_nondegenerate_meshes": true,
   "rotor_frames_checked": 25,
   "rotors": [
@@ -151,14 +151,14 @@
       59
     ],
     "warhead_top": [
-      92,
-      98,
-      66
+      134,
+      113,
+      89
     ],
     "warhead_edge": [
-      66,
-      71,
-      47
+      106,
+      90,
+      72
     ],
     "frag_top": [
       84,
@@ -171,14 +171,14 @@
       51
     ],
     "round_top": [
-      104,
-      108,
-      76
+      134,
+      113,
+      89
     ],
     "round_edge": [
-      74,
-      78,
-      54
+      106,
+      90,
+      72
     ],
     "fuze": [
       150,
@@ -227,27 +227,18 @@
       "HE_band",
       "HE_band.001",
       "HE_band.002",
-      "HE_fuze",
-      "HE_saddle"
+      "HE_fuze"
     ],
     "Module_MortarDrop": [
-      "Drop_release_bar",
       "Drop_release_servo",
-      "Drop_round_L_clamp",
-      "Drop_round_L_body",
-      "Drop_round_L_nose",
-      "Drop_round_L_boom",
-      "Drop_round_L_fin_h",
-      "Drop_round_L_fin_v",
-      "Drop_round_R_clamp",
-      "Drop_round_R_body",
-      "Drop_round_R_nose",
-      "Drop_round_R_boom",
-      "Drop_round_R_fin_h",
-      "Drop_round_R_fin_v"
+      "Drop_round_body",
+      "Drop_round_nose",
+      "Drop_round_boom",
+      "Drop_round_fin_h",
+      "Drop_round_fin_v"
     ],
     "Module_TargetAcquisition": [
-      "Acq_arm",
+      "Acq_mount",
       "Acq_gimbal_ball",
       "Acq_camera_lens",
       "Acq_laser_lens"

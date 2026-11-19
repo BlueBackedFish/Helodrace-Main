@@ -58,10 +58,10 @@ python ArtSource/CivilianFPV/publish_game.py
 
 ## Payload modules and fiber spool
 
-`build.py` also authors hidden collections `Module_HEAT` (rocket warhead slung under the frame, nose well
-forward), `Module_HE` (banded fragmentation canister across the top of the battery), `Module_MortarDrop`
-(servo release bar with two finned rounds outboard of the plates), `Module_TargetAcquisition` (camera / laser
-ball on an arm ahead of the nose) and `Accessory_FiberSpool` (canister on top of the battery, rear fiber guide).
-They are placed where the 64-degree game camera sees them. `render_game.py` renders every module state (none,
-HEAT, HE, drop with 2/1/0 rounds, acquisition) with and without the spool, plus module item icons;
+`build.py` also authors hidden collections, all payloads under the frame: `Module_HEAT` (FDE rocket warhead,
+nose forward), `Module_HE` (banded fragmentation canister across the underside), `Module_MortarDrop` (servo
+release with one FDE finned round), `Module_TargetAcquisition` (camera / laser ball under the front) and
+`Accessory_FiberSpool` (battery-pack-sized canister on top of the battery, rear fiber guide). From the
+64-degree game camera only the HEAT nose and the spool stand out. `render_game.py` renders every module state
+(none, HEAT, HE, drop with 1/0 rounds, acquisition) with and without the spool, plus module item icons;
 `publish_game.py` writes `HD_FPVDrone{module}{_Fiber}_{dir}`, the flying set, shadows and `HD_FPVModule_*`.

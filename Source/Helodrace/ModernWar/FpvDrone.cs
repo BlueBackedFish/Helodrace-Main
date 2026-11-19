@@ -514,7 +514,7 @@ namespace Helodrace
                 int rounds = Ground?.Rounds ?? 0;
                 Command_Action drop = new Command_Action
                 {
-                    defaultLabel = "HD_FpvDrone_Drop_Label".Translate(rounds).ToString(),
+                    defaultLabel = "HD_FpvDrone_Drop_Label".Translate().ToString(),
                     defaultDesc = "HD_FpvDrone_Drop_Desc".Translate().ToString(),
                     icon = Ground?.RoundDef?.uiIcon ?? ContentFinder<Texture2D>.Get("UI/Commands/Attack", false) ?? BaseContent.BadTex,
                     action = () => BeginTargeting(FpvDroneMode.DropRun)

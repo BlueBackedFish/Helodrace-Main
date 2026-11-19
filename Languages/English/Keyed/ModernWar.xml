@@ -84,14 +84,14 @@
   <HD_FpvFiber_Remove_Label>Remove fiber spool</HD_FpvFiber_Remove_Label>
   <HD_FpvFiber_Desc>Fit or remove a fiber-optic spool from items within {0} cells. Flown through the fiber, the drone stays under control up to {1} cells from its launch spot instead of {2}. The fiber is spent on each flight.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>No fiber-optic spool within {0} cells.</HD_FpvFiber_None>
-  <HD_FpvDrop_Load_Label>Load mortar rounds</HD_FpvDrop_Load_Label>
-  <HD_FpvDrop_Load_Desc>Load up to {1} mortar rounds of one kind from items within {0} cells onto the drop release.</HD_FpvDrop_Load_Desc>
+  <HD_FpvDrop_Load_Label>Load mortar round</HD_FpvDrop_Load_Label>
+  <HD_FpvDrop_Load_Desc>Load one mortar round from items within {0} cells onto the drop release.</HD_FpvDrop_Load_Desc>
   <HD_FpvDrop_NoRounds>No mortar rounds within {0} cells.</HD_FpvDrop_NoRounds>
   <HD_FpvDrop_Full>The drop release is full.</HD_FpvDrop_Full>
-  <HD_FpvDrone_Drop_Label>Drop round ({0})</HD_FpvDrone_Drop_Label>
-  <HD_FpvDrone_Drop_Desc>Fly over a target, hold still above it and release one mortar round.</HD_FpvDrone_Drop_Desc>
-  <HD_FpvDrone_NoRounds>No mortar rounds left.</HD_FpvDrone_NoRounds>
+  <HD_FpvDrone_Drop_Label>Drop round</HD_FpvDrone_Drop_Label>
+  <HD_FpvDrone_Drop_Desc>Fly over a target, hold still above it and release the mortar round.</HD_FpvDrone_Drop_Desc>
+  <HD_FpvDrone_NoRounds>No mortar round loaded.</HD_FpvDrone_NoRounds>
   <HD_FpvDrone_Inspect_Module>Module: {0}</HD_FpvDrone_Inspect_Module>
-  <HD_FpvDrone_Inspect_Rounds>Mortar rounds: {0} ({1})</HD_FpvDrone_Inspect_Rounds>
+  <HD_FpvDrone_Inspect_Rounds>Mortar round loaded: {0} ({1})</HD_FpvDrone_Inspect_Rounds>
   <HD_FpvDrone_Inspect_Fiber>Fiber-optic spool fitted</HD_FpvDrone_Inspect_Fiber>
 </LanguageData>

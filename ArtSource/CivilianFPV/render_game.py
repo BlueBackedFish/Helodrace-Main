@@ -55,13 +55,12 @@ all_module_meshes = [o for group in module_meshes.values() for o in group]
 body = [o for o in meshes if o not in discs and o not in blades and o not in all_module_meshes]
 assert len(discs) == 8 and len(blades) == 12, (len(discs), len(blades))
 drop = module_meshes['Module_MortarDrop']
-# Texture suffix -> payload meshes. Drop2/1/0: rounds left on the release (the right round goes first).
+# Texture suffix -> payload meshes. Drop1/0: the drop release with or without its round.
 MODULES = {
     '': [],
     '_HEAT': module_meshes['Module_HEAT'],
     '_HE': module_meshes['Module_HE'],
-    '_Drop2': drop,
-    '_Drop1': [o for o in drop if not o.name.startswith('Drop_round_R')],
+    '_Drop1': drop,
     '_Drop0': [o for o in drop if not o.name.startswith('Drop_round_')],
     '_Acq': module_meshes['Module_TargetAcquisition'],
 }

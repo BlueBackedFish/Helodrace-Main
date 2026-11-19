@@ -112,7 +112,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_HE</defName>
     <label>FPV HE module</label>
-    <description>A banded cylindrical fragmentation charge with a fuze, on a rubber saddle that straps across a small drone's battery.</description>
+    <description>A banded cylindrical fragmentation charge with a fuze, strapped across the underside of a small drone's frame.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_HE</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -150,7 +150,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_MortarDrop</defName>
     <label>FPV mortar drop module</label>
-    <description>A servo release bar for a small drone that holds two small finned mortar rounds outboard of its frame and lets them go one at a time.</description>
+    <description>A servo release that holds one small finned mortar round under a small drone's frame and lets it go.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_MortarDrop</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -188,7 +188,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_TargetAcquisition</defName>
     <label>FPV target acquisition module</label>
-    <description>A stabilized ball with a camera and a laser rangefinder on an arm that holds it ahead of a small drone's nose.</description>
+    <description>A stabilized ball with a camera and a laser rangefinder, hung under the front of a small drone's frame.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_TargetAcquisition</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -226,7 +226,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVFiberSpool</defName>
     <label>FPV fiber-optic spool</label>
-    <description>A canister wound with fine optical fiber that pays out behind a small drone, carrying its control and video signal. The fiber cannot be wound back once flown.</description>
+    <description>A canister about the size of a battery pack, wound with fine optical fiber that pays out behind a small drone, carrying its control and video signal. The fiber cannot be wound back once flown.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_FiberSpool</texPath>
       <graphicClass>Graphic_Single</graphicClass>

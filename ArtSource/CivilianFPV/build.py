@@ -33,9 +33,10 @@ PALETTE = {
     'lens_inner': [19, 25, 29], 'lens_glint': [109, 128, 135],
     'plug': [160, 143, 87], 'wire_red': [118, 65, 59],
     # Payload modules and the fiber-optic spool (hidden in the review renders; game variants show one at a time).
-    'warhead_top': [92, 98, 66], 'warhead_edge': [66, 71, 47],
+    # HEAT warhead and mortar round in the missiles' FDE (TOW / Hellfire FDE ladder, top and darkest step).
+    'warhead_top': [134, 113, 89], 'warhead_edge': [106, 90, 72],
     'frag_top': [84, 90, 72], 'frag_edge': [60, 65, 51],
-    'round_top': [104, 108, 76], 'round_edge': [74, 78, 54],
+    'round_top': [134, 113, 89], 'round_edge': [106, 90, 72],
     'fuze': [150, 146, 128], 'gimbal_top': [100, 103, 106], 'gimbal_edge': [70, 73, 76],
     'spool_top': [168, 170, 166], 'spool_edge': [128, 130, 126], 'spool_cap': [70, 72, 74],
 }
@@ -237,35 +238,30 @@ part(heat, tube('HEAT_tail_ring', (0, .05, .046), (0, .07, .046), .034, 'warhead
 for y in (.02, -.10):
     part(heat, block('HEAT_strap', (0, y, .052), (.100, .016, .070), 'rubber', 'rubber', .002))
 
-# HE: a banded cylindrical fragmentation charge strapped across the top of the battery, fuze facing forward.
+# HE: a banded cylindrical fragmentation charge slung across the underside of the frame, fuze facing forward.
 he = module_collection('Module_HE')
-part(he, tube('HE_charge', (-.11, .02, .272), (.11, .02, .272), .048, 'frag_edge', 'frag_top'))
-for x in (-.07, 0, .07):
-    part(he, tube('HE_band', (x - .006, .02, .272), (x + .006, .02, .272), .051, 'rubber', 'rubber'))
-part(he, tube('HE_fuze', (0, -.026, .272), (0, -.058, .272), .014, 'fuze', 'fuze', 12))
-part(he, block('HE_saddle', (0, .02, .226), (.070, .060, .012), 'rubber', 'rubber', .002))
+part(he, tube('HE_charge', (-.09, -.02, .044), (.09, -.02, .044), .041, 'frag_edge', 'frag_top'))
+for x in (-.06, 0, .06):
+    part(he, tube('HE_band', (x - .006, -.02, .044), (x + .006, -.02, .044), .044, 'rubber', 'rubber'))
+part(he, tube('HE_fuze', (0, -.058, .044), (0, -.088, .044), .013, 'fuze', 'fuze', 12))
 
-# Mortar drop: a servo release bar under the frame holding two small finned mortar rounds outboard of the
-# plates (clear of the rotor discs), nose forward, where they show from above.
+# Mortar drop: a servo release under the frame holding one small finned mortar round, nose forward.
 drop = module_collection('Module_MortarDrop')
-part(drop, block('Drop_release_bar', (0, 0, .050), (.36, .040, .016), 'polymer_top', 'polymer_edge', .002))
-part(drop, block('Drop_release_servo', (0, 0, .040), (.050, .060, .022), 'polymer_top', 'polymer_edge', .002))
-for side, x in (('L', -.16), ('R', .16)):
-    round_parts = [
-        block(f'Drop_round_{side}_clamp', (x, 0, .050), (.034, .046, .024), 'motor_side', 'carbon_edge', .002),
-        tube(f'Drop_round_{side}_body', (x, .05, .032), (x, -.05, .032), .029, 'round_edge', 'round_top'),
-        cone(f'Drop_round_{side}_nose', (x, -.05, .032), (x, -.10, .032), .029, .009, 'round_top', 'round_edge'),
-        tube(f'Drop_round_{side}_boom', (x, .05, .032), (x, .10, .032), .011, 'round_edge', 'round_top', 12),
-        block(f'Drop_round_{side}_fin_h', (x, .09, .032), (.056, .022, .004), 'round_top', 'round_edge', .001),
-        block(f'Drop_round_{side}_fin_v', (x, .09, .032), (.004, .022, .056), 'round_top', 'round_edge', .001),
-    ]
-    for obj in round_parts:
-        part(drop, obj)
+part(drop, block('Drop_release_servo', (0, .005, .050), (.050, .070, .016), 'polymer_top', 'polymer_edge', .002))
+round_parts = [
+    tube('Drop_round_body', (0, .05, .031), (0, -.05, .031), .029, 'round_edge', 'round_top'),
+    cone('Drop_round_nose', (0, -.05, .031), (0, -.10, .031), .029, .009, 'round_top', 'round_edge'),
+    tube('Drop_round_boom', (0, .05, .031), (0, .10, .031), .011, 'round_edge', 'round_top', 12),
+    block('Drop_round_fin_h', (0, .09, .031), (.056, .022, .004), 'round_top', 'round_edge', .001),
+    block('Drop_round_fin_v', (0, .09, .031), (.004, .022, .052), 'round_top', 'round_edge', .001),
+]
+for obj in round_parts:
+    part(drop, obj)
 
-# Target acquisition: a stabilized camera / laser rangefinder ball on an arm ahead of the nose.
+# Target acquisition: a stabilized camera / laser rangefinder ball hung under the front of the frame.
 acq = module_collection('Module_TargetAcquisition')
-part(acq, block('Acq_arm', (0, -.215, .085), (.034, .070, .016), 'polymer_top', 'polymer_edge', .002))
-bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.052, location=(0, -.265, .060))
+part(acq, block('Acq_mount', (0, -.16, .062), (.034, .034, .016), 'polymer_top', 'polymer_edge', .002))
+bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.044, location=(0, -.16, .045))
 ball = bpy.context.object
 ball.name = 'Acq_gimbal_ball'
 ball.data.materials.append(M['gimbal_top'])
@@ -273,16 +269,17 @@ ball.data.materials.append(M['gimbal_edge'])
 for face in ball.data.polygons:
     face.material_index = 0 if face.normal.z > .35 else 1
 part(acq, ball)
-part(acq, tube('Acq_camera_lens', (-.018, -.306, .060), (-.018, -.320, .060), .016, 'lens', 'lens_inner', 16))
-part(acq, tube('Acq_laser_lens', (.020, -.303, .060), (.020, -.317, .060), .010, 'lens_inner', 'lens_glint', 12))
+part(acq, tube('Acq_camera_lens', (-.016, -.195, .045), (-.016, -.208, .045), .014, 'lens', 'lens_inner', 16))
+part(acq, tube('Acq_laser_lens', (.018, -.193, .045), (.018, -.206, .045), .009, 'lens_inner', 'lens_glint', 12))
 
-# Fiber-optic spool: a canister on top of the battery with the fiber leaving through a rear guide tube.
+# Fiber-optic spool: a canister about the size of the battery pack on top of it, the fiber leaving through a
+# rear guide tube.
 spool = module_collection('Accessory_FiberSpool')
-part(spool, tube('Spool_canister', (0, .03, .276), (0, .15, .276), .052, 'spool_edge', 'spool_top'))
-part(spool, tube('Spool_front_cap', (0, .022, .276), (0, .03, .276), .055, 'spool_cap', 'spool_cap'))
-part(spool, tube('Spool_rear_cap', (0, .15, .276), (0, .158, .276), .055, 'spool_cap', 'spool_cap'))
-part(spool, tube('Spool_fiber_guide', (0, .158, .262), (0, .205, .262), .008, 'spool_cap', 'spool_cap', 12))
-part(spool, block('Spool_saddle', (0, .09, .228), (.060, .090, .012), 'rubber', 'rubber', .002))
+part(spool, tube('Spool_canister', (0, -.105, .300), (0, .155, .300), .075, 'spool_edge', 'spool_top'))
+part(spool, tube('Spool_front_cap', (0, -.115, .300), (0, -.105, .300), .078, 'spool_cap', 'spool_cap'))
+part(spool, tube('Spool_rear_cap', (0, .155, .300), (0, .165, .300), .078, 'spool_cap', 'spool_cap'))
+part(spool, tube('Spool_fiber_guide', (0, .165, .285), (0, .215, .285), .009, 'spool_cap', 'spool_cap', 12))
+part(spool, block('Spool_saddle', (0, .025, .229), (.090, .220, .014), 'rubber', 'rubber', .002))
 
 # Short rear video antenna and receiver.
 block('Video_transmitter', (0, .175, .109), (.083, .070, .035), 'deck_top', 'deck_edge')
