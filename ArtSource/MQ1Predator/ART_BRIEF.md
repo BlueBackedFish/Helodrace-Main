@@ -1,0 +1,77 @@
+# 차량 아트 작업 기록 — MQ-1 Predator
+
+채색은 최신 **VectorTrace 3D 경로**(`ArtSource/VectorTrace/README.md`, `paint_model.py`)를 그대로 쓴다. 작업 설정은 `ArtSource/VectorTrace/jobs/mq1.json`이다. MH-60M 부품을 UH-60M에 붙일 때와 같은 흐름이다: 로우폴리(`mod_mesh.lowpoly`) → 텍스처 밝기 맞춤 → 분석 패스 → 데칼 → 칠하기.
+
+## 1. 원본
+
+- 다운로드 `mq-1-predator-uav.zip` → `.texture/ref/mq-1-predator-uav/`(저장소 밖 참고 폴더). 안쪽 `source/MQ-1 Predator.zip`(SHA256 `667f885a…a39a`) → `source/extracted/`.
+- War Thunder 추출본. OBJ 110,207면, m 단위, 위 +Y, 기수 +Z, 왼날개 +X, 폭 14.66 m. 그룹 이름이 `vehicle#<부품>`이라 직접 읽는다(공통 `read_obj`는 `#`을 주석으로 자름).
+- 착륙장치는 접힌 상태(동체 안). 날개 아래 M299 레일 + 헬파이어.
+- UV의 V가 [−1, 0]에 저장돼 있고 일부 면은 U가 1을 넘는다. 샘플링(mod 1)은 그대로 맞지만 데칼 절단은 [0, 1] 안의 면만 자르므로, `prepare_blend.py`가 면마다 정수 타일만큼 옮긴다(타일에 걸친 면 13개는 절단 제외).
+
+## 2. 좌표·부품·로우폴리 (`prepare_blend.py`)
+
+좌표는 VectorTrace/UH-60M 기준: 기수 −Y, 우현 −X, 위 +Z, z = 0은 기체 최저점(역V 꼬리 끝). 원본 → (x, −z, y).
+
+| 오브젝트 | 원본 그룹 | 원본 면 → 로우폴리 |
+|---|---|---|
+| Airframe | fuse, tail(후방 동체), elevator(역V 꼬리) | 28,986 → 약 2,000 |
+| Wings | wing, flap, aileron (용접 2 mm: 0.5 mm에서는 날개·플랩 이음이 벌어져 아랫면이 회색 선으로 보였다) | 9,042 → 1,052 |
+| Pylons | pylon (무장 파일런) | 804 → 127 |
+| Sensor turret | optic1_* | 7,483 → 291 |
+| Propeller | prop01 | 3,868 → 168 |
+| Gear | gear_*, wheel_* (접힌 상태) | 57,854 → 621 |
+| Weapon hellfire_left / right | m272_single_19 / 20 | 1,085 → 164 각 |
+
+로우폴리 설정은 `style.json` `vt_parts`(용접 0.5 mm, collapse 목표 면 수, 평면 병합 5°, 작은 열린 절단면 막기).
+
+도장 텍스처(동체, 파일런)는 면적 가중 도장 최빈값이 UH-60M 도장 밝기 36.5가 되게 줄였다(MQ-1 회색 도장 163.5 → ×0.223). VectorTrace의 유리·회색 데칼·TAN 판정이 이 밝기를 기준으로 한다.
+
+## 3. 칠하기 (`jobs/mq1.json`)
+
+- 카메라: UH-60M 작업과 같은 앙각 54°, 50.3 px/m(1024 기준), 우현이 카메라 쪽, 기수 동쪽.
+- 기본 규칙 그대로: 꺾임 15° / 텍스처 차 10 / 최소 묶음 60px² 면 묶음, 지붕 높이 대비 TAN 계단, 이웃 맞춤, 데칼 절단(108개 영역, 1,450 삼각형), 좌우 대칭(우현 기준, 1,198면 맞춤), 같은 색 안 평면 병합 5°.
+- 지붕 높이 1.679 m(위 향한 면의 80% 분위). 결과: 날개 `#7f6f60`, 동체 윗면 `#827262`, 꼬리 `#716356` 등.
+- 장비는 `object_colours` 사다리(이유는 job에 기록):
+  - 센서 볼: MH-60M 기수 FLIR과 같은 회색 몸체 `#5e5e5e`/`#6d6d6d`, 창 `#1c1c1c`
+  - 프로펠러: 256px에서 폭 8px 미만이라 TAN 한 색 `#827262`, 어두운 허브 `#3b3b3b`
+  - 착륙장치: `#7f7f7f`/`#353535`(접혀 있어 비행 중에는 안 보임)
+  - 헬파이어(무장 포드): 어두운 회색 `#303030`/`#3a3a3a`/`#484848` (레일 / 몸체 / 시커·날개, 2026-11-19 사용자 요청, 이전 올리브). VectorTrace 고정 회색과 겹치지 않는 값이라 머티리얼을 따로 가진다
+  - 파일런(`Pylons`): 어두운 회색 `#4f4f4f` (2026-11-19 사용자 요청)
+- **날개 어둡게** (2026-11-19 사용자 요청): `object_tone_offset` {Wings: −10}. 높이 규칙으로 정한 TAN에서 표시 명도 10을 빼 가장 가까운 TAN으로 맞춘다. 날개 113 `#7f6f60` → 103 `#736558`, 동체 윗면 116 `#827262`은 그대로.
+- **지붕 높이 고정**: `roof_m` 1.679. 날개·파일런을 따로 떼자 80% 분위 지붕이 1.275 m로 내려가 동체 전체가 밝아졌다. 요청은 날개만 바꾸는 것이라 하나로 된 기체에서 잰 값으로 고정했다.
+- 헬파이어는 `layers.hellfire`로 `paint.png`에서 빼고 `layer_hellfire.png`로 따로 렌더한다(MH-60M 무장과 같음).
+
+## 4. 머티리얼 (공통색 미정, 2026-11-18) — `materials.py`
+
+`paint_model.py`의 색 이름 머티리얼(`PAINT #827262`)을 역할 이름 `MQ1 <역할>`로 바꿨다.
+
+| 역할 | 뜻 |
+|---|---|
+| `paint_02`…`paint_17` | 기체 도장. VectorTrace TAN 19단 중 몇 번째인지(어두움 → 밝음). 공통색은 이 묶음만 바꾸면 된다 |
+| `glass`, `decal_grey`, `vent`, `grille`, `light_grey`, `grey_NN` | VectorTrace 고정 회색(데칼·유리). 센서 볼·착륙장치 색도 같은 값이라 같은 머티리얼을 공유한다 |
+| `propeller_1`, `hellfire_1..3`, `pylons` | 장비 사다리 색 |
+
+`palettes.json` 프리셋: `tan`(VectorTrace가 칠한 그대로, 기본) / `grey`(도장 단계의 명도는 유지, 색조만 없앰) / `debug`(도장 단계를 색상 띠로, 할당 확인용).
+
+## 5. 재생성
+
+```powershell
+$B='C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'; $O='C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/VectorTrace/mq1'; $J='ArtSource/VectorTrace/jobs/mq1.json'
+& $B -b --python-exit-code 1 --python ArtSource/MQ1Predator/prepare_blend.py -- "$O/MQ1.blend"
+& $B -b "$O/MQ1.blend" --python-exit-code 1 --python ArtSource/VectorTrace/render_passes.py -- $J "$O/passes" passes
+python ArtSource/VectorTrace/decals.py $J "$O/passes" "$O/decals.json"
+& $B -b "$O/MQ1.blend" --python-exit-code 1 --python ArtSource/VectorTrace/paint_model.py -- $J "$O/paint" "$O/decals.json"
+& $B -b "$O/paint/painted.blend" --python-exit-code 1 --python ArtSource/MQ1Predator/materials.py
+& $B -b ArtSource/MQ1Predator/output/mq1.blend --python-exit-code 1 --python ArtSource/MQ1Predator/render_previews.py
+# 색만 바꾸기
+& $B -b ArtSource/MQ1Predator/output/mq1.blend --python ArtSource/MQ1Predator/apply_palette.py -- grey
+```
+
+결과: `output/mq1.blend`(10,998면, 피벗 `CTRL_propeller`·`CTRL_sensor_turret`), `output/model_validation.json`, `output/sheet_<프리셋>.png`(54° 동 / 상면 / 앞 등각 / 뒤 등각). `paint.png`·`layer_hellfire.png`는 `.temp/VectorTrace/mq1/paint/`.
+
+## 6. 남은 것
+
+- 공통색 확정 후 `palettes.json`에 프리셋을 추가하거나 `tan` 값을 바꾼다.
+- 손 트레이싱 정답이 없어 점수 없이 눈으로만 확인했다. 데칼은 대부분 배·날개 아래쪽이라 위에서는 거의 안 보인다.
+- 게임 스프라이트 방향(4방향 여부), 외곽선, 프로펠러 회전 프레임은 아직 정하지 않았다. 게임 내 확인은 하지 않았다.

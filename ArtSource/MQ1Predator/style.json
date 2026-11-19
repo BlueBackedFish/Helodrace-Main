@@ -1,0 +1,22 @@
+{
+  "note": "MQ-1 goes through the VectorTrace 3D route (ArtSource/VectorTrace/README.md): prepare_blend.py -> render_passes -> decals -> paint_model (job ArtSource/VectorTrace/jobs/mq1.json) -> materials.py. The shared colour scheme is not decided yet (2026-11-18): materials.py names every painted colour by role so palettes.json presets can swap them.",
+  "vt_parts": {
+    "uh_paint_lum": 36.5,
+    "paint_materials": ["2c99563e-5fa7-40e4-8d33-b95c6bb3290d", "c74001d2-1b7f-41aa-ad4f-6bafecf6ac73"],
+    "equipment_objects": ["Sensor turret", "Propeller", "Weapon hellfire_left", "Weapon hellfire_right"],
+    "objects": {
+      "Airframe": {"groups": ["vehicle#fuse_", "vehicle#tail_", "vehicle#elevator"],
+                   "faces": 2700, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.0005, "cap_fan_max_m": 0.08},
+      "Wings": {"groups": ["vehicle#wing_", "vehicle#flap_", "vehicle#aileron_"], "note": "own object so jobs/mq1.json can darken the wing tan (user 2026-11-19)",
+                "faces": 1600, "planar_deg": 5, "weld": 0.002, "min_piece_m2": 0.0005, "cap_fan_max_m": 0.08,
+                "weld_note": "2 mm weld: at 0.5 mm the wing / flap / aileron seams opened after collapse and showed the underside as a grey line"},
+      "Pylons": {"groups": ["vehicle#pylon_"], "note": "weapon pylons, dark grey (user 2026-11-19)",
+                 "faces": 150, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.0002, "cap_fan_max_m": 0.05},
+      "Sensor turret": {"groups": ["vehicle#optic1_"], "faces": 300, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.0002, "cap_fan_max_m": 0.08},
+      "Propeller": {"groups": ["vehicle#prop01"], "faces": 200, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.0002, "cap_fan_max_m": 0.05},
+      "Gear": {"groups": ["vehicle#gear_", "vehicle#wheel_"], "faces": 600, "planar_deg": 8, "weld": 0.0005, "min_piece_m2": 0.0002, "cap_fan_max_m": 0.05},
+      "Weapon hellfire_left": {"groups": ["m272_single_19"], "faces": 200, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.0002, "cap_fan_max_m": 0.05},
+      "Weapon hellfire_right": {"groups": ["m272_single_20"], "faces": 200, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.0002, "cap_fan_max_m": 0.05}
+    }
+  }
+}

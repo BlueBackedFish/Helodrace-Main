@@ -276,6 +276,7 @@ omitted_faces=sum(omit_uv_parts(c) for c in meshes)
 F,E,n=face_table(meshes)
 vis=visible_area(meshes,n)
 roof=rules.roof_height(F['z'],F['nz'],vis);paint=rules.paint_albedo(F['alb'],vis)
+if P.get('roof_m'):roof=float(P['roof_m'])  # pinned: splitting a mesh into objects moves the 80th-percentile roof and every tone
 cut_faces=0
 if P['decals'] and DECALS:
     cut_faces=sum(cut_decals(c,paint) for c in meshes)
@@ -357,7 +358,10 @@ exempt={'PAINT_'+o for o in P.get('box_exempt_objects',[])}  # added parts keep 
 def object_colour(rule,a):
     """per-object colour: texture-brightness ladder [[below_lum, colour], ...] (equipment that is not airframe paint)"""
     return next((c_ for m_,c_ in sorted(rule['ladder'],key=lambda x:x[0]) if a<m_),rule['ladder'][-1][1])
+tan_lum={h_:rules.hex_lum(h_) for h_ in P['tan_palette']}
 for c in meshes:
+    # object_tone_offset {object: lum}: every tan face of that object moves by this display luminance
+    toff=P.get('object_tone_offset',{}).get(c.name[len('PAINT_'):],0)
     me=c.data;me.materials.clear();slots={};orule=P.get('object_colours',{}).get(c.name[len('PAINT_'):])
     bmp=bmesh.new();bmp.from_mesh(me);bmp.faces.ensure_lookup_table();psize=np.zeros(len(bmp.faces),int);seen_=set()  # faces per loose part
     for f_ in bmp.faces:
@@ -391,6 +395,8 @@ for c in meshes:
         cc=F['centre'][start+i]
         for cy in ([] if dv_ else P.get('colour_cylinders',[])):  # a disc cut on top keeps its colour
             if np.hypot(cc[0]-cy['centre'][0],cc[1]-cy['centre'][1])<=cy['radius'] and cy['z'][0]<=cc[2]<=cy['z'][1]:hexc=cy['colour']
+        if toff and hexc in tan_lum:  # whole object one tone shift (MQ-1 wings darker, user 2026-11-19), snapped to the tan fills
+            hexc=min(tan_lum,key=lambda h_:abs(tan_lum[h_]-(tan_lum[hexc]+toff)))
         if not (bd and bd[0]=='tone') and not wv and not dv_:
             cc=F['centre'][start+i]
             for bx in P.get('colour_boxes',[]):
