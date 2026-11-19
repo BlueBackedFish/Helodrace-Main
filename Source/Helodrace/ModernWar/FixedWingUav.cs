@@ -384,13 +384,15 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// RQ-11 Raven: hand-launched from its ground case by a colonist wearing a military tablet, flown from the tablet,
-    /// and brought back to land beside the operator. A flat battery glides it down where it is.
+    /// RQ-11 Raven: an item a colonist carries; a colonist wearing a military tablet throws it by hand and flies it
+    /// from the tablet. Recalled, it glides in to the operator, who catches it back into their inventory (it lands
+    /// beside them if they cannot). A flat battery (2 in-game hours) glides it down where it is.
     /// </summary>
     public class RavenUav : FixedWingUav
     {
         public const string FlyingDefName = "HD_RQ11_Flying";
-        public const string GroundDefName = "HD_RQ11";
+        public const string ItemDefName = "HD_RQ11";
+        private const float CatchDistance = 2.5f;
 
         private static readonly DroneFlightProfile RavenProfile = new DroneFlightProfile
         {
@@ -404,6 +406,7 @@ namespace Helodrace
             HeadingGain = 0.15f
         };
 
+        /// <summary>The RQ-11 item this flight came from; caught or set down again on landing.</summary>
         private Thing grounded;
         private Pawn linkedOperator;
         private Thing linkedTablet;
@@ -414,14 +417,14 @@ namespace Helodrace
         protected override float LiftCells => 0.8f;
         protected override float ShadowOffsetCells => 1.2f;
         protected override string ShadowTexPath => "Weapons/ModernWar/Drones/HD_RQ11_Shadow";
-        protected override int MaxEnduranceTicks => 6000;
+        protected override int MaxEnduranceTicks => 5000; // 2 in-game hours
         protected override float LoopVolume => 0.5f;
         protected override int LandingDuration => 40;
         public override Faction OwnerFaction => grounded?.Faction ?? linkedOperator?.Faction;
 
-        public void Launch(Thing groundCase, Pawn operatorPawn, Thing tablet, IntVec3 center)
+        public void Launch(Thing raven, Pawn operatorPawn, Thing tablet, IntVec3 center)
         {
-            grounded = groundCase;
+            grounded = raven;
             linkedOperator = operatorPawn;
             linkedTablet = tablet;
             Vector2 start = CellCenter(Position);
@@ -500,27 +503,25 @@ namespace Helodrace
             }
         }
 
-        /// <summary>Lands: the ground case comes back on the nearest free cell, or packed up if there is none.</summary>
+        /// <summary>Lands: the operator catches it into their inventory when close and able, else it lies where it came down.</summary>
         private void SetDown()
         {
             Map map = Map;
             Thing carried = grounded;
             grounded = null;
             IntVec3 near = Position;
+            Pawn catcher = linkedOperator;
+            bool canCatch = catcher != null && catcher.Spawned && catcher.Map == map && !catcher.Downed && !catcher.Dead
+                && catcher.inventory != null && catcher.Position.InHorDistOf(near, CatchDistance);
             Destroy(DestroyMode.Vanish);
             if (carried == null || carried.Destroyed || map == null)
             {
                 return;
             }
 
-            IntVec3 cell = FindLandingCell(near, map);
-            if (cell.IsValid)
+            if (!(canCatch && catcher.inventory.innerContainer.TryAdd(carried)))
             {
-                GenSpawn.Spawn(carried, cell, map, Rot4.North);
-            }
-            else
-            {
-                GenPlace.TryPlaceThing(MinifyUtility.MakeMinified(carried), near, map, ThingPlaceMode.Near);
+                GenPlace.TryPlaceThing(carried, near, map, ThingPlaceMode.Near);
             }
         }
 
@@ -550,20 +551,17 @@ namespace Helodrace
 
     public class CompProperties_RavenTablet : CompProperties
     {
-        public float launchRadius = 6f;
-
         public CompProperties_RavenTablet()
         {
             compClass = typeof(CompRavenTablet);
         }
     }
 
-    /// <summary>Military tablet: launches an RQ-11 from a ground case near the wearer and flies it.</summary>
+    /// <summary>Military tablet: the wearer throws an RQ-11 they carry and flies it from the tablet.</summary>
     public class CompRavenTablet : ThingComp
     {
         private Thing activeRaven;
 
-        private CompProperties_RavenTablet Props => (CompProperties_RavenTablet)props;
         private Pawn Wearer => (parent.ParentHolder as Pawn_ApparelTracker)?.pawn;
         private RavenUav ActiveRaven => activeRaven is RavenUav raven && !raven.Destroyed && raven.Spawned ? raven : null;
 
@@ -597,39 +595,44 @@ namespace Helodrace
                 yield break;
             }
 
-            Thing groundCase = NearestCase(wearer);
-            yield return new Command_Action
+            Thing carried = CarriedRaven(wearer);
+            Command_Action launch = new Command_Action
             {
                 defaultLabel = "HD_Raven_Launch_Label".Translate().ToString(),
-                defaultDesc = "HD_Raven_Launch_Desc".Translate(Props.launchRadius.ToString("0")).ToString(),
-                icon = groundCase?.def.uiIcon ?? DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.GroundDefName)?.uiIcon ?? BaseContent.BadTex,
-                Disabled = groundCase == null,
-                disabledReason = "HD_Raven_NoneNearby".Translate(Props.launchRadius.ToString("0")).ToString(),
+                defaultDesc = "HD_Raven_Launch_Desc".Translate().ToString(),
+                icon = carried?.def.uiIcon ?? DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.ItemDefName)?.uiIcon ?? BaseContent.BadTex,
                 action = () => BeginLaunch(wearer)
             };
+            if (carried == null)
+            {
+                launch.Disable("HD_Raven_NoneCarried".Translate());
+            }
+            else if (wearer.Downed || wearer.InMentalState)
+            {
+                launch.Disable("HD_Raven_CannotThrow".Translate());
+            }
+
+            yield return launch;
         }
 
-        private Thing NearestCase(Pawn wearer)
+        /// <summary>An RQ-11 in the wearer's inventory.</summary>
+        private static Thing CarriedRaven(Pawn wearer)
         {
-            ThingDef caseDef = DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.GroundDefName);
-            if (caseDef == null)
+            ThingDef ravenDef = DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.ItemDefName);
+            if (ravenDef == null || wearer.inventory == null)
             {
                 return null;
             }
 
-            Thing best = null;
-            float bestDistance = float.MaxValue;
-            foreach (Thing thing in wearer.Map.listerThings.ThingsOfDef(caseDef))
+            foreach (Thing thing in wearer.inventory.innerContainer)
             {
-                float distance = thing.Position.DistanceToSquared(wearer.Position);
-                if (thing.Faction == wearer.Faction && !thing.IsForbidden(wearer) && distance <= Props.launchRadius * Props.launchRadius && distance < bestDistance)
+                if (thing.def == ravenDef)
                 {
-                    best = thing;
-                    bestDistance = distance;
+                    return thing;
                 }
             }
 
-            return best;
+            return null;
         }
 
         private void BeginLaunch(Pawn wearer)
@@ -644,24 +647,26 @@ namespace Helodrace
                 validator = target => target.Cell.InBounds(map)
             }, target =>
             {
-                Thing groundCase = NearestCase(wearer);
+                Thing carried = CarriedRaven(wearer);
                 ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.FlyingDefName);
-                if (groundCase == null || flyingDef == null || ActiveRaven != null)
+                if (carried == null || flyingDef == null || ActiveRaven != null || !wearer.Spawned || wearer.Downed)
                 {
-                    Messages.Message("HD_Raven_NoneNearby".Translate(Props.launchRadius.ToString("0")), wearer, MessageTypeDefOf.RejectInput, false);
+                    Messages.Message("HD_Raven_NoneCarried".Translate(), wearer, MessageTypeDefOf.RejectInput, false);
                     return;
                 }
 
-                IntVec3 cell = groundCase.Position;
-                groundCase.DeSpawn();
-                if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), cell, map) is RavenUav raven))
+                // Thrown by hand from where the operator stands.
+                IntVec3 cell = wearer.Position;
+                Thing raven = carried.stackCount > 1 ? carried.SplitOff(1) : carried;
+                wearer.inventory.innerContainer.Remove(raven);
+                if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), cell, map) is RavenUav flying))
                 {
-                    GenSpawn.Spawn(groundCase, cell, map);
+                    wearer.inventory.innerContainer.TryAdd(raven);
                     return;
                 }
 
-                raven.Launch(groundCase, wearer, parent, target.Cell);
-                activeRaven = raven;
+                flying.Launch(raven, wearer, parent, target.Cell);
+                activeRaven = flying;
                 SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(cell, map));
             });
         }

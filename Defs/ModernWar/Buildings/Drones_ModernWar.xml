@@ -274,47 +274,45 @@
     <selectable>false</selectable>
   </ThingDef>
 
-  <!-- RQ-11 Raven: ground case launched and flown from a military tablet (CompRavenTablet). Top-down sprites from
-       ArtSource/RQ11Raven (VectorTrace top_sprite_render.py / top_sprite_publish.py: 256px, drawSize 1.5, 12px outline,
-       MH-60M physical scale 1.3545 m per cell). -->
-  <ThingDef ParentName="BuildingBase">
+  <!-- RQ-11 Raven: an item a colonist carries (vanilla pick up), thrown by hand and flown from a military tablet
+       (CompRavenTablet). Top-down sprites from ArtSource/RQ11Raven (VectorTrace top_sprite_render.py /
+       top_sprite_publish.py: 256px, drawSize 1.5, 12px outline, MH-60M physical scale 1.3545 m per cell). -->
+  <ThingDef ParentName="ResourceBase">
     <defName>HD_RQ11</defName>
     <label>RQ-11 Raven</label>
-    <description>A small hand-launched reconnaissance aircraft with a pusher propeller and a gimballed camera under its nose, packed with its ground equipment.</description>
-    <thingClass>Building</thingClass>
-    <minifiedDef>MinifiedThing</minifiedDef>
-    <thingCategories><li>BuildingsSecurity</li></thingCategories>
-    <designationCategory>Security</designationCategory>
-    <techLevel>Industrial</techLevel>
+    <description>A small hand-launched reconnaissance aircraft with a pusher propeller and a gimballed camera under its nose. It breaks down to fit in a pack.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_RQ11</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1.5,1.5)</drawSize>
+      <drawSize>(1.2,1.2)</drawSize>
     </graphicData>
-    <altitudeLayer>Building</altitudeLayer>
-    <passability>PassThroughOnly</passability>
-    <fillPercent>0.10</fillPercent>
-    <size>(1,1)</size>
-    <rotatable>false</rotatable>
-    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
-    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
-    <researchPrerequisites>
-      <li>HelodTransistor</li>
-    </researchPrerequisites>
+    <stackLimit>1</stackLimit>
+    <techLevel>Industrial</techLevel>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
-      <WorkToBuild>3000</WorkToBuild>
+      <MarketValue>420</MarketValue>
+      <Mass>1.9</Mass>
       <Flammability>0.6</Flammability>
-      <Mass>2.0</Mass>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>6000</WorkToMake>
     </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
     <costList>
       <Steel>6</Steel>
       <HD_ElectronicComponent>6</HD_ElectronicComponent>
       <HD_BasicElectricalComponents>3</HD_BasicElectricalComponents>
     </costList>
-    <comps>
-      <li Class="CompProperties_Forbiddable"/>
-    </comps>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
     <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11</helpKey></li></modExtensions>
   </ThingDef>
 

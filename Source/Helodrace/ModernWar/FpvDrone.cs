@@ -34,7 +34,7 @@ namespace Helodrace
     {
         public const string FlyingDefName = "HD_FPVDrone_Flying";
 
-        private const int BatteryTicks = 3600;
+        private const int BatteryTicks = 5000; // 2 in-game hours
         private const int LandingTicks = 45;
         private const float ImpactDistance = 0.6f;
         private const float ArrivalDistance = 0.15f;

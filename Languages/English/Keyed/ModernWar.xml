@@ -52,10 +52,11 @@
   <HD_Uav_Busy>The drone is landing or leaving.</HD_Uav_Busy>
   <HD_Uav_Endurance>Endurance: {0}</HD_Uav_Endurance>
   <HD_Raven_Launch_Label>Launch RQ-11</HD_Raven_Launch_Label>
-  <HD_Raven_Launch_Desc>Hand-launch the nearest RQ-11 Raven within {0} cells and choose the point it circles. It uncovers open ground below it and is flown from this tablet.</HD_Raven_Launch_Desc>
-  <HD_Raven_NoneNearby>No RQ-11 Raven within {0} cells.</HD_Raven_NoneNearby>
+  <HD_Raven_Launch_Desc>Throw an RQ-11 Raven the wearer carries and choose the point it circles. It uncovers open ground below it and is flown from this tablet.</HD_Raven_Launch_Desc>
+  <HD_Raven_NoneCarried>The wearer is not carrying an RQ-11 Raven.</HD_Raven_NoneCarried>
+  <HD_Raven_CannotThrow>The wearer cannot throw it now.</HD_Raven_CannotThrow>
   <HD_Raven_Recall_Label>Recall RQ-11</HD_Raven_Recall_Label>
-  <HD_Raven_Recall_Desc>Fly the RQ-11 back to its operator and land it beside them.</HD_Raven_Recall_Desc>
+  <HD_Raven_Recall_Desc>Fly the RQ-11 back to its operator, who catches it.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>An RQ-11 Raven's battery has run flat. It is gliding down.</HD_Raven_BatteryFlat>
   <HD_Mq1_Launch_Label>Launch MQ-1</HD_Mq1_Launch_Label>
   <HD_Mq1_Launch_Desc>Send an MQ-1 Predator to circle a point. It flies in over the map edge and uncovers open ground below it. Up to {1} AGM-114 Hellfire missiles lying within {0} cells of this computer are loaded.</HD_Mq1_Launch_Desc>

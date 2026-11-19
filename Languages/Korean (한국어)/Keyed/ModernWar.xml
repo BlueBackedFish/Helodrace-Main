@@ -52,10 +52,11 @@
   <HD_Uav_Busy>드론이 착륙하거나 떠나는 중입니다.</HD_Uav_Busy>
   <HD_Uav_Endurance>남은 비행 시간: {0}</HD_Uav_Endurance>
   <HD_Raven_Launch_Label>RQ-11 발진</HD_Raven_Launch_Label>
-  <HD_Raven_Launch_Desc>{0}칸 안에서 가장 가까운 RQ-11 레이븐을 손으로 던져 띄우고 돌 지점을 고릅니다. 아래의 열린 땅을 밝히며, 이 태블릿으로 조종합니다.</HD_Raven_Launch_Desc>
-  <HD_Raven_NoneNearby>{0}칸 안에 RQ-11 레이븐이 없습니다.</HD_Raven_NoneNearby>
+  <HD_Raven_Launch_Desc>장착자가 가진 RQ-11 레이븐을 손으로 던져 띄우고 돌 지점을 고릅니다. 아래의 열린 땅을 밝히며, 이 태블릿으로 조종합니다.</HD_Raven_Launch_Desc>
+  <HD_Raven_NoneCarried>장착자가 RQ-11 레이븐을 가지고 있지 않습니다.</HD_Raven_NoneCarried>
+  <HD_Raven_CannotThrow>장착자가 지금은 던질 수 없습니다.</HD_Raven_CannotThrow>
   <HD_Raven_Recall_Label>RQ-11 회수</HD_Raven_Recall_Label>
-  <HD_Raven_Recall_Desc>RQ-11을 조종자에게 되돌려 옆에 착륙시킵니다.</HD_Raven_Recall_Desc>
+  <HD_Raven_Recall_Desc>RQ-11을 조종자에게 되돌립니다. 조종자가 받아 듭니다.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>RQ-11 레이븐의 배터리가 다 닳았습니다. 활공하며 내려옵니다.</HD_Raven_BatteryFlat>
   <HD_Mq1_Launch_Label>MQ-1 출격</HD_Mq1_Launch_Label>
   <HD_Mq1_Launch_Desc>MQ-1 프레데터를 보내 한 지점을 돌게 합니다. 지도 가장자리 너머에서 날아와 아래의 열린 땅을 밝힙니다. 이 컴퓨터에서 {0}칸 안에 놓인 AGM-114 헬파이어 미사일을 최대 {1}발까지 싣습니다.</HD_Mq1_Launch_Desc>
