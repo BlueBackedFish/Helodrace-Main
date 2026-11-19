@@ -1,0 +1,19 @@
+{
+  "note": "RQ-11 Raven goes through the VectorTrace 3D route like the MQ-1: prepare_blend.py -> render_passes -> decals -> paint_model (job ArtSource/VectorTrace/jobs/rq11.json) -> role_materials -> role_previews.",
+  "span_m": 1.37,
+  "span_basis": "RQ-11B wingspan 1.37 m. The source model's proportions differ from the real aircraft (source length/span 1.15, real about 0.66); the provided shape is kept (ArtSource/AGENTS.md) and scaled by the span",
+  "uh_paint_lum": 36.5,
+  "paint_materials": ["DroneMainBody", "WingPieces", "Belly", "HeadPiece"],
+  "equipment_objects": ["Sensor", "Propeller", "Fittings"],
+  "objects": {
+    "Airframe": {"sources": ["DroneBody_low", "Underside_low", "TailFin_low", "TailWing_low", "CameraHoodPiece_low"],
+                 "faces": 900, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.00005, "cap_fan_max_m": 0.02},
+    "Wings": {"sources": ["Wings_low"], "faces": 200, "planar_deg": 5, "weld": 0.0005, "min_piece_m2": 0.00005, "cap_fan_max_m": 0.02},
+    "Fittings": {"sources": ["BottomTailFinPiece_1_low", "BottomTailFinPiece_2_low", "BottomTailFinPiece_3_low", "TopTailFinPiece_1_low", "TopTailFinPiece_2_low",
+                             "TopTailFinPiece_3_low", "TopTailFinPiece_4_low", "TopTailPieceHinge_low", "TailEndAttachment_low", "TailEndHinge_low", "VentPiece_low32", "WingBolt_low"],
+                 "note": "tail control hinges / servos, wing bolt, side vent", "faces": 350, "planar_deg": 5, "weld": 0.0003, "min_piece_m2": 0.00001, "cap_fan_max_m": 0.01},
+    "Sensor": {"sources": ["HeadCameraPod_low", "LeftCameraSupport_low", "RightCameraSUpport_low", "PrimaryCameraLens_low"],
+               "note": "nose camera ball, its supports and lens", "faces": 260, "planar_deg": 5, "weld": 0.0003, "min_piece_m2": 0.00001, "cap_fan_max_m": 0.01},
+    "Propeller": {"sources": ["PropellorBase_low", "PropellorBlades_low"], "faces": 160, "planar_deg": 5, "weld": 0.0003, "min_piece_m2": 0.00001, "cap_fan_max_m": 0.01}
+  }
+}
