@@ -146,7 +146,7 @@
     "_Drop1_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 127.45161290322581
+      "lens_x": 127.44444444444444
     },
     "_Drop1_east": {
       "ground_margin": 32,
@@ -161,7 +161,7 @@
     "_Drop1_Fiber_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 127.45161290322581
+      "lens_x": 127.44444444444444
     },
     "_Drop1_Fiber_east": {
       "ground_margin": 32,
@@ -201,32 +201,32 @@
     "_Acq_north": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": null
+      "lens_x": 133.66666666666666
     },
     "_Acq_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 127.45161290322581
+      "lens_x": 125.86842105263158
     },
     "_Acq_east": {
       "ground_margin": 32,
       "flight_margin": 41,
-      "lens_x": 171.0
+      "lens_x": 192.15
     },
     "_Acq_Fiber_north": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": null
+      "lens_x": 133.66666666666666
     },
     "_Acq_Fiber_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 127.45161290322581
+      "lens_x": 125.86842105263158
     },
     "_Acq_Fiber_east": {
       "ground_margin": 32,
       "flight_margin": 41,
-      "lens_x": 171.0
+      "lens_x": 192.15
     }
   },
   "shadow": {

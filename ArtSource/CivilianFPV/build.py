@@ -35,7 +35,7 @@ PALETTE = {
     # Payload modules and the fiber-optic spool (hidden in the review renders; game variants show one at a time).
     # HEAT warhead and mortar round in the missiles' FDE (TOW / Hellfire FDE ladder, top and darkest step).
     'warhead_top': [134, 113, 89], 'warhead_edge': [106, 90, 72],
-    'frag_top': [84, 90, 72], 'frag_edge': [60, 65, 51],
+    'frag_top': [104, 112, 86], 'frag_edge': [76, 82, 62],
     'round_top': [134, 113, 89], 'round_edge': [106, 90, 72],
     'fuze': [150, 146, 128], 'gimbal_top': [100, 103, 106], 'gimbal_edge': [70, 73, 76],
     'spool_top': [168, 170, 166], 'spool_edge': [128, 130, 126], 'spool_cap': [70, 72, 74],
@@ -238,30 +238,34 @@ part(heat, tube('HEAT_tail_ring', (0, .05, .046), (0, .07, .046), .034, 'warhead
 for y in (.02, -.10):
     part(heat, block('HEAT_strap', (0, y, .052), (.100, .016, .070), 'rubber', 'rubber', .002))
 
-# HE: a banded cylindrical fragmentation charge slung across the underside of the frame, fuze facing forward.
+# HE: a large banded fragmentation charge slung across the underside, its ends standing well out past the plates
+# so it reads from above; fuze facing forward.
 he = module_collection('Module_HE')
-part(he, tube('HE_charge', (-.09, -.02, .044), (.09, -.02, .044), .041, 'frag_edge', 'frag_top'))
-for x in (-.06, 0, .06):
-    part(he, tube('HE_band', (x - .006, -.02, .044), (x + .006, -.02, .044), .044, 'rubber', 'rubber'))
-part(he, tube('HE_fuze', (0, -.058, .044), (0, -.088, .044), .013, 'fuze', 'fuze', 12))
+part(he, tube('HE_charge', (-.27, -.02, .062), (.27, -.02, .062), .060, 'frag_edge', 'frag_top'))
+for x in (-.20, -.07, .07, .20):
+    part(he, tube('HE_band', (x - .008, -.02, .062), (x + .008, -.02, .062), .062, 'rubber', 'rubber'))
+part(he, tube('HE_fuze', (0, -.08, .062), (0, -.12, .062), .017, 'fuze', 'fuze', 12))
 
-# Mortar drop: a servo release under the frame holding one small finned mortar round, nose forward.
+# Mortar drop: a servo release under the frame holding one large finned mortar round, nose forward; nose and
+# fins reach well past the front and rear of the frame, as the HEAT warhead does.
 drop = module_collection('Module_MortarDrop')
-part(drop, block('Drop_release_servo', (0, .005, .050), (.050, .070, .016), 'polymer_top', 'polymer_edge', .002))
+part(drop, block('Drop_release_servo', (0, .005, .070), (.060, .090, .018), 'polymer_top', 'polymer_edge', .002))
 round_parts = [
-    tube('Drop_round_body', (0, .05, .031), (0, -.05, .031), .029, 'round_edge', 'round_top'),
-    cone('Drop_round_nose', (0, -.05, .031), (0, -.10, .031), .029, .009, 'round_top', 'round_edge'),
-    tube('Drop_round_boom', (0, .05, .031), (0, .10, .031), .011, 'round_edge', 'round_top', 12),
-    block('Drop_round_fin_h', (0, .09, .031), (.056, .022, .004), 'round_top', 'round_edge', .001),
-    block('Drop_round_fin_v', (0, .09, .031), (.004, .022, .052), 'round_top', 'round_edge', .001),
+    tube('Drop_round_body', (0, .12, .052), (0, -.17, .052), .050, 'round_edge', 'round_top'),
+    cone('Drop_round_nose', (0, -.17, .052), (0, -.30, .052), .050, .014, 'round_top', 'round_edge'),
+    tube('Drop_round_fuze', (0, -.30, .052), (0, -.34, .052), .012, 'fuze', 'fuze', 12),
+    tube('Drop_round_boom', (0, .12, .052), (0, .26, .052), .018, 'round_edge', 'round_top', 12),
+    block('Drop_round_fin_h', (0, .24, .052), (.130, .045, .006), 'round_top', 'round_edge', .001),
+    block('Drop_round_fin_v', (0, .24, .052), (.006, .045, .100), 'round_top', 'round_edge', .001),
 ]
 for obj in round_parts:
     part(drop, obj)
 
-# Target acquisition: a stabilized camera / laser rangefinder ball hung under the front of the frame.
+# Target acquisition: a large stabilized camera / laser rangefinder ball hung under the front, standing out ahead
+# of the nose.
 acq = module_collection('Module_TargetAcquisition')
-part(acq, block('Acq_mount', (0, -.16, .062), (.034, .034, .016), 'polymer_top', 'polymer_edge', .002))
-bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.044, location=(0, -.16, .045))
+part(acq, block('Acq_mount', (0, -.235, .135), (.050, .120, .018), 'polymer_top', 'polymer_edge', .002))
+bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.082, location=(0, -.30, .083))
 ball = bpy.context.object
 ball.name = 'Acq_gimbal_ball'
 ball.data.materials.append(M['gimbal_top'])
@@ -269,8 +273,8 @@ ball.data.materials.append(M['gimbal_edge'])
 for face in ball.data.polygons:
     face.material_index = 0 if face.normal.z > .35 else 1
 part(acq, ball)
-part(acq, tube('Acq_camera_lens', (-.016, -.195, .045), (-.016, -.208, .045), .014, 'lens', 'lens_inner', 16))
-part(acq, tube('Acq_laser_lens', (.018, -.193, .045), (.018, -.206, .045), .009, 'lens_inner', 'lens_glint', 12))
+part(acq, tube('Acq_camera_lens', (-.030, -.370, .083), (-.030, -.390, .083), .025, 'lens', 'lens_inner', 16))
+part(acq, tube('Acq_laser_lens', (.034, -.366, .083), (.034, -.386, .083), .016, 'lens_inner', 'lens_glint', 12))
 
 # Fiber-optic spool: a canister about the size of the battery pack on top of it, the fiber leaving through a
 # rear guide tube.

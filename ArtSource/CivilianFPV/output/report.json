@@ -13,7 +13,7 @@
     "min": [
       -0.5,
       -0.5,
-      -2.622683181741081e-10
+      -3.4969116491367913e-10
     ],
     "max": [
       0.5,
@@ -23,8 +23,8 @@
   },
   "forward": "-Y",
   "up": "+Z",
-  "mesh_objects": 102,
-  "faces": 5152,
+  "mesh_objects": 104,
+  "faces": 5192,
   "closed_nondegenerate_meshes": true,
   "rotor_frames_checked": 25,
   "rotors": [
@@ -161,14 +161,14 @@
       72
     ],
     "frag_top": [
-      84,
-      90,
-      72
+      104,
+      112,
+      86
     ],
     "frag_edge": [
-      60,
-      65,
-      51
+      76,
+      82,
+      62
     ],
     "round_top": [
       134,
@@ -227,12 +227,14 @@
       "HE_band",
       "HE_band.001",
       "HE_band.002",
+      "HE_band.003",
       "HE_fuze"
     ],
     "Module_MortarDrop": [
       "Drop_release_servo",
       "Drop_round_body",
       "Drop_round_nose",
+      "Drop_round_fuze",
       "Drop_round_boom",
       "Drop_round_fin_h",
       "Drop_round_fin_v"
