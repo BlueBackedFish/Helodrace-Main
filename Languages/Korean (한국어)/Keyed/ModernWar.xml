@@ -47,4 +47,27 @@
   <HD_FpvDrone_Landing>드론이 착륙하는 중입니다.</HD_FpvDrone_Landing>
   <HD_FpvDrone_Battery>배터리: {0}</HD_FpvDrone_Battery>
   <HD_FpvDrone_BatteryFlat>FPV 드론의 배터리가 다 닳았습니다. 그 자리에 착륙합니다.</HD_FpvDrone_BatteryFlat>
+  <HD_Uav_SetOrbit_Label>선회 지점 지정</HD_Uav_SetOrbit_Label>
+  <HD_Uav_SetOrbit_Desc>드론이 아래를 살피며 돌 지점을 고릅니다.</HD_Uav_SetOrbit_Desc>
+  <HD_Uav_Busy>드론이 착륙하거나 떠나는 중입니다.</HD_Uav_Busy>
+  <HD_Uav_Endurance>남은 비행 시간: {0}</HD_Uav_Endurance>
+  <HD_Raven_Launch_Label>RQ-11 발진</HD_Raven_Launch_Label>
+  <HD_Raven_Launch_Desc>{0}칸 안에서 가장 가까운 RQ-11 레이븐을 손으로 던져 띄우고 돌 지점을 고릅니다. 아래의 열린 땅을 밝히며, 이 태블릿으로 조종합니다.</HD_Raven_Launch_Desc>
+  <HD_Raven_NoneNearby>{0}칸 안에 RQ-11 레이븐이 없습니다.</HD_Raven_NoneNearby>
+  <HD_Raven_Recall_Label>RQ-11 회수</HD_Raven_Recall_Label>
+  <HD_Raven_Recall_Desc>RQ-11을 조종자에게 되돌려 옆에 착륙시킵니다.</HD_Raven_Recall_Desc>
+  <HD_Raven_BatteryFlat>RQ-11 레이븐의 배터리가 다 닳았습니다. 활공하며 내려옵니다.</HD_Raven_BatteryFlat>
+  <HD_Mq1_Launch_Label>MQ-1 출격</HD_Mq1_Launch_Label>
+  <HD_Mq1_Launch_Desc>MQ-1 프레데터를 보내 한 지점을 돌게 합니다. 지도 가장자리 너머에서 날아와 아래의 열린 땅을 밝힙니다. 이 컴퓨터에서 {0}칸 안에 놓인 AGM-114 헬파이어 미사일을 최대 {1}발까지 싣습니다.</HD_Mq1_Launch_Desc>
+  <HD_Mq1_NoPower>컴퓨터에 전력이 없습니다.</HD_Mq1_NoPower>
+  <HD_Mq1_Turnaround>급유·정비 중: {0} 후 출격 가능.</HD_Mq1_Turnaround>
+  <HD_Mq1_Launched>MQ-1 프레데터가 헬파이어 미사일 {0}발을 싣고 출격했습니다.</HD_Mq1_Launched>
+  <HD_Mq1_Hellfire_Label>헬파이어 ({0})</HD_Mq1_Hellfire_Label>
+  <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다.</HD_Mq1_Hellfire_Desc>
+  <HD_Mq1_NoHellfire>남은 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfire>
+  <HD_Mq1_Hellfires>헬파이어 미사일: {0}</HD_Mq1_Hellfires>
+  <HD_Mq1_Return_Label>기지로 귀환</HD_Mq1_Return_Label>
+  <HD_Mq1_Return_Desc>MQ-1을 가장 가까운 지도 가장자리 너머 기지로 돌려보냅니다.</HD_Mq1_Return_Desc>
+  <HD_Mq1_EnduranceOut>MQ-1 프레데터의 연료가 부족해 기지로 돌아갑니다.</HD_Mq1_EnduranceOut>
+  <HD_Mq1_Returned>MQ-1 프레데터가 기지에 돌아왔습니다. {0} 후 다시 출격할 수 있습니다.</HD_Mq1_Returned>
 </LanguageData>

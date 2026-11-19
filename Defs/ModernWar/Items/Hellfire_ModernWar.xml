@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- AGM-114 Hellfire for the MQ-1 (Docs/Drone_Flight.md). Missiles lying near the MQ-1's computer are loaded at
+       launch; flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_AGM114_Missile</defName>
+    <label>AGM-114 Hellfire missile</label>
+    <description>A laser-guided air-to-surface missile with a tandem shaped-charge warhead, carried on an underwing rail.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114_Missile</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.6,1.6)</drawSize>
+    </graphicData>
+    <stackLimit>4</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>1800</MarketValue>
+      <Mass>45</Mass>
+      <Flammability>0.55</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+  </ThingDef>
+
+  <RecipeDef>
+    <defName>HD_MakeAGM114Missile</defName>
+    <label>make AGM-114 Hellfire missile</label>
+    <description>Assemble a Hellfire missile for an MQ-1 drone.</description>
+    <jobString>Assembling an AGM-114 missile.</jobString>
+    <workAmount>12000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Smith</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <researchPrerequisite>HelodLaserTargetDesignators</researchPrerequisite>
+    <ingredients>
+      <li><filter><thingDefs><li>HD_CarbonSteel</li></thingDefs></filter><count>14</count></li>
+      <li><filter><thingDefs><li>HD_AluminiumAlloy</li></thingDefs></filter><count>16</count></li>
+      <li><filter><thingDefs><li>HD_ElectronicComponent</li></thingDefs></filter><count>8</count></li>
+      <li><filter><thingDefs><li>HD_BasicElectricalComponents</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>HD_TNT</li></thingDefs></filter><count>16</count></li>
+      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>12</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></fixedIngredientFilter>
+    <defaultIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></defaultIngredientFilter>
+    <products><HD_AGM114_Missile>1</HD_AGM114_Missile></products>
+    <recipeUsers><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+  </RecipeDef>
+
+  <!-- Fired from the MQ-1 at its height; dives onto the target. Range limits live in PredatorUav (10-32 cells). -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_AGM114_Proj</defName>
+    <label>AGM-114 missile</label>
+    <thingClass>Helodrace.Ballistics.Projectile_GuidedMissile</thingClass>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.28,2.28)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>200</damageAmountBase>
+      <armorPenetrationBase>3.0</armorPenetrationBase>
+      <stoppingPower>4</stoppingPower>
+      <speed>80</speed>
+      <explosionRadius>2.2</explosionRadius>
+      <soundExplode>Explosion_Bomb</soundExplode>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>220</directDamageAmount></li>
+      <li Class="Helodrace.Ballistics.ShapedChargeExtension">
+        <penetrationRhaMillimeters>800</penetrationRhaMillimeters>
+        <precursorPenetrationRhaMillimeters>40</precursorPenetrationRhaMillimeters>
+      </li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <poweredSpeed>0.8</poweredSpeed>
+        <launchSpeed>0.45</launchSpeed>
+        <ignitionDelayTicks>2</ignitionDelayTicks>
+        <boostTicks>10</boostTicks>
+        <thrustTicks>200</thrustTicks>
+        <maxLoadG>14</maxLoadG>
+        <profile>Dive</profile>
+        <launchHeight>6</launchHeight>
+        <launchElevationDegrees>-15</launchElevationDegrees>
+        <loftHeight>6</loftHeight>
+        <diveDegrees>40</diveDegrees>
+        <seekerFieldDegrees>90</seekerFieldDegrees>
+        <hitRadius>0.6</hitRadius>
+        <maximumLifetimeTicks>600</maximumLifetimeTicks>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

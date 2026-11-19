@@ -1,0 +1,13 @@
+{
+  "draw_cells": 11.5,
+  "metres_per_cell": 1.3545,
+  "metres_per_cell_reason": "MH-60M runtime sprite: 1024 px over 16 cells at 47.25 px/m, so the MQ-1 and the Black Hawk share one physical scale",
+  "texture_dir": "Textures/Weapons/ModernWar/Drones",
+  "variants": {
+    "HD_MQ1_Hellfire2": [],
+    "HD_MQ1_Hellfire1": ["Weapon hellfire_left"],
+    "HD_MQ1_Hellfire0": ["Weapon hellfire_left", "Weapon hellfire_right"]
+  },
+  "shadow_from": "HD_MQ1_Hellfire0",
+  "shadow": "HD_MQ1_Shadow"
+}

@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>HD_CrowsComputer</defName>
     <label>computer</label>
-    <description>A wired computer workstation with a monitor and input controls for operating a connected CROWS II weapon station.</description>
+    <description>A wired computer workstation with a monitor and input controls for operating a connected CROWS II weapon station or flying an MQ-1 Predator drone.</description>
     <thingClass>Helodrace.Building_CrowsComputer</thingClass>
     <graphicData>
       <texPath>Buildings/ComputerDesk/HD_ComputerDesk</texPath>
@@ -48,6 +48,7 @@
       </li>
       <li Class="CompProperties_Flickable"/>
       <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_Mq1GroundStation" />
     </comps>
     <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_CrowsComputer</helpKey></li></modExtensions>
   </ThingDef>

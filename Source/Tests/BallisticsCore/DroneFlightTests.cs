@@ -21,6 +21,42 @@ internal static class DroneFlightTests
         FixedWingOrbitHoldsRadius();
         OffMapTurnComesBack();
         SwitchbladeAttackRunNearEdge();
+        AirLaunchedHellfireHits();
+    }
+
+    // MQ-1 Hellfire (HD_AGM114_Proj): launched from the drone's height, it dives onto the target (same figures as the def).
+    private static void AirLaunchedHellfireHits()
+    {
+        var airframe = new MissileAirframe
+        {
+            PoweredSpeed = 0.8f, LaunchSpeed = 0.45f, IgnitionDelayTicks = 2, BoostTicks = 10, ThrustTicks = 200, MaxLoadG = 14f
+        };
+        var settings = new MissileProfileSettings { Profile = MissileAttackProfile.Dive, LoftHeight = 6f, DiveDegrees = 40f };
+        foreach (float range in new[] { 10f, 20f, 32f })
+        {
+            foreach (float offAxis in new[] { 0f, 50f })
+            {
+                float a = offAxis * MathF.PI / 180f;
+                Vector3 aim = new Vector3(MathF.Sin(a) * range, 0.3f, MathF.Cos(a) * range);
+                Vector3 flat = Vector3.Normalize(new Vector3(aim.X, 0f, aim.Z));
+                float elevation = -15f * MathF.PI / 180f;
+                MissileState s = MissileFlightModel.Launch(airframe, new Vector3(0f, 6f, 0f),
+                    flat * MathF.Cos(elevation) + Vector3.UnitY * MathF.Sin(elevation));
+                bool diving = false, hit = false;
+                for (int i = 0; i < 600 && !hit && s.Position.Y > 0f; i++)
+                {
+                    Vector3 desired = MissileAttackGeometry.DesiredDirection(settings, s.Position, aim, 0.6f, ref diving,
+                        MissileFlightModel.TurnRadius(airframe, s.Speed), MissileFlightModel.ReactionDistance(airframe, s.Speed, 6f));
+                    Vector3? command = desired == Vector3.Zero ? null : MissileFlightModel.SteerToward(s, desired, 6f);
+                    Vector3 before = s.Position;
+                    MissileFlightModel.Step(airframe, ref s, command);
+                    Vector3 segment = s.Position - before;
+                    float t = segment.LengthSquared() < 1e-8f ? 0f : Math.Clamp(Vector3.Dot(aim - before, segment) / segment.LengthSquared(), 0f, 1f);
+                    hit = Vector3.Distance(aim, before + segment * t) <= 0.6f;
+                }
+                check(hit, $"air-launched Hellfire hits at range {range} and {offAxis} degrees off the nose");
+            }
+        }
     }
 
     // Same figures and sequence as SwitchbladeDrone: loiter at the edge, turn onto a target behind, dive, impact.

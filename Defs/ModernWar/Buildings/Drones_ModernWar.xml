@@ -61,4 +61,84 @@
     </graphicData>
   </ThingDef>
 
+  <!-- RQ-11 Raven: ground case launched and flown from a military tablet (CompRavenTablet). Top-down sprites from
+       ArtSource/RQ11Raven (VectorTrace top_sprite_render.py / top_sprite_publish.py: 256px, drawSize 1.5, 12px outline,
+       MH-60M physical scale 1.3545 m per cell). -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_RQ11</defName>
+    <label>RQ-11 Raven</label>
+    <description>A small hand-launched reconnaissance aircraft with a pusher propeller and a gimballed camera under its nose, packed with its ground equipment.</description>
+    <thingClass>Building</thingClass>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsSecurity</li></thingCategories>
+    <designationCategory>Security</designationCategory>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_RQ11</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.5,1.5)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <fillPercent>0.10</fillPercent>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <researchPrerequisites>
+      <li>HelodTransistor</li>
+    </researchPrerequisites>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Flammability>0.6</Flammability>
+      <Mass>2.0</Mass>
+    </statBases>
+    <costList>
+      <Steel>6</Steel>
+      <HD_ElectronicComponent>6</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>3</HD_BasicElectricalComponents>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Forbiddable"/>
+    </comps>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11</helpKey></li></modExtensions>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>HD_RQ11_Flying</defName>
+    <label>RQ-11 Raven</label>
+    <thingClass>Helodrace.RavenUav</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_RQ11</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.5,1.5)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+  <!-- MQ-1 Predator: flown from the computer (CompMq1GroundStation); arrives and leaves over the map edge.
+       Sprites HD_MQ1_Hellfire{0,1,2} from ArtSource/MQ1Predator (same rule, 1963px, drawSize 11.5). -->
+  <ThingDef>
+    <defName>HD_MQ1_Flying</defName>
+    <label>MQ-1 Predator</label>
+    <thingClass>Helodrace.PredatorUav</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire2</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(11.5,11.5)</drawSize>
+    </graphicData>
+  </ThingDef>
+
 </Defs>

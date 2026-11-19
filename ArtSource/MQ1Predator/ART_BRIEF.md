@@ -74,3 +74,10 @@ python ArtSource/VectorTrace/decals.py $J "$O/passes" "$O/decals.json"
 
 - 손 트레이싱 정답이 없어 점수 없이 눈으로만 확인했다. 데칼은 대부분 배·날개 아래쪽이라 위에서는 거의 안 보인다.
 - 게임 스프라이트 방향(4방향 여부), 외곽선, 프로펠러 회전 프레임은 아직 정하지 않았다. 게임 내 확인은 하지 않았다.
+
+## 7. 게임 스프라이트 (2026-11-19)
+
+- 위에서 본 그림(기수 위)으로 정했다. 게임에서 기수 방향으로 돌려 그리므로 방향별 그림이 필요 없다.
+- `ArtSource/VectorTrace/top_sprite_render.py` → `top_sprite_publish.py`, 설정 `game_sprites.json`. 기본 팔레트 `bluegrey`, 건물 고정 밀도 170.6667px/칸, 12px 윤곽선, 여백 12px 이상, 물리 크기 1.3545 m/칸(게임 MH-60M 그림과 같음).
+- 결과 `output/game_review.png`, 기록 `output/game_validation.json`, 게임 텍스처 `Textures/Weapons/ModernWar/Drones/`.
+- 게임 내 표시는 확인하지 않았다. 프로펠러 회전 표현은 없다.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_CrowsComputer.label>컴퓨터</HD_CrowsComputer.label>
-  <HD_CrowsComputer.description>모니터와 입력 장치, 배선을 갖춘 원격 화기 통제용 컴퓨터 책상입니다. CROWS II 진지와 연결해 화기를 조작합니다.</HD_CrowsComputer.description>
+  <HD_CrowsComputer.description>모니터와 입력 장치, 배선을 갖춘 원격 화기 통제용 컴퓨터 책상입니다. CROWS II 진지와 연결해 화기를 조작하거나 MQ-1 프레데터 드론을 조종합니다.</HD_CrowsComputer.description>
   <HD_Building_CrowsII.label>CROWS II 고정진지</HD_Building_CrowsII.label>
   <HD_Building_CrowsII.description>고정된 받침대에 화기와 급탄 장치를 결합하는 CROWS II 원격 진지입니다. 연결된 컴퓨터에서 사수가 화기를 통제합니다.</HD_Building_CrowsII.description>
   <HD_Building_CrowsII.comps.0.fuelLabel>CROWS 탄약</HD_Building_CrowsII.comps.0.fuelLabel>

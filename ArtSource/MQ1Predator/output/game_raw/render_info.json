@@ -1,0 +1,37 @@
+{
+  "resolution": 1963,
+  "draw_cells": 11.5,
+  "metres_per_cell": 1.3545,
+  "orthographic_scale_m": 15.57675,
+  "pixels_per_cell": 170.66666666666666,
+  "pixels_per_metre": 126.02115332145665,
+  "palette": "bluegrey",
+  "model_bounds_m": {
+    "min": [
+      -7.330171585083008,
+      -4.036224842071533,
+      -0.0008656567661091685
+    ],
+    "max": [
+      7.329702854156494,
+      4.530154228210449,
+      2.2025959491729736
+    ]
+  },
+  "span_m": 14.659874439239502,
+  "sprite_centre_model_xy": [
+    -0.00023436546325683594,
+    0.246964693069458
+  ],
+  "view": "straight down, nose up",
+  "variants": {
+    "HD_MQ1_Hellfire2": [],
+    "HD_MQ1_Hellfire1": [
+      "Weapon hellfire_left"
+    ],
+    "HD_MQ1_Hellfire0": [
+      "Weapon hellfire_left",
+      "Weapon hellfire_right"
+    ]
+  }
+}
