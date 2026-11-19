@@ -30,7 +30,7 @@
   "object_colours": {
    "Pylons": {"ladder": [[256, "#4f4f4f"]], "reason": "Weapon pylons dark grey (VectorTrace grey ladder #4f4f4f), user request 2026-11-19"},
    "Sensor turret": {"ladder": [[22, "#1c1c1c"], [50, "#5e5e5e"], [256, "#6d6d6d"]], "reason": "Sensor ball is unpainted equipment: same rule as the MH-60M nose FLIR (grey body, glass-dark windows); scaled texture 6-37"},
-   "Propeller": {"ladder": [[20, "#3b3b3b"], [256, "#827262"]], "reason": "Blades under 8px wide at 256: one tan like the MH-60M probe, dark hub/root pieces like the rotor blade grey; scaled texture 13-38"},
+   "Propeller": {"ladder": [[256, "#3b3b3b"]], "reason": "Dark grey propeller, one colour for hub and blades (user request 2026-11-19, was tan blades): the UH-60M rotor blade grey, same as the RQ-11 propeller"},
    "Gear": {"ladder": [[20, "#353535"], [256, "#7f7f7f"]], "reason": "Retracted inside the fuselage (not visible in flight): gear metal / tyre colours of the UH-60M"},
    "Weapon hellfire_left": {"ladder": [[10, "#303030"], [45, "#3a3a3a"], [256, "#484848"]], "reason": "Hellfire + M299 rail texture 0-83: weapon pods dark grey (user request 2026-11-19, was olive), rail / body / seeker-fins, values kept off the VectorTrace fixed greys so the pods keep their own materials"},
    "Weapon hellfire_right": {"ladder": [[10, "#303030"], [45, "#3a3a3a"], [256, "#484848"]], "reason": "as hellfire_left"}

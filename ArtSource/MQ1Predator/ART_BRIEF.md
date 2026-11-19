@@ -34,7 +34,7 @@
 - 지붕 높이 1.679 m(위 향한 면의 80% 분위). 결과: 날개 `#7f6f60`, 동체 윗면 `#827262`, 꼬리 `#716356` 등.
 - 장비는 `object_colours` 사다리(이유는 job에 기록):
   - 센서 볼: MH-60M 기수 FLIR과 같은 회색 몸체 `#5e5e5e`/`#6d6d6d`, 창 `#1c1c1c`
-  - 프로펠러: 256px에서 폭 8px 미만이라 TAN 한 색 `#827262`, 어두운 허브 `#3b3b3b`
+  - 프로펠러: 허브와 날개 전체를 어두운 회색 `#3b3b3b` 한 색 (2026-11-19 사용자 요청, 이전에는 날개가 TAN). RQ-11 프로펠러와 같은 색
   - 착륙장치: `#7f7f7f`/`#353535`(접혀 있어 비행 중에는 안 보임)
   - 헬파이어(무장 포드): 어두운 회색 `#303030`/`#3a3a3a`/`#484848` (레일 / 몸체 / 시커·날개, 2026-11-19 사용자 요청, 이전 올리브). VectorTrace 고정 회색과 겹치지 않는 값이라 머티리얼을 따로 가진다
   - 파일런(`Pylons`): 어두운 회색 `#4f4f4f` (2026-11-19 사용자 요청)
@@ -50,7 +50,7 @@
 |---|---|
 | `paint_02`…`paint_17` | 기체 도장. VectorTrace TAN 19단 중 몇 번째인지(어두움 → 밝음). 프리셋은 이 묶음만 바꾼다 |
 | `glass`, `decal_grey`, `vent`, `grille`, `light_grey`, `grey_NN` | VectorTrace 고정 회색(데칼·유리). 센서 볼·착륙장치 색도 같은 값이라 같은 머티리얼을 공유한다 |
-| `propeller_1`, `hellfire_1..3`, `pylons` | 장비 사다리 색 |
+| `propeller`, `hellfire_1..3`, `pylons` | 장비 사다리 색 |
 
 **기본 색 = `bluegrey`** (2026-11-19 사용자 결정: 채도 거의 없는 밝은 청회색). 도장 단계마다 TAN 명도 +55, R −5 / B +6. 날개 `#a3a9ae`, 동체 윗면 `#a6acb1`. 단계 사이 명도 차이(날개가 한 단계 어두움)는 그대로다. 다른 프리셋: `tan`(VectorTrace가 칠한 그대로), `grey`, `debug`.
 
@@ -68,7 +68,7 @@ python ArtSource/VectorTrace/decals.py $J "$O/passes" "$O/decals.json"
 & $B -b ArtSource/MQ1Predator/output/mq1.blend --python ArtSource/VectorTrace/role_palette.py -- $V tan
 ```
 
-결과: `output/mq1.blend`(10,998면, 피벗 `CTRL_propeller`·`CTRL_sensor_turret`), `output/model_validation.json`, `output/sheet_<프리셋>.png`(54° 동 / 상면 / 앞 등각 / 뒤 등각). `paint.png`·`layer_hellfire.png`는 `.temp/VectorTrace/mq1/paint/`.
+결과: `output/mq1.blend`(10,994면, 피벗 `CTRL_propeller`·`CTRL_sensor_turret`), `output/model_validation.json`, `output/sheet_<프리셋>.png`(54° 동 / 상면 / 앞 등각 / 뒤 등각). `paint.png`·`layer_hellfire.png`는 `.temp/VectorTrace/mq1/paint/`.
 
 ## 6. 남은 것
 

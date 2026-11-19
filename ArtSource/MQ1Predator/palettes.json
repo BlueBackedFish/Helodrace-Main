@@ -26,7 +26,7 @@
    "paint_15": "#aab0b5",
    "paint_16": "#afb4ba",
    "paint_17": "#b1b6bc",
-   "propeller_1": "#3b3b3b",
+   "propeller": "#3b3b3b",
    "pylons": "#4f4f4f",
    "vent": "#353535"
   },
@@ -54,7 +54,7 @@
    "paint_15": "#877665",
    "paint_16": "#8c7a68",
    "paint_17": "#8e7c6a",
-   "propeller_1": "#3b3b3b",
+   "propeller": "#3b3b3b",
    "pylons": "#4f4f4f",
    "vent": "#353535"
   },
@@ -82,7 +82,7 @@
    "paint_15": "#787878",
    "paint_16": "#7d7d7d",
    "paint_17": "#7f7f7f",
-   "propeller_1": "#3b3b3b",
+   "propeller": "#3b3b3b",
    "pylons": "#4f4f4f",
    "vent": "#353535"
   },
@@ -110,7 +110,7 @@
    "paint_15": "#3d6af2",
    "paint_16": "#533df2",
    "paint_17": "#973df2",
-   "propeller_1": "#5b708c",
+   "propeller": "#5b708c",
    "pylons": "#7e8c5b",
    "vent": "#8c5b8c"
   }

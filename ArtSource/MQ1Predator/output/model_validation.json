@@ -3,14 +3,14 @@
  "faces": {
   "MQ1 Airframe": 6920,
   "MQ1 Gear": 947,
-  "MQ1 Propeller": 192,
+  "MQ1 Propeller": 188,
   "MQ1 Pylons": 111,
   "MQ1 Sensor turret": 1125,
   "MQ1 Weapon hellfire_left": 162,
   "MQ1 Weapon hellfire_right": 163,
   "MQ1 Wings": 1378
  },
- "total_faces": 10998,
+ "total_faces": 10994,
  "materials": {
   "decal_grey": "#5e5e5e",
   "glass": "#1c1c1c",
@@ -34,7 +34,7 @@
   "paint_15": "#877665",
   "paint_16": "#8c7a68",
   "paint_17": "#8e7c6a",
-  "propeller_1": "#3b3b3b",
+  "propeller": "#3b3b3b",
   "pylons": "#4f4f4f",
   "vent": "#353535"
  },
@@ -70,7 +70,7 @@
  "mirror": {
   "reference_faces": 9722,
   "matched": 6967,
-  "recoloured": 1659
+  "recoloured": 1658
  },
  "prepare": {
   "ground_z_source": -1.333127,
