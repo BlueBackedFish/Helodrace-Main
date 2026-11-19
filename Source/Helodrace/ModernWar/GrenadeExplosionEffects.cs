@@ -35,6 +35,8 @@ namespace Helodrace.ModernWar
         public int virtualFragmentCount;
         /// <summary>Virtual fragments leave below this elevation, degrees.</summary>
         public float maxElevationDegrees = 25f;
+        /// <summary>Virtual fragments leave evenly in all directions (measured hand-grenade counts); see FragmentBurstSpec.Isotropic.</summary>
+        public bool isotropicFragments;
     }
 
     internal sealed class Verb_GrenadeFragmentShot : Verb_LaunchProjectile

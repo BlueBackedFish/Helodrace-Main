@@ -295,16 +295,22 @@
       </li>
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_MKIIFragment</fragmentProjectile>
+        <!-- Virtual fragment field (Docs/Virtual_Fragments.md). No arena count was found: period descriptions give
+             "several hundred" high-velocity fragments (the grooved cast-iron body breaks poorly, the 40 segments
+             into about 40-50 large pieces); 300 follows the F-1 it was modelled on (290). Thrown evenly in all
+             directions from a ground burst. -->
+        <virtualFragmentCount>300</virtualFragmentCount>
+        <isotropicFragments>true</isotropicFragments>
         <fragmentCount>56</fragmentCount>
-        <radius>11.25</radius>
-        <minimumRangeFactor>0.50</minimumRangeFactor>
+        <radius>13.5</radius>
+        <minimumRangeFactor>0.75</minimumRangeFactor>
         <targetedFragmentFraction>0.60</targetedFragmentFraction>
         <closeAimMultiplier>1.80</closeAimMultiplier>
         <edgeAimMultiplier>0.42</edgeAimMultiplier>
         <minimumTargetedAimChance>0.40</minimumTargetedAimChance>
-        <longRangeFragmentFraction>0.14</longRangeFragmentFraction>
+        <longRangeFragmentFraction>0.18</longRangeFragmentFraction>
         <longRangeRadius>16</longRangeRadius>
-        <longRangeMinimumFactor>0.72</longRangeMinimumFactor>
+        <longRangeMinimumFactor>0.80</longRangeMinimumFactor>
       </li>
       <li Class="Helodrace.ModernWar.FlashbangProjectileExtension">
         <suppressionHediff>HD_FlashbangSuppression</suppressionHediff>

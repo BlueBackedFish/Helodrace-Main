@@ -23,6 +23,12 @@ namespace Helodrace.Ballistics
         public float LongRangeMinimumFactor = 0.7f;
         /// <summary>Fragments leave below this elevation; a ground burst throws most of its mass low.</summary>
         public float MaxElevationDegrees = 25f;
+        /// <summary>
+        /// True: a body bursting on the ground throws fragments evenly in all directions; the lower half goes into
+        /// the ground and the share leaving below elevation e is sin(e) / 2. MaxElevationDegrees is then unused.
+        /// Used with measured fragment counts (hand grenades).
+        /// </summary>
+        public bool Isotropic;
     }
 
     /// <summary>A target as the burst sees it: bearing and distance from the burst, and its upright cylinder.</summary>
@@ -68,8 +74,7 @@ namespace Helodrace.Ballistics
         public static float HitProbability(FragmentBurstSpec spec, in FragmentTarget target)
         {
             float azimuth = 2f * HalfAngleDegrees(target) / 360f;
-            float elevation = Math.Clamp(TopElevationDegrees(target) / MathF.Max(1f, spec.MaxElevationDegrees), 0f, 1f);
-            return Math.Clamp(azimuth * elevation * ReachFraction(spec, target.Distance), 0f, 1f);
+            return Math.Clamp(azimuth * ElevationShare(spec, TopElevationDegrees(target)) * ReachFraction(spec, target.Distance), 0f, 1f);
         }
 
         /// <summary>
@@ -94,7 +99,7 @@ namespace Helodrace.Ballistics
                     FragmentTarget near = targets[order[j]];
                     float overlap = Overlap(target.Bearing, half, near.Bearing, HalfAngleDegrees(near));
                     if (overlap <= 0f) continue;
-                    float elevationShare = Math.Clamp(TopElevationDegrees(near) / MathF.Max(0.01f, top), 0f, 1f);
+                    float elevationShare = Math.Clamp(ElevationShare(spec, TopElevationDegrees(near)) / MathF.Max(1e-6f, ElevationShare(spec, top)), 0f, 1f);
                     blocked += overlap / MathF.Max(1e-4f, 2f * half) * elevationShare;
                 }
 
@@ -102,6 +107,17 @@ namespace Helodrace.Ballistics
             }
 
             return result;
+        }
+
+        /// <summary>Share of all fragments that leave between the ground and <paramref name="topDegrees"/>.</summary>
+        public static float ElevationShare(FragmentBurstSpec spec, float topDegrees)
+        {
+            if (spec.Isotropic)
+            {
+                return 0.5f * MathF.Sin(Math.Clamp(topDegrees, 0f, 90f) * DegToRad);
+            }
+
+            return Math.Clamp(topDegrees / MathF.Max(1f, spec.MaxElevationDegrees), 0f, 1f);
         }
 
         /// <summary>Length of the overlap of two azimuth intervals, degrees.</summary>

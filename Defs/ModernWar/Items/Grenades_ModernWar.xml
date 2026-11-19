@@ -219,16 +219,21 @@
       </li>
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_M67Fragment</fragmentProjectile>
+        <!-- Virtual fragment field (Docs/Virtual_Fragments.md). 1340 = mean of a US Army mini-arena test
+             (1217-1470 collected per grenade, an undercount: the arena top was open), thrown evenly in all
+             directions from a ground burst. The reach bands carry past the 15 m (12.75-cell) casualty radius. -->
+        <virtualFragmentCount>1340</virtualFragmentCount>
+        <isotropicFragments>true</isotropicFragments>
         <fragmentCount>64</fragmentCount>
-        <radius>12.75</radius>
-        <minimumRangeFactor>0.50</minimumRangeFactor>
+        <radius>15</radius>
+        <minimumRangeFactor>0.75</minimumRangeFactor>
         <targetedFragmentFraction>0.65</targetedFragmentFraction>
         <closeAimMultiplier>1.90</closeAimMultiplier>
         <edgeAimMultiplier>0.48</edgeAimMultiplier>
         <minimumTargetedAimChance>0.45</minimumTargetedAimChance>
-        <longRangeFragmentFraction>0.16</longRangeFragmentFraction>
+        <longRangeFragmentFraction>0.20</longRangeFragmentFraction>
         <longRangeRadius>18</longRangeRadius>
-        <longRangeMinimumFactor>0.72</longRangeMinimumFactor>
+        <longRangeMinimumFactor>0.80</longRangeMinimumFactor>
       </li>
       <li Class="Helodrace.ModernWar.FlashbangProjectileExtension">
         <suppressionHediff>HD_FlashbangSuppression</suppressionHediff>

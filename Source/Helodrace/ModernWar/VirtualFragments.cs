@@ -31,7 +31,8 @@ namespace Helodrace.ModernWar
             LongRangeFraction = extension.longRangeFragmentFraction,
             LongRangeRadius = Mathf.Max(extension.radius, extension.longRangeRadius),
             LongRangeMinimumFactor = extension.longRangeMinimumFactor,
-            MaxElevationDegrees = extension.maxElevationDegrees
+            MaxElevationDegrees = extension.maxElevationDegrees,
+            Isotropic = extension.isotropicFragments
         };
 
         /// <summary>Upright cylinder a pawn presents to fragments, cells.</summary>

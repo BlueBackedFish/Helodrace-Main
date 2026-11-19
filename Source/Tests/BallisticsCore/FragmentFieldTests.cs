@@ -12,6 +12,7 @@ internal static class FragmentFieldTests
         check = checkFn;
         ReachBands();
         SingleTargetMatchesRays();
+        IsotropicMatchesRays();
         NearTargetShadowsFarTarget();
         BinomialSampler();
     }
@@ -40,7 +41,18 @@ internal static class FragmentFieldTests
     private static int Fly(FragmentBurstSpec spec, IReadOnlyList<FragmentTarget> targets, Random random)
     {
         float azimuth = (float)random.NextDouble() * 360f;
-        float elevation = (float)random.NextDouble() * spec.MaxElevationDegrees;
+        float elevation;
+        if (spec.Isotropic)
+        {
+            // Uniform on the sphere: z = sin(elevation) uniform in [-1, 1]; downward fragments go into the ground.
+            float z = (float)random.NextDouble() * 2f - 1f;
+            if (z < 0f) return -1;
+            elevation = MathF.Asin(z) * 180f / MathF.PI;
+        }
+        else
+        {
+            elevation = (float)random.NextDouble() * spec.MaxElevationDegrees;
+        }
         bool longBand = random.NextDouble() < spec.LongRangeFraction;
         float low = longBand ? spec.LongRangeRadius * spec.LongRangeMinimumFactor : spec.Radius * spec.MinimumRangeFactor;
         float high = longBand ? Math.Max(spec.Radius, spec.LongRangeRadius) : spec.Radius;
@@ -92,6 +104,19 @@ internal static class FragmentFieldTests
             float tolerance = Math.Max(0.0006f, rays * 0.15f);
             check(Math.Abs(analytic - rays) <= tolerance,
                 $"fragment share at {distance} cells: model {analytic:F5}, rays {rays:F5}");
+        }
+    }
+
+    private static void IsotropicMatchesRays()
+    {
+        var spec = Spec();
+        spec.Isotropic = true;
+        foreach (float distance in new[] { 1.5f, 3f, 6f, 10f })
+        {
+            var targets = new[] { new FragmentTarget { Distance = distance, Bearing = 200f, HalfWidth = 0.3f, Height = 1f } };
+            float analytic = FragmentFieldModel.HitProbabilities(spec, targets)[0];
+            float rays = Simulate(spec, targets, 600000, 41 + (int)distance)[0];
+            check(Math.Abs(analytic - rays) <= Math.Max(0.0004f, rays * 0.15f), $"isotropic share at {distance} cells: model {analytic:F5}, rays {rays:F5}");
         }
     }
 
