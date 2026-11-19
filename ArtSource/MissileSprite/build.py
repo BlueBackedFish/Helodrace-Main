@@ -153,7 +153,7 @@ cam.location=(0,cy,10);cam.rotation_euler=(0,0,0)  # looks down -Z, image up = +
 iso=m.camera(f'{PX} iso',-35,30,1.23*(nose-tail),(0,0,0))
 for name in style['palettes']:
     set_palette(name)
-    scene.cycles.samples=1;scene.render.filter_size=0.01;m.render(OUT/f'render_{name}.png',cam,sp['canvas'])  # exact palette like the crisp CAS sprites
+    scene.cycles.samples=1;scene.render.filter_size=0.01;m.render(OUT/f'render_{name}.png',cam,sp['canvas']*sp.get('supersample',1))  # exact palette at supersample x canvas; sprite.py averages it down
     scene.cycles.samples=16;scene.render.filter_size=1.5;m.render(OUT/f'iso_{name}.png',iso,1024)
 set_palette(style['default_palette']);scene.camera=cam
 m.save(OUT/f'{PX.lower()}.blend')

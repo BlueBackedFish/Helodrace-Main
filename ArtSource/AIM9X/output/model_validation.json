@@ -64,8 +64,8 @@
   "AIM9X radome"
  ],
  "palettes": [
-  "fde",
-  "grey"
+  "grey",
+  "fde"
  ],
  "lighting": "Constant emission only",
  "in_game_tested": false

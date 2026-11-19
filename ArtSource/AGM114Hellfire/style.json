@@ -76,7 +76,9 @@
       278
     ],
     "basis": "HD_Maverick_proj.png: body from y 16 to the flame top at y 286 (512 canvas, nose up), 3 px black outline; the exhaust flame (y 286-508, x 236-275) is the stamp shared by the Maverick / AGR-20A / Hydra 70 sprites",
-    "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png"
+    "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
+    "supersample": 4,
+    "supersample_basis": "User request 2026-11-19: anti-alias the fins (and every edge): render and outline at 4x, box-average down to the canvas"
   },
   "default_palette": "fde",
   "palettes": {

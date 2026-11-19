@@ -18,15 +18,15 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
   - `texture_roles`: 면 텍스처 색(가운데 + 변 중점의 중앙값) 조건 → 역할. `min`/`max`(RGB), `min_r_minus_b`, `min_r_minus_g`, `min_lum`/`max_lum`, `max_chroma`
   - `band_rules`: 텍스처 띠(탄두 노랑, 모터 갈색)를 고리로 잘라 넣는다. 외피 삼각형마다 40단 무게중심 격자로 색 지점을 찾고, Y 방향으로 `merge_gap_m` 안에서 이어 붙인 뭉치 중 가장 진한 뭉치의 `min_cluster_fraction` 이상이고 `min_length_m` 이상인 것만 남겨 이등분 평면으로 자른다. 외피 = `materials`, 축에서 `skin_min_radius` 이상, `radial_normal_min`(있으면) 이상 바깥을 향한 면(날개 제외)
   - `facing_bands`: 나머지 면은 위에서 본 법선 z로 `body_1..4`(가운데 밝게)
-  - `sprite`: 512 캔버스, 기수 y 16, 꼬리 y 286, 외곽선 3px, 매버릭 불꽃(`flame_source`, `flame_x`)
-  - `palettes`, `default_palette`: 역할 → 색. 미사일 기본은 `fde`(`ArtSource/MissileFDE`로 고친 FDE 4단)
+  - `sprite`: 512 캔버스, 기수 y 16, 꼬리 y 286, 외곽선 3px, 매버릭 불꽃(`flame_source`, `flame_x`). `supersample` 4: 정확한 색으로 4배 크기에 렌더하고 외곽선도 4배 크기에서 키운 뒤 4×4 평균으로 줄인다(날개 대각선·외곽선 안티앨리어싱, 2026-11-19 사용자 요청). 비교: `review_aa.png`(왼쪽 이전, 오른쪽 현재, 5배 확대)
+  - `palettes`, `default_palette`: 역할 → 색. 헬파이어는 `fde`(`ArtSource/MissileFDE`로 고친 FDE 4단), AIM-9X·AIM-120C는 실기 밝은 회색 `grey`(2026-11-19 사용자 결정)
 
 ## 만든 미사일
 
 | 폴더 | 원본 | 길이 | 띠 | 프리셋 |
 |---|---|---|---|---|
 | `AGM114Hellfire` | GLB (Sketchfab) | 1.63 m | 노랑 3 | fde, black |
-| `AIM9X` | us-weapon-pack FBX의 `us_aim-9x` + 유리 | 3.01 m | 노랑 1 | fde, grey |
-| `AIM120C` | War Thunder AIM-120C-5 OBJ | 3.66 m | 노랑 1, 모터 갈색 2 | fde, grey |
+| `AIM9X` | us-weapon-pack FBX의 `us_aim-9x` + 유리 | 3.01 m | 노랑 1 | grey (기본), fde |
+| `AIM120C` | War Thunder AIM-120C-5 OBJ | 3.66 m | 노랑 1, 모터 갈색 2 | grey (기본), fde |
 
 비교: `review_aam.png`(왼쪽부터 매버릭, AGR-20A, 헬파이어, AIM-9X fde, AIM-120C fde, AIM-9X grey, AIM-120C grey). 게임에는 넣지 않았다(Textures 복사·Def 연결 없음).

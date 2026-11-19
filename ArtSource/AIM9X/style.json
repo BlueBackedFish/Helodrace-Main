@@ -79,23 +79,12 @@
       278
     ],
     "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
-    "basis": "Same layout as the CAS missiles and the Hellfire (ArtSource/AGM114Hellfire)"
+    "basis": "Same layout as the CAS missiles and the Hellfire (ArtSource/AGM114Hellfire)",
+    "supersample": 4,
+    "supersample_basis": "User request 2026-11-19: anti-alias the fins (and every edge): render and outline at 4x, box-average down to the canvas"
   },
-  "default_palette": "fde",
+  "default_palette": "grey",
   "palettes": {
-    "fde": {
-      "basis": "Missile FDE (user 2026-11-19): body steps of the corrected CAS FDE (ArtSource/MissileFDE), same as the Hellfire",
-      "body_1": "#867159",
-      "body_2": "#7c6852",
-      "body_3": "#73624d",
-      "body_4": "#6a5a48",
-      "band": "#c9a227",
-      "band_motor": "#7a4f2a",
-      "metal": "#5e5e5e",
-      "dark": "#2e2e2e",
-      "dome": "#1c1c1c",
-      "radome": "#a3a3a3"
-    },
     "grey": {
       "basis": "Real light grey AAM body, same step gaps",
       "body_1": "#b4b8bb",
@@ -108,7 +97,21 @@
       "dark": "#2e2e2e",
       "dome": "#1c1c1c",
       "radome": "#a3a3a3"
+    },
+    "fde": {
+      "basis": "Missile FDE (user 2026-11-19): body steps of the corrected CAS FDE (ArtSource/MissileFDE), same as the Hellfire",
+      "body_1": "#867159",
+      "body_2": "#7c6852",
+      "body_3": "#73624d",
+      "body_4": "#6a5a48",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c",
+      "radome": "#a3a3a3"
     }
   },
-  "band_rules_note": "No motor band: the texture brown hits fall on single edge loops and on the tail end ring (y -1.50), not on a band"
+  "band_rules_note": "No motor band: the texture brown hits fall on single edge loops and on the tail end ring (y -1.50), not on a band",
+  "default_palette_basis": "User decision 2026-11-19: AIM-9X and AIM-120C use the real light grey; the Hellfire stays FDE"
 }
