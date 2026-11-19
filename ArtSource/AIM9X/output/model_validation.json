@@ -2,11 +2,12 @@
  "parts": {
   "Missile": {
    "source_faces": 1299,
-   "faces": 478,
+   "faces": 504,
    "roles": [
     "band",
     "body_1",
     "dark",
+    "fin",
     "metal"
    ]
   },
@@ -58,7 +59,8 @@
   "AIM9X metal",
   "AIM9X dark",
   "AIM9X dome",
-  "AIM9X radome"
+  "AIM9X radome",
+  "AIM9X fin"
  ],
  "palettes": [
   "grey",

@@ -2,12 +2,13 @@
  "parts": {
   "Missile": {
    "source_faces": 8798,
-   "faces": 3362,
+   "faces": 3446,
    "roles": [
     "band",
     "band_motor",
     "body_1",
-    "dark"
+    "dark",
+    "fin"
    ]
   }
  },
@@ -78,7 +79,8 @@
   "AIM120C metal",
   "AIM120C dark",
   "AIM120C dome",
-  "AIM120C radome"
+  "AIM120C radome",
+  "AIM120C fin"
  ],
  "palettes": [
   "grey",

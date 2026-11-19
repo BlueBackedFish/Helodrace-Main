@@ -97,7 +97,9 @@
       "metal": "#5e5e5e",
       "dark": "#2e2e2e",
       "dome": "#1c1c1c",
-      "radome": "#a3a3a3"
+      "radome": "#a3a3a3",
+      "fin": "#8f9295",
+      "fin_basis": "fin clearly darker than the body (grey: lum ~146 vs 183; fde: body_4 tone)"
     },
     "fde": {
       "basis": "Missile FDE (user 2026-11-19): body steps of the corrected CAS FDE (ArtSource/MissileFDE), same as the Hellfire",
@@ -110,9 +112,21 @@
       "metal": "#5e5e5e",
       "dark": "#2e2e2e",
       "dome": "#1c1c1c",
-      "radome": "#a3a3a3"
+      "radome": "#a3a3a3",
+      "fin": "#6a5a48",
+      "fin_basis": "fin clearly darker than the body (grey: lum ~146 vs 183; fde: body_4 tone)"
     }
   },
   "band_rules_note": "No motor band: the texture brown hits fall on single edge loops and on the tail end ring (y -1.50), not on a band",
-  "default_palette_basis": "User decision 2026-11-19: AIM-9X and AIM-120C use the real light grey; the Hellfire stays FDE"
+  "default_palette_basis": "User decision 2026-11-19: AIM-9X and AIM-120C use the real light grey; the Hellfire stays FDE",
+  "fin_role": {
+    "role": "fin",
+    "parts": [
+      "Missile"
+    ],
+    "min_radius": 0.075,
+    "max_radial_normal": 0.5,
+    "max_axial_normal": 0.8,
+    "basis": "User request 2026-11-19: wings and body told apart. Fin faces: centre 0.075 m or more from the axis (body radius ~0.0635 m), or facing sideways"
+  }
 }

@@ -15,7 +15,8 @@ Steps:
      set) with a fine barycentric grid and cuts them in as rings (bisect planes) -> its role
   4. roles: material_roles by source material, then texture_roles by the face's texture colour (median of centre
      + midpoints), then rings, else body_1..body_4 by top-down facing (normal z, `facing_bands.nz`), or all body_1
-     when `facing_bands.single` is true
+     when `facing_bands.single` is true; `fin_role` first takes faces at least `min_radius` from the axis or facing
+     sideways (radial component <= max_radial_normal, axial <= max_axial_normal): wings / fins in their own colour
   5. planar dissolve inside each role, materials '<prefix> <role>' from the palette, exact-colour sprite render
      (nose at sprite.nose_px, tail at sprite.nozzle_px), 1024 iso review render, <prefix>.blend
 """
@@ -81,7 +82,7 @@ def colour_test(C,rule):
     if 'max_chroma' in rule:ok&=(C.max(1)-C.min(1))<=rule['max_chroma']
     return ok
 
-ROLES=[k for k in style['palettes'][style['default_palette']] if k!='basis']
+ROLES=[k for k in style['palettes'][style['default_palette']] if not k.endswith('basis')]
 mats={r:m.material(f'{PX} {r}',(128,128,128)) for r in ROLES};objects={}
 for part,names in style['parts'].items():
     free=[o for o in bpy.data.objects if o.type=='MESH' and o not in objects.values()]  # joins remove objects: look up fresh
@@ -127,6 +128,10 @@ for part,names in style['parts'].items():
         if r is None:
             for rl,a,b,rule in rings:
                 if a-1e-5<=c.y<=b+1e-5 and skin(f,rule):r=rl;break
+        fr=style.get('fin_role')
+        if r is None and fr and (not fr.get('parts') or part in fr['parts']):  # wings / fins: outside the body, or facing sideways (not radial, not axial)
+            rad=math.hypot(c.x,c.z);radial=abs(f.normal.x*c.x/rad+f.normal.z*c.z/rad) if rad>0 else 0
+            if rad>=fr['min_radius'] or (radial<=fr['max_radial_normal'] and abs(f.normal.y)<=fr['max_axial_normal']):r=fr['role']
         if r is None and style['facing_bands'].get('single'):r='body_1'  # one body colour, no facing steps
         if r is None:nz=f.normal.z;r='body_1' if nz>t_[0] else 'body_2' if nz>t_[1] else 'body_3' if nz>t_[2] else 'body_4'
         role.append(r)
