@@ -5,7 +5,8 @@ For each palette: <dir>/output/render_<palette>.png (build.py, exact-colour top-
 the 512 canvas, nose up, nose at y 16, tail at y 286) + 3 px black outline (grown at the supersampled size) -> box-
 averaged down to the canvas (anti-aliased edges, user request 2026-11-19), drawn over the shared exhaust flame stamp
 taken from the Maverick sprite (its flame-coloured pixels from y 286 down) like the references.
-Writes output/HD_<prefix>_proj_<palette>.png and output/review_sprite.png (references beside the new sprites, 2x).
+Writes output/HD_<prefix>_proj_<palette>.png (motor burning), output/HD_<prefix>_proj_<palette>_off.png (motor off, same
+missile without the flame, user request 2026-11-19) and output/review_sprite.png (references beside the new sprites, 2x).
 """
 from pathlib import Path
 import json,sys
@@ -27,6 +28,8 @@ for name in style['palettes']:
     a=Alo+F[...,3]*(1-Alo);rgb=(Clo/255*Alo[...,None]+F[...,:3]*F[...,3:4]*(1-Alo[...,None]))/np.maximum(a,1e-6)[...,None]
     img=np.dstack([np.clip(rgb*255+0.5,0,255),np.clip(a*255+0.5,0,255)]).astype(np.uint8);img[a<=0]=0;body=Alo>=0.5
     Image.fromarray(img).save(OUT/f'HD_{PX}_proj_{name}.png');outs.append(img)
+    off=np.dstack([np.clip(Clo+0.5,0,255),np.clip(Alo*255+0.5,0,255)]).astype(np.uint8);off[Alo<=0]=0  # motor off: same missile, no flame
+    Image.fromarray(off).save(OUT/f'HD_{PX}_proj_{name}_off.png')
     ys,xs=np.nonzero(body);print('SPRITE',name,'body y',ys.min(),ys.max(),'x',xs.min(),xs.max())
 refs=[np.array(Image.open(REPO/f'Textures/Effects/CAS/Bombs/{n}.png').convert('RGBA')) for n in ('HD_Maverick_proj','HD_AGR20A_proj','HD_Hydra70_proj')]
 tiles=[]

@@ -32,6 +32,8 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
 | `FIM92Stinger` | FBX (발사 사출 모터 `_SRB`는 비행 중 떨어져 뺌), 텍스처 연결 없음 → `source.json` `textures` | 1.44 m | 갈색 1 | fde (기본), olive |
 | `FGM148Javelin` | 저폴리 OBJ, 텍스처 없음(재질 단색 4개 → `material_roles`) | 1.14 m | 재질 갈색 띠 | fde (기본), olive |
 
-모은 결과: `python ArtSource/MissileSprite/collect.py`가 `.texture/MissileSprites/`에 기본 프리셋 스프라이트 `HD_<prefix>_proj.png`, 모든 프리셋 `presets/`, 등각 미리보기 `preview/`, 비교판 `sheet.png`, `README.txt`를 모은다(2026-11-19 사용자 요청).
+엔진 꺼짐: `sprite.py`가 같은 미사일에서 불꽃만 뺀 `HD_<prefix>_proj_<프리셋>_off.png`도 만든다(2026-11-19 사용자 요청).
+
+모은 결과: `python ArtSource/MissileSprite/collect.py`가 `.texture/MissileSprites/`에 기본 프리셋 스프라이트 `HD_<prefix>_proj.png`(불꽃)·`HD_<prefix>_proj_off.png`(엔진 꺼짐), 모든 프리셋 `presets/`, 등각 미리보기 `preview/`, 비교판 `sheet.png`, `README.txt`를 모은다(2026-11-19 사용자 요청).
 
 비교: `review_stinger_javelin.png`(왼쪽부터 매버릭, 헬파이어, AIM-9X, 스팅어 fde, 재블린 fde, 스팅어 olive, 재블린 olive), `review_aam.png`(왼쪽부터 매버릭, AGR-20A, 헬파이어, AIM-9X fde, AIM-120C fde, AIM-9X grey, AIM-120C grey). 게임에는 넣지 않았다(Textures 복사·Def 연결 없음).
