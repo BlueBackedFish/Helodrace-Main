@@ -39,7 +39,7 @@
   "vent": "#353535"
  },
  "pivots": {
-  "MQ1 Propeller": {
+  "Propeller": {
    "point": [
     -0.0035,
     4.2805,
@@ -51,7 +51,7 @@
     0
    ]
   },
-  "MQ1 Sensor turret": {
+  "Sensor turret": {
    "point": [
     0.0012,
     -2.5573,

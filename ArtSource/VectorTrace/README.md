@@ -179,6 +179,14 @@ UH-60M 형상은 그대로 두고 MH-60M DAP 모델에서 공중급유 프로브
 
 **4방향**: 동(우현, 방위 0°), 서(좌현, 180°), 북(기수 위, 뒤에서 봄, −90°), 남(기수 아래, 앞에서 봄, 90°). 모두 고도 54°, 같은 배율이다. 북·남 카메라 중심은 동쪽 카메라 시선이 중심선(x = 0)과 만나는 점 (0, −0.651, 1.121)이다. 면 색은 카메라와 무관하고 데칼 절단도 같아서 네 방향이 같은 `decals.json`을 쓴다. 검수 이미지: `analysis/uh60m/mod_four_directions.png`(행: 동·서·북·남, 열: 몸체만, M230 + 스팅어, 하이드라 M261 + M260).
 
+### 역할 머티리얼과 팔레트 (`role_materials.py`, `role_palette.py`, `role_previews.py`, 2026-11-19)
+
+공통색이 정해지지 않은 기체(MQ-1, RQ-11)는 `paint_model.py`의 색 이름 머티리얼을 역할 이름 `<접두어> <역할>`로 바꿔 색을 프리셋으로 바꿀 수 있게 한다. 기체 폴더의 `vt_vehicle.json`(접두어, job, 임시 폴더, 결과 .blend, 피벗, 기본 프리셋)을 읽는다.
+
+- 역할: `paint_01`…`paint_19`(TAN 19단, 어두움 → 밝음), VectorTrace 고정 회색(`glass`, `decal_grey`, `decal_light`, `light_grey`, `vent`, `grille`, `slat`, `grey_NN`), job `object_colours` 사다리 색(`<오브젝트>[_n]`). 장비 사다리 색이 고정 회색과 값이 같으면 머티리얼을 공유한다.
+- 기체 폴더 `palettes.json`을 다시 만든다: `bluegrey`(채도 거의 없는 밝은 청회색, 도장 단계 명도 +`bluegrey_lift`, R −5 / B +6, 사용자 결정 2026-11-19), `tan`(칠한 그대로), `grey`(같은 명도의 무채색), `debug`(할당 확인). 프리셋 사이에서는 `paint_*`만 바뀐다.
+- `role_previews.py`: 프리셋마다 job 시점 / 상면 / 앞·뒤 등각 미리보기와 2×2 비교판.
+
 ### 2D 경로 (`trace.py`)
 
 - 픽셀을 꺾임 ≥ `crease_deg`, 알베도 차 > `texture_step`에서 자르고, `min_area_px`·`min_width_px` 미만 영역은 이웃에 합친다.

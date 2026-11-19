@@ -42,36 +42,35 @@
 - **지붕 높이 고정**: `roof_m` 1.679. 날개·파일런을 따로 떼자 80% 분위 지붕이 1.275 m로 내려가 동체 전체가 밝아졌다. 요청은 날개만 바꾸는 것이라 하나로 된 기체에서 잰 값으로 고정했다.
 - 헬파이어는 `layers.hellfire`로 `paint.png`에서 빼고 `layer_hellfire.png`로 따로 렌더한다(MH-60M 무장과 같음).
 
-## 4. 머티리얼 (공통색 미정, 2026-11-18) — `materials.py`
+## 4. 머티리얼과 색
 
-`paint_model.py`의 색 이름 머티리얼(`PAINT #827262`)을 역할 이름 `MQ1 <역할>`로 바꿨다.
+`paint_model.py`의 색 이름 머티리얼(`PAINT #827262`)을 VectorTrace 공용 `role_materials.py`가 역할 이름 `MQ1 <역할>`로 바꾼다(설정 `vt_vehicle.json`).
 
 | 역할 | 뜻 |
 |---|---|
-| `paint_02`…`paint_17` | 기체 도장. VectorTrace TAN 19단 중 몇 번째인지(어두움 → 밝음). 공통색은 이 묶음만 바꾸면 된다 |
+| `paint_02`…`paint_17` | 기체 도장. VectorTrace TAN 19단 중 몇 번째인지(어두움 → 밝음). 프리셋은 이 묶음만 바꾼다 |
 | `glass`, `decal_grey`, `vent`, `grille`, `light_grey`, `grey_NN` | VectorTrace 고정 회색(데칼·유리). 센서 볼·착륙장치 색도 같은 값이라 같은 머티리얼을 공유한다 |
 | `propeller_1`, `hellfire_1..3`, `pylons` | 장비 사다리 색 |
 
-`palettes.json` 프리셋: `tan`(VectorTrace가 칠한 그대로, 기본) / `grey`(도장 단계의 명도는 유지, 색조만 없앰) / `debug`(도장 단계를 색상 띠로, 할당 확인용).
+**기본 색 = `bluegrey`** (2026-11-19 사용자 결정: 채도 거의 없는 밝은 청회색). 도장 단계마다 TAN 명도 +55, R −5 / B +6. 날개 `#a3a9ae`, 동체 윗면 `#a6acb1`. 단계 사이 명도 차이(날개가 한 단계 어두움)는 그대로다. 다른 프리셋: `tan`(VectorTrace가 칠한 그대로), `grey`, `debug`.
 
 ## 5. 재생성
 
 ```powershell
-$B='C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'; $O='C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/VectorTrace/mq1'; $J='ArtSource/VectorTrace/jobs/mq1.json'
+$B='C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'; $O='C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/VectorTrace/mq1'; $J='ArtSource/VectorTrace/jobs/mq1.json'; $V='C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/MQ1Predator'
 & $B -b --python-exit-code 1 --python ArtSource/MQ1Predator/prepare_blend.py -- "$O/MQ1.blend"
 & $B -b "$O/MQ1.blend" --python-exit-code 1 --python ArtSource/VectorTrace/render_passes.py -- $J "$O/passes" passes
 python ArtSource/VectorTrace/decals.py $J "$O/passes" "$O/decals.json"
 & $B -b "$O/MQ1.blend" --python-exit-code 1 --python ArtSource/VectorTrace/paint_model.py -- $J "$O/paint" "$O/decals.json"
-& $B -b "$O/paint/painted.blend" --python-exit-code 1 --python ArtSource/MQ1Predator/materials.py
-& $B -b ArtSource/MQ1Predator/output/mq1.blend --python-exit-code 1 --python ArtSource/MQ1Predator/render_previews.py
+& $B -b "$O/paint/painted.blend" --python-exit-code 1 --python ArtSource/VectorTrace/role_materials.py -- $V
+& $B -b ArtSource/MQ1Predator/output/mq1.blend --python-exit-code 1 --python ArtSource/VectorTrace/role_previews.py -- $V
 # 색만 바꾸기
-& $B -b ArtSource/MQ1Predator/output/mq1.blend --python ArtSource/MQ1Predator/apply_palette.py -- grey
+& $B -b ArtSource/MQ1Predator/output/mq1.blend --python ArtSource/VectorTrace/role_palette.py -- $V tan
 ```
 
 결과: `output/mq1.blend`(10,998면, 피벗 `CTRL_propeller`·`CTRL_sensor_turret`), `output/model_validation.json`, `output/sheet_<프리셋>.png`(54° 동 / 상면 / 앞 등각 / 뒤 등각). `paint.png`·`layer_hellfire.png`는 `.temp/VectorTrace/mq1/paint/`.
 
 ## 6. 남은 것
 
-- 공통색 확정 후 `palettes.json`에 프리셋을 추가하거나 `tan` 값을 바꾼다.
 - 손 트레이싱 정답이 없어 점수 없이 눈으로만 확인했다. 데칼은 대부분 배·날개 아래쪽이라 위에서는 거의 안 보인다.
 - 게임 스프라이트 방향(4방향 여부), 외곽선, 프로펠러 회전 프레임은 아직 정하지 않았다. 게임 내 확인은 하지 않았다.
