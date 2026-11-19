@@ -37,9 +37,9 @@
   <HD_M47Dragon_WireSevered>M47 &#46300;&#47000;&#44260; &#50976;&#46020;&#49440;&#51060; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_M47Dragon_WireSevered>
   <HD_M47Dragon_WireSnagged>M47 &#46300;&#47000;&#44260; &#50976;&#46020;&#49440;&#51060; {0}&#50640; &#44152;&#47140; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_M47Dragon_WireSnagged>
   <HD_FpvDrone_Launch_Label>발진</HD_FpvDrone_Launch_Label>
-  <HD_FpvDrone_Launch_Desc>FPV 드론을 띄웁니다. 칸을 고르면 그곳으로 가서 정지 비행하고, 사람이나 건물을 고르면 그대로 돌입해 부딪치는 순간 장약이 기폭합니다. 사거리: 44.9.</HD_FpvDrone_Launch_Desc>
+  <HD_FpvDrone_Launch_Desc>{0}칸 안으로 FPV 드론을 띄웁니다. 칸을 고르면 그곳으로 가서 정지 비행합니다. HEAT나 HE 모듈을 달았으면 사람이나 건물을 골라 돌입하고, 장전한 박격포탄 투하 모듈을 달았으면 골라서 포탄을 떨어뜨립니다.</HD_FpvDrone_Launch_Desc>
   <HD_FpvDrone_Strike_Label>돌입 공격</HD_FpvDrone_Strike_Label>
-  <HD_FpvDrone_Strike_Desc>FPV 드론을 표적으로 돌입시킵니다. 곧장 날아가 부딪치는 순간 장약이 기폭합니다.</HD_FpvDrone_Strike_Desc>
+  <HD_FpvDrone_Strike_Desc>FPV 드론을 표적으로 돌입시킵니다. 곧장 날아가 부딪치는 순간 {0} 장약이 기폭합니다.</HD_FpvDrone_Strike_Desc>
   <HD_FpvDrone_Move_Label>드론 이동</HD_FpvDrone_Move_Label>
   <HD_FpvDrone_Move_Desc>FPV 드론을 지정한 곳으로 보내 그 자리에서 정지 비행합니다.</HD_FpvDrone_Move_Desc>
   <HD_FpvDrone_Return_Label>드론 회수</HD_FpvDrone_Return_Label>
@@ -70,4 +70,28 @@
   <HD_Mq1_Return_Desc>MQ-1을 가장 가까운 지도 가장자리 너머 기지로 돌려보냅니다.</HD_Mq1_Return_Desc>
   <HD_Mq1_EnduranceOut>MQ-1 프레데터의 연료가 부족해 기지로 돌아갑니다.</HD_Mq1_EnduranceOut>
   <HD_Mq1_Returned>MQ-1 프레데터가 기지에 돌아왔습니다. {0} 후 다시 출격할 수 있습니다.</HD_Mq1_Returned>
+  <HD_FpvModule_None>모듈 없음</HD_FpvModule_None>
+  <HD_FpvModule_Heat>대전차고폭(HEAT)</HD_FpvModule_Heat>
+  <HD_FpvModule_He>고폭(HE)</HD_FpvModule_He>
+  <HD_FpvModule_MortarDrop>박격포탄 투하</HD_FpvModule_MortarDrop>
+  <HD_FpvModule_TargetAcquisition>표적 획득</HD_FpvModule_TargetAcquisition>
+  <HD_FpvModule_Change_Label>모듈: {0}</HD_FpvModule_Change_Label>
+  <HD_FpvModule_Change_Desc>{0}칸 안에 놓인 탑재 모듈을 달거나, 단 모듈을 뗍니다. 모듈에 따라 드론이 하는 일이 바뀝니다. HEAT는 돌입해 장갑을 뚫고, HE는 돌입해 넓게 폭발하며, 박격포탄 투하는 표적 위에서 박격포탄을 떨어뜨리고, 표적 획득은 땅을 살펴 그곳을 노린 포격이 덜 흩어지게 합니다.</HD_FpvModule_Change_Desc>
+  <HD_FpvModule_Option>{0} (근처 {1}개)</HD_FpvModule_Option>
+  <HD_FpvModule_Remove>모듈 떼기</HD_FpvModule_Remove>
+  <HD_FpvModule_NoneNearby>{1}칸 안에 {0} 모듈이 없습니다.</HD_FpvModule_NoneNearby>
+  <HD_FpvFiber_Fit_Label>광섬유 통 달기</HD_FpvFiber_Fit_Label>
+  <HD_FpvFiber_Remove_Label>광섬유 통 떼기</HD_FpvFiber_Remove_Label>
+  <HD_FpvFiber_Desc>{0}칸 안에 놓인 광섬유 통을 달거나 뗍니다. 광섬유로 조종하면 발진한 자리에서 {2}칸이 아니라 {1}칸까지 조종이 닿습니다. 광섬유는 비행할 때마다 다 풀려 소모됩니다.</HD_FpvFiber_Desc>
+  <HD_FpvFiber_None>{0}칸 안에 광섬유 통이 없습니다.</HD_FpvFiber_None>
+  <HD_FpvDrop_Load_Label>박격포탄 장전</HD_FpvDrop_Load_Label>
+  <HD_FpvDrop_Load_Desc>{0}칸 안에 놓인 같은 종류의 박격포탄을 투하 장치에 최대 {1}발까지 겁니다.</HD_FpvDrop_Load_Desc>
+  <HD_FpvDrop_NoRounds>{0}칸 안에 박격포탄이 없습니다.</HD_FpvDrop_NoRounds>
+  <HD_FpvDrop_Full>투하 장치가 가득 찼습니다.</HD_FpvDrop_Full>
+  <HD_FpvDrone_Drop_Label>박격포탄 투하 ({0})</HD_FpvDrone_Drop_Label>
+  <HD_FpvDrone_Drop_Desc>표적 위로 날아가 멈춘 뒤 박격포탄 한 발을 떨어뜨립니다.</HD_FpvDrone_Drop_Desc>
+  <HD_FpvDrone_NoRounds>남은 박격포탄이 없습니다.</HD_FpvDrone_NoRounds>
+  <HD_FpvDrone_Inspect_Module>모듈: {0}</HD_FpvDrone_Inspect_Module>
+  <HD_FpvDrone_Inspect_Rounds>박격포탄: {0}발 ({1})</HD_FpvDrone_Inspect_Rounds>
+  <HD_FpvDrone_Inspect_Fiber>광섬유 통 장착</HD_FpvDrone_Inspect_Fiber>
 </LanguageData>

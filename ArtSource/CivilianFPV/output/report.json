@@ -18,13 +18,13 @@
     "max": [
       0.5,
       0.5,
-      0.2759999930858612
+      0.3310000002384186
     ]
   },
   "forward": "-Y",
   "up": "+Z",
-  "mesh_objects": 76,
-  "faces": 4094,
+  "mesh_objects": 111,
+  "faces": 5542,
   "closed_nondegenerate_meshes": true,
   "rotor_frames_checked": 25,
   "rotors": [
@@ -149,10 +149,117 @@
       118,
       65,
       59
+    ],
+    "warhead_top": [
+      92,
+      98,
+      66
+    ],
+    "warhead_edge": [
+      66,
+      71,
+      47
+    ],
+    "frag_top": [
+      84,
+      90,
+      72
+    ],
+    "frag_edge": [
+      60,
+      65,
+      51
+    ],
+    "round_top": [
+      104,
+      108,
+      76
+    ],
+    "round_edge": [
+      74,
+      78,
+      54
+    ],
+    "fuze": [
+      150,
+      146,
+      128
+    ],
+    "gimbal_top": [
+      100,
+      103,
+      106
+    ],
+    "gimbal_edge": [
+      70,
+      73,
+      76
+    ],
+    "spool_top": [
+      168,
+      170,
+      166
+    ],
+    "spool_edge": [
+      128,
+      130,
+      126
+    ],
+    "spool_cap": [
+      70,
+      72,
+      74
     ]
   },
   "fixed_emission": true,
   "lights": 0,
+  "modules": {
+    "Module_HEAT": [
+      "HEAT_warhead_body",
+      "HEAT_ogive",
+      "HEAT_fuze_probe",
+      "HEAT_tail_ring",
+      "HEAT_strap",
+      "HEAT_strap.001"
+    ],
+    "Module_HE": [
+      "HE_charge",
+      "HE_band",
+      "HE_band.001",
+      "HE_band.002",
+      "HE_fuze",
+      "HE_saddle"
+    ],
+    "Module_MortarDrop": [
+      "Drop_release_bar",
+      "Drop_release_servo",
+      "Drop_round_L_clamp",
+      "Drop_round_L_body",
+      "Drop_round_L_nose",
+      "Drop_round_L_boom",
+      "Drop_round_L_fin_h",
+      "Drop_round_L_fin_v",
+      "Drop_round_R_clamp",
+      "Drop_round_R_body",
+      "Drop_round_R_nose",
+      "Drop_round_R_boom",
+      "Drop_round_R_fin_h",
+      "Drop_round_R_fin_v"
+    ],
+    "Module_TargetAcquisition": [
+      "Acq_arm",
+      "Acq_gimbal_ball",
+      "Acq_camera_lens",
+      "Acq_laser_lens"
+    ],
+    "Accessory_FiberSpool": [
+      "Spool_canister",
+      "Spool_front_cap",
+      "Spool_rear_cap",
+      "Spool_fiber_guide",
+      "Spool_saddle"
+    ]
+  },
   "flight_rotor_discs": {
     "collection": "Flight_rotor_discs",
     "hidden_in_review_renders": true,

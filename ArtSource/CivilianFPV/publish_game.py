@@ -65,36 +65,42 @@ def lens_x(pixels):
 
 
 report = {'outline_pixels': RADIUS, 'resolution': SIZE, 'textures': {}}
-for direction in ('north', 'south', 'east'):
-    ground = outline(load(f'ground_{direction}.png'))
-    body = outline(load(f'flight_body_{direction}.png'))
-    flight = over(load(f'flight_discs_{direction}.png'), body)
-    save(ground, f'HD_FPVDrone_{direction}.png')
-    save(flight, f'HD_FPVDrone_Flying_{direction}.png')
-    for name, pixels in (('ground', ground), ('flight', flight)):
-        assert pixels.shape[:2] == (SIZE, SIZE)
-        assert margin(pixels) >= RADIUS, (name, direction, margin(pixels))
-    report['textures'][direction] = {'ground_margin': margin(ground), 'flight_margin': margin(flight),
-                                     'lens_x': lens_x(load(f'flight_body_{direction}.png'))}
+for suffix in info['variants']:
+    for direction in ('north', 'south', 'east'):
+        ground = outline(load(f'ground{suffix}_{direction}.png'))
+        body = outline(load(f'flight_body{suffix}_{direction}.png'))
+        flight = over(load(f'flight_discs{suffix}_{direction}.png'), body)
+        save(ground, f'HD_FPVDrone{suffix}_{direction}.png')
+        save(flight, f'HD_FPVDrone_Flying{suffix}_{direction}.png')
+        for name, pixels in (('ground', ground), ('flight', flight)):
+            assert pixels.shape[:2] == (SIZE, SIZE)
+            assert margin(pixels) >= RADIUS, (name, suffix, direction, margin(pixels))
+        report['textures'][suffix + '_' + direction] = {'ground_margin': margin(ground), 'flight_margin': margin(flight),
+                                                        'lens_x': lens_x(load(f'flight_body{suffix}_{direction}.png'))}
+    shadow_alpha = load(f'flight_shadow_top{suffix}.png')[:, :, 3]
+    shadow = np.zeros((SIZE, SIZE, 4), np.float32)
+    shadow[:, :, 3] = shadow_alpha
+    save(shadow, f'HD_FPVDrone_Shadow{suffix}.png')
 
-# Nose direction check: the east sprite shows the lens right of centre, south shows it, north hides it.
-east_lens = report['textures']['east']['lens_x']
+for icon in info['icons']:
+    pixels = outline(load(f'icon_{icon}.png'))
+    assert margin(pixels) >= RADIUS, (icon, margin(pixels))
+    save(pixels, f'HD_FPVModule_{icon}.png')
+
+# Nose direction check on the bare drone: the east sprite shows the lens right of centre, south shows it.
+east_lens = report['textures']['_east']['lens_x']
 assert east_lens is not None and east_lens > SIZE / 2, east_lens
-assert report['textures']['south']['lens_x'] is not None
+assert report['textures']['_south']['lens_x'] is not None
+report['shadow'] = {'top_down': True, 'nose_up': True, 'per_variant': True}
 
-shadow_alpha = load('flight_shadow_top.png')[:, :, 3]
-shadow = np.zeros((SIZE, SIZE, 4), np.float32)
-shadow[:, :, 3] = shadow_alpha
-save(shadow, 'HD_FPVDrone_Shadow.png')
-report['shadow'] = {'top_down': True, 'nose_up': True, 'max_alpha': float(shadow_alpha.max())}
-
-# Review sheet at native size on a mid-grey ground: ground row, flight row, shadow.
-sheet = Image.new('RGBA', (SIZE * 4, SIZE * 2), (128, 132, 128, 255))
-for column, direction in enumerate(('north', 'south', 'east')):
-    for row, prefix in enumerate(('HD_FPVDrone_', 'HD_FPVDrone_Flying_')):
-        sheet.alpha_composite(Image.open(TEX / f'{prefix}{direction}.png'), (column * SIZE, row * SIZE))
-shadow_preview = Image.open(TEX / 'HD_FPVDrone_Shadow.png')
-sheet.alpha_composite(shadow_preview, (3 * SIZE, 0))
+# Review sheet at native size on a mid-grey ground: one row per variant (ground N/S/E, flight N/S/E, shadow).
+variants = info['variants']
+sheet = Image.new('RGBA', (SIZE * 7, SIZE * len(variants)), (128, 132, 128, 255))
+for row, suffix in enumerate(variants):
+    for column, direction in enumerate(('north', 'south', 'east')):
+        sheet.alpha_composite(Image.open(TEX / f'HD_FPVDrone{suffix}_{direction}.png'), (column * SIZE, row * SIZE))
+        sheet.alpha_composite(Image.open(TEX / f'HD_FPVDrone_Flying{suffix}_{direction}.png'), ((column + 3) * SIZE, row * SIZE))
+    sheet.alpha_composite(Image.open(TEX / f'HD_FPVDrone_Shadow{suffix}.png'), (6 * SIZE, row * SIZE))
 sheet.save(ROOT / 'output' / 'game_review.png')
 (ROOT / 'output' / 'game_validation.json').write_text(json.dumps({**info, **report, 'in_game_tested': False}, indent=2) + '\n', encoding='utf-8')
 print('FPV_GAME_PUBLISHED', json.dumps(report))

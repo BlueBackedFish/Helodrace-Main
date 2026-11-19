@@ -32,6 +32,12 @@ PALETTE = {
     'rubber': [29, 31, 33], 'lens': [39, 52, 58],
     'lens_inner': [19, 25, 29], 'lens_glint': [109, 128, 135],
     'plug': [160, 143, 87], 'wire_red': [118, 65, 59],
+    # Payload modules and the fiber-optic spool (hidden in the review renders; game variants show one at a time).
+    'warhead_top': [92, 98, 66], 'warhead_edge': [66, 71, 47],
+    'frag_top': [84, 90, 72], 'frag_edge': [60, 65, 51],
+    'round_top': [104, 108, 76], 'round_edge': [74, 78, 54],
+    'fuze': [150, 146, 128], 'gimbal_top': [100, 103, 106], 'gimbal_edge': [70, 73, 76],
+    'spool_top': [168, 170, 166], 'spool_edge': [128, 130, 126], 'spool_cap': [70, 72, 74],
 }
 M = {key: material(key, rgb) for key, rgb in PALETTE.items()}
 # Spinning-rotor discs for the in-flight sprite: fixed Emission mixed with transparency.
@@ -181,7 +187,104 @@ tube('Camera_optical_glass', (0, -.255, .132), (0, -.258, .132), .028, 'lens', '
 tube('Camera_inner_lens', (0, -.258, .132), (0, -.260, .132), .016, 'lens_inner', 'lens_inner')
 tube('Camera_fixed_glass_mark', (-.012, -.260, .146), (-.012, -.261, .146), .005, 'lens_glint')
 
-# Short rear video antenna and receiver: no weapon or payload mounting hardware.
+# Payload modules (one per game variant) and the fiber-optic spool accessory. Each is its own collection,
+# hidden in the review renders; render_game.py shows the one a variant needs.
+module_parts = {}
+
+
+def module_collection(name):
+    collection = bpy.data.collections.new(name)
+    scene.collection.children.link(collection)
+    module_parts[name] = []
+    return collection
+
+
+def to_module(collection, obj):
+    obj.parent = root
+    for c in list(obj.users_collection):
+        c.objects.unlink(obj)
+    collection.objects.link(obj)
+    obj.hide_render = True
+    module_parts[collection.name].append(obj.name)
+    return obj
+
+
+def cone(name, a, b, r1, r2, top, side=None, segments=24):
+    a, b = Vector(a), Vector(b)
+    v = b - a
+    bpy.ops.mesh.primitive_cone_add(vertices=segments, radius1=r1, radius2=r2, depth=v.length, location=(a + b) / 2)
+    obj = bpy.context.object
+    obj.name = name
+    obj.rotation_euler = v.to_track_quat('Z', 'Y').to_euler()
+    obj.data.materials.append(M[top])
+    if side:
+        obj.data.materials.append(M[side])
+        for face in obj.data.polygons:
+            face.material_index = 0 if abs(face.normal.z) > .8 else 1
+    return obj
+
+
+def part(collection, obj):
+    return to_module(collection, obj)
+
+
+# HEAT: an anti-tank rocket warhead slung under the frame, nose well ahead of the frame so it reads from above.
+heat = module_collection('Module_HEAT')
+part(heat, tube('HEAT_warhead_body', (0, .05, .046), (0, -.20, .046), .045, 'warhead_edge', 'warhead_top'))
+part(heat, cone('HEAT_ogive', (0, -.20, .046), (0, -.34, .046), .045, .014, 'warhead_top', 'warhead_edge'))
+part(heat, tube('HEAT_fuze_probe', (0, -.34, .046), (0, -.40, .046), .011, 'fuze', 'fuze', 12))
+part(heat, tube('HEAT_tail_ring', (0, .05, .046), (0, .07, .046), .034, 'warhead_edge', 'warhead_top', 16))
+for y in (.02, -.10):
+    part(heat, block('HEAT_strap', (0, y, .052), (.100, .016, .070), 'rubber', 'rubber', .002))
+
+# HE: a banded cylindrical fragmentation charge strapped across the top of the battery, fuze facing forward.
+he = module_collection('Module_HE')
+part(he, tube('HE_charge', (-.11, .02, .272), (.11, .02, .272), .048, 'frag_edge', 'frag_top'))
+for x in (-.07, 0, .07):
+    part(he, tube('HE_band', (x - .006, .02, .272), (x + .006, .02, .272), .051, 'rubber', 'rubber'))
+part(he, tube('HE_fuze', (0, -.026, .272), (0, -.058, .272), .014, 'fuze', 'fuze', 12))
+part(he, block('HE_saddle', (0, .02, .226), (.070, .060, .012), 'rubber', 'rubber', .002))
+
+# Mortar drop: a servo release bar under the frame holding two small finned mortar rounds outboard of the
+# plates (clear of the rotor discs), nose forward, where they show from above.
+drop = module_collection('Module_MortarDrop')
+part(drop, block('Drop_release_bar', (0, 0, .050), (.36, .040, .016), 'polymer_top', 'polymer_edge', .002))
+part(drop, block('Drop_release_servo', (0, 0, .040), (.050, .060, .022), 'polymer_top', 'polymer_edge', .002))
+for side, x in (('L', -.16), ('R', .16)):
+    round_parts = [
+        block(f'Drop_round_{side}_clamp', (x, 0, .050), (.034, .046, .024), 'motor_side', 'carbon_edge', .002),
+        tube(f'Drop_round_{side}_body', (x, .05, .032), (x, -.05, .032), .029, 'round_edge', 'round_top'),
+        cone(f'Drop_round_{side}_nose', (x, -.05, .032), (x, -.10, .032), .029, .009, 'round_top', 'round_edge'),
+        tube(f'Drop_round_{side}_boom', (x, .05, .032), (x, .10, .032), .011, 'round_edge', 'round_top', 12),
+        block(f'Drop_round_{side}_fin_h', (x, .09, .032), (.056, .022, .004), 'round_top', 'round_edge', .001),
+        block(f'Drop_round_{side}_fin_v', (x, .09, .032), (.004, .022, .056), 'round_top', 'round_edge', .001),
+    ]
+    for obj in round_parts:
+        part(drop, obj)
+
+# Target acquisition: a stabilized camera / laser rangefinder ball on an arm ahead of the nose.
+acq = module_collection('Module_TargetAcquisition')
+part(acq, block('Acq_arm', (0, -.215, .085), (.034, .070, .016), 'polymer_top', 'polymer_edge', .002))
+bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.052, location=(0, -.265, .060))
+ball = bpy.context.object
+ball.name = 'Acq_gimbal_ball'
+ball.data.materials.append(M['gimbal_top'])
+ball.data.materials.append(M['gimbal_edge'])
+for face in ball.data.polygons:
+    face.material_index = 0 if face.normal.z > .35 else 1
+part(acq, ball)
+part(acq, tube('Acq_camera_lens', (-.018, -.306, .060), (-.018, -.320, .060), .016, 'lens', 'lens_inner', 16))
+part(acq, tube('Acq_laser_lens', (.020, -.303, .060), (.020, -.317, .060), .010, 'lens_inner', 'lens_glint', 12))
+
+# Fiber-optic spool: a canister on top of the battery with the fiber leaving through a rear guide tube.
+spool = module_collection('Accessory_FiberSpool')
+part(spool, tube('Spool_canister', (0, .03, .276), (0, .15, .276), .052, 'spool_edge', 'spool_top'))
+part(spool, tube('Spool_front_cap', (0, .022, .276), (0, .03, .276), .055, 'spool_cap', 'spool_cap'))
+part(spool, tube('Spool_rear_cap', (0, .15, .276), (0, .158, .276), .055, 'spool_cap', 'spool_cap'))
+part(spool, tube('Spool_fiber_guide', (0, .158, .262), (0, .205, .262), .008, 'spool_cap', 'spool_cap', 12))
+part(spool, block('Spool_saddle', (0, .09, .228), (.060, .090, .012), 'rubber', 'rubber', .002))
+
+# Short rear video antenna and receiver.
 block('Video_transmitter', (0, .175, .109), (.083, .070, .035), 'deck_top', 'deck_edge')
 tube('Antenna_stem', (0, .190, .124), (0, .250, .258), .009, 'rubber', segments=12)
 tube('Antenna_cap', (0, .250, .247), (0, .250, .276), .026, 'polymer_edge', 'polymer_top', 16)
@@ -254,6 +357,7 @@ report = {
     'rotors': [{'name': r.name, 'pivot': list(r.location), 'radius': .205,
                 'spin_direction': r['spin_direction']} for r in rotors],
     'palette_srgb': PALETTE, 'fixed_emission': True, 'lights': 0,
+    'modules': module_parts,
     'flight_rotor_discs': {'collection': 'Flight_rotor_discs', 'hidden_in_review_renders': True,
                            'radius': .205, 'srgb_alpha': DISC_PALETTE},
     'camera': {'orthographic_scale': 1.28, 'target': [0, 0, .11], 'views': views},

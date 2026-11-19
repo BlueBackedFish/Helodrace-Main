@@ -7,8 +7,9 @@
   <ThingDef ParentName="BuildingBase">
     <defName>HD_FPVDrone</defName>
     <label>FPV drone</label>
-    <description>A small four-rotor drone with a forward camera and a video transmitter, flown from a head-mounted display. A shaped charge is strapped under its frame.</description>
+    <description>A small four-rotor drone with a forward camera and a video transmitter, flown from a head-mounted display. Its frame takes one strap-on payload module and a fiber-optic spool.</description>
     <thingClass>Helodrace.Building_FpvDrone</thingClass>
+    <drawerType>RealtimeOnly</drawerType>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories><li>BuildingsSecurity</li></thingCategories>
     <designationCategory>Security</designationCategory>
@@ -42,6 +43,7 @@
     <comps>
       <li Class="CompProperties_Forbiddable"/>
     </comps>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_FPVDrone</helpKey></li></modExtensions>
   </ThingDef>
 
   <ThingDef>
@@ -57,8 +59,219 @@
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVDrone_Flying</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Transparent</shaderType>
       <drawSize>(1.5,1.5)</drawSize>
     </graphicData>
+  </ThingDef>
+
+  <!-- FPV payload modules and the fiber-optic spool, fitted from the drone's commands (Building_FpvDrone). -->
+  <ThingCategoryDef>
+    <defName>HD_FPVModules</defName>
+    <label>FPV drone modules</label>
+    <parent>Manufactured</parent>
+  </ThingCategoryDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FPVModule_HEAT</defName>
+    <label>FPV HEAT module</label>
+    <description>An anti-tank rocket warhead with a nose fuze probe and two straps for slinging it under a small drone, nose forward.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVModule_HEAT</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.85,0.85)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>90</MarketValue>
+      <Mass>1.4</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>2500</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>HD_FPVModules</li>
+    </thingCategories>
+    <costList>
+      <Steel>4</Steel>
+      <HD_TNT>4</HD_TNT>
+      <HD_BasicElectricalComponents>1</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FPVModule_HE</defName>
+    <label>FPV HE module</label>
+    <description>A banded cylindrical fragmentation charge with a fuze, on a rubber saddle that straps across a small drone's battery.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVModule_HE</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.85,0.85)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>95</MarketValue>
+      <Mass>1.6</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>2500</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>HD_FPVModules</li>
+    </thingCategories>
+    <costList>
+      <Steel>6</Steel>
+      <HD_TNT>5</HD_TNT>
+      <HD_BasicElectricalComponents>1</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FPVModule_MortarDrop</defName>
+    <label>FPV mortar drop module</label>
+    <description>A servo release bar for a small drone that holds two small finned mortar rounds outboard of its frame and lets them go one at a time.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVModule_MortarDrop</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.85,0.85)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>80</MarketValue>
+      <Mass>0.6</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>2500</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>HD_FPVModules</li>
+    </thingCategories>
+    <costList>
+      <Steel>3</Steel>
+      <HD_ElectronicComponent>1</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>2</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FPVModule_TargetAcquisition</defName>
+    <label>FPV target acquisition module</label>
+    <description>A stabilized ball with a camera and a laser rangefinder on an arm that holds it ahead of a small drone's nose.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVModule_TargetAcquisition</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.85,0.85)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>160</MarketValue>
+      <Mass>0.5</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>2500</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>HD_FPVModules</li>
+    </thingCategories>
+    <costList>
+      <Steel>2</Steel>
+      <HD_ElectronicComponent>4</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>2</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_FPVFiberSpool</defName>
+    <label>FPV fiber-optic spool</label>
+    <description>A canister wound with fine optical fiber that pays out behind a small drone, carrying its control and video signal. The fiber cannot be wound back once flown.</description>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_FPVModule_FiberSpool</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.85,0.85)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>60</MarketValue>
+      <Mass>0.8</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+      <WorkToMake>2500</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>HD_FPVModules</li>
+    </thingCategories>
+    <costList>
+      <Steel>2</Steel>
+      <HD_ElectronicComponent>1</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>1</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <!-- A mortar round released from an FPV drone's drop module (FpvDroppedRound). -->
+  <ThingDef>
+    <defName>HD_FPVDroppedRound</defName>
+    <label>falling mortar round</label>
+    <thingClass>Helodrace.FpvDroppedRound</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>Projectile</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
   </ThingDef>
 
   <!-- RQ-11 Raven: ground case launched and flown from a military tablet (CompRavenTablet). Top-down sprites from

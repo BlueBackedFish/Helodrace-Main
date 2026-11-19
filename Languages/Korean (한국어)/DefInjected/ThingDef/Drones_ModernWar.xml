@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_FPVDrone.label>FPV 드론</HD_FPVDrone.label>
-  <HD_FPVDrone.description>전방 카메라와 영상 송신기를 단 소형 4로터 드론입니다. 머리에 쓰는 영상 표시기를 보며 조종합니다. 기체 아래에 성형작약이 묶여 있습니다.</HD_FPVDrone.description>
+  <HD_FPVDrone.description>전방 카메라와 영상 송신기를 단 소형 4로터 드론입니다. 머리에 쓰는 영상 표시기를 보며 조종합니다. 기체에 끈으로 묶는 탑재 모듈 하나와 광섬유 통을 달 수 있습니다.</HD_FPVDrone.description>
   <HD_FPVDrone_Flying.label>FPV 드론</HD_FPVDrone_Flying.label>
   <HD_RQ11.label>RQ-11 레이븐</HD_RQ11.label>
   <HD_RQ11.description>뒤쪽 추진 프로펠러와 기수 아래 짐벌 카메라를 단 손으로 던져 띄우는 소형 정찰기입니다. 지상 장비와 함께 포장되어 있습니다.</HD_RQ11.description>
   <HD_RQ11_Flying.label>RQ-11 레이븐</HD_RQ11_Flying.label>
   <HD_MQ1_Flying.label>MQ-1 프레데터</HD_MQ1_Flying.label>
+  <HD_FPVModule_HEAT.label>FPV HEAT 모듈</HD_FPVModule_HEAT.label>
+  <HD_FPVModule_HEAT.description>기수 신관 탐침과 끈 두 줄을 단 대전차 로켓 탄두입니다. 소형 드론 아래에 기수를 앞으로 하여 매답니다.</HD_FPVModule_HEAT.description>
+  <HD_FPVModule_HE.label>FPV HE 모듈</HD_FPVModule_HE.label>
+  <HD_FPVModule_HE.description>띠를 두른 원통형 파편 장약과 신관을 고무 받침에 얹은 것입니다. 소형 드론의 배터리 위에 가로로 묶습니다.</HD_FPVModule_HE.description>
+  <HD_FPVModule_MortarDrop.label>FPV 박격포탄 투하 모듈</HD_FPVModule_MortarDrop.label>
+  <HD_FPVModule_MortarDrop.description>소형 드론 기체 바깥쪽에 날개 달린 작은 박격포탄 두 발을 걸어 두었다가 한 발씩 놓는 서보 투하 막대입니다.</HD_FPVModule_MortarDrop.description>
+  <HD_FPVModule_TargetAcquisition.label>FPV 표적 획득 모듈</HD_FPVModule_TargetAcquisition.label>
+  <HD_FPVModule_TargetAcquisition.description>카메라와 레이저 거리 측정기를 넣은 안정화 구체를 소형 드론 기수 앞에 받쳐 드는 팔입니다.</HD_FPVModule_TargetAcquisition.description>
+  <HD_FPVFiberSpool.label>FPV 광섬유 통</HD_FPVFiberSpool.label>
+  <HD_FPVFiberSpool.description>가는 광섬유를 감은 통입니다. 소형 드론 뒤로 풀려 나가며 조종 신호와 영상을 실어 나릅니다. 한 번 풀린 광섬유는 다시 감을 수 없습니다.</HD_FPVFiberSpool.description>
+  <HD_FPVDroppedRound.label>떨어지는 박격포탄</HD_FPVDroppedRound.label>
 </LanguageData>

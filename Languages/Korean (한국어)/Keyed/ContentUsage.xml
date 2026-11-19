@@ -3,6 +3,7 @@
   <HD_ContentUsage_Title>운용 정보</HD_ContentUsage_Title>
   <HD_ContentUsage_Details>자세히 보기</HD_ContentUsage_Details>
   <HD_ContentUsage_HD_CrowsComputer>전력을 공급하고 같은 지도에 있는 CROWS II 진지 한 곳에 연결하세요. 연결하면 조작 장치가 설치됩니다. 컴퓨터와 진지 모두 전력이 필요하며 정착민이 컴퓨터를 조작하는 동안에만 사격합니다. 전력이 들어온 컴퓨터로 MQ-1 프레데터도 띄울 수 있습니다. 컴퓨터 명령으로 출격시키고, 무장하려면 AGM-114 헬파이어 미사일을 컴퓨터에서 8칸 안에 두세요(최대 2발). 한 번 출격한 뒤에는 약 4시간 뒤에 다시 띄울 수 있습니다.</HD_ContentUsage_HD_CrowsComputer>
+  <HD_ContentUsage_HD_FPVDrone>드론을 지은 뒤, 8칸 안에 모듈 아이템을 두고 드론 명령으로 모듈을 다세요. HEAT(폭발 반경 1.2, 직격 피해 160, 높은 장갑 관통)와 HE(폭발 반경 2.8, 피해 70)는 고른 사람이나 건물로 돌입합니다. 박격포탄 투하는 근처에 놓인 같은 종류의 박격포탄을 2발까지 걸며, 폭발은 그 포탄의 것을 따릅니다. 표적 획득은 정지 비행하며 12칸 안의 열린 땅을 밝히고, 그 12칸 안을 노린 박격포·포병 사격의 산포가 65% 줄어듭니다. 광섬유 통은 조종 거리를 44.9칸에서 89.9칸으로 늘리며 비행할 때마다 소모됩니다. 배터리는 약 1.4시간이고, 회수하면 발진한 자리에 착륙합니다.</HD_ContentUsage_HD_FPVDrone>
   <HD_ContentUsage_HD_RQ11>케이스를 지은 뒤, 군용 태블릿을 찬 정착민을 6칸 안에 세우고 태블릿의 발진 명령을 쓰세요. RQ-11은 고른 지점을 약 2시간 동안 돌며 아래의 열린 땅을 밝히고, 회수하면 조종자 옆에 착륙합니다.</HD_ContentUsage_HD_RQ11>
   <HD_ContentUsage_HD_Building_CrowsII>건설 후 화기 선택 명령에서 M2HB, Mk 19, M240B 또는 M249를 선택하세요. 건설 작업자가 추가 자재를 운반해 장착합니다. 탄약을 보급하고 전력과 컴퓨터를 연결한 뒤 조작자를 배정합니다. 빈 진지는 조준·사격·탄약 보급을 할 수 없습니다.</HD_ContentUsage_HD_Building_CrowsII>
   <HD_ContentUsage_HD_InstalledBreachCharge>벽이나 문에 부착하고 근처 작업자를 지정해 발파합니다. 대상 구조물을 제거하며, 틈 너머에 폭압 제압과 전방 파편을 가합니다. 대상의 남은 체력을 넘는 폭약 위력은 추가 구조물 피해로 전환되지 않습니다.</HD_ContentUsage_HD_InstalledBreachCharge>

@@ -21,32 +21,250 @@
     0
   ],
   "shadow_camera": "straight down, nose up",
+  "variants": [
+    "",
+    "_Fiber",
+    "_HEAT",
+    "_HEAT_Fiber",
+    "_HE",
+    "_HE_Fiber",
+    "_Drop2",
+    "_Drop2_Fiber",
+    "_Drop1",
+    "_Drop1_Fiber",
+    "_Drop0",
+    "_Drop0_Fiber",
+    "_Acq",
+    "_Acq_Fiber"
+  ],
+  "icons": [
+    "HEAT",
+    "HE",
+    "MortarDrop",
+    "TargetAcquisition",
+    "FiberSpool"
+  ],
   "layers": {
     "ground": "body + static blades",
     "flight_body": "body without blades",
     "flight_discs": "translucent rotor discs with the body as holdout"
   },
   "textures": {
-    "north": {
+    "_north": {
       "ground_margin": 30,
       "flight_margin": 41,
       "lens_x": null
     },
-    "south": {
+    "_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 127.53333333333333
+      "lens_x": 127.45161290322581
     },
-    "east": {
+    "_east": {
       "ground_margin": 32,
       "flight_margin": 41,
       "lens_x": 171.0
+    },
+    "_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_HEAT_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_HEAT_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.46428571428571
+    },
+    "_HEAT_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_HEAT_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_HEAT_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.46428571428571
+    },
+    "_HEAT_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_HE_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_HE_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_HE_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_HE_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_HE_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_HE_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Drop2_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Drop2_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Drop2_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Drop2_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Drop2_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Drop2_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Drop1_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Drop1_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Drop1_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Drop1_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Drop1_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Drop1_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Drop0_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Drop0_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Drop0_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Drop0_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Drop0_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.45161290322581
+    },
+    "_Drop0_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 171.0
+    },
+    "_Acq_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Acq_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.02564102564102
+    },
+    "_Acq_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 180.66666666666666
+    },
+    "_Acq_Fiber_north": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": null
+    },
+    "_Acq_Fiber_south": {
+      "ground_margin": 30,
+      "flight_margin": 41,
+      "lens_x": 127.02564102564102
+    },
+    "_Acq_Fiber_east": {
+      "ground_margin": 32,
+      "flight_margin": 41,
+      "lens_x": 180.66666666666666
     }
   },
   "shadow": {
     "top_down": true,
     "nose_up": true,
-    "max_alpha": 1.0
+    "per_variant": true
   },
   "in_game_tested": false
 }

@@ -21,6 +21,29 @@
     0
   ],
   "shadow_camera": "straight down, nose up",
+  "variants": [
+    "",
+    "_Fiber",
+    "_HEAT",
+    "_HEAT_Fiber",
+    "_HE",
+    "_HE_Fiber",
+    "_Drop2",
+    "_Drop2_Fiber",
+    "_Drop1",
+    "_Drop1_Fiber",
+    "_Drop0",
+    "_Drop0_Fiber",
+    "_Acq",
+    "_Acq_Fiber"
+  ],
+  "icons": [
+    "HEAT",
+    "HE",
+    "MortarDrop",
+    "TargetAcquisition",
+    "FiberSpool"
+  ],
   "layers": {
     "ground": "body + static blades",
     "flight_body": "body without blades",
