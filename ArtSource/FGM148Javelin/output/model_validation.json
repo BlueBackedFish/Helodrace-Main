@@ -1,0 +1,42 @@
+{
+ "parts": {
+  "Missile": {
+   "source_faces": 1680,
+   "faces": 592,
+   "roles": [
+    "band_motor",
+    "body_1",
+    "dark",
+    "fin",
+    "light"
+   ]
+  }
+ },
+ "orient": {
+  "source_axis": "Y",
+  "nose": "-",
+  "roll_deg": 0
+ },
+ "length_m": 1.1364,
+ "max_diameter_m": 0.4386,
+ "sprite_ppm": 237.59,
+ "materials": [
+  "FGM148 body_1",
+  "FGM148 body_2",
+  "FGM148 body_3",
+  "FGM148 body_4",
+  "FGM148 fin",
+  "FGM148 band",
+  "FGM148 band_motor",
+  "FGM148 metal",
+  "FGM148 light",
+  "FGM148 dark",
+  "FGM148 dome"
+ ],
+ "palettes": [
+  "fde",
+  "olive"
+ ],
+ "lighting": "Constant emission only",
+ "in_game_tested": false
+}

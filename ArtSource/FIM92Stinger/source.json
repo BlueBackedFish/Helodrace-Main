@@ -1,0 +1,11 @@
+{
+  "download": "C:/Users/human/Downloads/fim-92-missile.zip",
+  "download_sha256": "5c11bf899bb86b166aae3fcf929911075b8e6c242825e18e6afdae37188e4857",
+  "model": "C:/Users/human/Documents/GitHub/.texture/ref/fim-92-stinger/source/fim_92_missile.fbx",
+  "model_sha256": "660bc33a67e2898935ada17ebad50218070521b0dc454aedb66e67c59c1daf0a",
+  "format": "fbx",
+  "textures": {
+    "lambert1": "C:/Users/human/Documents/GitHub/.texture/ref/fim-92-stinger/textures/lambert1_albedo.jpeg"
+  },
+  "origin": "FIM-92 Stinger missile FBX: FIM_92_MISSILE (306 faces) + FIM_92_MISSILE_SRB launch eject motor (126), 1.57 m with the motor; material lambert1 without a linked image (textures/lambert1_albedo.jpeg)"
+}

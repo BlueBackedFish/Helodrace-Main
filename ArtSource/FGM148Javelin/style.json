@@ -1,0 +1,83 @@
+{
+  "note": "FGM-148 Javelin: built by the shared ArtSource/MissileSprite tools, user request 2026-11-19.",
+  "prefix": "FGM148",
+  "orient": {
+    "axis": "Y",
+    "nose": "auto"
+  },
+  "parts": {
+    "Missile": [
+      "*"
+    ]
+  },
+  "material_roles": {
+    "FGM-148_Javelin_Missile_1_Material_2": "band_motor",
+    "FGM-148_Javelin_Missile_1_Material_3": "dark",
+    "FGM-148_Javelin_Missile_1_Material_4": "light"
+  },
+  "material_roles_basis": "No texture: the source flat colours give the roles (Material_1 near-black = body and fins, Material_2 tan = band, Material_3 black = seeker, Material_4 light grey = strips)",
+  "fin_role": {
+    "role": "fin",
+    "parts": [
+      "Missile"
+    ],
+    "min_radius": 0.095,
+    "max_radial_normal": 0.5,
+    "max_axial_normal": 0.8,
+    "basis": "mid wings and tail fins: 0.095 m or more from the axis (body radius ~0.081 m) or facing sideways"
+  },
+  "facing_bands": {
+    "single": true,
+    "nz": [
+      0.85,
+      0.5,
+      0.15
+    ],
+    "basis": "One body colour (user 2026-11-19 for the AIM-9X / AIM-120C, kept for the new missiles)"
+  },
+  "simplify_planar_deg": 5,
+  "sprite": {
+    "canvas": 512,
+    "nose_px": 16,
+    "nozzle_px": 286,
+    "outline_px": 3,
+    "flame_x": [
+      233,
+      278
+    ],
+    "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
+    "supersample": 4,
+    "basis": "Same layout as the CAS missiles, Hellfire, AIM-9X and AIM-120C (4x supersampled, anti-aliased)"
+  },
+  "default_palette": "fde",
+  "palettes": {
+    "fde": {
+      "basis": "Missile FDE like the Hellfire / TOW (default): one body colour, lighter fins (AIM-9X / AIM-120C style, 2026-11-19)",
+      "body_1": "#867159",
+      "body_2": "#7c6852",
+      "body_3": "#73624d",
+      "body_4": "#6a5a48",
+      "fin": "#9a8468",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "light": "#a3a3a3",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c"
+    },
+    "olive": {
+      "basis": "Real olive drab, same step gaps",
+      "body_1": "#6b6f3e",
+      "body_2": "#62653a",
+      "body_3": "#585b35",
+      "body_4": "#4f5130",
+      "fin": "#7f8350",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "light": "#a3a3a3",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c"
+    }
+  }
+}

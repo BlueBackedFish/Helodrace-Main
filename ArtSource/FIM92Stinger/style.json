@@ -1,0 +1,139 @@
+{
+  "note": "FIM-92 Stinger: built by the shared ArtSource/MissileSprite tools, user request 2026-11-19.",
+  "prefix": "FIM92",
+  "keep_objects": [
+    "FIM_92_MISSILE"
+  ],
+  "keep_objects_basis": "The launch eject motor (FIM_92_MISSILE_SRB) drops off before flight; the projectile sprite is the flying missile",
+  "orient": {
+    "axis": "Y",
+    "nose": "-",
+    "basis": "The launch eject motor (removed) sits at +Y, so +Y is the tail; auto picked the blunt seeker end wrongly"
+  },
+  "parts": {
+    "Missile": [
+      "FIM_92_MISSILE"
+    ]
+  },
+  "texture_roles": [
+    {
+      "role": "dark",
+      "max_lum": 55,
+      "basis": "near-black texture (seeker window, nozzle)"
+    },
+    {
+      "role": "light",
+      "min_lum": 150,
+      "max_chroma": 25,
+      "basis": "light grey nose / seeker dome cover"
+    }
+  ],
+  "band_rules": [
+    {
+      "role": "band",
+      "parts": [
+        "Missile"
+      ],
+      "skin_min_radius": 0.025,
+      "radial_normal_min": 0.7,
+      "grid": 40,
+      "merge_gap_m": 0.008,
+      "min_length_m": 0.01,
+      "min_cluster_fraction": 0.2,
+      "basis": "Yellow band (texture), cut in as a ring",
+      "min": [
+        150,
+        110,
+        0
+      ],
+      "max": [
+        255,
+        255,
+        110
+      ],
+      "min_r_minus_b": 70,
+      "min_lum": 140
+    },
+    {
+      "role": "band_motor",
+      "parts": [
+        "Missile"
+      ],
+      "skin_min_radius": 0.025,
+      "radial_normal_min": 0.7,
+      "grid": 40,
+      "merge_gap_m": 0.015,
+      "min_length_m": 0.01,
+      "min_cluster_fraction": 0.2,
+      "min_r_minus_b": 50,
+      "min_r_minus_g": 25,
+      "max_lum": 135,
+      "min_lum": 45,
+      "basis": "Brown band: on this model the texture stripe lines up with two edge loops 1.2 cm apart, so hits merge across 1.5 cm into one band"
+    }
+  ],
+  "fin_role": {
+    "role": "fin",
+    "parts": [
+      "Missile"
+    ],
+    "min_radius": 0.045,
+    "max_radial_normal": 0.5,
+    "max_axial_normal": 0.8,
+    "basis": "fins: 0.045 m or more from the axis (body radius ~0.035 m) or facing sideways"
+  },
+  "facing_bands": {
+    "single": true,
+    "nz": [
+      0.85,
+      0.5,
+      0.15
+    ],
+    "basis": "One body colour (user 2026-11-19 for the AIM-9X / AIM-120C, kept for the new missiles)"
+  },
+  "simplify_planar_deg": 5,
+  "sprite": {
+    "canvas": 512,
+    "nose_px": 16,
+    "nozzle_px": 286,
+    "outline_px": 3,
+    "flame_x": [
+      233,
+      278
+    ],
+    "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
+    "supersample": 4,
+    "basis": "Same layout as the CAS missiles, Hellfire, AIM-9X and AIM-120C (4x supersampled, anti-aliased)"
+  },
+  "default_palette": "fde",
+  "palettes": {
+    "fde": {
+      "basis": "Missile FDE like the Hellfire / TOW (default): one body colour, lighter fins (AIM-9X / AIM-120C style, 2026-11-19)",
+      "body_1": "#867159",
+      "body_2": "#7c6852",
+      "body_3": "#73624d",
+      "body_4": "#6a5a48",
+      "fin": "#9a8468",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "light": "#a3a3a3",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c"
+    },
+    "olive": {
+      "basis": "Real olive drab, same step gaps",
+      "body_1": "#6b6f3e",
+      "body_2": "#62653a",
+      "body_3": "#585b35",
+      "body_4": "#4f5130",
+      "fin": "#7f8350",
+      "band": "#c9a227",
+      "band_motor": "#7a4f2a",
+      "metal": "#5e5e5e",
+      "light": "#a3a3a3",
+      "dark": "#2e2e2e",
+      "dome": "#1c1c1c"
+    }
+  }
+}

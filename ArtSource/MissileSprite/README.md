@@ -9,7 +9,7 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
 
 ## 미사일 폴더
 
-- `source.json`: `model`(glb / fbx / obj), `model_sha256`, `format`.
+- `source.json`: `model`(glb / fbx / obj), `model_sha256`, `format`, `textures`(선택: 모델 파일이 연결하지 않은 재질 → 기본색 이미지).
 - `style.json`:
   - `prefix`: 머티리얼·파일 이름(`<prefix> <역할>`, `HD_<prefix>_proj_<프리셋>.png`)
   - `keep_objects`: 쓸 원본 오브젝트(없으면 전부), `parts`: 합칠 오브젝트(`["*"]` = 남은 전부)
@@ -29,5 +29,7 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
 | `AGM114Hellfire` | GLB (Sketchfab) | 1.63 m | 노랑 3 | fde, black |
 | `AIM9X` | us-weapon-pack FBX의 `us_aim-9x` + 유리 | 3.01 m | 노랑 1 | grey (기본), fde |
 | `AIM120C` | War Thunder AIM-120C-5 OBJ | 3.66 m | 노랑 1, 모터 갈색 2 | grey (기본), fde |
+| `FIM92Stinger` | FBX (발사 사출 모터 `_SRB`는 비행 중 떨어져 뺌), 텍스처 연결 없음 → `source.json` `textures` | 1.44 m | 갈색 1 | fde (기본), olive |
+| `FGM148Javelin` | 저폴리 OBJ, 텍스처 없음(재질 단색 4개 → `material_roles`) | 1.14 m | 재질 갈색 띠 | fde (기본), olive |
 
-비교: `review_aam.png`(왼쪽부터 매버릭, AGR-20A, 헬파이어, AIM-9X fde, AIM-120C fde, AIM-9X grey, AIM-120C grey). 게임에는 넣지 않았다(Textures 복사·Def 연결 없음).
+비교: `review_stinger_javelin.png`(왼쪽부터 매버릭, 헬파이어, AIM-9X, 스팅어 fde, 재블린 fde, 스팅어 olive, 재블린 olive), `review_aam.png`(왼쪽부터 매버릭, AGR-20A, 헬파이어, AIM-9X fde, AIM-120C fde, AIM-9X grey, AIM-120C grey). 게임에는 넣지 않았다(Textures 복사·Def 연결 없음).

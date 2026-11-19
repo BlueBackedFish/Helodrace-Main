@@ -3,7 +3,7 @@
   blender -b --python-exit-code 1 --python ArtSource/MissileSprite/build.py -- <missile dir>
 
 Style of the existing CAS missile sprites (Textures/Effects/CAS/Bombs, hand-traced from models). Per missile folder:
-  source.json  model (glb / fbx / obj), model_sha256, format
+  source.json  model (glb / fbx / obj), model_sha256, format, textures (optional: material -> base colour image to link)
   style.json   prefix, keep_objects (optional), orient, parts, material_roles, texture_roles, band_rules,
                facing_bands, simplify_planar_deg, sprite, palettes, default_palette
 Steps:
@@ -33,6 +33,9 @@ if fmt=='glb':bpy.ops.import_scene.gltf(filepath=str(model))
 elif fmt=='fbx':bpy.ops.import_scene.fbx(filepath=str(model))
 elif fmt=='obj':bpy.ops.wm.obj_import(filepath=str(model))
 bpy.context.view_layer.update()
+for mn,tp in source.get('textures',{}).items():  # base colours the model file does not link (source.json textures: material -> image)
+    mt=bpy.data.materials.get(mn);b=mt.node_tree.nodes.get('Principled BSDF') if mt else None;assert b,mn
+    tn=mt.node_tree.nodes.new('ShaderNodeTexImage');tn.image=bpy.data.images.load(tp);mt.node_tree.links.new(tn.outputs['Color'],b.inputs['Base Color'])
 for o in [o for o in bpy.data.objects if o.type=='MESH']:
     me=o.data.copy();me.transform(o.matrix_world);o.data=me;o.parent=None;o.matrix_world=Matrix.Identity(4)
 for o in [o for o in bpy.data.objects if o.type!='MESH' or (style.get('keep_objects') and o.name not in style['keep_objects'])]:bpy.data.objects.remove(o)
