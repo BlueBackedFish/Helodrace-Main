@@ -55,6 +55,65 @@ namespace Helodrace
 
         public static bool IsWarhead(FpvModule module) => module == FpvModule.Heat || module == FpvModule.He;
 
+        private const string FragmentDefName = "HD_Projectile_M67Fragment";
+        private static ModernWar.FragmentationGrenadeExtension heFragments;
+        private static ModernWar.FragmentationGrenadeExtension heatFragments;
+
+        /// <summary>
+        /// Fragments thrown by a strike warhead [game]. HE: a block charge with a heavy anti-personnel fragment
+        /// field like a large hand grenade. HEAT: only the thin warhead casing breaks up, a short, sparse burst.
+        /// </summary>
+        public static ModernWar.FragmentationGrenadeExtension WarheadFragments(FpvModule module)
+        {
+            ThingDef fragment = DefDatabase<ThingDef>.GetNamedSilentFail(FragmentDefName);
+            if (fragment == null)
+            {
+                return null;
+            }
+
+            if (module == FpvModule.He)
+            {
+                return heFragments ??= new ModernWar.FragmentationGrenadeExtension
+                {
+                    fragmentProjectile = fragment, fragmentCount = 64, radius = 12f, minimumRangeFactor = 0.5f,
+                    targetedFragmentFraction = 0.65f, closeAimMultiplier = 1.9f, edgeAimMultiplier = 0.3f,
+                    minimumTargetedAimChance = 0.4f, longRangeFragmentFraction = 0.2f, longRangeRadius = 18f,
+                    longRangeMinimumFactor = 0.7f
+                };
+            }
+
+            if (module == FpvModule.Heat)
+            {
+                return heatFragments ??= new ModernWar.FragmentationGrenadeExtension
+                {
+                    fragmentProjectile = fragment, fragmentCount = 20, radius = 6f, minimumRangeFactor = 0.45f,
+                    targetedFragmentFraction = 0.5f, closeAimMultiplier = 1.6f, edgeAimMultiplier = 0.3f,
+                    minimumTargetedAimChance = 0.35f, longRangeFragmentFraction = 0.1f, longRangeRadius = 9f,
+                    longRangeMinimumFactor = 0.7f
+                };
+            }
+
+            return null;
+        }
+
+        /// <summary>Throws fragments from a burst; <paramref name="caster"/> must still be spawned (it aims them).</summary>
+        public static void ThrowFragments(IntVec3 cell, Map map, ModernWar.FragmentationGrenadeExtension fragments, Thing caster)
+        {
+            if (fragments == null || map == null || caster == null || !caster.Spawned)
+            {
+                return;
+            }
+
+            try
+            {
+                ModernWar.GrenadeExplosionEffectUtility.ThrowFragments(cell, map, fragments, null, caster);
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("Helodrace: FPV fragments failed: " + exception, 97160410);
+            }
+        }
+
         /// <summary>Blast and direct-hit figures of the two strike warheads.</summary>
         public static void Warhead(FpvModule module, out float radius, out int damage, out float penetration, out int directDamage, out float directPenetration)
         {
@@ -545,6 +604,8 @@ namespace Helodrace
             Map map = Map;
             IntVec3 cell = Position;
             ProjectileProperties projectile = roundDef?.projectileWhenLoaded?.projectile;
+            // The round's own fragmentation, as when it is fired (the 60mm M720 has it; 40mm grenades do not).
+            FpvModules.ThrowFragments(cell, map, roundDef?.projectileWhenLoaded?.GetModExtension<ModernWar.FragmentationGrenadeExtension>(), this);
             Destroy(DestroyMode.Vanish);
             if (projectile != null)
             {

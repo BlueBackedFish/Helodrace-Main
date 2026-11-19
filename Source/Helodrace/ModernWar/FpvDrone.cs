@@ -426,6 +426,7 @@ namespace Helodrace
             FpvModule module = Module;
             Thing carried = grounded;
             grounded = null;
+            FpvModules.ThrowFragments(cell, map, FpvModules.WarheadFragments(module), this);
             Destroy(DestroyMode.Vanish);
             if (carried != null && !carried.Destroyed)
             {
