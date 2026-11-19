@@ -98,8 +98,8 @@
       "dark": "#2e2e2e",
       "dome": "#1c1c1c",
       "radome": "#a3a3a3",
-      "fin": "#8f9295",
-      "fin_basis": "fin clearly darker than the body (grey: lum ~146 vs 183; fde: body_4 tone)"
+      "fin": "#cdd1d4",
+      "fin_basis": "fin lighter than the body (user 2026-11-19: X-arranged fins overlap the body from above, so light fins read better; grey lum ~208 vs body 183)"
     },
     "fde": {
       "basis": "Missile FDE (user 2026-11-19): body steps of the corrected CAS FDE (ArtSource/MissileFDE), same as the Hellfire",
@@ -113,8 +113,8 @@
       "dark": "#2e2e2e",
       "dome": "#1c1c1c",
       "radome": "#a3a3a3",
-      "fin": "#6a5a48",
-      "fin_basis": "fin clearly darker than the body (grey: lum ~146 vs 183; fde: body_4 tone)"
+      "fin": "#9a8468",
+      "fin_basis": "fin lighter than the body (user 2026-11-19: X-arranged fins overlap the body from above, so light fins read better; grey lum ~208 vs body 183)"
     }
   },
   "band_rules_note": "No motor band: the texture brown hits fall on single edge loops and on the tail end ring (y -1.50), not on a band",
