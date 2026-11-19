@@ -2,14 +2,11 @@
  "parts": {
   "Missile": {
    "source_faces": 8798,
-   "faces": 3364,
+   "faces": 3362,
    "roles": [
     "band",
     "band_motor",
     "body_1",
-    "body_2",
-    "body_3",
-    "body_4",
     "dark"
    ]
   }

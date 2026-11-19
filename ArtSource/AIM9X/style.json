@@ -61,12 +61,13 @@
     }
   ],
   "facing_bands": {
+    "single": true,
     "nz": [
       0.85,
       0.5,
       0.15
     ],
-    "basis": "Top-down facing steps like the Maverick sprite"
+    "basis": "User request 2026-11-19: the cylinder in one colour (body_1); the darker side steps of the Maverick-style facing bands are off"
   },
   "simplify_planar_deg": 5,
   "sprite": {

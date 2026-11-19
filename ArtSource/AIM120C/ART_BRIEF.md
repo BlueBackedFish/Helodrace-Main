@@ -16,7 +16,7 @@
   - `band_motor`: Brown rocket-motor band (texture), cut in as a ring
 - `dark` 텍스처 역할: near-black texture only (nozzle); lettering and grime stay paint
 - No radome role: the white radome texture is mottled with lettering / grime and turned the nose into speckles; the nose is airframe paint like the other CAS missile noses
-- 나머지 면은 위에서 본 면 방향으로 `body_1..4`.
+- 나머지 면(원통·날개)은 한 색 `body_1` (2026-11-19 사용자 요청: 원통 옆이 어두워지는 방향별 단계를 끔).
 
 ## 색
 

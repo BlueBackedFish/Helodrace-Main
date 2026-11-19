@@ -16,7 +16,7 @@
   - No motor band: the texture brown hits fall on single edge loops and on the tail end ring (y -1.50), not on a band
 - `dark` 텍스처 역할: near-black texture (openings, seeker surround)
 - `metal` 텍스처 역할: dark fittings only; the mid-grey guidance section and strakes (texture lum ~90) stay airframe paint (2026-11-19 review)
-- 나머지 면은 위에서 본 면 방향으로 `body_1..4`.
+- 나머지 면(원통·날개)은 한 색 `body_1` (2026-11-19 사용자 요청: 원통 옆이 어두워지는 방향별 단계를 끔).
 
 ## 색
 

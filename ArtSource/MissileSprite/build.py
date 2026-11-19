@@ -14,7 +14,8 @@ Steps:
      (faces of `materials` at least `skin_min_radius` from the axis, normal within `radial_normal_min` of radial when
      set) with a fine barycentric grid and cuts them in as rings (bisect planes) -> its role
   4. roles: material_roles by source material, then texture_roles by the face's texture colour (median of centre
-     + midpoints), then rings, else body_1..body_4 by top-down facing (normal z, `facing_bands.nz`)
+     + midpoints), then rings, else body_1..body_4 by top-down facing (normal z, `facing_bands.nz`), or all body_1
+     when `facing_bands.single` is true
   5. planar dissolve inside each role, materials '<prefix> <role>' from the palette, exact-colour sprite render
      (nose at sprite.nose_px, tail at sprite.nozzle_px), 1024 iso review render, <prefix>.blend
 """
@@ -126,6 +127,7 @@ for part,names in style['parts'].items():
         if r is None:
             for rl,a,b,rule in rings:
                 if a-1e-5<=c.y<=b+1e-5 and skin(f,rule):r=rl;break
+        if r is None and style['facing_bands'].get('single'):r='body_1'  # one body colour, no facing steps
         if r is None:nz=f.normal.z;r='body_1' if nz>t_[0] else 'body_2' if nz>t_[1] else 'body_3' if nz>t_[2] else 'body_4'
         role.append(r)
     o.data.materials.clear()
