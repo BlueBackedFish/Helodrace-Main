@@ -238,34 +238,33 @@ part(heat, tube('HEAT_tail_ring', (0, .05, .046), (0, .07, .046), .034, 'warhead
 for y in (.02, -.10):
     part(heat, block('HEAT_strap', (0, y, .052), (.100, .016, .070), 'rubber', 'rubber', .002))
 
-# HE: a large banded fragmentation charge slung across the underside, its ends standing well out past the plates
-# so it reads from above; fuze facing forward.
+# HE: a rectangular block charge about the size of the frame body, strapped flat under the plates, with a
+# detonator at the front.
 he = module_collection('Module_HE')
-part(he, tube('HE_charge', (-.27, -.02, .062), (.27, -.02, .062), .060, 'frag_edge', 'frag_top'))
-for x in (-.20, -.07, .07, .20):
-    part(he, tube('HE_band', (x - .008, -.02, .062), (x + .008, -.02, .062), .062, 'rubber', 'rubber'))
-part(he, tube('HE_fuze', (0, -.08, .062), (0, -.12, .062), .017, 'fuze', 'fuze', 12))
+part(he, block('HE_block', (0, -.005, .028), (.22, .34, .050), 'frag_top', 'frag_edge', .004))
+for y in (-.11, .10):
+    part(he, block('HE_strap', (0, y, .031), (.228, .020, .056), 'rubber', 'rubber', .002))
+part(he, tube('HE_detonator', (0, -.175, .030), (0, -.205, .030), .012, 'fuze', 'fuze', 12))
 
-# Mortar drop: a servo release under the frame holding one large finned mortar round, nose forward; nose and
-# fins reach well past the front and rear of the frame, as the HEAT warhead does.
+# Mortar drop: a servo release under the frame holding one small finned drop round of the 40-60 mm class (the
+# Archer-size frame: rotor diameter 0.41 = 10 in, about 1.6 model units per metre), nose forward.
 drop = module_collection('Module_MortarDrop')
-part(drop, block('Drop_release_servo', (0, .005, .070), (.060, .090, .018), 'polymer_top', 'polymer_edge', .002))
+part(drop, block('Drop_release_servo', (0, -.02, .062), (.050, .070, .016), 'polymer_top', 'polymer_edge', .002))
 round_parts = [
-    tube('Drop_round_body', (0, .12, .052), (0, -.17, .052), .050, 'round_edge', 'round_top'),
-    cone('Drop_round_nose', (0, -.17, .052), (0, -.30, .052), .050, .014, 'round_top', 'round_edge'),
-    tube('Drop_round_fuze', (0, -.30, .052), (0, -.34, .052), .012, 'fuze', 'fuze', 12),
-    tube('Drop_round_boom', (0, .12, .052), (0, .26, .052), .018, 'round_edge', 'round_top', 12),
-    block('Drop_round_fin_h', (0, .24, .052), (.130, .045, .006), 'round_top', 'round_edge', .001),
-    block('Drop_round_fin_v', (0, .24, .052), (.006, .045, .100), 'round_top', 'round_edge', .001),
+    tube('Drop_round_body', (0, .06, .044), (0, -.13, .044), .042, 'round_edge', 'round_top'),
+    cone('Drop_round_nose', (0, -.13, .044), (0, -.23, .044), .042, .012, 'round_top', 'round_edge'),
+    tube('Drop_round_fuze', (0, -.23, .044), (0, -.26, .044), .010, 'fuze', 'fuze', 12),
+    tube('Drop_round_boom', (0, .06, .044), (0, .15, .044), .014, 'round_edge', 'round_top', 12),
+    block('Drop_round_fin_h', (0, .135, .044), (.090, .030, .005), 'round_top', 'round_edge', .001),
+    block('Drop_round_fin_v', (0, .135, .044), (.005, .030, .084), 'round_top', 'round_edge', .001),
 ]
 for obj in round_parts:
     part(drop, obj)
 
-# Target acquisition: a large stabilized camera / laser rangefinder ball hung under the front, standing out ahead
-# of the nose.
+# Target acquisition: a stabilized camera / laser rangefinder ball hung under the exact centre of the frame.
 acq = module_collection('Module_TargetAcquisition')
-part(acq, block('Acq_mount', (0, -.235, .135), (.050, .120, .018), 'polymer_top', 'polymer_edge', .002))
-bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.082, location=(0, -.30, .083))
+part(acq, block('Acq_mount', (0, 0, .058), (.040, .040, .010), 'polymer_top', 'polymer_edge', .002))
+bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.050, location=(0, 0, .051))
 ball = bpy.context.object
 ball.name = 'Acq_gimbal_ball'
 ball.data.materials.append(M['gimbal_top'])
@@ -273,8 +272,8 @@ ball.data.materials.append(M['gimbal_edge'])
 for face in ball.data.polygons:
     face.material_index = 0 if face.normal.z > .35 else 1
 part(acq, ball)
-part(acq, tube('Acq_camera_lens', (-.030, -.370, .083), (-.030, -.390, .083), .025, 'lens', 'lens_inner', 16))
-part(acq, tube('Acq_laser_lens', (.034, -.366, .083), (.034, -.386, .083), .016, 'lens_inner', 'lens_glint', 12))
+part(acq, tube('Acq_camera_lens', (-.018, -.044, .045), (-.018, -.058, .045), .016, 'lens', 'lens_inner', 16))
+part(acq, tube('Acq_laser_lens', (.020, -.042, .045), (.020, -.056, .045), .010, 'lens_inner', 'lens_glint', 12))
 
 # Fiber-optic spool: a canister about the size of the battery pack on top of it, the fiber leaving through a
 # rear guide tube.

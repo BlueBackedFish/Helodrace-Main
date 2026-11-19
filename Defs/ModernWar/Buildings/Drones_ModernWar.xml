@@ -112,7 +112,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_HE</defName>
     <label>FPV HE module</label>
-    <description>A banded cylindrical fragmentation charge with a fuze, strapped across the underside of a small drone's frame.</description>
+    <description>A rectangular block charge about the size of a small drone's frame, with two straps and a detonator, carried flat under it.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_HE</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -150,7 +150,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_MortarDrop</defName>
     <label>FPV mortar drop module</label>
-    <description>A servo release that holds one small finned mortar round under a small drone's frame and lets it go.</description>
+    <description>A servo release that holds one small finned 40–60 mm bomb under a small drone's frame and lets it go.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_MortarDrop</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -188,7 +188,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_TargetAcquisition</defName>
     <label>FPV target acquisition module</label>
-    <description>A stabilized ball with a camera and a laser rangefinder, hung under the front of a small drone's frame.</description>
+    <description>A stabilized ball with a camera and a laser rangefinder, hung under the centre of a small drone's frame.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_TargetAcquisition</texPath>
       <graphicClass>Graphic_Single</graphicClass>

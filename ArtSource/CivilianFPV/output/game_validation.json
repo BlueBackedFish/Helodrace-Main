@@ -201,32 +201,32 @@
     "_Acq_north": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 133.66666666666666
+      "lens_x": null
     },
     "_Acq_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 125.86842105263158
+      "lens_x": 127.45161290322581
     },
     "_Acq_east": {
       "ground_margin": 32,
       "flight_margin": 41,
-      "lens_x": 192.15
+      "lens_x": 171.0
     },
     "_Acq_Fiber_north": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 133.66666666666666
+      "lens_x": null
     },
     "_Acq_Fiber_south": {
       "ground_margin": 30,
       "flight_margin": 41,
-      "lens_x": 125.86842105263158
+      "lens_x": 127.45161290322581
     },
     "_Acq_Fiber_east": {
       "ground_margin": 32,
       "flight_margin": 41,
-      "lens_x": 192.15
+      "lens_x": 171.0
     }
   },
   "shadow": {

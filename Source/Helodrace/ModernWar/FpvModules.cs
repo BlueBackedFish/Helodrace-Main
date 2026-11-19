@@ -70,14 +70,54 @@ namespace Helodrace
             }
         }
 
-        public static bool IsMortarRound(ThingDef def)
+        public const float DropCaliberMinMm = 40f;
+        public const float DropCaliberMaxMm = 60f;
+
+        /// <summary>
+        /// A round light enough for an Archer-size drone's drop release: an explosive projectile whose ammunition
+        /// category carries a 40-60 mm caliber (rockets excluded), such as the 40 mm grenades.
+        /// </summary>
+        public static bool IsDropRound(ThingDef def)
         {
-            if (def?.projectileWhenLoaded?.projectile == null || def.thingCategories == null)
+            ProjectileProperties projectile = def?.projectileWhenLoaded?.projectile;
+            if (projectile == null || projectile.explosionRadius <= 0f || def.thingCategories == null)
             {
                 return false;
             }
 
-            return def.thingCategories.Any(category => category.defName.EndsWith("MortarShells", StringComparison.Ordinal));
+            foreach (ThingCategoryDef category in def.thingCategories)
+            {
+                if (category.defName.IndexOf("Rocket", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+
+                string caliber = category.GetModExtension<AmmoCaliberExtension>()?.caliber;
+                if (CaliberMillimetres(caliber) is float mm && mm >= DropCaliberMinMm && mm <= DropCaliberMaxMm)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Leading number of a caliber written in millimetres ("40×46mm" -> 40); null for inch or unknown.</summary>
+        public static float? CaliberMillimetres(string caliber)
+        {
+            if (caliber.NullOrEmpty() || caliber.IndexOf("mm", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return null;
+            }
+
+            int length = 0;
+            while (length < caliber.Length && (char.IsDigit(caliber[length]) || caliber[length] == '.'))
+            {
+                length++;
+            }
+
+            return length > 0 && float.TryParse(caliber.Substring(0, length), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out float value) ? value : null;
         }
 
         /// <summary>Removes up to <paramref name="count"/> matching items lying within the parts radius.</summary>
@@ -406,7 +446,7 @@ namespace Helodrace
         {
             int room = FpvModules.MaxDropRounds - rounds;
             ThingDef loaded = roundDef;
-            int taken = FpvModules.TakeNear(this, thing => FpvModules.IsMortarRound(thing.def) && (loaded == null || thing.def == loaded), room, out ThingDef takenDef);
+            int taken = FpvModules.TakeNear(this, thing => FpvModules.IsDropRound(thing.def) && (loaded == null || thing.def == loaded), room, out ThingDef takenDef);
             if (taken == 0)
             {
                 Messages.Message("HD_FpvDrop_NoRounds".Translate(FpvModules.PartsRadius.ToString("0")), this, MessageTypeDefOf.RejectInput, false);
@@ -469,7 +509,7 @@ namespace Helodrace
         }
     }
 
-    /// <summary>A mortar round released from an FPV drone: it falls for a moment and bursts as that shell would.</summary>
+    /// <summary>A round released from an FPV drone: it falls for a moment and bursts as that projectile would.</summary>
     public class FpvDroppedRound : ThingWithComps
     {
         public const string DefName = "HD_FPVDroppedRound";
