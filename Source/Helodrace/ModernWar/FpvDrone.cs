@@ -433,13 +433,14 @@ namespace Helodrace
                 carried.Destroy(DestroyMode.Vanish);
             }
 
+            // Direct hit, then the blast (WarheadDelivery): no blast on the corpse of a target the hit killed.
             FpvModules.Warhead(module, out float radius, out int damage, out float penetration, out int directDamage, out float directPenetration);
-            List<Thing> ignored = target != null && !target.Destroyed ? new List<Thing> { target } : null;
-            GenExplosion.DoExplosion(cell, map, radius, DamageDefOf.Bomb, null, damage, penetration, ignoredThings: ignored);
             if (target != null && !target.Destroyed && target.Spawned && target.Map == map)
             {
-                target.TakeDamage(new DamageInfo(DamageDefOf.Bomb, directDamage, directPenetration, -1f));
+                WarheadDelivery.Strike(target, new DamageInfo(DamageDefOf.Bomb, directDamage, directPenetration, heading));
             }
+
+            GenExplosion.DoExplosion(cell, map, radius, DamageDefOf.Bomb, null, damage, penetration);
         }
 
         /// <summary>Lands: the ground building comes back on the nearest free cell, or packed up if there is none.</summary>

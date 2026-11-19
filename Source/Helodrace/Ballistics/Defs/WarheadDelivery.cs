@@ -92,6 +92,21 @@ namespace Helodrace.Ballistics
             if (hit is Pawn pawn && pawn.Dead) detonation.Corpse = pawn.Corpse;
         }
 
+        /// <summary>
+        /// The same delivery for a warhead that is not a projectile (drones: Switchblade, FPV): strikes
+        /// <paramref name="hit"/> with <paramref name="direct"/> and arms the explosion started right after, so the
+        /// blast skips the corpse of a pawn the hit killed and a surviving target takes only
+        /// <paramref name="directTargetBlastShare"/> of it. Call immediately before GenExplosion.DoExplosion.
+        /// </summary>
+        public static void Strike(Thing hit, DamageInfo direct, float directTargetBlastShare = 0.25f)
+        {
+            if (hit == null || hit.Destroyed || !hit.Spawned) return;
+            var detonation = new Detonation { Direct = hit, Share = Math.Clamp(directTargetBlastShare, 0f, 1f) };
+            Pending = detonation;
+            hit.TakeDamage(direct);
+            if (hit is Pawn pawn && pawn.Dead) detonation.Corpse = pawn.Corpse;
+        }
+
         internal static void Bind(Explosion explosion, ref List<Thing> ignoredThings)
         {
             Detonation detonation = Pending;

@@ -559,37 +559,25 @@ namespace Helodrace
             loiterTurnSign = DroneFlightModel.OrbitSign(FlightState, center);
         }
 
+        /// <summary>
+        /// Direct hit, then the warhead's blast, through <see cref="WarheadDelivery"/>: the blast skips the corpse of a
+        /// target the hit killed (it used to burst the body) and a surviving target takes only its blast share.
+        /// </summary>
         private void Impact()
         {
-            if (Map != null)
+            Map map = Map;
+            if (map != null)
             {
-                List<Thing> ignoredThings = IgnoredThingsForExplosion();
-                GenExplosion.DoExplosion(Position, Map, ExplosionRadius, DamageDefOf.Bomb, linkedOperator, ExplosionDamage, ExplosionArmorPenetration, ignoredThings: ignoredThings);
-                ApplyDirectHitDamage();
+                if (targetThing != null && !targetThing.Destroyed && targetThing.Spawned && targetThing.Map == map)
+                {
+                    WarheadDelivery.Strike(targetThing,
+                        new DamageInfo(DamageDefOf.Bomb, DirectHitDamage, DirectHitArmorPenetration, drawRotationDegrees, linkedOperator));
+                }
+
+                GenExplosion.DoExplosion(Position, map, ExplosionRadius, DamageDefOf.Bomb, linkedOperator, ExplosionDamage, ExplosionArmorPenetration);
             }
 
             Destroy(DestroyMode.Vanish);
-        }
-
-        private List<Thing> IgnoredThingsForExplosion()
-        {
-            if (targetThing == null || targetThing.Destroyed)
-            {
-                return null;
-            }
-
-            return new List<Thing> { targetThing };
-        }
-
-        private void ApplyDirectHitDamage()
-        {
-            if (targetThing == null || targetThing.Destroyed || !targetThing.Spawned || targetThing.Map != Map)
-            {
-                return;
-            }
-
-            DamageInfo damageInfo = new DamageInfo(DamageDefOf.Bomb, DirectHitDamage, DirectHitArmorPenetration, -1f, linkedOperator);
-            targetThing.TakeDamage(damageInfo);
         }
 
         /// <summary>The game cell is the nearest map cell; the exact position may lie beyond the edge.</summary>
