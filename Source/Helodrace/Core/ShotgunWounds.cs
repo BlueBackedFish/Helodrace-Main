@@ -4,23 +4,34 @@ using Verse;
 
 namespace Helodrace
 {
+    /// <summary>What a merged wound gathers: shotgun pellets of one shell, or fragments of one burst.</summary>
+    public enum MergedWoundKind
+    {
+        Pellets,
+        Fragments
+    }
+
     public sealed class ShotgunWound : IExposable
     {
         public Hediff_Injury injury;
+        /// <summary>Shell id for pellets, burst id for fragments.</summary>
         public int shellId;
+        public MergedWoundKind kind;
         public int pelletCount;
         public int lastPelletId = -1;
         public void ExposeData()
         {
             Scribe_References.Look(ref injury, "injury");
             Scribe_Values.Look(ref shellId, "shellId");
+            Scribe_Values.Look(ref kind, "kind", MergedWoundKind.Pellets);
             Scribe_Values.Look(ref pelletCount, "pelletCount");
             Scribe_Values.Look(ref lastPelletId, "lastPelletId", -1);
         }
     }
 
     // Keep ordinary, mod-compatible injury hediffs. Only provenance and the
-    // displayed pellet count live here, including wounds on travelling pawns.
+    // displayed pellet / fragment count live here, including wounds on travelling pawns.
+    // Fragments of one burst (VirtualFragmentHit) merge the same way as pellets of one shell.
     public sealed class GameComponent_ShotgunWounds : GameComponent
     {
         private List<ShotgunWound> wounds = new List<ShotgunWound>();
@@ -28,16 +39,16 @@ namespace Helodrace
         internal static GameComponent_ShotgunWounds Current => Verse.Current.Game?.GetComponent<GameComponent_ShotgunWounds>();
         public GameComponent_ShotgunWounds(Game game) { }
         internal ShotgunWound For(Hediff_Injury injury) => byInjury.TryGetValue(injury, out ShotgunWound wound) ? wound : null;
-        internal void Register(Hediff_Injury injury, int shellId, int pelletId)
+        internal void Register(Hediff_Injury injury, int shellId, int pelletId, MergedWoundKind kind = MergedWoundKind.Pellets)
         {
             if (!Present(injury)) return;
             if (!byInjury.TryGetValue(injury, out ShotgunWound wound))
             {
-                wound = new ShotgunWound { injury = injury, shellId = shellId };
+                wound = new ShotgunWound { injury = injury, shellId = shellId, kind = kind };
                 byInjury.Add(injury, wound);
                 wounds.Add(wound);
             }
-            if (wound.shellId == shellId && wound.lastPelletId != pelletId)
+            if (wound.shellId == shellId && wound.kind == kind && wound.lastPelletId != pelletId)
             {
                 wound.pelletCount++;
                 wound.lastPelletId = pelletId;
@@ -77,7 +88,8 @@ namespace Helodrace
         {
             ShotgunWound wound = GameComponent_ShotgunWounds.Current?.For(__instance);
             if (wound != null && wound.pelletCount > 0)
-                __result += " (" + "HD_Shotgun_PelletCount".Translate(wound.pelletCount).Resolve() + ")";
+                __result += " (" + (wound.kind == MergedWoundKind.Fragments ? "HD_Fragment_Count" : "HD_Shotgun_PelletCount")
+                    .Translate(wound.pelletCount).Resolve() + ")";
         }
     }
 }

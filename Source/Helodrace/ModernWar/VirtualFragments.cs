@@ -63,6 +63,8 @@ namespace Helodrace.ModernWar
             Vector3 origin = center.ToVector3Shifted().ToNative();
             float speed = Mathf.Max(0.05f, fragmentDef.projectile.SpeedTilesPerTick);
             int now = Find.TickManager.TicksGame;
+            // One id per burst: its fragments' wounds on a pawn merge like the pellets of one shotgun shell.
+            int burstId = Find.UniqueIDsManager.GetNextThingID();
 
             List<Pawn> pawns = new List<Pawn>();
             List<FragmentTarget> targets = new List<FragmentTarget>();
@@ -114,7 +116,7 @@ namespace Helodrace.ModernWar
                 Thing wall = GrenadeExplosionEffectUtility.BlockingEdificeOnLine(center, pawn.Position, map);
                 if (wall != null)
                 {
-                    field.Schedule(new VirtualFragmentHit(arrival, wall, pawn, instigator, fragmentDef, wall.def, hits, heading));
+                    field.Schedule(new VirtualFragmentHit(arrival, wall, pawn, instigator, fragmentDef, wall.def, hits, heading, burstId));
                     continue;
                 }
 
@@ -132,12 +134,12 @@ namespace Helodrace.ModernWar
 
                 if (coverHits > 0)
                 {
-                    field.Schedule(new VirtualFragmentHit(arrival, cover, pawn, instigator, fragmentDef, cover.def, coverHits, heading));
+                    field.Schedule(new VirtualFragmentHit(arrival, cover, pawn, instigator, fragmentDef, cover.def, coverHits, heading, burstId));
                 }
 
                 if (hits - coverHits > 0)
                 {
-                    field.Schedule(new VirtualFragmentHit(arrival, pawn, pawn, instigator, fragmentDef, cover?.def, hits - coverHits, heading));
+                    field.Schedule(new VirtualFragmentHit(arrival, pawn, pawn, instigator, fragmentDef, cover?.def, hits - coverHits, heading, burstId));
                 }
             }
 
@@ -182,11 +184,15 @@ namespace Helodrace.ModernWar
         public Vector3 groundPoint;
         public bool ground;
         public bool sound;
+        public int burstId = -1;
+        [ThreadStatic] private static int fragmentSerial;
 
         public VirtualFragmentHit() { }
 
-        public VirtualFragmentHit(int tick, Thing target, Thing intended, Thing instigator, ThingDef fragmentDef, ThingDef coverDef, int count, float heading)
+        public VirtualFragmentHit(int tick, Thing target, Thing intended, Thing instigator, ThingDef fragmentDef, ThingDef coverDef, int count, float heading,
+            int burstId)
         {
+            this.burstId = burstId;
             this.tick = tick;
             this.target = target;
             this.intended = intended;
@@ -213,6 +219,7 @@ namespace Helodrace.ModernWar
             NativeVectorScribe.Look(ref groundPoint, "groundPoint");
             Scribe_Values.Look(ref ground, "ground");
             Scribe_Values.Look(ref sound, "sound");
+            Scribe_Values.Look(ref burstId, "burstId", -1);
         }
 
         /// <summary>The vanilla Bullet.Impact steps for each fragment, without a flying projectile.</summary>
@@ -259,15 +266,29 @@ namespace Helodrace.ModernWar
                 Find.BattleLog.Add(log);
             }
 
-            for (int i = 0; i < count && !target.Destroyed && target.Spawned; i++)
+            Pawn pawn = target as Pawn;
+            FragmentWoundContext previous = FragmentWoundContext.Current;
+            try
             {
-                var dinfo = new DamageInfo(projectile.damageDef, projectile.GetDamageAmount(null), projectile.GetArmorPenetration(null),
-                    heading, instigator, null, null, DamageInfo.SourceCategory.ThingOrUnknown, intended);
-                DamageWorker.DamageResult result = target.TakeDamage(dinfo);
-                if (log != null)
+                for (int i = 0; i < count && !target.Destroyed && target.Spawned; i++)
                 {
-                    result.AssociateWithLog(log);
+                    // Each fragment is its own hit (its own part and armour roll); wounds of this burst on the same
+                    // part and of the same type merge into one injury that counts its fragments.
+                    FragmentWoundContext.Current = pawn != null && burstId >= 0
+                        ? new FragmentWoundContext { pawn = pawn, burstId = burstId, fragmentId = ++fragmentSerial & int.MaxValue }
+                        : null;
+                    var dinfo = new DamageInfo(projectile.damageDef, projectile.GetDamageAmount(null), projectile.GetArmorPenetration(null),
+                        heading, instigator, null, null, DamageInfo.SourceCategory.ThingOrUnknown, intended);
+                    DamageWorker.DamageResult result = target.TakeDamage(dinfo);
+                    if (log != null)
+                    {
+                        result.AssociateWithLog(log);
+                    }
                 }
+            }
+            finally
+            {
+                FragmentWoundContext.Current = previous;
             }
         }
     }

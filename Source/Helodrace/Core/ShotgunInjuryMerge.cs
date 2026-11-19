@@ -4,18 +4,34 @@ using Verse;
 
 namespace Helodrace
 {
+    /// <summary>One fragment of a burst striking a pawn (virtual fragment field); its wounds merge per burst.</summary>
+    internal sealed class FragmentWoundContext
+    {
+        [ThreadStatic] internal static FragmentWoundContext Current;
+        internal Pawn pawn;
+        internal int burstId;
+        internal int fragmentId;
+    }
+
+    /// <summary>
+    /// Merges same-part, same-type injuries of one shotgun shell (pellets) or one fragment burst into a single
+    /// injury whose label carries the count; wounds of different shells and bursts stay separate.
+    /// </summary>
     internal sealed class ShotgunInjuryMerge
     {
         [ThreadStatic] internal static ShotgunInjuryMerge Current;
         internal Hediff_Injury incoming;
         internal Hediff_Injury target;
-        internal ShotgunImpact impact;
         internal GameComponent_ShotgunWounds ledger;
+        internal int groupId;
+        internal int memberId = -1;
+        internal MergedWoundKind kind;
         internal bool merged;
 
         internal bool CanMerge(Hediff_Injury existing)
         {
-            return ledger.For(existing)?.shellId == impact.shell.id
+            ShotgunWound wound = ledger.For(existing);
+            return wound != null && wound.shellId == groupId && wound.kind == kind
                 && existing != incoming && existing.pawn == incoming.pawn
                 && incoming.Part != null && existing.Part == incoming.Part && existing.def == incoming.def
                 && existing.destroysBodyParts == incoming.destroysBodyParts
@@ -34,20 +50,34 @@ namespace Helodrace
             out ShotgunInjuryMerge __state)
         {
             __state = ShotgunInjuryMerge.Current;
-            ShotgunImpact impact = ShotgunSpreadContext.Impact;
+            ShotgunInjuryMerge.Current = null;
             GameComponent_ShotgunWounds ledger = GameComponent_ShotgunWounds.Current;
-            ShotgunInjuryMerge.Current = impact != null && impact.pawn == __instance.pawn
-                && ledger != null && dinfo.HasValue && dinfo.Value.Amount > 0f && hediff is Hediff_Injury injury
-                ? new ShotgunInjuryMerge { incoming = injury, impact = impact, ledger = ledger }
-                : null;
+            if (ledger == null || !dinfo.HasValue || dinfo.Value.Amount <= 0f || !(hediff is Hediff_Injury injury)) return;
+            ShotgunImpact impact = ShotgunSpreadContext.Impact;
+            FragmentWoundContext fragment = FragmentWoundContext.Current;
+            if (impact != null && impact.pawn == __instance.pawn)
+            {
+                ShotgunInjuryMerge.Current = new ShotgunInjuryMerge
+                {
+                    incoming = injury, ledger = ledger, groupId = impact.shell.id,
+                    memberId = impact.pellet != null ? impact.pellet.thingIDNumber : -1, kind = MergedWoundKind.Pellets
+                };
+            }
+            else if (fragment != null && fragment.pawn == __instance.pawn)
+            {
+                ShotgunInjuryMerge.Current = new ShotgunInjuryMerge
+                {
+                    incoming = injury, ledger = ledger, groupId = fragment.burstId,
+                    memberId = fragment.fragmentId, kind = MergedWoundKind.Fragments
+                };
+            }
         }
 
         internal static void Postfix()
         {
             ShotgunInjuryMerge context = ShotgunInjuryMerge.Current;
-            if (context?.impact.pellet != null)
-                context.ledger.Register(context.target ?? context.incoming,
-                    context.impact.shell.id, context.impact.pellet.thingIDNumber);
+            if (context != null && context.memberId >= 0)
+                context.ledger.Register(context.target ?? context.incoming, context.groupId, context.memberId, context.kind);
         }
 
         internal static void Finalizer(ShotgunInjuryMerge __state)

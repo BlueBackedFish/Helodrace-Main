@@ -5,4 +5,5 @@
   <HD_Shotgun_PatternDiameter>Pattern diameter at 10 tiles</HD_Shotgun_PatternDiameter>
   <HD_Shotgun_PatternDiameter_Desc>Approximate diameter, in map tiles, containing 90% of pellets at a distance of 10 tiles for the weapon's unchoked base spread. This describes the pattern around its aim; it does not include the shooter's aiming error, extra handling dispersion or ammunition spread modifiers. The diameter grows in proportion to distance.</HD_Shotgun_PatternDiameter_Desc>
   <HD_Shotgun_PelletCount>{0} pellets</HD_Shotgun_PelletCount>
+  <HD_Fragment_Count>{0} fragments</HD_Fragment_Count>
 </LanguageData>

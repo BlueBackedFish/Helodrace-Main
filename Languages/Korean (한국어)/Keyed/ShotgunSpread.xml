@@ -5,4 +5,5 @@
   <HD_Shotgun_PatternDiameter>10칸 거리 탄군 지름</HD_Shotgun_PatternDiameter>
   <HD_Shotgun_PatternDiameter_Desc>초크를 장착하지 않은 총열의 기본 산포로, 10칸 거리에서 산탄의 약 90%가 들어가는 탄군의 예상 지름입니다. 단위는 지도 칸입니다. 사수의 조준 오차·총기 조작에 따른 추가 산포와 탄약의 확산 보정은 제외한 무기 기본값이며, 거리에 비례해 지름이 증가합니다.</HD_Shotgun_PatternDiameter_Desc>
   <HD_Shotgun_PelletCount>산탄 {0}발</HD_Shotgun_PelletCount>
+  <HD_Fragment_Count>파편 {0}개</HD_Fragment_Count>
 </LanguageData>
