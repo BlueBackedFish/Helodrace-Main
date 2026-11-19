@@ -15,11 +15,6 @@
 - 날개: mid wings and tail fins: 0.095 m or more from the axis (body radius ~0.081 m) or facing sideways → `fin`(몸통보다 밝게)
 - 나머지 원통 면은 한 색 `body_1`.
 
-## 불꽃 (2026-11-19 사용자 요청: 재블린에 맞는 추력 화염)
-
-- 모델 꼬리에는 가운데 팔각 비행 모터 노즐 하나(약 0.056 m = 스프라이트 13px)와 그 둘레 날개 구동기 4개가 있다. 소프트 런치 뒤 비행 모터가 짧게 타므로 공통 불꽃(길이 222px, 폭 40px)보다 가늘고 짧은 불꽃을 따로 그린다: 노즐 13px → 최대 26px → 길이 170px에서 뾰족하게, 빨강·주황·노랑·흰 중심 4층(공통 불꽃 색).
-- 설정 `style.json` `sprite.flame_shape`, 그리기 `ArtSource/MissileSprite/sprite.py`.
-
 ## 색
 
 - `fde` (기본, 2026-11-19 사용자 결정): 미사일 FDE 몸통 `#867159`, 날개 `#9a8468`(헬파이어·TOW와 같은 계열)

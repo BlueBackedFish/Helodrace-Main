@@ -20,7 +20,6 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
   - `facing_bands`: 나머지 면은 위에서 본 법선 z로 `body_1..4`(가운데 밝게). `single: true`면 전부 `body_1` 한 색(AIM-9X·AIM-120C, 2026-11-19 사용자 요청: 원통 단색). 비교: `review_single.png`(각 쌍 왼쪽 이전, 오른쪽 현재)
   - `fin_role`: 날개 면(축에서 `min_radius` 이상이거나 옆을 향한 면: 바깥 성분 `max_radial_normal` 이하, 축 성분 `max_axial_normal` 이하)을 따로 칠한다. AIM-9X·AIM-120C 날개 `#cdd1d4`(몸통 `#b4b8bb`보다 밝게, fde는 `#9a8468`), 2026-11-19 사용자 요청: 날개와 몸통 구분, X자 날개라 위에서 몸통과 겹치므로 밝게. 비교: `review_fins.png`
   - `sprite`: 512 캔버스, 기수 y 16, 꼬리 y 286, 외곽선 3px, 매버릭 불꽃(`flame_source`, `flame_x`). `supersample` 4: 정확한 색으로 4배 크기에 렌더하고 외곽선도 4배 크기에서 키운 뒤 4×4 평균으로 줄인다(날개 대각선·외곽선 안티앨리어싱, 2026-11-19 사용자 요청). 비교: `review_aa.png`(왼쪽 이전, 오른쪽 현재, 5배 확대)
-  - `flame_shape`(선택): 공통 불꽃 대신 미사일 고유 불꽃. 노즐 폭 → 길이의 `peak`에서 최대 폭 → 뾰족한 끝으로 이어지는 층(빨강·주황·노랑·흰 중심, 공통 불꽃 색)을 8배로 그려 평균으로 줄인다. 재블린: 노즐 13px, 최대 26px, 길이 170px(2026-11-19 사용자 요청: 재블린에 맞는 추력 화염). 비교: `review_javelin_flame.png`(매버릭, 스팅어, 재블린 이전, 재블린 현재, 확대)
   - `palettes`, `default_palette`: 역할 → 색. 헬파이어는 `fde`(`ArtSource/MissileFDE`로 고친 FDE 4단), AIM-9X·AIM-120C는 실기 밝은 회색 `grey`(2026-11-19 사용자 결정)
 
 ## 만든 미사일
@@ -31,6 +30,6 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
 | `AIM9X` | us-weapon-pack FBX의 `us_aim-9x` + 유리 | 3.01 m | 노랑 1 | grey (기본), fde |
 | `AIM120C` | War Thunder AIM-120C-5 OBJ | 3.66 m | 노랑 1, 모터 갈색 2 | grey (기본), fde |
 | `FIM92Stinger` | FBX (발사 사출 모터 `_SRB`는 비행 중 떨어져 뺌), 텍스처 연결 없음 → `source.json` `textures` | 1.44 m | 갈색 1 | fde (기본), olive |
-| `FGM148Javelin` | 저폴리 OBJ, 텍스처 없음(재질 단색 4개 → `material_roles`), 고유 불꽃 | 1.14 m | 재질 갈색 띠 | fde (기본), olive |
+| `FGM148Javelin` | 저폴리 OBJ, 텍스처 없음(재질 단색 4개 → `material_roles`) | 1.14 m | 재질 갈색 띠 | fde (기본), olive |
 
 비교: `review_stinger_javelin.png`(왼쪽부터 매버릭, 헬파이어, AIM-9X, 스팅어 fde, 재블린 fde, 스팅어 olive, 재블린 olive), `review_aam.png`(왼쪽부터 매버릭, AGR-20A, 헬파이어, AIM-9X fde, AIM-120C fde, AIM-9X grey, AIM-120C grey). 게임에는 넣지 않았다(Textures 복사·Def 연결 없음).
