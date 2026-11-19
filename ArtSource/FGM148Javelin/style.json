@@ -47,7 +47,37 @@
     ],
     "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
     "supersample": 4,
-    "basis": "Same layout as the CAS missiles, Hellfire, AIM-9X and AIM-120C (4x supersampled, anti-aliased)"
+    "basis": "Same layout as the CAS missiles, Hellfire, AIM-9X and AIM-120C (4x supersampled, anti-aliased)",
+    "flame_shape": {
+      "nozzle_width_px": 13,
+      "max_width_px": 26,
+      "length_px": 170,
+      "peak": 0.18,
+      "taper": 0.9,
+      "layers": [
+        {
+          "colour": "#ff0100",
+          "width": 1.0,
+          "length": 1.0
+        },
+        {
+          "colour": "#ff8000",
+          "width": 0.76,
+          "length": 0.82
+        },
+        {
+          "colour": "#ffb900",
+          "width": 0.52,
+          "length": 0.64
+        },
+        {
+          "colour": "#ffffff",
+          "width": 0.24,
+          "length": 0.46
+        }
+      ],
+      "basis": "User request 2026-11-19: a Javelin flame of its own. One central octagonal flight-motor nozzle (about 0.056 m = 13 px at 237.6 px/m, model tail view) with the four fin actuators around it, and a short flight-motor burn after the soft launch: a narrow, short plume (170 px against the 222 px shared stamp, at most 26 px wide against 40) in the stamp colours red / orange / yellow / white core"
+    }
   },
   "default_palette": "fde",
   "palettes": {
