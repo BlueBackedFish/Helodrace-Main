@@ -6,9 +6,9 @@
   "elevation_deg": 54,
   "azimuth_deg": 0,
   "ortho_scale": 1.9,
-  "centre": [0.0, 0.0, 0.2],
+  "centre": [0.0, -0.33, 0.2],
   "resolution": 2048,
-  "basis": "Same 54 deg elevation as the UH-60M / MQ-1 jobs, starboard toward the camera, nose east; framed to the 1.37 m span (539 px/m on 1024) because the in-game scale is not decided"
+  "basis": "Same 54 deg elevation as the UH-60M / MQ-1 jobs, starboard toward the camera, nose east; framed to the 1.37 m span (539 px/m on 1024), centred on the reshaped 0.91 m length because the in-game scale is not decided"
  },
  "decal_textures": [
   "C:/Users/human/Documents/GitHub/Helodrace-Main/.temp/VectorTrace/rq11/RQ11_DroneMainBody_d.png",

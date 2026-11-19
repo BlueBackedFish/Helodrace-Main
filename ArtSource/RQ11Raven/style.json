@@ -1,7 +1,14 @@
 {
   "note": "RQ-11 Raven goes through the VectorTrace 3D route like the MQ-1: prepare_blend.py -> render_passes -> decals -> paint_model (job ArtSource/VectorTrace/jobs/rq11.json) -> role_materials -> role_previews.",
   "span_m": 1.37,
-  "span_basis": "RQ-11B wingspan 1.37 m. The source model's proportions differ from the real aircraft (source length/span 1.15, real about 0.66); the provided shape is kept (ArtSource/AGENTS.md) and scaled by the span",
+  "span_basis": "RQ-11B wingspan 1.37 m; the model is scaled by the span, then reshaped lengthwise (reshape)",
+  "reshape": {
+    "basis": "User request 2026-11-19: fix the shape to the real RQ-11B (span 1.37 m, length 0.91 m). The source is 1.57 m long at the 1.37 m span. Span, heights and widths stay; Y (nose -> tail, metres from the nose) is remapped piecewise-linearly between stations. Wing chord 0.26 -> 0.21 m (aspect 5.3 -> 6.5), the tail boom takes most of the cut, the tail surfaces shorten to 0.61.",
+    "stations_from_nose_m": [[0.0, 0.0], [0.324, 0.27], [0.581, 0.48], [1.189, 0.68], [1.568, 0.91]],
+    "station_names": ["nose", "wing leading edge", "wing trailing edge", "tail fin leading edge", "tail end"],
+    "rigid_objects": ["Sensor", "Propeller"],
+    "rigid_reason": "Camera ball and propeller move with the mapping at their centre instead of being squashed"
+  },
   "uh_paint_lum": 36.5,
   "paint_materials": ["DroneMainBody", "WingPieces", "Belly", "HeadPiece"],
   "equipment_objects": ["Sensor", "Propeller", "Fittings"],

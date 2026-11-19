@@ -1,13 +1,13 @@
 {
  "method": "VectorTrace 3D route (paint_model.py), job ArtSource/VectorTrace/jobs/rq11.json",
  "faces": {
-  "RQ11 Airframe": 770,
-  "RQ11 Fittings": 365,
+  "RQ11 Airframe": 790,
+  "RQ11 Fittings": 397,
   "RQ11 Propeller": 171,
-  "RQ11 Sensor": 207,
+  "RQ11 Sensor": 208,
   "RQ11 Wings": 42
  },
- "total_faces": 1555,
+ "total_faces": 1608,
  "materials": {
   "decal_grey": "#5e5e5e",
   "decal_light": "#6d6d6d",
@@ -31,7 +31,7 @@
   "Propeller": {
    "point": [
     0.0005,
-    -0.1329,
+    -0.2836,
     0.2679
    ],
    "axis": [
@@ -43,7 +43,7 @@
   "Sensor": {
    "point": [
     0.0005,
-    -0.7259,
+    -0.7363,
     0.0986
    ],
    "axis": [
@@ -57,30 +57,31 @@
  "paint_albedo_lum": 36.5,
  "decal_cut_triangles": 7,
  "mirror": {
-  "reference_faces": 1214,
-  "matched": 1070,
-  "recoloured": 143
+  "reference_faces": 1250,
+  "matched": 1088,
+  "recoloured": 119
  },
  "prepare": {
   "scale": 6.270155349762876,
   "ground_z_fbx": -0.04302886500954628,
+  "nose_y": -0.7879236936569214,
   "parts": {
    "Airframe": {
     "source_faces": 1424,
-    "faces": 659,
+    "faces": 658,
     "capped": 4,
     "uv_tile_straddling_faces": 0
    },
    "Wings": {
     "source_faces": 74,
-    "faces": 34,
+    "faces": 32,
     "capped": 0,
     "uv_tile_straddling_faces": 0
    },
    "Fittings": {
     "source_faces": 1046,
-    "faces": 419,
-    "capped": 20,
+    "faces": 439,
+    "capped": 28,
     "uv_tile_straddling_faces": 0,
     "lum_percentiles": [
      2.6,
@@ -92,14 +93,14 @@
    },
    "Sensor": {
     "source_faces": 632,
-    "faces": 213,
+    "faces": 205,
     "capped": 1,
     "uv_tile_straddling_faces": 0,
     "lum_percentiles": [
      2.9,
      2.9,
-     81.2,
-     144.8,
+     89.7,
+     144.9,
      147.0
     ]
    },
@@ -142,12 +143,12 @@
   "bounds": [
    [
     -0.685,
-    -0.788,
+    -0.79,
     0.0
    ],
    [
     0.685,
-    0.78,
+    0.122,
     0.394
    ]
   ]

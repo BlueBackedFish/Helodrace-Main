@@ -29,12 +29,21 @@ wing=bpy.data.objects['Wings_low'];X=np.array([v.co.x for v in wing.data.vertice
 air=[bpy.data.objects[n] for n in style['objects']['Airframe']['sources']];z0=min(v.co.z for o in air for v in o.data.vertices)
 S=Matrix.Diagonal((k,k,k,1))@Matrix.Translation((0,0,-z0))
 for o in [o for o in bpy.data.objects if o.type=='MESH']:o.data.transform(S)
-report={'scale':k,'ground_z_fbx':z0,'parts':{}}
+nose_y=min(v.co.y for o in bpy.data.objects if o.type=='MESH' for v in o.data.vertices)
+report={'scale':k,'ground_z_fbx':z0,'nose_y':nose_y,'parts':{}}
 used=set()
 for name,p in style['objects'].items():
     objs=[bpy.data.objects[n] for n in p['sources']];used|=set(p['sources'])
     with bpy.context.temp_override(active_object=objs[0],selected_editable_objects=objs,selected_objects=objs):bpy.ops.object.join()
-    o=objs[0];o.name=name;o.data.name=name;before,capped=mm.lowpoly(o,p)
+    o=objs[0];o.name=name;o.data.name=name
+    rs=style.get('reshape')
+    if rs:  # real proportions: piecewise-linear Y from the nose (nose is -Y), rigid parts shift by the map at their centre
+        st=np.array(rs['stations_from_nose_m']);fmap=lambda d:np.interp(d,st[:,0],st[:,1])
+        Y=np.array([v.co.y for v in o.data.vertices]);d=Y-nose_y
+        nd=d+(fmap((d.min()+d.max())/2)-(d.min()+d.max())/2) if name in rs['rigid_objects'] else fmap(d)
+        for v,y in zip(o.data.vertices,nose_y+nd):v.co.y=float(y)
+        o.data.update()
+    before,capped=mm.lowpoly(o,p)
     uvd=o.data.uv_layers.active.data;straddle=0  # one UV tile per face (decal cutting needs [0, 1])
     for poly in o.data.polygons:
         q=np.array([uvd[i].uv[:] for i in poly.loop_indices]);sh=np.floor(q.min(0))
