@@ -11,6 +11,8 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / 'PropAssets'))
 from modeling import start, material, box, cylinder, cable, camera, render, save
+sys.path.insert(0, str(ROOT.parent / 'Mortar60mm'))
+import profile as mortar60
 
 OUT = ROOT / 'output'
 OUT.mkdir(exist_ok=True)
@@ -36,7 +38,7 @@ PALETTE = {
     # HEAT warhead and mortar round in the missiles' FDE (TOW / Hellfire FDE ladder, top and darkest step).
     'warhead_top': [134, 113, 89], 'warhead_edge': [106, 90, 72],
     'frag_top': [104, 112, 86], 'frag_edge': [76, 82, 62],
-    'round_top': [134, 113, 89], 'round_edge': [106, 90, 72],
+    'round_top': [134, 113, 89], 'round_edge': [106, 90, 72], 'round_band': [201, 162, 39],
     'fuze': [150, 146, 128], 'gimbal_top': [100, 103, 106], 'gimbal_edge': [70, 73, 76],
     'spool_top': [168, 170, 166], 'spool_edge': [128, 130, 126], 'spool_cap': [70, 72, 74],
 }
@@ -238,33 +240,40 @@ part(heat, tube('HEAT_tail_ring', (0, .05, .046), (0, .07, .046), .034, 'warhead
 for y in (.02, -.10):
     part(heat, block('HEAT_strap', (0, y, .052), (.100, .016, .070), 'rubber', 'rubber', .002))
 
-# HE: a rectangular block charge about the size of the frame body, strapped flat under the plates, with a
-# detonator at the front.
+# HE: a rectangular block charge about the size of the frame body, strapped flat under the plates and hanging
+# a little below the landing pads, with a detonator at the front.
 he = module_collection('Module_HE')
-part(he, block('HE_block', (0, -.005, .028), (.22, .34, .050), 'frag_top', 'frag_edge', .004))
+part(he, block('HE_block', (0, -.005, .012), (.22, .34, .082), 'frag_top', 'frag_edge', .004))
 for y in (-.11, .10):
-    part(he, block('HE_strap', (0, y, .031), (.228, .020, .056), 'rubber', 'rubber', .002))
-part(he, tube('HE_detonator', (0, -.175, .030), (0, -.205, .030), .012, 'fuze', 'fuze', 12))
+    part(he, block('HE_strap', (0, y, .016), (.228, .020, .090), 'rubber', 'rubber', .002))
+part(he, tube('HE_detonator', (0, -.175, .014), (0, -.205, .014), .012, 'fuze', 'fuze', 12))
 
-# Mortar drop: a servo release under the frame holding one small finned drop round of the 40-60 mm class (the
-# Archer-size frame: rotor diameter 0.41 = 10 in, about 1.6 model units per metre), nose forward.
+# Mortar drop: a servo release under the frame holding one 60 mm mortar round, nose forward. The round is the
+# shared 60 mm shape (ArtSource/Mortar60mm/profile.py) at this Archer-size frame's scale (rotor diameter
+# 0.41 = 10 in, 1.6 model units per metre).
+DROP_SCALE = 1.6
 drop = module_collection('Module_MortarDrop')
-part(drop, block('Drop_release_servo', (0, -.02, .062), (.050, .070, .016), 'polymer_top', 'polymer_edge', .002))
-round_parts = [
-    tube('Drop_round_body', (0, .06, .044), (0, -.13, .044), .042, 'round_edge', 'round_top'),
-    cone('Drop_round_nose', (0, -.13, .044), (0, -.23, .044), .042, .012, 'round_top', 'round_edge'),
-    tube('Drop_round_fuze', (0, -.23, .044), (0, -.26, .044), .010, 'fuze', 'fuze', 12),
-    tube('Drop_round_boom', (0, .06, .044), (0, .15, .044), .014, 'round_edge', 'round_top', 12),
-    block('Drop_round_fin_h', (0, .135, .044), (.090, .030, .005), 'round_top', 'round_edge', .001),
-    block('Drop_round_fin_v', (0, .135, .044), (.005, .030, .084), 'round_top', 'round_edge', .001),
-]
-for obj in round_parts:
-    part(drop, obj)
+part(drop, block('Drop_release_servo', (0, -.03, .062), (.050, .070, .016), 'polymer_top', 'polymer_edge', .002))
 
-# Target acquisition: a stabilized camera / laser rangefinder ball hung under the exact centre of the frame.
+
+def drop_material(kind, normal):
+    if kind == 'fuze':
+        return M['fuze']
+    if kind == 'band':
+        return M['round_band']
+    if kind in ('boom', 'fin'):
+        return M['round_edge']
+    return M['round_top' if normal.z > .5 else 'round_edge']
+
+
+drop_round = mortar60.revolve(bpy, 'Drop_round_60mm', DROP_SCALE, drop_material, 24)
+drop_round.location = (0, -.30, .040)  # nose (y = 0 of the shape) ahead of the frame, tail behind
+part(drop, drop_round)
+
+# Target acquisition: a stabilized camera / laser rangefinder ball hung low under the exact centre of the frame.
 acq = module_collection('Module_TargetAcquisition')
-part(acq, block('Acq_mount', (0, 0, .058), (.040, .040, .010), 'polymer_top', 'polymer_edge', .002))
-bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.050, location=(0, 0, .051))
+part(acq, block('Acq_mount', (0, 0, .052), (.040, .040, .046), 'polymer_top', 'polymer_edge', .002))
+bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.050, location=(0, 0, .018))
 ball = bpy.context.object
 ball.name = 'Acq_gimbal_ball'
 ball.data.materials.append(M['gimbal_top'])
@@ -272,8 +281,8 @@ ball.data.materials.append(M['gimbal_edge'])
 for face in ball.data.polygons:
     face.material_index = 0 if face.normal.z > .35 else 1
 part(acq, ball)
-part(acq, tube('Acq_camera_lens', (-.018, -.044, .045), (-.018, -.058, .045), .016, 'lens', 'lens_inner', 16))
-part(acq, tube('Acq_laser_lens', (.020, -.042, .045), (.020, -.056, .045), .010, 'lens_inner', 'lens_glint', 12))
+part(acq, tube('Acq_camera_lens', (-.018, -.044, .012), (-.018, -.058, .012), .016, 'lens', 'lens_inner', 16))
+part(acq, tube('Acq_laser_lens', (.020, -.042, .012), (.020, -.056, .012), .010, 'lens_inner', 'lens_glint', 12))
 
 # Fiber-optic spool: a canister about the size of the battery pack on top of it, the fiber leaving through a
 # rear guide tube.
@@ -309,7 +318,11 @@ for obj in geometry:
     bm.free()
 assert not bad, bad
 assert lo[0] >= -.5 and lo[1] >= -.5 and hi[0] <= .5 and hi[1] <= .5
-assert abs(lo[2]) < 1e-6
+# The drone itself stands on z = 0; payload modules may hang a little below the landing pads.
+module_names = {name for names in module_parts.values() for name in names}
+base_low = min((o.matrix_world @ v.co).z for o in geometry if o.name not in module_names for v in o.data.vertices)
+assert abs(base_low) < 1e-6, base_low
+assert lo[2] >= -.05, lo[2]
 for frame in range(1, 26):
     scene.frame_set(frame)
     bpy.context.view_layer.update()

@@ -150,7 +150,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FPVModule_MortarDrop</defName>
     <label>FPV mortar drop module</label>
-    <description>A servo release that holds one small finned 40–60 mm bomb under a small drone's frame and lets it go.</description>
+    <description>A servo release that holds one 60mm mortar bomb or a round of similar size under a small drone's frame and lets it go.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_FPVModule_MortarDrop</texPath>
       <graphicClass>Graphic_Single</graphicClass>

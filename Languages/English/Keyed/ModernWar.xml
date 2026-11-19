@@ -85,7 +85,7 @@
   <HD_FpvFiber_Desc>Fit or remove a fiber-optic spool from items within {0} cells. Flown through the fiber, the drone stays under control up to {1} cells from its launch spot instead of {2}. The fiber is spent on each flight.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>No fiber-optic spool within {0} cells.</HD_FpvFiber_None>
   <HD_FpvDrop_Load_Label>Load mortar round</HD_FpvDrop_Load_Label>
-  <HD_FpvDrop_Load_Desc>Load one 40–60 mm round with an explosive or gas filling (such as a 40 mm grenade) from items within {0} cells onto the drop release.</HD_FpvDrop_Load_Desc>
+  <HD_FpvDrop_Load_Desc>Load one 40–60 mm round with an explosive or gas filling (a 60mm mortar shell or a 40mm grenade) from items within {0} cells onto the drop release.</HD_FpvDrop_Load_Desc>
   <HD_FpvDrop_NoRounds>No 40–60 mm round within {0} cells.</HD_FpvDrop_NoRounds>
   <HD_FpvDrop_Full>The drop release is full.</HD_FpvDrop_Full>
   <HD_FpvDrone_Drop_Label>Drop round</HD_FpvDrone_Drop_Label>

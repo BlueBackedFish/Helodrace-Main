@@ -85,7 +85,7 @@
   <HD_FpvFiber_Desc>{0}칸 안에 놓인 광섬유 통을 달거나 뗍니다. 광섬유로 조종하면 발진한 자리에서 {2}칸이 아니라 {1}칸까지 조종이 닿습니다. 광섬유는 비행할 때마다 다 풀려 소모됩니다.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>{0}칸 안에 광섬유 통이 없습니다.</HD_FpvFiber_None>
   <HD_FpvDrop_Load_Label>박격포탄 장전</HD_FpvDrop_Load_Label>
-  <HD_FpvDrop_Load_Desc>{0}칸 안에 놓인 폭약이나 가스를 채운 40–60mm 탄(40mm 유탄 등) 한 발을 투하 장치에 겁니다.</HD_FpvDrop_Load_Desc>
+  <HD_FpvDrop_Load_Desc>{0}칸 안에 놓인 폭약이나 가스를 채운 40–60mm 탄(60mm 박격포탄, 40mm 유탄) 한 발을 투하 장치에 겁니다.</HD_FpvDrop_Load_Desc>
   <HD_FpvDrop_NoRounds>{0}칸 안에 40–60mm 탄이 없습니다.</HD_FpvDrop_NoRounds>
   <HD_FpvDrop_Full>투하 장치가 가득 찼습니다.</HD_FpvDrop_Full>
   <HD_FpvDrone_Drop_Label>박격포탄 투하</HD_FpvDrone_Drop_Label>

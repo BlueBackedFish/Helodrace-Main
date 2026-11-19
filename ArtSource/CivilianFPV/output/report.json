@@ -13,7 +13,7 @@
     "min": [
       -0.5,
       -0.5,
-      0.0
+      -0.03200000151991844
     ],
     "max": [
       0.5,
@@ -23,8 +23,8 @@
   },
   "forward": "-Y",
   "up": "+Z",
-  "mesh_objects": 102,
-  "faces": 5224,
+  "mesh_objects": 97,
+  "faces": 5492,
   "closed_nondegenerate_meshes": true,
   "rotor_frames_checked": 25,
   "rotors": [
@@ -180,6 +180,11 @@
       90,
       72
     ],
+    "round_band": [
+      201,
+      162,
+      39
+    ],
     "fuze": [
       150,
       146,
@@ -230,12 +235,7 @@
     ],
     "Module_MortarDrop": [
       "Drop_release_servo",
-      "Drop_round_body",
-      "Drop_round_nose",
-      "Drop_round_fuze",
-      "Drop_round_boom",
-      "Drop_round_fin_h",
-      "Drop_round_fin_v"
+      "Drop_round_60mm"
     ],
     "Module_TargetAcquisition": [
       "Acq_mount",
