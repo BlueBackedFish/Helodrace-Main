@@ -19,7 +19,11 @@ namespace Helodrace
         Strike,
         Return,
         Landing,
-        Leaving
+        Leaving,
+        /// <summary>Ground roll and lift-off (MQ-1).</summary>
+        TakeOff,
+        /// <summary>Braking on the ground after touchdown (MQ-1).</summary>
+        Rollout
     }
 
     /// <summary>
@@ -67,7 +71,7 @@ namespace Helodrace
         protected Vector2 FlatPosition => new Vector2(exactPosition.X, exactPosition.Z);
         protected Vector2 MapSize => new Vector2(Map.Size.x, Map.Size.z);
         protected bool IsOverMap => Map != null && DroneFlightModel.IsInside(FlatPosition, MapSize);
-        public bool CanTakeCommands => mode != UavMode.Landing && mode != UavMode.Leaving;
+        public bool CanTakeCommands => mode != UavMode.Landing && mode != UavMode.Leaving && mode != UavMode.TakeOff && mode != UavMode.Rollout;
         public int EnduranceTicksLeft => Math.Max(0, enduranceTicks);
 
         protected void BeginFlight(Vector2 position, float startHeading, float startSpeed, IntVec3 center)
@@ -176,7 +180,7 @@ namespace Helodrace
             SyncPosition();
         }
 
-        private void SyncPosition()
+        protected void SyncPosition()
         {
             if (Map == null)
             {
@@ -367,20 +371,6 @@ namespace Helodrace
             return material;
         }
 
-        /// <summary>Nearest standable, building-free cell for a landed drone; Invalid when none is near.</summary>
-        protected static IntVec3 FindLandingCell(IntVec3 near, Map map)
-        {
-            for (int i = 0; i < 60; i++)
-            {
-                IntVec3 cell = near + GenRadial.RadialPattern[i];
-                if (cell.InBounds(map) && cell.Standable(map) && !cell.Fogged(map) && cell.GetEdifice(map) == null && cell.GetFirstBuilding(map) == null)
-                {
-                    return cell;
-                }
-            }
-
-            return IntVec3.Invalid;
-        }
     }
 
     /// <summary>

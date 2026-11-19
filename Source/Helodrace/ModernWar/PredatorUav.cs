@@ -12,9 +12,239 @@ using Verse.Sound;
 namespace Helodrace
 {
     /// <summary>
-    /// MQ-1 Predator flown from a computer (<see cref="CompMq1GroundStation"/>). It flies in from the map edge to its
-    /// orbit, can carry two AGM-114 Hellfire missiles, and leaves over the nearest edge when sent home or when its fuel
-    /// runs low; the station then needs time to refuel it.
+    /// MQ-1 Predator parked on the ground: a constructed building that holds its chemfuel (a full tank is 30 in-game
+    /// hours of flight) and up to two AGM-114 Hellfire missiles. With a powered computer on the map it takes off along
+    /// the way it faces, flies as a <see cref="PredatorUav"/> and lands back on this spot.
+    /// </summary>
+    public class Building_Mq1 : Building
+    {
+        public const string DefName = "HD_MQ1";
+        public const string HellfireItemDefName = "HD_AGM114_Missile";
+        public const int FullFuelFlightTicks = 75000; // 30 in-game hours
+        public const float PartsRadius = 8f;
+        private const string TexturePrefix = "Weapons/ModernWar/Drones/HD_MQ1_Hellfire";
+        private static readonly Dictionary<int, Graphic> Graphics = new Dictionary<int, Graphic>();
+
+        private int hellfires;
+
+        public int Hellfires => hellfires;
+        public CompRefuelable Fuel => GetComp<CompRefuelable>();
+        public float FuelShare => Fuel == null || Fuel.Props.fuelCapacity <= 0f ? 0f : Mathf.Clamp01(Fuel.Fuel / Fuel.Props.fuelCapacity);
+        public int EnduranceTicks => Mathf.FloorToInt(FuelShare * FullFuelFlightTicks);
+
+        public override Graphic Graphic
+        {
+            get
+            {
+                int loaded = Math.Clamp(hellfires, 0, PredatorUav.MaxHellfires);
+                if (!Graphics.TryGetValue(loaded, out Graphic graphic))
+                {
+                    graphic = GraphicDatabase.Get<Graphic_Single>(TexturePrefix + loaded, ShaderDatabase.Transparent,
+                        def.graphicData.drawSize, new Waylith.Math.Color(1f, 1f, 1f, 1f).ToGame());
+                    Graphics[loaded] = graphic;
+                }
+
+                return graphic;
+            }
+        }
+
+        public void SetHellfires(int count) => hellfires = Math.Clamp(count, 0, PredatorUav.MaxHellfires);
+
+        /// <summary>Burns the fuel of a flight that lasted <paramref name="flownTicks"/>.</summary>
+        public void Notify_Flown(int flownTicks)
+        {
+            CompRefuelable fuel = Fuel;
+            if (fuel != null && flownTicks > 0)
+            {
+                fuel.ConsumeFuel(fuel.Props.fuelCapacity * flownTicks / (float)FullFuelFlightTicks);
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref hellfires, "hellfires");
+        }
+
+        public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+        {
+            if (mode == DestroyMode.Deconstruct && Spawned)
+            {
+                DropHellfires(hellfires);
+                hellfires = 0;
+            }
+
+            base.Destroy(mode);
+        }
+
+        private void DropHellfires(int count)
+        {
+            ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
+            if (missile == null || count <= 0 || !Spawned)
+            {
+                return;
+            }
+
+            Thing thing = ThingMaker.MakeThing(missile);
+            thing.stackCount = count;
+            GenPlace.TryPlaceThing(thing, Position, Map, ThingPlaceMode.Near);
+        }
+
+        /// <summary>A powered computer of this faction on the map flies the MQ-1.</summary>
+        public static bool ControlAvailable(Map map, Faction faction)
+        {
+            if (map == null)
+            {
+                return false;
+            }
+
+            foreach (Building building in map.listerBuildings.allBuildingsColonist)
+            {
+                if (building.Faction == faction && building.TryGetComp<CompMq1GroundStation>() != null
+                    && building.TryGetComp<CompPowerTrader>()?.PowerOn != false)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo gizmo in base.GetGizmos())
+            {
+                yield return gizmo;
+            }
+
+            if (Faction != Faction.OfPlayer)
+            {
+                yield break;
+            }
+
+            Command_Action takeOff = new Command_Action
+            {
+                defaultLabel = "HD_Mq1_TakeOff_Label".Translate().ToString(),
+                defaultDesc = "HD_Mq1_TakeOff_Desc".Translate(EnduranceTicks.ToStringTicksToPeriod()).ToString(),
+                icon = def.uiIcon ?? BaseContent.BadTex,
+                action = BeginTakeOff
+            };
+            if (!ControlAvailable(Map, Faction))
+            {
+                takeOff.Disable("HD_Mq1_NoComputer".Translate());
+            }
+            else if (EnduranceTicks < 2500)
+            {
+                takeOff.Disable("HD_Mq1_NoFuel".Translate());
+            }
+
+            yield return takeOff;
+
+            ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
+            Command_Action load = new Command_Action
+            {
+                defaultLabel = "HD_Mq1_LoadHellfire_Label".Translate(hellfires, PredatorUav.MaxHellfires).ToString(),
+                defaultDesc = "HD_Mq1_LoadHellfire_Desc".Translate(PartsRadius.ToString("0"), PredatorUav.MaxHellfires).ToString(),
+                icon = missile?.uiIcon ?? BaseContent.BadTex,
+                action = LoadHellfires
+            };
+            if (hellfires >= PredatorUav.MaxHellfires)
+            {
+                load.Disable("HD_Mq1_HellfireFull".Translate());
+            }
+
+            yield return load;
+
+            if (hellfires > 0)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "HD_Mq1_UnloadHellfire_Label".Translate().ToString(),
+                    defaultDesc = "HD_Mq1_UnloadHellfire_Desc".Translate().ToString(),
+                    icon = missile?.uiIcon ?? BaseContent.BadTex,
+                    action = () =>
+                    {
+                        DropHellfires(hellfires);
+                        hellfires = 0;
+                    }
+                };
+            }
+        }
+
+        public override string GetInspectString()
+        {
+            string text = base.GetInspectString();
+            string own = "HD_Mq1_Hellfires".Translate(hellfires).ToString() + "\n"
+                + "HD_Uav_Endurance".Translate(EnduranceTicks.ToStringTicksToPeriod()).ToString();
+            return text.NullOrEmpty() ? own : text + "\n" + own;
+        }
+
+        private void LoadHellfires()
+        {
+            ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
+            int taken = missile == null ? 0 : FpvModules.TakeNear(this, thing => thing.def == missile, PredatorUav.MaxHellfires - hellfires, out _);
+            if (taken == 0)
+            {
+                Messages.Message("HD_Mq1_NoHellfireNearby".Translate(PartsRadius.ToString("0")), this, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            hellfires += taken;
+        }
+
+        private void BeginTakeOff()
+        {
+            Map map = Map;
+            Find.Targeter.BeginTargeting(new TargetingParameters
+            {
+                canTargetLocations = true,
+                canTargetPawns = false,
+                canTargetBuildings = false,
+                canTargetItems = false,
+                validator = target => target.Cell.InBounds(map)
+            }, target =>
+            {
+                if (Spawned && Map == map)
+                {
+                    TakeOff(target.Cell);
+                }
+            });
+        }
+
+        public void TakeOff(IntVec3 orbitCenter)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(PredatorUav.FlyingDefName);
+            if (flyingDef == null || !ControlAvailable(Map, Faction) || EnduranceTicks < 2500)
+            {
+                return;
+            }
+
+            Map map = Map;
+            Vector3 center = this.TrueCenter().ToNative();
+            Rot4 rotation = Rotation;
+            IntVec3 cell = Position;
+            bool wasSelected = Find.Selector.IsSelected(this);
+            DeSpawn();
+            if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), cell, map) is PredatorUav uav))
+            {
+                GenSpawn.Spawn(this, cell, map, rotation);
+                return;
+            }
+
+            uav.TakeOff(this, cell, rotation, new Vector2(center.X, center.Z), orbitCenter);
+            SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(cell, map));
+            if (wasSelected)
+            {
+                Find.Selector.Select(uav, playSound: false, forceDesignatorDeselect: false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// MQ-1 Predator in flight, flown from a powered computer. It rolls along its parking spot's facing and lifts off,
+    /// orbits a chosen point, fires its Hellfires, and on return flies to a final approach point behind the spot,
+    /// lines up, descends and rolls out onto the spot, where it becomes the parked building again. It turns home on
+    /// its own when its fuel is down to what the way back needs.
     /// </summary>
     public class PredatorUav : FixedWingUav
     {
@@ -23,14 +253,21 @@ namespace Helodrace
         public const int MaxHellfires = 2;
         public const float HellfireMinimumRange = 10f;
         public const float HellfireMaximumRange = 32f;
+        public const float CruiseSpeed = 20f / 60f; // 20 cells per second
         private const float HellfireFieldDegrees = 60f;
+        private const float LiftOffSpeed = 0.2f;
+        private const int ClimbAfterLiftOffTicks = 120;
+        private const float ApproachLength = 30f;
+        private const float RolloutDeceleration = 0.01f;
+        private const float GoAroundDegrees = 35f;
+        private const int FuelReserveTicks = 1500;
         private const string TexturePrefix = "Weapons/ModernWar/Drones/HD_MQ1_Hellfire";
 
         private static readonly DroneFlightProfile PredatorProfile = new DroneFlightProfile
         {
-            CruiseSpeed = 0.35f,
-            MaxSpeed = 0.45f,
-            MinSpeed = 0.28f,
+            CruiseSpeed = CruiseSpeed,
+            MaxSpeed = 0.4f,
+            MinSpeed = 0.27f,
             Acceleration = 0.006f,
             Deceleration = 0.006f,
             MaxTurnDegreesPerTick = 2f,
@@ -38,9 +275,15 @@ namespace Helodrace
             HeadingGain = 0.12f
         };
 
-        private Thing station;
-        private Faction faction;
+        private Thing grounded;
+        private IntVec3 padCell = IntVec3.Invalid;
+        private Rot4 padRotation = Rot4.North;
+        private Vector2 padCenter;
         private int hellfires;
+        private int liftOffTick = -1;
+        private int flownTicks;
+        /// <summary>Flying out behind the spot before turning onto the centreline (kept until far enough out).</summary>
+        private bool outbound;
         private LocalTargetInfo strikeTarget = LocalTargetInfo.Invalid;
 
         protected override DroneFlightProfile Profile => PredatorProfile;
@@ -49,36 +292,25 @@ namespace Helodrace
         protected override float LiftCells => 2.5f;
         protected override float ShadowOffsetCells => 4f;
         protected override string ShadowTexPath => "Weapons/ModernWar/Drones/HD_MQ1_Shadow";
-        protected override int MaxEnduranceTicks => 30000;
+        protected override int MaxEnduranceTicks => Building_Mq1.FullFuelFlightTicks;
         protected override string BodyTexPath => TexturePrefix + Math.Clamp(hellfires, 0, MaxHellfires);
-        protected override int ClimbTicks => 1;
-        public override Faction OwnerFaction => faction;
+        public override Faction OwnerFaction => grounded?.Faction;
         public int Hellfires => hellfires;
+        private float RunwayHeading => padRotation.AsAngle;
 
-        /// <summary>Starts beyond the map edge on the line from the map centre through the orbit point.</summary>
-        public void Enter(Thing groundStation, int loadedHellfires, IntVec3 center)
+        public void TakeOff(Building_Mq1 parked, IntVec3 cell, Rot4 rotation, Vector2 center, IntVec3 orbitCenter)
         {
-            station = groundStation;
-            faction = groundStation.Faction;
-            hellfires = Math.Clamp(loadedHellfires, 0, MaxHellfires);
-            Vector2 middle = MapSize * 0.5f;
-            Vector2 outward = CellCenter(center) - middle;
-            if (outward.LengthSquared() < 1f)
-            {
-                outward = new Vector2(0f, -1f);
-            }
-
-            Vector2 start = EdgePoint(middle, Vector2.Normalize(outward), 8f);
-            BeginFlight(start, DroneFlightModel.HeadingOf(CellCenter(center) - start), PredatorProfile.CruiseSpeed, center);
-        }
-
-        /// <summary>Point on the ray from <paramref name="origin"/> that lies <paramref name="beyond"/> cells past the map edge.</summary>
-        private Vector2 EdgePoint(Vector2 origin, Vector2 direction, float beyond)
-        {
-            Vector2 size = MapSize;
-            float tx = direction.X > 1e-4f ? (size.X - origin.X) / direction.X : direction.X < -1e-4f ? -origin.X / direction.X : float.MaxValue;
-            float tz = direction.Y > 1e-4f ? (size.Y - origin.Y) / direction.Y : direction.Y < -1e-4f ? -origin.Y / direction.Y : float.MaxValue;
-            return origin + direction * (MathF.Min(tx, tz) + beyond);
+            grounded = parked;
+            padCell = cell;
+            padRotation = rotation;
+            padCenter = center;
+            hellfires = parked.Hellfires;
+            int endurance = parked.EnduranceTicks;
+            BeginFlight(center, rotation.AsAngle, 0f, orbitCenter);
+            enduranceTicks = endurance;
+            flownTicks = 0;
+            liftOffTick = -1;
+            mode = UavMode.TakeOff;
         }
 
         public void DesignateStrike(LocalTargetInfo target)
@@ -97,7 +329,7 @@ namespace Helodrace
             if (CanTakeCommands)
             {
                 strikeTarget = LocalTargetInfo.Invalid;
-                mode = UavMode.Leaving;
+                mode = UavMode.Return;
             }
         }
 
@@ -109,25 +341,180 @@ namespace Helodrace
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_References.Look(ref station, "station");
-            Scribe_References.Look(ref faction, "faction");
+            Scribe_Deep.Look(ref grounded, "grounded");
+            Scribe_Values.Look(ref padCell, "padCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref padRotation, "padRotation", Rot4.North);
+            Scribe_Values.Look(ref padCenter.X, "padCenterX");
+            Scribe_Values.Look(ref padCenter.Y, "padCenterZ");
             Scribe_Values.Look(ref hellfires, "hellfires");
+            Scribe_Values.Look(ref liftOffTick, "liftOffTick", -1);
+            Scribe_Values.Look(ref flownTicks, "flownTicks");
+            Scribe_Values.Look(ref outbound, "outbound");
             Scribe_TargetInfo.Look(ref strikeTarget, "strikeTarget");
         }
 
         protected override void TickMode()
         {
+            flownTicks++;
             switch (mode)
             {
+                case UavMode.TakeOff:
+                    TickTakeOff();
+                    break;
                 case UavMode.Strike:
                     TickStrike();
                     break;
-                case UavMode.Leaving:
-                    TickLeaving();
+                case UavMode.Return:
+                    TickReturn();
+                    break;
+                case UavMode.Landing:
+                    TickLanding();
+                    break;
+                case UavMode.Rollout:
+                    TickRollout();
                     break;
                 default:
                     base.TickMode();
                     break;
+            }
+
+            if (mode != UavMode.Return && mode != UavMode.Landing && mode != UavMode.Rollout && mode != UavMode.TakeOff
+                && enduranceTicks <= TicksHome() + FuelReserveTicks)
+            {
+                Messages.Message("HD_Mq1_EnduranceOut".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, false);
+                strikeTarget = LocalTargetInfo.Invalid;
+                mode = UavMode.Return;
+            }
+        }
+
+        private int TicksHome() => Mathf.CeilToInt((Vector2.Distance(FlatPosition, padCenter) + ApproachLength * 2f) / CruiseSpeed);
+
+        /// <summary>Ground roll along the parking spot's facing; lifts off at lift-off speed, then climbs to the orbit.</summary>
+        private void TickTakeOff()
+        {
+            Fly(RunwayHeading, Profile.CruiseSpeed);
+            if (liftOffTick < 0 && speed >= LiftOffSpeed)
+            {
+                liftOffTick = flightTicks;
+            }
+
+            if (liftOffTick >= 0 && flightTicks - liftOffTick >= ClimbAfterLiftOffTicks / 2)
+            {
+                mode = UavMode.Orbit;
+            }
+        }
+
+        private Vector2 RunwayDirection => DroneFlightModel.Direction(RunwayHeading);
+
+        /// <summary>
+        /// Captures the extended runway centreline. Behind the spot (on the approach side) it steers for a point on
+        /// the line ten cells ahead of its own position along it, which brings it onto the line heading for the spot;
+        /// too close to or past the spot, it first flies out to a point well behind and keeps going until it is out
+        /// there, so the turn back cannot drop it into this case again. These legs may pass the map edge.
+        /// </summary>
+        private void TickReturn()
+        {
+            Vector2 direction = RunwayDirection;
+            Vector2 toPad = padCenter - FlatPosition;
+            float along = Vector2.Dot(toPad, direction);
+            DroneFlightState state = FlightState;
+            if (along < ApproachLength * 0.6f)
+            {
+                outbound = true;
+            }
+            else if (along >= ApproachLength + 20f)
+            {
+                outbound = false;
+            }
+
+            if (!outbound)
+            {
+                Vector2 aim = padCenter - direction * MathF.Max(0f, along - 10f);
+                Fly(DroneFlightModel.HeadingToward(Profile, state, aim), Profile.CruiseSpeed, mayLeave: true);
+                float offLine = (toPad - direction * along).Length();
+                if (offLine < 2f && along <= ApproachLength + 5f
+                    && MathF.Abs(DroneFlightModel.DeltaAngle(heading, RunwayHeading)) < 15f)
+                {
+                    mode = UavMode.Landing;
+                }
+            }
+            else
+            {
+                Vector2 outbound = padCenter - direction * (ApproachLength + 25f);
+                Fly(DroneFlightModel.HeadingToward(Profile, state, outbound), Profile.CruiseSpeed, mayLeave: true);
+            }
+        }
+
+        /// <summary>Final approach along the runway line, descending; touches down so the rollout stops on the spot.</summary>
+        private void TickLanding()
+        {
+            Vector2 direction = RunwayDirection;
+            Vector2 toPad = padCenter - FlatPosition;
+            float along = Vector2.Dot(toPad, direction);
+            Vector2 aim = padCenter - direction * MathF.Max(0f, along - 6f);
+            Fly(DroneFlightModel.HeadingOf(aim - FlatPosition), Profile.MinSpeed, mayLeave: true);
+            float stopping = speed * speed / (2f * RolloutDeceleration);
+            if (along <= stopping)
+            {
+                float offTrack = MathF.Abs(DroneFlightModel.DeltaAngle(heading, RunwayHeading));
+                if (offTrack > GoAroundDegrees || along < 0f)
+                {
+                    mode = UavMode.Return; // go around
+                    return;
+                }
+
+                heading = RunwayHeading;
+                mode = UavMode.Rollout;
+            }
+        }
+
+        /// <summary>On the ground: brakes straight along the runway and parks on the spot.</summary>
+        private void TickRollout()
+        {
+            speed = MathF.Max(0f, speed - RolloutDeceleration);
+            Vector2 next = FlatPosition + RunwayDirection * speed;
+            exactPosition = new Vector3(next.X, exactPosition.Y, next.Y);
+            SyncPosition();
+            if (speed <= 0f)
+            {
+                Park();
+            }
+        }
+
+        /// <summary>Back on its spot as the parked building; the flight's fuel is burnt and unfired missiles stay loaded.</summary>
+        private void Park()
+        {
+            Map map = Map;
+            Thing parked = grounded;
+            grounded = null;
+            bool wasSelected = Find.Selector.IsSelected(this);
+            int flown = flownTicks;
+            int missiles = hellfires;
+            Destroy(DestroyMode.Vanish);
+            if (!(parked is Building_Mq1 building) || building.Destroyed || map == null)
+            {
+                return;
+            }
+
+            building.SetHellfires(missiles);
+            building.Notify_Flown(flown);
+            GenSpawn.Spawn(building, padCell, map, padRotation, WipeMode.VanishOrMoveAside);
+            if (wasSelected)
+            {
+                Find.Selector.Select(building, playSound: false, forceDesignatorDeselect: false);
+            }
+        }
+
+        /// <summary>Out of fuel in the air: the aircraft is lost.</summary>
+        protected override void OnEnduranceSpent()
+        {
+            Messages.Message("HD_Mq1_Lost".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NegativeEvent, false);
+            Thing parked = grounded;
+            grounded = null;
+            Destroy(DestroyMode.Vanish);
+            if (parked != null && !parked.Destroyed)
+            {
+                parked.Destroy(DestroyMode.Vanish);
             }
         }
 
@@ -178,42 +565,36 @@ namespace Helodrace
             mode = UavMode.Orbit;
         }
 
-        /// <summary>Heads out over the nearest edge; once past the off-map margin it is back at base.</summary>
-        private void TickLeaving()
+        /// <summary>On the runway it sits on the ground; after lift-off it climbs; on final it descends to the spot.</summary>
+        protected override float AltitudeFactor
         {
-            Vector2 position = FlatPosition;
-            Vector2 size = MapSize;
-            float[] gaps = { position.X, size.X - position.X, position.Y, size.Y - position.Y };
-            int nearest = Array.IndexOf(gaps, MathF.Min(MathF.Min(gaps[0], gaps[1]), MathF.Min(gaps[2], gaps[3])));
-            float exitHeading = nearest switch { 0 => 270f, 1 => 90f, 2 => 180f, _ => 0f };
-            Fly(exitHeading, Profile.MaxSpeed, mayLeave: true);
-
-            float margin = DroneFlightModel.OffMapMargin(Profile) + 2f;
-            position = FlatPosition;
-            if (position.X < -margin || position.Y < -margin || position.X > size.X + margin || position.Y > size.Y + margin)
+            get
             {
-                station?.TryGetComp<CompMq1GroundStation>()?.Notify_Recovered(this);
-                Destroy(DestroyMode.Vanish);
+                switch (mode)
+                {
+                    case UavMode.TakeOff:
+                        return liftOffTick < 0 ? 0f : Mathf.Clamp01((flightTicks - liftOffTick) / (float)ClimbAfterLiftOffTicks);
+                    case UavMode.Rollout:
+                        return 0f;
+                    case UavMode.Landing:
+                        float along = Vector2.Dot(padCenter - FlatPosition, RunwayDirection);
+                        return Mathf.Clamp01(along / ApproachLength);
+                    default:
+                        return liftOffTick < 0 ? 1f : Mathf.Clamp01((flightTicks - liftOffTick) / (float)ClimbAfterLiftOffTicks);
+                }
             }
-        }
-
-        protected override void OnEnduranceSpent()
-        {
-            Messages.Message("HD_Mq1_EnduranceOut".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, false);
-            strikeTarget = LocalTargetInfo.Invalid;
-            mode = UavMode.Leaving;
         }
 
         public override IEnumerable<Gizmo> CommandGizmos()
         {
+            if (OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned || !Building_Mq1.ControlAvailable(Map, OwnerFaction))
+            {
+                yield break;
+            }
+
             foreach (Gizmo gizmo in base.CommandGizmos())
             {
                 yield return gizmo;
-            }
-
-            if (OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned)
-            {
-                yield break;
             }
 
             Command_Action strike = new Command_Action
@@ -234,15 +615,19 @@ namespace Helodrace
 
             yield return strike;
 
-            yield return new Command_Action
+            Command_Action home = new Command_Action
             {
                 defaultLabel = "HD_Mq1_Return_Label".Translate().ToString(),
                 defaultDesc = "HD_Mq1_Return_Desc".Translate().ToString(),
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/Halt", false) ?? BaseContent.BadTex,
-                Disabled = !CanTakeCommands,
-                disabledReason = "HD_Uav_Busy".Translate().ToString(),
                 action = ReturnToBase
             };
+            if (!CanTakeCommands || mode == UavMode.Return)
+            {
+                home.Disable("HD_Uav_Busy".Translate());
+            }
+
+            yield return home;
         }
 
         private void BeginStrikeTargeting()
@@ -272,49 +657,16 @@ namespace Helodrace
 
     public class CompProperties_Mq1GroundStation : CompProperties
     {
-        /// <summary>Hellfire missiles are loaded from items lying within this many cells of the computer.</summary>
-        public float loadRadius = 8f;
-        /// <summary>Refuelling and turn-around after a sortie, ticks.</summary>
-        public int turnaroundTicks = 10000;
-
         public CompProperties_Mq1GroundStation()
         {
             compClass = typeof(CompMq1GroundStation);
         }
     }
 
-    /// <summary>
-    /// The computer's MQ-1 ground control: launches a sortie (loading up to two Hellfire missiles kept near the
-    /// computer), shows the drone's commands while it flies, and counts the turn-around after it is back.
-    /// </summary>
+    /// <summary>The computer's MQ-1 control: while powered it shows the commands of the faction's MQ-1s in the air.</summary>
     public class CompMq1GroundStation : ThingComp
     {
-        public const string HellfireItemDefName = "HD_AGM114_Missile";
-
-        private Thing activeUav;
-        private int readyTick;
-
-        private CompProperties_Mq1GroundStation Props => (CompProperties_Mq1GroundStation)props;
-        private PredatorUav ActiveUav => activeUav is PredatorUav uav && !uav.Destroyed && uav.Spawned ? uav : null;
         private bool Powered => parent.TryGetComp<CompPowerTrader>()?.PowerOn != false;
-
-        public override void PostExposeData()
-        {
-            base.PostExposeData();
-            Scribe_References.Look(ref activeUav, "activeMq1");
-            Scribe_Values.Look(ref readyTick, "mq1ReadyTick");
-        }
-
-        public void Notify_Recovered(PredatorUav uav)
-        {
-            if (activeUav == uav)
-            {
-                activeUav = null;
-            }
-
-            readyTick = Find.TickManager.TicksGame + Props.turnaroundTicks;
-            Messages.Message("HD_Mq1_Returned".Translate(Props.turnaroundTicks.ToStringTicksToPeriod()), parent, MessageTypeDefOf.NeutralEvent, false);
-        }
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
@@ -323,114 +675,29 @@ namespace Helodrace
                 yield return gizmo;
             }
 
-            if (parent.Faction != Faction.OfPlayer)
+            if (parent.Faction != Faction.OfPlayer || !Powered || parent.Map == null)
             {
                 yield break;
             }
 
-            PredatorUav uav = ActiveUav;
-            if (uav != null)
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(PredatorUav.FlyingDefName);
+            if (flyingDef == null)
             {
-                if (Powered)
+                yield break;
+            }
+
+            foreach (Thing thing in parent.Map.listerThings.ThingsOfDef(flyingDef))
+            {
+                if (thing is PredatorUav uav && uav.OwnerFaction == parent.Faction)
                 {
                     foreach (Gizmo gizmo in uav.CommandGizmos())
                     {
                         yield return gizmo;
                     }
-                }
 
-                yield break;
-            }
-
-            int waiting = readyTick - Find.TickManager.TicksGame;
-            Command_Action launch = new Command_Action
-            {
-                defaultLabel = "HD_Mq1_Launch_Label".Translate().ToString(),
-                defaultDesc = "HD_Mq1_Launch_Desc".Translate(Props.loadRadius.ToString("0"), PredatorUav.MaxHellfires).ToString(),
-                icon = DefDatabase<ThingDef>.GetNamedSilentFail(PredatorUav.FlyingDefName)?.uiIcon ?? BaseContent.BadTex,
-                action = BeginLaunch
-            };
-            if (!Powered)
-            {
-                launch.Disable("HD_Mq1_NoPower".Translate());
-            }
-            else if (waiting > 0)
-            {
-                launch.Disable("HD_Mq1_Turnaround".Translate(waiting.ToStringTicksToPeriod()));
-            }
-
-            yield return launch;
-        }
-
-        private void BeginLaunch()
-        {
-            Map map = parent.Map;
-            Find.Targeter.BeginTargeting(new TargetingParameters
-            {
-                canTargetLocations = true,
-                canTargetPawns = false,
-                canTargetBuildings = false,
-                canTargetItems = false,
-                validator = target => target.Cell.InBounds(map)
-            }, target => Launch(target.Cell));
-        }
-
-        private void Launch(IntVec3 center)
-        {
-            Map map = parent.Map;
-            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(PredatorUav.FlyingDefName);
-            if (map == null || flyingDef == null || ActiveUav != null || !Powered)
-            {
-                return;
-            }
-
-            int loaded = TakeHellfires(map, PredatorUav.MaxHellfires);
-            IntVec3 edge = CellFinder.RandomEdgeCell(map);
-            if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), edge, map) is PredatorUav uav))
-            {
-                return;
-            }
-
-            uav.Enter(parent, loaded, center);
-            activeUav = uav;
-            Messages.Message("HD_Mq1_Launched".Translate(loaded), uav, MessageTypeDefOf.NeutralEvent, false);
-        }
-
-        /// <summary>Takes up to <paramref name="count"/> Hellfire missiles from items near the computer.</summary>
-        private int TakeHellfires(Map map, int count)
-        {
-            ThingDef missileDef = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
-            if (missileDef == null)
-            {
-                return 0;
-            }
-
-            int taken = 0;
-            int cells = GenRadial.NumCellsInRadius(Props.loadRadius);
-            for (int i = 0; i < cells && taken < count; i++)
-            {
-                IntVec3 cell = parent.Position + GenRadial.RadialPattern[i];
-                if (!cell.InBounds(map))
-                {
-                    continue;
-                }
-
-                List<Thing> things = cell.GetThingList(map);
-                for (int j = things.Count - 1; j >= 0 && taken < count; j--)
-                {
-                    Thing thing = things[j];
-                    if (thing.def != missileDef || thing.IsForbidden(Faction.OfPlayer))
-                    {
-                        continue;
-                    }
-
-                    int take = Math.Min(count - taken, thing.stackCount);
-                    thing.SplitOff(take).Destroy(DestroyMode.Vanish);
-                    taken += take;
+                    yield break; // one aircraft's commands at a time
                 }
             }
-
-            return taken;
         }
     }
 }

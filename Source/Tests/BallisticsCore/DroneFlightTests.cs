@@ -22,6 +22,71 @@ internal static class DroneFlightTests
         OffMapTurnComesBack();
         SwitchbladeAttackRunNearEdge();
         AirLaunchedHellfireHits();
+        Mq1ApproachCapturesCenterline();
+    }
+
+    // Same figures and sequence as PredatorUav: return by extended-centreline capture, final approach, touchdown so
+    // the rollout stops on the parking spot. Many start points and headings, all round the spot.
+    private static void Mq1ApproachCapturesCenterline()
+    {
+        var profile = new DroneFlightProfile
+        {
+            CruiseSpeed = 20f / 60f, MaxSpeed = 0.4f, MinSpeed = 0.27f, Acceleration = 0.006f, Deceleration = 0.006f,
+            MaxTurnDegreesPerTick = 2f, TurnRateChangePerTick = 0.25f, HeadingGain = 0.12f
+        };
+        const float approach = 30f, deceleration = 0.01f;
+        Vector2 pad = new Vector2(60f, 60f);
+        foreach (float runway in new[] { 0f, 90f, 225f })
+        {
+            Vector2 dir = DroneFlightModel.Direction(runway);
+            for (int start = 0; start < 8; start++)
+            {
+                foreach (float startHeading in new[] { 0f, 135f, 270f })
+                {
+                    Vector2 position = pad + DroneFlightModel.Direction(start * 45f) * 35f;
+                    var s = new DroneFlightState { Position = position, Heading = startHeading, Speed = profile.CruiseSpeed };
+                    bool landing = false, touched = false, outbound = false;
+                    float stopAlong = float.NaN, touchHeadingError = 0f;
+                    for (int t = 0; t < 6000 && !touched; t++)
+                    {
+                        Vector2 toPad = pad - s.Position;
+                        float along = Vector2.Dot(toPad, dir);
+                        if (!landing)
+                        {
+                            if (along < approach * 0.6f) outbound = true;
+                            else if (along >= approach + 20f) outbound = false;
+                            Vector2 aim = !outbound ? pad - dir * MathF.Max(0f, along - 10f) : pad - dir * (approach + 25f);
+                            DroneFlightModel.Step(profile, ref s, DroneFlightModel.HeadingToward(profile, s, aim), profile.CruiseSpeed);
+                            toPad = pad - s.Position;
+                            along = Vector2.Dot(toPad, dir);
+                            float offLine = (toPad - dir * along).Length();
+                            landing = !outbound && along >= approach * 0.6f && offLine < 2f && along <= approach + 5f
+                                && MathF.Abs(DroneFlightModel.DeltaAngle(s.Heading, runway)) < 15f;
+                        }
+                        else
+                        {
+                            Vector2 aim = pad - dir * MathF.Max(0f, along - 6f);
+                            DroneFlightModel.Step(profile, ref s, DroneFlightModel.HeadingOf(aim - s.Position), profile.MinSpeed);
+                            along = Vector2.Dot(pad - s.Position, dir);
+                            if (along <= s.Speed * s.Speed / (2f * deceleration))
+                            {
+                                touched = true;
+                                touchHeadingError = MathF.Abs(DroneFlightModel.DeltaAngle(s.Heading, runway));
+                                // Rollout straight along the runway.
+                                float v = s.Speed;
+                                Vector2 p = s.Position;
+                                while (v > 0f) { v = MathF.Max(0f, v - deceleration); p += dir * v; }
+                                stopAlong = Vector2.Dot(pad - p, dir);
+                                check(Vector2.Distance(p, pad) < 1.5f, $"MQ-1 parks on the spot (runway {runway}, start {start}, heading {startHeading}): {Vector2.Distance(p, pad):F2} off");
+                            }
+                        }
+                    }
+
+                    check(touched, $"MQ-1 lands (runway {runway}, start {start}, heading {startHeading})");
+                    check(touchHeadingError < 35f, $"MQ-1 touches down lined up: {touchHeadingError:F1} degrees off");
+                }
+            }
+        }
     }
 
     // MQ-1 Hellfire (HD_AGM114_Proj): launched from the drone's height, it dives onto the target (same figures as the def).

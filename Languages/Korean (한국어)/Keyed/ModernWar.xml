@@ -58,19 +58,13 @@
   <HD_Raven_Recall_Label>RQ-11 회수</HD_Raven_Recall_Label>
   <HD_Raven_Recall_Desc>RQ-11을 조종자에게 되돌립니다. 조종자가 받아 듭니다.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>RQ-11 레이븐의 배터리가 다 닳았습니다. 활공하며 내려옵니다.</HD_Raven_BatteryFlat>
-  <HD_Mq1_Launch_Label>MQ-1 출격</HD_Mq1_Launch_Label>
-  <HD_Mq1_Launch_Desc>MQ-1 프레데터를 보내 한 지점을 돌게 합니다. 지도 가장자리 너머에서 날아와 아래의 열린 땅을 밝힙니다. 이 컴퓨터에서 {0}칸 안에 놓인 AGM-114 헬파이어 미사일을 최대 {1}발까지 싣습니다.</HD_Mq1_Launch_Desc>
-  <HD_Mq1_NoPower>컴퓨터에 전력이 없습니다.</HD_Mq1_NoPower>
-  <HD_Mq1_Turnaround>급유·정비 중: {0} 후 출격 가능.</HD_Mq1_Turnaround>
-  <HD_Mq1_Launched>MQ-1 프레데터가 헬파이어 미사일 {0}발을 싣고 출격했습니다.</HD_Mq1_Launched>
   <HD_Mq1_Hellfire_Label>헬파이어 ({0})</HD_Mq1_Hellfire_Label>
   <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>남은 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfire>
   <HD_Mq1_Hellfires>헬파이어 미사일: {0}</HD_Mq1_Hellfires>
-  <HD_Mq1_Return_Label>기지로 귀환</HD_Mq1_Return_Label>
-  <HD_Mq1_Return_Desc>MQ-1을 가장 가까운 지도 가장자리 너머 기지로 돌려보냅니다.</HD_Mq1_Return_Desc>
-  <HD_Mq1_EnduranceOut>MQ-1 프레데터의 연료가 부족해 기지로 돌아갑니다.</HD_Mq1_EnduranceOut>
-  <HD_Mq1_Returned>MQ-1 프레데터가 기지에 돌아왔습니다. {0} 후 다시 출격할 수 있습니다.</HD_Mq1_Returned>
+  <HD_Mq1_Return_Label>귀환·착륙</HD_Mq1_Return_Label>
+  <HD_Mq1_Return_Desc>MQ-1을 주기 자리로 되돌려 방향을 맞추고 그 자리에 착륙시킵니다.</HD_Mq1_Return_Desc>
+  <HD_Mq1_EnduranceOut>MQ-1 프레데터의 연료가 부족해 착륙하러 돌아갑니다.</HD_Mq1_EnduranceOut>
   <HD_FpvModule_None>모듈 없음</HD_FpvModule_None>
   <HD_FpvModule_Heat>대전차고폭(HEAT)</HD_FpvModule_Heat>
   <HD_FpvModule_He>고폭(HE)</HD_FpvModule_He>
@@ -95,4 +89,15 @@
   <HD_FpvDrone_Inspect_Module>모듈: {0}</HD_FpvDrone_Inspect_Module>
   <HD_FpvDrone_Inspect_Rounds>장전한 박격포탄: {0}발 ({1})</HD_FpvDrone_Inspect_Rounds>
   <HD_FpvDrone_Inspect_Fiber>광섬유 통 장착</HD_FpvDrone_Inspect_Fiber>
+  <HD_Mq1_TakeOff_Label>이륙</HD_Mq1_TakeOff_Label>
+  <HD_Mq1_TakeOff_Desc>기체가 향한 방향으로 이륙하고 돌 지점을 고릅니다. 실은 연료: 비행 {0}.</HD_Mq1_TakeOff_Desc>
+  <HD_Mq1_NoComputer>조종하려면 이 지도에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>
+  <HD_Mq1_NoFuel>비행할 연료가 부족합니다.</HD_Mq1_NoFuel>
+  <HD_Mq1_LoadHellfire_Label>헬파이어 장착 ({0}/{1})</HD_Mq1_LoadHellfire_Label>
+  <HD_Mq1_LoadHellfire_Desc>{0}칸 안에 놓인 AGM-114 헬파이어 미사일을 날개 레일에 최대 {1}발까지 답니다.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_HellfireFull>두 레일에 모두 달려 있습니다.</HD_Mq1_HellfireFull>
+  <HD_Mq1_UnloadHellfire_Label>헬파이어 내리기</HD_Mq1_UnloadHellfire_Label>
+  <HD_Mq1_UnloadHellfire_Desc>레일에서 헬파이어 미사일을 내려 기체 옆에 둡니다.</HD_Mq1_UnloadHellfire_Desc>
+  <HD_Mq1_NoHellfireNearby>{0}칸 안에 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfireNearby>
+  <HD_Mq1_Lost>MQ-1 프레데터가 공중에서 연료가 떨어져 추락했습니다.</HD_Mq1_Lost>
 </LanguageData>
