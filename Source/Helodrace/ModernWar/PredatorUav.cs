@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Helodrace.Ballistics;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Waylith.Math;
 using Vector2 = System.Numerics.Vector2;
@@ -347,6 +348,12 @@ namespace Helodrace
         /// <summary>Flying out behind the spot before turning onto the centreline (kept until far enough out).</summary>
         private bool outbound;
         private LocalTargetInfo strikeTarget = LocalTargetInfo.Invalid;
+        /// <summary>The map it took off from and lands back on.</summary>
+        private Map homeMap;
+        /// <summary>While leaving a map: where it flies to across the world (null and homeward = back to its home map).</summary>
+        private MapParent departDestination;
+        private bool departHomeward;
+        private float departHeading;
 
         protected override DroneFlightProfile Profile => PredatorProfile;
         protected override float OrbitRadius => 40f;
@@ -358,6 +365,9 @@ namespace Helodrace
         protected override string BodyTexPath => TexturePrefix + Math.Clamp(rails.Count, 0, MaxHellfires);
         public override Faction OwnerFaction => grounded?.Faction;
         public int Hellfires => rails.Count;
+        public Map HomeMap => homeMap;
+        public List<ThingDef> Rails => rails;
+        public bool IsAway => Map != null && Map != homeMap;
         private float RunwayHeading => padRotation.AsAngle;
 
         public void TakeOff(Building_Mq1 parked, IntVec3 cell, Rot4 rotation, Vector2 center, IntVec3 orbitCenter)
@@ -368,6 +378,7 @@ namespace Helodrace
             padCenter = center;
             rails = new List<ThingDef>(parked.Rails);
             int endurance = parked.EnduranceTicks;
+            homeMap = Map;
             BeginFlight(center, rotation.AsAngle, 0f, orbitCenter);
             enduranceTicks = endurance;
             flownTicks = 0;
@@ -388,9 +399,18 @@ namespace Helodrace
 
         public void ReturnToBase()
         {
-            if (CanTakeCommands)
+            if (!CanTakeCommands)
             {
-                strikeTarget = LocalTargetInfo.Invalid;
+                return;
+            }
+
+            strikeTarget = LocalTargetInfo.Invalid;
+            if (IsAway)
+            {
+                BeginDeparture(null, true);
+            }
+            else
+            {
                 mode = UavMode.Return;
             }
         }
@@ -418,6 +438,10 @@ namespace Helodrace
             Scribe_Values.Look(ref flownTicks, "flownTicks");
             Scribe_Values.Look(ref outbound, "outbound");
             Scribe_TargetInfo.Look(ref strikeTarget, "strikeTarget");
+            Scribe_References.Look(ref homeMap, "homeMap");
+            Scribe_References.Look(ref departDestination, "departDestination");
+            Scribe_Values.Look(ref departHomeward, "departHomeward");
+            Scribe_Values.Look(ref departHeading, "departHeading");
         }
 
         protected override void TickMode()
@@ -440,21 +464,111 @@ namespace Helodrace
                 case UavMode.Rollout:
                     TickRollout();
                     break;
+                case UavMode.Leaving:
+                    TickDeparture();
+                    break;
                 default:
                     base.TickMode();
                     break;
             }
 
-            if (mode != UavMode.Return && mode != UavMode.Landing && mode != UavMode.Rollout && mode != UavMode.TakeOff
-                && enduranceTicks <= TicksHome() + FuelReserveTicks)
+            if (!Destroyed && Spawned && mode != UavMode.Return && mode != UavMode.Landing && mode != UavMode.Rollout
+                && mode != UavMode.TakeOff && mode != UavMode.Leaving && enduranceTicks <= TicksHome() + FuelReserveTicks)
             {
                 Messages.Message("HD_Mq1_EnduranceOut".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, false);
-                strikeTarget = LocalTargetInfo.Invalid;
-                mode = UavMode.Return;
+                ReturnToBase();
             }
         }
 
-        private int TicksHome() => Mathf.CeilToInt((Vector2.Distance(FlatPosition, padCenter) + ApproachLength * 2f) / CruiseSpeed);
+        /// <summary>Flight time left to the parking spot: across this map, over the world and down the approach at home.</summary>
+        private int TicksHome()
+        {
+            if (!IsAway)
+            {
+                return Mathf.CeilToInt((Vector2.Distance(FlatPosition, padCenter) + ApproachLength * 2f) / CruiseSpeed);
+            }
+
+            return Mq1Expedition.TicksToLeave(Map) + Mq1Expedition.TransitTicks(Map.Tile, homeMap?.Tile ?? Map.Tile)
+                + Mq1Expedition.TicksToLandAt(homeMap, ApproachLength);
+        }
+
+        /// <summary>Flight time of an expedition from here to <paramref name="target"/>, a loiter there and home again.</summary>
+        public int ExpeditionTicks(MapParent target)
+        {
+            PlanetTile here = Map.Tile;
+            PlanetTile home = homeMap?.Tile ?? here;
+            if (target.Map == homeMap)
+            {
+                return TicksHome() + FuelReserveTicks;
+            }
+
+            return Mq1Expedition.TicksToLeave(Map) + Mq1Expedition.TransitTicks(here, target.Tile)
+                + Mq1Expedition.MinimumLoiterTicks + Mq1Expedition.TicksToLeave(target.Map)
+                + Mq1Expedition.TransitTicks(target.Tile, home) + Mq1Expedition.TicksToLandAt(homeMap, ApproachLength)
+                + FuelReserveTicks;
+        }
+
+        /// <summary>
+        /// Sets off across the world: flies straight out over the map edge toward <paramref name="destination"/> (or
+        /// home), then travels as a world object. Commands wait until it comes in over its next map.
+        /// </summary>
+        public void BeginDeparture(MapParent destination, bool homeward)
+        {
+            if (Map == null || (!homeward && destination == null))
+            {
+                return;
+            }
+
+            PlanetTile to = homeward ? homeMap?.Tile ?? Map.Tile : destination.Tile;
+            strikeTarget = LocalTargetInfo.Invalid;
+            departDestination = homeward ? null : destination;
+            departHomeward = homeward;
+            departHeading = Mq1Expedition.HeadingFromTo(Map.Tile, to, heading);
+            mode = UavMode.Leaving;
+        }
+
+        /// <summary>Straight out toward the destination until clear of the map, then into the world.</summary>
+        private void TickDeparture()
+        {
+            --enduranceTicks; // the base tick counts fuel only while it takes commands
+            Fly(departHeading, Profile.CruiseSpeed, mayLeave: true);
+            if (Mq1Expedition.IsClearOfMap(FlatPosition, MapSize))
+            {
+                Mq1Expedition.Depart(this, departDestination, departHomeward);
+            }
+        }
+
+        /// <summary>One tick in the world between maps: burns fuel. Returns false once the tank is empty.</summary>
+        public bool TickTransit()
+        {
+            flownTicks++;
+            flightTicks++;
+            return --enduranceTicks > 0;
+        }
+
+        /// <summary>
+        /// Comes in over the edge of <paramref name="map"/> from the side facing <paramref name="fromTile"/>: back home
+        /// it flies the approach and lands; elsewhere it circles the map's centre.
+        /// </summary>
+        public void ArriveOver(Map map, PlanetTile fromTile, bool homeward)
+        {
+            Vector2 size = new Vector2(map.Size.x, map.Size.z);
+            float inbound = Mq1Expedition.HeadingFromTo(map.Tile, fromTile, heading + 180f);
+            Vector2 entry = Mq1Expedition.EdgeEntryPoint(size, inbound);
+            departDestination = null;
+            departHomeward = false;
+            outbound = false;
+            PlaceInFlight(entry, inbound + 180f, Profile.CruiseSpeed);
+            if (homeward && map == homeMap)
+            {
+                mode = UavMode.Return;
+            }
+            else
+            {
+                mode = UavMode.Orbit;
+                SetOrbit(map.Center);
+            }
+        }
 
         /// <summary>Ground roll along the parking spot's facing; lifts off at lift-off speed, then climbs to the orbit.</summary>
         private void TickTakeOff()
@@ -579,6 +693,12 @@ namespace Helodrace
         protected override void OnEnduranceSpent()
         {
             Messages.Message("HD_Mq1_Lost".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NegativeEvent, false);
+            LoseAircraft();
+        }
+
+        /// <summary>The aircraft and the parked building it stands for are gone.</summary>
+        public void LoseAircraft()
+        {
             Thing parked = grounded;
             grounded = null;
             Destroy(DestroyMode.Vanish);
@@ -660,7 +780,8 @@ namespace Helodrace
 
         public override IEnumerable<Gizmo> CommandGizmos()
         {
-            if (OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned || !Building_Mq1.ControlAvailable(Map, OwnerFaction))
+            // Flown over a satellite link from the computer at home, wherever it is.
+            if (OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned || !Building_Mq1.ControlAvailable(homeMap ?? Map, OwnerFaction))
             {
                 yield break;
             }
@@ -701,6 +822,20 @@ namespace Helodrace
             }
 
             yield return home;
+
+            Command_Action expedition = new Command_Action
+            {
+                defaultLabel = "HD_Mq1_Expedition_Label".Translate().ToString(),
+                defaultDesc = "HD_Mq1_Expedition_Desc".Translate(Mq1Expedition.TransitTicksPerTile.ToStringTicksToPeriod()).ToString(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/FormCaravan", false) ?? def.uiIcon ?? BaseContent.BadTex,
+                action = () => Mq1Expedition.BeginTargeting(this)
+            };
+            if (!CanTakeCommands)
+            {
+                expedition.Disable("HD_Uav_Busy".Translate());
+            }
+
+            yield return expedition;
         }
 
         private void BeginStrikeTargeting()
@@ -770,6 +905,19 @@ namespace Helodrace
 
                     yield break; // one aircraft's commands at a time
                 }
+            }
+
+            // Away on an expedition: select it over its map or in the world, where its commands are.
+            GlobalTargetInfo away = Mq1Expedition.AwayAircraft(parent.Map);
+            if (away.IsValid)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "HD_Mq1_ShowAway_Label".Translate().ToString(),
+                    defaultDesc = "HD_Mq1_ShowAway_Desc".Translate().ToString(),
+                    icon = flyingDef.uiIcon ?? BaseContent.BadTex,
+                    action = () => CameraJumper.TryJumpAndSelect(away)
+                };
             }
         }
     }

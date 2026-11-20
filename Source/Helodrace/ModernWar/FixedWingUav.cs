@@ -87,6 +87,17 @@ namespace Helodrace
             SyncPosition();
         }
 
+        /// <summary>Puts the aircraft at a point in level flight, as when it comes in over the edge of another map.</summary>
+        protected void PlaceInFlight(Vector2 position, float startHeading, float startSpeed)
+        {
+            exactPosition = new Vector3(position.X, 0f, position.Y);
+            heading = DroneFlightModel.NormalizeHeading(startHeading);
+            speed = startSpeed;
+            turnRate = 0f;
+            hasDesiredHeading = false;
+            SyncPosition();
+        }
+
         public void SetOrbit(IntVec3 center)
         {
             if (Map == null || !center.InBounds(Map) || !CanTakeCommands)

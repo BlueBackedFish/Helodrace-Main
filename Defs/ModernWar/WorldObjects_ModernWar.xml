@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <WorldObjectDef>
+    <defName>HD_MQ1Transit</defName>
+    <label>MQ-1 Predator</label>
+    <description>An MQ-1 Predator in flight between distant places, flown over a satellite link from its ground station.</description>
+    <worldObjectClass>Helodrace.HelodUavTransit</worldObjectClass>
+    <texture>Weapons/ModernWar/Drones/HD_MQ1_Hellfire0</texture>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>Weapons/ModernWar/Drones/HD_MQ1_Hellfire0</expandingIconTexture>
+    <expandingIconPriority>60</expandingIconPriority>
+    <expandingIconDrawSize>1.15</expandingIconDrawSize>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+    <allowCaravanIncidentsWhichGenerateMap>false</allowCaravanIncidentsWhichGenerateMap>
+  </WorldObjectDef>
+
+</Defs>

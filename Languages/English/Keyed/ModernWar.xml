@@ -63,7 +63,7 @@
   <HD_Mq1_NoHellfire>No Hellfire missiles left.</HD_Mq1_NoHellfire>
   <HD_Mq1_Hellfires>Hellfire rails: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>Return and land</HD_Mq1_Return_Label>
-  <HD_Mq1_Return_Desc>Fly the MQ-1 back to its parking spot, line it up and land it there.</HD_Mq1_Return_Desc>
+  <HD_Mq1_Return_Desc>Fly the MQ-1 back to its parking spot, line it up and land it there. Over another map, it first flies back across the world.</HD_Mq1_Return_Desc>
   <HD_Mq1_EnduranceOut>The MQ-1 Predator is low on fuel and is returning to land.</HD_Mq1_EnduranceOut>
   <HD_FpvModule_None>no module</HD_FpvModule_None>
   <HD_FpvModule_Heat>HEAT</HD_FpvModule_Heat>
@@ -101,4 +101,21 @@
   <HD_Mq1_UnloadHellfire_Desc>Take the Hellfire missiles off the rails and set them down beside the aircraft.</HD_Mq1_UnloadHellfire_Desc>
   <HD_Mq1_NoHellfireNearby>No Hellfire missiles within {0} cells.</HD_Mq1_NoHellfireNearby>
   <HD_Mq1_Lost>An MQ-1 Predator ran out of fuel in the air and was lost.</HD_Mq1_Lost>
+  <HD_Mq1_Expedition_Label>Expedition</HD_Mq1_Expedition_Label>
+  <HD_Mq1_Expedition_Desc>Send the MQ-1 to another place on the world: a map that is already open, such as another colony or a caravan's encounter, or a site or hostile settlement, whose map its arrival opens ahead of any caravan. It flies out over the map edge, crosses the world at {0} per tile and circles the centre of the map it reaches. It needs fuel for the way there, an hour over the target and the way home; the computer at home keeps flying it. Choose the home colony to fly it back.</HD_Mq1_Expedition_Desc>
+  <HD_Mq1_Expedition_NoTarget>Choose a colony, open map, site or hostile settlement on this layer.</HD_Mq1_Expedition_NoTarget>
+  <HD_Mq1_Expedition_Here>The MQ-1 is already over this map.</HD_Mq1_Expedition_Here>
+  <HD_Mq1_Expedition_NoMap>This place has no map to fly over.</HD_Mq1_Expedition_NoMap>
+  <HD_Mq1_Expedition_OutOfRange>Out of range: needs {0} of flight, {1} of fuel left.</HD_Mq1_Expedition_OutOfRange>
+  <HD_Mq1_Expedition_EnterOpen>Enter the open map</HD_Mq1_Expedition_EnterOpen>
+  <HD_Mq1_Expedition_Preload>Open the map on arrival</HD_Mq1_Expedition_Preload>
+  <HD_Mq1_Expedition_Flight>Flight: {0} (fuel left {1})</HD_Mq1_Expedition_Flight>
+  <HD_Mq1_Expedition_Departed>The MQ-1 Predator is flying to {0}. Flight time: {1}.</HD_Mq1_Expedition_Departed>
+  <HD_Mq1_Expedition_Arrived>The MQ-1 Predator has arrived over {0}.</HD_Mq1_Expedition_Arrived>
+  <HD_Mq1_Expedition_ArrivedHome>The MQ-1 Predator is back over {0} and coming in to land.</HD_Mq1_Expedition_ArrivedHome>
+  <HD_Mq1_Expedition_TargetGone>The MQ-1's destination is gone. It is flying home.</HD_Mq1_Expedition_TargetGone>
+  <HD_Mq1_Expedition_HomeGone>The MQ-1 Predator has nowhere to land and was lost.</HD_Mq1_Expedition_HomeGone>
+  <HD_Mq1_Expedition_Inspect>Flying to {0}: {1} left</HD_Mq1_Expedition_Inspect>
+  <HD_Mq1_ShowAway_Label>Find MQ-1</HD_Mq1_ShowAway_Label>
+  <HD_Mq1_ShowAway_Desc>Select this station's MQ-1 where it is now, over another map or in the world. Its commands are there.</HD_Mq1_ShowAway_Desc>
 </LanguageData>
