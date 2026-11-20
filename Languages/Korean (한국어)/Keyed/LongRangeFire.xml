@@ -27,12 +27,14 @@
   <HD_LongRangeFire_MountLifted>포다리를 들어 옮기는 중</HD_LongRangeFire_MountLifted>
   <HD_LongRangeFire_NotAimed>목표 방향으로 방열되지 않음</HD_LongRangeFire_NotAimed>
   <HD_LongRangeFire_MrsiLabel>다발 동시 탄착(MRSI)</HD_LongRangeFire_MrsiLabel>
-  <HD_LongRangeFire_MrsiDesc>한 포가 여러 발을 점점 낮은 탄도로 쏘아 모든 포탄이 드러난 지점에 같은 순간 떨어지게 합니다. 명령할 때 각 포에 포반이 배치되고 포탄이 장전되어 있어야 하며, 발사 사이에는 탄약수가 포에서 {4}칸 안에 쌓인 준비탄을 장전합니다.
+  <HD_LongRangeFire_MrsiDesc>한 포가 여러 발을 점점 낮은 탄도로 쏘아 모든 포탄이 드러난 지점에 같은 순간 떨어지게 합니다. 명령할 때 각 포에 포반이 배치되고 포탄이 장전되어 있어야 합니다. 방열을 마친 포는 포반원 한 명이 나머지 포탄을 저장소에서 가져와 포 옆에 쌓아 두며, 모든 포가 포탄을 갖추면 포대가 사격합니다.
 
 사거리: 월드 {0}타일. 산포 반경: {1}칸.
 현재 연사 속도에서 발수: {2}발({3}마다 1발).</HD_LongRangeFire_MrsiDesc>
   <HD_LongRangeFire_MrsiRateTooLow>연사 속도가 낮아 두 발 이상 쏠 수 없음</HD_LongRangeFire_MrsiRateTooLow>
-  <HD_LongRangeFire_MrsiNoReadyRounds>포 옆에 준비탄 없음</HD_LongRangeFire_MrsiNoReadyRounds>
+  <HD_LongRangeFire_MrsiNoRounds>{0}: 다발 동시 탄착에 쓸 포탄을 가져올 수 없어 임무를 취소합니다.</HD_LongRangeFire_MrsiNoRounds>
+  <HD_LongRangeFire_MrsiReduced>{0}: 포탄을 {1}발만 가져올 수 있어 {1}발을 쏩니다.</HD_LongRangeFire_MrsiReduced>
+  <HD_LongRangeFire_InspectMrsiFetching>{0} 다발 동시 탄착: 포탄 가져오는 중({1}/{2}발 준비)</HD_LongRangeFire_InspectMrsiFetching>
   <HD_LongRangeFire_MrsiOrdered>포 {0}문이 {1}에 다발 동시 탄착 사격을 위해 방열을 시작했습니다: 모두 {2}발.</HD_LongRangeFire_MrsiOrdered>
   <HD_LongRangeFire_InspectMrsi>{0} 다발 동시 탄착: {1}/{2}발 발사, 다음 발 {3} 후, {4} 후 탄착</HD_LongRangeFire_InspectMrsi>
 </LanguageData>

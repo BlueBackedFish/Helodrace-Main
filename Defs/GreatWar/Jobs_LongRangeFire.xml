@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>HD_FetchMrsiRounds</defName>
+    <driverClass>Helodrace.JobDriver_FetchMrsiRounds</driverClass>
+    <reportString>bringing rounds up to TargetB.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>

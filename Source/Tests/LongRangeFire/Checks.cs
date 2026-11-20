@@ -19,6 +19,8 @@ public sealed class Checks : GameComponent
     private string output;
     private Map home;
     private readonly List<(CompMannable gun, Pawn crew)> manning = new();
+    // Once set, the crews man the guns with real jobs instead of the stand-in.
+    private bool realCrew;
     private IEnumerator<int> steps;
 
     public Checks(Game game) { }
@@ -62,7 +64,7 @@ public sealed class Checks : GameComponent
             int n = Math.Min(remaining, 200);
             for (int i = 0; i < n; i++)
             {
-                foreach (var (gun, crew) in manning)
+                foreach (var (gun, crew) in realCrew ? new List<(CompMannable, Pawn)>() : manning)
                 {
                     gun.ManForATick(crew);
                     // Stand-in for the relay job's carrying toil.
@@ -114,15 +116,18 @@ public sealed class Checks : GameComponent
         return turret.GetComp<CompLongRangeFire>();
     }
 
-    private void ReadyAmmo(CompLongRangeFire gun, string shell, int count)
+    private Thing Stock(IntVec3 cell, string shell, int count)
     {
-        IntVec3 cell = gun.parent.Position + new IntVec3(0, 0, 2);
         foreach (Thing t in cell.GetThingList(home).ToList()) if (t.def.category == ThingCategory.Item) t.Destroy();
         Thing stack = ThingMaker.MakeThing(Def<ThingDef>(shell));
         stack.stackCount = count;
         GenSpawn.Spawn(stack, cell, home);
         stack.SetForbidden(false, false);
+        return stack;
     }
+
+    private int StockCount(string shell) =>
+        home.listerThings.ThingsOfDef(Def<ThingDef>(shell)).Where(t => t.Spawned).Sum(t => t.stackCount);
 
     private static void Load(CompLongRangeFire gun, string shell) =>
         gun.Turret.gun.TryGetComp<CompChangeableProjectile>().LoadShell(Def<ThingDef>(shell), 1);
@@ -260,16 +265,26 @@ public sealed class Checks : GameComponent
         Check(battery.All(g => !g.HasMission), "ToT missions end after one round");
 
         // MRSI: several rounds per gun on different arcs, all landing together.
+        // The crews man the guns for real so one of them can bring rounds up.
         yield return 2500;
         foreach (CompLongRangeFire gun in new[] { a, b }) Load(gun, "HD_81mmMortarShell_M43HE");
         Load(c, "HD_3InchMortarShell_HE");
-        Check(a.MrsiRoundsAvailable() == 1, "Without ready rounds only the loaded shell is available");
-        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, near, target, LongRangeFireMode.Mrsi);
-        Check(!a.HasMission, "MRSI is refused without ready rounds beside the gun");
-        ReadyAmmo(a, "HD_81mmMortarShell_M43HE", 5);
-        ReadyAmmo(b, "HD_81mmMortarShell_M43HE", 5);
-        ReadyAmmo(c, "HD_3InchMortarShell_HE", 5);
-        Check(new[] { a, b, c }.All(g => g.ReadyRoundCount() == 5), "Ready rounds stacked beside each gun");
+        realCrew = true;
+        foreach (var (gun, crew) in manning)
+        {
+            crew.drafter.Drafted = false;
+            crew.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.ManTurret, gun.parent));
+        }
+        yield return 300;
+        Check(new[] { a, b, c }.All(g => g.parent.TryGetComp<CompMannable>().MannedNow), "Crews man the guns with real jobs");
+        // Rounds stacked right beside a gun are not loaded for MRSI any more.
+        Stock(a.parent.Position + new IntVec3(0, 0, 2), "HD_81mmMortarShell_M43HE", 3);
+        Check(a.ReadyRoundCount == 0, "Rounds lying beside the gun are not ready rounds");
+        foreach (Thing t in home.listerThings.ThingsOfDef(Def<ThingDef>("HD_81mmMortarShell_M43HE")).ToList()) t.Destroy();
+        IntVec3 depot = home.Center + new IntVec3(0, 0, -14);
+        Stock(depot, "HD_81mmMortarShell_M43HE", 10);
+        Stock(depot + new IntVec3(2, 0, 0), "HD_3InchMortarShell_HE", 10);
+        int stock81 = StockCount("HD_81mmMortarShell_M43HE"), stock3 = StockCount("HD_3InchMortarShell_HE");
         var mrsiBattery = new List<CompLongRangeFire> { a, b, c }.Where(g => g.InRange(near, LongRangeFireMode.Mrsi)).ToList();
         var byRate = mrsiBattery.ToDictionary(g => g, g => g.MrsiRoundsByRate());
         Impacts.Clear();
@@ -279,14 +294,36 @@ public sealed class Checks : GameComponent
         int expectedRounds = mrsiBattery.Sum(g => byRate[g]);
         var roundTicks = mrsiBattery.ToDictionary(g => g, g => new List<int>());
         var seen = mrsiBattery.ToDictionary(g => g, g => g.LastFireTick);
-        for (int i = 0; i < 12000 && Impacts.Count(x => x.map == near && shells.Contains(x.def)) < expectedRounds; i++)
+        bool sawFetch = false, plannedShort = false;
+        int mrsiPlannedTick = -1, took81 = -1, took3 = -1;
+        var heldAtPlan = new Dictionary<CompLongRangeFire, int>();
+        for (int i = 0; i < 20000 && Impacts.Count(x => x.map == near && shells.Contains(x.def)) < expectedRounds; i++)
         {
             yield return 1;
+            if (!sawFetch && home.mapPawns.FreeColonistsSpawned.Any(p => p.CurJob?.def?.defName == CompLongRangeFire.FetchJobDefName))
+            {
+                sawFetch = true;
+            }
+            if (i % 500 == 0 && mrsiPlannedTick < 0) Write("t" + i + " " + string.Join(" | ", mrsiBattery.Select(g => "held=" + g.MrsiRoundsHeld + " ready=" + g.ReadyForTot + " laid=" + g.Laid + " aimed=" + g.Aimed + " why=" + g.NotReadyReason() + " mount=" + CompTurretMount.For(g.parent).MountAngle.ToString("0.0") + " pend=" + CompTurretMount.For(g.parent).RelayPending + "/" + CompTurretMount.For(g.parent).PendingAngle.ToString("0.0") + " aim=" + g.AimHeading.ToString("0.0") + " crew=" + string.Join(",", manning.Where(m => m.gun.parent == g.parent).Select(m => m.crew.CurJob?.def?.defName)))));
+            if (mrsiPlannedTick < 0 && mrsiBattery.Any(g => g.TotPlanned))
+            {
+                mrsiPlannedTick = Find.TickManager.TicksGame;
+                foreach (CompLongRangeFire g in mrsiBattery) heldAtPlan[g] = g.MrsiRoundsHeld;
+                took81 = stock81 - StockCount("HD_81mmMortarShell_M43HE");
+                took3 = stock3 - StockCount("HD_3InchMortarShell_HE");
+                plannedShort = mrsiBattery.Any(g => g.MrsiRoundsHeld < g.SalvoRounds);
+            }
             foreach (CompLongRangeFire g in mrsiBattery)
             {
                 if (g.LastFireTick != seen[g]) { seen[g] = g.LastFireTick; roundTicks[g].Add(g.LastFireTick); }
             }
         }
+        Write("MRSI planned at " + mrsiPlannedTick + " with rounds held " + string.Join(", ", heldAtPlan.Values));
+        Check(sawFetch, "A crew member went to fetch rounds");
+        Check(mrsiPlannedTick > 0 && !plannedShort, "MRSI fire times are fixed only once every gun holds its rounds");
+        int used81 = mrsiBattery.Where(g => g != c).Sum(g => byRate[g] - 1), used3 = mrsiBattery.Contains(c) ? byRate[c] - 1 : 0;
+        Check(took81 == used81 && took3 == used3,
+            "Exactly the extra rounds were brought up from the depot (" + used81 + " 81mm, " + used3 + " 3-inch; took " + took81 + ", " + took3 + ")");
         var mrsiImpacts = Impacts.Where(x => x.map == near && shells.Contains(x.def)).ToList();
         Write("MRSI round ticks " + string.Join(" | ", roundTicks.Select(kv => string.Join(",", kv.Value))) + "; impacts " + string.Join(", ", mrsiImpacts.Select(x => x.tick)));
         Check(mrsiImpacts.Count == expectedRounds, "Every MRSI round landed (" + mrsiImpacts.Count + "/" + expectedRounds + ")");
@@ -297,10 +334,22 @@ public sealed class Checks : GameComponent
             List<int> ticks = roundTicks[g];
             Check(ticks.Count == byRate[g] && ticks.Zip(ticks.Skip(1), (x, y) => y - x).All(d => Math.Abs(d - g.CooldownTicks()) <= 1),
                 g.parent.LabelShort + " rounds leave one rate-of-fire interval apart (" + string.Join(",", ticks) + ")");
-            Check(g.ReadyRoundCount() == 5 - (byRate[g] - 1), g.parent.LabelShort + " loaders used one ready round per extra MRSI round");
+            Check(g.ReadyRoundCount == 0, g.parent.LabelShort + " used every ready round it was brought");
         }
         Current.Game.CurrentMap = home;
         Check(mrsiBattery.All(g => !g.HasMission), "MRSI missions end after the salvo");
+        yield return 600;
+        Check(mrsiBattery.All(g => g.parent.TryGetComp<CompMannable>().MannedNow), "The fetching crew went back to the gun");
+
+        // With nothing left to bring up, MRSI is cancelled instead of waiting forever.
+        foreach (Thing t in home.listerThings.AllThings.Where(t => t.def.projectileWhenLoaded != null).ToList()) t.Destroy();
+        Load(a, "HD_81mmMortarShell_M43HE");
+        LongRangeFireUtility.Order(new List<CompLongRangeFire> { a }, near, target, LongRangeFireMode.Mrsi);
+        Check(a.IsMrsi, "MRSI order accepted with only the loaded shell");
+        for (int i = 0; i < 6000 && a.HasMission; i++) yield return 1;
+        Check(!a.HasMission, "MRSI is cancelled when no rounds can be brought up");
+        realCrew = false;
+        foreach (var (gun, crew) in manning) crew.drafter.Drafted = true;
 
         // MRSI refuses a target beyond its shorter range; ToT keeps the full range.
         Load(a, "HD_81mmMortarShell_M43HE");

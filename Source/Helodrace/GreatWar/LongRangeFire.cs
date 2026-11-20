@@ -5,6 +5,7 @@ using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Verse.AI;
 using Verse.Sound;
 using Vector3 = System.Numerics.Vector3;
 
@@ -17,7 +18,8 @@ namespace Helodrace
     // warmup and cooldown. Time-on-target plans one round per gun once the
     // whole battery is laid, so every round lands on the same tick. MRSI
     // plans several rounds per gun on different arcs that land together;
-    // how many depends on the gun's rate of fire.
+    // how many depends on the gun's rate of fire. Before an MRSI salvo is
+    // planned, a crew member brings the extra rounds up from storage.
     public enum LongRangeFireMode
     {
         Continuous,
@@ -36,9 +38,6 @@ namespace Helodrace
         // Rounds = 1 + window / round interval (the gun's cooldown).
         public int mrsiWindowTicks = 1200;
         public int mrsiMaxRounds = 3;
-        // Ready rounds stacked within this radius of the gun are loaded
-        // between MRSI rounds.
-        public float readyAmmoRadius = 2.9f;
         // Multiplier on the gun's own forced-miss radius.
         public float errorMultiplier = 2f;
         // Shell flight between maps: base + per world tile.
@@ -69,8 +68,11 @@ namespace Helodrace
         }
     }
 
-    public class CompLongRangeFire : ThingComp
+    public class CompLongRangeFire : ThingComp, IThingHolder
     {
+        public const string FetchJobDefName = "HD_FetchMrsiRounds";
+        private const int FetchCheckIntervalTicks = 60;
+
         private static readonly MethodInfo ResetCurrentTargetMethod =
             AccessTools.Method(typeof(Building_TurretGun), "ResetCurrentTarget");
         private static readonly MethodInfo ResetForcedTargetMethod =
@@ -96,6 +98,13 @@ namespace Helodrace
         private int warmupEndTick = -1;
         private int nextShotTick;
         private int roundsFired;
+        // Rounds the crew has brought up for the MRSI salvo, beside the gun.
+        private ThingOwner<Thing> readyRounds;
+        // The crew member bringing them up, and the post they go back to.
+        private Pawn fetcher;
+        private JobDef fetcherReturnJob;
+        private LocalTargetInfo fetcherReturnTarget = LocalTargetInfo.Invalid;
+        private int fetcherReturnCount = -1;
 
         public CompProperties_LongRangeFire Props => (CompProperties_LongRangeFire)props;
         public Building_TurretGun Turret => parent as Building_TurretGun;
@@ -126,7 +135,8 @@ namespace Helodrace
         public bool Aimed => Turret?.Top == null || System.Math.Abs(
             TurretTraverseUtility.DeltaAngle(Turret.Top.CurRotation, aimHeading)) <= BarrelToleranceDegrees;
 
-        public bool ReadyForTot => HoldsAim && Laid && Aimed && NotReadyReason() == null;
+        public bool ReadyForTot => HoldsAim && Laid && Aimed && NotReadyReason() == null
+            && MrsiRoundsNeeded == 0 && fetcher == null;
 
         public float RangeTiles(LongRangeFireMode mode) =>
             mode == LongRangeFireMode.Mrsi ? Props.mrsiRangeTiles : Props.rangeTiles;
@@ -142,45 +152,32 @@ namespace Helodrace
         public int MrsiRoundsByRate() => Mathf.Clamp(
             1 + Props.mrsiWindowTicks / CooldownTicks(), 1, Mathf.Max(1, Props.mrsiMaxRounds));
 
-        private IEnumerable<Thing> ReadyRounds()
+        private ThingOwner<Thing> ReadyRoundsHeld => readyRounds ??= new ThingOwner<Thing>(this);
+
+        public ThingOwner GetDirectlyHeldThings() => ReadyRoundsHeld;
+
+        public void GetChildHolders(List<IThingHolder> outChildren) =>
+            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+
+        public int ReadyRoundCount => readyRounds?.TotalStackCount ?? 0;
+
+        // Rounds this gun holds for the salvo: the loaded shell and the ready rounds.
+        public int MrsiRoundsHeld => (LoadedProjectile != null ? 1 : 0) + ReadyRoundCount;
+
+        public int MrsiRoundsNeeded => IsMrsi ? System.Math.Max(0, salvoRounds - MrsiRoundsHeld) : 0;
+
+        public bool CanAcceptReadyRound(Thing thing)
         {
             CompChangeableProjectile loader = Turret?.gun?.TryGetComp<CompChangeableProjectile>();
-            if (loader == null || !parent.Spawned)
-            {
-                yield break;
-            }
-            Map map = parent.Map;
-            int cells = GenRadial.NumCellsInRadius(Props.readyAmmoRadius);
-            for (int i = 0; i < cells; i++)
-            {
-                IntVec3 cell = parent.Position + GenRadial.RadialPattern[i];
-                if (!cell.InBounds(map))
-                {
-                    continue;
-                }
-                foreach (Thing thing in cell.GetThingList(map))
-                {
-                    if (thing.def.category == ThingCategory.Item && thing.def.projectileWhenLoaded != null
-                        && !thing.IsForbidden(Faction.OfPlayer) && loader.allowedShellsSettings.AllowedToAccept(thing))
-                    {
-                        yield return thing;
-                    }
-                }
-            }
+            return loader != null && thing != null && thing.def.projectileWhenLoaded != null
+                && loader.allowedShellsSettings.AllowedToAccept(thing);
         }
-
-        public int ReadyRoundCount() => ReadyRounds().Sum(thing => thing.stackCount);
-
-        // MRSI rounds this gun can fire now: its rate of fire, limited by the
-        // loaded shell plus the ready rounds beside it.
-        public int MrsiRoundsAvailable() =>
-            Mathf.Min(MrsiRoundsByRate(), (LoadedProjectile != null ? 1 : 0) + ReadyRoundCount());
 
         // The loader hands the next ready round into the gun.
         private bool LoadReadyRound()
         {
             CompChangeableProjectile loader = Turret?.gun?.TryGetComp<CompChangeableProjectile>();
-            Thing round = ReadyRounds().FirstOrDefault();
+            Thing round = readyRounds?.FirstOrDefault();
             if (loader == null || round == null)
             {
                 return false;
@@ -189,6 +186,15 @@ namespace Helodrace
             round.SplitOff(1).Destroy();
             loader.LoadShell(shell, 1);
             return true;
+        }
+
+        private void DropReadyRounds(Map map)
+        {
+            if (readyRounds == null || readyRounds.Count == 0 || map == null)
+            {
+                return;
+            }
+            readyRounds.TryDropAll(parent.Position, map, ThingPlaceMode.Near);
         }
 
         public float ScatterRadius =>
@@ -292,6 +298,11 @@ namespace Helodrace
 
         public void ClearMission()
         {
+            SendFetcherBack();
+            if (parent.Spawned)
+            {
+                DropReadyRounds(parent.Map);
+            }
             targetMap = null;
             targetCell = IntVec3.Invalid;
             aimHeading = float.NaN;
@@ -349,6 +360,10 @@ namespace Helodrace
             {
                 if (totFireTick < 0)
                 {
+                    if (mrsi)
+                    {
+                        TickFetch();
+                    }
                     return; // waiting for the rest of the battery to lay
                 }
                 if (!totWarmupNotified && now >= totFireTick - WarmupTicks())
@@ -409,6 +424,169 @@ namespace Helodrace
             nextShotTick = now + CooldownTicks();
         }
 
+        // Once laid, a crew member brings the extra MRSI rounds up from
+        // storage and goes back to their post when the gun has them all.
+        private void TickFetch()
+        {
+            if (fetcher != null)
+            {
+                if (FetcherGone())
+                {
+                    fetcher = null;
+                    return;
+                }
+                if (IsFetching(fetcher))
+                {
+                    return;
+                }
+                if (MrsiRoundsNeeded > 0 && !TryOrderFetch(fetcher))
+                {
+                    if (FindShell(fetcher, false) == null)
+                    {
+                        GiveUpFetching();
+                    }
+                    return;
+                }
+                if (MrsiRoundsNeeded == 0)
+                {
+                    SendFetcherBack();
+                }
+                return;
+            }
+            if (MrsiRoundsNeeded == 0 || !parent.IsHashIntervalTick(FetchCheckIntervalTicks))
+            {
+                return;
+            }
+            Pawn pawn = ChooseFetcher();
+            if (pawn == null)
+            {
+                return;
+            }
+            // Copied before the fetch order: the ended post job goes back to the pool.
+            Job post = pawn.CurJob;
+            JobDef postDef = post.def;
+            LocalTargetInfo postTarget = post.targetB;
+            int postCount = post.count;
+            if (!TryOrderFetch(pawn))
+            {
+                // Rounds held for another gun's crew: wait for them.
+                if (FindShell(pawn, false) == null)
+                {
+                    GiveUpFetching();
+                }
+                return;
+            }
+            fetcher = pawn;
+            fetcherReturnJob = postDef;
+            fetcherReturnTarget = postTarget;
+            fetcherReturnCount = postCount;
+        }
+
+        private bool IsFetching(Pawn pawn) =>
+            pawn.CurJob?.def?.defName == FetchJobDefName && pawn.CurJob.targetB.Thing == parent;
+
+        // The crew member was downed, left the map or got another order from the player.
+        private bool FetcherGone()
+        {
+            Job current = fetcher.CurJob;
+            return fetcher.Dead || fetcher.Downed || !fetcher.Spawned || fetcher.Map != parent.Map
+                || fetcher.Drafted || (current != null && current.playerForced && !IsFetching(fetcher));
+        }
+
+        // A crew member at the gun other than the gunner, or the gunner alone.
+        private Pawn ChooseFetcher()
+        {
+            Pawn manning = parent.TryGetComp<CompMannable>()?.ManningPawn;
+            Pawn chosen = null;
+            foreach (Pawn pawn in parent.Map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+            {
+                Job job = pawn.CurJob;
+                if (job == null || job.targetA.Thing != parent || pawn.Downed || pawn.Drafted)
+                {
+                    continue;
+                }
+                if (pawn != manning && job.def.defName == CompMultiCrewTurret.OperateJobDefName)
+                {
+                    return pawn;
+                }
+                if (pawn == manning)
+                {
+                    chosen = pawn;
+                }
+            }
+            return chosen;
+        }
+
+        private bool TryOrderFetch(Pawn pawn)
+        {
+            JobDef def = DefDatabase<JobDef>.GetNamedSilentFail(FetchJobDefName);
+            if (def == null)
+            {
+                return false;
+            }
+            Thing shell = FindShell(pawn, true);
+            if (shell == null)
+            {
+                return false;
+            }
+            Job job = JobMaker.MakeJob(def, shell, parent);
+            job.count = System.Math.Min(MrsiRoundsNeeded, pawn.Map.reservationManager.CanReserveStack(pawn, shell, ShellStackMaxPawns, null, false));
+            return job.count > 0 && pawn.jobs.TryTakeOrderedJob(job);
+        }
+
+        // Several crews may share one stack, each reserving the rounds it takes.
+        public const int ShellStackMaxPawns = 10;
+
+        private Thing FindShell(Pawn pawn, bool reservable) =>
+            GenClosest.ClosestThingReachable(pawn.Position, pawn.Map,
+                ThingRequest.ForGroup(ThingRequestGroup.HaulableEver), PathEndMode.ClosestTouch,
+                TraverseParms.For(pawn), 9999f,
+                thing => CanAcceptReadyRound(thing) && !thing.IsForbidden(pawn)
+                    && (!reservable || pawn.CanReserve(thing, ShellStackMaxPawns, 1)));
+
+        // No more rounds can be reached: fire what the gun holds, or cancel.
+        private void GiveUpFetching()
+        {
+            int held = MrsiRoundsHeld;
+            if (held < 2)
+            {
+                Messages.Message("HD_LongRangeFire_MrsiNoRounds".Translate(parent.LabelShort),
+                    parent, MessageTypeDefOf.NegativeEvent, false);
+                ClearMission();
+                return;
+            }
+            salvoRounds = held;
+            Messages.Message("HD_LongRangeFire_MrsiReduced".Translate(parent.LabelShort, held),
+                parent, MessageTypeDefOf.CautionInput, false);
+            SendFetcherBack();
+        }
+
+        private void SendFetcherBack()
+        {
+            Pawn pawn = fetcher;
+            fetcher = null;
+            if (pawn == null || fetcherReturnJob == null || pawn.Dead || pawn.Downed || !pawn.Spawned
+                || pawn.Map != parent.Map || pawn.Drafted || !parent.Spawned)
+            {
+                return;
+            }
+            Job current = pawn.CurJob;
+            if (current != null && current.playerForced && !IsFetching(pawn))
+            {
+                return;
+            }
+            Job job = JobMaker.MakeJob(fetcherReturnJob, parent);
+            job.targetB = fetcherReturnTarget;
+            job.count = fetcherReturnCount;
+            pawn.jobs.TryTakeOrderedJob(job);
+        }
+
+        public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
+        {
+            base.PostDeSpawn(map, mode);
+            DropReadyRounds(map);
+        }
+
         // Re-lays the mount onto the target bearing first, then turns the
         // barrel onto it. True once both are on the bearing.
         private bool LayAndAim()
@@ -461,6 +639,12 @@ namespace Helodrace
                 mannable?.ManningPawn, Mathf.Max(now + 1, arrival), impactTick));
             loader.Notify_ProjectileLaunched();
             LastFireTick = now;
+            // The loader puts the next MRSI round in straight away, so the gun
+            // never stands empty and the gunner does not walk off for a shell.
+            if (IsMrsi && salvoRoundsDone + 1 < salvoRounds)
+            {
+                LoadReadyRound();
+            }
 
             VerbProperties verbProps = turret.AttackVerb?.verbProps;
             verbProps?.soundCast?.PlayOneShot(new TargetInfo(parent.Position, map));
@@ -512,6 +696,10 @@ namespace Helodrace
             {
                 return "HD_LongRangeFire_InspectAiming".Translate(mapLabel, aimHeading.ToString("0"));
             }
+            if (timeOnTarget && mrsi && totFireTick < 0 && (MrsiRoundsNeeded > 0 || fetcher != null))
+            {
+                return "HD_LongRangeFire_InspectMrsiFetching".Translate(mapLabel, MrsiRoundsHeld, salvoRounds);
+            }
             if (timeOnTarget && totFireTick < 0)
             {
                 return "HD_LongRangeFire_InspectTotWaiting".Translate(mapLabel);
@@ -557,6 +745,11 @@ namespace Helodrace
             Scribe_Values.Look(ref warmupEndTick, "hdLongRangeWarmupEndTick", -1);
             Scribe_Values.Look(ref nextShotTick, "hdLongRangeNextShotTick");
             Scribe_Values.Look(ref roundsFired, "hdLongRangeRoundsFired");
+            Scribe_Deep.Look(ref readyRounds, "hdLongRangeReadyRounds", this);
+            Scribe_References.Look(ref fetcher, "hdLongRangeFetcher");
+            Scribe_Defs.Look(ref fetcherReturnJob, "hdLongRangeFetcherReturnJob");
+            Scribe_TargetInfo.Look(ref fetcherReturnTarget, "hdLongRangeFetcherReturnTarget");
+            Scribe_Values.Look(ref fetcherReturnCount, "hdLongRangeFetcherReturnCount", -1);
         }
     }
 
@@ -586,7 +779,7 @@ namespace Helodrace
                 defaultLabel = "HD_LongRangeFire_MrsiLabel".Translate();
                 defaultDesc = "HD_LongRangeFire_MrsiDesc".Translate(
                     props.mrsiRangeTiles.ToString("0.#"), gun.ScatterRadius.ToString("0.#"), rounds,
-                    gun.CooldownTicks().ToStringSecondsFromTicks(), props.readyAmmoRadius.ToString("0"));
+                    gun.CooldownTicks().ToStringSecondsFromTicks());
                 icon = ContentFinder<UnityEngine.Texture2D>.Get("UI/Commands/FireAtWill", false)
                     ?? BaseContent.BadTex;
                 if (rounds < 2)
@@ -791,11 +984,9 @@ namespace Helodrace
             foreach (CompLongRangeFire gun in guns)
             {
                 string reason = gun.NotReadyReason();
-                if (reason == null && mode == LongRangeFireMode.Mrsi && gun.MrsiRoundsAvailable() < 2)
+                if (reason == null && mode == LongRangeFireMode.Mrsi && gun.MrsiRoundsByRate() < 2)
                 {
-                    reason = gun.MrsiRoundsByRate() < 2
-                        ? "HD_LongRangeFire_MrsiRateTooLow".Translate()
-                        : "HD_LongRangeFire_MrsiNoReadyRounds".Translate();
+                    reason = "HD_LongRangeFire_MrsiRateTooLow".Translate();
                 }
                 if (reason != null)
                 {
@@ -836,7 +1027,7 @@ namespace Helodrace
                 // The last round flies the lowest usable arc (the normal
                 // flight); each earlier round flies a higher, longer arc.
                 int lead = gun.FlightTicks(target) + EdgeTravelTicks(gun.LoadedProjectile, edge, cell);
-                int count = gun.IsMrsi ? Mathf.Clamp(gun.MrsiRoundsAvailable(), 1, gun.SalvoRounds) : 1;
+                int count = gun.IsMrsi ? Mathf.Clamp(gun.MrsiRoundsHeld, 1, gun.SalvoRounds) : 1;
                 int interval = gun.CooldownTicks();
                 leadTicks[gun] = lead;
                 rounds[gun] = count;
@@ -943,7 +1134,7 @@ namespace Helodrace
             };
             foreach (CompLongRangeFire gun in guns)
             {
-                gun.StartSalvo(target, cell, battery.id, mrsi, mrsi ? gun.MrsiRoundsAvailable() : 1);
+                gun.StartSalvo(target, cell, battery.id, mrsi, mrsi ? gun.MrsiRoundsByRate() : 1);
             }
             batteries.Add(battery);
         }
@@ -1073,6 +1264,42 @@ namespace Helodrace
             {
                 __instance?.TryGetComp<CompLongRangeFire>()?.ClearMission();
             }
+        }
+    }
+
+    // Brings ready rounds from storage to an MRSI gun and stacks them beside it.
+    public class JobDriver_FetchMrsiRounds : JobDriver
+    {
+        private const TargetIndex ShellInd = TargetIndex.A;
+        private const TargetIndex GunInd = TargetIndex.B;
+
+        private CompLongRangeFire Gun => job.GetTarget(GunInd).Thing?.TryGetComp<CompLongRangeFire>();
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed) =>
+            pawn.Reserve(job.GetTarget(ShellInd), job, CompLongRangeFire.ShellStackMaxPawns, job.count, null, errorOnFailed);
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDestroyedOrNull(GunInd);
+            this.FailOn(() => Gun == null || !Gun.IsMrsi);
+            yield return Toils_Goto.GotoThing(ShellInd, PathEndMode.ClosestTouch)
+                .FailOnDespawnedNullOrForbidden(ShellInd)
+                .FailOnSomeonePhysicallyInteracting(ShellInd);
+            yield return Toils_Haul.StartCarryThing(ShellInd);
+            yield return Toils_Goto.GotoThing(GunInd, PathEndMode.Touch);
+            Toil stow = ToilMaker.MakeToil("StowMrsiRounds");
+            stow.initAction = () =>
+            {
+                Thing carried = pawn.carryTracker.CarriedThing;
+                CompLongRangeFire gun = Gun;
+                if (carried != null && gun != null && gun.CanAcceptReadyRound(carried))
+                {
+                    pawn.carryTracker.innerContainer.TryTransferToContainer(
+                        carried, gun.GetDirectlyHeldThings(), carried.stackCount);
+                }
+            };
+            stow.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return stow;
         }
     }
 }
