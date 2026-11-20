@@ -61,7 +61,7 @@
   <HD_Mq1_Hellfire_Label>Hellfire ({0})</HD_Mq1_Hellfire_Label>
   <HD_Mq1_Hellfire_Desc>Fire an AGM-114 Hellfire at a target. The drone lines up and launches when the target is {0}–{1} cells away and ahead of it.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>No Hellfire missiles left.</HD_Mq1_NoHellfire>
-  <HD_Mq1_Hellfires>Hellfire missiles: {0}</HD_Mq1_Hellfires>
+  <HD_Mq1_Hellfires>Hellfire rails: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>Return and land</HD_Mq1_Return_Label>
   <HD_Mq1_Return_Desc>Fly the MQ-1 back to its parking spot, line it up and land it there.</HD_Mq1_Return_Desc>
   <HD_Mq1_EnduranceOut>The MQ-1 Predator is low on fuel and is returning to land.</HD_Mq1_EnduranceOut>
@@ -94,7 +94,8 @@
   <HD_Mq1_NoComputer>Needs a powered computer on this map to fly it.</HD_Mq1_NoComputer>
   <HD_Mq1_NoFuel>Not enough fuel to fly.</HD_Mq1_NoFuel>
   <HD_Mq1_LoadHellfire_Label>Load Hellfire ({0}/{1})</HD_Mq1_LoadHellfire_Label>
-  <HD_Mq1_LoadHellfire_Desc>Load AGM-114 Hellfire missiles lying within {0} cells onto the wing rails, up to {1}.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_LoadHellfire_Desc>Choose a Hellfire type and load missiles of it lying within {0} cells onto the free wing rails, up to {1}. AGM-114K homes on the MQ-1's laser and needs the aircraft to stay in the air until it strikes; AGM-114L has its own radar and needs nothing once fired. Rails fire in the order they were loaded.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_HellfireOption>{0} ({1} nearby)</HD_Mq1_HellfireOption>
   <HD_Mq1_HellfireFull>Both rails are loaded.</HD_Mq1_HellfireFull>
   <HD_Mq1_UnloadHellfire_Label>Unload Hellfire</HD_Mq1_UnloadHellfire_Label>
   <HD_Mq1_UnloadHellfire_Desc>Take the Hellfire missiles off the rails and set them down beside the aircraft.</HD_Mq1_UnloadHellfire_Desc>

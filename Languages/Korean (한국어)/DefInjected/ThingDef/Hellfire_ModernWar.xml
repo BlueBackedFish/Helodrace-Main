@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_AGM114_Missile.label>AGM-114 헬파이어 미사일</HD_AGM114_Missile.label>
-  <HD_AGM114_Missile.description>탠덤 성형작약 탄두를 단 레이저 유도 공대지 미사일입니다. 날개 아래 레일에 답니다.</HD_AGM114_Missile.description>
-  <HD_AGM114_Proj.label>AGM-114 미사일</HD_AGM114_Proj.label>
+  <HD_AGM114K_Missile.label>AGM-114K 헬파이어 미사일</HD_AGM114K_Missile.label>
+  <HD_AGM114K_Missile.description>탠덤 성형작약 탄두를 단 레이저 유도 공대지 미사일로, 사막 황갈색으로 칠했습니다. 탐색기가 표적에 비춘 레이저 점을 따라가 명중할 때까지 유도됩니다.</HD_AGM114K_Missile.description>
+  <HD_AGM114K_Proj.label>AGM-114K 미사일</HD_AGM114K_Proj.label>
+  <HD_AGM114L_Missile.label>AGM-114L 헬파이어 미사일</HD_AGM114L_Missile.label>
+  <HD_AGM114L_Missile.description>탠덤 성형작약 탄두와 자체 밀리미터파 레이더 탐색기를 단 공대지 미사일로, 검게 칠했습니다. 레일을 떠나면 스스로 표적을 찾아갑니다.</HD_AGM114L_Missile.description>
+  <HD_AGM114L_Proj.label>AGM-114L 미사일</HD_AGM114L_Proj.label>
 </LanguageData>

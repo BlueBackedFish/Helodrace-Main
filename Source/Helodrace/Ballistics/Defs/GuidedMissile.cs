@@ -30,6 +30,10 @@ namespace Helodrace.Ballistics
         public float controlSpeed = 0.45f;
         public int autopilotLagTicks = 4;
         public float gravity = 0.004f;
+        /// <summary>Boost cancels drag: the speed rises in a straight line to the powered speed (MissileAirframe.LinearBoost).</summary>
+        public bool linearBoost;
+        /// <summary>Body texture once the motor has stopped (before ignition and after burnout); null keeps the def's.</summary>
+        public string motorOffTexPath;
 
         // Attack profile (MissileProfileSettings).
         public MissileAttackProfile profile = MissileAttackProfile.Direct;
@@ -76,6 +80,7 @@ namespace Helodrace.Ballistics
             ControlSpeed = controlSpeed,
             AutopilotLagTicks = autopilotLagTicks,
             Gravity = gravity,
+            LinearBoost = linearBoost,
         };
 
         public MissileProfileSettings Settings => settings ??= new MissileProfileSettings
@@ -131,6 +136,12 @@ namespace Helodrace.Ballistics
         private int lastTargetTick = -1;
 
         private Material bodyMaterial;
+        private Material motorOffMaterial;
+        /// <summary>Speed of the aircraft that fired it, cells/tick; the missile leaves at that speed (0: the airframe's launch speed).</summary>
+        private float carrierSpeed;
+
+        /// <summary>Call before Launch for an air-launched missile: it leaves at its carrier's speed and boosts from there.</summary>
+        public void SetCarrierSpeed(float speed) => carrierSpeed = Math.Max(0f, speed);
 
         protected GuidedMissileExtension Missile => def.GetModExtension<GuidedMissileExtension>() ?? GuidedMissileExtension.Default;
         protected MissileAirframe Airframe => Missile.Airframe(def);
@@ -176,7 +187,10 @@ namespace Helodrace.Ballistics
             flat = flat.LengthSquared() > 1e-4f ? Vector3.Normalize(flat) : Vector3.UnitZ;
             float elevation = Math.Clamp(Missile.launchElevationDegrees, -30f, 80f) * (MathF.PI / 180f);
             Vector3 direction = flat * MathF.Cos(elevation) + Vector3.UnitY * MathF.Sin(elevation);
-            state = MissileFlightModel.Launch(Airframe, new Vector3(from.X, Math.Max(0.05f, Missile.launchHeight), from.Z), direction);
+            Vector3 start = new Vector3(from.X, Math.Max(0.05f, Missile.launchHeight), from.Z);
+            state = carrierSpeed > 0f
+                ? MissileFlightModel.Launch(Airframe, start, direction, carrierSpeed)
+                : MissileFlightModel.Launch(Airframe, start, direction);
             flightInitialized = true;
             OnFlightInitialized(flat);
         }
@@ -188,6 +202,7 @@ namespace Helodrace.Ballistics
         {
             base.ExposeData();
             Scribe_Values.Look(ref flightInitialized, "missileFlightInitialized");
+            Scribe_Values.Look(ref carrierSpeed, "missileCarrierSpeed");
             Scribe_Values.Look(ref guidanceActive, "missileGuidanceActive", true);
             NativeVectorScribe.Look(ref state.Position, "missilePosition");
             NativeVectorScribe.Look(ref state.Velocity, "missileVelocity");
@@ -512,7 +527,9 @@ namespace Helodrace.Ballistics
 
         protected virtual float TextureRotationOffsetDegrees => 0f;
         /// <summary>Material of the missile body this frame.</summary>
-        protected virtual Material BodyMaterial => bodyMaterial ??= MaterialPool.MatFrom(def.graphicData.texPath, ShaderDatabase.Cutout);
+        protected virtual Material BodyMaterial => !MotorBurning && !Missile.motorOffTexPath.NullOrEmpty()
+            ? motorOffMaterial ??= MaterialPool.MatFrom(Missile.motorOffTexPath, ShaderDatabase.Cutout)
+            : bodyMaterial ??= MaterialPool.MatFrom(def.graphicData.texPath, ShaderDatabase.Cutout);
         /// <summary>Drawn after the body (guidance wires).</summary>
         protected virtual void DrawExtras() { }
 

@@ -19,15 +19,18 @@ namespace Helodrace
     public class Building_Mq1 : Building
     {
         public const string DefName = "HD_MQ1";
-        public const string HellfireItemDefName = "HD_AGM114_Missile";
+        /// <summary>Hellfire items the rails take: laser AGM-114K and radar AGM-114L.</summary>
+        public static readonly string[] HellfireItemDefNames = { "HD_AGM114K_Missile", "HD_AGM114L_Missile" };
         public const int FullFuelFlightTicks = 75000; // 30 in-game hours
         public const float PartsRadius = 8f;
         private const string TexturePrefix = "Weapons/ModernWar/Drones/HD_MQ1_Hellfire";
         private static readonly Dictionary<int, Graphic> Graphics = new Dictionary<int, Graphic>();
 
-        private int hellfires;
+        /// <summary>Hellfire item defs on the rails, in firing order.</summary>
+        private List<ThingDef> rails = new List<ThingDef>();
 
-        public int Hellfires => hellfires;
+        public int Hellfires => rails.Count;
+        public List<ThingDef> Rails => rails;
         public CompRefuelable Fuel => GetComp<CompRefuelable>();
         public float FuelShare => Fuel == null || Fuel.Props.fuelCapacity <= 0f ? 0f : Mathf.Clamp01(Fuel.Fuel / Fuel.Props.fuelCapacity);
         public int EnduranceTicks => Mathf.FloorToInt(FuelShare * FullFuelFlightTicks);
@@ -36,7 +39,7 @@ namespace Helodrace
         {
             get
             {
-                int loaded = Math.Clamp(hellfires, 0, PredatorUav.MaxHellfires);
+                int loaded = Math.Clamp(rails.Count, 0, PredatorUav.MaxHellfires);
                 if (!Graphics.TryGetValue(loaded, out Graphic graphic))
                 {
                     graphic = GraphicDatabase.Get<Graphic_Single>(TexturePrefix + loaded, ShaderDatabase.Transparent,
@@ -48,7 +51,42 @@ namespace Helodrace
             }
         }
 
-        public void SetHellfires(int count) => hellfires = Math.Clamp(count, 0, PredatorUav.MaxHellfires);
+        public void SetRails(List<ThingDef> loaded)
+        {
+            rails = loaded ?? new List<ThingDef>();
+            if (rails.Count > PredatorUav.MaxHellfires)
+            {
+                rails.RemoveRange(PredatorUav.MaxHellfires, rails.Count - PredatorUav.MaxHellfires);
+            }
+        }
+
+        public static string RailsLabel(List<ThingDef> rails)
+        {
+            if (rails == null || rails.Count == 0)
+            {
+                return "-";
+            }
+
+            List<string> labels = new List<string>();
+            foreach (ThingDef missile in rails)
+            {
+                labels.Add(missile.label);
+            }
+
+            return string.Join(", ", labels);
+        }
+
+        public static IEnumerable<ThingDef> HellfireDefs()
+        {
+            foreach (string name in HellfireItemDefNames)
+            {
+                ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(name);
+                if (missile != null)
+                {
+                    yield return missile;
+                }
+            }
+        }
 
         /// <summary>Burns the fuel of a flight that lasted <paramref name="flownTicks"/>.</summary>
         public void Notify_Flown(int flownTicks)
@@ -63,31 +101,36 @@ namespace Helodrace
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref hellfires, "hellfires");
+            Scribe_Collections.Look(ref rails, "rails", LookMode.Def);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                rails ??= new List<ThingDef>();
+                rails.RemoveAll(missile => missile == null);
+            }
         }
 
         public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
         {
             if (mode == DestroyMode.Deconstruct && Spawned)
             {
-                DropHellfires(hellfires);
-                hellfires = 0;
+                DropRails();
             }
 
             base.Destroy(mode);
         }
 
-        private void DropHellfires(int count)
+        /// <summary>Takes every missile off the rails and sets them down beside the aircraft.</summary>
+        private void DropRails()
         {
-            ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
-            if (missile == null || count <= 0 || !Spawned)
+            if (Spawned)
             {
-                return;
+                foreach (ThingDef missile in rails)
+                {
+                    FpvModules.Drop(missile, 1, Position, Map);
+                }
             }
 
-            Thing thing = ThingMaker.MakeThing(missile);
-            thing.stackCount = count;
-            GenPlace.TryPlaceThing(thing, Position, Map, ThingPlaceMode.Near);
+            rails.Clear();
         }
 
         /// <summary>A powered computer of this faction on the map flies the MQ-1.</summary>
@@ -140,33 +183,29 @@ namespace Helodrace
 
             yield return takeOff;
 
-            ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
+            ThingDef missile = rails.Count > 0 ? rails[0] : DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefNames[0]);
             Command_Action load = new Command_Action
             {
-                defaultLabel = "HD_Mq1_LoadHellfire_Label".Translate(hellfires, PredatorUav.MaxHellfires).ToString(),
+                defaultLabel = "HD_Mq1_LoadHellfire_Label".Translate(rails.Count, PredatorUav.MaxHellfires).ToString(),
                 defaultDesc = "HD_Mq1_LoadHellfire_Desc".Translate(PartsRadius.ToString("0"), PredatorUav.MaxHellfires).ToString(),
                 icon = missile?.uiIcon ?? BaseContent.BadTex,
-                action = LoadHellfires
+                action = OpenLoadMenu
             };
-            if (hellfires >= PredatorUav.MaxHellfires)
+            if (rails.Count >= PredatorUav.MaxHellfires)
             {
                 load.Disable("HD_Mq1_HellfireFull".Translate());
             }
 
             yield return load;
 
-            if (hellfires > 0)
+            if (rails.Count > 0)
             {
                 yield return new Command_Action
                 {
                     defaultLabel = "HD_Mq1_UnloadHellfire_Label".Translate().ToString(),
                     defaultDesc = "HD_Mq1_UnloadHellfire_Desc".Translate().ToString(),
                     icon = missile?.uiIcon ?? BaseContent.BadTex,
-                    action = () =>
-                    {
-                        DropHellfires(hellfires);
-                        hellfires = 0;
-                    }
+                    action = DropRails
                 };
             }
         }
@@ -174,22 +213,39 @@ namespace Helodrace
         public override string GetInspectString()
         {
             string text = base.GetInspectString();
-            string own = "HD_Mq1_Hellfires".Translate(hellfires).ToString() + "\n"
+            string own = "HD_Mq1_Hellfires".Translate(RailsLabel(rails)).ToString() + "\n"
                 + "HD_Uav_Endurance".Translate(EnduranceTicks.ToStringTicksToPeriod()).ToString();
             return text.NullOrEmpty() ? own : text + "\n" + own;
         }
 
-        private void LoadHellfires()
+        /// <summary>Choose which Hellfire to load; the free rails take that type from items nearby.</summary>
+        private void OpenLoadMenu()
         {
-            ThingDef missile = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireItemDefName);
-            int taken = missile == null ? 0 : FpvModules.TakeNear(this, thing => thing.def == missile, PredatorUav.MaxHellfires - hellfires, out _);
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            foreach (ThingDef missile in HellfireDefs())
+            {
+                ThingDef type = missile;
+                int nearby = FpvModules.CountNear(this, thing => thing.def == type);
+                string label = "HD_Mq1_HellfireOption".Translate(type.LabelCap, nearby).ToString();
+                options.Add(nearby > 0 ? new FloatMenuOption(label, () => Load(type)) : new FloatMenuOption(label, null));
+            }
+
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void Load(ThingDef missile)
+        {
+            int taken = FpvModules.TakeNear(this, thing => thing.def == missile, PredatorUav.MaxHellfires - rails.Count, out _);
             if (taken == 0)
             {
                 Messages.Message("HD_Mq1_NoHellfireNearby".Translate(PartsRadius.ToString("0")), this, MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
-            hellfires += taken;
+            for (int i = 0; i < taken; i++)
+            {
+                rails.Add(missile);
+            }
         }
 
         private void BeginTakeOff()
@@ -249,7 +305,6 @@ namespace Helodrace
     public class PredatorUav : FixedWingUav
     {
         public const string FlyingDefName = "HD_MQ1_Flying";
-        public const string HellfireProjectileDefName = "HD_AGM114_Proj";
         public const int MaxHellfires = 2;
         public const float HellfireMinimumRange = 15f;
         public const float HellfireMaximumRange = 60f;
@@ -285,7 +340,8 @@ namespace Helodrace
         private IntVec3 padCell = IntVec3.Invalid;
         private Rot4 padRotation = Rot4.North;
         private Vector2 padCenter;
-        private int hellfires;
+        /// <summary>Hellfire item defs on the rails, in firing order.</summary>
+        private List<ThingDef> rails = new List<ThingDef>();
         private int liftOffTick = -1;
         private int flownTicks;
         /// <summary>Flying out behind the spot before turning onto the centreline (kept until far enough out).</summary>
@@ -299,9 +355,9 @@ namespace Helodrace
         protected override float ShadowOffsetCells => 4f;
         protected override string ShadowTexPath => "Weapons/ModernWar/Drones/HD_MQ1_Shadow";
         protected override int MaxEnduranceTicks => Building_Mq1.FullFuelFlightTicks;
-        protected override string BodyTexPath => TexturePrefix + Math.Clamp(hellfires, 0, MaxHellfires);
+        protected override string BodyTexPath => TexturePrefix + Math.Clamp(rails.Count, 0, MaxHellfires);
         public override Faction OwnerFaction => grounded?.Faction;
-        public int Hellfires => hellfires;
+        public int Hellfires => rails.Count;
         private float RunwayHeading => padRotation.AsAngle;
 
         public void TakeOff(Building_Mq1 parked, IntVec3 cell, Rot4 rotation, Vector2 center, IntVec3 orbitCenter)
@@ -310,7 +366,7 @@ namespace Helodrace
             padCell = cell;
             padRotation = rotation;
             padCenter = center;
-            hellfires = parked.Hellfires;
+            rails = new List<ThingDef>(parked.Rails);
             int endurance = parked.EnduranceTicks;
             BeginFlight(center, rotation.AsAngle, 0f, orbitCenter);
             enduranceTicks = endurance;
@@ -321,7 +377,7 @@ namespace Helodrace
 
         public void DesignateStrike(LocalTargetInfo target)
         {
-            if (!CanTakeCommands || hellfires <= 0 || Map == null || !target.Cell.InBounds(Map))
+            if (!CanTakeCommands || rails.Count == 0 || Map == null || !target.Cell.InBounds(Map))
             {
                 return;
             }
@@ -352,7 +408,12 @@ namespace Helodrace
             Scribe_Values.Look(ref padRotation, "padRotation", Rot4.North);
             Scribe_Values.Look(ref padCenter.X, "padCenterX");
             Scribe_Values.Look(ref padCenter.Y, "padCenterZ");
-            Scribe_Values.Look(ref hellfires, "hellfires");
+            Scribe_Collections.Look(ref rails, "rails", LookMode.Def);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                rails ??= new List<ThingDef>();
+                rails.RemoveAll(missile => missile == null);
+            }
             Scribe_Values.Look(ref liftOffTick, "liftOffTick", -1);
             Scribe_Values.Look(ref flownTicks, "flownTicks");
             Scribe_Values.Look(ref outbound, "outbound");
@@ -498,14 +559,14 @@ namespace Helodrace
             grounded = null;
             bool wasSelected = Find.Selector.IsSelected(this);
             int flown = flownTicks;
-            int missiles = hellfires;
+            List<ThingDef> missiles = new List<ThingDef>(rails);
             Destroy(DestroyMode.Vanish);
             if (!(parked is Building_Mq1 building) || building.Destroyed || map == null)
             {
                 return;
             }
 
-            building.SetHellfires(missiles);
+            building.SetRails(missiles);
             building.Notify_Flown(flown);
             GenSpawn.Spawn(building, padCell, map, padRotation, WipeMode.VanishOrMoveAside);
             if (wasSelected)
@@ -534,7 +595,7 @@ namespace Helodrace
         private void TickStrike()
         {
             Thing thing = strikeTarget.Thing;
-            if (!strikeTarget.IsValid || hellfires <= 0 || thing != null && (thing.Destroyed || !thing.Spawned || thing.Map != Map))
+            if (!strikeTarget.IsValid || rails.Count == 0 || thing != null && (thing.Destroyed || !thing.Spawned || thing.Map != Map))
             {
                 strikeTarget = LocalTargetInfo.Invalid;
                 mode = UavMode.Orbit;
@@ -557,18 +618,21 @@ namespace Helodrace
 
         private void FireHellfire()
         {
-            ThingDef projectileDef = DefDatabase<ThingDef>.GetNamedSilentFail(HellfireProjectileDefName);
+            ThingDef projectileDef = rails.Count > 0 ? rails[0].projectileWhenLoaded : null;
             if (projectileDef == null)
             {
-                Log.ErrorOnce("Helodrace: " + HellfireProjectileDefName + " ThingDef is missing.", 97160501);
+                Log.ErrorOnce("Helodrace: the loaded Hellfire has no projectileWhenLoaded.", 97160501);
+                rails.Clear();
                 mode = UavMode.Orbit;
                 return;
             }
 
             Projectile missile = (Projectile)GenSpawn.Spawn(projectileDef, Position, Map);
+            // It leaves the rail at the aircraft's speed and boosts from there.
+            (missile as Projectile_GuidedMissile)?.SetCarrierSpeed(speed);
             UnityEngine.Vector3 origin = new Vector3(exactPosition.X, 0f, exactPosition.Z).ToGame();
             missile.Launch(this, origin, strikeTarget, strikeTarget, ProjectileHitFlags.IntendedTarget, false);
-            hellfires--;
+            rails.RemoveAt(0);
             SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(Position, Map));
             strikeTarget = LocalTargetInfo.Invalid;
             mode = UavMode.Orbit;
@@ -608,7 +672,7 @@ namespace Helodrace
 
             Command_Action strike = new Command_Action
             {
-                defaultLabel = "HD_Mq1_Hellfire_Label".Translate(hellfires).ToString(),
+                defaultLabel = "HD_Mq1_Hellfire_Label".Translate(rails.Count).ToString(),
                 defaultDesc = "HD_Mq1_Hellfire_Desc".Translate(HellfireMinimumRange.ToString("0"), HellfireMaximumRange.ToString("0")).ToString(),
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/Attack", false) ?? BaseContent.BadTex,
                 action = BeginStrikeTargeting
@@ -617,7 +681,7 @@ namespace Helodrace
             {
                 strike.Disable("HD_Uav_Busy".Translate());
             }
-            else if (hellfires <= 0)
+            else if (rails.Count == 0)
             {
                 strike.Disable("HD_Mq1_NoHellfire".Translate());
             }
@@ -660,7 +724,7 @@ namespace Helodrace
 
         public override string GetInspectString()
         {
-            return base.GetInspectString() + "\n" + "HD_Mq1_Hellfires".Translate(hellfires).ToString();
+            return base.GetInspectString() + "\n" + "HD_Mq1_Hellfires".Translate(Building_Mq1.RailsLabel(rails)).ToString();
         }
     }
 

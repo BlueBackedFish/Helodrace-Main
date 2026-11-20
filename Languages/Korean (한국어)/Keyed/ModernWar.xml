@@ -61,7 +61,7 @@
   <HD_Mq1_Hellfire_Label>헬파이어 ({0})</HD_Mq1_Hellfire_Label>
   <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>남은 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfire>
-  <HD_Mq1_Hellfires>헬파이어 미사일: {0}</HD_Mq1_Hellfires>
+  <HD_Mq1_Hellfires>헬파이어 레일: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>귀환·착륙</HD_Mq1_Return_Label>
   <HD_Mq1_Return_Desc>MQ-1을 주기 자리로 되돌려 방향을 맞추고 그 자리에 착륙시킵니다.</HD_Mq1_Return_Desc>
   <HD_Mq1_EnduranceOut>MQ-1 프레데터의 연료가 부족해 착륙하러 돌아갑니다.</HD_Mq1_EnduranceOut>
@@ -94,7 +94,8 @@
   <HD_Mq1_NoComputer>조종하려면 이 지도에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>
   <HD_Mq1_NoFuel>비행할 연료가 부족합니다.</HD_Mq1_NoFuel>
   <HD_Mq1_LoadHellfire_Label>헬파이어 장착 ({0}/{1})</HD_Mq1_LoadHellfire_Label>
-  <HD_Mq1_LoadHellfire_Desc>{0}칸 안에 놓인 AGM-114 헬파이어 미사일을 날개 레일에 최대 {1}발까지 답니다.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_LoadHellfire_Desc>헬파이어 종류를 고르고, {0}칸 안에 놓인 그 미사일을 빈 날개 레일에 최대 {1}발까지 답니다. AGM-114K는 MQ-1의 레이저를 따라가므로 명중할 때까지 기체가 떠 있어야 하고, AGM-114L은 자체 레이더로 쏜 뒤에는 아무것도 필요 없습니다. 단 순서대로 발사합니다.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_HellfireOption>{0} (근처 {1}개)</HD_Mq1_HellfireOption>
   <HD_Mq1_HellfireFull>두 레일에 모두 달려 있습니다.</HD_Mq1_HellfireFull>
   <HD_Mq1_UnloadHellfire_Label>헬파이어 내리기</HD_Mq1_UnloadHellfire_Label>
   <HD_Mq1_UnloadHellfire_Desc>레일에서 헬파이어 미사일을 내려 기체 옆에 둡니다.</HD_Mq1_UnloadHellfire_Desc>

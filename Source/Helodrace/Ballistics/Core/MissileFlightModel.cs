@@ -31,6 +31,11 @@ namespace Helodrace.Ballistics
         public float ControlSpeed = 0.45f;
         /// <summary>First-order lag of the applied lateral acceleration (autopilot and fin response), ticks.</summary>
         public int AutopilotLagTicks = 4;
+        /// <summary>
+        /// True: during the boost the motor also cancels the drag, so the speed rises in a straight line from the
+        /// launch (or carrier) speed to exactly the powered speed at the end of the boost (Hellfire).
+        /// </summary>
+        public bool LinearBoost;
 
         public int MotorEndTick => IgnitionDelayTicks + ThrustTicks;
     }
@@ -44,6 +49,8 @@ namespace Helodrace.Ballistics
         public int Ticks;
         /// <summary>Horizontal distance flown, cells.</summary>
         public float Distance;
+        /// <summary>Speed the boost starts from: the airframe's launch speed, or the carrier's speed when air-launched.</summary>
+        public float BoostFromSpeed;
 
         public float Speed => Velocity.Length();
         public bool MotorBurning(MissileAirframe airframe) => Ticks >= airframe.IgnitionDelayTicks && Ticks < airframe.MotorEndTick;
@@ -82,8 +89,14 @@ namespace Helodrace.Ballistics
         /// <summary>Launch state: along <paramref name="direction"/> at the airframe's launch speed.</summary>
         public static MissileState Launch(MissileAirframe airframe, Vector3 position, Vector3 direction)
         {
+            return Launch(airframe, position, direction, airframe.LaunchSpeed);
+        }
+
+        /// <summary>Launch at <paramref name="speed"/> (an air-launched missile leaves at its carrier's speed); the boost runs from there.</summary>
+        public static MissileState Launch(MissileAirframe airframe, Vector3 position, Vector3 direction, float speed)
+        {
             Vector3 dir = direction.LengthSquared() > 1e-8f ? Vector3.Normalize(direction) : Vector3.UnitZ;
-            return new MissileState { Position = position, Velocity = dir * airframe.LaunchSpeed };
+            return new MissileState { Position = position, Velocity = dir * speed, BoostFromSpeed = speed };
         }
 
         /// <summary>
@@ -125,7 +138,10 @@ namespace Helodrace.Ballistics
                 thrust = airframe.DragPerCell * airframe.PoweredSpeed * airframe.PoweredSpeed;
                 int burned = state.Ticks - airframe.IgnitionDelayTicks;
                 if (burned < airframe.BoostTicks && airframe.BoostTicks > 0)
-                    thrust += MathF.Max(0f, airframe.PoweredSpeed - airframe.LaunchSpeed) / airframe.BoostTicks;
+                {
+                    if (airframe.LinearBoost) thrust = airframe.DragPerCell * speed * speed;
+                    thrust += MathF.Max(0f, airframe.PoweredSpeed - (state.BoostFromSpeed > 0f ? state.BoostFromSpeed : airframe.LaunchSpeed)) / airframe.BoostTicks;
+                }
             }
             float lateral = state.Lateral.Length();
             float fullLoad = MathF.Max(1e-6f, airframe.MaxLoadG * airframe.Gravity);

@@ -140,14 +140,38 @@ internal static class DroneFlightTests
         }
     }
 
-    // MQ-1 Hellfire (HD_AGM114_Proj): launched from the drone's height, it dives onto the target (same figures as the def).
+    // MQ-1 Hellfire (HD_AGM114K/L_Proj): air-launched at the MQ-1's speed, the motor burns 2.5 s (150 ticks) and
+    // boosts all the way to 100 cells per second; it dives onto the target (same figures as the defs).
+    internal const float HellfireLoadG = 45f;
+    internal const float HellfireResponseTicks = 3f;
+
+    internal static MissileAirframe HellfireAirframe() => new MissileAirframe
+    {
+        PoweredSpeed = 100f / 60f, LaunchSpeed = 20f / 60f, IgnitionDelayTicks = 2, BoostTicks = 150, ThrustTicks = 150,
+        DragPerCell = 0.0015f, MaxLoadG = HellfireLoadG, AutopilotLagTicks = 2, LinearBoost = true
+    };
+
     private static void AirLaunchedHellfireHits()
     {
-        var airframe = new MissileAirframe
-        {
-            PoweredSpeed = 0.8f, LaunchSpeed = 0.45f, IgnitionDelayTicks = 2, BoostTicks = 10, ThrustTicks = 200, MaxLoadG = 14f
-        };
+        var airframe = HellfireAirframe();
         var settings = new MissileProfileSettings { Profile = MissileAttackProfile.Dive, LoftHeight = 6f, DiveDegrees = 40f };
+
+        // Speed: starts at the carrier's, climbs through the whole burn, reaches the maximum at burnout, then coasts down.
+        MissileState level = MissileFlightModel.Launch(airframe, new Vector3(0f, 50f, 0f), Vector3.UnitZ, 20f / 60f);
+        float previous = level.Speed;
+        for (int t = 0; t < airframe.MotorEndTick; t++)
+        {
+            MissileFlightModel.Step(airframe, ref level, Vector3.Zero); // zero command: the fins hold it level
+            if (t > airframe.IgnitionDelayTicks) check(level.Speed >= previous - 1e-5f, "Hellfire speeds up through the burn");
+            if (t == 100) check(level.Speed < airframe.PoweredSpeed * 0.85f, $"Hellfire accelerates gradually: {level.Speed:F3} at 100 ticks");
+            previous = level.Speed;
+        }
+        check(level.Speed >= airframe.PoweredSpeed * 0.95f && level.Speed <= airframe.PoweredSpeed * 1.02f,
+            $"Hellfire reaches 100 cells/s at burnout: {level.Speed * 60f:F1}");
+        float atBurnout = level.Speed;
+        for (int t = 0; t < 60; t++) MissileFlightModel.Step(airframe, ref level, Vector3.Zero); // zero command: the fins hold it level
+        check(level.Speed < atBurnout, "Hellfire coasts slower after burnout");
+
         foreach (float range in new[] { 15f, 20f, 32f, 45f, 60f })
         {
             foreach (float offAxis in new[] { 0f, 50f, 75f })
@@ -157,13 +181,13 @@ internal static class DroneFlightTests
                 Vector3 flat = Vector3.Normalize(new Vector3(aim.X, 0f, aim.Z));
                 float elevation = -15f * MathF.PI / 180f;
                 MissileState s = MissileFlightModel.Launch(airframe, new Vector3(0f, 6f, 0f),
-                    flat * MathF.Cos(elevation) + Vector3.UnitY * MathF.Sin(elevation));
+                    flat * MathF.Cos(elevation) + Vector3.UnitY * MathF.Sin(elevation), 20f / 60f);
                 bool diving = false, hit = false;
                 for (int i = 0; i < 600 && !hit && s.Position.Y > 0f; i++)
                 {
                     Vector3 desired = MissileAttackGeometry.DesiredDirection(settings, s.Position, aim, 0.6f, ref diving,
-                        MissileFlightModel.TurnRadius(airframe, s.Speed), MissileFlightModel.ReactionDistance(airframe, s.Speed, 6f));
-                    Vector3? command = desired == Vector3.Zero ? null : MissileFlightModel.SteerToward(s, desired, 6f);
+                        MissileFlightModel.TurnRadius(airframe, s.Speed), MissileFlightModel.ReactionDistance(airframe, s.Speed, HellfireResponseTicks));
+                    Vector3? command = desired == Vector3.Zero ? null : MissileFlightModel.SteerToward(s, desired, HellfireResponseTicks);
                     Vector3 before = s.Position;
                     MissileFlightModel.Step(airframe, ref s, command);
                     Vector3 segment = s.Position - before;

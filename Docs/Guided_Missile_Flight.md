@@ -118,3 +118,11 @@
 - 오버플라이 신관도 같은 규칙으로 작동하고, CE `Impact(표적)`로 직격한다.
 - CE만 읽던 `TowProjectileExtension` 필드(`ignitionDelayTicks`, `thrustTicks`, `decelerationTicks`, `coastSpeedFactor`, `turnDegreesPerTick`)는 없앴다.
 - 검증은 빌드까지다. 배포된 CE 16.7.4는 1.6 빌드다. 1.7 게임에서는 CE 어셈블리는 로드되지만 XML이 로드되지 않고 퀵테스트 맵 생성이 실패해, 실제 게임 추적은 하지 못했다.
+
+## 공중 발사와 직선 부스트 (2026-11-20, AGM-114)
+
+- `MissileFlightModel.Launch(airframe, 위치, 방향, 속도)`: 공중에서 쏜 미사일은 운반체 속도로 나가고(`MissileState.BoostFromSpeed`), 부스트는 그 속도에서 시작한다. 게임에서는 발사 전에 `Projectile_GuidedMissile.SetCarrierSpeed`를 부른다(MQ-1).
+- `MissileAirframe.LinearBoost`(`GuidedMissileExtension.linearBoost`): 부스트 동안 모터가 항력까지 상쇄해 속도가 출발 속도에서 동력 속도까지 직선으로 오른다. 기본값은 꺼져 있어 TOW·드래곤은 바뀌지 않는다.
+- `GuidedMissileExtension.motorOffTexPath`: 모터가 타지 않을 때(점화 전·연소 후) 쓰는 몸체 그림.
+- 검사: `DroneFlightTests.AirLaunchedHellfireHits`. 속도가 연소 내내 오르고(100틱에 최대의 85% 미만), 연소 종료 때 최대의 95–102%가 되며, 그 뒤 줄어든다. 15–60칸, 기수 정면·50°·75°에서 모두 맞는다.
+

@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- AGM-114 Hellfire for the MQ-1 (Docs/Drone_Flight.md). Missiles lying near the MQ-1's computer are loaded at
-       launch; flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
+  <!-- AGM-114 Hellfire for the MQ-1 (Docs/Drone_Flight.md): K = semi-active laser (FDE), guided while the firing MQ-1
+       is in the air; L = millimetre-wave radar, fire and forget (black). Loaded onto the MQ-1's rails from items within
+       8 cells. Range limits live in PredatorUav (15-60 cells, 75 degrees off the nose). Flight figures are game values,
+       checked by BallisticsCore DroneFlightTests.AirLaunchedHellfireHits (Docs/Guided_Missile_Flight.md) [game]. -->
 
   <ThingDef ParentName="ResourceBase">
-    <defName>HD_AGM114_Missile</defName>
-    <label>AGM-114 Hellfire missile</label>
-    <description>A laser-guided air-to-surface missile with a tandem shaped-charge warhead, carried on an underwing rail.</description>
+    <defName>HD_AGM114K_Missile</defName>
+    <label>AGM-114K Hellfire missile</label>
+    <description>A laser-guided air-to-surface missile with a tandem shaped-charge warhead, in tan desert paint. Its seeker follows the spot of a laser held on the target until it strikes.</description>
+    <projectileWhenLoaded>HD_AGM114K_Proj</projectileWhenLoaded>
     <graphicData>
-      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114_Missile</texPath>
+      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114K_proj_off</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.6,1.6)</drawSize>
     </graphicData>
@@ -28,10 +31,10 @@
   </ThingDef>
 
   <RecipeDef>
-    <defName>HD_MakeAGM114Missile</defName>
-    <label>make AGM-114 Hellfire missile</label>
-    <description>Assemble a Hellfire missile for an MQ-1 drone.</description>
-    <jobString>Assembling an AGM-114 missile.</jobString>
+    <defName>HD_MakeAGM114KMissile</defName>
+    <label>make AGM-114K Hellfire missile</label>
+    <description>Assemble an AGM-114K Hellfire missile for an MQ-1 drone.</description>
+    <jobString>Assembling an AGM-114K missile.</jobString>
     <workAmount>12000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workSkill>Crafting</workSkill>
@@ -49,18 +52,17 @@
     </ingredients>
     <fixedIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></fixedIngredientFilter>
     <defaultIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></defaultIngredientFilter>
-    <products><HD_AGM114_Missile>1</HD_AGM114_Missile></products>
+    <products><HD_AGM114K_Missile>1</HD_AGM114K_Missile></products>
     <recipeUsers><li>HD_GunSmithTable</li></recipeUsers>
     <skillRequirements><Crafting>8</Crafting></skillRequirements>
   </RecipeDef>
 
-  <!-- Fired from the MQ-1 at its height; dives onto the target. Range limits live in PredatorUav (15-60 cells, 75 degrees off the nose). -->
   <ThingDef ParentName="BaseBullet">
-    <defName>HD_AGM114_Proj</defName>
-    <label>AGM-114 missile</label>
-    <thingClass>Helodrace.Ballistics.Projectile_GuidedMissile</thingClass>
+    <defName>HD_AGM114K_Proj</defName>
+    <label>AGM-114K missile</label>
+    <thingClass>Helodrace.Projectile_Hellfire</thingClass>
     <graphicData>
-      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114_proj</texPath>
+      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114K_proj</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2.28,2.28)</drawSize>
     </graphicData>
@@ -69,7 +71,7 @@
       <damageAmountBase>200</damageAmountBase>
       <armorPenetrationBase>3.0</armorPenetrationBase>
       <stoppingPower>4</stoppingPower>
-      <speed>80</speed>
+      <speed>100</speed>
       <explosionRadius>2.2</explosionRadius>
       <soundExplode>Explosion_Bomb</soundExplode>
     </projectile>
@@ -79,13 +81,123 @@
         <penetrationRhaMillimeters>800</penetrationRhaMillimeters>
         <precursorPenetrationRhaMillimeters>40</precursorPenetrationRhaMillimeters>
       </li>
+      <li Class="Helodrace.HellfireExtension"><semiActiveLaser>true</semiActiveLaser></li>
       <li Class="Helodrace.Ballistics.GuidedMissileExtension">
-        <poweredSpeed>0.8</poweredSpeed>
-        <launchSpeed>0.45</launchSpeed>
+        <!-- Leaves the rail at the MQ-1's speed (SetCarrierSpeed); the motor burns 2.5 s (150 ticks) and the boost
+             raises the speed in a straight line to 100 cells/s at burnout, then it coasts on its low drag. -->
+        <poweredSpeed>1.6667</poweredSpeed>
+        <launchSpeed>0.3333</launchSpeed>
         <ignitionDelayTicks>2</ignitionDelayTicks>
-        <boostTicks>10</boostTicks>
-        <thrustTicks>200</thrustTicks>
-        <maxLoadG>14</maxLoadG>
+        <boostTicks>150</boostTicks>
+        <thrustTicks>150</thrustTicks>
+        <linearBoost>true</linearBoost>
+        <dragPerCell>0.0015</dragPerCell>
+        <maxLoadG>45</maxLoadG>
+        <autopilotLagTicks>2</autopilotLagTicks>
+        <guidanceResponseTicks>3</guidanceResponseTicks>
+        <motorOffTexPath>Weapons/ModernWar/Projectiles/HD_AGM114K_proj_off</motorOffTexPath>
+        <profile>Dive</profile>
+        <launchHeight>6</launchHeight>
+        <launchElevationDegrees>-15</launchElevationDegrees>
+        <loftHeight>6</loftHeight>
+        <diveDegrees>40</diveDegrees>
+        <seekerFieldDegrees>90</seekerFieldDegrees>
+        <hitRadius>0.6</hitRadius>
+        <maximumLifetimeTicks>600</maximumLifetimeTicks>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_AGM114L_Missile</defName>
+    <label>AGM-114L Hellfire missile</label>
+    <description>An air-to-surface missile with a tandem shaped-charge warhead and its own millimetre-wave radar seeker, painted black. Once it leaves the rail it finds the target by itself.</description>
+    <projectileWhenLoaded>HD_AGM114L_Proj</projectileWhenLoaded>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114L_proj_off</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.6,1.6)</drawSize>
+    </graphicData>
+    <stackLimit>4</stackLimit>
+    <techLevel>Industrial</techLevel>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>2300</MarketValue>
+      <Mass>45</Mass>
+      <Flammability>0.55</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+  </ThingDef>
+
+  <RecipeDef>
+    <defName>HD_MakeAGM114LMissile</defName>
+    <label>make AGM-114L Hellfire missile</label>
+    <description>Assemble an AGM-114L Hellfire missile for an MQ-1 drone.</description>
+    <jobString>Assembling an AGM-114L missile.</jobString>
+    <workAmount>15000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Smith</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <researchPrerequisite>HelodLaserTargetDesignators</researchPrerequisite>
+    <ingredients>
+      <li><filter><thingDefs><li>HD_CarbonSteel</li></thingDefs></filter><count>14</count></li>
+      <li><filter><thingDefs><li>HD_AluminiumAlloy</li></thingDefs></filter><count>16</count></li>
+      <li><filter><thingDefs><li>HD_ElectronicComponent</li></thingDefs></filter><count>14</count></li>
+      <li><filter><thingDefs><li>HD_BasicElectricalComponents</li></thingDefs></filter><count>6</count></li>
+      <li><filter><thingDefs><li>HD_TNT</li></thingDefs></filter><count>16</count></li>
+      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>12</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></fixedIngredientFilter>
+    <defaultIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></defaultIngredientFilter>
+    <products><HD_AGM114L_Missile>1</HD_AGM114L_Missile></products>
+    <recipeUsers><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>10</Crafting></skillRequirements>
+  </RecipeDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_AGM114L_Proj</defName>
+    <label>AGM-114L missile</label>
+    <thingClass>Helodrace.Projectile_Hellfire</thingClass>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Projectiles/HD_AGM114L_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.28,2.28)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>200</damageAmountBase>
+      <armorPenetrationBase>3.0</armorPenetrationBase>
+      <stoppingPower>4</stoppingPower>
+      <speed>100</speed>
+      <explosionRadius>2.2</explosionRadius>
+      <soundExplode>Explosion_Bomb</soundExplode>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>220</directDamageAmount></li>
+      <li Class="Helodrace.Ballistics.ShapedChargeExtension">
+        <penetrationRhaMillimeters>800</penetrationRhaMillimeters>
+        <precursorPenetrationRhaMillimeters>40</precursorPenetrationRhaMillimeters>
+      </li>
+      <li Class="Helodrace.HellfireExtension"><semiActiveLaser>false</semiActiveLaser></li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <!-- Leaves the rail at the MQ-1's speed (SetCarrierSpeed); the motor burns 2.5 s (150 ticks) and the boost
+             raises the speed in a straight line to 100 cells/s at burnout, then it coasts on its low drag. -->
+        <poweredSpeed>1.6667</poweredSpeed>
+        <launchSpeed>0.3333</launchSpeed>
+        <ignitionDelayTicks>2</ignitionDelayTicks>
+        <boostTicks>150</boostTicks>
+        <thrustTicks>150</thrustTicks>
+        <linearBoost>true</linearBoost>
+        <dragPerCell>0.0015</dragPerCell>
+        <maxLoadG>45</maxLoadG>
+        <autopilotLagTicks>2</autopilotLagTicks>
+        <guidanceResponseTicks>3</guidanceResponseTicks>
+        <motorOffTexPath>Weapons/ModernWar/Projectiles/HD_AGM114L_proj_off</motorOffTexPath>
         <profile>Dive</profile>
         <launchHeight>6</launchHeight>
         <launchElevationDegrees>-15</launchElevationDegrees>
