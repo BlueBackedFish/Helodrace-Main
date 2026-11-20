@@ -54,7 +54,7 @@
     <skillRequirements><Crafting>8</Crafting></skillRequirements>
   </RecipeDef>
 
-  <!-- Fired from the MQ-1 at its height; dives onto the target. Range limits live in PredatorUav (10-32 cells). -->
+  <!-- Fired from the MQ-1 at its height; dives onto the target. Range limits live in PredatorUav (15-60 cells, 75 degrees off the nose). -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_AGM114_Proj</defName>
     <label>AGM-114 missile</label>

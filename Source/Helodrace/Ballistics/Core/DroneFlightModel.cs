@@ -110,6 +110,48 @@ namespace Helodrace.Ballistics
             return HeadingOf(tangent - outward * correction);
         }
 
+        /// <summary>
+        /// Heading for loitering round a point the way an aircraft does: from outside the circle it flies straight
+        /// along the tangent line that joins the circle in its orbit direction (so it rolls into a steady turn as it
+        /// arrives), and on or inside the circle it holds it with <see cref="OrbitHeading"/>. Sign +1 circles
+        /// counter-clockwise (keeps the centre on its left), -1 clockwise. Continuous where the two meet.
+        /// </summary>
+        public static float LoiterHeading(in DroneFlightState state, Vector2 center, float radius, int sign)
+        {
+            Vector2 toCenter = center - state.Position;
+            float distance = toCenter.Length();
+            if (distance <= radius || distance < 1e-3f) return OrbitHeading(state, center, radius, sign);
+            float offset = MathF.Asin(Math.Clamp(radius / distance, 0f, 1f)) * RadToDeg;
+            return NormalizeHeading(HeadingOf(toCenter) + offset * sign);
+        }
+
+        /// <summary>
+        /// Orbit direction for a new loiter point: the side whose tangent entry needs the smaller turn from the current
+        /// heading; on or inside the circle, the side that continues the current heading.
+        /// </summary>
+        public static int EntrySign(in DroneFlightState state, Vector2 center, float radius)
+        {
+            Vector2 toCenter = center - state.Position;
+            float distance = toCenter.Length();
+            if (distance <= radius * 1.05f) return OrbitSign(state, center);
+            float bearing = HeadingOf(toCenter);
+            float offset = MathF.Asin(Math.Clamp(radius / distance, 0f, 1f)) * RadToDeg;
+            float left = MathF.Abs(DeltaAngle(state.Heading, bearing + offset));
+            float right = MathF.Abs(DeltaAngle(state.Heading, bearing - offset));
+            return left <= right ? 1 : -1;
+        }
+
+        /// <summary>
+        /// Bank for drawing a fixed wing: the share of its turn limit it is using, -1 (full left) to 1 (full right).
+        /// The sprite's span is drawn cos(bank angle) wide so a turning aircraft looks rolled.
+        /// </summary>
+        public static float BankShare(DroneFlightProfile profile, float turnRate) =>
+            Math.Clamp(turnRate / MathF.Max(1e-4f, profile.MaxTurnDegreesPerTick), -1f, 1f);
+
+        /// <summary>Span scale of a banked top-down sprite at <paramref name="maxBankDegrees"/> full bank.</summary>
+        public static float BankSpanScale(float bankShare, float maxBankDegrees = 45f) =>
+            MathF.Cos(MathF.Abs(bankShare) * maxBankDegrees * DegToRad);
+
         /// <summary>Orbit direction that continues the current heading, for <see cref="OrbitHeading"/>.</summary>
         public static int OrbitSign(in DroneFlightState state, Vector2 center)
         {

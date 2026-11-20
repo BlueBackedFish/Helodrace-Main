@@ -413,7 +413,7 @@ namespace Helodrace
         {
             DroneFlightState state = FlightState;
             Vector2 center = MapPoint(loiterCenter.ToVector3Shifted().ToNative());
-            Fly(DroneFlightModel.OrbitHeading(state, center, loiterRadius, loiterTurnSign), Profile.CruiseSpeed);
+            Fly(DroneFlightModel.LoiterHeading(state, center, loiterRadius, loiterTurnSign), Profile.CruiseSpeed);
         }
 
         private void TickTurningToTarget()
@@ -556,7 +556,7 @@ namespace Helodrace
                 return;
             }
 
-            loiterTurnSign = DroneFlightModel.OrbitSign(FlightState, center);
+            loiterTurnSign = DroneFlightModel.EntrySign(FlightState, center, loiterRadius);
         }
 
         /// <summary>
@@ -618,17 +618,20 @@ namespace Helodrace
             DrawGroundShadow(position);
             position.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
             DrawZoomHighlight(position, altitudeScale);
-            Vector3 scale = new Vector3(DroneDrawSize.X * altitudeScale / 10f, 1f, DroneDrawSize.Y * altitudeScale / 10f);
+            // Rolled into a turn, the top-down sprite is drawn narrower across the wings.
+            Vector3 scale = new Vector3(DroneDrawSize.X * altitudeScale * BankSpan / 10f, 1f, DroneDrawSize.Y * altitudeScale / 10f);
             var matrix = SpatialMath.CreateTransform(position, Quaternion.AngleAxis(drawRotationDegrees, Vector3.UnitY), scale);
             Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
         }
+
+        private float BankSpan => DroneFlightModel.BankSpanScale(DroneFlightModel.BankShare(Profile, turnRate));
 
         private void DrawGroundShadow(Vector3 drawLoc)
         {
             float altitudeFactor = VisualAltitudeFactor;
             drawLoc.Y = AltitudeLayer.Shadows.AltitudeFor();
             Vector3 scale = new Vector3(
-                DroneDrawSize.X * Mathf.Lerp(0.55f, 0.9f, altitudeFactor) / 10f,
+                DroneDrawSize.X * Mathf.Lerp(0.55f, 0.9f, altitudeFactor) * BankSpan / 10f,
                 1f,
                 DroneDrawSize.Y * Mathf.Lerp(0.28f, 0.48f, altitudeFactor) / 10f);
             var matrix = SpatialMath.CreateTransform(drawLoc, Quaternion.AngleAxis(drawRotationDegrees, Vector3.UnitY), scale);

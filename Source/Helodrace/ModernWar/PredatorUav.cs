@@ -251,13 +251,18 @@ namespace Helodrace
         public const string FlyingDefName = "HD_MQ1_Flying";
         public const string HellfireProjectileDefName = "HD_AGM114_Proj";
         public const int MaxHellfires = 2;
-        public const float HellfireMinimumRange = 10f;
-        public const float HellfireMaximumRange = 32f;
+        public const float HellfireMinimumRange = 15f;
+        public const float HellfireMaximumRange = 60f;
         public const float CruiseSpeed = 20f / 60f; // 20 cells per second
-        private const float HellfireFieldDegrees = 60f;
+        /// <summary>Tightest turn at cruise, cells.</summary>
+        public const float MinimumTurnRadius = 30f;
+        private const float HellfireFieldDegrees = 75f;
         private const float LiftOffSpeed = 0.2f;
         private const int ClimbAfterLiftOffTicks = 120;
-        private const float ApproachLength = 30f;
+        /// <summary>Final approach, cells; the approach legs scale with the turn radius.</summary>
+        private const float ApproachLength = 3f * MinimumTurnRadius;
+        /// <summary>Intercept angle per cell off the centreline, degrees (capped at 45).</summary>
+        private const float InterceptGain = 2.5f;
         private const float RolloutDeceleration = 0.01f;
         private const float GoAroundDegrees = 35f;
         private const int FuelReserveTicks = 1500;
@@ -270,8 +275,9 @@ namespace Helodrace
             MinSpeed = 0.27f,
             Acceleration = 0.006f,
             Deceleration = 0.006f,
-            MaxTurnDegreesPerTick = 2f,
-            TurnRateChangePerTick = 0.25f,
+            // Turn rate for a 30-cell radius at cruise: v / r radians per tick.
+            MaxTurnDegreesPerTick = CruiseSpeed / MinimumTurnRadius * DroneFlightModel.RadToDeg,
+            TurnRateChangePerTick = 0.08f,
             HeadingGain = 0.12f
         };
 
@@ -287,8 +293,8 @@ namespace Helodrace
         private LocalTargetInfo strikeTarget = LocalTargetInfo.Invalid;
 
         protected override DroneFlightProfile Profile => PredatorProfile;
-        protected override float OrbitRadius => 16f;
-        protected override float RevealRadius => 18f;
+        protected override float OrbitRadius => 40f;
+        protected override float RevealRadius => 24f;
         protected override float LiftCells => 2.5f;
         protected override float ShadowOffsetCells => 4f;
         protected override string ShadowTexPath => "Weapons/ModernWar/Drones/HD_MQ1_Shadow";
@@ -407,10 +413,11 @@ namespace Helodrace
         private Vector2 RunwayDirection => DroneFlightModel.Direction(RunwayHeading);
 
         /// <summary>
-        /// Captures the extended runway centreline. Behind the spot (on the approach side) it steers for a point on
-        /// the line ten cells ahead of its own position along it, which brings it onto the line heading for the spot;
-        /// too close to or past the spot, it first flies out to a point well behind and keeps going until it is out
-        /// there, so the turn back cannot drop it into this case again. These legs may pass the map edge.
+        /// Captures the extended runway centreline with an intercept angle, as an instrument approach does: the
+        /// heading is the runway heading turned toward the line by 2.5 degrees per cell off it, at most 45. Too close
+        /// to or past the spot, it first flies out to 3 turn radii behind the final approach and keeps going until it is
+        /// 2 radii behind it, so the turn back cannot drop it into this case again. Lined up within 3 cells and 10
+        /// degrees on the final approach, it descends. These legs may pass the map edge.
         /// </summary>
         private void TickReturn()
         {
@@ -422,26 +429,28 @@ namespace Helodrace
             {
                 outbound = true;
             }
-            else if (along >= ApproachLength + 20f)
+            else if (along >= ApproachLength + 2f * MinimumTurnRadius)
             {
                 outbound = false;
             }
 
-            if (!outbound)
+            if (outbound)
             {
-                Vector2 aim = padCenter - direction * MathF.Max(0f, along - 10f);
-                Fly(DroneFlightModel.HeadingToward(Profile, state, aim), Profile.CruiseSpeed, mayLeave: true);
-                float offLine = (toPad - direction * along).Length();
-                if (offLine < 2f && along <= ApproachLength + 5f
-                    && MathF.Abs(DroneFlightModel.DeltaAngle(heading, RunwayHeading)) < 15f)
-                {
-                    mode = UavMode.Landing;
-                }
+                Vector2 outward = padCenter - direction * (ApproachLength + 3f * MinimumTurnRadius);
+                Fly(DroneFlightModel.HeadingToward(Profile, state, outward), Profile.CruiseSpeed, mayLeave: true);
+                return;
             }
-            else
+
+            Vector2 right = new Vector2(direction.Y, -direction.X);
+            float cross = Vector2.Dot(FlatPosition - padCenter, right);
+            Fly(RunwayHeading - Math.Clamp(cross * InterceptGain, -45f, 45f), Profile.CruiseSpeed, mayLeave: true);
+            toPad = padCenter - FlatPosition;
+            along = Vector2.Dot(toPad, direction);
+            float offLine = (toPad - direction * along).Length();
+            if (offLine < 3f && along <= ApproachLength + 10f
+                && MathF.Abs(DroneFlightModel.DeltaAngle(heading, RunwayHeading)) < 10f)
             {
-                Vector2 outbound = padCenter - direction * (ApproachLength + 25f);
-                Fly(DroneFlightModel.HeadingToward(Profile, state, outbound), Profile.CruiseSpeed, mayLeave: true);
+                mode = UavMode.Landing;
             }
         }
 

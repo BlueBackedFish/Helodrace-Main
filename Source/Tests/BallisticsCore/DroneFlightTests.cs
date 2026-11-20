@@ -23,18 +23,58 @@ internal static class DroneFlightTests
         SwitchbladeAttackRunNearEdge();
         AirLaunchedHellfireHits();
         Mq1ApproachCapturesCenterline();
+        LoiterEntersAlongTangent();
     }
+
+    // A new loiter point far away: the aircraft flies the tangent line in, rolls into the circle and holds it.
+    private static void LoiterEntersAlongTangent()
+    {
+        foreach ((DroneFlightProfile profile, float radius) in new[] { (FixedWing(), 9f), (Mq1Profile(), 40f) })
+        {
+            float minimumTurn = profile.TurnRadius(profile.CruiseSpeed);
+            check(radius >= minimumTurn, $"orbit radius {radius} is no tighter than the turn radius {minimumTurn:F1}");
+            foreach (float startHeading in new[] { 0f, 90f, 200f })
+            {
+                Vector2 center = new Vector2(0f, 0f);
+                var s = new DroneFlightState { Position = new Vector2(radius * 4f, radius * 3f), Heading = startHeading, Speed = profile.CruiseSpeed };
+                int sign = DroneFlightModel.EntrySign(s, center, radius);
+                float straightLine = Vector2.Distance(s.Position, center) - radius;
+                int arrive = -1;
+                float minimum = float.MaxValue, maximum = 0f;
+                for (int t = 0; t < 20000; t++)
+                {
+                    DroneFlightModel.Step(profile, ref s, DroneFlightModel.LoiterHeading(s, center, radius, sign), profile.CruiseSpeed);
+                    float d = Vector2.Distance(s.Position, center);
+                    if (arrive < 0 && d <= radius * 1.1f) arrive = t;
+                    if (arrive >= 0 && t > arrive + 2000)
+                    {
+                        minimum = MathF.Min(minimum, d);
+                        maximum = MathF.Max(maximum, d);
+                    }
+                }
+
+                check(arrive >= 0, $"loiter entry reaches the circle (radius {radius}, heading {startHeading})");
+                // Straight-ish entry: no more than the line plus a half turn of the tightest circle and some slack.
+                float travelled = arrive * profile.CruiseSpeed;
+                check(travelled <= straightLine + MathF.PI * minimumTurn + radius,
+                    $"loiter entry flies the tangent, not a spiral: {travelled:F0} vs line {straightLine:F0}");
+                check(minimum > radius * 0.8f && maximum < radius * 1.2f, $"loiter holds radius {radius}: {minimum:F1}..{maximum:F1}");
+            }
+        }
+    }
+
+    private static DroneFlightProfile Mq1Profile() => new DroneFlightProfile
+    {
+        CruiseSpeed = 20f / 60f, MaxSpeed = 0.4f, MinSpeed = 0.27f, Acceleration = 0.006f, Deceleration = 0.006f,
+        MaxTurnDegreesPerTick = 20f / 60f / 30f * 180f / MathF.PI, TurnRateChangePerTick = 0.08f, HeadingGain = 0.12f
+    };
 
     // Same figures and sequence as PredatorUav: return by extended-centreline capture, final approach, touchdown so
     // the rollout stops on the parking spot. Many start points and headings, all round the spot.
     private static void Mq1ApproachCapturesCenterline()
     {
-        var profile = new DroneFlightProfile
-        {
-            CruiseSpeed = 20f / 60f, MaxSpeed = 0.4f, MinSpeed = 0.27f, Acceleration = 0.006f, Deceleration = 0.006f,
-            MaxTurnDegreesPerTick = 2f, TurnRateChangePerTick = 0.25f, HeadingGain = 0.12f
-        };
-        const float approach = 30f, deceleration = 0.01f;
+        var profile = Mq1Profile();
+        const float turn = 30f, approach = 3f * turn, deceleration = 0.01f;
         Vector2 pad = new Vector2(60f, 60f);
         foreach (float runway in new[] { 0f, 90f, 225f })
         {
@@ -43,25 +83,36 @@ internal static class DroneFlightTests
             {
                 foreach (float startHeading in new[] { 0f, 135f, 270f })
                 {
-                    Vector2 position = pad + DroneFlightModel.Direction(start * 45f) * 35f;
+                    Vector2 position = pad + DroneFlightModel.Direction(start * 45f) * 80f;
                     var s = new DroneFlightState { Position = position, Heading = startHeading, Speed = profile.CruiseSpeed };
                     bool landing = false, touched = false, outbound = false;
                     float stopAlong = float.NaN, touchHeadingError = 0f;
-                    for (int t = 0; t < 6000 && !touched; t++)
+                    for (int t = 0; t < 20000 && !touched; t++)
                     {
                         Vector2 toPad = pad - s.Position;
                         float along = Vector2.Dot(toPad, dir);
                         if (!landing)
                         {
                             if (along < approach * 0.6f) outbound = true;
-                            else if (along >= approach + 20f) outbound = false;
-                            Vector2 aim = !outbound ? pad - dir * MathF.Max(0f, along - 10f) : pad - dir * (approach + 25f);
-                            DroneFlightModel.Step(profile, ref s, DroneFlightModel.HeadingToward(profile, s, aim), profile.CruiseSpeed);
+                            else if (along >= approach + 2f * turn) outbound = false;
+                            float desired;
+                            if (outbound)
+                            {
+                                desired = DroneFlightModel.HeadingToward(profile, s, pad - dir * (approach + 3f * turn));
+                            }
+                            else
+                            {
+                                Vector2 right = new Vector2(dir.Y, -dir.X);
+                                float cross = Vector2.Dot(s.Position - pad, right);
+                                desired = runway - Math.Clamp(cross * 2.5f, -45f, 45f);
+                            }
+
+                            DroneFlightModel.Step(profile, ref s, desired, profile.CruiseSpeed);
                             toPad = pad - s.Position;
                             along = Vector2.Dot(toPad, dir);
                             float offLine = (toPad - dir * along).Length();
-                            landing = !outbound && along >= approach * 0.6f && offLine < 2f && along <= approach + 5f
-                                && MathF.Abs(DroneFlightModel.DeltaAngle(s.Heading, runway)) < 15f;
+                            landing = !outbound && along >= approach * 0.6f && offLine < 3f && along <= approach + 10f
+                                && MathF.Abs(DroneFlightModel.DeltaAngle(s.Heading, runway)) < 10f;
                         }
                         else
                         {
@@ -97,9 +148,9 @@ internal static class DroneFlightTests
             PoweredSpeed = 0.8f, LaunchSpeed = 0.45f, IgnitionDelayTicks = 2, BoostTicks = 10, ThrustTicks = 200, MaxLoadG = 14f
         };
         var settings = new MissileProfileSettings { Profile = MissileAttackProfile.Dive, LoftHeight = 6f, DiveDegrees = 40f };
-        foreach (float range in new[] { 10f, 20f, 32f })
+        foreach (float range in new[] { 15f, 20f, 32f, 45f, 60f })
         {
-            foreach (float offAxis in new[] { 0f, 50f })
+            foreach (float offAxis in new[] { 0f, 50f, 75f })
             {
                 float a = offAxis * MathF.PI / 180f;
                 Vector3 aim = new Vector3(MathF.Sin(a) * range, 0.3f, MathF.Cos(a) * range);

@@ -95,7 +95,7 @@ namespace Helodrace
             }
 
             orbitCenter = center;
-            orbitSign = DroneFlightModel.OrbitSign(FlightState, CellCenter(center));
+            orbitSign = DroneFlightModel.EntrySign(FlightState, CellCenter(center), OrbitRadius);
             mode = UavMode.Orbit;
             OnOrbitSet();
         }
@@ -155,8 +155,9 @@ namespace Helodrace
                 orbitCenter = Position;
             }
 
+            // Like an aircraft: straight along the tangent line into the circle, then a steady turn round it.
             DroneFlightState state = FlightState;
-            Fly(DroneFlightModel.OrbitHeading(state, CellCenter(orbitCenter), OrbitRadius, orbitSign), Profile.CruiseSpeed);
+            Fly(DroneFlightModel.LoiterHeading(state, CellCenter(orbitCenter), OrbitRadius, orbitSign), Profile.CruiseSpeed);
         }
 
         protected abstract void OnEnduranceSpent();
@@ -345,17 +346,19 @@ namespace Helodrace
             float size = def.graphicData.drawSize.x;
             Quaternion rotation = Quaternion.AngleAxis(heading, Vector3.UnitY);
             Vector3 position = NativeDrawPosition;
+            // Rolled into a turn, the top-down sprite and its shadow are drawn narrower across the wings.
+            float span = DroneFlightModel.BankSpanScale(DroneFlightModel.BankShare(Profile, turnRate));
 
             Vector3 shadow = position;
             shadow.Y = AltitudeLayer.Shadows.AltitudeFor();
             shadow.Z -= altitude * ShadowOffsetCells;
             float shadowSize = size * (1f - altitude * 0.1f);
-            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadow, rotation, new Vector3(shadowSize, 1f, shadowSize)).ToGame(),
+            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadow, rotation, new Vector3(shadowSize * span, 1f, shadowSize)).ToGame(),
                 MaterialFor(ShadowTexPath, ShadowAlpha), 0);
 
             position.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
             position.Z += altitude * LiftCells;
-            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(position, rotation, new Vector3(size, 1f, size)).ToGame(),
+            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(position, rotation, new Vector3(size * span, 1f, size)).ToGame(),
                 MaterialFor(BodyTexPath, 1f), 0);
         }
 
