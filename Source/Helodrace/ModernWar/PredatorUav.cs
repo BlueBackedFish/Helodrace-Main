@@ -18,7 +18,7 @@ namespace Helodrace
     /// </summary>
     public class Building_Mq1 : Building
     {
-        public const string DefName = "HD_MQ1";
+        public const string DefName = "HD_MQ1Predator";
         /// <summary>Hellfire items the rails take: laser AGM-114K and radar AGM-114L.</summary>
         public static readonly string[] HellfireItemDefNames = { "HD_AGM114K_Missile", "HD_AGM114L_Missile" };
         public const int FullFuelFlightTicks = 75000; // 30 in-game hours

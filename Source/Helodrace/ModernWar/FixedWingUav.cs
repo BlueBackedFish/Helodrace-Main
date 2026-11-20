@@ -384,7 +384,7 @@ namespace Helodrace
     public class RavenUav : FixedWingUav
     {
         public const string FlyingDefName = "HD_RQ11_Flying";
-        public const string ItemDefName = "HD_RQ11";
+        public const string ItemDefName = "HD_RQ11Raven";
         private const float CatchDistance = 2.5f;
 
         private static readonly DroneFlightProfile RavenProfile = new DroneFlightProfile

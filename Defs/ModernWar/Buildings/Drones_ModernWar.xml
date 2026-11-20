@@ -278,7 +278,7 @@
        (CompRavenTablet). Top-down sprites from ArtSource/RQ11Raven (VectorTrace top_sprite_render.py /
        top_sprite_publish.py: 256px, drawSize 1.5, 12px outline, MH-60M physical scale 1.3545 m per cell). -->
   <ThingDef ParentName="ResourceBase">
-    <defName>HD_RQ11</defName>
+    <defName>HD_RQ11Raven</defName>
     <label>RQ-11 Raven</label>
     <description>A small hand-launched reconnaissance aircraft with a pusher propeller and a gimballed camera under its nose. It breaks down to fit in a pack.</description>
     <graphicData>
@@ -313,7 +313,7 @@
       <researchPrerequisite>HelodTransistor</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
-    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11</helpKey></li></modExtensions>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11Raven</helpKey></li></modExtensions>
   </ThingDef>
 
   <ThingDef>
@@ -338,7 +338,7 @@
        It takes off along the way it faces and lands back on the same spot. Sprites HD_MQ1_Hellfire{0,1,2} from
        ArtSource/MQ1Predator (1963px, drawSize 11.5, nose up = north). -->
   <ThingDef ParentName="BuildingBase">
-    <defName>HD_MQ1</defName>
+    <defName>HD_MQ1Predator</defName>
     <label>MQ-1 Predator</label>
     <description>A long-endurance remotely piloted aircraft with a slender fuselage, long straight wings, an inverted V tail and a pusher propeller. A sensor ball sits under its nose, and its wings carry two missile rails. It needs a long open strip to take off and land.</description>
     <thingClass>Helodrace.Building_Mq1</thingClass>
@@ -392,7 +392,7 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
     </comps>
-    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_MQ1</helpKey></li></modExtensions>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_MQ1Predator</helpKey></li></modExtensions>
   </ThingDef>
 
   <ThingDef>
