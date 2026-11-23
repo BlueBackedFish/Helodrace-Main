@@ -59,7 +59,7 @@
   <HD_Raven_Recall_Desc>RQ-11을 조종자에게 되돌립니다. 조종자가 받아 듭니다.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>RQ-11 레이븐의 배터리가 다 닳았습니다. 활공하며 내려옵니다.</HD_Raven_BatteryFlat>
   <HD_Mq1_Hellfire_Label>헬파이어 ({0})</HD_Mq1_Hellfire_Label>
-  <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다.</HD_Mq1_Hellfire_Desc>
+  <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다. 레이저 점이나 그 바로 옆을 고르면 그 점이 가리키는 대상을 공격합니다. 이때 AGM-114K는 지상 레이저를 따라가므로, 점이 유지되는 동안에는 MQ-1을 잃어도 계속 유도됩니다.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>남은 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfire>
   <HD_Mq1_Hellfires>헬파이어 레일: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>귀환·착륙</HD_Mq1_Return_Label>
@@ -94,7 +94,7 @@
   <HD_Mq1_NoComputer>조종하려면 이 지도에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>
   <HD_Mq1_NoFuel>비행할 연료가 부족합니다.</HD_Mq1_NoFuel>
   <HD_Mq1_LoadHellfire_Label>헬파이어 장착 ({0}/{1})</HD_Mq1_LoadHellfire_Label>
-  <HD_Mq1_LoadHellfire_Desc>헬파이어 종류를 고르고, {0}칸 안에 놓인 그 미사일을 빈 날개 레일에 최대 {1}발까지 답니다. AGM-114K는 MQ-1의 레이저를 따라가므로 명중할 때까지 기체가 떠 있어야 하고, AGM-114L은 자체 레이더로 쏜 뒤에는 아무것도 필요 없습니다. 단 순서대로 발사합니다.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_LoadHellfire_Desc>헬파이어 종류를 고르고, {0}칸 안에 놓인 그 미사일을 빈 날개 레일에 최대 {1}발까지 답니다. AGM-114K는 레이저를 따라갑니다. MQ-1 자체 레이저라면 명중할 때까지 기체가 떠 있어야 하고, 발사 표적으로 고른 지상 레이저 점이라면 그 점이 유지되어야 합니다. AGM-114L은 자체 레이더로 쏜 뒤에는 아무것도 필요 없습니다. 단 순서대로 발사합니다.</HD_Mq1_LoadHellfire_Desc>
   <HD_Mq1_HellfireOption>{0} (근처 {1}개)</HD_Mq1_HellfireOption>
   <HD_Mq1_HellfireFull>두 레일에 모두 달려 있습니다.</HD_Mq1_HellfireFull>
   <HD_Mq1_UnloadHellfire_Label>헬파이어 내리기</HD_Mq1_UnloadHellfire_Label>
@@ -118,4 +118,10 @@
   <HD_Mq1_Expedition_Inspect>{0}(으)로 비행 중: {1} 남음</HD_Mq1_Expedition_Inspect>
   <HD_Mq1_ShowAway_Label>MQ-1 찾기</HD_Mq1_ShowAway_Label>
   <HD_Mq1_ShowAway_Desc>이 통제소의 MQ-1을 지금 있는 곳(다른 맵 위나 월드)에서 선택합니다. 명령은 그곳에 있습니다.</HD_Mq1_ShowAway_Desc>
+  <HD_Laser_Designate_Label>레이저 조사</HD_Laser_Designate_Label>
+  <HD_Laser_Designate_Desc>시야 안의 사람, 물체, 칸에 레이저 표적지시기의 점을 맞춰 둡니다. 시야에서 놓치거나 다른 명령을 받을 때까지 유지합니다. 레이저 유도 근접항공지원과 AGM-114K 헬파이어가 이 점을 공격합니다. 점에서 6칸 안을 노린 박격포·포병 사격은 사수의 조준 능력과 상관없이 산포가 점에서는 35%, 6칸에서는 70%로 줄어듭니다.</HD_Laser_Designate_Desc>
+  <HD_Laser_Stop_Label>레이저 조사 중지</HD_Laser_Stop_Label>
+  <HD_Laser_Stop_Desc>레이저 표적지시기를 끕니다.</HD_Laser_Stop_Desc>
+  <HD_Laser_NoSight>레이저 표적지시기를 가진 선택한 정착민 중 그 표적이 보이는 정착민이 없습니다.</HD_Laser_NoSight>
+  <HD_Laser_Lost>{0}이(가) 레이저 점을 놓쳤습니다.</HD_Laser_Lost>
 </LanguageData>

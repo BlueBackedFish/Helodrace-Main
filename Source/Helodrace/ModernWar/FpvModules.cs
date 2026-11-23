@@ -32,7 +32,6 @@ namespace Helodrace
         public const float FiberRange = 89.9f;
         public const int MaxDropRounds = 1;
         public const float SpotterRadius = 12f;
-        public const float SpottedScatterFactor = 0.35f;
 
         public static readonly FpvModule[] Fittable = { FpvModule.Heat, FpvModule.He, FpvModule.MortarDrop, FpvModule.TargetAcquisition };
 
@@ -248,26 +247,6 @@ namespace Helodrace
             Thing thing = ThingMaker.MakeThing(def);
             thing.stackCount = count;
             GenPlace.TryPlaceThing(thing, near, map, ThingPlaceMode.Near);
-        }
-
-        /// <summary>True when a hovering target-acquisition drone watches <paramref name="cell"/>.</summary>
-        public static bool IsSpotted(Map map, IntVec3 cell)
-        {
-            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvDrone.FlyingDefName);
-            if (map == null || flyingDef == null || !cell.IsValid)
-            {
-                return false;
-            }
-
-            foreach (Thing thing in map.listerThings.ThingsOfDef(flyingDef))
-            {
-                if (thing is FpvDrone drone && drone.IsSpotting && drone.Position.InHorDistOf(cell, SpotterRadius))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 
@@ -631,55 +610,6 @@ namespace Helodrace
             float size = 0.7f;
             Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(position, Quaternion.AngleAxis(180f, Vector3.UnitY),
                 new Vector3(size, 1f, size)).ToGame(), graphic.MatSingle, 0);
-        }
-    }
-
-    /// <summary>
-    /// Target acquisition: shells aimed at ground a hovering acquisition drone watches land closer. Vanilla forced
-    /// misses (mortars, artillery) and the mod's long-range fire scatter are scaled by
-    /// <see cref="FpvModules.SpottedScatterFactor"/>.
-    /// </summary>
-    [HarmonyPatch(typeof(Verb_LaunchProjectile), "TryCastShot")]
-    public static class Patch_VerbLaunchProjectile_TryCastShot_FpvSpotter
-    {
-        [ThreadStatic] internal static Map shotMap;
-        [ThreadStatic] internal static IntVec3 shotCell;
-
-        public static void Prefix(Verb_LaunchProjectile __instance)
-        {
-            shotMap = __instance?.Caster?.Map;
-            shotCell = __instance?.CurrentTarget.Cell ?? IntVec3.Invalid;
-        }
-
-        public static void Finalizer()
-        {
-            shotMap = null;
-            shotCell = IntVec3.Invalid;
-        }
-    }
-
-    [HarmonyPatch(typeof(VerbUtility), nameof(VerbUtility.CalculateAdjustedForcedMiss))]
-    public static class Patch_VerbUtility_CalculateAdjustedForcedMiss_FpvSpotter
-    {
-        public static void Postfix(ref float __result)
-        {
-            Map map = Patch_VerbLaunchProjectile_TryCastShot_FpvSpotter.shotMap;
-            if (__result > 0f && map != null && FpvModules.IsSpotted(map, Patch_VerbLaunchProjectile_TryCastShot_FpvSpotter.shotCell))
-            {
-                __result *= FpvModules.SpottedScatterFactor;
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(LongRangeFireUtility), nameof(LongRangeFireUtility.ScatterCell))]
-    public static class Patch_LongRangeFire_ScatterCell_FpvSpotter
-    {
-        public static void Prefix(IntVec3 center, Map map, ref float radius)
-        {
-            if (FpvModules.IsSpotted(map, center))
-            {
-                radius *= FpvModules.SpottedScatterFactor;
-            }
         }
     }
 }

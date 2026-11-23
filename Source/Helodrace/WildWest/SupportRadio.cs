@@ -418,7 +418,7 @@ namespace Helodrace
             string playtimeStatus = "HD_SupportRadio_CasPlaytime".Translate(
                 ((float)playtime / HelodCasSupportUtility.Playtime(aircraft)).ToStringPercent()).ToString();
             bool flare = CasFlareTargetUtility.ActiveFlares(map).Any();
-            bool laser = HelodCasSupportUtility.TryGetBestLaserDesignator(op, out _);
+            bool laser = LaserDesignation.AnySpot(map, op.Faction);
             foreach (HelodCasAttackKind attack in Enum.GetValues(typeof(HelodCasAttackKind)))
             {
                 if (!HelodCasSupportUtility.SupportsAttack(aircraft, attack)) continue;

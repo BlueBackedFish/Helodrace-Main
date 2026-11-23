@@ -170,7 +170,8 @@
   <HD_CAS_Guidance_Laser>레이저 유도</HD_CAS_Guidance_Laser>
   <HD_CAS_NoActiveFlare>이 맵에 활성 M8 플레어가 없습니다.</HD_CAS_NoActiveFlare>
   <HD_CAS_FlareTargetPrompt>활성 M8 플레어를 CAS 표적 지시점으로 선택하십시오.</HD_CAS_FlareTargetPrompt>
-  <HD_CAS_LaserUnavailable>SCR-300 운용자가 레이저 표적지시기를 휴대하거나 착용해야 합니다.</HD_CAS_LaserUnavailable>
+  <HD_CAS_LaserUnavailable>레이저를 조사하고 있는 표적이 없습니다. 먼저 레이저 표적지시기를 가진 정착민에게 사람, 물체, 칸을 조사하게 하세요.</HD_CAS_LaserUnavailable>
+  <HD_CAS_TargetMustBeLaserSpot>레이저 유도 CAS는 레이저 점에서 끝나야 합니다. 점이나 그 바로 옆 칸을 누르세요.</HD_CAS_TargetMustBeLaserSpot>
   <HD_CAS_GuidanceLost>유도 표식을 잃어 CAS가 중단되었습니다.</HD_CAS_GuidanceLost>
   <HD_CAS_RoutePrompt>맵 경계에서 {0}칸 이내인 진입점부터 타격 위치까지 진입선을 드래그하십시오.</HD_CAS_RoutePrompt>
   <HD_CAS_InvalidEntry>CAS 진입점은 맵 경계에서 {0}칸 이내여야 합니다.</HD_CAS_InvalidEntry>

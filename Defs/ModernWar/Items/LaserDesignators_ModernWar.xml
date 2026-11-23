@@ -33,6 +33,9 @@
         <li>HD_BasicWorkbench</li>
       </recipeUsers>
     </recipeMaker>
+    <modExtensions>
+      <li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_LaserDesignator</helpKey></li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="HD_LaserDesignatorBase">

@@ -240,7 +240,7 @@ namespace Helodrace.Tests.Frozen
         {
             if (strike?.Plan?.GuidanceMode != HelodCasGuidanceMode.Laser
                 || !strike.RequiresStationaryGuidance
-                || !HelodCasSupportUtility.TryGetLaserDesignatorOperator(
+                || !FrozenLaserContract.TryGetLaserDesignatorOperator(
                     strike.Caller, map, strike.Plan.CurrentAimCell(map),
                     out Pawn operatorPawn,
                     out HelodCasLaserDesignatorExtension designator))
@@ -273,11 +273,11 @@ namespace Helodrace.Tests.Frozen
         {
             if (strike?.Plan?.GuidanceMode != HelodCasGuidanceMode.Laser
                 || !strike.RequiresStationaryGuidance
-                || !HelodCasSupportUtility.TryGetLaserDesignatorOperator(
+                || !FrozenLaserContract.TryGetLaserDesignatorOperator(
                     strike.Caller, map, strike.Plan.CurrentAimCell(map),
                     out Pawn operatorPawn,
                     out HelodCasLaserDesignatorExtension designator)
-                || !HelodCasSupportUtility.TryGetBestLaserDesignatorThing(operatorPawn,
+                || !LaserDesignation.TryGetBestLaserDesignatorThing(operatorPawn,
                     out _, out _)
                 || designator.guidanceGraphicPath.NullOrEmpty())
             {
@@ -397,7 +397,7 @@ namespace Helodrace.Tests.Frozen
         private static float LaserBlinkIntensity(int elapsedTicks)
         {
             int interval = Mathf.Max(1,
-                HelodCasSupportUtility.LaserBlinkIntervalTicks);
+                FrozenLaserContract.LaserBlinkIntervalTicks);
             return Mathf.FloorToInt(Mathf.Max(0, elapsedTicks) / (float)interval)
                 % 2 == 0 ? 1f : 0f;
         }

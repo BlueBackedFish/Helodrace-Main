@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- AGM-114 Hellfire for the MQ-1 (Docs/Drone_Flight.md): K = semi-active laser (FDE), guided while the firing MQ-1
-       is in the air; L = millimetre-wave radar, fire and forget (black). Loaded onto the MQ-1's rails from items within
+  <!-- AGM-114 Hellfire for the MQ-1 (Docs/Drone_Flight.md): K = semi-active laser (FDE), guided by the firing MQ-1's
+       laser while it is in the air, or by a ground laser spot it was fired at while the spot stays on; L = millimetre-wave radar, fire and forget (black). Loaded onto the MQ-1's rails from items within
        8 cells. Range limits live in PredatorUav (15-60 cells, 75 degrees off the nose). Flight figures are game values,
        checked by BallisticsCore DroneFlightTests.AirLaunchedHellfireHits (Docs/Guided_Missile_Flight.md) [game]. -->
 

@@ -170,7 +170,8 @@
   <HD_CAS_Guidance_Laser>Laser guidance</HD_CAS_Guidance_Laser>
   <HD_CAS_NoActiveFlare>No active M8 flare is available on this map.</HD_CAS_NoActiveFlare>
   <HD_CAS_FlareTargetPrompt>Select an active M8 flare as the CAS designation target.</HD_CAS_FlareTargetPrompt>
-  <HD_CAS_LaserUnavailable>The SCR-300 operator must carry or wear a laser designator.</HD_CAS_LaserUnavailable>
+  <HD_CAS_LaserUnavailable>No one is lasing a target. Have a colonist with a laser designator lase a person, object or cell first.</HD_CAS_LaserUnavailable>
+  <HD_CAS_TargetMustBeLaserSpot>Laser-guided CAS must end on a laser spot. Click the spot or a cell next to it.</HD_CAS_TargetMustBeLaserSpot>
   <HD_CAS_GuidanceLost>CAS aborted because the guidance marker was lost.</HD_CAS_GuidanceLost>
   <HD_CAS_RoutePrompt>Drag an approach line from within {0} cells of the map edge to the strike position.</HD_CAS_RoutePrompt>
   <HD_CAS_InvalidEntry>The CAS entry point must be within {0} cells of the map edge.</HD_CAS_InvalidEntry>

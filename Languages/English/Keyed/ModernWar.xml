@@ -59,7 +59,7 @@
   <HD_Raven_Recall_Desc>Fly the RQ-11 back to its operator, who catches it.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>An RQ-11 Raven's battery has run flat. It is gliding down.</HD_Raven_BatteryFlat>
   <HD_Mq1_Hellfire_Label>Hellfire ({0})</HD_Mq1_Hellfire_Label>
-  <HD_Mq1_Hellfire_Desc>Fire an AGM-114 Hellfire at a target. The drone lines up and launches when the target is {0}–{1} cells away and ahead of it.</HD_Mq1_Hellfire_Desc>
+  <HD_Mq1_Hellfire_Desc>Fire an AGM-114 Hellfire at a target. The drone lines up and launches when the target is {0}–{1} cells away and ahead of it. Choosing a laser spot, or a point next to one, attacks what the spot marks: an AGM-114K then rides that ground laser and keeps homing even if the MQ-1 is lost, as long as the spot stays on.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>No Hellfire missiles left.</HD_Mq1_NoHellfire>
   <HD_Mq1_Hellfires>Hellfire rails: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>Return and land</HD_Mq1_Return_Label>
@@ -94,7 +94,7 @@
   <HD_Mq1_NoComputer>Needs a powered computer on this map to fly it.</HD_Mq1_NoComputer>
   <HD_Mq1_NoFuel>Not enough fuel to fly.</HD_Mq1_NoFuel>
   <HD_Mq1_LoadHellfire_Label>Load Hellfire ({0}/{1})</HD_Mq1_LoadHellfire_Label>
-  <HD_Mq1_LoadHellfire_Desc>Choose a Hellfire type and load missiles of it lying within {0} cells onto the free wing rails, up to {1}. AGM-114K homes on the MQ-1's laser and needs the aircraft to stay in the air until it strikes; AGM-114L has its own radar and needs nothing once fired. Rails fire in the order they were loaded.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_LoadHellfire_Desc>Choose a Hellfire type and load missiles of it lying within {0} cells onto the free wing rails, up to {1}. AGM-114K homes on a laser: on the MQ-1's own, which needs the aircraft to stay in the air until it strikes, or on a ground laser spot it was fired at, which must stay on; AGM-114L has its own radar and needs nothing once fired. Rails fire in the order they were loaded.</HD_Mq1_LoadHellfire_Desc>
   <HD_Mq1_HellfireOption>{0} ({1} nearby)</HD_Mq1_HellfireOption>
   <HD_Mq1_HellfireFull>Both rails are loaded.</HD_Mq1_HellfireFull>
   <HD_Mq1_UnloadHellfire_Label>Unload Hellfire</HD_Mq1_UnloadHellfire_Label>
@@ -118,4 +118,10 @@
   <HD_Mq1_Expedition_Inspect>Flying to {0}: {1} left</HD_Mq1_Expedition_Inspect>
   <HD_Mq1_ShowAway_Label>Find MQ-1</HD_Mq1_ShowAway_Label>
   <HD_Mq1_ShowAway_Desc>Select this station's MQ-1 where it is now, over another map or in the world. Its commands are there.</HD_Mq1_ShowAway_Desc>
+  <HD_Laser_Designate_Label>Lase target</HD_Laser_Designate_Label>
+  <HD_Laser_Designate_Desc>Hold the laser designator's spot on a person, object or cell in sight. The spot stays on until it is lost from sight or other orders are given. Laser-guided close air support and AGM-114K Hellfires attack the spot. Mortar and artillery fire aimed within 6 cells of it ignores the crew's own aim and scatters 35% of normal at the spot, rising to 70% at 6 cells.</HD_Laser_Designate_Desc>
+  <HD_Laser_Stop_Label>Stop lasing</HD_Laser_Stop_Label>
+  <HD_Laser_Stop_Desc>Switch the laser designator off.</HD_Laser_Stop_Desc>
+  <HD_Laser_NoSight>None of the selected colonists with a laser designator can see that target.</HD_Laser_NoSight>
+  <HD_Laser_Lost>{0} lost the laser spot.</HD_Laser_Lost>
 </LanguageData>

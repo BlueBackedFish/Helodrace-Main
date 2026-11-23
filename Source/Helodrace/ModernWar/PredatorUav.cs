@@ -393,7 +393,10 @@ namespace Helodrace
                 return;
             }
 
-            strikeTarget = target;
+            // A laser spot near the chosen point is taken as the target, so an AGM-114K rides the ground laser.
+            strikeTarget = LaserDesignation.TryGetSpotNear(Map, target.Cell, LaserDesignation.SnapRadius, OwnerFaction, out LaserSpot spot)
+                ? spot.Target
+                : target;
             mode = UavMode.Strike;
         }
 

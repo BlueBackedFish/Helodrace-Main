@@ -105,6 +105,15 @@ namespace Helodrace
         public bool fixedGuidanceGraphicPosition;
     }
 
+    /// <summary>What an IZLID guiding a CAS pilot shows at the moment (see MapComponent_HelodCasSupport.LaserSignalPhase).</summary>
+    public enum HelodCasLaserSignalPhase
+    {
+        None,
+        Sky,
+        Pause,
+        Target
+    }
+
     public enum HelodCasRunState
     {
         Approaching,
@@ -195,7 +204,6 @@ namespace Helodrace
         public const int IzlidSkySignalTicks = 2 * 60;
         public const int IzlidSignalPauseTicks = 30;
         public const int IzlidTargetSignalTicks = 3 * 60;
-        public const int LaserBlinkIntervalTicks = 30;
         public const float IzlidSkyBeamLength = 42f;
         public const int IzlidSkyBeamSegments = 14;
         public const float TalkOnGoAroundBonus = 0.12f;
@@ -340,150 +348,13 @@ namespace Helodrace
                 || attackKind == HelodCasAttackKind.Maverick;
         }
 
-        public static bool TryGetBestLaserDesignator(Pawn pawn,
-            out HelodCasLaserDesignatorExtension designator)
+        /// <summary>The laser spot a laser-guided plan is flown onto, held by the pawn the plan was built on.</summary>
+        public static bool TryGetLaserGuidance(HelodCasAttackPlan plan, Map map, out LaserSpot spot)
         {
-            return TryGetBestLaserDesignatorThing(pawn, out _, out designator);
-        }
-
-        public static bool TryGetBestLaserDesignatorThing(Pawn pawn,
-            out Thing designatorThing,
-            out HelodCasLaserDesignatorExtension designator)
-        {
-            designatorThing = null;
-            designator = null;
-            if (pawn == null)
-            {
-                return false;
-            }
-
-            IEnumerable<Thing> equipment = pawn.equipment?.AllEquipmentListForReading
-                ?? Enumerable.Empty<ThingWithComps>();
-            IEnumerable<Thing> apparel = pawn.apparel?.WornApparel
-                ?? Enumerable.Empty<Apparel>();
-            IEnumerable<Thing> inventory = pawn.inventory?.innerContainer
-                ?? Enumerable.Empty<Thing>();
-            IEnumerable<Thing> carried = pawn.carryTracker?.CarriedThing != null
-                ? new[] { pawn.carryTracker.CarriedThing }
-                : Enumerable.Empty<Thing>();
-            foreach (Thing thing in equipment.Concat(apparel).Concat(inventory)
-                .Concat(carried))
-            {
-                HelodCasLaserDesignatorExtension candidate = LaserDesignatorExtension(
-                    thing?.def);
-                if (candidate != null && (designator == null
-                    || candidate.baseGuidanceChance > designator.baseGuidanceChance))
-                {
-                    designatorThing = thing;
-                    designator = candidate;
-                }
-            }
-            return designatorThing != null;
-        }
-
-        public static bool CanLaserDesignate(Pawn caller, Map map, IntVec3 target)
-        {
-            return TryGetLaserDesignatorOperator(caller, map, target, out _, out _);
-        }
-
-        public static bool TryGetLaserDesignatorOperator(Pawn caller, Map map,
-            IntVec3 target, out Pawn designatorPawn,
-            out HelodCasLaserDesignatorExtension designator)
-        {
-            designatorPawn = null;
-            designator = null;
-            if (map == null || !target.InBounds(map) || target.Fogged(map))
-            {
-                return false;
-            }
-
-            foreach (Pawn candidatePawn in LaserDesignatorOperators(caller))
-            {
-                HelodCasLaserDesignatorExtension candidate = PawnLaserDesignator(
-                    candidatePawn);
-                if (candidatePawn.Spawned && candidatePawn.Map == map
-                    && !candidatePawn.Dead && !candidatePawn.Downed
-                    && candidate != null
-                    && SCR300RadioUtility.HasLineOfSight(candidatePawn, map, target)
-                    && (designator == null
-                        || candidate.baseGuidanceChance > designator.baseGuidanceChance))
-                {
-                    designatorPawn = candidatePawn;
-                    designator = candidate;
-                }
-            }
-            return designatorPawn != null;
-        }
-
-        private static IEnumerable<Pawn> LaserDesignatorOperators(Pawn caller)
-        {
-            if (caller == null)
-            {
-                yield break;
-            }
-            yield return caller;
-        }
-
-        private static HelodCasLaserDesignatorExtension PawnLaserDesignator(Pawn pawn)
-        {
-            TryGetBestLaserDesignatorThing(pawn, out _,
-                out HelodCasLaserDesignatorExtension best);
-            return best;
-        }
-
-        private static HelodCasLaserDesignatorExtension LaserDesignatorExtension(
-            ThingDef def)
-        {
-            HelodCasLaserDesignatorExtension extension = def
-                ?.GetModExtension<HelodCasLaserDesignatorExtension>();
-            if (extension != null)
-            {
-                return extension;
-            }
-
-            switch (def?.defName)
-            {
-                case "HD_Apparel_ANPEQ1C":
-                    return new HelodCasLaserDesignatorExtension
-                    {
-                        baseGuidanceChance = 0.97f,
-                        weatherPenaltyFactor = 0.55f,
-                        adjustsGbu54Scatter = true,
-                        usesPilotSignalVisual = false,
-                        guidanceGraphicPath =
-                            "Weapons/ModernWar/ANPEQ1C/HD_ANPEQ1C",
-                        guidanceGraphicSize = 1.1f,
-                        guidanceGraphicRotationOffset = 0f,
-                        guidanceGraphicForwardOffset = 0.12f,
-                        guidanceGraphicLateralOffset = 0.75f,
-                        fixedGuidanceGraphicPosition = true
-                    };
-                case "HD_Apparel_IZLIDUltra":
-                    return new HelodCasLaserDesignatorExtension
-                    {
-                        baseGuidanceChance = 0.93f,
-                        weatherPenaltyFactor = 0.72f,
-                        adjustsGbu54Scatter = false,
-                        usesPilotSignalVisual = true,
-                        guidanceGraphicPath = "Weapons/ModernWar/HD_IZLIDUltra",
-                        guidanceGraphicSize = 0.78f,
-                        guidanceGraphicRotationOffset = -90f,
-                        guidanceGraphicForwardOffset = 0f,
-                        guidanceGraphicLateralOffset = 0f
-                    };
-                case "HD_Apparel_LA16uPEQ":
-                    return new HelodCasLaserDesignatorExtension
-                    {
-                        baseGuidanceChance = 0.90f,
-                        weatherPenaltyFactor = 0.85f,
-                        adjustsGbu54Scatter = true,
-                        usesPilotSignalVisual = false,
-                        guidanceGraphicPath = "Weapons/ModernWar/HD_LA16uPEQ",
-                        guidanceGraphicSize = 0.76f
-                    };
-                default:
-                    return null;
-            }
+            spot = default;
+            return plan?.GuidanceMode == HelodCasGuidanceMode.Laser
+                && LaserDesignation.TryGetSpotOf(plan.LaserDesignator, out spot)
+                && spot.Map == map;
         }
 
         public static float WeatherGuidancePenalty(Map map)
@@ -639,7 +510,7 @@ namespace Helodrace
             Pawn caller, HelodCasAttackKind attackKind,
             HelodCasAircraftKind aircraftKind)
         {
-            if (!TryGetBestLaserDesignator(caller, out _))
+            if (!LaserDesignation.AnySpot(map, caller?.Faction))
             {
                 Messages.Message("HD_CAS_LaserUnavailable".Translate(),
                     MessageTypeDefOf.RejectInput);
@@ -663,7 +534,7 @@ namespace Helodrace
 
             if (guidanceMode == HelodCasGuidanceMode.Laser)
             {
-                if (!TryGetBestLaserDesignator(caller, out _))
+                if (!LaserDesignation.AnySpot(map, caller.Faction))
                 {
                     Messages.Message("HD_CAS_LaserUnavailable".Translate(),
                         MessageTypeDefOf.RejectInput);
@@ -763,12 +634,11 @@ namespace Helodrace
             float weatherPenalty = WeatherGuidancePenalty(map);
             if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
             {
-                if (!TryGetLaserDesignatorOperator(caller, map,
-                    plan.CurrentAimCell(map), out _,
-                    out HelodCasLaserDesignatorExtension designator))
+                if (!TryGetLaserGuidance(plan, map, out LaserSpot spot))
                 {
                     return 0f;
                 }
+                HelodCasLaserDesignatorExtension designator = spot.Props;
                 float laserChance = designator.baseGuidanceChance
                     + goAroundCount * 0.06f
                     - weatherPenalty * designator.weatherPenaltyFactor;
@@ -846,8 +716,7 @@ namespace Helodrace
             }
             if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
             {
-                if (!TryGetLaserDesignatorOperator(caller, map,
-                    plan.CurrentAimCell(map), out _, out _))
+                if (!TryGetLaserGuidance(plan, map, out _))
                 {
                     Messages.Message("HD_CAS_LaserUnavailable".Translate(),
                         MessageTypeDefOf.RejectInput);
@@ -913,6 +782,7 @@ namespace Helodrace
             = new List<HelodCasPlaytimeState>();
         private HelodForwardBase routeBase;
         private Pawn routeCaller;
+        private Pawn routeLaserDesignator;
         private HelodCasGuidanceMode routeGuidanceMode;
         private HelodCasAttackKind routeAttackKind;
         private HelodCasAircraftKind routeAircraftKind;
@@ -925,29 +795,12 @@ namespace Helodrace
             = new Dictionary<HelodCasAircraftKind, Material>();
         private static readonly Dictionary<string, Material> munitionMaterials
             = new Dictionary<string, Material>();
-        private static readonly Dictionary<string, Material> designatorMaterials
-            = new Dictionary<string, Material>();
-        private static readonly Material izlidBeamOuterMaterial
-            = SolidColorMaterials.SimpleSolidColorMaterial(
-                new Color(0.18f, 1f, 0.42f, 0.16f).ToGame(), false);
-        private static readonly Material izlidBeamCoreMaterial
-            = SolidColorMaterials.SimpleSolidColorMaterial(
-                new Color(0.58f, 1f, 0.72f, 0.52f).ToGame(), false);
         private static readonly Material[] izlidSkyBeamOuterMaterials
             = CreateSkyFadeMaterials(new Color(0.18f, 1f, 0.42f), 0.20f,
                 0.008f);
         private static readonly Material[] izlidSkyBeamCoreMaterials
             = CreateSkyFadeMaterials(new Color(0.58f, 1f, 0.72f), 0.58f,
                 0.012f);
-        private static readonly Material[] pulsingBeamOuterMaterials
-            = CreatePulsingSolidMaterials(new Color(0.18f, 1f, 0.42f), 0f,
-                0.16f);
-        private static readonly Material[] pulsingBeamCoreMaterials
-            = CreatePulsingSolidMaterials(new Color(0.58f, 1f, 0.72f), 0f,
-                0.52f);
-        private static readonly Material[] laserAimGlowMaterials
-            = CreatePulsingGlowMaterials();
-
         public MapComponent_HelodCasSupport(Map map) : base(map)
         {
         }
@@ -958,6 +811,7 @@ namespace Helodrace
         {
             routeBase = forwardBase;
             routeCaller = caller;
+            routeLaserDesignator = null;
             routeGuidanceMode = guidanceMode;
             routeAttackKind = attackKind;
             routeAircraftKind = aircraftKind;
@@ -1137,63 +991,39 @@ namespace Helodrace
                 {
                     return true;
                 }
-                if (strike.Plan?.GuidanceMode == HelodCasGuidanceMode.Laser
-                    && HelodCasSupportUtility.TryGetLaserDesignatorOperator(
-                        strike.Caller, map, strike.Plan.CurrentAimCell(map),
-                        out Pawn designatorPawn, out _)
-                    && designatorPawn == pawn)
-                {
-                    return true;
-                }
             }
             return false;
         }
 
-        public void FaceLaserGuidanceDirection(Pawn pawn, int now)
+        /// <summary>
+        /// Whether <paramref name="pawn"/>'s IZLID is signalling the pilot of a laser-guided strike: first waved at
+        /// the sky (<paramref name="skyEnd"/> is the beam's far end), then held on the target, with pauses between.
+        /// </summary>
+        public HelodCasLaserSignalPhase LaserSignalPhase(Pawn pawn, int now, out Vector3 skyEnd)
         {
-            if (pawn?.rotationTracker == null)
+            skyEnd = default;
+            if (pawn == null)
             {
-                return;
+                return HelodCasLaserSignalPhase.None;
             }
             for (int i = 0; i < strikes.Count; i++)
             {
                 HelodCasStrike strike = strikes[i];
-                if (strike?.Plan?.GuidanceMode != HelodCasGuidanceMode.Laser
-                    || !strike.RequiresStationaryGuidance
-                    || !HelodCasSupportUtility.TryGetLaserDesignatorOperator(
-                        strike.Caller, map, strike.Plan.CurrentAimCell(map),
-                        out Pawn operatorPawn,
-                        out HelodCasLaserDesignatorExtension designator)
-                    || operatorPawn != pawn)
+                if (!strike.RequiresStationaryGuidance || strike.Plan?.LaserDesignator != pawn
+                    || !HelodCasSupportUtility.TryGetLaserGuidance(strike.Plan, map, out LaserSpot spot)
+                    || !spot.Props.usesPilotSignalVisual)
                 {
                     continue;
                 }
-
-                Vector3 facingPosition;
-                if (designator.usesPilotSignalVisual)
+                if (strike.IzlidSkySignalActive(now))
                 {
-                    if (strike.IzlidSkySignalActive(now))
-                    {
-                        facingPosition = IzlidSkySignalEnd(strike, pawn, now);
-                    }
-                    else if (strike.IzlidTargetSignalActive(now))
-                    {
-                        facingPosition = strike.Plan.CurrentAimCell(map)
-                            .ToVector3Shifted().ToNative();
-                    }
-                    else
-                    {
-                        return;
-                    }
+                    skyEnd = IzlidSkySignalEnd(strike, pawn, now);
+                    return HelodCasLaserSignalPhase.Sky;
                 }
-                else
-                {
-                    facingPosition = strike.Plan.CurrentAimCell(map)
-                        .ToVector3Shifted().ToNative();
-                }
-                pawn.rotationTracker.FaceCell(facingPosition.ToGame().ToIntVec3());
-                return;
+                return strike.IzlidTargetSignalActive(now)
+                    ? HelodCasLaserSignalPhase.Target : HelodCasLaserSignalPhase.Pause;
             }
+            return HelodCasLaserSignalPhase.None;
         }
 
         private void EnsureStationaryGuidanceJobs(HelodCasStrike strike)
@@ -1203,13 +1033,6 @@ namespace Helodrace
                 return;
             }
             EnsureStationaryGuidanceJob(strike.Caller);
-            if (strike.Plan?.GuidanceMode == HelodCasGuidanceMode.Laser
-                && HelodCasSupportUtility.TryGetLaserDesignatorOperator(strike.Caller,
-                    map, strike.Plan.CurrentAimCell(map), out Pawn designatorPawn,
-                    out _))
-            {
-                EnsureStationaryGuidanceJob(designatorPawn);
-            }
         }
 
         private static void EnsureStationaryGuidanceJob(Pawn pawn)
@@ -1220,7 +1043,9 @@ namespace Helodrace
             }
             JobDef guidanceJob = DefDatabase<JobDef>.GetNamedSilentFail(
                 "HD_CASStationaryGuidance");
-            if (guidanceJob == null || pawn.CurJob?.def == guidanceJob)
+            // A caller who is lasing the target keeps lasing; that job holds them in place too.
+            if (guidanceJob == null || pawn.CurJob?.def == guidanceJob
+                || pawn.CurJobDef == LaserDesignation.JobDef)
             {
                 return;
             }
@@ -1357,18 +1182,26 @@ namespace Helodrace
                 return;
             }
 
+            LaserSpot laserSpot = default;
+            if (routeGuidanceMode == HelodCasGuidanceMode.Laser)
+            {
+                if (!LaserDesignation.TryGetSpotNear(map, mouseCell, LaserDesignation.SnapRadius,
+                    routeCaller?.Faction, out laserSpot))
+                {
+                    Messages.Message("HD_CAS_TargetMustBeLaserSpot".Translate(),
+                        MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                mouseCell = laserSpot.Cell;
+            }
             if (!mouseCell.InBounds(map) || dragStart.DistanceTo(mouseCell) < 8f)
             {
                 Messages.Message("HD_CAS_InvalidRoute".Translate(),
                     MessageTypeDefOf.RejectInput);
                 return;
             }
-            bool targetVisible = routeGuidanceMode == HelodCasGuidanceMode.Laser
-                ? HelodCasSupportUtility.CanLaserDesignate(routeCaller, map,
-                    mouseCell)
-                : HelodCasSupportUtility.CanUseTalkOnTarget(routeCaller, map,
-                    mouseCell);
-            if (!targetVisible)
+            if (routeGuidanceMode != HelodCasGuidanceMode.Laser
+                && !HelodCasSupportUtility.CanUseTalkOnTarget(routeCaller, map, mouseCell))
             {
                 Messages.Message("HD_CAS_TargetNoVisibleReference".Translate(),
                     MessageTypeDefOf.RejectInput);
@@ -1386,10 +1219,21 @@ namespace Helodrace
             }
 
             designatedTargets.Add(mouseCell);
-            Thing targetThing = HelodCasSupportUtility.UsesAreaFire(routeAttackKind)
-                ? null : map.thingGrid.ThingsListAtFast(mouseCell)
-                    .FirstOrDefault(thing => thing is Pawn
-                        || thing.def.category == ThingCategory.Building);
+            Thing targetThing;
+            if (laserSpot.IsValid)
+            {
+                // Laser guidance follows the spot: on a person or object it moves with them.
+                routeLaserDesignator = laserSpot.Designator;
+                targetThing = HelodCasSupportUtility.UsesAreaFire(routeAttackKind)
+                    ? null : laserSpot.Target.Thing;
+            }
+            else
+            {
+                targetThing = HelodCasSupportUtility.UsesAreaFire(routeAttackKind)
+                    ? null : map.thingGrid.ThingsListAtFast(mouseCell)
+                        .FirstOrDefault(thing => thing is Pawn
+                            || thing.def.category == ThingCategory.Building);
+            }
             designatedTargetThings.Add(targetThing);
             int required = HelodCasSupportUtility.TargetDesignationCount(
                 routeAttackKind);
@@ -1417,10 +1261,12 @@ namespace Helodrace
             IntVec3 primaryTarget = designatedTargets[0];
             HelodCasSupportUtility.ScatterFor(routeAircraftKind, routeAttackKind,
                 out float majorScatter, out float minorScatter);
-            return new HelodCasAttackPlan(entry, primaryTarget,
+            HelodCasAttackPlan plan = new HelodCasAttackPlan(entry, primaryTarget,
                 routeGuidanceMode, map, majorScatter, minorScatter,
                 routeAttackKind, routeAircraftKind, designatedTargets,
                 designatedTargetThings, munitionCount);
+            plan.SetLaserDesignator(routeLaserDesignator);
+            return plan;
         }
 
         private void FinishSequentialTargeting(int munitionCount)
@@ -1471,8 +1317,7 @@ namespace Helodrace
             int now = Find.TickManager?.TicksGame ?? 0;
             for (int i = 0; i < strikes.Count; i++)
             {
-                DrawLaserGuidanceEffect(strikes[i], now);
-                DrawLaserDesignator(strikes[i], now);
+                DrawIzlidSignal(strikes[i], now);
                 DrawAircraft(strikes[i], now);
             }
             for (int i = 0; i < fallingBombs.Count; i++)
@@ -1483,6 +1328,21 @@ namespace Helodrace
 
         private void TryFinishRoute(IntVec3 entry, IntVec3 target)
         {
+            Pawn laserDesignator = null;
+            if (routeGuidanceMode == HelodCasGuidanceMode.Laser)
+            {
+                if (!LaserDesignation.TryGetSpotNear(map, target, LaserDesignation.SnapRadius,
+                    routeCaller?.Faction, out LaserSpot laserSpot))
+                {
+                    ResetDrag();
+                    Messages.Message("HD_CAS_TargetMustBeLaserSpot".Translate(),
+                        MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                target = laserSpot.Cell;
+                laserDesignator = laserSpot.Designator;
+            }
+
             if (!target.IsValid || !target.InBounds(map) || entry.DistanceTo(target) < 8f)
             {
                 ResetDrag();
@@ -1531,6 +1391,7 @@ namespace Helodrace
             HelodCasAttackPlan plan = new HelodCasAttackPlan(entry, target,
                 routeGuidanceMode, map, majorScatter, minorScatter, routeAttackKind,
                 routeAircraftKind);
+            plan.SetLaserDesignator(laserDesignator);
             HelodForwardBase forwardBase = routeBase;
             Pawn caller = routeCaller;
             CancelRouteTargeting();
@@ -1657,6 +1518,7 @@ namespace Helodrace
             routeTargeting = false;
             routeBase = null;
             routeCaller = null;
+            routeLaserDesignator = null;
             designatedTargets.Clear();
             designatedTargetThings.Clear();
             ResetDrag();
@@ -1894,133 +1756,31 @@ namespace Helodrace
             return material;
         }
 
-        private void DrawLaserGuidanceEffect(HelodCasStrike strike, int now)
+        /// <summary>
+        /// The IZLID's pilot signal for a laser-guided strike: waved at the sky, then blinked on the target. Other
+        /// designators' spots, and the designator sprites, are drawn by MapComponent_LaserSpots.
+        /// </summary>
+        private void DrawIzlidSignal(HelodCasStrike strike, int now)
         {
-            if (strike?.Plan?.GuidanceMode != HelodCasGuidanceMode.Laser
-                || !strike.RequiresStationaryGuidance
-                || !HelodCasSupportUtility.TryGetLaserDesignatorOperator(
-                    strike.Caller, map, strike.Plan.CurrentAimCell(map),
-                    out Pawn operatorPawn,
-                    out HelodCasLaserDesignatorExtension designator))
+            if (!strike.RequiresStationaryGuidance
+                || !HelodCasSupportUtility.TryGetLaserGuidance(strike.Plan, map, out LaserSpot spot)
+                || !spot.Props.usesPilotSignalVisual)
             {
-                return;
-            }
-
-            if (!designator.usesPilotSignalVisual)
-            {
-                float glowBlink = LaserBlinkIntensity(now);
-                DrawLaserAimGlow(strike.Plan.CurrentAimCell(map), glowBlink,
-                    1.25f, 0.45f);
                 return;
             }
 
             if (strike.IzlidSkySignalActive(now))
             {
-                DrawIzlidSkySignal(strike, operatorPawn, now);
+                DrawIzlidSkySignal(strike, spot.Designator, now);
                 return;
             }
             if (strike.IzlidTargetSignalActive(now))
             {
-                DrawIzlidTargetSignal(operatorPawn,
-                    strike.Plan.CurrentAimCell(map),
-                    LaserBlinkIntensity(now - strike.IzlidTargetSignalStartTick));
+                LaserDrawUtility.DrawBeam(spot.Designator.DrawPos.ToNative(), spot.Center,
+                    LaserDrawUtility.BlinkIntensity(now - strike.IzlidTargetSignalStartTick));
+                LaserDrawUtility.DrawAimGlow(spot.Cell,
+                    LaserDrawUtility.BlinkIntensity(now - strike.IzlidTargetSignalStartTick), 1.05f, 0.35f);
             }
-        }
-
-        private void DrawLaserDesignator(HelodCasStrike strike, int now)
-        {
-            if (strike?.Plan?.GuidanceMode != HelodCasGuidanceMode.Laser
-                || !strike.RequiresStationaryGuidance
-                || !HelodCasSupportUtility.TryGetLaserDesignatorOperator(
-                    strike.Caller, map, strike.Plan.CurrentAimCell(map),
-                    out Pawn operatorPawn,
-                    out HelodCasLaserDesignatorExtension designator)
-                || !HelodCasSupportUtility.TryGetBestLaserDesignatorThing(operatorPawn,
-                    out _, out _)
-                || designator.guidanceGraphicPath.NullOrEmpty())
-            {
-                return;
-            }
-
-            Material material = LaserDesignatorMaterial(
-                designator.guidanceGraphicPath);
-            if (material == null)
-            {
-                return;
-            }
-
-            Vector3 aimPosition = strike.Plan.CurrentAimCell(map).ToVector3Shifted().ToNative();
-            if (designator.usesPilotSignalVisual
-                && strike.IzlidSkySignalActive(now))
-            {
-                aimPosition = IzlidSkySignalEnd(strike, operatorPawn, now);
-            }
-            Vector3 direction = aimPosition - operatorPawn.DrawPos.ToNative();
-            direction.Y = 0f;
-            if (direction.LengthSquared() < 0.001f)
-            {
-                direction = operatorPawn.Rotation.FacingCell.ToVector3().ToNative();
-            }
-            direction = direction.normalized;
-
-            Vector3 drawPosition;
-            if (designator.fixedGuidanceGraphicPosition)
-            {
-                drawPosition = strike.FixedGuidanceDevicePosition(operatorPawn,
-                    designator);
-                direction = aimPosition - drawPosition;
-                direction.Y = 0f;
-                if (direction.LengthSquared() < 0.001f)
-                {
-                    direction = operatorPawn.Rotation.FacingCell.ToVector3().ToNative();
-                }
-                direction = direction.normalized;
-            }
-            else
-            {
-                Vector3 right = new Vector3(direction.Z, 0f, -direction.X);
-                drawPosition = operatorPawn.DrawPos.ToNative()
-                    + direction * designator.guidanceGraphicForwardOffset
-                    + right * designator.guidanceGraphicLateralOffset;
-            }
-
-            drawPosition.Y = AltitudeLayer.MoteOverhead.AltitudeFor() + 0.04f;
-            float rotation = SpatialMath.FlatAngle(direction)
-                + designator.guidanceGraphicRotationOffset;
-            float size = Mathf.Max(0.1f, designator.guidanceGraphicSize);
-            var matrix = SpatialMath.CreateTransform(drawPosition,
-                Quaternion.AngleAxis(rotation, Vector3.UnitY),
-                new Vector3(size, 1f, size));
-            Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
-        }
-
-        private static Material LaserDesignatorMaterial(string texturePath)
-        {
-            if (designatorMaterials.TryGetValue(texturePath, out Material material))
-            {
-                return material;
-            }
-            if (ContentFinder<Texture2D>.Get(texturePath, false) == null)
-            {
-                return null;
-            }
-            material = MaterialPool.MatFrom(texturePath, ShaderDatabase.Cutout);
-            designatorMaterials[texturePath] = material;
-            return material;
-        }
-
-        private static Material[] CreatePulsingSolidMaterials(Color color,
-            float minimumAlpha, float maximumAlpha)
-        {
-            Material[] materials = new Material[16];
-            for (int i = 0; i < materials.Length; i++)
-            {
-                float progress = i / (float)(materials.Length - 1);
-                materials[i] = SolidColorMaterials.SimpleSolidColorMaterial(
-                    new Color(color.r, color.g, color.b,
-                        Mathf.Lerp(minimumAlpha, maximumAlpha, progress)).ToGame(), false);
-            }
-            return materials;
         }
 
         private static Material[] CreateSkyFadeMaterials(Color color,
@@ -2037,34 +1797,6 @@ namespace Helodrace
                         Mathf.Lerp(nearAlpha, farAlpha, easedProgress)).ToGame(), false);
             }
             return materials;
-        }
-
-        private static Material[] CreatePulsingGlowMaterials()
-        {
-            Material[] materials = new Material[16];
-            for (int i = 0; i < materials.Length; i++)
-            {
-                float progress = i / (float)(materials.Length - 1);
-                materials[i] = MaterialPool.MatFrom("Things/Mote/FireGlow",
-                    ShaderDatabase.MoteGlow, new Color(0.20f, 1f, 0.40f,
-                        Mathf.Lerp(0f, 0.65f, progress)).ToGame());
-            }
-            return materials;
-        }
-
-        private static float LaserBlinkIntensity(int elapsedTicks)
-        {
-            int interval = Mathf.Max(1,
-                HelodCasSupportUtility.LaserBlinkIntervalTicks);
-            return Mathf.FloorToInt(Mathf.Max(0, elapsedTicks) / (float)interval)
-                % 2 == 0 ? 1f : 0f;
-        }
-
-        private static int PulseMaterialIndex(float intensity)
-        {
-            return Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(intensity)
-                * (laserAimGlowMaterials.Length - 1)), 0,
-                laserAimGlowMaterials.Length - 1);
         }
 
         private static void DrawIzlidSkySignal(HelodCasStrike strike,
@@ -2112,43 +1844,6 @@ namespace Helodrace
                     Mathf.Lerp(0.030f, 0.005f, widthProgress));
                 previous = current;
             }
-        }
-
-        private static void DrawIzlidTargetSignal(Pawn operatorPawn,
-            IntVec3 target, float intensity)
-        {
-            Vector3 targetPosition = target.ToVector3Shifted().ToNative();
-            DrawIzlidBeam(operatorPawn.DrawPos.ToNative(), targetPosition, intensity);
-            DrawLaserAimGlow(target, intensity, 1.05f, 0.35f);
-        }
-
-        private static void DrawIzlidBeam(Vector3 origin, Vector3 destination,
-            float intensity = -1f)
-        {
-            origin.Y = destination.Y = AltitudeLayer.MoteOverhead.AltitudeFor()
-                + 0.018f;
-            Material outer = izlidBeamOuterMaterial;
-            Material core = izlidBeamCoreMaterial;
-            if (intensity >= 0f)
-            {
-                int materialIndex = PulseMaterialIndex(intensity);
-                outer = pulsingBeamOuterMaterials[materialIndex];
-                core = pulsingBeamCoreMaterials[materialIndex];
-            }
-            GenDraw.DrawLineBetween(origin.ToGame(), destination.ToGame(), outer, 0.075f);
-            GenDraw.DrawLineBetween(origin.ToGame(), destination.ToGame(), core, 0.022f);
-        }
-
-        private static void DrawLaserAimGlow(IntVec3 target, float intensity,
-            float baseSize, float pulseAmount)
-        {
-            Vector3 position = target.ToVector3Shifted().ToNative();
-            position.Y = AltitudeLayer.MoteOverhead.AltitudeFor() + 0.02f;
-            float size = baseSize + Mathf.Clamp01(intensity) * pulseAmount;
-            var matrix = SpatialMath.CreateTransform(position, Quaternion.Identity,
-                new Vector3(size, 1f, size));
-            Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(),
-                laserAimGlowMaterials[PulseMaterialIndex(intensity)], 0);
         }
 
         private static void DrawAircraft(HelodCasStrike strike, int now)
@@ -2236,10 +1931,7 @@ namespace Helodrace
                     if (support == null || !support.RequiresStationaryGuidance(pawn))
                     {
                         pawn.jobs.EndCurrentJob(JobCondition.Succeeded);
-                        return;
                     }
-                    support.FaceLaserGuidanceDirection(pawn,
-                        Find.TickManager.TicksGame);
                 },
                 defaultCompleteMode = ToilCompleteMode.Never
             };
@@ -2503,8 +2195,11 @@ namespace Helodrace
         private List<IntVec3> designatedTargets = new List<IntVec3>();
         private List<Thing> designatedTargetThings = new List<Thing>();
         private int munitionCount;
+        private Pawn laserDesignator;
 
         public IntVec3 EntryCell => entryCell;
+        /// <summary>The pawn whose laser spot a laser-guided plan is flown onto.</summary>
+        public Pawn LaserDesignator => laserDesignator;
         public IntVec3 TargetCell => targetCell;
         public Vector2 ApproachDirection => new Vector2(approachX, approachZ).normalized;
         public float MajorScatterRadius => majorScatterRadius;
@@ -2605,8 +2300,18 @@ namespace Helodrace
                 * (HelodCasSupportUtility.StrafeLength * lengthFactor);
         }
 
+        public void SetLaserDesignator(Pawn designator)
+        {
+            laserDesignator = guidanceMode == HelodCasGuidanceMode.Laser ? designator : null;
+        }
+
         public IntVec3 CurrentAimCell(Map map)
         {
+            if (guidanceMode == HelodCasGuidanceMode.Laser
+                && LaserDesignation.TryGetSpotOf(laserDesignator, out LaserSpot spot) && spot.Map == map)
+            {
+                return spot.Cell;
+            }
             if (guidanceMode == HelodCasGuidanceMode.TalkOn && targetPawn != null
                 && targetPawn.Spawned && !targetPawn.Dead && targetPawn.Map == map)
             {
@@ -2696,6 +2401,7 @@ namespace Helodrace
             Scribe_Values.Look(ref guidanceMode, "guidanceMode", HelodCasGuidanceMode.TalkOn);
             Scribe_Values.Look(ref routeLength, "routeLength", 0f);
             Scribe_References.Look(ref targetPawn, "targetPawn");
+            Scribe_References.Look(ref laserDesignator, "laserDesignator");
             Scribe_Values.Look(ref attackKind, "attackKind", HelodCasAttackKind.Bombing);
             Scribe_Values.Look(ref aircraftKind, "aircraftKind",
                 HelodCasAircraftKind.P47);
@@ -2759,8 +2465,6 @@ namespace Helodrace
         private float strafeExitSignedAngle;
         private int strafeExitTurnTicks;
         private float strafeExitStartScale = HelodCasSupportUtility.StrafeMinimumScale;
-        private Vector3 fixedGuidanceDevicePosition;
-        private bool fixedGuidanceDevicePositionInitialized;
 
         public HelodCasAttackPlan Plan => plan;
         public Pawn Caller => caller;
@@ -2782,21 +2486,6 @@ namespace Helodrace
         public int CancellationLockTick => cancellationLockTick;
         public bool RequiresStationaryGuidance => !aborting
             && aircraftPhase != HelodCasAircraftPhase.Complete;
-
-        public Vector3 FixedGuidanceDevicePosition(Pawn operatorPawn,
-            HelodCasLaserDesignatorExtension designator)
-        {
-            if (!fixedGuidanceDevicePositionInitialized)
-            {
-                Vector3 forward = operatorPawn.Rotation.FacingCell.ToVector3().ToNative();
-                Vector3 right = new Vector3(forward.Z, 0f, -forward.X);
-                fixedGuidanceDevicePosition = operatorPawn.DrawPos.ToNative()
-                    + forward * designator.guidanceGraphicForwardOffset
-                    + right * designator.guidanceGraphicLateralOffset;
-                fixedGuidanceDevicePositionInitialized = true;
-            }
-            return fixedGuidanceDevicePosition;
-        }
 
         public bool IzlidSkySignalActive(int now)
         {
@@ -2876,8 +2565,7 @@ namespace Helodrace
             }
             if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
             {
-                return HelodCasSupportUtility.TryGetLaserDesignatorOperator(caller,
-                    map, plan.CurrentAimCell(map), out _, out _);
+                return HelodCasSupportUtility.TryGetLaserGuidance(plan, map, out _);
             }
             return false;
         }
@@ -3399,11 +3087,8 @@ namespace Helodrace
                 across = 0f;
             }
             else if (plan.AttackKind == HelodCasAttackKind.GBU54
-                && plan.GuidanceMode == HelodCasGuidanceMode.Laser
-                && HelodCasSupportUtility.TryGetLaserDesignatorOperator(caller, map,
-                    plan.CurrentAimCell(map), out _,
-                    out HelodCasLaserDesignatorExtension designator)
-                && designator.adjustsGbu54Scatter)
+                && HelodCasSupportUtility.TryGetLaserGuidance(plan, map, out LaserSpot laserSpot)
+                && laserSpot.Props.adjustsGbu54Scatter)
             {
                 along *= HelodCasSupportUtility.GBU54LaserScatterMultiplier;
                 across *= HelodCasSupportUtility.GBU54LaserScatterMultiplier;
@@ -3829,10 +3514,6 @@ namespace Helodrace
             Scribe_Values.Look(ref strafeExitTurnTicks, "strafeExitTurnTicks", 0);
             Scribe_Values.Look(ref strafeExitStartScale, "strafeExitStartScale",
                 HelodCasSupportUtility.StrafeMinimumScale);
-            NativeVectorScribe.Look(ref fixedGuidanceDevicePosition,
-                "fixedGuidanceDevicePosition");
-            Scribe_Values.Look(ref fixedGuidanceDevicePositionInitialized,
-                "fixedGuidanceDevicePositionInitialized", false);
         }
     }
 }

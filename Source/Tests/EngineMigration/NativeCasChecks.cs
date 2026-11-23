@@ -10,6 +10,7 @@ using System.Xml.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
+using Verse.AI;
 using Verse.Sound;
 using NV = System.Numerics.Vector3;
 using N2 = System.Numerics.Vector2;
@@ -60,10 +61,13 @@ namespace Helodrace.Tests
             }
             else if (!Equals(a, e)) throw new InvalidOperationException("CAS value changed: " + a + " != " + e);
         }
+        // Live-only state added after the freeze: laser plans now follow a LaserDesignation spot.
+        private static readonly HashSet<string> LiveOnlyFields = new HashSet<string> { "HelodCasAttackPlan.laserDesignator" };
         private static void State(object a, object e)
         {
             foreach (FieldInfo field in a.GetType().GetFields(All | BindingFlags.DeclaredOnly).Where(f => !f.IsStatic))
             {
+                if (LiveOnlyFields.Contains(a.GetType().Name + "." + field.Name)) continue;
                 try { Value(field.GetValue(a), Get(e, field.Name)); }
                 catch (Exception error) { throw new InvalidOperationException(a.GetType().Name + "." + field.Name, error); }
             }
@@ -278,39 +282,22 @@ namespace Helodrace.Tests
                 {
                     NV origin = Native(caller.DrawPos), target = Native(guided.DrawPos);
                     Draw(() => Static(Visual, "DrawIzlidSkyBeam", origin, target), () => Static(OldVisual, "DrawIzlidSkyBeam", caller.DrawPos, guided.DrawPos));
-                    Draw(() => Static(Visual, "DrawIzlidBeam", origin, target, intensity), () => Static(OldVisual, "DrawIzlidBeam", caller.DrawPos, guided.DrawPos, intensity));
-                    Draw(() => Static(Visual, "DrawLaserAimGlow", guided.Position, intensity, 1.05f, .35f), () => Static(OldVisual, "DrawLaserAimGlow", guided.Position, intensity, 1.05f, .35f));
-                }
-                foreach (var designator in DefDatabase<ThingDef>.AllDefsListForReading.Select(d => d.GetModExtension<HelodCasLaserDesignatorExtension>()).Where(d => d != null))
-                {
-                    Set(a, "fixedGuidanceDevicePositionInitialized", false); Set(e, "fixedGuidanceDevicePositionInitialized", false);
-                    Value(a.FixedGuidanceDevicePosition(caller, designator), e.FixedGuidanceDevicePosition(caller, designator));
-                    caller.Rotation = caller.Rotation.Rotated(RotationDirection.Clockwise);
-                    Value(a.FixedGuidanceDevicePosition(caller, designator), e.FixedGuidanceDevicePosition(caller, designator));
+                    Draw(() => Static(typeof(LaserDrawUtility), "DrawBeam", origin, target, intensity), () => Static(OldVisual, "DrawIzlidBeam", caller.DrawPos, guided.DrawPos, intensity));
+                    Draw(() => Static(typeof(LaserDrawUtility), "DrawAimGlow", guided.Position, intensity, 1.05f, .35f), () => Static(OldVisual, "DrawLaserAimGlow", guided.Position, intensity, 1.05f, .35f));
                 }
             }
             map.fogGrid.Unfog(caller.Position);
-            var av = map.GetComponent<MapComponent_HelodCasSupport>(); var ev = new Frozen.CasVisuals(map);
             foreach (ThingDef definition in DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.GetModExtension<HelodCasLaserDesignatorExtension>() != null))
             {
                 Thing device = ThingMaker.MakeThing(definition); caller.inventory.innerContainer.TryAdd(device);
                 try
                 {
-                    if (!HelodCasSupportUtility.TryGetLaserDesignatorOperator(caller, map, caller.Position, out Pawn actualOperator, out _) || actualOperator != caller)
-                        throw new InvalidOperationException("Controlled designator operator unavailable: " + definition.defName);
-                    foreach (Rot4 facing in new[] { Rot4.North, Rot4.East, Rot4.South, Rot4.West })
-                    {
-                        caller.Rotation = facing;
-                        Set(a, "fixedGuidanceDevicePositionInitialized", false); Set(e, "fixedGuidanceDevicePositionInitialized", false);
-                        foreach (int now in new[] { 0, 100, 250, 400, 800 })
-                        {
-                            int before = meshSubmissions;
-                            Draw(() => Call(av, "DrawLaserDesignator", a, now), () => Call(ev, "DrawLaserDesignator", e, now));
-                            if (meshSubmissions != before + 1) throw new InvalidOperationException("Designator body draw was not exercised.");
-                            Draw(() => Call(av, "DrawLaserGuidanceEffect", a, now), () => Call(ev, "DrawLaserGuidanceEffect", e, now));
-                        }
-                    }
+                    // The live side guides on the caller's own laser spot; the frozen side on the caller holding the designator.
+                    caller.jobs.StartJob(JobMaker.MakeJob(LaserDesignation.JobDef, caller.Position), JobCondition.InterruptForced);
                     var (la, le) = Pair(map, caller, map.Center + new IntVec3(-25, 0, 11), caller.Position, HelodCasAircraftKind.A10C, HelodCasAttackKind.GBU54, HelodCasGuidanceMode.Laser, guided);
+                    la.Plan.SetLaserDesignator(caller);
+                    if (!HelodCasSupportUtility.TryGetLaserGuidance(la.Plan, map, out LaserSpot spot) || spot.Designator != caller || spot.Device != device)
+                        throw new InvalidOperationException("Controlled laser spot unavailable: " + definition.defName);
                     for (int seed = 0; seed < 16; seed++)
                     {
                         IntVec3 ac, ec; bool ag, eg; float ar, er;
@@ -319,7 +306,7 @@ namespace Helodrace.Tests
                         if (ac != ec || ag != eg || ar != er) throw new InvalidOperationException("Active laser scatter/guidance/RNG changed."); State(la, le); laserCases++;
                     }
                 }
-                finally { caller.inventory.innerContainer.Remove(device); device.Destroy(); }
+                finally { caller.jobs.EndCurrentJob(JobCondition.InterruptForced); caller.inventory.innerContainer.Remove(device); device.Destroy(); }
             }
         }
         private static string Describe(object v) => v switch {
@@ -346,7 +333,7 @@ namespace Helodrace.Tests
                     if (field.FieldType == typeof(NV)) field.SetValue(strike, new NV(MathF.BitIncrement(map.Center.x + .5f), -0f, float.Epsilon));
                     if (field.FieldType == typeof(N2)) field.SetValue(strike, new N2(MathF.BitIncrement(.125f), -0f));
                 }
-                Set(strike, "fixedGuidanceDevicePositionInitialized", true); strikes.Add(strike);
+                strikes.Add(strike);
             }
             foreach (var attack in Enum.GetValues<HelodCasAttackKind>()) bombs.Add(new HelodCasFallingBomb(new NV(MathF.BitIncrement(12.125f), 0, -.25f), caller.Position, caller, 100, 200, new N2(.125f, 1), attack, caller));
             File.WriteAllText(Path.Combine(output, "cas-states.json"), JsonSerializer.Serialize(new[] { strikes.Cast<object>().Select(Witness).ToArray(), bombs.Cast<object>().Select(Witness).ToArray() }));
@@ -359,7 +346,7 @@ namespace Helodrace.Tests
                 if (!((IList)Get(support, pair.Item1)).Cast<object>().Select(Witness).SequenceEqual(expected[pair.Item2])) throw new InvalidOperationException("CAS native state/reference bits did not round-trip before first tick: " + pair.Item1);
             var nodes = XDocument.Load(GenFilePaths.FilePathForSavedGame("CasNativeState17")).Descendants("helodCasSupportStrikes").Elements("li").ToArray();
             var vectors = Fields(new HelodCasStrike()).Where(f => f.FieldType == typeof(NV) || f.FieldType == typeof(N2)).Select(f => f.Name).ToArray();
-            check(nodes.Length == 10 && vectors.Length == 8 && nodes.All(n => vectors.All(f => n.Element(f)?.Element("x") != null)), "eight native CAS vectors use explicit scalar nodes across all ten phase saves without an older Main vector reader");
+            check(nodes.Length == 10 && vectors.Length == 7 && nodes.All(n => vectors.All(f => n.Element(f)?.Element("x") != null)), "seven native CAS vectors use explicit scalar nodes across all ten phase saves without an older Main vector reader");
             check(true, "CAS plans, phases, munitions and shared caller/target references preserve exact state before the first simulation tick");
         }
     }

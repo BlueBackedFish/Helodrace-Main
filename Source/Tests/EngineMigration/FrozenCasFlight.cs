@@ -476,7 +476,7 @@ namespace Helodrace.Tests.Frozen
             }
             if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
             {
-                return HelodCasSupportUtility.TryGetLaserDesignatorOperator(caller,
+                return FrozenLaserContract.TryGetLaserDesignatorOperator(caller,
                     map, plan.CurrentAimCell(map), out _, out _);
             }
             return false;
@@ -1000,7 +1000,7 @@ namespace Helodrace.Tests.Frozen
             }
             else if (plan.AttackKind == HelodCasAttackKind.GBU54
                 && plan.GuidanceMode == HelodCasGuidanceMode.Laser
-                && HelodCasSupportUtility.TryGetLaserDesignatorOperator(caller, map,
+                && FrozenLaserContract.TryGetLaserDesignatorOperator(caller, map,
                     plan.CurrentAimCell(map), out _,
                     out HelodCasLaserDesignatorExtension designator)
                 && designator.adjustsGbu54Scatter)
@@ -1465,7 +1465,7 @@ namespace Helodrace.Tests.Frozen
             float weatherPenalty = WeatherGuidancePenalty(map);
             if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
             {
-                if (!TryGetLaserDesignatorOperator(caller, map,
+                if (!FrozenLaserContract.TryGetLaserDesignatorOperator(caller, map,
                     plan.CurrentAimCell(map), out _,
                     out HelodCasLaserDesignatorExtension designator))
                 {

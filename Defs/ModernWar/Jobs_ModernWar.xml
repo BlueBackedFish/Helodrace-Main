@@ -56,4 +56,12 @@
     <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
 
+  <JobDef>
+    <defName>HD_LaserDesignate</defName>
+    <driverClass>Helodrace.JobDriver_LaserDesignate</driverClass>
+    <reportString>lasing TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+    <suspendable>false</suspendable>
+  </JobDef>
+
 </Defs>

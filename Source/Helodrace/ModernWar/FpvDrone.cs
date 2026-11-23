@@ -83,7 +83,7 @@ namespace Helodrace
         private Vector3 NativeDrawPosition => exactPosition == default ? base.DrawPos.ToNative() : exactPosition;
         public override UnityEngine.Vector3 DrawPos => NativeDrawPosition.ToGame();
         private Vector2 FlatPosition => new Vector2(exactPosition.X, exactPosition.Z);
-        private Faction OwnerFaction => grounded?.Faction;
+        public Faction OwnerFaction => grounded?.Faction;
         private Building_FpvDrone Ground => grounded as Building_FpvDrone;
         public FpvModule Module => Ground?.Module ?? FpvModule.None;
         private float ControlRange => Ground?.ControlRange ?? FpvModules.RadioRange;
