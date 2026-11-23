@@ -73,7 +73,9 @@
         <guidanceGraphicLateralOffset>0.75</guidanceGraphicLateralOffset>
         <fixedGuidanceGraphicPosition>true</fixedGuidanceGraphicPosition>
       </li>
-    </modExtensions>
+    
+        <li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.95</quality></li>
+      </modExtensions>
     <recipeMaker>
       <defaultIngredientFilter>
         <thingDefs>
@@ -171,6 +173,72 @@
       </defaultIngredientFilter>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
     </recipeMaker>
+  </ThingDef>
+
+  <!-- Placeholder solid-colour texture until the rangefinder art exists. -->
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>HD_Apparel_LaserRangefinder</defName>
+    <label>laser rangefinder</label>
+    <description>A handheld laser rangefinder with a magnified sight and a digital compass. It measures the distance and bearing to a distant point so that guns firing out of sight can be laid on it.</description>
+    <techLevel>Industrial</techLevel>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <graphicData>
+      <texPath>Weapons/ModernWar/HD_LaserRangefinder</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.7,0.7)</drawSize>
+    </graphicData>
+    <statBases>
+      <WorkToMake>11000</WorkToMake>
+      <Mass>0.9</Mass>
+      <MarketValue>850</MarketValue>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Flammability>0.25</Flammability>
+      <EquipDelay>0.6</EquipDelay>
+    </statBases>
+    <costList>
+      <Steel>15</Steel>
+      <HD_ElectronicComponent>4</HD_ElectronicComponent>
+    </costList>
+    <apparel>
+      <bodyPartGroups>
+        <li>Arms</li>
+      </bodyPartGroups>
+      <useWornGraphicMask>false</useWornGraphicMask>
+      <parentTagDef>ApparelBody</parentTagDef>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <tags>
+        <li>HD_Apparel</li>
+        <li>Soldier</li>
+      </tags>
+      <defaultOutfitTags>
+        <li>Soldier</li>
+      </defaultOutfitTags>
+    </apparel>
+    <recipeMaker>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodLaserTargetDesignators</researchPrerequisite>
+      <recipeUsers>
+        <li>HD_BasicWorkbench</li>
+        <li>HD_GunSmithTable</li>
+      </recipeUsers>
+      <defaultIngredientFilter>
+        <thingDefs>
+          <li>Steel</li>
+          <li>HD_ElectronicComponent</li>
+        </thingDefs>
+      </defaultIngredientFilter>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.90</quality></li>
+      <li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_Apparel_LaserRangefinder</helpKey></li>
+    </modExtensions>
   </ThingDef>
 
 </Defs>

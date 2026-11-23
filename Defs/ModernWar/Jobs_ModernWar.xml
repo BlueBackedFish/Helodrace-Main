@@ -64,4 +64,12 @@
     <suspendable>false</suspendable>
   </JobDef>
 
+  <JobDef>
+    <defName>HD_AcquireTarget</defName>
+    <driverClass>Helodrace.JobDriver_AcquireTarget</driverClass>
+    <reportString>acquiring a target.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+    <suspendable>false</suspendable>
+  </JobDef>
+
 </Defs>

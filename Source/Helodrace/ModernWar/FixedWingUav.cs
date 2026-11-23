@@ -425,6 +425,8 @@ namespace Helodrace
         protected override float LoopVolume => 0.5f;
         protected override int LandingDuration => 40;
         public override Faction OwnerFaction => grounded?.Faction ?? linkedOperator?.Faction;
+        /// <summary>The colonist flying it from the tablet.</summary>
+        public Pawn Operator => linkedOperator;
 
         public void Launch(Thing raven, Pawn operatorPawn, Thing tablet, IntVec3 center)
         {
@@ -550,6 +552,24 @@ namespace Helodrace
                 disabledReason = "HD_Uav_Busy".Translate().ToString(),
                 action = Recall
             };
+
+            Command_Action acquire = TargetAcquisition.Command(this, () =>
+                TargetAcquisition.BeginTargeting(Map, Position, TargetAcquisition.DeviceProps(this)?.range ?? 0f, point =>
+                {
+                    if (TargetAcquisition.CanAcquire(linkedOperator, this, point, Map, out string reason))
+                    {
+                        TargetAcquisition.Order(linkedOperator, this, point, Map);
+                    }
+                    else
+                    {
+                        Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
+                    }
+                }));
+            if (!CanTakeCommands || linkedOperator == null || !linkedOperator.Spawned || linkedOperator.Downed)
+            {
+                acquire.Disable("HD_Acquire_DroneNotReady".Translate());
+            }
+            yield return acquire;
         }
     }
 

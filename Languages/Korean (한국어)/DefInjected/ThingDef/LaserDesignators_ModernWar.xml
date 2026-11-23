@@ -6,4 +6,6 @@
   <HD_Apparel_IZLIDUltra.description>기동 관측병이 휴대하는 소형 장거리 적외선 레이저 표적지시기입니다. 가벼운 몸체로 먼 거리의 표적을 은밀하게 표시할 수 있습니다.</HD_Apparel_IZLIDUltra.description>
   <HD_Apparel_LA16uPEQ.label>LA-16u/PEQ</HD_Apparel_LA16uPEQ.label>
   <HD_Apparel_LA16uPEQ.description>신속한 야전 운용을 위한 권총형 레이저 표적지시기입니다. 가볍고 다루기 쉽지만 심한 악천후에서는 조사 안정성이 떨어집니다.</HD_Apparel_LA16uPEQ.description>
+  <HD_Apparel_LaserRangefinder.label>레이저 거리측정기</HD_Apparel_LaserRangefinder.label>
+  <HD_Apparel_LaserRangefinder.description>확대 조준경과 디지털 방위계를 갖춘 휴대용 레이저 거리측정기입니다. 먼 지점까지의 거리와 방위를 재어, 보이지 않는 곳에서 쏘는 포가 그 지점을 겨눌 수 있게 합니다.</HD_Apparel_LaserRangefinder.description>
 </LanguageData>

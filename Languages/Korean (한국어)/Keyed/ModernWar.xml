@@ -119,9 +119,24 @@
   <HD_Mq1_ShowAway_Label>MQ-1 찾기</HD_Mq1_ShowAway_Label>
   <HD_Mq1_ShowAway_Desc>이 통제소의 MQ-1을 지금 있는 곳(다른 맵 위나 월드)에서 선택합니다. 명령은 그곳에 있습니다.</HD_Mq1_ShowAway_Desc>
   <HD_Laser_Designate_Label>레이저 조사</HD_Laser_Designate_Label>
-  <HD_Laser_Designate_Desc>시야 안의 사람, 물체, 칸에 레이저 표적지시기의 점을 맞춰 둡니다. 시야에서 놓치거나 다른 명령을 받을 때까지 유지합니다. 레이저 유도 근접항공지원과 AGM-114K 헬파이어가 이 점을 공격합니다. 점에서 6칸 안을 노린 박격포·포병 사격은 사수의 조준 능력과 상관없이 산포가 점에서는 35%, 6칸에서는 70%로 줄어듭니다.</HD_Laser_Designate_Desc>
+  <HD_Laser_Designate_Desc>시야 안의 사람, 물체, 칸에 레이저 표적지시기의 점을 맞춰 둡니다. 시야에서 놓치거나 다른 명령을 받을 때까지 유지합니다. 레이저 유도 근접항공지원과 AGM-114K 헬파이어가 이 점을 공격합니다.</HD_Laser_Designate_Desc>
   <HD_Laser_Stop_Label>레이저 조사 중지</HD_Laser_Stop_Label>
   <HD_Laser_Stop_Desc>레이저 표적지시기를 끕니다.</HD_Laser_Stop_Desc>
   <HD_Laser_NoSight>레이저 표적지시기를 가진 선택한 정착민 중 그 표적이 보이는 정착민이 없습니다.</HD_Laser_NoSight>
   <HD_Laser_Lost>{0}이(가) 레이저 점을 놓쳤습니다.</HD_Laser_Lost>
+  <HD_Acquire_Label>표적 획득</HD_Acquire_Label>
+  <HD_Acquire_Desc>포를 위해 지점을 측정합니다. 작업자가 4초 동안 측정하면 그 지점이 하루 동안 획득됩니다. 그 지점에서 {1}칸 안을 노린 박격포·포병 사격은 사수의 조준 능력과 상관없이 산포가 지점에서는 35%, {1}칸에서는 70%로 줄고, 측정이 고정한 위치를 기준으로 떨어집니다. 측정 품질은 장비와 작업자에 따라 달라집니다. 이 장비의 최고 품질은 {2}이며, 작업자의 사격 기술에 따라 60%–100%로, 시야에 따라 더 낮아집니다. 품질이 떨어진 만큼 실제 위치가 고른 지점에서 최대 {3}칸 × 손실만큼 벗어나며, 그 방향은 측정할 때 무작위로 하나로 정해집니다. 거리: {0}.</HD_Acquire_Desc>
+  <HD_Acquire_RangeUnlimited>제한 없음</HD_Acquire_RangeUnlimited>
+  <HD_Acquire_RangeCells>장비에서 {0}칸</HD_Acquire_RangeCells>
+  <HD_Acquire_OperatorOption>{0}: 품질 {1}</HD_Acquire_OperatorOption>
+  <HD_Acquire_NoOperator>운용할 수 있는 정착민이 없습니다.</HD_Acquire_NoOperator>
+  <HD_Acquire_NoDevice>표적 획득 장비가 없습니다.</HD_Acquire_NoDevice>
+  <HD_Acquire_Unseen>보이지 않는 지점입니다.</HD_Acquire_Unseen>
+  <HD_Acquire_NoSight>시야에 들어오지 않습니다.</HD_Acquire_NoSight>
+  <HD_Acquire_OutOfRange>장비에서 {0}칸보다 멉니다.</HD_Acquire_OutOfRange>
+  <HD_Acquire_DroneNotReady>지금은 드론으로 관측할 수 없습니다.</HD_Acquire_DroneNotReady>
+  <HD_Acquire_CannotReachStation>지상 통제 컴퓨터에 갈 수 없습니다.</HD_Acquire_CannotReachStation>
+  <HD_Acquire_NoStation>MQ-1의 본거지 맵에 전력이 들어온 지상 통제 컴퓨터가 있어야 합니다.</HD_Acquire_NoStation>
+  <HD_Acquire_Failed>{0}이(가) 표적 획득을 마치지 못했습니다: {1}</HD_Acquire_Failed>
+  <HD_Acquire_Done>{0}이(가) 표적을 획득했습니다. 품질: {1}.</HD_Acquire_Done>
 </LanguageData>

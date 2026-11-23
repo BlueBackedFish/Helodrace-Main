@@ -221,6 +221,7 @@
       <researchPrerequisite>HelodTransistor</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
+    <modExtensions><li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.80</quality><range>60</range></li></modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="ResourceBase">
@@ -313,7 +314,7 @@
       <researchPrerequisite>HelodTransistor</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
-    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11Raven</helpKey></li></modExtensions>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11Raven</helpKey></li><li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.75</quality><range>100</range></li></modExtensions>
   </ThingDef>
 
   <ThingDef>
@@ -392,7 +393,7 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
     </comps>
-    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_MQ1Predator</helpKey></li></modExtensions>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_MQ1Predator</helpKey></li><li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.95</quality></li></modExtensions>
   </ThingDef>
 
   <ThingDef>

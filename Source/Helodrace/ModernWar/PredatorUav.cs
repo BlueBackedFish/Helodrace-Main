@@ -812,6 +812,17 @@ namespace Helodrace
 
             yield return strike;
 
+            // Measured by a colonist at a powered ground station on the home map; no range limit over this map.
+            Thing station = TargetAcquisition.GroundStation(homeMap ?? Map, OwnerFaction);
+            Command_Action acquire = TargetAcquisition.Command(station ?? this, () =>
+                TargetAcquisition.BeginTargeting(Map, IntVec3.Invalid, 0f, point =>
+                    TargetAcquisition.ChooseOperator(station.Map, station, point, Map)));
+            if (station == null || !CanTakeCommands)
+            {
+                acquire.Disable(station == null ? "HD_Acquire_NoStation".Translate() : "HD_Uav_Busy".Translate());
+            }
+            yield return acquire;
+
             Command_Action home = new Command_Action
             {
                 defaultLabel = "HD_Mq1_Return_Label".Translate().ToString(),

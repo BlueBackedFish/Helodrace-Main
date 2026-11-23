@@ -533,6 +533,18 @@ namespace Helodrace
                 yield return drop;
             }
 
+            if (Module == FpvModule.TargetAcquisition)
+            {
+                float range = TargetAcquisition.DeviceProps(this)?.range ?? 0f;
+                Command_Action acquire = TargetAcquisition.Command(this, () =>
+                    TargetAcquisition.BeginTargeting(Map, Position, range, point => TargetAcquisition.ChooseOperator(Map, this, point, Map)));
+                if (!IsSpotting)
+                {
+                    acquire.Disable(landing ? landingReason : "HD_Acquire_DroneNotReady".Translate().ToString());
+                }
+                yield return acquire;
+            }
+
             yield return new Command_Action
             {
                 defaultLabel = "HD_FpvDrone_Move_Label".Translate().ToString(),

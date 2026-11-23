@@ -119,9 +119,24 @@
   <HD_Mq1_ShowAway_Label>Find MQ-1</HD_Mq1_ShowAway_Label>
   <HD_Mq1_ShowAway_Desc>Select this station's MQ-1 where it is now, over another map or in the world. Its commands are there.</HD_Mq1_ShowAway_Desc>
   <HD_Laser_Designate_Label>Lase target</HD_Laser_Designate_Label>
-  <HD_Laser_Designate_Desc>Hold the laser designator's spot on a person, object or cell in sight. The spot stays on until it is lost from sight or other orders are given. Laser-guided close air support and AGM-114K Hellfires attack the spot. Mortar and artillery fire aimed within 6 cells of it ignores the crew's own aim and scatters 35% of normal at the spot, rising to 70% at 6 cells.</HD_Laser_Designate_Desc>
+  <HD_Laser_Designate_Desc>Hold the laser designator's spot on a person, object or cell in sight. The spot stays on until it is lost from sight or other orders are given. Laser-guided close air support and AGM-114K Hellfires attack the spot.</HD_Laser_Designate_Desc>
   <HD_Laser_Stop_Label>Stop lasing</HD_Laser_Stop_Label>
   <HD_Laser_Stop_Desc>Switch the laser designator off.</HD_Laser_Stop_Desc>
   <HD_Laser_NoSight>None of the selected colonists with a laser designator can see that target.</HD_Laser_NoSight>
   <HD_Laser_Lost>{0} lost the laser spot.</HD_Laser_Lost>
+  <HD_Acquire_Label>Acquire target</HD_Acquire_Label>
+  <HD_Acquire_Desc>Measure a point for the guns. An operator works for 4 seconds, then the point is acquired for a day. Mortar and artillery fire aimed within {1} cells of it ignores the crew's own aim, scatters 35% of normal at the point and 70% at {1} cells, and is laid on the position the measurement fixed. The measurement is only as good as the device and the operator: this device's best quality is {2}, scaled from 60% to 100% by the operator's Shooting skill and by their sight. Each point of quality lost puts the true position up to {3} cells × the loss away from the chosen point, in one random direction fixed when it is measured. Range: {0}.</HD_Acquire_Desc>
+  <HD_Acquire_RangeUnlimited>no limit</HD_Acquire_RangeUnlimited>
+  <HD_Acquire_RangeCells>{0} cells from the device</HD_Acquire_RangeCells>
+  <HD_Acquire_OperatorOption>{0}: quality {1}</HD_Acquire_OperatorOption>
+  <HD_Acquire_NoOperator>No colonist can operate it.</HD_Acquire_NoOperator>
+  <HD_Acquire_NoDevice>No target acquisition device.</HD_Acquire_NoDevice>
+  <HD_Acquire_Unseen>The point is not visible.</HD_Acquire_Unseen>
+  <HD_Acquire_NoSight>Not in sight.</HD_Acquire_NoSight>
+  <HD_Acquire_OutOfRange>More than {0} cells from the device.</HD_Acquire_OutOfRange>
+  <HD_Acquire_DroneNotReady>The drone cannot observe right now.</HD_Acquire_DroneNotReady>
+  <HD_Acquire_CannotReachStation>Cannot reach the ground station.</HD_Acquire_CannotReachStation>
+  <HD_Acquire_NoStation>Needs a powered ground station computer on the MQ-1's home map.</HD_Acquire_NoStation>
+  <HD_Acquire_Failed>{0} could not finish acquiring the target: {1}</HD_Acquire_Failed>
+  <HD_Acquire_Done>{0} acquired the target. Quality: {1}.</HD_Acquire_Done>
 </LanguageData>

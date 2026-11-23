@@ -83,14 +83,176 @@ public sealed class Checks : GameComponent
         }
     }
 
-    private static float Shot(Map map, IntVec3 cell, Faction faction, Func<float> call)
+    private IEnumerable<int> Acquisition(Pawn other, IntVec3 origin)
     {
-        Type context = typeof(TargetAcquisition).Assembly.GetType("Helodrace.Patch_VerbLaunchProjectile_TryCastShot_TargetAcquisition");
-        AccessTools.Field(context, "shotMap").SetValue(null, map);
-        AccessTools.Field(context, "shotCell").SetValue(null, cell);
-        AccessTools.Field(context, "shotFaction").SetValue(null, faction);
-        try { return call(); }
-        finally { AccessTools.Field(context, "shotMap").SetValue(null, null); AccessTools.Field(context, "shotFaction").SetValue(null, null); }
+        // A controlled operator: generated colonists can have Shooting disabled or poor eyes.
+        Pawn op = null;
+        for (int i = 0; i < 50 && (op == null || op.skills.GetSkill(SkillDefOf.Shooting).TotallyDisabled); i++)
+        {
+            op = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false));
+        }
+        GenSpawn.Spawn(op, origin + new IntVec3(-4, 0, -2), map);
+        op.drafter.Drafted = true;
+        // Device figures from XML.
+        float Q(string def) => Def<ThingDef>(def).GetModExtension<TargetAcquisitionDeviceExtension>()?.quality ?? -1f;
+        float R(string def) => Def<ThingDef>(def).GetModExtension<TargetAcquisitionDeviceExtension>()?.range ?? -1f;
+        Check(Near(Q("HD_Apparel_LaserRangefinder"), 0.9f) && Near(R("HD_Apparel_LaserRangefinder"), 0f)
+            && Near(Q("HD_Apparel_ANPEQ1C"), 0.95f) && Q("HD_Apparel_IZLIDUltra") < 0f
+            && Near(R("HD_FPVModule_TargetAcquisition"), 60f) && Near(R("HD_RQ11Raven"), 100f) && Near(R("HD_MQ1Predator"), 0f),
+            "Devices: rangefinder 90%, AN/PEQ-1C 95%, IZLID none; FPV 60, RQ-11 100, MQ-1 unlimited");
+
+        op.health.RemoveAllHediffs();
+        Thing rangefinder = ThingMaker.MakeThing(Def<ThingDef>("HD_Apparel_LaserRangefinder"));
+        op.inventory.innerContainer.TryAdd(rangefinder);
+        Check(op.GetGizmos().OfType<Command_Action>().Any(c => c.defaultLabel == "HD_Acquire_Label".Translate().ToString()),
+            "A colonist carrying a rangefinder has the Acquire target gizmo");
+        op.skills.GetSkill(SkillDefOf.Shooting).Level = 20;
+        float best = TargetAcquisition.Quality(op, rangefinder);
+        op.skills.GetSkill(SkillDefOf.Shooting).Level = 0;
+        float worst = TargetAcquisition.Quality(op, rangefinder);
+        Check(Near(best, 0.9f) && Near(worst, 0.54f), "Quality follows the operator: " + best.ToString("0.###") + " at Shooting 20, " + worst.ToString("0.###") + " at 0");
+
+        // A measurement by job; the true position lies within the error radius of the chosen point.
+        op.skills.GetSkill(SkillDefOf.Shooting).Level = 20;
+        IntVec3 point = origin + new IntVec3(-12, 0, -10); // west of the wall built above
+        Check(TargetAcquisition.CanAcquire(op, rangefinder, point, map, out _), "The rangefinder can measure a point in sight");
+        TargetAcquisition.Order(op, rangefinder, point, map);
+        Check(op.CurJobDef == TargetAcquisition.JobDef, "Acquisition runs as an ordered job");
+        yield return TargetAcquisition.WorkTicks - 20;
+        Check(TargetAcquisition.Points(map).Count == 0, "Nothing is acquired before the work is done");
+        yield return 40;
+        AcquiredTarget measured = TargetAcquisition.Points(map).SingleOrDefault();
+        Check(measured != null && measured.designated == point && Near(measured.quality, 0.9f) && measured.faction == Faction.OfPlayer
+            && measured.Offset.LengthHorizontal <= TargetAcquisition.ErrorRadius(0.9f) + 0.71f,
+            "Acquired after the work, quality 90%, true position " + measured?.Offset + " within " + TargetAcquisition.ErrorRadius(0.9f) + " cells");
+
+        // Low quality: one random offset per measurement, up to 20 cells x the loss.
+        List<float> offsets = new();
+        for (int i = 0; i < 40; i++)
+        {
+            IntVec3 cell = origin + new IntVec3(-20 + (i % 8) * 9, 0, 20 + (i / 8) * 9);
+            AcquiredTarget sample = TargetAcquisition.Register(map, cell, 0.5f, Faction.OfPlayer);
+            offsets.Add(sample.Offset.LengthHorizontal);
+        }
+        Check(offsets.All(d => d <= 10f + 0.71f) && offsets.Max() > 4f && offsets.Distinct().Count() > 5,
+            "Quality 50% puts the true position up to 10 cells off, at random (max " + offsets.Max().ToString("0.0") + ")");
+        TargetAcquisition.Register(map, point + new IntVec3(2, 0, 0), 0.9f, Faction.OfPlayer);
+        Check(TargetAcquisition.Points(map).Count(t => t.designated.InHorDistOf(point, TargetAcquisition.Radius)) == 1,
+            "A new measurement replaces the faction's old point within 8 cells");
+        TargetAcquisition.Points(map).Clear();
+
+        // A real mortar's shot aimed near a point is laid on the true position.
+        AcquiredTarget fixedPoint = new AcquiredTarget { designated = point, actual = point + new IntVec3(5, 0, 0), quality = 0.75f, faction = Faction.OfPlayer, acquiredTick = Find.TickManager.TicksGame };
+        TargetAcquisition.Points(map).Add(fixedPoint);
+        ThingDef mortarDef = Def<ThingDef>("HD_Building_M1_81mmMortar");
+        IntVec3 gunCell = origin + new IntVec3(-25, 0, 12);
+        Clear(CellRect.CenteredOn(gunCell, 2));
+        var mortar = (Building_TurretGun)GenSpawn.Spawn(ThingMaker.MakeThing(mortarDef, GenStuff.DefaultStuffFor(mortarDef)), gunCell, map);
+        mortar.SetFaction(Faction.OfPlayer);
+        var verb = (Verb_LaunchProjectile)mortar.AttackVerb;
+        Pawn crew = op;
+        crew.skills.GetSkill(SkillDefOf.Shooting).Level = 0;
+        float crewFactor = verb.verbProps.GetForceMissFactorFor(mortar, crew);
+        var context = typeof(Patch_VerbLaunchProjectile_TryCastShot_TargetAcquisition);
+        var forcedMissTarget = AccessTools.Method(typeof(Verb_LaunchProjectile), "GetForcedMissTarget");
+        void Aim(IntVec3 cell)
+        {
+            AccessTools.Field(typeof(Verb), "currentTarget").SetValue(verb, new LocalTargetInfo(cell));
+            Patch_VerbLaunchProjectile_TryCastShot_TargetAcquisition.Prefix(verb);
+        }
+        try
+        {
+            Aim(point + new IntVec3(0, 0, 3));
+            Check(AccessTools.Field(context, "shotPoint").GetValue(null) == fixedPoint, "A mortar aimed 3 cells from the point uses it");
+            Check(Near(verb.verbProps.GetForceMissFactorFor(mortar, crew), 1f) && !Near(crewFactor, 1f),
+                "The unskilled crew's factor " + crewFactor.ToString("0.###") + " is ignored");
+            float radius = VerbUtility.CalculateAdjustedForcedMiss(10f, new IntVec3(30, 0, 0));
+            Check(Near(radius, 10f * (0.35f + 0.35f * 3f / 8f)), "Forced miss 10 becomes " + radius.ToString("0.###") + " 3 cells from the point");
+            IntVec3 trueAim = point + new IntVec3(0, 0, 3) + fixedPoint.Offset;
+            List<IntVec3> impacts = Enumerable.Range(0, 120).Select(_ => (IntVec3)forcedMissTarget.Invoke(verb, new object[] { radius })).ToList();
+            Check(impacts.All(c => c.DistanceTo(trueAim) <= radius + 0.01f) && impacts.Average(c => c.x) > point.x + 3f,
+                "Shells fall around the aim moved 5 cells east by the acquisition error");
+        }
+        finally { Patch_VerbLaunchProjectile_TryCastShot_TargetAcquisition.Finalizer(); }
+        try
+        {
+            Aim(point + new IntVec3(0, 0, 9));
+            Check(AccessTools.Field(context, "shotPoint").GetValue(null) == null && Near(verb.verbProps.GetForceMissFactorFor(mortar, crew), crewFactor),
+                "Aimed 9 cells away, the shot is not acquired and keeps the crew's factor");
+        }
+        finally { Patch_VerbLaunchProjectile_TryCastShot_TargetAcquisition.Finalizer(); }
+        mortar.SetFaction(Find.FactionManager.AllFactions.First(f => f != Faction.OfPlayer && !f.Hidden && f.def.humanlikeFaction));
+        try
+        {
+            Aim(point);
+            Check(AccessTools.Field(context, "shotPoint").GetValue(null) == null, "Another faction's gun gains nothing from the point");
+        }
+        finally { Patch_VerbLaunchProjectile_TryCastShot_TargetAcquisition.Finalizer(); }
+        Check(Enumerable.Range(0, 200).All(_ => LongRangeFireUtility.ScatterCell(point, map, 10f).DistanceTo(fixedPoint.actual) <= 3.5f + 0.01f),
+            "Long-range fire at the point scatters within 3.5 of 10 cells around the true position");
+        mortar.Destroy();
+        TargetAcquisition.Points(map).Clear();
+
+        // RQ-11: the tablet operator measures within 100 cells of the drone.
+        Thing ravenItem = ThingMaker.MakeThing(Def<ThingDef>(RavenUav.ItemDefName));
+        var raven = (RavenUav)GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>(RavenUav.FlyingDefName)), op.Position, map);
+        raven.Launch(ravenItem, op, null, op.Position);
+        yield return 5;
+        IntVec3 near = raven.Position + new IntVec3(0, 0, 90), farCell = raven.Position + new IntVec3(0, 0, 110);
+        map.fogGrid.Unfog(near); map.fogGrid.Unfog(farCell);
+        Check(near.InBounds(map) && farCell.InBounds(map) && TargetAcquisition.CanAcquire(op, raven, near, map, out _)
+            && !TargetAcquisition.CanAcquire(op, raven, farCell, map, out _) && !TargetAcquisition.CanAcquire(other, raven, near, map, out _),
+            "RQ-11: its operator measures 90 cells out, not 110; another colonist cannot");
+        Check(Near(TargetAcquisition.Quality(op, raven), 0.75f * TargetAcquisition.OperatorFactor(op)), "RQ-11 quality is 75% times the operator's");
+        raven.Destroy();
+
+        // FPV with the acquisition module: 60 cells from the hovering drone, any colonist on the map.
+        var ground = (Building_FpvDrone)ThingMaker.MakeThing(Def<ThingDef>("HD_FPVDrone"));
+        ground.SetFaction(Faction.OfPlayer);
+        AccessTools.Field(typeof(Building_FpvDrone), "module").SetValue(ground, FpvModule.TargetAcquisition);
+        var fpv = (FpvDrone)GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>(FpvDrone.FlyingDefName)), origin, map);
+        fpv.Launch(ground, origin);
+        yield return 40;
+        IntVec3 fpvNear = fpv.Position + new IntVec3(55, 0, 0), fpvFar = fpv.Position + new IntVec3(0, 0, -65);
+        map.fogGrid.Unfog(fpvNear); map.fogGrid.Unfog(fpvFar);
+        Check(fpv.IsSpotting && TargetAcquisition.CanAcquire(other, fpv, fpvNear, map, out _) && !TargetAcquisition.CanAcquire(other, fpv, fpvFar, map, out _),
+            "FPV: measures 55 cells out, not 65");
+        fpv.Destroy();
+
+        // MQ-1: a colonist walks to the powered ground station and measures a point anywhere under the aircraft.
+        ThingDef stationDef = Def<ThingDef>("HD_CrowsComputer");
+        Thing station = GenSpawn.Spawn(ThingMaker.MakeThing(stationDef, GenStuff.DefaultStuffFor(stationDef)), origin + new IntVec3(-20, 0, 20), map);
+        station.SetFaction(Faction.OfPlayer);
+        station.TryGetComp<CompPowerTrader>().PowerOn = true;
+        ThingDef mq1Def = Def<ThingDef>(Building_Mq1.DefName);
+        IntVec3 pad = origin + new IntVec3(-26, 0, -26);
+        var parked = (Building_Mq1)GenSpawn.Spawn(ThingMaker.MakeThing(mq1Def, GenStuff.DefaultStuffFor(mq1Def)), pad, map, Rot4.East);
+        parked.SetFaction(Faction.OfPlayer);
+        parked.Fuel.Refuel(parked.Fuel.Props.fuelCapacity);
+        parked.TakeOff(origin);
+        PredatorUav uav = null;
+        for (int i = 0; i < 60 && uav?.CanTakeCommands != true; i++)
+        {
+            yield return 100;
+            uav = map.listerThings.ThingsOfDef(Def<ThingDef>(PredatorUav.FlyingDefName)).OfType<PredatorUav>().FirstOrDefault();
+        }
+        Check(uav != null && uav.CanTakeCommands && TargetAcquisition.StationAircraft(station) == uav, "The MQ-1 is airborne and flown from the station");
+        IntVec3 corner = new IntVec3(12, 0, 12);
+        map.fogGrid.Unfog(corner);
+        bool canAcquire = TargetAcquisition.CanAcquire(op, station, corner, map, out string why);
+        Check(!corner.InHorDistOf(uav.Position, 100f) && canAcquire,
+            "MQ-1 measures a point " + corner.DistanceTo(uav.Position).ToString("0") + " cells from the aircraft" + (why == null ? "" : ": " + why));
+        Check(Near(TargetAcquisition.Quality(op, station), 0.95f * TargetAcquisition.OperatorFactor(op)), "MQ-1 quality is 95% times the operator's");
+        TargetAcquisition.Order(op, station, corner, map);
+        string last = "";
+        for (int i = 0; i < 40 && !TargetAcquisition.Points(map).Any(t => t.designated == corner); i++)
+        {
+            yield return 100;
+            TargetAcquisition.CanAcquire(op, station, corner, map, out string r);
+            last = " (job " + op.CurJobDef?.defName + " at " + op.Position + ", station " + station.InteractionCell + ", " + (r ?? "can acquire") + ")";
+        }
+        Check(TargetAcquisition.Points(map).Any(t => t.designated == corner) && op.Position.DistanceTo(station.Position) < 4f,
+            "The operator walked to the station and acquired the far point" + last);
     }
 
     private IEnumerable<int> Run()
@@ -120,31 +282,8 @@ public sealed class Checks : GameComponent
             && Near(spot.Props.baseGuidanceChance, 0.97f), "The spot holds on the person after 60 ticks, with the AN/PEQ-1C's figures");
         Check(lasing.Position == origin, "The lasing colonist stays in place");
 
-        // Target acquisition around the spot.
-        Check(Near(TargetAcquisition.ScatterFactor(map, target.Position, Faction.OfPlayer), 0.35f), "Scatter is 35% at the spot");
-        Check(Near(TargetAcquisition.ScatterFactor(map, target.Position + new IntVec3(0, 0, 3), Faction.OfPlayer), 0.525f), "Scatter is 52.5% 3 cells from the spot");
-        Check(Near(TargetAcquisition.ScatterFactor(map, target.Position + new IntVec3(0, 0, 7), Faction.OfPlayer), 1f), "Scatter is unchanged 7 cells from the spot");
-        Check(Near(TargetAcquisition.ScatterFactor(map, target.Position, null), 0.35f) && TargetAcquisition.ScatterFactor(map, target.Position, Faction.OfPlayer) < 1f,
-            "Any-faction and own-faction queries see the spot");
-
-        ThingDef mortarDef = Def<ThingDef>("HD_Building_M1_81mmMortar");
-        Thing mortar = ThingMaker.MakeThing(mortarDef, GenStuff.DefaultStuffFor(mortarDef));
-        VerbProperties verb = mortarDef.building.turretGunDef.Verbs.First();
-        caller.skills.GetSkill(SkillDefOf.Shooting).Level = 0;
-        float crewFactor = verb.GetForceMissFactorFor(mortar, caller);
-        Check(!Near(crewFactor, 1f), "An unskilled crew widens mortar scatter outside acquisition (" + crewFactor.ToString("0.###") + ")");
-        Check(Near(Shot(map, target.Position + new IntVec3(30, 0, 0), Faction.OfPlayer, () => verb.GetForceMissFactorFor(mortar, caller)), crewFactor),
-            "A shot outside acquisition keeps the crew's factor");
-        Check(Near(Shot(map, target.Position + new IntVec3(4, 0, 0), Faction.OfPlayer, () => verb.GetForceMissFactorFor(mortar, caller)), 1f),
-            "A shot near the spot ignores the crew's factor");
-        IntVec3 far = new IntVec3(30, 0, 0);
-        Check(Near(Shot(map, target.Position, Faction.OfPlayer, () => VerbUtility.CalculateAdjustedForcedMiss(10f, far)), 3.5f),
-            "Forced-miss radius 10 becomes 3.5 at the spot");
-        Faction other = Find.FactionManager.AllFactions.First(f => f != Faction.OfPlayer && !f.Hidden);
-        Check(Near(Shot(map, target.Position, other, () => VerbUtility.CalculateAdjustedForcedMiss(10f, far)), 10f),
-            "Another faction's fire gains nothing from the spot");
-        Check(Enumerable.Range(0, 200).All(_ => LongRangeFireUtility.ScatterCell(target.Position, map, 10f).DistanceTo(target.Position) <= 3.5f + 0.01f),
-            "Long-range fire at the spot scatters within 3.5 of 10 cells");
+        Check(!TargetAcquisition.TryGetPoint(map, target.Position, Faction.OfPlayer, out _, out _),
+            "A laser spot alone is not an acquired target");
 
         // The spot follows the person.
         target.Position = target.Position + new IntVec3(0, 0, 2);
@@ -192,8 +331,7 @@ public sealed class Checks : GameComponent
         IntVec3 ground = origin + new IntVec3(10, 0, 6);
         Helodrace.LaserDesignation.OrderLase(lasing, ground);
         yield return 10;
-        Check(Helodrace.LaserDesignation.TryGetSpotOn(map, ground, Faction.OfPlayer, out spot) && !spot.Target.HasThing
-            && Near(TargetAcquisition.ScatterFactor(map, ground, Faction.OfPlayer), 0.35f), "A cell can be lased and is acquired");
+        Check(Helodrace.LaserDesignation.TryGetSpotOn(map, ground, Faction.OfPlayer, out spot) && !spot.Target.HasThing, "A cell can be lased");
         ThingDef wallDef = ThingDefOf.Wall;
         Thing crate = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Steel), origin + new IntVec3(8, 0, -4), map);
         Helodrace.LaserDesignation.OrderLase(lasing, crate);
@@ -208,6 +346,8 @@ public sealed class Checks : GameComponent
         Check(lasing.CurJobDef != Helodrace.LaserDesignation.JobDef && !Helodrace.LaserDesignation.AnySpot(map, null),
             "Lasing stops when a wall blocks the line of sight");
         Check(!Helodrace.LaserDesignation.CanLase(lasing, crate), "A target behind a wall cannot be lased");
+
+        foreach (int ticks in Acquisition(lasing, origin)) yield return ticks;
 
         // Drawing ran for every frame above.
         Check(Errors.Count == 0, "No errors were logged" + (Errors.Count == 0 ? "" : ": " + string.Join(" | ", Errors.Take(3))));
