@@ -81,8 +81,8 @@
     <onePlatoonPersonnel>40</onePlatoonPersonnel>
     <!-- Team leaders carry on under intent; a new leader takes over quickly. -->
     <commandLossTicks>90</commandLossTicks>
-    <!-- After the first reaction to contact, the team leader starts fire and movement. -->
-    <soldierDecisionTicks>20</soldierDecisionTicks>
+    <!-- After contact the hit team's leader changes the team's Duty after a short delay. -->
+    <contactReactionTicks>45</contactReactionTicks>
     <contactDrill>LeaderInitiative</contactDrill>
   </Helodrace.RaidAI.RaidDoctrineDef>
 </Defs>

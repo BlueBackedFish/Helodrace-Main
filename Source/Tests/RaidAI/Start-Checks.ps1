@@ -1,4 +1,4 @@
-# Actual RimWorld 1.7 check of the doctrine raid AI (N1: organization, gear, succession, save/load; N2: soldier brain, contact drill, save/load mid-contact).
+# Actual RimWorld 1.7 check of the doctrine raid AI (N1: organization, gear, succession, save/load; N2R: Duty-based contact drill, danger memory, fatal funnels, save/load mid-contact).
 param([Parameter(Mandatory)][string]$RuntimeRoot)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')

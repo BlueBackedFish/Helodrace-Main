@@ -61,8 +61,8 @@
     <onePlatoonPersonnel>41</onePlatoonPersonnel>
     <!-- One squad leader directs everyone; losing him stalls the squad for long. -->
     <commandLossTicks>300</commandLossTicks>
-    <!-- Riflemen react slower and, after the first reaction to contact, wait for the squad leader. -->
-    <soldierDecisionTicks>30</soldierDecisionTicks>
+    <!-- After contact the squad leader alone decides, and takes time to: the squad keeps fighting meanwhile. -->
+    <contactReactionTicks>120</contactReactionTicks>
     <contactDrill>AwaitOrders</contactDrill>
   </Helodrace.RaidAI.RaidDoctrineDef>
 </Defs>

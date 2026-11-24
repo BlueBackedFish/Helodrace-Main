@@ -125,9 +125,9 @@ namespace Helodrace.RaidAI
         public int onePlatoonPersonnel = 45;
         // Confusion after a commander is lost before the successor takes over.
         public int commandLossTicks = 90;
-        // Soldier brain decision cadence; events (fired on, enemy seen) decide sooner.
-        public int soldierDecisionTicks = 20;
+        // Who changes the Duty after contact, and how long the leader takes to decide.
         public ContactDrill contactDrill = ContactDrill.LeaderInitiative;
+        public int contactReactionTicks = 45;
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -136,7 +136,7 @@ namespace Helodrace.RaidAI
             if (raidUnits.Any(u => u == null)) yield return "null raid unit";
             if (pointTolerance < 0f || pointTolerance > 1f) yield return "pointTolerance must be within 0..1";
             if (commandLossTicks < 0) yield return "commandLossTicks must not be negative";
-            if (soldierDecisionTicks < 15 || soldierDecisionTicks > 30) yield return "soldierDecisionTicks must be within 15..30";
+            if (contactReactionTicks < 0) yield return "contactReactionTicks must not be negative";
         }
     }
 

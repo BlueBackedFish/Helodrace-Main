@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Doctrine raid AI Duties (design 3.3). The squad brain only picks the Duty,
+    its focus and radius; inside it the pawn fights with vanilla JobGivers and
+    vanilla latency. The last two nodes only walk to the focus and wait there.
+  -->
+  <DutyDef>
+    <defName>HD_RaidAdvance</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_TakeCombatEnhancingDrug" />
+        <li Class="ThinkNode_Subtree">
+          <treeDef>Abilities_Aggressive</treeDef>
+        </li>
+        <li Class="JobGiver_AIFightEnemies">
+          <targetAcquireRadius>65</targetAcquireRadius>
+          <targetKeepRadius>72</targetKeepRadius>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidGotoFocus">
+          <locomotion>Jog</locomotion>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidHoldPosition" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <DutyDef>
+    <defName>HD_RaidHold</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_TakeCombatEnhancingDrug">
+          <onlyIfInDanger>true</onlyIfInDanger>
+        </li>
+        <li Class="JobGiver_AIDefendPoint">
+          <targetAcquireRadius>65</targetAcquireRadius>
+          <targetKeepRadius>72</targetKeepRadius>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidHoldPosition" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <!-- A fire base: the same vanilla defend-point fighting on a small radius around the position. -->
+  <DutyDef>
+    <defName>HD_RaidSupport</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_TakeCombatEnhancingDrug">
+          <onlyIfInDanger>true</onlyIfInDanger>
+        </li>
+        <li Class="JobGiver_AIDefendPoint">
+          <targetAcquireRadius>65</targetAcquireRadius>
+          <targetKeepRadius>72</targetKeepRadius>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidHoldPosition" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <DutyDef>
+    <defName>HD_RaidMove</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_AIFightEnemies">
+          <targetAcquireRadius>12</targetAcquireRadius>
+          <targetKeepRadius>15</targetKeepRadius>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidGotoFocus">
+          <locomotion>Sprint</locomotion>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidHoldPosition" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <DutyDef>
+    <defName>HD_RaidWithdraw</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_AIFightEnemies">
+          <targetAcquireRadius>8</targetAcquireRadius>
+          <targetKeepRadius>10</targetKeepRadius>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidGotoFocus">
+          <locomotion>Sprint</locomotion>
+        </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidHoldPosition" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+</Defs>

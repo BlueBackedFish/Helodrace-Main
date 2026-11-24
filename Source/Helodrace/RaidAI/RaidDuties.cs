@@ -1,0 +1,199 @@
+using HarmonyLib;
+using RimWorld;
+using Verse;
+using Verse.AI;
+using Verse.AI.Group;
+
+namespace Helodrace.RaidAI
+{
+    /// <summary>A leader's order to a member, carried out as one of the doctrine Duties.</summary>
+    public enum RaidOrder
+    {
+        // No order: the raid Lord's own duty runs.
+        None,
+        Advance,
+        Hold,
+        Support,
+        Move,
+        Withdraw
+    }
+
+    [DefOf]
+    public static class RaidDutyDefOf
+    {
+        public static DutyDef HD_RaidAdvance, HD_RaidHold, HD_RaidSupport, HD_RaidMove, HD_RaidWithdraw;
+        static RaidDutyDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(RaidDutyDefOf)); }
+    }
+
+    /// <summary>Walks to the Duty focus; nothing once within the Duty radius.</summary>
+    public sealed class JobGiver_RaidGotoFocus : ThinkNode_JobGiver
+    {
+        public LocomotionUrgency locomotion = LocomotionUrgency.Jog;
+
+        public override ThinkNode DeepCopy(bool resolve = true)
+        {
+            var copy = (JobGiver_RaidGotoFocus)base.DeepCopy(resolve);
+            copy.locomotion = locomotion;
+            return copy;
+        }
+
+        protected override Job TryGiveJob(Pawn pawn)
+        {
+            PawnDuty duty = pawn.mindState.duty;
+            if (duty == null || !duty.focus.IsValid || pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius))) return null;
+            return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion);
+        }
+    }
+
+    /// <summary>Stays within the Duty radius in combat stance; vanilla Wait_Combat fires at what it sees.</summary>
+    public sealed class JobGiver_RaidHoldPosition : ThinkNode_JobGiver
+    {
+        protected override Job TryGiveJob(Pawn pawn)
+        {
+            PawnDuty duty = pawn.mindState.duty;
+            if (duty == null || !duty.focus.IsValid) return null;
+            if (!pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius)))
+                return RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog);
+            return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(90, 150), true);
+        }
+    }
+
+    /// <summary>Turns member orders into Duties and keeps them against the Lord's own duty updates.</summary>
+    public static class RaidDuties
+    {
+        public static DutyDef DefOf(RaidOrder order)
+        {
+            switch (order)
+            {
+                case RaidOrder.Advance: return RaidDutyDefOf.HD_RaidAdvance;
+                case RaidOrder.Hold: return RaidDutyDefOf.HD_RaidHold;
+                case RaidOrder.Support: return RaidDutyDefOf.HD_RaidSupport;
+                case RaidOrder.Move: return RaidDutyDefOf.HD_RaidMove;
+                case RaidOrder.Withdraw: return RaidDutyDefOf.HD_RaidWithdraw;
+                default: return null;
+            }
+        }
+
+        public static bool IsDoctrineDuty(DutyDef def) => def != null
+            && (def == RaidDutyDefOf.HD_RaidAdvance || def == RaidDutyDefOf.HD_RaidHold || def == RaidDutyDefOf.HD_RaidSupport
+                || def == RaidDutyDefOf.HD_RaidMove || def == RaidDutyDefOf.HD_RaidWithdraw);
+
+        public static Job Goto(Pawn pawn, IntVec3 cell, LocomotionUrgency urgency)
+        {
+            if (!cell.InBounds(pawn.Map)) return null;
+            if (!cell.Standable(pawn.Map)) cell = CellFinder.StandableCellNear(cell, pawn.Map, 3);
+            if (!cell.IsValid || cell == pawn.Position || !pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) return null;
+            Job job = JobMaker.MakeJob(JobDefOf.Goto, cell);
+            job.locomotionUrgency = urgency;
+            // Re-checked like vanilla fight jobs, so an enemy seen on the way is handled by the nodes above.
+            job.expiryInterval = 120;
+            job.checkOverrideOnExpire = true;
+            return job;
+        }
+
+        /// <summary>Gives a member an order. Returns whether anything changed.</summary>
+        public static bool Order(RaidMember member, RaidOrder order, IntVec3 focus, float radius, int tick, bool funnelHold = false)
+        {
+            if (member.order == order && member.orderFocus == focus && member.orderRadius == radius && member.funnelHold == funnelHold) return false;
+            member.order = order; member.orderFocus = focus; member.orderRadius = radius; member.orderTick = tick;
+            member.funnelHold = funnelHold;
+            Apply(member, changed: true);
+            return true;
+        }
+
+        /// <summary>
+        /// Writes the member's order into its Duty. On a change, only move and wait Jobs
+        /// are replaced at once; fighting, reloading and evasion pick the new Duty up when
+        /// they end. Withdraw is the exception and applies immediately.
+        /// </summary>
+        public static void Apply(RaidMember member, bool changed)
+        {
+            Pawn pawn = member.pawn;
+            if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.mindState == null) return;
+            if (member.order == RaidOrder.None)
+            {
+                // Back to the duty the Lord last gave. Asking the toil to update all duties
+                // instead would make some toils (assault) re-pick every pawn's Job.
+                if (!IsDoctrineDuty(pawn.mindState.duty?.def)) return;
+                pawn.mindState.duty = member.lordDuty;
+                member.lordDuty = null;
+            }
+            else
+            {
+                DutyDef def = DefOf(member.order);
+                PawnDuty duty = pawn.mindState.duty;
+                // A duty that is not ours is the Lord's latest: keep it for when the order ends.
+                if (!IsDoctrineDuty(duty?.def)) member.lordDuty = duty;
+                if (duty == null || duty.def != def || duty.focus.Cell != member.orderFocus || duty.radius != member.orderRadius)
+                    pawn.mindState.duty = new PawnDuty(def, member.orderFocus, member.orderRadius);
+            }
+            if (changed) Interrupt(pawn, member.order == RaidOrder.Withdraw);
+        }
+
+        private static void Interrupt(Pawn pawn, bool urgent)
+        {
+            if (pawn.Downed || pawn.InMentalState || pawn.Drafted) return;
+            Job job = pawn.CurJob;
+            if (job == null || job.playerForced || job.jobGiverThinkTree == pawn.thinker?.ConstantThinkTree) return;
+            if (urgent || IsMoveOrWait(pawn, job)) pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+        }
+
+        /// <summary>A Job that only walks or waits; one that is shooting is fighting.</summary>
+        public static bool IsMoveOrWait(Pawn pawn, Job job)
+        {
+            JobDef def = job.def;
+            if (def == JobDefOf.Goto || def == JobDefOf.Wait || def == JobDefOf.Wait_Wander || def == JobDefOf.GotoWander
+                || def == JobDefOf.Wait_MaintainPosture) return true;
+            return def == JobDefOf.Wait_Combat && !pawn.stances.FullBodyBusy
+                && GenTicks.TicksGame - pawn.mindState.lastAttackTargetTick > 120;
+        }
+
+        /// <summary>
+        /// The Lord rewrites every duty when its toil changes, a pawn joins or goes down.
+        /// Orders are written back right after, and the doctrine raid's toil uses the
+        /// avoid grid so painted danger shapes the paths.
+        /// </summary>
+        public static void Reapply(Lord lord)
+        {
+            GameComponent_RaidForces registry = GameComponent_RaidForces.Instance;
+            if (registry == null || lord == null) return;
+            bool doctrine = false;
+            foreach (Pawn pawn in lord.ownedPawns)
+            {
+                RaidMember member = registry.MemberOf(pawn);
+                if (member == null) continue;
+                doctrine = true;
+                if (member.order != RaidOrder.None) Apply(member, changed: false);
+            }
+            if (doctrine && lord.CurLordToil != null) lord.CurLordToil.useAvoidGrid = true;
+        }
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Lord), nameof(Lord.GotoToil))]
+    public static class Patch_RaidAI_LordGotoToil
+    {
+        public static void Postfix(Lord __instance) => RaidDuties.Reapply(__instance);
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Lord), nameof(Lord.AddPawn))]
+    public static class Patch_RaidAI_LordAddPawn
+    {
+        public static void Postfix(Lord __instance) => RaidDuties.Reapply(__instance);
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Lord), nameof(Lord.AddPawns))]
+    public static class Patch_RaidAI_LordAddPawns
+    {
+        public static void Postfix(Lord __instance) => RaidDuties.Reapply(__instance);
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Lord), nameof(Lord.Notify_PawnUndowned))]
+    public static class Patch_RaidAI_LordPawnUndowned
+    {
+        public static void Postfix(Lord __instance) => RaidDuties.Reapply(__instance);
+    }
+}

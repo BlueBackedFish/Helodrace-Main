@@ -1,0 +1,357 @@
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+using Verse.AI;
+using Verse.AI.Group;
+
+namespace Helodrace.RaidAI
+{
+    /// <summary>
+    /// Squad-level tactics on top of vanilla autonomy (design "설계 수정", 3.3, 3.4, 7).
+    /// Nothing here runs per pawn: casualty events are recorded as they happen, the
+    /// leader's Duty change follows after the doctrine's reaction delay, and each squad
+    /// is reviewed every <see cref="ReviewIntervalTicks"/>.
+    /// </summary>
+    public static class RaidSquadBrain
+    {
+        public const int ReviewIntervalTicks = 180;
+        public const float HoldRadius = 6f, SupportRadius = 5f, FunnelHoldRadius = 3f, MoveRadius = 3f, FlankDistance = 10f;
+
+        /// <summary>The unit whose leader reacts to this member's contact: the squad (1945) or the fireteam (modern).</summary>
+        public static RaidUnit DrillUnit(RaidMember member)
+        {
+            RaidUnit unit = member.unit;
+            if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders)
+                while (unit.def.echelon == Echelon.Team && unit.parent != null) unit = unit.parent;
+            return unit;
+        }
+
+        /// <summary>The nearest squad or platoon headquarters this member belongs to.</summary>
+        public static RaidUnit SquadOf(RaidMember member)
+        {
+            RaidUnit unit = member.unit;
+            while (unit.def.echelon == Echelon.Team && unit.parent != null) unit = unit.parent;
+            return unit;
+        }
+
+        private static bool Present(RaidMember m) => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed;
+
+        /// <summary>A member was hit, downed, killed or caught by a trap.</summary>
+        public static void OnCasualty(RaidMember member, DangerKind kind, Thing instigator, float damage, int tick)
+        {
+            Pawn pawn = member.pawn;
+            Map map = pawn?.MapHeld;
+            if (map == null) return;
+            IntVec3 shooter = instigator != null && instigator.Spawned && instigator.Map == map ? instigator.Position : IntVec3.Invalid;
+            FatalFunnel funnel = MapComponent_RaidDanger.For(map)?.Record(member.unit.force.faction, kind,
+                kind == DangerKind.Trap && instigator != null ? instigator.Position : pawn.PositionHeld,
+                pawn.thingIDNumber, damage, kind == DangerKind.Trap ? IntVec3.Invalid : shooter, tick);
+            RaidUnit unit = DrillUnit(member);
+            unit.ReportContact(tick);
+            if (shooter.IsValid && kind != DangerKind.Trap) unit.threatCell = shooter;
+            // One decision per event burst: hits during the delay join the pending one.
+            if (unit.decisionDueTick < 0 && tick - unit.lastDecisionTick >= ReviewIntervalTicks)
+                unit.decisionDueTick = tick + unit.force.doctrine.contactReactionTicks;
+            if (funnel != null)
+                foreach (RaidForce force in GameComponent_RaidForces.Instance.Forces)
+                    if (force.faction == funnel.faction) force.funnelReviewPending = true;
+        }
+
+        public static void Tick(RaidForce force, int tick)
+        {
+            bool funnelReview = force.funnelReviewPending;
+            force.funnelReviewPending = false;
+            List<RaidUnit> units = force.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                RaidUnit unit = units[i];
+                if (unit.decisionDueTick >= 0 && tick >= unit.decisionDueTick) Decide(unit, tick);
+                if (!IsSquadLevel(unit)) continue;
+                int phase = tick + force.id * 37 + i * 61;
+                if (funnelReview || phase % ReviewIntervalTicks == 0) Review(unit, tick);
+                else if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
+            }
+        }
+
+        private static bool IsSquadLevel(RaidUnit unit) => unit.def.echelon != Echelon.Team || unit.parent == null;
+
+        // A squad reviews its own members and its teams'; a platoon only its headquarters.
+        private static IEnumerable<RaidMember> Scope(RaidUnit unit) =>
+            unit.def.echelon == Echelon.Platoon ? unit.members : unit.AllMembers;
+
+        private static void FunnelWatch(RaidUnit unit, int tick)
+        {
+            RaidMember first = Scope(unit).FirstOrDefault(Present);
+            HashSet<IntVec3> cells = first == null ? null : MapComponent_RaidDanger.For(first.pawn.Map)?.FunnelCells(unit.force.faction);
+            if (cells == null || cells.Count == 0) return;
+            HoldCrossers(Scope(unit).Where(m => Present(m) && !cells.Contains(m.pawn.Position)).ToList(), cells, tick);
+        }
+
+        /// <summary>The leader's Duty change after contact (design 7, contact drill).</summary>
+        public static void Decide(RaidUnit unit, int tick)
+        {
+            unit.decisionDueTick = -1;
+            if (!unit.InContact(tick)) return;
+            if (unit.state == CommandState.Confused)
+            {
+                // Nobody leads yet: the order waits for the successor.
+                unit.decisionDueTick = System.Math.Max(tick + 1, unit.confusedUntilTick);
+                return;
+            }
+            // Without anyone able to lead, members keep fighting on their own.
+            if (unit.state == CommandState.Leaderless) return;
+            unit.lastDecisionTick = tick;
+            Map map = unit.AllMembers.Select(m => m.pawn).FirstOrDefault(p => p != null && p.Spawned)?.Map;
+            if (map == null) return;
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            Faction faction = unit.force.faction;
+            bool InFunnel(RaidMember m) => danger != null && danger.InFunnel(faction, m.pawn.Position);
+
+            if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders)
+            {
+                // 1945: the squad leader halts the whole squad where it stands; nobody is pulled
+                // forward. Members already inside a funnel fight their way on or out (vanilla).
+                foreach (RaidMember m in Scope(unit).Where(Present).ToList())
+                {
+                    if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    else RaidDuties.Order(m, RaidOrder.Hold, m.order == RaidOrder.Hold ? m.orderFocus : HoldPoint(m.pawn, map, danger, faction, unit.threatCell), HoldRadius, tick);
+                }
+                return;
+            }
+            // Modern: the hit team becomes a fire base where it is; other teams of the squad
+            // not in contact move to a flank.
+            var team = unit.members.Where(Present).ToList();
+            IntVec3 teamCenter = Center(team.Where(m => !InFunnel(m)).Select(m => m.pawn.Position).ToList(), map, danger, faction, unit.threatCell);
+            foreach (RaidMember m in team)
+            {
+                if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                else if (teamCenter.IsValid) RaidDuties.Order(m, RaidOrder.Support, teamCenter, SupportRadius, tick);
+            }
+            RaidUnit squad = unit.def.echelon == Echelon.Team && unit.parent != null ? unit.parent : unit;
+            if (!unit.threatCell.IsValid) return;
+            foreach (RaidUnit sibling in squad.children)
+            {
+                if (sibling == unit || sibling.InContact(tick)) continue;
+                var others = sibling.members.Where(Present).ToList();
+                if (others.Count == 0 || others.Any(m => m.order != RaidOrder.None && !m.funnelHold)) continue;
+                IntVec3 flank = FlankPoint(others, unit.threatCell, map, danger, faction);
+                if (!flank.IsValid) continue;
+                foreach (RaidMember m in others) RaidDuties.Order(m, RaidOrder.Move, flank, MoveRadius, tick);
+            }
+        }
+
+        /// <summary>
+        /// Every review: contact orders end when the squad's contact is over; members who have
+        /// not entered a fatal funnel but are about to walk through it are kept outside, and
+        /// let go again once a detour exists.
+        /// </summary>
+        public static void Review(RaidUnit unit, int tick)
+        {
+            var members = Scope(unit).Where(Present).ToList();
+            if (members.Count == 0) return;
+            Map map = members[0].pawn.Map;
+            // Doctrine raids path around remembered danger.
+            LordToil toil = members[0].pawn.GetLord()?.CurLordToil;
+            if (toil != null) toil.useAvoidGrid = true;
+            bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
+            if (!contact)
+                foreach (RaidMember m in members)
+                    if (m.order != RaidOrder.None && !m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            Faction faction = unit.force.faction;
+            HashSet<IntVec3> cells = danger?.FunnelCells(faction);
+            if (cells == null || cells.Count == 0)
+            {
+                foreach (RaidMember m in members)
+                    if (m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                return;
+            }
+            var outside = new List<RaidMember>();
+            foreach (RaidMember m in members)
+            {
+                // Already inside: no order holds them there; they fight on or come out (vanilla).
+                if (!cells.Contains(m.pawn.Position)) outside.Add(m);
+                else if (m.order != RaidOrder.None) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+            }
+            if (outside.Count == 0) return;
+            HoldCrossers(outside, cells, tick);
+            // Held members go again once a path to where they were heading avoids every
+            // funnel (the funnel is painted high, so a detour is taken when one exists).
+            RaidMember held = outside.FirstOrDefault(m => m.funnelHold && m.funnelGoal.IsValid);
+            if (held != null && PathAvoids(held.pawn, held.funnelGoal, cells))
+                foreach (RaidMember m in outside)
+                    if (m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+        }
+
+        /// <summary>
+        /// Members whose current path runs through a fatal funnel stop where they are.
+        /// Only reads paths vanilla already made; cheap enough to run every
+        /// <see cref="FunnelWatchTicks"/> while the faction has a funnel.
+        /// </summary>
+        public static void HoldCrossers(List<RaidMember> outside, HashSet<IntVec3> cells, int tick)
+        {
+            foreach (RaidMember m in outside)
+            {
+                if (m.funnelHold || m.order == RaidOrder.Withdraw) continue;
+                Pawn_PathFollower pather = m.pawn.pather;
+                PawnPath path = pather?.curPath;
+                if (path == null || !pather.Moving || !RemainingCrosses(path, cells)) continue;
+                // The Lord's objective when its duty has one; otherwise where the member was going.
+                LocalTargetInfo objective = m.pawn.mindState.duty?.focus ?? LocalTargetInfo.Invalid;
+                IntVec3 goal = objective.IsValid ? objective.Cell : pather.Destination.Cell;
+                RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, FunnelHoldRadius, tick, funnelHold: true);
+                m.funnelGoal = goal;
+            }
+        }
+
+        public const int FunnelWatchTicks = 30;
+
+        private static bool RemainingCrosses(PawnPath path, HashSet<IntVec3> cells)
+        {
+            List<IntVec3> nodes = path.NodesReversed;
+            int left = System.Math.Min(path.NodesLeftCount, nodes.Count);
+            for (int i = 0; i < left; i++)
+                if (cells.Contains(nodes[i])) return true;
+            return false;
+        }
+
+        private static bool PathAvoids(Pawn pawn, IntVec3 goal, HashSet<IntVec3> cells)
+        {
+            PawnPath path = pawn.Map.pathFinder.FindPathNow(pawn.Position, goal, pawn, null, PathEndMode.Touch);
+            try
+            {
+                return path != null && path.Found && !path.NodesReversed.Any(cells.Contains);
+            }
+            finally
+            {
+                path?.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// The standable cell nearest the centroid that is neither in a funnel nor a choke
+        /// (door, 1-wide corridor): a fire base or hold point never sits in a passage.
+        /// </summary>
+        private static IntVec3 Center(List<IntVec3> cells, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat)
+        {
+            if (cells.Count == 0) return IntVec3.Invalid;
+            var centroid = new IntVec3((int)cells.Average(c => c.x), 0, (int)cells.Average(c => c.z));
+            IntVec3 open = OpenCellNear(centroid, map, danger, faction, threat);
+            return open.IsValid ? open : cells[0];
+        }
+
+        /// <summary>The member's own cell, or the nearest open cell when it stands in a passage.</summary>
+        private static IntVec3 HoldPoint(Pawn pawn, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat)
+        {
+            if (danger == null || !danger.IsChoke(pawn.Position)) return pawn.Position;
+            IntVec3 open = OpenCellNear(pawn.Position, map, danger, faction, threat);
+            return open.IsValid ? open : pawn.Position;
+        }
+
+        // Backs out of a passage: never toward where the fire comes from.
+        private static IntVec3 OpenCellNear(IntVec3 from, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat)
+        {
+            int radial = GenRadial.NumCellsInRadius(14f);
+            float away = threat.IsValid ? from.DistanceToSquared(threat) : 0f;
+            for (int i = 0; i < radial; i++)
+            {
+                IntVec3 c = from + GenRadial.RadialPattern[i];
+                if (c.InBounds(map) && c.Standable(map) && danger?.InFunnel(faction, c) != true && danger?.IsChoke(c) != true
+                    && (!threat.IsValid || c.DistanceToSquared(threat) >= away)
+                    && map.reachability.CanReach(from, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) return c;
+            }
+            return IntVec3.Invalid;
+        }
+
+        private static IntVec3 FlankPoint(List<RaidMember> team, IntVec3 threat, Map map, MapComponent_RaidDanger danger, Faction faction)
+        {
+            IntVec3 center = Center(team.Select(m => m.pawn.Position).ToList(), map, danger, faction, threat);
+            if (!center.IsValid) return IntVec3.Invalid;
+            float dx = threat.x - center.x, dz = threat.z - center.z;
+            float length = System.MathF.Sqrt(dx * dx + dz * dz);
+            if (length < 1f) return IntVec3.Invalid;
+            foreach (int side in new[] { 1, -1 })
+            {
+                var c = new IntVec3(center.x + (int)System.MathF.Round(-dz / length * FlankDistance * side), 0,
+                    center.z + (int)System.MathF.Round(dx / length * FlankDistance * side));
+                if (!c.InBounds(map)) continue;
+                c = CellFinder.StandableCellNear(c, map, 3);
+                if (c.IsValid && danger?.InFunnel(faction, c) != true && team[0].pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly))
+                    return c;
+            }
+            return IntVec3.Invalid;
+        }
+
+        /// <summary>Orders a whole unit at once (used by withdrawal; withdraw applies immediately).</summary>
+        public static void OrderUnit(RaidUnit unit, RaidOrder order, IntVec3 focus, float radius, int tick)
+        {
+            foreach (RaidMember m in unit.AllMembers.Where(Present)) RaidDuties.Order(m, order, focus, radius, tick);
+        }
+    }
+
+    // ---- Event inputs (observation only; no Job is changed here) ----
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.Notify_DamageTaken))]
+    public static class Patch_RaidAI_Hit
+    {
+        public static void Postfix(Pawn_MindState __instance, DamageInfo dinfo)
+        {
+            Pawn pawn = __instance.pawn;
+            Thing instigator = dinfo.Instigator;
+            if (pawn == null || !pawn.Spawned || pawn.Dead || instigator == null || !instigator.HostileTo(pawn)) return;
+            RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
+            if (member != null) RaidSquadBrain.OnCasualty(member, DangerKind.Hit, instigator, dinfo.Amount, GenTicks.TicksGame);
+        }
+    }
+
+    // Near misses are only counted per squad.
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.Notify_BulletImpactNearby))]
+    public static class Patch_RaidAI_NearMiss
+    {
+        public static void Postfix(Pawn __instance)
+        {
+            RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(__instance);
+            if (member != null) RaidSquadBrain.DrillUnit(member).nearMisses++;
+        }
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Lord), nameof(Lord.Notify_PawnDowned))]
+    public static class Patch_RaidAI_Downed
+    {
+        public static void Postfix(Lord __instance, Pawn pawn)
+        {
+            RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
+            if (member != null) RaidSquadBrain.OnCasualty(member, DangerKind.Down, null, 0f, GenTicks.TicksGame);
+            RaidDuties.Reapply(__instance);
+        }
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Lord), nameof(Lord.Notify_PawnLost))]
+    public static class Patch_RaidAI_Lost
+    {
+        public static void Postfix(Pawn pawn, PawnLostCondition cond, DamageInfo? dinfo)
+        {
+            if (cond != PawnLostCondition.Killed) return;
+            RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
+            if (member != null) RaidSquadBrain.OnCasualty(member, DangerKind.Death, dinfo?.Instigator, 0f, GenTicks.TicksGame);
+        }
+    }
+
+    [DoctrineRaidAI]
+    [HarmonyPatch(typeof(Building_Trap), nameof(Building_Trap.Spring))]
+    public static class Patch_RaidAI_Trap
+    {
+        public static void Postfix(Building_Trap __instance, Pawn p)
+        {
+            RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(p);
+            if (member != null) RaidSquadBrain.OnCasualty(member, DangerKind.Trap, __instance, 0f, GenTicks.TicksGame);
+        }
+    }
+}

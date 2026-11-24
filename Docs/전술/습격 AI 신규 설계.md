@@ -623,7 +623,7 @@ N1~N6이 끝나면 1개 분대 단위 습격이 완전히 동작한다. N7부터
 
 **알려진 영향**: 최소 습격 포인트가 1945 약 909pt, 현대 약 1,782pt로 올라간다(완편 분대 1개 비용). 이보다 적은 포인트의 습격도 분대 1개로 온다.
 
-**N2 — 구현·검사 완료 (2026-11-25)**
+**N2 — 구현·검사 완료 (2026-11-25), N2R로 교체됨**
 
 - 병사 두뇌 `SoldierBrain`(`Source/Helodrace/RaidAI/SoldierBrain.cs`): 습격대 구성원마다 효용 기반 행동 선택. 후보는 Lord 임무 따르기·배정 위치로 이동·엄폐 확보·응사·재장전·전투 대기 6개(상한 8). 판단은 교리별 주기(1945 30틱, 현대 20틱, 폰마다 분산)와 사건(피격·근탄·새 적 관측) 때 한다. 같은 상태면 같은 결정(벽시계 예산 없음). 현재 행동에 0.1 가중으로 흔들림을 막는다.
 - 접촉: 폰이 직접 본 적(가까운 순 8회 시야 검사, 50칸)과 맞거나 근탄이 떨어진 사격의 발사 위치만 기록한다(최대 4개, 600틱 기억). 보이지 않는 적의 현재 위치·상태는 읽지 않는다. 사건은 `Pawn_MindState.Notify_DamageTaken`·`Pawn.Notify_BulletImpactNearby` 후처리 패치(관찰만, Job 변경 없음)로 받는다.
@@ -636,6 +636,21 @@ N1~N6이 끝나면 1개 분대 단위 습격이 완전히 동작한다. N7부터
 **N2 게임 확인 결과(2026-11-25, 사용자)**: 피격 시 바로 멈추는 행동이 부자연스럽다. 함정·1자 복도에서 한 명씩 들어가며 맞는다. 리소스 사용량이 너무 많다. 개인 판단이 바닐라보다 떨어진다. → "설계 수정" 절의 원칙에 따라 N2R에서 `SoldierBrain`, `JobGiver_DoctrineSoldier`, `Patches/RaidAI_SoldierBrain.xml`을 제거한다. 피격·근탄 관찰 패치, `RaidUnit.contactState` 등 부대 접촉 상태는 분대 사건 입력으로 재사용한다.
 
 **N2에서 미룬 것**(N2R 이후 해당 단계로 옮김): 배정 위치는 필드만 있고 정하는 쪽(분대 두뇌)은 N6. 짝 교대 약진·제압 사격·수류탄·응급처치·주요 화기 회수·드론 후보는 해당 단계에서 추가. 1945 분대장 보고(위치 보고)·현대 SALUTE 무전은 통신망(N3). CE 제압 반응 우선(10.3)과 CE 탄약 재장전 연동은 N4에서 확인한다. 지금은 CE가 있어도 이 노드가 Lord 임무 위에서 Job을 준다.
+
+**N2R — 구현·검사 완료 (2026-11-25), N2 병사 두뇌를 대체**
+
+- 제거: `SoldierBrain`, `JobGiver_DoctrineSoldier`, `Patches/RaidAI_SoldierBrain.xml`, 폰별 판단 주기·시야 검사·엄폐 탐색·강제 재판단, `RaidMember.assignedCell`, 교리 Def의 `soldierDecisionTicks`. `BasicRaidAI`의 유탄 재장전은 N2 이전처럼 교리 구성원에게도 적용된다. Humanlike ThinkTree에 이 모드의 노드는 없다.
+- Duty 5종 `Defs/RaidAI/RaidAI_Duties.xml`(3.3): `HD_RaidAdvance`(바닐라 `AIFightEnemies` → 중심점 이동 → 대기), `HD_RaidHold`·`HD_RaidSupport`(`AIDefendPoint` 중심점·반경 → 반경 안 대기), `HD_RaidMove`(짧은 반경 `AIFightEnemies` → 질주 이동 → 대기), `HD_RaidWithdraw`(8칸 `AIFightEnemies` → 질주 이동 → 대기). 이 모드가 더한 노드는 중심점까지 가는 `JobGiver_RaidGotoFocus`와 반경 안 `Wait_Combat`의 `JobGiver_RaidHoldPosition` 둘뿐이다. 표적·사격 위치·엄폐는 바닐라가 바닐라 지연으로 고른다.
+- 명령(`RaidMember.order`·`orderFocus`·`orderRadius`·`funnelHold`, 저장)을 Duty로 바꾼다. 명령이 없으면 Lord 임무가 그대로 돈다. 명령을 줄 때 Lord의 임무를 `lordDuty`로 저장하고, 끝나면 되돌린다(Lord 토일 `UpdateAllDuties`를 부르면 습격 토일이 모든 폰의 Job을 다시 골라 Job 반복 오류가 났다). Lord가 토일 변경·편입·다운·회복으로 임무를 다시 쓰면(`Lord.GotoToil`·`AddPawn(s)`·`Notify_PawnDowned`·`Notify_PawnUndowned` 후처리) 명령을 다시 적는다. 반영 규칙: 명령이 바뀔 때 이동·대기 Job(`Goto`, `Wait`, `Wait_Wander`, `GotoWander`, 120틱 넘게 쏘지 않은 `Wait_Combat`)만 즉시 끝내고, 사격·재장전·회피(상수 트리) Job은 끝날 때 반영한다. `Withdraw`만 모든 Job을 즉시 바꾼다. 강제 Job·정신 이상·징집 중에는 손대지 않는다.
+- 분대 두뇌 `RaidSquadBrain`(폰별 상시 계산 없음): 사건 입력은 피격(`Pawn_MindState.Notify_DamageTaken`), 다운·사망(`Lord.Notify_PawnDowned`·`Notify_PawnLost`), 함정(`Building_Trap.Spring`), 근탄(분대별 개수만) 후처리 패치다. 사건은 위험 기억에 쓰고, 접촉 부대에 지휘 결심 시각을 예약한다. 판단은 결심 시각과 분대별 180틱 검토(시작 틱 분산)에서만 하고, 깔때기가 있을 때만 30틱마다 구성원의 기존 경로를 읽는다. 지휘관 혼란 중에는 결심을 미루고, 지휘 가능자가 없으면 구성원은 하던 대로 싸운다.
+- 접촉 대응(7장): 맞은 폰은 멈추지 않고 바닐라대로 싸운다. 1945: 분대장이 `contactReactionTicks`(120틱) 뒤 분대 전원에게 각자 자리에서 `HD_RaidHold`(반경 6)를 준다. 깔때기 안 인원은 명령 없음(바닐라). 현대: 조장이 45틱 뒤 피격 조를 그 자리 `HD_RaidSupport`(반경 5)로, 접촉하지 않은 다른 조를 위협선 수직 10칸 측면 `HD_RaidMove`로 보낸다. 대기·화력 지점은 문·1칸 통로 칸이 아닌 곳, 위협에서 멀어지는 쪽으로 잡는다. 분대에 접촉이 900틱 없으면 접촉 명령을 풀고 Lord 임무로 돌아간다. `UnitContactState`(1945 `AwaitingOrders`, 현대 `LeaderDecides`)와 `threatCell`·`decisionDueTick`을 저장한다.
+- 위험 기억 `MapComponent_RaidDanger`(3.4, 저장): 피격(반경 2, 16+피해량 최대 40)·다운(40)·사망(48)·함정(반경 1, 64)·사격선(피격 칸 앞 2~8칸, 8). 6,000틱에 걸쳐 선형으로 줄어든다. 바닐라 `AvoidGrid.Regenerate` 후처리로 더해 칠한다. 사건 후 최소 30틱 간격, 그 밖에는 600틱마다 다시 생성한다. 이 습격의 Lord 토일은 `useAvoidGrid`를 켠다. **치명적 깔때기**: 4칸 안 1,200틱 안 서로 다른 두 명 이상의 피격·다운·사망, 또는 문·1칸 통로 칸의 다운·사망. 깔때기 칸은 반경 2와, 근처에 문·통로가 있으면 그 통로 전체(입구 칸 포함)다. 값 250으로 칠하고, 바닐라 `CastPositionFinder.TryFindCastPosition` 앞처리에서 validator로 사격 위치 후보에서 뺀다(깔때기가 있을 때 교리 구성원만).
+- 깔때기 규칙: 깔때기에 들어가지 않은 구성원 중 지금 경로가 깔때기를 지나는 사람을 그 자리 `HD_RaidHold`(반경 3, `funnelHold`)로 세운다. 이미 안에 있는 사람은 명령을 풀어 바닐라대로 싸우거나 나오게 한다. 180틱 검토마다 한 명이 Lord 목표(없으면 가던 곳)까지 경로를 한 번 찾아, 깔때기를 피하는 길(우회)이 있으면 붙잡은 인원을 놓아준다. 연막·수류탄·화력 지원은 이후 단계.
+- 개발자 메뉴 "Log selected raider's squad orders"(부대 접촉·위협·예약, 구성원 명령·Duty·Job).
+- 검사(실제 RimWorld 1.7 `Start-Checks.ps1`, N2 단계를 교체): Humanlike 트리에 이 모드 노드 없음, 접촉 전 두 분대 24명 Lord 임무·AvoidGrid 사용, 피격 폰이 Lord 임무와 바닐라 노드 Job(`JobGiver_AIDefendPoint`)으로 계속 싸움(멈춤 없음, 이후 사격), 피격 칸 AvoidGrid 칠함, 현대 조장 45틱 뒤 `HD_RaidSupport`·다른 조 측면 `HD_RaidMove`, 1945 분대장 120틱 뒤 `HD_RaidHold`, 이동·대기 Job 즉시 교체·사격 Job 유지, `Withdraw` 즉시 반영, 1칸 복도(13칸)와 닫힌 방 고정 배치에서 행군 대열의 선두 두 명 피격 → 깔때기(17칸, 통로 전체) 표시 시 9명이 밖에 있었고 900틱 동안 0명 진입, 통로 안에 세워 두는 명령 없음, 깔때기 AvoidGrid 230~255, 접촉 중 저장·불러오기 후 위험 기억·깔때기·명령·Duty 유지(다시 칠함), 불러온 뒤 600틱 0명 진입, 사수 제거 후 현대 분대 Lord 임무 복귀, 접촉이 끝난 뒤에도 깔때기를 기억해 복도로 다시 가려던 인원을 경로 기준으로 세움(11명, 같은 틱 Job 교체 11건, 남은 이동 Job 0, 900틱 0명 진입), 실행 전체에서 "jobs in one tick" 오류 0건. N1 검사, 계획기(16개), `RaidTacticalBindings`(62개) 통과.
+- **비용**(`Source/Tests/RaidAI/Start-Profile.ps1`, `AgentMethodProfiler`, 같은 빌드·같은 24명(1945 분대 + 현대 분대, 같은 PawnKind·장비)·바닐라 `LordJob_AssaultColony`·무적 방어자 4명, 준비 300틱 후 1,800틱 수집, Ultrafast): `DoSingleTick` 경과 시간 교리 엔진 2.107 / 2.191 ms/틱, 바닐라 엔진 2.237 / 2.196 ms/틱 → 평균 2.149 대 2.216, **약 −3%(측정 오차 안, 목표 +10% 이내 충족)**. 스레드 CPU 합계 평균 2,859 대 2,906 ms. 이 모드 구성 요소: `GameComponent_RaidForces` 0.012~0.013 ms/틱, `MapComponent_RaidDanger` 0.001~0.002 ms/틱. 단, `GameComponent_RaidForces` 한 번 호출 최대값이 6.6~9.9 ms였다(첫 판단의 JIT 또는 경로 탐색으로 추정, 미확인). 2회씩만 돌렸고 전투 경과가 실행마다 달라 ±5% 안의 차이는 구별하지 못한다.
+
+**N2R에서 미룬 것**: 깔때기에서 연막·수류탄·화력 지원(N8·N11), 다른 입구 찾기는 지금 "깔때기를 피하는 경로가 있으면 놓아줌"까지이고 입구 후보를 고르는 것은 지형 분석(N5)·분대 두뇌(N6). 측면 이동 뒤 다음 행동(측면에서 사격·돌격)은 N6. 근탄 개수는 세기만 하고 쓰지 않는다(N4 제압). CE 제압 반응 우선(10.3)·CE 연동은 N4. 소대 두뇌(600틱)는 N7. AvoidGrid는 맵에 하나라 적대 세력 모두가 칠한 위험을 함께 본다(위험 기억 자체는 세력별). `GameComponent_RaidForces` 단발 최대 호출 시간 원인 확인.
 
 ---
 

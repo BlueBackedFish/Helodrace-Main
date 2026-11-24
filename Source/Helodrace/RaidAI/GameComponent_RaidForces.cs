@@ -13,8 +13,6 @@ namespace Helodrace.RaidAI
         private int nextId = 1;
         private List<RaidForce> forces = new List<RaidForce>();
         private readonly Dictionary<Pawn, RaidMember> byPawn = new Dictionary<Pawn, RaidMember>();
-        // The same members in tree order, so brains run in a deterministic order.
-        private readonly List<RaidMember> members = new List<RaidMember>();
         private bool indexDirty = true;
 
         public GameComponent_RaidForces(Game game) { }
@@ -51,22 +49,16 @@ namespace Helodrace.RaidAI
                 // rebuilt lazily on the next lookup.
                 indexDirty = true;
             }
-            // Soldier brains decide on their own staggered cadence or right after an event.
-            if (indexDirty) RebuildIndex();
-            foreach (RaidMember member in members) SoldierBrainDriver.Tick(member, tick);
+            // Squad tactics: pending leader decisions and the staggered 180-tick review. No per-pawn work.
+            for (int i = 0; i < forces.Count; i++) RaidSquadBrain.Tick(forces[i], tick);
         }
 
         private void RebuildIndex()
         {
             byPawn.Clear();
-            members.Clear();
             foreach (RaidForce force in forces)
                 foreach (RaidMember member in force.AllMembers)
-                    if (member.pawn != null && !byPawn.ContainsKey(member.pawn))
-                    {
-                        byPawn[member.pawn] = member;
-                        members.Add(member);
-                    }
+                    if (member.pawn != null) byPawn[member.pawn] = member;
             indexDirty = false;
         }
 

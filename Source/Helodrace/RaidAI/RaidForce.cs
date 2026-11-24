@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace Helodrace.RaidAI
 {
@@ -17,8 +18,7 @@ namespace Helodrace.RaidAI
         Leaderless
     }
 
-    // A unit's state in the contact drill (design 7). What the leader then does
-    // is the squad brain's (N6); the drill only records who decides.
+    // A unit's state in the contact drill (design 7): who changes its Duty next.
     public enum UnitContactState
     {
         None,
@@ -36,21 +36,32 @@ namespace Helodrace.RaidAI
         // Billet index in unit.def.billets (saved instead of the billet object).
         public int billetIndex;
 
-        // A point the member's leader assigned; Invalid when none.
-        public IntVec3 assignedCell = IntVec3.Invalid;
-        // Not saved: rebuilt after a load from what the soldier sees.
-        [Unsaved] private SoldierBrain brain;
+        // The Duty the member's leader ordered. None: the raid Lord's own duty runs.
+        public RaidOrder order;
+        public IntVec3 orderFocus = IntVec3.Invalid;
+        public float orderRadius;
+        public int orderTick = -1;
+        // The order only keeps the member out of a fatal funnel (design 3.4).
+        public bool funnelHold;
+        // Where a funnel-held member was heading, for the detour check.
+        public IntVec3 funnelGoal = IntVec3.Invalid;
+        // The Lord's own duty while an order replaces it; restored when the order ends.
+        public PawnDuty lordDuty;
 
         public RaidBillet Billet => unit.def.billets[billetIndex];
         public RaidRoleDef Role => Billet.role;
-        public SoldierBrain Brain => brain ??= new SoldierBrain(this);
-        public bool HasBrain => brain != null;
 
         public void ExposeData()
         {
             Scribe_References.Look(ref pawn, "pawn");
             Scribe_Values.Look(ref billetIndex, "billet");
-            Scribe_Values.Look(ref assignedCell, "assignedCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref order, "order");
+            Scribe_Values.Look(ref orderFocus, "orderFocus", IntVec3.Invalid);
+            Scribe_Values.Look(ref orderRadius, "orderRadius");
+            Scribe_Values.Look(ref orderTick, "orderTick", -1);
+            Scribe_Values.Look(ref funnelHold, "funnelHold");
+            Scribe_Values.Look(ref funnelGoal, "funnelGoal", IntVec3.Invalid);
+            Scribe_Deep.Look(ref lordDuty, "lordDuty");
         }
     }
 
@@ -68,6 +79,13 @@ namespace Helodrace.RaidAI
         public int confusedUntilTick = -1;
         public UnitContactState contactState;
         public int contactTick = -1, lastContactTick = -1;
+        // Where the latest fire on this unit came from; Invalid when unknown.
+        public IntVec3 threatCell = IntVec3.Invalid;
+        // The leader's decision after an event is due at this tick; -1 when none is pending.
+        public int decisionDueTick = -1;
+        // Near misses since the last decision; counted, never handled one by one.
+        [Unsaved] public int nearMisses;
+        [Unsaved] public int lastDecisionTick = -99999;
 
         public RaidUnit parent;
         public RaidForce force;
@@ -90,6 +108,8 @@ namespace Helodrace.RaidAI
             Scribe_Values.Look(ref contactState, "contactState");
             Scribe_Values.Look(ref contactTick, "contactTick", -1);
             Scribe_Values.Look(ref lastContactTick, "lastContactTick", -1);
+            Scribe_Values.Look(ref threatCell, "threatCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref decisionDueTick, "decisionDue", -1);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 members ??= new List<RaidMember>();
@@ -130,7 +150,10 @@ namespace Helodrace.RaidAI
         }
 
         public bool InContact(int tick) =>
-            contactState != UnitContactState.None && tick - lastContactTick <= SoldierBrain.ContactMemoryTicks;
+            contactState != UnitContactState.None && tick - lastContactTick <= ContactMemoryTicks;
+
+        // A contact the unit has not been reminded of for this long is over.
+        public const int ContactMemoryTicks = 900;
 
         /// <summary>Advance the command state. Children update first so a platoon sees its squads' state.</summary>
         public void UpdateCommand(int tick)
@@ -185,6 +208,11 @@ namespace Helodrace.RaidAI
         public List<RaidUnit> roots = new List<RaidUnit>();
 
         public IEnumerable<RaidUnit> AllUnits => roots.SelectMany(r => r.SelfAndDescendants);
+        // The same units as a list, built when the tree is linked; ticked without allocation.
+        [Unsaved] private List<RaidUnit> units = new List<RaidUnit>();
+        public List<RaidUnit> Units => units;
+        // A fatal funnel appeared: review every squad on the next tick.
+        [Unsaved] public bool funnelReviewPending;
         public IEnumerable<RaidMember> AllMembers => AllUnits.SelectMany(u => u.members);
         public string GetUniqueLoadID() => "HD_RaidForce_" + id;
 
@@ -227,6 +255,7 @@ namespace Helodrace.RaidAI
         public void LinkTree()
         {
             foreach (RaidUnit root in roots) Link(root, null);
+            units = AllUnits.ToList();
         }
 
         private void Link(RaidUnit unit, RaidUnit parent)

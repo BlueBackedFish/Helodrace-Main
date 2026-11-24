@@ -30,25 +30,26 @@ namespace Helodrace.RaidAI
             foreach (RaidUnit child in unit.children) Describe(child, depth + 1, text);
         }
 
-        /// <summary>Soldier brain state of every member; not saved, so not part of <see cref="Describe(RaidForce)"/>.</summary>
-        public static string DescribeBrains(RaidForce force)
+        /// <summary>Contact state, orders and Duties of every member (live state, so not part of <see cref="Describe(RaidForce)"/>).</summary>
+        public static string DescribeOrders(RaidForce force)
         {
             int tick = GenTicks.TicksGame;
             var text = new StringBuilder();
-            text.Append($"Soldier brains of raid force #{force.id} at tick {tick}").Append('\n');
+            text.Append($"Orders of raid force #{force.id} at tick {tick}").Append(NewLine);
             foreach (RaidUnit unit in force.AllUnits)
             {
-                text.Append($"  {unit.def.LabelCap} {unit.number} contact={unit.contactState}").Append('\n');
+                text.Append($"  {unit.def.LabelCap} {unit.number} contact={unit.contactState} threat={unit.threatCell} due={unit.decisionDueTick} nearMisses={unit.nearMisses}").Append(NewLine);
                 foreach (RaidMember member in unit.members)
                 {
                     if (member.pawn == null) continue;
-                    string brain = !member.HasBrain ? "no brain"
-                        : $"{member.Brain.Current} contacts={member.Brain.Contacts.Count} underFire={member.Brain.UnderFire(tick)}";
-                    text.Append($"    - {member.Role.LabelCap}: {member.pawn.LabelShort} {brain} job={member.pawn.CurJobDef?.defName ?? "-"}").Append('\n');
+                    string order = member.order == RaidOrder.None ? "lord" : $"{member.order}@{member.orderFocus} r={member.orderRadius}{(member.funnelHold ? " funnel" : "")}";
+                    text.Append($"    - {member.Role.LabelCap}: {member.pawn.LabelShort} at {member.pawn.PositionHeld} order={order} duty={member.pawn.mindState?.duty?.def?.defName ?? "-"} job={member.pawn.CurJobDef?.defName ?? "-"}").Append(NewLine);
                 }
             }
             return text.ToString();
         }
+
+        private const char NewLine = (char)10;
 
         private static bool Ready()
         {
@@ -101,13 +102,13 @@ namespace Helodrace.RaidAI
             Log.Message(Describe(member.unit.force));
         }
 
-        [DebugAction("Helodrace/Raid AI", "Log selected raider's soldier brains", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        public static void InspectBrains()
+        [DebugAction("Helodrace/Raid AI", "Log selected raider's squad orders", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void InspectOrders()
         {
             if (!Ready()) return;
             RaidMember member = GameComponent_RaidForces.Instance.MemberOf(Find.Selector.SingleSelectedThing as Pawn);
             if (member == null) { Messages.Message("Select one raid force member.", MessageTypeDefOf.RejectInput, false); return; }
-            Log.Message(DescribeBrains(member.unit.force));
+            Log.Message(DescribeOrders(member.unit.force));
         }
 
         [DebugAction("Helodrace/Raid AI", "Log all raid forces", allowedGameStates = AllowedGameStates.PlayingOnMap)]

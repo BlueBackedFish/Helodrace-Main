@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using HarmonyLib;
 using Helodrace;
-using Helodrace.ModernWar;
 using Helodrace.RaidAI;
 using RimWorld;
 using Verse;
@@ -15,23 +14,26 @@ namespace Helodrace.Tests.RaidAI;
 
 // Actual-game audit of the doctrine raid AI on RimWorld 1.7.
 // N1: complete-unit generation, billet gear, command succession and save/load.
-// N2: soldier brain and contact drill: squads fired on take cover and return fire,
-// members out of contact follow the Lord duty, save/load mid-contact leaves no stuck pawn.
+// N2R: squad tactics on top of vanilla autonomy: contact drill as Duty changes,
+// DangerMemory in the avoid grid, fatal funnels, and save/load mid-contact.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
-    private int phase, step, deadline, contactTick, loadTick, lowContactId, highContactId;
+    private int phase, step, deadline, loadTick, lowId, highId, corridorId, hitTick, orderTick, funnelTick, watchUntil;
     private string output, snapshot;
     private Map map;
     private RaidForce lowSquad, highSquad, lowPlatoon;
-    private Pawn expected, shooter;
+    private Pawn expected, shooter, roomShooter, lowHit, highHit;
+    private IntVec3 lowHitCell = IntVec3.Invalid, lowHitPos, highHitPos;
     private List<int> n1Ids = new List<int>();
-    // Grenadiers whose underbarrel launcher starts empty, and those seen loaded since.
-    private readonly List<Pawn> reloadWatch = new List<Pawn>();
-    private readonly HashSet<Pawn> reloaded = new HashSet<Pawn>();
+    // Corridor squad members that had not entered the funnel when it was marked.
+    private List<Pawn> outsideAtFunnel = new List<Pawn>();
+    private readonly HashSet<Pawn> enteredFunnel = new HashSet<Pawn>();
+    private int holdsReplaced, holdsStale;
+    private readonly HashSet<Pawn> corridorHit = new HashSet<Pawn>();
 
-    // The test shooter takes no damage, so the contact lasts across save/load.
-    internal static Pawn Invulnerable;
+    // Test shooters take no damage, so contact lasts across save/load.
+    internal static readonly HashSet<Pawn> Invulnerable = new HashSet<Pawn>();
     private static bool patched;
 
     public Checks(Game game) { }
@@ -41,13 +43,18 @@ public sealed class Checks : GameComponent
         Scribe_Values.Look(ref phase, "raidAIChecksPhase");
         Scribe_Values.Look(ref snapshot, "raidAIChecksSnapshot");
         Scribe_Collections.Look(ref n1Ids, "raidAIChecksN1", LookMode.Value);
-        Scribe_Values.Look(ref lowContactId, "raidAIChecksLowContact");
-        Scribe_Values.Look(ref highContactId, "raidAIChecksHighContact");
+        Scribe_Values.Look(ref lowId, "raidAIChecksLow");
+        Scribe_Values.Look(ref highId, "raidAIChecksHigh");
+        Scribe_Values.Look(ref corridorId, "raidAIChecksCorridor");
+        Scribe_Values.Look(ref lowHitCell, "raidAIChecksLowHitCell", IntVec3.Invalid);
         Scribe_References.Look(ref shooter, "raidAIChecksShooter");
+        Scribe_References.Look(ref roomShooter, "raidAIChecksRoomShooter");
+        Scribe_Collections.Look(ref outsideAtFunnel, "raidAIChecksOutside", LookMode.Reference);
         n1Ids ??= new List<int>();
+        outsideAtFunnel ??= new List<Pawn>();
     }
 
-    private static void PatchOnce()
+    internal static void PatchOnce()
     {
         if (patched) return;
         patched = true;
@@ -193,8 +200,8 @@ public sealed class Checks : GameComponent
     {
         int tick = GenTicks.TicksGame;
         if (tick > deadline) throw new InvalidOperationException($"Step {step} timed out:\n" + string.Join("\n", Registry.Forces.Select(RaidForceDebug.Describe))
-            + "\n" + string.Join("\n", Registry.Forces.Select(RaidForceDebug.DescribeBrains)));
-        if (step >= 10) { AdvanceBrain(tick); return; }
+            + "\n" + string.Join("\n", Registry.Forces.Select(RaidForceDebug.DescribeOrders)));
+        if (step >= 10) { AdvanceN2R(tick); return; }
         RaidUnit low1 = lowSquad.roots.Single(), high1 = highSquad.roots.Single(), plt = lowPlatoon.roots.Single();
         switch (step)
         {
@@ -237,19 +244,21 @@ public sealed class Checks : GameComponent
                     "1945 platoon: the platoon guide leads after leader and sergeant die; squads keep their own leaders");
                 Check(Registry.Forces.Count == 3, $"Forces whose pawns were all discarded are dropped (forces={Registry.Forces.Count})");
                 n1Ids = Registry.Forces.Select(f => f.id).ToList();
-                SetupBrain();
+                SetupContact();
                 return;
         }
     }
 
-    // ---- N2: soldier brain and contact drill ----
+    // ---- N2R: squad tactics on top of vanilla autonomy ----
 
-    private const int ArenaShooterX = 30, CoverX = 48, LowZ = 48, HighZ = 72;
+    private const int ShooterX = 30, LowZ = 48, HighZ = 72;
+    // Corridor fixture: a 1-wide corridor east into a closed room with a shooter.
+    private const int CorridorX0 = 150, CorridorX1 = 162, CorridorZ = 205, RoomX1 = 172;
     private RaidForce Force(int id) => Registry.Forces.FirstOrDefault(f => f.id == id);
-    private static IEnumerable<RaidMember> Alive(RaidForce force) =>
+    private static IEnumerable<RaidMember> Present(RaidForce force) =>
         force.AllMembers.Where(m => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed);
-    private static bool InCover(Pawn p, IntVec3 from) => CoverUtility.CalculateOverallBlockChance(p.Position, from, p.Map) >= 0.3f;
-    private bool ReturnedFire(Pawn p) => p.mindState.lastAttackTargetTick >= contactTick && p.mindState.lastAttackedTarget.Thing == shooter;
+    private static bool Ours(Pawn p) => RaidDuties.IsDoctrineDuty(p.mindState.duty?.def);
+    private MapComponent_RaidDanger Danger => MapComponent_RaidDanger.For(map);
 
     private void Clear(CellRect rect)
     {
@@ -263,113 +272,191 @@ public sealed class Checks : GameComponent
         }
     }
 
-    private List<Pawn> SpawnContactSquad(Faction faction, float points, int z, out RaidForce force)
+    private void Wall(int x, int z)
+    {
+        Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog);
+        GenSpawn.Spawn(wall, new IntVec3(x, 0, z), map);
+    }
+
+    private Pawn Shooter(IntVec3 at)
+    {
+        Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: true));
+        Body(p);
+        p.equipment.DestroyAllEquipment();
+        p.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Gun_AssaultRifle")));
+        GenSpawn.Spawn(p, at, map);
+        p.drafter.Drafted = true;
+        Invulnerable.Add(p);
+        return p;
+    }
+
+    private List<Pawn> SpawnSquad(Faction faction, float points, int x, int z, IntVec3 lordPoint, float defendRadius, out RaidForce force)
     {
         List<Pawn> pawns = Generate(faction, points, out force);
-        // Two ranks three to four cells behind a sandbag line, facing the shooter's side.
         for (int i = 0; i < pawns.Count; i++)
         {
             Body(pawns[i]);
-            GenSpawn.Spawn(pawns[i], new IntVec3(51 + i % 2, 0, z - 3 + i / 2), map);
+            GenSpawn.Spawn(pawns[i], new IntVec3(x + i % 2, 0, z - 3 + i / 2), map);
         }
-        ThingDef sandbags = ThingDefOf.Sandbags;
-        for (int dz = -8; dz <= 8; dz++)
-            GenSpawn.Spawn(ThingMaker.MakeThing(sandbags, GenStuff.DefaultStuffFor(sandbags)), new IntVec3(CoverX, 0, z + dz), map);
-        LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(new IntVec3(52, 0, z), 3f, null, false, false), map, pawns);
+        LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(lordPoint, 3f, defendRadius, false, false), map, pawns);
         return pawns;
     }
 
-    private void SetupBrain()
+    private void SetupContact()
     {
         PatchOnce();
-        // The soldier brain is the Humanlike tree's one node above the Lord's high-priority duty.
-        List<ThinkNode> root = DefDatabase<ThinkTreeDef>.GetNamed("Humanlike").thinkRoot.subNodes;
-        int node = root.FindIndex(n => n is JobGiver_DoctrineSoldier);
-        int lord = root.FindIndex(n => n is ThinkNode_JoinVoluntarilyJoinableLord);
-        Check(node >= 0 && node + 1 == lord && root.Count(n => n is JobGiver_DoctrineSoldier) == 1,
-            $"One soldier brain node sits right above the Lord duty in the Humanlike tree (node={node} lord={lord})");
-        Check(root.FindIndex(n => n is ThinkNode_QueuedJob) < node && root.FindIndex(n => n is ThinkNode_Subtree s && Traverse.Create(s).Field("treeDef").GetValue<ThinkTreeDef>()?.defName == "MentalStateCritical") < node,
-            "Mental states and queued (player-forced) jobs stay above the soldier brain");
-
-        Clear(CellRect.FromLimits(ArenaShooterX - 5, LowZ - 15, 60, HighZ + 15));
+        Check(DefDatabase<ThinkTreeDef>.GetNamed("Humanlike").thinkRoot.subNodes.All(n => n.GetType().Namespace != "Helodrace.RaidAI"),
+            "No doctrine node in the Humanlike tree: pawns choose jobs with vanilla nodes only");
+        Clear(CellRect.FromLimits(ShooterX - 5, LowZ - 15, 70, HighZ + 15));
         Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
         Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
-        SpawnContactSquad(low, 1500, LowZ, out RaidForce lowForce);
-        SpawnContactSquad(high, 2000, HighZ, out RaidForce highForce);
-        lowContactId = lowForce.id; highContactId = highForce.id;
-        foreach (RaidMember m in Alive(highForce))
-        {
-            CompModularUnderbarrelLauncher launcher = ModularUnderbarrelLauncherUtility.Installed(m.pawn.equipment?.Primary);
-            if (launcher != null && !launcher.Loaded && launcher.HasAmmo(m.pawn)) reloadWatch.Add(m.pawn);
-        }
-        Write($"N2 contact squads: 1945 force #{lowContactId}, modern force #{highContactId}");
-        step = 10; deadline = GenTicks.TicksGame + 400; contactTick = GenTicks.TicksGame + 150;
+        // Both squads walk west toward the shooter's side under a vanilla defend-point Lord.
+        SpawnSquad(low, 1500, 60, LowZ, new IntVec3(42, 0, LowZ), 28f, out RaidForce lowForce);
+        SpawnSquad(high, 2000, 60, HighZ, new IntVec3(42, 0, HighZ), 28f, out RaidForce highForce);
+        lowId = lowForce.id; highId = highForce.id;
+        Write($"N2R contact squads: 1945 force #{lowId}, modern force #{highId}");
+        step = 10; deadline = GenTicks.TicksGame + 400; hitTick = GenTicks.TicksGame + 150;
     }
 
-    private void AdvanceBrain(int tick)
+    private void AdvanceN2R(int tick)
     {
-        RaidForce lowForce = Force(lowContactId), highForce = Force(highContactId);
+        RaidForce lowForce = Force(lowId), highForce = Force(highId);
         switch (step)
         {
             case 10:
             {
-                // Empty underbarrel launchers are reloaded through the brain's own Job node.
-                foreach (Pawn p in reloadWatch)
-                    if (ModularUnderbarrelLauncherUtility.Installed(p.equipment?.Primary)?.Loaded == true) reloaded.Add(p);
-                // Out of contact the brain gives nothing and the Lord's duty runs.
-                if (tick < contactTick) return;
-                Check(reloadWatch.Count > 0 && reloaded.Count == reloadWatch.Count,
-                    $"Modern grenadiers' empty underbarrel launchers are reloaded through the soldier brain ({reloaded.Count}/{reloadWatch.Count})");
+                if (tick < hitTick) return;
                 foreach (RaidForce force in new[] { lowForce, highForce })
                 {
-                    var members = Alive(force).ToList();
-                    Check(members.Count == 12 && members.All(m => m.HasBrain && m.Brain.LastDecisionTick > 0
-                            && m.Brain.Current.kind == SoldierActionKind.FollowDuty && !SoldierBrainDriver.FromBrain(m.pawn.CurJob)
-                            && m.pawn.mindState.duty != null && m.pawn.CurJob != null)
-                        && force.AllUnits.All(u => u.contactState == UnitContactState.None),
-                        $"{force.doctrine.defName}: out of contact, all 12 brains choose the Lord duty and run its jobs");
+                    var members = Present(force).ToList();
+                    Check(members.Count == 12 && members.All(m => m.order == RaidOrder.None && !Ours(m.pawn) && m.pawn.mindState.duty != null
+                            && m.pawn.TryGetAvoidGrid(out AvoidGrid _)),
+                        $"{force.doctrine.defName}: out of contact all 12 follow the Lord's vanilla duty, and the Lord uses the avoid grid");
                 }
-                // A player rifleman 21 cells west opens fire on both squads.
-                shooter = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: true));
-                Body(shooter);
-                shooter.equipment.DestroyAllEquipment();
-                shooter.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Gun_AssaultRifle")));
-                GenSpawn.Spawn(shooter, new IntVec3(ArenaShooterX, 0, (LowZ + HighZ) / 2), map);
-                shooter.drafter.Drafted = true;
-                Invulnerable = shooter;
-                contactTick = tick;
-                // One hit on each squad so the fired-on event path runs whatever the shooter's aim does.
-                foreach (RaidForce force in new[] { lowForce, highForce })
-                    Alive(force).First(m => m.Role.defName == "HD_RaidRole_Rifleman" || m.Role.defName == "HD_RaidRole_AutomaticRifleman")
-                        .pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 1f, 0f, -1f, shooter));
-                step = 11; deadline = tick + 1500; return;
+                shooter = Shooter(new IntVec3(ShooterX, 0, (LowZ + HighZ) / 2));
+                hitTick = tick;
+                lowHit = Present(lowForce).First(m => m.Role.defName == "HD_RaidRole_Rifleman").pawn;
+                highHit = Present(highForce).First(m => m.Role.defName == "HD_RaidRole_AutomaticRifleman").pawn;
+                lowHitCell = lowHit.Position; lowHitPos = lowHit.Position; highHitPos = highHit.Position;
+                foreach (Pawn p in new[] { lowHit, highHit })
+                    p.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 4f, 0f, -1f, shooter));
+                step = 11; deadline = tick + 200; return;
             }
             case 11:
             {
-                // Contact drill: cover first, then return fire from there.
-                foreach (RaidForce force in new[] { lowForce, highForce })
+                // Before the modern team leader's 45-tick delay: nobody stopped the hit pawns.
+                if (tick < hitTick + 30) return;
+                foreach (Pawn p in new[] { lowHit, highHit })
                 {
-                    var members = Alive(force).ToList();
-                    if (members.Count(m => InCover(m.pawn, shooter.Position)) < Math.Min(6, members.Count / 2)
-                        || members.Count(m => ReturnedFire(m.pawn)) < 4) return;
+                    RaidMember m = Registry.MemberOf(p);
+                    // Vanilla itself may re-pick a fight Job on damage; it must come from a vanilla node, not this mod.
+                    Check(m.order == RaidOrder.None && !Ours(p) && p.CurJob != null && p.CurJob.jobGiver?.GetType().Namespace != "Helodrace.RaidAI",
+                        $"{p.LabelShort} hit at tick {hitTick}: no forced stop, still on the Lord's vanilla duty ({p.mindState.duty?.def.defName}/{p.CurJobDef?.defName} from {p.CurJob.jobGiver?.GetType().Name})");
                 }
-                foreach (RaidForce force in new[] { lowForce, highForce })
+                Check(map.avoidGrid[lowHitCell] > 0, $"The hit cell is painted into the vanilla avoid grid ({map.avoidGrid[lowHitCell]})");
+                step = 12; deadline = tick + 400; orderTick = -1; return;
+            }
+            case 12:
+            {
+                // Modern: the hit team's leader turns it into a fire base after 45 ticks, other teams move to a flank.
+                RaidUnit team = Registry.MemberOf(highHit).unit;
+                var hitTeam = team.members.Where(m => m.pawn != null && !m.pawn.Dead && !m.pawn.Downed).ToList();
+                if (!hitTeam.All(m => m.order == RaidOrder.Support)) return;
+                int delay = hitTeam.Min(m => m.orderTick) - hitTick;
+                Check(delay >= 45 && delay < 120 && hitTeam.All(m => m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidSupport),
+                    $"Modern hit team: its leader changes the team to HD_RaidSupport {delay} ticks after the hit");
+                var flank = team.parent.children.Where(t => t != team).SelectMany(t => t.members).Where(m => m.pawn != null && m.pawn.Spawned && !m.pawn.Downed).ToList();
+                Check(flank.Count > 0 && flank.Any(m => m.order == RaidOrder.Move && m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidMove)
+                        || flank.Any(m => m.unit.InContact(tick)),
+                    "Modern teams not in contact move to a flank (HD_RaidMove): " + string.Join(",", flank.Select(m => m.order).Distinct()));
+                Check(Registry.MemberOf(lowHit).order == RaidOrder.None, "The 1945 squad is still waiting for its slower squad leader");
+                step = 13; deadline = tick + 300; return;
+            }
+            case 13:
+            {
+                // 1945: after the squad leader's 120-tick delay the whole squad holds around its position.
+                var members = Present(lowForce).ToList();
+                if (!members.Any(m => m.order == RaidOrder.Hold)) return;
+                orderTick = members.Where(m => m.order == RaidOrder.Hold).Min(m => m.orderTick);
+                Check(orderTick - hitTick >= 120, $"1945 squad leader decides {orderTick - hitTick} ticks after the first hit");
+                Check(members.All(m => m.order == RaidOrder.Hold && m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidHold
+                        || m.order == RaidOrder.None && Danger.InFunnel(lowForce.faction, m.pawn.Position)),
+                    "1945 squad: every member outside a funnel gets HD_RaidHold where it stands");
+                // Move and wait Jobs were replaced at once; shooting Jobs keep running until they end.
+                var stale = members.Where(m => m.order == RaidOrder.Hold && m.pawn.CurJob != null && m.pawn.CurJob.startTick < m.orderTick && RaidDuties.IsMoveOrWait(m.pawn, m.pawn.CurJob)
+                    && !m.pawn.CurJob.playerForced && m.pawn.CurJob.jobGiverThinkTree != m.pawn.thinker.ConstantThinkTree)
+                    .Select(m => $"{m.pawn.LabelShort}:{m.pawn.CurJobDef.defName} from {m.pawn.CurJob.jobGiver?.GetType().Name}/{m.pawn.CurJob.jobGiverThinkTree?.defName} at {m.pawn.CurJob.startTick}").ToList();
+                int evasion = members.Count(m => m.pawn.CurJob != null && m.pawn.CurJob.jobGiverThinkTree == m.pawn.thinker.ConstantThinkTree);
+                int kept = members.Count(m => m.order == RaidOrder.Hold && m.pawn.CurJob != null && m.pawn.CurJob.startTick < m.orderTick);
+                Check(stale.Count == 0, $"Duty change replaces move/wait Jobs at once ({members.Count - kept} replaced, {kept} fighting or evasion ({evasion}) Jobs kept, order tick {orderTick}); stale: " + string.Join(",", stale));
+                Check(lowForce.roots[0].contactState == UnitContactState.AwaitingOrders, "1945 contact drill state: awaiting the squad leader");
+                step = 14; deadline = tick + 300; return;
+            }
+            case 14:
+            {
+                // Not frozen: the hit pawns kept fighting or moving on their own.
+                if (tick < hitTick + 400) return;
+                foreach ((Pawn p, IntVec3 at) in new[] { (lowHit, lowHitPos), (highHit, highHitPos) })
+                    if (!p.Dead && !p.Downed)
+                        Check(p.mindState.lastAttackTargetTick >= hitTick || p.Position != at,
+                            $"{p.LabelShort} kept fighting or moving after the hit (attacked={p.mindState.lastAttackTargetTick >= hitTick} moved={p.Position != at})");
+                // Withdraw is the one order that applies immediately, also to fighting Jobs.
+                RaidUnit squad = highForce.roots[0];
+                int withdrawTick = tick;
+                RaidSquadBrain.OrderUnit(squad, RaidOrder.Withdraw, new IntVec3(68, 0, HighZ), 3f, tick);
+                var members = Present(highForce).ToList();
+                var late = members.Where(m => m.pawn.CurJob == null || m.pawn.CurJob.startTick < withdrawTick).Select(m => m.pawn.LabelShort).ToList();
+                Check(members.All(m => m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidWithdraw) && late.Count == 0,
+                    "Withdraw replaces every member's Job at once; late: " + string.Join(",", late));
+                Write(RaidForceDebug.DescribeOrders(lowForce) + RaidForceDebug.DescribeOrders(highForce));
+                SetupCorridor();
+                return;
+            }
+            case 15:
+            {
+                // Wait for the corridor funnel.
+                RaidForce corridor = Force(corridorId);
+                FatalFunnel funnel = Danger.Funnels.FirstOrDefault(f => f.faction == corridor.faction
+                    && f.cells.Contains(new IntVec3(CorridorX1 - 3, 0, CorridorZ)));
+                if (funnel == null)
                 {
-                    var members = Alive(force).ToList();
-                    int cover = members.Count(m => InCover(m.pawn, shooter.Position)), fired = members.Count(m => ReturnedFire(m.pawn));
-                    int brainJobs = members.Count(m => SoldierBrainDriver.FromBrain(m.pawn.CurJob));
-                    Check(brainJobs >= members.Count - 2 && members.All(m => m.Brain.Current.kind != SoldierActionKind.FollowDuty),
-                        $"{force.doctrine.defName}: in contact the soldier brain supplies the jobs ({brainJobs}/{members.Count})");
-                    Check(cover >= 6 && fired >= 4, $"{force.doctrine.defName}: fired-on squad takes cover ({cover}/{members.Count}) and returns fire ({fired}/{members.Count}) by tick +{tick - contactTick}");
+                    // Deterministic fire down the corridor: the first two members to enter its
+                    // line of fire are hit, as the room shooter's aim is random.
+                    foreach (RaidMember m in Present(corridor).Where(m => m.pawn.Position.z == CorridorZ
+                        && m.pawn.Position.x >= CorridorX0 + 3 && m.pawn.Position.x <= CorridorX1 && !corridorHit.Contains(m.pawn)).Take(2 - corridorHit.Count))
+                    {
+                        corridorHit.Add(m.pawn);
+                        m.pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 6f, 0f, -1f, roomShooter));
+                    }
+                    // Trace for the evidence file: where the column is and what danger it has met.
+                    if (tick % 120 == 0)
+                        Write($"tick {tick}: marks near corridor={Danger.Marks.Count(m => m.faction == corridor.faction && m.cell.x >= CorridorX0 - 10 && m.kind != DangerKind.FireLine)} funnels={Danger.Funnels.Count} near: {string.Join(";", Danger.Funnels.Where(f => f.cells.Any(c => c.x >= CorridorX0 - 10)).Select(f => f.faction.Name + "/" + f.cells.Count + "/" + f.cells.First() + "-" + f.cells.Last()))} marks: {string.Join(";", Danger.Marks.Where(m => m.cell.x >= CorridorX0 - 10 && m.kind != DangerKind.FireLine).Select(m => m.kind + "@" + m.cell.x + "," + m.cell.z + "#" + m.victimId))} "
+                            + string.Join(" ", Present(corridor).Select(m => $"{m.pawn.Position.x},{m.pawn.Position.z}:{m.order}{(m.funnelHold ? "F" : "")}:{m.pawn.CurJobDef?.defName}")));
+                    return;
                 }
-                Check(lowForce.roots[0].contactState == UnitContactState.AwaitingOrders,
-                    "1945 squad holds after the first reaction, awaiting the squad leader's orders");
-                var teams = highForce.roots[0].children;
-                Check(teams.Any(t => t.contactState == UnitContactState.LeaderDecides)
-                    && highForce.AllUnits.All(u => u.contactState != UnitContactState.AwaitingOrders),
-                    "Modern fireteams in contact hand the next move to their team leaders: " + string.Join(",", teams.Select(t => t.contactState)));
-                Write(RaidForceDebug.DescribeBrains(lowForce) + RaidForceDebug.DescribeBrains(highForce));
-                // Save mid-contact.
+                funnelTick = tick;
+                HashSet<IntVec3> cells = Danger.FunnelCells(corridor.faction);
+                outsideAtFunnel = Present(corridor).Where(m => !cells.Contains(m.pawn.Position) && m.pawn.Position.x < CorridorX0).Select(m => m.pawn).ToList();
+                Write($"Funnel marked at tick {tick}: {funnel.cells.Count} cells, {outsideAtFunnel.Count} members outside");
+                Check(outsideAtFunnel.Count >= 3, $"Most of the corridor squad was still outside when the funnel was marked ({outsideAtFunnel.Count})");
+                step = 16; deadline = tick + 1100; watchUntil = tick + 900; return;
+            }
+            case 16:
+            {
+                // The second and later members do not walk into the funnel one by one.
+                HashSet<IntVec3> cells = Danger.FunnelCells(Force(corridorId).faction);
+                foreach (Pawn p in outsideAtFunnel)
+                    if (p.Spawned && cells.Contains(p.Position)) enteredFunnel.Add(p);
+                if (tick < watchUntil) return;
+                Check(enteredFunnel.Count <= 1, $"After the funnel was marked, {enteredFunnel.Count} of {outsideAtFunnel.Count} outside members entered it within 900 ticks");
+                var outsideNow = outsideAtFunnel.Where(p => p.Spawned && !p.Downed).Select(p => Registry.MemberOf(p)).ToList();
+                Check(outsideNow.All(m => m.order != RaidOrder.None),
+                    "Outside members are under their leaders' orders, none on the bare Lord duty: " + string.Join(",", outsideNow.Select(m => m.order + (m.funnelHold ? "F" : ""))));
+                Check(Present(Force(corridorId)).All(m => !Danger.IsChoke(m.pawn.Position) || m.order == RaidOrder.None),
+                    "No order keeps anyone standing in the corridor");
+                IntVec3 corridorCell = new IntVec3(CorridorX1 - 3, 0, CorridorZ);
+                Check(map.avoidGrid[corridorCell] >= 200, $"The funnel is painted very high in the avoid grid ({map.avoidGrid[corridorCell]})");
+                Write(RaidForceDebug.DescribeOrders(Force(corridorId)));
                 snapshot = string.Join("\n", n1Ids.Select(Force).Where(f => f != null).Select(RaidForceDebug.Describe));
                 Write("Snapshot before save:\n" + snapshot);
                 phase = 1; GameDataSaveLoader.SaveGame("HelodRaidAIChecks");
@@ -377,43 +464,96 @@ public sealed class Checks : GameComponent
             }
             case 20:
             {
-                if (tick < loadTick + 300) return;
-                foreach (RaidForce force in new[] { lowForce, highForce })
-                {
-                    var members = Alive(force).ToList();
-                    // A continued Wait_Combat keeps its pre-load start tick in vanilla, so "stuck"
-                    // means a job that disagrees with the rebuilt brain's latest decision.
-                    var stale = members.Where(m => m.pawn.CurJob == null || !m.HasBrain || m.Brain.LastDecisionTick < loadTick
-                        || SoldierBrainDriver.CanCommand(m.pawn) && (m.Brain.Current.kind == SoldierActionKind.FollowDuty
-                            ? SoldierBrainDriver.FromBrain(m.pawn.CurJob)
-                            : !SoldierBrainDriver.FromBrain(m.pawn.CurJob) || !m.Brain.JobMatches(m.pawn.CurJob)))
-                        .Select(m => $"{m.pawn.LabelShort}({m.Brain.Current}/{m.pawn.CurJobDef?.defName})").ToList();
-                    Check(members.Count > 0 && stale.Count == 0, $"{force.doctrine.defName}: after load every member has a rebuilt brain and runs the job it chose; stuck: " + string.Join(",", stale));
-                    int fired = members.Count(m => m.pawn.mindState.lastAttackTargetTick >= loadTick);
-                    Check(fired >= 3, $"{force.doctrine.defName}: members fire again after the load ({fired}/{members.Count})");
-                    Check(force.AllUnits.Any(u => u.InContact(tick)) && members.Count(m => m.Brain.Contacts.Count > 0) >= members.Count / 2,
-                        $"{force.doctrine.defName}: the contact is rebuilt from sight after load");
-                }
-                Write(RaidForceDebug.DescribeBrains(lowForce) + RaidForceDebug.DescribeBrains(highForce));
-                // The enemy leaves; once the contact is forgotten the Lord's duty takes over again.
-                Invulnerable = null;
-                shooter.Destroy(DestroyMode.Vanish);
-                contactTick = tick;
-                step = 21; deadline = tick + SoldierBrain.ContactMemoryTicks + 900; return;
+                if (tick < loadTick + 60) return;
+                RaidForce corridor = Force(corridorId);
+                IntVec3 corridorCell = new IntVec3(CorridorX1 - 3, 0, CorridorZ);
+                Check(map.avoidGrid[corridorCell] >= 150 && map.avoidGrid[lowHitCell] > 0 && Danger.Funnels.Count > 0,
+                    $"Danger memory and the funnel survive save/load and are painted again ({map.avoidGrid[corridorCell]}, {map.avoidGrid[lowHitCell]})");
+                var held = outsideAtFunnel.Where(p => p.Spawned && !p.Downed).Select(p => Registry.MemberOf(p)).ToList();
+                Check(held.Count > 0 && held.All(m => m.order != RaidOrder.None && m.pawn.mindState.duty?.def == RaidDuties.DefOf(m.order)),
+                    "Orders and their Duties survive the load: " + string.Join(",", held.Select(m => m.order + "/" + m.pawn.mindState.duty?.def.defName)));
+                enteredFunnel.Clear();
+                step = 21; deadline = tick + 800; watchUntil = tick + 600; return;
             }
             case 21:
             {
-                foreach (RaidForce force in new[] { lowForce, highForce })
-                    if (force.AllUnits.Any(u => u.contactState != UnitContactState.None)
-                        || Alive(force).Any(m => m.Brain.Current.kind != SoldierActionKind.FollowDuty || SoldierBrainDriver.FromBrain(m.pawn.CurJob)))
-                        return;
-                foreach (RaidForce force in new[] { lowForce, highForce })
-                    Check(Alive(force).All(m => m.pawn.mindState.duty != null && m.pawn.CurJob != null),
-                        $"{force.doctrine.defName}: after the contact is forgotten (tick +{tick - contactTick}) every member is back on the Lord duty");
+                HashSet<IntVec3> cells = Danger.FunnelCells(Force(corridorId).faction);
+                foreach (Pawn p in outsideAtFunnel)
+                    if (p.Spawned && cells.Contains(p.Position)) enteredFunnel.Add(p);
+                if (tick < watchUntil) return;
+                Check(enteredFunnel.Count <= 1, $"After the load, {enteredFunnel.Count} outside members entered the funnel within 600 ticks");
+                // The shooters leave; the modern squad's contact ends and its Lord duty runs again.
+                foreach (Pawn p in new[] { shooter, roomShooter }) { Invulnerable.Remove(p); if (!p.Destroyed) p.Destroy(DestroyMode.Vanish); }
+                RaidSquadBrain.OrderUnit(highForce.roots[0], RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                step = 22; deadline = tick + RaidUnit.ContactMemoryTicks + RaidSquadBrain.ReviewIntervalTicks * 3; return;
+            }
+            case 22:
+            {
+                var modern = Present(highForce).ToList();
+                if (highForce.AllUnits.Any(u => u.contactState != UnitContactState.None) || modern.Any(m => m.order != RaidOrder.None || Ours(m.pawn))) return;
+                Check(modern.All(m => m.pawn.mindState.duty != null && m.pawn.CurJob != null),
+                    "Modern squad: after the contact is over every member is back on the Lord's duty");
+                // The corridor squad's contact ends too; its Lord would send it into the same corridor again.
+                enteredFunnel.Clear();
+                step = 23; deadline = tick + RaidUnit.ContactMemoryTicks + 1500; watchUntil = -1;
+                return;
+            }
+            case 23:
+            {
+                RaidForce corridor = Force(corridorId);
+                HashSet<IntVec3> cells = Danger.FunnelCells(corridor.faction);
+                var outside = Present(corridor).Where(m => !cells.Contains(m.pawn.Position)).ToList();
+                // A funnel hold is a Duty change: a walking member's Job is replaced on the same tick.
+                foreach (RaidMember m in outside.Where(m => m.funnelHold && m.orderTick == tick))
+                {
+                    if (m.pawn.CurJob != null && m.pawn.CurJob.startTick == tick) holdsReplaced++;
+                    else if (m.pawn.CurJob != null && RaidDuties.IsMoveOrWait(m.pawn, m.pawn.CurJob)) holdsStale++;
+                }
+                if (watchUntil < 0)
+                {
+                    if (corridor.AllUnits.Any(u => u.contactState != UnitContactState.None)) return;
+                    outsideAtFunnel = outside.Select(m => m.pawn).ToList();
+                    watchUntil = tick + 900;
+                    Write($"Corridor squad contact over at tick {tick}; {outsideAtFunnel.Count} members outside the funnel");
+                    return;
+                }
+                foreach (Pawn p in outsideAtFunnel)
+                    if (p.Spawned && cells.Contains(p.Position)) enteredFunnel.Add(p);
+                if (tick < watchUntil) return;
+                Write(RaidForceDebug.DescribeOrders(corridor));
+                Check(enteredFunnel.Count <= 1, $"With the contact over and the funnel remembered, {enteredFunnel.Count} of {outsideAtFunnel.Count} members walked back into it in 900 ticks");
+                int holds = outside.Count(m => m.funnelHold);
+                Check(holds > 0 && outside.All(m => m.order == RaidOrder.None || m.funnelHold),
+                    $"Members whose path runs through the funnel are held outside it with no detour ({holds} funnel holds)");
+                Check(holdsReplaced > 0 && holdsStale == 0, $"Funnel holds replace walking Jobs on the tick they are given ({holdsReplaced} replaced, {holdsStale} stale)");
                 Finish();
                 return;
             }
         }
+    }
+
+    private void SetupCorridor()
+    {
+        // A 1-wide corridor running east into a closed 9x9 room; the only way in.
+        Clear(CellRect.FromLimits(CorridorX0 - 50, CorridorZ - 10, RoomX1 + 3, CorridorZ + 10));
+        for (int x = CorridorX0; x <= CorridorX1; x++) { Wall(x, CorridorZ - 1); Wall(x, CorridorZ + 1); }
+        for (int z = CorridorZ - 5; z <= CorridorZ + 5; z++) { if (z != CorridorZ) Wall(CorridorX1, z); Wall(RoomX1, z); }
+        for (int x = CorridorX1; x <= RoomX1; x++) { Wall(x, CorridorZ - 5); Wall(x, CorridorZ + 5); }
+        // The shooter looks straight down the corridor: the passage itself is the kill zone.
+        roomShooter = Shooter(new IntVec3(RoomX1 - 1, 0, CorridorZ));
+        // A modern squad: teams that are not hit keep walking unless the funnel logic stops them.
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        // A marching column: the head reaches the corridor while the tail is still 30 cells out.
+        List<Pawn> column = Generate(high, 2000, out RaidForce corridor);
+        for (int i = 0; i < column.Count; i++)
+        {
+            Body(column[i]);
+            GenSpawn.Spawn(column[i], new IntVec3(CorridorX0 - 6 - 3 * i, 0, CorridorZ + (i % 2 == 0 ? 1 : -1)), map);
+        }
+        LordMaker.MakeNewLord(high, new LordJob_DefendPoint(new IntVec3(RoomX1 - 4, 0, CorridorZ), 3f, 3f, false, false), map, column);
+        corridorId = corridor.id;
+        Write($"N2R corridor squad: modern force #{corridorId}");
+        step = 15; deadline = GenTicks.TicksGame + 3000;
     }
 
     private void AfterLoad()
@@ -436,28 +576,38 @@ public sealed class Checks : GameComponent
         RaidUnit squad = force.roots[0];
         Check(squad.state == CommandState.Acting && squad.children.All(c => c.parent == squad && c.force == force)
             && Registry.MemberOf(squad.leader)?.unit == squad, "Loaded tree links parents, force and the pawn index");
-
-        // N2: the contact goes on after the load; brains are not saved and must rebuild.
+        // N2R: contact and danger continue after the load.
         PatchOnce();
-        Invulnerable = shooter;
-        Check(shooter != null && shooter.Spawned && Force(lowContactId) != null && Force(highContactId) != null
-            && Force(lowContactId).roots[0].contactState == UnitContactState.AwaitingOrders,
-            "Contact squads, the shooter and the 1945 squad's drill state survive the load");
+        foreach (Pawn p in new[] { shooter, roomShooter }) if (p != null) Invulnerable.Add(p);
+        Check(shooter != null && shooter.Spawned && roomShooter != null && roomShooter.Spawned
+            && Force(lowId) != null && Force(highId) != null && Force(corridorId) != null && outsideAtFunnel.Count > 0,
+            "Contact squads, the corridor squad and the shooters survive the load");
         loadTick = GenTicks.TicksGame;
         step = 20; deadline = loadTick + 900;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
     }
 
-    private void Finish() { complete = true; Write("COMPLETE"); Waylith.EngineApplication.Instance.Quit(0); }
+    private void Finish()
+    {
+        Check(Patch_Checks_JobLoops.Count == 0, $"No job loops during the run ({Patch_Checks_JobLoops.Count} \"jobs in one tick\" errors since the patch was installed)");
+        complete = true; Write("COMPLETE"); Waylith.EngineApplication.Instance.Quit(0); }
     private void Fail(Exception e) { complete = true; Write("FAIL: " + e); Log.Error(e.ToString()); Waylith.EngineApplication.Instance.Quit(1); }
 }
 
-// Keeps the N2 test shooter unhurt so the contact lasts across save/load.
+// Counts vanilla's job-loop error ("started 10 jobs in one tick"); the checks require none.
+[HarmonyPatch(typeof(Log), nameof(Log.Error), typeof(string))]
+public static class Patch_Checks_JobLoops
+{
+    public static int Count;
+    public static void Prefix(string text) { if (text != null && text.Contains("jobs in one tick")) Count++; }
+}
+
+// Keeps the test shooters unhurt so contact lasts across save/load.
 [HarmonyPatch(typeof(Pawn), nameof(Pawn.PreApplyDamage))]
 public static class Patch_Checks_Invulnerable
 {
     public static void Postfix(Pawn __instance, ref bool absorbed)
     {
-        if (__instance == Checks.Invulnerable) absorbed = true;
+        if (Checks.Invulnerable.Contains(__instance)) absorbed = true;
     }
 }
