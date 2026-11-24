@@ -16,6 +16,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private float gasSetting = 1f;
         private GraphWeaponAssembly assembly;
         private GraphWeaponPerformance performance;
+        private int lastShotTick = -100000;
 
         public GraphWeaponFrameDef Frame => GraphWeaponFrameDef.For(parent.def);
         public IReadOnlyList<GraphWeaponPartDef> Parts => parts;
@@ -40,6 +41,23 @@ namespace Helodrace.ModernWar.ModularGraph
             parts = next ?? new List<GraphWeaponPartDef>();
             assembly = null;
             performance = null;
+            // A rifle lying on the map is printed into the section mesh; reprint its new parts.
+            if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
+        }
+
+        public override void Notify_UsedWeapon(Pawn pawn)
+        {
+            base.Notify_UsedWeapon(pawn);
+            lastShotTick = Find.TickManager.TicksGame;
+        }
+
+        /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>
+        public GraphWeaponPose CurrentPose()
+        {
+            GraphWeaponPerformance stats = Performance;
+            if (stats == null || !stats.HasGas || stats.RoundsPerMinute <= 0f) return GraphWeaponPose.Rest;
+            float cycleTicks = 3600f / stats.RoundsPerMinute;
+            return GraphWeaponPose.Cycle((Find.TickManager.TicksGame - lastShotTick) / cycleTicks);
         }
 
         public void ResetToFactory()

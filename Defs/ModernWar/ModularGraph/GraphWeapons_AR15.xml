@@ -8,7 +8,8 @@
     <smeltable>false</smeltable>
     <soundInteract>Interact_Rifle</soundInteract>
     <graphicData>
-      <graphicClass>Graphic_Single</graphicClass>
+      <!-- The texPath image is the item icon; on the map the rifle is drawn from its parts. -->
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <weaponClasses>

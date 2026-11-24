@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using Verse;
+using Color32 = Waylith.Math.Color32;
+using Vector2 = System.Numerics.Vector2;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    /// <summary>
+    /// Builds the map outline of a graph rifle in game, replacing hand-made _Outline files: the
+    /// alpha of every installed layer is merged at map resolution, grown by a distance
+    /// transform, and stored as one black silhouette drawn under the part layers. One texture
+    /// is cached per part combination.
+    /// </summary>
+    public static class GraphWeaponOutline
+    {
+        /// <summary>Outline texture pixels per source canvas pixel (1024 px per map cell).</summary>
+        public const float Scale = GraphWeaponWorldRenderer.CellsPerPixel * 1024f;
+        /// <summary>Outline width in outline pixels, matching the hand-made outlines (16 px on 1024).</summary>
+        public const float Radius = 16f;
+        private const int Padding = 20;
+
+        public sealed class Silhouette
+        {
+            public Material material;
+            /// <summary>Centre of the silhouette on the source canvas.</summary>
+            public Vector2 center;
+            /// <summary>Size in map cells.</summary>
+            public Vector2 sizeCells;
+        }
+
+        private static readonly Dictionary<string, Silhouette> cache = new Dictionary<string, Silhouette>();
+        private static readonly Dictionary<string, byte[]> alphaCache = new Dictionary<string, byte[]>();
+
+        public static Silhouette For(GraphWeaponAssembly assembly)
+        {
+            var key = new StringBuilder();
+            foreach (GraphPartNode node in assembly.Supported) key.Append(node.def.defName).Append('|');
+            string signature = key.ToString();
+            Silhouette result;
+            if (!cache.TryGetValue(signature, out result))
+            {
+                result = Build(assembly);
+                cache[signature] = result;
+            }
+            return result;
+        }
+
+        private static Silhouette Build(GraphWeaponAssembly assembly)
+        {
+            Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
+            foreach (GraphPartNode node in assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                {
+                    min = Vector2.Min(min, layer.offset.Value + node.shift);
+                    max = Vector2.Max(max, layer.offset.Value + node.shift + layer.size.Value);
+                }
+            if (min.X > max.X) return null;
+            int width = (int)MathF.Ceiling((max.X - min.X) * Scale) + Padding * 2;
+            int height = (int)MathF.Ceiling((max.Y - min.Y) * Scale) + Padding * 2;
+            var mask = new byte[width * height];
+            foreach (GraphPartNode node in assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                {
+                    int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
+                    int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
+                    byte[] alpha = LayerAlpha(layer.texPath, w, h);
+                    if (alpha == null) continue;
+                    Vector2 corner = (layer.offset.Value + node.shift - min) * Scale;
+                    int x0 = (int)MathF.Round(corner.X) + Padding, y0 = (int)MathF.Round(corner.Y) + Padding;
+                    for (int y = 0; y < h; y++)
+                    {
+                        // Readback rows start at the bottom of the image; the mask's start at the top.
+                        int row = (y0 + y) * width, source = (h - 1 - y) * w;
+                        for (int x = 0; x < w; x++)
+                            if (alpha[source + x] > mask[row + x0 + x]) mask[row + x0 + x] = alpha[source + x];
+                    }
+                }
+
+            float[] distance = DistanceOutside(mask, width, height);
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    float d = distance[y * width + x];
+                    byte a = (byte)(Mathf.Clamp01(Radius + 0.5f - d) * 255f);
+                    // Texture rows go bottom-up.
+                    pixels[(height - 1 - y) * width + x] = new Color32(0, 0, 0, a);
+                }
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
+            {
+                name = "HDG_GraphOutline",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            var gamePixels = new UnityEngine.Color32[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++) gamePixels[i] = pixels[i].ToGame();
+            texture.SetPixels32(gamePixels);
+            texture.Apply(true, true);
+            return new Silhouette
+            {
+                material = MaterialPool.MatFrom(new MaterialRequest(texture, ShaderDatabase.Transparent)),
+                center = (min + max) * 0.5f,
+                sizeCells = new Vector2(width, height) / 1024f,
+            };
+        }
+
+        /// <summary>
+        /// Distance in pixels from each pixel to the nearest half-opaque mask pixel (two-pass
+        /// chamfer 3-4, exact enough for a 16 px outline).
+        /// </summary>
+        private static float[] DistanceOutside(byte[] mask, int width, int height)
+        {
+            const int Straight = 3, Diagonal = 4;
+            int infinity = (width + height) * Diagonal;
+            var d = new int[mask.Length];
+            for (int i = 0; i < mask.Length; i++) d[i] = mask[i] >= 128 ? 0 : infinity;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    int i = y * width + x, v = d[i];
+                    if (v == 0) continue;
+                    if (x > 0) v = Math.Min(v, d[i - 1] + Straight);
+                    if (y > 0)
+                    {
+                        v = Math.Min(v, d[i - width] + Straight);
+                        if (x > 0) v = Math.Min(v, d[i - width - 1] + Diagonal);
+                        if (x < width - 1) v = Math.Min(v, d[i - width + 1] + Diagonal);
+                    }
+                    d[i] = v;
+                }
+            for (int y = height - 1; y >= 0; y--)
+                for (int x = width - 1; x >= 0; x--)
+                {
+                    int i = y * width + x, v = d[i];
+                    if (v == 0) continue;
+                    if (x < width - 1) v = Math.Min(v, d[i + 1] + Straight);
+                    if (y < height - 1)
+                    {
+                        v = Math.Min(v, d[i + width] + Straight);
+                        if (x < width - 1) v = Math.Min(v, d[i + width + 1] + Diagonal);
+                        if (x > 0) v = Math.Min(v, d[i + width - 1] + Diagonal);
+                    }
+                    d[i] = v;
+                }
+            var result = new float[d.Length];
+            for (int i = 0; i < d.Length; i++) result[i] = d[i] / (float)Straight;
+            return result;
+        }
+
+        /// <summary>
+        /// Layer alpha resampled to <paramref name="width"/>×<paramref name="height"/>, rows bottom-up.
+        /// Game textures are not CPU-readable, so they are copied through a render texture.
+        /// </summary>
+        private static byte[] LayerAlpha(string texPath, int width, int height)
+        {
+            string key = texPath + "@" + width + "x" + height;
+            byte[] alpha;
+            if (alphaCache.TryGetValue(key, out alpha)) return alpha;
+            Texture2D texture = ContentFinder<Texture2D>.Get(texPath, false);
+            if (texture == null) return null;
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture temporary = null;
+            Texture2D copy = null;
+            try
+            {
+                temporary = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default);
+                Graphics.Blit(texture, temporary);
+                RenderTexture.active = temporary;
+                copy = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                copy.ReadPixels(new Waylith.Math.Rect(0f, 0f, width, height).ToGame(), 0, 0, false);
+                UnityEngine.Color32[] pixels = copy.GetPixels32();
+                alpha = new byte[pixels.Length];
+                for (int i = 0; i < pixels.Length; i++) alpha[i] = pixels[i].a;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                if (temporary != null) RenderTexture.ReleaseTemporary(temporary);
+                if (copy != null) UnityEngine.Object.Destroy(copy);
+            }
+            alphaCache[key] = alpha;
+            return alpha;
+        }
+    }
+}

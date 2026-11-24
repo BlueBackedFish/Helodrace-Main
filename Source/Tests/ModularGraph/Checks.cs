@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HarmonyLib;
 using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
@@ -144,6 +145,63 @@ public sealed class Checks : GameComponent
         Check(m16Comp.Performance.GasState == GraphGasState.OverGassed && m16Comp.Performance.RoundsPerMinute > 800f && m16Comp.Performance.RoundsPerStoppage < 100f,
             $"Gas at 160% over-gasses at {m16Comp.Performance.RoundsPerMinute:0} rpm, stoppage every {m16Comp.Performance.RoundsPerStoppage:0}");
         m16Comp.GasSetting = 1f;
+
+        // Map: rifles on the ground and held by drafted pawns, drawn from parts with a generated outline.
+        var drawInfo = Harmony.GetPatchInfo(AccessTools.Method(typeof(PawnRenderUtility), nameof(PawnRenderUtility.DrawEquipmentAiming)));
+        Check(drawInfo != null && drawInfo.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Patch_DrawEquipmentAiming_GraphModularWeapon)),
+            "Equipped drawing patch is installed");
+        Check(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon").graphicData.graphicClass == typeof(Graphic_GraphModularWeapon),
+            "Graph rifles use the part-layer ground graphic");
+        IntVec3 spot = map.Center;
+        foreach (IntVec3 c in CellRect.CenteredOn(spot, 6))
+        {
+            foreach (Thing t in c.GetThingList(map).ToList()) if (t.def.destroyable && t is not Pawn) t.Destroy();
+            map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete); map.roofGrid.SetRoof(c, null); map.fogGrid.Unfog(c);
+        }
+        string[] rifles = { "HDG_Gun_M4A1_GraphWeapon", "HDG_Gun_M16A1_GraphWeapon", "HDG_Gun_M16A2_GraphWeapon" };
+        var ground = new List<Thing>();
+        for (int i = 0; i < rifles.Length; i++)
+            ground.Add(GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>(rifles[i])), spot + new IntVec3(-2, 0, 2 - i * 2), map));
+        // Swap parts on a spawned rifle: its map mesh must be reprinted.
+        var groundComp = ground[0].TryGetComp<CompGraphModularWeapon>();
+        next = GraphWeaponAssembly.Install(groundComp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _);
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasTube_Rifle"), out _, out _);
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_A2"), out _, out _);
+        groundComp.SetParts(next);
+        var holders = new List<Pawn>();
+        foreach ((string rifle, Rot4 facing, int dz) in new[] { ("HDG_Gun_M4A1_GraphWeapon", Rot4.East, 1), ("HDG_Gun_M16A2_GraphWeapon", Rot4.West, -1) })
+        {
+            var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+                fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+            Pawn pawn = PawnGenerator.GeneratePawn(request);
+            pawn.equipment.DestroyAllEquipment();
+            pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>(rifle)));
+            GenSpawn.Spawn(pawn, spot + new IntVec3(1, 0, dz), map, facing);
+            pawn.drafter.Drafted = true;
+            // Aim along the facing so the rifle is drawn level and, facing west, mirrored.
+            pawn.stances.SetStance(new Stance_Warmup(100000, new LocalTargetInfo(pawn.Position + facing.FacingCell * 6), pawn.equipment.PrimaryEq.PrimaryVerb));
+            holders.Add(pawn);
+        }
+        GraphWeaponOutline.Silhouette silhouette = GraphWeaponOutline.For(holders[0].equipment.Primary.TryGetComp<CompGraphModularWeapon>().Assembly);
+        Check(silhouette?.material != null && silhouette.sizeCells.X > 0.75f && silhouette.sizeCells.X < 0.85f,
+            $"Outline silhouette is generated in game ({silhouette?.sizeCells.X:0.000} x {silhouette?.sizeCells.Y:0.000} cells)");
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 7f);
+        Find.Selector.ClearSelection();
+        yield return 90;
+        Shot("map-ground-and-held.png");
+        yield return 20;
+        Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 3.5f);
+        CompGraphModularWeapon heldComp = holders[0].equipment.Primary.TryGetComp<CompGraphModularWeapon>();
+        heldComp.Notify_UsedWeapon(holders[0]);
+        Find.TickManager.DoSingleTick();
+        Find.TickManager.DoSingleTick();
+        GraphWeaponPose pose = heldComp.CurrentPose();
+        Check(pose.carrierTravel > 0.5f, $"A shot cycles the held rifle's carrier ({pose.carrierTravel:0.00} of full travel two ticks later)");
+        yield return 30;
+        Shot("map-held-closeup.png");
+        yield return 20;
+        foreach (Pawn pawn in holders) pawn.Destroy();
+        foreach (Thing thing in ground) thing.Destroy();
 
         // Window: factory M4A1, mid-cycle in slow motion, and the swapped long-barrel carbine.
         Thing shown = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center, map);

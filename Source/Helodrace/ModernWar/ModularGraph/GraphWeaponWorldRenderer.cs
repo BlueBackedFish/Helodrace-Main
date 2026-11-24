@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Matrix4x4 = System.Numerics.Matrix4x4;
+using Quaternion = System.Numerics.Quaternion;
+using Vector2 = System.Numerics.Vector2;
+using Vector3 = System.Numerics.Vector3;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    /// <summary>
+    /// Draws graph-assembled rifles on the map from their part layers over one outline
+    /// silhouette generated in game (<see cref="GraphWeaponOutline"/>), so only the assembled
+    /// rifle's outer edge is outlined and moving parts still animate.
+    /// </summary>
+    public static class GraphWeaponWorldRenderer
+    {
+        /// <summary>World cells per source canvas pixel (item images are 0.4 of the canvas on a 1024 px cell).</summary>
+        public const float CellsPerPixel = 0.4f / 1024f;
+        private const float LayerAltitudeStep = 0.0006f;
+        private const float OutlineAltitude = -0.002f;
+
+        private static readonly Dictionary<string, Material> bodyMaterials = new Dictionary<string, Material>();
+        private static readonly Dictionary<GraphWeaponFrameDef, Vector2> referenceCenters = new Dictionary<GraphWeaponFrameDef, Vector2>();
+
+        private struct Placed
+        {
+            public GraphPartLayer layer;
+            public Vector2 center;
+            public float angle;
+        }
+
+        private static readonly List<Placed> placed = new List<Placed>();
+
+        /// <summary>
+        /// The rifle is drawn around the middle of its factory assembly, so a longer barrel
+        /// extends the rifle forward instead of shifting the grip.
+        /// </summary>
+        public static Vector2 ReferenceCenter(GraphWeaponFrameDef frame)
+        {
+            Vector2 center;
+            if (referenceCenters.TryGetValue(frame, out center)) return center;
+            GraphWeaponAssembly assembly = GraphWeaponAssembly.Solve(frame.defaultParts);
+            Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
+            foreach (GraphPartNode node in assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                {
+                    min = Vector2.Min(min, layer.offset.Value + node.shift);
+                    max = Vector2.Max(max, layer.offset.Value + node.shift + layer.size.Value);
+                }
+            center = assembly.nodes.Count == 0 ? Vector2.Zero : (min + max) * 0.5f;
+            referenceCenters[frame] = center;
+            return center;
+        }
+
+        /// <summary>Layer centres and rotations on the source canvas, sorted by draw order.</summary>
+        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose)
+        {
+            placed.Clear();
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                {
+                    Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
+                    float angle = 0f;
+                    switch (layer.motion)
+                    {
+                        case GraphPartMotion.BoltCarrier:
+                            center.X -= pose.carrierTravel * comp.Frame.carrierTravel;
+                            break;
+                        case GraphPartMotion.Trigger:
+                            angle = pose.triggerAngle;
+                            break;
+                        case GraphPartMotion.Hammer:
+                            angle = pose.hammerAngle;
+                            break;
+                    }
+                    if (angle != 0f && layer.pivot != null)
+                        center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
+                    placed.Add(new Placed { layer = layer, center = center, angle = angle });
+                }
+            placed.Sort((a, b) => a.layer.layer.CompareTo(b.layer.layer));
+            return placed;
+        }
+
+        /// <summary>Rotates a canvas point (y down) clockwise as seen on screen.</summary>
+        private static Vector2 RotateScreenClockwise(Vector2 point, Vector2 pivot, float degrees)
+        {
+            float radians = degrees * Mathf.Deg2Rad;
+            float cos = MathF.Cos(radians), sin = MathF.Sin(radians);
+            Vector2 d = point - pivot;
+            return pivot + new Vector2(d.X * cos - d.Y * sin, d.X * sin + d.Y * cos);
+        }
+
+        /// <summary>Canvas point to the rifle's local plane (x forward, y up), in cells.</summary>
+        private static Vector2 Local(Vector2 canvas, Vector2 reference, bool flipped)
+        {
+            Vector2 local = new Vector2(canvas.X - reference.X, reference.Y - canvas.Y) * CellsPerPixel;
+            if (flipped) local.X = -local.X;
+            return local;
+        }
+
+        private static Material Body(string texPath)
+        {
+            Material material;
+            if (!bodyMaterials.TryGetValue(texPath, out material))
+            {
+                material = MaterialPool.MatFrom(texPath, ShaderDatabase.Cutout);
+                bodyMaterials[texPath] = material;
+            }
+            return material;
+        }
+
+        // ---------------------------------------------------------------- map mesh (ground)
+
+        /// <summary>Prints a rifle lying on the ground into the map section mesh.</summary>
+        public static void Print(CompGraphModularWeapon comp, SectionLayer sectionLayer, Thing thing, float extraRotation)
+        {
+            Vector2 reference = ReferenceCenter(comp.Frame);
+            Vector3 origin = thing.TrueCenter().ToNative();
+            float stackScale = thing.MultipleItemsPerCellDrawn() ? 0.8f : 1f;
+            GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
+            if (outline != null)
+            {
+                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(outline.center, reference, false) * stackScale, extraRotation);
+                Printer_Plane.PrintPlane(sectionLayer, (origin + new Vector3(world.X, OutlineAltitude, world.Y)).ToGame(),
+                    (outline.sizeCells * stackScale).ToGame(), outline.material, extraRotation, false);
+            }
+            foreach (Placed item in Place(comp, GraphWeaponPose.Rest))
+            {
+                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(item.center, reference, false) * stackScale, extraRotation);
+                Vector3 center = origin + new Vector3(world.X, item.layer.layer * LayerAltitudeStep, world.Y);
+                Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.layer.size.Value * CellsPerPixel * stackScale).ToGame(),
+                    Body(item.layer.texPath), extraRotation + item.angle, false);
+            }
+        }
+
+        // ---------------------------------------------------------------- realtime (equipped)
+
+        /// <summary>Draws an equipped rifle following the vanilla aiming pose and recoil.</summary>
+        public static void DrawAiming(CompGraphModularWeapon comp, Thing equipment, Vector3 drawLoc, float aimAngle)
+        {
+            float angle = aimAngle - 90f;
+            bool flipped = false;
+            Mesh mesh = MeshPool.plane10;
+            if (aimAngle > 200f && aimAngle < 340f)
+            {
+                mesh = MeshPool.plane10Flip;
+                angle -= 180f;
+                angle -= equipment.def.equippedAngleOffset;
+                flipped = true;
+            }
+            else angle += equipment.def.equippedAngleOffset;
+
+            Vector3 recoilOffset;
+            float recoilAngle;
+            ModularWeaponRecoilUtility.Resolve(equipment, aimAngle, out recoilOffset, out recoilAngle);
+            Vector3 center = drawLoc + recoilOffset;
+            angle += flipped ? -recoilAngle : recoilAngle;
+            angle %= 360f;
+            Draw(comp, center, angle, flipped, mesh, comp.CurrentPose());
+        }
+
+        public static void Draw(CompGraphModularWeapon comp, Vector3 origin, float bodyAngle, bool flipped, Mesh mesh, GraphWeaponPose pose)
+        {
+            Vector2 reference = ReferenceCenter(comp.Frame);
+            GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
+            if (outline != null)
+                DrawPlane(mesh, outline.material, origin, Local(outline.center, reference, flipped), OutlineAltitude,
+                    outline.sizeCells, bodyAngle, bodyAngle);
+            foreach (Placed item in Place(comp, pose))
+                DrawPlane(mesh, Body(item.layer.texPath), origin, Local(item.center, reference, flipped),
+                    item.layer.layer * LayerAltitudeStep, item.layer.size.Value * CellsPerPixel,
+                    bodyAngle + (flipped ? -item.angle : item.angle), bodyAngle);
+        }
+
+        private static void DrawPlane(Mesh mesh, Material material, Vector3 origin, Vector2 local, float altitude,
+            Vector2 size, float yaw, float bodyAngle)
+        {
+            Vector2 world = ModularTransform2D.RotateForWorldYaw(local, bodyAngle);
+            Vector3 position = origin + new Vector3(world.X, altitude, world.Y);
+            Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw * Mathf.Deg2Rad);
+            Matrix4x4 matrix = SpatialMath.CreateTransform(position, rotation, new Vector3(size.X, 1f, size.Y));
+            Graphics.DrawMesh(mesh, matrix.ToGame(), material, 0);
+        }
+    }
+
+    /// <summary>Moving-part pose for map drawing.</summary>
+    public struct GraphWeaponPose
+    {
+        public float carrierTravel, triggerAngle, hammerAngle;
+
+        public static readonly GraphWeaponPose Rest = default;
+
+        /// <summary>Pose a given fraction through one firing cycle (0 = shot, 1 = back in battery).</summary>
+        public static GraphWeaponPose Cycle(float t)
+        {
+            if (t < 0f || t >= 1f) return Rest;
+            float back = Smooth((t - 0.06f) / 0.34f) * (1f - Smooth((t - 0.5f) / 0.4f));
+            float fall = Mathf.Clamp01(t / 0.06f) * (1f - Mathf.Clamp01((t - 0.18f) / 0.22f));
+            return new GraphWeaponPose
+            {
+                carrierTravel = back,
+                hammerAngle = 38f * fall,
+                triggerAngle = 14f * (1f - Mathf.Clamp01((t - 0.6f) / 0.3f)),
+            };
+        }
+
+        private static float Smooth(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+    }
+
+    /// <summary>Ground graphic for graph rifles; prints part layers with a generated outline.</summary>
+    public sealed class Graphic_GraphModularWeapon : Graphic_Single
+    {
+        public override void Print(SectionLayer layer, Thing thing, float extraRotation)
+        {
+            CompGraphModularWeapon comp = (thing as ThingWithComps)?.GetComp<CompGraphModularWeapon>();
+            if (comp?.Frame == null) base.Print(layer, thing, extraRotation);
+            else GraphWeaponWorldRenderer.Print(comp, layer, thing, extraRotation);
+        }
+
+        public override Graphic GetColoredVersion(Shader newShader, Color newColor, Color newColorTwo)
+            => GraphicDatabase.Get<Graphic_GraphModularWeapon>(path, newShader, drawSize, newColor, newColorTwo, data);
+    }
+
+    [HarmonyPatch(typeof(PawnRenderUtility), nameof(PawnRenderUtility.DrawEquipmentAiming))]
+    public static class Patch_DrawEquipmentAiming_GraphModularWeapon
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(Thing eq, UnityEngine.Vector3 drawLoc, float aimAngle)
+        {
+            CompGraphModularWeapon comp = (eq as ThingWithComps)?.GetComp<CompGraphModularWeapon>();
+            if (comp?.Frame == null) return true;
+            GraphWeaponWorldRenderer.DrawAiming(comp, eq, drawLoc.ToNative(), aimAngle);
+            return false;
+        }
+    }
+}
