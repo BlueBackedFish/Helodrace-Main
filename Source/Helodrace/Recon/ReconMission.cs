@@ -1,17 +1,20 @@
 using System.Collections.Generic;
 using System.Text;
+using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorld.QuestGen;
 using Helodrace.Tactics;
 using Verse;
 using Verse.AI.Group;
+using Verse.Grammar;
 
 namespace Helodrace.Recon
 {
     // Adds the observation mission to a site quest. Plain reconnaissance must
-    // stay undetected for the whole hold; reconnaissance in force must draw a
-    // response, observe for a minimum time and withdraw within a loss limit.
+    // stay undetected for the whole hold. Reconnaissance in force must draw a
+    // response, reach the post once and pull back without wrecking the camp.
+    // Each quest also says whether the player's aircraft and drones may be used.
     public sealed class QuestNode_HDRecon : QuestNode
     {
         public SlateRef<MapParent> site;
@@ -19,8 +22,9 @@ namespace Helodrace.Recon
         public SlateRef<float> holdHours;
         public SlateRef<int> zoneRadius;
         public SlateRef<int> withdrawDistance;
-        public SlateRef<int> maxCasualties;
-        public SlateRef<float> maxInjury;
+        public SlateRef<FloatRange> postDistance;
+        public SlateRef<float> maxCampDamage;
+        public SlateRef<float> aircraftAllowedChance;
         [NoTranslate] public SlateRef<string> inSignalEnable;
         [NoTranslate] public SlateRef<string> outSignalSuccess;
         [NoTranslate] public SlateRef<string> outSignalFail;
@@ -38,80 +42,124 @@ namespace Helodrace.Recon
                 holdTicks = (int)(holdHours.GetValue(slate) * GenDate.TicksPerHour),
                 zoneRadius = zoneRadius.GetValue(slate),
                 withdrawDistance = withdrawDistance.GetValue(slate),
-                maxCasualties = maxCasualties.GetValue(slate),
-                maxInjury = maxInjury.GetValue(slate),
+                postDistance = postDistance.GetValue(slate),
+                maxCampDamage = maxCampDamage.GetValue(slate),
+                aircraftAllowed = Rand.Chance(aircraftAllowedChance.GetValue(slate)),
                 inSignalEnable = QuestGenUtility.HardcodedSignalWithQuestID(inSignalEnable.GetValue(slate)),
                 outSignalSuccess = QuestGenUtility.HardcodedSignalWithQuestID(outSignalSuccess.GetValue(slate)),
                 outSignalFail = QuestGenUtility.HardcodedSignalWithQuestID(outSignalFail.GetValue(slate)),
                 siteDestroyedSignal = QuestGenUtility.HardcodedSignalWithQuestID("site.Destroyed"),
             };
-            if (part.holdTicks <= 0) part.holdTicks = (part.inForce ? 1 : 3) * GenDate.TicksPerHour;
+            if (part.holdTicks <= 0) part.holdTicks = 3 * GenDate.TicksPerHour;
             if (part.zoneRadius <= 0) part.zoneRadius = 5;
             if (part.withdrawDistance <= 0) part.withdrawDistance = 25;
+            if (part.postDistance.max <= 0f) part.postDistance = new FloatRange(50f, 60f);
+            if (part.maxCampDamage <= 0f) part.maxCampDamage = 400f;
             QuestGen.quest.AddPart(part);
+            QuestGen.AddQuestDescriptionRules(new List<Rule>
+            {
+                new Rule_String("aircraftRule", part.AircraftRuleText),
+            });
         }
     }
 
     public sealed class QuestPart_HDRecon : QuestPartActivable
     {
-        const int Interval = 60, ScanEvery = 4;
+        const int Interval = 60, ScanEvery = 4, SearchRadius = 10;
         const float Full = 100f, SightRange = 30f, HearingRange = 10f, SightGain = 30f, HearingGain = 8f, Decay = 2f;
 
         public MapParent site;
-        public bool inForce;
-        public int holdTicks, zoneRadius, withdrawDistance, maxCasualties;
-        public float maxInjury;
+        public bool inForce, aircraftAllowed;
+        public int holdTicks, zoneRadius, withdrawDistance;
+        public FloatRange postDistance;
+        public float maxCampDamage;
         public string outSignalSuccess, outSignalFail, siteDestroyedSignal;
 
         IntVec3 zoneCenter = IntVec3.Invalid;
         int heldTicks, lastCheckTick, scanCounter, responseTick = -1;
         float detection;
-        bool finished;
-        Dictionary<Pawn, float> injuryBaseline = new Dictionary<Pawn, float>();
-        HashSet<Pawn> casualties = new HashSet<Pawn>();
-        List<Pawn> baselineKeys; List<float> baselineValues;
+        bool arrived, visited, finished;
 
         // Transient sight buffers for the shared tactical line-of-sight test.
         readonly TacticalContactState sight = new TacticalContactState();
         readonly List<Pawn> players = new List<Pawn>(), observers = new List<Pawn>();
+        readonly List<FixedWingUav> aircraft = new List<FixedWingUav>();
 
         Map Map => site?.Map;
         bool Responded => responseTick >= 0;
         bool HoldComplete => heldTicks >= holdTicks;
+        public IntVec3 ZoneCenter => zoneCenter;
+        public bool Finished => finished;
+
+        public string AircraftRuleText =>
+            (aircraftAllowed ? "HD_Recon_AircraftAllowed" : "HD_Recon_AircraftForbidden").Translate().Resolve();
 
         protected override void Enable(SignalArgs receivedArgs)
         {
             base.Enable(receivedArgs);
-            Map map = Map;
-            if (map == null) return;
-            zoneCenter = FindZoneCenter(map);
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(zoneCenter, zoneRadius, true))
-                if (cell.InBounds(map)) map.fogGrid.Unfog(cell);
-            map.GetComponent<MapComponent_HDReconZone>()?.Set(zoneCenter, zoneRadius);
             lastCheckTick = Find.TickManager.TicksGame;
-            Find.LetterStack.ReceiveLetter("HD_Recon_ZoneLabel".Translate(),
-                (inForce ? "HD_Recon_ZoneTextInForce" : "HD_Recon_ZoneText").Translate(HoursText(holdTicks)),
-                LetterDefOf.NeutralEvent, new LookTargets(zoneCenter, map), null, quest);
         }
 
-        IntVec3 FindZoneCenter(Map map)
+        IntVec3 CampCenter(Map map)
         {
             IntVec3 camp = map.Center; int count = 0, x = 0, z = 0;
             if (site.Faction != null)
                 foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(site.Faction)) { x += pawn.Position.x; z += pawn.Position.z; count++; }
             if (count > 0) camp = new IntVec3(x / count, 0, z / count);
-            int margin = zoneRadius + 3;
-            bool Valid(IntVec3 c, float min, float max)
-            {
-                if (c.x < margin || c.z < margin || c.x >= map.Size.x - margin || c.z >= map.Size.z - margin) return false;
-                float distance = c.DistanceTo(camp);
-                return distance >= min && distance <= max && c.Standable(map) && !c.Roofed(map)
-                    && map.reachability.CanReachMapEdge(c, TraverseParms.For(TraverseMode.PassDoors));
-            }
-            if (CellFinder.TryFindRandomCell(map, c => Valid(c, 36f, 44f), out IntVec3 cell)) return cell;
-            if (CellFinder.TryFindRandomCell(map, c => Valid(c, 24f, 70f), out cell)) return cell;
-            if (CellFinder.TryFindRandomCell(map, c => Valid(c, 0f, 999f), out cell)) return cell;
             return camp;
+        }
+
+        bool ValidPost(Map map, IntVec3 c)
+        {
+            int margin = zoneRadius + 3;
+            return c.x >= margin && c.z >= margin && c.x < map.Size.x - margin && c.z < map.Size.z - margin
+                && c.Standable(map) && !c.Roofed(map)
+                && map.reachability.CanReachMapEdge(c, TraverseParms.For(TraverseMode.PassDoors));
+        }
+
+        // The post lies on the line from the camp toward where the team came in,
+        // postDistance from the camp, or short of the entry point if that is closer.
+        public IntVec3 FindZoneCenter(Map map, IntVec3 entry)
+        {
+            IntVec3 camp = CampCenter(map);
+            float dx = entry.x - camp.x, dz = entry.z - camp.z;
+            float length = (float)System.Math.Sqrt(dx * dx + dz * dz);
+            if (length < 1f) { float angle = Rand.Range(0f, 360f) * (float)System.Math.PI / 180f; dx = (float)System.Math.Cos(angle); dz = (float)System.Math.Sin(angle); length = 1f; }
+            float distance = System.Math.Min(postDistance.RandomInRange, System.Math.Max(zoneRadius + 4f, length - zoneRadius - 4f));
+            var target = new IntVec3((int)System.Math.Round(camp.x + dx / length * distance), 0, (int)System.Math.Round(camp.z + dz / length * distance));
+            IntVec3 best = IntVec3.Invalid; float bestScore = float.MaxValue;
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(target, SearchRadius, true))
+            {
+                if (!cell.InBounds(map) || !ValidPost(map, cell)) continue;
+                float score = cell.DistanceToSquared(target);
+                if (score < bestScore) { best = cell; bestScore = score; }
+            }
+            if (best.IsValid) return best;
+            if (CellFinder.TryFindRandomCell(map, c => ValidPost(map, c) && c.DistanceTo(camp) >= 24f, out IntVec3 cell2)) return cell2;
+            if (CellFinder.TryFindRandomCell(map, c => ValidPost(map, c), out cell2)) return cell2;
+            return target.InBounds(map) ? target : camp;
+        }
+
+        void PlaceZone(Map map, IntVec3 entry)
+        {
+            zoneCenter = FindZoneCenter(map, entry);
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(zoneCenter, zoneRadius, true))
+                if (cell.InBounds(map)) map.fogGrid.Unfog(cell);
+            map.GetComponent<MapComponent_HDReconZone>()?.Set(zoneCenter, zoneRadius, site.Faction);
+            string text = (inForce ? "HD_Recon_ZoneTextInForce" : "HD_Recon_ZoneText").Translate(HoursText(holdTicks)).Resolve()
+                + "\n\n" + AircraftRuleText;
+            Find.LetterStack.ReceiveLetter("HD_Recon_ZoneLabel".Translate(), text,
+                LetterDefOf.NeutralEvent, new LookTargets(zoneCenter, map), null, quest);
+        }
+
+        void GatherPresence(Map map)
+        {
+            players.Clear();
+            aircraft.Clear();
+            foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+                if (pawn.RaceProps.Humanlike || pawn.IsColonyMech) players.Add(pawn);
+            foreach (Thing thing in map.listerThings.AllThings)
+                if (thing is FixedWingUav uav && uav.Spawned && uav.OwnerFaction == Faction.OfPlayer) aircraft.Add(uav);
         }
 
         public override void QuestPartTick()
@@ -119,29 +167,45 @@ namespace Helodrace.Recon
             base.QuestPartTick();
             if (finished || State != QuestPartState.Enabled || Find.TickManager.TicksGame % Interval != 0) return;
             Map map = Map;
-            if (map == null) { Resolve(); return; }
+            if (map == null)
+            {
+                // A drone can open the site's map before the team arrives; wait for it to open again.
+                if (arrived) Resolve();
+                return;
+            }
             int tick = Find.TickManager.TicksGame;
-            players.Clear();
-            foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
-                if (pawn.RaceProps.Humanlike || pawn.IsColonyMech) players.Add(pawn);
-            if (players.Count == 0) { Resolve(); return; }
+            GatherPresence(map);
+            if (!aircraftAllowed && aircraft.Count > 0) { Fail("HD_Recon_FailAircraft", true); return; }
+            bool present = players.Count > 0 || aircraftAllowed && aircraft.Count > 0;
+            if (!present) { if (arrived) Resolve(); return; }
+            if (!zoneCenter.IsValid)
+            {
+                if (players.Count > 0)
+                {
+                    int x = 0, z = 0;
+                    foreach (Pawn pawn in players) { x += pawn.Position.x; z += pawn.Position.z; }
+                    PlaceZone(map, new IntVec3(x / players.Count, 0, z / players.Count));
+                }
+                else PlaceZone(map, aircraft[0].Position);
+                lastCheckTick = tick;
+            }
+            arrived = true;
 
-            bool fired = false, inside = false;
+            bool fired = false, inside = aircraftAllowed && aircraft.Count > 0;
             foreach (Pawn pawn in players)
             {
                 if (pawn.mindState.lastAttackTargetTick > lastCheckTick) fired = true;
                 if (!pawn.Downed && InZone(pawn.Position)) inside = true;
-                if (inForce && !injuryBaseline.ContainsKey(pawn)) injuryBaseline[pawn] = InjurySum(pawn);
             }
             lastCheckTick = tick;
-            if (inside) heldTicks += Interval;
+            if (inside) { heldTicks += Interval; visited = true; }
 
             if (fired)
             {
                 if (!inForce) { Fail("HD_Recon_FailFired", true); return; }
                 TriggerResponse(map);
             }
-            if (!Responded && ++scanCounter % ScanEvery == 0)
+            if (!Responded && players.Count > 0 && ++scanCounter % ScanEvery == 0)
             {
                 Scan(map);
                 if (detection >= Full)
@@ -152,8 +216,8 @@ namespace Helodrace.Recon
             }
 
             if (!inForce) { if (HoldComplete) Succeed(); return; }
-            if (LossesExceeded()) { Fail("HD_Recon_FailLosses", false); return; }
-            if (Responded && HoldComplete && AllWithdrawn()) Succeed();
+            if (CampDamageExceeded) { Fail("HD_Recon_FailCampDamage", false); return; }
+            if (Responded && visited && AllWithdrawn()) Succeed();
         }
 
         void Scan(Map map)
@@ -190,7 +254,7 @@ namespace Helodrace.Recon
             if (Responded) return;
             responseTick = Find.TickManager.TicksGame;
             AlertEnemies(map);
-            Messages.Message("HD_Recon_ResponseDrawn".Translate(HoursText(System.Math.Max(0, holdTicks - heldTicks))),
+            Messages.Message((visited ? "HD_Recon_ResponseDrawnVisited" : "HD_Recon_ResponseDrawn").Translate(),
                 new LookTargets(zoneCenter, map), MessageTypeDefOf.ThreatBig, false);
         }
 
@@ -206,26 +270,8 @@ namespace Helodrace.Recon
             }
         }
 
-        static float InjurySum(Pawn pawn)
-        {
-            float sum = 0f;
-            foreach (Hediff hediff in pawn.health.hediffSet.hediffs) if (hediff is Hediff_Injury) sum += hediff.Severity;
-            return sum;
-        }
-
-        float InjuryTaken()
-        {
-            float taken = 0f;
-            foreach (KeyValuePair<Pawn, float> entry in injuryBaseline)
-                if (entry.Key != null && !entry.Key.Dead) taken += System.Math.Max(0f, InjurySum(entry.Key) - entry.Value);
-            return taken;
-        }
-
-        bool LossesExceeded()
-        {
-            foreach (Pawn pawn in injuryBaseline.Keys) if (pawn != null && (pawn.Dead || pawn.Downed)) casualties.Add(pawn);
-            return casualties.Count > maxCasualties || InjuryTaken() > maxInjury;
-        }
+        float CampDamage => Map?.GetComponent<MapComponent_HDReconZone>()?.CampDamage ?? 0f;
+        bool CampDamageExceeded => CampDamage > maxCampDamage;
 
         bool InZone(IntVec3 cell) => zoneCenter.IsValid && cell.DistanceToSquared(zoneCenter) <= zoneRadius * zoneRadius;
 
@@ -240,7 +286,7 @@ namespace Helodrace.Recon
         void Resolve()
         {
             if (finished) return;
-            if (inForce && Responded && HoldComplete && !LossesExceeded()) Succeed();
+            if (inForce && Responded && visited && !CampDamageExceeded) Succeed();
             else Fail("HD_Recon_FailAbandoned", false);
         }
 
@@ -249,14 +295,9 @@ namespace Helodrace.Recon
             base.Notify_QuestSignalReceived(signal);
             if (!finished && signal.tag == siteDestroyedSignal)
             {
-                if (State == QuestPartState.Enabled) Resolve();
+                if (State == QuestPartState.Enabled && arrived) Resolve();
                 else Fail("HD_Recon_FailAbandoned", false);
             }
-        }
-
-        public override void Notify_PawnKilled(Pawn pawn, DamageInfo? dinfo)
-        {
-            if (inForce && injuryBaseline.ContainsKey(pawn)) casualties.Add(pawn);
         }
 
         void Succeed()
@@ -292,15 +333,19 @@ namespace Helodrace.Recon
         string Status()
         {
             var text = new StringBuilder();
-            text.Append("HD_Recon_StatusHold".Translate(HoursText(heldTicks), HoursText(holdTicks)));
-            if (!inForce) text.AppendLine().Append("HD_Recon_StatusDetection".Translate(((int)detection).ToString()));
+            if (!inForce)
+            {
+                text.Append("HD_Recon_StatusHold".Translate(HoursText(heldTicks), HoursText(holdTicks)));
+                text.AppendLine().Append("HD_Recon_StatusDetection".Translate(((int)detection).ToString()));
+            }
             else
             {
-                text.AppendLine().Append((Responded ? "HD_Recon_StatusResponded" : "HD_Recon_StatusNoResponse").Translate());
-                text.AppendLine().Append("HD_Recon_StatusLosses".Translate(casualties.Count, maxCasualties,
-                    ((int)InjuryTaken()).ToString(), ((int)maxInjury).ToString()));
-                if (Responded && HoldComplete) text.AppendLine().Append("HD_Recon_StatusWithdraw".Translate(zoneRadius + withdrawDistance));
+                text.Append((Responded ? "HD_Recon_StatusResponded" : "HD_Recon_StatusNoResponse").Translate());
+                text.AppendLine().Append((visited ? "HD_Recon_StatusVisited" : "HD_Recon_StatusNotVisited").Translate());
+                text.AppendLine().Append("HD_Recon_StatusCampDamage".Translate(((int)CampDamage).ToString(), ((int)maxCampDamage).ToString()));
+                if (Responded && visited) text.AppendLine().Append("HD_Recon_StatusWithdraw".Translate(zoneRadius + withdrawDistance));
             }
+            text.AppendLine().Append((aircraftAllowed ? "HD_Recon_StatusAircraftAllowed" : "HD_Recon_StatusAircraftForbidden").Translate());
             return text.ToString();
         }
 
@@ -331,11 +376,12 @@ namespace Helodrace.Recon
             base.ExposeData();
             Scribe_References.Look(ref site, "site");
             Scribe_Values.Look(ref inForce, "inForce");
+            Scribe_Values.Look(ref aircraftAllowed, "aircraftAllowed");
             Scribe_Values.Look(ref holdTicks, "holdTicks");
             Scribe_Values.Look(ref zoneRadius, "zoneRadius");
             Scribe_Values.Look(ref withdrawDistance, "withdrawDistance");
-            Scribe_Values.Look(ref maxCasualties, "maxCasualties");
-            Scribe_Values.Look(ref maxInjury, "maxInjury");
+            Scribe_Values.Look(ref postDistance, "postDistance");
+            Scribe_Values.Look(ref maxCampDamage, "maxCampDamage");
             Scribe_Values.Look(ref outSignalSuccess, "outSignalSuccess");
             Scribe_Values.Look(ref outSignalFail, "outSignalFail");
             Scribe_Values.Look(ref siteDestroyedSignal, "siteDestroyedSignal");
@@ -345,30 +391,39 @@ namespace Helodrace.Recon
             Scribe_Values.Look(ref scanCounter, "scanCounter");
             Scribe_Values.Look(ref responseTick, "responseTick", -1);
             Scribe_Values.Look(ref detection, "detection");
+            Scribe_Values.Look(ref arrived, "arrived");
+            Scribe_Values.Look(ref visited, "visited");
             Scribe_Values.Look(ref finished, "finished");
-            Scribe_Collections.Look(ref injuryBaseline, "injuryBaseline", LookMode.Reference, LookMode.Value, ref baselineKeys, ref baselineValues);
-            Scribe_Collections.Look(ref casualties, "casualties", LookMode.Reference);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit)
-            {
-                injuryBaseline ??= new Dictionary<Pawn, float>();
-                injuryBaseline.RemoveAll(entry => entry.Key == null);
-                casualties ??= new HashSet<Pawn>();
-                casualties.RemoveWhere(pawn => pawn == null);
-            }
         }
     }
 
-    // Draws the quest's observation zone on the site map.
+    // Draws the quest's observation zone on the site map and adds up the damage
+    // the player does to the camp's structures.
     public sealed class MapComponent_HDReconZone : MapComponent
     {
         IntVec3 center = IntVec3.Invalid;
         int radius;
+        Faction campFaction;
+        float campDamage;
         List<IntVec3> cells;
 
         public MapComponent_HDReconZone(Map map) : base(map) { }
 
-        public void Set(IntVec3 zoneCenter, int zoneRadius) { center = zoneCenter; radius = zoneRadius; cells = null; }
-        public void Clear() { center = IntVec3.Invalid; cells = null; }
+        public float CampDamage => campDamage;
+
+        public void Set(IntVec3 zoneCenter, int zoneRadius, Faction camp)
+        {
+            center = zoneCenter; radius = zoneRadius; campFaction = camp; campDamage = 0f; cells = null;
+        }
+
+        public void Clear() { center = IntVec3.Invalid; campFaction = null; cells = null; }
+
+        public void Notify_Damaged(Thing thing, DamageInfo dinfo, float amount)
+        {
+            if (!center.IsValid || campFaction == null || amount <= 0f || !(thing is Building)
+                || thing.Faction != campFaction || dinfo.Instigator?.Faction != Faction.OfPlayer) return;
+            campDamage += amount;
+        }
 
         public override void MapComponentUpdate()
         {
@@ -385,6 +440,20 @@ namespace Helodrace.Recon
         {
             Scribe_Values.Look(ref center, "center", IntVec3.Invalid);
             Scribe_Values.Look(ref radius, "radius");
+            Scribe_References.Look(ref campFaction, "campFaction");
+            Scribe_Values.Look(ref campDamage, "campDamage");
+        }
+    }
+
+    [HarmonyPatch(typeof(Thing), nameof(Thing.TakeDamage))]
+    public static class Patch_HDRecon_CampDamage
+    {
+        public static void Prefix(Thing __instance, out Map __state) => __state = __instance is Building ? __instance.MapHeld : null;
+
+        public static void Postfix(Thing __instance, DamageInfo dinfo, DamageWorker.DamageResult __result, Map __state)
+        {
+            if (__state == null || __result == null) return;
+            __state.GetComponent<MapComponent_HDReconZone>()?.Notify_Damaged(__instance, dinfo, __result.totalDamageDealt);
         }
     }
 }

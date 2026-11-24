@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_Recon_ZoneLabel>Observation post marked</HD_Recon_ZoneLabel>
-  <HD_Recon_ZoneText>An observation post has been marked near the camp. Keep at least one colonist inside it for a total of {0} hours without being detected.\n\nDarkness, cover and staying still make the team harder to spot. Firing a weapon gives the team away at once.</HD_Recon_ZoneText>
-  <HD_Recon_ZoneTextInForce>An observation post has been marked near the camp. Fire on the camp to draw out its response, keep at least one colonist inside the post for a total of {0} hours, then pull back or leave the map.</HD_Recon_ZoneTextInForce>
-  <HD_Recon_ResponseDrawn>The camp is responding. Observation time still needed: {0} hours.</HD_Recon_ResponseDrawn>
+  <HD_Recon_ZoneText>An observation post has been marked on the team's line of approach, well short of the camp. Keep at least one colonist inside it for a total of {0} hours without being detected.\n\nDarkness, cover and staying still make the team harder to spot. Firing a weapon gives the team away at once.</HD_Recon_ZoneText>
+  <HD_Recon_ZoneTextInForce>An observation post has been marked on the team's line of approach, well short of the camp. Fire on the camp to draw out its response and reach the post at least once, then pull back or leave the map.\n\nThe aim is to see how the camp answers, not to wreck it. Heavy damage to its structures ends the mission.</HD_Recon_ZoneTextInForce>
+  <HD_Recon_AircraftAllowed>Aircraft and drones may be used. One over the site counts as having someone at the observation post, and the camp will not detect it.</HD_Recon_AircraftAllowed>
+  <HD_Recon_AircraftForbidden>Aircraft and drones may not be used. Flying one over the site fails the mission and alerts the camp.</HD_Recon_AircraftForbidden>
+  <HD_Recon_ResponseDrawn>The camp is responding. Reach the observation post, then pull back.</HD_Recon_ResponseDrawn>
+  <HD_Recon_ResponseDrawnVisited>The camp is responding. Pull back from the observation post or leave the map.</HD_Recon_ResponseDrawnVisited>
   <HD_Recon_FailLabel>Quest failed: {0}</HD_Recon_FailLabel>
   <HD_Recon_FailFired>A colonist opened fire and gave away the observation team. The camp has been alerted and is attacking.</HD_Recon_FailFired>
   <HD_Recon_FailDetected>The enemy spotted the observation team. The camp has been alerted and is attacking.</HD_Recon_FailDetected>
-  <HD_Recon_FailLosses>The team took too many losses before it could pull back.</HD_Recon_FailLosses>
+  <HD_Recon_FailCampDamage>The team did too much damage to the camp. The probe turned into an assault, and the camp's response can no longer be read.</HD_Recon_FailCampDamage>
+  <HD_Recon_FailAircraft>An aircraft or drone was flown over the site against the client's terms. The camp has been alerted and is attacking.</HD_Recon_FailAircraft>
   <HD_Recon_FailAbandoned>The team left the site before completing the observation.</HD_Recon_FailAbandoned>
   <HD_Recon_AlertLabel>Reconnaissance in progress</HD_Recon_AlertLabel>
   <HD_Recon_AlertLabelInForce>Reconnaissance in force in progress</HD_Recon_AlertLabelInForce>
@@ -15,6 +19,10 @@
   <HD_Recon_StatusDetection>Detection: {0}%</HD_Recon_StatusDetection>
   <HD_Recon_StatusNoResponse>Enemy response: not yet drawn</HD_Recon_StatusNoResponse>
   <HD_Recon_StatusResponded>Enemy response: drawn</HD_Recon_StatusResponded>
-  <HD_Recon_StatusLosses>Losses: {0} / {1} downed, {2} / {3} injuries</HD_Recon_StatusLosses>
+  <HD_Recon_StatusVisited>Observation post: reached</HD_Recon_StatusVisited>
+  <HD_Recon_StatusNotVisited>Observation post: not yet reached</HD_Recon_StatusNotVisited>
+  <HD_Recon_StatusCampDamage>Damage to the camp's structures: {0} / {1}</HD_Recon_StatusCampDamage>
+  <HD_Recon_StatusAircraftAllowed>Aircraft and drones: allowed</HD_Recon_StatusAircraftAllowed>
+  <HD_Recon_StatusAircraftForbidden>Aircraft and drones: not allowed</HD_Recon_StatusAircraftForbidden>
   <HD_Recon_StatusWithdraw>Withdraw at least {0} cells from the post's center, or leave the map.</HD_Recon_StatusWithdraw>
 </LanguageData>

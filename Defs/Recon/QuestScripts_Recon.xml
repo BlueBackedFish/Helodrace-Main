@@ -20,7 +20,9 @@
       <rulesStrings>
         <li>questDescription->[asker_nameFull], [asker_faction_leaderTitle] of [asker_faction_name], wants eyes on a camp held by [siteFaction_name] without them knowing they were watched. [asker_label] says that [sitePart0_description].
 
-Send a team to the site. An observation post will be marked some distance from the camp. Keep at least one colonist inside it for a total of 3 hours without being detected.
+Send a team to the site. An observation post will be marked on the team's line of approach, well short of the camp. Keep at least one colonist inside it for a total of 3 hours without being detected.
+
+[aircraftRule]
 
 Enemy eyes and ears build up detection. Darkness, cover and staying still reduce it; moving, bright light and closeness raise it. Firing a weapon gives the team away at once. If the team is detected, the mission fails and the camp attacks.</li>
       </rulesStrings>
@@ -92,8 +94,8 @@ Enemy eyes and ears build up detection. Darkness, cover and staying still reduce
           <node Class="QuestNode_Sequence">
             <nodes>
               <li Class="QuestNode_Letter">
-                <label TKey="LetterLabelQuestExpired">Quest expired: [resolvedQuestName]</label>
-                <text TKey="LetterTextQuestExpired">The camp has packed up and moved on. The quest [resolvedQuestName] has expired.</text>
+                <label>Quest expired: [resolvedQuestName]</label>
+                <text>The camp has packed up and moved on. The quest [resolvedQuestName] has expired.</text>
               </li>
               <li Class="QuestNode_End">
                 <outcome>Fail</outcome>
@@ -101,15 +103,15 @@ Enemy eyes and ears build up detection. Darkness, cover and staying still reduce
             </nodes>
           </node>
         </li>
-        <!-- Zone hold, detection and withdrawal: Helodrace.Recon.QuestPart_HDRecon. -->
+        <!-- Post placement, hold or visit, detection, camp damage, aircraft rule and
+             withdrawal: Helodrace.Recon.QuestPart_HDRecon. -->
         <li Class="Helodrace.Recon.QuestNode_HDRecon">
           <site>$site</site>
           <inForce>false</inForce>
           <holdHours>3</holdHours>
           <zoneRadius>5</zoneRadius>
-          <withdrawDistance>25</withdrawDistance>
-          <maxCasualties>1</maxCasualties>
-          <maxInjury>60</maxInjury>
+          <postDistance>50~60</postDistance>
+          <aircraftAllowedChance>0.5</aircraftAllowedChance>
           <inSignalEnable>site.MapGenerated</inSignalEnable>
           <outSignalSuccess>ReconSucceeded</outSignalSuccess>
           <outSignalFail>ReconFailed</outSignalFail>
@@ -124,14 +126,14 @@ Enemy eyes and ears build up detection. Darkness, cover and staying still reduce
                   <allowRoyalFavor>true</allowRoyalFavor>
                   <chosenPawnSignal>ChosenPawnForReward</chosenPawnSignal>
                 </parms>
-                <customLetterLabel TKey="LetterLabelPaymentArrived">Payment arrived</customLetterLabel>
-                <customLetterText TKey="LetterTextPaymentArrived">The team watched the camp for the full time without being noticed.
+                <customLetterLabel>Payment arrived</customLetterLabel>
+                <customLetterText>The team watched the camp for the full time without being noticed.
 
 The payment from [asker_faction_name] has arrived.</customLetterText>
                 <nodeIfChosenPawnSignalUsed Class="QuestNode_Letter">
                   <letterDef>ChoosePawn</letterDef>
-                  <label TKey="LetterLabelFavorReceiver">[asker_faction_royalFavorLabel]</label>
-                  <text TKey="LetterTextFavorReceiver">These colonists took part in the quest [resolvedQuestName]. [asker_definite] wants to know who should receive the [royalFavorReward_amount] [asker_faction_royalFavorLabel] for this service.</text>
+                  <label>[asker_faction_royalFavorLabel]</label>
+                  <text>These colonists took part in the quest [resolvedQuestName]. [asker_definite] wants to know who should receive the [royalFavorReward_amount] [asker_faction_royalFavorLabel] for this service.</text>
                   <useColonistsOnMap>$site</useColonistsOnMap>
                   <chosenPawnSignal>ChosenPawnForReward</chosenPawnSignal>
                 </nodeIfChosenPawnSignalUsed>
@@ -170,9 +172,11 @@ The payment from [asker_faction_name] has arrived.</customLetterText>
       <rulesStrings>
         <li>questDescription->[asker_nameFull], [asker_faction_leaderTitle] of [asker_faction_name], wants to know how [siteFaction_name] will defend their camp. [asker_label] says that [sitePart0_description].
 
-Send a team to the site. An observation post will be marked some distance from the camp. Open fire on the camp to draw out its response, and keep at least one colonist inside the post for a total of 1 hour. Then pull back at least 25 cells beyond the post, or leave the map.
+Send a team to the site. An observation post will be marked on the team's line of approach, well short of the camp. Open fire on the camp to draw out its response and reach the post at least once, then pull back at least 25 cells beyond the post or leave the map.
 
-The mission fails if more than one colonist is downed or killed, or if the team takes more than 60 points of injuries.</li>
+The aim is to see how the camp answers, not to wreck it. The mission fails if the team does more than 400 damage to the camp's structures.
+
+[aircraftRule]</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="QuestNode_Sequence">
@@ -242,8 +246,8 @@ The mission fails if more than one colonist is downed or killed, or if the team 
           <node Class="QuestNode_Sequence">
             <nodes>
               <li Class="QuestNode_Letter">
-                <label TKey="LetterLabelQuestExpired">Quest expired: [resolvedQuestName]</label>
-                <text TKey="LetterTextQuestExpired">The camp has packed up and moved on. The quest [resolvedQuestName] has expired.</text>
+                <label>Quest expired: [resolvedQuestName]</label>
+                <text>The camp has packed up and moved on. The quest [resolvedQuestName] has expired.</text>
               </li>
               <li Class="QuestNode_End">
                 <outcome>Fail</outcome>
@@ -251,15 +255,16 @@ The mission fails if more than one colonist is downed or killed, or if the team 
             </nodes>
           </node>
         </li>
-        <!-- Zone hold, detection and withdrawal: Helodrace.Recon.QuestPart_HDRecon. -->
+        <!-- Post placement, hold or visit, detection, camp damage, aircraft rule and
+             withdrawal: Helodrace.Recon.QuestPart_HDRecon. -->
         <li Class="Helodrace.Recon.QuestNode_HDRecon">
           <site>$site</site>
           <inForce>true</inForce>
-          <holdHours>1</holdHours>
           <zoneRadius>5</zoneRadius>
           <withdrawDistance>25</withdrawDistance>
-          <maxCasualties>1</maxCasualties>
-          <maxInjury>60</maxInjury>
+          <postDistance>50~60</postDistance>
+          <maxCampDamage>400</maxCampDamage>
+          <aircraftAllowedChance>0.5</aircraftAllowedChance>
           <inSignalEnable>site.MapGenerated</inSignalEnable>
           <outSignalSuccess>ReconSucceeded</outSignalSuccess>
           <outSignalFail>ReconFailed</outSignalFail>
@@ -274,14 +279,14 @@ The mission fails if more than one colonist is downed or killed, or if the team 
                   <allowRoyalFavor>true</allowRoyalFavor>
                   <chosenPawnSignal>ChosenPawnForReward</chosenPawnSignal>
                 </parms>
-                <customLetterLabel TKey="LetterLabelPaymentArrived">Payment arrived</customLetterLabel>
-                <customLetterText TKey="LetterTextPaymentArrived">The team drew out the camp's response and pulled back.
+                <customLetterLabel>Payment arrived</customLetterLabel>
+                <customLetterText>The team drew out the camp's response and pulled back.
 
 The payment from [asker_faction_name] has arrived.</customLetterText>
                 <nodeIfChosenPawnSignalUsed Class="QuestNode_Letter">
                   <letterDef>ChoosePawn</letterDef>
-                  <label TKey="LetterLabelFavorReceiver">[asker_faction_royalFavorLabel]</label>
-                  <text TKey="LetterTextFavorReceiver">These colonists took part in the quest [resolvedQuestName]. [asker_definite] wants to know who should receive the [royalFavorReward_amount] [asker_faction_royalFavorLabel] for this service.</text>
+                  <label>[asker_faction_royalFavorLabel]</label>
+                  <text>These colonists took part in the quest [resolvedQuestName]. [asker_definite] wants to know who should receive the [royalFavorReward_amount] [asker_faction_royalFavorLabel] for this service.</text>
                   <useColonistsOnMap>$site</useColonistsOnMap>
                   <chosenPawnSignal>ChosenPawnForReward</chosenPawnSignal>
                 </nodeIfChosenPawnSignalUsed>
