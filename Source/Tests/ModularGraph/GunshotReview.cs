@@ -12,7 +12,7 @@ static class GunshotReview
     public sealed class Measure
     {
         public string name;
-        public float peakDb, earlyRmsDb, crackRatio, centroidHz, actionRatio, renderMs;
+        public float peakDb, earlyRmsDb, crackRatio, centroidHz, actionRatio, tonality, renderMs;
     }
 
     public static Measure Analyze(string name, float[] pcm, float renderMs, float lockTime)
@@ -28,8 +28,29 @@ static class GunshotReview
         return new Measure
         {
             name = name, peakDb = Db(peak), earlyRmsDb = Db(early), crackRatio = crack,
-            centroidHz = Centroid(pcm, 0, 4096), actionRatio = action, renderMs = renderMs,
+            centroidHz = Centroid(pcm, 0, 4096), actionRatio = action, tonality = Tonality(pcm, (int)(0.02f * rate), 4096), renderMs = renderMs,
         };
+    }
+
+    /// <summary>
+    /// How tonal (bell-like) the early action window is: the largest ratio of a spectrum bin to
+    /// the median of its neighbours between 250 Hz and 9 kHz. Noise stays near 3-5; a ringing
+    /// pure tone stands far above its neighbourhood.
+    /// </summary>
+    static float Tonality(float[] x, int start, int n)
+    {
+        double[] mags = Spectrum(x, start, n);
+        int rate = GraphGunshotSynth.SampleRate, lo = 250 * n / rate, hi = 9000 * n / rate, half = 40;
+        double worst = 0;
+        var window = new List<double>(half * 2 + 1);
+        for (int k = lo; k < hi; k++)
+        {
+            window.Clear();
+            for (int j = Math.Max(1, k - half); j <= Math.Min(mags.Length - 1, k + half); j++) window.Add(mags[j]);
+            window.Sort();
+            worst = Math.Max(worst, mags[k] / Math.Max(1e-12, window[window.Count / 2]));
+        }
+        return (float)worst;
     }
 
     static float Db(float v) => 20f * MathF.Log10(Math.Max(1e-6f, v));

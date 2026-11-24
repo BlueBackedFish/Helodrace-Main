@@ -215,7 +215,7 @@ public sealed class Checks : GameComponent
             measures[r.name] = m;
             sheetRows.Add((r.name, pcm));
             GunshotReview.WriteWav(Path.Combine(output, "gunshot-" + string.Concat(r.name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '-')) + ".wav"), pcm);
-            Write($"  report {r.name}: peak {m.peakDb:0.0} dBFS, first 50 ms {m.earlyRmsDb:0.0} dB, crack {m.crackRatio:0.00}, centroid {m.centroidHz:0} Hz, lock click {m.actionRatio:0.0}x, {m.renderMs:0} ms");
+            Write($"  report {r.name}: peak {m.peakDb:0.0} dBFS, first 50 ms {m.earlyRmsDb:0.0} dB, crack {m.crackRatio:0.00}, centroid {m.centroidHz:0} Hz, lock click {m.actionRatio:0.0}x, tonality {m.tonality:0.0}, {m.renderMs:0} ms");
         }
         GunshotReview.WriteSheet(Path.Combine(output, "gunshot-spectrograms.png"), sheetRows);
         Write("SHEET: gunshot-spectrograms.png (rows: " + string.Join(", ", reports.Select(r => r.name)) + ")");
@@ -231,6 +231,8 @@ public sealed class Checks : GameComponent
         Check(M(4).actionRatio > M(0).actionRatio && M(9).actionRatio < 1.5f,
             "The action is heard over a suppressed report; a manual rifle has no cycling clicks");
         Check(reports.All(r => measures[r.name].peakDb < -0.5f), "No report clips");
+        float tonal = reports.Max(r => measures[r.name].tonality);
+        Check(tonal < 8f, $"No bell-like ringing after the shot: action impacts are noise, not tones (worst tonality {tonal:0.0})");
 
         // Cache: the same setting reuses its clip; a changed setting gets a new one.
         Thing cached = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon"));

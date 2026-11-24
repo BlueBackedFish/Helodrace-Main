@@ -131,12 +131,11 @@ namespace Helodrace.ModernWar.ModularGraph
                 float hit = 0.035f + 0.08f * (Mathf.Clamp(drive, 0.6f, 1.6f) - 1f);
                 float back = cycle * 0.42f / MathF.Sqrt(drive);
                 float lockTime = cycle * 0.85f;
-                AddClank(output, back, hit * 0.8f * drive, new[] { 420f, 760f, 1650f, 2900f }, noise);
-                // Buffer spring rings after the carrier rebounds.
-                AddDampedSine(output, back + 0.002f, 190f + 30f * (float)noise.Unit(), 0.09f, hit * 0.35f);
+                // Carrier bottoming in the buffer: a dull, low clack (the buffer weight is damped).
+                AddImpact(output, back, hit * 0.9f * drive, 700f, 0.008f, noise);
+                // Bolt locking into the barrel extension: a short, dry metallic snap.
                 if (s.gasBalance >= GraphWeaponPerformance.NominalLow * 0.8f)
-                    AddClank(output, lockTime, hit * (s.gasBalance < GraphWeaponPerformance.NominalLow ? 0.4f : 1f),
-                        new[] { 2100f, 3350f, 4800f, 6900f }, noise);
+                    AddImpact(output, lockTime, hit * (s.gasBalance < GraphWeaponPerformance.NominalLow ? 0.4f : 1f), 3200f, 0.004f, noise);
             }
 
             // Environment: two low slapback echoes and a diffuse outdoor tail.
@@ -190,15 +189,26 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        /// <summary>Metal impact: a click of noise exciting a few ringing modes.</summary>
-        private static void AddClank(float[] buffer, float start, float amplitude, float[] modes, Noise noise)
+        /// <summary>
+        /// Metal impact as a burst of noise in a wide band around <paramref name="centre"/>.
+        /// Steel parts held in a receiver are heavily damped, so they clack rather than ring;
+        /// pure decaying sines here would sound like a bell.
+        /// </summary>
+        private static void AddImpact(float[] buffer, float start, float amplitude, float centre, float decay, Noise noise)
         {
-            for (int m = 0; m < modes.Length; m++)
-                AddDampedSine(buffer, start, modes[m] * (0.97f + 0.06f * (float)noise.Unit()),
-                    0.006f + 0.018f * (float)noise.Unit(), amplitude * (0.5f + 0.5f * (float)noise.Unit()) / (1f + m * 0.4f));
-            int a = (int)(start * SampleRate);
-            for (int i = 0; i < 90 && a + i < buffer.Length; i++)
-                buffer[a + i] += noise.Next() * amplitude * 0.6f * MathF.Exp(-i / 18f);
+            int a = (int)(start * SampleRate), n = (int)(decay * 6f * SampleRate);
+            var burst = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                // Two overlapping strikes a fraction of a millisecond apart, as parts rebound.
+                float envelope = MathF.Exp(-t / decay) + 0.45f * MathF.Exp(-MathF.Max(0f, t - 0.0007f) / (decay * 0.6f)) * (t > 0.0007f ? 1f : 0f);
+                burst[i] = noise.Next() * envelope * Mathf.Clamp01(t / 0.0002f);
+            }
+            var low = (float[])burst.Clone();
+            BandPass(burst, centre, 0.7f);
+            BandPass(low, centre * 0.45f, 0.6f);
+            for (int i = 0; i < n && a + i < buffer.Length; i++) buffer[a + i] += amplitude * 2.2f * (burst[i] + 0.5f * low[i]);
         }
 
         private static void AddEcho(float[] buffer, float[] source, float delay, float gain, float cutoff)
