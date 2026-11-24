@@ -91,12 +91,14 @@ namespace Helodrace
         public string Tooltip;
         public Action Execute;
 
-        public string FullLabel(bool showBase, bool showMap)
+        public SupportCategory Category => SupportRadioMenu.CategoryOf(Request.service);
+
+        public string FullLabel(bool showBase, bool showMap, bool showReason = true)
         {
             string text = (showBase ? Base.LabelCap + ": " : "") + Label;
             if (showMap) text += " → " + Map.Parent?.LabelCap;
             if (!Status.NullOrEmpty()) text += " [" + Status + "]";
-            return Disabled == null ? text : text + " (" + Disabled + ")";
+            return Disabled == null || !showReason ? text : text + " (" + Disabled + ")";
         }
     }
 
@@ -147,31 +149,60 @@ namespace Helodrace
             yield return repeat;
         }
 
+        public static SupportCategory CategoryOf(HelodForwardBaseService service)
+        {
+            switch (service)
+            {
+                case HelodForwardBaseService.InfantryMortarSupport:
+                case HelodForwardBaseService.Artillery105mmSupport:
+                case HelodForwardBaseService.Artillery155mmSupport:
+                    return SupportCategory.Artillery;
+                case HelodForwardBaseService.InfantrySniperSupport:
+                    return SupportCategory.Sniper;
+                case HelodForwardBaseService.CloseAirSupport:
+                    return SupportCategory.CloseAir;
+                case HelodForwardBaseService.HelicopterQRF:
+                case HelodForwardBaseService.HelicopterMedevac:
+                    return SupportCategory.Helicopter;
+                case HelodForwardBaseService.W48Support:
+                    return SupportCategory.Strategic;
+                default:
+                    return SupportCategory.Logistics;
+            }
+        }
+
+        public static void OpenWindow(SupportRadioSource source, Action<SupportRequest> remember,
+            SupportCategory? tab = null)
+        {
+            Find.WindowStack.TryRemove(typeof(Dialog_SupportRequest));
+            Find.WindowStack.Add(new Dialog_SupportRequest(source, remember, tab));
+        }
+
         private static void OpenMenu(SupportRadioSource source, Action<SupportRequest> remember)
         {
-            List<SupportOption> options = Options(source);
-            if (options.Count == 0)
+            if (Options(source).Count == 0)
             {
                 Messages.Message("HD_SupportRadio_NoneInRange".Translate(), MessageTypeDefOf.RejectInput);
                 return;
             }
-            bool showBase = options.Select(o => o.Base).Distinct().Count() > 1;
-            bool showMap = options.Select(o => o.Map).Distinct().Count() > 1;
-            List<FloatMenuOption> menu = new List<FloatMenuOption>();
-            foreach (SupportOption option in options)
-            {
-                SupportOption local = option;
-                FloatMenuOption entry = new FloatMenuOption(local.FullLabel(showBase, showMap),
-                    local.Disabled == null && local.Execute != null ? () => Run(local, remember) : (Action)null);
-                string tip = local.Tooltip;
-                if (local.Disabled != null) tip = tip.NullOrEmpty() ? local.Disabled : tip + "\n\n" + local.Disabled;
-                if (!tip.NullOrEmpty()) entry.tooltip = new TipSignal(tip);
-                menu.Add(entry);
-            }
-            Find.WindowStack.Add(new FloatMenu(menu));
+            OpenWindow(source, remember);
         }
 
-        private static void Run(SupportOption option, Action<SupportRequest> remember)
+        // A preset is not bound to a map: it calls for the map the remembered one
+        // was on when this radio can still reach it, otherwise the radio's own map.
+        public static SupportOption FindPresetOption(SupportRadioSource source, SupportRequest preset)
+        {
+            HelodForwardBase forwardBase = preset.forwardBase;
+            List<Map> maps = source.TargetMaps();
+            if (maps.Count == 0 || forwardBase == null || forwardBase.Destroyed || !source.Reaches(forwardBase)
+                || forwardBase.ContractServices?.Contains(preset.service) != true) return null;
+            Map map = maps.FirstOrDefault(m => m.uniqueID == preset.mapId) ?? maps[0];
+            List<SupportOption> options = new List<SupportOption>();
+            AddServiceOptions(source, map, map == maps[0], forwardBase, preset.service, options);
+            return options.FirstOrDefault(o => GameComponent_SupportPresets.SamePreset(o.Request, preset));
+        }
+
+        public static void Run(SupportOption option, Action<SupportRequest> remember)
         {
             option.Request.label = option.FullLabel(false, false);
             remember?.Invoke(option.Request);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -11,6 +12,29 @@ namespace Helodrace
             GameConditionDef solarFlare = DefDatabase<GameConditionDef>.GetNamedSilentFail("SolarFlare");
             return solarFlare != null && map?.gameConditionManager?.ConditionIsActive(solarFlare) == true
                 || map?.GetComponent<Helodrace.Tactics.MapComponent_TacticalCommands>()?.PlayerRadioJammed == true;
+        }
+
+        // A colonist on the map who can call on an SCR-300: the selected one first.
+        public static bool TryFindOperator(Map map, out Pawn radioOperator, out CompSCR300 radio)
+        {
+            radioOperator = null;
+            radio = null;
+            if (map == null) return false;
+            IEnumerable<Pawn> candidates = Find.Selector.SelectedPawns.Where(p => p.Map == map)
+                .Concat(map.mapPawns.FreeColonistsSpawned);
+            foreach (Pawn pawn in candidates)
+            {
+                if (pawn.Dead || pawn.Downed || pawn.apparel == null) continue;
+                foreach (Apparel apparel in pawn.apparel.WornApparel)
+                {
+                    CompSCR300 comp = apparel.GetComp<CompSCR300>();
+                    if (comp == null) continue;
+                    radioOperator = pawn;
+                    radio = comp;
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static bool HasLineOfSight(Pawn radioOperator, Map map, IntVec3 cell)
@@ -34,6 +58,8 @@ namespace Helodrace
 
         private Pawn Wearer => (parent.ParentHolder as Pawn_ApparelTracker)?.pawn;
 
+        public void Remember(SupportRequest request) => lastRequest = request;
+
         public override void PostExposeData()
         {
             base.PostExposeData();
@@ -54,7 +80,7 @@ namespace Helodrace
             }
 
             foreach (Gizmo gizmo in SupportRadioMenu.Gizmos(new SupportRadioSource(wearer),
-                parent.def.uiIcon, lastRequest, request => lastRequest = request))
+                parent.def.uiIcon, lastRequest, Remember))
             {
                 yield return gizmo;
             }

@@ -270,7 +270,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>30일당</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
   <!-- Support radio menu -->
   <HD_SupportRadio_Call_Label>지원 요청</HD_SupportRadio_Call_Label>
-  <HD_SupportRadio_Call_Desc>사거리 안의 계약 전진기지에 서비스를 요청합니다. 각 항목에는 이번 정산 기간의 남은 사용 횟수나 1회 요청 비용이 표시됩니다. 목표가 필요한 항목은 바로 지정을 시작합니다.</HD_SupportRadio_Call_Desc>
+  <HD_SupportRadio_Call_Desc>사거리 안의 계약 전진기지에 서비스를 요청합니다. 요청은 탭별로 나뉘며, 각 항목에는 이번 정산 기간의 남은 사용 횟수나 1회 요청 비용이 표시됩니다. 목표가 필요한 요청은 고르는 즉시 지정을 시작합니다. 퀵지원에 담은 요청은 창 옆 패널에서 한 번에 요청합니다.</HD_SupportRadio_Call_Desc>
   <HD_SupportRadio_Repeat_Label>마지막 요청 반복</HD_SupportRadio_Repeat_Label>
   <HD_SupportRadio_Repeat_Desc>마지막 요청을 다시 보냅니다:
 {0}</HD_SupportRadio_Repeat_Desc>
@@ -292,4 +292,26 @@
   <HD_SupportRadio_CasAmmo>탄약 {0}</HD_SupportRadio_CasAmmo>
   <HD_SupportRadio_CasNoAmmo>탄약 소진</HD_SupportRadio_CasNoAmmo>
   <HD_SupportRadio_W48Authorize>W48: 발사 승인</HD_SupportRadio_W48Authorize>
+  <HD_SupportWindow_Title>지원 요청</HD_SupportWindow_Title>
+  <HD_SupportWindow_ShowPresets>퀵지원 보이기</HD_SupportWindow_ShowPresets>
+  <HD_SupportWindow_HidePresets>퀵지원 숨기기</HD_SupportWindow_HidePresets>
+  <HD_SupportWindow_Tab_Artillery>포병</HD_SupportWindow_Tab_Artillery>
+  <HD_SupportWindow_Tab_Sniper>저격</HD_SupportWindow_Tab_Sniper>
+  <HD_SupportWindow_Tab_CloseAir>근접항공지원</HD_SupportWindow_Tab_CloseAir>
+  <HD_SupportWindow_Tab_Helicopter>헬기</HD_SupportWindow_Tab_Helicopter>
+  <HD_SupportWindow_Tab_Logistics>보급</HD_SupportWindow_Tab_Logistics>
+  <HD_SupportWindow_Tab_Strategic>전략</HD_SupportWindow_Tab_Strategic>
+  <HD_SupportWindow_Empty>이 무전기로 이 맵에 보낼 수 있는 이 종류의 요청이 없습니다.</HD_SupportWindow_Empty>
+  <HD_SupportWindow_Presets>퀵지원</HD_SupportWindow_Presets>
+  <HD_SupportWindow_AddPreset>퀵지원에 추가</HD_SupportWindow_AddPreset>
+  <HD_SupportWindow_RemovePreset>퀵지원에서 제거</HD_SupportWindow_RemovePreset>
+  <HD_SupportWindow_PresetsEmpty>요청 옆의 +를 누르면 여기에 담깁니다. 퀵지원은 모든 무전기가 함께 쓰며, 한 번 눌러 요청합니다.</HD_SupportWindow_PresetsEmpty>
+  <HD_SupportWindow_PresetUnavailable>지금 이 무전기로는 보낼 수 없는 요청입니다.</HD_SupportWindow_PresetUnavailable>
+  <HD_SupportWindow_PresetsFull>퀵지원에는 요청을 최대 {0}개까지 담을 수 있습니다.</HD_SupportWindow_PresetsFull>
+  <HD_CasReadout_OnStation>{0} 체공 중: {1}</HD_CasReadout_OnStation>
+  <HD_CasReadout_Tip>{1}에서 출격한 {0} 편대입니다.
+남은 체공 시간: {4} (공격·시간 단위 {2}/{3})
+
+누르면 근접항공지원 탭을 엽니다.</HD_CasReadout_Tip>
+  <HD_CasReadout_NoOperator>이 맵에 편대와 교신할 SCR-300을 멘 정착민이 없습니다.</HD_CasReadout_NoOperator>
 </LanguageData>

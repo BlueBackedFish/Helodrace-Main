@@ -270,7 +270,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>per 30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
   <!-- Support radio menu -->
   <HD_SupportRadio_Call_Label>Call support</HD_SupportRadio_Call_Label>
-  <HD_SupportRadio_Call_Desc>Request a service from a contracted forward base in range. Each entry shows the uses left this billing period or the price of one call. Entries that need a target start targeting at once.</HD_SupportRadio_Call_Desc>
+  <HD_SupportRadio_Call_Desc>Request a service from a contracted forward base in range. Requests are sorted into tabs; each shows the uses left this billing period or the price of one call. Requests that need a target start targeting as soon as they are picked. Requests kept in quick support are called with one click from the panel beside the window.</HD_SupportRadio_Call_Desc>
   <HD_SupportRadio_Repeat_Label>Repeat last request</HD_SupportRadio_Repeat_Label>
   <HD_SupportRadio_Repeat_Desc>Send the last request again:
 {0}</HD_SupportRadio_Repeat_Desc>
@@ -292,4 +292,26 @@
   <HD_SupportRadio_CasAmmo>ammo {0}</HD_SupportRadio_CasAmmo>
   <HD_SupportRadio_CasNoAmmo>out of ammunition</HD_SupportRadio_CasNoAmmo>
   <HD_SupportRadio_W48Authorize>W48: authorize launch</HD_SupportRadio_W48Authorize>
+  <HD_SupportWindow_Title>Call support</HD_SupportWindow_Title>
+  <HD_SupportWindow_ShowPresets>Show quick support</HD_SupportWindow_ShowPresets>
+  <HD_SupportWindow_HidePresets>Hide quick support</HD_SupportWindow_HidePresets>
+  <HD_SupportWindow_Tab_Artillery>Artillery</HD_SupportWindow_Tab_Artillery>
+  <HD_SupportWindow_Tab_Sniper>Sniper</HD_SupportWindow_Tab_Sniper>
+  <HD_SupportWindow_Tab_CloseAir>Close air support</HD_SupportWindow_Tab_CloseAir>
+  <HD_SupportWindow_Tab_Helicopter>Helicopter</HD_SupportWindow_Tab_Helicopter>
+  <HD_SupportWindow_Tab_Logistics>Logistics</HD_SupportWindow_Tab_Logistics>
+  <HD_SupportWindow_Tab_Strategic>Strategic</HD_SupportWindow_Tab_Strategic>
+  <HD_SupportWindow_Empty>No request of this kind can reach this map from this radio.</HD_SupportWindow_Empty>
+  <HD_SupportWindow_Presets>Quick support</HD_SupportWindow_Presets>
+  <HD_SupportWindow_AddPreset>Add to quick support</HD_SupportWindow_AddPreset>
+  <HD_SupportWindow_RemovePreset>Remove from quick support</HD_SupportWindow_RemovePreset>
+  <HD_SupportWindow_PresetsEmpty>Press + beside a request to keep it here. Quick support is shared by every radio and calls the request with one click.</HD_SupportWindow_PresetsEmpty>
+  <HD_SupportWindow_PresetUnavailable>This radio cannot send this request now.</HD_SupportWindow_PresetUnavailable>
+  <HD_SupportWindow_PresetsFull>Quick support holds at most {0} requests.</HD_SupportWindow_PresetsFull>
+  <HD_CasReadout_OnStation>{0} on station: {1}</HD_CasReadout_OnStation>
+  <HD_CasReadout_Tip>{0} flight from {1}.
+On-station time left: {4} ({2}/{3} attacks or time blocks).
+
+Click to open the close air support tab.</HD_CasReadout_Tip>
+  <HD_CasReadout_NoOperator>No colonist on this map carries an SCR-300 to talk to the flight.</HD_CasReadout_NoOperator>
 </LanguageData>
