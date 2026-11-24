@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Billet roles of the doctrine raid AI. Command roles lead one echelon. -->
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_PlatoonLeader</defName><label>platoon leader</label>
+    <command>true</command><leads>Platoon</leads><authority>80</authority><combatFunction>Carbine</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_PlatoonSergeant</defName><label>platoon sergeant</label>
+    <authority>70</authority><combatFunction>Rifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_PlatoonGuide</defName><label>platoon guide</label>
+    <authority>60</authority><combatFunction>Rifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_SquadLeader</defName><label>squad leader</label>
+    <command>true</command><leads>Squad</leads><authority>50</authority><combatFunction>Rifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_AssistantSquadLeader</defName><label>assistant squad leader</label>
+    <authority>45</authority><combatFunction>Rifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_FireteamLeader</defName><label>fireteam leader</label>
+    <command>true</command><leads>Team</leads><authority>30</authority><combatFunction>Rifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_Scout</defName><label>scout</label>
+    <authority>10</authority><combatFunction>Scout</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_AutomaticRifleman</defName><label>automatic rifleman</label>
+    <authority>10</authority><combatFunction>AutomaticRifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_AssistantAutomaticRifleman</defName><label>assistant automatic rifleman</label>
+    <authority>5</authority><combatFunction>AutomaticRifleSupport</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_AmmunitionBearer</defName><label>ammunition bearer</label>
+    <authority>0</authority><combatFunction>AutomaticRifleSupport</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_Rifleman</defName><label>rifleman</label>
+    <authority>0</authority><combatFunction>Rifle</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_Grenadier</defName><label>grenadier</label>
+    <authority>5</authority><combatFunction>Grenadier</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_Messenger</defName><label>messenger</label>
+    <authority>0</authority><combatFunction>Messenger</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_RadioOperator</defName><label>radio operator</label>
+    <authority>5</authority><combatFunction>Radio</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_Corpsman</defName><label>corpsman</label>
+    <authority>0</authority><combatFunction>Medic</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+  <Helodrace.RaidAI.RaidRoleDef>
+    <defName>HD_RaidRole_SquadSystemsOperator</defName><label>squad systems operator</label>
+    <authority>5</authority><combatFunction>DroneOperator</combatFunction>
+  </Helodrace.RaidAI.RaidRoleDef>
+</Defs>

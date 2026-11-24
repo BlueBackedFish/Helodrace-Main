@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Marine rifle platoon with the 12-man squad: squad leader, assistant squad
+    leader, squad systems operator (FPV drones) and three 3-man fireteams.
+    Every billet uses the common modern rifleman PawnKind and gets its weapon
+    from a preset. Costs: squad 1960 (drone kit 100), platoon 6500.
+  -->
+  <Helodrace.RaidAI.RaidUnitDef>
+    <defName>HD_RaidUnit_Marine_Fireteam</defName><label>fireteam</label>
+    <echelon>Team</echelon>
+    <billets>
+      <li><role>HD_RaidRole_FireteamLeader</role><pawnKind>HD_MW_HelodRifleman</pawnKind><commander>true</commander><succession>0</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_M16A4_Default</weaponPreset>
+        <inventory><HD_Grenade_M67_Item>2</HD_Grenade_M67_Item><HD_Grenade_M84_Item>1</HD_Grenade_M84_Item></inventory></li>
+      <li><role>HD_RaidRole_AutomaticRifleman</role><pawnKind>HD_MW_HelodRifleman</pawnKind><succession>1</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_M249_USMC</weaponPreset>
+        <inventory><HD_Grenade_M67_Item>1</HD_Grenade_M67_Item></inventory></li>
+      <li><role>HD_RaidRole_Grenadier</role><pawnKind>HD_MW_HelodRifleman</pawnKind><succession>2</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_M16A4_UBGL</weaponPreset>
+        <inventory><HD_40mmM381HE_Round>6</HD_40mmM381HE_Round><HD_Grenade_M67_Item>2</HD_Grenade_M67_Item></inventory></li>
+    </billets>
+  </Helodrace.RaidAI.RaidUnitDef>
+
+  <Helodrace.RaidAI.RaidUnitDef>
+    <defName>HD_RaidUnit_Marine_RifleSquad</defName><label>rifle squad</label>
+    <echelon>Squad</echelon>
+    <billets>
+      <li><role>HD_RaidRole_SquadLeader</role><pawnKind>HD_MW_HelodRifleman</pawnKind><commander>true</commander><succession>0</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+        <inventory><HD_Grenade_M67_Item>2</HD_Grenade_M67_Item><HD_Grenade_M84_Item>1</HD_Grenade_M84_Item></inventory></li>
+      <li><role>HD_RaidRole_AssistantSquadLeader</role><pawnKind>HD_MW_HelodRifleman</pawnKind><succession>1</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+        <inventory><HD_Grenade_M67_Item>2</HD_Grenade_M67_Item><HD_Grenade_M8_Item>2</HD_Grenade_M8_Item></inventory></li>
+      <li><role>HD_RaidRole_SquadSystemsOperator</role><pawnKind>HD_MW_HelodRifleman</pawnKind><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+        <packedBuildings><HD_FPVDrone>2</HD_FPVDrone></packedBuildings>
+        <inventory>
+          <HD_FPVModule_TargetAcquisition>1</HD_FPVModule_TargetAcquisition>
+          <HD_FPVModule_HE>1</HD_FPVModule_HE>
+          <HD_FPVModule_HEAT>1</HD_FPVModule_HEAT>
+          <HD_FPVModule_MortarDrop>1</HD_FPVModule_MortarDrop>
+          <HD_60mmMortarShell_M720HE>2</HD_60mmMortarShell_M720HE>
+          <HD_FPVFiberSpool>1</HD_FPVFiberSpool>
+        </inventory>
+        <extraPointCost>100</extraPointCost></li>
+    </billets>
+    <children>
+      <li><unit>HD_RaidUnit_Marine_Fireteam</unit><count>3</count></li>
+    </children>
+  </Helodrace.RaidAI.RaidUnitDef>
+
+  <Helodrace.RaidAI.RaidUnitDef>
+    <defName>HD_RaidUnit_Marine_RiflePlatoon</defName><label>rifle platoon</label>
+    <echelon>Platoon</echelon>
+    <billets>
+      <li><role>HD_RaidRole_PlatoonLeader</role><pawnKind>HD_MW_HelodRifleman</pawnKind><commander>true</commander><succession>0</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+        <inventory><HD_Grenade_M8_Item>1</HD_Grenade_M8_Item></inventory></li>
+      <li><role>HD_RaidRole_PlatoonSergeant</role><pawnKind>HD_MW_HelodRifleman</pawnKind><succession>1</succession><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_M16A4_Default</weaponPreset>
+        <inventory><HD_Grenade_M67_Item>2</HD_Grenade_M67_Item></inventory></li>
+      <li><role>HD_RaidRole_RadioOperator</role><pawnKind>HD_MW_HelodRifleman</pawnKind><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset></li>
+      <li><role>HD_RaidRole_Corpsman</role><pawnKind>HD_MW_HelodRifleman</pawnKind><onlyIssuedGear>true</onlyIssuedGear>
+        <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+        <inventory><MedicineIndustrial>4</MedicineIndustrial></inventory></li>
+    </billets>
+    <children>
+      <li><unit>HD_RaidUnit_Marine_RifleSquad</unit><count>3</count></li>
+    </children>
+  </Helodrace.RaidAI.RaidUnitDef>
+
+  <Helodrace.RaidAI.RaidDoctrineDef>
+    <defName>HD_RaidDoctrine_Marine</defName><label>modern maneuver doctrine</label>
+    <raidUnits>
+      <li>HD_RaidUnit_Marine_RifleSquad</li>
+      <li>HD_RaidUnit_Marine_RiflePlatoon</li>
+    </raidUnits>
+    <pointTolerance>0.1</pointTolerance>
+    <onePlatoonPersonnel>40</onePlatoonPersonnel>
+    <!-- Team leaders carry on under intent; a new leader takes over quickly. -->
+    <commandLossTicks>90</commandLossTicks>
+  </Helodrace.RaidAI.RaidDoctrineDef>
+</Defs>

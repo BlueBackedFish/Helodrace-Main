@@ -37,6 +37,9 @@
       <li Class="Helodrace.Squads.FactionOrganizationExtension">
         <doctrine>HD_Doctrine_GreatWar</doctrine>
       </li>
+      <li Class="Helodrace.RaidAI.RaidDoctrineExtension">
+        <doctrine>HD_RaidDoctrine_1945</doctrine>
+      </li>
     </modExtensions>
     <label>Helod Mercantile Association</label>
     <fixedName>Helod Mercantile Association</fixedName>
@@ -249,6 +252,9 @@
     <modExtensions>
       <li Class="Helodrace.Squads.FactionOrganizationExtension">
         <doctrine>HD_Doctrine_Modern</doctrine>
+      </li>
+      <li Class="Helodrace.RaidAI.RaidDoctrineExtension">
+        <doctrine>HD_RaidDoctrine_Marine</doctrine>
       </li>
     </modExtensions>
     <label>Vesenica State</label>

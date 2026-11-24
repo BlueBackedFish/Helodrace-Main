@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    1944-45 US Army rifle platoon. The 12-man squad is led by one squad leader;
+    in contact it splits into Able (scouts), Baker (BAR team + assistant squad
+    leader) and Charlie (riflemen). The split is a tactical decision, not a
+    separate unit, so the squad has no child units.
+    Costs are the PawnKinds' combatPower: squad 1000, platoon 3400.
+    The rifle grenadier keeps a plain rifle until a rifle grenade launcher exists.
+  -->
+  <Helodrace.RaidAI.RaidUnitDef>
+    <defName>HD_RaidUnit_1945_RifleSquad</defName><label>rifle squad</label>
+    <echelon>Squad</echelon>
+    <billets>
+      <li><role>HD_RaidRole_SquadLeader</role><pawnKind>HD_GW_HelodSMG</pawnKind><commander>true</commander><succession>0</succession>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII><HD_Grenade_M8_Item>1</HD_Grenade_M8_Item></inventory></li>
+      <li><role>HD_RaidRole_AssistantSquadLeader</role><pawnKind>HD_GW_HelodRifleman</pawnKind><succession>1</succession>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII><HD_Grenade_M8_Item>1</HD_Grenade_M8_Item></inventory></li>
+      <li><role>HD_RaidRole_Scout</role><pawnKind>HD_GW_HelodRifleman</pawnKind><count>2</count>
+        <inventory><HD_Grenade_MKII>1</HD_Grenade_MKII></inventory></li>
+      <li><role>HD_RaidRole_AutomaticRifleman</role><pawnKind>HD_GW_HelodHAR</pawnKind>
+        <inventory><HD_Grenade_MKII>1</HD_Grenade_MKII></inventory></li>
+      <li><role>HD_RaidRole_AssistantAutomaticRifleman</role><pawnKind>HD_GW_HelodRifleman</pawnKind>
+        <inventory><HD_Grenade_MKII>1</HD_Grenade_MKII></inventory></li>
+      <li><role>HD_RaidRole_AmmunitionBearer</role><pawnKind>HD_GW_HelodCarbine</pawnKind>
+        <inventory><HD_Grenade_MKII>1</HD_Grenade_MKII></inventory></li>
+      <li><role>HD_RaidRole_Rifleman</role><pawnKind>HD_GW_HelodRifleman</pawnKind><count>4</count>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory></li>
+      <li><role>HD_RaidRole_Grenadier</role><pawnKind>HD_GW_HelodRifleman</pawnKind>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory></li>
+    </billets>
+  </Helodrace.RaidAI.RaidUnitDef>
+
+  <Helodrace.RaidAI.RaidUnitDef>
+    <defName>HD_RaidUnit_1945_RiflePlatoon</defName><label>rifle platoon</label>
+    <echelon>Platoon</echelon>
+    <billets>
+      <li><role>HD_RaidRole_PlatoonLeader</role><pawnKind>HD_GW_HelodCarbine</pawnKind><commander>true</commander><succession>0</succession>
+        <inventory><HD_Grenade_M8_Item>1</HD_Grenade_M8_Item></inventory></li>
+      <li><role>HD_RaidRole_PlatoonSergeant</role><pawnKind>HD_GW_HelodRifleman</pawnKind><succession>1</succession>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory></li>
+      <li><role>HD_RaidRole_PlatoonGuide</role><pawnKind>HD_GW_HelodRifleman</pawnKind><succession>2</succession>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory></li>
+      <!-- One messenger carries the platoon radio until a lighter handheld set exists. -->
+      <li><role>HD_RaidRole_Messenger</role><pawnKind>HD_GW_HelodCarbine</pawnKind>
+        <apparel><li>HD_Apparel_SCR300_Radio</li></apparel></li>
+      <li><role>HD_RaidRole_Messenger</role><pawnKind>HD_GW_HelodCarbine</pawnKind></li>
+    </billets>
+    <children>
+      <li><unit>HD_RaidUnit_1945_RifleSquad</unit><count>3</count></li>
+    </children>
+  </Helodrace.RaidAI.RaidUnitDef>
+
+  <Helodrace.RaidAI.RaidDoctrineDef>
+    <defName>HD_RaidDoctrine_1945</defName><label>1945 infantry doctrine</label>
+    <raidUnits>
+      <li>HD_RaidUnit_1945_RifleSquad</li>
+      <li>HD_RaidUnit_1945_RiflePlatoon</li>
+    </raidUnits>
+    <pointTolerance>0.1</pointTolerance>
+    <onePlatoonPersonnel>41</onePlatoonPersonnel>
+    <!-- One squad leader directs everyone; losing him stalls the squad for long. -->
+    <commandLossTicks>300</commandLossTicks>
+  </Helodrace.RaidAI.RaidDoctrineDef>
+</Defs>

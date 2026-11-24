@@ -9,11 +9,19 @@ namespace Helodrace
     // Vanilla: vanilla raid AI plus BasicRaidAI. Squad: the rewritten squad AI
     // (mod setting). Legacy: the previous tactical engine, kept only as a
     // command-line reference until the squad AI covers its features.
-    public enum TacticalEngineKind { Vanilla, Legacy, Squad }
+    // Doctrine: the new doctrine raid AI (Docs/전술/습격 AI 신규 설계.md), built
+    // from scratch; it replaces the organization generator of the other engines.
+    public enum TacticalEngineKind { Vanilla, Legacy, Squad, Doctrine }
     [AttributeUsage(AttributeTargets.Class)]
     internal sealed class LegacyEngineAttribute : Attribute { }
     [AttributeUsage(AttributeTargets.Class)]
     internal sealed class SquadTacticalAttribute : Attribute { }
+    // Installed only with the doctrine raid AI.
+    [AttributeUsage(AttributeTargets.Class)]
+    internal sealed class DoctrineRaidAIAttribute : Attribute { }
+    // Raid generation of the older engines; replaced by the doctrine raid AI.
+    [AttributeUsage(AttributeTargets.Class)]
+    internal sealed class PreDoctrineRaidAttribute : Attribute { }
 
     // Fixed before patches/components are installed. Never switch a live raid's owner.
     public static class TacticalEngineSelection
@@ -22,6 +30,7 @@ namespace Helodrace
         // The command-line switch (test harnesses) overrides the mod setting.
         public static TacticalEngineKind Kind => selected ?? (selected =
             GenCommandLine.TryGetCommandLineArg("hdTacticalEngine", out string value) ? Parse(value)
+            : RaidSettings.DoctrineRaidAI ? TacticalEngineKind.Doctrine
             : RaidSettings.TacticalAI ? TacticalEngineKind.Squad : TacticalEngineKind.Vanilla).Value;
         public static bool NewImplemented => true;
         public static string EffectiveEngine => Kind.ToString().ToLowerInvariant();
@@ -34,12 +43,15 @@ namespace Helodrace
                 case "legacy": return TacticalEngineKind.Legacy;
                 case null:
                 case "squad": return TacticalEngineKind.Squad;
-                default: throw new ArgumentException("hdTacticalEngine must be vanilla, legacy or squad.");
+                case "doctrine": return TacticalEngineKind.Doctrine;
+                default: throw new ArgumentException("hdTacticalEngine must be vanilla, legacy, squad or doctrine.");
             }
         }
         public static bool Install(Type type, TacticalEngineKind engine) =>
             type.IsDefined(typeof(LegacyEngineAttribute), false) ? engine == TacticalEngineKind.Legacy
-            : !type.IsDefined(typeof(SquadTacticalAttribute), false) || engine == TacticalEngineKind.Squad;
+            : type.IsDefined(typeof(SquadTacticalAttribute), false) ? engine == TacticalEngineKind.Squad
+            : type.IsDefined(typeof(DoctrineRaidAIAttribute), false) ? engine == TacticalEngineKind.Doctrine
+            : !type.IsDefined(typeof(PreDoctrineRaidAttribute), false) || engine != TacticalEngineKind.Doctrine;
         internal static void InstallPatches(Harmony harmony, Assembly assembly)
         {
             foreach (Type type in assembly.GetTypes())

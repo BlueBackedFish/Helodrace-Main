@@ -206,6 +206,7 @@ namespace Helodrace.Squads
         }
     }
 
+    [PreDoctrineRaid]
     [HarmonyPatch(typeof(PawnGroupMakerUtility), nameof(PawnGroupMakerUtility.GeneratePawns))]
     public static class Patch_PawnGroupMaker_Organization
     {
@@ -217,6 +218,7 @@ namespace Helodrace.Squads
         }
     }
 
+    [PreDoctrineRaid]
     [HarmonyPatch(typeof(PawnGroupMakerUtility), nameof(PawnGroupMakerUtility.GeneratePawnKindsExample))]
     public static class Patch_PawnGroupMaker_OrganizationPreview
     {
@@ -231,6 +233,7 @@ namespace Helodrace.Squads
 
     // Native incidents adjust their points before GeneratePawns. A complete
     // organization cannot use the vanilla minimum cost of one individual pawn.
+    [PreDoctrineRaid]
     [HarmonyPatch(typeof(RaidStrategyWorker), nameof(RaidStrategyWorker.MinimumPoints))]
     public static class Patch_RaidStrategy_OrganizationMinimum
     {

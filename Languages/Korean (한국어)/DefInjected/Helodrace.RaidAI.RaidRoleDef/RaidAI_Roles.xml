@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_RaidRole_PlatoonLeader.label>소대장</HD_RaidRole_PlatoonLeader.label>
+  <HD_RaidRole_PlatoonSergeant.label>소대 선임하사</HD_RaidRole_PlatoonSergeant.label>
+  <HD_RaidRole_PlatoonGuide.label>소대 향도</HD_RaidRole_PlatoonGuide.label>
+  <HD_RaidRole_SquadLeader.label>분대장</HD_RaidRole_SquadLeader.label>
+  <HD_RaidRole_AssistantSquadLeader.label>부분대장</HD_RaidRole_AssistantSquadLeader.label>
+  <HD_RaidRole_FireteamLeader.label>화력조장</HD_RaidRole_FireteamLeader.label>
+  <HD_RaidRole_Scout.label>정찰병</HD_RaidRole_Scout.label>
+  <HD_RaidRole_AutomaticRifleman.label>자동소총수</HD_RaidRole_AutomaticRifleman.label>
+  <HD_RaidRole_AssistantAutomaticRifleman.label>자동소총 부사수</HD_RaidRole_AssistantAutomaticRifleman.label>
+  <HD_RaidRole_AmmunitionBearer.label>탄약수</HD_RaidRole_AmmunitionBearer.label>
+  <HD_RaidRole_Rifleman.label>소총수</HD_RaidRole_Rifleman.label>
+  <HD_RaidRole_Grenadier.label>유탄수</HD_RaidRole_Grenadier.label>
+  <HD_RaidRole_Messenger.label>전령</HD_RaidRole_Messenger.label>
+  <HD_RaidRole_RadioOperator.label>무전병</HD_RaidRole_RadioOperator.label>
+  <HD_RaidRole_Corpsman.label>위생병</HD_RaidRole_Corpsman.label>
+  <HD_RaidRole_SquadSystemsOperator.label>분대 장비 운용병</HD_RaidRole_SquadSystemsOperator.label>
+</LanguageData>

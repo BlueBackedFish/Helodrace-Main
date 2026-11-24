@@ -27,8 +27,10 @@ namespace Helodrace.Squads
         public bool Chemical => def.GetModExtension<MortarRaidExtension>()?.chemical == true;
         public int KitCost => RaidMortarPolicy.KitCost(Chemical);
         public override float MinimumPoints(Faction faction, PawnGroupKindDef groupKind) => base.MinimumPoints(faction, groupKind) + KitCost;
+        // These raids need the older organization, which the doctrine raid AI replaces.
         public override bool CanUseWith(IncidentParms parms, PawnGroupKindDef groupKind) =>
-            parms.faction?.def.GetModExtension<FactionOrganizationExtension>()?.doctrine != null
+            TacticalEngineSelection.Kind != TacticalEngineKind.Doctrine
+            && parms.faction?.def.GetModExtension<FactionOrganizationExtension>()?.doctrine != null
             && parms.faction.HostileTo(Faction.OfPlayer)
             && (!Chemical || parms.faction.def.defName == "HD_HelodCivilLowFaction") && base.CanUseWith(parms, groupKind);
         public override void MakeLords(IncidentParms parms, List<Pawn> pawns)

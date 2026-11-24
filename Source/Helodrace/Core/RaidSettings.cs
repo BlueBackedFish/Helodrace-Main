@@ -7,6 +7,8 @@ namespace Helodrace
         public bool limitToOnePlatoon = true;
         // Selects the rewritten squad AI; vanilla raid AI is the default.
         public bool tacticalAI;
+        // Selects the doctrine raid AI; takes precedence over tacticalAI. Restart required.
+        public bool doctrineRaidAI;
         public bool bodyVariants;
         public bool unifiedBallistics = true;
         public bool ballisticImpactDebug;
@@ -20,11 +22,13 @@ namespace Helodrace
         public static bool UnifiedBallisticsLocked => ModsConfig.IsActive(LobosArsenalPackageId);
         public static bool UnifiedBallistics => UnifiedBallisticsLocked
             || (HelodraceBase.Instance?.RaidOptions?.unifiedBallistics ?? true);
+        public static bool DoctrineRaidAI => HelodraceBase.Instance?.RaidOptions?.doctrineRaidAI ?? false;
         public static bool TacticalAI => HelodraceBase.Instance?.RaidOptions?.tacticalAI ?? false;
         public override void ExposeData()
         {
             Scribe_Values.Look(ref limitToOnePlatoon, "limitRaidToOnePlatoon", true);
             Scribe_Values.Look(ref tacticalAI, "tacticalAI", false);
+            Scribe_Values.Look(ref doctrineRaidAI, "doctrineRaidAI", false);
             Scribe_Values.Look(ref bodyVariants, "bodyVariants", false);
             Scribe_Values.Look(ref unifiedBallistics, "unifiedBallistics", true);
             Scribe_Values.Look(ref ballisticImpactDebug, "ballisticImpactDebug", false);

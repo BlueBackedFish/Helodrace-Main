@@ -14,8 +14,18 @@ internal static class TacticalEngineSelectionTests
         if (TacticalEngineSelection.Parse(null) != TacticalEngineKind.Squad
             || TacticalEngineSelection.Parse("VANILLA") != TacticalEngineKind.Vanilla
             || TacticalEngineSelection.Parse("legacy") != TacticalEngineKind.Legacy
-            || TacticalEngineSelection.Parse("Squad") != TacticalEngineKind.Squad)
+            || TacticalEngineSelection.Parse("Squad") != TacticalEngineKind.Squad
+            || TacticalEngineSelection.Parse("doctrine") != TacticalEngineKind.Doctrine)
             throw new Exception("Engine selection parser/default failed.");
+        // The doctrine raid AI replaces raid generation; the older generator must not run beside it.
+        foreach (Type type in new[] { typeof(Helodrace.RaidAI.GameComponent_RaidForces), typeof(Helodrace.RaidAI.Patch_RaidAI_GeneratePawns),
+            typeof(Helodrace.RaidAI.Patch_RaidAI_MinimumPoints) })
+            if (Enum.GetValues<TacticalEngineKind>().Any(engine => TacticalEngineSelection.Install(type, engine) != (engine == TacticalEngineKind.Doctrine)))
+                throw new Exception("Doctrine raid AI isolation failed: " + type);
+        foreach (Type type in new[] { typeof(Helodrace.Squads.Patch_PawnGroupMaker_Organization), typeof(Helodrace.Squads.Patch_PawnGroupMaker_OrganizationPreview),
+            typeof(Helodrace.Squads.Patch_RaidStrategy_OrganizationMinimum) })
+            if (Enum.GetValues<TacticalEngineKind>().Any(engine => TacticalEngineSelection.Install(type, engine) == (engine == TacticalEngineKind.Doctrine)))
+                throw new Exception("Older organization generator must run in every engine except doctrine: " + type);
         try { TacticalEngineSelection.Parse("garbage"); throw new Exception("Invalid engine accepted."); }
         catch (ArgumentException) { }
         var auditSpeed = AccessTools.Method(typeof(MapComponent_TacticalEngineAudit), "AuditTimeSpeed");

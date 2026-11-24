@@ -562,6 +562,20 @@ ISuppressionProvider
 
 N1~N6이 끝나면 1개 분대 단위 습격이 완전히 동작한다. N7부터 소대 규모로 넓힌다.
 
+### 14.2 구현 현황
+
+**N1 — 구현·검사 완료 (2026-11-24)**
+
+- 엔진: `TacticalEngineKind.Doctrine`. 모드 설정 "교리 습격 AI (개발 중)" 또는 `-hdTacticalEngine=doctrine`, 재시작 후 적용. 새 코드는 `[DoctrineRaidAI]` 속성으로 이 엔진에서만 설치되고, 기존 편제 생성 패치는 `[PreDoctrineRaid]`로 이 엔진에서 설치되지 않는다. 기존 소탕·박격포 습격 전략은 이 엔진에서 선택되지 않는다(구 조직에 의존).
+- 코드 `Source/Helodrace/RaidAI/`: Def(`RaidRoleDef`·`RaidUnitDef`·`RaidDoctrineDef`·`RaidDoctrineExtension`), 포인트→완편 부대 계획기, 습격대 트리·승계, 저장 레지스트리, 폰 생성 패치, 개발자 메뉴 `Helodrace/Raid AI`.
+- 편제 `Defs/RaidAI/`: 1945 12인 소총분대(1,000pt)·41인 소대(3,400pt), 현대 12인 분대(1,960pt, 드론 2대·모듈 지급)·40인 소대(6,500pt). 포인트 10% 1회 초과 허용, 남은 포인트는 지원 포인트, "1소대 제한" 설정 시 1소대 상한.
+- 승계: 원래 지휘관 → 부대 내 명시 순서 → 하위 부대 지휘관 → 권한 순. 혼란 시간 1945 300틱 / 현대 90틱. 원래 지휘관이 회복하면 지휘권 반환. 사망자는 빈 자리로 남는다. 도착 전(생성·수송 중)에는 손실로 보지 않는다. 전원 빈 자리, 도착 후 맵에 남은 인원 없음, 60,000틱 안에 도착하지 않음 중 하나면 습격대를 정리한다.
+- 검사: 계획기 `dotnet run --project Source/Tests/RaidAIPlanner/RaidAIPlanner.Tests.csproj`(16개), 실제 RimWorld 1.7 `Source/Tests/RaidAI/Start-Checks.ps1 -RuntimeRoot <.codex-staging 하위 새 경로>`(엔진 격리, 4개 편제의 인원·역할·장비, 최소 포인트, 1945·현대 분대와 1945 소대 승계, 지휘권 반환, 저장·불러오기 일치), 기존 `RaidTacticalBindings`(62개, 교리 엔진 격리 추가).
+
+**N1에서 남은 대체 장비** (15장 아이템 제작 후 교체): 1945 유탄수는 소총 유탄 발사기 대신 M1 소총, 1945 소대 전령은 소형 무전기 대신 SCR-300.
+
+**알려진 영향**: 최소 습격 포인트가 1945 약 909pt, 현대 약 1,782pt로 올라간다(완편 분대 1개 비용). 이보다 적은 포인트의 습격도 분대 1개로 온다.
+
 ---
 
 ## 15. 필요한 아이템·역할·추가 요소 목록

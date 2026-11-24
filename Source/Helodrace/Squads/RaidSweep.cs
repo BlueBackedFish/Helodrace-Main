@@ -10,8 +10,10 @@ namespace Helodrace.Squads
 {
     public class RaidStrategyWorker_HelodSweep : RaidStrategyWorker
     {
+        // These raids need the older organization, which the doctrine raid AI replaces.
         public override bool CanUseWith(IncidentParms parms, PawnGroupKindDef groupKind) =>
-            parms.faction?.def.GetModExtension<FactionOrganizationExtension>()?.doctrine != null
+            TacticalEngineSelection.Kind != TacticalEngineKind.Doctrine
+            && parms.faction?.def.GetModExtension<FactionOrganizationExtension>()?.doctrine != null
             && parms.faction.HostileTo(Faction.OfPlayer) && base.CanUseWith(parms, groupKind);
         protected override LordJob MakeLordJob(IncidentParms parms, Map map, List<Pawn> pawns, int raidSeed) => new LordJob_HelodSweep(parms.faction);
     }
