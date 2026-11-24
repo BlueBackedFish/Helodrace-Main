@@ -15,9 +15,8 @@ static class GunshotReview
         public float peakDb, earlyRmsDb, crackRatio, centroidHz, actionRatio, tonality, highShare, renderMs;
     }
 
-    public static Measure Analyze(string name, float[] pcm, float renderMs, float lockTime)
+    public static Measure Analyze(string name, float[] pcm, float renderMs, float lockTime, int rate = GraphGunshotSynth.SampleRate)
     {
-        int rate = GraphGunshotSynth.SampleRate;
         float peak = pcm.Max(Math.Abs);
         float early = Rms(pcm, 0, (int)(0.05f * rate));
         // Crack: mean sample-to-sample change (high frequency) where the bullet's N-wave sits
@@ -30,7 +29,7 @@ static class GunshotReview
         return new Measure
         {
             name = name, peakDb = Db(peak), earlyRmsDb = Db(early), crackRatio = crack,
-            centroidHz = Centroid(pcm, 0, 4096), actionRatio = action, tonality = Tonality(pcm, (int)(0.02f * rate), 4096), highShare = HighShare(pcm, (int)(0.02f * rate)), renderMs = renderMs,
+            centroidHz = Centroid(pcm, 0, 4096), actionRatio = action, tonality = Tonality(pcm, (int)(0.02f * rate), 4096), highShare = HighShare(pcm, (int)(0.02f * rate), rate), renderMs = renderMs,
         };
     }
 
@@ -56,7 +55,7 @@ static class GunshotReview
     }
 
     /// <summary>Share of the first samples' energy above 3 kHz: how sharp the report is.</summary>
-    public static float HighShare(float[] x, int n)
+    public static float HighShare(float[] x, int n, int rate = GraphGunshotSynth.SampleRate)
     {
         int size = 1;
         while (size < n) size <<= 1;
@@ -66,7 +65,7 @@ static class GunshotReview
         {
             double e = mags[k] * mags[k];
             all += e;
-            if (k * (double)GraphGunshotSynth.SampleRate / size > 3000) high += e;
+            if (k * (double)rate / size > 3000) high += e;
         }
         return (float)(high / Math.Max(1e-12, all));
     }

@@ -7,6 +7,7 @@ using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace Helodrace.Tests.ModularGraph;
 
@@ -218,6 +219,24 @@ public sealed class Checks : GameComponent
             Write($"  report {r.name}: peak {m.peakDb:0.0} dBFS, first 50 ms {m.earlyRmsDb:0.0} dB, crack {m.crackRatio:0.00}, centroid {m.centroidHz:0} Hz, lock click {m.actionRatio:0.0}x, tonality {m.tonality:0.0}, above 3 kHz {m.highShare:0.00}, {m.renderMs:0} ms");
         }
         GunshotReview.WriteSheet(Path.Combine(output, "gunshot-spectrograms.png"), sheetRows);
+        // Loudness against the vanilla assault rifle shot, played at the same def volume.
+        var vanillaClips = DefDatabase<SoundDef>.GetNamed("Shot_AssaultRifle").subSounds[0].grains
+            .SelectMany(g => g.GetResolvedGrains()).OfType<ResolvedGrain_Clip>().Select(g => g.clip).Where(c => c != null).ToList();
+        var vanillaLevels = new List<(float early, float peak)>();
+        foreach (UnityEngine.AudioClip clip in vanillaClips)
+        {
+            var raw = new float[clip.samples * clip.channels];
+            if (!clip.GetData(raw, 0)) continue;
+            var mono = new float[clip.samples];
+            for (int i = 0; i < clip.samples; i++) { float sum = 0; for (int c = 0; c < clip.channels; c++) sum += raw[i * clip.channels + c]; mono[i] = sum / clip.channels; }
+            var vm = GunshotReview.Analyze("vanilla", mono, 0f, 0.06f, clip.frequency);
+            vanillaLevels.Add((vm.earlyRmsDb, vm.peakDb));
+            Write($"  vanilla {clip.name}: {clip.channels} ch {clip.frequency} Hz, peak {vm.peakDb:0.0} dBFS, first 50 ms {vm.earlyRmsDb:0.0} dB, above 3 kHz {vm.highShare:0.00}");
+        }
+        float vanillaEarly = vanillaLevels.Average(v => v.early);
+        Write($"  master gain x{GraphGunshotSynth.MasterGain:0.00} ({20 * Math.Log10(GraphGunshotSynth.MasterGain):0.0} dB), vanilla mean {vanillaEarly:0.0} dB, reference {GraphGunshotSynth.ReferenceLoudnessDb:0.0} dB");
+        Check(Math.Abs(M(0).earlyRmsDb - vanillaEarly) < 1.5f,
+            $"The M4A1 report is as loud as the vanilla assault rifle shot (first 50 ms {M(0).earlyRmsDb:0.0} dB vs vanilla {vanillaEarly:0.0} dB)");
         Write("SHEET: gunshot-spectrograms.png (rows: " + string.Join(", ", reports.Select(r => r.name)) + ")");
         GunshotReview.Measure M(int i) => measures[reports[i].name];
         Check(M(4).earlyRmsDb < M(0).earlyRmsDb - 12f && M(5).earlyRmsDb < M(4).earlyRmsDb,
@@ -240,7 +259,8 @@ public sealed class Checks : GameComponent
         // Unsuppressed, the blast masks the crack at the shooter; it is heard along the trajectory instead.
         Check(suppressedGain > 2f && !reports[5].settings.Supersonic && !reports[7].settings.Supersonic,
             $"Supersonic rounds keep their crack through a suppressor (x{suppressedGain:0.0} over a subsonic round; unsuppressed the blast masks it at the shooter, x{openGain:0.00}); subsonic rounds have none");
-        Check(M(6).centroidHz < M(0).centroidHz && M(7).earlyRmsDb < M(1).earlyRmsDb - 10f,
+        // Mastering to the vanilla level compresses loud reports, so the .22 gap (about 20 dB raw) shrinks.
+        Check(M(6).centroidHz < M(0).centroidHz && M(7).earlyRmsDb < M(1).earlyRmsDb - 8f,
             $"A 12.7mm conversion is deeper ({M(6).centroidHz:0} vs {M(0).centroidHz:0} Hz) and a .22 conversion much quieter");
         Check(M(4).actionRatio > M(0).actionRatio && M(9).actionRatio < 1.5f,
             "The action is heard over a suppressed report; a manual rifle has no cycling clicks");
@@ -269,8 +289,10 @@ public sealed class Checks : GameComponent
             // The reflected front: the next rise past half the front one, after the direct wave ends.
             int after = front + (int)(GraphBulletCrack.Duration(d, l, v, r) * GraphGunshotSynth.SampleRate) + 6;
             int second = -1;
+            // The reflected front is the steepest rise after the direct wave (the wake sizzle is far weaker).
+            float best = steepest * 0.3f;
             for (int i = after + 1; i < crack.Length; i++)
-                if (crack[i] - crack[i - 1] > steepest * 0.3f) { second = i; break; }
+                if (crack[i] - crack[i - 1] > best) { best = crack[i] - crack[i - 1]; second = i; }
             float gapMs = second < 0 ? -1f : (second - front) * 1000f / GraphGunshotSynth.SampleRate;
             Write($"  crack {name}: peak {20 * Math.Log10(peak):0.0} dBFS, steepest step {steepest / peak:0.00} of peak, reflection after {gapMs:0.00} ms");
             GunshotReview.WriteWav(Path.Combine(output, "crack-" + string.Concat(name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '-')) + ".wav"), crack);

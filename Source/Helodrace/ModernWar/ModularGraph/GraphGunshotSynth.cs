@@ -83,7 +83,93 @@ namespace Helodrace.ModernWar.ModularGraph
         public const int SampleRate = 48000;
         public const float Seconds = 1.1f;
 
+        /// <summary>
+        /// Loudness of the vanilla assault rifle shot over its first 50 ms (RMS dBFS, measured in
+        /// the 1.7 game from Shot_AssaultRifle's four clips). The M4A1 is mastered to this level.
+        /// </summary>
+        public const float ReferenceLoudnessDb = -10.6f;
+        /// <summary>Limiter ceiling (-1 dBFS).</summary>
+        private const float Ceiling = 0.89f;
+        private static float? masterGain;
+
+        /// <summary>The finished report: raw synthesis, then mastering gain and a lookahead limiter.</summary>
         public static float[] Render(GraphGunshotSettings s, int variant)
+        {
+            float[] raw = RenderRaw(s, variant);
+            Master(raw, MasterGain);
+            return raw;
+        }
+
+        /// <summary>
+        /// One gain for every rifle, found once: the M4A1 (14.5-inch barrel, A2 flash hider) is
+        /// rendered and the gain searched until its first 50 ms reach the vanilla level. Other
+        /// settings keep their loudness relative to it.
+        /// </summary>
+        public static float MasterGain
+        {
+            get
+            {
+                if (masterGain != null) return masterGain.Value;
+                var reference = new GraphGunshotSettings
+                {
+                    barrelInches = 14.5f, gasBalance = 1.25f, roundsPerMinute = 800f,
+                    device = new GraphMuzzleDevice { flashSuppression = 0.62f, coneSpread = 7f, blastGainDb = -0.5f },
+                };
+                float[] raw = RenderRaw(reference, 0);
+                float low = 0.5f, high = 40f;
+                for (int step = 0; step < 24; step++)
+                {
+                    float mid = MathF.Sqrt(low * high);
+                    var trial = (float[])raw.Clone();
+                    Master(trial, mid);
+                    if (EarlyLoudnessDb(trial) < ReferenceLoudnessDb) low = mid; else high = mid;
+                }
+                masterGain = MathF.Sqrt(low * high);
+                return masterGain.Value;
+            }
+        }
+
+        /// <summary>RMS of the first 50 ms in dBFS.</summary>
+        public static float EarlyLoudnessDb(float[] pcm)
+        {
+            int n = Math.Min(pcm.Length, (int)(0.05f * SampleRate));
+            double sum = 0;
+            for (int i = 0; i < n; i++) sum += pcm[i] * pcm[i];
+            return 20f * MathF.Log10(MathF.Max(1e-6f, (float)Math.Sqrt(sum / n)));
+        }
+
+        /// <summary>
+        /// Gain, then a 2 ms lookahead peak limiter (instant attack, 60 ms release) to -1 dBFS:
+        /// loud reports are held dense like recorded gunshots instead of clipping, quiet ones
+        /// pass untouched.
+        /// </summary>
+        private static void Master(float[] pcm, float gain)
+        {
+            int lookahead = (int)(0.002f * SampleRate);
+            float release = 1f - MathF.Exp(-1f / (0.06f * SampleRate));
+            var peaks = new float[pcm.Length];
+            // Running maximum of |x| over the next lookahead samples (monotonic deque in an array).
+            var deque = new int[pcm.Length];
+            int head = 0, tail = 0;
+            for (int i = pcm.Length - 1; i >= 0; i--)
+            {
+                float v = MathF.Abs(pcm[i]);
+                while (tail > head && MathF.Abs(pcm[deque[tail - 1]]) <= v) tail--;
+                deque[tail++] = i;
+                while (deque[head] > i + lookahead) head++;
+                peaks[i] = MathF.Abs(pcm[deque[head]]) * gain;
+            }
+            float g = 1f;
+            for (int i = 0; i < pcm.Length; i++)
+            {
+                float required = peaks[i] > Ceiling ? Ceiling / peaks[i] : 1f;
+                g = required < g ? required : MathF.Min(required, g + (1f - g) * release);
+                pcm[i] *= gain * g;
+            }
+        }
+
+        /// <summary>The report before mastering.</summary>
+        public static float[] RenderRaw(GraphGunshotSettings s, int variant)
         {
             int length = (int)(SampleRate * Seconds);
             var output = new float[length];
@@ -94,26 +180,26 @@ namespace Helodrace.ModernWar.ModularGraph
             // At the shooter the bullet's shock is still forming; the full crack is heard along
             // the trajectory. A little of it reaches the shooter ahead of the blast.
             if (s.Supersonic)
-                Mix(output, GraphBulletCrack.Render(s.cartridge.boreMm, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.3f);
+                Mix(output, GraphBulletCrack.Render(s.cartridge.boreMm, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.18f);
 
             // Muzzle blast. A suppressor traps most of it and leaves a muffled pop.
             float positive = 0.00042f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 3.4f : 1f);
             var pulse = new float[length];
             AddFriedlander(pulse, 0.0004f, positive, blast);
             // Broadband body of the blast: noise shaped by a fast decay, brighter for brakes.
-            float bodyDecay = 0.007f + 0.007f * MathF.Pow(s.cartridge.energy, 0.5f);
+            float bodyDecay = 0.011f + 0.009f * MathF.Pow(s.cartridge.energy, 0.5f);
             var body = new float[length];
             for (int i = 0; i < length; i++)
             {
                 float t = i / (float)SampleRate - 0.0004f;
                 if (t < 0f) continue;
-                body[i] = noise.Next() * blast * 0.55f * MathF.Exp(-t / bodyDecay);
+                body[i] = noise.Next() * blast * 0.8f * MathF.Exp(-t / bodyDecay);
             }
             // Wider bores move more gas more slowly: the blast's noise band sits lower.
             float boreTone = MathF.Pow(5.56f / Mathf.Clamp(s.cartridge.boreMm, 4f, 13f), 0.9f);
-            LowPass(body, (suppressed ? 1500f : s.device.brake ? 15000f : 11000f) * boreTone);
+            LowPass(body, (suppressed ? 1500f : s.device.brake ? 18000f : 14000f) * boreTone);
             LowPass(body, (suppressed ? 2500f : 17000f) * boreTone);
-            Mix(output, pulse, suppressed ? 0.35f : 1f);
+            Mix(output, pulse, suppressed ? 0.2f : 1f);
             Mix(output, body, 1f);
             if (!suppressed)
             {
@@ -125,11 +211,11 @@ namespace Helodrace.ModernWar.ModularGraph
                     float t = i / (float)SampleRate - 0.0004f;
                     snap[i] = t < 0f ? 0f : noise.Next() * MathF.Exp(-t / 0.0012f);
                 }
-                HighPass(snap, 2500f);
-                for (int i = 0; i < snap.Length; i++) output[i] += snap[i] * blast * (s.device.brake ? 1.2f : 0.95f) * boreTone;
+                HighPass(snap, 4000f);
+                for (int i = 0; i < snap.Length; i++) output[i] += snap[i] * blast * (s.device.brake ? 1.6f : 1.3f) * boreTone;
             }
             // Low thump of the expanding gas: short, so it reads as weight rather than a tone.
-            AddDampedSine(output, 0.0006f, s.LowFrequency, 0.011f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.45f : 0.24f));
+            AddDampedSine(output, 0.0006f, s.LowFrequency, 0.011f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.3f : 0.24f));
 
             if (suppressed)
             {
@@ -149,7 +235,8 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 float cycle = 60f / Mathf.Clamp(s.roundsPerMinute, 300f, 1400f);
                 float drive = Mathf.Clamp(s.gasBalance, 0.5f, 2f);
-                float hit = 0.035f + 0.08f * (Mathf.Clamp(drive, 0.6f, 1.6f) - 1f);
+                // Parts strike harder with a stronger cartridge's recoil impulse.
+                float hit = (0.016f + 0.04f * (Mathf.Clamp(drive, 0.6f, 1.6f) - 1f)) * Mathf.Clamp(MathF.Sqrt(s.cartridge.energy), 0.3f, 1.4f);
                 float back = cycle * 0.42f / MathF.Sqrt(drive);
                 float lockTime = cycle * 0.85f;
                 // Carrier bottoming in the buffer: a dull, low clack (the buffer weight is damped).
@@ -172,10 +259,8 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             LowPass(tail, 2600f * boreTone);
             LowPass(tail, 1700f * boreTone);
-            Mix(output, tail, 0.26f * blast * (suppressed ? 0.25f : 1f));
+            Mix(output, tail, 0.34f * blast * (suppressed ? 0.25f : 1f));
 
-            // Gentle saturation keeps loud reports below clipping while preserving level differences.
-            for (int i = 0; i < length; i++) output[i] = MathF.Tanh(output[i] * 0.9f) * 0.92f;
             FadeOut(output, 0.08f);
             return output;
         }

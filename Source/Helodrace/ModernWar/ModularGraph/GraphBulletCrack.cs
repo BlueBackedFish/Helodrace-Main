@@ -66,33 +66,32 @@ namespace Helodrace.ModernWar.ModularGraph
             float level = Overpressure(diameterMm, lengthMm, velocity, missM) / Overpressure(5.7f, 23f, 948f, 6f);
             float r = MathF.Max(0.5f, missM);
             float start = 0.0015f;
-            AddNWave(wave, rate, start, duration, 0.8f * level);
+            AddNWave(wave, rate, start, duration, 0.95f * level);
             // Ground reflection: bullet about 1.2 m up, listener about 1.7 m.
             float height = 1.2f * (0.85f + 0.35f * (float)noise.Unit());
             float delay = MathF.Max(0.0004f, 2f * height * 1.7f / r / SpeedOfSound);
             var reflection = new float[n];
-            AddNWave(reflection, rate, start + delay, duration * 1.04f, 0.8f * level * 0.55f);
+            AddNWave(reflection, rate, start + delay, duration * 1.04f, 0.95f * level * 0.55f);
             // The ground absorbs some of the highs.
             OnePole(reflection, rate, 7000f);
             for (int i = 0; i < n; i++) wave[i] += reflection[i];
             // Shock fronts thicken with distance; air absorbs the highest frequencies.
-            float rise = 2e-6f + 5e-6f * r;
+            float rise = 1e-6f + 2e-6f * r;
             OnePole(wave, rate, 1f / (2f * MathF.PI * rise));
-            OnePole(wave, rate, 19000f / (1f + r / 40f));
+            OnePole(wave, rate, 22000f / (1f + r / 60f));
             // Wake turbulence and nearby scattering: a brief bright sizzle after the snap.
             var sizzle = new float[n];
             int from = (int)((start + duration) * rate);
             for (int i = from; i < n; i++)
             {
                 float t = (i - from) / (float)rate;
-                sizzle[i] = noise.Next() * 0.07f * level * MathF.Exp(-t / 0.004f);
+                sizzle[i] = noise.Next() * 0.16f * level * MathF.Exp(-t / 0.004f);
             }
-            GraphGunshotSynth.HighPass(sizzle, 3000f / Oversample);
+            GraphGunshotSynth.HighPass(sizzle, 5000f / Oversample);
             for (int i = 0; i < n; i++) wave[i] += sizzle[i];
 
             // Back to the output rate: anti-alias, then keep every fourth sample.
-            OnePole(wave, rate, 20000f);
-            OnePole(wave, rate, 21000f);
+            OnePole(wave, rate, 22000f);
             var output = new float[n / Oversample];
             for (int i = 0; i < output.Length; i++)
             {

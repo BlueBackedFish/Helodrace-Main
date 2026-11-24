@@ -24,6 +24,9 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static SoundDef Def => soundDef ??= DefDatabase<SoundDef>.GetNamed("HDG_GraphGunshot");
 
+        // Calibrate the mastering gain during loading rather than on the first shot.
+        static GraphGunshotAudio() => _ = GraphGunshotSynth.MasterGain;
+
         /// <summary>The clip for one variant of a setting; synthesized on first use, then cached.</summary>
         public static AudioClip Clip(GraphGunshotSettings settings, string key, int variant)
         {

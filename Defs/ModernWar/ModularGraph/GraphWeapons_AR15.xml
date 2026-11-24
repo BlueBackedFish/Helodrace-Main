@@ -33,7 +33,7 @@
             <durationRange>0.1~0.1</durationRange>
           </li>
         </grains>
-        <volumeRange>36~40</volumeRange>
+        <volumeRange>46~49</volumeRange>
         <pitchRange>0.98~1.02</pitchRange>
         <sustainLoop>false</sustainLoop>
       </li>
