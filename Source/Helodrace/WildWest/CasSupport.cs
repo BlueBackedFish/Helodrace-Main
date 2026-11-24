@@ -210,6 +210,7 @@ namespace Helodrace
         public const float FlareGoAroundBonus = 0.08f;
         public const float TalkOnFlareAssistRadius = 10f;
         public const float SimilarPawnRadius = 8f;
+        public const float FlareSnapRadius = 3f;
         public const string AircraftTexturePath = "Effects/CAS/HD_P47_CAS";
         public const string BombTexturePath = "Effects/CAS/Bombs/HD_ANM64_proj";
 
@@ -592,17 +593,25 @@ namespace Helodrace
                 .Any(flare => flare.Position.DistanceToSquared(target) <= radiusSquared);
         }
 
-        public static bool CanUseTalkOnTarget(Pawn caller, Map map, IntVec3 target)
+        // A talk-on needs the caller to see the target cell, or for an area attack a
+        // ground reference within GroundReferenceRadius of it. A point attack on a pawn
+        // (which the pilot then follows) needs the pawn itself in sight.
+        public static bool CanUseTalkOnTarget(Pawn caller, Map map, IntVec3 target,
+            bool areaFire)
         {
+            if (map == null || !target.InBounds(map))
+            {
+                return false;
+            }
             bool exactCellVisible = !target.Fogged(map)
                 && SCR300RadioUtility.HasLineOfSight(caller, map, target);
             if (exactCellVisible)
             {
                 return true;
             }
-            bool targetsPawn = map?.thingGrid?.ThingsListAtFast(target)
-                .OfType<Pawn>().Any(pawn => !pawn.Dead) == true;
-            if (targetsPawn)
+            bool targetsPawn = map.thingGrid.ThingsListAtFast(target)
+                .OfType<Pawn>().Any(pawn => !pawn.Dead);
+            if (targetsPawn && !areaFire)
             {
                 return false;
             }
@@ -706,7 +715,8 @@ namespace Helodrace
                 return false;
             }
             if (plan.GuidanceMode == HelodCasGuidanceMode.TalkOn
-                && !CanUseTalkOnTarget(caller, map, plan.TargetCell))
+                && !CanUseTalkOnTarget(caller, map, plan.TargetCell,
+                    UsesAreaFire(plan.AttackKind)))
             {
                 Messages.Message("HD_CAS_TargetNoVisibleReference".Translate(),
                     MessageTypeDefOf.RejectInput);
@@ -789,6 +799,7 @@ namespace Helodrace
         private HelodForwardBase routeBase;
         private Pawn routeCaller;
         private Pawn routeLaserDesignator;
+        private Thing_M8FlareTarget routeFlareTarget;
         private HelodCasGuidanceMode routeGuidanceMode;
         private HelodCasAttackKind routeAttackKind;
         private HelodCasAircraftKind routeAircraftKind;
@@ -818,6 +829,7 @@ namespace Helodrace
             routeBase = forwardBase;
             routeCaller = caller;
             routeLaserDesignator = null;
+            routeFlareTarget = null;
             routeGuidanceMode = guidanceMode;
             routeAttackKind = attackKind;
             routeAircraftKind = aircraftKind;
@@ -1251,7 +1263,23 @@ namespace Helodrace
             }
 
             LaserSpot laserSpot = default;
-            if (routeGuidanceMode == HelodCasGuidanceMode.Laser)
+            if (routeGuidanceMode == HelodCasGuidanceMode.Flare)
+            {
+                // The pilot flies onto the flare, so the caller needs no sight of it.
+                routeFlareTarget = CasFlareTargetUtility.ActiveFlares(map)
+                    .Where(flare => flare.Position.DistanceTo(mouseCell)
+                        <= HelodCasSupportUtility.FlareSnapRadius)
+                    .OrderBy(flare => flare.Position.DistanceToSquared(mouseCell))
+                    .FirstOrDefault();
+                if (routeFlareTarget == null)
+                {
+                    Messages.Message("HD_CAS_RouteMustEndAtFlare".Translate(),
+                        MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                mouseCell = routeFlareTarget.Position;
+            }
+            else if (routeGuidanceMode == HelodCasGuidanceMode.Laser)
             {
                 if (!LaserDesignation.TryGetSpotNear(map, mouseCell, LaserDesignation.SnapRadius,
                     routeCaller?.Faction, out laserSpot))
@@ -1268,8 +1296,9 @@ namespace Helodrace
                     MessageTypeDefOf.RejectInput);
                 return;
             }
-            if (routeGuidanceMode != HelodCasGuidanceMode.Laser
-                && !HelodCasSupportUtility.CanUseTalkOnTarget(routeCaller, map, mouseCell))
+            if (routeGuidanceMode == HelodCasGuidanceMode.TalkOn
+                && !HelodCasSupportUtility.CanUseTalkOnTarget(routeCaller, map, mouseCell,
+                    HelodCasSupportUtility.UsesAreaFire(routeAttackKind)))
             {
                 Messages.Message("HD_CAS_TargetNoVisibleReference".Translate(),
                     MessageTypeDefOf.RejectInput);
@@ -1342,8 +1371,9 @@ namespace Helodrace
             HelodCasAttackPlan plan = CreateSequentialAttackPlan(munitionCount);
             HelodForwardBase forwardBase = routeBase;
             Pawn caller = routeCaller;
+            Thing_M8FlareTarget flareTarget = routeFlareTarget;
             CancelRouteTargeting();
-            HelodCasSupportUtility.TryCall(map, plan, forwardBase, caller, null);
+            HelodCasSupportUtility.TryCall(map, plan, forwardBase, caller, flareTarget);
         }
 
         private void OpenAgr20LaunchCountMenu()
@@ -1360,6 +1390,7 @@ namespace Helodrace
 
             HelodForwardBase forwardBase = routeBase;
             Pawn caller = routeCaller;
+            Thing_M8FlareTarget flareTarget = routeFlareTarget;
             List<FloatMenuOption> options = new List<FloatMenuOption>();
             for (int count = 1; count <= available; count++)
             {
@@ -1368,7 +1399,7 @@ namespace Helodrace
                 options.Add(new FloatMenuOption(
                     "HD_CAS_AGR20LaunchCountOption".Translate(selectedCount),
                     () => HelodCasSupportUtility.TryCall(map, plan, forwardBase,
-                        caller, null)));
+                        caller, flareTarget)));
             }
             CancelRouteTargeting();
             Find.WindowStack.Add(new FloatMenu(options));
@@ -1437,7 +1468,8 @@ namespace Helodrace
             Thing_M8FlareTarget flareTarget = null;
             if (routeGuidanceMode == HelodCasGuidanceMode.TalkOn)
             {
-                if (!HelodCasSupportUtility.CanUseTalkOnTarget(routeCaller, map, target))
+                if (!HelodCasSupportUtility.CanUseTalkOnTarget(routeCaller, map, target,
+                    HelodCasSupportUtility.UsesAreaFire(routeAttackKind)))
                 {
                     ResetDrag();
                     Messages.Message("HD_CAS_TargetNoVisibleReference".Translate(),
@@ -1591,6 +1623,7 @@ namespace Helodrace
             routeBase = null;
             routeCaller = null;
             routeLaserDesignator = null;
+            routeFlareTarget = null;
             designatedTargets.Clear();
             designatedTargetThings.Clear();
             ResetDrag();

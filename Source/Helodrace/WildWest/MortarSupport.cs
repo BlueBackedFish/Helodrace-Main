@@ -89,7 +89,7 @@ namespace Helodrace
             }
             float radius = IsChemicalShell(shellDef) ? ChemicalScatterRadius : ScatterRadius;
             Find.Targeter.BeginTargeting(new TargetingParameters { canTargetLocations = true, validator = t => t.Cell.InBounds(map) && !t.Cell.Fogged(map) && SCR300RadioUtility.HasLineOfSight(radioOperator, map, t.Cell) },
-                target => TryCall(map, target.Cell, forwardBase, shellDef, default(IntVec3), telegraphComp, radioOperator, service),
+                target => TryCall(map, target.Cell, forwardBase, shellDef, null, telegraphComp, radioOperator, service),
                 target => { if (target.Cell.InBounds(map)) GenDraw.DrawRadiusRing(target.Cell, radius); });
             MapComponent_PersistentTargetingOverlay.Set(map, target =>
             {
@@ -98,10 +98,13 @@ namespace Helodrace
         }
 
         public static bool TryCall(Map map, IntVec3 cell, HelodForwardBase forwardBase,
-            ThingDef shellDef, IntVec3 lineEnd = default(IntVec3),
+            ThingDef shellDef, IntVec3? smokeLineEnd = null,
             CompTelegraphTable telegraphComp = null, Pawn radioOperator = null,
             HelodForwardBaseService service = HelodForwardBaseService.InfantryMortarSupport)
         {
+            // A point strike has no line end. IntVec3's default (0,0,0) counts as a valid
+            // cell, so an unset end used to demand sight of the map corner.
+            IntVec3 lineEnd = smokeLineEnd ?? IntVec3.Invalid;
             if (radioOperator != null && SCR300RadioUtility.IsBlackout(map))
             {
                 Messages.Message("HD_SCR300_SolarFlare".Translate(), MessageTypeDefOf.RejectInput);
