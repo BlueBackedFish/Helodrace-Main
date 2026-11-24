@@ -180,7 +180,7 @@
   <HD_CAS_GuidanceSuccess>CAS guidance acquired successfully. Success chance: {0}%. Attempt: {1}.</HD_CAS_GuidanceSuccess>
   <HD_CAS_GoAround>CAS guidance failed at {0}% probability. Aircraft are going around. Next probability: {1}%. Go-around: {2}. Retry in {3}.</HD_CAS_GoAround>
   <HD_CAS_Cancel_Label>Cancel CAS</HD_CAS_Cancel_Label>
-  <HD_CAS_Cancel_Desc>Cancel the current CAS aircraft and all remaining follow-up aircraft.</HD_CAS_Cancel_Desc>
+  <HD_CAS_Cancel_Desc>Cancel the current CAS aircraft and all remaining follow-up aircraft, and end the attack on the guided target.</HD_CAS_Cancel_Desc>
   <HD_CAS_Cancel_NoActive>There is no active CAS mission to cancel.</HD_CAS_Cancel_NoActive>
   <HD_CAS_Cancel_Locked>The aircraft is within one second of bomb release and cannot abort.</HD_CAS_Cancel_Locked>
   <HD_CAS_Cancel_NoFollowup>The final aircraft has already completed its attack.</HD_CAS_Cancel_NoFollowup>
@@ -314,4 +314,10 @@ On-station time left: {4} ({2}/{3} attacks or time blocks).
 
 Click to open the close air support tab.</HD_CasReadout_Tip>
   <HD_CasReadout_NoOperator>No colonist on this map carries an SCR-300 to talk to the flight.</HD_CasReadout_NoOperator>
+  <HD_CAS_AutoNote>Once guided on, the flight works the area within {0} cells of the target on its own: each pass goes for the densest group of visible enemies away from friendly troops, guided missiles are spread over different enemies, and strafing rounds are walked onto enemies along the gun line. Each further pass costs a request, ammunition and time on station. Cancel to stop it.</HD_CAS_AutoNote>
+  <HD_CAS_Auto_NextPass>{0} flight comes around for pass {1} on {2} enemies near the guided target.</HD_CAS_Auto_NextPass>
+  <HD_CAS_Auto_Clear>{0} flight: no enemies left in sight near the guided target. Holding for new orders.</HD_CAS_Auto_Clear>
+  <HD_CAS_Auto_DangerClose>{0} flight: the remaining enemies are too close to friendly troops. Holding fire.</HD_CAS_Auto_DangerClose>
+  <HD_CAS_Auto_NoAmmo>{0} flight is out of ammunition for this attack. Holding for new orders.</HD_CAS_Auto_NoAmmo>
+  <HD_CAS_Auto_Stopped>{0} flight breaks off the attack: {1}</HD_CAS_Auto_Stopped>
 </LanguageData>

@@ -462,7 +462,9 @@ namespace Helodrace
                     support.GetAmmoRemaining(forwardBase, aircraft, attack)) + ", " + playtimeStatus;
                 string description = (attack == HelodCasAttackKind.Bombing ? "HD_CAS_Control_BombingDesc"
                     : aircraft == HelodCasAircraftKind.P47 ? "HD_CAS_Control_StrafingDesc"
-                    : "HD_CAS_Desc_" + attack).Translate().ToString();
+                    : "HD_CAS_Desc_" + attack).Translate().ToString()
+                    + "\n\n" + "HD_CAS_AutoNote".Translate(
+                        HelodCasEngagementTargeting.EngagementRadius.ToString("F0"));
                 foreach (HelodCasGuidanceMode guidance in GuidanceModes)
                 {
                     if ((guidance == HelodCasGuidanceMode.Flare && !flare)

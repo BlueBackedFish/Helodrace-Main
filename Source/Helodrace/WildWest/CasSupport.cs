@@ -1661,7 +1661,12 @@ namespace Helodrace
                         MessageTypeDefOf.NegativeEvent);
                     continue;
                 }
-                if (strike.NeedsGuidanceAttempt(now))
+                if (strike.NeedsGuidanceAttempt(now) && strike.PreCleared)
+                {
+                    // A follow-up pass: the pilot already has the target area.
+                    strike.BeginClearedRun(now);
+                }
+                else if (strike.NeedsGuidanceAttempt(now))
                 {
                     bool success = strike.TryGuidance(map);
                     if (success)
@@ -1700,8 +1705,178 @@ namespace Helodrace
                 else if (tickEvent == HelodCasAircraftTickEvent.Complete)
                 {
                     strikes.RemoveAt(i);
+                    TryContinueEngagement(strike, now);
                 }
             }
+        }
+
+        // After a pass the flight keeps working the guided target on its own:
+        // it picks the next aim point near it and flies another pass, charged like a
+        // new request, until the area is clear, friendlies are too close, the
+        // ammunition or time on station runs out, or the caller cancels.
+        private void TryContinueEngagement(HelodCasStrike strike, int now)
+        {
+            HelodCasAttackPlan previous = strike.Plan;
+            Pawn caller = strike.Caller;
+            HelodForwardBase forwardBase = strike.ForwardBase;
+            if (strike.Aborting || previous == null || forwardBase == null || caller == null
+                || !caller.Spawned || caller.Map != map || caller.Dead || caller.Downed)
+            {
+                return;
+            }
+            string aircraft = HelodCasSupportUtility.AircraftLabel(previous.AircraftKind);
+            if (!strike.GuidanceValid(map))
+            {
+                return;
+            }
+            if (SCR300RadioUtility.IsBlackout(map) || !HelodCasSupportUtility.CanUseBase(map, forwardBase))
+            {
+                StopEngagement("HD_CAS_Auto_Stopped", aircraft,
+                    "HD_CAS_Unavailable".Translate().ToString());
+                return;
+            }
+            if (!HasPlaytime(forwardBase, previous.AircraftKind))
+            {
+                return;
+            }
+
+            IntVec3 anchor = strike.EngagementCenter(map);
+            Vector2 direction = previous.ApproachDirection;
+            int covered;
+            bool dangerClose;
+            IntVec3 aim;
+            if (previous.GuidanceMode == HelodCasGuidanceMode.Laser)
+            {
+                aim = anchor;
+                covered = HelodCasEngagementTargeting.EnemiesNear(map, anchor,
+                    HelodCasEngagementTargeting.EngagementRadius).Count;
+                dangerClose = false;
+                if (covered == 0)
+                {
+                    aim = IntVec3.Invalid;
+                }
+            }
+            else if (HelodCasSupportUtility.UsesAttackCorridor(previous.AttackKind))
+            {
+                aim = HelodCasEngagementTargeting.BestStrafeAim(map, anchor,
+                    HelodCasEngagementTargeting.EngagementRadius, direction,
+                    out covered, out dangerClose);
+            }
+            else
+            {
+                HelodCasSupportUtility.MunitionDamage(previous.AttackKind,
+                    out float radius, out _, out _);
+                aim = HelodCasEngagementTargeting.BestAreaAim(map, anchor,
+                    HelodCasEngagementTargeting.EngagementRadius, radius,
+                    out covered, out dangerClose);
+            }
+            if (!aim.IsValid)
+            {
+                StopEngagement(dangerClose ? "HD_CAS_Auto_DangerClose" : "HD_CAS_Auto_Clear",
+                    aircraft, null);
+                return;
+            }
+
+            int munitionCount = previous.MunitionCount;
+            if (!HasAmmoForAttack(forwardBase, previous.AircraftKind, previous.AttackKind,
+                munitionCount, out _))
+            {
+                // A short salvo of AGR-20A rockets still flies if that is all that is left.
+                while (previous.AttackKind == HelodCasAttackKind.AGR20A && munitionCount > 1
+                    && !HasAmmoForAttack(forwardBase, previous.AircraftKind,
+                        previous.AttackKind, munitionCount, out _))
+                {
+                    munitionCount--;
+                }
+                if (!HasAmmoForAttack(forwardBase, previous.AircraftKind, previous.AttackKind,
+                    munitionCount, out _))
+                {
+                    StopEngagement("HD_CAS_Auto_NoAmmo", aircraft, null);
+                    return;
+                }
+            }
+
+            HelodCasAttackPlan plan = FollowUpPlan(previous, aim, direction, munitionCount)
+                ?? FollowUpPlan(previous, aim, previous.EntryCell, munitionCount);
+            if (plan == null)
+            {
+                StopEngagement("HD_CAS_Auto_Stopped", aircraft,
+                    "HD_CAS_StrafeOutsideMap".Translate().ToString());
+                return;
+            }
+            if (!forwardBase.TryConsumeServiceUse(HelodForwardBaseService.CloseAirSupport,
+                out string failReason))
+            {
+                StopEngagement("HD_CAS_Auto_Stopped", aircraft,
+                    failReason ?? "HD_CAS_Unavailable".Translate().ToString());
+                return;
+            }
+            if (!TryConsumePlaytime(forwardBase, plan.AircraftKind, now, plan.AttackKind,
+                    out int aircraftCount, out _)
+                || !TryConsumeAmmo(forwardBase, plan.AircraftKind, plan.AttackKind,
+                    plan.MunitionCount, aircraftCount))
+            {
+                StopEngagement("HD_CAS_Auto_NoAmmo", aircraft, null);
+                return;
+            }
+            HelodCasStrike next = new HelodCasStrike(plan, caller, forwardBase,
+                strike.FlareTarget, now, now + HelodCasSupportUtility.ArrivalDelayTicks,
+                aircraftCount);
+            next.ContinueEngagement(strike);
+            strikes.Add(next);
+            Messages.Message("HD_CAS_Auto_NextPass".Translate(aircraft, next.PassNumber,
+                covered), new TargetInfo(aim, map), MessageTypeDefOf.NeutralEvent);
+        }
+
+        private HelodCasAttackPlan FollowUpPlan(HelodCasAttackPlan previous, IntVec3 aim,
+            Vector2 direction, int munitionCount)
+        {
+            // Run in on the same heading from the map edge behind the target.
+            IntVec3 entry = IntVec3.Invalid;
+            for (int step = 1; step < map.Size.x + map.Size.z; step++)
+            {
+                IntVec3 cell = new IntVec3(Mathf.RoundToInt(aim.x - direction.X * step), 0,
+                    Mathf.RoundToInt(aim.z - direction.Y * step));
+                if (!cell.InBounds(map))
+                {
+                    break;
+                }
+                entry = cell;
+            }
+            return FollowUpPlan(previous, aim, entry, munitionCount);
+        }
+
+        private HelodCasAttackPlan FollowUpPlan(HelodCasAttackPlan previous, IntVec3 aim,
+            IntVec3 entry, int munitionCount)
+        {
+            if (!entry.IsValid || !HelodCasSupportUtility.IsEntryCell(map, entry)
+                || entry.DistanceTo(aim) < 8f)
+            {
+                return null;
+            }
+            Thing aimThing = HelodCasSupportUtility.UsesAreaFire(previous.AttackKind) ? null
+                : map.thingGrid.ThingsListAtFast(aim).OfType<Pawn>()
+                    .FirstOrDefault(pawn => HelodCasEngagementTargeting.IsEnemy(pawn, map));
+            HelodCasSupportUtility.ScatterFor(previous.AircraftKind, previous.AttackKind,
+                out float major, out float minor);
+            HelodCasAttackPlan plan = new HelodCasAttackPlan(entry, aim, previous.GuidanceMode,
+                map, major, minor, previous.AttackKind, previous.AircraftKind,
+                new[] { aim }, new[] { aimThing }, munitionCount);
+            plan.SetLaserDesignator(previous.LaserDesignator);
+            if (HelodCasSupportUtility.UsesAttackCorridor(plan.AttackKind)
+                && (!plan.StrafeStart.InBounds(map) || !plan.StrafeEnd.InBounds(map)
+                    || plan.FlightRouteLength < 8f))
+            {
+                return null;
+            }
+            return plan;
+        }
+
+        private static void StopEngagement(string key, string aircraft, string reason)
+        {
+            string text = reason == null ? key.Translate(aircraft).ToString()
+                : key.Translate(aircraft, reason).ToString();
+            Messages.Message(text, MessageTypeDefOf.NeutralEvent);
         }
 
         private void ReleaseOrdnance(HelodCasStrike strike)
@@ -1709,9 +1884,14 @@ namespace Helodrace
             int now = Find.TickManager.TicksGame;
             Vector3 releasePosition = strike.AircraftDrawPosition(now);
             int count = strike.Plan.MunitionCount;
+            bool guidedMissile = HelodCasSupportUtility.IsGuidedMissile(strike.Plan.AttackKind);
+            IntVec3 areaAim = guidedMissile ? IntVec3.Invalid : strike.ResolveAreaAim(map);
             for (int munition = 0; munition < count; munition++)
             {
-                IntVec3 impact = strike.NextImpactCell(map, munition);
+                Thing guidedTarget = guidedMissile ? strike.GuidedTargetFor(map, munition) : null;
+                IntVec3 impact = guidedTarget != null && guidedTarget.Spawned
+                    ? guidedTarget.Position
+                    : strike.NextImpactCell(map, munition, areaAim);
                 if (!impact.InBounds(map))
                 {
                     continue;
@@ -1721,9 +1901,6 @@ namespace Helodrace
                         strike.Plan.AttackKind);
                 Vector3 scheduledReleasePosition = munition == 0 ? releasePosition
                     : strike.AircraftDrawPosition(releaseTick);
-                Thing guidedTarget = HelodCasSupportUtility.IsGuidedMissile(
-                    strike.Plan.AttackKind)
-                    ? strike.Plan.DesignatedTargetThing(munition) : null;
                 fallingBombs.Add(new HelodCasFallingBomb(scheduledReleasePosition, impact,
                     strike.Caller, releaseTick,
                     releaseTick + HelodCasSupportUtility.BombFallTicks,
@@ -1761,6 +1938,10 @@ namespace Helodrace
             Vector2 lateral = new Vector2(-direction.Y, direction.X);
             float aimDistance = isA10C ? 0f : strike.StrafeAimDistance(now);
             int roundsToFire = strike.ConsumePendingStrafeRounds();
+            Vector3 start = strike.Plan.CurrentStrafeStartPosition(map);
+            List<HelodCasEngagementTargeting.StrafeCandidate> candidates = roundsToFire > 0
+                ? HelodCasEngagementTargeting.StrafeCandidates(map, start, direction)
+                : null;
             for (int round = 0; round < roundsToFire; round++)
             {
                 int a10CShotIndex = -1;
@@ -1786,7 +1967,6 @@ namespace Helodrace
                 float roundAimDistance = Mathf.Clamp(baseAimDistance
                     + longitudinalOffset,
                     0f, HelodCasSupportUtility.StrafeLength);
-                Vector3 start = strike.Plan.CurrentStrafeStartPosition(map);
                 IntVec3 impact = new IntVec3(
                     Mathf.RoundToInt(start.X + direction.X
                         * roundAimDistance
@@ -1794,6 +1974,17 @@ namespace Helodrace
                     Mathf.RoundToInt(start.Z + direction.Y
                         * roundAimDistance
                         + lateral.Y * lateralOffset));
+                // The pilot walks the burst onto an enemy near where it is falling.
+                Pawn snapped = HelodCasEngagementTargeting.PickStrafeTarget(candidates,
+                    baseAimDistance);
+                if (snapped != null)
+                {
+                    impact = snapped.Position;
+                    if (Rand.Chance(0.35f))
+                    {
+                        impact += GenAdj.AdjacentCells[Rand.Range(0, 8)];
+                    }
+                }
                 if (!impact.InBounds(map))
                 {
                     continue;
@@ -1803,7 +1994,9 @@ namespace Helodrace
                 {
                     Projectile projectile = (Projectile)GenSpawn.Spawn(projectileDef,
                         originCell, map);
-                    projectile.Launch(strike.Caller, origin.ToGame(), impact, impact,
+                    LocalTargetInfo intended = snapped != null && snapped.Position == impact
+                        ? new LocalTargetInfo(snapped) : new LocalTargetInfo(impact);
+                    projectile.Launch(strike.Caller, origin.ToGame(), impact, intended,
                         ProjectileHitFlags.All);
                 }
                 if (isA10C)
@@ -2655,8 +2848,15 @@ namespace Helodrace
         private float strafeExitSignedAngle;
         private int strafeExitTurnTicks;
         private float strafeExitStartScale = HelodCasSupportUtility.StrafeMinimumScale;
+        private IntVec3 engagementCenter = IntVec3.Invalid;
+        private bool preCleared;
+        private int passNumber = 1;
 
         public HelodCasAttackPlan Plan => plan;
+        public Thing_M8FlareTarget FlareTarget => flareTarget;
+        public bool Aborting => aborting;
+        public bool PreCleared => preCleared;
+        public int PassNumber => passNumber;
         public Pawn Caller => caller;
         public HelodForwardBase ForwardBase => forwardBase;
         public HelodCasRunState RunState => runState;
@@ -2674,8 +2874,11 @@ namespace Helodrace
         public int PhaseEndTick => phaseEndTick;
         public int BombReleaseTick => bombReleaseTick;
         public int CancellationLockTick => cancellationLockTick;
+        // The caller holds still to talk the pilot on. Follow-up passes need no
+        // talk-on, except that a laser has to stay on the spot.
         public bool RequiresStationaryGuidance => !aborting
-            && aircraftPhase != HelodCasAircraftPhase.Complete;
+            && aircraftPhase != HelodCasAircraftPhase.Complete
+            && (!preCleared || plan?.GuidanceMode == HelodCasGuidanceMode.Laser);
 
         public bool IzlidSkySignalActive(int now)
         {
@@ -2728,6 +2931,74 @@ namespace Helodrace
             nextGuidanceAttemptTick = firstGuidanceTick;
             runState = HelodCasRunState.Approaching;
             aircraftPhase = HelodCasAircraftPhase.NotStarted;
+            engagementCenter = plan?.TargetCell ?? IntVec3.Invalid;
+        }
+
+        // Carries the engagement zone of a finished pass over to the next one.
+        public void ContinueEngagement(HelodCasStrike previous)
+        {
+            preCleared = true;
+            passNumber = previous.passNumber + 1;
+            engagementCenter = previous.engagementCenter.IsValid
+                ? previous.engagementCenter : previous.plan.TargetCell;
+            guidanceAttempts = previous.guidanceAttempts;
+        }
+
+        public void BeginClearedRun(int now)
+        {
+            runState = HelodCasRunState.Attacking;
+            BeginAircraft(1, now);
+        }
+
+        // Where the caller guided the flight: the flare or laser spot while it is
+        // there, otherwise the cell the first pass was talked onto.
+        public IntVec3 EngagementCenter(Map map)
+        {
+            if (plan.GuidanceMode == HelodCasGuidanceMode.Flare && flareTarget != null
+                && flareTarget.IsActiveFlare && flareTarget.Map == map)
+            {
+                return flareTarget.Position;
+            }
+            if (HelodCasSupportUtility.TryGetLaserGuidance(plan, map, out LaserSpot spot))
+            {
+                return spot.Cell;
+            }
+            return engagementCenter.IsValid ? engagementCenter : plan.TargetCell;
+        }
+
+        // The aim point for unguided ordnance: the densest enemy cluster near the
+        // guided target. Invalid keeps the designated cell (laser spot, a building
+        // or pawn the plan was aimed at, or no enemies around).
+        public IntVec3 ResolveAreaAim(Map map)
+        {
+            if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
+            {
+                return IntVec3.Invalid;
+            }
+            if (!HelodCasSupportUtility.UsesAreaFire(plan.AttackKind))
+            {
+                Thing designated = plan.DesignatedTargetThing(0);
+                if (designated != null && designated.Spawned && designated.Map == map)
+                {
+                    return IntVec3.Invalid;
+                }
+            }
+            HelodCasSupportUtility.MunitionDamage(plan.AttackKind, out float radius, out _, out _);
+            return HelodCasEngagementTargeting.BestAreaAim(map, EngagementCenter(map),
+                HelodCasEngagementTargeting.EngagementRadius, radius, out _, out _);
+        }
+
+        // Guided missiles of one salvo go to different enemies near the target;
+        // laser-guided ones stay on the spot.
+        public Thing GuidedTargetFor(Map map, int munitionIndex)
+        {
+            if (plan.GuidanceMode == HelodCasGuidanceMode.Laser)
+            {
+                return plan.DesignatedTargetThing(munitionIndex);
+            }
+            return HelodCasEngagementTargeting.GuidedTarget(map, EngagementCenter(map),
+                    plan.DesignatedTargetThing(0), munitionIndex)
+                ?? plan.DesignatedTargetThing(munitionIndex);
         }
 
         public bool GuidanceValid(Map map)
@@ -3263,7 +3534,7 @@ namespace Helodrace
             return true;
         }
 
-        public IntVec3 NextImpactCell(Map map, int munitionIndex = 0)
+        public IntVec3 NextImpactCell(Map map, int munitionIndex, IntVec3 centerOverride)
         {
             Vector2 direction = plan.ApproachDirection;
             Vector2 lateral = new Vector2(-direction.Y, direction.X);
@@ -3283,7 +3554,8 @@ namespace Helodrace
                 along *= HelodCasSupportUtility.GBU54LaserScatterMultiplier;
                 across *= HelodCasSupportUtility.GBU54LaserScatterMultiplier;
             }
-            IntVec3 center = HelodCasSupportUtility.UsesSequentialTargets(
+            IntVec3 center = centerOverride.IsValid ? centerOverride
+                : HelodCasSupportUtility.UsesSequentialTargets(
                 plan.AttackKind)
                 ? plan.DesignatedTargetCell(munitionIndex, map)
                 : plan.GuidanceMode == HelodCasGuidanceMode.Flare
@@ -3704,6 +3976,9 @@ namespace Helodrace
             Scribe_Values.Look(ref strafeExitTurnTicks, "strafeExitTurnTicks", 0);
             Scribe_Values.Look(ref strafeExitStartScale, "strafeExitStartScale",
                 HelodCasSupportUtility.StrafeMinimumScale);
+            Scribe_Values.Look(ref engagementCenter, "engagementCenter", IntVec3.Invalid);
+            Scribe_Values.Look(ref preCleared, "preCleared", false);
+            Scribe_Values.Look(ref passNumber, "passNumber", 1);
         }
     }
 }

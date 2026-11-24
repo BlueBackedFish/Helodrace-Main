@@ -180,7 +180,7 @@
   <HD_CAS_GuidanceSuccess>CAS 유도에 성공했습니다. 성공 확률: {0}%. 시도 횟수: {1}.</HD_CAS_GuidanceSuccess>
   <HD_CAS_GoAround>CAS 유도에 실패했습니다(확률 {0}%). 항공기가 고어라운드합니다. 다음 확률: {1}%. 고어라운드 횟수: {2}. 재시도까지: {3}.</HD_CAS_GoAround>
   <HD_CAS_Cancel_Label>CAS 취소</HD_CAS_Cancel_Label>
-  <HD_CAS_Cancel_Desc>현재 CAS 기체와 남은 모든 후속 기체를 취소합니다.</HD_CAS_Cancel_Desc>
+  <HD_CAS_Cancel_Desc>현재 CAS 기체와 남은 모든 후속 기체를 취소하고 유도 목표 공격을 끝냅니다.</HD_CAS_Cancel_Desc>
   <HD_CAS_Cancel_NoActive>취소할 활성 CAS 임무가 없습니다.</HD_CAS_Cancel_NoActive>
   <HD_CAS_Cancel_Locked>폭탄 투하까지 1초도 남지 않아 기체가 공격을 중단할 수 없습니다.</HD_CAS_Cancel_Locked>
   <HD_CAS_Cancel_NoFollowup>마지막 기체가 이미 공격을 완료했습니다.</HD_CAS_Cancel_NoFollowup>
@@ -314,4 +314,10 @@
 
 누르면 근접항공지원 탭을 엽니다.</HD_CasReadout_Tip>
   <HD_CasReadout_NoOperator>이 맵에 편대와 교신할 SCR-300을 멘 정착민이 없습니다.</HD_CasReadout_NoOperator>
+  <HD_CAS_AutoNote>유도를 받은 편대는 목표 반경 {0}칸 안을 스스로 공격합니다. 매 공격마다 아군과 떨어진 곳에서 보이는 적이 가장 많이 모인 곳을 노리고, 유도 미사일은 서로 다른 적에게 나눠 쏘며, 기총소사는 사격선 위의 적에게 탄을 몰아줍니다. 추가 공격마다 요청 1회, 탄약, 체공 시간을 씁니다. 멈추려면 취소하십시오.</HD_CAS_AutoNote>
+  <HD_CAS_Auto_NextPass>{0} 편대가 선회해 유도 목표 근처의 적 {2}명에게 {1}번째 공격을 들어갑니다.</HD_CAS_Auto_NextPass>
+  <HD_CAS_Auto_Clear>{0} 편대: 유도 목표 근처에 보이는 적이 남아 있지 않습니다. 새 지시를 기다립니다.</HD_CAS_Auto_Clear>
+  <HD_CAS_Auto_DangerClose>{0} 편대: 남은 적이 아군과 너무 가깝습니다. 사격을 보류합니다.</HD_CAS_Auto_DangerClose>
+  <HD_CAS_Auto_NoAmmo>{0} 편대: 이 공격에 쓸 탄약이 떨어졌습니다. 새 지시를 기다립니다.</HD_CAS_Auto_NoAmmo>
+  <HD_CAS_Auto_Stopped>{0} 편대가 공격을 중단합니다: {1}</HD_CAS_Auto_Stopped>
 </LanguageData>
