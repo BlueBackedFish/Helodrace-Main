@@ -25,4 +25,7 @@
   <HD_Recon_StatusAircraftAllowed>Aircraft and drones: allowed</HD_Recon_StatusAircraftAllowed>
   <HD_Recon_StatusAircraftForbidden>Aircraft and drones: not allowed</HD_Recon_StatusAircraftForbidden>
   <HD_Recon_StatusWithdraw>Withdraw at least {0} cells from the post's center, or leave the map.</HD_Recon_StatusWithdraw>
+  <HD_Recon_StrikeLabel>Strike on the camp</HD_Recon_StrikeLabel>
+  <HD_Recon_StrikeShelling>{0} is acting on the team's report. Its guns are about to put {1} on the camp. Keep the team clear of the impact area.</HD_Recon_StrikeShelling>
+  <HD_Recon_StrikeBombing>{0} is acting on the team's report. {1} aircraft are inbound to bomb the camp. Keep the team clear of the impact area.</HD_Recon_StrikeBombing>
 </LanguageData>

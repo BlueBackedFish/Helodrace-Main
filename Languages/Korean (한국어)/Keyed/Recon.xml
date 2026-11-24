@@ -25,4 +25,7 @@
   <HD_Recon_StatusAircraftAllowed>항공기·드론: 사용 가능</HD_Recon_StatusAircraftAllowed>
   <HD_Recon_StatusAircraftForbidden>항공기·드론: 사용 불가</HD_Recon_StatusAircraftForbidden>
   <HD_Recon_StatusWithdraw>관측 지점 중심에서 {0}칸 이상 물러나거나 맵을 떠나십시오.</HD_Recon_StatusWithdraw>
+  <HD_Recon_StrikeLabel>주둔지 타격</HD_Recon_StrikeLabel>
+  <HD_Recon_StrikeShelling>팀의 보고를 받은 {0}의 포병이 곧 주둔지에 {1} 포격을 가합니다. 팀을 탄착 지역에서 떨어뜨려 두십시오.</HD_Recon_StrikeShelling>
+  <HD_Recon_StrikeBombing>팀의 보고를 받은 {0}의 {1} 항공기가 주둔지를 폭격하러 오고 있습니다. 팀을 탄착 지역에서 떨어뜨려 두십시오.</HD_Recon_StrikeBombing>
 </LanguageData>

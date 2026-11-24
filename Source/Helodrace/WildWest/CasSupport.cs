@@ -221,7 +221,12 @@ namespace Helodrace
         public static HelodCasAircraftKind AircraftForForwardBase(
             HelodForwardBase forwardBase)
         {
-            return IsHighProvider(forwardBase?.Faction)
+            return AircraftForFaction(forwardBase?.Faction);
+        }
+
+        public static HelodCasAircraftKind AircraftForFaction(Faction faction)
+        {
+            return IsHighProvider(faction)
                 ? HelodCasAircraftKind.A10C
                 : HelodCasAircraftKind.P47;
         }
@@ -780,6 +785,7 @@ namespace Helodrace
         private List<HelodCasFallingBomb> fallingBombs = new List<HelodCasFallingBomb>();
         private List<HelodCasPlaytimeState> playtimeStates
             = new List<HelodCasPlaytimeState>();
+        private List<HelodCasFlyover> flyovers = new List<HelodCasFlyover>();
         private HelodForwardBase routeBase;
         private Pawn routeCaller;
         private Pawn routeLaserDesignator;
@@ -834,6 +840,68 @@ namespace Helodrace
             strikes.Add(strike);
             map.GetComponent<Helodrace.Tactics.MapComponent_TacticalCommands>()?.NotifySupportRequested(caller, plan.CurrentAimCell(map));
             EnsureStationaryGuidanceJobs(strike);
+        }
+
+        // Flights on station over this map, for the on-station readout.
+        public IEnumerable<HelodCasPlaytimeState> ActivePlaytimes
+        {
+            get
+            {
+                for (int i = 0; i < playtimeStates.Count; i++)
+                {
+                    HelodCasPlaytimeState state = playtimeStates[i];
+                    if (state.IsActive && state.ForwardBase != null && !state.ForwardBase.Destroyed)
+                    {
+                        yield return state;
+                    }
+                }
+            }
+        }
+
+        // A level bombing pass that answers to no radio operator: the aircraft cross
+        // the map along the line through the target and release a stick of bombs
+        // centred on it. Used when a faction strikes a site on its own account.
+        public void QueueBombingRun(IntVec3 target, Vector2 direction,
+            HelodCasAircraftKind aircraftKind, int bombCount, float spacing,
+            int delayTicks)
+        {
+            if (!target.InBounds(map) || bombCount <= 0)
+            {
+                return;
+            }
+            direction = direction.LengthSquared() > 0.0001f ? direction.normalized
+                : new Vector2(0f, 1f);
+            Vector3 heading = new Vector3(direction.X, 0f, direction.Y);
+            Vector3 center = target.ToVector3Shifted().ToNative();
+            float reach = map.Size.x + map.Size.z;
+            Vector3 start = center - heading * (reach * 0.5f);
+            float speed = HelodCasSupportUtility.AircraftAttackSpeed;
+            int startTick = Find.TickManager.TicksGame + Mathf.Max(0, delayTicks);
+            int aircraftCount = HelodCasSupportUtility.AircraftCountFor(aircraftKind);
+            Vector3 lateral = new Vector3(-direction.Y, 0f, direction.X);
+            for (int aircraft = 0; aircraft < aircraftCount; aircraft++)
+            {
+                float side = (aircraft - (aircraftCount - 1) * 0.5f) * 4f;
+                flyovers.Add(new HelodCasFlyover(start + lateral * side, direction, startTick,
+                    startTick + Mathf.CeilToInt(reach / speed), aircraftKind));
+            }
+            float releaseLead = HelodCasSupportUtility.BombReleaseDistance;
+            for (int i = 0; i < bombCount; i++)
+            {
+                float along = (i - (bombCount - 1) * 0.5f) * spacing;
+                IntVec3 impact = new IntVec3(
+                    Mathf.RoundToInt(center.X + direction.X * along + Rand.Range(-1f, 1f)), 0,
+                    Mathf.RoundToInt(center.Z + direction.Y * along + Rand.Range(-1f, 1f)));
+                if (!impact.InBounds(map))
+                {
+                    continue;
+                }
+                float travelled = reach * 0.5f + along - releaseLead;
+                int releaseTick = startTick + Mathf.Max(0, Mathf.RoundToInt(travelled / speed));
+                fallingBombs.Add(new HelodCasFallingBomb(center + heading * (along - releaseLead),
+                    impact, null, releaseTick, releaseTick + HelodCasSupportUtility.BombFallTicks,
+                    direction, HelodCasAttackKind.Bombing));
+            }
         }
 
         public bool HasPlaytime(HelodForwardBase forwardBase,
@@ -1324,6 +1392,10 @@ namespace Helodrace
             {
                 DrawFallingBomb(fallingBombs[i], now);
             }
+            for (int i = 0; i < flyovers.Count; i++)
+            {
+                DrawFlyover(flyovers[i], now);
+            }
         }
 
         private void TryFinishRoute(IntVec3 entry, IntVec3 target)
@@ -1544,6 +1616,7 @@ namespace Helodrace
                 ImpactBomb(fallingBombs[i]);
                 fallingBombs.RemoveAt(i);
             }
+            flyovers.RemoveAll(flyover => now > flyover.EndTick);
             for (int i = strikes.Count - 1; i >= 0; i--)
             {
                 HelodCasStrike strike = strikes[i];
@@ -1865,6 +1938,23 @@ namespace Helodrace
             Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
         }
 
+        private static void DrawFlyover(HelodCasFlyover flyover, int now)
+        {
+            Material material = AircraftMaterial(flyover.AircraftKind);
+            if (material == null || now < flyover.StartTick || now > flyover.EndTick)
+            {
+                return;
+            }
+            Vector3 position = flyover.Position(now);
+            position.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
+            Vector2 direction = flyover.Direction;
+            float rotation = Mathf.Atan2(direction.X, direction.Y) * Mathf.Rad2Deg;
+            float size = HelodCasSupportUtility.AircraftDrawSize(flyover.AircraftKind);
+            var matrix = SpatialMath.CreateTransform(position,
+                Quaternion.AngleAxis(rotation, Vector3.UnitY), new Vector3(size, 1f, size));
+            Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
+        }
+
         private static void DrawFallingBomb(HelodCasFallingBomb bomb, int now)
         {
             Material material = bomb == null ? null
@@ -1898,6 +1988,7 @@ namespace Helodrace
             Scribe_Collections.Look(ref fallingBombs, "helodCasFallingBombs", LookMode.Deep);
             Scribe_Collections.Look(ref playtimeStates, "helodCasPlaytimeStates",
                 LookMode.Deep);
+            Scribe_Collections.Look(ref flyovers, "helodCasFlyovers", LookMode.Deep);
             if (strikes == null)
             {
                 strikes = new List<HelodCasStrike>();
@@ -1909,6 +2000,10 @@ namespace Helodrace
             if (playtimeStates == null)
             {
                 playtimeStates = new List<HelodCasPlaytimeState>();
+            }
+            if (flyovers == null)
+            {
+                flyovers = new List<HelodCasFlyover>();
             }
         }
     }
@@ -2014,6 +2109,57 @@ namespace Helodrace
         }
     }
 
+    // An aircraft crossing the map on a straight line; drawn only.
+    public sealed class HelodCasFlyover : IExposable
+    {
+        private float startX;
+        private float startZ;
+        private float directionX;
+        private float directionZ = 1f;
+        private int startTick;
+        private int endTick;
+        private HelodCasAircraftKind aircraftKind;
+
+        public int StartTick => startTick;
+        public int EndTick => endTick;
+        public HelodCasAircraftKind AircraftKind => aircraftKind;
+        public Vector2 Direction => new Vector2(directionX, directionZ);
+
+        public HelodCasFlyover()
+        {
+        }
+
+        public HelodCasFlyover(Vector3 start, Vector2 direction, int startTick,
+            int endTick, HelodCasAircraftKind aircraftKind)
+        {
+            startX = start.X;
+            startZ = start.Z;
+            directionX = direction.X;
+            directionZ = direction.Y;
+            this.startTick = startTick;
+            this.endTick = endTick;
+            this.aircraftKind = aircraftKind;
+        }
+
+        public Vector3 Position(int now)
+        {
+            float travelled = (now - startTick) * HelodCasSupportUtility.AircraftAttackSpeed;
+            return new Vector3(startX + directionX * travelled, 0f,
+                startZ + directionZ * travelled);
+        }
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref startX, "startX", 0f);
+            Scribe_Values.Look(ref startZ, "startZ", 0f);
+            Scribe_Values.Look(ref directionX, "directionX", 0f);
+            Scribe_Values.Look(ref directionZ, "directionZ", 1f);
+            Scribe_Values.Look(ref startTick, "startTick", 0);
+            Scribe_Values.Look(ref endTick, "endTick", 0);
+            Scribe_Values.Look(ref aircraftKind, "aircraftKind", HelodCasAircraftKind.P47);
+        }
+    }
+
     public sealed class HelodCasPlaytimeState : IExposable
     {
         private HelodForwardBase forwardBase;
@@ -2030,6 +2176,17 @@ namespace Helodrace
         public bool FlightRequested => flightRequested;
         public bool IsActive => flightRequested && remainingPlaytime > 0;
         public HelodCasAircraftKind AircraftKind => aircraftKind;
+
+        // Time until the flight leaves if it makes no further attack.
+        public int RemainingTicks(int now)
+        {
+            if (!IsActive)
+            {
+                return 0;
+            }
+            return Mathf.Max(0, nextDecayTick - now)
+                + (remainingPlaytime - 1) * HelodCasSupportUtility.PlaytimeDecayTicks;
+        }
 
         public HelodCasPlaytimeState()
         {

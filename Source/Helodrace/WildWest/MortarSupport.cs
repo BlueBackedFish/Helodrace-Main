@@ -288,6 +288,22 @@ namespace Helodrace
             map.GetComponent<Helodrace.Tactics.MapComponent_TacticalCommands>()?.NotifySupportRequested(caller, center);
         }
 
+        // A barrage that no colonist called: a faction shelling a site on its own
+        // account from the world tile its guns stand on.
+        public void QueueBarrage(IntVec3 center, ThingDef shellDef, PlanetTile originTile,
+            int delayTicks, int volleyCount, int shellsPerVolley, int volleyIntervalTicks,
+            float scatterRadius)
+        {
+            if (shellDef?.projectileWhenLoaded == null || !center.InBounds(map)) return;
+            IntVec3 edge = originTile.Valid && map.Tile.Valid && originTile != map.Tile
+                ? IncomingEdgeCell(Find.WorldGrid.GetTileCenter(map.Tile).ToNative(),
+                    Find.WorldGrid.GetTileCenter(originTile).ToNative(), map.Size)
+                : CellFinder.RandomEdgeCell(map);
+            strikes.Add(new MortarSupportStrike(center, center, shellDef, null, edge,
+                Find.TickManager.TicksGame + System.Math.Max(0, delayTicks), null,
+                volleyCount, shellsPerVolley, volleyIntervalTicks, scatterRadius));
+        }
+
         public void BeginSmokeLineTargeting(HelodForwardBase forwardBase, ThingDef shellDef,
             CompTelegraphTable telegraphComp, Pawn radioOperator,
             HelodForwardBaseService service = HelodForwardBaseService.InfantryMortarSupport)

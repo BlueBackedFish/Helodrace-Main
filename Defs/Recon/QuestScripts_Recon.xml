@@ -40,10 +40,9 @@ Enemy eyes and ears build up detection. Darkness, cover and staying still reduce
           <def>Util_AdjustPointsForDistantFight</def>
         </li>
         <li Class="QuestNode_GetMap" />
-        <li Class="QuestNode_GetPawn">
+        <!-- Only a Helod faction leader hires observers. -->
+        <li Class="Helodrace.Recon.QuestNode_HDGetHelodClient">
           <storeAs>asker</storeAs>
-          <mustBeFactionLeader>true</mustBeFactionLeader>
-          <allowPermanentEnemyFaction>false</allowPermanentEnemyFaction>
           <hostileWeight>0.15</hostileWeight>
         </li>
         <li Class="QuestNode_GetSiteTile">
@@ -112,6 +111,9 @@ Enemy eyes and ears build up detection. Darkness, cover and staying still reduce
           <zoneRadius>5</zoneRadius>
           <postDistance>50~60</postDistance>
           <aircraftAllowedChance>0.5</aircraftAllowedChance>
+          <!-- Chance that the client shells or bombs the camp on the strength of the report. -->
+          <client>$asker</client>
+          <strikeChance>0.35</strikeChance>
           <inSignalEnable>site.MapGenerated</inSignalEnable>
           <outSignalSuccess>ReconSucceeded</outSignalSuccess>
           <outSignalFail>ReconFailed</outSignalFail>
@@ -192,10 +194,9 @@ The aim is to see how the camp answers, not to wreck it. The mission fails if th
           <def>Util_AdjustPointsForDistantFight</def>
         </li>
         <li Class="QuestNode_GetMap" />
-        <li Class="QuestNode_GetPawn">
+        <!-- Only a Helod faction leader hires observers. -->
+        <li Class="Helodrace.Recon.QuestNode_HDGetHelodClient">
           <storeAs>asker</storeAs>
-          <mustBeFactionLeader>true</mustBeFactionLeader>
-          <allowPermanentEnemyFaction>false</allowPermanentEnemyFaction>
           <hostileWeight>0.15</hostileWeight>
         </li>
         <li Class="QuestNode_GetSiteTile">
@@ -265,6 +266,9 @@ The aim is to see how the camp answers, not to wreck it. The mission fails if th
           <postDistance>50~60</postDistance>
           <maxCampDamage>400</maxCampDamage>
           <aircraftAllowedChance>0.5</aircraftAllowedChance>
+          <!-- Chance that the client shells or bombs the camp on the strength of the report. -->
+          <client>$asker</client>
+          <strikeChance>0.35</strikeChance>
           <inSignalEnable>site.MapGenerated</inSignalEnable>
           <outSignalSuccess>ReconSucceeded</outSignalSuccess>
           <outSignalFail>ReconFailed</outSignalFail>

@@ -11,6 +11,48 @@ using Verse.Grammar;
 
 namespace Helodrace.Recon
 {
+    // Picks the client of a reconnaissance quest: the leader of a Helod faction.
+    // Only the Helod factions hire observers, and they act on what is reported.
+    // Hostile Helod factions are chosen rarely and permanent enemies never.
+    public sealed class QuestNode_HDGetHelodClient : QuestNode
+    {
+        [NoTranslate] public SlateRef<string> storeAs;
+        public SlateRef<float> hostileWeight;
+
+        protected override bool TestRunInt(Slate slate)
+        {
+            if (!TryFindClient(slate, out Pawn leader)) return false;
+            slate.Set(storeAs.GetValue(slate), leader);
+            return true;
+        }
+
+        protected override void RunInt()
+        {
+            Slate slate = QuestGen.slate;
+            if (TryFindClient(slate, out Pawn leader)) slate.Set(storeAs.GetValue(slate), leader);
+        }
+
+        bool TryFindClient(Slate slate, out Pawn leader)
+        {
+            leader = null;
+            float hostile = hostileWeight.GetValue(slate);
+            var candidates = new List<Faction>();
+            foreach (Faction faction in Find.FactionManager.AllFactionsVisible)
+            {
+                if (faction.IsPlayer || faction.defeated || faction.Hidden || faction.def.permanentEnemy
+                    || !Economy.HelodMoneyTrading.IsHelodFaction(faction)) continue;
+                Pawn factionLeader = faction.leader;
+                if (factionLeader == null || factionLeader.Dead) continue;
+                if (faction.HostileTo(Faction.OfPlayer) && hostile <= 0f) continue;
+                candidates.Add(faction);
+            }
+            if (!candidates.TryRandomElementByWeight(f => f.HostileTo(Faction.OfPlayer) ? hostile : 1f, out Faction chosen))
+                return false;
+            leader = chosen.leader;
+            return true;
+        }
+    }
+
     // Adds the observation mission to a site quest. Plain reconnaissance must
     // stay undetected for the whole hold. Reconnaissance in force must draw a
     // response, reach the post once and pull back without wrecking the camp.
@@ -25,6 +67,8 @@ namespace Helodrace.Recon
         public SlateRef<FloatRange> postDistance;
         public SlateRef<float> maxCampDamage;
         public SlateRef<float> aircraftAllowedChance;
+        public SlateRef<Pawn> client;
+        public SlateRef<float> strikeChance;
         [NoTranslate] public SlateRef<string> inSignalEnable;
         [NoTranslate] public SlateRef<string> outSignalSuccess;
         [NoTranslate] public SlateRef<string> outSignalFail;
@@ -45,6 +89,8 @@ namespace Helodrace.Recon
                 postDistance = postDistance.GetValue(slate),
                 maxCampDamage = maxCampDamage.GetValue(slate),
                 aircraftAllowed = Rand.Chance(aircraftAllowedChance.GetValue(slate)),
+                clientFaction = client.GetValue(slate)?.Faction,
+                strikeChance = strikeChance.GetValue(slate),
                 inSignalEnable = QuestGenUtility.HardcodedSignalWithQuestID(inSignalEnable.GetValue(slate)),
                 outSignalSuccess = QuestGenUtility.HardcodedSignalWithQuestID(outSignalSuccess.GetValue(slate)),
                 outSignalFail = QuestGenUtility.HardcodedSignalWithQuestID(outSignalFail.GetValue(slate)),
@@ -72,7 +118,8 @@ namespace Helodrace.Recon
         public bool inForce, aircraftAllowed;
         public int holdTicks, zoneRadius, withdrawDistance;
         public FloatRange postDistance;
-        public float maxCampDamage;
+        public float maxCampDamage, strikeChance;
+        public Faction clientFaction;
         public string outSignalSuccess, outSignalFail, siteDestroyedSignal;
 
         IntVec3 zoneCenter = IntVec3.Invalid;
@@ -300,9 +347,79 @@ namespace Helodrace.Recon
             }
         }
 
+        const int StrikeDelayTicks = 15 * 60;
+        const int BombCount = 8;
+        const float BombSpacing = 3.5f, BombingClearance = 26f, ShellingClearance = 20f, ShellScatter = 9f;
+
+        // On the strength of the report the client may shell or bomb the camp while
+        // the team is still on the map. A strike that would land on the team is not
+        // ordered.
+        void TryOrderStrike()
+        {
+            Map map = Map;
+            Faction client = clientFaction;
+            if (map == null || client == null || client.defeated || client.HostileTo(Faction.OfPlayer)
+                || !Rand.Chance(strikeChance)) return;
+            IntVec3 target = CampTarget(map);
+            float nearest = float.MaxValue;
+            foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+                nearest = System.Math.Min(nearest, pawn.Position.DistanceTo(target));
+            bool canBomb = nearest >= BombingClearance, canShell = nearest >= ShellingClearance;
+            if (!canBomb && !canShell) return;
+            bool bombing = canBomb && (!canShell || Rand.Bool);
+            HelodCasAircraftKind aircraft = HelodCasSupportUtility.AircraftForFaction(client);
+            string text;
+            if (bombing)
+            {
+                // Fly across the line between the camp and the post so the stick
+                // runs away from the team rather than toward it.
+                IntVec3 away = zoneCenter.IsValid ? zoneCenter - target : IntVec3.North;
+                var direction = new System.Numerics.Vector2(-away.z, away.x);
+                if (Rand.Bool) direction = -direction;
+                map.GetComponent<MapComponent_HelodCasSupport>()?.QueueBombingRun(target, direction,
+                    aircraft, BombCount, BombSpacing, StrikeDelayTicks);
+                text = "HD_Recon_StrikeBombing".Translate(client.Name, HelodCasSupportUtility.AircraftLabel(aircraft));
+            }
+            else
+            {
+                ThingDef shell = DefDatabase<ThingDef>.GetNamedSilentFail(aircraft == HelodCasAircraftKind.A10C
+                    ? "HD_155mmShell_M107HE" : "HD_105mmShell_M1HE");
+                if (shell == null) return;
+                map.GetComponent<MapComponent_HelodMortarSupport>()?.QueueBarrage(target, shell,
+                    NearestSettlementTile(client, map.Tile), StrikeDelayTicks, 4, 3, 3 * 60, ShellScatter);
+                text = "HD_Recon_StrikeShelling".Translate(client.Name, shell.LabelCap);
+            }
+            Find.LetterStack.ReceiveLetter("HD_Recon_StrikeLabel".Translate(), text,
+                LetterDefOf.NeutralEvent, new LookTargets(target, map), client, quest);
+        }
+
+        // The middle of the camp's own structures, or of its people when it has none.
+        IntVec3 CampTarget(Map map)
+        {
+            int count = 0, x = 0, z = 0;
+            if (site.Faction != null)
+                foreach (Building building in map.listerBuildings.allBuildingsNonColonist)
+                    if (building.Faction == site.Faction) { x += building.Position.x; z += building.Position.z; count++; }
+            return count > 0 ? new IntVec3(x / count, 0, z / count) : CampCenter(map);
+        }
+
+        static PlanetTile NearestSettlementTile(Faction faction, PlanetTile from)
+        {
+            PlanetTile best = PlanetTile.Invalid;
+            float bestDistance = float.MaxValue;
+            foreach (Settlement settlement in Find.WorldObjects.Settlements)
+            {
+                if (settlement.Faction != faction) continue;
+                float distance = Find.WorldGrid.ApproxDistanceInTiles(from, settlement.Tile);
+                if (distance < bestDistance) { bestDistance = distance; best = settlement.Tile; }
+            }
+            return best;
+        }
+
         void Succeed()
         {
             finished = true;
+            TryOrderStrike();
             ClearZone();
             Find.SignalManager.SendSignal(new Signal(outSignalSuccess));
             Complete();
@@ -382,6 +499,8 @@ namespace Helodrace.Recon
             Scribe_Values.Look(ref withdrawDistance, "withdrawDistance");
             Scribe_Values.Look(ref postDistance, "postDistance");
             Scribe_Values.Look(ref maxCampDamage, "maxCampDamage");
+            Scribe_Values.Look(ref strikeChance, "strikeChance");
+            Scribe_References.Look(ref clientFaction, "clientFaction");
             Scribe_Values.Look(ref outSignalSuccess, "outSignalSuccess");
             Scribe_Values.Look(ref outSignalFail, "outSignalFail");
             Scribe_Values.Look(ref siteDestroyedSignal, "siteDestroyedSignal");
