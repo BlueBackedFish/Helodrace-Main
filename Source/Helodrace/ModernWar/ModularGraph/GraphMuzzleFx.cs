@@ -24,8 +24,12 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Half-angle of the forward gas cone in degrees.</summary>
         public float coneSpread = 12f;
         public List<GraphMuzzleJet> jets = new List<GraphMuzzleJet>();
-        /// <summary>Baffled devices trap gas: almost no flash, more lingering smoke.</summary>
+        /// <summary>Baffled devices (suppressors) trap gas: almost no flash, more smoke, a muffled report.</summary>
         public bool baffled;
+        /// <summary>Muzzle brakes throw gas sideways: a harsher, louder report.</summary>
+        public bool brake;
+        /// <summary>Change in blast loudness at the shooter, in decibels (suppressors about -25).</summary>
+        public float blastGainDb;
 
         public static readonly GraphMuzzleDevice Bare = new GraphMuzzleDevice { coneSpread = 14f };
     }
@@ -85,11 +89,12 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public static GraphMuzzleSettings From(CompGraphModularWeapon comp)
         {
-            var settings = new GraphMuzzleSettings { gasSetting = comp.GasSetting, energy = comp.Frame?.muzzleEnergy ?? 1f };
+            var settings = new GraphMuzzleSettings { gasSetting = comp.GasSetting, energy = comp.Frame?.cartridge?.energy ?? 1f };
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;
                 if (node.def.muzzleDevice != null) settings.device = node.def.muzzleDevice;
+                if (node.def.cartridge != null) settings.energy = node.def.cartridge.energy;
             }
             return settings;
         }

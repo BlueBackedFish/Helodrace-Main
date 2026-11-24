@@ -960,6 +960,7 @@
     <muzzleDevice>
       <flashSuppression>0.62</flashSuppression>
       <coneSpread>7</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
       <jets>
         <li><angle>78</angle><strength>0.55</strength></li>
         <li><angle>60</angle><strength>0.3</strength></li>
@@ -993,6 +994,7 @@
     <muzzleDevice>
       <flashSuppression>0.5</flashSuppression>
       <coneSpread>8</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
       <jets>
         <li><angle>72</angle><strength>0.45</strength></li>
         <li><angle>-72</angle><strength>0.45</strength></li>

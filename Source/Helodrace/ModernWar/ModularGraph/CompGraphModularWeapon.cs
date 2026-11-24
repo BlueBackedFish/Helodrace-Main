@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
+using Verse.Sound;
 
 namespace Helodrace.ModernWar.ModularGraph
 {
@@ -17,6 +18,31 @@ namespace Helodrace.ModernWar.ModularGraph
         private GraphWeaponAssembly assembly;
         private GraphWeaponPerformance performance;
         private int lastShotTick = -100000;
+        private GraphGunshotSettings gunshot;
+        private string gunshotKey;
+
+        /// <summary>Report settings; rebuilt only after parts or gas change, so the cached report is reused.</summary>
+        public GraphGunshotSettings GunshotSettings
+        {
+            get
+            {
+                if (gunshot == null)
+                {
+                    gunshot = GraphGunshotSettings.From(this);
+                    gunshotKey = gunshot.Key;
+                }
+                return gunshot;
+            }
+        }
+
+        public string GunshotKey
+        {
+            get
+            {
+                _ = GunshotSettings;
+                return gunshotKey;
+            }
+        }
 
         public GraphWeaponFrameDef Frame => GraphWeaponFrameDef.For(parent.def);
         public IReadOnlyList<GraphWeaponPartDef> Parts => parts;
@@ -28,6 +54,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 gasSetting = Mathf.Clamp(value, GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting);
                 performance = null;
+                gunshot = null;
             }
         }
 
@@ -41,6 +68,7 @@ namespace Helodrace.ModernWar.ModularGraph
             parts = next ?? new List<GraphWeaponPartDef>();
             assembly = null;
             performance = null;
+            gunshot = null;
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
         }
@@ -66,6 +94,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 pose = GraphWeaponWorldRenderer.AimPose(parent, shooter.DrawPos.ToNative(), aimAngle);
             }
             map.GetComponent<MapComponent_GraphWeaponEffects>()?.Shot(this, pose);
+            GraphGunshotAudio.PlayShot(this, SoundInfo.InMap(new TargetInfo(shooter.Position, map)));
         }
 
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>

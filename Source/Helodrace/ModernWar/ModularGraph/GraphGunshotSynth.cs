@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Verse;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    /// <summary>The round a rifle fires, as far as flash and report are concerned.</summary>
+    public sealed class GraphCartridge
+    {
+        /// <summary>Bore diameter; wider bores give a deeper report.</summary>
+        public float boreMm = 5.56f;
+        /// <summary>Muzzle energy relative to 5.56mm from a 20-inch barrel.</summary>
+        public float energy = 1f;
+        /// <summary>Supersonic bullets add a sharp ballistic crack that no suppressor removes.</summary>
+        public bool supersonic = true;
+    }
+
+    /// <summary>Everything the synthesized report depends on, read from the installed parts.</summary>
+    public sealed class GraphGunshotSettings
+    {
+        public float barrelInches = 20f;
+        public GraphCartridge cartridge = new GraphCartridge();
+        public GraphMuzzleDevice device = GraphMuzzleDevice.Bare;
+        /// <summary>Gas balance (0 = no gas system, manual action).</summary>
+        public float gasBalance = 1f;
+        public float roundsPerMinute = 800f;
+
+        /// <summary>
+        /// Blast pressure relative to an unsuppressed 20-inch 5.56mm rifle: more energy and a
+        /// shorter barrel (more gas still burning at the muzzle) are louder; devices add or
+        /// remove decibels.
+        /// </summary>
+        public float Blast => cartridge.energy * MathF.Pow(20f / Mathf.Clamp(barrelInches, 7f, 26f), 0.45f)
+                              * MathF.Pow(10f, device.blastGainDb / 20f);
+
+        /// <summary>Report depth: wide bores and short barrels thump lower.</summary>
+        public float LowFrequency => 120f * MathF.Pow(5.56f / Mathf.Clamp(cartridge.boreMm, 4f, 13f), 0.6f)
+                                     * MathF.Pow(Mathf.Clamp(barrelInches, 7f, 26f) / 20f, 0.25f);
+
+        public string Key => string.Format(CultureInfo.InvariantCulture,
+            "{0:0.0}|{1:0.0}|{2:0.00}|{3}|{4:0.0}|{5}|{6}|{7:0.0}|{8:0}",
+            barrelInches, cartridge.boreMm, cartridge.energy, cartridge.supersonic,
+            device.blastGainDb, device.baffled, device.brake, gasBalance, roundsPerMinute / 25f);
+
+        public static GraphGunshotSettings From(CompGraphModularWeapon comp)
+        {
+            var settings = new GraphGunshotSettings { cartridge = comp.Frame?.cartridge ?? new GraphCartridge() };
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+            {
+                if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;
+                if (node.def.muzzleDevice != null) settings.device = node.def.muzzleDevice;
+                // Conversion parts (barrels, uppers, kits) carry their own cartridge.
+                if (node.def.cartridge != null) settings.cartridge = node.def.cartridge;
+            }
+            GraphWeaponPerformance stats = comp.Performance;
+            settings.gasBalance = stats != null && stats.HasGas ? stats.GasBalance : 0f;
+            if (stats != null && stats.RoundsPerMinute > 0f) settings.roundsPerMinute = stats.RoundsPerMinute;
+            return settings;
+        }
+    }
+
+    /// <summary>
+    /// Synthesizes a rifle report from its settings instead of playing a recording. A shot is
+    /// built from physical events: the ballistic crack of a supersonic bullet, the muzzle blast
+    /// (a Friedlander pressure pulse and its low thump), gas hiss through a suppressor's
+    /// baffles, the bolt carrier hitting the buffer and locking back into battery with the
+    /// buffer spring ringing, and the outdoor echo and diffuse tail. Output is mono PCM.
+    /// </summary>
+    public static class GraphGunshotSynth
+    {
+        public const int SampleRate = 48000;
+        public const float Seconds = 1.1f;
+
+        public static float[] Render(GraphGunshotSettings s, int variant)
+        {
+            int length = (int)(SampleRate * Seconds);
+            var output = new float[length];
+            var noise = new Noise(variant * 92821 + 17);
+            float blast = s.Blast;
+            bool suppressed = s.device.baffled;
+
+            // Ballistic crack: a short N-wave, bright and unaffected by the suppressor.
+            if (s.cartridge.supersonic)
+            {
+                float width = 0.00025f * MathF.Sqrt(s.cartridge.boreMm / 5.56f);
+                AddNWave(output, 0f, width, 0.55f * MathF.Sqrt(s.cartridge.energy));
+            }
+
+            // Muzzle blast. A suppressor traps most of it and leaves a muffled pop.
+            float positive = 0.0009f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 1.8f : 1f);
+            var pulse = new float[length];
+            AddFriedlander(pulse, 0.0004f, positive, blast);
+            // Broadband body of the blast: noise shaped by a fast decay, brighter for brakes.
+            float bodyDecay = 0.012f + 0.01f * MathF.Pow(s.cartridge.energy, 0.5f);
+            var body = new float[length];
+            for (int i = 0; i < length; i++)
+            {
+                float t = i / (float)SampleRate - 0.0004f;
+                if (t < 0f) continue;
+                body[i] = noise.Next() * blast * 0.55f * MathF.Exp(-t / bodyDecay);
+            }
+            // Wider bores move more gas more slowly: the blast's noise band sits lower.
+            float boreTone = MathF.Pow(5.56f / Mathf.Clamp(s.cartridge.boreMm, 4f, 13f), 0.9f);
+            LowPass(body, (suppressed ? 1500f : s.device.brake ? 9000f : 6500f) * boreTone);
+            LowPass(body, (suppressed ? 2500f : 12000f) * boreTone);
+            Mix(output, pulse, suppressed ? 0.35f : 1f);
+            Mix(output, body, 1f);
+            // Low thump of the expanding gas.
+            // Low thump of the expanding gas: short, so it reads as weight rather than a tone.
+            AddDampedSine(output, 0.0006f, s.LowFrequency, 0.011f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.45f : 0.35f));
+
+            if (suppressed)
+            {
+                // Gas bleeding out through the baffles.
+                var hiss = new float[length];
+                for (int i = 0; i < length; i++)
+                {
+                    float t = i / (float)SampleRate;
+                    hiss[i] = noise.Next() * 0.05f * MathF.Exp(-t / 0.03f) * Mathf.Clamp01(t / 0.003f);
+                }
+                BandPass(hiss, 3500f, 0.8f);
+                Mix(output, hiss, MathF.Sqrt(s.cartridge.energy));
+            }
+
+            // Action: carrier bottoms in the buffer, then the bolt locks back into battery.
+            if (s.gasBalance > 0f)
+            {
+                float cycle = 60f / Mathf.Clamp(s.roundsPerMinute, 300f, 1400f);
+                float drive = Mathf.Clamp(s.gasBalance, 0.5f, 2f);
+                float hit = 0.035f + 0.08f * (Mathf.Clamp(drive, 0.6f, 1.6f) - 1f);
+                float back = cycle * 0.42f / MathF.Sqrt(drive);
+                float lockTime = cycle * 0.85f;
+                AddClank(output, back, hit * 0.8f * drive, new[] { 420f, 760f, 1650f, 2900f }, noise);
+                // Buffer spring rings after the carrier rebounds.
+                AddDampedSine(output, back + 0.002f, 190f + 30f * (float)noise.Unit(), 0.09f, hit * 0.35f);
+                if (s.gasBalance >= GraphWeaponPerformance.NominalLow * 0.8f)
+                    AddClank(output, lockTime, hit * (s.gasBalance < GraphWeaponPerformance.NominalLow ? 0.4f : 1f),
+                        new[] { 2100f, 3350f, 4800f, 6900f }, noise);
+            }
+
+            // Environment: two low slapback echoes and a diffuse outdoor tail.
+            var direct = (float[])output.Clone();
+            AddEcho(output, direct, 0.085f + 0.02f * (float)noise.Unit(), 0.16f, 1800f);
+            AddEcho(output, direct, 0.19f + 0.04f * (float)noise.Unit(), 0.09f, 1100f);
+            var tail = new float[length];
+            for (int i = 0; i < length; i++)
+            {
+                float t = i / (float)SampleRate - 0.006f;
+                if (t < 0f) continue;
+                tail[i] = noise.Next() * MathF.Exp(-t / (0.18f + 0.08f * blast)) * Mathf.Clamp01(t / 0.02f);
+            }
+            LowPass(tail, 1400f * boreTone);
+            LowPass(tail, 900f * boreTone);
+            Mix(output, tail, 0.32f * blast * (suppressed ? 0.25f : 1f));
+
+            // Gentle saturation keeps loud reports below clipping while preserving level differences.
+            for (int i = 0; i < length; i++) output[i] = MathF.Tanh(output[i] * 0.9f) * 0.92f;
+            FadeOut(output, 0.08f);
+            return output;
+        }
+
+        private static void AddNWave(float[] buffer, float start, float width, float amplitude)
+        {
+            int a = (int)(start * SampleRate), n = Math.Max(2, (int)(width * SampleRate));
+            for (int i = 0; i < n && a + i < buffer.Length; i++)
+                buffer[a + i] += amplitude * (1f - 2f * i / (float)n);
+        }
+
+        /// <summary>Friedlander blast wave: sharp rise, decay through a negative phase.</summary>
+        private static void AddFriedlander(float[] buffer, float start, float positive, float amplitude)
+        {
+            int a = (int)(start * SampleRate), n = (int)(positive * 6f * SampleRate);
+            for (int i = 0; i < n && a + i < buffer.Length; i++)
+            {
+                float t = i / (float)SampleRate / positive;
+                buffer[a + i] += amplitude * (1f - t) * MathF.Exp(-1.6f * t);
+            }
+        }
+
+        private static void AddDampedSine(float[] buffer, float start, float frequency, float decay, float amplitude)
+        {
+            int a = (int)(start * SampleRate);
+            for (int i = 0; a + i < buffer.Length && i < SampleRate; i++)
+            {
+                float t = i / (float)SampleRate;
+                float envelope = MathF.Exp(-t / decay) * Mathf.Clamp01(t / 0.0015f);
+                if (envelope < 0.0005f && t > 0.01f) break;
+                buffer[a + i] += amplitude * envelope * MathF.Sin(2f * MathF.PI * frequency * t * (1f - 0.08f * t));
+            }
+        }
+
+        /// <summary>Metal impact: a click of noise exciting a few ringing modes.</summary>
+        private static void AddClank(float[] buffer, float start, float amplitude, float[] modes, Noise noise)
+        {
+            for (int m = 0; m < modes.Length; m++)
+                AddDampedSine(buffer, start, modes[m] * (0.97f + 0.06f * (float)noise.Unit()),
+                    0.006f + 0.018f * (float)noise.Unit(), amplitude * (0.5f + 0.5f * (float)noise.Unit()) / (1f + m * 0.4f));
+            int a = (int)(start * SampleRate);
+            for (int i = 0; i < 90 && a + i < buffer.Length; i++)
+                buffer[a + i] += noise.Next() * amplitude * 0.6f * MathF.Exp(-i / 18f);
+        }
+
+        private static void AddEcho(float[] buffer, float[] source, float delay, float gain, float cutoff)
+        {
+            var copy = (float[])source.Clone();
+            LowPass(copy, cutoff);
+            int offset = (int)(delay * SampleRate);
+            for (int i = 0; i + offset < buffer.Length; i++) buffer[i + offset] += copy[i] * gain;
+        }
+
+        private static void Mix(float[] target, float[] source, float gain)
+        {
+            for (int i = 0; i < target.Length; i++) target[i] += source[i] * gain;
+        }
+
+        private static void LowPass(float[] buffer, float cutoff)
+        {
+            float k = 1f - MathF.Exp(-2f * MathF.PI * cutoff / SampleRate), y = 0f;
+            for (int i = 0; i < buffer.Length; i++) buffer[i] = y += k * (buffer[i] - y);
+        }
+
+        /// <summary>RBJ band-pass biquad (constant skirt gain).</summary>
+        private static void BandPass(float[] buffer, float centre, float q)
+        {
+            float w = 2f * MathF.PI * centre / SampleRate, alpha = MathF.Sin(w) / (2f * q), cos = MathF.Cos(w);
+            float a0 = 1f + alpha, b0 = alpha / a0, b2 = -alpha / a0, a1 = -2f * cos / a0, a2 = (1f - alpha) / a0;
+            float x1 = 0f, x2 = 0f, y1 = 0f, y2 = 0f;
+            for (int i = 0; i < buffer.Length; i++)
+            {
+                float x = buffer[i], y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+                x2 = x1; x1 = x; y2 = y1; y1 = y;
+                buffer[i] = y;
+            }
+        }
+
+        private static void FadeOut(float[] buffer, float seconds)
+        {
+            int n = (int)(seconds * SampleRate);
+            for (int i = 0; i < n; i++) buffer[buffer.Length - 1 - i] *= i / (float)n;
+        }
+
+        private sealed class Noise
+        {
+            private uint state;
+            public Noise(int seed) => state = (uint)seed * 2654435761u + 1u;
+
+            public double Unit()
+            {
+                state ^= state << 13; state ^= state >> 17; state ^= state << 5;
+                return state / 4294967296.0;
+            }
+
+            public float Next() => (float)(Unit() * 2.0 - 1.0);
+        }
+    }
+}

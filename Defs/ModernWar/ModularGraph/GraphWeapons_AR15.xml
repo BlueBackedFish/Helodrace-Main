@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <!-- Report of graph rifles: the clip is synthesized per rifle setting (GraphGunshotSynth);
+       this def only carries playback ranges. The silent grain is never played. -->
+  <SoundDef>
+    <defName>HDG_GraphGunshot</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>10</maxSimultaneous>
+    <subSounds>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Silence">
+            <durationRange>0.1~0.1</durationRange>
+          </li>
+        </grains>
+        <volumeRange>44~47</volumeRange>
+        <pitchRange>0.97~1.03</pitchRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
   <!-- Experimental graph-modded AR-15 rifles. They are separate from the tree-modded
        development rifles and are spawned from the debug item list. Parts are not items yet. -->
   <ThingDef Name="HDG_AR15GraphBase" ParentName="BaseGun" Abstract="True">
@@ -49,8 +69,6 @@
         <range>27.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <soundCast>Shot_AssaultRifle</soundCast>
-        <soundCastTail>GunTail_Medium</soundCastTail>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
     </verbs>
@@ -72,8 +90,6 @@
         <range>30.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <soundCast>Shot_AssaultRifle</soundCast>
-        <soundCastTail>GunTail_Medium</soundCastTail>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
     </verbs>
@@ -95,8 +111,6 @@
         <range>30.9</range>
         <burstShotCount>3</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <soundCast>Shot_AssaultRifle</soundCast>
-        <soundCastTail>GunTail_Medium</soundCastTail>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
     </verbs>
@@ -118,8 +132,6 @@
         <range>30.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <soundCast>Shot_AssaultRifle</soundCast>
-        <soundCastTail>GunTail_Medium</soundCastTail>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
     </verbs>
@@ -132,6 +144,7 @@
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M4A1</li>
       <li>HDG_AR15_Trigger_Auto</li>
@@ -157,6 +170,7 @@
     <family>AR15</family>
     <roundsPerMinute>750</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M16A1</li>
       <li>HDG_AR15_Trigger_AutoA1</li>
@@ -181,6 +195,7 @@
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M16A2</li>
       <li>HDG_AR15_Trigger_Burst</li>
@@ -205,6 +220,7 @@
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M16A2</li>
       <li>HDG_AR15_Trigger_Auto</li>

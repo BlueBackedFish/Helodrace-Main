@@ -522,6 +522,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (animator.LastFlashAt > lastFlashSeen && now >= animator.LastFlashAt)
             {
                 lastFlashSeen = animator.LastFlashAt;
+                GraphGunshotAudio.PlayShot(comp, SoundInfo.OnCamera());
                 Vector2? point = comp.Assembly.MuzzlePoint;
                 if (point != null)
                     muzzleShots.Add(new MuzzleShot

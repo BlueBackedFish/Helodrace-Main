@@ -185,6 +185,75 @@ public sealed class Checks : GameComponent
         Check(ReferenceEquals(generated, GraphMuzzleFx.For(cases[1].settings)), "Generated frames are cached per setting");
         SaveSheets(cases);
 
+        // Synthesized reports: today's rifles and the settings conversions will need.
+        var suppressor = new GraphMuzzleDevice { flashSuppression = 0.95f, baffled = true, blastGainDb = -26f };
+        var brake = new GraphMuzzleDevice { flashSuppression = 0.2f, brake = true, blastGainDb = 3f };
+        var reports = new (string name, GraphGunshotSettings settings)[]
+        {
+            ("M4A1 14.5in A2", new GraphGunshotSettings { barrelInches = 14.5f, device = a2, gasBalance = 1.25f, roundsPerMinute = 800f }),
+            ("M16A2 20in A2", new GraphGunshotSettings { barrelInches = 20f, device = a2, gasBalance = 1f, roundsPerMinute = 800f }),
+            ("10.5in bare SBR", new GraphGunshotSettings { barrelInches = 10.5f, gasBalance = 1.3f, roundsPerMinute = 900f }),
+            ("14.5in brake", new GraphGunshotSettings { barrelInches = 14.5f, device = brake, gasBalance = 1.25f, roundsPerMinute = 800f }),
+            ("14.5in suppressed", new GraphGunshotSettings { barrelInches = 14.5f, device = suppressor, gasBalance = 1.45f, roundsPerMinute = 880f }),
+            (".300 BLK subsonic 9in suppressed", new GraphGunshotSettings { barrelInches = 9f, device = suppressor, gasBalance = 1.1f, roundsPerMinute = 820f,
+                cartridge = new GraphCartridge { boreMm = 7.82f, energy = 0.4f, supersonic = false } }),
+            ("12.7mm conversion 16in", new GraphGunshotSettings { barrelInches = 16f, gasBalance = 1.2f, roundsPerMinute = 650f,
+                cartridge = new GraphCartridge { boreMm = 12.7f, energy = 2.3f, supersonic = true } }),
+            (".22 LR conversion 14.5in", new GraphGunshotSettings { barrelInches = 14.5f, device = a2, gasBalance = 0.95f, roundsPerMinute = 750f,
+                cartridge = new GraphCartridge { boreMm = 5.6f, energy = 0.09f, supersonic = false } }),
+            ("M16A2 gas 160%", new GraphGunshotSettings { barrelInches = 20f, device = a2, gasBalance = 1.6f, roundsPerMinute = 1012f }),
+            ("M16A2 no gas (manual)", new GraphGunshotSettings { barrelInches = 20f, device = a2, gasBalance = 0f, roundsPerMinute = 800f }),
+        };
+        var measures = new Dictionary<string, GunshotReview.Measure>();
+        var sheetRows = new List<(string, float[])>();
+        foreach (var r in reports)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            float[] pcm = GraphGunshotSynth.Render(r.settings, 0);
+            watch.Stop();
+            var m = GunshotReview.Analyze(r.name, pcm, (float)watch.Elapsed.TotalMilliseconds, 60f / r.settings.roundsPerMinute * 0.85f);
+            measures[r.name] = m;
+            sheetRows.Add((r.name, pcm));
+            GunshotReview.WriteWav(Path.Combine(output, "gunshot-" + string.Concat(r.name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '-')) + ".wav"), pcm);
+            Write($"  report {r.name}: peak {m.peakDb:0.0} dBFS, first 50 ms {m.earlyRmsDb:0.0} dB, crack {m.crackRatio:0.00}, centroid {m.centroidHz:0} Hz, lock click {m.actionRatio:0.0}x, {m.renderMs:0} ms");
+        }
+        GunshotReview.WriteSheet(Path.Combine(output, "gunshot-spectrograms.png"), sheetRows);
+        Write("SHEET: gunshot-spectrograms.png (rows: " + string.Join(", ", reports.Select(r => r.name)) + ")");
+        GunshotReview.Measure M(int i) => measures[reports[i].name];
+        Check(M(4).earlyRmsDb < M(0).earlyRmsDb - 12f && M(5).earlyRmsDb < M(4).earlyRmsDb,
+            $"A suppressor cuts the report ({M(0).earlyRmsDb - M(4).earlyRmsDb:0.0} dB) and subsonic .300 BLK is quieter still");
+        Check(M(2).earlyRmsDb > M(0).earlyRmsDb && M(0).earlyRmsDb > M(1).earlyRmsDb && M(3).earlyRmsDb > M(0).earlyRmsDb,
+            "Shorter barrels and a muzzle brake are louder");
+        Check(M(4).crackRatio > M(5).crackRatio * 1.5f && M(7).crackRatio < M(0).crackRatio,
+            "Supersonic rounds keep their crack through a suppressor; subsonic rounds have none");
+        Check(M(6).centroidHz < M(0).centroidHz && M(7).earlyRmsDb < M(1).earlyRmsDb - 10f,
+            $"A 12.7mm conversion is deeper ({M(6).centroidHz:0} vs {M(0).centroidHz:0} Hz) and a .22 conversion much quieter");
+        Check(M(4).actionRatio > M(0).actionRatio && M(9).actionRatio < 1.5f,
+            "The action is heard over a suppressed report; a manual rifle has no cycling clicks");
+        Check(reports.All(r => measures[r.name].peakDb < -0.5f), "No report clips");
+
+        // Cache: the same setting reuses its clip; a changed setting gets a new one.
+        Thing cached = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon"));
+        var cachedComp = cached.TryGetComp<CompGraphModularWeapon>();
+        string key = cachedComp.GunshotKey;
+        int before = GraphGunshotAudio.Generated;
+        UnityEngine.AudioClip first = GraphGunshotAudio.Clip(cachedComp.GunshotSettings, cachedComp.GunshotKey, 0);
+        UnityEngine.AudioClip again = GraphGunshotAudio.Clip(cachedComp.GunshotSettings, cachedComp.GunshotKey, 0);
+        Check(ReferenceEquals(first, again) && GraphGunshotAudio.Generated == before + 1 && cachedComp.GunshotKey == key,
+            "An unchanged rifle reuses its cached report");
+        float[] readback = new float[first.samples];
+        Check(first.GetData(readback, 0) && Math.Abs(readback[200] - GraphGunshotSynth.Render(cachedComp.GunshotSettings, 0)[200]) < 0.001f,
+            $"The synthesized report is a game audio clip ({first.samples} samples at {first.frequency} Hz)");
+        cachedComp.GasSetting = 1.3f;
+        Check(cachedComp.GunshotKey != key, "Changing the gas setting gives the rifle a new report setting");
+        cachedComp.GasSetting = 1f;
+        next = GraphWeaponAssembly.Install(cachedComp.Parts.ToList(), Part("HDG_AR15_Muzzle_A1"), out _, out _);
+        cachedComp.SetParts(next);
+        Check(cachedComp.GunshotKey == key, "A part swap that does not change the sound (A2 to A1 flash hider) keeps the cached report");
+        next = GraphWeaponAssembly.Install(cachedComp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _);
+        cachedComp.SetParts(next);
+        Check(cachedComp.GunshotKey != key, "A longer barrel gives the rifle a new report setting");
+
         // Map: rifles on the ground and held by drafted pawns, drawn from parts with a generated outline.
         var drawInfo = Harmony.GetPatchInfo(AccessTools.Method(typeof(PawnRenderUtility), nameof(PawnRenderUtility.DrawEquipmentAiming)));
         Check(drawInfo != null && drawInfo.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Patch_DrawEquipmentAiming_GraphModularWeapon)),
@@ -250,16 +319,19 @@ public sealed class Checks : GameComponent
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
         bool flashShot = false, smokeShot = false;
         int maxFlashes = 0, maxCasings = 0, quietFrames = 0;
+        bool reportHeard = false;
         for (int frame = 0; frame < 900 && !(flashShot && smokeShot); frame++)
         {
             yield return 0;
             maxFlashes = Math.Max(maxFlashes, effects.ActiveFlashes);
             maxCasings = Math.Max(maxCasings, effects.ActiveCasings);
+            if (Find.SoundRoot.oneShotManager.PlayingOneShots.Any(o => o.subDef?.parentDef?.defName == "HDG_GraphGunshot")) reportHeard = true;
             if (!flashShot && effects.ActiveFlashes > 0) { Shot("map-firing-flash.png"); flashShot = true; }
             else if (flashShot && effects.ActiveFlashes == 0 && ++quietFrames == 20)
             { Shot("map-firing-smoke.png"); smokeShot = true; }
         }
         Find.TickManager.Pause();
+        Check(reportHeard, "Shots play the synthesized report through the game's one-shot sound pipeline");
         Check(maxFlashes > 0 && effects.ActiveSmoke > 0 && maxCasings > 0,
             $"Firing on the map plays generated flash and smoke and ejects casings (peak {maxFlashes} flashes, {maxCasings} casings)");
         yield return 10;

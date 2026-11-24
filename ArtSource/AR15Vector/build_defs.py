@@ -269,13 +269,13 @@ PARTS = [
          description="Birdcage flash hider closed on the underside to keep dust down when firing prone.",
          layers=[L("HDG_AR15_M4A1_USGIA2FlashHider", "muzzle")],
          parents=[P("ar15_muzzle_thread", CARBINE_MUZZLE, True)], muzzle=(2097, 206),
-         muzzleDevice=dict(flashSuppression=0.62, coneSpread=7, jets=[(78, 0.55), (60, 0.3)])),
+         muzzleDevice=dict(flashSuppression=0.62, coneSpread=7, blastGainDb=-0.5, jets=[(78, 0.55), (60, 0.3)])),
     dict(defName="HDG_AR15_Muzzle_A1", slot="muzzle", massKg=0.05,
          label="A1 flash hider",
          description="Birdcage flash hider with open slots all round.",
          layers=[L("HDG_AR15_M16A1_USGIA1FlashHider", "muzzle")],
          parents=[P("ar15_muzzle_thread", RIFLE_MUZZLE, True)], muzzle=(2446, 206),
-         muzzleDevice=dict(flashSuppression=0.5, coneSpread=8, jets=[(72, 0.45), (-72, 0.45)])),
+         muzzleDevice=dict(flashSuppression=0.5, coneSpread=8, blastGainDb=-0.5, jets=[(72, 0.45), (-72, 0.45)])),
 
     # ---- magazines
     dict(defName="HDG_AR15_Magazine_30", slot="magazine", massKg=0.12, capacity=30,
@@ -327,6 +327,8 @@ def build():
             out.append("    <muzzleDevice>")
             out.append("      <flashSuppression>%g</flashSuppression>" % device["flashSuppression"])
             out.append("      <coneSpread>%g</coneSpread>" % device["coneSpread"])
+            if device.get("blastGainDb"):
+                out.append("      <blastGainDb>%g</blastGainDb>" % device["blastGainDb"])
             if device.get("jets"):
                 out.append("      <jets>")
                 for angle, strength in device["jets"]:

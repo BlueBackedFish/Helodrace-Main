@@ -107,8 +107,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint muzzle;
         /// <summary>Barrels: length used by the procedural muzzle flash.</summary>
         public float barrelLengthInches;
-        /// <summary>Muzzle devices: how they shape the procedural flash.</summary>
+        /// <summary>Muzzle devices: how they shape the procedural flash and report.</summary>
         public GraphMuzzleDevice muzzleDevice;
+        /// <summary>Conversion parts: the cartridge they chamber, replacing the rifle's.</summary>
+        public GraphCartridge cartridge;
 
         public GraphPartLink PositionLink
         {
@@ -159,8 +161,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Chance that one cycle completes with factory parts at the factory gas setting.</summary>
         public float baseReliability = 0.998f;
         public string casingTexPath;
-        /// <summary>Cartridge energy at the muzzle relative to 5.56mm from a 20-inch barrel.</summary>
-        public float muzzleEnergy = 1f;
+        /// <summary>The factory cartridge; a conversion part can replace it.</summary>
+        public GraphCartridge cartridge = new GraphCartridge();
 
         [Unsaved] private static Dictionary<ThingDef, GraphWeaponFrameDef> byWeapon;
 
