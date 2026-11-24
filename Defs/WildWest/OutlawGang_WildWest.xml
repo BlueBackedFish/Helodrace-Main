@@ -29,9 +29,9 @@
     <pointsScaleable>true</pointsScaleable>
     <minRefireDays>3</minRefireDays>
     <letterLabel>Outlaw gang</letterLabel>
-    <letterText>{0} has been ambushed by an outlaw gang that has broken with {1}. They wear long coats and wide-brimmed hats and carry revolvers and lever-action rifles.
+    <letterText>{0} has run into an outlaw gang lying in wait. They are Helod drifters in long dusters and wide-brimmed hats, carrying revolvers and lever-action rifles, and {1} has disowned them.
 
-{1} does not stand behind them: shooting, killing or capturing them while they fight does not affect goodwill. Attacking them once they flee does.</letterText>
+While they fight, {1} will not hold it against you if they are shot, killed or captured. Once they break and run they count as its people again, but attacking them as they flee costs only a little goodwill.</letterText>
     <letterDef>ThreatBig</letterDef>
     <tale>CaravanAmbushedByHumanlike</tale>
     <!-- About a fifth as often as the native bandit ambush. -->

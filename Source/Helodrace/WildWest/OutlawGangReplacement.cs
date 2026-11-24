@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -21,6 +23,9 @@ namespace Helodrace
         public FactionDef gangFaction;
         public PawnKindDef leaderKind;
         public List<PawnKindDef> memberKinds = new List<PawnKindDef>();
+        // Goodwill lost for attacking, killing or capturing a fleeing gang member,
+        // as a share of the native amount.
+        public float fleeingGoodwillFactor = 0.25f;
 
         public static HelodOutlawGangDef Settings =>
             DefDatabase<HelodOutlawGangDef>.GetNamedSilentFail("HD_OutlawGang");
@@ -32,6 +37,7 @@ namespace Helodrace
             if (leaderKind == null) yield return "leaderKind is null";
             if (memberKinds.NullOrEmpty()) yield return "memberKinds is empty";
             if (countRange.min < 1) yield return "countRange must be at least 1";
+            if (fleeingGoodwillFactor < 0f || fleeingGoodwillFactor > 1f) yield return "fleeingGoodwillFactor must be within 0~1";
         }
     }
 
@@ -97,8 +103,39 @@ namespace Helodrace
 
         public static bool IsFightingOutlaw(Thing thing) => thing is Pawn pawn && IsFightingOutlaw(pawn);
 
-        // Set while a gang member's death or capture is being processed.
-        [ThreadStatic] internal static Faction suppressedGoodwill;
+        public static bool IsFleeingOutlaw(Pawn pawn)
+            => IsOutlaw(pawn) && pawn.Faction != null && !pawn.Faction.IsPlayer
+                && !pawn.IsPrisoner && !pawn.IsSlave && IsFleeing(pawn);
+
+        // Set while harm to a gang member is being processed: the gang's faction
+        // and the share of goodwill loss that still applies (0 for none).
+        [ThreadStatic] internal static Faction goodwillFaction;
+        [ThreadStatic] internal static float goodwillFactor;
+
+        public readonly struct GoodwillScope
+        {
+            readonly Faction faction;
+            readonly float factor;
+            GoodwillScope(Faction faction, float factor) { this.faction = faction; this.factor = factor; }
+            internal static GoodwillScope Save() => new GoodwillScope(goodwillFaction, goodwillFactor);
+            internal void Restore() { goodwillFaction = faction; goodwillFactor = factor; }
+        }
+
+        // A fighting member costs no goodwill; a fleeing one costs a reduced share.
+        internal static GoodwillScope EnterHarm(Pawn member, bool fighting)
+        {
+            GoodwillScope saved = GoodwillScope.Save();
+            if (fighting) { goodwillFaction = member.Faction; goodwillFactor = 0f; }
+            else if (IsFleeingOutlaw(member))
+            {
+                goodwillFaction = member.Faction;
+                goodwillFactor = HelodOutlawGangDef.Settings?.fleeingGoodwillFactor ?? 1f;
+            }
+            return saved;
+        }
+
+        internal static int ScaledGoodwill(int change, float factor)
+            => factor <= 0f ? 0 : Math.Min(-1, (int)Math.Round(change * factor));
     }
 
     // A caravan ambush of its own, beside the native bandit ambush.
@@ -167,52 +204,91 @@ namespace Helodrace
         }
     }
 
-    // Shooting a gang member that is still fighting costs no goodwill.
+    // The name colour follows faction relations, so without this a fighting gang
+    // member would look like any other member of its non-hostile faction.
+    [HarmonyPatch(typeof(PawnNameColorUtility), nameof(PawnNameColorUtility.PawnNameColorOf))]
+    public static class Patch_OutlawGang_NameColor
+    {
+        static readonly MethodInfo FactionHostility = AccessTools.Method(typeof(FactionUtility), nameof(FactionUtility.HostileTo));
+
+        public static bool HostileForName(Faction faction, Faction other, Pawn pawn)
+            => other == Faction.OfPlayer && OutlawGangReplacement.IsFightingOutlaw(pawn) || faction.HostileTo(other);
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            int count = 0;
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (instruction.Calls(FactionHostility))
+                {
+                    yield return new CodeInstruction(OpCodes.Ldarg_0);
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = AccessTools.Method(typeof(Patch_OutlawGang_NameColor), nameof(HostileForName));
+                    count++;
+                }
+                yield return instruction;
+            }
+            if (count != 1) throw new InvalidOperationException("Pawn name colour hostility check no longer matches.");
+        }
+    }
+
+    // Shooting a gang member that is still fighting costs no goodwill; shooting
+    // one that is fleeing costs a reduced share.
     [HarmonyPatch(typeof(Faction), nameof(Faction.Notify_MemberTookDamage))]
     public static class Patch_OutlawGang_Damage
     {
-        public static bool Prefix(Faction __instance, [HarmonyArgument(0)] Pawn member, [HarmonyArgument(1)] DamageInfo dinfo)
-            => !(member?.Faction == __instance && dinfo.Instigator?.Faction == Faction.OfPlayer
-                && OutlawGangReplacement.IsFightingOutlaw(member));
+        public static bool Prefix(Faction __instance, [HarmonyArgument(0)] Pawn member, [HarmonyArgument(1)] DamageInfo dinfo,
+            out OutlawGangReplacement.GoodwillScope __state)
+        {
+            __state = OutlawGangReplacement.GoodwillScope.Save();
+            if (member?.Faction != __instance || dinfo.Instigator?.Faction != Faction.OfPlayer) return true;
+            if (OutlawGangReplacement.IsFightingOutlaw(member)) return false;
+            OutlawGangReplacement.EnterHarm(member, false);
+            return true;
+        }
+
+        public static void Finalizer(OutlawGangReplacement.GoodwillScope __state) => __state.Restore();
     }
 
     // The fleeing state is read before the death clears the lord and mental state.
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.Kill))]
     public static class Patch_OutlawGang_Death
     {
-        public static void Prefix(Pawn __instance, out Faction __state)
+        public static void Prefix(Pawn __instance, out OutlawGangReplacement.GoodwillScope __state)
         {
-            __state = OutlawGangReplacement.suppressedGoodwill;
-            if (!__instance.Dead && OutlawGangReplacement.IsFightingOutlaw(__instance))
-                OutlawGangReplacement.suppressedGoodwill = __instance.Faction;
+            __state = OutlawGangReplacement.GoodwillScope.Save();
+            if (!__instance.Dead && OutlawGangReplacement.IsOutlaw(__instance))
+                OutlawGangReplacement.EnterHarm(__instance, OutlawGangReplacement.IsFightingOutlaw(__instance));
         }
 
-        public static void Finalizer(Faction __state) => OutlawGangReplacement.suppressedGoodwill = __state;
+        public static void Finalizer(OutlawGangReplacement.GoodwillScope __state) => __state.Restore();
     }
 
-    // Capturing a downed gang member costs no goodwill either.
+    // Capturing a gang member downed in the fight costs no goodwill either.
     [HarmonyPatch(typeof(Faction), nameof(Faction.Notify_MemberCaptured))]
     public static class Patch_OutlawGang_Capture
     {
-        public static void Prefix(Faction __instance, [HarmonyArgument(0)] Pawn member, out Faction __state)
+        public static void Prefix(Faction __instance, [HarmonyArgument(0)] Pawn member, out OutlawGangReplacement.GoodwillScope __state)
         {
-            __state = OutlawGangReplacement.suppressedGoodwill;
-            if (member?.Faction == __instance && OutlawGangReplacement.IsOutlaw(member) && !OutlawGangReplacement.IsFleeing(member))
-                OutlawGangReplacement.suppressedGoodwill = __instance;
+            __state = OutlawGangReplacement.GoodwillScope.Save();
+            if (member?.Faction == __instance && OutlawGangReplacement.IsOutlaw(member))
+                OutlawGangReplacement.EnterHarm(member, !OutlawGangReplacement.IsFleeing(member));
         }
 
-        public static void Finalizer(Faction __state) => OutlawGangReplacement.suppressedGoodwill = __state;
+        public static void Finalizer(OutlawGangReplacement.GoodwillScope __state) => __state.Restore();
     }
 
     [HarmonyPatch(typeof(Faction), nameof(Faction.TryAffectGoodwillWith))]
     public static class Patch_OutlawGang_Goodwill
     {
         [HarmonyPriority(Priority.First)]
-        public static bool Prefix(Faction __instance, Faction other, int goodwillChange, ref bool __result)
+        public static bool Prefix(Faction __instance, Faction other, ref int goodwillChange, ref bool __result)
         {
-            Faction gang = OutlawGangReplacement.suppressedGoodwill;
+            Faction gang = OutlawGangReplacement.goodwillFaction;
             if (gang == null || goodwillChange >= 0 || other == null
                 || !(__instance == gang && other.IsPlayer || __instance.IsPlayer && other == gang)) return true;
+            goodwillChange = OutlawGangReplacement.ScaledGoodwill(goodwillChange, OutlawGangReplacement.goodwillFactor);
+            if (goodwillChange != 0) return true;
             __result = false;
             return false;
         }

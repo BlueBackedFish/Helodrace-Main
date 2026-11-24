@@ -120,7 +120,7 @@ public sealed class Checks:GameComponent
         var a=fighters[0];
         Check(a.HostileTo(colonist)&&colonist.HostileTo(a)&&a.HostileTo(Faction.OfPlayer),"Fighting outlaws and colonists are hostile to each other");
         Check(!ordinary.HostileTo(colonist)&&!low.HostileTo(Faction.OfPlayer),"Ordinary LOW members and the faction stay friendly");
-        Check(PawnNameColorUtility.PawnNameColorOf(a).Equals(PawnNameColorUtility.PawnNameColorOf(ordinary)),"Outlaw name colour matches an ordinary LOW member");
+        Check(!PawnNameColorUtility.PawnNameColorOf(a).Equals(PawnNameColorUtility.PawnNameColorOf(ordinary)),"Fighting outlaw name is drawn as hostile, unlike an ordinary LOW member");
         Check(map.attackTargetsCache.GetPotentialTargetsFor(a).Any(t=>t.Thing==colonist),"Outlaw target search finds the colonist");
         Check(map.attackTargetsCache.GetPotentialTargetsFor(colonist).Any(t=>t.Thing==a),"Colonist target search finds the outlaw");
         Check(!map.attackTargetsCache.GetPotentialTargetsFor(colonist).Any(t=>t.Thing==ordinary),"Colonist target search ignores ordinary LOW members");
@@ -134,11 +134,14 @@ public sealed class Checks:GameComponent
         var runner=fighters[3];
         runner.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.PanicFlee,forced:true);
         Check(runner.MentalStateDef==MentalStateDefOf.PanicFlee&&!runner.HostileTo(colonist),"A fleeing outlaw is no longer hostile");
+        Check(!Patch_OutlawGang_NameColor.HostileForName(low,Faction.OfPlayer,runner),"A fleeing outlaw's name is no longer drawn as hostile");
         runner.TakeDamage(Shot(colonist));
-        Check(low.PlayerGoodwill<goodwill,"Shooting a fleeing outlaw lowers goodwill ("+goodwill+" -> "+low.PlayerGoodwill+")");
+        int fleeingLoss=goodwill-low.PlayerGoodwill;
         goodwill=low.PlayerGoodwill;
         ordinary.TakeDamage(Shot(colonist));
-        Check(low.PlayerGoodwill<goodwill,"Shooting an ordinary LOW member still lowers goodwill");
+        int ordinaryLoss=goodwill-low.PlayerGoodwill;
+        Check(ordinaryLoss>0,"Shooting an ordinary LOW member still lowers goodwill by "+ordinaryLoss);
+        Check(fleeingLoss>0&&fleeingLoss<ordinaryLoss,"Shooting a fleeing outlaw costs less goodwill ("+fleeingLoss+") than an ordinary member ("+ordinaryLoss+")");
         // Let the remaining fighters act on their own.
         fighters=fighters.Where(p=>p.Spawned&&!p.Dead&&p!=runner&&p!=fighters[2]).ToList();
         Check(fighters.Count>=1,"At least one outlaw is left to fight ("+fighters.Count+")");
