@@ -32,8 +32,8 @@
         <li>(600000, 16000)</li>
       </points>
     </materialBudgetByWealth>
-    <rewardPerWorkTick>0.0036</rewardPerWorkTick>
-    <rewardFractionOfMaterials>0.1</rewardFractionOfMaterials>
+    <rewardPerWorkTick>0.0072</rewardPerWorkTick>
+    <rewardFractionOfMaterials>0.15</rewardFractionOfMaterials>
     <depositFractionOfMaterials>0.25</depositFractionOfMaterials>
     <supplyPriceFactorRange>0.9~1</supplyPriceFactorRange>
     <failureGoodwill>-15</failureGoodwill>

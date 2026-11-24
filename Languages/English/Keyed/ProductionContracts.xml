@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_ProductionContract_Name>{0}: {1}x {2}</HD_ProductionContract_Name>
-  <HD_ProductionContract_Description>{0} has placed an order with your workshops: {2}x {3}, delivered by caravan to {1} within {4} days of accepting.\n\n{13} after you accept, a supply caravan from {5} arrives carrying the materials for the whole order, sold at {6} of list price:\n{7}\nFull supply cost: {8} silver.\n\nOn delivery, {0} pays back what you spent at the supply caravan, pays a fee of {9} silver and returns your deposit.\n\nDeposit: {10} silver, taken from a home map when you accept. If the order is not delivered in time, the deposit is forfeited and goodwill with {0} falls by {11}.\n\nEstimated caravan travel time to {1}: {12}.</HD_ProductionContract_Description>
+  <HD_ProductionContract_Description>{0} has placed an order with your workshops: {2}x {3}, delivered by caravan to {1} within {4} days of accepting.\n\n{13} after you accept, a supply caravan from {5} arrives carrying the materials for the whole order, sold at {6} of list price:\n{7}\nFull supply cost: {8} silver.\n\nOn delivery, {0} pays back what you spent at the supply caravan, pays a fee of {9} silver and returns your deposit.\n\nDeposit: {10} Sthaler, taken in banknotes from a home map when you accept. If the order is not delivered in time, the deposit is forfeited and goodwill with {0} falls by {11}.\n\nEstimated caravan travel time to {1}: {12}.</HD_ProductionContract_Description>
   <HD_ProductionContract_MaterialLine>  - {0} x{1} ({2} silver)</HD_ProductionContract_MaterialLine>
   <HD_ProductionContract_QualityRule>Items with quality must be normal or better.</HD_ProductionContract_QualityRule>
-  <HD_ProductionContract_DepositLacking>A deposit of {0} silver must be stored on a home map.</HD_ProductionContract_DepositLacking>
-  <HD_ProductionContract_DepositPaid>Deposit of {0} silver paid for {1}.</HD_ProductionContract_DepositPaid>
+  <HD_ProductionContract_DepositLacking>A deposit of {0} Sthaler in banknotes must be stored on a home map.</HD_ProductionContract_DepositLacking>
+  <HD_ProductionContract_DepositPaid>Deposit of {0} Sthaler paid for {1}.</HD_ProductionContract_DepositPaid>
   <HD_ProductionContract_SupplyArrived>The supply caravan for {0} has arrived. It sells the order's materials at {1} of list price.</HD_ProductionContract_SupplyArrived>
   <HD_ProductionContract_SupplyDelayed>The supply caravan for {0} is delayed. It will come when the road and weather allow.</HD_ProductionContract_SupplyDelayed>
   <HD_ProductionContract_SupplySpent>Spent at the supply caravan, refunded on delivery: {0} silver</HD_ProductionContract_SupplySpent>
-  <HD_ProductionContract_Paid>Order delivered. Payment of {0} silver: supply refund {1}, fee {2}, deposit {3}.</HD_ProductionContract_Paid>
+  <HD_ProductionContract_Paid>Order delivered. Payment of {0} silver (supply refund {1}, fee {2}) and the deposit of {3} Sthaler returned.</HD_ProductionContract_Paid>
 </LanguageData>

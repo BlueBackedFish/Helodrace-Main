@@ -4,49 +4,54 @@ using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Verse.AI.Group;
 
 namespace Helodrace.Economy.ProductionContracts;
 
-internal static class ContractSilver
+// Money stored on player home maps: silver for payments, Sthaler notes for the deposit.
+internal static class ContractMoney
 {
-    static IEnumerable<Thing> Payable(Map map) =>
-        map.listerThings.ThingsOfDef(ThingDefOf.Silver).Where(t => t.Spawned && !t.IsForbidden(Faction.OfPlayer)
+    internal static ThingDef Sthaler => HelodMoneyTrading.MoneyDef;
+
+    static IEnumerable<Thing> Payable(Map map, ThingDef currency) =>
+        map.listerThings.ThingsOfDef(currency).Where(t => t.Spawned && !t.IsForbidden(Faction.OfPlayer)
             && !t.Position.Fogged(map) && (t.IsInAnyStorage() || map.areaManager.Home[t.Position]));
 
-    internal static int Available(Map map) => map == null ? 0 : Payable(map).Sum(t => t.stackCount);
+    internal static int Available(Map map, ThingDef currency) =>
+        map == null || currency == null ? 0 : Payable(map, currency).Sum(t => t.stackCount);
 
-    internal static Map MapWith(int amount, Map preferred) =>
-        preferred != null && preferred.IsPlayerHome && Available(preferred) >= amount ? preferred
-            : Find.Maps.FirstOrDefault(m => m.IsPlayerHome && Available(m) >= amount);
+    internal static Map MapWith(ThingDef currency, int amount, Map preferred) =>
+        preferred != null && preferred.IsPlayerHome && Available(preferred, currency) >= amount ? preferred
+            : Find.Maps.FirstOrDefault(m => m.IsPlayerHome && Available(m, currency) >= amount);
 
-    internal static bool TryTake(Map map, int amount)
+    internal static bool TryTake(Map map, ThingDef currency, int amount)
     {
-        if (Available(map) < amount) return false;
-        foreach (Thing silver in Payable(map).ToList())
+        if (Available(map, currency) < amount) return false;
+        foreach (Thing money in Payable(map, currency).ToList())
         {
             if (amount <= 0) break;
-            int take = Math.Min(amount, silver.stackCount);
-            silver.SplitOff(take).Destroy();
+            int take = Math.Min(amount, money.stackCount);
+            money.SplitOff(take).Destroy();
             amount -= take;
         }
         return true;
     }
 
-    internal static List<Thing> Make(int amount)
+    internal static List<Thing> Make(ThingDef currency, int amount)
     {
         var stacks = new List<Thing>();
-        while (amount > 0)
+        while (currency != null && amount > 0)
         {
-            Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
-            silver.stackCount = Math.Min(amount, ThingDefOf.Silver.stackLimit);
-            amount -= silver.stackCount;
-            stacks.Add(silver);
+            Thing money = ThingMaker.MakeThing(currency);
+            money.stackCount = Math.Min(amount, currency.stackLimit);
+            amount -= money.stackCount;
+            stacks.Add(money);
         }
         return stacks;
     }
 }
 
-// Accepting requires the silver deposit on a home map; it is taken at acceptance.
+// Accepting requires the deposit in Sthaler on a home map; it is taken at acceptance.
 public sealed class QuestPart_ProductionContractDeposit : QuestPart_RequirementsToAccept
 {
     public int deposit;
@@ -55,7 +60,7 @@ public sealed class QuestPart_ProductionContractDeposit : QuestPart_Requirements
 
     public override AcceptanceReport CanAccept()
     {
-        if (paid || ContractSilver.MapWith(deposit, mapParent?.Map) != null) return true;
+        if (paid || ContractMoney.MapWith(ContractMoney.Sthaler, deposit, mapParent?.Map) != null) return true;
         return new AcceptanceReport("HD_ProductionContract_DepositLacking".Translate(ProductionContractText.Money(deposit)));
     }
 
@@ -63,8 +68,8 @@ public sealed class QuestPart_ProductionContractDeposit : QuestPart_Requirements
     {
         base.PreQuestAccept();
         if (paid) return;
-        Map map = ContractSilver.MapWith(deposit, mapParent?.Map);
-        if (map == null || !ContractSilver.TryTake(map, deposit))
+        Map map = ContractMoney.MapWith(ContractMoney.Sthaler, deposit, mapParent?.Map);
+        if (map == null || !ContractMoney.TryTake(map, ContractMoney.Sthaler, deposit))
         {
             Log.Error("[Helodrace] Production contract deposit could not be taken after acceptance check.");
             return;
@@ -136,15 +141,47 @@ public sealed class QuestPart_ProductionContractSupply : QuestPartActivable
         try { sent = IncidentDefOf.TraderCaravanArrival.Worker.TryExecute(parms); }
         finally { StockGenerator_ProductionContractMaterials.Pending = null; }
         if (!sent) return false;
-        merchant = map.mapPawns.SpawnedPawnsInFaction(supplier)
-            .FirstOrDefault(p => !before.Contains(p) && p.trader?.traderKind == traderKind);
+        List<Pawn> caravan = map.mapPawns.SpawnedPawnsInFaction(supplier).Where(p => !before.Contains(p)).ToList();
+        merchant = caravan.FirstOrDefault(p => p.trader?.traderKind == traderKind) ?? ReplaceMissingMerchant(map, caravan);
         if (merchant == null) { Log.Error("[Helodrace] Production contract supply caravan arrived without a merchant."); return false; }
         RemoveExtraGoods();
+        RestockMissingMaterials(caravan);
         arrived = true;
         ProductionContractTrade.ClearCache();
         Messages.Message("HD_ProductionContract_SupplyArrived".Translate(quest.name, priceFactor.ToStringPercent()),
             merchant, MessageTypeDefOf.PositiveEvent);
         return true;
+    }
+
+    // The caravan came without its caravan master: one joins it so the order can be bought.
+    Pawn ReplaceMissingMerchant(Map map, List<Pawn> caravan)
+    {
+        Log.Warning("[Helodrace] Production contract supply caravan arrived without its merchant: "
+            + string.Join(", ", caravan.Select(p => p.kindDef.defName + (p.trader != null ? " (trader " + p.trader.traderKind?.defName + ")" : ""))));
+        Lord lord = caravan.Select(p => p.GetLord()).FirstOrDefault(l => l != null);
+        PawnKindDef kind = supplier.def.pawnGroupMakers?.OfType<TraderSpecificPawnGroupMaker>()
+            .FirstOrDefault(m => m.traderKindDefName == traderKind.defName)?.traders.FirstOrDefault()?.kind;
+        if (lord == null || kind == null || !kind.trader) return null;
+        Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, supplier, PawnGenerationContext.NonPlayer, map.Tile));
+        pawn.mindState.wantsToTradeWithColony = true;
+        PawnComponentsUtility.AddAndRemoveDynamicComponents(pawn, true);
+        pawn.trader.traderKind = traderKind;
+        GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(caravan[0].Position, map, 3), map);
+        lord.AddPawn(pawn);
+        return pawn;
+    }
+
+    // Stock the caravan was generated without, loaded on a pack animal or the merchant.
+    void RestockMissingMaterials(List<Pawn> caravan)
+    {
+        Pawn holder = caravan.FirstOrDefault(p => p.Spawned && p.GetTraderCaravanRole() == TraderCaravanRole.Carrier) ?? merchant;
+        foreach (ThingDefCountClass material in materials)
+        {
+            int missing = material.count - merchant.trader.Goods.Where(t => t.def == material.thingDef).Sum(t => t.stackCount);
+            if (missing <= 0) continue;
+            foreach (Thing thing in StockGeneratorUtility.TryMakeForStock(material.thingDef, missing, supplier))
+                holder.inventory.innerContainer.TryAdd(thing);
+        }
     }
 
     // Trader kinds get extra stock elsewhere (banknotes). This caravan carries only the order.
@@ -186,7 +223,8 @@ public sealed class QuestPart_ProductionContractSupply : QuestPartActivable
     }
 }
 
-// On delivery: what was spent at the supply caravan, the fee and the deposit, paid to the delivering caravan.
+// On delivery: what was spent at the supply caravan and the fee in silver, and the
+// Sthaler deposit back, all given to the delivering caravan.
 public sealed class QuestPart_ProductionContractPayout : QuestPart
 {
     public string inSignal;
@@ -202,8 +240,9 @@ public sealed class QuestPart_ProductionContractPayout : QuestPart
         var supply = quest.PartsListForReading.OfType<QuestPart_ProductionContractSupply>().FirstOrDefault();
         int refund = (int)Math.Round(supply?.spent ?? 0f);
         bool depositPaid = quest.PartsListForReading.OfType<QuestPart_ProductionContractDeposit>().Any(d => d.paid);
-        int total = refund + reward + (depositPaid ? deposit : 0);
-        List<Thing> payment = ContractSilver.Make(total);
+        int total = refund + reward, returned = depositPaid ? deposit : 0;
+        List<Thing> payment = ContractMoney.Make(ThingDefOf.Silver, total);
+        payment.AddRange(ContractMoney.Make(ContractMoney.Sthaler, returned));
         if (signal.args.TryGetArg("CARAVAN", out Caravan caravan) && caravan != null)
         {
             foreach (Thing silver in payment) CaravanInventoryUtility.GiveThing(caravan, silver);
@@ -214,7 +253,7 @@ public sealed class QuestPart_ProductionContractPayout : QuestPart
             if (map != null) DropPodUtility.DropThingsNear(DropCellFinder.TradeDropSpot(map), map, payment, canRoofPunch: false, forbid: false);
         }
         Messages.Message("HD_ProductionContract_Paid".Translate(ProductionContractText.Money(total), ProductionContractText.Money(refund), ProductionContractText.Money(reward),
-            ProductionContractText.Money(depositPaid ? deposit : 0)), MessageTypeDefOf.PositiveEvent);
+            ProductionContractText.Money(returned)), MessageTypeDefOf.PositiveEvent);
     }
 
     public override void ExposeData()

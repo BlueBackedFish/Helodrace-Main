@@ -58,11 +58,17 @@ public sealed class Checks : GameComponent
         Write("Created client settlement for " + faction.Name);
     }
 
-    static int ColonySilver(Map map) => map.listerThings.ThingsOfDef(ThingDefOf.Silver).Sum(t => t.stackCount);
+    static ThingDef Sthaler => DefDatabase<ThingDef>.GetNamed("HD_Money");
 
-    static void SpawnSilver(Map map, IntVec3 near, int amount)
+    static int ColonySilver(Map map) => ColonyMoney(map, ThingDefOf.Silver);
+
+    static int ColonyMoney(Map map, ThingDef currency) => map.listerThings.ThingsOfDef(currency).Sum(t => t.stackCount);
+
+    static void SpawnSilver(Map map, IntVec3 near, int amount) => SpawnMoney(map, near, ThingDefOf.Silver, amount);
+
+    static void SpawnMoney(Map map, IntVec3 near, ThingDef currency, int amount)
     {
-        foreach (Thing stack in SplitStacks(ThingDefOf.Silver, amount))
+        foreach (Thing stack in SplitStacks(currency, amount))
         {
             GenPlace.TryPlaceThing(stack, near, map, ThingPlaceMode.Near, out Thing placed);
             map.areaManager.Home[placed.Position] = true;
@@ -114,13 +120,15 @@ public sealed class Checks : GameComponent
                 Write($"  {contract.defName} {o.product.defName}: count {o.count} ({o.batches} bills), work {o.workTicks / 60000f:0.0} pawn-days, materials {o.neededMaterialCost:0} (supply {o.supplyListCost * o.priceFactor:0} at {o.priceFactor:0.00}), fee {o.reward:0}, deposit {o.deposit:0}, deadline {o.deadlineTicks / 60000} d, " +
                     string.Join(", ", o.materials.Select(m => m.thingDef.defName + " x" + m.count)));
                 Check(o.priceFactor >= 0.9f && o.priceFactor <= 1f, "Supply price is list price or slightly below");
-                Check(o.deposit > 0 && o.deposit < o.neededMaterialCost, "Deposit is a fraction of material cost");
+                float depositValue = o.deposit * Sthaler.BaseMarketValue;
+                Check(o.deposit > 0 && Math.Abs(depositValue - o.neededMaterialCost * contract.depositFractionOfMaterials) < Sthaler.BaseMarketValue,
+                    $"Deposit {o.deposit} Sthaler is worth {contract.depositFractionOfMaterials:P0} of material cost {o.neededMaterialCost:0}");
             }
         Check(counts["HD_Make_Gun_M1Garand_Weapon"] > counts["HD_Make_Gun_M1919A6LMG_Weapon"]
             && counts["HD_Make_Gun_M1Garand_Weapon"] > counts["HD_Make_Gun_M1918A2HAR_Weapon"], "M1 Hartwell orders are larger than machine-gun orders");
 
         Pawn negotiator = map.mapPawns.FreeColonistsSpawned.First();
-        foreach (Thing silver in map.listerThings.ThingsOfDef(ThingDefOf.Silver).ToList()) silver.Destroy();
+        foreach (Thing money in map.listerThings.ThingsOfDef(ThingDefOf.Silver).Concat(map.listerThings.ThingsOfDef(Sthaler)).ToList()) money.Destroy();
 
         // Mass production: full success path.
         Quest quest = Generate("HD_Quest_MassProductionContract", map);
@@ -128,14 +136,16 @@ public sealed class Checks : GameComponent
         var supply = Part<QuestPart_ProductionContractSupply>(quest);
         var payout = Part<QuestPart_ProductionContractPayout>(quest);
         var request = Part<QuestPart_InitiateTradeRequest>(quest);
-        Check(!deposit.CanAccept().Accepted, "Cannot accept without the deposit in silver");
         float supplyCost = supply.materials.Sum(m => m.count * m.thingDef.BaseMarketValue * supply.priceFactor);
         int extra = (int)Math.Ceiling(supplyCost) + 50;
-        SpawnSilver(map, negotiator.Position, deposit.deposit + extra);
-        Check(deposit.CanAccept().Accepted, "Can accept with the deposit stored on the home map");
-        int before = ColonySilver(map);
+        SpawnSilver(map, negotiator.Position, deposit.deposit * 10 + extra);
+        Check(!deposit.CanAccept().Accepted, "Silver does not stand in for the Sthaler deposit");
+        SpawnMoney(map, negotiator.Position, Sthaler, deposit.deposit);
+        Check(deposit.CanAccept().Accepted, "Can accept with the Sthaler deposit stored on the home map");
+        int before = ColonySilver(map), beforeSthaler = ColonyMoney(map, Sthaler);
         quest.Accept(negotiator);
-        Check(deposit.paid && ColonySilver(map) == before - deposit.deposit, "Accepting takes exactly the deposit " + deposit.deposit);
+        Check(deposit.paid && ColonyMoney(map, Sthaler) == beforeSthaler - deposit.deposit && ColonySilver(map) == before,
+            "Accepting takes exactly the deposit of " + deposit.deposit + " Sthaler and no silver");
         var comp = request.settlement.GetComponent<TradeRequestComp>();
         Check(comp.ActiveRequest && comp.requestThingDef == request.requestedThingDef && comp.requestCount == request.requestedCount,
             "Client settlement shows the delivery request " + request.requestedCount + "x " + request.requestedThingDef.defName);
@@ -168,30 +178,32 @@ public sealed class Checks : GameComponent
         negotiator.DeSpawn();
         Caravan caravan = CaravanMaker.MakeCaravan(new[] { negotiator }, Faction.OfPlayer, request.settlement.Tile, true);
         foreach (Thing item in SplitStacks(request.requestedThingDef, request.requestedCount)) CaravanInventoryUtility.GiveThing(caravan, item);
-        int caravanSilver = CaravanInventoryUtility.AllInventoryItems(caravan).Where(t => t.def == ThingDefOf.Silver).Sum(t => t.stackCount);
+        int CaravanMoney(ThingDef currency) => CaravanInventoryUtility.AllInventoryItems(caravan).Where(t => t.def == currency).Sum(t => t.stackCount);
+        int caravanSilver = CaravanMoney(ThingDefOf.Silver), caravanSthaler = CaravanMoney(Sthaler);
         typeof(TradeRequestComp).GetMethod("Fulfill", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(comp, new object[] { caravan });
-        int paid = CaravanInventoryUtility.AllInventoryItems(caravan).Where(t => t.def == ThingDefOf.Silver).Sum(t => t.stackCount) - caravanSilver;
-        int due = (int)Math.Round(supply.spent) + payout.reward + deposit.deposit;
+        int paid = CaravanMoney(ThingDefOf.Silver) - caravanSilver, returned = CaravanMoney(Sthaler) - caravanSthaler;
+        int due = (int)Math.Round(supply.spent) + payout.reward;
         Check(quest.State == QuestState.EndedSuccess, "Delivery completes the quest");
-        Check(paid == due, $"Delivering caravan paid {paid} = spent {Math.Round(supply.spent)} + fee {payout.reward} + deposit {deposit.deposit}");
+        Check(paid == due, $"Delivering caravan paid {paid} silver = spent {Math.Round(supply.spent)} + fee {payout.reward}");
+        Check(returned == deposit.deposit, $"Delivering caravan got the deposit back: {returned} Sthaler (expected {deposit.deposit})");
         Check(!CaravanInventoryUtility.AllInventoryItems(caravan).Any(t => t.def == request.requestedThingDef), "Delivered items were handed over");
 
         // Munitions: failure path.
         Pawn second = map.mapPawns.FreeColonistsSpawned.First();
         Quest failed = Generate("HD_Quest_MunitionsContract", map);
         var failDeposit = Part<QuestPart_ProductionContractDeposit>(failed);
-        SpawnSilver(map, second.Position, failDeposit.deposit);
+        SpawnMoney(map, second.Position, Sthaler, failDeposit.deposit);
         int goodwill = high.GoodwillWith(Faction.OfPlayer);
         // Vanilla adds a quarter when goodwill moves back toward the natural level.
         int expectedLoss = high.CalculateAdjustedGoodwillChange(Faction.OfPlayer, munitions.failureGoodwill);
         failed.Accept(second);
-        int afterDeposit = ColonySilver(map);
+        int afterDeposit = ColonyMoney(map, Sthaler);
         Check(failDeposit.paid, "Munitions deposit paid " + failDeposit.deposit);
         failed.PartsListForReading.OfType<QuestPart_Delay>().Single(d => d.isBad).DebugForceComplete();
         Check(failed.State == QuestState.EndedFailed, "Missing the deadline fails the contract");
         Check(high.GoodwillWith(Faction.OfPlayer) == goodwill + expectedLoss,
             $"Goodwill penalty {munitions.failureGoodwill} applied as {expectedLoss} ({goodwill} -> {high.GoodwillWith(Faction.OfPlayer)})");
-        Check(ColonySilver(map) == afterDeposit, "Deposit is forfeited on failure");
+        Check(ColonyMoney(map, Sthaler) == afterDeposit, "Deposit is forfeited on failure");
         Check(!Part<QuestPart_InitiateTradeRequest>(failed).settlement.GetComponent<TradeRequestComp>().ActiveRequest, "Delivery request is withdrawn");
     }
 

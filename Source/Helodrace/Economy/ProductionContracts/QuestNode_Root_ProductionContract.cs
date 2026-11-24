@@ -34,7 +34,7 @@ public sealed class QuestNode_Root_ProductionContract : QuestNode
         slate.Set("settlement", offer.settlement);
         slate.Set("faction", offer.client);
         string accepted = slate.Get<string>("inSignal");
-        int deposit = (int)offer.deposit, reward = (int)offer.reward;
+        int deposit = offer.deposit, reward = (int)offer.reward;
 
         quest.AddPart(new QuestPart_ProductionContractDeposit { deposit = deposit, mapParent = map.Parent });
         quest.AddPart(new QuestPart_InitiateTradeRequest

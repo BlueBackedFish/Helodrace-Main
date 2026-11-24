@@ -17,7 +17,9 @@ public sealed class ProductionContractOffer
     public float workTicks;
     public List<ThingDefCountClass> materials = new();
     public float neededMaterialCost, supplyListCost;
-    public float reward, deposit, priceFactor;
+    public float reward, priceFactor;
+    // Deposit in Sthaler notes, worth the def's share of the needed materials.
+    public int deposit;
     public int deadlineTicks, travelTicks;
     public Settlement settlement;
     public Faction client, supplier;
@@ -145,7 +147,9 @@ public static class ProductionContractPlanner
         }
         float fee = offer.workTicks * contract.rewardPerWorkTick + offer.neededMaterialCost * contract.rewardFractionOfMaterials;
         offer.reward = (float)Math.Round(fee * contract.rewardRandomFactor.RandomInRange);
-        offer.deposit = (float)Math.Round(offer.neededMaterialCost * contract.depositFractionOfMaterials);
+        float sthalerValue = HelodMoneyTrading.MoneyDef?.BaseMarketValue ?? 0f;
+        if (sthalerValue <= 0f) return false;
+        offer.deposit = Math.Max(1, (int)Math.Ceiling(offer.neededMaterialCost * contract.depositFractionOfMaterials / sthalerValue));
 
         offer.travelTicks = CaravanArrivalTimeEstimator.EstimatedTicksToArrive(map.Tile, settlement.Tile, null);
         float days = contract.deadlineBaseDays + (contract.supplyArrivalDelayTicks + offer.travelTicks) / (float)GenDate.TicksPerDay

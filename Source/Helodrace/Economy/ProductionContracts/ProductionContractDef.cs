@@ -26,6 +26,7 @@ public sealed class ProductionContractDef : Def
     public float rewardPerWorkTick = 0.0036f;
     public float rewardFractionOfMaterials = 0.1f;
     public FloatRange rewardRandomFactor = new(0.9f, 1.1f);
+    // Deposit value as a share of the needed materials' list price, paid in Sthaler.
     public float depositFractionOfMaterials = 0.25f;
     public FloatRange supplyPriceFactorRange = new(0.9f, 1f);
     public float materialMargin = 0.05f;
