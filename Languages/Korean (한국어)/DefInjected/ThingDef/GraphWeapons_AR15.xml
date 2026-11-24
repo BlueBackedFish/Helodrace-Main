@@ -8,4 +8,6 @@
   <HDG_Gun_M16A2_GraphWeapon.description>더 무거운 총열, 원형 총열덮개, 3점사 제한 장치를 갖춘 5.56mm 소총. 모든 파츠를 떼어 내고 바꿀 수 있다.</HDG_Gun_M16A2_GraphWeapon.description>
   <HDG_Gun_M16A3_GraphWeapon.label>M16A3 (실험적 모딩)</HDG_Gun_M16A3_GraphWeapon.label>
   <HDG_Gun_M16A3_GraphWeapon.description>A2형 소총에 점사 제한 장치 대신 완전 자동 격발 뭉치를 넣은 모델. 모든 파츠를 떼어 내고 바꿀 수 있다.</HDG_Gun_M16A3_GraphWeapon.description>
+  <HDG_Gun_MK18_GraphWeapon.label>MK18 (실험적 모딩)</HDG_Gun_MK18_GraphWeapon.label>
+  <HDG_Gun_MK18_GraphWeapon.description>자유 부동식 레일, 확대경을 겸한 홀로그램 조준경, 수직 손잡이, 소음기를 갖춘 단총신 5.56mm 근접전 카빈. 모든 파츠를 떼어 내고 바꿀 수 있다.</HDG_Gun_MK18_GraphWeapon.description>
 </LanguageData>

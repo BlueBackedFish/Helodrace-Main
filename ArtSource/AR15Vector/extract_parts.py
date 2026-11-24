@@ -31,7 +31,11 @@ SVG_NS = "http://www.w3.org/2000/svg"
 INK_NS = "http://www.inkscape.org/namespaces/inkscape"
 INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 # All variants sit off-page at the same spot; this frame (document px) covers them.
+# The canvas origin stays at AREA's top-left corner; parts are rendered with MARGIN extra
+# document px above it (optics stand tall), so their offsets can be negative.
 AREA = (-1350.0, 800.0, -110.0, 1160.0)
+MARGIN = 40.0
+RENDER_AREA = (AREA[0], AREA[1] - MARGIN, AREA[2], AREA[3])
 
 ET.register_namespace("", SVG_NS)
 ET.register_namespace("inkscape", INK_NS)
@@ -39,16 +43,19 @@ ET.register_namespace("sodipodi", "http://sodipodi.sourceforge.net/DTD/sodipodi-
 ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 ET.register_namespace("svg", SVG_NS)
 
-# Variant group label -> texture key. mk18 is still unfinished in the source.
-VARIANTS = {"m4a1": "M4A1", "m16a1": "M16A1", "m16a2": "M16A2"}
+# Variant group label -> texture key.
+VARIANTS = {"m4a1": "M4A1", "m16a1": "M16A1", "m16a2": "M16A2", "mk18": "MK18"}
 
 # Sub-groups exported separately so the game can animate them.
-SPLIT_CHILDREN = {"hammer", "trigger m16", "barrel cap", "handguard cap"}
+SPLIT_CHILDREN = {"hammer", "trigger m16", "barrel cap", "handguard cap", "exps3", "G33"}
+# Unlabelled sub-groups exported separately: the first child group of a labelled part.
+# The buffer sits at the back of the bolt group and moves with the carrier on its own part.
+SPLIT_FIRST_GROUP = {"bolt": "buffer"}
 
 # Shifted copies of parts already exported from another variant; the game moves the
 # original with its parent socket instead.
 SKIP = {("m16a1", "m4a1 FSB"), ("m16a2", "m4a1 FSB"), ("m16a2", "colt a2 pistol grip"),
-        ("m16a2", "stanag30"), ("m16a2", "USGI A2 flash hider")}
+        ("m16a2", "stanag30"), ("m16a2", "USGI A2 flash hider"), ("mk18", "USGI A2 flash hider")}
 
 
 def label(e):
@@ -79,10 +86,13 @@ def collect_parts(root):
         for child in variant.findall("{%s}g" % SVG_NS):
             if hidden(child) or not label(child) or (vlabel, label(child)) in SKIP:
                 continue
-            split = [g for g in child.findall("{%s}g" % SVG_NS) if label(g) in SPLIT_CHILDREN]
+            groups = child.findall("{%s}g" % SVG_NS)
+            split = [(g, label(g)) for g in groups if label(g) in SPLIT_CHILDREN]
+            if label(child) in SPLIT_FIRST_GROUP and groups:
+                split.append((groups[0], SPLIT_FIRST_GROUP[label(child)]))
             parts.append((vlabel, child, label(child), None))
-            for sub in split:
-                parts.append((vlabel, sub, label(child) + " " + label(sub), child))
+            for sub, sub_label in split:
+                parts.append((vlabel, sub, label(child) + " " + sub_label, child))
     return parts
 
 
@@ -111,7 +121,7 @@ def render(tree, variant_label, target, exclude, size, out_path):
         tmp = f.name
     try:
         subprocess.run([INKSCAPE, tmp, "--export-type=png",
-                        "--export-area=%g:%g:%g:%g" % AREA,
+                        "--export-area=%g:%g:%g:%g" % RENDER_AREA,
                         "--export-width=%d" % round((AREA[2] - AREA[0]) * size), "--export-background-opacity=0",
                         "--export-filename=" + out_path], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -133,7 +143,7 @@ def _keep_only(node, target_id):
 
 # Item icons: whole rifles on the 1024 weapon canvas, at one scale so lengths compare.
 ICON_PIXELS_PER_UNIT = 0.8
-ICONS = {"m4a1": ["M4A1"], "m16a1": ["M16A1"], "m16a2": ["M16A2"]}
+ICONS = {"m4a1": ["M4A1"], "m16a1": ["M16A1"], "m16a2": ["M16A2"], "mk18": ["MK18"]}
 
 
 def render_icons(tree):
@@ -152,7 +162,7 @@ def render_icons(tree):
             svg = os.path.join(tmpdir, "variant.svg")
             raw = os.path.join(tmpdir, "variant.png")
             work.write(svg, xml_declaration=True, encoding="utf-8")
-            subprocess.run([INKSCAPE, svg, "--export-type=png", "--export-area=%g:%g:%g:%g" % AREA,
+            subprocess.run([INKSCAPE, svg, "--export-type=png", "--export-area=%g:%g:%g:%g" % RENDER_AREA,
                             "--export-width=%d" % round((AREA[2] - AREA[0]) * ICON_PIXELS_PER_UNIT),
                             "--export-background-opacity=0", "--export-filename=" + raw], check=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -163,6 +173,54 @@ def render_icons(tree):
             for name in names:
                 canvas.save(os.path.join(OUT_TEX, "HDG_AR15_%s_Assembled.png" % name), optimize=True)
                 print("icon", name, rifle.size)
+
+
+# Action springs are not in the source yet; a stand-in coil is drawn from the buffer's
+# position, running from the buffer back to the end of each buffer tube.
+SPRINGS = {"Carbine": "HDG_AR15_M4A1_ColtStockTube", "Rifle": "HDG_AR15_M16A1_ColtStockTube"}
+SPRING_TUBE_END = 14  # wall at the back of the tube, in canvas pixels at size 2
+
+
+def draw_springs(parts, size):
+    boxes = {p["texture"]: p for p in parts}
+    buffer = boxes["HDG_AR15_M4A1_BoltBuffer"]
+    alpha = Image.open(os.path.join(OUT_TEX, buffer["texture"] + ".png")).getchannel("A")
+    # Bore line: middle of the buffer's rear face.
+    column = [alpha.getpixel((2, y)) for y in range(alpha.height)]
+    rows = [y for y, a in enumerate(column) if a > 128]
+    centre = buffer["y"] + (rows[0] + rows[-1]) / 2.0
+    diameter = (rows[-1] - rows[0]) * 0.78
+    entries = []
+    for kind, tube_key in SPRINGS.items():
+        tube = boxes[tube_key]
+        x0 = tube["x"] + round(SPRING_TUBE_END * size / 2.0)
+        x1 = buffer["x"] + 6
+        image = draw_coil(x1 - x0, diameter, coils=34 if kind == "Rifle" else 24)
+        key = "HDG_AR15_ActionSpring_" + kind
+        image.save(os.path.join(OUT_TEX, key + ".png"), optimize=True)
+        entries.append({"variant": "drawn", "label": "action spring " + kind.lower(), "svgId": None,
+                        "texture": key, "x": x0, "y": round(centre - image.height / 2.0),
+                        "width": image.width, "height": image.height})
+        print("spring", kind, (x0, x1), image.size)
+    return entries
+
+
+def draw_coil(length, diameter, coils):
+    """Side view of a flat-wire coil: slanted turns in the source's dark steel palette."""
+    from PIL import ImageDraw
+    scale = 4
+    w, h = int(length) * scale, int(round(diameter)) * scale + 2 * scale
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    pitch = w / coils
+    wire = max(scale * 2, int(pitch * 0.42))
+    top, bottom = scale, h - scale
+    for i in range(coils + 1):
+        x = i * pitch
+        # Far side of the turn first (darker), then the near side over it.
+        draw.line([(x + pitch * 0.5, top), (x, bottom)], fill=(16, 18, 20, 255), width=wire)
+        draw.line([(x, top), (x + pitch * 0.5, bottom)], fill=(41, 46, 54, 255), width=wire)
+    return image.resize((w // scale, h // scale), Image.LANCZOS)
 
 
 def main():
@@ -206,9 +264,10 @@ def main():
                 by_hash[digest] = file_key
             manifest["parts"].append({
                 "variant": VARIANTS[v], "label": name, "svgId": element.get("id"),
-                "texture": file_key, "x": box[0], "y": box[1],
+                "texture": file_key, "x": box[0], "y": box[1] - round(MARGIN * args.size),
                 "width": box[2] - box[0], "height": box[3] - box[1]})
-            print(VARIANTS[v], name, "->", file_key, box)
+            print(VARIANTS[v], name, "->", file_key, manifest["parts"][-1]["y"], box)
+    manifest["parts"].extend(draw_springs(manifest["parts"], args.size))
     with open(os.path.join(HERE, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
 

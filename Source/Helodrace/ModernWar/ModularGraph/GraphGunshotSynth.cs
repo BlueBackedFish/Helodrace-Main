@@ -59,10 +59,10 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;
-                if (node.def.muzzleDevice != null) settings.device = node.def.muzzleDevice;
                 // Conversion parts (barrels, uppers, kits) carry their own cartridge.
                 if (node.def.cartridge != null) settings.cartridge = node.def.cartridge;
             }
+            settings.device = comp.Assembly.MuzzleDevice ?? GraphMuzzleDevice.Bare;
             GraphWeaponPerformance stats = comp.Performance;
             settings.gasBalance = stats != null && stats.HasGas ? stats.GasBalance : 0f;
             if (stats != null && stats.RoundsPerMinute > 0f) settings.roundsPerMinute = stats.RoundsPerMinute;

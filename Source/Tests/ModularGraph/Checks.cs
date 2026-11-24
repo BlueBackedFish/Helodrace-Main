@@ -72,7 +72,7 @@ public sealed class Checks : GameComponent
         Map map = Find.CurrentMap;
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
-        Check(parts.Count == 33 && frames.Count == 4, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
+        Check(parts.Count == 43 && frames.Count == 5, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
         Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
 
         int layers = 0;
@@ -95,8 +95,8 @@ public sealed class Checks : GameComponent
             GraphWeaponAssembly assembly = comp.Assembly;
             Check(assembly.nodes.All(n => n.supported), frame.defName + " resolves every factory part");
             List<string> twoParents = assembly.nodes.Where(n => n.links.Count > 1).Select(n => n.def.slot).OrderBy(s => s).ToList();
-            Check(twoParents.SequenceEqual(new[] { "bolt_carrier_group", "gas_tube", "handguard" }),
-                frame.defName + " carries the BCG, gas tube and handguard on two parents");
+            Check(twoParents.Except(new[] { "carry_handle" }).SequenceEqual(new[] { "bolt_carrier_group", "gas_tube", "handguard" }),
+                frame.defName + " carries the BCG, gas tube and handguard on two parents" + (twoParents.Contains("carry_handle") ? " (and the carrying handle on both rail positions)" : ""));
             GraphWeaponPerformance stats = comp.Performance;
             Check(stats.CanFire && stats.HasGas && stats.GasState == GraphGasState.Nominal && stats.factors.Count == 0,
                 $"{frame.defName} fires with nominal gas {stats.GasBalance:0.00}, {stats.RoundsPerMinute:0} rpm, stoppage every {stats.RoundsPerStoppage:0}");
@@ -132,6 +132,45 @@ public sealed class Checks : GameComponent
         m4Comp.SetParts(next);
         Check(!m4Comp.Performance.CanFire && m4Comp.Performance.missingSlots.Contains("bolt_carrier_group"), "Without a bolt carrier group the rifle cannot fire");
         m4Comp.ResetToFactory();
+
+        // Buffer and action spring: their own part between the buffer tube and the bolt carrier group.
+        GraphPartNode bcg = m4Comp.Assembly.InSlot("bolt_carrier_group");
+        Check(bcg.links.Select(l => l.provider.def.slot).OrderBy(x => x).SequenceEqual(new[] { "buffer", "upper_receiver" }),
+            "The bolt carrier group rides on the upper receiver and the buffer");
+        GraphWeaponPartDef carbineBuffer = Part("HDG_AR15_ActionBuffer_Carbine");
+        Check(carbineBuffer.layers.Any(l => l.motion == GraphPartMotion.Spring) && carbineBuffer.layers.Any(l => l.motion == GraphPartMotion.BoltCarrier)
+              && !Part("HDG_AR15_BCG_M4A1").layers.Any(l => l.texPath.EndsWith("BoltBuffer")),
+            "The buffer is cut out of the bolt image and moves with the carrier while its spring compresses");
+        next = GraphWeaponAssembly.Remove(m4Comp.Parts.ToList(), carbineBuffer, out dropped);
+        Check(dropped.Select(p => p.slot).SequenceEqual(new[] { "buffer", "bolt_carrier_group" }), "Removing the buffer drops the bolt carrier group");
+        Check(GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_ActionBuffer_Rifle"), out _, out _) == null,
+            "A rifle buffer and spring do not fit a carbine buffer tube");
+        Check(m4Comp.Performance.GasBalance > 1.2f && m4Comp.Performance.GasBalance < 1.3f, $"Buffer weight now comes from the buffer part (M4A1 balance {m4Comp.Performance.GasBalance:0.00})");
+
+        // Rails: the carrying handle spans both receiver rail positions; optics take one each.
+        next = GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_Optic_EXPS3"), out dropped, out _);
+        Check(next != null && dropped.Select(p => p.defName).SequenceEqual(new[] { "HDG_AR15_CarryHandle" }),
+            "A holographic sight on the front rail displaces the carrying handle");
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Magnifier_G33"), out dropped, out _);
+        Check(next != null && dropped.Count == 0, "The magnifier takes the rear rail behind the sight");
+        Check(GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_Handguard_RIS2"), out _, out _) == null,
+            "The free-floating rail needs a low-profile gas block, not the front sight block");
+
+        // MK18: short barrel, suppressor stacked on the flash hider, gas from the barrel's own port.
+        Thing mk18 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_MK18_GraphWeapon"));
+        var mk18Comp = mk18.TryGetComp<CompGraphModularWeapon>();
+        GraphPartNode can = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Suppressor_RC2"));
+        GraphPartNode hider = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Muzzle_A2"));
+        Check(can.supported && Math.Abs(can.shift.X) < 0.5f && Math.Abs(hider.shift.X + 243f) < 0.5f,
+            $"The suppressor sits on the flash hider at the short barrel's muzzle (hider {hider.shift.X:0} px)");
+        Check(mk18Comp.GunshotSettings.device.baffled && mk18Comp.Assembly.MuzzlePoint.Value.X > 2100f,
+            "The MK18's report and flash come from the suppressor, the foremost muzzle part");
+        var reversed = mk18Comp.Parts.ToList();
+        reversed.Reverse();
+        Check(GraphWeaponAssembly.Solve(reversed).MuzzleDevice?.baffled == true, "The muzzle device does not depend on part order");
+        mk18Comp.SetParts(GraphWeaponAssembly.Remove(mk18Comp.Parts.ToList(), Part("HDG_AR15_Suppressor_RC2"), out _));
+        Check(!mk18Comp.GunshotSettings.device.baffled && mk18Comp.GunshotSettings.barrelInches < 11f,
+            "Without the suppressor the short barrel uses the flash hider");
         next = GraphWeaponAssembly.Remove(m4Comp.Parts.ToList(), Part("HDG_AR15_GasTube_Carbine"), out _);
         m4Comp.SetParts(next);
         Check(m4Comp.Performance.CanFire && !m4Comp.Performance.HasGas, "Without a gas tube the rifle is a manual repeater");
@@ -429,6 +468,20 @@ public sealed class Checks : GameComponent
         yield return 20;
         Check(dialog.Animator.ShotsFired > 0, "Firing in the window cycles the rifle (" + dialog.Animator.ShotsFired + " shots so far)");
         dialog.Close();
+        yield return 2;
+        Thing shownMk18 = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_MK18_GraphWeapon")), map.Center + IntVec3.East, map);
+        dialog = new Dialog_GraphModularWeapon(shownMk18.TryGetComp<CompGraphModularWeapon>());
+        Find.WindowStack.Add(dialog);
+        yield return 60;
+        Shot("window-mk18.png");
+        yield return 20;
+        dialog.SlowMotion = true;
+        dialog.Fire();
+        yield return 34;
+        Shot("window-mk18-firing.png");
+        yield return 20;
+        dialog.Close();
+        shownMk18.Destroy();
         yield return 2;
         next = GraphWeaponAssembly.Install(shownComp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasTube_Rifle"), out _, out _);

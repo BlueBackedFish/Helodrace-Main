@@ -157,10 +157,19 @@ def main():
             nxt.insert(min(index, len(nxt)), cand["defName"])
             nodes = solve(parts, nxt)
             me = next(n for n in nodes if n["part"] is cand)
+            displaced = []
+            if not me["supported"]:
+                # Like GraphWeaponAssembly.Install: push off parts holding the sockets it needs.
+                types = {l["type"] for l in cand["parents"]} | {t for l in cand["parents"] for t in l["loose"]}
+                displaced = [n["part"]["defName"] for n in nodes
+                             if n["supported"] and any(link[1]["type"] in types for link in n["links"])]
+                if displaced:
+                    nodes = solve(parts, [n for n in nxt if n not in displaced])
+                    me = next(n for n in nodes if n["part"] is cand)
             if not me["supported"]:
                 state = "no mount"
             else:
-                dropped = [n["part"]["defName"] for n in nodes if not n["supported"]]
+                dropped = displaced + [n["part"]["defName"] for n in nodes if not n["supported"]]
                 state = ("LOOSE " if any(l[2] for l in me["links"]) else "") + ("drops %s" % dropped if dropped else "fits")
             print("    %-28s %s" % (cand["defName"], state))
     # Demonstration swaps: long barrel into the carbine, carbine barrel into the M16A2.

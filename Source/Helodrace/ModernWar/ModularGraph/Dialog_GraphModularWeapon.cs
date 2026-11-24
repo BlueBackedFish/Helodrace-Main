@@ -410,7 +410,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private Vector2 MotionOffset(GraphPartLayer layer, double now)
         {
-            if (layer.motion != GraphPartMotion.BoltCarrier) return Vector2.Zero;
+            if (layer.motion == GraphPartMotion.ChargingHandle) return new Vector2(-animator.HandleTravel(now) * comp.Frame.carrierTravel, 0f);
+            if (layer.motion != GraphPartMotion.BoltCarrier && layer.motion != GraphPartMotion.Spring) return Vector2.Zero;
             return new Vector2(-animator.CarrierTravel(now) * comp.Frame.carrierTravel, 0f);
         }
 
@@ -456,7 +457,14 @@ namespace Helodrace.ModernWar.ModularGraph
         private void DrawLayer(DrawItem item, Texture2D texture, double now, Vector2 screenOffset)
         {
             Vector2 min = ToScreen(item.layer.offset.Value + item.shift + MotionOffset(item.layer, now)) + screenOffset;
-            Rect rect = new Rect(min.X, min.Y, item.layer.size.x * viewScale, item.layer.size.y * viewScale);
+            float width = item.layer.size.x;
+            if (item.layer.motion == GraphPartMotion.Spring)
+            {
+                // Undo the carrier offset at the rear edge and shorten the coil instead.
+                min.X -= MotionOffset(item.layer, now).X * viewScale;
+                width = Mathf.Max(1f, width + MotionOffset(item.layer, now).X);
+            }
+            Rect rect = new Rect(min.X, min.Y, width * viewScale, item.layer.size.y * viewScale);
             float angle = MotionAngle(item.layer, now);
             if (Mathf.Abs(angle) < 0.01f)
             {

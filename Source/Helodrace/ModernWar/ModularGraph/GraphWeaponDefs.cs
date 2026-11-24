@@ -32,6 +32,13 @@ namespace Helodrace.ModernWar.ModularGraph
         Trigger,
         /// <summary>Falls forward around its pivot on firing and is cocked again by the carrier.</summary>
         Hammer,
+        /// <summary>
+        /// A coil spring behind the carrier: its rear (left) edge stays put and its front edge
+        /// follows the carrier back, so the image is squeezed along its length.
+        /// </summary>
+        Spring,
+        /// <summary>Moves back with the carrier only when the rifle is charged by hand.</summary>
+        ChargingHandle,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>

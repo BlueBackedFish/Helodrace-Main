@@ -20,9 +20,10 @@ FAMILY = "AR15"
 # Draw order follows the M4A1 group order in the source (later groups cover earlier ones).
 LAYER = {
     "upper_back": 1, "gas_tube": 2, "trigger_body": 3, "trigger": 3.1, "hammer": 3.2,
-    "bolt": 4, "magazine": 5, "lower": 6, "grip": 7, "buffer_tube": 8, "stock": 9,
-    "barrel": 10, "carrier": 11, "upper": 12, "carry_handle": 13, "handguard_upper": 14,
+    "spring": 3.8, "buffer": 3.9, "bolt": 4, "magazine": 5, "lower": 6, "grip": 7, "buffer_tube": 8, "stock": 9,
+    "barrel": 10, "charging_handle": 11, "upper": 12, "carry_handle": 13, "handguard_upper": 14,
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
+    "gas_block_low": 13.5, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
 }
 
 # Socket points on the shared canvas (pixels).
@@ -34,7 +35,8 @@ MAGWELL = (1000, 250)
 BARREL_SEAT = (1170, 205)
 BOLT_CHANNEL = (800, 190)
 GAS_KEY_PORT = (1100, 160)
-RECEIVER_RAIL = (930, 135)
+RAIL_FRONT = (1070, 135)
+RAIL_REAR = (830, 135)
 EJECTION_PORT = (1040, 205)
 CARBINE_STOCK = (430, 210)
 RIFLE_STOCK = (300, 205)
@@ -43,6 +45,12 @@ CARBINE_GAS = (1594, 150)
 RIFLE_GAS = (1921, 150)
 CARBINE_MUZZLE = (2028, 205)
 RIFLE_MUZZLE = (2377, 205)
+SHORT_MUZZLE = (1785, 205)
+BUFFER_FACE = (700, 205)
+# Suppressor mount on the A2 flash hider, in the hider's own (14.5-inch) position.
+HIDER_MOUNT = (1990, 205)
+SHORT_SHIFT = SHORT_MUZZLE[0] - CARBINE_MUZZLE[0]
+RIS_BOTTOM_RAIL = (1392, 262)
 
 TRIGGER_PIVOT = (858, 302)
 HAMMER_PIVOT = (907, 282)
@@ -117,18 +125,32 @@ PARTS = [
          parents=[P("ar15_grip_mount", GRIP_MOUNT, True)]),
 
     # ---- buffer tubes
-    dict(defName="HDG_AR15_Buffer_Carbine", slot="buffer_tube", massKg=0.10, bufferMass=0.92,
+    dict(defName="HDG_AR15_Buffer_Carbine", slot="buffer_tube", massKg=0.10,
          label="carbine buffer tube",
-         description="Short receiver extension with a light carbine buffer and spring, notched for a sliding stock.",
+         description="Short receiver extension notched for a sliding stock. It houses the carbine buffer and action spring.",
          layers=[L("HDG_AR15_M4A1_ColtStockTube", "buffer_tube")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
-         sockets=[S("ar15_buffer_bore", BUFFER_BORE), S("ar15_stock_carbine", CARBINE_STOCK)]),
-    dict(defName="HDG_AR15_Buffer_Rifle", slot="buffer_tube", massKg=0.12, bufferMass=1.0,
+         sockets=[S("ar15_buffer_bore_carbine", BUFFER_BORE), S("ar15_stock_carbine", CARBINE_STOCK)]),
+    dict(defName="HDG_AR15_Buffer_Rifle", slot="buffer_tube", massKg=0.12,
          label="rifle buffer tube",
-         description="Full-length receiver extension holding the heavier rifle buffer and a long spring inside a fixed stock.",
+         description="Full-length receiver extension inside a fixed stock. It houses the rifle buffer and the long action spring.",
          layers=[L("HDG_AR15_M16A1_ColtStockTube", "buffer_tube")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
-         sockets=[S("ar15_buffer_bore", BUFFER_BORE), S("ar15_stock_rifle", RIFLE_STOCK)]),
+         sockets=[S("ar15_buffer_bore_rifle", BUFFER_BORE), S("ar15_stock_rifle", RIFLE_STOCK)]),
+
+    # ---- buffers: the buffer weight and the action spring behind it, sized to one tube length
+    dict(defName="HDG_AR15_ActionBuffer_Carbine", slot="buffer", required=True, massKg=0.09, bufferMass=0.92,
+         label="carbine buffer and action spring",
+         description="Light weighted buffer and the short action spring that returns the carrier.",
+         layers=[L("HDG_AR15_ActionSpring_Carbine", "spring", "Spring"), L("HDG_AR15_M4A1_BoltBuffer", "buffer", "BoltCarrier")],
+         parents=[P("ar15_buffer_bore_carbine", BUFFER_BORE, True)],
+         sockets=[S("ar15_buffer_face", BUFFER_FACE)]),
+    dict(defName="HDG_AR15_ActionBuffer_Rifle", slot="buffer", required=True, massKg=0.12, bufferMass=1.0,
+         label="rifle buffer and action spring",
+         description="Heavier rifle buffer and the long action spring that fills the full-length receiver extension.",
+         layers=[L("HDG_AR15_ActionSpring_Rifle", "spring", "Spring"), L("HDG_AR15_M16A1_BoltBuffer", "buffer", "BoltCarrier")],
+         parents=[P("ar15_buffer_bore_rifle", BUFFER_BORE, True)],
+         sockets=[S("ar15_buffer_face", BUFFER_FACE)]),
 
     # ---- stocks
     dict(defName="HDG_AR15_Stock_M4", slot="stock", massKg=0.25,
@@ -146,6 +168,11 @@ PARTS = [
          description="Lengthened and strengthened fixed rifle stock of reinforced polymer.",
          layers=[L("HDG_AR15_M16A2_M16Stock", "stock")],
          parents=[P("ar15_stock_rifle", RIFLE_STOCK, True)]),
+    dict(defName="HDG_AR15_Stock_B5", slot="stock", massKg=0.29,
+         label="B5 SOPMOD stock",
+         description="Collapsible carbine stock with a broad cheek rest and a rubber recoil pad.",
+         layers=[L("HDG_AR15_MK18_B5SOPMODStock", "stock")],
+         parents=[P("ar15_stock_carbine", CARBINE_STOCK, True)]),
 
     # ---- upper receivers
     dict(defName="HDG_AR15_Upper_M4A1", slot="upper_receiver", required=True, massKg=0.20,
@@ -154,7 +181,8 @@ PARTS = [
          layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_M4A1_M4a1upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL),
-                  S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver", RECEIVER_RAIL)],
+                  S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
+                  S("picatinny_receiver_rear", RAIL_REAR)],
          ejectionPort=EJECTION_PORT),
     dict(defName="HDG_AR15_Upper_M16A1", slot="upper_receiver", required=True, massKg=0.30,
          label="M16A1 upper receiver",
@@ -167,7 +195,7 @@ PARTS = [
     dict(defName="HDG_AR15_Upper_M16A2", slot="upper_receiver", required=True, massKg=0.31,
          label="M16A2 upper receiver",
          description="Upper receiver with a fixed carrying handle, an adjustable rear sight and a case deflector.",
-         layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_M16A2_M16a2upper", "upper")],
+         layers=[L("HDG_AR15_M16A2_M16a2upperBack", "upper_back"), L("HDG_AR15_M16A2_M16a2upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_rifle", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL),
                   S("ar15_gas_key_port", GAS_KEY_PORT)],
@@ -176,24 +204,34 @@ PARTS = [
          label="detachable carrying handle",
          description="Carrying handle with an adjustable rear sight that clamps onto a flat-top rail.",
          layers=[L("HDG_AR15_M4A1_CarringHandle", "carry_handle")],
-         parents=[P("picatinny_receiver", RECEIVER_RAIL, True)]),
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")]),
+    dict(defName="HDG_AR15_Optic_EXPS3", slot="optic", massKg=0.32,
+         label="holographic sight",
+         description="Holographic reflex sight with a laser-lit reticle seen through a window, in a boxy housing with a quick-release rail clamp.",
+         layers=[L("HDG_AR15_MK18_EotechG33Exps3", "optic")],
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True)]),
+    dict(defName="HDG_AR15_Magnifier_G33", slot="magnifier", massKg=0.34,
+         label="three-power magnifier",
+         description="Short magnifying telescope placed behind a reflex sight. Its mount flips it aside when the shooter wants the unmagnified view.",
+         layers=[L("HDG_AR15_MK18_EotechG33G33", "magnifier")],
+         parents=[P("picatinny_receiver_rear", RAIL_REAR, True)]),
 
     # ---- bolt carrier groups: carried by the upper receiver and the buffer tube together
     dict(defName="HDG_AR15_BCG_M4A1", slot="bolt_carrier_group", required=True, massKg=0.33,
          label="bolt carrier group",
-         description="Bolt, carrier, gas key and charging linkage. The carrier rides in the upper receiver and drives the buffer back into the receiver extension.",
-         layers=[L("HDG_AR15_M4A1_Bolt", "bolt", "BoltCarrier"), L("HDG_AR15_M4A1_M4BoltCarrier", "carrier", "BoltCarrier")],
-         parents=[P("ar15_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_bore", BUFFER_BORE)]),
+         description="Bolt, carrier, gas key and charging handle. The carrier rides in the upper receiver and pushes the buffer back against the action spring.",
+         layers=[L("HDG_AR15_M4A1_Bolt", "bolt", "BoltCarrier"), L("HDG_AR15_M4A1_M4BoltCarrier", "charging_handle", "ChargingHandle")],
+         parents=[P("ar15_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_face")]),
     dict(defName="HDG_AR15_BCG_M16A1", slot="bolt_carrier_group", required=True, massKg=0.33,
          label="M16A1 bolt carrier group",
          description="Early bolt carrier group in a bare grey finish.",
-         layers=[L("HDG_AR15_M16A1_Bolt", "bolt", "BoltCarrier"), L("HDG_AR15_M16A1_M4BoltCarrier", "carrier", "BoltCarrier")],
-         parents=[P("ar15_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_bore", BUFFER_BORE)]),
+         layers=[L("HDG_AR15_M16A1_Bolt", "bolt", "BoltCarrier"), L("HDG_AR15_M16A1_M4BoltCarrier", "charging_handle", "ChargingHandle")],
+         parents=[P("ar15_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_face")]),
     dict(defName="HDG_AR15_BCG_M16A2", slot="bolt_carrier_group", required=True, massKg=0.33,
          label="M16A2 bolt carrier group",
          description="Phosphate-finished bolt carrier group of the later rifles.",
-         layers=[L("HDG_AR15_M16A2_Bolt", "bolt", "BoltCarrier"), L("HDG_AR15_M16A2_M4BoltCarrier", "carrier", "BoltCarrier")],
-         parents=[P("ar15_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_bore", BUFFER_BORE)]),
+         layers=[L("HDG_AR15_M16A2_Bolt", "bolt", "BoltCarrier"), L("HDG_AR15_M16A2_M4BoltCarrier", "charging_handle", "ChargingHandle")],
+         parents=[P("ar15_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_face")]),
 
     # ---- barrels
     dict(defName="HDG_AR15_Barrel_145", slot="barrel", required=True, massKg=0.70, gasDrive=1.15,
@@ -203,6 +241,15 @@ PARTS = [
          layers=[L("HDG_AR15_M4A1_Ar15M414_5Barrel", "barrel"), L("HDG_AR15_M4A1_HandguardBarrelCapBarrelCap", "delta_ring")],
          parents=[P("ar15_barrel_m4ramp", BARREL_SEAT, True, loose=["ar15_barrel_rifle"], penalty=0.04)],
          sockets=[S("ar15_muzzle_thread", CARBINE_MUZZLE), S("ar15_gas_journal", CARBINE_GAS),
+                  S("ar15_gas_port_carbine", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
+                  S("ar15_hg_cap_carbine", (1579, 205))]),
+    dict(defName="HDG_AR15_Barrel_103", slot="barrel", required=True, massKg=0.55, gasDrive=1.18,
+         barrelLengthInches=10.3, muzzle=SHORT_MUZZLE,
+         label="10.3-inch short barrel",
+         description="Short carbine barrel for close-quarters work. Its carbine-length gas port sits close to the muzzle, so the carrier is driven hard.",
+         layers=[L("HDG_AR15_MK18_Ar15M410_5Barrel", "barrel")],
+         parents=[P("ar15_barrel_m4ramp", BARREL_SEAT, True, loose=["ar15_barrel_rifle"], penalty=0.04)],
+         sockets=[S("ar15_muzzle_thread", SHORT_MUZZLE), S("ar15_gas_journal", CARBINE_GAS),
                   S("ar15_gas_port_carbine", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
                   S("ar15_hg_cap_carbine", (1579, 205))]),
     dict(defName="HDG_AR15_Barrel_20A2", slot="barrel", required=True, massKg=1.00, gasDrive=1.0,
@@ -230,6 +277,12 @@ PARTS = [
          description="Forged front sight post and gas block pinned over the barrel's gas port.",
          layers=[L("HDG_AR15_M4A1_M4a1FSB", "front_sight")],
          parents=[P("ar15_gas_journal", CARBINE_GAS, True)]),
+    dict(defName="HDG_AR15_GasBlock_LowProfile", slot="gas_block", massKg=0.05,
+         label="low-profile gas block",
+         description="Small gas block clamped over the gas port, low enough to sit under a free-floating rail.",
+         layers=[L("HDG_AR15_MK18_M4a1LowProfile", "gas_block_low")],
+         parents=[P("ar15_gas_journal", CARBINE_GAS, True)],
+         sockets=[S("ar15_gas_block_low", CARBINE_GAS)]),
     dict(defName="HDG_AR15_GasTube_Carbine", slot="gas_tube", massKg=0.03, gasSystem=True,
          label="carbine gas tube",
          description="Short gas tube running from a carbine-length gas block back into the upper receiver.",
@@ -263,13 +316,33 @@ PARTS = [
                  L("HDG_AR15_M16A2_HandguardBarrelCapHandguardCap", "handguard_cap")],
          parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_hg_cap_rifle")]),
 
+    dict(defName="HDG_AR15_Handguard_RIS2", slot="handguard", massKg=0.36,
+         label="free-floating rail handguard",
+         description="Two-piece aluminium rail system clamped to the barrel nut without touching the barrel. Rails on every side carry lights, lasers and grips, and it closes over a low-profile gas block.",
+         layers=[L("HDG_AR15_MK18_CBRISIIUpper", "handguard_upper"), L("HDG_AR15_MK18_CBRISIIUnder", "handguard_lower")],
+         parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_gas_block_low")],
+         sockets=[S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL)]),
+    dict(defName="HDG_AR15_Foregrip_TDVG", slot="foregrip", massKg=0.08,
+         label="vertical foregrip",
+         description="Short ribbed polymer grip clamped under the handguard rail.",
+         layers=[L("HDG_AR15_MK18_TDVG", "foregrip")],
+         parents=[P("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, True)]),
+
     # ---- muzzle devices
     dict(defName="HDG_AR15_Muzzle_A2", slot="muzzle", massKg=0.05,
          label="A2 flash hider",
          description="Birdcage flash hider closed on the underside to keep dust down when firing prone.",
          layers=[L("HDG_AR15_M4A1_USGIA2FlashHider", "muzzle")],
          parents=[P("ar15_muzzle_thread", CARBINE_MUZZLE, True)], muzzle=(2097, 206),
+         sockets=[S("ar15_suppressor_mount", HIDER_MOUNT)],
          muzzleDevice=dict(flashSuppression=0.62, coneSpread=7, blastGainDb=-0.5, jets=[(78, 0.55), (60, 0.3)])),
+    dict(defName="HDG_AR15_Suppressor_RC2", slot="suppressor", massKg=0.58,
+         label="sound suppressor",
+         description="Stainless baffle stack in a tan tube that slips over the flash hider and locks onto it. The baffles trap and slow the propellant gas.",
+         layers=[L("HDG_AR15_MK18_RC2Suppresor", "suppressor")],
+         parents=[P("ar15_suppressor_mount", (HIDER_MOUNT[0] + SHORT_SHIFT, HIDER_MOUNT[1]), True)],
+         muzzle=(2117, 204),
+         muzzleDevice=dict(flashSuppression=0.95, coneSpread=10, baffled=True, blastGainDb=-26, jets=[])),
     dict(defName="HDG_AR15_Muzzle_A1", slot="muzzle", massKg=0.05,
          label="A1 flash hider",
          description="Birdcage flash hider with open slots all round.",
@@ -327,6 +400,8 @@ def build():
             out.append("    <muzzleDevice>")
             out.append("      <flashSuppression>%g</flashSuppression>" % device["flashSuppression"])
             out.append("      <coneSpread>%g</coneSpread>" % device["coneSpread"])
+            if device.get("baffled"):
+                out.append("      <baffled>true</baffled>")
             if device.get("blastGainDb"):
                 out.append("      <blastGainDb>%g</blastGainDb>" % device["blastGainDb"])
             if device.get("jets"):

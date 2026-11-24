@@ -22,6 +22,11 @@
   <HDG_Slot_handguard>총열덮개</HDG_Slot_handguard>
   <HDG_Slot_muzzle>총구 장치</HDG_Slot_muzzle>
   <HDG_Slot_magazine>탄창</HDG_Slot_magazine>
+  <HDG_Slot_buffer>버퍼와 복좌 스프링</HDG_Slot_buffer>
+  <HDG_Slot_optic>조준경</HDG_Slot_optic>
+  <HDG_Slot_magnifier>배율 확대경</HDG_Slot_magnifier>
+  <HDG_Slot_foregrip>앞손잡이</HDG_Slot_foregrip>
+  <HDG_Slot_suppressor>소음기</HDG_Slot_suppressor>
 
   <HDG_Socket_ar15_upper_pins>하부 총몸 회전·분해 핀</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>버퍼 튜브 나사산</HDG_Socket_ar15_buffer_thread>

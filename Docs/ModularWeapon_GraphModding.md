@@ -8,17 +8,17 @@
 
 | 요청 | 이번 반영 | 남은 일 |
 |---|---|---|
-| AR-15 리텍 (M4A1, M16A1, M16A2, M16A3) | `ar15.svg` 그룹에서 파츠 53개 레이어를 잘라 냈고, 네 총기를 새 Def로 만들었다. M16A3는 M16A2 외형에 자동 방아쇠 뭉치를 쓴다. | M16A4, MK18 Mod1: SVG에 그룹이 없거나(`mk18(inprogress)`) 미완성이라 제외했다. |
+| AR-15 리텍 (M4A1, M16A1, M16A2, M16A3, MK18) | `ar15.svg` 그룹에서 파츠를 잘라 내 파츠 43종(레이어 66장)과 다섯 총기를 새 Def로 만들었다. M16A3는 M16A2 외형에 자동 방아쇠 뭉치를 쓴다. MK18(2026-11-25)은 10.3인치 총열, 로우 프로파일 가스 블록, 자유 부동식 레일, 수직 손잡이, A2 소염기 위 소음기, 홀로그램 조준경+3배율 확대경, B5 개머리판을 새 파츠로 쓴다. | M16A4: SVG에 그룹이 없다. 복좌 스프링은 SVG에 없어 임시로 그린 그림이다. |
 | 외곽선을 게임에서 직접 그리기 | 모딩 창: `_Outline` 파일 없이 각 레이어의 알파를 8방향으로 밀어 검게 그린 뒤 본체를 덮는다. 맵(바닥·장착): 장착 파츠 조합마다 실루엣 텍스처 하나를 게임에서 만들어(아래 '맵 렌더링') 파츠 레이어 밑에 깐다. 두 경우 모두 완성 총기의 바깥 윤곽만 보인다. | 아이템 아이콘(`uiIcon`)은 외곽선 없는 합성 이미지 한 장이다. |
-| 2부모 그래프 구조 | 파츠는 부모 연결(`parents`)을 여러 개 가질 수 있고 모두 연결돼야 장착된다. 기본 조립에서 노리쇠 운반체 뭉치(상부 총몸 + 버퍼 튜브), 가스 튜브(총열 가스 구멍 + 상부 총몸), 총열덮개(델타 링 + 앞 캡)가 부모 둘을 가진다. | M14 EBR 상부 레일(핸드가드 + 가늠자 포트) 같은 다른 계열은 이 구조로 추가하면 된다. |
+| 2부모 그래프 구조 | 파츠는 부모 연결(`parents`)을 여러 개 가질 수 있고 모두 연결돼야 장착된다. 기본 조립에서 노리쇠 운반체 뭉치(상부 총몸 + 버퍼), 가스 튜브(총열 가스 구멍 + 상부 총몸), 총열덮개(델타 링 + 앞 캡)가 부모 둘을 가진다. | M14 EBR 상부 레일(핸드가드 + 가늠자 포트) 같은 다른 계열은 이 구조로 추가하면 된다. |
 | 특수 상황 신뢰성 검토 | 아래 '신뢰성 모델'로 구현하고 창에 표시한다. | 실제 전투(격발 불량·연사속도)에는 아직 반영하지 않는다. |
-| 모딩 화면·인게임 격발·작동 애니메이션 | 장착 시 부모 반대쪽에서 미끄러져 들어오고, 제거 시 빠져나가며 사라진다. 격발 버튼은 방아쇠 회전, 공이치기 낙하·재장전, 노리쇠 후퇴·전진, 탄피 배출, 총구 화염을 재생한다. 장전 손잡이 버튼은 노리쇠를 손으로 당기고 놓는다. 느리게 보기와 파츠 연결선 표시를 켤 수 있다. | 탄창 교체 동작, 장전 손잡이 별도 레이어. 맵에서는 노리쇠·방아쇠·공이치기, 탄피 배출, 절차적 화염·연기를 재생한다(아래). |
+| 모딩 화면·인게임 격발·작동 애니메이션 | 장착 시 부모 반대쪽에서 미끄러져 들어오고, 제거 시 빠져나가며 사라진다. 격발 버튼은 방아쇠 회전, 공이치기 낙하·재장전, 노리쇠 후퇴·전진, 탄피 배출, 총구 화염을 재생한다. 장전 손잡이 버튼은 노리쇠를 손으로 당기고 놓는다. 느리게 보기와 파츠 연결선 표시를 켤 수 있다. | 탄창 교체 동작. 맵에서는 노리쇠·방아쇠·공이치기, 탄피 배출, 절차적 화염·연기를 재생한다(아래). |
 
 ## 에셋 파이프라인
 
-원본: `Documents/GitHub/.texture/모듈무기/ar15/ar15.svg` (저장소 밖). 총기별 최상위 그룹(`m4a1`, `m16a1`, `m16a2`) 아래에 파츠별 그룹이 조립 위치로 놓여 있다. 모든 변형은 페이지 밖의 같은 위치에 겹쳐 있어 `AREA` 고정 영역(문서 px `-1350:800:-110:1160`)으로 내보낸다.
+원본: `Documents/GitHub/.texture/모듈무기/ar15/ar15.svg` (저장소 밖). 총기별 최상위 그룹(`m4a1`, `m16a1`, `m16a2`, `mk18`) 아래에 파츠별 그룹이 조립 위치로 놓여 있다. 모든 변형은 페이지 밖의 같은 위치에 겹쳐 있어 `AREA` 고정 영역(문서 px `-1350:800:-110:1160`)을 캔버스 원점으로 쓴다. 조준경이 위로 솟아 있어 실제 렌더는 위로 40단위(`MARGIN`) 더 넓게 하며, 그 위에 걸친 파츠는 y 오프셋이 음수다.
 
-1. `ArtSource/AR15Vector/extract_parts.py <svg>`: 그룹마다 해당 그룹만 남긴 SVG를 Inkscape로 2px/단위(2480×720 캔버스) 렌더 → 알파 경계로 잘라 `Textures/Weapons/ModularGraph/AR15/`에 저장 → 잘린 위치를 `manifest.json`에 기록한다. 방아쇠 뭉치의 `hammer`, `trigger m16`과 `handguard/barrel cap`의 두 캡은 따로 내보낸다. 다른 변형에서 같은 그림이 위치만 옮겨진 그룹(`SKIP`)은 내보내지 않고 게임에서 부모 소켓을 따라 옮긴다. 아이템 이미지 세 장도 함께 만든다.
+1. `ArtSource/AR15Vector/extract_parts.py <svg>`: 그룹마다 해당 그룹만 남긴 SVG를 Inkscape로 2px/단위(2480×720 캔버스) 렌더 → 알파 경계로 잘라 `Textures/Weapons/ModularGraph/AR15/`에 저장 → 잘린 위치를 `manifest.json`에 기록한다. 방아쇠 뭉치의 `hammer`, `trigger m16`, `handguard/barrel cap`의 두 캡, `eotech + g33`의 `exps3`·`G33`은 따로 내보낸다. `bolt` 그룹의 첫 하위 그룹(이름 없음)은 버퍼라서 `bolt buffer`로 따로 내보낸다(`SPLIT_FIRST_GROUP`). 복좌 스프링은 SVG에 없어 `draw_springs`가 버퍼 뒷면부터 버퍼 튜브 끝까지 카빈·소총용 코일을 그린다(임시). 다른 변형에서 같은 그림이 위치만 옮겨진 그룹(`SKIP`)은 내보내지 않고 게임에서 부모 소켓을 따라 옮긴다. 아이템 이미지도 총기마다 함께 만든다.
 2. `build_defs.py`: 파츠 표(슬롯, 레이어, 소켓, 부모 연결, 수치)와 manifest로 `Defs/ModernWar/ModularGraph/GraphParts_AR15.xml`을 생성한다. XML을 직접 고치지 않는다.
 3. `verify_graph.py <출력 폴더>`: C# 해석기와 같은 규칙으로 기본 조립과 모든 1슬롯 교체를 판정하고, 게임과 같은 8방향 외곽선으로 검수 이미지를 만든다.
 
@@ -29,7 +29,7 @@
 - `GraphWeaponPartDef`: `slot`(슬롯당 1개), `layers`(텍스처·위치·순서·`motion`·`pivot`), `sockets`(자식에게 주는 연결점: `type`, `point`, `capacity`), `parents`(필요한 연결).
 - `GraphPartLink`: `type`이 맞는 소켓이 있어야 한다. `looseTypes`는 끼울 수는 있지만 설계와 다른 소켓이며 `loosePenalty`만큼 신뢰성이 준다. `positions=true`인 연결 하나가 위치를 정한다: `이동량 = 부모 소켓의 현재 위치 - anchor`. 나머지 연결은 구조적 지지만 한다.
 - `GraphWeaponAssembly.Solve`: 부모가 없는 파츠부터, 모든 연결이 이미 지지된 파츠의 빈 소켓을 찾을 때까지 반복한다. 한쪽 부모만 있는 파츠, 소켓이 찬 파츠, 순환은 지지되지 않는다.
-- 교체(`Install`)는 같은 슬롯 파츠를 빼고 새 파츠를 같은 순서에 넣은 뒤 다시 푼다. 부모를 잃은 파츠는 함께 빠진다(예: 버퍼 튜브 제거 → 개머리판과 노리쇠 운반체 뭉치가 빠짐). 창은 후보마다 장착 가능/헐거움/함께 빠지는 파츠 수/필요한 연결을 미리 보여 준다.
+- 교체(`Install`)는 같은 슬롯 파츠를 빼고 새 파츠를 같은 순서에 넣은 뒤 다시 푼다. 새 파츠가 필요한 소켓을 다른 슬롯 파츠가 차지하고 있으면 그 파츠를 밀어내고 다시 푼다(예: 홀로그램 조준경 → 앞뒤 레일을 함께 쓰는 운반 손잡이가 빠짐). 부모를 잃은 파츠는 함께 빠진다(예: 버퍼 튜브 제거 → 개머리판과 노리쇠 운반체 뭉치가 빠짐). 창은 후보마다 장착 가능/헐거움/함께 빠지는 파츠 수/필요한 연결을 미리 보여 준다.
 - 위치 이동 예: 20인치 총열은 가스 블록 소켓이 +327px, 총구 소켓이 +349px 앞에 있어 같은 가늠쇠 가스 블록과 A2 소염기를 앞으로 옮긴다.
 
 | 소켓 쌍 | 의미 |
@@ -38,6 +38,13 @@
 | `ar15_gas_port_carbine` / `_rifle` | 총열의 가스 구멍 길이. 가스 튜브 길이가 맞아야 한다. |
 | `ar15_hg_cap_carbine` / `_rifle` | 총열덮개 앞 캡 위치. 총열덮개 길이가 맞아야 한다. |
 | `ar15_stock_carbine` / `_rifle` | 버퍼 튜브 종류에 맞는 개머리판. |
+| `ar15_buffer_bore_carbine` / `_rifle` | 버퍼 튜브 길이에 맞는 버퍼·복좌 스프링(헐거운 결합 없음). 버퍼 무게(`bufferMass`)는 버퍼 파츠가 가진다. |
+| `ar15_buffer_face` | 버퍼 앞면. 노리쇠 운반체 뭉치의 두 번째 부모다. |
+| `picatinny_receiver_front` / `_rear` | 평면형 상부 총몸 레일의 앞·뒤 자리. 조준경과 확대경이 하나씩, 운반 손잡이는 둘 다 쓴다. |
+| `ar15_gas_block_low` | 로우 프로파일 가스 블록. 자유 부동식 레일의 두 번째 부모라서 가늠쇠 가스 블록과는 함께 쓸 수 없다. |
+| `ar15_suppressor_mount` | A2 소염기의 소음기 결합부. 소음기가 붙으면 총구 위치·총성·화염은 가장 앞에 있는 총구 파츠(`GraphWeaponAssembly.MuzzleNode`)를 따른다. |
+
+움직이는 레이어(`motion`): `BoltCarrier`(노리쇠·버퍼, 운반체와 함께 후퇴), `Spring`(뒤 끝 고정, 앞 끝이 운반체를 따라가며 길이 방향으로 압축), `ChargingHandle`(손으로 장전할 때만 후퇴, 격발 때는 제자리), `Trigger`, `Hammer`. 상부 총몸 뒤쪽 어두운 면(`upper back`)은 노리쇠 아래에 깔려 있어 운반체가 후퇴하면 배출구 안으로 드러난다.
 
 ## 맵 렌더링
 
@@ -132,7 +139,7 @@
 | `GraphGunshotSynth.cs` | 탄약·총성 설정, 총성 절차적 합성 |
 | `GraphGunshotAudio.cs` | 총성 캐시와 게임 원샷 재생 |
 | `GraphBulletCrack.cs` | 초음속 탄 파열음 합성·캐시, 궤적 위 재생 |
-| `Defs/ModernWar/ModularGraph/` | 생성된 파츠 Def, 총기 4종과 기본 조립 |
+| `Defs/ModernWar/ModularGraph/` | 생성된 파츠 Def, 총기 5종과 기본 조립 |
 | `Source/Tests/ModularGraph/` | 실제 1.7 게임 검사(Def·텍스처·그래프·가스·번역·창 스크린샷·저장/불러오기) |
 
 모든 계산은 `System.Numerics`·`Waylith.Math`·`Waylith.Time`을 쓴다. Unity/Verse 타입은 `Window` override, `Widgets`·`GUI` 호출, `ContentFinder<Texture2D>`, `UI.RotateAroundPivot`, `Event.current`의 게임 계약 경계에서만 `ToGame()/ToNative()`로 변환한다. 클릭 판정은 기존 `ModularWeaponTextureData` 알파 캐시를 읽기만 한다.
@@ -144,4 +151,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/ModularGraph/St
 powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot .codex-staging/modulargraph-<날짜> -TimeoutSeconds 300
 ```
 
-결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 총성 WAV(`gunshot-*.wav`: 현재 총기와 단총신·제퇴기·소음기·컨버전 등 10종)와 스펙트로그램(`gunshot-spectrograms.png`), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 3장(`window-factory`, `window-firing`, `window-swapped`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.
+결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 총성 WAV(`gunshot-*.wav`: 현재 총기와 단총신·제퇴기·소음기·컨버전 등 10종)와 스펙트로그램(`gunshot-spectrograms.png`), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 5장(`window-factory`, `window-firing`, `window-mk18`, `window-mk18-firing`, `window-swapped`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.

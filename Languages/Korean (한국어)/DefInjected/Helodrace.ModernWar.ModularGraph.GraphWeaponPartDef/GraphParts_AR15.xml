@@ -17,9 +17,9 @@
   <HDG_AR15_Grip_A2.label>A2 권총손잡이</HDG_AR15_Grip_A2.label>
   <HDG_AR15_Grip_A2.description>손가락 받침과 체커링 표면을 갖춘 권총손잡이.</HDG_AR15_Grip_A2.description>
   <HDG_AR15_Buffer_Carbine.label>카빈 버퍼 튜브</HDG_AR15_Buffer_Carbine.label>
-  <HDG_AR15_Buffer_Carbine.description>가벼운 카빈 버퍼와 스프링이 든 짧은 총몸 연장관. 신축식 개머리판용 고정 홈이 나 있다.</HDG_AR15_Buffer_Carbine.description>
+  <HDG_AR15_Buffer_Carbine.description>신축식 개머리판용 고정 홈이 난 짧은 총몸 연장관. 안에 카빈 버퍼와 복좌 스프링이 들어간다.</HDG_AR15_Buffer_Carbine.description>
   <HDG_AR15_Buffer_Rifle.label>소총 버퍼 튜브</HDG_AR15_Buffer_Rifle.label>
-  <HDG_AR15_Buffer_Rifle.description>고정식 개머리판 안에서 더 무거운 소총 버퍼와 긴 스프링을 품는 전장 총몸 연장관.</HDG_AR15_Buffer_Rifle.description>
+  <HDG_AR15_Buffer_Rifle.description>고정식 개머리판 안에 들어가는 전장 총몸 연장관. 안에 소총 버퍼와 긴 복좌 스프링이 들어간다.</HDG_AR15_Buffer_Rifle.description>
   <HDG_AR15_Stock_M4.label>M4 신축식 개머리판</HDG_AR15_Stock_M4.label>
   <HDG_AR15_Stock_M4.description>카빈 버퍼 튜브를 따라 미끄러지는 4단 접이식 개머리판.</HDG_AR15_Stock_M4.description>
   <HDG_AR15_Stock_A1.label>A1 고정식 개머리판</HDG_AR15_Stock_A1.label>
@@ -35,7 +35,7 @@
   <HDG_AR15_CarryHandle.label>분리식 운반 손잡이</HDG_AR15_CarryHandle.label>
   <HDG_AR15_CarryHandle.description>평면형 레일에 물려 고정하는 조절식 가늠자 달린 운반 손잡이.</HDG_AR15_CarryHandle.description>
   <HDG_AR15_BCG_M4A1.label>노리쇠 운반체 뭉치</HDG_AR15_BCG_M4A1.label>
-  <HDG_AR15_BCG_M4A1.description>노리쇠, 운반체, 가스 키, 장전 연결부 묶음. 운반체는 상부 총몸 안을 달리며 버퍼를 총몸 연장관 안으로 밀어 넣는다.</HDG_AR15_BCG_M4A1.description>
+  <HDG_AR15_BCG_M4A1.description>노리쇠, 운반체, 가스 키, 장전 손잡이 묶음. 운반체는 상부 총몸 안을 달리며 버퍼를 복좌 스프링 쪽으로 밀어낸다.</HDG_AR15_BCG_M4A1.description>
   <HDG_AR15_BCG_M16A1.label>M16A1 노리쇠 운반체 뭉치</HDG_AR15_BCG_M16A1.label>
   <HDG_AR15_BCG_M16A1.description>도장하지 않은 회색 마감의 초기형 노리쇠 운반체 뭉치.</HDG_AR15_BCG_M16A1.description>
   <HDG_AR15_BCG_M16A2.label>M16A2 노리쇠 운반체 뭉치</HDG_AR15_BCG_M16A2.label>
@@ -66,4 +66,24 @@
   <HDG_AR15_Magazine_30.description>5.56mm탄 서른 발을 담는 휜 알루미늄 상자형 탄창.</HDG_AR15_Magazine_30.description>
   <HDG_AR15_Magazine_20.label>20발 STANAG 탄창</HDG_AR15_Magazine_20.label>
   <HDG_AR15_Magazine_20.description>5.56mm탄 스무 발을 담는 곧은 알루미늄 상자형 탄창.</HDG_AR15_Magazine_20.description>
+  <HDG_AR15_ActionBuffer_Carbine.label>카빈 버퍼와 복좌 스프링</HDG_AR15_ActionBuffer_Carbine.label>
+  <HDG_AR15_ActionBuffer_Carbine.description>가벼운 추가 든 버퍼와, 운반체를 되돌려 보내는 짧은 복좌 스프링.</HDG_AR15_ActionBuffer_Carbine.description>
+  <HDG_AR15_ActionBuffer_Rifle.label>소총 버퍼와 복좌 스프링</HDG_AR15_ActionBuffer_Rifle.label>
+  <HDG_AR15_ActionBuffer_Rifle.description>더 무거운 소총 버퍼와, 전장 총몸 연장관을 채우는 긴 복좌 스프링.</HDG_AR15_ActionBuffer_Rifle.description>
+  <HDG_AR15_Stock_B5.label>B5 SOPMOD 개머리판</HDG_AR15_Stock_B5.label>
+  <HDG_AR15_Stock_B5.description>넓은 뺨받침과 고무 개머리판 패드를 갖춘 신축식 카빈 개머리판.</HDG_AR15_Stock_B5.description>
+  <HDG_AR15_Optic_EXPS3.label>홀로그램 조준경</HDG_AR15_Optic_EXPS3.label>
+  <HDG_AR15_Optic_EXPS3.description>레이저로 비춘 조준선을 창 너머로 보는 반사식 조준경. 각진 하우징에 레일 신속 분리 고정구가 달려 있다.</HDG_AR15_Optic_EXPS3.description>
+  <HDG_AR15_Magnifier_G33.label>3배율 확대경</HDG_AR15_Magnifier_G33.label>
+  <HDG_AR15_Magnifier_G33.description>반사식 조준경 뒤에 두는 짧은 확대 망원경. 배율 없는 시야가 필요하면 고정구째 옆으로 젖혀 둔다.</HDG_AR15_Magnifier_G33.description>
+  <HDG_AR15_Barrel_103.label>10.3인치 단총신</HDG_AR15_Barrel_103.label>
+  <HDG_AR15_Barrel_103.description>근접전용 짧은 카빈 총열. 카빈 길이 가스 구멍이 총구 가까이에 있어 운반체를 세게 밀어낸다.</HDG_AR15_Barrel_103.description>
+  <HDG_AR15_GasBlock_LowProfile.label>로우 프로파일 가스 블록</HDG_AR15_GasBlock_LowProfile.label>
+  <HDG_AR15_GasBlock_LowProfile.description>가스 구멍 위에 조여 고정하는 작은 가스 블록. 자유 부동식 레일 아래에 들어갈 만큼 낮다.</HDG_AR15_GasBlock_LowProfile.description>
+  <HDG_AR15_Handguard_RIS2.label>자유 부동식 레일 총열덮개</HDG_AR15_Handguard_RIS2.label>
+  <HDG_AR15_Handguard_RIS2.description>총열에 닿지 않고 총열 고정 너트에 물리는 두 조각짜리 알루미늄 레일 체계. 사방의 레일에 조명, 레이저, 손잡이를 달며, 로우 프로파일 가스 블록 위를 덮는다.</HDG_AR15_Handguard_RIS2.description>
+  <HDG_AR15_Foregrip_TDVG.label>수직 앞손잡이</HDG_AR15_Foregrip_TDVG.label>
+  <HDG_AR15_Foregrip_TDVG.description>총열덮개 아래 레일에 물리는 짧은 홈 무늬 폴리머 손잡이.</HDG_AR15_Foregrip_TDVG.description>
+  <HDG_AR15_Suppressor_RC2.label>소음기</HDG_AR15_Suppressor_RC2.label>
+  <HDG_AR15_Suppressor_RC2.description>황갈색 관 안에 스테인리스 격벽을 쌓은 소음기. 소염기 위로 씌워 잠그며, 격벽이 추진 가스를 가두고 늦춘다.</HDG_AR15_Suppressor_RC2.description>
 </LanguageData>

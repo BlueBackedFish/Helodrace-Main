@@ -22,6 +22,11 @@
   <HDG_Slot_handguard>Handguard</HDG_Slot_handguard>
   <HDG_Slot_muzzle>Muzzle device</HDG_Slot_muzzle>
   <HDG_Slot_magazine>Magazine</HDG_Slot_magazine>
+  <HDG_Slot_buffer>Buffer and action spring</HDG_Slot_buffer>
+  <HDG_Slot_optic>Optic</HDG_Slot_optic>
+  <HDG_Slot_magnifier>Magnifier</HDG_Slot_magnifier>
+  <HDG_Slot_foregrip>Foregrip</HDG_Slot_foregrip>
+  <HDG_Slot_suppressor>Suppressor</HDG_Slot_suppressor>
 
   <HDG_Socket_ar15_upper_pins>lower receiver pivot and takedown pins</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>buffer tube thread</HDG_Socket_ar15_buffer_thread>

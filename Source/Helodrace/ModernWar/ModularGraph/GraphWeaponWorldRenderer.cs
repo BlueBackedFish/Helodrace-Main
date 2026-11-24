@@ -30,6 +30,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             public GraphPartLayer layer;
             public Vector2 center;
+            public Vector2 size;
             public float angle;
         }
 
@@ -64,6 +65,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 foreach (GraphPartLayer layer in node.def.layers)
                 {
                     Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
+                    Vector2 size = layer.size.Value;
                     float angle = 0f;
                     switch (layer.motion)
                     {
@@ -76,10 +78,15 @@ namespace Helodrace.ModernWar.ModularGraph
                         case GraphPartMotion.Hammer:
                             angle = pose.hammerAngle;
                             break;
+                        case GraphPartMotion.Spring:
+                            float squeeze = Mathf.Min(size.X - 1f, pose.carrierTravel * comp.Frame.carrierTravel);
+                            size.X -= squeeze;
+                            center.X -= squeeze * 0.5f;
+                            break;
                     }
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
-                    placed.Add(new Placed { layer = layer, center = center, angle = angle });
+                    placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle });
                 }
             placed.Sort((a, b) => a.layer.layer.CompareTo(b.layer.layer));
             return placed;
@@ -132,7 +139,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(item.center, reference, false) * stackScale, extraRotation);
                 Vector3 center = origin + new Vector3(world.X, item.layer.layer * LayerAltitudeStep, world.Y);
-                Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.layer.size.Value * CellsPerPixel * stackScale).ToGame(),
+                Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(),
                     Body(item.layer.texPath), extraRotation + item.angle, false);
             }
         }
@@ -184,7 +191,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     outline.sizeCells, bodyAngle, bodyAngle);
             foreach (Placed item in Place(comp, pose))
                 DrawPlane(mesh, Body(item.layer.texPath), origin, Local(item.center, reference, flipped),
-                    item.layer.layer * LayerAltitudeStep, item.layer.size.Value * CellsPerPixel,
+                    item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel,
                     bodyAngle + (flipped ? -item.angle : item.angle), bodyAngle);
         }
 

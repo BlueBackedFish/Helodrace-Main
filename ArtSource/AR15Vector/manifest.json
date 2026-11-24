@@ -65,10 +65,20 @@
    "label": "bolt",
    "svgId": "g989",
    "texture": "HDG_AR15_M4A1_Bolt",
-   "x": 507,
+   "x": 691,
    "y": 147,
-   "width": 642,
+   "width": 458,
    "height": 89
+  },
+  {
+   "variant": "M4A1",
+   "label": "bolt buffer",
+   "svgId": "g1044",
+   "texture": "HDG_AR15_M4A1_BoltBuffer",
+   "x": 507,
+   "y": 181,
+   "width": 192,
+   "height": 49
   },
   {
    "variant": "M4A1",
@@ -275,10 +285,20 @@
    "label": "bolt",
    "svgId": "g1349",
    "texture": "HDG_AR15_M16A1_Bolt",
-   "x": 507,
+   "x": 691,
    "y": 147,
-   "width": 642,
+   "width": 458,
    "height": 89
+  },
+  {
+   "variant": "M16A1",
+   "label": "bolt buffer",
+   "svgId": "g1301",
+   "texture": "HDG_AR15_M16A1_BoltBuffer",
+   "x": 507,
+   "y": 181,
+   "width": 192,
+   "height": 49
   },
   {
    "variant": "M16A1",
@@ -404,10 +424,10 @@
    "variant": "M16A2",
    "label": "m16a2upper back",
    "svgId": "g3",
-   "texture": "HDG_AR15_M4A1_M4a1upperBack",
+   "texture": "HDG_AR15_M16A2_M16a2upperBack",
    "x": 911,
    "y": 174,
-   "width": 232,
+   "width": 260,
    "height": 98
   },
   {
@@ -455,10 +475,20 @@
    "label": "bolt",
    "svgId": "g61",
    "texture": "HDG_AR15_M16A2_Bolt",
-   "x": 507,
+   "x": 691,
    "y": 147,
-   "width": 642,
+   "width": 458,
    "height": 89
+  },
+  {
+   "variant": "M16A2",
+   "label": "bolt buffer",
+   "svgId": "g14",
+   "texture": "HDG_AR15_M4A1_BoltBuffer",
+   "x": 507,
+   "y": 181,
+   "width": 192,
+   "height": 49
   },
   {
    "variant": "M16A2",
@@ -559,6 +589,246 @@
    "y": 149,
    "width": 17,
    "height": 114
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1upper back",
+   "svgId": "g297",
+   "texture": "HDG_AR15_M4A1_M4a1upperBack",
+   "x": 911,
+   "y": 174,
+   "width": 232,
+   "height": 98
+  },
+  {
+   "variant": "MK18",
+   "label": "m4 carbine gas tube",
+   "svgId": "g299",
+   "texture": "HDG_AR15_M4A1_M4CarbineGasTube",
+   "x": 1049,
+   "y": 151,
+   "width": 603,
+   "height": 20
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1 trigger set",
+   "svgId": "g306",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSet",
+   "x": 793,
+   "y": 257,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1 trigger set trigger m16",
+   "svgId": "g302",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSetTriggerM16",
+   "x": 784,
+   "y": 292,
+   "width": 119,
+   "height": 89
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1 trigger set hammer",
+   "svgId": "g305",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSetHammer",
+   "x": 870,
+   "y": 183,
+   "width": 64,
+   "height": 118
+  },
+  {
+   "variant": "MK18",
+   "label": "bolt",
+   "svgId": "g356",
+   "texture": "HDG_AR15_M4A1_Bolt",
+   "x": 691,
+   "y": 147,
+   "width": 458,
+   "height": 89
+  },
+  {
+   "variant": "MK18",
+   "label": "bolt buffer",
+   "svgId": "g308",
+   "texture": "HDG_AR15_M4A1_BoltBuffer",
+   "x": 507,
+   "y": 181,
+   "width": 192,
+   "height": 49
+  },
+  {
+   "variant": "MK18",
+   "label": "stanag30",
+   "svgId": "g360",
+   "texture": "HDG_AR15_M4A1_Stanag30",
+   "x": 953,
+   "y": 215,
+   "width": 211,
+   "height": 479
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1under",
+   "svgId": "g375",
+   "texture": "HDG_AR15_M4A1_M4a1under",
+   "x": 664,
+   "y": 162,
+   "width": 479,
+   "height": 240
+  },
+  {
+   "variant": "MK18",
+   "label": "colt a2 pistol grip",
+   "svgId": "g381",
+   "texture": "HDG_AR15_M4A1_ColtA2PistolGrip",
+   "x": 600,
+   "y": 322,
+   "width": 212,
+   "height": 239
+  },
+  {
+   "variant": "MK18",
+   "label": "colt stock tube",
+   "svgId": "g385",
+   "texture": "HDG_AR15_M4A1_ColtStockTube",
+   "x": 227,
+   "y": 162,
+   "width": 438,
+   "height": 96
+  },
+  {
+   "variant": "MK18",
+   "label": "B5 SOPMOD Stock",
+   "svgId": "g939",
+   "texture": "HDG_AR15_MK18_B5SOPMODStock",
+   "x": 146,
+   "y": 159,
+   "width": 482,
+   "height": 316
+  },
+  {
+   "variant": "MK18",
+   "label": "ar15 m4 10.5\" barrel",
+   "svgId": "g403",
+   "texture": "HDG_AR15_MK18_Ar15M410_5Barrel",
+   "x": 1111,
+   "y": 167,
+   "width": 674,
+   "height": 75
+  },
+  {
+   "variant": "MK18",
+   "label": "m4 bolt carrier",
+   "svgId": "g404",
+   "texture": "HDG_AR15_M4A1_M4BoltCarrier",
+   "x": 714,
+   "y": 143,
+   "width": 386,
+   "height": 38
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1upper",
+   "svgId": "g449",
+   "texture": "HDG_AR15_M4A1_M4a1upper",
+   "x": 669,
+   "y": 130,
+   "width": 501,
+   "height": 140
+  },
+  {
+   "variant": "MK18",
+   "label": "m4a1 LowProfile",
+   "svgId": "g522",
+   "texture": "HDG_AR15_MK18_M4a1LowProfile",
+   "x": 1594,
+   "y": 157,
+   "width": 112,
+   "height": 88
+  },
+  {
+   "variant": "MK18",
+   "label": "CB RIS II under",
+   "svgId": "g158",
+   "texture": "HDG_AR15_MK18_CBRISIIUnder",
+   "x": 1195,
+   "y": 195,
+   "width": 503,
+   "height": 74
+  },
+  {
+   "variant": "MK18",
+   "label": "CB RIS II Upper",
+   "svgId": "g113",
+   "texture": "HDG_AR15_MK18_CBRISIIUpper",
+   "x": 1131,
+   "y": 130,
+   "width": 584,
+   "height": 140
+  },
+  {
+   "variant": "MK18",
+   "label": "RC2 Suppresor",
+   "svgId": "g251",
+   "texture": "HDG_AR15_MK18_RC2Suppresor",
+   "x": 1744,
+   "y": 152,
+   "width": 373,
+   "height": 100
+  },
+  {
+   "variant": "MK18",
+   "label": "eotech + g33 exps3",
+   "svgId": "g1083",
+   "texture": "HDG_AR15_MK18_EotechG33Exps3",
+   "x": 961,
+   "y": -20,
+   "width": 219,
+   "height": 166
+  },
+  {
+   "variant": "MK18",
+   "label": "eotech + g33 G33",
+   "svgId": "g1098",
+   "texture": "HDG_AR15_MK18_EotechG33G33",
+   "x": 715,
+   "y": -36,
+   "width": 241,
+   "height": 190
+  },
+  {
+   "variant": "MK18",
+   "label": "TD VG",
+   "svgId": "g1110",
+   "texture": "HDG_AR15_MK18_TDVG",
+   "x": 1335,
+   "y": 249,
+   "width": 115,
+   "height": 194
+  },
+  {
+   "variant": "drawn",
+   "label": "action spring carbine",
+   "svgId": null,
+   "texture": "HDG_AR15_ActionSpring_Carbine",
+   "x": 241,
+   "y": 191,
+   "width": 272,
+   "height": 29
+  },
+  {
+   "variant": "drawn",
+   "label": "action spring rifle",
+   "svgId": null,
+   "texture": "HDG_AR15_ActionSpring_Rifle",
+   "x": 96,
+   "y": 191,
+   "width": 417,
+   "height": 29
   }
  ]
 }

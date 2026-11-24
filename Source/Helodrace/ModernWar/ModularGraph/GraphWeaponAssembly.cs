@@ -177,9 +177,31 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponAssembly solved = Solve(next);
             GraphPartNode node = solved.NodeFor(part);
             dropped = new List<GraphWeaponPartDef>();
-            if (node == null || !node.supported) return null;
+            var displaced = new List<GraphWeaponPartDef>();
+            if (node == null || !node.supported)
+            {
+                // The sockets it needs may be taken by parts from other slots (a carrying handle
+                // over both rail positions): the new part pushes them off and takes their place.
+                foreach (GraphPartLink wanted in part.parents)
+                    foreach (GraphPartNode other in solved.nodes)
+                    {
+                        if (!other.supported || other == node || displaced.Contains(other.def)) continue;
+                        foreach (GraphLinkState taken in other.links)
+                            if (wanted.Accepts(taken.socket.type, out _))
+                            {
+                                displaced.Add(other.def);
+                                break;
+                            }
+                    }
+                if (displaced.Count == 0) return null;
+                next.RemoveAll(displaced.Contains);
+                solved = Solve(next);
+                node = solved.NodeFor(part);
+                if (node == null || !node.supported) return null;
+            }
             foreach (GraphLinkState link in node.links) loose |= link.loose;
             var kept = new List<GraphWeaponPartDef>();
+            dropped.AddRange(displaced);
             foreach (GraphPartNode n in solved.nodes)
                 (n.supported ? kept : dropped).Add(n.def);
             if (replaced != null) dropped.Insert(0, replaced);
@@ -201,16 +223,28 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             get
             {
-                Vector2? result = null;
+                GraphPartNode node = MuzzleNode;
+                return node == null ? (Vector2?)null : node.def.muzzle.Value + node.shift;
+            }
+        }
+
+        /// <summary>The part whose muzzle is foremost: the barrel, or the device stacked furthest out on it.</summary>
+        public GraphPartNode MuzzleNode
+        {
+            get
+            {
+                GraphPartNode result = null;
                 foreach (GraphPartNode node in Supported)
                 {
                     if (node.def.muzzle == null) continue;
-                    Vector2 point = node.def.muzzle.Value + node.shift;
-                    if (result == null || point.X > result.Value.X) result = point;
+                    if (result == null || node.def.muzzle.Value.X + node.shift.X > result.def.muzzle.Value.X + result.shift.X) result = node;
                 }
                 return result;
             }
         }
+
+        /// <summary>The device gas leaves the rifle through, or null for a bare muzzle.</summary>
+        public GraphMuzzleDevice MuzzleDevice => MuzzleNode?.def.muzzleDevice;
 
         public Vector2? EjectionPort
         {

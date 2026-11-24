@@ -180,17 +180,24 @@ namespace Helodrace.ModernWar.ModularGraph
             return 0f;
         }
 
+        /// <summary>
+        /// Charging handle travel: it only moves when pulled by hand; firing leaves it forward
+        /// while the carrier slides back underneath.
+        /// </summary>
+        public float HandleTravel(double now)
+        {
+            double chargeLength = ChargeSeconds * SlowMotion / 4f;
+            if (now >= chargeStart + chargeLength) return 0f;
+            float t = (float)((now - chargeStart) / chargeLength);
+            if (t < 0.55f) return Smooth(t / 0.55f);
+            if (t < 0.7f) return 1f;
+            return 1f - Smooth((t - 0.7f) / 0.3f);
+        }
+
         /// <summary>Carrier travel from battery: 0 forward, 1 fully back.</summary>
         public float CarrierTravel(double now)
         {
-            double chargeLength = ChargeSeconds * SlowMotion / 4f;
-            if (now < chargeStart + chargeLength)
-            {
-                float t = (float)((now - chargeStart) / chargeLength);
-                if (t < 0.55f) return Smooth(t / 0.55f);
-                if (t < 0.7f) return 1f;
-                return 1f - Smooth((t - 0.7f) / 0.3f);
-            }
+            if (now < chargeStart + ChargeSeconds * SlowMotion / 4f) return HandleTravel(now);
             if (Stoppage == GraphStoppage.FailureToFeed) return stuckTravel;
             for (int i = cycleStarts.Count - 1; i >= 0; i--)
             {

@@ -93,9 +93,9 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;
-                if (node.def.muzzleDevice != null) settings.device = node.def.muzzleDevice;
                 if (node.def.cartridge != null) settings.energy = node.def.cartridge.energy;
             }
+            settings.device = comp.Assembly.MuzzleDevice ?? GraphMuzzleDevice.Bare;
             return settings;
         }
     }
