@@ -41,6 +41,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public float gasSetting = 1f;
         public float energy = 1f;
         public GraphMuzzleDevice device = GraphMuzzleDevice.Bare;
+        public bool blackPowder;
 
         /// <summary>
         /// Flash strength: unburnt powder grows as the barrel shortens, a device suppresses it,
@@ -62,6 +63,9 @@ namespace Helodrace.ModernWar.ModularGraph
             get
             {
                 float barrel = MathF.Pow(20f / Mathf.Clamp(barrelInches, 7f, 26f), 0.8f);
+                // Black powder leaves over half its mass as solid residue: a thick white cloud
+                // even from a light load.
+                if (blackPowder) return Mathf.Clamp(1.6f + 0.5f * barrel * energy, 1.6f, 2.2f);
                 return Mathf.Clamp(0.3f + 0.35f * barrel * energy + (device.baffled ? 0.35f : 0f), 0.1f, 1.2f);
             }
         }
@@ -79,8 +83,8 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             get
             {
-                var key = string.Format(CultureInfo.InvariantCulture, "{0:0.0}|{1:0.0}|{2:0.00}|{3:0.00}|{4:0}|{5}",
-                    barrelInches, gasSetting, energy, device.flashSuppression, device.coneSpread, device.baffled);
+                var key = string.Format(CultureInfo.InvariantCulture, "{0:0.0}|{1:0.0}|{2:0.00}|{3:0.00}|{4:0}|{5}|{6}",
+                    barrelInches, gasSetting, energy, device.flashSuppression, device.coneSpread, device.baffled, blackPowder);
                 foreach (GraphMuzzleJet jet in device.jets)
                     key += string.Format(CultureInfo.InvariantCulture, "|{0:0}:{1:0.00}", jet.angle, jet.strength);
                 return key;
@@ -89,12 +93,15 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public static GraphMuzzleSettings From(CompGraphModularWeapon comp)
         {
-            var settings = new GraphMuzzleSettings { gasSetting = comp.GasSetting, energy = comp.Frame?.cartridge?.energy ?? 1f };
+            var settings = new GraphMuzzleSettings { gasSetting = comp.GasSetting };
+            GraphCartridge cartridge = comp.Frame?.cartridge;
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;
-                if (node.def.cartridge != null) settings.energy = node.def.cartridge.energy;
+                if (node.def.cartridge != null) cartridge = node.def.cartridge;
             }
+            settings.energy = cartridge?.energy ?? 1f;
+            settings.blackPowder = cartridge?.blackPowder == true;
             settings.device = comp.Assembly.MuzzleDevice ?? GraphMuzzleDevice.Bare;
             return settings;
         }

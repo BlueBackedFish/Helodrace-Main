@@ -16,9 +16,19 @@ namespace Helodrace.ModernWar.ModularGraph
         public float velocityMs = 948f;
         /// <summary>Bullet length; with diameter and Mach number it sets the crack's shape.</summary>
         public float bulletLengthMm = 23f;
+        /// <summary>Diameter of what flies downrange when it differs from the bore (shot pellets); 0 = bore.</summary>
+        public float crackDiameterMm;
+        /// <summary>Black powder: a dense white cloud of smoke follows every shot.</summary>
+        public bool blackPowder;
+
+        /// <summary>Diameter that drags the shock wave of the crack.</summary>
+        public float CrackDiameter => crackDiameterMm > 0f ? crackDiameterMm : boreMm;
 
         /// <summary>Velocity from a given barrel (about 0.18 power of length for rifle powders).</summary>
-        public float VelocityAt(float barrelInches) => velocityMs * MathF.Pow(Mathf.Clamp(barrelInches, 5f, 30f) / 20f, 0.18f);
+        public float VelocityAt(float barrelInches) => velocityMs * BarrelFactor(barrelInches);
+
+        /// <summary>Velocity from a barrel relative to a 20-inch one.</summary>
+        public static float BarrelFactor(float barrelInches) => MathF.Pow(Mathf.Clamp(barrelInches, 5f, 30f) / 20f, 0.18f);
     }
 
     /// <summary>Everything the synthesized report depends on, read from the installed parts.</summary>
@@ -180,7 +190,7 @@ namespace Helodrace.ModernWar.ModularGraph
             // At the shooter the bullet's shock is still forming; the full crack is heard along
             // the trajectory. A little of it reaches the shooter ahead of the blast.
             if (s.Supersonic)
-                Mix(output, GraphBulletCrack.Render(s.cartridge.boreMm, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.18f);
+                Mix(output, GraphBulletCrack.Render(s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.18f);
 
             // Muzzle blast. A suppressor traps most of it and leaves a muffled pop.
             float positive = 0.00042f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 3.4f : 1f);

@@ -20,6 +20,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private static SoundDef soundDef;
 
         public static int CachedSettings => cache.Count;
+        public static bool IsCached(string key) => cache.ContainsKey(key);
         public static int Generated { get; private set; }
 
         private static SoundDef Def => soundDef ??= DefDatabase<SoundDef>.GetNamed("HDG_GraphGunshot");
@@ -48,8 +49,9 @@ namespace Helodrace.ModernWar.ModularGraph
             return clips[variant];
         }
 
-        public static void PlayShot(CompGraphModularWeapon comp, SoundInfo info)
-            => Play(Def, Clip(comp.GunshotSettings, comp.GunshotKey, random.Next(Variants)), info);
+        /// <summary>Plays one report of a setting; guns that share a setting share its clips.</summary>
+        public static void PlayShot(GraphGunshotSettings settings, string key, SoundInfo info)
+            => Play(Def, Clip(settings, key, random.Next(Variants)), info);
 
         /// <summary>Plays a synthesized clip with a sound def's ranges through the game's one-shot manager.</summary>
         public static bool Play(SoundDef def, AudioClip clip, SoundInfo info)

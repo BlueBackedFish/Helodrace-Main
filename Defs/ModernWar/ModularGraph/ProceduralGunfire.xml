@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Real cartridges and muzzle devices for the procedural report, crack and flash of the
+       mod's ordinary guns and turret guns. Figures are the published service loads from the
+       listed reference barrel; Docs/ProceduralGunfire_RealWeapons.md gives the sources and the
+       gun table. Which gun uses which settings is in Patches/ProceduralGunfire.xml. -->
+
+  <!-- ============================================================ smokeless cartridges -->
+
+  <!-- 5.56x45mm M855A1 EPR: 4.02 g at 961 m/s from a 20-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_556x45_M855A1</defName>
+    <boreMm>5.56</boreMm>
+    <muzzleEnergyJoules>1856</muzzleEnergyJoules>
+    <velocityMs>961</velocityMs>
+    <referenceBarrelInches>20</referenceBarrelInches>
+    <bulletLengthMm>25</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 7.62x51mm M80 ball: 9.53 g at 853 m/s from a 22-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_762x51_M80</defName>
+    <boreMm>7.62</boreMm>
+    <muzzleEnergyJoules>3466</muzzleEnergyJoules>
+    <velocityMs>853</velocityMs>
+    <referenceBarrelInches>22</referenceBarrelInches>
+    <bulletLengthMm>28.9</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 7.62x51mm M80A1 EPR: 8.42 g at 884 m/s from a 22-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_762x51_M80A1</defName>
+    <boreMm>7.62</boreMm>
+    <muzzleEnergyJoules>3290</muzzleEnergyJoules>
+    <velocityMs>884</velocityMs>
+    <referenceBarrelInches>22</referenceBarrelInches>
+    <bulletLengthMm>31</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .50 BMG (12.7x99mm) M8 API: 40.3 g at 887 m/s from the M2HB's 45-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_127x99_M8</defName>
+    <boreMm>12.7</boreMm>
+    <muzzleEnergyJoules>15850</muzzleEnergyJoules>
+    <velocityMs>887</velocityMs>
+    <referenceBarrelInches>45</referenceBarrelInches>
+    <bulletLengthMm>58</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .30-06 M2 ball: 9.85 g at 855 m/s from a 24-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_3006_M2Ball</defName>
+    <boreMm>7.82</boreMm>
+    <muzzleEnergyJoules>3600</muzzleEnergyJoules>
+    <velocityMs>855</velocityMs>
+    <referenceBarrelInches>24</referenceBarrelInches>
+    <bulletLengthMm>28.4</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .30-06 M1 ball (boat-tail machine gun load): 11.3 g at 807 m/s from a 24-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_3006_M1Ball</defName>
+    <boreMm>7.82</boreMm>
+    <muzzleEnergyJoules>3680</muzzleEnergyJoules>
+    <velocityMs>807</velocityMs>
+    <referenceBarrelInches>24</referenceBarrelInches>
+    <bulletLengthMm>34</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .30-40 Krag (.30 Army): 14.3 g at 610 m/s from a 30-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_3040Krag</defName>
+    <boreMm>7.82</boreMm>
+    <muzzleEnergyJoules>2660</muzzleEnergyJoules>
+    <velocityMs>610</velocityMs>
+    <referenceBarrelInches>30</referenceBarrelInches>
+    <bulletLengthMm>33</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .30-18 Auto (Pedersen device): 5.18 g at 396 m/s from the M1903's 24-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_3018Auto</defName>
+    <boreMm>7.85</boreMm>
+    <muzzleEnergyJoules>406</muzzleEnergyJoules>
+    <velocityMs>396</velocityMs>
+    <referenceBarrelInches>24</referenceBarrelInches>
+    <bulletLengthMm>15</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .30 Carbine M1 ball: 7.13 g at 607 m/s from the M1 carbine's 18-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_30Carbine_M1</defName>
+    <boreMm>7.62</boreMm>
+    <muzzleEnergyJoules>1313</muzzleEnergyJoules>
+    <velocityMs>607</velocityMs>
+    <referenceBarrelInches>18</referenceBarrelInches>
+    <bulletLengthMm>16.9</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .45 ACP M1911 ball: 14.9 g at 253 m/s from a 5-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_45ACP_M1911</defName>
+    <boreMm>11.43</boreMm>
+    <muzzleEnergyJoules>477</muzzleEnergyJoules>
+    <velocityMs>253</velocityMs>
+    <referenceBarrelInches>5</referenceBarrelInches>
+    <bulletLengthMm>17</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 9x19mm M882 ball: 8.04 g at 381 m/s from the M9's 4.9-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_9x19_M882</defName>
+    <boreMm>9.01</boreMm>
+    <muzzleEnergyJoules>584</muzzleEnergyJoules>
+    <velocityMs>381</velocityMs>
+    <referenceBarrelInches>4.9</referenceBarrelInches>
+    <bulletLengthMm>15.5</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 12 gauge 2 3/4-inch 00 buckshot: nine 8.4 mm pellets (31.4 g) at 404 m/s from a 28-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_12ga_00Buck</defName>
+    <boreMm>18.5</boreMm>
+    <muzzleEnergyJoules>2565</muzzleEnergyJoules>
+    <velocityMs>404</velocityMs>
+    <referenceBarrelInches>28</referenceBarrelInches>
+    <bulletLengthMm>8.4</bulletLengthMm>
+    <crackDiameterMm>8.4</crackDiameterMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 20x102mm M56 HEI (M61 Vulcan): 102 g at 1030 m/s from a 60-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_20x102_M56</defName>
+    <boreMm>20</boreMm>
+    <muzzleEnergyJoules>54100</muzzleEnergyJoules>
+    <velocityMs>1030</velocityMs>
+    <referenceBarrelInches>60</referenceBarrelInches>
+    <bulletLengthMm>73</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- ============================================================ black powder cartridges -->
+
+  <!-- 12 gauge black powder 00 buckshot (3 1/4 drams, the M1887's load): 31.4 g at 366 m/s from a 30-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_12ga_00Buck_BlackPowder</defName>
+    <boreMm>18.5</boreMm>
+    <muzzleEnergyJoules>2100</muzzleEnergyJoules>
+    <velocityMs>366</velocityMs>
+    <referenceBarrelInches>30</referenceBarrelInches>
+    <bulletLengthMm>8.4</bulletLengthMm>
+    <crackDiameterMm>8.4</crackDiameterMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .45 Colt, 40 grains black powder: 16.5 g at 274 m/s from a 7.5-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_45Colt_BlackPowder</defName>
+    <boreMm>11.48</boreMm>
+    <muzzleEnergyJoules>620</muzzleEnergyJoules>
+    <velocityMs>274</velocityMs>
+    <referenceBarrelInches>7.5</referenceBarrelInches>
+    <bulletLengthMm>19</bulletLengthMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .44 cap-and-ball, 30 grains black powder and a 0.454-inch round ball: 9.1 g at 305 m/s from an 8-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_44Percussion_BlackPowder</defName>
+    <boreMm>11.5</boreMm>
+    <muzzleEnergyJoules>423</muzzleEnergyJoules>
+    <velocityMs>305</velocityMs>
+    <referenceBarrelInches>8</referenceBarrelInches>
+    <bulletLengthMm>11.5</bulletLengthMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .44 Russian, 23 grains black powder: 15.9 g at 235 m/s from a 6.5-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_44Russian_BlackPowder</defName>
+    <boreMm>10.9</boreMm>
+    <muzzleEnergyJoules>440</muzzleEnergyJoules>
+    <velocityMs>235</velocityMs>
+    <referenceBarrelInches>6.5</referenceBarrelInches>
+    <bulletLengthMm>19</bulletLengthMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .44 Henry rimfire, 28 grains black powder: 13 g at 343 m/s from a 24-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_44Henry_BlackPowder</defName>
+    <boreMm>11.18</boreMm>
+    <muzzleEnergyJoules>765</muzzleEnergyJoules>
+    <velocityMs>343</velocityMs>
+    <referenceBarrelInches>24</referenceBarrelInches>
+    <bulletLengthMm>17</bulletLengthMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .58 Minie ball, 60 grains black powder: 32.4 g at 290 m/s from a 40-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_58Minie_BlackPowder</defName>
+    <boreMm>14.7</boreMm>
+    <muzzleEnergyJoules>1360</muzzleEnergyJoules>
+    <velocityMs>290</velocityMs>
+    <referenceBarrelInches>40</referenceBarrelInches>
+    <bulletLengthMm>25</bulletLengthMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- .45-70 Government, 70 grains black powder: 26.2 g at 411 m/s from a 32.6-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_4570Gov_BlackPowder</defName>
+    <boreMm>11.6</boreMm>
+    <muzzleEnergyJoules>2215</muzzleEnergyJoules>
+    <velocityMs>411</velocityMs>
+    <referenceBarrelInches>32.6</referenceBarrelInches>
+    <bulletLengthMm>28</bulletLengthMm>
+    <blackPowder>true</blackPowder>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- ============================================================ muzzle devices -->
+
+  <!-- Slotted machine gun flash suppressor (M60, M240, M249): prongs vent gas up and down
+       in the side view; the report is unchanged. -->
+  <Helodrace.ModernWar.ModularGraph.GunMuzzleDeviceDef>
+    <defName>HDG_MuzzleDevice_SlottedHider</defName>
+    <device>
+      <flashSuppression>0.6</flashSuppression>
+      <coneSpread>7</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
+      <jets>
+        <li><angle>72</angle><strength>0.45</strength></li>
+        <li><angle>-72</angle><strength>0.45</strength></li>
+      </jets>
+    </device>
+  </Helodrace.ModernWar.ModularGraph.GunMuzzleDeviceDef>
+
+  <!-- Conical flash hider (M2 hider of the M1D, M1918A2, M1919A6, M1917A1): a narrower,
+       dimmer flash; the report is that of a bare muzzle. -->
+  <Helodrace.ModernWar.ModularGraph.GunMuzzleDeviceDef>
+    <defName>HDG_MuzzleDevice_ConeHider</defName>
+    <device>
+      <flashSuppression>0.45</flashSuppression>
+      <coneSpread>10</coneSpread>
+    </device>
+  </Helodrace.ModernWar.ModularGraph.GunMuzzleDeviceDef>
+</Defs>

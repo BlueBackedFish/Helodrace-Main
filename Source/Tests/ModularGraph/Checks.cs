@@ -15,7 +15,7 @@ namespace Helodrace.Tests.ModularGraph;
 // resolves its factory parts with two-parent links, swaps cascade and reposition, the gas
 // model reacts, translations inject, the part list survives save/load, and the modding
 // window draws (screenshots of the factory, mid-cycle and swapped states).
-public sealed class Checks : GameComponent
+public sealed partial class Checks : GameComponent
 {
     bool started, complete, load;
     int stage, remaining;
@@ -391,7 +391,7 @@ public sealed class Checks : GameComponent
         var holders = new List<Pawn>();
         foreach ((string rifle, Rot4 facing, int dz) in new[] { ("HDG_Gun_M4A1_GraphWeapon", Rot4.East, 1), ("HDG_Gun_M16A2_GraphWeapon", Rot4.West, -1) })
         {
-            var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+            var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
                 fixedBiologicalAge: 25, fixedChronologicalAge: 25);
             Pawn pawn = PawnGenerator.GeneratePawn(request);
             pawn.equipment.DestroyAllEquipment();
@@ -451,6 +451,9 @@ public sealed class Checks : GameComponent
         wall.Destroy();
         foreach (Pawn pawn in holders) pawn.Destroy();
         foreach (Thing thing in ground) thing.Destroy();
+
+        // Ordinary guns and turret guns with real-world settings.
+        foreach (int wait in GunfireChecks(map, spot)) yield return wait;
 
         // Window: factory M4A1, mid-cycle in slow motion, and the swapped long-barrel carbine.
         Thing shown = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center, map);

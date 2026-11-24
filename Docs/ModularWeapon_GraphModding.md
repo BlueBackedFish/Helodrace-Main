@@ -3,6 +3,7 @@
 - 작성일: 2026-11-24
 - 상태: 1차 구현. 개발 모드 아이템 생성으로 꺼내는 별도 실험 총기에서만 동작한다.
 - 기존 트리 모딩(`CompModularWeaponNode`, `Dialog_ModularWeapon`)과 기존 `Textures/Weapons/Modular` 텍스처는 바꾸지 않았다.
+- 절차적 총성·파열음·화염·연기는 모드의 일반 총기와 거치·포탑 기관총 29종에도 실총 자료로 적용했다(2026-11-25): [`ProceduralGunfire_RealWeapons.md`](ProceduralGunfire_RealWeapons.md).
 
 ## 범위
 
@@ -139,6 +140,7 @@
 | `GraphGunshotSynth.cs` | 탄약·총성 설정, 총성 절차적 합성 |
 | `GraphGunshotAudio.cs` | 총성 캐시와 게임 원샷 재생 |
 | `GraphBulletCrack.cs` | 초음속 탄 파열음 합성·캐시, 궤적 위 재생 |
+| `ProceduralGunfire.cs` | 일반 총기·포탑의 실탄약·총구 장치 Def, 총기 설정 확장, 바닐라 사운드·화염 끄기, 발사 처리([설정표](ProceduralGunfire_RealWeapons.md)) |
 | `Defs/ModernWar/ModularGraph/` | 생성된 파츠 Def, 총기 5종과 기본 조립 |
 | `Source/Tests/ModularGraph/` | 실제 1.7 게임 검사(Def·텍스처·그래프·가스·번역·창 스크린샷·저장/불러오기) |
 

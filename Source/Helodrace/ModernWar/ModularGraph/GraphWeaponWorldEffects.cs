@@ -115,13 +115,7 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponAssembly assembly = comp.Assembly;
             Vector2? muzzle = assembly.MuzzlePoint;
             if (muzzle != null)
-            {
-                GraphMuzzleFx.Set set = GraphMuzzleFx.For(GraphMuzzleSettings.From(comp));
-                Vector3 at = GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose);
-                if (set.settings.Intensity > 0.05f)
-                    effects.Add(new Flash { set = set, variant = random.Next(GraphMuzzleFx.Variants), muzzle = at, yaw = pose.bodyAngle, flipped = pose.flipped, start = clock });
-                effects.Add(new Smoke { set = set, variant = random.Next(GraphMuzzleFx.Variants), muzzle = at, yaw = pose.bodyAngle, flipped = pose.flipped, start = clock });
-            }
+                Muzzle(GraphMuzzleFx.For(GraphMuzzleSettings.From(comp)), GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose), pose);
             Vector2? port = assembly.EjectionPort;
             Material casing = comp.Frame.casingTexPath.NullOrEmpty() ? null : MaterialPool.MatFrom(comp.Frame.casingTexPath, ShaderDatabase.Cutout);
             if (port != null && casing != null && comp.Performance?.HasGas == true)
@@ -139,6 +133,14 @@ namespace Helodrace.ModernWar.ModularGraph
                     start = clock + 0.3 * 60.0 / Math.Max(200f, comp.Performance.RoundsPerMinute),
                 });
             }
+        }
+
+        /// <summary>Starts the generated flash and smoke of one shot at a muzzle, pointing along the pose.</summary>
+        public void Muzzle(GraphMuzzleFx.Set set, Vector3 at, GraphAimPose pose)
+        {
+            if (set.settings.Intensity > 0.05f)
+                effects.Add(new Flash { set = set, variant = random.Next(GraphMuzzleFx.Variants), muzzle = at, yaw = pose.bodyAngle, flipped = pose.flipped, start = clock });
+            effects.Add(new Smoke { set = set, variant = random.Next(GraphMuzzleFx.Variants), muzzle = at, yaw = pose.bodyAngle, flipped = pose.flipped, start = clock });
         }
 
         public override void MapComponentUpdate()
@@ -175,9 +177,13 @@ namespace Helodrace.ModernWar.ModularGraph
         public static void Postfix(Verb_LaunchProjectile __instance, bool __result)
         {
             if (!__result) return;
-            CompGraphModularWeapon comp = __instance.EquipmentSource?.GetComp<CompGraphModularWeapon>();
-            if (comp?.Frame == null) return;
-            comp.NotifyShot(__instance);
+            ThingWithComps equipment = __instance.EquipmentSource;
+            if (equipment == null) return;
+            CompGraphModularWeapon comp = equipment.GetComp<CompGraphModularWeapon>();
+            if (comp?.Frame != null) { comp.NotifyShot(__instance); return; }
+            // Ordinary guns and turret guns that carry real-world gunfire settings.
+            ProceduralGunfireExtension gunfire = equipment.def.GetModExtension<ProceduralGunfireExtension>();
+            if (gunfire != null) ProceduralGunfire.NotifyShot(__instance, gunfire);
         }
     }
 }

@@ -129,7 +129,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (!s.Supersonic) return null;
             float bucket = Bucket(missM);
             string key = string.Format(CultureInfo.InvariantCulture, "{0:0.0}|{1:0}|{2:0}|{3}",
-                s.cartridge.boreMm, s.cartridge.bulletLengthMm, s.MuzzleVelocity / 10f, bucket);
+                s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity / 10f, bucket);
             AudioClip[] clips;
             if (!cache.TryGetValue(key, out clips))
             {
@@ -138,7 +138,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             if (clips[variant] == null)
             {
-                float[] pcm = Render(s.cartridge.boreMm, s.cartridge.bulletLengthMm, s.MuzzleVelocity, bucket, variant);
+                float[] pcm = Render(s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity, bucket, variant);
                 if (pcm == null) return null;
                 // The game's one-shot sample takes an AudioClip; this is the only crossing.
                 AudioClip clip = AudioClip.Create("HDG_Crack_" + key + "_" + variant, pcm.Length, 1, GraphGunshotSynth.SampleRate, false);
@@ -152,9 +152,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// Plays the crack where the trajectory passes closest to the listener (the camera's
         /// ground point), at least two cells past the muzzle, with the timbre of that distance.
         /// </summary>
-        public static void PlayAlong(CompGraphModularWeapon comp, Vector3 muzzle, Vector3 target, Map map)
+        public static void PlayAlong(GraphGunshotSettings settings, Vector3 muzzle, Vector3 target, Map map)
         {
-            GraphGunshotSettings settings = comp.GunshotSettings;
             if (!settings.Supersonic || map != Find.CurrentMap) return;
             Vector3 listener = Find.CameraDriver.MapPosition.ToVector3Shifted().ToNative();
             Vector3 path = new Vector3(target.X - muzzle.X, 0f, target.Z - muzzle.Z);

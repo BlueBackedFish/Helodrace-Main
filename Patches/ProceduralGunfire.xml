@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Real-world gunfire settings of the mod's ordinary guns and turret guns (see
+     Docs/ProceduralGunfire_RealWeapons.md). Each gun gets a ProceduralGunfireExtension; at startup
+     its vanilla soundCast, soundCastTail and muzzleFlashScale are switched off and the procedural
+     report, crack, flash and smoke play instead. The tree-modded modular weapons and the graph
+     rifles are not listed. -->
+<Patch>
+  <!-- Glock 19 Gen5: 4.02-inch barrel, recoil-operated (slide cycle ~1100 rpm, as the Glock 18) -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_Glock19Gen5_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_9x19_M882</cartridge>
+        <barrelInches>4.02</barrelInches>
+        <roundsPerMinute>1100</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- Thompson M1A1: 10.5-inch barrel, no Cutts compensator, 700 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1A1Harrington_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_45ACP_M1911</cartridge>
+        <barrelInches>10.5</barrelInches>
+        <roundsPerMinute>700</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M3A1: 8-inch barrel, 450 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M3A1_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_45ACP_M1911</cartridge>
+        <barrelInches>8</barrelInches>
+        <roundsPerMinute>450</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1A1 carbine: 18-inch barrel, semi-automatic (same action as the M2, 750 rpm) -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1A1Carbine_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_30Carbine_M1</cartridge>
+        <barrelInches>18</barrelInches>
+        <roundsPerMinute>750</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M2 carbine: 18-inch barrel, 750 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M2Carbine_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_30Carbine_M1</cartridge>
+        <barrelInches>18</barrelInches>
+        <roundsPerMinute>750</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1 Garand: 24-inch barrel, bare muzzle, semi-automatic (action cycle ~600 rpm) -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1Garand_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <roundsPerMinute>600</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1D: 24-inch barrel with the M2 conical flash hider -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1D_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
+        <roundsPerMinute>600</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1918A2 BAR: 24-inch barrel, conical flash hider, fast rate 550 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1918A2HAR_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
+        <roundsPerMinute>550</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1919A6: 24-inch barrel, conical flash hider, 500 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1919A6LMG_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M1Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
+        <roundsPerMinute>500</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M60E3: 22-inch barrel, slotted flash suppressor, 550 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M60E3_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_762x51_M80</cartridge>
+        <barrelInches>22</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_SlottedHider</muzzleDevice>
+        <roundsPerMinute>550</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1903 Springfield: 24-inch barrel, bolt action -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_SprMThree_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1903A4: 24-inch barrel, bolt action -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1903A4_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1903 with the Pedersen device: 24-inch barrel, blowback semi-automatic -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1903Pedersen_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3018Auto</cartridge>
+        <barrelInches>24</barrelInches>
+        <roundsPerMinute>600</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- Krag-Jorgensen M1892: 30-inch barrel, bolt action -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_KragJorgensen_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3040Krag</cartridge>
+        <barrelInches>30</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Winchester 1895 in .30 Army: 28-inch barrel, lever action -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_WinMNinetyFive_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3040Krag</cartridge>
+        <barrelInches>28</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Winchester 1897 trench gun: 20-inch barrel, pump action -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1897_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_12ga_00Buck</cartridge>
+        <barrelInches>20</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Winchester 1887: 30-inch barrel, lever action, black powder shells -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_WinM1887_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_12ga_00Buck_BlackPowder</cartridge>
+        <barrelInches>30</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Colt Single Action Army: 7.5-inch Cavalry barrel -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_45Colt_BlackPowder</cartridge>
+        <barrelInches>7.5</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Colt Army Model 1860: 8-inch barrel, cap and ball -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_ColtArmyModel1860_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_44Percussion_BlackPowder</cartridge>
+        <barrelInches>8</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Smith &amp; Wesson Model 3: 6.5-inch barrel, .44 Russian -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_SWModelThree_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_44Russian_BlackPowder</cartridge>
+        <barrelInches>6.5</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Henry rifle: 24-inch barrel, lever action -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_Henry_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_44Henry_BlackPowder</cartridge>
+        <barrelInches>24</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Springfield Model 1861 rifled musket: 40-inch barrel -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_SprMOne_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_58Minie_BlackPowder</cartridge>
+        <barrelInches>40</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- Springfield Model 1873 trapdoor: 32.6-inch barrel -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_SprMThreeHigh_Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_4570Gov_BlackPowder</cartridge>
+        <barrelInches>32.6</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+  <!-- M1917A1 water-cooled: 24-inch barrel, conical flash hider, 500 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1917HMG_TurretGun"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_3006_M1Ball</cartridge>
+        <barrelInches>24</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
+        <roundsPerMinute>500</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M2HB: 45-inch barrel, bare muzzle, 500 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M2HB_TurretGun"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_127x99_M8</cartridge>
+        <barrelInches>45</barrelInches>
+        <roundsPerMinute>500</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- CROWS II M2HB QCB: 45-inch barrel, bare muzzle, 500 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_CrowsII"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_127x99_M8</cartridge>
+        <barrelInches>45</barrelInches>
+        <roundsPerMinute>500</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- CROWS II M240B: 24.7-inch barrel, flash suppressor, 750 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_CrowsII_M240B"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_762x51_M80A1</cartridge>
+        <barrelInches>24.7</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_SlottedHider</muzzleDevice>
+        <roundsPerMinute>750</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- CROWS II M249: 20.5-inch barrel, flash suppressor, 850 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_CrowsII_M249Weapon"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_556x45_M855A1</cartridge>
+        <barrelInches>20.5</barrelInches>
+        <muzzleDevice>HDG_MuzzleDevice_SlottedHider</muzzleDevice>
+        <roundsPerMinute>850</roundsPerMinute>
+      </li>
+    </value>
+  </Operation>
+  <!-- M167 VADS M61A1: 60-inch barrels, electrically driven, 3000 rpm air-defence rate -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M167VADS_TurretGun"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_20x102_M56</cartridge>
+        <barrelInches>60</barrelInches>
+        <selfLoading>false</selfLoading>
+      </li>
+    </value>
+  </Operation>
+</Patch>
