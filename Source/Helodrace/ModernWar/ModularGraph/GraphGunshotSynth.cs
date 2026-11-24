@@ -12,8 +12,13 @@ namespace Helodrace.ModernWar.ModularGraph
         public float boreMm = 5.56f;
         /// <summary>Muzzle energy relative to 5.56mm from a 20-inch barrel.</summary>
         public float energy = 1f;
-        /// <summary>Supersonic bullets add a sharp ballistic crack that no suppressor removes.</summary>
-        public bool supersonic = true;
+        /// <summary>Bullet velocity from a 20-inch barrel, m/s (M855 about 948).</summary>
+        public float velocityMs = 948f;
+        /// <summary>Bullet length; with diameter and Mach number it sets the crack's shape.</summary>
+        public float bulletLengthMm = 23f;
+
+        /// <summary>Velocity from a given barrel (about 0.18 power of length for rifle powders).</summary>
+        public float VelocityAt(float barrelInches) => velocityMs * MathF.Pow(Mathf.Clamp(barrelInches, 5f, 30f) / 20f, 0.18f);
     }
 
     /// <summary>Everything the synthesized report depends on, read from the installed parts.</summary>
@@ -34,13 +39,18 @@ namespace Helodrace.ModernWar.ModularGraph
         public float Blast => cartridge.energy * MathF.Pow(20f / Mathf.Clamp(barrelInches, 7f, 26f), 0.45f)
                               * MathF.Pow(10f, device.blastGainDb / 20f);
 
+        public float MuzzleVelocity => cartridge.VelocityAt(barrelInches);
+
+        /// <summary>A bullet faster than sound drags a shock wave: the crack. No suppressor removes it.</summary>
+        public bool Supersonic => MuzzleVelocity > GraphBulletCrack.SpeedOfSound * 1.03f;
+
         /// <summary>Report depth: wide bores and short barrels thump lower.</summary>
         public float LowFrequency => 120f * MathF.Pow(5.56f / Mathf.Clamp(cartridge.boreMm, 4f, 13f), 0.6f)
                                      * MathF.Pow(Mathf.Clamp(barrelInches, 7f, 26f) / 20f, 0.25f);
 
         public string Key => string.Format(CultureInfo.InvariantCulture,
-            "{0:0.0}|{1:0.0}|{2:0.00}|{3}|{4:0.0}|{5}|{6}|{7:0.0}|{8:0}",
-            barrelInches, cartridge.boreMm, cartridge.energy, cartridge.supersonic,
+            "{0:0.0}|{1:0.0}|{2:0.00}|{3:0}|{4:0.0}|{5}|{6}|{7:0.0}|{8:0}",
+            barrelInches, cartridge.boreMm, cartridge.energy, MuzzleVelocity / 10f,
             device.blastGainDb, device.baffled, device.brake, gasBalance, roundsPerMinute / 25f);
 
         public static GraphGunshotSettings From(CompGraphModularWeapon comp)
@@ -62,10 +72,11 @@ namespace Helodrace.ModernWar.ModularGraph
 
     /// <summary>
     /// Synthesizes a rifle report from its settings instead of playing a recording. A shot is
-    /// built from physical events: the ballistic crack of a supersonic bullet, the muzzle blast
-    /// (a Friedlander pressure pulse and its low thump), gas hiss through a suppressor's
-    /// baffles, the bolt carrier hitting the buffer and locking back into battery with the
-    /// buffer spring ringing, and the outdoor echo and diffuse tail. Output is mono PCM.
+    /// built from physical events: the bullet's shock leaving the muzzle (the full crack is
+    /// played along the trajectory by <see cref="GraphBulletCrack"/>), the muzzle blast (a sharp
+    /// Friedlander pulse, a bright noise burst and a short thump), gas hiss through a
+    /// suppressor's baffles, the bolt carrier hitting the buffer and the bolt locking, and the
+    /// outdoor echo and tail. Output is mono PCM.
     /// </summary>
     public static class GraphGunshotSynth
     {
@@ -80,19 +91,17 @@ namespace Helodrace.ModernWar.ModularGraph
             float blast = s.Blast;
             bool suppressed = s.device.baffled;
 
-            // Ballistic crack: a short N-wave, bright and unaffected by the suppressor.
-            if (s.cartridge.supersonic)
-            {
-                float width = 0.00025f * MathF.Sqrt(s.cartridge.boreMm / 5.56f);
-                AddNWave(output, 0f, width, 0.55f * MathF.Sqrt(s.cartridge.energy));
-            }
+            // At the shooter the bullet's shock is still forming; the full crack is heard along
+            // the trajectory. A little of it reaches the shooter ahead of the blast.
+            if (s.Supersonic)
+                Mix(output, GraphBulletCrack.Render(s.cartridge.boreMm, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.3f);
 
             // Muzzle blast. A suppressor traps most of it and leaves a muffled pop.
-            float positive = 0.0009f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 1.8f : 1f);
+            float positive = 0.00042f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 3.4f : 1f);
             var pulse = new float[length];
             AddFriedlander(pulse, 0.0004f, positive, blast);
             // Broadband body of the blast: noise shaped by a fast decay, brighter for brakes.
-            float bodyDecay = 0.012f + 0.01f * MathF.Pow(s.cartridge.energy, 0.5f);
+            float bodyDecay = 0.007f + 0.007f * MathF.Pow(s.cartridge.energy, 0.5f);
             var body = new float[length];
             for (int i = 0; i < length; i++)
             {
@@ -102,13 +111,25 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             // Wider bores move more gas more slowly: the blast's noise band sits lower.
             float boreTone = MathF.Pow(5.56f / Mathf.Clamp(s.cartridge.boreMm, 4f, 13f), 0.9f);
-            LowPass(body, (suppressed ? 1500f : s.device.brake ? 9000f : 6500f) * boreTone);
-            LowPass(body, (suppressed ? 2500f : 12000f) * boreTone);
+            LowPass(body, (suppressed ? 1500f : s.device.brake ? 15000f : 11000f) * boreTone);
+            LowPass(body, (suppressed ? 2500f : 17000f) * boreTone);
             Mix(output, pulse, suppressed ? 0.35f : 1f);
             Mix(output, body, 1f);
-            // Low thump of the expanding gas.
+            if (!suppressed)
+            {
+                // The blast front is a near-instant pressure jump: its first milliseconds carry a
+                // bright snap above the body's band.
+                var snap = new float[(int)(0.006f * SampleRate)];
+                for (int i = 0; i < snap.Length; i++)
+                {
+                    float t = i / (float)SampleRate - 0.0004f;
+                    snap[i] = t < 0f ? 0f : noise.Next() * MathF.Exp(-t / 0.0012f);
+                }
+                HighPass(snap, 2500f);
+                for (int i = 0; i < snap.Length; i++) output[i] += snap[i] * blast * (s.device.brake ? 1.2f : 0.95f) * boreTone;
+            }
             // Low thump of the expanding gas: short, so it reads as weight rather than a tone.
-            AddDampedSine(output, 0.0006f, s.LowFrequency, 0.011f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.45f : 0.35f));
+            AddDampedSine(output, 0.0006f, s.LowFrequency, 0.011f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.45f : 0.24f));
 
             if (suppressed)
             {
@@ -140,8 +161,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
             // Environment: two low slapback echoes and a diffuse outdoor tail.
             var direct = (float[])output.Clone();
-            AddEcho(output, direct, 0.085f + 0.02f * (float)noise.Unit(), 0.16f, 1800f);
-            AddEcho(output, direct, 0.19f + 0.04f * (float)noise.Unit(), 0.09f, 1100f);
+            AddEcho(output, direct, 0.085f + 0.02f * (float)noise.Unit(), 0.16f, 3200f);
+            AddEcho(output, direct, 0.19f + 0.04f * (float)noise.Unit(), 0.09f, 2000f);
             var tail = new float[length];
             for (int i = 0; i < length; i++)
             {
@@ -149,21 +170,14 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (t < 0f) continue;
                 tail[i] = noise.Next() * MathF.Exp(-t / (0.18f + 0.08f * blast)) * Mathf.Clamp01(t / 0.02f);
             }
-            LowPass(tail, 1400f * boreTone);
-            LowPass(tail, 900f * boreTone);
-            Mix(output, tail, 0.32f * blast * (suppressed ? 0.25f : 1f));
+            LowPass(tail, 2600f * boreTone);
+            LowPass(tail, 1700f * boreTone);
+            Mix(output, tail, 0.26f * blast * (suppressed ? 0.25f : 1f));
 
             // Gentle saturation keeps loud reports below clipping while preserving level differences.
             for (int i = 0; i < length; i++) output[i] = MathF.Tanh(output[i] * 0.9f) * 0.92f;
             FadeOut(output, 0.08f);
             return output;
-        }
-
-        private static void AddNWave(float[] buffer, float start, float width, float amplitude)
-        {
-            int a = (int)(start * SampleRate), n = Math.Max(2, (int)(width * SampleRate));
-            for (int i = 0; i < n && a + i < buffer.Length; i++)
-                buffer[a + i] += amplitude * (1f - 2f * i / (float)n);
         }
 
         /// <summary>Friedlander blast wave: sharp rise, decay through a negative phase.</summary>
@@ -221,10 +235,17 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static void Mix(float[] target, float[] source, float gain)
         {
-            for (int i = 0; i < target.Length; i++) target[i] += source[i] * gain;
+            for (int i = 0; i < Math.Min(target.Length, source.Length); i++) target[i] += source[i] * gain;
         }
 
-        private static void LowPass(float[] buffer, float cutoff)
+        internal static void HighPass(float[] buffer, float cutoff)
+        {
+            var low = (float[])buffer.Clone();
+            LowPass(low, cutoff);
+            for (int i = 0; i < buffer.Length; i++) buffer[i] -= low[i];
+        }
+
+        internal static void LowPass(float[] buffer, float cutoff)
         {
             float k = 1f - MathF.Exp(-2f * MathF.PI * cutoff / SampleRate), y = 0f;
             for (int i = 0; i < buffer.Length; i++) buffer[i] = y += k * (buffer[i] - y);
@@ -250,7 +271,7 @@ namespace Helodrace.ModernWar.ModularGraph
             for (int i = 0; i < n; i++) buffer[buffer.Length - 1 - i] *= i / (float)n;
         }
 
-        private sealed class Noise
+        internal sealed class Noise
         {
             private uint state;
             public Noise(int seed) => state = (uint)seed * 2654435761u + 1u;

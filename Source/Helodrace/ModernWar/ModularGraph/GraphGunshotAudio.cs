@@ -46,12 +46,17 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         public static void PlayShot(CompGraphModularWeapon comp, SoundInfo info)
+            => Play(Def, Clip(comp.GunshotSettings, comp.GunshotKey, random.Next(Variants)), info);
+
+        /// <summary>Plays a synthesized clip with a sound def's ranges through the game's one-shot manager.</summary>
+        public static bool Play(SoundDef def, AudioClip clip, SoundInfo info)
         {
-            AudioClip clip = Clip(comp.GunshotSettings, comp.GunshotKey, random.Next(Variants));
             SampleOneShotManager manager = Find.SoundRoot.oneShotManager;
-            if (!manager.CanAddPlayingOneShot(Def, info)) return;
-            SampleOneShot sample = SampleOneShot.TryMakeAndPlay(Def.subSounds[0], clip, info);
-            if (sample != null) manager.TryAddPlayingOneShot(sample);
+            if (clip == null || !manager.CanAddPlayingOneShot(def, info)) return false;
+            SampleOneShot sample = SampleOneShot.TryMakeAndPlay(def.subSounds[0], clip, info);
+            if (sample == null) return false;
+            manager.TryAddPlayingOneShot(sample);
+            return true;
         }
     }
 }

@@ -95,6 +95,12 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             map.GetComponent<MapComponent_GraphWeaponEffects>()?.Shot(this, pose);
             GraphGunshotAudio.PlayShot(this, SoundInfo.InMap(new TargetInfo(shooter.Position, map)));
+            // The bullet's crack, heard where its path passes the listener.
+            System.Numerics.Vector2? muzzlePoint = Assembly.MuzzlePoint;
+            System.Numerics.Vector3 muzzle = muzzlePoint != null
+                ? GraphWeaponWorldRenderer.CanvasToWorld(this, muzzlePoint.Value, pose) : shooter.DrawPos.ToNative();
+            if (verb.CurrentTarget.IsValid)
+                GraphBulletCrack.PlayAlong(this, muzzle, verb.CurrentTarget.CenterVector3.ToNative(), map);
         }
 
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>

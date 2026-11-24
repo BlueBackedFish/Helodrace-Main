@@ -20,6 +20,26 @@
     </subSounds>
   </SoundDef>
 
+  <!-- Sonic crack of supersonic graph rifle bullets (GraphBulletCrack), played where the
+       trajectory passes closest to the listener. -->
+  <SoundDef>
+    <defName>HDG_GraphBulletCrack</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>6</maxSimultaneous>
+    <subSounds>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Silence">
+            <durationRange>0.1~0.1</durationRange>
+          </li>
+        </grains>
+        <volumeRange>36~40</volumeRange>
+        <pitchRange>0.98~1.02</pitchRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
   <!-- Experimental graph-modded AR-15 rifles. They are separate from the tree-modded
        development rifles and are spawned from the debug item list. Parts are not items yet. -->
   <ThingDef Name="HDG_AR15GraphBase" ParentName="BaseGun" Abstract="True">
@@ -144,7 +164,7 @@
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
-    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><velocityMs>948</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M4A1</li>
       <li>HDG_AR15_Trigger_Auto</li>
@@ -170,7 +190,7 @@
     <family>AR15</family>
     <roundsPerMinute>750</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
-    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><velocityMs>948</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M16A1</li>
       <li>HDG_AR15_Trigger_AutoA1</li>
@@ -195,7 +215,7 @@
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
-    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><velocityMs>948</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M16A2</li>
       <li>HDG_AR15_Trigger_Burst</li>
@@ -220,7 +240,7 @@
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
-    <cartridge><boreMm>5.56</boreMm><energy>1</energy><supersonic>true</supersonic></cartridge>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><velocityMs>948</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
     <defaultParts>
       <li>HDG_AR15_Lower_M16A2</li>
       <li>HDG_AR15_Trigger_Auto</li>

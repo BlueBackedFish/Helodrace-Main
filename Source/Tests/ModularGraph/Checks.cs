@@ -196,11 +196,11 @@ public sealed class Checks : GameComponent
             ("14.5in brake", new GraphGunshotSettings { barrelInches = 14.5f, device = brake, gasBalance = 1.25f, roundsPerMinute = 800f }),
             ("14.5in suppressed", new GraphGunshotSettings { barrelInches = 14.5f, device = suppressor, gasBalance = 1.45f, roundsPerMinute = 880f }),
             (".300 BLK subsonic 9in suppressed", new GraphGunshotSettings { barrelInches = 9f, device = suppressor, gasBalance = 1.1f, roundsPerMinute = 820f,
-                cartridge = new GraphCartridge { boreMm = 7.82f, energy = 0.4f, supersonic = false } }),
+                cartridge = new GraphCartridge { boreMm = 7.82f, energy = 0.4f, velocityMs = 320f, bulletLengthMm = 36f } }),
             ("12.7mm conversion 16in", new GraphGunshotSettings { barrelInches = 16f, gasBalance = 1.2f, roundsPerMinute = 650f,
-                cartridge = new GraphCartridge { boreMm = 12.7f, energy = 2.3f, supersonic = true } }),
+                cartridge = new GraphCartridge { boreMm = 12.7f, energy = 2.3f, velocityMs = 560f, bulletLengthMm = 28f } }),
             (".22 LR conversion 14.5in", new GraphGunshotSettings { barrelInches = 14.5f, device = a2, gasBalance = 0.95f, roundsPerMinute = 750f,
-                cartridge = new GraphCartridge { boreMm = 5.6f, energy = 0.09f, supersonic = false } }),
+                cartridge = new GraphCartridge { boreMm = 5.6f, energy = 0.09f, velocityMs = 330f, bulletLengthMm = 11f } }),
             ("M16A2 gas 160%", new GraphGunshotSettings { barrelInches = 20f, device = a2, gasBalance = 1.6f, roundsPerMinute = 1012f }),
             ("M16A2 no gas (manual)", new GraphGunshotSettings { barrelInches = 20f, device = a2, gasBalance = 0f, roundsPerMinute = 800f }),
         };
@@ -215,7 +215,7 @@ public sealed class Checks : GameComponent
             measures[r.name] = m;
             sheetRows.Add((r.name, pcm));
             GunshotReview.WriteWav(Path.Combine(output, "gunshot-" + string.Concat(r.name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '-')) + ".wav"), pcm);
-            Write($"  report {r.name}: peak {m.peakDb:0.0} dBFS, first 50 ms {m.earlyRmsDb:0.0} dB, crack {m.crackRatio:0.00}, centroid {m.centroidHz:0} Hz, lock click {m.actionRatio:0.0}x, tonality {m.tonality:0.0}, {m.renderMs:0} ms");
+            Write($"  report {r.name}: peak {m.peakDb:0.0} dBFS, first 50 ms {m.earlyRmsDb:0.0} dB, crack {m.crackRatio:0.00}, centroid {m.centroidHz:0} Hz, lock click {m.actionRatio:0.0}x, tonality {m.tonality:0.0}, above 3 kHz {m.highShare:0.00}, {m.renderMs:0} ms");
         }
         GunshotReview.WriteSheet(Path.Combine(output, "gunshot-spectrograms.png"), sheetRows);
         Write("SHEET: gunshot-spectrograms.png (rows: " + string.Join(", ", reports.Select(r => r.name)) + ")");
@@ -224,13 +224,62 @@ public sealed class Checks : GameComponent
             $"A suppressor cuts the report ({M(0).earlyRmsDb - M(4).earlyRmsDb:0.0} dB) and subsonic .300 BLK is quieter still");
         Check(M(2).earlyRmsDb > M(0).earlyRmsDb && M(0).earlyRmsDb > M(1).earlyRmsDb && M(3).earlyRmsDb > M(0).earlyRmsDb,
             "Shorter barrels and a muzzle brake are louder");
-        Check(M(4).crackRatio > M(5).crackRatio * 1.5f && M(7).crackRatio < M(0).crackRatio,
-            "Supersonic rounds keep their crack through a suppressor; subsonic rounds have none");
+        // Crack contribution: the same setting rendered with a subsonic bullet, compared in the crack window.
+        float CrackGain(GraphGunshotSettings settings)
+        {
+            var subsonic = new GraphGunshotSettings { barrelInches = settings.barrelInches, device = settings.device, gasBalance = settings.gasBalance,
+                roundsPerMinute = settings.roundsPerMinute, cartridge = new GraphCartridge { boreMm = settings.cartridge.boreMm, energy = settings.cartridge.energy,
+                    bulletLengthMm = settings.cartridge.bulletLengthMm, velocityMs = 300f } };
+            float[] with = GraphGunshotSynth.Render(settings, 0), without = GraphGunshotSynth.Render(subsonic, 0);
+            int c0 = (int)(0.0014f * GraphGunshotSynth.SampleRate), c1 = (int)(0.0024f * GraphGunshotSynth.SampleRate);
+            double a = 0, b = 0;
+            for (int i = c0 + 1; i < c1; i++) { a += Math.Abs(with[i] - with[i - 1]); b += Math.Abs(without[i] - without[i - 1]); }
+            return (float)(a / Math.Max(1e-9, b));
+        }
+        float suppressedGain = CrackGain(reports[4].settings), openGain = CrackGain(reports[0].settings);
+        // Unsuppressed, the blast masks the crack at the shooter; it is heard along the trajectory instead.
+        Check(suppressedGain > 2f && !reports[5].settings.Supersonic && !reports[7].settings.Supersonic,
+            $"Supersonic rounds keep their crack through a suppressor (x{suppressedGain:0.0} over a subsonic round; unsuppressed the blast masks it at the shooter, x{openGain:0.00}); subsonic rounds have none");
         Check(M(6).centroidHz < M(0).centroidHz && M(7).earlyRmsDb < M(1).earlyRmsDb - 10f,
             $"A 12.7mm conversion is deeper ({M(6).centroidHz:0} vs {M(0).centroidHz:0} Hz) and a .22 conversion much quieter");
         Check(M(4).actionRatio > M(0).actionRatio && M(9).actionRatio < 1.5f,
             "The action is heard over a suppressed report; a manual rifle has no cycling clicks");
         Check(reports.All(r => measures[r.name].peakDb < -0.5f), "No report clips");
+        Check(M(0).highShare >= 0.45f && M(1).highShare >= 0.45f,
+            $"Reports are sharp: {M(0).highShare:0.00} of the M4A1's first 20 ms is above 3 kHz (0.32 before sharpening)");
+        Check(reports[0].settings.Supersonic && !reports[5].settings.Supersonic && reports[6].settings.Supersonic && !reports[7].settings.Supersonic,
+            $"Supersonic is worked out from velocity and barrel: M855 {reports[0].settings.MuzzleVelocity:0} m/s, .300 BLK {reports[5].settings.MuzzleVelocity:0}, 12.7mm {reports[6].settings.MuzzleVelocity:0}, .22 {reports[7].settings.MuzzleVelocity:0}");
+
+        // Sonic crack: Whitham N-wave length and pressure, sharp fronts, ground reflection.
+        float t556 = GraphBulletCrack.Duration(5.7f, 23f, 880f, 3f), t127 = GraphBulletCrack.Duration(12.7f, 28f, 543f, 3f);
+        Check(t556 > 0.0001f && t556 < 0.0003f && t127 > t556 * 1.8f,
+            $"Crack length follows Whitham: 5.56mm {t556 * 1000f:0.000} ms, 12.7mm {t127 * 1000f:0.000} ms at 3 m");
+        Check(GraphBulletCrack.Duration(5.7f, 23f, 880f, 24f) > t556 * 1.5f && GraphBulletCrack.Overpressure(5.7f, 23f, 880f, 24f) < GraphBulletCrack.Overpressure(5.7f, 23f, 880f, 3f) / 4f,
+            "Farther from the path the crack stretches and weakens");
+        var cracks = new List<(string, float[])>();
+        foreach ((string name, float d, float l, float v, float r) in new[] {
+            ("5.56mm at 1.5 m", 5.7f, 23f, 880f, 1.5f), ("5.56mm at 6 m", 5.7f, 23f, 880f, 6f),
+            ("5.56mm at 24 m", 5.7f, 23f, 880f, 24f), ("12.7mm at 6 m", 12.7f, 28f, 543f, 6f) })
+        {
+            float[] crack = GraphBulletCrack.Render(d, l, v, r, 0);
+            float peak = crack.Max(Math.Abs);
+            int front = Array.FindIndex(crack, x => Math.Abs(x) > peak * 0.5f);
+            float steepest = 0f;
+            for (int i = 1; i < crack.Length; i++) steepest = Math.Max(steepest, Math.Abs(crack[i] - crack[i - 1]));
+            // The reflected front: the next rise past half the front one, after the direct wave ends.
+            int after = front + (int)(GraphBulletCrack.Duration(d, l, v, r) * GraphGunshotSynth.SampleRate) + 6;
+            int second = -1;
+            for (int i = after + 1; i < crack.Length; i++)
+                if (crack[i] - crack[i - 1] > steepest * 0.3f) { second = i; break; }
+            float gapMs = second < 0 ? -1f : (second - front) * 1000f / GraphGunshotSynth.SampleRate;
+            Write($"  crack {name}: peak {20 * Math.Log10(peak):0.0} dBFS, steepest step {steepest / peak:0.00} of peak, reflection after {gapMs:0.00} ms");
+            GunshotReview.WriteWav(Path.Combine(output, "crack-" + string.Concat(name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '-')) + ".wav"), crack);
+            cracks.Add((name, crack));
+            Check(steepest / peak > 0.25f && second > 0, $"{name}: near-instant shock front and a ground reflection {gapMs:0.00} ms later");
+        }
+        GunshotReview.WriteSheet(Path.Combine(output, "crack-spectrograms.png"), cracks);
+        Check(GraphBulletCrack.Render(7.82f, 36f, 300f, 3f, 0) == null && GraphBulletCrack.Clip(reports[5].settings, 3f, 0) == null,
+            "Subsonic bullets make no crack");
         float tonal = reports.Max(r => measures[r.name].tonality);
         Check(tonal < 8f, $"No bell-like ringing after the shot: action impacts are noise, not tones (worst tonality {tonal:0.0})");
 
@@ -334,6 +383,7 @@ public sealed class Checks : GameComponent
         }
         Find.TickManager.Pause();
         Check(reportHeard, "Shots play the synthesized report through the game's one-shot sound pipeline");
+        Check(GraphBulletCrack.Played > 0, $"Supersonic shots play the crack along the trajectory ({GraphBulletCrack.Played} cracks)");
         Check(maxFlashes > 0 && effects.ActiveSmoke > 0 && maxCasings > 0,
             $"Firing on the map plays generated flash and smoke and ejects casings (peak {maxFlashes} flashes, {maxCasings} casings)");
         yield return 10;

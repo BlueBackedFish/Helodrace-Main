@@ -12,7 +12,7 @@ static class GunshotReview
     public sealed class Measure
     {
         public string name;
-        public float peakDb, earlyRmsDb, crackRatio, centroidHz, actionRatio, tonality, renderMs;
+        public float peakDb, earlyRmsDb, crackRatio, centroidHz, actionRatio, tonality, highShare, renderMs;
     }
 
     public static Measure Analyze(string name, float[] pcm, float renderMs, float lockTime)
@@ -20,15 +20,17 @@ static class GunshotReview
         int rate = GraphGunshotSynth.SampleRate;
         float peak = pcm.Max(Math.Abs);
         float early = Rms(pcm, 0, (int)(0.05f * rate));
-        // Crack: share of sample-to-sample change (high frequency) in the first 0.6 ms against the next 5 ms.
-        float crack = Diff(pcm, 0, (int)(0.0006f * rate)) / Math.Max(1e-6f, Diff(pcm, (int)(0.0006f * rate), (int)(0.0056f * rate)) / 8.33f);
+        // Crack: mean sample-to-sample change (high frequency) where the bullet's N-wave sits
+        // (1.4-1.9 ms) against the blast after it (3-8 ms).
+        int c0 = (int)(0.0014f * rate), c1 = (int)(0.0019f * rate), b0 = (int)(0.003f * rate), b1 = (int)(0.008f * rate);
+        float crack = Diff(pcm, c0, c1) / (c1 - c0) / Math.Max(1e-6f, Diff(pcm, b0, b1) / (b1 - b0));
         // Action: energy just after the lock click against the same span before it.
         int at = (int)(lockTime * rate), span = (int)(0.006f * rate);
         float action = Rms(pcm, at, at + span) / Math.Max(1e-6f, Rms(pcm, at - span - (int)(0.004f * rate), at - (int)(0.004f * rate)));
         return new Measure
         {
             name = name, peakDb = Db(peak), earlyRmsDb = Db(early), crackRatio = crack,
-            centroidHz = Centroid(pcm, 0, 4096), actionRatio = action, tonality = Tonality(pcm, (int)(0.02f * rate), 4096), renderMs = renderMs,
+            centroidHz = Centroid(pcm, 0, 4096), actionRatio = action, tonality = Tonality(pcm, (int)(0.02f * rate), 4096), highShare = HighShare(pcm, (int)(0.02f * rate)), renderMs = renderMs,
         };
     }
 
@@ -51,6 +53,22 @@ static class GunshotReview
             worst = Math.Max(worst, mags[k] / Math.Max(1e-12, window[window.Count / 2]));
         }
         return (float)worst;
+    }
+
+    /// <summary>Share of the first samples' energy above 3 kHz: how sharp the report is.</summary>
+    public static float HighShare(float[] x, int n)
+    {
+        int size = 1;
+        while (size < n) size <<= 1;
+        double[] mags = Spectrum(x, 0, size);
+        double high = 0, all = 0;
+        for (int k = 1; k < mags.Length; k++)
+        {
+            double e = mags[k] * mags[k];
+            all += e;
+            if (k * (double)GraphGunshotSynth.SampleRate / size > 3000) high += e;
+        }
+        return (float)(high / Math.Max(1e-12, all));
     }
 
     static float Db(float v) => 20f * MathF.Log10(Math.Max(1e-6f, v));
@@ -133,7 +151,7 @@ static class GunshotReview
         {
             float[] pcm = rows[r].pcm;
             int top = r * Row;
-            int samples = (int)(0.5f * rate);
+            int samples = Math.Min((int)(0.5f * rate), pcm.Length);
             // Normalise each row to its own loudest bin so quiet and loud reports both read.
             double rowMax = -200;
             for (int x = 0; x < Width; x += 8)
@@ -142,7 +160,7 @@ static class GunshotReview
             {
                 int a = x * samples / Width, b = (x + 1) * samples / Width;
                 float lo = 0, hi = 0;
-                for (int i = a; i < b; i++) { lo = Math.Min(lo, pcm[i]); hi = Math.Max(hi, pcm[i]); }
+                for (int i = a; i < Math.Max(b, a + 1) && i < pcm.Length; i++) { lo = Math.Min(lo, pcm[i]); hi = Math.Max(hi, pcm[i]); }
                 for (int y = (int)(Wave / 2 - hi * Wave / 2); y <= (int)(Wave / 2 - lo * Wave / 2); y++) Put(x, top + y, 120, 200, 140);
                 double[] mags = Spectrum(pcm, a - N / 2 + Hop, N);
                 for (int y = 0; y < Spec; y++)
