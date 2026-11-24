@@ -154,11 +154,11 @@ namespace Helodrace
         public const int A10CPlaytime = 6;
         public const int PlaytimeDecayTicks = 2 * 2500;
         public const int GuidanceFailuresPerPlaytime = 3;
-        public const int ArrivalDelayTicks = 5 * 60;
-        public const int GoAroundMinimumTicks = 25 * 60;
-        public const int GoAroundMaximumTicks = 35 * 60;
-        public const int A10CGoAroundMinimumTicks = GoAroundMinimumTicks / 3;
-        public const int A10CGoAroundMaximumTicks = GoAroundMaximumTicks / 3;
+        public const int ArrivalDelayTicks = 3 * 60;
+        public const int GoAroundMinimumTicks = 10 * 60;
+        public const int GoAroundMaximumTicks = 14 * 60;
+        public const int A10CGoAroundMinimumTicks = 6 * 60;
+        public const int A10CGoAroundMaximumTicks = 8 * 60;
         public const int GoAroundTurnTicks = 45;
         public const int GoAroundExitTicks = 180;
         public const float GoAroundTurnRadius = 4f;
@@ -201,8 +201,8 @@ namespace Helodrace
         public const int BombDamage = 180;
         public const float BombArmorPenetration = 0.45f;
         public const float GBU54LaserScatterMultiplier = 0.5f;
-        public const int IzlidSkySignalTicks = 2 * 60;
-        public const int IzlidSignalPauseTicks = 30;
+        public const int IzlidSkySignalTicks = 60;
+        public const int IzlidSignalPauseTicks = 20;
         public const int IzlidTargetSignalTicks = 3 * 60;
         public const float IzlidSkyBeamLength = 42f;
         public const int IzlidSkyBeamSegments = 14;
