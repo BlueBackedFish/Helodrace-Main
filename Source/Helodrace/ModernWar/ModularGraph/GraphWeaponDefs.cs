@@ -1,0 +1,193 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Xml;
+using Verse;
+using Vector2 = System.Numerics.Vector2;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    /// <summary>A point on the shared vector canvas, written in XML as <c>x,y</c> pixels.</summary>
+    public sealed class GraphPoint
+    {
+        public float x, y;
+
+        public Vector2 Value => new Vector2(x, y);
+
+        public void LoadDataFromXmlCustom(XmlNode xmlRoot)
+        {
+            string[] values = xmlRoot.InnerText.Trim().Trim('(', ')').Split(',');
+            if (values.Length != 2
+                || !float.TryParse(values[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out x)
+                || !float.TryParse(values[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out y))
+                Log.Error("[Helodrace] Graph point must be 'x,y': " + xmlRoot.OuterXml);
+        }
+    }
+
+    public enum GraphPartMotion
+    {
+        None,
+        /// <summary>Slides back with the bolt carrier when the rifle cycles.</summary>
+        BoltCarrier,
+        /// <summary>Rotates around <see cref="GraphPartLayer.pivot"/> when the trigger is pulled.</summary>
+        Trigger,
+        /// <summary>Falls forward around its pivot on firing and is cocked again by the carrier.</summary>
+        Hammer,
+    }
+
+    /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
+    public sealed class GraphPartLayer
+    {
+        public string texPath;
+        /// <summary>Top-left corner of the cropped image on the source canvas, in pixels.</summary>
+        public GraphPoint offset;
+        public GraphPoint size;
+        /// <summary>Draw order; higher layers cover lower ones.</summary>
+        public float layer;
+        public GraphPartMotion motion;
+        public GraphPoint pivot;
+    }
+
+    /// <summary>A connection point a part offers to the parts mounted on it.</summary>
+    public sealed class GraphSocket
+    {
+        public string type;
+        public GraphPoint point;
+        /// <summary>How many parts can share this socket.</summary>
+        public int capacity = 1;
+    }
+
+    /// <summary>
+    /// One parent connection a part needs. Every link must find a socket before the part is
+    /// supported, so a part with two links has two parents (a bolt carrier group held by both
+    /// the upper receiver and the buffer tube).
+    /// </summary>
+    public sealed class GraphPartLink
+    {
+        public string type;
+        /// <summary>Socket types that fit but work worse; allowed with a reliability cost.</summary>
+        public List<string> looseTypes = new List<string>();
+        public float loosePenalty = 0.03f;
+        /// <summary>Where the parent socket sat when this part was drawn on the source canvas.</summary>
+        public GraphPoint anchor;
+        /// <summary>The part follows this parent when the parent moves (a longer barrel moves the muzzle).</summary>
+        public bool positions;
+
+        public bool Accepts(string socketType, out bool loose)
+        {
+            loose = false;
+            if (socketType == type) return true;
+            loose = looseTypes.Contains(socketType);
+            return loose;
+        }
+    }
+
+    public class GraphWeaponPartDef : Def
+    {
+        public string family;
+        public string slot;
+        public List<GraphPartLayer> layers = new List<GraphPartLayer>();
+        public List<GraphPartLink> parents = new List<GraphPartLink>();
+        public List<GraphSocket> sockets = new List<GraphSocket>();
+        public float massKg;
+        /// <summary>Part quality multiplier for cycling reliability.</summary>
+        public float reliability = 1f;
+        /// <summary>Gas drive delivered at the port (barrels). 1 = rifle-length baseline.</summary>
+        public float gasDrive;
+        /// <summary>Recoil mass resisting the gas drive (buffer tubes). 1 = rifle buffer baseline.</summary>
+        public float bufferMass;
+        /// <summary>The rifle cannot fire while a required slot is empty.</summary>
+        public bool required;
+        /// <summary>Gas parts: without one the rifle only works as a manual repeater.</summary>
+        public bool gasSystem;
+        /// <summary>Trigger groups: rounds per trigger pull (0 = automatic).</summary>
+        public int burst = 1;
+        /// <summary>Magazines: rounds held.</summary>
+        public int capacity;
+        public GraphPoint ejectionPort;
+        public GraphPoint muzzle;
+
+        public GraphPartLink PositionLink
+        {
+            get
+            {
+                for (int i = 0; i < parents.Count; i++)
+                    if (parents[i].positions) return parents[i];
+                return null;
+            }
+        }
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (slot.NullOrEmpty()) yield return "slot is empty";
+            if (layers.Count == 0) yield return "no image layers";
+            foreach (GraphPartLayer layer in layers)
+            {
+                if (layer.texPath.NullOrEmpty() || layer.offset == null || layer.size == null)
+                    yield return "layer needs texPath, offset and size";
+                if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer) && layer.pivot == null)
+                    yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
+            }
+            int positioning = 0;
+            foreach (GraphPartLink link in parents)
+            {
+                if (link.type.NullOrEmpty()) yield return "parent link without type";
+                if (!link.positions) continue;
+                positioning++;
+                if (link.anchor == null) yield return "positioning link " + link.type + " needs an anchor";
+            }
+            if (positioning > 1) yield return "only one parent link can position the part";
+            if (parents.Count > 0 && positioning == 0) yield return "a mounted part needs one positioning link";
+            foreach (GraphSocket socket in sockets)
+                if (socket.type.NullOrEmpty() || socket.point == null) yield return "socket needs type and point";
+        }
+    }
+
+    /// <summary>An experimental rifle: its default parts and cycling data.</summary>
+    public class GraphWeaponFrameDef : Def
+    {
+        public ThingDef weapon;
+        public string family;
+        public List<GraphWeaponPartDef> defaultParts = new List<GraphWeaponPartDef>();
+        public float roundsPerMinute = 750f;
+        /// <summary>Distance the bolt carrier travels on the canvas, in pixels.</summary>
+        public float carrierTravel = 190f;
+        /// <summary>Chance that one cycle completes with factory parts at the factory gas setting.</summary>
+        public float baseReliability = 0.998f;
+        public string casingTexPath;
+
+        [Unsaved] private static Dictionary<ThingDef, GraphWeaponFrameDef> byWeapon;
+
+        public static GraphWeaponFrameDef For(ThingDef weapon)
+        {
+            if (weapon == null) return null;
+            if (byWeapon == null)
+            {
+                byWeapon = new Dictionary<ThingDef, GraphWeaponFrameDef>();
+                foreach (GraphWeaponFrameDef frame in DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading)
+                    if (frame.weapon != null) byWeapon[frame.weapon] = frame;
+            }
+            GraphWeaponFrameDef result;
+            return byWeapon.TryGetValue(weapon, out result) ? result : null;
+        }
+
+        public IEnumerable<GraphWeaponPartDef> AvailableParts
+        {
+            get
+            {
+                foreach (GraphWeaponPartDef part in DefDatabase<GraphWeaponPartDef>.AllDefsListForReading)
+                    if (part.family == family) yield return part;
+            }
+        }
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (weapon == null) yield return "weapon is null";
+            if (defaultParts.Count == 0) yield return "no default parts";
+            if (roundsPerMinute <= 0f) yield return "roundsPerMinute must be positive";
+            foreach (GraphWeaponPartDef part in defaultParts)
+                if (part.family != family) yield return part.defName + " is not in family " + family;
+        }
+    }
+}

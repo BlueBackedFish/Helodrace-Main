@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Experimental graph modding window -->
+  <HDG_Command_Modding>실험적 모딩</HDG_Command_Modding>
+  <HDG_Command_ModdingDesc>실험적 모딩 화면을 엽니다. 한 파츠가 두 부모 파츠에 동시에 걸릴 수 있고, 화면 안에서 총을 격발하고 작동시켜 볼 수 있습니다. 파츠는 아이템 없이 자유롭게 교체됩니다.</HDG_Command_ModdingDesc>
+  <HDG_Window_Title>실험적 모딩 — {0}</HDG_Window_Title>
+  <HDG_Window_Subtitle>왼쪽에서 슬롯을 고른 뒤 파츠를 고르십시오. 미리보기의 파츠를 누르면 해당 슬롯이 선택됩니다.</HDG_Window_Subtitle>
+
+  <HDG_Slot_Empty>(비어 있음)</HDG_Slot_Empty>
+  <HDG_Slot_Parents>부모 {0}개</HDG_Slot_Parents>
+  <HDG_Slot_lower_receiver>하부 총몸</HDG_Slot_lower_receiver>
+  <HDG_Slot_trigger_group>방아쇠 뭉치</HDG_Slot_trigger_group>
+  <HDG_Slot_pistol_grip>권총손잡이</HDG_Slot_pistol_grip>
+  <HDG_Slot_buffer_tube>버퍼 튜브</HDG_Slot_buffer_tube>
+  <HDG_Slot_stock>개머리판</HDG_Slot_stock>
+  <HDG_Slot_upper_receiver>상부 총몸</HDG_Slot_upper_receiver>
+  <HDG_Slot_carry_handle>운반 손잡이</HDG_Slot_carry_handle>
+  <HDG_Slot_bolt_carrier_group>노리쇠 운반체 뭉치</HDG_Slot_bolt_carrier_group>
+  <HDG_Slot_barrel>총열</HDG_Slot_barrel>
+  <HDG_Slot_gas_block>가스 블록</HDG_Slot_gas_block>
+  <HDG_Slot_gas_tube>가스 튜브</HDG_Slot_gas_tube>
+  <HDG_Slot_handguard>총열덮개</HDG_Slot_handguard>
+  <HDG_Slot_muzzle>총구 장치</HDG_Slot_muzzle>
+  <HDG_Slot_magazine>탄창</HDG_Slot_magazine>
+
+  <HDG_Socket_ar15_upper_pins>하부 총몸 회전·분해 핀</HDG_Socket_ar15_upper_pins>
+  <HDG_Socket_ar15_buffer_thread>버퍼 튜브 나사산</HDG_Socket_ar15_buffer_thread>
+  <HDG_Socket_ar15_grip_mount>권총손잡이 결합부</HDG_Socket_ar15_grip_mount>
+  <HDG_Socket_ar15_fcg_pocket>격발 뭉치 수납부</HDG_Socket_ar15_fcg_pocket>
+  <HDG_Socket_ar15_magwell>탄창 삽입구</HDG_Socket_ar15_magwell>
+  <HDG_Socket_ar15_barrel_m4ramp>M4 급탄 경사로가 있는 총열 결합부</HDG_Socket_ar15_barrel_m4ramp>
+  <HDG_Socket_ar15_barrel_rifle>소총형 총열 결합부</HDG_Socket_ar15_barrel_rifle>
+  <HDG_Socket_ar15_bolt_channel>상부 총몸 노리쇠 통로</HDG_Socket_ar15_bolt_channel>
+  <HDG_Socket_ar15_gas_key_port>상부 총몸 가스 튜브 구멍</HDG_Socket_ar15_gas_key_port>
+  <HDG_Socket_picatinny_receiver>총몸 상단 레일</HDG_Socket_picatinny_receiver>
+  <HDG_Socket_ar15_buffer_bore>버퍼 튜브 내부</HDG_Socket_ar15_buffer_bore>
+  <HDG_Socket_ar15_stock_carbine>카빈 개머리판 고정 홈</HDG_Socket_ar15_stock_carbine>
+  <HDG_Socket_ar15_stock_rifle>소총 개머리판 결합부</HDG_Socket_ar15_stock_rifle>
+  <HDG_Socket_ar15_muzzle_thread>총구 나사산</HDG_Socket_ar15_muzzle_thread>
+  <HDG_Socket_ar15_gas_journal>가스 블록 장착부</HDG_Socket_ar15_gas_journal>
+  <HDG_Socket_ar15_gas_port_carbine>카빈 길이 가스 구멍</HDG_Socket_ar15_gas_port_carbine>
+  <HDG_Socket_ar15_gas_port_rifle>소총 길이 가스 구멍</HDG_Socket_ar15_gas_port_rifle>
+  <HDG_Socket_ar15_delta_ring>델타 링</HDG_Socket_ar15_delta_ring>
+  <HDG_Socket_ar15_hg_cap_carbine>카빈 총열덮개 앞 캡</HDG_Socket_ar15_hg_cap_carbine>
+  <HDG_Socket_ar15_hg_cap_rifle>소총 총열덮개 앞 캡</HDG_Socket_ar15_hg_cap_rifle>
+
+  <HDG_Remove>{0} 제거</HDG_Remove>
+  <HDG_Remove_Desc>이 파츠를 떼어 냅니다. 여기에 장착된 파츠도 함께 빠집니다.</HDG_Remove_Desc>
+  <HDG_Candidate_Installed>장착됨</HDG_Candidate_Installed>
+  <HDG_Candidate_Fits>장착 가능</HDG_Candidate_Fits>
+  <HDG_Candidate_Loose>헐겁게 맞음: 신뢰성 감소</HDG_Candidate_Loose>
+  <HDG_Candidate_Drops>장착 가능, 딸린 파츠 {0}개가 빠짐</HDG_Candidate_Drops>
+  <HDG_Candidate_DropList>함께 빠지는 파츠: {0}</HDG_Candidate_DropList>
+  <HDG_Candidate_NoMount>필요: {0}</HDG_Candidate_NoMount>
+  <HDG_Candidate_SocketFull>비어 있는 장착 위치</HDG_Candidate_SocketFull>
+  <HDG_Message_LooseFit>{0}이(가) 장착되었지만 설계대로 맞지 않습니다. 신뢰성을 확인하십시오.</HDG_Message_LooseFit>
+  <HDG_Message_CannotFire>필수 파츠 없음: {0}</HDG_Message_CannotFire>
+
+  <HDG_Button_Fire>격발</HDG_Button_Fire>
+  <HDG_Button_Charge>장전 손잡이</HDG_Button_Charge>
+  <HDG_Button_Reload>재장전</HDG_Button_Reload>
+  <HDG_Button_Factory>기본 파츠</HDG_Button_Factory>
+  <HDG_Toggle_SlowMotion>느리게 보기</HDG_Toggle_SlowMotion>
+  <HDG_Toggle_Links>파츠 연결 표시</HDG_Toggle_Links>
+
+  <HDG_Status_Ready>격발 준비 완료.</HDG_Status_Ready>
+  <HDG_Status_CannotFire>격발 불가. 없는 파츠: {0}</HDG_Status_CannotFire>
+  <HDG_Status_FailureToFeed>급탄 불량: 노리쇠 운반체가 끝까지 후퇴하지 못했습니다. 장전 손잡이를 당겨 해소하십시오.</HDG_Status_FailureToFeed>
+  <HDG_Status_Manual>가스 계통 없음: 한 발마다 장전 손잡이를 직접 당겨야 합니다.</HDG_Status_Manual>
+  <HDG_Status_Empty>탄이 없습니다. 재장전한 뒤 장전 손잡이를 당기십시오.</HDG_Status_Empty>
+  <HDG_Status_Rounds>{0} / {1}발</HDG_Status_Rounds>
+
+  <HDG_Stats_Title>조립 상태</HDG_Stats_Title>
+  <HDG_Stats_Mass>파츠 질량: {0}kg</HDG_Stats_Mass>
+  <HDG_Stats_Capacity>탄창: {0}발</HDG_Stats_Capacity>
+  <HDG_Stats_NoMagazine>탄창 없음</HDG_Stats_NoMagazine>
+  <HDG_Stats_FireModeAuto>사격 방식: 자동</HDG_Stats_FireModeAuto>
+  <HDG_Stats_FireModeBurst>사격 방식: {0}점사</HDG_Stats_FireModeBurst>
+  <HDG_Stats_FireModeSemi>사격 방식: 반자동</HDG_Stats_FireModeSemi>
+  <HDG_Stats_Gas>가스 계통</HDG_Stats_Gas>
+  <HDG_Stats_NoGas>가스 계통이 완성되지 않았습니다. 수동 연발총으로만 작동합니다.</HDG_Stats_NoGas>
+  <HDG_Stats_GasSetting>가스 조절: {0}</HDG_Stats_GasSetting>
+  <HDG_Stats_GasReset>가스 조절 초기화</HDG_Stats_GasReset>
+  <HDG_Stats_Rpm>연사속도: 분당 {0}발</HDG_Stats_Rpm>
+  <HDG_Gas_Balance>가스 균형 {0}: {1}</HDG_Gas_Balance>
+  <HDG_Gas_Short>후퇴 부족</HDG_Gas_Short>
+  <HDG_Gas_Nominal>정상</HDG_Gas_Nominal>
+  <HDG_Gas_Over>가스 과다</HDG_Gas_Over>
+  <HDG_Stats_Reliability>신뢰성</HDG_Stats_Reliability>
+  <HDG_Stats_Base>기본 작동 성공률: {0}</HDG_Stats_Base>
+  <HDG_Stats_Factor>{0}: ×{1}</HDG_Stats_Factor>
+  <HDG_Stats_CycleChance>작동 성공률: {0}</HDG_Stats_CycleChance>
+  <HDG_Stats_Stoppage>약 {0}발마다 작동 불량 1회</HDG_Stats_Stoppage>
+  <HDG_Stats_Experimental>실험용 모델입니다. 이 화면과 화면 안 격발 시험에만 표시되며, 아직 전투에는 반영되지 않습니다.</HDG_Stats_Experimental>
+  <HDG_Reliability_LooseFit>{1}에 헐겁게 맞은 {0}</HDG_Reliability_LooseFit>
+  <HDG_Reliability_PartQuality>파츠 품질</HDG_Reliability_PartQuality>
+  <HDG_Reliability_ShortStroke>후퇴 부족(가스 부족)</HDG_Reliability_ShortStroke>
+  <HDG_Reliability_OverGas>운반체 과충격(가스 과다)</HDG_Reliability_OverGas>
+
+  <HDG_Tooltip_Parents>고정하는 파츠:</HDG_Tooltip_Parents>
+  <HDG_Tooltip_Positions>(위치 기준)</HDG_Tooltip_Positions>
+  <HDG_Tooltip_Loose>(헐거운 결합, 신뢰성 -{0})</HDG_Tooltip_Loose>
+  <HDG_Inspect_CannotFire>실험적 조립: 필수 파츠가 없습니다.</HDG_Inspect_CannotFire>
+  <HDG_Inspect_Reliability>실험적 조립: 약 {0}발마다 작동 불량 1회.</HDG_Inspect_Reliability>
+</LanguageData>

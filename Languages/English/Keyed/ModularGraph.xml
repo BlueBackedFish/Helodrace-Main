@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Experimental graph modding window -->
+  <HDG_Command_Modding>Experimental modding</HDG_Command_Modding>
+  <HDG_Command_ModdingDesc>Open the experimental modding window. Parts can sit on two parents at once, and the rifle can be fired and cycled in the window. Parts are swapped freely without items.</HDG_Command_ModdingDesc>
+  <HDG_Window_Title>Experimental modding — {0}</HDG_Window_Title>
+  <HDG_Window_Subtitle>Pick a slot on the left, then a part. Click a part in the preview to select its slot.</HDG_Window_Subtitle>
+
+  <HDG_Slot_Empty>(empty)</HDG_Slot_Empty>
+  <HDG_Slot_Parents>{0} parents</HDG_Slot_Parents>
+  <HDG_Slot_lower_receiver>Lower receiver</HDG_Slot_lower_receiver>
+  <HDG_Slot_trigger_group>Trigger group</HDG_Slot_trigger_group>
+  <HDG_Slot_pistol_grip>Pistol grip</HDG_Slot_pistol_grip>
+  <HDG_Slot_buffer_tube>Buffer tube</HDG_Slot_buffer_tube>
+  <HDG_Slot_stock>Stock</HDG_Slot_stock>
+  <HDG_Slot_upper_receiver>Upper receiver</HDG_Slot_upper_receiver>
+  <HDG_Slot_carry_handle>Carrying handle</HDG_Slot_carry_handle>
+  <HDG_Slot_bolt_carrier_group>Bolt carrier group</HDG_Slot_bolt_carrier_group>
+  <HDG_Slot_barrel>Barrel</HDG_Slot_barrel>
+  <HDG_Slot_gas_block>Gas block</HDG_Slot_gas_block>
+  <HDG_Slot_gas_tube>Gas tube</HDG_Slot_gas_tube>
+  <HDG_Slot_handguard>Handguard</HDG_Slot_handguard>
+  <HDG_Slot_muzzle>Muzzle device</HDG_Slot_muzzle>
+  <HDG_Slot_magazine>Magazine</HDG_Slot_magazine>
+
+  <HDG_Socket_ar15_upper_pins>lower receiver pivot and takedown pins</HDG_Socket_ar15_upper_pins>
+  <HDG_Socket_ar15_buffer_thread>buffer tube thread</HDG_Socket_ar15_buffer_thread>
+  <HDG_Socket_ar15_grip_mount>pistol grip mount</HDG_Socket_ar15_grip_mount>
+  <HDG_Socket_ar15_fcg_pocket>fire-control pocket</HDG_Socket_ar15_fcg_pocket>
+  <HDG_Socket_ar15_magwell>magazine well</HDG_Socket_ar15_magwell>
+  <HDG_Socket_ar15_barrel_m4ramp>barrel seat with M4 feed ramps</HDG_Socket_ar15_barrel_m4ramp>
+  <HDG_Socket_ar15_barrel_rifle>rifle barrel seat</HDG_Socket_ar15_barrel_rifle>
+  <HDG_Socket_ar15_bolt_channel>upper receiver bolt channel</HDG_Socket_ar15_bolt_channel>
+  <HDG_Socket_ar15_gas_key_port>upper receiver gas tube hole</HDG_Socket_ar15_gas_key_port>
+  <HDG_Socket_picatinny_receiver>receiver top rail</HDG_Socket_picatinny_receiver>
+  <HDG_Socket_ar15_buffer_bore>buffer tube bore</HDG_Socket_ar15_buffer_bore>
+  <HDG_Socket_ar15_stock_carbine>carbine stock notches</HDG_Socket_ar15_stock_carbine>
+  <HDG_Socket_ar15_stock_rifle>rifle stock seat</HDG_Socket_ar15_stock_rifle>
+  <HDG_Socket_ar15_muzzle_thread>muzzle thread</HDG_Socket_ar15_muzzle_thread>
+  <HDG_Socket_ar15_gas_journal>gas block journal</HDG_Socket_ar15_gas_journal>
+  <HDG_Socket_ar15_gas_port_carbine>carbine-length gas port</HDG_Socket_ar15_gas_port_carbine>
+  <HDG_Socket_ar15_gas_port_rifle>rifle-length gas port</HDG_Socket_ar15_gas_port_rifle>
+  <HDG_Socket_ar15_delta_ring>delta ring</HDG_Socket_ar15_delta_ring>
+  <HDG_Socket_ar15_hg_cap_carbine>carbine handguard cap</HDG_Socket_ar15_hg_cap_carbine>
+  <HDG_Socket_ar15_hg_cap_rifle>rifle handguard cap</HDG_Socket_ar15_hg_cap_rifle>
+
+  <HDG_Remove>Remove {0}</HDG_Remove>
+  <HDG_Remove_Desc>Take this part off. Parts mounted on it come off with it.</HDG_Remove_Desc>
+  <HDG_Candidate_Installed>Installed</HDG_Candidate_Installed>
+  <HDG_Candidate_Fits>Fits</HDG_Candidate_Fits>
+  <HDG_Candidate_Loose>Fits loosely: reliability cost</HDG_Candidate_Loose>
+  <HDG_Candidate_Drops>Fits, but {0} dependent part(s) come off</HDG_Candidate_Drops>
+  <HDG_Candidate_DropList>Also removes: {0}</HDG_Candidate_DropList>
+  <HDG_Candidate_NoMount>Needs: {0}</HDG_Candidate_NoMount>
+  <HDG_Candidate_SocketFull>a free mounting point</HDG_Candidate_SocketFull>
+  <HDG_Message_LooseFit>{0} fits, but not as designed. Check reliability.</HDG_Message_LooseFit>
+  <HDG_Message_CannotFire>Missing required parts: {0}</HDG_Message_CannotFire>
+
+  <HDG_Button_Fire>Fire</HDG_Button_Fire>
+  <HDG_Button_Charge>Charge</HDG_Button_Charge>
+  <HDG_Button_Reload>Reload</HDG_Button_Reload>
+  <HDG_Button_Factory>Factory parts</HDG_Button_Factory>
+  <HDG_Toggle_SlowMotion>Slow motion</HDG_Toggle_SlowMotion>
+  <HDG_Toggle_Links>Show part links</HDG_Toggle_Links>
+
+  <HDG_Status_Ready>Ready to fire.</HDG_Status_Ready>
+  <HDG_Status_CannotFire>Cannot fire. Missing: {0}</HDG_Status_CannotFire>
+  <HDG_Status_FailureToFeed>Failure to feed: the carrier short-stroked. Charge the rifle to clear it.</HDG_Status_FailureToFeed>
+  <HDG_Status_Manual>No gas system: charge the rifle by hand after every shot.</HDG_Status_Manual>
+  <HDG_Status_Empty>Empty. Reload, then charge.</HDG_Status_Empty>
+  <HDG_Status_Rounds>{0} / {1} rounds</HDG_Status_Rounds>
+
+  <HDG_Stats_Title>Assembly</HDG_Stats_Title>
+  <HDG_Stats_Mass>Parts mass: {0} kg</HDG_Stats_Mass>
+  <HDG_Stats_Capacity>Magazine: {0} rounds</HDG_Stats_Capacity>
+  <HDG_Stats_NoMagazine>No magazine</HDG_Stats_NoMagazine>
+  <HDG_Stats_FireModeAuto>Fire mode: automatic</HDG_Stats_FireModeAuto>
+  <HDG_Stats_FireModeBurst>Fire mode: {0}-round burst</HDG_Stats_FireModeBurst>
+  <HDG_Stats_FireModeSemi>Fire mode: semi-automatic</HDG_Stats_FireModeSemi>
+  <HDG_Stats_Gas>Gas system</HDG_Stats_Gas>
+  <HDG_Stats_NoGas>No complete gas system. The rifle works only as a manual repeater.</HDG_Stats_NoGas>
+  <HDG_Stats_GasSetting>Gas setting: {0}</HDG_Stats_GasSetting>
+  <HDG_Stats_GasReset>Reset gas setting</HDG_Stats_GasReset>
+  <HDG_Stats_Rpm>Rate of fire: {0} rpm</HDG_Stats_Rpm>
+  <HDG_Gas_Balance>Gas balance {0}: {1}</HDG_Gas_Balance>
+  <HDG_Gas_Short>short-stroking</HDG_Gas_Short>
+  <HDG_Gas_Nominal>nominal</HDG_Gas_Nominal>
+  <HDG_Gas_Over>over-gassed</HDG_Gas_Over>
+  <HDG_Stats_Reliability>Reliability</HDG_Stats_Reliability>
+  <HDG_Stats_Base>Base cycle chance: {0}</HDG_Stats_Base>
+  <HDG_Stats_Factor>{0}: ×{1}</HDG_Stats_Factor>
+  <HDG_Stats_CycleChance>Cycle completes: {0}</HDG_Stats_CycleChance>
+  <HDG_Stats_Stoppage>About one stoppage every {0} rounds</HDG_Stats_Stoppage>
+  <HDG_Stats_Experimental>Experimental model. It is shown here and in the window's firing test only, and does not change combat yet.</HDG_Stats_Experimental>
+  <HDG_Reliability_LooseFit>{0} loose on {1}</HDG_Reliability_LooseFit>
+  <HDG_Reliability_PartQuality>Part quality</HDG_Reliability_PartQuality>
+  <HDG_Reliability_ShortStroke>Short-stroking (too little gas)</HDG_Reliability_ShortStroke>
+  <HDG_Reliability_OverGas>Carrier battering (too much gas)</HDG_Reliability_OverGas>
+
+  <HDG_Tooltip_Parents>Held by:</HDG_Tooltip_Parents>
+  <HDG_Tooltip_Positions>(sets position)</HDG_Tooltip_Positions>
+  <HDG_Tooltip_Loose>(loose fit, -{0} reliability)</HDG_Tooltip_Loose>
+  <HDG_Inspect_CannotFire>Experimental assembly: missing required parts.</HDG_Inspect_CannotFire>
+  <HDG_Inspect_Reliability>Experimental assembly: about one stoppage every {0} rounds.</HDG_Inspect_Reliability>
+</LanguageData>

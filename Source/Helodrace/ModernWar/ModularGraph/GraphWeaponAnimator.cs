@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using Vector2 = System.Numerics.Vector2;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    public enum GraphStoppage
+    {
+        None,
+        /// <summary>The carrier did not travel far enough to strip the next round.</summary>
+        FailureToFeed,
+        /// <summary>The rifle has no gas system; it is worked by hand.</summary>
+        ManualCycle,
+        Empty,
+    }
+
+    /// <summary>
+    /// Real-time pose of the moving parts in the modding window: trigger pull, hammer fall,
+    /// carrier travel, ejected casings and muzzle flash. Times use real seconds so the window
+    /// animates while the game is paused.
+    /// </summary>
+    public sealed class GraphWeaponAnimator
+    {
+        public sealed class Casing
+        {
+            public double start;
+            public Vector2 origin;
+            public float spin;
+        }
+
+        private const double ChargeSeconds = 0.9;
+        private readonly Random random = new Random();
+        private readonly List<double> cycleStarts = new List<double>();
+        private double cycleSeconds = 0.3;
+        private double triggerReleaseAt = double.NegativeInfinity;
+        private double triggerPressAt = double.NegativeInfinity;
+        private double chargeStart = double.NegativeInfinity;
+        private double flashAt = double.NegativeInfinity;
+        private bool hammerDown;
+        private double hammerChangedAt = double.NegativeInfinity;
+        private float stuckTravel;
+        public readonly List<Casing> casings = new List<Casing>();
+
+        public GraphStoppage Stoppage { get; private set; }
+        public int RoundsLoaded { get; set; } = -1;
+        public int ShotsFired { get; private set; }
+        public float SlowMotion { get; set; } = 4f;
+
+        public bool Busy(double now)
+            => now < triggerReleaseAt || now < chargeStart + ChargeSeconds * SlowMotion / 4f
+               || (cycleStarts.Count > 0 && now < cycleStarts[cycleStarts.Count - 1] + cycleSeconds);
+
+        /// <summary>Pulls the trigger for one burst (automatic triggers fire <paramref name="autoRounds"/>).</summary>
+        public void Fire(double now, GraphWeaponPerformance stats, Vector2 ejectionPort, int autoRounds = 6)
+        {
+            if (Busy(now)) return;
+            triggerPressAt = now;
+            if (!stats.CanFire || Stoppage == GraphStoppage.FailureToFeed || hammerDown)
+            {
+                // Dead trigger: it moves, nothing else does.
+                triggerReleaseAt = now + 0.25 * SlowMotion / 4f;
+                return;
+            }
+            if (RoundsLoaded == 0)
+            {
+                Stoppage = GraphStoppage.Empty;
+                triggerReleaseAt = now + 0.25 * SlowMotion / 4f;
+                return;
+            }
+            float rpm = stats.HasGas ? Mathf.Max(200f, stats.RoundsPerMinute) : 600f;
+            cycleSeconds = 60.0 / rpm * SlowMotion;
+            int rounds = !stats.HasGas ? 1 : stats.Burst <= 0 ? autoRounds : stats.Burst;
+            if (RoundsLoaded > 0) rounds = Math.Min(rounds, RoundsLoaded);
+            cycleStarts.Clear();
+            ejected.Clear();
+            stuckCycle = -1;
+            for (int i = 0; i < rounds; i++)
+            {
+                double start = now + 0.06 * SlowMotion / 4f + i * cycleSeconds;
+                cycleStarts.Add(start);
+                if (!stats.HasGas) break;
+                if (random.NextDouble() > stats.CycleChance)
+                {
+                    // This cycle short-strokes: the carrier stops partway and the next round is not fed.
+                    stuckCycle = i;
+                    stuckTravel = 0.35f + (float)random.NextDouble() * 0.3f;
+                    break;
+                }
+            }
+            this.ejectionPort = ejectionPort;
+            hasGas = stats.HasGas;
+            triggerReleaseAt = cycleStarts[cycleStarts.Count - 1] + cycleSeconds * 0.55;
+            Stoppage = GraphStoppage.None;
+        }
+
+        private int stuckCycle = -1;
+        private Vector2 ejectionPort;
+        private bool hasGas = true;
+        private readonly HashSet<double> ejected = new HashSet<double>();
+
+        /// <summary>Pulls the charging handle: clears a stoppage and cocks the hammer.</summary>
+        public void Charge(double now, Vector2 ejectionPort)
+        {
+            if (Busy(now)) return;
+            chargeStart = now;
+            this.ejectionPort = ejectionPort;
+            if (Stoppage == GraphStoppage.FailureToFeed || (!hasGas && hammerDown))
+                casings.Add(new Casing { start = now + 0.3 * SlowMotion / 4f, origin = ejectionPort, spin = RandomSpin() });
+            Stoppage = GraphStoppage.None;
+            hammerDown = false;
+            hammerChangedAt = now;
+            cycleStarts.Clear();
+            stuckCycle = -1;
+        }
+
+        /// <summary>Advances casings and stoppage state; call once per frame.</summary>
+        public void Update(double now)
+        {
+            for (int i = 0; i < cycleStarts.Count; i++)
+            {
+                double start = cycleStarts[i];
+                bool stuck = i == stuckCycle;
+                if (now >= start && !ejected.Contains(start))
+                {
+                    ejected.Add(start);
+                    ShotsFired++;
+                    if (RoundsLoaded > 0) RoundsLoaded--;
+                    flashAt = start;
+                }
+                double ejectAt = start + cycleSeconds * 0.3;
+                if (hasGas && !stuck && now >= ejectAt && !ejected.Contains(-ejectAt))
+                {
+                    ejected.Add(-ejectAt);
+                    casings.Add(new Casing { start = ejectAt, origin = ejectionPort, spin = RandomSpin() });
+                }
+                if (stuck && now >= start + cycleSeconds * 0.5) Stoppage = GraphStoppage.FailureToFeed;
+            }
+            if (!hasGas && cycleStarts.Count > 0 && now >= cycleStarts[0])
+            {
+                hammerDown = true;
+                Stoppage = GraphStoppage.ManualCycle;
+            }
+            if (cycleStarts.Count > 0 && now > cycleStarts[cycleStarts.Count - 1] + cycleSeconds * 2)
+            {
+                cycleStarts.Clear();
+                ejected.Clear();
+            }
+            casings.RemoveAll(casing => now - casing.start > CasingSeconds);
+        }
+
+        public float CasingSeconds => 0.9f * SlowMotion / 4f;
+
+        private float RandomSpin() => (float)(random.NextDouble() * 2.0 - 1.0) * 900f;
+
+        /// <summary>Trigger rotation in degrees.</summary>
+        public float TriggerAngle(double now)
+        {
+            float press = Ramp(now, triggerPressAt, 0.05 * SlowMotion / 4f);
+            float release = Ramp(now, triggerReleaseAt, 0.06 * SlowMotion / 4f);
+            return 14f * press * (1f - release);
+        }
+
+        /// <summary>Hammer rotation in degrees: 0 cocked, 38 fallen on the firing pin.</summary>
+        public float HammerAngle(double now)
+        {
+            const float fallen = 38f;
+            if (hammerDown) return fallen * Ramp(now, cycleStarts.Count > 0 ? cycleStarts[0] : hammerChangedAt, 0.02 * SlowMotion);
+            if (now < chargeStart + ChargeSeconds * SlowMotion / 4f)
+                return 0f;
+            for (int i = cycleStarts.Count - 1; i >= 0; i--)
+            {
+                double t = (now - cycleStarts[i]) / cycleSeconds;
+                if (t < 0) continue;
+                float fall = Ramp01((float)(t / 0.06));
+                bool stuck = i == stuckCycle;
+                float cock = stuck ? Ramp01((float)((t - 0.15) / 0.2)) * Mathf.Min(1f, stuckTravel * 2.2f)
+                    : Ramp01((float)((t - 0.18) / 0.22));
+                return fallen * fall * (1f - cock);
+            }
+            return 0f;
+        }
+
+        /// <summary>Carrier travel from battery: 0 forward, 1 fully back.</summary>
+        public float CarrierTravel(double now)
+        {
+            double chargeLength = ChargeSeconds * SlowMotion / 4f;
+            if (now < chargeStart + chargeLength)
+            {
+                float t = (float)((now - chargeStart) / chargeLength);
+                if (t < 0.55f) return Smooth(t / 0.55f);
+                if (t < 0.7f) return 1f;
+                return 1f - Smooth((t - 0.7f) / 0.3f);
+            }
+            if (Stoppage == GraphStoppage.FailureToFeed) return stuckTravel;
+            for (int i = cycleStarts.Count - 1; i >= 0; i--)
+            {
+                double t = (now - cycleStarts[i]) / cycleSeconds;
+                if (t < 0 || t > 1) continue;
+                if (!hasGas) return 0f;
+                bool stuck = i == stuckCycle;
+                float back = Smooth((float)((t - 0.06) / 0.34));
+                if (stuck) return back * stuckTravel;
+                return back * (1f - Smooth((float)((t - 0.5) / 0.4)));
+            }
+            return 0f;
+        }
+
+        /// <summary>Muzzle flash strength, 0 when not firing.</summary>
+        public float Flash(double now)
+        {
+            double t = (now - flashAt) / (0.05 * SlowMotion / 4f);
+            return t < 0 || t > 1 ? 0f : 1f - (float)t;
+        }
+
+        private static float Ramp(double now, double start, double length)
+            => length <= 0 ? (now >= start ? 1f : 0f) : Ramp01((float)((now - start) / length));
+
+        private static float Ramp01(float t) => Mathf.Clamp01(t);
+
+        private static float Smooth(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+    }
+}

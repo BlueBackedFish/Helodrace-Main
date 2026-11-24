@@ -1,0 +1,85 @@
+# 실험적 그래프 모딩 (AR-15 리텍)
+
+- 작성일: 2026-11-24
+- 상태: 1차 구현. 개발 모드 아이템 생성으로 꺼내는 별도 실험 총기에서만 동작한다.
+- 기존 트리 모딩(`CompModularWeaponNode`, `Dialog_ModularWeapon`)과 기존 `Textures/Weapons/Modular` 텍스처는 바꾸지 않았다.
+
+## 범위
+
+| 요청 | 이번 반영 | 남은 일 |
+|---|---|---|
+| AR-15 리텍 (M4A1, M16A1, M16A2, M16A3) | `ar15.svg` 그룹에서 파츠 53개 레이어를 잘라 냈고, 네 총기를 새 Def로 만들었다. M16A3는 M16A2 외형에 자동 방아쇠 뭉치를 쓴다. | M16A4, MK18 Mod1: SVG에 그룹이 없거나(`mk18(inprogress)`) 미완성이라 제외했다. |
+| 외곽선을 게임에서 직접 그리기 | 모딩 창은 `_Outline` 파일 없이 각 레이어의 알파를 8방향으로 밀어 검게 그린 뒤 본체를 덮는다. 모든 외곽선이 모든 본체보다 아래에 있어 완성 총기의 바깥 윤곽만 보인다. | 맵·장착 상태 렌더링은 아직 외곽선 없는 합성 이미지(`HDG_AR15_<총기>_Assembled`) 한 장이다. |
+| 2부모 그래프 구조 | 파츠는 부모 연결(`parents`)을 여러 개 가질 수 있고 모두 연결돼야 장착된다. 기본 조립에서 노리쇠 운반체 뭉치(상부 총몸 + 버퍼 튜브), 가스 튜브(총열 가스 구멍 + 상부 총몸), 총열덮개(델타 링 + 앞 캡)가 부모 둘을 가진다. | M14 EBR 상부 레일(핸드가드 + 가늠자 포트) 같은 다른 계열은 이 구조로 추가하면 된다. |
+| 특수 상황 신뢰성 검토 | 아래 '신뢰성 모델'로 구현하고 창에 표시한다. | 실제 전투(격발 불량·연사속도)에는 아직 반영하지 않는다. |
+| 모딩 화면 애니메이션, 격발·작동 애니메이션 | 장착 시 부모 반대쪽에서 미끄러져 들어오고, 제거 시 빠져나가며 사라진다. 격발 버튼은 방아쇠 회전, 공이치기 낙하·재장전, 노리쇠 후퇴·전진, 탄피 배출, 총구 화염을 재생한다. 장전 손잡이 버튼은 노리쇠를 손으로 당기고 놓는다. 느리게 보기와 파츠 연결선 표시를 켤 수 있다. | 소리, 탄창 교체 동작, 장전 손잡이 별도 레이어. |
+
+## 에셋 파이프라인
+
+원본: `Documents/GitHub/.texture/모듈무기/ar15/ar15.svg` (저장소 밖). 총기별 최상위 그룹(`m4a1`, `m16a1`, `m16a2`) 아래에 파츠별 그룹이 조립 위치로 놓여 있다. 모든 변형은 페이지 밖의 같은 위치에 겹쳐 있어 `AREA` 고정 영역(문서 px `-1350:800:-110:1160`)으로 내보낸다.
+
+1. `ArtSource/AR15Vector/extract_parts.py <svg>`: 그룹마다 해당 그룹만 남긴 SVG를 Inkscape로 2px/단위(2480×720 캔버스) 렌더 → 알파 경계로 잘라 `Textures/Weapons/ModularGraph/AR15/`에 저장 → 잘린 위치를 `manifest.json`에 기록한다. 방아쇠 뭉치의 `hammer`, `trigger m16`과 `handguard/barrel cap`의 두 캡은 따로 내보낸다. 다른 변형에서 같은 그림이 위치만 옮겨진 그룹(`SKIP`)은 내보내지 않고 게임에서 부모 소켓을 따라 옮긴다. 아이템 이미지 세 장도 함께 만든다.
+2. `build_defs.py`: 파츠 표(슬롯, 레이어, 소켓, 부모 연결, 수치)와 manifest로 `Defs/ModernWar/ModularGraph/GraphParts_AR15.xml`을 생성한다. XML을 직접 고치지 않는다.
+3. `verify_graph.py <출력 폴더>`: C# 해석기와 같은 규칙으로 기본 조립과 모든 1슬롯 교체를 판정하고, 게임과 같은 8방향 외곽선으로 검수 이미지를 만든다.
+
+좌표는 모두 2480×720 원본 캔버스 픽셀이다. 레이어 그리기 순서는 SVG의 M4A1 그룹 순서를 따른다.
+
+## 그래프 모델
+
+- `GraphWeaponPartDef`: `slot`(슬롯당 1개), `layers`(텍스처·위치·순서·`motion`·`pivot`), `sockets`(자식에게 주는 연결점: `type`, `point`, `capacity`), `parents`(필요한 연결).
+- `GraphPartLink`: `type`이 맞는 소켓이 있어야 한다. `looseTypes`는 끼울 수는 있지만 설계와 다른 소켓이며 `loosePenalty`만큼 신뢰성이 준다. `positions=true`인 연결 하나가 위치를 정한다: `이동량 = 부모 소켓의 현재 위치 - anchor`. 나머지 연결은 구조적 지지만 한다.
+- `GraphWeaponAssembly.Solve`: 부모가 없는 파츠부터, 모든 연결이 이미 지지된 파츠의 빈 소켓을 찾을 때까지 반복한다. 한쪽 부모만 있는 파츠, 소켓이 찬 파츠, 순환은 지지되지 않는다.
+- 교체(`Install`)는 같은 슬롯 파츠를 빼고 새 파츠를 같은 순서에 넣은 뒤 다시 푼다. 부모를 잃은 파츠는 함께 빠진다(예: 버퍼 튜브 제거 → 개머리판과 노리쇠 운반체 뭉치가 빠짐). 창은 후보마다 장착 가능/헐거움/함께 빠지는 파츠 수/필요한 연결을 미리 보여 준다.
+- 위치 이동 예: 20인치 총열은 가스 블록 소켓이 +327px, 총구 소켓이 +349px 앞에 있어 같은 가늠쇠 가스 블록과 A2 소염기를 앞으로 옮긴다.
+
+| 소켓 쌍 | 의미 |
+|---|---|
+| `ar15_barrel_m4ramp` / `ar15_barrel_rifle` | 상부 총몸의 총열 결합부. 14.5인치 총열은 M4 급탄 경사로가 필요하고 소총형 상부에는 헐겁게(-4%) 맞는다. 20인치 총열은 반대로 -1%. |
+| `ar15_gas_port_carbine` / `_rifle` | 총열의 가스 구멍 길이. 가스 튜브 길이가 맞아야 한다. |
+| `ar15_hg_cap_carbine` / `_rifle` | 총열덮개 앞 캡 위치. 총열덮개 길이가 맞아야 한다. |
+| `ar15_stock_carbine` / `_rifle` | 버퍼 튜브 종류에 맞는 개머리판. |
+
+## 신뢰성 모델 (검토 결과)
+
+창에 표시하는 실험 모델이다. 한 번의 작동이 끝까지 이뤄질 확률을 곱으로 구한다.
+
+`작동 성공률 = 총기 기본값(0.998) × 헐거운 결합 계수들 × 파츠 품질 × 가스 균형 계수`
+
+- **가스 균형** = 총열 `gasDrive` × 가스 조절(50~160%) ÷ 버퍼 튜브 `bufferMass`. 카빈 총열 1.15, 소총 총열 1.0, 카빈 버퍼 0.92, 소총 버퍼 1.0이라 공장 M4A1은 1.25, M16은 1.00이다.
+  - 0.9 미만(후퇴 부족): `1 - min(0.95, 0.35·((0.9-b)/0.25)²)`. 60% 조절의 M16A2는 약 2발마다 급탄 불량이 난다.
+  - 1.3 초과(가스 과다): `1 - min(0.6, 0.04·((b-1.3)/0.3)²)`. 연사속도도 함께 오른다.
+  - 연사속도 = 총기 RPM × √(현재 균형 / 공장 균형), 0.6~1.4배.
+- **헐거운 결합**: 설계와 다른 소켓에 끼운 연결마다 `1 - loosePenalty`. 현재 예는 급탄 경사로가 다른 총열과 상부 총몸 조합이다.
+- **필수 파츠**(하부·상부 총몸, 방아쇠 뭉치, 노리쇠 운반체 뭉치, 총열)가 없으면 격발할 수 없다. 가스 튜브나 가스 블록이 없으면 한 발마다 장전 손잡이를 당기는 수동 연발총이 된다.
+- 창의 격발 시험은 매 작동마다 이 확률로 굴려, 실패하면 노리쇠가 중간에 멈추고 '급탄 불량'을 띄운다. 장전 손잡이로 해소하면 끼인 탄피가 나온다.
+
+검토 의견:
+
+1. 가스 균형 하나로 극단적 가스 조절과 총열·버퍼 조합을 함께 설명할 수 있어 첫 모델로 충분하다. 실제 전투에 연결할 때는 기존 `ModularWeaponMalfunctions`의 고장 처리 경로를 공유하는 쪽이 적합하다. 이번 작업에서는 기존 코드를 건드리지 않기 위해 연결하지 않았다.
+2. 가스 과다는 실제로 즉시 고장보다 마모·부품 파손으로 나타난다. 다음 단계에서 발사 수 누적 마모(노리쇠 돌기, 추출기 스프링)를 추가하면 과다 쪽 계수를 낮출 수 있다.
+3. 헐거운 결합은 지금 총열 결합부 하나뿐이다. 다른 후보: 카빈 버퍼에 소총 길이 가스(후퇴 부족), 저상형 가스 블록과 일체형 가늠쇠 혼용, 탄창 계열 차이.
+4. 수치(0.998, 계수, 구간)는 시험값이다. 밸런스 확정 전에 기존 `ModularWeapon_Balance.md` 기준과 대조해야 한다.
+
+## 코드와 데이터 위치
+
+| 위치 | 내용 |
+|---|---|
+| `Source/Helodrace/ModernWar/ModularGraph/GraphWeaponDefs.cs` | 파츠·총기 Def, 소켓·연결·레이어 |
+| `GraphWeaponAssembly.cs` | 그래프 해석, 교체·제거와 연쇄 제거 |
+| `GraphWeaponPerformance.cs` | 가스·신뢰성 계산 |
+| `GraphWeaponAnimator.cs` | 실시간 격발·장전·탄피·화염 상태 |
+| `Dialog_GraphModularWeapon.cs` | 모딩 창, 외곽선 그리기, 장착 애니메이션 |
+| `CompGraphModularWeapon.cs` | 총기별 파츠 목록·가스 조절 저장, 명령 버튼 |
+| `Defs/ModernWar/ModularGraph/` | 생성된 파츠 Def, 총기 4종과 기본 조립 |
+| `Source/Tests/ModularGraph/` | 실제 1.7 게임 검사(Def·텍스처·그래프·가스·번역·창 스크린샷·저장/불러오기) |
+
+모든 계산은 `System.Numerics`·`Waylith.Math`·`Waylith.Time`을 쓴다. Unity/Verse 타입은 `Window` override, `Widgets`·`GUI` 호출, `ContentFinder<Texture2D>`, `UI.RotateAroundPivot`, `Event.current`의 게임 계약 경계에서만 `ToGame()/ToNative()`로 변환한다. 클릭 판정은 기존 `ModularWeaponTextureData` 알파 캐시를 읽기만 한다.
+
+## 검증
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/ModularGraph/Start-Checks.ps1 -RuntimeRoot .codex-staging/modulargraph-<날짜>
+powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot .codex-staging/modulargraph-<날짜> -TimeoutSeconds 300
+```
+
+결과는 `<RuntimeRoot>/Evidence/checks.txt`와 창 스크린샷 3장(`window-factory`, `window-firing`, `window-swapped`)이다.

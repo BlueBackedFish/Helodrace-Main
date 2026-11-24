@@ -1,0 +1,564 @@
+{
+ "source": "ar15.svg",
+ "pixelsPerUnit": 2.0,
+ "area": [
+  -1350.0,
+  800.0,
+  -110.0,
+  1160.0
+ ],
+ "canvasWidth": 2480,
+ "canvasHeight": 720,
+ "parts": [
+  {
+   "variant": "M4A1",
+   "label": "m4a1upper back",
+   "svgId": "g750",
+   "texture": "HDG_AR15_M4A1_M4a1upperBack",
+   "x": 911,
+   "y": 174,
+   "width": 232,
+   "height": 98
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4 carbine gas tube",
+   "svgId": "g968",
+   "texture": "HDG_AR15_M4A1_M4CarbineGasTube",
+   "x": 1049,
+   "y": 151,
+   "width": 603,
+   "height": 20
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4a1 trigger set",
+   "svgId": "g1552",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSet",
+   "x": 793,
+   "y": 257,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4a1 trigger set trigger m16",
+   "svgId": "g1548",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSetTriggerM16",
+   "x": 784,
+   "y": 292,
+   "width": 119,
+   "height": 89
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4a1 trigger set hammer",
+   "svgId": "g1551",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSetHammer",
+   "x": 870,
+   "y": 183,
+   "width": 64,
+   "height": 118
+  },
+  {
+   "variant": "M4A1",
+   "label": "bolt",
+   "svgId": "g989",
+   "texture": "HDG_AR15_M4A1_Bolt",
+   "x": 507,
+   "y": 147,
+   "width": 642,
+   "height": 89
+  },
+  {
+   "variant": "M4A1",
+   "label": "stanag30",
+   "svgId": "g1078",
+   "texture": "HDG_AR15_M4A1_Stanag30",
+   "x": 953,
+   "y": 215,
+   "width": 211,
+   "height": 479
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4a1under",
+   "svgId": "g658",
+   "texture": "HDG_AR15_M4A1_M4a1under",
+   "x": 664,
+   "y": 162,
+   "width": 479,
+   "height": 240
+  },
+  {
+   "variant": "M4A1",
+   "label": "colt a2 pistol grip",
+   "svgId": "g1060",
+   "texture": "HDG_AR15_M4A1_ColtA2PistolGrip",
+   "x": 600,
+   "y": 322,
+   "width": 212,
+   "height": 239
+  },
+  {
+   "variant": "M4A1",
+   "label": "colt stock tube",
+   "svgId": "g697",
+   "texture": "HDG_AR15_M4A1_ColtStockTube",
+   "x": 227,
+   "y": 162,
+   "width": 438,
+   "height": 96
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4ss",
+   "svgId": "g672",
+   "texture": "HDG_AR15_M4A1_M4ss",
+   "x": 216,
+   "y": 155,
+   "width": 414,
+   "height": 316
+  },
+  {
+   "variant": "M4A1",
+   "label": "ar15 m4 14.5\" barrel",
+   "svgId": "g965",
+   "texture": "HDG_AR15_M4A1_Ar15M414_5Barrel",
+   "x": 1111,
+   "y": 167,
+   "width": 917,
+   "height": 75
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4 bolt carrier",
+   "svgId": "g1081",
+   "texture": "HDG_AR15_M4A1_M4BoltCarrier",
+   "x": 714,
+   "y": 143,
+   "width": 386,
+   "height": 38
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4a1upper",
+   "svgId": "g698",
+   "texture": "HDG_AR15_M4A1_M4a1upper",
+   "x": 669,
+   "y": 130,
+   "width": 501,
+   "height": 140
+  },
+  {
+   "variant": "M4A1",
+   "label": "carring handle",
+   "svgId": "g756",
+   "texture": "HDG_AR15_M4A1_CarringHandle",
+   "x": 721,
+   "y": 33,
+   "width": 423,
+   "height": 109
+  },
+  {
+   "variant": "M4A1",
+   "label": "colt m4 handguard upper",
+   "svgId": "g957",
+   "texture": "HDG_AR15_M4A1_ColtM4HandguardUpper",
+   "x": 1182,
+   "y": 124,
+   "width": 410,
+   "height": 81
+  },
+  {
+   "variant": "M4A1",
+   "label": "colt m4 handguard under",
+   "svgId": "g985",
+   "texture": "HDG_AR15_M4A1_ColtM4HandguardUnder",
+   "x": 1182,
+   "y": 204,
+   "width": 410,
+   "height": 81
+  },
+  {
+   "variant": "M4A1",
+   "label": "USGI A2 flash hider",
+   "svgId": "g1490",
+   "texture": "HDG_AR15_M4A1_USGIA2FlashHider",
+   "x": 1988,
+   "y": 179,
+   "width": 109,
+   "height": 54
+  },
+  {
+   "variant": "M4A1",
+   "label": "handguard/barrel cap barrel cap",
+   "svgId": "g529",
+   "texture": "HDG_AR15_M4A1_HandguardBarrelCapBarrelCap",
+   "x": 1150,
+   "y": 142,
+   "width": 44,
+   "height": 127
+  },
+  {
+   "variant": "M4A1",
+   "label": "handguard/barrel cap handguard cap",
+   "svgId": "g528",
+   "texture": "HDG_AR15_M4A1_HandguardBarrelCapHandguardCap",
+   "x": 1579,
+   "y": 155,
+   "width": 17,
+   "height": 102
+  },
+  {
+   "variant": "M4A1",
+   "label": "m4a1 FSB",
+   "svgId": "g1068",
+   "texture": "HDG_AR15_M4A1_M4a1FSB",
+   "x": 1594,
+   "y": 44,
+   "width": 129,
+   "height": 217
+  },
+  {
+   "variant": "M16A1",
+   "label": "m16a1upper back",
+   "svgId": "g1296",
+   "texture": "HDG_AR15_M16A1_M16a1upperBack",
+   "x": 911,
+   "y": 174,
+   "width": 232,
+   "height": 98
+  },
+  {
+   "variant": "M16A1",
+   "label": "m4 rifle gas tube",
+   "svgId": "g1298",
+   "texture": "HDG_AR15_M16A1_M4RifleGasTube",
+   "x": 1070,
+   "y": 151,
+   "width": 907,
+   "height": 20
+  },
+  {
+   "variant": "M16A1",
+   "label": "m4a1 trigger set",
+   "svgId": "g1350",
+   "texture": "HDG_AR15_M16A1_M4a1TriggerSet",
+   "x": 793,
+   "y": 257,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "variant": "M16A1",
+   "label": "m4a1 trigger set trigger m16",
+   "svgId": "g1537",
+   "texture": "HDG_AR15_M16A1_M4a1TriggerSetTriggerM16",
+   "x": 784,
+   "y": 292,
+   "width": 119,
+   "height": 89
+  },
+  {
+   "variant": "M16A1",
+   "label": "m4a1 trigger set hammer",
+   "svgId": "g1541",
+   "texture": "HDG_AR15_M16A1_M4a1TriggerSetHammer",
+   "x": 870,
+   "y": 183,
+   "width": 64,
+   "height": 118
+  },
+  {
+   "variant": "M16A1",
+   "label": "bolt",
+   "svgId": "g1349",
+   "texture": "HDG_AR15_M16A1_Bolt",
+   "x": 507,
+   "y": 147,
+   "width": 642,
+   "height": 89
+  },
+  {
+   "variant": "M16A1",
+   "label": "stanag20",
+   "svgId": "g1355",
+   "texture": "HDG_AR15_M16A1_Stanag20",
+   "x": 953,
+   "y": 215,
+   "width": 156,
+   "height": 299
+  },
+  {
+   "variant": "M16A1",
+   "label": "colt stock tube",
+   "svgId": "g1380",
+   "texture": "HDG_AR15_M16A1_ColtStockTube",
+   "x": 82,
+   "y": 162,
+   "width": 609,
+   "height": 85
+  },
+  {
+   "variant": "M16A1",
+   "label": "m16 stock",
+   "svgId": "g1390",
+   "texture": "HDG_AR15_M16A1_M16Stock",
+   "x": 55,
+   "y": 163,
+   "width": 617,
+   "height": 300
+  },
+  {
+   "variant": "M16A1",
+   "label": "m16a1under",
+   "svgId": "g1370",
+   "texture": "HDG_AR15_M16A1_M16a1under",
+   "x": 660,
+   "y": 162,
+   "width": 483,
+   "height": 240
+  },
+  {
+   "variant": "M16A1",
+   "label": "colt a1 pistol grip",
+   "svgId": "g1376",
+   "texture": "HDG_AR15_M16A1_ColtA1PistolGrip",
+   "x": 600,
+   "y": 322,
+   "width": 212,
+   "height": 239
+  },
+  {
+   "variant": "M16A1",
+   "label": "ar15 m16a1 20\" pencil barrel",
+   "svgId": "g1398",
+   "texture": "HDG_AR15_M16A1_Ar15M16a120PencilBarrel",
+   "x": 1104,
+   "y": 167,
+   "width": 1273,
+   "height": 75
+  },
+  {
+   "variant": "M16A1",
+   "label": "m4 bolt carrier",
+   "svgId": "g1399",
+   "texture": "HDG_AR15_M16A1_M4BoltCarrier",
+   "x": 711,
+   "y": 143,
+   "width": 389,
+   "height": 38
+  },
+  {
+   "variant": "M16A1",
+   "label": "m16a1upper",
+   "svgId": "g1444",
+   "texture": "HDG_AR15_M16A1_M16a1upper",
+   "x": 673,
+   "y": 31,
+   "width": 497,
+   "height": 239
+  },
+  {
+   "variant": "M16A1",
+   "label": "colt m16a1 handguard",
+   "svgId": "g1487",
+   "texture": "HDG_AR15_M16A1_ColtM16a1Handguard",
+   "x": 1183,
+   "y": 128,
+   "width": 738,
+   "height": 165
+  },
+  {
+   "variant": "M16A1",
+   "label": "USGI A1 flash hider",
+   "svgId": "g1048",
+   "texture": "HDG_AR15_M16A1_USGIA1FlashHider",
+   "x": 2337,
+   "y": 179,
+   "width": 109,
+   "height": 54
+  },
+  {
+   "variant": "M16A1",
+   "label": "handguard/barrel cap",
+   "svgId": "g1494",
+   "texture": "HDG_AR15_M16A1_HandguardBarrelCap",
+   "x": 1151,
+   "y": 146,
+   "width": 41,
+   "height": 117
+  },
+  {
+   "variant": "M16A1",
+   "label": "handguard/barrel cap handguard cap",
+   "svgId": "g530",
+   "texture": "HDG_AR15_M16A1_HandguardBarrelCapHandguardCap",
+   "x": 1906,
+   "y": 146,
+   "width": 16,
+   "height": 105
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16a2upper back",
+   "svgId": "g3",
+   "texture": "HDG_AR15_M4A1_M4a1upperBack",
+   "x": 911,
+   "y": 174,
+   "width": 232,
+   "height": 98
+  },
+  {
+   "variant": "M16A2",
+   "label": "m4 rifle gas tube",
+   "svgId": "g5",
+   "texture": "HDG_AR15_M16A1_M4RifleGasTube",
+   "x": 1070,
+   "y": 151,
+   "width": 907,
+   "height": 20
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16a2 trigger set",
+   "svgId": "g12",
+   "texture": "HDG_AR15_M16A2_M16a2TriggerSet",
+   "x": 793,
+   "y": 253,
+   "width": 104,
+   "height": 54
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16a2 trigger set trigger m16",
+   "svgId": "g8",
+   "texture": "HDG_AR15_M16A2_M16a2TriggerSetTriggerM16",
+   "x": 784,
+   "y": 292,
+   "width": 119,
+   "height": 89
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16a2 trigger set hammer",
+   "svgId": "g11",
+   "texture": "HDG_AR15_M16A2_M16a2TriggerSetHammer",
+   "x": 870,
+   "y": 183,
+   "width": 64,
+   "height": 118
+  },
+  {
+   "variant": "M16A2",
+   "label": "bolt",
+   "svgId": "g61",
+   "texture": "HDG_AR15_M16A2_Bolt",
+   "x": 507,
+   "y": 147,
+   "width": 642,
+   "height": 89
+  },
+  {
+   "variant": "M16A2",
+   "label": "colt stock tube",
+   "svgId": "g68",
+   "texture": "HDG_AR15_M16A1_ColtStockTube",
+   "x": 82,
+   "y": 162,
+   "width": 609,
+   "height": 85
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16 stock",
+   "svgId": "g70",
+   "texture": "HDG_AR15_M16A2_M16Stock",
+   "x": 14,
+   "y": 163,
+   "width": 658,
+   "height": 302
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16a2under",
+   "svgId": "g86",
+   "texture": "HDG_AR15_M16A2_M16a2under",
+   "x": 660,
+   "y": 162,
+   "width": 483,
+   "height": 240
+  },
+  {
+   "variant": "M16A2",
+   "label": "ar15 m16a2 20\" barrel",
+   "svgId": "g95",
+   "texture": "HDG_AR15_M16A2_Ar15M16a220Barrel",
+   "x": 1104,
+   "y": 167,
+   "width": 1273,
+   "height": 75
+  },
+  {
+   "variant": "M16A2",
+   "label": "m4 bolt carrier",
+   "svgId": "g96",
+   "texture": "HDG_AR15_M16A2_M4BoltCarrier",
+   "x": 711,
+   "y": 143,
+   "width": 389,
+   "height": 38
+  },
+  {
+   "variant": "M16A2",
+   "label": "m16a2upper",
+   "svgId": "g133",
+   "texture": "HDG_AR15_M16A2_M16a2upper",
+   "x": 673,
+   "y": 33,
+   "width": 497,
+   "height": 237
+  },
+  {
+   "variant": "M16A2",
+   "label": "colt m16a2 handguard upper",
+   "svgId": "g200",
+   "texture": "HDG_AR15_M16A2_ColtM16a2HandguardUpper",
+   "x": 1182,
+   "y": 132,
+   "width": 740,
+   "height": 75
+  },
+  {
+   "variant": "M16A2",
+   "label": "colt m16a2 handguard under",
+   "svgId": "g281",
+   "texture": "HDG_AR15_M16A2_ColtM16a2HandguardUnder",
+   "x": 1182,
+   "y": 206,
+   "width": 740,
+   "height": 75
+  },
+  {
+   "variant": "M16A2",
+   "label": "handguard/barrel cap barrel cap",
+   "svgId": "g531",
+   "texture": "HDG_AR15_M4A1_HandguardBarrelCapBarrelCap",
+   "x": 1150,
+   "y": 142,
+   "width": 44,
+   "height": 127
+  },
+  {
+   "variant": "M16A2",
+   "label": "handguard/barrel cap handguard cap",
+   "svgId": "g532",
+   "texture": "HDG_AR15_M16A2_HandguardBarrelCapHandguardCap",
+   "x": 1909,
+   "y": 149,
+   "width": 17,
+   "height": 114
+  }
+ ]
+}

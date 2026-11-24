@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using Verse;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    public enum GraphGasState
+    {
+        None,
+        ShortStroke,
+        Nominal,
+        OverGassed,
+    }
+
+    public sealed class GraphReliabilityFactor
+    {
+        public string label;
+        public float multiplier;
+    }
+
+    /// <summary>
+    /// Experimental cycling model for the part graph. Gas drive at the port (barrel and gas
+    /// setting) is balanced against the recoiling mass (buffer); too little short-strokes the
+    /// carrier, too much batters it. Loose fits and part quality multiply the chance that a
+    /// cycle completes. Results are shown in the modding window only.
+    /// </summary>
+    public sealed class GraphWeaponPerformance
+    {
+        public const float MinGasSetting = 0.5f, MaxGasSetting = 1.6f;
+        public const float NominalLow = 0.9f, NominalHigh = 1.3f;
+
+        public readonly List<string> missingSlots = new List<string>();
+        public readonly List<GraphReliabilityFactor> factors = new List<GraphReliabilityFactor>();
+        public bool HasGas { get; private set; }
+        public float GasBalance { get; private set; }
+        public GraphGasState GasState { get; private set; }
+        public float RoundsPerMinute { get; private set; }
+        public float CycleChance { get; private set; } = 1f;
+        public float MassKg { get; private set; }
+        public int Burst { get; private set; } = 1;
+        public int Capacity { get; private set; }
+        public bool CanFire => missingSlots.Count == 0;
+
+        /// <summary>Average rounds between stoppages.</summary>
+        public float RoundsPerStoppage => CycleChance >= 1f ? float.PositiveInfinity : 1f / (1f - CycleChance);
+
+        public static GraphWeaponPerformance Evaluate(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, float gasSetting)
+        {
+            var result = new GraphWeaponPerformance();
+            foreach (GraphWeaponPartDef required in frame.defaultParts)
+                if (required.required && assembly.InSlot(required.slot) == null && !result.missingSlots.Contains(required.slot))
+                    result.missingSlots.Add(required.slot);
+
+            float drive = 0f, buffer = 0f, quality = 1f;
+            foreach (GraphPartNode node in assembly.Supported)
+            {
+                GraphWeaponPartDef part = node.def;
+                result.MassKg += part.massKg;
+                if (part.gasDrive > 0f) drive = part.gasDrive;
+                if (part.bufferMass > 0f) buffer = part.bufferMass;
+                if (part.gasSystem) result.HasGas = true;
+                if (part.slot == "trigger_group") result.Burst = part.burst;
+                if (part.capacity > 0) result.Capacity = part.capacity;
+                quality *= part.reliability;
+                foreach (GraphLinkState link in node.links)
+                    if (link.loose)
+                        result.Add("HDG_Reliability_LooseFit".Translate(part.LabelCap, link.provider.def.LabelCap),
+                            1f - link.link.loosePenalty);
+            }
+            if (quality < 0.9999f) result.Add("HDG_Reliability_PartQuality".Translate(), quality);
+            result.HasGas &= drive > 0f && buffer > 0f;
+
+            float factory = FactoryBalance(frame);
+            if (result.HasGas)
+            {
+                float balance = drive * gasSetting / buffer;
+                result.GasBalance = balance;
+                if (balance < NominalLow)
+                {
+                    result.GasState = GraphGasState.ShortStroke;
+                    float x = (NominalLow - balance) / 0.25f;
+                    result.Add("HDG_Reliability_ShortStroke".Translate(), 1f - Mathf.Min(0.95f, 0.35f * x * x));
+                }
+                else if (balance > NominalHigh)
+                {
+                    result.GasState = GraphGasState.OverGassed;
+                    float x = (balance - NominalHigh) / 0.3f;
+                    result.Add("HDG_Reliability_OverGas".Translate(), 1f - Mathf.Min(0.6f, 0.04f * x * x));
+                }
+                else result.GasState = GraphGasState.Nominal;
+                float speed = factory > 0f ? Mathf.Sqrt(balance / factory) : 1f;
+                result.RoundsPerMinute = frame.roundsPerMinute * Mathf.Clamp(speed, 0.6f, 1.4f);
+            }
+
+            float chance = frame.baseReliability;
+            foreach (GraphReliabilityFactor factor in result.factors) chance *= factor.multiplier;
+            result.CycleChance = Mathf.Clamp01(chance);
+            return result;
+        }
+
+        private void Add(string label, float multiplier)
+            => factors.Add(new GraphReliabilityFactor { label = label, multiplier = multiplier });
+
+        private static float FactoryBalance(GraphWeaponFrameDef frame)
+        {
+            float drive = 0f, buffer = 0f;
+            foreach (GraphWeaponPartDef part in frame.defaultParts)
+            {
+                if (part.gasDrive > 0f) drive = part.gasDrive;
+                if (part.bufferMass > 0f) buffer = part.bufferMass;
+            }
+            return buffer > 0f ? drive / buffer : 0f;
+        }
+    }
+}

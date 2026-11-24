@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_AR15_Lower_M4A1.label>M4A1 하부 총몸</HDG_AR15_Lower_M4A1.label>
+  <HDG_AR15_Lower_M4A1.description>자동 격발 뭉치 수납부를 갖춘 카빈의 단조 알루미늄 하부 총몸. 방아쇠 뭉치, 탄창, 권총손잡이, 버퍼 튜브를 받치며 상부 총몸이 이 위에 핀으로 결합된다.</HDG_AR15_Lower_M4A1.description>
+  <HDG_AR15_Lower_M16A1.label>M16A1 하부 총몸</HDG_AR15_Lower_M16A1.label>
+  <HDG_AR15_Lower_M16A1.description>탄창 멈치 둘레에 보호벽이 없는 초기형 소총 하부 총몸.</HDG_AR15_Lower_M16A1.description>
+  <HDG_AR15_Lower_M16A2.label>M16A2 하부 총몸</HDG_AR15_Lower_M16A2.label>
+  <HDG_AR15_Lower_M16A2.description>탄창 멈치를 감싸는 보호벽이 솟아 있는 후기형 소총 하부 총몸.</HDG_AR15_Lower_M16A2.description>
+  <HDG_AR15_Trigger_Auto.label>자동 방아쇠 뭉치</HDG_AR15_Trigger_Auto.label>
+  <HDG_AR15_Trigger_Auto.description>안전, 반자동, 자동 사격을 위한 공이치기, 방아쇠, 분리기, 자동 멈치 묶음.</HDG_AR15_Trigger_Auto.description>
+  <HDG_AR15_Trigger_AutoA1.label>M16A1 방아쇠 뭉치</HDG_AR15_Trigger_AutoA1.label>
+  <HDG_AR15_Trigger_AutoA1.description>연마하지 않은 회색 마감의 초기형 자동 격발 뭉치.</HDG_AR15_Trigger_AutoA1.description>
+  <HDG_AR15_Trigger_Burst.label>3점사 방아쇠 뭉치</HDG_AR15_Trigger_Burst.label>
+  <HDG_AR15_Trigger_Burst.description>방아쇠를 한 번 당길 때마다 점사 캠이 세 발째에서 사격을 멈추는 격발 뭉치.</HDG_AR15_Trigger_Burst.description>
+  <HDG_AR15_Grip_A1.label>A1 권총손잡이</HDG_AR15_Grip_A1.label>
+  <HDG_AR15_Grip_A1.description>손가락 받침이 없는 매끈한 초기형 권총손잡이.</HDG_AR15_Grip_A1.description>
+  <HDG_AR15_Grip_A2.label>A2 권총손잡이</HDG_AR15_Grip_A2.label>
+  <HDG_AR15_Grip_A2.description>손가락 받침과 체커링 표면을 갖춘 권총손잡이.</HDG_AR15_Grip_A2.description>
+  <HDG_AR15_Buffer_Carbine.label>카빈 버퍼 튜브</HDG_AR15_Buffer_Carbine.label>
+  <HDG_AR15_Buffer_Carbine.description>가벼운 카빈 버퍼와 스프링이 든 짧은 총몸 연장관. 신축식 개머리판용 고정 홈이 나 있다.</HDG_AR15_Buffer_Carbine.description>
+  <HDG_AR15_Buffer_Rifle.label>소총 버퍼 튜브</HDG_AR15_Buffer_Rifle.label>
+  <HDG_AR15_Buffer_Rifle.description>고정식 개머리판 안에서 더 무거운 소총 버퍼와 긴 스프링을 품는 전장 총몸 연장관.</HDG_AR15_Buffer_Rifle.description>
+  <HDG_AR15_Stock_M4.label>M4 신축식 개머리판</HDG_AR15_Stock_M4.label>
+  <HDG_AR15_Stock_M4.description>카빈 버퍼 튜브를 따라 미끄러지는 4단 접이식 개머리판.</HDG_AR15_Stock_M4.description>
+  <HDG_AR15_Stock_A1.label>A1 고정식 개머리판</HDG_AR15_Stock_A1.label>
+  <HDG_AR15_Stock_A1.description>개머리 끝 덮개 안에 손질 도구를 넣는 초기형 고정식 소총 개머리판.</HDG_AR15_Stock_A1.description>
+  <HDG_AR15_Stock_A2.label>A2 고정식 개머리판</HDG_AR15_Stock_A2.label>
+  <HDG_AR15_Stock_A2.description>강화 폴리머로 길이와 강도를 늘린 고정식 소총 개머리판.</HDG_AR15_Stock_A2.description>
+  <HDG_AR15_Upper_M4A1.label>M4A1 평면형 상부 총몸</HDG_AR15_Upper_M4A1.label>
+  <HDG_AR15_Upper_M4A1.description>상단에 레일을 두고 총열 결합부에 M4 급탄 경사로 홈을 낸 평면형 상부 총몸.</HDG_AR15_Upper_M4A1.description>
+  <HDG_AR15_Upper_M16A1.label>M16A1 상부 총몸</HDG_AR15_Upper_M16A1.label>
+  <HDG_AR15_Upper_M16A1.description>고정식 운반 손잡이와 단순한 전환식 가늠자를 갖춘 상부 총몸.</HDG_AR15_Upper_M16A1.description>
+  <HDG_AR15_Upper_M16A2.label>M16A2 상부 총몸</HDG_AR15_Upper_M16A2.label>
+  <HDG_AR15_Upper_M16A2.description>고정식 운반 손잡이, 조절식 가늠자, 탄피 편향판을 갖춘 상부 총몸.</HDG_AR15_Upper_M16A2.description>
+  <HDG_AR15_CarryHandle.label>분리식 운반 손잡이</HDG_AR15_CarryHandle.label>
+  <HDG_AR15_CarryHandle.description>평면형 레일에 물려 고정하는 조절식 가늠자 달린 운반 손잡이.</HDG_AR15_CarryHandle.description>
+  <HDG_AR15_BCG_M4A1.label>노리쇠 운반체 뭉치</HDG_AR15_BCG_M4A1.label>
+  <HDG_AR15_BCG_M4A1.description>노리쇠, 운반체, 가스 키, 장전 연결부 묶음. 운반체는 상부 총몸 안을 달리며 버퍼를 총몸 연장관 안으로 밀어 넣는다.</HDG_AR15_BCG_M4A1.description>
+  <HDG_AR15_BCG_M16A1.label>M16A1 노리쇠 운반체 뭉치</HDG_AR15_BCG_M16A1.label>
+  <HDG_AR15_BCG_M16A1.description>도장하지 않은 회색 마감의 초기형 노리쇠 운반체 뭉치.</HDG_AR15_BCG_M16A1.description>
+  <HDG_AR15_BCG_M16A2.label>M16A2 노리쇠 운반체 뭉치</HDG_AR15_BCG_M16A2.label>
+  <HDG_AR15_BCG_M16A2.description>후기형 소총의 인산염 피막 노리쇠 운반체 뭉치.</HDG_AR15_BCG_M16A2.description>
+  <HDG_AR15_Barrel_145.label>14.5인치 카빈 총열</HDG_AR15_Barrel_145.label>
+  <HDG_AR15_Barrel_145.description>M4 급탄 경사로, 카빈 길이 가스 구멍, 총열 하부 발사기용 단차 홈을 갖춘 카빈 총열.</HDG_AR15_Barrel_145.description>
+  <HDG_AR15_Barrel_20A2.label>20인치 A2 소총 총열</HDG_AR15_Barrel_20A2.label>
+  <HDG_AR15_Barrel_20A2.description>총구 쪽을 두껍게 만든 소총 길이 가스 구멍의 소총 총열.</HDG_AR15_Barrel_20A2.description>
+  <HDG_AR15_Barrel_20Pencil.label>20인치 펜슬 총열</HDG_AR15_Barrel_20Pencil.label>
+  <HDG_AR15_Barrel_20Pencil.description>소총 길이 가스 구멍을 둔 얇은 초기형 소총 총열.</HDG_AR15_Barrel_20Pencil.description>
+  <HDG_AR15_FrontSightBlock.label>가늠쇠 가스 블록</HDG_AR15_FrontSightBlock.label>
+  <HDG_AR15_FrontSightBlock.description>총열 가스 구멍 위에 핀으로 고정한 단조 가늠쇠 겸 가스 블록.</HDG_AR15_FrontSightBlock.description>
+  <HDG_AR15_GasTube_Carbine.label>카빈 가스 튜브</HDG_AR15_GasTube_Carbine.label>
+  <HDG_AR15_GasTube_Carbine.description>카빈 길이 가스 블록에서 상부 총몸까지 이어지는 짧은 가스 튜브.</HDG_AR15_GasTube_Carbine.description>
+  <HDG_AR15_GasTube_Rifle.label>소총 가스 튜브</HDG_AR15_GasTube_Rifle.label>
+  <HDG_AR15_GasTube_Rifle.description>소총 길이 가스 블록에서 상부 총몸까지 이어지는 긴 가스 튜브.</HDG_AR15_GasTube_Rifle.description>
+  <HDG_AR15_Handguard_M4.label>M4 카빈 총열덮개</HDG_AR15_Handguard_M4.label>
+  <HDG_AR15_Handguard_M4.description>이중 방열판을 넣은 골 무늬 2분할 카빈 총열덮개.</HDG_AR15_Handguard_M4.description>
+  <HDG_AR15_Handguard_A1.label>A1 삼각 총열덮개</HDG_AR15_Handguard_A1.label>
+  <HDG_AR15_Handguard_A1.description>좌우 반쪽으로 만든 초기형 삼각 단면 소총 총열덮개.</HDG_AR15_Handguard_A1.description>
+  <HDG_AR15_Handguard_A2.label>A2 원형 총열덮개</HDG_AR15_Handguard_A2.label>
+  <HDG_AR15_Handguard_A2.description>위아래를 서로 바꿔 끼울 수 있는 골 무늬 원형 소총 총열덮개.</HDG_AR15_Handguard_A2.description>
+  <HDG_AR15_Muzzle_A2.label>A2 소염기</HDG_AR15_Muzzle_A2.label>
+  <HDG_AR15_Muzzle_A2.description>엎드려 쏠 때 먼지가 일지 않도록 아래쪽을 막은 새장형 소염기.</HDG_AR15_Muzzle_A2.description>
+  <HDG_AR15_Muzzle_A1.label>A1 소염기</HDG_AR15_Muzzle_A1.label>
+  <HDG_AR15_Muzzle_A1.description>사방이 트인 슬롯을 낸 새장형 소염기.</HDG_AR15_Muzzle_A1.description>
+  <HDG_AR15_Magazine_30.label>30발 STANAG 탄창</HDG_AR15_Magazine_30.label>
+  <HDG_AR15_Magazine_30.description>5.56mm탄 서른 발을 담는 휜 알루미늄 상자형 탄창.</HDG_AR15_Magazine_30.description>
+  <HDG_AR15_Magazine_20.label>20발 STANAG 탄창</HDG_AR15_Magazine_20.label>
+  <HDG_AR15_Magazine_20.description>5.56mm탄 스무 발을 담는 곧은 알루미늄 상자형 탄창.</HDG_AR15_Magazine_20.description>
+</LanguageData>
