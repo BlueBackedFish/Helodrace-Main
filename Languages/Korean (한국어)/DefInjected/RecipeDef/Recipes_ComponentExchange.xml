@@ -3,37 +3,19 @@
   <HD_ExchangeComponentsForBasicElectricalComponents.label>부품을 기초 전기 부품으로 재가공</HD_ExchangeComponentsForBasicElectricalComponents.label>
   <HD_ExchangeComponentsForBasicElectricalComponents.description>표준 산업 부품을 분해해 쓸 만한 부분을 골라 기초 전기 부품으로 다시 가공합니다. 가공 과정에서 원래 가치의 상당 부분을 잃습니다.</HD_ExchangeComponentsForBasicElectricalComponents.description>
   <HD_ExchangeComponentsForBasicElectricalComponents.jobString>부품을 기초 전기 부품으로 재가공하는 중</HD_ExchangeComponentsForBasicElectricalComponents.jobString>
-  <HD_ExchangeBasicElectricalComponentsForComponents.label>기초 전기 부품으로 부품 조립</HD_ExchangeBasicElectricalComponentsForComponents.label>
-  <HD_ExchangeBasicElectricalComponentsForComponents.description>기초 전기 부품을 모아 표준 산업 부품을 조립합니다. 임시변통 조립이라 재료가 많이 낭비됩니다.</HD_ExchangeBasicElectricalComponentsForComponents.description>
-  <HD_ExchangeBasicElectricalComponentsForComponents.jobString>기초 전기 부품으로 부품을 조립하는 중</HD_ExchangeBasicElectricalComponentsForComponents.jobString>
   <HD_ExchangeComponentsForBasicElectronicComponents.label>부품을 기초 전자 부품으로 재가공</HD_ExchangeComponentsForBasicElectronicComponents.label>
   <HD_ExchangeComponentsForBasicElectronicComponents.description>표준 산업 부품을 분해해 쓸 만한 부분을 골라 기초 전자 부품으로 다시 가공합니다. 가공 과정에서 원래 가치의 상당 부분을 잃습니다.</HD_ExchangeComponentsForBasicElectronicComponents.description>
   <HD_ExchangeComponentsForBasicElectronicComponents.jobString>부품을 기초 전자 부품으로 재가공하는 중</HD_ExchangeComponentsForBasicElectronicComponents.jobString>
-  <HD_ExchangeBasicElectronicComponentsForComponents.label>기초 전자 부품으로 부품 조립</HD_ExchangeBasicElectronicComponentsForComponents.label>
-  <HD_ExchangeBasicElectronicComponentsForComponents.description>기초 전자 부품을 모아 표준 산업 부품을 조립합니다. 임시변통 조립이라 재료가 많이 낭비됩니다.</HD_ExchangeBasicElectronicComponentsForComponents.description>
-  <HD_ExchangeBasicElectronicComponentsForComponents.jobString>기초 전자 부품으로 부품을 조립하는 중</HD_ExchangeBasicElectronicComponentsForComponents.jobString>
   <HD_ExchangeComponentsForGeneralMachineParts.label>부품을 범용 기계 부품으로 재가공</HD_ExchangeComponentsForGeneralMachineParts.label>
   <HD_ExchangeComponentsForGeneralMachineParts.description>표준 산업 부품을 분해해 쓸 만한 부분을 골라 범용 기계 부품으로 다시 가공합니다. 가공 과정에서 원래 가치의 상당 부분을 잃습니다.</HD_ExchangeComponentsForGeneralMachineParts.description>
   <HD_ExchangeComponentsForGeneralMachineParts.jobString>부품을 범용 기계 부품으로 재가공하는 중</HD_ExchangeComponentsForGeneralMachineParts.jobString>
-  <HD_ExchangeGeneralMachinePartsForComponents.label>범용 기계 부품으로 부품 조립</HD_ExchangeGeneralMachinePartsForComponents.label>
-  <HD_ExchangeGeneralMachinePartsForComponents.description>범용 기계 부품을 모아 표준 산업 부품을 조립합니다. 임시변통 조립이라 재료가 많이 낭비됩니다.</HD_ExchangeGeneralMachinePartsForComponents.description>
-  <HD_ExchangeGeneralMachinePartsForComponents.jobString>범용 기계 부품으로 부품을 조립하는 중</HD_ExchangeGeneralMachinePartsForComponents.jobString>
   <HD_ExchangeComponentsForShafts.label>부품을 샤프트로 재가공</HD_ExchangeComponentsForShafts.label>
   <HD_ExchangeComponentsForShafts.description>표준 산업 부품을 분해해 쓸 만한 부분을 골라 샤프트로 다시 가공합니다. 가공 과정에서 원래 가치의 상당 부분을 잃습니다.</HD_ExchangeComponentsForShafts.description>
   <HD_ExchangeComponentsForShafts.jobString>부품을 샤프트로 재가공하는 중</HD_ExchangeComponentsForShafts.jobString>
-  <HD_ExchangeShaftsForComponents.label>샤프트로 부품 조립</HD_ExchangeShaftsForComponents.label>
-  <HD_ExchangeShaftsForComponents.description>샤프트를 모아 표준 산업 부품을 조립합니다. 임시변통 조립이라 재료가 많이 낭비됩니다.</HD_ExchangeShaftsForComponents.description>
-  <HD_ExchangeShaftsForComponents.jobString>샤프트로 부품을 조립하는 중</HD_ExchangeShaftsForComponents.jobString>
   <HD_ExchangeComponentsForPressComponents.label>부품을 프레스 부품으로 재가공</HD_ExchangeComponentsForPressComponents.label>
   <HD_ExchangeComponentsForPressComponents.description>표준 산업 부품을 분해해 쓸 만한 부분을 골라 프레스 부품으로 다시 가공합니다. 가공 과정에서 원래 가치의 상당 부분을 잃습니다.</HD_ExchangeComponentsForPressComponents.description>
   <HD_ExchangeComponentsForPressComponents.jobString>부품을 프레스 부품으로 재가공하는 중</HD_ExchangeComponentsForPressComponents.jobString>
-  <HD_ExchangePressComponentsForComponents.label>프레스 부품으로 부품 조립</HD_ExchangePressComponentsForComponents.label>
-  <HD_ExchangePressComponentsForComponents.description>프레스 부품을 모아 표준 산업 부품을 조립합니다. 임시변통 조립이라 재료가 많이 낭비됩니다.</HD_ExchangePressComponentsForComponents.description>
-  <HD_ExchangePressComponentsForComponents.jobString>프레스 부품으로 부품을 조립하는 중</HD_ExchangePressComponentsForComponents.jobString>
   <HD_ExchangeComponentsForElectronicComponents.label>부품을 전자 부품으로 재가공</HD_ExchangeComponentsForElectronicComponents.label>
   <HD_ExchangeComponentsForElectronicComponents.description>표준 산업 부품을 분해해 쓸 만한 부분을 골라 전자 부품으로 다시 가공합니다. 가공 과정에서 원래 가치의 상당 부분을 잃습니다.</HD_ExchangeComponentsForElectronicComponents.description>
   <HD_ExchangeComponentsForElectronicComponents.jobString>부품을 전자 부품으로 재가공하는 중</HD_ExchangeComponentsForElectronicComponents.jobString>
-  <HD_ExchangeElectronicComponentsForComponents.label>전자 부품으로 부품 조립</HD_ExchangeElectronicComponentsForComponents.label>
-  <HD_ExchangeElectronicComponentsForComponents.description>전자 부품을 모아 표준 산업 부품을 조립합니다. 임시변통 조립이라 재료가 많이 낭비됩니다.</HD_ExchangeElectronicComponentsForComponents.description>
-  <HD_ExchangeElectronicComponentsForComponents.jobString>전자 부품으로 부품을 조립하는 중</HD_ExchangeElectronicComponentsForComponents.jobString>
 </LanguageData>

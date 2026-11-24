@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Exchanges between the vanilla industrial component and Helod parts.
+  <!-- One-way exchange from the vanilla industrial component to Helod parts.
        Each recipe returns half of the input market value (component 32 silver). -->
 
   <RecipeDef>
@@ -42,44 +42,6 @@
     </modExtensions>
   </RecipeDef>
 
-  <RecipeDef>
-    <defName>HD_ExchangeBasicElectricalComponentsForComponents</defName>
-    <label>assemble components from basic electrical components</label>
-    <description>Assemble standard industrial components from basic electrical components. The improvised assembly wastes much of the material.</description>
-    <jobString>Assembling components from basic electrical components.</jobString>
-    <workAmount>1800</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Sculpt</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
-    <researchPrerequisite>HelodBasicElectronics</researchPrerequisite>
-    <ingredients>
-      <li>
-        <filter>
-          <thingDefs>
-            <li>HD_BasicElectricalComponents</li>
-          </thingDefs>
-        </filter>
-        <count>32</count>
-      </li>
-    </ingredients>
-    <fixedIngredientFilter>
-      <thingDefs>
-        <li>HD_BasicElectricalComponents</li>
-      </thingDefs>
-    </fixedIngredientFilter>
-    <products>
-      <ComponentIndustrial>3</ComponentIndustrial>
-    </products>
-    <recipeUsers>
-      <li>HD_BasicWorkbench</li>
-    </recipeUsers>
-    <modExtensions>
-      <li Class="Helodrace.ProductionPlanningExcluded" />
-    </modExtensions>
-  </RecipeDef>
 
   <RecipeDef>
     <defName>HD_ExchangeComponentsForBasicElectronicComponents</defName>
@@ -120,44 +82,6 @@
     </modExtensions>
   </RecipeDef>
 
-  <RecipeDef>
-    <defName>HD_ExchangeBasicElectronicComponentsForComponents</defName>
-    <label>assemble components from basic electronic components</label>
-    <description>Assemble standard industrial components from basic electronic components. The improvised assembly wastes much of the material.</description>
-    <jobString>Assembling components from basic electronic components.</jobString>
-    <workAmount>1800</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Sculpt</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
-    <researchPrerequisite>HelodHighElectronics</researchPrerequisite>
-    <ingredients>
-      <li>
-        <filter>
-          <thingDefs>
-            <li>HD_BasicElectronicComponents</li>
-          </thingDefs>
-        </filter>
-        <count>16</count>
-      </li>
-    </ingredients>
-    <fixedIngredientFilter>
-      <thingDefs>
-        <li>HD_BasicElectronicComponents</li>
-      </thingDefs>
-    </fixedIngredientFilter>
-    <products>
-      <ComponentIndustrial>3</ComponentIndustrial>
-    </products>
-    <recipeUsers>
-      <li>HD_BasicWorkbench</li>
-    </recipeUsers>
-    <modExtensions>
-      <li Class="Helodrace.ProductionPlanningExcluded" />
-    </modExtensions>
-  </RecipeDef>
 
   <RecipeDef>
     <defName>HD_ExchangeComponentsForGeneralMachineParts</defName>
@@ -197,43 +121,6 @@
     </modExtensions>
   </RecipeDef>
 
-  <RecipeDef>
-    <defName>HD_ExchangeGeneralMachinePartsForComponents</defName>
-    <label>assemble components from general machine parts</label>
-    <description>Assemble standard industrial components from general machine parts. The improvised assembly wastes much of the material.</description>
-    <jobString>Assembling components from general machine parts.</jobString>
-    <workAmount>1800</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Sculpt</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
-    <ingredients>
-      <li>
-        <filter>
-          <thingDefs>
-            <li>HD_GeneralMachinePart</li>
-          </thingDefs>
-        </filter>
-        <count>32</count>
-      </li>
-    </ingredients>
-    <fixedIngredientFilter>
-      <thingDefs>
-        <li>HD_GeneralMachinePart</li>
-      </thingDefs>
-    </fixedIngredientFilter>
-    <products>
-      <ComponentIndustrial>3</ComponentIndustrial>
-    </products>
-    <recipeUsers>
-      <li>HD_BasicWorkbench</li>
-    </recipeUsers>
-    <modExtensions>
-      <li Class="Helodrace.ProductionPlanningExcluded" />
-    </modExtensions>
-  </RecipeDef>
 
   <RecipeDef>
     <defName>HD_ExchangeComponentsForShafts</defName>
@@ -274,44 +161,6 @@
     </modExtensions>
   </RecipeDef>
 
-  <RecipeDef>
-    <defName>HD_ExchangeShaftsForComponents</defName>
-    <label>assemble components from shafts</label>
-    <description>Assemble standard industrial components from shafts. The improvised assembly wastes much of the material.</description>
-    <jobString>Assembling components from shafts.</jobString>
-    <workAmount>1800</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Sculpt</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
-    <researchPrerequisite>HelodBasicMachineTool</researchPrerequisite>
-    <ingredients>
-      <li>
-        <filter>
-          <thingDefs>
-            <li>HD_Shaft</li>
-          </thingDefs>
-        </filter>
-        <count>32</count>
-      </li>
-    </ingredients>
-    <fixedIngredientFilter>
-      <thingDefs>
-        <li>HD_Shaft</li>
-      </thingDefs>
-    </fixedIngredientFilter>
-    <products>
-      <ComponentIndustrial>3</ComponentIndustrial>
-    </products>
-    <recipeUsers>
-      <li>HD_BasicWorkbench</li>
-    </recipeUsers>
-    <modExtensions>
-      <li Class="Helodrace.ProductionPlanningExcluded" />
-    </modExtensions>
-  </RecipeDef>
 
   <RecipeDef>
     <defName>HD_ExchangeComponentsForPressComponents</defName>
@@ -352,44 +201,6 @@
     </modExtensions>
   </RecipeDef>
 
-  <RecipeDef>
-    <defName>HD_ExchangePressComponentsForComponents</defName>
-    <label>assemble components from press components</label>
-    <description>Assemble standard industrial components from press components. The improvised assembly wastes much of the material.</description>
-    <jobString>Assembling components from press components.</jobString>
-    <workAmount>600</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Sculpt</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
-    <researchPrerequisite>HelodMetalFormingMachine</researchPrerequisite>
-    <ingredients>
-      <li>
-        <filter>
-          <thingDefs>
-            <li>HD_PressComponent</li>
-          </thingDefs>
-        </filter>
-        <count>20</count>
-      </li>
-    </ingredients>
-    <fixedIngredientFilter>
-      <thingDefs>
-        <li>HD_PressComponent</li>
-      </thingDefs>
-    </fixedIngredientFilter>
-    <products>
-      <ComponentIndustrial>1</ComponentIndustrial>
-    </products>
-    <recipeUsers>
-      <li>HD_BasicWorkbench</li>
-    </recipeUsers>
-    <modExtensions>
-      <li Class="Helodrace.ProductionPlanningExcluded" />
-    </modExtensions>
-  </RecipeDef>
 
   <RecipeDef>
     <defName>HD_ExchangeComponentsForElectronicComponents</defName>
@@ -430,43 +241,5 @@
     </modExtensions>
   </RecipeDef>
 
-  <RecipeDef>
-    <defName>HD_ExchangeElectronicComponentsForComponents</defName>
-    <label>assemble components from electronic components</label>
-    <description>Assemble standard industrial components from electronic components. The improvised assembly wastes much of the material.</description>
-    <jobString>Assembling components from electronic components.</jobString>
-    <workAmount>600</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Sculpt</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <unfinishedThingDef>HD_UnfinishedIndustrialBatch</unfinishedThingDef>
-    <researchPrerequisite>HelodTransistor</researchPrerequisite>
-    <ingredients>
-      <li>
-        <filter>
-          <thingDefs>
-            <li>HD_ElectronicComponent</li>
-          </thingDefs>
-        </filter>
-        <count>2</count>
-      </li>
-    </ingredients>
-    <fixedIngredientFilter>
-      <thingDefs>
-        <li>HD_ElectronicComponent</li>
-      </thingDefs>
-    </fixedIngredientFilter>
-    <products>
-      <ComponentIndustrial>1</ComponentIndustrial>
-    </products>
-    <recipeUsers>
-      <li>HD_BasicWorkbench</li>
-    </recipeUsers>
-    <modExtensions>
-      <li Class="Helodrace.ProductionPlanningExcluded" />
-    </modExtensions>
-  </RecipeDef>
 
 </Defs>
