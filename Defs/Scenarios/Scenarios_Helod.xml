@@ -27,6 +27,7 @@
         <li Class="Helodrace.ScenPart_ResearchTechBaseline">
           <def>HD_ResearchTechBaseline</def>
         </li>
+        <li Class="Helodrace.ScenPart_HelodResearchLinks"><def>HD_HelodResearchLinks</def></li>
 
         <!-- Config page (Advanced Biotech Xenotypes configuration) -->
         <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes">
@@ -157,6 +158,7 @@
         <li Class="Helodrace.ScenPart_ResearchTechBaseline">
           <def>HD_ResearchTechBaseline</def>
         </li>
+        <li Class="Helodrace.ScenPart_HelodResearchLinks"><def>HD_HelodResearchLinks</def></li>
 
         <!-- Frontier-era research is complete and the Great War tree is open. FinishProject
              also completes prerequisites and linked base-game research. -->
@@ -326,8 +328,10 @@
           <method>Standing</method>
         </li>
 
-        <!-- No medieval research penalty. FinishProject also completes prerequisites and
-             linked base-game research. -->
+        <!-- No medieval research penalty, but linked base-game research still costs the Helod
+             knowledge it grants. FinishProject also completes prerequisites and linked
+             base-game research. -->
+        <li Class="Helodrace.ScenPart_HelodResearchLinks"><def>HD_HelodResearchLinks</def></li>
         <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodColdWarTech</project></li>
         <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodFlakJacket</project></li>
         <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodNumericalControl</project></li>

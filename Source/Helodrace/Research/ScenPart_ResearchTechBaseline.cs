@@ -6,17 +6,30 @@ using Verse;
 
 namespace Helodrace;
 
-// Marks a Helod scenario. Its research rules (the medieval tech penalty and the
-// linked base-game budgets) apply only while the current scenario has this part.
+// The medieval research penalty. Scenarios that start past the frontier leave it out.
 public sealed class ScenPart_ResearchTechBaseline : ScenPart
 {
     public override string Summary(Scenario scen) => "HD_ResearchTechBaseline_Summary".Translate();
 
-    public static bool In(Scenario scenario)
+    public static bool In(Scenario scenario) => HelodScenarioParts.Has<ScenPart_ResearchTechBaseline>(scenario);
+}
+
+// Prices base-game research linked to Helod research at the Helod knowledge it grants.
+// Every Helod scenario carries it, with or without the medieval penalty.
+public sealed class ScenPart_HelodResearchLinks : ScenPart
+{
+    public override string Summary(Scenario scen) => "HD_HelodResearchLinks_Summary".Translate();
+
+    public static bool In(Scenario scenario) => HelodScenarioParts.Has<ScenPart_HelodResearchLinks>(scenario);
+}
+
+internal static class HelodScenarioParts
+{
+    public static bool Has<T>(Scenario scenario) where T : ScenPart
     {
         if (scenario == null) return false;
         foreach (ScenPart part in scenario.AllParts)
-            if (part is ScenPart_ResearchTechBaseline) return true;
+            if (part is T) return true;
         return false;
     }
 }
@@ -38,7 +51,7 @@ public static class Patch_ResearchTechBaseline
     }
 }
 
-// Base-game research budgets for Helod scenarios. XML: <ProjectDefName>baseCost</ProjectDefName>.
+// Base-game research budgets for scenarios with ScenPart_HelodResearchLinks. XML: <ProjectDefName>baseCost</ProjectDefName>.
 public sealed class HelodScenarioResearchBudgetDef : Def
 {
     public List<ResearchBudget> baseCosts = new List<ResearchBudget>();
@@ -71,7 +84,7 @@ public static class HelodScenarioResearchBudgets
 
     public static void Apply(Scenario scenario)
     {
-        bool helod = ScenPart_ResearchTechBaseline.In(scenario);
+        bool helod = ScenPart_HelodResearchLinks.In(scenario);
         foreach (HelodScenarioResearchBudgetDef def in DefDatabase<HelodScenarioResearchBudgetDef>.AllDefsListForReading)
             foreach (ResearchBudget budget in def.baseCosts)
             {

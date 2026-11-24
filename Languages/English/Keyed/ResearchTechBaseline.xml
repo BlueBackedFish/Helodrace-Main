@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_ResearchTechBaseline_Summary>Research uses medieval technology penalties: Industrial and later research takes 1.5 times the work. Base-game research linked to Helod research costs the Helod knowledge it grants.</HD_ResearchTechBaseline_Summary>
+  <HD_ResearchTechBaseline_Summary>Research uses medieval technology penalties: Industrial and later research takes 1.5 times the work.</HD_ResearchTechBaseline_Summary>
+  <HD_HelodResearchLinks_Summary>Base-game research linked to Helod research costs the Helod knowledge it grants.</HD_HelodResearchLinks_Summary>
 </LanguageData>
