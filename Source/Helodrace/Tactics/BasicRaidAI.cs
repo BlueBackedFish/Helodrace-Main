@@ -74,6 +74,8 @@ namespace Helodrace.Tactics
                 if (!Raider(pawn) || pawn.pather.Moving || pawn.stances.FullBodyBusy
                     || pawn.CurJob?.playerForced == true || pawn.CurJobDef == reload
                     || pawn.CurJobDef?.defName == CompSledgehammerBreach.JobDefName) continue;
+                // Doctrine raid members reload through their soldier brain's own Job node.
+                if (RaidAI.GameComponent_RaidForces.Instance?.MemberOf(pawn) != null) continue;
                 CompModularUnderbarrelLauncher launcher = ModularUnderbarrelLauncherUtility.Installed(pawn.equipment?.Primary);
                 if (launcher == null || launcher.Loaded || !launcher.HasAmmo(pawn)) continue;
                 pawn.jobs.StartJob(JobMaker.MakeJob(reload, pawn.equipment.Primary), JobCondition.InterruptForced,

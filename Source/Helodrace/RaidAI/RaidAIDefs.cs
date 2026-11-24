@@ -16,6 +16,15 @@ namespace Helodrace.RaidAI
         Grenadier, RocketLauncher, Marksman, Scout, Messenger, Radio, Medic, DroneOperator
     }
 
+    // Who decides after the contact drill's first reaction (design 7).
+    public enum ContactDrill
+    {
+        // Hold and wait for the unit leader (1945, centralized).
+        AwaitOrders,
+        // The team leader starts fire and movement on his own (modern, mission command).
+        LeaderInitiative
+    }
+
     /// <summary>A billet's role. Command roles carry the echelon they lead.</summary>
     public sealed class RaidRoleDef : Def
     {
@@ -116,6 +125,9 @@ namespace Helodrace.RaidAI
         public int onePlatoonPersonnel = 45;
         // Confusion after a commander is lost before the successor takes over.
         public int commandLossTicks = 90;
+        // Soldier brain decision cadence; events (fired on, enemy seen) decide sooner.
+        public int soldierDecisionTicks = 20;
+        public ContactDrill contactDrill = ContactDrill.LeaderInitiative;
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -124,6 +136,7 @@ namespace Helodrace.RaidAI
             if (raidUnits.Any(u => u == null)) yield return "null raid unit";
             if (pointTolerance < 0f || pointTolerance > 1f) yield return "pointTolerance must be within 0..1";
             if (commandLossTicks < 0) yield return "commandLossTicks must not be negative";
+            if (soldierDecisionTicks < 15 || soldierDecisionTicks > 30) yield return "soldierDecisionTicks must be within 15..30";
         }
     }
 

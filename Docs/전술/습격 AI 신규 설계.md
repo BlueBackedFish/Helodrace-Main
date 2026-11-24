@@ -576,6 +576,18 @@ N1~N6이 끝나면 1개 분대 단위 습격이 완전히 동작한다. N7부터
 
 **알려진 영향**: 최소 습격 포인트가 1945 약 909pt, 현대 약 1,782pt로 올라간다(완편 분대 1개 비용). 이보다 적은 포인트의 습격도 분대 1개로 온다.
 
+**N2 — 구현·검사 완료 (2026-11-25)**
+
+- 병사 두뇌 `SoldierBrain`(`Source/Helodrace/RaidAI/SoldierBrain.cs`): 습격대 구성원마다 효용 기반 행동 선택. 후보는 Lord 임무 따르기·배정 위치로 이동·엄폐 확보·응사·재장전·전투 대기 6개(상한 8). 판단은 교리별 주기(1945 30틱, 현대 20틱, 폰마다 분산)와 사건(피격·근탄·새 적 관측) 때 한다. 같은 상태면 같은 결정(벽시계 예산 없음). 현재 행동에 0.1 가중으로 흔들림을 막는다.
+- 접촉: 폰이 직접 본 적(가까운 순 8회 시야 검사, 50칸)과 맞거나 근탄이 떨어진 사격의 발사 위치만 기록한다(최대 4개, 600틱 기억). 보이지 않는 적의 현재 위치·상태는 읽지 않는다. 사건은 `Pawn_MindState.Notify_DamageTaken`·`Pawn.Notify_BulletImpactNearby` 후처리 패치(관찰만, Job 변경 없음)로 받는다.
+- 엄폐: 접촉 방향 기준 반경 6칸을 고정 순서로 훑어 `CoverUtility` 차단율 + 응사 사선 − 이동 거리 − 적 쪽 접근으로 점수를 매기고, 상위 4칸만 도달 검사한다(120틱 캐시). 현재 칸보다 차단율이 0.15 이상 좋아야 이동한다. 실제 사격은 바닐라 `Wait_Combat`의 자동 사격, 이동은 `Goto`(질주), 유탄 재장전은 기존 `HD_ReloadModularUnderbarrel` Job을 쓴다. 기존 `BasicRaidAI`의 강제 유탄 재장전은 교리 습격대 구성원을 건너뛴다.
+- 단일 Job 공급: `Patches/RaidAI_SoldierBrain.xml`이 Humanlike ThinkTree의 Lord 고우선 임무 바로 위에 `JobGiver_DoctrineSoldier` 1개를 넣는다. 상수 트리(폭발 회피), 다운·화재·정신 이상, 대기열(플레이어 강제) Job은 그 위에 남는다. 두뇌가 할 일이 없으면(Lord 임무 따르기) null을 돌려 Lord 임무가 돈다. 결정이 바뀌면 자기 Job은 끝내고, 다른 주 트리 Job은 바닐라 `CheckForJobOverride`로 다시 고르게 한다(상수 트리·강제 Job·정신 이상·징집 중에는 손대지 않음). 다른 엔진에서는 레지스트리가 없어 노드가 아무것도 하지 않는다. 같은 틱 Job 재발급은 3회로 제한한다.
+- 접촉 대응 훈련: 첫 피격·관측 시 엄폐 → 응사. 부대 단위로 `RaidUnit.contactState`를 기록한다. 1945 = `AwaitingOrders`(분대장 지시 대기, 분대 전원 제자리 유지), 현대 = `LeaderDecides`(접촉한 조만 유지, 조장이 판단). N2에서는 둘 다 유지만 하고 실제 기동은 N6. 접촉이 600틱 끊기면 해제되고 Lord 임무로 돌아간다.
+- 저장: 두뇌·접촉·엄폐 캐시는 저장하지 않고 불러온 뒤 다시 만든다. 부대 접촉 상태(`contactState`·`contactTick`·`lastContactTick`)와 구성원 배정 위치(`assignedCell`)는 `RaidUnit`/`RaidMember` Scribe로 저장한다. 교리 Def에 `soldierDecisionTicks`·`contactDrill` 추가. 개발자 메뉴 "Log selected raider's soldier brains" 추가.
+- 검사: 실제 RimWorld 1.7 `Start-Checks.ps1`에 N2 단계 추가 — ThinkTree 노드 위치, 접촉 전 두 분대 24명 전원 Lord 임무, 빈 유탄 발사기 재장전(3/3), 21칸 밖 사수에게 피격된 1945·현대 분대의 엄폐(11~12/12)·응사(4~9/12, 약 120틱 안), 1945 `AwaitingOrders`·현대 조 `LeaderDecides`, 접촉 중 저장·불러오기 후 두뇌 재구성·선택한 Job 실행·재사격(11~12/12)·시야로 접촉 복구, 사수 제거 후 약 1,230틱에 전원 Lord 임무 복귀. N1 검사, 계획기(16개), `RaidTacticalBindings`(62개) 통과.
+
+**N2에서 미룬 것**: 배정 위치는 필드만 있고 정하는 쪽(분대 두뇌)은 N6. 짝 교대 약진·제압 사격·수류탄·응급처치·주요 화기 회수·드론 후보는 해당 단계에서 추가. 1945 분대장 보고(위치 보고)·현대 SALUTE 무전은 통신망(N3). CE 제압 반응 우선(10.3)과 CE 탄약 재장전 연동은 N4에서 확인한다. 지금은 CE가 있어도 이 노드가 Lord 임무 위에서 Job을 준다.
+
 ---
 
 ## 15. 필요한 아이템·역할·추가 요소 목록

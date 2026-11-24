@@ -30,6 +30,26 @@ namespace Helodrace.RaidAI
             foreach (RaidUnit child in unit.children) Describe(child, depth + 1, text);
         }
 
+        /// <summary>Soldier brain state of every member; not saved, so not part of <see cref="Describe(RaidForce)"/>.</summary>
+        public static string DescribeBrains(RaidForce force)
+        {
+            int tick = GenTicks.TicksGame;
+            var text = new StringBuilder();
+            text.Append($"Soldier brains of raid force #{force.id} at tick {tick}").Append('\n');
+            foreach (RaidUnit unit in force.AllUnits)
+            {
+                text.Append($"  {unit.def.LabelCap} {unit.number} contact={unit.contactState}").Append('\n');
+                foreach (RaidMember member in unit.members)
+                {
+                    if (member.pawn == null) continue;
+                    string brain = !member.HasBrain ? "no brain"
+                        : $"{member.Brain.Current} contacts={member.Brain.Contacts.Count} underFire={member.Brain.UnderFire(tick)}";
+                    text.Append($"    - {member.Role.LabelCap}: {member.pawn.LabelShort} {brain} job={member.pawn.CurJobDef?.defName ?? "-"}").Append('\n');
+                }
+            }
+            return text.ToString();
+        }
+
         private static bool Ready()
         {
             if (GameComponent_RaidForces.Instance != null) return true;
@@ -79,6 +99,15 @@ namespace Helodrace.RaidAI
             RaidMember member = GameComponent_RaidForces.Instance.MemberOf(Find.Selector.SingleSelectedThing as Pawn);
             if (member == null) { Messages.Message("Select one raid force member.", MessageTypeDefOf.RejectInput, false); return; }
             Log.Message(Describe(member.unit.force));
+        }
+
+        [DebugAction("Helodrace/Raid AI", "Log selected raider's soldier brains", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void InspectBrains()
+        {
+            if (!Ready()) return;
+            RaidMember member = GameComponent_RaidForces.Instance.MemberOf(Find.Selector.SingleSelectedThing as Pawn);
+            if (member == null) { Messages.Message("Select one raid force member.", MessageTypeDefOf.RejectInput, false); return; }
+            Log.Message(DescribeBrains(member.unit.force));
         }
 
         [DebugAction("Helodrace/Raid AI", "Log all raid forces", allowedGameStates = AllowedGameStates.PlayingOnMap)]

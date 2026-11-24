@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Doctrine raid AI: the soldier brain's single Job supply point, right above the
+    Lord's high-priority duty. Higher nodes (downed, burning, mental states, queued
+    and player-forced jobs) and the constant tree keep priority. The node gives
+    nothing outside a doctrine raid force or when another raid engine is selected.
+  -->
+  <Operation Class="PatchOperationInsert">
+    <xpath>/Defs/ThinkTreeDef[defName="Humanlike"]/thinkRoot/subNodes/li[@Class="ThinkNode_JoinVoluntarilyJoinableLord"]</xpath>
+    <value>
+      <li Class="Helodrace.RaidAI.JobGiver_DoctrineSoldier" />
+    </value>
+  </Operation>
+</Patch>
