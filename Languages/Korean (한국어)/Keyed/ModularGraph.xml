@@ -86,6 +86,8 @@
   <HDG_Gas_Short>후퇴 부족</HDG_Gas_Short>
   <HDG_Gas_Nominal>정상</HDG_Gas_Nominal>
   <HDG_Gas_Over>가스 과다</HDG_Gas_Over>
+  <HDG_Stats_Muzzle>총구 화염 {0} · 연기 {1}</HDG_Stats_Muzzle>
+  <HDG_Stats_MuzzleDetail>총열 {0}인치, 소염 {1}. 화염과 연기는 이 설정으로 생성됩니다.</HDG_Stats_MuzzleDetail>
   <HDG_Stats_Reliability>신뢰성</HDG_Stats_Reliability>
   <HDG_Stats_Base>기본 작동 성공률: {0}</HDG_Stats_Base>
   <HDG_Stats_Factor>{0}: ×{1}</HDG_Stats_Factor>

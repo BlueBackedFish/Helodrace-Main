@@ -635,7 +635,9 @@
     <slot>barrel</slot>
     <massKg>0.7</massKg>
     <gasDrive>1.15</gasDrive>
+    <barrelLengthInches>14.5</barrelLengthInches>
     <required>true</required>
+    <muzzle>2028,205</muzzle>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Ar15M414_5Barrel</texPath>
@@ -676,7 +678,9 @@
     <slot>barrel</slot>
     <massKg>1</massKg>
     <gasDrive>1</gasDrive>
+    <barrelLengthInches>20</barrelLengthInches>
     <required>true</required>
+    <muzzle>2377,205</muzzle>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_Ar15M16a220Barrel</texPath>
@@ -717,7 +721,9 @@
     <slot>barrel</slot>
     <massKg>0.85</massKg>
     <gasDrive>1</gasDrive>
+    <barrelLengthInches>20</barrelLengthInches>
     <required>true</required>
+    <muzzle>2377,205</muzzle>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Ar15M16a120PencilBarrel</texPath>
@@ -951,6 +957,14 @@
     <slot>muzzle</slot>
     <massKg>0.05</massKg>
     <muzzle>2097,206</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.62</flashSuppression>
+      <coneSpread>7</coneSpread>
+      <jets>
+        <li><angle>78</angle><strength>0.55</strength></li>
+        <li><angle>60</angle><strength>0.3</strength></li>
+      </jets>
+    </muzzleDevice>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_USGIA2FlashHider</texPath>
@@ -976,6 +990,14 @@
     <slot>muzzle</slot>
     <massKg>0.05</massKg>
     <muzzle>2446,206</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.5</flashSuppression>
+      <coneSpread>8</coneSpread>
+      <jets>
+        <li><angle>72</angle><strength>0.45</strength></li>
+        <li><angle>-72</angle><strength>0.45</strength></li>
+      </jets>
+    </muzzleDevice>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_USGIA1FlashHider</texPath>

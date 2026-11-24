@@ -196,6 +196,32 @@ namespace Helodrace.ModernWar.ModularGraph
             return kept;
         }
 
+        /// <summary>Muzzle on the canvas: the foremost muzzle point (a device's tip lies ahead of the bare barrel's).</summary>
+        public Vector2? MuzzlePoint
+        {
+            get
+            {
+                Vector2? result = null;
+                foreach (GraphPartNode node in Supported)
+                {
+                    if (node.def.muzzle == null) continue;
+                    Vector2 point = node.def.muzzle.Value + node.shift;
+                    if (result == null || point.X > result.Value.X) result = point;
+                }
+                return result;
+            }
+        }
+
+        public Vector2? EjectionPort
+        {
+            get
+            {
+                foreach (GraphPartNode node in Supported)
+                    if (node.def.ejectionPort != null) return node.def.ejectionPort.Value + node.shift;
+                return null;
+            }
+        }
+
         /// <summary>Parent links of <paramref name="part"/> that no supported socket can take.</summary>
         public IEnumerable<GraphPartLink> MissingLinks(GraphWeaponPartDef part)
         {

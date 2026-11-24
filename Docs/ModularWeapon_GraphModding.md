@@ -12,7 +12,7 @@
 | 외곽선을 게임에서 직접 그리기 | 모딩 창: `_Outline` 파일 없이 각 레이어의 알파를 8방향으로 밀어 검게 그린 뒤 본체를 덮는다. 맵(바닥·장착): 장착 파츠 조합마다 실루엣 텍스처 하나를 게임에서 만들어(아래 '맵 렌더링') 파츠 레이어 밑에 깐다. 두 경우 모두 완성 총기의 바깥 윤곽만 보인다. | 아이템 아이콘(`uiIcon`)은 외곽선 없는 합성 이미지 한 장이다. |
 | 2부모 그래프 구조 | 파츠는 부모 연결(`parents`)을 여러 개 가질 수 있고 모두 연결돼야 장착된다. 기본 조립에서 노리쇠 운반체 뭉치(상부 총몸 + 버퍼 튜브), 가스 튜브(총열 가스 구멍 + 상부 총몸), 총열덮개(델타 링 + 앞 캡)가 부모 둘을 가진다. | M14 EBR 상부 레일(핸드가드 + 가늠자 포트) 같은 다른 계열은 이 구조로 추가하면 된다. |
 | 특수 상황 신뢰성 검토 | 아래 '신뢰성 모델'로 구현하고 창에 표시한다. | 실제 전투(격발 불량·연사속도)에는 아직 반영하지 않는다. |
-| 모딩 화면 애니메이션, 격발·작동 애니메이션 | 장착 시 부모 반대쪽에서 미끄러져 들어오고, 제거 시 빠져나가며 사라진다. 격발 버튼은 방아쇠 회전, 공이치기 낙하·재장전, 노리쇠 후퇴·전진, 탄피 배출, 총구 화염을 재생한다. 장전 손잡이 버튼은 노리쇠를 손으로 당기고 놓는다. 느리게 보기와 파츠 연결선 표시를 켤 수 있다. | 소리, 탄창 교체 동작, 장전 손잡이 별도 레이어. |
+| 모딩 화면·인게임 격발·작동 애니메이션 | 장착 시 부모 반대쪽에서 미끄러져 들어오고, 제거 시 빠져나가며 사라진다. 격발 버튼은 방아쇠 회전, 공이치기 낙하·재장전, 노리쇠 후퇴·전진, 탄피 배출, 총구 화염을 재생한다. 장전 손잡이 버튼은 노리쇠를 손으로 당기고 놓는다. 느리게 보기와 파츠 연결선 표시를 켤 수 있다. | 소리, 탄창 교체 동작, 장전 손잡이 별도 레이어. 맵에서는 노리쇠·방아쇠·공이치기, 탄피 배출, 절차적 화염·연기를 재생한다(아래). |
 
 ## 에셋 파이프라인
 
@@ -43,11 +43,26 @@
 
 - 바닥: `Graphic_GraphModularWeapon.Print`가 섹션 메시에 실루엣 1장과 파츠 레이어를 찍는다. 파츠를 바꾸면 `CompGraphModularWeapon.SetParts`가 `DirtyMapMesh`로 다시 찍게 한다. 바닥 무작위 회전(`onGroundRandomRotateAngle`)은 그대로 따른다.
 - 장착: `Patch_DrawEquipmentAiming_GraphModularWeapon`이 그래프 총기만 가로채 같은 구성을 실시간으로 그린다. 조준각·서쪽 좌우 반전·`equippedAngleOffset`·반동(`ModularWeaponRecoilUtility.Resolve`)은 기존 모듈러 총기와 같은 규칙이다. 기존 패치와 렌더러는 바꾸지 않았다.
-- 격발: `Notify_UsedWeapon`이 마지막 발사 틱을 기록하고, 장착 상태에서 노리쇠 운반체·방아쇠·공이치기를 RPM 기반 한 주기 동안 움직인다. 탄피·총구 화염은 맵에서 아직 그리지 않는다.
+- 격발: `Patch_Verb_GraphModularWeaponShot`(`Verb_LaunchProjectile.TryCastShot` 성공 후)이 `CompGraphModularWeapon.NotifyShot`을 부른다. 장착 상태에서 노리쇠 운반체·방아쇠·공이치기가 RPM 기반 한 주기 동안 움직이고, 아래의 절차적 총구 화염·연기와 탄피가 맵에 나온다. 바닐라 총구 섬광은 총기 Def의 `muzzleFlashScale` 0으로 끈다.
+- 효과 위치: 장착 총기를 그릴 때 기록한 자세(위치·각도·좌우 반전)로 총구와 배출구를 월드 좌표로 바꾼다. 30프레임 넘게 그려지지 않은(화면 밖) 총기는 폰 위치와 표적 방향으로 자세를 계산한다.
+- 탄피: 배출구에서 총기 오른쪽(측면도의 위쪽)·약간 앞쪽으로 튀어 미끄러지다 멈추고 2.4초 뒤 사라진다. 크기는 실제 45mm 탄피 비율이다. 기존 탄피 텍스처를 읽기만 한다.
 - 크기: 원본 캔버스 1px = 0.4/1024칸이다. 기존 무기 이미지(1024px = 1칸)와 같은 축척이다.
 - 외곽선(`GraphWeaponOutline`): 장착 파츠 레이어의 알파를 맵 해상도(캔버스의 0.4배)로 읽어 합친 뒤, 3-4 chamfer 거리 변환으로 16px(기존 `_Outline` 두께, 1024px 기준) 바깥까지 키운 검은 실루엣을 만든다. 파츠 조합별로 한 번 만들고 캐시한다. 휴지 자세 기준이라 노리쇠가 움직여도 윤곽은 그대로다(움직이는 부품은 총몸 안쪽이다).
 - 그리기 수: 총기 하나에 실루엣 1 + 레이어 약 18장. 레이어마다 8방향 사본을 그리는 방식(약 160회)은 폰이 많을 때 부담이 커 쓰지 않았다.
-- 게임 리소스 경계: 게임 텍스처는 CPU에서 읽을 수 없어 `RenderTexture`·`Graphics.Blit`·`ReadPixels`로 알파를 읽고, 만든 실루엣은 `Texture2D`·`MaterialPool`로 등록한다. 기존 `ModularWeaponTextureData`와 같은 종류의 4단계(리소스) 경계다. 배치·회전·거리 변환 계산은 `System.Numerics`·`Waylith.Math`다.
+- 게임 리소스 경계: 게임 텍스처는 CPU에서 읽을 수 없어 `RenderTexture`·`Graphics.Blit`·`ReadPixels`로 알파를 읽고, 만든 실루엣은 `Texture2D`·`MaterialPool`로 등록한다. 기존 `ModularWeaponTextureData`와 같은 종류의 4단계(리소스) 경계다. 배치·회전·거리 변환 계산은 `System.Numerics`·`Waylith.Math`다. 화염·연기 생성도 `Waylith.Math.Color32` 배열로 계산하고 `Texture2D.SetPixels32` 직전에만 게임 색상으로 바꾼다. 효과 시계는 `Waylith.Time`이다.
+
+## 총구 화염·연기 (절차적 생성)
+
+미리 그린 이미지를 쓰지 않는다. `GraphMuzzleFx`가 총기 설정에서 프레임 시퀀스를 계산해 만든다.
+
+- 입력(`GraphMuzzleSettings.From`): 총열 길이(`barrelLengthInches`), 총구 장치(`muzzleDevice`: 소염률, 전방 원뿔 퍼짐각, 포트 분사 방향·세기, 배플 여부), 가스 조절, 총기의 탄약 에너지(`muzzleEnergy`).
+  - 화염 세기 = (20/총열 인치)^1.3 × 에너지 × (1 - 0.15·(가스 조절-1)) × (1 - 소염률). 짧은 총열일수록 미연소 장약이 많아 커지고, 가스를 더 열면 총구 압력이 조금 준다.
+  - 2차 화구(fireball)는 세기 0.8을 넘는 소염되지 않은 화염에서만 생긴다. 연기 양은 총열 길이와 에너지로 정하고, 배플형 장치는 연기를 늘린다.
+- 화염 프레임(160×80, 6프레임): 총구에서 앞쪽으로 퍼지는 가스 원뿔, 장치 슬롯을 따라 나오는 포트 분사(A2: 위쪽만, 아래 막힘 / A1: 위아래), 맨 총구 앞의 충격 다이아몬드, 뒤 프레임에서 부푸는 2차 화구를 밀도 필드로 합친다. 4옥타브 값 노이즈로 난류를 넣고 밀도를 온도 색(암적색→주황→노랑→흰 중심)으로 바꿔 가산 발광(`MoteGlow`)으로 그린다.
+- 연기 프레임(112×112, 14프레임): 노이즈로 깎인 여러 덩어리가 앞·위로 흘러가며 커지고 옅어진다(반투명, 맵 조명을 받는다).
+- 변형 3종을 만들어 발사마다 무작위로 고른다. 설정 조합마다 캐시하고, 각 프레임은 처음 그려질 때 만든다. 실제 1.7에서 프레임 하나 최대 약 16ms, 한 설정 전체(60프레임) 약 0.44초라 첫 발에 몰아서 만들지 않는다.
+- 맵 재생: `MapComponent_GraphWeaponEffects`가 게임 시간(일시정지 시 멈춤, 배속 반영)으로 화염 0.09초, 연기 1.4초를 재생한다. 모딩 창은 같은 프레임을 느리게 보기 배율로 재생하고 오른쪽 패널에 화염·연기 세기를 표시한다.
+- 실제 1.7 값: 14.5인치 맨 총구 1.52(화구 있음), 14.5인치 A2(M4A1) 0.58, 같은 총에 가스 160% 0.53, 20인치 맨 총구 1.00, 20인치 A1 0.50, 20인치 A2(M16A2) 0.38.
 
 ## 신뢰성 모델 (검토 결과)
 
@@ -82,6 +97,8 @@
 | `CompGraphModularWeapon.cs` | 총기별 파츠 목록·가스 조절 저장, 명령 버튼, 발사 자세 |
 | `GraphWeaponWorldRenderer.cs` | 바닥·장착 렌더링, 장착 그리기 패치 |
 | `GraphWeaponOutline.cs` | 파츠 조합별 외곽선 실루엣 생성·캐시 |
+| `GraphMuzzleFx.cs` | 총구 설정, 화염·연기 프레임 절차적 생성·캐시 |
+| `GraphWeaponWorldEffects.cs` | 맵 화염·연기·탄피 재생, 발사 감지 패치 |
 | `Defs/ModernWar/ModularGraph/` | 생성된 파츠 Def, 총기 4종과 기본 조립 |
 | `Source/Tests/ModularGraph/` | 실제 1.7 게임 검사(Def·텍스처·그래프·가스·번역·창 스크린샷·저장/불러오기) |
 
@@ -94,4 +111,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/ModularGraph/St
 powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot .codex-staging/modulargraph-<날짜> -TimeoutSeconds 300
 ```
 
-결과는 `<RuntimeRoot>/Evidence/checks.txt`, 맵 스크린샷 2장(`map-ground-and-held`, `map-held-closeup`)과 창 스크린샷 3장(`window-factory`, `window-firing`, `window-swapped`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.
+결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 3장(`window-factory`, `window-firing`, `window-swapped`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.

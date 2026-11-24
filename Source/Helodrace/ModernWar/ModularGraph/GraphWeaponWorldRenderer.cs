@@ -139,28 +139,40 @@ namespace Helodrace.ModernWar.ModularGraph
 
         // ---------------------------------------------------------------- realtime (equipped)
 
-        /// <summary>Draws an equipped rifle following the vanilla aiming pose and recoil.</summary>
-        public static void DrawAiming(CompGraphModularWeapon comp, Thing equipment, Vector3 drawLoc, float aimAngle)
+        /// <summary>The vanilla aiming transform: body angle and west mirroring for an aim angle.</summary>
+        public static GraphAimPose AimPose(Thing equipment, Vector3 drawLoc, float aimAngle)
         {
             float angle = aimAngle - 90f;
             bool flipped = false;
-            Mesh mesh = MeshPool.plane10;
             if (aimAngle > 200f && aimAngle < 340f)
             {
-                mesh = MeshPool.plane10Flip;
                 angle -= 180f;
                 angle -= equipment.def.equippedAngleOffset;
                 flipped = true;
             }
             else angle += equipment.def.equippedAngleOffset;
+            return new GraphAimPose { origin = drawLoc, bodyAngle = angle, flipped = flipped, frame = Waylith.Time.FrameCount };
+        }
 
+        /// <summary>Draws an equipped rifle following the vanilla aiming pose and recoil.</summary>
+        public static void DrawAiming(CompGraphModularWeapon comp, Thing equipment, Vector3 drawLoc, float aimAngle)
+        {
+            GraphAimPose pose = AimPose(equipment, drawLoc, aimAngle);
             Vector3 recoilOffset;
             float recoilAngle;
             ModularWeaponRecoilUtility.Resolve(equipment, aimAngle, out recoilOffset, out recoilAngle);
-            Vector3 center = drawLoc + recoilOffset;
-            angle += flipped ? -recoilAngle : recoilAngle;
-            angle %= 360f;
-            Draw(comp, center, angle, flipped, mesh, comp.CurrentPose());
+            pose.origin += recoilOffset;
+            pose.bodyAngle += pose.flipped ? -recoilAngle : recoilAngle;
+            pose.bodyAngle %= 360f;
+            comp.RecordAim(pose);
+            Draw(comp, pose.origin, pose.bodyAngle, pose.flipped, pose.flipped ? MeshPool.plane10Flip : MeshPool.plane10, comp.CurrentPose());
+        }
+
+        /// <summary>A point on the source canvas, in world space for a drawn pose (map ground altitude).</summary>
+        public static Vector3 CanvasToWorld(CompGraphModularWeapon comp, Vector2 canvas, GraphAimPose pose)
+        {
+            Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(canvas, ReferenceCenter(comp.Frame), pose.flipped), pose.bodyAngle);
+            return pose.origin + new Vector3(world.X, 0f, world.Y);
         }
 
         public static void Draw(CompGraphModularWeapon comp, Vector3 origin, float bodyAngle, bool flipped, Mesh mesh, GraphWeaponPose pose)

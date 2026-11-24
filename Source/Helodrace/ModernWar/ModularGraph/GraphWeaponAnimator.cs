@@ -205,12 +205,8 @@ namespace Helodrace.ModernWar.ModularGraph
             return 0f;
         }
 
-        /// <summary>Muzzle flash strength, 0 when not firing.</summary>
-        public float Flash(double now)
-        {
-            double t = (now - flashAt) / (0.05 * SlowMotion / 4f);
-            return t < 0 || t > 1 ? 0f : 1f - (float)t;
-        }
+        /// <summary>When the latest round left the muzzle.</summary>
+        public double LastFlashAt => flashAt;
 
         private static float Ramp(double now, double start, double length)
             => length <= 0 ? (now >= start ? 1f : 0f) : Ramp01((float)((now - start) / length));

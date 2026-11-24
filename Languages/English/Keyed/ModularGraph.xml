@@ -86,6 +86,8 @@
   <HDG_Gas_Short>short-stroking</HDG_Gas_Short>
   <HDG_Gas_Nominal>nominal</HDG_Gas_Nominal>
   <HDG_Gas_Over>over-gassed</HDG_Gas_Over>
+  <HDG_Stats_Muzzle>Muzzle flash {0} · smoke {1}</HDG_Stats_Muzzle>
+  <HDG_Stats_MuzzleDetail>{0}-inch barrel, flash suppression {1}. Flash and smoke are generated from these settings.</HDG_Stats_MuzzleDetail>
   <HDG_Stats_Reliability>Reliability</HDG_Stats_Reliability>
   <HDG_Stats_Base>Base cycle chance: {0}</HDG_Stats_Base>
   <HDG_Stats_Factor>{0}: ×{1}</HDG_Stats_Factor>

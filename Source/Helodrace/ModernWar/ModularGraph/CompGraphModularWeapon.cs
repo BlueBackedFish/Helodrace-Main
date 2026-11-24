@@ -45,10 +45,27 @@ namespace Helodrace.ModernWar.ModularGraph
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
         }
 
-        public override void Notify_UsedWeapon(Pawn pawn)
+        private GraphAimPose lastAim = new GraphAimPose { frame = -1000 };
+
+        /// <summary>Records where the equipped rifle was drawn, for placing shot effects.</summary>
+        public void RecordAim(GraphAimPose pose) => lastAim = pose;
+
+        /// <summary>One successful shot: cycles the moving parts and starts muzzle and casing effects.</summary>
+        public void NotifyShot(Verb verb)
         {
-            base.Notify_UsedWeapon(pawn);
             lastShotTick = Find.TickManager.TicksGame;
+            Pawn shooter = verb.CasterPawn;
+            Map map = shooter?.MapHeld;
+            if (map == null) return;
+            GraphAimPose pose = lastAim;
+            if (Waylith.Time.FrameCount - pose.frame > 30)
+            {
+                // Not drawn recently (off screen): aim from the pawn toward the target.
+                float aimAngle = verb.CurrentTarget.IsValid
+                    ? (verb.CurrentTarget.CenterVector3 - shooter.DrawPos).AngleFlat() : shooter.Rotation.AsAngle;
+                pose = GraphWeaponWorldRenderer.AimPose(parent, shooter.DrawPos.ToNative(), aimAngle);
+            }
+            map.GetComponent<MapComponent_GraphWeaponEffects>()?.Shot(this, pose);
         }
 
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>

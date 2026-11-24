@@ -197,6 +197,7 @@ PARTS = [
 
     # ---- barrels
     dict(defName="HDG_AR15_Barrel_145", slot="barrel", required=True, massKg=0.70, gasDrive=1.15,
+         barrelLengthInches=14.5, muzzle=CARBINE_MUZZLE,
          label="14.5-inch carbine barrel",
          description="Carbine barrel with M4 feed ramps, a carbine-length gas port and a step cut for an under-barrel launcher.",
          layers=[L("HDG_AR15_M4A1_Ar15M414_5Barrel", "barrel"), L("HDG_AR15_M4A1_HandguardBarrelCapBarrelCap", "delta_ring")],
@@ -205,6 +206,7 @@ PARTS = [
                   S("ar15_gas_port_carbine", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
                   S("ar15_hg_cap_carbine", (1579, 205))]),
     dict(defName="HDG_AR15_Barrel_20A2", slot="barrel", required=True, massKg=1.00, gasDrive=1.0,
+         barrelLengthInches=20, muzzle=RIFLE_MUZZLE,
          label="20-inch A2 rifle barrel",
          description="Rifle barrel with a thickened muzzle section and a rifle-length gas port.",
          layers=[L("HDG_AR15_M16A2_Ar15M16a220Barrel", "barrel"), L("HDG_AR15_M4A1_HandguardBarrelCapBarrelCap", "delta_ring")],
@@ -213,6 +215,7 @@ PARTS = [
                   S("ar15_gas_port_rifle", RIFLE_GAS), S("ar15_delta_ring", BARREL_SEAT),
                   S("ar15_hg_cap_rifle", (1909, 205))]),
     dict(defName="HDG_AR15_Barrel_20Pencil", slot="barrel", required=True, massKg=0.85, gasDrive=1.0,
+         barrelLengthInches=20, muzzle=RIFLE_MUZZLE,
          label="20-inch pencil barrel",
          description="Thin early rifle barrel with a rifle-length gas port.",
          layers=[L("HDG_AR15_M16A1_Ar15M16a120PencilBarrel", "barrel"), L("HDG_AR15_M16A1_HandguardBarrelCap", "delta_ring")],
@@ -265,12 +268,14 @@ PARTS = [
          label="A2 flash hider",
          description="Birdcage flash hider closed on the underside to keep dust down when firing prone.",
          layers=[L("HDG_AR15_M4A1_USGIA2FlashHider", "muzzle")],
-         parents=[P("ar15_muzzle_thread", CARBINE_MUZZLE, True)], muzzle=(2097, 206)),
+         parents=[P("ar15_muzzle_thread", CARBINE_MUZZLE, True)], muzzle=(2097, 206),
+         muzzleDevice=dict(flashSuppression=0.62, coneSpread=7, jets=[(78, 0.55), (60, 0.3)])),
     dict(defName="HDG_AR15_Muzzle_A1", slot="muzzle", massKg=0.05,
          label="A1 flash hider",
          description="Birdcage flash hider with open slots all round.",
          layers=[L("HDG_AR15_M16A1_USGIA1FlashHider", "muzzle")],
-         parents=[P("ar15_muzzle_thread", RIFLE_MUZZLE, True)], muzzle=(2446, 206)),
+         parents=[P("ar15_muzzle_thread", RIFLE_MUZZLE, True)], muzzle=(2446, 206),
+         muzzleDevice=dict(flashSuppression=0.5, coneSpread=8, jets=[(72, 0.45), (-72, 0.45)])),
 
     # ---- magazines
     dict(defName="HDG_AR15_Magazine_30", slot="magazine", massKg=0.12, capacity=30,
@@ -306,7 +311,7 @@ def build():
         out.append("    <description>%s</description>" % escape(part["description"]))
         out.append("    <family>%s</family>" % FAMILY)
         out.append("    <slot>%s</slot>" % part["slot"])
-        for key in ("massKg", "gasDrive", "bufferMass", "capacity"):
+        for key in ("massKg", "gasDrive", "bufferMass", "capacity", "barrelLengthInches"):
             if key in part:
                 out.append("    <%s>%g</%s>" % (key, part[key], key))
         if "burst" in part:
@@ -317,6 +322,17 @@ def build():
         for key in ("ejectionPort", "muzzle"):
             if key in part:
                 out.append("    <%s>%s</%s>" % (key, point(part[key]), key))
+        device = part.get("muzzleDevice")
+        if device:
+            out.append("    <muzzleDevice>")
+            out.append("      <flashSuppression>%g</flashSuppression>" % device["flashSuppression"])
+            out.append("      <coneSpread>%g</coneSpread>" % device["coneSpread"])
+            if device.get("jets"):
+                out.append("      <jets>")
+                for angle, strength in device["jets"]:
+                    out.append("        <li><angle>%g</angle><strength>%g</strength></li>" % (angle, strength))
+                out.append("      </jets>")
+            out.append("    </muzzleDevice>")
         out.append("    <layers>")
         for layer in part["layers"]:
             x, y, w, h = boxes[layer["texture"]]

@@ -146,6 +146,45 @@ public sealed class Checks : GameComponent
             $"Gas at 160% over-gasses at {m16Comp.Performance.RoundsPerMinute:0} rpm, stoppage every {m16Comp.Performance.RoundsPerStoppage:0}");
         m16Comp.GasSetting = 1f;
 
+        // Procedural muzzle effects: settings order the flash, generation is timed, frames are saved for review.
+        GraphMuzzleDevice a2 = Part("HDG_AR15_Muzzle_A2").muzzleDevice, a1 = Part("HDG_AR15_Muzzle_A1").muzzleDevice;
+        var cases = new (string name, GraphMuzzleSettings settings)[]
+        {
+            ("14.5in bare", new GraphMuzzleSettings { barrelInches = 14.5f }),
+            ("14.5in A2 (M4A1)", new GraphMuzzleSettings { barrelInches = 14.5f, device = a2 }),
+            ("14.5in A2 gas 160%", new GraphMuzzleSettings { barrelInches = 14.5f, device = a2, gasSetting = 1.6f }),
+            ("20in bare", new GraphMuzzleSettings { barrelInches = 20f }),
+            ("20in A1 (M16A1)", new GraphMuzzleSettings { barrelInches = 20f, device = a1 }),
+            ("20in A2 (M16A2)", new GraphMuzzleSettings { barrelInches = 20f, device = a2 }),
+        };
+        foreach (var c in cases)
+            Write($"  muzzle {c.name}: flash {c.settings.Intensity:0.00}, fireball {c.settings.Fireball:0.00}, smoke {c.settings.Smoke:0.00}, flash {c.settings.FlashCells:0.00} cells");
+        Check(cases[0].settings.Intensity > cases[3].settings.Intensity && cases[3].settings.Intensity > cases[5].settings.Intensity
+              && cases[1].settings.Intensity > cases[5].settings.Intensity && cases[2].settings.Intensity < cases[1].settings.Intensity
+              && cases[0].settings.Fireball > 0f && cases[5].settings.Fireball == 0f,
+            "Flash grows with a shorter barrel, shrinks with a flash hider and slightly with more gas; only strong bare flashes make a fireball");
+        GraphMuzzleFx.Set generated = GraphMuzzleFx.For(cases[1].settings);
+        double slowest = 0, total = 0;
+        for (int v = 0; v < GraphMuzzleFx.Variants; v++)
+        {
+            for (int f = 0; f < GraphMuzzleFx.FlashFrames; f++)
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                Check2(generated.FlashMaterial(v, f) != null);
+                slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds); total += watch.Elapsed.TotalMilliseconds;
+            }
+            for (int f = 0; f < GraphMuzzleFx.SmokeFrames; f++)
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                Check2(generated.SmokeMaterial(v, f) != null);
+                slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds); total += watch.Elapsed.TotalMilliseconds;
+            }
+        }
+        Check(slowest < 30,
+            $"Frames generate lazily: {GraphMuzzleFx.Variants}x{GraphMuzzleFx.FlashFrames} flash + {GraphMuzzleFx.Variants}x{GraphMuzzleFx.SmokeFrames} smoke frames in {total:0} ms, slowest frame {slowest:0.0} ms");
+        Check(ReferenceEquals(generated, GraphMuzzleFx.For(cases[1].settings)), "Generated frames are cached per setting");
+        SaveSheets(cases);
+
         // Map: rifles on the ground and held by drafted pawns, drawn from parts with a generated outline.
         var drawInfo = Harmony.GetPatchInfo(AccessTools.Method(typeof(PawnRenderUtility), nameof(PawnRenderUtility.DrawEquipmentAiming)));
         Check(drawInfo != null && drawInfo.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Patch_DrawEquipmentAiming_GraphModularWeapon)),
@@ -192,7 +231,7 @@ public sealed class Checks : GameComponent
         yield return 20;
         Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 3.5f);
         CompGraphModularWeapon heldComp = holders[0].equipment.Primary.TryGetComp<CompGraphModularWeapon>();
-        heldComp.Notify_UsedWeapon(holders[0]);
+        heldComp.NotifyShot(holders[0].equipment.PrimaryEq.PrimaryVerb);
         Find.TickManager.DoSingleTick();
         Find.TickManager.DoSingleTick();
         GraphWeaponPose pose = heldComp.CurrentPose();
@@ -200,6 +239,31 @@ public sealed class Checks : GameComponent
         yield return 30;
         Shot("map-held-closeup.png");
         yield return 20;
+        // Live fire: a drafted pawn shoots a burst at a wall; flash, smoke and casings appear on the map.
+        Pawn shooter = holders[0];
+        Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog), shooter.Position + new IntVec3(6, 0, 0), map);
+        var effects = map.GetComponent<MapComponent_GraphWeaponEffects>();
+        Check(effects != null, "Map effect component exists");
+        Verb verb = shooter.equipment.PrimaryEq.PrimaryVerb;
+        shooter.stances.SetStance(new Stance_Mobile());
+        Check(verb.TryStartCastOn(new LocalTargetInfo(wall)), "Shooter starts a burst at the wall");
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+        bool flashShot = false, smokeShot = false;
+        int maxFlashes = 0, maxCasings = 0, quietFrames = 0;
+        for (int frame = 0; frame < 900 && !(flashShot && smokeShot); frame++)
+        {
+            yield return 0;
+            maxFlashes = Math.Max(maxFlashes, effects.ActiveFlashes);
+            maxCasings = Math.Max(maxCasings, effects.ActiveCasings);
+            if (!flashShot && effects.ActiveFlashes > 0) { Shot("map-firing-flash.png"); flashShot = true; }
+            else if (flashShot && effects.ActiveFlashes == 0 && ++quietFrames == 20)
+            { Shot("map-firing-smoke.png"); smokeShot = true; }
+        }
+        Find.TickManager.Pause();
+        Check(maxFlashes > 0 && effects.ActiveSmoke > 0 && maxCasings > 0,
+            $"Firing on the map plays generated flash and smoke and ejects casings (peak {maxFlashes} flashes, {maxCasings} casings)");
+        yield return 10;
+        wall.Destroy();
         foreach (Pawn pawn in holders) pawn.Destroy();
         foreach (Thing thing in ground) thing.Destroy();
 
@@ -249,6 +313,42 @@ public sealed class Checks : GameComponent
               && Math.Abs(comp.GasSetting - 1.2f) < 0.001f && comp.Assembly.nodes.All(n => n.supported),
             "Swapped parts and gas setting survive save/load");
         yield break;
+    }
+
+    static void Check2(bool ok) { if (!ok) throw new Exception("Frame generation returned nothing"); }
+
+    void SaveSheets((string name, GraphMuzzleSettings settings)[] cases)
+    {
+        // Flash over dark ground (additive), smoke over light ground (alpha), one row per setting.
+        int fw = GraphMuzzleFx.FlashWidth, fh = GraphMuzzleFx.FlashHeight, ss = GraphMuzzleFx.SmokeSize;
+        int smokeColumns = (GraphMuzzleFx.SmokeFrames + 1) / 2;
+        int width = Math.Max(fw * GraphMuzzleFx.FlashFrames, ss * smokeColumns), height = cases.Length * (fh + ss);
+        var sheet = new byte[width * height * 4];
+        for (int i = 0; i < width * height; i++) { sheet[i * 4] = 40; sheet[i * 4 + 1] = 36; sheet[i * 4 + 2] = 32; sheet[i * 4 + 3] = 255; }
+        for (int row = 0; row < cases.Length; row++)
+        {
+            int top = row * (fh + ss);
+            for (int f = 0; f < GraphMuzzleFx.FlashFrames; f++)
+                Blit(sheet, width, GraphMuzzleFx.RenderFlash(cases[row].settings, 0, f), fw, fh, f * fw, top, true, 40);
+            for (int c = 0; c < smokeColumns; c++)
+                Blit(sheet, width, GraphMuzzleFx.RenderSmoke(cases[row].settings, 0, Math.Min(GraphMuzzleFx.SmokeFrames - 1, c * 2)), ss, ss, c * ss, top + fh, false, 150);
+        }
+        Png.Write(Path.Combine(output, "muzzle-frames.png"), sheet, width, height);
+        Write("SHEET: muzzle-frames.png (rows: " + string.Join(", ", cases.Select(c => c.name)) + ")");
+    }
+
+    static void Blit(byte[] sheet, int width, Waylith.Math.Color32[] pixels, int w, int h, int x0, int y0, bool additive, byte ground)
+    {
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                // Frames are stored bottom-up.
+                var p = pixels[(h - 1 - y) * w + x];
+                int i = ((y0 + y) * width + x0 + x) * 4;
+                float a = p.a / 255f;
+                byte Mix(byte c) => additive ? (byte)Math.Min(255, ground + c) : (byte)(ground * (1f - a) + c * a);
+                sheet[i] = Mix(p.r); sheet[i + 1] = Mix(p.g); sheet[i + 2] = Mix(p.b); sheet[i + 3] = 255;
+            }
     }
 
     void Shot(string name)

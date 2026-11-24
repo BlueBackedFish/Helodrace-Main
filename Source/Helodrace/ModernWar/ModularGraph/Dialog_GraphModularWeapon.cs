@@ -479,19 +479,6 @@ namespace Helodrace.ModernWar.ModularGraph
             return new Vector2(1000f, 200f);
         }
 
-        private Vector2? Muzzle()
-        {
-            Vector2? result = null;
-            foreach (GraphPartNode node in comp.Assembly.Supported)
-            {
-                // A muzzle device replaces the bare barrel's muzzle point.
-                if (node.def.muzzle == null) continue;
-                Vector2 point = node.def.muzzle.Value + node.shift;
-                if (result == null || point.X > result.Value.X) result = point;
-            }
-            return result;
-        }
-
         private void DrawCasings(double now)
         {
             Texture2D casing = comp.Frame.casingTexPath.NullOrEmpty() ? null
@@ -506,7 +493,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 // Thrown up and forward out of the port, then falls.
                 Vector2 canvas = item.origin + new Vector2(260f * t, -420f * t + 620f * t * t);
                 Vector2 screen = ToScreen(canvas);
-                float size = 46f * viewScale;
+                float size = 254f * viewScale;
                 Rect rect = new Rect(screen.X - size * 0.5f, screen.Y - size * 0.5f, size, size);
                 GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - t) * 3f)).ToGame();
                 UnityEngine.Matrix4x4 saved = GUI.matrix;
@@ -517,25 +504,67 @@ namespace Helodrace.ModernWar.ModularGraph
             GUI.color = previous;
         }
 
+        private sealed class MuzzleShot
+        {
+            public double start;
+            public int flashVariant, smokeVariant;
+            public Vector2 muzzle;
+            public GraphMuzzleFx.Set set;
+        }
+
+        private readonly List<MuzzleShot> muzzleShots = new List<MuzzleShot>();
+        private readonly System.Random fxRandom = new System.Random();
+        private double lastFlashSeen = double.NegativeInfinity;
+
+        /// <summary>Procedural flash and smoke frames, the same sequences the map uses, slowed with the window.</summary>
         private void DrawMuzzleFlash(double now)
         {
-            float flash = animator.Flash(now);
-            Vector2? muzzle = Muzzle();
-            if (flash <= 0f || muzzle == null) return;
-            Vector2 screen = ToScreen(muzzle.Value);
-            UnityEngine.Color previous = GUI.color;
-            float length = (70f + 50f * flash) * viewScale * 2f;
-            float width = 16f * viewScale * 2f * flash;
-            for (int i = -1; i <= 1; i++)
+            if (animator.LastFlashAt > lastFlashSeen && now >= animator.LastFlashAt)
             {
-                GUI.color = new Color(1f, 0.78f - Mathf.Abs(i) * 0.15f, 0.35f, flash * (i == 0 ? 0.95f : 0.6f)).ToGame();
-                UnityEngine.Matrix4x4 saved = GUI.matrix;
-                UI.RotateAroundPivot(i * 28f, screen.ToGame());
-                float l = i == 0 ? length : length * 0.55f;
-                GUI.DrawTexture(new Rect(screen.X, screen.Y - width * 0.5f, l, width).ToGame(), BaseContent.WhiteTex);
-                GUI.matrix = saved;
+                lastFlashSeen = animator.LastFlashAt;
+                Vector2? point = comp.Assembly.MuzzlePoint;
+                if (point != null)
+                    muzzleShots.Add(new MuzzleShot
+                    {
+                        start = animator.LastFlashAt,
+                        flashVariant = fxRandom.Next(GraphMuzzleFx.Variants),
+                        smokeVariant = fxRandom.Next(GraphMuzzleFx.Variants),
+                        muzzle = point.Value,
+                        set = GraphMuzzleFx.For(GraphMuzzleSettings.From(comp)),
+                    });
+            }
+            float slow = animator.SlowMotion;
+            double flashSeconds = GraphMuzzleFx.FlashSeconds * slow, smokeSeconds = GraphMuzzleFx.SmokeSeconds * slow / 4f;
+            muzzleShots.RemoveAll(shot => now - shot.start > Math.Max(flashSeconds, smokeSeconds));
+            UnityEngine.Color previous = GUI.color;
+            GUI.color = Color.white.ToGame();
+            foreach (MuzzleShot shot in muzzleShots)
+            {
+                double age = now - shot.start;
+                Vector2 screen = ToScreen(shot.muzzle);
+                float pixelsPerCell = viewScale / GraphWeaponWorldRenderer.CellsPerPixel;
+                if (age < smokeSeconds)
+                {
+                    int frame = Math.Min(GraphMuzzleFx.SmokeFrames - 1, (int)(age / smokeSeconds * GraphMuzzleFx.SmokeFrames));
+                    float side = shot.set.settings.SmokeCells * pixelsPerCell;
+                    DrawAnchored(shot.set.Smoke(shot.smokeVariant, frame), screen, GraphMuzzleFx.SmokeMuzzle, new Vector2(side, side));
+                }
+                if (age < flashSeconds && shot.set.settings.Intensity > 0.05f)
+                {
+                    int frame = Math.Min(GraphMuzzleFx.FlashFrames - 1, (int)(age / flashSeconds * GraphMuzzleFx.FlashFrames));
+                    float length = shot.set.settings.FlashCells * pixelsPerCell;
+                    DrawAnchored(shot.set.Flash(shot.flashVariant, frame), screen, GraphMuzzleFx.FlashMuzzle,
+                        new Vector2(length, length * GraphMuzzleFx.FlashHeight / GraphMuzzleFx.FlashWidth));
+                }
             }
             GUI.color = previous;
+        }
+
+        /// <summary>Draws an image so its <paramref name="anchor"/> (fraction, y up) lands on <paramref name="screen"/>.</summary>
+        private static void DrawAnchored(Texture2D texture, Vector2 screen, Vector2 anchor, Vector2 size)
+        {
+            Rect rect = new Rect(screen.X - anchor.X * size.X, screen.Y - (1f - anchor.Y) * size.Y, size.X, size.Y);
+            GUI.DrawTexture(rect.ToGame(), texture);
         }
 
         private void DrawLinks()
@@ -655,6 +684,14 @@ namespace Helodrace.ModernWar.ModularGraph
                 DrawGasGauge(listing.GetRect(34f).ToNative(), stats);
                 listing.Label("HDG_Stats_Rpm".Translate(stats.RoundsPerMinute.ToString("0")));
             }
+            GraphMuzzleSettings muzzle = GraphMuzzleSettings.From(comp);
+            listing.Label("HDG_Stats_Muzzle".Translate(muzzle.Intensity.ToString("0.00"), muzzle.Smoke.ToString("0.00")));
+            Text.Font = GameFont.Tiny;
+            GUI.color = new Color(0.65f, 0.7f, 0.72f).ToGame();
+            listing.Label("HDG_Stats_MuzzleDetail".Translate(muzzle.barrelInches.ToString("0.#"),
+                muzzle.device.flashSuppression.ToStringPercent()));
+            GUI.color = Color.white.ToGame();
+            Text.Font = GameFont.Small;
             listing.Gap(8f);
 
             Text.Font = GameFont.Medium;
