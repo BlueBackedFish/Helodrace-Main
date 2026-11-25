@@ -141,6 +141,7 @@
 | `GraphGunshotAudio.cs` | 총성 캐시와 게임 원샷 재생 |
 | `GraphBulletCrack.cs` | 초음속 탄 파열음 합성·캐시, 궤적 위 재생 |
 | `ProceduralGunfire.cs` | 일반 총기·포탑의 실탄약·총구 장치 Def, 총기 설정 확장, 바닐라 사운드·화염 끄기, 발사 처리([설정표](ProceduralGunfire_RealWeapons.md)) |
+| `Source/Helodrace/Future/LanceLra7*.cs` | LANCE LRA-7의 설정 기반 발사음·플라스마 효과. 이 폴더의 합성 도구를 재사용한다([LANCE_LRA7_Effects.md](LANCE_LRA7_Effects.md)) |
 | `Defs/ModernWar/ModularGraph/` | 생성된 파츠 Def, 총기 5종과 기본 조립 |
 | `Source/Tests/ModularGraph/` | 실제 1.7 게임 검사(Def·텍스처·그래프·가스·번역·창 스크린샷·저장/불러오기) |
 

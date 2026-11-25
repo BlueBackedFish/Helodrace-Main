@@ -121,7 +121,6 @@ English Keyed의 모든 키에 대응하는 한국어 키가 존재합니다.
 | 번호 | Def 유형 | 번역 키 | 영문 원문 | 임시 한국어 번역 |
 |---:|---|---|---|---|
 | 56 | ThingDef | `HD_LANCE_LRA7_Beam.label` | LRA-7 coupled-mass shot | LRA-7 결합 질량탄 |
-| 57 | ThingDef | `HD_LANCE_LRA7_BeamEffect.label` | LRA-7 beam effect | LRA-7 빔 효과 |
 | 58 | ThingDef | `HD_LANCE_LRA7_FeedbackWave.label` | LRA-7 feedback wave | LRA-7 피드백 파동 |
 | 59 | ThingDef | `HD_Gun_LANCE_LRA7_Weapon.label` | LANCE LRA-7 | LANCE LRA-7 |
 | 60 | ThingDef | `HD_Gun_LANCE_LRA7_Weapon.description` | A second-generation LANCE rifle using a single-measurement system to couple its positive- and negative-mass projectiles. The coupled shot gains destructive energy over distance; beyond its safe separation envelope it collapses into a feedback runaway. | 양질량탄과 음질량탄을 결합하는 단일 측정 체계를 사용하는 2세대 LANCE 소총입니다. 결합탄은 비행 거리가 늘수록 파괴 에너지를 얻지만 안전 분리 범위를 넘으면 피드백 폭주로 붕괴합니다. |

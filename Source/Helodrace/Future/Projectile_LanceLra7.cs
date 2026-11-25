@@ -24,9 +24,27 @@ namespace Helodrace.Future
         public float attractionConeAngle = 70f;
         public int attractionPullCells = 2;
         public float vacuumBurnDamage = 5f;
-        public int beamDurationTicks = 7;
-        public float beamWidth = 0.12f;
-        public SoundDef shotSound;
+        /// <summary>2nd-generation single-measurement coupling: time from the measurement to release.</summary>
+        public float couplingSeconds = 0.036f;
+        /// <summary>Warhead separation at release against the measured separation.</summary>
+        public float finalSeparation = 0.18f;
+        /// <summary>Speed of the coupled shot as a fraction of light speed.</summary>
+        public float velocityC = 0.0005f;
+        /// <summary>Energy the shot leaves in the air per metre at the muzzle (J/m); sets the channel's sound.</summary>
+        public float channelJoulesPerMeter = 40f;
+
+        private LanceLra7ShotModel model;
+
+        /// <summary>The sound and light model; its energy grows along the path like the shot's damage.</summary>
+        public LanceLra7ShotModel Model(ThingDef projectile) => model ??= new LanceLra7ShotModel
+        {
+            couplingSeconds = couplingSeconds,
+            finalSeparation = finalSeparation,
+            velocityC = velocityC,
+            channelJoulesPerMeter = channelJoulesPerMeter,
+            damageBase = projectile.projectile.GetDamageAmount((Thing)null),
+            damagePerCell = damagePerCell,
+        };
     }
 
     /// <summary>
@@ -77,8 +95,7 @@ namespace Helodrace.Future
                     impactCell = missedCell;
                 }
             }
-            SpawnBeamEffect(map, nativeOrigin, impactCell.ToVector3Shifted().ToNative(), extension);
-            PlayBeamSound(map, nativeOrigin, impactCell.ToVector3Shifted().ToNative(), extension);
+            PlayShot(map, launcher, equipment, nativeOrigin, impactCell.ToVector3Shifted().ToNative(), extension);
 
             Position = impactCell;
             float damage = def.projectile.GetDamageAmount(equipment) + distance * (extension?.damagePerCell ?? 0.36f);
@@ -320,56 +337,35 @@ namespace Helodrace.Future
             GenSpawn.Spawn(wave, originCell, map);
         }
 
-        private static void SpawnBeamEffect(Map map, Vector3 origin, Vector3 destination, LanceLra7ProjectileExtension extension)
+        /// <summary>
+        /// The generated emitter, channel and impact frames and the synthesized shot. The
+        /// channel starts at the muzzle: 0.4 cells ahead of the shooter plus 45% of the gun's
+        /// graphic, like the procedural gunfire of ordinary guns.
+        /// </summary>
+        private void PlayShot(Map map, Thing launcher, Thing equipment, Vector3 origin, Vector3 impact, LanceLra7ProjectileExtension extension)
         {
-            ThingDef effectDef = DefDatabase<ThingDef>.GetNamedSilentFail("HD_LANCE_LRA7_BeamEffect");
-            if (effectDef == null)
+            if (extension == null)
             {
                 return;
             }
 
-            const float maximumSegmentLength = 6f;
-            float totalLength = Vector3.Distance(origin, destination);
-            int segmentCount = Mathf.Max(1, Mathf.CeilToInt(totalLength / maximumSegmentLength));
-            int duration = extension?.beamDurationTicks ?? 7;
-            float width = extension?.beamWidth ?? 0.12f;
-            for (int index = 0; index < segmentCount; index++)
+            LanceLra7ShotModel model = extension.Model(def);
+            Vector3 path = impact - origin;
+            path.Y = 0f;
+            Vector3 muzzle = origin;
+            if (path.LengthSquared() > 1e-4f)
             {
-                float startProgress = index / (float)segmentCount;
-                float endProgress = (index + 1) / (float)segmentCount;
-                Vector3 segmentStart = SpatialMath.Interpolate(origin, destination, startProgress);
-                Vector3 segmentEnd = SpatialMath.Interpolate(origin, destination, endProgress);
-                IntVec3 anchorCell = SpatialMath.Interpolate(segmentStart, segmentEnd, 0.5f).ToGame().ToIntVec3();
-                if (!anchorCell.InBounds(map))
-                {
-                    continue;
-                }
-
-                LanceLra7BeamEffect effect = ThingMaker.MakeThing(effectDef) as LanceLra7BeamEffect;
-                if (effect == null)
-                {
-                    continue;
-                }
-
-                effect.Initialize(segmentStart, segmentEnd, duration, width);
-                GenSpawn.Spawn(effect, anchorCell, map);
+                ThingDef gun = equipment?.def;
+                float reach = 0.4f + (gun?.equippedDistanceOffset ?? 0f) + 0.45f * (gun?.graphicData?.drawSize.x ?? 0.8f);
+                muzzle = origin + Vector3.Normalize(path) * System.MathF.Min(reach, path.Length());
             }
-        }
-
-        private static void PlayBeamSound(Map map, Vector3 origin, Vector3 destination, LanceLra7ProjectileExtension extension)
-        {
-            SoundDef sound = extension?.shotSound;
-            if (sound == null)
+            float cells = (impact - muzzle).Length();
+            map.GetComponent<MapComponent_LanceLra7Effects>()?.Shot(model, muzzle, impact, true);
+            IntVec3 soundCell = (launcher?.Spawned == true ? launcher.Position : muzzle.ToGame().ToIntVec3());
+            if (soundCell.InBounds(map))
             {
-                return;
+                LanceLra7Synth.Play(model, cells, new TargetInfo(soundCell, map));
             }
-
-            IntVec3 soundCell = SpatialMath.Interpolate(origin, destination, 0.5f).ToGame().ToIntVec3();
-            if (!soundCell.InBounds(map))
-            {
-                soundCell = origin.ToGame().ToIntVec3();
-            }
-            sound.PlayOneShot(new TargetInfo(soundCell, map));
         }
     }
 
@@ -484,84 +480,6 @@ namespace Helodrace.Future
             {
                 Destroy(DestroyMode.Vanish);
             }
-        }
-    }
-
-    [StaticConstructorOnStartup]
-    public sealed class LanceLra7BeamEffect : Thing
-    {
-        private const int GradientSteps = 16;
-        private static Material[] outerMaterials;
-        private static Material[] coreMaterials;
-
-        private Vector3 origin;
-        private Vector3 destination;
-        private int ticksLeft;
-        private int initialTicks;
-        private float width;
-
-        private static void EnsureGradientMaterials()
-        {
-            if (outerMaterials != null && coreMaterials != null)
-            {
-                return;
-            }
-
-            outerMaterials = new Material[GradientSteps];
-            coreMaterials = new Material[GradientSteps];
-            Color outerStart = new Color(1f, 1f, 1f, 0.76f);
-            Color outerEnd = new Color(0.55f, 0.86f, 1f, 0.76f);
-            Color coreStart = new Color(1f, 1f, 1f, 0.99f);
-            Color coreEnd = new Color(0.82f, 0.95f, 1f, 0.99f);
-            for (int index = 0; index < GradientSteps; index++)
-            {
-                float progress = index / (float)(GradientSteps - 1);
-                outerMaterials[index] = SolidColorMaterials.SimpleSolidColorMaterial(Color.Lerp(outerStart, outerEnd, progress).ToGame());
-                coreMaterials[index] = SolidColorMaterials.SimpleSolidColorMaterial(Color.Lerp(coreStart, coreEnd, progress).ToGame());
-            }
-        }
-
-        public void Initialize(Vector3 beamOrigin, Vector3 beamDestination, int durationTicks, float beamWidth)
-        {
-            origin = beamOrigin;
-            destination = beamDestination;
-            initialTicks = ticksLeft = Mathf.Max(1, durationTicks);
-            width = Mathf.Max(0.02f, beamWidth);
-        }
-
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            NativeVectorScribe.Look(ref origin, "origin");
-            NativeVectorScribe.Look(ref destination, "destination");
-            Scribe_Values.Look(ref ticksLeft, "ticksLeft");
-            Scribe_Values.Look(ref initialTicks, "initialTicks");
-            Scribe_Values.Look(ref width, "width", 0.12f);
-        }
-
-        protected override void Tick()
-        {
-            base.Tick();
-            if (--ticksLeft <= 0)
-            {
-                Destroy(DestroyMode.Vanish);
-            }
-        }
-
-        protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
-        {
-            EnsureGradientMaterials();
-            float fade = Mathf.Clamp01(ticksLeft / (float)Mathf.Max(1, initialTicks));
-            float colorProgress = 1f - fade;
-            int materialIndex = Mathf.Clamp(
-                Mathf.RoundToInt(colorProgress * (GradientSteps - 1)),
-                0,
-                GradientSteps - 1);
-            Vector3 start = origin;
-            Vector3 end = destination;
-            start.Y = end.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
-            GenDraw.DrawLineBetween(start.ToGame(), end.ToGame(), outerMaterials[materialIndex], width * fade);
-            GenDraw.DrawLineBetween(start.ToGame(), end.ToGame(), coreMaterials[materialIndex], width * 0.34f * fade);
         }
     }
 }

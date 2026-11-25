@@ -153,7 +153,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// loud reports are held dense like recorded gunshots instead of clipping, quiet ones
         /// pass untouched.
         /// </summary>
-        private static void Master(float[] pcm, float gain)
+        internal static void Master(float[] pcm, float gain)
         {
             int lookahead = (int)(0.002f * SampleRate);
             float release = 1f - MathF.Exp(-1f / (0.06f * SampleRate));
@@ -347,7 +347,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>RBJ band-pass biquad (constant skirt gain).</summary>
-        private static void BandPass(float[] buffer, float centre, float q)
+        internal static void BandPass(float[] buffer, float centre, float q)
         {
             float w = 2f * MathF.PI * centre / SampleRate, alpha = MathF.Sin(w) / (2f * q), cos = MathF.Cos(w);
             float a0 = 1f + alpha, b0 = alpha / a0, b2 = -alpha / a0, a1 = -2f * cos / a0, a2 = (1f - alpha) / a0;

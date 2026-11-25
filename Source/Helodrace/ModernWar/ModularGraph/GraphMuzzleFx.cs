@@ -182,7 +182,7 @@ namespace Helodrace.ModernWar.ModularGraph
             return set;
         }
 
-        private static Texture2D Upload(Color32[] pixels, int width, int height, string name)
+        internal static Texture2D Upload(Color32[] pixels, int width, int height, string name)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
             {
@@ -317,13 +317,13 @@ namespace Helodrace.ModernWar.ModularGraph
 
         // ---------------------------------------------------------------- noise
 
-        private static float Smooth(float t)
+        internal static float Smooth(float t)
         {
             t = Mathf.Clamp01(t);
             return t * t * (3f - 2f * t);
         }
 
-        private static float Hash01(int x, int y, int seed)
+        internal static float Hash01(int x, int y, int seed)
         {
             unchecked
             {
@@ -344,7 +344,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>Four-octave fractal noise in 0..1.</summary>
-        private static float Fbm(float x, float y, int seed)
+        internal static float Fbm(float x, float y, int seed)
         {
             float sum = 0f, amplitude = 0.5f, total = 0f;
             for (int octave = 0; octave < 4; octave++)
