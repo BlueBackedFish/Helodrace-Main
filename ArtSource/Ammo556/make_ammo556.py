@@ -134,10 +134,10 @@ def round_group(name, c):
     else:
         region(f"{name}_jkt", prof, c["jacket"], defs, body)
     if c["hole"]:
-        # 오픈팁 구멍: 불투명 사각형을 탄두 윤곽으로 잘라 끝면 안쪽에만 둔다(튀어나오지 않게, 반투명 없음).
+        # 오픈팁 구멍: 불투명 사각형을 탄두 윤곽으로 잘라 끝면에 딱 맞게 둔다(튀어나오지 않게, 반투명 없음).
         cxp, cyp = px(prof[-1][0], 0)
         hw = c["rt"]*S*0.6
-        body.append(f'<g clip-path="url(#{name}_jktc)"><rect x="{cxp-hw:.2f}" y="{cyp+0.5:.2f}" width="{2*hw:.2f}" height="1.7" fill="#2a1608"/></g>')
+        body.append(f'<g clip-path="url(#{name}_jktc)"><rect x="{cxp-hw:.2f}" y="{cyp:.2f}" width="{2*hw:.2f}" height="1.7" fill="#2a1608"/></g>')
     return defs, body
 
 HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">'
