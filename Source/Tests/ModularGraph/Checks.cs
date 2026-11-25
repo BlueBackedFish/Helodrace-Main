@@ -692,6 +692,38 @@ public sealed partial class Checks : GameComponent
         Check(undoPlayed && dialog.AmmoChangeTime < 0f && catalogComp.Ammo == factoryAmmo && !dialog.Undo(),
             "Undo loads the previous cartridge again by hand (after the pose reassembles), and nothing is left to undo");
 
+        // Slot boxes: square boxes around the rifle, one per slot in use or ready to take a part.
+        for (int i = 0; i < 3000 && dialog.SlotBoxes.Count == 0; i++) yield return 1;
+        var boxes = dialog.SlotBoxes;
+        float previewWidth = dialog.CentreRect.width, previewHeight = dialog.CentreRect.height - 36f;
+        var installedSlots = catalogComp.Assembly.Supported.Select(n => n.def.slot).ToList();
+        bool overlap = false;
+        for (int a = 0; a < boxes.Count; a++)
+            for (int b = a + 1; b < boxes.Count; b++)
+                if (boxes[a].rect.x < boxes[b].rect.xMax && boxes[b].rect.x < boxes[a].rect.xMax
+                    && boxes[a].rect.y < boxes[b].rect.yMax && boxes[b].rect.y < boxes[a].rect.yMax) overlap = true;
+        Check(installedSlots.All(s => boxes.Any(box => box.slot == s && box.part != null)) && boxes.Any(box => box.slot == Dialog_GraphModularWeapon.AmmoSlot)
+              && !overlap && boxes.All(box => box.rect.x >= 0f && box.rect.xMax <= previewWidth && box.rect.y >= 0f && box.rect.yMax <= previewHeight - 30f)
+              && boxes.Any(box => box.top) && boxes.Any(box => !box.top),
+            $"Every installed part and the ammunition get a slot box in the rows above and below the rifle ({boxes.Count} boxes, {boxes[0].rect.width:0} px, none overlapping)");
+        yield return 10;
+        Shot("window-slot-boxes.png");
+        yield return 20;
+        dialog.ClickSlotBox("stock");
+        dialog.PreviewCandidate(Part("HDG_AR15_Stock_B5"));
+        for (int i = 0; i < 3000 && dialog.ShownDeltas.Count < 5; i++) yield return 1;
+        Check(dialog.OpenSlotMenu == "stock" && dialog.SelectedSlot == "stock" && dialog.ShownCandidate == Part("HDG_AR15_Stock_B5"),
+            "Clicking the stock's box selects the slot and opens its list of stocks; hovering an entry shows it on the rifle");
+        yield return 6;
+        Shot("window-slot-menu.png");
+        yield return 20;
+        dialog.PreviewCandidate(null);
+        dialog.ClickSlotBox("stock");
+        Check(dialog.OpenSlotMenu == null, "Clicking the open box again closes its list");
+        dialog.ShowSlotBoxes = false;
+        Check(dialog.SlotBoxes.Count == 0, "The slot box toggle hides the boxes");
+        dialog.ShowSlotBoxes = true;
+
         // Preview camera: zoom and pan, then the reset button fits the rifle again.
         for (int i = 0; i < 3; i++) dialog.ZoomView(1.15f);
         dialog.PanView(new System.Numerics.Vector2(120f, 30f));

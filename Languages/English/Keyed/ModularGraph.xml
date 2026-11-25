@@ -97,6 +97,8 @@
   <HDG_Button_ResetView_Desc>Fit the whole rifle in the preview again after zooming or panning.</HDG_Button_ResetView_Desc>
   <HDG_Toggle_SlowMotion>Slow motion</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>Show part links</HDG_Toggle_Links>
+  <HDG_Toggle_SlotBoxes>Slot boxes</HDG_Toggle_SlotBoxes>
+  <HDG_SlotBox_Hint>Click to choose a part for this slot.</HDG_SlotBox_Hint>
 
   <HDG_Status_Ready>Ready to fire.</HDG_Status_Ready>
   <HDG_Status_CannotFire>Cannot fire. Missing: {0}</HDG_Status_CannotFire>

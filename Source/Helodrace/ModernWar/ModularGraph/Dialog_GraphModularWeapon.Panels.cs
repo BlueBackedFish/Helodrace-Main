@@ -477,13 +477,16 @@ namespace Helodrace.ModernWar.ModularGraph
             Text.Font = GameFont.Small;
 
             TooltipHandler.TipRegion(tile.ToGame(), TileTooltip(entry));
-            if (hovered && Event.current.type == EventType.Repaint)
-            {
-                if (entry.part != null && entry.next != null) nextCandidate = entry.part;
-                else if (entry.status == GraphTileStatus.Remove) nextRemove = entry.removes;
-                else if (entry.ammo != null && entry.status != GraphTileStatus.AmmoLoaded) nextAmmo = entry.ammo;
-            }
+            if (hovered && Event.current.type == EventType.Repaint) NoteHover(entry);
             if (entry.Usable && Widgets.ButtonInvisible(tile.ToGame())) ClickTile(entry);
+        }
+
+        /// <summary>A catalog tile or slot list entry under the mouse: shown on the rifle and in the stats next frame.</summary>
+        private void NoteHover(GraphCatalogTile entry)
+        {
+            if (entry.part != null && entry.next != null) nextCandidate = entry.part;
+            else if (entry.status == GraphTileStatus.Remove) nextRemove = entry.removes;
+            else if (entry.ammo != null && entry.status != GraphTileStatus.AmmoLoaded) nextAmmo = entry.ammo;
         }
 
         private static Color StatusColor(GraphTileStatus status)

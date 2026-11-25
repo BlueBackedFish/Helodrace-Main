@@ -97,6 +97,8 @@
   <HDG_Button_ResetView_Desc>확대하거나 옮긴 미리보기를 총 전체가 보이도록 되돌립니다.</HDG_Button_ResetView_Desc>
   <HDG_Toggle_SlowMotion>느리게 보기</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>파츠 연결 표시</HDG_Toggle_Links>
+  <HDG_Toggle_SlotBoxes>슬롯 상자</HDG_Toggle_SlotBoxes>
+  <HDG_SlotBox_Hint>눌러서 이 슬롯에 넣을 파츠를 고릅니다.</HDG_SlotBox_Hint>
 
   <HDG_Status_Ready>격발 준비 완료.</HDG_Status_Ready>
   <HDG_Status_CannotFire>격발 불가. 없는 파츠: {0}</HDG_Status_CannotFire>

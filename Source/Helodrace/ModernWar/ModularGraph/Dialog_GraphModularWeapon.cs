@@ -282,19 +282,18 @@ namespace Helodrace.ModernWar.ModularGraph
                 animator.RoundsLoaded = stats.Capacity;
             x += 8f;
             Rect resetRect = new Rect(toolbar.xMax - 100f, toolbar.y, 100f, toolbar.height);
-            Rect slowRect = new Rect(x, toolbar.y + 4f, 118f, 24f);
-            if (slowRect.xMax < resetRect.x - 6f)
-                Widgets.CheckboxLabeled(slowRect.ToGame(), "HDG_Toggle_SlowMotion".Translate(), ref slowMotion);
-            Rect linkRect = new Rect(slowRect.xMax + 12f, toolbar.y + 4f, 140f, 24f);
-            if (linkRect.xMax < resetRect.x - 6f)
-                Widgets.CheckboxLabeled(linkRect.ToGame(), "HDG_Toggle_Links".Translate(), ref showLinks);
-            if (resetRect.x > x && Widgets.ButtonText(resetRect.ToGame(), "HDG_Button_ResetView".Translate())) ResetView();
+            // Toggles take what their labels need; one that no longer fits before the reset button is left out.
+            Toggle(ref x, toolbar, resetRect.x, "HDG_Toggle_SlowMotion".Translate(), ref slowMotion);
+            Toggle(ref x, toolbar, resetRect.x, "HDG_Toggle_SlotBoxes".Translate(), ref showSlotBoxes);
+            Toggle(ref x, toolbar, resetRect.x, "HDG_Toggle_Links".Translate(), ref showLinks);
+            if (Widgets.ButtonText(resetRect.ToGame(), "HDG_Button_ResetView".Translate())) ResetView();
             TooltipHandler.TipRegion(resetRect.ToGame(), "HDG_Button_ResetView_Desc".Translate());
 
             Widgets.DrawBoxSolid(area.ToGame(), PreviewBackground.ToGame());
             GUI.BeginGroup(area.ToGame());
             Rect local = new Rect(0f, 0f, area.width, area.height);
             BuildDrawItems(now);
+            PrepareSlotBoxes(new Vector2(local.width, local.height));
             FitView(local);
             DrawAssembly(now);
             DrawCasings(now);
@@ -302,8 +301,10 @@ namespace Helodrace.ModernWar.ModularGraph
             DrawAmmoChangeLabel(now);
             DrawMuzzleFlash(now);
             if (showLinks) DrawLinks();
-            DrawPreviewStatus(local, stats);
+            DrawSlotBoxLines();
             HandlePreviewMouse(local);
+            DrawSlotBoxes(local);
+            DrawPreviewStatus(local, stats);
             GUI.EndGroup();
         }
 
@@ -825,6 +826,15 @@ namespace Helodrace.ModernWar.ModularGraph
             return node != null && inspectAlpha.TryGetValue(node, out alpha) ? alpha : 1f;
         }
 
+        private static void Toggle(ref float x, Rect toolbar, float limit, string label, ref bool value)
+        {
+            float width = Text.CalcSize(label).x + 34f;
+            Rect rect = new Rect(x, toolbar.y + 4f, width, 24f);
+            if (rect.xMax > limit - 6f) return;
+            Widgets.CheckboxLabeled(rect.ToGame(), label, ref value);
+            x = rect.xMax + 12f;
+        }
+
         private static bool Button(ref float x, Rect toolbar, float width, string label)
         {
             Rect rect = new Rect(x, toolbar.y, width, toolbar.height);
@@ -910,7 +920,8 @@ namespace Helodrace.ModernWar.ModularGraph
             canvasMax.X += 40f;
             canvasMin.Y -= 90f;
             Vector2 size = canvasMax - canvasMin;
-            fitScale = Mathf.Max(0.01f, Mathf.Min((area.width - 40f) / size.X, (area.height - 70f) / size.Y));
+            // The slot box rows above and below the rifle keep their own room.
+            fitScale = Mathf.Max(0.01f, Mathf.Min((area.width - 40f) / size.X, (area.height - 70f - SlotBoxReserve) / size.Y));
             fitCentre = (canvasMin + canvasMax) * 0.5f;
             fitAnchor = new Vector2(area.width * 0.5f, area.height * 0.5f - 10f);
             float target = fitScale * userZoom;
@@ -1164,7 +1175,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 else if (current.rawType == EventType.MouseUp) panning = false;
             }
-            if (!area.Contains(mouse)) return;
+            if (!area.Contains(mouse) || OverSlotOverlay(mouse)) return;
             if (current.type == EventType.ScrollWheel)
             {
                 ZoomAt(mouse, current.delta.y < 0f ? ZoomStep : 1f / ZoomStep);
