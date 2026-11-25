@@ -103,7 +103,6 @@ namespace Helodrace
         public float gatherDays = 6f;
         public IntRange deadlineDaysClamp = new IntRange(10, 40);
         public int failureGoodwill = -15;
-        public float maxSettlementTileDistance = 30f;
 
         private sealed class Plan
         {
@@ -135,11 +134,12 @@ namespace Helodrace
 
             foreach (Map map in Find.Maps.Where(m => m.IsPlayerHome && !m.Tile.LayerDef.isSpace))
             {
+                // The nearest open Association settlement, preferably within the usual order range. The route needs this
+                // step, so when none is that close the nearest reachable one takes the order instead of stalling it.
                 PlanetTile origin = map.Tile;
                 Settlement settlement = Find.WorldObjects.Settlements
                     .Where(s => s.Faction == low && s.Tile.Valid && s.Tile.Layer == origin.Layer && OpenForRequest(s)
-                        && Find.WorldReachability.CanReach(origin, s.Tile)
-                        && Find.WorldGrid.ApproxDistanceInTiles(origin, s.Tile) < maxSettlementTileDistance)
+                        && Find.WorldReachability.CanReach(origin, s.Tile))
                     .OrderBy(s => Find.WorldGrid.ApproxDistanceInTiles(origin, s.Tile))
                     .FirstOrDefault();
                 if (settlement == null)
@@ -156,7 +156,9 @@ namespace Helodrace
                     map = map, settlement = settlement, count = count, travelTicks = travel,
                     reward = (int)Math.Round(value * rewardFactor),
                     deposit = Math.Max(1, (int)Math.Ceiling(value * depositFraction / sthaler)),
-                    deadlineTicks = Math.Clamp((int)Math.Ceiling(days), deadlineDaysClamp.min, deadlineDaysClamp.max) * GenDate.TicksPerDay,
+                    // A far settlement may need more than the usual maximum; the deadline never drops below the trip.
+                    deadlineTicks = Math.Clamp((int)Math.Ceiling(days), deadlineDaysClamp.min, Math.Max(deadlineDaysClamp.max, (int)Math.Ceiling(days)))
+                        * GenDate.TicksPerDay,
                 };
                 return true;
             }

@@ -81,7 +81,6 @@ If the order is late, the deposit is lost and goodwill with [lowFaction_name] fa
       <gatherDays>6</gatherDays>
       <deadlineDaysClamp>10~40</deadlineDaysClamp>
       <failureGoodwill>-15</failureGoodwill>
-      <maxSettlementTileDistance>30</maxSettlementTileDistance>
     </root>
   </QuestScriptDef>
 
