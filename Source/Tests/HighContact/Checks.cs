@@ -54,6 +54,8 @@ public sealed class Checks : GameComponent
         Trigger(home);
         Flyover(home);
         Routes(home);
+        ResearchAndBuilds();
+        Delivery(home);
         ColdWarLine();
         Settlement(high, home);
     }
@@ -196,6 +198,57 @@ public sealed class Checks : GameComponent
         Check(route.State == HighContactRouteState.Completed, name + " completes after its last step (" + route.Describe() + ")");
     }
 
+    // ---- Modern technology research, unbuildable aircraft, intranet computer --------------------------------------
+
+    void ResearchAndBuilds()
+    {
+        ResearchProjectDef modern = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("HelodModernTech");
+        if (!Check(modern != null, "The Modern Technology research exists")) return;
+        Check(HasHangul(modern.LabelCap.ToString()), "Modern Technology research is Korean (" + modern.LabelCap + ")");
+        ThingDef computer = DefDatabase<ThingDef>.GetNamed("HD_CrowsComputer");
+        ThingDef fpv = DefDatabase<ThingDef>.GetNamed("HD_FPVDrone");
+        Check(computer.researchPrerequisites?.SingleOrDefault() == modern, "The computer is built after Modern Technology");
+        Check(fpv.researchPrerequisites?.SingleOrDefault() == modern, "The FPV drone is built after Modern Technology");
+        RecipeDef raven = DefDatabase<RecipeDef>.AllDefs.FirstOrDefault(r => r.ProducedThingDef?.defName == "HD_RQ11Raven");
+        Check(raven?.researchPrerequisite == modern, "The RQ-11 is made after Modern Technology (" + raven?.researchPrerequisite?.defName + ")");
+        foreach (string name in new[] { "HD_MQ1Predator", "HD_CQ10BSnowGoose" })
+        {
+            ThingDef def = DefDatabase<ThingDef>.GetNamed(name);
+            Check(!def.BuildableByPlayer && def.designationCategory == null, name + " cannot be built by the colony");
+        }
+
+        Check(computer.comps.OfType<CompProperties_TelegraphTable>().Any(c => c.intranet), "The computer carries the Vesenica intranet");
+        Check(DefDatabase<ThingDef>.GetNamedSilentFail("HD_IntranetTerminal") == null, "The separate intranet terminal is gone");
+    }
+
+    // ---- SnowGoose company delivery ------------------------------------------------------------------------------
+
+    void Delivery(Map home)
+    {
+        var companies = GameComponent_VesenicaCompanies.Instance;
+        Check(VesenicaCompanyTermsDef.Terms.forwardDynamicsBaseFee == 20, "Forward Dynamics base delivery fee is 20 STL (" + VesenicaCompanyTermsDef.Terms.forwardDynamicsBaseFee + ")");
+        int clothBefore = home.listerThings.ThingsOfDef(ThingDefOf.Cloth).Sum(t => t.stackCount);
+        int parkedBefore = home.listerThings.AllThings.Count(t => t is Building_SnowGoose);
+        var delivery = new VesenicaDelivery { mapId = home.uniqueID };
+        delivery.items.Add(new ThingDefCountClass(ThingDefOf.Cloth, 50));
+        companies.Deliver(delivery);
+        SnowGooseFlight flight = home.listerThings.AllThings.OfType<SnowGooseFlight>().FirstOrDefault();
+        if (!Check(flight != null, "A company CQ-10B SnowGoose flies the delivery in")) return;
+        Check(flight.Cargo.Sum(t => t.stackCount) == 50, "It carries the order (" + flight.Cargo.ContentsString + ")");
+        int start = Find.TickManager.TicksGame, landedAt = -1;
+        for (int i = 0; i < 9000 && !flight.Destroyed; i++)
+        {
+            Find.TickManager.DoSingleTick();
+            if (landedAt < 0 && !flight.Destroyed && flight.Cargo.Count == 0) landedAt = Find.TickManager.TicksGame;
+        }
+        int clothAfter = home.listerThings.ThingsOfDef(ThingDefOf.Cloth).Sum(t => t.stackCount);
+        Write("  SnowGoose unloaded at +" + (landedAt - start) + ", gone at +" + (Find.TickManager.TicksGame - start) + " ticks");
+        Check(landedAt > 0, "It lands and sets the cargo down");
+        Check(clothAfter - clothBefore == 50, "The 50 cloth are on the map (" + (clothAfter - clothBefore) + ")");
+        Check(flight.Destroyed, "It takes off again and leaves the map");
+        Check(home.listerThings.AllThings.Count(t => t is Building_SnowGoose) == parkedBefore, "No parked SnowGoose is left behind");
+    }
+
     // ---- Cold War line ------------------------------------------------------------------------------------------
 
     void ColdWarLine()
@@ -236,9 +289,14 @@ public sealed class Checks : GameComponent
         var barrage = map.GetComponent<MapComponent_HelodMortarSupport>();
         IList strikes = Field<IList>(barrage, "strikes");
         Pawn attacker = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        IntVec3 far = CellRect.WholeMap(map).EdgeCells.Where(c => c.Standable(map))
+        // Open sky far from the garrison (shells do not go through a thick mountain roof).
+        IntVec3 far = CellRect.WholeMap(map).ContractedBy(3).Cells.Where(c => c.Standable(map) && !c.Roofed(map))
             .OrderByDescending(c => defenders.Count == 0 ? 0 : defenders.Min(d => d.Position.DistanceToSquared(c))).First();
-        GenSpawn.Spawn(attacker, CellFinder.RandomClosewalkCellNear(far, map, 2), map);
+        GenSpawn.Spawn(attacker, far, map);
+        Write("  attacker at " + far + ", roof " + (far.GetRoof(map)?.defName ?? "none") + ", nearest defender "
+            + (defenders.Count == 0 ? -1f : defenders.Min(d => d.Position.DistanceTo(far))).ToString("F0") + ", nearest Vesenica building "
+            + map.listerBuildings.allBuildingsNonColonist.Where(b => b.Faction == high).Select(b => b.Position.DistanceTo(far)).DefaultIfEmpty(-1f).Min().ToString("F0")
+            + ", other faction pawns " + string.Join(", ", map.mapPawns.AllPawnsSpawned.Where(p => p.Faction != null && p.Faction != high && p.Faction != Faction.OfPlayer).Select(p => p.Faction.Name).Distinct()));
         int before = strikes.Count;
         for (int i = 0; i < 1600 && strikes.Count == before; i++) Find.TickManager.DoSingleTick();
         Check(strikes.Count > before, "An attacker far from the defenders draws off-map 155mm fire (" + (strikes.Count - before) + " barrage)");
