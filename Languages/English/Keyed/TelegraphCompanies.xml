@@ -41,4 +41,11 @@
   <HD_Company_ArmsDesc>Whitmore Arms &amp; Sporting Goods Co. sells weapons from before the M1911 research and hunting supplies, with an industrial-style caravan. Requires financial reputation 50 (80 if hostile, costing 20). {0}; arrival 1–2 days; four-day cooldown.</HD_Company_ArmsDesc>
   <HD_Company_PetroleumDesc>Continental Petroleum Company sells crude oil, refined fuels and aromatic base oil, escorted exclusively by elite guards. Requires financial reputation 50 (80 if hostile, costing 20). {0}; arrival 1–2 days; four-day cooldown.</HD_Company_PetroleumDesc>
   <HD_Company_TransmissionCost>one primary cell</HD_Company_TransmissionCost>
+  <HD_Company_Name_VanguardExpeditionary>Vanguard Expeditionary Group</HD_Company_Name_VanguardExpeditionary>
+  <HD_Company_Name_GridCoreEnergy>GridCore Energy</HD_Company_Name_GridCoreEnergy>
+  <HD_Company_Name_ForwardDynamics>Forward Dynamics</HD_Company_Name_ForwardDynamics>
+  <HD_Company_Service_Vanguard>Forward base services</HD_Company_Service_Vanguard>
+  <HD_Company_Service_GridCore>Power supply contracts</HD_Company_Service_GridCore>
+  <HD_Company_Service_ForwardDynamics>Supply deliveries</HD_Company_Service_ForwardDynamics>
+  <HD_Company_VanguardDesc>Arrange Vesenica forward base construction, review signed contracts, and request services from contracted forward bases, including A-10C close air support and helicopter quick reaction and medical evacuation.</HD_Company_VanguardDesc>
 </LanguageData>

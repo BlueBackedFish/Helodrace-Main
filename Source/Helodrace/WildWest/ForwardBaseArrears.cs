@@ -16,7 +16,7 @@ namespace Helodrace
             if (paymentDefaultProcessed) return;
             paymentDefaultProcessed = true;
             ContractArrears.Process(Faction, CaravanLossKind.ForwardBaseOverdue,
-                GetUniqueLoadID() + "/" + usagePeriodStartTick, TelegraphCompanies.Name(TelegraphCompany.PioneerOverseasService),
+                GetUniqueLoadID() + "/" + usagePeriodStartTick, TelegraphCompanies.Name(TelegraphCompanies.ForwardBaseCompany(Faction?.def?.defName)),
                 LabelCap, Mathf.CeilToInt(PeriodUsageCost()), 0f);
             Messages.Message("HD_ForwardBase_PeriodPaymentDefaulted".Translate(), this, MessageTypeDefOf.NegativeEvent);
             BeginWithdrawal();

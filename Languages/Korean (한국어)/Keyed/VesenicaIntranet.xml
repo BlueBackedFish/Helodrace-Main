@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Intranet_Use>인트라넷 이용: {0}</HD_Intranet_Use>
+  <HD_Intranet_WindowTitle>베세니카 인트라넷</HD_Intranet_WindowTitle>
+  <HD_Intranet_Connected>{0} — 인트라넷 연결됨</HD_Intranet_Connected>
+  <HD_Intranet_OfflineDirectory>인트라넷에 연결할 수 없어 회사 목록을 조회할 수 없습니다.</HD_Intranet_OfflineDirectory>
+  <HD_Intranet_NoPower>인트라넷 단말기에 전력이 필요함</HD_Intranet_NoPower>
+  <HD_Intranet_NoAccess>인트라넷 계정 없음. 베세니카가 아직 이 정착지에 접속을 허가하지 않았습니다.</HD_Intranet_NoAccess>
+  <HD_Intranet_NoProvider>베세니카 망에 연결할 수 없음</HD_Intranet_NoProvider>
+  <HD_Intranet_WrongProvider>인트라넷으로는 베세니카 회사에만 연락할 수 있습니다.</HD_Intranet_WrongProvider>
+  <HD_Intranet_Online>인트라넷 연결됨</HD_Intranet_Online>
+</LanguageData>

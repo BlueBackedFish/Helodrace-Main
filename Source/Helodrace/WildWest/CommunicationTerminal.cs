@@ -10,6 +10,8 @@ namespace Helodrace
     public class CompProperties_TelegraphTable : CompProperties
     {
         public bool wireless;
+        // Vesenica intranet computer: powered like the radio, but reaches only Vesenica companies.
+        public bool intranet;
 
         public CompProperties_TelegraphTable()
         {
@@ -24,25 +26,46 @@ namespace Helodrace
 
         private CompRefuelable Refuelable => parent.TryGetComp<CompRefuelable>();
 
-        public bool IsWireless => ((CompProperties_TelegraphTable)props).wireless;
+        public bool IsIntranet => ((CompProperties_TelegraphTable)props).intranet;
+        // Radio and intranet run on power instead of primary cells and a wired installation.
+        public bool IsWireless => ((CompProperties_TelegraphTable)props).wireless || IsIntranet;
         public int StoredPrimaryCells => Mathf.FloorToInt(Refuelable?.Fuel ?? 0f);
         public MapComponent_TelegraphNetwork Network => parent.Map?.GetComponent<MapComponent_TelegraphNetwork>();
-        public Faction Provider => IsWireless
+        public Faction Provider => IsIntranet ? HighProvider : IsWireless
             ? Find.FactionManager.AllFactionsVisibleInViewOrder.FirstOrDefault(f => !f.defeated
                 && TelegraphNetworkRules.IsProvider(f.def?.defName))
             : Network?.Provider;
 
+        // Vesenica, once intranet access is open. The radio reaches it as well as the intranet.
+        public Faction HighProvider => IsWireless && GameComponent_HighContact.Instance?.IntranetAccess == true
+            ? GameComponent_HighContact.HighFaction : null;
+
+        // The faction shown first on the status line.
+        public Faction PrimaryProvider => Provider ?? HighProvider;
+
+        public bool Serves(Faction faction) => faction != null && (faction == Provider || faction == HighProvider);
+
         public bool HasTransmissionCapacity(int count = 1) => IsWireless || StoredPrimaryCells >= count;
         public string TransmissionCostLabel => (IsWireless ? "HD_Radio_TransmissionCost" : "HD_Company_TransmissionCost").Translate();
+
+        private bool PoweredNow => parent.Spawned && parent.Faction == Faction.OfPlayer
+            && parent.TryGetComp<CompPowerTrader>()?.PowerOn == true
+            && !parent.Map.gameConditionManager.ElectricityDisabled(parent.Map);
 
         public string ConnectionFailure
         {
             get
             {
+                if (IsIntranet)
+                {
+                    if (!PoweredNow) return "HD_Intranet_NoPower".Translate();
+                    if (GameComponent_HighContact.Instance?.IntranetAccess != true) return "HD_Intranet_NoAccess".Translate();
+                    return HighProvider == null ? "HD_Intranet_NoProvider".Translate().ToString() : null;
+                }
                 if (IsWireless)
                 {
-                    if (!(parent is Building_Radio radio) || !radio.CanUseNow) return "HD_Radio_NoPower".Translate();
-                    return Provider == null ? "HD_Radio_NoCompanyFrequency".Translate().ToString() : null;
+                    if (!PoweredNow) return "HD_Radio_NoPower".Translate();
+                    return PrimaryProvider == null ? "HD_Radio_NoCompanyFrequency".Translate().ToString() : null;
                 }
                 if (!parent.Spawned || parent.Faction != Faction.OfPlayer || Network == null)
                     return "HD_Telegraph_Status_ProviderUnavailable".Translate();
@@ -57,7 +80,7 @@ namespace Helodrace
             if (reason != null) return reason;
             if (!allowHostileTrade && target?.HostileTo(Faction.OfPlayer) == true)
                 return "HD_Company_HostileServiceUnavailable".Translate();
-            return target != Provider ? (IsWireless ? "HD_Radio_WrongProvider" : "HD_Telegraph_WrongProvider").Translate().ToString() : null;
+            return !Serves(target) ? (IsIntranet ? "HD_Intranet_WrongProvider" : IsWireless ? "HD_Radio_WrongProvider" : "HD_Telegraph_WrongProvider").Translate().ToString() : null;
         }
 
         public override void PostExposeData()
@@ -87,7 +110,7 @@ namespace Helodrace
 
         public override string CompInspectStringExtra()
         {
-            return ConnectionFailure ?? (IsWireless ? "HD_Radio_Online" : "HD_Telegraph_Status_Online").Translate().ToString();
+            return ConnectionFailure ?? (IsIntranet ? "HD_Intranet_Online" : IsWireless ? "HD_Radio_Online" : "HD_Telegraph_Status_Online").Translate().ToString();
         }
 
         public bool TryTransmit()
@@ -115,7 +138,7 @@ namespace Helodrace
                 yield break;
             }
 
-            string label = (IsWireless ? "HD_Radio_Use" : "HD_TelegraphTable_Use_Label").Translate(parent.LabelShort);
+            string label = (IsIntranet ? "HD_Intranet_Use" : IsWireless ? "HD_Radio_Use" : "HD_TelegraphTable_Use_Label").Translate(parent.LabelShort);
             if (IsWireless ? ConnectionFailure != null
                 : Network?.InstallationRequested != true || Network.Status() == TelegraphConnectionStatus.Installing)
             {

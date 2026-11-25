@@ -41,4 +41,11 @@
   <HD_Company_ArmsDesc>휘트모어 총포·사냥용품 회사는 M1911 연구 이전 단계의 무기와 사냥용품을 판매합니다. 산업 상단과 같은 편성입니다. 금융 우호도 50 이상(적대 80 이상·20점 차감), {0} 조건을 충족해야 하며 1~2일 뒤 도착합니다. 대기시간은 4일입니다.</HD_Company_ArmsDesc>
   <HD_Company_PetroleumDesc>콘티넨탈 석유회사는 원유·정제 연료·방향족 기초유를 판매하고 고급 상단 경비만 호위합니다. 금융 우호도 50 이상(적대 80 이상·20점 차감), {0} 조건을 충족해야 하며 1~2일 뒤 도착합니다. 대기시간은 4일입니다.</HD_Company_PetroleumDesc>
   <HD_Company_TransmissionCost>일차 전지 1개</HD_Company_TransmissionCost>
+  <HD_Company_Name_VanguardExpeditionary>뱅가드 원정 그룹</HD_Company_Name_VanguardExpeditionary>
+  <HD_Company_Name_GridCoreEnergy>그리드코어 에너지</HD_Company_Name_GridCoreEnergy>
+  <HD_Company_Name_ForwardDynamics>포워드 다이나믹스</HD_Company_Name_ForwardDynamics>
+  <HD_Company_Service_Vanguard>전진기지 계약·업무</HD_Company_Service_Vanguard>
+  <HD_Company_Service_GridCore>전력 공급 계약</HD_Company_Service_GridCore>
+  <HD_Company_Service_ForwardDynamics>보급품 배송</HD_Company_Service_ForwardDynamics>
+  <HD_Company_VanguardDesc>베세니카 전진기지를 건설하고 체결한 계약을 확인합니다. A-10C 근접항공지원과 헬기 신속대응·의무후송을 포함한 계약 전진기지의 지원 서비스도 이 회사에 요청할 수 있습니다.</HD_Company_VanguardDesc>
 </LanguageData>

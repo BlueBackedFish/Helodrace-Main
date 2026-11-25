@@ -46,7 +46,7 @@ namespace Helodrace
         }
     }
 
-    public class Dialog_TelegraphTable : Window
+    public partial class Dialog_TelegraphTable : Window
     {
         private const float MaxForwardBaseDistance = 60f;
         private const float SthalerSilverValue = HelodForwardBaseServiceUtility.SthalerSilverValue;
@@ -64,7 +64,7 @@ namespace Helodrace
         private TelegraphCompany SelectedCompany
         {
             get => directory.Company ?? TelegraphCompany.NationalIndustrialCredit;
-            set => directory.OpenCompany(SelectedMilitaryFaction()?.loadID ?? -1, value);
+            set => directory.OpenCompany(FactionForCompany(value)?.loadID ?? -1, value);
         }
         private MilitaryActivity selectedMilitaryActivity;
         private ForwardBaseKind selectedForwardBaseKind;
@@ -157,7 +157,7 @@ namespace Helodrace
                 return;
             }
             if (failure != null) directory.Clear();
-            if (failure == null && SelectedCompany == TelegraphCompany.PioneerOverseasService && selectedMilitaryActivity == MilitaryActivity.ForwardBaseContract)
+            if (failure == null && TelegraphCompanies.IsForwardBaseCompany(SelectedCompany) && selectedMilitaryActivity == MilitaryActivity.ForwardBaseContract)
             {
                 UpdateContractEntranceAnimation();
                 closeOnClickedOutside = false;
@@ -174,7 +174,7 @@ namespace Helodrace
             draggable = true;
             Text.Font = GameFont.Medium;
             Widgets.Label((new Rect(inRect.x, inRect.y, inRect.width, 34f)).ToGame(),
-                (comp?.IsWireless == true ? "HD_Radio_WindowTitle" : "HD_TelegraphTable_Window_Title").Translate());
+                (comp?.IsIntranet == true ? "HD_Intranet_WindowTitle" : comp?.IsWireless == true ? "HD_Radio_WindowTitle" : "HD_TelegraphTable_Window_Title").Translate());
             Text.Font = GameFont.Small;
 
             bool wireless = comp?.IsWireless == true;
@@ -188,8 +188,8 @@ namespace Helodrace
                     "HD_Telegraph_LocalTime".Translate(comp?.Network?.LocalHour ?? 0, comp?.StoredPrimaryCells ?? 0));
             GUI.color = (failure == null ? new Color(0.65f, 0.9f, 0.65f) : Color.gray).ToGame();
             Widgets.Label((new Rect(status.x, status.y + (wireless ? 24f : 46f), status.width, 44f)).ToGame(), failure ??
-                (comp?.IsWireless == true ? "HD_Radio_CompanyFrequency" : "HD_Telegraph_OnlineProvider")
-                    .Translate(SelectedMilitaryFaction().Name).ToString());
+                (comp?.IsIntranet == true ? "HD_Intranet_Connected" : comp?.IsWireless == true ? "HD_Radio_CompanyFrequency" : "HD_Telegraph_OnlineProvider")
+                    .Translate(comp?.PrimaryProvider?.Name ?? "?").ToString());
             GUI.color = Color.white.ToGame();
 
             float contentY = statusRect.yMax + 10f;
@@ -202,7 +202,7 @@ namespace Helodrace
                 Text.Anchor = TextAnchor.MiddleCenter;
                 GUI.color = Color.gray.ToGame();
                 Widgets.Label((UiMath.Inset(offlineRect, 12f)).ToGame(),
-                    (comp?.IsWireless == true ? "HD_Radio_OfflineDirectory" : "HD_Telegraph_OfflineDirectory").Translate());
+                    (comp?.IsIntranet == true ? "HD_Intranet_OfflineDirectory" : comp?.IsWireless == true ? "HD_Radio_OfflineDirectory" : "HD_Telegraph_OfflineDirectory").Translate());
                 GUI.color = Color.white.ToGame();
                 Text.Anchor = TextAnchor.UpperLeft;
             }
@@ -228,7 +228,7 @@ namespace Helodrace
                         selectedMilitaryActivity = MilitaryActivity.None;
                     }
                     Rect page = new Rect(inner.x, inner.y + 36f, inner.width, inner.height - 36f);
-                    if (SelectedCompany == TelegraphCompany.PioneerOverseasService) DrawMilitaryTab(page);
+                    if (TelegraphCompanies.IsForwardBaseCompany(SelectedCompany)) DrawMilitaryTab(page);
                     else
                     {
                         Rect view = new Rect(0f, 0f, page.width - 18f, Mathf.Max(page.height, 240f));
@@ -252,10 +252,20 @@ namespace Helodrace
 
         private IEnumerable<DirectoryGroup> DirectoryGroups()
         {
-            // Access is still granted by the installed LOW provider. Keep contact
-            // discovery separate from row rendering as more providers are added.
-            Faction provider = SelectedMilitaryFaction();
-            if (provider != null) yield return new DirectoryGroup { Faction = provider, Companies = TelegraphCompanies.All };
+            // LOW companies come from the installed LOW provider; Vesenica companies
+            // appear on the radio and the intranet once intranet access is open.
+            CompTelegraphTable comp = telegraphTable?.TryGetComp<CompTelegraphTable>();
+            if (comp == null) yield break;
+            if (!comp.IsIntranet && comp.Provider != null)
+                yield return new DirectoryGroup { Faction = comp.Provider, Companies = TelegraphCompanies.LowCompanies };
+            if (comp.HighProvider != null)
+                yield return new DirectoryGroup { Faction = comp.HighProvider, Companies = TelegraphCompanies.VesenicaCompanies };
+        }
+
+        private Faction FactionForCompany(TelegraphCompany company)
+        {
+            CompTelegraphTable comp = telegraphTable?.TryGetComp<CompTelegraphTable>();
+            return TelegraphCompanies.IsVesenica(company) ? comp?.HighProvider : comp?.Provider;
         }
 
         private void DrawContactDirectory(Rect rect)
@@ -445,7 +455,7 @@ namespace Helodrace
 
         private void DrawMilitaryActivityList(Rect rect)
         {
-            Widgets.Label((new Rect(rect.x, rect.y, rect.width, 50f)).ToGame(), "HD_Company_PioneerDesc".Translate());
+            Widgets.Label((new Rect(rect.x, rect.y, rect.width, 50f)).ToGame(), TelegraphCompanies.DescriptionKey(SelectedCompany).Translate());
             float width = (rect.width - 12f) / 2f;
             if (Widgets.ButtonText((new Rect(rect.x, rect.y + 68f, width, 42f)).ToGame(), "HD_TelegraphTable_Military_ForwardBase".Translate()))
             {
@@ -460,7 +470,10 @@ namespace Helodrace
                 selectedMilitaryActivity = MilitaryActivity.ForwardBaseContracts;
         }
 
-        private Faction SelectedMilitaryFaction() => telegraphTable?.TryGetComp<CompTelegraphTable>()?.Provider;
+        // The faction of the open company tab; with no tab open, the terminal's first provider.
+        private Faction SelectedMilitaryFaction() => directory.Company.HasValue
+            ? FactionForCompany(directory.Company.Value)
+            : telegraphTable?.TryGetComp<CompTelegraphTable>()?.PrimaryProvider;
 
         private string SelectedMilitaryFactionLabel() => MilitaryFactionLabel(SelectedMilitaryFaction());
 
@@ -556,7 +569,7 @@ namespace Helodrace
             }
 
             Text.Font = GameFont.Medium;
-            Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), ProviderCompanyName());
+            Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), ProviderCompanyName(selectedFaction));
             Text.Font = GameFont.Small;
             GUI.color = ContractPaper.Faded.ToGame();
             Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Division".Translate());
@@ -580,7 +593,7 @@ namespace Helodrace
             y += DrawContractParagraph(new Rect(content.x, y, content.width, 80f), "HD_TelegraphTable_ForwardBaseDoc_Preamble".Translate()) + 12f;
 
             y = DrawContractArticleHeader(content, y, "HD_TelegraphTable_ForwardBaseDoc_Article1".Translate());
-            string providerValue = ProviderCompanyName() + "  /  " + MilitaryFactionLabel(selectedFaction);
+            string providerValue = ProviderCompanyName(selectedFaction) + "  /  " + MilitaryFactionLabel(selectedFaction);
             float providerHeight = ContractEditableRowHeight(providerValue, content.width);
             Rect providerRect = new Rect(content.x, y, content.width, providerHeight);
             Widgets.Label(providerRect.ToGame(), "HD_TelegraphTable_ForwardBaseDoc_ProviderLine".Translate(providerValue));
@@ -781,9 +794,13 @@ namespace Helodrace
             }
         }
 
-        private static string ProviderCompanyName() => TelegraphCompanies.Name(TelegraphCompany.PioneerOverseasService);
+        internal static string ProviderCompanyName(Faction faction) => TelegraphCompanies.Name(TelegraphCompanies.ForwardBaseCompany(faction?.def?.defName));
 
-        private Texture2D SelectedProviderLogo() => ContentFinder<Texture2D>.Get("Icons/HD_POSC", false);
+        private static Texture2D ProviderLogo(Faction faction)
+            => TelegraphCompanies.ForwardBaseCompany(faction?.def?.defName) == TelegraphCompany.PioneerOverseasService
+                ? ContentFinder<Texture2D>.Get("Icons/HD_POSC", false) : null;
+
+        private Texture2D SelectedProviderLogo() => ProviderLogo(SelectedMilitaryFaction());
 
         private void OpenBaseKindEditor(float credit)
         {
@@ -1005,9 +1022,10 @@ namespace Helodrace
 
         private void ReopenForwardBaseContract(ForwardBaseKind baseKind, ContractCostKind costKind, ContractDuration duration, int tile, bool[] selectedServices, int[] serviceUnitCounts)
         {
+            TelegraphCompany company = SelectedCompany;
             Dialog_TelegraphTable dialog = new Dialog_TelegraphTable(telegraphTable, operatorPawn)
             {
-                SelectedCompany = TelegraphCompany.PioneerOverseasService,
+                SelectedCompany = company,
                 selectedMilitaryActivity = MilitaryActivity.ForwardBaseContract,
                 selectedForwardBaseKind = baseKind,
                 selectedContractCostKind = costKind,
@@ -1615,7 +1633,7 @@ namespace Helodrace
                 float y = content.y;
 
                 GUI.color = ContractPaper.Ink.ToGame();
-                Texture2D logo = ContentFinder<Texture2D>.Get("Icons/HD_POSC", false);
+                Texture2D logo = Dialog_TelegraphTable.ProviderLogo(faction);
                 if (logo != null)
                 {
                     GUI.color = Color.white.ToGame();
@@ -1624,7 +1642,7 @@ namespace Helodrace
                 }
 
                 Text.Font = GameFont.Medium;
-                Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName());
+                Widgets.Label((new Rect(content.x + 106f, y + 3f, content.width - 260f, 30f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName(faction));
                 Text.Font = GameFont.Small;
                 Widgets.Label((new Rect(content.x + 106f, y + 38f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Title".Translate());
                 Widgets.Label((new Rect(content.x + 106f, y + 61f, content.width - 260f, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_RecordSubtitle".Translate());
@@ -1637,7 +1655,7 @@ namespace Helodrace
 
                 Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Provider".Translate());
                 y += 24f;
-                Widgets.Label((new Rect(content.x + 12f, y, content.width - 12f, 24f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName() + "  /  " + (faction?.Name ?? "HD_TelegraphTable_ForwardBaseDoc_UnknownFaction".Translate().ToString()));
+                Widgets.Label((new Rect(content.x + 12f, y, content.width - 12f, 24f)).ToGame(), Dialog_TelegraphTable.ProviderCompanyName(faction) + "  /  " + (faction?.Name ?? "HD_TelegraphTable_ForwardBaseDoc_UnknownFaction".Translate().ToString()));
                 y += 36f;
                 Widgets.Label((new Rect(content.x, y, content.width, 22f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_Status".Translate());
                 y += 24f;

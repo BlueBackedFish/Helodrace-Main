@@ -31,8 +31,8 @@ namespace Helodrace
             }
         }
 
-        // A station can only raise its own provider's bases.
-        public bool Reaches(HelodForwardBase forwardBase) => Station == null || forwardBase.Faction == Station.Provider;
+        // A station can only raise the bases of providers it serves (LOW, and Vesenica once the intranet is open).
+        public bool Reaches(HelodForwardBase forwardBase) => Station == null || Station.Serves(forwardBase.Faction);
 
         // A station relays to any loaded map with colonists on it; a worn radio
         // reaches only the operator's own map.

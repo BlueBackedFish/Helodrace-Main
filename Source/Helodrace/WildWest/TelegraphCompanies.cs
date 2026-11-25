@@ -11,12 +11,22 @@ namespace Helodrace
         PioneerOverseasService,
         HarringtonProtective,
         WhitmoreArms,
-        ContinentalPetroleum
+        ContinentalPetroleum,
+        VanguardExpeditionary,
+        GridCoreEnergy,
+        ForwardDynamics
     }
 
     public static class TelegraphCompanies
     {
         public static readonly IReadOnlyList<TelegraphCompany> All = Array.AsReadOnly((TelegraphCompany[])Enum.GetValues(typeof(TelegraphCompany)));
+        // LOW Helod companies reached through the telegraph network or LOW radio frequencies.
+        public static readonly IReadOnlyList<TelegraphCompany> LowCompanies = Array.AsReadOnly(new[]
+            { TelegraphCompany.NationalIndustrialCredit, TelegraphCompany.CentralHardwareSupply, TelegraphCompany.PioneerOverseasService,
+              TelegraphCompany.HarringtonProtective, TelegraphCompany.WhitmoreArms, TelegraphCompany.ContinentalPetroleum });
+        // Vesenica companies, listed on the intranet and the radio once intranet access is open.
+        public static readonly IReadOnlyList<TelegraphCompany> VesenicaCompanies = Array.AsReadOnly(new[]
+            { TelegraphCompany.VanguardExpeditionary, TelegraphCompany.GridCoreEnergy, TelegraphCompany.ForwardDynamics });
         public static readonly IReadOnlyList<TelegraphCompany> CaravanCompanies = Array.AsReadOnly(new[]
             { TelegraphCompany.NationalIndustrialCredit, TelegraphCompany.CentralHardwareSupply, TelegraphCompany.WhitmoreArms, TelegraphCompany.ContinentalPetroleum });
         public const string FinancialTrader = "HD_WW_Caravan_HelodFinancial";
@@ -32,6 +42,19 @@ namespace Helodrace
         public static string NameKey(TelegraphCompany company) => "HD_Company_Name_" + company;
 
         public static string Name(TelegraphCompany company) => NameKey(company).Translate();
+
+        public static bool IsVesenica(TelegraphCompany company)
+            => company == TelegraphCompany.VanguardExpeditionary || company == TelegraphCompany.GridCoreEnergy || company == TelegraphCompany.ForwardDynamics;
+
+        public const string VesenicaFactionDefName = "HD_HelodCivilHighFaction";
+
+        // Forward bases are contracted through Pioneer for LOW and Vanguard for Vesenica.
+        public static TelegraphCompany ForwardBaseCompany(string factionDefName)
+            => factionDefName == VesenicaFactionDefName ? TelegraphCompany.VanguardExpeditionary : TelegraphCompany.PioneerOverseasService;
+
+        // Companies whose tab is the forward-base contract desk.
+        public static bool IsForwardBaseCompany(TelegraphCompany company)
+            => company == TelegraphCompany.PioneerOverseasService || company == TelegraphCompany.VanguardExpeditionary;
 
         public static string TraderKind(TelegraphCompany company)
         {
@@ -55,6 +78,9 @@ namespace Helodrace
                 case TelegraphCompany.HarringtonProtective: return "HD_Company_HarringtonDesc";
                 case TelegraphCompany.WhitmoreArms: return "HD_Company_ArmsDesc";
                 case TelegraphCompany.ContinentalPetroleum: return "HD_Company_PetroleumDesc";
+                case TelegraphCompany.VanguardExpeditionary: return "HD_Company_VanguardDesc";
+                case TelegraphCompany.GridCoreEnergy: return "HD_Company_GridCoreDesc";
+                case TelegraphCompany.ForwardDynamics: return "HD_Company_ForwardDynamicsDesc";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
@@ -69,6 +95,9 @@ namespace Helodrace
                 case TelegraphCompany.HarringtonProtective: return "HD_Company_Service_Security";
                 case TelegraphCompany.WhitmoreArms: return "HD_Company_Service_Arms";
                 case TelegraphCompany.ContinentalPetroleum: return "HD_Company_Service_Petroleum";
+                case TelegraphCompany.VanguardExpeditionary: return "HD_Company_Service_Vanguard";
+                case TelegraphCompany.GridCoreEnergy: return "HD_Company_Service_GridCore";
+                case TelegraphCompany.ForwardDynamics: return "HD_Company_Service_ForwardDynamics";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
