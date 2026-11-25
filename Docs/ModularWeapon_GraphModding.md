@@ -3,6 +3,7 @@
 - 작성일: 2026-11-24
 - 상태: 1차 구현. 개발 모드 아이템 생성으로 꺼내는 별도 실험 총기에서만 동작한다.
 - 기존 트리 모딩(`CompModularWeaponNode`, `Dialog_ModularWeapon`)과 기존 `Textures/Weapons/Modular` 텍스처는 바꾸지 않았다.
+- 파츠 확인 자세·탄종 변경 애니메이션 계획(2026-11-25): [`ModularWeapon_GraphPartAnimations.md`](ModularWeapon_GraphPartAnimations.md).
 - 절차적 총성·파열음·화염·연기는 모드의 일반 총기와 거치·포탑 기관총 29종에도 실총 자료로 적용했다(2026-11-25): [`ProceduralGunfire_RealWeapons.md`](ProceduralGunfire_RealWeapons.md).
 
 ## 범위
