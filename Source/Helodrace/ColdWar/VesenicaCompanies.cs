@@ -27,7 +27,7 @@ namespace Helodrace
         public List<ForwardDynamicsItem> forwardDynamicsCatalog = new List<ForwardDynamicsItem>();
         public float forwardDynamicsMarkup = 1.3f;
         public int forwardDynamicsMaxLots = 10;
-        public int forwardDynamicsBaseFee = 40;
+        public int forwardDynamicsBaseFee = 20;
         public float forwardDynamicsFeePerTile = 0.5f;
         public float forwardDynamicsRange = 200f;
         public int forwardDynamicsLeadTicks = 60000;
@@ -364,8 +364,26 @@ namespace Helodrace
 
             if (things.Count == 0) return;
             IntVec3 target = DropCellFinder.TradeDropSpot(map);
+            // A company CQ-10B SnowGoose lands, sets the goods down and flies home. Only a map with nowhere open to land
+            // gets a parachute drop instead.
+            if (SnowGooseFlight.TrySendCompanyDelivery(map, target, things, NearestSettlementTile(map)))
+            {
+                Messages.Message("HD_Vesenica_DeliveryArriving".Translate(), new TargetInfo(target, map), MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+
             AirResupply.Send(map, target, things);
-            Messages.Message("HD_Vesenica_DeliveryArriving".Translate(), new TargetInfo(target, map), MessageTypeDefOf.PositiveEvent);
+            Messages.Message("HD_Vesenica_DeliveryParachuted".Translate(), new TargetInfo(target, map), MessageTypeDefOf.PositiveEvent);
+        }
+
+        /// <summary>The nearest Vesenica settlement's tile, where the delivery flies from; invalid if there is none.</summary>
+        private static RimWorld.Planet.PlanetTile NearestSettlementTile(Map map)
+        {
+            Faction high = GameComponent_HighContact.HighFaction;
+            return high == null ? RimWorld.Planet.PlanetTile.Invalid : Find.WorldObjects.Settlements
+                .Where(s => s.Faction == high && !s.Destroyed && s.Tile.Layer == map.Tile.Layer)
+                .OrderBy(s => Find.WorldGrid.ApproxDistanceInTiles(map.Tile, s.Tile))
+                .Select(s => s.Tile).DefaultIfEmpty(RimWorld.Planet.PlanetTile.Invalid).First();
         }
 
         public override void ExposeData()

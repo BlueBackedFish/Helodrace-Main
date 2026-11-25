@@ -9,9 +9,9 @@
   <HD_GridCore_SuspendedStatus>공급 중단: 미납 {0} 스탈러.</HD_GridCore_SuspendedStatus>
   <HD_GridCore_PortsStatus>받은 포트 {0}개 (배송 중 {1}개, 한도 {2}개).</HD_GridCore_PortsStatus>
   <HD_GridCore_Sign>{0} 계약 ({1} 스탈러)</HD_GridCore_Sign>
-  <HD_GridCore_SignConfirm>그리드코어 에너지와 {0} 계약을 {1} 스탈러에 맺을까요? 첫 전력 포트는 약 {2} 뒤 공중 투하로 도착합니다. 설치한 뒤 정착지 전력망에 연결하세요.</HD_GridCore_SignConfirm>
+  <HD_GridCore_SignConfirm>그리드코어 에너지와 {0} 계약을 {1} 스탈러에 맺을까요? 첫 전력 포트는 약 {2} 뒤 회사의 CQ-10B 스노우구스가 착륙해 내려 줍니다. 설치한 뒤 정착지 전력망에 연결하세요.</HD_GridCore_SignConfirm>
   <HD_GridCore_OrderPort>전력 포트 주문 ({0} 스탈러)</HD_GridCore_OrderPort>
-  <HD_GridCore_OrderPortConfirm>{0} 스탈러를 내고 전력 포트를 하나 더 주문할까요? 약 {1} 뒤 공중 투하로 도착합니다.</HD_GridCore_OrderPortConfirm>
+  <HD_GridCore_OrderPortConfirm>{0} 스탈러를 내고 전력 포트를 하나 더 주문할까요? 약 {1} 뒤 회사의 CQ-10B 스노우구스가 착륙해 내려 줍니다.</HD_GridCore_OrderPortConfirm>
   <HD_GridCore_SwitchTo>다음 청구부터 {0}(으)로 변경</HD_GridCore_SwitchTo>
   <HD_GridCore_KeepPlan>{0} 유지</HD_GridCore_KeepPlan>
   <HD_GridCore_Cancel>다음 청구 때 계약 종료</HD_GridCore_Cancel>
@@ -36,8 +36,8 @@
   <HD_GridCore_Port_Supplying>그리드코어 공급: {0}, 이번 주 {1} kWh</HD_GridCore_Port_Supplying>
 
   <!-- Forward Dynamics -->
-  <HD_Company_ForwardDynamicsDesc>포워드 다이나믹스는 보존 식량·방한복·방탄판·천·의약품 같은 비전투 보급품을 베세니카 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 베세니카 도시에서 1타일마다 {1} 스탈러를 더하며, 화물은 주문 후 약 {3} 뒤 공중 투하됩니다. 주문은 한 번에 하나만 받습니다.</HD_Company_ForwardDynamicsDesc>
-  <HD_FD_Pending>{1}(으)로 배송 중. 약 {0} 뒤 공중 투하.</HD_FD_Pending>
+  <HD_Company_ForwardDynamicsDesc>포워드 다이나믹스는 보존 식량·방한복·방탄판·천·의약품 같은 비전투 보급품을 베세니카 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 베세니카 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 회사의 CQ-10B 스노우구스가 착륙해 화물을 내려 줍니다. 주문은 한 번에 하나만 받습니다.</HD_Company_ForwardDynamicsDesc>
+  <HD_FD_Pending>{1}(으)로 배송 중. 약 {0} 뒤 스노우구스 착륙.</HD_FD_Pending>
   <HD_FD_ItemRow>{0} ×{1}</HD_FD_ItemRow>
   <HD_FD_LotPrice>묶음당 {0} 스탈러</HD_FD_LotPrice>
   <HD_FD_Destination>배송지: {0} ({1}타일)</HD_FD_Destination>
@@ -45,13 +45,15 @@
   <HD_FD_NoDestination>배송 범위 안에 정착지 맵 없음</HD_FD_NoDestination>
   <HD_FD_Total>물품 {0} + 배송비 {1} = {2} 스탈러</HD_FD_Total>
   <HD_FD_PlaceOrder>주문하기 ({0} 스탈러)</HD_FD_PlaceOrder>
-  <HD_FD_OrderConfirm>{0} 스탈러를 내고 포워드 다이나믹스에 주문할까요? 화물은 약 {2} 뒤 {1}에 공중 투하됩니다.</HD_FD_OrderConfirm>
+  <HD_FD_OrderConfirm>{0} 스탈러를 내고 포워드 다이나믹스에 주문할까요? 약 {2} 뒤 회사의 스노우구스가 {1}에 착륙해 화물을 내려 줍니다.</HD_FD_OrderConfirm>
   <HD_FD_OrderPending>이미 배송 중인 주문이 있습니다.</HD_FD_OrderPending>
   <HD_FD_EmptyOrder>묶음을 하나 이상 주문에 넣으세요.</HD_FD_EmptyOrder>
   <HD_FD_OutOfRange>배송지가 모든 베세니카 도시에서 {0}타일보다 멀리 있습니다.</HD_FD_OutOfRange>
-  <HD_FD_Ordered>포워드 다이나믹스가 주문({0} 스탈러)을 받았습니다. 약 {2} 뒤 {1}에 공중 투하됩니다.</HD_FD_Ordered>
+  <HD_FD_Ordered>포워드 다이나믹스가 주문({0} 스탈러)을 받았습니다. 약 {2} 뒤 스노우구스가 {1}에 착륙합니다.</HD_FD_Ordered>
 
   <!-- Shared deliveries -->
   <HD_Vesenica_DeliveryLost>받을 정착지 맵이 없어 베세니카 배송이 취소되었습니다.</HD_Vesenica_DeliveryLost>
-  <HD_Vesenica_DeliveryArriving>베세니카 수송기가 주문한 물품을 싣고 접근 중입니다.</HD_Vesenica_DeliveryArriving>
+  <HD_Vesenica_DeliveryArriving>베세니카의 CQ-10B 스노우구스가 주문한 물품을 싣고 접근 중입니다.</HD_Vesenica_DeliveryArriving>
+  <HD_Vesenica_DeliveryLanded>베세니카 스노우구스가 배송 물품을 내려놓고 다시 이륙합니다.</HD_Vesenica_DeliveryLanded>
+  <HD_Vesenica_DeliveryParachuted>베세니카 스노우구스가 내릴 트인 곳이 없어 배송 물품을 낙하산으로 투하합니다.</HD_Vesenica_DeliveryParachuted>
 </LanguageData>

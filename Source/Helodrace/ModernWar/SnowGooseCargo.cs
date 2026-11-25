@@ -446,6 +446,11 @@ namespace Helodrace
         private float altitude;
         private float rotorAngle;
         private float rotorSpeed;
+        /// <summary>A Vesenica company delivery (Docs/Vesenica_Intranet.md): no aircraft to park; it unloads and flies off.</summary>
+        private bool companyRun;
+        private bool unloaded;
+        /// <summary>Where a company run comes from and flies back to.</summary>
+        private PlanetTile homeTile = PlanetTile.Invalid;
 
         public SnowGooseFlight()
         {
@@ -508,6 +513,56 @@ namespace Helodrace
             SyncPosition();
         }
 
+        /// <summary>
+        /// Sends a company CQ-10B in over the edge of <paramref name="map"/> facing <paramref name="fromTile"/> to land
+        /// near <paramref name="preferred"/>, set <paramref name="goods"/> down and fly off again. False (nothing sent)
+        /// when the map has no open spot to land on near it.
+        /// </summary>
+        public static bool TrySendCompanyDelivery(Map map, IntVec3 preferred, IEnumerable<Thing> goods, PlanetTile fromTile)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(SnowGoose.FlyingDefName);
+            ThingDef parkedDef = DefDatabase<ThingDef>.GetNamedSilentFail(SnowGoose.BuildingDefName);
+            if (map == null || flyingDef == null || parkedDef == null)
+            {
+                return false;
+            }
+
+            IntVec3 pad = SnowGoose.FindPad(map, preferred, Rot4.North, parkedDef.Size);
+            if (!pad.IsValid || SnowGoose.LandingRejectReason(map, pad) != null)
+            {
+                return false;
+            }
+
+            SnowGooseFlight flight = (SnowGooseFlight)ThingMaker.MakeThing(flyingDef);
+            flight.companyRun = true;
+            flight.originMap = map;
+            flight.originPad = pad;
+            flight.destination = null;
+            flight.targetCell = pad;
+            flight.homeTile = fromTile.Valid ? fromTile : map.Tile;
+            foreach (Thing thing in goods)
+            {
+                flight.cargo.TryAdd(thing);
+            }
+
+            GenSpawn.Spawn(flight, pad, map);
+            flight.ArriveOver(map, flight.homeTile);
+            return true;
+        }
+
+        /// <summary>A company run on the ground: set the goods down beside it and take off again for home.</summary>
+        private void UnloadAndDepart()
+        {
+            unloaded = true;
+            if (cargo.Count > 0)
+            {
+                cargo.TryDropAll(Position, Map, ThingPlaceMode.Near);
+            }
+
+            Messages.Message("HD_Vesenica_DeliveryLanded".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.PositiveEvent, false);
+            SetPhase(SnowGoosePhase.Prerotate);
+        }
+
         /// <summary>The destination is gone: fly back to where it took off.</summary>
         public void TurnBack()
         {
@@ -540,6 +595,9 @@ namespace Helodrace
             Scribe_Values.Look(ref altitude, "altitude");
             Scribe_Values.Look(ref rotorAngle, "rotorAngle");
             Scribe_Values.Look(ref rotorSpeed, "rotorSpeed");
+            Scribe_Values.Look(ref companyRun, "companyRun");
+            Scribe_Values.Look(ref unloaded, "unloaded");
+            Scribe_Values.Look(ref homeTile, "homeTile", PlanetTile.Invalid);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 aircraft ??= new ThingOwner<Thing>(this, LookMode.Deep, false);
@@ -582,6 +640,12 @@ namespace Helodrace
                     rotorSpeed = MathF.Max(0f, rotorSpeed - SnowGoose.PrerotateRotorSpeed / SnowGoose.SpinDownTicks);
                     if (phaseTicks >= SnowGoose.SpinDownTicks)
                     {
+                        if (companyRun)
+                        {
+                            UnloadAndDepart();
+                            break;
+                        }
+
                         Park();
                         return;
                     }
@@ -622,7 +686,7 @@ namespace Helodrace
             if (speed >= SnowGoose.LiftoffSpeed)
             {
                 goingAround = false;
-                SetPhase(GoalMap == Map ? SnowGoosePhase.Air : SnowGoosePhase.Leave);
+                SetPhase(GoalMap == Map && !unloaded ? SnowGoosePhase.Air : SnowGoosePhase.Leave);
             }
         }
 
@@ -697,13 +761,21 @@ namespace Helodrace
 
         private void TickLeave()
         {
-            PlanetTile to = returning ? originMap?.Tile ?? Map.Tile : destination?.Tile ?? Map.Tile;
+            PlanetTile to = companyRun ? homeTile : returning ? originMap?.Tile ?? Map.Tile : destination?.Tile ?? Map.Tile;
             UpdateRotor(0f);
             Climb();
             Turn(Mq1Expedition.HeadingFromTo(Map.Tile, to, heading));
             Move();
             if (Mq1Expedition.IsClearOfMap(position, MapSize))
             {
+                if (companyRun)
+                {
+                    // Home to Vesenica: nothing follows it across the world.
+                    cargo.ClearAndDestroyContents();
+                    Destroy();
+                    return;
+                }
+
                 SnowGooseTransit.Depart(this, Map.Tile, to);
             }
         }

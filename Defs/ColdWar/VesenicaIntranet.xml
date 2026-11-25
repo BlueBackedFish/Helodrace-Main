@@ -115,7 +115,7 @@
     </forwardDynamicsCatalog>
     <forwardDynamicsMarkup>1.3</forwardDynamicsMarkup>
     <forwardDynamicsMaxLots>10</forwardDynamicsMaxLots>
-    <forwardDynamicsBaseFee>40</forwardDynamicsBaseFee>
+    <forwardDynamicsBaseFee>20</forwardDynamicsBaseFee>
     <forwardDynamicsFeePerTile>0.5</forwardDynamicsFeePerTile>
     <forwardDynamicsRange>200</forwardDynamicsRange>
     <forwardDynamicsLeadTicks>60000</forwardDynamicsLeadTicks>
