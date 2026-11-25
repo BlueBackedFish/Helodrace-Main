@@ -66,8 +66,8 @@ namespace Helodrace
         /// <summary>Rotor turn rate from the engine's pre-rotator and at cruise (autorotation grows with airspeed), degrees per tick.</summary>
         public const float PrerotateRotorSpeed = 20f;
         public const float CruiseRotorSpeed = 34f;
-        /// <summary>World flight time per tile, ticks (0.18 in-game hours).</summary>
-        public const int TicksPerTile = 450;
+        /// <summary>World flight time per tile, ticks: 1.2 times the first version's speed (1100 / 1.2; 0.37 in-game hours).</summary>
+        public const int TicksPerTile = 917;
         /// <summary>Kerosene per world tile flown.</summary>
         public const float FuelPerTile = 0.8f;
         /// <summary>Kerosene for one take-off and landing.</summary>
