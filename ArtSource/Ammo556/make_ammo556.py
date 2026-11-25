@@ -2,7 +2,7 @@
 
 실치수(mm)는 5.56x45 도면 수치를 쓴다. 캔버스 256px, 2.15 px/mm(기존 HD_Bullet_556* 와 같은 척도).
 단발(HD_Bullet_556*)과 5발 묶음(HD_Ammunition_556*)을 낸다. 원통 음영은 축 기준으로 줄인 윤곽을
-겹쳐 그려 셀 채색(경계가 뚜렷한 3단: 가장자리·기본·가운데)으로 가운데는 밝고 좌우는 어둡게 한다. 그라데이션·블러 없음. 검은 외곽선은 쓰지 않는다.
+겹쳐 그려 셀 채색으로 칠한다: 곡면은 2단(가장자리·가운데), 경사면(홈 경사·어깨)은 어두운 단색. 그라데이션·블러 없음. 검은 외곽선은 쓰지 않는다.
 
     python ArtSource/Ammo556/make_ammo556.py
 """
@@ -77,13 +77,15 @@ def tone(h, fct):
     if fct <= 1: v = [x*fct for x in c]
     else: v = [x + (255-x)*(fct-1)*0.9 for x in c]
     return "#%02x%02x%02x" % tuple(max(0, min(255, round(x))) for x in v)
-BANDS = [(1.00, 0.80), (0.80, 1.00), (0.36, 1.12)]   # 셀 채색: 가장자리 / 기본 / 가운데, 경계는 칼같이
+CURVED = [(1.00, 0.80), (0.68, 1.10)]   # 곡면(원통·오자이브): 2단 셀 채색, 가장자리 / 가운데
+SLOPE = [(1.00, 0.70)]                  # 경사면(홈 경사·어깨): 곡면보다 확실히 어두운 단색
 
-def region(rid, pts, base, defs, body):
+def region(rid, pts, base, defs, body, bands=None):
+    bands = bands or CURVED
     defs.append(f'<clipPath id="{rid}c"><polygon points="{poly(pts)}"/></clipPath>')
     body.append(f'<g clip-path="url(#{rid}c)">')
-    body.append(f'<polygon points="{poly(pts)}" fill="{tone(base, BANDS[0][1])}"/>')
-    for k, fct in BANDS[1:]:
+    body.append(f'<polygon points="{poly(pts)}" fill="{tone(base, bands[0][1])}"/>')
+    for k, fct in bands[1:]:
         body.append(f'<polygon points="{poly(pts, k)}" fill="{tone(base, fct)}"/>')
     body.append('</g>')
 
@@ -102,7 +104,17 @@ def cut(pts, a_cut):
 def round_group(name, c):
     defs, body = [], []
     prof = bullet_profile(c)
-    region(f"{name}_case", CASE, BRASS, defs, body)
+    # 탄피를 면 종류별로 나눈다: 곡면(림·몸통·목)은 2단, 경사면(홈 경사·어깨)은 어두운 단색
+    body.append(f'<polygon points="{poly(CASE)}" fill="{tone(BRASS, 0.8)}"/>')
+    rim = CASE[:5] + [(Rr+e, E1/2)]
+    parts = [("rim", rim, CURVED), ("gs", [(Rr+e, E1/2), (E, P1/2)], SLOPE),
+             ("body", [(E, P1/2), (L1, P2/2)], CURVED), ("sh", [(L1, P2/2), (L2, H1/2)], SLOPE),
+             ("neck", [(L2, H1/2), (L3, H1/2)], CURVED)]
+    for pid, pp, bd in parts:
+        region(f"{name}_{pid}", pp, BRASS, defs, body, bd)
+    for a, r0, r1 in ((Rr+e, E1/2, E1/2), (E, P1/2, P1/2), (L1, P2/2, P2/2), (L2, H1/2, H1/2)):
+        xa, ya = px(a, -r1); xb, _ = px(a, r1)
+        body.append(f'<line x1="{xa:.2f}" y1="{ya:.2f}" x2="{xb:.2f}" y2="{ya:.2f}" stroke="#5b3f06" stroke-width="0.6" opacity="0.55"/>')
     region(f"{name}_jkt", prof, c["jacket"], defs, body)
     if c["tip"]:
         col, d = c["tip"]
