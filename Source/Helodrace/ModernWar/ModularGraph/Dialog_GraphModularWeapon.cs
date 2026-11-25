@@ -74,6 +74,17 @@ namespace Helodrace.ModernWar.ModularGraph
         private readonly Dictionary<GraphPartNode, float> inspectAlpha = new Dictionary<GraphPartNode, float>();
         private double lastPoseUpdate = double.NegativeInfinity;
         private Action pendingAction;
+        // The demo action of the settled pose, played once per selection.
+        private GraphInspectPose demoPose;
+        private double demoStart = double.NegativeInfinity;
+        private string demoSlot;
+        // Catalog row under the mouse: drawn see-through where it would be installed.
+        private GraphWeaponPartDef candidate, forcedCandidate, cachedCandidate;
+        private List<GraphWeaponPartDef> candidateParts, candidateDropped;
+        private GraphPartNode candidateNode;
+        private bool candidateSolved;
+        private const float CandidateAlpha = 0.55f;
+        private const float ReplacedAlpha = 0.3f;
 
         public Dialog_GraphModularWeapon(CompGraphModularWeapon comp)
         {
@@ -170,6 +181,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void DrawCandidates(Rect rect, GraphWeaponAssembly assembly)
         {
+            if (Event.current.type == EventType.Repaint) candidate = null;
             if (selectedSlot == null) return;
             Widgets.DrawLineHorizontal(rect.x, rect.y - 4f, rect.width);
             GraphPartNode current = assembly.InSlot(selectedSlot);
@@ -199,7 +211,11 @@ namespace Helodrace.ModernWar.ModularGraph
                 List<GraphWeaponPartDef> result = installed ? null
                     : GraphWeaponAssembly.Install(comp.Parts.ToList(), option, out dropped, out loose);
                 Widgets.DrawBoxSolid(row.ToGame(), (installed ? new Color(0.2f, 0.27f, 0.2f) : new Color(0.13f, 0.14f, 0.15f)).ToGame());
-                if (Mouse.IsOver(row.ToGame())) Widgets.DrawHighlight(row.ToGame());
+                if (Mouse.IsOver(row.ToGame()))
+                {
+                    Widgets.DrawHighlight(row.ToGame());
+                    if (result != null && Event.current.type == EventType.Repaint) candidate = option;
+                }
                 GUI.color = (installed || result != null ? Color.white : new Color(0.55f, 0.55f, 0.55f)).ToGame();
                 Widgets.Label(new Rect(row.x + 6f, row.y + 3f, row.width - 12f, 22f).ToGame(), option.LabelCap);
                 Text.Font = GameFont.Tiny;
@@ -262,6 +278,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void AfterPartsChanged()
         {
+            ForgetCandidate();
             GraphWeaponPerformance stats = comp.Performance;
             if (stats != null && stats.Capacity == 0) animator.RoundsLoaded = 0;
             else if (stats != null && (animator.RoundsLoaded <= 0 || animator.RoundsLoaded > stats.Capacity))
@@ -357,6 +374,18 @@ namespace Helodrace.ModernWar.ModularGraph
             return 0f;
         }
 
+        /// <summary>Carrier travel drawn now, from firing or from a pose's demo (0 forward, 1 fully back).</summary>
+        public float CurrentCarrierTravel => CarrierTravel(Now);
+
+        /// <summary>Trigger angle drawn now, from firing or from a pose's demo.</summary>
+        public float CurrentTriggerAngle => Mathf.Max(animator.TriggerAngle(Now), DemoTriggerAngle(Now));
+
+        /// <summary>Shows <paramref name="part"/> as if its catalog row were under the mouse (null to stop).</summary>
+        public void PreviewCandidate(GraphWeaponPartDef part) => forcedCandidate = part;
+
+        /// <summary>The catalog part drawn see-through on the rifle, if any.</summary>
+        public GraphWeaponPartDef ShownCandidate => candidateNode != null ? cachedCandidate : null;
+
         /// <summary>True while the rifle is cycling or a held shot waits for the rifle to reassemble.</summary>
         public bool Working => pendingAction != null || animator.Busy(Now);
 
@@ -405,6 +434,19 @@ namespace Helodrace.ModernWar.ModularGraph
                 pendingAction = null;
                 action();
             }
+            if (demoSlot != selectedSlot)
+            {
+                demoSlot = selectedSlot;
+                demoPose = null;
+                demoStart = double.NegativeInfinity;
+            }
+            foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
+                if (entry.Key.slot == selectedSlot && entry.Key.demo != GraphInspectDemo.None
+                    && entry.Value >= 1f && demoPose == null && !animator.Busy(now))
+                {
+                    demoPose = entry.Key;
+                    demoStart = now;
+                }
 
             inspectShift.Clear();
             inspectAlpha.Clear();
@@ -414,13 +456,24 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (entry.Value <= 0f) continue;
                 GraphInspectPose pose = entry.Key;
                 float eased = entry.Value * entry.Value * (3f - 2f * entry.Value);
+                // Full offsets of this pose so far, so a later move clears parts where earlier ones put them.
+                var posed = new Dictionary<GraphPartNode, Vector2>();
                 foreach (GraphInspectMove move in pose.moves)
                 {
                     GraphPartNode node = assembly.InSlot(move.slot);
                     if (node == null || !node.supported) continue;
-                    Vector2 offset = ClearOffset(assembly, node, move, pose) * eased;
+                    Vector2 offset = MoveOffset(assembly, node, move, pose, posed);
+                    // A part an earlier move already placed stays there (the buffer eased out of the
+                    // receiver is not carried off again by the tube it hangs from).
+                    var placed = new HashSet<GraphPartNode>(posed.Keys);
                     foreach (GraphPartNode moved in WithDescendants(assembly, node))
-                        inspectShift[moved] = InspectShiftOf(moved) + offset;
+                    {
+                        if (moved != node && placed.Contains(moved)) continue;
+                        Vector2 previous;
+                        posed.TryGetValue(moved, out previous);
+                        posed[moved] = previous + offset;
+                        inspectShift[moved] = InspectShiftOf(moved) + offset * eased;
+                    }
                 }
                 foreach (string slot in pose.fades)
                 {
@@ -431,13 +484,24 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>
-        /// Distance along the move's direction that takes the part clear of the parts it should
-        /// uncover, measured from the assembled positions so any stock or suppressor works.
+        /// Full offset of one move: a share of the part's own size, or the distance along the
+        /// move's direction that takes the part clear of the parts it should uncover. Clearing is
+        /// measured from where the pose's earlier moves put those parts, so any stock or
+        /// suppressor works.
         /// </summary>
-        private static Vector2 ClearOffset(GraphWeaponAssembly assembly, GraphPartNode node, GraphInspectMove move, GraphInspectPose pose)
+        private static Vector2 MoveOffset(GraphWeaponAssembly assembly, GraphPartNode node, GraphInspectMove move,
+            GraphInspectPose pose, Dictionary<GraphPartNode, Vector2> posed)
         {
             Vector2 movedMin, movedMax;
             if (!Bounds(node, out movedMin, out movedMax)) return Vector2.Zero;
+            Vector2 own;
+            if (posed.TryGetValue(node, out own)) { movedMin += own; movedMax += own; }
+            Vector2 direction = move.direction.Value;
+            if (move.fraction > 0f)
+            {
+                Vector2 size = movedMax - movedMin;
+                return new Vector2(Math.Sign(direction.X) * size.X, Math.Sign(direction.Y) * size.Y) * move.fraction;
+            }
             Vector2 clearMin = new Vector2(float.MaxValue), clearMax = new Vector2(float.MinValue);
             bool any = false;
             List<string> clearOf = move.clearOf.Count > 0 ? move.clearOf : new List<string> { pose.slot };
@@ -446,12 +510,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphPartNode other = assembly.InSlot(slot);
                 Vector2 min, max;
                 if (other == null || other == node || !other.supported || !Bounds(other, out min, out max)) continue;
+                Vector2 moved;
+                if (posed.TryGetValue(other, out moved)) { min += moved; max += moved; }
                 clearMin = Vector2.Min(clearMin, min);
                 clearMax = Vector2.Max(clearMax, max);
                 any = true;
             }
             if (!any) return Vector2.Zero;
-            Vector2 direction = move.direction.Value;
             float x = direction.X > 0f ? clearMax.X + move.gap - movedMin.X
                 : direction.X < 0f ? movedMax.X - (clearMin.X - move.gap) : 0f;
             float y = direction.Y > 0f ? clearMax.Y + move.gap - movedMin.Y
@@ -472,6 +537,10 @@ namespace Helodrace.ModernWar.ModularGraph
             return node.def.layers.Count > 0;
         }
 
+        /// <summary>
+        /// The part and everything it positions. Parts it only supports (the bolt carrier group
+        /// resting on the buffer) stay where their positioning parent holds them.
+        /// </summary>
         private static IEnumerable<GraphPartNode> WithDescendants(GraphWeaponAssembly assembly, GraphPartNode root)
         {
             var seen = new HashSet<GraphPartNode> { root };
@@ -482,8 +551,73 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphPartNode node = open.Dequeue();
                 yield return node;
                 foreach (GraphPartNode child in assembly.Children(node))
-                    if (child.supported && seen.Add(child)) open.Enqueue(child);
+                    if (child.supported && child.links.Any(link => link.provider == node && link.link.positions) && seen.Add(child))
+                        open.Enqueue(child);
             }
+        }
+
+        private const float CarrierDemoSeconds = 1.1f;
+        private const float TriggerDemoSeconds = 1.3f;
+
+        /// <summary>Progress through the running demo of <paramref name="kind"/>, or -1 when none runs.</summary>
+        private float DemoTime(double now, GraphInspectDemo kind, float seconds)
+        {
+            if (demoPose == null || demoPose.demo != kind || animator.Busy(now)) return -1f;
+            float t = (float)((now - demoStart) / (seconds * animator.SlowMotion / 4f));
+            return t >= 0f && t <= 1f ? t : -1f;
+        }
+
+        private static float Smooth01(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+
+        private float CarrierTravel(double now)
+        {
+            float t = DemoTime(now, GraphInspectDemo.CarrierCycle, CarrierDemoSeconds);
+            float demo = t < 0f ? 0f : demoPose.demoTravel * (t < 0.45f ? Smooth01(t / 0.45f) : t < 0.55f ? 1f : 1f - Smooth01((t - 0.55f) / 0.45f));
+            return Mathf.Max(animator.CarrierTravel(now), demo);
+        }
+
+        // Trigger pull demo: squeeze, hammer falls, trigger resets, hammer is cocked again.
+        private float DemoTriggerAngle(double now)
+        {
+            float t = DemoTime(now, GraphInspectDemo.TriggerPull, TriggerDemoSeconds);
+            return t < 0f ? 0f : 14f * Smooth01(t / 0.2f) * (1f - Smooth01((t - 0.5f) / 0.12f));
+        }
+
+        private float DemoHammerAngle(double now)
+        {
+            float t = DemoTime(now, GraphInspectDemo.TriggerPull, TriggerDemoSeconds);
+            return t < 0f ? 0f : 38f * Smooth01((t - 0.2f) / 0.04f) * (1f - Smooth01((t - 0.7f) / 0.2f));
+        }
+
+        /// <summary>Solves the rifle with the hovered catalog part once per hover.</summary>
+        private void UpdateCandidate()
+        {
+            GraphWeaponPartDef shown = forcedCandidate ?? candidate;
+            if (shown == cachedCandidate && candidateSolved) return;
+            cachedCandidate = shown;
+            candidateSolved = true;
+            candidateNode = null;
+            candidateParts = null;
+            candidateDropped = null;
+            if (shown == null || comp.Assembly.NodeFor(shown) != null) return;
+            bool loose;
+            candidateParts = GraphWeaponAssembly.Install(comp.Parts.ToList(), shown, out candidateDropped, out loose);
+            if (candidateParts == null) return;
+            GraphPartNode node = GraphWeaponAssembly.Solve(candidateParts).NodeFor(shown);
+            if (node != null && node.supported) candidateNode = node;
+        }
+
+        private void ForgetCandidate()
+        {
+            candidateSolved = false;
+            cachedCandidate = null;
+            candidateNode = null;
+            candidateParts = null;
+            candidateDropped = null;
         }
 
         private Vector2 InspectShiftOf(GraphPartNode node)
@@ -508,6 +642,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private void BuildDrawItems(double now)
         {
             drawItems.Clear();
+            UpdateCandidate();
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 float alpha = 1f;
@@ -526,9 +661,19 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 // A faded part keeps its own outline at the same opacity, so it reads as a ghost of itself.
                 alpha *= InspectAlphaOf(node);
+                // Parts the hovered catalog part would replace or knock off step back.
+                if (candidateNode != null && candidateDropped.Contains(node.def)) alpha *= ReplacedAlpha;
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
+            }
+            if (candidateNode != null)
+            {
+                // Where the hovered part would sit, moved with the pose like the part it replaces.
+                GraphPartNode current = comp.Assembly.InSlot(candidateNode.def.slot);
+                Vector2 shift = candidateNode.shift + InspectShiftOf(current);
+                foreach (GraphPartLayer layer in candidateNode.def.layers)
+                    drawItems.Add(new DrawItem { part = candidateNode.def, layer = layer, shift = shift, alpha = CandidateAlpha });
             }
             foreach (Ghost ghost in ghosts)
             {
@@ -580,15 +725,15 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (layer.motion == GraphPartMotion.ChargingHandle) return new Vector2(-animator.HandleTravel(now) * comp.Frame.carrierTravel, 0f);
             if (layer.motion != GraphPartMotion.BoltCarrier && layer.motion != GraphPartMotion.Spring) return Vector2.Zero;
-            return new Vector2(-animator.CarrierTravel(now) * comp.Frame.carrierTravel, 0f);
+            return new Vector2(-CarrierTravel(now) * comp.Frame.carrierTravel, 0f);
         }
 
         private float MotionAngle(GraphPartLayer layer, double now)
         {
             switch (layer.motion)
             {
-                case GraphPartMotion.Trigger: return animator.TriggerAngle(now);
-                case GraphPartMotion.Hammer: return animator.HammerAngle(now);
+                case GraphPartMotion.Trigger: return Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now));
+                case GraphPartMotion.Hammer: return Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now));
                 default: return 0f;
             }
         }

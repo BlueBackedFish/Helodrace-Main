@@ -507,19 +507,61 @@ public sealed partial class Checks : GameComponent
         yield return 2;
         Shot("window-inspect-buffer.png");
         yield return 20;
-        float stockFront = PartMaxX(mk18Shown.Assembly.InSlot("stock")) + dialog.InspectOffset("stock").X;
-        float bufferRear = PartMinX(mk18Shown.Assembly.InSlot("buffer"));
-        Check(stockFront <= bufferRear - 20f && dialog.InspectOpacity("buffer_tube") < 0.25f
+        float bufferFront = PartMaxX(mk18Shown.Assembly.InSlot("buffer")) + dialog.InspectOffset("buffer").X;
+        float bufferRear = PartMinX(mk18Shown.Assembly.InSlot("buffer")) + dialog.InspectOffset("buffer").X;
+        float receiverRear = Math.Min(PartMinX(mk18Shown.Assembly.InSlot("lower_receiver")), PartMinX(mk18Shown.Assembly.InSlot("upper_receiver")));
+        float tubeFront = PartMaxX(mk18Shown.Assembly.InSlot("buffer_tube")) + dialog.InspectOffset("buffer_tube").X;
+        Check(bufferFront <= receiverRear - 10f && tubeFront <= bufferRear - 20f
+              && dialog.InspectOpacity("buffer_tube") > 0.99f
+              && Math.Abs(dialog.InspectOffset("stock").X - dialog.InspectOffset("buffer_tube").X) < 0.5f
+              && Math.Abs(dialog.InspectOffset("bolt_carrier_group").X) < 0.5f
               && Math.Abs(dialog.InspectOffset("suppressor").X) < 0.5f,
-            $"Inspecting the buffer pulls the stock off and fades the tube (stock {dialog.InspectOffset("stock").X:0} px, tube {dialog.InspectOpacity("buffer_tube"):0.00})");
+            $"Inspecting the buffer eases it out of the receiver and slides the tube and stock back off it " +
+            $"(buffer {dialog.InspectOffset("buffer").X:0} px, tube {dialog.InspectOffset("buffer_tube").X:0} px, carrier stays)");
+        dialog.SelectSlot("buffer_tube");
+        for (int i = 0; i < 3000 && (dialog.PoseProgress("buffer_tube") < 1f || dialog.PoseProgress("buffer") > 0f); i++) yield return 1;
+        float stockFront = PartMaxX(mk18Shown.Assembly.InSlot("stock")) + dialog.InspectOffset("stock").X;
+        Check(stockFront <= PartMinX(mk18Shown.Assembly.InSlot("buffer_tube")) - 20f && Math.Abs(dialog.InspectOffset("buffer_tube").X) < 0.5f,
+            "Inspecting the buffer tube slides the stock back off it");
+        dialog.SelectSlot("bolt_carrier_group");
+        for (int i = 0; i < 3000 && (dialog.PoseProgress("bolt_carrier_group") < 1f || dialog.PoseProgress("buffer_tube") > 0f); i++) yield return 1;
+        float demoTravel = 0f;
+        for (int i = 0; i < 3000 && dialog.CurrentCarrierTravel < 0.45f; i++) yield return 1;
+        demoTravel = dialog.CurrentCarrierTravel;
+        Shot("window-inspect-bolt.png");
+        yield return 20;
+        Check(dialog.InspectOpacity("upper_receiver") < 0.25f && demoTravel >= 0.45f && dialog.Animator.ShotsFired > 0,
+            $"Inspecting the bolt carrier group fades the upper receiver and cycles the carrier part way (travel {demoTravel:0.00})");
+        for (int i = 0; i < 3000 && dialog.CurrentCarrierTravel > 0f; i++) yield return 1;
+        dialog.SelectSlot("barrel");
+        for (int i = 0; i < 3000 && dialog.PoseProgress("barrel") < 1f; i++) yield return 1;
+        Check(dialog.InspectOpacity("handguard") < 0.25f && dialog.InspectOpacity("upper_receiver") > 0.99f,
+            "Inspecting the barrel fades the rail");
+        dialog.SelectSlot("magazine");
+        for (int i = 0; i < 3000 && dialog.PoseProgress("magazine") < 1f; i++) yield return 1;
+        GraphPartNode magazineNode = mk18Shown.Assembly.InSlot("magazine");
+        float magazineHeight = magazineNode.def.layers.Max(l => l.offset.y + l.size.y) - magazineNode.def.layers.Min(l => l.offset.y);
+        Check(Math.Abs(dialog.InspectOffset("magazine").Y - magazineHeight * 0.33f) < 1f && Math.Abs(dialog.InspectOffset("magazine").X) < 0.5f,
+            $"Inspecting the magazine drops it a third out of the well ({dialog.InspectOffset("magazine").Y:0} px)");
+        dialog.SelectSlot("stock");
+        dialog.PreviewCandidate(Part("HDG_AR15_Stock_M4"));
+        yield return 10;
+        Shot("window-inspect-candidate.png");
+        yield return 20;
+        Check(dialog.ShownCandidate == Part("HDG_AR15_Stock_M4"), "A hovered catalog part is drawn see-through where it would be installed");
+        dialog.PreviewCandidate(null);
+        yield return 4;
+        Check(dialog.ShownCandidate == null, "The see-through part goes when the mouse leaves the row");
         dialog.SelectSlot("trigger_group");
-        for (int i = 0; i < 3000 && (dialog.PoseProgress("trigger_group") < 1f || dialog.PoseProgress("buffer") > 0f); i++) yield return 1;
-        yield return 2;
+        for (int i = 0; i < 3000 && (dialog.PoseProgress("trigger_group") < 1f || dialog.PoseProgress("magazine") > 0f); i++) yield return 1;
+        float demoTrigger = 0f;
+        for (int i = 0; i < 3000 && demoTrigger < 10f; i++) { demoTrigger = Math.Max(demoTrigger, dialog.CurrentTriggerAngle); yield return 1; }
         Shot("window-inspect-trigger.png");
         yield return 20;
-        Check(dialog.InspectOpacity("lower_receiver") < 0.25f && Math.Abs(dialog.InspectOffset("stock").X) < 0.5f
-              && dialog.InspectOpacity("buffer_tube") > 0.99f,
-            "Inspecting the trigger group fades the lower receiver and puts the stock back");
+        Check(dialog.InspectOpacity("lower_receiver") < 0.25f && Math.Abs(dialog.InspectOffset("magazine").Y) < 0.5f && demoTrigger >= 10f,
+            $"Inspecting the trigger group fades the lower receiver, puts the magazine back and pulls the trigger once ({demoTrigger:0}°)");
+        for (int i = 0; i < 3000 && dialog.CurrentTriggerAngle > 0f; i++) yield return 1;
+        yield return 30;
         int shotsBefore = dialog.Animator.ShotsFired;
         dialog.Fire();
         for (int i = 0; i < 3000 && dialog.Animator.ShotsFired == shotsBefore; i++) yield return 1;

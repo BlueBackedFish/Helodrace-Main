@@ -157,9 +157,11 @@ namespace Helodrace.ModernWar.ModularGraph
     }
 
     /// <summary>
-    /// One part pushed aside while another is inspected. It slides along <see cref="direction"/>
-    /// until it clears the parts in <see cref="clearOf"/> (the inspected slot by default), so the
-    /// distance follows whichever stock or suppressor is actually fitted.
+    /// One part pushed aside while another is inspected, together with the parts it positions.
+    /// By default it slides along <see cref="direction"/> until it clears the parts in
+    /// <see cref="clearOf"/> (the inspected slot by default), so the distance follows whichever
+    /// stock or suppressor is fitted. Moves run in order and clear the parts where earlier moves
+    /// of the same pose left them.
     /// </summary>
     public sealed class GraphInspectMove
     {
@@ -169,6 +171,18 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<string> clearOf = new List<string>();
         /// <summary>Space left between the moved part and the parts it clears, in canvas pixels.</summary>
         public float gap = 24f;
+        /// <summary>When above zero, move this share of the part's own size instead of clearing (a magazine half out of the well).</summary>
+        public float fraction;
+    }
+
+    /// <summary>A short action played once a pose has settled.</summary>
+    public enum GraphInspectDemo
+    {
+        None,
+        /// <summary>The bolt carrier slides back part of its travel and returns.</summary>
+        CarrierCycle,
+        /// <summary>The trigger is pulled, the hammer falls and is cocked again.</summary>
+        TriggerPull,
     }
 
     /// <summary>
@@ -184,6 +198,9 @@ namespace Helodrace.ModernWar.ModularGraph
         public float fadeAlpha = 0.18f;
         /// <summary>Stay in the pose while the rifle fires or is charged; otherwise the rifle reassembles first.</summary>
         public bool keepWhileFiring;
+        public GraphInspectDemo demo;
+        /// <summary>Share of the carrier travel used by <see cref="GraphInspectDemo.CarrierCycle"/>.</summary>
+        public float demoTravel = 0.5f;
     }
 
     /// <summary>An experimental rifle: its default parts and cycling data.</summary>

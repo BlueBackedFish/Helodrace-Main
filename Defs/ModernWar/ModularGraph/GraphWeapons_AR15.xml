@@ -185,9 +185,42 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef Name="HDG_AR15FrameBase" Abstract="True">
     <inspectPoses>
       <li>
+        <!-- The buffer and spring ease out of the receiver, then the tube (with the stock on it)
+             slides back off them. -->
         <slot>buffer</slot>
+        <moves>
+          <li><slot>buffer</slot><direction>-1,0</direction><clearOf><li>lower_receiver</li><li>upper_receiver</li></clearOf><gap>12</gap></li>
+          <li><slot>buffer_tube</slot><direction>-1,0</direction></li>
+        </moves>
+      </li>
+      <li>
+        <slot>buffer_tube</slot>
         <moves><li><slot>stock</slot><direction>-1,0</direction></li></moves>
-        <fades><li>buffer_tube</li></fades>
+      </li>
+      <li>
+        <slot>bolt_carrier_group</slot>
+        <fades><li>upper_receiver</li></fades>
+        <demo>CarrierCycle</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades><li>handguard</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>gas_block</slot>
+        <fades><li>handguard</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>gas_tube</slot>
+        <fades><li>handguard</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>magazine</slot>
+        <moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.33</fraction></li></moves>
       </li>
       <li>
         <slot>muzzle</slot>
@@ -200,6 +233,7 @@
       <li>
         <slot>trigger_group</slot>
         <fades><li>lower_receiver</li></fades>
+        <demo>TriggerPull</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
     </inspectPoses>
