@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- HIGH contact outlander union route (HighContactRoute_Union, Docs/HighFaction_Contact.md "외지인 연합 루트"). The
+       route gives these quests one at a time; their roots run only with the route's slate flag. Radio steps end the
+       moment they are accepted: accepting is the radio call (a powered radio on a home map, and for steps 2 and 2C
+       the invested goods). -->
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactUnion_Contact</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Contact</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->The members of [unionFaction_name] trade with towns far beyond our region, and their council hears what the caravans bring back. Over the radio, ask our allies about the aircraft that circled the colony, and let them know that we would like to reach the people who sent it.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactUnionRadio" />
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactUnion_JointVenture</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Joint Venture</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->Some members of [unionFaction_name] are pooling their goods to open trade with [highFaction_name]. Each partner puts in what it can, and the venture shares out what the trade earns. Since we asked about the state, they offer us a place among the partners for goods worth [investment] silver.
+
+They accept these goods, stored on the home map with the radio, and take them in this order until the value is reached:
+[goodsList]</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactUnionRadio">
+      <investmentValue>1500</investmentValue>
+      <investmentGoods>
+        <li>Steel</li>
+        <li>Chemfuel</li>
+        <li>Plasteel</li>
+        <li>ComponentIndustrial</li>
+        <li>Neutroamine</li>
+        <li>Silver</li>
+      </investmentGoods>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactUnion_Investor</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Investor</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->The aircraft that circled our caravan belongs to [highFaction_name], a state of a few great cities that the members of [unionFaction_name] know only from the outside. Some of those members are pooling their goods to open trade with it, and they want a partner who already knows the state's ways. They offer us a place among the partners for goods worth [investment] silver.
+
+They accept these goods, stored on the home map with the radio, and take them in this order until the value is reached:
+[goodsList]</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactUnionRadio">
+      <investmentValue>1500</investmentValue>
+      <investmentGoods>
+        <li>Steel</li>
+        <li>Chemfuel</li>
+        <li>Plasteel</li>
+        <li>ComponentIndustrial</li>
+        <li>Neutroamine</li>
+        <li>Silver</li>
+      </investmentGoods>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactUnion_Wiretap</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Wiretap</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->[highFaction_name] does not answer strangers who call on bands it does not use. To learn which bands carry its trade, the venture wants to listen to one of the state's radio stations. [unionFaction_name] has sent us a set of [kitLabel] by drop pod and marked a station near the colony.
+
+Take the [kitLabel] to the station by caravan, have the colonist who carries it install it at the station's signal console, and leave the map. The station must not learn that anyone was there: if its guards or the cameras of its CROWS II stations notice our people, or if our people attack anyone, the attempt fails. Darkness, cover and standing still help.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactUnionWiretap">
+      <sitePart>HD_HighContactUnion_Station</sitePart>
+      <kitDef>HD_HighContactUnion_AnalysisKit</kitDef>
+      <consoleDef>HD_HighContactUnion_SignalConsole</consoleDef>
+      <tileDistance>4~12</tileDistance>
+      <timeoutDays>15~25</timeoutDays>
+      <installTicks>600</installTicks>
+      <cameraRange>30</cameraRange>
+      <cameraConeDegrees>90</cameraConeDegrees>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactUnion_RelayNetwork</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Relay Network</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->Our radios cannot reach [highFaction_name] on its trade band from this far away. [unionFaction_name] has given us [relayCount] relays for that band and marked [relayCount] points on the road between the colony and [settlementLabel].
+
+Send a caravan to each point. A relay is installed when the caravan stops there.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactUnionRelays">
+      <pointDef>HD_HighContactUnion_RelayPoint</pointDef>
+      <relayCount>3</relayCount>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactUnion_TradePartnership</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Trade Partnership</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->[unionFaction_name] is on the radio. The venture's first trade with [highFaction_name] has gone through over the new relays, and the state now accepts the partners as trading contacts. Answer the call to take part in the joint trade.
+
+Our share comes back as [returnValue] silver, the [investedValue] silver we put in and a fifth more, and the colony is connected to the state's intranet at no charge.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactUnionRadio" />
+  </QuestScriptDef>
+
+  <!-- Step 3: the analysis equipment the union sends, carried to the station and used up when installed. -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_HighContactUnion_AnalysisKit</defName>
+    <label>signal analysis equipment</label>
+    <description>A sealed case of receivers, recorders and frequency counters packed by the outlander union's technicians. Clamped to a radio station's console, it records which bands the station uses and what passes over them.</description>
+    <graphicData><texPath>Items/HD_ElectronicComponent</texPath><graphicClass>Graphic_StackCount</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Standard_Drop</soundDrop>
+    <stackLimit>1</stackLimit><healthAffectsPrice>false</healthAffectsPrice>
+    <tradeability>None</tradeability>
+    <statBases><MaxHitPoints>80</MaxHitPoints><MarketValue>250</MarketValue><Mass>6</Mass><Flammability>0.4</Flammability><DeteriorationRate>0</DeteriorationRate></statBases>
+    <thingCategories><li>Manufactured</li></thingCategories>
+  </ThingDef>
+
+  <!-- Step 3: the radio station's signal console, where the equipment is installed. Not buildable. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_HighContactUnion_SignalConsole</defName>
+    <label>signal console</label>
+    <description>A radio station's signal console: the receivers, switchboards and logging gear through which the station's traffic passes.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/CommsConsole</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(5,4)</drawSize>
+      <damageData><rect>(0.4,0.4,2.2,1.2)</rect></damageData>
+    </graphicData>
+    <size>(3,2)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <castEdgeShadows>true</castEdgeShadows>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <Flammability>0.6</Flammability>
+      <Mass>60</Mass>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>300</basePowerConsumption>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Step 3 site: a Vesenica radio station (GenStep_HighContactUnionStation). -->
+  <SitePartDef>
+    <defName>HD_HighContactUnion_Station</defName>
+    <label>radio station</label>
+    <description>A walled radio station of the state, watched by its guards and CROWS II weapon stations.</description>
+    <workerClass>SitePartWorker</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/Outpost</expandingIconTexture>
+    <requiresFaction>true</requiresFaction>
+    <applyFactionColorToSiteTexture>true</applyFactionColorToSiteTexture>
+    <showFactionInInspectString>true</showFactionInInspectString>
+  </SitePartDef>
+
+  <GenStepDef>
+    <defName>HD_HighContactUnion_Station</defName>
+    <linkWithSite>HD_HighContactUnion_Station</linkWithSite>
+    <order>1600</order>
+    <genStep Class="Helodrace.GenStep_HighContactUnionStation">
+      <count>1</count>
+      <nearMapCenter>true</nearMapCenter>
+      <guardKind>HD_MW_HelodRifleman</guardKind>
+      <guardCount>5~7</guardCount>
+      <turretWeapon>HD_CrowsWeapon_M240B</turretWeapon>
+      <consoleDef>HD_HighContactUnion_SignalConsole</consoleDef>
+      <computerDef>HD_CrowsComputer</computerDef>
+      <turretDef>HD_Building_CrowsII</turretDef>
+      <generatorDef>ChemfuelPoweredGenerator</generatorDef>
+      <conduitDef>PowerConduit</conduitDef>
+      <wallStuff>Steel</wallStuff>
+      <floor>Concrete</floor>
+    </genStep>
+  </GenStepDef>
+
+  <JobDef>
+    <defName>HD_HighContactUnion_InstallAnalyzer</defName>
+    <driverClass>Helodrace.JobDriver_HighContactUnionInstall</driverClass>
+    <reportString>installing equipment at TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <!-- The station's crews: each sits at its CROWS II computer (LordJob_HighContactUnionCrews). -->
+  <DutyDef>
+    <defName>HD_HighContactUnion_OperateCrows</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="Helodrace.JobGiver_HighContactUnionOperateCrows" />
+        <li Class="JobGiver_WanderNearDutyLocation">
+          <wanderRadius>3</wanderRadius>
+        </li>
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <!-- Step 4: a point on the road where a caravan installs a relay. -->
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>HD_HighContactUnion_RelayPoint</defName>
+    <label>relay point</label>
+    <description>A point on the road marked by the outlander union, where a relay for the state's trade band should stand.</description>
+    <worldObjectClass>WorldObject</worldObjectClass>
+    <texture>World/WorldObjects/JourneyDestination</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/JourneyDestination</expandingIconTexture>
+    <expandingIconPriority>65</expandingIconPriority>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+  </WorldObjectDef>
+</Defs>

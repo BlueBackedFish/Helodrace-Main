@@ -76,6 +76,24 @@ namespace Helodrace
             if (!MaterialsReady || amount <= 0f) return false;
             mountingWork = Math.Min(requestedWeapon.workToInstall, mountingWork + amount);
             if (mountingWork < requestedWeapon.workToInstall) return false;
+            FinishInstallation();
+            return true;
+        }
+
+        /// <summary>
+        /// Fits <paramref name="weapon"/> at once, without materials or work. For stations other factions already
+        /// have when a map is generated (the HIGH contact radio station); the player's stations go through
+        /// <see cref="RequestWeapon"/>.
+        /// </summary>
+        public void InstallWeaponNow(CrowsWeaponDef weapon)
+        {
+            if (!Spawned || HasWeapon || weapon == null || !CancelWeaponInstallation()) return;
+            requestedWeapon = weapon;
+            FinishInstallation();
+        }
+
+        private void FinishInstallation()
+        {
             StopRemoteFire();
             // Make the selected gun first; no construction materials are lost
             // if its definition cannot be instantiated.
@@ -91,7 +109,6 @@ namespace Helodrace
             burstCooldownTicksLeft = 0;
             GetComp<CompCrowsAmmo>()?.ConfigureWeapon();
             GetComp<CompCrowsGraphic>()?.NotifyWeaponChanged();
-            return true;
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad = false)

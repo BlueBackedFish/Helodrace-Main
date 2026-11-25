@@ -109,10 +109,62 @@ namespace Helodrace.Recon
         }
     }
 
+    // The covert detection rules of the reconnaissance quest, shared with other
+    // stealth missions (the HIGH contact wiretap). Each scan adds what every
+    // observer notices of every intruder; with nothing noticed it decays.
+    public static class CovertDetection
+    {
+        public const float Full = 100f, SightRange = 30f, HearingRange = 10f, SightGain = 30f, HearingGain = 8f, Decay = 2f;
+
+        public static bool IsObserver(Pawn pawn) =>
+            !pawn.Downed && pawn.Awake() && (pawn.RaceProps.Humanlike || pawn.RaceProps.IsMechanoid);
+
+        // What an observer at from, seeing sightRange and hearing hearingRange
+        // cells, notices of target in one scan: sight scaled by distance, light,
+        // cover, movement and size, and the sound of a moving target nearby.
+        public static float Gain(Map map, IntVec3 from, float sightRange, float hearingRange, Pawn target, TacticalContactState sight)
+        {
+            bool moving = target.pather?.MovingNow == true;
+            float distance = from.DistanceTo(target.Position);
+            float gain = 0f;
+            if (distance <= sightRange && TacticalContactSight.CanSee(map, from, target, sight, (int)sightRange))
+            {
+                float light = 0.2f + 0.8f * System.Math.Clamp(map.glowGrid.GroundGlowAt(target.Position, false, false), 0f, 1f);
+                float motion = moving ? 1.5f : 0.6f;
+                float size = System.Math.Clamp(target.BodySize, 0.5f, 2f);
+                float cover = 1f - 0.8f * CoverUtility.CalculateOverallBlockChance(target, from, map);
+                gain += SightGain * (1f - distance / sightRange) * light * cover * motion * size;
+            }
+            if (moving && distance < hearingRange) gain += HearingGain * (1f - distance / hearingRange);
+            return gain;
+        }
+
+        public static float PawnGain(Map map, Pawn observer, Pawn target, TacticalContactState sight) =>
+            Gain(map, observer.Position, SightRange * observer.health.capacities.GetLevel(PawnCapacityDefOf.Sight),
+                HearingRange * observer.health.capacities.GetLevel(PawnCapacityDefOf.Hearing), target, sight);
+
+        public static float Next(float detection, float gain) =>
+            gain > 0f ? System.Math.Min(Full, detection + gain) : System.Math.Max(0f, detection - Decay);
+
+        // Sends every hostile lord on the map that is not already attacking
+        // after the intruders.
+        public static void AlertHostiles(Map map)
+        {
+            foreach (Lord lord in new List<Lord>(map.lordManager.lords))
+            {
+                if (lord.faction == null || !lord.faction.HostileTo(Faction.OfPlayer) || lord.LordJob is LordJob_AssaultColony) continue;
+                var pawns = new List<Pawn>(lord.ownedPawns);
+                map.lordManager.RemoveLord(lord);
+                if (pawns.Count > 0)
+                    LordMaker.MakeNewLord(lord.faction, new LordJob_AssaultColony(lord.faction, true, false, false, false, true, false, false), map, pawns);
+            }
+        }
+    }
+
     public sealed class QuestPart_HDRecon : QuestPartActivable
     {
         const int Interval = 60, ScanEvery = 4, SearchRadius = 10;
-        const float Full = 100f, SightRange = 30f, HearingRange = 10f, SightGain = 30f, HearingGain = 8f, Decay = 2f;
+        const float Full = CovertDetection.Full;
 
         public MapParent site;
         public bool inForce, aircraftAllowed;
@@ -271,29 +323,12 @@ namespace Helodrace.Recon
         {
             observers.Clear();
             foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
-                if (!pawn.Downed && pawn.Awake() && pawn.HostileTo(Faction.OfPlayer)
-                    && (pawn.RaceProps.Humanlike || pawn.RaceProps.IsMechanoid)) observers.Add(pawn);
+                if (pawn.HostileTo(Faction.OfPlayer) && CovertDetection.IsObserver(pawn)) observers.Add(pawn);
             float gain = 0f;
             foreach (Pawn target in players)
-            {
-                bool moving = target.pather?.MovingNow == true;
-                float light = 0.2f + 0.8f * System.Math.Clamp(map.glowGrid.GroundGlowAt(target.Position, false, false), 0f, 1f);
-                float motion = moving ? 1.5f : 0.6f;
-                float size = System.Math.Clamp(target.BodySize, 0.5f, 2f);
                 foreach (Pawn observer in observers)
-                {
-                    float distance = observer.Position.DistanceTo(target.Position);
-                    float range = SightRange * observer.health.capacities.GetLevel(PawnCapacityDefOf.Sight);
-                    if (distance <= range && TacticalContactSight.CanSee(map, observer.Position, target, sight, (int)range))
-                    {
-                        float cover = 1f - 0.8f * CoverUtility.CalculateOverallBlockChance(target, observer.Position, map);
-                        gain += SightGain * (1f - distance / range) * light * cover * motion * size;
-                    }
-                    float hearing = HearingRange * observer.health.capacities.GetLevel(PawnCapacityDefOf.Hearing);
-                    if (moving && distance < hearing) gain += HearingGain * (1f - distance / hearing);
-                }
-            }
-            detection = gain > 0f ? System.Math.Min(Full, detection + gain) : System.Math.Max(0f, detection - Decay);
+                    gain += CovertDetection.PawnGain(map, observer, target, sight);
+            detection = CovertDetection.Next(detection, gain);
         }
 
         void TriggerResponse(Map map)
@@ -305,17 +340,7 @@ namespace Helodrace.Recon
                 new LookTargets(zoneCenter, map), MessageTypeDefOf.ThreatBig, false);
         }
 
-        void AlertEnemies(Map map)
-        {
-            foreach (Lord lord in new List<Lord>(map.lordManager.lords))
-            {
-                if (lord.faction == null || !lord.faction.HostileTo(Faction.OfPlayer) || lord.LordJob is LordJob_AssaultColony) continue;
-                var pawns = new List<Pawn>(lord.ownedPawns);
-                map.lordManager.RemoveLord(lord);
-                if (pawns.Count > 0)
-                    LordMaker.MakeNewLord(lord.faction, new LordJob_AssaultColony(lord.faction, true, false, false, false, true, false, false), map, pawns);
-            }
-        }
+        static void AlertEnemies(Map map) => CovertDetection.AlertHostiles(map);
 
         float CampDamage => Map?.GetComponent<MapComponent_HDReconZone>()?.CampDamage ?? 0f;
         bool CampDamageExceeded => CampDamage > maxCampDamage;

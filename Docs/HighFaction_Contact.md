@@ -235,6 +235,68 @@ LOW 루트와 같은 방식이다. 단계마다 퀘스트 하나를 내고(`Give
 
 미정 (나중에 정함): 중계기 재료 수량·연구·작업대.
 
+#### 외지인 연합 루트 구현 (2026-11-26)
+
+- 코드: `Source/Helodrace/ColdWar/HighContactRoute_Union.cs`(단계 진행·출자금·상환·편지·디버그), `HighContactUnionQuests.cs`(무전 단계·출자, 중계망), `HighContactUnionWiretap.cs`(도청 퀘스트·감시, 전파소 GenStep, 장비 설치 작업, CROWS 조작병 AI)
+- 정의: `Defs/ColdWar/HighContact_Union.xml`(단계 퀘스트 6개, 분석 장비 `HD_HighContactUnion_AnalysisKit`, 신호 콘솔 `HD_HighContactUnion_SignalConsole`, 현장 `HD_HighContactUnion_Station`과 GenStep, 작업 `HD_HighContactUnion_InstallAnalyzer`, 임무 `HD_HighContactUnion_OperateCrows`, 월드 표식 `HD_HighContactUnion_RelayPoint`)
+- 텍스트: `Languages/*/Keyed/HighContact_Union.xml`, 한국어 `DefInjected/QuestScriptDef·ThingDef·SitePartDef·JobDef·WorldObjectDef/HighContact_Union.xml`
+- 공용 프레임워크 파일과 LOW·제국 루트 파일은 바꾸지 않았다. LOW의 무전기 판정(`QuestPart_HighContactLowRadio.HasPoweredRadio`), 제국의 본거지 맵(`HighContactRoute_Empire.HomeMap`), 생산 발주의 물품 판정·차감·생성(`ContractMoney.Available/TryTake/Make`)을 그대로 쓴다.
+- 바꾼 공용 파일 2곳(최소한):
+  - `Source/Helodrace/Recon/ReconMission.cs`: 정찰 퀘스트의 발각도 계산(시야·청각·빛·엄폐·움직임·크기, 감쇠)과 적 경보를 공개 정적 클래스 `CovertDetection`으로 뺐다. 정찰 퀘스트는 같은 함수를 부르므로 동작이 같다. 도청이 같은 판정을 쓰기 위해서다.
+  - `Source/Helodrace/ModernWar/CrowsWeaponMount.cs`: `Building_Crows.InstallWeaponNow(CrowsWeaponDef)`를 추가했다(장착 마무리 코드를 `FinishInstallation`으로 묶어 `AddMountingWork`와 공유). 기존 장착은 플레이어 소유 진지에서 자재·작업을 거쳐야만 끝나므로, 다른 세력의 맵 생성에서 화기가 달린 진지를 놓으려면 필요하다.
+
+LOW·제국 루트와 같은 방식이다. 단계마다 퀘스트 하나를 내고(`GiveStepQuest`), 끝나면 결과에 따라 다음 단계로 가거나 기다린다. 단계 퀘스트는 무작위로 나오지 않는다(`rootSelectionWeight` 0, 슬레이트 플래그 `highContactUnionAllowed`가 있어야 실행). 낼 수 없으면 1일 뒤 다시 시도한다.
+
+| 단계 | 퀘스트 | 방식 | 성공 후 |
+| --- | --- | --- | --- |
+| 1 접촉 | `HD_Quest_HighContactUnion_Contact` | 무전 단계, 지불 없음 | 편지(베세니카에는 매우 큰 성벽 도시가 소수 있음, 연결 의사를 전함), 5~8일 대기 → 2 |
+| 2 공동 투자 | `HD_Quest_HighContactUnion_JointVenture` | 무전 단계, 물품 출자 은 1500 상당 | 편지(전파소 도청이 필요함) → 3 |
+| 2-C 투자자 | `HD_Quest_HighContactUnion_Investor` | 무전 단계, 물품 출자 은 1500 상당 | 편지(헤로드는 교역 대역이 HAM 대역임을 앎) → 4 |
+| 3 도청 | `HD_Quest_HighContactUnion_Wiretap` | 자동 수락, 분석 장비 투하 + 전파소 현장 | 편지(교역은 HAM 대역, 중계기가 필요함) → 4. 실패 시 5일 뒤 새 퀘스트 |
+| 4 중계망 | `HD_Quest_HighContactUnion_RelayNetwork` | 자동 수락, 월드 지점 3곳에 캐러밴 | 편지(연합이 베세니카에 연락 시도), 1~3일 대기 → 5 |
+| 5 교역 협력 | `HD_Quest_HighContactUnion_TradePartnership` | 무전 단계, 지불 없음 | 출자금 × 1.2 은을 투하 캡슐로 받음, `Complete(true)`(인트라넷, 연결비 없음), 편지 |
+
+**연합 세력**: 동맹(우호도 75 이상)인 `OutlanderCivil` 세력을 먼저 고르고, 없으면 우호도가 가장 높은 외지인 연합을 고른다(짧은 라인은 동맹이 필요 없다). 한 번 고른 세력은 사라지지 않는 한 계속 쓴다. 열린 경로는 닫히지 않으므로 나중에 동맹이 깨져도 진행한다(기본값). 월드에 외지인 연합이 하나도 없으면 1일마다 다시 시도하며 멈춰 있다.
+
+**무전 단계** (1·2·2-C·5): 수락이 곧 무전 연락이다. 본거지 맵에 전원이 들어온 `HD_Radio`(정착민 소유)가 있어야 한다. 제안 만료는 없다.
+
+**출자** (2·2-C, 기본값): 무전기가 있는 본거지 맵의 창고·거주 구역에 받는 물품이 시장가(`BaseMarketValue`) 합계 은 1500 이상 있어야 수락할 수 있다. 수락할 때 퀘스트 정의의 `investmentGoods` 순서(강철, 화학연료, 플라스틸, 부품, 뉴트로아민, 은)로 금액이 찰 때까지 가져간다. 덩치 큰 원자재부터 가져가고 은은 마지막이다. 마지막 품목은 개 단위로 올림하므로 1500을 조금 넘을 수 있고, 실제로 가져간 가치 전부가 원금이 된다. 퀘스트 설명에 순서와 개당 가치가 나온다.
+
+**도청** (기본값):
+
+| 항목 | 기본값 |
+| --- | --- |
+| 분석 장비 | 수락하면 본거지 교역 투하 지점에 투하 캡슐로 1개 온다(`HD_HighContactUnion_AnalysisKit`, 6 kg, 거래 불가). 퀘스트가 실패하거나 끝나면 설치하지 않은 장비는 사라진다. |
+| 현장 | 본거지에서 4~12타일, 베세니카 소속 현장 `HD_HighContactUnion_Station`. 15~25일 뒤 사라지고(맵이 생기면 멈춤), 사라지면 실패. |
+| 전파소 | 맵 중앙 근처 33×27칸, 바닥은 콘크리트, 강철 외벽. 남쪽 정문은 5칸 폭 차량 출입구와 그 옆 문 1개. 북쪽에 통제실(11×7, CROWS 컴퓨터 4대)과 무전실(9×7, 신호 콘솔). 방은 지붕이 있고 문은 세력 없음(경비와 플레이어 모두 연다). 화학연료 발전기 2대(연료 가득), 외벽 한 칸 안쪽 전선 고리. 조명 없음. |
+| CROWS II | 4대(남서·남동 모서리, 서·동 벽 중간), 화기 M240B(`HD_CrowsWeapon_M240B`), 탄약 가득, 각자 통제실 컴퓨터에 연결. 처음에는 전파소 중앙을 향한다. |
+| 경비 | 현대 소총수(`HD_MW_HelodRifleman`) 5~7명이 전파소 중앙을 지키고(`LordJob_DefendPoint`, 배회 10칸), 컴퓨터마다 1명씩 4명이 조작 임무(`HD_HighContactUnion_OperateCrows`)로 앉아 있다. 베세니카가 플레이어와 적대일 때만 실제로 쏜다. |
+| 설치 | 장비를 소지품(또는 들고 있는 물건)으로 가진 정착민이 신호 콘솔을 우클릭 → "분석 장비 설치". 다가가 600틱(10초) 작업. 장비가 없으면 메뉴에 이유가 나온다. |
+| 표시 | 플레이어가 맵에 처음 들어오면 콘솔 주변 반경 4칸 안개를 걷고 편지로 콘솔을 가리킨다. 경고(알림)에 설치 여부와 발각도가 나온다. |
+
+발각 판정은 정찰 퀘스트(`HD_Recon_Covert`)와 같다(`CovertDetection`, 60틱마다 검사, 4번에 1번 탐지 계산, 100이면 발각). 관찰자는 베세니카 폰(관계와 무관)과 플레이어에게 적대인 폰이고, 여기에 **CROWS II 카메라**가 더해진다. 카메라는 진지와 연결된 컴퓨터에 전원이 들어와 있을 때, 포탑이 향한 방향 기준 90° 부채꼴 안 30칸까지 사람처럼 보며(청각 없음), 조작병이 없어도 본다(기본값). 포탑이 유휴 회전하면 부채꼴도 함께 돈다. 발전기를 멈추면 카메라도 꺼진다.
+
+| 결과 | 조건 |
+| --- | --- |
+| 성공 | 장비를 설치한 뒤 플레이어 인간형 폰(과 정착지 기계)이 모두 맵을 벗어남 |
+| 실패, 5일 뒤 재시도 | 발각도 100, 플레이어 폰이 누군가를 공격, 장비를 설치하지 않고 맵을 벗어남, 장비 소실, 현장 만료 |
+
+발각·공격으로 실패하면 베세니카가 적대일 때 경비가 공격하러 오고(정찰 퀘스트의 적 경보), 적대가 아니면 떠나라는 명령만 받는다. 우호도는 바꾸지 않는다(기본값).
+
+**중계망** (기본값): 본거지(`HomeMap`)에서 캐러밴으로 갈 수 있는 가장 가까운 베세니카 정착지까지 월드 경로를 구하고, 경로를 4등분하는 세 지점(양 끝 제외, 다른 월드 오브젝트가 없는 가장 가까운 경로 타일)에 표식 `HD_HighContactUnion_RelayPoint`를 둔다. 플레이어 캐러밴이 표식 타일에 멈춰 있으면(이동 중이 아님) 250틱 안에 중계기가 설치되고 표식이 사라진다. 세 곳을 모두 설치하면 성공한다. 기한·실패는 없다. 갈 수 있는 베세니카 정착지가 없으면 1일마다 다시 시도한다.
+
+**중계기 아이템 연결 지점** (사용자 요청으로 아직 만들지 않음): 지금은 연합이 준 중계기 3개를 아이템이 아닌 퀘스트 상태로 다룬다(표식 3곳 = 중계기 3개). 제작 가능한 중계기 아이템(재료: 전자 부품 `HD_ElectronicComponent` + 알루미늄 합금 `HD_AluminiumAlloy` + 탄소강 `HD_CarbonSteel`, 수량·연구·작업대 미정)을 추가할 때는 다음 두 곳만 바꾼다.
+1. `QuestPart_HighContactUnionRelays.TryInstall`(`HighContactUnionQuests.cs`): 캐러밴 소지품(`CaravanInventoryUtility.AllInventoryItems`)에서 중계기 1개를 꺼내 없애고, 없으면 설치하지 않고 메시지를 낸다.
+2. `QuestNode_Root_HighContactUnionRelays.RunInt`: 연합이 주는 중계기 3개를 본거지에 투하 캡슐로 보낸다(도청의 분석 장비처럼 `quest.DropPods`, 단 퀘스트가 끝나도 남도록 `destroyItemsOnCleanup: false`). 잃어버리면 플레이어가 만든 중계기로 대신할 수 있다.
+
+**교역 협력 상환**: 원금 × 1.2(올림)를 은으로 본거지 교역 투하 지점에 투하 캡슐로 보내고, 인트라넷을 연다(`Complete(true)`). 원금은 2·2-C 퀘스트에서 실제로 가져간 가치이며 경로에 저장된다. 디버그로 출자를 건너뛰면 원금을 1500으로 본다.
+
+디버그(`Helodrace/HIGH contact`): `Union route: jump to step...`(잠긴 경로는 열고, 진행 중인 단계 퀘스트를 결과 없이 끝내고 고른 단계로 이동, 다음 검사에서 그 단계 퀘스트가 나온다. 바로 보려면 `Run next check now`), `Union route: succeed current step`(현재 단계를 성공으로 처리, 대기 포함), `Union route: log state`(경로 상태, 연합 세력, 원금·상환액, 중계 지점 계획).
+
+정한 기본값 요약: 출자 물품 순서와 올림, 도청 현장 거리·기한·배치·경비 수·CROWS 화기·카메라 시야(30칸, 90°, 조작병 불필요)·설치 시간, 중립 베세니카에 발각되어도 우호도 변화 없음, 설치하지 않고 떠나면 실패, 중계 지점 위치 규칙(가장 가까운 베세니카 정착지까지 경로 4등분)과 정지 즉시 설치, 4→5단계 대기 1~3일, 동맹이 깨져도 계속 진행.
+
+게임에서 확인하지 않음: 1.7에서 새 정의 로드(`DutyDef`, `WorldObjectDef`, 콘솔·장비 ThingDef), 단계 퀘스트 생성과 설명 규칙(`[unionFaction_name]`, `[goodsList]`, `[settlementLabel]` 등) 해석, 무전·출자 판정과 차감, 분석 장비 투하 편지, 전파소 생성(배치·전력 연결·발전기·CROWS 화기 장착과 컴퓨터 연결·포탑 방향·경비와 조작병 배치), 중립 세력 현장 입장, 조작병이 컴퓨터에 앉아 있는지, 적대 시 CROWS 사격, 카메라 부채꼴과 포탑 유휴 회전, 발각도 진행(난이도), 설치 메뉴·작업, 성공·실패 판정과 5일 재시도, 월드 경로 계산과 중계 지점 위치, 캐러밴 정지 시 설치, 상환 투하, 인트라넷 연결, 저장·불러오기 중 진행(조작병 임무 복원 포함), 디버그 동작. 정찰 퀘스트는 판정 코드를 옮기기만 했지만 게임에서 다시 확인하지 않았다.
+
 ## 베세니카 정착지 (2026-11-25 구현)
 
 베세니카는 정착지 수가 적은 대신 하나하나가 크고 경비가 매우 삼엄한 도시다.
@@ -307,7 +369,7 @@ LOW 루트와 같은 방식이다. 단계마다 퀘스트 하나를 내고(`Give
 
 짧은 라인(냉전기·현대)에서는 조건 없이 시작 퀘스트와 함께 세 경로가 모두 열린다. 경로가 열리면 "접촉 경로" 편지(경로 설명 + 첫 단계 이름)가 나온다. 짧은 라인에서는 정의의 `shortLineDescription`을 설명으로 쓴다. 한 번 열린 경로는 진입 조건이 나중에 깨져도 닫히지 않는다.
 
-LOW·제국 루트는 모든 단계를 구현했다(설계 확정분의 "LOW 루트 구현", "제국 루트 구현"). 외지인 연합 경로는 아직 진입 단계에서 멈춰 있다.
+세 경로 모두 모든 단계를 구현했다(설계 확정분의 "LOW 루트 구현", "제국 루트 구현", "외지인 연합 루트 구현").
 
 ### 인트라넷 접근
 
