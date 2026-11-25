@@ -7,6 +7,7 @@ Settings come from <vehicle dir>/game_sprites.json:
   draw_cells          canvas and drawSize in game cells
   metres_per_cell     physical scale (the MH-60M runtime sprite: 1024 px / 16 cells at 47.25 px/m = 1.3545 m)
   variants            texture name -> objects hidden in that variant (by name without the role prefix)
+  centre_xy           optional model point at the canvas centre (default: the centre of all meshes' bounds)
 Density follows ArtSource/IndustrialMachines/PRESENTATION_CALIBRATION.md: 256 px per 1.5 cells (170.6667 px per
 cell); the 12 px outline is added by top_sprite_publish.py. Raw layers go to <vehicle dir>/output/game_raw/.
 """
@@ -54,6 +55,9 @@ lo = Vector([min(p[i] for p in points) for i in range(3)])
 hi = Vector([max(p[i] for p in points) for i in range(3)])
 centre = (lo + hi) / 2
 span = max(hi.x - lo.x, hi.y - lo.y)
+if 'centre_xy' in game:  # e.g. a rotor hub, so a separate rotor layer spins about the canvas centre
+    centre.x, centre.y = game['centre_xy']
+    span = 2 * max(hi.x - centre.x, centre.x - lo.x, hi.y - centre.y, centre.y - lo.y)
 limit = ortho - 2 * 24 * ortho / resolution  # 12 px outline + 12 px margin on each side
 assert span <= limit, f'{span:.2f} m does not fit {ortho:.2f} m less outline and margin'
 

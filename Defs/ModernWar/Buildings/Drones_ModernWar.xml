@@ -413,4 +413,93 @@
     </graphicData>
   </ThingDef>
 
+  <!-- CQ-10B SnowGoose on its pad (Building_SnowGoose, Docs/CQ10B_SnowGoose.md): an unmanned cargo autogyro loaded
+       like a transport pod (items only), refuelled with chemfuel, sent to a chosen cell on this or another open map;
+       it lands, sets the cargo down and flies back to its pad. Sprites HD_CQ10B / HD_CQ10B_Rotor from
+       ArtSource/CQ10BSnowGoose (1024px, drawSize 6 centred on the rotor hub, MH-60M scale 1.3545 m per cell). -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_CQ10BSnowGoose</defName>
+    <label>CQ-10B SnowGoose</label>
+    <description>An unmanned cargo aircraft lifted by a free-spinning three-blade rotor and pushed by a ringed propeller behind its boxy fuselage. Six bins along its sides hold supplies. It takes off and lands almost straight up and down, flies itself to a marked spot, sets its load down and comes back.</description>
+    <thingClass>Helodrace.Building_SnowGoose</thingClass>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_CQ10B</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(6,6)</drawSize>
+    </graphicData>
+    <uiIconPath>Weapons/ModernWar/Drones/HD_CQ10B_Icon</uiIconPath>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <size>(2,3)</size>
+    <rotatable>false</rotatable>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.30</fillPercent>
+    <tickerType>Normal</tickerType>
+    <designationCategory>HD_HelodTechnology_Build</designationCategory>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <researchPrerequisites>
+      <li>HelodTransistor</li>
+      <li>HelodBasicEngine</li>
+    </researchPrerequisites>
+    <inspectorTabs>
+      <li>ITab_ContentsTransporter</li>
+    </inspectorTabs>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <WorkToBuild>18000</WorkToBuild>
+      <Flammability>0.6</Flammability>
+      <Mass>270</Mass>
+    </statBases>
+    <costList>
+      <Steel>120</Steel>
+      <HD_AluminiumAlloy>90</HD_AluminiumAlloy>
+      <HD_ElectronicComponent>25</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>15</HD_BasicElectricalComponents>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Transporter">
+        <massCapacity>227</massCapacity>
+        <max1PerGroup>true</max1PerGroup>
+        <canChangeAssignedThingsAfterStarting>true</canChangeAssignedThingsAfterStarting>
+        <showMassInInspectString>true</showMassInInspectString>
+      </li>
+      <li Class="CompProperties_Refuelable">
+        <fuelConsumptionRate>0</fuelConsumptionRate>
+        <fuelCapacity>40</fuelCapacity>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+        <initialFuelPercent>0</initialFuelPercent>
+        <targetFuelLevelConfigurable>true</targetFuelLevelConfigurable>
+        <initialConfigurableTargetFuelLevel>40</initialConfigurableTargetFuelLevel>
+        <fuelFilter>
+          <thingDefs>
+            <li>Chemfuel</li>
+          </thingDefs>
+        </fuelFilter>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+      </li>
+      <li Class="CompProperties_Forbiddable"/>
+    </comps>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_CQ10BSnowGoose</helpKey></li></modExtensions>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>HD_CQ10B_Flying</defName>
+    <label>CQ-10B SnowGoose</label>
+    <thingClass>Helodrace.SnowGooseFlight</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_CQ10B</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(6,6)</drawSize>
+    </graphicData>
+  </ThingDef>
+
 </Defs>

@@ -68,3 +68,15 @@ python ArtSource/CQ10BSnowGoose/sheet.py
 
 - `model/`: 형상 원본(`cq10b_source.blend`, `.glb`, Workbench 형상 확인 `views/`, `review_sheet.png`).
 - `output/`: 칠한 모델 `cq10b.blend`(역할 머티리얼, 로터·프로펠러 피벗 Empty), 프리셋별 미리보기·비교판, `model_validation.json`.
+
+## 게임 스프라이트 (2026-11-25)
+
+- `game_sprites.json`: MH-60M·MQ-1·RQ-11과 같은 1.3545 m/칸, 6칸 캔버스(1024px)를 로터 허브 (0, 0.02)에 맞췄다(`top_sprite_render.py`에 `centre_xy` 추가). `HD_CQ10B`(로터 제외), `HD_CQ10B_Rotor`(로터만), 그림자 `HD_CQ10B_Shadow`. 12px 외곽선은 `top_sprite_publish.py`.
+- 아이콘 `HD_CQ10B_Icon`: `make_icon.py`.
+- 게임 동작은 `Docs/CQ10B_SnowGoose.md`.
+
+```powershell
+& $B -b ArtSource/CQ10BSnowGoose/output/cq10b.blend --python-exit-code 1 --python ArtSource/VectorTrace/top_sprite_render.py -- $V
+python ArtSource/VectorTrace/top_sprite_publish.py ArtSource/CQ10BSnowGoose
+python ArtSource/CQ10BSnowGoose/make_icon.py
+```

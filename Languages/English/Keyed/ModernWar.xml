@@ -139,4 +139,27 @@
   <HD_Acquire_NoStation>Needs a powered ground station computer on the MQ-1's home map.</HD_Acquire_NoStation>
   <HD_Acquire_Failed>{0} could not finish acquiring the target: {1}</HD_Acquire_Failed>
   <HD_Acquire_Done>{0} acquired the target. Quality: {1}.</HD_Acquire_Done>
+  <!-- CQ-10B SnowGoose -->
+  <HD_CQ10B_DeliverHere_Label>Deliver here</HD_CQ10B_DeliverHere_Label>
+  <HD_CQ10B_DeliverHere_Desc>Pick an unroofed spot on this map. The CQ-10B flies there, sets the cargo down and returns to its pad.</HD_CQ10B_DeliverHere_Desc>
+  <HD_CQ10B_DeliverAway_Label>Deliver to another map</HD_CQ10B_DeliverAway_Label>
+  <HD_CQ10B_DeliverAway_Desc>Pick an open map on the world, then a spot on it. With its current fuel it reaches maps up to {0} tiles away and comes back.</HD_CQ10B_DeliverAway_Desc>
+  <HD_CQ10B_NoCargo>Nothing is loaded.</HD_CQ10B_NoCargo>
+  <HD_CQ10B_NoFuel>Not enough chemfuel for the round trip: needs {0}, has {1}.</HD_CQ10B_NoFuel>
+  <HD_CQ10B_Away>The CQ-10B is not on its pad.</HD_CQ10B_Away>
+  <HD_CQ10B_BadCell>It needs an open, unroofed spot it can land on.</HD_CQ10B_BadCell>
+  <HD_CQ10B_World_NoMap>It can only fly to a map that is open.</HD_CQ10B_World_NoMap>
+  <HD_CQ10B_World_Flight>Flight time: {0}. Chemfuel for the round trip: {1} of {2}.</HD_CQ10B_World_Flight>
+  <HD_CQ10B_Departed>The CQ-10B SnowGoose took off for {0}.</HD_CQ10B_Departed>
+  <HD_CQ10B_Range>Range: maps up to {0} tiles away and back.</HD_CQ10B_Range>
+  <HD_CQ10B_Delivered>The CQ-10B SnowGoose set its cargo down at {0}.</HD_CQ10B_Delivered>
+  <HD_CQ10B_CargoReturned>The CQ-10B SnowGoose brought its cargo back and set it down beside its pad.</HD_CQ10B_CargoReturned>
+  <HD_CQ10B_Home>The CQ-10B SnowGoose landed on its pad.</HD_CQ10B_Home>
+  <HD_CQ10B_Lost>A CQ-10B SnowGoose lost its home and was lost with its cargo.</HD_CQ10B_Lost>
+  <HD_CQ10B_TargetGone>The CQ-10B SnowGoose's destination is gone. It is bringing the cargo back.</HD_CQ10B_TargetGone>
+  <HD_CQ10B_Phase_Outbound>Flying cargo to {0}.</HD_CQ10B_Phase_Outbound>
+  <HD_CQ10B_Phase_Unloading>Setting the cargo down.</HD_CQ10B_Phase_Unloading>
+  <HD_CQ10B_Phase_Homeward>Returning to its pad at {0}.</HD_CQ10B_Phase_Homeward>
+  <HD_CQ10B_CargoAboard>Aboard: {0}</HD_CQ10B_CargoAboard>
+  <HD_CQ10B_Transit_Inspect>Flying to {0}. Time left: {1}.</HD_CQ10B_Transit_Inspect>
 </LanguageData>

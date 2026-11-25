@@ -1,0 +1,14 @@
+{
+  "draw_cells": 6.0,
+  "metres_per_cell": 1.3545,
+  "metres_per_cell_reason": "MH-60M runtime sprite scale (1.3545 m per cell), shared with the MQ-1 and RQ-11: the 2.97 m airframe is 2.2 cells long, the 7.6 m rotor 5.6 cells across",
+  "centre_xy": [0.0, 0.02],
+  "centre_reason": "Rotor hub, so HD_CQ10B_Rotor spins about the texture centre and both layers share one draw position",
+  "texture_dir": "Textures/Weapons/ModernWar/Drones",
+  "variants": {
+    "HD_CQ10B": ["Rotor"],
+    "HD_CQ10B_Rotor": ["Fuselage", "RotorMast", "Fittings", "Sensor", "PropGuard", "Propeller", "LandingGear"]
+  },
+  "shadow_from": "HD_CQ10B",
+  "shadow": "HD_CQ10B_Shadow"
+}

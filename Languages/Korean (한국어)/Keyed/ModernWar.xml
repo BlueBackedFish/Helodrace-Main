@@ -139,4 +139,27 @@
   <HD_Acquire_NoStation>MQ-1의 본거지 맵에 전력이 들어온 지상 통제 컴퓨터가 있어야 합니다.</HD_Acquire_NoStation>
   <HD_Acquire_Failed>{0}이(가) 표적 획득을 마치지 못했습니다: {1}</HD_Acquire_Failed>
   <HD_Acquire_Done>{0}이(가) 표적을 획득했습니다. 품질: {1}.</HD_Acquire_Done>
+  <!-- CQ-10B 스노우구스 -->
+  <HD_CQ10B_DeliverHere_Label>이 맵에 배송</HD_CQ10B_DeliverHere_Label>
+  <HD_CQ10B_DeliverHere_Desc>이 맵에서 지붕 없는 지점을 고릅니다. CQ-10B가 그곳으로 날아가 화물을 내려놓고 패드로 돌아옵니다.</HD_CQ10B_DeliverHere_Desc>
+  <HD_CQ10B_DeliverAway_Label>다른 맵에 배송</HD_CQ10B_DeliverAway_Label>
+  <HD_CQ10B_DeliverAway_Desc>월드에서 열려 있는 맵을 고른 뒤 그 맵의 지점을 고릅니다. 지금 연료로 {0}타일 거리의 맵까지 갔다가 돌아올 수 있습니다.</HD_CQ10B_DeliverAway_Desc>
+  <HD_CQ10B_NoCargo>실은 화물이 없습니다.</HD_CQ10B_NoCargo>
+  <HD_CQ10B_NoFuel>왕복할 화학 연료가 부족합니다. 필요: {0}, 보유: {1}.</HD_CQ10B_NoFuel>
+  <HD_CQ10B_Away>CQ-10B가 패드에 없습니다.</HD_CQ10B_Away>
+  <HD_CQ10B_BadCell>착륙할 수 있는 지붕 없는 빈 지점이어야 합니다.</HD_CQ10B_BadCell>
+  <HD_CQ10B_World_NoMap>열려 있는 맵으로만 날아갈 수 있습니다.</HD_CQ10B_World_NoMap>
+  <HD_CQ10B_World_Flight>비행 시간: {0}. 왕복 화학 연료: {1} / {2}.</HD_CQ10B_World_Flight>
+  <HD_CQ10B_Departed>CQ-10B 스노우구스가 {0}(으)로 이륙했습니다.</HD_CQ10B_Departed>
+  <HD_CQ10B_Range>항속: {0}타일 거리의 맵까지 왕복.</HD_CQ10B_Range>
+  <HD_CQ10B_Delivered>CQ-10B 스노우구스가 {0}에 화물을 내려놓았습니다.</HD_CQ10B_Delivered>
+  <HD_CQ10B_CargoReturned>CQ-10B 스노우구스가 화물을 다시 싣고 돌아와 패드 옆에 내려놓았습니다.</HD_CQ10B_CargoReturned>
+  <HD_CQ10B_Home>CQ-10B 스노우구스가 패드에 착륙했습니다.</HD_CQ10B_Home>
+  <HD_CQ10B_Lost>CQ-10B 스노우구스가 돌아갈 곳을 잃어 화물과 함께 사라졌습니다.</HD_CQ10B_Lost>
+  <HD_CQ10B_TargetGone>CQ-10B 스노우구스의 목적지가 사라졌습니다. 화물을 싣고 돌아옵니다.</HD_CQ10B_TargetGone>
+  <HD_CQ10B_Phase_Outbound>{0}(으)로 화물 수송 중.</HD_CQ10B_Phase_Outbound>
+  <HD_CQ10B_Phase_Unloading>화물을 내려놓는 중.</HD_CQ10B_Phase_Unloading>
+  <HD_CQ10B_Phase_Homeward>{0}의 패드로 돌아가는 중.</HD_CQ10B_Phase_Homeward>
+  <HD_CQ10B_CargoAboard>적재: {0}</HD_CQ10B_CargoAboard>
+  <HD_CQ10B_Transit_Inspect>{0}(으)로 비행 중. 남은 시간: {1}.</HD_CQ10B_Transit_Inspect>
 </LanguageData>
