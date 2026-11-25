@@ -2,7 +2,7 @@
 
 실치수(mm)는 5.56x45 도면 수치를 쓴다. 캔버스 256px, 2.15 px/mm(기존 HD_Bullet_556* 와 같은 척도).
 단발(HD_Bullet_556*)과 5발 묶음(HD_Ammunition_556*)을 낸다. 원통 음영은 축 기준으로 줄인 윤곽을
-겹쳐 그린 뒤 살짝 흐려, 가운데는 밝고 좌우는 어둡게 한다. 검은 외곽선은 쓰지 않는다.
+겹쳐 그려 셀 채색(경계가 뚜렷한 3단: 가장자리·기본·가운데)으로 가운데는 밝고 좌우는 어둡게 한다. 그라데이션·블러 없음. 검은 외곽선은 쓰지 않는다.
 
     python ArtSource/Ammo556/make_ammo556.py
 """
@@ -77,15 +77,15 @@ def tone(h, fct):
     if fct <= 1: v = [x*fct for x in c]
     else: v = [x + (255-x)*(fct-1)*0.9 for x in c]
     return "#%02x%02x%02x" % tuple(max(0, min(255, round(x))) for x in v)
-BANDS = [(1.00, 0.76), (0.90, 0.86), (0.75, 0.96), (0.52, 1.05), (0.28, 1.12)]
+BANDS = [(1.00, 0.80), (0.80, 1.00), (0.36, 1.12)]   # 셀 채색: 가장자리 / 기본 / 가운데, 경계는 칼같이
 
 def region(rid, pts, base, defs, body):
     defs.append(f'<clipPath id="{rid}c"><polygon points="{poly(pts)}"/></clipPath>')
     body.append(f'<g clip-path="url(#{rid}c)">')
-    body.append(f'<polygon points="{poly(pts)}" fill="{tone(base, BANDS[0][1])}"/><g filter="url(#soft)">')
+    body.append(f'<polygon points="{poly(pts)}" fill="{tone(base, BANDS[0][1])}"/>')
     for k, fct in BANDS[1:]:
         body.append(f'<polygon points="{poly(pts, k)}" fill="{tone(base, fct)}"/>')
-    body.append('</g></g>')
+    body.append('</g>')
 
 def cut(pts, a_cut):
     out = []
@@ -128,8 +128,7 @@ def round_group(name, c):
     return defs, body
 
 HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">'
-        '<defs><filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">'
-        '<feGaussianBlur stdDeviation="1.1"/></filter>')
+        '<defs>')
 
 def svg_single(name, c):
     defs, body = round_group(name, c)
