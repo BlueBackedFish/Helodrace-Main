@@ -29,4 +29,8 @@
   <HD_HighContact_OrderAgain>{0}의 첫 발주가 무산되었습니다. {1} 뒤에 다시 발주합니다.</HD_HighContact_OrderAgain>
   <HD_HighContact_CompleteLabel>{0}과(와)의 접촉</HD_HighContact_CompleteLabel>
   <HD_HighContact_CompleteText>첫 발주 물품이 {0}에 도착했고, 관리들은 우리 작업에 만족했습니다. 이제 정착지는 국가에 알려진 공급자입니다.\n\n{0} 우호도: +{1}.</HD_HighContact_CompleteText>
+
+  <HD_SettlementFireSupport_Label>포격 접근</HD_SettlementFireSupport_Label>
+  <HD_SettlementFireSupport_Text>{0} 정착지의 수비대가 지평선 너머의 포대에 지원을 요청했습니다. 곧 우리 사람들이 모여 있는 곳에 {1}이(가) 떨어집니다.\n\n포대는 자기 편 사람이나 건물 가까이에는 쏘지 않습니다. 흩어지거나 수비대에 바짝 붙으십시오.</HD_SettlementFireSupport_Text>
+  <HD_SettlementFireSupport_Message>{0} 포병이 다시 우리 사람들에게 포격합니다.</HD_SettlementFireSupport_Message>
 </LanguageData>

@@ -264,6 +264,20 @@
         <edgeDefenseTurrets>6~8</edgeDefenseTurrets>
         <edgeDefenseMortars>2~3</edgeDefenseMortars>
       </li>
+      <!-- Off-map 155mm HE fire missions on attackers, never near its own people or buildings. -->
+      <li Class="Helodrace.SettlementFireSupportExtension">
+        <shell>HD_155mmShell_M107HE</shell>
+        <firstMissionDelayTicks>1250</firstMissionDelayTicks>
+        <missionIntervalTicks>2500</missionIntervalTicks>
+        <callDelayTicks>600</callDelayTicks>
+        <volleys>3</volleys>
+        <shellsPerVolley>2</shellsPerVolley>
+        <volleyIntervalTicks>180</volleyIntervalTicks>
+        <scatterRadius>7</scatterRadius>
+        <friendlySafeDistance>30</friendlySafeDistance>
+        <buildingSafeDistance>12</buildingSafeDistance>
+        <clusterRadius>8</clusterRadius>
+      </li>
     </modExtensions>
     <label>Vesenica State</label>
     <fixedName>Providence State</fixedName>

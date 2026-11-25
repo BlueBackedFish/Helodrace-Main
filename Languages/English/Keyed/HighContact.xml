@@ -29,4 +29,8 @@
   <HD_HighContact_OrderAgain>The first order from {0} came to nothing. It will place another in {1}.</HD_HighContact_OrderAgain>
   <HD_HighContact_CompleteLabel>Contact with {0}</HD_HighContact_CompleteLabel>
   <HD_HighContact_CompleteText>The first order has reached {0}, and its officials are satisfied with our work. The colony is now a known supplier to the state.\n\nGoodwill with {0}: +{1}.</HD_HighContact_CompleteText>
+
+  <HD_SettlementFireSupport_Label>Incoming artillery</HD_SettlementFireSupport_Label>
+  <HD_SettlementFireSupport_Text>The defenders of this {0} settlement have called in its guns from beyond the horizon. Rounds of {1} are about to fall where our people are gathered.\n\nThe guns will not fire close to their own people or buildings. Spread out, or close in on the defenders.</HD_SettlementFireSupport_Text>
+  <HD_SettlementFireSupport_Message>{0} artillery is firing on our people again.</HD_SettlementFireSupport_Message>
 </LanguageData>
