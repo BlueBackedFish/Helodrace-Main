@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- GridCore Energy -->
+  <HD_Company_GridCoreDesc>GridCore Energy supplies power from the Vesenica grid through company power ports rated at {0} W. A contract costs {1} Sthaler, which includes the first port; further ports cost {1} Sthaler each, up to {5}. Pay-as-you-go bills {2} Sthaler per kWh drawn. The weekly cap plan costs {3} Sthaler a week for up to {4} kWh, after which the ports stop until the next billing. Bills are collected weekly from the Sthaler on your home maps.</HD_Company_GridCoreDesc>
+  <HD_GridCore_NoContract>No power supply contract.</HD_GridCore_NoContract>
+  <HD_GridCore_Status>Plan: {0}. This week: {1} kWh, bill so far {2} Sthaler. Next billing in {3}.</HD_GridCore_Status>
+  <HD_GridCore_NextPlan>From the next billing: {0}.</HD_GridCore_NextPlan>
+  <HD_GridCore_EndsAtBilling>The contract ends at the next billing.</HD_GridCore_EndsAtBilling>
+  <HD_GridCore_SuspendedStatus>Supply suspended: {0} Sthaler unpaid.</HD_GridCore_SuspendedStatus>
+  <HD_GridCore_PortsStatus>Ports delivered: {0} (in transit: {1}, limit {2}).</HD_GridCore_PortsStatus>
+  <HD_GridCore_Sign>Sign {0} ({1} Sthaler)</HD_GridCore_Sign>
+  <HD_GridCore_SignConfirm>Sign a GridCore Energy {0} contract for {1} Sthaler? The first power port arrives by air drop in about {2}. Install it and connect it to your power grid.</HD_GridCore_SignConfirm>
+  <HD_GridCore_OrderPort>Order a power port ({0} Sthaler)</HD_GridCore_OrderPort>
+  <HD_GridCore_OrderPortConfirm>Pay {0} Sthaler for another power port? It arrives by air drop in about {1}.</HD_GridCore_OrderPortConfirm>
+  <HD_GridCore_SwitchTo>Switch to {0} at next billing</HD_GridCore_SwitchTo>
+  <HD_GridCore_KeepPlan>Keep {0}</HD_GridCore_KeepPlan>
+  <HD_GridCore_Cancel>End contract at next billing</HD_GridCore_Cancel>
+  <HD_GridCore_CancelConfirm>End the GridCore Energy contract at the next billing? The final week is still billed, and installed ports stop supplying power.</HD_GridCore_CancelConfirm>
+  <HD_GridCore_PayOutstanding>Pay {0} Sthaler unpaid</HD_GridCore_PayOutstanding>
+  <HD_GridCore_AlreadySigned>A GridCore Energy contract is already in force.</HD_GridCore_AlreadySigned>
+  <HD_GridCore_PortLimit>The contract covers at most {0} ports.</HD_GridCore_PortLimit>
+  <HD_GridCore_Signed>GridCore Energy contract signed ({0}). The first power port arrives in about {1}.</HD_GridCore_Signed>
+  <HD_GridCore_PortOrdered>GridCore Energy will deliver a power port in about {0}.</HD_GridCore_PortOrdered>
+  <HD_GridCore_OutstandingPaid>Paid {0} Sthaler to GridCore Energy. Power supply resumed.</HD_GridCore_OutstandingPaid>
+  <HD_GridCore_Billed>GridCore Energy collected the weekly bill: {0} Sthaler.</HD_GridCore_Billed>
+  <HD_GridCore_BillFailed>GridCore Energy could not collect the weekly bill of {0} Sthaler. Power supply is suspended until the bill is paid over the intranet or radio.</HD_GridCore_BillFailed>
+  <HD_GridCore_Ended>The GridCore Energy contract has ended.</HD_GridCore_Ended>
+  <HD_GridCore_PlanChanged>The GridCore Energy contract is now on {0}.</HD_GridCore_PlanChanged>
+  <HD_GridCore_Plan_None>no plan</HD_GridCore_Plan_None>
+  <HD_GridCore_Plan_PayAsYouGo>pay-as-you-go</HD_GridCore_Plan_PayAsYouGo>
+  <HD_GridCore_Plan_WeeklyCap>weekly cap</HD_GridCore_Plan_WeeklyCap>
+  <HD_GridCore_Port_NoContract>No GridCore Energy contract</HD_GridCore_Port_NoContract>
+  <HD_GridCore_Port_Suspended>Supply suspended: {0} Sthaler unpaid</HD_GridCore_Port_Suspended>
+  <HD_GridCore_Port_Hostile>Supply cut off: Vesenica is unreachable or hostile</HD_GridCore_Port_Hostile>
+  <HD_GridCore_Port_CapReached>Weekly cap of {0} kWh reached</HD_GridCore_Port_CapReached>
+  <HD_GridCore_Port_Supplying>GridCore supply: {0}, {1} kWh this week</HD_GridCore_Port_Supplying>
+
+  <!-- Shared deliveries -->
+  <HD_Vesenica_DeliveryLost>A Vesenica delivery was cancelled: no colony map can receive it.</HD_Vesenica_DeliveryLost>
+  <HD_Vesenica_DeliveryArriving>A Vesenica supply aircraft is inbound with your delivery.</HD_Vesenica_DeliveryArriving>
+</LanguageData>

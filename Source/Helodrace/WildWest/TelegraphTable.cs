@@ -231,7 +231,7 @@ namespace Helodrace
                     if (TelegraphCompanies.IsForwardBaseCompany(SelectedCompany)) DrawMilitaryTab(page);
                     else
                     {
-                        Rect view = new Rect(0f, 0f, page.width - 18f, Mathf.Max(page.height, 240f));
+                        Rect view = new Rect(0f, 0f, page.width - 18f, Mathf.Max(page.height, CompanyPageHeight(SelectedCompany)));
                         UnityEngine.Vector2 gameScroll0 = companyPageScroll.ToGame();
                         Widgets.BeginScrollView(page.ToGame(), ref gameScroll0, view.ToGame());
                         companyPageScroll = gameScroll0.ToNative();
@@ -332,6 +332,7 @@ namespace Helodrace
 
         private void DrawCompanyPage(Rect rect, CompTelegraphTable comp)
         {
+            if (DrawVesenicaCompanyPage(rect, comp)) return;
             MapComponent_TelegraphCompanies companies = telegraphTable.Map.GetComponent<MapComponent_TelegraphCompanies>();
             if (SelectedCompany != TelegraphCompany.NationalIndustrialCredit && SelectedCompany != TelegraphCompany.CentralHardwareSupply
                 && SelectedCompany != TelegraphCompany.WhitmoreArms && SelectedCompany != TelegraphCompany.ContinentalPetroleum

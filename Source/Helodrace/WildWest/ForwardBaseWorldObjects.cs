@@ -822,7 +822,7 @@ namespace Helodrace
             Find.WorldObjects.Add(withdrawal);
         }
 
-        private static int CountAvailableThing(Map preferredMap, ThingDef def)
+        internal static int CountAvailableThing(Map preferredMap, ThingDef def)
         {
             int count = CountThing(preferredMap, def);
             if (Find.Maps == null)
@@ -844,7 +844,7 @@ namespace Helodrace
             return count;
         }
 
-        private static bool ConsumeAvailableThing(Map preferredMap, ThingDef def, int count)
+        internal static bool ConsumeAvailableThing(Map preferredMap, ThingDef def, int count)
         {
             int remaining = count;
             remaining -= ConsumeThing(preferredMap, def, remaining);

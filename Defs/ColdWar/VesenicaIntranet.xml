@@ -51,4 +51,57 @@
     </comps>
     <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_IntranetTerminal</helpKey></li></modExtensions>
   </ThingDef>
+
+  <!-- GridCore Energy power port. Not constructible: GridCore delivers it minified when a contract is signed
+       or a port is ordered. Output is a default (Docs/Vesenica_Intranet.md). Placeholder art: vanilla battery. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_GridCorePowerPort</defName>
+    <label>GridCore power port</label>
+    <description>A sealed grid connection cabinet issued by GridCore Energy. A buried line feeds it from the Vesenica grid, and a company meter inside records every kilowatt-hour drawn through it.</description>
+    <graphicData>
+      <texPath>Things/Building/Power/Battery</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,2)</drawSize>
+    </graphicData>
+    <size>(1,2)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>42</pathCost>
+    <fillPercent>0.4</fillPercent>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsPower</li></thingCategories>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Mass>45</Mass>
+      <Flammability>0.4</Flammability>
+      <MarketValue>600</MarketValue>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>Helodrace.CompPowerPlantGridCore</compClass>
+        <basePowerConsumption>-5000</basePowerConsumption>
+        <transmitsPower>true</transmitsPower>
+      </li>
+      <li Class="CompProperties_Flickable" />
+    </comps>
+    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_GridCorePowerPort</helpKey></li></modExtensions>
+  </ThingDef>
+
+  <!-- Terms of the Vesenica companies. Every value is a default (Docs/Vesenica_Intranet.md). Prices are Sthaler (HD_Money). -->
+  <Helodrace.VesenicaCompanyTermsDef>
+    <defName>HD_VesenicaCompanyTerms</defName>
+    <gridCorePort>HD_GridCorePowerPort</gridCorePort>
+    <gridCorePortFee>150</gridCorePortFee>
+    <gridCoreMaxPorts>4</gridCoreMaxPorts>
+    <gridCoreBillingTicks>420000</gridCoreBillingTicks>
+    <gridCorePayPerKWh>0.15</gridCorePayPerKWh>
+    <gridCoreCapWeeklyFee>60</gridCoreCapWeeklyFee>
+    <gridCoreCapKWh>500</gridCoreCapKWh>
+    <gridCoreDeliveryTicks>30000</gridCoreDeliveryTicks>
+  </Helodrace.VesenicaCompanyTermsDef>
 </Defs>
