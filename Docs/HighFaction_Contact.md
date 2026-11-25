@@ -25,7 +25,7 @@ MQ-1이 나타나면 단계가 `Contacted`로 바뀌어 저장되며, 발동 조
 
 ## 설계 확정분 (2026-11-25)
 
-공용 프레임워크(시나리오 라인, 시작 퀘스트, 세 경로의 진입·저장, 인트라넷 플래그)는 3절에 구현했다. 각 경로의 단계 내용과 인트라넷 장치·회사는 아직 구현 전이다. 예전의 "선택 편지로 소개 한 갈래 고르기 → 군수품 첫 발주" 흐름은 삭제했다.
+공용 프레임워크(시나리오 라인, 시작 퀘스트, 세 경로의 진입·저장, 인트라넷 플래그)는 3절에 구현했다. 세 경로의 단계(아래 "구현" 절)와 인트라넷 장치·회사([Vesenica_Intranet.md](Vesenica_Intranet.md))도 구현했다. 예전의 "선택 편지로 소개 한 갈래 고르기 → 군수품 첫 발주" 흐름은 삭제했다.
 
 ### 시나리오별 라인
 
@@ -82,7 +82,7 @@ MQ-1이 나타나면 단계가 `Contacted`로 바뀌어 저장되며, 발동 조
 | 전기 거래 | GridCore Energy | 그리드코어 에너지 | 전력 포트를 준다. 설치한 포트가 전력원으로 작동한다. 계약에 따라 종량제 또는 주간 사용량 제한제로 공급한다. |
 | 컴뱃 로지스틱스 | Forward Dynamics | 포워드 다이나믹스 | 비전투 보급품(보존 식량, 방한복, 방탄판, 천 등)을 대부분의 지역에 요청하면 보내 준다. |
 
-미정: 전력 포트의 출력·요금·주간 한도, 포워드 다이나믹스의 품목 목록·가격·배송 방식과 범위.
+미정이던 전력 포트의 출력·요금·주간 한도와 포워드 다이나믹스의 품목·가격·배송 방식·범위는 기본값으로 넣었다. 값과 구현은 [Vesenica_Intranet.md](Vesenica_Intranet.md)에 있고, 사용자가 정하면 `HD_VesenicaCompanyTerms`에서 바꾼다.
 
 #### LOW 루트 구현 (2026-11-26)
 
@@ -373,7 +373,7 @@ LOW·제국 루트와 같은 방식이다. 단계마다 퀘스트 하나를 내�
 
 ### 인트라넷 접근
 
-`GameComponent_HighContact.GrantIntranet(HighContactRouteDef by)`가 저장되는 공용 플래그를 켠다(`IntranetAccess`, 처음 연 경로 `IntranetGrantedBy`, 시각 `IntranetTick`). 처음 한 번만 메시지가 나오고 이후 호출은 아무것도 하지 않는다. 인트라넷 장치와 베세니카 회사 셋은 후속 작업에서 이 플래그를 읽는다.
+`GameComponent_HighContact.GrantIntranet(HighContactRouteDef by)`가 저장되는 공용 플래그를 켠다(`IntranetAccess`, 처음 연 경로 `IntranetGrantedBy`, 시각 `IntranetTick`). 처음 한 번만 메시지가 나오고 이후 호출은 아무것도 하지 않는다. 인트라넷 단말기(`HD_IntranetTerminal`)와 무전기가 이 플래그로 베세니카 회사 셋(뱅가드 원정 그룹, 그리드코어 에너지, 포워드 다이나믹스)을 연다. 자세한 내용은 [Vesenica_Intranet.md](Vesenica_Intranet.md).
 
 ## 4. 프레임워크 API (경로 구현 방법)
 

@@ -6,7 +6,7 @@
 - 업무 탭을 닫아도 펼친 회사 목록은 유지한다. 선택한 세력을 접으면 그 회사의 업무 탭도 닫힌다.
 - 오프라인에서는 세력·회사 목록과 업무 탭을 숨기고 선택 상태를 초기화한다.
 - 전진기지의 위치 지정·계약서 화면에서 복귀할 때는 파이오니어의 선택 상태를 복원한다.
-- 현재 접근 대상은 개통을 제공한 LOW 팩션이다. 연락처 검색과 행 그리기는 분리되어 있으며, 회사 목록은 `TelegraphCompanies.All`을 열거한다. 이후 회사나 세력 추가 시 고정 4열 레이아웃을 수정할 필요가 없다.
+- 접근 대상은 개통을 제공한 LOW 팩션이고, 무전기·인트라넷에서는 인트라넷 접근이 열린 뒤 베세니카도 나온다. 연락처 검색과 행 그리기는 분리되어 있으며, 회사 목록은 `TelegraphCompanies.All`을 열거한다. 이후 회사나 세력 추가 시 고정 4열 레이아웃을 수정할 필요가 없다.
 
 회사 이름은 번역 키로 표시해 전신기·계약서·파견 안내에서 같은 이름을 사용한다. 상단의 DefInjected 이름도 맞췄다.
 
@@ -18,6 +18,11 @@
 | Harrington Protective Services | 해링턴 경비회사 |
 | Whitmore Arms & Sporting Goods Co. | 휘트모어 총포·사냥용품 회사 |
 | Continental Petroleum Company | 콘티넨탈 석유회사 |
+| Vanguard Expeditionary Group | 뱅가드 원정 그룹 |
+| GridCore Energy | 그리드코어 에너지 |
+| Forward Dynamics | 포워드 다이나믹스 |
+
+아래 세 회사는 베세니카(HIGH) 소속이다. 인트라넷 접근이 열린 뒤 인트라넷 단말기와 무전기에서 베세니카 행 아래에 나오고, 전신기에는 나오지 않는다(`TelegraphCompanies.LowCompanies` / `VesenicaCompanies`). 업무는 [Vesenica_Intranet.md](Vesenica_Intranet.md).
 
 휘트모어는 `HelodSamiAutomaticPistol`의 선행 연구 단계에서 제작하는 휴대 화기 11종과 사브르, 카우보이 모자·가죽 조끼·약초·보존 식량·가죽을 취급한다. M1911과 휘트모어 장치, 저격총 및 후속 자동화기는 재고에서 제외한다. 상인·운반동물·경비 구성은 센트럴 산업 상단과 같다.
 
