@@ -16,10 +16,10 @@ namespace Helodrace
 {
     /// <summary>
     /// CQ-10B SnowGoose unmanned cargo autogyro (Docs/CQ10B_SnowGoose.md). Parked it is a building with a cargo hold
-    /// loaded through the vanilla transport-pod loading (items only, no pawns) and a chemfuel tank. Sent off, it climbs
-    /// near-vertically from its pad, flies to the chosen cell on this map or on another open map (crossing the world as
-    /// a <see cref="SnowGooseTransit"/>), lands, sets the cargo down, and flies back to land on its pad.
-    /// All numbers are map/world units [game].
+    /// loaded through the vanilla transport-pod loading (items only, no pawns) and a kerosene tank refuelled wherever it
+    /// stands. Sent to a cell on this or another open map, it pre-rotates its rotor, rolls forward to lift off, flies
+    /// there (crossing the world as a <see cref="SnowGooseTransit"/>), glides in, rolls out, parks and sets its cargo
+    /// down beside it. It stays there until it is sent again. All numbers are map/world units [game].
     /// </summary>
     public static class SnowGoose
     {
@@ -42,29 +42,42 @@ namespace Helodrace
         public const float GroundDepthScale = 0.809f;
         public const int RotorFlyFrames = 4;
         public const float RotorFrameDegrees = 30f;
-        /// <summary>Cruise speed, cells per tick (9 cells per second; the real aircraft cruises at about 60 km/h).</summary>
-        public const float CruiseSpeed = 0.15f;
-        public const float Acceleration = 0.002f;
-        public const float TurnDegreesPerTick = 2.5f;
-        public const int SpinUpTicks = 150;
-        public const int ClimbTicks = 180;
-        public const int DescendTicks = 210;
-        public const int UnloadTicks = 150;
-        public const int SpinDownTicks = 120;
-        /// <summary>World flight time per tile, ticks (0.44 in-game hours; slower than the MQ-1's 750).</summary>
-        public const int TicksPerTile = 1100;
-        /// <summary>Chemfuel per world tile flown, each way.</summary>
+        /// <summary>Headings within this many degrees of east or west use the side sprite; the rest turn the north or south sprite.</summary>
+        public const float SideBandDegrees = 10f;
+
+        /// <summary>One knot in cells per tick: the C-17 resupply flight's 24 cells per second is 150 kn.</summary>
+        public const float Knot = 24f / 60f / 150f;
+        /// <summary>Cruise 33 kn (61 km/h), the published SnowGoose speed.</summary>
+        public const float CruiseSpeed = 33f * Knot;
+        /// <summary>Lift-off at 20 kn on a pre-rotated rotor, touchdown at 18 kn.</summary>
+        public const float LiftoffSpeed = 20f * Knot;
+        public const float TouchdownSpeed = 18f * Knot;
+        /// <summary>Ground roll to lift-off, cells (13.5 m).</summary>
+        public const float TakeoffRollCells = 10f;
+        /// <summary>Ground roll after touchdown, cells (4 m).</summary>
+        public const float RolloutCells = 3f;
+        /// <summary>Final approach glide from cruise height, cells (about 8 deg).</summary>
+        public const float ApproachCells = 30f;
+        public const float AirAcceleration = 0.0002f;
+        public const float TurnDegreesPerTick = 1.2f;
+        public const int ClimbTicks = 300;
+        public const int PrerotateTicks = 240;
+        public const int SpinDownTicks = 180;
+        /// <summary>Rotor turn rate from the engine's pre-rotator and at cruise (autorotation grows with airspeed), degrees per tick.</summary>
+        public const float PrerotateRotorSpeed = 20f;
+        public const float CruiseRotorSpeed = 34f;
+        /// <summary>World flight time per tile, ticks (0.18 in-game hours).</summary>
+        public const int TicksPerTile = 450;
+        /// <summary>Kerosene per world tile flown.</summary>
         public const float FuelPerTile = 0.8f;
-        /// <summary>Chemfuel for one take-off and landing.</summary>
+        /// <summary>Kerosene for one take-off and landing.</summary>
         public const float FuelPerSortie = 1f;
         /// <summary>Draw lift at cruise height, cells (about 5.6 m seen at 54 deg).</summary>
         public const float LiftCells = 2.4f;
-        /// <summary>Rotor turn rate when flying, degrees per tick.</summary>
-        public const float FlightRotorSpeed = 34f;
 
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
 
-        public static float RoundTripFuel(int tiles) => 2f * (tiles * FuelPerTile + FuelPerSortie);
+        public static float FlightFuel(int tiles) => tiles * FuelPerTile + FuelPerSortie;
 
         public static int Tiles(PlanetTile from, PlanetTile to) =>
             !from.Valid || !to.Valid || from == to ? 0 : (int)MathF.Ceiling(Find.WorldGrid.ApproxDistanceInTiles(from, to));
@@ -81,12 +94,34 @@ namespace Helodrace
             return material;
         }
 
-        /// <summary>East / north / south sprite for a heading (0 north, clockwise); west is the east sprite mirrored.</summary>
-        public static string DirectionOf(float heading, out bool flip)
+        /// <summary>
+        /// Sprite for a heading (0 north, clockwise): within <see cref="SideBandDegrees"/> of east the east view, of west
+        /// the east view mirrored; otherwise the north view (nose up) or south view (nose down) turned by the rest.
+        /// </summary>
+        public static string SpriteFor(float heading, out float turn, out bool flip)
         {
             float h = DroneFlightModel.NormalizeHeading(heading);
-            flip = h >= 225f && h < 315f;
-            return h >= 315f || h < 45f ? "north" : h < 135f ? "east" : h < 225f ? "south" : "east";
+            turn = 0f;
+            flip = false;
+            if (MathF.Abs(DroneFlightModel.DeltaAngle(90f, h)) <= SideBandDegrees)
+            {
+                return "east";
+            }
+
+            if (MathF.Abs(DroneFlightModel.DeltaAngle(270f, h)) <= SideBandDegrees)
+            {
+                flip = true;
+                return "east";
+            }
+
+            if (h < 90f || h > 270f)
+            {
+                turn = DroneFlightModel.DeltaAngle(0f, h);
+                return "north";
+            }
+
+            turn = DroneFlightModel.DeltaAngle(180f, h);
+            return "south";
         }
 
         /// <summary>
@@ -106,17 +141,18 @@ namespace Helodrace
                 DrawGround(shadowAt + new Vector3(0f, 0.001f, 0f), heading - rotorAngle, RotorShadowTexPath, alpha * 0.8f);
             }
 
-            string direction = DirectionOf(heading, out bool flip);
+            string direction = SpriteFor(heading, out float turn, out bool flip);
             UnityEngine.Mesh mesh = flip ? MeshPool.plane10Flip : MeshPool.plane10;
+            Quaternion rotation = Quaternion.AngleAxis(turn, Vector3.UnitY);
             Vector3 body = new Vector3(ground.X, bodyY, ground.Y + AnchorLiftCells + altitude * LiftCells);
             Vector3 scale = new Vector3(DrawCells, 1f, DrawCells);
             Color white = new Color(1f, 1f, 1f, 1f);
-            Graphics.DrawMesh(mesh, SpatialMath.CreateTransform(body, Quaternion.Identity, scale).ToGame(),
+            Graphics.DrawMesh(mesh, SpatialMath.CreateTransform(body, rotation, scale).ToGame(),
                 MaterialFor(TexRoot + "HD_CQ10B_" + direction, white), 0);
             string rotor = rotorSpeed < 0.5f
                 ? "HD_CQ10B_Rotor_"
                 : "HD_CQ10B_RotorFly" + ((int)(rotorAngle / RotorFrameDegrees) % RotorFlyFrames + 1) + "_";
-            Graphics.DrawMesh(mesh, SpatialMath.CreateTransform(body + new Vector3(0f, 0.04f, 0f), Quaternion.Identity, scale).ToGame(),
+            Graphics.DrawMesh(mesh, SpatialMath.CreateTransform(body + new Vector3(0f, 0.04f, 0f), rotation, scale).ToGame(),
                 MaterialFor(TexRoot + rotor + direction, white), 0);
         }
 
@@ -133,12 +169,7 @@ namespace Helodrace
         /// <summary>Why the aircraft cannot set down at <paramref name="cell"/>, or null.</summary>
         public static string LandingRejectReason(Map map, IntVec3 cell)
         {
-            if (map == null || !cell.InBounds(map) || map.fogGrid.IsFogged(cell))
-            {
-                return "HD_CQ10B_BadCell".Translate();
-            }
-
-            if (!cell.Standable(map) || cell.Roofed(map))
+            if (map == null || !cell.InBounds(map) || map.fogGrid.IsFogged(cell) || !cell.Standable(map) || cell.Roofed(map))
             {
                 return "HD_CQ10B_BadCell".Translate();
             }
@@ -146,19 +177,14 @@ namespace Helodrace
             return null;
         }
 
-        /// <summary>Its own pad if free, else the nearest open 2x3 spot within 20 cells; Invalid if none.</summary>
-        public static IntVec3 FindPad(Map map, IntVec3 preferred, Thing parked)
+        /// <summary>The nearest cell within 20 of <paramref name="preferred"/> where the footprint is open; Invalid if none.</summary>
+        public static IntVec3 FindPad(Map map, IntVec3 preferred, Rot4 rotation, IntVec2 size)
         {
-            if (PadFree(map, preferred, parked))
-            {
-                return preferred;
-            }
-
             int cells = GenRadial.NumCellsInRadius(20f);
-            for (int i = 1; i < cells; i++)
+            for (int i = 0; i < cells; i++)
             {
                 IntVec3 cell = preferred + GenRadial.RadialPattern[i];
-                if (PadFree(map, cell, parked))
+                if (PadFree(map, cell, rotation, size))
                 {
                     return cell;
                 }
@@ -167,14 +193,14 @@ namespace Helodrace
             return IntVec3.Invalid;
         }
 
-        private static bool PadFree(Map map, IntVec3 cell, Thing parked)
+        private static bool PadFree(Map map, IntVec3 cell, Rot4 rotation, IntVec2 size)
         {
             if (!cell.InBounds(map))
             {
                 return false;
             }
 
-            foreach (IntVec3 c in GenAdj.OccupiedRect(cell, parked.Rotation, parked.def.Size))
+            foreach (IntVec3 c in GenAdj.OccupiedRect(cell, rotation, size))
             {
                 if (!c.InBounds(map) || !c.Standable(map) || c.Roofed(map) || c.GetEdifice(map) != null)
                 {
@@ -184,17 +210,18 @@ namespace Helodrace
 
             return true;
         }
+
+        public static Rot4 RotationOf(float heading) => new Rot4((int)MathF.Round(DroneFlightModel.NormalizeHeading(heading) / 90f) % 4);
     }
 
-    /// <summary>The CQ-10B on its pad: cargo hold (CompTransporter), chemfuel tank (CompRefuelable), send commands.</summary>
+    /// <summary>The CQ-10B parked: cargo hold (CompTransporter), kerosene tank (CompRefuelable), flight commands.</summary>
     public class Building_SnowGoose : Building
     {
         public CompTransporter Transporter => GetComp<CompTransporter>();
         public CompRefuelable Fuel => GetComp<CompRefuelable>();
-        private bool HasCargo => Transporter?.innerContainer?.Any == true;
 
-        /// <summary>Farthest map, in world tiles, it can fly to and come back from on its current fuel.</summary>
-        public int RangeTiles => Fuel == null ? 0 : Math.Max(0, (int)MathF.Floor((Fuel.Fuel / 2f - SnowGoose.FuelPerSortie) / SnowGoose.FuelPerTile));
+        /// <summary>Farthest map, in world tiles, it can reach on its current fuel.</summary>
+        public int RangeTiles => Fuel == null ? 0 : Math.Max(0, (int)MathF.Floor((Fuel.Fuel - SnowGoose.FuelPerSortie) / SnowGoose.FuelPerTile));
 
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
@@ -217,15 +244,15 @@ namespace Helodrace
 
             Command_Action here = new Command_Action
             {
-                defaultLabel = "HD_CQ10B_DeliverHere_Label".Translate().ToString(),
-                defaultDesc = "HD_CQ10B_DeliverHere_Desc".Translate().ToString(),
+                defaultLabel = "HD_CQ10B_FlyHere_Label".Translate().ToString(),
+                defaultDesc = "HD_CQ10B_FlyHere_Desc".Translate().ToString(),
                 icon = def.uiIcon ?? BaseContent.BadTex,
                 action = BeginLocalTargeting
             };
             Command_Action away = new Command_Action
             {
-                defaultLabel = "HD_CQ10B_DeliverAway_Label".Translate().ToString(),
-                defaultDesc = "HD_CQ10B_DeliverAway_Desc".Translate(RangeTiles).ToString(),
+                defaultLabel = "HD_CQ10B_FlyAway_Label".Translate().ToString(),
+                defaultDesc = "HD_CQ10B_FlyAway_Desc".Translate(RangeTiles).ToString(),
                 icon = def.uiIcon ?? BaseContent.BadTex,
                 action = BeginWorldTargeting
             };
@@ -242,12 +269,7 @@ namespace Helodrace
 
         private string SendRejectReason(int tiles)
         {
-            if (!HasCargo)
-            {
-                return "HD_CQ10B_NoCargo".Translate();
-            }
-
-            float needed = SnowGoose.RoundTripFuel(tiles);
+            float needed = SnowGoose.FlightFuel(tiles);
             if (Fuel == null || Fuel.Fuel < needed)
             {
                 return "HD_CQ10B_NoFuel".Translate(needed.ToString("0.#"), (Fuel?.Fuel ?? 0f).ToString("0.#"));
@@ -341,11 +363,11 @@ namespace Helodrace
 
                 int tiles = SnowGoose.Tiles(Map.Tile, parent.Tile);
                 return "HD_CQ10B_World_Flight".Translate((tiles * SnowGoose.TicksPerTile).ToStringTicksToPeriod(),
-                    SnowGoose.RoundTripFuel(tiles).ToString("0.#"), Fuel.Fuel.ToString("0.#"));
+                    SnowGoose.FlightFuel(tiles).ToString("0.#"), Fuel.Fuel.ToString("0.#"));
             });
         }
 
-        /// <summary>Burns the round trip's fuel, moves the cargo aboard and turns the parked aircraft into a flight.</summary>
+        /// <summary>Burns the flight's fuel, moves the cargo aboard and turns the parked aircraft into a flight.</summary>
         private void Send(Map target, IntVec3 cell)
         {
             if (!Spawned)
@@ -361,20 +383,20 @@ namespace Helodrace
                 return;
             }
 
-            Map home = Map;
+            Map origin = Map;
             IntVec3 pad = Position;
             Vector3 hub = DrawPos.ToNative();
-            Fuel.ConsumeFuel(SnowGoose.RoundTripFuel(tiles));
+            Fuel.ConsumeFuel(SnowGoose.FlightFuel(tiles));
             CompTransporter transporter = Transporter;
             SnowGooseFlight flight = (SnowGooseFlight)ThingMaker.MakeThing(ThingDef.Named(SnowGoose.FlyingDefName));
             flight.SetFaction(Faction);
             // Whatever is aboard flies; anything still waiting to be loaded is no longer wanted.
             transporter.innerContainer.TryTransferAllToContainer(flight.Cargo);
-            transporter.CancelLoad(home);
+            transporter.CancelLoad(origin);
             DeSpawn();
             flight.Aircraft.TryAdd(this);
-            GenSpawn.Spawn(flight, pad, home);
-            flight.Launch(home, pad, new Vector2(hub.X, hub.Z), Rotation.AsAngle, target == home ? null : target.Parent, cell);
+            GenSpawn.Spawn(flight, pad, origin);
+            flight.Launch(origin, pad, new Vector2(hub.X, hub.Z), Rotation.AsAngle, target == origin ? null : target.Parent, cell);
             Messages.Message("HD_CQ10B_Departed".Translate(target.Parent?.LabelCap ?? ""), flight, MessageTypeDefOf.NeutralEvent, false);
         }
 
@@ -388,26 +410,32 @@ namespace Helodrace
 
     public enum SnowGoosePhase
     {
-        SpinUp,
-        Climb,
-        Cruise,
+        /// <summary>Engine spins the rotor up on the ground.</summary>
+        Prerotate,
+        /// <summary>Rolling forward until lift-off speed.</summary>
+        TakeoffRoll,
+        /// <summary>Airborne: climbing, cruising, gliding in.</summary>
+        Air,
+        /// <summary>Airborne, flying off the map edge into the world.</summary>
         Leave,
-        Descend,
-        Unload,
+        /// <summary>Braking on the ground after touchdown.</summary>
+        Rollout,
+        /// <summary>Stopped; the rotor winds down before it parks.</summary>
         SpinDown
     }
 
-    /// <summary>The CQ-10B in the air over a map. Holds the parked building and the cargo while away from the pad.</summary>
+    /// <summary>The CQ-10B moving over a map. Holds the parked building and the cargo until it parks again.</summary>
     public class SnowGooseFlight : ThingWithComps, IThingHolder
     {
         private ThingOwner<Thing> aircraft;
         private ThingOwner<Thing> cargo;
-        private Map homeMap;
-        private IntVec3 pad = IntVec3.Invalid;
+        private Map originMap;
+        private IntVec3 originPad = IntVec3.Invalid;
         private MapParent destination;
         private IntVec3 targetCell = IntVec3.Invalid;
-        private IntVec3 landingCell = IntVec3.Invalid;
-        private bool delivered;
+        /// <summary>The destination closed: it flies back to where it took off.</summary>
+        private bool returning;
+        private bool goingAround;
         private SnowGoosePhase phase;
         private int phaseTicks;
         private Vector2 position;
@@ -425,11 +453,14 @@ namespace Helodrace
 
         public ThingOwner<Thing> Aircraft => aircraft;
         public ThingOwner<Thing> Cargo => cargo;
-        public Map HomeMap => homeMap;
+        public Map OriginMap => originMap;
         public MapParent Destination => destination;
-        public bool Homeward => delivered;
+        public bool Returning => returning;
         private Building_SnowGoose Parked => aircraft.Count > 0 ? aircraft[0] as Building_SnowGoose : null;
         private Vector2 MapSize => new Vector2(Map.Size.x, Map.Size.z);
+
+        /// <summary>The map it is landing on: the destination's, or this map for a flight within it.</summary>
+        public Map GoalMap => returning ? originMap : destination == null ? originMap : destination.HasMap ? destination.Map : null;
 
         public override UnityEngine.Vector3 DrawPos =>
             new Vector3(position.X, AltitudeLayer.MoteOverhead.AltitudeFor(), position.Y + altitude * SnowGoose.LiftCells).ToGame();
@@ -442,18 +473,18 @@ namespace Helodrace
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, aircraft);
         }
 
-        public void Launch(Map home, IntVec3 padCell, Vector2 hub, float padHeading, MapParent away, IntVec3 cell)
+        public void Launch(Map origin, IntVec3 pad, Vector2 hub, float padHeading, MapParent away, IntVec3 cell)
         {
-            homeMap = home;
-            pad = padCell;
+            originMap = origin;
+            originPad = pad;
             destination = away;
             targetCell = cell;
-            delivered = false;
+            returning = false;
             position = hub;
             heading = padHeading;
             speed = 0f;
             altitude = 0f;
-            SetPhase(SnowGoosePhase.SpinUp);
+            SetPhase(SnowGoosePhase.Prerotate);
         }
 
         /// <summary>Comes in over the edge of <paramref name="map"/> from the direction of <paramref name="fromTile"/>.</summary>
@@ -464,18 +495,22 @@ namespace Helodrace
             heading = DroneFlightModel.NormalizeHeading(inbound + 180f);
             speed = SnowGoose.CruiseSpeed;
             altitude = 1f;
-            rotorSpeed = SnowGoose.FlightRotorSpeed;
-            if (delivered)
+            rotorSpeed = SnowGoose.CruiseRotorSpeed;
+            goingAround = false;
+            if (returning)
             {
-                ChooseLanding();
-            }
-            else
-            {
-                landingCell = targetCell;
+                targetCell = originPad;
             }
 
-            SetPhase(SnowGoosePhase.Cruise);
+            SetPhase(SnowGoosePhase.Air);
             SyncPosition();
+        }
+
+        /// <summary>The destination is gone: fly back to where it took off.</summary>
+        public void TurnBack()
+        {
+            returning = true;
+            targetCell = originPad;
         }
 
         private void SetPhase(SnowGoosePhase next)
@@ -484,39 +519,17 @@ namespace Helodrace
             phaseTicks = 0;
         }
 
-        private void ChooseLanding()
-        {
-            Building_SnowGoose parked = Parked;
-            landingCell = parked == null ? IntVec3.Invalid : SnowGoose.FindPad(Map, pad, parked);
-            if (!landingCell.IsValid)
-            {
-                landingCell = pad;
-            }
-        }
-
-        /// <summary>Where the hub sits over a landing cell: on its pad, the centre of the 2x3 footprint.</summary>
-        private Vector2 HubOver(IntVec3 cell)
-        {
-            if (delivered && Parked != null)
-            {
-                Vector3 centre = GenThing.TrueCenter(cell, Parked.Rotation, Parked.def.Size, 0f).ToNative();
-                return new Vector2(centre.X, centre.Z);
-            }
-
-            return new Vector2(cell.x + 0.5f, cell.z + 0.5f);
-        }
-
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Deep.Look(ref aircraft, "aircraft", this);
             Scribe_Deep.Look(ref cargo, "cargo", this);
-            Scribe_References.Look(ref homeMap, "homeMap");
-            Scribe_Values.Look(ref pad, "pad", IntVec3.Invalid);
+            Scribe_References.Look(ref originMap, "originMap");
+            Scribe_Values.Look(ref originPad, "originPad", IntVec3.Invalid);
             Scribe_References.Look(ref destination, "destination");
             Scribe_Values.Look(ref targetCell, "targetCell", IntVec3.Invalid);
-            Scribe_Values.Look(ref landingCell, "landingCell", IntVec3.Invalid);
-            Scribe_Values.Look(ref delivered, "delivered");
+            Scribe_Values.Look(ref returning, "returning");
+            Scribe_Values.Look(ref goingAround, "goingAround");
             Scribe_Values.Look(ref phase, "phase");
             Scribe_Values.Look(ref phaseTicks, "phaseTicks");
             NativeVectorScribe.Look(ref position, "position");
@@ -540,203 +553,213 @@ namespace Helodrace
                 return;
             }
 
-            rotorAngle = (rotorAngle + rotorSpeed) % 360f;
             phaseTicks++;
             switch (phase)
             {
-                case SnowGoosePhase.SpinUp:
-                    rotorSpeed = SnowGoose.FlightRotorSpeed * Math.Clamp(phaseTicks / (float)SnowGoose.SpinUpTicks, 0f, 1f);
-                    if (phaseTicks >= SnowGoose.SpinUpTicks)
+                case SnowGoosePhase.Prerotate:
+                    rotorSpeed = SnowGoose.PrerotateRotorSpeed * Math.Clamp(phaseTicks / (float)SnowGoose.PrerotateTicks, 0f, 1f);
+                    if (phaseTicks >= SnowGoose.PrerotateTicks)
                     {
-                        SetPhase(SnowGoosePhase.Climb);
+                        SetPhase(SnowGoosePhase.TakeoffRoll);
                     }
 
                     break;
-                case SnowGoosePhase.Climb:
-                    // Near-vertical take-off: straight up, then away.
-                    altitude = Math.Clamp(phaseTicks / (float)SnowGoose.ClimbTicks, 0f, 1f);
-                    if (phaseTicks >= SnowGoose.ClimbTicks)
-                    {
-                        NextLeg();
-                    }
-
+                case SnowGoosePhase.TakeoffRoll:
+                    TickTakeoffRoll();
                     break;
-                case SnowGoosePhase.Cruise:
-                    TickCruise();
+                case SnowGoosePhase.Air:
+                    TickAir();
                     break;
                 case SnowGoosePhase.Leave:
                     TickLeave();
                     break;
-                case SnowGoosePhase.Descend:
-                    TickDescend();
-                    break;
-                case SnowGoosePhase.Unload:
-                    if (phaseTicks == SnowGoose.UnloadTicks / 3)
-                    {
-                        DropCargo();
-                    }
-
-                    if (phaseTicks >= SnowGoose.UnloadTicks)
-                    {
-                        delivered = true;
-                        SetPhase(SnowGoosePhase.Climb);
-                    }
-
+                case SnowGoosePhase.Rollout:
+                    TickRollout();
                     break;
                 case SnowGoosePhase.SpinDown:
-                    rotorSpeed = SnowGoose.FlightRotorSpeed * Math.Clamp(1f - phaseTicks / (float)SnowGoose.SpinDownTicks, 0f, 1f);
+                    rotorSpeed = MathF.Max(0f, rotorSpeed - SnowGoose.PrerotateRotorSpeed / SnowGoose.SpinDownTicks);
                     if (phaseTicks >= SnowGoose.SpinDownTicks)
                     {
                         Park();
+                        return;
                     }
 
                     break;
             }
+
+            rotorAngle = (rotorAngle + rotorSpeed) % 360f;
         }
 
-        /// <summary>After a climb: to the target here, out toward the destination map, home here, or out toward home.</summary>
-        private void NextLeg()
+        /// <summary>Autorotation: the rotor turns with airspeed, never slower than the pre-rotator left it while rolling.</summary>
+        private void UpdateRotor(float floor)
         {
-            if (!delivered && destination != null && (destination.Destroyed || !destination.HasMap))
-            {
-                Messages.Message("HD_CQ10B_TargetGone".Translate(), this, MessageTypeDefOf.NeutralEvent, false);
-                TurnHome();
-            }
-
-            Map goal = delivered ? homeMap : destination?.Map ?? homeMap;
-            if (goal == Map)
-            {
-                if (delivered)
-                {
-                    ChooseLanding();
-                }
-                else
-                {
-                    landingCell = targetCell;
-                }
-
-                SetPhase(SnowGoosePhase.Cruise);
-            }
-            else
-            {
-                SetPhase(SnowGoosePhase.Leave);
-            }
+            float windmill = SnowGoose.CruiseRotorSpeed * speed / SnowGoose.CruiseSpeed;
+            float target = MathF.Max(floor, windmill);
+            rotorSpeed += Math.Clamp(target - rotorSpeed, -0.15f, 0.25f);
         }
 
-        private void Steer(float desiredHeading, float desiredSpeed)
+        private void Move()
         {
-            float delta = DroneFlightModel.DeltaAngle(heading, desiredHeading);
-            heading = DroneFlightModel.NormalizeHeading(heading + Math.Clamp(delta, -SnowGoose.TurnDegreesPerTick, SnowGoose.TurnDegreesPerTick));
-            speed += Math.Clamp(desiredSpeed - speed, -SnowGoose.Acceleration * 2f, SnowGoose.Acceleration);
             position += DroneFlightModel.Direction(heading) * speed;
             SyncPosition();
         }
 
-        private void TickCruise()
+        private void Turn(float desiredHeading)
         {
-            Vector2 goal = HubOver(landingCell);
+            float delta = DroneFlightModel.DeltaAngle(heading, desiredHeading);
+            heading = DroneFlightModel.NormalizeHeading(heading + Math.Clamp(delta, -SnowGoose.TurnDegreesPerTick, SnowGoose.TurnDegreesPerTick));
+        }
+
+        private void TickTakeoffRoll()
+        {
+            // Straight ahead along the way it was parked; acceleration sized to lift off after TakeoffRollCells.
+            float acceleration = SnowGoose.LiftoffSpeed * SnowGoose.LiftoffSpeed / (2f * SnowGoose.TakeoffRollCells);
+            speed = MathF.Min(SnowGoose.LiftoffSpeed, speed + acceleration);
+            UpdateRotor(SnowGoose.PrerotateRotorSpeed);
+            Move();
+            if (speed >= SnowGoose.LiftoffSpeed)
+            {
+                goingAround = false;
+                SetPhase(GoalMap == Map ? SnowGoosePhase.Air : SnowGoosePhase.Leave);
+            }
+        }
+
+        private void Climb()
+        {
+            altitude = MathF.Min(1f, altitude + 1f / SnowGoose.ClimbTicks);
+            speed = MathF.Min(SnowGoose.CruiseSpeed, speed + SnowGoose.AirAcceleration);
+        }
+
+        private void TickAir()
+        {
+            if (GoalMap != Map)
+            {
+                if (!returning && destination != null && (destination.Destroyed || !destination.HasMap))
+                {
+                    Messages.Message("HD_CQ10B_TargetGone".Translate(), this, MessageTypeDefOf.NeutralEvent, false);
+                    TurnBack();
+                }
+
+                if (GoalMap != Map)
+                {
+                    SetPhase(SnowGoosePhase.Leave);
+                    return;
+                }
+            }
+
+            UpdateRotor(0f);
+            Vector2 goal = new Vector2(targetCell.x + 0.5f, targetCell.z + 0.5f);
             Vector2 toGoal = goal - position;
             float distance = toGoal.Length();
-            // Slow down so it comes to a hover over the spot (v^2 = 2ad with the braking rate).
-            float brake = MathF.Sqrt(2f * SnowGoose.Acceleration * 2f * distance);
-            if (distance < 0.08f || distance < speed && speed < 0.02f)
+            float bearing = DroneFlightModel.HeadingOf(toGoal);
+            bool aligned = MathF.Abs(DroneFlightModel.DeltaAngle(heading, bearing)) < 8f;
+            if (goingAround)
             {
-                position = goal;
-                speed = 0f;
-                SyncPosition();
-                SetPhase(SnowGoosePhase.Descend);
+                // Out far enough to turn back and line up on the spot.
+                Climb();
+                if (distance > SnowGoose.ApproachCells * 1.6f)
+                {
+                    goingAround = false;
+                }
+
+                Move();
                 return;
             }
 
-            float desired = distance > 0.5f ? DroneFlightModel.HeadingOf(toGoal) : heading;
-            if (distance <= 0.5f)
+            if (distance <= SnowGoose.ApproachCells && !aligned)
             {
-                // Close in: slide onto the spot without swinging the nose round.
-                float step = MathF.Min(distance, MathF.Max(speed, 0.01f));
-                position += Vector2.Normalize(toGoal) * step;
-                speed = MathF.Max(0f, speed - SnowGoose.Acceleration * 2f);
-                SyncPosition();
+                goingAround = true;
+                Move();
                 return;
             }
 
-            float turnShare = MathF.Abs(DroneFlightModel.DeltaAngle(heading, desired)) > 60f ? 0.35f : 1f;
-            Steer(desired, MathF.Min(SnowGoose.CruiseSpeed * turnShare, brake));
+            Turn(bearing);
+            if (distance > SnowGoose.ApproachCells)
+            {
+                Climb();
+                Move();
+                return;
+            }
+
+            // Final approach: glide down to touch down RolloutCells short of the spot, slowing to touchdown speed.
+            float share = Math.Clamp((distance - SnowGoose.RolloutCells) / (SnowGoose.ApproachCells - SnowGoose.RolloutCells), 0f, 1f);
+            altitude = MathF.Min(altitude, share);
+            float wanted = SnowGoose.TouchdownSpeed + (SnowGoose.CruiseSpeed - SnowGoose.TouchdownSpeed) * share;
+            speed += Math.Clamp(wanted - speed, -SnowGoose.AirAcceleration, SnowGoose.AirAcceleration);
+            Move();
+            if (altitude <= 0f)
+            {
+                SetPhase(SnowGoosePhase.Rollout);
+            }
         }
 
         private void TickLeave()
         {
-            PlanetTile to = delivered ? homeMap?.Tile ?? Map.Tile : destination?.Tile ?? Map.Tile;
-            Steer(Mq1Expedition.HeadingFromTo(Map.Tile, to, heading), SnowGoose.CruiseSpeed);
+            PlanetTile to = returning ? originMap?.Tile ?? Map.Tile : destination?.Tile ?? Map.Tile;
+            UpdateRotor(0f);
+            Climb();
+            Turn(Mq1Expedition.HeadingFromTo(Map.Tile, to, heading));
+            Move();
             if (Mq1Expedition.IsClearOfMap(position, MapSize))
             {
                 SnowGooseTransit.Depart(this, Map.Tile, to);
             }
         }
 
-        private void TickDescend()
+        private void TickRollout()
         {
-            // Over its pad it turns to the way it was parked, so the building lines up with the flight.
-            if (delivered && Map == homeMap && Parked != null)
+            // Rolls on and brakes only as hard as it needs to stop on the spot (a short hop touches down early and taxis).
+            Vector2 toGoal = new Vector2(targetCell.x + 0.5f, targetCell.z + 0.5f) - position;
+            bool ahead = Vector2.Dot(toGoal, DroneFlightModel.Direction(heading)) > 0f;
+            float distance = ahead ? toGoal.Length() : 0f;
+            float braking = SnowGoose.TouchdownSpeed * SnowGoose.TouchdownSpeed / (2f * SnowGoose.RolloutCells);
+            speed = MathF.Max(0f, MathF.Min(speed, MathF.Sqrt(2f * braking * distance)));
+            UpdateRotor(0f);
+            Move();
+            if (speed <= 0.001f)
             {
-                float delta = DroneFlightModel.DeltaAngle(heading, Parked.Rotation.AsAngle);
-                heading = DroneFlightModel.NormalizeHeading(heading + Math.Clamp(delta, -SnowGoose.TurnDegreesPerTick, SnowGoose.TurnDegreesPerTick));
-            }
-
-            altitude = Math.Clamp(1f - phaseTicks / (float)SnowGoose.DescendTicks, 0f, 1f);
-            if (phaseTicks < SnowGoose.DescendTicks)
-            {
-                return;
-            }
-
-            if (!delivered)
-            {
-                SetPhase(SnowGoosePhase.Unload);
-            }
-            else
-            {
+                speed = 0f;
                 SetPhase(SnowGoosePhase.SpinDown);
             }
         }
 
-        private void DropCargo()
-        {
-            if (cargo.Count == 0)
-            {
-                return;
-            }
-
-            IntVec3 at = landingCell.IsValid ? landingCell : Position;
-            cargo.TryDropAll(at, Map, ThingPlaceMode.Near);
-            Messages.Message("HD_CQ10B_Delivered".Translate(Map.Parent?.LabelCap ?? ""), new TargetInfo(at, Map), MessageTypeDefOf.PositiveEvent, false);
-        }
-
+        /// <summary>Stops as a parked building facing the nearest of the four ways, and sets the cargo down beside it.</summary>
         private void Park()
         {
             Map map = Map;
             Building_SnowGoose parked = Parked;
-            IntVec3 cell = landingCell;
+            Rot4 rotation = SnowGoose.RotationOf(heading);
+            IntVec3 cell = Position;
             DeSpawn();
             if (parked != null)
             {
+                Vector3 offset = GenThing.TrueCenter(IntVec3.Zero, rotation, parked.def.Size, 0f).ToNative();
+                IntVec3 under = new IntVec3((int)MathF.Round(position.X - offset.X), 0, (int)MathF.Round(position.Y - offset.Z));
+                IntVec3 pad = SnowGoose.FindPad(map, under, rotation, parked.def.Size);
+                if (pad.IsValid)
+                {
+                    cell = pad;
+                }
+
                 aircraft.Remove(parked);
-                GenSpawn.Spawn(parked, cell, map, parked.Rotation, WipeMode.VanishOrMoveAside);
-                Messages.Message("HD_CQ10B_Home".Translate(), parked, MessageTypeDefOf.NeutralEvent, false);
+                GenSpawn.Spawn(parked, cell, map, rotation, WipeMode.VanishOrMoveAside);
             }
 
-            // Cargo it could not deliver goes down beside the aircraft, after it is parked so nothing is pushed aside.
+            string where = map.Parent?.LabelCap ?? "";
             if (cargo.Count > 0)
             {
                 cargo.TryDropAll(cell, map, ThingPlaceMode.Near);
-                Messages.Message("HD_CQ10B_CargoReturned".Translate(), new TargetInfo(cell, map), MessageTypeDefOf.NeutralEvent, false);
+                Messages.Message("HD_CQ10B_LandedUnloaded".Translate(where), new TargetInfo(cell, map), MessageTypeDefOf.PositiveEvent, false);
+            }
+            else
+            {
+                Messages.Message("HD_CQ10B_Landed".Translate(where), new TargetInfo(cell, map), MessageTypeDefOf.NeutralEvent, false);
             }
 
             Destroy();
         }
 
-        /// <summary>The destination is gone: fly home with the cargo, which is set down beside the pad.</summary>
-        public void TurnHome() => delivered = true;
-
-        /// <summary>Lost in the world (home map gone): the aircraft and what it carries are gone.</summary>
+        /// <summary>Nowhere left to land: the aircraft and what it carries are gone.</summary>
         public void Lose()
         {
             Messages.Message("HD_CQ10B_Lost".Translate(), MessageTypeDefOf.NegativeEvent, false);
@@ -779,20 +802,8 @@ namespace Helodrace
         public override string GetInspectString()
         {
             string text = base.GetInspectString();
-            string own;
-            if (phase == SnowGoosePhase.Unload)
-            {
-                own = "HD_CQ10B_Phase_Unloading".Translate();
-            }
-            else if (delivered)
-            {
-                own = "HD_CQ10B_Phase_Homeward".Translate(homeMap?.Parent?.LabelCap ?? "");
-            }
-            else
-            {
-                own = "HD_CQ10B_Phase_Outbound".Translate((destination ?? homeMap?.Parent)?.LabelCap ?? "");
-            }
-
+            Map goal = GoalMap;
+            string own = (returning ? "HD_CQ10B_Phase_Returning" : "HD_CQ10B_Phase_Flying").Translate((goal?.Parent ?? destination)?.LabelCap ?? "");
             if (cargo.Count > 0)
             {
                 own += "\n" + "HD_CQ10B_CargoAboard".Translate(cargo.ContentsString);
@@ -802,7 +813,7 @@ namespace Helodrace
         }
     }
 
-    /// <summary>The CQ-10B between maps. Arriving, it comes in over the map's edge; if the map is gone it turns home.</summary>
+    /// <summary>The CQ-10B between maps. Arriving, it comes in over the map's edge; if that map is gone it flies back.</summary>
     public class SnowGooseTransit : WorldObject, IThingHolder
     {
         private ThingOwner<Thing> holder;
@@ -819,14 +830,7 @@ namespace Helodrace
         private SnowGooseFlight Flight => holder.Count > 0 ? holder[0] as SnowGooseFlight : null;
 
         /// <summary>The map it will come in over, if that map is open.</summary>
-        public Map FlyingTo
-        {
-            get
-            {
-                SnowGooseFlight flight = Flight;
-                return flight == null ? null : flight.Homeward ? flight.HomeMap : flight.Destination?.HasMap == true ? flight.Destination.Map : null;
-            }
-        }
+        public Map FlyingTo => Flight?.GoalMap;
 
         public ThingOwner GetDirectlyHeldThings() => holder;
 
@@ -909,11 +913,11 @@ namespace Helodrace
 
         private void Arrive(SnowGooseFlight flight)
         {
-            Map home = flight.HomeMap != null && Find.Maps.Contains(flight.HomeMap) ? flight.HomeMap : null;
-            Map map = flight.Homeward ? home : flight.Destination != null && !flight.Destination.Destroyed && flight.Destination.HasMap ? flight.Destination.Map : null;
-            if (map == null)
+            Map map = flight.GoalMap;
+            if (map == null || !Find.Maps.Contains(map))
             {
-                if (flight.Homeward || home == null)
+                Map origin = flight.OriginMap != null && Find.Maps.Contains(flight.OriginMap) ? flight.OriginMap : null;
+                if (flight.Returning || origin == null)
                 {
                     holder.Remove(flight);
                     flight.Lose();
@@ -921,10 +925,10 @@ namespace Helodrace
                     return;
                 }
 
-                // The destination's map closed while it was on the way: it brings the cargo back.
+                // The destination's map closed while it was on the way: it flies back to where it took off.
                 Messages.Message("HD_CQ10B_TargetGone".Translate(), this, MessageTypeDefOf.NeutralEvent, false);
-                flight.TurnHome();
-                SetLeg(to, home.Tile);
+                flight.TurnBack();
+                SetLeg(to, origin.Tile);
                 return;
             }
 
@@ -938,7 +942,7 @@ namespace Helodrace
         {
             string text = base.GetInspectString();
             SnowGooseFlight flight = Flight;
-            string target = flight == null ? "" : flight.Homeward ? flight.HomeMap?.Parent?.LabelCap ?? "" : flight.Destination?.LabelCap ?? "";
+            string target = flight == null ? "" : (flight.Returning ? flight.OriginMap?.Parent?.LabelCap : flight.Destination?.LabelCap) ?? "";
             string own = "HD_CQ10B_Transit_Inspect".Translate(target, Math.Max(0, totalTicks - elapsedTicks).ToStringTicksToPeriod()).ToString();
             return text.NullOrEmpty() ? own : text + "\n" + own;
         }

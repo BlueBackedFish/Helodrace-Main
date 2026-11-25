@@ -21,6 +21,8 @@
   <HD_FPVFiberSpool.description>가는 광섬유를 감은 배터리 팩만 한 통입니다. 소형 드론 뒤로 풀려 나가며 조종 신호와 영상을 실어 나릅니다. 한 번 풀린 광섬유는 다시 감을 수 없습니다.</HD_FPVFiberSpool.description>
   <HD_FPVDroppedRound.label>떨어지는 박격포탄</HD_FPVDroppedRound.label>
   <HD_CQ10BSnowGoose.label>CQ-10B 스노우구스</HD_CQ10BSnowGoose.label>
-  <HD_CQ10BSnowGoose.description>자유 회전하는 3엽 로터로 떠오르고, 상자형 동체 뒤의 링 가드 안 프로펠러로 나아가는 무인 화물 항공기입니다. 옆면을 따라 놓인 화물칸 여섯 개에 보급품을 싣습니다. 거의 수직으로 이착륙하며, 표시한 지점까지 스스로 날아가 짐을 내려놓고 돌아옵니다.</HD_CQ10BSnowGoose.description>
+  <HD_CQ10BSnowGoose.description>자유 회전하는 3엽 로터로 떠오르고, 상자형 동체 뒤의 링 가드 안 프로펠러로 나아가는 무인 화물 항공기입니다. 옆면을 따라 놓인 화물칸 여섯 개에 보급품을 싣습니다. 짧은 활주만으로 이착륙하며, 표시한 지점까지 스스로 날아가 그곳에 짐을 내려놓습니다.</HD_CQ10BSnowGoose.description>
   <HD_CQ10B_Flying.label>CQ-10B 스노우구스</HD_CQ10B_Flying.label>
+  <HD_CQ10BSnowGoose.comps.1.fuelLabel>등유</HD_CQ10BSnowGoose.comps.1.fuelLabel>
+  <HD_CQ10BSnowGoose.comps.1.fuelGizmoLabel>등유</HD_CQ10BSnowGoose.comps.1.fuelGizmoLabel>
 </LanguageData>

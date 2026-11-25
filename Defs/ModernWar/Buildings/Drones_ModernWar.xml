@@ -413,15 +413,15 @@
     </graphicData>
   </ThingDef>
 
-  <!-- CQ-10B SnowGoose on its pad (Building_SnowGoose, Docs/CQ10B_SnowGoose.md): an unmanned cargo autogyro loaded
-       like a transport pod (items only), refuelled with chemfuel, sent to a chosen cell on this or another open map;
-       it lands, sets the cargo down and flies back to its pad. Three-direction sprites (east / north / south,
+  <!-- CQ-10B SnowGoose parked (Building_SnowGoose, Docs/CQ10B_SnowGoose.md): an unmanned cargo autogyro loaded
+       like a transport pod (items only), refuelled with kerosene wherever it stands, sent to a chosen cell on this or
+       another open map; it takes off and lands with short ground rolls, parks there and sets its cargo down. Three-direction sprites (east / north / south,
        west mirrored) and rotor frames in Textures/Weapons/ModernWar/Drones/CQ10B from ArtSource/CQ10BSnowGoose
        (54 deg elevation like the MH-60M, 1109px, drawSize 6.5, MH-60M scale 1.3545 m per cell). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_CQ10BSnowGoose</defName>
     <label>CQ-10B SnowGoose</label>
-    <description>An unmanned cargo aircraft lifted by a free-spinning three-blade rotor and pushed by a ringed propeller behind its boxy fuselage. Six bins along its sides hold supplies. It takes off and lands almost straight up and down, flies itself to a marked spot, sets its load down and comes back.</description>
+    <description>An unmanned cargo aircraft lifted by a free-spinning three-blade rotor and pushed by a ringed propeller behind its boxy fuselage. Six bins along its sides hold supplies. It needs only a short run to take off or land, flies itself to a marked spot and sets its load down there.</description>
     <thingClass>Helodrace.Building_SnowGoose</thingClass>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/CQ10B/HD_CQ10B</texPath>
@@ -474,9 +474,11 @@
         <initialFuelPercent>0</initialFuelPercent>
         <targetFuelLevelConfigurable>true</targetFuelLevelConfigurable>
         <initialConfigurableTargetFuelLevel>40</initialConfigurableTargetFuelLevel>
+        <fuelLabel>kerosene</fuelLabel>
+        <fuelGizmoLabel>Kerosene</fuelGizmoLabel>
         <fuelFilter>
           <thingDefs>
-            <li>Chemfuel</li>
+            <li>HD_Kerosene</li>
           </thingDefs>
         </fuelFilter>
         <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
