@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_HighContact_FlyoverLabel>정체불명의 항공기</HD_HighContact_FlyoverLabel>
+  <HD_HighContact_FlyoverText>사람이 타지 않은 긴 날개의 항공기가 정착지 상공을 선회하고 있습니다. 미사일 레일은 비어 있습니다. 무전기로는 공개 주파수에서 아무것도 잡히지 않습니다.\n\n{0}의 항공기입니다. 변방 너머를 좀처럼 돌아보지 않던 국가가 이곳의 기계 공장과 무선 통신, 송전선에 눈길을 주었습니다.\n\n누군가 우리를 보증해 준다면 {0}이(가) 교섭을 열 수도 있습니다. 다음 중 하나면 됩니다.\n{1}</HD_HighContact_FlyoverText>
+  <HD_HighContact_Condition_Mercantile>  - {0}에 대한 우호도 50 이상</HD_HighContact_Condition_Mercantile>
+  <HD_HighContact_Condition_Empire>  - 제국과 동맹</HD_HighContact_Condition_Empire>
+  <HD_HighContact_Condition_Union>  - 외지인 연합과 동맹</HD_HighContact_Condition_Union>
+  <HD_HighContact_FlyoverLeaving>정체불명의 항공기가 정착지에서 기수를 돌립니다.</HD_HighContact_FlyoverLeaving>
+  <HD_HighContact_FlyoverInspect>정착지 상공을 선회 중. 호출에 응답하지 않습니다.</HD_HighContact_FlyoverInspect>
+
+  <HD_HighContact_OfferLabel>{0}에 대한 소개</HD_HighContact_OfferLabel>
+  <HD_HighContact_OfferText>정착지 상공의 항공기 소식이 퍼졌습니다. 우리와 가까운 세력이 {0}에 우리를 보증해 주겠다고 합니다.\n\n누구의 소개를 받을지 고르십시오. 소개를 받으면 {0}과(와)의 적대 관계가 끝나고 우호도가 15 오릅니다. 이어서 {0}이(가) 우리 작업장의 솜씨를 보려고 첫 군수품 발주를 넣습니다.</HD_HighContact_OfferText>
+  <HD_HighContact_OfferOption_Mercantile>{0}의 소개를 받는다</HD_HighContact_OfferOption_Mercantile>
+  <HD_HighContact_OfferOption_Empire>{0}에 소개를 부탁한다</HD_HighContact_OfferOption_Empire>
+  <HD_HighContact_OfferOption_Union>{0}의 소개를 받는다</HD_HighContact_OfferOption_Union>
+  <HD_HighContact_OfferNotNow>나중에 (5일 뒤 다시 묻기)</HD_HighContact_OfferNotNow>
+  <HD_HighContact_OfferStale>그 소개는 더 이상 받을 수 없습니다.</HD_HighContact_OfferStale>
+
+  <HD_HighContact_Introduced_Mercantile_Label>상업조합의 소개</HD_HighContact_Introduced_Mercantile_Label>
+  <HD_HighContact_Introduced_Mercantile_Text>{0}의 상인들이 교역로를 따라 우리 이름을 {1}의 관청까지 전했습니다. 그들은 우리를 믿을 만한 공급자라고 말합니다.\n\n{1} 우호도: +{2}.\n\n{1}이(가) 첫 군수품 발주를 넣을 것입니다.</HD_HighContact_Introduced_Mercantile_Text>
+  <HD_HighContact_Introduced_Empire_Label>제국의 소개</HD_HighContact_Introduced_Empire_Label>
+  <HD_HighContact_Introduced_Empire_Text>{0}의 사절이 우리를 대신해 {1}에 서신을 보냈습니다. 제국 동맹의 말은 헤로드의 수도에서도 무게가 있습니다.\n\n{1} 우호도: +{2}.\n\n{1}이(가) 첫 군수품 발주를 넣을 것입니다.</HD_HighContact_Introduced_Empire_Text>
+  <HD_HighContact_Introduced_Union_Label>연합의 소개</HD_HighContact_Introduced_Union_Label>
+  <HD_HighContact_Introduced_Union_Text>이미 {1}과(와) 거래하는 {0}의 의회가 우리를 위해 말해 주었습니다. 우리가 약속을 지키는 사람들이라고 합니다.\n\n{1} 우호도: +{2}.\n\n{1}이(가) 첫 군수품 발주를 넣을 것입니다.</HD_HighContact_Introduced_Union_Text>
+
+  <HD_HighContact_OrderWaiting>{0}이(가) 아직 첫 발주를 넣지 못합니다. 캐러밴이 닿는 30타일 안에 {0}의 정착지가 있어야 하고, 그곳에 진행 중인 교역 요청이 없어야 하며, 우리 작업장에서 지금 만들 수 있는 군수품이 있어야 합니다. 매일 다시 시도합니다.</HD_HighContact_OrderWaiting>
+  <HD_HighContact_OrderLabel>{0}의 첫 발주</HD_HighContact_OrderLabel>
+  <HD_HighContact_OrderText>{0}이(가) 첫 군수품 발주를 넣었습니다: {1}.\n\n납품하면 접촉이 마무리됩니다. 발주가 만료되거나 실패하면 {0}이(가) 나중에 다시 발주합니다.</HD_HighContact_OrderText>
+  <HD_HighContact_OrderAgain>{0}의 첫 발주가 무산되었습니다. {1} 뒤에 다시 발주합니다.</HD_HighContact_OrderAgain>
+  <HD_HighContact_CompleteLabel>{0}과(와)의 접촉</HD_HighContact_CompleteLabel>
+  <HD_HighContact_CompleteText>첫 발주 물품이 {0}에 도착했고, 관리들은 우리 작업에 만족했습니다. 이제 정착지는 국가에 알려진 공급자입니다.\n\n{0} 우호도: +{1}.</HD_HighContact_CompleteText>
+</LanguageData>

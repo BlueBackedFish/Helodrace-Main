@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- HIGH faction contact (Docs/HighFaction_Contact.md): the Vesenica State's unarmed MQ-1 that circles a colony once
+       it reaches the Cold War industrial level. Same sprite, size and flight profile as HD_MQ1_Flying, no Hellfires. -->
+  <ThingDef>
+    <defName>HD_MQ1_HighFlyover</defName>
+    <label>unarmed MQ-1 Predator</label>
+    <description>A long-winged reconnaissance aircraft with no one aboard. Its Hellfire rails are empty.</description>
+    <thingClass>Helodrace.HighContactFlyover</thingClass>
+    <category>Projectile</category>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <graphicData>
+      <texPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire0</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(11.5,11.5)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+  <!-- The letter offering the introductions to Vesenica that hold (ChoiceLetter_HighContactIntroduction). -->
+  <LetterDef ParentName="CustomChoiceLetterBase">
+    <defName>HD_HighContactIntroductionLetter</defName>
+    <letterClass>Helodrace.ChoiceLetter_HighContactIntroduction</letterClass>
+  </LetterDef>
+</Defs>

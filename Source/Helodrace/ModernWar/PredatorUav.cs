@@ -324,7 +324,7 @@ namespace Helodrace
         private const int FuelReserveTicks = 1500;
         private const string TexturePrefix = "Weapons/ModernWar/Drones/HD_MQ1_Hellfire";
 
-        private static readonly DroneFlightProfile PredatorProfile = new DroneFlightProfile
+        internal static readonly DroneFlightProfile PredatorProfile = new DroneFlightProfile
         {
             CruiseSpeed = CruiseSpeed,
             MaxSpeed = 0.4f,

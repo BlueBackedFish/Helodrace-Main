@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_HighContact_FlyoverLabel>Unidentified aircraft</HD_HighContact_FlyoverLabel>
+  <HD_HighContact_FlyoverText>A long-winged aircraft with no one aboard is circling over the colony. Its missile rails are empty. Our radio picks up nothing on the open frequencies.\n\nIt belongs to {0}. The machine shops, radio traffic and power lines here have caught the attention of a state that rarely looks past its own frontier.\n\nOnce someone vouches for us, {0} may open talks. Any of these can do it:\n{1}</HD_HighContact_FlyoverText>
+  <HD_HighContact_Condition_Mercantile>  - goodwill of 50 or more with {0}</HD_HighContact_Condition_Mercantile>
+  <HD_HighContact_Condition_Empire>  - an alliance with the Empire</HD_HighContact_Condition_Empire>
+  <HD_HighContact_Condition_Union>  - an alliance with an outlander union</HD_HighContact_Condition_Union>
+  <HD_HighContact_FlyoverLeaving>The unidentified aircraft is turning away from the colony.</HD_HighContact_FlyoverLeaving>
+  <HD_HighContact_FlyoverInspect>Circling the colony. It answers no calls.</HD_HighContact_FlyoverInspect>
+
+  <HD_HighContact_OfferLabel>An introduction to {0}</HD_HighContact_OfferLabel>
+  <HD_HighContact_OfferText>Word of the aircraft over our colony has spread. Our friends are ready to vouch for us to {0}.\n\nChoose who will introduce us. The introduction ends any hostility with {0} and raises our goodwill with it by 15. {0} will then place a first munitions order to see what our workshops can do.</HD_HighContact_OfferText>
+  <HD_HighContact_OfferOption_Mercantile>Have {0} introduce us</HD_HighContact_OfferOption_Mercantile>
+  <HD_HighContact_OfferOption_Empire>Ask {0} to introduce us</HD_HighContact_OfferOption_Empire>
+  <HD_HighContact_OfferOption_Union>Have {0} introduce us</HD_HighContact_OfferOption_Union>
+  <HD_HighContact_OfferNotNow>Not now (ask again in 5 days)</HD_HighContact_OfferNotNow>
+  <HD_HighContact_OfferStale>That introduction is no longer possible.</HD_HighContact_OfferStale>
+
+  <HD_HighContact_Introduced_Mercantile_Label>Introduced by the Association</HD_HighContact_Introduced_Mercantile_Label>
+  <HD_HighContact_Introduced_Mercantile_Text>The traders of {0} have carried our name along their routes to the offices of {1}. They speak of us as dependable suppliers.\n\nGoodwill with {1}: +{2}.\n\n{1} will place a first munitions order with us.</HD_HighContact_Introduced_Mercantile_Text>
+  <HD_HighContact_Introduced_Empire_Label>Introduced by the Empire</HD_HighContact_Introduced_Empire_Label>
+  <HD_HighContact_Introduced_Empire_Text>An envoy of {0} has written to {1} on our behalf. The word of an imperial ally carries weight even in a Helod capital.\n\nGoodwill with {1}: +{2}.\n\n{1} will place a first munitions order with us.</HD_HighContact_Introduced_Empire_Text>
+  <HD_HighContact_Introduced_Union_Label>Introduced by the union</HD_HighContact_Introduced_Union_Label>
+  <HD_HighContact_Introduced_Union_Text>The council of {0}, which already trades with {1}, has spoken for us. They say we keep our word.\n\nGoodwill with {1}: +{2}.\n\n{1} will place a first munitions order with us.</HD_HighContact_Introduced_Union_Text>
+
+  <HD_HighContact_OrderWaiting>{0} cannot place its first order yet. It needs one of its settlements within 30 tiles that our caravans can reach, no open trade request there, and a munition our workshops can make now. It will try again every day.</HD_HighContact_OrderWaiting>
+  <HD_HighContact_OrderLabel>First order from {0}</HD_HighContact_OrderLabel>
+  <HD_HighContact_OrderText>{0} has placed its first munitions order with us: {1}.\n\nIf we deliver it, the contact is settled. If the order runs out or fails, {0} will place another later.</HD_HighContact_OrderText>
+  <HD_HighContact_OrderAgain>The first order from {0} came to nothing. It will place another in {1}.</HD_HighContact_OrderAgain>
+  <HD_HighContact_CompleteLabel>Contact with {0}</HD_HighContact_CompleteLabel>
+  <HD_HighContact_CompleteText>The first order has reached {0}, and its officials are satisfied with our work. The colony is now a known supplier to the state.\n\nGoodwill with {0}: +{1}.</HD_HighContact_CompleteText>
+</LanguageData>
