@@ -94,7 +94,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public static GraphMuzzleSettings From(CompGraphModularWeapon comp)
         {
             var settings = new GraphMuzzleSettings { gasSetting = comp.GasSetting };
-            GraphCartridge cartridge = comp.Frame?.cartridge;
+            GraphCartridge cartridge = GraphAmmo.Adjust(comp.Frame?.cartridge, comp.Frame?.defaultAmmo, comp.Ammo);
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;

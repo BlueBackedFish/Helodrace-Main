@@ -27,6 +27,10 @@
   <HDG_Slot_magnifier>배율 확대경</HDG_Slot_magnifier>
   <HDG_Slot_foregrip>앞손잡이</HDG_Slot_foregrip>
   <HDG_Slot_suppressor>소음기</HDG_Slot_suppressor>
+  <HDG_Slot_ammunition>탄종</HDG_Slot_ammunition>
+  <HDG_Ammo_Loaded>장전됨</HDG_Ammo_Loaded>
+  <HDG_Ammo_Available>장전 가능</HDG_Ammo_Available>
+  <HDG_Ammo_Research>연구 필요: {0}</HDG_Ammo_Research>
 
   <HDG_Socket_ar15_upper_pins>하부 총몸 회전·분해 핀</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>버퍼 튜브 나사산</HDG_Socket_ar15_buffer_thread>

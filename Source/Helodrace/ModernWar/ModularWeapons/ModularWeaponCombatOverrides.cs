@@ -23,7 +23,9 @@ namespace Helodrace.ModernWar
 
             CompModularWeaponNode comp = __instance?.EquipmentSource
                 ?.TryGetComp<CompModularWeaponNode>();
-            ThingDef replacement = comp?.ProjectileOverride;
+            // Experimental graph rifles fire the bullet of their loaded ammunition.
+            ThingDef replacement = comp?.ProjectileOverride
+                ?? __instance?.EquipmentSource?.TryGetComp<ModularGraph.CompGraphModularWeapon>()?.ProjectileOverride;
             if (replacement != null) __result = replacement;
         }
     }

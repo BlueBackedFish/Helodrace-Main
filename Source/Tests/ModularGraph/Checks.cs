@@ -158,6 +158,29 @@ public sealed partial class Checks : GameComponent
         Check(GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_Handguard_RIS2"), out _, out _) == null,
             "The free-floating rail needs a low-profile gas block, not the front sight block");
 
+        // Ammunition: the tree-modding 5.56 cartridges, their bullets in combat and their report.
+        GraphWeaponFrameDef m4Frame = m4Comp.Frame;
+        Check(m4Frame.ammunition.Count == 6 && m4Frame.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855A1_Ammo")
+              && m4Frame.ammunition.All(o => ContentFinder<Texture2D>.Get(o.roundTexPath, false) != null)
+              && DefDatabase<GraphWeaponFrameDef>.AllDefs.All(f => f.ammunition.Count == 6),
+            "Every AR-15 frame lists the six 5.56 cartridges with their round images, M855A1 from the factory");
+        Check(DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "upper_receiver").All(p => p.chamberRound != null)
+              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "magazine").All(p => p.magazineRound != null),
+            "Uppers know where a chambered round sits and magazines where their top round sits");
+        var m4Verb = (Verb_LaunchProjectile)m4.TryGetComp<CompEquippable>().PrimaryVerb;
+        Check(m4Comp.Ammo == m4Frame.defaultAmmo && m4Verb.Projectile == Def<ThingDef>("HD_Bullet_556M855A1_Proj"),
+            "A new rifle fires M855A1");
+        GraphGunshotSettings ballShot = m4Comp.GunshotSettings;
+        m4Comp.SetAmmo(Def<ThingDef>("HD_Ammunition_556MK262_Ammo"));
+        GraphGunshotSettings heavyShot = m4Comp.GunshotSettings;
+        Check(m4Verb.Projectile == Def<ThingDef>("HD_Bullet_556MK262_Proj")
+              && heavyShot.MuzzleVelocity < ballShot.MuzzleVelocity - 50f && heavyShot.cartridge.bulletLengthMm > ballShot.cartridge.bulletLengthMm
+              && heavyShot.Key != ballShot.Key,
+            $"Loading Mk262 fires its bullet and slows the report's bullet ({ballShot.MuzzleVelocity:0} -> {heavyShot.MuzzleVelocity:0} m/s)");
+        m4Comp.SetAmmo(Def<ThingDef>("HD_Ammunition_919M882_Ammo"));
+        Check(m4Comp.Ammo == Def<ThingDef>("HD_Ammunition_556MK262_Ammo"), "A cartridge the frame does not list cannot be loaded");
+        m4Comp.SetAmmo(m4Frame.defaultAmmo);
+
         // MK18: short barrel, suppressor stacked on the flash hider, gas from the barrel's own port.
         Thing mk18 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_MK18_GraphWeapon"));
         var mk18Comp = mk18.TryGetComp<CompGraphModularWeapon>();
@@ -592,11 +615,16 @@ public sealed partial class Checks : GameComponent
         yield return 60;
         Shot("window-swapped.png");
         yield return 20;
+        dialog.SelectSlot(Dialog_GraphModularWeapon.AmmoSlot);
+        yield return 20;
+        Shot("window-ammo.png");
+        yield return 20;
         dialog.Close();
         Check(!Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>(), "Modding window opens, draws and closes");
 
-        // The swapped part list and gas setting survive save/load.
+        // The swapped part list, gas setting and ammunition survive save/load.
         shownComp.GasSetting = 1.2f;
+        shownComp.SetAmmo(Def<ThingDef>("HD_Ammunition_556M995_Ammo"));
         saved = shown;
         stage = 1;
         GameDataSaveLoader.SaveGame("ModularGraphChecks");
@@ -608,8 +636,9 @@ public sealed partial class Checks : GameComponent
     {
         var comp = saved?.TryGetComp<CompGraphModularWeapon>();
         Check(comp != null && comp.Parts.Any(p => p.defName == "HDG_AR15_Barrel_20A2") && comp.Parts.Any(p => p.defName == "HDG_AR15_Handguard_A2")
-              && Math.Abs(comp.GasSetting - 1.2f) < 0.001f && comp.Assembly.nodes.All(n => n.supported),
-            "Swapped parts and gas setting survive save/load");
+              && Math.Abs(comp.GasSetting - 1.2f) < 0.001f && comp.Assembly.nodes.All(n => n.supported)
+              && comp.Ammo == Def<ThingDef>("HD_Ammunition_556M995_Ammo"),
+            "Swapped parts, gas setting and ammunition survive save/load");
         yield break;
     }
 

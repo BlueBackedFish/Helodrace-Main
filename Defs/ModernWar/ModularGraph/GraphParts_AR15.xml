@@ -485,6 +485,7 @@
     <massKg>0.2</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
+    <chamberRound>1141,192</chamberRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1upperBack</texPath>
@@ -524,6 +525,7 @@
     <massKg>0.3</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
+    <chamberRound>1141,192</chamberRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M16a1upperBack</texPath>
@@ -561,6 +563,7 @@
     <massKg>0.31</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
+    <chamberRound>1141,192</chamberRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2upperBack</texPath>
@@ -1328,6 +1331,7 @@
     <slot>magazine</slot>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
+    <magazineRound>961,214</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Stanag30</texPath>
@@ -1353,6 +1357,7 @@
     <slot>magazine</slot>
     <massKg>0.09</massKg>
     <capacity>20</capacity>
+    <magazineRound>961,214</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Stanag20</texPath>

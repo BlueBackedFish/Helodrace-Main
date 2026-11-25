@@ -7,7 +7,7 @@ crop rectangle is written to ``manifest.json`` so the game can place it back
 at its assembled position. Outlines are not exported: the game draws them.
 
 Usage:
-    python -I extract_parts.py <path-to-ar15.svg> [--size 2.0] [--icons-only]
+    python -I extract_parts.py <path-to-ar15.svg> [--size 2.0] [--icons-only | --rounds-only]
 
 Also writes one assembled item image per rifle (no outline) for the item graphic.
 """
@@ -77,11 +77,21 @@ def key_of(text):
     return "".join(w[:1].upper() + w[1:] for w in words)
 
 
+def variant_groups(root):
+    """The first top-level group of each variant label; later copies are leftovers."""
+    seen = {}
+    for variant in root.findall("{%s}g" % SVG_NS):
+        if label(variant) not in seen:
+            seen[label(variant)] = variant
+    return seen
+
+
 def collect_parts(root):
     parts = []
+    chosen = variant_groups(root)
     for variant in root.findall("{%s}g" % SVG_NS):
         vlabel = label(variant)
-        if vlabel not in VARIANTS:
+        if vlabel not in VARIANTS or chosen[vlabel] is not variant:
             continue
         for child in variant.findall("{%s}g" % SVG_NS):
             if hidden(child) or not label(child) or (vlabel, label(child)) in SKIP:
@@ -101,8 +111,9 @@ def render(tree, variant_label, target, exclude, size, out_path):
     work = copy.deepcopy(tree)
     root = work.getroot()
     ids = {target.get("id")} | {e.get("id") for e in exclude}
+    keep = variant_groups(root).get(variant_label)
     for variant in root.findall("{%s}g" % SVG_NS):
-        if label(variant) != variant_label:
+        if variant is not keep:
             root.remove(variant)
             continue
         set_visible(variant, True)
@@ -110,9 +121,6 @@ def render(tree, variant_label, target, exclude, size, out_path):
             if e.get("id") in ids and e.get("id") != target.get("id"):
                 set_visible(e, False)
         _keep_only(variant, target.get("id"))
-    for g in list(root.findall("{%s}g" % SVG_NS)):
-        if label(g) != variant_label:
-            root.remove(g)
     for e in list(root):
         if e.tag in ("{%s}path" % SVG_NS, "{%s}rect" % SVG_NS, "{%s}image" % SVG_NS):
             root.remove(e)
@@ -151,8 +159,9 @@ def render_icons(tree):
         for variant_label, names in ICONS.items():
             work = copy.deepcopy(tree)
             root = work.getroot()
+            keep = variant_groups(root).get(variant_label)
             for g in list(root.findall("{%s}g" % SVG_NS)):
-                if label(g) == variant_label:
+                if g is keep:
                     set_visible(g, True)
                 else:
                     root.remove(g)
@@ -223,15 +232,75 @@ def draw_coil(length, diameter, coils):
     return image.resize((w // scale, h // scale), Image.LANCZOS)
 
 
+# Cartridges: the same six rounds drawn at the chamber (``ammos``) and at the top of the
+# magazine (``ammosmag``). One texture per round; both positions go to the manifest.
+ROUND_GROUPS = {"ammos": "chamber", "ammosmag": "magazine"}
+ROUND_KEYS = {"m193": "M193", "m855": "M855", "m855a1": "M855A1", "m995": "M995", "mk262": "MK262", "mk318": "MK318"}
+
+
+def render_rounds(tree, size):
+    entries = []
+    shapes = {}
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for group_label, place in ROUND_GROUPS.items():
+            for round_label, key in ROUND_KEYS.items():
+                work = copy.deepcopy(tree)
+                root = work.getroot()
+                group = variant_groups(root)[group_label]
+                for g in list(root.findall("{%s}g" % SVG_NS)):
+                    if g is not group:
+                        root.remove(g)
+                for e in list(root):
+                    if e.tag in ("{%s}path" % SVG_NS, "{%s}rect" % SVG_NS, "{%s}image" % SVG_NS):
+                        root.remove(e)
+                set_visible(group, True)
+                target = [g for g in group.findall("{%s}g" % SVG_NS) if label(g) == round_label][0]
+                for g in list(group):
+                    if g is not target:
+                        group.remove(g)
+                set_visible(target, True)
+                svg = os.path.join(tmpdir, "round.svg")
+                raw = os.path.join(tmpdir, "round.png")
+                work.write(svg, xml_declaration=True, encoding="utf-8")
+                subprocess.run([INKSCAPE, svg, "--export-type=png", "--export-area=%g:%g:%g:%g" % RENDER_AREA,
+                                "--export-width=%d" % round((AREA[2] - AREA[0]) * size),
+                                "--export-background-opacity=0", "--export-filename=" + raw], check=True,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                image = Image.open(raw).convert("RGBA")
+                box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+                cropped = image.crop(box)
+                texture = "HDG_AR15_Round_" + key
+                if place == "chamber":
+                    cropped.save(os.path.join(OUT_TEX, texture + ".png"), optimize=True)
+                    shapes[key] = cropped
+                elif abs(cropped.width - shapes[key].width) > 1 or abs(cropped.height - shapes[key].height) > 1:
+                    print("magazine round differs from chamber round:", key, cropped.size, shapes[key].size, file=sys.stderr)
+                entries.append({"variant": place, "label": round_label, "svgId": target.get("id"), "texture": texture,
+                                "x": box[0], "y": box[1] - round(MARGIN * size),
+                                "width": box[2] - box[0], "height": box[3] - box[1]})
+                print("round", place, key, entries[-1]["x"], entries[-1]["y"], cropped.size)
+    return entries
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("svg")
     ap.add_argument("--size", type=float, default=2.0, help="pixels per document px")
     ap.add_argument("--icons-only", action="store_true")
+    ap.add_argument("--rounds-only", action="store_true", help="re-export only the cartridges into the existing manifest")
     args = ap.parse_args()
     tree = ET.parse(args.svg)
     root = tree.getroot()
     os.makedirs(OUT_TEX, exist_ok=True)
+    if args.rounds_only:
+        path = os.path.join(HERE, "manifest.json")
+        with open(path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        manifest["parts"] = [p for p in manifest["parts"] if p["variant"] not in ROUND_GROUPS.values()]
+        manifest["parts"].extend(render_rounds(tree, args.size))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=1, ensure_ascii=False)
+        return
     render_icons(tree)
     if args.icons_only:
         return
@@ -268,6 +337,7 @@ def main():
                 "width": box[2] - box[0], "height": box[3] - box[1]})
             print(VARIANTS[v], name, "->", file_key, manifest["parts"][-1]["y"], box)
     manifest["parts"].extend(draw_springs(manifest["parts"], args.size))
+    manifest["parts"].extend(render_rounds(tree, args.size))
     with open(os.path.join(HERE, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
 

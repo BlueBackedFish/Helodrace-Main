@@ -27,6 +27,10 @@
   <HDG_Slot_magnifier>Magnifier</HDG_Slot_magnifier>
   <HDG_Slot_foregrip>Foregrip</HDG_Slot_foregrip>
   <HDG_Slot_suppressor>Suppressor</HDG_Slot_suppressor>
+  <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
+  <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
+  <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>
+  <HDG_Ammo_Research>Needs research: {0}</HDG_Ammo_Research>
 
   <HDG_Socket_ar15_upper_pins>lower receiver pivot and takedown pins</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>buffer tube thread</HDG_Socket_ar15_buffer_thread>

@@ -65,7 +65,11 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public static GraphGunshotSettings From(CompGraphModularWeapon comp)
         {
-            var settings = new GraphGunshotSettings { cartridge = comp.Frame?.cartridge ?? new GraphCartridge() };
+            // The loaded bullet adjusts the factory cartridge; conversion parts replace it outright.
+            var settings = new GraphGunshotSettings
+            {
+                cartridge = GraphAmmo.Adjust(comp.Frame?.cartridge ?? new GraphCartridge(), comp.Frame?.defaultAmmo, comp.Ammo),
+            };
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;

@@ -3,7 +3,7 @@
 - 작성일: 2026-11-24
 - 상태: 1차 구현. 개발 모드 아이템 생성으로 꺼내는 별도 실험 총기에서만 동작한다.
 - 기존 트리 모딩(`CompModularWeaponNode`, `Dialog_ModularWeapon`)과 기존 `Textures/Weapons/Modular` 텍스처는 바꾸지 않았다.
-- 파츠 확인 자세·시연·카탈로그 후보 겹침(1~2단계 구현)과 탄종 변경 애니메이션 계획(2026-11-25): [`ModularWeapon_GraphPartAnimations.md`](ModularWeapon_GraphPartAnimations.md).
+- 파츠 확인 자세·시연·카탈로그 후보 겹침·탄종 선택(1~3단계 구현)과 탄종 변경 연출 계획(2026-11-25): [`ModularWeapon_GraphPartAnimations.md`](ModularWeapon_GraphPartAnimations.md).
 - 절차적 총성·파열음·화염·연기는 모드의 일반 총기와 거치·포탑 기관총 29종에도 실총 자료로 적용했다(2026-11-25): [`ProceduralGunfire_RealWeapons.md`](ProceduralGunfire_RealWeapons.md).
 
 ## 범위
@@ -155,4 +155,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/ModularGraph/St
 powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot .codex-staging/modulargraph-<날짜> -TimeoutSeconds 300
 ```
 
-결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 총성 WAV(`gunshot-*.wav`: 현재 총기와 단총신·제퇴기·소음기·컨버전 등 10종)와 스펙트로그램(`gunshot-spectrograms.png`), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 10장(`window-factory`, `window-firing`, `window-mk18`, `window-mk18-firing`, `window-inspect-muzzle`, `window-inspect-buffer`, `window-inspect-bolt`, `window-inspect-candidate`, `window-inspect-trigger`, `window-swapped`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.
+결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 총성 WAV(`gunshot-*.wav`: 현재 총기와 단총신·제퇴기·소음기·컨버전 등 10종)와 스펙트로그램(`gunshot-spectrograms.png`), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 11장(`window-factory`, `window-firing`, `window-mk18`, `window-mk18-firing`, `window-inspect-muzzle`, `window-inspect-buffer`, `window-inspect-bolt`, `window-inspect-candidate`, `window-inspect-trigger`, `window-swapped`, `window-ammo`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.

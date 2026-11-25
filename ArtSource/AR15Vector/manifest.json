@@ -829,6 +829,126 @@
    "y": 191,
    "width": 417,
    "height": 29
+  },
+  {
+   "variant": "chamber",
+   "label": "m193",
+   "svgId": "g42",
+   "texture": "HDG_AR15_Round_M193",
+   "x": 1141,
+   "y": 192,
+   "width": 142,
+   "height": 24
+  },
+  {
+   "variant": "chamber",
+   "label": "m855",
+   "svgId": "g43",
+   "texture": "HDG_AR15_Round_M855",
+   "x": 1141,
+   "y": 192,
+   "width": 142,
+   "height": 24
+  },
+  {
+   "variant": "chamber",
+   "label": "m855a1",
+   "svgId": "g44",
+   "texture": "HDG_AR15_Round_M855A1",
+   "x": 1141,
+   "y": 192,
+   "width": 142,
+   "height": 24
+  },
+  {
+   "variant": "chamber",
+   "label": "m995",
+   "svgId": "g45",
+   "texture": "HDG_AR15_Round_M995",
+   "x": 1141,
+   "y": 192,
+   "width": 142,
+   "height": 24
+  },
+  {
+   "variant": "chamber",
+   "label": "mk262",
+   "svgId": "g46",
+   "texture": "HDG_AR15_Round_MK262",
+   "x": 1141,
+   "y": 192,
+   "width": 142,
+   "height": 24
+  },
+  {
+   "variant": "chamber",
+   "label": "mk318",
+   "svgId": "g47",
+   "texture": "HDG_AR15_Round_MK318",
+   "x": 1141,
+   "y": 192,
+   "width": 142,
+   "height": 24
+  },
+  {
+   "variant": "magazine",
+   "label": "m193",
+   "svgId": "g72",
+   "texture": "HDG_AR15_Round_M193",
+   "x": 961,
+   "y": 214,
+   "width": 141,
+   "height": 24
+  },
+  {
+   "variant": "magazine",
+   "label": "m855",
+   "svgId": "g98",
+   "texture": "HDG_AR15_Round_M855",
+   "x": 961,
+   "y": 214,
+   "width": 141,
+   "height": 24
+  },
+  {
+   "variant": "magazine",
+   "label": "m855a1",
+   "svgId": "g124",
+   "texture": "HDG_AR15_Round_M855A1",
+   "x": 961,
+   "y": 214,
+   "width": 141,
+   "height": 24
+  },
+  {
+   "variant": "magazine",
+   "label": "m995",
+   "svgId": "g150",
+   "texture": "HDG_AR15_Round_M995",
+   "x": 961,
+   "y": 214,
+   "width": 141,
+   "height": 24
+  },
+  {
+   "variant": "magazine",
+   "label": "mk262",
+   "svgId": "g173",
+   "texture": "HDG_AR15_Round_MK262",
+   "x": 961,
+   "y": 214,
+   "width": 141,
+   "height": 24
+  },
+  {
+   "variant": "magazine",
+   "label": "mk318",
+   "svgId": "g196",
+   "texture": "HDG_AR15_Round_MK318",
+   "x": 961,
+   "y": 214,
+   "width": 141,
+   "height": 24
   }
  ]
 }

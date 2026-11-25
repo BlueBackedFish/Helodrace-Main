@@ -30,6 +30,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Color SelectedTint = new Color(1f, 0.93f, 0.62f);
         private static readonly Color HoverTint = new Color(0.72f, 0.9f, 1f);
         private const float InstallSeconds = 0.38f;
+        /// <summary>Selection key of the ammunition row below the part slots.</summary>
+        public const string AmmoSlot = "ammunition";
         /// <summary>Time to move into or out of an inspection pose at normal speed.</summary>
         private const float PoseSeconds = 0.35f;
         /// <summary>Time to reassemble from a pose before the rifle fires or is charged.</summary>
@@ -137,13 +139,16 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             Widgets.DrawBoxSolid(rect.ToGame(), Background.ToGame());
             GraphWeaponAssembly assembly = comp.Assembly;
-            float slotsHeight = Mathf.Min(slots.Count * 46f, rect.height * 0.55f);
+            // The ammunition is not a part; it gets its own row under the slots.
+            int rows = slots.Count + (ShowsAmmo ? 1 : 0);
+            float slotsHeight = Mathf.Min(rows * 46f, rect.height * 0.55f);
             Rect slotsRect = new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, slotsHeight);
-            Rect view = new Rect(0f, 0f, slotsRect.width - 16f, slots.Count * 46f);
+            Rect view = new Rect(0f, 0f, slotsRect.width - 16f, rows * 46f);
             UnityEngine.Vector2 scroll = partsScroll.ToGame();
             Widgets.BeginScrollView(slotsRect.ToGame(), ref scroll, view.ToGame());
             for (int i = 0; i < slots.Count; i++)
                 DrawSlotRow(new Rect(0f, i * 46f, view.width, 44f), slots[i], assembly);
+            if (ShowsAmmo) DrawAmmoRow(new Rect(0f, slots.Count * 46f, view.width, 44f));
             Widgets.EndScrollView();
             partsScroll = scroll.ToNative();
 
@@ -179,10 +184,77 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = slot;
         }
 
+        private bool ShowsAmmo => comp.Frame.ammunition.Count > 0 && !GraphAmmo.CombatExtendedActive;
+
+        private void DrawAmmoRow(Rect row)
+        {
+            bool selected = selectedSlot == AmmoSlot;
+            Widgets.DrawBoxSolid(row.ToGame(), (selected ? new Color(0.22f, 0.24f, 0.2f) : new Color(0.12f, 0.13f, 0.14f)).ToGame());
+            Text.Font = GameFont.Tiny;
+            GUI.color = new Color(0.65f, 0.7f, 0.72f).ToGame();
+            Widgets.Label(new Rect(row.x + 6f, row.y + 2f, row.width - 12f, 16f).ToGame(), SlotLabel(AmmoSlot));
+            Text.Font = GameFont.Small;
+            GUI.color = Color.white.ToGame();
+            Widgets.Label(new Rect(row.x + 6f, row.y + 17f, row.width - 12f, 24f).ToGame(), comp.Ammo?.LabelCap.ToString() ?? "");
+            if (comp.Ammo != null) TooltipHandler.TipRegion(row.ToGame(), comp.Ammo.description ?? "");
+            if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = AmmoSlot;
+        }
+
+        /// <summary>The frame's cartridges, with the round drawn beside each name.</summary>
+        private void DrawAmmoOptions(Rect rect)
+        {
+            List<GraphAmmoOption> options = comp.Frame.ammunition;
+            const float rowHeight = 50f;
+            Rect view = new Rect(0f, 0f, rect.width - 16f, options.Count * rowHeight);
+            UnityEngine.Vector2 scroll = candidatesScroll.ToGame();
+            Widgets.BeginScrollView(rect.ToGame(), ref scroll, view.ToGame());
+            for (int i = 0; i < options.Count; i++)
+            {
+                GraphAmmoOption option = options[i];
+                Rect row = new Rect(0f, i * rowHeight, view.width, rowHeight - 4f);
+                bool loaded = option.ammo == comp.Ammo;
+                ResearchProjectDef missing = GraphAmmo.MissingResearch(option.ammo);
+                Widgets.DrawBoxSolid(row.ToGame(), (loaded ? new Color(0.2f, 0.27f, 0.2f) : new Color(0.13f, 0.14f, 0.15f)).ToGame());
+                if (Mouse.IsOver(row.ToGame())) Widgets.DrawHighlight(row.ToGame());
+                Texture2D round = ContentFinder<Texture2D>.Get(option.roundTexPath, false);
+                const float imageWidth = 72f;
+                if (round != null)
+                {
+                    float height = imageWidth * round.height / round.width;
+                    GUI.DrawTexture(new Rect(row.x + 6f, row.y + row.height * 0.5f - height * 0.5f, imageWidth, height).ToGame(), round);
+                }
+                float textX = row.x + imageWidth + 14f;
+                GUI.color = (missing == null || loaded ? Color.white : new Color(0.55f, 0.55f, 0.55f)).ToGame();
+                Widgets.Label(new Rect(textX, row.y + 3f, row.xMax - textX - 4f, 22f).ToGame(), option.ammo.LabelCap);
+                Text.Font = GameFont.Tiny;
+                string status = loaded ? "HDG_Ammo_Loaded".Translate().ToString()
+                    : missing != null ? "HDG_Ammo_Research".Translate(missing.LabelCap).ToString()
+                    : "HDG_Ammo_Available".Translate().ToString();
+                GUI.color = (missing != null && !loaded ? new Color(0.85f, 0.5f, 0.45f) : new Color(0.65f, 0.75f, 0.7f)).ToGame();
+                Widgets.Label(new Rect(textX, row.y + 25f, row.xMax - textX - 4f, 18f).ToGame(), status);
+                Text.Font = GameFont.Small;
+                GUI.color = Color.white.ToGame();
+                TooltipHandler.TipRegion(row.ToGame(), option.ammo.description ?? "");
+                if (!loaded && missing == null && Widgets.ButtonInvisible(row.ToGame()))
+                {
+                    comp.SetAmmo(option.ammo);
+                    SoundDefOf.Tick_High.PlayOneShotOnCamera();
+                }
+            }
+            Widgets.EndScrollView();
+            candidatesScroll = scroll.ToNative();
+        }
+
         private void DrawCandidates(Rect rect, GraphWeaponAssembly assembly)
         {
             if (Event.current.type == EventType.Repaint) candidate = null;
             if (selectedSlot == null) return;
+            if (selectedSlot == AmmoSlot)
+            {
+                Widgets.DrawLineHorizontal(rect.x, rect.y - 4f, rect.width);
+                DrawAmmoOptions(rect);
+                return;
+            }
             Widgets.DrawLineHorizontal(rect.x, rect.y - 4f, rect.width);
             GraphPartNode current = assembly.InSlot(selectedSlot);
             List<GraphWeaponPartDef> options = comp.Frame.AvailableParts.Where(part => part.slot == selectedSlot).ToList();

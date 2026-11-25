@@ -118,6 +118,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphMuzzleDevice muzzleDevice;
         /// <summary>Conversion parts: the cartridge they chamber, replacing the rifle's.</summary>
         public GraphCartridge cartridge;
+        /// <summary>Uppers: top-left of a chambered round's image on the canvas.</summary>
+        public GraphPoint chamberRound;
+        /// <summary>Magazines: top-left of the image of the round held at the feed lips.</summary>
+        public GraphPoint magazineRound;
 
         public GraphPartLink PositionLink
         {
@@ -219,6 +223,16 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphCartridge cartridge = new GraphCartridge();
         /// <summary>How the modding window shows each slot's part when it is selected.</summary>
         public List<GraphInspectPose> inspectPoses = new List<GraphInspectPose>();
+        /// <summary>Cartridges the rifle can load, and the one it leaves the factory with.</summary>
+        public List<GraphAmmoOption> ammunition = new List<GraphAmmoOption>();
+        public ThingDef defaultAmmo;
+
+        public GraphAmmoOption AmmoOption(ThingDef ammo)
+        {
+            foreach (GraphAmmoOption option in ammunition)
+                if (option.ammo == ammo) return option;
+            return null;
+        }
 
         [Unsaved] private static Dictionary<ThingDef, GraphWeaponFrameDef> byWeapon;
 
@@ -252,6 +266,10 @@ namespace Helodrace.ModernWar.ModularGraph
             if (roundsPerMinute <= 0f) yield return "roundsPerMinute must be positive";
             foreach (GraphWeaponPartDef part in defaultParts)
                 if (part.family != family) yield return part.defName + " is not in family " + family;
+            if (ammunition.Count > 0 && AmmoOption(defaultAmmo) == null) yield return "defaultAmmo is not in the ammunition list";
+            foreach (GraphAmmoOption option in ammunition)
+                if (option.ammo == null || option.roundTexPath.NullOrEmpty() || GraphAmmo.ProjectileOf(option.ammo) == null)
+                    yield return "ammunition entry needs an ammo def with a projectile override and a roundTexPath";
             foreach (GraphInspectPose pose in inspectPoses)
             {
                 if (pose.slot.NullOrEmpty()) yield return "inspect pose without slot";

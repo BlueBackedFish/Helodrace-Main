@@ -15,6 +15,7 @@ namespace Helodrace.ModernWar.ModularGraph
     {
         private List<GraphWeaponPartDef> parts = new List<GraphWeaponPartDef>();
         private float gasSetting = 1f;
+        private ThingDef ammo;
         private GraphWeaponAssembly assembly;
         private GraphWeaponPerformance performance;
         private int lastShotTick = -100000;
@@ -59,6 +60,20 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         public GraphWeaponAssembly Assembly => assembly ??= GraphWeaponAssembly.Solve(parts);
+
+        /// <summary>Loaded ammunition: the chosen cartridge if the frame lists it, else the factory one.</summary>
+        public ThingDef Ammo => Frame?.AmmoOption(ammo) != null ? ammo : Frame?.defaultAmmo;
+
+        /// <summary>Loads another listed cartridge; the report and flash follow it.</summary>
+        public void SetAmmo(ThingDef next)
+        {
+            if (Frame?.AmmoOption(next) == null) return;
+            ammo = next;
+            gunshot = null;
+        }
+
+        /// <summary>Bullet fired by the loaded ammunition, replacing the weapon's default projectile.</summary>
+        public ThingDef ProjectileOverride => GraphAmmo.ProjectileOf(Ammo);
 
         public GraphWeaponPerformance Performance
             => performance ??= Frame == null ? null : GraphWeaponPerformance.Evaluate(Frame, Assembly, gasSetting);
@@ -129,12 +144,14 @@ namespace Helodrace.ModernWar.ModularGraph
             base.PostExposeData();
             Scribe_Collections.Look(ref parts, "graphParts", LookMode.Def);
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
+            Scribe_Defs.Look(ref ammo, "graphAmmo");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 parts ??= new List<GraphWeaponPartDef>();
                 parts.RemoveAll(part => part == null);
                 assembly = null;
                 performance = null;
+                gunshot = null;
             }
         }
 
