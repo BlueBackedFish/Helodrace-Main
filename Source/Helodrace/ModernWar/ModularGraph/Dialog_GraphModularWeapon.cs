@@ -155,6 +155,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Rect body = new Rect(inRect.x, inRect.y + HeaderHeight, inRect.width, footer.y - inRect.y - HeaderHeight - 6f);
             DrawBody(body, now);
             DrawFooter(footer);
+            TakeCatalogHover();
         }
 
         // ---------------------------------------------------------------- changes

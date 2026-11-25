@@ -21,6 +21,11 @@
   <HDG_Panel_Catalog>카탈로그</HDG_Panel_Catalog>
   <HDG_Catalog_Title>카탈로그: {0}</HDG_Catalog_Title>
   <HDG_Catalog_None>파츠 트리에서 슬롯을 고르십시오.</HDG_Catalog_None>
+  <HDG_Panel_DragHint>이 제목을 창의 왼쪽·오른쪽·아래쪽으로 끌어 패널을 그곳에 붙입니다. 같은 곳에 붙은 패널은 탭이 됩니다.</HDG_Panel_DragHint>
+  <HDG_Panel_Fold>제목 표시줄만 남기고 접기</HDG_Panel_Fold>
+  <HDG_Panel_Unfold>펼치기</HDG_Panel_Unfold>
+  <HDG_Button_ResetLayout>레이아웃 초기화</HDG_Button_ResetLayout>
+  <HDG_Button_ResetLayout_Desc>파츠 트리, 조립 상태, 카탈로그를 처음 위치와 크기로 되돌립니다. 레이아웃은 이 창의 모든 총이 함께 씁니다.</HDG_Button_ResetLayout_Desc>
   <HDG_Slot_lower_receiver>하부 총몸</HDG_Slot_lower_receiver>
   <HDG_Slot_trigger_group>방아쇠 뭉치</HDG_Slot_trigger_group>
   <HDG_Slot_pistol_grip>권총손잡이</HDG_Slot_pistol_grip>

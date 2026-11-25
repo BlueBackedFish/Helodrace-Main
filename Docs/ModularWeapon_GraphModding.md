@@ -31,7 +31,7 @@
 - `GraphWeaponPartDef`: `slot`(슬롯당 1개), `layers`(텍스처·위치·순서·`motion`·`pivot`), `sockets`(자식에게 주는 연결점: `type`, `point`, `capacity`), `parents`(필요한 연결).
 - `GraphPartLink`: `type`이 맞는 소켓이 있어야 한다. `looseTypes`는 끼울 수는 있지만 설계와 다른 소켓이며 `loosePenalty`만큼 신뢰성이 준다. `positions=true`인 연결 하나가 위치를 정한다: `이동량 = 부모 소켓의 현재 위치 - anchor`. 나머지 연결은 구조적 지지만 한다.
 - `GraphWeaponAssembly.Solve`: 부모가 없는 파츠부터, 모든 연결이 이미 지지된 파츠의 빈 소켓을 찾을 때까지 반복한다. 한쪽 부모만 있는 파츠, 소켓이 찬 파츠, 순환은 지지되지 않는다.
-- 교체(`Install`)는 같은 슬롯 파츠를 빼고 새 파츠를 같은 순서에 넣은 뒤 다시 푼다. 새 파츠가 필요한 소켓을 다른 슬롯 파츠가 차지하고 있으면 그 파츠를 밀어내고 다시 푼다(예: 홀로그램 조준경 → 앞뒤 레일을 함께 쓰는 운반 손잡이가 빠짐). 부모를 잃은 파츠는 함께 빠진다(예: 버퍼 튜브 제거 → 개머리판과 노리쇠 운반체 뭉치가 빠짐). 창은 후보마다 장착 가능/헐거움/함께 빠지는 파츠 수/필요한 연결을 미리 보여 준다.
+- 교체(`Install`)는 같은 슬롯 파츠를 빼고 새 파츠를 같은 순서에 넣은 뒤 다시 푼다. 새 파츠가 필요한 소켓을 다른 슬롯 파츠가 차지하고 있으면 그 파츠를 밀어내고 다시 푼다(예: 홀로그램 조준경 → 앞뒤 레일을 함께 쓰는 운반 손잡이가 빠짐). 부모를 잃은 파츠는 함께 빠진다(예: 버퍼 튜브 제거 → 개머리판과 노리쇠 운반체 뭉치가 빠짐). 창의 카탈로그 타일은 파츠마다 장착됨/장착 가능/헐거움/N개 빠짐/거치대 없음 중 하나를 보여 주고, 거치대 없음은 툴팁에 필요한 연결을 적는다.
 - 위치 이동 예: 20인치 총열은 가스 블록 소켓이 +327px, 총구 소켓이 +349px 앞에 있어 같은 가늠쇠 가스 블록과 A2 소염기를 앞으로 옮긴다.
 
 | 소켓 쌍 | 의미 |
@@ -47,6 +47,25 @@
 | `ar15_suppressor_mount` | A2 소염기의 소음기 결합부. 소음기가 붙으면 총구 위치·총성·화염은 가장 앞에 있는 총구 파츠(`GraphWeaponAssembly.MuzzleNode`)를 따른다. |
 
 움직이는 레이어(`motion`): `BoltCarrier`(노리쇠·버퍼, 운반체와 함께 후퇴), `Spring`(뒤 끝 고정, 앞 끝이 운반체를 따라가며 길이 방향으로 압축), `ChargingHandle`(손으로 장전할 때만 후퇴, 격발 때는 제자리), `Trigger`, `Hammer`. 상부 총몸 뒤쪽 어두운 면(`upper back`)은 노리쇠 아래에 깔려 있어 운반체가 후퇴하면 배출구 안으로 드러난다.
+
+## 모딩 창 배치와 도킹
+
+창 크기는 1420×860이며 옛 트리 모딩 창(`Dialog_ModularWeapon*`)과 같은 배치를 기본으로 한다.
+
+- 머리줄: 왼쪽에 제목, 오른쪽에 `레이아웃 초기화`·`기본 파츠`·`되돌리기`와 닫기(X). 되돌리기는 파츠·가스 조절·탄종 변경을 한 단계씩(최대 50) 되돌린다. 빠진 파츠는 다시 미끄러져 들어오고, 탄종은 손으로 바꾸는 동작을 다시 재생한다(분해 자세가 있으면 조립된 뒤). 가스 슬라이더는 한 번 끄는 동안을 한 단계로 친다.
+- 파츠 트리(기본 왼쪽): 총기 Def의 `slotGroups`(하부/상부/총열·총구/레일/탄종)를 접히는 머리줄로 묶고, 목록에 없는 슬롯은 `other` 묶음 끝에 붙인다. 탄종 줄은 슬롯 이름 `ammunition`(`Dialog_GraphModularWeapon.AmmoSlot`)으로 같은 목록에 들어간다. 검색 상자는 슬롯 이름과 장착 파츠·탄 이름으로 거른다. 비어 있는 필수 슬롯은 빨갛게, 접힌 묶음 머리줄에는 빠진 필수 슬롯 수를 표시하고, 부모가 둘 이상인 파츠에는 `부모 N개` 표시를 붙인다.
+- 미리보기(가운데, 숨길 수 없음): 격발·장전 손잡이·재장전·느리게 보기·파츠 연결 표시와 `시점 초기화`. 휠로 마우스 위치를 기준으로 확대(0.5~6배)하고, 아무 버튼으로나 끌어 옮긴다. 파츠를 누르면 그 슬롯이 선택된다. 시점 초기화는 자동 맞춤으로 부드럽게 돌아간다. 아래 상태줄은 그대로다.
+- 조립 상태(기본 오른쪽): 질량·탄창·사격 방식, 가스 조절과 가스 균형 막대, 연사속도·총구 화염·연기, 신뢰성 막대(작동 불량 간격을 1~1000발 로그 눈금으로)와 접히는 신뢰성 요인 목록. 카탈로그 타일 위에 마우스를 올리면 `Install`/`Remove`와 `GraphWeaponPerformance.Evaluate`, `GraphMuzzleSettings.From(frame, assembly, gas, ammo)`로 구한 장착 후 값과의 차이를 질량·연사속도·화염·연기·작동 성공률 옆에 표시하고, 가스·신뢰성 막대에는 바뀔 위치를 하늘색 표시로 겹친다.
+- 카탈로그(기본 아래 전체 폭): 선택 슬롯의 이미지 타일. 첫 타일은 현재 파츠를 떼며 함께 빠지는 파츠 수를 보여 준다(빈 슬롯이면 비활성). 파츠 타일은 모든 레이어를 캔버스 위치대로 합성해 타일에 맞춰 그린다. 탄종 슬롯은 탄 이미지 타일이다. 타일 위에 올리면 기존처럼 그 파츠를 총 위에 반투명으로 그리고 밀려날 파츠를 흐리게 하며, 제거 타일은 빠질 파츠를 흐리게 한다. 마우스 위치는 다시 그릴 때 기록해 다음 프레임에 쓰므로 카탈로그가 미리보기보다 늦게 그려지거나 접혀 있어도 흔적이 남지 않는다.
+- 아래쪽 줄: 사용법 안내와 닫기 버튼.
+
+도킹(`Dialog_GraphModularWeapon.Docking.cs`, `GraphModdingLayout.cs`):
+
+- 영역은 왼쪽·오른쪽·아래(전체 폭)와 가운데 미리보기다. 떠 있는 별도 창은 없다.
+- 패널 제목(탭)을 6px 넘게 끌면 끌기가 시작되고, 놓을 수 있는 영역을 노란 테두리로, 마우스 아래 영역을 채워서 표시한다. 비어 있는 영역은 창 가장자리 띠(옆 110px, 아래 90px)로 받는다. 놓으면 그 영역의 마지막 탭이 되어 보이고, 같은 영역의 패널은 탭으로 바꿔 본다. 빈 영역은 자리를 차지하지 않아 미리보기가 넓어진다.
+- 영역 사이 분할선(8px)을 끌어 크기를 바꾼다. 옆 영역은 최소 200px, 아래는 110px이고, 미리보기는 최소 380×260px을 남긴다.
+- 제목줄 오른쪽 `-`로 영역을 접는다. 아래 영역은 제목줄만, 옆 영역은 제목을 세로로 쓴 28px 띠만 남고, 띠를 누르면 펼쳐진다.
+- 배치(영역별 패널 순서·보이는 탭·크기·접힘)는 Helodrace 모드 설정(`RaidSettings.graphModdingLayout`)에 저장되어 모든 그래프 총기 창이 함께 쓴다. 끌어 놓기·탭 전환·접기·분할선 놓기·초기화 때마다 `ModSettings.Write()`로 바로 쓴다. 읽을 때 빠지거나 겹친 패널은 기본 자리로 고친다. `레이아웃 초기화`는 위의 고정 배치(왼쪽 300, 오른쪽 290, 아래 196px)로 되돌린다.
 
 ## 맵 렌더링
 
@@ -132,7 +151,10 @@
 | `GraphWeaponAssembly.cs` | 그래프 해석, 교체·제거와 연쇄 제거 |
 | `GraphWeaponPerformance.cs` | 가스·신뢰성 계산 |
 | `GraphWeaponAnimator.cs` | 실시간 격발·장전·탄피·화염 상태 |
-| `Dialog_GraphModularWeapon.cs` | 모딩 창, 외곽선 그리기, 장착 애니메이션 |
+| `Dialog_GraphModularWeapon.cs` | 모딩 창의 미리보기, 외곽선 그리기, 장착·분해 자세·탄종 교체 애니메이션, 되돌리기, 확대·이동 |
+| `Dialog_GraphModularWeapon.Panels.cs` | 머리줄·아래쪽 줄, 파츠 트리, 카탈로그 타일, 조립 상태와 마우스 올림 비교 |
+| `Dialog_GraphModularWeapon.Docking.cs` | 도킹 영역·탭·분할선·접기·끌어 놓기 |
+| `GraphModdingLayout.cs` | 공유 도킹 배치와 저장 |
 | `CompGraphModularWeapon.cs` | 총기별 파츠 목록·가스 조절 저장, 명령 버튼, 발사 자세 |
 | `GraphWeaponWorldRenderer.cs` | 바닥·장착 렌더링, 장착 그리기 패치 |
 | `GraphWeaponOutline.cs` | 파츠 조합별 외곽선 실루엣 생성·캐시 |
@@ -155,4 +177,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/ModularGraph/St
 powershell -NoProfile -ExecutionPolicy Bypass -File Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot .codex-staging/modulargraph-<날짜> -TimeoutSeconds 300
 ```
 
-결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 총성 WAV(`gunshot-*.wav`: 현재 총기와 단총신·제퇴기·소음기·컨버전 등 10종)와 스펙트로그램(`gunshot-spectrograms.png`), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 15장(`window-factory`, `window-firing`, `window-mk18`, `window-mk18-firing`, `window-inspect-muzzle`, `window-inspect-buffer`, `window-inspect-bolt`, `window-inspect-candidate`, `window-inspect-trigger`, `window-swapped`, `window-ammo`, `window-ammo-pull`, `window-ammo-ejected`, `window-ammo-magazine`, `window-ammo-feed`)이다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.
+결과는 `<RuntimeRoot>/Evidence/checks.txt`, 생성 프레임 검수표(`muzzle-frames.png`: 설정 6종의 화염 6프레임과 연기 프레임), 총성 WAV(`gunshot-*.wav`: 현재 총기와 단총신·제퇴기·소음기·컨버전 등 10종)와 스펙트로그램(`gunshot-spectrograms.png`), 맵 스크린샷 4장(`map-ground-and-held`, `map-held-closeup`, `map-firing-flash`, `map-firing-smoke`)과 창 스크린샷 26장이다.
+
+- 동작: `window-factory`, `window-firing`, `window-mk18`, `window-mk18-firing`, `window-inspect-muzzle`, `window-inspect-buffer`, `window-inspect-bolt`, `window-inspect-candidate`, `window-inspect-trigger`, `window-swapped`, `window-ammo`, `window-ammo-pull`, `window-ammo-ejected`, `window-ammo-magazine`, `window-ammo-feed`
+- 배치: `window-catalog-ammo`(탄종 타일), `window-catalog-hover`(20인치 총열 타일 위: 반투명 총열과 값 차이), `window-catalog-remove`(버퍼 튜브 제거 타일 위), `window-removed`(제거 직후), `window-zoomed`(확대·이동)
+- 도킹: `window-dock-drag`(파츠 트리를 오른쪽으로 끄는 중), `window-dock-tabs`(오른쪽 탭 두 개), `window-dock-moved`(카탈로그를 왼쪽으로, 너비 420px), `window-dock-folded`(오른쪽 접힘), `window-dock-reopened`(저장된 배치로 다시 연 창), `window-dock-reset`(레이아웃 초기화)
+
+창 검사는 실제 상태(자세 진행도, 표시된 값 차이, 놓을 영역, 영역 크기)를 기다리며, 스크린샷은 한두 프레임 늦게 찍히므로 찍은 뒤 약 20프레임 기다렸다가 상태를 바꾼다. 게임 카메라는 최대 확대에서 총기가 약 50px로 보인다.

@@ -708,6 +708,99 @@ public sealed partial class Checks : GameComponent
         dialog.Close();
         catalogRifle.Destroy();
         yield return 2;
+        // Docking: panels move between zones by their title, share a zone as tabs, resize and fold,
+        // and the layout is saved in the mod settings for every graph rifle.
+        Thing dockRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center + IntVec3.North, map);
+        var dockComp = dockRifle.TryGetComp<CompGraphModularWeapon>();
+        dialog = new Dialog_GraphModularWeapon(dockComp);
+        Find.WindowStack.Add(dialog);
+        yield return 10;
+        GraphModdingLayout layout = dialog.Layout;
+        Check(layout.IsDefault && layout.ZoneOf(GraphPanel.Tree) == GraphDockZone.Left && layout.ZoneOf(GraphPanel.Stats) == GraphDockZone.Right
+              && layout.ZoneOf(GraphPanel.Catalog) == GraphDockZone.Bottom
+              && Math.Abs(dialog.ZoneRect(GraphDockZone.Left).width - GraphModdingLayout.DefaultLeft) < 0.5f
+              && Math.Abs(dialog.ZoneRect(GraphDockZone.Bottom).height - GraphModdingLayout.DefaultBottom) < 0.5f,
+            $"The window opens in the fixed layout (left {dialog.ZoneRect(GraphDockZone.Left).width:0}, right {dialog.ZoneRect(GraphDockZone.Right).width:0}, bottom {dialog.ZoneRect(GraphDockZone.Bottom).height:0} px)");
+        float centreWidth = dialog.CentreRect.width;
+        dialog.SimulateDrag(GraphPanel.Tree, dialog.DropPoint(GraphDockZone.Right));
+        for (int i = 0; i < 3000 && dialog.DropTarget != GraphDockZone.Right; i++) yield return 1;
+        yield return 4;
+        Shot("window-dock-drag.png");
+        yield return 20;
+        Check(dialog.DropTarget == GraphDockZone.Right, "Dragging the parts tree's title over the stats highlights the right zone");
+        dialog.EndSimulatedDrag();
+        yield return 4;
+        Check(layout.Panels(GraphDockZone.Right).SequenceEqual(new[] { GraphPanel.Stats, GraphPanel.Tree }) && layout.Active(GraphDockZone.Right) == GraphPanel.Tree
+              && layout.Panels(GraphDockZone.Left).Count == 0 && dialog.ZoneRect(GraphDockZone.Left).width == 0f && dialog.CentreRect.width > centreWidth + 250f,
+            $"Dropped on the stats, the parts tree becomes a second tab there and the preview takes the empty left side ({centreWidth:0} -> {dialog.CentreRect.width:0} px)");
+        yield return 16;
+        Shot("window-dock-tabs.png");
+        yield return 20;
+        dialog.SetActiveTab(GraphDockZone.Right, 0);
+        Check(layout.Active(GraphDockZone.Right) == GraphPanel.Stats, "Pressing the first tab shows the stats again");
+
+        dialog.SimulateDrag(GraphPanel.Catalog, dialog.DropPoint(GraphDockZone.Left));
+        for (int i = 0; i < 3000 && dialog.DropTarget != GraphDockZone.Left; i++) yield return 1;
+        dialog.EndSimulatedDrag();
+        yield return 4;
+        Check(layout.ZoneOf(GraphPanel.Catalog) == GraphDockZone.Left && layout.Panels(GraphDockZone.Bottom).Count == 0
+              && dialog.ZoneRect(GraphDockZone.Bottom).height == 0f && dialog.ZoneRect(GraphDockZone.Left).width > 0f,
+            "The catalog dragged to the empty left edge docks there and the preview takes the bottom");
+        dialog.ResizeZone(GraphDockZone.Left, 20f);
+        yield return 2;
+        float narrow = dialog.ZoneRect(GraphDockZone.Left).width;
+        dialog.ResizeZone(GraphDockZone.Left, 5000f);
+        yield return 2;
+        float wide = dialog.ZoneRect(GraphDockZone.Left).width;
+        Check(Math.Abs(narrow - GraphModdingLayout.MinSide) < 0.5f && dialog.CentreRect.width >= 379.5f && wide > 500f,
+            $"The splitter keeps the left zone between its minimum and the preview's ({narrow:0} to {wide:0} px, preview {dialog.CentreRect.width:0} px)");
+        dialog.ResizeZone(GraphDockZone.Left, 420f);
+        dialog.SelectSlot("stock");
+        dialog.PreviewCandidate(Part("HDG_AR15_Stock_B5"));
+        for (int i = 0; i < 3000 && dialog.ShownDeltas.Count < 5; i++) yield return 1;
+        yield return 4;
+        Shot("window-dock-moved.png");
+        yield return 20;
+        Check(dialog.ShownCandidate == Part("HDG_AR15_Stock_B5") && dialog.ShownDeltas.Count == 5 && dialog.CatalogTiles.Any(t => t.part == Part("HDG_AR15_Stock_B5")),
+            "With the catalog docked on the left the tiles, see-through hover and stat changes still work");
+        dialog.PreviewCandidate(null);
+        dialog.SetFolded(GraphDockZone.Right, true);
+        yield return 4;
+        Check(Math.Abs(dialog.ZoneRect(GraphDockZone.Right).width - 28f) < 0.5f, "The right zone folds down to its title strip");
+        yield return 12;
+        Shot("window-dock-folded.png");
+        yield return 20;
+        dialog.SetFolded(GraphDockZone.Right, false);
+
+        // Saved: the settings file on disk has the layout, and a new window opens in it.
+        var reread = LoadedModManager.ReadModSettings<RaidSettings>(HelodraceBase.Instance.Content.FolderName, nameof(HelodraceBase));
+        Check(reread.graphModdingLayout.Equivalent(layout) && reread.graphModdingLayout.ZoneOf(GraphPanel.Catalog) == GraphDockZone.Left
+              && Math.Abs(reread.graphModdingLayout.Size(GraphDockZone.Left) - 420f) < 0.5f,
+            "The layout is written to the mod settings and reads back the same");
+        dialog.Close();
+        yield return 2;
+        dialog = new Dialog_GraphModularWeapon(dockComp);
+        Find.WindowStack.Add(dialog);
+        yield return 10;
+        Check(dialog.Layout.ZoneOf(GraphPanel.Tree) == GraphDockZone.Right && dialog.Layout.ZoneOf(GraphPanel.Catalog) == GraphDockZone.Left
+              && Math.Abs(dialog.ZoneRect(GraphDockZone.Left).width - 420f) < 0.5f,
+            "A newly opened window uses the saved layout");
+        yield return 10;
+        Shot("window-dock-reopened.png");
+        yield return 20;
+        dialog.ResetLayout();
+        yield return 4;
+        reread = LoadedModManager.ReadModSettings<RaidSettings>(HelodraceBase.Instance.Content.FolderName, nameof(HelodraceBase));
+        Check(dialog.Layout.IsDefault && reread.graphModdingLayout.IsDefault
+              && Math.Abs(dialog.ZoneRect(GraphDockZone.Left).width - GraphModdingLayout.DefaultLeft) < 0.5f
+              && dialog.Layout.ZoneOf(GraphPanel.Catalog) == GraphDockZone.Bottom,
+            "Reset layout restores and saves the fixed layout");
+        yield return 12;
+        Shot("window-dock-reset.png");
+        yield return 20;
+        dialog.Close();
+        dockRifle.Destroy();
+        yield return 2;
         next = GraphWeaponAssembly.Install(shownComp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasTube_Rifle"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_A2"), out _, out _);

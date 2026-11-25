@@ -21,6 +21,11 @@
   <HDG_Panel_Catalog>Catalog</HDG_Panel_Catalog>
   <HDG_Catalog_Title>Catalog: {0}</HDG_Catalog_Title>
   <HDG_Catalog_None>Select a slot in the parts tree.</HDG_Catalog_None>
+  <HDG_Panel_DragHint>Drag this title onto the left, right or bottom of the window to dock the panel there. Panels in the same place become tabs.</HDG_Panel_DragHint>
+  <HDG_Panel_Fold>Fold down to the title bar</HDG_Panel_Fold>
+  <HDG_Panel_Unfold>Unfold</HDG_Panel_Unfold>
+  <HDG_Button_ResetLayout>Reset layout</HDG_Button_ResetLayout>
+  <HDG_Button_ResetLayout_Desc>Put the parts tree, stats and catalog back where they started, at their first sizes. The layout is shared by every rifle in this window.</HDG_Button_ResetLayout_Desc>
   <HDG_Slot_lower_receiver>Lower receiver</HDG_Slot_lower_receiver>
   <HDG_Slot_trigger_group>Trigger group</HDG_Slot_trigger_group>
   <HDG_Slot_pistol_grip>Pistol grip</HDG_Slot_pistol_grip>

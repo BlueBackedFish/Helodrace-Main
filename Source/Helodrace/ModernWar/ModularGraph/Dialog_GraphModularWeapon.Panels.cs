@@ -70,9 +70,20 @@ namespace Helodrace.ModernWar.ModularGraph
         private Vector2 treeScroll, catalogScroll, statsScroll;
         private float statsHeight = 600f;
         private bool factorsOpen;
-        // Catalog hover, set while the tiles repaint and read on the next frame.
-        private GraphWeaponPartDef removeCandidate, forcedRemove;
-        private ThingDef ammoCandidate, forcedAmmo;
+        // Catalog hover, set while the tiles repaint and read on the next frame (the catalog may be
+        // drawn after the preview, or not at all when its zone is folded or another tab is shown).
+        private GraphWeaponPartDef removeCandidate, forcedRemove, nextCandidate, nextRemove;
+        private ThingDef ammoCandidate, forcedAmmo, nextAmmo;
+
+        private void TakeCatalogHover()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            candidate = nextCandidate;
+            removeCandidate = nextRemove;
+            ammoCandidate = nextAmmo;
+            nextCandidate = nextRemove = null;
+            nextAmmo = null;
+        }
         private List<GraphCatalogTile> tiles;
         private string tilesSlot;
         private object tilesParts;
@@ -173,18 +184,6 @@ namespace Helodrace.ModernWar.ModularGraph
             Text.Font = GameFont.Small;
             if (Widgets.ButtonText(new Rect(rect.xMax - 120f, rect.y + 4f, 120f, rect.height - 4f).ToGame(), "CloseButton".Translate()))
                 Close();
-        }
-
-        /// <summary>Background, border and title bar of a panel; returns the area under the title.</summary>
-        private static Rect PanelFrame(Rect rect, string title)
-        {
-            Widgets.DrawBoxSolidWithOutline(rect.ToGame(), Background.ToGame(), PanelBorder.ToGame(), 1);
-            Rect bar = new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, PanelTitleHeight - 1f);
-            Widgets.DrawBoxSolid(bar.ToGame(), TitleBackground.ToGame());
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(bar.x + 8f, bar.y, bar.width - 16f, bar.height).ToGame(), title);
-            Text.Anchor = TextAnchor.UpperLeft;
-            return new Rect(rect.x, rect.y + PanelTitleHeight, rect.width, rect.height - PanelTitleHeight);
         }
 
         private string PanelTitle(GraphPanel panel)
@@ -408,12 +407,6 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void DrawCatalog(Rect rect)
         {
-            if (Event.current.type == EventType.Repaint)
-            {
-                candidate = null;
-                removeCandidate = null;
-                ammoCandidate = null;
-            }
             if (selectedSlot == null)
             {
                 GUI.color = MutedText.ToGame();
@@ -486,9 +479,9 @@ namespace Helodrace.ModernWar.ModularGraph
             TooltipHandler.TipRegion(tile.ToGame(), TileTooltip(entry));
             if (hovered && Event.current.type == EventType.Repaint)
             {
-                if (entry.part != null && entry.next != null) candidate = entry.part;
-                else if (entry.status == GraphTileStatus.Remove) removeCandidate = entry.removes;
-                else if (entry.ammo != null && entry.status != GraphTileStatus.AmmoLoaded) ammoCandidate = entry.ammo;
+                if (entry.part != null && entry.next != null) nextCandidate = entry.part;
+                else if (entry.status == GraphTileStatus.Remove) nextRemove = entry.removes;
+                else if (entry.ammo != null && entry.status != GraphTileStatus.AmmoLoaded) nextAmmo = entry.ammo;
             }
             if (entry.Usable && Widgets.ButtonInvisible(tile.ToGame())) ClickTile(entry);
         }

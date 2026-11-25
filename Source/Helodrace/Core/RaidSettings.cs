@@ -15,6 +15,8 @@ namespace Helodrace
         public bool ballisticSpallDebug;
         public float ballisticDebugSeconds = 6f;
         public string lastSeenUpdateNotice;
+        /// <summary>Docking layout of the graph modding window, shared by every graph rifle.</summary>
+        public ModernWar.ModularGraph.GraphModdingLayout graphModdingLayout = new ModernWar.ModularGraph.GraphModdingLayout();
         public static bool BodyVariants => HelodraceBase.Instance?.RaidOptions?.bodyVariants ?? false;
         public static bool LimitToOnePlatoon => HelodraceBase.Instance?.RaidOptions?.limitToOnePlatoon ?? true;
         /// <summary>Lobos Arsenal vehicles depend on the unified ballistic pipeline, so it cannot be turned off there.</summary>
@@ -35,6 +37,8 @@ namespace Helodrace
             Scribe_Values.Look(ref ballisticSpallDebug, "ballisticSpallDebug", false);
             Scribe_Values.Look(ref ballisticDebugSeconds, "ballisticDebugSeconds", 6f);
             Scribe_Values.Look(ref lastSeenUpdateNotice, "lastSeenUpdateNotice");
+            Scribe_Deep.Look(ref graphModdingLayout, "graphModdingLayout");
+            graphModdingLayout ??= new ModernWar.ModularGraph.GraphModdingLayout();
         }
     }
 }
