@@ -47,8 +47,8 @@ namespace Helodrace
 
         /// <summary>One knot in cells per tick: the C-17 resupply flight's 24 cells per second is 150 kn.</summary>
         public const float Knot = 24f / 60f / 150f;
-        /// <summary>Cruise 33 kn (61 km/h), the published SnowGoose speed.</summary>
-        public const float CruiseSpeed = 33f * Knot;
+        /// <summary>Cruise on a map: 1.2 times the first version's 0.15 cells per tick (10.8 cells per second, user 2026-11-25).</summary>
+        public const float CruiseSpeed = 0.18f;
         /// <summary>Lift-off at 20 kn on a pre-rotated rotor, touchdown at 18 kn.</summary>
         public const float LiftoffSpeed = 20f * Knot;
         public const float TouchdownSpeed = 18f * Knot;
@@ -58,7 +58,9 @@ namespace Helodrace
         public const float RolloutCells = 3f;
         /// <summary>Final approach glide from cruise height, cells (about 8 deg).</summary>
         public const float ApproachCells = 30f;
-        public const float AirAcceleration = 0.0002f;
+        public const float AirAcceleration = 0.0004f;
+        /// <summary>Slowing down on the final approach, cells per tick per tick.</summary>
+        public const float ApproachDeceleration = 0.0008f;
         public const float TurnDegreesPerTick = 1.2f;
         public const int ClimbTicks = 300;
         public const int PrerotateTicks = 240;
@@ -66,8 +68,8 @@ namespace Helodrace
         /// <summary>Rotor turn rate from the engine's pre-rotator and at cruise (autorotation grows with airspeed), degrees per tick.</summary>
         public const float PrerotateRotorSpeed = 20f;
         public const float CruiseRotorSpeed = 34f;
-        /// <summary>World flight time per tile, ticks: 1.2 times the first version's speed (1100 / 1.2; 0.37 in-game hours).</summary>
-        public const int TicksPerTile = 917;
+        /// <summary>World flight time per tile, ticks (0.18 in-game hours).</summary>
+        public const int TicksPerTile = 450;
         /// <summary>Kerosene per world tile flown.</summary>
         public const float FuelPerTile = 0.8f;
         /// <summary>Kerosene for one take-off and landing.</summary>
@@ -685,7 +687,7 @@ namespace Helodrace
             float share = Math.Clamp((distance - SnowGoose.RolloutCells) / (SnowGoose.ApproachCells - SnowGoose.RolloutCells), 0f, 1f);
             altitude = MathF.Min(altitude, share);
             float wanted = SnowGoose.TouchdownSpeed + (SnowGoose.CruiseSpeed - SnowGoose.TouchdownSpeed) * share;
-            speed += Math.Clamp(wanted - speed, -SnowGoose.AirAcceleration, SnowGoose.AirAcceleration);
+            speed += Math.Clamp(wanted - speed, -SnowGoose.ApproachDeceleration, SnowGoose.AirAcceleration);
             Move();
             if (altitude <= 0f)
             {
