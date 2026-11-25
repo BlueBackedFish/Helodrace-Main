@@ -26,12 +26,22 @@ namespace Helodrace
         public const string BuildingDefName = "HD_CQ10BSnowGoose";
         public const string FlyingDefName = "HD_CQ10B_Flying";
         public const string TransitDefName = "HD_CQ10BTransit";
-        public const string BodyTexPath = "Weapons/ModernWar/Drones/HD_CQ10B";
-        public const string RotorTexPath = "Weapons/ModernWar/Drones/HD_CQ10B_Rotor";
-        public const string ShadowTexPath = "Weapons/ModernWar/Drones/HD_CQ10B_Shadow";
+        public const string TexRoot = "Weapons/ModernWar/Drones/CQ10B/";
+        public const string ShadowTexPath = TexRoot + "HD_CQ10B_Shadow";
+        public const string RotorShadowTexPath = TexRoot + "HD_CQ10B_RotorShadow";
 
-        /// <summary>Texture size: canvas of 6 cells centred on the rotor hub (ArtSource/CQ10BSnowGoose/game_sprites.json).</summary>
-        public const float DrawCells = 6f;
+        /// <summary>
+        /// Direction sprites (ArtSource/CQ10BSnowGoose/render_directions.py): 54 deg elevation views east / north / south
+        /// (west is east mirrored), a 6.5-cell canvas centred on the model point 2 m above the ground under the rotor hub.
+        /// </summary>
+        public const float DrawCells = 6.5f;
+        /// <summary>The canvas centre sits this far north of the ground point under the hub: 2 m x cos 54 deg / 1.3545 m.</summary>
+        public const float AnchorLiftCells = 0.868f;
+        /// <summary>Straight-down shadow textures: 6 cells centred on the hub (game_sprites.json), squashed north-south by sin 54 deg.</summary>
+        public const float ShadowCells = 6f;
+        public const float GroundDepthScale = 0.809f;
+        public const int RotorFlyFrames = 4;
+        public const float RotorFrameDegrees = 30f;
         /// <summary>Cruise speed, cells per tick (9 cells per second; the real aircraft cruises at about 60 km/h).</summary>
         public const float CruiseSpeed = 0.15f;
         public const float Acceleration = 0.002f;
@@ -47,9 +57,8 @@ namespace Helodrace
         public const float FuelPerTile = 0.8f;
         /// <summary>Chemfuel for one take-off and landing.</summary>
         public const float FuelPerSortie = 1f;
-        /// <summary>Draw lift and shadow offset south at full height, cells.</summary>
-        public const float LiftCells = 1.6f;
-        public const float ShadowOffsetCells = 2.2f;
+        /// <summary>Draw lift at cruise height, cells (about 5.6 m seen at 54 deg).</summary>
+        public const float LiftCells = 2.4f;
         /// <summary>Rotor turn rate when flying, degrees per tick.</summary>
         public const float FlightRotorSpeed = 34f;
 
@@ -72,47 +81,53 @@ namespace Helodrace
             return material;
         }
 
+        /// <summary>East / north / south sprite for a heading (0 north, clockwise); west is the east sprite mirrored.</summary>
+        public static string DirectionOf(float heading, out bool flip)
+        {
+            float h = DroneFlightModel.NormalizeHeading(heading);
+            flip = h >= 225f && h < 315f;
+            return h >= 315f || h < 45f ? "north" : h < 135f ? "east" : h < 225f ? "south" : "east";
+        }
+
         /// <summary>
-        /// Draws the aircraft at map point <paramref name="ground"/> (x east, z north) with its hub over it.
-        /// <paramref name="altitude"/> 0 on the ground to 1 at cruise; the sprite lifts north and the shadow drops south.
-        /// A fast rotor is drawn as three faint, slightly staggered copies so it reads as a spinning disc.
+        /// Draws the aircraft over map point <paramref name="ground"/> (x east, z north), the ground under its rotor hub.
+        /// <paramref name="altitude"/> 0 on the ground to 1 at cruise lifts the sprite north; the straight-down shadow
+        /// stays on the ground, turned with the heading. A turning rotor cycles the four motion-blurred frames, one per
+        /// 30 deg of rotor angle.
         /// </summary>
         public static void Draw(Vector2 ground, float heading, float altitude, float rotorAngle, float rotorSpeed, bool shadow, float bodyY)
         {
-            Quaternion bodyRotation = Quaternion.AngleAxis(heading, Vector3.UnitY);
-            Vector3 scale = new Vector3(DrawCells, 1f, DrawCells);
             if (shadow)
             {
-                Vector3 shadowAt = new Vector3(ground.X, AltitudeLayer.Shadows.AltitudeFor(), ground.Y - altitude * ShadowOffsetCells);
                 float alpha = 0.25f * (1f - altitude * 0.3f);
-                Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(shadowAt, bodyRotation, scale).ToGame(),
-                    MaterialFor(ShadowTexPath, new Color(1f, 1f, 1f, alpha)), 0);
-                DrawRotor(shadowAt + new Vector3(0f, 0.001f, 0f), rotorAngle, rotorSpeed, 0f, alpha * 0.8f);
+                Vector3 shadowAt = new Vector3(ground.X, AltitudeLayer.Shadows.AltitudeFor(), ground.Y);
+                DrawGround(shadowAt, heading, ShadowTexPath, alpha);
+                // The rotor turns counter-clockwise seen from above; map headings turn clockwise.
+                DrawGround(shadowAt + new Vector3(0f, 0.001f, 0f), heading - rotorAngle, RotorShadowTexPath, alpha * 0.8f);
             }
 
-            Vector3 body = new Vector3(ground.X, bodyY, ground.Y + altitude * LiftCells);
-            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(body, bodyRotation, scale).ToGame(),
-                MaterialFor(BodyTexPath, new Color(1f, 1f, 1f, 1f)), 0);
-            DrawRotor(body + new Vector3(0f, 0.04f, 0f), rotorAngle, rotorSpeed, 1f, 1f);
+            string direction = DirectionOf(heading, out bool flip);
+            UnityEngine.Mesh mesh = flip ? MeshPool.plane10Flip : MeshPool.plane10;
+            Vector3 body = new Vector3(ground.X, bodyY, ground.Y + AnchorLiftCells + altitude * LiftCells);
+            Vector3 scale = new Vector3(DrawCells, 1f, DrawCells);
+            Color white = new Color(1f, 1f, 1f, 1f);
+            Graphics.DrawMesh(mesh, SpatialMath.CreateTransform(body, Quaternion.Identity, scale).ToGame(),
+                MaterialFor(TexRoot + "HD_CQ10B_" + direction, white), 0);
+            string rotor = rotorSpeed < 0.5f
+                ? "HD_CQ10B_Rotor_"
+                : "HD_CQ10B_RotorFly" + ((int)(rotorAngle / RotorFrameDegrees) % RotorFlyFrames + 1) + "_";
+            Graphics.DrawMesh(mesh, SpatialMath.CreateTransform(body + new Vector3(0f, 0.04f, 0f), Quaternion.Identity, scale).ToGame(),
+                MaterialFor(TexRoot + rotor + direction, white), 0);
         }
 
-        private static void DrawRotor(Vector3 at, float angle, float speed, float shade, float alpha)
+        private static void DrawGround(Vector3 at, float angle, string texPath, float alpha)
         {
-            Vector3 scale = new Vector3(DrawCells, 1f, DrawCells);
-            if (speed < 12f)
-            {
-                Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(at, Quaternion.AngleAxis(angle, Vector3.UnitY), scale).ToGame(),
-                    MaterialFor(RotorTexPath, new Color(shade, shade, shade, alpha)), 0);
-                return;
-            }
-
-            Color faint = new Color(shade, shade, shade, alpha * 0.32f);
-            for (int i = 0; i < 3; i++)
-            {
-                Vector3 layer = at + new Vector3(0f, 0.002f * i, 0f);
-                Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(layer, Quaternion.AngleAxis(angle - i * 13f, Vector3.UnitY), scale).ToGame(),
-                    MaterialFor(RotorTexPath, faint), 0);
-            }
+            // Turned with the heading, then squashed north-south as the 54 deg camera sees the ground.
+            System.Numerics.Matrix4x4 transform = System.Numerics.Matrix4x4.CreateScale(ShadowCells, 1f, ShadowCells)
+                * System.Numerics.Matrix4x4.CreateFromQuaternion(Quaternion.AngleAxis(angle, Vector3.UnitY))
+                * System.Numerics.Matrix4x4.CreateScale(1f, 1f, GroundDepthScale)
+                * System.Numerics.Matrix4x4.CreateTranslation(at);
+            Graphics.DrawMesh(MeshPool.plane10, transform.ToGame(), MaterialFor(texPath, new Color(1f, 1f, 1f, alpha)), 0);
         }
 
         /// <summary>Why the aircraft cannot set down at <paramref name="cell"/>, or null.</summary>
@@ -159,7 +174,7 @@ namespace Helodrace
                 return false;
             }
 
-            foreach (IntVec3 c in GenAdj.OccupiedRect(cell, Rot4.North, parked.def.Size))
+            foreach (IntVec3 c in GenAdj.OccupiedRect(cell, parked.Rotation, parked.def.Size))
             {
                 if (!c.InBounds(map) || !c.Standable(map) || c.Roofed(map) || c.GetEdifice(map) != null)
                 {
@@ -183,9 +198,9 @@ namespace Helodrace
 
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
-            // Parked: the body sprite's centre is the rotor hub; the rotor stands still.
+            // Parked: the footprint centre is under the rotor hub; the rotor stands still.
             Vector3 at = drawLoc.ToNative();
-            SnowGoose.Draw(new Vector2(at.X, at.Z), 0f, 0f, 0f, 0f, false, AltitudeLayer.BuildingOnTop.AltitudeFor());
+            SnowGoose.Draw(new Vector2(at.X, at.Z), Rotation.AsAngle, 0f, 0f, 0f, false, AltitudeLayer.BuildingOnTop.AltitudeFor());
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -359,7 +374,7 @@ namespace Helodrace
             DeSpawn();
             flight.Aircraft.TryAdd(this);
             GenSpawn.Spawn(flight, pad, home);
-            flight.Launch(home, pad, new Vector2(hub.X, hub.Z), target == home ? null : target.Parent, cell);
+            flight.Launch(home, pad, new Vector2(hub.X, hub.Z), Rotation.AsAngle, target == home ? null : target.Parent, cell);
             Messages.Message("HD_CQ10B_Departed".Translate(target.Parent?.LabelCap ?? ""), flight, MessageTypeDefOf.NeutralEvent, false);
         }
 
@@ -427,7 +442,7 @@ namespace Helodrace
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, aircraft);
         }
 
-        public void Launch(Map home, IntVec3 padCell, Vector2 hub, MapParent away, IntVec3 cell)
+        public void Launch(Map home, IntVec3 padCell, Vector2 hub, float padHeading, MapParent away, IntVec3 cell)
         {
             homeMap = home;
             pad = padCell;
@@ -435,7 +450,7 @@ namespace Helodrace
             targetCell = cell;
             delivered = false;
             position = hub;
-            heading = 0f;
+            heading = padHeading;
             speed = 0f;
             altitude = 0f;
             SetPhase(SnowGoosePhase.SpinUp);
@@ -484,7 +499,7 @@ namespace Helodrace
         {
             if (delivered && Parked != null)
             {
-                Vector3 centre = GenThing.TrueCenter(cell, Rot4.North, Parked.def.Size, 0f).ToNative();
+                Vector3 centre = GenThing.TrueCenter(cell, Parked.Rotation, Parked.def.Size, 0f).ToNative();
                 return new Vector2(centre.X, centre.Z);
             }
 
@@ -660,10 +675,10 @@ namespace Helodrace
 
         private void TickDescend()
         {
-            // Over its pad it turns nose north as it settles, so the parked building lines up with the flight.
-            if (delivered && Map == homeMap)
+            // Over its pad it turns to the way it was parked, so the building lines up with the flight.
+            if (delivered && Map == homeMap && Parked != null)
             {
-                float delta = DroneFlightModel.DeltaAngle(heading, 0f);
+                float delta = DroneFlightModel.DeltaAngle(heading, Parked.Rotation.AsAngle);
                 heading = DroneFlightModel.NormalizeHeading(heading + Math.Clamp(delta, -SnowGoose.TurnDegreesPerTick, SnowGoose.TurnDegreesPerTick));
             }
 
@@ -704,7 +719,7 @@ namespace Helodrace
             if (parked != null)
             {
                 aircraft.Remove(parked);
-                GenSpawn.Spawn(parked, cell, map, Rot4.North, WipeMode.VanishOrMoveAside);
+                GenSpawn.Spawn(parked, cell, map, parked.Rotation, WipeMode.VanishOrMoveAside);
                 Messages.Message("HD_CQ10B_Home".Translate(), parked, MessageTypeDefOf.NeutralEvent, false);
             }
 

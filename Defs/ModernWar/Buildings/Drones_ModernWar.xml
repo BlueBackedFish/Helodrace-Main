@@ -415,24 +415,25 @@
 
   <!-- CQ-10B SnowGoose on its pad (Building_SnowGoose, Docs/CQ10B_SnowGoose.md): an unmanned cargo autogyro loaded
        like a transport pod (items only), refuelled with chemfuel, sent to a chosen cell on this or another open map;
-       it lands, sets the cargo down and flies back to its pad. Sprites HD_CQ10B / HD_CQ10B_Rotor from
-       ArtSource/CQ10BSnowGoose (1024px, drawSize 6 centred on the rotor hub, MH-60M scale 1.3545 m per cell). -->
+       it lands, sets the cargo down and flies back to its pad. Three-direction sprites (east / north / south,
+       west mirrored) and rotor frames in Textures/Weapons/ModernWar/Drones/CQ10B from ArtSource/CQ10BSnowGoose
+       (54 deg elevation like the MH-60M, 1109px, drawSize 6.5, MH-60M scale 1.3545 m per cell). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_CQ10BSnowGoose</defName>
     <label>CQ-10B SnowGoose</label>
     <description>An unmanned cargo aircraft lifted by a free-spinning three-blade rotor and pushed by a ringed propeller behind its boxy fuselage. Six bins along its sides hold supplies. It takes off and lands almost straight up and down, flies itself to a marked spot, sets its load down and comes back.</description>
     <thingClass>Helodrace.Building_SnowGoose</thingClass>
     <graphicData>
-      <texPath>Weapons/ModernWar/Drones/HD_CQ10B</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Weapons/ModernWar/Drones/CQ10B/HD_CQ10B</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>Transparent</shaderType>
-      <drawSize>(6,6)</drawSize>
+      <drawSize>(6.5,6.5)</drawSize>
     </graphicData>
-    <uiIconPath>Weapons/ModernWar/Drones/HD_CQ10B_Icon</uiIconPath>
+    <uiIconPath>Weapons/ModernWar/Drones/CQ10B/HD_CQ10B_Icon</uiIconPath>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
     <size>(2,3)</size>
-    <rotatable>false</rotatable>
+    <rotatable>true</rotatable>
     <passability>PassThroughOnly</passability>
     <pathCost>30</pathCost>
     <fillPercent>0.30</fillPercent>
@@ -496,9 +497,9 @@
     <useHitPoints>false</useHitPoints>
     <selectable>true</selectable>
     <graphicData>
-      <texPath>Weapons/ModernWar/Drones/HD_CQ10B</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(6,6)</drawSize>
+      <texPath>Weapons/ModernWar/Drones/CQ10B/HD_CQ10B</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(6.5,6.5)</drawSize>
     </graphicData>
   </ThingDef>
 

@@ -22,10 +22,10 @@
     <label>CQ-10B SnowGoose</label>
     <description>A CQ-10B SnowGoose flying between distant places, carrying supplies or coming back empty.</description>
     <worldObjectClass>Helodrace.SnowGooseTransit</worldObjectClass>
-    <texture>Weapons/ModernWar/Drones/HD_CQ10B_Icon</texture>
+    <texture>Weapons/ModernWar/Drones/CQ10B/HD_CQ10B_Icon</texture>
     <useDynamicDrawer>true</useDynamicDrawer>
     <expandingIcon>true</expandingIcon>
-    <expandingIconTexture>Weapons/ModernWar/Drones/HD_CQ10B_Icon</expandingIconTexture>
+    <expandingIconTexture>Weapons/ModernWar/Drones/CQ10B/HD_CQ10B_Icon</expandingIconTexture>
     <expandingIconPriority>60</expandingIconPriority>
     <expandingIconDrawSize>1.15</expandingIconDrawSize>
     <canHaveMap>false</canHaveMap>

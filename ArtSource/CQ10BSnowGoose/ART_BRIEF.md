@@ -69,14 +69,15 @@ python ArtSource/CQ10BSnowGoose/sheet.py
 - `model/`: 형상 원본(`cq10b_source.blend`, `.glb`, Workbench 형상 확인 `views/`, `review_sheet.png`).
 - `output/`: 칠한 모델 `cq10b.blend`(역할 머티리얼, 로터·프로펠러 피벗 Empty), 프리셋별 미리보기·비교판, `model_validation.json`.
 
-## 게임 스프라이트 (2026-11-25)
+## 게임 스프라이트 (2026-11-25, 3방향)
 
-- `game_sprites.json`: MH-60M·MQ-1·RQ-11과 같은 1.3545 m/칸, 6칸 캔버스(1024px)를 로터 허브 (0, 0.02)에 맞췄다(`top_sprite_render.py`에 `centre_xy` 추가). `HD_CQ10B`(로터 제외), `HD_CQ10B_Rotor`(로터만), 그림자 `HD_CQ10B_Shadow`. 12px 외곽선은 `top_sprite_publish.py`.
-- 아이콘 `HD_CQ10B_Icon`: `make_icon.py`.
+- `render_directions.py`: 칠한 모델(`output/cq10b.blend`, `bluegrey`)을 MH-60M과 같은 앙각 54°, 1.3545 m/칸으로 동·북·남 세 방향 렌더한다(서쪽은 게임에서 동쪽 반전). 6.5칸 캔버스(1109px)의 중심은 모델 점 (0, 0.02, 2.0)이다. 방향마다 로터를 뺀 기체 한 장과, 로터만(기체는 홀드아웃) 허브 둘레로 1°씩 120°를 돌린 120장을 낸다.
+  - 로터 회전축: `.blend`의 `CTRL_rotor` Empty는 `role_materials.py`가 로터 바운딩 박스 중심에 둔 것이라 3엽 로터에서는 허브(0, 0.02, 2.40)에서 벗어나 있다. 렌더 스크립트가 허브에 새 Empty를 만들어 돌린다(`.blend`는 저장하지 않음).
+- `publish_directions.py`: 12px 외곽선, 도는 로터 4프레임(30° 간격, 25° 꼬리, MH-60M 손 그림에 맞춘 `rotor_blur.py` 값), 위에서 본 그림자 두 장(`game_sprites.json` + `VectorTrace/top_sprite_render.py`의 `output/game_raw`에서), 아이콘, 검수판 `output/directions_review.png`.
 - 게임 동작은 `Docs/CQ10B_SnowGoose.md`.
 
 ```powershell
 & $B -b ArtSource/CQ10BSnowGoose/output/cq10b.blend --python-exit-code 1 --python ArtSource/VectorTrace/top_sprite_render.py -- $V
-python ArtSource/VectorTrace/top_sprite_publish.py ArtSource/CQ10BSnowGoose
-python ArtSource/CQ10BSnowGoose/make_icon.py
+& $B -b ArtSource/CQ10BSnowGoose/output/cq10b.blend --python-exit-code 1 --python ArtSource/CQ10BSnowGoose/render_directions.py
+python ArtSource/CQ10BSnowGoose/publish_directions.py
 ```
