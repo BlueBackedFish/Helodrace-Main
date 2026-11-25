@@ -33,7 +33,7 @@ MQ-1이 온 뒤 **하루마다** 세 조건을 검사한다. 하나 이상 성�
 | 제국 (`Empire`) | 제국과 동맹(`FactionRelationKind.Ally`). 로열티가 없으면 성립하지 않는다(`ModsConfig.RoyaltyActive`, `FactionManager.OfEmpire`). 정의 쪽 로열티 의존은 없다. | 제국 |
 | 외지인 연합 (`Union`) | 바닐라 `OutlanderCivil`(외지인 연합) 세력 중 하나와 동맹 | 그 연합 |
 
-"현지인 조합"이 가리키는 세력은 확정되지 않았다. 문서상 현지인 조합 = 상업조합이라 (a)와 겹치므로 현재는 (c)를 바닐라 외지인 연합으로 두었다(`GameComponent_HighContact.UnionFactionDefName`). 사용자 확인 후 바꾼다.
+(c)의 "현지인 조합"은 사용자 확인(2026-11-25)에 따라 바닐라 외지인 연합(`OutlanderCivil`) 동맹(우호도 75 이상)이다(`GameComponent_HighContact.UnionFactionDefName`). 상업조합은 (a)만 담당한다.
 
 ## 4. 갈래 진행 (세 갈래 공통 구조, 중개자·문구만 다름)
 
