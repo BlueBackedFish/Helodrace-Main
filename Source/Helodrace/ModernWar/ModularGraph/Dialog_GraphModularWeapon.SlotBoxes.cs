@@ -8,10 +8,21 @@ using Vector2 = System.Numerics.Vector2;
 
 namespace Helodrace.ModernWar.ModularGraph
 {
+    public enum GraphSlotBoxKind
+    {
+        /// <summary>The selected part (for the ammunition: the magazine holding it).</summary>
+        Focus,
+        /// <summary>The part the selected one hangs from, to go back up.</summary>
+        Parent,
+        /// <summary>A part mounted directly on the selected one, or a free place on it.</summary>
+        Child,
+    }
+
     /// <summary>One square slot box around the rifle in the preview.</summary>
     public sealed class GraphSlotBox
     {
         public string slot;
+        public GraphSlotBoxKind kind;
         /// <summary>The installed part, or null for an empty slot (and the ammunition box).</summary>
         public GraphWeaponPartDef part;
         /// <summary>Where the part sits (or would sit) on the canvas; the leader line ends here.</summary>
@@ -22,10 +33,12 @@ namespace Helodrace.ModernWar.ModularGraph
     }
 
     /// <summary>
-    /// Slot boxes in the preview: every slot that holds a part, can take one now, or is the
-    /// ammunition gets a square box in a row above or below the rifle, ordered along the rifle
-    /// and joined to its part by a line. Clicking a box selects the slot and opens a list of
-    /// what fits there; hovering an entry shows it on the rifle as the catalog does.
+    /// Slot boxes in the preview: the selected part, the part it hangs from, and the parts
+    /// mounted directly on it (with its free places and, on a magazine, the ammunition) get
+    /// square boxes in rows above and below the rifle, ordered along the rifle and joined to
+    /// their parts by lines. Clicking a box selects that slot, so the boxes move down to its
+    /// children, and opens a list of what fits there; hovering an entry shows it on the rifle
+    /// as the catalog does.
     /// </summary>
     public sealed partial class Dialog_GraphModularWeapon
     {
@@ -75,18 +88,12 @@ namespace Helodrace.ModernWar.ModularGraph
         private void PrepareSlotBoxes(Vector2 size)
         {
             if (!showSlotBoxes) return;
-            var key = (comp.Parts, comp.Ammo, size);
+            var key = (comp.Parts, comp.Ammo, size, selectedSlot);
             if (Equals(slotBoxesKey, key)) return;
             slotBoxesKey = key;
             slotBoxes.Clear();
             GraphWeaponAssembly assembly = comp.Assembly;
-            foreach (SlotGroup group in groups)
-                foreach (string slot in group.slots)
-                {
-                    Vector2? anchor = SlotAnchor(assembly, slot);
-                    if (anchor == null) continue;
-                    slotBoxes.Add(new GraphSlotBox { slot = slot, part = assembly.InSlot(slot)?.def, anchor = anchor.Value });
-                }
+            CollectSlotBoxes(assembly);
             if (slotBoxes.Count == 0) return;
 
             // The rifle's own bounds give a steady projection for ordering and rows.
@@ -137,22 +144,64 @@ namespace Helodrace.ModernWar.ModularGraph
             for (int i = 0; i < row.Count; i++) row[i].rect = new Rect(left[i], y, boxSize, boxSize);
         }
 
-        /// <summary>Where a slot's part is, or where the first part that fits would go; null when nothing can go there now.</summary>
-        private Vector2? SlotAnchor(GraphWeaponAssembly assembly, string slot)
+        /// <summary>The selected part, the part it hangs from, and what is mounted directly on it.</summary>
+        private void CollectSlotBoxes(GraphWeaponAssembly assembly)
         {
-            if (slot == AmmoSlot)
+            GraphPartNode focus = FocusNode(assembly);
+            if (focus == null) return;
+            slotBoxes.Add(new GraphSlotBox { slot = focus.def.slot, kind = GraphSlotBoxKind.Focus, part = focus.def, anchor = focus.Center });
+            GraphLinkState up = focus.links.FirstOrDefault(link => link.link.positions) ?? focus.links.FirstOrDefault();
+            if (up != null)
+                slotBoxes.Add(new GraphSlotBox { slot = up.provider.def.slot, kind = GraphSlotBoxKind.Parent, part = up.provider.def, anchor = up.provider.Center });
+            var placed = new HashSet<string> { focus.def.slot };
+            if (up != null) placed.Add(up.provider.def.slot);
+            foreach (SlotGroup group in groups)
+                foreach (string slot in group.slots)
+                {
+                    if (placed.Contains(slot)) continue;
+                    if (slot == AmmoSlot)
+                    {
+                        if (focus.def.magazineRound != null)
+                            slotBoxes.Add(new GraphSlotBox { slot = slot, kind = GraphSlotBoxKind.Child, anchor = focus.Center });
+                        continue;
+                    }
+                    GraphPartNode node = assembly.InSlot(slot);
+                    if (node != null && node.supported)
+                    {
+                        if (node.links.Any(link => link.provider == focus))
+                            slotBoxes.Add(new GraphSlotBox { slot = slot, kind = GraphSlotBoxKind.Child, part = node.def, anchor = node.Center });
+                        continue;
+                    }
+                    // A free place: the first part that fits would hang from the selected part.
+                    GraphPartNode mount = EmptyMount(slot);
+                    if (mount != null && mount.links.Any(link => link.provider.def == focus.def))
+                        slotBoxes.Add(new GraphSlotBox { slot = slot, kind = GraphSlotBoxKind.Child, anchor = mount.Center });
+                }
+        }
+
+        /// <summary>The part the boxes centre on: the selected part, the magazine for the ammunition, or the part an empty slot would hang from.</summary>
+        private GraphPartNode FocusNode(GraphWeaponAssembly assembly)
+        {
+            if (selectedSlot == AmmoSlot) return assembly.Supported.FirstOrDefault(node => node.def.magazineRound != null);
+            GraphPartNode selected = selectedSlot == null ? null : assembly.InSlot(selectedSlot);
+            if (selected != null && selected.supported) return selected;
+            if (selectedSlot != null)
             {
-                foreach (GraphPartNode node in assembly.Supported)
-                    if (node.def.magazineRound != null) return node.Center;
-                return null;
+                GraphLinkState up = EmptyMount(selectedSlot)?.links.FirstOrDefault(link => link.link.positions);
+                GraphPartNode parent = up == null ? null : assembly.NodeFor(up.provider.def);
+                if (parent != null && parent.supported) return parent;
             }
-            GraphPartNode installed = assembly.InSlot(slot);
-            if (installed != null && installed.supported) return installed.Center;
+            return assembly.Supported.FirstOrDefault(node => node.links.Count == 0);
+        }
+
+        /// <summary>Where the first part that fits an empty slot would be, solved with it; null when nothing fits now.</summary>
+        private GraphPartNode EmptyMount(string slot)
+        {
             foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts.Where(part => part.slot == slot))
             {
                 List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(comp.Parts.ToList(), option, out _, out _);
                 GraphPartNode node = next == null ? null : GraphWeaponAssembly.Solve(next).NodeFor(option);
-                if (node != null && node.supported) return node.Center;
+                if (node != null && node.supported) return node;
             }
             return null;
         }
@@ -178,8 +227,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphPartNode node = assembly.InSlot(box.slot);
                 Vector2 target = ToScreen(box.anchor + InspectShiftOf(node));
                 Vector2 from = new Vector2(box.rect.center.X, box.top ? box.rect.yMax : box.rect.y);
-                bool focus = box.slot == selectedSlot || box.part != null && box.part == hoveredPart;
-                Color color = focus ? new Color(1f, 0.85f, 0.35f) : new Color(0.2f, 0.28f, 0.32f, 0.32f);
+                bool selected = box.slot == selectedSlot, hovered = box.part != null && box.part == hoveredPart;
+                bool focus = selected || hovered;
+                Color color = selected ? HighlightSelected : hovered ? HighlightHover : new Color(0.2f, 0.28f, 0.32f, 0.45f);
                 Widgets.DrawLine(from.ToGame(), target.ToGame(), color.ToGame(), focus ? 2f : 1f);
                 Widgets.DrawBoxSolid(new Rect(target.X - 3f, target.Y - 3f, 6f, 6f).ToGame(), color.ToGame());
             }
@@ -209,17 +259,20 @@ namespace Helodrace.ModernWar.ModularGraph
             Rect rect = box.rect;
             bool selected = box.slot == selectedSlot;
             bool hovered = !overMenu && Mouse.IsOver(rect.ToGame());
+            bool marked = hovered || box.part != null && box.part == hoveredPart;
             bool ammo = box.slot == AmmoSlot;
             bool missing = box.part == null && !ammo && stats.missingSlots.Contains(box.slot);
             Color fill = selected ? new Color(0.13f, 0.17f, 0.15f, 0.94f) : new Color(0.07f, 0.08f, 0.085f, 0.9f);
-            Color border = selected ? new Color(1f, 0.85f, 0.35f) : hovered ? HoverTint : missing ? BadText : new Color(0.38f, 0.43f, 0.45f);
-            Widgets.DrawBoxSolidWithOutline(rect.ToGame(), fill.ToGame(), border.ToGame(), selected || hovered ? 2 : 1);
+            Color border = selected ? HighlightSelected : marked ? HighlightHover : missing ? BadText
+                : box.kind == GraphSlotBoxKind.Parent ? new Color(0.3f, 0.33f, 0.35f) : new Color(0.38f, 0.43f, 0.45f);
+            Widgets.DrawBoxSolidWithOutline(rect.ToGame(), fill.ToGame(), border.ToGame(), selected || marked ? 2 : 1);
 
             bool wrap = Text.WordWrap;
             Text.WordWrap = false;
             Text.Font = GameFont.Tiny;
             GUI.color = (missing ? BadText : MutedText).ToGame();
-            Widgets.Label(new Rect(rect.x + 3f, rect.y + 1f, rect.width - 6f, 16f).ToGame(), SlotLabel(box.slot).Truncate(rect.width - 6f));
+            string title = box.kind == GraphSlotBoxKind.Parent ? "HDG_SlotBox_Parent".Translate(SlotLabel(box.slot)).ToString() : SlotLabel(box.slot);
+            Widgets.Label(new Rect(rect.x + 3f, rect.y + 1f, rect.width - 6f, 16f).ToGame(), title.Truncate(rect.width - 6f));
             Rect image = new Rect(rect.x + 4f, rect.y + 17f, rect.width - 8f, rect.height - 34f);
             string name;
             if (ammo)

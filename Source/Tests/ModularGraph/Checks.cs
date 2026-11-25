@@ -600,7 +600,7 @@ public sealed partial class Checks : GameComponent
             "With the suppressor slid off, firing waits for the rifle to reassemble");
         for (int i = 0; i < 3000 && dialog.Animator.ShotsFired == shotsBefore; i++) yield return 1;
         Check(dialog.Animator.ShotsFired > shotsBefore && dialog.PoseProgress("muzzle") == 0f,
-            "The held shot fires once the suppressor is back on");
+            $"The held shot fires once the suppressor is back on (shots {shotsBefore} -> {dialog.Animator.ShotsFired}, muzzle pose {dialog.PoseProgress("muzzle"):0.00}, rounds {dialog.Animator.RoundsLoaded}, stoppage {dialog.Animator.Stoppage}, working {dialog.Working}, exploded {dialog.ExplodeProgress:0.00})");
         for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
         dialog.Close();
         shownMk18.Destroy();
@@ -692,28 +692,41 @@ public sealed partial class Checks : GameComponent
         Check(undoPlayed && dialog.AmmoChangeTime < 0f && catalogComp.Ammo == factoryAmmo && !dialog.Undo(),
             "Undo loads the previous cartridge again by hand (after the pose reassembles), and nothing is left to undo");
 
-        // Slot boxes: square boxes around the rifle, one per slot in use or ready to take a part.
-        for (int i = 0; i < 3000 && dialog.SlotBoxes.Count == 0; i++) yield return 1;
+        // Slot boxes: the selected part, the part it hangs from, and the parts mounted directly on it.
+        dialog.SelectSlot("upper_receiver");
+        for (int i = 0; i < 3000 && !dialog.SlotBoxes.Any(box => box.kind == GraphSlotBoxKind.Focus && box.slot == "upper_receiver"); i++) yield return 1;
         var boxes = dialog.SlotBoxes;
-        float previewWidth = dialog.CentreRect.width, previewHeight = dialog.CentreRect.height - 36f;
-        var installedSlots = catalogComp.Assembly.Supported.Select(n => n.def.slot).ToList();
+        GraphPartNode upper = catalogComp.Assembly.InSlot("upper_receiver");
+        var directChildren = catalogComp.Assembly.Supported.Where(n => n.links.Any(l => l.provider == upper)).Select(n => n.def.slot).ToList();
+        var childBoxes = boxes.Where(box => box.kind == GraphSlotBoxKind.Child).ToList();
+        float previewWidth = dialog.PreviewArea.width, previewHeight = dialog.PreviewArea.height;
         bool overlap = false;
         for (int a = 0; a < boxes.Count; a++)
             for (int b = a + 1; b < boxes.Count; b++)
                 if (boxes[a].rect.x < boxes[b].rect.xMax && boxes[b].rect.x < boxes[a].rect.xMax
                     && boxes[a].rect.y < boxes[b].rect.yMax && boxes[b].rect.y < boxes[a].rect.yMax) overlap = true;
-        Check(installedSlots.All(s => boxes.Any(box => box.slot == s && box.part != null)) && boxes.Any(box => box.slot == Dialog_GraphModularWeapon.AmmoSlot)
-              && !overlap && boxes.All(box => box.rect.x >= 0f && box.rect.xMax <= previewWidth && box.rect.y >= 0f && box.rect.yMax <= previewHeight - 30f)
-              && boxes.Any(box => box.top) && boxes.Any(box => !box.top),
-            $"Every installed part and the ammunition get a slot box in the rows above and below the rifle ({boxes.Count} boxes, {boxes[0].rect.width:0} px, none overlapping)");
+        Check(boxes.Count(box => box.kind == GraphSlotBoxKind.Focus) == 1
+              && boxes.Single(box => box.kind == GraphSlotBoxKind.Parent).slot == "lower_receiver"
+              && directChildren.All(s => childBoxes.Any(box => box.slot == s && box.part != null))
+              && childBoxes.All(box => box.part == null || directChildren.Contains(box.slot))
+              && !boxes.Any(box => box.slot == "stock" || box.slot == "pistol_grip" || box.slot == "muzzle")
+              && !overlap && boxes.All(box => box.rect.x >= 0f && box.rect.xMax <= previewWidth && box.rect.y >= 0f && box.rect.yMax <= previewHeight - 30f),
+            $"With the upper receiver selected the boxes show it, the lower receiver above it and only what is mounted on it ({string.Join(", ", childBoxes.Select(box => box.slot + (box.part == null ? " (free)" : "")))})");
         yield return 10;
         Shot("window-slot-boxes.png");
         yield return 20;
+        dialog.SelectSlot("magazine");
+        for (int i = 0; i < 3000 && !dialog.SlotBoxes.Any(box => box.kind == GraphSlotBoxKind.Focus && box.slot == "magazine"); i++) yield return 1;
+        Check(dialog.SlotBoxes.Any(box => box.kind == GraphSlotBoxKind.Child && box.slot == Dialog_GraphModularWeapon.AmmoSlot)
+              && dialog.SlotBoxes.Count(box => box.kind == GraphSlotBoxKind.Child) == 1,
+            "With the magazine selected its only child box is the ammunition");
         dialog.ClickSlotBox("stock");
         dialog.PreviewCandidate(Part("HDG_AR15_Stock_B5"));
         for (int i = 0; i < 3000 && dialog.ShownDeltas.Count < 5; i++) yield return 1;
-        Check(dialog.OpenSlotMenu == "stock" && dialog.SelectedSlot == "stock" && dialog.ShownCandidate == Part("HDG_AR15_Stock_B5"),
-            "Clicking the stock's box selects the slot and opens its list of stocks; hovering an entry shows it on the rifle");
+        Check(dialog.OpenSlotMenu == "stock" && dialog.SelectedSlot == "stock" && dialog.ShownCandidate == Part("HDG_AR15_Stock_B5")
+              && dialog.SlotBoxes.Any(box => box.kind == GraphSlotBoxKind.Focus && box.slot == "stock")
+              && dialog.SlotBoxes.Any(box => box.kind == GraphSlotBoxKind.Parent && box.slot == "buffer_tube"),
+            "Clicking the stock's box selects it (the boxes move to the stock and its buffer tube) and opens its list; hovering an entry shows it on the rifle");
         yield return 6;
         Shot("window-slot-menu.png");
         yield return 20;
@@ -737,6 +750,34 @@ public sealed partial class Checks : GameComponent
         for (int i = 0; i < 3000 && Math.Abs(dialog.ViewScale / dialog.FitScale - 1f) > 0.005f; i++) yield return 1;
         Check(dialog.ViewZoom == 1f && dialog.ViewPan == System.Numerics.Vector2.Zero && Math.Abs(dialog.ViewScale / dialog.FitScale - 1f) <= 0.005f,
             "Reset view returns to the fitted rifle");
+
+        // Exploded view: every part apart from the others, back together to fire, apart again.
+        dialog.SelectSlot("upper_receiver");
+        dialog.Exploded = true;
+        for (int i = 0; i < 3000 && dialog.ExplodeProgress < 1f; i++) yield return 1;
+        var spread = catalogComp.Assembly.Supported.Select(n => (slot: n.def.slot,
+            min: new Vector2(n.def.layers.Min(l => l.offset.x) + n.shift.X + dialog.InspectOffset(n.def.slot).X, n.def.layers.Min(l => l.offset.y) + n.shift.Y + dialog.InspectOffset(n.def.slot).Y),
+            max: new Vector2(n.def.layers.Max(l => l.offset.x + l.size.x) + n.shift.X + dialog.InspectOffset(n.def.slot).X, n.def.layers.Max(l => l.offset.y + l.size.y) + n.shift.Y + dialog.InspectOffset(n.def.slot).Y))).ToList();
+        var touching = new List<string>();
+        for (int a = 0; a < spread.Count; a++)
+            for (int b = a + 1; b < spread.Count; b++)
+                if (spread[a].min.x < spread[b].max.x && spread[b].min.x < spread[a].max.x && spread[a].min.y < spread[b].max.y && spread[b].min.y < spread[a].max.y)
+                    touching.Add(spread[a].slot + "/" + spread[b].slot);
+        Check(touching.Count == 0 && spread.Count == catalogComp.Assembly.Supported.Count(),
+            $"The exploded view pulls all {spread.Count} parts apart so no two overlap" + (touching.Count > 0 ? ": " + string.Join(", ", touching) : ""));
+        yield return 16;
+        Shot("window-exploded.png");
+        yield return 20;
+        int explodedShots = dialog.Animator.ShotsFired;
+        dialog.Fire();
+        for (int i = 0; i < 3000 && dialog.Animator.ShotsFired == explodedShots; i++) yield return 1;
+        Check(dialog.Animator.ShotsFired > explodedShots && dialog.ExplodeProgress < 0.01f, "Firing in the exploded view reassembles the rifle first");
+        for (int i = 0; i < 3000 && (dialog.Working || dialog.ExplodeProgress < 1f); i++) yield return 1;
+        Check(dialog.ExplodeProgress >= 1f, "After firing the parts come apart again");
+        dialog.Exploded = false;
+        for (int i = 0; i < 3000 && dialog.ExplodeProgress > 0f; i++) yield return 1;
+        Check(dialog.ExplodeProgress == 0f && !dialog.Working,
+            "Turning the exploded view off puts the rifle back together");
         dialog.Close();
         catalogRifle.Destroy();
         yield return 2;

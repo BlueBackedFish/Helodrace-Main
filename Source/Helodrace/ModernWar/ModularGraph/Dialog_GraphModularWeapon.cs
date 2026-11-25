@@ -25,6 +25,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Color PreviewBackground = new Color(0.62f, 0.64f, 0.6f);
         private static readonly Color SelectedTint = new Color(1f, 0.93f, 0.62f);
         private static readonly Color HoverTint = new Color(0.72f, 0.9f, 1f);
+        private static readonly Color HighlightSelected = new Color(1f, 0.82f, 0.2f);
+        private static readonly Color HighlightHover = new Color(0.35f, 0.85f, 1f);
         private const float InstallSeconds = 0.38f;
         /// <summary>Selection key of the ammunition row, listed in the frame's slot groups like a part slot.</summary>
         public const string AmmoSlot = "ammunition";
@@ -271,23 +273,10 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void DrawPreviewPanel(Rect rect, double now)
         {
-            Rect toolbar = new Rect(rect.x, rect.y, rect.width, 30f);
-            Rect area = new Rect(rect.x, rect.y + 36f, rect.width, rect.height - 36f);
             GraphWeaponPerformance stats = comp.Performance;
-
-            float x = toolbar.x;
-            if (Button(ref x, toolbar, 90f, "HDG_Button_Fire".Translate())) Fire();
-            if (Button(ref x, toolbar, 100f, "HDG_Button_Charge".Translate())) Charge();
-            if (Button(ref x, toolbar, 90f, "HDG_Button_Reload".Translate()))
-                animator.RoundsLoaded = stats.Capacity;
-            x += 8f;
-            Rect resetRect = new Rect(toolbar.xMax - 100f, toolbar.y, 100f, toolbar.height);
-            // Toggles take what their labels need; one that no longer fits before the reset button is left out.
-            Toggle(ref x, toolbar, resetRect.x, "HDG_Toggle_SlowMotion".Translate(), ref slowMotion);
-            Toggle(ref x, toolbar, resetRect.x, "HDG_Toggle_SlotBoxes".Translate(), ref showSlotBoxes);
-            Toggle(ref x, toolbar, resetRect.x, "HDG_Toggle_Links".Translate(), ref showLinks);
-            if (Widgets.ButtonText(resetRect.ToGame(), "HDG_Button_ResetView".Translate())) ResetView();
-            TooltipHandler.TipRegion(resetRect.ToGame(), "HDG_Button_ResetView_Desc".Translate());
+            float toolbarHeight = DrawToolbar(rect, stats);
+            Rect area = new Rect(rect.x, rect.y + toolbarHeight + 6f, rect.width, rect.height - toolbarHeight - 6f);
+            previewArea = area;
 
             Widgets.DrawBoxSolid(area.ToGame(), PreviewBackground.ToGame());
             GUI.BeginGroup(area.ToGame());
@@ -296,6 +285,7 @@ namespace Helodrace.ModernWar.ModularGraph
             PrepareSlotBoxes(new Vector2(local.width, local.height));
             FitView(local);
             DrawAssembly(now);
+            DrawExplodedLabels();
             DrawCasings(now);
             DrawEjectedRound(now);
             DrawAmmoChangeLabel(now);
@@ -309,6 +299,11 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         // ---------------------------------------------------------------- preview camera
+
+        private Rect previewArea;
+
+        /// <summary>The preview's drawing area under its toolbar, in window coordinates.</summary>
+        public Rect PreviewArea => previewArea;
 
         /// <summary>Zoom on top of the automatic fit (1 = fitted).</summary>
         public float ViewZoom => userZoom;
@@ -445,6 +440,11 @@ namespace Helodrace.ModernWar.ModularGraph
         private bool WaitForReassembly(Action action)
         {
             if (pendingAction != null) return true;
+            if (explodeBlend > 0.001f)
+            {
+                pendingAction = action;
+                return true;
+            }
             foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
                 if (!entry.Key.keepWhileFiring && entry.Value > 0.001f)
                 {
@@ -474,7 +474,8 @@ namespace Helodrace.ModernWar.ModularGraph
             bool settling = false;
             foreach (GraphInspectPose pose in comp.Frame.inspectPoses)
             {
-                bool hold = busy && !pose.keepWhileFiring;
+                // The exploded view replaces the inspection poses while it is on.
+                bool hold = busy && !pose.keepWhileFiring || exploded;
                 float target = pose.slot == selectedSlot && !hold ? 1f : 0f;
                 float seconds = (hold ? ReassembleSeconds : PoseSeconds) * slow;
                 float blend;
@@ -483,6 +484,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 poseBlend[pose] = blend;
                 if (hold && blend > 0f) settling = true;
             }
+            if (explodeBlend > 0f && (busy || !exploded)) settling = true;
             if (pendingAction != null && !settling)
             {
                 Action action = pendingAction;
@@ -536,6 +538,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (node != null) inspectAlpha[node] = InspectAlphaOf(node) * Mathf.Lerp(1f, pose.fadeAlpha, eased);
                 }
             }
+            UpdateExplode(delta, slow, busy);
         }
 
         /// <summary>
@@ -826,20 +829,54 @@ namespace Helodrace.ModernWar.ModularGraph
             return node != null && inspectAlpha.TryGetValue(node, out alpha) ? alpha : 1f;
         }
 
-        private static void Toggle(ref float x, Rect toolbar, float limit, string label, ref bool value)
-        {
-            float width = Text.CalcSize(label).x + 34f;
-            Rect rect = new Rect(x, toolbar.y + 4f, width, 24f);
-            if (rect.xMax > limit - 6f) return;
-            Widgets.CheckboxLabeled(rect.ToGame(), label, ref value);
-            x = rect.xMax + 12f;
-        }
+        private const float ToolbarRow = 30f;
 
-        private static bool Button(ref float x, Rect toolbar, float width, string label)
+        /// <summary>
+        /// Buttons and toggles of the preview, each as wide as its label, flowing onto a second
+        /// row when the preview is narrow (a docked layout). Returns the height used.
+        /// </summary>
+        private float DrawToolbar(Rect rect, GraphWeaponPerformance stats)
         {
-            Rect rect = new Rect(x, toolbar.y, width, toolbar.height);
-            x += width + 6f;
-            return Widgets.ButtonText(rect.ToGame(), label);
+            var items = new List<(float width, Action<Rect> draw)>();
+            void AddButton(string label, string tip, Action click)
+            {
+                float width = Mathf.Max(64f, Text.CalcSize(label).x + 24f);
+                items.Add((width, r =>
+                {
+                    if (Widgets.ButtonText(r.ToGame(), label)) click();
+                    if (tip != null) TooltipHandler.TipRegion(r.ToGame(), tip);
+                }));
+            }
+            void AddToggle(string label, string tip, Func<bool> get, Action<bool> set)
+            {
+                items.Add((Text.CalcSize(label).x + 34f, r =>
+                {
+                    bool value = get();
+                    Widgets.CheckboxLabeled(new Rect(r.x, r.y + 3f, r.width, 24f).ToGame(), label, ref value);
+                    if (value != get()) set(value);
+                    if (tip != null) TooltipHandler.TipRegion(r.ToGame(), tip);
+                }));
+            }
+            AddButton("HDG_Button_Fire".Translate(), null, Fire);
+            AddButton("HDG_Button_Charge".Translate(), null, Charge);
+            AddButton("HDG_Button_Reload".Translate(), null, () => animator.RoundsLoaded = stats.Capacity);
+            AddToggle("HDG_Toggle_Exploded".Translate(), "HDG_Toggle_Exploded_Desc".Translate(), () => exploded, value => Exploded = value);
+            AddToggle("HDG_Toggle_SlowMotion".Translate(), null, () => slowMotion, value => slowMotion = value);
+            AddToggle("HDG_Toggle_SlotBoxes".Translate(), null, () => showSlotBoxes, value => showSlotBoxes = value);
+            AddToggle("HDG_Toggle_Links".Translate(), null, () => showLinks, value => showLinks = value);
+            AddButton("HDG_Button_ResetView".Translate(), "HDG_Button_ResetView_Desc".Translate(), ResetView);
+            float x = rect.x, y = rect.y;
+            foreach ((float width, Action<Rect> draw) in items)
+            {
+                if (x > rect.x && x + width > rect.xMax)
+                {
+                    x = rect.x;
+                    y += ToolbarRow + 4f;
+                }
+                draw(new Rect(x, y, Mathf.Min(width, rect.width), ToolbarRow));
+                x += width + 8f;
+            }
+            return y + ToolbarRow - rect.y;
         }
 
         private void BuildDrawItems(double now)
@@ -980,8 +1017,21 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 Texture2D texture = Texture(item.layer);
                 if (texture == null) continue;
-                Color tint = item.node != null && item.part.slot == selectedSlot ? SelectedTint
-                    : item.part == hoveredPart ? HoverTint : Color.white;
+                bool selected = item.node != null && item.part.slot == selectedSlot;
+                bool hovered = item.node != null && item.part == hoveredPart;
+                if (selected || hovered)
+                {
+                    // The selected and hovered parts get a coloured rim of their own, drawn
+                    // just under each of their layers so it shows wherever the part does.
+                    Color rim = hovered ? HighlightHover : HighlightSelected;
+                    GUI.color = new Color(rim.r, rim.g, rim.b, item.alpha).ToGame();
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float angle = i * Mathf.PI / 4f;
+                        DrawLayer(item, texture, now, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (edge + 1.6f));
+                    }
+                }
+                Color tint = selected ? SelectedTint : hovered ? HoverTint : Color.white;
                 GUI.color = new Color(tint.r, tint.g, tint.b, item.alpha).ToGame();
                 DrawLayer(item, texture, now, Vector2.Zero);
             }

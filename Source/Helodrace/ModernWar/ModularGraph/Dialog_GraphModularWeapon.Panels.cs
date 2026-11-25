@@ -310,6 +310,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 Text.Anchor = TextAnchor.UpperLeft;
                 Text.Font = GameFont.Small;
             }
+            // Hovering a row marks the part on the rifle as hovering it there does.
+            if (node != null && Mouse.IsOver(row.ToGame())) hoveredPart = node.def;
             if (node != null) TooltipHandler.TipRegion(row.ToGame(), PartTooltip(node));
             else if (missing) TooltipHandler.TipRegion(row.ToGame(), "HDG_Slot_Required".Translate());
             if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = slot;

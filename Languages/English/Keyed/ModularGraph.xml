@@ -98,7 +98,10 @@
   <HDG_Toggle_SlowMotion>Slow motion</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>Show part links</HDG_Toggle_Links>
   <HDG_Toggle_SlotBoxes>Slot boxes</HDG_Toggle_SlotBoxes>
-  <HDG_SlotBox_Hint>Click to choose a part for this slot.</HDG_SlotBox_Hint>
+  <HDG_SlotBox_Hint>Click to select this part, show what is mounted on it, and choose what goes in its slot.</HDG_SlotBox_Hint>
+  <HDG_Toggle_Exploded>Exploded view</HDG_Toggle_Exploded>
+  <HDG_Toggle_Exploded_Desc>Pull every part apart so none overlaps, each named under it. The rifle goes back together to fire, be charged or change ammunition.</HDG_Toggle_Exploded_Desc>
+  <HDG_SlotBox_Parent>Up: {0}</HDG_SlotBox_Parent>
 
   <HDG_Status_Ready>Ready to fire.</HDG_Status_Ready>
   <HDG_Status_CannotFire>Cannot fire. Missing: {0}</HDG_Status_CannotFire>
