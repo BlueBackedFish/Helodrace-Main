@@ -10,4 +10,30 @@
   <HD_HighContactRoute_Low_Step_1C>Old Contacts</HD_HighContactRoute_Low_Step_1C>
   <HD_HighContactRoute_Low_Step_2C>Missing Person</HD_HighContactRoute_Low_Step_2C>
   <HD_HighContactRoute_Low_Step_3C>Resumption</HD_HighContactRoute_Low_Step_3C>
+  <HD_HighContactLow_DebugPickStep>LOW route step</HD_HighContactLow_DebugPickStep>
+  <HD_HighContactLow_TheContact>the contact</HD_HighContactLow_TheContact>
+  <HD_HighContactLow_NeedRadio>Needs a powered radio on a home map.</HD_HighContactLow_NeedRadio>
+  <HD_HighContactLow_NeedMoney>Needs {0} Sthaler in banknotes stored on the home map with the radio.</HD_HighContactLow_NeedMoney>
+  <HD_HighContactLow_Paid>Paid {0} Sthaler over the radio for {1}.</HD_HighContactLow_Paid>
+  <HD_HighContactLow_CrudeFailed>The crude oil order fell through. The buyer will take another order in {0}.</HD_HighContactLow_CrudeFailed>
+  <HD_HighContactLow_FreeContact>Free {0}</HD_HighContactLow_FreeContact>
+  <HD_HighContactLow_Freed>{1} has opened the cell. {0} will follow your orders until clear of this place.</HD_HighContactLow_Freed>
+  <HD_HighContactLow_AskedLabel>Question passed on</HD_HighContactLow_AskedLabel>
+  <HD_HighContactLow_AskedText>{0} has passed our question along the trade roads. A trader answered that a certain informant keeps track of such aircraft, and promised to put us in touch within a few days.</HD_HighContactLow_AskedText>
+  <HD_HighContactLow_OldContactsLabel>Clerk missing</HD_HighContactLow_OldContactsLabel>
+  <HD_HighContactLow_OldContactsText>The old call sign answered, but not with the clerk's voice. The office of {1} says the clerk who handles the trade of {0} set out on the road weeks ago and never arrived. The last word puts the clerk in outlaw hands.</HD_HighContactLow_OldContactsText>
+  <HD_HighContactLow_InformationLabel>What the informant said</HD_HighContactLow_InformationLabel>
+  <HD_HighContactLow_InformationText>The informant took the money and talked.\n\nThe aircraft belongs to {0}. The state flies such unarmed reconnaissance aircraft over settlements that have begun to build industry, to see who is worth dealing with. It rarely makes the first move itself.\n\nOnly one company trades with {0}: {1}. It sells the state crude oil, and its buyer will hear out anyone who fills an order.</HD_HighContactLow_InformationText>
+  <HD_HighContactLow_CrudeDoneLabel>The contact is missing</HD_HighContactLow_CrudeDoneLabel>
+  <HD_HighContactLow_CrudeDoneText>The buyer of {1} accepted the oil and agreed to pass our name on. But the clerk who handles the trade of {0} has not been heard from in weeks. Word on the road is that outlaws took the clerk.</HD_HighContactLow_CrudeDoneText>
+  <HD_HighContactLow_RescuedLabel>Contact rescued</HD_HighContactLow_RescuedLabel>
+  <HD_HighContactLow_RescuedText>{0} has made it away from the hideout and gone home. Before leaving, {0} promised to connect the colony with {1} as soon as the clerk's office is open again.</HD_HighContactLow_RescuedText>
+  <HD_HighContactLow_RescueFailedLabel>Rescue failed</HD_HighContactLow_RescueFailedLabel>
+  <HD_HighContactLow_RescueFailedText>{0} is still in outlaw hands. The trail will turn up again in {1}.</HD_HighContactLow_RescueFailedText>
+  <HD_HighContactLow_DiedLabel>Contact dead</HD_HighContactLow_DiedLabel>
+  <HD_HighContactLow_DiedText>{0} is dead. It will take {1} before the trade office names someone new who will talk to us.</HD_HighContactLow_DiedText>
+  <HD_HighContactLow_SealedLabel>Contact killed by the colony</HD_HighContactLow_SealedLabel>
+  <HD_HighContactLow_SealedText>{0} was killed by our own people. No one in {1} will deal with us through the Association again.</HD_HighContactLow_SealedText>
+  <HD_HighContactLow_ConnectedLabel>Business as usual</HD_HighContactLow_ConnectedLabel>
+  <HD_HighContactLow_ConnectedText>The fee has been paid through {1}, and the colony is connected to the intranet of {0}.</HD_HighContactLow_ConnectedText>
 </LanguageData>

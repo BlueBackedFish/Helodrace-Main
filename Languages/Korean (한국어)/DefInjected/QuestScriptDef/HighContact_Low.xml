@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Quest_HighContactLow_KnowSomeone.questNameRules.rulesStrings>
+    <li>questName->아는 사람?</li>
+  </HD_Quest_HighContactLow_KnowSomeone.questNameRules.rulesStrings>
+  <HD_Quest_HighContactLow_KnowSomeone.questDescriptionRules.rulesStrings>
+    <li>questDescription->[lowFaction_name]의 상인들은 이 지역의 모든 길을 오가며, 그 길에서 오가는 이야기도 대부분 듣습니다. 무전으로 정착지 상공을 선회한 것과 같은 항공기를 누가 띄우는지 아는 사람이 있는지, 아니면 알 만한 사람을 아는지 물어봅니다.</li>
+  </HD_Quest_HighContactLow_KnowSomeone.questDescriptionRules.rulesStrings>
+
+  <HD_Quest_HighContactLow_OldContacts.questNameRules.rulesStrings>
+    <li>questName->오래된 거래처</li>
+  </HD_Quest_HighContactLow_OldContacts.questNameRules.rulesStrings>
+  <HD_Quest_HighContactLow_OldContacts.questDescriptionRules.rulesStrings>
+    <li>questDescription->우리 캐러밴은 수년 동안 [highFaction_name]과(와)의 거래를 그 국가의 교역을 맡은 [lowFaction_name] 담당자를 통해 정산해 왔습니다. 담당자의 호출 부호는 아직 업무 일지에 남아 있습니다. 무전으로 불러 그 국가가 왜 우리를 지켜보는지 물어봅니다.</li>
+  </HD_Quest_HighContactLow_OldContacts.questDescriptionRules.rulesStrings>
+
+  <HD_Quest_HighContactLow_PriceOfInformation.questNameRules.rulesStrings>
+    <li>questName->정보의 대가</li>
+  </HD_Quest_HighContactLow_PriceOfInformation.questNameRules.rulesStrings>
+  <HD_Quest_HighContactLow_PriceOfInformation.questDescriptionRules.rulesStrings>
+    <li>questDescription->[lowFaction_name]의 한 상인이 그 항공기가 어디서 왔는지 안다는 정보원과 연결해 주었습니다. 정보원은 정착지에 오지 않고 무전으로만 이야기하며, 스탈러 지폐 [payment]을 받은 뒤에야 입을 엽니다.</li>
+  </HD_Quest_HighContactLow_PriceOfInformation.questDescriptionRules.rulesStrings>
+
+  <HD_Quest_HighContactLow_CrudeMarket.questNameRules.rulesStrings>
+    <li>questName->원유 시장</li>
+  </HD_Quest_HighContactLow_CrudeMarket.questNameRules.rulesStrings>
+  <HD_Quest_HighContactLow_CrudeMarket.questDescriptionRules.rulesStrings>
+    <li>questDescription->[highFaction_name]과(와) 거래하는 회사는 [company] 하나뿐입니다. 그 구매 담당자는 낯선 이에게 시간을 내주지 않지만, 발주를 채워 준 정착지의 이야기는 들어 줍니다.
+
+구매 담당자는 수락 후 [deadlineDays]일 안에 [crudeCount]개의 [crudeLabel]을(를) 캐러밴으로 [lowFaction_name]의 [settlementLabel]에 납품하기를 원합니다. 이동에는 약 [travelTime]이 걸립니다.
+
+납품 시 지급: 은 [reward].
+보증금: 스탈러 지폐 [deposit]. 수락할 때 본거지 맵에서 가져가고 납품하면 돌려줍니다.
+기한을 넘기면 보증금을 잃고 [lowFaction_name] 우호도가 [goodwillLoss] 떨어집니다.</li>
+  </HD_Quest_HighContactLow_CrudeMarket.questDescriptionRules.rulesStrings>
+
+  <HD_Quest_HighContactLow_MissingPerson.questNameRules.rulesStrings>
+    <li>questName->실종자</li>
+  </HD_Quest_HighContactLow_MissingPerson.questNameRules.rulesStrings>
+  <HD_Quest_HighContactLow_MissingPerson.questDescriptionRules.rulesStrings>
+    <li>questDescription->[highFaction_name]과(와)의 교역을 맡은 [contact_nameFull]이(가) 길에서 무법자들에게 붙잡혔습니다. [contact_nameDef]은(는) 그들의 은신처 감방에 갇혀 감시를 받고 있습니다.
+
+은신처로 구출팀을 보내 감방을 열고 [contact_nameDef]을(를) 풀어 주십시오. 풀려난 [contact_nameDef]은(는) 은신처를 벗어날 때까지 지시를 따르고, 그 뒤에는 혼자 집으로 돌아갑니다.
+
+[contact_nameDef]을(를) 데려오지 못한 채 구출팀이 떠나거나 무법자들이 자리를 옮기면 나중에 다시 시도해야 합니다. [contact_nameDef]이(가) 죽으면 오랫동안 연줄이 끊깁니다. 우리 손으로 [contact_nameDef]을(를) 죽이면 [highFaction_name]의 누구도 다시는 이 길로 우리와 거래하지 않습니다.</li>
+  </HD_Quest_HighContactLow_MissingPerson.questDescriptionRules.rulesStrings>
+
+  <HD_Quest_HighContactLow_BusinessAsUsual.questNameRules.rulesStrings>
+    <li>questName->거래 개시</li>
+  </HD_Quest_HighContactLow_BusinessAsUsual.questNameRules.rulesStrings>
+  <HD_Quest_HighContactLow_BusinessAsUsual.questDescriptionRules.rulesStrings>
+    <li>questDescription->[highFaction_name]과(와)의 교역을 맡은 담당자가 업무에 복귀해, 정착지를 그 국가의 인트라넷에 연결해 주겠다고 제안했습니다. 인트라넷은 그 국가의 회사들이 무전 대신 쓰는 통신망입니다. 연결비는 스탈러 지폐 [payment]이며 무전으로 지불합니다.</li>
+  </HD_Quest_HighContactLow_BusinessAsUsual.questDescriptionRules.rulesStrings>
+</LanguageData>
