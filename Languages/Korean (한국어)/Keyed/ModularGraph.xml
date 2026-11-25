@@ -4,10 +4,23 @@
   <HDG_Command_Modding>실험적 모딩</HDG_Command_Modding>
   <HDG_Command_ModdingDesc>실험적 모딩 화면을 엽니다. 한 파츠가 두 부모 파츠에 동시에 걸릴 수 있고, 화면 안에서 총을 격발하고 작동시켜 볼 수 있습니다. 파츠는 아이템 없이 자유롭게 교체됩니다.</HDG_Command_ModdingDesc>
   <HDG_Window_Title>실험적 모딩 — {0}</HDG_Window_Title>
-  <HDG_Window_Subtitle>왼쪽에서 슬롯을 고른 뒤 파츠를 고르십시오. 미리보기의 파츠를 누르면 해당 슬롯이 선택됩니다.</HDG_Window_Subtitle>
+  <HDG_Window_Hint>파츠 트리에서 슬롯을 고른 뒤 카탈로그에서 파츠를 고르십시오. 미리보기의 파츠를 누르면 해당 슬롯이 선택됩니다. 미리보기에서 휠로 확대하고 끌어서 이동합니다.</HDG_Window_Hint>
 
   <HDG_Slot_Empty>(비어 있음)</HDG_Slot_Empty>
   <HDG_Slot_Parents>부모 {0}개</HDG_Slot_Parents>
+  <HDG_Slot_Required>필수: 이 자리에 파츠가 없으면 격발할 수 없습니다.</HDG_Slot_Required>
+  <HDG_SlotGroup_lower>하부</HDG_SlotGroup_lower>
+  <HDG_SlotGroup_upper>상부</HDG_SlotGroup_upper>
+  <HDG_SlotGroup_barrel>총열·총구</HDG_SlotGroup_barrel>
+  <HDG_SlotGroup_rail>레일</HDG_SlotGroup_rail>
+  <HDG_SlotGroup_ammo>탄종</HDG_SlotGroup_ammo>
+  <HDG_SlotGroup_other>기타</HDG_SlotGroup_other>
+  <HDG_Tree_Search>파츠 검색…</HDG_Tree_Search>
+  <HDG_Panel_Tree>파츠</HDG_Panel_Tree>
+  <HDG_Panel_Stats>조립 상태</HDG_Panel_Stats>
+  <HDG_Panel_Catalog>카탈로그</HDG_Panel_Catalog>
+  <HDG_Catalog_Title>카탈로그: {0}</HDG_Catalog_Title>
+  <HDG_Catalog_None>파츠 트리에서 슬롯을 고르십시오.</HDG_Catalog_None>
   <HDG_Slot_lower_receiver>하부 총몸</HDG_Slot_lower_receiver>
   <HDG_Slot_trigger_group>방아쇠 뭉치</HDG_Slot_trigger_group>
   <HDG_Slot_pistol_grip>권총손잡이</HDG_Slot_pistol_grip>
@@ -53,14 +66,17 @@
   <HDG_Socket_ar15_hg_cap_carbine>카빈 총열덮개 앞 캡</HDG_Socket_ar15_hg_cap_carbine>
   <HDG_Socket_ar15_hg_cap_rifle>소총 총열덮개 앞 캡</HDG_Socket_ar15_hg_cap_rifle>
 
-  <HDG_Remove>{0} 제거</HDG_Remove>
-  <HDG_Remove_Desc>이 파츠를 떼어 냅니다. 여기에 장착된 파츠도 함께 빠집니다.</HDG_Remove_Desc>
+  <HDG_Remove>제거</HDG_Remove>
+  <HDG_Remove_Desc>{0}을(를) 떼어 냅니다. 여기에 장착된 파츠도 함께 빠집니다.</HDG_Remove_Desc>
+  <HDG_Remove_Nothing>뗄 파츠 없음</HDG_Remove_Nothing>
   <HDG_Candidate_Installed>장착됨</HDG_Candidate_Installed>
   <HDG_Candidate_Fits>장착 가능</HDG_Candidate_Fits>
-  <HDG_Candidate_Loose>헐겁게 맞음: 신뢰성 감소</HDG_Candidate_Loose>
-  <HDG_Candidate_Drops>장착 가능, 딸린 파츠 {0}개가 빠짐</HDG_Candidate_Drops>
+  <HDG_Candidate_Loose>헐거움</HDG_Candidate_Loose>
+  <HDG_Candidate_LooseDesc>장착되지만 설계대로 맞지 않아 신뢰성이 떨어집니다.</HDG_Candidate_LooseDesc>
+  <HDG_Candidate_Drops>{0}개 빠짐</HDG_Candidate_Drops>
   <HDG_Candidate_DropList>함께 빠지는 파츠: {0}</HDG_Candidate_DropList>
-  <HDG_Candidate_NoMount>필요: {0}</HDG_Candidate_NoMount>
+  <HDG_Candidate_NoMount>거치대 없음</HDG_Candidate_NoMount>
+  <HDG_Candidate_NoMountDesc>필요: {0}</HDG_Candidate_NoMountDesc>
   <HDG_Candidate_SocketFull>비어 있는 장착 위치</HDG_Candidate_SocketFull>
   <HDG_Message_LooseFit>{0}이(가) 장착되었지만 설계대로 맞지 않습니다. 신뢰성을 확인하십시오.</HDG_Message_LooseFit>
   <HDG_Message_CannotFire>필수 파츠 없음: {0}</HDG_Message_CannotFire>
@@ -69,6 +85,11 @@
   <HDG_Button_Charge>장전 손잡이</HDG_Button_Charge>
   <HDG_Button_Reload>재장전</HDG_Button_Reload>
   <HDG_Button_Factory>기본 파츠</HDG_Button_Factory>
+  <HDG_Button_Factory_Desc>모든 파츠를 기본 파츠로 되돌리고 가스 조절을 초기화합니다.</HDG_Button_Factory_Desc>
+  <HDG_Button_Undo>되돌리기</HDG_Button_Undo>
+  <HDG_Button_Undo_Desc>마지막 파츠·가스·탄종 변경을 되돌립니다(남은 횟수 {0}).</HDG_Button_Undo_Desc>
+  <HDG_Button_ResetView>시점 초기화</HDG_Button_ResetView>
+  <HDG_Button_ResetView_Desc>확대하거나 옮긴 미리보기를 총 전체가 보이도록 되돌립니다.</HDG_Button_ResetView_Desc>
   <HDG_Toggle_SlowMotion>느리게 보기</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>파츠 연결 표시</HDG_Toggle_Links>
 
@@ -79,7 +100,6 @@
   <HDG_Status_Empty>탄이 없습니다. 재장전한 뒤 장전 손잡이를 당기십시오.</HDG_Status_Empty>
   <HDG_Status_Rounds>{0} / {1}발</HDG_Status_Rounds>
 
-  <HDG_Stats_Title>조립 상태</HDG_Stats_Title>
   <HDG_Stats_Mass>파츠 질량: {0}kg</HDG_Stats_Mass>
   <HDG_Stats_Capacity>탄창: {0}발</HDG_Stats_Capacity>
   <HDG_Stats_NoMagazine>탄창 없음</HDG_Stats_NoMagazine>
@@ -95,10 +115,13 @@
   <HDG_Gas_Short>후퇴 부족</HDG_Gas_Short>
   <HDG_Gas_Nominal>정상</HDG_Gas_Nominal>
   <HDG_Gas_Over>가스 과다</HDG_Gas_Over>
-  <HDG_Stats_Muzzle>총구 화염 {0} · 연기 {1}</HDG_Stats_Muzzle>
+  <HDG_Stats_Flash>총구 화염: {0}</HDG_Stats_Flash>
+  <HDG_Stats_Smoke>연기: {0}</HDG_Stats_Smoke>
   <HDG_Stats_MuzzleDetail>총열 {0}인치, 소염 {1}. 화염과 연기는 이 설정으로 생성됩니다.</HDG_Stats_MuzzleDetail>
   <HDG_Stats_Reliability>신뢰성</HDG_Stats_Reliability>
   <HDG_Stats_Base>기본 작동 성공률: {0}</HDG_Stats_Base>
+  <HDG_Stats_Factors>신뢰성 요인 ({0})</HDG_Stats_Factors>
+  <HDG_Stats_Comparing>비교: {0}</HDG_Stats_Comparing>
   <HDG_Stats_Factor>{0}: ×{1}</HDG_Stats_Factor>
   <HDG_Stats_CycleChance>작동 성공률: {0}</HDG_Stats_CycleChance>
   <HDG_Stats_Stoppage>약 {0}발마다 작동 불량 1회</HDG_Stats_Stoppage>

@@ -12,25 +12,21 @@ using Vector2 = System.Numerics.Vector2;
 namespace Helodrace.ModernWar.ModularGraph
 {
     /// <summary>
-    /// Experimental modding window for graph-assembled rifles. The left column swaps parts by
-    /// slot, the centre draws the rifle from its vector-cut layers with an outline generated
-    /// here, and plays installation, firing and charging animations. The right column shows
-    /// the experimental gas and reliability model.
+    /// Experimental modding window for graph-assembled rifles, laid out like the tree-modding
+    /// window: a parts tree grouped by area of the rifle, the preview in the centre, assembly
+    /// stats with the deltas of the hovered catalog part, and an image-tile catalog of the
+    /// selected slot along the bottom. The preview draws the rifle from its vector-cut layers
+    /// with an outline generated here, and plays installation, firing and charging animations.
+    /// The panels can be docked elsewhere (see the Docking part of this class).
     /// </summary>
-    public sealed class Dialog_GraphModularWeapon : Window
+    public sealed partial class Dialog_GraphModularWeapon : Window
     {
-        private static readonly string[] SlotOrder =
-        {
-            "lower_receiver", "trigger_group", "pistol_grip", "buffer_tube", "stock", "upper_receiver",
-            "carry_handle", "bolt_carrier_group", "barrel", "gas_block", "gas_tube", "handguard", "muzzle", "magazine",
-        };
-
         private static readonly Color Background = new Color(0.075f, 0.085f, 0.09f);
         private static readonly Color PreviewBackground = new Color(0.62f, 0.64f, 0.6f);
         private static readonly Color SelectedTint = new Color(1f, 0.93f, 0.62f);
         private static readonly Color HoverTint = new Color(0.72f, 0.9f, 1f);
         private const float InstallSeconds = 0.38f;
-        /// <summary>Selection key of the ammunition row below the part slots.</summary>
+        /// <summary>Selection key of the ammunition row, listed in the frame's slot groups like a part slot.</summary>
         public const string AmmoSlot = "ammunition";
         /// <summary>Time to move into or out of an inspection pose at normal speed.</summary>
         private const float PoseSeconds = 0.35f;
@@ -59,10 +55,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private readonly Dictionary<GraphWeaponPartDef, double> installedAt = new Dictionary<GraphWeaponPartDef, double>();
         private readonly List<Ghost> ghosts = new List<Ghost>();
         private readonly List<DrawItem> drawItems = new List<DrawItem>();
-        private readonly List<string> slots;
         private string selectedSlot;
         private GraphWeaponPartDef hoveredPart;
-        private Vector2 partsScroll, candidatesScroll;
         private bool showLinks = true;
         private bool slowMotion;
         private string message;
@@ -80,7 +74,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private GraphInspectPose demoPose;
         private double demoStart = double.NegativeInfinity;
         private string demoSlot;
-        // Catalog row under the mouse: drawn see-through where it would be installed.
+        // Catalog tile under the mouse: drawn see-through where it would be installed.
         private GraphWeaponPartDef candidate, forcedCandidate, cachedCandidate;
         private List<GraphWeaponPartDef> candidateParts, candidateDropped;
         private GraphPartNode candidateNode;
@@ -110,6 +104,25 @@ namespace Helodrace.ModernWar.ModularGraph
         private const float ChamberRoundLayer = 10.5f, MagazineRoundLayer = 5.5f;
         private AmmoChange ammoChange;
 
+        /// <summary>Parts, gas setting and ammunition before one change, for the undo button.</summary>
+        private sealed class Snapshot
+        {
+            public List<GraphWeaponPartDef> parts;
+            public float gas;
+            public ThingDef ammo;
+        }
+
+        private const int UndoLimit = 50;
+        private readonly List<Snapshot> undo = new List<Snapshot>();
+
+        // Preview camera: wheel zoom and drag panning on top of the automatic fit.
+        private const float MinZoom = 0.5f, MaxZoom = 6f, ZoomStep = 1.15f;
+        private float userZoom = 1f;
+        private Vector2 userPan;
+        private bool snapView, panning;
+        private float fitScale;
+        private Vector2 fitCentre, fitAnchor;
+
         public Dialog_GraphModularWeapon(CompGraphModularWeapon comp)
         {
             this.comp = comp;
@@ -117,10 +130,8 @@ namespace Helodrace.ModernWar.ModularGraph
             absorbInputAroundWindow = true;
             forcePause = true;
             closeOnClickedOutside = false;
-            slots = comp.Frame.AvailableParts.Select(part => part.slot).Distinct()
-                .OrderBy(slot => { int index = Array.IndexOf(SlotOrder, slot); return index < 0 ? int.MaxValue : index; })
-                .ThenBy(slot => slot).ToList();
-            selectedSlot = slots.FirstOrDefault();
+            groups = BuildSlotGroups();
+            selectedSlot = groups.FirstOrDefault()?.slots.FirstOrDefault();
             animator.RoundsLoaded = comp.Performance?.Capacity ?? 0;
         }
 
@@ -132,219 +143,27 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             Rect inRect = gameRect.ToNative();
             double now = Now;
+            if (Event.current.rawType == EventType.MouseUp) gasEditing = false;
             animator.SlowMotion = slowMotion ? 14f : 4f;
             animator.Update(now);
             ghosts.RemoveAll(ghost => now - ghost.start > InstallSeconds);
             UpdatePoses(now);
+            UpdatePreviewStats();
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width - 40f, 34f).ToGame(),
-                "HDG_Window_Title".Translate(comp.Frame.LabelCap));
-            Text.Font = GameFont.Small;
-            GUI.color = new Color(0.7f, 0.75f, 0.78f).ToGame();
-            Widgets.Label(new Rect(inRect.x, inRect.y + 32f, inRect.width - 40f, 22f).ToGame(), "HDG_Window_Subtitle".Translate());
-            GUI.color = Color.white.ToGame();
-
-            float top = inRect.y + 60f;
-            float height = inRect.height - 60f;
-            Rect left = new Rect(inRect.x, top, 320f, height);
-            Rect right = new Rect(inRect.xMax - 300f, top, 300f, height);
-            Rect center = new Rect(left.xMax + 12f, top, right.x - left.xMax - 24f, height);
-            DrawSlots(left);
-            DrawPreviewPanel(center, now);
-            DrawStats(right);
+            DrawHeader(new Rect(inRect.x, inRect.y, inRect.width, HeaderHeight), now);
+            Rect footer = new Rect(inRect.x, inRect.yMax - FooterHeight, inRect.width, FooterHeight);
+            Rect body = new Rect(inRect.x, inRect.y + HeaderHeight, inRect.width, footer.y - inRect.y - HeaderHeight - 6f);
+            DrawBody(body, now);
+            DrawFooter(footer);
         }
 
-        // ---------------------------------------------------------------- slots
-
-        private void DrawSlots(Rect rect)
-        {
-            Widgets.DrawBoxSolid(rect.ToGame(), Background.ToGame());
-            GraphWeaponAssembly assembly = comp.Assembly;
-            // The ammunition is not a part; it gets its own row under the slots.
-            int rows = slots.Count + (ShowsAmmo ? 1 : 0);
-            float slotsHeight = Mathf.Min(rows * 46f, rect.height * 0.55f);
-            Rect slotsRect = new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, slotsHeight);
-            Rect view = new Rect(0f, 0f, slotsRect.width - 16f, rows * 46f);
-            UnityEngine.Vector2 scroll = partsScroll.ToGame();
-            Widgets.BeginScrollView(slotsRect.ToGame(), ref scroll, view.ToGame());
-            for (int i = 0; i < slots.Count; i++)
-                DrawSlotRow(new Rect(0f, i * 46f, view.width, 44f), slots[i], assembly);
-            if (ShowsAmmo) DrawAmmoRow(new Rect(0f, slots.Count * 46f, view.width, 44f));
-            Widgets.EndScrollView();
-            partsScroll = scroll.ToNative();
-
-            Rect candidates = new Rect(rect.x + 4f, slotsRect.yMax + 8f, rect.width - 8f, rect.yMax - slotsRect.yMax - 12f);
-            DrawCandidates(candidates, assembly);
-        }
-
-        private void DrawSlotRow(Rect row, string slot, GraphWeaponAssembly assembly)
-        {
-            GraphPartNode node = assembly.InSlot(slot);
-            bool selected = slot == selectedSlot;
-            Widgets.DrawBoxSolid(row.ToGame(), (selected ? new Color(0.22f, 0.24f, 0.2f) : new Color(0.12f, 0.13f, 0.14f)).ToGame());
-            if (node != null && node.def == hoveredPart) Widgets.DrawHighlight(row.ToGame());
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.65f, 0.7f, 0.72f).ToGame();
-            Widgets.Label(new Rect(row.x + 6f, row.y + 2f, row.width - 12f, 16f).ToGame(), SlotLabel(slot));
-            Text.Font = GameFont.Small;
-            GUI.color = (node == null ? new Color(0.6f, 0.45f, 0.4f) : Color.white).ToGame();
-            string text = node == null ? "HDG_Slot_Empty".Translate().ToString() : node.def.LabelCap.ToString();
-            Widgets.Label(new Rect(row.x + 6f, row.y + 17f, row.width - 12f, 24f).ToGame(), text);
-            GUI.color = Color.white.ToGame();
-            if (node != null && node.links.Count > 1)
-            {
-                // Mark parts carried by more than one parent.
-                Text.Font = GameFont.Tiny;
-                GUI.color = new Color(0.55f, 0.85f, 1f).ToGame();
-                Widgets.Label(new Rect(row.xMax - 74f, row.y + 2f, 70f, 16f).ToGame(),
-                    "HDG_Slot_Parents".Translate(node.links.Count));
-                GUI.color = Color.white.ToGame();
-                Text.Font = GameFont.Small;
-            }
-            if (node != null) TooltipHandler.TipRegion(row.ToGame(), PartTooltip(node));
-            if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = slot;
-        }
-
-        private bool ShowsAmmo => comp.Frame.ammunition.Count > 0 && !GraphAmmo.CombatExtendedActive;
-
-        private void DrawAmmoRow(Rect row)
-        {
-            bool selected = selectedSlot == AmmoSlot;
-            Widgets.DrawBoxSolid(row.ToGame(), (selected ? new Color(0.22f, 0.24f, 0.2f) : new Color(0.12f, 0.13f, 0.14f)).ToGame());
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.65f, 0.7f, 0.72f).ToGame();
-            Widgets.Label(new Rect(row.x + 6f, row.y + 2f, row.width - 12f, 16f).ToGame(), SlotLabel(AmmoSlot));
-            Text.Font = GameFont.Small;
-            GUI.color = Color.white.ToGame();
-            Widgets.Label(new Rect(row.x + 6f, row.y + 17f, row.width - 12f, 24f).ToGame(), comp.Ammo?.LabelCap.ToString() ?? "");
-            if (comp.Ammo != null) TooltipHandler.TipRegion(row.ToGame(), comp.Ammo.description ?? "");
-            if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = AmmoSlot;
-        }
-
-        /// <summary>The frame's cartridges, with the round drawn beside each name.</summary>
-        private void DrawAmmoOptions(Rect rect)
-        {
-            List<GraphAmmoOption> options = comp.Frame.ammunition;
-            const float rowHeight = 50f;
-            Rect view = new Rect(0f, 0f, rect.width - 16f, options.Count * rowHeight);
-            UnityEngine.Vector2 scroll = candidatesScroll.ToGame();
-            Widgets.BeginScrollView(rect.ToGame(), ref scroll, view.ToGame());
-            for (int i = 0; i < options.Count; i++)
-            {
-                GraphAmmoOption option = options[i];
-                Rect row = new Rect(0f, i * rowHeight, view.width, rowHeight - 4f);
-                bool loaded = option.ammo == comp.Ammo;
-                ResearchProjectDef missing = GraphAmmo.MissingResearch(option.ammo);
-                Widgets.DrawBoxSolid(row.ToGame(), (loaded ? new Color(0.2f, 0.27f, 0.2f) : new Color(0.13f, 0.14f, 0.15f)).ToGame());
-                if (Mouse.IsOver(row.ToGame())) Widgets.DrawHighlight(row.ToGame());
-                Texture2D round = ContentFinder<Texture2D>.Get(option.roundTexPath, false);
-                const float imageWidth = 72f;
-                if (round != null)
-                {
-                    float height = imageWidth * round.height / round.width;
-                    GUI.DrawTexture(new Rect(row.x + 6f, row.y + row.height * 0.5f - height * 0.5f, imageWidth, height).ToGame(), round);
-                }
-                float textX = row.x + imageWidth + 14f;
-                GUI.color = (missing == null || loaded ? Color.white : new Color(0.55f, 0.55f, 0.55f)).ToGame();
-                Widgets.Label(new Rect(textX, row.y + 3f, row.xMax - textX - 4f, 22f).ToGame(), option.ammo.LabelCap);
-                Text.Font = GameFont.Tiny;
-                string status = loaded ? "HDG_Ammo_Loaded".Translate().ToString()
-                    : missing != null ? "HDG_Ammo_Research".Translate(missing.LabelCap).ToString()
-                    : "HDG_Ammo_Available".Translate().ToString();
-                GUI.color = (missing != null && !loaded ? new Color(0.85f, 0.5f, 0.45f) : new Color(0.65f, 0.75f, 0.7f)).ToGame();
-                Widgets.Label(new Rect(textX, row.y + 25f, row.xMax - textX - 4f, 18f).ToGame(), status);
-                Text.Font = GameFont.Small;
-                GUI.color = Color.white.ToGame();
-                TooltipHandler.TipRegion(row.ToGame(), option.ammo.description ?? "");
-                if (!loaded && missing == null && Widgets.ButtonInvisible(row.ToGame())) ChangeAmmo(option.ammo);
-            }
-            Widgets.EndScrollView();
-            candidatesScroll = scroll.ToNative();
-        }
-
-        private void DrawCandidates(Rect rect, GraphWeaponAssembly assembly)
-        {
-            if (Event.current.type == EventType.Repaint) candidate = null;
-            if (selectedSlot == null) return;
-            if (selectedSlot == AmmoSlot)
-            {
-                Widgets.DrawLineHorizontal(rect.x, rect.y - 4f, rect.width);
-                DrawAmmoOptions(rect);
-                return;
-            }
-            Widgets.DrawLineHorizontal(rect.x, rect.y - 4f, rect.width);
-            GraphPartNode current = assembly.InSlot(selectedSlot);
-            List<GraphWeaponPartDef> options = comp.Frame.AvailableParts.Where(part => part.slot == selectedSlot).ToList();
-            float rowHeight = 50f;
-            float y = 0f;
-            Rect view = new Rect(0f, 0f, rect.width - 16f, (options.Count + 1) * rowHeight);
-            UnityEngine.Vector2 scroll = candidatesScroll.ToGame();
-            Widgets.BeginScrollView(rect.ToGame(), ref scroll, view.ToGame());
-            if (current != null)
-            {
-                Rect row = new Rect(0f, y, view.width, rowHeight - 4f);
-                List<GraphWeaponPartDef> dropped;
-                GraphWeaponAssembly.Remove(comp.Parts.ToList(), current.def, out dropped);
-                string tip = "HDG_Remove_Desc".Translate() + DroppedText(dropped, current.def);
-                TooltipHandler.TipRegion(row.ToGame(), tip);
-                if (Widgets.ButtonText(row.ToGame(), "HDG_Remove".Translate(current.def.LabelCap))) RemovePart(current.def);
-                y += rowHeight;
-            }
-            foreach (GraphWeaponPartDef option in options)
-            {
-                Rect row = new Rect(0f, y, view.width, rowHeight - 4f);
-                y += rowHeight;
-                bool installed = current != null && current.def == option;
-                List<GraphWeaponPartDef> dropped = null;
-                bool loose = false;
-                List<GraphWeaponPartDef> result = installed ? null
-                    : GraphWeaponAssembly.Install(comp.Parts.ToList(), option, out dropped, out loose);
-                Widgets.DrawBoxSolid(row.ToGame(), (installed ? new Color(0.2f, 0.27f, 0.2f) : new Color(0.13f, 0.14f, 0.15f)).ToGame());
-                if (Mouse.IsOver(row.ToGame()))
-                {
-                    Widgets.DrawHighlight(row.ToGame());
-                    if (result != null && Event.current.type == EventType.Repaint) candidate = option;
-                }
-                GUI.color = (installed || result != null ? Color.white : new Color(0.55f, 0.55f, 0.55f)).ToGame();
-                Widgets.Label(new Rect(row.x + 6f, row.y + 3f, row.width - 12f, 22f).ToGame(), option.LabelCap);
-                Text.Font = GameFont.Tiny;
-                string status = installed ? "HDG_Candidate_Installed".Translate().ToString()
-                    : result == null ? "HDG_Candidate_NoMount".Translate(MissingText(assembly, option)).ToString()
-                    : loose ? "HDG_Candidate_Loose".Translate().ToString()
-                    : dropped.Count > (current != null ? 1 : 0) ? "HDG_Candidate_Drops".Translate(dropped.Count - (current != null ? 1 : 0)).ToString()
-                    : "HDG_Candidate_Fits".Translate().ToString();
-                GUI.color = (result == null && !installed ? new Color(0.85f, 0.5f, 0.45f)
-                    : loose ? new Color(1f, 0.72f, 0.35f) : new Color(0.65f, 0.75f, 0.7f)).ToGame();
-                Widgets.Label(new Rect(row.x + 6f, row.y + 25f, row.width - 12f, 18f).ToGame(), status);
-                Text.Font = GameFont.Small;
-                GUI.color = Color.white.ToGame();
-                string tip = option.description ?? "";
-                if (result != null) tip += DroppedText(dropped, current?.def);
-                if (!tip.NullOrEmpty()) TooltipHandler.TipRegion(row.ToGame(), tip);
-                if (result != null && Widgets.ButtonInvisible(row.ToGame())) InstallPart(option, result, dropped, loose);
-            }
-            Widgets.EndScrollView();
-            candidatesScroll = scroll.ToNative();
-        }
-
-        private static string DroppedText(List<GraphWeaponPartDef> dropped, GraphWeaponPartDef replaced)
-        {
-            if (dropped == null) return "";
-            List<string> labels = dropped.Where(part => part != replaced).Select(part => part.label).ToList();
-            return labels.Count == 0 ? "" : "\n\n" + "HDG_Candidate_DropList".Translate(labels.ToCommaList());
-        }
-
-        private static string MissingText(GraphWeaponAssembly assembly, GraphWeaponPartDef part)
-        {
-            List<string> missing = assembly.MissingLinks(part).Select(link => SocketLabel(link.type)).ToList();
-            return missing.Count == 0 ? "HDG_Candidate_SocketFull".Translate().ToString() : missing.ToCommaList();
-        }
+        // ---------------------------------------------------------------- changes
 
         private void InstallPart(GraphWeaponPartDef part, List<GraphWeaponPartDef> next,
             List<GraphWeaponPartDef> dropped, bool loose)
         {
             double now = Now;
+            PushUndo();
             AddGhosts(dropped, now);
             comp.SetParts(next);
             installedAt[part] = now;
@@ -360,10 +179,70 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             List<GraphWeaponPartDef> dropped;
             List<GraphWeaponPartDef> next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), part, out dropped);
+            PushUndo();
             AddGhosts(dropped, Now);
             comp.SetParts(next);
             SoundDefOf.Tick_Low.PlayOneShotOnCamera();
             AfterPartsChanged();
+        }
+
+        /// <summary>Puts every factory part back, as the header's button does.</summary>
+        public void ResetToFactory()
+        {
+            double now = Now;
+            PushUndo();
+            AddGhosts(comp.Parts.ToList(), now);
+            comp.ResetToFactory();
+            foreach (GraphWeaponPartDef part in comp.Parts) installedAt[part] = now;
+            AfterPartsChanged();
+        }
+
+        /// <summary>Changes the gas setting as the slider does; one undo step per drag.</summary>
+        public void SetGasSetting(float value)
+        {
+            if (Mathf.Abs(value - comp.GasSetting) < 0.0001f) return;
+            if (!gasEditing) PushUndo();
+            comp.GasSetting = value;
+        }
+
+        private bool gasEditing;
+
+        private void PushUndo()
+        {
+            undo.Add(new Snapshot { parts = comp.Parts.ToList(), gas = comp.GasSetting, ammo = comp.Ammo });
+            if (undo.Count > UndoLimit) undo.RemoveAt(0);
+        }
+
+        /// <summary>Changes the undo button can take back.</summary>
+        public int UndoCount => undo.Count;
+
+        /// <summary>
+        /// Takes back the last part, gas or ammunition change: parts that leave slide off,
+        /// parts that come back slide in, and a different cartridge is loaded by hand again.
+        /// </summary>
+        public bool Undo()
+        {
+            if (undo.Count == 0 || ammoChange != null) return false;
+            Snapshot last = undo[undo.Count - 1];
+            undo.RemoveAt(undo.Count - 1);
+            double now = Now;
+            if (!last.parts.SequenceEqual(comp.Parts))
+            {
+                List<GraphWeaponPartDef> returning = last.parts.Where(part => !comp.Parts.Contains(part)).ToList();
+                AddGhosts(comp.Parts.Where(part => !last.parts.Contains(part)).ToList(), now);
+                comp.SetParts(new List<GraphWeaponPartDef>(last.parts));
+                foreach (GraphWeaponPartDef part in returning) installedAt[part] = now;
+                SoundDefOf.Tick_Low.PlayOneShotOnCamera();
+                AfterPartsChanged();
+            }
+            if (Mathf.Abs(last.gas - comp.GasSetting) > 0.0001f) comp.GasSetting = last.gas;
+            if (last.ammo != comp.Ammo)
+            {
+                ThingDef ammo = last.ammo;
+                void Load() { if (!StartAmmoChange(ammo)) comp.SetAmmo(ammo); }
+                if (Working || !WaitForReassembly(Load)) Load();
+            }
+            return true;
         }
 
         private void AfterPartsChanged()
@@ -401,18 +280,15 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Button(ref x, toolbar, 90f, "HDG_Button_Reload".Translate()))
                 animator.RoundsLoaded = stats.Capacity;
             x += 8f;
+            Rect resetRect = new Rect(toolbar.xMax - 100f, toolbar.y, 100f, toolbar.height);
             Rect slowRect = new Rect(x, toolbar.y + 4f, 118f, 24f);
-            Widgets.CheckboxLabeled(slowRect.ToGame(), "HDG_Toggle_SlowMotion".Translate(), ref slowMotion);
+            if (slowRect.xMax < resetRect.x - 6f)
+                Widgets.CheckboxLabeled(slowRect.ToGame(), "HDG_Toggle_SlowMotion".Translate(), ref slowMotion);
             Rect linkRect = new Rect(slowRect.xMax + 12f, toolbar.y + 4f, 140f, 24f);
-            Widgets.CheckboxLabeled(linkRect.ToGame(), "HDG_Toggle_Links".Translate(), ref showLinks);
-            Rect factoryRect = new Rect(toolbar.xMax - 104f, toolbar.y, 104f, toolbar.height);
-            if (factoryRect.x > linkRect.xMax + 6f && Widgets.ButtonText(factoryRect.ToGame(), "HDG_Button_Factory".Translate()))
-            {
-                AddGhosts(comp.Parts.ToList(), now);
-                comp.ResetToFactory();
-                foreach (GraphWeaponPartDef part in comp.Parts) installedAt[part] = now;
-                AfterPartsChanged();
-            }
+            if (linkRect.xMax < resetRect.x - 6f)
+                Widgets.CheckboxLabeled(linkRect.ToGame(), "HDG_Toggle_Links".Translate(), ref showLinks);
+            if (resetRect.x > x && Widgets.ButtonText(resetRect.ToGame(), "HDG_Button_ResetView".Translate())) ResetView();
+            TooltipHandler.TipRegion(resetRect.ToGame(), "HDG_Button_ResetView_Desc".Translate());
 
             Widgets.DrawBoxSolid(area.ToGame(), PreviewBackground.ToGame());
             GUI.BeginGroup(area.ToGame());
@@ -428,6 +304,47 @@ namespace Helodrace.ModernWar.ModularGraph
             DrawPreviewStatus(local, stats);
             HandlePreviewMouse(local);
             GUI.EndGroup();
+        }
+
+        // ---------------------------------------------------------------- preview camera
+
+        /// <summary>Zoom on top of the automatic fit (1 = fitted).</summary>
+        public float ViewZoom => userZoom;
+
+        /// <summary>Panning on top of the automatic fit, in screen pixels.</summary>
+        public Vector2 ViewPan => userPan;
+
+        /// <summary>Scale the preview draws at now, and the scale that fits the whole rifle.</summary>
+        public float ViewScale => viewScale;
+        public float FitScale => fitScale;
+
+        /// <summary>Zooms about the centre of the preview, as one wheel notch per <see cref="ZoomStep"/>.</summary>
+        public void ZoomView(float factor) => ZoomAt(fitAnchor, factor);
+
+        public void PanView(Vector2 delta)
+        {
+            userPan += delta;
+            snapView = true;
+        }
+
+        /// <summary>Back to the fitted view; the preview eases back to it.</summary>
+        public void ResetView()
+        {
+            userZoom = 1f;
+            userPan = Vector2.Zero;
+        }
+
+        /// <summary>Zooms keeping the canvas point under <paramref name="point"/> (preview-local) in place.</summary>
+        private void ZoomAt(Vector2 point, float factor)
+        {
+            if (fitScale <= 0f) return;
+            float zoom = Mathf.Clamp(userZoom * factor, MinZoom, MaxZoom);
+            float scale = fitScale * userZoom, next = fitScale * zoom;
+            Vector2 origin = fitAnchor - fitCentre * scale + userPan;
+            Vector2 canvas = (point - origin) / scale;
+            userPan = point - fitAnchor + fitCentre * next - canvas * next;
+            userZoom = zoom;
+            snapView = true;
         }
 
         /// <summary>Pulls the trigger once (one burst for burst and automatic triggers).</summary>
@@ -488,7 +405,16 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool ChangeAmmo(ThingDef ammo)
         {
             if (ammo == null || ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null || Working) return false;
-            if (WaitForReassembly(() => ChangeAmmo(ammo))) return true;
+            PushUndo();
+            if (WaitForReassembly(() => { if (!StartAmmoChange(ammo)) comp.SetAmmo(ammo); })) return true;
+            StartAmmoChange(ammo);
+            return true;
+        }
+
+        private bool StartAmmoChange(ThingDef ammo)
+        {
+            if (ammo == null || ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null || ammoChange != null || animator.Busy(Now))
+                return false;
             double now = Now;
             ammoChange = new AmmoChange
             {
@@ -932,6 +858,8 @@ namespace Helodrace.ModernWar.ModularGraph
                     alpha *= Mathf.Lerp(1f, 0.18f, AmmoCutaway(now));
                 // Parts the hovered catalog part would replace or knock off step back.
                 if (candidateNode != null && candidateDropped.Contains(node.def)) alpha *= ReplacedAlpha;
+                // So do the parts the hovered remove tile would take off.
+                else if (candidateNode == null && removalDropped != null && removalDropped.Contains(node.def)) alpha *= ReplacedAlpha;
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
@@ -981,11 +909,21 @@ namespace Helodrace.ModernWar.ModularGraph
             canvasMax.X += 40f;
             canvasMin.Y -= 90f;
             Vector2 size = canvasMax - canvasMin;
-            float target = Mathf.Min((area.width - 40f) / size.X, (area.height - 70f) / size.Y);
+            fitScale = Mathf.Max(0.01f, Mathf.Min((area.width - 40f) / size.X, (area.height - 70f) / size.Y));
+            fitCentre = (canvasMin + canvasMax) * 0.5f;
+            fitAnchor = new Vector2(area.width * 0.5f, area.height * 0.5f - 10f);
+            float target = fitScale * userZoom;
+            Vector2 desired = fitAnchor - fitCentre * target + userPan;
+            if (snapView || viewScale <= 0f)
+            {
+                // The wheel and dragging move the view at once.
+                snapView = false;
+                viewScale = target;
+                viewOrigin = desired;
+                return;
+            }
             // Ease the zoom so swapping a long barrel does not snap the view.
-            viewScale = viewScale <= 0f ? target : Mathf.Lerp(viewScale, target, 0.15f);
-            Vector2 centre = (canvasMin + canvasMax) * 0.5f;
-            Vector2 desired = new Vector2(area.width * 0.5f, area.height * 0.5f - 10f) - centre * viewScale;
+            viewScale = Mathf.Lerp(viewScale, target, 0.15f);
             viewOrigin = viewOrigin == Vector2.Zero ? desired : Vector2.Lerp(viewOrigin, desired, 0.15f);
         }
 
@@ -1214,8 +1152,24 @@ namespace Helodrace.ModernWar.ModularGraph
         private void HandlePreviewMouse(Rect area)
         {
             hoveredPart = null;
-            Vector2 mouse = Event.current.mousePosition.ToNative();
+            Event current = Event.current;
+            Vector2 mouse = current.mousePosition.ToNative();
+            if (panning)
+            {
+                if (current.type == EventType.MouseDrag)
+                {
+                    PanView(current.delta.ToNative());
+                    current.Use();
+                }
+                else if (current.rawType == EventType.MouseUp) panning = false;
+            }
             if (!area.Contains(mouse)) return;
+            if (current.type == EventType.ScrollWheel)
+            {
+                ZoomAt(mouse, current.delta.y < 0f ? ZoomStep : 1f / ZoomStep);
+                current.Use();
+                return;
+            }
             for (int i = drawItems.Count - 1; i >= 0; i--)
             {
                 DrawItem item = drawItems[i];
@@ -1236,98 +1190,19 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 GraphPartNode node = comp.Assembly.NodeFor(hoveredPart);
                 if (node != null) TooltipHandler.TipRegion(area.ToGame(), PartTooltip(node));
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
+                if (current.type == EventType.MouseDown && current.button == 0)
                 {
                     selectedSlot = hoveredPart.slot;
-                    Event.current.Use();
+                    panning = true;
+                    current.Use();
                 }
             }
-        }
-
-        // ---------------------------------------------------------------- stats
-
-        private void DrawStats(Rect rect)
-        {
-            Widgets.DrawBoxSolid(rect.ToGame(), Background.ToGame());
-            GraphWeaponPerformance stats = comp.Performance;
-            var listing = new Listing_Standard();
-            listing.Begin(rect.ToGame().ContractedBy(10f));
-            Text.Font = GameFont.Medium;
-            listing.Label("HDG_Stats_Title".Translate());
-            Text.Font = GameFont.Small;
-            listing.GapLine();
-
-            listing.Label("HDG_Stats_Mass".Translate(stats.MassKg.ToString("0.00")));
-            listing.Label(stats.Capacity > 0 ? "HDG_Stats_Capacity".Translate(stats.Capacity) : "HDG_Stats_NoMagazine".Translate());
-            listing.Label(stats.Burst <= 0 ? "HDG_Stats_FireModeAuto".Translate() : stats.Burst > 1
-                ? "HDG_Stats_FireModeBurst".Translate(stats.Burst) : "HDG_Stats_FireModeSemi".Translate());
-            listing.Gap(8f);
-
-            Text.Font = GameFont.Medium;
-            listing.Label("HDG_Stats_Gas".Translate());
-            Text.Font = GameFont.Small;
-            if (!stats.HasGas)
-                listing.Label("HDG_Stats_NoGas".Translate());
-            else
+            // Any button pressed on the preview starts panning; a click without moving only selects.
+            if (current.type == EventType.MouseDown && current.button <= 2)
             {
-                listing.Label("HDG_Stats_GasSetting".Translate(comp.GasSetting.ToStringPercent()));
-                float value = listing.Slider(comp.GasSetting, GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting);
-                value = Mathf.Round(value * 100f) / 100f;
-                if (Mathf.Abs(value - comp.GasSetting) > 0.001f) comp.GasSetting = value;
-                if (listing.ButtonText("HDG_Stats_GasReset".Translate())) comp.GasSetting = 1f;
-                DrawGasGauge(listing.GetRect(34f).ToNative(), stats);
-                listing.Label("HDG_Stats_Rpm".Translate(stats.RoundsPerMinute.ToString("0")));
+                panning = true;
+                current.Use();
             }
-            GraphMuzzleSettings muzzle = GraphMuzzleSettings.From(comp);
-            listing.Label("HDG_Stats_Muzzle".Translate(muzzle.Intensity.ToString("0.00"), muzzle.Smoke.ToString("0.00")));
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.65f, 0.7f, 0.72f).ToGame();
-            listing.Label("HDG_Stats_MuzzleDetail".Translate(muzzle.barrelInches.ToString("0.#"),
-                muzzle.device.flashSuppression.ToStringPercent()));
-            GUI.color = Color.white.ToGame();
-            Text.Font = GameFont.Small;
-            listing.Gap(8f);
-
-            Text.Font = GameFont.Medium;
-            listing.Label("HDG_Stats_Reliability".Translate());
-            Text.Font = GameFont.Small;
-            listing.Label("HDG_Stats_Base".Translate(comp.Frame.baseReliability.ToStringPercent("0.0")));
-            foreach (GraphReliabilityFactor factor in stats.factors)
-            {
-                GUI.color = (factor.multiplier < 0.97f ? new Color(1f, 0.6f, 0.45f) : new Color(1f, 0.85f, 0.6f)).ToGame();
-                listing.Label("HDG_Stats_Factor".Translate(factor.label, factor.multiplier.ToStringPercent("0.0")));
-            }
-            GUI.color = Color.white.ToGame();
-            listing.GapLine();
-            listing.Label("HDG_Stats_CycleChance".Translate(stats.CycleChance.ToStringPercent("0.00")));
-            listing.Label("HDG_Stats_Stoppage".Translate(stats.RoundsPerStoppage >= 100000f
-                ? "∞" : stats.RoundsPerStoppage.ToString("0")));
-            listing.Gap(6f);
-            GUI.color = new Color(0.6f, 0.65f, 0.66f).ToGame();
-            Text.Font = GameFont.Tiny;
-            listing.Label("HDG_Stats_Experimental".Translate());
-            Text.Font = GameFont.Small;
-            GUI.color = Color.white.ToGame();
-            listing.End();
-        }
-
-        private static void DrawGasGauge(Rect rect, GraphWeaponPerformance stats)
-        {
-            Rect bar = new Rect(rect.x, rect.y + 4f, rect.width, 12f);
-            const float min = 0.4f, max = 2f;
-            float Pos(float value) => bar.x + bar.width * Mathf.InverseLerp(min, max, value);
-            Widgets.DrawBoxSolid(bar.ToGame(), new Color(0.45f, 0.2f, 0.18f).ToGame());
-            Widgets.DrawBoxSolid(new Rect(Pos(GraphWeaponPerformance.NominalLow), bar.y,
-                Pos(GraphWeaponPerformance.NominalHigh) - Pos(GraphWeaponPerformance.NominalLow), bar.height).ToGame(),
-                new Color(0.25f, 0.45f, 0.28f).ToGame());
-            float marker = Pos(Mathf.Clamp(stats.GasBalance, min, max));
-            Widgets.DrawBoxSolid(new Rect(marker - 2f, bar.y - 3f, 4f, bar.height + 6f).ToGame(), Color.white.ToGame());
-            Text.Font = GameFont.Tiny;
-            string state = stats.GasState == GraphGasState.ShortStroke ? "HDG_Gas_Short".Translate()
-                : stats.GasState == GraphGasState.OverGassed ? "HDG_Gas_Over".Translate() : "HDG_Gas_Nominal".Translate();
-            Widgets.Label(new Rect(rect.x, bar.yMax + 2f, rect.width, 18f).ToGame(),
-                "HDG_Gas_Balance".Translate(stats.GasBalance.ToString("0.00"), state));
-            Text.Font = GameFont.Small;
         }
 
         // ---------------------------------------------------------------- text

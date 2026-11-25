@@ -92,17 +92,21 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         public static GraphMuzzleSettings From(CompGraphModularWeapon comp)
+            => From(comp.Frame, comp.Assembly, comp.GasSetting, comp.Ammo);
+
+        /// <summary>Settings of any assembly, such as the one a catalog part would make.</summary>
+        public static GraphMuzzleSettings From(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, float gasSetting, Verse.ThingDef ammo)
         {
-            var settings = new GraphMuzzleSettings { gasSetting = comp.GasSetting };
-            GraphCartridge cartridge = GraphAmmo.Adjust(comp.Frame?.cartridge, comp.Frame?.defaultAmmo, comp.Ammo);
-            foreach (GraphPartNode node in comp.Assembly.Supported)
+            var settings = new GraphMuzzleSettings { gasSetting = gasSetting };
+            GraphCartridge cartridge = GraphAmmo.Adjust(frame?.cartridge, frame?.defaultAmmo, ammo);
+            foreach (GraphPartNode node in assembly.Supported)
             {
                 if (node.def.barrelLengthInches > 0f) settings.barrelInches = node.def.barrelLengthInches;
                 if (node.def.cartridge != null) cartridge = node.def.cartridge;
             }
             settings.energy = cartridge?.energy ?? 1f;
             settings.blackPowder = cartridge?.blackPowder == true;
-            settings.device = comp.Assembly.MuzzleDevice ?? GraphMuzzleDevice.Bare;
+            settings.device = assembly.MuzzleDevice ?? GraphMuzzleDevice.Bare;
             return settings;
         }
     }

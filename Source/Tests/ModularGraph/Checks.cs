@@ -605,6 +605,109 @@ public sealed partial class Checks : GameComponent
         dialog.Close();
         shownMk18.Destroy();
         yield return 2;
+        // Window layout: parts tree grouped by Def data, image-tile catalog, stat deltas, undo, zoom.
+        Thing catalogRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center + IntVec3.North, map);
+        var catalogComp = catalogRifle.TryGetComp<CompGraphModularWeapon>();
+        dialog = new Dialog_GraphModularWeapon(catalogComp);
+        Find.WindowStack.Add(dialog);
+        yield return 30;
+        Check(dialog.GroupKeys.SequenceEqual(new[] { "lower", "upper", "barrel", "rail", "ammo" })
+              && dialog.SlotsIn("ammo").SequenceEqual(new[] { Dialog_GraphModularWeapon.AmmoSlot })
+              && dialog.SlotsIn("lower").First() == "lower_receiver" && dialog.SelectedSlot == "lower_receiver",
+            "The parts tree groups slots by the frame's slotGroups: " + string.Join(", ", dialog.GroupKeys));
+        dialog.Search = "HDG_Slot_stock".Translate();
+        Check(dialog.VisibleSlots.SequenceEqual(new[] { "stock" }), "Searching the tree for '" + dialog.Search + "' leaves only the stock");
+        dialog.Search = "";
+        dialog.SetGroupCollapsed("rail", true);
+        Check(!dialog.VisibleSlots.Contains("carry_handle") && dialog.VisibleSlots.Contains("barrel"), "Folding a group hides its slots");
+        dialog.SetGroupCollapsed("rail", false);
+
+        dialog.SelectSlot("buffer_tube");
+        var tubeTiles = dialog.CatalogTiles;
+        GraphWeaponPartDef tube = catalogComp.Assembly.InSlot("buffer_tube").def;
+        GraphWeaponAssembly.Remove(catalogComp.Parts.ToList(), tube, out var tubeDrops);
+        Check(tubeTiles[0].status == GraphTileStatus.Remove && tubeTiles[0].removes == tube && tubeTiles[0].dropCount == tubeDrops.Count && tubeDrops.Count >= 3
+              && tubeTiles.Skip(1).All(t => t.part != null && t.part.slot == "buffer_tube") && tubeTiles.Any(t => t.status == GraphTileStatus.Installed),
+            $"The first catalog tile removes the buffer tube and counts the {tubeTiles[0].dropCount} parts that come off; the rest are buffer tubes");
+        dialog.SelectSlot("barrel");
+        var barrelTile = dialog.CatalogTiles.First(t => t.part == Part("HDG_AR15_Barrel_20A2"));
+        Check(barrelTile.status == GraphTileStatus.Loose && barrelTile.next != null, "The rifle barrel's tile says it fits loosely");
+        dialog.SelectSlot("handguard");
+        var railTile = dialog.CatalogTiles.First(t => t.part == Part("HDG_AR15_Handguard_RIS2"));
+        Check(railTile.status == GraphTileStatus.NoMount && !railTile.missing.NullOrEmpty() && !railTile.Usable,
+            "The free-floating rail's tile says it has no mount (needs: " + railTile.missing + ")");
+        dialog.SelectSlot(Dialog_GraphModularWeapon.AmmoSlot);
+        Check(dialog.CatalogTiles.Count == 6 && dialog.CatalogTiles.Count(t => t.status == GraphTileStatus.AmmoLoaded) == 1
+              && dialog.CatalogTiles.All(t => t.ammo != null), "The ammunition slot's catalog shows the six cartridges, one loaded");
+        yield return 20;
+        Shot("window-catalog-ammo.png");
+        yield return 20;
+
+        // Hovering a tile: see-through part on the rifle and deltas beside the stats.
+        dialog.SelectSlot("barrel");
+        dialog.PreviewCandidate(Part("HDG_AR15_Barrel_20A2"));
+        for (int i = 0; i < 3000 && dialog.ShownDeltas.Count < 5; i++) yield return 1;
+        yield return 4;
+        Shot("window-catalog-hover.png");
+        yield return 20;
+        var deltas = dialog.ShownDeltas;
+        Check(new[] { "mass", "rpm", "flash", "smoke", "reliability" }.All(deltas.ContainsKey) && dialog.ShownCandidate == Part("HDG_AR15_Barrel_20A2")
+              && deltas["mass"] > 0f && Math.Abs(deltas["mass"] - (dialog.PreviewStats.MassKg - catalogComp.Performance.MassKg)) < 0.001f
+              && deltas["flash"] < 0f && deltas["reliability"] < 0f,
+            $"Hovering the rifle barrel draws it see-through and shows the stat changes (mass {deltas["mass"]:+0.00}, rpm {deltas["rpm"]:+0}, flash {deltas["flash"]:+0.00}, smoke {deltas["smoke"]:+0.00}, reliability {deltas["reliability"]:+0.00}%)");
+        dialog.PreviewCandidate(null);
+        for (int i = 0; i < 3000 && dialog.ShownDeltas.Count > 0; i++) yield return 1;
+        Check(dialog.ShownDeltas.Count == 0 && dialog.PreviewStats == null, "The stat changes go when the mouse leaves the tile");
+        dialog.SelectSlot("buffer_tube");
+        dialog.PreviewRemove(tube);
+        for (int i = 0; i < 3000 && !dialog.ShownDeltas.ContainsKey("mass"); i++) yield return 1;
+        yield return 4;
+        Shot("window-catalog-remove.png");
+        yield return 20;
+        Check(dialog.ShownDeltas["mass"] < 0f && !dialog.PreviewStats.CanFire,
+            $"Hovering the remove tile shows the mass it takes off ({dialog.ShownDeltas["mass"]:+0.00} kg) and that the rifle could not fire");
+        dialog.PreviewRemove(null);
+
+        // Undo: removing, gas and ammunition come back one step at a time.
+        List<GraphWeaponPartDef> factoryParts = catalogComp.Parts.ToList();
+        Check(dialog.UndoCount == 0 && dialog.ClickTile(dialog.CatalogTiles[0]) && catalogComp.Assembly.InSlot("buffer_tube") == null
+              && catalogComp.Parts.Count == factoryParts.Count - tubeDrops.Count && dialog.UndoCount == 1,
+            "Clicking the remove tile takes the buffer tube and its dependants off");
+        yield return 20;
+        Shot("window-removed.png");
+        yield return 20;
+        Check(dialog.Undo() && catalogComp.Parts.OrderBy(p => p.defName).SequenceEqual(factoryParts.OrderBy(p => p.defName)) && dialog.UndoCount == 0,
+            "Undo puts the buffer tube and everything that came off with it back");
+        dialog.SetGasSetting(1.3f);
+        dialog.SetGasSetting(1.35f);
+        Check(dialog.UndoCount == 2 && dialog.Undo() && Math.Abs(catalogComp.GasSetting - 1.3f) < 0.001f && dialog.Undo() && Math.Abs(catalogComp.GasSetting - 1f) < 0.001f,
+            "Undo steps the gas setting back");
+        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
+        ThingDef factoryAmmo = catalogComp.Ammo;
+        Check(dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556MK262_Ammo")), "Loading Mk262 for the undo check");
+        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
+        Check(dialog.Undo(), "Undo takes the cartridge change back");
+        bool undoPlayed = false;
+        for (int i = 0; i < 3000 && (dialog.Working || catalogComp.Ammo != factoryAmmo); i++) { undoPlayed |= dialog.AmmoChangeTime >= 0f; yield return 1; }
+        Check(undoPlayed && dialog.AmmoChangeTime < 0f && catalogComp.Ammo == factoryAmmo && !dialog.Undo(),
+            "Undo loads the previous cartridge again by hand (after the pose reassembles), and nothing is left to undo");
+
+        // Preview camera: zoom and pan, then the reset button fits the rifle again.
+        for (int i = 0; i < 3; i++) dialog.ZoomView(1.15f);
+        dialog.PanView(new System.Numerics.Vector2(120f, 30f));
+        yield return 4;
+        Check(dialog.ViewZoom > 1.5f && dialog.ViewScale > dialog.FitScale * 1.45f && dialog.ViewPan.X > 0f,
+            $"Zooming and panning move the preview (zoom x{dialog.ViewZoom:0.00}, scale {dialog.ViewScale / dialog.FitScale:0.00} of the fit)");
+        yield return 16;
+        Shot("window-zoomed.png");
+        yield return 20;
+        dialog.ResetView();
+        for (int i = 0; i < 3000 && Math.Abs(dialog.ViewScale / dialog.FitScale - 1f) > 0.005f; i++) yield return 1;
+        Check(dialog.ViewZoom == 1f && dialog.ViewPan == System.Numerics.Vector2.Zero && Math.Abs(dialog.ViewScale / dialog.FitScale - 1f) <= 0.005f,
+            "Reset view returns to the fitted rifle");
+        dialog.Close();
+        catalogRifle.Destroy();
+        yield return 2;
         next = GraphWeaponAssembly.Install(shownComp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasTube_Rifle"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_A2"), out _, out _);

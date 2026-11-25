@@ -186,6 +186,14 @@
     <!-- The tree-modding 5.56 ammunition: projectile, label and research come from those defs. -->
     <defaultAmmo>HD_Ammunition_556M855A1_Ammo</defaultAmmo>
     <ammoCutaway><li>upper_receiver</li><li>lower_receiver</li></ammoCutaway>
+    <!-- Parts tree of the modding window: areas of the rifle, each listing its slots in order. -->
+    <slotGroups>
+      <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li><li>buffer_tube</li><li>buffer</li><li>stock</li></slots></li>
+      <li><key>upper</key><slots><li>upper_receiver</li><li>bolt_carrier_group</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>gas_block</li><li>gas_tube</li><li>handguard</li><li>muzzle</li><li>suppressor</li></slots></li>
+      <li><key>rail</key><slots><li>carry_handle</li><li>optic</li><li>magnifier</li><li>foregrip</li></slots></li>
+      <li><key>ammo</key><slots><li>ammunition</li></slots></li>
+    </slotGroups>
     <ammunition>
       <li><ammo>HD_Ammunition_556M193_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M193</roundTexPath></li>
       <li><ammo>HD_Ammunition_556M855_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M855</roundTexPath></li>

@@ -4,10 +4,23 @@
   <HDG_Command_Modding>Experimental modding</HDG_Command_Modding>
   <HDG_Command_ModdingDesc>Open the experimental modding window. Parts can sit on two parents at once, and the rifle can be fired and cycled in the window. Parts are swapped freely without items.</HDG_Command_ModdingDesc>
   <HDG_Window_Title>Experimental modding — {0}</HDG_Window_Title>
-  <HDG_Window_Subtitle>Pick a slot on the left, then a part. Click a part in the preview to select its slot.</HDG_Window_Subtitle>
+  <HDG_Window_Hint>Pick a slot in the parts tree, then a part in the catalog. Click a part in the preview to select its slot. Scroll the preview to zoom and drag it to pan.</HDG_Window_Hint>
 
   <HDG_Slot_Empty>(empty)</HDG_Slot_Empty>
   <HDG_Slot_Parents>{0} parents</HDG_Slot_Parents>
+  <HDG_Slot_Required>Required: the rifle cannot fire without a part here.</HDG_Slot_Required>
+  <HDG_SlotGroup_lower>Lower</HDG_SlotGroup_lower>
+  <HDG_SlotGroup_upper>Upper</HDG_SlotGroup_upper>
+  <HDG_SlotGroup_barrel>Barrel and muzzle</HDG_SlotGroup_barrel>
+  <HDG_SlotGroup_rail>Rails</HDG_SlotGroup_rail>
+  <HDG_SlotGroup_ammo>Ammunition</HDG_SlotGroup_ammo>
+  <HDG_SlotGroup_other>Other</HDG_SlotGroup_other>
+  <HDG_Tree_Search>Search parts…</HDG_Tree_Search>
+  <HDG_Panel_Tree>Parts</HDG_Panel_Tree>
+  <HDG_Panel_Stats>Assembly</HDG_Panel_Stats>
+  <HDG_Panel_Catalog>Catalog</HDG_Panel_Catalog>
+  <HDG_Catalog_Title>Catalog: {0}</HDG_Catalog_Title>
+  <HDG_Catalog_None>Select a slot in the parts tree.</HDG_Catalog_None>
   <HDG_Slot_lower_receiver>Lower receiver</HDG_Slot_lower_receiver>
   <HDG_Slot_trigger_group>Trigger group</HDG_Slot_trigger_group>
   <HDG_Slot_pistol_grip>Pistol grip</HDG_Slot_pistol_grip>
@@ -53,14 +66,17 @@
   <HDG_Socket_ar15_hg_cap_carbine>carbine handguard cap</HDG_Socket_ar15_hg_cap_carbine>
   <HDG_Socket_ar15_hg_cap_rifle>rifle handguard cap</HDG_Socket_ar15_hg_cap_rifle>
 
-  <HDG_Remove>Remove {0}</HDG_Remove>
-  <HDG_Remove_Desc>Take this part off. Parts mounted on it come off with it.</HDG_Remove_Desc>
+  <HDG_Remove>Remove</HDG_Remove>
+  <HDG_Remove_Desc>Take {0} off. Parts mounted on it come off with it.</HDG_Remove_Desc>
+  <HDG_Remove_Nothing>Nothing to remove</HDG_Remove_Nothing>
   <HDG_Candidate_Installed>Installed</HDG_Candidate_Installed>
   <HDG_Candidate_Fits>Fits</HDG_Candidate_Fits>
-  <HDG_Candidate_Loose>Fits loosely: reliability cost</HDG_Candidate_Loose>
-  <HDG_Candidate_Drops>Fits, but {0} dependent part(s) come off</HDG_Candidate_Drops>
+  <HDG_Candidate_Loose>Loose</HDG_Candidate_Loose>
+  <HDG_Candidate_LooseDesc>Fits, but not as designed: it costs reliability.</HDG_Candidate_LooseDesc>
+  <HDG_Candidate_Drops>{0} come off</HDG_Candidate_Drops>
   <HDG_Candidate_DropList>Also removes: {0}</HDG_Candidate_DropList>
-  <HDG_Candidate_NoMount>Needs: {0}</HDG_Candidate_NoMount>
+  <HDG_Candidate_NoMount>No mount</HDG_Candidate_NoMount>
+  <HDG_Candidate_NoMountDesc>Needs: {0}</HDG_Candidate_NoMountDesc>
   <HDG_Candidate_SocketFull>a free mounting point</HDG_Candidate_SocketFull>
   <HDG_Message_LooseFit>{0} fits, but not as designed. Check reliability.</HDG_Message_LooseFit>
   <HDG_Message_CannotFire>Missing required parts: {0}</HDG_Message_CannotFire>
@@ -69,6 +85,11 @@
   <HDG_Button_Charge>Charge</HDG_Button_Charge>
   <HDG_Button_Reload>Reload</HDG_Button_Reload>
   <HDG_Button_Factory>Factory parts</HDG_Button_Factory>
+  <HDG_Button_Factory_Desc>Put every factory part back and reset the gas setting.</HDG_Button_Factory_Desc>
+  <HDG_Button_Undo>Undo</HDG_Button_Undo>
+  <HDG_Button_Undo_Desc>Take back the last part, gas or ammunition change ({0} left).</HDG_Button_Undo_Desc>
+  <HDG_Button_ResetView>Reset view</HDG_Button_ResetView>
+  <HDG_Button_ResetView_Desc>Fit the whole rifle in the preview again after zooming or panning.</HDG_Button_ResetView_Desc>
   <HDG_Toggle_SlowMotion>Slow motion</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>Show part links</HDG_Toggle_Links>
 
@@ -79,7 +100,6 @@
   <HDG_Status_Empty>Empty. Reload, then charge.</HDG_Status_Empty>
   <HDG_Status_Rounds>{0} / {1} rounds</HDG_Status_Rounds>
 
-  <HDG_Stats_Title>Assembly</HDG_Stats_Title>
   <HDG_Stats_Mass>Parts mass: {0} kg</HDG_Stats_Mass>
   <HDG_Stats_Capacity>Magazine: {0} rounds</HDG_Stats_Capacity>
   <HDG_Stats_NoMagazine>No magazine</HDG_Stats_NoMagazine>
@@ -95,10 +115,13 @@
   <HDG_Gas_Short>short-stroking</HDG_Gas_Short>
   <HDG_Gas_Nominal>nominal</HDG_Gas_Nominal>
   <HDG_Gas_Over>over-gassed</HDG_Gas_Over>
-  <HDG_Stats_Muzzle>Muzzle flash {0} · smoke {1}</HDG_Stats_Muzzle>
+  <HDG_Stats_Flash>Muzzle flash: {0}</HDG_Stats_Flash>
+  <HDG_Stats_Smoke>Smoke: {0}</HDG_Stats_Smoke>
   <HDG_Stats_MuzzleDetail>{0}-inch barrel, flash suppression {1}. Flash and smoke are generated from these settings.</HDG_Stats_MuzzleDetail>
   <HDG_Stats_Reliability>Reliability</HDG_Stats_Reliability>
   <HDG_Stats_Base>Base cycle chance: {0}</HDG_Stats_Base>
+  <HDG_Stats_Factors>Reliability factors ({0})</HDG_Stats_Factors>
+  <HDG_Stats_Comparing>Compared: {0}</HDG_Stats_Comparing>
   <HDG_Stats_Factor>{0}: ×{1}</HDG_Stats_Factor>
   <HDG_Stats_CycleChance>Cycle completes: {0}</HDG_Stats_CycleChance>
   <HDG_Stats_Stoppage>About one stoppage every {0} rounds</HDG_Stats_Stoppage>

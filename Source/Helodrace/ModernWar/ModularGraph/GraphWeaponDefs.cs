@@ -207,6 +207,17 @@ namespace Helodrace.ModernWar.ModularGraph
         public float demoTravel = 0.5f;
     }
 
+    /// <summary>
+    /// One area of the rifle in the modding window's parts tree (lower, upper, barrel...). The
+    /// label is the Keyed string <c>HDG_SlotGroup_</c> + <see cref="key"/>; slots are listed
+    /// in the order the tree shows them. The ammunition row is the slot <c>ammunition</c>.
+    /// </summary>
+    public sealed class GraphSlotGroup
+    {
+        public string key;
+        public List<string> slots = new List<string>();
+    }
+
     /// <summary>An experimental rifle: its default parts and cycling data.</summary>
     public class GraphWeaponFrameDef : Def
     {
@@ -228,6 +239,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public ThingDef defaultAmmo;
         /// <summary>Slots turned see-through while ammunition is changed by hand, to show the chamber and magazine well.</summary>
         public List<string> ammoCutaway = new List<string>();
+        /// <summary>How the modding window groups and orders the slots in its parts tree.</summary>
+        public List<GraphSlotGroup> slotGroups = new List<GraphSlotGroup>();
 
         public GraphAmmoOption AmmoOption(ThingDef ammo)
         {
@@ -272,6 +285,8 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphAmmoOption option in ammunition)
                 if (option.ammo == null || option.roundTexPath.NullOrEmpty() || GraphAmmo.ProjectileOf(option.ammo) == null)
                     yield return "ammunition entry needs an ammo def with a projectile override and a roundTexPath";
+            foreach (GraphSlotGroup group in slotGroups)
+                if (group.key.NullOrEmpty() || group.slots.Count == 0) yield return "slot group needs a key and slots";
             foreach (GraphInspectPose pose in inspectPoses)
             {
                 if (pose.slot.NullOrEmpty()) yield return "inspect pose without slot";
