@@ -14,8 +14,8 @@ namespace Helodrace
     public class HighContactFlyover : FixedWingUav
     {
         public const string FlyingDefName = "HD_MQ1_HighFlyover";
-        /// <summary>Time circling over the colony, ticks (1.2 in-game hours).</summary>
-        public const int LoiterTicks = 3000;
+        /// <summary>Time circling over the colony, ticks (3 in-game hours).</summary>
+        public const int LoiterTicks = 3 * GenDate.TicksPerHour;
 
         private float leaveHeading;
 
