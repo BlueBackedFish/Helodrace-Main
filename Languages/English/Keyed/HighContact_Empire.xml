@@ -7,4 +7,20 @@
   <HD_HighContactRoute_Empire_Step_3>Expedition</HD_HighContactRoute_Empire_Step_3>
   <HD_HighContactRoute_Empire_Step_4>Border Control</HD_HighContactRoute_Empire_Step_4>
   <HD_HighContactRoute_Empire_Step_5>Trust</HD_HighContactRoute_Empire_Step_5>
+  <HD_HighContactEmpire_DebugPickStep>Empire route step</HD_HighContactEmpire_DebugPickStep>
+  <HD_HighContactEmpire_NeedRadio>Needs a powered radio on a home map.</HD_HighContactEmpire_NeedRadio>
+  <HD_HighContactEmpire_NeedValue>Needs silver or gold worth {0} silver stored on the home map with the radio.</HD_HighContactEmpire_NeedValue>
+  <HD_HighContactEmpire_Paid>Handed over {0} silver and {1} gold for {2}.</HD_HighContactEmpire_Paid>
+  <HD_HighContactEmpire_CargoLine>{0} x{1}</HD_HighContactEmpire_CargoLine>
+  <HD_HighContactEmpire_CityHostile>{0} will not receive our caravan while {1} is hostile to us.</HD_HighContactEmpire_CityHostile>
+  <HD_HighContactEmpire_CargoShort>The border office of {0} will not take the consignment until all of it is there. Still missing: {1}.</HD_HighContactEmpire_CargoShort>
+  <HD_HighContactEmpire_CityLost>The public trade city of {0} is gone. Another way into the state has to be found.</HD_HighContactEmpire_CityLost>
+  <HD_HighContactEmpire_SightingsLabel>What the Empire saw</HD_HighContactEmpire_SightingsLabel>
+  <HD_HighContactEmpire_SightingsText>The officers of {1} knew the aircraft at once.\n\nIt belongs to {0}, a Helod state and an enemy of the Empire. The aircraft is an unarmed reconnaissance drone. The state flies them over settlements that have begun to build industry, to see who is worth dealing with.\n\n{0} is a centralized state that keeps to a few vast cities, each walled and heavily guarded. It deals with outsiders only through its public trade cities, and the Empire knows where one of them lies.</HD_HighContactEmpire_SightingsText>
+  <HD_HighContactEmpire_LocationLabel>Trade city located</HD_HighContactEmpire_LocationLabel>
+  <HD_HighContactEmpire_LocationText>The officer of {1} took the gift and marked a public trade city of {0} on our map. Officially, the conversation never took place.</HD_HighContactEmpire_LocationText>
+  <HD_HighContactEmpire_ArrivedLabel>Arrived at the trade city</HD_HighContactEmpire_ArrivedLabel>
+  <HD_HighContactEmpire_ArrivedText>Our caravan has reached {0}. The guards let it through the outer gate, but the border office of {1} will not vouch for strangers until they have done it a service. It has a job for us.</HD_HighContactEmpire_ArrivedText>
+  <HD_HighContactEmpire_TrustLabel>Trust</HD_HighContactEmpire_TrustLabel>
+  <HD_HighContactEmpire_TrustText>The border office of {0} has taken the consignment and entered the colony in its registers. The colony is now connected to the intranet of {1}.</HD_HighContactEmpire_TrustText>
 </LanguageData>

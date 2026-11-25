@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- HIGH contact Empire route (HighContactRoute_Empire, Docs/HighFaction_Contact.md "제국 루트"). The route gives these
+       quests one at a time; their roots run only with the route's slate flag. Steps 1 and 2 end the moment they are
+       accepted: accepting is the radio call (a powered radio on a home map, and for step 2 silver or gold). -->
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactEmpire_Sightings</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Sightings</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->[empireFaction_name] keeps watch over the skies along its borders, and an ally may ask what its officers have seen. Over the radio, report the aircraft that circled the colony and ask whose it was.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactEmpireRadio" />
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactEmpire_OffTheRecord</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Off the Record</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->An officer of [empireFaction_name] knows where [highFaction_name] keeps a public trade city, one of the few places where the state receives outsiders. What the Empire knows about its enemy is not given away, but the officer will say it off the record for a gift worth [payment] silver.
+
+The gift may be silver or gold, stored on the home map with the radio. Each gold counts as [goldValue] silver; silver is taken first.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactEmpireRadio">
+      <paymentValue>1000</paymentValue>
+      <needsCity>true</needsCity>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactEmpire_Expedition</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Expedition</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->[cityLabel] is a public trade city of [highFaction_name], about [cityDistance] tiles from the colony. Its gates are open to visitors who come in peace. The state answers no calls from strangers, so someone has to go there in person.
+
+Send a caravan to [cityLabel]. The journey takes about [travelTime]. The city will not receive a caravan while [highFaction_name] is hostile to us.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactEmpireExpedition" />
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContactEmpire_BorderControl</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Border Control</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->The border office of [cityLabel] does not take a stranger's word. Before it will vouch for the colony, it wants a consignment that went missing on the frontier: the cargo of a logistics warehouse of [highFaction_name], abandoned near our colony when its staff withdrew.
+
+Recover the cargo from the warehouse and bring it to [cityLabel] by caravan:
+[cargoList]
+
+The warehouse holds a little more than that. Whatever is left over is ours to keep. The office takes the cargo when the caravan reaches the city, while [highFaction_name] is not hostile to us.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactEmpireBorder">
+      <sitePart>HD_HighContactEmpire_Warehouse</sitePart>
+      <cargo>
+        <HD_SandwichPanel>30</HD_SandwichPanel>
+        <HD_AluminiumAlloy>113</HD_AluminiumAlloy>
+        <HD_ElectronicComponent>25</HD_ElectronicComponent>
+      </cargo>
+      <spareFraction>0.05</spareFraction>
+      <tileDistance>2~6</tileDistance>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Step 4 site: an abandoned, unguarded warehouse with the cargo stacked inside (GenStep_HighContactEmpireWarehouse). -->
+  <SitePartDef>
+    <defName>HD_HighContactEmpire_Warehouse</defName>
+    <label>abandoned logistics warehouse</label>
+    <description>An abandoned logistics warehouse with its cargo still inside.</description>
+    <workerClass>SitePartWorker</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/ItemStash</expandingIconTexture>
+    <requiresFaction>false</requiresFaction>
+  </SitePartDef>
+
+  <GenStepDef>
+    <defName>HD_HighContactEmpire_Warehouse</defName>
+    <linkWithSite>HD_HighContactEmpire_Warehouse</linkWithSite>
+    <order>1600</order>
+    <genStep Class="Helodrace.GenStep_HighContactEmpireWarehouse">
+      <count>1</count>
+      <nearMapCenter>true</nearMapCenter>
+    </genStep>
+  </GenStepDef>
+</Defs>
