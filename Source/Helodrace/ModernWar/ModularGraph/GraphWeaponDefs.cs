@@ -226,6 +226,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Cartridges the rifle can load, and the one it leaves the factory with.</summary>
         public List<GraphAmmoOption> ammunition = new List<GraphAmmoOption>();
         public ThingDef defaultAmmo;
+        /// <summary>Slots turned see-through while ammunition is changed by hand, to show the chamber and magazine well.</summary>
+        public List<string> ammoCutaway = new List<string>();
 
         public GraphAmmoOption AmmoOption(ThingDef ammo)
         {

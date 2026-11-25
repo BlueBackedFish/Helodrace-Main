@@ -185,6 +185,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef Name="HDG_AR15FrameBase" Abstract="True">
     <!-- The tree-modding 5.56 ammunition: projectile, label and research come from those defs. -->
     <defaultAmmo>HD_Ammunition_556M855A1_Ammo</defaultAmmo>
+    <ammoCutaway><li>upper_receiver</li><li>lower_receiver</li></ammoCutaway>
     <ammunition>
       <li><ammo>HD_Ammunition_556M193_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M193</roundTexPath></li>
       <li><ammo>HD_Ammunition_556M855_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M855</roundTexPath></li>

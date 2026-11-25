@@ -619,6 +619,35 @@ public sealed partial class Checks : GameComponent
         yield return 20;
         Shot("window-ammo.png");
         yield return 20;
+
+        // Changing ammunition by hand: pull, eject the chambered round, show the new round, feed it.
+        int roundsBefore = dialog.Animator.RoundsLoaded;
+        int shotsBeforeChange = dialog.Animator.ShotsFired;
+        Check(dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556M193_Ammo")) && shownComp.Ammo == Def<ThingDef>("HD_Ammunition_556M193_Ammo"),
+            "Choosing M193 loads it at once and starts the change");
+        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 0.62f; i++) yield return 1;
+        Shot("window-ammo-pull.png");
+        yield return 3;
+        float pulled = dialog.CurrentCarrierTravel;
+        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 0.95f; i++) yield return 1;
+        Shot("window-ammo-ejected.png");
+        yield return 3;
+        Check(pulled > 0.5f && dialog.Animator.RoundsLoaded == roundsBefore - 1,
+            $"The handle pulls the carrier back and the chambered round is thrown out (travel {pulled:0.00}, rounds {roundsBefore} -> {dialog.Animator.RoundsLoaded})");
+        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 1.8f; i++) yield return 1;
+        Shot("window-ammo-magazine.png");
+        dialog.Fire();
+        yield return 3;
+        Check(dialog.CurrentCarrierTravel > 0.99f && dialog.Animator.ShotsFired == shotsBeforeChange,
+            "The carrier is held back while the new round shows in the magazine, and the trigger does nothing meanwhile");
+        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 2.42f; i++) yield return 1;
+        Shot("window-ammo-feed.png");
+        yield return 3;
+        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
+        Check(dialog.AmmoChangeTime < 0f && dialog.CurrentCarrierTravel < 0.001f && shownComp.Ammo == Def<ThingDef>("HD_Ammunition_556M193_Ammo"),
+            "The carrier returns to battery with the new round chambered");
+        Check(!dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556M193_Ammo")), "Choosing the loaded cartridge again does nothing");
+        yield return 10;
         dialog.Close();
         Check(!Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>(), "Modding window opens, draws and closes");
 

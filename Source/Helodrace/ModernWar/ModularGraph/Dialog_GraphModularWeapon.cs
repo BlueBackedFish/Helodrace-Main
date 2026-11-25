@@ -88,6 +88,28 @@ namespace Helodrace.ModernWar.ModularGraph
         private const float CandidateAlpha = 0.55f;
         private const float ReplacedAlpha = 0.3f;
 
+        /// <summary>
+        /// Changing ammunition by hand: receivers turn see-through, the charging handle pulls the
+        /// carrier back and the extractor drags the chambered round out and flings it away, the
+        /// magazine's top round shows the new cartridge, and the carrier runs forward and feeds it.
+        /// Times are seconds at normal speed.
+        /// </summary>
+        private sealed class AmmoChange
+        {
+            public double start;
+            public float slow;
+            public ThingDef from, to;
+            public bool chambered;
+            public bool ejected;
+            public float T(double now) => (float)((now - start) / slow);
+        }
+
+        private const float AmmoFadeIn = 0.35f, AmmoPullStart = 0.35f, AmmoPullEnd = 0.75f, AmmoShowStart = 1.3f,
+            AmmoSwapEnd = 1.6f, AmmoReleaseStart = 2.2f, AmmoReleaseEnd = 2.6f, AmmoEnd = 2.95f, AmmoRoundFlight = 0.9f;
+        /// <summary>Draw order of a chambered round (just above the barrel) and of the magazine's top round (above the magazine).</summary>
+        private const float ChamberRoundLayer = 10.5f, MagazineRoundLayer = 5.5f;
+        private AmmoChange ammoChange;
+
         public Dialog_GraphModularWeapon(CompGraphModularWeapon comp)
         {
             this.comp = comp;
@@ -235,11 +257,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 Text.Font = GameFont.Small;
                 GUI.color = Color.white.ToGame();
                 TooltipHandler.TipRegion(row.ToGame(), option.ammo.description ?? "");
-                if (!loaded && missing == null && Widgets.ButtonInvisible(row.ToGame()))
-                {
-                    comp.SetAmmo(option.ammo);
-                    SoundDefOf.Tick_High.PlayOneShotOnCamera();
-                }
+                if (!loaded && missing == null && Widgets.ButtonInvisible(row.ToGame())) ChangeAmmo(option.ammo);
             }
             Widgets.EndScrollView();
             candidatesScroll = scroll.ToNative();
@@ -403,6 +421,8 @@ namespace Helodrace.ModernWar.ModularGraph
             FitView(local);
             DrawAssembly(now);
             DrawCasings(now);
+            DrawEjectedRound(now);
+            DrawAmmoChangeLabel(now);
             DrawMuzzleFlash(now);
             if (showLinks) DrawLinks();
             DrawPreviewStatus(local, stats);
@@ -413,7 +433,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Pulls the trigger once (one burst for burst and automatic triggers).</summary>
         public void Fire()
         {
-            if (WaitForReassembly(Fire)) return;
+            if (ammoChange != null || WaitForReassembly(Fire)) return;
             GraphWeaponPerformance stats = comp.Performance;
             animator.Fire(Now, stats, EjectionPort());
             if (!stats.CanFire) ShowMessage("HDG_Message_CannotFire".Translate(MissingSlotsText(stats)));
@@ -422,7 +442,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Works the charging handle: clears a stoppage and chambers a round.</summary>
         public void Charge()
         {
-            if (WaitForReassembly(Charge)) return;
+            if (ammoChange != null || WaitForReassembly(Charge)) return;
             GraphWeaponPerformance stats = comp.Performance;
             animator.Charge(Now, EjectionPort());
             if (stats.Capacity > 0 && animator.RoundsLoaded <= 0) animator.RoundsLoaded = stats.Capacity;
@@ -459,7 +479,31 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphWeaponPartDef ShownCandidate => candidateNode != null ? cachedCandidate : null;
 
         /// <summary>True while the rifle is cycling or a held shot waits for the rifle to reassemble.</summary>
-        public bool Working => pendingAction != null || animator.Busy(Now);
+        public bool Working => pendingAction != null || ammoChange != null || animator.Busy(Now);
+
+        /// <summary>
+        /// Loads another cartridge by hand, playing the change; false when the rifle is busy or
+        /// the frame does not list it. The new cartridge is loaded at once; the animation follows.
+        /// </summary>
+        public bool ChangeAmmo(ThingDef ammo)
+        {
+            if (ammo == null || ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null || Working) return false;
+            if (WaitForReassembly(() => ChangeAmmo(ammo))) return true;
+            double now = Now;
+            ammoChange = new AmmoChange
+            {
+                start = now, slow = animator.SlowMotion / 4f, from = comp.Ammo, to = ammo,
+                chambered = animator.RoundsLoaded > 0,
+            };
+            comp.SetAmmo(ammo);
+            // Working the handle clears a stoppage as charging would.
+            if (animator.Stoppage != GraphStoppage.None) animator.Charge(now, EjectionPort());
+            SoundDefOf.Tick_High.PlayOneShotOnCamera();
+            return true;
+        }
+
+        /// <summary>Seconds into the running ammunition change at normal speed, or -1.</summary>
+        public float AmmoChangeTime => ammoChange == null ? -1f : ammoChange.T(Now);
 
         /// <summary>Opacity the inspection pose gives the part in <paramref name="slot"/>.</summary>
         public float InspectOpacity(string slot) => InspectAlphaOf(comp.Assembly.InSlot(slot));
@@ -487,7 +531,18 @@ namespace Helodrace.ModernWar.ModularGraph
             float delta = double.IsNegativeInfinity(lastPoseUpdate) ? 0f : (float)Math.Min(0.1, Math.Max(0.0, now - lastPoseUpdate));
             lastPoseUpdate = now;
             float slow = animator.SlowMotion / 4f;
-            bool busy = animator.Busy(now) || pendingAction != null;
+            bool busy = animator.Busy(now) || pendingAction != null || ammoChange != null;
+            if (ammoChange != null)
+            {
+                float t = ammoChange.T(now);
+                if (!ammoChange.ejected && t >= AmmoPullEnd)
+                {
+                    // The round pulled from the chamber is thrown away.
+                    ammoChange.ejected = true;
+                    if (ammoChange.chambered && animator.RoundsLoaded > 0) animator.RoundsLoaded--;
+                }
+                if (t >= AmmoEnd) ammoChange = null;
+            }
             bool settling = false;
             foreach (GraphInspectPose pose in comp.Frame.inspectPoses)
             {
@@ -634,7 +689,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Progress through the running demo of <paramref name="kind"/>, or -1 when none runs.</summary>
         private float DemoTime(double now, GraphInspectDemo kind, float seconds)
         {
-            if (demoPose == null || demoPose.demo != kind || animator.Busy(now)) return -1f;
+            if (demoPose == null || demoPose.demo != kind || animator.Busy(now) || ammoChange != null) return -1f;
             float t = (float)((now - demoStart) / (seconds * animator.SlowMotion / 4f));
             return t >= 0f && t <= 1f ? t : -1f;
         }
@@ -649,7 +704,24 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             float t = DemoTime(now, GraphInspectDemo.CarrierCycle, CarrierDemoSeconds);
             float demo = t < 0f ? 0f : demoPose.demoTravel * (t < 0.45f ? Smooth01(t / 0.45f) : t < 0.55f ? 1f : 1f - Smooth01((t - 0.55f) / 0.45f));
-            return Mathf.Max(animator.CarrierTravel(now), demo);
+            return Mathf.Max(Mathf.Max(animator.CarrierTravel(now), demo), AmmoHandleTravel(now));
+        }
+
+        /// <summary>Handle and carrier travel of the ammunition change: pulled back, held, released.</summary>
+        private float AmmoHandleTravel(double now)
+        {
+            if (ammoChange == null) return 0f;
+            float t = ammoChange.T(now);
+            if (t < AmmoReleaseStart) return Smooth01((t - AmmoPullStart) / (AmmoPullEnd - AmmoPullStart));
+            return 1f - Smooth01((t - AmmoReleaseStart) / (AmmoReleaseEnd - AmmoReleaseStart));
+        }
+
+        /// <summary>How far the receivers have turned see-through for the ammunition change (0 solid, 1 faded).</summary>
+        private float AmmoCutaway(double now)
+        {
+            if (ammoChange == null) return 0f;
+            float t = ammoChange.T(now);
+            return Smooth01(t / AmmoFadeIn) * (1f - Smooth01((t - AmmoReleaseEnd) / (AmmoEnd - AmmoReleaseEnd)));
         }
 
         // Trigger pull demo: squeeze, hammer falls, trigger resets, hammer is cocked again.
@@ -690,6 +762,128 @@ namespace Helodrace.ModernWar.ModularGraph
             candidateNode = null;
             candidateParts = null;
             candidateDropped = null;
+        }
+
+        private Texture2D RoundTexture(ThingDef ammo)
+        {
+            GraphAmmoOption option = comp.Frame.AmmoOption(ammo);
+            return option == null ? null : ContentFinder<Texture2D>.Get(option.roundTexPath, false);
+        }
+
+        /// <summary>Where a chambered round's image sits now, following the upper receiver's pose.</summary>
+        private Vector2? ChamberPoint()
+        {
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                if (node.def.chamberRound != null) return node.def.chamberRound.Value + node.shift + InspectShiftOf(node);
+            return null;
+        }
+
+        /// <summary>Where the magazine's top round sits now, following the magazine's pose.</summary>
+        private Vector2? MagazinePoint()
+        {
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                if (node.def.magazineRound != null) return node.def.magazineRound.Value + node.shift + InspectShiftOf(node);
+            return null;
+        }
+
+        private void AddRound(ThingDef ammo, Vector2 position, float layer, float alpha)
+        {
+            Texture2D texture = RoundTexture(ammo);
+            if (texture == null || alpha <= 0.01f) return;
+            var image = new GraphPartLayer
+            {
+                texPath = comp.Frame.AmmoOption(ammo).roundTexPath,
+                offset = new GraphPoint { x = position.X, y = position.Y },
+                size = new GraphPoint { x = texture.width, y = texture.height },
+                layer = layer,
+            };
+            drawItems.Add(new DrawItem { layer = image, shift = Vector2.Zero, alpha = alpha });
+        }
+
+        /// <summary>
+        /// The chambered round and the magazine's top round. Both sit inside the receivers, so they
+        /// show only where the receivers are cut away (ammunition change, bolt or trigger poses).
+        /// </summary>
+        private void AddRounds(double now)
+        {
+            Vector2? chamber = ChamberPoint(), magazine = MagazinePoint();
+            float travel = comp.Frame.carrierTravel;
+            if (ammoChange != null)
+            {
+                float t = ammoChange.T(now);
+                if (chamber != null && ammoChange.chambered && t < AmmoPullEnd)
+                    AddRound(ammoChange.from, chamber.Value - new Vector2(AmmoHandleTravel(now) * travel, 0f), ChamberRoundLayer, 1f);
+                if (magazine != null && animator.RoundsLoaded > 0)
+                {
+                    float swap = Smooth01((t - AmmoShowStart) / (AmmoSwapEnd - AmmoShowStart));
+                    AddRound(ammoChange.from, magazine.Value, MagazineRoundLayer, 1f - swap);
+                    AddRound(ammoChange.to, magazine.Value, MagazineRoundLayer, swap);
+                    if (chamber != null && t >= AmmoReleaseStart)
+                    {
+                        // The carrier strips the top round and rides it up the feed ramp into the chamber.
+                        float feed = 1f - AmmoHandleTravel(now);
+                        float x = Mathf.Lerp(magazine.Value.X, chamber.Value.X, feed);
+                        float y = Mathf.Lerp(magazine.Value.Y, chamber.Value.Y, Smooth01(feed * 1.6f));
+                        AddRound(ammoChange.to, new Vector2(x, y), ChamberRoundLayer, 1f);
+                    }
+                }
+                return;
+            }
+            // Outside the change the rounds sit still; they show through whatever is see-through.
+            if (animator.Busy(now) || animator.RoundsLoaded <= 0) return;
+            if (chamber != null) AddRound(comp.Ammo, chamber.Value, ChamberRoundLayer, Mathf.Clamp01((1f - ChamberCoverAlpha()) / 0.82f));
+            if (magazine != null && animator.RoundsLoaded > 1) AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, 1f);
+        }
+
+        /// <summary>Opacity of the upper receiver, which hides the chambered round's brass where the barrel does not.</summary>
+        private float ChamberCoverAlpha()
+        {
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                if (node.def.chamberRound != null) return InspectAlphaOf(node);
+            return 1f;
+        }
+
+        /// <summary>The live round pulled from the chamber, flung out of the port more slowly than an empty case.</summary>
+        private void DrawEjectedRound(double now)
+        {
+            if (ammoChange == null || !ammoChange.chambered) return;
+            Vector2? chamber = ChamberPoint();
+            Texture2D texture = RoundTexture(ammoChange.from);
+            if (chamber == null || texture == null) return;
+            float s = (ammoChange.T(now) - AmmoPullEnd) / AmmoRoundFlight;
+            if (s < 0f || s > 1f) return;
+            Vector2 start = chamber.Value - new Vector2(comp.Frame.carrierTravel, 0f) + new Vector2(texture.width, texture.height) * 0.5f;
+            Vector2 canvas = start + new Vector2(0.7f * 260f * s, -0.7f * 420f * s + 620f * s * s);
+            Vector2 screen = ToScreen(canvas);
+            Vector2 size = new Vector2(texture.width, texture.height) * viewScale;
+            UnityEngine.Color previous = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - s) * 3f)).ToGame();
+            UnityEngine.Matrix4x4 saved = GUI.matrix;
+            UI.RotateAroundPivot(-320f * s, screen.ToGame());
+            GUI.DrawTexture(new Rect(screen.X - size.X * 0.5f, screen.Y - size.Y * 0.5f, size.X, size.Y).ToGame(), texture);
+            GUI.matrix = saved;
+            GUI.color = previous;
+        }
+
+        /// <summary>Names the new cartridge above the magazine while it is shown.</summary>
+        private void DrawAmmoChangeLabel(double now)
+        {
+            if (ammoChange == null) return;
+            float t = ammoChange.T(now);
+            Vector2? magazine = MagazinePoint();
+            if (magazine == null || t < AmmoShowStart || t > AmmoReleaseStart) return;
+            float alpha = Smooth01((t - AmmoShowStart) / 0.2f) * (1f - Smooth01((t - AmmoReleaseStart + 0.2f) / 0.2f));
+            Vector2 screen = ToScreen(magazine.Value + new Vector2(70f, -60f));
+            string text = ammoChange.to.LabelCap;
+            Vector2 size = Text.CalcSize(text).ToNative() + new Vector2(16f, 6f);
+            Rect box = new Rect(screen.X - size.X * 0.5f, screen.Y - size.Y, size.X, size.Y);
+            Widgets.DrawBoxSolid(box.ToGame(), new Color(0.05f, 0.06f, 0.07f, 0.85f * alpha).ToGame());
+            UnityEngine.Color previous = GUI.color;
+            GUI.color = new Color(SelectedTint.r, SelectedTint.g, SelectedTint.b, alpha).ToGame();
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Widgets.Label(box.ToGame(), text);
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = previous;
         }
 
         private Vector2 InspectShiftOf(GraphPartNode node)
@@ -733,12 +927,16 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 // A faded part keeps its own outline at the same opacity, so it reads as a ghost of itself.
                 alpha *= InspectAlphaOf(node);
+                // The ammunition change cuts away the receivers around the chamber and magazine well.
+                if (comp.Frame.ammoCutaway.Contains(node.def.slot))
+                    alpha *= Mathf.Lerp(1f, 0.18f, AmmoCutaway(now));
                 // Parts the hovered catalog part would replace or knock off step back.
                 if (candidateNode != null && candidateDropped.Contains(node.def)) alpha *= ReplacedAlpha;
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
             }
+            AddRounds(now);
             if (candidateNode != null)
             {
                 // Where the hovered part would sit, moved with the pose like the part it replaces.
@@ -795,7 +993,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private Vector2 MotionOffset(GraphPartLayer layer, double now)
         {
-            if (layer.motion == GraphPartMotion.ChargingHandle) return new Vector2(-animator.HandleTravel(now) * comp.Frame.carrierTravel, 0f);
+            if (layer.motion == GraphPartMotion.ChargingHandle)
+                return new Vector2(-Mathf.Max(animator.HandleTravel(now), AmmoHandleTravel(now)) * comp.Frame.carrierTravel, 0f);
             if (layer.motion != GraphPartMotion.BoltCarrier && layer.motion != GraphPartMotion.Spring) return Vector2.Zero;
             return new Vector2(-CarrierTravel(now) * comp.Frame.carrierTravel, 0f);
         }
