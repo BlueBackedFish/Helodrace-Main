@@ -102,6 +102,16 @@ def cut(pts, a_cut):
             out.append((a, r))
     return out
 
+def cut_below(pts, a_cut):
+    out = []
+    for i, (a, r) in enumerate(pts):
+        if a <= a_cut: out.append((a, r))
+        else:
+            a0, r0 = pts[i-1]
+            out.append((a_cut, r0+(r-r0)*(a_cut-a0)/(a-a0)))
+            break
+    return out
+
 def round_group(name, c):
     defs, body = [], []
     prof = bullet_profile(c)
@@ -113,11 +123,16 @@ def round_group(name, c):
              ("neck", [(L2, H1/2), (L3, H1/2)], CURVED)]
     for pid, pp, bd in parts:
         region(f"{name}_{pid}", pp, BRASS, defs, body, bd)
-    region(f"{name}_jkt", prof, c["jacket"], defs, body)
     if c["tip"]:
+        # 색 팁은 구리색 위에 겹치지 않고 팁 시작선에서 잘라 따로 칠한다(가장자리에 구리색이 비치지 않게).
         col, d = c["tip"]
-        a_tip = prof[-1][0]
-        region(f"{name}_tip", cut(prof, a_tip-d), col, defs, body)
+        a_cut = prof[-1][0] - d
+        tip = cut(prof, a_cut)
+        body.append(f'<polygon points="{poly(tip)}" fill="{tone(col, CURVED[0][1])}"/>')
+        region(f"{name}_jkt", cut_below(prof, a_cut), c["jacket"], defs, body)
+        region(f"{name}_tip", tip, col, defs, body)
+    else:
+        region(f"{name}_jkt", prof, c["jacket"], defs, body)
     if c["hole"]:
         cxp, cyp = px(prof[-1][0], 0)
         rx = c["rt"]*S*0.72
