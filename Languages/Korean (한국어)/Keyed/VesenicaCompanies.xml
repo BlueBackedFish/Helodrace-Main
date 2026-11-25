@@ -35,6 +35,22 @@
   <HD_GridCore_Port_CapReached>주간 한도 {0} kWh 도달</HD_GridCore_Port_CapReached>
   <HD_GridCore_Port_Supplying>그리드코어 공급: {0}, 이번 주 {1} kWh</HD_GridCore_Port_Supplying>
 
+  <!-- Forward Dynamics -->
+  <HD_Company_ForwardDynamicsDesc>포워드 다이나믹스는 보존 식량·방한복·방탄판·천·의약품 같은 비전투 보급품을 베세니카 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 베세니카 도시에서 1타일마다 {1} 스탈러를 더하며, 화물은 주문 후 약 {3} 뒤 공중 투하됩니다. 주문은 한 번에 하나만 받습니다.</HD_Company_ForwardDynamicsDesc>
+  <HD_FD_Pending>{1}(으)로 배송 중. 약 {0} 뒤 공중 투하.</HD_FD_Pending>
+  <HD_FD_ItemRow>{0} ×{1}</HD_FD_ItemRow>
+  <HD_FD_LotPrice>묶음당 {0} 스탈러</HD_FD_LotPrice>
+  <HD_FD_Destination>배송지: {0} ({1}타일)</HD_FD_Destination>
+  <HD_FD_DestinationOption>{0} — {1}타일, 배송비 {2} 스탈러</HD_FD_DestinationOption>
+  <HD_FD_NoDestination>배송 범위 안에 정착지 맵 없음</HD_FD_NoDestination>
+  <HD_FD_Total>물품 {0} + 배송비 {1} = {2} 스탈러</HD_FD_Total>
+  <HD_FD_PlaceOrder>주문하기 ({0} 스탈러)</HD_FD_PlaceOrder>
+  <HD_FD_OrderConfirm>{0} 스탈러를 내고 포워드 다이나믹스에 주문할까요? 화물은 약 {2} 뒤 {1}에 공중 투하됩니다.</HD_FD_OrderConfirm>
+  <HD_FD_OrderPending>이미 배송 중인 주문이 있습니다.</HD_FD_OrderPending>
+  <HD_FD_EmptyOrder>묶음을 하나 이상 주문에 넣으세요.</HD_FD_EmptyOrder>
+  <HD_FD_OutOfRange>배송지가 모든 베세니카 도시에서 {0}타일보다 멀리 있습니다.</HD_FD_OutOfRange>
+  <HD_FD_Ordered>포워드 다이나믹스가 주문({0} 스탈러)을 받았습니다. 약 {2} 뒤 {1}에 공중 투하됩니다.</HD_FD_Ordered>
+
   <!-- Shared deliveries -->
   <HD_Vesenica_DeliveryLost>받을 정착지 맵이 없어 베세니카 배송이 취소되었습니다.</HD_Vesenica_DeliveryLost>
   <HD_Vesenica_DeliveryArriving>베세니카 수송기가 주문한 물품을 싣고 접근 중입니다.</HD_Vesenica_DeliveryArriving>

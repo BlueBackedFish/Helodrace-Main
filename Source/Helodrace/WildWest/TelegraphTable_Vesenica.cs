@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 using Waylith.Math;
@@ -11,12 +13,17 @@ namespace Helodrace
     {
         private const float VesenicaRowHeight = 24f;
         private const float VesenicaButtonHeight = 36f;
+        private const float ForwardDynamicsRowHeight = 30f;
+        private readonly Dictionary<ThingDef, int> forwardDynamicsLots = new Dictionary<ThingDef, int>();
+        private Map forwardDynamicsDestination;
 
         private static float CompanyPageHeight(TelegraphCompany company)
         {
             switch (company)
             {
                 case TelegraphCompany.GridCoreEnergy: return 340f;
+                case TelegraphCompany.ForwardDynamics:
+                    return 230f + VesenicaCompanyTermsDef.Terms.forwardDynamicsCatalog.Count * ForwardDynamicsRowHeight;
                 default: return 240f;
             }
         }
@@ -27,6 +34,9 @@ namespace Helodrace
             {
                 case TelegraphCompany.GridCoreEnergy:
                     DrawGridCorePage(rect, comp);
+                    return true;
+                case TelegraphCompany.ForwardDynamics:
+                    DrawForwardDynamicsPage(rect, comp);
                     return true;
                 default:
                     return false;
@@ -126,6 +136,93 @@ namespace Helodrace
                             Messages.Message(reason, MessageTypeDefOf.RejectInput);
                     }, "CancelButton".Translate(), null)));
             if (failure != null) TooltipHandler.TipRegion(rect.ToGame(), failure);
+        }
+
+        private void DrawForwardDynamicsPage(Rect rect, CompTelegraphTable comp)
+        {
+            GameComponent_VesenicaCompanies companies = GameComponent_VesenicaCompanies.Instance;
+            VesenicaCompanyTermsDef terms = VesenicaCompanyTermsDef.Terms;
+            if (companies == null) return;
+
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width, 64f).ToGame(), "HD_Company_ForwardDynamicsDesc".Translate(
+                terms.forwardDynamicsBaseFee, terms.forwardDynamicsFeePerTile.ToString("0.##"), terms.forwardDynamicsRange.ToString("0"),
+                terms.forwardDynamicsLeadTicks.ToStringTicksToPeriod()));
+            float y = rect.y + 68f;
+            VesenicaDelivery pending = companies.PendingForwardDynamicsOrder;
+            if (pending != null)
+            {
+                Map pendingMap = Find.Maps.FirstOrDefault(m => m.uniqueID == pending.mapId);
+                VesenicaLine(rect, ref y, "HD_FD_Pending".Translate(
+                    System.Math.Max(0, pending.arrivalTick - Find.TickManager.TicksGame).ToStringTicksToPeriod(),
+                    pendingMap?.Parent?.LabelCap ?? "?"));
+            }
+            else
+            {
+                VesenicaLine(rect, ref y, "HD_Company_Ready".Translate());
+            }
+
+            y += 4f;
+            foreach (ForwardDynamicsItem item in terms.forwardDynamicsCatalog)
+            {
+                if (item.thing == null) continue;
+                Rect row = new Rect(rect.x, y, rect.width, ForwardDynamicsRowHeight - 4f);
+                Widgets.DrawHighlightIfMouseover(row.ToGame());
+                forwardDynamicsLots.TryGetValue(item.thing, out int lots);
+                Widgets.Label(new Rect(row.x + 6f, row.y, row.width * 0.5f, row.height).ToGame(),
+                    "HD_FD_ItemRow".Translate(item.thing.LabelCap, item.lot));
+                Widgets.Label(new Rect(row.x + row.width * 0.5f, row.y, row.width * 0.25f, row.height).ToGame(),
+                    "HD_FD_LotPrice".Translate(terms.LotPrice(item)));
+                Rect minus = new Rect(row.xMax - 116f, row.y, 32f, row.height);
+                Rect count = new Rect(row.xMax - 80f, row.y, 44f, row.height);
+                Rect plus = new Rect(row.xMax - 32f, row.y, 32f, row.height);
+                Widgets.Label(count.ToGame(), lots.ToString());
+                if (Widgets.ButtonText(minus.ToGame(), "-") && lots > 0) forwardDynamicsLots[item.thing] = lots - 1;
+                if (Widgets.ButtonText(plus.ToGame(), "+") && lots < terms.forwardDynamicsMaxLots) forwardDynamicsLots[item.thing] = lots + 1;
+                TooltipHandler.TipRegion(row.ToGame(), item.thing.description);
+                y += ForwardDynamicsRowHeight;
+            }
+
+            List<Map> destinations = GameComponent_VesenicaCompanies.ForwardDynamicsDestinations().ToList();
+            if (forwardDynamicsDestination == null || !destinations.Contains(forwardDynamicsDestination))
+                forwardDynamicsDestination = destinations.Contains(telegraphTable.Map) ? telegraphTable.Map : destinations.FirstOrDefault();
+            float? distance = GameComponent_VesenicaCompanies.ForwardDynamicsDistance(forwardDynamicsDestination);
+            int goods = GameComponent_VesenicaCompanies.ForwardDynamicsGoodsCost(forwardDynamicsLots);
+            int fee = forwardDynamicsDestination == null ? 0 : terms.DeliveryFee(distance ?? 0f);
+
+            y += 6f;
+            Rect destinationRect = new Rect(rect.x, y, rect.width, 30f);
+            string destinationLabel = forwardDynamicsDestination == null ? "HD_FD_NoDestination".Translate().ToString()
+                : "HD_FD_Destination".Translate(forwardDynamicsDestination.Parent.LabelCap, (distance ?? 0f).ToString("0")).ToString();
+            if (Widgets.ButtonText(destinationRect.ToGame(), destinationLabel) && destinations.Count > 0)
+            {
+                List<FloatMenuOption> options = new List<FloatMenuOption>();
+                foreach (Map map in destinations)
+                {
+                    Map target = map;
+                    float mapDistance = GameComponent_VesenicaCompanies.ForwardDynamicsDistance(map) ?? 0f;
+                    options.Add(new FloatMenuOption("HD_FD_DestinationOption".Translate(map.Parent.LabelCap, mapDistance.ToString("0"),
+                        terms.DeliveryFee(mapDistance)), () => forwardDynamicsDestination = target));
+                }
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+            y += 36f;
+            VesenicaLine(rect, ref y, "HD_FD_Total".Translate(goods, fee, goods + fee));
+
+            y += 6f;
+            Rect orderRect = new Rect(rect.x, y, rect.width, VesenicaButtonHeight);
+            string failure = companies.ForwardDynamicsOrderFailure(comp, forwardDynamicsLots, forwardDynamicsDestination);
+            Map destination = forwardDynamicsDestination;
+            DrawCompanyButton(orderRect, "HD_FD_PlaceOrder".Translate(goods + fee), failure == null,
+                () => Find.WindowStack.Add(new Dialog_MessageBox("HD_FD_OrderConfirm".Translate(goods + fee, destination.Parent.LabelCap,
+                        terms.forwardDynamicsLeadTicks.ToStringTicksToPeriod()), "Confirm".Translate(), () =>
+                    {
+                        Dictionary<ThingDef, int> order = new Dictionary<ThingDef, int>(forwardDynamicsLots);
+                        if (companies.TryOrderForwardDynamics(operatorPawn, comp, order, destination, out string reason))
+                            forwardDynamicsLots.Clear();
+                        else if (reason != null)
+                            Messages.Message(reason, MessageTypeDefOf.RejectInput);
+                    }, "CancelButton".Translate(), null)));
+            if (failure != null) TooltipHandler.TipRegion(orderRect.ToGame(), failure);
         }
 
         private static void VesenicaLine(Rect rect, ref float y, string text)

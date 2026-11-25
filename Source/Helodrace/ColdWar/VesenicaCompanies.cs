@@ -23,10 +23,35 @@ namespace Helodrace
         public float gridCoreCapKWh = 500f;
         public int gridCoreDeliveryTicks = 30000;
 
+        // Forward Dynamics
+        public List<ForwardDynamicsItem> forwardDynamicsCatalog = new List<ForwardDynamicsItem>();
+        public float forwardDynamicsMarkup = 1.3f;
+        public int forwardDynamicsMaxLots = 10;
+        public int forwardDynamicsBaseFee = 40;
+        public float forwardDynamicsFeePerTile = 0.5f;
+        public float forwardDynamicsRange = 200f;
+        public int forwardDynamicsLeadTicks = 60000;
+
+        /// <summary>Price of one lot in Sthaler: market value (default stuff) x lot x markup, rounded up.</summary>
+        public int LotPrice(ForwardDynamicsItem item)
+        {
+            if (item?.thing == null) return 0;
+            float value = item.thing.GetStatValueAbstract(StatDefOf.MarketValue, GenStuff.DefaultStuffFor(item.thing));
+            return System.Math.Max(1, (int)System.Math.Ceiling(value * item.lot * forwardDynamicsMarkup / HelodForwardBaseServiceUtility.SthalerSilverValue));
+        }
+
+        public int DeliveryFee(float distance) => forwardDynamicsBaseFee + (int)System.Math.Ceiling(System.Math.Max(0f, distance) * forwardDynamicsFeePerTile);
+
         private static VesenicaCompanyTermsDef cached;
         public static VesenicaCompanyTermsDef Terms => cached ??= DefDatabase<VesenicaCompanyTermsDef>.GetNamed(DefName);
 
         public float GridCorePortWatts => -(gridCorePort?.GetCompProperties<CompProperties_Power>()?.PowerConsumption ?? 0f);
+    }
+
+    public sealed class ForwardDynamicsItem
+    {
+        public ThingDef thing;
+        public int lot = 1;
     }
 
     public enum GridCorePlan
@@ -213,6 +238,84 @@ namespace Helodrace
 
         public static string PlanLabel(GridCorePlan plan) => ("HD_GridCore_Plan_" + plan).Translate();
 
+        // ---- Forward Dynamics --------------------------------------------------------------------------------
+
+        public VesenicaDelivery PendingForwardDynamicsOrder => deliveries.FirstOrDefault(d => !d.items.NullOrEmpty());
+
+        /// <summary>Distance from the map to the nearest Vesenica settlement, or null when there is none.</summary>
+        public static float? ForwardDynamicsDistance(Map map)
+        {
+            Faction high = GameComponent_HighContact.HighFaction;
+            if (map == null || high == null || Find.WorldObjects?.Settlements == null) return null;
+            float? best = null;
+            foreach (RimWorld.Planet.Settlement settlement in Find.WorldObjects.Settlements)
+            {
+                if (settlement.Faction != high || settlement.Destroyed) continue;
+                float distance = Find.WorldGrid.ApproxDistanceInTiles(map.Tile, settlement.Tile);
+                if (best == null || distance < best) best = distance;
+            }
+            return best;
+        }
+
+        /// <summary>Colony maps Forward Dynamics can deliver to: player homes and maps with free colonists,
+        /// within range of a Vesenica settlement.</summary>
+        public static IEnumerable<Map> ForwardDynamicsDestinations()
+            => Find.Maps.Where(m => (m.IsPlayerHome || m.mapPawns.FreeColonistsSpawnedCount > 0)
+                && ForwardDynamicsDistance(m) is float d && d <= Terms.forwardDynamicsRange);
+
+        public string ForwardDynamicsOrderFailure(CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots, Map destination)
+        {
+            string failure = terminal?.TransmissionFailure(terminal.HighProvider);
+            if (failure != null) return failure;
+            if (PendingForwardDynamicsOrder != null) return "HD_FD_OrderPending".Translate();
+            if (lots == null || lots.Values.Sum() <= 0) return "HD_FD_EmptyOrder".Translate();
+            if (destination == null) return "HD_FD_NoDestination".Translate();
+            float? distance = ForwardDynamicsDistance(destination);
+            if (distance == null || distance > Terms.forwardDynamicsRange)
+                return "HD_FD_OutOfRange".Translate(Terms.forwardDynamicsRange.ToString("0"));
+            return null;
+        }
+
+        public static int ForwardDynamicsGoodsCost(IReadOnlyDictionary<ThingDef, int> lots)
+            => Terms.forwardDynamicsCatalog.Where(i => i.thing != null && lots.ContainsKey(i.thing))
+                .Sum(i => Terms.LotPrice(i) * lots[i.thing]);
+
+        public bool TryOrderForwardDynamics(Pawn negotiator, CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots,
+            Map destination, out string reason)
+        {
+            reason = ForwardDynamicsOrderFailure(terminal, lots, destination);
+            if (reason != null) return false;
+            int total = ForwardDynamicsGoodsCost(lots) + Terms.DeliveryFee(ForwardDynamicsDistance(destination) ?? 0f);
+            if (!terminal.Network.TryPay(negotiator, total, out reason)) return false;
+            RecordPayment(total);
+            terminal.TryTransmit();
+            VesenicaDelivery delivery = new VesenicaDelivery
+            {
+                mapId = destination.uniqueID,
+                arrivalTick = Find.TickManager.TicksGame + Terms.forwardDynamicsLeadTicks
+            };
+            foreach (ForwardDynamicsItem item in Terms.forwardDynamicsCatalog)
+                if (item.thing != null && lots.TryGetValue(item.thing, out int count) && count > 0)
+                    delivery.items.Add(new ThingDefCountClass(item.thing, item.lot * count));
+            deliveries.Add(delivery);
+            Messages.Message("HD_FD_Ordered".Translate(total, destination.Parent.LabelCap, Terms.forwardDynamicsLeadTicks.ToStringTicksToPeriod()),
+                terminal.parent, MessageTypeDefOf.PositiveEvent);
+            return true;
+        }
+
+        private static IEnumerable<Thing> MakeGoods(ThingDefCountClass entry)
+        {
+            int count = entry.count;
+            while (count > 0)
+            {
+                Thing thing = ThingMaker.MakeThing(entry.thingDef, GenStuff.DefaultStuffFor(entry.thingDef));
+                thing.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Outsider);
+                thing.stackCount = System.Math.Min(count, entry.thingDef.stackLimit);
+                count -= thing.stackCount;
+                yield return thing;
+            }
+        }
+
         // ---- Shared ------------------------------------------------------------------------------------------
 
         private static void RecordPayment(int sthaler)
@@ -255,6 +358,9 @@ namespace Helodrace
                 things.Add(MinifyUtility.MakeMinified(ThingMaker.MakeThing(Terms.gridCorePort)));
                 gridCorePortsDelivered++;
             }
+
+            foreach (ThingDefCountClass entry in delivery.items)
+                if (entry?.thingDef != null) things.AddRange(MakeGoods(entry));
 
             if (things.Count == 0) return;
             IntVec3 target = DropCellFinder.TradeDropSpot(map);
@@ -315,6 +421,15 @@ namespace Helodrace
         [DebugAction("Helodrace/Vesenica companies", "GridCore: bill the week now", allowedGameStates = AllowedGameStates.Playing)]
         private static void DebugBill() => Instance.BillGridCore();
 
+        [DebugAction("Helodrace/Vesenica companies", "Forward Dynamics: deliver one lot of each item here", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DebugForwardDynamicsSample()
+        {
+            VesenicaDelivery delivery = new VesenicaDelivery { mapId = Find.CurrentMap.uniqueID };
+            foreach (ForwardDynamicsItem item in Terms.forwardDynamicsCatalog)
+                if (item.thing != null) delivery.items.Add(new ThingDefCountClass(item.thing, item.lot));
+            Instance.Deliver(delivery);
+        }
+
         [DebugAction("Helodrace/Vesenica companies", "Deliver pending orders now", allowedGameStates = AllowedGameStates.Playing)]
         private static void DebugDeliverAll()
         {
@@ -331,12 +446,19 @@ namespace Helodrace
         public int mapId = -1;
         public int arrivalTick;
         public int gridCorePorts;
+        public List<ThingDefCountClass> items = new List<ThingDefCountClass>();
 
         public void ExposeData()
         {
             Scribe_Values.Look(ref mapId, "mapId", -1);
             Scribe_Values.Look(ref arrivalTick, "arrivalTick");
             Scribe_Values.Look(ref gridCorePorts, "gridCorePorts");
+            Scribe_Collections.Look(ref items, "items", LookMode.Deep);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                items ??= new List<ThingDefCountClass>();
+                items.RemoveAll(i => i?.thingDef == null);
+            }
         }
     }
 }
