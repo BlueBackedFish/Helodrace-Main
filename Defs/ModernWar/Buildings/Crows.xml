@@ -49,6 +49,10 @@
       <li Class="CompProperties_Flickable"/>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_Mq1GroundStation" />
+      <!-- Vesenica intranet (Docs/Vesenica_Intranet.md): logs in once a contact route has opened access. -->
+      <li Class="Helodrace.CompProperties_TelegraphTable">
+        <intranet>true</intranet>
+      </li>
     </comps>
     <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_CrowsComputer</helpKey></li></modExtensions>
   </ThingDef>

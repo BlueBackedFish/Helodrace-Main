@@ -3,21 +3,14 @@
 HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지는 인트라넷 접근 플래그(`GameComponent_HighContact.IntranetAccess`, [HighFaction_Contact.md](HighFaction_Contact.md)의 "인트라넷 접근")가 여는 장치와 베세니카 회사 셋이다. 설계는 HighFaction_Contact.md의 LOW 루트 "세부 결정"(5단계 인트라넷, 인트라넷 회사, 베세니카 전진기지 회사, 회사 이름·업무)을 따른다.
 
 - 코드: `Source/Helodrace/WildWest/CommunicationTerminal.cs`(인트라넷 모드, 두 번째 공급 세력), `TelegraphTable.cs`(연락처 그룹, 뱅가드 전진기지 창구), `TelegraphTable_Vesenica.cs`(그리드코어·포워드 다이나믹스 업무 창), `TelegraphCompanies.cs`(회사 목록), `Source/Helodrace/ColdWar/VesenicaCompanies.cs`(`VesenicaCompanyTermsDef`, `GameComponent_VesenicaCompanies`, 배송), `GridCorePowerPort.cs`(`CompPowerPlantGridCore`)
-- 정의: `Defs/ColdWar/VesenicaIntranet.xml`(`HD_IntranetTerminal`, `HD_GridCorePowerPort`, 수치 정의 `HD_VesenicaCompanyTerms`)
+- 정의: `Defs/ColdWar/VesenicaIntranet.xml`(`HD_GridCorePowerPort`, 인트라넷은 `Defs/ModernWar/Buildings/Crows.xml`의 컴퓨터, 수치 정의 `HD_VesenicaCompanyTerms`)
 - 텍스트: `Languages/*/Keyed/VesenicaIntranet.xml`, `VesenicaCompanies.xml`, 회사 이름·업무는 `TelegraphCompanies.xml`, 운용 정보는 `ContentUsage.xml`, 한국어 Def 이름·설명은 `DefInjected/ThingDef/VesenicaIntranet.xml`
 
 **(기본값)** 표시는 사용자가 정하지 않아 임의로 넣은 값이다. 회사 수치는 모두 `HD_VesenicaCompanyTerms`(포트 출력만 `HD_GridCorePowerPort`의 전력 부품)에서 바꾼다. 가격 단위는 스탈러(`HD_Money`, 1 스탈러 = 은 5)다.
 
-## 1. 인트라넷 단말기 `HD_IntranetTerminal`
+## 1. 인트라넷: 기존 컴퓨터 `HD_CrowsComputer`
 
-컴퓨터로 쓰는 무전기다. 전용 UI는 나중에 연결하고, 지금은 무전기와 같은 회사 연락처·업무 창(`Dialog_TelegraphTable`)을 연다.
-
-| 항목 | 값 |
-| --- | --- |
-| 연구 | `HelodColdWarTech` **(기본값)** |
-| 건설 | 강철 60, 기본 전기 부품 8, 전자 부품 4, 작업량 3,500, 건설 기술 5, 기술 탭 **(기본값)** |
-| 전력 | 150 W, 비 맞으면 합선 **(기본값)** |
-| 크기·그림 | 2×1, CROWS 컴퓨터와 같은 책상 그림(`Buildings/ComputerDesk/HD_ComputerDesk`) |
+2026-11-26 사용자 지시로 따로 있던 인트라넷 단말기(`HD_IntranetTerminal`)를 없애고, 기존 컴퓨터(CROWS II 조작과 MQ-1 조종에 쓰는 `HD_CrowsComputer`)에 인트라넷 기능을 넣었다. 컴퓨터에 `CompProperties_TelegraphTable`(`intranet` 참)을 붙여, 무전기와 같은 회사 연락처·업무 창(`Dialog_TelegraphTable`)을 연다. 전용 UI는 나중에 연결한다. 건설 조건·재료·전력은 컴퓨터 그대로다(연구는 "현대 기술" 절).
 
 - `CompProperties_TelegraphTable`의 `intranet` 값으로 구분한다. 무전기처럼 일차전지·개통 없이 전력으로 쓴다(`IsWireless`도 참).
 - 연결 실패 사유: 전력 없음 → 인트라넷 계정 없음(플래그 꺼짐) → 베세니카 세력 없음.

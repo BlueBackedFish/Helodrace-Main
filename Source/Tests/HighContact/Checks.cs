@@ -62,7 +62,7 @@ public sealed class Checks : GameComponent
 
     void Defs()
     {
-        string[] things = { "HD_MQ1_HighFlyover", "HD_IntranetTerminal", "HD_GridCorePowerPort", "HD_HighContactUnion_AnalysisKit",
+        string[] things = { "HD_MQ1_HighFlyover", "HD_GridCorePowerPort", "HD_HighContactUnion_AnalysisKit",
             "HD_HighContactUnion_SignalConsole" };
         foreach (string name in things) Check(DefDatabase<ThingDef>.GetNamedSilentFail(name) != null, "ThingDef " + name + " loaded");
         var quests = DefDatabase<QuestScriptDef>.AllDefs.Where(d => d.defName.StartsWith("HD_Quest_HighContact")).ToList();

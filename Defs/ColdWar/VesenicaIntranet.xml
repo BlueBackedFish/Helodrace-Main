@@ -1,57 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Vesenica intranet terminal. Research, cost and power draw are defaults (Docs/Vesenica_Intranet.md). -->
-  <ThingDef ParentName="BuildingBase">
-    <defName>HD_IntranetTerminal</defName>
-    <label>intranet terminal</label>
-    <description>A desktop computer with a monitor and keyboard, wired into the closed Vesenica state network. Vesenica companies keep their contracts, accounts and order desks on this network, and a colony needs an account issued by Vesenica before it can log in.</description>
-    <graphicData>
-      <texPath>Buildings/ComputerDesk/HD_ComputerDesk</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <shaderType>Cutout</shaderType>
-      <drawSize>(3,3)</drawSize>
-      <!-- Same desk as the CROWS computer; center the desktop surface. -->
-      <drawOffset>(0,0,-0.346313238)</drawOffset>
-    </graphicData>
-    <size>(2,1)</size>
-    <rotatable>true</rotatable>
-    <altitudeLayer>Building</altitudeLayer>
-    <passability>PassThroughOnly</passability>
-    <pathCost>42</pathCost>
-    <fillPercent>0.5</fillPercent>
-    <hasInteractionCell>true</hasInteractionCell>
-    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
-    <socialPropernessMatters>true</socialPropernessMatters>
-    <designationCategory>HD_HelodTechnology_Build</designationCategory>
-    <uiOrder>2465</uiOrder>
-    <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
-    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
-    <researchPrerequisites><li>HelodColdWarTech</li></researchPrerequisites>
-    <statBases>
-      <MaxHitPoints>140</MaxHitPoints>
-      <WorkToBuild>3500</WorkToBuild>
-      <Mass>40</Mass>
-      <Flammability>0.7</Flammability>
-    </statBases>
-    <costList>
-      <Steel>60</Steel>
-      <HD_BasicElectricalComponents>8</HD_BasicElectricalComponents>
-      <HD_ElectronicComponent>4</HD_ElectronicComponent>
-    </costList>
-    <comps>
-      <li Class="Helodrace.CompProperties_TelegraphTable">
-        <intranet>true</intranet>
-      </li>
-      <li Class="CompProperties_Power">
-        <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>150</basePowerConsumption>
-        <shortCircuitInRain>true</shortCircuitInRain>
-      </li>
-      <li Class="CompProperties_Flickable" />
-    </comps>
-    <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_IntranetTerminal</helpKey></li></modExtensions>
-  </ThingDef>
-
   <!-- GridCore Energy power port. Not constructible: GridCore delivers it minified when a contract is signed
        or a port is ordered. Output is a default (Docs/Vesenica_Intranet.md). Placeholder art: vanilla battery. -->
   <ThingDef ParentName="BuildingBase">
