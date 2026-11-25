@@ -256,6 +256,14 @@
       <li Class="Helodrace.RaidAI.RaidDoctrineExtension">
         <doctrine>HD_RaidDoctrine_Marine</doctrine>
       </li>
+      <!-- Few settlements, each a large, heavily guarded city (Docs/HighFaction_Contact.md). -->
+      <li Class="Helodrace.SettlementDefenseExtension">
+        <baseExpansion>12</baseExpansion>
+        <pawnPoints>5000~7000</pawnPoints>
+        <edgeDefenseWidth>4</edgeDefenseWidth>
+        <edgeDefenseTurrets>6~8</edgeDefenseTurrets>
+        <edgeDefenseMortars>2~3</edgeDefenseMortars>
+      </li>
     </modExtensions>
     <label>Vesenica State</label>
     <fixedName>Providence State</fixedName>
@@ -294,7 +302,7 @@
     </arrivalModeBlacklist>
     <requiredCountAtGameStart>1</requiredCountAtGameStart>
     <maxCountAtGameStart>1</maxCountAtGameStart>
-    <settlementGenerationWeight>1</settlementGenerationWeight>
+    <settlementGenerationWeight>0.3</settlementGenerationWeight>
     <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
     <configurationListOrderPriority>12</configurationListOrderPriority>
     <apparelStuffFilter>
@@ -310,6 +318,10 @@
       <li>
         <kindDef>Peaceful</kindDef>
         <options><HD_WW_HelodUpperClass>100</HD_WW_HelodUpperClass></options>
+      </li>
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options><HD_MW_HelodRifleman>100</HD_MW_HelodRifleman></options>
       </li>
     </pawnGroupMakers>
   </FactionDef>

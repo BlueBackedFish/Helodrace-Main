@@ -154,6 +154,22 @@ LOW·제국·외지인 연합 루트는 **배타적이지 않다**. 조건을 �
 
 미정 (나중에 정함): 중계기 재료 수량·연구·작업대.
 
+## 베세니카 정착지 (2026-11-25 구현)
+
+베세니카는 정착지 수가 적은 대신 하나하나가 크고 경비가 매우 삼엄한 도시다.
+
+| 항목 | 기존 | 현재 | 위치 |
+| --- | --- | --- | --- |
+| 정착지 생성 가중치 | 1 | 0.3. 월드 생성 때 세력마다 첫 정착지 1개는 그대로 생기고, 추가 정착지 배분 몫만 약 1/3로 준다. | `HD_HelodCivilHighFaction.settlementGenerationWeight` |
+| 기지 영역 | 34~38칸 정사각형 | 사방으로 12칸씩 넓혀 58~62칸(맵 안으로 자름) | `SettlementDefenseExtension.baseExpansion` |
+| 방어 병력 포인트 | 1150~1600 | 5000~7000. 현재 정착지 병력은 현대 소총수(`HD_MW_HelodRifleman`, 155점)뿐이라 약 32~45명 | `pawnPoints`, 새 `Settlement` 폰 그룹 |
+| 외곽 방어선 | 폭 2~4, 포탑·박격포 소수 | 폭 4, 미니 포탑 6~8, 유인 박격포 2~3 | `edgeDefenseWidth`, `edgeDefenseTurrets`, `edgeDefenseMortars` |
+
+- 구현: `Source/Helodrace/Helod/SettlementDefense.cs`. `SymbolResolver_Settlement.Resolve`의 Harmony prefix가 세력 정의의 `SettlementDefenseExtension`을 읽어 위 값을 넣는다. 다른 쪽에서 이미 정한 값(`settlementPawnGroupPoints` 등)은 덮어쓰지 않는다.
+- 베세니카에는 `Settlement` 폰 그룹이 없었다. 바닐라 정착지 생성은 이 그룹으로 방어 병력을 만들므로 현대 소총수 그룹을 새로 넣었다.
+- 같은 심볼 해석기를 쓰는 베세니카 소속 퀘스트 현장도 같은 규모와 경비가 된다.
+- 게임에서 확인하지 않음: 실제 월드 생성에서 베세니카 정착지 수, 기지 크기·병력 수·포탑 배치, 생성 시간과 공격 난이도.
+
 ## 3. 세 갈래 소개 (하루마다)
 
 MQ-1이 온 뒤 **하루마다** 세 조건을 검사한다. 하나 이상 성립하면 선택 편지 한 통(`HD_HighContactIntroductionLetter`)을 보내고, 성립한 갈래마다 선택지를 하나씩 둔다. 편지가 남아 있는 동안은 다시 보내지 않는다. "나중에"를 고르면 5일 뒤에 다시 검사한다. 고를 때 조건이 이미 깨졌으면 선택지가 막힌다.
