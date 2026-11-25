@@ -2,7 +2,7 @@
 
 실치수(mm)는 5.56x45 도면 수치를 쓴다. 캔버스 256px, 2.15 px/mm(기존 HD_Bullet_556* 와 같은 척도).
 단발(HD_Bullet_556*)과 5발 묶음(HD_Ammunition_556*)을 낸다. 원통 음영은 축 기준으로 줄인 윤곽을
-겹쳐 그려 셀 채색으로 칠한다: 곡면은 2단(가장자리·가운데), 경사면(홈 경사·어깨)은 어두운 단색. 그라데이션·블러 없음. 검은 외곽선은 쓰지 않는다.
+겹쳐 그려 셀 채색 3단(가장자리·기본·가운데)으로 칠한다: 곡면은 기본 톤, 경사면(홈 경사·어깨)과 홈 바닥은 더 어두운 톤. 구분선은 쓰지 않는다. 그라데이션·블러 없음. 검은 외곽선은 쓰지 않는다.
 
     python ArtSource/Ammo556/make_ammo556.py
 """
@@ -77,8 +77,9 @@ def tone(h, fct):
     if fct <= 1: v = [x*fct for x in c]
     else: v = [x + (255-x)*(fct-1)*0.9 for x in c]
     return "#%02x%02x%02x" % tuple(max(0, min(255, round(x))) for x in v)
-CURVED = [(1.00, 0.80), (0.68, 1.10)]   # 곡면(원통·오자이브): 2단 셀 채색, 가장자리 / 가운데
-SLOPE = [(1.00, 0.70)]                  # 경사면(홈 경사·어깨): 곡면보다 확실히 어두운 단색
+CURVED = [(1.00, 0.80), (0.80, 1.00), (0.40, 1.10)]  # 곡면(림·몸통·목·탄두): 3단 셀, 가장자리 / 기본 / 가운데
+SLOPE = [(1.00, 0.72), (0.80, 0.85), (0.45, 0.98)]   # 경사면(홈 경사·어깨): 곡면보다 어두운 3단
+GROOVE = [(1.00, 0.68), (0.80, 0.80), (0.45, 0.94)]  # 추출 홈 바닥 평면: 가장 어두운 3단
 
 def region(rid, pts, base, defs, body, bands=None):
     bands = bands or CURVED
@@ -104,34 +105,19 @@ def cut(pts, a_cut):
 def round_group(name, c):
     defs, body = [], []
     prof = bullet_profile(c)
-    # 탄피를 면 종류별로 나눈다: 곡면(림·몸통·목)은 2단, 경사면(홈 경사·어깨)은 어두운 단색
+    # 탄피를 면 종류별로 나눈다: 곡면(림·몸통·목)·경사면(홈 경사·어깨)·홈 바닥을 각각 3단 셀로 칠한다.
     body.append(f'<polygon points="{poly(CASE)}" fill="{tone(BRASS, 0.8)}"/>')
-    rim = CASE[:5] + [(Rr+e, E1/2)]
-    parts = [("rim", rim, CURVED), ("gs", [(Rr+e, E1/2), (E, P1/2)], SLOPE),
+    parts = [("rim", CASE[:4], CURVED), ("grv", [(Rr, E1/2), (Rr+e, E1/2)], GROOVE),
+             ("gs", [(Rr+e, E1/2), (E, P1/2)], SLOPE),
              ("body", [(E, P1/2), (L1, P2/2)], CURVED), ("sh", [(L1, P2/2), (L2, H1/2)], SLOPE),
              ("neck", [(L2, H1/2), (L3, H1/2)], CURVED)]
     for pid, pp, bd in parts:
         region(f"{name}_{pid}", pp, BRASS, defs, body, bd)
-    for a, r0, r1 in ((Rr+e, E1/2, E1/2), (E, P1/2, P1/2), (L1, P2/2, P2/2), (L2, H1/2, H1/2)):
-        xa, ya = px(a, -r1); xb, _ = px(a, r1)
-        body.append(f'<line x1="{xa:.2f}" y1="{ya:.2f}" x2="{xb:.2f}" y2="{ya:.2f}" stroke="#5b3f06" stroke-width="0.6" opacity="0.55"/>')
     region(f"{name}_jkt", prof, c["jacket"], defs, body)
     if c["tip"]:
         col, d = c["tip"]
         a_tip = prof[-1][0]
         region(f"{name}_tip", cut(prof, a_tip-d), col, defs, body)
-    # 세부선: 림 단, 탄피 입구, 밑면
-    line = '<line x1="{:.2f}" y1="{:.2f}" x2="{:.2f}" y2="{:.2f}" stroke="{}" stroke-width="{}" stroke-linecap="round"/>'
-    x1, y = px(L3, -H1/2); x2, _ = px(L3, H1/2)
-    body.append(line.format(x1, y, x2, y, "#5b3f06", 0.7).replace('/>', ' opacity="0.65"/>'))
-    for a, r0, r1, w in ((Rr, E1/2, R1/2, 0.8), (Rr+e, E1/2, E1/2, 0)):
-        if w:
-            xa, ya = px(a, -r1); xb, _ = px(a, -r0)
-            xc, _ = px(a, r0); xd, _ = px(a, r1)
-            body.append(line.format(xa, ya, xb, ya, "#5b3f06", w).replace('/>', ' opacity="0.6"/>'))
-            body.append(line.format(xc, ya, xd, ya, "#5b3f06", w).replace('/>', ' opacity="0.6"/>'))
-    xb0, yb0 = px(0, -(R1/2-chamf)); xb1, _ = px(0, R1/2-chamf)
-    body.append(line.format(xb0, yb0-0.3, xb1, yb0-0.3, "#5b3f06", 0.8).replace('/>', ' opacity="0.7"/>'))
     if c["hole"]:
         cxp, cyp = px(prof[-1][0], 0)
         rx = c["rt"]*S*0.72
