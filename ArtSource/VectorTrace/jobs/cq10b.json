@@ -1,0 +1,36 @@
+{
+ "name": "CQ-10B SnowGoose (scratch-built by ArtSource/CQ10BSnowGoose/build_model.py, flat base colours, no texture, no hand trace)",
+ "blend": "C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/CQ10BSnowGoose/model/cq10b_source.blend",
+ "objects": ["Fuselage", "RotorMast", "Fittings", "Sensor", "Rotor", "PropGuard", "Propeller", "LandingGear"],
+ "camera": {
+  "elevation_deg": 54,
+  "azimuth_deg": 0,
+  "ortho_scale": 8.2,
+  "centre": [0.0, 0.1, 1.2],
+  "resolution": 2048,
+  "basis": "Same 54 deg elevation as the UH-60M / MQ-1 / RQ-11 jobs, starboard toward the camera, nose east; framed to the 7.6 m rotor (125 px/m on 1024) because the in-game scale is not decided"
+ },
+ "paint": {
+  "crease_deg": 15,
+  "texture_step": 10,
+  "min_area_px": 60,
+  "paint_tolerance": 10,
+  "simplify_deg": 5,
+  "decals": false,
+  "decals_reason": "No texture: panel lines are modelled (bin doors, roof hatches) and the fixed-colour equipment is split into its own objects",
+  "paint_albedo": 209,
+  "paint_albedo_reason": "Fuselage base colour lum. The visible-area mode picks the dark rotor blades (89.5) and would class the whole airframe as light grey",
+  "roof_m": 1.42,
+  "roof_m_reason": "Fuselage roof. The 80th-percentile rule would pick the rotor disc (2.4 m) and darken the whole airframe",
+  "box_exempt_objects": ["Fittings", "Sensor", "Rotor", "PropGuard", "Propeller", "LandingGear"],
+  "box_exempt_reason": "equipment coloured by object_colours ladders (no UH-60M position boxes apply)",
+  "object_colours": {
+   "Fittings": {"ladder": [[150, "#353535"], [256, "#7f7f7f"]], "reason": "Bin latch handles, cooling inlets, exhaust (base lum 80) in the UH-60M vent dark; bin rails, roof rails and mast braces (218) in the UH-60M gear-metal grey"},
+   "Sensor": {"ladder": [[256, "#1c1c1c"]], "reason": "Nose sensor window and lights: VectorTrace glass"},
+   "Rotor": {"ladder": [[110, "#3b3b3b"], [180, "#a98718"], [256, "#747474"]], "reason": "UH-60M hand-trace rotor fills: blades #3b3b3b, tip marking #a98718, hub metal #747474 (base lum 89 / 140 / 218)"},
+   "PropGuard": {"ladder": [[256, "#7f7f7f"]], "reason": "Guard hoop, struts and rudder post: gear-metal grey like the UH-60M struts"},
+   "Propeller": {"ladder": [[256, "#3b3b3b"]], "reason": "Black pusher propeller, spinner and shaft: the MQ-1 / RQ-11 propeller colour"},
+   "LandingGear": {"ladder": [[150, "#353535"], [256, "#7f7f7f"]], "reason": "Skids, legs and cross tubes in gear-metal grey; dampers (base lum 80) in the tyre dark"}
+  }
+ }
+}

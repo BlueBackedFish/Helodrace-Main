@@ -7,8 +7,12 @@ values that are estimates.
     blender -b --python-exit-code 1 --python ArtSource/CQ10BSnowGoose/build_model.py
 
 Canonical space: forward -Y, up +Z, left +X, metres, ground at z = 0 (same as the other scratch models).
-Writes output/cq10b.blend, output/cq10b.glb and output/views/*.png (Workbench reference renders).
+Writes model/cq10b_source.blend, model/cq10b_source.glb and model/views/*.png (Workbench shape check).
 Rotor and propeller are separate objects whose origins are their spin hubs.
+
+Objects follow the VectorTrace split so paint.ps1 paints them like the MQ-1 / RQ-11: Fuselage and RotorMast are
+airframe paint (height TAN); Fittings, Sensor, LandingGear, PropGuard, Propeller and Rotor are equipment whose
+base colours are kept far apart so the job's object_colours ladders can tell the materials apart.
 """
 from pathlib import Path
 import math
@@ -17,7 +21,7 @@ import bmesh
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT/"output"
+OUT = ROOT/"model"
 
 # --- key dimensions (metres) -------------------------------------------------------------------
 NOSE_Y, TAIL_Y = -1.30, 1.20          # fuselage shell 2.5 m; nose to rudder trailing edge 2.92 m (published 2.9 m)
@@ -26,16 +30,17 @@ HALF_W = 0.39                          # fuselage half width
 BELLY_Z, ROOF_Z = 0.62, 1.42           # skid gear holds the belly ~0.6 m off the ground
 MAST_Y = 0.02
 HUB_Z = 2.40
-ROTOR_R = 3.80                         # estimate: 7.6 m two-blade teetering rotor
+ROTOR_R = 3.80                         # estimate: 7.6 m three-blade rotor
 PROP_Y, PROP_Z, PROP_R = 1.34, 1.05, 0.58
 GUARD_R = 0.66
 SKID_X, SKID_R = 0.80, 0.032
 
 # --- materials ---------------------------------------------------------------------------------
+# Linear base colours. The VectorTrace ladders read their sRGB luminance (x255):
+# paint ~207, metal ~218, dark ~80, glass ~49, prop ~89, tip ~140.
 PALETTE = {
-    "paint": (0.62, 0.64, 0.65), "paint_panel": (0.55, 0.57, 0.58), "metal": (0.70, 0.71, 0.72),
-    "dark": (0.08, 0.08, 0.09), "glass": (0.03, 0.04, 0.05), "rotor": (0.66, 0.67, 0.68),
-    "prop": (0.10, 0.10, 0.10), "red": (0.70, 0.08, 0.06), "warning": (0.85, 0.65, 0.10),
+    "paint": (0.62, 0.64, 0.65), "metal": (0.70, 0.71, 0.72), "dark": (0.08, 0.08, 0.09),
+    "glass": (0.03, 0.04, 0.05), "prop": (0.10, 0.10, 0.10), "tip": (0.55, 0.20, 0.03),
 }
 
 
@@ -192,7 +197,7 @@ def blade(part, root, tip, chord, thick, pitch_deg, up=(0, 0, 1), mat="rotor", t
 
 # --- airframe ----------------------------------------------------------------------------------
 def fuselage():
-    body = Part("Fuselage")
+    body, fit, sensor = Part("Fuselage"), Part("Fittings"), Part("Sensor")
     # (y, half width, belly z, roof z, corner radius) — B-model nose is a flat sensor face, tail tapers to the engine
     stations = [
         (NOSE_Y, 0.25, 0.86, 1.22, 0.10), (NOSE_Y + 0.05, 0.31, 0.76, 1.30, 0.15),
@@ -206,34 +211,33 @@ def fuselage():
     # Six cargo / fuel bins: three hinged doors per side, proud of the box sides, with a darker frame.
     bay_y = [(-0.70, -0.25), (-0.22, 0.22), (0.25, 0.70)]
     for sx in (1, -1):
-        def side(y0, y1, z0, z1, d0, d1, mat):  # box on this side, d = depth out from the skin
+        def side(part, y0, y1, z0, z1, d0, d1, mat):  # box on this side, d = depth out from the skin
             xa, xb = sx*(HALF_W + d0), sx*(HALF_W + d1)
-            box(body, (min(xa, xb), y0, z0), (max(xa, xb), y1, z1), mat)
+            box(part, (min(xa, xb), y0, z0), (max(xa, xb), y1, z1), mat)
         for y0, y1 in bay_y:
-            side(y0, y1, 0.70, 1.34, -0.002, 0.012, "paint_panel")   # door
-            side(y0 + 0.17, y0 + 0.31, 1.20, 1.235, 0.012, 0.026, "dark")   # latch handle
-            side(y0 + 0.02, y0 + 0.12, 1.28, 1.30, 0.012, 0.014, "warning")  # placard
+            side(body, y0, y1, 0.70, 1.34, -0.002, 0.012, "paint")             # door
+            side(fit, y0 + 0.15, y0 + 0.30, 1.19, 1.235, 0.012, 0.028, "dark")  # latch handle
         for z in (0.685, 1.345):  # bin frame rails along the top and bottom of the bay row
-            side(-0.72, 0.72, z - 0.012, z + 0.012, -0.002, 0.018, "metal")
-    # roof: rails and a central access hatch either side of the mast
+            side(fit, -0.72, 0.72, z - 0.014, z + 0.014, -0.002, 0.020, "metal")
+    # roof: rails and two access hatches either side of the mast
     for sx in (1, -1):
-        box(body, (sx*0.30 - 0.015, -0.72, ROOF_Z), (sx*0.30 + 0.015, 0.72, ROOF_Z + 0.025), "metal")
-    box(body, (-0.22, -0.66, ROOF_Z), (0.22, -0.20, ROOF_Z + 0.012), "paint_panel")
-    box(body, (-0.22, 0.26, ROOF_Z), (0.22, 0.66, ROOF_Z + 0.012), "paint_panel")
+        box(fit, (sx*0.30 - 0.018, -0.72, ROOF_Z - 0.01), (sx*0.30 + 0.018, 0.72, ROOF_Z + 0.03), "metal")
+    box(body, (-0.22, -0.66, ROOF_Z - 0.01), (0.22, -0.20, ROOF_Z + 0.02), "paint")
+    box(body, (-0.22, 0.26, ROOF_Z - 0.01), (0.22, 0.66, ROOF_Z + 0.02), "paint")
 
-    # B-model nose: sensor window, two small lights and a red beacon
-    box(body, (-0.15, NOSE_Y - 0.012, 0.98), (0.15, NOSE_Y + 0.01, 1.13), "glass")
+    # B-model nose: sensor window and two small lights
+    box(sensor, (-0.15, NOSE_Y - 0.012, 0.98), (0.15, NOSE_Y + 0.012, 1.13), "glass")
     for sx in (1, -1):
-        sphere(body, (sx*0.20, NOSE_Y + 0.06, 0.86), 0.028, 10, 5, "glass")
-        sphere(body, (sx*0.33, NOSE_Y + 0.25, 1.30), 0.022, 10, 5, "red")
+        sphere(sensor, (sx*0.20, NOSE_Y + 0.06, 0.86), 0.03, 10, 5, "glass")
     # engine cooling inlets on the tail cone and the exhaust stub under the prop
     for sx in (1, -1):
-        box(body, (sx*0.335 - 0.012, 0.90, 1.06), (sx*0.335 + 0.012, 1.02, 1.24), "dark")
-    tube(body, (0.12, 0.98, 0.80), (0.14, 1.20, 0.76), 0.035, 10, "dark")
-    return body.build()
+        box(fit, (sx*0.335 - 0.015, 0.90, 1.06), (sx*0.335 + 0.015, 1.02, 1.24), "dark")
+    tube(fit, (0.12, 0.98, 0.80), (0.14, 1.20, 0.76), 0.035, 10, "dark")
+    rudder(body)
+    return body, fit, sensor
 
 
-def mast():
+def mast(fit):
     m = Part("RotorMast")
     # streamlined pylon from the roof to the head, with a rear brace like the photos show
     rings = []
@@ -241,9 +245,9 @@ def mast():
         rings.append([Vector((0.075*s*math.cos(a), MAST_Y + 0.11*s*math.sin(a) + 0.02, z))
                       for a in (2*math.pi*k/16 for k in range(16))])
     loft(m, rings, "paint")
-    tube(m, (0, MAST_Y + 0.05, HUB_Z - 0.40), (0, 0.70, ROOF_Z + 0.02), 0.022, 8, "metal")
+    tube(fit, (0, MAST_Y + 0.05, HUB_Z - 0.40), (0, 0.70, ROOF_Z + 0.02), 0.024, 8, "metal")
     for sx in (1, -1):
-        tube(m, (sx*0.03, MAST_Y, HUB_Z - 0.75), (sx*0.26, -0.40, ROOF_Z + 0.02), 0.018, 8, "metal")
+        tube(fit, (sx*0.03, MAST_Y, HUB_Z - 0.75), (sx*0.26, -0.40, ROOF_Z + 0.02), 0.02, 8, "metal")
     # rotor bearing housing (the round "ball" on top of the mast)
     sphere(m, (0, MAST_Y, HUB_Z - 0.10), 0.12, 16, 8, "paint", scale=(1, 1, 0.85))
     return m.build()
@@ -251,17 +255,30 @@ def mast():
 
 def rotor():
     r = Part("Rotor", origin=(0, MAST_Y, HUB_Z))
-    # teetering hub: bar and bolt block
-    box(r, (-0.05, MAST_Y - 0.06, HUB_Z - 0.035), (0.05, MAST_Y + 0.06, HUB_Z + 0.045), "metal")
-    tube(r, (-0.26, MAST_Y, HUB_Z), (0.26, MAST_Y, HUB_Z), 0.03, 10, "metal")
+    hub = Vector((0, MAST_Y, HUB_Z))
     cone = math.radians(2.0)
-    for sx in (1, -1):
-        root = Vector((sx*0.24, MAST_Y, HUB_Z))
-        tip = root + Vector((sx*(ROTOR_R - 0.24)*math.cos(cone), 0, (ROTOR_R - 0.24)*math.sin(cone)))
-        blade(r, root, tip, 0.19, 0.03, 2.0 if sx > 0 else -2.0, mat="rotor")
-        box(r, (sx*ROTOR_R - 0.05 if sx > 0 else -ROTOR_R, MAST_Y - 0.096, tip.z - 0.016),
-            (ROTOR_R if sx > 0 else -ROTOR_R + 0.05, MAST_Y + 0.096, tip.z + 0.017), "red")
+    # three-blade head: flat hub cap with one grip arm per blade
+    sphere(r, hub + Vector((0, 0, 0.03)), 0.10, 18, 6, "metal", scale=(1, 1, 0.45))
+    for k in range(3):
+        a = math.radians(90 + 120*k)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        tube(r, hub, hub + d*0.30, 0.032, 10, "metal")
+        root = hub + d*0.28
+        tip = root + (d*math.cos(cone) + Vector((0, 0, math.sin(cone))))*(ROTOR_R - 0.28)
+        band = tip - (tip - root).normalized()*0.30
+        blade(r, root, band, 0.19, 0.03, 2.0, mat="prop")
+        blade(r, band, tip, 0.19, 0.03, 2.0, mat="tip")  # tip marking band
     return r.build(sharp_deg=30)
+
+
+def rudder(part):
+    """Short rudder fin on the hinge post behind the prop (airframe paint, so it goes in the fuselage)."""
+    post_y = PROP_Y + 0.08
+    fin = [(0.0, post_y, PROP_Z - 0.36), (0.0, post_y, PROP_Z + 0.36),
+           (0.0, post_y + 0.24, PROP_Z + 0.30), (0.0, post_y + 0.24, PROP_Z - 0.30)]
+    th = 0.015
+    v = [Vector(p) + Vector((th, 0, 0)) for p in fin] + [Vector(p) - Vector((th, 0, 0)) for p in fin]
+    part.add(v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "paint")
 
 
 def propulsion():
@@ -278,11 +295,6 @@ def propulsion():
     tube(g, (0, PROP_Y, PROP_Z + GUARD_R), (0, post_y, PROP_Z + GUARD_R - 0.03), 0.015, 8, "metal")
     tube(g, (0, PROP_Y, PROP_Z - GUARD_R), (0, post_y, PROP_Z - GUARD_R + 0.03), 0.015, 8, "metal")
     tube(g, (0, post_y, PROP_Z - GUARD_R + 0.03), (0, post_y, PROP_Z + GUARD_R - 0.03), 0.014, 8, "metal")
-    fin = [(0.0, post_y, PROP_Z - 0.36), (0.0, post_y, PROP_Z + 0.36),
-           (0.0, post_y + 0.24, PROP_Z + 0.30), (0.0, post_y + 0.24, PROP_Z - 0.30)]
-    th = 0.012
-    v = [Vector(p) + Vector((th, 0, 0)) for p in fin] + [Vector(p) - Vector((th, 0, 0)) for p in fin]
-    g.add(v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "paint")
     guard = g.build()
 
     p = Part("Propeller", origin=(0, PROP_Y, PROP_Z))
@@ -310,7 +322,7 @@ def landing_gear():
             tube(g, top, foot, 0.03, 10, "metal")
             # shock strut fitting on the bin rail (red-capped dampers like the museum airframe)
             tube(g, top + Vector((sx*0.005, 0, 0.03)), top + Vector((sx*0.02, 0, 0.15)), 0.036, 10, "dark")
-            sphere(g, top + Vector((sx*0.02, 0, 0.16)), 0.035, 10, 5, "red")
+            sphere(g, top + Vector((sx*0.02, 0, 0.16)), 0.036, 10, 5, "dark")
         # diagonal brace between the two legs of a side
         tube(g, (sx*(HALF_W + 0.10), -0.66, 0.42), (sx*(HALF_W + 0.10), 0.66, 0.42), 0.018, 8, "metal")
     # cross tubes under the belly, tying the left and right gear together
@@ -369,7 +381,9 @@ def render_views(objs, base):
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    objs = [fuselage(), mast(), rotor(), *propulsion(), landing_gear()]
+    body, fit, sensor = fuselage()
+    mast_ob = mast(fit)
+    objs = [body.build(), mast_ob, fit.build(), sensor.build(), rotor(), *propulsion(), landing_gear()]
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.context.view_layer.update()
     stats = {o.name: len(o.data.polygons) for o in objs}
@@ -379,8 +393,8 @@ def main():
         zs = [(o.matrix_world @ v.co).z for v in o.data.vertices]
         print("zrange", o.name, round(min(zs), 3), round(max(zs), 3))
     print("bounds", [round(min(p[i] for p in pts), 3) for i in range(3)], [round(max(p[i] for p in pts), 3) for i in range(3)])
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"cq10b.blend"))
-    bpy.ops.export_scene.gltf(filepath=str(OUT/"cq10b.glb"), export_format="GLB", use_selection=False)
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"cq10b_source.blend"))
+    bpy.ops.export_scene.gltf(filepath=str(OUT/"cq10b_source.glb"), export_format="GLB", use_selection=False)
     render_views(objs, {o.name: o.matrix_world.copy() for o in objs})
 
 

@@ -1,7 +1,7 @@
-"""Compose output/views/*.png into output/review_sheet.png on a light grey background."""
+"""Compose model/views/*.png into model/review_sheet.png on a light grey background."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-V = Path(__file__).resolve().parent/"output"/"views"
+V = Path(__file__).resolve().parent/"model"/"views"
 names = ["iso_front", "iso_rear", "game_east54", "side", "front", "top"]
 cell = 512
 sheet = Image.new("RGB", (cell*3, cell*2 + 40), (200, 202, 204))

@@ -277,6 +277,7 @@ F,E,n=face_table(meshes)
 vis=visible_area(meshes,n)
 roof=rules.roof_height(F['z'],F['nz'],vis);paint=rules.paint_albedo(F['alb'],vis)
 if P.get('roof_m'):roof=float(P['roof_m'])  # pinned: splitting a mesh into objects moves the 80th-percentile roof and every tone
+if P.get('paint_albedo'):paint=float(P['paint_albedo'])  # pinned: a large non-paint surface (rotor disc) can win the visible-area mode
 cut_faces=0
 if P['decals'] and DECALS:
     cut_faces=sum(cut_decals(c,paint) for c in meshes)
