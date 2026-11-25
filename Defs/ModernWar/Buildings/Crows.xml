@@ -27,7 +27,7 @@
     <uiOrder>2580</uiOrder>
     <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
-    <researchPrerequisites><li>HelodRemoteWeaponControl</li></researchPrerequisites>
+    <researchPrerequisites><li>HelodModernTech</li></researchPrerequisites>
     <statBases>
       <MaxHitPoints>160</MaxHitPoints>
       <WorkToBuild>4000</WorkToBuild>

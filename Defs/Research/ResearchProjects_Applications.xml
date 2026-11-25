@@ -23,12 +23,24 @@
     <researchViewY>4</researchViewY>
   </ResearchProjectDef>
   <ResearchProjectDef>
+    <defName>HelodModernTech</defName>
+    <label>Modern Technology</label>
+    <description>Develops networked computers and small unmanned aircraft flown from a handheld or desktop console.</description>
+    <baseCost>2400</baseCost>
+    <techLevel>Industrial</techLevel>
+    <prerequisites><li>HelodTransistor</li></prerequisites>
+    <tab>HelodTechTab</tab>
+    <researchViewX>15</researchViewX>
+    <researchViewY>8.0</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef>
     <defName>HelodRemoteWeaponControl</defName>
     <label>A Hand Beyond the Trigger</label>
     <description>Connects dedicated control terminals, powered mounts and sighting systems so an operator can control a weapon from cover.</description>
     <baseCost>2400</baseCost>
     <techLevel>Industrial</techLevel>
-    <prerequisites><li>HelodAdvancedWeaponOptics</li><li>HelodIndustrialAutomation</li></prerequisites>
+    <prerequisites><li>HelodAdvancedWeaponOptics</li><li>HelodIndustrialAutomation</li><li>HelodModernTech</li></prerequisites>
     <tab>HelodTechTab</tab>
     <researchViewX>19</researchViewX>
     <researchViewY>6.4</researchViewY>

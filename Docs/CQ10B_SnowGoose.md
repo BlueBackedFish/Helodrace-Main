@@ -2,6 +2,8 @@
 
 사람을 태우지 않는 재사용 화물 항공기다. 수송 포드처럼 물건을 싣고 착륙 지점을 골라 보내면, 짧게 활주해 이륙하고 그곳에 짧게 굴러 착륙한 뒤 그 자리에 머물며 화물을 내려놓는다. 다음 비행은 그 자리에서 다시 보낸다(2026-11-25 사용자 결정: 자동 귀환 없음). 코드는 `Source/Helodrace/ModernWar/SnowGooseCargo.cs`, 정의는 `Defs/ModernWar/Buildings/Drones_ModernWar.xml`(`HD_CQ10BSnowGoose`, `HD_CQ10B_Flying`)와 `Defs/ModernWar/WorldObjects_ModernWar.xml`(`HD_CQ10BTransit`), 그림 원본은 `ArtSource/CQ10BSnowGoose/`다.
 
+2026-11-26부터 플레이어가 지을 수 없다(건설 탭·연구 없음). 베세니카 회사(그리드코어 에너지, 포워드 다이나믹스)의 배송기로 쓴다: `SnowGooseFlight.TrySendCompanyDelivery`가 맵 가장자리에서 들어와 착륙하고, 화물을 내려놓은 뒤 다시 이륙해 떠난다(주차·월드 이동 없음, [Vesenica_Intranet.md](Vesenica_Intranet.md)).
+
 ## 구성
 
 | 형식 | 역할 |

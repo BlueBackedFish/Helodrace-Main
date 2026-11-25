@@ -27,7 +27,7 @@
     <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <researchPrerequisites>
-      <li>HelodTransistor</li>
+      <li>HelodModernTech</li>
     </researchPrerequisites>
     <statBases>
       <MaxHitPoints>50</MaxHitPoints>
@@ -104,7 +104,7 @@
       <skillRequirements>
         <Crafting>5</Crafting>
       </skillRequirements>
-      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
   </ThingDef>
@@ -142,7 +142,7 @@
       <skillRequirements>
         <Crafting>5</Crafting>
       </skillRequirements>
-      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
   </ThingDef>
@@ -180,7 +180,7 @@
       <skillRequirements>
         <Crafting>5</Crafting>
       </skillRequirements>
-      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
   </ThingDef>
@@ -218,7 +218,7 @@
       <skillRequirements>
         <Crafting>5</Crafting>
       </skillRequirements>
-      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
     <modExtensions><li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.80</quality><range>60</range></li></modExtensions>
@@ -257,7 +257,7 @@
       <skillRequirements>
         <Crafting>5</Crafting>
       </skillRequirements>
-      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
   </ThingDef>
@@ -311,7 +311,7 @@
       <skillRequirements>
         <Crafting>6</Crafting>
       </skillRequirements>
-      <researchPrerequisite>HelodTransistor</researchPrerequisite>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
     </recipeMaker>
     <modExtensions><li Class="Helodrace.ContentUsageExtension"><helpKey>HD_ContentUsage_HD_RQ11Raven</helpKey></li><li Class="Helodrace.TargetAcquisitionDeviceExtension"><quality>0.75</quality><range>100</range></li></modExtensions>
@@ -340,6 +340,7 @@
        ArtSource/MQ1Predator (1963px, drawSize 11.5, nose up = north). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_MQ1Predator</defName>
+    <!-- Not buildable by the colony (2026-11-26): no designation category or research. -->
     <label>MQ-1 Predator</label>
     <description>A long-endurance remotely piloted aircraft with a slender fuselage, long straight wings, an inverted V tail and a pusher propeller. A sensor ball sits under its nose, and its wings carry two missile rails. It needs a long open strip to take off and land.</description>
     <thingClass>Helodrace.Building_Mq1</thingClass>
@@ -357,13 +358,8 @@
     <passability>Standable</passability>
     <fillPercent>0.20</fillPercent>
     <tickerType>Normal</tickerType>
-    <designationCategory>HD_HelodTechnology_Build</designationCategory>
     <constructionSkillPrerequisite>10</constructionSkillPrerequisite>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
-    <researchPrerequisites>
-      <li>HelodRemoteWeaponControl</li>
-      <li>HelodLaserTargetDesignators</li>
-    </researchPrerequisites>
     <statBases>
       <MaxHitPoints>400</MaxHitPoints>
       <WorkToBuild>30000</WorkToBuild>
@@ -420,6 +416,7 @@
        (54 deg elevation like the MH-60M, 1109px, drawSize 6.5, MH-60M scale 1.3545 m per cell). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_CQ10BSnowGoose</defName>
+    <!-- Not buildable by the colony (2026-11-26): no designation category or research. -->
     <label>CQ-10B SnowGoose</label>
     <description>An unmanned cargo aircraft lifted by a free-spinning three-blade rotor and pushed by a ringed propeller behind its boxy fuselage. Six bins along its sides hold supplies. It needs only a short run to take off or land, flies itself to a marked spot and sets its load down there.</description>
     <thingClass>Helodrace.Building_SnowGoose</thingClass>
@@ -438,13 +435,8 @@
     <pathCost>30</pathCost>
     <fillPercent>0.30</fillPercent>
     <tickerType>Normal</tickerType>
-    <designationCategory>HD_HelodTechnology_Build</designationCategory>
     <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
-    <researchPrerequisites>
-      <li>HelodTransistor</li>
-      <li>HelodBasicEngine</li>
-    </researchPrerequisites>
     <inspectorTabs>
       <li>ITab_ContentsTransporter</li>
     </inspectorTabs>
