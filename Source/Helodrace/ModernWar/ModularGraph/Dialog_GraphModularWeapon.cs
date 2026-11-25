@@ -30,6 +30,10 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Color SelectedTint = new Color(1f, 0.93f, 0.62f);
         private static readonly Color HoverTint = new Color(0.72f, 0.9f, 1f);
         private const float InstallSeconds = 0.38f;
+        /// <summary>Time to move into or out of an inspection pose at normal speed.</summary>
+        private const float PoseSeconds = 0.35f;
+        /// <summary>Time to reassemble from a pose before the rifle fires or is charged.</summary>
+        private const float ReassembleSeconds = 0.2f;
 
         private sealed class Ghost
         {
@@ -64,6 +68,12 @@ namespace Helodrace.ModernWar.ModularGraph
         private Vector2 canvasMin, canvasMax;
         private float viewScale;
         private Vector2 viewOrigin;
+        // Inspection poses: blend per pose (0 assembled, 1 posed) and the offsets it gives each part.
+        private readonly Dictionary<GraphInspectPose, float> poseBlend = new Dictionary<GraphInspectPose, float>();
+        private readonly Dictionary<GraphPartNode, Vector2> inspectShift = new Dictionary<GraphPartNode, Vector2>();
+        private readonly Dictionary<GraphPartNode, float> inspectAlpha = new Dictionary<GraphPartNode, float>();
+        private double lastPoseUpdate = double.NegativeInfinity;
+        private Action pendingAction;
 
         public Dialog_GraphModularWeapon(CompGraphModularWeapon comp)
         {
@@ -90,6 +100,7 @@ namespace Helodrace.ModernWar.ModularGraph
             animator.SlowMotion = slowMotion ? 14f : 4f;
             animator.Update(now);
             ghosts.RemoveAll(ghost => now - ghost.start > InstallSeconds);
+            UpdatePoses(now);
 
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width - 40f, 34f).ToGame(),
@@ -264,7 +275,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 GraphPartNode node = assembly.NodeFor(part);
                 if (node == null || !node.supported) continue;
-                ghosts.Add(new Ghost { part = part, shift = node.shift, slide = SlideDirection(node), start = now });
+                ghosts.Add(new Ghost { part = part, shift = node.shift + InspectShiftOf(node), slide = SlideDirection(node), start = now });
                 installedAt.Remove(part);
             }
         }
@@ -313,6 +324,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Pulls the trigger once (one burst for burst and automatic triggers).</summary>
         public void Fire()
         {
+            if (WaitForReassembly(Fire)) return;
             GraphWeaponPerformance stats = comp.Performance;
             animator.Fire(Now, stats, EjectionPort());
             if (!stats.CanFire) ShowMessage("HDG_Message_CannotFire".Translate(MissingSlotsText(stats)));
@@ -321,6 +333,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Works the charging handle: clears a stoppage and chambers a round.</summary>
         public void Charge()
         {
+            if (WaitForReassembly(Charge)) return;
             GraphWeaponPerformance stats = comp.Performance;
             animator.Charge(Now, EjectionPort());
             if (stats.Capacity > 0 && animator.RoundsLoaded <= 0) animator.RoundsLoaded = stats.Capacity;
@@ -332,6 +345,158 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>Selects a slot as if its row were clicked.</summary>
         public void SelectSlot(string slot) => selectedSlot = slot;
+
+        /// <summary>How far the inspection pose has moved the part in <paramref name="slot"/>, in canvas pixels.</summary>
+        public Vector2 InspectOffset(string slot) => InspectShiftOf(comp.Assembly.InSlot(slot));
+
+        /// <summary>How far the window is into the inspection pose of <paramref name="slot"/> (0 assembled, 1 posed).</summary>
+        public float PoseProgress(string slot)
+        {
+            foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
+                if (entry.Key.slot == slot) return entry.Value;
+            return 0f;
+        }
+
+        /// <summary>True while the rifle is cycling or a held shot waits for the rifle to reassemble.</summary>
+        public bool Working => pendingAction != null || animator.Busy(Now);
+
+        /// <summary>Opacity the inspection pose gives the part in <paramref name="slot"/>.</summary>
+        public float InspectOpacity(string slot) => InspectAlphaOf(comp.Assembly.InSlot(slot));
+
+        // ---------------------------------------------------------------- inspection poses
+
+        /// <summary>
+        /// A pose that does not stay while firing is undone first: the action waits until the
+        /// rifle is back together.
+        /// </summary>
+        private bool WaitForReassembly(Action action)
+        {
+            if (pendingAction != null) return true;
+            foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
+                if (!entry.Key.keepWhileFiring && entry.Value > 0.001f)
+                {
+                    pendingAction = action;
+                    return true;
+                }
+            return false;
+        }
+
+        private void UpdatePoses(double now)
+        {
+            float delta = double.IsNegativeInfinity(lastPoseUpdate) ? 0f : (float)Math.Min(0.1, Math.Max(0.0, now - lastPoseUpdate));
+            lastPoseUpdate = now;
+            float slow = animator.SlowMotion / 4f;
+            bool busy = animator.Busy(now) || pendingAction != null;
+            bool settling = false;
+            foreach (GraphInspectPose pose in comp.Frame.inspectPoses)
+            {
+                bool hold = busy && !pose.keepWhileFiring;
+                float target = pose.slot == selectedSlot && !hold ? 1f : 0f;
+                float seconds = (hold ? ReassembleSeconds : PoseSeconds) * slow;
+                float blend;
+                poseBlend.TryGetValue(pose, out blend);
+                blend = Mathf.MoveTowards(blend, target, delta / seconds);
+                poseBlend[pose] = blend;
+                if (hold && blend > 0f) settling = true;
+            }
+            if (pendingAction != null && !settling)
+            {
+                Action action = pendingAction;
+                pendingAction = null;
+                action();
+            }
+
+            inspectShift.Clear();
+            inspectAlpha.Clear();
+            GraphWeaponAssembly assembly = comp.Assembly;
+            foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
+            {
+                if (entry.Value <= 0f) continue;
+                GraphInspectPose pose = entry.Key;
+                float eased = entry.Value * entry.Value * (3f - 2f * entry.Value);
+                foreach (GraphInspectMove move in pose.moves)
+                {
+                    GraphPartNode node = assembly.InSlot(move.slot);
+                    if (node == null || !node.supported) continue;
+                    Vector2 offset = ClearOffset(assembly, node, move, pose) * eased;
+                    foreach (GraphPartNode moved in WithDescendants(assembly, node))
+                        inspectShift[moved] = InspectShiftOf(moved) + offset;
+                }
+                foreach (string slot in pose.fades)
+                {
+                    GraphPartNode node = assembly.InSlot(slot);
+                    if (node != null) inspectAlpha[node] = InspectAlphaOf(node) * Mathf.Lerp(1f, pose.fadeAlpha, eased);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Distance along the move's direction that takes the part clear of the parts it should
+        /// uncover, measured from the assembled positions so any stock or suppressor works.
+        /// </summary>
+        private static Vector2 ClearOffset(GraphWeaponAssembly assembly, GraphPartNode node, GraphInspectMove move, GraphInspectPose pose)
+        {
+            Vector2 movedMin, movedMax;
+            if (!Bounds(node, out movedMin, out movedMax)) return Vector2.Zero;
+            Vector2 clearMin = new Vector2(float.MaxValue), clearMax = new Vector2(float.MinValue);
+            bool any = false;
+            List<string> clearOf = move.clearOf.Count > 0 ? move.clearOf : new List<string> { pose.slot };
+            foreach (string slot in clearOf)
+            {
+                GraphPartNode other = assembly.InSlot(slot);
+                Vector2 min, max;
+                if (other == null || other == node || !other.supported || !Bounds(other, out min, out max)) continue;
+                clearMin = Vector2.Min(clearMin, min);
+                clearMax = Vector2.Max(clearMax, max);
+                any = true;
+            }
+            if (!any) return Vector2.Zero;
+            Vector2 direction = move.direction.Value;
+            float x = direction.X > 0f ? clearMax.X + move.gap - movedMin.X
+                : direction.X < 0f ? movedMax.X - (clearMin.X - move.gap) : 0f;
+            float y = direction.Y > 0f ? clearMax.Y + move.gap - movedMin.Y
+                : direction.Y < 0f ? movedMax.Y - (clearMin.Y - move.gap) : 0f;
+            return new Vector2(Math.Sign(direction.X) * Math.Max(0f, x), Math.Sign(direction.Y) * Math.Max(0f, y));
+        }
+
+        private static bool Bounds(GraphPartNode node, out Vector2 min, out Vector2 max)
+        {
+            min = new Vector2(float.MaxValue);
+            max = new Vector2(float.MinValue);
+            foreach (GraphPartLayer layer in node.def.layers)
+            {
+                Vector2 corner = layer.offset.Value + node.shift;
+                min = Vector2.Min(min, corner);
+                max = Vector2.Max(max, corner + layer.size.Value);
+            }
+            return node.def.layers.Count > 0;
+        }
+
+        private static IEnumerable<GraphPartNode> WithDescendants(GraphWeaponAssembly assembly, GraphPartNode root)
+        {
+            var seen = new HashSet<GraphPartNode> { root };
+            var open = new Queue<GraphPartNode>();
+            open.Enqueue(root);
+            while (open.Count > 0)
+            {
+                GraphPartNode node = open.Dequeue();
+                yield return node;
+                foreach (GraphPartNode child in assembly.Children(node))
+                    if (child.supported && seen.Add(child)) open.Enqueue(child);
+            }
+        }
+
+        private Vector2 InspectShiftOf(GraphPartNode node)
+        {
+            Vector2 shift;
+            return node != null && inspectShift.TryGetValue(node, out shift) ? shift : Vector2.Zero;
+        }
+
+        private float InspectAlphaOf(GraphPartNode node)
+        {
+            float alpha;
+            return node != null && inspectAlpha.TryGetValue(node, out alpha) ? alpha : 1f;
+        }
 
         private static bool Button(ref float x, Rect toolbar, float width, string label)
         {
@@ -359,8 +524,11 @@ namespace Helodrace.ModernWar.ModularGraph
                         alpha = Mathf.Clamp01(t * 2.5f);
                     }
                 }
+                // A faded part keeps its own outline at the same opacity, so it reads as a ghost of itself.
+                alpha *= InspectAlphaOf(node);
+                Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
-                    drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = node.shift + slide, alpha = alpha });
+                    drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
             }
             foreach (Ghost ghost in ghosts)
             {
@@ -582,10 +750,10 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (node.links.Count == 0) continue;
                 bool focus = node.def.slot == selectedSlot || node.def == hoveredPart;
-                Vector2 to = ToScreen(node.Center);
+                Vector2 to = ToScreen(node.Center + InspectShiftOf(node));
                 foreach (GraphLinkState link in node.links)
                 {
-                    Vector2 from = ToScreen(link.SocketPoint);
+                    Vector2 from = ToScreen(link.SocketPoint + InspectShiftOf(link.provider));
                     Color color = link.loose ? new Color(1f, 0.55f, 0.15f)
                         : link.link.positions ? new Color(1f, 0.85f, 0.25f) : new Color(0.3f, 0.85f, 1f);
                     color.a = focus ? 1f : 0.35f;
@@ -635,7 +803,8 @@ namespace Helodrace.ModernWar.ModularGraph
             for (int i = drawItems.Count - 1; i >= 0; i--)
             {
                 DrawItem item = drawItems[i];
-                if (item.node == null) continue;
+                // Ghosts and see-through parts let clicks reach the part they uncover.
+                if (item.node == null || item.alpha < 0.5f) continue;
                 Texture2D texture = Texture(item.layer);
                 if (texture == null) continue;
                 Vector2 min = ToScreen(item.layer.offset.Value + item.shift + MotionOffset(item.layer, Now));

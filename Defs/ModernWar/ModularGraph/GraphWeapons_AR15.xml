@@ -180,7 +180,32 @@
       </li>
     </verbs>
   </ThingDef>
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+  <!-- Shared by every AR-15 frame: how the modding window shows a selected part.
+       Parts slide along the rifle's axis the way they come off in a real takedown. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef Name="HDG_AR15FrameBase" Abstract="True">
+    <inspectPoses>
+      <li>
+        <slot>buffer</slot>
+        <moves><li><slot>stock</slot><direction>-1,0</direction></li></moves>
+        <fades><li>buffer_tube</li></fades>
+      </li>
+      <li>
+        <slot>muzzle</slot>
+        <moves><li><slot>suppressor</slot><direction>1,0</direction></li></moves>
+      </li>
+      <li>
+        <slot>suppressor</slot>
+        <moves><li><slot>suppressor</slot><direction>1,0</direction><clearOf><li>muzzle</li></clearOf></li></moves>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades><li>lower_receiver</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+    </inspectPoses>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M4A1</defName>
     <label>M4A1</label>
     <weapon>HDG_Gun_M4A1_GraphWeapon</weapon>
@@ -207,7 +232,7 @@
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
 
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M16A1</defName>
     <label>M16A1</label>
     <weapon>HDG_Gun_M16A1_GraphWeapon</weapon>
@@ -233,7 +258,7 @@
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
 
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M16A2</defName>
     <label>M16A2</label>
     <weapon>HDG_Gun_M16A2_GraphWeapon</weapon>
@@ -259,7 +284,7 @@
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
 
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M16A3</defName>
     <label>M16A3</label>
     <weapon>HDG_Gun_M16A3_GraphWeapon</weapon>
@@ -284,7 +309,7 @@
       <li>HDG_AR15_Magazine_30</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_MK18</defName>
     <label>MK18</label>
     <weapon>HDG_Gun_MK18_GraphWeapon</weapon>

@@ -50,7 +50,7 @@ def load():
                         p["sockets"].append({"type": li.findtext("type"), "point": pt(li.findtext("point")),
                                              "capacity": int(li.findtext("capacity") or 1)})
                 parts[p["defName"]] = p
-            elif e.tag.endswith("GraphWeaponFrameDef"):
+            elif e.tag.endswith("GraphWeaponFrameDef") and e.find("defaultParts") is not None:
                 frames[e.findtext("defName")] = [li.text for li in e.find("defaultParts")]
     return parts, frames
 

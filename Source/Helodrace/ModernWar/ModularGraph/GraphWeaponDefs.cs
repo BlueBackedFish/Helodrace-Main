@@ -156,6 +156,36 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
+    /// <summary>
+    /// One part pushed aside while another is inspected. It slides along <see cref="direction"/>
+    /// until it clears the parts in <see cref="clearOf"/> (the inspected slot by default), so the
+    /// distance follows whichever stock or suppressor is actually fitted.
+    /// </summary>
+    public sealed class GraphInspectMove
+    {
+        public string slot;
+        /// <summary>Unit direction on the canvas; only its sign along each axis is used.</summary>
+        public GraphPoint direction;
+        public List<string> clearOf = new List<string>();
+        /// <summary>Space left between the moved part and the parts it clears, in canvas pixels.</summary>
+        public float gap = 24f;
+    }
+
+    /// <summary>
+    /// How the modding window shows one slot's part: parts covering it slide away
+    /// (<see cref="moves"/>) or turn see-through (<see cref="fades"/>).
+    /// </summary>
+    public sealed class GraphInspectPose
+    {
+        public string slot;
+        public List<GraphInspectMove> moves = new List<GraphInspectMove>();
+        public List<string> fades = new List<string>();
+        /// <summary>Opacity the faded parts settle at.</summary>
+        public float fadeAlpha = 0.18f;
+        /// <summary>Stay in the pose while the rifle fires or is charged; otherwise the rifle reassembles first.</summary>
+        public bool keepWhileFiring;
+    }
+
     /// <summary>An experimental rifle: its default parts and cycling data.</summary>
     public class GraphWeaponFrameDef : Def
     {
@@ -170,6 +200,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public string casingTexPath;
         /// <summary>The factory cartridge; a conversion part can replace it.</summary>
         public GraphCartridge cartridge = new GraphCartridge();
+        /// <summary>How the modding window shows each slot's part when it is selected.</summary>
+        public List<GraphInspectPose> inspectPoses = new List<GraphInspectPose>();
 
         [Unsaved] private static Dictionary<ThingDef, GraphWeaponFrameDef> byWeapon;
 
@@ -203,6 +235,12 @@ namespace Helodrace.ModernWar.ModularGraph
             if (roundsPerMinute <= 0f) yield return "roundsPerMinute must be positive";
             foreach (GraphWeaponPartDef part in defaultParts)
                 if (part.family != family) yield return part.defName + " is not in family " + family;
+            foreach (GraphInspectPose pose in inspectPoses)
+            {
+                if (pose.slot.NullOrEmpty()) yield return "inspect pose without slot";
+                foreach (GraphInspectMove move in pose.moves)
+                    if (move.slot.NullOrEmpty() || move.direction == null) yield return "inspect move for " + pose.slot + " needs slot and direction";
+            }
         }
     }
 }

@@ -30,6 +30,8 @@ public sealed partial class Checks : GameComponent
     static T Def<T>(string name) where T : Verse.Def => DefDatabase<T>.GetNamed(name);
     static GraphWeaponPartDef Part(string name) => Def<GraphWeaponPartDef>(name);
     static bool HasHangul(string text) => text != null && text.Any(c => c >= '가' && c <= '힣');
+    static float PartMinX(GraphPartNode node) => node.def.layers.Min(l => l.offset.x) + node.shift.X;
+    static float PartMaxX(GraphPartNode node) => node.def.layers.Max(l => l.offset.x + l.size.x) + node.shift.X;
 
     public override void ExposeData()
     {
@@ -485,6 +487,56 @@ public sealed partial class Checks : GameComponent
         yield return 34;
         Shot("window-mk18-firing.png");
         yield return 20;
+        dialog.SlowMotion = false;
+        // The window animates in real time, so wait on its state rather than a frame count.
+        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
+
+        // Inspection poses: selecting a slot moves or fades the parts covering it.
+        var mk18Shown = shownMk18.TryGetComp<CompGraphModularWeapon>();
+        dialog.SelectSlot("muzzle");
+        for (int i = 0; i < 3000 && dialog.PoseProgress("muzzle") < 1f; i++) yield return 1;
+        yield return 2;
+        Shot("window-inspect-muzzle.png");
+        yield return 20;
+        float canFront = PartMinX(mk18Shown.Assembly.InSlot("suppressor")) + dialog.InspectOffset("suppressor").X;
+        float hiderEnd = PartMaxX(mk18Shown.Assembly.InSlot("muzzle"));
+        Check(canFront >= hiderEnd + 20f && Math.Abs(dialog.InspectOffset("muzzle").X) < 0.5f,
+            $"Inspecting the flash hider slides the suppressor forward clear of it (gap {canFront - hiderEnd:0} px)");
+        dialog.SelectSlot("buffer");
+        for (int i = 0; i < 3000 && (dialog.PoseProgress("buffer") < 1f || dialog.PoseProgress("muzzle") > 0f); i++) yield return 1;
+        yield return 2;
+        Shot("window-inspect-buffer.png");
+        yield return 20;
+        float stockFront = PartMaxX(mk18Shown.Assembly.InSlot("stock")) + dialog.InspectOffset("stock").X;
+        float bufferRear = PartMinX(mk18Shown.Assembly.InSlot("buffer"));
+        Check(stockFront <= bufferRear - 20f && dialog.InspectOpacity("buffer_tube") < 0.25f
+              && Math.Abs(dialog.InspectOffset("suppressor").X) < 0.5f,
+            $"Inspecting the buffer pulls the stock off and fades the tube (stock {dialog.InspectOffset("stock").X:0} px, tube {dialog.InspectOpacity("buffer_tube"):0.00})");
+        dialog.SelectSlot("trigger_group");
+        for (int i = 0; i < 3000 && (dialog.PoseProgress("trigger_group") < 1f || dialog.PoseProgress("buffer") > 0f); i++) yield return 1;
+        yield return 2;
+        Shot("window-inspect-trigger.png");
+        yield return 20;
+        Check(dialog.InspectOpacity("lower_receiver") < 0.25f && Math.Abs(dialog.InspectOffset("stock").X) < 0.5f
+              && dialog.InspectOpacity("buffer_tube") > 0.99f,
+            "Inspecting the trigger group fades the lower receiver and puts the stock back");
+        int shotsBefore = dialog.Animator.ShotsFired;
+        dialog.Fire();
+        for (int i = 0; i < 3000 && dialog.Animator.ShotsFired == shotsBefore; i++) yield return 1;
+        Check(dialog.Animator.ShotsFired > shotsBefore && dialog.InspectOpacity("lower_receiver") < 0.25f,
+            "The trigger pose stays while the rifle fires");
+        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
+        dialog.SelectSlot("muzzle");
+        for (int i = 0; i < 3000 && dialog.PoseProgress("muzzle") < 1f; i++) yield return 1;
+        shotsBefore = dialog.Animator.ShotsFired;
+        dialog.Fire();
+        yield return 1;
+        Check(dialog.Animator.ShotsFired == shotsBefore && dialog.InspectOffset("suppressor").X > 1f,
+            "With the suppressor slid off, firing waits for the rifle to reassemble");
+        for (int i = 0; i < 3000 && dialog.Animator.ShotsFired == shotsBefore; i++) yield return 1;
+        Check(dialog.Animator.ShotsFired > shotsBefore && dialog.PoseProgress("muzzle") == 0f,
+            "The held shot fires once the suppressor is back on");
+        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
         dialog.Close();
         shownMk18.Destroy();
         yield return 2;
