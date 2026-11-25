@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- HIGH contact route HD_HighContactRoute_Low (Docs/HighFaction_Contact.md). Step names: HD_HighContactRoute_Low_Step_<step id>. -->
+  <HD_HighContactRoute_Low_Entry>{0} 우호도 {1} 이상이 필요합니다.</HD_HighContactRoute_Low_Entry>
+  <HD_HighContactRoute_Low_Step_1>아는 사람?</HD_HighContactRoute_Low_Step_1>
+  <HD_HighContactRoute_Low_Step_2>정보의 대가</HD_HighContactRoute_Low_Step_2>
+  <HD_HighContactRoute_Low_Step_3>원유 시장</HD_HighContactRoute_Low_Step_3>
+  <HD_HighContactRoute_Low_Step_4>실종자</HD_HighContactRoute_Low_Step_4>
+  <HD_HighContactRoute_Low_Step_5>거래 개시</HD_HighContactRoute_Low_Step_5>
+  <HD_HighContactRoute_Low_Step_1C>오래된 거래처</HD_HighContactRoute_Low_Step_1C>
+  <HD_HighContactRoute_Low_Step_2C>실종자</HD_HighContactRoute_Low_Step_2C>
+  <HD_HighContactRoute_Low_Step_3C>재개</HD_HighContactRoute_Low_Step_3C>
+</LanguageData>

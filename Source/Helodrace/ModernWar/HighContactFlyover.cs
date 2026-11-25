@@ -9,7 +9,8 @@ namespace Helodrace
     /// <summary>
     /// The Vesenica State's unarmed MQ-1 Predator (Docs/HighFaction_Contact.md): it comes in over a map edge on the
     /// MQ-1's flight profile, circles the map centre for a short while, then flies straight out over the opposite edge
-    /// and is gone. It takes no commands and uncovers nothing; <see cref="GameComponent_HighContact"/> sends it.
+    /// and is gone. It takes no commands and uncovers nothing; <see cref="GameComponent_HighContact"/> sends it, and its
+    /// line's start quest appears once it has left.
     /// </summary>
     public class HighContactFlyover : FixedWingUav
     {
@@ -73,6 +74,7 @@ namespace Helodrace
             if (Mq1Expedition.IsClearOfMap(FlatPosition, MapSize))
             {
                 Destroy(DestroyMode.Vanish);
+                GameComponent_HighContact.Instance?.Notify_FlyoverLeft();
             }
         }
 

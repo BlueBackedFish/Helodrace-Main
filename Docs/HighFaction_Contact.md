@@ -1,10 +1,10 @@
 # HIGH 세력 접촉 (베세니카 주)
 
-2026-11-25. 정착지가 냉전기 산업 수준에 이르면 베세니카 주(`HD_HelodCivilHighFaction`)의 무장하지 않은 MQ-1이 정착지 상공을 선회하고, 이어서 세 갈래의 소개 경로 중 하나로 베세니카와 접촉하는 퀘스트라인이 시작된다.
+2026-11-25. 정착지가 냉전기 산업 수준에 이르면 베세니카 주(`HD_HelodCivilHighFaction`)의 무장하지 않은 MQ-1이 정착지 상공을 선회하고, 떠난 직후 시나리오 라인에 따른 시작 퀘스트가 나타난다. 시작 퀘스트는 세 접촉 경로(LOW·제국·외지인 연합)를 하나로 묶는다.
 
-- 코드: `Source/Helodrace/ColdWar/HighContact.cs`(`GameComponent_HighContact`, `ChoiceLetter_HighContactIntroduction`), `Source/Helodrace/ModernWar/HighContactFlyover.cs`(`HighContactFlyover`)
-- 정의: `Defs/ColdWar/HighContact.xml`(`HD_MQ1_HighFlyover`, `HD_HighContactIntroductionLetter`)
-- 텍스트: `Languages/English/Keyed/HighContact.xml`, `Languages/Korean (한국어)/Keyed/HighContact.xml`, `Languages/Korean (한국어)/DefInjected/ThingDef/HighContact.xml`
+- 코드: `Source/Helodrace/ColdWar/HighContact.cs`(`GameComponent_HighContact`), `Source/Helodrace/ColdWar/HighContactRoute.cs`(라인·경로 프레임워크), `Source/Helodrace/ColdWar/HighContactRoute_Low.cs`·`_Empire.cs`·`_Union.cs`(경로별 클래스), `Source/Helodrace/ModernWar/HighContactFlyover.cs`(`HighContactFlyover`)
+- 정의: `Defs/ColdWar/HighContact.xml`(`HD_MQ1_HighFlyover`, 시작 퀘스트 2개, 경로 정의 3개), `Defs/Scenarios/ScenarioParts_Helod.xml`(`HD_HighContactLine`)
+- 텍스트: `Languages/*/Keyed/HighContact.xml`(공용), `Languages/*/Keyed/HighContact_Low.xml`·`_Empire.xml`·`_Union.xml`(경로별), `Languages/Korean (한국어)/DefInjected/`의 `ThingDef/HighContact.xml`, `QuestScriptDef/HighContact.xml`, `Helodrace.HighContactRouteDef/HighContact.xml`, `ScenPartDef/ScenarioParts_Helod.xml`
 
 ## 1. 발동 조건 (게임 컴포넌트, 3일마다)
 
@@ -21,11 +21,11 @@ MQ-1이 나타나면 단계가 `Contacted`로 바뀌어 저장되며, 발동 조
 
 ## 2. MQ-1 비행
 
-`HD_MQ1_HighFlyover`(`HighContactFlyover : FixedWingUav`)는 기존 MQ-1과 같은 비행 성능(`PredatorUav.PredatorProfile`), 크기 11.5, 그림자, 선회 반경 40칸을 쓰고 미사일이 없는 `HD_MQ1_Hellfire0` 그림을 그린다. 임의의 맵 가장자리 밖에서 들어와 맵 중앙을 **7,500틱(3시간)** 선회한 뒤, 맵 중앙에서 멀어지는 방향으로 곧게 날아 가장자리 밖에서 사라진다. 명령을 받지 않고 안개도 걷지 않는다. 도착 때 편지(정체불명의 항공기)가, 떠날 때 메시지가 나온다. 편지에는 세 소개 조건이 나오며, 로열티가 없으면 제국 조건 줄은 빠진다.
+`HD_MQ1_HighFlyover`(`HighContactFlyover : FixedWingUav`)는 기존 MQ-1과 같은 비행 성능(`PredatorUav.PredatorProfile`), 크기 11.5, 그림자, 선회 반경 40칸을 쓰고 미사일이 없는 `HD_MQ1_Hellfire0` 그림을 그린다. 임의의 맵 가장자리 밖에서 들어와 맵 중앙을 **7,500틱(3시간)** 선회한 뒤, 맵 중앙에서 멀어지는 방향으로 곧게 날아 가장자리 밖에서 사라진다. 명령을 받지 않고 안개도 걷지 않는다. 도착 때 편지(정체불명의 항공기)가, 떠날 때 메시지가 나온다. 맵 밖으로 사라지는 순간 `GameComponent_HighContact.Notify_FlyoverLeft`가 시작 퀘스트를 낸다. MQ-1이 떠났다는 알림이 오지 않으면(맵을 버린 경우 등) 도착 후 `FlyoverFallbackTicks`(3시간 + 1일)가 지나면 시작 퀘스트를 낸다.
 
-## 설계 확정분 (2026-11-25, 구현 전)
+## 설계 확정분 (2026-11-25)
 
-아래 3·4절의 현재 구현(세 갈래 공통 구조: 소개 → 군수품 발주)은 이 설계로 교체한다.
+공용 프레임워크(시나리오 라인, 시작 퀘스트, 세 경로의 진입·저장, 인트라넷 플래그)는 3절에 구현했다. 각 경로의 단계 내용과 인트라넷 장치·회사는 아직 구현 전이다. 예전의 "선택 편지로 소개 한 갈래 고르기 → 군수품 첫 발주" 흐름은 삭제했다.
 
 ### 시나리오별 라인
 
@@ -86,7 +86,7 @@ MQ-1이 나타나면 단계가 `Contacted`로 바뀌어 저장되며, 발동 조
 
 ### 루트 사이의 관계
 
-LOW·제국·외지인 연합 루트는 **배타적이지 않다**. 조건을 만족한 루트는 모두 동시에 진행할 수 있고, 한 루트를 고른다고 다른 루트가 닫히지 않는다. (현재 구현의 "선택 편지에서 하나만 고르기"는 이 원칙에 맞게 바꾼다.)
+LOW·제국·외지인 연합 루트는 **배타적이지 않다**. 조건을 만족한 루트는 모두 동시에 진행할 수 있고, 한 루트를 고른다고 다른 루트가 닫히지 않는다. (예전의 "선택 편지에서 하나만 고르기"는 삭제했고, 경로마다 따로 열린다. 3절.)
 
 ### 제국 루트
 
@@ -187,33 +187,84 @@ LOW·제국·외지인 연합 루트는 **배타적이지 않다**. 조건을 �
 - 안전거리는 요청 시점에만 검사한다. 탄이 떨어지기까지 약 10~30초 사이에 수비대가 조준점 쪽으로 움직이면 맞을 수 있다. 155mm 파편 반경(22칸, 일부 34칸)을 고려해 30칸으로 잡았다.
 - 게임에서 확인하지 않음: 실제 공격 중 요청 주기·목표 선택·탄착, 수비대 피해 여부, 저장·불러오기 후 주기 유지.
 
-## 3. 세 갈래 소개 (하루마다)
+## 3. 라인·시작 퀘스트·경로 (공용 프레임워크, 2026-11-25 구현)
 
-MQ-1이 온 뒤 **하루마다** 세 조건을 검사한다. 하나 이상 성립하면 선택 편지 한 통(`HD_HighContactIntroductionLetter`)을 보내고, 성립한 갈래마다 선택지를 하나씩 둔다. 편지가 남아 있는 동안은 다시 보내지 않는다. "나중에"를 고르면 5일 뒤에 다시 검사한다. 고를 때 조건이 이미 깨졌으면 선택지가 막힌다.
+### 시나리오 라인
 
-| 갈래 | 조건 | 중개 세력 |
-| --- | --- | --- |
-| 상업조합 (`Mercantile`) | 헤로드 상업조합(`HD_HelodCivilLowFaction`, LOW) 우호도 50 이상 | 상업조합 |
-| 제국 (`Empire`) | 제국과 동맹(`FactionRelationKind.Ally`). 로열티가 없으면 성립하지 않는다(`ModsConfig.RoyaltyActive`, `FactionManager.OfEmpire`). 정의 쪽 로열티 의존은 없다. | 제국 |
-| 외지인 연합 (`Union`) | 바닐라 `OutlanderCivil`(외지인 연합) 세력 중 하나와 동맹 | 그 연합 |
+숨은 시나리오 부품 `HD_HighContactLine`(`ScenPart_HighContactLine`, `canBePlayerAddedRemoved` false, `visible` false, 요약 없음)의 `line` 값으로 정한다. 부품이 없으면 공통 라인이다.
 
-(c)의 "현지인 조합"은 사용자 확인(2026-11-25)에 따라 바닐라 외지인 연합(`OutlanderCivil`) 동맹(우호도 75 이상)이다(`GameComponent_HighContact.UnionFactionDefName`). 상업조합은 (a)만 담당한다.
+| 라인 | `HighContactLine` | 시나리오 | 시작 퀘스트 |
+| --- | --- | --- | --- |
+| 공통 | `Common` | 부품 없음(서부개척, 대전기, 바닐라, 그 밖) | `HD_Quest_HighContact_Common` 미확인 비행체 / Unidentified Aircraft |
+| 냉전기 | `ColdWar` | `HD_Scenario_Caravan` | `HD_Quest_HighContact_ColdWar` 불청객 / Uninvited Guest |
+| 현대 | `Modern` | 아직 없음 | 설계 전까지 냉전기와 같게 동작(같은 시작 퀘스트, 같은 진입 단계) |
 
-## 4. 갈래 진행 (세 갈래 공통 구조, 중개자·문구만 다름)
+라인은 시작 퀘스트가 나올 때 `GameComponent_HighContact.Line`에 저장되고 이후 바뀌지 않는다.
 
-1. **소개**: 고른 갈래의 소개 편지. 베세니카가 적대였다면 중립·우호도 0으로 되돌리고, 우호도 +15.
-2. **첫 발주**: 기존 군수품 발주 퀘스트 `HD_Quest_MunitionsContract`(`Docs/Production_Contracts.md`)를 하루마다 만들어 보려고 시도한다. 그 퀘스트의 생성 조건(캐러밴으로 닿는 30타일 안의 베세니카 정착지, 진행 중인 교역 요청 없음, 지금 만들 수 있는 군수품)을 못 맞추면 메시지를 한 번 띄우고 계속 시도한다. 만들어지면 편지로 알린다.
-3. **결과**: 발주 퀘스트가 성공하면 우호도 +20과 접촉 완료 편지로 퀘스트라인이 끝난다(`Completed`). 실패·만료·무효로 끝나면 15일 뒤 새 발주를 시도한다.
+### 시작 퀘스트
 
-수치는 `GameComponent_HighContact`의 상수(`TriggerIntervalTicks`, `BranchIntervalTicks`, `NotNowDelayTicks`, `OrderRetryTicks`, `IntroductionGoodwill`, `CompletionGoodwill`, `MercantileGoodwill`, `RequiredGeneratorWatts`)와 `HighContactFlyover.LoiterTicks`로 조정한다.
+실제 퀘스트(`QuestScriptDef`)라서 퀘스트 탭에 보인다. `rootSelectionWeight` 0, `isRootSpecial`, `autoAccept`이며, 루트 노드 `QuestNode_Root_HighContactLine`은 컴포넌트가 슬레이트에 넣는 허가 표시(`highContactLineAllowed`)가 있을 때만 실행된다(디버그 "Start Helodrace quest..." 목록에서는 실행 불가로 나온다). 퀘스트에는 `QuestPart_HighContactLine` 하나만 있고, 이 부품의 `DescriptionPart`가 설명 아래에 경로마다 한 줄씩 현재 상태를 보여 준다.
+
+| 경로 상태 | 표시 |
+| --- | --- |
+| `Locked` | 아직 열리지 않음 + 경로의 공통 라인 진입 조건 |
+| `Active` | 현재 단계 이름 |
+| `Completed` | 완료 |
+| `Sealed` | 영구히 닫힘 |
+
+인트라넷이 연결되면 그 사실도 한 줄 나온다. 모든 경로가 `Completed` 또는 `Sealed`가 되면 시작 퀘스트가 성공으로 끝난다. 공통 라인에서 끝내 열리지 않는 경로가 있으면 퀘스트는 계속 열려 있다.
+
+### 경로
+
+`HighContactRouteDef`(정의 3개)가 경로 목록이다. 컴포넌트는 시작 퀘스트를 낼 때 정의마다 경로 객체(`routeClass`)를 하나 만들어 저장하고(`ExistsOn(line)`이 거짓이면 만들지 않음), **1시간마다** 모든 경로를 검사한다. 경로는 배타적이지 않다.
+
+| 경로 | 정의 | 공통 라인 진입 | 공통 진입 단계 | 짧은 라인 진입 단계 |
+| --- | --- | --- | --- | --- |
+| LOW | `HD_HighContactRoute_Low` | 상업조합 우호도 50 이상 | `1` | `1C` |
+| 제국 | `HD_HighContactRoute_Empire` | 로열티 + 제국 동맹. 로열티가 없으면 공통 라인에 경로 자체가 없다. | `1` | `3` |
+| 외지인 연합 | `HD_HighContactRoute_Union` | 바닐라 `OutlanderCivil` 세력 하나와 동맹(우호도 75 이상) | `1` | `2C` |
+
+짧은 라인(냉전기·현대)에서는 조건 없이 시작 퀘스트와 함께 세 경로가 모두 열린다. 경로가 열리면 "접촉 경로" 편지(경로 설명 + 첫 단계 이름)가 나온다. 짧은 라인에서는 정의의 `shortLineDescription`을 설명으로 쓴다. 한 번 열린 경로는 진입 조건이 나중에 깨져도 닫히지 않는다.
+
+**현재 각 경로는 진입 단계에서 멈춰 있다.** 단계 내용은 경로별 후속 작업에서 채운다.
+
+### 인트라넷 접근
+
+`GameComponent_HighContact.GrantIntranet(HighContactRouteDef by)`가 저장되는 공용 플래그를 켠다(`IntranetAccess`, 처음 연 경로 `IntranetGrantedBy`, 시각 `IntranetTick`). 처음 한 번만 메시지가 나오고 이후 호출은 아무것도 하지 않는다. 인트라넷 장치와 베세니카 회사 셋은 후속 작업에서 이 플래그를 읽는다.
+
+## 4. 프레임워크 API (경로 구현 방법)
+
+경로 하나는 자기 파일들만으로 구현한다.
+
+1. **클래스**: `Source/Helodrace/ColdWar/HighContactRoute_<이름>.cs`의 `HighContactRoute` 하위 클래스(이미 있는 세 클래스에 이어 쓴다). 필수: `CommonEntryMet()`, `CommonEntryText()`, `EntryStep(line)`. 선택: `ExistsOn(line)`, `OnOpened()`, `RouteTick()`, `OnStepQuestEnded(quest, state)`, `StatusLine()`, `StepLabel`, `ExposeData()`(반드시 `base.ExposeData()` 먼저).
+2. **진행**: `RouteTick()`이 경로가 `Active`이고 `Wait` 중이 아닐 때 1시간마다 불린다. 보호 메서드:
+   - `GoToStep(id)`: 단계 이동(대기 해제). 단계 id는 짧은 문자열(`1`, `2C` 등).
+   - `Wait(ticks)` / `Waiting`: 대기(예: LOW 1단계 3~5일, 실패 후 5일 재시도, 1년 재시도).
+   - `GiveStepQuest(questDef, slate)`: 단계용 퀘스트를 내고 추적한다. 끝나면(성공·실패·만료·무효) 다음 검사 때 `OnStepQuestEnded`가 불린다. 한 번에 하나만 추적한다.
+   - `Complete(grantIntranet)`: 경로 완료. 마지막 단계는 `true`로 인트라넷 접근을 연다.
+   - `Seal()`: 경로 영구 봉인(예: LOW 담당자를 플레이어가 죽임).
+   - `Contact`(컴포넌트), `Line`, `ShortLine`: 현재 라인 확인.
+3. **정의**: `Defs/ColdWar/HighContact.xml`의 해당 `Helodrace.HighContactRouteDef`(`label`, `description`, `shortLineDescription`, `routeClass`, `order`). 새 경로를 추가하면 같은 형식으로 정의를 하나 더 둔다. 단계용 퀘스트·현장 정의는 경로별 새 파일(`Defs/ColdWar/HighContact_<이름>.xml`)에 둔다.
+4. **텍스트**: `Languages/English/Keyed/HighContact_<이름>.xml`과 한국어 같은 파일. 단계 이름 키는 `{defName}_Step_{단계 id}`(예: `HD_HighContactRoute_Low_Step_1C`)이며 시작 퀘스트 목록과 경로 편지에 쓰인다. 진입 조건 문구는 `{defName}_Entry`. 문서의 모든 단계 이름은 이미 들어 있다.
+5. **저장**: 경로 객체는 컴포넌트의 `highContactRoutes`에 통째로(`LookMode.Deep`) 저장된다. 하위 클래스의 필드는 자기 `ExposeData`에서 저장한다.
+6. **다른 코드에서 찾기**: `GameComponent_HighContact.Instance.Route<HighContactRoute_Low>()` 또는 `Route(def)`. 무전기 연락처 등에서 경로 단계를 처리할 때 이 객체의 공개 메서드를 부른다.
 
 ## 5. 디버그
 
-개발자 모드 `Helodrace/HIGH contact`: `Log contact state`(현재 맵의 각 조건과 단계 로그), `Send MQ-1 flyover now`(조건 무시하고 비행 시작), `Run next check now`(다음 틱에 현재 단계 검사).
+개발자 모드 `Helodrace/HIGH contact`:
+
+| 동작 | 내용 |
+| --- | --- |
+| `Log contact state` | 현재 맵의 발동 조건, 단계, 라인, 시작 퀘스트, 인트라넷, 경로마다 상태·단계·대기·진입 조건 |
+| `Send MQ-1 flyover now` | 조건 무시하고 비행 시작(대기 단계일 때만) |
+| `Start line quest...` | 공통·냉전기·현대 중 고른 라인의 시작 퀘스트를 바로 낸다. 이미 있던 시작 퀘스트는 끝내고 경로를 모두 새로 만든다. |
+| `Open route...` | 고른 경로를 조건 무시하고 진입 단계로 연다(이미 열린 경로는 처음부터 다시). 라인이 시작 전이면 시나리오 라인으로 먼저 시작한다. |
+| `Grant intranet access` | 인트라넷 플래그를 켠다(경로 없음). |
+| `Run next check now` | 다음 틱에 현재 단계를 검사하고 경로 대기를 모두 푼다. |
 
 ## 6. 검증
 
 - `dotnet build Source/Helodrace/Helodrace.csproj -c Debug`: 경고·오류 0.
-- XML 파싱, 영어·한국어 Keyed 키 26개 일치, 서식 인자·줄바꿈 수 일치, 코드에서 쓰는 키 누락·미사용 키 없음.
+- XML 파싱(바뀐 Def·Keyed·DefInjected 14개), 영어·한국어 Keyed 키 40개 일치(공용 + 경로별 3파일), 서식 인자·줄바꿈 수 일치, 코드에서 쓰는 키 누락·미사용 키 없음. 예전 선택 편지·첫 발주 키와 `HD_HighContactIntroductionLetter`를 참조하는 곳 없음.
 
-**게임에서 확인하지 않음**: 실제 1.7에서 Def 로드(특히 `CustomChoiceLetterBase` 상속 편지 정의), MQ-1의 진입·선회·이탈 비행과 그림, 발동 조건 판정(정격 출력 합계), 선택 편지 UI와 선택지 동작, 군수품 발주 강제 생성·성공·실패 후 재발주, 저장·불러오기 중 단계·발주 퀘스트 참조 보존, 로열티 없이 실행.
+**게임에서 확인하지 않음**: 실제 1.7에서 Def 로드(새 `HighContactRouteDef` 형식, `QuestScriptDef` 설정, 숨은 시나리오 부품), MQ-1의 진입·선회·이탈과 이탈 직후 시작 퀘스트 생성, 퀘스트 탭 표시(설명의 `[highFaction_name]`, 경로 목록 `DescriptionPart` 갱신), 경로 편지, 냉전기 시나리오에서 세 경로 즉시 열림, 공통 라인 진입 조건 판정, 저장·불러오기 후 라인·경로·인트라넷 보존, 로열티 없이 실행, 디버그 동작.

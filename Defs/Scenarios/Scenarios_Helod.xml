@@ -332,6 +332,8 @@
              knowledge it grants. FinishProject also completes prerequisites and linked
              base-game research. -->
         <li Class="Helodrace.ScenPart_HelodResearchLinks"><def>HD_HelodResearchLinks</def></li>
+        <!-- The caravan already knows the Providence State: the short (Cold War) HIGH contact line. -->
+        <li Class="Helodrace.ScenPart_HighContactLine"><def>HD_HighContactLine</def><visible>false</visible><line>ColdWar</line></li>
         <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodColdWarTech</project></li>
         <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodFlakJacket</project></li>
         <li Class="ScenPart_StartingResearch"><def>StartingResearch</def><visible>false</visible><project>HelodNumericalControl</project></li>

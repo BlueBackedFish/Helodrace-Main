@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- HIGH contact route HD_HighContactRoute_Empire (Docs/HighFaction_Contact.md). Step names: HD_HighContactRoute_Empire_Step_<step id>. -->
+  <HD_HighContactRoute_Empire_Entry>Needs an alliance with the Empire.</HD_HighContactRoute_Empire_Entry>
+  <HD_HighContactRoute_Empire_Step_1>Sightings</HD_HighContactRoute_Empire_Step_1>
+  <HD_HighContactRoute_Empire_Step_2>Off the Record</HD_HighContactRoute_Empire_Step_2>
+  <HD_HighContactRoute_Empire_Step_3>Expedition</HD_HighContactRoute_Empire_Step_3>
+  <HD_HighContactRoute_Empire_Step_4>Border Control</HD_HighContactRoute_Empire_Step_4>
+  <HD_HighContactRoute_Empire_Step_5>Trust</HD_HighContactRoute_Empire_Step_5>
+</LanguageData>

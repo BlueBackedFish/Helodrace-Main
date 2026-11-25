@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- HIGH contact route HD_HighContactRoute_Empire (Docs/HighFaction_Contact.md). Step names: HD_HighContactRoute_Empire_Step_<step id>. -->
+  <HD_HighContactRoute_Empire_Entry>제국과 동맹이어야 합니다.</HD_HighContactRoute_Empire_Entry>
+  <HD_HighContactRoute_Empire_Step_1>목격 보고</HD_HighContactRoute_Empire_Step_1>
+  <HD_HighContactRoute_Empire_Step_2>비공식 거래</HD_HighContactRoute_Empire_Step_2>
+  <HD_HighContactRoute_Empire_Step_3>원정</HD_HighContactRoute_Empire_Step_3>
+  <HD_HighContactRoute_Empire_Step_4>입국 심사</HD_HighContactRoute_Empire_Step_4>
+  <HD_HighContactRoute_Empire_Step_5>신뢰</HD_HighContactRoute_Empire_Step_5>
+</LanguageData>

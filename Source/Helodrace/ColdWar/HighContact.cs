@@ -12,32 +12,20 @@ namespace Helodrace
     {
         /// <summary>Waiting for a home map to reach the trigger; checked every <see cref="GameComponent_HighContact.TriggerIntervalTicks"/>.</summary>
         Watching,
-        /// <summary>The MQ-1 has flown over; waiting for one of the three introductions to become possible.</summary>
+        /// <summary>The MQ-1 is over the colony; the line's start quest follows as soon as it has left.</summary>
         Contacted,
-        /// <summary>An intermediary has introduced the colony; Vesenica's first order is open or being placed.</summary>
-        Introduced,
-        Completed
-    }
-
-    /// <summary>The three ways into the questline, by who introduces the colony to Vesenica.</summary>
-    public enum HighContactBranch
-    {
-        None,
-        /// <summary>Goodwill 50 or more with the Mercantile Association (LOW).</summary>
-        Mercantile,
-        /// <summary>Allied with the Empire (Royalty).</summary>
-        Empire,
-        /// <summary>Allied with the local outlander union (OutlanderCivil).</summary>
-        Union
+        /// <summary>The start quest is up and the routes are running.</summary>
+        LineStarted
     }
 
     /// <summary>
     /// HIGH faction contact. Every three in-game days it checks whether a player home map has reached the Cold War
     /// industrial level: The Tireless Factory and Better Living researched, a machining center, a radio and more than
     /// 10,000 W of rated generator capacity (switched off or not). The first time it does, an unarmed Vesenica MQ-1
-    /// circles that map and the trigger is never checked again. Then, once a day, it looks for an introduction (LOW
-    /// goodwill 50+, Empire ally, union ally) and offers the ones that hold in a letter; the chosen intermediary
-    /// opens relations, Vesenica places a munitions order, and delivering it completes the contact.
+    /// circles that map for three hours and the trigger is never checked again. When it has left, the scenario's line
+    /// (<see cref="ScenPart_HighContactLine"/>) gives its start quest, which groups the three routes
+    /// (<see cref="HighContactRouteDef"/>). Routes are not exclusive: each opens on its own condition (on a short line, at
+    /// once), keeps its own state and may run beside the others. Any route's last step can grant intranet access.
     /// </summary>
     public sealed class GameComponent_HighContact : GameComponent
     {
@@ -48,28 +36,38 @@ namespace Helodrace
         public const string ColdWarResearch = "HelodColdWarTech";
         public const string MachiningCenterDefName = "HD_MachiningCenter";
         public const string RadioDefName = "HD_Radio";
-        public const string FirstOrderQuest = "HD_Quest_MunitionsContract";
+        public const string CommonStartQuest = "HD_Quest_HighContact_Common";
+        public const string ColdWarStartQuest = "HD_Quest_HighContact_ColdWar";
         public const float RequiredGeneratorWatts = 10000f;
-        public const int MercantileGoodwill = 50;
         public const int TriggerIntervalTicks = 3 * GenDate.TicksPerDay;
-        public const int BranchIntervalTicks = GenDate.TicksPerDay;
-        public const int NotNowDelayTicks = 5 * GenDate.TicksPerDay;
-        public const int OrderRetryTicks = 15 * GenDate.TicksPerDay;
-        public const int IntroductionGoodwill = 15;
-        public const int CompletionGoodwill = 20;
+        /// <summary>How often locked routes are checked for their entry condition and open routes are ticked.</summary>
+        public const int RouteIntervalTicks = GenDate.TicksPerHour;
+        /// <summary>If the MQ-1 never reports leaving (its map was abandoned), the start quest comes this long after it arrived.</summary>
+        public const int FlyoverFallbackTicks = HighContactFlyover.LoiterTicks + GenDate.TicksPerDay;
 
         private HighContactStage stage = HighContactStage.Watching;
-        private HighContactBranch branch = HighContactBranch.None;
+        private HighContactLine line = HighContactLine.Common;
         private int nextCheckTick;
         private int contactTick = -1;
-        private Quest order;
-        private bool orderWaitNotified;
+        private Quest lineQuest;
+        private List<HighContactRoute> routes = new List<HighContactRoute>();
+        private bool intranetAccess;
+        private HighContactRouteDef intranetGrantedBy;
+        private int intranetTick = -1;
 
         public GameComponent_HighContact(Game game) { }
 
         public static GameComponent_HighContact Instance => Current.Game?.GetComponent<GameComponent_HighContact>();
         public HighContactStage Stage => stage;
-        public HighContactBranch Branch => branch;
+        /// <summary>The line this game runs, fixed when the start quest appears.</summary>
+        public HighContactLine Line => line;
+        public Quest LineQuest => lineQuest;
+        public IReadOnlyList<HighContactRoute> Routes => routes;
+
+        /// <summary>Whether any route has connected the colony to the Vesenica intranet.</summary>
+        public bool IntranetAccess => intranetAccess;
+        public HighContactRouteDef IntranetGrantedBy => intranetGrantedBy;
+        public int IntranetTick => intranetTick;
 
         public static Faction HighFaction => FactionOf(HighFactionDefName);
         public static Faction LowFaction => FactionOf(LowFactionDefName);
@@ -81,19 +79,44 @@ namespace Helodrace
             return def == null ? null : Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f.def == def && !f.defeated);
         }
 
+        /// <summary>The first undefeated outlander union allied with the player, if any.</summary>
+        public static Faction UnionAlly()
+        {
+            FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(UnionFactionDefName);
+            return def == null ? null : Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f =>
+                f.def == def && !f.defeated && f.RelationKindWith(Faction.OfPlayer) == FactionRelationKind.Ally);
+        }
+
+        public HighContactRoute Route(HighContactRouteDef def) => routes.FirstOrDefault(r => r.def == def);
+
+        public T Route<T>() where T : HighContactRoute => routes.OfType<T>().FirstOrDefault();
+
         public override void ExposeData()
         {
             Scribe_Values.Look(ref stage, "highContactStage", HighContactStage.Watching);
-            Scribe_Values.Look(ref branch, "highContactBranch", HighContactBranch.None);
+            Scribe_Values.Look(ref line, "highContactLine", HighContactLine.Common);
             Scribe_Values.Look(ref nextCheckTick, "highContactNextCheck");
             Scribe_Values.Look(ref contactTick, "highContactTick", -1);
-            Scribe_References.Look(ref order, "highContactOrder");
-            Scribe_Values.Look(ref orderWaitNotified, "highContactOrderWaitNotified");
+            Scribe_References.Look(ref lineQuest, "highContactLineQuest");
+            Scribe_Collections.Look(ref routes, "highContactRoutes", LookMode.Deep);
+            Scribe_Values.Look(ref intranetAccess, "highContactIntranet");
+            Scribe_Defs.Look(ref intranetGrantedBy, "highContactIntranetBy");
+            Scribe_Values.Look(ref intranetTick, "highContactIntranetTick", -1);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                routes ??= new List<HighContactRoute>();
+                routes.RemoveAll(r => r?.def == null);
+                if (stage == HighContactStage.LineStarted)
+                {
+                    EnsureRoutes();
+                }
+            }
         }
 
         public override void GameComponentTick()
         {
-            if (stage == HighContactStage.Completed || Find.TickManager.TicksGame < nextCheckTick)
+            int now = Find.TickManager.TicksGame;
+            if (now < nextCheckTick)
             {
                 return;
             }
@@ -101,7 +124,7 @@ namespace Helodrace
             switch (stage)
             {
                 case HighContactStage.Watching:
-                    nextCheckTick = Find.TickManager.TicksGame + TriggerIntervalTicks;
+                    nextCheckTick = now + TriggerIntervalTicks;
                     Map map = Find.Maps.FirstOrDefault(m => m.IsPlayerHome && TriggerMet(m));
                     if (map != null)
                     {
@@ -109,12 +132,15 @@ namespace Helodrace
                     }
                     break;
                 case HighContactStage.Contacted:
-                    nextCheckTick = Find.TickManager.TicksGame + BranchIntervalTicks;
-                    OfferIntroductions();
+                    nextCheckTick = now + GenDate.TicksPerHour;
+                    if (contactTick < 0 || now >= contactTick + FlyoverFallbackTicks)
+                    {
+                        StartLine(HighContactLineUtility.LineOf(Find.Scenario));
+                    }
                     break;
-                case HighContactStage.Introduced:
-                    nextCheckTick = Find.TickManager.TicksGame + BranchIntervalTicks;
-                    TickOrder();
+                case HighContactStage.LineStarted:
+                    nextCheckTick = now + RouteIntervalTicks;
+                    TickRoutes();
                     break;
             }
         }
@@ -175,194 +201,129 @@ namespace Helodrace
 
             stage = HighContactStage.Contacted;
             contactTick = Find.TickManager.TicksGame;
-            nextCheckTick = contactTick + BranchIntervalTicks;
-            List<string> conditions = new List<string> { "HD_HighContact_Condition_Mercantile".Translate(LowFaction?.Name ?? "?") };
-            if (ModsConfig.RoyaltyActive)
-            {
-                conditions.Add("HD_HighContact_Condition_Empire".Translate());
-            }
-
-            conditions.Add("HD_HighContact_Condition_Union".Translate());
+            nextCheckTick = contactTick + GenDate.TicksPerHour;
             Find.LetterStack.ReceiveLetter("HD_HighContact_FlyoverLabel".Translate(),
-                "HD_HighContact_FlyoverText".Translate(high.Name, string.Join("\n", conditions)), LetterDefOf.NeutralEvent, uav, high);
+                "HD_HighContact_FlyoverText".Translate(high.Name), LetterDefOf.NeutralEvent, uav, high);
             return true;
         }
 
-        // ---- Introductions -----------------------------------------------------------------------------------
-
-        public static bool BranchHolds(HighContactBranch which)
+        /// <summary>The MQ-1 has flown off the map: the line's start quest appears now.</summary>
+        public void Notify_FlyoverLeft()
         {
-            Faction player = Faction.OfPlayer;
-            switch (which)
+            if (stage == HighContactStage.Contacted)
             {
-                case HighContactBranch.Mercantile:
-                    Faction low = LowFaction;
-                    return low != null && low.PlayerGoodwill >= MercantileGoodwill;
-                case HighContactBranch.Empire:
-                    Faction empire = EmpireFaction;
-                    return empire != null && !empire.defeated && empire.RelationKindWith(player) == FactionRelationKind.Ally;
-                case HighContactBranch.Union:
-                    return UnionAlly() != null;
-                default:
-                    return false;
+                StartLine(HighContactLineUtility.LineOf(Find.Scenario));
             }
         }
 
-        public static Faction UnionAlly()
+        // ---- Line --------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Gives <paramref name="which"/>'s start quest and sets up the routes. Called once the MQ-1 has left; debug may
+        /// call it from any stage, which ends an earlier line quest and starts every route afresh.
+        /// </summary>
+        public bool StartLine(HighContactLine which)
         {
-            FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(UnionFactionDefName);
-            return def == null ? null : Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f =>
-                f.def == def && !f.defeated && f.RelationKindWith(Faction.OfPlayer) == FactionRelationKind.Ally);
-        }
-
-        public static Faction Intermediary(HighContactBranch which) => which switch
-        {
-            HighContactBranch.Mercantile => LowFaction,
-            HighContactBranch.Empire => EmpireFaction,
-            HighContactBranch.Union => UnionAlly(),
-            _ => null
-        };
-
-        public static List<HighContactBranch> HoldingBranches() =>
-            new[] { HighContactBranch.Mercantile, HighContactBranch.Empire, HighContactBranch.Union }.Where(BranchHolds).ToList();
-
-        /// <summary>Sends one letter offering every introduction that holds now, unless one is still waiting.</summary>
-        public void OfferIntroductions()
-        {
-            if (stage != HighContactStage.Contacted || HighFaction == null
-                || Find.LetterStack.LettersListForReading.Any(l => l is ChoiceLetter_HighContactIntroduction))
-            {
-                return;
-            }
-
-            List<HighContactBranch> holding = HoldingBranches();
-            if (holding.Count == 0)
-            {
-                return;
-            }
-
-            LetterDef def = DefDatabase<LetterDef>.GetNamed("HD_HighContactIntroductionLetter");
-            ChoiceLetter_HighContactIntroduction letter = (ChoiceLetter_HighContactIntroduction)LetterMaker.MakeLetter(def);
-            letter.Label = "HD_HighContact_OfferLabel".Translate(HighFaction.Name);
-            letter.Text = "HD_HighContact_OfferText".Translate(HighFaction.Name);
-            letter.relatedFaction = HighFaction;
-            letter.branches = holding;
-            Find.LetterStack.ReceiveLetter(letter);
-        }
-
-        public void PostponeIntroductions() => nextCheckTick = Find.TickManager.TicksGame + NotNowDelayTicks;
-
-        /// <summary>The chosen intermediary introduces the colony: relations open and Vesenica's first order is placed.</summary>
-        public bool Introduce(HighContactBranch which)
-        {
-            Faction high = HighFaction;
-            Faction intermediary = Intermediary(which);
-            if (stage != HighContactStage.Contacted || high == null || intermediary == null || !BranchHolds(which))
-            {
-                Messages.Message("HD_HighContact_OfferStale".Translate(), MessageTypeDefOf.RejectInput, false);
-                return false;
-            }
-
-            branch = which;
-            stage = HighContactStage.Introduced;
-            // The introduction ends any open hostility: Vesenica starts from neutral at worst.
-            if (high.HostileTo(Faction.OfPlayer))
-            {
-                high.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Neutral, canSendHostilityLetter: false);
-                high.RelationWith(Faction.OfPlayer).baseGoodwill = 0;
-                Faction.OfPlayer.RelationWith(high).baseGoodwill = 0;
-            }
-
-            high.TryAffectGoodwillWith(Faction.OfPlayer, IntroductionGoodwill, canSendMessage: false, canSendHostilityLetter: false);
-            string key = "HD_HighContact_Introduced_" + which;
-            Find.LetterStack.ReceiveLetter((key + "_Label").Translate(),
-                (key + "_Text").Translate(intermediary.Name, high.Name, IntroductionGoodwill), LetterDefOf.PositiveEvent, null, high);
-            nextCheckTick = Find.TickManager.TicksGame;
-            orderWaitNotified = false;
-            return true;
-        }
-
-        // ---- First order -------------------------------------------------------------------------------------
-
-        private void TickOrder()
-        {
-            if (order != null)
-            {
-                switch (order.State)
-                {
-                    case QuestState.EndedSuccess:
-                        Complete();
-                        return;
-                    case QuestState.EndedFailed:
-                    case QuestState.EndedOfferExpired:
-                    case QuestState.EndedUnknownOutcome:
-                    case QuestState.EndedInvalid:
-                        order = null;
-                        nextCheckTick = Find.TickManager.TicksGame + OrderRetryTicks;
-                        Messages.Message("HD_HighContact_OrderAgain".Translate(HighFaction?.Name ?? "?",
-                            OrderRetryTicks.ToStringTicksToPeriod()), MessageTypeDefOf.NeutralEvent, false);
-                        return;
-                    default:
-                        return;
-                }
-            }
-
-            TryPlaceOrder();
-        }
-
-        /// <summary>Offers Vesenica's munitions contract as the first order, if it can be planned now.</summary>
-        public bool TryPlaceOrder()
-        {
-            QuestScriptDef def = DefDatabase<QuestScriptDef>.GetNamedSilentFail(FirstOrderQuest);
-            Map map = Find.Maps.FirstOrDefault(m => m.IsPlayerHome);
-            if (def == null || map == null || HighFaction == null)
+            QuestScriptDef def = DefDatabase<QuestScriptDef>.GetNamedSilentFail(HighContactLineUtility.StartQuestFor(which));
+            if (def == null || HighFaction == null)
             {
                 return false;
             }
 
+            if (lineQuest != null && lineQuest.State == QuestState.Ongoing)
+            {
+                lineQuest.End(QuestEndOutcome.Unknown, sendLetter: false);
+            }
+
+            line = which;
+            stage = HighContactStage.LineStarted;
+            if (contactTick < 0)
+            {
+                contactTick = Find.TickManager.TicksGame;
+            }
+
+            routes.Clear();
+            EnsureRoutes();
             Slate slate = new Slate();
-            slate.Set("points", StorytellerUtility.DefaultThreatPointsNow(map));
-            if (!def.CanRun(slate, map))
+            slate.Set(QuestNode_Root_HighContactLine.AllowedFlag, true);
+            slate.Set("highFaction", HighFaction);
+            lineQuest = QuestUtility.GenerateQuestAndMakeAvailable(def, slate);
+            if (!lineQuest.hidden && lineQuest.root.sendAvailableLetter)
             {
-                if (!orderWaitNotified)
-                {
-                    orderWaitNotified = true;
-                    Messages.Message("HD_HighContact_OrderWaiting".Translate(HighFaction.Name), MessageTypeDefOf.NeutralEvent, false);
-                }
-
-                return false;
+                QuestUtility.SendLetterQuestAvailable(lineQuest);
             }
 
-            order = QuestUtility.GenerateQuestAndMakeAvailable(def, slate);
-            orderWaitNotified = false;
-            Find.LetterStack.ReceiveLetter("HD_HighContact_OrderLabel".Translate(HighFaction.Name),
-                "HD_HighContact_OrderText".Translate(HighFaction.Name, order.name), LetterDefOf.PositiveEvent, null, HighFaction, order);
+            nextCheckTick = Find.TickManager.TicksGame;
             return true;
         }
 
-        private void Complete()
+        /// <summary>Adds a route for every route def this line has and that is not tracked yet.</summary>
+        private void EnsureRoutes()
         {
-            Faction high = HighFaction;
-            stage = HighContactStage.Completed;
-            order = null;
-            if (high == null)
+            foreach (HighContactRouteDef def in DefDatabase<HighContactRouteDef>.AllDefs.OrderBy(d => d.order))
             {
-                return;
+                if (Route(def) != null)
+                {
+                    continue;
+                }
+
+                HighContactRoute route = def.MakeRoute();
+                if (route != null && route.ExistsOn(line))
+                {
+                    routes.Add(route);
+                }
+            }
+        }
+
+        private void TickRoutes()
+        {
+            foreach (HighContactRoute route in routes.ToList())
+            {
+                if (route.State == HighContactRouteState.Locked)
+                {
+                    if (HighContactLineUtility.IsShortLine(line) || route.CommonEntryMet())
+                    {
+                        route.Open(sendLetter: true);
+                    }
+                }
+                else if (route.State == HighContactRouteState.Active)
+                {
+                    route.TickIfDue();
+                }
             }
 
-            high.TryAffectGoodwillWith(Faction.OfPlayer, CompletionGoodwill, canSendMessage: false, canSendHostilityLetter: false);
-            Find.LetterStack.ReceiveLetter("HD_HighContact_CompleteLabel".Translate(high.Name),
-                "HD_HighContact_CompleteText".Translate(high.Name, CompletionGoodwill), LetterDefOf.PositiveEvent, null, high);
+            if (lineQuest != null && lineQuest.State == QuestState.Ongoing && routes.Count > 0 && routes.All(r => r.IsResolved))
+            {
+                lineQuest.End(QuestEndOutcome.Success);
+            }
+        }
+
+        // ---- Intranet ----------------------------------------------------------------------------------------
+
+        /// <summary>Connects the colony to the Vesenica intranet. The first route to do so is recorded; later calls do nothing.</summary>
+        public bool GrantIntranet(HighContactRouteDef by)
+        {
+            if (intranetAccess)
+            {
+                return false;
+            }
+
+            intranetAccess = true;
+            intranetGrantedBy = by;
+            intranetTick = Find.TickManager.TicksGame;
+            Messages.Message("HD_HighContact_IntranetGranted".Translate(HighFaction?.Name ?? "?"), MessageTypeDefOf.PositiveEvent, false);
+            return true;
         }
 
         // ---- Debug -------------------------------------------------------------------------------------------
 
         public string DescribeFor(Map map) =>
-            $"stage={stage} branch={branch} nextCheck={nextCheckTick - Find.TickManager.TicksGame} ticks; "
+            $"stage={stage} line={line} scenarioLine={HighContactLineUtility.LineOf(Find.Scenario)} "
+            + $"nextCheck={nextCheckTick - Find.TickManager.TicksGame} ticks; "
             + $"research={ResearchMet()} machiningCenter={HasBuilding(map, MachiningCenterDefName)} radio={HasBuilding(map, RadioDefName)} "
             + $"ratedWatts={RatedGeneratorWatts(map):F0} trigger={TriggerMet(map)}; "
-            + $"mercantile={BranchHolds(HighContactBranch.Mercantile)} empire={BranchHolds(HighContactBranch.Empire)} union={BranchHolds(HighContactBranch.Union)}; "
-            + $"order={order?.name ?? "none"} {order?.State}";
+            + $"lineQuest={lineQuest?.name ?? "none"} {lineQuest?.State}; intranet={intranetAccess} by={intranetGrantedBy?.defName}; "
+            + "routes: " + string.Join(", ", routes.Select(r => r.Describe()));
 
         [DebugAction("Helodrace/HIGH contact", "Log contact state", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void DebugLog() => Log.Message("[Helodrace] HIGH contact: " + Instance.DescribeFor(Find.CurrentMap));
@@ -376,68 +337,53 @@ namespace Helodrace
             }
         }
 
-        [DebugAction("Helodrace/HIGH contact", "Run next check now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        public static void DebugCheckNow() => Instance.nextCheckTick = 0;
-    }
-
-    /// <summary>Offers the introductions to Vesenica that hold right now; one option per branch.</summary>
-    public class ChoiceLetter_HighContactIntroduction : ChoiceLetter
-    {
-        public List<HighContactBranch> branches = new List<HighContactBranch>();
-
-        public override bool CanDismissWithRightClick => false;
-
-        public override IEnumerable<DiaOption> Choices
+        [DebugAction("Helodrace/HIGH contact", "Start line quest...", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void DebugStartLine()
         {
-            get
-            {
-                if (ArchivedOnly)
+            List<DebugMenuOption> options = new[] { HighContactLine.Common, HighContactLine.ColdWar, HighContactLine.Modern }
+                .Select(which => new DebugMenuOption(which.ToString(), DebugMenuOptionMode.Action, () =>
                 {
-                    yield return Option_Close;
-                    yield break;
-                }
-
-                foreach (HighContactBranch which in branches)
-                {
-                    HighContactBranch chosen = which;
-                    Faction intermediary = GameComponent_HighContact.Intermediary(chosen);
-                    DiaOption option = new DiaOption(("HD_HighContact_OfferOption_" + chosen).Translate(intermediary?.Name ?? "?"))
+                    if (!Instance.StartLine(which))
                     {
-                        action = () =>
-                        {
-                            Find.LetterStack.RemoveLetter(this);
-                            GameComponent_HighContact.Instance?.Introduce(chosen);
-                        },
-                        resolveTree = true
-                    };
-                    if (!GameComponent_HighContact.BranchHolds(chosen))
-                    {
-                        option.Disable("HD_HighContact_OfferStale".Translate());
+                        Log.Warning("[Helodrace] HIGH contact line quest not started: " + Instance.DescribeFor(Find.CurrentMap));
                     }
-
-                    yield return option;
-                }
-
-                yield return new DiaOption("HD_HighContact_OfferNotNow".Translate())
-                {
-                    action = () =>
-                    {
-                        Find.LetterStack.RemoveLetter(this);
-                        GameComponent_HighContact.Instance?.PostponeIntroductions();
-                    },
-                    resolveTree = true
-                };
-                yield return Option_Postpone;
-            }
+                }))
+                .ToList();
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(options, "HD_HighContact_DebugPickLine".Translate()));
         }
 
-        public override void ExposeData()
+        [DebugAction("Helodrace/HIGH contact", "Open route...", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void DebugOpenRoute()
         {
-            base.ExposeData();
-            Scribe_Collections.Look(ref branches, "branches", LookMode.Value);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && branches == null)
+            GameComponent_HighContact contact = Instance;
+            if (contact.stage != HighContactStage.LineStarted)
             {
-                branches = new List<HighContactBranch>();
+                contact.StartLine(HighContactLineUtility.LineOf(Find.Scenario));
+            }
+
+            List<DebugMenuOption> options = contact.routes
+                .Select(route => new DebugMenuOption(route.def.defName + " (" + route.State + ")", DebugMenuOptionMode.Action,
+                    () => route.Open(sendLetter: true, force: true)))
+                .ToList();
+            if (options.Count == 0)
+            {
+                Log.Warning("[Helodrace] HIGH contact has no routes: " + contact.DescribeFor(Find.CurrentMap));
+                return;
+            }
+
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(options, "HD_HighContact_DebugPickRoute".Translate()));
+        }
+
+        [DebugAction("Helodrace/HIGH contact", "Grant intranet access", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void DebugGrantIntranet() => Instance.GrantIntranet(null);
+
+        [DebugAction("Helodrace/HIGH contact", "Run next check now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void DebugCheckNow()
+        {
+            Instance.nextCheckTick = 0;
+            foreach (HighContactRoute route in Instance.routes)
+            {
+                route.DebugSkipWait();
             }
         }
     }

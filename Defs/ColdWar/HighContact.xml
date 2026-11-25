@@ -20,9 +20,68 @@
     </graphicData>
   </ThingDef>
 
-  <!-- The letter offering the introductions to Vesenica that hold (ChoiceLetter_HighContactIntroduction). -->
-  <LetterDef ParentName="CustomChoiceLetterBase">
-    <defName>HD_HighContactIntroductionLetter</defName>
-    <letterClass>Helodrace.ChoiceLetter_HighContactIntroduction</letterClass>
-  </LetterDef>
+  <!-- Start quests (QuestNode_Root_HighContactLine): one per line, given once the MQ-1 has left. The quest groups the
+       routes below; QuestPart_HighContactLine lists where each stands. Only GameComponent_HighContact runs them. -->
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContact_Common</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Unidentified Aircraft</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->For three hours an aircraft with no one aboard circled over the colony, then flew off without answering a single call. Its markings belong to [highFaction_name], a state that rarely looks past its own frontier.
+
+No one here knows how to reach it. Those we trade with or stand beside may know more.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactLine" />
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HighContact_ColdWar</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <questNameRules><rulesStrings><li>questName->Uninvited Guest</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->A reconnaissance aircraft of [highFaction_name] circled over the colony for three hours and left without a word. Our years on the caravan roads taught us that the state does not send its eyes anywhere without a reason.
+
+We already know people who can carry a message to it.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.QuestNode_Root_HighContactLine" />
+  </QuestScriptDef>
+
+  <!-- The three routes to Vesenica (HighContactRoute subclasses). Not exclusive: each opens on its own and may run
+       beside the others. shortLineDescription is used on the Cold War line, where the route starts further along. -->
+  <Helodrace.HighContactRouteDef>
+    <defName>HD_HighContactRoute_Low</defName>
+    <label>through the Mercantile Association</label>
+    <description>The traders of the Mercantile Association travel every road in the region. One of them may know who flies such aircraft, or know someone who does.</description>
+    <shortLineDescription>For years our caravan did its business with the state through an Association clerk. We can still reach that clerk directly.</shortLineDescription>
+    <routeClass>Helodrace.HighContactRoute_Low</routeClass>
+    <order>0</order>
+  </Helodrace.HighContactRouteDef>
+
+  <Helodrace.HighContactRouteDef>
+    <defName>HD_HighContactRoute_Empire</defName>
+    <label>through the Empire</label>
+    <description>The Empire keeps watch over the skies of its rivals. Its officers may know whose aircraft this was and what it came to look at.</description>
+    <shortLineDescription>Our caravan knows where the state's public trade city lies. Getting there in person is a long road.</shortLineDescription>
+    <routeClass>Helodrace.HighContactRoute_Empire</routeClass>
+    <order>1</order>
+  </Helodrace.HighContactRouteDef>
+
+  <Helodrace.HighContactRouteDef>
+    <defName>HD_HighContactRoute_Union</defName>
+    <label>through the outlander union</label>
+    <description>The outlander union deals with many peoples, and its members hear things on the trade roads. Its council may know more about the state that flies these aircraft.</description>
+    <shortLineDescription>Members of the outlander union are pooling goods to open trade with the state, and they want partners who already know its ways.</shortLineDescription>
+    <routeClass>Helodrace.HighContactRoute_Union</routeClass>
+    <order>2</order>
+  </Helodrace.HighContactRouteDef>
 </Defs>

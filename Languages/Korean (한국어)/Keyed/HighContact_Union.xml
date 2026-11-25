@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- HIGH contact route HD_HighContactRoute_Union (Docs/HighFaction_Contact.md). Step names: HD_HighContactRoute_Union_Step_<step id>. -->
+  <HD_HighContactRoute_Union_Entry>외지인 연합과 동맹이어야 합니다.</HD_HighContactRoute_Union_Entry>
+  <HD_HighContactRoute_Union_Step_1>접촉</HD_HighContactRoute_Union_Step_1>
+  <HD_HighContactRoute_Union_Step_2>공동 투자</HD_HighContactRoute_Union_Step_2>
+  <HD_HighContactRoute_Union_Step_3>도청</HD_HighContactRoute_Union_Step_3>
+  <HD_HighContactRoute_Union_Step_4>중계망</HD_HighContactRoute_Union_Step_4>
+  <HD_HighContactRoute_Union_Step_5>교역 협력</HD_HighContactRoute_Union_Step_5>
+  <HD_HighContactRoute_Union_Step_2C>투자자</HD_HighContactRoute_Union_Step_2C>
+</LanguageData>

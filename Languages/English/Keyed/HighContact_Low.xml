@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- HIGH contact route HD_HighContactRoute_Low (Docs/HighFaction_Contact.md). Step names: HD_HighContactRoute_Low_Step_<step id>. -->
+  <HD_HighContactRoute_Low_Entry>Needs goodwill of {1} or more with {0}.</HD_HighContactRoute_Low_Entry>
+  <HD_HighContactRoute_Low_Step_1>Know Someone?</HD_HighContactRoute_Low_Step_1>
+  <HD_HighContactRoute_Low_Step_2>Price of Information</HD_HighContactRoute_Low_Step_2>
+  <HD_HighContactRoute_Low_Step_3>Crude Market</HD_HighContactRoute_Low_Step_3>
+  <HD_HighContactRoute_Low_Step_4>Missing Person</HD_HighContactRoute_Low_Step_4>
+  <HD_HighContactRoute_Low_Step_5>Business as Usual</HD_HighContactRoute_Low_Step_5>
+  <HD_HighContactRoute_Low_Step_1C>Old Contacts</HD_HighContactRoute_Low_Step_1C>
+  <HD_HighContactRoute_Low_Step_2C>Missing Person</HD_HighContactRoute_Low_Step_2C>
+  <HD_HighContactRoute_Low_Step_3C>Resumption</HD_HighContactRoute_Low_Step_3C>
+</LanguageData>
