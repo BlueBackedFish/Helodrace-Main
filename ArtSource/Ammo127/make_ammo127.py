@@ -1,8 +1,7 @@
 """12.7x99mm(.50 BMG) 탄 텍스처 SVG 생성기. 탄종 10종: M1, M2, M8, M17, M20, M903, M962, MK169, MK211, MK300.
 
-치수(mm)는 .50 BMG 단면 도면(outputs/cartridge_drawing_3.svg)의 수치를 쓴다. 캔버스 256px, 1.7 px/mm
-(탄 전체 길이 138.4mm가 캔버스에 들어가는 척도). 탄종별 팁 색·띠는 GreatWar/Projectiles/12.7x99mm 투사체
-텍스처를 따른다. 채색 방식은 Ammo556과 같다(축 기준 줄인 윤곽 3단 셀, 곡면/경사면/홈 바닥 톤 구분,
+치수(mm)는 .50 BMG 단면 도면(outputs/cartridge_drawing_3.svg)의 수치를 쓴다. 캔버스 512px, 2.22 px/mm
+(기존 GreatWar/Ammo/HD_12X99MM*_a/_b 와 같은 척도·위치). 탄종별 팁 색·띠·SLAP 슬리브는 그 기존 텍스처를 따른다. 채색 방식은 Ammo556과 같다(축 기준 줄인 윤곽 3단 셀, 곡면/경사면/홈 바닥 톤 구분,
 외곽선·그라데이션·반투명 없음).
 
     python ArtSource/Ammo127/make_ammo127.py
@@ -11,9 +10,9 @@ import math, os, subprocess, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
-S = 1.7             # px per mm
-CX, BASE = 128.0, 247.0
-PITCH = 37.0        # 5발 묶음의 탄 간격(px)
+S = 2.22            # px per mm
+CX, BASE = 256.0, 411.0
+PITCH = 49.0        # 5발 묶음의 탄 간격(px)
 
 # ---- 탄피 실치수 (mm) ----
 OAL, CASE_L, RIM_D, RIM_T, GRV_D = 138.43, 100.20, 20.421, 2.108, 17.272
@@ -27,18 +26,19 @@ CASE = [(0, RIM_D/2-0.5), (0.5, RIM_D/2), (RIM_T, RIM_D/2), (RIM_T, GRV_D/2), (4
 A0 = 113.2          # 탄피 입구 위 원통부 끝
 
 # ---- 탄두: rt 끝 반경, cap 둥근 끝 높이, segs 끝에서부터 색 구간 [(색, 길이mm)] ----
-CU, SILVER = "bb6b30", "b9bcc0"
+CU, SILVER, TAN, SABOT = "bb6b30", "b6b6b6", "b09d75", "740404"
+WHITE = "dadada"
 TYPES = {
-    "M1":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("c4161c", 8.0)]),
+    "M1":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("a91e1e", 13.5)]),
     "M2":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[]),
-    "M8":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("a9bccd", 8.0)]),
-    "M17":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("5a201a", 8.0)]),
-    "M20":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("c4161c", 6.0), ("e8e4dc", 2.0)]),
-    "M903":  dict(rt=0.9, cap=0.3, jacket=SILVER, segs=[]),
-    "M962":  dict(rt=0.9, cap=0.3, jacket=SILVER, segs=[("c4161c", 4.0)]),
-    "MK169": dict(rt=1.2, cap=0.4, jacket="9a5a2c", segs=[("cfa92a", 6.0), ("e8e4dc", 2.0)]),
-    "MK211": dict(rt=1.2, cap=0.4, jacket="9a5a2c", segs=[("5f8f2e", 6.0), ("e8e4dc", 2.0)]),
-    "MK300": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("5f8f2e", 6.0), ("c4161c", 2.0)]),
+    "M8":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("999999", 13.5)]),
+    "M17":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("3e1b14", 13.5)]),
+    "M20":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("d51515", 8.0), (WHITE, 5.5)]),
+    "M903":  dict(rt=0.9, cap=0.3, jacket=TAN, segs=[(SILVER, 12.0)]),
+    "M962":  dict(rt=0.9, cap=0.3, jacket=SABOT, segs=[(SILVER, 23.0)]),
+    "MK169": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("d5b211", 8.0), (WHITE, 5.5)]),
+    "MK211": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), (WHITE, 5.5)]),
+    "MK300": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), ("bd1010", 5.5)]),
 }
 BRASS = "d5a515"
 
@@ -141,7 +141,7 @@ def round_group(name, c):
         region(f"{name}_s{i}", seg, col, defs, body)
     return defs, body
 
-HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">'
+HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">'
         '<defs>')
 
 def svg_single(name, c):
@@ -159,11 +159,11 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ink = shutil.which("inkscape")
     for n, c in TYPES.items():
-        for prefix, fn in (("HD_Bullet_12799", svg_single), ("HD_Ammunition_12799", svg_group)):
-            p = os.path.join(OUT, f"{prefix}{n}.svg")
+        for prefix, fn in (("_a", svg_single), ("_b", svg_group)):
+            p = os.path.join(OUT, f"HD_12X99MM{n}{prefix}.svg")
             open(p, "w", encoding="utf-8").write(fn(n, c))
             if ink:
-                subprocess.run([ink, p, "-o", p[:-4] + ".png", "-w", "256", "-h", "256"], check=True, capture_output=True)
+                subprocess.run([ink, p, "-o", p[:-4] + ".png", "-w", "512", "-h", "512"], check=True, capture_output=True)
     print("done", OUT)
 
 if __name__ == "__main__":
