@@ -1,0 +1,7 @@
+Input: user-provided javelin.blend
+Side view: camera at +X; camera-nearer X bands receive brighter colours.
+Material slots 0 and 1: olive painted surfaces. Slot 2 / other slots: grey unpainted surfaces.
+Faces: 11787; olive: 11327; grey: 460
+Bands far-to-near (olive): [2966, 4158, 2370, 1833]
+Bands far-to-near (grey): [191, 219, 50, 0]
+Depth X range: -11.6992 .. 12.8719; bands: -5.5564, 0.5863, 6.7291
