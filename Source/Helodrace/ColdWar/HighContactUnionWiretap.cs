@@ -15,15 +15,17 @@ namespace Helodrace
 {
     /// <summary>
     /// Step 3, Wiretap: the union sends analysis equipment by drop pod and points out a Vesenica radio station nearby
-    /// (<see cref="GenStep_HighContactUnionStation"/>). A colonist carrying the equipment installs it at the station's
-    /// signal console, and the team must leave the map without being detected. Detection uses the reconnaissance
-    /// quest's rules (<see cref="CovertDetection"/>), with the station's CROWS II cameras as extra observers.
+    /// (<see cref="GenStep_HighContactUnionStation"/>). A colonist carrying the equipment installs it anywhere in the
+    /// zone round the station, outside the outer wall included, and the team must leave the map without being
+    /// detected or fighting anyone. Detection uses the reconnaissance quest's rules (<see cref="CovertDetection"/>),
+    /// with the station's CROWS II cameras as extra observers.
     /// </summary>
     public sealed class QuestNode_Root_HighContactUnionWiretap : QuestNode
     {
         public SitePartDef sitePart;
         public ThingDef kitDef;
-        public ThingDef consoleDef;
+        /// <summary>How far outside the station's outer wall the equipment may be installed.</summary>
+        public int installZoneMargin = 8;
         public IntRange tileDistance = new IntRange(4, 12);
         public IntRange timeoutDays = new IntRange(15, 25);
         public int installTicks = 600;
@@ -34,11 +36,11 @@ namespace Helodrace
         {
             tile = PlanetTile.Invalid;
             Map home = HighContactRoute_Empire.HomeMap();
-            return home != null && TileFinder.TryFindNewSiteTile(out tile, home.Tile, distance.min, distance.max);
+            return home != null && HighContactSiteLayout.TryFindOpenSiteTile(home.Tile, distance, out tile);
         }
 
         protected override bool TestRunInt(Slate slate) =>
-            slate.Get<bool>(HighContactRoute_Union.AllowedFlag) && sitePart != null && kitDef != null && consoleDef != null
+            slate.Get<bool>(HighContactRoute_Union.AllowedFlag) && sitePart != null && kitDef != null
             && GameComponent_HighContact.HighFaction != null && HighContactRoute_Empire.HomeMap() != null && TryFindTile(tileDistance, out _);
 
         protected override void RunInt()
@@ -59,6 +61,7 @@ namespace Helodrace
             slate.Set("site", site);
             slate.Set("kit", kit);
             slate.Set("kitLabel", kitDef.label);
+            slate.Set("zoneMargin", installZoneMargin.ToString());
 
             string accepted = slate.Get<string>("inSignal");
             quest.AddPart(new QuestPart_SpawnWorldObject { worldObject = site, inSignal = accepted });
@@ -74,7 +77,7 @@ namespace Helodrace
             string failed = QuestGen.GenerateNewSignal("HighContactUnionWiretapFailed");
             quest.AddPart(new QuestPart_HighContactUnionWiretap
             {
-                inSignalEnable = accepted, site = site, kit = kit, highFaction = high, consoleDef = consoleDef,
+                inSignalEnable = accepted, site = site, kit = kit, highFaction = high, installZoneMargin = installZoneMargin,
                 installTicks = installTicks, cameraRange = cameraRange, cameraConeDegrees = cameraConeDegrees,
                 outSignalSuccess = succeeded, outSignalFail = failed,
             });
@@ -85,19 +88,19 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// Watches the wiretap. Fails when the team is detected, attacks anyone, loses the equipment, or leaves the
-    /// station before installing it; succeeds when the team leaves after installing it, still unseen.
+    /// Watches the wiretap. Fails when the team is detected, fights anyone (attacks or comes under fire), loses the
+    /// equipment, or leaves the station before installing it; succeeds when the team leaves after installing it,
+    /// still unseen.
     /// </summary>
     public sealed class QuestPart_HighContactUnionWiretap : QuestPartActivable
     {
         private const int Interval = 60;
         private const int ScanEvery = 4;
-        private const int ConsoleUnfogRadius = 4;
 
         public Site site;
         public Thing kit;
         public Faction highFaction;
-        public ThingDef consoleDef;
+        public int installZoneMargin = 8;
         public int installTicks = 600;
         public float cameraRange = 30f;
         public float cameraConeDegrees = 90f;
@@ -117,9 +120,10 @@ namespace Helodrace
         private Map Map => site?.Map;
         public bool Installed => installed;
 
-        public static QuestPart_HighContactUnionWiretap ActiveFor(Thing console)
+        /// <summary>The wiretap whose station is on <paramref name="map"/> and still running, or null.</summary>
+        public static QuestPart_HighContactUnionWiretap ActiveOn(Map map)
         {
-            if (console?.Map == null)
+            if (map == null)
             {
                 return null;
             }
@@ -134,7 +138,7 @@ namespace Helodrace
                 foreach (QuestPart part in quest.PartsListForReading)
                 {
                     if (part is QuestPart_HighContactUnionWiretap wiretap && wiretap.State == QuestPartState.Enabled && !wiretap.finished
-                        && wiretap.Map == console.Map && console.def == wiretap.consoleDef)
+                        && wiretap.Map == map)
                     {
                         return wiretap;
                     }
@@ -142,6 +146,19 @@ namespace Helodrace
             }
 
             return null;
+        }
+
+        private CellRect Station => Map?.GetComponent<MapComponent_HighContactUnionStation>()?.Station ?? CellRect.Empty;
+
+        /// <summary>The station and <see cref="installZoneMargin"/> cells round its outer wall; empty before the map exists.</summary>
+        public CellRect InstallZone => Station.Area <= 0 ? CellRect.Empty : Station.ExpandedBy(installZoneMargin).ClipInsideMap(Map);
+
+        private void ShowZone(bool show)
+        {
+            if (Map?.GetComponent<MapComponent_HighContactUnionStation>() is { } station)
+            {
+                station.ShownZone = show ? InstallZone : CellRect.Empty;
+            }
         }
 
         public bool Carries(Pawn pawn) =>
@@ -157,6 +174,7 @@ namespace Helodrace
 
             installed = true;
             kit.Destroy();
+            ShowZone(false);
             Messages.Message("HD_HighContactUnion_KitInstalled".Translate(installer.LabelShort), installer, MessageTypeDefOf.PositiveEvent, false);
         }
 
@@ -214,15 +232,22 @@ namespace Helodrace
             if (!arrived)
             {
                 arrived = true;
-                MarkConsole(map);
+                AnnounceZone(map);
                 lastCheckTick = tick;
             }
 
-            bool fired = players.Any(p => p.mindState.lastAttackTargetTick > lastCheckTick);
-            lastCheckTick = tick;
-            if (fired)
+            if (!installed)
             {
-                Fail("HD_HighContactUnion_FailFired", true);
+                ShowZone(true);
+            }
+
+            // Any fighting ends the attempt: our people attacking, or being shot at or hurt.
+            bool fired = players.Any(p => p.mindState.lastAttackTargetTick > lastCheckTick);
+            bool underFire = players.Any(p => p.mindState.lastHarmTick > lastCheckTick) || UnderFire(map, lastCheckTick);
+            lastCheckTick = tick;
+            if (fired || underFire)
+            {
+                Fail(fired ? "HD_HighContactUnion_FailFired" : "HD_HighContactUnion_FailAttacked", true);
                 return;
             }
 
@@ -236,27 +261,38 @@ namespace Helodrace
             }
         }
 
-        private Thing Console(Map map) => consoleDef == null ? null : map.listerThings.ThingsOfDef(consoleDef).FirstOrDefault();
-
-        private void MarkConsole(Map map)
+        /// <summary>Whether anyone on the map, or any turret, has attacked one of our people since <paramref name="since"/>.</summary>
+        private static bool UnderFire(Map map, int since)
         {
-            Thing console = Console(map);
-            if (console == null)
+            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
             {
-                return;
-            }
-
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(console.Position, ConsoleUnfogRadius, true))
-            {
-                if (cell.InBounds(map))
+                if (pawn.Faction != Faction.OfPlayer && pawn.mindState != null && pawn.mindState.lastAttackTargetTick > since
+                    && pawn.mindState.lastAttackedTarget.Thing is { } target && target.Faction == Faction.OfPlayer)
                 {
-                    map.fogGrid.Unfog(cell);
+                    return true;
                 }
             }
 
-            Find.LetterStack.ReceiveLetter("HD_HighContactUnion_ConsoleLabel".Translate(),
-                "HD_HighContactUnion_ConsoleText".Translate(console.LabelShort, kit?.LabelShort ?? "?"),
-                LetterDefOf.NeutralEvent, new LookTargets(console), null, quest);
+            foreach (Building building in map.listerBuildings.allBuildingsNonColonist)
+            {
+                if (building is Building_Turret turret && turret.LastAttackTargetTick > since
+                    && turret.LastAttackedTarget.Thing is { } target && target.Faction == Faction.OfPlayer)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private TargetInfo StationTarget(Map map) =>
+            Station.Area > 0 ? new TargetInfo(Station.CenterCell, map) : TargetInfo.Invalid;
+
+        private void AnnounceZone(Map map)
+        {
+            Find.LetterStack.ReceiveLetter("HD_HighContactUnion_ZoneLabel".Translate(),
+                "HD_HighContactUnion_ZoneText".Translate(kit?.LabelShort ?? "?", installZoneMargin),
+                LetterDefOf.NeutralEvent, new LookTargets(StationTarget(map)), null, quest);
         }
 
         /// <summary>
@@ -327,6 +363,7 @@ namespace Helodrace
         private void Succeed()
         {
             finished = true;
+            ShowZone(false);
             Find.SignalManager.SendSignal(new Signal(outSignalSuccess));
             Complete();
         }
@@ -338,6 +375,7 @@ namespace Helodrace
         private void Fail(string reasonKey, bool alert)
         {
             finished = true;
+            ShowZone(false);
             Map map = Map;
             bool hostile = highFaction != null && highFaction.HostileTo(Faction.OfPlayer);
             if (alert && map != null && hostile)
@@ -353,7 +391,7 @@ namespace Helodrace
 
             text += "\n\n" + "HD_HighContactUnion_FailRetry".Translate();
             Find.LetterStack.ReceiveLetter("HD_HighContactUnion_FailLabel".Translate(quest.name), text, LetterDefOf.NegativeEvent,
-                map != null && Console(map) is { } console ? new LookTargets(console) : LookTargets.Invalid, null, quest);
+                map != null ? new LookTargets(StationTarget(map)) : LookTargets.Invalid, null, quest);
             Find.SignalManager.SendSignal(new Signal(outSignalFail));
             Complete();
         }
@@ -361,6 +399,7 @@ namespace Helodrace
         public override void Cleanup()
         {
             base.Cleanup();
+            ShowZone(false);
             if (!installed && kit is { Destroyed: false })
             {
                 kit.Destroy();
@@ -384,8 +423,8 @@ namespace Helodrace
         public override string AlertExplanation => Status();
 
         public override AlertReport AlertReport =>
-            State == QuestPartState.Enabled && !finished && arrived && Map != null && Console(Map) is { } console
-                ? AlertReport.CulpritIs(console) : AlertReport.Inactive;
+            State == QuestPartState.Enabled && !finished && arrived && Map != null && Station.Area > 0
+                ? AlertReport.CulpritIs(StationTarget(Map)) : AlertReport.Inactive;
 
         public override string ExtraInspectString(ISelectable target)
         {
@@ -420,7 +459,7 @@ namespace Helodrace
             Scribe_References.Look(ref site, "site");
             Scribe_References.Look(ref kit, "kit");
             Scribe_References.Look(ref highFaction, "highFaction");
-            Scribe_Defs.Look(ref consoleDef, "consoleDef");
+            Scribe_Values.Look(ref installZoneMargin, "installZoneMargin", 8);
             Scribe_Values.Look(ref installTicks, "installTicks", 600);
             Scribe_Values.Look(ref cameraRange, "cameraRange", 30f);
             Scribe_Values.Look(ref cameraConeDegrees, "cameraConeDegrees", 90f);
@@ -436,16 +475,25 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// The Vesenica radio station: a paved compound inside an outer wall, its main gate a wide vehicle entrance with a
-    /// pedestrian door beside it. Along the north side stand a control room with one computer for each CROWS II and a
-    /// radio room with the signal console where the equipment goes. Four CROWS II, two chemfuel generators and a
-    /// conduit ring inside the wall; riflemen on guard and a crew at every computer.
+    /// The Vesenica radio station, laid out procedurally inside a fixed frame. A paved compound inside an outer wall
+    /// of random size, its main gate (a five-cell vehicle entrance with a door beside it) on whichever side reaches
+    /// the map edge, and a road from the gate to the back row. A conduit ring runs one cell inside the wall and an
+    /// alley for the CROWS II stations lies between it and the buildings. Along the back stand the control room (one
+    /// computer per CROWS II) and the radio room with the signal console, in random order; a generator room takes
+    /// one side and one or two of a bunkhouse, a store and a garage fill the other places. Sandbag posts stand in
+    /// the yard. Guards walk the yard and a crew sits at every computer.
     /// </summary>
-    public sealed class GenStep_HighContactUnionStation : GenStep_Scatterer
+    public sealed class GenStep_HighContactUnionStation : GenStep
     {
-        private const int HalfWidth = 16;
-        private const int HalfHeight = 13;
+        /// <summary>Cells between the outer wall and the buildings: the conduit ring, then a two-cell alley.</summary>
+        private const int RoomInset = 4;
+        private const int TurretInset = 2;
+        private const int GateHalf = 2;
+        private const int ClearMargin = 4;
 
+        public IntRange widthRange = new IntRange(31, 37);
+        public IntRange heightRange = new IntRange(25, 31);
+        public IntRange postCount = new IntRange(2, 4);
         public PawnKindDef guardKind;
         public IntRange guardCount = new IntRange(5, 7);
         public CrowsWeaponDef turretWeapon;
@@ -456,98 +504,391 @@ namespace Helodrace
         public ThingDef conduitDef;
         public ThingDef wallStuff;
         public TerrainDef floor;
-
-        [Unsaved] private bool placed;
+        public TerrainDef road;
 
         public override int SeedPart => 520447193;
 
-        private static CellRect RectAt(IntVec3 c) => CellRect.CenteredOn(c, HalfWidth, HalfHeight);
+        private enum Module { Control, Radio, Generator, Bunkhouse, Store, Garage }
+
+        /// <summary>
+        /// The station in its own frame: <c>u</c> runs along the gate wall (0..L-1) and <c>v</c> from the gate wall
+        /// (0) to the back wall (D-1). Everything is laid out in this frame and turned to face the chosen gate side.
+        /// </summary>
+        private readonly struct Frame
+        {
+            public readonly CellRect rect;
+            public readonly Rot4 gate;
+            public readonly int L, D;
+
+            public Frame(CellRect rect, Rot4 gate)
+            {
+                this.rect = rect;
+                this.gate = gate;
+                bool across = gate == Rot4.East || gate == Rot4.West;
+                L = across ? rect.Height : rect.Width;
+                D = across ? rect.Width : rect.Height;
+            }
+
+            public IntVec3 At(int u, int v)
+            {
+                if (gate == Rot4.North) return new IntVec3(rect.maxX - u, 0, rect.maxZ - v);
+                if (gate == Rot4.East) return new IntVec3(rect.maxX - v, 0, rect.minZ + u);
+                if (gate == Rot4.West) return new IntVec3(rect.minX + v, 0, rect.maxZ - u);
+                return new IntVec3(rect.minX + u, 0, rect.minZ + v);
+            }
+
+            public CellRect Rect(int u0, int v0, int u1, int v1)
+            {
+                IntVec3 a = At(u0, v0), b = At(u1, v1);
+                return CellRect.FromLimits(Math.Min(a.x, b.x), Math.Min(a.z, b.z), Math.Max(a.x, b.x), Math.Max(a.z, b.z));
+            }
+
+            /// <summary>A rotation in the frame (North = toward the back wall) turned to the map.</summary>
+            public Rot4 Rot(Rot4 local) => new Rot4((local.AsInt + gate.AsInt + 2) % 4);
+        }
+
+        /// <summary>A building in frame coordinates: walls from (u0, v0) to (u1, v1), doors facing the yard.</summary>
+        private sealed class Room
+        {
+            public Module module;
+            public int u0, v0, u1, v1;
+            /// <summary>Where the room faces the yard: South (front) for the back row, East or West for the sides.</summary>
+            public Rot4 face;
+            public CellRect walls;
+        }
 
         public override void Generate(Map map, GenStepParams parms)
         {
-            placed = false;
-            base.Generate(map, parms);
-            if (!placed)
-            {
-                ScatterAt(map.Center, map, parms);
-            }
-        }
-
-        protected override bool CanScatterAt(IntVec3 c, Map map) =>
-            base.CanScatterAt(c, map) && RectAt(c).FullyContainedWithin(new CellRect(0, 0, map.Size.x, map.Size.z).ContractedBy(6));
-
-        protected override void ScatterAt(IntVec3 loc, Map map, GenStepParams parms, int count = 1)
-        {
-            placed = true;
             Faction high = map.ParentFaction ?? GameComponent_HighContact.HighFaction;
-            CellRect r = RectAt(loc).ClipInsideMap(map);
-            int cx = r.CenterCell.x;
-            int cz = r.CenterCell.z;
             ThingDef stuff = wallStuff ?? ThingDefOf.Steel;
+            int width = widthRange.RandomInRange, height = heightRange.RandomInRange;
+            CellRect RectAt(IntVec3 c) => new CellRect(c.x - width / 2, c.z - height / 2, width, height);
 
-            Clear(map, r);
+            IntVec3 loc = HighContactSiteLayout.FindSpot(map, RectAt, ClearMargin, 6);
+            CellRect r = RectAt(loc).ClipInsideMap(map);
+            HighContactSiteLayout.Clear(map, r.ExpandedBy(ClearMargin));
+            foreach (IntVec3 cell in r)
+            {
+                map.terrainGrid.SetTerrain(cell, floor ?? TerrainDefOf.Concrete);
+            }
 
-            // Outer wall with the main gate in the south: a five-cell vehicle entrance and a door beside it.
+            Frame f = new Frame(r, ChooseGate(map, r));
+            int cu = f.L / 2;
+
+            List<Room> rooms = PlanRooms(f);
+            CellRect yardRoad = f.Rect(cu - GateHalf, 0, cu + GateHalf, rooms.Where(x => x.face == Rot4.South).Select(x => x.v0).DefaultIfEmpty(f.D - 6).Min() - 1);
+            foreach (IntVec3 cell in yardRoad)
+            {
+                map.terrainGrid.SetTerrain(cell, road ?? TerrainDefOf.PavedTile);
+            }
+
+            // Outer wall with the main gate: a five-cell vehicle entrance and a door beside it.
+            IntVec3 door = f.At(cu + GateHalf + 2, 0);
+            HashSet<IntVec3> gap = new HashSet<IntVec3>(Enumerable.Range(-GateHalf, GateHalf * 2 + 1).Select(i => f.At(cu + i, 0)));
             foreach (IntVec3 cell in r.EdgeCells)
             {
-                if (cell.z == r.minZ && Math.Abs(cell.x - cx) <= 2)
+                if (gap.Contains(cell))
                 {
                     continue;
                 }
 
-                if (cell.z == r.minZ && cell.x == cx + 4)
+                if (cell == door)
                 {
                     SpawnDoor(map, cell, stuff);
                     continue;
                 }
 
-                Spawn(map, ThingDefOf.Wall, cell, Rot4.North, high, stuff);
+                HighContactSiteLayout.Spawn(map, ThingDefOf.Wall, cell, Rot4.North, high, stuff);
             }
 
-            // Conduit ring one cell inside the wall; every powered building stands within reach of it.
+            foreach (Room room in rooms)
+            {
+                BuildRoom(map, f, room, high, stuff);
+            }
+
+            List<Building_CrowsComputer> computers = new List<Building_CrowsComputer>();
+            foreach (Room room in rooms)
+            {
+                Furnish(map, f, room, high, stuff, computers);
+            }
+
+            PlaceTurrets(map, f, high, computers);
+            PlacePosts(map, f, rooms, yardRoad);
+
+            // The conduit ring goes in last, on the cells one inside the wall that nothing else stands on.
             if (conduitDef != null)
             {
                 foreach (IntVec3 cell in r.ContractedBy(1).EdgeCells)
                 {
-                    Spawn(map, conduitDef, cell, Rot4.North, high);
-                }
-            }
-
-            int top = r.maxZ - 3;
-            CellRect control = new CellRect(cx - 12, top - 6, 11, 7);
-            CellRect radio = new CellRect(cx + 2, top - 6, 9, 7);
-            BuildRoom(map, control, new IntVec3(cx - 7, 0, control.minZ), high, stuff);
-            BuildRoom(map, radio, new IntVec3(cx + 6, 0, radio.minZ), high, stuff);
-
-            if (consoleDef != null)
-            {
-                Spawn(map, consoleDef, new IntVec3(cx + 6, 0, top - 2), Rot4.North, high);
-            }
-
-            if (generatorDef != null)
-            {
-                foreach (IntVec3 at in new[] { new IntVec3(r.minX + 3, 0, r.minZ + 7), new IntVec3(r.minX + 3, 0, r.minZ + 10) })
-                {
-                    Thing generator = Spawn(map, generatorDef, at, Rot4.North, high);
-                    if (generator.TryGetComp<CompRefuelable>() is { } fuel)
+                    if (cell.GetEdifice(map) == null)
                     {
-                        fuel.Refuel(fuel.Props.fuelCapacity);
+                        HighContactSiteLayout.Spawn(map, conduitDef, cell, Rot4.North, high);
                     }
                 }
             }
 
-            List<Building_CrowsComputer> computers = new List<Building_CrowsComputer>();
-            IntVec3[] turretCells =
+            if (high != null && guardKind != null)
             {
-                new IntVec3(r.minX + 3, 0, r.minZ + 3), new IntVec3(r.maxX - 4, 0, r.minZ + 3),
-                new IntVec3(r.minX + 3, 0, cz + 2), new IntVec3(r.maxX - 4, 0, cz + 2),
-            };
-            for (int i = 0; i < turretCells.Length && turretDef != null && computerDef != null; i++)
+                List<CellRect> blocked = rooms.Select(x => x.walls).ToList();
+                SpawnGuards(map, r, blocked, yardRoad.CenterCell, high);
+                SpawnCrews(map, computers, high);
+            }
+
+            map.GetComponent<MapComponent_HighContactUnionStation>()?.SetStation(r);
+            MapGenerator.SetVar("RectOfInterest", r);
+        }
+
+        /// <summary>A side whose outside reaches the map edge, chosen at random; south when none does.</summary>
+        private static Rot4 ChooseGate(Map map, CellRect r)
+        {
+            List<Rot4> open = new List<Rot4>();
+            foreach (Rot4 side in new[] { Rot4.North, Rot4.East, Rot4.South, Rot4.West })
             {
-                Building_Crows turret = Spawn(map, turretDef, turretCells[i], Rot4.North, high) as Building_Crows;
-                Building_CrowsComputer computer = Spawn(map, computerDef, new IntVec3(cx - 11 + 2 * i, 0, top - 1), Rot4.North, high)
-                    as Building_CrowsComputer;
-                if (turret == null || computer == null)
+                IntVec3 outside = HighContactSiteLayout.WallMiddle(r, side) + side.FacingCell * 3;
+                if (outside.InBounds(map) && outside.Standable(map)
+                    && map.reachability.CanReachMapEdge(outside, TraverseParms.For(TraverseMode.PassDoors)))
+                {
+                    open.Add(side);
+                }
+            }
+
+            return open.TryRandomElement(out Rot4 gate) ? gate : Rot4.South;
+        }
+
+        /// <summary>
+        /// The back row (control and radio rooms in random order, and a store when there is room) along the back
+        /// wall, and one module on each side between the alley and the road: the generator room on one, an optional
+        /// bunkhouse, store or garage on the other.
+        /// </summary>
+        private static List<Room> PlanRooms(Frame f)
+        {
+            List<Room> rooms = new List<Room>();
+            int cu = f.L / 2;
+            int back = f.D - 1 - RoomInset;
+            int depth = Rand.RangeInclusive(6, 8);
+            int front = back - depth + 1;
+
+            List<Module> optional = new List<Module> { Module.Bunkhouse, Module.Store, Module.Garage }.InRandomOrder()
+                .Take(Rand.RangeInclusive(1, 2)).ToList();
+
+            // Back row.
+            int span = f.L - 2 * RoomInset;
+            List<(Module module, int width)> row = new List<(Module, int)> { (Module.Control, 11), (Module.Radio, 9) };
+            if (optional.Contains(Module.Store) && span - 21 >= 7)
+            {
+                row.Add((Module.Store, Math.Min(8, span - 22)));
+                optional.Remove(Module.Store);
+            }
+
+            row = row.InRandomOrder().ToList();
+            int slack = span - row.Sum(x => x.width) - (row.Count - 1);
+            int u = RoomInset + Rand.RangeInclusive(0, Math.Max(0, slack));
+            slack -= u - RoomInset;
+            foreach ((Module module, int width) in row)
+            {
+                rooms.Add(new Room { module = module, u0 = u, v0 = front, u1 = u + width - 1, v1 = back, face = Rot4.South });
+                int gap = 1 + Rand.RangeInclusive(0, Math.Max(0, slack));
+                slack -= gap - 1;
+                u += width + gap;
+            }
+
+            // Sides: between the front alley and the back row, clear of the road.
+            int sideFront = RoomInset + 1;
+            int sideBack = front - 3;
+            int sideDepth = sideBack - sideFront + 1;
+            if (sideDepth >= 6)
+            {
+                bool generatorLeft = Rand.Bool;
+                foreach (bool left in new[] { true, false })
+                {
+                    Module module;
+                    if (left == generatorLeft)
+                    {
+                        module = Module.Generator;
+                    }
+                    else if (optional.Count > 0)
+                    {
+                        module = optional[0];
+                        optional.RemoveAt(0);
+                    }
+                    else
+                    {
+                        continue;
+                    }
+
+                    int w = module == Module.Garage ? 8 : module == Module.Generator ? 6 : 7;
+                    w = Math.Min(w, cu - GateHalf - 2 - RoomInset);
+                    int h = Math.Min(sideDepth, module == Module.Bunkhouse ? 8 : 7);
+                    int v0 = sideFront + Rand.RangeInclusive(0, sideDepth - h);
+                    int u0 = left ? RoomInset : f.L - 1 - RoomInset - w + 1;
+                    rooms.Add(new Room { module = module, u0 = u0, v0 = v0, u1 = u0 + w - 1, v1 = v0 + h - 1, face = left ? Rot4.East : Rot4.West });
+                }
+            }
+
+            return rooms;
+        }
+
+        private static void BuildRoom(Map map, Frame f, Room room, Faction faction, ThingDef stuff)
+        {
+            room.walls = f.Rect(room.u0, room.v0, room.u1, room.v1);
+            List<IntVec3> doors = new List<IntVec3>();
+            bool garage = room.module == Module.Garage;
+            if (room.face == Rot4.South)
+            {
+                doors.Add(f.At(Rand.RangeInclusive(room.u0 + 2, room.u1 - 2), room.v0));
+            }
+            else
+            {
+                int u = room.face == Rot4.East ? room.u1 : room.u0;
+                int v = Rand.RangeInclusive(room.v0 + 2, room.v1 - (garage ? 4 : 2));
+                doors.Add(f.At(u, v));
+                if (garage)
+                {
+                    doors.Add(f.At(u, v + 1));
+                    doors.Add(f.At(u, v + 2));
+                }
+            }
+
+            foreach (IntVec3 cell in room.walls.EdgeCells)
+            {
+                if (doors.Contains(cell))
+                {
+                    // The garage has an open vehicle bay instead of doors.
+                    if (!garage)
+                    {
+                        SpawnDoor(map, cell, stuff);
+                    }
+                }
+                else
+                {
+                    HighContactSiteLayout.Spawn(map, ThingDefOf.Wall, cell, Rot4.North, faction, stuff);
+                }
+            }
+
+            foreach (IntVec3 cell in room.walls.ContractedBy(1))
+            {
+                map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+            }
+        }
+
+        private void Furnish(Map map, Frame f, Room room, Faction faction, ThingDef stuff, List<Building_CrowsComputer> computers)
+        {
+            CellRect inside = room.walls.ContractedBy(1);
+            // Powered things stand on the wall side away from the yard, close to the conduit ring.
+            switch (room.module)
+            {
+                case Module.Control:
+                    for (int i = 0; i < 4 && computerDef != null; i++)
+                    {
+                        IntVec3 at = f.At(room.u0 + 1 + i * 2 + 1, room.v1 - 1);
+                        if (Fit(map, computerDef, at, f.Rot(Rot4.North), inside, faction, null) is Building_CrowsComputer computer)
+                        {
+                            computers.Add(computer);
+                        }
+                    }
+
+                    break;
+                case Module.Radio:
+                    Fit(map, consoleDef, f.At((room.u0 + room.u1) / 2, room.v1 - 2), f.Rot(Rot4.South), inside, faction, null);
+                    Fit(map, ThingDefOf.Table1x2c, f.At(room.u0 + 2, room.v0 + 2), f.Rot(Rot4.North), inside, null, stuff);
+                    break;
+                case Module.Generator:
+                    int outer = room.face == Rot4.East ? room.u0 + 2 : room.u1 - 2;
+                    foreach (int v in new[] { room.v0 + 2, room.v1 - 2 })
+                    {
+                        if (Fit(map, generatorDef, f.At(outer, v), f.Rot(Rot4.North), inside, faction, null) is { } generator
+                            && generator.TryGetComp<CompRefuelable>() is { } fuel)
+                        {
+                            fuel.Refuel(fuel.Props.fuelCapacity);
+                        }
+                    }
+
+                    break;
+                case Module.Bunkhouse:
+                    int wallU = room.face == Rot4.East ? room.u0 + 1 : room.u1 - 1;
+                    for (int v = room.v0 + 1; v + 1 <= room.v1 - 1; v += 2)
+                    {
+                        Fit(map, ThingDefOf.Bed, f.At(wallU, v), f.Rot(room.face == Rot4.East ? Rot4.East : Rot4.West), inside, null, stuff);
+                    }
+
+                    break;
+                case Module.Store:
+                    foreach (IntVec3 c in inside.EdgeCells.InRandomOrder().Take(6))
+                    {
+                        if (Fit(map, ThingDefOf.ShelfSmall, c, Rot4.North, inside, null, stuff) != null && Rand.Chance(0.5f))
+                        {
+                            Thing goods = ThingMaker.MakeThing(Rand.Bool ? ThingDefOf.Steel : ThingDefOf.ComponentIndustrial);
+                            goods.stackCount = goods.def == ThingDefOf.Steel ? Rand.RangeInclusive(15, 40) : Rand.RangeInclusive(1, 4);
+                            GenPlace.TryPlaceThing(goods, c, map, ThingPlaceMode.Direct);
+                        }
+                    }
+
+                    break;
+                case Module.Garage:
+                    for (int i = 0; i < 4; i++)
+                    {
+                        FilthMaker.TryMakeFilth(inside.RandomCell, map, ThingDefOf.Filth_OilSmear);
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Spawns <paramref name="def"/> at or near <paramref name="at"/> where its whole footprint (and interaction cell)
+        /// lies inside <paramref name="within"/> on free ground. Rotated multi-cell buildings shift by a cell or two.
+        /// </summary>
+        private static Thing Fit(Map map, ThingDef def, IntVec3 at, Rot4 rot, CellRect within, Faction faction, ThingDef stuff)
+        {
+            if (def == null)
+            {
+                return null;
+            }
+
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(at, 2.9f, true))
+            {
+                CellRect footprint = GenAdj.OccupiedRect(c, rot, def.size);
+                if (!footprint.FullyContainedWithin(within) || footprint.Cells.Any(x => !x.Standable(map) || x.GetEdifice(map) != null))
+                {
+                    continue;
+                }
+
+                if (def.hasInteractionCell)
+                {
+                    IntVec3 interaction = ThingUtility.InteractionCellWhenAt(def, c, rot, map);
+                    if (!within.Contains(interaction) || !interaction.Standable(map))
+                    {
+                        continue;
+                    }
+                }
+
+                return HighContactSiteLayout.Spawn(map, def, c, rot, faction, stuff);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Four CROWS II in the alley inside the wall: the four corners, or the two gate corners and the middle of
+        /// each side wall. Each is joined to a control room computer and turned toward the middle of the compound.
+        /// </summary>
+        private void PlaceTurrets(Map map, Frame f, Faction faction, List<Building_CrowsComputer> computers)
+        {
+            if (turretDef == null)
+            {
+                return;
+            }
+
+            int far = f.L - 1 - TurretInset - 1;
+            int back = f.D - 1 - TurretInset - 1;
+            (int u, int v)[] spots = Rand.Bool
+                ? new[] { (TurretInset, TurretInset), (far, TurretInset), (TurretInset, back), (far, back) }
+                : new[] { (TurretInset, TurretInset), (far, TurretInset), (TurretInset, f.D / 2), (far, f.D / 2) };
+            CellRect alley = f.rect.ContractedBy(TurretInset);
+            IntVec3 middle = f.rect.CenterCell;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (Fit(map, turretDef, f.At(spots[i].u, spots[i].v), f.Rot(Rot4.North), alley, faction, null) is not Building_Crows turret)
                 {
                     continue;
                 }
@@ -560,90 +901,81 @@ namespace Helodrace
 
                 if (turret.Top != null)
                 {
-                    turret.Top.CurRotation = MathF.Atan2(cx - turret.Position.x, cz - turret.Position.z) * 180f / MathF.PI;
+                    turret.Top.CurRotation = MathF.Atan2(middle.x - turret.Position.x, middle.z - turret.Position.z) * 180f / MathF.PI;
                 }
 
-                computer.Connect(turret);
-                computers.Add(computer);
+                if (i < computers.Count)
+                {
+                    computers[i].Connect(turret);
+                }
             }
-
-            if (high != null && guardKind != null)
-            {
-                SpawnGuards(map, r, control, radio, high);
-                SpawnCrews(map, computers, high);
-            }
-
-            MapGenerator.SetVar("RectOfInterest", r);
         }
 
-        private void Clear(Map map, CellRect r)
+        /// <summary>Sandbag posts in the yard: an L of sandbags facing the gate, by the road and in the open yard.</summary>
+        private void PlacePosts(Map map, Frame f, List<Room> rooms, CellRect road)
         {
-            TerrainDef paving = floor ?? TerrainDefOf.Soil;
-            foreach (IntVec3 cell in r.ExpandedBy(1).ClipInsideMap(map))
+            ThingDef sandbags = DefDatabase<ThingDef>.GetNamedSilentFail("Sandbags");
+            if (sandbags == null)
             {
-                foreach (Thing thing in cell.GetThingList(map).ToList())
+                return;
+            }
+
+            CellRect yard = f.rect.ContractedBy(RoomInset);
+            List<CellRect> keepOut = rooms.Select(x => x.walls.ExpandedBy(1)).Append(road.ExpandedBy(1)).ToList();
+            int cu = f.L / 2;
+            int wanted = postCount.RandomInRange;
+            int backFront = rooms.Where(x => x.face == Rot4.South).Select(x => x.v0).DefaultIfEmpty(f.D - 6).Min();
+            List<(int u, int v)> spots = new List<(int u, int v)>();
+            foreach (int v in new[] { RoomInset + 1, f.D / 2, backFront - 3 })
+            {
+                foreach (int offset in new[] { 3, 5, 7 })
                 {
-                    if (thing is not Pawn && thing.def.destroyable)
+                    spots.Add((cu - GateHalf - offset, v));
+                    spots.Add((cu + GateHalf + offset, v));
+                }
+            }
+
+            int placed = 0;
+            List<IntVec3> used = new List<IntVec3>();
+            foreach ((int u, int v) in spots.InRandomOrder())
+            {
+                if (placed >= wanted)
+                {
+                    break;
+                }
+
+                bool leftOfRoad = u < cu;
+                List<IntVec3> cells = new List<IntVec3> { f.At(u - 1, v), f.At(u, v), f.At(u + 1, v), f.At(leftOfRoad ? u - 1 : u + 1, v + 1) };
+                if (cells.All(c => yard.Contains(c) && c.Standable(map) && c.GetEdifice(map) == null && !keepOut.Any(k => k.Contains(c)))
+                    && used.All(x => x.DistanceToSquared(cells[1]) > 25))
+                {
+                    foreach (IntVec3 c in cells)
                     {
-                        thing.Destroy();
+                        HighContactSiteLayout.Spawn(map, sandbags, c, Rot4.North);
                     }
-                }
 
-                map.roofGrid.SetRoof(cell, null);
-                if (r.Contains(cell))
-                {
-                    map.terrainGrid.SetTerrain(cell, paving);
+                    used.Add(cells[1]);
+                    placed++;
                 }
-            }
-        }
-
-        private static void BuildRoom(Map map, CellRect walls, IntVec3 door, Faction faction, ThingDef stuff)
-        {
-            foreach (IntVec3 cell in walls.EdgeCells)
-            {
-                if (cell == door)
-                {
-                    SpawnDoor(map, cell, stuff);
-                }
-                else
-                {
-                    Spawn(map, ThingDefOf.Wall, cell, Rot4.North, faction, stuff);
-                }
-            }
-
-            foreach (IntVec3 cell in walls.ContractedBy(1))
-            {
-                map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
             }
         }
 
         /// <summary>Doors belong to no faction, so the guards and the player's team can both open them (default).</summary>
         private static void SpawnDoor(Map map, IntVec3 cell, ThingDef stuff) =>
-            GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Door, stuff), cell, map, Rot4.North);
-
-        private static Thing Spawn(Map map, ThingDef def, IntVec3 cell, Rot4 rot, Faction faction, ThingDef stuff = null)
-        {
-            Thing thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff ?? GenStuff.DefaultStuffFor(def) : null);
-            if (faction != null && def.CanHaveFaction)
-            {
-                thing.SetFaction(faction);
-            }
-
-            return GenSpawn.Spawn(thing, cell, map, rot);
-        }
+            HighContactSiteLayout.Spawn(map, ThingDefOf.Door, cell, Rot4.North, null, stuff);
 
         private Pawn MakePawn(Map map, Faction faction) =>
             PawnGenerator.GeneratePawn(new PawnGenerationRequest(guardKind, faction, PawnGenerationContext.NonPlayer, map.Tile,
                 mustBeCapableOfViolence: true));
 
-        private void SpawnGuards(Map map, CellRect r, CellRect control, CellRect radio, Faction faction)
+        private void SpawnGuards(Map map, CellRect r, List<CellRect> rooms, IntVec3 yard, Faction faction)
         {
-            CellRect yard = r.ContractedBy(2);
+            CellRect inside = r.ContractedBy(2);
             List<Pawn> guards = new List<Pawn>();
             int count = guardCount.RandomInRange;
             for (int i = 0; i < count; i++)
             {
-                if (!CellFinder.TryFindRandomCellInsideWith(yard, c => c.Standable(map) && !control.Contains(c) && !radio.Contains(c)
+                if (!CellFinder.TryFindRandomCellInsideWith(inside, c => c.Standable(map) && !rooms.Any(x => x.Contains(c))
                         && c.GetFirstPawn(map) == null, out IntVec3 at))
                 {
                     break;
@@ -654,7 +986,7 @@ namespace Helodrace
 
             if (guards.Count > 0)
             {
-                LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(r.CenterCell, 10f, 16f, false, false), map, guards);
+                LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(yard, 10f, 16f, false, false), map, guards);
             }
         }
 
@@ -674,6 +1006,45 @@ namespace Helodrace
             {
                 LordMaker.MakeNewLord(faction, new LordJob_HighContactUnionCrews(computers), map, crews);
             }
+        }
+    }
+
+    /// <summary>
+    /// Remembers the radio station's outer wall on its map and draws the equipment's install zone while a wiretap
+    /// still needs it (<see cref="QuestPart_HighContactUnionWiretap.InstallZone"/>).
+    /// </summary>
+    public sealed class MapComponent_HighContactUnionStation : MapComponent
+    {
+        private CellRect station = CellRect.Empty;
+        private List<IntVec3> zoneCells;
+
+        /// <summary>Set by the wiretap while its equipment is not installed; the zone is drawn only then.</summary>
+        public CellRect ShownZone { get; set; } = CellRect.Empty;
+
+        public MapComponent_HighContactUnionStation(Map map) : base(map)
+        {
+        }
+
+        public CellRect Station => station;
+
+        public void SetStation(CellRect rect) => station = rect;
+
+        public override void MapComponentUpdate()
+        {
+            if (ShownZone.Area <= 0 || Find.CurrentMap != map)
+            {
+                zoneCells = null;
+                return;
+            }
+
+            zoneCells ??= ShownZone.Cells.ToList();
+            GenDraw.DrawFieldEdges(zoneCells, 2900);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref station, "station", CellRect.Empty);
         }
     }
 
@@ -751,6 +1122,7 @@ namespace Helodrace
         }
     }
 
+    /// <summary>Install the equipment: right-click a cell inside the station's install zone.</summary>
     public sealed class FloatMenuOptionProvider_HighContactUnionInstall : FloatMenuOptionProvider
     {
         public const string JobName = "HD_HighContactUnion_InstallAnalyzer";
@@ -760,43 +1132,43 @@ namespace Helodrace
         protected override bool Multiselect => false;
         protected override bool RequiresManipulation => true;
 
-        protected override FloatMenuOption GetSingleOptionFor(Thing clickedThing, FloatMenuContext context)
+        protected override FloatMenuOption GetSingleOption(FloatMenuContext context)
         {
-            QuestPart_HighContactUnionWiretap wiretap = QuestPart_HighContactUnionWiretap.ActiveFor(clickedThing);
-            if (wiretap == null || wiretap.Installed)
+            Pawn actor = context.FirstSelectedPawn;
+            IntVec3 cell = context.ClickedCell;
+            QuestPart_HighContactUnionWiretap wiretap = QuestPart_HighContactUnionWiretap.ActiveOn(actor?.Map);
+            if (wiretap == null || wiretap.Installed || !wiretap.InstallZone.Contains(cell))
             {
                 return null;
             }
 
-            Pawn actor = context.FirstSelectedPawn;
-            string label = "HD_HighContactUnion_InstallKit".Translate(clickedThing.LabelShort);
+            string label = "HD_HighContactUnion_InstallKit".Translate();
             if (!wiretap.Carries(actor))
             {
                 return new FloatMenuOption(label + ": " + "HD_HighContactUnion_InstallNeedsKit".Translate(), null);
             }
 
-            if (!actor.CanReach(clickedThing, PathEndMode.Touch, Danger.Deadly))
+            if (!cell.Standable(actor.Map) || !actor.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))
             {
                 return new FloatMenuOption(label + ": " + "NoPath".Translate(), null);
             }
 
             return new FloatMenuOption(label, () =>
-                actor.jobs.TryTakeOrderedJob(JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed(JobName), clickedThing), JobTag.Misc));
+                actor.jobs.TryTakeOrderedJob(JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed(JobName), cell), JobTag.Misc));
         }
     }
 
     public sealed class JobDriver_HighContactUnionInstall : JobDriver
     {
-        private QuestPart_HighContactUnionWiretap Wiretap => QuestPart_HighContactUnionWiretap.ActiveFor(job.targetA.Thing);
+        private QuestPart_HighContactUnionWiretap Wiretap => QuestPart_HighContactUnionWiretap.ActiveOn(pawn.Map);
 
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOn(() => Wiretap is not { Installed: false } wiretap || !wiretap.Carries(pawn));
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
-            yield return Toils_General.Wait(Wiretap?.installTicks ?? 600, TargetIndex.A).WithProgressBarToilDelay(TargetIndex.A);
+            this.FailOn(() => Wiretap is not { Installed: false } wiretap || !wiretap.Carries(pawn) || !wiretap.InstallZone.Contains(job.targetA.Cell));
+            yield return Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.OnCell);
+            yield return Toils_General.Wait(Wiretap?.installTicks ?? 600).WithProgressBarToilDelay(TargetIndex.A);
             yield return Toils_General.Do(() => Wiretap?.Install(pawn));
         }
     }

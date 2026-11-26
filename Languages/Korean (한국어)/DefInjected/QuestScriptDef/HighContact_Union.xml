@@ -33,7 +33,7 @@
   <HD_Quest_HighContactUnion_Wiretap.questDescriptionRules.rulesStrings>
     <li>questDescription->[highFaction_name]은(는) 자신들이 쓰지 않는 대역으로 연락해 오는 낯선 이에게 응답하지 않습니다. 출자자들은 그 국가의 교역이 어느 대역으로 오가는지 알아내기 위해 전파소 한 곳을 엿듣고자 합니다. [unionFaction_name]이(가) 투하 캡슐로 [kitLabel]을(를) 보냈고, 정착지 근처의 전파소 한 곳을 표시해 두었습니다.
 
-[kitLabel]을(를) 캐러밴으로 전파소까지 가져가, 그것을 지닌 정착민이 전파소의 신호 콘솔에 설치하게 한 뒤 맵을 벗어나십시오. 전파소는 누군가 다녀갔다는 사실을 몰라야 합니다. 경비병이나 CROWS II 진지의 카메라가 우리 사람들을 알아채거나, 우리 사람들이 누군가를 공격하면 실패합니다. 어둠과 엄폐, 움직이지 않고 있는 것이 도움이 됩니다.</li>
+[kitLabel]을(를) 캐러밴으로 전파소까지 가져가십시오. 그것을 지닌 정착민은 전파소 외벽에서 [zoneMargin]칸 안이라면 마당 안이든 외벽 바깥이든 어디에나 장비를 설치할 수 있습니다. 그 정도 거리면 전파소의 통신을 잡을 수 있습니다. 설치한 뒤 맵을 벗어나십시오. 전파소는 누군가 다녀갔다는 사실을 몰라야 합니다. 경비병이나 CROWS II 진지의 카메라가 우리 사람들을 알아채거나, 우리가 공격하든 공격받든 교전이 벌어지면 실패합니다. 어둠과 엄폐, 움직이지 않고 있는 것이 도움이 됩니다.</li>
   </HD_Quest_HighContactUnion_Wiretap.questDescriptionRules.rulesStrings>
 
   <HD_Quest_HighContactUnion_RelayNetwork.questNameRules.rulesStrings>

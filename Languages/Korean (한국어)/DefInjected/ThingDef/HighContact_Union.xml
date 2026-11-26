@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_HighContactUnion_AnalysisKit.label>신호 분석 장비</HD_HighContactUnion_AnalysisKit.label>
-  <HD_HighContactUnion_AnalysisKit.description>외지인 연합의 기술자들이 꾸린 밀봉된 상자로, 수신기와 녹음기, 주파수 계수기가 들어 있다. 전파소의 콘솔에 물려 두면 그 전파소가 쓰는 대역과 그 대역으로 오가는 내용을 기록한다.</HD_HighContactUnion_AnalysisKit.description>
+  <HD_HighContactUnion_AnalysisKit.description>외지인 연합의 기술자들이 꾸린 밀봉된 상자로, 수신기와 녹음기, 주파수 계수기, 접이식 안테나가 들어 있다. 전파소 가까이에 세워 두면 그 전파소가 쓰는 대역과 그 대역으로 오가는 내용을 기록한다.</HD_HighContactUnion_AnalysisKit.description>
   <HD_HighContactUnion_SignalConsole.label>신호 콘솔</HD_HighContactUnion_SignalConsole.label>
   <HD_HighContactUnion_SignalConsole.description>전파소의 신호 콘솔. 전파소의 통신이 모두 이 수신기와 교환대, 기록 장치를 거친다.</HD_HighContactUnion_SignalConsole.description>
 </LanguageData>

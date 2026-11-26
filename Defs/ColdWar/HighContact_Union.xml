@@ -84,13 +84,13 @@ They accept these goods, stored on the home map with the radio, and take them in
       <rulesStrings>
         <li>questDescription->[highFaction_name] does not answer strangers who call on bands it does not use. To learn which bands carry its trade, the venture wants to listen to one of the state's radio stations. [unionFaction_name] has sent us a set of [kitLabel] by drop pod and marked a station near the colony.
 
-Take the [kitLabel] to the station by caravan, have the colonist who carries it install it at the station's signal console, and leave the map. The station must not learn that anyone was there: if its guards or the cameras of its CROWS II stations notice our people, or if our people attack anyone, the attempt fails. Darkness, cover and standing still help.</li>
+Take the [kitLabel] to the station by caravan. The colonist who carries it can fit it anywhere within [zoneMargin] cells of the station's outer wall, outside the wall as well as in the yard, close enough to pick up the station's traffic. Then leave the map. The station must not learn that anyone was there: if its guards or the cameras of its CROWS II stations notice our people, or if any fighting breaks out, whether our people attack or come under fire, the attempt fails. Darkness, cover and standing still help.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="Helodrace.QuestNode_Root_HighContactUnionWiretap">
       <sitePart>HD_HighContactUnion_Station</sitePart>
       <kitDef>HD_HighContactUnion_AnalysisKit</kitDef>
-      <consoleDef>HD_HighContactUnion_SignalConsole</consoleDef>
+      <installZoneMargin>8</installZoneMargin>
       <tileDistance>4~12</tileDistance>
       <timeoutDays>15~25</timeoutDays>
       <installTicks>600</installTicks>
@@ -139,7 +139,7 @@ Our share comes back as [returnValue] silver, the [investedValue] silver we put 
   <ThingDef ParentName="ResourceBase">
     <defName>HD_HighContactUnion_AnalysisKit</defName>
     <label>signal analysis equipment</label>
-    <description>A sealed case of receivers, recorders and frequency counters packed by the outlander union's technicians. Clamped to a radio station's console, it records which bands the station uses and what passes over them.</description>
+    <description>A sealed case of receivers, recorders and frequency counters packed by the outlander union's technicians, with a folding antenna. Set up close to a radio station, it records which bands the station uses and what passes over them.</description>
     <graphicData><texPath>Items/HD_ElectronicComponent</texPath><graphicClass>Graphic_StackCount</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Standard_Drop</soundDrop>
     <stackLimit>1</stackLimit><healthAffectsPrice>false</healthAffectsPrice>
@@ -148,7 +148,7 @@ Our share comes back as [returnValue] silver, the [investedValue] silver we put 
     <thingCategories><li>Manufactured</li></thingCategories>
   </ThingDef>
 
-  <!-- Step 3: the radio station's signal console, where the equipment is installed. Not buildable. -->
+  <!-- Step 3: the radio station's signal console, in its radio room. Not buildable. -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_HighContactUnion_SignalConsole</defName>
     <label>signal console</label>
@@ -180,7 +180,7 @@ Our share comes back as [returnValue] silver, the [investedValue] silver we put 
     </comps>
   </ThingDef>
 
-  <!-- Step 3 site: a Vesenica radio station (GenStep_HighContactUnionStation). -->
+  <!-- Step 3 site: a Vesenica radio station laid out procedurally (GenStep_HighContactUnionStation). -->
   <SitePartDef>
     <defName>HD_HighContactUnion_Station</defName>
     <label>radio station</label>
@@ -198,8 +198,9 @@ Our share comes back as [returnValue] silver, the [investedValue] silver we put 
     <linkWithSite>HD_HighContactUnion_Station</linkWithSite>
     <order>1600</order>
     <genStep Class="Helodrace.GenStep_HighContactUnionStation">
-      <count>1</count>
-      <nearMapCenter>true</nearMapCenter>
+      <widthRange>31~37</widthRange>
+      <heightRange>25~31</heightRange>
+      <postCount>2~4</postCount>
       <guardKind>HD_MW_HelodRifleman</guardKind>
       <guardCount>5~7</guardCount>
       <turretWeapon>HD_CrowsWeapon_M240B</turretWeapon>
@@ -210,13 +211,14 @@ Our share comes back as [returnValue] silver, the [investedValue] silver we put 
       <conduitDef>PowerConduit</conduitDef>
       <wallStuff>Steel</wallStuff>
       <floor>Concrete</floor>
+      <road>PavedTile</road>
     </genStep>
   </GenStepDef>
 
   <JobDef>
     <defName>HD_HighContactUnion_InstallAnalyzer</defName>
     <driverClass>Helodrace.JobDriver_HighContactUnionInstall</driverClass>
-    <reportString>installing equipment at TargetA.</reportString>
+    <reportString>installing analysis equipment.</reportString>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
 

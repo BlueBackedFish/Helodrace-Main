@@ -22,9 +22,9 @@
   <HD_HighContactUnion_InvestorText>Our goods, worth {2} silver, have joined the stock of the joint venture of {0}.\n\nWe told the partners what our caravan has long known: the trade of {1} runs on the amateur bands. They no longer need to listen in on the state's stations, only to carry its trade band far enough to reach it.</HD_HighContactUnion_InvestorText>
   <HD_HighContactUnion_KitArrivedLabel>Analysis equipment</HD_HighContactUnion_KitArrivedLabel>
   <HD_HighContactUnion_KitArrivedText>{1} has sent the {0} for the wiretap. Take it to the marked radio station by caravan.</HD_HighContactUnion_KitArrivedText>
-  <HD_HighContactUnion_ConsoleLabel>The signal console</HD_HighContactUnion_ConsoleLabel>
-  <HD_HighContactUnion_ConsoleText>The station's traffic passes through the {0} in its radio room. Have the colonist carrying the {1} install it there, then leave the map before anyone notices.</HD_HighContactUnion_ConsoleText>
-  <HD_HighContactUnion_InstallKit>Install analysis equipment at {0}</HD_HighContactUnion_InstallKit>
+  <HD_HighContactUnion_ZoneLabel>Install zone</HD_HighContactUnion_ZoneLabel>
+  <HD_HighContactUnion_ZoneText>Within {1} cells of the station's outer wall, the {0} can pick up the station's traffic. Right-click any cell in the marked zone, outside the wall or in the yard, with the colonist carrying it to set it up, then leave the map before anyone notices or any fighting starts.</HD_HighContactUnion_ZoneText>
+  <HD_HighContactUnion_InstallKit>Install analysis equipment here</HD_HighContactUnion_InstallKit>
   <HD_HighContactUnion_InstallNeedsKit>must carry the analysis equipment</HD_HighContactUnion_InstallNeedsKit>
   <HD_HighContactUnion_KitInstalled>{0} has installed the analysis equipment. Leave the map unseen.</HD_HighContactUnion_KitInstalled>
   <HD_HighContactUnion_AlertLabel>Wiretap in progress</HD_HighContactUnion_AlertLabel>
@@ -34,6 +34,7 @@
   <HD_HighContactUnion_FailLabel>Failed: {0}</HD_HighContactUnion_FailLabel>
   <HD_HighContactUnion_FailDetected>The station noticed our people.</HD_HighContactUnion_FailDetected>
   <HD_HighContactUnion_FailFired>Our people attacked someone at the station.</HD_HighContactUnion_FailFired>
+  <HD_HighContactUnion_FailAttacked>Our people came under fire at the station, and fighting broke out.</HD_HighContactUnion_FailAttacked>
   <HD_HighContactUnion_FailAbandoned>Our people left the station without installing the equipment.</HD_HighContactUnion_FailAbandoned>
   <HD_HighContactUnion_FailKitLost>The analysis equipment was lost.</HD_HighContactUnion_FailKitLost>
   <HD_HighContactUnion_FailHostile>The guards of {0} are coming after our people.</HD_HighContactUnion_FailHostile>

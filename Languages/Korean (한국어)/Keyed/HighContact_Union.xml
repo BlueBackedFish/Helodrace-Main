@@ -22,9 +22,9 @@
   <HD_HighContactUnion_InvestorText>은 {2} 상당의 우리 물품이 {0} 공동 투자의 밑천에 들어갔습니다.\n\n우리는 캐러밴이 오래전부터 알던 사실을 출자자들에게 알려 주었습니다. {1}의 교역은 아마추어 무선 대역으로 오갑니다. 이제 그 국가의 전파소를 엿들을 필요는 없고, 그 대역을 거기까지 닿도록 이어 주기만 하면 됩니다.</HD_HighContactUnion_InvestorText>
   <HD_HighContactUnion_KitArrivedLabel>분석 장비</HD_HighContactUnion_KitArrivedLabel>
   <HD_HighContactUnion_KitArrivedText>{1}이(가) 도청에 쓸 {0}을(를) 보냈습니다. 캐러밴으로 표시된 전파소까지 가져가십시오.</HD_HighContactUnion_KitArrivedText>
-  <HD_HighContactUnion_ConsoleLabel>신호 콘솔</HD_HighContactUnion_ConsoleLabel>
-  <HD_HighContactUnion_ConsoleText>전파소의 통신은 모두 무전실의 {0}을(를) 거칩니다. {1}을(를) 가진 정착민이 그곳에 장비를 설치한 뒤, 누구에게도 들키기 전에 맵을 벗어나십시오.</HD_HighContactUnion_ConsoleText>
-  <HD_HighContactUnion_InstallKit>{0}에 분석 장비 설치</HD_HighContactUnion_InstallKit>
+  <HD_HighContactUnion_ZoneLabel>설치 구역</HD_HighContactUnion_ZoneLabel>
+  <HD_HighContactUnion_ZoneText>전파소 외벽에서 {1}칸 안이면 {0}이(가) 전파소의 통신을 잡을 수 있습니다. 표시한 구역 안, 외벽 바깥이든 마당 안이든 원하는 칸을 장비를 가진 정착민으로 우클릭해 설치한 뒤, 누구에게도 들키거나 교전하기 전에 맵을 벗어나십시오.</HD_HighContactUnion_ZoneText>
+  <HD_HighContactUnion_InstallKit>여기에 분석 장비 설치</HD_HighContactUnion_InstallKit>
   <HD_HighContactUnion_InstallNeedsKit>분석 장비를 지니고 있어야 함</HD_HighContactUnion_InstallNeedsKit>
   <HD_HighContactUnion_KitInstalled>{0}이(가) 분석 장비를 설치했습니다. 들키지 않고 맵을 벗어나십시오.</HD_HighContactUnion_KitInstalled>
   <HD_HighContactUnion_AlertLabel>도청 진행 중</HD_HighContactUnion_AlertLabel>
@@ -34,6 +34,7 @@
   <HD_HighContactUnion_FailLabel>실패: {0}</HD_HighContactUnion_FailLabel>
   <HD_HighContactUnion_FailDetected>전파소가 우리 사람들을 알아챘습니다.</HD_HighContactUnion_FailDetected>
   <HD_HighContactUnion_FailFired>우리 사람들이 전파소에서 누군가를 공격했습니다.</HD_HighContactUnion_FailFired>
+  <HD_HighContactUnion_FailAttacked>전파소에서 우리 사람들이 공격을 받아 교전이 벌어졌습니다.</HD_HighContactUnion_FailAttacked>
   <HD_HighContactUnion_FailAbandoned>우리 사람들이 장비를 설치하지 못한 채 전파소를 떠났습니다.</HD_HighContactUnion_FailAbandoned>
   <HD_HighContactUnion_FailKitLost>분석 장비를 잃었습니다.</HD_HighContactUnion_FailKitLost>
   <HD_HighContactUnion_FailHostile>{0}의 경비병들이 우리 사람들을 쫓아옵니다.</HD_HighContactUnion_FailHostile>
