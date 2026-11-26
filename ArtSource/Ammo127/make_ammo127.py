@@ -29,9 +29,12 @@ A0 = 113.2          # 탄피 입구 위 원통부 끝
 # 실물 식별 도색(미군 .50 BMG 표준): M1 소이탄 파란 팁, M8 API 알루미늄(은색) 팁, M17 예광탄 갈색 팁,
 # M20 API-T 빨간 팁+알루미늄 띠, Mk211 초록 팁+알루미늄 띠, M2 볼은 무도색, M903/M962 SLAP은 은색 텅스텐 관통자 +
 # 호박색(M903)/빨간색(M962 예광) 플라스틱 새빗. MK169·MK300은 기존 텍스처 색을 그대로 따른다.
-# SLAP 형상: 전체 지름 새빗(플라스틱)이 둥글게 좁아지다 끝에서 가는 텅스텐 관통자(Ø5.7)가 길게 드러난다.
-SLAP_CYL, SLAP_END, SLAP_PEN = 116.0, 125.0, 125.05
-SABOT_NOSE_R, PEN_R, PEN_TIP_R = 3.1, 2.85, 0.35
+# SLAP 형상(실물 사진 기준): 전체 지름 플라스틱 새빗이 입구 위로 올라와 끝에서 모따기되고, 평평한 윗면 위로
+# 텅스텐 관통자가 직선 원뿔로 드러난다. 값은 (모따기 시작 a, 윗면 a, 윗면 반경, 관통자 밑 반경) [mm].
+SLAP_M903 = (119.4, 123.8, 4.05, 3.70)
+SLAP_M962 = (115.4, 117.4, 5.00, 3.85)
+PEN_TIP_R = 0.15
+STEEL = "a9adb2"
 CU, ALU = "bb6b30", "b8bcc2"
 TYPES = {
     "M1":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("2f64b0", 13.5)]),
@@ -39,33 +42,21 @@ TYPES = {
     "M8":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[(ALU, 13.5)]),
     "M17":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("6b3d1c", 13.5)]),
     "M20":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("c41a1a", 8.0), (ALU, 5.5)]),
-    "M903":  dict(slap=True, jacket="c49a52", segs=[(ALU, OAL - SLAP_PEN)]),
-    "M962":  dict(slap=True, jacket="a31f1a", segs=[(ALU, OAL - SLAP_PEN)]),
+    "M903":  dict(slap=SLAP_M903, jacket="c88a2c", segs=[(STEEL, OAL - SLAP_M903[1] - 0.05)]),
+    "M962":  dict(slap=SLAP_M962, jacket="7c1422", segs=[(STEEL, OAL - SLAP_M962[1] - 0.05)]),
     "MK169": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("d5b211", 8.0), ("dadada", 5.5)]),
     "MK211": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), (ALU, 5.5)]),
     "MK300": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), ("bd1010", 5.5)]),
 }
 BRASS = "d5a515"
 
-def slap_profile():
+def slap_profile(par):
+    ch, top, r_top, pen_r = par
     rb = BUL_D/2
-    pts = [(CASE_L, rb), (SLAP_CYL, rb)]
-    n = 24
-    for i in range(1, n+1):               # 새빗 앞쪽: 1/4 타원으로 둥글게 좁아짐
-        t = i/n
-        pts.append((SLAP_CYL + (SLAP_END-SLAP_CYL)*t, SABOT_NOSE_R + (rb-SABOT_NOSE_R)*math.sqrt(1-t*t)))
-    pts.append((SLAP_PEN, PEN_R))        # 새빗 끝면에서 관통자로 한 단 내려감
-    L = OAL - SLAP_PEN
-    cyl = 2.0                            # 관통자 원통부 뒤 접선 오자이브 + 끝
-    pts.append((SLAP_PEN + cyl, PEN_R))
-    m = 40
-    for i in range(1, m+1):
-        t = i/m
-        pts.append((SLAP_PEN + cyl + (L-cyl)*t, PEN_TIP_R + (PEN_R-PEN_TIP_R)*(1-t**1.6)))
-    return pts
+    return [(CASE_L, rb), (ch, rb), (top, r_top), (top + 0.05, pen_r), (OAL, PEN_TIP_R)]
 
 def bullet_profile(c):
-    if c.get("slap"): return slap_profile()
+    if c.get("slap"): return slap_profile(c["slap"])
     rb = BUL_D/2
     target = (OAL - A0) - c["cap"]
     def prof(Lp, d):
@@ -163,8 +154,9 @@ def round_group(name, c):
         body.append(f'<polygon points="{poly(seg)}" fill="{tone(col, CURVED[0][1])}"/>')
         region(f"{name}_s{i}", seg, col, defs, body)
     # 입구 크림프 홈(캐넬루어): 탄두가 탄피에 물리는 자리의 어두운 띠
-    cann = cut_below(cut(prof, 103.0), 104.4)
-    region(f"{name}_can", cann, tone(c["jacket"], 0.62)[1:], defs, body)
+    if not c.get("slap"):                # SLAP 새빗은 매끈하다(사진)
+        cann = cut_below(cut(prof, 103.0), 104.4)
+        region(f"{name}_can", cann, tone(c["jacket"], 0.62)[1:], defs, body)
     return defs, body
 
 HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">'
