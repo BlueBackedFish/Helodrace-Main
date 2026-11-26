@@ -57,10 +57,13 @@ namespace Helodrace
                 && settings.pointsRange.Includes(points) && GangFaction() != null;
         }
 
-        public static List<Pawn> Generate(Faction faction, PlanetTile tile)
+        public static List<Pawn> Generate(Faction faction, PlanetTile tile) =>
+            Generate(faction, tile, HelodOutlawGangDef.Settings.countRange.RandomInRange);
+
+        /// <summary>A gang of <paramref name="count"/> (a leader and members), for sites that hold more than an ambush.</summary>
+        public static List<Pawn> Generate(Faction faction, PlanetTile tile, int count)
         {
             HelodOutlawGangDef settings = HelodOutlawGangDef.Settings;
-            int count = settings.countRange.RandomInRange;
             var gang = new List<Pawn>(count);
             for (int i = 0; i < count; i++)
             {

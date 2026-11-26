@@ -43,7 +43,7 @@ namespace Helodrace
                 case "1": return "HD_Quest_HighContactLow_KnowSomeone";
                 case "1C": return "HD_Quest_HighContactLow_OldContacts";
                 case "2": return "HD_Quest_HighContactLow_PriceOfInformation";
-                case "3": return "HD_Quest_HighContactLow_CrudeMarket";
+                case "3": return "HD_Quest_HighContactLow_FuelMarket";
                 case "4":
                 case "2C": return "HD_Quest_HighContactLow_MissingPerson";
                 case "5":
@@ -126,7 +126,7 @@ namespace Helodrace
             }
             else if (Step == "3")
             {
-                Messages.Message("HD_HighContactLow_CrudeFailed".Translate(RetryTicks.ToStringTicksToPeriod()),
+                Messages.Message("HD_HighContactLow_FuelFailed".Translate(RetryTicks.ToStringTicksToPeriod()),
                     MessageTypeDefOf.NegativeEvent, false);
                 Wait(RetryTicks);
             }
@@ -166,7 +166,7 @@ namespace Helodrace
                     Letter("HD_HighContactLow_InformationLabel", "HD_HighContactLow_InformationText".Translate(highName, company), LetterDefOf.NeutralEvent);
                     break;
                 case "3":
-                    Letter("HD_HighContactLow_CrudeDoneLabel", "HD_HighContactLow_CrudeDoneText".Translate(highName, company), LetterDefOf.NeutralEvent);
+                    Letter("HD_HighContactLow_FuelDoneLabel", "HD_HighContactLow_FuelDoneText".Translate(highName, company), LetterDefOf.NeutralEvent);
                     break;
             }
 

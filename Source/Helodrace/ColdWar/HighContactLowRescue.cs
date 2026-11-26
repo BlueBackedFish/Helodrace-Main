@@ -1,7 +1,8 @@
+using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using System.Linq;
 using RimWorld;
-using RimWorld.BaseGen;
 using RimWorld.Planet;
 using RimWorld.QuestGen;
 using Verse;
@@ -38,7 +39,7 @@ namespace Helodrace
         {
             tile = PlanetTile.Invalid;
             Map home = Find.AnyPlayerHomeMap;
-            return home != null && TileFinder.TryFindNewSiteTile(out tile, home.Tile, tileDistance.min, tileDistance.max);
+            return home != null && HighContactSiteLayout.TryFindOpenSiteTile(home.Tile, tileDistance, out tile);
         }
 
         protected override bool TestRunInt(Slate slate) =>
@@ -305,62 +306,191 @@ namespace Helodrace
         }
     }
 
-    /// <summary>The hideout: a prison cell with the contact inside, guarded by the outlaw gang (vanilla GenStep_PrisonerWillingToJoin layout).</summary>
-    public sealed class GenStep_HighContactLowHideout : GenStep_Scatterer
+    /// <summary>
+    /// The hideout: four plank buildings round a yard (a cell holding the contact, a bunkhouse, a store and a
+    /// workshop), guarded by the outlaw gang. Every building belongs to no faction, so shooting them costs no goodwill
+    /// with the Association the gang comes from. The cell door keeps the gang out (<see cref="MapComponent_HighContactLowHideout"/>).
+    /// </summary>
+    public sealed class GenStep_HighContactLowHideout : GenStep
     {
-        private const int CellSize = 8;
+        private const int HalfWidth = 14;
+        private const int HalfHeight = 11;
+        private const int YardHalf = 1;
+
+        public IntRange gangCount = new IntRange(9, 11);
+        public ThingDef wallStuff;
+        public TerrainDef floor;
 
         public override int SeedPart => 735218406;
 
-        protected override bool CanScatterAt(IntVec3 c, Map map) =>
-            base.CanScatterAt(c, map) && c.Standable(map) && !c.Roofed(map)
-            && map.reachability.CanReachMapEdge(c, TraverseParms.For(TraverseMode.PassDoors));
+        private static CellRect RectAt(IntVec3 c) => CellRect.CenteredOn(c, HalfWidth, HalfHeight);
 
-        protected override void ScatterAt(IntVec3 loc, Map map, GenStepParams parms, int count = 1)
+        public override void Generate(Map map, GenStepParams parms)
         {
             Faction gang = OutlawGangReplacement.GangFaction();
-            CellRect rect = CellRect.CenteredOn(loc, CellSize, CellSize).ClipInsideMap(map);
+            ThingDef stuff = wallStuff ?? ThingDefOf.WoodLog;
+            IntVec3 loc = HighContactSiteLayout.FindSpot(map, RectAt, 3);
+            CellRect site = RectAt(loc).ClipInsideMap(map);
+            HighContactSiteLayout.Clear(map, site.ExpandedBy(3));
+
+            // Four quadrants round a yard cross; each holds one building pushed against the yard.
+            int cx = site.CenterCell.x, cz = site.CenterCell.z;
+            CellRect[] quadrants =
+            {
+                CellRect.FromLimits(site.minX, site.minZ, cx - YardHalf - 1, cz - YardHalf - 1),
+                CellRect.FromLimits(cx + YardHalf + 1, site.minZ, site.maxX, cz - YardHalf - 1),
+                CellRect.FromLimits(site.minX, cz + YardHalf + 1, cx - YardHalf - 1, site.maxZ),
+                CellRect.FromLimits(cx + YardHalf + 1, cz + YardHalf + 1, site.maxX, site.maxZ),
+            };
+            List<HideoutRoom> rooms = new List<HideoutRoom> { HideoutRoom.Cell, HideoutRoom.Bunkhouse, HideoutRoom.Store, HideoutRoom.Workshop }
+                .InRandomOrder().ToList();
+
+            CellRect cell = CellRect.Empty;
+            List<CellRect> buildings = new List<CellRect>();
+            for (int i = 0; i < 4; i++)
+            {
+                CellRect q = quadrants[i];
+                bool east = i % 2 == 0;  // the yard lies east of the west quadrants
+                bool north = i < 2;      // and north of the south ones
+                int w = Rand.RangeInclusive(7, Math.Min(11, q.Width));
+                int h = Rand.RangeInclusive(6, Math.Min(9, q.Height));
+                int minX = east ? q.maxX - w + 1 : q.minX;
+                int minZ = north ? q.maxZ - h + 1 : q.minZ;
+                CellRect walls = new CellRect(minX, minZ, w, h);
+
+                Rot4 side = Rand.Bool ? (east ? Rot4.East : Rot4.West) : (north ? Rot4.North : Rot4.South);
+                IntVec3 door = DoorOn(walls, side);
+                HighContactSiteLayout.BuildRoom(map, walls, new[] { door }, stuff, null, null, floor ?? TerrainDefOf.WoodPlankFloor);
+                Furnish(map, walls, door, rooms[i], stuff);
+                buildings.Add(walls);
+                if (rooms[i] == HideoutRoom.Cell)
+                {
+                    cell = walls;
+                }
+            }
+
+            map.GetComponent<MapComponent_HighContactLowHideout>()?.SetCell(cell);
+            IntVec3 yard = site.CenterCell;
+            HighContactSiteLayout.Spawn(map, ThingDefOf.Campfire, yard + new IntVec3(Rand.Bool ? 2 : -2, 0, 0), Rot4.North);
+
             SitePart part = parms.sitePart;
             Pawn contact = part?.things != null && part.things.Any ? part.things.Take(part.things[0]) as Pawn : null;
-
-            ResolveParams cell = default;
-            cell.rect = rect;
-            cell.faction = gang;
-            BaseGen.globalSettings.map = map;
-            BaseGen.symbolStack.Push("prisonCell", cell);
-            BaseGen.Generate();
-
             if (contact != null)
             {
-                CellRect inside = rect.ContractedBy(1);
-                ResolveParams spawn = default;
-                spawn.rect = rect;
-                spawn.faction = gang;
-                spawn.singlePawnToSpawn = contact;
-                spawn.singlePawnSpawnCellExtraPredicate = c => inside.Contains(c);
-                spawn.postThingSpawn = t => MapGenerator.rootsToUnfog.Add(t.Position);
-                BaseGen.globalSettings.map = map;
-                BaseGen.symbolStack.Push("pawn", spawn);
-                BaseGen.Generate();
+                CellRect inside = cell.ContractedBy(1);
+                IntVec3 at = inside.Cells.Where(c => c.Standable(map)).DefaultIfEmpty(inside.CenterCell).RandomElement();
+                GenSpawn.Spawn(contact, at, map);
+                MapGenerator.rootsToUnfog.Add(at);
             }
 
             if (gang != null)
             {
-                SpawnGang(map, rect, gang);
+                SpawnGang(map, site, cell, yard, gang);
             }
 
-            MapGenerator.SetVar("RectOfInterest", rect);
-            map.fogGrid.Refog(rect.ContractedBy(1));
+            MapGenerator.SetVar("RectOfInterest", site);
+            foreach (CellRect building in buildings)
+            {
+                map.fogGrid.Refog(building.ContractedBy(1));
+            }
         }
 
-        private static void SpawnGang(Map map, CellRect rect, Faction gang)
+        private enum HideoutRoom { Cell, Bunkhouse, Store, Workshop }
+
+        /// <summary>A door on wall <paramref name="side"/>, away from the corners.</summary>
+        private static IntVec3 DoorOn(CellRect walls, Rot4 side)
+        {
+            if (side == Rot4.North || side == Rot4.South)
+            {
+                int x = Rand.RangeInclusive(walls.minX + 2, walls.maxX - 2);
+                return new IntVec3(x, 0, side == Rot4.North ? walls.maxZ : walls.minZ);
+            }
+
+            int z = Rand.RangeInclusive(walls.minZ + 2, walls.maxZ - 2);
+            return new IntVec3(side == Rot4.East ? walls.maxX : walls.minX, 0, z);
+        }
+
+        /// <summary>Furniture along the walls, kept off the cell in front of the door.</summary>
+        private static void Furnish(Map map, CellRect walls, IntVec3 door, HideoutRoom room, ThingDef stuff)
+        {
+            CellRect inside = walls.ContractedBy(1);
+            bool Free(IntVec3 c) => inside.Contains(c) && c.Standable(map) && c.GetEdifice(map) == null
+                && c.DistanceToSquared(door) > 2 && c.GetFirstPawn(map) == null;
+            List<IntVec3> rim = inside.EdgeCells.Where(Free).InRandomOrder().ToList();
+
+            HighContactSiteLayout.Spawn(map, ThingDefOf.TorchLamp, inside.Cells.Where(Free).DefaultIfEmpty(inside.CenterCell).RandomElement(), Rot4.North);
+            switch (room)
+            {
+                case HideoutRoom.Cell:
+                    // Bare: a bedroll on the floor and filth.
+                    if (rim.Count > 0)
+                    {
+                        HighContactSiteLayout.Spawn(map, ThingDefOf.Bedroll, rim[0], Rot4.North, null, ThingDefOf.Cloth);
+                    }
+
+                    ScatterFilth(map, inside, ThingDefOf.Filth_Dirt, 4);
+                    break;
+                case HideoutRoom.Bunkhouse:
+                    foreach (IntVec3 c in rim.Where(c => c.x == inside.minX || c.x == inside.maxX).Take(Rand.RangeInclusive(3, 5)))
+                    {
+                        HighContactSiteLayout.Spawn(map, ThingDefOf.Bedroll, c, Rot4.North, null, ThingDefOf.Cloth);
+                    }
+
+                    ScatterFilth(map, inside, ThingDefOf.Filth_Trash, 3);
+                    break;
+                case HideoutRoom.Store:
+                    foreach (IntVec3 c in rim.Take(Rand.RangeInclusive(3, 5)))
+                    {
+                        Thing shelf = HighContactSiteLayout.Spawn(map, ThingDefOf.ShelfSmall, c, Rot4.North, null, stuff);
+                        if (shelf != null && Rand.Chance(0.6f))
+                        {
+                            Thing goods = ThingMaker.MakeThing(Rand.Bool ? ThingDefOf.WoodLog : ThingDefOf.Steel);
+                            goods.stackCount = Rand.RangeInclusive(10, 30);
+                            GenPlace.TryPlaceThing(goods, c, map, ThingPlaceMode.Direct);
+                        }
+                    }
+
+                    break;
+                case HideoutRoom.Workshop:
+                    IntVec3 middle = inside.CenterCell;
+                    if (inside.Width >= 4 && inside.Height >= 4)
+                    {
+                        HighContactSiteLayout.Spawn(map, ThingDefOf.Table2x2c, middle, Rot4.North, null, stuff);
+                        foreach (IntVec3 c in new[] { middle + new IntVec3(-1, 0, 0), middle + new IntVec3(2, 0, 1) })
+                        {
+                            if (Free(c))
+                            {
+                                HighContactSiteLayout.Spawn(map, ThingDefOf.DiningChair, c, Rot4.East, null, stuff);
+                            }
+                        }
+                    }
+
+                    ScatterFilth(map, inside, ThingDefOf.Filth_Trash, 2);
+                    break;
+            }
+        }
+
+        private static void ScatterFilth(Map map, CellRect inside, ThingDef filth, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                IntVec3 c = inside.RandomCell;
+                if (c.Standable(map))
+                {
+                    FilthMaker.TryMakeFilth(c, map, filth);
+                }
+            }
+        }
+
+        private void SpawnGang(Map map, CellRect site, CellRect cell, IntVec3 yard, Faction gang)
         {
             List<Pawn> spawned = new List<Pawn>();
-            foreach (Pawn pawn in OutlawGangReplacement.Generate(gang, map.Tile))
+            CellRect keepOut = cell.ExpandedBy(1);
+            foreach (Pawn pawn in OutlawGangReplacement.Generate(gang, map.Tile, gangCount.RandomInRange))
             {
-                if (CellFinder.TryFindRandomCellNear(rect.CenterCell, map, 12,
-                        c => c.Standable(map) && !rect.ExpandedBy(1).Contains(c) && map.reachability.CanReach(c, rect.CenterCell,
-                            PathEndMode.OnCell, TraverseParms.For(TraverseMode.PassDoors)), out IntVec3 at))
+                if (CellFinder.TryFindRandomCellNear(yard, map, 14,
+                        c => site.Contains(c) && c.Standable(map) && !keepOut.Contains(c) && c.GetFirstPawn(map) == null
+                            && map.reachability.CanReach(c, yard, PathEndMode.OnCell, TraverseParms.For(TraverseMode.PassDoors)), out IntVec3 at))
                 {
                     GenSpawn.Spawn(pawn, at, map);
                     spawned.Add(pawn);
@@ -373,7 +503,71 @@ namespace Helodrace
 
             if (spawned.Count > 0)
             {
-                LordMaker.MakeNewLord(gang, new LordJob_DefendPoint(rect.CenterCell, 8f, 16f, false, true), map, spawned);
+                LordMaker.MakeNewLord(gang, new LordJob_DefendPoint(yard, 10f, 16f, false, true), map, spawned);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Remembers the hideout cell on its map. Only the player's people may open its door, so the gang keeps to the
+    /// yard and the other buildings instead of wandering through the cell.
+    /// </summary>
+    public sealed class MapComponent_HighContactLowHideout : MapComponent
+    {
+        // Door checks run during pathfinding, so maps with a cell are looked up directly.
+        private static readonly Dictionary<Map, MapComponent_HighContactLowHideout> active = new Dictionary<Map, MapComponent_HighContactLowHideout>();
+
+        private CellRect cell = CellRect.Empty;
+
+        public MapComponent_HighContactLowHideout(Map map) : base(map)
+        {
+        }
+
+        public static MapComponent_HighContactLowHideout On(Map map) =>
+            map != null && active.Count > 0 && active.TryGetValue(map, out MapComponent_HighContactLowHideout hideout) ? hideout : null;
+
+        public void SetCell(CellRect rect)
+        {
+            cell = rect;
+            if (cell.Area > 0)
+            {
+                active[map] = this;
+            }
+        }
+
+        public bool Keeps(Building_Door door, Pawn pawn) => pawn.Faction != Faction.OfPlayer && cell.Contains(door.Position);
+
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            if (cell.Area > 0)
+            {
+                active[map] = this;
+            }
+        }
+
+        public override void MapRemoved()
+        {
+            base.MapRemoved();
+            active.Remove(map);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref cell, "cell", CellRect.Empty);
+        }
+    }
+
+    [HarmonyPatch(typeof(Building_Door), nameof(Building_Door.PawnCanOpen))]
+    public static class Patch_HighContactLowCellDoor
+    {
+        public static void Postfix(Building_Door __instance, Pawn p, ref bool __result)
+        {
+            if (__result && p != null && MapComponent_HighContactLowHideout.On(__instance.Map) is { } hideout
+                && hideout.Keeps(__instance, p))
+            {
+                __result = false;
             }
         }
     }

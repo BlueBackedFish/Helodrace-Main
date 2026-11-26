@@ -49,32 +49,31 @@
   </QuestScriptDef>
 
   <QuestScriptDef>
-    <defName>HD_Quest_HighContactLow_CrudeMarket</defName>
+    <defName>HD_Quest_HighContactLow_FuelMarket</defName>
     <rootSelectionWeight>0</rootSelectionWeight>
     <isRootSpecial>true</isRootSpecial>
     <affectedByPoints>false</affectedByPoints>
-    <questNameRules><rulesStrings><li>questName->Crude Market</li></rulesStrings></questNameRules>
+    <questNameRules><rulesStrings><li>questName->Fuel Market</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
         <li>questDescription->[company] is the only company that trades with [highFaction_name]. Its buyer has no time for strangers, but a colony that fills an order earns a hearing.
 
-The buyer wants [crudeCount] [crudeLabel], delivered by caravan to [settlementLabel] of [lowFaction_name] within [deadlineDays] days of accepting. The trip takes about [travelTime].
+The company is short of refined fuel for its contract with the state. The buyer wants the following, delivered together by caravan to [settlementLabel] of [lowFaction_name] within [deadlineDays] days of accepting:
+[fuelList]
+
+The trip takes about [travelTime].
 
 Payment on delivery: [reward] silver.
 Deposit: [deposit] Sthaler in banknotes, taken on acceptance from a home map and returned on delivery.
 If the order is late, the deposit is lost and goodwill with [lowFaction_name] falls by [goodwillLoss].</li>
       </rulesStrings>
     </questDescriptionRules>
-    <root Class="Helodrace.QuestNode_Root_HighContactLowCrude">
-      <item>HD_CrudeOil_Low</item>
-      <countByWealth>
-        <points>
-          <li>(0, 300)</li>
-          <li>(40000, 450)</li>
-          <li>(100000, 600)</li>
-          <li>(250000, 900)</li>
-        </points>
-      </countByWealth>
+    <!-- Each line is a market value in silver; the count is rounded up (diesel 1.6 -> 469, naphtha 2 -> 375). -->
+    <root Class="Helodrace.QuestNode_Root_HighContactLowFuel">
+      <items>
+        <li><thingDef>HD_Diesel</thingDef><value>750</value></li>
+        <li><thingDef>HD_Naphtha</thingDef><value>750</value></li>
+      </items>
       <rewardFactor>1.5</rewardFactor>
       <depositFraction>0.25</depositFraction>
       <deadlineBaseDays>4</deadlineBaseDays>
@@ -123,8 +122,9 @@ If the team leaves without [contact_nameDef] or the outlaws move on, try again l
     </root>
   </QuestScriptDef>
 
-  <!-- Step 4 / 2C site: an outlaw hideout with the contact held in a cell (GenStep_HighContactLowHideout). No faction:
-       the gang is the outlaw gang of HD_OutlawGang, which fights the player on its own. -->
+  <!-- Step 4 / 2C site: an outlaw hideout of four buildings round a yard, the contact held in the cell
+       (GenStep_HighContactLowHideout). No faction, and the buildings belong to none: the gang is the outlaw gang of
+       HD_OutlawGang, which fights the player on its own, and its faction loses no goodwill when the buildings are shot. -->
   <SitePartDef>
     <defName>HD_HighContactLow_Hideout</defName>
     <label>outlaw hideout</label>
@@ -142,8 +142,9 @@ If the team leaves without [contact_nameDef] or the outlaws move on, try again l
     <linkWithSite>HD_HighContactLow_Hideout</linkWithSite>
     <order>1600</order>
     <genStep Class="Helodrace.GenStep_HighContactLowHideout">
-      <count>1</count>
-      <nearMapCenter>true</nearMapCenter>
+      <gangCount>9~11</gangCount>
+      <wallStuff>WoodLog</wallStuff>
+      <floor>WoodPlankFloor</floor>
     </genStep>
   </GenStepDef>
 
