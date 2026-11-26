@@ -70,6 +70,7 @@ We already know people who can carry a message to it.</li>
   <Helodrace.HighContactRouteDef>
     <defName>HD_HighContactRoute_Empire</defName>
     <label>through the Empire</label>
+    <shortLineLabel>through the public trade city</shortLineLabel>
     <description>The Empire keeps watch over the skies of its rivals. Its officers may know whose aircraft this was and what it came to look at.</description>
     <shortLineDescription>Our caravan knows where the state's public trade city lies. Getting there in person is a long road.</shortLineDescription>
     <routeClass>Helodrace.HighContactRoute_Empire</routeClass>

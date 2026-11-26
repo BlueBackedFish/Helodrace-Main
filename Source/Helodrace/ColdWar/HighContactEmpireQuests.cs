@@ -138,25 +138,65 @@ namespace Helodrace
         public List<ThingDefCountClass> cargo = new List<ThingDefCountClass>();
         /// <summary>Extra stock in the warehouse as a share of each delivered count, rounded up.</summary>
         public float spareFraction = 0.05f;
+        /// <summary>Where the warehouse lies on the caravan route from home to the city, as a share of the route.</summary>
+        public FloatRange pathFraction = new FloatRange(0.3f, 0.7f);
+        /// <summary>Fallback distance from home when no tile on the route will do.</summary>
         public IntRange tileDistance = new IntRange(2, 6);
 
-        private bool TryFindTile(out PlanetTile tile)
+        /// <summary>
+        /// A tile on the caravan route between home and the city, within <see cref="pathFraction"/> of the way, so the
+        /// pick-up lies on the road to the city. Open ground is preferred; failing that, a tile near home.
+        /// </summary>
+        private bool TryFindTile(Settlement city, out PlanetTile tile)
         {
             tile = PlanetTile.Invalid;
             Map home = HighContactRoute_Empire.HomeMap();
-            return home != null && TileFinder.TryFindNewSiteTile(out tile, home.Tile, tileDistance.min, tileDistance.max);
+            if (home == null)
+            {
+                return false;
+            }
+
+            PlanetTile origin = home.Tile;
+            if (city != null && city.Tile.Valid && city.Tile.Layer == origin.Layer)
+            {
+                List<PlanetTile> path = null;
+                using (WorldPath found = origin.Layer.Pather.FindPath(origin, city.Tile, null))
+                {
+                    if (found is { Found: true })
+                    {
+                        path = found.NodesReversed.ToList();
+                        path.Reverse();
+                    }
+                }
+
+                if (path != null && path.Count > 2)
+                {
+                    int from = Math.Max(1, (int)Math.Round((path.Count - 1) * pathFraction.min));
+                    int to = Math.Min(path.Count - 2, (int)Math.Round((path.Count - 1) * pathFraction.max));
+                    List<PlanetTile> usable = Enumerable.Range(from, Math.Max(0, to - from + 1)).Select(i => path[i])
+                        .Where(t => !Find.World.Impassable(t) && !Find.WorldGrid[t].WaterCovered && !Find.WorldObjects.AnyWorldObjectAt(t))
+                        .ToList();
+                    List<PlanetTile> open = usable.Where(HighContactSiteLayout.OpenTile).ToList();
+                    if ((open.Count > 0 ? open : usable).TryRandomElement(out tile))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return HighContactSiteLayout.TryFindOpenSiteTile(origin, tileDistance, out tile);
         }
 
         protected override bool TestRunInt(Slate slate) =>
             slate.Get<bool>(HighContactRoute_Empire.AllowedFlag) && sitePart != null && cargo.Count > 0
-            && HighContactRoute_Empire.Usable(slate.Get<Settlement>("city")) && TryFindTile(out _);
+            && HighContactRoute_Empire.Usable(slate.Get<Settlement>("city")) && TryFindTile(slate.Get<Settlement>("city"), out _);
 
         protected override void RunInt()
         {
             Quest quest = QuestGen.quest;
             Slate slate = QuestGen.slate;
             Settlement city = slate.Get<Settlement>("city");
-            if (!TryFindTile(out PlanetTile tile))
+            if (!TryFindTile(city, out PlanetTile tile))
             {
                 Log.Error("[Helodrace] HIGH contact Empire border control passed its test run but found no warehouse tile.");
                 return;
@@ -369,91 +409,198 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// The abandoned logistics warehouse: a roofed steel shed with a gap where the doors were and a few fallen wall
-    /// sections, the cargo stacked inside. No guards.
+    /// The abandoned logistics warehouse: a roofed steel hall on a concrete slab with a loading bay whose doors are
+    /// gone, a staff door, a small office in one corner and rows of shelving with aisles between them. The cargo sits on
+    /// the shelves and a few loose stacks wait by the bay; some shelves have fallen and a few wall sections are down.
+    /// No guards.
     /// </summary>
-    public sealed class GenStep_HighContactEmpireWarehouse : GenStep_Scatterer
+    public sealed class GenStep_HighContactEmpireWarehouse : GenStep
     {
-        private const int Width = 11;
-        private const int Height = 9;
-        private const float MissingWallChance = 0.12f;
+        private const int HalfWidth = 10;
+        private const int HalfHeight = 7;
+        private const int BayWidth = 4;
+        private const int ApronDepth = 4;
+        private const float MissingWallChance = 0.06f;
+
+        public ThingDef wallStuff;
+        public TerrainDef floor;
+        /// <summary>Share of the free shelf cells that also hold some ordinary stock (cloth, wood, steel).</summary>
+        public float fillerShare = 0.35f;
 
         public override int SeedPart => 418203557;
 
-        private static CellRect RectAt(IntVec3 c) => CellRect.CenteredOn(c, Width / 2, Height / 2);
+        private static CellRect RectAt(IntVec3 c) => CellRect.CenteredOn(c, HalfWidth, HalfHeight);
 
-        protected override bool CanScatterAt(IntVec3 c, Map map)
+        // The apron in front of the bay lies outside the hall, so the footprint includes it.
+        private static CellRect FootprintAt(IntVec3 c)
         {
-            if (!base.CanScatterAt(c, map))
-            {
-                return false;
-            }
-
-            CellRect rect = RectAt(c);
-            if (!rect.FullyContainedWithin(new CellRect(0, 0, map.Size.x, map.Size.z).ContractedBy(3)))
-            {
-                return false;
-            }
-
-            foreach (IntVec3 cell in rect)
-            {
-                TerrainDef terrain = cell.GetTerrain(map);
-                if (terrain.IsWater || terrain.passability == Traversability.Impassable || cell.GetRoof(map) is { isThickRoof: true })
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            CellRect hall = RectAt(c);
+            return CellRect.FromLimits(hall.minX, hall.minZ - ApronDepth, hall.maxX, hall.maxZ);
         }
 
-        protected override void ScatterAt(IntVec3 loc, Map map, GenStepParams parms, int count = 1)
+        public override void Generate(Map map, GenStepParams parms)
         {
-            CellRect rect = RectAt(loc);
-            foreach (IntVec3 cell in rect)
+            ThingDef stuff = wallStuff ?? ThingDefOf.Steel;
+            TerrainDef slab = floor ?? TerrainDefOf.Concrete;
+            IntVec3 loc = HighContactSiteLayout.FindSpot(map, FootprintAt, 3);
+            CellRect hall = RectAt(loc).ClipInsideMap(map);
+            HighContactSiteLayout.Clear(map, FootprintAt(loc).ExpandedBy(3));
+
+            CellRect inside = hall.ContractedBy(1);
+            CellRect apron = CellRect.FromLimits(hall.CenterCell.x - BayWidth / 2 - 1, hall.minZ - ApronDepth,
+                hall.CenterCell.x + BayWidth / 2, hall.minZ - 1).ClipInsideMap(map);
+            foreach (IntVec3 cell in hall.Cells.Concat(apron.Cells))
             {
-                foreach (Thing thing in cell.GetThingList(map).ToList())
-                {
-                    if (thing is not Pawn && thing.def.destroyable)
-                    {
-                        thing.Destroy();
-                    }
-                }
+                map.terrainGrid.SetTerrain(cell, slab);
             }
 
-            // The entrance: two cells in the middle of the south wall, where the doors were.
-            IntVec3 gateA = new IntVec3(rect.CenterCell.x, 0, rect.minZ);
-            IntVec3 gateB = gateA + IntVec3.East;
-            foreach (IntVec3 cell in rect.EdgeCells)
+            // Loading bay in the middle of the south wall, staff door on the east or west wall.
+            HashSet<IntVec3> bay = new HashSet<IntVec3>(Enumerable.Range(0, BayWidth)
+                .Select(i => new IntVec3(hall.CenterCell.x - BayWidth / 2 + i, 0, hall.minZ)));
+            Rot4 staffSide = Rand.Bool ? Rot4.East : Rot4.West;
+            IntVec3 staffDoor = new IntVec3(staffSide == Rot4.East ? hall.maxX : hall.minX, 0, hall.minZ + 3);
+            foreach (IntVec3 cell in hall.EdgeCells)
             {
-                if (cell == gateA || cell == gateB || Rand.Chance(MissingWallChance))
+                if (bay.Contains(cell))
                 {
                     continue;
                 }
 
-                GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.Steel), cell, map);
+                if (cell == staffDoor)
+                {
+                    HighContactSiteLayout.Spawn(map, ThingDefOf.Door, cell, Rot4.North, null, stuff);
+                    continue;
+                }
+
+                bool corner = (cell.x == hall.minX || cell.x == hall.maxX) && (cell.z == hall.minZ || cell.z == hall.maxZ);
+                if (!corner && Rand.Chance(MissingWallChance))
+                {
+                    FilthMaker.TryMakeFilth(cell, map, ThingDefOf.Filth_RubbleBuilding);
+                    continue;
+                }
+
+                HighContactSiteLayout.Spawn(map, ThingDefOf.Wall, cell, Rot4.North, null, stuff);
             }
 
-            CellRect inside = rect.ContractedBy(1);
             foreach (IntVec3 cell in inside)
             {
                 map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
             }
 
-            SitePart part = parms.sitePart;
+            // Office in a north corner, opposite the staff door side.
+            bool officeWest = staffSide == Rot4.East;
+            CellRect office = officeWest
+                ? new CellRect(hall.minX, hall.maxZ - 4, 6, 5)
+                : new CellRect(hall.maxX - 5, hall.maxZ - 4, 6, 5);
+            IntVec3 officeDoor = new IntVec3(officeWest ? office.maxX : office.minX, 0, office.minZ + 2);
+            foreach (IntVec3 cell in office.EdgeCells.Where(c => inside.Contains(c)))
+            {
+                HighContactSiteLayout.Spawn(map, cell == officeDoor ? ThingDefOf.Door : ThingDefOf.Wall, cell, Rot4.North, null, stuff);
+            }
+
+            CellRect officeInside = office.ContractedBy(1);
+            HighContactSiteLayout.Spawn(map, ThingDefOf.Table1x2c, officeInside.CenterCell, Rot4.North, null, stuff);
+            HighContactSiteLayout.Spawn(map, ThingDefOf.DiningChair, officeInside.CenterCell + (officeWest ? IntVec3.West : IntVec3.East),
+                officeWest ? Rot4.East : Rot4.West, null, stuff);
+            HighContactSiteLayout.Spawn(map, ThingDefOf.ShelfSmall, new IntVec3(officeWest ? officeInside.minX : officeInside.maxX, 0, officeInside.maxZ),
+                Rot4.South, null, stuff);
+            FilthMaker.TryMakeFilth(officeInside.RandomCell, map, ThingDefOf.Filth_ScatteredDocuments);
+
+            List<IntVec3> shelfCells = BuildShelving(map, inside, office.ExpandedBy(1), stuff);
+            PlaceCargo(map, parms.sitePart, shelfCells, inside, bay);
+
+            // Dust and debris of a hall left standing for years.
+            for (int i = 0; i < 12; i++)
+            {
+                IntVec3 c = inside.RandomCell;
+                if (c.Standable(map))
+                {
+                    FilthMaker.TryMakeFilth(c, map, Rand.Chance(0.7f) ? ThingDefOf.Filth_Dirt : ThingDefOf.Filth_RubbleBuilding);
+                }
+            }
+
+            MapGenerator.SetVar("RectOfInterest", hall);
+        }
+
+        /// <summary>
+        /// East-west shelf rows two cells apart, broken by a central aisle and kept clear of the office, the bay
+        /// approach and the staff door. A few shelves have collapsed. Returns the shelf cells that still stand.
+        /// </summary>
+        private static List<IntVec3> BuildShelving(Map map, CellRect inside, CellRect office, ThingDef stuff)
+        {
+            List<IntVec3> cells = new List<IntVec3>();
+            int aisle = inside.CenterCell.x;
+            for (int z = inside.minZ + 3; z <= inside.maxZ - 1; z += 3)
+            {
+                for (int x = inside.minX + 1; x + 1 <= inside.maxX - 1; x += 2)
+                {
+                    IntVec3 a = new IntVec3(x, 0, z), b = new IntVec3(x + 1, 0, z);
+                    if (Math.Abs(a.x - aisle) <= 1 || Math.Abs(b.x - aisle) <= 1 || office.Contains(a) || office.Contains(b))
+                    {
+                        continue;
+                    }
+
+                    if (Rand.Chance(0.1f))
+                    {
+                        // A fallen shelf: scrap and rubble where it stood.
+                        GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.ChunkSlagSteel), a, map);
+                        FilthMaker.TryMakeFilth(b, map, ThingDefOf.Filth_RubbleBuilding);
+                        continue;
+                    }
+
+                    Thing shelf = HighContactSiteLayout.Spawn(map, ThingDefOf.Shelf, a, Rot4.North, null, stuff);
+                    if (shelf != null)
+                    {
+                        shelf.HitPoints = Math.Max(1, (int)(shelf.MaxHitPoints * Rand.Range(0.45f, 0.95f)));
+                        cells.AddRange(shelf.OccupiedRect().Cells);
+                    }
+                }
+            }
+
+            return cells;
+        }
+
+        /// <summary>
+        /// The cargo goes onto the shelves, a few stacks of it on the floor by the bay as if left mid-unloading; the
+        /// rest of the shelves get some ordinary stock.
+        /// </summary>
+        private void PlaceCargo(Map map, SitePart part, List<IntVec3> shelfCells, CellRect inside, HashSet<IntVec3> bay)
+        {
+            List<IntVec3> shelves = shelfCells.InRandomOrder().ToList();
+            int next = 0;
+            List<IntVec3> bayFloor = inside.Cells.Where(c => c.z <= inside.minZ + 1 && bay.Any(b => Math.Abs(b.x - c.x) <= 2)
+                && c.Standable(map)).InRandomOrder().ToList();
+            int floorStacks = 0;
+
             if (part?.things != null)
             {
-                List<IntVec3> spots = inside.Cells.InRandomOrder().ToList();
-                int next = 0;
                 while (part.things.Any)
                 {
                     Thing stack = part.things.Take(part.things[0]);
-                    IntVec3 spot = next < spots.Count ? spots[next++] : inside.CenterCell;
+                    IntVec3 spot;
+                    if (floorStacks < 3 && bayFloor.Count > floorStacks && Rand.Chance(0.3f))
+                    {
+                        spot = bayFloor[floorStacks++];
+                    }
+                    else
+                    {
+                        spot = next < shelves.Count ? shelves[next++] : inside.CenterCell;
+                    }
+
                     GenPlace.TryPlaceThing(stack, spot, map, ThingPlaceMode.Near);
                 }
             }
 
-            MapGenerator.SetVar("RectOfInterest", rect);
+            ThingDef[] filler = { ThingDefOf.Cloth, ThingDefOf.WoodLog, ThingDefOf.Steel };
+            for (; next < shelves.Count; next++)
+            {
+                if (Rand.Chance(fillerShare))
+                {
+                    Thing stock = ThingMaker.MakeThing(filler.RandomElement());
+                    stock.stackCount = Rand.RangeInclusive(5, 20);
+                    GenPlace.TryPlaceThing(stock, shelves[next], map, ThingPlaceMode.Direct);
+                }
+            }
         }
     }
 }

@@ -65,6 +65,12 @@ namespace Helodrace
         /// <summary>Replaces <see cref="Def.description"/> on a short line, whose route starts further along.</summary>
         [MustTranslate] public string shortLineDescription;
 
+        /// <summary>Replaces <see cref="Def.label"/> on a short line, where the route does not go through its usual go-between.</summary>
+        [MustTranslate] public string shortLineLabel;
+
+        public string LabelCapFor(HighContactLine line) =>
+            HighContactLineUtility.IsShortLine(line) && !shortLineLabel.NullOrEmpty() ? shortLineLabel.CapitalizeFirst() : (string)LabelCap;
+
         public string DescriptionFor(HighContactLine line) =>
             HighContactLineUtility.IsShortLine(line) && !shortLineDescription.NullOrEmpty() ? shortLineDescription : description;
 
@@ -200,7 +206,7 @@ namespace Helodrace
             OnOpened();
             if (sendLetter)
             {
-                Find.LetterStack.ReceiveLetter("HD_HighContact_RouteOpenedLabel".Translate(def.LabelCap),
+                Find.LetterStack.ReceiveLetter("HD_HighContact_RouteOpenedLabel".Translate(def.LabelCapFor(Line)),
                     "HD_HighContact_RouteOpenedText".Translate(def.DescriptionFor(Line), StepLabel), LetterDefOf.PositiveEvent,
                     null, GameComponent_HighContact.HighFaction, Contact?.LineQuest);
             }
@@ -229,13 +235,13 @@ namespace Helodrace
             switch (state)
             {
                 case HighContactRouteState.Locked:
-                    return "HD_HighContact_RouteLocked".Translate(def.LabelCap, CommonEntryText()).Resolve();
+                    return "HD_HighContact_RouteLocked".Translate(def.LabelCapFor(Line), CommonEntryText()).Resolve();
                 case HighContactRouteState.Active:
-                    return "HD_HighContact_RouteActive".Translate(def.LabelCap, StepLabel).Resolve();
+                    return "HD_HighContact_RouteActive".Translate(def.LabelCapFor(Line), StepLabel).Resolve();
                 case HighContactRouteState.Completed:
-                    return "HD_HighContact_RouteCompleted".Translate(def.LabelCap).Resolve();
+                    return "HD_HighContact_RouteCompleted".Translate(def.LabelCapFor(Line)).Resolve();
                 default:
-                    return "HD_HighContact_RouteSealed".Translate(def.LabelCap).Resolve();
+                    return "HD_HighContact_RouteSealed".Translate(def.LabelCapFor(Line)).Resolve();
             }
         }
 

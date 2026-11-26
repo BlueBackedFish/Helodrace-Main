@@ -29,7 +29,7 @@
     <li>questName->입국 심사</li>
   </HD_Quest_HighContactEmpire_BorderControl.questNameRules.rulesStrings>
   <HD_Quest_HighContactEmpire_BorderControl.questDescriptionRules.rulesStrings>
-    <li>questDescription->[cityLabel] 출입국 사무소는 낯선 이의 말을 그대로 믿지 않습니다. 정착지의 신원을 보증하기 전에, 변경에서 행방이 끊긴 화물을 찾아오라고 합니다. 직원들이 철수하면서 우리 정착지 근처에 버려 두고 간 [highFaction_name] 물류창고의 화물입니다.
+    <li>questDescription->[cityLabel] 출입국 사무소는 낯선 이의 말을 그대로 믿지 않습니다. 정착지의 신원을 보증하기 전에, 변경에서 행방이 끊긴 화물을 찾아오라고 합니다. 직원들이 철수하면서 우리 정착지와 그 도시 사이의 길목에 버려 두고 간 [highFaction_name] 물류창고의 화물입니다.
 
 창고에서 화물을 회수해 캐러밴으로 [cityLabel]까지 가져가십시오:
 [cargoList]

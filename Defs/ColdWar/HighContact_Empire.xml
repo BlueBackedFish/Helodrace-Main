@@ -63,7 +63,7 @@ Send a caravan to [cityLabel]. The journey takes about [travelTime]. The city wi
     <questNameRules><rulesStrings><li>questName->Border Control</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->The border office of [cityLabel] does not take a stranger's word. Before it will vouch for the colony, it wants a consignment that went missing on the frontier: the cargo of a logistics warehouse of [highFaction_name], abandoned near our colony when its staff withdrew.
+        <li>questDescription->The border office of [cityLabel] does not take a stranger's word. Before it will vouch for the colony, it wants a consignment that went missing on the frontier: the cargo of a logistics warehouse of [highFaction_name], abandoned on the road between our colony and the city when its staff withdrew.
 
 Recover the cargo from the warehouse and bring it to [cityLabel] by caravan:
 [cargoList]
@@ -74,16 +74,17 @@ The warehouse holds a little more than that. Whatever is left over is ours to ke
     <root Class="Helodrace.QuestNode_Root_HighContactEmpireBorder">
       <sitePart>HD_HighContactEmpire_Warehouse</sitePart>
       <cargo>
-        <HD_SandwichPanel>30</HD_SandwichPanel>
+        <HD_ElectronicComponent>175</HD_ElectronicComponent>
         <HD_AluminiumAlloy>113</HD_AluminiumAlloy>
-        <HD_ElectronicComponent>25</HD_ElectronicComponent>
       </cargo>
       <spareFraction>0.05</spareFraction>
+      <pathFraction>0.3~0.7</pathFraction>
       <tileDistance>2~6</tileDistance>
     </root>
   </QuestScriptDef>
 
-  <!-- Step 4 site: an abandoned, unguarded warehouse with the cargo stacked inside (GenStep_HighContactEmpireWarehouse). -->
+  <!-- Step 4 site: an abandoned, unguarded logistics warehouse on the caravan route to the city, the cargo on its shelves
+       (GenStep_HighContactEmpireWarehouse). -->
   <SitePartDef>
     <defName>HD_HighContactEmpire_Warehouse</defName>
     <label>abandoned logistics warehouse</label>
@@ -99,8 +100,9 @@ The warehouse holds a little more than that. Whatever is left over is ours to ke
     <linkWithSite>HD_HighContactEmpire_Warehouse</linkWithSite>
     <order>1600</order>
     <genStep Class="Helodrace.GenStep_HighContactEmpireWarehouse">
-      <count>1</count>
-      <nearMapCenter>true</nearMapCenter>
+      <wallStuff>Steel</wallStuff>
+      <floor>Concrete</floor>
+      <fillerShare>0.35</fillerShare>
     </genStep>
   </GenStepDef>
 </Defs>
