@@ -57,7 +57,193 @@ public sealed class Checks : GameComponent
         ResearchAndBuilds();
         Delivery(home);
         ColdWarLine();
+        Sites(high, home);
         Settlement(high, home);
+    }
+
+    // ---- Route sites (2026-11-27 revision) ----------------------------------------------------------------------
+
+    void Sites(Faction high, Map home)
+    {
+        Hideout(home);
+        Warehouse(home);
+        // The station on open ground and, when the world has one nearby, on a hilly or mountainous tile.
+        Station(high, home, false);
+        Station(high, home, true);
+    }
+
+    static bool TryTile(Map home, bool rough, out PlanetTile tile)
+    {
+        Predicate<PlanetTile> wanted = rough
+            ? t => Find.WorldGrid[t].hilliness == Hilliness.Mountainous || Find.WorldGrid[t].hilliness == Hilliness.LargeHills
+            : t => HighContactSiteLayout.OpenTile(t);
+        return TileFinder.TryFindNewSiteTile(out tile, home.Tile, 2, 30, validator: wanted);
+    }
+
+    Map SiteMap(string partName, Faction faction, PlanetTile tile, Action<SitePart> fill = null)
+    {
+        Site site = SiteMaker.MakeSite(DefDatabase<SitePartDef>.GetNamed(partName), tile, faction);
+        fill?.Invoke(site.parts[0]);
+        Find.WorldObjects.Add(site);
+        return GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile, new IntVec3(200, 1, 200), null);
+    }
+
+    /// <summary>Writes the cells round <paramref name="center"/> to the evidence folder as text, north up.</summary>
+    void Dump(Map map, IntVec3 center, int radius, string name)
+    {
+        var lines = new List<string>();
+        for (int z = center.z + radius; z >= center.z - radius; z--)
+        {
+            var row = new System.Text.StringBuilder();
+            for (int x = center.x - radius; x <= center.x + radius; x++)
+            {
+                IntVec3 c = new IntVec3(x, 0, z);
+                if (!c.InBounds(map)) { row.Append(' '); continue; }
+                Pawn pawn = c.GetFirstPawn(map);
+                Building edifice = c.GetEdifice(map);
+                char ch = pawn != null ? (pawn.Faction == Faction.OfPlayer ? 'P' : pawn.IsPrisoner ? 'C' : 'o')
+                    : edifice is Building_Door ? '+'
+                    : edifice?.def == ThingDefOf.Wall ? (edifice.Stuff == ThingDefOf.Steel ? 'W' : '#')
+                    : edifice?.def.building?.isNaturalRock == true ? 'r'
+                    : edifice != null ? 'b'
+                    : c.GetThingList(map).Any(t => t.def.category == ThingCategory.Item) ? 'i'
+                    : c.GetTerrain(map).IsWater ? '~'
+                    : c.Roofed(map) ? ',' : '.';
+                row.Append(ch);
+            }
+            lines.Add(row.ToString());
+        }
+        File.WriteAllLines(Path.Combine(output, name + ".txt"), lines);
+    }
+
+    static int NaturalRockOrDeepRoof(Map map, CellRect rect) =>
+        rect.ClipInsideMap(map).Cells.Count(c => c.GetEdifice(map) is { def.building.isNaturalRock: true } || c.GetRoof(map) is { isThickRoof: true });
+
+    void Hideout(Map home)
+    {
+        Faction gang = OutlawGangReplacement.GangFaction();
+        Faction high = GameComponent_HighContact.HighFaction;
+        PlanetTile tile = PlanetTile.Invalid;
+        if (!Check(gang != null && TryTile(home, false, out tile), "LOW hideout: gang faction and a site tile")) return;
+        Pawn contact = PawnGenerator.GeneratePawn(new PawnGenerationRequest(high.def.basicMemberKind ?? PawnKindDefOf.Villager, high,
+            PawnGenerationContext.NonPlayer, tile, forceGenerateNewPawn: true));
+        contact.guest.SetGuestStatus(gang, GuestStatus.Prisoner);
+        Map map = SiteMap("HD_HighContactLow_Hideout", null, tile, part =>
+        {
+            part.things = new ThingOwner<Pawn>(part, true, LookMode.Deep);
+            part.things.TryAdd(contact);
+        });
+        var outlaws = map.mapPawns.SpawnedPawnsInFaction(gang).Where(p => p != contact).ToList();
+        Dump(map, contact.Spawned ? contact.Position : map.Center, 30, "hideout");
+        // Plank buildings only: the map's ancient ruins have walls and doors of their own.
+        var walls = map.listerThings.ThingsOfDef(ThingDefOf.Wall).Where(w => w.Stuff == ThingDefOf.WoodLog).ToList();
+        var doors = map.listerThings.AllThings.OfType<Building_Door>().Where(d => d.Stuff == ThingDefOf.WoodLog).ToList();
+        Write("  hideout: outlaws " + outlaws.Count + ", walls " + walls.Count + ", doors " + doors.Count
+            + ", faction-owned buildings " + map.listerBuildings.allBuildingsNonColonist.Count(b => b.Faction != null));
+        Check(outlaws.Count >= 9 && outlaws.Count <= 11, "The hideout holds 9~11 outlaws (" + outlaws.Count + ")");
+        Check(doors.Count == 4, "Four buildings, one door each (" + doors.Count + ")");
+        Check(map.listerBuildings.allBuildingsNonColonist.All(b => b.Faction == null), "No hideout building belongs to a faction");
+        Check(contact.Spawned && contact.GetRoom()?.PsychologicallyOutdoors == false, "The contact is inside a building");
+        Building_Door cellDoor = doors.FirstOrDefault(d => contact.Spawned
+            && GenAdj.CellsAdjacentCardinal(d).Any(c => c.InBounds(map) && c.GetRoom(map) == contact.GetRoom()));
+        if (Check(cellDoor != null && outlaws.Count > 0, "The cell door is found"))
+        {
+            Pawn colonist = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            GenSpawn.Spawn(colonist, CellFinder.RandomClosewalkCellNear(cellDoor.Position, map, 6), map);
+            Check(!cellDoor.PawnCanOpen(outlaws[0]), "An outlaw cannot open the cell door");
+            Check(cellDoor.PawnCanOpen(colonist), "A colonist can open the cell door");
+            Check(doors.Where(d => d != cellDoor).All(d => d.PawnCanOpen(outlaws[0])), "Outlaws open the other doors");
+            int before = gang.PlayerGoodwill;
+            foreach (Thing wall in walls.Take(3).ToList())
+                wall.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 15f, instigator: colonist));
+            cellDoor.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 15f, instigator: colonist));
+            Check(gang.PlayerGoodwill == before, "Shooting hideout buildings costs no Association goodwill (" + before + " -> " + gang.PlayerGoodwill + ")");
+            colonist.Destroy();
+        }
+
+        Current.Game.DeinitAndRemoveMap(map, false);
+    }
+
+    void Warehouse(Map home)
+    {
+        if (!Check(TryTile(home, false, out PlanetTile tile), "Empire warehouse: a site tile")) return;
+        var cargo = new List<ThingDefCountClass>
+        {
+            new ThingDefCountClass(DefDatabase<ThingDef>.GetNamed("HD_ElectronicComponent"), 184),
+            new ThingDefCountClass(DefDatabase<ThingDef>.GetNamed("HD_AluminiumAlloy"), 119),
+        };
+        Map map = SiteMap("HD_HighContactEmpire_Warehouse", null, tile, part =>
+        {
+            part.things = new ThingOwner<Thing>(part, false);
+            foreach (ThingDefCountClass entry in cargo)
+            {
+                int left = entry.count;
+                while (left > 0)
+                {
+                    Thing stack = ThingMaker.MakeThing(entry.thingDef);
+                    stack.stackCount = Math.Min(left, entry.thingDef.stackLimit);
+                    left -= stack.stackCount;
+                    part.things.TryAdd(stack, false);
+                }
+            }
+        });
+        int shelves = map.listerThings.ThingsOfDef(ThingDefOf.Shelf).Count;
+        Thing anyCargo = map.listerThings.ThingsOfDef(cargo[0].thingDef).FirstOrDefault();
+        Dump(map, anyCargo?.Position ?? map.Center, 25, "warehouse");
+        // The hall's walls round the shelving; steel ruins nearby are left out.
+        var shelfList = map.listerThings.ThingsOfDef(ThingDefOf.Shelf);
+        IntVec3 middle = shelfList.Count == 0 ? IntVec3.Invalid
+            : new IntVec3((shelfList.Min(t => t.Position.x) + shelfList.Max(t => t.Position.x)) / 2, 0, (shelfList.Min(t => t.Position.z) + shelfList.Max(t => t.Position.z)) / 2);
+        var steelWalls = !middle.IsValid ? new List<Thing>() : map.listerThings.ThingsOfDef(ThingDefOf.Wall)
+            .Where(w => w.Stuff == ThingDefOf.Steel && Math.Abs(w.Position.x - middle.x) <= 11 && Math.Abs(w.Position.z - middle.z) <= 9).ToList();
+        CellRect hall = steelWalls.Count == 0 ? CellRect.Empty : CellRect.FromLimits(steelWalls.Min(w => w.Position.x), steelWalls.Min(w => w.Position.z),
+            steelWalls.Max(w => w.Position.x), steelWalls.Max(w => w.Position.z));
+        Write("  warehouse " + hall + ": shelves " + shelves + ", rock/deep roof cells " + NaturalRockOrDeepRoof(map, hall));
+        Check(hall.Width == 21 && hall.Height == 15, "The warehouse is 21x15 (" + hall.Width + "x" + hall.Height + ")");
+        Check(shelves >= 10, "The warehouse has shelf rows (" + shelves + ")");
+        foreach (ThingDefCountClass entry in cargo)
+        {
+            int have = map.listerThings.ThingsOfDef(entry.thingDef).Sum(t => t.stackCount);
+            Check(have >= entry.count, "The warehouse holds the " + entry.thingDef.defName + " (" + have + "/" + entry.count + ")");
+        }
+
+        Check(NaturalRockOrDeepRoof(map, hall.ExpandedBy(3)) == 0, "No rock or mountain roof in or round the warehouse");
+        Current.Game.DeinitAndRemoveMap(map, false);
+    }
+
+    void Station(Faction high, Map home, bool rough)
+    {
+        if (!TryTile(home, rough, out PlanetTile tile))
+        {
+            Write("  (no " + (rough ? "hilly" : "open") + " tile near home for the station check)");
+            return;
+        }
+
+        Map map = SiteMap("HD_HighContactUnion_Station", high, tile);
+        CellRect station = map.GetComponent<MapComponent_HighContactUnionStation>()?.Station ?? CellRect.Empty;
+        int computers = map.listerThings.AllThings.Count(t => t is Building_CrowsComputer);
+        int turrets = map.listerThings.AllThings.Count(t => t is Building_Crows);
+        int generators = map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("ChemfuelPoweredGenerator")).Count;
+        int consoles = map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("HD_HighContactUnion_SignalConsole")).Count;
+        int sandbags = map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("Sandbags")).Count;
+        int doors = map.listerThings.AllThings.Count(t => t is Building_Door);
+        int rock = NaturalRockOrDeepRoof(map, station.ExpandedBy(4));
+        bool edge = station.Area > 0 && station.ExpandedBy(1).EdgeCells.Any(c => c.InBounds(map) && c.Standable(map)
+            && map.reachability.CanReachMapEdge(c, TraverseParms.For(TraverseMode.PassDoors)));
+        string label = rough ? "Station (" + Find.WorldGrid[tile].hilliness + ")" : "Station (open)";
+        Write("  " + label + " " + station + ": computers " + computers + ", CROWS " + turrets + ", generators " + generators
+            + ", consoles " + consoles + ", sandbags " + sandbags + ", doors " + doors + ", rock/deep roof " + rock
+            + ", guards " + map.mapPawns.SpawnedPawnsInFaction(high).Count);
+        Check(station.Width >= 31 && station.Width <= 37 && station.Height >= 25 && station.Height <= 31, label + ": wall size in range");
+        Check(computers == 4 && turrets == 4, label + ": four CROWS II with four computers (" + turrets + ", " + computers + ")");
+        Check(generators == 2 && consoles == 1, label + ": two generators and the signal console (" + generators + ", " + consoles + ")");
+        Check(sandbags >= 8, label + ": at least two sandbag posts (" + sandbags + " sandbags)");
+        Check(rock == 0, label + ": no rock or mountain roof in or round the station (" + rock + ")");
+        Check(edge, label + ": the station reaches the map edge");
+        var powered = map.listerThings.AllThings.Where(t => t is Building_CrowsComputer || t is Building_Crows).ToList();
+        Check(powered.All(t => t.TryGetComp<CompPowerTrader>() is not { } p || p.PowerNet != null),
+            label + ": computers and CROWS II are on the power net");
+        Current.Game.DeinitAndRemoveMap(map, false);
     }
 
     // ---- Defs and translation ----------------------------------------------------------------------------------

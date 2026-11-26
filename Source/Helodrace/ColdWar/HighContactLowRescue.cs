@@ -323,7 +323,8 @@ namespace Helodrace
 
         public override int SeedPart => 735218406;
 
-        private static CellRect RectAt(IntVec3 c) => CellRect.CenteredOn(c, HalfWidth, HalfHeight);
+        // Explicit bounds: in 1.7 CellRect.CenteredOn(center, x, z) takes the full width and height.
+        private static CellRect RectAt(IntVec3 c) => new CellRect(c.x - HalfWidth, c.z - HalfHeight, HalfWidth * 2 + 1, HalfHeight * 2 + 1);
 
         public override void Generate(Map map, GenStepParams parms)
         {
@@ -418,14 +419,14 @@ namespace Helodrace
                 && c.DistanceToSquared(door) > 2 && c.GetFirstPawn(map) == null;
             List<IntVec3> rim = inside.EdgeCells.Where(Free).InRandomOrder().ToList();
 
-            HighContactSiteLayout.Spawn(map, ThingDefOf.TorchLamp, inside.Cells.Where(Free).DefaultIfEmpty(inside.CenterCell).RandomElement(), Rot4.North);
+            HighContactSiteLayout.Fit(map, ThingDefOf.TorchLamp, inside.Cells.Where(Free).DefaultIfEmpty(inside.CenterCell).RandomElement(), Rot4.North, inside);
             switch (room)
             {
                 case HideoutRoom.Cell:
                     // Bare: a bedroll on the floor and filth.
                     if (rim.Count > 0)
                     {
-                        HighContactSiteLayout.Spawn(map, ThingDefOf.Bedroll, rim[0], Rot4.North, null, ThingDefOf.Cloth);
+                        HighContactSiteLayout.Fit(map, ThingDefOf.Bedroll, rim[0], Rot4.North, inside, null, ThingDefOf.Cloth, 1.5f);
                     }
 
                     ScatterFilth(map, inside, ThingDefOf.Filth_Dirt, 4);
@@ -433,7 +434,7 @@ namespace Helodrace
                 case HideoutRoom.Bunkhouse:
                     foreach (IntVec3 c in rim.Where(c => c.x == inside.minX || c.x == inside.maxX).Take(Rand.RangeInclusive(3, 5)))
                     {
-                        HighContactSiteLayout.Spawn(map, ThingDefOf.Bedroll, c, Rot4.North, null, ThingDefOf.Cloth);
+                        HighContactSiteLayout.Fit(map, ThingDefOf.Bedroll, c, Rot4.North, inside, null, ThingDefOf.Cloth, 1.5f);
                     }
 
                     ScatterFilth(map, inside, ThingDefOf.Filth_Trash, 3);
@@ -441,7 +442,7 @@ namespace Helodrace
                 case HideoutRoom.Store:
                     foreach (IntVec3 c in rim.Take(Rand.RangeInclusive(3, 5)))
                     {
-                        Thing shelf = HighContactSiteLayout.Spawn(map, ThingDefOf.ShelfSmall, c, Rot4.North, null, stuff);
+                        Thing shelf = HighContactSiteLayout.Fit(map, ThingDefOf.ShelfSmall, c, Rot4.North, inside, null, stuff, 0f);
                         if (shelf != null && Rand.Chance(0.6f))
                         {
                             Thing goods = ThingMaker.MakeThing(Rand.Bool ? ThingDefOf.WoodLog : ThingDefOf.Steel);
@@ -455,12 +456,12 @@ namespace Helodrace
                     IntVec3 middle = inside.CenterCell;
                     if (inside.Width >= 4 && inside.Height >= 4)
                     {
-                        HighContactSiteLayout.Spawn(map, ThingDefOf.Table2x2c, middle, Rot4.North, null, stuff);
+                        HighContactSiteLayout.Fit(map, ThingDefOf.Table2x2c, middle, Rot4.North, inside, null, stuff, 1.5f);
                         foreach (IntVec3 c in new[] { middle + new IntVec3(-1, 0, 0), middle + new IntVec3(2, 0, 1) })
                         {
                             if (Free(c))
                             {
-                                HighContactSiteLayout.Spawn(map, ThingDefOf.DiningChair, c, Rot4.East, null, stuff);
+                                HighContactSiteLayout.Fit(map, ThingDefOf.DiningChair, c, Rot4.East, inside, null, stuff, 0f);
                             }
                         }
                     }

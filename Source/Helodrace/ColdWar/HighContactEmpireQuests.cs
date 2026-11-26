@@ -429,7 +429,8 @@ namespace Helodrace
 
         public override int SeedPart => 418203557;
 
-        private static CellRect RectAt(IntVec3 c) => CellRect.CenteredOn(c, HalfWidth, HalfHeight);
+        // Explicit bounds: in 1.7 CellRect.CenteredOn(center, x, z) takes the full width and height.
+        private static CellRect RectAt(IntVec3 c) => new CellRect(c.x - HalfWidth, c.z - HalfHeight, HalfWidth * 2 + 1, HalfHeight * 2 + 1);
 
         // The apron in front of the bay lies outside the hall, so the footprint includes it.
         private static CellRect FootprintAt(IntVec3 c)
@@ -499,11 +500,11 @@ namespace Helodrace
             }
 
             CellRect officeInside = office.ContractedBy(1);
-            HighContactSiteLayout.Spawn(map, ThingDefOf.Table1x2c, officeInside.CenterCell, Rot4.North, null, stuff);
-            HighContactSiteLayout.Spawn(map, ThingDefOf.DiningChair, officeInside.CenterCell + (officeWest ? IntVec3.West : IntVec3.East),
-                officeWest ? Rot4.East : Rot4.West, null, stuff);
-            HighContactSiteLayout.Spawn(map, ThingDefOf.ShelfSmall, new IntVec3(officeWest ? officeInside.minX : officeInside.maxX, 0, officeInside.maxZ),
-                Rot4.South, null, stuff);
+            HighContactSiteLayout.Fit(map, ThingDefOf.Table1x2c, officeInside.CenterCell, Rot4.North, officeInside, null, stuff, 1.5f);
+            HighContactSiteLayout.Fit(map, ThingDefOf.DiningChair, officeInside.CenterCell + (officeWest ? IntVec3.West : IntVec3.East),
+                officeWest ? Rot4.East : Rot4.West, officeInside, null, stuff, 1.5f);
+            HighContactSiteLayout.Fit(map, ThingDefOf.ShelfSmall, new IntVec3(officeWest ? officeInside.minX : officeInside.maxX, 0, officeInside.maxZ),
+                Rot4.South, officeInside, null, stuff, 1.5f);
             FilthMaker.TryMakeFilth(officeInside.RandomCell, map, ThingDefOf.Filth_ScatteredDocuments);
 
             List<IntVec3> shelfCells = BuildShelving(map, inside, office.ExpandedBy(1), stuff);
@@ -548,7 +549,7 @@ namespace Helodrace
                         continue;
                     }
 
-                    Thing shelf = HighContactSiteLayout.Spawn(map, ThingDefOf.Shelf, a, Rot4.North, null, stuff);
+                    Thing shelf = HighContactSiteLayout.Fit(map, ThingDefOf.Shelf, a, Rot4.North, inside, null, stuff, 0f);
                     if (shelf != null)
                     {
                         shelf.HitPoints = Math.Max(1, (int)(shelf.MaxHitPoints * Rand.Range(0.45f, 0.95f)));

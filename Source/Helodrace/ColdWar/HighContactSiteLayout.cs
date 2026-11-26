@@ -153,6 +153,42 @@ namespace Helodrace
             return GenSpawn.Spawn(thing, cell, map, rot);
         }
 
+        /// <summary>
+        /// Spawns <paramref name="def"/> at or near <paramref name="at"/> (within <paramref name="radius"/>) where its whole
+        /// footprint, and its interaction cell, lies inside <paramref name="within"/> on free ground. A bed or table
+        /// that would reach into a wall is moved instead of replacing the wall. Returns null when it does not fit.
+        /// </summary>
+        public static Thing Fit(Map map, ThingDef def, IntVec3 at, Rot4 rot, CellRect within, Faction faction = null, ThingDef stuff = null,
+            float radius = 2.9f)
+        {
+            if (def == null)
+            {
+                return null;
+            }
+
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(at, radius, true))
+            {
+                CellRect footprint = GenAdj.OccupiedRect(c, rot, def.size);
+                if (!footprint.FullyContainedWithin(within) || footprint.Cells.Any(x => !x.Standable(map) || x.GetEdifice(map) != null))
+                {
+                    continue;
+                }
+
+                if (def.hasInteractionCell)
+                {
+                    IntVec3 interaction = ThingUtility.InteractionCellWhenAt(def, c, rot, map);
+                    if (!within.Contains(interaction) || !interaction.Standable(map))
+                    {
+                        continue;
+                    }
+                }
+
+                return Spawn(map, def, c, rot, faction, stuff);
+            }
+
+            return null;
+        }
+
         /// <summary>Walls round <paramref name="walls"/> with a door at each of <paramref name="doors"/> and a roof over the inside.</summary>
         public static void BuildRoom(Map map, CellRect walls, IEnumerable<IntVec3> doors, ThingDef stuff, Faction faction = null,
             ThingDef doorDef = null, TerrainDef floor = null)

@@ -834,39 +834,8 @@ namespace Helodrace
             }
         }
 
-        /// <summary>
-        /// Spawns <paramref name="def"/> at or near <paramref name="at"/> where its whole footprint (and interaction cell)
-        /// lies inside <paramref name="within"/> on free ground. Rotated multi-cell buildings shift by a cell or two.
-        /// </summary>
-        private static Thing Fit(Map map, ThingDef def, IntVec3 at, Rot4 rot, CellRect within, Faction faction, ThingDef stuff)
-        {
-            if (def == null)
-            {
-                return null;
-            }
-
-            foreach (IntVec3 c in GenRadial.RadialCellsAround(at, 2.9f, true))
-            {
-                CellRect footprint = GenAdj.OccupiedRect(c, rot, def.size);
-                if (!footprint.FullyContainedWithin(within) || footprint.Cells.Any(x => !x.Standable(map) || x.GetEdifice(map) != null))
-                {
-                    continue;
-                }
-
-                if (def.hasInteractionCell)
-                {
-                    IntVec3 interaction = ThingUtility.InteractionCellWhenAt(def, c, rot, map);
-                    if (!within.Contains(interaction) || !interaction.Standable(map))
-                    {
-                        continue;
-                    }
-                }
-
-                return HighContactSiteLayout.Spawn(map, def, c, rot, faction, stuff);
-            }
-
-            return null;
-        }
+        private static Thing Fit(Map map, ThingDef def, IntVec3 at, Rot4 rot, CellRect within, Faction faction, ThingDef stuff) =>
+            HighContactSiteLayout.Fit(map, def, at, rot, within, faction, stuff);
 
         /// <summary>
         /// Four CROWS II in the alley inside the wall: the four corners, or the two gate corners and the middle of
