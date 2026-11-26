@@ -26,18 +26,20 @@ CASE = [(0, RIM_D/2-0.5), (0.5, RIM_D/2), (RIM_T, RIM_D/2), (RIM_T, GRV_D/2), (4
 A0 = 113.2          # 탄피 입구 위 원통부 끝
 
 # ---- 탄두: rt 끝 반경, cap 둥근 끝 높이, segs 끝에서부터 색 구간 [(색, 길이mm)] ----
-CU, SILVER, TAN, SABOT = "bb6b30", "b6b6b6", "b09d75", "740404"
-WHITE = "dadada"
+# 실물 식별 도색(미군 .50 BMG 표준): M1 소이탄 파란 팁, M8 API 알루미늄(은색) 팁, M17 예광탄 갈색 팁,
+# M20 API-T 빨간 팁+알루미늄 띠, Mk211 초록 팁+알루미늄 띠, M2 볼은 무도색, M903/M962 SLAP은 은색 텅스텐 관통자 +
+# 호박색(M903)/빨간색(M962 예광) 플라스틱 새빗. MK169·MK300은 기존 텍스처 색을 그대로 따른다.
+CU, ALU = "bb6b30", "b8bcc2"
 TYPES = {
-    "M1":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("a91e1e", 13.5)]),
+    "M1":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("2f64b0", 13.5)]),
     "M2":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[]),
-    "M8":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[("999999", 13.5)]),
-    "M17":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("3e1b14", 13.5)]),
-    "M20":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("d51515", 8.0), (WHITE, 5.5)]),
-    "M903":  dict(rt=0.9, cap=0.3, jacket=TAN, segs=[(SILVER, 12.0)]),
-    "M962":  dict(rt=0.9, cap=0.3, jacket=SABOT, segs=[(SILVER, 23.0)]),
-    "MK169": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("d5b211", 8.0), (WHITE, 5.5)]),
-    "MK211": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), (WHITE, 5.5)]),
+    "M8":    dict(rt=1.2, cap=0.4, jacket=CU, segs=[(ALU, 13.5)]),
+    "M17":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("6b3d1c", 13.5)]),
+    "M20":   dict(rt=1.2, cap=0.4, jacket=CU, segs=[("c41a1a", 8.0), (ALU, 5.5)]),
+    "M903":  dict(rt=0.9, cap=0.3, jacket="c49a52", segs=[(ALU, 12.0)]),
+    "M962":  dict(rt=0.9, cap=0.3, jacket="a31f1a", segs=[(ALU, 23.0)]),
+    "MK169": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("d5b211", 8.0), ("dadada", 5.5)]),
+    "MK211": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), (ALU, 5.5)]),
     "MK300": dict(rt=1.2, cap=0.4, jacket=CU, segs=[("599620", 8.0), ("bd1010", 5.5)]),
 }
 BRASS = "d5a515"
@@ -139,6 +141,9 @@ def round_group(name, c):
         seg = cut_below(cut(prof, lo), hi) if hi < top else cut(prof, lo)
         body.append(f'<polygon points="{poly(seg)}" fill="{tone(col, CURVED[0][1])}"/>')
         region(f"{name}_s{i}", seg, col, defs, body)
+    # 입구 크림프 홈(캐넬루어): 탄두가 탄피에 물리는 자리의 어두운 띠
+    cann = cut_below(cut(prof, 103.0), 104.4)
+    region(f"{name}_can", cann, tone(c["jacket"], 0.62)[1:], defs, body)
     return defs, body
 
 HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">'
