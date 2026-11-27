@@ -110,6 +110,66 @@
   </ThingDef>
 
   <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>HD_Apparel_ANPRC163</defName>
+    <label>AN/PRC-163 radio</label>
+    <description>A two-channel handheld tactical radio with a colour display, a keypad and two detachable antennas, one for line-of-sight links and a longer one for satellite links. A wearer can bind it to a forward base and request any contracted service that can reach the wearer's current map.</description>
+    <smeltable>false</smeltable>
+    <graphicData>
+      <texPath>Items/HD_ANPRC163</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.0,1.0)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>1400</MarketValue>
+      <Mass>0.8</Mass>
+      <Flammability>0.35</Flammability>
+      <EquipDelay>0.8</EquipDelay>
+      <WorkToMake>6000</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <apparel>
+      <bodyPartGroups>
+        <li>Shoulders</li>
+      </bodyPartGroups>
+      <useWornGraphicMask>false</useWornGraphicMask>
+      <parentTagDef>ApparelBody</parentTagDef>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <tags>
+        <li>HD_Apparel</li>
+        <li>HD_FieldRadio</li>
+      </tags>
+      <defaultOutfitTags>
+        <li>Soldier</li>
+      </defaultOutfitTags>
+    </apparel>
+    <comps>
+      <li Class="Helodrace.CompProperties_SCR300" />
+    </comps>
+    <costList>
+      <Steel>8</Steel>
+      <HD_ElectronicComponent>10</HD_ElectronicComponent>
+      <HD_BasicElectricalComponents>4</HD_BasicElectricalComponents>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>HelodModernTech</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li></recipeUsers>
+    </recipeMaker>
+    <researchPrerequisites>
+      <li>HelodModernTech</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="ApparelNoQualityBase">
     <defName>HD_Apparel_IBTVAssault</defName>
     <!-- 방탄 참고: NIJ 0101.07 위협등급 hg2. -->
     <label>IBTV assault body armor</label>

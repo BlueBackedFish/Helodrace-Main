@@ -132,14 +132,13 @@
     <modExtensions><li Class="Helodrace.AmmoCaliberExtension"><caliber>127mm</caliber></li></modExtensions>
   </ThingCategoryDef>
 
-  <!-- Graphics are the FGM-77A's until the Javelin art exists. -->
   <ThingDef ParentName="ResourceBase">
     <defName>HD_FGM148_Round</defName>
     <label>FGM-148 missile</label>
     <description>A sealed launch tube holding a self-guided anti-tank missile for the Javelin command launch unit. The unit is clamped onto the tube before firing. The empty tube is discarded after launch and the unit is kept for the next round.</description>
     <projectileWhenLoaded>HD_FGM148_Proj</projectileWhenLoaded>
     <graphicData>
-      <texPath>Weapons/ColdWar/Ammo/FGM-77A/HD_FGM77A</texPath>
+      <texPath>Weapons/ColdWar/Ammo/FGM-148/HD_FGM148</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.25,1.25)</drawSize>
     </graphicData>

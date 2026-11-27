@@ -261,16 +261,17 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- Javelin: fire and forget. Soft launch, lofts, then dives onto the roof. Graphics are the M222's until the
-       Javelin art exists; flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
+  <!-- Javelin: fire and forget. Soft launch, lofts, then dives onto the roof. Sprites from ArtSource/FGM148Javelin
+       (512px, nose up, 237.6 px/m: drawSize 1.59 at 1.3545 m per cell); flight figures are game values
+       (Docs/Guided_Missile_Flight.md) [game]. -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_FGM148_Proj</defName>
     <label>FGM-148 missile</label>
     <thingClass>Helodrace.Ballistics.Projectile_GuidedMissile</thingClass>
     <graphicData>
-      <texPath>Weapons/ColdWar/Projectiles/M222/HD_M47M222Missile</texPath>
+      <texPath>Weapons/ColdWar/Projectiles/FGM148/HD_FGM148_proj</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.9,0.9)</drawSize>
+      <drawSize>(1.59,1.59)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Bomb</damageDef>
@@ -295,6 +296,7 @@
         <boostTicks>14</boostTicks>
         <thrustTicks>300</thrustTicks>
         <maxLoadG>12</maxLoadG>
+        <motorOffTexPath>Weapons/ColdWar/Projectiles/FGM148/HD_FGM148_proj_off</motorOffTexPath>
         <profile>Dive</profile>
         <launchElevationDegrees>18</launchElevationDegrees>
         <loftHeight>10</loftHeight>
@@ -517,7 +519,7 @@
       <li>HD_ModernWarGuidedWeapon</li>
     </weaponTags>
     <graphicData>
-      <texPath>Weapons/ColdWar/HD_M47</texPath>
+      <texPath>Weapons/ColdWar/HD_FGM148</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.25,1.25)</drawSize>
     </graphicData>
@@ -534,7 +536,6 @@
       <AccuracyLong>0.82</AccuracyLong>
       <RangedWeapon_Cooldown>3.0</RangedWeapon_Cooldown>
     </statBases>
-    <!-- Graphics are the M47's until the Javelin art exists. -->
     <costList>
       <Steel>60</Steel>
       <HD_ElectronicComponent>12</HD_ElectronicComponent>
@@ -549,7 +550,7 @@
     </comps>
     <modExtensions>
       <li Class="Helodrace.UnloadedWeaponGraphicExtension">
-        <texPath>Weapons/ColdWar/HD_M47_Tracker</texPath>
+        <texPath>Weapons/ColdWar/HD_FGM148_CLU</texPath>
       </li>
     </modExtensions>
     <verbs>
