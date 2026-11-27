@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Helodrace.Ballistics;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Waylith.Math;
 using Vector2 = System.Numerics.Vector2;
@@ -25,9 +27,12 @@ namespace Helodrace
     /// <summary>
     /// A flying rotary-wing FPV drone. What it can do comes from the module of the ground building it carries
     /// (<see cref="Building_FpvDrone"/>): HEAT and HE strike a target, mortar drop releases rounds over one, target
-    /// acquisition watches ground for artillery; any drone can hover, move and fly back to land. It must stay within
-    /// control range of its launch spot (longer with a fiber-optic spool). When its battery runs flat it lands where
-    /// it is. On landing it becomes the ground building again. The player commands it by selecting it.
+    /// acquisition watches ground for artillery; any drone can hover, move and fly back to land. There is no control
+    /// range. A fiber-optic spool pays its thread out along the flown path. It is either launched from a ground
+    /// building or thrown from a colonist's inventory as a packed item with a module chosen at launch. When its
+    /// battery runs flat it lands where it is. On landing it becomes the ground building again (or the packed item and
+    /// its module go back to the operator). It can also be sent on a long-range reconnaissance to an adjacent world
+    /// tile (<see cref="DroneRecon"/>). The player commands it by selecting it, or from the military tablet.
     /// </summary>
     [StaticConstructorOnStartup]
     public class FpvDrone : ThingWithComps
@@ -46,9 +51,12 @@ namespace Helodrace
         private const string FlyingTexPrefix = "Weapons/ModernWar/Drones/HD_FPVDrone_Flying";
         private const string ShadowTexPrefix = "Weapons/ModernWar/Drones/HD_FPVDrone_Shadow";
         private static readonly Color ShadowColor = new Color(1f, 1f, 1f, 0.3f);
-        private static readonly Color FiberColor = new Color(0.82f, 0.84f, 0.8f, 0.45f);
+        private const float FiberSpacing = 0.6f;
+        private const float FiberSagCells = 5f;
+        private const float FiberLiftCells = 0.45f;
         private static readonly Dictionary<string, Material> ShadowMaterials = new Dictionary<string, Material>();
-        private static Material fiberMaterial;
+        private static Material[] fiberCoreMaterials;
+        private static Material fiberHaloMaterial;
 
         private static readonly DroneFlightProfile Profile = new DroneFlightProfile
         {
@@ -75,6 +83,11 @@ namespace Helodrace
         private FpvDroneMode mode = FpvDroneMode.Hover;
         private IntVec3 destination = IntVec3.Invalid;
         private Thing targetThing;
+        /// <summary>The colonist that threw it from their inventory (item launch); the packed drone and modules go back to them.</summary>
+        private Pawn operatorPawn;
+        private bool fromItem;
+        /// <summary>Flown path of the fiber-optic thread as x, z cell coordinates, starting at the launch spot.</summary>
+        private List<float> fiberPath = new List<float>();
         private int batteryTicks = BatteryTicks;
         private int landingTicks;
         private int ticksSinceLaunch;
@@ -83,10 +96,13 @@ namespace Helodrace
         private Vector3 NativeDrawPosition => exactPosition == default ? base.DrawPos.ToNative() : exactPosition;
         public override UnityEngine.Vector3 DrawPos => NativeDrawPosition.ToGame();
         private Vector2 FlatPosition => new Vector2(exactPosition.X, exactPosition.Z);
-        public Faction OwnerFaction => grounded?.Faction;
+        public Faction OwnerFaction => grounded?.Faction ?? operatorPawn?.Faction;
+        public Pawn Operator => operatorPawn;
+        public int BatteryTicksLeft => Math.Max(0, batteryTicks);
+        public bool HasFiber => Ground?.Fiber == true;
+        public bool CanTakeCommands => mode != FpvDroneMode.Landing;
         private Building_FpvDrone Ground => grounded as Building_FpvDrone;
         public FpvModule Module => Ground?.Module ?? FpvModule.None;
-        private float ControlRange => Ground?.ControlRange ?? FpvModules.RadioRange;
         public bool IsSpotting => Module == FpvModule.TargetAcquisition && mode != FpvDroneMode.Landing && IsOverMap && ticksSinceLaunch > 30;
 
         public void Launch(Thing groundBuilding, LocalTargetInfo target)
@@ -101,6 +117,9 @@ namespace Helodrace
             hasDesiredHeading = false;
             batteryTicks = BatteryTicks;
             ticksSinceLaunch = 0;
+            fiberPath.Clear();
+            fiberPath.Add(home.x + 0.5f);
+            fiberPath.Add(home.z + 0.5f);
             if (target.Thing != null && FpvModules.IsWarhead(Module))
             {
                 Strike(target);
@@ -115,13 +134,74 @@ namespace Helodrace
             }
         }
 
-        private bool WithinControl(IntVec3 cell) => !home.IsValid || cell.InHorDistOf(home, ControlRange);
+        /// <summary>
+        /// Throws the packed FPV drone a colonist carries, with the chosen module (and the round of a drop release, and
+        /// the fiber spool) taken from their inventory. Returns null when it cannot be launched.
+        /// </summary>
+        public static FpvDrone LaunchFromItem(Pawn wearer, MinifiedThing item, FpvModule module, bool fiber, ThingDef round, LocalTargetInfo target)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(FlyingDefName);
+            Building_FpvDrone frame = item?.InnerThing as Building_FpvDrone;
+            Map map = wearer?.Map;
+            if (flyingDef == null || frame == null || map == null || !wearer.Spawned || wearer.inventory == null || !target.Cell.InBounds(map))
+            {
+                return null;
+            }
+
+            ThingDef moduleDef = FpvModules.ItemDef(module);
+            ThingDef spoolDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvModules.FiberSpoolDefName);
+            bool roundLoaded = module == FpvModule.MortarDrop && round != null;
+            if (module != FpvModule.None && (moduleDef == null || DroneRecon.CountCarried(wearer, moduleDef) < 1)
+                || fiber && (spoolDef == null || DroneRecon.CountCarried(wearer, spoolDef) < 1)
+                || roundLoaded && DroneRecon.CountCarried(wearer, round) < 1
+                || !wearer.inventory.innerContainer.Contains(item))
+            {
+                return null;
+            }
+
+            wearer.inventory.innerContainer.Remove(item);
+            item.GetDirectlyHeldThings().Remove(frame);
+            item.Destroy(DestroyMode.Vanish);
+            if (module != FpvModule.None)
+            {
+                DroneRecon.TakeCarried(wearer, moduleDef, 1);
+            }
+
+            if (fiber)
+            {
+                DroneRecon.TakeCarried(wearer, spoolDef, 1);
+            }
+
+            if (roundLoaded)
+            {
+                DroneRecon.TakeCarried(wearer, round, 1);
+            }
+
+            if (frame.Faction == null)
+            {
+                frame.SetFactionDirect(wearer.Faction);
+            }
+
+            frame.SetFitting(module, fiber, round, roundLoaded ? 1 : 0);
+            IntVec3 cell = wearer.Position;
+            if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), cell, map) is FpvDrone drone))
+            {
+                Recover(frame, true, wearer, map, cell, wearer.Rotation, false);
+                return null;
+            }
+
+            drone.operatorPawn = wearer;
+            drone.fromItem = true;
+            drone.Launch(frame, target);
+            SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(cell, map));
+            return drone;
+        }
 
         /// <summary>Flies over a target and releases one mortar round on it.</summary>
         public void DropOn(LocalTargetInfo target)
         {
             if (Map == null || !target.Cell.InBounds(Map) || mode == FpvDroneMode.Landing || Module != FpvModule.MortarDrop
-                || (Ground?.Rounds ?? 0) <= 0 || !WithinControl(target.Cell))
+                || (Ground?.Rounds ?? 0) <= 0)
             {
                 return;
             }
@@ -133,7 +213,7 @@ namespace Helodrace
 
         public void MoveTo(IntVec3 cell)
         {
-            if (Map == null || !cell.InBounds(Map) || mode == FpvDroneMode.Landing || !WithinControl(cell))
+            if (Map == null || !cell.InBounds(Map) || mode == FpvDroneMode.Landing)
             {
                 return;
             }
@@ -145,7 +225,7 @@ namespace Helodrace
 
         public void Strike(LocalTargetInfo target)
         {
-            if (Map == null || !target.Cell.InBounds(Map) || mode == FpvDroneMode.Landing || !FpvModules.IsWarhead(Module) || !WithinControl(target.Cell))
+            if (Map == null || !target.Cell.InBounds(Map) || mode == FpvDroneMode.Landing || !FpvModules.IsWarhead(Module))
             {
                 return;
             }
@@ -193,6 +273,13 @@ namespace Helodrace
             Scribe_Values.Look(ref batteryTicks, "batteryTicks", BatteryTicks);
             Scribe_Values.Look(ref landingTicks, "landingTicks");
             Scribe_Values.Look(ref ticksSinceLaunch, "ticksSinceLaunch");
+            Scribe_References.Look(ref operatorPawn, "operatorPawn");
+            Scribe_Values.Look(ref fromItem, "fromItem");
+            Scribe_Collections.Look(ref fiberPath, "fiberPath", LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && fiberPath == null)
+            {
+                fiberPath = new List<float>();
+            }
         }
 
         protected override void Tick()
@@ -394,6 +481,25 @@ namespace Helodrace
             {
                 Position = cell;
             }
+
+            RecordFiber();
+        }
+
+        /// <summary>The fiber lies where the drone has flown: a new point every <see cref="FiberSpacing"/> cells of path.</summary>
+        private void RecordFiber()
+        {
+            if (Ground?.Fiber != true || fiberPath.Count < 2 || !IsOverMap)
+            {
+                return;
+            }
+
+            float dx = exactPosition.X - fiberPath[fiberPath.Count - 2];
+            float dz = exactPosition.Z - fiberPath[fiberPath.Count - 1];
+            if (dx * dx + dz * dz >= FiberSpacing * FiberSpacing)
+            {
+                fiberPath.Add(exactPosition.X);
+                fiberPath.Add(exactPosition.Z);
+            }
         }
 
         private DroneFlightState FlightState => new DroneFlightState
@@ -443,7 +549,7 @@ namespace Helodrace
             GenExplosion.DoExplosion(cell, map, radius, DamageDefOf.Bomb, null, damage, penetration);
         }
 
-        /// <summary>Lands: the ground building comes back on the nearest free cell, or packed up if there is none.</summary>
+        /// <summary>Lands: the ground building comes back on the nearest free cell, or the packed drone and modules go back to the operator.</summary>
         private void SetDown()
         {
             Map map = Map;
@@ -451,21 +557,48 @@ namespace Helodrace
             Thing carried = grounded;
             grounded = null;
             bool wasSelected = Find.Selector.IsSelected(this);
+            Pawn pawn = operatorPawn;
+            bool item = fromItem;
+            Rot4 rotation = Rot4.FromAngleFlat(heading);
             Destroy(DestroyMode.Vanish);
             if (carried == null || carried.Destroyed || map == null)
             {
                 return;
             }
 
-            (carried as Building_FpvDrone)?.Notify_FlightEnded();
-            Rot4 rotation = Rot4.FromAngleFlat(heading);
+            Recover(carried, item, pawn, map, near, rotation, wasSelected);
+        }
+
+        /// <summary>
+        /// Puts a carried FPV back: a drone launched from a building is set down as that building on the nearest free
+        /// cell (packed up if there is none); one thrown from an inventory goes back as the packed item with its module
+        /// and loaded round (the spent fiber is gone), into the operator's inventory when close, else onto the ground.
+        /// </summary>
+        public static void Recover(Thing carried, bool wasItem, Pawn pawn, Map map, IntVec3 near, Rot4 rotation, bool select)
+        {
+            Building_FpvDrone frame = carried as Building_FpvDrone;
+            frame?.Notify_FlightEnded();
+            if (wasItem && frame != null)
+            {
+                frame.StripFitting(out FpvModule module, out ThingDef round, out int rounds);
+                DroneRecon.HandBack(FpvModules.ItemDef(module), module == FpvModule.None ? 0 : 1, pawn, map, near);
+                DroneRecon.HandBack(round, rounds, pawn, map, near);
+                Thing packed = MinifyUtility.MakeMinified(frame);
+                if (packed != null)
+                {
+                    DroneRecon.HandBack(packed, pawn, map, near);
+                }
+
+                return;
+            }
+
             for (int i = 0; i < LandingSearchCells; i++)
             {
                 IntVec3 cell = near + GenRadial.RadialPattern[i];
                 if (CanLandOn(cell, map))
                 {
                     GenSpawn.Spawn(carried, cell, map, rotation);
-                    if (wasSelected)
+                    if (select)
                     {
                         Find.Selector.Select(carried, playSound: false, forceDesignatorDeselect: false);
                     }
@@ -490,7 +623,16 @@ namespace Helodrace
                 yield return gizmo;
             }
 
-            if (OwnerFaction != Faction.OfPlayer)
+            foreach (Gizmo gizmo in CommandGizmos())
+            {
+                yield return gizmo;
+            }
+        }
+
+        /// <summary>Commands shown on the drone and, for one thrown from an inventory, on the military tablet.</summary>
+        public IEnumerable<Gizmo> CommandGizmos()
+        {
+            if (OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned)
             {
                 yield break;
             }
@@ -564,6 +706,46 @@ namespace Helodrace
                 disabledReason = landingReason,
                 action = ReturnHome
             };
+
+            Command_Action recon = new Command_Action
+            {
+                defaultLabel = "HD_Recon_Label".Translate().ToString(),
+                defaultDesc = "HD_FpvDrone_Recon_Desc".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod()).ToString(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/LaunchReport", false) ?? BaseContent.BadTex,
+                action = () => DroneRecon.BeginTargeting(Map, BatteryTicksLeft, tile => DepartOnRecon(tile))
+            };
+            if (landing)
+            {
+                recon.Disable(landingReason);
+            }
+            else if (HasFiber)
+            {
+                recon.Disable("HD_FpvDrone_Recon_Fiber".Translate());
+            }
+            else if (BatteryTicksLeft < DroneRecon.TripTicks)
+            {
+                recon.Disable("HD_Recon_Battery".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod(), BatteryTicksLeft.ToStringTicksToPeriod()));
+            }
+
+            yield return recon;
+        }
+
+        /// <summary>Flies off the map toward an adjacent world tile; the carried drone goes with it and comes back afterwards.</summary>
+        private void DepartOnRecon(PlanetTile target)
+        {
+            Map map = Map;
+            Thing carried = grounded;
+            if (map == null || carried == null || !Spawned || !CanTakeCommands || HasFiber || BatteryTicksLeft < DroneRecon.TripTicks)
+            {
+                return;
+            }
+
+            grounded = null;
+            IntVec3 launchCell = home.IsValid ? home : Position;
+            Pawn pawn = operatorPawn;
+            bool item = fromItem;
+            Destroy(DestroyMode.Vanish);
+            DroneRecon.Depart(carried, item, pawn, map, launchCell, target);
         }
 
         private void BeginTargeting(FpvDroneMode order)
@@ -575,15 +757,13 @@ namespace Helodrace
             }
 
             bool things = order != FpvDroneMode.Hover;
-            IntVec3 origin = home.IsValid ? home : Position;
-            float range = ControlRange;
             Find.Targeter.BeginTargeting(new TargetingParameters
             {
                 canTargetLocations = true,
                 canTargetBuildings = things,
                 canTargetItems = false,
                 canTargetPawns = things,
-                validator = target => target.Cell.InBounds(map) && target.Cell.InHorDistOf(origin, range)
+                validator = target => target.Cell.InBounds(map)
             }, target =>
             {
                 if (Destroyed || !Spawned)
@@ -603,7 +783,7 @@ namespace Helodrace
                 {
                     MoveTo(target.Cell);
                 }
-            }, target => GenDraw.DrawRadiusRing(origin, range));
+            });
         }
 
         public override string GetInspectString()
@@ -680,11 +860,9 @@ namespace Helodrace
             Graphic graphic = Building_FpvDrone.VariantGraphic(FlyingTexPrefix + suffix, ShaderDatabase.Transparent, def.graphicData.drawSize);
             Vector2 drawSize = new Vector2(graphic.drawSize.x, graphic.drawSize.y);
 
-            if (Ground?.Fiber == true && home.IsValid)
+            if (Ground?.Fiber == true)
             {
-                Vector3 spool = new Vector3(home.x + 0.5f, AltitudeLayer.Shadows.AltitudeFor() + 0.01f, home.z + 0.5f);
-                Vector3 drone = position with { Y = spool.Y, Z = position.Z + altitude * 0.45f };
-                GenDraw.DrawLineBetween(spool.ToGame(), drone.ToGame(), FiberMaterial, 0.03f);
+                DrawFiber(position, altitude);
             }
 
             // Top-down silhouette of the flying drone (rotor discs included), turned with the heading.
@@ -713,6 +891,65 @@ namespace Helodrace
             return material;
         }
 
-        private static Material FiberMaterial => fiberMaterial ??= SolidColorMaterials.SimpleSolidColorMaterial(FiberColor.ToGame(), false);
+        /// <summary>
+        /// The optical fiber as it lies in life: a hair-thin glassy thread left along the whole flown path (it is paid out
+        /// from the drone, not stretched to it), pale with a faint halo and a glint that runs along it. Only the last
+        /// few cells behind the drone rise off the ground in a sag up to it; the rest lies on the ground. Each point of
+        /// the path is drawn at its own position, so it follows every turn the drone made.
+        /// </summary>
+        private void DrawFiber(Vector3 dronePosition, float altitude)
+        {
+            int count = fiberPath.Count / 2;
+            if (count < 1)
+            {
+                return;
+            }
+
+            fiberCoreMaterials ??= new[] { 0.28f, 0.5f, 0.85f }.Select(alpha =>
+                SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.88f, 0.93f, 0.95f, alpha).ToGame(), false)).ToArray();
+            fiberHaloMaterial ??= SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.8f, 0.9f, 1f, 0.1f).ToGame(), false);
+
+            CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(3);
+            float groundY = AltitudeLayer.Shadows.AltitudeFor() + 0.01f;
+            float liftedY = AltitudeLayer.MoteLow.AltitudeFor();
+            float lift = altitude * FiberLiftCells;
+            int ticks = Find.TickManager?.TicksGame ?? 0;
+
+            // Walk back from the drone; the sag is measured along the path.
+            float prevX = dronePosition.X;
+            float prevZ = dronePosition.Z;
+            float prevHeight = lift;
+            float along = 0f;
+            for (int i = count - 1; i >= 0; i--)
+            {
+                float x = fiberPath[i * 2];
+                float z = fiberPath[i * 2 + 1];
+                float dx = prevX - x;
+                float dz = prevZ - z;
+                float step = MathF.Sqrt(dx * dx + dz * dz);
+                along += step;
+                float height = lift * Sag(along);
+                if (step > 0.001f && (view.Contains(new IntVec3((int)x, 0, (int)z)) || view.Contains(new IntVec3((int)prevX, 0, (int)prevZ))))
+                {
+                    float y = height > 0.02f || prevHeight > 0.02f ? liftedY : groundY;
+                    UnityEngine.Vector3 from = new Vector3(x, y, z + height).ToGame();
+                    UnityEngine.Vector3 to = new Vector3(prevX, y, prevZ + prevHeight).ToGame();
+                    GenDraw.DrawLineBetween(from, to, fiberHaloMaterial, 0.07f);
+                    int glint = ((int)(i * 0.4f + ticks * 0.05f)) % fiberCoreMaterials.Length;
+                    GenDraw.DrawLineBetween(from, to, fiberCoreMaterials[glint], 0.018f);
+                }
+
+                prevX = x;
+                prevZ = z;
+                prevHeight = height;
+            }
+        }
+
+        /// <summary>Share of the drone's height the fiber still has at this path distance behind it: a smooth sag to the ground.</summary>
+        private static float Sag(float distance)
+        {
+            float t = Math.Clamp(1f - distance / FiberSagCells, 0f, 1f);
+            return t * t;
+        }
     }
 }

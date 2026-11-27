@@ -4,4 +4,8 @@
   <HD_MQ1Transit.description>먼 곳 사이를 날고 있는 MQ-1 프레데터입니다. 지상 통제소에서 위성 통신으로 조종합니다.</HD_MQ1Transit.description>
   <HD_CQ10BTransit.label>CQ-10B 스노우구스</HD_CQ10BTransit.label>
   <HD_CQ10BTransit.description>먼 곳 사이를 날고 있는 CQ-10B 스노우구스입니다. 보급품을 싣고 가거나 빈 채로 돌아오는 중입니다.</HD_CQ10BTransit.description>
+  <HD_ReconTransit_Raven.label>RQ-11 레이븐</HD_ReconTransit_Raven.label>
+  <HD_ReconTransit_Raven.description>옆 타일 위를 정찰 비행 중인 RQ-11 레이븐입니다. 타일을 살펴보고 보고한 뒤 조종자에게 돌아옵니다.</HD_ReconTransit_Raven.description>
+  <HD_ReconTransit_Fpv.label>FPV 드론</HD_ReconTransit_Fpv.label>
+  <HD_ReconTransit_Fpv.description>옆 타일 위를 정찰 비행 중인 FPV 드론입니다. 타일을 살펴보고 보고한 뒤 발진한 자리로 돌아옵니다.</HD_ReconTransit_Fpv.description>
 </LanguageData>

@@ -7,7 +7,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>HD_FPVDrone</defName>
     <label>FPV drone</label>
-    <description>A small four-rotor drone with a forward camera and a video transmitter, flown from a head-mounted display. Its frame takes one strap-on payload module and a fiber-optic spool.</description>
+    <description>A small four-rotor drone with a forward camera and a video transmitter, flown from a head-mounted display. Its frame takes one strap-on payload module and a fiber-optic spool. Packed up, it fits in a pack and can be thrown by hand.</description>
     <thingClass>Helodrace.Building_FpvDrone</thingClass>
     <drawerType>RealtimeOnly</drawerType>
     <minifiedDef>MinifiedThing</minifiedDef>
@@ -276,7 +276,7 @@
   </ThingDef>
 
   <!-- RQ-11 Raven: an item a colonist carries (vanilla pick up), thrown by hand and flown from a military tablet
-       (CompRavenTablet). Top-down sprites from ArtSource/RQ11Raven (VectorTrace top_sprite_render.py /
+       (CompDroneTablet). Top-down sprites from ArtSource/RQ11Raven (VectorTrace top_sprite_render.py /
        top_sprite_publish.py: 256px, drawSize 1.5, 12px outline, MH-60M physical scale 1.3545 m per cell). -->
   <ThingDef ParentName="ResourceBase">
     <defName>HD_RQ11Raven</defName>

@@ -28,8 +28,6 @@ namespace Helodrace
     {
         public const string FiberSpoolDefName = "HD_FPVFiberSpool";
         public const float PartsRadius = 8f;
-        public const float RadioRange = 44.9f;
-        public const float FiberRange = 89.9f;
         public const int MaxDropRounds = 1;
         public const float SpotterRadius = 12f;
 
@@ -269,7 +267,6 @@ namespace Helodrace
         public bool Fiber => fiber;
         public int Rounds => rounds;
         public ThingDef RoundDef => roundDef;
-        public float ControlRange => fiber ? FpvModules.FiberRange : FpvModules.RadioRange;
 
         /// <summary>Texture suffix of this fit: module, rounds left on a drop release, then the spool.</summary>
         public string VariantSuffix
@@ -320,6 +317,27 @@ namespace Helodrace
             }
         }
 
+        /// <summary>Fits a module (and the round on a drop release) straight on the frame, for a drone launched from an item.</summary>
+        public void SetFitting(FpvModule fitModule, bool fitFiber, ThingDef round, int roundCount)
+        {
+            module = fitModule;
+            fiber = fitFiber;
+            roundDef = roundCount > 0 ? round : null;
+            rounds = roundDef == null ? 0 : roundCount;
+        }
+
+        /// <summary>Strips the module, the round and the spool off the frame; the caller gives them back as items.</summary>
+        public void StripFitting(out FpvModule oldModule, out ThingDef oldRound, out int oldRounds)
+        {
+            oldModule = module;
+            oldRound = roundDef;
+            oldRounds = rounds;
+            module = FpvModule.None;
+            roundDef = null;
+            rounds = 0;
+            fiber = false;
+        }
+
         /// <summary>The fiber is paid out in flight; the spool cannot be wound back.</summary>
         public void Notify_FlightEnded()
         {
@@ -354,7 +372,7 @@ namespace Helodrace
             yield return new Command_Action
             {
                 defaultLabel = "HD_FpvDrone_Launch_Label".Translate().ToString(),
-                defaultDesc = "HD_FpvDrone_Launch_Desc".Translate(ControlRange.ToString("0.#")).ToString(),
+                defaultDesc = "HD_FpvDrone_Launch_Desc".Translate().ToString(),
                 icon = def.uiIcon ?? BaseContent.BadTex,
                 action = BeginLaunchTargeting
             };
@@ -371,8 +389,7 @@ namespace Helodrace
             yield return new Command_Action
             {
                 defaultLabel = (fiber ? "HD_FpvFiber_Remove_Label" : "HD_FpvFiber_Fit_Label").Translate().ToString(),
-                defaultDesc = "HD_FpvFiber_Desc".Translate(FpvModules.PartsRadius.ToString("0"), FpvModules.FiberRange.ToString("0.#"),
-                    FpvModules.RadioRange.ToString("0.#")).ToString(),
+                defaultDesc = "HD_FpvFiber_Desc".Translate(FpvModules.PartsRadius.ToString("0")).ToString(),
                 icon = spoolDef?.uiIcon ?? BaseContent.BadTex,
                 action = ToggleFiber
             };
@@ -498,8 +515,6 @@ namespace Helodrace
         private void BeginLaunchTargeting()
         {
             Map map = Map;
-            IntVec3 origin = Position;
-            float range = ControlRange;
             bool things = FpvModules.IsWarhead(module) || module == FpvModule.MortarDrop && rounds > 0;
             Find.Targeter.BeginTargeting(new TargetingParameters
             {
@@ -507,15 +522,14 @@ namespace Helodrace
                 canTargetBuildings = things,
                 canTargetItems = false,
                 canTargetPawns = things,
-                validator = target => target.Cell.InBounds(map) && target.Cell.InHorDistOf(origin, range)
+                validator = target => target.Cell.InBounds(map)
             }, target =>
             {
                 if (Spawned && Map == map)
                 {
                     Launch(target);
                 }
-            }, target => GenDraw.DrawRadiusRing(origin, range));
-            MapComponent_PersistentTargetingOverlay.Set(map, target => GenDraw.DrawRadiusRing(origin, range));
+            });
         }
 
         public void Launch(LocalTargetInfo target)

@@ -37,7 +37,7 @@
   <HD_M47Dragon_WireSevered>The M47 Dragon guidance wire was severed.</HD_M47Dragon_WireSevered>
   <HD_M47Dragon_WireSnagged>The M47 Dragon guidance wire caught on {0} and was severed.</HD_M47Dragon_WireSnagged>
   <HD_FpvDrone_Launch_Label>Launch</HD_FpvDrone_Launch_Label>
-  <HD_FpvDrone_Launch_Desc>Launch the FPV drone within {0} cells. Pick a spot to fly to and hover over. With a HEAT or HE module, pick a person or building to fly into it; with a loaded mortar drop module, pick one to drop a round on it.</HD_FpvDrone_Launch_Desc>
+  <HD_FpvDrone_Launch_Desc>Launch the FPV drone. Pick a spot to fly to and hover over. With a HEAT or HE module, pick a person or building to fly into it; with a loaded mortar drop module, pick one to drop a round on it.</HD_FpvDrone_Launch_Desc>
   <HD_FpvDrone_Strike_Label>Strike</HD_FpvDrone_Strike_Label>
   <HD_FpvDrone_Strike_Desc>Send the FPV drone at a target. It flies straight in and its {0} charge detonates on impact.</HD_FpvDrone_Strike_Desc>
   <HD_FpvDrone_Move_Label>Move drone</HD_FpvDrone_Move_Label>
@@ -77,7 +77,7 @@
   <HD_FpvModule_NoneNearby>No {0} module within {1} cells.</HD_FpvModule_NoneNearby>
   <HD_FpvFiber_Fit_Label>Fit fiber spool</HD_FpvFiber_Fit_Label>
   <HD_FpvFiber_Remove_Label>Remove fiber spool</HD_FpvFiber_Remove_Label>
-  <HD_FpvFiber_Desc>Fit or remove a fiber-optic spool from items within {0} cells. Flown through the fiber, the drone stays under control up to {1} cells from its launch spot instead of {2}. The fiber is spent on each flight.</HD_FpvFiber_Desc>
+  <HD_FpvFiber_Desc>Fit or remove a fiber-optic spool from items within {0} cells. The drone pays the glass thread out behind it along the path it flies, and the fiber is spent on each flight. A drone trailing fiber cannot go on a long-range recon.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>No fiber-optic spool within {0} cells.</HD_FpvFiber_None>
   <HD_FpvDrop_Load_Label>Load mortar round</HD_FpvDrop_Load_Label>
   <HD_FpvDrop_Load_Desc>Load one 40–60 mm round with an explosive or gas filling (a 60mm mortar shell or a 40mm grenade) from items within {0} cells onto the drop release.</HD_FpvDrop_Load_Desc>
@@ -89,6 +89,35 @@
   <HD_FpvDrone_Inspect_Module>Module: {0}</HD_FpvDrone_Inspect_Module>
   <HD_FpvDrone_Inspect_Rounds>Mortar round loaded: {0} ({1})</HD_FpvDrone_Inspect_Rounds>
   <HD_FpvDrone_Inspect_Fiber>Fiber-optic spool fitted</HD_FpvDrone_Inspect_Fiber>
+  <HD_Recon_Label>Long-range recon</HD_Recon_Label>
+  <HD_FpvDrone_Recon_Desc>Send the drone to scout the world tile right next to this map. It flies there, looks the tile over, reports what lies on it and flies back to where it was launched. The whole trip takes {0} of battery.</HD_FpvDrone_Recon_Desc>
+  <HD_Raven_Recon_Desc>Send the RQ-11 to scout the world tile right next to this map. It flies there, looks the tile over, reports what lies on it and flies back to its operator. The whole trip takes {0} of battery.</HD_Raven_Recon_Desc>
+  <HD_FpvDrone_Recon_Fiber>A drone trailing a fiber-optic thread cannot leave the map.</HD_FpvDrone_Recon_Fiber>
+  <HD_Recon_Battery>Not enough battery for the trip: it needs {0}, {1} left.</HD_Recon_Battery>
+  <HD_Recon_NoTile>Choose a tile on the world map.</HD_Recon_NoTile>
+  <HD_Recon_Here>That is this map's own tile. Choose a tile right next to it.</HD_Recon_Here>
+  <HD_Recon_NotAdjacent>Only a tile right next to this map's tile can be scouted.</HD_Recon_NotAdjacent>
+  <HD_Recon_Trip>Scout this tile. Trip: {0} (battery left {1})</HD_Recon_Trip>
+  <HD_Recon_Departed>{0} is flying out to scout the next tile. The trip takes {1}.</HD_Recon_Departed>
+  <HD_Recon_Report_Label>{0}: scouting report</HD_Recon_Report_Label>
+  <HD_Recon_Report_Ground>Ground: {0}, {1}.</HD_Recon_Report_Ground>
+  <HD_Recon_Report_Temperature>Average temperature: {0}.</HD_Recon_Report_Temperature>
+  <HD_Recon_Report_Object>Seen: {0}{1}</HD_Recon_Report_Object>
+  <HD_Recon_Report_Empty>Nothing but open land.</HD_Recon_Report_Empty>
+  <HD_Recon_HomeGone>The map {0} took off from is gone. The drone was lost.</HD_Recon_HomeGone>
+  <HD_Recon_Returned>{0} is back and has landed.</HD_Recon_Returned>
+  <HD_Recon_Inspect_Out>Flying out to scout the next tile: {0} left in all</HD_Recon_Inspect_Out>
+  <HD_Recon_Inspect_Observing>Looking the tile over: {0} left in all</HD_Recon_Inspect_Observing>
+  <HD_Recon_Inspect_Back>Flying home: {0} left</HD_Recon_Inspect_Back>
+  <HD_FpvLaunch_Label>Launch FPV drone</HD_FpvLaunch_Label>
+  <HD_FpvLaunch_Desc>Throw a packed FPV drone the wearer carries. Choose the module from those the wearer also carries (and a fiber-optic spool, if one is carried), then a spot or a target. When it lands, the drone and any module it did not use go back to its operator; a spent spool is gone.</HD_FpvLaunch_Desc>
+  <HD_FpvLaunch_NoneCarried>The wearer is not carrying a packed FPV drone.</HD_FpvLaunch_NoneCarried>
+  <HD_FpvLaunch_ModuleOption>{0} ({1} carried)</HD_FpvLaunch_ModuleOption>
+  <HD_FpvLaunch_ModuleNoRound>{0} (no 40–60 mm round carried)</HD_FpvLaunch_ModuleNoRound>
+  <HD_FpvLaunch_RoundOption>{0} ({1} carried)</HD_FpvLaunch_RoundOption>
+  <HD_FpvLaunch_Fiber_Fit>Fit a fiber-optic spool</HD_FpvLaunch_Fiber_Fit>
+  <HD_FpvLaunch_Fiber_Skip>Fly without a spool</HD_FpvLaunch_Fiber_Skip>
+  <HD_FpvLaunch_Failed>The drone could not be launched: the parts are no longer carried.</HD_FpvLaunch_Failed>
   <HD_Mq1_TakeOff_Label>Take off</HD_Mq1_TakeOff_Label>
   <HD_Mq1_TakeOff_Desc>Take off along the way the aircraft faces and choose the point it circles. Fuel on board: {0} of flight.</HD_Mq1_TakeOff_Desc>
   <HD_Mq1_NoComputer>Needs a powered computer on this map to fly it.</HD_Mq1_NoComputer>

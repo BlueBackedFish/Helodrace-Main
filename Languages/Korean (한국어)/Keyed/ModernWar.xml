@@ -37,7 +37,7 @@
   <HD_M47Dragon_WireSevered>M47 &#46300;&#47000;&#44260; &#50976;&#46020;&#49440;&#51060; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_M47Dragon_WireSevered>
   <HD_M47Dragon_WireSnagged>M47 &#46300;&#47000;&#44260; &#50976;&#46020;&#49440;&#51060; {0}&#50640; &#44152;&#47140; &#45130;&#50612;&#51276;&#49845;&#45768;&#45796;.</HD_M47Dragon_WireSnagged>
   <HD_FpvDrone_Launch_Label>발진</HD_FpvDrone_Launch_Label>
-  <HD_FpvDrone_Launch_Desc>{0}칸 안으로 FPV 드론을 띄웁니다. 칸을 고르면 그곳으로 가서 정지 비행합니다. HEAT나 HE 모듈을 달았으면 사람이나 건물을 골라 돌입하고, 장전한 박격포탄 투하 모듈을 달았으면 골라서 포탄을 떨어뜨립니다.</HD_FpvDrone_Launch_Desc>
+  <HD_FpvDrone_Launch_Desc>FPV 드론을 띄웁니다. 칸을 고르면 그곳으로 가서 정지 비행합니다. HEAT나 HE 모듈을 달았으면 사람이나 건물을 골라 돌입하고, 장전한 박격포탄 투하 모듈을 달았으면 골라서 포탄을 떨어뜨립니다.</HD_FpvDrone_Launch_Desc>
   <HD_FpvDrone_Strike_Label>돌입 공격</HD_FpvDrone_Strike_Label>
   <HD_FpvDrone_Strike_Desc>FPV 드론을 표적으로 돌입시킵니다. 곧장 날아가 부딪치는 순간 {0} 장약이 기폭합니다.</HD_FpvDrone_Strike_Desc>
   <HD_FpvDrone_Move_Label>드론 이동</HD_FpvDrone_Move_Label>
@@ -77,7 +77,7 @@
   <HD_FpvModule_NoneNearby>{1}칸 안에 {0} 모듈이 없습니다.</HD_FpvModule_NoneNearby>
   <HD_FpvFiber_Fit_Label>광섬유 통 달기</HD_FpvFiber_Fit_Label>
   <HD_FpvFiber_Remove_Label>광섬유 통 떼기</HD_FpvFiber_Remove_Label>
-  <HD_FpvFiber_Desc>{0}칸 안에 놓인 광섬유 통을 달거나 뗍니다. 광섬유로 조종하면 발진한 자리에서 {2}칸이 아니라 {1}칸까지 조종이 닿습니다. 광섬유는 비행할 때마다 다 풀려 소모됩니다.</HD_FpvFiber_Desc>
+  <HD_FpvFiber_Desc>{0}칸 안에 놓인 광섬유 통을 달거나 뗍니다. 드론은 나는 길을 따라 뒤로 가는 유리 실을 풀어 놓으며, 광섬유는 비행할 때마다 소모됩니다. 광섬유를 풀어 놓은 드론은 장거리 정찰을 갈 수 없습니다.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>{0}칸 안에 광섬유 통이 없습니다.</HD_FpvFiber_None>
   <HD_FpvDrop_Load_Label>박격포탄 장전</HD_FpvDrop_Load_Label>
   <HD_FpvDrop_Load_Desc>{0}칸 안에 놓인 폭약이나 가스를 채운 40–60mm 탄(60mm 박격포탄, 40mm 유탄) 한 발을 투하 장치에 겁니다.</HD_FpvDrop_Load_Desc>
@@ -89,6 +89,35 @@
   <HD_FpvDrone_Inspect_Module>모듈: {0}</HD_FpvDrone_Inspect_Module>
   <HD_FpvDrone_Inspect_Rounds>장전한 박격포탄: {0}발 ({1})</HD_FpvDrone_Inspect_Rounds>
   <HD_FpvDrone_Inspect_Fiber>광섬유 통 장착</HD_FpvDrone_Inspect_Fiber>
+  <HD_Recon_Label>장거리 정찰</HD_Recon_Label>
+  <HD_FpvDrone_Recon_Desc>이 지도와 바로 맞닿은 월드 타일을 정찰하도록 드론을 보냅니다. 드론은 그곳으로 날아가 타일을 살펴보고, 있는 것을 보고한 뒤 발진한 자리로 돌아옵니다. 왕복에 배터리가 {0} 듭니다.</HD_FpvDrone_Recon_Desc>
+  <HD_Raven_Recon_Desc>이 지도와 바로 맞닿은 월드 타일을 정찰하도록 RQ-11을 보냅니다. RQ-11은 그곳으로 날아가 타일을 살펴보고, 있는 것을 보고한 뒤 조종자에게 돌아옵니다. 왕복에 배터리가 {0} 듭니다.</HD_Raven_Recon_Desc>
+  <HD_FpvDrone_Recon_Fiber>광섬유를 풀어 놓고 있는 드론은 지도 밖으로 나갈 수 없습니다.</HD_FpvDrone_Recon_Fiber>
+  <HD_Recon_Battery>정찰에 쓸 배터리가 모자랍니다. {0}이 필요한데 {1}이 남았습니다.</HD_Recon_Battery>
+  <HD_Recon_NoTile>월드 지도에서 타일을 고르세요.</HD_Recon_NoTile>
+  <HD_Recon_Here>이 지도 자신의 타일입니다. 바로 맞닿은 타일을 고르세요.</HD_Recon_Here>
+  <HD_Recon_NotAdjacent>이 지도의 타일과 바로 맞닿은 타일만 정찰할 수 있습니다.</HD_Recon_NotAdjacent>
+  <HD_Recon_Trip>이 타일을 정찰합니다. 비행: {0} (남은 배터리 {1})</HD_Recon_Trip>
+  <HD_Recon_Departed>{0}이(가) 옆 타일을 정찰하러 날아갑니다. 왕복에 {1}이 걸립니다.</HD_Recon_Departed>
+  <HD_Recon_Report_Label>{0}: 정찰 보고</HD_Recon_Report_Label>
+  <HD_Recon_Report_Ground>지형: {0}, {1}.</HD_Recon_Report_Ground>
+  <HD_Recon_Report_Temperature>연평균 기온: {0}.</HD_Recon_Report_Temperature>
+  <HD_Recon_Report_Object>확인: {0}{1}</HD_Recon_Report_Object>
+  <HD_Recon_Report_Empty>탁 트인 땅뿐입니다.</HD_Recon_Report_Empty>
+  <HD_Recon_HomeGone>{0}이(가) 떠난 지도가 사라졌습니다. 드론을 잃었습니다.</HD_Recon_HomeGone>
+  <HD_Recon_Returned>{0}이(가) 돌아와 착륙했습니다.</HD_Recon_Returned>
+  <HD_Recon_Inspect_Out>옆 타일을 정찰하러 가는 중: 전체 {0} 남음</HD_Recon_Inspect_Out>
+  <HD_Recon_Inspect_Observing>타일을 살피는 중: 전체 {0} 남음</HD_Recon_Inspect_Observing>
+  <HD_Recon_Inspect_Back>돌아오는 중: {0} 남음</HD_Recon_Inspect_Back>
+  <HD_FpvLaunch_Label>FPV 드론 발진</HD_FpvLaunch_Label>
+  <HD_FpvLaunch_Desc>장착자가 가진 포장된 FPV 드론을 던져 띄웁니다. 장착자가 함께 가진 모듈(광섬유 통이 있으면 그것도)을 고른 뒤 지점이나 표적을 고릅니다. 착륙하면 드론과 쓰지 않은 모듈이 조종자에게 돌아가고, 풀린 광섬유는 사라집니다.</HD_FpvLaunch_Desc>
+  <HD_FpvLaunch_NoneCarried>장착자가 포장된 FPV 드론을 가지고 있지 않습니다.</HD_FpvLaunch_NoneCarried>
+  <HD_FpvLaunch_ModuleOption>{0} ({1}개 소지)</HD_FpvLaunch_ModuleOption>
+  <HD_FpvLaunch_ModuleNoRound>{0} (40–60mm 탄 없음)</HD_FpvLaunch_ModuleNoRound>
+  <HD_FpvLaunch_RoundOption>{0} ({1}개 소지)</HD_FpvLaunch_RoundOption>
+  <HD_FpvLaunch_Fiber_Fit>광섬유 통 달기</HD_FpvLaunch_Fiber_Fit>
+  <HD_FpvLaunch_Fiber_Skip>통 없이 날리기</HD_FpvLaunch_Fiber_Skip>
+  <HD_FpvLaunch_Failed>드론을 띄우지 못했습니다. 부품이 더는 소지품에 없습니다.</HD_FpvLaunch_Failed>
   <HD_Mq1_TakeOff_Label>이륙</HD_Mq1_TakeOff_Label>
   <HD_Mq1_TakeOff_Desc>기체가 향한 방향으로 이륙하고 돌 지점을 고릅니다. 실은 연료: 비행 {0}.</HD_Mq1_TakeOff_Desc>
   <HD_Mq1_NoComputer>조종하려면 이 지도에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>

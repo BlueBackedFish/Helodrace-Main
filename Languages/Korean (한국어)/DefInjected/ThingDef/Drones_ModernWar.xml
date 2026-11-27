@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_FPVDrone.label>FPV 드론</HD_FPVDrone.label>
-  <HD_FPVDrone.description>전방 카메라와 영상 송신기를 단 소형 4로터 드론입니다. 머리에 쓰는 영상 표시기를 보며 조종합니다. 기체에 끈으로 묶는 탑재 모듈 하나와 광섬유 통을 달 수 있습니다.</HD_FPVDrone.description>
+  <HD_FPVDrone.description>전방 카메라와 영상 송신기를 단 소형 4로터 드론입니다. 머리에 쓰는 영상 표시기를 보며 조종합니다. 기체에 끈으로 묶는 탑재 모듈 하나와 광섬유 통을 달 수 있습니다. 포장하면 배낭에 들어가며 손으로 던져 띄울 수 있습니다.</HD_FPVDrone.description>
   <HD_FPVDrone_Flying.label>FPV 드론</HD_FPVDrone_Flying.label>
   <HD_RQ11Raven.label>RQ-11 레이븐</HD_RQ11Raven.label>
   <HD_RQ11Raven.description>뒤쪽 추진 프로펠러와 기수 아래 짐벌 카메라를 단 손으로 던져 띄우는 소형 정찰기입니다. 분해하면 배낭에 들어갑니다.</HD_RQ11Raven.description>

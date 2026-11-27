@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Helodrace.Ballistics;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Waylith.Math;
 using Vector2 = System.Numerics.Vector2;
@@ -570,129 +571,40 @@ namespace Helodrace
                 acquire.Disable("HD_Acquire_DroneNotReady".Translate());
             }
             yield return acquire;
-        }
-    }
 
-    public class CompProperties_RavenTablet : CompProperties
-    {
-        public CompProperties_RavenTablet()
-        {
-            compClass = typeof(CompRavenTablet);
-        }
-    }
-
-    /// <summary>Military tablet: the wearer throws an RQ-11 they carry and flies it from the tablet.</summary>
-    public class CompRavenTablet : ThingComp
-    {
-        private Thing activeRaven;
-
-        private Pawn Wearer => (parent.ParentHolder as Pawn_ApparelTracker)?.pawn;
-        private RavenUav ActiveRaven => activeRaven is RavenUav raven && !raven.Destroyed && raven.Spawned ? raven : null;
-
-        public override void PostExposeData()
-        {
-            base.PostExposeData();
-            Scribe_References.Look(ref activeRaven, "activeRaven");
-        }
-
-        public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
-        {
-            foreach (Gizmo gizmo in base.CompGetWornGizmosExtra())
+            Command_Action recon = new Command_Action
             {
-                yield return gizmo;
-            }
-
-            Pawn wearer = Wearer;
-            if (wearer == null || wearer.Faction != Faction.OfPlayer || !wearer.Spawned)
-            {
-                yield break;
-            }
-
-            RavenUav raven = ActiveRaven;
-            if (raven != null && raven.Map == wearer.Map)
-            {
-                foreach (Gizmo gizmo in raven.CommandGizmos())
-                {
-                    yield return gizmo;
-                }
-
-                yield break;
-            }
-
-            Thing carried = CarriedRaven(wearer);
-            Command_Action launch = new Command_Action
-            {
-                defaultLabel = "HD_Raven_Launch_Label".Translate().ToString(),
-                defaultDesc = "HD_Raven_Launch_Desc".Translate().ToString(),
-                icon = carried?.def.uiIcon ?? DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.ItemDefName)?.uiIcon ?? BaseContent.BadTex,
-                action = () => BeginLaunch(wearer)
+                defaultLabel = "HD_Recon_Label".Translate().ToString(),
+                defaultDesc = "HD_Raven_Recon_Desc".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod()).ToString(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/LaunchReport", false) ?? BaseContent.BadTex,
+                action = () => DroneRecon.BeginTargeting(Map, EnduranceTicksLeft, tile => DepartOnRecon(tile))
             };
-            if (carried == null)
+            if (!CanTakeCommands)
             {
-                launch.Disable("HD_Raven_NoneCarried".Translate());
+                recon.Disable("HD_Uav_Busy".Translate());
             }
-            else if (wearer.Downed || wearer.InMentalState)
+            else if (EnduranceTicksLeft < DroneRecon.TripTicks)
             {
-                launch.Disable("HD_Raven_CannotThrow".Translate());
+                recon.Disable("HD_Recon_Battery".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod(), EnduranceTicksLeft.ToStringTicksToPeriod()));
             }
-
-            yield return launch;
+            yield return recon;
         }
 
-        /// <summary>An RQ-11 in the wearer's inventory.</summary>
-        private static Thing CarriedRaven(Pawn wearer)
+        /// <summary>Flies off the map toward an adjacent world tile; the Raven item goes with it and comes back to its operator.</summary>
+        private void DepartOnRecon(PlanetTile target)
         {
-            ThingDef ravenDef = DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.ItemDefName);
-            if (ravenDef == null || wearer.inventory == null)
+            Map map = Map;
+            Thing carried = grounded;
+            if (map == null || carried == null || !Spawned || !CanTakeCommands || EnduranceTicksLeft < DroneRecon.TripTicks)
             {
-                return null;
+                return;
             }
 
-            foreach (Thing thing in wearer.inventory.innerContainer)
-            {
-                if (thing.def == ravenDef)
-                {
-                    return thing;
-                }
-            }
-
-            return null;
-        }
-
-        private void BeginLaunch(Pawn wearer)
-        {
-            Map map = wearer.Map;
-            Find.Targeter.BeginTargeting(new TargetingParameters
-            {
-                canTargetLocations = true,
-                canTargetPawns = false,
-                canTargetBuildings = false,
-                canTargetItems = false,
-                validator = target => target.Cell.InBounds(map)
-            }, target =>
-            {
-                Thing carried = CarriedRaven(wearer);
-                ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.FlyingDefName);
-                if (carried == null || flyingDef == null || ActiveRaven != null || !wearer.Spawned || wearer.Downed)
-                {
-                    Messages.Message("HD_Raven_NoneCarried".Translate(), wearer, MessageTypeDefOf.RejectInput, false);
-                    return;
-                }
-
-                // Thrown by hand from where the operator stands.
-                IntVec3 cell = wearer.Position;
-                Thing raven = carried.stackCount > 1 ? carried.SplitOff(1) : carried;
-                wearer.inventory.innerContainer.Remove(raven);
-                if (!(GenSpawn.Spawn(ThingMaker.MakeThing(flyingDef), cell, map) is RavenUav flying))
-                {
-                    wearer.inventory.innerContainer.TryAdd(raven);
-                    return;
-                }
-
-                flying.Launch(raven, wearer, parent, target.Cell);
-                activeRaven = flying;
-                SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(cell, map));
-            });
+            grounded = null;
+            Pawn pawn = linkedOperator;
+            IntVec3 launchCell = pawn != null && pawn.Spawned && pawn.Map == map ? pawn.Position : Position;
+            Destroy(DestroyMode.Vanish);
+            DroneRecon.Depart(carried, false, pawn, map, launchCell, target);
         }
     }
 }
