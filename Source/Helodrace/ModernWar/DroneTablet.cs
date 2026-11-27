@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Verse.Sound;
@@ -24,8 +25,9 @@ namespace Helodrace
         private Thing activeFpv;
 
         private Pawn Wearer => (parent.ParentHolder as Pawn_ApparelTracker)?.pawn;
-        private RavenUav ActiveRaven => activeRaven is RavenUav raven && !raven.Destroyed && raven.Spawned ? raven : null;
-        private FpvDrone ActiveFpv => activeFpv is FpvDrone fpv && !fpv.Destroyed && fpv.Spawned ? fpv : null;
+        // The drone this tablet threw, wherever it is now: over a map, or in the world on an expedition.
+        private RavenUav ActiveRaven => activeRaven is RavenUav raven && !raven.Destroyed ? raven : null;
+        private FpvDrone ActiveFpv => activeFpv is FpvDrone fpv && !fpv.Destroyed ? fpv : null;
 
         public override void PostExposeData()
         {
@@ -48,12 +50,16 @@ namespace Helodrace
             }
 
             RavenUav raven = ActiveRaven;
-            if (raven != null && raven.Map == wearer.Map)
+            if (raven != null && raven.Spawned && raven.Map == wearer.Map)
             {
                 foreach (Gizmo gizmo in raven.CommandGizmos())
                 {
                     yield return gizmo;
                 }
+            }
+            else if (raven != null)
+            {
+                yield return FindGizmo(raven, "RQ-11");
             }
             else
             {
@@ -78,12 +84,16 @@ namespace Helodrace
             }
 
             FpvDrone fpv = ActiveFpv;
-            if (fpv != null && fpv.Map == wearer.Map)
+            if (fpv != null && fpv.Spawned && fpv.Map == wearer.Map)
             {
                 foreach (Gizmo gizmo in fpv.CommandGizmos())
                 {
                     yield return gizmo;
                 }
+            }
+            else if (fpv != null)
+            {
+                yield return FindGizmo(fpv, "FPV");
             }
             else
             {
@@ -106,6 +116,25 @@ namespace Helodrace
 
                 yield return launch;
             }
+        }
+
+        /// <summary>The drone is away on an expedition: its commands are on it, over its map; this takes the view there.</summary>
+        private static Gizmo FindGizmo(Thing drone, string name)
+        {
+            return new Command_Action
+            {
+                defaultLabel = "HD_Drone_Find_Label".Translate(name).ToString(),
+                defaultDesc = "HD_Drone_Find_Desc".Translate().ToString(),
+                icon = drone.def.uiIcon ?? BaseContent.BadTex,
+                action = () =>
+                {
+                    GlobalTargetInfo where = DroneExpedition.LocationOf(drone);
+                    if (where.IsValid)
+                    {
+                        CameraJumper.TryJump(where);
+                    }
+                }
+            };
         }
 
         // ---- RQ-11 ----------------------------------------------------------------------------------------------
@@ -239,7 +268,7 @@ namespace Helodrace
             };
             foreach (FpvModule module in FpvModules.Fittable)
             {
-                int carried = DroneRecon.CountCarried(pawn, FpvModules.ItemDef(module));
+                int carried = DroneCarry.CountCarried(pawn, FpvModules.ItemDef(module));
                 string label = "HD_FpvLaunch_ModuleOption".Translate(FpvModules.Label(module), carried).ToString();
                 if (carried <= 0)
                 {
@@ -292,7 +321,7 @@ namespace Helodrace
             foreach (ThingDef round in rounds)
             {
                 ThingDef picked = round;
-                options.Add(new FloatMenuOption("HD_FpvLaunch_RoundOption".Translate(round.LabelCap, DroneRecon.CountCarried(pawn, round)).ToString(),
+                options.Add(new FloatMenuOption("HD_FpvLaunch_RoundOption".Translate(round.LabelCap, DroneCarry.CountCarried(pawn, round)).ToString(),
                     () => ChooseFiber(pawn, module, picked, allowFiber, chosen)));
             }
 
@@ -302,7 +331,7 @@ namespace Helodrace
         private static void ChooseFiber(Pawn pawn, FpvModule module, ThingDef round, bool allowFiber, System.Action<FpvModule, bool, ThingDef> chosen)
         {
             ThingDef spoolDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvModules.FiberSpoolDefName);
-            if (!allowFiber || spoolDef == null || DroneRecon.CountCarried(pawn, spoolDef) <= 0)
+            if (!allowFiber || spoolDef == null || DroneCarry.CountCarried(pawn, spoolDef) <= 0)
             {
                 chosen(module, false, round);
                 return;

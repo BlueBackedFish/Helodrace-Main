@@ -89,26 +89,6 @@
   <HD_FpvDrone_Inspect_Module>Module: {0}</HD_FpvDrone_Inspect_Module>
   <HD_FpvDrone_Inspect_Rounds>Mortar round loaded: {0} ({1})</HD_FpvDrone_Inspect_Rounds>
   <HD_FpvDrone_Inspect_Fiber>Fiber-optic spool fitted</HD_FpvDrone_Inspect_Fiber>
-  <HD_Recon_Label>Long-range recon</HD_Recon_Label>
-  <HD_FpvDrone_Recon_Desc>Send the drone to scout the world tile right next to this map. It flies there, looks the tile over, reports what lies on it and flies back to where it was launched. The whole trip takes {0} of battery.</HD_FpvDrone_Recon_Desc>
-  <HD_Raven_Recon_Desc>Send the RQ-11 to scout the world tile right next to this map. It flies there, looks the tile over, reports what lies on it and flies back to its operator. The whole trip takes {0} of battery.</HD_Raven_Recon_Desc>
-  <HD_FpvDrone_Recon_Fiber>A drone trailing a fiber-optic thread cannot leave the map.</HD_FpvDrone_Recon_Fiber>
-  <HD_Recon_Battery>Not enough battery for the trip: it needs {0}, {1} left.</HD_Recon_Battery>
-  <HD_Recon_NoTile>Choose a tile on the world map.</HD_Recon_NoTile>
-  <HD_Recon_Here>That is this map's own tile. Choose a tile right next to it.</HD_Recon_Here>
-  <HD_Recon_NotAdjacent>Only a tile right next to this map's tile can be scouted.</HD_Recon_NotAdjacent>
-  <HD_Recon_Trip>Scout this tile. Trip: {0} (battery left {1})</HD_Recon_Trip>
-  <HD_Recon_Departed>{0} is flying out to scout the next tile. The trip takes {1}.</HD_Recon_Departed>
-  <HD_Recon_Report_Label>{0}: scouting report</HD_Recon_Report_Label>
-  <HD_Recon_Report_Ground>Ground: {0}, {1}.</HD_Recon_Report_Ground>
-  <HD_Recon_Report_Temperature>Average temperature: {0}.</HD_Recon_Report_Temperature>
-  <HD_Recon_Report_Object>Seen: {0}{1}</HD_Recon_Report_Object>
-  <HD_Recon_Report_Empty>Nothing but open land.</HD_Recon_Report_Empty>
-  <HD_Recon_HomeGone>The map {0} took off from is gone. The drone was lost.</HD_Recon_HomeGone>
-  <HD_Recon_Returned>{0} is back and has landed.</HD_Recon_Returned>
-  <HD_Recon_Inspect_Out>Flying out to scout the next tile: {0} left in all</HD_Recon_Inspect_Out>
-  <HD_Recon_Inspect_Observing>Looking the tile over: {0} left in all</HD_Recon_Inspect_Observing>
-  <HD_Recon_Inspect_Back>Flying home: {0} left</HD_Recon_Inspect_Back>
   <HD_FpvLaunch_Label>Launch FPV drone</HD_FpvLaunch_Label>
   <HD_FpvLaunch_Desc>Throw a packed FPV drone the wearer carries. Choose the module from those the wearer also carries (and a fiber-optic spool, if one is carried), then a spot or a target. When it lands, the drone and any module it did not use go back to its operator; a spent spool is gone.</HD_FpvLaunch_Desc>
   <HD_FpvLaunch_NoneCarried>The wearer is not carrying a packed FPV drone.</HD_FpvLaunch_NoneCarried>
@@ -119,14 +99,25 @@
   <HD_FpvLaunch_Fiber_Skip>Fly without a spool</HD_FpvLaunch_Fiber_Skip>
   <HD_FpvLaunch_Failed>The drone could not be launched: the parts are no longer carried.</HD_FpvLaunch_Failed>
   <HD_CaravanDrone_Label>Launch drone</HD_CaravanDrone_Label>
-  <HD_CaravanDrone_Desc>Send an RQ-11 Raven or a packed FPV drone one of the caravan's pawns carries to scout the world tile right next to the caravan's. For an FPV drone, choose its module from those that pawn carries. The caravan cannot move while the drone is away ({0} for the trip); it waits for it and takes it back.</HD_CaravanDrone_Desc>
+  <HD_CaravanDrone_Desc>Send an RQ-11 Raven or a packed FPV drone one of the caravan's pawns carries on an expedition to a place on a tile right next to the caravan's: a map that is already open, or a site or hostile settlement, whose map its arrival opens. It crosses the world at {0} per tile, flies over the map and flies back to the caravan when recalled. For an FPV drone, choose its module from those that pawn carries. The caravan cannot move while the drone is away; it waits for it and takes it back.</HD_CaravanDrone_Desc>
   <HD_CaravanDrone_None>No pawn in the caravan carries an RQ-11 Raven or a packed FPV drone.</HD_CaravanDrone_None>
   <HD_CaravanDrone_Away>A drone is away. The caravan waits for it.</HD_CaravanDrone_Away>
   <HD_CaravanDrone_Option>{0} ({1})</HD_CaravanDrone_Option>
   <HD_CaravanDrone_Failed>The drone could not be launched.</HD_CaravanDrone_Failed>
   <HD_CaravanDrone_Waiting>The caravan cannot move while its drone is away.</HD_CaravanDrone_Waiting>
-  <HD_Recon_ReturnedCaravan>{0} is back and has been loaded onto {1}.</HD_Recon_ReturnedCaravan>
-  <HD_Recon_CaravanGone>The caravan that sent {0} is gone. The drone was lost.</HD_Recon_CaravanGone>
+  <HD_Expedition_NotAdjacent>Only a place on a tile right next to this one can be flown to.</HD_Expedition_NotAdjacent>
+  <HD_Expedition_Departed>{0} is flying to {1}. Flight time: {2}.</HD_Expedition_Departed>
+  <HD_Expedition_Arrived>{0} has arrived over {1}.</HD_Expedition_Arrived>
+  <HD_Expedition_ArrivedHome>{0} is back over {1}.</HD_Expedition_ArrivedHome>
+  <HD_Expedition_ArrivedCaravan>{0} is back and has been loaded onto {1}.</HD_Expedition_ArrivedCaravan>
+  <HD_Expedition_TargetGone>The destination of {0} is gone. It is flying home.</HD_Expedition_TargetGone>
+  <HD_Expedition_HomeGone>{0} has nowhere to come back to and was lost.</HD_Expedition_HomeGone>
+  <HD_Expedition_Lost>{0} ran out of power on the way and was lost.</HD_Expedition_Lost>
+  <HD_Expedition_EnduranceOut>{0} is low on power and is flying home.</HD_Expedition_EnduranceOut>
+  <HD_SmallDrone_Expedition_Desc>Send the drone to a place on a tile right next to this map's: a map that is already open, such as a caravan's encounter, or a site or hostile settlement, whose map its arrival opens. It flies out over the map edge, crosses the world at {0} per tile and circles or hovers over the centre of the map it reaches. It needs battery for the way there, {1} over the place and the way back. Recall it from there and it flies back to where it was launched.</HD_SmallDrone_Expedition_Desc>
+  <HD_FpvDrone_Expedition_Fiber>A drone trailing a fiber-optic thread cannot leave the map.</HD_FpvDrone_Expedition_Fiber>
+  <HD_Drone_Find_Label>Find {0}</HD_Drone_Find_Label>
+  <HD_Drone_Find_Desc>Take the view to the drone this tablet threw, over another map or in the world. Its commands are on it there.</HD_Drone_Find_Desc>
   <HD_Mq1_TakeOff_Label>Take off</HD_Mq1_TakeOff_Label>
   <HD_Mq1_TakeOff_Desc>Take off along the way the aircraft faces and choose the point it circles. Fuel on board: {0} of flight.</HD_Mq1_TakeOff_Desc>
   <HD_Mq1_NoComputer>Needs a powered computer on this map to fly it.</HD_Mq1_NoComputer>
@@ -142,17 +133,12 @@
   <HD_Mq1_Expedition_Label>Expedition</HD_Mq1_Expedition_Label>
   <HD_Mq1_Expedition_Desc>Send the MQ-1 to another place on the world: a map that is already open, such as another colony or a caravan's encounter, or a site or hostile settlement, whose map its arrival opens ahead of any caravan. It flies out over the map edge, crosses the world at {0} per tile and circles the centre of the map it reaches. It needs fuel for the way there, an hour over the target and the way home; the computer at home keeps flying it. Choose the home colony to fly it back.</HD_Mq1_Expedition_Desc>
   <HD_Mq1_Expedition_NoTarget>Choose a colony, open map, site or hostile settlement on this layer.</HD_Mq1_Expedition_NoTarget>
-  <HD_Mq1_Expedition_Here>The MQ-1 is already over this map.</HD_Mq1_Expedition_Here>
+  <HD_Mq1_Expedition_Here>The aircraft is already over this map.</HD_Mq1_Expedition_Here>
   <HD_Mq1_Expedition_NoMap>This place has no map to fly over.</HD_Mq1_Expedition_NoMap>
   <HD_Mq1_Expedition_OutOfRange>Out of range: needs {0} of flight, {1} of fuel left.</HD_Mq1_Expedition_OutOfRange>
   <HD_Mq1_Expedition_EnterOpen>Enter the open map</HD_Mq1_Expedition_EnterOpen>
   <HD_Mq1_Expedition_Preload>Open the map on arrival</HD_Mq1_Expedition_Preload>
   <HD_Mq1_Expedition_Flight>Flight: {0} (fuel left {1})</HD_Mq1_Expedition_Flight>
-  <HD_Mq1_Expedition_Departed>The MQ-1 Predator is flying to {0}. Flight time: {1}.</HD_Mq1_Expedition_Departed>
-  <HD_Mq1_Expedition_Arrived>The MQ-1 Predator has arrived over {0}.</HD_Mq1_Expedition_Arrived>
-  <HD_Mq1_Expedition_ArrivedHome>The MQ-1 Predator is back over {0} and coming in to land.</HD_Mq1_Expedition_ArrivedHome>
-  <HD_Mq1_Expedition_TargetGone>The MQ-1's destination is gone. It is flying home.</HD_Mq1_Expedition_TargetGone>
-  <HD_Mq1_Expedition_HomeGone>The MQ-1 Predator has nowhere to land and was lost.</HD_Mq1_Expedition_HomeGone>
   <HD_Mq1_Expedition_Inspect>Flying to {0}: {1} left</HD_Mq1_Expedition_Inspect>
   <HD_Mq1_ShowAway_Label>Find MQ-1</HD_Mq1_ShowAway_Label>
   <HD_Mq1_ShowAway_Desc>Select this station's MQ-1 where it is now, over another map or in the world. Its commands are there.</HD_Mq1_ShowAway_Desc>

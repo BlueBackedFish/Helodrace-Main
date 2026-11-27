@@ -21,7 +21,9 @@ namespace Helodrace
         Strike,
         DropRun,
         Return,
-        Landing
+        Landing,
+        /// <summary>Flying straight out over the map edge on an expedition.</summary>
+        Leaving
     }
 
     /// <summary>
@@ -31,11 +33,12 @@ namespace Helodrace
     /// range. A fiber-optic spool pays its thread out along the flown path. It is either launched from a ground
     /// building or thrown from a colonist's inventory as a packed item with a module chosen at launch. When its
     /// battery runs flat it lands where it is. On landing it becomes the ground building again (or the packed item and
-    /// its module go back to the operator). It can also be sent on a long-range reconnaissance to an adjacent world
-    /// tile (<see cref="DroneRecon"/>). The player commands it by selecting it, or from the military tablet.
+    /// its module go back to the operator). It can also go on an expedition (<see cref="DroneExpedition"/>) to a place on
+    /// a tile right next to its map's, and be sent from a caravan on the world map. The player commands it by selecting
+    /// it, or from the military tablet.
     /// </summary>
     [StaticConstructorOnStartup]
-    public class FpvDrone : ThingWithComps
+    public class FpvDrone : ThingWithComps, IExpeditionAircraft
     {
         public const string FlyingDefName = "HD_FPVDrone_Flying";
 
@@ -88,6 +91,12 @@ namespace Helodrace
         private bool fromItem;
         /// <summary>Flown path of the fiber-optic thread as x, z cell coordinates, starting at the launch spot.</summary>
         private List<float> fiberPath = new List<float>();
+        /// <summary>The map it was launched on; it comes back there from an expedition. Null for one sent from a caravan.</summary>
+        private Map homeMap;
+        private Caravan homeCaravan;
+        private MapParent departDestination;
+        private bool departHomeward;
+        private float departHeading;
         private int batteryTicks = BatteryTicks;
         private int landingTicks;
         private int ticksSinceLaunch;
@@ -100,7 +109,17 @@ namespace Helodrace
         public Pawn Operator => operatorPawn;
         public int BatteryTicksLeft => Math.Max(0, batteryTicks);
         public bool HasFiber => Ground?.Fiber == true;
-        public bool CanTakeCommands => mode != FpvDroneMode.Landing;
+        public bool CanTakeCommands => mode != FpvDroneMode.Landing && mode != FpvDroneMode.Leaving;
+        public Thing AircraftThing => this;
+        public Map HomeMap => homeMap;
+        public Caravan HomeCaravan => homeCaravan;
+        public bool AdjacentOnly => true;
+        public string TransitDefName => "HD_FPVTransit";
+        public int LoiterTicks => DroneExpedition.SmallDroneLoiterTicks;
+        public int EnduranceTicksLeft => BatteryTicksLeft;
+        public bool IsAway => Map != null && Map != homeMap;
+        public static float CruiseSpeedValue => Profile.CruiseSpeed;
+        public static int BatteryValue => BatteryTicks;
         private Building_FpvDrone Ground => grounded as Building_FpvDrone;
         public FpvModule Module => Ground?.Module ?? FpvModule.None;
         public bool IsSpotting => Module == FpvModule.TargetAcquisition && mode != FpvDroneMode.Landing && IsOverMap && ticksSinceLaunch > 30;
@@ -108,6 +127,7 @@ namespace Helodrace
         public void Launch(Thing groundBuilding, LocalTargetInfo target)
         {
             grounded = groundBuilding;
+            homeMap = Map;
             home = Position;
             exactPosition = Position.ToVector3Shifted().ToNative();
             Vector2 offset = new Vector2(target.Cell.x + 0.5f, target.Cell.z + 0.5f) - FlatPosition;
@@ -151,9 +171,9 @@ namespace Helodrace
             ThingDef moduleDef = FpvModules.ItemDef(module);
             ThingDef spoolDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvModules.FiberSpoolDefName);
             bool roundLoaded = module == FpvModule.MortarDrop && round != null;
-            if (module != FpvModule.None && (moduleDef == null || DroneRecon.CountCarried(wearer, moduleDef) < 1)
-                || fiber && (spoolDef == null || DroneRecon.CountCarried(wearer, spoolDef) < 1)
-                || roundLoaded && DroneRecon.CountCarried(wearer, round) < 1
+            if (module != FpvModule.None && (moduleDef == null || DroneCarry.CountCarried(wearer, moduleDef) < 1)
+                || fiber && (spoolDef == null || DroneCarry.CountCarried(wearer, spoolDef) < 1)
+                || roundLoaded && DroneCarry.CountCarried(wearer, round) < 1
                 || !wearer.inventory.innerContainer.Contains(item))
             {
                 return null;
@@ -164,17 +184,17 @@ namespace Helodrace
             item.Destroy(DestroyMode.Vanish);
             if (module != FpvModule.None)
             {
-                DroneRecon.TakeCarried(wearer, moduleDef, 1);
+                DroneCarry.TakeCarried(wearer, moduleDef, 1);
             }
 
             if (fiber)
             {
-                DroneRecon.TakeCarried(wearer, spoolDef, 1);
+                DroneCarry.TakeCarried(wearer, spoolDef, 1);
             }
 
             if (roundLoaded)
             {
-                DroneRecon.TakeCarried(wearer, round, 1);
+                DroneCarry.TakeCarried(wearer, round, 1);
             }
 
             if (frame.Faction == null)
@@ -200,7 +220,7 @@ namespace Helodrace
         /// <summary>Flies over a target and releases one mortar round on it.</summary>
         public void DropOn(LocalTargetInfo target)
         {
-            if (Map == null || !target.Cell.InBounds(Map) || mode == FpvDroneMode.Landing || Module != FpvModule.MortarDrop
+            if (Map == null || !target.Cell.InBounds(Map) || !CanTakeCommands || Module != FpvModule.MortarDrop
                 || (Ground?.Rounds ?? 0) <= 0)
             {
                 return;
@@ -213,7 +233,7 @@ namespace Helodrace
 
         public void MoveTo(IntVec3 cell)
         {
-            if (Map == null || !cell.InBounds(Map) || mode == FpvDroneMode.Landing)
+            if (Map == null || !cell.InBounds(Map) || !CanTakeCommands)
             {
                 return;
             }
@@ -225,7 +245,7 @@ namespace Helodrace
 
         public void Strike(LocalTargetInfo target)
         {
-            if (Map == null || !target.Cell.InBounds(Map) || mode == FpvDroneMode.Landing || !FpvModules.IsWarhead(Module))
+            if (Map == null || !target.Cell.InBounds(Map) || !CanTakeCommands || !FpvModules.IsWarhead(Module))
             {
                 return;
             }
@@ -235,15 +255,174 @@ namespace Helodrace
             mode = FpvDroneMode.Strike;
         }
 
-        public void ReturnHome()
+        /// <summary>Back to where it was launched: over another map it first flies back across the world.</summary>
+        public void ReturnToBase()
         {
-            if (mode == FpvDroneMode.Landing)
+            if (!CanTakeCommands)
             {
                 return;
             }
 
             targetThing = null;
-            mode = FpvDroneMode.Return;
+            if (IsAway)
+            {
+                BeginDeparture(null, true);
+            }
+            else
+            {
+                mode = FpvDroneMode.Return;
+            }
+        }
+
+        /// <summary>
+        /// Takes a packed FPV drone out of a caravan pawn's pack with the chosen module and round (no fiber) and makes the
+        /// flying drone for its first leg across the world. It is on no map yet. Returns null when the parts are not carried.
+        /// </summary>
+        public static FpvDrone PrepareFromCaravan(Pawn pawn, FpvModule module, ThingDef round, Caravan caravan)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(FlyingDefName);
+            MinifiedThing packed = FpvLaunchMenu.CarriedFpv(pawn);
+            Building_FpvDrone frame = packed?.InnerThing as Building_FpvDrone;
+            ThingDef moduleDef = FpvModules.ItemDef(module);
+            bool roundLoaded = module == FpvModule.MortarDrop && round != null;
+            if (flyingDef == null || frame == null || module != FpvModule.None && (moduleDef == null || DroneCarry.CountCarried(pawn, moduleDef) < 1)
+                || roundLoaded && DroneCarry.CountCarried(pawn, round) < 1)
+            {
+                return null;
+            }
+
+            pawn.inventory.innerContainer.Remove(packed);
+            packed.GetDirectlyHeldThings().Remove(frame);
+            packed.Destroy(DestroyMode.Vanish);
+            if (module != FpvModule.None)
+            {
+                DroneCarry.TakeCarried(pawn, moduleDef, 1);
+            }
+
+            if (roundLoaded)
+            {
+                DroneCarry.TakeCarried(pawn, round, 1);
+            }
+
+            if (frame.Faction == null)
+            {
+                frame.SetFactionDirect(pawn.Faction);
+            }
+
+            frame.SetFitting(module, false, round, roundLoaded ? 1 : 0);
+            FpvDrone drone = (FpvDrone)ThingMaker.MakeThing(flyingDef);
+            drone.grounded = frame;
+            drone.operatorPawn = pawn;
+            drone.fromItem = true;
+            drone.homeCaravan = caravan;
+            drone.batteryTicks = BatteryTicks;
+            drone.ticksSinceLaunch = 60;
+            drone.mode = FpvDroneMode.Hover;
+            return drone;
+        }
+
+        public void BeginDeparture(MapParent destination, bool homeward)
+        {
+            if (Map == null || !homeward && destination == null)
+            {
+                return;
+            }
+
+            PlanetTile to = homeward ? DroneExpedition.HomeTile(this, Map.Tile) : destination.Tile;
+            departDestination = homeward ? null : destination;
+            departHomeward = homeward;
+            departHeading = DroneExpedition.HeadingFromTo(Map.Tile, to, heading);
+            targetThing = null;
+            mode = FpvDroneMode.Leaving;
+        }
+
+        /// <summary>Flight time left to its launch spot: out of this map, across the world, and in from the edge.</summary>
+        private int TicksHome()
+        {
+            PlanetTile here = Map.Tile;
+            PlanetTile home = DroneExpedition.HomeTile(this, here);
+            float cruise = Profile.CruiseSpeed;
+            int leave = DroneExpedition.TicksToClear(FlatPosition, DroneExpedition.HeadingFromTo(here, home, heading), new Vector2(Map.Size.x, Map.Size.z), cruise);
+            return (IsAway ? leave + DroneExpedition.TransitTicks(here, home) : 0) + HomeLandingTicks();
+        }
+
+        private int HomeLandingTicks() => homeMap != null ? DroneExpedition.TicksFromCentreToLeave(homeMap, Profile.CruiseSpeed) : 0;
+
+        /// <summary>Flight time of an expedition from here to <paramref name="target"/>, a short look over it and home again.</summary>
+        public int ExpeditionTicks(MapParent target)
+        {
+            float cruise = Profile.CruiseSpeed;
+            PlanetTile here = Map?.Tile ?? homeCaravan.Tile;
+            PlanetTile homeTile = DroneExpedition.HomeTile(this, here);
+            if (target.HasMap && target.Map == homeMap)
+            {
+                return TicksHome() + DroneExpedition.SmallDroneReserveTicks;
+            }
+
+            int leave = Map != null
+                ? DroneExpedition.TicksToClear(FlatPosition, DroneExpedition.HeadingFromTo(here, target.Tile, heading), new Vector2(Map.Size.x, Map.Size.z), cruise)
+                : 0;
+            return leave + DroneExpedition.TransitTicks(here, target.Tile) + LoiterTicks
+                + DroneExpedition.TicksFromCentreToLeave(target.Map, cruise) + DroneExpedition.TransitTicks(target.Tile, homeTile)
+                + HomeLandingTicks() + DroneExpedition.SmallDroneReserveTicks;
+        }
+
+        /// <summary>One tick in the world between maps: burns battery. Returns false once it is flat.</summary>
+        public bool TickTransit()
+        {
+            ticksSinceLaunch++;
+            return --batteryTicks > 0;
+        }
+
+        /// <summary>Comes in over the edge of <paramref name="map"/> from the side facing <paramref name="fromTile"/>.</summary>
+        public void ArriveOver(Map map, PlanetTile fromTile, bool homeward)
+        {
+            Vector2 size = new Vector2(map.Size.x, map.Size.z);
+            float inbound = DroneExpedition.HeadingFromTo(map.Tile, fromTile, heading + 180f);
+            Vector2 entry = DroneExpedition.EdgeEntryPoint(size, inbound);
+            departDestination = null;
+            departHomeward = false;
+            exactPosition = new Vector3(entry.X, exactPosition.Y, entry.Y);
+            heading = DroneFlightModel.NormalizeHeading(inbound + 180f);
+            speed = Profile.CruiseSpeed;
+            turnRate = 0f;
+            hasDesiredHeading = false;
+            Position = new IntVec3(Math.Clamp((int)MathF.Floor(entry.X), 0, map.Size.x - 1), 0, Math.Clamp((int)MathF.Floor(entry.Y), 0, map.Size.z - 1));
+            targetThing = null;
+            if (homeward && map == homeMap)
+            {
+                mode = FpvDroneMode.Return;
+            }
+            else
+            {
+                destination = map.Center;
+                mode = FpvDroneMode.Hover;
+            }
+        }
+
+        public void ReturnToCaravan(Caravan caravan)
+        {
+            Thing carried = grounded;
+            grounded = null;
+            Destroy(DestroyMode.Vanish);
+            if (carried is Building_FpvDrone frame)
+            {
+                foreach (Thing thing in Unpack(frame))
+                {
+                    CaravanInventoryUtility.GiveThing(caravan, thing);
+                }
+            }
+        }
+
+        public void LoseAircraft()
+        {
+            Thing carried = grounded;
+            grounded = null;
+            Destroy(DestroyMode.Vanish);
+            if (carried != null && !carried.Destroyed)
+            {
+                carried.Destroy(DestroyMode.Vanish);
+            }
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -275,6 +454,11 @@ namespace Helodrace
             Scribe_Values.Look(ref ticksSinceLaunch, "ticksSinceLaunch");
             Scribe_References.Look(ref operatorPawn, "operatorPawn");
             Scribe_Values.Look(ref fromItem, "fromItem");
+            Scribe_References.Look(ref homeMap, "homeMap");
+            Scribe_References.Look(ref homeCaravan, "homeCaravan");
+            Scribe_References.Look(ref departDestination, "departDestination");
+            Scribe_Values.Look(ref departHomeward, "departHomeward");
+            Scribe_Values.Look(ref departHeading, "departHeading");
             Scribe_Collections.Look(ref fiberPath, "fiberPath", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && fiberPath == null)
             {
@@ -312,9 +496,18 @@ namespace Helodrace
                 case FpvDroneMode.Landing:
                     TickLanding();
                     break;
+                case FpvDroneMode.Leaving:
+                    TickLeaving();
+                    break;
                 default:
                     TickHover();
                     break;
+            }
+
+            if (!Destroyed && Spawned && IsAway && mode == FpvDroneMode.Hover && batteryTicks <= TicksHome() + DroneExpedition.SmallDroneReserveTicks)
+            {
+                Messages.Message("HD_Expedition_EnduranceOut".Translate(LabelNoCount), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, false);
+                ReturnToBase();
             }
 
             if (!Destroyed)
@@ -440,6 +633,16 @@ namespace Helodrace
             }
         }
 
+        /// <summary>Straight out toward the destination until clear of the map, then into the world.</summary>
+        private void TickLeaving()
+        {
+            Fly(departHeading, Profile.CruiseSpeed, mayLeave: true);
+            if (DroneExpedition.IsClearOfMap(FlatPosition, new Vector2(Map.Size.x, Map.Size.z)))
+            {
+                DroneExpedition.Depart(this, departDestination, departHomeward);
+            }
+        }
+
         private void TickLanding()
         {
             landingTicks++;
@@ -460,11 +663,15 @@ namespace Helodrace
             Fly(desiredHeading, wanted);
         }
 
-        private void Fly(float desiredHeading, float desiredSpeed)
+        private void Fly(float desiredHeading, float desiredSpeed, bool mayLeave = false)
         {
             DroneFlightState state = FlightState;
             Vector2 mapSize = new Vector2(Map.Size.x, Map.Size.z);
-            desiredHeading = DroneFlightModel.KeepNearMap(state.Position, mapSize, DroneFlightModel.OffMapMargin(Profile), desiredHeading);
+            if (!mayLeave)
+            {
+                desiredHeading = DroneFlightModel.KeepNearMap(state.Position, mapSize, DroneFlightModel.OffMapMargin(Profile), desiredHeading);
+            }
+
             DroneFlightModel.Step(Profile, ref state, desiredHeading, desiredSpeed);
             exactPosition = new Vector3(state.Position.X, exactPosition.Y, state.Position.Y);
             heading = state.Heading;
@@ -611,7 +818,7 @@ namespace Helodrace
             {
                 foreach (Thing thing in Unpack(frame))
                 {
-                    DroneRecon.HandBack(thing, pawn, map, near);
+                    DroneCarry.HandBack(thing, pawn, map, near);
                 }
 
                 return;
@@ -729,48 +936,27 @@ namespace Helodrace
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/Halt", false) ?? BaseContent.BadTex,
                 Disabled = landing,
                 disabledReason = landingReason,
-                action = ReturnHome
+                action = ReturnToBase
             };
 
-            Command_Action recon = new Command_Action
+            Command_Action expedition = new Command_Action
             {
-                defaultLabel = "HD_Recon_Label".Translate().ToString(),
-                defaultDesc = "HD_FpvDrone_Recon_Desc".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod()).ToString(),
-                icon = ContentFinder<Texture2D>.Get("UI/Commands/LaunchReport", false) ?? BaseContent.BadTex,
-                action = () => DroneRecon.BeginTargeting(Map, BatteryTicksLeft, tile => DepartOnRecon(tile))
+                defaultLabel = "HD_Mq1_Expedition_Label".Translate().ToString(),
+                defaultDesc = "HD_SmallDrone_Expedition_Desc".Translate(DroneExpedition.TransitTicksPerTile.ToStringTicksToPeriod(),
+                    LoiterTicks.ToStringTicksToPeriod()).ToString(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/FormCaravan", false) ?? def.uiIcon ?? BaseContent.BadTex,
+                action = () => DroneExpedition.BeginTargeting(this)
             };
-            if (landing)
+            if (landing || !CanTakeCommands)
             {
-                recon.Disable(landingReason);
+                expedition.Disable(landing ? landingReason : "HD_Uav_Busy".Translate().ToString());
             }
             else if (HasFiber)
             {
-                recon.Disable("HD_FpvDrone_Recon_Fiber".Translate());
-            }
-            else if (BatteryTicksLeft < DroneRecon.TripTicks)
-            {
-                recon.Disable("HD_Recon_Battery".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod(), BatteryTicksLeft.ToStringTicksToPeriod()));
+                expedition.Disable("HD_FpvDrone_Expedition_Fiber".Translate());
             }
 
-            yield return recon;
-        }
-
-        /// <summary>Flies off the map toward an adjacent world tile; the carried drone goes with it and comes back afterwards.</summary>
-        private void DepartOnRecon(PlanetTile target)
-        {
-            Map map = Map;
-            Thing carried = grounded;
-            if (map == null || carried == null || !Spawned || !CanTakeCommands || HasFiber || BatteryTicksLeft < DroneRecon.TripTicks)
-            {
-                return;
-            }
-
-            grounded = null;
-            IntVec3 launchCell = home.IsValid ? home : Position;
-            Pawn pawn = operatorPawn;
-            bool item = fromItem;
-            Destroy(DestroyMode.Vanish);
-            DroneRecon.Depart(carried, item, pawn, map, launchCell, target);
+            yield return expedition;
         }
 
         private void BeginTargeting(FpvDroneMode order)

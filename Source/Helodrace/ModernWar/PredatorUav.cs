@@ -303,7 +303,7 @@ namespace Helodrace
     /// lines up, descends and rolls out onto the spot, where it becomes the parked building again. It turns home on
     /// its own when its fuel is down to what the way back needs.
     /// </summary>
-    public class PredatorUav : FixedWingUav
+    public class PredatorUav : FixedWingUav, IExpeditionAircraft
     {
         public const string FlyingDefName = "HD_MQ1_Flying";
         public const int MaxHellfires = 2;
@@ -368,6 +368,16 @@ namespace Helodrace
         public Map HomeMap => homeMap;
         public List<ThingDef> Rails => rails;
         public bool IsAway => Map != null && Map != homeMap;
+        public Thing AircraftThing => this;
+        public Caravan HomeCaravan => null;
+        public bool AdjacentOnly => false;
+        public string TransitDefName => DroneExpedition.TransitDefName;
+        public int LoiterTicks => DroneExpedition.MinimumLoiterTicks;
+
+        /// <summary>The MQ-1 is parked at its home map's station; nothing sends it from a caravan.</summary>
+        public void ReturnToCaravan(Caravan caravan)
+        {
+        }
         private float RunwayHeading => padRotation.AsAngle;
 
         public void TakeOff(Building_Mq1 parked, IntVec3 cell, Rot4 rotation, Vector2 center, IntVec3 orbitCenter)
@@ -491,8 +501,8 @@ namespace Helodrace
                 return Mathf.CeilToInt((Vector2.Distance(FlatPosition, padCenter) + ApproachLength * 2f) / CruiseSpeed);
             }
 
-            return Mq1Expedition.TicksToLeave(Map) + Mq1Expedition.TransitTicks(Map.Tile, homeMap?.Tile ?? Map.Tile)
-                + Mq1Expedition.TicksToLandAt(homeMap, ApproachLength);
+            return DroneExpedition.TicksToLeave(Map, CruiseSpeed) + DroneExpedition.TransitTicks(Map.Tile, homeMap?.Tile ?? Map.Tile)
+                + DroneExpedition.TicksToLandAt(homeMap, ApproachLength, CruiseSpeed);
         }
 
         /// <summary>Flight time of an expedition from here to <paramref name="target"/>, a loiter there and home again.</summary>
@@ -505,9 +515,9 @@ namespace Helodrace
                 return TicksHome() + FuelReserveTicks;
             }
 
-            return Mq1Expedition.TicksToLeave(Map) + Mq1Expedition.TransitTicks(here, target.Tile)
-                + Mq1Expedition.MinimumLoiterTicks + Mq1Expedition.TicksToLeave(target.Map)
-                + Mq1Expedition.TransitTicks(target.Tile, home) + Mq1Expedition.TicksToLandAt(homeMap, ApproachLength)
+            return DroneExpedition.TicksToLeave(Map, CruiseSpeed) + DroneExpedition.TransitTicks(here, target.Tile)
+                + DroneExpedition.MinimumLoiterTicks + DroneExpedition.TicksToLeave(target.Map, CruiseSpeed)
+                + DroneExpedition.TransitTicks(target.Tile, home) + DroneExpedition.TicksToLandAt(homeMap, ApproachLength, CruiseSpeed)
                 + FuelReserveTicks;
         }
 
@@ -526,7 +536,7 @@ namespace Helodrace
             strikeTarget = LocalTargetInfo.Invalid;
             departDestination = homeward ? null : destination;
             departHomeward = homeward;
-            departHeading = Mq1Expedition.HeadingFromTo(Map.Tile, to, heading);
+            departHeading = DroneExpedition.HeadingFromTo(Map.Tile, to, heading);
             mode = UavMode.Leaving;
         }
 
@@ -535,9 +545,9 @@ namespace Helodrace
         {
             --enduranceTicks; // the base tick counts fuel only while it takes commands
             Fly(departHeading, Profile.CruiseSpeed, mayLeave: true);
-            if (Mq1Expedition.IsClearOfMap(FlatPosition, MapSize))
+            if (DroneExpedition.IsClearOfMap(FlatPosition, MapSize))
             {
-                Mq1Expedition.Depart(this, departDestination, departHomeward);
+                DroneExpedition.Depart(this, departDestination, departHomeward);
             }
         }
 
@@ -556,8 +566,8 @@ namespace Helodrace
         public void ArriveOver(Map map, PlanetTile fromTile, bool homeward)
         {
             Vector2 size = new Vector2(map.Size.x, map.Size.z);
-            float inbound = Mq1Expedition.HeadingFromTo(map.Tile, fromTile, heading + 180f);
-            Vector2 entry = Mq1Expedition.EdgeEntryPoint(size, inbound);
+            float inbound = DroneExpedition.HeadingFromTo(map.Tile, fromTile, heading + 180f);
+            Vector2 entry = DroneExpedition.EdgeEntryPoint(size, inbound);
             departDestination = null;
             departHomeward = false;
             outbound = false;
@@ -840,9 +850,9 @@ namespace Helodrace
             Command_Action expedition = new Command_Action
             {
                 defaultLabel = "HD_Mq1_Expedition_Label".Translate().ToString(),
-                defaultDesc = "HD_Mq1_Expedition_Desc".Translate(Mq1Expedition.TransitTicksPerTile.ToStringTicksToPeriod()).ToString(),
+                defaultDesc = "HD_Mq1_Expedition_Desc".Translate(DroneExpedition.TransitTicksPerTile.ToStringTicksToPeriod()).ToString(),
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/FormCaravan", false) ?? def.uiIcon ?? BaseContent.BadTex,
-                action = () => Mq1Expedition.BeginTargeting(this)
+                action = () => DroneExpedition.BeginTargeting(this)
             };
             if (!CanTakeCommands)
             {
@@ -922,7 +932,7 @@ namespace Helodrace
             }
 
             // Away on an expedition: select it over its map or in the world, where its commands are.
-            GlobalTargetInfo away = Mq1Expedition.AwayAircraft(parent.Map);
+            GlobalTargetInfo away = DroneExpedition.AwayAircraft(parent.Map);
             if (away.IsValid)
             {
                 yield return new Command_Action

@@ -40,7 +40,7 @@ namespace Helodrace
 
             Vector2 size = new Vector2(map.Size.x, map.Size.z);
             float inbound = Rand.Range(0f, 360f);
-            Vector2 entry = Mq1Expedition.EdgeEntryPoint(size, inbound);
+            Vector2 entry = DroneExpedition.EdgeEntryPoint(size, inbound);
             IntVec3 cell = new IntVec3(
                 Math.Clamp((int)MathF.Floor(entry.X), 0, map.Size.x - 1), 0,
                 Math.Clamp((int)MathF.Floor(entry.Y), 0, map.Size.z - 1));
@@ -71,7 +71,7 @@ namespace Helodrace
             }
 
             Fly(leaveHeading, Profile.CruiseSpeed, mayLeave: true);
-            if (Mq1Expedition.IsClearOfMap(FlatPosition, MapSize))
+            if (DroneExpedition.IsClearOfMap(FlatPosition, MapSize))
             {
                 Destroy(DestroyMode.Vanish);
                 GameComponent_HighContact.Instance?.Notify_FlyoverLeft();

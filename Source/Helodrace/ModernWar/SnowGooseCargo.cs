@@ -497,8 +497,8 @@ namespace Helodrace
         /// <summary>Comes in over the edge of <paramref name="map"/> from the direction of <paramref name="fromTile"/>.</summary>
         public void ArriveOver(Map map, PlanetTile fromTile)
         {
-            float inbound = Mq1Expedition.HeadingFromTo(map.Tile, fromTile, 0f);
-            position = Mq1Expedition.EdgeEntryPoint(new Vector2(map.Size.x, map.Size.z), inbound);
+            float inbound = DroneExpedition.HeadingFromTo(map.Tile, fromTile, 0f);
+            position = DroneExpedition.EdgeEntryPoint(new Vector2(map.Size.x, map.Size.z), inbound);
             heading = DroneFlightModel.NormalizeHeading(inbound + 180f);
             speed = SnowGoose.CruiseSpeed;
             altitude = 1f;
@@ -764,9 +764,9 @@ namespace Helodrace
             PlanetTile to = companyRun ? homeTile : returning ? originMap?.Tile ?? Map.Tile : destination?.Tile ?? Map.Tile;
             UpdateRotor(0f);
             Climb();
-            Turn(Mq1Expedition.HeadingFromTo(Map.Tile, to, heading));
+            Turn(DroneExpedition.HeadingFromTo(Map.Tile, to, heading));
             Move();
-            if (Mq1Expedition.IsClearOfMap(position, MapSize))
+            if (DroneExpedition.IsClearOfMap(position, MapSize))
             {
                 if (companyRun)
                 {

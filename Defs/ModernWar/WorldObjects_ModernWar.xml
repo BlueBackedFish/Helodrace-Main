@@ -33,12 +33,12 @@
     <allowCaravanIncidentsWhichGenerateMap>false</allowCaravanIncidentsWhichGenerateMap>
   </WorldObjectDef>
 
-  <!-- RQ-11 and FPV drones on a long-range reconnaissance to the tile next to their map (Helodrace.DroneRecon). -->
+  <!-- RQ-11 and FPV drones on an expedition (Helodrace.DroneExpedition), like the MQ-1 above. -->
   <WorldObjectDef>
-    <defName>HD_ReconTransit_Raven</defName>
+    <defName>HD_RQ11Transit</defName>
     <label>RQ-11 Raven</label>
-    <description>An RQ-11 Raven on a reconnaissance flight over the next tile. It will look the tile over, report and fly back to its operator.</description>
-    <worldObjectClass>Helodrace.HelodDroneRecon</worldObjectClass>
+    <description>An RQ-11 Raven in flight between places. It is flown from its operator's military tablet.</description>
+    <worldObjectClass>Helodrace.HelodUavTransit</worldObjectClass>
     <texture>Weapons/ModernWar/Drones/HD_RQ11</texture>
     <useDynamicDrawer>true</useDynamicDrawer>
     <expandingIcon>true</expandingIcon>
@@ -51,10 +51,10 @@
   </WorldObjectDef>
 
   <WorldObjectDef>
-    <defName>HD_ReconTransit_Fpv</defName>
+    <defName>HD_FPVTransit</defName>
     <label>FPV drone</label>
-    <description>An FPV drone on a reconnaissance flight over the next tile. It will look the tile over, report and fly back to where it was launched.</description>
-    <worldObjectClass>Helodrace.HelodDroneRecon</worldObjectClass>
+    <description>An FPV drone in flight between places.</description>
+    <worldObjectClass>Helodrace.HelodUavTransit</worldObjectClass>
     <texture>Weapons/ModernWar/Drones/HD_FPVDrone_Flying_east</texture>
     <useDynamicDrawer>true</useDynamicDrawer>
     <expandingIcon>true</expandingIcon>

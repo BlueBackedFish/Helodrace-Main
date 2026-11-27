@@ -391,9 +391,10 @@ namespace Helodrace
     /// <summary>
     /// RQ-11 Raven: an item a colonist carries; a colonist wearing a military tablet throws it by hand and flies it
     /// from the tablet. Recalled, it glides in to the operator, who catches it back into their inventory (it lands
-    /// beside them if they cannot). A flat battery (2 in-game hours) glides it down where it is.
+    /// beside them if they cannot). A flat battery (2 in-game hours) glides it down where it is. It can also go on an
+    /// expedition (<see cref="DroneExpedition"/>) to a place on a tile right next to its map's, and be sent from a caravan.
     /// </summary>
-    public class RavenUav : FixedWingUav
+    public class RavenUav : FixedWingUav, IExpeditionAircraft
     {
         public const string FlyingDefName = "HD_RQ11_Flying";
         public const string ItemDefName = "HD_RQ11Raven";
@@ -415,6 +416,13 @@ namespace Helodrace
         private Thing grounded;
         private Pawn linkedOperator;
         private Thing linkedTablet;
+        /// <summary>The map it was thrown on, and where its operator stood; it comes back there from an expedition.</summary>
+        private Map homeMap;
+        private IntVec3 launchCell = IntVec3.Invalid;
+        private Caravan homeCaravan;
+        private MapParent departDestination;
+        private bool departHomeward;
+        private float departHeading;
 
         protected override DroneFlightProfile Profile => RavenProfile;
         protected override float OrbitRadius => 6f;
@@ -428,23 +436,149 @@ namespace Helodrace
         public override Faction OwnerFaction => grounded?.Faction ?? linkedOperator?.Faction;
         /// <summary>The colonist flying it from the tablet.</summary>
         public Pawn Operator => linkedOperator;
+        public Thing AircraftThing => this;
+        public Map HomeMap => homeMap;
+        public Caravan HomeCaravan => homeCaravan;
+        public bool AdjacentOnly => true;
+        public string TransitDefName => "HD_RQ11Transit";
+        public int LoiterTicks => DroneExpedition.SmallDroneLoiterTicks;
+        public bool IsAway => Map != null && Map != homeMap;
+        public static float CruiseSpeedValue => RavenProfile.CruiseSpeed;
+        public static int EnduranceValue => 5000;
 
         public void Launch(Thing raven, Pawn operatorPawn, Thing tablet, IntVec3 center)
         {
             grounded = raven;
             linkedOperator = operatorPawn;
             linkedTablet = tablet;
+            homeMap = Map;
+            launchCell = Position;
             Vector2 start = CellCenter(Position);
             Vector2 toward = CellCenter(center) - start;
             BeginFlight(start, toward.LengthSquared() > 0.01f ? DroneFlightModel.HeadingOf(toward) : operatorPawn.Rotation.AsAngle,
                 RavenProfile.CruiseSpeed, center);
         }
 
-        public void Recall()
+        /// <summary>Prepares a Raven taken from a caravan pawn's pack for its first leg across the world (it is on no map yet).</summary>
+        public void PrepareFromCaravan(Thing raven, Pawn operatorPawn, Caravan caravan)
         {
-            if (CanTakeCommands)
+            grounded = raven;
+            linkedOperator = operatorPawn;
+            homeCaravan = caravan;
+            enduranceTicks = MaxEnduranceTicks;
+        }
+
+        public void Recall() => ReturnToBase();
+
+        /// <summary>Back to its operator: over another map it first flies back across the world.</summary>
+        public void ReturnToBase()
+        {
+            if (!CanTakeCommands)
+            {
+                return;
+            }
+
+            if (IsAway)
+            {
+                BeginDeparture(null, true);
+            }
+            else
             {
                 mode = UavMode.Return;
+            }
+        }
+
+        public void BeginDeparture(MapParent destination, bool homeward)
+        {
+            if (Map == null || !homeward && destination == null)
+            {
+                return;
+            }
+
+            PlanetTile to = homeward ? DroneExpedition.HomeTile(this, Map.Tile) : destination.Tile;
+            departDestination = homeward ? null : destination;
+            departHomeward = homeward;
+            departHeading = DroneExpedition.HeadingFromTo(Map.Tile, to, heading);
+            mode = UavMode.Leaving;
+        }
+
+        /// <summary>Flight time left to its operator: out of this map, across the world, and in from the edge.</summary>
+        private int TicksHome()
+        {
+            PlanetTile here = Map.Tile;
+            PlanetTile home = DroneExpedition.HomeTile(this, here);
+            float speed = RavenProfile.CruiseSpeed;
+            int leave = DroneExpedition.TicksToClear(FlatPosition, DroneExpedition.HeadingFromTo(here, home, heading), MapSize, speed);
+            return (IsAway ? leave + DroneExpedition.TransitTicks(here, home) : 0) + HomeLandingTicks();
+        }
+
+        private int HomeLandingTicks() => homeMap != null ? DroneExpedition.TicksFromCentreToLeave(homeMap, RavenProfile.CruiseSpeed) : 0;
+
+        /// <summary>Flight time of an expedition from here to <paramref name="target"/>, a short look over it and home again.</summary>
+        public int ExpeditionTicks(MapParent target)
+        {
+            float speed = RavenProfile.CruiseSpeed;
+            PlanetTile here = Map?.Tile ?? homeCaravan.Tile;
+            PlanetTile home = DroneExpedition.HomeTile(this, here);
+            if (target.HasMap && target.Map == homeMap)
+            {
+                return TicksHome() + DroneExpedition.SmallDroneReserveTicks;
+            }
+
+            int leave = Map != null
+                ? DroneExpedition.TicksToClear(FlatPosition, DroneExpedition.HeadingFromTo(here, target.Tile, heading), MapSize, speed)
+                : 0;
+            return leave + DroneExpedition.TransitTicks(here, target.Tile) + LoiterTicks
+                + DroneExpedition.TicksFromCentreToLeave(target.Map, speed) + DroneExpedition.TransitTicks(target.Tile, home)
+                + HomeLandingTicks() + DroneExpedition.SmallDroneReserveTicks;
+        }
+
+        /// <summary>One tick in the world between maps: burns battery. Returns false once it is flat.</summary>
+        public bool TickTransit()
+        {
+            flightTicks++;
+            return --enduranceTicks > 0;
+        }
+
+        /// <summary>Comes in over the edge of <paramref name="map"/> from the side facing <paramref name="fromTile"/>.</summary>
+        public void ArriveOver(Map map, PlanetTile fromTile, bool homeward)
+        {
+            Vector2 size = new Vector2(map.Size.x, map.Size.z);
+            float inbound = DroneExpedition.HeadingFromTo(map.Tile, fromTile, heading + 180f);
+            Vector2 entry = DroneExpedition.EdgeEntryPoint(size, inbound);
+            departDestination = null;
+            departHomeward = false;
+            PlaceInFlight(entry, inbound + 180f, RavenProfile.CruiseSpeed);
+            if (homeward && map == homeMap)
+            {
+                mode = UavMode.Return;
+            }
+            else
+            {
+                mode = UavMode.Orbit;
+                SetOrbit(map.Center);
+            }
+        }
+
+        public void ReturnToCaravan(Caravan caravan)
+        {
+            Thing carried = grounded;
+            grounded = null;
+            Destroy(DestroyMode.Vanish);
+            if (carried != null && !carried.Destroyed)
+            {
+                CaravanInventoryUtility.GiveThing(caravan, carried);
+            }
+        }
+
+        public void LoseAircraft()
+        {
+            Thing carried = grounded;
+            grounded = null;
+            Destroy(DestroyMode.Vanish);
+            if (carried != null && !carried.Destroyed)
+            {
+                carried.Destroy(DestroyMode.Vanish);
             }
         }
 
@@ -454,6 +588,12 @@ namespace Helodrace
             Scribe_Deep.Look(ref grounded, "grounded");
             Scribe_References.Look(ref linkedOperator, "linkedOperator");
             Scribe_References.Look(ref linkedTablet, "linkedTablet");
+            Scribe_References.Look(ref homeMap, "homeMap");
+            Scribe_Values.Look(ref launchCell, "launchCell", IntVec3.Invalid);
+            Scribe_References.Look(ref homeCaravan, "homeCaravan");
+            Scribe_References.Look(ref departDestination, "departDestination");
+            Scribe_Values.Look(ref departHomeward, "departHomeward");
+            Scribe_Values.Look(ref departHeading, "departHeading");
         }
 
         protected override void TickMode()
@@ -471,15 +611,30 @@ namespace Helodrace
                         SetDown();
                     }
                     break;
+                case UavMode.Leaving:
+                    --enduranceTicks; // the base tick counts battery only while it takes commands
+                    Fly(departHeading, Profile.CruiseSpeed, mayLeave: true);
+                    if (DroneExpedition.IsClearOfMap(FlatPosition, MapSize))
+                    {
+                        DroneExpedition.Depart(this, departDestination, departHomeward);
+                    }
+                    break;
                 default:
                     base.TickMode();
                     break;
+            }
+
+            if (!Destroyed && Spawned && IsAway && mode == UavMode.Orbit && enduranceTicks <= TicksHome() + DroneExpedition.SmallDroneReserveTicks)
+            {
+                Messages.Message("HD_Expedition_EnduranceOut".Translate(LabelNoCount), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, false);
+                ReturnToBase();
             }
         }
 
         private void TickReturn()
         {
-            IntVec3 home = linkedOperator != null && linkedOperator.Spawned && linkedOperator.Map == Map ? linkedOperator.Position : orbitCenter;
+            IntVec3 home = linkedOperator != null && linkedOperator.Spawned && linkedOperator.Map == Map ? linkedOperator.Position
+                : Map == homeMap && launchCell.IsValid ? launchCell : orbitCenter;
             if (!home.IsValid)
             {
                 home = Position;
@@ -572,39 +727,20 @@ namespace Helodrace
             }
             yield return acquire;
 
-            Command_Action recon = new Command_Action
+            Command_Action expedition = new Command_Action
             {
-                defaultLabel = "HD_Recon_Label".Translate().ToString(),
-                defaultDesc = "HD_Raven_Recon_Desc".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod()).ToString(),
-                icon = ContentFinder<Texture2D>.Get("UI/Commands/LaunchReport", false) ?? BaseContent.BadTex,
-                action = () => DroneRecon.BeginTargeting(Map, EnduranceTicksLeft, tile => DepartOnRecon(tile))
+                defaultLabel = "HD_Mq1_Expedition_Label".Translate().ToString(),
+                defaultDesc = "HD_SmallDrone_Expedition_Desc".Translate(DroneExpedition.TransitTicksPerTile.ToStringTicksToPeriod(),
+                    LoiterTicks.ToStringTicksToPeriod()).ToString(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/FormCaravan", false) ?? def.uiIcon ?? BaseContent.BadTex,
+                action = () => DroneExpedition.BeginTargeting(this)
             };
             if (!CanTakeCommands)
             {
-                recon.Disable("HD_Uav_Busy".Translate());
-            }
-            else if (EnduranceTicksLeft < DroneRecon.TripTicks)
-            {
-                recon.Disable("HD_Recon_Battery".Translate(DroneRecon.TripTicks.ToStringTicksToPeriod(), EnduranceTicksLeft.ToStringTicksToPeriod()));
-            }
-            yield return recon;
-        }
-
-        /// <summary>Flies off the map toward an adjacent world tile; the Raven item goes with it and comes back to its operator.</summary>
-        private void DepartOnRecon(PlanetTile target)
-        {
-            Map map = Map;
-            Thing carried = grounded;
-            if (map == null || carried == null || !Spawned || !CanTakeCommands || EnduranceTicksLeft < DroneRecon.TripTicks)
-            {
-                return;
+                expedition.Disable("HD_Uav_Busy".Translate());
             }
 
-            grounded = null;
-            Pawn pawn = linkedOperator;
-            IntVec3 launchCell = pawn != null && pawn.Spawned && pawn.Map == map ? pawn.Position : Position;
-            Destroy(DestroyMode.Vanish);
-            DroneRecon.Depart(carried, false, pawn, map, launchCell, target);
+            yield return expedition;
         }
     }
 }
