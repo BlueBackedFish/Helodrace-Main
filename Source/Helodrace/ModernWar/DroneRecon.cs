@@ -42,19 +42,19 @@ namespace Helodrace
         }
 
         /// <summary>Why the drone cannot be sent to <paramref name="tile"/>, or null if it can.</summary>
-        public static string RejectReason(Map map, int batteryTicks, PlanetTile tile)
+        public static string RejectReason(PlanetTile origin, int batteryTicks, PlanetTile tile)
         {
-            if (map == null || !tile.Valid)
+            if (!origin.Valid || !tile.Valid)
             {
                 return "HD_Recon_NoTile".Translate();
             }
 
-            if (tile == map.Tile)
+            if (tile == origin)
             {
                 return "HD_Recon_Here".Translate();
             }
 
-            if (!IsAdjacent(map.Tile, tile))
+            if (!IsAdjacent(origin, tile))
             {
                 return "HD_Recon_NotAdjacent".Translate();
             }
@@ -70,15 +70,24 @@ namespace Helodrace
         /// <summary>Opens the world map to choose the adjacent tile to scout; <paramref name="depart"/> runs with the chosen tile.</summary>
         public static void BeginTargeting(Map map, int batteryTicks, Action<PlanetTile> depart)
         {
-            if (map == null)
+            if (map != null)
+            {
+                BeginTargeting(map.Tile, batteryTicks, depart);
+            }
+        }
+
+        /// <summary>The same from any world tile, such as the tile a caravan stands on.</summary>
+        public static void BeginTargeting(PlanetTile origin, int batteryTicks, Action<PlanetTile> depart)
+        {
+            if (!origin.Valid)
             {
                 return;
             }
 
-            CameraJumper.TryJump(new GlobalTargetInfo(map.Tile));
+            CameraJumper.TryJump(new GlobalTargetInfo(origin));
             Find.WorldTargeter.BeginTargeting(target =>
             {
-                string reason = RejectReason(map, batteryTicks, target.Tile);
+                string reason = RejectReason(origin, batteryTicks, target.Tile);
                 if (reason != null)
                 {
                     Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
@@ -86,11 +95,10 @@ namespace Helodrace
                 }
 
                 depart(target.Tile);
-                CameraJumper.TryJump(new GlobalTargetInfo(map.Tile));
                 return true;
-            }, true, closeWorldTabWhenFinished: true, extraLabelGetter: target =>
+            }, true, closeWorldTabWhenFinished: false, extraLabelGetter: target =>
             {
-                string reason = RejectReason(map, batteryTicks, target.Tile);
+                string reason = RejectReason(origin, batteryTicks, target.Tile);
                 if (reason != null)
                 {
                     return reason.Colorize(ColoredText.WarningColor);
@@ -103,22 +111,145 @@ namespace Helodrace
         /// <summary>Takes the carried drone off its map into a world object flying to the tile.</summary>
         public static void Depart(Thing carried, bool fromItem, Pawn operatorPawn, Map map, IntVec3 launchCell, PlanetTile target)
         {
+            if (map == null || !Launch(carried, fromItem, operatorPawn, map.Tile, launchCell, null, target))
+            {
+                FallBackHome(carried, fromItem, operatorPawn, map, launchCell);
+            }
+        }
+
+        private static bool Launch(Thing carried, bool fromItem, Pawn operatorPawn, PlanetTile homeTile, IntVec3 launchCell, Caravan caravan, PlanetTile target)
+        {
             bool raven = !(carried is Building_FpvDrone);
             WorldObjectDef def = DefDatabase<WorldObjectDef>.GetNamedSilentFail(raven ? RavenTransitDefName : FpvTransitDefName);
-            if (def == null || map == null)
+            if (def == null)
             {
                 Log.ErrorOnce("Helodrace: drone reconnaissance world object def is missing.", 97160411);
-                FallBackHome(carried, fromItem, operatorPawn, map, launchCell);
-                return;
+                return false;
             }
 
             HelodDroneRecon recon = (HelodDroneRecon)WorldObjectMaker.MakeWorldObject(def);
-            recon.Tile = map.Tile;
-            recon.SetFaction(operatorPawn?.Faction ?? carried.Faction ?? Faction.OfPlayer);
-            recon.Begin(carried, fromItem, operatorPawn, map.Tile, launchCell, target);
+            recon.Tile = homeTile;
+            recon.SetFaction(operatorPawn?.Faction ?? caravan?.Faction ?? carried.Faction ?? Faction.OfPlayer);
+            recon.Begin(carried, fromItem, operatorPawn, homeTile, launchCell, target, caravan);
             Find.WorldObjects.Add(recon);
             Messages.Message("HD_Recon_Departed".Translate(carried.LabelNoCount, TripTicks.ToStringTicksToPeriod()), recon,
                 MessageTypeDefOf.NeutralEvent, false);
+            return true;
+        }
+
+        /// <summary>A caravan's drone is away on a reconnaissance: the caravan cannot move until it is back.</summary>
+        public static bool IsReconActive(Caravan caravan)
+        {
+            if (caravan == null)
+            {
+                return false;
+            }
+
+            foreach (WorldObject worldObject in Find.WorldObjects.AllWorldObjects)
+            {
+                if (worldObject is HelodDroneRecon recon && recon.HomeCaravan == caravan)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The drone a pawn carries that can scout: a packed FPV drone, or an RQ-11 Raven.</summary>
+        public static Thing CarriedDrone(Pawn pawn, bool fpv)
+        {
+            if (pawn?.inventory == null)
+            {
+                return null;
+            }
+
+            if (fpv)
+            {
+                return FpvLaunchMenu.CarriedFpv(pawn);
+            }
+
+            ThingDef ravenDef = DefDatabase<ThingDef>.GetNamedSilentFail(RavenUav.ItemDefName);
+            foreach (Thing thing in pawn.inventory.innerContainer)
+            {
+                if (thing.def == ravenDef)
+                {
+                    return thing;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Sends a caravan pawn's drone from the world map: the Raven item, or the packed FPV drone with the chosen module
+        /// and round from the pawn's inventory (no fiber: a drone trailing fiber cannot leave). The caravan stops and waits.
+        /// </summary>
+        public static bool DepartFromCaravan(Caravan caravan, Pawn pawn, bool fpv, FpvModule module, ThingDef round, PlanetTile target)
+        {
+            Thing item = CarriedDrone(pawn, fpv);
+            if (caravan == null || item == null || IsReconActive(caravan) || !IsAdjacent(caravan.Tile, target))
+            {
+                return false;
+            }
+
+            Thing carried;
+            if (fpv)
+            {
+                MinifiedThing packed = (MinifiedThing)item;
+                Building_FpvDrone frame = (Building_FpvDrone)packed.InnerThing;
+                ThingDef moduleDef = FpvModules.ItemDef(module);
+                bool roundLoaded = module == FpvModule.MortarDrop && round != null;
+                if (module != FpvModule.None && (moduleDef == null || CountCarried(pawn, moduleDef) < 1) || roundLoaded && CountCarried(pawn, round) < 1)
+                {
+                    return false;
+                }
+
+                pawn.inventory.innerContainer.Remove(packed);
+                packed.GetDirectlyHeldThings().Remove(frame);
+                packed.Destroy(DestroyMode.Vanish);
+                if (module != FpvModule.None)
+                {
+                    TakeCarried(pawn, moduleDef, 1);
+                }
+
+                if (roundLoaded)
+                {
+                    TakeCarried(pawn, round, 1);
+                }
+
+                if (frame.Faction == null)
+                {
+                    frame.SetFactionDirect(pawn.Faction);
+                }
+
+                frame.SetFitting(module, false, round, roundLoaded ? 1 : 0);
+                carried = frame;
+            }
+            else
+            {
+                carried = item.stackCount > 1 ? item.SplitOff(1) : item;
+                pawn.inventory.innerContainer.Remove(carried);
+            }
+
+            caravan.pather.StopDead();
+            return Launch(carried, fpv, pawn, caravan.Tile, IntVec3.Invalid, caravan, target);
+        }
+
+        /// <summary>Gives a returned item (and the module and round of a returned FPV drone) back to the caravan.</summary>
+        public static void ReturnToCaravan(Thing carried, Caravan caravan)
+        {
+            if (carried is Building_FpvDrone frame)
+            {
+                foreach (Thing thing in FpvDrone.Unpack(frame))
+                {
+                    CaravanInventoryUtility.GiveThing(caravan, thing);
+                }
+            }
+            else
+            {
+                CaravanInventoryUtility.GiveThing(caravan, carried);
+            }
         }
 
         private static void FallBackHome(Thing carried, bool fromItem, Pawn operatorPawn, Map map, IntVec3 launchCell)
@@ -261,6 +392,7 @@ namespace Helodrace
         private PlanetTile homeTile = PlanetTile.Invalid;
         private IntVec3 launchCell = IntVec3.Invalid;
         private PlanetTile targetTile = PlanetTile.Invalid;
+        private Caravan homeCaravan;
         private Phase phase;
         private int phaseTicks;
         private int phaseLength;
@@ -270,6 +402,8 @@ namespace Helodrace
             aircraft = new ThingOwner<Thing>(this, LookMode.Deep, false);
         }
 
+        /// <summary>The caravan that sent it from the world map (it waits for the drone); null for one sent from a map.</summary>
+        public Caravan HomeCaravan => homeCaravan;
         private Thing Carried => aircraft.Count > 0 ? aircraft[0] : null;
         private int TicksLeft
         {
@@ -293,8 +427,9 @@ namespace Helodrace
         public void GetChildHolders(List<IThingHolder> outChildren) =>
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
 
-        public void Begin(Thing carried, bool item, Pawn pawn, PlanetTile home, IntVec3 cell, PlanetTile target)
+        public void Begin(Thing carried, bool item, Pawn pawn, PlanetTile home, IntVec3 cell, PlanetTile target, Caravan caravan)
         {
+            homeCaravan = caravan;
             aircraft.TryAdd(carried);
             fromItem = item;
             operatorPawn = pawn;
@@ -348,6 +483,7 @@ namespace Helodrace
             base.ExposeData();
             Scribe_Deep.Look(ref aircraft, "aircraft", this);
             Scribe_Values.Look(ref fromItem, "fromItem");
+            Scribe_References.Look(ref homeCaravan, "homeCaravan");
             Scribe_References.Look(ref operatorPawn, "operatorPawn");
             Scribe_Values.Look(ref homeTile, "homeTile", PlanetTile.Invalid);
             Scribe_Values.Look(ref launchCell, "launchCell", IntVec3.Invalid);
@@ -399,6 +535,25 @@ namespace Helodrace
         private void Arrive()
         {
             Thing carried = Carried;
+            if (homeCaravan != null)
+            {
+                aircraft.Remove(carried);
+                if (homeCaravan.Destroyed || !Find.WorldObjects.Contains(homeCaravan))
+                {
+                    Messages.Message("HD_Recon_CaravanGone".Translate(carried.LabelNoCount), this, MessageTypeDefOf.NegativeEvent, false);
+                    carried.Destroy(DestroyMode.Vanish);
+                }
+                else
+                {
+                    DroneRecon.ReturnToCaravan(carried, homeCaravan);
+                    Messages.Message("HD_Recon_ReturnedCaravan".Translate(carried.LabelNoCount, homeCaravan.LabelCap), homeCaravan,
+                        MessageTypeDefOf.NeutralEvent, false);
+                }
+
+                Destroy();
+                return;
+            }
+
             Map map = null;
             foreach (Map candidate in Find.Maps)
             {

@@ -118,6 +118,15 @@
   <HD_FpvLaunch_Fiber_Fit>광섬유 통 달기</HD_FpvLaunch_Fiber_Fit>
   <HD_FpvLaunch_Fiber_Skip>통 없이 날리기</HD_FpvLaunch_Fiber_Skip>
   <HD_FpvLaunch_Failed>드론을 띄우지 못했습니다. 부품이 더는 소지품에 없습니다.</HD_FpvLaunch_Failed>
+  <HD_CaravanDrone_Label>드론 발진</HD_CaravanDrone_Label>
+  <HD_CaravanDrone_Desc>이동대원이 가진 RQ-11 레이븐이나 포장된 FPV 드론을 이동대 타일과 바로 맞닿은 월드 타일로 정찰 보냅니다. FPV 드론은 그 대원이 가진 모듈에서 고릅니다. 드론이 나가 있는 동안({0}) 이동대는 움직일 수 없고, 드론을 기다렸다가 다시 싣습니다.</HD_CaravanDrone_Desc>
+  <HD_CaravanDrone_None>RQ-11 레이븐이나 포장된 FPV 드론을 가진 이동대원이 없습니다.</HD_CaravanDrone_None>
+  <HD_CaravanDrone_Away>드론이 나가 있습니다. 이동대가 드론을 기다립니다.</HD_CaravanDrone_Away>
+  <HD_CaravanDrone_Option>{0} ({1})</HD_CaravanDrone_Option>
+  <HD_CaravanDrone_Failed>드론을 발진시키지 못했습니다.</HD_CaravanDrone_Failed>
+  <HD_CaravanDrone_Waiting>드론이 나가 있는 동안 이동대는 움직일 수 없습니다.</HD_CaravanDrone_Waiting>
+  <HD_Recon_ReturnedCaravan>{0}이(가) 돌아와 {1}에 실렸습니다.</HD_Recon_ReturnedCaravan>
+  <HD_Recon_CaravanGone>{0}을(를) 보낸 이동대가 사라졌습니다. 드론을 잃었습니다.</HD_Recon_CaravanGone>
   <HD_Mq1_TakeOff_Label>이륙</HD_Mq1_TakeOff_Label>
   <HD_Mq1_TakeOff_Desc>기체가 향한 방향으로 이륙하고 돌 지점을 고릅니다. 실은 연료: 비행 {0}.</HD_Mq1_TakeOff_Desc>
   <HD_Mq1_NoComputer>조종하려면 이 지도에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>

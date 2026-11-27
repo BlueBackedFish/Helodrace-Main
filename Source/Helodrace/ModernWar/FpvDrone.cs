@@ -569,6 +569,35 @@ namespace Helodrace
             Recover(carried, item, pawn, map, near, rotation, wasSelected);
         }
 
+        /// <summary>The items a packed-item flight leaves: the unused module, the loaded round and the packed drone (spent fiber is gone).</summary>
+        public static List<Thing> Unpack(Building_FpvDrone frame)
+        {
+            frame.Notify_FlightEnded();
+            frame.StripFitting(out FpvModule module, out ThingDef round, out int rounds);
+            List<Thing> things = new List<Thing>();
+            AddStack(things, FpvModules.ItemDef(module), module == FpvModule.None ? 0 : 1);
+            AddStack(things, round, rounds);
+            Thing packed = MinifyUtility.MakeMinified(frame);
+            if (packed != null)
+            {
+                things.Add(packed);
+            }
+
+            return things;
+        }
+
+        private static void AddStack(List<Thing> things, ThingDef def, int count)
+        {
+            if (def == null || count <= 0)
+            {
+                return;
+            }
+
+            Thing thing = ThingMaker.MakeThing(def);
+            thing.stackCount = count;
+            things.Add(thing);
+        }
+
         /// <summary>
         /// Puts a carried FPV back: a drone launched from a building is set down as that building on the nearest free
         /// cell (packed up if there is none); one thrown from an inventory goes back as the packed item with its module
@@ -580,13 +609,9 @@ namespace Helodrace
             frame?.Notify_FlightEnded();
             if (wasItem && frame != null)
             {
-                frame.StripFitting(out FpvModule module, out ThingDef round, out int rounds);
-                DroneRecon.HandBack(FpvModules.ItemDef(module), module == FpvModule.None ? 0 : 1, pawn, map, near);
-                DroneRecon.HandBack(round, rounds, pawn, map, near);
-                Thing packed = MinifyUtility.MakeMinified(frame);
-                if (packed != null)
+                foreach (Thing thing in Unpack(frame))
                 {
-                    DroneRecon.HandBack(packed, pawn, map, near);
+                    DroneRecon.HandBack(thing, pawn, map, near);
                 }
 
                 return;

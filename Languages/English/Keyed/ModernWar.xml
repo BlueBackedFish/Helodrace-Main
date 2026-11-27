@@ -118,6 +118,15 @@
   <HD_FpvLaunch_Fiber_Fit>Fit a fiber-optic spool</HD_FpvLaunch_Fiber_Fit>
   <HD_FpvLaunch_Fiber_Skip>Fly without a spool</HD_FpvLaunch_Fiber_Skip>
   <HD_FpvLaunch_Failed>The drone could not be launched: the parts are no longer carried.</HD_FpvLaunch_Failed>
+  <HD_CaravanDrone_Label>Launch drone</HD_CaravanDrone_Label>
+  <HD_CaravanDrone_Desc>Send an RQ-11 Raven or a packed FPV drone one of the caravan's pawns carries to scout the world tile right next to the caravan's. For an FPV drone, choose its module from those that pawn carries. The caravan cannot move while the drone is away ({0} for the trip); it waits for it and takes it back.</HD_CaravanDrone_Desc>
+  <HD_CaravanDrone_None>No pawn in the caravan carries an RQ-11 Raven or a packed FPV drone.</HD_CaravanDrone_None>
+  <HD_CaravanDrone_Away>A drone is away. The caravan waits for it.</HD_CaravanDrone_Away>
+  <HD_CaravanDrone_Option>{0} ({1})</HD_CaravanDrone_Option>
+  <HD_CaravanDrone_Failed>The drone could not be launched.</HD_CaravanDrone_Failed>
+  <HD_CaravanDrone_Waiting>The caravan cannot move while its drone is away.</HD_CaravanDrone_Waiting>
+  <HD_Recon_ReturnedCaravan>{0} is back and has been loaded onto {1}.</HD_Recon_ReturnedCaravan>
+  <HD_Recon_CaravanGone>The caravan that sent {0} is gone. The drone was lost.</HD_Recon_CaravanGone>
   <HD_Mq1_TakeOff_Label>Take off</HD_Mq1_TakeOff_Label>
   <HD_Mq1_TakeOff_Desc>Take off along the way the aircraft faces and choose the point it circles. Fuel on board: {0} of flight.</HD_Mq1_TakeOff_Desc>
   <HD_Mq1_NoComputer>Needs a powered computer on this map to fly it.</HD_Mq1_NoComputer>

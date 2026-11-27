@@ -168,112 +168,11 @@ namespace Helodrace
 
         // ---- FPV ------------------------------------------------------------------------------------------------
 
-        /// <summary>A packed FPV drone in the wearer's inventory.</summary>
-        private static MinifiedThing CarriedFpv(Pawn wearer)
-        {
-            if (wearer.inventory == null)
-            {
-                return null;
-            }
+        private static MinifiedThing CarriedFpv(Pawn wearer) => FpvLaunchMenu.CarriedFpv(wearer);
 
-            foreach (Thing thing in wearer.inventory.innerContainer)
-            {
-                if (thing is MinifiedThing packed && packed.InnerThing is Building_FpvDrone)
-                {
-                    return packed;
-                }
-            }
-
-            return null;
-        }
-
-        /// <summary>First step of an FPV launch: choose the module from those the wearer carries.</summary>
         private void BeginFpvLaunch(Pawn wearer)
         {
-            List<FloatMenuOption> options = new List<FloatMenuOption>
-            {
-                new FloatMenuOption(FpvModules.Label(FpvModule.None), () => ChooseRound(wearer, FpvModule.None))
-            };
-            foreach (FpvModule module in FpvModules.Fittable)
-            {
-                ThingDef itemDef = FpvModules.ItemDef(module);
-                int carried = DroneRecon.CountCarried(wearer, itemDef);
-                string label = "HD_FpvLaunch_ModuleOption".Translate(FpvModules.Label(module), carried).ToString();
-                if (carried <= 0)
-                {
-                    options.Add(new FloatMenuOption(label, null));
-                    continue;
-                }
-
-                if (module == FpvModule.MortarDrop && CarriedRounds(wearer).Count == 0)
-                {
-                    options.Add(new FloatMenuOption("HD_FpvLaunch_ModuleNoRound".Translate(FpvModules.Label(module)).ToString(), null));
-                    continue;
-                }
-
-                FpvModule chosen = module;
-                options.Add(new FloatMenuOption(label, () => ChooseRound(wearer, chosen)));
-            }
-
-            Find.WindowStack.Add(new FloatMenu(options));
-        }
-
-        private static List<ThingDef> CarriedRounds(Pawn wearer)
-        {
-            List<ThingDef> rounds = new List<ThingDef>();
-            foreach (Thing thing in wearer.inventory.innerContainer)
-            {
-                if (FpvModules.IsDropRound(thing.def) && !rounds.Contains(thing.def))
-                {
-                    rounds.Add(thing.def);
-                }
-            }
-
-            return rounds;
-        }
-
-        /// <summary>A mortar drop release also needs a round: asked for only when the wearer carries more than one kind.</summary>
-        private void ChooseRound(Pawn wearer, FpvModule module)
-        {
-            if (module != FpvModule.MortarDrop)
-            {
-                ChooseFiber(wearer, module, null);
-                return;
-            }
-
-            List<ThingDef> rounds = CarriedRounds(wearer);
-            if (rounds.Count == 1)
-            {
-                ChooseFiber(wearer, module, rounds[0]);
-                return;
-            }
-
-            List<FloatMenuOption> options = new List<FloatMenuOption>();
-            foreach (ThingDef round in rounds)
-            {
-                ThingDef chosen = round;
-                options.Add(new FloatMenuOption("HD_FpvLaunch_RoundOption".Translate(round.LabelCap, DroneRecon.CountCarried(wearer, round)).ToString(),
-                    () => ChooseFiber(wearer, module, chosen)));
-            }
-
-            Find.WindowStack.Add(new FloatMenu(options));
-        }
-
-        /// <summary>A fiber-optic spool is offered only when the wearer carries one.</summary>
-        private void ChooseFiber(Pawn wearer, FpvModule module, ThingDef round)
-        {
-            ThingDef spoolDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvModules.FiberSpoolDefName);
-            if (spoolDef == null || DroneRecon.CountCarried(wearer, spoolDef) <= 0)
-            {
-                BeginFpvTargeting(wearer, module, false, round);
-                return;
-            }
-
-            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
-            {
-                new FloatMenuOption("HD_FpvLaunch_Fiber_Fit".Translate().ToString(), () => BeginFpvTargeting(wearer, module, true, round)),
-                new FloatMenuOption("HD_FpvLaunch_Fiber_Skip".Translate().ToString(), () => BeginFpvTargeting(wearer, module, false, round))
-            }));
+            FpvLaunchMenu.Begin(wearer, true, (module, fiber, round) => BeginFpvTargeting(wearer, module, fiber, round));
         }
 
         private void BeginFpvTargeting(Pawn wearer, FpvModule module, bool fiber, ThingDef round)
@@ -305,6 +204,115 @@ namespace Helodrace
 
                 activeFpv = drone;
             });
+        }
+    }
+
+    /// <summary>
+    /// Choosing what a pawn's packed FPV drone flies with: the module from those the pawn carries, then the mortar
+    /// round of a drop release (asked only when more than one kind is carried), then a fiber spool if one is carried.
+    /// </summary>
+    public static class FpvLaunchMenu
+    {
+        public static MinifiedThing CarriedFpv(Pawn pawn)
+        {
+            if (pawn?.inventory == null)
+            {
+                return null;
+            }
+
+            foreach (Thing thing in pawn.inventory.innerContainer)
+            {
+                if (thing is MinifiedThing packed && packed.InnerThing is Building_FpvDrone)
+                {
+                    return packed;
+                }
+            }
+
+            return null;
+        }
+
+        public static void Begin(Pawn pawn, bool allowFiber, System.Action<FpvModule, bool, ThingDef> chosen)
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption(FpvModules.Label(FpvModule.None), () => ChooseRound(pawn, FpvModule.None, allowFiber, chosen))
+            };
+            foreach (FpvModule module in FpvModules.Fittable)
+            {
+                int carried = DroneRecon.CountCarried(pawn, FpvModules.ItemDef(module));
+                string label = "HD_FpvLaunch_ModuleOption".Translate(FpvModules.Label(module), carried).ToString();
+                if (carried <= 0)
+                {
+                    options.Add(new FloatMenuOption(label, null));
+                }
+                else if (module == FpvModule.MortarDrop && CarriedRounds(pawn).Count == 0)
+                {
+                    options.Add(new FloatMenuOption("HD_FpvLaunch_ModuleNoRound".Translate(FpvModules.Label(module)).ToString(), null));
+                }
+                else
+                {
+                    FpvModule picked = module;
+                    options.Add(new FloatMenuOption(label, () => ChooseRound(pawn, picked, allowFiber, chosen)));
+                }
+            }
+
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static List<ThingDef> CarriedRounds(Pawn pawn)
+        {
+            List<ThingDef> rounds = new List<ThingDef>();
+            foreach (Thing thing in pawn.inventory.innerContainer)
+            {
+                if (FpvModules.IsDropRound(thing.def) && !rounds.Contains(thing.def))
+                {
+                    rounds.Add(thing.def);
+                }
+            }
+
+            return rounds;
+        }
+
+        private static void ChooseRound(Pawn pawn, FpvModule module, bool allowFiber, System.Action<FpvModule, bool, ThingDef> chosen)
+        {
+            if (module != FpvModule.MortarDrop)
+            {
+                ChooseFiber(pawn, module, null, allowFiber, chosen);
+                return;
+            }
+
+            List<ThingDef> rounds = CarriedRounds(pawn);
+            if (rounds.Count == 1)
+            {
+                ChooseFiber(pawn, module, rounds[0], allowFiber, chosen);
+                return;
+            }
+
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            foreach (ThingDef round in rounds)
+            {
+                ThingDef picked = round;
+                options.Add(new FloatMenuOption("HD_FpvLaunch_RoundOption".Translate(round.LabelCap, DroneRecon.CountCarried(pawn, round)).ToString(),
+                    () => ChooseFiber(pawn, module, picked, allowFiber, chosen)));
+            }
+
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static void ChooseFiber(Pawn pawn, FpvModule module, ThingDef round, bool allowFiber, System.Action<FpvModule, bool, ThingDef> chosen)
+        {
+            ThingDef spoolDef = DefDatabase<ThingDef>.GetNamedSilentFail(FpvModules.FiberSpoolDefName);
+            if (!allowFiber || spoolDef == null || DroneRecon.CountCarried(pawn, spoolDef) <= 0)
+            {
+                chosen(module, false, round);
+                return;
+            }
+
+            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+            {
+                new FloatMenuOption("HD_FpvLaunch_Fiber_Fit".Translate().ToString(), () => chosen(module, true, round)),
+                new FloatMenuOption("HD_FpvLaunch_Fiber_Skip".Translate().ToString(), () => chosen(module, false, round))
+            }));
         }
     }
 }

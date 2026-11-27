@@ -124,6 +124,7 @@ FPV는 모듈식이다. 지상 건물(`Building_FpvDrone`, `ModernWar/FpvModules
 - 흐름(`HelodDroneRecon`, 월드 오브젝트 `HD_ReconTransit_Raven`·`HD_ReconTransit_Fpv`): 드론이 맵에서 빠져 월드 오브젝트가 된다 → 이동 1250틱 → 타일 위에서 875틱 관측 → **관측이 끝나는 순간 보고 서한**(지형·언덕·평균 기온, 그 타일의 월드 오브젝트와 소속 세력) → 돌아오는 1250틱 → 발진한 칸에 착륙(RQ-11은 조종자, FPV 건물은 건물로, FPV 아이템은 소지품으로).
 - 비용: 왕복 `TripTicks` = 1250×2 + 875 = **3375틱**의 배터리가 남아 있어야 고를 수 있다(배터리 5000틱). 비행 중에 소모하지 않고 요구만 하며, 돌아오면 아이템/건물이므로 다음 발진은 다시 가득이다.
 - 제한: 광섬유를 단 FPV는 갈 수 없다. 탑재한 모듈과 탄은 그대로 싣고 갔다 온다. 돌아올 때 출발 지도가 닫혀 있으면 드론을 잃는다.
+- **이동대에서 발진** (2026-11-27 사용자 요청, `ModernWar/CaravanDrones.cs`): 월드 지도에서 플레이어 이동대의 명령 "드론 발진"(`Caravan.GetGizmos` 후치)이 이동대원 소지품의 RQ-11이나 포장된 FPV를 고르게 한다. FPV는 그 대원이 가진 모듈(과 탄)을 고르고 광섬유는 고를 수 없다. 이어 이동대 타일과 맞닿은 타일을 고르면 `DroneRecon.DepartFromCaravan`이 소지품에서 드론을 빼 같은 정찰 흐름(`HelodDroneRecon`, `homeCaravan`)으로 보낸다. 이동대는 그 자리에 멈추고(`StopDead`), 드론이 나가 있는 동안 `Caravan_PathFollower.StartPath` 선치(`CaravanDroneStopsPath`)가 모든 이동 명령을 거부한다. 드론이 돌아오면 `CaravanInventoryUtility.GiveThing`으로 이동대에 다시 싣는다(FPV는 쓰지 않은 모듈·탄과 포장 드론). 이동대가 사라졌으면 드론을 잃는다. 정찰 중에 이동대가 맵에 들어가는 것은 이동 거부로 막힌다.
 - 월드 지도에 아이콘이 있고(선택하면 남은 시간), 이동·관측·귀환이 보간되어 그려진다. 저장·불러오기는 `Scribe_Deep`(드론)·`Scribe_References`(조종자)로 저장한다.
 
 ### FPV 모듈 텍스처
