@@ -2,10 +2,10 @@
  "source": "ar15.svg",
  "pixelsPerUnit": 2.0,
  "area": [
-  -1350.0,
-  800.0,
-  -110.0,
-  1160.0
+  -1388.568728,
+  610.58358,
+  -148.568728,
+  970.58358
  ],
  "canvasWidth": 2480,
  "canvasHeight": 720,
@@ -62,16 +62,6 @@
   },
   {
    "variant": "M4A1",
-   "label": "bolt",
-   "svgId": "g989",
-   "texture": "HDG_AR15_M4A1_Bolt",
-   "x": 691,
-   "y": 147,
-   "width": 458,
-   "height": 89
-  },
-  {
-   "variant": "M4A1",
    "label": "bolt buffer",
    "svgId": "g1044",
    "texture": "HDG_AR15_M4A1_BoltBuffer",
@@ -79,6 +69,26 @@
    "y": 181,
    "width": 192,
    "height": 49
+  },
+  {
+   "variant": "M4A1",
+   "label": "bolt head",
+   "svgId": "g1002",
+   "texture": "HDG_AR15_M4A1_BoltHead",
+   "x": 942,
+   "y": 183,
+   "width": 207,
+   "height": 46
+  },
+  {
+   "variant": "M4A1",
+   "label": "bolt carrier",
+   "svgId": "g1003",
+   "texture": "HDG_AR15_M4A1_BoltCarrier",
+   "x": 691,
+   "y": 147,
+   "width": 423,
+   "height": 89
   },
   {
    "variant": "M4A1",
@@ -142,9 +152,9 @@
   },
   {
    "variant": "M4A1",
-   "label": "m4 bolt carrier",
+   "label": "m4 charge handle",
    "svgId": "g1081",
-   "texture": "HDG_AR15_M4A1_M4BoltCarrier",
+   "texture": "HDG_AR15_M4A1_M4ChargeHandle",
    "x": 714,
    "y": 143,
    "width": 386,
@@ -282,16 +292,6 @@
   },
   {
    "variant": "M16A1",
-   "label": "bolt",
-   "svgId": "g1349",
-   "texture": "HDG_AR15_M16A1_Bolt",
-   "x": 691,
-   "y": 147,
-   "width": 458,
-   "height": 89
-  },
-  {
-   "variant": "M16A1",
    "label": "bolt buffer",
    "svgId": "g1301",
    "texture": "HDG_AR15_M16A1_BoltBuffer",
@@ -299,6 +299,26 @@
    "y": 181,
    "width": 192,
    "height": 49
+  },
+  {
+   "variant": "M16A1",
+   "label": "bolt head",
+   "svgId": "g1077",
+   "texture": "HDG_AR15_M16A1_BoltHead",
+   "x": 942,
+   "y": 183,
+   "width": 207,
+   "height": 46
+  },
+  {
+   "variant": "M16A1",
+   "label": "bolt carrier",
+   "svgId": "g1079",
+   "texture": "HDG_AR15_M16A1_BoltCarrier",
+   "x": 691,
+   "y": 147,
+   "width": 423,
+   "height": 89
   },
   {
    "variant": "M16A1",
@@ -362,9 +382,9 @@
   },
   {
    "variant": "M16A1",
-   "label": "m4 bolt carrier",
+   "label": "m16a1 charge handle",
    "svgId": "g1399",
-   "texture": "HDG_AR15_M16A1_M4BoltCarrier",
+   "texture": "HDG_AR15_M16A1_M16a1ChargeHandle",
    "x": 711,
    "y": 143,
    "width": 389,
@@ -454,7 +474,7 @@
    "variant": "M16A2",
    "label": "m16a2 trigger set trigger m16",
    "svgId": "g8",
-   "texture": "HDG_AR15_M16A2_M16a2TriggerSetTriggerM16",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSetTriggerM16",
    "x": 784,
    "y": 292,
    "width": 119,
@@ -472,23 +492,33 @@
   },
   {
    "variant": "M16A2",
-   "label": "bolt",
-   "svgId": "g61",
-   "texture": "HDG_AR15_M16A2_Bolt",
-   "x": 691,
-   "y": 147,
-   "width": 458,
-   "height": 89
-  },
-  {
-   "variant": "M16A2",
    "label": "bolt buffer",
-   "svgId": "g14",
+   "svgId": "g1165",
    "texture": "HDG_AR15_M4A1_BoltBuffer",
    "x": 507,
    "y": 181,
    "width": 192,
    "height": 49
+  },
+  {
+   "variant": "M16A2",
+   "label": "bolt head",
+   "svgId": "g1182",
+   "texture": "HDG_AR15_M4A1_BoltHead",
+   "x": 942,
+   "y": 183,
+   "width": 207,
+   "height": 46
+  },
+  {
+   "variant": "M16A2",
+   "label": "bolt carrier",
+   "svgId": "g1220",
+   "texture": "HDG_AR15_M16A2_BoltCarrier",
+   "x": 691,
+   "y": 147,
+   "width": 423,
+   "height": 89
   },
   {
    "variant": "M16A2",
@@ -642,23 +672,33 @@
   },
   {
    "variant": "MK18",
-   "label": "bolt",
-   "svgId": "g356",
-   "texture": "HDG_AR15_M4A1_Bolt",
-   "x": 691,
-   "y": 147,
-   "width": 458,
-   "height": 89
-  },
-  {
-   "variant": "MK18",
    "label": "bolt buffer",
-   "svgId": "g308",
+   "svgId": "g1085",
    "texture": "HDG_AR15_M4A1_BoltBuffer",
    "x": 507,
    "y": 181,
    "width": 192,
    "height": 49
+  },
+  {
+   "variant": "MK18",
+   "label": "bolt head",
+   "svgId": "g1123",
+   "texture": "HDG_AR15_M4A1_BoltHead",
+   "x": 942,
+   "y": 183,
+   "width": 207,
+   "height": 46
+  },
+  {
+   "variant": "MK18",
+   "label": "bolt carrier",
+   "svgId": "g1162",
+   "texture": "HDG_AR15_M4A1_BoltCarrier",
+   "x": 691,
+   "y": 147,
+   "width": 423,
+   "height": 89
   },
   {
    "variant": "MK18",
@@ -724,7 +764,7 @@
    "variant": "MK18",
    "label": "m4 bolt carrier",
    "svgId": "g404",
-   "texture": "HDG_AR15_M4A1_M4BoltCarrier",
+   "texture": "HDG_AR15_M4A1_M4ChargeHandle",
    "x": 714,
    "y": 143,
    "width": 386,
@@ -739,6 +779,16 @@
    "y": 130,
    "width": 501,
    "height": 140
+  },
+  {
+   "variant": "MK18",
+   "label": "SF4F",
+   "svgId": "g1561",
+   "texture": "HDG_AR15_MK18_SF4F",
+   "x": 1745,
+   "y": 174,
+   "width": 165,
+   "height": 62
   },
   {
    "variant": "MK18",
@@ -809,6 +859,256 @@
    "y": 249,
    "width": 115,
    "height": 194
+  },
+  {
+   "variant": "M16A4",
+   "label": "m16a2upper back",
+   "svgId": "g596",
+   "texture": "HDG_AR15_M16A2_M16a2upperBack",
+   "x": 911,
+   "y": 174,
+   "width": 260,
+   "height": 98
+  },
+  {
+   "variant": "M16A4",
+   "label": "m4 rifle gas tube",
+   "svgId": "g598",
+   "texture": "HDG_AR15_M16A1_M4RifleGasTube",
+   "x": 1070,
+   "y": 151,
+   "width": 907,
+   "height": 20
+  },
+  {
+   "variant": "M16A4",
+   "label": "m16a2 trigger set",
+   "svgId": "g608",
+   "texture": "HDG_AR15_M16A2_M16a2TriggerSet",
+   "x": 793,
+   "y": 253,
+   "width": 104,
+   "height": 54
+  },
+  {
+   "variant": "M16A4",
+   "label": "m16a2 trigger set trigger m16",
+   "svgId": "g602",
+   "texture": "HDG_AR15_M4A1_M4a1TriggerSetTriggerM16",
+   "x": 784,
+   "y": 292,
+   "width": 119,
+   "height": 89
+  },
+  {
+   "variant": "M16A4",
+   "label": "m16a2 trigger set hammer",
+   "svgId": "g607",
+   "texture": "HDG_AR15_M16A2_M16a2TriggerSetHammer",
+   "x": 870,
+   "y": 183,
+   "width": 64,
+   "height": 118
+  },
+  {
+   "variant": "M16A4",
+   "label": "bolt buffer",
+   "svgId": "g610",
+   "texture": "HDG_AR15_M4A1_BoltBuffer",
+   "x": 507,
+   "y": 181,
+   "width": 192,
+   "height": 49
+  },
+  {
+   "variant": "M16A4",
+   "label": "bolt head",
+   "svgId": "g922",
+   "texture": "HDG_AR15_M4A1_BoltHead",
+   "x": 942,
+   "y": 183,
+   "width": 207,
+   "height": 46
+  },
+  {
+   "variant": "M16A4",
+   "label": "bolt carrier",
+   "svgId": "g822",
+   "texture": "HDG_AR15_M16A4_BoltCarrier",
+   "x": 691,
+   "y": 147,
+   "width": 423,
+   "height": 89
+  },
+  {
+   "variant": "M16A4",
+   "label": "pmag 30",
+   "svgId": "g1571",
+   "texture": "HDG_AR15_M16A4_Pmag30",
+   "x": 948,
+   "y": 215,
+   "width": 210,
+   "height": 456
+  },
+  {
+   "variant": "M16A4",
+   "label": "colt stock tube",
+   "svgId": "g680",
+   "texture": "HDG_AR15_M16A1_ColtStockTube",
+   "x": 82,
+   "y": 162,
+   "width": 609,
+   "height": 85
+  },
+  {
+   "variant": "M16A4",
+   "label": "m16a2under",
+   "svgId": "g716",
+   "texture": "HDG_AR15_M16A2_M16a2under",
+   "x": 660,
+   "y": 162,
+   "width": 483,
+   "height": 240
+  },
+  {
+   "variant": "M16A4",
+   "label": "colt a2 pistol grip",
+   "svgId": "g729",
+   "texture": "HDG_AR15_M4A1_ColtA2PistolGrip",
+   "x": 600,
+   "y": 322,
+   "width": 212,
+   "height": 239
+  },
+  {
+   "variant": "M16A4",
+   "label": "ar15 m16a2 20\" barrel",
+   "svgId": "g767",
+   "texture": "HDG_AR15_M16A2_Ar15M16a220Barrel",
+   "x": 1104,
+   "y": 167,
+   "width": 1273,
+   "height": 75
+  },
+  {
+   "variant": "M16A4",
+   "label": "USGI A2 flash hider",
+   "svgId": "g770",
+   "texture": "HDG_AR15_M16A4_USGIA2FlashHider",
+   "x": 2337,
+   "y": 179,
+   "width": 109,
+   "height": 54
+  },
+  {
+   "variant": "M16A4",
+   "label": "m4 charge handle",
+   "svgId": "g771",
+   "texture": "HDG_AR15_M16A2_M4BoltCarrier",
+   "x": 711,
+   "y": 143,
+   "width": 389,
+   "height": 38
+  },
+  {
+   "variant": "M16A4",
+   "label": "m16a4upper",
+   "svgId": "g808",
+   "texture": "HDG_AR15_M16A4_M16a4upper",
+   "x": 673,
+   "y": 130,
+   "width": 497,
+   "height": 140
+  },
+  {
+   "variant": "M16A4",
+   "label": "SLR sentry",
+   "svgId": "g1338",
+   "texture": "HDG_AR15_M16A4_SLRSentry",
+   "x": 1921,
+   "y": 152,
+   "width": 74,
+   "height": 91
+  },
+  {
+   "variant": "M16A4",
+   "label": "m5 ras under",
+   "svgId": "g709",
+   "texture": "HDG_AR15_M16A4_M5RasUnder",
+   "x": 1184,
+   "y": 175,
+   "width": 735,
+   "height": 100
+  },
+  {
+   "variant": "M16A4",
+   "label": "m203",
+   "svgId": "g1353",
+   "texture": "HDG_AR15_M16A4_M203",
+   "x": 1113,
+   "y": 169,
+   "width": 903,
+   "height": 276
+  },
+  {
+   "variant": "M16A4",
+   "label": "m5 ras upper",
+   "svgId": "g571",
+   "texture": "HDG_AR15_M16A4_M5RasUpper",
+   "x": 1185,
+   "y": 130,
+   "width": 736,
+   "height": 101
+  },
+  {
+   "variant": "M16A4",
+   "label": "handguard/barrel cap barrel cap",
+   "svgId": "g860",
+   "texture": "HDG_AR15_M4A1_HandguardBarrelCapBarrelCap",
+   "x": 1150,
+   "y": 142,
+   "width": 44,
+   "height": 127
+  },
+  {
+   "variant": "M16A4",
+   "label": "handguard/barrel cap handguard cap",
+   "svgId": "g863",
+   "texture": "HDG_AR15_M16A4_HandguardBarrelCapHandguardCap",
+   "x": 1905,
+   "y": 143,
+   "width": 16,
+   "height": 105
+  },
+  {
+   "variant": "M16A4",
+   "label": "vudu",
+   "svgId": "g1461",
+   "texture": "HDG_AR15_M16A4_Vudu",
+   "x": 600,
+   "y": -6,
+   "width": 652,
+   "height": 130
+  },
+  {
+   "variant": "M16A4",
+   "label": "30mmscopemount1",
+   "svgId": "g1519",
+   "texture": "HDG_AR15_M16A4_30mmscopemount1",
+   "x": 923,
+   "y": 27,
+   "width": 45,
+   "height": 118
+  },
+  {
+   "variant": "M16A4",
+   "label": "30mmscopemount2",
+   "svgId": "g1556",
+   "texture": "HDG_AR15_M16A4_30mmscopemount2",
+   "x": 1093,
+   "y": 27,
+   "width": 45,
+   "height": 118
   },
   {
    "variant": "drawn",

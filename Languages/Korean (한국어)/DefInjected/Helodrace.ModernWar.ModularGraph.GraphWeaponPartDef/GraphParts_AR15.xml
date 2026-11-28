@@ -35,7 +35,7 @@
   <HDG_AR15_CarryHandle.label>분리식 운반 손잡이</HDG_AR15_CarryHandle.label>
   <HDG_AR15_CarryHandle.description>평면형 레일에 물려 고정하는 조절식 가늠자 달린 운반 손잡이.</HDG_AR15_CarryHandle.description>
   <HDG_AR15_BCG_M4A1.label>노리쇠 운반체 뭉치</HDG_AR15_BCG_M4A1.label>
-  <HDG_AR15_BCG_M4A1.description>노리쇠, 운반체, 가스 키, 장전 손잡이 묶음. 운반체는 상부 총몸 안을 달리며 버퍼를 복좌 스프링 쪽으로 밀어낸다.</HDG_AR15_BCG_M4A1.description>
+  <HDG_AR15_BCG_M4A1.description>노리쇠, 운반체, 가스 키, 장전 손잡이 묶음. 노리쇠는 약실 확장부에 잠기며 운반체 안에서 움직이고, 운반체는 상부 총몸 안을 달리며 버퍼를 복좌 스프링 쪽으로 밀어낸다.</HDG_AR15_BCG_M4A1.description>
   <HDG_AR15_BCG_M16A1.label>M16A1 노리쇠 운반체 뭉치</HDG_AR15_BCG_M16A1.label>
   <HDG_AR15_BCG_M16A1.description>도장하지 않은 회색 마감의 초기형 노리쇠 운반체 뭉치.</HDG_AR15_BCG_M16A1.description>
   <HDG_AR15_BCG_M16A2.label>M16A2 노리쇠 운반체 뭉치</HDG_AR15_BCG_M16A2.label>
@@ -86,4 +86,18 @@
   <HDG_AR15_Foregrip_TDVG.description>총열덮개 아래 레일에 물리는 짧은 홈 무늬 폴리머 손잡이.</HDG_AR15_Foregrip_TDVG.description>
   <HDG_AR15_Suppressor_RC2.label>소음기</HDG_AR15_Suppressor_RC2.label>
   <HDG_AR15_Suppressor_RC2.description>황갈색 관 안에 스테인리스 격벽을 쌓은 소음기. 소염기 위로 씌워 잠그며, 격벽이 추진 가스를 가두고 늦춘다.</HDG_AR15_Suppressor_RC2.description>
+  <HDG_AR15_Upper_M16A4.label>M16A4 플랫탑 상부 총몸</HDG_AR15_Upper_M16A4.label>
+  <HDG_AR15_Upper_M16A4.description>고정식 운반 손잡이 대신 윗면에 레일이 달리고, 배출구 뒤에 탄피 편향판이 있는 소총 상부 총몸. 레일에 조준경, 운반 손잡이, 조준경 고정구를 물린다.</HDG_AR15_Upper_M16A4.description>
+  <HDG_AR15_Optic_Vudu.label>가변 배율 조준경</HDG_AR15_Optic_Vudu.label>
+  <HDG_AR15_Optic_Vudu.description>30mm 통에 조절 다이얼과 조명 십자선을 갖춘 망원 조준경. 레일에 조여 붙이는 고리 고정구 둘로 잡으며, 접안부가 상부 총몸 뒤쪽 위로 뻗는다.</HDG_AR15_Optic_Vudu.description>
+  <HDG_AR15_GasBlock_SLRSentry.label>센트리 가스 블록</HDG_AR15_GasBlock_SLRSentry.label>
+  <HDG_AR15_GasBlock_SLRSentry.description>낮은 가늠쇠 기둥이 달린 작은 가스 블록. 소총 길이 가스 구멍 위에 조여 고정하며, 그 둘레로 레일 체계가 닫힐 수 있다.</HDG_AR15_GasBlock_SLRSentry.description>
+  <HDG_AR15_Handguard_M5RAS.label>소총용 레일 체계 총열덮개</HDG_AR15_Handguard_M5RAS.label>
+  <HDG_AR15_Handguard_M5RAS.description>소총 길이 총열의 델타 링 앞을 감싸 조이는 두 조각짜리 알루미늄 레일 체계. 위아래와 양옆의 레일에 조명, 손잡이, 발사기를 달며, 로우 프로파일 가스 블록 뒤에서 닫힌다.</HDG_AR15_Handguard_M5RAS.description>
+  <HDG_AR15_Underbarrel_M203.label>40mm 유탄 발사기</HDG_AR15_Underbarrel_M203.label>
+  <HDG_AR15_Underbarrel_M203.description>총열덮개 아래 레일에 매다는 단발 40mm 발사기. 장전할 때 총열이 앞으로 미끄러져 나오며, 뒤에 방아쇠울과 접이식 가늠자가 붙어 있다.</HDG_AR15_Underbarrel_M203.description>
+  <HDG_AR15_Muzzle_SF4F.label>4갈래 소염기</HDG_AR15_Muzzle_SF4F.label>
+  <HDG_AR15_Muzzle_SF4F.description>나사부 앞에 깃이 있고 홈 난 갈래 넷이 길게 뻗은 소염기. 깃에 소음기를 물려 잠근다.</HDG_AR15_Muzzle_SF4F.description>
+  <HDG_AR15_Magazine_PMAG30.label>30발 폴리머 탄창</HDG_AR15_Magazine_PMAG30.label>
+  <HDG_AR15_Magazine_PMAG30.description>옆면에 골이 진 창이 난 충격에 강한 폴리머 상자형 탄창. 5.56mm탄 서른 발을 담는다.</HDG_AR15_Magazine_PMAG30.description>
 </LanguageData>

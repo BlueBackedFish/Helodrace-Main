@@ -33,7 +33,9 @@ INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 # All variants sit off-page at the same spot; this frame (document px) covers them.
 # The canvas origin stays at AREA's top-left corner; parts are rendered with MARGIN extra
 # document px above it (optics stand tall), so their offsets can be negative.
-AREA = (-1350.0, 800.0, -110.0, 1160.0)
+# The variants sit in one unlabelled wrapper group (transform translate(-38.568728, -189.41642) over
+# the earlier layout), so the frame moved by the same amount; the canvas is unchanged.
+AREA = (-1388.568728, 610.58358, -148.568728, 970.58358)
 MARGIN = 40.0
 RENDER_AREA = (AREA[0], AREA[1] - MARGIN, AREA[2], AREA[3])
 
@@ -44,13 +46,21 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 ET.register_namespace("svg", SVG_NS)
 
 # Variant group label -> texture key.
-VARIANTS = {"m4a1": "M4A1", "m16a1": "M16A1", "m16a2": "M16A2", "mk18": "MK18"}
+VARIANTS = {"m4a1": "M4A1", "m16a1": "M16A1", "m16a2": "M16A2", "mk18": "MK18",
+            "m16a4(inprogress)": "M16A4"}
 
 # Sub-groups exported separately so the game can animate them.
 SPLIT_CHILDREN = {"hammer", "trigger m16", "barrel cap", "handguard cap", "exps3", "G33"}
 # Unlabelled sub-groups exported separately: the first child group of a labelled part.
 # The buffer sits at the back of the bolt group and moves with the carrier on its own part.
 SPLIT_FIRST_GROUP = {"bolt": "buffer"}
+# Labelled sub-groups of the "bolt" group exported on their own: the bolt itself and its carrier.
+BOLT_SPLIT = {"bolt": "head", "bolt carrier": "carrier", "boltcarrier": "carrier"}
+
+# Parts hidden in the source that still belong in the game: the suppressor stays a separate
+# part now that the MK18 is drawn with its flash hider, and the lower half of the M5 RAS is
+# drawn under the grenade launcher.
+SHOW_HIDDEN = {("mk18", "RC2 Suppresor"), ("m16a4(inprogress)", "m5 ras under")}
 
 # Shifted copies of parts already exported from another variant; the game moves the
 # original with its parent socket instead.
@@ -77,10 +87,18 @@ def key_of(text):
     return "".join(w[:1].upper() + w[1:] for w in words)
 
 
+def container(root):
+    """The group that holds the variants: the unlabelled wrapper group when the source has one."""
+    tops = root.findall("{%s}g" % SVG_NS)
+    if len(tops) == 1 and label(tops[0]) is None:
+        return tops[0]
+    return root
+
+
 def variant_groups(root):
-    """The first top-level group of each variant label; later copies are leftovers."""
+    """The first group of each variant label; later copies are leftovers."""
     seen = {}
-    for variant in root.findall("{%s}g" % SVG_NS):
+    for variant in container(root).findall("{%s}g" % SVG_NS):
         if label(variant) not in seen:
             seen[label(variant)] = variant
     return seen
@@ -89,17 +107,22 @@ def variant_groups(root):
 def collect_parts(root):
     parts = []
     chosen = variant_groups(root)
-    for variant in root.findall("{%s}g" % SVG_NS):
+    for variant in container(root).findall("{%s}g" % SVG_NS):
         vlabel = label(variant)
         if vlabel not in VARIANTS or chosen[vlabel] is not variant:
             continue
         for child in variant.findall("{%s}g" % SVG_NS):
-            if hidden(child) or not label(child) or (vlabel, label(child)) in SKIP:
+            if not label(child) or (vlabel, label(child)) in SKIP:
+                continue
+            if hidden(child) and (vlabel, label(child)) not in SHOW_HIDDEN:
                 continue
             groups = child.findall("{%s}g" % SVG_NS)
             split = [(g, label(g)) for g in groups if label(g) in SPLIT_CHILDREN]
             if label(child) in SPLIT_FIRST_GROUP and groups:
                 split.append((groups[0], SPLIT_FIRST_GROUP[label(child)]))
+                if label(child) == "bolt":
+                    split.extend((g, BOLT_SPLIT[label(g)]) for g in groups[1:] if label(g) in BOLT_SPLIT)
+                    print("bolt group", vlabel, [label(g) for g in groups])
             parts.append((vlabel, child, label(child), None))
             for sub, sub_label in split:
                 parts.append((vlabel, sub, label(child) + " " + sub_label, child))
@@ -112,18 +135,21 @@ def render(tree, variant_label, target, exclude, size, out_path):
     root = work.getroot()
     ids = {target.get("id")} | {e.get("id") for e in exclude}
     keep = variant_groups(root).get(variant_label)
-    for variant in root.findall("{%s}g" % SVG_NS):
+    holder = container(root)
+    for variant in holder.findall("{%s}g" % SVG_NS):
         if variant is not keep:
-            root.remove(variant)
+            holder.remove(variant)
             continue
         set_visible(variant, True)
         for e in variant.iter():
             if e.get("id") in ids and e.get("id") != target.get("id"):
                 set_visible(e, False)
+            elif e.get("id") == target.get("id") and (variant_label, label(e)) in SHOW_HIDDEN:
+                set_visible(e, True)
         _keep_only(variant, target.get("id"))
-    for e in list(root):
+    for e in list(root) + list(holder):
         if e.tag in ("{%s}path" % SVG_NS, "{%s}rect" % SVG_NS, "{%s}image" % SVG_NS):
-            root.remove(e)
+            (root if e in list(root) else holder).remove(e)
     with tempfile.NamedTemporaryFile("wb", suffix=".svg", delete=False) as f:
         work.write(f, xml_declaration=True, encoding="utf-8")
         tmp = f.name
@@ -160,14 +186,19 @@ def render_icons(tree):
             work = copy.deepcopy(tree)
             root = work.getroot()
             keep = variant_groups(root).get(variant_label)
-            for g in list(root.findall("{%s}g" % SVG_NS)):
+            holder = container(root)
+            for g in list(holder.findall("{%s}g" % SVG_NS)):
                 if g is keep:
                     set_visible(g, True)
                 else:
-                    root.remove(g)
-            for e in list(root):
+                    holder.remove(g)
+            for e in list(root) + list(holder):
                 if e.tag in ("{%s}path" % SVG_NS, "{%s}rect" % SVG_NS, "{%s}image" % SVG_NS):
-                    root.remove(e)
+                    (root if e in list(root) else holder).remove(e)
+            # Parts the source hides while it is being edited (the MK18's suppressor) belong to the rifle.
+            for child in keep.findall("{%s}g" % SVG_NS):
+                if (variant_label, label(child)) in SHOW_HIDDEN:
+                    set_visible(child, True)
             svg = os.path.join(tmpdir, "variant.svg")
             raw = os.path.join(tmpdir, "variant.png")
             work.write(svg, xml_declaration=True, encoding="utf-8")
@@ -247,12 +278,13 @@ def render_rounds(tree, size):
                 work = copy.deepcopy(tree)
                 root = work.getroot()
                 group = variant_groups(root)[group_label]
-                for g in list(root.findall("{%s}g" % SVG_NS)):
+                holder = container(root)
+                for g in list(holder.findall("{%s}g" % SVG_NS)):
                     if g is not group:
-                        root.remove(g)
-                for e in list(root):
+                        holder.remove(g)
+                for e in list(root) + list(holder):
                     if e.tag in ("{%s}path" % SVG_NS, "{%s}rect" % SVG_NS, "{%s}image" % SVG_NS):
-                        root.remove(e)
+                        (root if e in list(root) else holder).remove(e)
                 set_visible(group, True)
                 target = [g for g in group.findall("{%s}g" % SVG_NS) if label(g) == round_label][0]
                 for g in list(group):

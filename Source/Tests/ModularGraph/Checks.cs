@@ -74,7 +74,7 @@ public sealed partial class Checks : GameComponent
         Map map = Find.CurrentMap;
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
-        Check(parts.Count == 43 && frames.Count == 5, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
+        Check(parts.Count == 50 && frames.Count == 5, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
         Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
 
         int layers = 0;
@@ -181,12 +181,12 @@ public sealed partial class Checks : GameComponent
         Check(m4Comp.Ammo == Def<ThingDef>("HD_Ammunition_556MK262_Ammo"), "A cartridge the frame does not list cannot be loaded");
         m4Comp.SetAmmo(m4Frame.defaultAmmo);
 
-        // MK18: short barrel, suppressor stacked on the flash hider, gas from the barrel's own port.
+        // MK18: short barrel, suppressor stacked on the four-prong flash hider, gas from the barrel's own port.
         Thing mk18 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_MK18_GraphWeapon"));
         var mk18Comp = mk18.TryGetComp<CompGraphModularWeapon>();
         GraphPartNode can = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Suppressor_RC2"));
-        GraphPartNode hider = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Muzzle_A2"));
-        Check(can.supported && Math.Abs(can.shift.X) < 0.5f && Math.Abs(hider.shift.X + 243f) < 0.5f,
+        GraphPartNode hider = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Muzzle_SF4F"));
+        Check(can.supported && Math.Abs(can.shift.X) < 0.5f && Math.Abs(hider.shift.X) < 0.5f,
             $"The suppressor sits on the flash hider at the short barrel's muzzle (hider {hider.shift.X:0} px)");
         Check(mk18Comp.GunshotSettings.device.baffled && mk18Comp.Assembly.MuzzlePoint.Value.X > 2100f,
             "The MK18's report and flash come from the suppressor, the foremost muzzle part");
@@ -196,6 +196,38 @@ public sealed partial class Checks : GameComponent
         mk18Comp.SetParts(GraphWeaponAssembly.Remove(mk18Comp.Parts.ToList(), Part("HDG_AR15_Suppressor_RC2"), out _));
         Check(!mk18Comp.GunshotSettings.device.baffled && mk18Comp.GunshotSettings.barrelInches < 11f,
             "Without the suppressor the short barrel uses the flash hider");
+        // The A4 parts: flat-top rifle upper, sentry gas block and rail system, launcher, scope, polymer magazine.
+        Thing a4rifle = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M16A2_GraphWeapon"));
+        var a4Comp = a4rifle.TryGetComp<CompGraphModularWeapon>();
+        Check(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Handguard_M5RAS"), out _, out _) == null,
+            "The rail system handguard needs a low-profile gas block and cannot close over the front sight block");
+        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Upper_M16A4"), out _, out _);
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasBlock_SLRSentry"), out _, out _);
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_M5RAS"), out dropped, out loose);
+        a4Comp.SetParts(next);
+        Check(next != null && !loose && a4Comp.Assembly.nodes.All(n => n.supported) && a4Comp.Performance.CanFire
+              && a4Comp.Parts.Any(p => p.defName == "HDG_AR15_Upper_M16A4") && a4Comp.Parts.Any(p => p.defName == "HDG_AR15_Handguard_M5RAS"),
+            "A flat-top upper, sentry gas block and rail system make a working rifle");
+        GraphPartNode sentry = a4Comp.Assembly.NodeFor(Part("HDG_AR15_GasBlock_SLRSentry"));
+        Check(sentry != null && Math.Abs(sentry.shift.X) < 0.5f, "The sentry gas block sits where it is drawn on the rifle-length barrel");
+        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Underbarrel_M203"), out _, out _);
+        a4Comp.SetParts(next);
+        GraphPartNode launcher = a4Comp.Assembly.NodeFor(Part("HDG_AR15_Underbarrel_M203"));
+        Check(launcher != null && launcher.supported && Math.Abs(launcher.shift.X) < 0.5f && Math.Abs(launcher.shift.Y) < 0.5f,
+            "The launcher hangs from the lower rail of the rail system");
+        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out dropped, out _);
+        Check(next != null && dropped.Any(p => p.slot == "underbarrel") && next.Any(p => p.slot == "foregrip") && next.All(p => p.slot != "underbarrel"),
+            "A foregrip takes the lower rail from the launcher");
+        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Magazine_PMAG30"), out _, out _);
+        Check(next != null && next.Any(p => p.slot == "magazine" && p.capacity == 30 && p.defName == "HDG_AR15_Magazine_PMAG30"), "The polymer magazine replaces the STANAG magazine");
+        next = GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), out dropped, out _);
+        Check(next != null && next.Any(p => p.defName == "HDG_AR15_Optic_Vudu") && next.All(p => p.defName != "HDG_AR15_Optic_EXPS3" && p.defName != "HDG_AR15_Magnifier_G33"),
+            "The scope takes both rail positions from the holographic sight and the magnifier");
+        foreach (string bcgName in new[] { "HDG_AR15_BCG_M4A1", "HDG_AR15_BCG_M16A1", "HDG_AR15_BCG_M16A2" })
+            Check(Part(bcgName).layers.Count == 3 && Part(bcgName).layers.Count(l => l.motion == GraphPartMotion.BoltCarrier) == 2
+                  && Part(bcgName).layers.Count(l => l.motion == GraphPartMotion.ChargingHandle) == 1,
+                bcgName + " draws the bolt, the carrier and the charging handle as separate images");
+
         next = GraphWeaponAssembly.Remove(m4Comp.Parts.ToList(), Part("HDG_AR15_GasTube_Carbine"), out _);
         m4Comp.SetParts(next);
         Check(m4Comp.Performance.CanFire && !m4Comp.Performance.HasGas, "Without a gas tube the rifle is a manual repeater");
