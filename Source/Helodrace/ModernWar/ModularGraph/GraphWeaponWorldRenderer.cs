@@ -217,20 +217,12 @@ namespace Helodrace.ModernWar.ModularGraph
         public static GraphWeaponPose Cycle(float t)
         {
             if (t < 0f || t >= 1f) return Rest;
-            float back = Smooth((t - 0.06f) / 0.34f) * (1f - Smooth((t - 0.5f) / 0.4f));
-            float fall = Mathf.Clamp01(t / 0.06f) * (1f - Mathf.Clamp01((t - 0.18f) / 0.22f));
             return new GraphWeaponPose
             {
-                carrierTravel = back,
-                hammerAngle = 38f * fall,
+                carrierTravel = GraphWeaponAnimator.CarrierAt(t),
+                hammerAngle = GraphWeaponAnimator.HammerFall(t),
                 triggerAngle = 14f * (1f - Mathf.Clamp01((t - 0.6f) / 0.3f)),
             };
-        }
-
-        private static float Smooth(float t)
-        {
-            t = Mathf.Clamp01(t);
-            return t * t * (3f - 2f * t);
         }
     }
 

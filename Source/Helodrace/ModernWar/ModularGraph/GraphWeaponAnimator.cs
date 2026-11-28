@@ -127,7 +127,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (RoundsLoaded > 0) RoundsLoaded--;
                     flashAt = start;
                 }
-                double ejectAt = start + cycleSeconds * 0.3;
+                double ejectAt = start + cycleSeconds * 0.2;
                 if (hasGas && !stuck && now >= ejectAt && !ejected.Contains(-ejectAt))
                 {
                     ejected.Add(-ejectAt);
@@ -166,12 +166,39 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <paramref name="fall"/> is <see cref="HammerAngle"/> (0 cocked, 38 fallen); the result is the
         /// clockwise rotation of the image (-90 cocked, 0 fallen).
         /// </summary>
+        public const float HammerFallen = 38f;
+
+        /// <summary>
+        /// How far the gas has blown the carrier back, 0 to 1, at the fraction <paramref name="t"/> of a firing
+        /// cycle: a quick stroke that starts the moment the round leaves (an impulse, so it eases out).
+        /// </summary>
+        public static float RearStroke(float t)
+        {
+            float x = Ramp01((t - 0.06f) / 0.14f);
+            return 1f - (1f - x) * (1f - x);
+        }
+
+        /// <summary>Carrier travel at <paramref name="t"/>: the fast stroke back, then the spring returns it.</summary>
+        public static float CarrierAt(float t) => RearStroke(t) * (1f - Smooth((t - 0.32f) / 0.4f));
+
+        /// <summary>
+        /// Hammer fall in degrees (0 cocked, 38 fallen) at <paramref name="t"/>: it falls as the round fires and is
+        /// then pushed back by the carrier, turning with the carrier's travel until it is cocked. A carrier that
+        /// stops short (<paramref name="travelScale"/> below 1) cocks it only part of the way.
+        /// </summary>
+        public static float HammerFall(float t, float travelScale = 1f)
+        {
+            float fall = Ramp01(t / 0.06f);
+            float pushed = Ramp01((RearStroke(t) * travelScale - 0.05f) / 0.4f);
+            return HammerFallen * fall * (1f - pushed);
+        }
+
         public static float HammerDrawAngle(float fall) => (fall / 38f - 1f) * 90f;
 
         /// <summary>Hammer fall in degrees: 0 cocked, 38 fallen on the firing pin (see <see cref="HammerDrawAngle"/> for the drawn rotation).</summary>
         public float HammerAngle(double now)
         {
-            const float fallen = 38f;
+            const float fallen = HammerFallen;
             if (hammerDown) return fallen * Ramp(now, cycleStarts.Count > 0 ? cycleStarts[0] : hammerChangedAt, 0.02 * SlowMotion);
             if (now < chargeStart + ChargeSeconds * SlowMotion / 4f)
                 return 0f;
@@ -179,11 +206,8 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 double t = (now - cycleStarts[i]) / cycleSeconds;
                 if (t < 0) continue;
-                float fall = Ramp01((float)(t / 0.06));
-                bool stuck = i == stuckCycle;
-                float cock = stuck ? Ramp01((float)((t - 0.15) / 0.2)) * Mathf.Min(1f, stuckTravel * 2.2f)
-                    : Ramp01((float)((t - 0.18) / 0.22));
-                return fallen * fall * (1f - cock);
+                // The carrier pushes the hammer back as it goes: the hammer follows the carrier's travel.
+                return HammerFall((float)t, i == stuckCycle ? stuckTravel : 1f);
             }
             return 0f;
         }
@@ -213,9 +237,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (t < 0 || t > 1) continue;
                 if (!hasGas) return 0f;
                 bool stuck = i == stuckCycle;
-                float back = Smooth((float)((t - 0.06) / 0.34));
-                if (stuck) return back * stuckTravel;
-                return back * (1f - Smooth((float)((t - 0.5) / 0.4)));
+                if (stuck) return RearStroke((float)t) * stuckTravel;
+                return CarrierAt((float)t);
             }
             return 0f;
         }

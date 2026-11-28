@@ -258,6 +258,22 @@ public sealed partial class Checks : GameComponent
         Check(Math.Abs(GraphWeaponAnimator.HammerDrawAngle(0f) + 90f) < 0.001f && Math.Abs(GraphWeaponAnimator.HammerDrawAngle(38f)) < 0.001f
               && GraphWeaponAnimator.HammerDrawAngle(19f) < 0f && GraphWeaponAnimator.HammerDrawAngle(19f) > -90f,
             "The hammer image is the decocked one: a cocked hammer is turned 90 degrees counterclockwise and falls onto the drawn position");
+        // Firing: the carrier is blown back fast and the hammer is pushed back by it, turning with the carrier's travel.
+        float recoilPeak = 0f;
+        for (float t = 0f; t <= 1f; t += 0.01f) recoilPeak = Math.Max(recoilPeak, GraphWeaponAnimator.CarrierAt(t));
+        bool hammerFollows = true, hammerNeverLeads = true;
+        float lastFall = GraphWeaponAnimator.HammerFall(0.07f);
+        for (float t = 0.08f; t <= 0.4f; t += 0.01f)
+        {
+            float fall = GraphWeaponAnimator.HammerFall(t);
+            hammerFollows &= fall <= lastFall + 0.001f;
+            // The hammer is never cocked further than the carrier has travelled: it is pushed, not pulled.
+            hammerNeverLeads &= 1f - fall / GraphWeaponAnimator.HammerFallen <= Math.Min(1f, Math.Max(0f, (GraphWeaponAnimator.RearStroke(t) - 0.05f) / 0.4f)) + 0.001f;
+            lastFall = fall;
+        }
+        Check(recoilPeak > 0.99f && GraphWeaponAnimator.CarrierAt(0.2f) > 0.95f && GraphWeaponAnimator.CarrierAt(0.2f) - GraphWeaponAnimator.CarrierAt(0.06f) > 0.9f
+              && GraphWeaponAnimator.HammerFall(0.05f) > 30f && GraphWeaponAnimator.HammerFall(0.3f) < 0.001f && hammerFollows && hammerNeverLeads,
+            "The gas blows the carrier all the way back within a fifth of the cycle, and the hammer falls first and is then pushed back with the carrier's travel");
         GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
         Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
             "A charging handle has a layer drawn over the upper receiver");
@@ -950,6 +966,9 @@ public sealed partial class Checks : GameComponent
         yield return 60;
         Shot("window-swapped.png");
         yield return 20;
+        int roundsBefore = dialog.Animator.RoundsLoaded;
+        int shotsBeforeChange = dialog.Animator.ShotsFired;
+        ThingDef chamberedBefore = shownComp.Ammo;
         dialog.SelectSlot(Dialog_GraphModularWeapon.AmmoSlot);
         yield return 20;
         Shot("window-ammo.png");
@@ -957,9 +976,6 @@ public sealed partial class Checks : GameComponent
 
         // The ammunition tab: the carrier goes back and the chambered round is thrown out; another cartridge
         // changes only the magazine's top round; leaving the tab lets the carrier run forward and feed it.
-        int roundsBefore = dialog.Animator.RoundsLoaded;
-        int shotsBeforeChange = dialog.Animator.ShotsFired;
-        ThingDef chamberedBefore = shownComp.Ammo;
         bool roundFlew = false;
         for (int i = 0; i < 3000 && dialog.AmmoCarrierTravel < 0.999f; i++) { roundFlew |= dialog.EjectedRoundFlying; yield return 1; }
         Shot("window-ammo-pull.png");
