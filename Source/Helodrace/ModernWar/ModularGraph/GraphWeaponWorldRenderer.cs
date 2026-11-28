@@ -76,7 +76,7 @@ namespace Helodrace.ModernWar.ModularGraph
                             angle = pose.triggerAngle;
                             break;
                         case GraphPartMotion.Hammer:
-                            angle = pose.hammerAngle;
+                            angle = GraphWeaponAnimator.HammerDrawAngle(pose.hammerAngle);
                             break;
                         case GraphPartMotion.Spring:
                             float squeeze = Mathf.Min(size.X - 1f, pose.carrierTravel * comp.Frame.carrierTravel);

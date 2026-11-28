@@ -255,6 +255,9 @@ public sealed partial class Checks : GameComponent
         Check(Part("HDG_AR15_Buffer_Rifle").layers.Max(l => l.layer) < Part("HDG_AR15_Lower_M16A2").layers.Min(l => l.layer)
               && Part("HDG_AR15_Buffer_Carbine").layers.Min(l => l.layer) > Part("HDG_AR15_Lower_M4A1").layers.Max(l => l.layer),
             "The rifle buffer tube is drawn behind the lower receiver and the carbine tube in front of it");
+        Check(Math.Abs(GraphWeaponAnimator.HammerDrawAngle(0f) + 90f) < 0.001f && Math.Abs(GraphWeaponAnimator.HammerDrawAngle(38f)) < 0.001f
+              && GraphWeaponAnimator.HammerDrawAngle(19f) < 0f && GraphWeaponAnimator.HammerDrawAngle(19f) > -90f,
+            "The hammer image is the decocked one: a cocked hammer is turned 90 degrees counterclockwise and falls onto the drawn position");
         GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
         Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
             "A charging handle has a layer drawn over the upper receiver");

@@ -160,7 +160,15 @@ namespace Helodrace.ModernWar.ModularGraph
             return 14f * press * (1f - release);
         }
 
-        /// <summary>Hammer rotation in degrees: 0 cocked, 38 fallen on the firing pin.</summary>
+        /// <summary>
+        /// The hammer image is drawn decocked, fallen on the firing pin. A cocked hammer is that image
+        /// turned 90 degrees counterclockwise, and it falls clockwise onto the drawn position.
+        /// <paramref name="fall"/> is <see cref="HammerAngle"/> (0 cocked, 38 fallen); the result is the
+        /// clockwise rotation of the image (-90 cocked, 0 fallen).
+        /// </summary>
+        public static float HammerDrawAngle(float fall) => (fall / 38f - 1f) * 90f;
+
+        /// <summary>Hammer fall in degrees: 0 cocked, 38 fallen on the firing pin (see <see cref="HammerDrawAngle"/> for the drawn rotation).</summary>
         public float HammerAngle(double now)
         {
             const float fallen = 38f;

@@ -48,7 +48,7 @@
 | `ar15_gas_block_low` | 로우 프로파일 가스 블록. 자유 부동식 레일의 두 번째 부모라서 가늠쇠 가스 블록과는 함께 쓸 수 없다. |
 | `ar15_suppressor_mount` | 4갈래 소염기(SF4F)의 소음기 결합부. A2 소염기에는 소음기가 달리지 않는다. 소음기가 붙으면 총구 위치·총성·화염은 가장 앞에 있는 총구 파츠(`GraphWeaponAssembly.MuzzleNode`)를 따른다. |
 
-움직이는 레이어(`motion`): `BoltCarrier`(노리쇠·버퍼, 운반체와 함께 후퇴), `Spring`(뒤 끝 고정, 앞 끝이 운반체를 따라가며 길이 방향으로 압축), `ChargingHandle`(손으로 장전할 때만 후퇴, 격발 때는 제자리), `Trigger`, `Hammer`. 상부 총몸 뒤쪽 어두운 면(`upper back`)은 노리쇠 아래에 깔려 있어 운반체가 후퇴하면 배출구 안으로 드러난다.
+움직이는 레이어(`motion`): `BoltCarrier`(노리쇠·버퍼, 운반체와 함께 후퇴), `Spring`(뒤 끝 고정, 앞 끝이 운반체를 따라가며 길이 방향으로 압축), `ChargingHandle`(손으로 장전할 때만 후퇴, 격발 때는 제자리), `Trigger`, `Hammer`(SVG의 공이치기 그림은 공이치기가 내려앉은 상태라서, 장전된 상태는 그 그림을 핀을 중심으로 반시계로 90도 돌린 것이고 격발하면 시계 방향으로 그림 위치까지 떨어진다. `GraphWeaponAnimator.HammerDrawAngle`). 상부 총몸 뒤쪽 어두운 면(`upper back`)은 노리쇠 아래에 깔려 있어 운반체가 후퇴하면 배출구 안으로 드러난다.
 
 ## 모딩 창 배치와 도킹
 

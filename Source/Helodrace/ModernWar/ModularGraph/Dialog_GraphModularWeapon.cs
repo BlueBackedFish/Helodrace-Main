@@ -1017,7 +1017,7 @@ namespace Helodrace.ModernWar.ModularGraph
             switch (layer.motion)
             {
                 case GraphPartMotion.Trigger: return Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now));
-                case GraphPartMotion.Hammer: return Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now));
+                case GraphPartMotion.Hammer: return GraphWeaponAnimator.HammerDrawAngle(Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now)));
                 default: return 0f;
             }
         }
