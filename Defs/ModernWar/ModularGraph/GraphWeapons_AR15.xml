@@ -195,7 +195,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef Name="HDG_AR15FrameBase" Abstract="True">
     <!-- The tree-modding 5.56 ammunition: projectile, label and research come from those defs. -->
     <defaultAmmo>HD_Ammunition_556M855A1_Ammo</defaultAmmo>
-    <ammoCutaway><li>upper_receiver</li><li>lower_receiver</li></ammoCutaway>
+    <ammoCutaway><li>upper_receiver</li><li>lower_receiver</li><li>magazine</li></ammoCutaway>
     <!-- Parts tree of the modding window: areas of the rifle, each listing its slots in order. -->
     <slotGroups>
       <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li><li>buffer_tube</li><li>buffer</li><li>stock</li></slots></li>
@@ -229,19 +229,19 @@
       <li>
         <slot>bolt_carrier</slot>
         <fades><li>upper_receiver</li></fades>
-        <demo>CarrierCycle</demo>
+        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
         <slot>bolt</slot>
         <fades><li>upper_receiver</li></fades>
-        <demo>CarrierCycle</demo>
+        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
         <slot>charging_handle</slot>
         <fades><li>upper_receiver</li></fades>
-        <demo>CarrierCycle</demo>
+        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
@@ -261,7 +261,7 @@
       </li>
       <li>
         <slot>magazine</slot>
-        <moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.33</fraction></li></moves>
+        <moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.7</fraction></li></moves>
       </li>
       <li>
         <slot>muzzle</slot>

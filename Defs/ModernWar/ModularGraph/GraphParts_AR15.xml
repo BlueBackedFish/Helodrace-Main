@@ -290,7 +290,7 @@
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_ColtStockTube</texPath>
         <offset>82,162</offset>
         <size>609,85</size>
-        <layer>8</layer>
+        <layer>5.9</layer>
       </li>
     </layers>
     <parents>

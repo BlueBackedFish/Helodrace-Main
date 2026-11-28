@@ -252,6 +252,9 @@ public sealed partial class Checks : GameComponent
         foreach (string slot in new[] { "bolt_carrier", "bolt", "charging_handle" })
             Check(m4Comp.Assembly.InSlot(slot) != null && m4Comp.Assembly.InSlot(slot).def.layers.All(l => l.motion != GraphPartMotion.None),
                 "The " + slot + " is a part of its own that moves when the rifle cycles");
+        Check(Part("HDG_AR15_Buffer_Rifle").layers.Max(l => l.layer) < Part("HDG_AR15_Lower_M16A2").layers.Min(l => l.layer)
+              && Part("HDG_AR15_Buffer_Carbine").layers.Min(l => l.layer) > Part("HDG_AR15_Lower_M4A1").layers.Max(l => l.layer),
+            "The rifle buffer tube is drawn behind the lower receiver and the carbine tube in front of it");
         GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
         Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
             "A charging handle has a layer drawn over the upper receiver");
@@ -614,9 +617,11 @@ public sealed partial class Checks : GameComponent
         Shot("window-inspect-bolt.png");
         yield return 20;
         Check(dialog.InspectOpacity("upper_receiver") < 0.25f && demoTravel >= 0.45f && dialog.Animator.ShotsFired > 0,
-            $"Inspecting the bolt carrier group fades the upper receiver and cycles the carrier part way (travel {demoTravel:0.00})");
-        for (int i = 0; i < 3000 && dialog.CurrentCarrierTravel > 0f; i++) yield return 1;
+            $"Inspecting the bolt carrier fades the upper receiver and holds the carrier part way back (travel {demoTravel:0.00})");
+        Check(Math.Abs(dialog.CurrentCarrierTravel - demoTravel) < 0.02f, "The carrier stays back while the bolt part stays selected");
         dialog.SelectSlot("barrel");
+        for (int i = 0; i < 3000 && dialog.CurrentCarrierTravel > 0.001f; i++) yield return 1;
+        Check(dialog.CurrentCarrierTravel < 0.001f, "The carrier runs forward again when the bolt part is let go");
         for (int i = 0; i < 3000 && dialog.PoseProgress("barrel") < 1f; i++) yield return 1;
         Check(dialog.InspectOpacity("handguard") < 0.25f && dialog.InspectOpacity("upper_receiver") > 0.99f,
             "Inspecting the barrel fades the rail");
@@ -624,8 +629,8 @@ public sealed partial class Checks : GameComponent
         for (int i = 0; i < 3000 && dialog.PoseProgress("magazine") < 1f; i++) yield return 1;
         GraphPartNode magazineNode = mk18Shown.Assembly.InSlot("magazine");
         float magazineHeight = magazineNode.def.layers.Max(l => l.offset.y + l.size.y) - magazineNode.def.layers.Min(l => l.offset.y);
-        Check(Math.Abs(dialog.InspectOffset("magazine").Y - magazineHeight * 0.33f) < 1f && Math.Abs(dialog.InspectOffset("magazine").X) < 0.5f,
-            $"Inspecting the magazine drops it a third out of the well ({dialog.InspectOffset("magazine").Y:0} px)");
+        Check(Math.Abs(dialog.InspectOffset("magazine").Y - magazineHeight * 0.7f) < 1f && Math.Abs(dialog.InspectOffset("magazine").X) < 0.5f,
+            $"Inspecting the magazine drops it well clear of the well ({dialog.InspectOffset("magazine").Y:0} px)");
         dialog.SelectSlot("stock");
         dialog.PreviewCandidate(Part("HDG_AR15_Stock_M4"));
         yield return 10;

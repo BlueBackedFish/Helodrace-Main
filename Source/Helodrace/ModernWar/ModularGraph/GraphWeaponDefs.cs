@@ -188,8 +188,8 @@ namespace Helodrace.ModernWar.ModularGraph
     public enum GraphInspectDemo
     {
         None,
-        /// <summary>The bolt carrier slides back part of its travel and returns.</summary>
-        CarrierCycle,
+        /// <summary>The bolt carrier is held part of its travel back while the slot stays selected, and runs forward when it is released.</summary>
+        CarrierHold,
         /// <summary>The trigger is pulled, the hammer falls and is cocked again.</summary>
         TriggerPull,
     }
@@ -208,7 +208,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Stay in the pose while the rifle fires or is charged; otherwise the rifle reassembles first.</summary>
         public bool keepWhileFiring;
         public GraphInspectDemo demo;
-        /// <summary>Share of the carrier travel used by <see cref="GraphInspectDemo.CarrierCycle"/>.</summary>
+        /// <summary>Share of the carrier travel used by <see cref="GraphInspectDemo.CarrierHold"/>.</summary>
         public float demoTravel = 0.5f;
     }
 

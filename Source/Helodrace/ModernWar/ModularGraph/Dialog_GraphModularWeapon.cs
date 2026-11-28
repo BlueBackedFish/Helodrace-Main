@@ -223,7 +223,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// </summary>
         public bool Undo()
         {
-            if (undo.Count == 0 || AmmoMoving) return false;
+            if (undo.Count == 0) return false;
             Snapshot last = undo[undo.Count - 1];
             undo.RemoveAt(undo.Count - 1);
             double now = Now;
@@ -419,7 +419,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// </summary>
         public bool ChangeAmmo(ThingDef ammo)
         {
-            if (ammo == null || ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null || Working) return false;
+            if (ammo == null || ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null || pendingAction != null || animator.Busy(Now)) return false;
             PushUndo();
             SwapAmmo(ammo);
             return true;
@@ -441,7 +441,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             bool wanted = selectedSlot == AmmoSlot && ShowsAmmo && !exploded && pendingAction == null && !animator.Busy(now);
             ammoCutaway = Step(ammoCutaway, wanted || ammoHandle > 0.001f ? 1f : 0f, delta / (AmmoFadeSeconds * slow));
-            ammoHandleWanted = wanted && ammoCutaway >= 0.999f;
+            ammoHandleWanted = wanted;
             ammoHandle = Step(ammoHandle, ammoHandleWanted ? 1f : 0f, delta / (AmmoHandleSeconds * slow));
             if (ammoHandleWanted && chamberAmmo != null && Smooth01(ammoHandle) >= AmmoEjectAt)
             {
@@ -522,7 +522,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 demoStart = double.NegativeInfinity;
             }
             foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
-                if (entry.Key.slot == selectedSlot && entry.Key.demo != GraphInspectDemo.None
+                if (entry.Key.slot == selectedSlot && entry.Key.demo == GraphInspectDemo.TriggerPull
                     && entry.Value >= 1f && demoPose == null && !animator.Busy(now))
                 {
                     demoPose = entry.Key;
@@ -638,7 +638,6 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        private const float CarrierDemoSeconds = 1.1f;
         private const float TriggerDemoSeconds = 1.3f;
 
         /// <summary>Progress through the running demo of <paramref name="kind"/>, or -1 when none runs.</summary>
@@ -657,9 +656,12 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private float CarrierTravel(double now)
         {
-            float t = DemoTime(now, GraphInspectDemo.CarrierCycle, CarrierDemoSeconds);
-            float demo = t < 0f ? 0f : demoPose.demoTravel * (t < 0.45f ? Smooth01(t / 0.45f) : t < 0.55f ? 1f : 1f - Smooth01((t - 0.55f) / 0.45f));
-            return Mathf.Max(Mathf.Max(animator.CarrierTravel(now), demo), AmmoHandleTravel(now));
+            // A bolt part being inspected holds the carrier back as far as its pose says; the carrier runs forward when it is let go.
+            float held = 0f;
+            foreach (KeyValuePair<GraphInspectPose, float> entry in poseBlend)
+                if (entry.Key.demo == GraphInspectDemo.CarrierHold && entry.Value > 0f)
+                    held = Mathf.Max(held, entry.Key.demoTravel * Smooth01(entry.Value));
+            return Mathf.Max(Mathf.Max(animator.CarrierTravel(now), held), AmmoHandleTravel(now));
         }
 
         /// <summary>Handle and carrier travel of the ammunition tab: pulled back while it is open, home when it is closed.</summary>
@@ -760,27 +762,33 @@ namespace Helodrace.ModernWar.ModularGraph
                 int magazineRounds = Math.Max(0, animator.RoundsLoaded - (chamberAmmo != null ? 1 : 0));
                 if (magazine != null && magazineRounds > 0)
                 {
-                    float swap = magFrom == null ? 1f : Smooth01((float)((now - magSwapStart) / (AmmoSwapSeconds * AmmoSlow)));
-                    if (swap < 1f)
+                    // Once the carrier lets go it strips the top round: that round rides forward and the magazine
+                    // keeps no copy of it. It comes out from behind the magazine, never over it.
+                    bool feeding = chamber != null && chamberAmmo == null && !ammoHandleWanted;
+                    if (feeding)
                     {
-                        AddRound(magFrom, magazine.Value, MagazineRoundLayer, 1f - swap);
-                        AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, swap);
-                    }
-                    else AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, 1f);
-                    if (chamber != null && chamberAmmo == null && !ammoHandleWanted)
-                    {
-                        // The carrier strips the top round and rides it up the feed ramp into the chamber.
                         float feed = 1f - handle;
                         float x = Mathf.Lerp(magazine.Value.X, chamber.Value.X, feed);
                         float y = Mathf.Lerp(magazine.Value.Y, chamber.Value.Y, Smooth01(feed * 1.6f));
-                        AddRound(comp.Ammo, new Vector2(x, y), ChamberRoundLayer, 1f);
+                        AddRound(comp.Ammo, new Vector2(x, y), feed < 0.4f ? MagazineRoundLayer : ChamberRoundLayer, 1f);
+                    }
+                    else
+                    {
+                        float swap = magFrom == null ? 1f : Smooth01((float)((now - magSwapStart) / (AmmoSwapSeconds * AmmoSlow)));
+                        if (swap < 1f)
+                        {
+                            AddRound(magFrom, magazine.Value, MagazineRoundLayer, 1f - swap);
+                            AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, swap);
+                        }
+                        else AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, 1f);
                     }
                 }
                 return;
             }
             // Outside the change the rounds sit still; they show through whatever is see-through.
             if (animator.Busy(now) || animator.RoundsLoaded <= 0) return;
-            if (chamber != null) AddRound(comp.Ammo, chamber.Value, ChamberRoundLayer, Mathf.Clamp01((1f - ChamberCoverAlpha()) / 0.82f));
+            // The chambered round goes back with the carrier when a bolt part holds it back.
+            if (chamber != null) AddRound(comp.Ammo, chamber.Value - new Vector2(CarrierTravel(now) * travel, 0f), ChamberRoundLayer, Mathf.Clamp01((1f - ChamberCoverAlpha()) / 0.82f));
             if (magazine != null && animator.RoundsLoaded > 1) AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, 1f);
         }
 

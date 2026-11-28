@@ -21,7 +21,7 @@ FAMILY = "AR15"
 LAYER = {
     "upper_back": 1, "gas_tube": 2, "trigger_body": 3, "trigger": 3.1, "hammer": 3.2,
     "spring": 3.8, "buffer": 3.9, "bolt": 4, "carrier": 4.05, "magazine": 5, "lower": 6, "grip": 7, "buffer_tube": 8, "stock": 9,
-    "barrel": 10, "charging_handle": 11, "upper": 12, "charging_handle_upper": 12.5, "carry_handle": 13, "handguard_upper": 14,
+    "buffer_tube_rear": 5.9, "barrel": 10, "charging_handle": 11, "upper": 12, "charging_handle_upper": 12.5, "carry_handle": 13, "handguard_upper": 14,
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
     "gas_block_low": 13.5, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
@@ -144,7 +144,7 @@ PARTS = [
     dict(defName="HDG_AR15_Buffer_Rifle", slot="buffer_tube", massKg=0.12,
          label="rifle buffer tube",
          description="Full-length receiver extension inside a fixed stock. It houses the rifle buffer and the long action spring.",
-         layers=[L("HDG_AR15_M16A1_ColtStockTube", "buffer_tube")],
+         layers=[L("HDG_AR15_M16A1_ColtStockTube", "buffer_tube_rear")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
          sockets=[S("ar15_buffer_bore_rifle", BUFFER_BORE), S("ar15_stock_rifle", RIFLE_STOCK)]),
 

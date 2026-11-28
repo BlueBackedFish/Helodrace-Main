@@ -166,7 +166,7 @@ namespace Helodrace.ModernWar.ModularGraph
             x = factoryRect.x - 6f;
             if (Widgets.ButtonText(factoryRect.ToGame(), "HDG_Button_Factory".Translate())) ResetToFactory();
             TooltipHandler.TipRegion(factoryRect.ToGame(), "HDG_Button_Factory_Desc".Translate());
-            bool canUndo = undo.Count > 0 && !AmmoMoving;
+            bool canUndo = undo.Count > 0;
             if (Widgets.ButtonText(undoRect.ToGame(), "HDG_Button_Undo".Translate(), active: canUndo) && canUndo) Undo();
             TooltipHandler.TipRegion(undoRect.ToGame(), "HDG_Button_Undo_Desc".Translate(undo.Count));
             DrawHeaderExtras(ref x, rect);
