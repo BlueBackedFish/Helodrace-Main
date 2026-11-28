@@ -747,10 +747,8 @@ public sealed partial class Checks : GameComponent
         Check(dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556MK262_Ammo")), "Loading Mk262 for the undo check");
         for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
         Check(dialog.Undo(), "Undo takes the cartridge change back");
-        bool undoPlayed = false;
-        for (int i = 0; i < 3000 && (dialog.Working || catalogComp.Ammo != factoryAmmo); i++) { undoPlayed |= dialog.AmmoChangeTime >= 0f; yield return 1; }
-        Check(undoPlayed && dialog.AmmoChangeTime < 0f && catalogComp.Ammo == factoryAmmo && !dialog.Undo(),
-            "Undo loads the previous cartridge again by hand (after the pose reassembles), and nothing is left to undo");
+        for (int i = 0; i < 3000 && (dialog.Working || catalogComp.Ammo != factoryAmmo); i++) yield return 1;
+        Check(catalogComp.Ammo == factoryAmmo && !dialog.Undo(), "Undo loads the previous cartridge again, and nothing is left to undo");
 
         // Slot boxes: the selected part, the part it hangs from, and the parts mounted directly on it.
         dialog.SelectSlot("upper_receiver");
@@ -949,32 +947,37 @@ public sealed partial class Checks : GameComponent
         Shot("window-ammo.png");
         yield return 20;
 
-        // Changing ammunition by hand: pull, eject the chambered round, show the new round, feed it.
+        // The ammunition tab: the carrier goes back and the chambered round is thrown out; another cartridge
+        // changes only the magazine's top round; leaving the tab lets the carrier run forward and feed it.
         int roundsBefore = dialog.Animator.RoundsLoaded;
         int shotsBeforeChange = dialog.Animator.ShotsFired;
-        Check(dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556M193_Ammo")) && shownComp.Ammo == Def<ThingDef>("HD_Ammunition_556M193_Ammo"),
-            "Choosing M193 loads it at once and starts the change");
-        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 0.62f; i++) yield return 1;
+        ThingDef chamberedBefore = shownComp.Ammo;
+        bool roundFlew = false;
+        for (int i = 0; i < 3000 && dialog.AmmoCarrierTravel < 0.999f; i++) { roundFlew |= dialog.EjectedRoundFlying; yield return 1; }
         Shot("window-ammo-pull.png");
-        yield return 3;
-        float pulled = dialog.CurrentCarrierTravel;
-        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 0.95f; i++) yield return 1;
-        Shot("window-ammo-ejected.png");
-        yield return 3;
-        Check(pulled > 0.5f && dialog.Animator.RoundsLoaded == roundsBefore - 1,
-            $"The handle pulls the carrier back and the chambered round is thrown out (travel {pulled:0.00}, rounds {roundsBefore} -> {dialog.Animator.RoundsLoaded})");
-        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 1.8f; i++) yield return 1;
-        Shot("window-ammo-magazine.png");
+        for (int i = 0; i < 3000 && dialog.EjectedRoundFlying; i++) yield return 1;
+        Check(dialog.CurrentCarrierTravel > 0.99f && roundFlew && dialog.ChamberedAmmo == null && dialog.Animator.RoundsLoaded == roundsBefore - 1,
+            $"Selecting the ammunition tab pulls the carrier back and throws the chambered round out (travel {dialog.CurrentCarrierTravel:0.00}, rounds {roundsBefore} -> {dialog.Animator.RoundsLoaded})");
         dialog.Fire();
         yield return 3;
-        Check(dialog.CurrentCarrierTravel > 0.99f && dialog.Animator.ShotsFired == shotsBeforeChange,
-            "The carrier is held back while the new round shows in the magazine, and the trigger does nothing meanwhile");
-        for (int i = 0; i < 3000 && dialog.AmmoChangeTime < 2.42f; i++) yield return 1;
-        Shot("window-ammo-feed.png");
-        yield return 3;
-        for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
-        Check(dialog.AmmoChangeTime < 0f && dialog.CurrentCarrierTravel < 0.001f && shownComp.Ammo == Def<ThingDef>("HD_Ammunition_556M193_Ammo"),
-            "The carrier returns to battery with the new round chambered");
+        Check(dialog.Animator.ShotsFired == shotsBeforeChange, "The trigger does nothing while the carrier is held back");
+        Check(dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556M193_Ammo")) && shownComp.Ammo == Def<ThingDef>("HD_Ammunition_556M193_Ammo"),
+            "Choosing M193 loads it at once");
+        for (int i = 0; i < 3000 && dialog.AmmoSwapTime < 0.5f; i++) yield return 1;
+        Shot("window-ammo-magazine.png");
+        Check(dialog.CurrentCarrierTravel > 0.99f && dialog.ChamberedAmmo == null && dialog.Animator.RoundsLoaded == roundsBefore - 1,
+            "Changing the cartridge leaves the carrier back and the chamber empty; only the magazine's top round changes");
+        dialog.SelectSlot("magazine");
+        bool fed = false;
+        for (int i = 0; i < 3000 && dialog.AmmoActive; i++)
+        {
+            fed |= dialog.CurrentCarrierTravel < 0.9f && dialog.CurrentCarrierTravel > 0.1f && dialog.ChamberedAmmo == null;
+            if (fed && dialog.CurrentCarrierTravel < 0.5f) Shot("window-ammo-feed.png");
+            yield return 1;
+        }
+        Check(fed && dialog.CurrentCarrierTravel < 0.001f && dialog.ChamberedAmmo == Def<ThingDef>("HD_Ammunition_556M193_Ammo")
+              && dialog.Animator.RoundsLoaded == roundsBefore - 1 && chamberedBefore != shownComp.Ammo,
+            "Selecting another tab lets the carrier run forward and chamber the cartridge from the magazine");
         Check(!dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556M193_Ammo")), "Choosing the loaded cartridge again does nothing");
         yield return 10;
         dialog.Close();
