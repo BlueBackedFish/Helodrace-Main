@@ -152,7 +152,8 @@ namespace Helodrace.ModernWar
         public static CompModularUnderbarrelLauncher Installed(Thing weapon)
         {
             CompModularWeaponNode root = weapon?.TryGetComp<CompModularWeaponNode>();
-            if (root?.Props.isAssemblyRoot != true) return null;
+            if (root == null) return weapon?.TryGetComp<Helodrace.ModernWar.ModularGraph.CompGraphModularWeapon>()?.Launcher;
+            if (root.Props.isAssemblyRoot != true) return null;
             foreach (ModularRenderNode node in root.RenderSnapshot())
             {
                 CompModularUnderbarrelLauncher launcher = node?.thing

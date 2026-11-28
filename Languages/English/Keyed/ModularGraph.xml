@@ -33,11 +33,14 @@
   <HDG_Slot_stock>Stock</HDG_Slot_stock>
   <HDG_Slot_upper_receiver>Upper receiver</HDG_Slot_upper_receiver>
   <HDG_Slot_carry_handle>Carrying handle</HDG_Slot_carry_handle>
-  <HDG_Slot_bolt_carrier_group>Bolt carrier group</HDG_Slot_bolt_carrier_group>
+  <HDG_Slot_bolt_carrier>Bolt carrier</HDG_Slot_bolt_carrier>
+  <HDG_Slot_bolt>Bolt</HDG_Slot_bolt>
+  <HDG_Slot_charging_handle>Charging handle</HDG_Slot_charging_handle>
   <HDG_Slot_barrel>Barrel</HDG_Slot_barrel>
   <HDG_Slot_gas_block>Gas block</HDG_Slot_gas_block>
   <HDG_Slot_gas_tube>Gas tube</HDG_Slot_gas_tube>
   <HDG_Slot_handguard>Handguard</HDG_Slot_handguard>
+  <HDG_Slot_handguard_lower>Lower handguard</HDG_Slot_handguard_lower>
   <HDG_Slot_muzzle>Muzzle device</HDG_Slot_muzzle>
   <HDG_Slot_magazine>Magazine</HDG_Slot_magazine>
   <HDG_Slot_buffer>Buffer and action spring</HDG_Slot_buffer>

@@ -241,6 +241,16 @@
    "height": 217
   },
   {
+   "variant": "M4A1",
+   "label": "m4 charge handle upper",
+   "svgId": "rect1079",
+   "texture": "HDG_AR15_M4A1_M4ChargeHandleUpper",
+   "x": 687,
+   "y": 135,
+   "width": 36,
+   "height": 27
+  },
+  {
    "variant": "M16A1",
    "label": "m16a1upper back",
    "svgId": "g1296",
@@ -439,6 +449,16 @@
    "y": 146,
    "width": 16,
    "height": 105
+  },
+  {
+   "variant": "M16A1",
+   "label": "m16a1 charge handle upper",
+   "svgId": "rect1505",
+   "texture": "HDG_AR15_M16A1_M16a1ChargeHandleUpper",
+   "x": 685,
+   "y": 135,
+   "width": 33,
+   "height": 27
   },
   {
    "variant": "M16A2",
@@ -942,6 +962,16 @@
   },
   {
    "variant": "M16A4",
+   "label": "stanag30EPM",
+   "svgId": "g677",
+   "texture": "HDG_AR15_M16A4_Stanag30EPM",
+   "x": 953,
+   "y": 215,
+   "width": 211,
+   "height": 478
+  },
+  {
+   "variant": "M16A4",
    "label": "pmag 30",
    "svgId": "g1571",
    "texture": "HDG_AR15_M16A4_Pmag30",
@@ -1109,6 +1139,16 @@
    "y": 27,
    "width": 45,
    "height": 118
+  },
+  {
+   "variant": "M16A4",
+   "label": "m4 charge handle upper",
+   "svgId": "path876",
+   "texture": "HDG_AR15_M16A4_M4ChargeHandleUpper",
+   "x": 685,
+   "y": 135,
+   "width": 33,
+   "height": 27
   },
   {
    "variant": "drawn",

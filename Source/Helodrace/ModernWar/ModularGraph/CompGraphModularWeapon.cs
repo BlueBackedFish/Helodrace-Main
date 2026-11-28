@@ -21,6 +21,9 @@ namespace Helodrace.ModernWar.ModularGraph
         private int lastShotTick = -100000;
         private GraphGunshotSettings gunshot;
         private string gunshotKey;
+        // The tree-modding launcher part standing behind an installed launcher (its chamber and ammunition choice).
+        private Thing launcherThing;
+        private bool launcherResolved;
 
         /// <summary>Report settings; rebuilt only after parts or gas change, so the cached report is reused.</summary>
         public GraphGunshotSettings GunshotSettings
@@ -61,6 +64,24 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public GraphWeaponAssembly Assembly => assembly ??= GraphWeaponAssembly.Solve(parts);
 
+        /// <summary>Chamber and ammunition of the installed underbarrel launcher, if there is one.</summary>
+        public CompModularUnderbarrelLauncher Launcher
+        {
+            get
+            {
+                if (!launcherResolved)
+                {
+                    ThingDef wanted = null;
+                    foreach (GraphPartNode node in Assembly.Supported)
+                        if (node.def.launcher != null) wanted = node.def.launcher;
+                    if (wanted == null) launcherThing = null;
+                    else if (launcherThing?.def != wanted) launcherThing = ThingMaker.MakeThing(wanted);
+                    launcherResolved = true;
+                }
+                return launcherThing?.TryGetComp<CompModularUnderbarrelLauncher>();
+            }
+        }
+
         /// <summary>Loaded ammunition: the chosen cartridge if the frame lists it, else the factory one.</summary>
         public ThingDef Ammo => Frame?.AmmoOption(ammo) != null ? ammo : Frame?.defaultAmmo;
 
@@ -84,6 +105,7 @@ namespace Helodrace.ModernWar.ModularGraph
             assembly = null;
             performance = null;
             gunshot = null;
+            launcherResolved = false;
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
         }
@@ -145,8 +167,10 @@ namespace Helodrace.ModernWar.ModularGraph
             Scribe_Collections.Look(ref parts, "graphParts", LookMode.Def);
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
             Scribe_Defs.Look(ref ammo, "graphAmmo");
+            Scribe_Deep.Look(ref launcherThing, "graphLauncher");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                launcherResolved = false;
                 parts ??= new List<GraphWeaponPartDef>();
                 parts.RemoveAll(part => part == null);
                 assembly = null;

@@ -60,7 +60,11 @@ BOLT_SPLIT = {"bolt": "head", "bolt carrier": "carrier", "boltcarrier": "carrier
 # Parts hidden in the source that still belong in the game: the suppressor stays a separate
 # part now that the MK18 is drawn with its flash hider, and the lower half of the M5 RAS is
 # drawn under the grenade launcher.
-SHOW_HIDDEN = {("mk18", "RC2 Suppresor"), ("m16a4(inprogress)", "m5 ras under")}
+SHOW_HIDDEN = {("mk18", "RC2 Suppresor"), ("m16a4(inprogress)", "m5 ras under"),
+               ("m16a4(inprogress)", "stanag30EPM")}
+# Loose shapes (not groups) of a variant exported as parts of their own: the part of the
+# charging handle that is drawn over the upper receiver.
+LOOSE_SUFFIX = "charge handle upper"
 
 # Shifted copies of parts already exported from another variant; the game moves the
 # original with its parent socket instead.
@@ -126,6 +130,9 @@ def collect_parts(root):
             parts.append((vlabel, child, label(child), None))
             for sub, sub_label in split:
                 parts.append((vlabel, sub, label(child) + " " + sub_label, child))
+        for shape in variant:
+            if shape.tag != "{%s}g" % SVG_NS and (label(shape) or "").endswith(LOOSE_SUFFIX):
+                parts.append((vlabel, shape, label(shape), None))
     return parts
 
 

@@ -112,6 +112,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public int capacity;
         public GraphPoint ejectionPort;
         public GraphPoint muzzle;
+        /// <summary>
+        /// Launchers: the tree-modding underbarrel launcher part whose chamber, ammunition choice,
+        /// reload job and fire command this part uses. The graph part only supplies the picture and the mount.
+        /// </summary>
+        public ThingDef launcher;
         /// <summary>Barrels: length used by the procedural muzzle flash.</summary>
         public float barrelLengthInches;
         /// <summary>Muzzle devices: how they shape the procedural flash and report.</summary>

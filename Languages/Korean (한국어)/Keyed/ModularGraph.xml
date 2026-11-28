@@ -33,11 +33,14 @@
   <HDG_Slot_stock>개머리판</HDG_Slot_stock>
   <HDG_Slot_upper_receiver>상부 총몸</HDG_Slot_upper_receiver>
   <HDG_Slot_carry_handle>운반 손잡이</HDG_Slot_carry_handle>
-  <HDG_Slot_bolt_carrier_group>노리쇠 운반체 뭉치</HDG_Slot_bolt_carrier_group>
+  <HDG_Slot_bolt_carrier>노리쇠 운반체</HDG_Slot_bolt_carrier>
+  <HDG_Slot_bolt>노리쇠</HDG_Slot_bolt>
+  <HDG_Slot_charging_handle>장전 손잡이</HDG_Slot_charging_handle>
   <HDG_Slot_barrel>총열</HDG_Slot_barrel>
   <HDG_Slot_gas_block>가스 블록</HDG_Slot_gas_block>
   <HDG_Slot_gas_tube>가스 튜브</HDG_Slot_gas_tube>
   <HDG_Slot_handguard>총열덮개</HDG_Slot_handguard>
+  <HDG_Slot_handguard_lower>아래 총열덮개</HDG_Slot_handguard_lower>
   <HDG_Slot_muzzle>총구 장치</HDG_Slot_muzzle>
   <HDG_Slot_magazine>탄창</HDG_Slot_magazine>
   <HDG_Slot_buffer>버퍼와 복좌 스프링</HDG_Slot_buffer>

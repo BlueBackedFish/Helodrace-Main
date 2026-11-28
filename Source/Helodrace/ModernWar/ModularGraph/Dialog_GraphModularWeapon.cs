@@ -103,7 +103,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private const float AmmoFadeIn = 0.35f, AmmoPullStart = 0.35f, AmmoPullEnd = 0.75f, AmmoShowStart = 1.3f,
             AmmoSwapEnd = 1.6f, AmmoReleaseStart = 2.2f, AmmoReleaseEnd = 2.6f, AmmoEnd = 2.95f, AmmoRoundFlight = 0.9f;
         /// <summary>Draw order of a chambered round (just above the barrel) and of the magazine's top round (above the magazine).</summary>
-        private const float ChamberRoundLayer = 10.5f, MagazineRoundLayer = 5.5f;
+        private const float ChamberRoundLayer = 10.5f, MagazineRoundLayer = 4.9f;
         private AmmoChange ammoChange;
 
         /// <summary>Parts, gas setting and ammunition before one change, for the undo button.</summary>

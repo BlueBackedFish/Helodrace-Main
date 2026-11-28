@@ -91,6 +91,8 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
   </ThingDef>
 
@@ -112,6 +114,8 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
   </ThingDef>
 
@@ -133,6 +137,8 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
   </ThingDef>
 
@@ -154,6 +160,8 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
   </ThingDef>
 
@@ -178,6 +186,8 @@
         <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
   </ThingDef>
   <!-- Shared by every AR-15 frame: how the modding window shows a selected part.
@@ -189,8 +199,8 @@
     <!-- Parts tree of the modding window: areas of the rifle, each listing its slots in order. -->
     <slotGroups>
       <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li><li>buffer_tube</li><li>buffer</li><li>stock</li></slots></li>
-      <li><key>upper</key><slots><li>upper_receiver</li><li>bolt_carrier_group</li></slots></li>
-      <li><key>barrel</key><slots><li>barrel</li><li>gas_block</li><li>gas_tube</li><li>handguard</li><li>muzzle</li><li>suppressor</li></slots></li>
+      <li><key>upper</key><slots><li>upper_receiver</li><li>bolt_carrier</li><li>bolt</li><li>charging_handle</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>gas_block</li><li>gas_tube</li><li>handguard</li><li>handguard_lower</li><li>muzzle</li><li>suppressor</li></slots></li>
       <li><key>rail</key><slots><li>carry_handle</li><li>optic</li><li>magnifier</li><li>foregrip</li><li>underbarrel</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
@@ -217,24 +227,36 @@
         <moves><li><slot>stock</slot><direction>-1,0</direction></li></moves>
       </li>
       <li>
-        <slot>bolt_carrier_group</slot>
+        <slot>bolt_carrier</slot>
+        <fades><li>upper_receiver</li></fades>
+        <demo>CarrierCycle</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>bolt</slot>
+        <fades><li>upper_receiver</li></fades>
+        <demo>CarrierCycle</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>charging_handle</slot>
         <fades><li>upper_receiver</li></fades>
         <demo>CarrierCycle</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
         <slot>barrel</slot>
-        <fades><li>handguard</li></fades>
+        <fades><li>handguard</li><li>handguard_lower</li></fades>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
         <slot>gas_block</slot>
-        <fades><li>handguard</li></fades>
+        <fades><li>handguard</li><li>handguard_lower</li></fades>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
         <slot>gas_tube</slot>
-        <fades><li>handguard</li></fades>
+        <fades><li>handguard</li><li>handguard_lower</li></fades>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
@@ -275,11 +297,14 @@
       <li>HDG_AR15_Stock_M4</li>
       <li>HDG_AR15_Upper_M4A1</li>
       <li>HDG_AR15_CarryHandle</li>
-      <li>HDG_AR15_BCG_M4A1</li>
+      <li>HDG_AR15_Carrier_M4A1</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M4A1</li>
       <li>HDG_AR15_Barrel_145</li>
       <li>HDG_AR15_FrontSightBlock</li>
       <li>HDG_AR15_GasTube_Carbine</li>
       <li>HDG_AR15_Handguard_M4</li>
+      <li>HDG_AR15_HandguardLower_M4</li>
       <li>HDG_AR15_Muzzle_A2</li>
       <li>HDG_AR15_Magazine_30</li>
     </defaultParts>
@@ -301,7 +326,9 @@
       <li>HDG_AR15_ActionBuffer_Rifle</li>
       <li>HDG_AR15_Stock_A1</li>
       <li>HDG_AR15_Upper_M16A1</li>
-      <li>HDG_AR15_BCG_M16A1</li>
+      <li>HDG_AR15_Carrier_M16A1</li>
+      <li>HDG_AR15_Bolt_M16A1</li>
+      <li>HDG_AR15_ChargingHandle_M16A1</li>
       <li>HDG_AR15_Barrel_20Pencil</li>
       <li>HDG_AR15_FrontSightBlock</li>
       <li>HDG_AR15_GasTube_Rifle</li>
@@ -327,11 +354,14 @@
       <li>HDG_AR15_ActionBuffer_Rifle</li>
       <li>HDG_AR15_Stock_A2</li>
       <li>HDG_AR15_Upper_M16A2</li>
-      <li>HDG_AR15_BCG_M16A2</li>
+      <li>HDG_AR15_Carrier_M16A2</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M16A2</li>
       <li>HDG_AR15_Barrel_20A2</li>
       <li>HDG_AR15_FrontSightBlock</li>
       <li>HDG_AR15_GasTube_Rifle</li>
       <li>HDG_AR15_Handguard_A2</li>
+      <li>HDG_AR15_HandguardLower_A2</li>
       <li>HDG_AR15_Muzzle_A2</li>
       <li>HDG_AR15_Magazine_30</li>
     </defaultParts>
@@ -353,11 +383,14 @@
       <li>HDG_AR15_ActionBuffer_Rifle</li>
       <li>HDG_AR15_Stock_A2</li>
       <li>HDG_AR15_Upper_M16A2</li>
-      <li>HDG_AR15_BCG_M16A2</li>
+      <li>HDG_AR15_Carrier_M16A2</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M16A2</li>
       <li>HDG_AR15_Barrel_20A2</li>
       <li>HDG_AR15_FrontSightBlock</li>
       <li>HDG_AR15_GasTube_Rifle</li>
       <li>HDG_AR15_Handguard_A2</li>
+      <li>HDG_AR15_HandguardLower_A2</li>
       <li>HDG_AR15_Muzzle_A2</li>
       <li>HDG_AR15_Magazine_30</li>
     </defaultParts>
@@ -380,11 +413,14 @@
       <li>HDG_AR15_Upper_M4A1</li>
       <li>HDG_AR15_Optic_EXPS3</li>
       <li>HDG_AR15_Magnifier_G33</li>
-      <li>HDG_AR15_BCG_M4A1</li>
+      <li>HDG_AR15_Carrier_M4A1</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M4A1</li>
       <li>HDG_AR15_Barrel_103</li>
       <li>HDG_AR15_GasBlock_LowProfile</li>
       <li>HDG_AR15_GasTube_Carbine</li>
       <li>HDG_AR15_Handguard_RIS2</li>
+      <li>HDG_AR15_HandguardLower_RIS2</li>
       <li>HDG_AR15_Foregrip_TDVG</li>
       <li>HDG_AR15_Muzzle_SF4F</li>
       <li>HDG_AR15_Suppressor_RC2</li>

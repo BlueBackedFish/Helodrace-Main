@@ -510,6 +510,7 @@
     <sockets>
       <li><type>ar15_barrel_m4ramp</type><point>1170,205</point></li>
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
       <li><type>picatinny_receiver_front</type><point>1070,135</point></li>
       <li><type>picatinny_receiver_rear</type><point>830,135</point></li>
@@ -549,7 +550,9 @@
     </parents>
     <sockets>
       <li><type>ar15_barrel_rifle</type><point>1170,205</point></li>
+      <li><type>ar15_barrel_m4ramp</type><point>1170,205</point></li>
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -587,7 +590,9 @@
     </parents>
     <sockets>
       <li><type>ar15_barrel_rifle</type><point>1170,205</point></li>
+      <li><type>ar15_barrel_m4ramp</type><point>1170,205</point></li>
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -625,7 +630,9 @@
     </parents>
     <sockets>
       <li><type>ar15_barrel_rifle</type><point>1170,205</point></li>
+      <li><type>ar15_barrel_m4ramp</type><point>1170,205</point></li>
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
       <li><type>picatinny_receiver_front</type><point>1070,135</point></li>
       <li><type>picatinny_receiver_rear</type><point>830,135</point></li>
@@ -747,34 +754,20 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_AR15_BCG_M4A1</defName>
-    <label>bolt carrier group</label>
-    <description>Bolt, carrier, gas key and charging handle. The bolt locks into the barrel extension and rides in the carrier, which runs in the upper receiver and pushes the buffer back against the action spring.</description>
+    <defName>HDG_AR15_Carrier_M4A1</defName>
+    <label>bolt carrier</label>
+    <description>Steel carrier with the gas key on top and a chamber for the bolt. It runs in the upper receiver and pushes the buffer back against the action spring.</description>
     <family>AR15</family>
-    <slot>bolt_carrier_group</slot>
-    <massKg>0.33</massKg>
+    <slot>bolt_carrier</slot>
+    <massKg>0.22</massKg>
     <required>true</required>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_BoltHead</texPath>
-        <offset>942,183</offset>
-        <size>207,46</size>
-        <layer>4</layer>
-        <motion>BoltCarrier</motion>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_BoltCarrier</texPath>
         <offset>691,147</offset>
         <size>423,89</size>
         <layer>4.05</layer>
         <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4ChargeHandle</texPath>
-        <offset>714,143</offset>
-        <size>386,38</size>
-        <layer>11</layer>
-        <motion>ChargingHandle</motion>
       </li>
     </layers>
     <parents>
@@ -787,15 +780,108 @@
         <type>ar15_buffer_face</type>
       </li>
     </parents>
+    <sockets>
+      <li><type>ar15_carrier_bolt</type><point>1000,205</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_AR15_BCG_M16A1</defName>
-    <label>M16A1 bolt carrier group</label>
-    <description>Early bolt carrier group in a bare grey finish.</description>
+    <defName>HDG_AR15_Carrier_M16A1</defName>
+    <label>M16A1 bolt carrier</label>
+    <description>Early bolt carrier in a bare grey finish.</description>
     <family>AR15</family>
-    <slot>bolt_carrier_group</slot>
-    <massKg>0.33</massKg>
+    <slot>bolt_carrier</slot>
+    <massKg>0.22</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_BoltCarrier</texPath>
+        <offset>691,147</offset>
+        <size>423,89</size>
+        <layer>4.05</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_bolt_channel</type>
+        <positions>true</positions>
+        <anchor>800,190</anchor>
+      </li>
+      <li>
+        <type>ar15_buffer_face</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_carrier_bolt</type><point>1000,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Carrier_M16A2</defName>
+    <label>M16A2 bolt carrier</label>
+    <description>Phosphate-finished bolt carrier of the later rifles.</description>
+    <family>AR15</family>
+    <slot>bolt_carrier</slot>
+    <massKg>0.22</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_BoltCarrier</texPath>
+        <offset>691,147</offset>
+        <size>423,89</size>
+        <layer>4.05</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_bolt_channel</type>
+        <positions>true</positions>
+        <anchor>800,190</anchor>
+      </li>
+      <li>
+        <type>ar15_buffer_face</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_carrier_bolt</type><point>1000,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Bolt_Standard</defName>
+    <label>bolt</label>
+    <description>Seven-lug rotating bolt with an extractor and gas rings. It locks into the barrel extension and rides in the carrier.</description>
+    <family>AR15</family>
+    <slot>bolt</slot>
+    <massKg>0.07</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_BoltHead</texPath>
+        <offset>942,183</offset>
+        <size>207,46</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_carrier_bolt</type>
+        <positions>true</positions>
+        <anchor>1000,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Bolt_M16A1</defName>
+    <label>M16A1 bolt</label>
+    <description>Early rotating bolt in a bare grey finish.</description>
+    <family>AR15</family>
+    <slot>bolt</slot>
+    <massKg>0.07</massKg>
     <required>true</required>
     <layers>
       <li>
@@ -805,13 +891,58 @@
         <layer>4</layer>
         <motion>BoltCarrier</motion>
       </li>
+    </layers>
+    <parents>
       <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_BoltCarrier</texPath>
-        <offset>691,147</offset>
-        <size>423,89</size>
-        <layer>4.05</layer>
-        <motion>BoltCarrier</motion>
+        <type>ar15_carrier_bolt</type>
+        <positions>true</positions>
+        <anchor>1000,205</anchor>
       </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ChargingHandle_M4A1</defName>
+    <label>charging handle</label>
+    <description>Latched handle riding in the top of the upper receiver. Pulling it back cocks the rifle and chambers a round.</description>
+    <family>AR15</family>
+    <slot>charging_handle</slot>
+    <massKg>0.04</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4ChargeHandle</texPath>
+        <offset>714,143</offset>
+        <size>386,38</size>
+        <layer>11</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4ChargeHandleUpper</texPath>
+        <offset>687,135</offset>
+        <size>36,27</size>
+        <layer>12.5</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_charging_handle</type>
+        <positions>true</positions>
+        <anchor>900,150</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ChargingHandle_M16A1</defName>
+    <label>M16A1 charging handle</label>
+    <description>Early charging handle in a bare grey finish.</description>
+    <family>AR15</family>
+    <slot>charging_handle</slot>
+    <massKg>0.04</massKg>
+    <required>true</required>
+    <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M16a1ChargeHandle</texPath>
         <offset>711,143</offset>
@@ -819,42 +950,32 @@
         <layer>11</layer>
         <motion>ChargingHandle</motion>
       </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M16a1ChargeHandleUpper</texPath>
+        <offset>685,135</offset>
+        <size>33,27</size>
+        <layer>12.5</layer>
+        <motion>ChargingHandle</motion>
+      </li>
     </layers>
     <parents>
       <li>
-        <type>ar15_bolt_channel</type>
+        <type>ar15_charging_handle</type>
         <positions>true</positions>
-        <anchor>800,190</anchor>
-      </li>
-      <li>
-        <type>ar15_buffer_face</type>
+        <anchor>900,150</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_AR15_BCG_M16A2</defName>
-    <label>M16A2 bolt carrier group</label>
-    <description>Phosphate-finished bolt carrier group of the later rifles.</description>
+    <defName>HDG_AR15_ChargingHandle_M16A2</defName>
+    <label>M16A2 charging handle</label>
+    <description>Phosphate-finished charging handle of the later rifles.</description>
     <family>AR15</family>
-    <slot>bolt_carrier_group</slot>
-    <massKg>0.33</massKg>
+    <slot>charging_handle</slot>
+    <massKg>0.04</massKg>
     <required>true</required>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_BoltHead</texPath>
-        <offset>942,183</offset>
-        <size>207,46</size>
-        <layer>4</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_BoltCarrier</texPath>
-        <offset>691,147</offset>
-        <size>423,89</size>
-        <layer>4.05</layer>
-        <motion>BoltCarrier</motion>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M4BoltCarrier</texPath>
         <offset>711,143</offset>
@@ -865,12 +986,42 @@
     </layers>
     <parents>
       <li>
-        <type>ar15_bolt_channel</type>
+        <type>ar15_charging_handle</type>
         <positions>true</positions>
-        <anchor>800,190</anchor>
+        <anchor>900,150</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ChargingHandle_M16A4</defName>
+    <label>M16A4 charging handle</label>
+    <description>Charging handle of the flat-top rifle, with its latch rising above the rail.</description>
+    <family>AR15</family>
+    <slot>charging_handle</slot>
+    <massKg>0.04</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M4BoltCarrier</texPath>
+        <offset>711,143</offset>
+        <size>389,38</size>
+        <layer>11</layer>
+        <motion>ChargingHandle</motion>
       </li>
       <li>
-        <type>ar15_buffer_face</type>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M4ChargeHandleUpper</texPath>
+        <offset>685,135</offset>
+        <size>33,27</size>
+        <layer>12.5</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_charging_handle</type>
+        <positions>true</positions>
+        <anchor>900,150</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -905,8 +1056,6 @@
         <type>ar15_barrel_m4ramp</type>
         <positions>true</positions>
         <anchor>1170,205</anchor>
-        <looseTypes><li>ar15_barrel_rifle</li></looseTypes>
-        <loosePenalty>0.04</loosePenalty>
       </li>
     </parents>
     <sockets>
@@ -942,8 +1091,6 @@
         <type>ar15_barrel_m4ramp</type>
         <positions>true</positions>
         <anchor>1170,205</anchor>
-        <looseTypes><li>ar15_barrel_rifle</li></looseTypes>
-        <loosePenalty>0.04</loosePenalty>
       </li>
     </parents>
     <sockets>
@@ -1180,22 +1327,16 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Handguard_M4</defName>
     <label>M4 carbine handguard</label>
-    <description>Ribbed two-piece carbine handguard with double heat shields.</description>
+    <description>Upper half of the ribbed two-piece carbine handguard.</description>
     <family>AR15</family>
     <slot>handguard</slot>
-    <massKg>0.25</massKg>
+    <massKg>0.13</massKg>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtM4HandguardUpper</texPath>
         <offset>1182,124</offset>
         <size>410,81</size>
         <layer>14</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtM4HandguardUnder</texPath>
-        <offset>1182,204</offset>
-        <size>410,81</size>
-        <layer>15</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_HandguardBarrelCapHandguardCap</texPath>
@@ -1212,6 +1353,37 @@
       </li>
       <li>
         <type>ar15_hg_cap_carbine</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_hg_lower</type><point>1182,204</point></li>
+      <li><type>ar15_hg_lower_m4</type><point>1182,204</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_HandguardLower_M4</defName>
+    <label>M4 carbine handguard lower half</label>
+    <description>Lower half of the ribbed two-piece carbine handguard.</description>
+    <family>AR15</family>
+    <slot>handguard_lower</slot>
+    <massKg>0.12</massKg>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtM4HandguardUnder</texPath>
+        <offset>1182,204</offset>
+        <size>410,81</size>
+        <layer>15</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_hg_lower</type>
+        <positions>true</positions>
+        <anchor>1182,204</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_lower_m4</type>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1252,22 +1424,16 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Handguard_A2</defName>
     <label>A2 round handguard</label>
-    <description>Round ribbed rifle handguard made as interchangeable top and bottom halves.</description>
+    <description>Upper half of the round ribbed rifle handguard.</description>
     <family>AR15</family>
     <slot>handguard</slot>
-    <massKg>0.33</massKg>
+    <massKg>0.17</massKg>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_ColtM16a2HandguardUpper</texPath>
         <offset>1182,132</offset>
         <size>740,75</size>
         <layer>14</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_ColtM16a2HandguardUnder</texPath>
-        <offset>1182,206</offset>
-        <size>740,75</size>
-        <layer>15</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_HandguardBarrelCapHandguardCap</texPath>
@@ -1286,27 +1452,52 @@
         <type>ar15_hg_cap_rifle</type>
       </li>
     </parents>
+    <sockets>
+      <li><type>ar15_hg_lower</type><point>1182,206</point></li>
+      <li><type>ar15_hg_lower_a2</type><point>1182,206</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_HandguardLower_A2</defName>
+    <label>A2 round handguard lower half</label>
+    <description>Lower half of the round ribbed rifle handguard. The two halves are interchangeable.</description>
+    <family>AR15</family>
+    <slot>handguard_lower</slot>
+    <massKg>0.16</massKg>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_ColtM16a2HandguardUnder</texPath>
+        <offset>1182,206</offset>
+        <size>740,75</size>
+        <layer>15</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_hg_lower</type>
+        <positions>true</positions>
+        <anchor>1182,206</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_lower_a2</type>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Handguard_RIS2</defName>
     <label>free-floating rail handguard</label>
-    <description>Two-piece aluminium rail system clamped to the barrel nut without touching the barrel. Rails on every side carry lights, lasers and grips, and it closes over a low-profile gas block.</description>
+    <description>Upper half of an aluminium rail system clamped to the barrel nut without touching the barrel. It closes over a low-profile gas block.</description>
     <family>AR15</family>
     <slot>handguard</slot>
-    <massKg>0.36</massKg>
+    <massKg>0.18</massKg>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_CBRISIIUpper</texPath>
         <offset>1131,130</offset>
         <size>584,140</size>
         <layer>14</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_CBRISIIUnder</texPath>
-        <offset>1195,195</offset>
-        <size>503,74</size>
-        <layer>15</layer>
       </li>
     </layers>
     <parents>
@@ -1320,6 +1511,37 @@
       </li>
     </parents>
     <sockets>
+      <li><type>ar15_hg_lower</type><point>1195,195</point></li>
+      <li><type>ar15_hg_lower_ris</type><point>1195,195</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_HandguardLower_RIS2</defName>
+    <label>free-floating rail handguard lower half</label>
+    <description>Lower half of the free-floating rail system. Rails on its underside carry grips and lights.</description>
+    <family>AR15</family>
+    <slot>handguard_lower</slot>
+    <massKg>0.18</massKg>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_CBRISIIUnder</texPath>
+        <offset>1195,195</offset>
+        <size>503,74</size>
+        <layer>15</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_hg_lower</type>
+        <positions>true</positions>
+        <anchor>1195,195</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_lower_ris</type>
+      </li>
+    </parents>
+    <sockets>
       <li><type>picatinny_handguard_bottom</type><point>1392,262</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1327,17 +1549,11 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Handguard_M5RAS</defName>
     <label>rifle rail system handguard</label>
-    <description>Two-piece aluminium rail system that clamps around a rifle-length barrel ahead of the delta ring. Rails run along the top and bottom and on both sides for lights, grips and launchers, and it closes behind a low-profile gas block.</description>
+    <description>Upper half of a two-piece aluminium rail system that clamps around a rifle-length barrel ahead of the delta ring. Rails run along its top and sides.</description>
     <family>AR15</family>
     <slot>handguard</slot>
-    <massKg>0.45</massKg>
+    <massKg>0.23</massKg>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M5RasUnder</texPath>
-        <offset>1184,175</offset>
-        <size>735,100</size>
-        <layer>14.2</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M5RasUpper</texPath>
         <offset>1185,130</offset>
@@ -1360,8 +1576,36 @@
       <li>
         <type>ar15_hg_cap_rifle</type>
       </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_hg_lower</type><point>1184,175</point></li>
+      <li><type>ar15_hg_lower_ras</type><point>1184,175</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_HandguardLower_M5RAS</defName>
+    <label>rifle rail system handguard lower half</label>
+    <description>Lower half of the rifle rail system, with a rail along its underside for grips and lights.</description>
+    <family>AR15</family>
+    <slot>handguard_lower</slot>
+    <massKg>0.22</massKg>
+    <layers>
       <li>
-        <type>ar15_gas_block_low</type>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M5RasUnder</texPath>
+        <offset>1184,175</offset>
+        <size>735,100</size>
+        <layer>14.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_hg_lower</type>
+        <positions>true</positions>
+        <anchor>1184,175</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_lower_ras</type>
       </li>
     </parents>
     <sockets>
@@ -1372,10 +1616,11 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Underbarrel_M203</defName>
     <label>40mm grenade launcher</label>
-    <description>Single-shot 40mm launcher that hangs from the lower rail of the handguard. Its barrel slides forward in the receiver for loading, and a trigger guard and a flip-up sight sit behind it.</description>
+    <description>Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver for loading, and a trigger guard and a flip-up sight sit behind it.</description>
     <family>AR15</family>
     <slot>underbarrel</slot>
     <massKg>1.36</massKg>
+    <launcher>HD_ModularPart_Underbarrel_M203A2_Part</launcher>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203</texPath>
@@ -1386,9 +1631,9 @@
     </layers>
     <parents>
       <li>
-        <type>picatinny_handguard_bottom</type>
+        <type>ar15_hg_lower</type>
         <positions>true</positions>
-        <anchor>1392,268</anchor>
+        <anchor>1184,175</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1449,9 +1694,6 @@
         <anchor>2028,205</anchor>
       </li>
     </parents>
-    <sockets>
-      <li><type>ar15_suppressor_mount</type><point>1990,205</point></li>
-    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1494,7 +1736,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Suppressor_RC2</defName>
     <label>sound suppressor</label>
-    <description>Stainless baffle stack in a tan tube that slips over the flash hider and locks onto it. The baffles trap and slow the propellant gas.</description>
+    <description>Stainless baffle stack in a tan tube that slips over a four-prong flash hider and locks onto its collar. The baffles trap and slow the propellant gas.</description>
     <family>AR15</family>
     <slot>suppressor</slot>
     <massKg>0.58</massKg>
@@ -1596,6 +1838,32 @@
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Stanag20</texPath>
         <offset>953,215</offset>
         <size>156,299</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_EPM30</defName>
+    <label>30-round enhanced performance magazine</label>
+    <description>Tan box magazine with deep ribs along its curved body and a hard follower, holding thirty 5.56mm rounds.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <massKg>0.12</massKg>
+    <capacity>30</capacity>
+    <magazineRound>961,214</magazineRound>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Stanag30EPM</texPath>
+        <offset>953,215</offset>
+        <size>211,478</size>
         <layer>5</layer>
       </li>
     </layers>

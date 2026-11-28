@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HarmonyLib;
+using Helodrace.ModernWar;
 using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
@@ -74,7 +75,7 @@ public sealed partial class Checks : GameComponent
         Map map = Find.CurrentMap;
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
-        Check(parts.Count == 50 && frames.Count == 5, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
+        Check(parts.Count == 61 && frames.Count == 5, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
         Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
 
         int layers = 0;
@@ -97,8 +98,8 @@ public sealed partial class Checks : GameComponent
             GraphWeaponAssembly assembly = comp.Assembly;
             Check(assembly.nodes.All(n => n.supported), frame.defName + " resolves every factory part");
             List<string> twoParents = assembly.nodes.Where(n => n.links.Count > 1).Select(n => n.def.slot).OrderBy(s => s).ToList();
-            Check(twoParents.Except(new[] { "carry_handle" }).SequenceEqual(new[] { "bolt_carrier_group", "gas_tube", "handguard" }),
-                frame.defName + " carries the BCG, gas tube and handguard on two parents" + (twoParents.Contains("carry_handle") ? " (and the carrying handle on both rail positions)" : ""));
+            Check(twoParents.Except(new[] { "carry_handle", "handguard_lower" }).SequenceEqual(new[] { "bolt_carrier", "gas_tube", "handguard" }),
+                frame.defName + " carries the bolt carrier, gas tube and handguard on two parents" + (twoParents.Contains("carry_handle") ? " (and the carrying handle on both rail positions)" : ""));
             GraphWeaponPerformance stats = comp.Performance;
             Check(stats.CanFire && stats.HasGas && stats.GasState == GraphGasState.Nominal && stats.factors.Count == 0,
                 $"{frame.defName} fires with nominal gas {stats.GasBalance:0.00}, {stats.RoundsPerMinute:0} rpm, stoppage every {stats.RoundsPerStoppage:0}");
@@ -114,8 +115,8 @@ public sealed partial class Checks : GameComponent
         Thing m4 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon"));
         var m4Comp = m4.TryGetComp<CompGraphModularWeapon>();
         List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out var dropped, out bool loose);
-        Check(next != null && loose && dropped.Select(p => p.defName).OrderBy(n => n).SequenceEqual(new[] { "HDG_AR15_Barrel_145", "HDG_AR15_GasTube_Carbine", "HDG_AR15_Handguard_M4" }),
-            "Rifle barrel on the M4 upper fits loosely and drops the carbine gas tube and handguard");
+        Check(next != null && loose && dropped.Select(p => p.defName).OrderBy(n => n).SequenceEqual(new[] { "HDG_AR15_Barrel_145", "HDG_AR15_GasTube_Carbine", "HDG_AR15_Handguard_M4", "HDG_AR15_HandguardLower_M4" }),
+            "Rifle barrel on the M4 upper fits loosely and drops the carbine gas tube and both handguard halves");
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasTube_Rifle"), out dropped, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_A2"), out dropped, out _);
         m4Comp.SetParts(next);
@@ -126,25 +127,25 @@ public sealed partial class Checks : GameComponent
         Check(m4Comp.Performance.factors.Count == 1 && m4Comp.Performance.CycleChance < Def<GraphWeaponFrameDef>("HDG_Frame_AR15_M4A1").baseReliability,
             "Loose barrel fit costs reliability: " + m4Comp.Performance.factors[0].label);
 
-        // Removing the buffer tube drops the stock and the bolt carrier group (one of its two parents).
+        // Removing the buffer tube drops the stock and the bolt carrier (one of its two parents).
         m4Comp.ResetToFactory();
         next = GraphWeaponAssembly.Remove(m4Comp.Parts.ToList(), Part("HDG_AR15_Buffer_Carbine"), out dropped);
-        Check(dropped.Any(p => p.slot == "bolt_carrier_group") && dropped.Any(p => p.slot == "stock"),
-            "Removing the buffer tube drops the stock and the two-parent bolt carrier group");
+        Check(dropped.Any(p => p.slot == "bolt_carrier") && dropped.Any(p => p.slot == "bolt") && dropped.Any(p => p.slot == "stock"),
+            "Removing the buffer tube drops the stock, the two-parent bolt carrier and the bolt in it");
         m4Comp.SetParts(next);
-        Check(!m4Comp.Performance.CanFire && m4Comp.Performance.missingSlots.Contains("bolt_carrier_group"), "Without a bolt carrier group the rifle cannot fire");
+        Check(!m4Comp.Performance.CanFire && m4Comp.Performance.missingSlots.Contains("bolt_carrier"), "Without a bolt carrier the rifle cannot fire");
         m4Comp.ResetToFactory();
 
-        // Buffer and action spring: their own part between the buffer tube and the bolt carrier group.
-        GraphPartNode bcg = m4Comp.Assembly.InSlot("bolt_carrier_group");
+        // Buffer and action spring: their own part between the buffer tube and the bolt carrier.
+        GraphPartNode bcg = m4Comp.Assembly.InSlot("bolt_carrier");
         Check(bcg.links.Select(l => l.provider.def.slot).OrderBy(x => x).SequenceEqual(new[] { "buffer", "upper_receiver" }),
-            "The bolt carrier group rides on the upper receiver and the buffer");
+            "The bolt carrier rides on the upper receiver and the buffer");
         GraphWeaponPartDef carbineBuffer = Part("HDG_AR15_ActionBuffer_Carbine");
         Check(carbineBuffer.layers.Any(l => l.motion == GraphPartMotion.Spring) && carbineBuffer.layers.Any(l => l.motion == GraphPartMotion.BoltCarrier)
-              && !Part("HDG_AR15_BCG_M4A1").layers.Any(l => l.texPath.EndsWith("BoltBuffer")),
+              && !Part("HDG_AR15_Carrier_M4A1").layers.Any(l => l.texPath.EndsWith("BoltBuffer")),
             "The buffer is cut out of the bolt image and moves with the carrier while its spring compresses");
         next = GraphWeaponAssembly.Remove(m4Comp.Parts.ToList(), carbineBuffer, out dropped);
-        Check(dropped.Select(p => p.slot).SequenceEqual(new[] { "buffer", "bolt_carrier_group" }), "Removing the buffer drops the bolt carrier group");
+        Check(dropped.Select(p => p.slot).OrderBy(x => x).SequenceEqual(new[] { "bolt", "bolt_carrier", "buffer" }), "Removing the buffer drops the bolt carrier and the bolt");
         Check(GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_ActionBuffer_Rifle"), out _, out _) == null,
             "A rifle buffer and spring do not fit a carbine buffer tube");
         Check(m4Comp.Performance.GasBalance > 1.2f && m4Comp.Performance.GasBalance < 1.3f, $"Buffer weight now comes from the buffer part (M4A1 balance {m4Comp.Performance.GasBalance:0.00})");
@@ -196,37 +197,64 @@ public sealed partial class Checks : GameComponent
         mk18Comp.SetParts(GraphWeaponAssembly.Remove(mk18Comp.Parts.ToList(), Part("HDG_AR15_Suppressor_RC2"), out _));
         Check(!mk18Comp.GunshotSettings.device.baffled && mk18Comp.GunshotSettings.barrelInches < 11f,
             "Without the suppressor the short barrel uses the flash hider");
-        // The A4 parts: flat-top rifle upper, sentry gas block and rail system, launcher, scope, polymer magazine.
+        // The A4 parts: flat-top rifle upper, sentry gas block, rail system halves, launcher, scope, magazines.
         Thing a4rifle = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M16A2_GraphWeapon"));
         var a4Comp = a4rifle.TryGetComp<CompGraphModularWeapon>();
-        Check(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Handguard_M5RAS"), out _, out _) == null,
-            "The rail system handguard needs a low-profile gas block and cannot close over the front sight block");
         next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Upper_M16A4"), out _, out _);
-        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasBlock_SLRSentry"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_M5RAS"), out dropped, out loose);
+        Check(next != null && dropped.Any(p => p.defName == "HDG_AR15_HandguardLower_A2") && next.All(p => p.slot != "handguard_lower"),
+            "A new upper handguard half takes its own lower half with it when the lower half does not fit");
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_HandguardLower_A2"), out _, out _);
+        Check(next == null, "An A2 lower half does not fit a rail system upper half");
+        next = GraphWeaponAssembly.Install(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Upper_M16A4"), out _, out _),
+            Part("HDG_AR15_Handguard_M5RAS"), out _, out _);
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_HandguardLower_M5RAS"), out _, out _);
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_GasBlock_SLRSentry"), out _, out _);
         a4Comp.SetParts(next);
         Check(next != null && !loose && a4Comp.Assembly.nodes.All(n => n.supported) && a4Comp.Performance.CanFire
-              && a4Comp.Parts.Any(p => p.defName == "HDG_AR15_Upper_M16A4") && a4Comp.Parts.Any(p => p.defName == "HDG_AR15_Handguard_M5RAS"),
-            "A flat-top upper, sentry gas block and rail system make a working rifle");
+              && a4Comp.Parts.Any(p => p.defName == "HDG_AR15_Upper_M16A4") && a4Comp.Parts.Any(p => p.defName == "HDG_AR15_HandguardLower_M5RAS"),
+            "A flat-top upper, rail system halves and sentry gas block make a working rifle (no low-profile gas block needed for the rail system)");
+        Check(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_GasBlock_SLRSentry"), out _, out _) != null
+              && GraphWeaponAssembly.Install(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_FrontSightBlock"), out _, out _),
+                  Part("HDG_AR15_Handguard_M5RAS"), out _, out _) != null,
+            "The rail system closes over the front sight block as well");
         GraphPartNode sentry = a4Comp.Assembly.NodeFor(Part("HDG_AR15_GasBlock_SLRSentry"));
         Check(sentry != null && Math.Abs(sentry.shift.X) < 0.5f, "The sentry gas block sits where it is drawn on the rifle-length barrel");
-        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Underbarrel_M203"), out _, out _);
-        a4Comp.SetParts(next);
+        Check(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out _, out _) != null,
+            "A foregrip hangs from the lower half of the rail system");
+        List<GraphWeaponPartDef> gripped = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out _, out _);
+        next = GraphWeaponAssembly.Install(gripped, Part("HDG_AR15_Underbarrel_M203"), out dropped, out _);
+        Check(next != null && next.Any(p => p.slot == "underbarrel") && next.All(p => p.slot != "handguard_lower" && p.slot != "foregrip")
+              && dropped.Any(p => p.slot == "handguard_lower") && dropped.Any(p => p.slot == "foregrip"),
+            "The launcher takes the place of the lower half and the foregrip that hung from it");
+        a4Comp.SetParts(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Underbarrel_M203"), out _, out _));
         GraphPartNode launcher = a4Comp.Assembly.NodeFor(Part("HDG_AR15_Underbarrel_M203"));
-        Check(launcher != null && launcher.supported && Math.Abs(launcher.shift.X) < 0.5f && Math.Abs(launcher.shift.Y) < 0.5f,
-            "The launcher hangs from the lower rail of the rail system");
-        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out dropped, out _);
-        Check(next != null && dropped.Any(p => p.slot == "underbarrel") && next.Any(p => p.slot == "foregrip") && next.All(p => p.slot != "underbarrel"),
-            "A foregrip takes the lower rail from the launcher");
+        Check(launcher != null && launcher.supported && Math.Abs(launcher.shift.X) < 0.5f && Math.Abs(launcher.shift.Y) < 0.5f
+              && GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out _, out _) == null,
+            "The launcher hangs where the lower half sat, and no rail is left for a foregrip");
+        CompModularUnderbarrelLauncher chamber = ModularUnderbarrelLauncherUtility.Installed(a4rifle);
+        Check(chamber != null && chamber.Props.allowedAmmoDefs.Count > 0 && !chamber.Loaded
+              && a4rifle.TryGetComp<CompEquippable>().AllVerbs.Any(v => v is Verb_ShootModularUnderbarrel),
+            "The installed launcher uses the tree-modding launcher chamber, ammunition choice and fire command");
+        a4Comp.SetParts(GraphWeaponAssembly.Remove(a4Comp.Parts.ToList(), Part("HDG_AR15_Underbarrel_M203"), out _));
+        Check(ModularUnderbarrelLauncherUtility.Installed(a4rifle) == null, "Without the launcher part there is no launcher chamber");
         next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Magazine_PMAG30"), out _, out _);
-        Check(next != null && next.Any(p => p.slot == "magazine" && p.capacity == 30 && p.defName == "HDG_AR15_Magazine_PMAG30"), "The polymer magazine replaces the STANAG magazine");
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Magazine_EPM30"), out _, out _);
+        Check(next != null && next.Any(p => p.slot == "magazine" && p.capacity == 30 && p.defName == "HDG_AR15_Magazine_EPM30"), "The polymer and enhanced performance magazines swap in the same slot");
         next = GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), out dropped, out _);
         Check(next != null && next.Any(p => p.defName == "HDG_AR15_Optic_Vudu") && next.All(p => p.defName != "HDG_AR15_Optic_EXPS3" && p.defName != "HDG_AR15_Magnifier_G33"),
             "The scope takes both rail positions from the holographic sight and the magnifier");
-        foreach (string bcgName in new[] { "HDG_AR15_BCG_M4A1", "HDG_AR15_BCG_M16A1", "HDG_AR15_BCG_M16A2" })
-            Check(Part(bcgName).layers.Count == 3 && Part(bcgName).layers.Count(l => l.motion == GraphPartMotion.BoltCarrier) == 2
-                  && Part(bcgName).layers.Count(l => l.motion == GraphPartMotion.ChargingHandle) == 1,
-                bcgName + " draws the bolt, the carrier and the charging handle as separate images");
+        // The suppressor locks onto the four-prong hider only; the M4 barrel fits a rifle upper without a loose fit, the reverse does.
+        Check(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Suppressor_RC2"), out _, out _) == null,
+            "The suppressor does not fit the A2 flash hider");
+        next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Barrel_145"), out _, out loose);
+        Check(next != null && !loose, "An M4 barrel fits a rifle upper receiver without a loose fit");
+        foreach (string slot in new[] { "bolt_carrier", "bolt", "charging_handle" })
+            Check(m4Comp.Assembly.InSlot(slot) != null && m4Comp.Assembly.InSlot(slot).def.layers.All(l => l.motion != GraphPartMotion.None),
+                "The " + slot + " is a part of its own that moves when the rifle cycles");
+        GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
+        Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
+            "A charging handle has a layer drawn over the upper receiver");
 
         next = GraphWeaponAssembly.Remove(m4Comp.Parts.ToList(), Part("HDG_AR15_GasTube_Carbine"), out _);
         m4Comp.SetParts(next);
@@ -569,7 +597,7 @@ public sealed partial class Checks : GameComponent
         Check(bufferFront <= receiverRear - 10f && tubeFront <= bufferRear - 20f
               && dialog.InspectOpacity("buffer_tube") > 0.99f
               && Math.Abs(dialog.InspectOffset("stock").X - dialog.InspectOffset("buffer_tube").X) < 0.5f
-              && Math.Abs(dialog.InspectOffset("bolt_carrier_group").X) < 0.5f
+              && Math.Abs(dialog.InspectOffset("bolt_carrier").X) < 0.5f
               && Math.Abs(dialog.InspectOffset("suppressor").X) < 0.5f,
             $"Inspecting the buffer eases it out of the receiver and slides the tube and stock back off it " +
             $"(buffer {dialog.InspectOffset("buffer").X:0} px, tube {dialog.InspectOffset("buffer_tube").X:0} px, carrier stays)");
@@ -578,8 +606,8 @@ public sealed partial class Checks : GameComponent
         float stockFront = PartMaxX(mk18Shown.Assembly.InSlot("stock")) + dialog.InspectOffset("stock").X;
         Check(stockFront <= PartMinX(mk18Shown.Assembly.InSlot("buffer_tube")) - 20f && Math.Abs(dialog.InspectOffset("buffer_tube").X) < 0.5f,
             "Inspecting the buffer tube slides the stock back off it");
-        dialog.SelectSlot("bolt_carrier_group");
-        for (int i = 0; i < 3000 && (dialog.PoseProgress("bolt_carrier_group") < 1f || dialog.PoseProgress("buffer_tube") > 0f); i++) yield return 1;
+        dialog.SelectSlot("bolt_carrier");
+        for (int i = 0; i < 3000 && (dialog.PoseProgress("bolt_carrier") < 1f || dialog.PoseProgress("buffer_tube") > 0f); i++) yield return 1;
         float demoTravel = 0f;
         for (int i = 0; i < 3000 && dialog.CurrentCarrierTravel < 0.45f; i++) yield return 1;
         demoTravel = dialog.CurrentCarrierTravel;
