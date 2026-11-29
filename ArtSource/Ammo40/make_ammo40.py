@@ -22,6 +22,7 @@ MCT = "b49a6a"       # 공격용 도색
 ALU = "c3c7cc"       # 무도색 알루미늄
 GRAY = "9aa0a6"
 YEL, BLACK, GOLD = "e0b62a", "2a2d33", "b7993a"
+ORANGE, STEELGRAY = "dd9a2c", "b6bcc1"
 
 def base_pts(joint):
     """플랜지·헤드 테이퍼·통 + 이음선의 회전 밴드 홈 두 줄(joint에서 joint+3.6)."""
@@ -45,7 +46,7 @@ def t_m381():
     top, j = 98.8, 50.0
     pts, a = base_pts(j)
     pts += dome(top-32.8, top, RT, 3.0, p=1.7)       # TM 43-0001-28: 둥근 끝의 접선 오자이브
-    return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(62.0, MCT), (66.0, YEL), (top, MCT)])
+    return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(53.6, ALU), (66.0, STEELGRAY), (top, ORANGE)])
 def t_m433():
     top, j = 99.0, 44.0
     pts, a = base_pts(j)
@@ -60,14 +61,24 @@ def t_m651():
     top, j = 116.1, 47.0
     pts, a = base_pts(j)
     pts += [(top-9.0, RT)] + round_edge(top-9.0, top, RT, 9.0) + [(top, 0.4)]
-    return dict(top=top, joint=j, prof=pts, case=ALU, segs=[(65.0, "d5421c"), (top, "c3c6c8")])
+    return dict(top=top, joint=j, prof=pts, case=ALU, segs=[(65.0, "d5421c"), (top, "d3d0c2")])
 def t_sponge():
     top, j = 98.0, 46.0
     pts, a = base_pts(j)
-    pts += [(top-7.0, RT)] + round_edge(top-7.0, top, RT, 7.0) + [(top, 0.4)]
-    return dict(top=top, joint=j, prof=pts, case=ALU, segs=[(70.0, GRAY), (top, "f0a020")])
+    pts += [(top-20.0, RT)] + dome(top-20.0, top, RT, 0.6, p=2.0)
+    return dict(top=top, joint=j, prof=pts, case=ALU, segs=[(62.0, BLACK), (top, "2b7fc2")])   # 원래 색: 청색 머리 + 검정 링
+def t_xm1060():
+    top, j = 135.0, 28.0                              # 사진: 짧은 알루미늄 탄피 + 긴 카키 몸통 + 반구 돔
+    pts, a = base_pts(j)
+    pts += [(108.0, RT)] + dome(111.0, top, RT, 0.6, p=2.0)[:0] + [(111.0, RT)] + dome(111.0, top, RT, 0.6, p=2.0)
+    return dict(top=top, joint=j, prof=pts, case="c9bba3", segs=[(a, ALU), (108.0, "7b6e50"), (111.0, ALU), (top, "e39a1d")], scale=1.75)
+def t_m441():
+    top, j = 99.0, 50.0
+    pts, a = base_pts(j)
+    pts += dome(top-24.0, top, RT, 0.8, p=2.0)
+    return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(53.6, ALU), (73.0, "2f8f7c"), (75.0, ALU), (top, "cdb676")])
 
-TYPES = {"M381HE": t_m381, "M433DP": t_m433, "M576MP": t_m576, "M651CS": t_m651, "Sponge": t_sponge}
+TYPES = {"M381HE": t_m381, "M433DP": t_m433, "M576MP": t_m576, "M651CS": t_m651, "Sponge": t_sponge, "XM1060": t_xm1060, "M441": t_m441}
 
 def px(a, r): return (CX + r*S, BASE - a*S)
 def poly(pts, k=1.0):
@@ -120,7 +131,9 @@ def cut_below(pts, a_cut):
 
 def round_group(name, fn):
     defs, body = [], []
+    global S
     t = fn(); j, prof = t["joint"], t["prof"]
+    S = t.get("scale", 2.0)
     cparts = [("fl", [(0, G_D/2-0.4), (0.4, G_D/2), (RIM_T, G_D/2), (RIM_T, D_D/2)], CURVED),
               ("tp", [(RIM_T, D_D/2), (8.0, D_D/2), (12.0, RT)], SLOPE),
               ("tb", [(12.0, RT), (j, RT)], CURVED)]
