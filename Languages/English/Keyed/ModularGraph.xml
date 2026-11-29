@@ -93,6 +93,11 @@
   <HDG_Button_Fire>Fire</HDG_Button_Fire>
   <HDG_Button_Charge>Charge</HDG_Button_Charge>
   <HDG_Button_Reload>Reload</HDG_Button_Reload>
+  <HDG_Button_LauncherLoad>Load grenade</HDG_Button_LauncherLoad>
+  <HDG_Button_LauncherUnload>Unload grenade</HDG_Button_LauncherUnload>
+  <HDG_Button_Launcher_Desc>Slides the launcher barrel forward, pushes a grenade into the breech and locks the barrel again (or lets the grenade out). This only shows the motion; the launcher itself is loaded from the shooter's inventory.</HDG_Button_Launcher_Desc>
+  <HDG_Button_LauncherAmmo>Grenade: {0}</HDG_Button_LauncherAmmo>
+  <HDG_Button_LauncherAmmo_Desc>Takes the next grenade the launcher accepts. Only while the launcher is unloaded.</HDG_Button_LauncherAmmo_Desc>
   <HDG_Button_Factory>Factory parts</HDG_Button_Factory>
   <HDG_Button_Factory_Desc>Put every factory part back and reset the gas setting.</HDG_Button_Factory_Desc>
   <HDG_Button_Undo>Undo</HDG_Button_Undo>

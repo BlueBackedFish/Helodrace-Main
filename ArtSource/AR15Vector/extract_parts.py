@@ -62,6 +62,14 @@ BOLT_SPLIT = {"bolt": "head", "bolt carrier": "carrier", "boltcarrier": "carrier
 # drawn under the grenade launcher.
 SHOW_HIDDEN = {("mk18", "RC2 Suppresor"), ("m16a4(inprogress)", "m5 ras under"),
                ("m16a4(inprogress)", "stanag30EPM")}
+# The M203 launcher is drawn as separate parts so the barrel can slide for loading, and its
+# 40x46mm group (one cartridge per kind, drawn where it sits loaded in the barrel) is not part of
+# any of them: the cartridges are exported on their own (``render_grenades``).
+M203_SPLIT = {"barrel back": "back", "trigger": "trigger", "body": "body", "barrel": "barrel"}
+M203_ROUNDS = "40x46mm"
+# The cartridge groups of the source carry no label; they are told apart by id.
+GRENADE_IDS = {"g2": "M381HE", "g4": "M433HEDP", "g32": "M576MP", "g33": "M651CS", "g1": "Sponge"}
+
 # Loose shapes (not groups) of a variant exported as parts of their own: the part of the
 # charging handle that is drawn over the upper receiver.
 LOOSE_SUFFIX = "charge handle upper"
@@ -108,6 +116,9 @@ def variant_groups(root):
     return seen
 
 
+HIDE_IN_PARENT = {}
+
+
 def collect_parts(root):
     parts = []
     chosen = variant_groups(root)
@@ -122,6 +133,9 @@ def collect_parts(root):
                 continue
             groups = child.findall("{%s}g" % SVG_NS)
             split = [(g, label(g)) for g in groups if label(g) in SPLIT_CHILDREN]
+            if label(child) == "m203":
+                split = [(g, M203_SPLIT[label(g)]) for g in groups if label(g) in M203_SPLIT]
+                HIDE_IN_PARENT[child.get("id")] = [g for g in groups if label(g) == M203_ROUNDS]
             if label(child) in SPLIT_FIRST_GROUP and groups:
                 split.append((groups[0], SPLIT_FIRST_GROUP[label(child)]))
                 if label(child) == "bolt":
@@ -151,7 +165,7 @@ def render(tree, variant_label, target, exclude, size, out_path):
         for e in variant.iter():
             if e.get("id") in ids and e.get("id") != target.get("id"):
                 set_visible(e, False)
-            elif e.get("id") == target.get("id") and (variant_label, label(e)) in SHOW_HIDDEN:
+            elif e.get("id") == target.get("id"):
                 set_visible(e, True)
         _keep_only(variant, target.get("id"))
     for e in list(root) + list(holder):
@@ -321,12 +335,40 @@ def render_rounds(tree, size):
     return entries
 
 
+def render_grenades(tree, size):
+    """Each 40x46mm cartridge of the M203 group, alone, at the place where it sits loaded in the barrel."""
+    entries = []
+    root = tree.getroot()
+    variant_label = "m16a4(inprogress)"
+    variant = variant_groups(root)[variant_label]
+    launcher = [g for g in variant.findall("{%s}g" % SVG_NS) if label(g) == "m203"][0]
+    rounds = [g for g in launcher.findall("{%s}g" % SVG_NS) if label(g) == M203_ROUNDS][0]
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for kind in rounds.findall("{%s}g" % SVG_NS):
+            name = GRENADE_IDS.get(kind.get("id"))
+            if name is None:
+                print("grenade not used:", kind.get("id"), file=sys.stderr)
+                continue
+            raw = os.path.join(tmpdir, "grenade.png")
+            render(tree, variant_label, kind, [], size, raw)
+            image = Image.open(raw).convert("RGBA")
+            box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+            texture = "HDG_AR15_Grenade_" + name
+            image.crop(box).save(os.path.join(OUT_TEX, texture + ".png"), optimize=True)
+            entries.append({"variant": "grenade", "label": name, "svgId": kind.get("id"), "texture": texture,
+                            "x": box[0], "y": box[1] - round(MARGIN * size),
+                            "width": box[2] - box[0], "height": box[3] - box[1]})
+            print("grenade", name, entries[-1]["x"], entries[-1]["y"], box[2] - box[0], box[3] - box[1])
+    return entries
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("svg")
     ap.add_argument("--size", type=float, default=2.0, help="pixels per document px")
     ap.add_argument("--icons-only", action="store_true")
     ap.add_argument("--rounds-only", action="store_true", help="re-export only the cartridges into the existing manifest")
+    ap.add_argument("--m203-only", action="store_true", help="re-export only the M203 parts and its cartridges into the existing manifest")
     args = ap.parse_args()
     tree = ET.parse(args.svg)
     root = tree.getroot()
@@ -337,6 +379,38 @@ def main():
             manifest = json.load(f)
         manifest["parts"] = [p for p in manifest["parts"] if p["variant"] not in ROUND_GROUPS.values()]
         manifest["parts"].extend(render_rounds(tree, args.size))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=1, ensure_ascii=False)
+        return
+    if args.m203_only:
+        path = os.path.join(HERE, "manifest.json")
+        with open(path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        keep = [p for p in manifest["parts"] if not (p["variant"] == "grenade" or (p["variant"] == "M16A4" and p["label"].startswith("m203")))]
+        found = collect_parts(root)
+        split_ids = {}
+        for v, e, name, parent in found:
+            if parent is not None:
+                split_ids.setdefault(parent.get("id"), []).append(e)
+        added = []
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for v, element, name, parent in found:
+                if v != "m16a4(inprogress)" or not name.startswith("m203"):
+                    continue
+                raw = os.path.join(tmpdir, "raw.png")
+                render(tree, v, element, split_ids.get(element.get("id"), []) + HIDE_IN_PARENT.get(element.get("id"), []), args.size, raw)
+                image = Image.open(raw).convert("RGBA")
+                box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+                if box is None:
+                    print("empty:", v, name, file=sys.stderr)
+                    continue
+                file_key = "HDG_AR15_%s_%s" % (VARIANTS[v], key_of(name))
+                image.crop(box).save(os.path.join(OUT_TEX, file_key + ".png"), optimize=True)
+                added.append({"variant": VARIANTS[v], "label": name, "svgId": element.get("id"), "texture": file_key,
+                              "x": box[0], "y": box[1] - round(MARGIN * args.size), "width": box[2] - box[0], "height": box[3] - box[1]})
+                print(VARIANTS[v], name, "->", file_key, added[-1]["x"], added[-1]["y"], added[-1]["width"], added[-1]["height"])
+        added.extend(render_grenades(tree, args.size))
+        manifest["parts"] = keep + added
         with open(path, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=1, ensure_ascii=False)
         return
@@ -356,7 +430,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmpdir:
         for v, element, name, parent in parts:
             raw = os.path.join(tmpdir, "raw.png")
-            render(tree, v, element, split_ids.get(element.get("id"), []), args.size, raw)
+            render(tree, v, element, split_ids.get(element.get("id"), []) + HIDE_IN_PARENT.get(element.get("id"), []), args.size, raw)
             image = Image.open(raw).convert("RGBA")
             box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
             if box is None:
@@ -377,6 +451,7 @@ def main():
             print(VARIANTS[v], name, "->", file_key, manifest["parts"][-1]["y"], box)
     manifest["parts"].extend(draw_springs(manifest["parts"], args.size))
     manifest["parts"].extend(render_rounds(tree, args.size))
+    manifest["parts"].extend(render_grenades(tree, args.size))
     with open(os.path.join(HERE, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
 

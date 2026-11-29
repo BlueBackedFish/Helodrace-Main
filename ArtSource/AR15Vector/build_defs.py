@@ -25,7 +25,9 @@ LAYER = {
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
     "gas_block_low": 13.5, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
-    "ras_lower": 14.2, "underbarrel": 14.3, "ras_upper": 14.6, "scope_mount": 19.6,
+    "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
+    # The launcher: the cartridge (drawn by the window while loading) lies under the body and the barrel it slides into.
+    "launcher_back": 14.30, "launcher_trigger": 14.31, "launcher_round": 14.32, "launcher_body": 14.33, "launcher_barrel": 14.34,
 }
 
 # Socket points on the shared canvas (pixels).
@@ -419,9 +421,13 @@ PARTS = [
          sockets=[S("picatinny_handguard_bottom", RAS_BOTTOM_RAIL)]),
     dict(defName="HDG_AR15_Underbarrel_M203", slot="underbarrel", massKg=1.36,
          label="40mm grenade launcher",
-         description="Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver for loading, and a trigger guard and a flip-up sight sit behind it.",
-         launcher="HD_ModularPart_Underbarrel_M203A2_Part",
-         layers=[L("HDG_AR15_M16A4_M203", "underbarrel")],
+         description="Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver so that a grenade can be pushed into the breech, then slides back and locks. A trigger guard and a flip-up sight sit behind it.",
+         launcher="HD_ModularPart_Underbarrel_M203A2_Part", launcherTravel=340, launcherRoundLayer="launcher_round",
+         launcherRounds=[("HD_40mmM381HE_Round", "HDG_AR15_Grenade_M381HE"), ("HD_40mmM433HEDP_Round", "HDG_AR15_Grenade_M433HEDP"),
+                         ("HD_40mmM576MP_Round", "HDG_AR15_Grenade_M576MP"), ("HD_40mmM651CS_Round", "HDG_AR15_Grenade_M651CS"),
+                         ("HD_40mmSponge_Round", "HDG_AR15_Grenade_Sponge")],
+         layers=[L("HDG_AR15_M16A4_M203Back", "launcher_back", "LauncherBarrel"), L("HDG_AR15_M16A4_M203Trigger", "launcher_trigger"),
+                 L("HDG_AR15_M16A4_M203Body", "launcher_body"), L("HDG_AR15_M16A4_M203Barrel", "launcher_barrel", "LauncherBarrel")],
          parents=[P("ar15_hg_lower", HG_LOWER_RAS, True)]),
     dict(defName="HDG_AR15_Foregrip_TDVG", slot="foregrip", massKg=0.08,
          label="vertical foregrip",
@@ -520,6 +526,16 @@ def build():
                 out.append("    <%s>true</%s>" % (key, key))
         if part.get("launcher"):
             out.append("    <launcher>%s</launcher>" % part["launcher"])
+            out.append("    <launcherTravel>%d</launcherTravel>" % part["launcherTravel"])
+            out.append("    <launcherRoundLayer>%g</launcherRoundLayer>" % LAYER[part["launcherRoundLayer"]])
+            first = boxes[part["launcherRounds"][0][1]]
+            out.append("    <launcherRound>%d,%d</launcherRound>" % (first[0], first[1]))
+            out.append("    <launcherRounds>")
+            for ammo, texture in part["launcherRounds"]:
+                x, y, w, h = boxes[texture]
+                assert (x, y) == (first[0], first[1]), "all cartridges of a launcher start at one point"
+                out.append("      <li><ammo>%s</ammo><texPath>%s%s</texPath><size>%d,%d</size></li>" % (ammo, TEX, texture, w, h))
+            out.append("    </launcherRounds>")
         for key in ("ejectionPort", "muzzle", "chamberRound", "magazineRound"):
             if key in part:
                 out.append("    <%s>%s</%s>" % (key, point(part[key]), key))
@@ -580,6 +596,7 @@ def build():
         f.write("\n".join(out) + "\n")
     used = {layer["texture"] for part in PARTS for layer in part["layers"]}
     # Cartridge images belong to the frames' ammunition lists (GraphWeapons_AR15.xml), not to parts.
+    used |= {t for part in PARTS for _, t in part.get("launcherRounds", [])}
     unused = sorted(t for t in set(boxes) - used if not t.startswith("HDG_AR15_Round_"))
     print("wrote", OUT, "parts:", len(PARTS))
     if unused:

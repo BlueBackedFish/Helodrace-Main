@@ -23,6 +23,14 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
+    /// <summary>The picture of one grenade type of a launcher part.</summary>
+    public sealed class GraphLauncherRound
+    {
+        public ThingDef ammo;
+        public string texPath;
+        public GraphPoint size;
+    }
+
     public enum GraphPartMotion
     {
         None,
@@ -39,6 +47,8 @@ namespace Helodrace.ModernWar.ModularGraph
         Spring,
         /// <summary>Moves back with the carrier only when the rifle is charged by hand.</summary>
         ChargingHandle,
+        /// <summary>A launcher barrel: slides forward by <see cref="GraphWeaponPartDef.launcherTravel"/> while a grenade is loaded.</summary>
+        LauncherBarrel,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
@@ -117,6 +127,14 @@ namespace Helodrace.ModernWar.ModularGraph
         /// reload job and fire command this part uses. The graph part only supplies the picture and the mount.
         /// </summary>
         public ThingDef launcher;
+        /// <summary>Launchers: how far the barrel slides forward for loading, in canvas pixels.</summary>
+        public float launcherTravel;
+        /// <summary>Launchers: top-left of a grenade's image where it sits loaded in the barrel.</summary>
+        public GraphPoint launcherRound;
+        /// <summary>Launchers: draw order of the grenade (under the body and the barrel).</summary>
+        public float launcherRoundLayer;
+        /// <summary>Launchers: the picture of each grenade the launcher takes.</summary>
+        public List<GraphLauncherRound> launcherRounds = new List<GraphLauncherRound>();
         /// <summary>Barrels: length used by the procedural muzzle flash.</summary>
         public float barrelLengthInches;
         /// <summary>Muzzle devices: how they shape the procedural flash and report.</summary>
@@ -149,6 +167,8 @@ namespace Helodrace.ModernWar.ModularGraph
                     yield return "layer needs texPath, offset and size";
                 if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer) && layer.pivot == null)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
+                if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
+                    yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";
             }
             int positioning = 0;
             foreach (GraphPartLink link in parents)

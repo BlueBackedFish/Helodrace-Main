@@ -1072,16 +1072,6 @@
   },
   {
    "variant": "M16A4",
-   "label": "m203",
-   "svgId": "g1353",
-   "texture": "HDG_AR15_M16A4_M203",
-   "x": 1113,
-   "y": 169,
-   "width": 903,
-   "height": 276
-  },
-  {
-   "variant": "M16A4",
    "label": "m5 ras upper",
    "svgId": "g571",
    "texture": "HDG_AR15_M16A4_M5RasUpper",
@@ -1289,6 +1279,96 @@
    "y": 214,
    "width": 141,
    "height": 24
+  },
+  {
+   "variant": "M16A4",
+   "label": "m203 back",
+   "svgId": "g1454",
+   "texture": "HDG_AR15_M16A4_M203Back",
+   "x": 1177,
+   "y": 244,
+   "width": 656,
+   "height": 50
+  },
+  {
+   "variant": "M16A4",
+   "label": "m203 trigger",
+   "svgId": "g1612",
+   "texture": "HDG_AR15_M16A4_M203Trigger",
+   "x": 1135,
+   "y": 350,
+   "width": 35,
+   "height": 74
+  },
+  {
+   "variant": "M16A4",
+   "label": "m203 body",
+   "svgId": "g1425",
+   "texture": "HDG_AR15_M16A4_M203Body",
+   "x": 1113,
+   "y": 169,
+   "width": 744,
+   "height": 276
+  },
+  {
+   "variant": "M16A4",
+   "label": "m203 barrel",
+   "svgId": "g1452",
+   "texture": "HDG_AR15_M16A4_M203Barrel",
+   "x": 1302,
+   "y": 282,
+   "width": 714,
+   "height": 127
+  },
+  {
+   "variant": "grenade",
+   "label": "M433HEDP",
+   "svgId": "g4",
+   "texture": "HDG_AR15_Grenade_M433HEDP",
+   "x": 1301,
+   "y": 286,
+   "width": 232,
+   "height": 103
+  },
+  {
+   "variant": "grenade",
+   "label": "M576MP",
+   "svgId": "g32",
+   "texture": "HDG_AR15_Grenade_M576MP",
+   "x": 1301,
+   "y": 286,
+   "width": 158,
+   "height": 103
+  },
+  {
+   "variant": "grenade",
+   "label": "M651CS",
+   "svgId": "g33",
+   "texture": "HDG_AR15_Grenade_M651CS",
+   "x": 1301,
+   "y": 286,
+   "width": 273,
+   "height": 103
+  },
+  {
+   "variant": "grenade",
+   "label": "Sponge",
+   "svgId": "g1",
+   "texture": "HDG_AR15_Grenade_Sponge",
+   "x": 1301,
+   "y": 286,
+   "width": 230,
+   "height": 103
+  },
+  {
+   "variant": "grenade",
+   "label": "M381HE",
+   "svgId": "g2",
+   "texture": "HDG_AR15_Grenade_M381HE",
+   "x": 1301,
+   "y": 286,
+   "width": 317,
+   "height": 103
   }
  ]
 }

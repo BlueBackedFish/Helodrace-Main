@@ -1007,6 +1007,47 @@ public sealed partial class Checks : GameComponent
         dialog.Close();
         Check(!Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>(), "Modding window opens, draws and closes");
 
+        // Loading the launcher by hand in the window: the barrel slides forward, a grenade goes in, the barrel locks.
+        GraphWeaponPartDef launcherPart = Part("HDG_AR15_Underbarrel_M203");
+        a4Comp.SetParts(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), launcherPart, out _, out _));
+        foreach (GraphLauncherRound grenade in launcherPart.launcherRounds)
+        {
+            Texture2D grenadeTexture = ContentFinder<Texture2D>.Get(grenade.texPath, false);
+            Check(grenadeTexture != null && grenadeTexture.width == (int)grenade.size.x && grenadeTexture.height == (int)grenade.size.y,
+                "The grenade picture loads at its Def size: " + grenade.texPath);
+        }
+        Check(launcherPart.launcherRounds.Select(r => r.ammo.defName).OrderBy(n => n).SequenceEqual(a4Comp.Launcher.Props.allowedAmmoDefs.Select(d => d.defName).OrderBy(n => n)),
+            "Every grenade the launcher takes has a picture");
+        var launcherDialog = new Dialog_GraphModularWeapon(a4Comp);
+        Find.WindowStack.Add(launcherDialog);
+        yield return 20;
+        Check(launcherDialog.HasLauncher && !launcherDialog.LauncherLoaded && launcherDialog.LauncherBarrelShift < 0.001f, "The window knows the launcher and starts with it unloaded");
+        Check(launcherDialog.StartLauncher() && !launcherDialog.StartLauncher(), "Loading starts once and cannot be started again while it runs");
+        float barrelFar = 0f;
+        bool shotTaken = false;
+        for (int i = 0; i < 3000 && launcherDialog.LauncherBusy; i++)
+        {
+            barrelFar = Math.Max(barrelFar, launcherDialog.LauncherBarrelShift);
+            if (!shotTaken && launcherDialog.LauncherBarrelShift > launcherPart.launcherTravel - 1f)
+            {
+                shotTaken = true;
+                yield return 18;
+                Shot("window-launcher-round.png");
+                yield return 24;
+                Shot("window-launcher-inserted.png");
+            }
+            yield return 1;
+        }
+        Check(barrelFar > launcherPart.launcherTravel - 1f && launcherDialog.LauncherLoaded && launcherDialog.LauncherBarrelShift < 0.001f,
+            $"Loading slides the barrel all the way forward ({barrelFar:0} px), then locks it back with the grenade in");
+        ThingDef grenadeBefore = a4Comp.Launcher.SelectedAmmoDef;
+        Check(!launcherDialog.CycleLauncherAmmo(), "The grenade cannot be changed while the launcher is loaded");
+        Check(launcherDialog.StartLauncher(), "A loaded launcher can be unloaded");
+        for (int i = 0; i < 3000 && launcherDialog.LauncherBusy; i++) yield return 1;
+        Check(!launcherDialog.LauncherLoaded && launcherDialog.LauncherBarrelShift < 0.001f, "Unloading lets the grenade out and locks the empty barrel");
+        Check(launcherDialog.CycleLauncherAmmo() && a4Comp.Launcher.SelectedAmmoDef != grenadeBefore, "An empty launcher takes the next grenade");
+        launcherDialog.Close();
+
         // The swapped part list, gas setting and ammunition survive save/load.
         shownComp.GasSetting = 1.2f;
         shownComp.SetAmmo(Def<ThingDef>("HD_Ammunition_556M995_Ammo"));

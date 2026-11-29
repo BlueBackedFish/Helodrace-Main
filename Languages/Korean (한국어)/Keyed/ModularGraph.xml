@@ -93,6 +93,11 @@
   <HDG_Button_Fire>격발</HDG_Button_Fire>
   <HDG_Button_Charge>장전 손잡이</HDG_Button_Charge>
   <HDG_Button_Reload>재장전</HDG_Button_Reload>
+  <HDG_Button_LauncherLoad>유탄 장전</HDG_Button_LauncherLoad>
+  <HDG_Button_LauncherUnload>유탄 빼기</HDG_Button_LauncherUnload>
+  <HDG_Button_Launcher_Desc>발사기 총열을 앞으로 밀어 약실을 열고 유탄을 밀어 넣은 뒤 총열을 다시 잠급니다(또는 유탄을 빼냅니다). 움직임만 보여 주며, 실제 발사기는 사수의 소지품에서 장전합니다.</HDG_Button_Launcher_Desc>
+  <HDG_Button_LauncherAmmo>유탄: {0}</HDG_Button_LauncherAmmo>
+  <HDG_Button_LauncherAmmo_Desc>발사기가 받는 다음 유탄으로 바꿉니다. 발사기가 비어 있을 때만 바꿀 수 있습니다.</HDG_Button_LauncherAmmo_Desc>
   <HDG_Button_Factory>기본 파츠</HDG_Button_Factory>
   <HDG_Button_Factory_Desc>모든 파츠를 기본 파츠로 되돌리고 가스 조절을 초기화합니다.</HDG_Button_Factory_Desc>
   <HDG_Button_Undo>되돌리기</HDG_Button_Undo>

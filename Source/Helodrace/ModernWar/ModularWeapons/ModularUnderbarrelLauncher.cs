@@ -60,6 +60,14 @@ namespace Helodrace.ModernWar
 
         public void NotifyFired() => loaded = false;
 
+        /// <summary>Chooses the grenade without a pawn (the modding window): an unloaded chamber takes it at once.</summary>
+        public void ChooseAmmo(ThingDef ammoDef)
+        {
+            if (ammoDef == null || !Props.allowedAmmoDefs.Contains(ammoDef) || ammoDef == SelectedAmmoDef) return;
+            selectedAmmoDef = ammoDef;
+            loaded = false;
+        }
+
         private void SelectAmmo(ThingDef ammoDef, Pawn pawn)
         {
             if (ammoDef == null || !Props.allowedAmmoDefs.Contains(ammoDef)

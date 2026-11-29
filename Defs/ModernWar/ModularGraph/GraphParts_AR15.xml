@@ -1616,17 +1616,47 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Underbarrel_M203</defName>
     <label>40mm grenade launcher</label>
-    <description>Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver for loading, and a trigger guard and a flip-up sight sit behind it.</description>
+    <description>Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver so that a grenade can be pushed into the breech, then slides back and locks. A trigger guard and a flip-up sight sit behind it.</description>
     <family>AR15</family>
     <slot>underbarrel</slot>
     <massKg>1.36</massKg>
     <launcher>HD_ModularPart_Underbarrel_M203A2_Part</launcher>
+    <launcherTravel>340</launcherTravel>
+    <launcherRoundLayer>14.32</launcherRoundLayer>
+    <launcherRound>1301,286</launcherRound>
+    <launcherRounds>
+      <li><ammo>HD_40mmM381HE_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M381HE</texPath><size>317,103</size></li>
+      <li><ammo>HD_40mmM433HEDP_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M433HEDP</texPath><size>232,103</size></li>
+      <li><ammo>HD_40mmM576MP_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M576MP</texPath><size>158,103</size></li>
+      <li><ammo>HD_40mmM651CS_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M651CS</texPath><size>273,103</size></li>
+      <li><ammo>HD_40mmSponge_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_Sponge</texPath><size>230,103</size></li>
+    </launcherRounds>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203</texPath>
-        <offset>1113,169</offset>
-        <size>903,276</size>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Back</texPath>
+        <offset>1177,244</offset>
+        <size>656,50</size>
         <layer>14.3</layer>
+        <motion>LauncherBarrel</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Trigger</texPath>
+        <offset>1135,350</offset>
+        <size>35,74</size>
+        <layer>14.31</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Body</texPath>
+        <offset>1113,169</offset>
+        <size>744,276</size>
+        <layer>14.33</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Barrel</texPath>
+        <offset>1302,282</offset>
+        <size>714,127</size>
+        <layer>14.34</layer>
+        <motion>LauncherBarrel</motion>
       </li>
     </layers>
     <parents>

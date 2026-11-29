@@ -103,6 +103,23 @@ namespace Helodrace.ModernWar.ModularGraph
         private ThingDef ejectedAmmo;
         private double ejectStart = double.NegativeInfinity;
 
+        /// <summary>
+        /// Loading the launcher by hand, shown only (the chamber of the real launcher is filled from a pawn's
+        /// inventory): the barrel slides forward, a grenade is pushed into the breech, the barrel slides back
+        /// and locks. Unloading plays the other way and lets the grenade drop. Times are seconds at normal speed.
+        /// </summary>
+        private sealed class LauncherAction
+        {
+            public double start;
+            public bool loading;
+            public ThingDef ammo;
+        }
+
+        private const float LauncherLoadSeconds = 1.85f, LauncherUnloadSeconds = 1.9f, LauncherDropPixels = 90f;
+        private LauncherAction launcherAction;
+        private bool launcherLoaded, launcherInit;
+        private float launcherBarrelPx;
+
         /// <summary>Parts, gas setting and ammunition before one change, for the undo button.</summary>
         private sealed class Snapshot
         {
@@ -458,6 +475,115 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static float Step(float value, float target, float amount)
             => value < target ? Math.Min(target, value + amount) : Math.Max(target, value - amount);
+
+        /// <summary>The installed launcher part's node, or null.</summary>
+        private GraphPartNode LauncherNode()
+        {
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                if (node.def.launcherTravel > 0f) return node;
+            return null;
+        }
+
+        public bool HasLauncher => LauncherNode() != null;
+        public bool LauncherLoaded => launcherLoaded;
+        public bool LauncherBusy => launcherAction != null;
+
+        /// <summary>How far the launcher barrel is slid forward now, in canvas pixels.</summary>
+        public float LauncherBarrelShift => launcherBarrelPx;
+
+        /// <summary>Plays loading (or unloading, when it is loaded); false when there is no launcher or it is busy.</summary>
+        public bool StartLauncher()
+        {
+            GraphPartNode node = LauncherNode();
+            if (node == null || launcherAction != null) return false;
+            launcherAction = new LauncherAction { start = Now, loading = !launcherLoaded, ammo = comp.Launcher?.SelectedAmmoDef };
+            SoundDefOf.Tick_High.PlayOneShotOnCamera();
+            return true;
+        }
+
+        /// <summary>Takes the next grenade the launcher accepts; only while it is empty and still.</summary>
+        public bool CycleLauncherAmmo()
+        {
+            CompModularUnderbarrelLauncher chamber = comp.Launcher;
+            if (chamber == null || launcherLoaded || launcherAction != null || chamber.Props.allowedAmmoDefs.Count < 2) return false;
+            List<ThingDef> kinds = chamber.Props.allowedAmmoDefs;
+            chamber.ChooseAmmo(kinds[(kinds.IndexOf(chamber.SelectedAmmoDef) + 1) % kinds.Count]);
+            SoundDefOf.Tick_Low.PlayOneShotOnCamera();
+            return true;
+        }
+
+        private static float Ease(float t) => Smooth01(t);
+
+        /// <summary>
+        /// Pose of the running launcher action: barrel slide (0 locked, 1 forward), the grenade's slide as a share of
+        /// the barrel travel, its drop in pixels, its opacity, and whether it is shown at all.
+        /// </summary>
+        private void LauncherPose(float t, bool loading, out float barrel, out float roundSlide, out float drop, out float alpha, out bool shown)
+        {
+            drop = 0f;
+            alpha = 1f;
+            if (loading)
+            {
+                barrel = t < 0.5f ? Ease(t / 0.5f) : t < 1.35f ? 1f : 1f - Ease((t - 1.35f) / 0.5f);
+                roundSlide = t < 1.25f ? Ease((t - 0.75f) / 0.5f) : barrel;
+                alpha = Ease((t - 0.5f) / 0.25f);
+                shown = t >= 0.5f;
+            }
+            else
+            {
+                barrel = t < 0.5f ? Ease(t / 0.5f) : t < 1.4f ? 1f : 1f - Ease((t - 1.4f) / 0.5f);
+                roundSlide = t < 0.5f ? barrel : t < 1f ? 1f - Ease((t - 0.5f) / 0.5f) : 0f;
+                float fall = Ease((t - 1f) / 0.4f);
+                drop = fall * LauncherDropPixels;
+                alpha = 1f - fall;
+                shown = t < 1.4f;
+            }
+        }
+
+        /// <summary>Advances the launcher action and puts its grenade among the draw items.</summary>
+        private void AddLauncher(double now)
+        {
+            GraphPartNode node = LauncherNode();
+            launcherBarrelPx = 0f;
+            if (node == null)
+            {
+                launcherAction = null;
+                launcherInit = false;
+                launcherLoaded = false;
+                return;
+            }
+            if (!launcherInit)
+            {
+                launcherLoaded = comp.Launcher?.Loaded == true;
+                launcherInit = true;
+            }
+            if (launcherAction == null) return;
+            float t = (float)((now - launcherAction.start) / AmmoSlow);
+            float length = launcherAction.loading ? LauncherLoadSeconds : LauncherUnloadSeconds;
+            if (t >= length)
+            {
+                launcherLoaded = launcherAction.loading;
+                launcherAction = null;
+                return;
+            }
+            LauncherPose(t, launcherAction.loading, out float barrel, out float roundSlide, out float drop, out float alpha, out bool shown);
+            launcherBarrelPx = barrel * node.def.launcherTravel;
+            GraphLauncherRound round = node.def.launcherRounds.Find(r => r.ammo == launcherAction.ammo) ?? node.def.launcherRounds.FirstOrDefault();
+            if (!shown || round == null || node.def.launcherRound == null || alpha <= 0.01f) return;
+            var image = new GraphPartLayer
+            {
+                texPath = round.texPath,
+                offset = node.def.launcherRound,
+                size = round.size,
+                layer = node.def.launcherRoundLayer,
+            };
+            drawItems.Add(new DrawItem
+            {
+                layer = image,
+                shift = node.shift + InspectShiftOf(node) + new Vector2(roundSlide * node.def.launcherTravel, drop),
+                alpha = alpha,
+            });
+        }
 
         /// <summary>Seconds since the last swap of the top magazine round at normal speed, or -1.</summary>
         public float AmmoSwapTime => double.IsNegativeInfinity(magSwapStart) ? -1f : (float)((Now - magSwapStart) / AmmoSlow);
@@ -886,6 +1012,11 @@ namespace Helodrace.ModernWar.ModularGraph
             AddButton("HDG_Button_Fire".Translate(), null, Fire);
             AddButton("HDG_Button_Charge".Translate(), null, Charge);
             AddButton("HDG_Button_Reload".Translate(), null, () => animator.RoundsLoaded = stats.Capacity);
+            if (HasLauncher)
+            {
+                AddButton((launcherLoaded ? "HDG_Button_LauncherUnload" : "HDG_Button_LauncherLoad").Translate(), "HDG_Button_Launcher_Desc".Translate(), () => StartLauncher());
+                AddButton("HDG_Button_LauncherAmmo".Translate(comp.Launcher?.SelectedAmmoDef?.LabelCap ?? "-"), "HDG_Button_LauncherAmmo_Desc".Translate(), () => CycleLauncherAmmo());
+            }
             AddToggle("HDG_Toggle_Exploded".Translate(), "HDG_Toggle_Exploded_Desc".Translate(), () => exploded, value => Exploded = value);
             AddToggle("HDG_Toggle_SlowMotion".Translate(), null, () => slowMotion, value => slowMotion = value);
             AddToggle("HDG_Toggle_SlotBoxes".Translate(), null, () => showSlotBoxes, value => showSlotBoxes = value);
@@ -939,6 +1070,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
             }
             AddRounds(now);
+            AddLauncher(now);
             if (candidateNode != null)
             {
                 // Where the hovered part would sit, moved with the pose like the part it replaces.
@@ -1008,6 +1140,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (layer.motion == GraphPartMotion.ChargingHandle)
                 return new Vector2(-Mathf.Max(animator.HandleTravel(now), AmmoHandleTravel(now)) * comp.Frame.carrierTravel, 0f);
+            if (layer.motion == GraphPartMotion.LauncherBarrel) return new Vector2(launcherBarrelPx, 0f);
             if (layer.motion != GraphPartMotion.BoltCarrier && layer.motion != GraphPartMotion.Spring) return Vector2.Zero;
             return new Vector2(-CarrierTravel(now) * comp.Frame.carrierTravel, 0f);
         }
