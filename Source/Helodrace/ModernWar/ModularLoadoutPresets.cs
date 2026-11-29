@@ -7,6 +7,7 @@ using System.Text;
 using HarmonyLib;
 using RimWorld;
 using Verse;
+using Helodrace.ModernWar.ModularGraph;
 
 namespace Helodrace.ModernWar
 {
@@ -351,10 +352,55 @@ namespace Helodrace.ModernWar
         public ThingDef weaponDef;
         public float gasTubeFlowSetting = ModularWeaponGasSystemUtility.DefaultSetting;
         public List<ModularWeaponPresetPart> parts = new List<ModularWeaponPresetPart>();
+        /// <summary>A preset of a graph-modded rifle: the complete list of parts it is assembled from.</summary>
+        public List<GraphWeaponPartDef> graphParts = new List<GraphWeaponPartDef>();
+
+        /// <summary>
+        /// Assembles <paramref name="weapon"/> as this preset says, whether it is a tree-modded weapon
+        /// or a graph-modded rifle.
+        /// </summary>
+        public bool TryApply(Thing weapon, out string rejection)
+        {
+            rejection = null;
+            CompGraphModularWeapon graph = weapon?.TryGetComp<CompGraphModularWeapon>();
+            if (graph != null)
+            {
+                List<GraphWeaponPartDef> kept = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(graphParts), out List<GraphWeaponPartDef> dropped);
+                if (graphParts.NullOrEmpty() || dropped?.Count > 0)
+                {
+                    rejection = defName + " has no graph parts that fit " + weapon.def.defName + ".";
+                    return false;
+                }
+                graph.SetParts(kept);
+                return true;
+            }
+            CompModularWeaponNode root = weapon?.TryGetComp<CompModularWeaponNode>();
+            if (root == null)
+            {
+                rejection = defName + " cannot be applied to " + (weapon?.def?.defName ?? "nothing") + ".";
+                return false;
+            }
+            return root.TryApplyPreset(this, out rejection);
+        }
 
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
+            if (weaponDef?.GetCompProperties<CompProperties_GraphModularWeapon>() != null)
+            {
+                GraphWeaponFrameDef frame = GraphWeaponFrameDef.For(weaponDef);
+                if (frame == null) yield return defName + ": " + weaponDef.defName + " has no graph frame.";
+                else if (graphParts.NullOrEmpty()) yield return defName + " lists no graphParts.";
+                else
+                {
+                    List<GraphWeaponPartDef> kept = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(graphParts), out List<GraphWeaponPartDef> dropped);
+                    if (dropped?.Count > 0)
+                        yield return defName + ": parts that do not fit together: " + string.Join(", ", dropped.Select(part => part.defName));
+                    GraphWeaponPerformance stats = GraphWeaponPerformance.Evaluate(frame, GraphWeaponAssembly.Solve(kept), 1f);
+                    if (!stats.CanFire) yield return defName + ": missing " + string.Join(", ", stats.missingSlots);
+                }
+                yield break;
+            }
             CompProperties_ModularWeaponNode root =
                 weaponDef?.GetCompProperties<CompProperties_ModularWeaponNode>();
             if (root?.isAssemblyRoot != true)
@@ -554,8 +600,8 @@ namespace Helodrace.ModernWar
                 pawn.equipment.AddEquipment(weapon);
             }
 
-            CompModularWeaponNode comp = weapon.TryGetComp<CompModularWeaponNode>();
-            if (comp == null || comp.TryApplyPreset(preset, out string rejection)) return;
+            if (weapon.TryGetComp<CompGraphModularWeapon>() == null && weapon.TryGetComp<CompModularWeaponNode>() == null) return;
+            if (preset.TryApply(weapon, out string rejection)) return;
             Log.Warning("[Helodrace] Could not apply weapon preset " + preset.defName
                 + " to " + pawn.kindDef.defName + ": " + rejection);
         }

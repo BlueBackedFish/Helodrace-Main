@@ -3,7 +3,7 @@
   <!-- Parts without which the weapon cannot discharge. A compatible replacement on
        the same socket satisfies the requirement. -->
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M4A1_Weapon" or defName="HD_Gun_M16A1_Weapon" or defName="HD_Gun_M16A2_Weapon" or defName="HD_Gun_M16A3_Weapon" or defName="HD_Gun_M16A4_Weapon" or defName="HD_ModularPart_Bolt_AR15_Part" or defName="HD_ModularPart_Trigger_AR15_Part" or defName="HD_ModularPart_UpperReceiver_M4A1_Part" or defName="HD_ModularPart_UpperReceiver_M16A1_Part" or defName="HD_ModularPart_UpperReceiver_M16A2_Part" or defName="HD_ModularPart_UpperReceiver_M16A4_Part" or defName="HD_ModularPart_Barrel_AR15103_Part" or defName="HD_ModularPart_Barrel_AR15145_Part" or defName="HD_ModularPart_Barrel_AR15300BLK103_Part" or defName="HD_ModularPart_Barrel_AR1520_Part" or defName="HD_ModularPart_Barrel_AR1520Pencil"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Bolt_AR15_Part" or defName="HD_ModularPart_Trigger_AR15_Part" or defName="HD_ModularPart_UpperReceiver_M16A1_Part" or defName="HD_ModularPart_UpperReceiver_M16A2_Part" or defName="HD_ModularPart_UpperReceiver_M16A4_Part" or defName="HD_ModularPart_Barrel_AR15103_Part" or defName="HD_ModularPart_Barrel_AR15145_Part" or defName="HD_ModularPart_Barrel_AR15300BLK103_Part" or defName="HD_ModularPart_Barrel_AR1520_Part" or defName="HD_ModularPart_Barrel_AR1520Pencil"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
     <value>
       <partCategory>Required</partCategory>
     </value>

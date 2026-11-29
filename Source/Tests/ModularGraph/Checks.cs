@@ -75,7 +75,7 @@ public sealed partial class Checks : GameComponent
         Map map = Find.CurrentMap;
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
-        Check(parts.Count == 61 && frames.Count == 5, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
+        Check(parts.Count == 61 && frames.Count == 6, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
         Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
 
         int layers = 0;
@@ -103,7 +103,7 @@ public sealed partial class Checks : GameComponent
             GraphWeaponPerformance stats = comp.Performance;
             Check(stats.CanFire && stats.HasGas && stats.GasState == GraphGasState.Nominal && stats.factors.Count == 0,
                 $"{frame.defName} fires with nominal gas {stats.GasBalance:0.00}, {stats.RoundsPerMinute:0} rpm, stoppage every {stats.RoundsPerStoppage:0}");
-            Check(HasHangul(rifle.LabelCap), frame.defName + " is translated: " + rifle.LabelCap);
+            Check(HasHangul(rifle.def.description), frame.defName + " is translated: " + rifle.LabelCap);
         }
         Check(Def<GraphWeaponFrameDef>("HDG_Frame_AR15_M16A2").defaultParts.First(p => p.slot == "trigger_group").burst == 3
               && Def<GraphWeaponFrameDef>("HDG_Frame_AR15_M16A3").defaultParts.First(p => p.slot == "trigger_group").burst == 0,
@@ -112,7 +112,7 @@ public sealed partial class Checks : GameComponent
 
         // Swaps: a rifle barrel on the carbine moves the front sight and muzzle and drops the
         // carbine-length gas tube and handguard, which the rifle-length ones then replace.
-        Thing m4 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon"));
+        Thing m4 = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
         var m4Comp = m4.TryGetComp<CompGraphModularWeapon>();
         List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out var dropped, out bool loose);
         Check(next != null && loose && dropped.Select(p => p.defName).OrderBy(n => n).SequenceEqual(new[] { "HDG_AR15_Barrel_145", "HDG_AR15_GasTube_Carbine", "HDG_AR15_Handguard_M4", "HDG_AR15_HandguardLower_M4" }),
@@ -183,7 +183,7 @@ public sealed partial class Checks : GameComponent
         m4Comp.SetAmmo(m4Frame.defaultAmmo);
 
         // MK18: short barrel, suppressor stacked on the four-prong flash hider, gas from the barrel's own port.
-        Thing mk18 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_MK18_GraphWeapon"));
+        Thing mk18 = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon"));
         var mk18Comp = mk18.TryGetComp<CompGraphModularWeapon>();
         GraphPartNode can = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Suppressor_RC2"));
         GraphPartNode hider = mk18Comp.Assembly.NodeFor(Part("HDG_AR15_Muzzle_SF4F"));
@@ -198,7 +198,7 @@ public sealed partial class Checks : GameComponent
         Check(!mk18Comp.GunshotSettings.device.baffled && mk18Comp.GunshotSettings.barrelInches < 11f,
             "Without the suppressor the short barrel uses the flash hider");
         // The A4 parts: flat-top rifle upper, sentry gas block, rail system halves, launcher, scope, magazines.
-        Thing a4rifle = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M16A2_GraphWeapon"));
+        Thing a4rifle = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A2_Weapon"));
         var a4Comp = a4rifle.TryGetComp<CompGraphModularWeapon>();
         next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Upper_M16A4"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_M5RAS"), out dropped, out loose);
@@ -283,7 +283,7 @@ public sealed partial class Checks : GameComponent
         Check(m4Comp.Performance.CanFire && !m4Comp.Performance.HasGas, "Without a gas tube the rifle is a manual repeater");
 
         // Gas extremes.
-        Thing m16 = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M16A2_GraphWeapon"));
+        Thing m16 = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A2_Weapon"));
         var m16Comp = m16.TryGetComp<CompGraphModularWeapon>();
         m16Comp.GasSetting = 0.6f;
         Check(m16Comp.Performance.GasState == GraphGasState.ShortStroke && m16Comp.Performance.RoundsPerStoppage < 10f,
@@ -452,7 +452,7 @@ public sealed partial class Checks : GameComponent
         Check(tonal < 8f, $"No bell-like ringing after the shot: action impacts are noise, not tones (worst tonality {tonal:0.0})");
 
         // Cache: the same setting reuses its clip; a changed setting gets a new one.
-        Thing cached = ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon"));
+        Thing cached = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
         var cachedComp = cached.TryGetComp<CompGraphModularWeapon>();
         string key = cachedComp.GunshotKey;
         int before = GraphGunshotAudio.Generated;
@@ -477,7 +477,7 @@ public sealed partial class Checks : GameComponent
         var drawInfo = Harmony.GetPatchInfo(AccessTools.Method(typeof(PawnRenderUtility), nameof(PawnRenderUtility.DrawEquipmentAiming)));
         Check(drawInfo != null && drawInfo.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Patch_DrawEquipmentAiming_GraphModularWeapon)),
             "Equipped drawing patch is installed");
-        Check(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon").graphicData.graphicClass == typeof(Graphic_GraphModularWeapon),
+        Check(Def<ThingDef>("HD_Gun_M4A1_Weapon").graphicData.graphicClass == typeof(Graphic_GraphModularWeapon),
             "Graph rifles use the part-layer ground graphic");
         IntVec3 spot = map.Center;
         foreach (IntVec3 c in CellRect.CenteredOn(spot, 6))
@@ -485,7 +485,7 @@ public sealed partial class Checks : GameComponent
             foreach (Thing t in c.GetThingList(map).ToList()) if (t.def.destroyable && t is not Pawn) t.Destroy();
             map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete); map.roofGrid.SetRoof(c, null); map.fogGrid.Unfog(c);
         }
-        string[] rifles = { "HDG_Gun_M4A1_GraphWeapon", "HDG_Gun_M16A1_GraphWeapon", "HDG_Gun_M16A2_GraphWeapon" };
+        string[] rifles = { "HD_Gun_M4A1_Weapon", "HD_Gun_M16A1_Weapon", "HD_Gun_M16A2_Weapon" };
         var ground = new List<Thing>();
         for (int i = 0; i < rifles.Length; i++)
             ground.Add(GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>(rifles[i])), spot + new IntVec3(-2, 0, 2 - i * 2), map));
@@ -496,7 +496,7 @@ public sealed partial class Checks : GameComponent
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Handguard_A2"), out _, out _);
         groundComp.SetParts(next);
         var holders = new List<Pawn>();
-        foreach ((string rifle, Rot4 facing, int dz) in new[] { ("HDG_Gun_M4A1_GraphWeapon", Rot4.East, 1), ("HDG_Gun_M16A2_GraphWeapon", Rot4.West, -1) })
+        foreach ((string rifle, Rot4 facing, int dz) in new[] { ("HD_Gun_M4A1_Weapon", Rot4.East, 1), ("HD_Gun_M16A2_Weapon", Rot4.West, -1) })
         {
             var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
                 fixedBiologicalAge: 25, fixedChronologicalAge: 25);
@@ -565,7 +565,7 @@ public sealed partial class Checks : GameComponent
         foreach (int wait in LanceChecks(map, spot)) yield return wait;
 
         // Window: factory M4A1, mid-cycle in slow motion, and the swapped long-barrel carbine.
-        Thing shown = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center, map);
+        Thing shown = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")), map.Center, map);
         var shownComp = shown.TryGetComp<CompGraphModularWeapon>();
         Check(shownComp.CompGetGizmosExtra().OfType<Command_Action>().Any(), "Rifle offers the experimental modding command");
         var dialog = new Dialog_GraphModularWeapon(shownComp);
@@ -581,7 +581,7 @@ public sealed partial class Checks : GameComponent
         Check(dialog.Animator.ShotsFired > 0, "Firing in the window cycles the rifle (" + dialog.Animator.ShotsFired + " shots so far)");
         dialog.Close();
         yield return 2;
-        Thing shownMk18 = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_MK18_GraphWeapon")), map.Center + IntVec3.East, map);
+        Thing shownMk18 = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon")), map.Center + IntVec3.East, map);
         dialog = new Dialog_GraphModularWeapon(shownMk18.TryGetComp<CompGraphModularWeapon>());
         Find.WindowStack.Add(dialog);
         yield return 60;
@@ -690,7 +690,7 @@ public sealed partial class Checks : GameComponent
         shownMk18.Destroy();
         yield return 2;
         // Window layout: parts tree grouped by Def data, image-tile catalog, stat deltas, undo, zoom.
-        Thing catalogRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center + IntVec3.North, map);
+        Thing catalogRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")), map.Center + IntVec3.North, map);
         var catalogComp = catalogRifle.TryGetComp<CompGraphModularWeapon>();
         dialog = new Dialog_GraphModularWeapon(catalogComp);
         Find.WindowStack.Add(dialog);
@@ -865,7 +865,7 @@ public sealed partial class Checks : GameComponent
         yield return 2;
         // Docking: panels move between zones by their title, share a zone as tabs, resize and fold,
         // and the layout is saved in the mod settings for every graph rifle.
-        Thing dockRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HDG_Gun_M4A1_GraphWeapon")), map.Center + IntVec3.North, map);
+        Thing dockRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")), map.Center + IntVec3.North, map);
         var dockComp = dockRifle.TryGetComp<CompGraphModularWeapon>();
         dialog = new Dialog_GraphModularWeapon(dockComp);
         Find.WindowStack.Add(dialog);

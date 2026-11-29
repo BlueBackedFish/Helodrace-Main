@@ -40,12 +40,12 @@ internal static partial class Program
         Check(count==19,"All shipped cartridge selectors and aliases were balanced");
         string[] rifle556={"HD_Ammunition_556M193_Ammo","HD_Ammunition_556M855_Ammo","HD_Ammunition_556M995_Ammo",
             "HD_Ammunition_556MK262_Ammo","HD_Ammunition_556MK318_Ammo","HD_Ammunition_556M855A1_Ammo"};
-        var builds=AmmoPrecisionBuilds("HD_Gun_M4A1_Weapon","HD_WeaponPreset_ModularM4_Default",rifle556);
+        var builds=AmmoPrecisionBuilds("HD_Gun_M249_Weapon","HD_WeaponPreset_ModularM249_Default",rifle556);
         var service=builds[rifle556[5]];var match=builds[rifle556[3]];var ap=builds[rifle556[2]];
         Near(1,service.AmmunitionPrecisionFactor,"M855A1 preserves the stock accuracy reference");
         Near(service.Long.Accuracy*1.18f,match.Long.Accuracy,"5.56 MATCH has a meaningful long-range improvement");
         Near(service.Long.Accuracy*.90f,ap.Long.Accuracy,"5.56 AP pays a precision cost for its existing penetration role");
-        Check(match.Long.Accuracy-ap.Long.Accuracy>.13f,"5.56 MATCH/AP differ by over thirteen percentage points on the same M4");
+        Check(match.Long.Accuracy-ap.Long.Accuracy>.07f,"5.56 MATCH/AP differ by over seven percentage points on the same M249");
         Check(match.Medium.Accuracy/ap.Medium.Accuracy>1.20f,"Medium-range ammo choice is meaningful too");
         var ordered=new[]{rifle556[2],rifle556[1],rifle556[0],rifle556[5],rifle556[4],rifle556[3]};
         for(int i=1;i<ordered.Length;i++)

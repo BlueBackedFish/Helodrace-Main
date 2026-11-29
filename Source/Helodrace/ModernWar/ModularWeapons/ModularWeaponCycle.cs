@@ -54,13 +54,13 @@ namespace Helodrace.ModernWar
             return pawn?.Drafted == true && !pawn.Dead && !pawn.Downed;
         }
 
-        /// <summary>Sets the visual state of an AR-pattern last-round bolt catch.</summary>
+        /// <summary>Sets the visual state of a modular weapon's last-round bolt catch.</summary>
         public static void NotifyBoltCatch(
             CompModularWeaponNode root,
             bool caught)
         {
             if (root?.Props.isAssemblyRoot != true || root.parent == null) return;
-            if (!SupportsAr15BoltCatch(root)) return;
+            if (!SupportsSlideBoltCatch(root)) return;
             int id = root.parent.thingIDNumber;
             if (caught)
                 caughtBolts[id] = root;
@@ -344,13 +344,12 @@ namespace Helodrace.ModernWar
                 && caughtBolts.ContainsKey(root.parent.thingIDNumber);
         }
 
-        private static bool SupportsAr15BoltCatch(CompModularWeaponNode root)
+        private static bool SupportsSlideBoltCatch(CompModularWeaponNode root)
         {
             List<ModularRenderNode> nodes = root?.RenderSnapshot();
             if (nodes == null) return false;
             for (int i = 0; i < nodes.Count; i++)
-                if (nodes[i]?.thing?.def?.defName == "HD_ModularPart_Bolt_AR15_Part"
-                    || nodes[i]?.Props.animatedPart == ModularWeaponAnimatedPartKind.Slide)
+                if (nodes[i]?.Props.animatedPart == ModularWeaponAnimatedPartKind.Slide)
                     return true;
             return false;
         }

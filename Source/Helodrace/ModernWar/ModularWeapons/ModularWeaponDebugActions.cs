@@ -46,19 +46,6 @@ namespace Helodrace.ModernWar
                 "modular MP5");
         }
 
-        [DebugAction(
-            "Helodrace",
-            "Spawn assembled M4 upper receiver",
-            allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        public static void SpawnAssembledUpperReceiver()
-        {
-            // This is a normal part Thing. Its Def supplies a barrel and handguard as
-            // children, proving that a partial assembly can exist without a gun root.
-            SpawnAndSelect(
-                "HD_ModularPart_UpperReceiver_M4A1_Part",
-                "assembled M4 upper receiver");
-        }
-
         [DebugAction("Helodrace", "Spawn modular M14",
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void SpawnModularM14()
@@ -111,10 +98,8 @@ namespace Helodrace.ModernWar
             {
                 ModularWeaponPresetDef preset =
                     DefDatabase<ModularWeaponPresetDef>.GetNamedSilentFail(presetDefName);
-                CompModularWeaponNode root = thing.TryGetComp<CompModularWeaponNode>();
                 string rejection = null;
-                if (preset == null || root == null
-                    || !root.TryApplyPreset(preset, out rejection))
+                if (preset == null || !preset.TryApply(thing, out rejection))
                 {
                     thing.Destroy(DestroyMode.Vanish);
                     Messages.Message(

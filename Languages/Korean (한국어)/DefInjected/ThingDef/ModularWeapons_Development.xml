@@ -4,11 +4,6 @@
   <HD_ModularPart_Bolt_AR15_Part.description>AR-15 노리쇠 운반체 뭉치는 장전과 폐쇄 동작을 맡는 작동부 부품입니다.</HD_ModularPart_Bolt_AR15_Part.description>
   <HD_ModularPart_Trigger_AR15_Part.label>AR-15 방아쇠</HD_ModularPart_Trigger_AR15_Part.label>
   <HD_ModularPart_Trigger_AR15_Part.description>AR-15 방아쇠는 격발 동작을 전달하는 방아쇠 부품입니다.</HD_ModularPart_Trigger_AR15_Part.description>
-  <HD_ModularPart_UpperReceiver_M4A1_Part.label>M4A1 상부 총몸</HD_ModularPart_UpperReceiver_M4A1_Part.label>
-  <HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.0.label>총열 연장부</HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.0.label>
-  <HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.1.label>총열덮개 장착부</HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.1.label>
-  <HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.2.label>노리쇠 운반체 뭉치</HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.2.label>
-  <HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.3.label>상부 총몸 상단 레일</HD_ModularPart_UpperReceiver_M4A1_Part.comps.0.sockets.3.label>
   <HD_ModularPart_Barrel_AR15103_Part.label>10.3인치 AR-15 총열</HD_ModularPart_Barrel_AR15103_Part.label>
   <HD_ModularPart_Barrel_AR15103_Part.comps.0.sockets.0.label>가스 블록 장착부</HD_ModularPart_Barrel_AR15103_Part.comps.0.sockets.0.label>
   <HD_ModularPart_Barrel_AR15103_Part.comps.0.sockets.1.label>총구 나사산</HD_ModularPart_Barrel_AR15103_Part.comps.0.sockets.1.label>
@@ -54,11 +49,6 @@
   <HD_ModularPart_Stock_FieldFormMOEFDE.label>FieldForm MOE FDE 개머리판</HD_ModularPart_Stock_FieldFormMOEFDE.label>
   <HD_ModularPart_Stock_M4_Part.label>M4 신축식 개머리판</HD_ModularPart_Stock_M4_Part.label>
   <HD_ModularPart_Stock_M4_Part.description>M4 신축식 개머리판은 어깨 지지와 반동 제어를 돕는 개머리판입니다.</HD_ModularPart_Stock_M4_Part.description>
-  <HD_Gun_M4A1_Weapon.comps.1.sockets.0.label>상부 총몸 결합부</HD_Gun_M4A1_Weapon.comps.1.sockets.0.label>
-  <HD_Gun_M4A1_Weapon.comps.1.sockets.1.label>권총손잡이 결합부</HD_Gun_M4A1_Weapon.comps.1.sockets.1.label>
-  <HD_Gun_M4A1_Weapon.comps.1.sockets.2.label>버퍼 튜브 결합부</HD_Gun_M4A1_Weapon.comps.1.sockets.2.label>
-  <HD_Gun_M4A1_Weapon.comps.1.sockets.3.label>STANAG 탄창 삽입구</HD_Gun_M4A1_Weapon.comps.1.sockets.3.label>
-  <HD_Gun_M4A1_Weapon.comps.1.sockets.4.label>방아쇠 뭉치</HD_Gun_M4A1_Weapon.comps.1.sockets.4.label>
   <HD_Gun_M4A1_Weapon.tools.0.label>개머리판</HD_Gun_M4A1_Weapon.tools.0.label>
   <HD_Gun_M4A1_Weapon.tools.1.label>총열</HD_Gun_M4A1_Weapon.tools.1.label>
 </LanguageData>

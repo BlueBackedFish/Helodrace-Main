@@ -72,7 +72,7 @@ internal static partial class Program
             Check(tree.ChildCount == 2 && incoming.parent.ParentHolder == null, "Conditional rejection never mutates the assembly");
         }
         int presets = 0;
-        foreach (var preset in definitions.Values.Where(e => e.Name.LocalName == "Helodrace.ModernWar.ModularWeaponPresetDef"))
+        foreach (var preset in definitions.Values.Where(e => e.Name.LocalName == "Helodrace.ModernWar.ModularWeaponPresetDef" && e.Element("graphParts") == null))
         {
             var tree = PartConflictTests.Node((string)preset.Element("weaponDef"), defs[(string)preset.Element("weaponDef")]);
             foreach (var part in preset.Descendants("part"))

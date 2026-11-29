@@ -27,9 +27,8 @@ public sealed class ScenPart_StartingModularWeapon : ScenPart
         for (int i = 0; i < count; i++)
         {
             Thing weapon = ThingMaker.MakeThing(preset.weaponDef, GenStuff.DefaultStuffFor(preset.weaponDef));
-            CompModularWeaponNode root = weapon.TryGetComp<CompModularWeaponNode>();
             string rejection = null;
-            if (root == null || !root.TryApplyPreset(preset, out rejection))
+            if (!preset.TryApply(weapon, out rejection))
                 Log.Error("[Helodrace] Could not apply starting preset " + preset.defName + ": " + rejection);
             yield return weapon;
         }

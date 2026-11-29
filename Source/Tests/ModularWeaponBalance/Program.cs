@@ -93,22 +93,14 @@ internal static partial class Program
     }
     private static readonly Dictionary<string,float[]> ReferenceAccuracy = new()
     {
-        ["HD_Gun_M4A1_Weapon"]=new[]{.475f,.621f,.615f,.506f},
         ["HD_Gun_M14_Weapon"]=new[]{.570f,.765f,.802f,.680f},
-        ["HD_Gun_M16A4_Weapon"]=new[]{.482f,.630f,.618f,.509f},
-        ["HD_Gun_M16A1_Weapon"]=new[]{.591f,.692f,.611f,.476f},
-        ["HD_Gun_M16A2_Weapon"]=new[]{.597f,.699f,.618f,.483f},
-        ["HD_Gun_M16A3_Weapon"]=new[]{.597f,.697f,.616f,.480f},
         ["HD_Gun_M1911_Weapon"]=new[]{.750f,.709f,.436f,.243f},
         ["HD_Gun_M249_Weapon"]=new[]{.383f,.505f,.419f,.301f},
         ["HD_Gun_MP5_Weapon"]=new[]{.813f,.705f,.432f,.219f},
         ["HD_Gun_P320_Weapon"]=new[]{.760f,.715f,.429f,.244f}
     };
     private static readonly Dictionary<string,float[]> ReferenceTimes = new()
-    {
-        ["HD_Gun_M4A1_Weapon"]=new[]{1.07f,1.65f}, ["HD_Gun_M14_Weapon"]=new[]{1.37f,1.61f},
-        ["HD_Gun_M16A4_Weapon"]=new[]{1.42f,1.62f}, ["HD_Gun_M16A1_Weapon"]=new[]{1.01f,1.66f},
-        ["HD_Gun_M16A2_Weapon"]=new[]{1.18f,1.61f}, ["HD_Gun_M16A3_Weapon"]=new[]{1.06f,1.62f},
+    { ["HD_Gun_M14_Weapon"]=new[]{1.37f,1.61f},
         ["HD_Gun_M1911_Weapon"]=new[]{.26f,.98f}, ["HD_Gun_M249_Weapon"]=new[]{1.47f,1.66f},
         ["HD_Gun_MP5_Weapon"]=new[]{.55f,1.50f}, ["HD_Gun_P320_Weapon"]=new[]{.26f,.95f}
     };
@@ -297,7 +289,7 @@ internal static partial class Program
             muzzles++;
         }
         Check(muzzles==11,"Every muzzle/suppressor definition was tested");
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"))
+        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
         {
             var nodes=BuildAssembly(preset.Element("weaponDef").Value,preset);
             var fitted=Convert(nodes);
@@ -476,8 +468,7 @@ internal static partial class Program
             if((string)comp?.Element("isAssemblyRoot")!="true")continue;
             XElement preset=definitions[comp.Element("spawnPreset").Value];
             var nodes=BuildAssembly(pair.Key,preset);var stats=Convert(nodes);
-            if(!pair.Key.Contains("M4A1") && !pair.Key.Contains("M16A4"))
-                Check(SightProfile(nodes).Short>=0.96f,"Stock integral iron sights must resolve a complete sight line: "+pair.Key);
+            Check(SightProfile(nodes).Short>=0.96f,"Stock integral iron sights must resolve a complete sight line: "+pair.Key);
             var verbs=def.Element("verbs").Elements().Where(e=>(string)e.Element("verbClass")=="Verb_Shoot").ToArray();
             float warmup=Number(verbs[0].Element("warmupTime"))*stats.VanillaWarmupFactor;
             bool pistol=pair.Key.Contains("P320")||pair.Key.Contains("M1911");
@@ -497,7 +488,7 @@ internal static partial class Program
     private static void VariantTests()
     {
         int count=0;
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"))
+        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
         {
             string weapon=preset.Element("weaponDef").Value;
             var stats=Convert(BuildAssembly(weapon,preset));
@@ -510,16 +501,15 @@ internal static partial class Program
                 "Authored presets cannot reach near-certain weapon accuracy: "+preset.Element("defName"));
             count++;
         }
-        var rootDef=Resolve(definitions["HD_Gun_M4A1_Weapon"]);
-        var rootComp=rootDef.Element("comps").Elements().Single(e=>(string)e.Attribute("Class")==CompClass);
-        var original=definitions[rootComp.Element("spawnPreset").Value];
+        // The M249 USMC preset carries a TA11 scope on a TA51 mount; the same gun with a holographic sight is the lighter close-range build.
+        var original=definitions["HD_WeaponPreset_M249_USMC"];
         var redDot=new XElement(original);
-        var upper=redDot.Element("parts").Elements().Single(e=>(string)e.Element("socketId")=="upper_receiver");
-        upper.Element("children").Elements().Where(e=>(string)e.Element("part")=="HD_ModularPart_OpticMount_LumiconTA51_Part").Remove();
-        upper.Element("children").Add(new XElement("li",new XElement("part","HD_ModularPart_Optic_VOTechEXPS"),
-            new XElement("socketId","rail_receiver_top"),new XElement("mountId","rail_mount")));
-        var scopeStats=Convert(BuildAssembly("HD_Gun_M4A1_Weapon",original));
-        var dotStats=Convert(BuildAssembly("HD_Gun_M4A1_Weapon",redDot));
+        var cover=redDot.Element("parts").Elements().Single(e=>(string)e.Element("socketId")=="top_cover");
+        cover.Element("children").Elements().Where(e=>(string)e.Element("part")=="HD_ModularPart_OpticMount_LumiconTA51_Part").Remove();
+        cover.Element("children").Add(new XElement("li",new XElement("part","HD_ModularPart_Optic_VOTechEXPS"),
+            new XElement("socketId","rail_top"),new XElement("mountId","rail_mount")));
+        var scopeStats=Convert(BuildAssembly("HD_Gun_M249_Weapon",original));
+        var dotStats=Convert(BuildAssembly("HD_Gun_M249_Weapon",redDot));
         Check(dotStats.VanillaWarmupFactor<scopeStats.VanillaWarmupFactor,"A lighter close-range optic build can still improve acquisition");
         Check(dotStats.VanillaAccuracyLongFactor<scopeStats.VanillaAccuracyLongFactor,"Faster acquisition retains a long-range tradeoff");
         Check(dotStats.RangeFactor<scopeStats.RangeFactor,"Short-range optic retains a range tradeoff");
@@ -547,7 +537,7 @@ internal static partial class Program
     private static void BallisticTests()
     {
         int count=0;
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"))
+        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
         {
             var nodes=BuildAssembly(preset.Element("weaponDef").Value,preset);
             ThingDef selected=null;int priority=int.MinValue;

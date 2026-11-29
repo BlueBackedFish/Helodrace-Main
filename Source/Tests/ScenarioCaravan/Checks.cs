@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Helodrace.Economy;
 using Helodrace.ModernWar;
+using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using Verse;
 
@@ -18,15 +19,6 @@ public sealed class Checks : GameComponent
     public Checks(Game game) { }
     private void Write(string text) => File.AppendAllText(Path.Combine(output, "checks.txt"), text + "\n");
     private void Check(bool ok, string text) { if (!ok) throw new InvalidOperationException(text); Write("PASS: " + text); }
-
-    private static IEnumerable<Thing> Tree(Thing thing)
-    {
-        yield return thing;
-        CompModularWeaponNode node = thing.TryGetComp<CompModularWeaponNode>();
-        if (node == null) yield break;
-        for (int i = 0; i < node.ChildCount; i++)
-            foreach (Thing child in Tree(node.ChildAt(i))) yield return child;
-    }
 
     public override void GameComponentTick()
     {
@@ -69,10 +61,13 @@ public sealed class Checks : GameComponent
                 "Simple meals, medicine and wood are included");
             Check(Count("HD_PlainDogChew") == 16, "16 BTX dog chews cover the Helod BTX dependency");
             Thing rifle = things.Single(t => t.def.defName == "HD_Gun_M16A1_Weapon");
-            List<string> parts = Tree(rifle).Select(t => t.def.defName).ToList();
-            Write("M16A1 parts: " + string.Join(", ", parts));
-            Check(parts.Contains("HD_ModularPart_Scope_LumiconTA11_Part"), "M16A1 carries the TA11 scope");
-            Check(parts.Contains("HD_ModularPart_Magazine_STANAG") && !parts.Contains("HD_ModularPart_Magazine_STANAG20_Part"), "M16A1 has the 30-round STANAG magazine");
+            CompGraphModularWeapon graphRifle = rifle.TryGetComp<CompGraphModularWeapon>();
+            List<string> parts = graphRifle == null
+                ? new List<string>()
+                : graphRifle.Parts.Select(part => part.defName).ToList();
+            Write("M16A1 graph parts: " + string.Join(", ", parts));
+            Check(graphRifle != null, "M16A1 uses the graph-modding system");
+            Check(parts.Contains("HDG_AR15_Magazine_20") && !parts.Contains("HDG_AR15_Magazine_30"), "M16A1 has the 20-round magazine");
 
             int now = Find.TickManager.TicksGame;
             scen.AllParts.OfType<ScenPart_StartingLoan>().Single().PostGameStart();

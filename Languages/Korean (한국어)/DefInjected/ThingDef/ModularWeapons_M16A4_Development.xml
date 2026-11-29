@@ -45,11 +45,6 @@
   <HD_ModularPart_RailPanel_HACURXLow.description>HAC URX 하부 레일 패널은 레일의 노출된 면을 덮어 손잡이와 장비를 보호하는 패널입니다.</HD_ModularPart_RailPanel_HACURXLow.description>
   <HD_ModularPart_RailPanel_HACURXMid.label>HAC URX 측면 레일 패널</HD_ModularPart_RailPanel_HACURXMid.label>
   <HD_ModularPart_RailPanel_HACURXMid.description>HAC URX 측면 레일 패널은 레일의 노출된 면을 덮어 손잡이와 장비를 보호하는 패널입니다.</HD_ModularPart_RailPanel_HACURXMid.description>
-  <HD_Gun_M16A4_Weapon.comps.1.sockets.0.label>상부 총몸 결합부</HD_Gun_M16A4_Weapon.comps.1.sockets.0.label>
-  <HD_Gun_M16A4_Weapon.comps.1.sockets.1.label>권총손잡이 결합부</HD_Gun_M16A4_Weapon.comps.1.sockets.1.label>
-  <HD_Gun_M16A4_Weapon.comps.1.sockets.2.label>버퍼 튜브 결합부</HD_Gun_M16A4_Weapon.comps.1.sockets.2.label>
-  <HD_Gun_M16A4_Weapon.comps.1.sockets.3.label>STANAG 탄창 삽입구</HD_Gun_M16A4_Weapon.comps.1.sockets.3.label>
-  <HD_Gun_M16A4_Weapon.comps.1.sockets.4.label>방아쇠 뭉치</HD_Gun_M16A4_Weapon.comps.1.sockets.4.label>
   <HD_Gun_M16A4_Weapon.tools.0.label>개머리판</HD_Gun_M16A4_Weapon.tools.0.label>
   <HD_Gun_M16A4_Weapon.tools.1.label>총열</HD_Gun_M16A4_Weapon.tools.1.label>
 </LanguageData>

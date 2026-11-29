@@ -25,8 +25,8 @@ public sealed partial class Checks
         "HD_Gun_M2HB_TurretGun", "HD_Gun_CrowsII", "HD_Gun_CrowsII_M240B", "HD_Gun_CrowsII_M249Weapon", "HD_Gun_M167VADS_TurretGun",
     };
 
-    // Tree-modded modular weapons keep their own sound path.
-    static readonly string[] ModularGuns = { "HD_Gun_M4A1_Weapon", "HD_Gun_M16A1_Weapon", "HD_Gun_M249_Weapon", "HD_Gun_M1911_Weapon", "HD_Gun_M14_Weapon" };
+    // Tree-modded modular weapons keep their own sound path (the AR-15 rifles are graph rifles and make their own).
+    static readonly string[] ModularGuns = { "HD_Gun_M249_Weapon", "HD_Gun_M1911_Weapon", "HD_Gun_M14_Weapon" };
 
     static ProceduralGunfireExtension Gunfire(string gun) => Def<ThingDef>(gun).GetModExtension<ProceduralGunfireExtension>();
 

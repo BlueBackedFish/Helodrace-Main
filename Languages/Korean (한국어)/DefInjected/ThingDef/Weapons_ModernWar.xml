@@ -23,4 +23,6 @@
   <HD_Switchblade600_Proj.label>Switchblade 600 체공형 탄약</HD_Switchblade600_Proj.label>
   <HD_Gun_Switchblade600Launcher_TurretGun.label>스위치블레이드 600 발사대</HD_Gun_Switchblade600Launcher_TurretGun.label>
   <HD_Gun_Switchblade600Launcher_TurretGun.description>Switchblade 600 체공탄을 발사하는 휴대식 발사관입니다. 발사된 탄은 먼 거리의 표적을 상부에서 공격합니다.</HD_Gun_Switchblade600Launcher_TurretGun.description>
+  <HD_Gun_MK18_Weapon.label>MK18</HD_Gun_MK18_Weapon.label>
+  <HD_Gun_MK18_Weapon.description>자유 부동식 레일, 확대경을 겸한 홀로그램 조준경, 수직 손잡이, 소음기를 갖춘 단총신 5.56mm 근접전 카빈입니다.</HD_Gun_MK18_Weapon.description>
 </LanguageData>

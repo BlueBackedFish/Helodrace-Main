@@ -40,47 +40,38 @@
     </subSounds>
   </SoundDef>
 
-  <!-- Experimental graph-modded AR-15 rifles. They are separate from the tree-modded
-       development rifles and are spawned from the debug item list. Parts are not items yet. -->
-  <ThingDef Name="HDG_AR15GraphBase" ParentName="BaseGun" Abstract="True">
-    <techLevel>Industrial</techLevel>
-    <tradeability>None</tradeability>
-    <smeltable>false</smeltable>
-    <soundInteract>Interact_Rifle</soundInteract>
+  <!-- Graph-modded AR-15 rifles. They take over from the tree-modded M4A1 and M16 rifles: the same names, the same
+       recipes and research, and a rifle is assembled from the parts of its frame. -->
+  <ThingDef Name="HDG_AR15GraphBase" ParentName="HD_M16FamilyBase" Abstract="True">
     <graphicData>
       <!-- The texPath image is the item icon; on the map the rifle is drawn from its parts. -->
       <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>
-    <weaponClasses>
-      <li>RangedHeavy</li>
-    </weaponClasses>
-    <statBases>
-      <Mass>3.4</Mass>
-      <MarketValue>1200</MarketValue>
-      <MaxHitPoints>100</MaxHitPoints>
-      <AccuracyTouch>0.62</AccuracyTouch>
-      <AccuracyShort>0.78</AccuracyShort>
-      <AccuracyMedium>0.72</AccuracyMedium>
-      <AccuracyLong>0.60</AccuracyLong>
-      <RangedWeapon_Cooldown>1.5</RangedWeapon_Cooldown>
-    </statBases>
+    <recipeMaker>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    </recipeMaker>
     <comps>
       <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
     </comps>
   </ThingDef>
 
   <ThingDef ParentName="HDG_AR15GraphBase">
-    <defName>HDG_Gun_M4A1_GraphWeapon</defName>
-    <label>M4A1 (experimental modding)</label>
-    <description>A compact 5.56mm automatic carbine with a telescoping stock and a flat-top upper receiver. Every part of it, from the bolt carrier to the handguard, can be taken off and changed.</description>
+    <defName>HD_Gun_M4A1_Weapon</defName>
+    <label>M4A1</label>
+    <description>A compact 5.56mm automatic carbine with a telescoping stock. It handles well in confined spaces but gives up some long-range performance to a full-length rifle.</description>
     <graphicData>
       <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Assembled</texPath>
     </graphicData>
     <statBases>
-      <Mass>3.0</Mass>
+      <Mass>3</Mass>
+      <MarketValue>1200</MarketValue>
     </statBases>
-    <verbs>
+    <recipeMaker>
+      <researchPrerequisite>HelodHighAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
       <li>
         <verbClass>Verb_Shoot</verbClass>
         <hasStandardCommand>true</hasStandardCommand>
@@ -91,25 +82,12 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
-      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
-      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
-    </verbs>
-  </ThingDef>
-
-  <ThingDef ParentName="HDG_AR15GraphBase">
-    <defName>HDG_Gun_M16A1_GraphWeapon</defName>
-    <label>M16A1 (experimental modding)</label>
-    <description>An early 5.56mm automatic rifle with a thin barrel, triangular handguards and a three-prong flash hider. Every part of it can be taken off and changed.</description>
-    <graphicData>
-      <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Assembled</texPath>
-    </graphicData>
-    <verbs>
       <li>
         <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>true</hasStandardCommand>
+        <hasStandardCommand>false</hasStandardCommand>
         <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
-        <warmupTime>1.0</warmupTime>
-        <range>30.9</range>
+        <warmupTime>0.25</warmupTime>
+        <range>19.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -120,19 +98,78 @@
   </ThingDef>
 
   <ThingDef ParentName="HDG_AR15GraphBase">
-    <defName>HDG_Gun_M16A2_GraphWeapon</defName>
-    <label>M16A2 (experimental modding)</label>
-    <description>A 5.56mm rifle with a heavier barrel, round handguards and a three-round burst limiter. Every part of it can be taken off and changed.</description>
+    <defName>HD_Gun_M16A1_Weapon</defName>
+    <label>M16A1</label>
+    <description>An early lightweight 5.56 mm service rifle with full-automatic fire.</description>
     <graphicData>
-      <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_Assembled</texPath>
+      <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Assembled</texPath>
     </graphicData>
-    <verbs>
+    <weaponTags Inherit="False"><li>HD_ColdWarWeapon</li><li>IndustrialGunAdvanced</li></weaponTags>
+    <statBases>
+      <MarketValue>1025</MarketValue>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>HelodLowAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>2</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
       <li>
         <verbClass>Verb_Shoot</verbClass>
         <hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
-        <warmupTime>1.0</warmupTime>
+        <warmupTime>0.9</warmupTime>
+        <range>29.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.3</warmupTime>
+        <range>21.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
+    </verbs>
+  </ThingDef>
+
+  <ThingDef ParentName="HDG_AR15GraphBase">
+    <defName>HD_Gun_M16A2_Weapon</defName>
+    <label>M16A2</label>
+    <description>A refined 5.56 mm service rifle with improved sights, heavier furniture, and a controlled three-round burst.</description>
+    <graphicData>
+      <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_Assembled</texPath>
+    </graphicData>
+    <weaponTags Inherit="False"><li>HD_ColdWarWeapon</li><li>IndustrialGunAdvanced</li></weaponTags>
+    <statBases>
+      <MarketValue>1125</MarketValue>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>HelodMidAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>2</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>1</warmupTime>
         <range>30.9</range>
+        <burstShotCount>3</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.3</warmupTime>
+        <range>22.9</range>
         <burstShotCount>3</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -143,19 +180,37 @@
   </ThingDef>
 
   <ThingDef ParentName="HDG_AR15GraphBase">
-    <defName>HDG_Gun_M16A3_GraphWeapon</defName>
-    <label>M16A3 (experimental modding)</label>
-    <description>The A2 pattern rifle fitted with a fully automatic fire-control group instead of the burst limiter. Every part of it can be taken off and changed.</description>
+    <defName>HD_Gun_M16A3_Weapon</defName>
+    <label>M16A3</label>
+    <description>A full-automatic derivative of the M16A2 intended for sustained close-to-medium-range fire.</description>
     <graphicData>
       <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_Assembled</texPath>
     </graphicData>
-    <verbs>
+    <weaponTags Inherit="False"><li>HD_ColdWarWeapon</li><li>IndustrialGunAdvanced</li></weaponTags>
+    <statBases>
+      <MarketValue>1180</MarketValue>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>HelodMidAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>2</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
       <li>
         <verbClass>Verb_Shoot</verbClass>
         <hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
-        <warmupTime>1.0</warmupTime>
+        <warmupTime>0.9</warmupTime>
         <range>30.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.3</warmupTime>
+        <range>22.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -166,22 +221,77 @@
   </ThingDef>
 
   <ThingDef ParentName="HDG_AR15GraphBase">
-    <defName>HDG_Gun_MK18_GraphWeapon</defName>
-    <label>MK18 (experimental modding)</label>
-    <description>A short-barrelled 5.56mm close-quarters carbine with a free-floating rail, a holographic sight with a magnifier, a vertical grip and a suppressor. Every part of it can be taken off and changed.</description>
+    <defName>HD_Gun_M16A4_Weapon</defName>
+    <label>M16A4</label>
+    <description>A modern service rifle chambered for a small-caliber, high-velocity cartridge and firing a controlled three-round burst. Light and responsive, it is quick to bring onto targets on the move.</description>
+    <graphicData>
+      <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Assembled</texPath>
+    </graphicData>
+    <statBases>
+      <MarketValue>1250</MarketValue>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>HelodHighAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>1</warmupTime>
+        <range>30.9</range>
+        <burstShotCount>3</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.3</warmupTime>
+        <range>22.9</range>
+        <burstShotCount>3</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
+      <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
+    </verbs>
+  </ThingDef>
+
+  <ThingDef ParentName="HDG_AR15GraphBase">
+    <defName>HD_Gun_MK18_Weapon</defName>
+    <label>MK18</label>
+    <description>A short-barrelled 5.56mm close-quarters carbine with a free-floating rail, a holographic sight with a magnifier, a vertical grip and a suppressor.</description>
     <graphicData>
       <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_Assembled</texPath>
     </graphicData>
     <statBases>
       <Mass>3.5</Mass>
+      <MarketValue>1300</MarketValue>
     </statBases>
-    <verbs>
+    <recipeMaker>
+      <researchPrerequisite>HelodHighAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
       <li>
         <verbClass>Verb_Shoot</verbClass>
         <hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
         <warmupTime>0.7</warmupTime>
         <range>25.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.25</warmupTime>
+        <range>18.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -283,7 +393,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M4A1</defName>
     <label>M4A1</label>
-    <weapon>HDG_Gun_M4A1_GraphWeapon</weapon>
+    <weapon>HD_Gun_M4A1_Weapon</weapon>
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
@@ -313,7 +423,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M16A1</defName>
     <label>M16A1</label>
-    <weapon>HDG_Gun_M16A1_GraphWeapon</weapon>
+    <weapon>HD_Gun_M16A1_Weapon</weapon>
     <family>AR15</family>
     <roundsPerMinute>750</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
@@ -341,7 +451,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M16A2</defName>
     <label>M16A2</label>
-    <weapon>HDG_Gun_M16A2_GraphWeapon</weapon>
+    <weapon>HD_Gun_M16A2_Weapon</weapon>
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
@@ -370,7 +480,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_M16A3</defName>
     <label>M16A3</label>
-    <weapon>HDG_Gun_M16A3_GraphWeapon</weapon>
+    <weapon>HD_Gun_M16A3_Weapon</weapon>
     <family>AR15</family>
     <roundsPerMinute>800</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
@@ -396,9 +506,38 @@
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
+    <defName>HDG_Frame_AR15_M16A4</defName>
+    <label>M16A4</label>
+    <weapon>HD_Gun_M16A4_Weapon</weapon>
+    <family>AR15</family>
+    <roundsPerMinute>800</roundsPerMinute>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>
+    <cartridge><boreMm>5.56</boreMm><energy>1</energy><velocityMs>948</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
+    <defaultParts>
+      <li>HDG_AR15_Lower_M16A2</li>
+      <li>HDG_AR15_Trigger_Burst</li>
+      <li>HDG_AR15_Grip_A2</li>
+      <li>HDG_AR15_Buffer_Rifle</li>
+      <li>HDG_AR15_ActionBuffer_Rifle</li>
+      <li>HDG_AR15_Stock_A2</li>
+      <li>HDG_AR15_Upper_M16A4</li>
+      <li>HDG_AR15_CarryHandle</li>
+      <li>HDG_AR15_Carrier_M16A2</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M16A4</li>
+      <li>HDG_AR15_Barrel_20A2</li>
+      <li>HDG_AR15_GasBlock_SLRSentry</li>
+      <li>HDG_AR15_GasTube_Rifle</li>
+      <li>HDG_AR15_Handguard_M5RAS</li>
+      <li>HDG_AR15_HandguardLower_M5RAS</li>
+      <li>HDG_AR15_Muzzle_A2</li>
+      <li>HDG_AR15_Magazine_30</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
     <defName>HDG_Frame_AR15_MK18</defName>
     <label>MK18</label>
-    <weapon>HDG_Gun_MK18_GraphWeapon</weapon>
+    <weapon>HD_Gun_MK18_Weapon</weapon>
     <family>AR15</family>
     <roundsPerMinute>900</roundsPerMinute>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</casingTexPath>

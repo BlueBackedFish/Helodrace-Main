@@ -12,7 +12,7 @@ internal static partial class Program
 {
     private static void StockSnapshot()
     {
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"))
+        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
         {
             string weapon=preset.Element("weaponDef").Value;
             var def=Resolve(definitions[weapon]);
@@ -118,7 +118,7 @@ internal static partial class Program
         var copy=raw.Clone(); copy.mechanicalPrecision=99;
         Near(60,raw.mechanicalPrecision,"Undo snapshots are independent stat objects");
         int states=0;
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"))
+        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
         {
             var assembly=BuildAssembly(preset.Element("weaponDef").Value,preset);
             var original=Convert(assembly);
@@ -144,7 +144,7 @@ internal static partial class Program
                 states++;
             }
         }
-        Check(states>=6,"Real authored presets exercise adjustable stocks across platforms");
+        Check(states>=4,"Real authored presets exercise adjustable stocks across platforms (the AR-15 rifles are graph rifles now)");
         // Frozen from the same source/Defs on actual 1.6 references before native
         // conversion, then compared byte-for-byte with the 1.7 result. Authoring
         // calibration targets in Program are separate from migration regression.
