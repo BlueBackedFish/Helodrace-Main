@@ -1,8 +1,9 @@
 """40x46mm 저속 유탄 텍스처 SVG 생성기 (기존 5종: M381 HE, M433 HEDP, M576 MP, M651 CS, 스펀지).
 
 치수(mm)는 C.I.P. TAB X 40x46(미국) 도면(tabxcal-en-page17)을 쓴다: 림 Ø43.61 두께 1.93, 헤드 Ø41.15,
-통 Ø40.51, 전체 길이 최대 110, 탄두 상단 돔 R19.81. 탄종별 전체 길이·탄두 윤곽은 공개 자료(M381 98.8mm, M576 67.2mm,
-M651 116.1mm)와 기존 텍스처 비례를 따르고, 채색은 새로 정했다(구리·황동 계열이 아닌 알루미늄 금색 탄피 + 탄종별 도색).
+통 Ø40.51. 탄종별 형상은 실물 사진·TM 43-0001-28 도면을 따른다: M381 접선 오자이브(전체 98.8mm), M433 검은 띠+은색 링+
+둥근 돔, M576 검은 플라스틱 캡+가는 원통(67.2mm), M651 회색 캡+빨간 띠(116.1mm). 회전 밴드 홈 두 줄이 탄피/탄두 이음선에 있다.
+채색: 공격용(M381·M433·M576) 탄피·몸통은 MCT 도색, 비살상용(M651·스펀지)은 무도색 알루미늄·회색.
 캔버스 256px, 2.0 px/mm. 셀 채색 방식은 Ammo556과 같다(축 기준 줄인 윤곽 3단, 외곽선·그라데이션·반투명 없음).
 
     python ArtSource/Ammo40/make_ammo40.py
@@ -17,60 +18,54 @@ CX, BASE = 127.5, 244.0
 # ---- C.I.P. 치수 (mm) ----
 G_D, D_D, H_D, RIM_T = 43.61, 41.15, 40.51, 1.93
 RT = H_D / 2
-JOINT = 46.0          # 탄피 입구(40x46의 46): 탄피와 탄두가 만나는 이음선
-CASE_COL = "c8a24c"   # 양극산화 알루미늄 금색
-JOINT_COL = "7a6428"
+MCT = "b49a6a"       # 공격용 도색
+ALU = "c3c7cc"       # 무도색 알루미늄
+GRAY = "9aa0a6"
+YEL, BLACK, GOLD = "e0b62a", "2a2d33", "b7993a"
 
-def base_pts():
-    return [(0, G_D/2-0.4), (0.4, G_D/2), (RIM_T, G_D/2), (RIM_T, D_D/2), (8.0, D_D/2), (12.0, RT), (JOINT, RT)]
+def base_pts(joint):
+    """플랜지·헤드 테이퍼·통 + 이음선의 회전 밴드 홈 두 줄(joint에서 joint+3.6)."""
+    pts = [(0, G_D/2-0.4), (0.4, G_D/2), (RIM_T, G_D/2), (RIM_T, D_D/2), (8.0, D_D/2), (12.0, RT), (joint, RT)]
+    for k in range(2):
+        a = joint + 1.8*k
+        pts += [(a, RT+0.5), (a+1.0, RT+0.5), (a+1.0, RT), (a+1.8, RT)]
+    return pts, joint + 3.6
 
 def dome(a0, top, r0, r_top, n=40, p=2.0):
-    """a0에서 반경 r0, top에서 반경 r_top(평평한 끝면 반경)로 닫히는 둥근 돔."""
+    return [(a0 + (top-a0)*i/n, r_top + (r0-r_top)*(1-(i/n)**p)**(1/p)) for i in range(1, n+1)]
+
+def round_edge(a_edge, top, r, rr, n=10):
     pts = []
     for i in range(1, n+1):
-        t = i/n
-        pts.append((a0 + (top-a0)*t, r_top + (r0-r_top)*(1-t**p)**(1/p)))
-    return pts
-
-def rounded_top(a_edge, top, r, rr=3.0, n=10):
-    pts = [(a_edge, r)]
-    for i in range(1, n+1):
         t = math.radians(90*i/n)
-        pts.append((top-rr + rr*math.sin(t), r-rr + rr*math.cos(t)))
+        pts.append((a_edge + rr*math.sin(t), r - rr + rr*math.cos(t)))
     return pts
 
-OD, YEL, STEEL = "6a7a3c", "e0b62a", "9aa0a8"
-# parts: (끝 a, 색) 목록은 아래에서 위로. 윤곽은 outline(), 색 구간은 segs.
 def t_m381():
-    top = 98.8
-    pts = base_pts() + dome(top-19.81, top, RT, 0.4, p=2.0)
-    return top, pts, [(top-19.81-8, OD), (top-19.81-3.5, YEL), (top-19.81, OD), (top-5.0, OD), (top, STEEL)]
+    top, j = 98.8, 50.0
+    pts, a = base_pts(j)
+    pts += dome(top-32.8, top, RT, 3.0, p=1.7)       # TM 43-0001-28: 둥근 끝의 접선 오자이브
+    return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(62.0, MCT), (66.0, YEL), (top, MCT)])
 def t_m433():
-    top = 99.0
-    pts = base_pts() + dome(top-13.5, top-3.0, RT, 8.0, p=2.0)
-    pts += [(top-3.0, 8.0), (top-3.0, 8.0), (top, 8.0), (top, 0.4)]
-    return top, pts, [(top-13.5-8, OD), (top-13.5-3.5, YEL), (top-3.0, OD), (top, STEEL)]
+    top, j = 99.0, 44.0
+    pts, a = base_pts(j)
+    pts += dome(top-25.8, top, RT, 0.6, p=2.0)       # 사진: 거의 반구형 돔
+    return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(69.0, BLACK), (73.5, ALU), (top, GOLD)])
 def t_m576():
-    top = 67.2
-    pts = base_pts() + [(60.0, RT), (60.0, RT-1.2), (top-2.0, RT-1.2)]
-    for i in range(1, 9):
-        t = math.radians(90*i/8)
-        pts.append((top-2.0 + 2.0*math.sin(t), RT-1.2-2.0 + 2.0*math.cos(t)))
-    pts.append((top, 0.4))
-    return top, pts, [(60.0, "30343a"), (top, STEEL)]
+    top, j = 67.2, 42.0
+    pts, a = base_pts(j)
+    pts += [(55.0-5.0, RT)] + round_edge(50.0, 55.0, RT, 5.0)[:] + [(55.0, 11.2), (top, 11.2), (top, 0.4)]
+    return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(55.0, BLACK), (top, "3a3d44")])
 def t_m651():
-    top = 116.1
-    pts = base_pts() + [(104.0, RT), (104.0, RT-0.9), (top-3.0, RT-0.9)]
-    for i in range(1, 9):
-        t = math.radians(90*i/8)
-        pts.append((top-3.0 + 3.0*math.sin(t), RT-0.9-3.0 + 3.0*math.cos(t)))
-    pts.append((top, 0.4))
-    return top, pts, [(70.0, "a9afb6"), (77.0, "b8321f"), (104.0, "a9afb6"), (top, "2e3238")]
+    top, j = 116.1, 47.0
+    pts, a = base_pts(j)
+    pts += [(top-9.0, RT)] + round_edge(top-9.0, top, RT, 9.0) + [(top, 0.4)]
+    return dict(top=top, joint=j, prof=pts, case=ALU, segs=[(65.0, "d5421c"), (top, "c3c6c8")])
 def t_sponge():
-    top = 98.0
-    pts = base_pts() + [(70.0, RT), (70.0, RT-0.9)] + dome(70.0, top, RT-0.9, 6.0, p=2.0)
-    pts.append((top, 0.4))
-    return top, pts, [(70.0, "2a2d33"), (top, "f0a020")]
+    top, j = 98.0, 46.0
+    pts, a = base_pts(j)
+    pts += [(top-7.0, RT)] + round_edge(top-7.0, top, RT, 7.0) + [(top, 0.4)]
+    return dict(top=top, joint=j, prof=pts, case=ALU, segs=[(70.0, GRAY), (top, "f0a020")])
 
 TYPES = {"M381HE": t_m381, "M433DP": t_m433, "M576MP": t_m576, "M651CS": t_m651, "Sponge": t_sponge}
 
@@ -122,21 +117,18 @@ def cut_below(pts, a_cut):
     return out
 
 
+
 def round_group(name, fn):
     defs, body = [], []
-    top, prof, segs = fn()
-    # 탄피: 플랜지(곡면) · 헤드 테이퍼(경사면) · 통(곡면) · 이음선 홈
+    t = fn(); j, prof = t["joint"], t["prof"]
     cparts = [("fl", [(0, G_D/2-0.4), (0.4, G_D/2), (RIM_T, G_D/2), (RIM_T, D_D/2)], CURVED),
               ("tp", [(RIM_T, D_D/2), (8.0, D_D/2), (12.0, RT)], SLOPE),
-              ("tb", [(12.0, RT), (JOINT-1.2, RT)], CURVED),
-              ("jt", [(JOINT-1.2, RT), (JOINT+0.6, RT)], GROOVE)]
+              ("tb", [(12.0, RT), (j, RT)], CURVED)]
     for pid, pp, bd in cparts:
-        col = JOINT_COL if pid == "jt" else CASE_COL
-        region(f"{name}_{pid}", pp, col, defs, body, bd)
-    # 탄두 색 구간(이음선 위): 다음 구간이 위에 덮이도록 조금 겹쳐 그려 이음새를 없앤다.
-    lo = JOINT + 0.6
-    for i, (hi, col) in enumerate(segs):
-        seg = cut_below(cut(prof, lo), hi + (0.3 if i < len(segs)-1 else 0))
+        region(f"{name}_{pid}", pp, t["case"], defs, body, bd)
+    lo = j
+    for i, (hi, col) in enumerate(t["segs"]):
+        seg = cut_below(cut(prof, lo), hi + (0.3 if i < len(t["segs"])-1 else 0))
         region(f"{name}_s{i}", seg, col, defs, body)
         lo = hi
     return defs, body
