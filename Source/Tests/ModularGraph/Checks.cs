@@ -8,6 +8,7 @@ using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 using Verse.Sound;
 
 namespace Helodrace.Tests.ModularGraph;
@@ -1047,6 +1048,35 @@ public sealed partial class Checks : GameComponent
         Check(!launcherDialog.LauncherLoaded && launcherDialog.LauncherBarrelShift < 0.001f, "Unloading lets the grenade out and locks the empty barrel");
         Check(launcherDialog.CycleLauncherAmmo() && a4Comp.Launcher.SelectedAmmoDef != grenadeBefore, "An empty launcher takes the next grenade");
         launcherDialog.Close();
+
+        // Reload through the actual pawn job: the chamber stays empty while the M203 opens and accepts a round.
+        chamber = a4Comp.Launcher;
+        ThingDef reloadAmmo = chamber.SelectedAmmoDef;
+        var reloaderRequest = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer,
+            canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
+            fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+        Pawn reloader = PawnGenerator.GeneratePawn(reloaderRequest);
+        reloader.equipment.DestroyAllEquipment();
+        reloader.equipment.AddEquipment((ThingWithComps)a4rifle);
+        Check(reloader.inventory.innerContainer.TryAdd(ThingMaker.MakeThing(reloadAmmo)),
+            "A grenade can be carried for the in-game reload job");
+        GenSpawn.Spawn(reloader, spot + new IntVec3(2, 0, 0), map, Rot4.East);
+        reloader.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Def<JobDef>("HD_ReloadModularUnderbarrel"), a4rifle), JobTag.Misc);
+        for (int i = 0; i < 5 && !chamber.Reloading; i++) Find.TickManager.DoSingleTick();
+        Check(chamber.Reloading && !chamber.Loaded, "The pawn's reload job starts the M203 animation without consuming its round");
+        for (int i = 0; i < chamber.Props.reloadTicks / 2; i++) Find.TickManager.DoSingleTick();
+        Check(chamber.ReloadProgress > 0.4f && chamber.ReloadProgress < 0.6f
+              && !chamber.Loaded && InventoryAmmoUtility.Count(reloader, reloadAmmo) == 1,
+            $"At half the reload job the barrel is moving and the carried grenade remains in inventory ({chamber.ReloadProgress:0.00})");
+        Find.CameraDriver.SetRootPosAndSize(reloader.Position.ToVector3Shifted(), 3.5f);
+        Find.Selector.ClearSelection();
+        yield return 2;
+        Shot("map-launcher-mid-reload.png");
+        for (int i = 0; i < chamber.Props.reloadTicks / 2 + 10; i++) Find.TickManager.DoSingleTick();
+        Check(chamber.Loaded && !chamber.Reloading && chamber.SelectedAmmoDef == reloadAmmo
+              && InventoryAmmoUtility.Count(reloader, reloadAmmo) == 0,
+            "The completed pawn job consumes one carried grenade and loads the M203 chamber");
+        reloader.Destroy();
 
         // The swapped part list, gas setting and ammunition survive save/load.
         shownComp.GasSetting = 1.2f;

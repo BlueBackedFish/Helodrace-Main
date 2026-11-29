@@ -61,6 +61,37 @@ namespace Helodrace.ModernWar.ModularGraph
         private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose)
         {
             placed.Clear();
+            CompModularUnderbarrelLauncher launcher = comp.Launcher;
+            GraphPartNode launcherNode = null;
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                if (node.def.launcher != null && node.def.launcherTravel > 0f)
+                {
+                    launcherNode = node;
+                    break;
+                }
+
+            float barrelTravel = 0f;
+            float roundTravel = 0f;
+            bool roundVisible = false;
+            ThingDef roundAmmo = null;
+            if (launcher != null && launcherNode != null)
+            {
+                if (launcher.Reloading)
+                {
+                    float progress = launcher.ReloadProgress;
+                    barrelTravel = LauncherBarrelTravel(progress);
+                    roundTravel = LauncherRoundTravel(progress);
+                    roundVisible = progress >= 0.28f;
+                    roundAmmo = launcher.ReloadAmmoDef;
+                }
+                else if (launcher.Loaded)
+                {
+                    roundTravel = 1f;
+                    roundVisible = true;
+                    roundAmmo = launcher.SelectedAmmoDef;
+                }
+            }
+
             foreach (GraphPartNode node in comp.Assembly.Supported)
                 foreach (GraphPartLayer layer in node.def.layers)
                 {
@@ -83,13 +114,57 @@ namespace Helodrace.ModernWar.ModularGraph
                             size.X -= squeeze;
                             center.X -= squeeze * 0.5f;
                             break;
+                        case GraphPartMotion.LauncherBarrel:
+                            if (node == launcherNode) center.X += barrelTravel * node.def.launcherTravel;
+                            break;
                     }
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle });
                 }
+
+            if (roundAmmo != null && roundVisible && launcherNode.def.launcherRound != null)
+            {
+                GraphLauncherRound round = null;
+                foreach (GraphLauncherRound option in launcherNode.def.launcherRounds)
+                    if (option.ammo == roundAmmo) { round = option; break; }
+                round ??= launcherNode.def.launcherRounds.Count > 0 ? launcherNode.def.launcherRounds[0] : null;
+                if (round != null)
+                {
+                    Vector2 size = round.size.Value;
+                    placed.Add(new Placed
+                    {
+                        layer = new GraphPartLayer
+                        {
+                            texPath = round.texPath,
+                            offset = launcherNode.def.launcherRound,
+                            size = round.size,
+                            layer = launcherNode.def.launcherRoundLayer,
+                        },
+                        center = launcherNode.def.launcherRound.Value + size * 0.5f + launcherNode.shift
+                            + new Vector2(roundTravel * launcherNode.def.launcherTravel, 0f),
+                        size = size,
+                    });
+                }
+            }
             placed.Sort((a, b) => a.layer.layer.CompareTo(b.layer.layer));
             return placed;
+        }
+
+        private static float LauncherBarrelTravel(float progress)
+        {
+            if (progress < 0.25f) return Ease(progress / 0.25f);
+            if (progress < 0.72f) return 1f;
+            return 1f - Ease((progress - 0.72f) / 0.28f);
+        }
+
+        private static float LauncherRoundTravel(float progress)
+            => progress < 0.25f ? 0f : Ease((progress - 0.25f) / 0.31f);
+
+        private static float Ease(float value)
+        {
+            float t = Math.Clamp(value, 0f, 1f);
+            return t * t * (3f - 2f * t);
         }
 
         /// <summary>Rotates a canvas point (y down) clockwise as seen on screen.</summary>
