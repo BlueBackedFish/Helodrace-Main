@@ -38,6 +38,26 @@
   </ThingDef>
 
   <ThingDef ParentName="HD_M79AmmoBase">
+    <defName>HD_40mmM441HE_Round</defName>
+    <label>M441 40×46mm HE grenade</label>
+    <description>A ground-burst 40×46mm high-explosive grenade with a fragmentation casing.</description>
+    <projectileWhenLoaded>HD_40mmM441HE_Proj</projectileWhenLoaded>
+    <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_40MMLowM441</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
+    <statBases><MarketValue>32</MarketValue></statBases>
+    <costList><Steel>2</Steel><Chemfuel>4</Chemfuel></costList>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_M79AmmoBase">
+    <defName>HD_40mmXM1060_Round</defName>
+    <label>XM1060 40×46mm thermobaric grenade</label>
+    <description>A 40×46mm thermobaric grenade that produces intense heat and blast pressure on detonation.</description>
+    <projectileWhenLoaded>HD_40mmXM1060_Proj</projectileWhenLoaded>
+    <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_40MMLowXM1060</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
+    <statBases><MarketValue>48</MarketValue></statBases>
+    <costList><Steel>3</Steel><Chemfuel>6</Chemfuel></costList>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_M79AmmoBase">
     <defName>HD_40mmM433HEDP_Round</defName>
     <label>M433 40×46mm HEDP grenade</label>
     <description>A dual-purpose 40×46mm grenade with a shaped-charge liner. Its smaller blast retains much better armor penetration than a standard fragmentation grenade.</description>
@@ -85,6 +105,22 @@
     <thingClass>Projectile_Explosive</thingClass>
     <graphicData><texPath>Weapons/ColdWar/Projectiles/40mmLow/HD_40MMLowM381HE_proj</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.84,0.84)</drawSize></graphicData>
     <projectile><damageDef>Bomb</damageDef><damageAmountBase>42</damageAmountBase><armorPenetrationBase>0.24</armorPenetrationBase><stoppingPower>2.2</stoppingPower><speed>32</speed><explosionRadius>2.2</explosionRadius><soundExplode>Explosion_Bomb</soundExplode></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_40mmM441HE_Proj</defName>
+    <label>M441 HE grenade</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData><texPath>Weapons/ColdWar/Projectiles/40mmLow/HD_40MMLowM441_proj</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.84,0.84)</drawSize></graphicData>
+    <projectile><damageDef>Bomb</damageDef><damageAmountBase>42</damageAmountBase><armorPenetrationBase>0.24</armorPenetrationBase><stoppingPower>2.2</stoppingPower><speed>32</speed><explosionRadius>2.2</explosionRadius><soundExplode>Explosion_Bomb</soundExplode></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_40mmXM1060_Proj</defName>
+    <label>XM1060 thermobaric grenade</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData><texPath>Weapons/ColdWar/Projectiles/40mmLow/HD_40MMLowXM1060_proj</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.84,0.84)</drawSize></graphicData>
+    <projectile><damageDef>HD_AntipersonnelBlast</damageDef><damageAmountBase>48</damageAmountBase><armorPenetrationBase>0.18</armorPenetrationBase><stoppingPower>2.6</stoppingPower><speed>32</speed><explosionRadius>2.4</explosionRadius><soundExplode>Explosion_Bomb</soundExplode></projectile>
   </ThingDef>
 
   <ThingDef ParentName="BaseBullet">
@@ -256,7 +292,7 @@
     <comps>
       <li Class="Helodrace.CompProperties_M79Launcher">
         <allowedAmmoDefs>
-          <li>HD_40mmM381HE_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
+          <li>HD_40mmM381HE_Round</li><li>HD_40mmM441HE_Round</li><li>HD_40mmXM1060_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
         </allowedAmmoDefs>
         <reloadTicks>90</reloadTicks><casingDelayTicks>42</casingDelayTicks><casingMoteDef>HD_M79CartridgeMote</casingMoteDef>
         <buckshotAccuracyTouch>0.85</buckshotAccuracyTouch>

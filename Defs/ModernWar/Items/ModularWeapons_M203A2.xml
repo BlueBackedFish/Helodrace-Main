@@ -21,7 +21,7 @@
     </li>
     <li Class="Helodrace.ModernWar.CompProperties_ModularUnderbarrelLauncher">
       <allowedAmmoDefs>
-        <li>HD_40mmM381HE_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
+        <li>HD_40mmM381HE_Round</li><li>HD_40mmM441HE_Round</li><li>HD_40mmXM1060_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
       </allowedAmmoDefs>
       <reloadTicks>90</reloadTicks>
     </li></comps>

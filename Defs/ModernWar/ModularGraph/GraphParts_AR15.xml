@@ -1625,11 +1625,13 @@
     <launcherRoundLayer>14.32</launcherRoundLayer>
     <launcherRound>1301,286</launcherRound>
     <launcherRounds>
-      <li><ammo>HD_40mmM381HE_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M381HE</texPath><size>317,103</size></li>
-      <li><ammo>HD_40mmM433HEDP_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M433HEDP</texPath><size>232,103</size></li>
-      <li><ammo>HD_40mmM576MP_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M576MP</texPath><size>158,103</size></li>
-      <li><ammo>HD_40mmM651CS_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M651CS</texPath><size>273,103</size></li>
-      <li><ammo>HD_40mmSponge_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_Sponge</texPath><size>230,103</size></li>
+      <li><ammo>HD_40mmM381HE_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M381HE</texPath><size>233,103</size></li>
+      <li><ammo>HD_40mmM441HE_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M441</texPath><size>234,103</size></li>
+      <li><ammo>HD_40mmXM1060_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_XM1060</texPath><size>319,103</size></li>
+      <li><ammo>HD_40mmM433HEDP_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M433HEDP</texPath><size>234,103</size></li>
+      <li><ammo>HD_40mmM576MP_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M576MP</texPath><size>159,103</size></li>
+      <li><ammo>HD_40mmM651CS_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M651CS</texPath><size>274,103</size></li>
+      <li><ammo>HD_40mmSponge_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_Sponge</texPath><size>231,103</size></li>
     </launcherRounds>
     <layers>
       <li>

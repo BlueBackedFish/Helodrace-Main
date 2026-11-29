@@ -1,4 +1,4 @@
-"""40x46mm 저속 유탄 텍스처 SVG 생성기 (기존 5종: M381 HE, M433 HEDP, M576 MP, M651 CS, 스펀지).
+"""40x46mm 저속 유탄 텍스처 SVG 생성기 (M381 HE, M433 HEDP, M576 MP, M651 CS, 스펀지, M441 HE, XM1060 열압력탄).
 
 치수(mm)는 C.I.P. TAB X 40x46(미국) 도면(tabxcal-en-page17)을 쓴다: 림 Ø43.61 두께 1.93, 헤드 Ø41.15,
 통 Ø40.51. 탄종별 형상은 실물 사진·TM 43-0001-28 도면을 따른다: M381 접선 오자이브(전체 98.8mm), M433 검은 띠+은색 링+
@@ -79,6 +79,7 @@ def t_m441():
     return dict(top=top, joint=j, prof=pts, case=MCT, segs=[(53.6, ALU), (73.0, "2f8f7c"), (75.0, ALU), (top, "cdb676")])
 
 TYPES = {"M381HE": t_m381, "M433DP": t_m433, "M576MP": t_m576, "M651CS": t_m651, "Sponge": t_sponge, "XM1060": t_xm1060, "M441": t_m441}
+LAUNCHER_NAMES = {"M433DP": "M433HEDP"}
 
 def px(a, r): return (CX + r*S, BASE - a*S)
 def poly(pts, k=1.0):
@@ -152,14 +153,41 @@ def svg_single(name, fn):
     defs, body = round_group(name, fn)
     return HEAD + "".join(defs) + "</defs>" + "".join(body) + "</svg>"
 
+def launcher_svg(name, fn):
+    """AR-15 그래프 장전 애니메이션용 가로 방향 탄약 그림."""
+    t = fn()
+    scale = t.get("scale", 2.0)
+    width_mm, height_mm = t["top"], G_D
+    view_x = 256 - BASE
+    view_y = CX - G_D * scale / 2
+    view_width, view_height = width_mm * scale, height_mm * scale
+    out_width = round(width_mm / height_mm * 103)
+    global S
+    old_scale = S
+    defs, body = round_group(name, fn)
+    S = old_scale
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view_x:.2f} {view_y:.2f} {view_width:.2f} {view_height:.2f}" '
+        f'width="{out_width}" height="103"><defs>' + "".join(defs) + "</defs>"
+        '<g transform="rotate(90 128 128)">' + "".join(body) + "</g></svg>"
+    ), out_width
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    launch_out = os.path.join(OUT, "launcher")
+    os.makedirs(launch_out, exist_ok=True)
     ink = shutil.which("inkscape")
     for n, fn in TYPES.items():
         p = os.path.join(OUT, f"HD_40MMLow{n}.svg")
         open(p, "w", encoding="utf-8").write(svg_single(n, fn))
         if ink:
             subprocess.run([ink, p, "-o", p[:-4] + ".png", "-w", "256", "-h", "256"], check=True, capture_output=True)
+        side_svg, side_width = launcher_svg(n, fn)
+        launcher_name = LAUNCHER_NAMES.get(n, n)
+        side = os.path.join(launch_out, f"HDG_AR15_Grenade_{launcher_name}.svg")
+        open(side, "w", encoding="utf-8").write(side_svg)
+        if ink:
+            subprocess.run([ink, side, "-o", side[:-4] + ".png", "-w", str(side_width), "-h", "103"], check=True, capture_output=True)
     print("done", OUT)
 
 if __name__ == "__main__":

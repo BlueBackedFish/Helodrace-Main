@@ -1327,7 +1327,7 @@
    "texture": "HDG_AR15_Grenade_M433HEDP",
    "x": 1301,
    "y": 286,
-   "width": 232,
+   "width": 234,
    "height": 103
   },
   {
@@ -1337,7 +1337,7 @@
    "texture": "HDG_AR15_Grenade_M576MP",
    "x": 1301,
    "y": 286,
-   "width": 158,
+   "width": 159,
    "height": 103
   },
   {
@@ -1347,7 +1347,7 @@
    "texture": "HDG_AR15_Grenade_M651CS",
    "x": 1301,
    "y": 286,
-   "width": 273,
+   "width": 274,
    "height": 103
   },
   {
@@ -1357,7 +1357,7 @@
    "texture": "HDG_AR15_Grenade_Sponge",
    "x": 1301,
    "y": 286,
-   "width": 230,
+   "width": 231,
    "height": 103
   },
   {
@@ -1367,7 +1367,27 @@
    "texture": "HDG_AR15_Grenade_M381HE",
    "x": 1301,
    "y": 286,
-   "width": 317,
+   "width": 233,
+   "height": 103
+  },
+  {
+   "variant": "grenade",
+   "label": "M441",
+   "svgId": "ammo40_m441",
+   "texture": "HDG_AR15_Grenade_M441",
+   "x": 1301,
+   "y": 286,
+   "width": 234,
+   "height": 103
+  },
+  {
+   "variant": "grenade",
+   "label": "XM1060",
+   "svgId": "ammo40_xm1060",
+   "texture": "HDG_AR15_Grenade_XM1060",
+   "x": 1301,
+   "y": 286,
+   "width": 319,
    "height": 103
   }
  ]
