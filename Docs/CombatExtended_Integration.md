@@ -855,3 +855,10 @@ CAS 탄은 CE CIWS 요격 대상으로 두지 않는다.
   - 3단계와 같다: 리졸버 직격은 `TakeDamage` 직접 호출이라 CE 전투 기록(`BattleLogEntry_RangedImpact`)이 남지 않을 수 있다.
   - PGU 탄 관통체 등급이 `Soft` 기준탄이다. 실제 PGU-14는 열화우라늄 관통자다. 탄약 세트에 넣거나 `BulletBallisticsExtension`을 붙이면 등급을 줄 수 있다(후속).
   - 폭풍 규모(GBU-31 17.7칸·2376)는 인게임 밸런스 확인이 필요하다(위 근거 참고).
+
+## 20. 복합탄띠·개인화기 재장전과 CE (2026-12-02)
+
+Main에 포탑 복합탄띠, 개인화기 복합탄창, 실험적 개인화기 재장전을 넣었다(`Mixed_Ammunition_And_Reload.md`). CE 쪽 연결은 아직 없고, Main은 다음 여지를 남겼다.
+
+- CE가 켜져 있으면 `PersonalReload.ExternalAmmunitionOwner`가 참이다. 재장전·개인화기 복합탄창이 꺼지고 CE `CompAmmoUser`가 탄약을 소유한다(§3 "사격 모드·조준·탄약은 CE"). CE verb는 탄창 추적에서 빠진다.
+- 어댑터 할 일 후보: `PersonalMagazineExtension.capacity/reloadSeconds`로 CE `magazineSize`·`reloadTime`을 채운다. 포탑 `MixedBeltExtension.Options`·`CompMixedBelt.SequenceFor(gunDef)`를 CE 탄약 세트의 순서 장전으로 옮길지 결정한다(CE 포탑은 `Building_TurretGunCE`로 바뀌므로 `Verb_ShootMixedMagazine`이 쓰이지 않는다).

@@ -68,6 +68,23 @@ namespace Helodrace.ModernWar.ModularGraph
                 into.Add(layers[position - 1, IsFarColumn(position, rounds) ? 1 : 0]);
         }
 
+        /// <summary>
+        /// As <see cref="AddLayers(GraphWeaponPartDef, string, int, int, List{GraphPartLayer})"/>, with the image of each
+        /// stack position from <paramref name="roundTexPathAt"/> (a mixed magazine; position 1 is the next round).
+        /// </summary>
+        public static void AddLayers(GraphWeaponPartDef part, Func<int, string> roundTexPathAt, int rounds, int firstPosition, List<GraphPartLayer> into)
+        {
+            GraphMagazineStack stack = part?.magazineStack;
+            if (stack == null || stack.roundSize == null || roundTexPathAt == null || rounds <= 0) return;
+            int last = Math.Min(rounds, stack.rounds.Count);
+            for (int position = Math.Max(1, firstPosition); position <= last; position++)
+            {
+                string texPath = roundTexPathAt(position);
+                if (texPath.NullOrEmpty()) continue;
+                into.Add(Layers(part, texPath)[position - 1, IsFarColumn(position, rounds) ? 1 : 0]);
+            }
+        }
+
         private static GraphPartLayer[,] Layers(GraphWeaponPartDef part, string roundTexPath)
         {
             if (cache.TryGetValue((part, roundTexPath), out GraphPartLayer[,] layers)) return layers;

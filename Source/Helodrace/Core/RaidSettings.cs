@@ -10,6 +10,7 @@ namespace Helodrace
         // Selects the doctrine raid AI; takes precedence over tacticalAI. Restart required.
         public bool doctrineRaidAI;
         public bool bodyVariants;
+        public bool personalReload;
         public bool unifiedBallistics = true;
         public bool ballisticImpactDebug;
         public bool ballisticSpallDebug;
@@ -32,6 +33,7 @@ namespace Helodrace
             Scribe_Values.Look(ref tacticalAI, "tacticalAI", false);
             Scribe_Values.Look(ref doctrineRaidAI, "doctrineRaidAI", false);
             Scribe_Values.Look(ref bodyVariants, "bodyVariants", false);
+            Scribe_Values.Look(ref personalReload, "personalReload", false);
             Scribe_Values.Look(ref unifiedBallistics, "unifiedBallistics", true);
             Scribe_Values.Look(ref ballisticImpactDebug, "ballisticImpactDebug", false);
             Scribe_Values.Look(ref ballisticSpallDebug, "ballisticSpallDebug", false);

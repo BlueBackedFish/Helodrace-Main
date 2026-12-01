@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+using Verse.AI;
+using Helodrace.ModernWar;
+using Helodrace.ModernWar.ModularGraph;
+
+namespace Helodrace
+{
+    /// <summary>
+    /// Magazine of a fixed-configuration personal firearm: rounds held and the time to reload it.
+    /// Tree- and graph-modding rifles take the capacity from their installed magazine part instead.
+    /// Combat Extended integrations may read the same values for their own magazines.
+    /// </summary>
+    public sealed class PersonalMagazineExtension : DefModExtension
+    {
+        public int capacity;
+        public float reloadSeconds = 3f;
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (capacity < 1) yield return "personal magazine capacity must be positive";
+            if (reloadSeconds <= 0f) yield return "personal magazine reloadSeconds must be positive";
+        }
+    }
+
+    public sealed class CompProperties_PersonalMagazine : CompProperties
+    {
+        public CompProperties_PersonalMagazine() => compClass = typeof(CompPersonalMagazine);
+    }
+
+    /// <summary>
+    /// Rounds left in a personal firearm and the order of a mixed magazine. No ammunition item is used:
+    /// a reload only takes time. Reloading is the experimental setting <see cref="PersonalReload.Enabled"/>;
+    /// mixed magazines work without it. Both stand down while an integration owns ammunition (Combat Extended).
+    /// </summary>
+    public sealed class CompPersonalMagazine : ThingComp, IMixedAmmoHolder
+    {
+        private int rounds = -1;
+        private int fired;
+        private List<ThingDef> mixed;
+
+        private PersonalMagazineExtension Extension => parent.def.GetModExtension<PersonalMagazineExtension>();
+        private CompGraphModularWeapon Graph => parent.TryGetComp<CompGraphModularWeapon>();
+        private CompModularWeaponNode TreeRoot
+        {
+            get
+            {
+                CompModularWeaponNode node = parent.TryGetComp<CompModularWeaponNode>();
+                return node?.Props.isAssemblyRoot == true ? node : null;
+            }
+        }
+
+        public Pawn Holder => (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
+
+        public int Capacity
+        {
+            get
+            {
+                CompGraphModularWeapon graph = Graph;
+                if (graph != null) return graph.Performance?.Capacity ?? 0;
+                CompModularWeaponNode root = TreeRoot;
+                if (root != null) return root.MagazineCapacity;
+                return Extension?.capacity ?? 0;
+            }
+        }
+
+        public float ReloadSeconds
+        {
+            get
+            {
+                PersonalMagazineExtension extension = Extension;
+                if (extension != null) return extension.reloadSeconds;
+                int capacity = Capacity;
+                // Modular rifles: box magazines change quickly, belts need the cover opened and the belt laid.
+                return capacity >= 50 ? 7f : capacity <= 17 ? 2f : 2.5f;
+            }
+        }
+
+        public bool UsesReload => PersonalReload.Enabled && Capacity > 0;
+        public int Rounds => !UsesReload ? Capacity : rounds < 0 ? Capacity : Math.Min(rounds, Capacity);
+        public bool Empty => UsesReload && Rounds <= 0;
+        public bool Full => !UsesReload || Rounds >= Capacity;
+
+        public void NotifyShotFired()
+        {
+            fired++;
+            if (UsesReload) rounds = Math.Max(0, Rounds - 1);
+            SyncGraphMagazine();
+        }
+
+        public void Refill()
+        {
+            rounds = Capacity;
+            // A magazine is loaded from the start of its pattern.
+            fired = 0;
+            SyncGraphMagazine();
+        }
+
+        private void SyncGraphMagazine()
+        {
+            CompGraphModularWeapon graph = Graph;
+            if (graph != null) graph.MagazineRounds = UsesReload ? Rounds : (int?)null;
+        }
+
+        // ---- Mixed magazine ----
+
+        public bool MixedAvailable => !PersonalReload.ExternalAmmunitionOwner && Options.Count >= 2;
+
+        /// <summary>Round to fire next when a mixed order is set and still fits the loaded calibre, else null.</summary>
+        public ThingDef MixedProjectile
+        {
+            get
+            {
+                if (mixed.NullOrEmpty() || PersonalReload.ExternalAmmunitionOwner) return null;
+                IReadOnlyList<MixedRoundOption> options = Options;
+                for (int i = 0; i < mixed.Count; i++)
+                    if (options.Option(mixed[i]) == null) return null;
+                return MixedAmmoUtility.At(mixed, fired);
+            }
+        }
+
+        /// <summary>Round <paramref name="ahead"/> places after the next one in the mixed order (0 = next).</summary>
+        public ThingDef ProjectileAt(int ahead) => MixedAmmoUtility.At(mixed, fired + ahead);
+
+        /// <summary>Round options of the loaded calibre (graph frame list, or tree parts of the chambered calibre).</summary>
+        public IReadOnlyList<MixedRoundOption> Options
+        {
+            get
+            {
+                CompGraphModularWeapon graph = Graph;
+                if (graph?.Frame != null) return PersonalMixedOptions.ForFrame(graph.Frame);
+                CompModularWeaponNode root = TreeRoot;
+                if (root != null) return PersonalMixedOptions.ForProjectile(root.ProjectileOverride);
+                return Array.Empty<MixedRoundOption>();
+            }
+        }
+
+        public string EditorTitle => "HD_MixedAmmo_TitleWeapon".Translate(parent.LabelShortCap);
+        public MixedAmmoStyle Style
+        {
+            get
+            {
+                int capacity = Capacity;
+                return capacity >= 50 ? MixedAmmoStyle.BeltBox
+                    : capacity > 0 && capacity <= 17 ? MixedAmmoStyle.PistolMagazine
+                    : MixedAmmoStyle.BoxMagazine;
+            }
+        }
+        public int MaxSlots => Math.Max(2, Math.Min(10, Capacity > 0 ? Capacity : 10));
+        public List<ThingDef> DefaultSequence
+        {
+            get
+            {
+                ThingDef loaded = Graph?.ProjectileOverride ?? TreeRoot?.ProjectileOverride;
+                return loaded != null ? new List<ThingDef> { loaded } : new List<ThingDef>();
+            }
+        }
+        public List<ThingDef> CurrentSequence => MixedProjectile != null ? mixed : DefaultSequence;
+        public int NextIndex => fired;
+
+        public void ApplySequence(List<ThingDef> sequence)
+        {
+            bool single = sequence == null || sequence.Count == 0 || sequence.All(p => p == sequence[0]);
+            ThingDef loaded = Graph?.ProjectileOverride ?? TreeRoot?.ProjectileOverride;
+            mixed = single && (sequence == null || sequence.Count == 0 || sequence[0] == loaded) ? null : new List<ThingDef>(sequence);
+            fired = 0;
+            Pawn pawn = Holder;
+            // Loading a new order is a reload when magazines are tracked.
+            if (UsesReload && pawn != null && pawn.Spawned) PersonalReload.RequestReload(pawn, parent);
+            else if (!UsesReload) SyncGraphMagazine();
+        }
+
+        // ---- Gizmos and display ----
+
+        /// <summary>Commands shown on the pawn holding the weapon (see <see cref="Patch_Pawn_GetGizmos_PersonalMagazine"/>).</summary>
+        public IEnumerable<Gizmo> EquippedGizmos(Pawn pawn)
+        {
+            if (pawn == null || pawn.Faction != Faction.OfPlayer) yield break;
+            if (UsesReload)
+            {
+                Command_Action reload = new Command_Action
+                {
+                    defaultLabel = "HD_PersonalReload_Command".Translate(Rounds, Capacity),
+                    defaultDesc = "HD_PersonalReload_CommandDesc".Translate(ReloadSeconds.ToString("0.#")),
+                    icon = parent.def.uiIcon,
+                    action = () => PersonalReload.RequestReload(pawn, parent),
+                };
+                if (Full) reload.Disable("HD_PersonalReload_Full".Translate());
+                yield return reload;
+            }
+            if (MixedAvailable)
+                yield return MixedAmmoUtility.EditCommand(this,
+                    "HD_MixedAmmo_CommandMagazine".Translate(), "HD_MixedAmmo_CommandMagazineDesc".Translate());
+        }
+
+        public override string CompInspectStringExtra()
+        {
+            List<string> lines = new List<string>();
+            if (UsesReload) lines.Add("HD_PersonalReload_Inspect".Translate(Rounds, Capacity));
+            if (MixedProjectile != null) lines.Add("HD_MixedAmmo_Inspect".Translate(MixedAmmoUtility.Describe(Options, mixed)));
+            return lines.Count == 0 ? null : string.Join("\n", lines);
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            Scribe_Values.Look(ref rounds, "magazineRounds", -1);
+            Scribe_Values.Look(ref fired, "magazineFired");
+            Scribe_Collections.Look(ref mixed, "mixedMagazine", LookMode.Def);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                mixed?.RemoveAll(p => p == null);
+                SyncGraphMagazine();
+            }
+        }
+    }
+
+    /// <summary>Round options of personal rifles, cached per calibre.</summary>
+    public static class PersonalMixedOptions
+    {
+        private static readonly Dictionary<GraphWeaponFrameDef, List<MixedRoundOption>> byFrame =
+            new Dictionary<GraphWeaponFrameDef, List<MixedRoundOption>>();
+        private static readonly Dictionary<string, List<MixedRoundOption>> byCaliber =
+            new Dictionary<string, List<MixedRoundOption>>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<ThingDef, string> caliberOfProjectile;
+
+        public static IReadOnlyList<MixedRoundOption> ForFrame(GraphWeaponFrameDef frame)
+        {
+            if (byFrame.TryGetValue(frame, out List<MixedRoundOption> options)) return options;
+            options = new List<MixedRoundOption>();
+            foreach (GraphAmmoOption ammo in frame.ammunition)
+            {
+                MixedRoundOption option = MixedRoundOption.FromAmmunitionPart(ammo.ammo);
+                if (option != null && options.All(o => o.projectile != option.projectile)) options.Add(option);
+            }
+            byFrame[frame] = options;
+            return options;
+        }
+
+        public static IReadOnlyList<MixedRoundOption> ForProjectile(ThingDef projectile)
+        {
+            string caliber = CaliberOf(projectile);
+            if (caliber == null) return Array.Empty<MixedRoundOption>();
+            if (byCaliber.TryGetValue(caliber, out List<MixedRoundOption> options)) return options;
+            options = new List<MixedRoundOption>();
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                CompProperties_ModularWeaponNode props = def.GetCompProperties<CompProperties_ModularWeaponNode>();
+                if (props?.projectileOverride == null || !string.Equals(props.ammunitionCaliber, caliber, StringComparison.OrdinalIgnoreCase)) continue;
+                MixedRoundOption option = MixedRoundOption.FromAmmunitionPart(def);
+                if (option != null && options.All(o => o.projectile != option.projectile)) options.Add(option);
+            }
+            byCaliber[caliber] = options;
+            return options;
+        }
+
+        private static string CaliberOf(ThingDef projectile)
+        {
+            if (projectile == null) return null;
+            if (caliberOfProjectile == null)
+            {
+                caliberOfProjectile = new Dictionary<ThingDef, string>();
+                foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+                {
+                    CompProperties_ModularWeaponNode props = def.GetCompProperties<CompProperties_ModularWeaponNode>();
+                    if (props?.projectileOverride != null && !props.ammunitionCaliber.NullOrEmpty())
+                        caliberOfProjectile[props.projectileOverride] = props.ammunitionCaliber;
+                }
+            }
+            return caliberOfProjectile.TryGetValue(projectile, out string caliber) ? caliber : null;
+        }
+    }
+}

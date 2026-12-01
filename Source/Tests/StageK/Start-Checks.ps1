@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$RuntimeRoot,[switch]$Recreation,[switch]$State,[switch]$Pistols,[switch]$GeneAudit,[switch]$Xenotypes,[switch]$TextureItems,[switch]$Minerals,[switch]$Fibers,[switch]$ArmorMaterials,[switch]$HelmetShields,[switch]$EquipmentMaterials,[switch]$WorktableCatalog,[switch]$Worktables,[switch]$ArmorCraft,[switch]$TextContent,[switch]$SupportWeapons,[switch]$FixedRelocation)
+param([Parameter(Mandatory)][string]$RuntimeRoot,[switch]$Recreation,[switch]$State,[switch]$Pistols,[switch]$GeneAudit,[switch]$Xenotypes,[switch]$TextureItems,[switch]$Minerals,[switch]$Fibers,[switch]$ArmorMaterials,[switch]$HelmetShields,[switch]$EquipmentMaterials,[switch]$WorktableCatalog,[switch]$Worktables,[switch]$ArmorCraft,[switch]$TextContent,[switch]$SupportWeapons,[switch]$FixedRelocation,[switch]$MixedAmmo)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -13,6 +13,7 @@ dotnet build (Join-Path $PSScriptRoot 'StageK.csproj') ("-p:OutputPath="+(Join-P
 if($LASTEXITCODE -ne 0){throw 'Stage K life checks build failed.'}
 $arguments=@('-hdStageK='+$runtime.Evidence)
 if($Recreation){$arguments+='-hdKRecreation=true'}
+if($MixedAmmo){$arguments+='-hdKMixedAmmo=true'}
 if($State){$arguments+='-hdKState=true'}
 if($Pistols){$arguments+='-hdKPistols=true'}
 if($GeneAudit){$arguments+='-hdKGeneAudit=true'}

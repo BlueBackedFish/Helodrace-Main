@@ -1,0 +1,69 @@
+# 복합탄띠·복합탄창과 개인화기 재장전
+
+2026-12-02. 구현 기록.
+
+## 1. 포탑 복합탄띠
+
+플레이어가 포탑 탄띠의 탄 순서를 직접 정한다(예: HEI-T / HEI / HEI / HEI / API). 순서는 반복된다.
+
+| 포탑 | 화기 Def | 급탄 모양(`style`) | 탄종 |
+|---|---|---|---|
+| M2HB | `HD_Gun_M2HB_TurretGun` | `AmmoCan` 탄약통 + 금속 링크 탄띠 | M2 Ball, M8 API, M20 API-T |
+| M1917 | `HD_Gun_M1917HMG_TurretGun` | `ClothBelt` 나무 상자 + 천 탄띠 | M1 Ball, M2 Ball, M2 AP, M1 Tracer |
+| M167 VADS | `HD_Gun_M167VADS_TurretGun` | `Drum` 무링크 드럼(방사형) | M56 HEI, M242 HEI-T, M53 API |
+| CROWS II (M2HB) | `HD_Gun_CrowsII` | `RemoteBox` 탄약 상자 + 사격 통제 화면 | .50 3종 |
+| CROWS II (M240B) | `HD_Gun_CrowsII_M240B` | `RemoteBox` | 7.62x51 탄약 부품 7종 |
+| CROWS II (M249) | `HD_Gun_CrowsII_M249Weapon` | `RemoteBox` | 5.56x45 탄약 부품 6종 |
+
+- 데이터: 화기 Def의 `Helodrace.MixedBeltExtension`(`rounds`, `ammunitionParts`, `defaultSequence`, `maxSlots`, `style`). `ammunitionParts`는 트리 모딩 탄약 부품(`HD_Ammunition_*`)의 투사체·표기·낱발 텍스처·연구를 그대로 쓴다. 기본 순서에 든 탄은 연구 없이 쓸 수 있다.
+- 상태: 포탑 건물의 `CompMixedBelt`가 장착 화기별 순서(CROWS는 화기를 바꿔 단다)와 탄띠 위치를 저장한다. 위치는 버스트와 저장을 넘어 이어진다. 새 순서를 넣으면 1번 칸부터 시작한다.
+- 발사: `Verb_ShootMixedMagazine`(CROWS는 상속한 `Verb_Crows`)가 `CompMixedBelt.CurrentProjectile`을 쏜다. 컴포넌트가 없으면 기본 순서를 버스트마다 처음부터 쏜다.
+- 탄약 소모: 기존대로 포탑 연료(철/20mm 혼합탄)를 1발당 1 소모한다. 탄종별 탄약 아이템은 없다.
+- 낱발 텍스처: .50은 기존 `HD_12X99MM*_a`, 5.56·7.62는 `HD_Bullet_*`. 20mm 3종과 .30-06 4종은 이번에 `ArtSource/Ammo20`, `ArtSource/Ammo3006` 생성기로 만들었다. `texFill`은 캔버스 높이 중 탄이 차지하는 비율(.50 0.61, 20mm 0.66, .30-06 0.72, 부품 탄 0.5)로, 칸 높이에 탄을 맞추는 데 쓴다.
+- .30-06 M2 AP·M1 Tracer 투사체: `Defs/GreatWar/Items/Ammunition_3006_Variants.xml`.
+
+## 2. 편집 창
+
+`Dialog_MixedAmmunition`. 왼쪽에 탄종 목록(텍스처, 표기, 이름, 피해·관통, 연구 잠금), 오른쪽에 급탄 모양별 그림과 칸. 탄을 고르고 칸을 누르면 들어간다. 마지막 칸 뒤에 흐리게 그린 탄 2발이 반복을 보여 준다. 다음에 나갈 칸 번호는 초록색이다. 칸 수 ±, 모두 채우기, 기본 순서, 취소, 장전.
+
+| 모양 | 그림 |
+|---|---|
+| `AmmoCan` | 올리브색 탄약통에서 링크가 올라와 오른쪽으로 탄띠가 이어진다 |
+| `ClothBelt` | 나무 상자, 황동 시작 탭, 박음선이 있는 천 탄띠에 탄이 꽂힌다 |
+| `Drum` | 원형 드럼에 탄이 방사형으로 서 있고 급탄 슈트가 오른쪽 위로 나간다 |
+| `RemoteBox` | 사막색 상자, 위쪽 녹색 사격 통제 화면에 순서가 표시된다 |
+| `BoxMagazine` | 복열 탄창, 탄이 엇갈려 누워 있고 1번이 급탄구 |
+| `PistolMagazine` | 단열 탄창 |
+| `BeltBox` | 탄띠 상자 + 링크 탄띠(분대지원화기) |
+
+배치 계산은 `Waylith.Math.Rect`/`System.Numerics.Vector2`이고, `Widgets`·`GUI`·`Text`·`UI.RotateAroundPivot`·`ContentFinder<Texture2D>`·`Command.icon` 호출에서만 게임 타입으로 바꾼다(기존 UI 경계와 같다).
+
+## 3. 개인화기 복합탄창
+
+탄종이 여러 개 있는 모듈 화기에서 탄창 순서를 정한다. 장전한 구경의 탄만 고를 수 있다.
+
+- 그래프 모딩(AR15 계열): 프레임의 `ammunition` 목록. 투명 탄창 창(PMAG)에 보이는 탄도 순서대로 그린다(`GraphMagazineStackUtility.AddLayers` 위치별 텍스처 오버로드).
+- 트리 모딩(M249, M14, MP5 등): 장착한 탄약 부품과 같은 `ammunitionCaliber`의 탄약 부품.
+- 상태: `CompPersonalMagazine`(시작 시 개인화기 Def에 주입). 소집된 정착민에게 "탄창 구성" 명령이 생긴다. 탄종이 하나뿐인 화기에는 나오지 않는다.
+
+## 4. 개인화기 재장전(실험적)
+
+모드 설정 "실험적 기능 → 개인화기 재장전"으로 켠다(기본 꺼짐, 재시작 불필요).
+
+- 장탄수: 고정 화기는 `Patches/PersonalMagazines.xml`의 `PersonalMagazineExtension`(`capacity`, `reloadSeconds`), 실제 장탄수와 장전 방식에 맞춘 값. 모듈 화기는 장착한 탄창 부품(그래프 `capacity`, 트리 `magazineCapacity`).
+- 탄약 아이템은 쓰지 않는다. 재장전은 시간만 든다(`HD_ReloadPersonalWeapon` 작업, 진행 막대).
+- 빈 탄창이면 버스트가 끝나고(`Verb.Available`), 새 버스트는 시작하지 않으며(`Verb.TryStartCastOn`) 사수가 재장전한다. 재장전 시작은 다음 맵 틱(`MapComponent_PersonalReload`)에서 해서 진행 중인 verb·작업 호출을 끊지 않는다. AI 습격자도 같다.
+- 제외: M79, M47, Javelin, M9A1(자체 장전 체계), 화염방사기, LANCE.
+- 복합탄창은 재장전을 켜면 탄창마다 1번 칸부터, 끄면 계속 이어서 반복한다. 재장전을 켠 상태에서 새 순서를 넣으면 재장전한다.
+
+## 5. Combat Extended 호환 여지
+
+- CE(`ceteam.combatextended`)가 켜져 있으면 `PersonalReload.ExternalAmmunitionOwner`가 참이 되어 재장전과 개인화기 복합탄창이 꺼진다. 설정 화면에는 CE가 탄약을 관리한다고 표시한다. CE verb(어셈블리 `CombatExtended`)는 탄창 추적에서 제외한다.
+- 다른 통합은 `PersonalReload.ExternalAmmunitionOwners`에 함수를 더해 같은 방식으로 넘겨받을 수 있다.
+- CE 어댑터는 `PersonalMagazineExtension.capacity/reloadSeconds`로 `CompAmmoUser` 장탄수·재장전 시간을 만들 수 있고, 포탑은 `MixedBeltExtension.Options`/`CompMixedBelt.SequenceFor(gunDef)`로 CE 탄약 순서를 만들 수 있다. 어댑터 쪽 연결은 아직 없다.
+
+## 6. 검증
+
+`Source/Tests/StageK/Start-Checks.ps1 -MixedAmmo`(실제 1.7 호스트, `MixedAmmoChecks.cs`). 2026-12-02 `.codex-staging/MixedAmmo/run-01`: **44 PASS, COMPLETE**. M2HB 기본·사용자 순서와 버스트 간 위치 유지, M167 HEI-T/HEI/HEI/HEI/API, M1917 예광·철갑 순서, CROWS 3종의 탄 목록·텍스처·연구, M1 Hartwell 8발 후 재장전 작업과 충전, 설정 끄기, M4A1 혼합 순서 발사와 투명 탄창 잔탄. 로그에 새 내용의 오류는 없다.
+
+검증하지 않은 것: 편집 창의 실제 화면(호스트가 `-NoWindow`), 소집 명령 버튼 표시, 저장·불러오기 왕복, 장기 교전에서 AI의 재장전 빈도.

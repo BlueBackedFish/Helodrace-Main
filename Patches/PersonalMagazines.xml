@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Magazines of fixed-configuration personal firearms for the experimental reload setting (Docs/Mixed_Ammunition_And_Reload.md).
+     capacity: real rounds held. reloadSeconds: time to reload from empty [game value from the loading method].
+     Tree- and graph-modding rifles use their installed magazine part. M79, M47, Javelin, M9A1, the flamethrower and the
+     LANCE keep their own loading systems. A Combat Extended adapter may read these values for its magazines. -->
+<Patch>
+  <!-- 100-round linked belt; feed cover opened and the belt laid -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M60E3_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>100</capacity><reloadSeconds>7</reloadSeconds></li></value></Operation>
+  <!-- 30-round box magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1A1Harrington_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>30</capacity><reloadSeconds>3</reloadSeconds></li></value></Operation>
+  <!-- 30-round box magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M3A1_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>30</capacity><reloadSeconds>3</reloadSeconds></li></value></Operation>
+  <!-- 5 loose rounds through the side loading gate -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_KragJorgensen_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>5</reloadSeconds></li></value></Operation>
+  <!-- 5-shell tube, shells loaded one at a time -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1897_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>6</reloadSeconds></li></value></Operation>
+  <!-- 15-round box magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1A1Carbine_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>15</capacity><reloadSeconds>2.5</reloadSeconds></li></value></Operation>
+  <!-- 30-round box magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M2Carbine_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>30</capacity><reloadSeconds>2.5</reloadSeconds></li></value></Operation>
+  <!-- 8-round en-bloc clip -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1Garand_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>8</capacity><reloadSeconds>2</reloadSeconds></li></value></Operation>
+  <!-- 8-round en-bloc clip -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1D_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>8</capacity><reloadSeconds>2</reloadSeconds></li></value></Operation>
+  <!-- 20-round box magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1918A2HAR_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>20</capacity><reloadSeconds>3</reloadSeconds></li></value></Operation>
+  <!-- 250-round cloth belt -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1919A6LMG_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>250</capacity><reloadSeconds>8</reloadSeconds></li></value></Operation>
+  <!-- 5-round stripper clip -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SprMThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>3</reloadSeconds></li></value></Operation>
+  <!-- 5 rounds; the scope blocks stripper clips, so rounds go in singly -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1903A4_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>5</reloadSeconds></li></value></Operation>
+  <!-- 40-round Pedersen device magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1903Pedersen_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>40</capacity><reloadSeconds>3</reloadSeconds></li></value></Operation>
+  <!-- 15-round magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_Glock19Gen5_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>15</capacity><reloadSeconds>2</reloadSeconds></li></value></Operation>
+  <!-- 30-nail collated strip -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_Nailgun_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>30</capacity><reloadSeconds>2</reloadSeconds></li></value></Operation>
+  <!-- single shot -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M8FlareGun_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>1</capacity><reloadSeconds>2.5</reloadSeconds></li></value></Operation>
+  <!-- 6 chambers, ejected and loaded one at a time through the gate -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>12</reloadSeconds></li></value></Operation>
+  <!-- 6 cap-and-ball chambers: powder, ball and caps (game-shortened) -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_ColtArmyModel1860_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>20</reloadSeconds></li></value></Operation>
+  <!-- 6 chambers, top-break with simultaneous extraction -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SWModelThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>5</reloadSeconds></li></value></Operation>
+  <!-- 15-round tube loaded from the muzzle end -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_Henry_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>15</capacity><reloadSeconds>10</reloadSeconds></li></value></Operation>
+  <!-- 5 shells (4 in the tube and 1 in the chamber) -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_WinM1887_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>6</reloadSeconds></li></value></Operation>
+  <!-- 5-round box magazine -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_WinMNinetyFive_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>4</reloadSeconds></li></value></Operation>
+  <!-- muzzle-loader: cartridge torn, rammed and capped (game-shortened) -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SprMOne_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>1</capacity><reloadSeconds>15</reloadSeconds></li></value></Operation>
+  <!-- single-shot trapdoor breech -->
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SprMThreeHigh_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>1</capacity><reloadSeconds>2.5</reloadSeconds></li></value></Operation>
+</Patch>

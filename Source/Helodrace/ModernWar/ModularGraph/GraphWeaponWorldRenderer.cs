@@ -18,6 +18,15 @@ namespace Helodrace.ModernWar.ModularGraph
     /// </summary>
     public static class GraphWeaponWorldRenderer
     {
+        /// <summary>Side-view round image of the frame's ammunition that fires <paramref name="projectile"/>.</summary>
+        private static string RoundTexPathOf(CompGraphModularWeapon comp, ThingDef projectile)
+        {
+            if (projectile == null) return null;
+            foreach (GraphAmmoOption option in comp.Frame.ammunition)
+                if (GraphAmmo.ProjectileOf(option.ammo) == projectile) return option.roundTexPath;
+            return null;
+        }
+
         /// <summary>World cells per source canvas pixel (item images are 0.4 of the canvas on a 1024 px cell).</summary>
         public const float CellsPerPixel = 0.4f / 1024f;
         private const float LayerAltitudeStep = 0.0006f;
@@ -126,11 +135,18 @@ namespace Helodrace.ModernWar.ModularGraph
 
             // Rounds left in the magazine, behind its body (they show through the PMAG's window).
             string roundTexPath = comp.Frame.AmmoOption(comp.Ammo)?.roundTexPath;
+            // A mixed magazine shows each round of its order, the next one at the feed lips.
+            CompPersonalMagazine mixed = comp.parent.TryGetComp<CompPersonalMagazine>();
+            Func<int, string> mixedTexPath = mixed?.MixedProjectile == null ? null
+                : position => RoundTexPathOf(comp, mixed.ProjectileAt(position - 1)) ?? roundTexPath;
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.def.magazineStack == null) continue;
                 stackLayers.Clear();
-                GraphMagazineStackUtility.AddLayers(node.def, roundTexPath, comp.MagazineRoundsShown(node.def), 1, stackLayers);
+                if (mixedTexPath != null)
+                    GraphMagazineStackUtility.AddLayers(node.def, mixedTexPath, comp.MagazineRoundsShown(node.def), 1, stackLayers);
+                else
+                    GraphMagazineStackUtility.AddLayers(node.def, roundTexPath, comp.MagazineRoundsShown(node.def), 1, stackLayers);
                 foreach (GraphPartLayer layer in stackLayers)
                     placed.Add(new Placed { layer = layer, center = layer.offset.Value + layer.size.Value * 0.5f + node.shift, size = layer.size.Value, angle = layer.rotation });
             }

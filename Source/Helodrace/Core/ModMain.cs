@@ -20,6 +20,7 @@ namespace Helodrace
             CigaretteSmokingUtility.LogPatchStatus();
             
             RemoveQualityFromHelodraceGuns();
+            PersonalReload.InjectComps();
             Economy.HelodMoneyTrading.AddMoneyStockToTraderKinds();
         }
 
@@ -82,6 +83,17 @@ namespace Helodrace
             {
                 listing.CheckboxLabeled("HD_Settings_UnifiedBallistics".Translate(), ref RaidOptions.unifiedBallistics,
                     "HD_Settings_UnifiedBallistics_Desc".Translate());
+            }
+            listing.Gap();
+            listing.Label("HD_Settings_Experimental".Translate());
+            if (PersonalReload.ExternalAmmunitionOwner)
+            {
+                listing.Label("HD_Settings_PersonalReload_External".Translate());
+            }
+            else
+            {
+                listing.CheckboxLabeled("HD_Settings_PersonalReload".Translate(), ref RaidOptions.personalReload,
+                    "HD_Settings_PersonalReload_Desc".Translate());
             }
             listing.Gap();
             listing.Label("HD_Ballistics_DebugSettings".Translate());

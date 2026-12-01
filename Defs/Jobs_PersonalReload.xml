@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Experimental personal firearm reload (Helodrace.PersonalReload). Time only; no ammunition item is used. -->
+  <JobDef>
+    <defName>HD_ReloadPersonalWeapon</defName>
+    <driverClass>Helodrace.JobDriver_ReloadPersonalWeapon</driverClass>
+    <reportString>reloading TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+  </JobDef>
+</Defs>
