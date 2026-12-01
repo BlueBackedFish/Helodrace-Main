@@ -5,15 +5,16 @@
        M196 (M193), M856 (M855), M856A1 (M855A1), M62 (M80), M62A1 (M80A1), M959 (M948 SLAP-T).
        Real values: projectileMassGrams, referenceVelocityMetersPerSecond, referenceBarrelInches, diameterMillimeters.
        Game values: damageAmountBase, armorPenetrationBase, stoppingPower, speed, velocityHalfDistance and the tracer
-       burn-out is not simulated. A tracer trades a little damage and penetration for visibility; none fragments.
+       burn-out is not simulated. Tracers without a dedicated projectile texture use the common streak
+       Projectiles/Common/Bullet_Big_Tracer (its length is the trail; drawSize 0.12 x 0.6 for 5.56, 0.14 x 0.75 for 7.62). A tracer trades a little damage and penetration for visibility; none fragments.
        Weights and velocities are rounded service figures (M196 55 gr, M856 63.7 gr, M62 9.0 g); M856A1, M62A1 and M959
        were not found in public tables and follow their ball round with the tracer element's mass taken out. -->
   <ThingDef Name="HD_TracerProjectileBase" ParentName="BaseBullet" Abstract="True">
     <graphicData>
-      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMM17_proj</texPath>
+      <texPath>Projectiles/Common/Bullet_Big_Tracer</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>TransparentPostLight</shaderType>
-      <drawSize>(0.7,0.7)</drawSize>
+      <drawSize>(0.12,0.6)</drawSize>
     </graphicData>
     <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
     <projectile><damageDef>Bullet</damageDef></projectile>
@@ -42,18 +43,21 @@
   <!-- 7.62x51mm -->
   <ThingDef ParentName="HD_TracerProjectileBase">
     <defName>HD_Bullet_76251M62_Proj</defName>
+    <graphicData><drawSize>(0.14,0.75)</drawSize></graphicData>
     <label>7.62x51mm M62 tracer bullet</label>
     <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>9.0</projectileMassGrams><referenceVelocityMetersPerSecond>835</referenceVelocityMetersPerSecond><referenceBarrelInches>22</referenceBarrelInches><velocityHalfDistance>75</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
     <projectile><damageAmountBase>15</damageAmountBase><armorPenetrationBase>0.26</armorPenetrationBase><stoppingPower>1.0</stoppingPower><speed>88</speed></projectile>
   </ThingDef>
   <ThingDef ParentName="HD_TracerProjectileBase">
     <defName>HD_Bullet_76251M62A1_Proj</defName>
+    <graphicData><drawSize>(0.14,0.75)</drawSize></graphicData>
     <label>7.62x51mm M62A1 tracer bullet</label>
     <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>8.2</projectileMassGrams><referenceVelocityMetersPerSecond>850</referenceVelocityMetersPerSecond><referenceBarrelInches>20</referenceBarrelInches><velocityHalfDistance>65</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
     <projectile><damageAmountBase>16</damageAmountBase><armorPenetrationBase>0.32</armorPenetrationBase><stoppingPower>0.95</stoppingPower><speed>90</speed></projectile>
   </ThingDef>
   <ThingDef ParentName="HD_TracerProjectileBase">
     <defName>HD_Bullet_76251M959_Proj</defName>
+    <graphicData><drawSize>(0.14,0.75)</drawSize></graphicData>
     <label>7.62x51mm M959 SLAP tracer bullet</label>
     <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>3.9</projectileMassGrams><referenceVelocityMetersPerSecond>1180</referenceVelocityMetersPerSecond><referenceBarrelInches>20</referenceBarrelInches><velocityHalfDistance>50</velocityHalfDistance><diameterMillimeters>5.6</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
     <projectile><damageAmountBase>9</damageAmountBase><armorPenetrationBase>0.55</armorPenetrationBase><stoppingPower>0.33</stoppingPower><speed>110</speed></projectile>
