@@ -685,7 +685,7 @@
     </statBases>
     <verbs>
       <li>
-        <verbClass>Verb_Shoot</verbClass>
+        <verbClass>Helodrace.Verb_ShootMixedMagazine</verbClass>
         <defaultProjectile>HD_Bullet_3006M1Ball_Proj</defaultProjectile>
         <warmupTime>0</warmupTime>
         <range>34.9</range>
@@ -700,6 +700,19 @@
         <consumeFuelPerShot>1</consumeFuelPerShot>
       </li>
     </verbs>
+    <modExtensions>
+      <!-- Belt order the player can change (CompMixedBelt on the turret); the factory order repeats. -->
+      <li Class="Helodrace.MixedBeltExtension">
+        <style>ClothBelt</style>
+        <rounds>
+          <li><projectile>HD_Bullet_3006M1Ball_Proj</projectile><code>M1 Ball</code><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M1Ball</texPath><texFill>0.72</texFill></li>
+          <li><projectile>HD_Bullet_3006M2Ball_Proj</projectile><code>M2 Ball</code><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2Ball</texPath><texFill>0.72</texFill></li>
+          <li><projectile>HD_Bullet_3006M2AP_Proj</projectile><code>M2 AP</code><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2AP</texPath><texFill>0.72</texFill></li>
+          <li><projectile>HD_Bullet_3006M1Tracer_Proj</projectile><code>M1 Tracer</code><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M1Tracer</texPath><texFill>0.72</texFill></li>
+        </rounds>
+        <defaultSequence><li>HD_Bullet_3006M1Ball_Proj</li></defaultSequence>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="BaseWeaponTurret">
@@ -735,9 +748,18 @@
         <consumeFuelPerShot>1</consumeFuelPerShot>
       </li>
     </verbs>
-    <modExtensions><li Class="Helodrace.MixedMagazineExtension"><projectileSequence>
-      <li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M20_Proj</li>
-    </projectileSequence></li></modExtensions>
+    <modExtensions>
+      <!-- Belt order the player can change (CompMixedBelt on the turret); the factory order repeats. -->
+      <li Class="Helodrace.MixedBeltExtension">
+        <style>AmmoCan</style>
+        <rounds>
+          <li><projectile>HD_Bullet_12799M2Ball_Proj</projectile><code>M2 Ball</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM2/HD_12X99MMM2_a</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M8_Proj</projectile><code>M8 API</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM8/HD_12X99MMM8_a</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M20_Proj</projectile><code>M20 API-T</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM20/HD_12X99MMM20_a</texPath><texFill>0.61</texFill></li>
+        </rounds>
+        <defaultSequence><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M20_Proj</li></defaultSequence>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="BaseWeaponTurret">

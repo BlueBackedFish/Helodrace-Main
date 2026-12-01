@@ -214,9 +214,10 @@ public sealed partial class Checks
         var next=((Verb_Crows)crows.AttackVerb).Projectile;float fuel=crows.GetComp<CompRefuelable>().Fuel;console.Disconnect();
         Check(!(bool)AccessTools.Method(typeof(Verb_Crows),"TryCastShot").Invoke(crows.AttackVerb,null),"Disconnect blocks an actual attempted CROWS shot");
         Check(((Verb_Crows)crows.AttackVerb).Projectile==next&&crows.GetComp<CompRefuelable>().Fuel==fuel,"Failed remote shot changes neither feed position nor Steel");
-        foreach(string n in new[]{"HD_Gun_CrowsII_M240B","HD_Gun_CrowsII_M249Weapon","HD_Gun_CrowsII_MK19Weapon"})
-        {var d=Def<ThingDef>(n);Check(d.GetModExtension<MixedMagazineExtension>()==null&&!d.Verbs[0].defaultProjectile.defName.StartsWith("HD_Bullet_M2HB"),"Other CROWS calibers retain native single-projectile feeds: "+n);}
-        var m167=Def<ThingDef>("HD_Gun_M167VADS_TurretGun");Check(m167.GetModExtension<MixedMagazineExtension>().projectileSequence.Select(p=>p.defName).SequenceEqual(new[]{"HD_Projectile_20mmHEI","HD_Projectile_20mmHEI","HD_Projectile_20mmHEI","HD_Projectile_20mmHEIT","HD_Projectile_20mmAPI"}),"Existing M167 sequence remains unchanged");
+        foreach(string n in new[]{"HD_Gun_CrowsII_M240B","HD_Gun_CrowsII_M249Weapon"})
+        {var d=Def<ThingDef>(n);var e=d.GetModExtension<MixedBeltExtension>();Check(e!=null&&e.defaultSequence.SequenceEqual(new[]{d.Verbs[0].defaultProjectile})&&e.Options.Count>=2,"Other CROWS calibers load their own calibre's rounds, factory feed unchanged: "+n);}
+        Check(Def<ThingDef>("HD_Gun_CrowsII_MK19Weapon").GetModExtension<MixedBeltExtension>()==null,"Mk 19 keeps its single grenade feed");
+        var m167=Def<ThingDef>("HD_Gun_M167VADS_TurretGun");Check(m167.GetModExtension<MixedBeltExtension>().defaultSequence.Select(p=>p.defName).SequenceEqual(new[]{"HD_Projectile_20mmHEI","HD_Projectile_20mmHEI","HD_Projectile_20mmHEI","HD_Projectile_20mmHEIT","HD_Projectile_20mmAPI"}),"Existing M167 sequence remains unchanged");
         Check(Def<ThingDef>("HD_Projectile_20mmAPI").thingClass==typeof(Projectile_ArmorPiercingIncendiary),"M167 still resolves its shared incendiary impact class");
         foreach(string n in new[]{"HD_Bullet_12799M8_Proj","HD_Bullet_12799M20_Proj"})
         {var d=Def<ThingDef>(n);Check(d.category==ThingCategory.Projectile&&d.thingClass==typeof(Projectile_ArmorPiercingIncendiary)&&!d.IsWeapon&&d.recipeMaker==null,"Mixed round is a projectile, not a craftable ammunition item: "+n);Check(ThingMaker.MakeThing(d).Graphic.MatSingle!=BaseContent.BadMat,"Mixed projectile texture loads: "+n);}

@@ -70,6 +70,7 @@
       <li>Helodrace.PlaceWorker_ShowExtendedTurretRadius</li>
     </placeWorkers>
     <comps>
+      <li Class="Helodrace.CompProperties_MixedBelt"/>
       <li Class="CompProperties_Refuelable">
         <fuelLabel>M1917 ammunition</fuelLabel>
         <fuelGizmoLabel>Ammunition</fuelGizmoLabel>
@@ -167,6 +168,7 @@
       <li>Helodrace.PlaceWorker_ShowExtendedTurretRadius</li>
     </placeWorkers>
     <comps>
+      <li Class="Helodrace.CompProperties_MixedBelt"/>
       <li Class="CompProperties_Refuelable">
         <fuelLabel>M2HB ammunition</fuelLabel>
         <fuelGizmoLabel>Ammunition</fuelGizmoLabel>

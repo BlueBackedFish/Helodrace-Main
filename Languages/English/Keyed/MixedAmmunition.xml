@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_MixedAmmo_TitleTurret>{0}: {1} belt</HD_MixedAmmo_TitleTurret>
+  <HD_MixedAmmo_TitleWeapon>{0}: magazine</HD_MixedAmmo_TitleWeapon>
+  <HD_MixedAmmo_Hint_AmmoCan>Metal-link belt fed from an ammunition can.</HD_MixedAmmo_Hint_AmmoCan>
+  <HD_MixedAmmo_Hint_ClothBelt>Woven cloth belt fed from a wooden ammunition box.</HD_MixedAmmo_Hint_ClothBelt>
+  <HD_MixedAmmo_Hint_Drum>Linkless drum feeding the rotary cannon. Round 1 sits at the feed chute.</HD_MixedAmmo_Hint_Drum>
+  <HD_MixedAmmo_Hint_RemoteBox>Ammunition box of the remote weapon station. The fire-control display shows the loaded order.</HD_MixedAmmo_Hint_RemoteBox>
+  <HD_MixedAmmo_Hint_BoxMagazine>Double-stack box magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_BoxMagazine>
+  <HD_MixedAmmo_Hint_PistolMagazine>Single-stack magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_PistolMagazine>
+  <HD_MixedAmmo_Hint_BeltBox>Linked belt carried in a belt box.</HD_MixedAmmo_Hint_BeltBox>
+  <HD_MixedAmmo_Instructions>Pick a round on the left, then click slots to load it. After the last slot the order starts again from slot 1.</HD_MixedAmmo_Instructions>
+  <HD_MixedAmmo_Rounds>Rounds</HD_MixedAmmo_Rounds>
+  <HD_MixedAmmo_Locked>Requires research: {0}</HD_MixedAmmo_Locked>
+  <HD_MixedAmmo_RoundStats>Damage {0}, penetration {1}</HD_MixedAmmo_RoundStats>
+  <HD_MixedAmmo_RoundExplosive>blast radius {0}</HD_MixedAmmo_RoundExplosive>
+  <HD_MixedAmmo_RemoteReadout>BELT: {0}</HD_MixedAmmo_RemoteReadout>
+  <HD_MixedAmmo_Slots>Slots</HD_MixedAmmo_Slots>
+  <HD_MixedAmmo_FillAll>Fill all</HD_MixedAmmo_FillAll>
+  <HD_MixedAmmo_Default>Factory order</HD_MixedAmmo_Default>
+  <HD_MixedAmmo_Pattern>Order: {0}</HD_MixedAmmo_Pattern>
+  <HD_MixedAmmo_Apply>Load</HD_MixedAmmo_Apply>
+  <HD_MixedAmmo_ApplyReloads>With weapon reloading turned on, loading a new order reloads the weapon.</HD_MixedAmmo_ApplyReloads>
+  <HD_MixedAmmo_CommandBelt>Load belt</HD_MixedAmmo_CommandBelt>
+  <HD_MixedAmmo_CommandBeltDesc>Set the order of rounds in this gun's belt. The order repeats.</HD_MixedAmmo_CommandBeltDesc>
+  <HD_MixedAmmo_CommandMagazine>Load magazine</HD_MixedAmmo_CommandMagazine>
+  <HD_MixedAmmo_CommandMagazineDesc>Set the order of rounds in the magazine from the rounds of the loaded calibre. The order repeats.</HD_MixedAmmo_CommandMagazineDesc>
+  <HD_MixedAmmo_Inspect>Loaded order: {0}</HD_MixedAmmo_Inspect>
+  <HD_PersonalReload_Command>Reload ({0}/{1})</HD_PersonalReload_Command>
+  <HD_PersonalReload_CommandDesc>Reload the weapon now. Takes {0} seconds.</HD_PersonalReload_CommandDesc>
+  <HD_PersonalReload_Full>The weapon is fully loaded.</HD_PersonalReload_Full>
+  <HD_PersonalReload_Inspect>Rounds: {0}/{1}</HD_PersonalReload_Inspect>
+</LanguageData>

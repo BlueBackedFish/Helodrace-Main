@@ -149,14 +149,15 @@
       </li>
     </verbs>
     <modExtensions>
-      <li Class="Helodrace.MixedMagazineExtension">
-        <projectileSequence>
-          <li>HD_Projectile_20mmHEI</li>
-          <li>HD_Projectile_20mmHEI</li>
-          <li>HD_Projectile_20mmHEI</li>
-          <li>HD_Projectile_20mmHEIT</li>
-          <li>HD_Projectile_20mmAPI</li>
-        </projectileSequence>
+      <!-- Belt order the player can change (CompMixedBelt on the turret); the factory order repeats. -->
+      <li Class="Helodrace.MixedBeltExtension">
+        <style>Drum</style>
+        <rounds>
+          <li><projectile>HD_Projectile_20mmHEI</projectile><code>M56 HEI</code><texPath>Weapons/ColdWar/Ammo/20x102mm/HD_20X102MM_HEI</texPath><texFill>0.66</texFill></li>
+          <li><projectile>HD_Projectile_20mmHEIT</projectile><code>M242 HEI-T</code><texPath>Weapons/ColdWar/Ammo/20x102mm/HD_20X102MM_HEIT</texPath><texFill>0.66</texFill></li>
+          <li><projectile>HD_Projectile_20mmAPI</projectile><code>M53 API</code><texPath>Weapons/ColdWar/Ammo/20x102mm/HD_20X102MM_API</texPath><texFill>0.66</texFill></li>
+        </rounds>
+        <defaultSequence><li>HD_Projectile_20mmHEI</li><li>HD_Projectile_20mmHEI</li><li>HD_Projectile_20mmHEI</li><li>HD_Projectile_20mmHEIT</li><li>HD_Projectile_20mmAPI</li></defaultSequence>
       </li>
     </modExtensions>
   </ThingDef>

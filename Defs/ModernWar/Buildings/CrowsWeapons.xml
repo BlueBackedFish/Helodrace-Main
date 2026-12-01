@@ -63,11 +63,19 @@
     <graphicData><texPath>Buildings/Security/HD_Transparent</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <statBases><AccuracyTouch>0.52</AccuracyTouch><AccuracyShort>0.77</AccuracyShort><AccuracyMedium>0.8</AccuracyMedium><AccuracyLong>0.7</AccuracyLong><RangedWeapon_Cooldown>0.2</RangedWeapon_Cooldown></statBases>
     <verbs><li><verbClass>Helodrace.Verb_Crows</verbClass><defaultProjectile>HD_Bullet_76251M80A1_Proj</defaultProjectile><warmupTime>0</warmupTime><range>37.9</range><burstShotCount>10</burstShotCount><ticksBetweenBurstShots>6</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_AssaultRifle</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>9</muzzleFlashScale><consumeFuelPerShot>1</consumeFuelPerShot></li></verbs>
+    <modExtensions><li Class="Helodrace.MixedBeltExtension"><style>RemoteBox</style>
+        <ammunitionParts><li>HD_Ammunition_76251M80A1_Ammo</li><li>HD_Ammunition_76251M198_Ammo</li><li>HD_Ammunition_76251M948_Ammo</li><li>HD_Ammunition_76251M993_Ammo</li><li>HD_Ammunition_76251M1158_Ammo</li><li>HD_Ammunition_76251MK316_Ammo</li><li>HD_Ammunition_76251MK319_Ammo</li></ammunitionParts>
+        <defaultSequence><li>HD_Bullet_76251M80A1_Proj</li></defaultSequence>
+    </li></modExtensions>
   </ThingDef>
   <ThingDef ParentName="BaseWeaponTurret">
     <defName>HD_Gun_CrowsII_M249Weapon</defName><label>CROWS II M249</label>
     <graphicData><texPath>Buildings/Security/HD_Transparent</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <statBases><AccuracyTouch>0.55</AccuracyTouch><AccuracyShort>0.78</AccuracyShort><AccuracyMedium>0.76</AccuracyMedium><AccuracyLong>0.64</AccuracyLong><RangedWeapon_Cooldown>0.2</RangedWeapon_Cooldown></statBases>
     <verbs><li><verbClass>Helodrace.Verb_Crows</verbClass><defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile><warmupTime>0</warmupTime><range>32.9</range><burstShotCount>10</burstShotCount><ticksBetweenBurstShots>5</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_AssaultRifle</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>7</muzzleFlashScale><consumeFuelPerShot>1</consumeFuelPerShot></li></verbs>
+    <modExtensions><li Class="Helodrace.MixedBeltExtension"><style>RemoteBox</style>
+        <ammunitionParts><li>HD_Ammunition_556M855A1_Ammo</li><li>HD_Ammunition_556M193_Ammo</li><li>HD_Ammunition_556M855_Ammo</li><li>HD_Ammunition_556M995_Ammo</li><li>HD_Ammunition_556MK262_Ammo</li><li>HD_Ammunition_556MK318_Ammo</li></ammunitionParts>
+        <defaultSequence><li>HD_Bullet_556M855A1_Proj</li></defaultSequence>
+    </li></modExtensions>
   </ThingDef>
 </Defs>

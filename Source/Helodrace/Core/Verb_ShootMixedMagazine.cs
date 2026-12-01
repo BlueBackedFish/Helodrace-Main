@@ -5,38 +5,30 @@ using Verse;
 namespace Helodrace
 {
     /// <summary>
-    /// Defines a repeating projectile order for one burst. The firing index is
-    /// intentionally transient and restarts at zero for every new burst.
+    /// Fires the rounds of a mixed belt in order. The firing building's <see cref="CompMixedBelt"/> holds
+    /// the player's order and belt position; without it the gun's factory order restarts with each burst.
     /// </summary>
-    public sealed class MixedMagazineExtension : DefModExtension
-    {
-        public List<ThingDef> projectileSequence = new List<ThingDef>();
-    }
-
     public class Verb_ShootMixedMagazine : Verb_Shoot
     {
         private int projectileIndex;
 
-        private MixedMagazineExtension Magazine =>
-            EquipmentSource?.def?.GetModExtension<MixedMagazineExtension>();
+        private CompMixedBelt Belt => (Caster as ThingWithComps)?.GetComp<CompMixedBelt>();
 
         public override ThingDef Projectile
         {
             get
             {
-                List<ThingDef> sequence = Magazine?.projectileSequence;
-                if (sequence == null || sequence.Count == 0)
-                {
-                    return base.Projectile;
-                }
-
-                return sequence[projectileIndex % sequence.Count] ?? base.Projectile;
+                ThingDef gun = EquipmentSource?.def;
+                CompMixedBelt belt = Belt;
+                ThingDef next = belt != null
+                    ? belt.CurrentProjectile(gun)
+                    : MixedAmmoUtility.At(gun?.GetModExtension<MixedBeltExtension>()?.defaultSequence, projectileIndex);
+                return next ?? base.Projectile;
             }
         }
 
         public override void WarmupComplete()
         {
-            // Do not carry the previous burst's position into the next burst.
             projectileIndex = 0;
             base.WarmupComplete();
         }
@@ -46,7 +38,9 @@ namespace Helodrace
             bool fired = base.TryCastShot();
             if (fired)
             {
-                projectileIndex++;
+                CompMixedBelt belt = Belt;
+                if (belt != null) belt.NotifyShotFired();
+                else projectileIndex++;
                 if (Caster is Building_TurretGun turret)
                 {
                     turret.TryGetComp<CompM167VadsGraphic>()?.NotifyShotFired();
