@@ -9,4 +9,4 @@ Facial Animation(`Nals.FacialAnimation`) 호환은 본편에 내장되어 있습
 
 ## Gunplay (Forked)
 
-Gunplay (Forked)(`assssssqwww.gunplay`)가 활성이면 `Compat/Gunplay`를 읽습니다. 혼합 탄띠의 예광탄(`HD_Projectile_20mmHEIT`, `HD_Bullet_12799M20_Proj`)만 붉게 발광하는 궤적을 남깁니다. 원본 Gunplay(`automatic.gunplay`)는 1.5까지만 지원해 1.7 본편과 함께 쓸 수 없으므로 대상에서 제외했습니다.
+Gunplay (Forked)(`assssssqwww.gunplay`)가 활성이면 `Compat/Gunplay`를 읽습니다. 예광탄(20mm HEI-T, 12.7mm M17·M20·M962·MK300, .30-06 M1 예광, 5.56mm M196·M856·M856A1, 7.62mm M62·M62A1·M959 투사체)만 붉게 발광하는 궤적을 남깁니다. 예광탄 투사체를 새로 만들면 `Compat/Gunplay/Defs/HelodTracerTrail.xml`의 `defTargets`에 추가합니다. 원본 Gunplay(`automatic.gunplay`)는 1.5까지만 지원해 1.7 본편과 함께 쓸 수 없으므로 대상에서 제외했습니다.

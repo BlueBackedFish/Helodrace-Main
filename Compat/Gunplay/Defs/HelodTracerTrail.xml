@@ -27,6 +27,16 @@
     <defTargets>
       <li>HD_Projectile_20mmHEIT</li>
       <li>HD_Bullet_12799M20_Proj</li>
+      <li>HD_Bullet_12799M17_Proj</li>
+      <li>HD_Bullet_12799M962_Proj</li>
+      <li>HD_Bullet_12799MK300_Proj</li>
+      <li>HD_Bullet_3006M1Tracer_Proj</li>
+      <li>HD_Bullet_556M196_Proj</li>
+      <li>HD_Bullet_556M856_Proj</li>
+      <li>HD_Bullet_556M856A1_Proj</li>
+      <li>HD_Bullet_76251M62_Proj</li>
+      <li>HD_Bullet_76251M62A1_Proj</li>
+      <li>HD_Bullet_76251M959_Proj</li>
     </defTargets>
     <trail>HD_TracerTrail</trail>
   </Gunplay.ProjectilePropDef>
