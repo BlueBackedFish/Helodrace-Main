@@ -324,6 +324,14 @@ namespace Helodrace
         private const int FuelReserveTicks = 1500;
         private const string TexturePrefix = "Weapons/ModernWar/Drones/HD_MQ1_Hellfire";
 
+        /// <summary>
+        /// An integration that flies the loaded Hellfire's projectile def as its own projectile class (a combat
+        /// overhaul) spawns and launches it here and returns true; otherwise the def's Projectile is launched. Arguments:
+        /// the aircraft, the projectile def, the launch point on the ground (map coordinates), the target and the
+        /// aircraft's speed in cells per tick.
+        /// </summary>
+        public static Func<PredatorUav, ThingDef, Vector3, LocalTargetInfo, float, bool> ExternalHellfireLaunch;
+
         internal static readonly DroneFlightProfile PredatorProfile = new DroneFlightProfile
         {
             CruiseSpeed = CruiseSpeed,
@@ -760,11 +768,14 @@ namespace Helodrace
                 return;
             }
 
-            Projectile missile = (Projectile)GenSpawn.Spawn(projectileDef, Position, Map);
-            // It leaves the rail at the aircraft's speed and boosts from there.
-            (missile as Projectile_GuidedMissile)?.SetCarrierSpeed(speed);
-            UnityEngine.Vector3 origin = new Vector3(exactPosition.X, 0f, exactPosition.Z).ToGame();
-            missile.Launch(this, origin, strikeTarget, strikeTarget, ProjectileHitFlags.IntendedTarget, false);
+            Vector3 ground = new Vector3(exactPosition.X, 0f, exactPosition.Z);
+            if (ExternalHellfireLaunch?.Invoke(this, projectileDef, ground, strikeTarget, speed) != true)
+            {
+                Projectile missile = (Projectile)GenSpawn.Spawn(projectileDef, Position, Map);
+                // It leaves the rail at the aircraft's speed and boosts from there.
+                (missile as Projectile_GuidedMissile)?.SetCarrierSpeed(speed);
+                missile.Launch(this, ground.ToGame(), strikeTarget, strikeTarget, ProjectileHitFlags.IntendedTarget, false);
+            }
             rails.RemoveAt(0);
             SoundDef.Named("HD_DroneFlight_Start").PlayOneShot(new TargetInfo(Position, Map));
             strikeTarget = LocalTargetInfo.Invalid;
