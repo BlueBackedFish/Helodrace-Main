@@ -123,7 +123,7 @@
 
 | 탄종 | 헤로드 입력 | 출처 |
 |---|---|---|
-| 운동에너지(헤로드 물리 보유) | 질량, 착탄 속도, 탄심 등급, 구경 | 투사체 Def의 헤로드 `BulletBallisticsExtension`. 속도 = 기준 총구속도 × CE `RemainingSpeedPct`. CE가 비행을 소유하므로 헤로드 거리 감쇠는 쓰지 않는다. CE 기본(lerped) 궤적은 감속이 없고, `BallisticsTrajectoryWorker` 궤적이면 CE 항력만큼 느려진다. 방향은 `ExactPosition − LastPos`를 CE 미터 축척(가로 5, 높이 1.75)으로 환산한 3차원 벡터 |
+| 운동에너지(헤로드 물리 보유) | 질량, 착탄 속도, 탄심 등급, 구경 | 투사체 Def의 헤로드 `BulletBallisticsExtension`에서 질량·구경·탄심을 쓴다. 속도는 D7에 따라 CE 실시간 관통값에서 역산한다(D7을 헤로드 기준으로 바꾸면 기준 총구속도 × CE `RemainingSpeedPct`). CE가 비행을 소유하므로 헤로드 거리 감쇠는 쓰지 않는다. CE 기본(lerped) 궤적은 감속이 없고, `BallisticsTrajectoryWorker` 궤적이면 CE 항력만큼 느려진다. 방향은 `ExactPosition − LastPos`를 CE 미터 축척(가로 5, 높이 1.75)으로 환산한 3차원 벡터 |
 | 성형작약 | `ShapedChargeExtension` | CE 투사체 Def에 패치로 붙인다. 단위가 CE `armorPenetrationSharp`와 같은 mm RHA다 |
 | 확장 없는 CE 탄 | 기준 탄(8 g, 7.82 mm)의 속도를 CE `PenetrationAmount`(mm RHA)에서 역산. 탄심 등급은 CE 탄종(`ammoClass`)으로 정한다: Sabot→텅스텐, AP 계열→경강, 그 외→연질 | **[게임]** 등가. 트레이스 `ExternalRound`에 출처 표시 |
 
@@ -244,6 +244,7 @@ CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
 | D4 | 헤로드 레이어 판정의 산포를 CE의 결정론 판정과 섞을지 | 헤로드 레이어만 산포 유지 |
 | D5 | 헤로드 미사일·드론을 CE CIWS 요격 대상으로 둘지 | 둔다 |
 | D6 | CE 활성 시 탄도 디버그 표시 | 켬(`ImpactTrace` 기록) |
+| D7 | 관통 밸런스 기준: CE `armorPenetrationSharp` vs 헤로드 물리(총구속도·질량·탄심) | **당분간 CE 값.** 헤로드 물리를 가진 탄도 질량·구경·탄심 등급만 헤로드 값을 쓰고, 속도는 CE의 실시간 관통값에서 역산한다. 나중에 헤로드 기준으로 바꾸려면 `CEBallisticScope.cs`의 `CERoundConverter.PenetrationFromCE`를 false로 바꾼다. 그러면 헤로드 총구속도 × CE `RemainingSpeedPct`로 날아간다. 로드 시 `CEPenetrationConsistency`가 두 값이 1.5배 넘게 다른 탄을 정보 메시지로 나열한다. 그 목록이 재조정 작업 목록이다(2026-12-01 기준 `HD_Bullet_12799M2Ball_Proj`: CE 28 mm, 헤로드 16.9 mm) |
 
 ## 9. 단계
 
@@ -331,5 +332,17 @@ CE는 `DamageWorker_AddInjury.ApplyDamageToPart`를 트랜스파일해 `ArmorUti
   - `ArmorUtilityCE.GetAfterArmorDamage`에서, 같은 투사체의 Sharp 피해면 `BeginExternal`로 스코프를 열고 끝에서 `Finish`한다.
   - 변환은 §4.2(수정본)를 따른다.
   - 로드 시 일관성 검사가 헤로드 물리와 CE `armorPenetrationSharp`가 1.5배 넘게 다른 탄을 경고한다.
-- 예상 경고: `HD_Bullet_12799M2Ball_Proj`(12.7 mm M2 볼). CE 패치값은 28 mm RHA이고, 헤로드 물리(42.9 g, 887 m/s, 연강 탄심)는 16.9 mm RHA다. 어느 쪽을 기준으로 맞출지는 결정이 필요하다. 계획상 원본은 헤로드 값이다.
+- 일관성 차이: `HD_Bullet_12799M2Ball_Proj`(12.7 mm M2 볼). CE 패치값은 28 mm RHA이고, 헤로드 물리(42.9 g, 887 m/s, 연강 탄심)는 16.9 mm RHA다. D7에 따라 CE 값을 쓰고, 경고 대신 정보 메시지로 남긴다.
 - 1단계는 판정을 바꾸지 않는다. 스코프에 탄 정보만 실어 둔 상태이고, 레이어 판정은 2단계에서 연결한다. 트레이스는 레이어를 만난 피격만 기록하므로 아직 디버그 표시에 나오지 않는다.
+
+## 13. 단계별 세션 진행 규칙 (2026-12-01)
+
+단계마다 별도 세션에서 진행하고, 이 계획 세션이 순서와 통합을 맡는다.
+
+- 순서: 1차 2단계(인간형 복합 방탄)와 8단계(명사수)를 병행 → 2단계가 끝나면 3단계(탄두·로켓) → 3단계가 끝나면 4단계(유도 미사일)와 5단계(드론)를 병행 → 7단계(CAS). 6단계(차량)는 Lobos 보류.
+- 세션들은 같은 체크아웃(Helodrace-Main, Helodrace-CombatExtended)의 `main`에서 작업한다(AGENTS.md).
+  - 각 세션은 자기 단계의 파일만 고치고, `git add`에 경로를 지정해 커밋한다.
+  - 빌드 산출물(`Assemblies/*.dll`, `*.pdb`)은 커밋하지 않는다. 계획 세션이 묶음이 끝날 때마다 다시 빌드해 커밋한다.
+  - 다른 세션이 고치는 중인 파일 때문에 빌드가 잠깐 깨질 수 있다. 그때는 자기 변경이 원인이 아님을 확인하고 다시 빌드한다.
+- 작업 트리에 있는 사용자 파일(ArtSource, outputs, 흑요석 노트 등)은 건드리지 않는다.
+- 각 세션은 끝날 때 이 문서에 자기 단계 기록 절(§14 이후, 단계 번호 순)을 추가한다.
