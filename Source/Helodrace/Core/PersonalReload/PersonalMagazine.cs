@@ -49,11 +49,13 @@ namespace Helodrace
     {
         public float reloadTimeFactor = 1f;
         public float cooldownFactorWithoutReload = 1f;
+        /// <summary>With reloading off, the holder's fanning-mode (HD_SharpshooterMode_Fanning) recovery is multiplied by this.</summary>
+        public float fanningCooldownFactorWithoutReload = 1f;
 
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
-            if (reloadTimeFactor <= 0f || cooldownFactorWithoutReload <= 0f) yield return "trait factors must be positive";
+            if (reloadTimeFactor <= 0f || cooldownFactorWithoutReload <= 0f || fanningCooldownFactorWithoutReload <= 0f) yield return "trait factors must be positive";
         }
     }
 
@@ -122,6 +124,17 @@ namespace Helodrace
         }
 
         public float TrackedWarmupFactor => UsesReload ? Extension?.warmupFactor ?? 1f : 1f;
+
+        /// <summary>Fanning-mode recovery factor of the holder's traits while reloading is not tracked (the gunslinger's bonus).</summary>
+        public static float FanningCooldownFactor(Pawn pawn)
+        {
+            List<Trait> traits = pawn?.story?.traits?.allTraits;
+            float factor = 1f;
+            if (traits == null || PersonalReload.Enabled) return factor;
+            for (int i = 0; i < traits.Count; i++)
+                factor *= traits[i].def.GetModExtension<RevolverReloadTraitExtension>()?.fanningCooldownFactorWithoutReload ?? 1f;
+            return factor;
+        }
 
         /// <summary>Reload time from empty for the current holder, with their revolver-reloading traits applied.</summary>
         public float HolderReloadSeconds

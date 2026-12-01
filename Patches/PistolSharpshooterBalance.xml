@@ -3,24 +3,6 @@
   <Operation Class="PatchOperationSequence">
     <operations>
       <li Class="PatchOperationReplace">
-        <xpath>/Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]/comps/li[@Class="Helodrace.CompProperties_SharpshooterWeapon"]/altCooldownMultiplier</xpath>
-        <value>
-          <altCooldownMultiplier>2</altCooldownMultiplier>
-        </value>
-      </li>
-      <li Class="PatchOperationReplace">
-        <xpath>/Defs/ThingDef[defName="HD_Gun_ColtArmyModel1860_Weapon"]/comps/li[@Class="Helodrace.CompProperties_SharpshooterWeapon"]/altCooldownMultiplier</xpath>
-        <value>
-          <altCooldownMultiplier>3</altCooldownMultiplier>
-        </value>
-      </li>
-      <li Class="PatchOperationReplace">
-        <xpath>/Defs/ThingDef[defName="HD_Gun_SWModelThree_Weapon"]/comps/li[@Class="Helodrace.CompProperties_SharpshooterWeapon"]/altCooldownMultiplier</xpath>
-        <value>
-          <altCooldownMultiplier>1.5</altCooldownMultiplier>
-        </value>
-      </li>
-      <li Class="PatchOperationReplace">
         <xpath>/Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]/verbs/li[2]/range</xpath>
         <value>
           <range>9.9</range>

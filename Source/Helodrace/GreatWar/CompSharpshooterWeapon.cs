@@ -219,7 +219,11 @@ namespace Helodrace
         {
             if (stat != StatDefOf.RangedWeapon_Cooldown) return;
             var comp = thing.TryGetComp<CompSharpshooterWeapon>();
-            if (comp?.AltModeEffective == true && !comp.Props.ExternallyOwned) __result *= comp.Props.altCooldownMultiplier;
+            if (comp?.AltModeEffective != true || comp.Props.ExternallyOwned) return;
+            __result *= comp.Props.altCooldownMultiplier;
+            // The gunslinger recovers from fanning twice as fast while reloading is not tracked.
+            if (comp.Props.altModeLabelKey == "HD_SharpshooterMode_Fanning")
+                __result *= CompPersonalMagazine.FanningCooldownFactor(comp.Wielder);
         }
     }
     [HarmonyPatch(typeof(VerbTracker), "get_PrimaryVerb")]
