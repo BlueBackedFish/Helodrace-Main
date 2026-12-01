@@ -39,20 +39,44 @@ namespace Helodrace
         /// <summary>All of these must be finished before the round can be loaded.</summary>
         public List<ResearchProjectDef> research = new List<ResearchProjectDef>();
 
+        /// <summary>Share of the canvas height the editor's round copies fill (ArtSource/MixedAmmoUI/make_rounds.py).</summary>
+        public const float EditorFill = 240f / 256f;
+
         private Texture2D texture;
+        private float fill;
         private bool textureResolved;
 
+        /// <summary>
+        /// The editor's copy of the round (cropped, outlined and centred like every other round) when it exists,
+        /// else the source texture drawn with <see cref="texFill"/>.
+        /// </summary>
         public Texture2D Texture
         {
             get
             {
-                if (!textureResolved)
-                {
-                    textureResolved = true;
-                    texture = texPath.NullOrEmpty() ? null : ContentFinder<Texture2D>.Get(texPath, false);
-                }
+                Resolve();
                 return texture;
             }
+        }
+
+        public float Fill
+        {
+            get
+            {
+                Resolve();
+                return fill;
+            }
+        }
+
+        private void Resolve()
+        {
+            if (textureResolved) return;
+            textureResolved = true;
+            fill = texFill;
+            if (texPath.NullOrEmpty()) return;
+            texture = ContentFinder<Texture2D>.Get("UI/MixedAmmo/Rounds/" + texPath.Substring(texPath.LastIndexOf('/') + 1), false);
+            if (texture != null) fill = EditorFill;
+            else texture = ContentFinder<Texture2D>.Get(texPath, false);
         }
 
         public ResearchProjectDef MissingResearch => research?.FirstOrDefault(project => project != null && !project.IsFinished);
@@ -176,7 +200,7 @@ namespace Helodrace
                 defaultDesc = description + "\n\n" + Describe(holder.Options, holder.CurrentSequence),
                 icon = holder.Options.Option(next)?.Texture ?? BaseContent.BadTex,
                 // The round fills only part of its square canvas.
-                iconDrawScale = Math.Min(1.6f, 0.95f / Math.Max(0.3f, holder.Options.Option(next)?.texFill ?? 0.6f)),
+                iconDrawScale = Math.Min(1.6f, 0.95f / Math.Max(0.3f, holder.Options.Option(next)?.Fill ?? 0.6f)),
                 action = () => Find.WindowStack.Add(new Dialog_MixedAmmunition(holder)),
             };
         }

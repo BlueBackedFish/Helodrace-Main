@@ -40,6 +40,9 @@ namespace Helodrace
             Screen = new(0.03f, 0.07f, 0.04f, 1f), ScreenText = new(0.4f, 1f, 0.45f, 1f),
             Polymer = new(0.16f, 0.16f, 0.17f, 1f), PolymerEdge = new(0.32f, 0.32f, 0.34f, 1f);
 
+        /// <summary>Brightness of round and belt images being drawn (rounds inside a can are in its shadow).</summary>
+        private static float shade = 1f;
+
         private readonly IMixedAmmoHolder holder;
         private readonly List<ThingDef> sequence;
         private MixedRoundOption brush;
@@ -148,13 +151,13 @@ namespace Helodrace
         {
             switch (holder.Style)
             {
-                case MixedAmmoStyle.ClothBelt: DrawBelt(area, BeltKind.Cloth, "HD_MixedAmmo_Can30", 1.05f, 0f); break;
-                case MixedAmmoStyle.CannonBelt: DrawBelt(area, BeltKind.M14A2, "HD_MixedAmmo_Can20", 1.3f, 0f); break;
+                case MixedAmmoStyle.ClothBelt: DrawBelt(area, BeltKind.Cloth, "HD_MixedAmmo_Can30", 0f); break;
+                case MixedAmmoStyle.CannonBelt: DrawBelt(area, BeltKind.M14A2, "HD_MixedAmmo_Can20", 0f); break;
                 case MixedAmmoStyle.RemoteBox: DrawRemoteBox(area); break;
                 case MixedAmmoStyle.BoxMagazine: DrawMagazine(area, true); break;
                 case MixedAmmoStyle.PistolMagazine: DrawMagazine(area, false); break;
-                case MixedAmmoStyle.BeltBox: DrawBelt(area, BeltKind.Link, "HD_MixedAmmo_CanLmg", 0.95f, 0f); break;
-                default: DrawBelt(area, BeltKind.Link, "HD_MixedAmmo_Can50", 1.15f, 0f); break;
+                case MixedAmmoStyle.BeltBox: DrawBelt(area, BeltKind.Link, "HD_MixedAmmo_CanLmg", 0f); break;
+                default: DrawBelt(area, BeltKind.Link, "HD_MixedAmmo_Can50", 0f); break;
             }
         }
 
@@ -164,63 +167,92 @@ namespace Helodrace
             => kind == BeltKind.Link ? "HD_MixedAmmo_LinkBack" : kind == BeltKind.M14A2 ? "HD_MixedAmmo_M14A2Back" : null;
 
         private static string FrontPart(BeltKind kind)
-            => kind == BeltKind.Link ? "HD_MixedAmmo_LinkFront" : kind == BeltKind.M14A2 ? "HD_MixedAmmo_M14A2Front" : "HD_MixedAmmo_ClothFront";
+            => kind == BeltKind.Link ? "HD_MixedAmmo_LinkFront" : kind == BeltKind.M14A2 ? "HD_MixedAmmo_M14A2Front" : "HD_MixedAmmo_ClothPocket";
+
+        /// <summary>Round spacing in round lengths: about a case width plus the link or pocket round it.</summary>
+        private static float Spacing(BeltKind kind) => kind == BeltKind.M14A2 ? 0.29f : kind == BeltKind.Cloth ? 0.27f : 0.25f;
+
+        /// <summary>Link, sleeve and pocket images are drawn at their own width (half a round length), not the slot's.</summary>
+        private static Rect Natural(Rect slot) => new Rect(slot.x + slot.width * 0.5f - slot.height * 0.25f, slot.y, slot.height * 0.5f, slot.height);
 
         /// <summary>
-        /// The belt row from the gun side (left) into the open can (right). <paramref name="canScale"/> is the can's
-        /// height in round lengths, so cans of different guns differ in size. Links, sleeves and cloth pockets lie
-        /// over the cases; link bridges and clips lie between them.
+        /// The belt row from the gun side (left) over the wall of the open can (right) and on into it as one row,
+        /// shaded by the can. The can is a little taller than a round inside; cans differ in width by gun. Links,
+        /// sleeves and cloth pockets lie over the cases; link bridges and clips lie between them.
         /// </summary>
-        private void DrawBelt(Rect area, BeltKind kind, string can, float canScale, float topInset)
+        private void DrawBelt(Rect area, BeltKind kind, string can, float topInset)
         {
-            const float LabelSpace = 56f, LidShown = 0.3f, Spacing = 0.42f;
+            const float LidShown = 0.3f, CanPerRound = 1.186f;   // interior (252 of 282 px) = 1.06 round lengths
+            float spacing = Spacing(kind);
+            int total = sequence.Count + 2;
             float usable = area.height - topInset;
             UnityEngine.Texture2D canTexture = Part(can);
-            // Can texture: body (its height square-ish), hinge and the open lid; the lid is cut at the panel edge.
-            float textureAspect = canTexture != null ? (float)canTexture.width / canTexture.height : 2f;
-            float bodyAspect = textureAspect / 1.55f;
-            float shownAspect = bodyAspect + (textureAspect - bodyAspect) * LidShown;
-            int total = sequence.Count + 2;
+            float textureWidth = canTexture != null ? canTexture.width : 450f, textureHeight = canTexture != null ? canTexture.height : 282f;
+            float bodyWidth = (textureWidth - 10f) / 1.5f;               // can_top(): lid is half the body
+            float textureAspect = textureWidth / textureHeight;
+            float shownAspect = (bodyWidth + (textureWidth - bodyWidth) * LidShown) / textureHeight;
             float extra = kind == BeltKind.Cloth ? 0.25f : 0f;
-            // Rounds as large as the panel allows: height first, then the belt and can must share its width.
-            float slotHeight = Math.Min(300f, Math.Min(usable * 0.66f, (usable - 8f) / canScale));
-            slotHeight = Math.Min(slotHeight, (area.width - 12f) / (Spacing * total + extra + canScale * shownAspect - canScale * 0.12f));
-            float centerY = area.y + topInset + (usable - LabelSpace) * 0.5f + 4f;
+
+            float slotHeight = Math.Min(300f, (usable - 8f) / CanPerRound);
+            slotHeight = Math.Min(slotHeight, (area.width - 12f) / (spacing * total + extra + CanPerRound * shownAspect));
+            float pitch = slotHeight * spacing;
+            int labelRows = pitch >= 110f ? 1 : pitch >= 56f ? 2 : 3;
+            float labelSpace = 18f + labelRows * 30f;
+            slotHeight = Math.Min(slotHeight, usable - labelSpace - 8f);
+            pitch = slotHeight * spacing;
+            float canHeight = slotHeight * CanPerRound;
+            float centerY = Math.Max(area.y + topInset + canHeight * 0.5f + 2f, area.y + topInset + (usable - labelSpace) * 0.5f + 4f);
             float slotTop = centerY - slotHeight * 0.5f;
 
-            float canHeight = slotHeight * canScale;
             float shownWidth = canHeight * shownAspect;
             Rect canRect = new Rect(area.xMax - shownWidth, centerY - canHeight * 0.5f, shownWidth, canHeight);
-            // The belt passes the can's rim and goes under its top layer.
-            float rowEnd = canRect.x + canHeight * 0.12f;
-            float left = area.x + (kind == BeltKind.Cloth ? slotHeight * 0.25f + 4f : 6f);
-            float pitch = Math.Min(slotHeight * Spacing, (rowEnd - left) / total);
-            left = rowEnd - pitch * total;
+            float scale = canHeight / textureHeight;
+            float interiorLeft = canRect.x + 15f * scale, interiorRight = canRect.x + (bodyWidth - 13f) * scale;
+            // The second faded round lies on the can wall; the rest run on inside.
+            float left = interiorLeft - pitch * (total - 0.5f);
+            int inside = Math.Max(0, (int)((interiorRight - slotHeight * 0.13f - (left + pitch * total)) / pitch) + 1);
 
-            if (kind == BeltKind.Cloth)
-                DrawPart("HD_MixedAmmo_ClothTab", new Rect(left - slotHeight * 0.25f, slotTop, slotHeight * 0.25f, slotHeight), 1f);
-            bool stagger = pitch < 84f;
-            for (int i = 0; i < total; i++)
-            {
-                Rect slot = new Rect(left + i * pitch, slotTop, pitch, slotHeight);
-                bool ghost = i >= sequence.Count;
-                float alpha = ghost ? 0.4f : 1f;
-                if (BackPart(kind) != null) DrawPart(BackPart(kind), slot, alpha);
-                if (ghost)
-                {
-                    DrawGhost(slot, i, false);
-                    DrawPart(FrontPart(kind), slot, alpha);
-                    continue;
-                }
-                bool low = stagger && i % 2 == 1;
-                float labelTop = slot.yMax + 4f + (low ? 30f : 0f), centerX = slot.x + pitch * 0.5f;
-                if (low) Solid(new Rect(centerX, slot.yMax + 6f, 1f, 26f), PanelBorder);
-                DrawSlot(slot, i, 0f, false, new Rect(slot.x - 8f, labelTop, pitch + 16f, 16f),
-                    new Rect(centerX - 60f, labelTop + 14f, 120f, 18f), UnityEngine.TextAnchor.UpperCenter, FrontPart(kind));
-            }
             if (canTexture != null)
                 UnityEngine.GUI.DrawTextureWithTexCoords(canRect.ToGame(), canTexture,
-                    new Rect(0f, 0f, shownAspect / textureAspect, 1f).ToGame());
+                    new Rect(0f, 0f, shownAspect * textureHeight / textureWidth, 1f).ToGame());
+            if (kind == BeltKind.Cloth)
+            {
+                DrawPart("HD_MixedAmmo_ClothTab", new Rect(left - slotHeight * 0.25f, slotTop, slotHeight * 0.25f, slotHeight), 1f);
+                DrawPart("HD_MixedAmmo_ClothStrip", new Rect(left, slotTop, interiorLeft - left, slotHeight), 1f);
+                shade = 0.6f;
+                DrawPart("HD_MixedAmmo_ClothStrip", new Rect(interiorLeft, slotTop, interiorRight - interiorLeft, slotHeight), 1f);
+                shade = 1f;
+            }
+
+            int count = total + inside;
+            Rect SlotAt(int i) => new Rect(left + i * pitch, slotTop, pitch, slotHeight);
+            float AlphaAt(int i) => i < sequence.Count ? 1f : i < total ? 0.45f : 1f;
+            string back = BackPart(kind);
+            if (back != null)
+                for (int i = 0; i < count - 1; i++)
+                {
+                    shade = i >= total ? 0.6f : 1f;
+                    DrawPart(back, Natural(SlotAt(i)), AlphaAt(i));
+                }
+            shade = 1f;
+            string front = FrontPart(kind);
+            for (int i = 0; i < count; i++)
+            {
+                Rect slot = SlotAt(i);
+                if (i >= sequence.Count)
+                {
+                    shade = i >= total ? 0.6f : 1f;
+                    DrawGhost(slot, i, false, AlphaAt(i));
+                    DrawPart(front, Natural(slot), AlphaAt(i));
+                    shade = 1f;
+                    continue;
+                }
+                int row = labelRows == 1 ? 0 : i % labelRows;
+                float labelTop = slot.yMax + 4f + row * 30f, centerX = slot.x + pitch * 0.5f;
+                if (row > 0) Solid(new Rect(centerX, slot.yMax + 6f, 1f, row * 30f - 4f), PanelBorder);
+                DrawSlot(slot, i, 0f, false, new Rect(slot.x - 8f, labelTop, pitch + 16f, 16f),
+                    new Rect(centerX - 60f, labelTop + 14f, 120f, 18f), UnityEngine.TextAnchor.UpperCenter, front);
+            }
         }
 
         /// <summary>CROWS: the station's readout over the belt running into its mounted can.</summary>
@@ -232,7 +264,7 @@ namespace Helodrace
             Widgets.Label(new Rect(screen.x + 8f, screen.y, screen.width - 16f, screen.height).ToGame(),
                 "HD_MixedAmmo_RemoteReadout".Translate(MixedAmmoUtility.Describe(holder.Options, sequence)));
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft; Tint(Color.white);
-            DrawBelt(area, BeltKind.Link, "HD_MixedAmmo_CanCrows", 1.25f, 34f);
+            DrawBelt(area, BeltKind.Link, "HD_MixedAmmo_CanCrows", 34f);
         }
 
         /// <summary>Box or pistol magazine seen from the side: rounds lie bullet-forward, round 1 at the feed lips.</summary>
@@ -270,7 +302,7 @@ namespace Helodrace
             if (Mouse.IsOver(game)) Solid(slot, new Color(1f, 1f, 1f, 0.08f));
             if (angle != 0f) DrawRotated(slot, option, angle, 1f, false);
             else DrawRound(slot, option, horizontal, 1f);
-            if (frontPart != null) DrawPart(frontPart, slot, 1f);
+            if (frontPart != null) DrawPart(frontPart, Natural(slot), 1f);
             Text.Font = GameFont.Tiny;
             Text.Anchor = horizontal ? UnityEngine.TextAnchor.MiddleRight : UnityEngine.TextAnchor.UpperCenter;
             Tint(next ? Next : Muted);
@@ -287,8 +319,8 @@ namespace Helodrace
         }
 
         /// <summary>Faded repeat of the pattern after the last slot.</summary>
-        private void DrawGhost(Rect slot, int index, bool horizontal)
-            => DrawRound(slot, holder.Options.Option(sequence[index % sequence.Count]), horizontal, 0.3f);
+        private void DrawGhost(Rect slot, int index, bool horizontal, float alpha = 0.3f)
+            => DrawRound(slot, holder.Options.Option(sequence[index % sequence.Count]), horizontal, alpha);
 
         private static int Mod(int value, int count) => count <= 0 ? 0 : ((value % count) + count) % count;
 
@@ -309,7 +341,7 @@ namespace Helodrace
         private static void Tex(Rect rect, UnityEngine.Texture2D texture, float alpha)
         {
             if (texture == null) return;
-            Tint(new Color(1f, 1f, 1f, alpha));
+            Tint(new Color(shade, shade, shade, alpha));
             UnityEngine.GUI.DrawTexture(rect.ToGame(), texture);
             Tint(Color.white);
         }
@@ -345,9 +377,9 @@ namespace Helodrace
                 return;
             }
             // The canvas is square and the round fills texFill of its height.
-            float size = slot.height / Math.Max(0.1f, option.texFill);
+            float size = slot.height / Math.Max(0.1f, option.Fill);
             Rect canvas = new Rect(slot.x + slot.width * 0.5f - size * 0.5f, slot.y + slot.height * 0.5f - size * 0.5f, size, size);
-            Tint(new Color(1f, 1f, 1f, alpha));
+            Tint(new Color(shade, shade, shade, alpha));
             UnityEngine.GUI.DrawTexture(canvas.ToGame(), texture);
             Tint(Color.white);
         }

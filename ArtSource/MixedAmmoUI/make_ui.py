@@ -100,10 +100,15 @@ WEB = "#8b7b52"
 BRASS = "#c9a227"
 
 
-def cloth_front():
-    b = [rect(0, 142, 128, 84, tone(WEB, 0.9)), rect(36, 142, 56, 84, tone(WEB, 1.1)),
-         rect(0, 142, 128, 84, "none", 0, LINE, 2)]
+def cloth_strip():
+    """The belt itself, stretched along the whole row: one flat colour, outlined top and bottom."""
+    b = [rect(0, 142, 128, 84, tone(WEB, 0.9)), rect(0, 142, 128, 2, LINE), rect(0, 224, 128, 2, LINE)]
     return svg(128, 256, "".join(b))
+
+
+def cloth_pocket():
+    """The pocket round one case, one step lighter; drawn at natural width over each round."""
+    return svg(128, 256, rect(38, 144, 52, 80, tone(WEB, 1.1)))
 
 
 def cloth_tab():
@@ -148,50 +153,37 @@ FDE = "#9a8662"
 CAVITY = "#2a2620"
 
 
-def can_top(w, h, lid, round_col=BRASS, tip="#bb6b30", rows=2):
+def can_top(w, lid, h=280):
+    """Open can from above, interior left empty: the editor runs the belt's next rounds into it in one row."""
     W = w + lid + 8
     b = []
-    # lid lying open on the right, underside up: gasket groove and latch tab
     lx = w + 6
     b.append(flat(lx, 4, lid, h - 8, FDE, 0.92))
     b.append(rect(lx + 10, 14, lid - 20, h - 28, tone(FDE, 0.7), 4))
     b.append(rect(lx + 14, 18, lid - 28, h - 36, tone(FDE, 0.95), 3))
     b.append(rect(lx + lid - 6, h * 0.42, 10, h * 0.16, tone(FDE, 0.6), 2, LINE, 1.5))
-    # hinge knuckles between can and lid
     for y in (h * 0.2, h * 0.5, h * 0.8):
         b.append(rect(w - 2, y - 8, 12, 16, tone(STEEL, 0.7), 2, LINE, 1.5))
-    # can body: rolled rim and interior
     b.append(rect(0, 0, w, h, tone(FDE, 0.72), 8))
     b.append(rect(5, 5, w - 10, h - 10, tone(FDE, 1.08), 6))
     b.append(rect(14, 14, w - 28, h - 28, CAVITY, 3))
-    # top layer of the folded belt: rounds lying across the can, heads to one side
-    cav_h = h - 28
-    for r in range(rows):
-        ry = 14 + cav_h * (r + 0.5) / rows
-        step = 14
-        x = 22
-        while x < w - 30:
-            b.append(rect(x, ry - cav_h / rows * 0.36, 9, cav_h / rows * 0.62, tone(round_col, 0.85 if r % 2 else 0.95)))
-            b.append(rect(x + 1, ry - cav_h / rows * 0.36 - 6, 7, 7, tip))
-            x += step
-        b.append(rect(18, ry - 3, w - 36, 7, tone(PHOS, 0.8)))
+    b.append(rect(14, 14, w - 28, 8, tone(CAVITY, 0.6)))             # shadow under the far wall
     b.append(rect(14, 14, w - 28, h - 28, "none", 3, LINE, 2))
-    # carrying handle folded on the end wall
     b.append(rect(w * 0.35, -2, w * 0.3, 8, tone(STEEL, 0.6), 3, LINE, 1.5))
     b.append(rect(0, 0, w, h, "none", 8, LINE, 3))
     return svg(int(W) + 2, int(h) + 2, f'<g transform="translate(1,1)">{"".join(b)}</g>')
 
 
+# Cans share one height (a round length and a little more inside, see the editor); they differ in width.
 PARTS = {
     "HD_MixedAmmo_LinkBack": link_back, "HD_MixedAmmo_LinkFront": link_front,
-    "HD_MixedAmmo_ClothFront": cloth_front, "HD_MixedAmmo_ClothTab": cloth_tab,
+    "HD_MixedAmmo_ClothStrip": cloth_strip, "HD_MixedAmmo_ClothPocket": cloth_pocket, "HD_MixedAmmo_ClothTab": cloth_tab,
     "HD_MixedAmmo_M14A2Back": m14a2_back, "HD_MixedAmmo_M14A2Front": m14a2_front,
-    # Proportions from the real cans seen from above (length across the belt x width), lid beside.
-    "HD_MixedAmmo_Can50": lambda: can_top(300, 230, 150),        # M2A1, .50
-    "HD_MixedAmmo_Can30": lambda: can_top(240, 200, 110),        # M19A1, .30
-    "HD_MixedAmmo_Can20": lambda: can_top(330, 270, 170, tip="#d8c24a"),  # 20 mm drum-replacement can
-    "HD_MixedAmmo_CanCrows": lambda: can_top(330, 250, 160),     # station can
-    "HD_MixedAmmo_CanLmg": lambda: can_top(200, 190, 100, rows=3),  # belt box
+    "HD_MixedAmmo_CanLmg": lambda: can_top(190, 95),
+    "HD_MixedAmmo_Can30": lambda: can_top(230, 115),
+    "HD_MixedAmmo_Can50": lambda: can_top(290, 145),
+    "HD_MixedAmmo_CanCrows": lambda: can_top(330, 165),
+    "HD_MixedAmmo_Can20": lambda: can_top(370, 185),
 }
 
 
@@ -199,7 +191,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(GAME, exist_ok=True)
     for f in os.listdir(GAME):
-        if f.endswith(".png"): os.remove(os.path.join(GAME, f))
+        if f.endswith(".png"): os.remove(os.path.join(GAME, f))  # Rounds/ is make_rounds.py's
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
     ink = shutil.which("inkscape")
     if not ink: raise SystemExit("inkscape is required")
