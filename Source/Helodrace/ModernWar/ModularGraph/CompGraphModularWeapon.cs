@@ -99,6 +99,16 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphWeaponPerformance Performance
             => performance ??= Frame == null ? null : GraphWeaponPerformance.Evaluate(Frame, Assembly, gasSetting);
 
+        /// <summary>
+        /// Rounds left in the magazine, shown through a magazine window when the rifle is drawn. The base game
+        /// keeps no magazine count, so this stays null (a full magazine) until an ammunition integration sets it.
+        /// </summary>
+        public int? MagazineRounds { get; set; }
+
+        /// <summary>Rounds to show in the inserted magazine's window: <see cref="MagazineRounds"/>, or a full magazine.</summary>
+        public int WindowRounds(GraphWeaponPartDef magazine)
+            => System.Math.Max(0, System.Math.Min(magazine?.capacity ?? 0, MagazineRounds ?? magazine?.capacity ?? 0));
+
         public void SetParts(List<GraphWeaponPartDef> next)
         {
             parts = next ?? new List<GraphWeaponPartDef>();

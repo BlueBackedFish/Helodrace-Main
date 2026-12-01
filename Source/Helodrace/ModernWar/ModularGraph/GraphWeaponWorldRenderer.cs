@@ -35,6 +35,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static readonly List<Placed> placed = new List<Placed>();
+        private static readonly List<GraphPartLayer> windowLayers = new List<GraphPartLayer>();
 
         /// <summary>
         /// The rifle is drawn around the middle of its factory assembly, so a longer barrel
@@ -122,6 +123,16 @@ namespace Helodrace.ModernWar.ModularGraph
                         center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle });
                 }
+
+            // Rounds left in the magazine, seen through its side window.
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+            {
+                if (node.def.magazineWindow == null) continue;
+                windowLayers.Clear();
+                GraphMagazineWindowUtility.AddLayers(node.def, comp.WindowRounds(node.def), windowLayers);
+                foreach (GraphPartLayer layer in windowLayers)
+                    placed.Add(new Placed { layer = layer, center = layer.offset.Value + layer.size.Value * 0.5f + node.shift, size = layer.size.Value });
+            }
 
             if (roundAmmo != null && roundVisible && launcherNode.def.launcherRound != null)
             {

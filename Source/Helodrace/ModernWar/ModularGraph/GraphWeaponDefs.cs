@@ -145,6 +145,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint chamberRound;
         /// <summary>Magazines: top-left of the image of the round held at the feed lips.</summary>
         public GraphPoint magazineRound;
+        /// <summary>Magazines with a side window: where the rounds left inside show (see <see cref="GraphMagazineWindowUtility"/>).</summary>
+        public GraphMagazineWindow magazineWindow;
 
         public GraphPartLink PositionLink
         {

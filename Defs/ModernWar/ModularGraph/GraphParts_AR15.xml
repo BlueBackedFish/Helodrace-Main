@@ -1917,6 +1917,13 @@
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <magazineRound>961,214</magazineRound>
+    <magazineWindow>
+      <top>1002.8,415</top>
+      <bottom>1028,573</bottom>
+      <width>18</width>
+      <roundPitch>13</roundPitch>
+      <stackTop>226</stackTop>
+    </magazineWindow>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Pmag30</texPath>

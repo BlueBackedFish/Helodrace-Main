@@ -487,6 +487,10 @@ PARTS = [
          label="30-round polymer magazine",
          description="Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds.",
          layers=[L("HDG_AR15_M16A4_Pmag30", "magazine")],
+         # Side window, measured on the magazine image (its own pixels): the straight part of the slot,
+         # its centre line from top to bottom, the round bands' width inside its rim, and the stack
+         # (top round's centre, 13 px a round: 30 rounds at 2.5 px/mm fill the body to the follower).
+         magazineWindow=dict(top=(54.8, 200), bottom=(80, 358), width=18, roundPitch=13, stackTop=11),
          parents=[P("ar15_magwell", MAGWELL, True)]),
 ]
 
@@ -543,6 +547,17 @@ def build():
         for key in ("ejectionPort", "muzzle", "chamberRound", "magazineRound"):
             if key in part:
                 out.append("    <%s>%s</%s>" % (key, point(part[key]), key))
+        window = part.get("magazineWindow")
+        if window:
+            # Points are relative to the magazine image; the def holds canvas points like the other markers.
+            mx, my = boxes[part["layers"][0]["texture"]][:2]
+            out.append("    <magazineWindow>")
+            out.append("      <top>%s</top>" % point((mx + window["top"][0], my + window["top"][1])))
+            out.append("      <bottom>%s</bottom>" % point((mx + window["bottom"][0], my + window["bottom"][1])))
+            out.append("      <width>%g</width>" % window["width"])
+            out.append("      <roundPitch>%g</roundPitch>" % window["roundPitch"])
+            out.append("      <stackTop>%g</stackTop>" % (my + window["stackTop"]))
+            out.append("    </magazineWindow>")
         device = part.get("muzzleDevice")
         if device:
             out.append("    <muzzleDevice>")

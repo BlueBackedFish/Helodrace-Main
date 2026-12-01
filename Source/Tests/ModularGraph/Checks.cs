@@ -309,6 +309,35 @@ public sealed partial class Checks : GameComponent
               && GraphWeaponAnimator.HandleAt(0.66f) - GraphWeaponAnimator.HandleAt(0.7f) < GraphWeaponAnimator.HandleAt(0.7f) - GraphWeaponAnimator.HandleAt(0.74f)
               && GraphWeaponAnimator.HandleEjectFraction > 0f && GraphWeaponAnimator.HandleEjectFraction < 0.5f,
             "The charging handle is pulled, held, and snapped forward by the spring, gathering speed until the bolt closes");
+        // PMAG side window: the rounds left in the lower half of the stack show through it, the left column darker.
+        GraphWeaponPartDef pmag = Part("HDG_AR15_Magazine_PMAG30");
+        var full = new List<GraphPartLayer>();
+        var fired = new List<GraphPartLayer>();
+        var low = new List<GraphPartLayer>();
+        GraphMagazineWindowUtility.AddLayers(pmag, 30, full);
+        GraphMagazineWindowUtility.AddLayers(pmag, 29, fired);
+        GraphMagazineWindowUtility.AddLayers(pmag, 16, low);
+        GraphMagazineWindowUtility.VisiblePositions(pmag.magazineWindow, out int firstWindow, out int lastWindow);
+        bool alternates = true, flips = true, inside = true;
+        for (int i = 0; i < full.Count; i++)
+        {
+            if (i > 0) alternates &= full[i].texPath != full[i - 1].texPath;
+            if (i < fired.Count) flips &= fired[i].texPath != full[i].texPath && Math.Abs(fired[i].offset.y - full[i].offset.y) < 0.01f;
+            inside &= full[i].offset.y >= pmag.magazineWindow.top.y - 0.01f
+                && full[i].offset.y + full[i].size.y <= pmag.magazineWindow.bottom.y + 0.01f
+                && full[i].layer > pmag.layers.Max(l => l.layer);
+        }
+        Check(full.Count == lastWindow - firstWindow + 1 && full.Count >= 8 && alternates && flips && inside
+              && !GraphMagazineWindowUtility.IsFarColumn(30, 30) && !GraphMagazineWindowUtility.IsFarColumn(29, 29) && low.Count == 0
+              && ContentFinder<Texture2D>.Get(GraphMagazineWindowUtility.NearTexPath, false) != null
+              && ContentFinder<Texture2D>.Get(GraphMagazineWindowUtility.FarTexPath, false) != null,
+            "The PMAG window shows the stacked rounds in alternating columns that swap with each round fired, and empties as the stack rises: "
+            + full.Count + " visible, positions " + firstWindow + "-" + lastWindow);
+        Check(m4Comp.WindowRounds(pmag) == 30 && Part("HDG_AR15_Magazine_20").magazineWindow == null,
+            "Without an ammunition integration the window shows a full magazine; magazines without a window show none");
+        m4Comp.MagazineRounds = 12;
+        Check(m4Comp.WindowRounds(pmag) == 12, "An integration's magazine count drives the window");
+        m4Comp.MagazineRounds = null;
         GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
         Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
             "A charging handle has a layer drawn over the upper receiver");

@@ -918,6 +918,15 @@ namespace Helodrace.ModernWar.ModularGraph
             if (magazine != null && animator.RoundsLoaded > 1) AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, 1f);
         }
 
+        private readonly List<GraphPartLayer> windowLayers = new List<GraphPartLayer>();
+
+        /// <summary>Rounds in the inserted magazine: those loaded, less the one in the chamber.</summary>
+        private int WindowRounds(GraphWeaponPartDef magazine)
+        {
+            if (animator.RoundsLoaded < 0) return comp.WindowRounds(magazine);
+            return Math.Max(0, Math.Min(magazine.capacity, animator.RoundsLoaded - (chamberAmmo != null ? 1 : 0)));
+        }
+
         /// <summary>Opacity of the upper receiver, which hides the chambered round's brass where the barrel does not.</summary>
         private float ChamberCoverAlpha()
         {
@@ -1068,6 +1077,14 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
+                if (node.def.magazineWindow != null)
+                {
+                    // The rounds behind the window move and fade with the magazine; no node, so they get no selection rim.
+                    windowLayers.Clear();
+                    GraphMagazineWindowUtility.AddLayers(node.def, WindowRounds(node.def), windowLayers);
+                    foreach (GraphPartLayer layer in windowLayers)
+                        drawItems.Add(new DrawItem { part = node.def, layer = layer, shift = shift, alpha = alpha });
+                }
             }
             AddRounds(now);
             AddLauncher(now);
