@@ -251,8 +251,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 float drive = Mathf.Clamp(s.gasBalance, 0.5f, 2f);
                 // Parts strike harder with a stronger cartridge's recoil impulse.
                 float hit = (0.016f + 0.04f * (Mathf.Clamp(drive, 0.6f, 1.6f) - 1f)) * Mathf.Clamp(MathF.Sqrt(s.cartridge.energy), 0.3f, 1.4f);
-                float back = cycle * 0.42f / MathF.Sqrt(drive);
-                float lockTime = cycle * 0.85f;
+                float back = cycle * GraphWeaponAnimator.BufferBottom / MathF.Sqrt(drive);
+                float lockTime = cycle * GraphWeaponAnimator.LockAt;
                 // Carrier bottoming in the buffer: a dull, low clack (the buffer weight is damped).
                 AddImpact(output, back, hit * 0.9f * drive, 700f, 0.008f, noise);
                 // Bolt locking into the barrel extension: a short, dry metallic snap.

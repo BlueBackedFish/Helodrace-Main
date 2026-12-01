@@ -272,9 +272,43 @@ public sealed partial class Checks : GameComponent
             hammerNeverLeads &= 1f - fall / GraphWeaponAnimator.HammerFallen <= Math.Min(1f, Math.Max(0f, (GraphWeaponAnimator.RearStroke(t) - 0.05f) / 0.4f)) + 0.001f;
             lastFall = fall;
         }
-        Check(recoilPeak > 0.99f && GraphWeaponAnimator.CarrierAt(0.2f) > 0.95f && GraphWeaponAnimator.CarrierAt(0.2f) - GraphWeaponAnimator.CarrierAt(0.06f) > 0.9f
+        Check(recoilPeak > 0.99f && GraphWeaponAnimator.CarrierAt(GraphWeaponAnimator.BufferBottom) > 0.999f
               && GraphWeaponAnimator.HammerFall(0.05f) > 30f && GraphWeaponAnimator.HammerFall(0.3f) < 0.001f && hammerFollows && hammerNeverLeads,
-            "The gas blows the carrier all the way back within a fifth of the cycle, and the hammer falls first and is then pushed back with the carrier's travel");
+            "The gas blows the carrier back into the buffer, and the hammer falls first and is then pushed back with the carrier's travel");
+        // Direct-impingement order: gas delay, unlock, rearward stroke slowing into the buffer, ejection on the way back,
+        // a rest against the buffer, a spring-driven return, and the bolt turned shut in the last millimetres.
+        bool rearSlows = true, rearMonotonic = true, returnMonotonic = true;
+        float lastRear = 0f, lastStep = float.MaxValue;
+        for (float t = GraphWeaponAnimator.UnlockEnd + 0.01f; t <= GraphWeaponAnimator.BufferBottom; t += 0.01f)
+        {
+            float travel = GraphWeaponAnimator.CarrierAt(t), step = travel - lastRear;
+            rearMonotonic &= travel >= lastRear - 1e-5f;
+            if (lastRear > 0f) rearSlows &= step <= lastStep + 1e-4f;
+            lastStep = step;
+            lastRear = travel;
+        }
+        float lastReturn = 1f;
+        for (float t = GraphWeaponAnimator.ReturnStart; t <= 1f; t += 0.01f)
+        {
+            float travel = GraphWeaponAnimator.CarrierAt(t);
+            returnMonotonic &= travel <= lastReturn + 1e-5f;
+            lastReturn = travel;
+        }
+        Check(GraphWeaponAnimator.CarrierAt(GraphWeaponAnimator.GasDelay) < 1e-4f
+              && Math.Abs(GraphWeaponAnimator.CarrierAt(GraphWeaponAnimator.UnlockEnd) - GraphWeaponAnimator.UnlockTravel) < 1e-4f
+              && rearMonotonic && rearSlows && returnMonotonic
+              && GraphWeaponAnimator.CarrierAt((GraphWeaponAnimator.BufferBottom + GraphWeaponAnimator.ReturnStart) * 0.5f) > 0.999f
+              && Math.Abs(GraphWeaponAnimator.CarrierAt(GraphWeaponAnimator.ChamberAt) - GraphWeaponAnimator.UnlockTravel) < 1e-4f
+              && GraphWeaponAnimator.CarrierAt(GraphWeaponAnimator.LockAt) < 1e-4f && GraphWeaponAnimator.CarrierAt(0.99f) < 1e-4f,
+            "The carrier waits for the gas, unlocks, slows into the buffer, rests, returns and turns the bolt shut before the next shot");
+        Check(GraphWeaponAnimator.EjectFraction > GraphWeaponAnimator.UnlockEnd && GraphWeaponAnimator.EjectFraction < GraphWeaponAnimator.BufferBottom
+              && Math.Abs(GraphWeaponAnimator.CarrierAt(GraphWeaponAnimator.EjectFraction) - GraphWeaponAnimator.EjectTravel) < 0.01f,
+            "The case is thrown out during the rearward stroke, once the carrier has drawn it clear of the port: " + GraphWeaponAnimator.EjectFraction);
+        Check(GraphWeaponAnimator.HandleAt(0.5f) > 0.999f && GraphWeaponAnimator.HandleAt(0.6f) > 0.999f
+              && GraphWeaponAnimator.HandleAt(0.7f) > GraphWeaponAnimator.UnlockTravel && GraphWeaponAnimator.HandleAt(0.8f) < 1e-4f
+              && GraphWeaponAnimator.HandleAt(0.66f) - GraphWeaponAnimator.HandleAt(0.7f) < GraphWeaponAnimator.HandleAt(0.7f) - GraphWeaponAnimator.HandleAt(0.74f)
+              && GraphWeaponAnimator.HandleEjectFraction > 0f && GraphWeaponAnimator.HandleEjectFraction < 0.5f,
+            "The charging handle is pulled, held, and snapped forward by the spring, gathering speed until the bolt closes");
         GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
         Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
             "A charging handle has a layer drawn over the upper receiver");

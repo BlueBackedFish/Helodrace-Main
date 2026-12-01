@@ -105,7 +105,7 @@ namespace Helodrace.ModernWar.ModularGraph
             chargeStart = now;
             this.ejectionPort = ejectionPort;
             if (Stoppage == GraphStoppage.FailureToFeed || (!hasGas && hammerDown))
-                casings.Add(new Casing { start = now + 0.3 * SlowMotion / 4f, origin = ejectionPort, spin = RandomSpin() });
+                casings.Add(new Casing { start = now + HandleEjectFraction * ChargeSeconds * SlowMotion / 4f, origin = ejectionPort, spin = RandomSpin() });
             Stoppage = GraphStoppage.None;
             hammerDown = false;
             hammerChangedAt = now;
@@ -127,7 +127,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (RoundsLoaded > 0) RoundsLoaded--;
                     flashAt = start;
                 }
-                double ejectAt = start + cycleSeconds * 0.2;
+                double ejectAt = start + cycleSeconds * EjectFraction;
                 if (hasGas && !stuck && now >= ejectAt && !ejected.Contains(-ejectAt))
                 {
                     ejected.Add(-ejectAt);
@@ -168,18 +168,64 @@ namespace Helodrace.ModernWar.ModularGraph
         /// </summary>
         public const float HammerFallen = 38f;
 
+        // Direct-impingement cycle, as fractions of one shot interval (Docs/ModularWeapon_GraphPartAnimations.md, 발사 주기).
+        /// <summary>Bullet passes the gas port and the gas reaches the carrier key; the carrier has not moved yet.</summary>
+        public const float GasDelay = 0.04f;
+        /// <summary>The carrier's free travel and the cam pin turning the bolt out of its locking lugs end here.</summary>
+        public const float UnlockEnd = 0.1f;
+        /// <summary>Carrier travel taken up by free travel and bolt rotation (about 7 mm of 89 mm).</summary>
+        public const float UnlockTravel = 0.08f;
+        /// <summary>The carrier bottoms in the buffer tube.</summary>
+        public const float BufferBottom = 0.36f;
+        /// <summary>The buffer spring starts driving the carrier forward again.</summary>
+        public const float ReturnStart = 0.42f;
+        /// <summary>The bolt face seats the round in the chamber and stops; the carrier keeps going.</summary>
+        public const float ChamberAt = 0.84f;
+        /// <summary>The carrier has turned the bolt into its lugs and is back in battery.</summary>
+        public const float LockAt = 0.9f;
+        /// <summary>Carrier travel at which the extracted case clears the port and the ejector throws it out.</summary>
+        public const float EjectTravel = 0.6f;
+
         /// <summary>
         /// How far the gas has blown the carrier back, 0 to 1, at the fraction <paramref name="t"/> of a firing
-        /// cycle: a quick stroke that starts the moment the round leaves (an impulse, so it eases out).
+        /// cycle: no movement until the gas arrives, a short unlocking stroke, then the main stroke that slows as
+        /// the buffer spring compresses until the carrier bottoms in the tube.
         /// </summary>
         public static float RearStroke(float t)
         {
-            float x = Ramp01((t - 0.06f) / 0.14f);
-            return 1f - (1f - x) * (1f - x);
+            if (t <= GasDelay) return 0f;
+            if (t < UnlockEnd) return UnlockTravel * Ramp01((t - GasDelay) / (UnlockEnd - GasDelay));
+            float x = Ramp01((t - UnlockEnd) / (BufferBottom - UnlockEnd));
+            return UnlockTravel + (1f - UnlockTravel) * (1f - (1f - x) * (1f - x));
         }
 
-        /// <summary>Carrier travel at <paramref name="t"/>: the fast stroke back, then the spring returns it.</summary>
-        public static float CarrierAt(float t) => RearStroke(t) * (1f - Smooth((t - 0.32f) / 0.4f));
+        /// <summary>
+        /// Carrier travel at <paramref name="t"/>: the rearward stroke, a short rest against the buffer, the spring
+        /// driving it forward through feeding, and the last few millimetres where the stopped bolt is turned shut.
+        /// </summary>
+        public static float CarrierAt(float t)
+        {
+            if (t < ReturnStart) return RearStroke(t);
+            if (t < ChamberAt)
+            {
+                // Spring-driven: it gathers speed, is slowed briefly while the bolt strips the next round, and
+                // runs into the chamber.
+                float x = Ramp01((t - ReturnStart) / (ChamberAt - ReturnStart));
+                float eased = x * x * (3f - 2f * x);
+                return UnlockTravel + (1f - UnlockTravel) * (1f - eased);
+            }
+            return UnlockTravel * (1f - Ramp01((t - ChamberAt) / (LockAt - ChamberAt)));
+        }
+
+        /// <summary>Cycle fraction at which the case is thrown out: the rearward stroke reaching <see cref="EjectTravel"/>.</summary>
+        public static readonly float EjectFraction = FirstRearTravel(EjectTravel);
+
+        private static float FirstRearTravel(float travel)
+        {
+            for (float t = 0f; t <= BufferBottom; t += 0.0005f)
+                if (RearStroke(t) >= travel) return t;
+            return BufferBottom;
+        }
 
         /// <summary>
         /// Hammer fall in degrees (0 cocked, 38 fallen) at <paramref name="t"/>: it falls as the round fires and is
@@ -188,7 +234,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// </summary>
         public static float HammerFall(float t, float travelScale = 1f)
         {
-            float fall = Ramp01(t / 0.06f);
+            // Down on the firing pin before the gas reaches the carrier.
+            float fall = Ramp01(t / GasDelay);
             float pushed = Ramp01((RearStroke(t) * travelScale - 0.05f) / 0.4f);
             return HammerFallen * fall * (1f - pushed);
         }
@@ -220,10 +267,36 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             double chargeLength = ChargeSeconds * SlowMotion / 4f;
             if (now >= chargeStart + chargeLength) return 0f;
-            float t = (float)((now - chargeStart) / chargeLength);
-            if (t < 0.55f) return Smooth(t / 0.55f);
-            if (t < 0.7f) return 1f;
-            return 1f - Smooth((t - 0.7f) / 0.3f);
+            return HandleAt((float)((now - chargeStart) / chargeLength));
+        }
+
+        private const float HandlePullEnd = 0.5f, HandleReleaseAt = 0.62f, HandleChamberAt = 0.76f, HandleLockAt = 0.8f;
+
+        /// <summary>
+        /// Charging handle travel at the fraction <paramref name="t"/> of a charge: pulled back by hand, held, then let
+        /// go so the buffer spring snaps it forward (gathering speed), and the bolt is turned shut in the last few
+        /// millimetres.
+        /// </summary>
+        public static float HandleAt(float t)
+        {
+            if (t < HandlePullEnd) return Smooth(t / HandlePullEnd);
+            if (t < HandleReleaseAt) return 1f;
+            if (t < HandleChamberAt)
+            {
+                float x = Ramp01((t - HandleReleaseAt) / (HandleChamberAt - HandleReleaseAt));
+                return UnlockTravel + (1f - UnlockTravel) * (1f - x * x);
+            }
+            return UnlockTravel * (1f - Ramp01((t - HandleChamberAt) / (HandleLockAt - HandleChamberAt)));
+        }
+
+        /// <summary>Charge fraction at which the pulled handle draws the case clear of the port.</summary>
+        public static readonly float HandleEjectFraction = FirstHandleTravel(EjectTravel);
+
+        private static float FirstHandleTravel(float travel)
+        {
+            for (float t = 0f; t <= HandlePullEnd; t += 0.0005f)
+                if (HandleAt(t) >= travel) return t;
+            return HandlePullEnd;
         }
 
         /// <summary>Carrier travel from battery: 0 forward, 1 fully back.</summary>

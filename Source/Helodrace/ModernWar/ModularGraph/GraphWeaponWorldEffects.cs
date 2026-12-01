@@ -130,7 +130,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     velocity = ModularTransform2D.RotateForWorldYaw(local, pose.bodyAngle),
                     angle = pose.bodyAngle + (float)random.NextDouble() * 360f,
                     spin = ((float)random.NextDouble() * 2f - 1f) * 900f,
-                    start = clock + 0.2 * 60.0 / Math.Max(200f, comp.Performance.RoundsPerMinute),
+                    start = clock + GraphWeaponAnimator.EjectFraction * 60.0 / Math.Max(200f, comp.Performance.RoundsPerMinute),
                 });
             }
         }
