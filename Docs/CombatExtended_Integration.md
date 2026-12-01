@@ -557,3 +557,106 @@ Main 코드에는 CE 이름이 들어가지 않는다.
   - `BulletCE`였던 M6A3 직격은 이제 리졸버가 `TakeDamage`로 직접 친다. 그래서 CE `BulletCE`의 전투 기록(`BattleLogEntry_RangedImpact`)이 남지 않을 수 있다.
   - Main 한국어 번역에서 `HD_40mmM381HE_Proj`·`HD_40mmM433HEDP_Proj`·`HD_40mmM651CS_Proj` 라벨이 "수류탄"이다(유탄이 맞다). Main 번역은 덮어쓰지 않고 기록만 한다. CE 쪽 새 라벨은 "유탄"으로 썼다.
   - TOW·M222(4단계 클래스)와 Switchblade(5단계)는 아직 리졸버를 부르지 않는다. 직격 값 표에는 이미 들어 있으므로 4·5단계에서 `Detonate`만 부르면 된다.
+
+## 17. 4단계 기록 (2026-12-01)
+
+유도 미사일을 일반화했다(§5.2, D1·D5·D7). 대상은 TOW·M47 이전, Javelin, Hellfire다.
+
+### 17.1 Main
+
+Main 코드에는 CE 이름이 들어가지 않는다.
+
+- `PredatorUav.ExternalHellfireLaunch`(정적 위임): MQ-1이 레일의 투사체 Def를 쏘기 전에 부른다. 외부 체계가 그 Def를 자기 투사체로 쏘면 true를 돌려준다. 인자는 항공기, 투사체 Def, 발사 지점(지면 좌표), 표적, 항공기 속도(칸/틱)다. 없거나 false면 이전처럼 `Projectile_Hellfire`를 쏜다.
+
+### 17.2 Helodrace-CombatExtended
+
+- `CEGuidedMissiles.cs`: 유선 전용 `Projectile_WireGuidedCE`를 둘로 나눴다.
+  - `GuidedMissileCE`(구체 클래스): 비행과 착탄을 맡는다.
+    - 기존 `GuidedMissileTrajectoryWorkerCE` 위에서 헤로드 `MissileFlightModel`로 난다. 기체·프로파일·충돌 규칙은 그대로다.
+    - 유도는 Main `Projectile_GuidedMissile`처럼 하위 클래스 훅(조준점, 흔들림, 유도장, 조향, 유도 전/후 처리)으로 갈아 끼운다. 기본값은 자체 탐색기다. 짐벌 판정(`seekerFieldDegrees`)은 높이를 포함하므로 급강하 중에도 표적을 본다.
+    - 운반체 속도(`SetCarrierSpeed`)를 받는다. 모터가 꺼진 동안은 `motorOffTexPath` 그림을 쓴다.
+    - `Impact`는 항상 `CEWarheadResolver.Detonate(this, hitThing, base.Impact)`다. 직격 다음에 CE 폭발과 파편이 온다. 리졸버는 고치지 않았고, 확장점도 필요 없었다.
+  - `WireGuidedMissileCE`(추상): 유선 SACLOS를 맡는다. 유선 풀기·걸림·절단, 발사기 상실, 추적기 시야, 유선 그리기를 여기로 옮겼다.
+  - `Projectile_TowCE`, `Projectile_M47DragonCE`: 기반 클래스 이름만 바꿨다. 동작은 바꾸지 않았다(연막 표류, 펄스 조향, 2026-11-14 무유도 낙하 포함). 저장 키도 그대로다. 달라진 점은 착탄이 리졸버를 거친다는 것 하나다. 그래서 이제 직격 피해가 들어간다. 전에는 CE `ProjectileCE.Impact`가 폭발만 냈다.
+- 수직 속도와 착탄 방향
+  - 매 틱 기체의 3차원 변위를 CE `velocity`로 넘긴다. CE가 그 선분에서 충돌점을 정한다.
+  - 리졸버와 인간형 스코프는 `ExactPosition − LastPos`에서 방향을 읽는다. 그래서 다이브의 실제 강하각이 착탄까지 간다.
+  - 오버플라이 신관은 `LastPos`를 충돌점 바로 위에 둔다. 그래서 탄두 방향이 수직이 된다(Main의 90°와 같다).
+- `CEGuidedMissileSeekers.cs`(새 파일)
+  - `Projectile_HellfireCE`: 유도 규칙은 Main `Projectile_Hellfire`와 같다.
+    - AGM-114K(반능동 레이저): 레이저 점(`LaserDesignation`)에 쏘면 그 점을 탄다. 점이 꺼지거나 다른 표적으로 옮기면 유도를 잃는다. 다른 곳에 쏘면 발사 항공기의 레이저를 타고, 항공기가 없어지면 유도를 잃는다.
+    - AGM-114L(레이더): 기본 탐색기를 쓰는 발사 후 망각 미사일이다.
+    - 표적은 MQ-1이 정한다. 획득 장비(`TargetAcquisition` 스테이션)나 지상 레이저 지시가 그 표적을 준다.
+  - `CEHellfireLaunch`: §17.1 위임을 채운다. 발사 높이는 Def의 `launchHeight`(6칸), 운반체 속도는 항공기 속도다.
+  - D5 요격:
+    - CE 대투사체 CIWS(`VerbCIWSProjectile`)는 `flyOverhead` 투사체만 고른다. 우리 미사일은 직사 충돌이 필요해서 `flyOverhead`를 켤 수 없다.
+    - 그래서 `CompGuidedMissileCIWSTarget`(`CompCIWSTarget` 파생)를 단 Def도 `VerbProperties_CIWSProjectile.Interceptable`·`InitAllTargets`에 들어가게 했다(Harmony Postfix). 속도 상한(`maximumSpeed`)은 CE 규칙 그대로다.
+    - 이 컴프는 다음을 맡는다.
+      - 예측 위치: 기체 속도로 직선 예측
+      - 피아: 발사자 기준
+      - 명중: CIWS 탄 선분과 미사일 실제 3차원 위치 사이의 거리. 그려지는 위치는 높이만큼 올라가 있어 쓰지 않는다.
+    - 맞으면 CE `CompCIWSImpactHandler_Projectile`로 터지지 않고 사라진다(CE의 포탄 처리와 같다).
+    - XML의 `CompProperties_GuidedMissileCIWSTarget`는 일부러 `CompProperties_CIWSTarget`를 상속하지 않는다. CE의 그 `ConfigErrors` 조건이 반대로 되어 있어 파생 컴프마다 설정 오류가 나기 때문이다.
+  - `CEUnloadedLauncherGraphic`: Main `UnloadedWeaponGraphicUtility.LoadedStateProviders`에 CE 탄창 상태를 등록했다. 그래서 탄창이 빈 M47·Javelin이 빈 발사기 그림(조준기·CLU만)을 보인다. 전에는 CE에서 이 제공자가 없어 늘 장전 그림이었다.
+- 모터 연소(§5.2 지시 3): 네 미사일 모두 헤로드 기체 모델의 모터를 그대로 쓰고, CE `speedGain`/`fuelTicks`는 0이다.
+  - CE 연소는 현재 속도 방향으로 가속만 더한다. 그런데 기체 모델은 매 틱 속도 자체를 정한다(부스트·지속·항력·하중 제한 선회·로프트). 둘을 겹칠 수 없다.
+  - CE로 표현할 수 있는 부분이 없다. 비행 중 연소하는 비유도 로켓은 3단계 방식(`ProjectileCE_HelodWarhead` + `speedGain`)을 쓴다.
+- 분류
+  - LANCE LRA7: 발사 순간 비행을 해결하는 결합질량 사격(`Projectile_LanceLra7`)이다.
+  - ZAPER X26: 전극 탐침(`Projectile_ZaperX26Probe`)이다.
+  - 둘 다 미사일이 아니라서 그대로 두었다.
+- XML(`Patches/CombatExtended_HelodOrdnance.xml`, `Defs/Ammo/Ammo_HelodMissilesCE.xml`)
+  - TOW·M222: 요격 컴프 2종을 더했다.
+  - Javelin(`HD_FGM148_Proj`)
+    - 클래스는 `GuidedMissileCE`다. Main 기체값(Dive, 로프트 15칸, 다이브 60°, 탐색기 60°)을 그대로 쓴다.
+    - 탄은 `AmmoDef`(RocketHEAT), `AmmoSet_HDFGM148`다.
+    - 발사기: Main 발사관 장전기를 빼고 다음을 붙였다.
+      - CE 1발 탄창(재장전 10초), `Verb_ShootGuidedMissileCE`
+      - 준비 4.5초는 탐색기 고정 시간이다.
+      - 사거리 9.9–79.9, 지점 사격 불가
+  - Hellfire K·L
+    - 클래스는 `Projectile_HellfireCE`다.
+    - 미사일 품목은 `AmmoDef`(RocketHEAT, 유폭용 `detonateProjectile`)다. `AmmoSet_HDAGM114`는 탄약 카드 연결용이라 이 탄약을 쓰는 총은 없다. MQ-1 레일 장전은 그대로다.
+  - 값(D7): CE 저작값이 없어서 CE TOW(286·430 mm·폭풍 279 r2·파편 62)를 기준으로 CE 척도로 정했다 **[게임]**.
+
+| 탄 | 직격 | Sharp mm RHA | Blunt | 폭풍 | 파편 (대/소) | CE 속도 |
+|---|---|---|---|---|---|---|
+| FGM-148 | 340 | 750 | 95 | 300 · r2.2 | 30 / 40 | 50 |
+| AGM-114K·L | 360 | 800 | 100 | 330 · r2.5 | 36 / 44 | 100 |
+
+  - 위 값은 헤로드 `directDamageAmount`(140·220)와 1.5배 넘게 다르다. 그래서 로드 로그의 `CE-authored warhead values ... differ`에 나온다. 제트 RHA는 헤로드와 같다.
+  - 한국어 DefInjected: `AmmoSet_HDFGM148`, `AmmoSet_HDAGM114` 라벨.
+
+### 17.3 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0. DLL은 커밋하지 않았다.
+- xpath 검사(`xpath_check.py`): 766개 연산 중 대상 없음 0. 새 Def와 참조(`RocketHEAT`, `Fragment_Large/Small`, `AmmoSet_84x246mmR`, 두 탄약 세트)도 모두 있다.
+- 인게임 확인 목록:
+  1. 로드 로그에 오류가 없는지. `CE-authored warhead values ... differ`에 FGM-148, AGM-114K·L 직격 차이가 나오는지.
+  2. TOW·M47 회귀: 유선 유도, 연막 표류, 유선 걸림·절단 뒤 낙하, 표적 변경, 활성 미사일 중 사격 차단이 이전과 같은지. 직격하면 직격 피해와 폭발이 모두 들어가는지(디버그 `warhead-jet:` 출처).
+  3. Javelin
+     - 장전(1발), 빈 발사기에서 CLU 그림, 준비 4.5초가 맞는지
+     - 먼 표적: 약 15칸까지 상승한 뒤 급강하해서 위에서 맞는지
+     - 가까운 표적(10–20칸): 일찍 급강하하는지
+     - 표적이 움직일 때 쫓아가는지
+     - 착탄 방향: 디버그 표시의 진입 방향이 아래를 향하는지
+  4. 지붕: 지붕 아래에서 쏘면 상승하다 천장에 맞는다. 지붕 아래 표적에는 지붕에서 터진다. 둘 다 CE 지붕 충돌 규칙이다(Main 미사일은 지붕을 무시한다). 이 동작을 받아들일지 확인한다.
+  5. Hellfire(MQ-1)
+     - 레일 장전과 발사
+     - K: 지상 레이저 점을 따라가는지. 점을 끄거나 옮기면 유도를 잃고 떨어지는지. MQ-1 자체 레이저 표적에서 항공기를 잃으면 유도를 잃는지.
+     - L: 발사 후 스스로 맞는지
+     - 높이 6칸에서 출발해 강하하는지
+     - 미사일이 MQ-1 자신에 맞지 않는지
+  6. CIWS
+     - CE CIWS(예: 대투사체 verb를 가진 포탑)가 적 TOW·M222·Javelin을 잡아 쏘고, 맞히면 미사일이 사라지는지
+     - 아군 미사일은 쏘지 않는지
+     - 목표 관리 창에 미사일 Def가 나오는지
+     - Hellfire는 CE 기본 속도 상한(80칸/초)보다 빨라서 잡히지 않는 것이 정상이다.
+  7. 탄약 유폭: Javelin 발사관과 Hellfire 품목이 불에 타면 터지는지.
+- 남은 문제:
+  - 높이 단위
+    - 기체 모델의 높이는 칸이다. 이 값을 그대로 CE 높이(1칸 = 1.75 m, 가로 1칸 = 5 m)에 넣는다. TOW 때부터 이렇게 했다.
+    - 그래서 1단계 스코프가 미터로 바꾼 방향은 다이브보다 얕다(60° 다이브는 약 31°).
+    - 인간형 방어구 판정에는 영향이 작다. 차량 상면 판정을 연결할 때(§6, Lobos 재개) 이 환산을 정해야 한다.
+  - BGM-71F TOW 2B(오버플라이)는 CE 탄약 세트에 없다. M220에서는 BGM-71A만 쏜다. 신관 방향은 위와 같이 준비해 두었다.
+  - 요격된 미사일은 터지지 않고 사라진다(CE 포탄과 같다). 탄두가 터지게 하려면 `CompCIWSImpactHandler` 파생이 필요하다.
