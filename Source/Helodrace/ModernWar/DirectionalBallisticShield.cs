@@ -351,14 +351,7 @@ namespace Helodrace.ModernWar
             TryDamageViewport(pawn);
 
             float effectiveArmor = Mathf.Max(ArmorRating(dinfo) - dinfo.ArmorPenetrationInt, 0f);
-            float durabilityRatio = parent.MaxHitPoints > 0
-                ? Mathf.Clamp01((float)parent.HitPoints / parent.MaxHitPoints)
-                : 0f;
-            float failureThreshold = Mathf.Clamp01(Props.durabilityFailureThreshold);
-            float durabilityFactor = failureThreshold <= 0f
-                || durabilityRatio >= failureThreshold
-                ? 1f
-                : durabilityRatio / failureThreshold;
+            float durabilityFactor = DurabilityFactor;
             bool blocked;
             Helodrace.Ballistics.HumanoidBallisticImpact physical =
                 Helodrace.Ballistics.HumanoidBallisticImpact.For(pawn, dinfo.Def);
@@ -400,6 +393,59 @@ namespace Helodrace.ModernWar
 
         public Helodrace.Ballistics.ArmorLayupDef Layup =>
             parent.def.GetModExtension<Helodrace.Ballistics.BallisticLayupExtension>()?.layup;
+
+        /// <summary>Layup effectiveness falls off below the failure threshold of shield durability. [game]</summary>
+        private float DurabilityFactor
+        {
+            get
+            {
+                float durabilityRatio = parent.MaxHitPoints > 0
+                    ? Mathf.Clamp01((float)parent.HitPoints / parent.MaxHitPoints)
+                    : 0f;
+                float failureThreshold = Mathf.Clamp01(Props.durabilityFailureThreshold);
+                return failureThreshold <= 0f || durabilityRatio >= failureThreshold
+                    ? 1f
+                    : durabilityRatio / failureThreshold;
+            }
+        }
+
+        /// <summary>
+        /// A round that another armour system (the optional Combat Extended module) routes to this shield. The
+        /// shield only meets rounds arriving inside its frontal arc around the torso facing; for those it resolves
+        /// its layup like <see cref="ResolvePhysical"/> and applies its own viewport and durability rules.
+        /// Returns false when the round comes from outside the shield face (the shield is not involved).
+        /// <paramref name="damageAmount"/> becomes the wound after the shield, or the blunt trauma when stopped.
+        /// </summary>
+        internal bool ResolveExternalHit(Helodrace.Ballistics.HumanoidBallisticImpact physical, ref float damageAmount,
+            out bool stopped)
+        {
+            stopped = false;
+            Pawn pawn = Wearer;
+            Helodrace.Ballistics.ArmorLayupDef layup = Layup;
+            if (pawn == null || layup == null || physical == null || physical.Stopped
+                || !Helodrace.Ballistics.BallisticGeometry.ArrivesWithinFrontalArc(physical.LocalTravel, Props.frontalArcDegrees))
+            {
+                return false;
+            }
+
+            TryDamageViewport(pawn);
+            float obliquity = Helodrace.Ballistics.BallisticGeometry.TryObliquity(physical.LocalTravel,
+                System.Numerics.Vector3.UnitZ, out float angle) ? angle : Mathf.PI * 0.5f;
+            float incoming = damageAmount;
+            DamageDef def = physical.damageDef;
+            physical.ResolveLayup(layup, obliquity, 0.4f + 0.6f * DurabilityFactor, parent.def.defName,
+                ref damageAmount, ref def, out stopped, out _);
+            physical.resolvedThings.Add(parent);
+            DamageShield(Mathf.Max(1f, incoming * Mathf.Max(stopped
+                ? Props.durabilityDamageOnBlock
+                : Props.durabilityDamageOnPenetrate, 0f)), -1f, null, null);
+            if (pawn.Spawned)
+            {
+                if (stopped) EffecterDefOf.Deflect_Metal.Spawn().Trigger(pawn, pawn);
+                else MoteMaker.ThrowText(pawn.DrawPos, pawn.Map, "HD_BallisticShield_Penetrated".Translate(), 1.9f);
+            }
+            return true;
+        }
 
         /// <summary>
         /// The shield is a flat panel held toward the wearer's facing. A perforating round continues with its
@@ -501,9 +547,12 @@ namespace Helodrace.ModernWar
             return false;
         }
 
-        private void DamageShield(DamageInfo incomingDamage, float factor)
+        private void DamageShield(DamageInfo incomingDamage, float factor) =>
+            DamageShield(Mathf.Max(1f, incomingDamage.Amount * Mathf.Max(factor, 0f)), incomingDamage.Angle,
+                incomingDamage.Instigator, incomingDamage.Weapon);
+
+        private void DamageShield(float amount, float angle, Thing instigator, ThingDef weapon)
         {
-            float amount = Mathf.Max(1f, incomingDamage.Amount * Mathf.Max(factor, 0f));
             processingShieldDamage = true;
             try
             {
@@ -511,9 +560,9 @@ namespace Helodrace.ModernWar
                     DamageDefOf.Deterioration,
                     amount,
                     0f,
-                    incomingDamage.Angle,
-                    incomingDamage.Instigator,
-                    weapon: incomingDamage.Weapon));
+                    angle,
+                    instigator,
+                    weapon: weapon));
             }
             finally
             {

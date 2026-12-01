@@ -352,6 +352,59 @@ namespace Helodrace.Ballistics
                 + 0.254829592) * t * Math.Exp(-z * z);
             return (float)(x >= 0 ? 0.5 * (1.0 + erf) : 0.5 * (1.0 - erf));
         }
+
+        /// <summary>
+        /// Lowest speed that perforates the whole layup at normal incidence without scatter: each layer's V50 is
+        /// met in turn with the Lambert-Jonas residual, and ceramic faces erode and flatten the core as in
+        /// <see cref="ResolveLayer"/>. [physical form, game coefficients]
+        /// </summary>
+        public static float LayupLimitVelocity(IReadOnlyList<KineticLayer> layers, PenetratorClass penetratorClass,
+            float massKg, float diameterM)
+        {
+            if (layers == null || layers.Count == 0 || massKg <= 0f || diameterM <= 0f) return 0f;
+            float low = 0f, high = 200f;
+            while (!PerforatesAtNormal(layers, penetratorClass, massKg, diameterM, high))
+            {
+                high *= 2f;
+                if (high > 1e6f) return high;
+            }
+            for (int i = 0; i < 48; i++)
+            {
+                float mid = 0.5f * (low + high);
+                if (PerforatesAtNormal(layers, penetratorClass, massKg, diameterM, mid)) high = mid;
+                else low = mid;
+            }
+            return high;
+        }
+
+        private static bool PerforatesAtNormal(IReadOnlyList<KineticLayer> layers, PenetratorClass penetratorClass,
+            float massKg, float diameterM, float speed)
+        {
+            float mass = massKg, diameter = diameterM, velocity = speed;
+            for (int i = 0; i < layers.Count; i++)
+            {
+                KineticMaterial material = layers[i].Material;
+                float limit = LimitVelocity(material, penetratorClass,
+                    LosArealDensity(material, layers[i].ThicknessM, 0f, 1f), mass, diameter);
+                if (velocity <= limit) return false;
+                velocity = MathF.Sqrt(velocity * velocity - limit * limit);
+                if (material.Family == ArmorMaterialFamily.Ceramic)
+                {
+                    mass *= 1f - material.Erosion(penetratorClass);
+                    diameter *= material.Mushroom(penetratorClass);
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// RHA thickness (m) with the same ballistic limit as the layup against the given round: the layup's
+        /// rating in Combat Extended's unit. Used for display and AI only; hits still resolve the layup. [game]
+        /// </summary>
+        public static float LayupEquivalentThickness(IReadOnlyList<KineticLayer> layers, KineticMaterial rha,
+            PenetratorClass penetratorClass, float massKg, float diameterM) =>
+            rha == null ? 0f : EquivalentThickness(rha, penetratorClass,
+                LayupLimitVelocity(layers, penetratorClass, massKg, diameterM), massKg, diameterM);
     }
 
     /// <summary>Body coverage of a protective item in the body-part frame. Azimuth 0 = front, +90 = right.</summary>
@@ -466,6 +519,42 @@ namespace Helodrace.Ballistics
             float azimuth = MathF.Atan2(impact.Point.X, impact.Point.Z) * BallisticGeometry.RadToDeg;
             float height = radii.Y > 0f ? Math.Clamp(impact.Point.Y / radii.Y, -1f, 1f) : 0f;
             return new BodyHit(impact.Point, impact.OutwardNormal, Vector3.Normalize(localTravel), azimuth, height, impact.Obliquity);
+        }
+
+        /// <summary>
+        /// Like <see cref="Sample"/>, but the impact height is known (another flight model tracked the round's
+        /// altitude). The point lies on the part's horizontal section at that height fraction, on the side the
+        /// round arrives from; its position around that section is drawn uniformly. [game] Falls back to
+        /// <see cref="Sample"/> when no arriving side exists at that height.
+        /// </summary>
+        public static BodyHit SampleAtHeight(Vector3 radii, Vector3 localTravel, float heightFraction, ref BallisticRng rng)
+        {
+            float h = Math.Clamp(heightFraction, -1f, 1f);
+            float v = rng.NextFloat();
+            Vector3 scaled = Vector3.Normalize(localTravel / radii);
+            float ring = MathF.Sqrt(MathF.Max(0f, 1f - h * h));
+            float horizontal = ring * MathF.Sqrt(scaled.X * scaled.X + scaled.Z * scaled.Z);
+            // Facing condition on the unit sphere: dot(point, travel) < 0, i.e. horizontal cos(phi - psi) < -h sy.
+            float limit;
+            if (horizontal < 1e-6f)
+            {
+                if (h * scaled.Y >= 0f) return Sample(radii, localTravel, ref rng);
+                limit = MathF.PI;
+            }
+            else
+            {
+                float c = -h * scaled.Y / horizontal;
+                if (c <= -1f) return Sample(radii, localTravel, ref rng);
+                limit = c >= 1f ? MathF.PI : MathF.PI - MathF.Acos(c);
+            }
+            float psi = MathF.Atan2(scaled.Z, scaled.X);
+            float phi = psi + MathF.PI + (2f * v - 1f) * limit * 0.999f;
+            var unitHit = new Vector3(ring * MathF.Cos(phi), h, ring * MathF.Sin(phi));
+            Vector3 point = unitHit * radii;
+            Vector3 normal = Vector3.Normalize(unitHit / radii);
+            BallisticGeometry.TryObliquity(localTravel, normal, out float obliquity);
+            float azimuth = MathF.Atan2(point.X, point.Z) * BallisticGeometry.RadToDeg;
+            return new BodyHit(point, normal, Vector3.Normalize(localTravel), azimuth, h, obliquity);
         }
     }
 }

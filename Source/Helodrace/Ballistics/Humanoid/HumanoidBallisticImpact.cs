@@ -44,6 +44,11 @@ namespace Helodrace.Ballistics
         private bool uncoveredNoted;
         internal readonly HashSet<Thing> resolvedThings = new HashSet<Thing>();
         internal readonly HashSet<Apparel> processedHosts = new HashSet<Apparel>();
+        /// <summary>
+        /// Height of the impact on the head as a fraction of its half-height (-1 chin, +1 crown), when another
+        /// flight model tracked the round's altitude; NaN samples it like a vanilla hit.
+        /// </summary>
+        internal float knownHeadHeight = float.NaN;
 
         /// <summary>True when the round was stopped, or glanced off and left the body.</summary>
         public bool Stopped => penetrator.IsSpent || deflected;
@@ -259,7 +264,9 @@ namespace Helodrace.Ballistics
             float yaw = head ? HeadYaw : TorsoYaw;
             Vector3 localTravel = TravelIn(yaw);
             BallisticRng rng = context.StageRandom(ImpactStageIds.HitLocation);
-            hit = BodyHitGeometry.Sample(ShapeOf(bodyPart), localTravel, ref rng);
+            hit = head && !float.IsNaN(knownHeadHeight)
+                ? BodyHitGeometry.SampleAtHeight(ShapeOf(bodyPart), localTravel, knownHeadHeight, ref rng)
+                : BodyHitGeometry.Sample(ShapeOf(bodyPart), localTravel, ref rng);
             hitYaw = yaw;
             hitPart = bodyPart;
             hasHit = true;
@@ -390,6 +397,44 @@ namespace Helodrace.Ballistics
             return result.AbsorbedJ;
         }
 
+        /// <summary>
+        /// Resolves worn apparel that carries its own layup (soft vest, helmet shell) against the hit part, and
+        /// wears it by the absorbed energy. Returns false when a helmet shell does not cover the hit point: the
+        /// round passes that item untouched.
+        /// </summary>
+        internal bool ResolveApparelLayup(Apparel apparel, BallisticLayupExtension extension, ref float damAmount,
+            ref DamageDef damageDef, out bool stopped)
+        {
+            stopped = false;
+            ArmorLayupDef layup = extension.layup;
+            BodyHit bodyHit = HitOn(part);
+            Vector3? strikeNormal = null;
+            if (extension.shell != null)
+            {
+                // A helmet shell covers the head above its brim, except the open face.
+                if (!IsHead(part) || IsFace(part) || !extension.shell.Model.Contains(bodyHit.AzimuthDegrees, bodyHit.HeightFraction))
+                {
+                    NoteUncovered(apparel.def.defName);
+                    return false;
+                }
+                strikeNormal = bodyHit.LocalNormal;
+            }
+            else if (layup.KineticLayers[0].Material.Family == ArmorMaterialFamily.Metal)
+            {
+                strikeNormal = bodyHit.LocalNormal;
+            }
+            float absorbed = ResolveLayup(layup, bodyHit.SurfaceObliquity, 1f, apparel.def.defName,
+                ref damAmount, ref damageDef, out stopped, out int stoppingLayer, strikeNormal);
+            resolvedThings.Add(apparel);
+            // Same durability contract as other worn armour: wear from the absorbed energy.
+            int wear = GenMath.RoundRandom(absorbed * layup.WearPerJouleOf(stoppingLayer));
+            if (wear > 0)
+            {
+                apparel.TakeDamage(new DamageInfo(this.damageDef, wear));
+            }
+            return true;
+        }
+
         /// <summary>Penetration factor for layers that keep the vanilla roll after physical layers slowed the round.</summary>
         internal float VanillaPenetrationFactor => KineticBulletModel.VanillaPenetrationFactor(impactSpeed, penetrator.Speed);
 
@@ -499,35 +544,11 @@ namespace Helodrace.Ballistics
                 }
 
                 BallisticLayupExtension extension = apparel.def.GetModExtension<BallisticLayupExtension>();
-                ArmorLayupDef layup = extension?.layup;
-                if (layup != null)
+                if (extension?.layup != null)
                 {
-                    BodyHit hit = impact.HitOn(impact.part);
-                    Vector3? strikeNormal = null;
-                    if (extension.shell != null)
+                    if (impact.ResolveApparelLayup(apparel, extension, ref damAmount, ref damageDef, out bool stopped))
                     {
-                        // A helmet shell covers the head above its brim, except the open face.
-                        if (!HumanoidBallisticImpact.IsHead(impact.part) || HumanoidBallisticImpact.IsFace(impact.part)
-                            || !extension.shell.Model.Contains(hit.AzimuthDegrees, hit.HeightFraction))
-                        {
-                            impact.NoteUncovered(apparel.def.defName);
-                            return false;
-                        }
-                        strikeNormal = hit.LocalNormal;
-                    }
-                    else if (layup.KineticLayers[0].Material.Family == ArmorMaterialFamily.Metal)
-                    {
-                        strikeNormal = hit.LocalNormal;
-                    }
-                    float absorbed = impact.ResolveLayup(layup, hit.SurfaceObliquity, 1f, apparel.def.defName,
-                        ref damAmount, ref damageDef, out bool stopped, out int stoppingLayer, strikeNormal);
-                    impact.resolvedThings.Add(apparel);
-                    metalArmor = stopped && (layup.metallicEffect || apparel.def.apparel.useDeflectMetalEffect);
-                    // Same durability contract as other worn armour: wear from the absorbed energy.
-                    int wear = GenMath.RoundRandom(absorbed * layup.WearPerJouleOf(stoppingLayer));
-                    if (wear > 0)
-                    {
-                        apparel.TakeDamage(new DamageInfo(impact.damageDef, wear));
+                        metalArmor = stopped && (extension.layup.metallicEffect || apparel.def.apparel.useDeflectMetalEffect);
                     }
                     return false;
                 }
@@ -566,10 +587,12 @@ namespace Helodrace.Ballistics
 
         /// <summary>
         /// Resolves the physical parts of one carrier that cover the hit point. Parts without a layup keep the
-        /// vanilla roll. Returns true when a part stopped the round.
+        /// vanilla roll, or are skipped with <paramref name="physicalPartsOnly"/>. Returns true when a part stopped
+        /// the round.
         /// </summary>
         internal static bool ResolveInstalledParts(HumanoidBallisticImpact impact, Apparel host, CompModularArmor comp,
-            float armorPenetration, ref float damAmount, ref DamageDef damageDef, ref bool metalArmor)
+            float armorPenetration, ref float damAmount, ref DamageDef damageDef, ref bool metalArmor,
+            bool physicalPartsOnly = false)
         {
             bool stoppedHere = false;
             IReadOnlyList<InstalledModularArmorPart> installed = comp.InstalledParts;
@@ -593,6 +616,8 @@ namespace Helodrace.Ballistics
                     ?? record.part.ballisticLayup;
                 if (layup == null)
                 {
+                    // Another armour system (Combat Extended) has no scale for vanilla ratings: layup parts only.
+                    if (physicalPartsOnly) continue;
                     float rating = record.part.ArmorFor(damageDef.armorCategory);
                     if (rating > 0f)
                     {

@@ -87,6 +87,19 @@ namespace Helodrace.Ballistics
             return new Vector3(MathF.Sin(heading) * horizontal, -MathF.Sin(descent), MathF.Cos(heading) * horizontal);
         }
 
+        /// <summary>
+        /// True when a round travelling along <paramref name="localTravel"/> (holder frame, +Z = facing) comes from
+        /// within the frontal arc centred on the facing. A round falling straight down has no horizontal
+        /// bearing and does not meet a held face. [game]
+        /// </summary>
+        public static bool ArrivesWithinFrontalArc(Vector3 localTravel, float arcDegrees)
+        {
+            float x = -localTravel.X, z = -localTravel.Z;
+            if (x * x + z * z < Epsilon) return false;
+            float bearing = MathF.Atan2(x, z) * RadToDeg;
+            return MathF.Abs(bearing) <= Math.Clamp(arcDegrees, 0f, 360f) * 0.5f;
+        }
+
         /// <summary>Flat-fire descent angle from shooter muzzle height to impact height. [physical]</summary>
         public static float DescentDegrees(float muzzleHeight, float impactHeight, float flatDistance)
         {

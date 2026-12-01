@@ -230,6 +230,15 @@ internal static class KineticTests
         // Target table (Docs/Ballistic_Protection_System.md phase 2): stop <= 1 %, perforate >= 60 %,
         // reference velocity, normal incidence, undamaged.
         // Plates are worn in the IBTV carrier over its HG2 soft panel: evaluate the worn stack.
+        // Combat Extended display rating (mm RHA against a soft 8 g reference round): ordered like the protection levels.
+        float Rating(string name) => 1000f * KineticBulletModel.LayupEquivalentThickness(layups[name],
+            materials["HD_Armor_RHA"], PenetratorClass.Soft, 0.008f, 0.00782f);
+        check(Rating("HD_Layup_ESAPI") > Rating("HD_Layup_SAPI") && Rating("HD_Layup_SAPI") > Rating("HD_Layup_SoftHG2")
+            && Rating("HD_Layup_SoftHG2") > Rating("HD_Layup_SoftHG1") && Rating("HD_Layup_SoftHG1") > 0f
+            && Rating("HD_Layup_ShieldRF3") > Rating("HD_Layup_ShieldHG2"), "CE layup ratings follow protection levels");
+        if (Environment.GetEnvironmentVariable("HD_PRINT_CE_RATINGS") == "1")
+            foreach (string name in layups.Keys) Console.WriteLine("CE rating " + name + ": " + Rating(name).ToString("0.0") + " mm RHA");
+
         foreach (string plate in new[] { "HD_Layup_SAPI", "HD_Layup_ESAPI", "HD_Layup_RAMPART4800" })
             layups[plate + "+IBTV"] = layups[plate].Concat(layups["HD_Layup_SoftHG2"]).ToArray();
         Expect("HD_Layup_SAPI+IBTV", layups, sapiStops, new[] { a1, m995, m80a1, ball50, api50, api20 });
