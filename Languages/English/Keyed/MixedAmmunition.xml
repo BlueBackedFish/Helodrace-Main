@@ -27,7 +27,8 @@
   <HD_MixedAmmo_CommandMagazineDesc>Set the order of rounds in the magazine from the rounds of the loaded calibre. The order repeats.</HD_MixedAmmo_CommandMagazineDesc>
   <HD_MixedAmmo_Inspect>Loaded order: {0}</HD_MixedAmmo_Inspect>
   <HD_PersonalReload_Command>Reload ({0}/{1})</HD_PersonalReload_Command>
-  <HD_PersonalReload_CommandDesc>Reload the weapon now. Takes {0} seconds.</HD_PersonalReload_CommandDesc>
+  <HD_PersonalReload_CommandDesc>Reload the weapon now, on the move. Takes {0} seconds from empty. Weapons loaded round by round can fire the rounds already in.</HD_PersonalReload_CommandDesc>
   <HD_PersonalReload_Full>The weapon is fully loaded.</HD_PersonalReload_Full>
+  <HD_PersonalReload_InProgress>Already reloading.</HD_PersonalReload_InProgress>
   <HD_PersonalReload_Inspect>Rounds: {0}/{1}</HD_PersonalReload_Inspect>
 </LanguageData>

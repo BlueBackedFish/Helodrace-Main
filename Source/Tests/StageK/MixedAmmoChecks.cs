@@ -114,9 +114,9 @@ public sealed partial class Checks
         for(int i=0;i<8;i++)Check(PawnShot(shooter,target),"Native rifle shot "+(i+1));
         Check(magazine.Empty&&!shooter.equipment.PrimaryEq.PrimaryVerb.TryStartCastOn(target),"Empty clip refuses a new burst");
         yield return 2;
-        Check(shooter.CurJobDef==PersonalReloadDefOf.HD_ReloadPersonalWeapon,"Shooter starts reloading; job="+shooter.CurJobDef);
+        Check(magazine.Reloading&&shooter.CurJobDef==JobDefOf.Wait,"Shooter starts reloading without leaving the current job; job="+shooter.CurJobDef);
         int reloadTicks=magazine.ReloadSeconds.SecondsToTicks();yield return reloadTicks+10;
-        Check(magazine.Rounds==8&&shooter.CurJobDef!=PersonalReloadDefOf.HD_ReloadPersonalWeapon,"Reload refills the clip after "+reloadTicks+" ticks with no ammunition item");
+        Check(magazine.Rounds==8&&!magazine.Reloading,"Reload refills the clip after "+reloadTicks+" ticks with no ammunition item");
         settings.personalReload=false;
         Check(!magazine.UsesReload&&!magazine.Empty,"Turning the setting off frees the weapon");
         settings.personalReload=true;
@@ -130,7 +130,7 @@ public sealed partial class Checks
         var mix=new[]{"HD_Bullet_556M855_Proj","HD_Bullet_556M995_Proj"};
         m4Mag.ApplySequence(Defs(mix));
         yield return 2;
-        Check(shooter.CurJobDef==PersonalReloadDefOf.HD_ReloadPersonalWeapon,"Loading a new order reloads the rifle");
+        Check(m4Mag.Reloading,"Loading a new order reloads the rifle");
         yield return m4Mag.ReloadSeconds.SecondsToTicks()+10;
         int m4Start=itemShots.Count;
         for(int i=0;i<4;i++)Check(PawnShot(shooter,target),"Native M4A1 shot "+(i+1));

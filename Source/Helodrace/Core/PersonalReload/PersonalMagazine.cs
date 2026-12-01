@@ -18,6 +18,8 @@ namespace Helodrace
     {
         public int capacity;
         public float reloadSeconds = 3f;
+        /// <summary>Rounds go in one by one (tube, loading gate, cylinder); <see cref="reloadSeconds"/> is the time from empty.</summary>
+        public bool loadOneAtATime;
 
         // Handling while reloading is tracked (see PersonalReloadBalance). The stock stats fold part of the
         // reload into the cooldown, so with a real reload the cooldown shrinks to the time the action itself needs.
@@ -52,6 +54,9 @@ namespace Helodrace
         private int rounds = -1;
         private int fired;
         private List<ThingDef> mixed;
+        // Reloading is a clock on the weapon, not a job: the holder keeps moving.
+        private int reloadLeft = -1;
+        private bool reloadInterruptible;
 
         private PersonalMagazineExtension Extension => parent.def.GetModExtension<PersonalMagazineExtension>();
         private CompGraphModularWeapon Graph => parent.TryGetComp<CompGraphModularWeapon>();
@@ -105,8 +110,61 @@ namespace Helodrace
         public bool Empty => UsesReload && Rounds <= 0;
         public bool Full => !UsesReload || Rounds >= Capacity;
 
+        public bool LoadsOneAtATime => Extension?.loadOneAtATime == true && Capacity > 1;
+        public bool Reloading => reloadLeft >= 0;
+
+        /// <summary>Ticks to load the next round, or to load the whole magazine.</summary>
+        private int StepTicks => Math.Max(1, LoadsOneAtATime
+            ? (ReloadSeconds / Capacity).SecondsToTicks() : ReloadSeconds.SecondsToTicks());
+
+        public float ReloadProgress
+        {
+            get
+            {
+                if (!Reloading) return 0f;
+                float step = 1f - Math.Min(reloadLeft, StepTicks) / (float)StepTicks;
+                return LoadsOneAtATime ? Math.Min(1f, (Rounds + step) / Capacity) : step;
+            }
+        }
+
+        /// <summary>The weapon cannot start a shot: it is mid-reload, unless a one-at-a-time load may be cut short.</summary>
+        public bool BlocksFiring => Reloading && !(reloadInterruptible && LoadsOneAtATime && Rounds > 0);
+
+        public void StartReload(bool interruptible, bool restart)
+        {
+            if (!UsesReload || Reloading || (Full && !restart)) return;
+            if (restart && LoadsOneAtATime) { rounds = 0; SyncGraphMagazine(); }
+            reloadInterruptible = interruptible;
+            reloadLeft = StepTicks;
+        }
+
+        public void CancelReload() { reloadLeft = -1; reloadInterruptible = false; }
+
+        public override void CompTick()
+        {
+            if (reloadLeft < 0) return;
+            Pawn pawn = Holder;
+            if (!UsesReload || pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.equipment?.Primary != parent)
+            {
+                CancelReload();
+                return;
+            }
+            if (--reloadLeft > 0) return;
+            if (LoadsOneAtATime && Rounds + 1 < Capacity)
+            {
+                rounds = Rounds + 1;
+                SyncGraphMagazine();
+                reloadLeft = StepTicks;
+                return;
+            }
+            CancelReload();
+            Refill();
+        }
+
         public void NotifyShotFired()
         {
+            // Firing from a one-at-a-time load stops the loading.
+            if (Reloading && reloadInterruptible) CancelReload();
             fired++;
             if (UsesReload) rounds = Math.Max(0, Rounds - 1);
             SyncGraphMagazine();
@@ -190,7 +248,7 @@ namespace Helodrace
             fired = 0;
             Pawn pawn = Holder;
             // Loading a new order is a reload when magazines are tracked.
-            if (UsesReload && pawn != null && pawn.Spawned) PersonalReload.RequestReload(pawn, parent);
+            if (UsesReload && pawn != null && pawn.Spawned) PersonalReload.RequestReload(pawn, parent, restart: true);
             else if (!UsesReload) SyncGraphMagazine();
         }
 
@@ -207,9 +265,10 @@ namespace Helodrace
                     defaultLabel = "HD_PersonalReload_Command".Translate(Rounds, Capacity),
                     defaultDesc = "HD_PersonalReload_CommandDesc".Translate(ReloadSeconds.ToString("0.#")),
                     icon = parent.def.uiIcon,
-                    action = () => PersonalReload.RequestReload(pawn, parent),
+                    action = () => PersonalReload.RequestReload(pawn, parent, interruptible: true),
                 };
                 if (Full) reload.Disable("HD_PersonalReload_Full".Translate());
+                else if (Reloading) reload.Disable("HD_PersonalReload_InProgress".Translate());
                 yield return reload;
             }
             if (MixedAvailable)
@@ -231,6 +290,8 @@ namespace Helodrace
             Scribe_Values.Look(ref rounds, "magazineRounds", -1);
             Scribe_Values.Look(ref fired, "magazineFired");
             Scribe_Collections.Look(ref mixed, "mixedMagazine", LookMode.Def);
+            Scribe_Values.Look(ref reloadLeft, "reloadLeft", -1);
+            Scribe_Values.Look(ref reloadInterruptible, "reloadInterruptible");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 mixed?.RemoveAll(p => p == null);

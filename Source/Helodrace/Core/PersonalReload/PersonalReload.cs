@@ -9,14 +9,6 @@ using Helodrace.ModernWar.ModularGraph;
 
 namespace Helodrace
 {
-    [DefOf]
-    public static class PersonalReloadDefOf
-    {
-        public static JobDef HD_ReloadPersonalWeapon;
-
-        static PersonalReloadDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(PersonalReloadDefOf));
-    }
-
     /// <summary>
     /// Experimental personal firearm reloading. Weapons hold their real magazine or belt; an empty one stops
     /// the burst and the shooter reloads (time only, no ammunition item). An integration that owns ammunition
@@ -67,17 +59,20 @@ namespace Helodrace
             return ce;
         }
 
-        /// <summary>Starts the reload on the next map tick, outside the verb and job that asked for it.</summary>
-        public static void RequestReload(Pawn pawn, Thing weapon)
+        /// <summary>
+        /// Starts reloading the weapon in hand. The shooter keeps moving and doing whatever it was doing; only
+        /// the weapon is unavailable until the reload ends. <paramref name="interruptible"/>: a weapon loaded one
+        /// round at a time may fire the rounds already in. <paramref name="restart"/>: reload even when full.
+        /// </summary>
+        public static void RequestReload(Pawn pawn, Thing weapon, bool interruptible = false, bool restart = false)
         {
-            if (pawn?.Map == null || weapon == null) return;
-            pawn.Map.GetComponent<MapComponent_PersonalReload>()?.Request(pawn, weapon);
+            if (pawn == null || weapon == null || !CanStartReload(pawn, weapon)) return;
+            weapon.TryGetComp<CompPersonalMagazine>().StartReload(interruptible, restart);
         }
 
         internal static bool CanStartReload(Pawn pawn, Thing weapon)
-            => pawn.Spawned && !pawn.Dead && !pawn.Downed && pawn.jobs != null
+            => pawn.Spawned && !pawn.Dead && !pawn.Downed
                && pawn.equipment?.Primary == weapon
-               && pawn.CurJobDef != PersonalReloadDefOf.HD_ReloadPersonalWeapon
                && weapon.TryGetComp<CompPersonalMagazine>() is CompPersonalMagazine magazine
                && magazine.UsesReload;
 
@@ -100,54 +95,38 @@ namespace Helodrace
         }
     }
 
-    /// <summary>Queued reload starts, run from the map tick so no verb or job driver is interrupted mid-call.</summary>
+    /// <summary>Draws a progress bar over each pawn that is reloading.</summary>
     public sealed class MapComponent_PersonalReload : MapComponent
     {
-        private readonly List<(Pawn pawn, Thing weapon)> pending = new List<(Pawn, Thing)>();
-
         public MapComponent_PersonalReload(Map map) : base(map) { }
 
-        public void Request(Pawn pawn, Thing weapon)
+        public override void MapComponentUpdate()
         {
-            for (int i = 0; i < pending.Count; i++)
-                if (pending[i].pawn == pawn) return;
-            pending.Add((pawn, weapon));
-        }
-
-        public override void MapComponentTick()
-        {
-            if (pending.Count == 0) return;
-            for (int i = 0; i < pending.Count; i++)
+            if (!PersonalReload.Enabled) return;
+            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
             {
-                (Pawn pawn, Thing weapon) = pending[i];
-                if (pawn.Map != map || !PersonalReload.CanStartReload(pawn, weapon)) continue;
-                Job job = JobMaker.MakeJob(PersonalReloadDefOf.HD_ReloadPersonalWeapon, weapon, pawn);
-                pawn.jobs.StartJob(job, JobCondition.InterruptForced, cancelBusyStances: false);
+                CompPersonalMagazine magazine = pawns[i].equipment?.Primary?.TryGetComp<CompPersonalMagazine>();
+                if (magazine?.Reloading != true) continue;
+                GenDraw.FillableBarRequest bar = new GenDraw.FillableBarRequest
+                {
+                    center = pawns[i].DrawPos + new UnityEngine.Vector3(0f, 0.1f, 0.6f),
+                    size = new UnityEngine.Vector2(0.8f, 0.14f),
+                    fillPercent = magazine.ReloadProgress,
+                    filledMat = ReloadBar.Filled,
+                    unfilledMat = ReloadBar.Unfilled,
+                    margin = 0.1f,
+                };
+                GenDraw.DrawFillableBar(bar);
             }
-            pending.Clear();
         }
     }
 
-    /// <summary>Stands still for the weapon's reload time, then fills its magazine.</summary>
-    public sealed class JobDriver_ReloadPersonalWeapon : JobDriver
+    [StaticConstructorOnStartup]
+    internal static class ReloadBar
     {
-        private Thing Weapon => job.targetA.Thing;
-
-        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
-
-        protected override IEnumerable<Toil> MakeNewToils()
-        {
-            this.FailOn(() => pawn.equipment?.Primary != Weapon || Weapon.TryGetComp<CompPersonalMagazine>() == null);
-            CompPersonalMagazine magazine = Weapon?.TryGetComp<CompPersonalMagazine>();
-            int ticks = Math.Max(1, (magazine?.ReloadSeconds ?? 3f).SecondsToTicks());
-            Toil wait = Toils_General.Wait(ticks);
-            wait.WithProgressBarToilDelay(TargetIndex.B);
-            yield return wait;
-            Toil finish = ToilMaker.MakeToil("FinishPersonalReload");
-            finish.initAction = () => Weapon?.TryGetComp<CompPersonalMagazine>()?.Refill();
-            finish.defaultCompleteMode = ToilCompleteMode.Instant;
-            yield return finish;
-        }
+        public static readonly UnityEngine.Material Filled = SolidColorMaterials.SimpleSolidColorMaterial(new UnityEngine.Color(0.85f, 0.75f, 0.25f));
+        public static readonly UnityEngine.Material Unfilled = SolidColorMaterials.SimpleSolidColorMaterial(new UnityEngine.Color(0.15f, 0.15f, 0.15f));
     }
 
     // ---- Firing hooks ----
@@ -187,7 +166,7 @@ namespace Helodrace
         }
     }
 
-    /// <summary>An empty weapon does not start a burst; its holder reloads instead.</summary>
+    /// <summary>An empty weapon does not start a burst, nor does one that is being reloaded; its holder reloads instead.</summary>
     [HarmonyPatch(typeof(Verb), nameof(Verb.TryStartCastOn), new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo),
         typeof(bool), typeof(bool), typeof(bool), typeof(bool) })]
     public static class Patch_Verb_TryStartCastOn_PersonalMagazine
@@ -196,8 +175,13 @@ namespace Helodrace
         public static bool Prefix(Verb __instance, ref bool __result)
         {
             CompPersonalMagazine magazine = PersonalReload.MagazineOf(__instance);
-            if (magazine?.Empty != true) return true;
-            if (__instance.CasterPawn is Pawn pawn) PersonalReload.RequestReload(pawn, magazine.parent);
+            if (magazine == null) return true;
+            if (magazine.Empty)
+            {
+                if (__instance.CasterPawn is Pawn pawn) PersonalReload.RequestReload(pawn, magazine.parent);
+                if (magazine.Empty) { __result = false; return false; }
+            }
+            if (!magazine.BlocksFiring) return true;
             __result = false;
             return false;
         }
