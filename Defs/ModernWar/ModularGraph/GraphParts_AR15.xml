@@ -1917,13 +1917,41 @@
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <magazineRound>961,214</magazineRound>
-    <magazineWindow>
-      <top>1002.8,415</top>
-      <bottom>1028,573</bottom>
-      <width>18</width>
-      <roundPitch>13</roundPitch>
-      <stackTop>226</stackTop>
-    </magazineWindow>
+    <magazineStack>
+      <roundSize>142,24</roundSize>
+      <rounds>
+        <li>1032.0,226.0,0.0</li>
+        <li>1032.0,238.6,0.0</li>
+        <li>1032.0,251.1,0.0</li>
+        <li>1031.9,263.6,0.0</li>
+        <li>1031.8,276.2,0.0</li>
+        <li>1031.6,288.7,0.0</li>
+        <li>1031.4,301.2,0.0</li>
+        <li>1031.3,313.7,0.0</li>
+        <li>1031.2,325.8,-0.4</li>
+        <li>1031.1,337.5,-1.0</li>
+        <li>1031.1,349.2,-1.7</li>
+        <li>1031.1,361.1,-2.3</li>
+        <li>1031.3,372.7,-3.0</li>
+        <li>1031.5,384.4,-3.6</li>
+        <li>1031.9,396.0,-4.4</li>
+        <li>1032.4,407.7,-5.0</li>
+        <li>1033.0,419.3,-5.8</li>
+        <li>1033.8,430.8,-6.5</li>
+        <li>1034.7,442.4,-7.3</li>
+        <li>1035.9,453.9,-8.1</li>
+        <li>1037.2,465.3,-8.9</li>
+        <li>1038.8,476.8,-9.7</li>
+        <li>1040.6,488.1,-10.5</li>
+        <li>1042.6,499.5,-11.3</li>
+        <li>1044.9,510.8,-12.1</li>
+        <li>1047.5,522.0,-13.0</li>
+        <li>1050.3,533.1,-13.9</li>
+        <li>1053.3,544.2,-14.7</li>
+        <li>1056.7,555.1,-15.6</li>
+        <li>1060.3,565.9,-16.4</li>
+      </rounds>
+    </magazineStack>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Pmag30</texPath>

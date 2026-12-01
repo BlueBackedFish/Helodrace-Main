@@ -35,7 +35,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static readonly List<Placed> placed = new List<Placed>();
-        private static readonly List<GraphPartLayer> windowLayers = new List<GraphPartLayer>();
+        private static readonly List<GraphPartLayer> stackLayers = new List<GraphPartLayer>();
 
         /// <summary>
         /// The rifle is drawn around the middle of its factory assembly, so a longer barrel
@@ -98,7 +98,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 {
                     Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
                     Vector2 size = layer.size.Value;
-                    float angle = 0f;
+                    float angle = layer.rotation;
                     switch (layer.motion)
                     {
                         case GraphPartMotion.BoltCarrier:
@@ -124,14 +124,15 @@ namespace Helodrace.ModernWar.ModularGraph
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle });
                 }
 
-            // Rounds left in the magazine, seen through its side window.
+            // Rounds left in the magazine, behind its body (they show through the PMAG's window).
+            string roundTexPath = comp.Frame.AmmoOption(comp.Ammo)?.roundTexPath;
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
-                if (node.def.magazineWindow == null) continue;
-                windowLayers.Clear();
-                GraphMagazineWindowUtility.AddLayers(node.def, comp.WindowRounds(node.def), windowLayers);
-                foreach (GraphPartLayer layer in windowLayers)
-                    placed.Add(new Placed { layer = layer, center = layer.offset.Value + layer.size.Value * 0.5f + node.shift, size = layer.size.Value });
+                if (node.def.magazineStack == null) continue;
+                stackLayers.Clear();
+                GraphMagazineStackUtility.AddLayers(node.def, roundTexPath, comp.MagazineRoundsShown(node.def), 1, stackLayers);
+                foreach (GraphPartLayer layer in stackLayers)
+                    placed.Add(new Placed { layer = layer, center = layer.offset.Value + layer.size.Value * 0.5f + node.shift, size = layer.size.Value, angle = layer.rotation });
             }
 
             if (roundAmmo != null && roundVisible && launcherNode.def.launcherRound != null)
@@ -195,13 +196,16 @@ namespace Helodrace.ModernWar.ModularGraph
             return local;
         }
 
-        private static Material Body(string texPath)
+        private static Material Body(GraphPartLayer layer)
         {
             Material material;
-            if (!bodyMaterials.TryGetValue(texPath, out material))
+            string key = layer.shade >= 0.999f ? layer.texPath : layer.texPath + "|" + layer.shade.ToString("0.###");
+            if (!bodyMaterials.TryGetValue(key, out material))
             {
-                material = MaterialPool.MatFrom(texPath, ShaderDatabase.Cutout);
-                bodyMaterials[texPath] = material;
+                // A darker copy for the far column of a magazine's rounds.
+                material = layer.shade >= 0.999f ? MaterialPool.MatFrom(layer.texPath, ShaderDatabase.Cutout)
+                    : MaterialPool.MatFrom(layer.texPath, ShaderDatabase.Cutout, new Waylith.Math.Color(layer.shade, layer.shade, layer.shade, 1f).ToGame());
+                bodyMaterials[key] = material;
             }
             return material;
         }
@@ -226,7 +230,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(item.center, reference, false) * stackScale, extraRotation);
                 Vector3 center = origin + new Vector3(world.X, item.layer.layer * LayerAltitudeStep, world.Y);
                 Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(),
-                    Body(item.layer.texPath), extraRotation + item.angle, false);
+                    Body(item.layer), extraRotation + item.angle, false);
             }
         }
 
@@ -276,7 +280,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 DrawPlane(mesh, outline.material, origin, Local(outline.center, reference, flipped), OutlineAltitude,
                     outline.sizeCells, bodyAngle, bodyAngle);
             foreach (Placed item in Place(comp, pose))
-                DrawPlane(mesh, Body(item.layer.texPath), origin, Local(item.center, reference, flipped),
+                DrawPlane(mesh, Body(item.layer), origin, Local(item.center, reference, flipped),
                     item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel,
                     bodyAngle + (flipped ? -item.angle : item.angle), bodyAngle);
         }

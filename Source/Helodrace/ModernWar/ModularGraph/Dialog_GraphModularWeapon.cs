@@ -918,12 +918,12 @@ namespace Helodrace.ModernWar.ModularGraph
             if (magazine != null && animator.RoundsLoaded > 1) AddRound(comp.Ammo, magazine.Value, MagazineRoundLayer, 1f);
         }
 
-        private readonly List<GraphPartLayer> windowLayers = new List<GraphPartLayer>();
+        private readonly List<GraphPartLayer> stackLayers = new List<GraphPartLayer>();
 
         /// <summary>Rounds in the inserted magazine: those loaded, less the one in the chamber.</summary>
-        private int WindowRounds(GraphWeaponPartDef magazine)
+        private int MagazineRoundsShown(GraphWeaponPartDef magazine)
         {
-            if (animator.RoundsLoaded < 0) return comp.WindowRounds(magazine);
+            if (animator.RoundsLoaded < 0) return comp.MagazineRoundsShown(magazine);
             return Math.Max(0, Math.Min(magazine.capacity, animator.RoundsLoaded - (chamberAmmo != null ? 1 : 0)));
         }
 
@@ -1077,12 +1077,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
-                if (node.def.magazineWindow != null)
+                if (node.def.magazineStack != null)
                 {
-                    // The rounds behind the window move and fade with the magazine; no node, so they get no selection rim.
-                    windowLayers.Clear();
-                    GraphMagazineWindowUtility.AddLayers(node.def, WindowRounds(node.def), windowLayers);
-                    foreach (GraphPartLayer layer in windowLayers)
+                    // The rounds left in the magazine, below the feed-lip round (AddRounds draws that one). They move
+                    // and fade with the magazine; no node, so they get no selection rim.
+                    stackLayers.Clear();
+                    GraphMagazineStackUtility.AddLayers(node.def, comp.Frame.AmmoOption(comp.Ammo)?.roundTexPath, MagazineRoundsShown(node.def), 2, stackLayers);
+                    foreach (GraphPartLayer layer in stackLayers)
                         drawItems.Add(new DrawItem { part = node.def, layer = layer, shift = shift, alpha = alpha });
                 }
             }
@@ -1208,7 +1209,8 @@ namespace Helodrace.ModernWar.ModularGraph
                     }
                 }
                 Color tint = selected ? SelectedTint : hovered ? HoverTint : Color.white;
-                GUI.color = new Color(tint.r, tint.g, tint.b, item.alpha).ToGame();
+                float shade = item.layer.shade;
+                GUI.color = new Color(tint.r * shade, tint.g * shade, tint.b * shade, item.alpha).ToGame();
                 DrawLayer(item, texture, now, Vector2.Zero);
             }
             GUI.color = previous;
@@ -1225,13 +1227,15 @@ namespace Helodrace.ModernWar.ModularGraph
                 width = Mathf.Max(1f, width + MotionOffset(item.layer, now).X);
             }
             Rect rect = new Rect(min.X, min.Y, width * viewScale, item.layer.size.y * viewScale);
-            float angle = MotionAngle(item.layer, now);
+            float angle = MotionAngle(item.layer, now) + item.layer.rotation;
             if (Mathf.Abs(angle) < 0.01f)
             {
                 GUI.DrawTexture(rect.ToGame(), texture);
                 return;
             }
-            Vector2 pivot = ToScreen(item.layer.pivot.Value + item.shift) + screenOffset;
+            // A fixed turn (a round in a curved magazine) is about the image's centre.
+            Vector2 pivot = item.layer.pivot != null ? ToScreen(item.layer.pivot.Value + item.shift) + screenOffset
+                : new Vector2(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
             UnityEngine.Matrix4x4 saved = GUI.matrix;
             UI.RotateAroundPivot(angle, pivot.ToGame());
             GUI.DrawTexture(rect.ToGame(), texture);

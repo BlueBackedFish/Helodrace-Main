@@ -441,6 +441,10 @@ def main():
     manifest["parts"].extend(render_grenades())
     with open(os.path.join(HERE, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
+    # The PMAG's side window is see-through so the magazine's rounds show behind it.
+    sys.path.insert(0, HERE)
+    import magazine_stack
+    magazine_stack.punch_window(os.path.join(OUT_TEX, "HDG_AR15_M16A4_Pmag30.png"), magazine_stack.PMAG_WINDOW_BOX)
 
 
 if __name__ == "__main__":

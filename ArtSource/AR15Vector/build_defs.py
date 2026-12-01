@@ -9,12 +9,19 @@ Usage:
 """
 import json
 import os
+import sys
 from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)  # python -I leaves the script's folder off the path
+
+import magazine_stack  # noqa: E402
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_AR15.xml")
 TEX = "Weapons/ModularGraph/AR15/"
+TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15")
+# Every cartridge image is the same size; this one sizes the rounds in a magazine stack.
+STACK_ROUND = "HDG_AR15_Round_M855"
 FAMILY = "AR15"
 
 # Draw order follows the M4A1 group order in the source (later groups cover earlier ones).
@@ -487,10 +494,10 @@ PARTS = [
          label="30-round polymer magazine",
          description="Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds.",
          layers=[L("HDG_AR15_M16A4_Pmag30", "magazine")],
-         # Side window, measured on the magazine image (its own pixels): the straight part of the slot,
-         # its centre line from top to bottom, the round bands' width inside its rim, and the stack
-         # (top round's centre, 13 px a round: 30 rounds at 2.5 px/mm fill the body to the follower).
-         magazineWindow=dict(top=(54.8, 200), bottom=(80, 358), width=18, roundPitch=13, stackTop=11),
+         # Rounds of a full magazine, measured on its image (magazine_stack.py): plain body walls between
+         # rows 40 and 418 (below the feed lips, above the floor plate); the last round's case head at
+         # row 371, above the follower and the compressed spring.
+         magazineStack=dict(bodyTop=40, bodyBottom=418, followerY=371),
          parents=[P("ar15_magwell", MAGWELL, True)]),
 ]
 
@@ -547,17 +554,22 @@ def build():
         for key in ("ejectionPort", "muzzle", "chamberRound", "magazineRound"):
             if key in part:
                 out.append("    <%s>%s</%s>" % (key, point(part[key]), key))
-        window = part.get("magazineWindow")
-        if window:
-            # Points are relative to the magazine image; the def holds canvas points like the other markers.
-            mx, my = boxes[part["layers"][0]["texture"]][:2]
-            out.append("    <magazineWindow>")
-            out.append("      <top>%s</top>" % point((mx + window["top"][0], my + window["top"][1])))
-            out.append("      <bottom>%s</bottom>" % point((mx + window["bottom"][0], my + window["bottom"][1])))
-            out.append("      <width>%g</width>" % window["width"])
-            out.append("      <roundPitch>%g</roundPitch>" % window["roundPitch"])
-            out.append("      <stackTop>%g</stackTop>" % (my + window["stackTop"]))
-            out.append("    </magazineWindow>")
+        stack = part.get("magazineStack")
+        if stack:
+            # Image pixels from magazine_stack, written as canvas points like the other markers.
+            texture = part["layers"][0]["texture"]
+            mx, my = boxes[texture][:2]
+            round_size = boxes[STACK_ROUND][2:]
+            top_round = (part["magazineRound"][0] - mx, part["magazineRound"][1] - my)
+            poses, _ = magazine_stack.stack_poses(os.path.join(TEX_DIR, texture + ".png"), top_round, round_size,
+                                                  part["capacity"], stack["bodyTop"], stack["bodyBottom"], stack["followerY"])
+            out.append("    <magazineStack>")
+            out.append("      <roundSize>%d,%d</roundSize>" % round_size)
+            out.append("      <rounds>")
+            for x, y, angle in poses:
+                out.append("        <li>%.1f,%.1f,%.1f</li>" % (mx + x, my + y, angle))
+            out.append("      </rounds>")
+            out.append("    </magazineStack>")
         device = part.get("muzzleDevice")
         if device:
             out.append("    <muzzleDevice>")

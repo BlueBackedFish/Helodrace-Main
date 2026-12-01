@@ -62,6 +62,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public float layer;
         public GraphPartMotion motion;
         public GraphPoint pivot;
+        /// <summary>Fixed turn of the image around its centre, degrees clockwise on screen (rounds in a curved magazine).</summary>
+        public float rotation;
+        /// <summary>Brightness the image is drawn at (1 as painted; the far column of a magazine's rounds is darker).</summary>
+        public float shade = 1f;
     }
 
     /// <summary>A connection point a part offers to the parts mounted on it.</summary>
@@ -145,8 +149,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint chamberRound;
         /// <summary>Magazines: top-left of the image of the round held at the feed lips.</summary>
         public GraphPoint magazineRound;
-        /// <summary>Magazines with a side window: where the rounds left inside show (see <see cref="GraphMagazineWindowUtility"/>).</summary>
-        public GraphMagazineWindow magazineWindow;
+        /// <summary>Magazines: where each round of a full magazine sits (see <see cref="GraphMagazineStackUtility"/>).</summary>
+        public GraphMagazineStack magazineStack;
 
         public GraphPartLink PositionLink
         {
