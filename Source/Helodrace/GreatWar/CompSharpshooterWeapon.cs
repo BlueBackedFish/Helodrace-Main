@@ -38,6 +38,10 @@ namespace Helodrace
         public float altAccuracyMultiplier = 1.0f;
         // Zero means immediate fire. Positive values require stationary setup.
         public int stationaryPreparationTicks;
+        // Pistol modes: the holder's trait may extend the mode's range (RevolverReloadTraitExtension.pistolModeRangeBonus).
+        public bool pistolRangeBonus;
+        // The mode exists only for a holder whose trait grants a pistol-mode range bonus.
+        public bool traitOnlyMode;
         public List<string> aiModeTags;
         public bool DefensiveAI { get; private set; }
         public override void ResolveReferences(ThingDef parentDef)
@@ -84,6 +88,7 @@ namespace Helodrace
             {
                 Pawn pawn = Wielder;
                 if (pawn == null || pawn.equipment?.Primary != parent) return false;
+                if (Props.traitOnlyMode && RevolverReloadTraitExtension.PistolModeRangeBonus(pawn) <= 0f) return false;
                 if (BTXUtility.IsHelod(pawn)) return true;
                 GeneDef gene = DefDatabase<GeneDef>.GetNamedSilentFail("HD_Gene_Sharpshooter");
                 return gene != null && pawn.genes?.HasActiveGene(gene) == true;

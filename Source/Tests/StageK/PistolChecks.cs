@@ -48,7 +48,7 @@ public sealed partial class Checks
             float normalEffective=normal.EffectiveRange,ordinaryCooldown=gun.GetStatValue(StatDefOf.RangedWeapon_Cooldown);
             Check(comp.TrySetMode(true),"Pistol mode switches on through production API: "+name);
             var alt=comp.SelectedVerb;
-            Check(alt==comp.AltVerb&&Math.Abs(alt.verbProps.range-modeRange)<.001f,"Mode base range is extended by three cells: "+name);
+            Check(alt==comp.AltVerb&&Math.Abs(alt.verbProps.range-(modeRange-3f))<.001f,"Mode keeps its own base range; the gunslinger adds the three cells: "+name);
             Check(alt.verbProps.burstShotCount==burst,"Pistol mode retains its intended firing pattern: "+name);
             float rangeMultiplier=gun.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier);
             Check(Math.Abs(alt.EffectiveRange-modeRange*rangeMultiplier)<.01f,"Actual mode range includes current modular/weapon multipliers once: "+name);
@@ -66,6 +66,13 @@ public sealed partial class Checks
             Check(rescuer.records.GetValue(RecordDefOf.ShotsFired)>before&&!alt.Bursting&&!(rescuer.stances.curStance is Stance_Busy),"Actual native firing cycle completes in the extended range: "+name);
             Check(comp.TrySetMode(false)&&comp.SelectedVerb==normal&&Math.Abs(normal.EffectiveRange-normalEffective)<.001f,"Switching back restores unchanged normal fire: "+name);
         }
+        // Without the gunslinger trait the three extra cells and the added range-only modes are gone.
+        var gunslinger=rescuer.story.traits.GetTrait(Def<TraitDef>("HD_FrontierSixgunTraining"));rescuer.story.traits.RemoveTrait(gunslinger);
+        rescuer.stances.CancelBusyStanceSoft();Gun(rescuer,"HD_Gun_ColtSAA_Weapon");
+        var plainComp=rescuer.equipment.Primary.GetComp<CompSharpshooterWeapon>();
+        Check(plainComp.TrySetMode(true)&&Math.Abs(plainComp.AltVerb.EffectiveRange-6.9f*rescuer.equipment.Primary.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier))<.01f,"Without the trait the SAA mode keeps its own 6.9 base range");
+        rescuer.stances.CancelBusyStanceSoft();Gun(rescuer,"HD_Gun_P320_Weapon");
+        Check(!rescuer.equipment.Primary.GetComp<CompSharpshooterWeapon>().CanUseSharpshooterMode,"The added P320 range mode is for gunslingers only");
         rescuer.Destroy();climate.UnpatchAll(climate.Id);
     }
 }

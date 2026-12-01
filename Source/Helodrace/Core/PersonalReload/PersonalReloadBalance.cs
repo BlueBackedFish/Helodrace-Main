@@ -73,4 +73,19 @@ namespace Helodrace
             }
         }
     }
+
+    /// <summary>The gunslinger's pistol sharpshooter mode reaches further; the bonus scales with the weapon's range multiplier like the base range.</summary>
+    [HarmonyPatch(typeof(Verb), "get_EffectiveRange")]
+    public static class Patch_Verb_EffectiveRange_PistolMode
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Verb __instance, ref float __result)
+        {
+            CompSharpshooterWeapon comp = __instance.EquipmentSource?.TryGetComp<CompSharpshooterWeapon>();
+            if (comp == null || !comp.Props.pistolRangeBonus || !comp.altModeActive || __instance != comp.AltVerb) return;
+            float bonus = RevolverReloadTraitExtension.PistolModeRangeBonus(comp.Wielder);
+            if (bonus > 0f && comp.CanUseSharpshooterMode)
+                __result += bonus * __instance.EquipmentSource.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier);
+        }
+    }
 }

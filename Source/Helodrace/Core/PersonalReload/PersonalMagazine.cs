@@ -51,6 +51,18 @@ namespace Helodrace
         public float cooldownFactorWithoutReload = 1f;
         /// <summary>With reloading off, the holder's fanning-mode (HD_SharpshooterMode_Fanning) recovery is multiplied by this.</summary>
         public float fanningCooldownFactorWithoutReload = 1f;
+        /// <summary>Cells added to the range of the holder's pistol sharpshooter mode, whatever the reload setting.</summary>
+        public float pistolModeRangeBonus;
+
+        public static float PistolModeRangeBonus(Pawn pawn)
+        {
+            List<Trait> traits = pawn?.story?.traits?.allTraits;
+            float bonus = 0f;
+            if (traits == null) return bonus;
+            for (int i = 0; i < traits.Count; i++)
+                bonus += traits[i].def.GetModExtension<RevolverReloadTraitExtension>()?.pistolModeRangeBonus ?? 0f;
+            return bonus;
+        }
 
         public override IEnumerable<string> ConfigErrors()
         {
