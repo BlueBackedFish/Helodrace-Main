@@ -38,7 +38,11 @@ public sealed partial class Checks
         pawn.story.traits.GainTrait(trait);
         Check(Math.Abs(aim/ordinaryAim-.8f)<.001,"Native pawn warmup time is 80 percent of the value without gunslinger");
         Check(Math.Abs(revolverReload/ordinaryReload-.3f)<.001,"Gunslinger reloads a revolver in 30 percent of the time");
-        Check(Math.Abs(StatDefOf.RangedCooldownFactor.Worker.GetValue(StatRequest.For(pawn))-ordinaryCooldown)<.001,"Gunslinger no longer changes the ranged cooldown");
+        var reloadSetting=HelodraceBase.Instance.RaidOptions;bool wasReload=reloadSetting.personalReload;
+        reloadSetting.personalReload=true;float withReload=pawn.GetStatValue(StatDefOf.RangedCooldownFactor);
+        reloadSetting.personalReload=false;float withoutReload=pawn.GetStatValue(StatDefOf.RangedCooldownFactor);
+        reloadSetting.personalReload=wasReload;
+        Check(Math.Abs(withoutReload/withReload-.85f)<.001,"Gunslinger cooldown is 85 percent only while personal reloading is off");
         var verb=pawn.equipment.Primary.GetComp<CompEquippable>().PrimaryVerb;
         float actual=verb.verbProps.AdjustedCooldown(verb,pawn);
         float expectedCooldown=pawn.equipment.Primary.GetStatValue(StatDefOf.RangedWeapon_Cooldown)*pawn.GetStatValue(StatDefOf.RangedCooldownFactor);

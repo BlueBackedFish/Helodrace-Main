@@ -41,15 +41,19 @@ namespace Helodrace
         }
     }
 
-    /// <summary>On a trait: the holder reloads revolvers in this fraction of the time (personal reloading on).</summary>
+    /// <summary>
+    /// On a trait: with personal reloading on the holder reloads revolvers in <see cref="reloadTimeFactor"/> of the
+    /// time; with it off the holder's ranged cooldown is multiplied by <see cref="cooldownFactorWithoutReload"/>.
+    /// </summary>
     public sealed class RevolverReloadTraitExtension : DefModExtension
     {
         public float reloadTimeFactor = 1f;
+        public float cooldownFactorWithoutReload = 1f;
 
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
-            if (reloadTimeFactor <= 0f) yield return "reloadTimeFactor must be positive";
+            if (reloadTimeFactor <= 0f || cooldownFactorWithoutReload <= 0f) yield return "trait factors must be positive";
         }
     }
 

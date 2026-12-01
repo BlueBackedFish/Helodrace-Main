@@ -20,10 +20,10 @@
     <degreeDatas>
       <li>
         <label>gunslinger</label>
-        <description>Years as a wandering frontier gunslinger taught [PAWN_nameDef] to aim quickly and reload a revolver even faster. Ranged warmup time ×80%; revolver reload time ×30% while personal weapon reloading is on. This training comes from the wandering frontier gunslinger backstory.</description>
+        <description>Years as a wandering frontier gunslinger taught [PAWN_nameDef] to aim quickly and reload a revolver even faster. Ranged warmup time ×80%; with personal weapon reloading on, revolver reload time ×30%; with it off, ranged cooldown time ×85%. This training comes from the wandering frontier gunslinger backstory.</description>
         <statFactors><AimingDelayFactor>0.8</AimingDelayFactor></statFactors>
       </li>
     </degreeDatas>
-    <modExtensions><li Class="Helodrace.RevolverReloadTraitExtension"><reloadTimeFactor>0.3</reloadTimeFactor></li></modExtensions>
+    <modExtensions><li Class="Helodrace.RevolverReloadTraitExtension"><reloadTimeFactor>0.3</reloadTimeFactor><cooldownFactorWithoutReload>0.85</cooldownFactorWithoutReload></li></modExtensions>
   </TraitDef>
 </Defs>

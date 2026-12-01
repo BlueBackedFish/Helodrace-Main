@@ -55,4 +55,22 @@ namespace Helodrace
             if (factor != 1f) __result *= factor;
         }
     }
+
+    /// <summary>The gunslinger's cooldown bonus applies while reloading is not tracked; with it, the bonus is faster revolver reloads.</summary>
+    [HarmonyPatch(typeof(StatExtension), nameof(StatExtension.GetStatValue))]
+    public static class Patch_StatExtension_GunslingerCooldown
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Thing thing, StatDef stat, ref float __result)
+        {
+            if (stat != StatDefOf.RangedCooldownFactor || !(thing is Pawn pawn) || PersonalReload.Enabled) return;
+            System.Collections.Generic.List<Trait> traits = pawn.story?.traits?.allTraits;
+            if (traits == null) return;
+            for (int i = 0; i < traits.Count; i++)
+            {
+                RevolverReloadTraitExtension trait = traits[i].def.GetModExtension<RevolverReloadTraitExtension>();
+                if (trait != null) __result *= trait.cooldownFactorWithoutReload;
+            }
+        }
+    }
 }
