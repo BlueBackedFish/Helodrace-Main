@@ -321,6 +321,9 @@
       <li><ammo>HD_Ammunition_556M995_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M995</roundTexPath></li>
       <li><ammo>HD_Ammunition_556MK262_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_MK262</roundTexPath></li>
       <li><ammo>HD_Ammunition_556MK318_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_MK318</roundTexPath></li>
+      <li><ammo>HD_Ammunition_556M196_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M196</roundTexPath></li>
+      <li><ammo>HD_Ammunition_556M856_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M856</roundTexPath></li>
+      <li><ammo>HD_Ammunition_556M856A1_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M856A1</roundTexPath></li>
     </ammunition>
     <inspectPoses>
       <li>
