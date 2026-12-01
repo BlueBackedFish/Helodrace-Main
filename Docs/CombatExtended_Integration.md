@@ -1,6 +1,8 @@
 # Combat Extended 통합 계획
 
-2026-12-01. 계획 문서. 대상은 Helodrace-Main(인간형·공통 탄도 코어), Helodrace-LobosArsenal(차량·공역), Helodrace-CombatExtended(CE 어댑터 모드).
+2026-12-01. 계획 문서. 대상은 Helodrace-Main(인간형·공통 탄도 코어)과 Helodrace-CombatExtended(CE 어댑터 모드)다.
+
+**Helodrace-LobosArsenal(차량·공역)은 CE 호환 범위에서 보류한다(2026-12-01).** Lobos 계획이 밀려 있어서다. §1.6과 §6은 조사 기록과 나중 작업의 출발점으로만 남기고 이번 단계에는 넣지 않는다. 보류 기간에는 Lobos와 CE를 함께 켜는 조합을 지원하지 않는다(§1.6의 이중 판정 문제가 그대로 남는다).
 관련 문서: `Ballistic_Protection_System.md`(통합 방어력·탄도 설계), `CombatExtended_SharpshooterPlan.md`(무기별 명사수 모드 의도표), `Explosive_Warhead_Delivery.md`, `Guided_Missile_Flight.md`, `Drone_Flight.md`.
 
 기준 CE: `CombatExtended-Continued/CombatExtended` **Development 브랜치 4c8898b5f (2026-11-30), modVersion 17.0, RimWorld 1.7 전용.** `1.7-Test` 브랜치는 이미 Development에 모두 병합되어 있다. 아래의 CE 파일 경로는 `Source/CombatExtended/` 기준이다.
@@ -10,7 +12,7 @@
 `Ballistic_Protection_System.md` §1은 "CE 활성 시 헤로드 탄도 시스템 전체를 끈다"고 적었다. 이 계획은 그 방침을 바꾼다.
 
 - **비행·명중·일반 의복 방어·사격 모드·탄약은 CE가 소유한다.**
-- **헤로드가 정의한 방어물과 탄두의 물리 판정은 헤로드 코어가 계속 계산한다.** 대상은 복합 방탄판(`BallisticLayupExtension`), 헬멧 셸, 방향성 방패, 반응장갑, 차량 장갑 셸, 성형작약·폭풍·파편 탄두다. CE는 진입값(투사체 인스턴스의 3차원 속도·질량·관통력·명중 부위)을 주고, 결과(잔여 관통력·굴절·둔상)를 돌려받는다.
+- **헤로드가 정의한 방어물과 탄두의 물리 판정은 헤로드 코어가 계속 계산한다.** 대상은 복합 방탄판(`BallisticLayupExtension`), 헬멧 셸, 방향성 방패, 성형작약·폭풍·파편 탄두다(차량 장갑 셸·반응장갑은 Lobos 보류). CE는 진입값(투사체 인스턴스의 3차원 속도·질량·관통력·명중 부위)을 주고, 결과(잔여 관통력·굴절·둔상)를 돌려받는다.
 - 연결은 CE가 이미 가진 확장점을 쓴다. 투사체는 `BaseTrajectoryWorker`, 방어는 `ArmorUtilityCE.TryPenetrateArmor` 레이어 루프, 모드 전환은 `CompUnderBarrel` 방식이다. CE 내부를 트랜스파일러로 고치는 일은 피한다.
 - 미사일·드론·로켓·CAS 투사체는 모두 `ProjectileCE` 계열 + 헤로드 비행 모델 `TrajectoryWorker`로 날고, 착탄하면 공통 `CEWarheadResolver`에서 헤로드 탄두 판정을 거친다.
 - 명사수 모드는 "verb 두 개 중 PrimaryVerb 바꿔치기"를 버린다. 대신 **CE `CompUnderBarrel`과 같은 방식으로 verb 속성과 사격 모드 속성을 인스턴스 단위로 교체**한다. 조사 결과 지금 방식은 CE에서 구조적으로 맞지 않는다(§7.1).
@@ -89,7 +91,7 @@
 | `CombatExtended_HelodWeapons.xml` | 명사수 무기 일부, `CompCEDoubleTapWeapon` | 명사수 재설계로 다시 작성(§7) |
 | `About/About.xml` | `supportedVersions` 1.5/1.6, 의존 packageId `ceteam.combatextended` | **1.7**로 고치고, CE packageId 대소문자(`CETeam.CombatExtended`)를 확인한다 |
 
-커버리지 공백: Javelin, Hellfire, FPV 드론, M72 LAW, Hydra 대부분, 탄두 물리 확장 전부, 명사수 무기 약 27정 중 대부분, Lobos 전체.
+커버리지 공백: Javelin, Hellfire, FPV 드론, M72 LAW, Hydra 대부분, 탄두 물리 확장 전부, 명사수 무기 약 27정 중 대부분. (Lobos 전체는 보류)
 
 ## 3. 소유권 경계
 
@@ -100,7 +102,7 @@
 | 착탄 3차원 방향 | CE → 헤로드 | `ProjectileCE.velocity`. `descentDegrees` 근사를 대체 |
 | 일반 의복·타 모드 방어구 | CE | `TryPenetrateArmor` 기본 경로 |
 | 헤로드 방탄판·헬멧·방패 | 헤로드 코어 | `TryPenetrateArmor` 가로채기(§4) |
-| 차량 장갑·ERA·내부 손상 | 헤로드 코어(Lobos) | CE `ApplyDamageCE`보다 먼저 처리(§6) |
+| 차량 장갑·ERA·내부 손상 | (보류) | Lobos CE 호환 보류. 당분간 CE `VehiclesCompat` 기본 처리 |
 | 폭발·파편 | CE 실행, 값은 헤로드 탄두에서 계산 | §5.1 |
 | 성형작약·탠덤 | 헤로드 코어 | |
 | 사격 모드·조준·탄약 | CE | 명사수 모드는 CE 방식으로 속성 교체(§7) |
@@ -146,7 +148,7 @@ CE 탄약 Def의 `armorPenetrationSharp`와 헤로드 코어로 계산한 총구
 
 ### 5.1 공통 착탄 `CEWarheadResolver`
 
-1. 직격: `WarheadDeliveryExtension` 직격 피해를 §4(인간형) 또는 §6(차량)으로 판정한다.
+1. 직격: `WarheadDeliveryExtension` 직격 피해를 §4(인간형)로 판정한다. 차량 직격은 Lobos 보류 동안 CE 기본 처리에 맡긴다.
 2. 성형작약: 헤로드 `ShapedChargeModel`(탠덤 지연, ERA 상호작용).
 3. 폭풍·파편: `GenExplosionCE.DoExplosion` + `CompFragments`(실제 `ProjectileCE` 파편)로 실행한다(D1: 대상 무관하게 CE 파편만). 반경·피해·파편 수·파편 속도는 `BlastWarheadExtension`(TNT 등가, 케이스 질량, Mott 계수)에서 **Def 로드 시 미리 계산해 CE 필드에 써 넣는다**. 저작값은 헤로드에만 둔다. 파편 수가 많은 탄두는 CE 파편 투사체 수가 성능에 미치는 영향을 3단계에서 계측한다.
 4. `directTargetBlastShare` 규칙 유지.
@@ -165,7 +167,7 @@ CE 탄약 Def의 `armorPenetrationSharp`와 헤로드 코어로 계산한 총구
 | 기타 | LANCE LRA7, ZAPER X26 — Main 정의에 맞춰 분류 |
 
 - 모터 연소 구간: CE `speedGain`/`fuelTicks`로 충분하면 그것을 쓰고, 헤로드 `MissileFlightModel`이 필요한 탄만 워커에서 덮는다.
-- 상부 공격은 CE `velocity`의 실제 강하각으로 차량 상면 판정이 된다.
+- 상부 공격 로프트·강하 비행은 이번 범위에서 구현한다. 차량 상면 장갑 판정은 Lobos 보류에 따라 §6 재개 때 연결한다.
 - 요격: 미사일 투사체에 CE CIWS 요격 대상 지정(`CIWSVersion` 또는 `CompCIWSTarget`)을 둔다. 할지 말지는 §8 D5.
 
 ### 5.3 로켓
@@ -181,9 +183,11 @@ M72 LAW, Hydra 등은 `ProjectileCE_Explosive_RL` 또는 `ProjectileCE_Explosive
 ### 5.5 CAS·공역
 
 - A-10 탄은 기존 `CECasSupport.cs` + `Ammo_HelodCasCE.xml`을 유지한다.
-- Lobos 공역(`Airspace/Ground/Munitions.cs`, `Airspace/Weapons/Guns.cs`, `MissileModel.cs`)이 지상 맵에 피해를 넘기는 경계에 "지상 착탄 생성기" 인터페이스를 둔다. Helodrace-CombatExtended가 CE 활성 시 이를 `ProjectileCE` 생성기로 교체한다. Lobos 코드에는 CE 분기를 넣지 않는다.
+- (보류) Lobos 공역(`Airspace/Ground/Munitions.cs`, `Airspace/Weapons/Guns.cs`, `MissileModel.cs`)의 지상 인계. 재개 시 지상 맵 경계에 "지상 착탄 생성기" 인터페이스를 두고 Helodrace-CombatExtended가 CE 활성 시 `ProjectileCE` 생성기로 교체한다. Lobos 코드에는 CE 분기를 넣지 않는다.
 
-## 6. 차량 (Lobos / VF)
+## 6. 차량 (Lobos / VF) — 보류
+
+**이번 범위에서 진행하지 않는다.** 아래는 재개할 때의 출발점으로 남긴 설계다.
 
 §1.6의 충돌을 다음 순서로 푼다.
 
@@ -234,7 +238,7 @@ CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
 
 | ID | 질문 | 결정 |
 |---|---|---|
-| D1 | 폭발 파편: CE 실물 파편(`CompFragments`) vs 헤로드 가상 파편(`VirtualFragments`)·`FragmentFieldModel` | **CE 파편만 쓴다.** 인간형·차량 대상 모두. CE 활성 시 `VirtualFragments`와 `FragmentFieldModel`은 쓰지 않는다. 차량에 맞은 CE 파편은 다른 CE 투사체와 같이 §6 경로(Lobos 장갑 셸)로 판정한다 |
+| D1 | 폭발 파편: CE 실물 파편(`CompFragments`) vs 헤로드 가상 파편(`VirtualFragments`)·`FragmentFieldModel` | **CE 파편만 쓴다.** 대상과 무관하게 적용한다. CE 활성 시 `VirtualFragments`와 `FragmentFieldModel`은 쓰지 않는다. (Lobos 재개 시: 차량에 맞은 CE 파편은 §6 경로로 판정) |
 | D2 | 도탄: 헤로드 `Projectile_Ricochet`를 `ProjectileCE`로 이식 vs CE 굴절(Blunt 전환)만 | CE 굴절만. 헤로드 도탄각 판정은 굴절 여부에만 반영 |
 | D3 | 명사수 모드 중 CE 사격 모드 버튼 | `sharpshooterFireModes`로 허용 모드만 남기고 버튼은 유지(언더배럴과 같은 UX) |
 | D4 | 헤로드 레이어 판정의 산포를 CE의 결정론 판정과 섞을지 | 헤로드 레이어만 산포 유지 |
@@ -247,17 +251,17 @@ CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
 
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
-| 0 | 기반: Development 스냅샷으로 `CombatExtendedPath` 변경, `About.xml` 1.7·packageId, CE 활성 게이트, Main 공유 패치 이중 적용 계측, Harmony Prefix 순서 계측(VF) | 빌드 통과, CE on/off에서 기존 동작 불변 |
+| 0 | 기반: Development 스냅샷으로 `CombatExtendedPath` 변경, `About.xml` 1.7·packageId, CE 활성 게이트, Main 공유 패치 이중 적용 계측 | 빌드 통과, CE on/off에서 기존 동작 불변 |
 | 1 | `CEImpactScope` + 입력 변환 + 일관성 검사 | 변환 회귀 테스트 |
 | 2 | `TryPenetrateArmor` 가로채기: 판·헬멧·방패 방향 | `CEModularArmor.cs` 고정 배율 제거 |
 | 3 | `CEWarheadResolver`, 로켓 | LAW·Hydra·유탄 |
 | 4 | 유도 미사일 일반화 | TOW·M47 이전, Javelin·Hellfire |
 | 5 | 드론 | Switchblade 정리, FPV |
-| 6 | 차량 | CE 투사체 → Lobos 장갑 셸·ERA, CE `ApplyDamageCE` 우회 |
-| 7 | CAS·공역 지상 인계 | A-10, Lobos 공역 무장 |
+| 6 | (보류) 차량 | Lobos 재개 시 |
+| 7 | CAS | A-10 (Main `CasSupport`). Lobos 공역 무장은 보류 |
 | 8 | 명사수 `CompSharpshooterCE` + 전 무기 패치 + Main 정리 | 27정 |
 
-의존: 0 → 1 → 2·3 → 4·5 → 6 → 7. **8은 0 이후 독립**이라 2~7과 병행할 수 있다.
+의존: 0 → 1 → 2·3 → 4·5 → 7. 6(차량)은 Lobos 재개 때까지 건너뛴다. **8은 0 이후 독립**이라 2~7과 병행할 수 있다.
 
 ## 10. 검증 목록
 
@@ -265,7 +269,7 @@ CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
 - CE on: 한 피격이 헤로드와 CE에서 두 번 감쇠되지 않는다(트레이스 + CE 피해 보고).
 - 같은 탄·같은 판에서 CE 경로와 바닐라 경로가 같은 근거값을 쓴다(난수 고정 비교).
 - 방패: 정면탄은 막고 후방탄은 통과한다.
-- 상부 공격 미사일이 차량 상면 장갑으로 판정된다. CE `ApplyDamageCE`와 Lobos가 동시에 판정하지 않는다.
+- 상부 공격 미사일이 로프트·강하 궤적을 따른다. (차량 상면 판정은 Lobos 재개 시 검증)
 - 명사수:
   - 같은 Def 총 두 자루의 모드·점사 수가 서로 독립이다.
   - 모드 전환 후 CE 사격 모드 목록이 갱신되고 복원된다.
