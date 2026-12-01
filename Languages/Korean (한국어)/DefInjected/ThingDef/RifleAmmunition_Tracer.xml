@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Ammunition_556M196_Ammo.label>5.56×45mm M196 탄약 (TRACER)</HD_Ammunition_556M196_Ammo.label>
+  <HD_Ammunition_556M196_Ammo.description>끝이 붉은 주황색인 탄자를 쓰는 5.56×45mm 예광탄입니다. 탄자 뒤쪽의 예광제가 타면서 비행 경로를 밝힙니다.</HD_Ammunition_556M196_Ammo.description>
+  <HD_Ammunition_556M196_Ammo.comps.0.ammunitionType>5.56 M196 (TRACER)</HD_Ammunition_556M196_Ammo.comps.0.ammunitionType>
+  <HD_Ammunition_556M856_Ammo.label>5.56×45mm M856 탄약 (TRACER)</HD_Ammunition_556M856_Ammo.label>
+  <HD_Ammunition_556M856_Ammo.description>M855에 맞춘 5.56×45mm 예광탄입니다. 탄자 끝이 주황색입니다.</HD_Ammunition_556M856_Ammo.description>
+  <HD_Ammunition_556M856_Ammo.comps.0.ammunitionType>5.56 M856 (TRACER)</HD_Ammunition_556M856_Ammo.comps.0.ammunitionType>
+  <HD_Ammunition_556M856A1_Ammo.label>5.56×45mm M856A1 탄약 (TRACER)</HD_Ammunition_556M856A1_Ammo.label>
+  <HD_Ammunition_556M856A1_Ammo.description>M855A1에 맞춘 5.56×45mm 예광탄입니다. 탄자 끝이 주황색이며 강화 강철 관통체를 씁니다.</HD_Ammunition_556M856A1_Ammo.description>
+  <HD_Ammunition_556M856A1_Ammo.comps.0.ammunitionType>5.56 M856A1 (TRACER)</HD_Ammunition_556M856A1_Ammo.comps.0.ammunitionType>
+  <HD_Ammunition_76251M62_Ammo.label>7.62×51mm M62 탄약 (TRACER)</HD_Ammunition_76251M62_Ammo.label>
+  <HD_Ammunition_76251M62_Ammo.description>M80 보통탄에 맞춘 7.62×51mm 예광탄입니다. 탄자 끝이 주황색입니다.</HD_Ammunition_76251M62_Ammo.description>
+  <HD_Ammunition_76251M62_Ammo.comps.0.ammunitionType>7.62 M62 (TRACER)</HD_Ammunition_76251M62_Ammo.comps.0.ammunitionType>
+  <HD_Ammunition_76251M62A1_Ammo.label>7.62×51mm M62A1 탄약 (TRACER)</HD_Ammunition_76251M62A1_Ammo.label>
+  <HD_Ammunition_76251M62A1_Ammo.description>M80A1에 맞춘 7.62×51mm 예광탄입니다. 탄자 끝이 주황색입니다.</HD_Ammunition_76251M62A1_Ammo.description>
+  <HD_Ammunition_76251M62A1_Ammo.comps.0.ammunitionType>7.62 M62A1 (TRACER)</HD_Ammunition_76251M62A1_Ammo.comps.0.ammunitionType>
+  <HD_Ammunition_76251M959_Ammo.label>7.62×51mm M959 탄약 (SLAP-T)</HD_Ammunition_76251M959_Ammo.label>
+  <HD_Ammunition_76251M959_Ammo.description>예광제를 넣은 7.62×51mm 사보 경장갑 관통탄입니다. M948을 바탕으로 하며, 호박색 사보 위로 구리색 예광 탄두가 드러납니다.</HD_Ammunition_76251M959_Ammo.description>
+  <HD_Ammunition_76251M959_Ammo.comps.0.ammunitionType>7.62 M959 (SLAP-T)</HD_Ammunition_76251M959_Ammo.comps.0.ammunitionType>
+  <HD_Bullet_556M196_Proj.label>5.56×45mm M196 예광 탄자</HD_Bullet_556M196_Proj.label>
+  <HD_Bullet_556M856_Proj.label>5.56×45mm M856 예광 탄자</HD_Bullet_556M856_Proj.label>
+  <HD_Bullet_556M856A1_Proj.label>5.56×45mm M856A1 예광 탄자</HD_Bullet_556M856A1_Proj.label>
+  <HD_Bullet_76251M62_Proj.label>7.62×51mm M62 예광 탄자</HD_Bullet_76251M62_Proj.label>
+  <HD_Bullet_76251M62A1_Proj.label>7.62×51mm M62A1 예광 탄자</HD_Bullet_76251M62A1_Proj.label>
+  <HD_Bullet_76251M959_Proj.label>7.62×51mm M959 SLAP 예광 탄자</HD_Bullet_76251M959_Proj.label>
+</LanguageData>

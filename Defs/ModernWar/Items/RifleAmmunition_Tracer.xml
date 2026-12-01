@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Tracer counterparts of the 5.56x45mm and 7.62x51mm rounds. Only rounds that exist in service are listed:
+       M196 (M193), M856 (M855), M856A1 (M855A1), M62 (M80), M62A1 (M80A1), M959 (M948 SLAP-T).
+       Real values: projectileMassGrams, referenceVelocityMetersPerSecond, referenceBarrelInches, diameterMillimeters.
+       Game values: damageAmountBase, armorPenetrationBase, stoppingPower, speed, velocityHalfDistance and the tracer
+       burn-out is not simulated. A tracer trades a little damage and penetration for visibility; none fragments.
+       Weights and velocities are rounded service figures (M196 55 gr, M856 63.7 gr, M62 9.0 g); M856A1, M62A1 and M959
+       were not found in public tables and follow their ball round with the tracer element's mass taken out. -->
+  <ThingDef Name="HD_TracerProjectileBase" ParentName="BaseBullet" Abstract="True">
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMM17_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>(0.7,0.7)</drawSize>
+    </graphicData>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <projectile><damageDef>Bullet</damageDef></projectile>
+  </ThingDef>
+
+  <!-- 5.56x45mm -->
+  <ThingDef ParentName="HD_TracerProjectileBase">
+    <defName>HD_Bullet_556M196_Proj</defName>
+    <label>5.56x45mm M196 tracer bullet</label>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>3.56</projectileMassGrams><referenceVelocityMetersPerSecond>965</referenceVelocityMetersPerSecond><referenceBarrelInches>20</referenceBarrelInches><velocityHalfDistance>45</velocityHalfDistance><diameterMillimeters>5.7</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageAmountBase>10</damageAmountBase><armorPenetrationBase>0.18</armorPenetrationBase><stoppingPower>0.5</stoppingPower><speed>105</speed></projectile>
+  </ThingDef>
+  <ThingDef ParentName="HD_TracerProjectileBase">
+    <defName>HD_Bullet_556M856_Proj</defName>
+    <label>5.56x45mm M856 tracer bullet</label>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>4.1</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>20</referenceBarrelInches><velocityHalfDistance>40</velocityHalfDistance><diameterMillimeters>5.7</diameterMillimeters><penetratorClass>MildSteel</penetratorClass></li></modExtensions>
+    <projectile><damageAmountBase>10</damageAmountBase><armorPenetrationBase>0.22</armorPenetrationBase><stoppingPower>0.45</stoppingPower><speed>98</speed></projectile>
+  </ThingDef>
+  <ThingDef ParentName="HD_TracerProjectileBase">
+    <defName>HD_Bullet_556M856A1_Proj</defName>
+    <label>5.56x45mm M856A1 tracer bullet</label>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>3.9</projectileMassGrams><referenceVelocityMetersPerSecond>900</referenceVelocityMetersPerSecond><referenceBarrelInches>16</referenceBarrelInches><velocityHalfDistance>55</velocityHalfDistance><diameterMillimeters>5.7</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <projectile><damageAmountBase>10</damageAmountBase><armorPenetrationBase>0.26</armorPenetrationBase><stoppingPower>0.45</stoppingPower><speed>100</speed></projectile>
+  </ThingDef>
+
+  <!-- 7.62x51mm -->
+  <ThingDef ParentName="HD_TracerProjectileBase">
+    <defName>HD_Bullet_76251M62_Proj</defName>
+    <label>7.62x51mm M62 tracer bullet</label>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>9.0</projectileMassGrams><referenceVelocityMetersPerSecond>835</referenceVelocityMetersPerSecond><referenceBarrelInches>22</referenceBarrelInches><velocityHalfDistance>75</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageAmountBase>15</damageAmountBase><armorPenetrationBase>0.26</armorPenetrationBase><stoppingPower>1.0</stoppingPower><speed>88</speed></projectile>
+  </ThingDef>
+  <ThingDef ParentName="HD_TracerProjectileBase">
+    <defName>HD_Bullet_76251M62A1_Proj</defName>
+    <label>7.62x51mm M62A1 tracer bullet</label>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>8.2</projectileMassGrams><referenceVelocityMetersPerSecond>850</referenceVelocityMetersPerSecond><referenceBarrelInches>20</referenceBarrelInches><velocityHalfDistance>65</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <projectile><damageAmountBase>16</damageAmountBase><armorPenetrationBase>0.32</armorPenetrationBase><stoppingPower>0.95</stoppingPower><speed>90</speed></projectile>
+  </ThingDef>
+  <ThingDef ParentName="HD_TracerProjectileBase">
+    <defName>HD_Bullet_76251M959_Proj</defName>
+    <label>7.62x51mm M959 SLAP tracer bullet</label>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>3.9</projectileMassGrams><referenceVelocityMetersPerSecond>1180</referenceVelocityMetersPerSecond><referenceBarrelInches>20</referenceBarrelInches><velocityHalfDistance>50</velocityHalfDistance><diameterMillimeters>5.6</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <projectile><damageAmountBase>9</damageAmountBase><armorPenetrationBase>0.55</armorPenetrationBase><stoppingPower>0.33</stoppingPower><speed>110</speed></projectile>
+  </ThingDef>
+
+  <!-- Cartridges (modular magazine selectors) -->
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_556M196_Ammo</defName>
+    <label>5.56x45mm M196 cartridge (TRACER)</label>
+    <description>A 5.56x45mm tracer cartridge with a red-orange tipped projectile. The tracer element burns from the base of the bullet and marks its path in flight.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_556M196</texPath></graphicData>
+    <statBases><MarketValue>2</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>5.56 M196 (TRACER)</ammunitionType>
+      <ammunitionCaliber>556x45</ammunitionCaliber><projectileDiameterMm>5.7</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_556M196_Proj</projectileOverride>
+      <casingMoteDef>HD_Mote_Shell55645_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_556M196</feedingRoundTexPath>
+      <overridePriority>20</overridePriority>
+      <mounts>
+        <li><id>ammunition_mount</id><socketTags><li>stanag_ammunition</li></socketTags><transform><position>(-0.064,0,-0.097)</position></transform></li>
+        <li><id>belt_ammunition_mount</id><socketTags><li>m249_ammunition</li></socketTags><transform><position>(-0.035,0,-0.04)</position></transform></li>
+      </mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_556M856_Ammo</defName>
+    <label>5.56x45mm M856 cartridge (TRACER)</label>
+    <description>A 5.56x45mm tracer cartridge matched to the M855 round, with an orange-tipped projectile.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_556M856</texPath></graphicData>
+    <statBases><MarketValue>2</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>5.56 M856 (TRACER)</ammunitionType>
+      <ammunitionCaliber>556x45</ammunitionCaliber><projectileDiameterMm>5.7</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_556M856_Proj</projectileOverride>
+      <casingMoteDef>HD_Mote_Shell55645_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_556M856</feedingRoundTexPath>
+      <overridePriority>20</overridePriority>
+      <mounts>
+        <li><id>ammunition_mount</id><socketTags><li>stanag_ammunition</li></socketTags><transform><position>(-0.064,0,-0.097)</position></transform></li>
+        <li><id>belt_ammunition_mount</id><socketTags><li>m249_ammunition</li></socketTags><transform><position>(-0.035,0,-0.04)</position></transform></li>
+      </mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_556M856A1_Ammo</defName>
+    <label>5.56x45mm M856A1 cartridge (TRACER)</label>
+    <description>A 5.56x45mm tracer cartridge matched to the M855A1 round, with an orange-tipped projectile and a hardened steel penetrator.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_556M856A1</texPath></graphicData>
+    <statBases><MarketValue>3</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
+      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>5.56 M856A1 (TRACER)</ammunitionType>
+      <ammunitionCaliber>556x45</ammunitionCaliber><projectileDiameterMm>5.7</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_556M856A1_Proj</projectileOverride>
+      <casingMoteDef>HD_Mote_Shell55645_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_556M856A1</feedingRoundTexPath>
+      <overridePriority>20</overridePriority>
+      <mounts>
+        <li><id>ammunition_mount</id><socketTags><li>stanag_ammunition</li></socketTags><transform><position>(-0.064,0,-0.097)</position></transform></li>
+        <li><id>belt_ammunition_mount</id><socketTags><li>m249_ammunition</li></socketTags><transform><position>(-0.035,0,-0.04)</position></transform></li>
+      </mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_76251M62_Ammo</defName>
+    <label>7.62x51mm M62 cartridge (TRACER)</label>
+    <description>A 7.62x51mm tracer cartridge with an orange-tipped projectile, matched to the M80 ball round.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M62</texPath></graphicData>
+    <statBases><Mass>0.025</Mass><MarketValue>3</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>7.62 M62 (TRACER)</ammunitionType>
+      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_76251M62_Proj</projectileOverride>
+      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</feedingRoundTexPath>
+      <overridePriority>30</overridePriority>
+      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_76251M62A1_Ammo</defName>
+    <label>7.62x51mm M62A1 cartridge (TRACER)</label>
+    <description>A 7.62x51mm tracer cartridge matched to the M80A1 round, with an orange-tipped projectile.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M62A1</texPath></graphicData>
+    <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
+      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>7.62 M62A1 (TRACER)</ammunitionType>
+      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_76251M62A1_Proj</projectileOverride>
+      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</feedingRoundTexPath>
+      <overridePriority>30</overridePriority>
+      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_76251M959_Ammo</defName>
+    <label>7.62x51mm M959 cartridge (SLAP-T)</label>
+    <description>A 7.62x51mm saboted light armor penetrator with a tracer element, built on the M948 with a copper-coloured tracer nose above the amber sabot.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M959</texPath></graphicData>
+    <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>7.62 M959 (SLAP-T)</ammunitionType>
+      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_76251M959_Proj</projectileOverride>
+      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</feedingRoundTexPath>
+      <overridePriority>30</overridePriority>
+      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+</Defs>

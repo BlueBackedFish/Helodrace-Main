@@ -33,8 +33,8 @@ TYPES = {
     "M948":   dict(slap=SLAP_M948, jacket="c08a3a", tip=("b0b3b8", L6 - SLAP_M948[1] - 0.05), hole=False),
     "M993":   dict(cyl=2.0, rt=0.45, cap=0.30, jacket="bb6b30", tip=("1c1c1c", 9.0), hole=False),
     "M1158":  dict(cyl=2.0, rt=0.45, cap=0.30, jacket="bb6b30", tip=("28311a", 9.0), hole=False),
-    # M959 SLAP-T(사진): M948과 같은 호박색 새빗 위에 관통자 대신 구리색 둥근 노즈(밑 반경 2.4, 길이 nose, 끝 반경 0.5)가 나온다.
-    "M959":   dict(slap=SLAP_M948, nose=7.5, jacket="d29a22", tip=("b5582c", 7.4), hole=False),
+    # M959 SLAP-T(사진): M948과 같은 호박색 새빗 위에 관통자 대신 구리색 둥근 노즈(밑 반경 nose_r, 길이 nose, 끝 반경 0.5)가 나온다. 전장은 M948과 같다(71.1).
+    "M959":   dict(slap=SLAP_M948, nose=13.3, nose_r=2.9, jacket="d29a22", tip=("b5582c", 13.5), hole=False),
     "MK316":  dict(cyl=1.5, rt=0.70, cap=0.00, jacket="bb6b30", tip=None, hole=True),
     "MK319":  dict(cyl=1.5, rt=0.90, cap=0.00, jacket="bb6b30", tip=None, hole=True),
 }
@@ -49,7 +49,7 @@ def bullet_profile(c):
     if c.get("slap"):
         ch, top, r_top, pen_r = c["slap"]
         if c.get("nose"):
-            L = c["nose"]; rt = 0.5
+            L = c["nose"]; rt = 0.5; pen_r = c.get("nose_r", pen_r)
             rho = (pen_r*pen_r + L*L) / (2*pen_r)
             pts = [(L3, G1/2), (ch, G1/2), (top, r_top), (top + 0.05, pen_r)]
             for i in range(1, 91):

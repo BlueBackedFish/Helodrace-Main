@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Remaining 12.7x99mm rounds for the M2HB and CROWS mixed belts. Base: HD_Bullet_12799M8_Proj / M20 / M2Ball in Weapons_GreatWar.xml
+       (ball 26 damage / 34%, M8 28 / 42%). Real values: projectileMassGrams, referenceVelocityMetersPerSecond, diameterMillimeters
+       (M903 23.0 g and about 1215 m/s, Mk 211 43.5 g and 888 m/s from public tables). Game values: damage, penetration, stoppingPower, speed,
+       velocityHalfDistance, ignitionChance. M1, M17, M962 and MK169/MK300 masses and velocities are rounded estimates: no public figure
+       was found for them. SLAP trades damage for a hard tungsten penetrator; incendiary rounds ignite with the M8 mechanism.
+       The explosive filler of the Mk 211 is not simulated. -->
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799M1_Proj</defName>
+    <thingClass>Helodrace.Projectile_ArmorPiercingIncendiary</thingClass>
+    <label>12.7x99mm M1 incendiary bullet</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMM1_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.25</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>39.0</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>MildSteel</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>25</damageAmountBase>
+      <armorPenetrationBase>0.32</armorPenetrationBase>
+      <stoppingPower>2.1</stoppingPower>
+      <speed>90</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799M17_Proj</defName>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <label>12.7x99mm M17 tracer bullet</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMM17_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>41.7</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>MildSteel</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>25</damageAmountBase>
+      <armorPenetrationBase>0.33</armorPenetrationBase>
+      <stoppingPower>2.1</stoppingPower>
+      <speed>90</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799M903_Proj</defName>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <label>12.7x99mm M903 SLAP bullet</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMM903_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>23.0</projectileMassGrams><referenceVelocityMetersPerSecond>1215</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>150</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>22</damageAmountBase>
+      <armorPenetrationBase>0.8</armorPenetrationBase>
+      <stoppingPower>1.2</stoppingPower>
+      <speed>130</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799M962_Proj</defName>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <label>12.7x99mm M962 SLAP tracer bullet</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMM962_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>22.5</projectileMassGrams><referenceVelocityMetersPerSecond>1190</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>150</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>22</damageAmountBase>
+      <armorPenetrationBase>0.78</armorPenetrationBase>
+      <stoppingPower>1.2</stoppingPower>
+      <speed>130</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799MK169_Proj</defName>
+    <thingClass>Helodrace.Projectile_ArmorPiercingIncendiary</thingClass>
+    <label>12.7x99mm MK169 bullet</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMMK169_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.18</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>41.0</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>28</damageAmountBase>
+      <armorPenetrationBase>0.44</armorPenetrationBase>
+      <stoppingPower>2.2</stoppingPower>
+      <speed>90</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799MK211_Proj</defName>
+    <thingClass>Helodrace.Projectile_ArmorPiercingIncendiary</thingClass>
+    <label>12.7x99mm MK211 high-explosive incendiary armor-piercing bullet</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMMK211_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.2</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>43.5</projectileMassGrams><referenceVelocityMetersPerSecond>888</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>30</damageAmountBase>
+      <armorPenetrationBase>0.48</armorPenetrationBase>
+      <stoppingPower>2.2</stoppingPower>
+      <speed>90</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12799MK300_Proj</defName>
+    <thingClass>Helodrace.Projectile_ArmorPiercingIncendiary</thingClass>
+    <label>12.7x99mm MK300 high-explosive incendiary armor-piercing tracer</label>
+    <graphicData>
+      <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMMK300_proj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.2</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>43.0</projectileMassGrams><referenceVelocityMetersPerSecond>885</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>30</damageAmountBase>
+      <armorPenetrationBase>0.48</armorPenetrationBase>
+      <stoppingPower>2.2</stoppingPower>
+      <speed>90</speed>
+    </projectile>
+  </ThingDef>
+
+</Defs>
