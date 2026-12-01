@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -46,6 +45,11 @@ namespace Helodrace
             base.ResolveReferences(parentDef);
             DefensiveAI = aiModeTags?.Contains("Defensive") == true;
         }
+        // Set at startup by an optional module that swaps this weapon's own verb
+        // and fire stats for the mode (Combat Extended). Main then keeps only the
+        // on/off state, the preparation clock, AI tags and labels: no second verb,
+        // no ShotReport factor and no cooldown multiplier.
+        public bool ExternallyOwned { get; set; }
         public string normalModeLabelKey = "HD_SharpshooterMode_Normal";
         public string altModeLabelKey = "HD_SharpshooterMode_Label";
         public string modeDescriptionKey = "HD_SharpshooterMode_Desc";
@@ -56,6 +60,10 @@ namespace Helodrace
         public CompProperties_SharpshooterWeapon Props => (CompProperties_SharpshooterWeapon)props;
         public bool altModeActive, aiModeOwned;
         private bool aiReleasePending;
+        // Raised after the selection or the wielder changes. Subscribers re-read
+        // altModeActive and CanUseSharpshooterMode; it may fire more than once.
+        public static event System.Action<CompSharpshooterWeapon> ModeChanged;
+        private void NotifyModeChanged() => ModeChanged?.Invoke(this);
         public SharpshooterPreparationClock Preparation = new SharpshooterPreparationClock();
         public override void PostExposeData()
         {
@@ -85,17 +93,17 @@ namespace Helodrace
         {
             get
             {
+                if (Props.ExternallyOwned) return null;
                 var eq = parent.GetComp<CompEquippable>();
                 return eq != null && Props.altVerbIndex >= 0 && eq.AllVerbs.Count > Props.altVerbIndex
                     ? eq.AllVerbs[Props.altVerbIndex] : null;
             }
         }
+        public bool HasAlternateMode => Props.ExternallyOwned || AltVerb != null;
         public Verb SelectedVerb
         {
             get
             {
-                var doubleTap = parent.TryGetComp<CompCEDoubleTapWeapon>();
-                if (doubleTap != null) return doubleTap.CurrentVerb;
                 if (altModeActive && CanUseSharpshooterMode && AltVerb != null) return AltVerb;
                 var eq = parent.GetComp<CompEquippable>();
                 if (eq != null) foreach (Verb verb in eq.AllVerbs) if (verb.verbProps.isPrimary) return verb;
@@ -106,8 +114,6 @@ namespace Helodrace
         public bool IsModeVerb(Verb verb)
         {
             if (verb == null || verb.IsMeleeAttack) return false;
-            var doubleTap = parent.TryGetComp<CompCEDoubleTapWeapon>();
-            if (doubleTap != null) return doubleTap.IsModeVerb(verb);
             if (verb == AltVerb) return true;
             var eq = parent.GetComp<CompEquippable>();
             if (eq != null)
@@ -123,7 +129,7 @@ namespace Helodrace
             return !SharpshooterModePolicy.CanSwitch(pawn?.stances?.curStance is Stance_Cooldown, bursting);
         }
         public bool CanSwitchMode => Wielder != null && !CycleBusy(Wielder) && CanUseSharpshooterMode
-            && (AltVerb != null || parent.TryGetComp<CompCEDoubleTapWeapon>()?.ModeVerb != null);
+            && HasAlternateMode;
         public bool TrySetMode(bool enabled, bool ai = false)
         {
             if (altModeActive == enabled) return true;
@@ -138,7 +144,7 @@ namespace Helodrace
             altModeActive = enabled; aiModeOwned = ai && enabled; aiReleasePending = false;
             Preparation.Reset();
             if (Wielder != null) TickEquipped(Wielder, GenTicks.TicksGame);
-            parent.TryGetComp<CompCEDoubleTapWeapon>()?.ApplyMode();
+            NotifyModeChanged();
         }
         private void CancelWeaponWarmup(Pawn pawn)
         {
@@ -175,18 +181,20 @@ namespace Helodrace
         public void ReleaseAIMode()
         {
             if (!aiModeOwned) return;
-            if (Wielder == null) { altModeActive = false; ForgetAIOwnership(); Preparation.Reset(); return; }
+            if (Wielder == null) { altModeActive = false; ForgetAIOwnership(); Preparation.Reset(); NotifyModeChanged(); return; }
             if (!TrySetMode(false)) aiReleasePending = true;
         }
         public override void Notify_Unequipped(Pawn pawn)
         {
             Preparation.Reset(); ReleaseAIMode();
             base.Notify_Unequipped(pawn);
+            NotifyModeChanged();
         }
         public override void Notify_Equipped(Pawn pawn)
         {
             Preparation.Reset();
             base.Notify_Equipped(pawn);
+            NotifyModeChanged();
         }
         public string CurrentModeLabel
         {
@@ -211,7 +219,7 @@ namespace Helodrace
         {
             if (stat != StatDefOf.RangedWeapon_Cooldown) return;
             var comp = thing.TryGetComp<CompSharpshooterWeapon>();
-            if (comp?.AltModeEffective == true) __result *= comp.Props.altCooldownMultiplier;
+            if (comp?.AltModeEffective == true && !comp.Props.ExternallyOwned) __result *= comp.Props.altCooldownMultiplier;
         }
     }
     [HarmonyPatch(typeof(VerbTracker), "get_PrimaryVerb")]
@@ -221,18 +229,6 @@ namespace Helodrace
         {
             if (__instance.directOwner is CompEquippable eq && eq.parent != null)
             {
-                CompCEDoubleTapWeapon ceDoubleTap = eq.parent.TryGetComp<CompCEDoubleTapWeapon>();
-                if (ceDoubleTap != null)
-                {
-                    ceDoubleTap.EnsureModeApplied();
-                    Verb selectedVerb = ceDoubleTap.CurrentVerb;
-                    if (selectedVerb != null)
-                    {
-                        __result = selectedVerb;
-                    }
-                    return;
-                }
-
                 var comp = eq.parent.TryGetComp<CompSharpshooterWeapon>();
                 if (comp != null && comp.altModeActive && comp.CanUseSharpshooterMode && comp.AltVerb != null)
                 {
@@ -250,7 +246,7 @@ namespace Helodrace
             if (caster is Pawn pawn && pawn.equipment?.Primary != null)
             {
                 var comp = pawn.equipment.Primary.TryGetComp<CompSharpshooterWeapon>();
-                if (comp != null && comp.AltModeEffective && verb == comp.SelectedVerb)
+                if (comp != null && !comp.Props.ExternallyOwned && comp.AltModeEffective && verb == comp.SelectedVerb)
                 {
                     SharpshooterAccuracyReport.Register(__result, comp.Props.altAccuracyMultiplier);
                 }
@@ -399,18 +395,6 @@ namespace Helodrace
         {
             if (__instance.parent != null)
             {
-                CompCEDoubleTapWeapon ceDoubleTap = __instance.parent.TryGetComp<CompCEDoubleTapWeapon>();
-                if (ceDoubleTap != null)
-                {
-                    ceDoubleTap.EnsureModeApplied();
-                    Verb selectedVerb = ceDoubleTap.CurrentVerb;
-                    if (selectedVerb != null)
-                    {
-                        __result = selectedVerb;
-                    }
-                    return;
-                }
-
                 var comp = __instance.parent.TryGetComp<CompSharpshooterWeapon>();
                 if (comp != null && comp.altModeActive && comp.CanUseSharpshooterMode && comp.AltVerb != null)
                 {
@@ -431,16 +415,13 @@ namespace Helodrace
                 if (comp != null)
                 {
                     var updated = new List<Command>();
-                    CompCEDoubleTapWeapon ceDoubleTap = __instance.parent.TryGetComp<CompCEDoubleTapWeapon>();
-                    ceDoubleTap?.EnsureModeApplied();
-                    Verb selectedVerb = ceDoubleTap?.CurrentVerb;
-                    bool shouldSwap = selectedVerb != null || (comp.altModeActive && comp.CanUseSharpshooterMode && comp.AltVerb != null);
+                    bool shouldSwap = comp.altModeActive && comp.CanUseSharpshooterMode && comp.AltVerb != null;
                     
                     foreach (var command in __result)
                     {
                         if (shouldSwap && command is Command_VerbTarget cmdVerb)
                         {
-                            cmdVerb.verb = selectedVerb ?? comp.AltVerb;
+                            cmdVerb.verb = comp.AltVerb;
                         }
                         updated.Add(command);
                     }
@@ -448,7 +429,7 @@ namespace Helodrace
                     Pawn wielder = comp.Wielder;
                     bool isPlayerPawn = wielder != null && wielder.Faction != null && wielder.Faction.IsPlayer;
 
-                    if (isPlayerPawn && comp.CanUseSharpshooterMode && (ceDoubleTap?.ModeVerb != null || comp.AltVerb != null))
+                    if (isPlayerPawn && comp.CanUseSharpshooterMode && comp.HasAlternateMode)
                     {
                         var iconTex = ContentFinder<UnityEngine.Texture2D>.Get("Icons/HD_Sharpshooter", false);
                         if (iconTex == null)
@@ -472,140 +453,6 @@ namespace Helodrace
                     
                     __result = updated;
                 }
-            }
-        }
-    }
-
-    public class CompProperties_CEDoubleTapWeapon : CompProperties
-    {
-        public int doubleTapVerbIndex = 0;
-        public int normalVerbIndex = 1;
-        public int normalBurstShotCount = 1;
-        public int doubleTapBurstShotCount = 2;
-        public int ticksBetweenBurstShots = 3;
-
-        public CompProperties_CEDoubleTapWeapon()
-        {
-            compClass = typeof(CompCEDoubleTapWeapon);
-        }
-    }
-
-    public class CompCEDoubleTapWeapon : ThingComp
-    {
-        private static readonly FieldInfo CachedBurstShotCountField = AccessTools.Field(typeof(Verb), "cachedBurstShotCount");
-        private static readonly FieldInfo CachedTicksBetweenBurstShotsField = AccessTools.Field(typeof(Verb), "cachedTicksBetweenBurstShots");
-
-        public CompProperties_CEDoubleTapWeapon Props => (CompProperties_CEDoubleTapWeapon)props;
-
-        public override void PostPostMake()
-        {
-            base.PostPostMake();
-            ApplyMode();
-        }
-
-        public override void PostSpawnSetup(bool respawningAfterLoad)
-        {
-            base.PostSpawnSetup(respawningAfterLoad);
-            ApplyMode();
-        }
-
-        public Verb CurrentVerb => DoubleTapActive ? DoubleTapVerb ?? NormalVerb : NormalVerb ?? DoubleTapVerb;
-
-        public Verb ModeVerb => DoubleTapVerb;
-
-        public bool IsModeVerb(Verb verb) => verb != null && (verb == NormalVerb || verb == DoubleTapVerb);
-
-        private bool DoubleTapActive
-        {
-            get
-            {
-                CompSharpshooterWeapon sharpshooter = parent.TryGetComp<CompSharpshooterWeapon>();
-                return sharpshooter != null && sharpshooter.altModeActive && sharpshooter.CanUseSharpshooterMode;
-            }
-        }
-
-        // The PrimaryVerb getters run many times per tick. The written values never change, so
-        // they only need applying once the verbs exist; mode toggles still call ApplyMode.
-        private bool modeApplied;
-
-        public void EnsureModeApplied()
-        {
-            if (!modeApplied)
-            {
-                ApplyMode();
-            }
-        }
-
-        public void ApplyMode()
-        {
-            Verb doubleTapVerb = DoubleTapVerb;
-            if (doubleTapVerb?.verbProps == null)
-            {
-                return;
-            }
-
-            modeApplied = true;
-
-            doubleTapVerb.verbProps.burstShotCount = Props.doubleTapBurstShotCount;
-            doubleTapVerb.verbProps.ticksBetweenBurstShots = Props.ticksBetweenBurstShots;
-            ResetVerbCaches(doubleTapVerb);
-
-            Verb normalVerb = NormalVerb;
-            if (normalVerb?.verbProps != null)
-            {
-                normalVerb.verbProps.burstShotCount = Props.normalBurstShotCount;
-                normalVerb.verbProps.ticksBetweenBurstShots = Props.ticksBetweenBurstShots;
-                ResetVerbCaches(normalVerb);
-            }
-
-            ApplyCEFireModesBurstCount(Props.doubleTapBurstShotCount);
-        }
-
-        private Verb DoubleTapVerb => VerbAtIndex(Props.doubleTapVerbIndex);
-
-        private Verb NormalVerb => VerbAtIndex(Props.normalVerbIndex);
-
-        private Verb VerbAtIndex(int index)
-        {
-            CompEquippable eq = parent.GetComp<CompEquippable>();
-            if (eq != null && eq.AllVerbs.Count > index)
-            {
-                return eq.AllVerbs[index];
-            }
-            return null;
-        }
-
-        private static void ResetVerbCaches(Verb verb)
-        {
-            CachedBurstShotCountField?.SetValue(verb, null);
-            CachedTicksBetweenBurstShotsField?.SetValue(verb, null);
-        }
-
-        private static readonly Dictionary<System.Type, FieldInfo> aimedBurstFields = new Dictionary<System.Type, FieldInfo>();
-
-        private void ApplyCEFireModesBurstCount(int burstShotCount)
-        {
-            foreach (ThingComp comp in parent.AllComps)
-            {
-                if (comp?.GetType().FullName != "CombatExtended.CompFireModes")
-                {
-                    continue;
-                }
-
-                object compProps = comp.props;
-                if (compProps == null)
-                {
-                    continue;
-                }
-
-                System.Type propsType = compProps.GetType();
-                if (!aimedBurstFields.TryGetValue(propsType, out FieldInfo burstField))
-                {
-                    burstField = AccessTools.Field(propsType, "aimedBurstShotCount");
-                    aimedBurstFields[propsType] = burstField;
-                }
-
-                burstField?.SetValue(compProps, burstShotCount);
             }
         }
     }

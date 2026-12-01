@@ -42,6 +42,7 @@ internal static class TacticalFieldModeTests
         Check(comp.CanSwitchMode && comp.TrySetMode(true) && comp.TrySetMode(true),"Equipped capable shooters switch immediately.");
         Check(comp.altModeActive,"Repeated desired ON is idempotent.");
         Check(comp.SelectedVerb==alternate,"Immediate selection uses the alternate verb.");
+        CheckExternalOwner(comp,eq,normal,Check);
         CheckAuxiliaryFire(pawn,comp,eq,normal,alternate,Check);
         var cooldown=(Stance_Cooldown)RuntimeHelpers.GetUninitializedObject(typeof(Stance_Cooldown));
         cooldown.ticksLeft=90; cooldown.verb=alternate; pawn.stances.curStance=cooldown;
@@ -129,16 +130,33 @@ internal static class TacticalFieldModeTests
             warmup.verb=grenade; warmup.ticksLeft=90; pawn.stances.curStance=warmup;
             check(comp.PerformSwitch() && pawn.stances.curStance==warmup && warmup.ticksLeft==90,
                 "Switching rifle modes must preserve the underbarrel launcher's ongoing aim.");
-            var doubleTap=new CompCEDoubleTapWeapon { parent=comp.parent,
-                props=new CompProperties_CEDoubleTapWeapon { normalVerbIndex=0,doubleTapVerbIndex=1 } };
-            check(doubleTap.IsModeVerb(normal) && doubleTap.IsModeVerb(alternate) && !doubleTap.IsModeVerb(grenade),
-                "CE double-tap mode selection also excludes the independent grenade launcher.");
         }
         finally
         {
             eq.AllVerbs.Remove(grenade); eq.AllVerbs.Remove(auxiliary);
             comp.altModeActive=true; pawn.stances.curStance=new Stance_Mobile();
         }
+    }
+    // An optional module (CE) that swaps the weapon's own verb props owns the mode's fire:
+    // Main must keep the primary verb, skip its cooldown factor and announce each change.
+    private static void CheckExternalOwner(CompSharpshooterWeapon comp,CompEquippable eq,Verb normal,Action<bool,string> check)
+    {
+        CompProperties shared=comp.props; int raised=0;
+        void Count(CompSharpshooterWeapon changed) { if(changed==comp) raised++; }
+        CompSharpshooterWeapon.ModeChanged+=Count;
+        try
+        {
+            comp.props=new CompProperties_SharpshooterWeapon { ExternallyOwned=true,altCooldownMultiplier=4f };
+            check(comp.AltVerb==null && comp.HasAlternateMode && comp.CanSwitchMode && comp.SelectedVerb==normal,
+                "An external mode owner keeps the single primary verb selected and switchable.");
+            Verb primary=normal; Patch_CompEquippable_PrimaryVerb.Postfix(eq,ref primary);
+            check(primary==normal,"PrimaryVerb is not swapped for an externally owned mode.");
+            float cooldown=1f; Patch_StatExtension_GetStatValue.Postfix(comp.parent,RimWorld.StatDefOf.RangedWeapon_Cooldown,ref cooldown);
+            check(comp.AltModeEffective && cooldown==1f,"The Main cooldown multiplier stands down for an external mode owner.");
+            bool was=comp.altModeActive;
+            check(comp.TrySetMode(!was) && comp.TrySetMode(was) && raised==2,"Each selection change raises ModeChanged.");
+        }
+        finally { comp.props=shared; CompSharpshooterWeapon.ModeChanged-=Count; }
     }
     private static void CheckPreparedFire(Pawn pawn,CompSharpshooterWeapon comp,Verb normal,Verb alternate,Action<bool,string> check)
     {

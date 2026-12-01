@@ -3,6 +3,14 @@
 This note records the intended sharpshooter-mode behavior of Helodrace firearms
 before translating them into Combat Extended weapon patches.
 
+> **Superseded mechanism (2026-12-01, phase 8).** The two-verb / `altVerbIndex=1`
+> rules below no longer apply under CE. Each CE weapon keeps one verb and
+> `HelodraceCombatExtended.CompProperties_SharpshooterCE` swaps that verb's props
+> and the CE fire modes per instance (`CombatExtended_Integration.md` §7.2, §15).
+> The Weapon Intent Map still applies; §15.3 of that document maps every weapon
+> to its CE mode group, and §15.4 records the decisions below (Graylock M1903
+> keeps the snap shot; the M1919A6 needs no extra bracing comp).
+
 ## Current System
 
 Helodrace firearms use `Helodrace.CompProperties_SharpshooterWeapon`.

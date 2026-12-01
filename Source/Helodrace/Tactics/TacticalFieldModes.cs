@@ -11,7 +11,7 @@ namespace Helodrace.Tactics
             Pawn pawn=member.Pawn;
             var comp=pawn.equipment?.Primary?.TryGetComp<CompSharpshooterWeapon>();
             if(pawn.Faction?.IsPlayer==true || comp==null) return false;
-            if(!comp.CanUseSharpshooterMode || comp.AltVerb==null || !comp.Props.DefensiveAI)
+            if(!comp.CanUseSharpshooterMode || !comp.HasAlternateMode || !comp.Props.DefensiveAI)
             { comp.ReleaseAIMode(); return false; }
             bool settled=Hammer(command,pawn)
                 ? (!FieldHammerMoving(command,member) || FieldAtWaypoint(command,member))

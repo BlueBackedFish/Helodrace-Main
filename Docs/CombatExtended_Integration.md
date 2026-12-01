@@ -346,3 +346,117 @@ CE는 `DamageWorker_AddInjury.ApplyDamageToPart`를 트랜스파일해 `ArmorUti
   - 다른 세션이 고치는 중인 파일 때문에 빌드가 잠깐 깨질 수 있다. 그때는 자기 변경이 원인이 아님을 확인하고 다시 빌드한다.
 - 작업 트리에 있는 사용자 파일(ArtSource, outputs, 흑요석 노트 등)은 건드리지 않는다.
 - 각 세션은 끝날 때 이 문서에 자기 단계 기록 절(§14 이후, 단계 번호 순)을 추가한다.
+
+## 14. 2단계 기록 (2026-12-01)
+
+- Main(42ce3a27c)
+  - 코어(`KineticBulletModel`, `BallisticGeometry`)에 순수 함수 세 개를 추가했다.
+    - `LayupLimitVelocity`/`LayupEquivalentThickness`: 산포 없이 수직 입사로 레이업 전체를 관통하는 최저 속도(층마다 V50, Lambert-Jonas 잔속, 세라믹 침식·버섯화 반영)와, 그 한계와 같은 RHA 두께.
+    - `BodyHitGeometry.SampleAtHeight`: 높이를 아는 착탄점. 그 높이의 수평 단면에서 탄이 오는 쪽 호에 균등하게 둔다. 그 높이가 탄이 오는 쪽에 없으면(급강하 탄이 턱 쪽을 맞는 경우) 기존 `Sample`로 돌아간다.
+    - `ArrivesWithinFrontalArc`: 지지자 좌표 이동 방향이 정면 호 안에서 왔는지. 수직 낙하 탄은 방위가 없어 방패면을 만나지 않는다.
+  - `HumanoidBallisticImpact`
+    - 바닐라 어댑터의 "레이업 의복" 블록(헬멧 셸 덮개 판정, 금속면 도탄, 흡수 에너지 마모)을 `ResolveApparelLayup`으로 뽑아 바닐라와 CE가 같이 쓴다. 바닐라 동작은 그대로다.
+    - `knownHeadHeight`: 값이 있으면 머리 착탄점을 `SampleAtHeight`로 정한다. 바닐라 탄은 NaN이라 동작이 바뀌지 않는다.
+    - `ResolveInstalledParts(…, physicalPartsOnly)`: CE에서는 레이업 없는 부품(구형 판 정의, 무릎 보호대)을 건너뛴다. 바닐라 등급은 CE 단위가 없어서다.
+  - `CompDirectionalBallisticShield.ResolveExternalHit`: 외부 방어 루프용 방패 판정이다. 몸통 연속 방위(`CompBodyOrientation`) 기준 `LocalTravel`로 정면 호를 판정한다(Rot4 아님). 정면이면 바닐라 경로와 같은 레이업·관측창·내구 규칙을 쓴다. 내구 계산은 `DurabilityFactor`로 묶었다.
+- Helodrace-CombatExtended(7be99f2)
+  - `CEBallisticScope.cs`
+    - `GetAfterArmorDamage` 스코프가 `hitPart`를 넣는다. 머리면 `ExactPosition.y`를 CE Top 영역(`MiddleHeight`~`Max`)에 대응시켜 `knownHeadHeight`를 준다 **[게임]**.
+    - `CEArmorLayers` + `TryPenetrateArmor` Prefix(`AccessTools`, Priority.First)를 추가했다. 1단계 스코프가 열렸고 `armor`가 이 폰의 헤로드 레이어(방패, 모듈러 캐리어, 레이업 의복)일 때만 원본을 건너뛰고 직접 정한다.
+      - 정지: false. CE 원래 규칙대로 Sharp 값을 그대로 둔다. 바로 다음의 Blunt 재진입(의복은 같은 `armor`, 방패는 `armor` null)에 헤로드 둔상을 `dmgAmount`로 준다. 방패에서 둔상이 0이면 false(흡수), 아니면 true(CE가 팔에 적용)다.
+      - 관통: true. `penAmount`는 잔여 탄의 `EquivalentThickness`(`HD_Armor_RHA`, mm), `dmgAmount`는 헤로드 상처 예산이다.
+      - 캐리어는 "삽입판 → 캐리어 자체 레이업" 순서로 한 번에 처리한다. 자체 레이업이 없는 캐리어는 남은 탄으로 CE가 캐리어 자체 등급을 판정한다. 이때 표시용 판 등급은 `armorAmount`에서 뺀다.
+      - 헤로드 레이어 앞의 CE 레이어(다른 모드 방어구)가 `penAmount`를 깎았으면, 헤로드 탄을 그 RHA 등가 속도로 늦춘 뒤 판정한다(`CESync` 트레이스).
+      - CE 장비 내구도(`TryDamageArmor`)는 이 레이어들에 적용되지 않는다. 헤로드 `PlateWear`·균열 격자·관측창 균열·레이업 의복 흡수 에너지 마모·방패 내구 규칙이 대신 적용된다.
+      - 트레이스(D6): CE 레이어도 `CEArmor`(방어값·관통값·피해), 둔상 재진입은 `CETrauma`로 남긴다. 헤로드 레이어를 하나라도 만난 피격은 `Finish`에서 디버그 표시와 `RecentTraces`에 기록된다.
+  - `CEModularArmor.cs`
+    - 고정 배율(연질 ×10, 판 ×18, 둔상 ×55)과 Rot4 방향, `PartialStat` Postfix, 문맥 스택을 삭제했다.
+    - 대신 `StatPart_ModularLayupRhaCE`를 넣었다. 캐리어 `ArmorRating_Sharp`에 장착 부품 중 가장 강한 레이업의 RHA 등가를 더한다. 기준은 연질 8 g·7.82 mm 탄이다. 정보 창, 장비 탭, AI가 이 값을 본다.
+    - 방패 바닐라 확률 판정 차단 패치는 유지했다.
+    - Keyed: `HD_CE_ModularLayupRating`(영어·한국어).
+- 표시 등급(연질 기준탄, mm RHA): SAPI 13.4, ESAPI 19.0, RAMPART4800 21.2, ShieldRF3 29.9, HelmetHG2 2.2, SoftHG2 1.8, VisorHG2 1.8, ShieldHG2 1.6, SoftHG1 1.3, HelmetM1 0.6.
+- 회귀 테스트: `CombatExtendedBridgeTests`(레이업 한계, 단층 V50, 제곱합, RHA 자기 등가, 세라믹 면, 산포 없는 `ResolveLayup`와 일치, 높이 고정 착탄, 방패 정면 호)와 출고 데이터 등급 순서 검사를 추가했다. BallisticsCore 374,103개 검사 통과. Main·Helodrace-CombatExtended 빌드 오류 0. CE 스냅샷 DLL의 `TryPenetrateArmor`/`GetDeflectDamageInfo`/`GetAfterArmorDamage` 시그니처를 메타데이터로 확인했다.
+- 인게임 미확인(다음 확인 목록):
+  - 판 정지 시 둔상 피해, 관통 시 잔여 관통값이 CE 피해 보고와 맞는지.
+  - 방패 정면탄 정지·후방탄 통과, 방패 둔상이 팔로 가는지.
+  - 헬멧 머리 높이 대응과 얼굴 미덮개.
+  - 정보 창의 캐리어 등급 표시. 스탯 캐시 때문에 판 교체 직후 표시가 늦을 수 있다.
+  - 디버그 표시에 CE 피격이 나오는지.
+- 남은 문제·결정 필요:
+  - CE는 루프가 끝난 뒤 "부분 관통 둔상"(`dinfo.Amount > dmgAmount`이면 별도 Blunt `TakeDamage`)을 준다. 헤로드 레이어가 관통하면서 줄인 상처도 여기에 들어가므로, 헤로드 바닐라 경로에는 없던 둔상이 더해진다. 막을지(헤로드 레이어 감쇠분 제외) 3단계 전에 정한다.
+  - 표시 등급은 헤로드 스코프 밖의 피격(근접 등)에서는 CE가 실제 방어값으로 쓴다. 방향 구분이 없다.
+  - 헤로드 레이어가 막은 뒤 안쪽 레이어의 Blunt 판정은 CE 원본이 한다(바닐라 어댑터와 같은 규칙). 따라서 안쪽 헤로드 의복이 그 Blunt에 CE 내구 손상을 받을 수 있다.
+  - Main `Patch_DamageWorker_AddInjury_ModularArmorContext`(§11.3)는 CE에서 부작용이 없어 그대로 두었다.
+
+## 15. 8단계 기록 (2026-12-01)
+
+명사수 모드를 CE `CompUnderBarrel` 방식으로 옮겼다(§7.2, D3).
+
+### 15.1 Main 정리
+
+- `CompSharpshooterWeapon.cs`에서 `CompCEDoubleTapWeapon`·`CompProperties_CEDoubleTapWeapon`과 `ApplyCEFireModesBurstCount`를 지웠다. 공유 Def Props를 바꾸던 버그가 함께 사라졌다. Main 코드에는 CE 이름이 남지 않는다.
+- 중립 훅 두 개를 열었다.
+  - `CompSharpshooterWeapon.ModeChanged`(정적 이벤트): 선택 전환, AI 해제, 장착·해제 때 발생한다. 여러 번 와도 되도록 받는 쪽이 상태를 다시 읽는다.
+  - `CompProperties_SharpshooterWeapon.ExternallyOwned`: 외부 모드가 켜면 `AltVerb`가 null이 되고, `PrimaryVerb` 교체·`ShotReport` 보정·`RangedWeapon_Cooldown` 배율이 이 무기에서 빠진다. `HasAlternateMode`가 전환 가능 여부와 AI 모드 선택(`TacticalFieldModes`)의 기준이 된다.
+- §11.3의 쿨다운 배율 이중 적용은 이 게이트로 끝났다. CE 패치의 `altCooldownMultiplier` 덮어쓰기도 모두 지웠다.
+
+### 15.2 `CESharpshooter.cs` (Helodrace-CombatExtended)
+
+- `CompProperties_SharpshooterCE`: `sharpshooterVerbProps`(`VerbPropertiesCE`), `sharpshooterFireModes`(`CompProperties_FireModes`), `statFactors`. 명사수 verb의 `useEquipmentStatValues`는 코드에서도 false로 고정한다. 설정 검사는 Main comp·`CompProperties_FireModes`·원거리 verb 1개를 요구한다.
+- `CompSharpshooterCE`
+  - Main의 `altModeActive && CanUseSharpshooterMode`를 따라간다. `ModeChanged`와 60틱 간격 확인(유전자 상실 등 이벤트 없는 변화)에서 `Sync()`한다.
+  - 진입: `PrimaryVerb.verbProps`를 명사수 props의 **인스턴스 복제본**으로, `CompFireModes.props`를 `sharpshooterFireModes`로 바꾼다. 해제: Def의 원래 verb props와 fire mode props 참조로 되돌린다.
+  - 떠나는 쪽의 사격·조준 모드를 캐시하고, 들어가는 쪽 캐시를 복원한다. 처음 들어가면 CE 새 총과 같이 `ResetModes()`(그쪽 `aiAimMode`)를 쓴다.
+  - `InitAvailableFireModes()` 전에 `AvailableAimModes`를 비운다. CE 원본은 조준 모드를 비우지 않고 덧붙여 전환할 때마다 중복이 쌓인다.
+  - `cachedBurstShotCount`·`cachedTicksBetweenBurstShots`를 비우고, `ShotSpread`·`SightsEfficiency`·`SwayFactor`·`Recoil`·`MagazineCapacity`·`BurstShotCount`·`TicksBetweenBurstShots` 스탯 캐시를 지운다.
+  - 명사수 verb에 `recoilAmount`가 없으면 무기 `Recoil` 스탯 × `Recoil` 계수로 채운다. `useEquipmentStatValues=false` verb는 `Recoil` 스탯을 읽지 않기 때문이다. 지금 패치는 모두 `recoilAmount`를 직접 쓴다.
+  - AI가 `aiModeTags`로 모드를 켜면(`aiModeOwned`) CE 조준 모드를 `sharpshooterFireModes.aiAimMode`로 맞춘다.
+  - 저장: 교체 여부와 양쪽 캐시를 저장한다. 불러오면 CompFireModes가 저장한 현재 모드를 명사수 쪽 값으로 보고 교체를 다시 적용한다.
+- `StatPart_SharpshooterCE`: `Patches/CombatExtended_HelodSharpshooter.xml`이 네 스탯의 `parts`에 붙인다. 교체 중인 무기에서만 `statFactors`를 곱하고 스탯 설명에 "명사수 모드: ×n%" 줄을 낸다.
+- 탄약: `CompAmmoUser`는 하나를 그대로 쓴다. CE `Verb_ShootCE.TryCastShot`이 매 발 `TryPrepareShot()`을 확인하므로 패닝·더블탭 점사는 남은 장탄에서 끊긴다. 산탄총은 CE 탄약의 `pelletCount`로 1발만 소비한다. 별도 코드는 없다.
+- 준비 시계: Main `TickEquipped` 후행 패치가 CE `CompSuppressable.isSuppressed`(엎드림 포함) 동안 시계를 계속 초기화한다. 이동 초기화는 Main 그대로다.
+- 툴팁: `TooltipUtility.ShotCalculationTipString` 후행 패치(CE 뒤)가 `ShiftVecReport` 출력 아래에 "무기 모드: {현재 모드 라벨}" 줄을 붙인다. 준비 중이면 Main 라벨이 남은 초를 함께 보여 준다. Keyed `HD_SharpshooterCE_AimLine`·`HD_SharpshooterCE_StatFactor`(영어 원문 + 한국어).
+- 시작 게이트(`LongEventHandler.ExecuteWhenFinished`, CE 무기 자동 패처 이후): `CompProperties_SharpshooterCE`가 있는 Def는 `ExternallyOwned=true`. CE 무기(`CompProperties_FireModes` 있음)인데 CE 모드가 없으면 Main comp를 Def에서 빼고 경고 한 줄로 나열한다. 바닐라 verb 그대로인 무기는 Main 방식을 계속 쓴다.
+
+### 15.3 무기 패치
+
+2-verb 구조를 모두 verb 1개 + `CompProperties_SharpshooterCE`로 바꿨다(`CombatExtended_HelodWeapons.xml` 18정, `CombatExtended_HelodConventionalWeapons.xml` 6정, 합 24정). 같은 성격의 무기는 같은 계수 묶음을 쓴다.
+
+| 묶음 | 무기 | 명사수 사격 모드 | 계수 (산포·조준경·흔들림·반동) |
+|---|---|---|---|
+| 패닝 | Ironfang SAA, Ironfang M1860, W&M Model 3 | 6발 연사만(`noSingleShot`), AI 스냅샷 | 1.50·0.60·1.40·1.30 |
+| 더블탭 | M1911, M1 Hartwell(Garand), Graylock M1903 Whitmore(Pedersen), M1A1 카빈 | 2발 연사만, AI 스냅샷 | 1.10·0.85·1.15·1.10 |
+| 통제 2연사 | M1A1 Harrington, M3A1, M2 카빈 | 2발 연사만(자동 사격보다 정확), AI 스냅샷 | 0.90·1.00·0.90·0.85 |
+| 스냅 | Henry, Graylock M1892(Krag), Graylock M1903, Glock 19 | 단발, 스냅샷 기본 | 1.10·0.75·1.25·1.00 |
+| 스냅(강반동) | Frontier Arms M1895 | 단발, 스냅샷 기본 | 1.10·0.75·1.25·1.15 |
+| 산탄 돌격 | Frontier Arms M1887, M1897 | 단발, 스냅샷 기본 | 1.30·0.75·1.20·1.00 |
+| 정밀 조준 | Graylock M1861, Graylock M1873, M1D, M1903A4 | 단발, 조준 사격만(`noSnapshot`) | 0.85·1.25·0.70·1.00 |
+| 거치 연사 | M1919A6, M1918A2 | 12·10발 연사만, AI 조준 사격 | 0.90·1.10·0.60·0.65 |
+| 돌격 사격 | M60E3 | 7발 연사만, AI 스냅샷 | 1.10·0.85·1.30·1.20 |
+
+- 새로 CE 변환: M60E3(`AmmoSet_762x51mmNATO`), M1A1·M2 카빈(`AmmoSet_30Carbine`), Glock 19(`AmmoSet_9x19mmPara`). CE 기본 탄약 세트를 쓰고, 일반 verb·스탯은 같은 계열 무기에 맞춰 잡았다.
+- 일반 모드도 정리했다.
+  - M1911·Garand·Pedersen: 예전 더블탭 꼼수(일반 verb 버스트 2 + `aimedBurstShotCount` 2)를 지우고 단발로 돌렸다.
+  - Henry·M1887: 의미 없는 `aimedBurstShotCount` 2를 지웠다.
+  - `aimedBurstShotCount`가 자동 버스트 수와 같아 CE가 점사 모드를 빼고 경고하던 무기를 고쳤다: M1919A6·Harrington·M3A1 6→3, M1918A2 4→2.
+- 패닝 리볼버는 예전 CE 패치에서 연사 없이 쿨다운 배율 0.075로 흉내 냈다. 이제 Main과 같은 6발 점사(간격 6·7·6틱)다.
+
+### 15.4 미결 항목 결정
+
+- **Graylock M1903**: 스냅 사격으로 유지한다. 저격 역할은 조준경 달린 M1903A4가 이미 맡는다(정밀 조준 묶음). 의도표 문구대로 "빠르지만 덜 정확하고 짧은" 모드다.
+- **M1919A6 거치**: XML 계수 + Main 준비 시계(120틱) + CE 제압 초기화로 충분하다. 별도 거치 comp는 만들지 않는다.
+- **M1A1 카빈**: Main 값(정확도 배율 1.0, 2발 간격 12틱)대로 반자동 더블탭 묶음. M2 카빈은 선택 사격총이라 통제 2연사 묶음이다.
+- **CE 변환 대상이 아닌 Main 명사수 무기**: LANCE LRA7(광선, 전용 시스템), M8 신호탄총(고각 탄이 별도 투사체), AR-15 계열(`HD_M16FamilyBase`, §11.4의 하부총열 후속 작업)은 바닐라 verb 그대로 Main 방식을 쓴다. CE 패치로 바닐라 verb가 바뀐 Main 권총 패치 대상(`Gun_Revolver`·`Gun_Autopistol`·`Gun_MachinePistol`·`Gun_Revolver_Unique`)은 시작 게이트가 명사수 모드를 끈다. P320은 CE 변환이 없어 Main 방식이다. 이 권총들의 CE 명사수 모드는 후속 작업이다.
+
+### 15.5 빌드와 남은 확인
+
+- Main, Helodrace-CombatExtended 모두 빌드 오류 0.
+- Main `RaidTacticalBindings` 회귀 테스트: 기본 실행(저장소 루트에서) 통과, `--sharp-load` 통과(명사수 57개 검사). 외부 소유 게이트 검사 4개를 새로 넣었다: `AltVerb` null·주 verb 유지, `PrimaryVerb` 교체 없음, 쿨다운 배율 미적용, 전환마다 `ModeChanged` 발생.
+- 인게임 확인(§10 명사수 항목):
+  1. 같은 Def 총 두 자루(예: M1911 둘)를 각각 다른 모드로 두고, 점사 수·CE 사격 모드 버튼이 서로 독립인지.
+  2. 모드를 켜고 끌 때 CE 사격·조준 모드 버튼이 허용 모드로 바뀌고 이전 선택이 돌아오는지. 저장·불러오기 후에도 같은지.
+  3. 패닝: 남은 탄이 3발이면 3발에서 끊기고 재장전하는지. 산탄총은 한 번에 1발만 줄어드는지. 징집 자동 사격과 수동 사격 모두.
+  4. M1D·M1903A4·M1919A6: 이동하거나 CE 제압(엎드림 포함)을 받으면 준비 시계가 처음부터 다시 시작하는지.
+  5. 조준 툴팁에 "무기 모드" 줄이, 무기 스탯 설명에 "명사수 모드: ×n%" 줄이 나오는지.
+  6. 방어형 AI(헤로드 습격대의 M1D 등)가 모드를 켤 때 조준 사격으로 바뀌는지.
+  7. 로드 로그: `[Helodrace CE] Sharpshooter mode disabled ...` 경고에 바닐라 권총 4종만 나오는지, `CompProperties_SharpshooterCE` 설정 오류와 "burst fire shot count is same or higher" 경고가 이 무기들에서 사라졌는지.
