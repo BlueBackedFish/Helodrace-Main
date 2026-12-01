@@ -1,0 +1,273 @@
+# Combat Extended 통합 계획
+
+2026-12-01. 계획 문서. 대상은 Helodrace-Main(인간형·공통 탄도 코어), Helodrace-LobosArsenal(차량·공역), Helodrace-CombatExtended(CE 어댑터 모드).
+관련 문서: `Ballistic_Protection_System.md`(통합 방어력·탄도 설계), `CombatExtended_SharpshooterPlan.md`(무기별 명사수 모드 의도표), `Explosive_Warhead_Delivery.md`, `Guided_Missile_Flight.md`, `Drone_Flight.md`.
+
+기준 CE: `CombatExtended-Continued/CombatExtended` **Development 브랜치 4c8898b5f (2026-11-30), modVersion 17.0, RimWorld 1.7 전용.** `1.7-Test` 브랜치는 이미 Development에 모두 병합되어 있다. 아래의 CE 파일 경로는 `Source/CombatExtended/` 기준이다.
+
+## 0. 결론 요약
+
+`Ballistic_Protection_System.md` §1은 "CE 활성 시 헤로드 탄도 시스템 전체를 끈다"고 적었다. 이 계획은 그 방침을 바꾼다.
+
+- **비행·명중·일반 의복 방어·사격 모드·탄약은 CE가 소유한다.**
+- **헤로드가 정의한 방어물과 탄두의 물리 판정은 헤로드 코어가 계속 계산한다.** 대상은 복합 방탄판(`BallisticLayupExtension`), 헬멧 셸, 방향성 방패, 반응장갑, 차량 장갑 셸, 성형작약·폭풍·파편 탄두다. CE는 진입값(투사체 인스턴스의 3차원 속도·질량·관통력·명중 부위)을 주고, 결과(잔여 관통력·굴절·둔상)를 돌려받는다.
+- 연결은 CE가 이미 가진 확장점을 쓴다. 투사체는 `BaseTrajectoryWorker`, 방어는 `ArmorUtilityCE.TryPenetrateArmor` 레이어 루프, 모드 전환은 `CompUnderBarrel` 방식이다. CE 내부를 트랜스파일러로 고치는 일은 피한다.
+- 미사일·드론·로켓·CAS 투사체는 모두 `ProjectileCE` 계열 + 헤로드 비행 모델 `TrajectoryWorker`로 날고, 착탄하면 공통 `CEWarheadResolver`에서 헤로드 탄두 판정을 거친다.
+- 명사수 모드는 "verb 두 개 중 PrimaryVerb 바꿔치기"를 버린다. 대신 **CE `CompUnderBarrel`과 같은 방식으로 verb 속성과 사격 모드 속성을 인스턴스 단위로 교체**한다. 조사 결과 지금 방식은 CE에서 구조적으로 맞지 않는다(§7.1).
+
+## 1. CE Development 분석
+
+### 1.1 방어 판정 — `CombatExtended/ArmorUtilityCE.cs`
+
+- 진입: `Harmony_DamageWorker_AddInjury`가 `GetAfterArmorDamage(dinfo, pawn, hitPart, out deflected, out reduced, out shieldAbsorbed)`를 부른다(주 피해, 2차 피해, 연쇄 부위에서 총 4곳).
+- 순서: ① `Apparel_Shield`(`ShieldDefExtension.PartIsCoveredByShield(part, crouching)`) → ② 착용 의복을 바깥층부터(`PartialStat`으로 부위별 방어값) → ③ 자연 방어 + 부위 밀도(`BodyPartSharpArmor`) → ④ 부분 관통이면 둔상을 별도 `TakeDamage`로 적용.
+- 레이어 1장 판정: `private static bool TryPenetrateArmor(DamageDef def, float armorAmount, ref float penAmount, ref float dmgAmount, Thing armor = null, float partDensity = 0)`.
+  - **결정론적이다:** Sharp에서 `armorAmount > penAmount`이면 굴절한다. 난수가 없다(산포 코드는 주석 처리돼 있다).
+  - 피해 감쇠: `dmg *= clamp01((pen − armor) / pen)`, `pen −= armor`.
+  - 장비 내구도 손상도 이 안에서 처리한다(연질/경질 구분).
+- 굴절: `GetDeflectDamageInfo` 이 Sharp를 Blunt로 바꾸고, 같은 레이어를 Blunt로 한 번 더 판정한다(`i++`).
+- 방패는 **방향 판정이 없다.** 덮는 부위만 보고, 오른팔은 사격 중일 때만 노출된다.
+- 이 메서드는 `DamageInfo`도 투사체도 받지 않는다. 그래서 헤로드가 쓰려면 바깥에서 문맥(투사체·부위·방향)을 쌓아 둬야 한다.
+
+### 1.2 투사체 — `Projectiles/ProjectileCE.cs`, `Projectiles/BulletCE.cs`
+
+- 인스턴스 상태: `Vector3 velocity`(y가 수직), `mass`, `radius`, `ballisticCoefficient`, `shotSpeed`, `initialSpeed`, `RemainingSpeedPct`, `ExactPosition`(높이 포함), `equipment`, `launcher`.
+- `Props`(`ProjectilePropertiesCE`): `armorPenetrationSharp`(mm RHA), `armorPenetrationBlunt`, `mass`/`diameter`/`ballisticCoefficient`(범위), `speedGain`/`fuelTicks`(로켓 모터), `pelletCount`, `secondaryDamage`, `trajectoryWorker`(Type).
+- `PenetrationAmount` = 기본 관통 × 무기 배율 × (Sharp: 잔여 속도비, Blunt: 잔여 에너지비). 속도비는 `BallisticsTrajectoryWorker`일 때만 1이 아니다.
+- `DamageInfo`: `Weapon`에 **총이 아니라 투사체 Def**가 들어가고, `Angle`은 수평 방위(yaw)뿐이다. 3차원 착탄 방향은 인스턴스의 `velocity`에서만 얻는다.
+- `BulletCE.Impact`: `CollisionVertical(hitThing).GetCollisionBodyHeight(ExactPosition.y)`로 부위 높이를 정하고 `hitThing.TakeDamage(dinfo)`를 부른다. 이 호출 안에서 §1.1 방어 판정이 일어난다. 그래서 **`BulletCE.Impact` 스코프에 투사체 인스턴스를 걸어 두면 방어 판정 시점에 3차원 속도를 꺼낼 수 있다.** Main의 `Patch_Bullet_BallisticImpactScope`와 같은 모양이다.
+
+### 1.3 궤적 확장점 — `Projectiles/TrajectoryWorkers/`
+
+- `BaseTrajectoryWorker`: `MoveForward`, `PredictPositions`, `NotifyTicked`, `GuidedProjectile`, `ShotAngle`/`ShotRotation`, `CanReachPos`.
+- `BallisticsTrajectoryWorker`: 항력(`AffectedByDrag`: q·면적/BC/질량), 연료 연소 가속(`speedGain`, `fuelTicks`), 중력. 기존 헤로드 CE 어댑터의 `GuidedMissileTrajectoryWorkerCE`가 이것을 상속하고 있다.
+- `HomingBulletTrajectoryWorker`: CE 자체 유도 탄 예제(`ReactiveAcceleration` override).
+- `ProjectileCE_Explosive`, `_Explosive_RL`, `_HeightFuse`, `_Bursting`, `_BunkerBuster`가 기성 탄두 클래스다.
+
+### 1.4 사격·모드 — `Verbs/Verb_LaunchProjectileCE.cs`, `Verbs/Verb_ShootCE.cs`, `Comps/CompFireModes.cs`
+
+- `VerbPropertiesCE.useEquipmentStatValues`의 **기본값은 true**다. 이때 버스트 수(`BurstShotCount`), 반동(`Recoil`), 버스트 간격(`TicksBetweenBurstShots`), 장탄은 verb가 아니라 **무기 스탯**에서 읽는다. 따라서 verb 두 개에 다른 값을 써도 같은 무기 스탯으로 덮인다.
+- 산포·조준: `ShiftVecReportFor`가 무기 스탯 `ShotSpread`, `SightsEfficiency`, `SwayFactor`와 사수 스탯 `AimingAccuracy`를 읽는다.
+- `CompFireModes`:
+  - 첫 접근 때 `PrimaryVerb`를 `verbInt`에 **캐시**한다.
+  - 그 verb의 `burstShotCount`로 사용 가능한 모드(`AutoFire`/`BurstFire`/`SingleFire`, `AimedShot`/`SuppressFire`/`Snapshot`)를 정한다.
+  - 점사 수는 **공유 Def Props**의 `aimedBurstShotCount`에서 읽는다.
+- **`CompUnderBarrel`(`Comps/CompAmmosetSwitcher.cs`)이 CE 공식 모드 전환 구현이다.** 전환할 때 다음을 한다.
+  - `PrimaryVerb.verbProps`, `CompFireModes.props`, `CompAmmo.props`를 **인스턴스 참조째 교체**한다.
+  - 양쪽 사격·조준 모드를 캐시해 두었다가 복원한다.
+  - `InitAvailableFireModes()`와 `cachedTicksBetweenBurstShots = null`을 다시 계산한다.
+  - `oneAmmoHolder`이면 탄창을 공유하고, `usingUnderBarrel`이면 무기 스탯 버스트 수를 건너뛴다.
+
+### 1.5 폭발·파편·요격
+
+- `GenExplosionCE.DoExplosion`, `ExplosionCE`(높이 포함), `CompFragments`(`FragRoutine`이 실제 `ProjectileCE` 파편을 생성한다).
+- `CompArmorDurability`에 폰·기계체용 `ERAComponent`(부위별 반응장갑, `APTreshold`, 파편)가 있다. 헤로드 반응장갑(차량)과는 별개지만 개념이 겹친다.
+- CIWS: `CompCIWSTarget`(외부 모드용 추상 기반: `PredictedPositions`, `CanCollideWith`), `ProjectileCE_CIWS`, `Building_CIWS_CE`. 헤로드 미사일·드론이 CE 요격 대상이 될 수 있다.
+
+### 1.6 차량 — `Source/VehiclesCompat/VehiclesCompat/VehicleArmorPatch.cs`
+
+- `VehicleStatHandler.ApplyDamage`에 **Prefix를 걸어 원본을 건너뛰고**(`return false`) `ApplyDamageCE`로 대체한다. CE 설정 `patchArmorDamage`가 켜져 있을 때 동작한다.
+- 착탄 방향은 `dinfo.Angle`(수평)으로 차체를 가로지르는 직선을 만든다. 외부/내부 구성품을 칸 단위로 관통하고, 굴절과 파편(`SpawnFragments`)을 처리한다. 장갑 판정은 자체 `DamageArmor`다.
+- **Lobos와 충돌한다.** Lobos `VehicleArmorDamagePatch`는 같은 메서드에 High 우선순위 Prefix로 장갑 셸을 판정한 뒤, VF 원본이 부르는 `VehicleComponent.ReduceDamageFromArmor`(Lobos가 패치함)에 결과를 넘긴다. 그런데 CE가 원본을 건너뛰면 Lobos 결과는 쓰이지 않고 CE가 다시 판정한다. 이중 판정이거나 Lobos 판정이 무시된다.
+
+### 1.7 배포·빌드
+
+- 워크숍 최신 릴리스는 v1.6.7.4.0(2026-10-15)이며 1.6 전용이다. **1.7용 CE는 Development 스냅샷 zip**(README의 development snapshot 링크, CI가 병합마다 갱신)으로만 받을 수 있다. 저장소에는 빌드된 `CombatExtended.dll`이 없다.
+- 위 API는 2026-10-15 이후 바뀌지 않았다. 11-21 커밋(`add core changes from vge patch`)이 `ProjectileCE`·CIWS를 조금 건드렸으나, 연결 지점의 시그니처는 그대로다.
+- 헤로드 CE 어댑터의 `CombatExtendedPath`는 현재 워크숍 1.6 DLL을 가리킨다. Development 스냅샷 경로로 바꿔야 한다. CE는 Krafs.Publicizer로 비공개 멤버를 공개 처리해 빌드한다. 헤로드 어댑터에서 private `TryPenetrateArmor` 등을 패치하려면 `AccessTools`로 이름을 지정해 접근한다.
+
+## 2. 현재 헤로드 CE 어댑터의 상태
+
+| 파일 | 내용 | 판정 |
+|---|---|---|
+| `CEModularArmor.cs` | 모듈러 방어구 등급을 CE 스탯으로 고정 배율 환산(연질 ×10, 판 ×18, 둔상 ×55), Rot4 방향 | 새 탄도 시스템과 무관. **교체** |
+| `CEGuidedMissiles.cs`, `CEGuidedMissileVerb.cs` | TOW·M47을 `BallisticsTrajectoryWorker` 파생 + 헤로드 미사일 기체로 비행 | 방향은 맞다. 유선 유도 전용이라 **일반화** |
+| `CESwitchbladeDrone.cs`, `CEHybridSwitchbladeProjectile.cs` | Switchblade 전용 | FPV 없음 |
+| `CECasSupport.cs` | A-10 탄 defName 연결 | Lobos 공역 미연결 |
+| `CEExplosionAdapter.cs` | 바닐라 `Projectile_Explosive`·`Verb_Shoot` 경로 우회 | 탄두 물리 미반영 |
+| `CombatExtended_HelodModularArmorAndShields.xml` | 헤로드 방패 2종을 `CombatExtended.Apparel_Shield`로 변환 | 유지. 방향 판정만 추가(§4) |
+| `CombatExtended_HelodWeapons.xml` | 명사수 무기 일부, `CompCEDoubleTapWeapon` | 명사수 재설계로 다시 작성(§7) |
+| `About/About.xml` | `supportedVersions` 1.5/1.6, 의존 packageId `ceteam.combatextended` | **1.7**로 고치고, CE packageId 대소문자(`CETeam.CombatExtended`)를 확인한다 |
+
+커버리지 공백: Javelin, Hellfire, FPV 드론, M72 LAW, Hydra 대부분, 탄두 물리 확장 전부, 명사수 무기 약 27정 중 대부분, Lobos 전체.
+
+## 3. 소유권 경계
+
+| 영역 | 소유 | 연결 |
+|---|---|---|
+| 탄도 비행·낙하·항력 | CE | `BallisticsTrajectoryWorker`. 헤로드 소총탄은 CE `mass`·`diameter`·`ballisticCoefficient`로 표현한다(§5) |
+| 명중 판정·부위 높이 | CE | 헤로드 `HitLocation` 단계는 생략 |
+| 착탄 3차원 방향 | CE → 헤로드 | `ProjectileCE.velocity`. `descentDegrees` 근사를 대체 |
+| 일반 의복·타 모드 방어구 | CE | `TryPenetrateArmor` 기본 경로 |
+| 헤로드 방탄판·헬멧·방패 | 헤로드 코어 | `TryPenetrateArmor` 가로채기(§4) |
+| 차량 장갑·ERA·내부 손상 | 헤로드 코어(Lobos) | CE `ApplyDamageCE`보다 먼저 처리(§6) |
+| 폭발·파편 | CE 실행, 값은 헤로드 탄두에서 계산 | §5.1 |
+| 성형작약·탠덤 | 헤로드 코어 | |
+| 사격 모드·조준·탄약 | CE | 명사수 모드는 CE 방식으로 속성 교체(§7) |
+
+**같은 판정을 두 번 하지 않는다.** CE가 켜져 있으면 다음을 게이트로 끄거나 작동하지 않음을 확인한다.
+- Main의 바닐라 경계 패치: `Bullet.Impact`, `ArmorUtility.ApplyArmor`/`GetPostArmorDamage`, `BulletFragmentation`, `ShotReport` 보정. CE 투사체는 `Bullet`이 아니라서 대부분 호출되지 않는다.
+- 공유 경로 패치: `DamageWorker_AddInjury.ApplyToPawn`(Main `ModularArmorCombatAndRendering.cs`), `StatExtension.GetStatValue`(명사수·모듈러 방어구). 이 둘은 CE에서도 불리므로 반드시 확인한다.
+
+## 4. 브리지와 인간형 복합 방탄
+
+### 4.1 문맥 수집 (`CEImpactScope`)
+
+- `BulletCE.Impact` Prefix/Finalizer(그리고 탄두 클래스의 `Impact`): 현재 `ProjectileCE` 인스턴스를 스레드 정적 스택에 넣는다.
+- `ArmorUtilityCE.GetAfterArmorDamage` Prefix/Finalizer: `(dinfo, pawn, hitPart)`와 현재 투사체로 `HumanoidBallisticImpact`의 CE판 문맥을 연다. 연쇄 부위 호출(4곳)마다 문맥이 갈리게 스택으로 둔다.
+- 투사체가 없는 경우(근접, CE 파편 이외의 피해)는 문맥을 열지 않는다. 그러면 CE 기본 판정이 된다.
+
+### 4.2 입력 변환: `ProjectileCE` → `PenetratorState`
+
+| 탄종 | 헤로드 입력 | 출처 |
+|---|---|---|
+| 운동에너지 | 질량, 착탄 속도, 탄심 등급, 구경 | 속도 = `|velocity|`(CE 항력 반영). 탄심 등급·구경은 CE 투사체 Def에 패치로 붙인 헤로드 `BulletBallisticsExtension`. 헤로드 쪽 거리 감쇠는 쓰지 않는다(CE 항력과 이중 적용 방지) |
+| 성형작약 | `ShapedChargeExtension` | CE 투사체 Def에 패치로 붙인다. 단위가 CE `armorPenetrationSharp`와 같은 mm RHA다 |
+| 확장 없는 타 모드 탄 | CE `PenetrationAmount`(mm RHA)를 역산한 등가 강철 탄심 | **[게임]** 등가. 트레이스에 등급 표시 |
+
+### 4.3 레이어 가로채기
+
+- `ArmorUtilityCE.TryPenetrateArmor` Prefix(private, `AccessTools`로 지정): 문맥이 열려 있고 `armor`가 `BallisticLayupExtension`을 가진 의복·삽입판·헬멧이면 헤로드 `LayerInteraction`으로 판정한다. 그런 다음 `ref penAmount`, `ref dmgAmount`와 반환값(관통 여부)을 직접 정하고 원본을 건너뛴다.
+  - 정지: false를 반환한다. CE가 `GetDeflectDamageInfo`로 Blunt 전환하고 같은 레이어를 한 번 더 부른다. 그 Blunt 재진입도 가로채서, 헤로드 둔상(`traumaTransfer`) 결과를 `dmgAmount`로 준다.
+  - 관통: true를 반환한다. `penAmount` = 잔여 탄의 RHA 등가, `dmgAmount` = 헤로드 상처 예산 환산.
+  - 판 내구도: 헤로드 `PlateWear`(앞/뒤 독립)에만 기록한다. CE의 장비 `TakeDamage`는 건너뛴다(원본을 건너뛰므로 자동으로 그렇게 된다).
+- 판 캐리어: CE는 의복 단위로 루프를 돈다. 그래서 삽입판은 캐리어 레이어 1회 안에서 헤로드가 "삽입판 → 캐리어 연질층" 순서로 함께 처리한다. Main 바닐라 어댑터와 같은 규칙이다.
+- 방향: CE 착탄 벡터(`velocity`)와 `CompBodyOrientation` 연속 몸통 방위를 쓴다. Rot4는 쓰지 않는다.
+- 헬멧 셸: `ExactPosition.y`와 CE 부위 높이로 `HelmetShellCoverage`를 판정한다.
+- **방패:** 이미 `Apparel_Shield`로 바뀌어 CE 방패 단계에서 같은 `TryPenetrateArmor(…, shield)`를 탄다. 가로채기에서 헤로드 방향 판정을 해서, 방패면 밖에서 온 탄이면 true + 감쇠 없음으로 통과시킨다. CE에는 없던 방향성이 이렇게 생긴다.
+- **판정 성격 차이:** CE는 결정론적이고 헤로드는 `limitScatter` 산포가 있다. 헤로드 레이어에서만 산포를 유지하고 트레이스에 표시한다.
+- CE 스탯 표시: 정보 창과 CE AI 위협 평가를 위해, 레이업의 대표 RHA 등가를 `ArmorRating_Sharp`로 노출한다(표시 전용). 기존 `CEModularArmor.cs`의 고정 배율은 삭제한다.
+
+### 4.4 일관성 검사
+
+CE 탄약 Def의 `armorPenetrationSharp`와 헤로드 코어로 계산한 총구 RHA 등가값을 로드 시 비교해 허용 오차를 넘으면 경고한다. 회귀 테스트(`Source/Tests/BallisticsCore`)에 변환 케이스를 추가한다. 저작 원본은 헤로드 확장값 하나다.
+
+## 5. 탄두·미사일·로켓·드론·CAS
+
+### 5.1 공통 착탄 `CEWarheadResolver`
+
+1. 직격: `WarheadDeliveryExtension` 직격 피해를 §4(인간형) 또는 §6(차량)으로 판정한다.
+2. 성형작약: 헤로드 `ShapedChargeModel`(탠덤 지연, ERA 상호작용).
+3. 폭풍·파편: `GenExplosionCE.DoExplosion` + `CompFragments`(실제 `ProjectileCE` 파편)로 실행한다(D1: 대상 무관하게 CE 파편만). 반경·피해·파편 수·파편 속도는 `BlastWarheadExtension`(TNT 등가, 케이스 질량, Mott 계수)에서 **Def 로드 시 미리 계산해 CE 필드에 써 넣는다**. 저작값은 헤로드에만 둔다. 파편 수가 많은 탄두는 CE 파편 투사체 수가 성능에 미치는 영향을 3단계에서 계측한다.
+4. `directTargetBlastShare` 규칙 유지.
+
+`CEExplosionAdapter.cs`의 바닐라 우회 패치는 이 리졸버로 흡수한다.
+
+### 5.2 유도 미사일
+
+기존 `GuidedMissileTrajectoryWorkerCE`(`BallisticsTrajectoryWorker` 파생)를 기반으로 하고, 유선 전용 `Projectile_WireGuidedCE`를 `GuidedMissileCE` + 유도 전략으로 나눈다.
+
+| 유도 | 무기 |
+|---|---|
+| 유선 SACLOS | TOW, M47 (기존 이전) |
+| 발사 후 망각·상부 공격 로프트 | Javelin |
+| 반능동 레이저 | Hellfire (`TargetAcquisition` 연동) |
+| 기타 | LANCE LRA7, ZAPER X26 — Main 정의에 맞춰 분류 |
+
+- 모터 연소 구간: CE `speedGain`/`fuelTicks`로 충분하면 그것을 쓰고, 헤로드 `MissileFlightModel`이 필요한 탄만 워커에서 덮는다.
+- 상부 공격은 CE `velocity`의 실제 강하각으로 차량 상면 판정이 된다.
+- 요격: 미사일 투사체에 CE CIWS 요격 대상 지정(`CIWSVersion` 또는 `CompCIWSTarget`)을 둔다. 할지 말지는 §8 D5.
+
+### 5.3 로켓
+
+M72 LAW, Hydra 등은 `ProjectileCE_Explosive_RL` 또는 `ProjectileCE_Explosive` + `speedGain`/`fuelTicks` + 헤로드 탄두 확장 + `CEWarheadResolver`로 처리한다.
+
+### 5.4 드론
+
+- Switchblade: 기존 CE 구현을 `DroneFlightModel` 기반 `TrajectoryWorker`로 정리한다.
+- FPV: 비행은 `DroneFlightModel`, 종말 착탄은 `CEWarheadResolver`. `FpvModules` 탄두를 탄두 확장으로 매핑한다.
+- CE 상호작용: 드론을 `CompCIWSTarget` 파생으로 등록하면 CE CIWS·대공이 요격할 수 있다(§8 D5). 접근 시 CE 제압(`CompSuppressable`) 여부도 정한다.
+
+### 5.5 CAS·공역
+
+- A-10 탄은 기존 `CECasSupport.cs` + `Ammo_HelodCasCE.xml`을 유지한다.
+- Lobos 공역(`Airspace/Ground/Munitions.cs`, `Airspace/Weapons/Guns.cs`, `MissileModel.cs`)이 지상 맵에 피해를 넘기는 경계에 "지상 착탄 생성기" 인터페이스를 둔다. Helodrace-CombatExtended가 CE 활성 시 이를 `ProjectileCE` 생성기로 교체한다. Lobos 코드에는 CE 분기를 넣지 않는다.
+
+## 6. 차량 (Lobos / VF)
+
+§1.6의 충돌을 다음 순서로 푼다.
+
+1. **헤로드 장갑 셸이 있는 차량만** CE `VehicleArmorPatch.ApplyDamageCE`(public static)를 건너뛰게 한다. 방법은 그 메서드에 Prefix를 걸어 return false 하고, Lobos 경로로 VF 원본 `ApplyDamage` 본문을 실행시키는 것이다. 구현 전에 Harmony에서 두 Prefix(CE의 `return false`, Lobos의 High)가 실제 어떤 순서·조건으로 실행되는지 인게임으로 계측한다.
+2. Lobos `VehicleArmorDamagePatch`가 §4.1 스코프의 `ProjectileCE`에서 3차원 착탄 벡터·속도·탄두 확장을 읽게 한다. CE `dinfo.Angle`은 수평뿐이라 상부 공격 판정에 부족하다.
+3. 헤로드 장갑이 없는 차량(타 모드 VF 차량)은 CE `ApplyDamageCE` 그대로 둔다.
+4. 헤로드 장갑 차량의 내부 관통(구성품·승무원 손상)은 Lobos `VehicleInterior`가 맡는다. 폭발 파편은 D1에 따라 CE 파편으로 들어와 2단계 경로로 장갑 셸 판정을 받는다. 관통 후 차내 스폴은 Lobos 내부 모델과 CE `SpawnFragments` 중 하나만 쓰도록 6단계에서 정한다(이중 생성 금지).
+5. 의존: Helodrace-CombatExtended는 Lobos와 CE `VehiclesCompat`을 선택적으로 참조한다(별도 어셈블리 또는 런타임 타입 조회).
+
+## 7. 명사수 모드 CE 재설계
+
+### 7.1 지금 방식이 CE에서 깨지는 지점
+
+| 현재 | CE Development에서 |
+|---|---|
+| verb 0/1 두 개를 두고 `PrimaryVerb` Postfix로 1을 고름 | `CompFireModes`는 첫 접근 때 PrimaryVerb를 **캐시**한다. 모드를 바꿔도 다른 verb의 사격 모드 목록을 계속 쓴다. `CompAmmoUser`와 장전 Job도 PrimaryVerb·`GetPrimaryVerbPropsCE`를 기준으로 한다 |
+| verb 1의 버스트·반동·간격을 다르게 씀 | `useEquipmentStatValues`가 기본 true라서 **무기 스탯이 verb 값을 덮는다** |
+| `altAccuracyMultiplier`(바닐라 `ShotReport`) | CE는 `ShiftVecReport`(무기 `ShotSpread`·`SightsEfficiency`·`SwayFactor`)를 쓰므로 효과가 없다 |
+| `ApplyCEFireModesBurstCount`가 반사로 `aimedBurstShotCount`를 덮어씀 | **공유 Def Props를 바꾸므로 같은 Def의 모든 총에 번진다.** 버그 |
+| `CompCEDoubleTapWeapon`이 Main에 있음 | Main이 CE를 알면 안 된다 |
+
+### 7.2 설계: `CompSharpshooterCE` (CE 모드 안에 둔다)
+
+CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
+
+- **verb는 하나만** 둔다. 모드 진입 시 `PrimaryVerb.verbProps`를 무기별 `sharpshooterVerbProps`(`VerbPropertiesCE`)로 바꾸고, `CompFireModes.props`를 `sharpshooterFireModes`(`CompProperties_FireModes`)로 바꾼다. 둘 다 **인스턴스 참조 교체**라 다른 총에 번지지 않는다. 해제 시 Def 원본(`MemberwiseClone`)으로 복원한다.
+- 진입·해제마다 다음을 한다.
+  - CE 사격·조준 모드를 양쪽에 따로 캐시하고 복원한다.
+  - `InitAvailableFireModes()`를 다시 부른다.
+  - `cachedTicksBetweenBurstShots = null`로 캐시를 비운다.
+  - 스탯 캐시(`MagazineCapacity` 등)를 지운다.
+- **명사수 verb는 `useEquipmentStatValues=false`**로 둔다. 버스트 수·간격·반동이 verb 값대로 적용된다.
+- **산포·조준 차이:** CE 무기 스탯에 `StatPart_SharpshooterCE`를 붙인다. 모드가 켜진 무기 인스턴스에서만 무기별 계수(`ShotSpread`, `SightsEfficiency`, `SwayFactor`, `Recoil`)를 곱한다. `altAccuracyMultiplier`/`altCooldownMultiplier`는 CE 패치에서 1로 둔다.
+- **탄약:** `CompAmmoUser`는 하나를 공유한다(`oneAmmoHolder`와 같은 의미). 패닝·더블탭은 남은 장탄에서 끊긴다. 산탄총은 CE `pelletCount`로 1발만 소비한다.
+- **Main 쪽 정리:**
+  - `CompSharpshooterWeapon`은 모드 on/off, 준비 시계, AI 태그, 라벨만 소유한다.
+  - CE 모드가 구독할 수 있게 "모드 전환 이벤트"(또는 가상 훅)를 하나 연다.
+  - CE가 켜져 있으면 `PrimaryVerb`·`ShotReport` 패치는 CE 모드가 꺼 둔다.
+  - `ApplyCEFireModesBurstCount`와 `CompCEDoubleTapWeapon`은 Main에서 삭제한다. 하위 호환 불필요(AGENTS.md).
+  - 더블탭은 `sharpshooterFireModes`의 `aimedBurstShotCount=2` 또는 명사수 verb 버스트 2로 표현한다.
+- **준비 시계:** 이동 시 초기화(현행) + CE 제압(`CompSuppressable` 제압 중·엎드림)에서도 초기화한다. 준비가 끝나기 전에는 쏘지 않는다(현행 규칙).
+- **표시:** CE 조준 툴팁(`ShiftVecReport` 읽기 출력)에 "명사수 모드 · 준비 n초" 줄을 Keyed(영어 원문 + 한국어)로 추가한다.
+- **AI:** `aiModeTags`로 모드를 고른 뒤 `sharpshooterFireModes.aiAimMode`로 CE AI 조준 모드를 맞춘다.
+- **XML 형태:** 기존 2-verb 구조 대신 `comps/li[@Class="HelodraceCombatExtended.CompProperties_SharpshooterCE"]`에 `sharpshooterVerbProps`, `sharpshooterFireModes`, `statFactors`를 둔다. `CombatExtended_SharpshooterPlan.md`의 "verb 1 = 명사수 verb, altVerbIndex=1" 규칙은 이 설계로 대체하고, 그 문서의 무기별 의도표는 그대로 쓴다.
+- **무기 범위:** 의도표를 전 무기(약 27정)로 확장하고, 미결 항목(M1903 Graylock 스냅 vs 저격 등)을 그 표에서 정한다.
+
+## 8. 결정 사항 (2026-12-01 확정)
+
+| ID | 질문 | 결정 |
+|---|---|---|
+| D1 | 폭발 파편: CE 실물 파편(`CompFragments`) vs 헤로드 가상 파편(`VirtualFragments`)·`FragmentFieldModel` | **CE 파편만 쓴다.** 인간형·차량 대상 모두. CE 활성 시 `VirtualFragments`와 `FragmentFieldModel`은 쓰지 않는다. 차량에 맞은 CE 파편은 다른 CE 투사체와 같이 §6 경로(Lobos 장갑 셸)로 판정한다 |
+| D2 | 도탄: 헤로드 `Projectile_Ricochet`를 `ProjectileCE`로 이식 vs CE 굴절(Blunt 전환)만 | CE 굴절만. 헤로드 도탄각 판정은 굴절 여부에만 반영 |
+| D3 | 명사수 모드 중 CE 사격 모드 버튼 | `sharpshooterFireModes`로 허용 모드만 남기고 버튼은 유지(언더배럴과 같은 UX) |
+| D4 | 헤로드 레이어 판정의 산포를 CE의 결정론 판정과 섞을지 | 헤로드 레이어만 산포 유지 |
+| D5 | 헤로드 미사일·드론을 CE CIWS 요격 대상으로 둘지 | 둔다 |
+| D6 | CE 활성 시 탄도 디버그 표시 | 켬(`ImpactTrace` 기록) |
+
+## 9. 단계
+
+각 단계는 회귀 테스트 + 인게임 체크리스트(`BallisticsInGameChecks`의 CE판)로 검증하고 단계별로 커밋한다.
+
+| 단계 | 내용 | 완료 기준 |
+|---|---|---|
+| 0 | 기반: Development 스냅샷으로 `CombatExtendedPath` 변경, `About.xml` 1.7·packageId, CE 활성 게이트, Main 공유 패치 이중 적용 계측, Harmony Prefix 순서 계측(VF) | 빌드 통과, CE on/off에서 기존 동작 불변 |
+| 1 | `CEImpactScope` + 입력 변환 + 일관성 검사 | 변환 회귀 테스트 |
+| 2 | `TryPenetrateArmor` 가로채기: 판·헬멧·방패 방향 | `CEModularArmor.cs` 고정 배율 제거 |
+| 3 | `CEWarheadResolver`, 로켓 | LAW·Hydra·유탄 |
+| 4 | 유도 미사일 일반화 | TOW·M47 이전, Javelin·Hellfire |
+| 5 | 드론 | Switchblade 정리, FPV |
+| 6 | 차량 | CE 투사체 → Lobos 장갑 셸·ERA, CE `ApplyDamageCE` 우회 |
+| 7 | CAS·공역 지상 인계 | A-10, Lobos 공역 무장 |
+| 8 | 명사수 `CompSharpshooterCE` + 전 무기 패치 + Main 정리 | 27정 |
+
+의존: 0 → 1 → 2·3 → 4·5 → 6 → 7. **8은 0 이후 독립**이라 2~7과 병행할 수 있다.
+
+## 10. 검증 목록
+
+- CE off: 헤로드 기존 탄도·명사수 동작이 바뀌지 않는다(회귀 테스트 전부 통과).
+- CE on: 한 피격이 헤로드와 CE에서 두 번 감쇠되지 않는다(트레이스 + CE 피해 보고).
+- 같은 탄·같은 판에서 CE 경로와 바닐라 경로가 같은 근거값을 쓴다(난수 고정 비교).
+- 방패: 정면탄은 막고 후방탄은 통과한다.
+- 상부 공격 미사일이 차량 상면 장갑으로 판정된다. CE `ApplyDamageCE`와 Lobos가 동시에 판정하지 않는다.
+- 명사수:
+  - 같은 Def 총 두 자루의 모드·점사 수가 서로 독립이다.
+  - 모드 전환 후 CE 사격 모드 목록이 갱신되고 복원된다.
+  - 장탄 소비(패닝 잔탄 제한, 산탄 1발), 재장전, 징집 자동 사격이 맞다.
+  - 준비 시계가 이동·제압에서 초기화된다.
