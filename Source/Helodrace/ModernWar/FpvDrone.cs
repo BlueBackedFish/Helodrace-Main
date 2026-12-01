@@ -123,6 +123,22 @@ namespace Helodrace
         private Building_FpvDrone Ground => grounded as Building_FpvDrone;
         public FpvModule Module => Ground?.Module ?? FpvModule.None;
         public bool IsSpotting => Module == FpvModule.TargetAcquisition && mode != FpvDroneMode.Landing && IsOverMap && ticksSinceLaunch > 30;
+        /// <summary>Flying a strike run with an armed warhead module.</summary>
+        public bool IsStriking => mode == FpvDroneMode.Strike && FpvModules.IsWarhead(Module);
+        /// <summary>Planar flight state (map cells, heading 0 = north), for integrations that predict where it flies.</summary>
+        public DroneFlightState Flight => FlightState;
+        /// <summary>Over the map and drawn (not past the edge on a wide turn or out on an expedition leg).</summary>
+        public bool OverMap => IsOverMap;
+        /// <summary>Height as a share of hover height: 0 on the ground, 1 at hover; sinks on a strike run or landing.</summary>
+        public float AltitudeShare => AltitudeFactor;
+
+        /// <summary>
+        /// Integrations that detonate a strike warhead with their own model. Called on impact after the drone and its
+        /// carried building are gone and the module's fragment burst has been thrown; arguments are the drone, its map,
+        /// the impact cell, the struck target (null when there is none left) and the module. Return true when handled;
+        /// Main's direct hit and blast are then skipped.
+        /// </summary>
+        public static Func<FpvDrone, Map, IntVec3, Thing, FpvModule, bool> ExternalWarheadImpact;
 
         public void Launch(Thing groundBuilding, LocalTargetInfo target)
         {
@@ -744,6 +760,12 @@ namespace Helodrace
             if (carried != null && !carried.Destroyed)
             {
                 carried.Destroy(DestroyMode.Vanish);
+            }
+
+            Thing struck = target != null && !target.Destroyed && target.Spawned && target.Map == map ? target : null;
+            if (ExternalWarheadImpact != null && ExternalWarheadImpact(this, map, cell, struck, module))
+            {
+                return;
             }
 
             // Direct hit, then the blast (WarheadDelivery): no blast on the corpse of a target the hit killed.
