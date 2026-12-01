@@ -1,4 +1,4 @@
-"""7.62x51mm 탄 텍스처 SVG 생성기 (8종 + 예광 2종: M62, M959).
+"""7.62x51mm 탄 텍스처 SVG 생성기 (8종 + M959 SLAP-T + 예광 2종: M62, M62A1).
 
 실치수(mm)는 .308 Winchester C.I.P. 최대 치수 도면을 쓴다. 캔버스 256px, 단발 2.0 px/mm·5발 묶음 2.12 px/mm(기존
 HD_Bullet_76251*, HD_Ammunition_76251* 와 같은 척도·위치). M948 SLAP 형상은 실물 사진을 따른다. 원통 음영은 축 기준으로 줄인 윤곽을
@@ -33,19 +33,32 @@ TYPES = {
     "M948":   dict(slap=SLAP_M948, jacket="c08a3a", tip=("b0b3b8", L6 - SLAP_M948[1] - 0.05), hole=False),
     "M993":   dict(cyl=2.0, rt=0.45, cap=0.30, jacket="bb6b30", tip=("1c1c1c", 9.0), hole=False),
     "M1158":  dict(cyl=2.0, rt=0.45, cap=0.30, jacket="bb6b30", tip=("28311a", 9.0), hole=False),
+    # M959 SLAP-T(사진): M948과 같은 호박색 새빗 위에 관통자 대신 구리색 둥근 노즈(밑 반경 2.4, 길이 nose, 끝 반경 0.5)가 나온다.
+    "M959":   dict(slap=SLAP_M948, nose=7.5, jacket="d29a22", tip=("b5582c", 7.4), hole=False),
     "MK316":  dict(cyl=1.5, rt=0.70, cap=0.00, jacket="bb6b30", tip=None, hole=True),
     "MK319":  dict(cyl=1.5, rt=0.90, cap=0.00, jacket="bb6b30", tip=None, hole=True),
 }
 BRASS = "d5a515"
 
-# 예광탄: 기본 탄종의 팁 위에 주황 예광 팁 5.0mm를 덧칠한다. 오픈팁 구멍은 없앤다. (실제로 있는 대응 예광탄만 둔다: M62=M80, M959=M948 SLAP-T. 나머지 탄종에는 대응 예광탄이 없다)
-TRACER = {"M62": "M80", "M959": "M948"}
+# 예광탄: 기본 탄종의 팁 위에 주황 예광 팁 5.0mm를 덧칠한다. 오픈팁 구멍은 없앤다. (실제로 있는 대응 예광탄만 둔다: M62=M80, M62A1=M80A1. M959 SLAP-T 는 사진을 따라 별도 형상. 나머지 탄종에는 대응 예광탄이 없다)
+TRACER = {"M62": "M80", "M62A1": "M80A1"}
 for _t, _b in TRACER.items():
     TYPES[_t] = dict(TYPES[_b], hole=False, tr=("e0561b", 5.0))
 
 def bullet_profile(c):
     if c.get("slap"):
         ch, top, r_top, pen_r = c["slap"]
+        if c.get("nose"):
+            L = c["nose"]; rt = 0.5
+            rho = (pen_r*pen_r + L*L) / (2*pen_r)
+            pts = [(L3, G1/2), (ch, G1/2), (top, r_top), (top + 0.05, pen_r)]
+            for i in range(1, 91):
+                x = L*i/90
+                r = math.sqrt(max(rho**2 - x*x, 0)) + pen_r - rho
+                if r < rt: break
+                pts.append((top + 0.05 + x, r))
+            pts.append((pts[-1][0] + 0.2, rt*0.6))
+            return pts
         return [(L3, G1/2), (ch, G1/2), (top, r_top), (top + 0.05, pen_r), (L6, 0.1)]
     rb = G1/2
     vis = (L6 - L3) - c["cyl"] - c["cap"]
