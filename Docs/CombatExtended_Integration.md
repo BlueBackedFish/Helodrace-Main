@@ -275,3 +275,37 @@ CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
   - 모드 전환 후 CE 사격 모드 목록이 갱신되고 복원된다.
   - 장탄 소비(패닝 잔탄 제한, 산탄 1발), 재장전, 징집 자동 사격이 맞다.
   - 준비 시계가 이동·제압에서 초기화된다.
+
+## 11. 0단계 기록 (2026-12-01)
+
+### 11.1 CE 1.7 확보
+
+- Steam 워크숍에 CE 팀 공식 1.7 빌드는 없다. 공식 항목(2890901044)은 v1.6.7.4.0, 1.6 전용이다. "Combat Extended 1.7 (Unofficial)"(3830357850), "Combat Extended - RimWorld"(3822862833)는 제3자가 올린 비공식 재포장본이다. 신뢰 경로가 아니므로 쓰지 않는다.
+- 대신 CE README의 Development 스냅샷 `CombatExtended-latest.zip`을 쓴다. Development 병합 때마다 CI가 갱신하며, 받은 날짜 2026-12-01, 26,429,721바이트, modVersion 17.0, `supportedVersions` 1.7이다. 이를 `RimWorld\Mods\CombatExtended-Dev`에 설치했다(`ModPatches/VehicleFramework/Assemblies/VehiclesCompat.dll` 포함).
+- 워크숍 CE(1.6)를 구독 중이면 packageId(`CETeam.CombatExtended`)가 겹친다. 모드 목록에서 Dev 쪽을 고르거나 워크숍 구독을 해제한다.
+
+### 11.2 Helodrace-CombatExtended
+
+- `CombatExtendedPath` 기본값을 `$(RimWorldPath)\Mods\CombatExtended-Dev`로 바꿨다. 스냅샷 DLL로 빌드했고 오류는 0이다. 기존 소스는 API 변경 없이 그대로 컴파일된다.
+- `About.xml`: `supportedVersions` 1.7, 의존 packageId `CETeam.CombatExtended`, 다운로드 경로는 스냅샷으로 바꿨다.
+
+### 11.3 Main 공유 패치의 CE 경로 동작 (정적 분석)
+
+CE는 `DamageWorker_AddInjury.ApplyDamageToPart`를 트랜스파일해 `ArmorUtility.GetPostArmorDamage` 호출 블록을 `ArmorUtilityCE.GetAfterArmorDamage`로 바꾼다. CE 투사체는 `Bullet`이 아니다.
+
+| Main 패치 | CE 경로에서 | 조치 |
+|---|---|---|
+| `Bullet.Impact` 스코프(`HumanoidBallisticImpact`) | 호출 안 됨 | 없음. 1단계에서 `BulletCE.Impact` 스코프를 따로 만든다 |
+| `ArmorUtility.GetPostArmorDamage`/`ApplyArmor`(탄도 레이어, 모듈러 방어구, 파편화 진입) | 호출 안 됨 | 없음 |
+| `DamageWorker_AddInjury.FinalizeAndAddInjury`(탄체 파편화) | 호출되지만 `BulletFragmentationImpact.Current`가 비어 있어 즉시 반환 | 없음 |
+| `DamageWorker_AddInjury.ApplyToPawn`(모듈러 방어구 문맥 push) | 호출됨, 부작용 없음 | 2단계에서 `CEModularArmor.cs` 교체 시 함께 정리 |
+| `StatExtension.GetStatValue`(모듈러 방어구 스탯 변환) | 호출됨. 폰 스탯만 바꾸고, CE 방어 판정은 의복 스탯(`PartialStat`)을 읽으므로 겹치지 않음 | 없음 |
+| `StatExtension.GetStatValue`(명사수 `RangedWeapon_Cooldown` × `altCooldownMultiplier`) | **호출됨.** CE verb도 바닐라 쿨다운 계산을 쓰므로 CE 패치에서 1로 덮지 않은 무기는 배율이 그대로 적용됨 | 8단계에서 CE 활성 시 끔(§7.2) |
+| `VerbTracker`/`CompEquippable.PrimaryVerb`(명사수 verb 교체) | 호출됨. §7.1의 `CompFireModes` 캐시 문제 | 8단계 |
+| `ShotReport` 보정 | CE 사격은 `ShiftVecReport`를 써서 판정에 영향 없음 | 8단계에서 표시 정리 |
+
+결론: 0단계 시점에 CE on 상태에서 방어 판정이 두 번 적용되는 경로는 없다. 남은 이중 적용은 명사수 쿨다운 배율 하나이며, 8단계에서 처리한다.
+
+### 11.4 남은 0단계 항목
+
+- 인게임 확인: CE-Dev + Helodrace + Helodrace-CombatExtended로 로드 오류가 없는지, CE off에서 기존 동작이 바뀌지 않는지. 직접 실행이 필요하다.
