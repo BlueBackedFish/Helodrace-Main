@@ -19,11 +19,21 @@ namespace Helodrace
         public int capacity;
         public float reloadSeconds = 3f;
 
+        // Handling while reloading is tracked (see PersonalReloadBalance). The stock stats fold part of the
+        // reload into the cooldown, so with a real reload the cooldown shrinks to the time the action itself needs.
+        /// <summary>Seconds to work the action (bolt, lever, pump, hammer) after a shot or burst. Negative keeps the stock cooldown.</summary>
+        public float cycleSeconds = -1f;
+        /// <summary>The same in sharpshooter mode. Fanning and double taps leave almost none. Negative uses <see cref="cycleSeconds"/>.</summary>
+        public float altCycleSeconds = -1f;
+        /// <summary>Multiplier on the aiming time (warmup) of every firing verb; carries the balance the cooldown used to.</summary>
+        public float warmupFactor = 1f;
+
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
             if (capacity < 1) yield return "personal magazine capacity must be positive";
             if (reloadSeconds <= 0f) yield return "personal magazine reloadSeconds must be positive";
+            if (warmupFactor <= 0f) yield return "personal magazine warmupFactor must be positive";
         }
     }
 
@@ -79,6 +89,16 @@ namespace Helodrace
                 return capacity >= 50 ? 7f : capacity <= 17 ? 2f : 2.5f;
             }
         }
+
+        /// <summary>Cooldown after a shot or burst while reloading is tracked, or null to keep the weapon's own value.</summary>
+        public float? TrackedCooldownSeconds(bool sharpshooterMode)
+        {
+            PersonalMagazineExtension extension = Extension;
+            if (!UsesReload || extension == null || extension.cycleSeconds < 0f) return null;
+            return sharpshooterMode && extension.altCycleSeconds >= 0f ? extension.altCycleSeconds : extension.cycleSeconds;
+        }
+
+        public float TrackedWarmupFactor => UsesReload ? Extension?.warmupFactor ?? 1f : 1f;
 
         public bool UsesReload => PersonalReload.Enabled && Capacity > 0;
         public int Rounds => !UsesReload ? Capacity : rounds < 0 ? Capacity : Math.Min(rounds, Capacity);

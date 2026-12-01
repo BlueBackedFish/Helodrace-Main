@@ -351,9 +351,11 @@ namespace Helodrace.ModernWar
 
         public void ApplyFireDelayToCooldown(ref float cooldownSeconds)
         {
+            float scale = PersonalReloadBalance.TrackedMagazine(parent) != null
+                ? PersonalReloadBalance.ModularCooldownScale : 1f;
             cooldownSeconds = Mathf.Max(
                 MinimumFireDelaySeconds,
-                cooldownSeconds * RootComp().ConvertedStats.VanillaCooldownFactor);
+                cooldownSeconds * RootComp().ConvertedStats.VanillaCooldownFactor * scale);
         }
 
         public void ApplyMechanicalRpmFloor(ref float seconds)

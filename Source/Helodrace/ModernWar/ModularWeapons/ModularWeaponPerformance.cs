@@ -59,6 +59,8 @@ namespace Helodrace.ModernWar
                 float distance = __instance.Caster.Position.DistanceTo(__instance.CurrentTarget.Cell);
                 __result *= ModularWeaponSightPerformance.WarmupAtDistance(groups, distance) / representativeCost;
             }
+            if (PersonalReloadBalance.TrackedMagazine(comp.parent) != null)
+                __result *= PersonalReloadBalance.ModularWarmupScale;
             comp.ApplyMechanicalRpmFloor(ref __result);
         }
     }

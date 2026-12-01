@@ -51,6 +51,11 @@
 모드 설정 "실험적 기능 → 개인화기 재장전"으로 켠다(기본 꺼짐, 재시작 불필요).
 
 - 장탄수: 고정 화기는 `Patches/PersonalMagazines.xml`의 `PersonalMagazineExtension`(`capacity`, `reloadSeconds`), 실제 장탄수와 장전 방식에 맞춘 값. 모듈 화기는 장착한 탄창 부품(그래프 `capacity`, 트리 `magazineCapacity`).
+- 조작감 재조정(`PersonalReloadBalance.cs`): 기존 쿨다운 값은 재장전을 어느 정도 포함한 수치였으므로, 재장전을 켠 동안에는 쿨다운을 볼트·레버·펌프·해머 조작 시간으로 줄이고 조준 시간(웜업)이 속도감을 맡는다.
+  - 고정 화기: `PersonalMagazineExtension`의 `cycleSeconds`(조작 시간), `altCycleSeconds`(명사수 모드), `warmupFactor`(웜업 배율). 값은 화기별로 `Patches/PersonalMagazines.xml`에 있다. `cycleSeconds`를 비우면 원래 쿨다운을 쓴다.
+  - 명사수 모드: 패닝·더블탭은 CE 패치처럼 후딜을 거의 두지 않는다(0.1~0.2초). 볼트·레버 스냅샷은 조작 시간만 남긴다.
+  - 모듈 화기(트리): 기계적 발사 간격 하한은 그대로 두고 반동 회복 쿨다운 ×0.5, 웜업 ×1.2. 그래프 화기는 전투 스탯이 없어 해당하지 않는다.
+  - 웜업 배율은 `웜업 + 0.5 × (기존 쿨다운 − 조작 시간 − 발사당 재장전 분담)`으로 잡고 0.05 단위로 반올림했다. 재장전 비중이 큰 리볼버·머스킷·신호총은 웜업을 낮춰(×0.8) 재장전 자체가 대가가 되게 했다.
 - 탄약 아이템은 쓰지 않는다. 재장전은 시간만 든다(`HD_ReloadPersonalWeapon` 작업, 진행 막대).
 - 빈 탄창이면 버스트가 끝나고(`Verb.Available`), 새 버스트는 시작하지 않으며(`Verb.TryStartCastOn`) 사수가 재장전한다. 재장전 시작은 다음 맵 틱(`MapComponent_PersonalReload`)에서 해서 진행 중인 verb·작업 호출을 끊지 않는다. AI 습격자도 같다.
 - 제외: M79, M47, Javelin, M9A1(자체 장전 체계), 화염방사기, LANCE.
