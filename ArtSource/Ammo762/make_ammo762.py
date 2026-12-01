@@ -1,4 +1,4 @@
-"""7.62x51mm 탄 텍스처 SVG 생성기 (기존 8종: M80, M80A1, M198, M948, M993, M1158, MK316, MK319).
+"""7.62x51mm 탄 텍스처 SVG 생성기 (8종 + 예광 8종: M62, M80A1T, M198T, M959, M993T, M1158T, MK316T, MK319T).
 
 실치수(mm)는 .308 Winchester C.I.P. 최대 치수 도면을 쓴다. 캔버스 256px, 단발 2.0 px/mm·5발 묶음 2.12 px/mm(기존
 HD_Bullet_76251*, HD_Ammunition_76251* 와 같은 척도·위치). M948 SLAP 형상은 실물 사진을 따른다. 원통 음영은 축 기준으로 줄인 윤곽을
@@ -37,6 +37,12 @@ TYPES = {
     "MK319":  dict(cyl=1.5, rt=0.90, cap=0.00, jacket="bb6b30", tip=None, hole=True),
 }
 BRASS = "d5a515"
+
+# 예광탄: 기본 탄종의 팁 위에 주황 예광 팁 5.0mm를 덧칠한다. 오픈팁 구멍은 없앤다. (M62=M80, M959=M948 SLAP 은 미군 실제 명칭, 나머지는 T 접미)
+TRACER = {"M62": "M80", "M80A1T": "M80A1", "M198T": "M198", "M959": "M948", "M993T": "M993",
+          "M1158T": "M1158", "MK316T": "MK316", "MK319T": "MK319"}
+for _t, _b in TRACER.items():
+    TYPES[_t] = dict(TYPES[_b], hole=False, tr=("e0561b", 5.0))
 
 def bullet_profile(c):
     if c.get("slap"):
@@ -140,6 +146,12 @@ def round_group(name, c):
         region(f"{name}_tip", tip, col, defs, body)
     else:
         region(f"{name}_jkt", prof, c["jacket"], defs, body)
+    if c.get("tr"):
+        # 예광탄: 기본 탄종의 팁 위에 주황 예광 팁을 덧칠한다(같은 3단 셀).
+        tcol, td = c["tr"]
+        trp = cut(prof, prof[-1][0] - td)
+        body.append(f'<polygon points="{poly(trp)}" fill="{tone(tcol, CURVED[0][1])}"/>')
+        region(f"{name}_tr", trp, tcol, defs, body)
     if not c.get("slap"):                # 입구 크림프 홈(캐넬루어)
         cann = cut_below(cut(prof, L3 + 0.4), L3 + 1.3)
         region(f"{name}_can", cann, tone(c["jacket"], 0.62)[1:], defs, body)
