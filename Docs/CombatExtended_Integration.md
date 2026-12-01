@@ -383,7 +383,7 @@ CE는 `DamageWorker_AddInjury.ApplyDamageToPart`를 트랜스파일해 `ArmorUti
   - 정보 창의 캐리어 등급 표시. 스탯 캐시 때문에 판 교체 직후 표시가 늦을 수 있다.
   - 디버그 표시에 CE 피격이 나오는지.
 - 남은 문제·결정 필요:
-  - CE는 루프가 끝난 뒤 "부분 관통 둔상"(`dinfo.Amount > dmgAmount`이면 별도 Blunt `TakeDamage`)을 준다. 헤로드 레이어가 관통하면서 줄인 상처도 여기에 들어가므로, 헤로드 바닐라 경로에는 없던 둔상이 더해진다. 막을지(헤로드 레이어 감쇠분 제외) 3단계 전에 정한다.
+  - **결정(2026-12-01, §3 "같은 판정을 두 번 하지 않는다"):** CE의 루프 뒤 "부분 관통 둔상"(`dinfo.Amount > dmgAmount`이면 별도 Blunt `TakeDamage`)은 CE가 판정한 레이어와 자연 방어가 줄인 몫에만 준다. 헤로드 레이어가 줄인 몫(관통 시 상처 계수, 둔상 없음)은 뺀다. 구현: 스코프가 헤로드 레이어의 감쇠량(피해·mm RHA)을 쌓고, `GetDeflectDamageInfo(partialPen)` Prefix가 그 호출 동안만 잔여값에 더해 넘긴 뒤 Postfix에서 되돌린다(`KineticBulletModel.ExcludeRemovedShare`, 회귀 검사 포함). 트레이스 `CEPartialBlunt`. 헤로드 몫만 있으면 CE는 피해 0의 Blunt `TakeDamage`를 부른다(인게임 미확인).
   - 표시 등급은 헤로드 스코프 밖의 피격(근접 등)에서는 CE가 실제 방어값으로 쓴다. 방향 구분이 없다.
   - 헤로드 레이어가 막은 뒤 안쪽 레이어의 Blunt 판정은 CE 원본이 한다(바닐라 어댑터와 같은 규칙). 따라서 안쪽 헤로드 의복이 그 Blunt에 CE 내구 손상을 받을 수 있다.
   - Main `Patch_DamageWorker_AddInjury_ModularArmorContext`(§11.3)는 CE에서 부작용이 없어 그대로 두었다.

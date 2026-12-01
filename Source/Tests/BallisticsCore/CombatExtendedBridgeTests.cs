@@ -16,6 +16,7 @@ internal static class CombatExtendedBridgeTests
         LayupLimit();
         HeightPinnedHits();
         ShieldFace();
+        PartialPenetrationShare();
     }
 
     private static KineticMaterial Material(ArmorMaterialFamily family, float k, float erosion = 0f, float mushroom = 1f) =>
@@ -115,5 +116,32 @@ internal static class CombatExtendedBridgeTests
         check(BallisticGeometry.ArrivesWithinFrontalArc(Vector3.Normalize(FromBearing(10f) + new Vector3(0, -1.5f, 0)), 90f),
             "A plunging round keeps its bearing");
         check(!BallisticGeometry.ArrivesWithinFrontalArc(new Vector3(0, -1, 0), 90f), "A vertical round has no bearing");
+    }
+
+    /// <summary>CE's partial-penetration blunt (ArmorUtilityCE.GetDeflectDamageInfo, partialPen) blocked share.</summary>
+    private static float CEPenMulti(float hitDamage, float hitPen, float remainingDamage, float remainingPen) =>
+        (hitPen - remainingPen) * (hitDamage - remainingDamage) / hitDamage / hitPen;
+
+    private static void PartialPenetrationShare()
+    {
+        // Hit: 20 damage, 10 mm. Helodrace layers took 6 damage and 4 mm; CE layers 2 damage and 1 mm.
+        float dmg = 12f, pen = 5f;
+        KineticBulletModel.ExcludeRemovedShare(20f, 10f, 6f, 4f, ref dmg, ref pen);
+        near(18, dmg, 1e-5, "CE sees only its own blocked damage");
+        near(9, pen, 1e-5, "CE sees only its own blocked penetration");
+        near(1f * 2f / 20f / 10f, CEPenMulti(20f, 10f, dmg, pen), 1e-6, "Partial blunt from CE's share only");
+
+        // Only Helodrace layers reduced the hit: no partial blunt from CE.
+        dmg = 14f; pen = 6f;
+        KineticBulletModel.ExcludeRemovedShare(20f, 10f, 6f, 4f, ref dmg, ref pen);
+        near(0, CEPenMulti(20f, 10f, dmg, pen), 1e-6, "No CE partial blunt for Helodrace-only reduction");
+
+        // Never above the hit itself (rounding), so CE's share is never negative.
+        dmg = 15f; pen = 7f;
+        KineticBulletModel.ExcludeRemovedShare(20f, 10f, 6f, 4f, ref dmg, ref pen);
+        check(dmg == 20f && pen == 10f, "Remaining is capped at the hit's values");
+        dmg = 12f; pen = 5f;
+        KineticBulletModel.ExcludeRemovedShare(20f, 10f, 0f, 0f, ref dmg, ref pen);
+        check(dmg == 12f && pen == 5f, "Nothing removed leaves CE's values");
     }
 }

@@ -398,6 +398,18 @@ namespace Helodrace.Ballistics
         }
 
         /// <summary>
+        /// Remaining damage and penetration as another armour system should see them when a share it did not judge
+        /// (Helodrace's layers) must not count as blocked: remaining + removed, never above the hit's own values.
+        /// Combat Extended derives its partial-penetration blunt from (hit − remaining). [game]
+        /// </summary>
+        public static void ExcludeRemovedShare(float hitDamage, float hitPenetration, float removedDamage,
+            float removedPenetration, ref float remainingDamage, ref float remainingPenetration)
+        {
+            remainingDamage = Math.Min(hitDamage, remainingDamage + Math.Max(0f, removedDamage));
+            remainingPenetration = Math.Min(hitPenetration, remainingPenetration + Math.Max(0f, removedPenetration));
+        }
+
+        /// <summary>
         /// RHA thickness (m) with the same ballistic limit as the layup against the given round: the layup's
         /// rating in Combat Extended's unit. Used for display and AI only; hits still resolve the layup. [game]
         /// </summary>
