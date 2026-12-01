@@ -460,3 +460,100 @@ CE는 `DamageWorker_AddInjury.ApplyDamageToPart`를 트랜스파일해 `ArmorUti
   5. 조준 툴팁에 "무기 모드" 줄이, 무기 스탯 설명에 "명사수 모드: ×n%" 줄이 나오는지.
   6. 방어형 AI(헤로드 습격대의 M1D 등)가 모드를 켤 때 조준 사격으로 바뀌는지.
   7. 로드 로그: `[Helodrace CE] Sharpshooter mode disabled ...` 경고에 바닐라 권총 4종만 나오는지, `CompProperties_SharpshooterCE` 설정 오류와 "burst fire shot count is same or higher" 경고가 이 무기들에서 사라졌는지.
+
+## 16. 3단계 기록 (2026-12-01)
+
+공통 탄두 리졸버와 로켓·유탄을 붙였다(§5.1, §5.3, D1·D2·D5·D6·D7).
+
+### 16.1 Main(7cc66a7b6)
+
+Main 코드에는 CE 이름이 들어가지 않는다.
+
+- `BlastWarheadEstimator`(코어, `BlastWarheadEstimate.cs`): `BlastWarheadExtension`(TNT 등가, 케이스 질량, Mott μ)에서 명시 파편을 쓰는 폭발 체계의 값을 계산한다. 물리는 `BlastModel`(Kingery-Bulmash, Gurney, Mott)이고 게임값 대응은 모두 **[게임]**이다.
+  - 반경: 입사 과압이 12 kPa로 떨어지는 거리 ÷ 칸 크기. CE 칸(5 m)에서 M67급(0.25 kg)은 1.5칸이다. CE 자체 세열 수류탄과 같다.
+  - 피해: 112 × √(TNT kg). 0.25 kg은 56(CE 수류탄), 0.042 kg은 23(CE 40×46mm HE 22)이다.
+  - 파편: Mott 개수의 8%를 명시 파편으로 낸다. 탄두당 상한은 120개(CE 155mm 탄의 파편 수)다. 질량 경계 7.7 g·32 g으로 소·중·대(CE `Fragment_Small/Medium/Large`)를 나눈다.
+  - 속도: Gurney 초속 ÷ M67급 기준 속도, 0.5~1.5배로 제한한다(CE `fragSpeedFactor`).
+- 인간형 성형작약 제트: `HumanoidBallisticImpact.jet`·`jetPotentialRhaM`을 추가했다. `ResolveLayup`이 제트를 받으면 `ResolveJet`으로 간다.
+  - 레이업을 재료의 제트 RHA 등가(`massEfficiencyVsJet`, `ArmorLayupDef.JetLayers`)로 바꿔 `ShapedChargeModel.Resolve`에 넘긴다. 레이업마다 남은 잠재력을 소모한다(방패 → 판 → 레이업 의복 순).
+  - 산포는 착탄 때 한 번만 뽑는다. 제트는 도탄하지 않는다. 마모된 판은 그 비율만큼 얇게 본다.
+  - 관통이면 피해 × `ShapedChargeModel.DamageFactor`(0.5 + 0.5 × 잔여비)다. 정지면 바닐라 레이어와 같은 둔상 규칙을 따른다(개인 방호구에서는 거의 없다).
+  - 판 마모는 소모한 RHA 1 m당 1e6 J로 계산한다 **[게임]**. 10 mm를 소모하면 소총탄 10 kJ와 같은 마모다.
+  - 바닐라 경로는 `jet`이 null이라 동작이 바뀌지 않는다.
+- D1 훅 `GrenadeExplosionEffectUtility.ExternalFragments`: 외부 체계가 이 폭발의 파편을 맡았다고 답하면 헤로드 표적 파편과 가상 파편(`VirtualFragmentField`)을 건너뛴다. 수류탄, FPV 탄두, 투하 포탄, 광염화 포탄이 모두 이 한 곳을 지난다.
+- `Projectile_M651CS.ReleaseGas`(정적)를 떼어 냈다. CE 투사체도 같은 CS 방출기를 쓴다.
+- 회귀 테스트 `CombatExtendedWarheadTests`:
+  - 기준점: M67급 반경·피해·속도 배율, 40mm HE가 CE 값 근처인지.
+  - 과압 역산, Hopkinson 스케일링(8배 장약 → 2배 반경), √ 피해.
+  - Mott 개수와 명시 비율, 상한 120, 거친 케이스의 중·대 파편, Gurney 속도와 제한.
+  - 개인 방탄판을 지나는 76 mm 제트: 판의 제트 RHA 등가만큼 소모, 피해 계수 0.95 초과, 연속 레이업 소모, 약한 제트 정지.
+  - BallisticsCore 374,012개 검사 통과.
+
+### 16.2 Helodrace-CombatExtended(20c6fbf)
+
+- `CEWarheadResolver.Detonate(projectile, hitThing, detonate)`: 접촉 신관(`explosionDelay` 0)이면 직격을 먼저 치고 CE 착탄(`base.Impact`: 폭발·파편)을 부른다. 4·5단계는 자기 투사체 클래스의 `Impact`에서 이것을 부르면 된다.
+  - 직격 값(D7): 투사체에 CE가 쓴 Sharp 피해(`damageAmountBase`, `armorPenetrationSharp`)가 있으면 그 값을 쓴다. 없으면 `WarheadDeliveryExtension` 피해와 `ShapedChargeExtension` RHA를 쓴다. 무기 관통 배율을 곱하고, 운동에너지 직격이면 잔여 속도비도 곱한다(CE `PenetrationAmount`와 같은 규칙).
+  - `WarheadDelivery.Strike(hit, dinfo, share)`로 친다. 이때 `CEImpactScope`에 투사체를 넣어서 1·2단계 인간형 스코프가 열린다.
+    - 스코프 변환은 `CERoundConverter.TryConvertStrike`가 한다. 운동에너지 직격은 그 RHA 등가의 기준탄으로, 제트는 방향만 넘기고 `jet`·잠재력을 설정한다.
+    - `CEArmorLayers`에서 CE 레이어가 깎은 관통값 동기화(`SyncWithCE`)와 헤로드 레이어 뒤 잔여 관통값(`SetResidualPenetration`)은 제트면 잠재력 기준으로 계산한다.
+  - 차량, 건물, 비인간형은 스코프를 열지 않으므로 CE 기본 처리다(Lobos 보류).
+- 직격 대상 폭풍 몫: Main `WarheadDelivery.Bind`는 `Explosion.StartExplosion`에 걸려 있다. 그런데 CE 폭발은 `ExplosionCE.StartExplosionCE`를 쓴다. 그래서 그 Prefix에서 `Bind`를 부른다. 셀 피해는 바닐라 `AffectCell`을 그대로 타므로 Main의 몫 축소(`directTargetBlastShare`)와 시신 제외가 적용된다. 시작 전에 다른 CE 폭발에 병합된 폭발은 몫을 잃는다 **[게임]**.
+- `CEWarheadValues`(로드 시, `ExecuteWhenFinished`):
+  - 직격 값 표를 만든다.
+  - `BlastWarheadExtension`이 있는데 CE 폭발 값(`CompProperties_ExplosiveCE`나 `explosionRadius`)이 없으면 파생 `CompProperties_ExplosiveCE`를 Def에 추가한다. 피해 정의는 투사체 피해 정의가 폭발형이면 그것, 아니면 Bomb이다. 투사체 `damageAmountBase`도 맞춘다(CE 위험도·탄약 카드용).
+  - CE 파편 값이 없으면 파생 `CompProperties_Fragments`(소·중·대, `fragSpeedFactor`)를 추가한다.
+  - CE 값이 있으면 그대로 둔다. 1.5배 넘게 다른 항목(직격 피해, 제트 RHA, 폭풍 반경·피해, 파편 수)은 `CEPenetrationConsistency`처럼 정보 메시지로 나열한다. 파생 목록과 파생 파편 합계도 정보 메시지로 낸다.
+- D1 `CEFragmentBridge`: Main 훅을 잡아 헤로드 파편 폭발을 CE `Fragment_Small`로 낸다. 가상 파편 수는 물리 개수로 보고 8%만 쓰고, 표적 파편 수(이미 명시 개수)는 그대로 쓴다(상한 120). CE의 멀티플레이 경로처럼 동기 생성한다.
+- 투사체 클래스: `ProjectileCE_HelodWarhead`(`ProjectileCE_Explosive` 파생), `ProjectileCE_HelodM651CS`.
+  - CE Development 빌드는 `ProjectileCE_Explosive_RL`을 컴파일에서 뺐다(CE csproj `Compile Remove`). 비행 중 연소하는 로켓은 `ProjectileCE_HelodWarhead` + `speedGain`/`fuelTicks` + `BallisticsTrajectoryWorker` + `CompProperties_ProjectileFleck`(CE 로켓 궤적 표현)로 만든다.
+- `CEBallisticScope.cs` 범위: CE 탄두 클래스(`ProjectileCE_Explosive` 등)에 별도 스코프 패치는 두지 않았다. 이 클래스들은 직격 피해 없이 폭발만 일으키고, 폭발 피해(Bomb)는 Sharp가 아니라 스코프 대상이 아니다. 직격은 리졸버가 스택에 넣고, CE 파편(`BulletCE`)은 1단계 패치가 이미 잡는다.
+- `CEExplosionAdapter.cs` 정리(리졸버로 흡수):
+  - 바닐라 `Projectile_Explosive.Impact`/`Explode` 우회 패치, 박격포용 `Verb_Shoot.TryCastShot` 분기, `Verb_LaunchProjectile.Projectile` 패치를 지웠다. 박격포·곡사포는 이미 CE 투사체와 `Verb_ShootMortarCE`(ZZArtillery 패치)라서 이 패치들이 탈 대상이 없었다. 쓰이지 않던 `SpecialAmmoUtility`도 지웠다.
+  - 박격포 투사체의 `CEExplosionExtension` XML 5개를 지웠다. CE 폭발값은 ZZArtillery의 `ProjectilePropertiesCE`가 정하고, `CompProperties_Fragments`는 남겼다.
+  - 남긴 것: LANCE 장탄 패치, `CEExplosionExtension` 클래스(5단계 Switchblade 하이브리드가 읽는다), 어셈블리 전체 `PatchAll`(어셈블리 명시로 바꿈).
+- 무기·탄약
+  - M79(`CombatExtended_HelodGrenadeLaunchers.xml`):
+    - CE `Verb_ShootCE`, 1발 탄창(`AmmoSet_HD40x46mm`), CE 스탯(조준·산포·흔들림·부피)을 붙였다.
+    - Main 인벤토리 장전기(`CompProperties_M79Launcher`)를 뺐다.
+    - 헤로드 40×46mm 탄 7종은 `CombatExtended.AmmoDef`(ammoClass 지정)가 된다. 레시피와 그래픽은 그대로 쓴다.
+    - CE 투사체는 새 Def `HD_40mm*_ProjCE`(`Defs/Ammo/Ammo_Helod40mmCE.xml`)다. Main 바닐라 투사체는 M203A2(AR-15, 범위 밖)와 FPV 투하 모듈이 그대로 쏘므로 건드리지 않았다. 제자리에서 바꾸면 바닐라 verb가 `ProjectileCE`를 `Projectile`로 캐스팅하다 깨진다.
+  - 로드 시 파생값(CE 근거값과 비교):
+
+| 탄 | 헤로드 탄두 | 파생 반경·피해 | 파생 파편 | CE 근거 |
+|---|---|---|---|---|
+| M381·M441 HE | 0.048 kg, 케이스 0.1 kg, μ 0.15 g | 0.84칸·25 | 소 27, 속도 ×0.65 | CE 40×46 HE: 1.0칸·22, 소 20 |
+| XM1060 열압력 | 0.09 kg, 0.04 kg, 0.1 g | 1.04칸·34 (`HD_AntipersonnelBlast`) | 소 16, ×1.08 | 없음 |
+| M433 HEDP | 0.06 kg, 0.08 kg, 0.15 g | 0.90칸·27 | 소 21, ×0.77 | 직격은 CE 40×46 HEDP 값(35, 63 mm, 제트) |
+| M576 | 없음 | 없음 | 없음 | CE 벅샷 방식, 20알 |
+| M651 CS | 없음 | 없음 | 없음 | 착탄 시 Main CS 방출기 |
+| 스펀지 | 없음 | 없음 | 없음 | Main `HD_SpongeRoundImpact`, 둔상 관통 6 |
+
+  - M6A3 HEAT: `BulletCE` → `ProjectileCE_HelodWarhead`. CE 자체 M6A3 값(직격 208·76 mm RHA, 폭풍 141·r1.5, 파편 44)을 그대로 쓴다(D7). 헤로드 탄두 확장 3종은 정보용이다(펜톨라이트 0.23 kg = TNT 0.29 kg, 몸체 0.5 kg, 공개 수치 4 in/100 mm RHA). 로드 로그에 폭풍 피해(141 대 60)와 파편 수(44 대 13)가 차이로 나온다. 모터는 발사관 안에서 연소가 끝나므로 `speedGain`을 쓰지 않는다.
+  - 한국어 DefInjected: 새 투사체 7종 라벨, `AmmoSet_HD40x46mm` 라벨.
+- 지시받은 대상 중 이번에 하지 않은 것:
+  - **M72 LAW**: Main에 무기·탄 Def가 없다(현재 Defs와 이력 모두). 무기를 새로 만드는 일(그래픽, 설명, 연구, 레시피)은 이 단계 범위를 넘어 남겼다. CE 자체 `Bullet_M72LAW`는 있다.
+  - **Hydra 70**: Main에서는 CAS 공격(`HelodCasAttackKind.Hydra70`, `CECasSupport`, `HD_CAS_CE_Hydra70_Carrier`)으로만 있다. 7단계(CAS) 범위다. 그때 낙하 탄약 착탄을 `CEWarheadValues` 파생값이나 리졸버로 옮길 수 있다.
+  - Mk 19(CROWS II, `HD_40mmHV_Proj`): CROWS 무장 체계 자체가 CE 변환이 없어 남겼다.
+  - M203A2: AR-15 하부총열 CE 설계(§11.4)를 기다린다. 그때 `AmmoSet_HD40x46mm`을 그대로 쓰면 된다.
+
+### 16.3 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0. DLL은 커밋하지 않았다.
+- xpath 검사:
+  - 방법: Core·DLC 5종 + Main + CE + Helodrace-CE Defs를 한 문서로 합친 뒤 Main 패치, Helodrace-CE 패치를 로드 순서대로 실제로 적용하는 시뮬레이터를 썼다. FindMod는 CE만 켜진 것으로 본다.
+  - 결과: 746개 연산 중 대상 없음 0. 없는 대상을 일부러 넣은 대조 시험에서는 실패를 잡았다.
+  - 새 Def가 참조하는 Def(가스, 피해 정의, CE 파편·탄피·탄약 분류, `AmmoSet_LauncherGrenade`)도 모두 있다.
+  - 스크립트는 세션 공유 노트 폴더의 `xpath_check.py`다.
+- 인게임 확인 목록:
+  1. 로드 로그: 오류가 없는지. `[Helodrace CE] Blast and fragment values derived ...`에 40mm 4종이 위 표 값으로 나오는지. `CE-authored warhead values ... differ` 목록에 M6A3(폭풍·파편)과 TOW·M222(차이가 있으면)만 나오는지.
+  2. M79: 탄약 7종 장전·전환·재장전, CE 탄약 카드의 피해·반경 표시. M203A2를 단 AR-15와 FPV 투하가 예전처럼 동작하는지(Main 바닐라 투사체).
+  3. M433 직격(헤로드 방탄복 착용 폰): 디버그 표시에 `warhead-jet:` 출처와 레이업별 `jet.layer.*` 소모가 나오는지. 판 마모가 크게 들어가는지.
+  4. M6A3 직격: 맞은 폰이 살아 있으면 폭풍을 25%만 받는지, 죽으면 시신이 폭풍을 받지 않는지. 전투 기록에 직격이 남는지(아래 문제 참고).
+  5. 헤로드 수류탄, FPV HE 모듈, 투하 포탄: 헤로드 파편 대신 CE 소형 파편이 나는지.
+  6. 성능: 40mm 연속 사격과 M6A3 직격 때 프레임. 파생 파편은 발당 12~27개라 CE 자체 40mm(20개)와 비슷하다.
+  7. 박격포·곡사포(애니메이션 포대 포함): 발사, 장전, 착탄 폭발, 파편이 이전과 같은지(지운 패치가 원래 타지 않던 것인지).
+  8. M651 CS: 착탄 지점에 CS 방출기가 생기는지.
+- 남은 문제:
+  - `BulletCE`였던 M6A3 직격은 이제 리졸버가 `TakeDamage`로 직접 친다. 그래서 CE `BulletCE`의 전투 기록(`BattleLogEntry_RangedImpact`)이 남지 않을 수 있다.
+  - Main 한국어 번역에서 `HD_40mmM381HE_Proj`·`HD_40mmM433HEDP_Proj`·`HD_40mmM651CS_Proj` 라벨이 "수류탄"이다(유탄이 맞다). Main 번역은 덮어쓰지 않고 기록만 한다. CE 쪽 새 라벨은 "유탄"으로 썼다.
+  - TOW·M222(4단계 클래스)와 Switchblade(5단계)는 아직 리졸버를 부르지 않는다. 직격 값 표에는 이미 들어 있으므로 4·5단계에서 `Detonate`만 부르면 된다.
