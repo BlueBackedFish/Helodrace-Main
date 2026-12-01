@@ -123,9 +123,9 @@
 
 | 탄종 | 헤로드 입력 | 출처 |
 |---|---|---|
-| 운동에너지 | 질량, 착탄 속도, 탄심 등급, 구경 | 속도 = `|velocity|`(CE 항력 반영). 탄심 등급·구경은 CE 투사체 Def에 패치로 붙인 헤로드 `BulletBallisticsExtension`. 헤로드 쪽 거리 감쇠는 쓰지 않는다(CE 항력과 이중 적용 방지) |
+| 운동에너지(헤로드 물리 보유) | 질량, 착탄 속도, 탄심 등급, 구경 | 투사체 Def의 헤로드 `BulletBallisticsExtension`. 속도 = 기준 총구속도 × CE `RemainingSpeedPct`. CE가 비행을 소유하므로 헤로드 거리 감쇠는 쓰지 않는다. CE 기본(lerped) 궤적은 감속이 없고, `BallisticsTrajectoryWorker` 궤적이면 CE 항력만큼 느려진다. 방향은 `ExactPosition − LastPos`를 CE 미터 축척(가로 5, 높이 1.75)으로 환산한 3차원 벡터 |
 | 성형작약 | `ShapedChargeExtension` | CE 투사체 Def에 패치로 붙인다. 단위가 CE `armorPenetrationSharp`와 같은 mm RHA다 |
-| 확장 없는 타 모드 탄 | CE `PenetrationAmount`(mm RHA)를 역산한 등가 강철 탄심 | **[게임]** 등가. 트레이스에 등급 표시 |
+| 확장 없는 CE 탄 | 기준 탄(8 g, 7.82 mm)의 속도를 CE `PenetrationAmount`(mm RHA)에서 역산. 탄심 등급은 CE 탄종(`ammoClass`)으로 정한다: Sabot→텅스텐, AP 계열→경강, 그 외→연질 | **[게임]** 등가. 트레이스 `ExternalRound`에 출처 표시 |
 
 ### 4.3 레이어 가로채기
 
@@ -306,6 +306,30 @@ CE는 `DamageWorker_AddInjury.ApplyDamageToPart`를 트랜스파일해 `ArmorUti
 
 결론: 0단계 시점에 CE on 상태에서 방어 판정이 두 번 적용되는 경로는 없다. 남은 이중 적용은 명사수 쿨다운 배율 하나이며, 8단계에서 처리한다.
 
-### 11.4 남은 0단계 항목
+### 11.4 인게임 확인과 로드 오류 정리
 
-- 인게임 확인: CE-Dev + Helodrace + Helodrace-CombatExtended로 로드 오류가 없는지, CE off에서 기존 동작이 바뀌지 않는지. 직접 실행이 필요하다.
+- 2026-12-01 사용자 확인: 실행과 지도 생성 정상. 로드 오류는 Helodrace-CombatExtended 쪽만 정리했다(커밋 0d63d45).
+  - 바뀐 Main def 이름 반영: M14, MP5 모듈러 총기, W48 핵포탄.
+  - MP5 `statBases` 패치 위치를 부모 `HD_MP5FamilyBase`로 옮김.
+  - CE 포탑으로 바뀌는 박격포·곡사포에서 `CompLongRangeFire` 제거. 이 comp는 `Building_TurretGun`을 요구한다.
+  - CAS 파편 운반체에 그래픽을 넣고 이름을 `HD_CAS_CE_*_Carrier`로 바꿈.
+- **AR-15 계열은 CE 모듈러 패치에서 뺐다.** M16A1–A4와 M4A1은 그래프 모듈러 방식으로 옮겨 가면서 M203A2 하부총열 verb가 붙었다. 기존 CE 패치처럼 verb 목록을 통째로 바꾸면 하부총열이 사라진다. CE `CompUnderBarrel`에 맞춘 별도 설계가 필요하다(후속 작업).
+- 남긴 오류:
+  - CE 자체 def의 `description has trailing whitespace`.
+  - 이름이 숫자로 끝나는 def(`Ammo_HDM855A1`, `Bullet_HDM855A1`, Main `HD_Apparel_ANPRC163`, Lobos `HDA_C17`). Main 데이터가 이 이름을 참조하므로 저장소를 걸친 이름 변경이 필요하다.
+  - Lobos `HDA_M8_M35`(보류 범위).
+
+## 12. 1단계 기록 (2026-12-01)
+
+- Main(6cbfaca0d)
+  - `KineticBulletModel.EquivalentThickness`/`SpeedForThickness`를 추가했다. V50 관계의 역함수로 RHA 등가 관통을 계산한다. 회귀 테스트에 왕복 검사를 넣었고, BallisticsCore 테스트는 전부 통과했다.
+  - `HumanoidBallisticImpact.BeginExternal`을 추가했다. Bullet 없이 월드 속도 벡터(방위 + 강하각)로 스코프를 연다. 외부 스코프는 바닐라 도탄 투사체를 만들지 않는다(D2).
+  - `descentDegrees`를 몸 좌표 변환과 디버그 표시에 반영했다. 바닐라 탄은 0이라 동작이 바뀌지 않는다.
+  - Main csproj에 `InternalsVisibleTo HelodraceCombatExtended`를 넣었다. Main 코드에는 CE 이름이 들어가지 않는다.
+- Helodrace-CombatExtended(96e7f38, `CEBallisticScope.cs`)
+  - `BulletCE.Impact`에서 투사체 스택에 넣는다.
+  - `ArmorUtilityCE.GetAfterArmorDamage`에서, 같은 투사체의 Sharp 피해면 `BeginExternal`로 스코프를 열고 끝에서 `Finish`한다.
+  - 변환은 §4.2(수정본)를 따른다.
+  - 로드 시 일관성 검사가 헤로드 물리와 CE `armorPenetrationSharp`가 1.5배 넘게 다른 탄을 경고한다.
+- 예상 경고: `HD_Bullet_12799M2Ball_Proj`(12.7 mm M2 볼). CE 패치값은 28 mm RHA이고, 헤로드 물리(42.9 g, 887 m/s, 연강 탄심)는 16.9 mm RHA다. 어느 쪽을 기준으로 맞출지는 결정이 필요하다. 계획상 원본은 헤로드 값이다.
+- 1단계는 판정을 바꾸지 않는다. 스코프에 탄 정보만 실어 둔 상태이고, 레이어 판정은 2단계에서 연결한다. 트레이스는 레이어를 만난 피격만 기록하므로 아직 디버그 표시에 나오지 않는다.
