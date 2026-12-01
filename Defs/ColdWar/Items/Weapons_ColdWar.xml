@@ -299,7 +299,8 @@
         <motorOffTexPath>Weapons/ColdWar/Projectiles/FGM148/HD_FGM148_proj_off</motorOffTexPath>
         <profile>Dive</profile>
         <launchElevationDegrees>18</launchElevationDegrees>
-        <loftHeight>10</loftHeight>
+        <!-- Top-attack peak 150 m at 10 m per cell; shorter shots dive before reaching it. -->
+        <loftHeight>15</loftHeight>
         <diveDegrees>60</diveDegrees>
         <seekerFieldDegrees>60</seekerFieldDegrees>
         <hitRadius>0.5</hitRadius>
