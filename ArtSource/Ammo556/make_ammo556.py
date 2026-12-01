@@ -1,4 +1,4 @@
-"""5.56x45mm 탄 텍스처 SVG 생성기 (기존 6종: M193, M855, M855A1, M995, MK262, MK318).
+"""5.56x45mm 탄 텍스처 SVG 생성기 (7종: M193, M855, M856 예광, M855A1, M995, MK262, MK318).
 
 실치수(mm)는 5.56x45 도면 수치를 쓴다. 캔버스 256px, 2.15 px/mm(기존 HD_Bullet_556* 와 같은 척도).
 단발(HD_Bullet_556*)과 5발 묶음(HD_Ammunition_556*)을 낸다. 원통 음영은 축 기준으로 줄인 윤곽을
@@ -27,6 +27,7 @@ CASE = [(0, R1/2-chamf), (f, R1/2), (Rr, R1/2), (Rr, E1/2), (Rr+e, E1/2), (E, P1
 TYPES = {
     "M193":   dict(cyl=1.5, rt=0.35, cap=0.25, jacket="bb6b30", tip=None, hole=False),
     "M855":   dict(cyl=1.5, rt=0.35, cap=0.25, jacket="bb6b30", tip=("0d5516", 3.4), hole=False),
+    "M856":   dict(cyl=1.5, rt=0.35, cap=0.25, jacket="bb6b30", tip=("e0561b", 4.0), hole=False),  # 예광탄: 주황 팁
     "M855A1": dict(cyl=1.2, rt=0.60, cap=0.30, jacket="bb6b30", tip=("5b5b5b", 4.2), hole=False),
     "M995":   dict(cyl=2.2, rt=0.40, cap=0.30, jacket="bb6b30", tip=("1c1c1c", 4.6), hole=False),
     "MK262":  dict(cyl=0.6, rt=0.65, cap=0.00, jacket="c88540", tip=None, hole=True),
