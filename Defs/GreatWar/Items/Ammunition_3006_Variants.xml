@@ -26,16 +26,13 @@
   </ThingDef>
 
   <!-- M1 tracer: ~9.9 g, ~830 m/s (the tracer compound burns away the base, so it is lighter and shorter-ranged than ball).
-       Game values: 17 damage (ball 18), ball-level 27% penetration, Soft. No dedicated projectile texture:
-       it uses the common glowing streak Projectiles/Common/Bullet_Big_Tracer. -->
+       Game values: 17 damage (ball 18), ball-level 27% penetration, Soft. -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_3006M1Tracer_Proj</defName>
     <label>.30-06 M1 tracer bullet</label>
     <graphicData>
-      <texPath>Projectiles/Common/Bullet_Big_Tracer</texPath>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <shaderType>TransparentPostLight</shaderType>
-      <drawSize>(0.16,0.9)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
