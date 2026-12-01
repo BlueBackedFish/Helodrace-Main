@@ -661,6 +661,134 @@ Main 코드에는 CE 이름이 들어가지 않는다.
   - BGM-71F TOW 2B(오버플라이)는 CE 탄약 세트에 없다. M220에서는 BGM-71A만 쏜다. 신관 방향은 위와 같이 준비해 두었다.
   - 요격된 미사일은 터지지 않고 사라진다(CE 포탄과 같다). 탄두가 터지게 하려면 `CompCIWSImpactHandler` 파생이 필요하다.
 
+## 18. 5단계 기록 (2026-12-01)
+
+드론을 붙였다(§5.4, D1·D5·D7). 대상은 Switchblade 600 정리와 FPV다.
+
+### 18.1 Main
+
+Main 코드에는 CE 이름이 들어가지 않는다.
+
+- FPV 드론의 실행 시 형태: `HD_FPVDrone_Flying`(`FpvDrone`)는 폰도 투사체도 아닌 `ThingWithComps`다(Def 분류만 `Projectile`). 비행은 자체 `Tick`에서 `DroneFlightModel.Step`으로 한다. 그래서 CE 투사체로 바꾸지 않고, 착탄·요격·제압 세 지점에서만 CE와 만나게 했다.
+- `FpvDrone.ExternalWarheadImpact`(정적 위임): 타격 탄두가 표적에 닿으면 부른다. 시점은 모듈의 파편 분출을 던지고 드론과 싣고 있던 지상 기체를 없앤 뒤다. 인자는 드론, 맵, 착탄 칸, 맞은 표적(없으면 null), 모듈이다. true를 돌려주면 Main의 직격과 폭발은 건너뛴다.
+- 읽기 전용 속성
+  - `Flight`: 평면 비행 상태
+  - `OverMap`: 맵 위에 있는지
+  - `AltitudeShare`: 그리기 고도 비율. 지상 0, 정지 비행 1이고, 타격 중에는 표적 6칸 안에서 내려간다.
+  - `IsStriking`: 탄두 모듈을 단 채 타격 중인지
+- 페이즈 3의 FPV 파편 훅(`GrenadeExplosionEffectUtility.ExternalFragments` → `CEFragmentBridge`)과 FPV 40 mm 투하(Main 바닐라 투사체)는 고치지 않았다. 둘 다 CE에서 로드에 문제가 없다(xpath 검사, §16.2).
+
+### 18.2 Helodrace-CombatExtended
+
+- `DroneTrajectoryWorkerCE`(`CEDrones.cs`, 기존 `PoweredDroneTrajectoryWorkerCE` 대체)
+  - `IDroneFlightCE` 투사체는 CE `MoveForward` 안에서 `StepFlight`로 한 틱 난다. 비행 모델이 정한 변위가 그 틱의 CE `velocity`다. CE는 중력·항력·모터를 더하지 않고, 그 선분으로 3차원 충돌만 판정한다.
+  - `initialSpeed`를 매 틱 현재 속도에 맞춘다. 그래서 탄두 관통력은 기체 속도로 줄지 않는다(4단계 미사일과 같다).
+  - 예측(`PredictPositions`): 지금의 선회율·속도·상승률을 유지한 호다. 명령이 바뀌지 않으면 비행 모델이 그리는 경로와 같다.
+- Switchblade 600(`CESwitchbladeDrone.cs`)
+  - 평면 비행을 Main `DroneFlightModel`로 옮겼다. 선회율 완화, 고정익 선회원(`HeadingToward`), 접선 진입 선회(`LoiterHeading`, `EntrySign`)를 쓴다.
+  - 단계별 조종값은 이전 CE 컨트롤러 값을 그대로 썼다 **[게임]**.
+    - 선회 한계: 배회 2.15°/틱, 공격 선회 3.25°/틱, 급강하 1.65°/틱
+    - 속도: 순항 0.34, 공격 0.56, 최저 0.16 칸/틱
+    - 가감속: 0.012
+    - 선회율 변화 0.6, 방위 이득 0.25
+  - 높이는 평면 모델에 없어서 기존 상승·강하 제어기를 그대로 쓴다(순항 4.5, 상승 0.12, 강하 0.34).
+  - 같은 점
+    - 단계: 전개 → 상승 → 배회 → 표적 선회 → 급강하
+    - 급강하 진입 조건: 방위 오차 3° 미만, 거리 6칸 이상
+    - 종말 신관
+    - 태블릿 명령(배회점, 표적 지정, 배회 복귀)
+    - 발사 verb(`Verb_LaunchSwitchbladeCE`)
+  - 달라진 점은 둘이다. 선회가 완화되어 부드럽다. 그리고 배회점 진입이 접선으로 들어간다(이전에는 반경 보정 접선이었다).
+  - 착탄은 `CEWarheadResolver.Detonate`다.
+    - 직격(Bullet 180, 150 mm RHA)이 먼저 들어가고, 다음에 CE 폭발(Bomb 120, r2.5)과 파편(대 10, 소 24)이 온다.
+    - 전에는 `ProjectileCE.Impact`가 폭발만 냈고 직격 값은 쓰이지 않았다.
+    - 값은 이전 CE 모듈이 정한 CE 척도 값이다(CE 자체 저작값 없음, D7).
+  - `Projectile_Switchblade600CEHybrid`(쓰는 Def 없음)와 그것만 읽던 `CEExplosionExtension`을 지웠다. `CEExplosionAdapter.cs`에서는 그 클래스만 뺐다.
+- FPV(`CEFpvDrones`)
+  - 착탄 순서
+    1. 모듈 탄두 Def를 착탄 칸에 만든다.
+    2. 드론 방위로 30° 강하하며 1.5칸 진입선으로 날아온 것처럼 놓는다 **[게임]**. 리졸버와 인간형 스코프는 이 진입선(`LastPos → ExactPosition`)에서 방향을 읽는다.
+    3. `CEWarheadResolver.Detonate`를 부른다.
+  - 표적 높이는 CE `CollisionVertical` 중간 높이다.
+  - 발사자: 품목으로 던진 드론은 조종자다. 지상 기체에서 띄운 드론은 Main처럼 소유자가 없다.
+  - 모듈 대응(`Defs/Ammo/Ammo_HelodDronesCE.xml`, D7). FPV 탄두는 RPG-7 탄두이고, CE가 그 값을 저작했다.
+
+| 모듈 | 탄두 | 헤로드 확장 | CE 값(CE 저작, 그대로) |
+|---|---|---|---|
+| HEAT | PG-7V(L)급 | `WarheadDeliveryExtension` 직격 160(Main 값), `ShapedChargeExtension` 500 mm RHA | `Bullet_RPG7Grenade_HEAT`: 직격 Bullet 304 · 500 mm · 둔상 44.956, 폭풍 Bomb 150 · r1.5 |
+| HE | OG-7V급 | `BlastWarheadExtension` TNT 0.28 kg · 몸체 1.2 kg · μ 0.5 g **[게임]** | `Bullet_RPG7Grenade_Frag`: 폭풍 Bomb 58 · r1.5 |
+
+  - 위 표에서 HEAT 직격은 CE 304, 헤로드 160으로 1.5배 넘게 다르다. 그래서 로드 로그의 `CE-authored warhead values ... differ`에 나온다. 제트는 둘 다 500 mm라 차이가 없다.
+  - 파편은 CE 저작 수(HEAT 대 3·소 12, HE 소 80)를 쓰지 않는다. Main FPV 분출이 페이즈 3 다리를 지나 CE 소형 파편으로 나간다(HEAT 10, HE 32). 그 훅을 그대로 두라는 지시에 따랐다.
+    - HE Def에는 빈 `CompProperties_Fragments`를 두었다. 그래서 폭풍 확장에서 파편을 파생하지 않는다(이중 파편 방지).
+    - 로드 로그 차이 목록에는 HE 파편 "CE 0"과 폭풍 반경·피해 차이가 나올 수 있다. 의도된 결과다.
+  - Main HE 모듈의 직격(40)은 CE OG-7V에 직격 값이 없어서 쓰지 않는다(D7).
+- D5 요격
+  - `CompDroneCIWSTarget`(`CompCIWSTarget` 파생)을 Switchblade와 FPV에 단다.
+    - 공중 판정: CE 벽 높이(`CollisionVertical.WallCollisionHeight`, 2)보다 높이 나는 동안만 공중 표적이다. CE 투사체·폭발이 지붕 위와 지상을 가르는 그 높이를 쓴다.
+    - Switchblade: 순항 4.5라 배회 중 표적이다. 급강하 끝에는 표적에서 빠진다.
+    - FPV 높이는 `AltitudeShare` × 4 CE 높이 칸(약 7 m) **[게임]**이다. 정지 비행 중에는 표적이고, 타격 중에는 표적 약 3칸 안에서 빠진다.
+    - 예측: 위 비행 모델 예측을 쓴다(150틱까지).
+    - 명중: CE 낙하물 판정과 같다. CIWS 탄의 사격선이 드론의 실제 3차원 위치에 둔 상자(Switchblade 0.9칸, FPV 0.6칸)를 지나는지 본다.
+    - 피아: FPV는 소유 진영, Switchblade는 발사자 기준이다.
+  - 사격 verb: CE 기존 CIWS verb는 투사체(`VerbCIWSProjectile`, `ProjectileCE`만, `flyOverhead`만)와 낙하물(`VerbCIWSSkyfaller`)뿐이다. FPV는 둘 다에 들어갈 수 없다.
+    - 그래서 CE가 외부 모드용으로 둔 `VerbCIWS_Comp<T>`로 `VerbCIWSDrone`을 만들었다.
+    - 로드 때 CE CIWS verb를 가진 총 Def마다 이 verb를 하나 더한다(`CEDroneCIWSGuns`). 값은 그 총의 낙하물(대공) verb에서, 없으면 투사체 verb에서 복사한다. 투사체·사거리·준비·연사·소리가 같다.
+    - CE 다중 verb 포탑이 표적 탐색 verb를 모두 시도하므로 따로 연결할 것이 없다. 사격 중지 버튼("사격 중지 - 드론")과 표적 관리 창도 CE 것과 같이 나온다.
+    - CE `VerbCIWS_Comp.IsFriendlyTo`가 표적에게 자기 자신과의 피아를 묻는 문제가 있다. 그래서 그 verb에서 이 포탑과의 피아를 묻도록 고쳤다.
+    - Switchblade는 `flyOverhead`가 아니라서 CE 투사체 CIWS에는 잡히지 않는다. 이 드론 verb로만 잡힌다. 4단계 미사일 패치(`CEGuidedMissileSeekers.cs`)는 건드리지 않았다.
+  - 명중 처리(`CompCIWSImpactHandler_Drone`): 한 발에 떨어진다(CE 투사체 처리와 같다).
+    - FPV는 기체·모듈과 함께 잃는다(`LoseAircraft`).
+    - Switchblade는 터지지 않고 사라진다(4단계 미사일과 같다).
+    - 연기·불꽃을 내고, 플레이어 드론이면 "격추" 메시지를 낸다.
+- CE 제압(`CompSuppressable`) 결정
+  - Switchblade: 따로 하지 않는다. `ProjectileCE`라서 CE 규칙대로 높이 3(`SuppressionRadius`) 이하로 급강하할 때 이미 경로 근처 폰을 제압한다.
+  - FPV: 구현했다(`CompFpvSuppressionCE`, 비용이 작다).
+    - 조건: 탄두 모듈을 단 채 타격 중이고, CE 높이 3 이하일 때만이다.
+    - 범위: 탄두 CE 폭풍 반경 + 3 안의 적대 진영 폰
+    - 양: 20틱마다 폭풍 피해 × 0.5 × 거리 제곱 감쇠 **[게임]**. CE `ApplySuppression`의 폭발물 공식과 같은 모양이다.
+    - 정지 비행·관측·투하·무장 없음 드론은 제압하지 않는다.
+- 패치(`Patches/CombatExtended_HelodDrones.xml`): lxml 분리 때 한 줄로 붙은 서식을 풀었다. 그리고 다음을 반영했다.
+  - 궤적 워커 이름
+  - `CEExplosionExtension` 제거
+  - 요격 컴프 2종(Switchblade, FPV)
+  - FPV 제압 컴프
+- 텍스트: Keyed `HD_CE_HoldDroneFire`, `HD_CE_HoldDroneFireDesc`, `HD_CE_DroneShotDown`(영어, 한국어). DefInjected 새 탄두 2종 라벨(한국어).
+- `CEWarheadResolver.cs`는 고치지 않았다. 확장점도 필요 없었다.
+
+### 18.3 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0. DLL은 커밋하지 않았다.
+- xpath 검사(`xpath_check.py`): 767개 연산 중 대상 없음 0. 새 Def와 참조(`HD_FPV_CE_HEAT_Warhead`, `HD_FPV_CE_HE_Warhead`, `HD_FPVDrone_Flying`, `Fragment_Large/Small`)도 모두 있다.
+- 인게임 확인 목록:
+  1. 로드 로그
+     - 오류가 없는지
+     - `[Helodrace CE] Drone CIWS verb added to:`에 CE CIWS·대공 포탑 총(예: `Gun_CIWSBlasterTurret`, `Gun_KPV`)이 나오는지
+     - `CE-authored warhead values ... differ`에 FPV HEAT 직격과 HE 폭풍·파편 줄이 나오는지
+  2. Switchblade
+     - 발사, 전개, 순항 고도까지 상승, 배회점 선회가 이전과 같은지
+     - 태블릿: 배회점 변경, 표적 지정 → 선회 → 급강하 → 명중, 배회 복귀
+     - 명중하면 직격(디버그 표시 직격 기록)과 폭발·파편이 모두 들어가는지
+     - 맵 가장자리 근처에서 배회할 때 맵 밖으로 나가 사라지지 않는지(아래 문제 참고)
+  3. FPV(HEAT, HE)
+     - 지상 기체 발사와 품목 투척 모두에서 표적에 닿으면 CE 폭발이 나는지
+     - 파편: HEAT 약 10발, HE 약 32발. 바닐라 폭발이 같이 나지 않아야 한다(이중 폭발 없음).
+     - HEAT 직격: 헤로드 방탄복 폰에서 `warhead-jet:` 출처와 `jet.layer.*` 소모가 나오는지
+  4. FPV 회귀
+     - 관측(안개 걷기), 40 mm 투하, 복귀·착륙, 원정이 이전과 같은지
+  5. CIWS
+     - CE CIWS 포탑이 적 Switchblade(배회 중)와 적 FPV(정지 비행 중)를 쏘고, 맞히면 떨어지는지
+     - 급강하 끝이나 타격 직전의 낮은 드론은 쏘지 않는지
+     - 아군 드론은 쏘지 않는지
+     - "사격 중지 - 드론" 버튼과 표적 관리 창에 두 드론 Def가 나오는지
+     - 격추된 플레이어 FPV가 기체·모듈과 함께 없어지고 메시지가 나오는지
+  6. 제압: 적 HE FPV가 정착민 위로 내려올 때 CE 제압 표시가 올라가는지. 정지 비행 중에는 오르지 않는지.
+- 남은 문제:
+  - 맵 밖: CE `ProjectileCE.Tick`은 다음 위치가 맵 밖이면 투사체를 없앤다. 이전 CE Switchblade와 같다. Main Switchblade는 넓은 선회 중 맵 밖으로 나갔다 돌아온다. 가장자리 배회를 지원하려면 `KeepNearMap` 여유를 음수로 두거나 경계 회피를 넣어야 한다.
+  - 높이 단위: 4단계와 같다. Switchblade 높이와 FPV 정지 비행 높이(4)는 CE 높이 칸(1.75 m)이다. 진입선 30°도 CE 높이 기준이다.
+  - 격추된 Switchblade·FPV는 탄두가 터지지 않는다(4단계 미사일과 같다). 터지게 하려면 `OnDestroying`에서 리졸버를 부르면 된다.
+  - CE 저작 FPV 파편 수(RPG-7 HE 소 80)와 Main 분출(32)의 차이는 그대로 두었다. Main 분출 훅을 계속 쓰라는 지시 때문이다. CE 값으로 바꾸려면 HE Def의 빈 파편 목록을 CE 값으로 채우고, Main 분출을 건너뛰게 위임 호출 위치를 앞당기면 된다.
+
 ## 19. 7단계 기록 (2026-12-01)
 
 Main A-10·P-47 근접항공지원(`CasSupport.cs`, `HelodCasAttackKind`)을 CE 경로에 붙였다(§5.5, D1·D5·D7). Lobos 공역 무장은 보류 범위라 건드리지 않았다. Main 코드는 바꾸지 않았다. 기존 브리지(`HelodCasCombatBridge`의 발사·착탄 대리자)로 충분했다.
