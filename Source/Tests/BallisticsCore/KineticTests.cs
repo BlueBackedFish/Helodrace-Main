@@ -39,6 +39,16 @@ internal static class KineticTests
         check(KineticBulletModel.LimitVelocity(material, PenetratorClass.Soft, ad * 2, 0.008f, 0.009f) > v50, "More armour raises the limit");
         check(KineticBulletModel.LimitVelocity(material, PenetratorClass.Soft, ad, 0f, 0.009f) == 0f, "Massless round has no limit");
 
+        // RHA-equivalent penetration (Combat Extended's unit) is the exact inverse of the V50 relation.
+        near(0.01, KineticBulletModel.EquivalentThickness(material, PenetratorClass.Soft, v50, 0.008f, 0.009f), 1e-6,
+            "Equivalent thickness at V50 is the layer");
+        near(v50, KineticBulletModel.SpeedForThickness(material, PenetratorClass.Soft, 0.01f, 0.008f, 0.009f), 0.01,
+            "Speed for a thickness is its V50");
+        near(0.04, KineticBulletModel.EquivalentThickness(material, PenetratorClass.Soft, v50 * 2f, 0.008f, 0.009f), 1e-5,
+            "Equivalent thickness grows with speed squared");
+        check(KineticBulletModel.EquivalentThickness(material, PenetratorClass.Soft, 0f, 0.008f, 0.009f) == 0f,
+            "A stopped round penetrates nothing");
+
         near(0.5, KineticBulletModel.PerforationProbability(v50, v50, 0.06f), 1e-4, "Half at V50");
         near(0, KineticBulletModel.PerforationProbability(v50 * 0.8f, v50, 0.06f), 1e-6, "Certain stop below 2.5 sigma");
         near(1, KineticBulletModel.PerforationProbability(v50 * 1.2f, v50, 0.06f), 1e-6, "Certain perforation above 2.5 sigma");

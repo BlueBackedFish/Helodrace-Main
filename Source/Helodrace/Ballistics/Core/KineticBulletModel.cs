@@ -169,6 +169,25 @@ namespace Helodrace.Ballistics
         }
 
         /// <summary>
+        /// Thickness (m) of the material at normal incidence whose ballistic limit equals the given speed: the
+        /// inverse of <see cref="LimitVelocity"/>. With RHA this is the round's RHA-equivalent penetration, the
+        /// unit other armour systems (Combat Extended) use. [physical, within the V50 model]
+        /// </summary>
+        public static float EquivalentThickness(KineticMaterial material, PenetratorClass penetrator, float speed,
+            float massKg, float diameterM)
+        {
+            float k = material.LimitCoefficient(penetrator);
+            if (speed <= 0f || massKg <= 0f || diameterM <= 0f || k <= 0f) return 0f;
+            float ratio = speed / k;
+            return ratio * ratio * massKg / (PresentedArea(diameterM) * material.DensityKgM3);
+        }
+
+        /// <summary>Speed that exactly reaches the ballistic limit of the given thickness at normal incidence.</summary>
+        public static float SpeedForThickness(KineticMaterial material, PenetratorClass penetrator, float thicknessM,
+            float massKg, float diameterM) =>
+            LimitVelocity(material, penetrator, material.DensityKgM3 * thicknessM, massKg, diameterM);
+
+        /// <summary>
         /// Probability that a round at velocity v perforates a layer of limit V50. Matches the sampling in
         /// <see cref="ResolveLayer"/>: z is clamped (not truncated), so beyond +-2.5 sigma the outcome is certain.
         /// </summary>

@@ -16,5 +16,7 @@
       <Private>false</Private>
     </Reference>
     <Compile Remove="obj/**/*.cs" />
+    <!-- The optional Combat Extended module drives the humanoid layer scope from CE's armour loop. -->
+    <InternalsVisibleTo Include="HelodraceCombatExtended" />
   </ItemGroup>
 </Project>

@@ -28,6 +28,8 @@ namespace Helodrace.Ballistics
         internal PenetratorState penetrator;
         internal float impactSpeed;
         internal float headingDegrees;
+        /// <summary>Downward angle of travel. Vanilla bullets fly flat (0); an external flight model supplies it.</summary>
+        internal float descentDegrees;
         internal ImpactContext context;
         internal BodyPartRecord part;
         /// <summary>
@@ -125,6 +127,53 @@ namespace Helodrace.Ballistics
             };
         }
 
+        /// <summary>
+        /// Opens the scope for a round flown by another flight model (the optional Combat Extended module).
+        /// <paramref name="worldVelocity"/> is in m/s, world frame (x east, y up, z north). The caller owns
+        /// <see cref="Current"/> and calls <see cref="Finish"/>. No vanilla projectile exists, so a glancing hit
+        /// is not relaunched as a ricochet: the other system owns deflection.
+        /// </summary>
+        internal static HumanoidBallisticImpact BeginExternal(Thing round, Pawn pawn, DamageDef damageDef,
+            PenetratorClass penetratorClass, float massKg, float diameterM, Vector3 worldVelocity,
+            float damage, float penetration, string source)
+        {
+            if (round == null || pawn?.RaceProps?.Humanlike != true || !RaidSettings.UnifiedBallistics
+                || damageDef == null || massKg <= 0f || diameterM <= 0f) return null;
+            float speed = worldVelocity.Length();
+            if (speed <= 0f) return null;
+            Vector3 travel = worldVelocity / speed;
+            float heading = MathF.Atan2(travel.X, travel.Z) * BallisticGeometry.RadToDeg;
+            if (heading < 0f) heading += 360f;
+            float descent = MathF.Asin(Math.Clamp(-travel.Y, -1f, 1f)) * BallisticGeometry.RadToDeg;
+            var penetrator = PenetratorState.Projectile(PenetrationMechanism.KineticBullet,
+                massKg, travel * speed, 0f, diameterM);
+            int tick = Find.TickManager?.TicksGame ?? 0;
+            var impactEvent = new ImpactEvent(BallisticSeed.ForImpact(round.thingIDNumber, tick, pawn.thingIDNumber),
+                tick, -1, pawn.thingIDNumber, round.def.defName, PenetrationMechanism.KineticBullet,
+                round.DrawPos.ToNative(), penetrator);
+            var context = new ImpactContext();
+            context.Reset(impactEvent, new BallisticFrame(pawn.DrawPos.ToNative(),
+                pawn.TryGetComp<CompBodyOrientation>()?.TorsoYaw ?? pawn.Rotation.AsAngle), pawn);
+            context.Trace.Enter("ExternalRound", TraceStageStatus.Ran);
+            context.Trace.Note(source);
+            context.Trace.Value("speed", speed, EvidenceGrade.Game);
+            context.Trace.Value("descentDeg", descent, EvidenceGrade.Physical);
+            context.Trace.Leave();
+            return new HumanoidBallisticImpact
+            {
+                pawn = pawn,
+                damageDef = damageDef,
+                penetratorClass = penetratorClass,
+                penetrator = penetrator,
+                impactSpeed = speed,
+                headingDegrees = heading,
+                descentDegrees = descent,
+                impactDamage = damage,
+                impactPenetration = penetration,
+                context = context
+            };
+        }
+
         /// <summary>Torso yaw from outside the pawn (crew seat in a vehicle frame); NaN = the pawn's own orientation.</summary>
         internal float yawOverride = float.NaN;
 
@@ -182,7 +231,7 @@ namespace Helodrace.Ballistics
             // Vehicle crew fragments have no map position; their parent vehicle reports the full spray.
             if (pawn.Spawned)
                 BallisticsDebugDisplay.Record(pawn, context.Trace, pawn.DrawPos.ToNative(),
-                    BallisticGeometry.TravelDirection(headingDegrees, 0f),
+                    BallisticGeometry.TravelDirection(headingDegrees, descentDegrees),
                     deflected ? deflectedVelocity : penetrator.Velocity,
                     context.Event.Penetrator.KineticEnergyJ, penetrator.KineticEnergyJ);
             if (deflected && projectile != null) Projectile_Ricochet.TryLaunch(this);
@@ -197,7 +246,7 @@ namespace Helodrace.Ballistics
         internal Vector3 LocalTravel => TravelIn(TorsoYaw);
 
         private Vector3 TravelIn(float yaw) => new BallisticFrame(Vector3.Zero, yaw)
-            .ToLocalDirection(BallisticGeometry.TravelDirection(headingDegrees, 0f));
+            .ToLocalDirection(BallisticGeometry.TravelDirection(headingDegrees, descentDegrees));
 
         /// <summary>
         /// Impact point on the hit part, in the frame of the part: the head turns with the head yaw, everything
