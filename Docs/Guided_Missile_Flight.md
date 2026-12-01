@@ -61,7 +61,7 @@
 | FGM-148 (Javelin) | Dive | 자체 탐색기(발사 후 망각) | 사격 준비 시간 4.5초가 탐색기 고정 시간이다. 제작 불가 |
 
 - M2A4 TOW 발사기는 범용 탄약(`genericAmmo`)을 쓰지 않는다. 장전한 탄의 `projectileWhenLoaded`가 발사할 미사일을 정한다.
-- 제블린 그림은 M47·FGM-77A·M222 것을 임시로 쓴다.
+- 제블린 발사기 그림(`HD_FGM148`, `HD_FGM148_CLU`)은 `.texture/FGM-148.svg`의 장착 자세 숨김 레이어(발사관 `g212`, 외곽선 `rect229`)를 켜고 끈 두 판을 같은 영역에서 내보내 +18° 돌려 만든다(`ArtSource/FGM148Javelin/compose_launcher.py`). 발사관을 떼어도 CLU 위치가 바뀌지 않는다.
 - TOW 2A·2B 그림은 BGM-71A 벡터 원본(`.texture/HD_BGM71A.kra`, `HD_TOWMissile.kra`)을 고쳐 만들었다. 수정본은 `.texture/HD_BGM71F*.kra`, `HDA_TOW2A*.kra`다. TOW 2A 미사일은 프로브 자리를 내려고 본체를 82%로 줄였다. 이 수정본의 화염 페인트 레이어는 원본 크기 그대로라서, Krita에서 열면 화염 위치가 맞지 않는다. 게임 PNG는 화염도 함께 줄여서 만들었다.
 
 ## 5. 유도 방식
