@@ -10,6 +10,25 @@ namespace Helodrace.Tests.StageK;
 // Mixed belts on the four turrets, personal mixed magazines and the experimental reload, through native firing.
 public sealed partial class Checks
 {
+    // Stand-in holder that draws a gun's belt options in a chosen feed style (screenshots only).
+    private sealed class PreviewHolder:IMixedAmmoHolder
+    {
+        private readonly MixedBeltExtension e;private List<ThingDef> seq;
+        public PreviewHolder(string gun,MixedAmmoStyle style,int slots){e=Def<ThingDef>(gun).GetModExtension<MixedBeltExtension>();Style=style;MaxSlots=slots;
+            seq=Enumerable.Range(0,Math.Min(slots,5)).Select(i=>e.Options[i%Math.Min(3,e.Options.Count)].projectile).ToList();}
+        public string EditorTitle=>"Preview: "+Style;public MixedAmmoStyle Style{get;}public int MaxSlots{get;}
+        public IReadOnlyList<MixedRoundOption> Options=>e.Options;public List<ThingDef> CurrentSequence=>seq;
+        public List<ThingDef> DefaultSequence=>e.defaultSequence;public int NextIndex=>0;public void ApplySequence(List<ThingDef> s)=>seq=s;
+    }
+    private IEnumerable<int> MixedScreenshot(IMixedAmmoHolder holder,string name)
+    {
+        var dialog=new Dialog_MixedAmmunition(holder);Find.WindowStack.Add(dialog);
+        for(int i=0;i<20;i++)yield return 1;
+        UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,name+".png"));
+        for(int i=0;i<20;i++)yield return 1;
+        Check(Find.WindowStack.IsOpen<Dialog_MixedAmmunition>(),"Editor opened and drew without closing on error: "+name);
+        dialog.Close();yield return 1;
+    }
     private string[] MixedShots(Thing launcher,int start)=>itemShots.Skip(start).Where(s=>s.launcher==launcher).Select(s=>s.projectile.defName).ToArray();
     private static string[] Repeat(string[] pattern,int offset,int count)=>Enumerable.Range(offset,count).Select(i=>pattern[i%pattern.Length]).ToArray();
     private static List<ThingDef> Defs(params string[] names)=>names.Select(n=>Def<ThingDef>(n)).ToList();
@@ -119,6 +138,26 @@ public sealed partial class Checks
         Check(m4Shots.SequenceEqual(Repeat(mix,0,4)),"M4A1 fires the mixed order; actual="+string.Join(",",m4Shots));
         Check(graph.MagazineRounds==m4Mag.Capacity-4&&m4Mag.Rounds==m4Mag.Capacity-4,"See-through magazine count follows the shots");
         Check(m4Mag.ProjectileAt(0).defName==mix[0],"Next round shown at the feed lips is the next to fire");
+        if(GenCommandLine.TryGetCommandLineArg("hdKMixedAmmoShots",out _))
+        {
+            Find.CameraDriver.JumpToCurrentMapLoc(playMap.Center);
+            foreach(var step in MixedScreenshot(m2Belt,"editor-m2hb"))yield return step;
+            foreach(var step in MixedScreenshot(drum,"editor-m167"))yield return step;
+            foreach(var step in MixedScreenshot(cloth,"editor-m1917"))yield return step;
+            foreach(var step in MixedScreenshot(new PreviewHolder("HD_Gun_CrowsII_M240B",MixedAmmoStyle.RemoteBox,10),"editor-crows"))yield return step;
+            foreach(var step in MixedScreenshot(m4Mag,"editor-m4a1"))yield return step;
+            foreach(var step in MixedScreenshot(new PreviewHolder("HD_Gun_CrowsII_M249Weapon",MixedAmmoStyle.BeltBox,10),"editor-beltbox"))yield return step;
+            foreach(var step in MixedScreenshot(new PreviewHolder("HD_Gun_CrowsII_M249Weapon",MixedAmmoStyle.PistolMagazine,7),"editor-pistol"))yield return step;
+            m2Belt.ApplySequence(Defs(custom));
+            shooter.drafter.Drafted=true;Find.Selector.ClearSelection();Find.Selector.Select(shooter);
+            for(int i=0;i<20;i++)yield return 1;
+            UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"gizmos-m4a1.png"));
+            for(int i=0;i<20;i++)yield return 1;
+            Find.Selector.ClearSelection();Find.Selector.Select(m2);
+            for(int i=0;i<20;i++)yield return 1;
+            UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"gizmos-m2hb.png"));
+            for(int i=0;i<20;i++)yield return 1;
+        }
         settings.personalReload=wasReload;
         h.UnpatchAll("helodrace.tests.mixed-ammo");itemChecks=null;
         Finish();

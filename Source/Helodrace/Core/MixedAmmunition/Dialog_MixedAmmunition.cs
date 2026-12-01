@@ -147,33 +147,40 @@ namespace Helodrace
             }
         }
 
+        /// <summary>Round height of a belt row: about half the panel, the names fitting below it.</summary>
+        private static float BeltSlotHeight(Rect area, float top) => Math.Min(180f, (area.yMax - top) * 0.56f);
+
         /// <summary>Slot pitch for a horizontal belt that also shows two faded repeat rounds.</summary>
-        private float BeltPitch(float width) => Math.Min(54f, width / (sequence.Count + 2.4f));
+        private float BeltPitch(float width, float slotHeight) => Math.Min(slotHeight * 0.48f, width / (sequence.Count + 2.3f));
 
         /// <summary>M2HB / belt box: a can on the left, the link belt rising from it and running to the right.</summary>
         private void DrawLinkedBelt(Rect area, Color can, Color canDark, float canWidth)
         {
-            float canHeight = Math.Min(170f, area.height * 0.55f);
+            float canHeight = Math.Min(170f, area.height * 0.42f);
             Rect box = new Rect(area.x + 8f, area.yMax - canHeight - 8f, canWidth, canHeight);
             Box(box, can, canDark);
             Solid(new Rect(box.x - 3f, box.y, box.width + 6f, 16f), canDark);
             Solid(new Rect(box.x + box.width * 0.5f - 14f, box.y + 20f, 28f, 10f), canDark);
-            float beltLeft = box.xMax + 18f, slotHeight = Math.Min(110f, area.height * 0.42f);
-            float slotTop = area.y + 30f;
-            // Belt leaves the can's mouth and climbs to the feed line.
-            for (float y = box.y - 6f; y > slotTop + slotHeight * 0.55f; y -= 10f)
-                Box(new Rect(box.xMax - 26f, y - 6f, 22f, 7f), LinkSteel, LinkEdge);
+            float slotTop = area.y + 16f, slotHeight = BeltSlotHeight(area, slotTop), beltLeft = box.xMax + 18f;
+            FeedLinks(box, slotTop + slotHeight * 0.67f);
             DrawBeltRow(new Rect(beltLeft, slotTop, area.xMax - beltLeft, slotHeight), LinkSteel, LinkEdge, false);
+        }
+
+        /// <summary>The belt climbing out of the container to the feed line.</summary>
+        private static void FeedLinks(Rect box, float feedY)
+        {
+            for (float y = box.y - 6f; y > feedY; y -= 10f)
+                Box(new Rect(box.xMax - 26f, y - 6f, 22f, 7f), LinkSteel, LinkEdge);
         }
 
         /// <summary>M1917: a wooden box and a woven belt with one pocket per round and a brass starter tab.</summary>
         private void DrawClothBelt(Rect area)
         {
-            float boxHeight = Math.Min(150f, area.height * 0.5f);
+            float boxHeight = Math.Min(150f, area.height * 0.4f);
             Rect box = new Rect(area.x + 8f, area.yMax - boxHeight - 8f, 120f, boxHeight);
             Box(box, Wood, WoodDark);
             for (int i = 1; i < 4; i++) Solid(new Rect(box.x, box.y + box.height * i / 4f, box.width, 2f), WoodDark);
-            float beltLeft = box.xMax + 30f, slotHeight = Math.Min(110f, area.height * 0.42f), slotTop = area.y + 30f;
+            float slotTop = area.y + 16f, slotHeight = BeltSlotHeight(area, slotTop), beltLeft = box.xMax + 30f;
             Solid(new Rect(beltLeft - 22f, slotTop + slotHeight * 0.48f, 18f, slotHeight * 0.36f), Brass);
             DrawBeltRow(new Rect(beltLeft, slotTop, area.xMax - beltLeft, slotHeight), Canvas, CanvasDark, true);
         }
@@ -181,7 +188,7 @@ namespace Helodrace
         /// <summary>A row of belt slots: the belt strip behind the lower half of each round, links or pockets per slot.</summary>
         private void DrawBeltRow(Rect row, Color strip, Color edge, bool cloth)
         {
-            float pitch = BeltPitch(row.width);
+            float pitch = BeltPitch(row.width, row.height);
             int total = sequence.Count + 2;
             float stripTop = row.y + row.height * 0.5f, stripHeight = row.height * 0.34f;
             Rect band = new Rect(row.x, stripTop, pitch * total, stripHeight);
@@ -197,43 +204,55 @@ namespace Helodrace
                 if (cloth) Solid(new Rect(x, band.y, 2f, band.height), edge);
                 else Box(new Rect(x + pitch * 0.12f, band.y + 2f, pitch * 0.76f, band.height - 4f), strip, edge);
             }
+            // Names wider than a slot alternate between two lines.
+            bool stagger = pitch < 84f;
             for (int i = 0; i < total; i++)
             {
                 Rect slot = new Rect(row.x + i * pitch, row.y, pitch, row.height);
-                if (i < sequence.Count) DrawSlot(slot, i, false);
-                else DrawGhost(slot, i, false);
+                if (i >= sequence.Count) { DrawGhost(slot, i, false); continue; }
+                bool low = stagger && i % 2 == 1;
+                float labelTop = row.yMax + 2f + (low ? 32f : 0f);
+                float centerX = slot.x + pitch * 0.5f;
+                Rect number = new Rect(slot.x - 8f, labelTop, pitch + 16f, 16f);
+                Rect code = new Rect(centerX - 60f, labelTop + 14f, 120f, 18f);
+                if (low) Solid(new Rect(centerX, row.yMax + 4f, 1f, 28f), PanelBorder);
+                DrawSlot(slot, i, 0f, false, number, code, UnityEngine.TextAnchor.UpperCenter);
             }
         }
 
-        /// <summary>M167: rounds stand radially in the drum, tips inward, the feed chute leaving at the top right.</summary>
+        /// <summary>M167: rounds stand radially in the drum, tips inward; slot 1 at the feed chute (top right).</summary>
         private void DrawDrum(Rect area)
         {
-            Vector2 center = new Vector2(area.x + area.width * 0.42f, area.y + area.height * 0.5f);
-            float radius = Math.Min(area.width * 0.36f, area.height * 0.46f);
-            Circle(center, radius + 14f, DrumRim, 3f);
-            Circle(center, radius - 40f, DrumRim, 2f);
+            Vector2 center = new Vector2(area.x + area.width * 0.45f, area.y + area.height * 0.5f);
+            float radius = Math.Min(area.width * 0.3f, area.height * 0.36f);
+            Circle(center, radius + 10f, DrumRim, 3f);
+            Circle(center, radius * 0.42f, DrumRim, 2f);
             Solid(new Rect(center.X - 14f, center.Y - 14f, 28f, 28f), DrumGreen);
-            Widgets.DrawLine(new Vector2(center.X + radius * 0.7f, center.Y - radius * 0.7f).ToGame(),
-                new Vector2(area.xMax - 10f, area.y + 14f).ToGame(), LinkEdge.ToGame(), 6f);
+            Widgets.DrawLine(new Vector2(center.X + (radius + 10f) * 0.7071f, center.Y - (radius + 10f) * 0.7071f).ToGame(),
+                new Vector2(area.xMax - 10f, area.y + 14f).ToGame(), LinkEdge.ToGame(), 8f);
             int count = sequence.Count;
-            float slotHeight = Math.Min(64f, radius * 0.62f);
-            float slotWidth = Math.Min(30f, (float)(2 * Math.PI * (radius - slotHeight * 0.5f) / Math.Max(count, 6)));
+            float slotHeight = radius * 0.56f;
+            float distance = radius - slotHeight * 0.5f - 4f;
+            float slotWidth = Math.Min(slotHeight * 0.4f, (float)(2 * Math.PI * distance / Math.Max(count, 4)) * 0.8f);
             for (int i = 0; i < count; i++)
             {
-                // Slot 1 at the feed, the rest following clockwise.
-                float angle = -45f + 360f * i / count;
+                // Clockwise from the feed chute.
+                float angle = 45f + 360f * i / count;
                 double rad = angle * Math.PI / 180.0;
-                float distance = radius - slotHeight * 0.5f;
-                Vector2 c = new Vector2(center.X + (float)Math.Sin(rad) * distance, center.Y - (float)Math.Cos(rad) * distance);
+                float sin = (float)Math.Sin(rad), cos = (float)Math.Cos(rad);
+                Vector2 c = new Vector2(center.X + sin * distance, center.Y - cos * distance);
                 Rect slot = new Rect(c.X - slotWidth * 0.5f, c.Y - slotHeight * 0.5f, slotWidth, slotHeight);
-                DrawSlot(slot, i, false, angle + 180f);
+                Vector2 label = new Vector2(center.X + sin * (radius + 38f), center.Y - cos * (radius + 38f));
+                Rect number = new Rect(label.X - 60f, label.Y - 17f, 120f, 16f);
+                Rect code = new Rect(label.X - 60f, label.Y - 2f, 120f, 18f);
+                DrawSlot(slot, i, angle + 180f, false, number, code, UnityEngine.TextAnchor.UpperCenter);
             }
         }
 
         /// <summary>CROWS: desert ammunition box with the station's readout, belt running out to the cradle.</summary>
         private void DrawRemoteBox(Rect area)
         {
-            float boxHeight = Math.Min(160f, area.height * 0.55f);
+            float boxHeight = Math.Min(160f, area.height * 0.4f);
             Rect box = new Rect(area.x + 8f, area.yMax - boxHeight - 8f, 130f, boxHeight);
             Box(box, Desert, DesertDark);
             Rect screen = new Rect(area.x + 8f, area.y, area.width - 16f, 26f);
@@ -242,9 +261,8 @@ namespace Helodrace
             Widgets.Label(new Rect(screen.x + 8f, screen.y, screen.width - 16f, screen.height).ToGame(),
                 "HD_MixedAmmo_RemoteReadout".Translate(MixedAmmoUtility.Describe(holder.Options, sequence)));
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft; Tint(Color.white);
-            float beltLeft = box.xMax + 18f, slotHeight = Math.Min(104f, area.height * 0.4f), slotTop = area.y + 40f;
-            for (float y = box.y - 6f; y > slotTop + slotHeight * 0.55f; y -= 10f)
-                Box(new Rect(box.xMax - 26f, y - 6f, 22f, 7f), LinkSteel, LinkEdge);
+            float slotTop = area.y + 52f, slotHeight = BeltSlotHeight(area, slotTop), beltLeft = box.xMax + 18f;
+            FeedLinks(box, slotTop + slotHeight * 0.67f);
             DrawBeltRow(new Rect(beltLeft, slotTop, area.xMax - beltLeft, slotHeight), LinkSteel, LinkEdge, false);
         }
 
@@ -252,26 +270,30 @@ namespace Helodrace
         private void DrawMagazine(Rect area, bool doubleStack)
         {
             int rows = sequence.Count + 2;
-            float rowHeight = Math.Min(doubleStack ? 30f : 26f, (area.height - 50f) / rows);
-            float roundLength = Math.Min(140f, rowHeight * 5.2f);
-            float width = roundLength + (doubleStack ? 34f : 18f);
-            Rect body = new Rect(area.x + area.width * 0.5f - width * 0.5f, area.y + 18f, width, rows * rowHeight + 24f);
+            float rowHeight = Math.Min(doubleStack ? 44f : 38f, (area.height - 40f) / rows);
+            float roundLength = Math.Min(area.width - 300f, rowHeight * 5.2f);
+            float stagger = doubleStack ? rowHeight * 0.3f : 0f;
+            // Round images sit tip-forward of their canvas centre: room at the front of the body.
+            float width = roundLength + stagger * 2f + 52f;
+            Rect body = new Rect(area.x + area.width * 0.42f - width * 0.5f, area.y + 14f, width, rows * rowHeight + 24f);
             Box(body, Polymer, PolymerEdge);
             Solid(new Rect(body.x - 4f, body.y - 6f, 18f, 10f), PolymerEdge);
             Solid(new Rect(body.xMax - 14f, body.y - 6f, 18f, 10f), PolymerEdge);
             Solid(new Rect(body.x + 4f, body.yMax - 10f, body.width - 8f, 6f), PolymerEdge);
             for (int i = 0; i < rows; i++)
             {
-                float offset = doubleStack ? (i % 2 == 0 ? -8f : 8f) : 0f;
-                Rect slot = new Rect(body.x + 9f + (doubleStack ? 8f : 0f) + offset, body.y + 8f + i * rowHeight, roundLength, rowHeight);
-                if (i < sequence.Count) DrawSlot(slot, i, true);
-                else DrawGhost(slot, i, true);
+                float offset = doubleStack ? (i % 2 == 0 ? -stagger : stagger) : 0f;
+                Rect slot = new Rect(body.x + 10f + stagger + offset, body.y + 8f + i * rowHeight, roundLength, rowHeight);
+                if (i >= sequence.Count) { DrawGhost(slot, i, true); continue; }
+                Rect number = new Rect(body.x - 40f, slot.y, 30f, slot.height);
+                Rect code = new Rect(body.xMax + 12f, slot.y, 180f, slot.height);
+                DrawSlot(slot, i, 0f, true, number, code, UnityEngine.TextAnchor.MiddleLeft);
             }
         }
 
         // ---------------- Slots ----------------
 
-        private void DrawSlot(Rect slot, int index, bool horizontal, float angle = 0f)
+        private void DrawSlot(Rect slot, int index, float angle, bool horizontal, Rect number, Rect code, UnityEngine.TextAnchor codeAnchor)
         {
             MixedRoundOption option = holder.Options.Option(sequence[index]);
             UnityEngine.Rect game = slot.ToGame();
@@ -282,22 +304,10 @@ namespace Helodrace
             Text.Font = GameFont.Tiny;
             Text.Anchor = horizontal ? UnityEngine.TextAnchor.MiddleRight : UnityEngine.TextAnchor.UpperCenter;
             Tint(next ? Next : Muted);
-            Rect number = horizontal
-                ? new Rect(slot.x - 34f, slot.y, 22f, slot.height)
-                : angle != 0f ? new Rect(slot.x - 6f, slot.y + slot.height * 0.5f - 9f, slot.width + 12f, 18f)
-                : new Rect(slot.x - 6f, slot.yMax + 2f, slot.width + 12f, 18f);
-            if (angle == 0f || sequence.Count <= 12) Widgets.Label(number.ToGame(), (index + 1).ToString());
-            if (!horizontal && angle == 0f)
-            {
-                Tint(Color.white);
-                Widgets.Label(new Rect(slot.x - 10f, slot.yMax + 18f, slot.width + 20f, 32f).ToGame(), option?.Code ?? "?");
-            }
-            else if (horizontal)
-            {
-                Tint(Color.white); Text.Anchor = UnityEngine.TextAnchor.MiddleLeft;
-                Widgets.Label(new Rect(slot.xMax + 30f, slot.y, 140f, slot.height).ToGame(), option?.Code ?? "?");
-            }
-            Text.Anchor = UnityEngine.TextAnchor.UpperLeft; Tint(Color.white);
+            Widgets.Label(number.ToGame(), (index + 1).ToString());
+            Tint(Color.white); Text.Anchor = codeAnchor;
+            Widgets.Label(code.ToGame(), option?.Code ?? "?");
+            Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
             TooltipHandler.TipRegion(game, (index + 1) + ": " + (option?.projectile.LabelCap ?? "?"));
             if (brush != null && Widgets.ButtonInvisible(game))
             {

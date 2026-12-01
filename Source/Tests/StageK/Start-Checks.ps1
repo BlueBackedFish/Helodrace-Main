@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$RuntimeRoot,[switch]$Recreation,[switch]$State,[switch]$Pistols,[switch]$GeneAudit,[switch]$Xenotypes,[switch]$TextureItems,[switch]$Minerals,[switch]$Fibers,[switch]$ArmorMaterials,[switch]$HelmetShields,[switch]$EquipmentMaterials,[switch]$WorktableCatalog,[switch]$Worktables,[switch]$ArmorCraft,[switch]$TextContent,[switch]$SupportWeapons,[switch]$FixedRelocation,[switch]$MixedAmmo)
+param([Parameter(Mandatory)][string]$RuntimeRoot,[switch]$Recreation,[switch]$State,[switch]$Pistols,[switch]$GeneAudit,[switch]$Xenotypes,[switch]$TextureItems,[switch]$Minerals,[switch]$Fibers,[switch]$ArmorMaterials,[switch]$HelmetShields,[switch]$EquipmentMaterials,[switch]$WorktableCatalog,[switch]$Worktables,[switch]$ArmorCraft,[switch]$TextContent,[switch]$SupportWeapons,[switch]$FixedRelocation,[switch]$MixedAmmo,[switch]$Visible)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -13,7 +13,7 @@ dotnet build (Join-Path $PSScriptRoot 'StageK.csproj') ("-p:OutputPath="+(Join-P
 if($LASTEXITCODE -ne 0){throw 'Stage K life checks build failed.'}
 $arguments=@('-hdStageK='+$runtime.Evidence)
 if($Recreation){$arguments+='-hdKRecreation=true'}
-if($MixedAmmo){$arguments+='-hdKMixedAmmo=true'}
+if($MixedAmmo){$arguments+='-hdKMixedAmmo=true';if($Visible){$arguments+='-hdKMixedAmmoShots=true'}}
 if($State){$arguments+='-hdKState=true'}
 if($Pistols){$arguments+='-hdKPistols=true'}
 if($GeneAudit){$arguments+='-hdKGeneAudit=true'}
@@ -30,5 +30,5 @@ if($Fibers){$arguments+='-hdKFibers=true'}
 if($Minerals){$arguments+='-hdKMinerals=true'}
 if($TextureItems){$arguments+='-hdKTextureItems=true'}
 if($Xenotypes){$arguments+='-hdKXenotypes=true'}
-$process=Start-Game17Runtime -Runtime $runtime -Arguments $arguments -ResultFile (Join-Path $runtime.Evidence 'checks.txt') -CompletionPattern '(?m)^COMPLETE\r?$'
+$process=Start-Game17Runtime -Runtime $runtime -Arguments $arguments -Visible:$Visible -ResultFile (Join-Path $runtime.Evidence 'checks.txt') -CompletionPattern '(?m)^COMPLETE\r?$'
 Write-Output ('Observe with Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot "'+$runtime.Root+'" -TimeoutSeconds 45')

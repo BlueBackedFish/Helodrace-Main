@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_MixedAmmo_TitleTurret>{0}: {1} 탄띠</HD_MixedAmmo_TitleTurret>
+  <HD_MixedAmmo_TitleTurret>{0} 탄띠</HD_MixedAmmo_TitleTurret>
   <HD_MixedAmmo_TitleWeapon>{0}: 탄창</HD_MixedAmmo_TitleWeapon>
   <HD_MixedAmmo_Hint_AmmoCan>탄약통에서 나오는 금속 링크 탄띠입니다.</HD_MixedAmmo_Hint_AmmoCan>
   <HD_MixedAmmo_Hint_ClothBelt>나무 탄약 상자에서 나오는 천 탄띠입니다.</HD_MixedAmmo_Hint_ClothBelt>

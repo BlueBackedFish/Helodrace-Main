@@ -66,4 +66,6 @@
 
 `Source/Tests/StageK/Start-Checks.ps1 -MixedAmmo`(실제 1.7 호스트, `MixedAmmoChecks.cs`). 2026-12-02 `.codex-staging/MixedAmmo/run-01`: **44 PASS, COMPLETE**. M2HB 기본·사용자 순서와 버스트 간 위치 유지, M167 HEI-T/HEI/HEI/HEI/API, M1917 예광·철갑 순서, CROWS 3종의 탄 목록·텍스처·연구, M1 Hartwell 8발 후 재장전 작업과 충전, 설정 끄기, M4A1 혼합 순서 발사와 투명 탄창 잔탄. 로그에 새 내용의 오류는 없다.
 
-검증하지 않은 것: 편집 창의 실제 화면(호스트가 `-NoWindow`), 소집 명령 버튼 표시, 저장·불러오기 왕복, 장기 교전에서 AI의 재장전 빈도.
+화면 검증: `-MixedAmmo -Visible`은 창 모드로 편집 창 7종(M2HB, M167, M1917, CROWS, M4A1, 탄띠 상자, 권총 탄창)과 소집 명령(재장전, 탄창 구성, 탄띠 구성)을 `Evidence/*.png`로 찍는다. 2026-12-02 `ui-01`에서 찾은 문제(제목 중복, 작은 탄, CROWS 이름 겹침, 드럼 번호·이름 없음과 1번 칸 위치, 명령 아이콘 크기, 탄창 밖으로 나온 탄두)를 고쳐 `ui-03`에서 **51 PASS, COMPLETE**로 다시 확인했다.
+
+검증하지 않은 것: 마우스로 칸을 직접 누르는 조작, 저장·불러오기 왕복, 장기 교전에서 AI의 재장전 빈도.

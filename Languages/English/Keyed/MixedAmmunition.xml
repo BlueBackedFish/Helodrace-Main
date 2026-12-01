@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_MixedAmmo_TitleTurret>{0}: {1} belt</HD_MixedAmmo_TitleTurret>
+  <HD_MixedAmmo_TitleTurret>{0} belt</HD_MixedAmmo_TitleTurret>
   <HD_MixedAmmo_TitleWeapon>{0}: magazine</HD_MixedAmmo_TitleWeapon>
   <HD_MixedAmmo_Hint_AmmoCan>Metal-link belt fed from an ammunition can.</HD_MixedAmmo_Hint_AmmoCan>
   <HD_MixedAmmo_Hint_ClothBelt>Woven cloth belt fed from a wooden ammunition box.</HD_MixedAmmo_Hint_ClothBelt>

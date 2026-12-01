@@ -175,6 +175,8 @@ namespace Helodrace
                 defaultLabel = label,
                 defaultDesc = description + "\n\n" + Describe(holder.Options, holder.CurrentSequence),
                 icon = holder.Options.Option(next)?.Texture ?? BaseContent.BadTex,
+                // The round fills only part of its square canvas.
+                iconDrawScale = Math.Min(1.6f, 0.95f / Math.Max(0.3f, holder.Options.Option(next)?.texFill ?? 0.6f)),
                 action = () => Find.WindowStack.Add(new Dialog_MixedAmmunition(holder)),
             };
         }
@@ -228,7 +230,7 @@ namespace Helodrace
         public void NotifyShotFired() => position++;
 
         // ---- IMixedAmmoHolder ----
-        public string EditorTitle => "HD_MixedAmmo_TitleTurret".Translate(parent.LabelShortCap, GunDef?.LabelCap ?? string.Empty);
+        public string EditorTitle => "HD_MixedAmmo_TitleTurret".Translate(GunDef?.LabelCap ?? parent.LabelShortCap);
         public MixedAmmoStyle Style => Extension?.style ?? MixedAmmoStyle.AmmoCan;
         public int MaxSlots => Extension?.maxSlots ?? 1;
         public IReadOnlyList<MixedRoundOption> Options => Extension?.Options ?? (IReadOnlyList<MixedRoundOption>)Array.Empty<MixedRoundOption>();
