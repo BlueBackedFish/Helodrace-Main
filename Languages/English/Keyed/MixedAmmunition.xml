@@ -2,13 +2,13 @@
 <LanguageData>
   <HD_MixedAmmo_TitleTurret>{0} belt</HD_MixedAmmo_TitleTurret>
   <HD_MixedAmmo_TitleWeapon>{0}: magazine</HD_MixedAmmo_TitleWeapon>
-  <HD_MixedAmmo_Hint_AmmoCan>Metal-link belt fed from an ammunition can.</HD_MixedAmmo_Hint_AmmoCan>
-  <HD_MixedAmmo_Hint_ClothBelt>Woven cloth belt fed from a wooden ammunition box.</HD_MixedAmmo_Hint_ClothBelt>
-  <HD_MixedAmmo_Hint_FeedChute>Linkless feed chute from the drum to the rotary cannon. Round 1 is the next into the gun feeder.</HD_MixedAmmo_Hint_FeedChute>
-  <HD_MixedAmmo_Hint_RemoteBox>Ammunition box of the remote weapon station. The fire-control display shows the loaded order.</HD_MixedAmmo_Hint_RemoteBox>
+  <HD_MixedAmmo_Hint_AmmoCan>Metal-link belt seen from above, feeding from the open ammunition can on the right. Round 1 is next into the gun.</HD_MixedAmmo_Hint_AmmoCan>
+  <HD_MixedAmmo_Hint_ClothBelt>Woven cloth belt seen from above, feeding from the open ammunition can on the right. Round 1 is next into the gun.</HD_MixedAmmo_Hint_ClothBelt>
+  <HD_MixedAmmo_Hint_CannonBelt>20 mm belt in M14A2 links seen from above, feeding from the open ammunition can on the right. Round 1 is next into the gun.</HD_MixedAmmo_Hint_CannonBelt>
+  <HD_MixedAmmo_Hint_RemoteBox>Belt of the remote weapon station seen from above, feeding from its mounted can. The fire-control display shows the loaded order.</HD_MixedAmmo_Hint_RemoteBox>
   <HD_MixedAmmo_Hint_BoxMagazine>Double-stack box magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_BoxMagazine>
   <HD_MixedAmmo_Hint_PistolMagazine>Single-stack magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_PistolMagazine>
-  <HD_MixedAmmo_Hint_BeltBox>Linked belt carried in a belt box.</HD_MixedAmmo_Hint_BeltBox>
+  <HD_MixedAmmo_Hint_BeltBox>Linked belt seen from above, feeding from the belt box on the right. Round 1 is next into the gun.</HD_MixedAmmo_Hint_BeltBox>
   <HD_MixedAmmo_Instructions>Pick a round on the left, then click slots to load it. After the last slot the order starts again from slot 1.</HD_MixedAmmo_Instructions>
   <HD_MixedAmmo_Rounds>Rounds</HD_MixedAmmo_Rounds>
   <HD_MixedAmmo_Locked>Requires research: {0}</HD_MixedAmmo_Locked>

@@ -82,7 +82,7 @@ public sealed partial class Checks
         // ---- M167: drum, HEI-T/HEI/HEI/HEI/API ----
         var m167=(Building_TurretGun)ItemBuilding("HD_Building_M167VADS",15,-15);m167.GetComp<CompRefuelable>().Refuel(500);
         var drum=m167.GetComp<CompMixedBelt>();
-        Check(drum.Style==MixedAmmoStyle.FeedChute&&drum.Options.All(o=>o.Texture!=null),"M167 drum lists 20 mm rounds with their textures");
+        Check(drum.Style==MixedAmmoStyle.CannonBelt&&drum.Options.All(o=>o.Texture!=null),"M167 linked belt lists 20 mm rounds with their textures");
         var heit=new[]{"HD_Projectile_20mmHEIT","HD_Projectile_20mmHEI","HD_Projectile_20mmHEI","HD_Projectile_20mmHEI","HD_Projectile_20mmAPI"};
         drum.ApplySequence(Defs(heit));
         MixedBurst(m167,Repeat(heit,0,m167.AttackVerb.verbProps.burstShotCount),"M167 HEI-T/HEI/HEI/HEI/API");

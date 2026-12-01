@@ -10,13 +10,13 @@ namespace Helodrace
     /// <summary>How the loading editor draws the belt or magazine; each feed looks like its real container.</summary>
     public enum MixedAmmoStyle
     {
-        /// <summary>Metal-link belt fed from an ammunition can (M2HB).</summary>
+        /// <summary>Metal-link belt fed from an ammunition can (M2HB). All belts are fed from Flat Dark Earth cans.</summary>
         AmmoCan,
-        /// <summary>Woven cloth belt fed from a wooden box (M1917).</summary>
+        /// <summary>Woven cloth belt fed from a can (M1917).</summary>
         ClothBelt,
-        /// <summary>Linkless feed chute from the drum to a rotary cannon (M167 VADS).</summary>
-        FeedChute,
-        /// <summary>Remote weapon station ammunition box with a fire-control readout (CROWS).</summary>
+        /// <summary>20 mm belt in M14A2 links fed from an ammunition can (M167 VADS).</summary>
+        CannonBelt,
+        /// <summary>Remote weapon station can with a fire-control readout (CROWS).</summary>
         RemoteBox,
         /// <summary>Double-stack box magazine (rifles, submachine guns).</summary>
         BoxMagazine,
