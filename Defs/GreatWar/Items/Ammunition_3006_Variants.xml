@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- .30-06 M1917 mixed-belt variants. Base: HD_Bullet_3006M1Ball_Proj / HD_Bullet_3006M2Ball_Proj in Weapons_GreatWar.xml
+       (ball: 18 damage, 27% penetration, Soft). Same relation as 5.56 M855 -> M995 and 12.7 M2 ball -> M8:
+       the AP round trades damage and stopping power for penetration and a hard penetrator.
+       Real values: projectileMassGrams, referenceVelocityMetersPerSecond, referenceBarrelInches, diameterMillimeters.
+       Game values: damageAmountBase, armorPenetrationBase, stoppingPower, speed, velocityHalfDistance. -->
+
+  <!-- M2 AP: 10.8 g, ~880 m/s from a 24 in barrel, hardened steel core. Game values: 16 damage (ball 18), 40% penetration (ball 27%, M80A1 34%, 12.7 M8 42%). -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_3006M2AP_Proj</defName>
+    <label>.30-06 M2 AP bullet</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>16</damageAmountBase>
+      <armorPenetrationBase>0.40</armorPenetrationBase>
+      <stoppingPower>1.3</stoppingPower>
+      <speed>85</speed>
+    </projectile>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>10.8</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>90</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+  </ThingDef>
+
+  <!-- M1 tracer: ~9.9 g, ~830 m/s (the tracer compound burns away the base, so it is lighter and shorter-ranged than ball).
+       Game values: 17 damage (ball 18), ball-level 27% penetration, Soft. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_3006M1Tracer_Proj</defName>
+    <label>.30-06 M1 tracer bullet</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>17</damageAmountBase>
+      <armorPenetrationBase>0.27</armorPenetrationBase>
+      <stoppingPower>1.15</stoppingPower>
+      <speed>80</speed>
+    </projectile>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>9.9</projectileMassGrams><referenceVelocityMetersPerSecond>830</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>85</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+  </ThingDef>
+
+</Defs>
