@@ -660,3 +660,70 @@ Main 코드에는 CE 이름이 들어가지 않는다.
     - 인간형 방어구 판정에는 영향이 작다. 차량 상면 판정을 연결할 때(§6, Lobos 재개) 이 환산을 정해야 한다.
   - BGM-71F TOW 2B(오버플라이)는 CE 탄약 세트에 없다. M220에서는 BGM-71A만 쏜다. 신관 방향은 위와 같이 준비해 두었다.
   - 요격된 미사일은 터지지 않고 사라진다(CE 포탄과 같다). 탄두가 터지게 하려면 `CompCIWSImpactHandler` 파생이 필요하다.
+
+## 19. 7단계 기록 (2026-12-01)
+
+Main A-10·P-47 근접항공지원(`CasSupport.cs`, `HelodCasAttackKind`)을 CE 경로에 붙였다(§5.5, D1·D5·D7). Lobos 공역 무장은 보류 범위라 건드리지 않았다. Main 코드는 바꾸지 않았다. 기존 브리지(`HelodCasCombatBridge`의 발사·착탄 대리자)로 충분했다.
+
+### 19.1 기총 소사 (`CECasSupport.cs`, `CombatExtended_HelodCas.xml`)
+
+- 점검 결과 GAU-8 고폭탄 PGU-13/B가 문제였다. `ProjectileCE_Explosive` + Bomb 127 + 반경 1.15칸 + 소형 파편 3개였다. 그래서 직격이 없어 인간형 스코프(1·2단계, `BulletCE.Impact`)에 들어가지 않았고, 한 발마다 주변 칸 전체에 Bomb 127을 줬다.
+- D7에 따라 CE 자체 30×173mm NATO 값으로 맞췄다. CE는 이 탄을 모두 `BulletCE`로 저작한다.
+  - PGU-13/B HEI → CE AP-HE: `BulletCE`, Bullet 127, 35 mm RHA, `Bomb_Secondary` 69(맞은 대상만). 범위 폭발과 파편 3개는 뺐다.
+  - PGU-14/B API → CE AP-I: 80, 70 mm RHA에 `Flame_Secondary` 50을 더했다.
+  - M2 볼(P-47)은 그대로다(CE 28 mm).
+  - 탄속은 Main 값(260·270)을 유지했다. CE 30×173mm는 181이다. 비행 시간과 소사 연출에만 영향을 준다.
+- 세 탄 모두 `BulletCE`라서 맞으면 인간형 스코프가 열린다. 탄약 세트에 속하지 않아 관통체 등급은 `Soft` 기준탄이다. RHA 등가는 CE 값 그대로 보존된다.
+- 발사: 높이 12(CE 수직 칸)에서 쏜다. 각도는 CE 탄도 워커의 해(`CanReachPos`/`ShotAngle`, 탄의 중력 반영)를 쓰고, 해가 없으면 직선이다. 방위는 `ShotRotation`이다. 기존 코드는 직선 각도만 써서 중력이 있는 탄이 조준점보다 짧게 떨어질 수 있었다.
+- 호출자 없는 공격(스크립트 폭격 경로는 호출자 null): CE `Launch`가 발사자를 읽으므로 탄 자신을 발사자로 넣고 발사 뒤 null로 되돌린다. 기존에는 여기서 예외가 나면 Main 바닐라 대체 경로가 CE 탄을 `Projectile`로 캐스팅하다 깨졌다.
+
+### 19.2 폭탄·로켓·미사일 착탄
+
+- Main은 폭탄·Hydra·AGR-20A·Maverick·GBU를 투사체가 아닌 그리기 기록(`HelodCasFallingBomb`)으로 떨어뜨린다. 착탄 틱에 브리지가 `ImpactMunition`을 부른다. 공격 종류는 그대로 CAS 경로에 두었다. 4단계 유도 미사일 클래스는 쓰지 않았다.
+- 착탄 틱에 종류별 탄두 Def(`HD_CAS_CE_<종류>_Warhead`, `ProjectileCE_HelodWarhead`)를 착탄 칸에 만든다.
+  - 도착선: 탄의 비행 방위로, 종류별 강하각(폭탄·GBU 60°, Maverick 30°, Hydra·AGR-20A 20° **[게임]**)으로 높이 4에서 내려온다. `LastPos → ExactPosition`이 이 선이라서 직격 방향(`CERoundConverter.TravelDirection`)과 폭발 방향이 여기서 나온다.
+  - 착탄점: 유도 표적이 있으면 그 위치(높이는 CE `CollisionVertical.MiddleHeight`), 없으면 칸 중앙 지면이다.
+  - 그다음 `Impact(유도 표적 또는 null)` → `CEWarheadResolver.Detonate`다. AGR-20A·Maverick는 유도 표적을 직격하고, 이어서 CE 폭발과 파편(D1)이 난다. 직격 대상 폭풍 몫(`directTargetBlastShare` 0.25)도 3단계 규칙 그대로다.
+  - 비행하지 않고 그 틱에 터진다. 유도 표적 직격이 CE 충돌 판정에 따라 빗나가지 않게 하려는 것이다.
+- 값(D7): CE에는 항공 폭탄·로켓·미사일 저작값이 없다(Core·DLC·CE Defs, CE ModPatches 확인). 그래서 탄두 Def에 헤로드 탄두 확장을 저작하고 `CEWarheadValues`가 로드 시 폭풍·파편을 파생한다. 공개 수치 범위의 **[게임]** 추정이다.
+
+| 종류 | 탄두 근거 | TNT·케이스·μ | 파생 반경·피해 | 파생 파편(소/중/대), 속도 | 직격 |
+|---|---|---|---|---|---|
+| 폭격(P-47) | AN-M64 500 lb | 118 kg·109 kg·4 g | 11.3칸·1217 | 90/23/7, ×0.88 | 없음 |
+| Hydra 70 | M151 HE 파편 | 1.4·3.1·1 | 2.6·133 | 113/7/0, ×0.64 | 없음 |
+| AGR-20A | M151(APKWS) | 1.4·3.1·1 | 2.6·133 | 113/7/0, ×0.64 | Bullet 95, 75 mm RHA |
+| Maverick | WDU-20/B 성형작약 | 30·27·3 | 7.2·613 | 95/20/5, ×0.89 | Bullet 300, 성형작약 300 mm RHA(제트) |
+| GBU-31 | Mk 84 JDAM | 450·490·5 | 17.7·2376 | 85/25/10, ×0.83 | 없음 |
+| GBU-54 | Mk 82 LJDAM | 91·150·4 | 10.4·1068 | 90/23/7, ×0.72 | 없음 |
+
+  - 직격 수치(AGR-20A 95/75 mm, Maverick 300/300 mm)는 기존 CE 모듈 값을 헤로드 확장으로 옮긴 것이다.
+  - 폭풍 규모가 기존 손 저작값보다 훨씬 크다(GBU-31 7.5칸·360 → 17.7칸·2376). 그대로 둔 근거: CE 자체 포탄은 81mm(약 0.7 kg TNT, 2.5칸·156) → 155mm(약 6.6 kg, 5.5칸·546)에서 반경이 세제곱근, 피해가 제곱근으로 늘어난다. 이 비율로 450 kg을 외삽하면 약 23칸·4700이다. 추정기 값은 그보다 작다. 인게임에서 너무 세면 탄두 확장의 TNT 값이 아니라 추정기의 게임 상수 쪽에서 다룰 일이다.
+  - 파생 explosive comp에 CAS 연출을 덧입힌다(`DressWarheads`): 화재 확률 0.08, 화면 흔들림 = 반경/5(0.35~1.8), 크레이터(반경 9칸 이상 `CraterLarge`, 5칸 이상 `CraterMedium`, 그 밖은 `Filth_BlastMark`). 파생보다 뒤에 실행되도록 `CEWarheadValues.DirectFor(null)`로 파생을 먼저 강제한다. `CEWarheadResolver.cs`는 고치지 않았다.
+- 파편 수: 모두 3단계 상한 120 안이다. 기존 운반체의 100~180개(GBU)는 없어졌다. 상한을 넘는 예외는 없다. Hydra 한 발은 Mott 개수가 커서 상한(120)에 닿는다. 28발 일제 사격이면 수천 개라서 프레임 확인 항목에 넣었다.
+- 정리(하위 호환 없음): 파편 운반체 `HD_CAS_CE_*_Carrier` 6종과 `ThrowFragments`, 손 저작 표 `MunitionStats`, `GenExplosionCE.DoExplosion` 직접 호출을 지웠다. 이제 리졸버와 CE 착탄이 그 일을 한다. 운반체를 참조하던 곳은 없었다(번역 포함).
+- 탄두 Def가 없으면 오류를 한 번 남기고 Main 바닐라 폭발로 떨어진다.
+
+### 19.3 D5 결정 (CAS)
+
+CAS 탄은 CE CIWS 요격 대상으로 두지 않는다.
+- 낙하 중인 폭탄·로켓·미사일은 Main의 그리기 기록이고, 맵에 Thing이 없다. CE 탄두는 터지는 틱에만 존재한다.
+- 요격 대상으로 만들려면 Main 낙하 기록을 Thing(`CompCIWSTarget`)으로 바꿔야 한다. Main CAS 구조를 바꾸는 일이라 이번 범위 밖이다.
+- 기총탄은 포탄이다. CE는 소총·기관포탄을 요격하지 않는다.
+
+### 19.4 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0(4단계 작업 트리 포함). DLL은 커밋하지 않았다.
+- xpath 검사(공유 노트의 `xpath_check.py`): 767개 연산 중 대상 없음 0. 새 탄두 6종과 참조 Def(`Bomb_Secondary`, `Flame_Secondary`, `CraterLarge`, `CraterMedium`, `Filth_BlastMark`)가 모두 있다.
+- 표의 파생값은 `BlastWarheadEstimator.Estimate`를 Main 코어 소스로 직접 돌려 얻었다(칸 5 m).
+- 인게임 확인 목록:
+  1. 로드 로그: 오류가 없는지. `Blast and fragment values derived ...`에 `HD_CAS_CE_*_Warhead` 6종이 위 표 값으로 나오는지.
+  2. A-10 소사: PGU-13/14가 CE 탄으로 날아 조준 띠에 떨어지는지(짧게 떨어지지 않는지). 헤로드 방탄복을 입은 폰에 맞으면 디버그 표시에 `ce-equivalent:HD_Projectile_PGU1*` 레이어 판정이 나오는지. PGU-13이 더는 범위 폭발을 내지 않는지. PGU-14 피격에 화염 2차 피해가 붙는지.
+  3. P-47 소사(M2 볼)와 폭격: 호출자가 없는 폭격 경로에서도 예외 없이 터지는지.
+  4. Hydra 70 일제 사격 28발: 프레임, 파편 수, 크레이터·화재.
+  5. AGR-20A·Maverick: 유도 표적 폰이 직격을 받는지. Maverick 직격에 `warhead-jet:` 출처가 나오는지. 표적이 살아남으면 폭풍을 25%만 받는지, 죽으면 시신이 폭풍을 받지 않는지.
+  6. GBU-31·GBU-54: 반경 17.7·10.4칸 폭발의 체감 밸런스와 프레임, `CraterLarge`, 화면 흔들림.
+  7. 착탄 칸이 지붕 아래일 때: 지금은 지붕과 충돌하지 않고 칸에서 바로 터진다(비행하지 않으므로). 기존 동작과 같다.
+- 남은 문제:
+  - 3단계와 같다: 리졸버 직격은 `TakeDamage` 직접 호출이라 CE 전투 기록(`BattleLogEntry_RangedImpact`)이 남지 않을 수 있다.
+  - PGU 탄 관통체 등급이 `Soft` 기준탄이다. 실제 PGU-14는 열화우라늄 관통자다. 탄약 세트에 넣거나 `BulletBallisticsExtension`을 붙이면 등급을 줄 수 있다(후속).
+  - 폭풍 규모(GBU-31 17.7칸·2376)는 인게임 밸런스 확인이 필요하다(위 근거 참고).
