@@ -88,6 +88,13 @@ namespace Helodrace.ModernWar
 
     internal static class GrenadeExplosionEffectUtility
     {
+        /// <summary>
+        /// Another explosion system that owns fragments (the optional Combat Extended module, plan D1: its explicit
+        /// fragments only). Returns true when it threw this burst's fragments; Helodrace's own fragments (targeted
+        /// projectiles or the virtual field) are then skipped.
+        /// </summary>
+        internal static System.Func<IntVec3, Map, FragmentationGrenadeExtension, Thing, Thing, bool> ExternalFragments;
+
         private const string RapidSmokeDefName = "HD_DirectionalVanillaSmoke";
         private const string FlashbangLightDefName = "HD_FlashbangLightEffect";
 
@@ -175,6 +182,12 @@ namespace Helodrace.ModernWar
             Thing instigator,
             Thing shotCaster)
         {
+            if (extension != null && ExternalFragments != null
+                && ExternalFragments(center, map, extension, instigator, shotCaster))
+            {
+                return;
+            }
+
             ThingDef fragmentDef = extension?.fragmentProjectile;
             if (extension != null && extension.virtualFragmentCount > 0)
             {

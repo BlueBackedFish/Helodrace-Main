@@ -43,6 +43,7 @@ internal static class Program
         AmmoTests.Run(Check, Near);
         AdvancedTests.Run(Check, Near);
         CombatExtendedBridgeTests.Run(Check, Near);
+        CombatExtendedWarheadTests.Run(Check, Near);
         OrientationTests.Run(args.Length > 0 ? args[0] : null, Check, Near);
         Console.WriteLine("BallisticsCore: " + checks + " checks passed");
         return 0;

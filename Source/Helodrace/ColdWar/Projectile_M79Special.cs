@@ -67,30 +67,35 @@ namespace Helodrace
     {
         protected override void Impact(Thing hitThing, bool blockedByShield = false)
         {
-            Map impactMap = Map;
-            IntVec3 impactCell = Position;
-            M651CSProjectileExtension extension = def.GetModExtension<M651CSProjectileExtension>();
-            if (impactMap != null && extension?.gasDef != null)
+            ReleaseGas(def, Map, Position);
+            base.Impact(hitThing, blockedByShield);
+        }
+
+        /// <summary>Starts the CS emitter of <paramref name="projectileDef"/> at the impact cell (also used by other flight models).</summary>
+        public static void ReleaseGas(ThingDef projectileDef, Map map, IntVec3 cell)
+        {
+            M651CSProjectileExtension extension = projectileDef?.GetModExtension<M651CSProjectileExtension>();
+            if (map == null || extension?.gasDef == null || !cell.InBounds(map))
             {
-                ModernWar.CSGasEmitter emitter = ThingMaker.MakeThing(
-                    DefDatabase<ThingDef>.GetNamed("HD_M651CSGasEmitter")) as ModernWar.CSGasEmitter;
-                emitter?.Initialize(
-                    extension.gasDef,
-                    extension.gasReleaseDelayTicks,
-                    extension.gasEmissionRadius,
-                    extension.gasDensity,
-                    extension.gasEdgeDensityFactor,
-                    extension.gasEmissionDurationTicksMin,
-                    extension.gasEmissionDurationTicksMax,
-                    extension.gasEmissionIntervalTicks,
-                    extension.gasPulseDensityFactor);
-                if (emitter != null)
-                {
-                    GenSpawn.Spawn(emitter, impactCell, impactMap);
-                }
+                return;
             }
 
-            base.Impact(hitThing, blockedByShield);
+            ModernWar.CSGasEmitter emitter = ThingMaker.MakeThing(
+                DefDatabase<ThingDef>.GetNamed("HD_M651CSGasEmitter")) as ModernWar.CSGasEmitter;
+            emitter?.Initialize(
+                extension.gasDef,
+                extension.gasReleaseDelayTicks,
+                extension.gasEmissionRadius,
+                extension.gasDensity,
+                extension.gasEdgeDensityFactor,
+                extension.gasEmissionDurationTicksMin,
+                extension.gasEmissionDurationTicksMax,
+                extension.gasEmissionIntervalTicks,
+                extension.gasPulseDensityFactor);
+            if (emitter != null)
+            {
+                GenSpawn.Spawn(emitter, cell, map);
+            }
         }
     }
 }

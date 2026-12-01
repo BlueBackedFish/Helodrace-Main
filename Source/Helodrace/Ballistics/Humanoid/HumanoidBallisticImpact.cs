@@ -49,6 +49,20 @@ namespace Helodrace.Ballistics
         /// flight model tracked the round's altitude; NaN samples it like a vanilla hit.
         /// </summary>
         internal float knownHeadHeight = float.NaN;
+        /// <summary>
+        /// Shaped-charge jet instead of a kinetic round (an external warhead strike). Layups spend the jet's
+        /// RHA-equivalent potential (<see cref="ShapedChargeModel"/>) instead of slowing <see cref="penetrator"/>,
+        /// which then only carries the travel direction.
+        /// </summary>
+        internal ShapedChargeWarhead jet;
+        /// <summary>Remaining potential of <see cref="jet"/>, m RHA; sampled once (with scatter) when the strike opens.</summary>
+        internal float jetPotentialRhaM;
+
+        /// <summary>
+        /// Plate wear of a jet: absorbed energy per metre of RHA-equivalent it spends in the layup. [game] A plate a
+        /// jet passes through is wrecked where it was hit (10 mm spent wears like 10 kJ of rifle fire).
+        /// </summary>
+        internal const float JetWearJoulesPerRhaM = 1e6f;
 
         /// <summary>True when the round was stopped, or glanced off and left the body.</summary>
         public bool Stopped => penetrator.IsSpent || deflected;
@@ -329,6 +343,11 @@ namespace Helodrace.Ballistics
             context.Trace.Enter(ImpactStageIds.LayerInteraction, TraceStageStatus.Ran);
             context.Trace.Note(label);
             context.Trace.Value(label + ".effectiveness", effectiveness, EvidenceGrade.Game);
+            if (jet != null)
+            {
+                return ResolveJet(layup, obliquity, effectiveness, label, ref damageAmount, ref currentDamageDef,
+                    out stopped, out stoppingLayer);
+            }
             float speedIn = penetrator.Speed;
 
             // Strike face of a curved shell or a metal face: the round may glance off before penetrating.
@@ -395,6 +414,63 @@ namespace Helodrace.Ballistics
             context.Trace.Value(label + ".absorbedJ", result.AbsorbedJ, EvidenceGrade.Physical);
             context.Trace.Leave();
             return result.AbsorbedJ;
+        }
+
+        /// <summary>
+        /// The jet through one layup (design doc 4.2): each layer spends its line-of-sight RHA equivalent against jets
+        /// from the remaining potential. Jets do not glance off; a worn plate is thinner by its effectiveness. The
+        /// scatter was drawn once when the strike opened, so each layup is resolved without it. Called inside
+        /// <see cref="ResolveLayup"/>, which has opened the trace stage.
+        /// </summary>
+        private float ResolveJet(ArmorLayupDef layup, float obliquity, float effectiveness, string label,
+            ref float damageAmount, ref DamageDef currentDamageDef, out bool stopped, out int stoppingLayer)
+        {
+            IReadOnlyList<VehicleArmorLayer> layers = layup.JetLayers;
+            if (effectiveness < 1f)
+            {
+                var worn = new VehicleArmorLayer[layers.Count];
+                for (int i = 0; i < worn.Length; i++)
+                    worn[i] = new VehicleArmorLayer(layers[i].Material, layers[i].ThicknessM * Math.Max(0f, effectiveness));
+                layers = worn;
+            }
+            var unscattered = new ShapedChargeWarhead
+            {
+                PenetrationRhaM = jet.PenetrationRhaM, PrecursorPenetrationRhaM = jet.PrecursorPenetrationRhaM,
+                TandemDelayS = jet.TandemDelayS, JetDensityKgM3 = jet.JetDensityKgM3, TipVelocityMs = jet.TipVelocityMs,
+                TailVelocityMs = jet.TailVelocityMs, Scatter = 0f
+            };
+            var result = new JetResult();
+            ShapedChargeModel.Resolve(unscattered, jetPotentialRhaM, layers, obliquity, context.Event.Seed, result,
+                context.Trace, label + ".jet");
+            float spentRhaM = result.PotentialInRhaM - result.PotentialOutRhaM;
+            stoppingLayer = result.StoppingLayer;
+            if (result.Perforated)
+            {
+                stopped = false;
+                float factor = ShapedChargeModel.DamageFactor(result);
+                damageAmount *= factor;
+                jetPotentialRhaM = result.PotentialOutRhaM;
+                context.Trace.Value(label + ".woundFactor", factor, EvidenceGrade.Game);
+            }
+            else
+            {
+                // Rare for personal armour: the jet is spent inside this layup and the wearer takes its trauma.
+                stopped = true;
+                spentRhaM = result.PotentialInRhaM;
+                jetPotentialRhaM = 0f;
+                penetrator.Velocity = Vector3.Zero;
+                float blunt = GenMath.RoundRandom(damageAmount * layup.TraumaTransferOf(result.StoppingLayer));
+                context.Trace.Value(label + ".trauma", blunt, EvidenceGrade.Game);
+                damageAmount = blunt;
+                if (blunt > 0f && currentDamageDef.armorCategory == DamageArmorCategoryDefOf.Sharp)
+                {
+                    currentDamageDef = DamageDefOf.Blunt;
+                }
+            }
+            float absorbed = spentRhaM * JetWearJoulesPerRhaM;
+            context.Trace.Value(label + ".absorbedJ", absorbed, EvidenceGrade.Game);
+            context.Trace.Leave();
+            return absorbed;
         }
 
         /// <summary>

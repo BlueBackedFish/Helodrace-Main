@@ -126,6 +126,14 @@ namespace Helodrace.Ballistics
             .Select(layer => new KineticLayer(layer.material.Model, layer.thicknessMillimeters * 0.001f))
             .ToArray());
 
+        private VehicleArmorLayer[] jetLayers;
+
+        /// <summary>The same layers as a shaped-charge jet meets them (density and jet efficiency of each material).</summary>
+        public IReadOnlyList<VehicleArmorLayer> JetLayers => jetLayers ?? (jetLayers = (layers ?? new List<ArmorLayupLayer>())
+            .Where(layer => layer?.material != null)
+            .Select(layer => new VehicleArmorLayer(layer.material.VehicleModel, layer.thicknessMillimeters * 0.001f))
+            .ToArray());
+
         /// <summary>Areal density at normal incidence, kg/m^2.</summary>
         public float ArealDensity => KineticLayers.Sum(layer => layer.Material.DensityKgM3 * layer.ThicknessM);
 
