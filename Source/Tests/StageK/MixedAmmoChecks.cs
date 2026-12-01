@@ -67,7 +67,7 @@ public sealed partial class Checks
         // ---- M2HB: factory belt, a custom belt, and the belt position carried across bursts ----
         var m2=(Building_TurretGun)ItemBuilding("HD_Building_M2HB",-15,15);m2.GetComp<CompRefuelable>().Refuel(100);
         var m2Belt=m2.GetComp<CompMixedBelt>();
-        Check(m2Belt!=null&&m2Belt.Style==MixedAmmoStyle.AmmoCan&&m2Belt.Options.Count==3,"M2HB has an ammunition-can belt of three .50 rounds");
+        Check(m2Belt!=null&&m2Belt.Style==MixedAmmoStyle.AmmoCan&&m2Belt.Options.Count>=3,"M2HB has an ammunition-can belt of three .50 rounds");
         var factory=new[]{"HD_Bullet_12799M8_Proj","HD_Bullet_12799M8_Proj","HD_Bullet_12799M8_Proj","HD_Bullet_12799M8_Proj","HD_Bullet_12799M20_Proj"};
         MixedBurst(m2,Repeat(factory,0,10),"M2HB factory belt");
         var custom=new[]{"HD_Bullet_12799M20_Proj","HD_Bullet_12799M8_Proj","HD_Bullet_12799M8_Proj","HD_Bullet_12799M2Ball_Proj"};

@@ -201,7 +201,8 @@ namespace Helodrace
 
         public void CancelReload() { reloadLeft = -1; reloadInterruptible = false; }
 
-        public override void CompTick()
+        /// <summary>Called every tick by the holder's equipment tracker (weapons themselves are not ticked).</summary>
+        public void TickReload()
         {
             if (reloadLeft < 0) return;
             Pawn pawn = Holder;

@@ -214,4 +214,13 @@ namespace Helodrace
                 foreach (Gizmo gizmo in magazine.EquippedGizmos(__instance)) yield return gizmo;
         }
     }
+
+    /// <summary>Equipped weapons are not ticked by the game, so the reload clock runs from the holder's equipment tracker.</summary>
+    [HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.EquipmentTrackerTick))]
+    public static class Patch_EquipmentTracker_PersonalReloadTick
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn_EquipmentTracker __instance)
+            => __instance.Primary?.TryGetComp<CompPersonalMagazine>()?.TickReload();
+    }
 }
