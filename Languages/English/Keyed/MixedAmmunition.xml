@@ -4,7 +4,7 @@
   <HD_MixedAmmo_TitleWeapon>{0}: magazine</HD_MixedAmmo_TitleWeapon>
   <HD_MixedAmmo_Hint_AmmoCan>Metal-link belt fed from an ammunition can.</HD_MixedAmmo_Hint_AmmoCan>
   <HD_MixedAmmo_Hint_ClothBelt>Woven cloth belt fed from a wooden ammunition box.</HD_MixedAmmo_Hint_ClothBelt>
-  <HD_MixedAmmo_Hint_Drum>Linkless drum feeding the rotary cannon. Round 1 sits at the feed chute.</HD_MixedAmmo_Hint_Drum>
+  <HD_MixedAmmo_Hint_FeedChute>Linkless feed chute from the drum to the rotary cannon. Round 1 is the next into the gun feeder.</HD_MixedAmmo_Hint_FeedChute>
   <HD_MixedAmmo_Hint_RemoteBox>Ammunition box of the remote weapon station. The fire-control display shows the loaded order.</HD_MixedAmmo_Hint_RemoteBox>
   <HD_MixedAmmo_Hint_BoxMagazine>Double-stack box magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_BoxMagazine>
   <HD_MixedAmmo_Hint_PistolMagazine>Single-stack magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_PistolMagazine>

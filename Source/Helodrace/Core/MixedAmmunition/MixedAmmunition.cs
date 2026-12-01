@@ -14,8 +14,8 @@ namespace Helodrace
         AmmoCan,
         /// <summary>Woven cloth belt fed from a wooden box (M1917).</summary>
         ClothBelt,
-        /// <summary>Round drum feeding a rotary cannon (M167 VADS).</summary>
-        Drum,
+        /// <summary>Linkless feed chute from the drum to a rotary cannon (M167 VADS).</summary>
+        FeedChute,
         /// <summary>Remote weapon station ammunition box with a fire-control readout (CROWS).</summary>
         RemoteBox,
         /// <summary>Double-stack box magazine (rifles, submachine guns).</summary>

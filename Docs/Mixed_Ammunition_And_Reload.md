@@ -10,7 +10,7 @@
 |---|---|---|---|
 | M2HB | `HD_Gun_M2HB_TurretGun` | `AmmoCan` 탄약통 + 금속 링크 탄띠 | M2 Ball, M8 API, M20 API-T |
 | M1917 | `HD_Gun_M1917HMG_TurretGun` | `ClothBelt` 나무 상자 + 천 탄띠 | M1 Ball, M2 Ball, M2 AP, M1 Tracer |
-| M167 VADS | `HD_Gun_M167VADS_TurretGun` | `Drum` 무링크 드럼(방사형) | M56 HEI, M242 HEI-T, M53 API |
+| M167 VADS | `HD_Gun_M167VADS_TurretGun` | `FeedChute` 무링크 급탄 슈트 | M56 HEI, M242 HEI-T, M53 API |
 | CROWS II (M2HB) | `HD_Gun_CrowsII` | `RemoteBox` 탄약 상자 + 사격 통제 화면 | .50 3종 |
 | CROWS II (M240B) | `HD_Gun_CrowsII_M240B` | `RemoteBox` | 7.62x51 탄약 부품 7종 |
 | CROWS II (M249) | `HD_Gun_CrowsII_M249Weapon` | `RemoteBox` | 5.56x45 탄약 부품 6종 |
@@ -26,15 +26,19 @@
 
 `Dialog_MixedAmmunition`. 왼쪽에 탄종 목록(텍스처, 표기, 이름, 피해·관통, 연구 잠금), 오른쪽에 급탄 모양별 그림과 칸. 탄을 고르고 칸을 누르면 들어간다. 마지막 칸 뒤에 흐리게 그린 탄 2발이 반복을 보여 준다. 다음에 나갈 칸 번호는 초록색이다. 칸 수 ±, 모두 채우기, 기본 순서, 취소, 장전.
 
+왼쪽이 총 쪽이다. 1번 칸이 다음에 들어갈 탄이고, 순서는 오른쪽의 탄통·상자 쪽으로 이어진다. 탄띠 끝은 탄을 눕혀 쌓은 모양으로 열린 탄통에 들어간다(패턴이 계속 이어진다). 링크와 천 주머니는 탄피 앞에, 링크 연결판은 탄 사이 뒤에 그린다.
+
 | 모양 | 그림 |
 |---|---|
-| `AmmoCan` | 올리브색 탄약통에서 링크가 올라와 오른쪽으로 탄띠가 이어진다 |
-| `ClothBelt` | 나무 상자, 황동 시작 탭, 박음선이 있는 천 탄띠에 탄이 꽂힌다 |
-| `Drum` | 원형 드럼에 탄이 방사형으로 서 있고 급탄 슈트가 오른쪽 위로 나간다 |
-| `RemoteBox` | 사막색 상자, 위쪽 녹색 사격 통제 화면에 순서가 표시된다 |
+| `AmmoCan` | M2A1형 올리브색 탄약통(뚜껑 열림), M9 링크(이중 고리·단일 고리 띠, 뒤쪽 연결판) |
+| `ClothBelt` | 나무 탄약 상자, 황동 시작 탭, 주머니·박음선·황동 간격판이 있는 천 탄띠 |
+| `FeedChute` | 왼쪽 급탄기(스프로킷), 레일과 관절 리벳이 있는 슈트 칸, 오른쪽 탄약 드럼 |
+| `RemoteBox` | 녹색 사격 통제 화면, 거치대 위 사막색 탄약통, M13/M27 링크 |
 | `BoxMagazine` | 복열 탄창, 탄이 엇갈려 누워 있고 1번이 급탄구 |
 | `PistolMagazine` | 단열 탄창 |
-| `BeltBox` | 탄띠 상자 + 링크 탄띠(분대지원화기) |
+| `BeltBox` | 200발 경기관총 탄띠 상자 + 링크 |
+
+탄띠·탄통·슈트 그림은 `ArtSource/MixedAmmoUI/make_ui.py`가 만든다(`Textures/UI/MixedAmmo/`). 탄 생성기와 같은 3단 셀 채색, 그라데이션 없음, 탄통·링크는 검은 외곽선. 탄 칸 텍스처 128x256은 탄 하나의 칸에 그대로 늘려 그리고, 슈트는 128x320으로 탄 위아래에 레일 자리를 둔다.
 
 배치 계산은 `Waylith.Math.Rect`/`System.Numerics.Vector2`이고, `Widgets`·`GUI`·`Text`·`UI.RotateAroundPivot`·`ContentFinder<Texture2D>`·`Command.icon` 호출에서만 게임 타입으로 바꾼다(기존 UI 경계와 같다).
 
@@ -72,6 +76,6 @@
 
 `Source/Tests/StageK/Start-Checks.ps1 -MixedAmmo`(실제 1.7 호스트, `MixedAmmoChecks.cs`). 2026-12-02 `.codex-staging/MixedAmmo/run-01`: **44 PASS, COMPLETE**. M2HB 기본·사용자 순서와 버스트 간 위치 유지, M167 HEI-T/HEI/HEI/HEI/API, M1917 예광·철갑 순서, CROWS 3종의 탄 목록·텍스처·연구, M1 Hartwell 8발 후 재장전 작업과 충전, 설정 끄기, M4A1 혼합 순서 발사와 투명 탄창 잔탄. 로그에 새 내용의 오류는 없다.
 
-화면 검증: `-MixedAmmo -Visible`은 창 모드로 편집 창 7종(M2HB, M167, M1917, CROWS, M4A1, 탄띠 상자, 권총 탄창)과 소집 명령(재장전, 탄창 구성, 탄띠 구성)을 `Evidence/*.png`로 찍는다. 2026-12-02 `ui-01`에서 찾은 문제(제목 중복, 작은 탄, CROWS 이름 겹침, 드럼 번호·이름 없음과 1번 칸 위치, 명령 아이콘 크기, 탄창 밖으로 나온 탄두)를 고쳐 `ui-03`에서 **51 PASS, COMPLETE**로 다시 확인했다.
+화면 검증: `-MixedAmmo -Visible`은 창 모드로 편집 창 7종(M2HB, M167, M1917, CROWS, M4A1, 탄띠 상자, 권총 탄창)과 소집 명령(재장전, 탄창 구성, 탄띠 구성)을 `Evidence/*.png`로 찍는다. 2026-12-02 `ui-01`에서 찾은 문제(제목 중복, 작은 탄, CROWS 이름 겹침, 드럼 번호·이름 없음과 1번 칸 위치, 명령 아이콘 크기, 탄창 밖으로 나온 탄두)를 고쳐 `ui-03`에서 **51 PASS, COMPLETE**로 다시 확인했다. 이어 탄띠·탄통 그림과 M167 급탄 슈트로 바꾼 화면을 `ui-05`(51 PASS)에서 확인했다.
 
 검증하지 않은 것: 마우스로 칸을 직접 누르는 조작, 저장·불러오기 왕복, 장기 교전에서 AI의 재장전 빈도.

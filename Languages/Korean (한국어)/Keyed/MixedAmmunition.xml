@@ -4,7 +4,7 @@
   <HD_MixedAmmo_TitleWeapon>{0}: 탄창</HD_MixedAmmo_TitleWeapon>
   <HD_MixedAmmo_Hint_AmmoCan>탄약통에서 나오는 금속 링크 탄띠입니다.</HD_MixedAmmo_Hint_AmmoCan>
   <HD_MixedAmmo_Hint_ClothBelt>나무 탄약 상자에서 나오는 천 탄띠입니다.</HD_MixedAmmo_Hint_ClothBelt>
-  <HD_MixedAmmo_Hint_Drum>회전포에 탄을 공급하는 무링크 드럼입니다. 1번 탄이 급탄 슈트 쪽에 있습니다.</HD_MixedAmmo_Hint_Drum>
+  <HD_MixedAmmo_Hint_FeedChute>드럼에서 회전포로 이어지는 무링크 급탄 슈트입니다. 1번 탄이 다음에 급탄기로 들어갑니다.</HD_MixedAmmo_Hint_FeedChute>
   <HD_MixedAmmo_Hint_RemoteBox>원격 무장 스테이션의 탄약 상자입니다. 사격 통제 화면에 장전 순서가 표시됩니다.</HD_MixedAmmo_Hint_RemoteBox>
   <HD_MixedAmmo_Hint_BoxMagazine>복열 상자형 탄창입니다. 1번 탄이 급탄구에 있습니다.</HD_MixedAmmo_Hint_BoxMagazine>
   <HD_MixedAmmo_Hint_PistolMagazine>단열 탄창입니다. 1번 탄이 급탄구에 있습니다.</HD_MixedAmmo_Hint_PistolMagazine>
