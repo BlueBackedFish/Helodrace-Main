@@ -29,13 +29,16 @@ public sealed partial class Checks
         var trait=pawn.story.traits.GetTrait(Def<TraitDef>("HD_FrontierSixgunTraining"));
         Check(trait!=null,"Dedicated backstory grants its nonrandom sixgun-training trait");
         float aim=StatDefOf.AimingDelayFactor.Worker.GetValue(StatRequest.For(pawn));
-        float cooldown=StatDefOf.RangedCooldownFactor.Worker.GetValue(StatRequest.For(pawn));
+        var saaMagazine=pawn.equipment.Primary.GetComp<CompPersonalMagazine>();
+        float revolverReload=saaMagazine.HolderReloadSeconds;
         pawn.story.traits.RemoveTrait(trait);
         float ordinaryAim=StatDefOf.AimingDelayFactor.Worker.GetValue(StatRequest.For(pawn));
+        float ordinaryReload=saaMagazine.HolderReloadSeconds;
         float ordinaryCooldown=StatDefOf.RangedCooldownFactor.Worker.GetValue(StatRequest.For(pawn));
         pawn.story.traits.GainTrait(trait);
         Check(Math.Abs(aim/ordinaryAim-.8f)<.001,"Native pawn warmup time is 80 percent of the value without gunslinger");
-        Check(Math.Abs(cooldown/ordinaryCooldown-.85f)<.001,"Native pawn ranged cooldown time is 85 percent of the value without gunslinger");
+        Check(Math.Abs(revolverReload/ordinaryReload-.3f)<.001,"Gunslinger reloads a revolver in 30 percent of the time");
+        Check(Math.Abs(StatDefOf.RangedCooldownFactor.Worker.GetValue(StatRequest.For(pawn))-ordinaryCooldown)<.001,"Gunslinger no longer changes the ranged cooldown");
         var verb=pawn.equipment.Primary.GetComp<CompEquippable>().PrimaryVerb;
         float actual=verb.verbProps.AdjustedCooldown(verb,pawn);
         float expectedCooldown=pawn.equipment.Primary.GetStatValue(StatDefOf.RangedWeapon_Cooldown)*pawn.GetStatValue(StatDefOf.RangedCooldownFactor);

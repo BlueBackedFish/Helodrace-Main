@@ -20,6 +20,8 @@ namespace Helodrace
         public float reloadSeconds = 3f;
         /// <summary>Rounds go in one by one (tube, loading gate, cylinder); <see cref="reloadSeconds"/> is the time from empty.</summary>
         public bool loadOneAtATime;
+        /// <summary>A revolver: its reload time follows <see cref="RevolverReloadTraitExtension"/> of the shooter's traits.</summary>
+        public bool revolver;
 
         // Handling while reloading is tracked (see PersonalReloadBalance). The stock stats fold part of the
         // reload into the cooldown, so with a real reload the cooldown shrinks to the time the action itself needs.
@@ -36,6 +38,18 @@ namespace Helodrace
             if (capacity < 1) yield return "personal magazine capacity must be positive";
             if (reloadSeconds <= 0f) yield return "personal magazine reloadSeconds must be positive";
             if (warmupFactor <= 0f) yield return "personal magazine warmupFactor must be positive";
+        }
+    }
+
+    /// <summary>On a trait: the holder reloads revolvers in this fraction of the time (personal reloading on).</summary>
+    public sealed class RevolverReloadTraitExtension : DefModExtension
+    {
+        public float reloadTimeFactor = 1f;
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (reloadTimeFactor <= 0f) yield return "reloadTimeFactor must be positive";
         }
     }
 
@@ -105,6 +119,24 @@ namespace Helodrace
 
         public float TrackedWarmupFactor => UsesReload ? Extension?.warmupFactor ?? 1f : 1f;
 
+        /// <summary>Reload time from empty for the current holder, with their revolver-reloading traits applied.</summary>
+        public float HolderReloadSeconds
+        {
+            get
+            {
+                float seconds = ReloadSeconds;
+                if (Extension?.revolver != true) return seconds;
+                List<Trait> traits = Holder?.story?.traits?.allTraits;
+                if (traits == null) return seconds;
+                for (int i = 0; i < traits.Count; i++)
+                {
+                    RevolverReloadTraitExtension trait = traits[i].def.GetModExtension<RevolverReloadTraitExtension>();
+                    if (trait != null) seconds *= trait.reloadTimeFactor;
+                }
+                return seconds;
+            }
+        }
+
         public bool UsesReload => PersonalReload.Enabled && Capacity > 0;
         public int Rounds => !UsesReload ? Capacity : rounds < 0 ? Capacity : Math.Min(rounds, Capacity);
         public bool Empty => UsesReload && Rounds <= 0;
@@ -115,7 +147,7 @@ namespace Helodrace
 
         /// <summary>Ticks to load the next round, or to load the whole magazine.</summary>
         private int StepTicks => Math.Max(1, LoadsOneAtATime
-            ? (ReloadSeconds / Capacity).SecondsToTicks() : ReloadSeconds.SecondsToTicks());
+            ? (HolderReloadSeconds / Capacity).SecondsToTicks() : HolderReloadSeconds.SecondsToTicks());
 
         public float ReloadProgress
         {
@@ -263,7 +295,7 @@ namespace Helodrace
                 Command_Action reload = new Command_Action
                 {
                     defaultLabel = "HD_PersonalReload_Command".Translate(Rounds, Capacity),
-                    defaultDesc = "HD_PersonalReload_CommandDesc".Translate(ReloadSeconds.ToString("0.#")),
+                    defaultDesc = "HD_PersonalReload_CommandDesc".Translate(HolderReloadSeconds.ToString("0.#")),
                     icon = parent.def.uiIcon,
                     action = () => PersonalReload.RequestReload(pawn, parent, interruptible: true),
                 };

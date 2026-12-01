@@ -3,6 +3,7 @@
      capacity: real rounds held. reloadSeconds: time to reload from empty [game value from the loading method].
      Tree- and graph-modding rifles use their installed magazine part.
      loadOneAtATime: rounds go in one by one (gate, tube, cylinder); reloadSeconds is the time from empty. A load the player orders can be cut short by firing.
+     revolver: reload time follows the revolver-reloading trait (RevolverReloadTraitExtension).
      cycleSeconds / altCycleSeconds: cooldown after a shot or burst while reloading is tracked (action time: bolt, lever, pump,
      hammer; fanning and double taps leave almost none) [game value; the stock cooldown folded part of the reload in].
      warmupFactor: multiplier on the aiming time that carries the pacing the cooldown used to (Source/Helodrace/Core/PersonalReload/PersonalReloadBalance.cs). M79, M47, Javelin, M9A1, the flamethrower and the
@@ -43,11 +44,11 @@
   <!-- single shot -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M8FlareGun_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>1</capacity><reloadSeconds>2.5</reloadSeconds><cycleSeconds>0.3</cycleSeconds><altCycleSeconds>0.3</altCycleSeconds><warmupFactor>0.8</warmupFactor></li></value></Operation>
   <!-- 6 chambers, ejected and loaded one at a time through the gate -->
-  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>12</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.45</cycleSeconds><altCycleSeconds>0.1</altCycleSeconds><warmupFactor>0.8</warmupFactor></li></value></Operation>
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>12</reloadSeconds><revolver>true</revolver><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.45</cycleSeconds><altCycleSeconds>0.1</altCycleSeconds><warmupFactor>0.8</warmupFactor></li></value></Operation>
   <!-- 6 cap-and-ball chambers: powder, ball and caps (game-shortened) -->
-  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_ColtArmyModel1860_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>20</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.55</cycleSeconds><altCycleSeconds>0.1</altCycleSeconds><warmupFactor>0.8</warmupFactor></li></value></Operation>
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_ColtArmyModel1860_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>20</reloadSeconds><revolver>true</revolver><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.55</cycleSeconds><altCycleSeconds>0.1</altCycleSeconds><warmupFactor>0.8</warmupFactor></li></value></Operation>
   <!-- 6 chambers, top-break with simultaneous extraction -->
-  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SWModelThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>5</reloadSeconds><cycleSeconds>0.4</cycleSeconds><altCycleSeconds>0.1</altCycleSeconds><warmupFactor>1.1</warmupFactor></li></value></Operation>
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SWModelThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>6</capacity><reloadSeconds>5</reloadSeconds><revolver>true</revolver><cycleSeconds>0.4</cycleSeconds><altCycleSeconds>0.1</altCycleSeconds><warmupFactor>1.1</warmupFactor></li></value></Operation>
   <!-- 15-round tube loaded from the muzzle end -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_Henry_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>15</capacity><reloadSeconds>10</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.6</cycleSeconds><altCycleSeconds>0.4</altCycleSeconds><warmupFactor>1.25</warmupFactor></li></value></Operation>
   <!-- 5 shells (4 in the tube and 1 in the chamber) -->
