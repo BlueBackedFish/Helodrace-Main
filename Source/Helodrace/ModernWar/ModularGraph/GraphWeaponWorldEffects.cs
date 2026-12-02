@@ -76,6 +76,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private sealed class Casing : Effect
         {
             public Material material;
+            /// <summary>Black outline like the rifle's, drawn under the case once it is out of the receiver.</summary>
+            public GraphWeaponOutline.Silhouette outline;
             public GraphCasingFlight flight;
             public Vector2 size;
             public bool flipped;
@@ -88,14 +90,24 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (t < 0f) return;
                 GraphCasingFlight.Sample sample = flight.At(t);
                 float altitude = sample.inReceiver ? receiverAltitude : sample.landed ? CasingGroundAltitude : aboveGunAltitude;
-                Matrix4x4 matrix = SpatialMath.CreateTransform(GraphCasingFlight.World(sample.position, altitude),
-                    Quaternion.CreateFromAxisAngle(Vector3.UnitY, sample.yaw * (MathF.PI / 180f)), new Vector3(size.X, 1f, size.Y));
-                Graphics.DrawMesh(flipped ? MeshPool.plane10Flip : MeshPool.plane10, matrix.ToGame(), material, 0);
+                Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, sample.yaw * (MathF.PI / 180f));
+                Mesh mesh = flipped ? MeshPool.plane10Flip : MeshPool.plane10;
+                // In the receiver the case shows only through the port window; outside it carries the rifle-style outline.
+                if (outline != null && !sample.inReceiver)
+                {
+                    Matrix4x4 under = SpatialMath.CreateTransform(GraphCasingFlight.World(sample.position, altitude - CasingOutlineDrop),
+                        rotation, new Vector3(outline.sizeCells.X, 1f, outline.sizeCells.Y));
+                    Graphics.DrawMesh(mesh, under.ToGame(), outline.material, 0);
+                }
+                Matrix4x4 matrix = SpatialMath.CreateTransform(GraphCasingFlight.World(sample.position, altitude), rotation, new Vector3(size.X, 1f, size.Y));
+                Graphics.DrawMesh(mesh, matrix.ToGame(), material, 0);
             }
         }
 
         /// <summary>Seconds a case lies on the ground after it stops.</summary>
         private const float CasingRestSeconds = 6f;
+        /// <summary>The case's outline sits this far under the case: above the rifle in flight, above the floor on the ground.</summary>
+        private const float CasingOutlineDrop = 0.0003f;
         /// <summary>Altitude between two part layers of a drawn rifle (as in <see cref="GraphWeaponWorldRenderer"/>).</summary>
         private const float GunLayerStep = 0.0006f;
         /// <summary>Draw order of the case in the receiver: over the bolt and barrel, under the receiver and charging handle.</summary>
@@ -165,6 +177,7 @@ namespace Helodrace.ModernWar.ModularGraph
             return new Casing
             {
                 material = material,
+                outline = GraphWeaponOutline.ForTexture(comp.Frame.casingTexPath, pixels),
                 flight = new GraphCasingFlight(setup, random),
                 size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
                 flipped = pose.flipped,
