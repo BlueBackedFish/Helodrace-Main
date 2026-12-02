@@ -21,6 +21,7 @@ internal static class MissileFlightTests
         OverflyProfilePassesAbove();
         ImpulseTurnsWithoutSpeed();
         JavelinTopAttackScale();
+        JavelinShortRange();
     }
 
     // HD_FGM148_Proj: top-attack peak 150 m at 10 m per cell is a 15-cell loft.
@@ -46,6 +47,30 @@ internal static class MissileFlightTests
                 "Javelin strikes the roof at " + range + " cells: " + MissileFlightModel.DescentDegrees(s.Velocity));
             check(peak <= 15.6f, "Javelin does not climb above 150 m (15 cells) at " + range + " cells: " + peak);
             if (range >= 45f) check(peak >= 13.5f, "Javelin reaches about 150 m on a long shot at " + range + " cells: " + peak);
+        }
+    }
+
+    // HD_FGM148_Proj as defined: poweredSpeed 0.4 cells/tick (the projectile speed of 50 cells/s made it 0.83 and too fast to pull over), boosted from 0.2 after an 8 tick
+    // ignition delay. Targets 10-20 cells out must still be reached from above (2026-12-02 in-game review, M).
+    private static void JavelinShortRange()
+    {
+        var airframe = new MissileAirframe
+        {
+            PoweredSpeed = 0.4f, LaunchSpeed = 0.2f, IgnitionDelayTicks = 8, BoostTicks = 14, ThrustTicks = 300, MaxLoadG = 12f
+        };
+        var settings = new MissileProfileSettings { Profile = MissileAttackProfile.Dive, LoftHeight = 15f, DiveDegrees = 60f };
+        foreach (float range in new[] { 10f, 12f, 15f, 20f, 30f, 45f })
+        {
+            var target = new Vector3(0f, 1f, range);
+            float peak = 0f, closest = float.MaxValue;
+            var (s, diving) = Fly(settings, target, 1.8f, 18f, m =>
+            {
+                peak = MathF.Max(peak, m.Position.Y);
+                closest = MathF.Min(closest, new Vector2(m.Position.X - target.X, m.Position.Z - target.Z).Length());
+                return new Vector2(m.Position.X - target.X, m.Position.Z - target.Z).Length() < 0.6f && m.Position.Y <= 1.8f;
+            }, airframe);
+            bool hit = new Vector2(s.Position.X - target.X, s.Position.Z - target.Z).Length() < 0.6f && s.Position.Y <= 1.8f;
+            check(hit, "Javelin as defined reaches a target at " + range + " cells: " + s.Position);
         }
     }
 

@@ -335,8 +335,27 @@ namespace Helodrace
 
         // ---- Commands ------------------------------------------------------------------------------------------
 
+        /// <summary>
+        /// Set by an integration whose artillery does not read acquired points (another mod's indirect-fire model owns
+        /// the scatter): returns why the measurement is off. While it returns text the command is shown disabled.
+        /// </summary>
+        public static Func<string> DisabledReason;
+
         public static Command_Action Command(Thing device, Action action)
         {
+            string disabled = DisabledReason?.Invoke();
+            if (!disabled.NullOrEmpty())
+            {
+                Command_Action off = new Command_Action
+                {
+                    defaultLabel = "HD_Acquire_Label".Translate().ToString(),
+                    defaultDesc = disabled,
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/Attack", false) ?? BaseContent.BadTex,
+                    action = action
+                };
+                off.Disable(disabled);
+                return off;
+            }
             TargetAcquisitionDeviceExtension props = DeviceProps(device);
             string range = props == null || props.range <= 0f
                 ? "HD_Acquire_RangeUnlimited".Translate().ToString()

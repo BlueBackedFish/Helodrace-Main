@@ -292,6 +292,9 @@
       </li>
       <li Class="Helodrace.Ballistics.GuidedMissileExtension">
         <!-- Ejected from the tube, the flight motor lights clear of the operator. -->
+        <!-- 0.4 cells/tick (24 cells/s). The projectile speed (50 cells/s) would make it 0.83, whose turn radius
+             is too wide to pull a top-attack dive out of a 10-20 cell shot: it flew over the target and fell far beyond. -->
+        <poweredSpeed>0.4</poweredSpeed>
         <launchSpeed>0.2</launchSpeed>
         <ignitionDelayTicks>8</ignitionDelayTicks>
         <boostTicks>14</boostTicks>

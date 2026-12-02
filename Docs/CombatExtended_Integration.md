@@ -1536,3 +1536,66 @@ Main 코드에는 CE 이름이 들어가지 않는다.
 - 남은 문제:
   - CE 명중은 조작수 기술을 보지 않는다. CE는 `CompMannable` 조작수만 사수로 보므로 원격 조작수의 사격 능력·Main 사수 공식(`HeavyMachineGunAccuracy`)과 날씨 70% 경감(`Patch_CrowsWeatherAccuracy`, 바닐라 `ShotReport`)이 CE 사격에는 걸리지 않는다. 거치대 `AimingAccuracy`가 대신한다. 필요하면 CE `ShooterPawn`이나 조준 계수에 조작수를 연결하는 후행 패치를 따로 단다.
   - 복합탄띠(28.2)는 후속이다.
+
+
+## 29. M 기록: 미사일 지붕 충돌·Javelin 근거리·Hellfire 품목·표적 획득 대 CE 월드맵 포격 (2026-12-03)
+
+§21.2의 M 항목이다. 두 저장소 모두 `main`, 자기 파일만 경로 지정 커밋, DLL은 커밋하지 않았다.
+
+### 29.1 지붕에 맞아도 사라지지 않음 (`GuidedMissileCE`)
+
+- 원인: CE `ProjectileCE.CheckCellForCollision`은 맨 앞에서 칸의 최고 엄폐 높이가 투사체 높이(`min(LastPos.y, ExactPosition.y)`)보다 낮으면 바로 `return false`한다. 지붕 판정(`TryCollideWithRoof`)은 그 뒤에 있다. 엄폐보다 높이 나는 투사체는 지붕 칸을 지나가도 지붕 판정이 한 번도 돌지 않는다. 다이브 미사일(로프트 15칸)이 정확히 그 경우다. 미사일은 지붕 슬래브를 뚫고 내려가 지붕 아래 지면까지 날거나 계속 날았다.
+- 수정(`CEGuidedMissiles.cs`, `TryStrikeRoof`): 기체 모델이 한 틱 움직인 선분(`before → state.Position`)을 0.1칸 간격으로 나누어, 지붕 칸에서 슬래브(`WallCollisionHeight`=2 위로 지붕 두께)와 겹치는 첫 점에서 `landed = true; Impact(null)`을 부른다. 슬래브 두께는 CE `CE_Utility.GetBoundsFor(cell, roof)`와 같다(천연·두꺼운 지붕은 배수 적용, 최소 0.1). `LastPos`는 이동 방향의 반대쪽에 두어 리졸버가 진입 방향을 읽는다. CE의 `ignoreRoof`(지붕 아래에서 높이 쏜 투사체)는 그대로 따른다.
+- 착탄은 항상 `CEWarheadResolver.Detonate`를 거치므로 직격 → CE 폭발·파편이 지붕 위에서 난다. 그 뒤 `base.Impact`가 미사일을 없앤다.
+- 지붕 아래에서 쏘면 상승하다 천장에서 터지는 규칙(§17.3)은 CE 자체 판정이 낮은 높이에서 맡으므로 그대로다.
+
+### 29.2 FGM-148 근거리(10–20칸)
+
+- 재현: 실제 Def 값(`poweredSpeed` 없음 → 투사체 속도 50칸/초 = 0.833칸/틱, 하중 12 G, 제어 속도 0.45)을 `MissileFlightModel`에 넣었다(`Source/Tests/BallisticsCore/MissileFlightTests.cs`, `JavelinShortRange`). 10칸 표적에서 강하는 일찍 시작되지만(`diving` true) 최고 3.7칸에서 표적 위를 지나쳐 19칸 밖 지면에 떨어졌다. Main(CE 없음)도 같은 기체값이라 똑같이 지나친다. CE 높이 단위 환산(§17.3)과는 무관하다.
+- 원인: 선회 반경 `R = v²/(maxLoadG·g)`는 제어 속도 위에서 속도 제곱에 비례한다. 0.833칸/틱에서 R ≈ 14.4칸이라, 18° 상승으로 나온 미사일이 −60° 강하로 꺾을 선회 거리(`R(sin18°+sin60°)` ≈ 17칸)와 높이(손실 7칸 이상)가 10–20칸 사거리 안에 없다. 기존 검사는 `PoweredSpeed = 0.5`로 돌아서 이 차이를 보지 못했다.
+- 수정(Main `Defs/ColdWar/Items/Weapons_ColdWar.xml`): `HD_FGM148_Proj`에 `poweredSpeed` 0.4(24칸/초)를 지정했다. CE 쪽 Def는 같은 `GuidedMissileExtension`을 쓰므로 함께 바뀐다(CE 패치의 표기 속도도 24로 맞췄다). 로프트·강하각·탐색기는 손대지 않았다.
+- 검증: `JavelinShortRange`가 10·12·15·20·30·45칸을 모두 위에서 맞힌다. 기존 `JavelinTopAttackScale`(12–79칸, 정점 15칸 이하, 장거리 정점 13.5칸 이상) 통과. `BallisticsCore` 전체 통과.
+- 남은 점: 선회 한계는 모델 규칙이라 속도를 올리면 근거리가 다시 막힌다. 속도를 올릴 때는 `JavelinShortRange`를 같이 돌린다.
+
+### 29.3 AGM-114K·L 품목이 게임에서 사라짐
+
+- 원인: CE `AmmoBase`는 `menuHidden`과 `destroyOnDrop`이 모두 true이고, `AmmoInjector.InjectAmmos`가 이를 푸는 대상은 총의 `ammoSet`에 든 탄약뿐이다. `AmmoSet_HDAGM114`는 §17.2에서 "그 세트를 쓰는 총이 없다"고 정해 만들었다. 그래서 Hellfire 두 품목이 CE `HeavyAmmoBase`를 이어받으면서 디버그 메뉴에서 숨겨지고, 바닥에 놓이는 순간 삭제되는 상태가 되었다. FGM-148 탄은 Javelin의 `ammoSet`이 있어서 영향이 없었다.
+- 탄종 분류 커밋(CE `4232539`)은 무관하다. 그 커밋이 바꾼 것은 XM1060·WP·M651·스펀지 등의 `ammoClass`뿐이고 Hellfire를 건드리지 않았다.
+- 수정(`Patches/CombatExtended_HelodOrdnance.xml`): `HD_AGM114K_Missile`·`HD_AGM114L_Missile`에 `menuHidden` false, `destroyOnDrop` false를 더했다.
+
+### 29.4 표적 획득(`TargetAcquisition`) 대 CE 월드맵 포격
+
+겹치는 곳(정적 분석):
+
+| 항목 | Main 쪽 | CE 쪽 |
+|---|---|---|
+| 포 산포 | 획득 지점이 `Verb_LaunchProjectile.TryCastShot`·`GetForcedMissTarget`·`GetForceMissFactorFor`, `LongRangeFireUtility.ScatterCell`을 건드려 사수 계수를 1로 두고 탄착점을 오차만큼 민다 | `Verb_ShootMortarCE.ShiftVecReportFor`(거리·날씨·조명·연막)와 `ArtilleryMarker`(표지가 있으면 산포 ×0.5, 날씨·조명 ×0.25)가 산포를 정한다 |
+| 월드맵 | `CompLongRangeFire`(ToT, MRSI, 포다리·포신 방열, 인카운터 맵 간 포격) | `Command_ArtilleryTarget`, `Building_TurretGunCE.TryAttackWorldTarget`, `TravelingShell` |
+| 표적 지정 | 작업자가 지점을 골라 측정(품질 × 작업자 계수, 반경 `(1−품질)×20`칸) | 표지·`GlobalTargetInfo` |
+
+현재 상태: CE 박격포·곡사포 건물은 `Building_TurretGunCE`이고 `CompLongRangeFire`는 이미 뺐다(§11.3). CE 포 verb(`Verb_ShootMortarCE`)는 `Verb_LaunchProjectileCE` 계열이라 Main의 획득 패치 대상(`Verb_LaunchProjectile`)을 타지 않는다. 즉 CE에서는 둘이 충돌하기 전에 획득 지점이 아무 포에도 닿지 않는다. 명령만 살아 있어 측정을 해도 효과가 없다.
+
+| | CE 월드맵 포격 유지 | Main 획득·장거리 포격 유지 |
+|---|---|---|
+| 잃는 것 | 획득 품질·오차 체계, ToT·MRSI, 포다리 방열 순서, 인카운터 맵 간 포격(Main 방식) | CE 날씨·조명 편차, 표지(`ArtilleryMarker`), 월드맵 타일 포격 |
+| 구현량 | 작음: 획득 명령을 CE에서 끈다(아래) | 큼: CE 포에 맞춘 `CompLongRangeFire`(1300줄, `Building_TurretGun`·바닐라 장전 전제)와 획득 산포를 `Verb_ShootMortarCE`에 이식, CE 월드맵 UI 차단 |
+| 레이저 지시 | 유지(CAS·AGM-114K가 씀) | 유지 |
+
+결정(사용자, 2026-12-03): **CE 월드맵 포격 유지.**
+
+구현:
+- Main `TargetAcquisition.DisabledReason`(`Func<string>`, 기본 null): 값을 돌려주는 동안 `Command()`가 만드는 `표적 획득` 명령(휴대 장비·FPV·RQ-11·MQ-1 모두 같은 함수)이 비활성으로 보이고 이유를 표시한다. Main 코드에 CE 이름은 없다.
+- 어댑터 `CEMortarSupportBootstrap`이 `DisabledReason`을 채운다. 안내 문구는 `Languages/*/Keyed/HelodraceCE_Acquisition.xml`(`HD_AcquireOffCE`, 영어·한국어).
+- 레이저 지시(`LaserDesignation`)는 건드리지 않았다. CAS(SCR-300)·AGM-114K는 그대로 레이저 점을 쓴다.
+- CE 없이 Main만 켜면 동작은 이전과 같다.
+
+### 29.5 검증
+
+- Main `BallisticsCore` 테스트 전체 통과, Main·어댑터 빌드 오류 0, 경고 0. `xpath_check.py`는 저장소에 없어 돌리지 못했다. 바뀐 XML(CE 패치의 값 추가 두 곳, Main Def의 `poweredSpeed` 한 줄, Keyed 두 개)은 XML 파싱만 확인했다.
+- 인게임 확인 목록:
+  1. 다이브 미사일(Javelin)로 지붕 있는 건물의 지붕 아래 표적을 쏜다. 지붕 위에서 터지고 미사일이 사라지는지. 지붕을 비스듬히 스쳐 지나는 경우(건물 가장자리)도 확인한다.
+  2. 같은 미사일을 지붕 없는 표적에 쏜다. 이전과 같은지. 지붕 아래에서 쏘면 천장에서 터지는지(§17.3 4).
+  3. Javelin을 10·15·20칸 표적에 쏜다. 위에서 맞는지. 30칸 이상과 70칸 장거리도 이전처럼 맞는지. 비행 속도가 이전보다 느려 보이는 것은 정상이다.
+  4. Hellfire K·L: 디버그 메뉴 스폰에 나오는지, 바닥에 놓아도 남는지, MQ-1이 8칸 안에서 레일에 장전하는지, 유폭하는지.
+  5. 표적 획득 명령이 CE에서 비활성으로 보이고 안내가 나오는지. 레이저 점 지시와 CAS 유도는 그대로인지.
+  6. CE 박격포 월드맵 포격이 이전처럼 동작하는지(§24 6번과 같이).
