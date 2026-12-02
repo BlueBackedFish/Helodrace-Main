@@ -862,3 +862,47 @@ Main에 포탑 복합탄띠, 개인화기 복합탄창, 실험적 개인화기 �
 
 - CE가 켜져 있으면 `PersonalReload.ExternalAmmunitionOwner`가 참이다. 재장전·개인화기 복합탄창이 꺼지고 CE `CompAmmoUser`가 탄약을 소유한다(§3 "사격 모드·조준·탄약은 CE"). CE verb는 탄창 추적에서 빠진다.
 - 어댑터 할 일 후보: `PersonalMagazineExtension.capacity/reloadSeconds`로 CE `magazineSize`·`reloadTime`을 채운다. 포탑 `MixedBeltExtension.Options`·`CompMixedBelt.SequenceFor(gunDef)`를 CE 탄약 세트의 순서 장전으로 옮길지 결정한다(CE 포탑은 `Building_TurretGunCE`로 바뀌므로 `Verb_ShootMixedMagazine`이 쓰이지 않는다).
+
+## 21. 1차 인게임 검토 (2026-12-02)
+
+사용자 1차 검토 결과다. 항목마다 담당 세션을 정했다(§13 규칙 그대로: 같은 체크아웃 `main`, 자기 파일만 경로 지정 커밋, DLL은 계획 세션이 묶음마다 빌드). 각 세션은 끝날 때 §22 이후에 기록 절을 추가한다.
+
+### 21.1 판정
+
+| 항목 | 결과 | 원인 추정(정적) | 담당 |
+|---|---|---|---|
+| 통합 미사일 시스템 | 작동 | | — |
+| 유선유도 | 작동 | | — |
+| 총열 리코일 | 작동 | | — |
+| 명사수 모드 | 작동(1.6 호환판보다 개선) | | — |
+| 절차적 총성·총구 화염 | 안 됨 | `GraphWeaponWorldEffects`가 `Verb_LaunchProjectile.TryCastShot`에 걸림. CE는 `Verb_LaunchProjectileCE`(별도 계층)라 안 탐 | B |
+| 고정화기 사격각 제한 | 안 됨 | `TurretTraverseLimit` 패치 대상이 `Building_TurretGun`. CE 포탑은 `Building_TurretGunCE` | A |
+| 파편화·EPR | 사실상 미구현 | §11.3: CE 경로에서 `BulletFragmentation` 진입 없음 | C |
+| 복합 방탄 | 작동 추정, 수치 수정 필요 | | E |
+| AR-15 PMAG 탄창 창 연동 | 안 됨 | AR-15는 CE 패치에서 빠져 있음(§11.4) | B |
+| 복합탄창 | 1차 테스트 후 추가됨(미검증) | §20 | 다음 검토 |
+| 탄종 분류 | 화학·스펀지·열압력 등 분류 없음 | | D |
+
+### 21.2 개별 문제
+
+| 항목 | 담당 |
+|---|---|
+| TOW 삼각대 사라짐, M2 텍스처 오류 | A |
+| CROWS 이식 안 됨 | G(A 다음) |
+| 신규 AR-15(그래프 모듈러) CE 연결 구멍 | B |
+| 맨인블랙 속사 권총 쿨다운 감소 → CE에서는 리볼버류 장전 속도 감소로 | F |
+| 다이브 미사일 지붕 충돌 시 비활성화 안 됨, Javelin 근거리 표적 조기 강하 안 함(선회 한계 추정), Hellfire Thing 사라짐 | M |
+| 열압력탄 분류 없어 XM1060이 안 나옴 | D |
+
+### 21.3 도입 검토
+
+| 항목 | 담당 |
+|---|---|
+| 헤로드 파편화 체계 자체를 CE에 이식(D1 재검토) | C |
+| 폭압 체계 도입(열압력 메커니즘 포함) | C |
+| 표적획득 vs CE 장거리 포격 중 하나 살리기 | M(선택지 정리 → 사용자 결정) |
+| 장전·기능고장 대처·유휴 애니메이션용 웹 기반 핫 리로드 편집기 | H |
+
+### 21.4 세션
+
+A 고정화기(Opus) · B 그래프 모듈러 화기 CE(Opus) · C 파편화·폭압 설계(Opus) · D 탄종 분류·XM1060(Sonnet) · E 복합 방탄 수치 감사(Sonnet) · F 맨인블랙(Sonnet) · M 미사일·표적획득(Opus) · H 애니메이션 편집기(Opus) · G CROWS(Opus, A 이후).
