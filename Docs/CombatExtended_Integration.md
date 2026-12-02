@@ -1470,3 +1470,69 @@ Main에서도 그래프 성능(`GraphWeaponPerformance`)은 verb 스탯을 바�
   6. 하부총열 모드에서 M203A2를 떼면 소총으로 돌아오고 유탄이 소지품으로 오는지.
   7. 저장·불러오기 후 2·5번 상태가 유지되는지.
   8. 로드 로그에 `CombatExtended_HelodGraphAR15.xml` 패치 실패, `GraphAmmoImageMapDef` 참조 오류가 없는지. 명사수 게이트 경고에 AR-15가 없는지.
+
+## 28. G 기록: CROWS II 원격 무장 체계와 CE (2026-12-02)
+
+§21의 G 항목이다. §24.6 메모를 따랐다.
+
+### 28.1 Main(9d4d25854)
+
+Main 코드에는 CE 이름이 들어가지 않는다.
+
+- 중립 인터페이스 `ICrowsStation`(`ModernWar/CrowsWeaponMount.cs`). 구현 클래스는 `Building`이어야 하고 `IThingHolder`(설치 자재 보관)다.
+  - `Mount`, `Computer`(컴퓨터만 설정), `CrowsTop`, `CanFireNow`, `StopRemoteFire()`.
+  - `FitGun(Thing)`: 내부 총을 새 총으로 바꾸고 옛 총을 없앤다.
+  - `NotifyWeaponInstalled()`: `InstalledWeapon`이 정해진 뒤 탄약 급탄·그래픽을 갱신한다.
+  - `FillAmmunition()`: 맵 생성 시 다른 세력 거치대의 탄을 채운다.
+- 설치 상태를 `CrowsWeaponMount` 클래스로 옮겼다(선택 무장, 반입 자재, 작업량, 저장, 버튼, 점검 문자열, 해체·포획 시 정리). 저장 키는 그대로다. `Building_Crows`는 기존 공개 멤버를 이 객체로 넘긴다.
+- `Building_Crows` 타입을 직접 쓰던 곳을 인터페이스로 바꿨다: `Building_CrowsComputer`(연결 대상은 `Building`, `LinkedStation`), 연결 버튼, 설치 작업(`WorkGiver_InstallCrowsWeapon`, 자재 운반·설치 JobDriver), `CompCrowsGraphic`, 날씨 명중 보정, 사수 명중(`HeavyMachineGunAccuracy.Gunner`), HIGH 접촉 무선국 맵 생성(감시 카메라, 거치대 배치·무장·탄 채우기).
+- CE off 동작은 바뀌지 않는다. `Building_Crows`의 탄약은 전처럼 `CompCrowsAmmo`(강철)다.
+- `Source/Tests/Crows`가 이 작업 전부터 컴파일되지 않았다. 설치 미리보기, 복합탄띠, 질량 스탯, 거치 장치 스텁이 없었고, 테스트가 `weaponMass`를 읽지 않아 설정 오류로 멈췄다. 스텁(`SharedStubs.cs`)과 읽기를 고쳐 다시 통과한다.
+
+### 28.2 Helodrace-CombatExtended(1a413e6)
+
+`Source/HelodraceCombatExtended/CECrows.cs`, `Patches/CombatExtended_HelodCrows.xml`(모두 새 파일).
+
+- `Building_CrowsCE : Building_AnimatedTurretGunCE, ICrowsStation`. 그래서 `IAnimatedTurret`·`ITurretTargetReset`도 구현한다.
+  - 사격 조건은 Main과 같다(무장, 전원, 연결된 컴퓨터에 앉은 조작수). 조건이 깨지면 매 틱 조준·예열·연사를 끊는다. `TryStartShootSomething`이 표적 획득을 막고, `Verb_CrowsCE`(`Verb_ShootCE` 파생)가 발마다 다시 확인한다. 발사하면 `CompCrowsGraphic.NotifyShotFired`(M2 총열 후퇴)를 부른다.
+  - 강제 표적: CE는 조작수가 있는 포탑에만 허용한다. 이 거치대는 무장했고 플레이어 소유면 허용한다(Main과 같다).
+  - 무장 설치(`FitGun`): CE 포탑은 총(`gunInt`)과 캐시한 comp(`compAmmo`, `compFireModes`, `compChangeable`)를 private으로 둔다. 리플렉션으로 바꾸고 `InitGun`을 다시 불러 동사 시전자·연사 종료 콜백과 `CompAmmoUser.turret`을 잇는다. 옛 총에 장전된 탄은 CE 탄약으로 바닥에 내린다(빈 거치대에서만 설치하므로 실제로는 없다). 새 총은 빈 탄창으로 온다(Main처럼 공짜 탄 없음).
+  - 재장전: 조작수가 포탑 옆에 있지 않으므로 CE의 무인 포탑 경로다. 정착민이 CE 포탑 재장전 작업(`WorkGiver_ReloadTurret`)으로 채운다. 인접 자동 장전기도 쓴다.
+  - 질량: Main은 무장 질량을 `CompCrowsAmmo`에서 더했다. CE에서는 그 comp를 빼므로 `CompCrowsWeaponMassCE`가 더한다.
+- 패치
+  - 거치대: `thingClass` 교체, `CompProperties_CrowsAmmo`·`CompProperties_MixedBelt` 제거, 질량 comp 추가, `Bulk` 60, `AimingAccuracy` 1.0(안정화 조준기, 사수 없음) **[게임]**, `ai_combatDangerous`.
+  - 빈 거치대 총: 비활성 CE 동사(사거리 0, `Bullet_50BMG_FMJ`).
+  - 무장 네 종. 탄창 크기는 Main의 급탄 용량을 그대로 썼다 **[게임]**. 연사 수·간격·최소 사거리·발사음은 Main 값이다. 사거리는 CE 대응 화기 값이다. 조준경 효율 2.0, 반동은 거치 패턴으로 낮췄다 **[게임]**.
+
+| 무장 | CE 탄약 세트 | 탄창·장전 | 사거리 | 비교 |
+|---|---|---|---|---|
+| M2HB QCB | `AmmoSet_50BMG` | 100발·8초 | 70 | 헤로드 M2HB 거치대 CE 값 |
+| Mk 19 | `AmmoSet_40x53mmGrenade`(CE 고속 유탄: HE, 시한신관 HE, HEDP, EMP, 연막) | 48발·10.9초 | 55(최소 5.9) | CE ADE GLT(40×53) |
+| M240B | `AmmoSet_762x51mmNATO` | 200발·7초 | 62 | 헤로드 M60E3 CE 값 |
+| M249 | `AmmoSet_556x45mmNATO` | 200발·6초 | 55 | |
+
+  - Mk 19가 CE 40×53 mm 세트를 쓰므로 Main `HD_40mmHV_Proj`(§16.2에서 남긴 바닐라 투사체)는 CE에서 쓰이지 않는다. Main Def는 그대로 둔다.
+- §20 복합탄띠 판단: **CE에서는 옮기지 않고 후속으로 남긴다.**
+  - CE `CompAmmoUser`는 탄창 하나에 탄종 하나(`currentAmmoInt`)만 담는다. 순차 탄띠를 하려면 발마다 탄종을 바꾸는 패치(`CurAmmoProjectile`, `Notify_ShotFired`)만으로는 부족하다. 여러 탄종을 비율대로 싣는 장전 작업(CE `JobDriver_ReloadTurret`은 탄종 하나만 가져온다), 탄종이 섞인 탄창의 하역(`TryUnload`), 탄약 버튼 UI, 저장이 모두 바뀐다.
+  - 이번에는 CE 표준대로 플레이어가 탄종 하나를 고른다(CE 탄약 버튼). M2HB 거치대(§24)와 같은 상태다.
+  - 옮긴다면 CE 포탑 전체(M2HB, M167, CROWS)에 공통으로 하는 별도 작업이다. Main `MixedBeltExtension`·`CompMixedBelt.SequenceFor`를 순서 정의로 그대로 쓸 수 있다.
+
+### 28.3 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0. DLL은 커밋하지 않았다.
+- `Source/Tests/Crows`: 통과(연결·조작수 전용 사격, 제어 상실 시 연사 중단, 네 무장 자재·작업 설치, 취소·환불, 대기 상태 저장, 무장 그래픽·동사, 거치대별 탄약 분리, 설치 작업). `Verify-GameApi.ps1`(실제 1.7 API 대조)도 통과.
+- xpath 검사(§16.3 스크립트): 840개 연산 중 실패 1개. 이 작업 것이 아니다(§24.5와 같은 `CombatExtended_HelodRevolverReload.xml`의 `ReloadSpeed/parts`). 패치 적용 뒤 거치대 클래스·comp 목록과 총 다섯 종의 동사 클래스·기본 탄·탄약 세트·탄창·아이콘을 확인했다. 참조한 CE 탄약 세트 4종과 기본 탄 4종이 모두 있다.
+- 인게임 확인 목록(CE on):
+  1. 로드 로그: `CombatExtended_HelodCrows.xml` 패치 실패, `Building_CrowsCE`·`Verb_CrowsCE` 형식 오류, `Gun ... referenced before PostMake` 경고가 없는지.
+  2. 새 거치대: 무장 없음 표시, 무장 선택 버튼, 자재 반입·설치 작업이 Main과 같은지. 설치가 끝나면 총 층이 바뀌고 CE 탄약 버튼(탄종 선택, 장탄 0/용량)이 생기는지.
+  3. 재장전: 정착민이 CE 재장전 작업으로 맞는 탄을 가져와 채우는지. Mk 19는 40×53 mm 탄종(HE, HEDP 등)을 고를 수 있는지.
+  4. 원격 조작: 컴퓨터 연결 전, 연결 후 조작수 없음, 조작수가 걷는 중에는 쏘지 않는지. 앉으면 자동 표적 획득·강제 공격이 되는지. 사격 중 조작수가 일어나거나 전원이 끊기면 연사가 바로 멈추는지.
+  5. 그래픽: 회전 상단 위 무장 층, M2 총열 후퇴, 발사 시 절차적 총성(M2·M240B·M249).
+  6. 탄이 떨어지면 사격을 멈추고 재장전 작업이 생기는지. 조작수가 앉아 있어도 정착민 재장전이 되는지.
+  7. 해체: 장전된 탄이 바닥에 떨어지는지(CE 해체 하역). 설치 중 해체하면 자재가 돌아오는지.
+  8. 저장·불러오기: 설치된 총, 장탄 수, 컴퓨터 연결, 설치 대기 자재가 유지되는지.
+  9. HIGH 접촉 무선국 맵: 적 CROWS가 무장·장전된 상태로 생기고, 컴퓨터 요원이 앉으면 쏘는지. 감시 카메라 탐지가 되는지.
+  10. 미니화한 거치대 질량에 무장 질량이 더해지는지.
+- 남은 문제:
+  - CE 명중은 조작수 기술을 보지 않는다. CE는 `CompMannable` 조작수만 사수로 보므로 원격 조작수의 사격 능력·Main 사수 공식(`HeavyMachineGunAccuracy`)과 날씨 70% 경감(`Patch_CrowsWeatherAccuracy`, 바닐라 `ShotReport`)이 CE 사격에는 걸리지 않는다. 거치대 `AimingAccuracy`가 대신한다. 필요하면 CE `ShooterPawn`이나 조준 계수에 조작수를 연결하는 후행 패치를 따로 단다.
+  - 복합탄띠(28.2)는 후속이다.
