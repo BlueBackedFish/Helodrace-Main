@@ -500,6 +500,7 @@ function refreshProblems() {
   const out = [];
   const names = c.events.map(e => e.name);
   if (c.kind === "Reload" && !names.includes("MagIn")) out.push("장전 클립에 MagIn 이벤트가 없다 (새 탄창이 가득 찬 모습으로 바뀌지 않음).");
+  if (c.kind === "Reload" && c.variant === "Empty" && !names.includes("BoltRelease")) out.push("빈 탄창 장전 클립에 BoltRelease 이벤트가 없다 (후퇴 고정된 노리쇠가 클립이 끝날 때까지 풀리지 않음).");
   if (c.kind === "ClearStoppage" && !names.includes("StoppageClear")) out.push("고장 대처 클립에 StoppageClear 이벤트가 없다.");
   if (state.clips.filter(o => o.defName === c.defName).length > 1) out.push("defName이 다른 클립과 겹친다.");
   for (const tr of c.tracks) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDGA_M4A1_Reload.label>M4A1 전술 재장전</HDGA_M4A1_Reload.label>
+  <HDGA_M4A1_ReloadSpeed.label>M4A1 신속 재장전</HDGA_M4A1_ReloadSpeed.label>
+  <HDGA_M4A1_ReloadEmpty.label>M4A1 빈 탄창 재장전</HDGA_M4A1_ReloadEmpty.label>
+  <HDGA_M4A1_ReloadEmptyCharge.label>M4A1 빈 탄창 재장전 (장전 손잡이)</HDGA_M4A1_ReloadEmptyCharge.label>
+  <HDGA_M4A1_ChamberCheck.label>M4A1 약실 확인</HDGA_M4A1_ChamberCheck.label>
+  <HDGA_M4A1_MagCheck.label>M4A1 탄창 확인</HDGA_M4A1_MagCheck.label>
+  <HDGA_M4A1_Inspect.label>M4A1 총기 점검</HDGA_M4A1_Inspect.label>
+</LanguageData>

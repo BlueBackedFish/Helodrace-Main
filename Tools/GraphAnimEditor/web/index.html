@@ -46,7 +46,7 @@
       <label class="k-ClearStoppage">고장 <select id="f_stoppage"><option>None</option><option>FailureToFeed</option><option>ManualCycle</option><option>Empty</option></select></label>
       <label>길이(초) <input id="f_length" type="number" step="0.05" min="0.05"></label>
       <label>반복 <input id="f_loop" type="checkbox"></label>
-      <label class="k-Idle">가중치 <input id="f_weight" type="number" step="0.1" min="0"></label>
+      <label class="k-Idle k-Reload">가중치 <input id="f_weight" type="number" step="0.1" min="0"></label>
       <label>계열 <input id="f_family" placeholder="AR15"></label>
       <label>총기 한정 <input id="f_frames" placeholder="defName, 쉼표로"></label>
       <label>손 텍스처 <input id="f_handTexPath" placeholder="없으면 게임에서 손을 그리지 않음"></label>
@@ -63,7 +63,8 @@
     <div class="form">
       <label>이름 <select id="e_name">
         <option>MagOut</option><option>MagIn</option><option>Refill</option><option>Sound</option>
-        <option>StoppageClear</option><option>EjectCasing</option><option>RoundChambered</option></select></label>
+        <option>StoppageClear</option><option>EjectCasing</option><option>RoundChambered</option>
+        <option>BoltRelease</option><option>MagDrop</option></select></label>
       <label>값 <input id="e_value" placeholder="Sound: SoundDef 이름"></label>
       <button id="e_add">재생 헤드에 추가</button>
     </div>
