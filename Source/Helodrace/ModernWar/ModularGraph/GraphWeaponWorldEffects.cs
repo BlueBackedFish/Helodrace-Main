@@ -170,20 +170,33 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
+    /// <summary>
+    /// One fired shot of any gun: a graph rifle cycles and plays its generated report, flash and casing; an ordinary
+    /// gun or turret gun with <see cref="ProceduralGunfireExtension"/> plays its report, crack, flash and smoke.
+    /// Vanilla projectile verbs reach it through <see cref="Patch_Verb_GraphModularWeaponShot"/>; an integration
+    /// whose verbs do not derive from <see cref="Verb_LaunchProjectile"/> calls it once for each shot it fires.
+    /// </summary>
+    public static class GraphWeaponShots
+    {
+        public static void NotifyFired(Verb verb)
+        {
+            ThingWithComps equipment = verb?.EquipmentSource;
+            if (equipment == null) return;
+            CompGraphModularWeapon comp = equipment.GetComp<CompGraphModularWeapon>();
+            if (comp?.Frame != null) { comp.NotifyShot(verb); return; }
+            // Ordinary guns and turret guns that carry real-world gunfire settings.
+            ProceduralGunfireExtension gunfire = equipment.def.GetModExtension<ProceduralGunfireExtension>();
+            if (gunfire != null) ProceduralGunfire.NotifyShot(verb, gunfire);
+        }
+    }
+
     [HarmonyPatch(typeof(Verb_LaunchProjectile), "TryCastShot")]
     public static class Patch_Verb_GraphModularWeaponShot
     {
         [HarmonyPostfix]
         public static void Postfix(Verb_LaunchProjectile __instance, bool __result)
         {
-            if (!__result) return;
-            ThingWithComps equipment = __instance.EquipmentSource;
-            if (equipment == null) return;
-            CompGraphModularWeapon comp = equipment.GetComp<CompGraphModularWeapon>();
-            if (comp?.Frame != null) { comp.NotifyShot(__instance); return; }
-            // Ordinary guns and turret guns that carry real-world gunfire settings.
-            ProceduralGunfireExtension gunfire = equipment.def.GetModExtension<ProceduralGunfireExtension>();
-            if (gunfire != null) ProceduralGunfire.NotifyShot(__instance, gunfire);
+            if (__result) GraphWeaponShots.NotifyFired(__instance);
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
@@ -8,6 +9,15 @@ namespace Helodrace.ModernWar.ModularGraph
     public sealed class CompProperties_GraphModularWeapon : CompProperties
     {
         public CompProperties_GraphModularWeapon() => compClass = typeof(CompGraphModularWeapon);
+    }
+
+    /// <summary>The magazine of a graph rifle as an ammunition integration sees it.</summary>
+    public struct GraphMagazineReading
+    {
+        /// <summary>Rounds left in the inserted magazine.</summary>
+        public int rounds;
+        /// <summary>One of the frame's <see cref="GraphAmmoOption.ammo"/> to draw the rounds as, or null for <see cref="CompGraphModularWeapon.Ammo"/>.</summary>
+        public ThingDef ammo;
     }
 
     /// <summary>Stores the installed part graph and gas setting of an experimental rifle.</summary>
@@ -59,6 +69,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 gasSetting = Mathf.Clamp(value, GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting);
                 performance = null;
                 gunshot = null;
+                NotifyChanged();
             }
         }
 
@@ -91,6 +102,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Frame?.AmmoOption(next) == null) return;
             ammo = next;
             gunshot = null;
+            NotifyChanged();
         }
 
         /// <summary>Bullet fired by the loaded ammunition, replacing the weapon's default projectile.</summary>
@@ -101,13 +113,36 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>
         /// Rounds left in the magazine, drawn in its stack (and seen through a magazine window) when the rifle is drawn. The base game
-        /// keeps no magazine count, so this stays null (a full magazine) until an ammunition integration sets it.
+        /// keeps no magazine count, so this stays null (a full magazine) until personal reloading sets it.
         /// </summary>
         public int? MagazineRounds { get; set; }
 
-        /// <summary>Rounds to draw in the inserted magazine: <see cref="MagazineRounds"/>, or a full magazine.</summary>
+        /// <summary>
+        /// Set by an integration that owns weapon ammunition: reads the magazine of a graph rifle it manages, or returns null to
+        /// leave the rifle to <see cref="MagazineRounds"/>. Asked whenever the magazine is drawn, so it always shows the current count.
+        /// </summary>
+        public static Func<CompGraphModularWeapon, GraphMagazineReading?> ExternalMagazine;
+
+        /// <summary>Raised after parts, gas setting or loaded ammunition change (not on load), for integrations that mirror them.</summary>
+        public static event Action<CompGraphModularWeapon> Changed;
+
+        private void NotifyChanged() => Changed?.Invoke(this);
+
+        private GraphMagazineReading? ExternalReading => ExternalMagazine?.Invoke(this);
+
+        /// <summary>Rounds to draw in the inserted magazine: the integration's count, <see cref="MagazineRounds"/>, or a full magazine.</summary>
         public int MagazineRoundsShown(GraphWeaponPartDef magazine)
-            => System.Math.Max(0, System.Math.Min(magazine?.capacity ?? 0, MagazineRounds ?? magazine?.capacity ?? 0));
+            => System.Math.Max(0, System.Math.Min(magazine?.capacity ?? 0, ExternalReading?.rounds ?? MagazineRounds ?? magazine?.capacity ?? 0));
+
+        /// <summary>Ammunition the magazine's rounds are drawn as: the integration's loaded round if the frame lists it, else <see cref="Ammo"/>.</summary>
+        public ThingDef MagazineAmmoShown
+        {
+            get
+            {
+                ThingDef shown = ExternalReading?.ammo;
+                return shown != null && Frame?.AmmoOption(shown) != null ? shown : Ammo;
+            }
+        }
 
         public void SetParts(List<GraphWeaponPartDef> next)
         {
@@ -118,6 +153,7 @@ namespace Helodrace.ModernWar.ModularGraph
             launcherResolved = false;
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
+            NotifyChanged();
         }
 
         private GraphAimPose lastAim = new GraphAimPose { frame = -1000 };

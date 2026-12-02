@@ -162,10 +162,10 @@ public sealed partial class Checks : GameComponent
 
         // Ammunition: the tree-modding 5.56 cartridges, their bullets in combat and their report.
         GraphWeaponFrameDef m4Frame = m4Comp.Frame;
-        Check(m4Frame.ammunition.Count == 6 && m4Frame.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855A1_Ammo")
+        Check(m4Frame.ammunition.Count == 9 && m4Frame.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855A1_Ammo")
               && m4Frame.ammunition.All(o => ContentFinder<Texture2D>.Get(o.roundTexPath, false) != null)
-              && DefDatabase<GraphWeaponFrameDef>.AllDefs.All(f => f.ammunition.Count == 6),
-            "Every AR-15 frame lists the six 5.56 cartridges with their round images, M855A1 from the factory");
+              && DefDatabase<GraphWeaponFrameDef>.AllDefs.All(f => f.ammunition.Count == 9),
+            "Every AR-15 frame lists the nine 5.56 cartridges (three of them tracers) with their round images, M855A1 from the factory");
         Check(DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "upper_receiver").All(p => p.chamberRound != null)
               && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "magazine").All(p => p.magazineRound != null),
             "Uppers know where a chambered round sits and magazines where their top round sits");
@@ -790,8 +790,8 @@ public sealed partial class Checks : GameComponent
         Check(railTile.status == GraphTileStatus.NoMount && !railTile.missing.NullOrEmpty() && !railTile.Usable,
             "The free-floating rail's tile says it has no mount (needs: " + railTile.missing + ")");
         dialog.SelectSlot(Dialog_GraphModularWeapon.AmmoSlot);
-        Check(dialog.CatalogTiles.Count == 6 && dialog.CatalogTiles.Count(t => t.status == GraphTileStatus.AmmoLoaded) == 1
-              && dialog.CatalogTiles.All(t => t.ammo != null), "The ammunition slot's catalog shows the six cartridges, one loaded");
+        Check(dialog.CatalogTiles.Count == 9 && dialog.CatalogTiles.Count(t => t.status == GraphTileStatus.AmmoLoaded) == 1
+              && dialog.CatalogTiles.All(t => t.ammo != null), "The ammunition slot's catalog shows the nine cartridges, one loaded");
         yield return 20;
         Shot("window-catalog-ammo.png");
         yield return 20;

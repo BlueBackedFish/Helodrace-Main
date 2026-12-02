@@ -136,7 +136,8 @@ namespace Helodrace.ModernWar.ModularGraph
             if (map == null || !caster.Spawned) return;
             Vector3 origin = caster.DrawPos.ToNative();
             BuildingProperties building = caster.def.building;
-            bool turret = caster is Building_TurretGun && building != null;
+            // Any turret building: an integration may draw turrets with its own Building_Turret class.
+            bool turret = caster is Building_Turret && building != null;
             if (turret) origin += new Vector3(building.turretTopOffset.x, 0f, building.turretTopOffset.y);
             bool aimed = verb.CurrentTarget.IsValid;
             Vector3 target = aimed ? verb.CurrentTarget.CenterVector3.ToNative() : origin;

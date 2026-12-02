@@ -134,7 +134,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
 
             // Rounds left in the magazine, behind its body (they show through the PMAG's window).
-            string roundTexPath = comp.Frame.AmmoOption(comp.Ammo)?.roundTexPath;
+            string roundTexPath = comp.Frame.AmmoOption(comp.MagazineAmmoShown)?.roundTexPath;
             // A mixed magazine shows each round of its order, the next one at the feed lips.
             CompPersonalMagazine mixed = comp.parent.TryGetComp<CompPersonalMagazine>();
             Func<int, string> mixedTexPath = mixed?.MixedProjectile == null ? null

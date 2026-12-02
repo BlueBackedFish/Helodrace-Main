@@ -1082,7 +1082,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     // The rounds left in the magazine, below the feed-lip round (AddRounds draws that one). They move
                     // and fade with the magazine; no node, so they get no selection rim.
                     stackLayers.Clear();
-                    GraphMagazineStackUtility.AddLayers(node.def, comp.Frame.AmmoOption(comp.Ammo)?.roundTexPath, MagazineRoundsShown(node.def), 2, stackLayers);
+                    GraphMagazineStackUtility.AddLayers(node.def, comp.Frame.AmmoOption(comp.MagazineAmmoShown)?.roundTexPath, MagazineRoundsShown(node.def), 2, stackLayers);
                     foreach (GraphPartLayer layer in stackLayers)
                         drawItems.Add(new DrawItem { part = node.def, layer = layer, shift = shift, alpha = alpha });
                 }
