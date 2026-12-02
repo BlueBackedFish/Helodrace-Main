@@ -248,7 +248,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             sample.Clear();
             sample.def = def;
-            bool leftSeen = false, rightSeen = false, leftHidden = false, rightHidden = false;
+            bool leftSeen = false, rightSeen = false, leftHidden = false, rightHidden = false, hasSpare = false;
             foreach (GraphAnimTrack track in def.tracks)
             {
                 float v = track.Sample(time);
@@ -287,11 +287,12 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 GraphAnimSample.Move move;
                 string slot = null;
+                bool spare = target.StartsWith("spare:");
                 if (target == "weapon") move = sample.weapon;
                 else
                 {
-                    slot = target.Substring(5);
-                    sample.slots.TryGetValue(slot, out move);
+                    slot = target.Substring(spare ? 6 : 5);
+                    (spare ? sample.spares : sample.slots).TryGetValue(slot, out move);
                 }
                 switch (track.channel)
                 {
@@ -304,12 +305,16 @@ namespace Helodrace.ModernWar.ModularGraph
                     case "visible": move.hidden |= v < 0.5f; break;
                 }
                 if (slot == null) sample.weapon = move;
+                else if (spare) sample.spares[slot] = move;
                 else sample.slots[slot] = move;
+                hasSpare |= spare;
             }
             sample.left.visible = leftSeen && !leftHidden;
             sample.right.visible = rightSeen && !rightHidden;
-            foreach (GraphAnimEvent e in def.events)
-                if (e.name == "MagIn" && e.t <= time) sample.magazineFull = true;
+            // With a spare the fresh magazine is the spare (always full) and the installed one keeps its count to the end.
+            if (!hasSpare)
+                foreach (GraphAnimEvent e in def.events)
+                    if (e.name == "MagIn" && e.t <= time) sample.magazineFull = true;
         }
     }
 

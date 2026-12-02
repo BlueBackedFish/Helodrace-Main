@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
 using Verse;
@@ -12,7 +13,9 @@ namespace Helodrace.ModernWar.ModularGraph
     /// Builds the map outline of a graph rifle in game, replacing hand-made _Outline files: the
     /// alpha of every installed layer is merged at map resolution, grown by a distance
     /// transform, and stored as one black silhouette drawn under the part layers. One texture
-    /// is cached per part combination.
+    /// is cached per part combination. While a clip moves parts out of place, <see cref="ForClip"/>
+    /// splits the outline into the parts that stay and one silhouette per part that moves, and
+    /// <see cref="ForTexture"/> outlines a single loose image (an ejected case, a dropped magazine).
     /// </summary>
     public static class GraphWeaponOutline
     {
@@ -31,44 +34,174 @@ namespace Helodrace.ModernWar.ModularGraph
             public Vector2 sizeCells;
         }
 
+        /// <summary>How a part outline of a clip follows the clip.</summary>
+        public enum ClipPartKind
+        {
+            /// <summary>Moves with its slot's track (and its positioning parents): <see cref="GraphWeaponAnimPose.Apply"/>.</summary>
+            Slot,
+            /// <summary>The second copy of the part drawn by a <c>spare:</c> track: <see cref="GraphWeaponAnimPose.ApplySpare"/>.</summary>
+            Spare,
+            /// <summary>Charging handle layers, pulled back by the handle travel, then moved with their part.</summary>
+            Handle,
+        }
+
+        public sealed class ClipPart
+        {
+            public Silhouette silhouette;
+            public GraphPartNode node;
+            public ClipPartKind kind;
+        }
+
+        /// <summary>The outline of a rifle while a clip plays: what the clip leaves in place, and each part it moves.</summary>
+        public sealed class ClipOutline
+        {
+            /// <summary>Parts the clip never moves; null when it moves all of them.</summary>
+            public Silhouette still;
+            public readonly List<ClipPart> parts = new List<ClipPart>();
+        }
+
         private static readonly Dictionary<string, Silhouette> cache = new Dictionary<string, Silhouette>();
         private static readonly Dictionary<string, byte[]> alphaCache = new Dictionary<string, byte[]>();
+        private static readonly ConditionalWeakTable<GraphWeaponAssembly, Dictionary<GraphWeaponAnimDef, ClipOutline>> clipCache
+            = new ConditionalWeakTable<GraphWeaponAssembly, Dictionary<GraphWeaponAnimDef, ClipOutline>>();
+        private static readonly List<(GraphPartLayer layer, Vector2 shift)> items = new List<(GraphPartLayer, Vector2)>();
+
+        private sealed class AssemblyOutline
+        {
+            public Silhouette silhouette;
+        }
+
+        private static readonly ConditionalWeakTable<GraphWeaponAssembly, AssemblyOutline> assemblyCache
+            = new ConditionalWeakTable<GraphWeaponAssembly, AssemblyOutline>();
 
         public static Silhouette For(GraphWeaponAssembly assembly)
         {
+            if (assemblyCache.TryGetValue(assembly, out AssemblyOutline known)) return known.silhouette;
+            Silhouette built = Build(assembly);
+            assemblyCache.Add(assembly, new AssemblyOutline { silhouette = built });
+            return built;
+        }
+
+        private static Silhouette Build(GraphWeaponAssembly assembly)
+        {
+            items.Clear();
+            foreach (GraphPartNode node in assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers) items.Add((layer, node.shift));
+            return ForLayers(items);
+        }
+
+        /// <summary>
+        /// Outline of one loose image of <paramref name="size"/> source canvas pixels, for drawing a thing that has left the
+        /// rifle (a case, a dropped magazine). <see cref="Silhouette.center"/> is then the image centre (size / 2), so the
+        /// silhouette is drawn at the image's own centre and rotation, below it.
+        /// </summary>
+        public static Silhouette ForTexture(string texPath, Vector2 size)
+        {
+            items.Clear();
+            items.Add((new GraphPartLayer { texPath = texPath, offset = new GraphPoint { x = 0f, y = 0f }, size = new GraphPoint { x = size.X, y = size.Y } }, Vector2.Zero));
+            return ForLayers(items);
+        }
+
+        /// <summary>Outline of the given layers placed at their part shifts (cached by layers and placement).</summary>
+        public static Silhouette ForLayers(List<(GraphPartLayer layer, Vector2 shift)> layers)
+        {
             var key = new StringBuilder();
-            foreach (GraphPartNode node in assembly.Supported) key.Append(node.def.defName).Append('|');
+            foreach ((GraphPartLayer layer, Vector2 shift) in layers)
+                key.Append(layer.texPath).Append('@').Append(layer.offset.Value.X + shift.X).Append(',').Append(layer.offset.Value.Y + shift.Y)
+                    .Append('#').Append(layer.size.Value.X).Append(',').Append(layer.size.Value.Y).Append('|');
             string signature = key.ToString();
             Silhouette result;
             if (!cache.TryGetValue(signature, out result))
             {
-                result = Build(assembly);
+                result = Build(layers);
                 cache[signature] = result;
             }
             return result;
         }
 
-        private static Silhouette Build(GraphWeaponAssembly assembly)
+        /// <summary>
+        /// Splits the outline for a clip: slots it moves (and the parts they position), its <c>spare:</c> copies and,
+        /// when it works the charging handle, the handle's layers get their own silhouettes; the rest stays one outline.
+        /// </summary>
+        public static ClipOutline ForClip(GraphWeaponAssembly assembly, GraphWeaponAnimDef def)
         {
-            Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
+            Dictionary<GraphWeaponAnimDef, ClipOutline> byDef = clipCache.GetOrCreateValue(assembly);
+            if (byDef.TryGetValue(def, out ClipOutline result)) return result;
+            var movedSlots = new HashSet<string>();
+            var spareSlots = new HashSet<string>();
+            bool handle = false;
+            foreach (GraphAnimTrack track in def.tracks)
+            {
+                if (track.target.StartsWith("slot:")) movedSlots.Add(track.target.Substring(5));
+                else if (track.target.StartsWith("spare:")) spareSlots.Add(track.target.Substring(6));
+                else if (track.target == "pose" && track.channel == "handle") handle = true;
+            }
+            result = new ClipOutline();
+            var still = new List<(GraphPartLayer, Vector2)>();
             foreach (GraphPartNode node in assembly.Supported)
+            {
+                bool moved = MovesWith(node, movedSlots);
+                var own = new List<(GraphPartLayer, Vector2)>();
+                var handleLayers = new List<(GraphPartLayer, Vector2)>();
                 foreach (GraphPartLayer layer in node.def.layers)
                 {
-                    min = Vector2.Min(min, layer.offset.Value + node.shift);
-                    max = Vector2.Max(max, layer.offset.Value + node.shift + layer.size.Value);
+                    if (handle && layer.motion == GraphPartMotion.ChargingHandle) handleLayers.Add((layer, node.shift));
+                    else if (moved) own.Add((layer, node.shift));
+                    else still.Add((layer, node.shift));
                 }
+                if (own.Count > 0) AddPart(result, own, node, ClipPartKind.Slot);
+                if (handleLayers.Count > 0) AddPart(result, handleLayers, node, ClipPartKind.Handle);
+                if (spareSlots.Contains(node.def.slot))
+                {
+                    var spare = new List<(GraphPartLayer, Vector2)>();
+                    foreach (GraphPartLayer layer in node.def.layers) spare.Add((layer, node.shift));
+                    AddPart(result, spare, node, ClipPartKind.Spare);
+                }
+            }
+            result.still = still.Count > 0 ? ForLayers(still) : null;
+            byDef[def] = result;
+            return result;
+        }
+
+        private static void AddPart(ClipOutline outline, List<(GraphPartLayer, Vector2)> layers, GraphPartNode node, ClipPartKind kind)
+        {
+            Silhouette silhouette = ForLayers(layers);
+            if (silhouette != null) outline.parts.Add(new ClipPart { silhouette = silhouette, node = node, kind = kind });
+        }
+
+        /// <summary>True when the node or one of its positioning parents is in <paramref name="slots"/>.</summary>
+        private static bool MovesWith(GraphPartNode node, HashSet<string> slots)
+        {
+            for (int depth = 0; node != null && depth < 32; depth++)
+            {
+                if (slots.Contains(node.def.slot)) return true;
+                GraphPartNode parent = null;
+                foreach (GraphLinkState link in node.links)
+                    if (link.link.positions) parent = link.provider;
+                node = parent;
+            }
+            return false;
+        }
+
+        private static Silhouette Build(List<(GraphPartLayer layer, Vector2 shift)> layers)
+        {
+            Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
+            foreach ((GraphPartLayer layer, Vector2 shift) in layers)
+            {
+                min = Vector2.Min(min, layer.offset.Value + shift);
+                max = Vector2.Max(max, layer.offset.Value + shift + layer.size.Value);
+            }
             if (min.X > max.X) return null;
             int width = (int)MathF.Ceiling((max.X - min.X) * Scale) + Padding * 2;
             int height = (int)MathF.Ceiling((max.Y - min.Y) * Scale) + Padding * 2;
             var mask = new byte[width * height];
-            foreach (GraphPartNode node in assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+            foreach ((GraphPartLayer layer, Vector2 shift) in layers)
                 {
                     int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
                     int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
                     byte[] alpha = LayerAlpha(layer.texPath, w, h);
                     if (alpha == null) continue;
-                    Vector2 corner = (layer.offset.Value + node.shift - min) * Scale;
+                    Vector2 corner = (layer.offset.Value + shift - min) * Scale;
                     int x0 = (int)MathF.Round(corner.X) + Padding, y0 = (int)MathF.Round(corner.Y) + Padding;
                     for (int y = 0; y < h; y++)
                     {

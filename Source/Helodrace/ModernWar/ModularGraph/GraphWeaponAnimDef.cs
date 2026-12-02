@@ -57,7 +57,9 @@ namespace Helodrace.ModernWar.ModularGraph
 
     /// <summary>
     /// The keys of one channel of one target. Targets: <c>weapon</c> (the whole rifle), <c>pose</c> (moving parts),
-    /// <c>slot:&lt;slot&gt;</c> (an installed part and the parts it positions) and <c>hand:left</c>/<c>hand:right</c>.
+    /// <c>slot:&lt;slot&gt;</c> (an installed part and the parts it positions), <c>spare:&lt;slot&gt;</c> (a second copy of
+    /// the installed part, e.g. the fresh magazine while the old one is still in the hand, drawn full and only while
+    /// its <c>visible</c> channel is on) and <c>hand:left</c>/<c>hand:right</c>.
     /// </summary>
     public sealed class GraphAnimTrack
     {
@@ -170,7 +172,8 @@ namespace Helodrace.ModernWar.ModularGraph
                     continue;
                 }
                 bool pose = track.target == "pose";
-                bool part = track.target == "weapon" || track.target.StartsWith("slot:") || track.target == "hand:left" || track.target == "hand:right";
+                bool part = track.target == "weapon" || track.target.StartsWith("slot:") || track.target.StartsWith("spare:")
+                    || track.target == "hand:left" || track.target == "hand:right";
                 if (!pose && !part) yield return "unknown track target " + track.target;
                 else if (pose && !PoseChannels.Contains(track.channel) || part && !PartChannels.Contains(track.channel))
                     yield return track.target + ": unknown channel " + track.channel;
@@ -200,6 +203,8 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         public readonly Dictionary<string, Move> slots = new Dictionary<string, Move>();
+        /// <summary>Second copies of installed parts (<c>spare:</c> tracks), relative to the part's assembled place.</summary>
+        public readonly Dictionary<string, Move> spares = new Dictionary<string, Move>();
         public Move weapon;
         public float? carrier, handle, trigger, hammer;
         public Hand left, right;
@@ -210,6 +215,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public void Clear()
         {
             slots.Clear();
+            spares.Clear();
             weapon = default;
             carrier = handle = trigger = hammer = null;
             left = right = default;
@@ -224,7 +230,9 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 foreach (Move move in slots.Values)
                     if (move.hidden || move.offset != Vector2.Zero || move.rot != 0f) return true;
-                return false;
+                foreach (Move move in spares.Values)
+                    if (!move.hidden) return true;
+                return handle > 0f;
             }
         }
     }

@@ -26,6 +26,18 @@ namespace Helodrace.ModernWar.ModularGraph
             return true;
         }
 
+        /// <summary>
+        /// Places a layer of the spare copy of <paramref name="node"/>: its own move from the assembled place, then the
+        /// whole rifle (the spare is held in the hand, not carried by the part's parents). False when there is no spare
+        /// now or it is hidden.
+        /// </summary>
+        public static bool ApplySpare(GraphAnimSample sample, CompGraphModularWeapon comp, GraphPartNode node, ref Vector2 center, ref float angle)
+        {
+            if (!sample.spares.TryGetValue(node.def.slot, out GraphAnimSample.Move move) || move.hidden) return false;
+            Transform(Local(move, node.Center) * WeaponMatrix(sample, comp), ref center, ref angle);
+            return true;
+        }
+
         /// <summary>Moves a point of the whole rifle (the outline).</summary>
         public static void ApplyWeapon(GraphAnimSample sample, CompGraphModularWeapon comp, ref Vector2 center, ref float angle)
             => Transform(WeaponMatrix(sample, comp), ref center, ref angle);

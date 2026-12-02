@@ -139,6 +139,30 @@ namespace Helodrace.ModernWar.ModularGraph
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle, slot = node.def.slot });
                 }
 
+            // A clip's spare copy of a part (the fresh magazine while the old one is still in the hand).
+            if (sample != null && sample.spares.Count > 0)
+                foreach (GraphPartNode node in comp.Assembly.Supported)
+                {
+                    if (!sample.spares.ContainsKey(node.def.slot)) continue;
+                    foreach (GraphPartLayer layer in node.def.layers)
+                    {
+                        Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
+                        float angle = layer.rotation;
+                        if (!GraphWeaponAnimPose.ApplySpare(sample, comp, node, ref center, ref angle)) break;
+                        placed.Add(new Placed { layer = layer, center = center, size = layer.size.Value, angle = angle, slot = node.def.slot });
+                    }
+                    if (node.def.magazineStack == null) continue;
+                    stackLayers.Clear();
+                    GraphMagazineStackUtility.AddLayers(node.def, comp.Frame.AmmoOption(comp.MagazineAmmoShown)?.roundTexPath, node.def.capacity, 1, stackLayers);
+                    foreach (GraphPartLayer layer in stackLayers)
+                    {
+                        Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
+                        float angle = layer.rotation;
+                        if (!GraphWeaponAnimPose.ApplySpare(sample, comp, node, ref center, ref angle)) break;
+                        placed.Add(new Placed { layer = layer, center = center, size = layer.size.Value, angle = angle });
+                    }
+                }
+
             // Rounds left in the magazine, behind its body (they show through the PMAG's window).
             string roundTexPath = comp.Frame.AmmoOption(comp.MagazineAmmoShown)?.roundTexPath;
             // A mixed magazine shows each round of its order, the next one at the feed lips.
@@ -330,15 +354,39 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphAnimSample sample = null)
         {
             Vector2 reference = ReferenceCenter(comp.Frame);
-            GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
-            // The outline is the assembled silhouette: it follows the whole rifle, but not parts moved out of place.
-            if (outline != null && (sample == null || !sample.MovesParts))
+            // The outline is the assembled silhouette and follows the whole rifle; while a clip moves parts out of place,
+            // the parts it leaves alone and each part it moves are outlined separately (GraphWeaponOutline.ForClip).
+            if (sample?.def != null && sample.MovesParts)
             {
-                Vector2 outlineCenter = outline.center;
-                float outlineAngle = 0f;
-                if (sample != null) GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref outlineCenter, ref outlineAngle);
-                DrawPlane(mesh, outline.material, origin, Local(outlineCenter, reference, flipped), OutlineAltitude,
-                    outline.sizeCells, bodyAngle + (flipped ? -outlineAngle : outlineAngle), bodyAngle);
+                GraphWeaponOutline.ClipOutline split = GraphWeaponOutline.ForClip(comp.Assembly, sample.def);
+                if (split.still != null)
+                {
+                    Vector2 center = split.still.center;
+                    float angle = 0f;
+                    GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref center, ref angle);
+                    DrawOutline(mesh, split.still, origin, center, angle, reference, flipped, bodyAngle);
+                }
+                foreach (GraphWeaponOutline.ClipPart part in split.parts)
+                {
+                    Vector2 center = part.silhouette.center;
+                    float angle = 0f;
+                    if (part.kind == GraphWeaponOutline.ClipPartKind.Handle) center.X -= pose.handleTravel * comp.Frame.carrierTravel;
+                    bool shown = part.kind == GraphWeaponOutline.ClipPartKind.Spare
+                        ? GraphWeaponAnimPose.ApplySpare(sample, comp, part.node, ref center, ref angle)
+                        : GraphWeaponAnimPose.Apply(sample, comp, part.node, ref center, ref angle);
+                    if (shown) DrawOutline(mesh, part.silhouette, origin, center, angle, reference, flipped, bodyAngle);
+                }
+            }
+            else
+            {
+                GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
+                if (outline != null)
+                {
+                    Vector2 center = outline.center;
+                    float angle = 0f;
+                    if (sample != null) GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref center, ref angle);
+                    DrawOutline(mesh, outline, origin, center, angle, reference, flipped, bodyAngle);
+                }
             }
             GraphThermalState thermal = comp.Thermal;
             if (!thermal.Visible) thermal = null;
@@ -417,6 +465,11 @@ namespace Helodrace.ModernWar.ModularGraph
             Matrix4x4 matrix = SpatialMath.CreateTransform(position, rotation, new Vector3(size.X, 1f, size.Y));
             Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
         }
+
+        private static void DrawOutline(Mesh mesh, GraphWeaponOutline.Silhouette outline, Vector3 origin, Vector2 center, float angle,
+            Vector2 reference, bool flipped, float bodyAngle)
+            => DrawPlane(mesh, outline.material, origin, Local(center, reference, flipped), OutlineAltitude,
+                outline.sizeCells, bodyAngle + (flipped ? -angle : angle), bodyAngle);
 
         private static void DrawPlane(Mesh mesh, Material material, Vector3 origin, Vector2 local, float altitude,
             Vector2 size, float yaw, float bodyAngle)
