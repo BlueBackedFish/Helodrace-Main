@@ -54,6 +54,17 @@ namespace Helodrace
         /// <summary>Cells added to the range of the holder's pistol sharpshooter mode, whatever the reload setting.</summary>
         public float pistolModeRangeBonus;
 
+        /// <summary>Product of the holder's trait reload-time factors (1 without such a trait).</summary>
+        public static float ReloadTimeFactor(Pawn pawn)
+        {
+            List<Trait> traits = pawn?.story?.traits?.allTraits;
+            float factor = 1f;
+            if (traits == null) return factor;
+            for (int i = 0; i < traits.Count; i++)
+                factor *= traits[i].def.GetModExtension<RevolverReloadTraitExtension>()?.reloadTimeFactor ?? 1f;
+            return factor;
+        }
+
         public static float PistolModeRangeBonus(Pawn pawn)
         {
             List<Trait> traits = pawn?.story?.traits?.allTraits;
@@ -142,7 +153,7 @@ namespace Helodrace
         {
             List<Trait> traits = pawn?.story?.traits?.allTraits;
             float factor = 1f;
-            if (traits == null || PersonalReload.Enabled) return factor;
+            if (traits == null || PersonalReload.Enabled || PersonalReload.ExternalAmmunitionOwner) return factor;
             for (int i = 0; i < traits.Count; i++)
                 factor *= traits[i].def.GetModExtension<RevolverReloadTraitExtension>()?.fanningCooldownFactorWithoutReload ?? 1f;
             return factor;

@@ -56,14 +56,14 @@ namespace Helodrace
         }
     }
 
-    /// <summary>The gunslinger's cooldown bonus applies while reloading is not tracked; with it, the bonus is faster revolver reloads.</summary>
+    /// <summary>The gunslinger's cooldown bonus applies while reloading is not tracked; with it, or when an integration owns ammunition and reloading, the bonus is faster revolver reloads.</summary>
     [HarmonyPatch(typeof(StatExtension), nameof(StatExtension.GetStatValue))]
     public static class Patch_StatExtension_GunslingerCooldown
     {
         [HarmonyPostfix]
         public static void Postfix(Thing thing, StatDef stat, ref float __result)
         {
-            if (stat != StatDefOf.RangedCooldownFactor || !(thing is Pawn pawn) || PersonalReload.Enabled) return;
+            if (stat != StatDefOf.RangedCooldownFactor || !(thing is Pawn pawn) || PersonalReload.Enabled || PersonalReload.ExternalAmmunitionOwner) return;
             System.Collections.Generic.List<Trait> traits = pawn.story?.traits?.allTraits;
             if (traits == null) return;
             for (int i = 0; i < traits.Count; i++)

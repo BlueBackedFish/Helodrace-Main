@@ -906,3 +906,25 @@ Main에 포탑 복합탄띠, 개인화기 복합탄창, 실험적 개인화기 �
 ### 21.4 세션
 
 A 고정화기(Opus) · B 그래프 모듈러 화기 CE(Opus) · C 파편화·폭압 설계(Opus) · D 탄종 분류·XM1060(Sonnet) · E 복합 방탄 수치 감사(Sonnet) · F 맨인블랙(Sonnet) · M 미사일·표적획득(Opus) · H 애니메이션 편집기(Opus) · G CROWS(Opus, A 이후).
+
+## 22. F 기록: 맨인블랙 총잡이 — CE에서 리볼버 장전 시간 감소 (2026-12-02)
+
+총잡이 특성(`HD_FrontierSixgunTraining`, 맨인블랙 백스토리 고정)의 "속사 시 쿨다운 ×0.85"는 Main에서 `PersonalReload.Enabled`가 거짓일 때만 적용됐다. CE가 켜지면 `Enabled`가 항상 거짓이라 CE에서도 쿨다운 감소가 걸렸고, 실제 병목인 CE 재장전은 그대로였다.
+
+**Main(CE 이름 없음)**: `Patch_StatExtension_GunslingerCooldown`과 `CompPersonalMagazine.FanningCooldownFactor`가 `PersonalReload.ExternalAmmunitionOwner`일 때도 물러난다. CE off 동작은 바뀌지 않는다(재장전 설정 off → ×0.85·패닝 ×0.5, on → 재장전 ×0.3). `RevolverReloadTraitExtension.ReloadTimeFactor(Pawn)`을 추가해 어댑터가 특성 값(0.3)을 읽게 했다.
+
+**CE 어댑터**:
+- `StatPart_RevolverReloadCE`(`CERevolverReload.cs`)를 CE `ReloadSpeed`(폰 스탯)에 등록(`Patches/CombatExtended_HelodRevolverReload.xml`). CE는 재장전 시작 시 `reloadTime × CE_RangedWeapon_ReloadFactor / pawn.ReloadSpeed`로 틱을 계산하므로, 주무기가 리볼버일 때 `ReloadSpeed × (1/0.3)`이면 재장전 시간이 정확히 ×0.3이다. 스탯 설명에 "총잡이(리볼버)" 줄이 표시된다.
+- 리볼버류 판별: `PersonalMagazineExtension.revolver == true`(콜트 SAA, 콜트 아미 1860, S&W 모델 3) 또는 바닐라 `Gun_Revolver`·`Gun_Revolver_Unique`. 다른 모드의 리볼버를 넣으려면 `StatPart_RevolverReloadCE.RevolverDefNames`나 해당 정의의 `PersonalMagazineExtension.revolver`를 쓴다.
+- 특성 설명: CE 활성 시 영어는 패치로, 한국어는 CE 어댑터의 `DefInjected/TraitDef`(Main 뒤에 로드되어 덮어씀)로 "재장전 시간 ×30%, 쿨다운 문구 없음"으로 교체. 새 Keyed 키는 `HD_RevolverReloadCE_StatFactor`(영/한).
+- 패닝(권총 명사수 모드): CE에서는 `ExternallyOwned`라 Main의 패닝 쿨다운 경로를 원래 타지 않는다. 변경 없음. 권총 명사수 모드 사거리 +3은 그대로.
+
+검증: Main·CE 어댑터 Release 빌드 경고/오류 0(DLL 미커밋). 인게임은 아직 안 봤다.
+
+### 인게임 확인 목록
+1. CE off, 재장전 설정 off: 맨인블랙 SAA 쿨다운 ×0.85 그대로, 특성 설명(원문) 변화 없음.
+2. CE off, 재장전 설정 on: 리볼버 재장전 ×0.3 그대로.
+3. CE on: 맨인블랙 폰 정보 → 총잡이 특성 설명이 재장전 문구(쿨다운 문구 없음), 한국어로도 확인.
+4. CE on: SAA 장착 폰의 "재장전 속도" 스탯 설명에 "총잡이(리볼버)" 줄과 ×333%. 다른 총(소총)을 들면 줄 없음.
+5. CE on: SAA 완전 소진 후 재장전 소요 시간이 일반 폰의 약 30%. S&W 모델 3, 바닐라 리볼버도 동일.
+6. CE on: 일반 폰·권총 아닌 무기 재장전 시간 불변, 쿨다운 스탯에 0.85가 들어가지 않음.
