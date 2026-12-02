@@ -17,7 +17,7 @@
     <defName>HD_Layup_ESAPI</defName>
     <label>ESAPI-class plate</label>
     <layers>
-      <li><material>HD_Armor_BoronCarbide</material><thicknessMillimeters>8.5</thicknessMillimeters></li>
+      <li><material>HD_Armor_BoronCarbideEnhanced</material><thicknessMillimeters>8.5</thicknessMillimeters></li>
       <li><material>HD_Armor_UHMWPE</material><thicknessMillimeters>11</thicknessMillimeters></li>
     </layers>
   </Helodrace.Ballistics.ArmorLayupDef>
@@ -26,7 +26,7 @@
     <defName>HD_Layup_RAMPART4800</defName>
     <label>RAMPART 4800 plate</label>
     <layers>
-      <li><material>HD_Armor_BoronCarbide</material><thicknessMillimeters>8</thicknessMillimeters></li>
+      <li><material>HD_Armor_BoronCarbideEnhanced</material><thicknessMillimeters>8</thicknessMillimeters></li>
       <li><material>HD_Armor_UHMWPE</material><thicknessMillimeters>13</thicknessMillimeters></li>
     </layers>
   </Helodrace.Ballistics.ArmorLayupDef>

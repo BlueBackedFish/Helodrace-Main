@@ -19,6 +19,7 @@
     <Compile Include="FragmentFieldTests.cs" />
     <Compile Include="CombatExtendedBridgeTests.cs" />
     <Compile Include="CombatExtendedWarheadTests.cs" />
+    <Compile Include="CombatExtendedArmorAudit.cs" />
     <Compile Include="../../Helodrace/Ballistics/Core/*.cs" LinkBase="Core" />
   </ItemGroup>
 </Project>

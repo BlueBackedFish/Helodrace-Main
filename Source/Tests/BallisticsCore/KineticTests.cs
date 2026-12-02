@@ -223,16 +223,16 @@ internal static class KineticTests
         Round pistol = R("919M882"), acp = R("45ACP"), carbine = R("30Carbine"), blk = R("300BLKTACTX"), pedersen = R("3018Auto");
         Round m2ball = R("3006M2Ball"), m1ball = R("3006M1Ball"), m193 = R("556M193"), m855 = R("556M855"), mk262 = R("556MK262");
         Round mk318 = R("556MK318"), a1 = R("556M855A1"), m995 = R("556M995"), m80 = R("76251M80"), m80a1 = R("76251M80A1");
-        Round ball50 = R("12799M2Ball"), api50 = R("12799M8"), api20 = rounds["HD_Projectile_20mmAPI"];
+        Round m2ap = R("3006M2AP"), ball50 = R("12799M2Ball"), api50 = R("12799M8"), api20 = rounds["HD_Projectile_20mmAPI"];
         Round[] sapiStops = { pistol, acp, carbine, blk, pedersen, m2ball, m1ball, m193, m855, mk262, mk318 };
         Round[] esapiStops = sapiStops.Concat(new[] { a1, m80a1, m80 }).ToArray();
 
         // Target table (Docs/Ballistic_Protection_System.md phase 2): stop <= 1 %, perforate >= 60 %,
         // reference velocity, normal incidence, undamaged.
         // Plates are worn in the IBTV carrier over its HG2 soft panel: evaluate the worn stack.
-        // Combat Extended display rating (mm RHA against a soft 8 g reference round): ordered like the protection levels.
+        // Combat Extended display rating (mm RHA against a hard-steel-core 8 g reference round): ordered like the protection levels.
         float Rating(string name) => 1000f * KineticBulletModel.LayupEquivalentThickness(layups[name],
-            materials["HD_Armor_RHA"], PenetratorClass.Soft, 0.008f, 0.00782f);
+            materials["HD_Armor_RHA"], PenetratorClass.HardSteel, 0.008f, 0.00782f);
         check(Rating("HD_Layup_ESAPI") > Rating("HD_Layup_SAPI") && Rating("HD_Layup_SAPI") > Rating("HD_Layup_SoftHG2")
             && Rating("HD_Layup_SoftHG2") > Rating("HD_Layup_SoftHG1") && Rating("HD_Layup_SoftHG1") > 0f
             && Rating("HD_Layup_ShieldRF3") > Rating("HD_Layup_ShieldHG2"), "CE layup ratings follow protection levels");
@@ -241,9 +241,10 @@ internal static class KineticTests
 
         foreach (string plate in new[] { "HD_Layup_SAPI", "HD_Layup_ESAPI", "HD_Layup_RAMPART4800" })
             layups[plate + "+IBTV"] = layups[plate].Concat(layups["HD_Layup_SoftHG2"]).ToArray();
-        Expect("HD_Layup_SAPI+IBTV", layups, sapiStops, new[] { a1, m995, m80a1, ball50, api50, api20 });
-        Expect("HD_Layup_ESAPI+IBTV", layups, esapiStops, new[] { m995, ball50, api50, api20 });
-        Expect("HD_Layup_RAMPART4800+IBTV", layups, esapiStops, new[] { m995, ball50, api50, api20 });
+        Expect("HD_Layup_SAPI+IBTV", layups, sapiStops, new[] { a1, m995, m80a1, m2ap, ball50, api50, api20 });
+        // ESAPI and RAMPART are the RF3 class: they stop M2 AP (plan section 25, E3).
+        Expect("HD_Layup_ESAPI+IBTV", layups, esapiStops.Concat(new[] { m2ap }).ToArray(), new[] { m995, ball50, api50, api20 });
+        Expect("HD_Layup_RAMPART4800+IBTV", layups, esapiStops.Concat(new[] { m2ap }).ToArray(), new[] { m995, ball50, api50, api20 });
         Expect("HD_Layup_SoftHG2", layups, new[] { At(pistol, 448f), acp }, new[] { carbine, m193, m855, m2ball });
         Expect("HD_Layup_SoftHG1", layups, new[] { At(pistol, 398f), acp }, new[] { carbine, blk, m193, m855, m2ball });
         Expect("HD_Layup_ShieldHG2", layups, new[] { At(pistol, 448f), acp }, new[] { m193, m855, a1 });

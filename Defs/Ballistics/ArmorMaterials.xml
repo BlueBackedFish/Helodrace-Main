@@ -20,6 +20,22 @@
     <wearPerJoule>0.00333</wearPerJoule>
   </Helodrace.Ballistics.ArmorMaterialDef>
 
+  <!-- Enhanced boron carbide face for the ESAPI and RAMPART class plates [game]. Same density and core behaviour as boron
+       carbide except against hard-steel (AP) cores: raised so these plates stop M2 AP over the HG2 soft panel while SAPI
+       keeps its calibration (Docs/CombatExtended_Integration.md section 25). -->
+  <Helodrace.Ballistics.ArmorMaterialDef>
+    <defName>HD_Armor_BoronCarbideEnhanced</defName>
+    <label>enhanced boron carbide</label>
+    <family>Ceramic</family>
+    <densityKgM3>2520</densityKgM3>
+    <ballisticLimitCoefficient><soft>2320</soft><mildSteel>1920</mildSteel><hardSteel>2300</hardSteel><tungsten>1740</tungsten></ballisticLimitCoefficient>
+    <coreErosion><soft>0.73</soft><mildSteel>0.46</mildSteel><hardSteel>0.43</hardSteel><tungsten>0.28</tungsten></coreErosion>
+    <coreMushroom><soft>1.36</soft><mildSteel>1.27</mildSteel><hardSteel>1.2</hardSteel><tungsten>1.08</tungsten></coreMushroom>
+    <limitScatter>0.06</limitScatter>
+    <traumaTransfer>0.10</traumaTransfer>
+    <wearPerJoule>0.00333</wearPerJoule>
+  </Helodrace.Ballistics.ArmorMaterialDef>
+
   <Helodrace.Ballistics.ArmorMaterialDef>
     <defName>HD_Armor_UHMWPE</defName>
     <label>UHMWPE</label>
