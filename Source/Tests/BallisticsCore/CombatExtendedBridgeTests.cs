@@ -17,6 +17,7 @@ internal static class CombatExtendedBridgeTests
         HeightPinnedHits();
         ShieldFace();
         PartialPenetrationShare();
+        FragmentationSlowdown();
     }
 
     private static KineticMaterial Material(ArmorMaterialFamily family, float k, float erosion = 0f, float mushroom = 1f) =>
@@ -143,5 +144,19 @@ internal static class CombatExtendedBridgeTests
         dmg = 12f; pen = 5f;
         KineticBulletModel.ExcludeRemovedShare(20f, 10f, 0f, 0f, ref dmg, ref pen);
         check(dmg == 12f && pen == 5f, "Nothing removed leaves CE's values");
+    }
+    // §26: a CE-judged layer slows a fragmenting round by the reference round's speed ratio at CE's penetration
+    // before and after the layer (HelodraceCombatExtended.CEBulletFragmentation.SpeedRatio).
+    private static void FragmentationSlowdown()
+    {
+        const float mass = 0.008f, diameter = 0.00782f;
+        KineticMaterial rha = Material(ArmorMaterialFamily.Metal, 1680f);
+        float Speed(float mm) => KineticBulletModel.SpeedForThickness(rha, PenetratorClass.Soft, mm * 0.001f, mass, diameter);
+        float full = Speed(10.5f), half = Speed(5.25f), small = Speed(9.5f);
+        check(full > half && half > 0f, "Less RHA penetration is a slower reference round");
+        float ratio = half / full;
+        check(ratio > 0.5f && ratio < 1f, "Halving penetration keeps more than half the speed (V50 grows faster than linear)");
+        check(small / full > ratio && small / full < 1f, "A thin CE layer slows the round less than a thick one");
+        near(1.0, Speed(10.5f) / full, 1e-6, "No penetration lost, no slowdown");
     }
 }

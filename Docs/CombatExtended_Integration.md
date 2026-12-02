@@ -1086,3 +1086,117 @@ Main에 CE 이름 없는 중립 훅을 열었다.
   - `CompMixedBelt` 연동은 §20의 복합탄띠 CE 경로를 따른다.
 - CROWS는 360° 선회라 사격각 제한은 걸리지 않는다. 그래도 `ITurretTargetReset`을 구현해 두면 Main 규칙(거치 전환 등)이 그대로 닿는다.
 - 미리보기 `PlaceWorker_ShowExtendedTurretRadius`의 사거리 원은 아직 `Verb_Shoot`·`Verb_Spray`만 본다. CE 동사 화기의 사거리 원이 필요하면 이 조건을 넓힌다(Main 동작도 바뀌므로 따로 결정).
+
+## 26. C 기록: 탄체 파편화·EPR, 폭발 파편·폭압 도입 검토 (2026-12-02)
+
+§21의 C 항목이다. 1(탄체 파편화)은 구현했고, 2·3(도입 검토)은 선택지를 정리해 사용자 결정을 받는다(§26.4).
+
+### 26.1 탄체 파편화·EPR을 CE 경로에 연결 (Helodrace-CombatExtended `CEBulletFragmentation.cs`)
+
+원인(§11.3): Main의 상처 단계(`FinalizeAndAddInjury` Postfix)는 CE 피격에도 불린다. 하지만 `BulletFragmentationImpact.Current`를 여는 곳이 바닐라 `Projectile_FragmentingBullet.Impact`뿐이었다. 게다가 CE에서 헤로드 화기는 CE 투사체(CE 5.56 FMJ, `Bullet_HDM855A1` 등)를 쏜다. 이 투사체들에는 `BulletFragmentationExtension`이 없었다. 그래서 파편화와 EPR이 한 번도 일어나지 않았다.
+
+- 출처 연결 `CEBulletFragmentationSource`(DefModExtension): CE 투사체가 어떤 헤로드 투사체의 파편화 값과 속도 반감 거리를 쓸지 가리킨다. 수치는 Main Def 한 곳에만 둔다. 패치는 `Patches/CombatExtended_HelodBulletFragmentation.xml`이다.
+
+  | CE 투사체 | 헤로드 출처 | 비고 |
+  |---|---|---|
+  | `Bullet_HDM855A1` | `HD_Bullet_556M855A1_Proj` | EPR: 파편 1개(강철 관통자 분리) |
+  | `Bullet_556x45mmNATO_FMJ` | `HD_Bullet_556M855_Proj` | CE 볼탄 = SS109/M855 |
+  | `Bullet_556x45mmNATO_HP` | `HD_Bullet_556MK262_Proj` | 개방첨두 |
+  | `Bullet_762x51mmNATO_HP` | `HD_Bullet_76251MK319_Proj` | 개방첨두. CE 7.62 볼(M80)은 헤로드처럼 파편화하지 않음 |
+
+  CE 자체 FMJ·HP Def에 붙이므로 **같은 탄을 쓰는 CE 화기 전부가 같은 방식으로 파편화한다**. 탄의 성질로 보아 이렇게 정했다. 빼려면 이 패치 파일의 해당 연산만 지우면 된다.
+- 범위 `Patch_BulletCE_FragmentationScope`: `BulletCE.Impact` 전체를 감싸 파편화 문맥을 연다. 그 안에 CE 방어 루프와 상처 단계가 모두 들어간다.
+  - 진입 속도는 Main 규칙이다. CE 비행 거리(`origin` → `ExactPosition`, 칸)에 출처 Def의 `velocityHalfDistance`로 `RetainedVelocity`를 쓴다. CE off 바닐라 경로와 같은 거리 감쇠다. 모듈러 총열 속도 배율은 CE 경로에 없다(CE가 탄약 값을 소유).
+- 방어구: Main은 바닐라 방어 등급 합(`penetratedArmor`)으로 파편화를 줄인다. CE 단위(mm RHA)에는 그 척도가 없다. 그래서 CE에서는 등급 합을 0으로 두고 **탄의 감속**으로만 줄인다.
+  - 헤로드 레이어(판·헬멧·방패·레이업 의복): 바닐라 경로와 같은 `HumanoidBallisticImpact.ResolveLayup`이 잔속 비율로 `velocityFactor`를 깎는다(이미 있던 코드).
+  - CE가 판정한 의복 레이어: `TryPenetrateArmor` 전후의 CE 관통값(mm RHA)을 기준탄(8 g, 7.82 mm, 연질) 속도로 바꿔 그 비율을 곱한다 **[게임]**. 헤로드가 판정한 레이어는 원본을 건너뛰므로(`__runOriginal` false) 여기서 다시 세지 않는다. 자연 방어는 Main과 같이 세지 않는다.
+  - `GetAfterArmorDamage` 진입(같은 피해 정의일 때만)에서 맞은 부위와 진입 속도를 다시 맞춘다. 바닐라 `GetPostArmorDamage` 진입 패치의 CE판이다. CE의 부분 관통 둔상(Blunt 재귀)은 피해 정의가 달라 건드리지 않는다.
+- 상처: Main `Patch_DamageWorker_BulletFragmentation`을 그대로 쓴다(부위 인접성, 피해 예산, `HD_BulletFragment`). 부위 조건 `dinfo.HitPart == armorPart` 때문에 CE 방패가 팔로 돌린 피격은 파편화하지 않는다.
+- 요(yaw)는 Main에도 따로 모델이 없다. 파편화 상처가 요·파편화 상처를 함께 나타낸다.
+- CE off: 어댑터가 로드되지 않으므로 바뀌는 것이 없다. Main 런타임 코드는 고치지 않았다.
+
+### 26.2 검증
+
+- 빌드: Helodrace-CombatExtended 오류 0, 경고 0. Main 런타임 소스는 바뀌지 않았다. DLL은 커밋하지 않았다.
+- BallisticsCore 374,139개 검사 통과. `CombatExtendedBridgeTests.FragmentationSlowdown`을 추가했다(CE 레이어 감속 비율의 단조성·범위).
+- BulletFragmentation 102개 검사 통과.
+  - 이 테스트 프로젝트는 3e0c2e89d(레이어 방탄) 이후 컴파일되지 않고 있었다. 탄도 코어 타입(`PenetratorClass`, `PenetrationMechanism`, `ArmorMaterialDef`, `HumanoidBallisticImpact.WasResolved`)의 테스트 대역을 넣고, `SpatialMath.cs`·`GameGeometry.cs`를 링크해 고쳤다.
+- xpath 시뮬레이터(§16.3 `xpath_check.py`): 815개 연산 중 이 절의 패치 실패 0. 남은 실패 1건은 F의 `CombatExtended_HelodRevolverReload.xml`(`ReloadSpeed`에 `parts` 노드 없음)이다.
+- 인게임 확인 목록:
+  1. M4/M16 계열(5.56 FMJ), M249(M855A1)로 맨몸 폰 사격: 주 상처 옆 부위에 `HD_BulletFragment` 상처가 나는지. M855A1은 파편 1개만.
+  2. 헤로드 SAPI/ESAPI를 관통한 탄: 파편화가 줄거나 없어지는지. CE 방어구(다른 모드 조끼)를 관통한 탄도 줄어드는지.
+  3. 원거리(5.56 기준 반감 45칸 근처 이상): 파편화가 거의 일어나지 않는지.
+  4. 7.62 HP(M14 등), 5.56 HP: 파편화. 7.62 FMJ: 파편화 없음.
+  5. 동물·기계: 동물은 파편화, 기계(비육체)는 없음.
+  6. 방패 정면 피격 → 팔: 파편화 없음.
+  7. 로그 오류 없음(Harmony `__runOriginal` 매개변수 결합 포함).
+
+### 26.3 도입 검토 (결정 전)
+
+#### 26.3.1 헤로드 폭발 파편 체계를 CE에 이식할지(D1 재검토)
+
+현재(D1, §16.2 `CEFragmentBridge`): 헤로드 탄두의 파편은 CE `Fragment_Small` 투사체로 낸다. Mott 개수의 8%(가상 파편 수 기준) 또는 표적 파편 수를 쓰고, 상한은 120이다.
+
+| | CE 실물 파편(현재) | 헤로드 가상 파편장 |
+|---|---|---|
+| 비용 | 파편마다 `ProjectileCE` Thing. 비행 틱마다 이동·충돌 검사·그리기. 파편 수에 비례 | 반경 안 표적 수에 비례. 모델 계산은 파편 400개 × 폰 20명에서 약 12 µs(`Virtual_Fragments.md` §4, 독립 측정). 그 위에 표적당 벽 광선 1개·`ShotReport` 1회, 명중마다 `TakeDamage` 1회 |
+| 근거리 살상력 | 8%로 줄인 개수라 실측 기반 밀도보다 낮다. 예: M67 실측 1340개 → CE 107개. 5 m 선 사람 기대 명중은 약 3.8개 → 약 0.3개(비례 추정) | 실측 개수(M67 1340, FPV HE 400) 그대로. 5 m 3.8개 |
+| 기하 | 실제 3D 비행: CE 높이, 엄폐, 벽, 날아가는 궤적 그림 | 해석 모델: 원기둥 표적, 가까운 표적의 가림, 완전한 벽만 차단. 부분 엄폐는 바닐라 `ShotReport` 확률. CE 높이 엄폐와 다르다 |
+| 방어 판정 | CE 방어 루프 → 1·2단계 헤로드 레이어(파편이 `BulletCE`) | 명중마다 `TakeDamage`. CE 루프는 돌지만, 투사체가 없어 헤로드 레이어 스코프는 열리지 않는다(새 연결 필요) |
+| 감속 | CE 투사체 감속 | 없음(Main도 없음) |
+| 구현량 | 0 | 아래 선택지별 |
+
+선택지:
+
+- **A. 유지(D1 그대로).** 작업 없음. 성능·밀도 문제는 남는다. 파편 상한 120을 올리면 밀도는 오르지만 비용이 같은 비율로 는다.
+- **B. 헤로드 탄두만 가상 파편장(권장).** `GrenadeExplosionEffectUtility.ExternalFragments` 훅에서 CE 파편 대신 Main `VirtualFragmentField.Burst`를 그대로 쓰게 한다. 각 명중은 CE 방어 루프로 들어가게 하고, 그때 `CEImpactScope`에 가상 파편 문맥을 넣어 헤로드 레이어도 판정하게 한다.
+  - CE 단위 관통값: CE `Fragment_Small` 값(2 mm RHA)을 기준으로 하고, 파편 Def의 헤로드 값이 있으면 그것을 쓴다.
+  - 맞은 높이: 앙각 표본에서 정한다.
+  - CE 자체 탄(CE 수류탄·포탄)은 CE 파편 그대로 둔다.
+  - 구현량: 어댑터 약 200~300줄. Main은 표적 높이 표본에 순수 함수 하나 정도.
+  - 효과: 헤로드 수류탄·FPV·투하 포탄의 근거리 살상력이 CE off와 같아진다. 비용은 줄어든다.
+  - 잃는 것: 그 탄두 파편의 CE식 높이 엄폐와 날아가는 궤적 그림.
+- **C. CE 자체 탄까지 전부 가상 파편장.** `CompFragments`를 가로채 모든 폭발을 바꾼다. 포격이 많은 전투에서 비용 이득이 가장 크다. 하지만 CE 자체 밸런스(파편 수·관통)와 다른 CE 호환 모드 동작이 바뀐다. 구현량은 B + 약 150줄에 CE 파편 Def → 가상 사양 변환 표가 필요하다. 결정 범위가 넓어 권하지 않는다.
+
+비용은 지금 실측이 없다. 어느 쪽이든 인게임 프레임 측정(같은 포격 장면, CE 파편 대 가상 파편)을 확인 목록에 넣는다.
+
+#### 26.3.2 폭압(과압) 체계와 열압력 메커니즘
+
+현재: CE `ExplosionCE`가 셀마다 피해를 준다(반경 안 감쇠, 폭발 높이). 헤로드는 `BlastWarheadEstimator`로 반경·피해만 파생한다(§16.1, 12 kPa 반경, 112 × √TNT kg). 폐쇄 공간은 어디에도 반영되지 않는다.
+
+Main 코어에 이미 있는 것(`BlastModel`):
+- Kingery-Bulmash 입사 과압
+- 폐쇄 공간 준정적 압력 P = (γ−1)·E·W/V
+- 환기 시정수 τ = V/(Cd·A·c)와 지속 하중 몫 1 − e^(−τ/50 ms)
+- 벽 근처 반사 ×2
+- 압력 → 인원 피해 `CrewBlastDamage`
+
+지금은 차량 탄약 유폭에만 쓴다.
+
+설계 골격(B·C 공통): CE `ExplosionCE` 뒤에 붙는 과압 단계다. 대상은 Main `BlastWarheadExtension`이 있는 폭발이다.
+
+1. 폭심이 실내(`Room`, 지붕 있음)면 방 부피(칸 수 × 칸 면적 × 천장 높이 **[게임]**)와 환기 면적(열린 문, 깨진 창, 열린 지붕 칸 **[게임]**)을 구한다.
+2. 방 안 폰은 max(입사 과압 × 반사, 준정적 압력 × 지속 하중 몫)을 받는다. 바깥 폰은 입사 과압만 받는다.
+3. 압력을 피해로 바꾼다. CE 셀 피해와 이중으로 적용하지 않으려면 둘 중 하나다. ① 그 폭발의 CE 폰 피해를 헤로드 압력 피해로 **대체**하거나, ② 실내 증폭분(헤로드 피해 − 개활지 피해)만 **추가**한다.
+4. 열압력 탄두(`BlastWarheadExtension`에 열압력 표시, 예: XM1060)는 다음을 더한다.
+   - 후연소 에너지 계수 **[게임]**(TNT 등가에 더함)
+   - 더 긴 지속 시간(지속 하중 몫 상향)
+   - 산소 소모: 방 안 폰에 저산소 hediff, 방 부피 대비 연료량으로 강도와 지속 **[게임]**
+   - 화재: CE 화염 셀
+5. 피해 종류: 폭압 피해는 둔상(장기 손상: 폐·고막 부위 가중)으로 둔다. 헤로드 방탄판은 폭압을 막지 않는다(판정 대상 아님).
+
+선택지:
+
+- **A. 도입 안 함.** CE 폭발 그대로.
+- **B. 헤로드 탄두만, 실내 증폭분 추가 + 열압력(권장).** 개활지에서는 CE 피해 그대로라 기존 밸런스(§16.1 파생값)가 유지된다. 실내에서만 준정적·반사 하중의 증폭분과 열압력 효과(지속·산소·화재)를 더한다.
+  - Main: 순수 함수(방 하중, 열압력 계수, 저산소 강도)와 회귀 테스트, 저산소 hediff Def. CE 이름 없음.
+  - 어댑터: `ExplosionCE` Postfix, 방 기하 수집.
+  - 구현량: Main 약 150줄 + 테스트, 어댑터 약 250줄, XML(hediff, XM1060 열압력 표시).
+  - CE off: Main 바닐라 경로에 붙이지 않으므로 그대로다. 나중에 바닐라에도 붙일 수 있다.
+- **C. 헤로드 탄두의 폰 피해를 헤로드 폭압으로 대체 + 열압력.** 개활지 피해도 Kingery-Bulmash 압력 곡선을 따른다. 물리 정합성이 가장 높다. 하지만 CE 파생값(§16.1)과 CE 탄약 카드 표시가 실제 피해와 어긋나 재조정이 필요하다. 구현량은 B + 약 100줄과 밸런스 표 작업이다.
+
+D와의 경계: 열압력 판정은 탄종 분류(`HD_GrenadeThermobaric`, §23)가 아니라 Main 탄두 확장의 표시로 한다. 분류 이름이 바뀌어도 영향이 없다.
+
+### 26.4 결정
+
+(사용자 결정 대기)

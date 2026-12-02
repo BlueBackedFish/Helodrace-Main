@@ -29,6 +29,19 @@ namespace Helodrace.ModernWar
     public sealed class Verb_ShootModularUnderbarrel : Verb_Shoot { }
 }
 
+// Ballistics-core fixtures: the layered armour types BulletBallistics.cs and BulletFragmentation.cs name.
+// No physical layup is resolved here, so no armour layer is ever reported as resolved.
+namespace Helodrace.Ballistics
+{
+    public enum PenetratorClass { Soft, MildSteel, HardSteel, Tungsten }
+    public enum PenetrationMechanism { KineticBullet, KineticHardCore, KineticLongRod }
+    public sealed class ArmorMaterialDef : Def { public object longRodPerforation; }
+    internal sealed class HumanoidBallisticImpact
+    {
+        internal static bool WasResolved(Thing armorThing) => false;
+    }
+}
+
 internal static class Program
 {
     private static int checks;
