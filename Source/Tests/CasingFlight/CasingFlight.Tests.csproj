@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the graph rifles' fired-case path (GraphCasingFlight) on the AR-15 part defs and writes it for render_casing_flight.py. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <HelodUsesGame>true</HelodUsesGame>
+    <HelodUsesHarmony>true</HelodUsesHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Helodrace"><HintPath>$(HelodAssembly)</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+</Project>

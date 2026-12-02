@@ -69,35 +69,40 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
+        /// <summary>
+        /// A fired case: drawn at the chamber with the round's size and rotation, under the receiver while the bolt
+        /// draws it back, above the rifle once the ejector swings it out of the port, and at ground level once it lands.
+        /// </summary>
         private sealed class Casing : Effect
         {
             public Material material;
-            public Vector3 origin;
-            public Vector2 velocity;
-            public float angle, spin;
-            public override double Seconds => 2.4;
+            public GraphCasingFlight flight;
+            public Vector2 size;
+            public bool flipped;
+            public float receiverAltitude, aboveGunAltitude;
+            public override double Seconds => flight.RestAt + CasingRestSeconds;
 
             public override void Draw(double clock)
             {
                 float t = (float)(clock - start);
                 if (t < 0f) return;
-                // Thrown clear, skids to a stop on the ground, then fades.
-                const float Drag = 4.5f;
-                float travel = (1f - MathF.Exp(-Drag * t)) / Drag;
-                Vector3 position = origin + new Vector3(velocity.X * travel, 0f, velocity.Y * travel);
-                position.Y = CasingAltitude;
-                float yaw = angle + spin * travel;
-                Matrix4x4 matrix = SpatialMath.CreateTransform(position,
-                    Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw * Mathf.Deg2Rad), new Vector3(CasingCells, 1f, CasingCells));
-                Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
+                GraphCasingFlight.Sample sample = flight.At(t);
+                float altitude = sample.inReceiver ? receiverAltitude : sample.landed ? CasingGroundAltitude : aboveGunAltitude;
+                Matrix4x4 matrix = SpatialMath.CreateTransform(GraphCasingFlight.World(sample.position, altitude),
+                    Quaternion.CreateFromAxisAngle(Vector3.UnitY, sample.yaw * (MathF.PI / 180f)), new Vector3(size.X, 1f, size.Y));
+                Graphics.DrawMesh(flipped ? MeshPool.plane10Flip : MeshPool.plane10, matrix.ToGame(), material, 0);
             }
         }
 
-        /// <summary>The casing image is 256 px with a 101 px casing; a 45 mm case is about 0.04 cells.</summary>
-        private const float CasingCells = 0.1f;
+        /// <summary>Seconds a case lies on the ground after it stops.</summary>
+        private const float CasingRestSeconds = 6f;
+        /// <summary>Altitude between two part layers of a drawn rifle (as in <see cref="GraphWeaponWorldRenderer"/>).</summary>
+        private const float GunLayerStep = 0.0006f;
+        /// <summary>Draw order of the case in the receiver: over the bolt and barrel, under the receiver and charging handle.</summary>
+        private const float ChamberLayer = 10.5f;
         private static readonly float FlashAltitude = AltitudeLayer.MoteOverhead.AltitudeFor();
         private static readonly float SmokeAltitude = AltitudeLayer.MoteOverhead.AltitudeFor() - 0.01f;
-        private static readonly float CasingAltitude = AltitudeLayer.ItemImportant.AltitudeFor();
+        private static readonly float CasingGroundAltitude = AltitudeLayer.Item.AltitudeFor();
 
         private readonly List<Effect> effects = new List<Effect>();
         private readonly System.Random random = new System.Random();
@@ -116,23 +121,57 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2? muzzle = assembly.MuzzlePoint;
             if (muzzle != null)
                 Muzzle(GraphMuzzleFx.For(GraphMuzzleSettings.From(comp)), GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose), pose);
-            Vector2? port = assembly.EjectionPort;
             Material casing = comp.Frame.casingTexPath.NullOrEmpty() ? null : MaterialPool.MatFrom(comp.Frame.casingTexPath, ShaderDatabase.Cutout);
-            if (port != null && casing != null && comp.Performance?.HasGas == true)
+            if (casing != null && comp.Performance?.HasGas == true)
             {
-                // Out of the port to the rifle's right (up in its side view), slightly forward.
-                Vector2 local = new Vector2(0.25f + 0.2f * (float)random.NextDouble(), 1f) * (1.6f + 0.6f * (float)random.NextDouble());
-                if (pose.flipped) local.X = -local.X;
-                effects.Add(new Casing
-                {
-                    material = casing,
-                    origin = GraphWeaponWorldRenderer.CanvasToWorld(comp, port.Value, pose),
-                    velocity = ModularTransform2D.RotateForWorldYaw(local, pose.bodyAngle),
-                    angle = pose.bodyAngle + (float)random.NextDouble() * 360f,
-                    spin = ((float)random.NextDouble() * 2f - 1f) * 900f,
-                    start = clock + GraphWeaponAnimator.EjectFraction * 60.0 / Math.Max(200f, comp.Performance.RoundsPerMinute),
-                });
+                Casing thrown = Eject(comp, casing, pose);
+                if (thrown != null) effects.Add(thrown);
             }
+        }
+
+        /// <summary>
+        /// The fired case of a shot. Its image is the case part of the chambered round's image (head at the left,
+        /// same pixel size), so it starts exactly where the round was drawn at the upper's chamber point.
+        /// </summary>
+        private Casing Eject(CompGraphModularWeapon comp, Material material, GraphAimPose pose)
+        {
+            GraphWeaponAssembly assembly = comp.Assembly;
+            Vector2? chamber = assembly.ChamberRound, port = assembly.EjectionPort;
+            if (chamber == null && port == null) return null;
+            UnityEngine.Texture texture = material.mainTexture;
+            Vector2 pixels = texture == null ? new Vector2(111f, 24f) : new Vector2(texture.width, texture.height);
+            // Case centre on the canvas: in the chamber, or (without a chamber point) in the port.
+            Vector2 center = chamber != null ? chamber.Value + pixels * 0.5f : port.Value;
+            Vector3 at = GraphWeaponWorldRenderer.CanvasToWorld(comp, center, pose);
+            Vector3 ahead = GraphWeaponWorldRenderer.CanvasToWorld(comp, center + new Vector2(100f, 0f), pose);
+            Vector2 bore = Vector2.Normalize(new Vector2(ahead.X - at.X, ahead.Z - at.Z));
+            Vector2? deflector = assembly.CaseDeflector;
+            float maxLayer = 0f;
+            foreach (GraphPartNode node in assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                    maxLayer = Math.Max(maxLayer, layer.layer);
+            var setup = new GraphCasingFlight.Setup
+            {
+                chamberCenter = new Vector2(at.X, at.Z),
+                bore = bore,
+                bodyAngle = pose.bodyAngle,
+                caseLength = pixels.X * GraphWeaponWorldRenderer.CellsPerPixel,
+                carrierTravel = comp.Frame.carrierTravel * GraphWeaponWorldRenderer.CellsPerPixel,
+                cycleSeconds = 60f / Math.Max(200f, comp.Performance.RoundsPerMinute),
+                deflector = chamber != null && deflector != null
+                    ? (deflector.Value.X - chamber.Value.X) * GraphWeaponWorldRenderer.CellsPerPixel : (float?)null,
+                fromPort = chamber == null,
+            };
+            return new Casing
+            {
+                material = material,
+                flight = new GraphCasingFlight(setup, random),
+                size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
+                flipped = pose.flipped,
+                receiverAltitude = pose.origin.Y + ChamberLayer * GunLayerStep,
+                aboveGunAltitude = pose.origin.Y + (maxLayer + 1f) * GunLayerStep,
+                start = clock,
+            };
         }
 
         /// <summary>Starts the generated flash and smoke of one shot at a muzzle, pointing along the pose.</summary>

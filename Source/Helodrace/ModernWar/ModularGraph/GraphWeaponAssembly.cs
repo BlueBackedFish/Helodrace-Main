@@ -256,6 +256,28 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
+        /// <summary>Top-left of the chambered round's image, or null without an upper that sets it.</summary>
+        public Vector2? ChamberRound
+        {
+            get
+            {
+                foreach (GraphPartNode node in Supported)
+                    if (node.def.chamberRound != null) return node.def.chamberRound.Value + node.shift;
+                return null;
+            }
+        }
+
+        /// <summary>Front face of the case deflector behind the ejection port, or null when the upper has none.</summary>
+        public Vector2? CaseDeflector
+        {
+            get
+            {
+                foreach (GraphPartNode node in Supported)
+                    if (node.def.caseDeflector != null) return node.def.caseDeflector.Value + node.shift;
+                return null;
+            }
+        }
+
         /// <summary>Parent links of <paramref name="part"/> that no supported socket can take.</summary>
         public IEnumerable<GraphPartLink> MissingLinks(GraphWeaponPartDef part)
         {

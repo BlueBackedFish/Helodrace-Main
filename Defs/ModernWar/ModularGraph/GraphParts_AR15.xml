@@ -486,6 +486,8 @@
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
     <chamberRound>1141,192</chamberRound>
+    <!-- Front face of the brass deflector, just behind the port. -->
+    <caseDeflector>921,195</caseDeflector>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1upperBack</texPath>
@@ -567,6 +569,8 @@
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
     <chamberRound>1141,192</chamberRound>
+    <!-- Front face of the brass deflector, just behind the port. -->
+    <caseDeflector>921,195</caseDeflector>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2upperBack</texPath>
@@ -607,6 +611,8 @@
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
     <chamberRound>1141,192</chamberRound>
+    <!-- Front face of the brass deflector, just behind the port. -->
+    <caseDeflector>921,195</caseDeflector>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2upperBack</texPath>

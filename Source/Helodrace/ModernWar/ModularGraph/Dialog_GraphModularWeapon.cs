@@ -1265,11 +1265,12 @@ namespace Helodrace.ModernWar.ModularGraph
                 // Thrown up and forward out of the port, then falls.
                 Vector2 canvas = item.origin + new Vector2(260f * t, -420f * t + 620f * t * t);
                 Vector2 screen = ToScreen(canvas);
-                float size = 254f * viewScale;
-                Rect rect = new Rect(screen.X - size * 0.5f, screen.Y - size * 0.5f, size, size);
+                // The case image is drawn at canvas scale, the same size as the chambered round's case.
+                Vector2 size = new Vector2(casing.width, casing.height) * viewScale;
+                Rect rect = new Rect(screen.X - size.X * 0.5f, screen.Y - size.Y * 0.5f, size.X, size.Y);
                 GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - t) * 3f)).ToGame();
                 UnityEngine.Matrix4x4 saved = GUI.matrix;
-                UI.RotateAroundPivot(90f + item.spin * t, screen.ToGame());
+                UI.RotateAroundPivot(item.spin * t, screen.ToGame());
                 GUI.DrawTexture(rect.ToGame(), casing);
                 GUI.matrix = saved;
             }

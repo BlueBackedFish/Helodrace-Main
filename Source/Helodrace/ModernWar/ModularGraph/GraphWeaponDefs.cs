@@ -125,6 +125,11 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Magazines: rounds held.</summary>
         public int capacity;
         public GraphPoint ejectionPort;
+        /// <summary>
+        /// Uppers with a case deflector: the deflector's front face behind the ejection port, on the canvas.
+        /// A thrown case that strikes it is turned forward; without one the case keeps its rearward throw.
+        /// </summary>
+        public GraphPoint caseDeflector;
         public GraphPoint muzzle;
         /// <summary>
         /// Launchers: the tree-modding underbarrel launcher part whose chamber, ammunition choice,
