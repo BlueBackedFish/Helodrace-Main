@@ -40,6 +40,8 @@ namespace Helodrace.ModernWar.ModularGraph
             public Job job;
             public int jobTicks;
             public double nextIdle = -1;
+            /// <summary>An idle played since the holder last stood calm: the next waits the longer cooldown.</summary>
+            public bool idled;
             public readonly GraphAnimSample sample = new GraphAnimSample();
         }
 
@@ -206,22 +208,27 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             if (state.def != null && state.driver == Driver.JobReload) state.def = null;
 
-            // Idle checks while standing drafted and not aiming; a rifle locked open waits for its reload instead.
+            // Idle checks (chamber, magazine, inspection) while standing drafted and waiting: never while aiming,
+            // moving, doing another job or in a mental state, and not on a rifle locked open (it waits for its reload).
             bool aiming = pawn?.stances?.curStance is Stance_Busy;
-            bool calm = pawn != null && pawn.Drafted && !aiming && !(pawn.pather?.Moving ?? false) && !comp.BoltHold.HeldOpen;
+            bool calm = pawn != null && pawn.Drafted && !aiming && !(pawn.pather?.Moving ?? false) && !comp.BoltHold.HeldOpen
+                && pawn.CurJobDef == JobDefOf.Wait_Combat && !pawn.InMentalState && !pawn.Downed;
             if (state.def != null && state.driver == Driver.Timed && state.def.kind == GraphAnimKind.Idle && !calm)
                 state.def = null;
             if (!calm)
             {
                 state.nextIdle = -1;
+                state.idled = false;
                 return;
             }
             if (state.def != null) return;
             double now = GameSeconds;
-            if (state.nextIdle < 0) state.nextIdle = now + 6.0 + random.NextDouble() * 9.0;
+            // First check 10-25 s after settling, then 30-70 s apart (game time).
+            if (state.nextIdle < 0) state.nextIdle = now + (state.idled ? 30.0 + random.NextDouble() * 40.0 : 10.0 + random.NextDouble() * 15.0);
             else if (now >= state.nextIdle)
             {
                 state.nextIdle = -1;
+                state.idled = true;
                 GraphWeaponAnimDef idle = Choose(comp.Frame, GraphAnimKind.Idle, GraphAnimVariant.Any, GraphStoppage.None);
                 if (idle != null) Start(comp, idle, Driver.Timed, idle.length, false);
             }
