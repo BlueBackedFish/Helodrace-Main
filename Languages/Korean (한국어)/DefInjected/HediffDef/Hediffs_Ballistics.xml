@@ -7,4 +7,9 @@
   <HD_VisorCrazed.stages.2.label>흐림</HD_VisorCrazed.stages.2.label>
   <HD_VisorCrazed.stages.3.label>일부 불투명</HD_VisorCrazed.stages.3.label>
   <HD_VisorCrazed.stages.4.label>파손</HD_VisorCrazed.stages.4.label>
+  <HD_ThermobaricHypoxia.label>산소 결핍</HD_ThermobaricHypoxia.label>
+  <HD_ThermobaricHypoxia.description>화구가 방 안의 산소를 대부분 태워 버렸습니다. 타고 남은 뜨거운 공기를 들이마시면 어지럽고 정신이 흐려지며 숨이 가빠지고, 심하면 의식을 잃습니다.</HD_ThermobaricHypoxia.description>
+  <HD_ThermobaricHypoxia.stages.0.label>경미</HD_ThermobaricHypoxia.stages.0.label>
+  <HD_ThermobaricHypoxia.stages.1.label>심각</HD_ThermobaricHypoxia.stages.1.label>
+  <HD_ThermobaricHypoxia.stages.2.label>위독</HD_ThermobaricHypoxia.stages.2.label>
 </LanguageData>

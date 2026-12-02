@@ -14,6 +14,7 @@ internal static class BlastTests
         Airblast();
         Compartments();
         Fragments();
+        InteriorBlast();
     }
 
     private static void Airblast()
@@ -66,6 +67,42 @@ internal static class BlastTests
         check(BlastModel.MottCount(2f, 0.002f) == 500, "Fragment count from case mass and mean mass");
         check(BlastModel.HeshScabs(0.1f, 0.105f, false) && !BlastModel.HeshScabs(0.2f, 0.105f, false), "HESH scabs plates under about 1.3 calibres");
         check(!BlastModel.HeshScabs(0.05f, 0.105f, true), "Spaced or lined armour defeats the scab");
+    }
+    // §26.3.2 (CombatExtended_Integration.md): room reflection, quasi-static fill, thermobaric afterburn and oxygen.
+    private static void InteriorBlast()
+    {
+        // Outdoors: the incident wave only, so nothing is added to the host system's own blast damage.
+        InteriorBlastLoad open = InteriorBlastModel.Load(0.25f, 0f, 5f, false, 0f, 0f);
+        near(BlastModel.IncidentOverpressureKPa(5f, 0.25f, out _), open.EffectiveKPa, 1e-4, "Outdoors the load is the incident wave");
+        check(InteriorBlastModel.ExtraDamage(56f, open) == 0f, "Outdoors adds no damage");
+
+        // Indoors: the first shock is reflected, so a room adds damage near the burst.
+        InteriorBlastLoad room = InteriorBlastModel.Load(0.25f, 0f, 5f, true, 87.5f * 9f, 17.5f);
+        near(room.IncidentKPa * BlastModel.InteriorReflection, room.ReflectedKPa, 1e-3, "Wall reflection doubles the first shock");
+        check(InteriorBlastModel.ExtraDamage(56f, room) > 0f, "A room adds blast damage");
+
+        // Quasi-static fill: smaller and better sealed rooms hold more; the vent share falls with openings.
+        InteriorBlastLoad small = InteriorBlastModel.Load(1f, 0f, 40f, true, 30f, 0f);
+        InteriorBlastLoad large = InteriorBlastModel.Load(1f, 0f, 40f, true, 300f, 0f);
+        InteriorBlastLoad vented = InteriorBlastModel.Load(1f, 0f, 40f, true, 30f, 20f);
+        check(small.QuasiStaticKPa > large.QuasiStaticKPa, "A smaller room holds more gas pressure");
+        check(small.VentShare == 1f && vented.VentShare < small.VentShare, "Openings vent the sustained load");
+        check(small.EffectiveKPa > small.ReflectedKPa, "Far from the burst a sealed room's gas pressure dominates");
+
+        // Thermobaric afterburn adds sustained pressure, limited by the room's oxygen, and uses it up.
+        InteriorBlastLoad plain = InteriorBlastModel.Load(2f, 0f, 3f, true, 60f, 0f);
+        InteriorBlastLoad thermobaric = InteriorBlastModel.Load(2f, 3f, 3f, true, 60f, 0f);
+        check(thermobaric.QuasiStaticKPa > plain.QuasiStaticKPa, "Afterburn raises the room's sustained pressure");
+        near(plain.IncidentKPa, thermobaric.IncidentKPa, 1e-4, "Afterburn does not change the detonation wave");
+        float oxygenJ = InteriorBlastModel.HeatPerKgOxygenJ * InteriorBlastModel.OxygenMassShare * InteriorBlastModel.AirDensityKgPerM3 * 2f;
+        float limited = InteriorBlastModel.AfterburnEnergyJ(10f, 2f, out float share);
+        near(oxygenJ, limited, oxygenJ * 1e-5, "A closet's oxygen limits the afterburn (Thornton's rule)");
+        near(1.0, share, 1e-5, "All of a closet's oxygen is used");
+        float unlimited = InteriorBlastModel.AfterburnEnergyJ(0.1f, 1000f, out float smallShare);
+        near(0.1 * BlastModel.TntEnergyJPerKg, unlimited, 1.0, "A large room burns the whole fill");
+        check(smallShare > 0f && smallShare < 0.05f, "A small fill uses a little of a large room's oxygen");
+        check(InteriorBlastModel.HypoxiaSeverity(thermobaric) > 0f && InteriorBlastModel.HypoxiaSeverity(plain) == 0f,
+            "Only a thermobaric afterburn causes hypoxia");
     }
 }
 

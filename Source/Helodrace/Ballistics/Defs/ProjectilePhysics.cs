@@ -64,12 +64,18 @@ namespace Helodrace.Ballistics
         public float mottMuGrams = 2f;
         public bool squashHead;
         public float calibreMillimeters;
+        /// <summary>
+        /// Thermobaric fill: TNT equivalent of its afterburn when fully burnt with air, kg (0 = not thermobaric). Feeds
+        /// the room's sustained pressure and uses its oxygen (InteriorBlastModel). [game]
+        /// </summary>
+        public float thermobaricAfterburnTntKilograms;
 
         public override IEnumerable<string> ConfigErrors()
         {
             if (!(explosiveTntKilograms > 0f)) yield return "Blast warhead needs explosiveTntKilograms.";
             if (caseKilograms < 0f || !(mottMuGrams > 0f)) yield return "Blast warhead case and Mott mu must be positive.";
             if (squashHead && !(calibreMillimeters > 0f)) yield return "Squash-head warheads need calibreMillimeters.";
+            if (thermobaricAfterburnTntKilograms < 0f) yield return "Thermobaric afterburn must not be negative.";
         }
     }
 

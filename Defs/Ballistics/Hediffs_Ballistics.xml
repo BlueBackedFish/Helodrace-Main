@@ -40,4 +40,41 @@
       </li>
     </stages>
   </HediffDef>
+  <!-- Thermobaric afterburn in a room (Docs/CombatExtended_Integration.md §26.3.2): the burnt air leaves too little
+       oxygen. Severity = consumed oxygen share x vent share; clears in about an hour of fresh air. [game] -->
+  <HediffDef>
+    <defName>HD_ThermobaricHypoxia</defName>
+    <label>oxygen starvation</label>
+    <description>The fireball burned most of the oxygen in the room. Breathing the spent, hot air leaves the victim dizzy, confused and gasping, and deep exposure knocks them out.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.55, 0.45)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <initialSeverity>0.001</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay"><severityPerDay>-19.2</severityPerDay></li>
+    </comps>
+    <stages>
+      <li>
+        <label>light</label>
+        <capMods><li><capacity>Consciousness</capacity><offset>-0.1</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.3</minSeverity>
+        <label>serious</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>-0.3</offset></li>
+          <li><capacity>Breathing</capacity><offset>-0.2</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.6</minSeverity>
+        <label>severe</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
+          <li><capacity>Breathing</capacity><offset>-0.4</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
 </Defs>

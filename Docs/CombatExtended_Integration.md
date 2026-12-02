@@ -238,7 +238,7 @@ CE `CompUnderBarrel`의 전환 절차를 그대로 따른다.
 
 | ID | 질문 | 결정 |
 |---|---|---|
-| D1 | 폭발 파편: CE 실물 파편(`CompFragments`) vs 헤로드 가상 파편(`VirtualFragments`)·`FragmentFieldModel` | **CE 파편만 쓴다.** 대상과 무관하게 적용한다. CE 활성 시 `VirtualFragments`와 `FragmentFieldModel`은 쓰지 않는다. (Lobos 재개 시: 차량에 맞은 CE 파편은 §6 경로로 판정) |
+| D1 | 폭발 파편: CE 실물 파편(`CompFragments`) vs 헤로드 가상 파편(`VirtualFragments`)·`FragmentFieldModel` | ~~CE 파편만 쓴다.~~ **2026-12-02 수정(§26.4): 가상 파편장이 있는 헤로드 탄두는 가상 파편장(CE 단위로 전달), 그 밖(표적 파편 헤로드 탄두, CE 자체 탄)은 CE 파편.** (Lobos 재개 시: 차량에 맞은 CE 파편은 §6 경로로 판정) |
 | D2 | 도탄: 헤로드 `Projectile_Ricochet`를 `ProjectileCE`로 이식 vs CE 굴절(Blunt 전환)만 | CE 굴절만. 헤로드 도탄각 판정은 굴절 여부에만 반영 |
 | D3 | 명사수 모드 중 CE 사격 모드 버튼 | `sharpshooterFireModes`로 허용 모드만 남기고 버튼은 유지(언더배럴과 같은 UX) |
 | D4 | 헤로드 레이어 판정의 산포를 CE의 결정론 판정과 섞을지 | 헤로드 레이어만 산포 유지 |
@@ -1197,9 +1197,80 @@ Main 코어에 이미 있는 것(`BlastModel`):
 
 D와의 경계: 열압력 판정은 탄종 분류(`HD_GrenadeThermobaric`, §23)가 아니라 Main 탄두 확장의 표시로 한다. 분류 이름이 바뀌어도 영향이 없다.
 
-### 26.4 결정
+### 26.4 결정 (2026-12-02, 사용자)
 
-(사용자 결정 대기)
+- 2(폭발 파편): **B. 헤로드 탄두만 가상 파편장.** D1을 이렇게 고친다. 가상 파편장(`virtualFragmentCount` > 0)이 있는 헤로드 탄두는 CE에서도 Main 가상 파편장을 쓴다. 표적 파편(명시 개수) 탄두와 CE 자체 탄은 CE 파편을 쓴다.
+- 3(폭압): **B. 실내 증폭분 + 열압력.**
+
+### 26.5 구현
+
+#### 26.5.1 가상 파편장 (Helodrace-CombatExtended `CEVirtualFragments.cs`, `CEWarheadResolver.cs`)
+
+- `CEFragmentBridge`(D1 훅): `virtualFragmentCount` > 0이면 false를 돌려 Main `VirtualFragmentField.Burst`가 그대로 돈다. 표적 파편 탄두는 이전처럼 CE `Fragment_Small`로 낸다(상한 120).
+- 명중 전달 `Patch_VirtualFragmentHit_CE`: Main `VirtualFragmentHit.Apply` 중 물체 명중만 대신한다. 땅 먼지와 사라진 표적은 Main 처리를 그대로 쓴다. 단계는 Main과 같다(소음, 전투 기록, 파편마다 `TakeDamage`, 같은 폭발 파편 상처 통합).
+  - 피해: 헤로드 파편 Def의 피해(M67 12).
+  - 관통: CE 단위. CE `Fragment_Small`의 `armorPenetrationSharp`(2 mm RHA)을 실행 시 읽는다 **[게임]**. D1 때 CE 파편이 받던 값과 같다.
+- 헤로드 레이어: 인간형 표적이면 `Patch_ArmorUtilityCE_VirtualFragmentScope`(우선순위 Low)가 1단계 스코프 패치 뒤에서 스코프를 연다.
+  - 탄: CE 기준탄(8 g, 7.82 mm, 연질)을 그 관통값의 속도로 쓰고, 기구는 `Fragment`다. D1 때 CE 파편 투사체가 거치던 `ce-equivalent` 변환과 같다.
+  - 판·헬멧·방패를 판정한다. 스코프 종료와 상태 복원은 1단계 패치의 Finalizer가 한다.
+  - 시드: 파편마다 일련번호를 쓴다. 같은 틱에 맞은 파편끼리 산포가 겹치지 않는다.
+  - 트레이스 단계: `VirtualFragment`.
+- 잃는 것: 그 탄두 파편의 CE 높이 엄폐와 날아가는 궤적 그림. 부분 엄폐는 Main처럼 바닐라 `ShotReport` 확률로 본다(파편 사격 동사 `Verb_GrenadeFragmentShot`).
+- 개수: 실측 개수 그대로다(M67 1340, MK II 300, FPV HE 400, 60mm M720 350). 기대 명중은 `Virtual_Fragments.md` §5·§6 표와 같다.
+
+#### 26.5.2 실내 폭압·열압력
+
+- Main(CE 이름 없음):
+  - `InteriorBlastModel`(코어):
+    - `Load`: 입사 과압. 실내면 벽 반사(×2)와, 기폭 + 후연소 에너지의 준정적 압력 × 환기 몫(τ = V/(Cd·A·c))을 더한다.
+    - `AfterburnEnergyJ`: 산소 한도는 Thornton 규칙(산소 1 kg당 13.1 MJ) **[실험]**이다. 공기 밀도 1.2 kg/m³, 산소 질량비 0.232 **[물리]**.
+    - `ExtraDamage`: Main `CrewBlastDamage`(200 kPa 기준)로 실내 하중의 피해에서 개활지 입사 하중의 피해를 뺀다 **[게임]**.
+    - `HypoxiaSeverity`: 산소 소모 몫 × max(환기 몫, 0.25) **[게임]**.
+  - `BlastWarheadExtension.thermobaricAfterburnTntKilograms`(0이면 일반 탄두). 후연소는 준정적(지속) 압력에만 더하고 기폭파는 바꾸지 않는다.
+  - Hediff `HD_ThermobaricHypoxia`(산소 결핍, 한국어 번역 포함)를 추가했다. 의식 −10%/−30%/최대 10%이고, 0.3부터 호흡 감소, 약 1시간에 회복한다 **[게임]**.
+  - 바닐라 경로(CE off)는 이 모델을 부르지 않는다. 동작이 바뀌지 않는다.
+- 어댑터 `CEInteriorBlast.cs`: `ExplosionCE.StartExplosionCE` Postfix다. §16의 직격 몫 Prefix 뒤에 돌며, 그 Prefix가 제외한 직격 표적은 건너뛴다.
+  - 대상: 투사체(없으면 무기)에 `BlastWarheadExtension`이 있는 폭발. 폭심이 닫힌 방(`PsychologicallyOutdoors` 아님, 맵 가장자리 아님)이어야 한다.
+  - 방 기하는 CE 척도다 **[게임]**:
+    - 부피 = 칸 수 × 25 m² × 3.5 m(벽 높이 2 × 1.75 m).
+    - 환기 = 열린 지붕 칸 × 25 m² + 열린 문 × 5 × 3.5 m².
+  - 같은 방의 폰에게 추가 피해를 준다. 피해 정의·관통·가해자·무기는 그 폭발 값이고, 0.5 미만은 버린다.
+  - 열압력 탄두는 추가로 산소 결핍(육체 폰)을 주고, 산소 소모 몫 × 방 칸 수만큼 화재를 낸다(최대 20칸) **[게임]**.
+  - 개발자 모드 로그: `[Helodrace CE] Interior blast …`(방 크기, 부피, 환기, 준정적 압력, 산소 소모, 피해 폰 수).
+- XM1060(`HD_40mmXM1060_ProjCE`): 후연소 TNT 등가 0.15 kg **[게임]**. 공개 충전량 자료가 없어 기폭 0.09 kg의 약 1.7배로 정했다.
+
+**CE 척도의 결과(계산값):** CE 칸은 가로 5 m라 3×3칸 방이 787 m³다.
+
+| 탄두, 3×3칸 닫힌 방 | 거리(칸) | 입사 kPa | 실내 kPa | 추가 피해 | 산소 소모 |
+|---|---|---|---|---|---|
+| XM1060 | 0.3 | 94 | 188 | 15.9 | 0.02% |
+| XM1060 | 1 | 12.6 | 25 | 2.1 | 0.02% |
+| M67 | 0.3 | 191 | 382 | 53.5 | 0 |
+| M67 | 1 | 20.6 | 41 | 5.8 | 0 |
+
+- 소형 탄두의 실내 효과는 사실상 벽 반사뿐이다. 준정적 압력(XM1060 0.5 kPa)과 산소 결핍·화재는 거의 일어나지 않는다. 물리적으로는 맞다(40 mm 열압력탄은 작다).
+- 열압력 효과가 의미 있으려면 수 kg급 탄두가 작은 방에서 터져야 한다(예: 2 kg + 후연소 3 kg, 2×2칸 방에서 준정적 24 kPa, 산소 1%).
+- 게임 체감을 키우려면 실내 척도 보정(방 높이·칸 면적을 사람 크기로 보는 계수)이 필요하다. 미결정이다.
+
+### 26.6 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0. DLL은 커밋하지 않았다.
+- BallisticsCore 374,154개 검사 통과. `BlastTests.InteriorBlast`를 추가했다:
+  - 개활지 무증폭, 벽 반사 ×2
+  - 작은 방·밀폐의 준정적 우위
+  - 후연소가 기폭파를 바꾸지 않음
+  - 산소 한도(Thornton)
+  - 열압력만 산소 결핍
+- BulletFragmentation 102개 검사 통과.
+- 인게임 확인 목록:
+  1. M67·MK II, FPV HE, 60mm M720 투하: CE 파편 투사체가 날지 않고 맞은 폰에 "(파편 N개)" 통합 상처가 나는지. 근거리(1~2칸) 살상력이 CE off와 비슷한지.
+  2. 헤로드 판 착용 폰이 가상 파편을 맞을 때: 디버그 표시에 `VirtualFragment` 단계와 레이업 판정이 나오는지. 판이 막는지.
+  3. 엄폐(모래주머니) 뒤 폰: 일부 파편이 엄폐물에 맞는지. 벽 뒤는 전부 막히는지.
+  4. 프레임: 같은 수류탄 연속 투척을 CE 파편(이전 빌드)과 비교한다.
+  5. 표적 파편 탄두(가상 파편장 없는 헤로드 포탄): 여전히 CE `Fragment_Small`이 나는지.
+  6. 실내 M67·XM1060: 같은 방 폰만 추가 피해를 받는지(개발자 모드 로그 확인). 문을 열면 환기 값이 오르는지. 실외에서는 로그가 없는지.
+  7. XM1060 실내: 산소 결핍 hediff·화재가 사실상 생기지 않는지(위 계산과 일치).
+  8. 로드 오류 없음(`HD_ThermobaricHypoxia`, `thermobaricAfterburnTntKilograms` 필드).
 
 ## 27. B 기록: 그래프 모듈러 화기와 CE (2026-12-02)
 
