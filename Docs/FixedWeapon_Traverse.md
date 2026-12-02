@@ -10,6 +10,7 @@
 - 표적이 범위 밖으로 나가면 현재·강제 표적을 해제한다. 포탑 상단 각도(`TurretTop.CurRotation`)는 범위 끝에서 멈춘다.
 - 건설 미리보기와 선택 시 사격 범위 양 끝을 주황색 선(최대 60칸)으로 그린다.
 - 범위 중심은 거치 방향이다. 아래 '거치 방향 조정'으로 360° 아무 방향으로 바꿀 수 있다.
+- 바닐라가 아닌 포탑 클래스(CE 어댑터 등)는 `ITurretTargetReset`를 구현하고 `TurretTraverseUtility.RejectsTarget`·`AllowOrderAttack`·`DrawSelectionArc`를 자기 포탑 메서드에 연결한다. 포탑 상단 정지는 `TurretTop` 패치가 그대로 맡는다(`CombatExtended_Integration.md` §24).
 
 ## 수치
 

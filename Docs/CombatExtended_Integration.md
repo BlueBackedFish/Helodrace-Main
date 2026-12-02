@@ -991,3 +991,98 @@ CE 분류를 재사용한 것과 바꾼 것이다. 바꾸지 않은 항목은 �
 
 - Main 한국어 번역에서 40mm 탄 라벨이 "수류탄"인 문제는 §16.3 그대로다(Main 번역).
 - CE 라벨 "tear gas"는 CE 원문이라 한국어는 CE 번역에 맡긴다.
+
+## 24. A 기록: 고정화기 사격각 제한, TOW 삼각대, M2HB 텍스처 (2026-12-02)
+
+§21의 A 항목이다.
+
+### 24.1 사격각 제한 (Main)
+
+CE 포탑은 `Building_TurretGun`이 아니라 `Building_Turret`를 바로 상속하는 별도 클래스다. 그래서 Main 패치 세 개(`IsValidTarget`, `OrderAttack`, `DrawExtraSelectionOverlays`)가 걸리지 않았다.
+
+`TurretTop.TurretTopTick` 패치는 CE 포탑에서도 돈다. CE 포탑도 바닐라 `TurretTop`을 쓰기 때문이다. 하지만 `ClampTop`이 부모가 `Building_TurretGun`이 아니면 바로 빠져나가서 아무것도 하지 않았다.
+
+Main에 CE 이름 없는 중립 훅을 열었다.
+
+- `ITurretTargetReset`(`Core/AnimatedTurretUtility.cs`): 바닐라가 아닌 포탑 클래스가 현재·강제 표적을 해제하는 방법이다. 현재 표적을 먼저, 강제 표적을 나중에 해제한다.
+- `TurretTraverseUtility`(`Core/TurretTraverseLimit.cs`)에 공용 판정을 꺼냈다. Main 패치도 같은 함수를 부른다.
+  - `RejectsTarget(Thing, LocalTargetInfo)`: 자동 표적 거르기.
+  - `AllowOrderAttack(Thing, LocalTargetInfo)`: 강제 공격 거부와 메시지.
+  - `DrawSelectionArc(Thing)`: 선택 시 사격 범위 선.
+  - `ResetTargets(Thing)`: 바닐라 포탑 또는 `ITurretTargetReset`.
+- `ClampTop`은 부모를 `Building_Turret`로 받는다. 범위 밖 표적은 `ResetTargets`로 해제하고, 상단 각도는 전처럼 범위 끝에서 멈춘다.
+- `CompTurretMount.TurnBy`: 거치 방향을 돌릴 때 포탑 상단도 같이 돌린다. 이제 `AnimatedTurretUtility.Top`으로 상단을 찾으므로 CE 포탑에서도 화기가 다리와 함께 돈다.
+- `PlaceWorker_ShowExtendedTurretRadius`: 건설 미리보기의 사격 범위 선을 동사 종류와 상관없이 그린다.
+  - 전에는 동사가 정확히 `Verb_Shoot`일 때만 그렸다.
+  - 그래서 CE 동사(`Verb_ShootCE`, `Verb_ShootMortarCE`)와 Main M2HB(`Verb_ShootMixedMagazine`)에서는 미리보기 선이 없었다.
+  - 사거리 원은 기존 조건 그대로 둔다.
+
+### 24.2 사격각 제한 (Helodrace-CombatExtended)
+
+- `CETurretTraverse.cs`(새 파일): `Building_TurretGunCE`에 Main과 같은 규칙을 단다.
+  - `IsValidTarget`(private) postfix, 우선순위 Last.
+  - `OrderAttack` prefix.
+  - `DrawExtraSelectionOverlays` postfix.
+- `Building_AnimatedTurretGunCE`가 `ITurretTargetReset`를 구현한다. CE `ResetCurrentTarget`를 먼저, `ResetForcedTarget`를 나중에 부른다.
+- 헤로드 거치 화기 전부를 `Building_AnimatedTurretGunCE`로 바꿨다(`CombatExtended_HelodZAnimatedEmplacements.xml`).
+  - M1917, M1916 37mm, 3인치 Hawkins, M1 81mm가 새로 들어왔다. 이전 파일들이 정한 `Building_TurretGunCE`를 Z 파일에서 다시 덮는다.
+  - M2HB는 `ConventionalWeapons`에서도 같은 클래스로 맞췄다.
+  - 이 클래스는 상단·총·표적을 Main에 노출만 하므로 동작은 `Building_TurretGunCE`와 같다.
+- M1917·M2HB의 CE `CompProperties_FireArc`(span 30~150, 편차 120)를 뺐다.
+  - CE 사격호는 건물 설치 방향 기준이다. 그래서 Main의 거치 방향 조정, 고정·자유 선회 전환과 어긋난다.
+  - 두 제한이 겹치면 좁은 쪽만 남는다.
+  - 사격 범위는 Main의 `TurretTraverseLimit`와 `CompTurretMount`가 맡는다.
+  - CE 설정 "Arc of Fire"를 켠 사용자에게는 이 두 화기의 CE 사격호 버튼이 사라진다.
+
+### 24.3 TOW 삼각대
+
+- 원인: 4단계에서 `CompTowLauncherGraphic`을 CE용 `CompTowLauncherGraphicCE`로 바꿨는데, 새 클래스가 발사관 층만 그리고 삼각대(`baseTexPath` `HD_TOWBase`)를 그리지 않았다.
+  - Main의 TOW 건물·포탑 무기 그래픽은 투명이다. 그래서 삼각대가 통째로 사라졌다.
+- 수정: `CEGuidedMissiles.cs`의 `CompTowLauncherGraphicCE.PostDraw`가 Main과 같이 삼각대를 그린다.
+  - 위치: 발사관 아래 0.002.
+  - 방향: 설치 방향 + `rotationOffsetDegrees`.
+  - 크기: `baseDrawSize`.
+  - 이 파일은 4단계(M 세션) 소유다. 이 세 곳(필드, 그리기, 재질 속성)만 고쳤다.
+
+### 24.4 M2HB 텍스처 오류
+
+- 원인: `CombatExtended_HelodConventionalWeapons.xml`이 `HD_Gun_M2HB_TurretGun`의 `graphicData`를 `Buildings/Security/HD_M2HB_UI`로 바꿨다. 실제 파일은 `Buildings/Security/HeavyMachineGunsFDE/HD_M2HB_UI`다.
+  - 그 결과 텍스처를 찾지 못했다는 오류가 떴다.
+  - 경로가 맞았더라도 문제가 남는다. 몸체·총열은 `CompReciprocatingTurretBarrel`이 따로 그린다. 그래서 2.4칸짜리 UI 아이콘이 그 위에 한 번 더 그려졌을 것이다.
+- 수정: 그래픽 교체를 지웠다(Main의 투명 그래픽 유지). 총 정의에는 `uiIconPath`(올바른 경로)만 더해, CE 탄약·장전 버튼의 아이콘으로 쓴다.
+- Helodrace-CE 패치·Defs의 모든 텍스처 경로를 Main·Helodrace-CE·CE 텍스처와 대조했다. 남은 누락은 없다. Core 텍스처 `Things/Projectile/Bullet_Big`·`Bullet_Small`만 이 폴더 대조에 안 잡혔고, 바닐라에 있다.
+
+### 24.5 검증
+
+- 빌드: Main, Helodrace-CombatExtended 모두 오류 0, 경고 0. DLL은 커밋하지 않았다.
+- xpath 검사(§16.3 스크립트):
+  - 801개 연산 중 실패 1개. 이 작업 것이 아니다.
+  - 실패: `CombatExtended_HelodRevolverReload.xml`(F 세션)의 `StatDef[defName="ReloadSpeed"]/parts`.
+  - 패치를 적용한 뒤 화기 9종의 thingClass, FireArc 제거, TOW comp 클래스, M2HB 총 그래픽·아이콘을 확인했다.
+- 인게임 확인 목록:
+  1. 로드 로그: M2HB 텍스처 오류가 없는지, Harmony 패치 오류(`Building_TurretGunCE.IsValidTarget`)가 없는지.
+  2. M2HB·M1917(선회 장치 고정): 범위 밖 적을 자동으로 노리지 않는지. 범위 밖 강제 공격이 `HD_TurretTargetOutsideTraverse` 메시지와 함께 거부되는지. 포탑 상단이 범위 끝에서 멈추는지. 표적이 범위 밖으로 나가면 사격을 멈추는지.
+  3. M2HB·M1917 자유 선회 전환: 전환 중 90틱 사격 불가, 이후 360° 사격. CE 사격호 버튼이 없는지.
+  4. 거치 방향 조정(M2HB, M1916, M2A2, M114, 박격포): 회전 중 사격 불가, 끝난 뒤 새 방향 기준으로 범위가 바뀌는지, 화기(포탑 상단)가 다리와 함께 도는지.
+  5. 선택 시 주황색 범위 선, 건설 미리보기의 범위 선(CE 동사 화기 전부).
+  6. M2A2·M114·박격포: 지도 안 곡사 사격은 범위 밖 지점을 고르면 거부되는지. 월드맵 포격은 범위 밖 방향이면 취소되는지. 범위 안 포격은 이전과 같은지.
+  7. TOW: 삼각대가 설치 방향으로 보이고 발사관만 도는지, 장전 시 미사일 층이 보이는지.
+  8. M2HB 그래픽: 삼각대 + 몸체·총열만 보이고 UI 아이콘이 겹쳐 그려지지 않는지. 장전 버튼 아이콘.
+- 남은 문제:
+  - 자유 선회 명중 계수(`freeTraverseAccuracyFactor` 0.9)는 Main `HitFactorFromShooter` 패치에 걸려 있어 CE 사격에는 적용되지 않는다. CE에서는 고정·자유 선회의 명중 차이가 없다. 필요하면 CE 쪽 `ShotSpread`나 조준 계수로 따로 연결해야 한다.
+  - 월드맵 포격(`TryOrderAttackWorldTile`)은 `OrderAttack`을 거치지 않고 강제 표적을 직접 정한다. 그때 범위 밖 출구 지점은 `ClampTop`이 표적을 해제해 메시지 없이 취소된다(포탑 상단이 돌기 시작하는 다음 틱). 거부 메시지가 필요하면 CE 쪽에서 `TryOrderAttackWorldTile`에 prefix를 단다. 인게임 6번에서 확인한다.
+
+### 24.6 CROWS를 CE 포탑으로 옮길 때 (G 세션 메모)
+
+- `Building_Crows`는 Main의 `Building_TurretGun` 하위 클래스다. CE 쪽에는 `Building_TurretGunCE`를 상속하는 대응 클래스가 필요하다.
+  - 원격 조종, 무장 교체, 탄약 상태처럼 Main 클래스에만 있는 동작은 중립 인터페이스로 빼야 CE 클래스가 쓸 수 있다.
+  - 그 클래스는 `IAnimatedTurret`과 `ITurretTargetReset`도 구현한다.
+- `CompCrowsGraphic`은 `parent is Building_Crows`와 `turret.Top`을 쓴다. `AnimatedTurretUtility.Top`, `CurrentTarget`, `GunCompEq`로 바꾸면 CE 포탑에서도 그려진다.
+- 무장 교체(`HD_CrowsWeapon_*`의 `gunDef`)가 포탑 총을 갈아 끼운다. CE `Building_TurretGunCE.Gun`은 `gunInt` 하나를 쓰고 `CompAmmoUser`가 그 총에 붙는다. 교체할 때 장전 탄을 내리고 새 총의 `CompAmmoUser`·`CompFireModes`를 초기화해야 한다.
+  - 총 정의 네 개(M2HB QCB, Mk 19, M240B, M249)에 CE 동사·탄약 세트 패치가 필요하다.
+  - Mk 19는 40×53mm 고속 유탄이라 CE 탄약 세트가 따로 필요하다.
+- `Verb_Crows`는 `Verb_Shoot` 계열이다. CE에서는 `Verb_ShootCE` 하위 동사로 다시 써야 한다.
+  - `consumeFuelPerShot`, `CompCrowsAmmo`의 탄약 공급은 `CompAmmoUser`로 옮긴다.
+  - `CompMixedBelt` 연동은 §20의 복합탄띠 CE 경로를 따른다.
+- CROWS는 360° 선회라 사격각 제한은 걸리지 않는다. 그래도 `ITurretTargetReset`을 구현해 두면 Main 규칙(거치 전환 등)이 그대로 닿는다.
+- 미리보기 `PlaceWorker_ShowExtendedTurretRadius`의 사거리 원은 아직 `Verb_Shoot`·`Verb_Spray`만 본다. CE 동사 화기의 사거리 원이 필요하면 이 조건을 넓힌다(Main 동작도 바뀌므로 따로 결정).

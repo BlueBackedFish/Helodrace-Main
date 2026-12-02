@@ -25,6 +25,12 @@ namespace Helodrace
 
         public override void DrawGhost(ThingDef def, IntVec3 center, Rot4 rot, Color ghostCol, Thing thing = null)
         {
+            // The arc depends only on the def, so draw it even when the turret
+            // verb is not a vanilla shooting verb.
+            TurretTraverseUtility.DrawArc(TurretTraverseUtility.LimitFor(def),
+                GenThing.TrueCenter(center, rot, def.Size, AltitudeLayer.MetaOverlays.AltitudeFor()).ToNative(),
+                rot.AsAngle, TurretTraverseUtility.ArcLength(def));
+
             VerbProperties verb = def?.building?.turretGunDef?.Verbs?.Find(IsTurretVerb);
             if (verb == null)
             {
@@ -37,9 +43,6 @@ namespace Helodrace
             Map map = Find.CurrentMap;
             DrawRange(center, verb.range, map);
             DrawRange(center, verb.minRange, map);
-            TurretTraverseUtility.DrawArc(TurretTraverseUtility.LimitFor(def),
-                GenThing.TrueCenter(center, rot, def.Size, AltitudeLayer.MetaOverlays.AltitudeFor()).ToNative(),
-                rot.AsAngle, TurretTraverseUtility.ArcLength(def));
         }
 
         private static bool IsTurretVerb(VerbProperties verb)

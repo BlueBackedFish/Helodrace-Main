@@ -15,6 +15,17 @@ namespace Helodrace
         Verb AnimatedAttackVerb { get; }
     }
 
+    /// <summary>
+    /// Implemented by compatibility-layer turret classes that are not
+    /// Building_TurretGun, so Helodrace rules (traverse limit, re-laying the
+    /// mount) can clear their current and forced targets.
+    /// </summary>
+    public interface ITurretTargetReset
+    {
+        /// <summary>Clears the current target first, then the forced target.</summary>
+        void ResetTargets();
+    }
+
     public static class AnimatedTurretUtility
     {
         public static TurretTop Top(ThingWithComps turret)

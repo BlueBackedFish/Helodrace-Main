@@ -443,9 +443,10 @@ namespace Helodrace
 
             mountAngle = TurretTraverseUtility.Normalize(MountAngle + degrees);
             turnedDegrees += Math.Abs(degrees);
-            if (parent is Building_TurretGun turret && turret.Top != null)
+            TurretTop top = AnimatedTurretUtility.Top(parent);
+            if (top != null)
             {
-                turret.Top.CurRotation = TurretTraverseUtility.Normalize(turret.Top.CurRotation + degrees);
+                top.CurRotation = TurretTraverseUtility.Normalize(top.CurRotation + degrees);
             }
 
             Reprint(false);

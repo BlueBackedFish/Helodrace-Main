@@ -88,9 +88,72 @@ namespace Helodrace
             return delta >= -limit.leftDegrees && delta <= limit.rightDegrees;
         }
 
+        /// <summary>
+        /// Clears the turret's current and forced targets. Returns false when
+        /// the turret class offers no way to do so.
+        /// </summary>
+        public static bool ResetTargets(Thing turret)
+        {
+            if (turret is Building_TurretGun vanilla)
+            {
+                // Clear the current target first: resetting the forced target may
+                // immediately pick a new target, which must stay selected.
+                ResetCurrentTarget(vanilla);
+                ResetForcedTarget(vanilla);
+                return true;
+            }
+
+            if (turret is ITurretTargetReset other)
+            {
+                other.ResetTargets();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Automatic targeting filter: true when the target must be rejected
+        /// because it lies outside the arc or the mount cannot fire.
+        /// </summary>
+        public static bool RejectsTarget(Thing turret, LocalTargetInfo target)
+        {
+            return Switching(turret) || !InArc(turret, target);
+        }
+
+        /// <summary>
+        /// Checks a player attack order. Shows the rejection message and
+        /// returns false when the order must be refused.
+        /// </summary>
+        public static bool AllowOrderAttack(Thing turret, LocalTargetInfo target)
+        {
+            if (Switching(turret))
+            {
+                string key = CompTurretMount.For(turret).Lifted ? "HD_TurretMount_Lifted" : "HD_TurretMount_Switching";
+                Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+
+            if (InArc(turret, target))
+            {
+                return true;
+            }
+
+            Messages.Message("HD_TurretTargetOutsideTraverse".Translate(), MessageTypeDefOf.RejectInput, false);
+            return false;
+        }
+
+        /// <summary>Selection overlay: the edges of the arc currently in force.</summary>
+        public static void DrawSelectionArc(Thing turret)
+        {
+            TurretTraverseLimit limit = ActiveLimit(turret, out float facing);
+            DrawArc(limit, turret.TrueCenter().ToNative(), facing, ArcLength(turret.def));
+        }
+
         public static void ClampTop(TurretTop top)
         {
-            if (!(ParentTurret(top) is Building_TurretGun turret))
+            Building_Turret turret = ParentTurret(top);
+            if (turret == null)
             {
                 return;
             }
@@ -102,12 +165,10 @@ namespace Helodrace
                 return;
             }
 
-            if (turret.CurrentTarget.IsValid && (switching || !InArc(turret, turret.CurrentTarget)))
+            LocalTargetInfo target = turret.CurrentTarget;
+            if (target.IsValid && (switching || !InArc(turret, target)))
             {
-                // Clear the current target first: resetting the forced target may
-                // immediately pick a new target, which must stay selected.
-                ResetCurrentTarget(turret);
-                ResetForcedTarget(turret);
+                ResetTargets(turret);
             }
 
             if (limit == null)
@@ -155,7 +216,7 @@ namespace Helodrace
         [HarmonyPriority(Priority.Last)]
         public static void Postfix(Building_TurretGun __instance, Thing t, ref bool __result)
         {
-            if (__result && (TurretTraverseUtility.Switching(__instance) || !TurretTraverseUtility.InArc(__instance, t)))
+            if (__result && TurretTraverseUtility.RejectsTarget(__instance, t))
             {
                 __result = false;
             }
@@ -167,20 +228,7 @@ namespace Helodrace
     {
         public static bool Prefix(Building_TurretGun __instance, LocalTargetInfo targ)
         {
-            if (TurretTraverseUtility.Switching(__instance))
-            {
-                string key = CompTurretMount.For(__instance).Lifted ? "HD_TurretMount_Lifted" : "HD_TurretMount_Switching";
-                Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
-                return false;
-            }
-
-            if (TurretTraverseUtility.InArc(__instance, targ))
-            {
-                return true;
-            }
-
-            Messages.Message("HD_TurretTargetOutsideTraverse".Translate(), MessageTypeDefOf.RejectInput, false);
-            return false;
+            return TurretTraverseUtility.AllowOrderAttack(__instance, targ);
         }
     }
 
@@ -193,11 +241,6 @@ namespace Helodrace
     [HarmonyPatch(typeof(Building_TurretGun), nameof(Building_TurretGun.DrawExtraSelectionOverlays))]
     public static class Patch_BuildingTurretGun_DrawExtraSelectionOverlays_Traverse
     {
-        public static void Postfix(Building_TurretGun __instance)
-        {
-            TurretTraverseLimit limit = TurretTraverseUtility.ActiveLimit(__instance, out float facing);
-            TurretTraverseUtility.DrawArc(limit, __instance.TrueCenter().ToNative(), facing,
-                TurretTraverseUtility.ArcLength(__instance.def));
-        }
+        public static void Postfix(Building_TurretGun __instance) => TurretTraverseUtility.DrawSelectionArc(__instance);
     }
 }
