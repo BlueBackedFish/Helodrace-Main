@@ -928,3 +928,66 @@ A 고정화기(Opus) · B 그래프 모듈러 화기 CE(Opus) · C 파편화·�
 4. CE on: SAA 장착 폰의 "재장전 속도" 스탯 설명에 "총잡이(리볼버)" 줄과 ×333%. 다른 총(소총)을 들면 줄 없음.
 5. CE on: SAA 완전 소진 후 재장전 소요 시간이 일반 폰의 약 30%. S&W 모델 3, 바닐라 리볼버도 동일.
 6. CE on: 일반 폰·권총 아닌 무기 재장전 시간 불변, 쿨다운 스탯에 0.85가 들어가지 않음.
+
+## 23. D 기록: 탄종 분류와 XM1060 (2026-12-02)
+
+§21의 D 항목이다. 헤로드 탄이 가리키는 CE `AmmoCategoryDef`(ammoClass)를 전부 훑어 없거나 어울리지 않는 분류를 고쳤다. 폭압 메커니즘은 C 담당이라 이름만 만들었다.
+
+### 23.1 XM1060이 안 나온 원인
+
+`CombatExtended_HelodGrenadeLaunchers.xml`이 XM1060에 `Thermobaric`을 줬는데, CE에는 그 이름의 분류가 없다(`RocketThermobaric`, `ThermobaricFuel`만 있다). 존재하지 않는 ammoClass 때문에 그 탄이 AmmoSet 목록에서 빠졌다. 같은 방식으로 `HD_GrenadeThermobaric`을 새로 만들어 연결했다.
+
+### 23.2 새 분류 (`Defs/Ammo/AmmoCategories_HelodCE.xml`, 한국어는 `DefInjected/CombatExtended.AmmoCategoryDef/`)
+
+| defName | 영어 label | 한국어 | 쓰는 탄 |
+|---|---|---|---|
+| `HD_GrenadeThermobaric` | thermobaric | 열압력 | 40mm XM1060 |
+| `HD_WhitePhosphorus` | white phosphorus | 백린 | 81mm M57 WP, 155mm M110 WP, M10 WP 로켓 |
+| `HD_ChokingAgent` | choking agent | 질식제 | 3인치 CG(포토클로로겐) |
+| `HD_BlisterAgent` | blister agent | 수포제 | 81mm BA, 155mm M110 BA |
+| `HD_SpongeImpact` | sponge impact | 스펀지 충격 | 40mm 스펀지 |
+| `HD_Nuclear` | nuclear | 핵 | 155mm W48 |
+
+라벨·짧은 라벨·설명을 영어(Def)와 한국어(DefInjected)로 같이 썼다. 모두 `advanced` 아님.
+
+### 23.3 전체 검토표
+
+CE 분류를 재사용한 것과 바꾼 것이다. 바꾸지 않은 항목은 맞는 분류라서 뺐다.
+
+| 탄 | 전 | 후 | 이유 |
+|---|---|---|---|
+| 40mm XM1060 | `Thermobaric`(없음) | `HD_GrenadeThermobaric` | §23.1 |
+| 40mm M651 CS | `Smoke` | `CNGas`(CE "tear gas") | CS는 최루제이지 연막이 아니다. 재사용 |
+| 40mm 스펀지 | `Beanbag` | `HD_SpongeImpact` | 빈백은 산탄총용 비살상탄. 40mm 스펀지는 다른 탄 |
+| 155mm M110 CN | `Toxic` | `CNGas` | CN은 최루제(Main `HD_CNGasGrid`) |
+| 3인치 CG | `Toxic` | `HD_ChokingAgent` | 지연 질식제(Main `HD_PhotochlorogenGasGrid`) |
+| 81mm BA, 155mm M110 BA | `Toxic` | `HD_BlisterAgent` | 지연 수포제, 방독면 무효(Main `HD_SweetGasGrid`) |
+| 81mm WP, 155mm WP, M10 WP | `GrenadeIncendiary` | `HD_WhitePhosphorus` | 연막 + 소이. 소이로만 보이면 연막 성격이 사라진다 |
+| 155mm W48 | `Antigrain`(반물질 탄두 설명) | `HD_Nuclear` | 설명이 맞지 않는다 |
+| .44 캡앤볼, .58 미니에 | `FullMetalJacket` | `MusketBall`(CE "Ball") | 납탄이라 피갑탄이 아니다 |
+
+바꾸지 않은 것: M381·M441·M43·M107·M1·37mm HE(`GrenadeHE`), M433(`GrenadeHEDP`), M576(`BuckShot`), 방탄 계열 AP·HP, X26(`Taser`), LANCE(`Charged`), TOW·Dragon·Javelin·Hellfire K/L·M6A3(`RocketHEAT`).
+
+연막탄(HC)과 조명탄 탄약은 CE 쪽 탄 Def가 아직 없어 분류할 대상이 없다. 생기면 CE의 `Smoke`, `Flare`를 쓴다.
+
+참고: `CEBallisticScope.ClassOf`가 ammoClass 이름으로 관통체 종류를 정한다. 이번에 바꾼 분류는 모두 연질(기본값)이라 동작이 변하지 않는다.
+
+### 23.4 검증
+
+- xpath: §16.3의 시뮬레이터(노트 폴더 `xpath_check.py`)로 801개 연산 중 이 변경과 관련된 실패 0. 실패 1건은 F 세션이 작업 중인 `CombatExtended_HelodRevolverReload.xml`(ReloadSpeed StatDef 대상)로 이 변경과 무관하다.
+- Def 참조: 헤로드 CE Defs·Patches의 ammoClass 17종이 CE 분류 파일 + 새 파일에 모두 있다.
+- 빌드는 코드 변경이 없어 하지 않았다.
+
+### 23.5 인게임 확인 목록
+
+1. 로드 로그에 `Could not resolve cross-reference ... AmmoCategoryDef`가 없는지.
+2. M79 탄약 7종 모두 제작 목록·장전 선택에 나오는지. XM1060이 보이고 라벨이 "열압력"인지.
+3. M651 CS 탄 카드가 "최루가스"(CE 라벨)로 나오는지.
+4. 스펀지 탄 카드 분류가 "스펀지 충격"인지.
+5. 박격포·곡사포 탄 목록: WP "백린", BA "수포제", CG "질식제", CN "최루가스", W48 "핵".
+6. 새 분류 라벨이 한국어 번역으로 보이는지.
+
+### 23.6 남은 문제
+
+- Main 한국어 번역에서 40mm 탄 라벨이 "수류탄"인 문제는 §16.3 그대로다(Main 번역).
+- CE 라벨 "tear gas"는 CE 원문이라 한국어는 CE 번역에 맡긴다.
