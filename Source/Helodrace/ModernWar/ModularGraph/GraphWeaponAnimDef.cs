@@ -102,8 +102,10 @@ namespace Helodrace.ModernWar.ModularGraph
 
     /// <summary>
     /// Something that happens at a moment of a clip. <c>Sound</c> plays the SoundDef named in <see cref="value"/>;
-    /// <c>MagIn</c> shows the inserted magazine full; the rest (<c>MagOut</c>, <c>Refill</c>, <c>StoppageClear</c>,
-    /// <c>EjectCasing</c>, <c>RoundChambered</c>) are passed to <see cref="GraphWeaponAnimPlayer.EventFired"/>.
+    /// <c>MagIn</c> shows the inserted magazine full; <c>BoltRelease</c> lets the carrier off the bolt catch
+    /// (<see cref="GraphWeaponBoltHold"/>). All of them, and the rest (<c>MagOut</c>, <c>MagDrop</c> for a magazine let
+    /// fall, <c>Refill</c>, <c>StoppageClear</c>, <c>EjectCasing</c>, <c>RoundChambered</c>), are passed to
+    /// <see cref="GraphWeaponAnimPlayer.EventFired"/>.
     /// </summary>
     public sealed class GraphAnimEvent
     {
@@ -129,7 +131,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Seconds at normal speed.</summary>
         public float length = 1f;
         public bool loop;
-        /// <summary>Idle clips: chance weight among the idles that fit.</summary>
+        /// <summary>Chance weight among the clips that fit: idles, or reloads of the same variant.</summary>
         public float weight = 1f;
         /// <summary>Picture drawn for each visible hand; hands are not drawn without one.</summary>
         public string handTexPath;

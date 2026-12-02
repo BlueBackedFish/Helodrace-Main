@@ -42,12 +42,19 @@ namespace Helodrace.ModernWar.ModularGraph
         public readonly List<Casing> casings = new List<Casing>();
 
         public GraphStoppage Stoppage { get; private set; }
+
+        /// <summary>The last round was fired and the carrier sits on the bolt catch.</summary>
+        public bool BoltHeldOpen { get; private set; }
+        private int holdOpenCycle = -1;
+        private double releaseStart = double.NegativeInfinity;
+        private const double ReleaseSeconds = 0.12;
         public int RoundsLoaded { get; set; } = -1;
         public int ShotsFired { get; private set; }
         public float SlowMotion { get; set; } = 4f;
 
         public bool Busy(double now)
             => now < triggerReleaseAt || now < chargeStart + ChargeSeconds * SlowMotion / 4f
+               || now < releaseStart + ReleaseSeconds * SlowMotion / 4f
                || (cycleStarts.Count > 0 && now < cycleStarts[cycleStarts.Count - 1] + cycleSeconds);
 
         /// <summary>Pulls the trigger for one burst (automatic triggers fire <paramref name="autoRounds"/>).</summary>
@@ -61,7 +68,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 triggerReleaseAt = now + 0.25 * SlowMotion / 4f;
                 return;
             }
-            if (RoundsLoaded == 0)
+            if (RoundsLoaded == 0 || BoltHeldOpen)
             {
                 Stoppage = GraphStoppage.Empty;
                 triggerReleaseAt = now + 0.25 * SlowMotion / 4f;
@@ -74,6 +81,7 @@ namespace Helodrace.ModernWar.ModularGraph
             cycleStarts.Clear();
             ejected.Clear();
             stuckCycle = -1;
+            holdOpenCycle = -1;
             for (int i = 0; i < rounds; i++)
             {
                 double start = now + 0.06 * SlowMotion / 4f + i * cycleSeconds;
@@ -87,6 +95,9 @@ namespace Helodrace.ModernWar.ModularGraph
                     break;
                 }
             }
+            // The magazine runs dry on the last cycle: its follower lifts the bolt catch.
+            if (stats.HasGas && stuckCycle < 0 && RoundsLoaded > 0 && cycleStarts.Count == RoundsLoaded)
+                holdOpenCycle = cycleStarts.Count - 1;
             this.ejectionPort = ejectionPort;
             hasGas = stats.HasGas;
             triggerReleaseAt = cycleStarts[cycleStarts.Count - 1] + cycleSeconds * 0.55;
@@ -111,6 +122,28 @@ namespace Helodrace.ModernWar.ModularGraph
             hammerChangedAt = now;
             cycleStarts.Clear();
             stuckCycle = -1;
+            holdOpenCycle = -1;
+            chargeFromHold = BoltHeldOpen;
+            BoltHeldOpen = false;
+        }
+
+        private bool chargeFromHold;
+
+        /// <summary>Locks the carrier back on the bolt catch, as after the last round (the window opens on an empty rifle).</summary>
+        public void HoldOpen()
+        {
+            BoltHeldOpen = true;
+            cycleStarts.Clear();
+            holdOpenCycle = -1;
+        }
+
+        /// <summary>Presses the bolt catch: a held carrier runs forward, strips the top round and locks.</summary>
+        public void ReleaseBolt(double now)
+        {
+            if (!BoltHeldOpen || Busy(now)) return;
+            BoltHeldOpen = false;
+            releaseStart = now;
+            Stoppage = GraphStoppage.None;
         }
 
         /// <summary>Advances casings and stoppage state; call once per frame.</summary>
@@ -134,6 +167,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     casings.Add(new Casing { start = ejectAt, origin = ejectionPort, spin = RandomSpin() });
                 }
                 if (stuck && now >= start + cycleSeconds * 0.5) Stoppage = GraphStoppage.FailureToFeed;
+                if (i == holdOpenCycle && now >= start + cycleSeconds) BoltHeldOpen = true;
             }
             if (!hasGas && cycleStarts.Count > 0 && now >= cycleStarts[0])
             {
@@ -144,6 +178,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 cycleStarts.Clear();
                 ejected.Clear();
+                holdOpenCycle = -1;
             }
             casings.RemoveAll(casing => now - casing.start > CasingSeconds);
         }
@@ -185,6 +220,32 @@ namespace Helodrace.ModernWar.ModularGraph
         public const float LockAt = 0.9f;
         /// <summary>Carrier travel at which the extracted case clears the port and the ejector throws it out.</summary>
         public const float EjectTravel = 0.6f;
+        /// <summary>
+        /// Carrier travel held by the bolt catch: the bolt face (canvas x 1149 forward) rests against the catch's front
+        /// edge (x 988 on the AR-15 lower), 161 of the 190 px stroke back.
+        /// </summary>
+        public const float HoldOpenTravel = 0.85f;
+
+        /// <summary>
+        /// Carrier travel through the last cycle of a magazine: the full rearward stroke, then forward only until the bolt
+        /// face meets the raised bolt catch.
+        /// </summary>
+        public static float HoldOpenAt(float t) => t < ReturnStart ? RearStroke(t) : Math.Max(CarrierAt(t), HoldOpenTravel);
+
+        /// <summary>
+        /// Carrier travel at the fraction <paramref name="t"/> of a bolt release: the spring drives the carrier from the catch,
+        /// gathering speed, the bolt seats the round, and the carrier turns it shut in the last few millimetres.
+        /// </summary>
+        public static float ReleaseAt(float t)
+        {
+            const float chamber = 0.85f;
+            if (t < chamber)
+            {
+                float x = Ramp01(t / chamber);
+                return UnlockTravel + (HoldOpenTravel - UnlockTravel) * (1f - x * x);
+            }
+            return UnlockTravel * (1f - Ramp01((t - chamber) / (1f - chamber)));
+        }
 
         /// <summary>
         /// How far the gas has blown the carrier back, 0 to 1, at the fraction <paramref name="t"/> of a firing
@@ -272,6 +333,9 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private const float HandlePullEnd = 0.5f, HandleReleaseAt = 0.62f, HandleChamberAt = 0.76f, HandleLockAt = 0.8f;
 
+        /// <summary>Charge fraction after which a carrier charged off the bolt catch follows the handle home (it is let go).</summary>
+        private const float HandleHoldReleased = HandleReleaseAt;
+
         /// <summary>
         /// Charging handle travel at the fraction <paramref name="t"/> of a charge: pulled back by hand, held, then let
         /// go so the buffer spring snaps it forward (gathering speed), and the bolt is turned shut in the last few
@@ -302,7 +366,11 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Carrier travel from battery: 0 forward, 1 fully back.</summary>
         public float CarrierTravel(double now)
         {
-            if (now < chargeStart + ChargeSeconds * SlowMotion / 4f) return HandleTravel(now);
+            if (now < chargeStart + ChargeSeconds * SlowMotion / 4f)
+                return chargeFromHold ? Math.Max(HandleTravel(now), now < chargeStart + HandleHoldReleased * ChargeSeconds * SlowMotion / 4f ? HoldOpenTravel : 0f)
+                    : HandleTravel(now);
+            double releaseLength = ReleaseSeconds * SlowMotion / 4f;
+            if (now >= releaseStart && now < releaseStart + releaseLength) return ReleaseAt((float)((now - releaseStart) / releaseLength));
             if (Stoppage == GraphStoppage.FailureToFeed) return stuckTravel;
             for (int i = cycleStarts.Count - 1; i >= 0; i--)
             {
@@ -311,9 +379,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (!hasGas) return 0f;
                 bool stuck = i == stuckCycle;
                 if (stuck) return RearStroke((float)t) * stuckTravel;
-                return CarrierAt((float)t);
+                return i == holdOpenCycle ? HoldOpenAt((float)t) : CarrierAt((float)t);
             }
-            return 0f;
+            return BoltHeldOpen ? HoldOpenTravel : 0f;
         }
 
         /// <summary>When the latest round left the muzzle.</summary>

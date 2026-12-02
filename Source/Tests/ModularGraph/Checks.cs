@@ -596,6 +596,48 @@ public sealed partial class Checks : GameComponent
         yield return 30;
         Shot("map-held-closeup.png");
         yield return 20;
+        // Bolt hold-open: the last round leaves the carrier on the bolt catch until an empty reload releases it.
+        Check(Math.Abs(GraphWeaponAnimator.HoldOpenAt(0.2f) - GraphWeaponAnimator.RearStroke(0.2f)) < 1e-5f
+              && Math.Abs(GraphWeaponAnimator.HoldOpenAt(0.95f) - GraphWeaponAnimator.HoldOpenTravel) < 1e-5f
+              && Math.Abs(GraphWeaponAnimator.ReleaseAt(0f) - GraphWeaponAnimator.HoldOpenTravel) < 1e-5f && GraphWeaponAnimator.ReleaseAt(1f) < 1e-5f
+              && GraphWeaponAnimator.ReleaseAt(0.3f) - GraphWeaponAnimator.ReleaseAt(0.4f) < GraphWeaponAnimator.ReleaseAt(0.6f) - GraphWeaponAnimator.ReleaseAt(0.7f),
+            "The last cycle runs back fully and returns only to the bolt catch; a release accelerates home");
+        heldComp.MagazineRounds = 0;
+        heldComp.NotifyShot(holders[0].equipment.PrimaryEq.PrimaryVerb);
+        for (int i = 0; i < 12; i++) Find.TickManager.DoSingleTick();
+        GraphWeaponPose held = heldComp.CurrentPose();
+        Check(heldComp.BoltHold.HeldOpen && Math.Abs(held.carrierTravel - GraphWeaponAnimator.HoldOpenTravel) < 1e-4f && held.hammerAngle < 1e-4f,
+            $"Firing the last round locks the carrier back ({held.carrierTravel:0.00}, hammer {held.hammerAngle:0.0})");
+        yield return 30;
+        Shot("map-held-bolt-locked.png");
+        yield return 10;
+        GraphWeaponAnimDef emptyReload = GraphWeaponAnimPlayer.Choose(heldComp.Frame, GraphAnimKind.Reload, GraphAnimVariant.Empty, GraphStoppage.None);
+        GraphWeaponAnimDef tacticalReload = GraphWeaponAnimPlayer.Choose(heldComp.Frame, GraphAnimKind.Reload, GraphAnimVariant.Tactical, GraphStoppage.None);
+        GraphWeaponAnimDef idle = GraphWeaponAnimPlayer.Choose(heldComp.Frame, GraphAnimKind.Idle, GraphAnimVariant.Any, GraphStoppage.None);
+        Check(emptyReload?.variant == GraphAnimVariant.Empty && tacticalReload?.variant == GraphAnimVariant.Tactical && idle != null
+              && emptyReload.events.Any(e => e.name == "BoltRelease") && !tacticalReload.tracks.Any(t => t.channel == "handle"),
+            $"An empty rifle gets an empty reload ({emptyReload?.defName}), a loaded one a tactical reload ({tacticalReload?.defName}) without charging, idles exist ({idle?.defName})");
+        GraphWeaponAnimDef boltCatchReload = DefDatabase<GraphWeaponAnimDef>.GetNamed("HDGA_M4A1_ReloadEmpty");
+        GraphWeaponAnimPlayer.Play(heldComp, boltCatchReload);
+        GraphAnimSample lockedSample = GraphWeaponAnimPlayer.Sample(heldComp, holders[0].equipment.Primary);
+        Check(lockedSample?.carrier != null && Math.Abs(lockedSample.carrier.Value - GraphWeaponAnimator.HoldOpenTravel) < 1e-4f,
+            "The empty reload starts with the carrier on the bolt catch");
+        float releaseAt = boltCatchReload.events.First(e => e.name == "BoltRelease").t;
+        heldComp.MagazineRounds = 30;
+        int clipStart = Find.TickManager.TicksGame;
+        int releaseTick = clipStart + (int)((releaseAt + 0.2f) * 60f) + 1;
+        bool stillHeldBeforeRelease = true;
+        while (Find.TickManager.TicksGame < releaseTick)
+        {
+            Find.TickManager.DoSingleTick();
+            GraphAnimSample s = GraphWeaponAnimPlayer.Sample(heldComp, holders[0].equipment.Primary);
+            if (Find.TickManager.TicksGame - clipStart < releaseAt * 60f - 1f && (s?.def != boltCatchReload || !heldComp.BoltHold.HeldOpen)) stillHeldBeforeRelease = false;
+        }
+        GraphAnimSample released = GraphWeaponAnimPlayer.Sample(heldComp, holders[0].equipment.Primary);
+        Check(stillHeldBeforeRelease && !heldComp.BoltHold.HeldOpen && (released?.carrier ?? 0f) < 1e-4f,
+            "Pressing the bolt catch in the clip releases the hold and the carrier closes");
+        GraphWeaponAnimPlayer.Stop(heldComp);
+        heldComp.MagazineRounds = null;
         // Live fire: a drafted pawn shoots a burst at a wall; flash, smoke and casings appear on the map.
         Pawn shooter = holders[0];
         Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog), shooter.Position + new IntVec3(6, 0, 0), map);

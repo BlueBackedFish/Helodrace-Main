@@ -149,6 +149,12 @@ namespace Helodrace.ModernWar.ModularGraph
             groups = BuildSlotGroups();
             selectedSlot = groups.FirstOrDefault()?.slots.FirstOrDefault();
             animator.RoundsLoaded = comp.Performance?.Capacity ?? 0;
+            if (comp.BoltHold.HeldOpen)
+            {
+                // The rifle was run dry: it opens empty with the carrier on the bolt catch.
+                animator.RoundsLoaded = 0;
+                animator.HoldOpen();
+            }
             chamberAmmo = animator.RoundsLoaded > 0 ? comp.Ammo : null;
         }
 
@@ -269,7 +275,10 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponPerformance stats = comp.Performance;
             if (stats != null && stats.Capacity == 0) animator.RoundsLoaded = 0;
             else if (stats != null && (animator.RoundsLoaded <= 0 || animator.RoundsLoaded > stats.Capacity))
+            {
                 animator.RoundsLoaded = stats.Capacity;
+                animator.ReleaseBolt(Now);
+            }
         }
 
         private void AddGhosts(List<GraphWeaponPartDef> dropped, double now)
@@ -375,6 +384,16 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponPerformance stats = comp.Performance;
             animator.Charge(Now, EjectionPort());
             if (stats.Capacity > 0 && animator.RoundsLoaded <= 0) animator.RoundsLoaded = stats.Capacity;
+        }
+
+        /// <summary>Seats a full magazine; a carrier held on the bolt catch is released and chambers its top round.</summary>
+        public void Reload()
+        {
+            if (AmmoActive || WaitForReassembly(Reload)) return;
+            GraphWeaponPerformance stats = comp.Performance;
+            if (stats == null || stats.Capacity <= 0) return;
+            animator.RoundsLoaded = stats.Capacity;
+            animator.ReleaseBolt(Now);
         }
 
         public bool SlowMotion { get => slowMotion; set => slowMotion = value; }
@@ -1020,7 +1039,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             AddButton("HDG_Button_Fire".Translate(), null, Fire);
             AddButton("HDG_Button_Charge".Translate(), null, Charge);
-            AddButton("HDG_Button_Reload".Translate(), null, () => animator.RoundsLoaded = stats.Capacity);
+            AddButton("HDG_Button_Reload".Translate(), null, Reload);
             if (HasLauncher)
             {
                 AddButton((launcherLoaded ? "HDG_Button_LauncherUnload" : "HDG_Button_LauncherLoad").Translate(), "HDG_Button_Launcher_Desc".Translate(), () => StartLauncher());
@@ -1370,6 +1389,7 @@ namespace Helodrace.ModernWar.ModularGraph
             string state = !stats.CanFire ? "HDG_Status_CannotFire".Translate(MissingSlotsText(stats)).ToString()
                 : animator.Stoppage == GraphStoppage.FailureToFeed ? "HDG_Status_FailureToFeed".Translate().ToString()
                 : animator.Stoppage == GraphStoppage.ManualCycle ? "HDG_Status_Manual".Translate().ToString()
+                : animator.BoltHeldOpen ? "HDG_Status_BoltHeldOpen".Translate().ToString()
                 : animator.Stoppage == GraphStoppage.Empty ? "HDG_Status_Empty".Translate().ToString()
                 : "HDG_Status_Ready".Translate().ToString();
             string rounds = stats.Capacity > 0

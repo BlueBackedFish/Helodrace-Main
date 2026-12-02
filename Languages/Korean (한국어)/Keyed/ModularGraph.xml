@@ -117,6 +117,7 @@
   <HDG_Status_FailureToFeed>급탄 불량: 노리쇠 운반체가 끝까지 후퇴하지 못했습니다. 장전 손잡이를 당겨 해소하십시오.</HDG_Status_FailureToFeed>
   <HDG_Status_Manual>가스 계통 없음: 한 발마다 장전 손잡이를 직접 당겨야 합니다.</HDG_Status_Manual>
   <HDG_Status_Empty>탄이 없습니다. 재장전한 뒤 장전 손잡이를 당기십시오.</HDG_Status_Empty>
+  <HDG_Status_BoltHeldOpen>탄이 없습니다. 노리쇠가 후퇴 고정되었습니다. 재장전하면 풀립니다.</HDG_Status_BoltHeldOpen>
   <HDG_Status_Rounds>{0} / {1}발</HDG_Status_Rounds>
 
   <HDG_Stats_Mass>파츠 질량: {0}kg</HDG_Stats_Mass>

@@ -117,6 +117,7 @@
   <HDG_Status_FailureToFeed>Failure to feed: the carrier short-stroked. Charge the rifle to clear it.</HDG_Status_FailureToFeed>
   <HDG_Status_Manual>No gas system: charge the rifle by hand after every shot.</HDG_Status_Manual>
   <HDG_Status_Empty>Empty. Reload, then charge.</HDG_Status_Empty>
+  <HDG_Status_BoltHeldOpen>Empty. The bolt is locked back; reload to release it.</HDG_Status_BoltHeldOpen>
   <HDG_Status_Rounds>{0} / {1} rounds</HDG_Status_Rounds>
 
   <HDG_Stats_Mass>Parts mass: {0} kg</HDG_Stats_Mass>

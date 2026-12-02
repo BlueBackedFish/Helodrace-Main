@@ -103,15 +103,10 @@ namespace Helodrace.ModernWar.ModularGraph
                 candidates.Add(def);
             }
             if (candidates.Count == 0) return null;
-            // Prefer an exact variant or stoppage match over the general clips.
-            GraphWeaponAnimDef exact = null;
-            foreach (GraphWeaponAnimDef def in candidates)
-                if (kind == GraphAnimKind.Reload && def.variant == variant || kind == GraphAnimKind.ClearStoppage && def.stoppage == stoppage)
-                {
-                    exact = def;
-                    break;
-                }
-            if (exact != null && kind != GraphAnimKind.Idle) return exact;
+            // Prefer the clips made for this variant or stoppage over the general ones; among them, pick by weight
+            // (a tactical reload may keep the old magazine or drop it).
+            if (kind != GraphAnimKind.Idle && candidates.Exists(def => Exact(def, kind, variant, stoppage)))
+                candidates.RemoveAll(def => !Exact(def, kind, variant, stoppage));
             float total = 0f;
             foreach (GraphWeaponAnimDef def in candidates) total += Math.Max(0f, def.weight);
             float pick = (float)random.NextDouble() * total;
@@ -122,6 +117,13 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             return candidates[candidates.Count - 1];
         }
+
+        private static bool Exact(GraphWeaponAnimDef def, GraphAnimKind kind, GraphAnimVariant variant, GraphStoppage stoppage)
+            => kind == GraphAnimKind.Reload ? def.variant == variant : def.stoppage == stoppage;
+
+        /// <summary>Which reload fits the rifle: an empty one when the carrier is locked back or nothing is left to chamber.</summary>
+        private static GraphAnimVariant ReloadVariant(CompGraphModularWeapon comp, int? rounds)
+            => comp.BoltHold.HeldOpen || rounds <= 0 ? GraphAnimVariant.Empty : GraphAnimVariant.Tactical;
 
         /// <summary>
         /// Advances the rifle's clip and returns its pose for this frame, or null when nothing plays.
@@ -177,8 +179,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (state.def == null || state.driver != Driver.PersonalReload)
                 {
-                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload,
-                        magazine.Rounds <= 0 ? GraphAnimVariant.Empty : GraphAnimVariant.Tactical, GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload, ReloadVariant(comp, magazine.Rounds), GraphStoppage.None);
                     if (def != null && !preview) Start(comp, def, Driver.PersonalReload, def.length, false);
                 }
                 return;
@@ -192,8 +193,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (!preview && (state.def == null || state.driver != Driver.JobReload || state.job != driver.job))
                 {
-                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload,
-                        comp.MagazineRounds == 0 ? GraphAnimVariant.Empty : GraphAnimVariant.Tactical, GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload, ReloadVariant(comp, comp.LoadedRounds), GraphStoppage.None);
                     if (def != null)
                     {
                         Start(comp, def, Driver.JobReload, def.length, false);
@@ -206,9 +206,9 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             if (state.def != null && state.driver == Driver.JobReload) state.def = null;
 
-            // Idle fidgets while standing drafted and not aiming.
+            // Idle checks while standing drafted and not aiming; a rifle locked open waits for its reload instead.
             bool aiming = pawn?.stances?.curStance is Stance_Busy;
-            bool calm = pawn != null && pawn.Drafted && !aiming && !(pawn.pather?.Moving ?? false);
+            bool calm = pawn != null && pawn.Drafted && !aiming && !(pawn.pather?.Moving ?? false) && !comp.BoltHold.HeldOpen;
             if (state.def != null && state.driver == Driver.Timed && state.def.kind == GraphAnimKind.Idle && !calm)
                 state.def = null;
             if (!calm)
@@ -237,6 +237,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (e.t <= last || e.t > time) continue;
                 if (e.name == "Sound" && !e.value.NullOrEmpty() && pawn != null && pawn.Spawned)
                     DefDatabase<SoundDef>.GetNamedSilentFail(e.value)?.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
+                // The bolt catch was pressed (or the carrier charged off it); a dev preview leaves the rifle's state alone.
+                if (e.name == "BoltRelease" && state.driver != Driver.Realtime) comp.BoltHold.Release();
                 EventFired?.Invoke(comp, state.def, e);
             }
         }

@@ -130,6 +130,21 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private GraphMagazineReading? ExternalReading => ExternalMagazine?.Invoke(this);
 
+        /// <summary>Rounds in the inserted magazine when an integration or personal reloading keeps count, else null.</summary>
+        public int? LoadedRounds => ExternalReading?.rounds ?? MagazineRounds;
+
+        private readonly GraphWeaponBoltHold boltHold = new GraphWeaponBoltHold();
+
+        /// <summary>Bolt hold-open after the last round (see <see cref="GraphWeaponBoltHold"/>).</summary>
+        public GraphWeaponBoltHold BoltHold
+        {
+            get
+            {
+                boltHold.Update(this);
+                return boltHold;
+            }
+        }
+
         /// <summary>Rounds to draw in the inserted magazine: the integration's count, <see cref="MagazineRounds"/>, or a full magazine.</summary>
         public int MagazineRoundsShown(GraphWeaponPartDef magazine)
             => System.Math.Max(0, System.Math.Min(magazine?.capacity ?? 0, ExternalReading?.rounds ?? MagazineRounds ?? magazine?.capacity ?? 0));
@@ -203,6 +218,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public void NotifyShot(Verb verb)
         {
             lastShotTick = Find.TickManager.TicksGame;
+            boltHold.Shot();
             thermal.AddShot(this);
             Pawn shooter = verb.CasterPawn;
             Map map = shooter?.MapHeld;
@@ -231,7 +247,15 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponPerformance stats = Performance;
             if (stats == null || !stats.HasGas || stats.RoundsPerMinute <= 0f) return GraphWeaponPose.Rest;
             float cycleTicks = 3600f / stats.RoundsPerMinute;
-            return GraphWeaponPose.Cycle((Find.TickManager.TicksGame - lastShotTick) / cycleTicks);
+            float t = (Find.TickManager.TicksGame - lastShotTick) / cycleTicks;
+            GraphWeaponPose pose = GraphWeaponPose.Cycle(t);
+            if (BoltHold.HeldOpen)
+            {
+                // The last shot: the carrier comes forward only as far as the bolt catch and the hammer stays cocked.
+                pose.carrierTravel = t >= 0f && t < 1f ? GraphWeaponAnimator.HoldOpenAt(t) : GraphWeaponAnimator.HoldOpenTravel;
+                if (t < 0f || t >= 1f) pose.hammerAngle = 0f;
+            }
+            return pose;
         }
 
         public void ResetToFactory()
@@ -253,6 +277,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
             Scribe_Defs.Look(ref ammo, "graphAmmo");
             Scribe_Deep.Look(ref launcherThing, "graphLauncher");
+            boltHold.Expose(this);
             thermal.Expose();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
