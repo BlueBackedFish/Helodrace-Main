@@ -33,7 +33,7 @@
     <graphicData>
       <texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_55645</texPath>
       <graphicClass>Graphic_Mote</graphicClass>
-      <drawSize>(0.16,0.16)</drawSize>
+      <drawSize>(0.17,0.17)</drawSize>
     </graphicData>
     <mote>
       <fadeInTime>0</fadeInTime>
@@ -114,7 +114,7 @@
     <defName>HD_Mote_Shell76251_Mote</defName>
     <label>7.62x51mm cartridge case</label>
     <altitudeLayer>MoteOverhead</altitudeLayer>
-    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.19,0.19)</drawSize></graphicData>
+    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.21,0.21)</drawSize></graphicData>
     <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.26</archHeight><archDuration>0.4</archDuration><speedPerTime>-2.8</speedPerTime></mote>
   </ThingDef>
 
