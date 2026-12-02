@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Xml;
+using Verse;
+using Vector2 = System.Numerics.Vector2;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    public enum GraphAnimKind
+    {
+        /// <summary>Plays while the weapon is reloaded; stretched to the reload's length.</summary>
+        Reload,
+        /// <summary>Clears a stoppage (tap-rack, double feed); chosen by <see cref="GraphWeaponAnimDef.stoppage"/>.</summary>
+        ClearStoppage,
+        /// <summary>Played now and then while the holder stands drafted and is not aiming.</summary>
+        Idle,
+    }
+
+    /// <summary>Which reload a reload clip is for.</summary>
+    public enum GraphAnimVariant
+    {
+        Any,
+        /// <summary>A round is still chambered: the bolt stays forward.</summary>
+        Tactical,
+        /// <summary>The magazine ran dry: the bolt must be released or charged.</summary>
+        Empty,
+    }
+
+    /// <summary>Shape of the segment from a key to the next key.</summary>
+    public enum GraphAnimEase
+    {
+        Linear,
+        EaseIn,
+        EaseOut,
+        EaseInOut,
+        /// <summary>Holds the key's value until the next key.</summary>
+        Step,
+    }
+
+    /// <summary>One key, written in XML as <c>time value [ease]</c>.</summary>
+    public sealed class GraphAnimKey
+    {
+        public float t, v;
+        public GraphAnimEase ease;
+
+        public void LoadDataFromXmlCustom(XmlNode xmlRoot)
+        {
+            string[] parts = xmlRoot.InnerText.Trim().Split(new[] { ' ', '\t', ',' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2
+                || !float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out t)
+                || !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out v)
+                || parts.Length > 2 && !Enum.TryParse(parts[2], true, out ease))
+                Log.Error("[Helodrace] Animation key must be 'time value [ease]': " + xmlRoot.OuterXml);
+        }
+    }
+
+    /// <summary>
+    /// The keys of one channel of one target. Targets: <c>weapon</c> (the whole rifle), <c>pose</c> (moving parts),
+    /// <c>slot:&lt;slot&gt;</c> (an installed part and the parts it positions) and <c>hand:left</c>/<c>hand:right</c>.
+    /// </summary>
+    public sealed class GraphAnimTrack
+    {
+        public string target;
+        /// <summary>
+        /// <c>x</c>, <c>y</c> (canvas pixels, y down), <c>rot</c> (degrees clockwise on screen) and <c>visible</c> (0/1)
+        /// for weapon, slot and hand targets; <c>carrier</c>, <c>handle</c> (0..1 of the carrier travel),
+        /// <c>trigger</c> (degrees) and <c>hammer</c> (0 cocked .. 38 fallen) for <c>pose</c>.
+        /// </summary>
+        public string channel;
+        /// <summary>Rotation centre on the source canvas; defaults to the middle of the part (or of the rifle).</summary>
+        public GraphPoint pivot;
+        public List<GraphAnimKey> keys = new List<GraphAnimKey>();
+
+        public float Sample(float time)
+        {
+            if (keys.Count == 0) return 0f;
+            if (time <= keys[0].t) return keys[0].v;
+            for (int i = 0; i < keys.Count - 1; i++)
+            {
+                GraphAnimKey a = keys[i], b = keys[i + 1];
+                if (time >= b.t) continue;
+                float span = b.t - a.t;
+                if (span <= 0f || a.ease == GraphAnimEase.Step) return a.v;
+                float x = Math.Clamp((time - a.t) / span, 0f, 1f);
+                return a.v + (b.v - a.v) * Shape(a.ease, x);
+            }
+            return keys[keys.Count - 1].v;
+        }
+
+        private static float Shape(GraphAnimEase ease, float x)
+        {
+            switch (ease)
+            {
+                case GraphAnimEase.EaseIn: return x * x;
+                case GraphAnimEase.EaseOut: return 1f - (1f - x) * (1f - x);
+                case GraphAnimEase.EaseInOut: return x * x * (3f - 2f * x);
+                default: return x;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Something that happens at a moment of a clip. <c>Sound</c> plays the SoundDef named in <see cref="value"/>;
+    /// <c>MagIn</c> shows the inserted magazine full; the rest (<c>MagOut</c>, <c>Refill</c>, <c>StoppageClear</c>,
+    /// <c>EjectCasing</c>, <c>RoundChambered</c>) are passed to <see cref="GraphWeaponAnimPlayer.EventFired"/>.
+    /// </summary>
+    public sealed class GraphAnimEvent
+    {
+        public float t;
+        public string name;
+        public string value;
+    }
+
+    /// <summary>
+    /// A keyframed clip for graph-assembled rifles: reloads, stoppage clearing and idle fidgets.
+    /// Written by Tools/GraphAnimEditor; see Docs/ModularWeapon_GraphAnimEditor.md.
+    /// </summary>
+    public class GraphWeaponAnimDef : Def
+    {
+        /// <summary>Frames of this family use the clip (AR15).</summary>
+        public string family;
+        /// <summary>Frame defNames that use the clip; when set, only these.</summary>
+        public List<string> frames = new List<string>();
+        public GraphAnimKind kind;
+        public GraphAnimVariant variant;
+        /// <summary>ClearStoppage clips: the stoppage this clip clears (None = any).</summary>
+        public GraphStoppage stoppage;
+        /// <summary>Seconds at normal speed.</summary>
+        public float length = 1f;
+        public bool loop;
+        /// <summary>Idle clips: chance weight among the idles that fit.</summary>
+        public float weight = 1f;
+        /// <summary>Picture drawn for each visible hand; hands are not drawn without one.</summary>
+        public string handTexPath;
+        public GraphPoint handSize;
+        /// <summary>Draw order of the hands.</summary>
+        public float handLayer = 30f;
+        public List<GraphAnimTrack> tracks = new List<GraphAnimTrack>();
+        public List<GraphAnimEvent> events = new List<GraphAnimEvent>();
+
+        public bool Fits(GraphWeaponFrameDef frame)
+        {
+            if (frame == null) return false;
+            if (frames.Count > 0) return frames.Contains(frame.defName);
+            return family.NullOrEmpty() || family == frame.family;
+        }
+
+        public override void PostLoad()
+        {
+            base.PostLoad();
+            foreach (GraphAnimTrack track in tracks) track.keys.Sort((a, b) => a.t.CompareTo(b.t));
+            events.Sort((a, b) => a.t.CompareTo(b.t));
+        }
+
+        private static readonly HashSet<string> PartChannels = new HashSet<string> { "x", "y", "rot", "visible" };
+        private static readonly HashSet<string> PoseChannels = new HashSet<string> { "carrier", "handle", "trigger", "hammer" };
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (length <= 0f) yield return "length must be positive";
+            foreach (GraphAnimTrack track in tracks)
+            {
+                if (track.target.NullOrEmpty() || track.channel.NullOrEmpty())
+                {
+                    yield return "track needs target and channel";
+                    continue;
+                }
+                bool pose = track.target == "pose";
+                bool part = track.target == "weapon" || track.target.StartsWith("slot:") || track.target == "hand:left" || track.target == "hand:right";
+                if (!pose && !part) yield return "unknown track target " + track.target;
+                else if (pose && !PoseChannels.Contains(track.channel) || part && !PartChannels.Contains(track.channel))
+                    yield return track.target + ": unknown channel " + track.channel;
+                if (track.keys.Count == 0) yield return track.target + "/" + track.channel + ": no keys";
+            }
+            foreach (GraphAnimEvent e in events)
+                if (e.name.NullOrEmpty()) yield return "event without name";
+        }
+    }
+
+    /// <summary>Where the moving parts and hands are at one moment of a clip.</summary>
+    public sealed class GraphAnimSample
+    {
+        public struct Move
+        {
+            public Vector2 offset;
+            public float rot;
+            public Vector2? pivot;
+            public bool hidden;
+        }
+
+        public struct Hand
+        {
+            public bool visible;
+            public Vector2 position;
+            public float rot;
+        }
+
+        public readonly Dictionary<string, Move> slots = new Dictionary<string, Move>();
+        public Move weapon;
+        public float? carrier, handle, trigger, hammer;
+        public Hand left, right;
+        public GraphWeaponAnimDef def;
+        /// <summary>The fresh magazine is in: draw it full.</summary>
+        public bool magazineFull;
+
+        public void Clear()
+        {
+            slots.Clear();
+            weapon = default;
+            carrier = handle = trigger = hammer = null;
+            left = right = default;
+            def = null;
+            magazineFull = false;
+        }
+
+        /// <summary>True when some part leaves its assembled place (the generated outline no longer fits).</summary>
+        public bool MovesParts
+        {
+            get
+            {
+                foreach (Move move in slots.Values)
+                    if (move.hidden || move.offset != Vector2.Zero || move.rot != 0f) return true;
+                return false;
+            }
+        }
+    }
+}

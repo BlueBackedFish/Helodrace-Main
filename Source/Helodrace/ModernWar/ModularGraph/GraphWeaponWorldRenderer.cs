@@ -68,7 +68,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>Layer centres and rotations on the source canvas, sorted by draw order.</summary>
-        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose)
+        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose, GraphAnimSample sample = null)
         {
             placed.Clear();
             CompModularUnderbarrelLauncher launcher = comp.Launcher;
@@ -127,9 +127,13 @@ namespace Helodrace.ModernWar.ModularGraph
                         case GraphPartMotion.LauncherBarrel:
                             if (node == launcherNode) center.X += barrelTravel * node.def.launcherTravel;
                             break;
+                        case GraphPartMotion.ChargingHandle:
+                            center.X -= pose.handleTravel * comp.Frame.carrierTravel;
+                            break;
                     }
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
+                    if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle });
                 }
 
@@ -143,12 +147,19 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (node.def.magazineStack == null) continue;
                 stackLayers.Clear();
+                // A reload animation shows the fresh magazine full once it is in.
+                int shown = sample != null && sample.magazineFull ? node.def.capacity : comp.MagazineRoundsShown(node.def);
                 if (mixedTexPath != null)
-                    GraphMagazineStackUtility.AddLayers(node.def, mixedTexPath, comp.MagazineRoundsShown(node.def), 1, stackLayers);
+                    GraphMagazineStackUtility.AddLayers(node.def, mixedTexPath, shown, 1, stackLayers);
                 else
-                    GraphMagazineStackUtility.AddLayers(node.def, roundTexPath, comp.MagazineRoundsShown(node.def), 1, stackLayers);
+                    GraphMagazineStackUtility.AddLayers(node.def, roundTexPath, shown, 1, stackLayers);
                 foreach (GraphPartLayer layer in stackLayers)
-                    placed.Add(new Placed { layer = layer, center = layer.offset.Value + layer.size.Value * 0.5f + node.shift, size = layer.size.Value, angle = layer.rotation });
+                {
+                    Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
+                    float angle = layer.rotation;
+                    if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
+                    placed.Add(new Placed { layer = layer, center = center, size = layer.size.Value, angle = angle });
+                }
             }
 
             if (roundAmmo != null && roundVisible && launcherNode.def.launcherRound != null)
@@ -157,7 +168,10 @@ namespace Helodrace.ModernWar.ModularGraph
                 foreach (GraphLauncherRound option in launcherNode.def.launcherRounds)
                     if (option.ammo == roundAmmo) { round = option; break; }
                 round ??= launcherNode.def.launcherRounds.Count > 0 ? launcherNode.def.launcherRounds[0] : null;
-                if (round != null)
+                Vector2 roundCenter = round == null ? Vector2.Zero : launcherNode.def.launcherRound.Value + round.size.Value * 0.5f
+                    + launcherNode.shift + new Vector2(roundTravel * launcherNode.def.launcherTravel, 0f);
+                float roundAngle = 0f;
+                if (round != null && (sample == null || GraphWeaponAnimPose.Apply(sample, comp, launcherNode, ref roundCenter, ref roundAngle)))
                 {
                     Vector2 size = round.size.Value;
                     placed.Add(new Placed
@@ -169,15 +183,19 @@ namespace Helodrace.ModernWar.ModularGraph
                             size = round.size,
                             layer = launcherNode.def.launcherRoundLayer,
                         },
-                        center = launcherNode.def.launcherRound.Value + size * 0.5f + launcherNode.shift
-                            + new Vector2(roundTravel * launcherNode.def.launcherTravel, 0f),
+                        center = roundCenter,
                         size = size,
+                        angle = roundAngle,
                     });
                 }
             }
+            if (sample != null) GraphWeaponAnimPose.AddHands(sample, comp, AddHand);
             placed.Sort((a, b) => a.layer.layer.CompareTo(b.layer.layer));
             return placed;
         }
+
+        private static void AddHand(GraphPartLayer hand, Vector2 center, float angle)
+            => placed.Add(new Placed { layer = hand, center = center, size = hand.size.Value, angle = angle });
 
         private static float LauncherBarrelTravel(float progress)
         {
@@ -278,7 +296,10 @@ namespace Helodrace.ModernWar.ModularGraph
             pose.bodyAngle += pose.flipped ? -recoilAngle : recoilAngle;
             pose.bodyAngle %= 360f;
             comp.RecordAim(pose);
-            Draw(comp, pose.origin, pose.bodyAngle, pose.flipped, pose.flipped ? MeshPool.plane10Flip : MeshPool.plane10, comp.CurrentPose());
+            GraphAnimSample sample = GraphWeaponAnimPlayer.Sample(comp, equipment);
+            GraphWeaponPose parts = comp.CurrentPose();
+            if (sample != null) GraphWeaponAnimPose.Override(sample, ref parts);
+            Draw(comp, pose.origin, pose.bodyAngle, pose.flipped, pose.flipped ? MeshPool.plane10Flip : MeshPool.plane10, parts, sample);
         }
 
         /// <summary>A point on the source canvas, in world space for a drawn pose (map ground altitude).</summary>
@@ -288,14 +309,21 @@ namespace Helodrace.ModernWar.ModularGraph
             return pose.origin + new Vector3(world.X, 0f, world.Y);
         }
 
-        public static void Draw(CompGraphModularWeapon comp, Vector3 origin, float bodyAngle, bool flipped, Mesh mesh, GraphWeaponPose pose)
+        public static void Draw(CompGraphModularWeapon comp, Vector3 origin, float bodyAngle, bool flipped, Mesh mesh, GraphWeaponPose pose,
+            GraphAnimSample sample = null)
         {
             Vector2 reference = ReferenceCenter(comp.Frame);
             GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
-            if (outline != null)
-                DrawPlane(mesh, outline.material, origin, Local(outline.center, reference, flipped), OutlineAltitude,
-                    outline.sizeCells, bodyAngle, bodyAngle);
-            foreach (Placed item in Place(comp, pose))
+            // The outline is the assembled silhouette: it follows the whole rifle, but not parts moved out of place.
+            if (outline != null && (sample == null || !sample.MovesParts))
+            {
+                Vector2 outlineCenter = outline.center;
+                float outlineAngle = 0f;
+                if (sample != null) GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref outlineCenter, ref outlineAngle);
+                DrawPlane(mesh, outline.material, origin, Local(outlineCenter, reference, flipped), OutlineAltitude,
+                    outline.sizeCells, bodyAngle + (flipped ? -outlineAngle : outlineAngle), bodyAngle);
+            }
+            foreach (Placed item in Place(comp, pose, sample))
                 DrawPlane(mesh, Body(item.layer), origin, Local(item.center, reference, flipped),
                     item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel,
                     bodyAngle + (flipped ? -item.angle : item.angle), bodyAngle);
@@ -316,6 +344,8 @@ namespace Helodrace.ModernWar.ModularGraph
     public struct GraphWeaponPose
     {
         public float carrierTravel, triggerAngle, hammerAngle;
+        /// <summary>Charging handle pulled back, 0..1 of the carrier travel (only animation clips move it on the map).</summary>
+        public float handleTravel;
 
         public static readonly GraphWeaponPose Rest = default;
 

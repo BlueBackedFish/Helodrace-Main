@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>그래프 무기 애니메이션 편집기</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <strong>그래프 무기 애니메이션</strong>
+  <label>총기 <select id="frame"></select></label>
+  <label>클립 <select id="clip"></select></label>
+  <button id="newClip" title="새 클립">새로</button>
+  <button id="dupClip" title="현재 클립 복제">복제</button>
+  <button id="delClip" title="현재 클립 삭제">삭제</button>
+  <span class="sep"></span>
+  <button id="save" title="Ctrl+S">저장</button>
+  <label title="편집할 때마다 저장해 실행 중인 게임에 바로 반영"><input type="checkbox" id="autosave" checked> 자동 저장</label>
+  <button id="gamePlay" title="게임에서 선택한 정집 폰의 총으로 반복 재생 (개발자 모드)">게임에서 재생</button>
+  <button id="gameStop">게임 정지</button>
+  <span id="status"></span>
+</header>
+
+<main>
+  <aside id="left">
+    <h3>대상</h3>
+    <ul id="targets"></ul>
+    <h3>채널 <small id="targetName"></small></h3>
+    <div id="channels"></div>
+    <p class="hint">드래그 = 이동 키 · Shift+드래그 = 회전 키 · Ctrl+드래그 = 회전축 · 휠 = 확대 · 가운데/오른쪽 드래그 = 화면 이동</p>
+  </aside>
+
+  <section id="center">
+    <canvas id="view"></canvas>
+    <div id="eventFlash"></div>
+  </section>
+
+  <aside id="right">
+    <h3>클립</h3>
+    <div class="form" id="clipForm">
+      <label>defName <input id="f_defName"></label>
+      <label>label <input id="f_label"></label>
+      <label>파일 <input id="f_file"></label>
+      <label>종류 <select id="f_kind"><option>Reload</option><option>ClearStoppage</option><option>Idle</option></select></label>
+      <label class="k-Reload">장전 <select id="f_variant"><option>Any</option><option>Tactical</option><option>Empty</option></select></label>
+      <label class="k-ClearStoppage">고장 <select id="f_stoppage"><option>None</option><option>FailureToFeed</option><option>ManualCycle</option><option>Empty</option></select></label>
+      <label>길이(초) <input id="f_length" type="number" step="0.05" min="0.05"></label>
+      <label>반복 <input id="f_loop" type="checkbox"></label>
+      <label class="k-Idle">가중치 <input id="f_weight" type="number" step="0.1" min="0"></label>
+      <label>계열 <input id="f_family" placeholder="AR15"></label>
+      <label>총기 한정 <input id="f_frames" placeholder="defName, 쉼표로"></label>
+      <label>손 텍스처 <input id="f_handTexPath" placeholder="없으면 게임에서 손을 그리지 않음"></label>
+      <label>손 크기 <input id="f_handSize" placeholder="48,48"></label>
+    </div>
+    <h3>선택한 키</h3>
+    <div class="form" id="keyForm">
+      <label>시간 <input id="k_t" type="number" step="0.01"></label>
+      <label>값 <input id="k_v" type="number" step="0.5"></label>
+      <label>보간 <select id="k_ease"><option>Linear</option><option>EaseIn</option><option>EaseOut</option><option>EaseInOut</option><option>Step</option></select></label>
+      <button id="k_del">키 삭제</button>
+    </div>
+    <h3>이벤트</h3>
+    <div class="form">
+      <label>이름 <select id="e_name">
+        <option>MagOut</option><option>MagIn</option><option>Refill</option><option>Sound</option>
+        <option>StoppageClear</option><option>EjectCasing</option><option>RoundChambered</option></select></label>
+      <label>값 <input id="e_value" placeholder="Sound: SoundDef 이름"></label>
+      <button id="e_add">재생 헤드에 추가</button>
+    </div>
+    <ul id="events"></ul>
+    <h3>검사</h3>
+    <ul id="problems"></ul>
+  </aside>
+</main>
+
+<footer id="timeline">
+  <div id="transport">
+    <button id="play" title="Space">▶</button>
+    <label><input type="checkbox" id="loopPlay" checked> 반복</label>
+    <label>속도 <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+    <label><input type="checkbox" id="snap" checked> 1/30초 맞춤</label>
+    <span id="timeText">0.00 s</span>
+    <span class="hint">키: 클릭 선택 · 드래그 이동 · Delete 삭제 · 행 더블클릭 = 키 추가 · ←/→ 1프레임 · K = 선택 대상 모든 채널 키 · Ctrl+Z/Y</span>
+  </div>
+  <canvas id="tl"></canvas>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

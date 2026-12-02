@@ -1,0 +1,361 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+
+using RimWorld;
+using Verse;
+using Verse.AI;
+using Verse.Sound;
+using Vector2 = System.Numerics.Vector2;
+
+namespace Helodrace.ModernWar.ModularGraph
+{
+    /// <summary>
+    /// Plays <see cref="GraphWeaponAnimDef"/> clips on equipped graph rifles. Reloads follow the reload in progress
+    /// (Helodrace personal magazines, or Combat Extended's reload job), idles play while the holder stands drafted,
+    /// and anything else can start a clip through <see cref="Play(CompGraphModularWeapon, GraphAnimKind, GraphStoppage, float)"/>.
+    /// </summary>
+    public static class GraphWeaponAnimPlayer
+    {
+        private enum Driver
+        {
+            /// <summary>Runs on game time for its own length (or the length asked for).</summary>
+            Timed,
+            /// <summary>Runs on real time, so it plays while the game is paused (dev preview).</summary>
+            Realtime,
+            /// <summary>Follows a Helodrace personal magazine's reload progress.</summary>
+            PersonalReload,
+            /// <summary>Follows Combat Extended's reload job.</summary>
+            JobReload,
+        }
+
+        private sealed class State
+        {
+            public GraphWeaponAnimDef def;
+            public Driver driver;
+            public double start;
+            public float duration;
+            public bool loop;
+            public float lastTime = -1f;
+            public Job job;
+            public int jobTicks;
+            public double nextIdle = -1;
+            public readonly GraphAnimSample sample = new GraphAnimSample();
+        }
+
+        private static readonly ConditionalWeakTable<CompGraphModularWeapon, State> states = new ConditionalWeakTable<CompGraphModularWeapon, State>();
+        private static readonly List<GraphWeaponAnimDef> candidates = new List<GraphWeaponAnimDef>();
+        private static readonly Random random = new Random();
+
+        /// <summary>A clip reached one of its events (after sounds are played).</summary>
+        public static event Action<CompGraphModularWeapon, GraphWeaponAnimDef, GraphAnimEvent> EventFired;
+
+        private static double GameSeconds => Find.TickManager.TicksGame / 60.0;
+
+        /// <summary>Starts the best clip of a kind; returns false when the rifle has none.</summary>
+        public static bool Play(CompGraphModularWeapon comp, GraphAnimKind kind, GraphStoppage stoppage = GraphStoppage.None, float seconds = 0f)
+        {
+            GraphWeaponAnimDef def = Choose(comp.Frame, kind, GraphAnimVariant.Any, stoppage);
+            if (def == null) return false;
+            Play(comp, def, seconds);
+            return true;
+        }
+
+        /// <summary>Plays a clip on game time, stretched to <paramref name="seconds"/> when that is positive.</summary>
+        public static void Play(CompGraphModularWeapon comp, GraphWeaponAnimDef def, float seconds = 0f)
+            => Start(comp, def, Driver.Timed, seconds > 0f ? seconds : def.length, def.loop);
+
+        /// <summary>Dev preview: plays a clip on real time, looping until <see cref="Stop"/>.</summary>
+        public static void Preview(CompGraphModularWeapon comp, GraphWeaponAnimDef def, bool loop)
+            => Start(comp, def, Driver.Realtime, def.length, loop);
+
+        public static void Stop(CompGraphModularWeapon comp)
+        {
+            if (states.TryGetValue(comp, out State state)) state.def = null;
+        }
+
+        /// <summary>The clip playing on a rifle, if any.</summary>
+        public static GraphWeaponAnimDef Playing(CompGraphModularWeapon comp)
+            => states.TryGetValue(comp, out State state) ? state.def : null;
+
+        private static State Start(CompGraphModularWeapon comp, GraphWeaponAnimDef def, Driver driver, float duration, bool loop)
+        {
+            State state = states.GetOrCreateValue(comp);
+            state.def = def;
+            state.driver = driver;
+            state.start = driver == Driver.Realtime ? Waylith.Time.RealtimeSinceStartupAsDouble : GameSeconds;
+            state.duration = Math.Max(0.01f, duration);
+            state.loop = loop;
+            state.lastTime = -1f;
+            state.job = null;
+            return state;
+        }
+
+        /// <summary>A clip of <paramref name="kind"/> for the frame: the variant or stoppage asked for, else a general one.</summary>
+        public static GraphWeaponAnimDef Choose(GraphWeaponFrameDef frame, GraphAnimKind kind, GraphAnimVariant variant, GraphStoppage stoppage)
+        {
+            candidates.Clear();
+            foreach (GraphWeaponAnimDef def in GraphWeaponAnimLibrary.All)
+            {
+                if (def.kind != kind || !def.Fits(frame)) continue;
+                if (kind == GraphAnimKind.Reload && def.variant != GraphAnimVariant.Any && def.variant != variant && variant != GraphAnimVariant.Any) continue;
+                if (kind == GraphAnimKind.ClearStoppage && def.stoppage != GraphStoppage.None && def.stoppage != stoppage && stoppage != GraphStoppage.None) continue;
+                candidates.Add(def);
+            }
+            if (candidates.Count == 0) return null;
+            // Prefer an exact variant or stoppage match over the general clips.
+            GraphWeaponAnimDef exact = null;
+            foreach (GraphWeaponAnimDef def in candidates)
+                if (kind == GraphAnimKind.Reload && def.variant == variant || kind == GraphAnimKind.ClearStoppage && def.stoppage == stoppage)
+                {
+                    exact = def;
+                    break;
+                }
+            if (exact != null && kind != GraphAnimKind.Idle) return exact;
+            float total = 0f;
+            foreach (GraphWeaponAnimDef def in candidates) total += Math.Max(0f, def.weight);
+            float pick = (float)random.NextDouble() * total;
+            foreach (GraphWeaponAnimDef def in candidates)
+            {
+                pick -= Math.Max(0f, def.weight);
+                if (pick <= 0f) return def;
+            }
+            return candidates[candidates.Count - 1];
+        }
+
+        /// <summary>
+        /// Advances the rifle's clip and returns its pose for this frame, or null when nothing plays.
+        /// Called once per draw of an equipped rifle.
+        /// </summary>
+        public static GraphAnimSample Sample(CompGraphModularWeapon comp, Thing equipment)
+        {
+            if (comp.Frame == null) return null;
+            Pawn pawn = (equipment.ParentHolder as Pawn_EquipmentTracker)?.pawn;
+            State state = states.GetOrCreateValue(comp);
+            UpdateTriggers(comp, equipment, pawn, state);
+            if (state.def == null) return null;
+            // A hot reload replaces the clip object; follow it by name.
+            state.def = GraphWeaponAnimLibrary.Named(state.def.defName);
+            if (state.def == null) return null;
+
+            float time;
+            double elapsed;
+            switch (state.driver)
+            {
+                case Driver.PersonalReload:
+                    time = (equipment.TryGetComp<CompPersonalMagazine>()?.ReloadProgress ?? 1f) * state.def.length;
+                    break;
+                case Driver.JobReload:
+                    float progress = state.jobTicks <= 0 ? 1f
+                        : (float)((GameSeconds - state.start) * 60.0 / state.jobTicks);
+                    time = Math.Min(progress, 1f) * state.def.length;
+                    break;
+                default:
+                    elapsed = (state.driver == Driver.Realtime ? Waylith.Time.RealtimeSinceStartupAsDouble : GameSeconds) - state.start;
+                    float scaled = (float)(elapsed / state.duration) * state.def.length;
+                    if (state.loop) time = scaled % state.def.length;
+                    else if (scaled >= state.def.length)
+                    {
+                        FireEvents(comp, pawn, state, state.def.length + 1f);
+                        state.def = null;
+                        return null;
+                    }
+                    else time = scaled;
+                    break;
+            }
+            FireEvents(comp, pawn, state, time);
+            Evaluate(state.def, time, state.sample);
+            return state.sample;
+        }
+
+        private static void UpdateTriggers(CompGraphModularWeapon comp, Thing equipment, Pawn pawn, State state)
+        {
+            bool preview = state.def != null && state.driver == Driver.Realtime;
+            // Reload from a Helodrace personal magazine.
+            CompPersonalMagazine magazine = equipment.TryGetComp<CompPersonalMagazine>();
+            if (magazine != null && magazine.Reloading)
+            {
+                if (state.def == null || state.driver != Driver.PersonalReload)
+                {
+                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload,
+                        magazine.Rounds <= 0 ? GraphAnimVariant.Empty : GraphAnimVariant.Tactical, GraphStoppage.None);
+                    if (def != null && !preview) Start(comp, def, Driver.PersonalReload, def.length, false);
+                }
+                return;
+            }
+            if (state.def != null && state.driver == Driver.PersonalReload) state.def = null;
+
+            // Reload by Combat Extended's job (matched by name so Main does not depend on CE).
+            JobDriver driver = pawn?.jobs?.curDriver;
+            bool jobReload = driver != null && driver.GetType().Name == "JobDriver_Reload" && pawn.equipment?.Primary == equipment;
+            if (jobReload)
+            {
+                if (!preview && (state.def == null || state.driver != Driver.JobReload || state.job != driver.job))
+                {
+                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload,
+                        comp.MagazineRounds == 0 ? GraphAnimVariant.Empty : GraphAnimVariant.Tactical, GraphStoppage.None);
+                    if (def != null)
+                    {
+                        Start(comp, def, Driver.JobReload, def.length, false);
+                        state.job = driver.job;
+                        // The reload toil waits; its remaining ticks when first seen give the length.
+                        state.jobTicks = driver.ticksLeftThisToil > 0 ? driver.ticksLeftThisToil : (int)(def.length * 60f);
+                    }
+                }
+                return;
+            }
+            if (state.def != null && state.driver == Driver.JobReload) state.def = null;
+
+            // Idle fidgets while standing drafted and not aiming.
+            bool aiming = pawn?.stances?.curStance is Stance_Busy;
+            bool calm = pawn != null && pawn.Drafted && !aiming && !(pawn.pather?.Moving ?? false);
+            if (state.def != null && state.driver == Driver.Timed && state.def.kind == GraphAnimKind.Idle && !calm)
+                state.def = null;
+            if (!calm)
+            {
+                state.nextIdle = -1;
+                return;
+            }
+            if (state.def != null) return;
+            double now = GameSeconds;
+            if (state.nextIdle < 0) state.nextIdle = now + 6.0 + random.NextDouble() * 9.0;
+            else if (now >= state.nextIdle)
+            {
+                state.nextIdle = -1;
+                GraphWeaponAnimDef idle = Choose(comp.Frame, GraphAnimKind.Idle, GraphAnimVariant.Any, GraphStoppage.None);
+                if (idle != null) Start(comp, idle, Driver.Timed, idle.length, false);
+            }
+        }
+
+        private static void FireEvents(CompGraphModularWeapon comp, Pawn pawn, State state, float time)
+        {
+            float last = state.lastTime;
+            state.lastTime = time;
+            if (time < last) last = -1f; // looped or restarted
+            foreach (GraphAnimEvent e in state.def.events)
+            {
+                if (e.t <= last || e.t > time) continue;
+                if (e.name == "Sound" && !e.value.NullOrEmpty() && pawn != null && pawn.Spawned)
+                    DefDatabase<SoundDef>.GetNamedSilentFail(e.value)?.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
+                EventFired?.Invoke(comp, state.def, e);
+            }
+        }
+
+        /// <summary>Fills <paramref name="sample"/> with the clip's pose at <paramref name="time"/> seconds.</summary>
+        public static void Evaluate(GraphWeaponAnimDef def, float time, GraphAnimSample sample)
+        {
+            sample.Clear();
+            sample.def = def;
+            bool leftSeen = false, rightSeen = false, leftHidden = false, rightHidden = false;
+            foreach (GraphAnimTrack track in def.tracks)
+            {
+                float v = track.Sample(time);
+                string target = track.target;
+                if (target == "pose")
+                {
+                    switch (track.channel)
+                    {
+                        case "carrier": sample.carrier = v; break;
+                        case "handle": sample.handle = v; break;
+                        case "trigger": sample.trigger = v; break;
+                        case "hammer": sample.hammer = v; break;
+                    }
+                    continue;
+                }
+                if (target == "hand:left" || target == "hand:right")
+                {
+                    bool left = target == "hand:left";
+                    GraphAnimSample.Hand hand = left ? sample.left : sample.right;
+                    switch (track.channel)
+                    {
+                        case "x": hand.position.X = v; break;
+                        case "y": hand.position.Y = v; break;
+                        case "rot": hand.rot = v; break;
+                        case "visible":
+                            if (v < 0.5f)
+                            {
+                                if (left) leftHidden = true;
+                                else rightHidden = true;
+                            }
+                            break;
+                    }
+                    if (left) { sample.left = hand; leftSeen = true; }
+                    else { sample.right = hand; rightSeen = true; }
+                    continue;
+                }
+                GraphAnimSample.Move move;
+                string slot = null;
+                if (target == "weapon") move = sample.weapon;
+                else
+                {
+                    slot = target.Substring(5);
+                    sample.slots.TryGetValue(slot, out move);
+                }
+                switch (track.channel)
+                {
+                    case "x": move.offset.X += v; break;
+                    case "y": move.offset.Y += v; break;
+                    case "rot":
+                        move.rot += v;
+                        if (track.pivot != null) move.pivot = track.pivot.Value;
+                        break;
+                    case "visible": move.hidden |= v < 0.5f; break;
+                }
+                if (slot == null) sample.weapon = move;
+                else sample.slots[slot] = move;
+            }
+            sample.left.visible = leftSeen && !leftHidden;
+            sample.right.visible = rightSeen && !rightHidden;
+            foreach (GraphAnimEvent e in def.events)
+                if (e.name == "MagIn" && e.t <= time) sample.magazineFull = true;
+        }
+    }
+
+    /// <summary>
+    /// All animation clips, keyed by defName. Starts from the DefDatabase; in dev mode
+    /// <see cref="GameComponent_GraphWeaponAnimHotReload"/> replaces clips whose files change on disk.
+    /// </summary>
+    public static class GraphWeaponAnimLibrary
+    {
+        private static Dictionary<string, GraphWeaponAnimDef> byName;
+        private static readonly List<GraphWeaponAnimDef> all = new List<GraphWeaponAnimDef>();
+
+        public static IReadOnlyList<GraphWeaponAnimDef> All
+        {
+            get
+            {
+                Ensure();
+                return all;
+            }
+        }
+
+        public static GraphWeaponAnimDef Named(string defName)
+        {
+            Ensure();
+            return byName.TryGetValue(defName, out GraphWeaponAnimDef def) ? def : null;
+        }
+
+        private static void Ensure()
+        {
+            if (byName != null) return;
+            byName = new Dictionary<string, GraphWeaponAnimDef>();
+            foreach (GraphWeaponAnimDef def in DefDatabase<GraphWeaponAnimDef>.AllDefsListForReading) byName[def.defName] = def;
+            Rebuild();
+        }
+
+        /// <summary>Swaps in clips read again from a file; clips named in <paramref name="removed"/> are dropped.</summary>
+        public static void Replace(IEnumerable<GraphWeaponAnimDef> defs, IEnumerable<string> removed)
+        {
+            Ensure();
+            foreach (string name in removed) byName.Remove(name);
+            foreach (GraphWeaponAnimDef def in defs) byName[def.defName] = def;
+            Rebuild();
+        }
+
+        private static void Rebuild()
+        {
+            all.Clear();
+            all.AddRange(byName.Values);
+        }
+    }
+}
