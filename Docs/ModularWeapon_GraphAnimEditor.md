@@ -16,6 +16,7 @@ python Tools/GraphAnimEditor/server.py --port 8765
 - `tracks/li`: `target` + `channel` + `keys`(`시간 값 [보간]`, 보간은 그 키에서 다음 키까지: Linear/EaseIn/EaseOut/EaseInOut/Step) + 선택 `pivot`(x,y).
   - `weapon`, `slot:<슬롯>`: x, y(캔버스 px, 아래가 +), rot(화면 시계 방향 +), visible(0/1). 슬롯을 움직이면 그 슬롯이 위치를 정하는 부품도 같이 움직인다.
   - `pose`: carrier, handle(0~1, 노리쇠 이동량 비율), trigger(도), hammer(0 젖힘~38 떨어짐).
+  - `spare:<슬롯>`: 설치 파츠의 두 번째 사본(예: 전술 재장전의 새 탄창). x, y, rot, visible. 조립 위치 기준이고 총 전체만 따른다. visible이 켜진 동안만 그린다(탄창은 가득 찬 모습). 편집기 대상 목록에 탄창 슬롯마다 "(예비)"로 나온다.
   - `hand:left`, `hand:right`: x, y(캔버스 절대 좌표), rot, visible. 게임에는 `handTexPath`가 있을 때만 그린다.
 - `events`: Sound(value=SoundDef), MagIn(이후 탄창을 가득 찬 모습으로 그림), BoltRelease(후퇴 고정 풀림), MagOut, MagDrop(탄창을 떨어뜨림), Refill, StoppageClear, EjectCasing, RoundChambered. 모두 `GraphWeaponAnimPlayer.EventFired`로도 알린다(탄피·떨어진 탄창 같은 월드 효과는 여기 구독하면 된다).
 
@@ -25,8 +26,8 @@ python Tools/GraphAnimEditor/server.py --port 8765
   - 장전: Helodrace 개인 탄창(`CompPersonalMagazine.Reloading`, 진행률 따라감) 또는 CE `JobDriver_Reload`(타입 이름으로 판별, 대기 토일 길이에 맞춤).
   - 고장 대처: 게임에 아직 기능고장이 없어 `GraphWeaponAnimPlayer.Play(comp, GraphAnimKind.ClearStoppage, stoppage)`로만 시작.
   - 장전 변형: 노리쇠 후퇴 고정이거나 탄이 0이면 Empty, 아니면 Tactical(같은 변형끼리는 `weight`로 고름). `Docs/ModularWeapon_GraphPartAnimations.md`의 "탄 소진 시 노리쇠 후퇴 고정" 참고.
-  - 유휴: 징집 상태로 조준·이동하지 않고 노리쇠가 후퇴 고정되지 않았을 때 6~15초마다 가중 무작위.
-- 부품이 제자리를 벗어나면 생성 외곽선은 그리지 않는다.
+  - 유휴: 징집 상태로 `Wait_Combat` 중이고 조준·이동·정신 상태·쓰러짐·노리쇠 후퇴 고정이 아닐 때, 처음 10~25초 뒤, 이후 30~70초마다 가중 무작위.
+- 부품이 제자리를 벗어나면 외곽선을 나눠 그린다: 클립이 건드리지 않는 파츠 하나, 움직이는 파츠·spare·장전 손잡이마다 하나(`GraphWeaponOutline.ForClip`).
 
 ## 핫 리로드
 

@@ -638,6 +638,37 @@ public sealed partial class Checks : GameComponent
             "Pressing the bolt catch in the clip releases the hold and the carrier closes");
         GraphWeaponAnimPlayer.Stop(heldComp);
         heldComp.MagazineRounds = null;
+        // Retention reload: two magazines in the hand, each outlined on its own; the old one keeps its count.
+        GraphWeaponAnimDef retention = DefDatabase<GraphWeaponAnimDef>.GetNamed("HDGA_M4A1_Reload");
+        heldComp.MagazineRounds = 7;
+        GraphWeaponAnimPlayer.Play(heldComp, retention);
+        float bothInHand = retention.events.First(e => e.name == "MagOut").t + 0.2f;
+        int retentionStart = Find.TickManager.TicksGame;
+        while (Find.TickManager.TicksGame < retentionStart + (int)(bothInHand * 60f)) Find.TickManager.DoSingleTick();
+        GraphAnimSample twoMags = GraphWeaponAnimPlayer.Sample(heldComp, holders[0].equipment.Primary);
+        GraphWeaponOutline.ClipOutline split = GraphWeaponOutline.ForClip(heldComp.Assembly, retention);
+        Check(twoMags != null && twoMags.spares.TryGetValue("magazine", out GraphAnimSample.Move spareMag) && !spareMag.hidden
+              && twoMags.slots.TryGetValue("magazine", out GraphAnimSample.Move oldMag) && !oldMag.hidden && oldMag.offset.Y > 0f
+              && !twoMags.magazineFull && twoMags.MovesParts
+              && split.still != null && split.parts.Any(part => part.kind == GraphWeaponOutline.ClipPartKind.Spare)
+              && split.parts.Any(part => part.kind == GraphWeaponOutline.ClipPartKind.Slot && part.node.def.slot == "magazine"),
+            $"The retention reload holds the old magazine (down {twoMags?.slots["magazine"].offset.Y:0} px) and the new one at once, each with its own outline");
+        yield return 20;
+        Shot("map-held-retention-reload.png");
+        GraphWeaponAnimPlayer.Stop(heldComp);
+        heldComp.MagazineRounds = null;
+        // Idle checks start on their own once the holder stands drafted and waiting.
+        Pawn idler = holders[0];
+        idler.stances.SetStance(new Stance_Mobile());
+        GraphWeaponAnimDef idlePlayed = null;
+        for (int i = 0; i < 60 * 40 && idlePlayed == null; i++)
+        {
+            Find.TickManager.DoSingleTick();
+            GraphWeaponAnimPlayer.Sample(heldComp, idler.equipment.Primary);
+            if (GraphWeaponAnimPlayer.Playing(heldComp)?.kind == GraphAnimKind.Idle) idlePlayed = GraphWeaponAnimPlayer.Playing(heldComp);
+        }
+        Check(idlePlayed != null, $"A drafted, waiting holder plays an idle check within 40 s ({idlePlayed?.defName}, job {idler.CurJobDef?.defName})");
+        GraphWeaponAnimPlayer.Stop(heldComp);
         // Live fire: a drafted pawn shoots a burst at a wall; flash, smoke and casings appear on the map.
         Pawn shooter = holders[0];
         Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog), shooter.Position + new IntVec3(6, 0, 0), map);

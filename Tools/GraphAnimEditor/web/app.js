@@ -89,7 +89,7 @@ function sampleTrack(track, t) {
 }
 
 function evaluate(clip, t) {
-  const s = { slots: {}, weapon: move0(), pose: {}, hands: {}, magazineFull: false };
+  const s = { slots: {}, spares: {}, weapon: move0(), pose: {}, hands: {}, magazineFull: false };
   if (!clip) return s;
   const handSeen = {}, handHidden = {};
   for (const tr of clip.tracks) {
@@ -104,14 +104,17 @@ function evaluate(clip, t) {
       else if (tr.channel === "visible" && v < 0.5) handHidden[tr.target] = true;
       continue;
     }
-    const m = tr.target === "weapon" ? s.weapon : (s.slots[tr.target.slice(5)] || (s.slots[tr.target.slice(5)] = move0()));
+    // spare:<slot> is a second copy of the installed part (the fresh magazine), placed from the part's assembled place.
+    const spare = tr.target.startsWith("spare:");
+    const bag = spare ? s.spares : s.slots, key = tr.target.slice(spare ? 6 : 5);
+    const m = tr.target === "weapon" ? s.weapon : (bag[key] || (bag[key] = move0()));
     if (tr.channel === "x") m.x += v;
     else if (tr.channel === "y") m.y += v;
     else if (tr.channel === "rot") { m.rot += v; if (tr.pivot) m.pivot = tr.pivot; }
     else if (tr.channel === "visible" && v < 0.5) m.hidden = true;
   }
   for (const h in s.hands) s.hands[h].visible = handSeen[h] && !handHidden[h];
-  for (const e of clip.events) if (e.name === "MagIn" && e.t <= t) s.magazineFull = true;
+  if (!Object.keys(s.spares).length) for (const e of clip.events) if (e.name === "MagIn" && e.t <= t) s.magazineFull = true;
   return s;
 }
 
@@ -203,6 +206,12 @@ function drawList(s) {
     const m = nodeMatrix(s, node);
     for (const layer of node.layers) list.push({ node, layer, m, g: layerGeometry(node, layer, pose) });
   }
+  for (const slot in s.spares) {
+    const mv = s.spares[slot], node = nodeBySlot(slot);
+    if (!node || mv.hidden) continue;
+    const m = weaponMatrix(s).multiply(localMatrix(mv, nodeCenter(node)));
+    for (const layer of node.layers) list.push({ node, layer, m, g: layerGeometry(node, layer, pose), spare: true });
+  }
   list.sort((a, b) => a.layer.layer - b.layer.layer);
   return list;
 }
@@ -236,7 +245,7 @@ function draw() {
     const img = image(item.layer.texPath);
     const g = item.g;
     vctx.setTransform(base.multiply(item.m).translate(g.pivot[0], g.pivot[1]).rotate(g.angle).translate(-g.pivot[0], -g.pivot[1]));
-    const selected = state.target === "slot:" + item.node.slot;
+    const selected = state.target === (item.spare ? "spare:" : "slot:") + item.node.slot;
     if (img) vctx.drawImage(img, g.x, g.y, g.w, g.h);
     else { vctx.fillStyle = "#56606b"; vctx.fillRect(g.x, g.y, g.w, g.h); }
     if (selected) { vctx.strokeStyle = "rgba(255,211,92,.8)"; vctx.lineWidth = 2 / state.view.scale; vctx.strokeRect(g.x, g.y, g.w, g.h); }
@@ -275,6 +284,10 @@ function draw() {
 function selectedPivotWorld(s) {
   const t = state.target;
   if (t === "weapon") return parentPivot(null, s.weapon, referenceCenter(state.frame), true);
+  if (t.startsWith("spare:")) {
+    const node = nodeBySlot(t.slice(6));
+    return node ? parentPivot(weaponMatrix(s), s.spares[node.slot] || move0(), nodeCenter(node), false) : null;
+  }
   if (!t.startsWith("slot:")) return null;
   const node = nodeBySlot(t.slice(5));
   if (!node) return null;
@@ -372,6 +385,10 @@ function targetsOf() {
   const list = [{ id: "weapon", label: "총 전체" }, { id: "pose", label: "작동부 (노리쇠·손잡이·방아쇠)" },
     { id: "hand:left", label: "왼손" }, { id: "hand:right", label: "오른손" }];
   for (const n of state.frame.nodes) list.push({ id: "slot:" + n.slot, label: n.slot, title: n.label });
+  // A second copy of a magazine (or of any part a clip already uses one of).
+  for (const n of state.frame.nodes)
+    if (n.capacity > 0 || (state.clip && state.clip.tracks.some(tr => tr.target === "spare:" + n.slot)))
+      list.push({ id: "spare:" + n.slot, label: n.slot + " (예비)", title: "두 번째 " + n.label + ": 보이기 채널이 켜진 동안만 그린다" });
   return list;
 }
 
@@ -507,6 +524,7 @@ function refreshProblems() {
     if (tr.keys.some(k => k.t > c.length + 1e-6)) out.push(`${tr.target}/${tr.channel}: 길이 뒤에 키가 있다.`);
     if (c.loop && tr.keys.length && Math.abs(tr.keys[0].v - tr.keys[tr.keys.length - 1].v) > 1e-3) out.push(`${tr.target}/${tr.channel}: 반복 클립인데 처음과 끝 값이 다르다.`);
     if (tr.target.startsWith("slot:") && !nodeBySlot(tr.target.slice(5))) out.push(`${tr.target}: 이 총기에 없는 슬롯.`);
+    if (tr.target.startsWith("spare:") && !nodeBySlot(tr.target.slice(6))) out.push(`${tr.target}: 이 총기에 없는 슬롯.`);
   }
   for (const e of c.events) if (e.name === "Sound" && !e.value) out.push(`Sound 이벤트(${e.t}s)에 SoundDef 이름이 없다.`);
   if (!out.length) { ul.innerHTML = `<li class="ok">문제 없음</li>`; return; }
@@ -581,7 +599,7 @@ function pick(p) {
       const ix = Math.floor((q.x - g.x) / g.w * a.w), iy = Math.floor((q.y - g.y) / g.h * a.h);
       if (a.data[(iy * a.w + ix) * 4 + 3] < 40) continue;
     }
-    return "slot:" + it.node.slot;
+    return (it.spare ? "spare:" : "slot:") + it.node.slot;
   }
   return null;
 }
@@ -611,7 +629,7 @@ view.addEventListener("mousedown", ev => {
   // Screen delta to the target's own move space (before its parents' transforms).
   let lin;
   if (t === "weapon") lin = new DOMMatrix();
-  else if (t.startsWith("hand:")) lin = weaponMatrix(s);
+  else if (t.startsWith("hand:") || t.startsWith("spare:")) lin = weaponMatrix(s);
   else lin = parentMatrix(s, nodeBySlot(t.slice(5)));
   lin = new DOMMatrix([lin.a, lin.b, lin.c, lin.d, 0, 0]).inverse();
   drag = { kind: "move", p0: p, x0: currentValue(t, "x"), y0: currentValue(t, "y"), lin };

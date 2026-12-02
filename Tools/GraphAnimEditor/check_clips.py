@@ -2,6 +2,7 @@
 
 For every clip in Defs/ModernWar/ModularGraph/Animations and every frame it fits, the clip is sampled at 60 Hz
 and each part moved by a slot track (with the parts it positions) is drawn as an alpha mask on the source canvas.
+Spare copies (spare:<slot> tracks, e.g. the fresh magazine) are checked the same way against the still parts.
 A moved part may only cover the opaque pixels of a still part where it already covered them when assembled
 (a magazine in its magwell, say): anything else means it went through that part. Parts moved by pose channels
 (carrier, bolt, buffer, spring, charging handle) slide along their own guides and are left out of the still set.
@@ -68,7 +69,7 @@ def sample_track(track, t):
     return keys[-1]["v"]
 
 
-def evaluate(clip, t):
+def evaluate(clip, t, spares=None):
     slots, pose = {}, {}
     for tr in clip["tracks"]:
         v = sample_track(tr, t)
@@ -76,9 +77,15 @@ def evaluate(clip, t):
         if target == "pose":
             pose[tr["channel"]] = v
             continue
-        if not target.startswith("slot:"):
+        if target.startswith("spare:"):
+            if spares is None:
+                continue
+            bag, key = spares, target[6:]
+        elif target.startswith("slot:"):
+            bag, key = slots, target[5:]
+        else:
             continue
-        m = slots.setdefault(target[5:], {"x": 0.0, "y": 0.0, "rot": 0.0, "pivot": None, "hidden": False})
+        m = bag.setdefault(key, {"x": 0.0, "y": 0.0, "rot": 0.0, "pivot": None, "hidden": False})
         if tr["channel"] == "x":
             m["x"] += v
         elif tr["channel"] == "y":
@@ -175,10 +182,13 @@ def check(clip, frame, tolerance, verbose=True):
         return False
 
     movers = [n for n in nodes if moves_with(n)]
+    spare_nodes = [by_slot[tr["target"][6:]] for tr in clip["tracks"]
+                   if tr["target"].startswith("spare:") and tr["target"][6:] in by_slot]
+    spare_nodes = list({n["slot"]: n for n in spare_nodes}.values())
     still = [(n, l) for n in nodes if not moves_with(n) for l in n["layers"] if l["motion"] not in POSE_MOTIONS]
     still_masks = [(n["slot"], l["texPath"].split("/")[-1], canvas.mask(l, n, np.eye(3))) for n, l in still]
     rest = {}
-    for node in movers:
+    for node in movers + [n for n in spare_nodes if n not in movers]:
         for layer in node["layers"]:
             m = canvas.mask(layer, node, np.eye(3))
             rest[(node["slot"], layer["texPath"])] = [(m & sm) for _, _, sm in still_masks]
@@ -188,7 +198,8 @@ def check(clip, frame, tolerance, verbose=True):
     steps = int(clip["length"] * RATE) + 1
     for i in range(steps):
         t = min(clip["length"], i / RATE)
-        slots, pose = evaluate(clip, t)
+        spares = {}
+        slots, pose = evaluate(clip, t, spares)
         for channel, value in pose.items():
             lo, hi = POSE_RANGE.get(channel, (-1e9, 1e9))
             if value < lo - 1e-4 or value > hi + 1e-4:
@@ -203,6 +214,19 @@ def check(clip, frame, tolerance, verbose=True):
                 for (slot, tex, sm), ok in zip(still_masks, allowed):
                     bad = int(np.count_nonzero(m & sm & ~ok))
                     key = (node["slot"], slot, tex)
+                    if bad > worst.get(key, (0, 0))[0]:
+                        worst[key] = (bad, t)
+        for node in spare_nodes:
+            mv = spares.get(node["slot"])
+            if mv is None or mv["hidden"]:
+                continue
+            matrix = local_matrix(mv, node_center(node))
+            for layer in node["layers"]:
+                m = canvas.mask(layer, node, matrix)
+                allowed = rest[(node["slot"], layer["texPath"])]
+                for (slot, tex, sm), ok in zip(still_masks, allowed):
+                    bad = int(np.count_nonzero(m & sm & ~ok))
+                    key = ("spare:" + node["slot"], slot, tex)
                     if bad > worst.get(key, (0, 0))[0]:
                         worst[key] = (bad, t)
     for (mover, slot, tex), (bad, t) in sorted(worst.items(), key=lambda kv: -kv[1][0]):
@@ -220,7 +244,8 @@ def sheet(clips, frame, path, step=0.25, scale=0.22):
         cells = []
         t = 0.0
         while t <= clip["length"] + 1e-6:
-            slots, pose = evaluate(clip, t)
+            spares = {}
+            slots, pose = evaluate(clip, t, spares)
             img = Image.new("RGBA", (canvas.w, canvas.h), (205, 208, 200, 255))
             items = []
             for node in nodes:
@@ -229,6 +254,12 @@ def sheet(clips, frame, path, step=0.25, scale=0.22):
                     continue
                 for layer in node["layers"]:
                     items.append((layer["layer"], node, layer, matrix))
+            for slot, mv in spares.items():
+                node = next((n for n in nodes if n["slot"] == slot), None)
+                if node is None or mv["hidden"]:
+                    continue
+                for layer in node["layers"]:
+                    items.append((layer["layer"], node, layer, local_matrix(mv, node_center(node))))
             items.sort(key=lambda it: it[0])
             carrier = max(pose.get("carrier", 0.0), pose.get("handle", 0.0))
             for _, node, layer, matrix in items:
