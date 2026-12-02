@@ -76,8 +76,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private sealed class Casing : Effect
         {
             public Material material;
-            /// <summary>Black outline like the rifle's, drawn under the case once it is out of the receiver.</summary>
-            public GraphWeaponOutline.Silhouette outline;
+            /// <summary>Thin black outline in the rifle's style, drawn under the case once it is out of the receiver.</summary>
+            public GraphCasingOutline.Silhouette outline;
             public GraphCasingFlight flight;
             public Vector2 size;
             public bool flipped;
@@ -177,7 +177,7 @@ namespace Helodrace.ModernWar.ModularGraph
             return new Casing
             {
                 material = material,
-                outline = GraphWeaponOutline.ForTexture(comp.Frame.casingTexPath, pixels),
+                outline = GraphCasingOutline.For(comp.Frame.casingTexPath, pixels),
                 flight = new GraphCasingFlight(setup, random),
                 size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
                 flipped = pose.flipped,
