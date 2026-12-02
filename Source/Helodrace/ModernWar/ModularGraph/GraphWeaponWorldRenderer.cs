@@ -41,6 +41,8 @@ namespace Helodrace.ModernWar.ModularGraph
             public Vector2 center;
             public Vector2 size;
             public float angle;
+            /// <summary>Slot of the part the layer belongs to (null for rounds, hands and the launcher grenade).</summary>
+            public string slot;
         }
 
         private static readonly List<Placed> placed = new List<Placed>();
@@ -134,7 +136,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
                     if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
-                    placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle });
+                    placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle, slot = node.def.slot });
                 }
 
             // Rounds left in the magazine, behind its body (they show through the PMAG's window).
@@ -253,6 +255,8 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector3 origin = thing.TrueCenter().ToNative();
             float stackScale = thing.MultipleItemsPerCellDrawn() ? 0.8f : 1f;
             GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
+            GraphThermalState thermal = comp.Thermal;
+            if (thermal.frost[0] <= 0.02f && thermal.frost[1] <= 0.02f && thermal.frost[2] <= 0.02f) thermal = null;
             if (outline != null)
             {
                 Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(outline.center, reference, false) * stackScale, extraRotation);
@@ -265,7 +269,20 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector3 center = origin + new Vector3(world.X, item.layer.layer * LayerAltitudeStep, world.Y);
                 Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(),
                     Body(item.layer), extraRotation + item.angle, false);
+                Material rime = thermal == null ? null : RimeOf(thermal, item.slot, item.layer);
+                if (rime != null)
+                    Printer_Plane.PrintPlane(sectionLayer, (center + new Vector3(0f, RimeAltitude, 0f)).ToGame(),
+                        (item.size * CellsPerPixel * stackScale).ToGame(), rime, extraRotation + item.angle, false);
             }
+            comp.MarkFrostPrinted();
+        }
+
+        private const float RimeAltitude = 0.0002f, TipAltitude = 0.0003f;
+
+        private static Material RimeOf(GraphThermalState thermal, string slot, GraphPartLayer layer)
+        {
+            int zone = GraphWeaponThermal.ZoneOf(slot);
+            return zone < 0 ? null : GraphWeaponThermal.Rime(layer, thermal.FrostLevel(zone));
         }
 
         // ---------------------------------------------------------------- realtime (equipped)
@@ -323,10 +340,82 @@ namespace Helodrace.ModernWar.ModularGraph
                 DrawPlane(mesh, outline.material, origin, Local(outlineCenter, reference, flipped), OutlineAltitude,
                     outline.sizeCells, bodyAngle + (flipped ? -outlineAngle : outlineAngle), bodyAngle);
             }
+            GraphThermalState thermal = comp.Thermal;
+            if (!thermal.Visible) thermal = null;
             foreach (Placed item in Place(comp, pose, sample))
-                DrawPlane(mesh, Body(item.layer), origin, Local(item.center, reference, flipped),
-                    item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel,
-                    bodyAngle + (flipped ? -item.angle : item.angle), bodyAngle);
+            {
+                Vector2 local = Local(item.center, reference, flipped);
+                float yaw = bodyAngle + (flipped ? -item.angle : item.angle);
+                DrawPlane(mesh, Body(item.layer), origin, local, item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel, yaw, bodyAngle);
+                if (thermal == null) continue;
+                Material rime = RimeOf(thermal, item.slot, item.layer);
+                if (rime != null)
+                    DrawPlane(mesh, rime, origin, local, item.layer.layer * LayerAltitudeStep + RimeAltitude, item.size * CellsPerPixel, yaw, bodyAngle);
+                if (thermal.heat > GraphWeaponThermal.GlowStart && GraphWeaponThermal.GlowsAtTip(item.slot))
+                {
+                    Material tip = GraphWeaponThermal.Tip(item.layer,
+                        (int)MathF.Round(GraphWeaponThermal.GlowStrength(thermal.heat) * GraphThermalState.FrostLevels));
+                    if (tip != null)
+                        DrawPlane(mesh, tip, origin, local, item.layer.layer * LayerAltitudeStep + TipAltitude, item.size * CellsPerPixel, yaw, bodyAngle);
+                }
+            }
+            if (thermal != null && thermal.heat >= GraphWeaponThermal.HazeStart && (sample == null || !sample.MovesParts))
+                DrawHeat(comp, thermal, origin, reference, flipped, bodyAngle);
+        }
+
+        private const float HeatAltitude = 0.03f;
+
+        /// <summary>Haze over the barrel and handguard, and thin smoke wisps rising from the muzzle and gas block of a hot rifle.</summary>
+        private static void DrawHeat(CompGraphModularWeapon comp, GraphThermalState thermal, Vector3 origin, Vector2 reference, bool flipped, float bodyAngle)
+        {
+            GraphThermalGeometry geometry = comp.ThermalGeometry;
+            if (!geometry.valid) return;
+            int ticks = Find.TickManager.TicksGame;
+            Vector2 span = geometry.spanMax - geometry.spanMin;
+            Material haze = GraphWeaponThermal.Haze(ticks, GraphWeaponThermal.HazeStrength(thermal.heat));
+            if (haze != null)
+            {
+                // Over the metal, lifted a little toward the top of the screen, as warm air rises.
+                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local((geometry.spanMin + geometry.spanMax) * 0.5f, reference, flipped), bodyAngle);
+                float height = Math.Max(0.05f, span.Y * CellsPerPixel * 1.2f);
+                Vector3 position = origin + new Vector3(world.X, HeatAltitude, world.Y + height * 0.55f);
+                DrawFlat(haze, position, new Vector2(span.X * CellsPerPixel, height), 0f);
+            }
+            float wisps = GraphWeaponThermal.WispStrength(thermal.heat);
+            if (wisps <= 0f) return;
+            if (geometry.hasMuzzle) DrawWisps(geometry.muzzle, wisps, comp, origin, reference, flipped, bodyAngle, 2, 0);
+            if (geometry.hasGas) DrawWisps(geometry.gas, wisps * 0.7f, comp, origin, reference, flipped, bodyAngle, 1, 3);
+        }
+
+        private const int WispPeriod = 110;
+
+        private static void DrawWisps(Vector2 canvas, float strength, CompGraphModularWeapon comp, Vector3 origin, Vector2 reference,
+            bool flipped, float bodyAngle, int count, int salt)
+        {
+            int ticks = Find.TickManager.TicksGame;
+            Vector2 anchor = ModularTransform2D.RotateForWorldYaw(Local(canvas, reference, flipped), bodyAngle);
+            for (int i = 0; i < count; i++)
+            {
+                int offset = (i + salt) * 47 + (comp.parent.thingIDNumber % 31) * 7;
+                int age = (ticks + offset) % WispPeriod;
+                float t = age / (float)WispPeriod;
+                // Rises and sways, widening as it thins out; hotter rifles throw them more often than they fade.
+                float fade = MathF.Sin(MathF.PI * t) * (1f - 0.35f * t);
+                Material material = GraphWeaponThermal.Wisp((i + salt) & 1, strength * fade);
+                if (material == null) continue;
+                float sway = 0.012f * MathF.Sin(t * 9f + (i + salt) * 2.1f);
+                Vector3 position = origin + new Vector3(anchor.X + sway, HeatAltitude + 0.001f * (i + salt), anchor.Y + 0.02f + 0.11f * t);
+                float width = 0.014f + 0.03f * t;
+                DrawFlat(material, position, new Vector2(width, width * 2f), 0f);
+            }
+        }
+
+        /// <summary>A sprite lying on the map plane, turned by <paramref name="yaw"/> degrees.</summary>
+        private static void DrawFlat(Material material, Vector3 position, Vector2 size, float yaw)
+        {
+            Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw * Mathf.Deg2Rad);
+            Matrix4x4 matrix = SpatialMath.CreateTransform(position, rotation, new Vector3(size.X, 1f, size.Y));
+            Graphics.DrawMesh(MeshPool.plane10, matrix.ToGame(), material, 0);
         }
 
         private static void DrawPlane(Mesh mesh, Material material, Vector3 origin, Vector2 local, float altitude,

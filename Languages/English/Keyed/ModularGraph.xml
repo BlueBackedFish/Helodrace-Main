@@ -155,4 +155,6 @@
   <HDG_Tooltip_Loose>(loose fit, -{0} reliability)</HDG_Tooltip_Loose>
   <HDG_Inspect_CannotFire>Experimental assembly: missing required parts.</HDG_Inspect_CannotFire>
   <HDG_Inspect_Reliability>Experimental assembly: about one stoppage every {0} rounds.</HDG_Inspect_Reliability>
+  <HDG_Inspect_BarrelHot>Barrel temperature: about {0} °C.</HDG_Inspect_BarrelHot>
+  <HDG_Inspect_Rime>A thin rime covers the exposed metal.</HDG_Inspect_Rime>
 </LanguageData>

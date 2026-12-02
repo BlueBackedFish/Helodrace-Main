@@ -143,6 +143,16 @@ namespace Helodrace.ModernWar.ModularGraph
             effects.Add(new Smoke { set = set, variant = random.Next(GraphMuzzleFx.Variants), muzzle = at, yaw = pose.bodyAngle, flipped = pose.flipped, start = clock });
         }
 
+        /// <summary>Rifles lying on the map gather and lose rime; their section mesh is reprinted when it shows.</summary>
+        public override void MapComponentTick()
+        {
+            base.MapComponentTick();
+            if (Find.TickManager.TicksGame % 250 != 17) return;
+            List<Thing> weapons = map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon);
+            for (int i = 0; i < weapons.Count; i++)
+                (weapons[i] as ThingWithComps)?.GetComp<CompGraphModularWeapon>()?.ThermalTickRare();
+        }
+
         public override void MapComponentUpdate()
         {
             base.MapComponentUpdate();

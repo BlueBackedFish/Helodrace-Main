@@ -155,4 +155,6 @@
   <HDG_Tooltip_Loose>(헐거운 결합, 신뢰성 -{0})</HDG_Tooltip_Loose>
   <HDG_Inspect_CannotFire>실험적 조립: 필수 파츠가 없습니다.</HDG_Inspect_CannotFire>
   <HDG_Inspect_Reliability>실험적 조립: 약 {0}발마다 작동 불량 1회.</HDG_Inspect_Reliability>
+  <HDG_Inspect_BarrelHot>총열 온도: 약 {0} °C.</HDG_Inspect_BarrelHot>
+  <HDG_Inspect_Rime>노출된 금속 표면에 얇은 서리가 끼어 있습니다.</HDG_Inspect_Rime>
 </LanguageData>

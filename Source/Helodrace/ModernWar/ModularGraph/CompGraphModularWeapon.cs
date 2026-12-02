@@ -156,6 +156,44 @@ namespace Helodrace.ModernWar.ModularGraph
             NotifyChanged();
         }
 
+        private readonly GraphThermalState thermal = new GraphThermalState();
+        private GraphThermalGeometry thermalGeometry;
+        private int printedFrost;
+
+        /// <summary>Barrel heat and rime brought up to the current tick.</summary>
+        public GraphThermalState Thermal
+        {
+            get
+            {
+                thermal.Update(this);
+                return thermal;
+            }
+        }
+
+        /// <summary>The barrel and handguard span, muzzle and gas block on the canvas, for placing haze and wisps.</summary>
+        public GraphThermalGeometry ThermalGeometry
+        {
+            get
+            {
+                if (thermalGeometry == null || thermalGeometry.assembly != Assembly) thermalGeometry = GraphThermalGeometry.Build(Assembly);
+                return thermalGeometry;
+            }
+        }
+
+        /// <summary>Notes the frost a lying rifle was printed with (see <see cref="ThermalTickRare"/>).</summary>
+        public void MarkFrostPrinted() => printedFrost = thermal.FrostSignature;
+
+        /// <summary>Occasional update for a rifle lying on the map: reprints its mesh when the rime changed visibly.</summary>
+        public void ThermalTickRare()
+        {
+            thermal.Update(this);
+            if (thermal.FrostSignature != printedFrost && parent.Spawned)
+            {
+                printedFrost = thermal.FrostSignature;
+                parent.DirtyMapMesh(parent.Map);
+            }
+        }
+
         private GraphAimPose lastAim = new GraphAimPose { frame = -1000 };
 
         /// <summary>Records where the equipped rifle was drawn, for placing shot effects.</summary>
@@ -165,6 +203,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public void NotifyShot(Verb verb)
         {
             lastShotTick = Find.TickManager.TicksGame;
+            thermal.AddShot(this);
             Pawn shooter = verb.CasterPawn;
             Map map = shooter?.MapHeld;
             if (map == null) return;
@@ -214,6 +253,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
             Scribe_Defs.Look(ref ammo, "graphAmmo");
             Scribe_Deep.Look(ref launcherThing, "graphLauncher");
+            thermal.Expose();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 launcherResolved = false;
@@ -243,8 +283,12 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponPerformance stats = Performance;
             if (stats == null) return null;
             if (!stats.CanFire) return "HDG_Inspect_CannotFire".Translate();
-            return "HDG_Inspect_Reliability".Translate(stats.RoundsPerStoppage >= 100000f
+            string text = "HDG_Inspect_Reliability".Translate(stats.RoundsPerStoppage >= 100000f
                 ? "∞" : stats.RoundsPerStoppage.ToString("0"));
+            GraphThermalState state = Thermal;
+            if (state.heat >= 40f) text += "\n" + "HDG_Inspect_BarrelHot".Translate(state.BarrelCelsius.ToString("0"));
+            else if (state.frost[0] > 0.3f || state.frost[2] > 0.3f) text += "\n" + "HDG_Inspect_Rime".Translate();
+            return text;
         }
     }
 }

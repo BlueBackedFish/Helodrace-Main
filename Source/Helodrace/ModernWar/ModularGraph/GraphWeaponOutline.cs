@@ -154,7 +154,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// Layer alpha resampled to <paramref name="width"/>×<paramref name="height"/>, rows bottom-up.
         /// Game textures are not CPU-readable, so they are copied through a render texture.
         /// </summary>
-        private static byte[] LayerAlpha(string texPath, int width, int height)
+        internal static byte[] LayerAlpha(string texPath, int width, int height)
         {
             string key = texPath + "@" + width + "x" + height;
             byte[] alpha;
