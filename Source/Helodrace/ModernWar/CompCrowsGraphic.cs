@@ -36,9 +36,9 @@ namespace Helodrace
 
         public override void PostDraw()
         {
-            if (!(parent is Building_Crows turret) || turret.Top == null) return;
+            if (!(parent is ICrowsStation turret) || turret.CrowsTop == null) return;
             baseMaterial = baseMaterial ?? MaterialPool.MatFrom(Root + "HD_CROWSII_M2_Base", ShaderDatabase.Cutout);
-            CrowsWeaponDef weapon = turret.InstalledWeapon;
+            CrowsWeaponDef weapon = turret.Mount.InstalledWeapon;
             if (frameMaterial == null || cachedWeapon != weapon)
             {
                 cachedWeapon = weapon;
@@ -54,7 +54,7 @@ namespace Helodrace
             float drawSize = parent.def.building.turretTopDrawSize;
             Vector3 scale = new Vector3(drawSize, 1f, drawSize);
             Draw(pos, Quaternion.AngleAxis(parent.Rotation.AsAngle, Vector3.UnitY), scale, baseMaterial);
-            Quaternion rotation = Quaternion.AngleAxis(turret.Top.CurRotation, Vector3.UnitY);
+            Quaternion rotation = Quaternion.AngleAxis(turret.CrowsTop.CurRotation, Vector3.UnitY);
             pos.Y += .001f;
             Draw(pos, rotation, scale, frameMaterial);
             if (weapon == null) return;

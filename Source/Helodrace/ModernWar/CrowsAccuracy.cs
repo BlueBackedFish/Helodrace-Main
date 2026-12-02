@@ -20,7 +20,7 @@ namespace Helodrace
 
         public static void Postfix(Thing caster, ref ShotReport __result)
         {
-            if (!(caster is Building_Crows) || WeatherField == null) return;
+            if (!(caster is ICrowsStation) || WeatherField == null) return;
             object report = __result;
             float original = (float)WeatherField.GetValue(report);
             WeatherField.SetValue(report, CrowsAccuracy.WeatherFactor(original));

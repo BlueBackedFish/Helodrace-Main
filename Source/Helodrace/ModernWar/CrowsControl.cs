@@ -45,11 +45,11 @@ namespace Helodrace
                     canTargetLocations = false,
                     validator = t => owner.Spawned && t.Thing?.Spawned == true
                         && t.Thing.Map == owner.Map && t.Thing.Faction == owner.Faction
-                        && (owner is Building_CrowsComputer ? t.Thing is Building_Crows : t.Thing is Building_CrowsComputer)
+                        && (owner is Building_CrowsComputer ? t.Thing is ICrowsStation : t.Thing is Building_CrowsComputer)
                 }, target =>
                 {
                     Building_CrowsComputer computer = owner as Building_CrowsComputer ?? target.Thing as Building_CrowsComputer;
-                    Building_Crows turret = owner as Building_Crows ?? target.Thing as Building_Crows;
+                    ICrowsStation turret = owner as ICrowsStation ?? target.Thing as ICrowsStation;
                     computer?.Connect(turret);
                 })
             };
@@ -66,13 +66,15 @@ namespace Helodrace
 
     public sealed class Building_CrowsComputer : Building
     {
-        private Building_Crows linkedTurret;
+        // Any ICrowsStation building: Building_Crows, or another turret class.
+        private Building linkedTurret;
         private Graphic controllerGraphic;
-        public Building_Crows LinkedTurret => linkedTurret;
+        public Building LinkedTurret => linkedTurret;
+        public ICrowsStation LinkedStation => linkedTurret as ICrowsStation;
         public bool Connected => linkedTurret?.Spawned == true && Spawned
-            && linkedTurret.Map == Map && linkedTurret.Faction == Faction && linkedTurret.Computer == this;
+            && linkedTurret.Map == Map && linkedTurret.Faction == Faction && LinkedStation?.Computer == this;
         public bool CanUseNow => Connected && CrowsControlUtility.Powered(this)
-            && linkedTurret.HasWeapon && CrowsControlUtility.Powered(linkedTurret);
+            && LinkedStation.Mount.HasWeapon && CrowsControlUtility.Powered(linkedTurret);
 
         // Both images use identical camera registration; the complete variant
         // also preserves the controller's occlusion behind existing desk parts.
@@ -100,19 +102,19 @@ namespace Helodrace
             }
         }
 
-        public void Connect(Building_Crows turret)
+        public void Connect(ICrowsStation station)
         {
-            if (turret == null || !Spawned || !turret.Spawned || turret.Map != Map || turret.Faction != Faction) return;
+            if (!(station is Building turret) || !Spawned || !turret.Spawned || turret.Map != Map || turret.Faction != Faction) return;
             if (Connected && linkedTurret == turret) return;
             Disconnect();
-            turret.Computer?.Disconnect();
+            station.Computer?.Disconnect();
             linkedTurret = turret;
-            turret.Computer = this;
+            station.Computer = this;
         }
 
         public void Disconnect()
         {
-            Building_Crows old = linkedTurret;
+            ICrowsStation old = LinkedStation;
             linkedTurret = null;
             if (old?.Computer == this)
             {
@@ -164,7 +166,7 @@ namespace Helodrace
             if (!CrowsControlUtility.CanOperate(pawn, this)) yield break;
             string label = "HD_Crows_Operate".Translate();
             string reason = !Connected ? "HD_Crows_Unlinked".Translate().ToString()
-                : !linkedTurret.HasWeapon ? "HD_Crows_NoWeapon".Translate().ToString()
+                : !LinkedStation.Mount.HasWeapon ? "HD_Crows_NoWeapon".Translate().ToString()
                 : !CanUseNow ? "HD_Crows_NoPower".Translate().ToString()
                 : this.IsForbidden(pawn) || linkedTurret.IsForbidden(pawn) ? "Forbidden".Translate().ToString()
                 : !pawn.CanReach(this, PathEndMode.InteractionCell, Danger.Deadly) ? "NoPath".Translate().ToString()
@@ -179,10 +181,11 @@ namespace Helodrace
         }
     }
 
-    public sealed partial class Building_Crows : Building_TurretGun
+    public sealed partial class Building_Crows : Building_TurretGun, ICrowsStation
     {
         private Building_CrowsComputer computer;
-        public Building_CrowsComputer Computer { get => computer; internal set => computer = value; }
+        public Building_CrowsComputer Computer { get => computer; set => computer = value; }
+        public TurretTop CrowsTop => Top;
         // Vanilla restricts forced targeting to a local CompMannable. This
         // station instead keeps the normal target command with remote control.
         protected override bool CanSetForcedTarget => HasWeapon && Faction == Faction.OfPlayer;
@@ -209,35 +212,28 @@ namespace Helodrace
         {
             base.ExposeData();
             Scribe_References.Look(ref computer, "crowsComputer");
-            ExposeWeaponMountData();
+            Mount.ExposeData();
         }
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
         {
-            CancelWeaponInstallation();
-            computer?.Disconnect();
+            Mount.Release();
             base.DeSpawn(mode);
         }
 
         public override void SetFaction(Faction newFaction, Pawn recruiter = null)
         {
-            if (newFaction != Faction) { CancelWeaponInstallation(); computer?.Disconnect(); }
+            if (newFaction != Faction) Mount.Release();
             base.SetFaction(newFaction, recruiter);
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
             foreach (Gizmo gizmo in base.GetGizmos()) yield return gizmo;
-            if (Faction != Faction.OfPlayer) yield break;
-            foreach (Gizmo gizmo in WeaponMountGizmos()) yield return gizmo;
-            yield return CrowsControlUtility.LinkCommand(this);
-            if (computer != null) yield return CrowsControlUtility.DisconnectCommand(() => computer?.Disconnect());
+            foreach (Gizmo gizmo in Mount.StationGizmos()) yield return gizmo;
         }
 
-        public override string GetInspectString() => base.GetInspectString() + "\n" + WeaponMountInspectString() + "\n"
-            + (computer?.Connected == true ? "HD_Crows_Linked".Translate(computer.LabelShort) + "\n"
-                + (computer.Operator != null ? "HD_Crows_Ready".Translate() : "HD_Crows_Unmanned".Translate())
-                : "HD_Crows_Unlinked".Translate());
+        public override string GetInspectString() => base.GetInspectString() + "\n" + Mount.StationInspectString();
     }
 
     public sealed class Verb_Crows : Verb_ShootMixedMagazine

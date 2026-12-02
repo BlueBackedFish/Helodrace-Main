@@ -183,7 +183,7 @@ namespace Verse
         public static float HitFactorFromShooter(Thing caster,float distance,float? acc=null)
             =>(float)Math.Pow(acc??(caster is Pawn pawn?pawn.ShootingAccuracy:.9f),distance);
     }
-    public class ThingComp { public Thing parent; public CompProperties props; public virtual void Initialize(CompProperties p){props=p;} public virtual void PostDraw(){ } public virtual IEnumerable<Gizmo> CompGetGizmosExtra(){yield break;} public virtual string CompInspectStringExtra()=>null; }
+    public class ThingComp { public Thing parent; public CompProperties props; public virtual void Initialize(CompProperties p){props=p;} public virtual void PostDraw(){ } public virtual IEnumerable<Gizmo> CompGetGizmosExtra(){yield break;} public virtual string CompInspectStringExtra()=>null; public virtual float GetStatOffset(RimWorld.StatDef stat)=>0f; }
     public class CompProperties { public Type compClass; }
 }
 namespace HarmonyLib

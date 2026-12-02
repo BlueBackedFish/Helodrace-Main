@@ -20,7 +20,7 @@ namespace Helodrace
 
         public static Pawn Gunner(Thing caster)
         {
-            if (caster is Building_Crows crows) return crows.Computer?.Operator;
+            if (caster is ICrowsStation crows) return crows.Computer?.Operator;
             CompMannable manning = caster?.TryGetComp<CompMannable>();
             Pawn gunner = manning?.MannedNow == true ? manning.ManningPawn : null;
             return gunner?.Spawned == true && !gunner.Dead && !gunner.Downed

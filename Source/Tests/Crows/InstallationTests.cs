@@ -29,7 +29,7 @@ internal static partial class Program
         {
             defName=(string)x.Element("defName"),label=(string)x.Element("label"),
             gunDef=new ThingDef {defName=(string)x.Element("gunDef")},
-            workToInstall=(float)x.Element("workToInstall"),fuelCapacity=(int)x.Element("fuelCapacity"),
+            workToInstall=(float)x.Element("workToInstall"),fuelCapacity=(int)x.Element("fuelCapacity"),weaponMass=(float)x.Element("weaponMass"),
             barrelRecoil=(bool?)x.Element("barrelRecoil")??false,
             frameTexPath=(string)x.Element("frameTexPath"),barrelTexPath=(string)x.Element("barrelTexPath"),
             bodyTexPath=(string)x.Element("bodyTexPath"),feedTexPath=(string)x.Element("feedTexPath"),iconTexPath=(string)x.Element("iconTexPath"),

@@ -305,8 +305,8 @@ namespace Helodrace
             float gain = 0f;
             List<Pawn> observers = map.mapPawns.AllPawnsSpawned
                 .Where(p => (p.Faction == highFaction || p.HostileTo(Faction.OfPlayer)) && CovertDetection.IsObserver(p)).ToList();
-            List<Building_Crows> cameras = map.listerBuildings.allBuildingsNonColonist.OfType<Building_Crows>()
-                .Where(t => t.Faction == highFaction && CrowsControlUtility.Powered(t) && t.Computer is { Connected: true } computer
+            List<Building> cameras = map.listerBuildings.allBuildingsNonColonist
+                .Where(t => t is ICrowsStation station && t.Faction == highFaction && CrowsControlUtility.Powered(t) && station.Computer is { Connected: true } computer
                     && CrowsControlUtility.Powered(computer)).ToList();
             foreach (Pawn target in players)
             {
@@ -315,7 +315,7 @@ namespace Helodrace
                     gain += CovertDetection.PawnGain(map, observer, target, sight);
                 }
 
-                foreach (Building_Crows camera in cameras)
+                foreach (Building camera in cameras)
                 {
                     if (InCone(camera, target.Position))
                     {
@@ -327,7 +327,7 @@ namespace Helodrace
             detection = CovertDetection.Next(detection, gain);
         }
 
-        private bool InCone(Building_Crows camera, IntVec3 cell)
+        private bool InCone(Building camera, IntVec3 cell)
         {
             float dx = cell.x - camera.Position.x;
             float dz = cell.z - camera.Position.z;
@@ -337,7 +337,7 @@ namespace Helodrace
             }
 
             // Turret rotation: degrees clockwise from north (+z).
-            float facing = (camera.Top?.CurRotation ?? 0f) * MathF.PI / 180f;
+            float facing = ((camera as ICrowsStation)?.CrowsTop?.CurRotation ?? 0f) * MathF.PI / 180f;
             float angle = MathF.Atan2(dx, dz) - facing;
             angle = MathF.Abs(MathF.IEEERemainder(angle, 2f * MathF.PI));
             return angle <= cameraConeDegrees * 0.5f * MathF.PI / 180f;
@@ -857,25 +857,22 @@ namespace Helodrace
             IntVec3 middle = f.rect.CenterCell;
             for (int i = 0; i < spots.Length; i++)
             {
-                if (Fit(map, turretDef, f.At(spots[i].u, spots[i].v), f.Rot(Rot4.North), alley, faction, null) is not Building_Crows turret)
+                if (Fit(map, turretDef, f.At(spots[i].u, spots[i].v), f.Rot(Rot4.North), alley, faction, null) is not ICrowsStation station)
                 {
                     continue;
                 }
 
-                turret.InstallWeaponNow(turretWeapon);
-                if (turret.GetComp<CompCrowsAmmo>() is { } ammo)
+                Building turret = (Building)station;
+                station.Mount.InstallWeaponNow(turretWeapon);
+                station.FillAmmunition();
+                if (station.CrowsTop != null)
                 {
-                    ammo.Refuel(ammo.Props.fuelCapacity);
-                }
-
-                if (turret.Top != null)
-                {
-                    turret.Top.CurRotation = MathF.Atan2(middle.x - turret.Position.x, middle.z - turret.Position.z) * 180f / MathF.PI;
+                    station.CrowsTop.CurRotation = MathF.Atan2(middle.x - turret.Position.x, middle.z - turret.Position.z) * 180f / MathF.PI;
                 }
 
                 if (i < computers.Count)
                 {
-                    computers[i].Connect(turret);
+                    computers[i].Connect(station);
                 }
             }
         }

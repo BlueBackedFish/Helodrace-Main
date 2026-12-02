@@ -12,10 +12,11 @@ namespace Helodrace
         public override bool HasJobOnThing(Pawn pawn, Thing thing, bool forced = false) => JobOnThing(pawn, thing, forced) != null;
         public override Job JobOnThing(Pawn pawn, Thing thing, bool forced = false)
         {
-            if (!(thing is Building_Crows turret) || !turret.InstallationPending || thing.Faction != pawn.Faction
+            if (!(thing is ICrowsStation station) || !station.Mount.InstallationPending || thing.Faction != pawn.Faction
                 || thing.IsForbidden(pawn) || thing.IsBurning() || !pawn.CanReserveAndReach(thing, PathEndMode.Touch, Danger.Some)
                 || pawn.skills.GetSkill(SkillDefOf.Construction).Level < 6) return null;
-            if (turret.MaterialsReady) return JobMaker.MakeJob(CrowsDefOf.HD_InstallCrowsWeapon, turret);
+            CrowsWeaponMount turret = station.Mount;
+            if (turret.MaterialsReady) return JobMaker.MakeJob(CrowsDefOf.HD_InstallCrowsWeapon, thing);
             foreach (ThingDefCountClass cost in turret.RequestedWeapon.costList)
             {
                 int missing = turret.MissingMaterial(cost.thingDef);
@@ -24,7 +25,7 @@ namespace Helodrace
                     PathEndMode.ClosestTouch, TraverseParms.For(pawn), 9999f,
                     t => !t.IsForbidden(pawn) && pawn.CanReserve(t));
                 if (material == null) continue;
-                Job job = JobMaker.MakeJob(CrowsDefOf.HD_HaulCrowsMountMaterial, turret, material);
+                Job job = JobMaker.MakeJob(CrowsDefOf.HD_HaulCrowsMountMaterial, thing, material);
                 job.count = System.Math.Min(missing, material.stackCount);
                 return job;
             }
@@ -34,14 +35,14 @@ namespace Helodrace
 
     public sealed class JobDriver_HaulCrowsMountMaterial : JobDriver
     {
-        private Building_Crows Turret => TargetThingA as Building_Crows;
+        private CrowsWeaponMount Turret => (TargetThingA as ICrowsStation)?.Mount;
         public override bool TryMakePreToilReservations(bool errorOnFailed) => pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed)
             && pawn.Reserve(job.targetB, job, 1, job.count, null, errorOnFailed);
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
             this.FailOnDestroyedOrNull(TargetIndex.B);
-            this.FailOn(() => Turret?.InstallationPending != true || Turret.Faction != pawn.Faction);
+            this.FailOn(() => Turret?.InstallationPending != true || TargetThingA.Faction != pawn.Faction);
             yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.ClosestTouch);
             yield return Toils_Haul.StartCarryThing(TargetIndex.B);
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
@@ -60,7 +61,7 @@ namespace Helodrace
 
     public sealed class JobDriver_InstallCrowsWeapon : JobDriver
     {
-        private Building_Crows Turret => TargetThingA as Building_Crows;
+        private CrowsWeaponMount Turret => (TargetThingA as ICrowsStation)?.Mount;
         private CrowsWeaponDef selection;
         public override void ExposeData() { base.ExposeData(); Scribe_Defs.Look(ref selection, "crowsWeaponSelection"); }
         public override bool TryMakePreToilReservations(bool errorOnFailed) => pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
@@ -68,7 +69,7 @@ namespace Helodrace
         {
             this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
             this.FailOnBurningImmobile(TargetIndex.A);
-            this.FailOn(() => Turret?.MaterialsReady != true || Turret.Faction != pawn.Faction
+            this.FailOn(() => Turret?.MaterialsReady != true || TargetThingA.Faction != pawn.Faction
                 || selection != null && Turret.RequestedWeapon != selection);
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
             Toil install = ToilMaker.MakeToil("InstallCrowsWeapon");
@@ -76,7 +77,7 @@ namespace Helodrace
             install.defaultCompleteMode = ToilCompleteMode.Never;
             install.tickIntervalAction = delta =>
             {
-                pawn.rotationTracker.FaceTarget(Turret);
+                pawn.rotationTracker.FaceTarget(TargetThingA);
                 if (Turret.AddMountingWork(pawn.GetStatValue(StatDefOf.ConstructionSpeed) * delta)) EndJobWith(JobCondition.Succeeded);
             };
             yield return install.WithProgressBar(TargetIndex.A, () => Turret.InstallationProgress);

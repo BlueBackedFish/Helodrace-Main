@@ -110,7 +110,7 @@ namespace RimWorld
 {
     public static class ThingDefOf { public static ThingDef Steel=new ThingDef{defName="Steel",label="steel"}; }
     public static class SkillDefOf { public static object Construction=new object(); }
-    public static class StatDefOf { public static object ConstructionSpeed=new object(); }
+    public static class StatDefOf { public static object ConstructionSpeed=new object(); public static StatDef Mass=new StatDef(); }
     public class SkillTracker { public SkillRecord Construction=new SkillRecord(); public SkillRecord GetSkill(object skill)=>Construction; }
     public class SkillRecord { public int Level=8; }
     public abstract class WorkGiver_Scanner
