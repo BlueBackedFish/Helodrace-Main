@@ -1200,3 +1200,79 @@ D와의 경계: 열압력 판정은 탄종 분류(`HD_GrenadeThermobaric`, §23)
 ### 26.4 결정
 
 (사용자 결정 대기)
+
+## 27. B 기록: 그래프 모듈러 화기와 CE (2026-12-02)
+
+§21의 B 항목이다. 절차적 총성·총구 화염, 신규 AR-15(M4A1, M16A1–A4, MK18)의 CE 연결, PMAG 탄창 창을 다뤘다.
+
+### 27.1 Main (중립 훅)
+
+- `GraphWeaponShots.NotifyFired(Verb)`(`GraphWeaponWorldEffects.cs`): "발사 1회" 진입점이다.
+  - 그래프 화기는 `CompGraphModularWeapon.NotifyShot`으로 간다. 가동부 순환, 생성 총구 화염·연기, 탄피, 합성 총성(`GraphGunshotAudio`), 탄도 초음속 파열음(`GraphBulletCrack`)이 여기서 나온다.
+  - `ProceduralGunfireExtension`이 있는 일반 총·포탑 총은 `ProceduralGunfire.NotifyShot`으로 간다. 그래프 화기가 아닌 무기 29종(`Patches/ProceduralGunfire.xml`: 명사수 무기 대부분, M1917·M2HB 포탑, CROWS, M167 VADS)이 이 경로다.
+  - 바닐라 `Verb_LaunchProjectile.TryCastShot` 후행 패치는 이제 이 함수만 부른다. CE off 동작은 같다.
+- `ProceduralGunfire.NotifyShot`의 포탑 판정을 `Building_TurretGun`에서 `Building_Turret`로 넓혔다. CE 포탑(`Building_TurretGunCE`)도 포탑 상단 오프셋과 총구 거리를 쓴다. Main 포탑은 모두 `Building_TurretGun`이므로 CE off 동작은 같다.
+- `CompGraphModularWeapon`
+  - `ExternalMagazine`(정적 `Func<CompGraphModularWeapon, GraphMagazineReading?>`): 탄약을 소유한 통합 모드가 그래프 화기의 탄창(남은 탄 수, 그릴 탄종)을 알려 준다. null을 돌려주면 기존 `MagazineRounds`(개인화기 재장전)를 쓴다. 탄창을 그릴 때마다 묻기 때문에 따로 동기화하지 않는다.
+  - `MagazineAmmoShown`: 탄창 스택·PMAG 창에 그릴 탄. 통합 모드가 준 탄이 프레임의 탄약 목록에 있으면 그것, 아니면 `Ammo`. 세계 렌더러와 개조 창의 탄창 스택이 이것을 쓴다.
+  - `Changed`(정적 이벤트): 부품·가스 조절·장전 탄이 바뀐 뒤 발생한다(불러오기 제외).
+- 테스트: `Source/Tests/ModularGraph/Checks.cs`의 탄약 개수 기대값을 6에서 9로 고쳤다. a1a467cca가 예광탄 3종(M196, M856, M856A1)을 프레임에 넣은 뒤 갱신되지 않아 첫 실패에서 나머지 검사가 돌지 않았다.
+
+### 27.2 Helodrace-CombatExtended
+
+`Source/HelodraceCombatExtended/CEGraphModularWeapons.cs`, `Patches/CombatExtended_HelodGraphAR15.xml`, `Defs/GraphAmmoImagesCE.xml`(모두 새 파일).
+
+- 발사: `Verb_LaunchProjectileCE.TryCastShot` 후행 패치가 성공한 발사마다 `GraphWeaponShots.NotifyFired`를 부른다. `Verb_ShootCE`와 하위 verb는 이 기반 메서드를 한 발에 한 번 부른다(산탄 펠릿은 그 안에서 반복). 하부총열 모드(`CompUnderBarrel.usingUnderBarrel`)에서는 부르지 않는다. 유탄발사기는 자기 verb의 `soundCast`·`muzzleFlashScale`을 쓴다.
+  - 결과로 CE에서 그래프 화기뿐 아니라 절차적 총성 무기 29종도 소리가 난다. Main이 시작할 때 이 무기들의 `def.Verbs` 발사음·화염을 끄는데, CE 패치가 넣은 `VerbPropertiesCE`도 그 목록에 있어서 지금까지 CE에서는 무음이었다.
+  - `ProceduralGunfireVerbsCE`: CE 명사수 verb(`CompProperties_SharpshooterCE.sharpshooterVerbProps`)는 `def.Verbs` 밖에 있어 Main이 끄지 못한다. 절차적 총성 무기에서 이것의 `soundCast`·`soundCastTail`·`muzzleFlashScale`도 끈다. 안 끄면 명사수 모드에서 바닐라 총성과 절차적 총성이 겹친다.
+- AR-15 패치(`CombatExtended_HelodGraphAR15.xml`)
+  - 6정 각각의 verb를 CE 소총 verb 1개로 바꿨다. 조준·사거리·연사 수·간격은 각 Main 1번 verb 값 그대로다. 기본 탄은 `Bullet_556x45mmNATO_FMJ`, `soundCast` 없음, `muzzleFlashScale` 0(절차적 총성·화염을 쓴다).
+  - `HDG_AR15GraphBase`에 `CompProperties_AmmoUser`(`AmmoSet_556x45mmNATO`, 30발, 2.2초), `CompProperties_FireModes`, `CompProperties_GraphUnderBarrelCE`를 넣었다.
+  - `HD_M16FamilyBase`: CE 스탯(조준경 1, 산포 0.1, 흔들림 1.1, 부피 4; M4A1 3.6, MK18 3.2)과 `ToolCE`. Main 명사수 comp는 뺐다(27.4).
+- M203A2(`CompGraphUnderBarrelCE : CompUnderBarrel`)
+  - CE `CompUnderBarrel` 방식이다. `AmmoSet_HD40x46mm` 1발, 2.4초. verb는 Main M203 verb 값(1.15초, 27.9칸, 최소 2.9칸)과 M79 CE verb의 반동·`ignorePartialLoSBlocker`를 따른다.
+  - 전환 버튼은 부품 그래프에 발사기 부품이 달렸을 때만 보인다(`CompGraphModularWeapon.Launcher`). 전환 문구는 CE 기본 번역을 쓴다.
+  - 발사기를 선택한 채로 떼면 `Changed`에서 소총으로 되돌리고, 하부총열에 남은 유탄은 꺼낸다.
+  - Main의 `Verb_ShootModularUnderbarrel`은 CE verb 목록에서 빠지므로 Main 발사기 버튼(발사·재장전·탄 선택)도 저절로 사라진다.
+- 탄창(`GraphMagazineBridgeCE`)
+  - `ExternalMagazine`에 `CompAmmoUser.CurMagCount`·`CurrentAmmo`를 연결했다. 하부총열 모드에서는 CE가 소총 탄을 맡겨 두는 `mainGunMagCount`·`mainGunLoadedAmmo`를 읽는다.
+  - CE 탄 → 그래프 탄 이미지는 `GraphAmmoImageMapDef`(XML)가 정한다: `Ammo_HDM855A1`→M855A1, FMJ→M855, AP→M995, HP→MK262. 목록에 없는 탄(소이·고폭·날개안정)은 소총에 선택된 탄 이미지로 그린다.
+  - `CompAmmoUser.MagSize` 후행 패치: 장착한 탄창 부품의 `Performance.Capacity`(20·30발 등). 하부총열 모드에서는 CE 값.
+  - `Changed`: `MagazineCapacity` 스탯 캐시를 지우고, 작은 탄창으로 바꾸면 넘친 탄을 소지품(없으면 바닥)으로 꺼낸다.
+- §20의 경계 그대로다. CE에서는 `PersonalReload.ExternalAmmunitionOwner`가 참이라 Main 재장전·복합탄창은 꺼지고 `MagazineRounds`는 null이다. 탄창 창은 `CompAmmoUser`만 본다.
+
+### 27.3 부품 그래프 스탯 → CE
+
+Main에서도 그래프 성능(`GraphWeaponPerformance`)은 verb 스탯을 바꾸지 않는다. 탄창 용량(개인화기 재장전)과 연사 속도(가동부 애니메이션·총성)만 실제로 쓰인다. 그래서 이번에는 탄창 용량만 CE로 넘겼다. 나머지는 확장점만 있다.
+
+| 그래프 값 | CE 대상 | 상태 |
+|---|---|---|
+| `Capacity`(탄창 부품) | `CompAmmoUser.MagSize` | 연결 |
+| `Burst`(방아쇠 뭉치: 반자동·점사·자동) | `CompFireModes` 사격 모드, verb `burstShotCount` | 남음. Main verb도 아직 고정값(3·6발)이다. 연결하려면 `Changed`에서 인스턴스 verb props 복제본을 바꾸고 `InitAvailableFireModes()`를 다시 불러야 한다. 명사수·하부총열과 같은 교체 순서 문제가 있다. |
+| `RoundsPerMinute`(가스·버퍼) | `TicksBetweenBurstShots` 스탯 | 남음. Main verb 간격과 함께 정한다. |
+| `CycleChance`(신뢰도) | CE 기능고장 | 남음. Main에도 실제 고장 처리가 없다(개조 창 표시만). §21.3 H 편집기의 기능고장 대처와 함께 설계한다. |
+| `MassKg` | `Mass`·`Bulk` | 남음. Main `Mass`도 Def 고정값이다. |
+| 광학·가늠자·총열 길이 | `SightsEfficiency`·`ShotSpread`·`SwayFactor` | 남음. 트리 모듈러의 `ModularWeaponConvertedStats`에 해당하는 그래프 쪽 계산이 아직 없다. |
+
+### 27.4 결정과 남은 일
+
+- **AR-15의 명사수 모드는 CE에서 끈다.** `CompSharpshooterCE`와 `CompUnderBarrel`이 둘 다 `PrimaryVerb.verbProps`와 `CompFireModes.props`를 바꾼다. 한 무기에서 둘을 함께 쓰려면 교체 소유권을 하나로 묶는 설계가 필요하다. 이번에는 Main comp를 패치에서 빼서 시작 게이트 경고에도 나오지 않는다.
+- CE AI는 `CompUnderBarrel`을 스스로 전환하지 않는다(CE 코드에 AI 쪽 호출이 없다). NPC는 CE에서 M203을 쓰지 않는다. Main의 습격대 발사기 사용(`LauncherSafe`)에 맞춘 AI 전환은 후속 작업이다.
+- 하부총열 모드에서 세계 렌더러의 M203 장전 표시(`launcherRound`)는 Main 발사기 comp 상태를 그대로 본다. CE 하부총열 탄 수와 묶지 않았다.
+- CE 조명 판정(`LightingTracker.Notify_ShotsFiredAt`)은 verb `muzzleFlashScale`을 쓴다. 절차적 총성 무기는 이 값이 0이라 CE의 야간 총구 화염 노출이 없다. 값을 살리면 바닐라 화염 플렉이 생성 화염과 겹친다. 필요하면 CE 판정만 따로 넣는 후행 패치를 만든다.
+- CE off에서 Main M203 verb(`Verb_ShootModularUnderbarrel`, `Verb_LaunchProjectile` 계열)도 그래프 화기의 `NotifyShot`을 타서 소총 총성이 유탄 발사음과 함께 난다. 이번 범위(CE off 동작 불변) 밖이라 고치지 않았다.
+- 개조 창의 탄약 애니메이션(약실 탄, 탄창 교체 연출)은 여전히 `comp.Ammo`를 그린다. CE에서는 개조 창의 탄약 칸이 숨겨지므로(`GraphAmmo.CombatExtendedActive`) 탄창 스택만 CE 탄을 따른다.
+
+### 27.5 검증
+
+- Main, Helodrace-CombatExtended 빌드 오류 0.
+- `Source/Tests/ModularGraph` 실제 1.7 검사: 349개 통과, 실패 0(COMPLETE). 첫 재실행에서 LANCE 원거리 검사가 "coupling" 프레임을 놓쳐 한 번 실패했다. 이 변경이 닿지 않는 LANCE 전용 효과의 프레임 샘플링 문제로 보이며 재실행에서는 통과했다.
+- 인게임 확인(CE on):
+  1. M4A1·M16A2로 사격: 절차적 총성, 초음속 파열음, 생성 총구 화염·연기, 탄피가 나오고 바닐라 총성·화염은 없는지. 점사·자동 사격 모두.
+  2. M1919A6, M1911 등 절차적 총성 무기와 M2HB 포탑: 이제 소리가 나는지, 명사수 모드에서 총성이 겹치지 않는지. 포탑은 화염이 총구 쪽에 생기는지.
+  3. PMAG 창: 쏠 때마다 창에 보이는 탄이 줄고, CE 재장전 후 다시 차는지. CE 탄약 메뉴에서 AP로 바꿔 장전하면 M995 이미지로 바뀌는지.
+  4. 개조 창에서 20발 탄창으로 바꾸면 CE 장탄 표시가 20/20이 되고 넘친 탄이 소지품으로 가는지.
+  5. 발사기 부품이 없는 M4A1에는 하부총열 버튼이 없고, M203A2를 달면 생기는지. 전환 후 40mm 탄 장전·발사(유탄 발사음, 소총 총성 없음), 다시 소총으로 돌아오면 소총 장탄 수와 탄창 창이 그대로인지.
+  6. 하부총열 모드에서 M203A2를 떼면 소총으로 돌아오고 유탄이 소지품으로 오는지.
+  7. 저장·불러오기 후 2·5번 상태가 유지되는지.
+  8. 로드 로그에 `CombatExtended_HelodGraphAR15.xml` 패치 실패, `GraphAmmoImageMapDef` 참조 오류가 없는지. 명사수 게이트 경고에 AR-15가 없는지.
