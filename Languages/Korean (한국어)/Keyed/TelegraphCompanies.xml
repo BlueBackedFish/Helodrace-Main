@@ -47,11 +47,11 @@
   <HD_Company_Service_Vanguard>전진기지 계약·업무</HD_Company_Service_Vanguard>
   <HD_Company_Service_GridCore>전력 공급 계약</HD_Company_Service_GridCore>
   <HD_Company_Service_ForwardDynamics>보급품 배송</HD_Company_Service_ForwardDynamics>
-  <HD_Company_VanguardDesc>베세니카 전진기지를 건설하고 체결한 계약을 확인합니다. A-10C 근접항공지원과 헬기 신속대응·의무후송을 포함한 계약 전진기지의 지원 서비스도 이 회사에 요청할 수 있습니다.</HD_Company_VanguardDesc>
+  <HD_Company_VanguardDesc>프로비던스 주 전진기지를 건설하고 체결한 계약을 확인합니다. A-10C 근접항공지원과 헬기 신속대응·의무후송을 포함한 계약 전진기지의 지원 서비스도 이 회사에 요청할 수 있습니다.</HD_Company_VanguardDesc>
   <HD_Company_Name_HalberdAerospace>핼버드 항공우주</HD_Company_Name_HalberdAerospace>
   <HD_Company_Name_Loomwing>룸윙</HD_Company_Name_Loomwing>
   <HD_Company_Service_Halberd>유도미사일 판매</HD_Company_Service_Halberd>
   <HD_Company_Service_Loomwing>무인기 판매</HD_Company_Service_Loomwing>
-  <HD_Company_HalberdDesc>핼버드 항공우주는 베세니카의 항공우주·방산 기업입니다. 헬파이어 공대지 미사일, TOW·재블린 대전차미사일과 재블린 명령발사장치를 베세니카 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 베세니카 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 CQ-10B 스노우구스가 착륙해 화물을 내려 줍니다. 주문은 한 번에 하나만 받습니다.</HD_Company_HalberdDesc>
-  <HD_Company_LoomwingDesc>룸윙은 베세니카의 원격 조종 항공기 제조사입니다. MQ-1C 그레이 이글과 CQ-10B 스노우구스를 베세니카 도시에서 {2}타일 안에 있는 정착지에 팝니다. 기체마다 착륙할 곳을 지정한 뒤 주문할 때 값을 냅니다. 배송비는 {0} 스탈러에 가장 가까운 베세니카 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 기체가 날아와 지정한 곳에 연료가 빈 채로 착륙합니다. 주문은 한 번에 하나만 받습니다.</HD_Company_LoomwingDesc>
+  <HD_Company_HalberdDesc>핼버드 항공우주는 프로비던스 주의 항공우주·방산 기업입니다. 헬파이어 공대지 미사일, TOW·재블린 대전차미사일과 재블린 명령발사장치를 프로비던스 주 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 프로비던스 주 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 CQ-10B 스노우구스가 착륙해 화물을 내려 줍니다. 주문은 한 번에 하나만 받습니다.</HD_Company_HalberdDesc>
+  <HD_Company_LoomwingDesc>룸윙은 프로비던스 주의 원격 조종 항공기 제조사입니다. MQ-1C 그레이 이글과 CQ-10B 스노우구스를 프로비던스 주 도시에서 {2}타일 안에 있는 정착지에 팝니다. 기체마다 착륙할 곳을 지정한 뒤 주문할 때 값을 냅니다. 배송비는 {0} 스탈러에 가장 가까운 프로비던스 주 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 기체가 날아와 지정한 곳에 연료가 빈 채로 착륙합니다. 주문은 한 번에 하나만 받습니다.</HD_Company_LoomwingDesc>
 </LanguageData>

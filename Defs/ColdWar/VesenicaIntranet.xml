@@ -5,7 +5,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>HD_GridCorePowerPort</defName>
     <label>GridCore power port</label>
-    <description>A sealed grid connection cabinet issued by GridCore Energy. A buried line feeds it from the Vesenica grid, and a company meter inside records every kilowatt-hour drawn through it.</description>
+    <description>A sealed grid connection cabinet issued by GridCore Energy. A buried line feeds it from the Providence State grid, and a company meter inside records every kilowatt-hour drawn through it.</description>
     <graphicData>
       <texPath>Things/Building/Power/Battery</texPath>
       <graphicClass>Graphic_Multi</graphicClass>

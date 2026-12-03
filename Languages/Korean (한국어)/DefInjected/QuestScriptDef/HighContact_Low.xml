@@ -11,7 +11,7 @@
     <li>questName->오래된 거래처</li>
   </HD_Quest_HighContactLow_OldContacts.questNameRules.rulesStrings>
   <HD_Quest_HighContactLow_OldContacts.questDescriptionRules.rulesStrings>
-    <li>questDescription->우리 캐러밴은 수년 동안 [highFaction_name]과(와)의 거래를 그 국가의 교역을 맡은 [lowFaction_name] 담당자를 통해 정산해 왔습니다. 담당자의 호출 부호는 아직 업무 일지에 남아 있습니다. 무전으로 불러 그 국가가 왜 우리를 지켜보는지 물어봅니다.</li>
+    <li>questDescription->우리 캐러밴은 수년 동안 [highFaction_name]과(와)의 거래를 그 주의 교역을 맡은 [lowFaction_name] 담당자를 통해 정산해 왔습니다. 담당자의 호출 부호는 아직 업무 일지에 남아 있습니다. 무전으로 불러 그 주가 왜 우리를 지켜보는지 물어봅니다.</li>
   </HD_Quest_HighContactLow_OldContacts.questDescriptionRules.rulesStrings>
 
   <HD_Quest_HighContactLow_PriceOfInformation.questNameRules.rulesStrings>
@@ -27,7 +27,7 @@
   <HD_Quest_HighContactLow_FuelMarket.questDescriptionRules.rulesStrings>
     <li>questDescription->[highFaction_name]과(와) 거래하는 회사는 [company] 하나뿐입니다. 그 구매 담당자는 낯선 이와는 말을 섞지 않지만, 회사의 발주를 한 번 채워 주면 우리 사정에 귀를 기울여 줄 것입니다.
 
-회사는 국가와 맺은 계약에 쓸 정제 연료가 모자랍니다. 구매 담당자는 수락 후 [deadlineDays]일 안에 아래 물품을 한 캐러밴에 함께 실어 [lowFaction_name]의 [settlementLabel]에 납품하기를 원합니다.
+회사는 그 주와 맺은 계약에 쓸 정제 연료가 모자랍니다. 구매 담당자는 수락 후 [deadlineDays]일 안에 아래 물품을 한 캐러밴에 함께 실어 [lowFaction_name]의 [settlementLabel]에 납품하기를 원합니다.
 [fuelList]
 
 이동에는 약 [travelTime]이 걸립니다.
@@ -52,6 +52,6 @@
     <li>questName->거래 개시</li>
   </HD_Quest_HighContactLow_BusinessAsUsual.questNameRules.rulesStrings>
   <HD_Quest_HighContactLow_BusinessAsUsual.questDescriptionRules.rulesStrings>
-    <li>questDescription->[highFaction_name]과(와)의 교역을 맡은 담당자가 업무에 복귀해, 정착지를 그 국가의 인트라넷에 연결해 주겠다고 제안했습니다. 인트라넷은 그 국가의 회사들이 무전 대신 쓰는 통신망입니다. 연결비는 스탈러 지폐 [payment]이며 무전으로 지불합니다.</li>
+    <li>questDescription->[highFaction_name]과(와)의 교역을 맡은 담당자가 업무에 복귀해, 정착지를 그 주의 인트라넷에 연결해 주겠다고 제안했습니다. 인트라넷은 그 주의 회사들이 무전 대신 쓰는 통신망입니다. 연결비는 스탈러 지폐 [payment]이며 무전으로 지불합니다.</li>
   </HD_Quest_HighContactLow_BusinessAsUsual.questDescriptionRules.rulesStrings>
 </LanguageData>

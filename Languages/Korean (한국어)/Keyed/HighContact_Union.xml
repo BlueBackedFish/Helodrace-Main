@@ -15,12 +15,12 @@
   <HD_HighContactUnion_GoodsLine>{0} (개당 은 {1})</HD_HighContactUnion_GoodsLine>
   <HD_HighContactUnion_GoodsTaken>{0} x{1}</HD_HighContactUnion_GoodsTaken>
   <HD_HighContactUnion_Invested>{2}에 은 {0} 상당의 물품을 출자했습니다: {1}.</HD_HighContactUnion_Invested>
-  <HD_HighContactUnion_ContactLabel>그 국가의 도시들</HD_HighContactUnion_ContactLabel>
-  <HD_HighContactUnion_ContactText>{0}의 평의회는 그런 항공기에 대해 들은 적이 있었습니다. {1}의 무장하지 않은 정찰용 무인기로, {1}은(는) 연합의 상인들도 바깥에서만 아는 국가입니다.\n\n상인들이 {1}에 대해 특이하게 여기는 점은 정착지가 아주 적은 대신 하나하나가 무척 크다는 것입니다. 정착지마다 이 지역의 어느 마을보다도 큰 성벽 도시이며, 도시와 도시 사이의 땅은 여행자의 눈에 잘 띄지 않습니다.\n\n평의회는 우리가 그 국가와 닿고 싶어 한다는 뜻을 적어 두었고, 길이 열리면 알려 주겠다고 합니다.</HD_HighContactUnion_ContactText>
+  <HD_HighContactUnion_ContactLabel>그 주의 도시들</HD_HighContactUnion_ContactLabel>
+  <HD_HighContactUnion_ContactText>{0}의 평의회는 그런 항공기에 대해 들은 적이 있었습니다. {1}의 무장하지 않은 정찰용 무인기로, {1}은(는) 연합의 상인들도 바깥에서만 아는 주입니다.\n\n상인들이 {1}에 대해 특이하게 여기는 점은 정착지가 아주 적은 대신 하나하나가 무척 크다는 것입니다. 정착지마다 이 지역의 어느 마을보다도 큰 성벽 도시이며, 도시와 도시 사이의 땅은 여행자의 눈에 잘 띄지 않습니다.\n\n평의회는 우리가 그 주와 닿고 싶어 한다는 뜻을 적어 두었고, 길이 열리면 알려 주겠다고 합니다.</HD_HighContactUnion_ContactText>
   <HD_HighContactUnion_VentureLabel>공동 투자 참여</HD_HighContactUnion_VentureLabel>
-  <HD_HighContactUnion_VentureText>은 {2} 상당의 우리 물품이 {0} 공동 투자의 밑천에 들어갔습니다.\n\n출자자들은 아직 {1}이(가) 자신들에게 응답하게 할 방법을 모릅니다. 그 국가는 도시끼리 무전으로 연락하지만, 바깥에서는 아무도 모르는 대역을 씁니다. 출자자들은 먼저 그 국가의 전파소 한 곳을 엿듣고자 합니다.</HD_HighContactUnion_VentureText>
+  <HD_HighContactUnion_VentureText>은 {2} 상당의 우리 물품이 {0} 공동 투자의 밑천에 들어갔습니다.\n\n출자자들은 아직 {1}이(가) 자신들에게 응답하게 할 방법을 모릅니다. 그 주는 도시끼리 무전으로 연락하지만, 바깥에서는 아무도 모르는 대역을 씁니다. 출자자들은 먼저 그 주의 전파소 한 곳을 엿듣고자 합니다.</HD_HighContactUnion_VentureText>
   <HD_HighContactUnion_InvestorLabel>공동 투자 참여</HD_HighContactUnion_InvestorLabel>
-  <HD_HighContactUnion_InvestorText>은 {2} 상당의 우리 물품이 {0} 공동 투자의 밑천에 들어갔습니다.\n\n우리는 캐러밴이 오래전부터 알던 사실을 출자자들에게 알려 주었습니다. {1}의 교역은 아마추어 무선 대역으로 오갑니다. 이제 그 국가의 전파소를 엿들을 필요는 없고, 그 대역을 거기까지 닿도록 이어 주기만 하면 됩니다.</HD_HighContactUnion_InvestorText>
+  <HD_HighContactUnion_InvestorText>은 {2} 상당의 우리 물품이 {0} 공동 투자의 밑천에 들어갔습니다.\n\n우리는 캐러밴이 오래전부터 알던 사실을 출자자들에게 알려 주었습니다. {1}의 교역은 아마추어 무선 대역으로 오갑니다. 이제 그 주의 전파소를 엿들을 필요는 없고, 그 대역을 거기까지 닿도록 이어 주기만 하면 됩니다.</HD_HighContactUnion_InvestorText>
   <HD_HighContactUnion_KitArrivedLabel>분석 장비</HD_HighContactUnion_KitArrivedLabel>
   <HD_HighContactUnion_KitArrivedText>{1}이(가) 도청에 쓸 {0}을(를) 보냈습니다. 캐러밴으로 표시된 전파소까지 가져가십시오.</HD_HighContactUnion_KitArrivedText>
   <HD_HighContactUnion_ZoneLabel>설치 구역</HD_HighContactUnion_ZoneLabel>
@@ -42,15 +42,15 @@
   <HD_HighContactUnion_FailNeutral>{0}의 경비병들이 우리 사람들에게 떠나라고 명령합니다.</HD_HighContactUnion_FailNeutral>
   <HD_HighContactUnion_FailRetry>외지인 연합이 5일 뒤 새 장비를 보내고 다른 전파소를 알려 줄 것입니다.</HD_HighContactUnion_FailRetry>
   <HD_HighContactUnion_WiretapDoneLabel>교역 대역</HD_HighContactUnion_WiretapDoneLabel>
-  <HD_HighContactUnion_WiretapDoneText>{0}의 기술자들이 녹음을 모두 살펴보았습니다. {1}의 교역은 아마추어 무선 대역, 곧 우리 무전기가 쓰는 바로 그 대역으로 오갑니다.\n\n그 국가의 전파소는 우리 무전기가 닿기에는 너무 멉니다. 출자자들은 그 대역을 이어 줄 중계기를 길목에 세워야 합니다.</HD_HighContactUnion_WiretapDoneText>
+  <HD_HighContactUnion_WiretapDoneText>{0}의 기술자들이 녹음을 모두 살펴보았습니다. {1}의 교역은 아마추어 무선 대역, 곧 우리 무전기가 쓰는 바로 그 대역으로 오갑니다.\n\n그 주의 전파소는 우리 무전기가 닿기에는 너무 멉니다. 출자자들은 그 대역을 이어 줄 중계기를 길목에 세워야 합니다.</HD_HighContactUnion_WiretapDoneText>
   <HD_HighContactUnion_RelayInstalled>{0}이(가) 중계기를 설치했습니다 ({1}/{2}).</HD_HighContactUnion_RelayInstalled>
   <HD_HighContactUnion_RelayProgress>설치한 중계기: {0}/{1}</HD_HighContactUnion_RelayProgress>
   <HD_HighContactUnion_RelaysDoneLabel>중계망</HD_HighContactUnion_RelaysDoneLabel>
-  <HD_HighContactUnion_RelaysDoneText>중계기가 모두 섰습니다. {0}의 출자자들이 중계기를 거쳐 {1}에 연락을 시도하고 있으며, 그 국가가 응답하면 우리에게 연락할 것입니다.</HD_HighContactUnion_RelaysDoneText>
+  <HD_HighContactUnion_RelaysDoneText>중계기가 모두 섰습니다. {0}의 출자자들이 중계기를 거쳐 {1}에 연락을 시도하고 있으며, 그 주가 응답하면 우리에게 연락할 것입니다.</HD_HighContactUnion_RelaysDoneText>
   <HD_HighContactUnion_PartnershipLabel>교역 협력</HD_HighContactUnion_PartnershipLabel>
-  <HD_HighContactUnion_PartnershipText>{0}와(과) {1}의 공동 교역이 시작되었고, 우리도 그 출자자입니다.\n\n우리 몫이 투하 캡슐로 도착했습니다. 출자한 은 {2}에 대해 은 {3}입니다. 이제 정착지는 그 국가의 인트라넷에 무료로 연결되었습니다.</HD_HighContactUnion_PartnershipText>
+  <HD_HighContactUnion_PartnershipText>{0}와(과) {1}의 공동 교역이 시작되었고, 우리도 그 출자자입니다.\n\n우리 몫이 투하 캡슐로 도착했습니다. 출자한 은 {2}에 대해 은 {3}입니다. 이제 정착지는 그 주의 인트라넷에 무료로 연결되었습니다.</HD_HighContactUnion_PartnershipText>
   <HD_HighContactUnion_PayoutPendingLabel>우리 몫</HD_HighContactUnion_PayoutPendingLabel>
-  <HD_HighContactUnion_PayoutPendingText>우리가 다른 길로 {1}에 닿았으므로, {0}의 출자자들은 이제 그 국가에 닿는 데 우리 도움이 필요 없습니다.
+  <HD_HighContactUnion_PayoutPendingText>우리가 다른 길로 {1}에 닿았으므로, {0}의 출자자들은 이제 그 주에 닿는 데 우리 도움이 필요 없습니다.
 
 우리 물품은 아직 공동 투자에 들어가 있습니다. 출자자들이 며칠 안에 우리 몫을 정산해 보내겠다고 합니다.</HD_HighContactUnion_PayoutPendingText>
   <HD_HighContactUnion_PayoutLabel>출자금 정산</HD_HighContactUnion_PayoutLabel>

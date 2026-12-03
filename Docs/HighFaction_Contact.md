@@ -1,6 +1,8 @@
-# HIGH 세력 접촉 (베세니카 주)
+# HIGH 세력 접촉 (프로비던스 주)
 
-2026-11-25. 정착지가 냉전기 산업 수준에 이르면 베세니카 주(`HD_HelodCivilHighFaction`)의 무장하지 않은 MQ-1이 정착지 상공을 선회하고, 떠난 직후 시나리오 라인에 따른 시작 퀘스트가 나타난다. 시작 퀘스트는 세 접촉 경로(LOW·제국·외지인 연합)를 하나로 묶는다.
+> **용어 (2026-12-04):** 베세니카는 여러 주가 모인 연합국(베세니카 합중국)이고, 이 행성에서 정착지가 닿을 수 있는 것은 그중 **프로비던스 주**(Providence State, 세력 `HD_HelodCivilHighFaction`, 세력 종류 이름 "베세니카 연방 소속 주" / "Vesenican federal state")뿐이다. 플레이어가 보는 텍스트에서 도시·전력망·회사·인트라넷·배송·접촉 퀘스트·습격대는 프로비던스 주로 부르고, 퀘스트의 대명사는 "그 주"(영어 "the state")로 쓴다. 연합국 전체에 속한 것(합중국 정부 채권, 베세니카를 상징하는 M1911, .44 베세니칸 탄, 시민 국적)만 베세니카로 남긴다. 코드·Def·키 이름의 `Vesenica`는 그대로 둔다.
+
+2026-11-25. 정착지가 냉전기 산업 수준에 이르면 프로비던스 주(`HD_HelodCivilHighFaction`)의 무장하지 않은 MQ-1이 정착지 상공을 선회하고, 떠난 직후 시나리오 라인에 따른 시작 퀘스트가 나타난다. 시작 퀘스트는 세 접촉 경로(LOW·제국·외지인 연합)를 하나로 묶는다.
 
 - 코드: `Source/Helodrace/ColdWar/HighContact.cs`(`GameComponent_HighContact`), `Source/Helodrace/ColdWar/HighContactRoute.cs`(라인·경로 프레임워크), `Source/Helodrace/ColdWar/HighContactRoute_Low.cs`·`_Empire.cs`·`_Union.cs`(경로별 클래스), `Source/Helodrace/ModernWar/HighContactFlyover.cs`(`HighContactFlyover`)
 - 정의: `Defs/ColdWar/HighContact.xml`(`HD_MQ1_HighFlyover`, 시작 퀘스트 2개, 경로 정의 3개), `Defs/Scenarios/ScenarioParts_Helod.xml`(`HD_HighContactLine`)

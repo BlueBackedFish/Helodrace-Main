@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <!-- GridCore Energy -->
-  <HD_Company_GridCoreDesc>GridCore Energy supplies power from the Vesenica grid through company power ports rated at {0} W. A contract costs {1} Sthaler, which includes the first port; further ports cost {1} Sthaler each, up to {5}. Pay-as-you-go bills {2} Sthaler per kWh drawn. The weekly cap plan costs {3} Sthaler a week for up to {4} kWh, after which the ports stop until the next billing. Bills are collected weekly from the Sthaler on your home maps.</HD_Company_GridCoreDesc>
+  <HD_Company_GridCoreDesc>GridCore Energy supplies power from the Providence State grid through company power ports rated at {0} W. A contract costs {1} Sthaler, which includes the first port; further ports cost {1} Sthaler each, up to {5}. Pay-as-you-go bills {2} Sthaler per kWh drawn. The weekly cap plan costs {3} Sthaler a week for up to {4} kWh, after which the ports stop until the next billing. Bills are collected weekly from the Sthaler on your home maps.</HD_Company_GridCoreDesc>
   <HD_GridCore_NoContract>No power supply contract.</HD_GridCore_NoContract>
   <HD_GridCore_Status>Plan: {0}. This week: {1} kWh, bill so far {2} Sthaler. Next billing in {3}.</HD_GridCore_Status>
   <HD_GridCore_NextPlan>From the next billing: {0}.</HD_GridCore_NextPlan>
@@ -31,12 +31,12 @@
   <HD_GridCore_Plan_WeeklyCap>weekly cap</HD_GridCore_Plan_WeeklyCap>
   <HD_GridCore_Port_NoContract>No GridCore Energy contract</HD_GridCore_Port_NoContract>
   <HD_GridCore_Port_Suspended>Supply suspended: {0} Sthaler unpaid</HD_GridCore_Port_Suspended>
-  <HD_GridCore_Port_Hostile>Supply cut off: Vesenica is unreachable or hostile</HD_GridCore_Port_Hostile>
+  <HD_GridCore_Port_Hostile>Supply cut off: the Providence State is unreachable or hostile</HD_GridCore_Port_Hostile>
   <HD_GridCore_Port_CapReached>Weekly cap of {0} kWh reached</HD_GridCore_Port_CapReached>
   <HD_GridCore_Port_Supplying>GridCore supply: {0}, {1} kWh this week</HD_GridCore_Port_Supplying>
 
   <!-- Forward Dynamics and the shared catalog shop (Halberd Aerospace, Loomwing) -->
-  <HD_Company_ForwardDynamicsDesc>Forward Dynamics ships non-combat supplies (preserved rations, cold-weather clothing, armor plates, cloth and medicine) to colony sites within {2} tiles of a Vesenica city. Goods are paid on order. Delivery costs {0} Sthaler plus {1} Sthaler per tile from the nearest Vesenica city, and a company CQ-10B SnowGoose lands the cargo about {3} after the order. One order at a time.</HD_Company_ForwardDynamicsDesc>
+  <HD_Company_ForwardDynamicsDesc>Forward Dynamics ships non-combat supplies (preserved rations, cold-weather clothing, armor plates, cloth and medicine) to colony sites within {2} tiles of a Providence State city. Goods are paid on order. Delivery costs {0} Sthaler plus {1} Sthaler per tile from the nearest Providence State city, and a company CQ-10B SnowGoose lands the cargo about {3} after the order. One order at a time.</HD_Company_ForwardDynamicsDesc>
   <HD_Shop_Pending>Order in transit to {1}. Arrives in about {0}.</HD_Shop_Pending>
   <HD_Shop_ItemRow>{0} ×{1}</HD_Shop_ItemRow>
   <HD_Shop_LotPrice>{0} Sthaler per lot</HD_Shop_LotPrice>
@@ -54,15 +54,15 @@
   <HD_Shop_LandingCancelled>Aircraft order cancelled: not every landing spot was marked.</HD_Shop_LandingCancelled>
   <HD_Shop_OrderPending>An order is already in transit.</HD_Shop_OrderPending>
   <HD_Shop_EmptyOrder>Add at least one lot to the order.</HD_Shop_EmptyOrder>
-  <HD_Shop_OutOfRange>The destination is more than {0} tiles from any Vesenica city.</HD_Shop_OutOfRange>
+  <HD_Shop_OutOfRange>The destination is more than {0} tiles from any Providence State city.</HD_Shop_OutOfRange>
   <HD_Shop_Ordered>{0} accepted the order ({1} Sthaler). The cargo arrives at {2} in about {3}.</HD_Shop_Ordered>
 
   <!-- Shared deliveries -->
-  <HD_Vesenica_DeliveryLost>A Vesenica delivery was cancelled: no colony map can receive it.</HD_Vesenica_DeliveryLost>
-  <HD_Vesenica_DeliveryArriving>A Vesenica CQ-10B SnowGoose is inbound with your delivery.</HD_Vesenica_DeliveryArriving>
-  <HD_Vesenica_DeliveryLanded>The Vesenica SnowGoose has set your delivery down and is taking off again.</HD_Vesenica_DeliveryLanded>
+  <HD_Vesenica_DeliveryLost>A Providence State delivery was cancelled: no colony map can receive it.</HD_Vesenica_DeliveryLost>
+  <HD_Vesenica_DeliveryArriving>A Providence State CQ-10B SnowGoose is inbound with your delivery.</HD_Vesenica_DeliveryArriving>
+  <HD_Vesenica_DeliveryLanded>The company SnowGoose has set your delivery down and is taking off again.</HD_Vesenica_DeliveryLanded>
   <HD_Vesenica_AircraftInbound>A Loomwing ferry flight is bringing in your {0}.</HD_Vesenica_AircraftInbound>
   <HD_Vesenica_AircraftLanded>The {0} has landed and is parked on its spot.</HD_Vesenica_AircraftLanded>
-  <HD_Vesenica_DeliveryHeavyDrop>The cargo is too heavy for a SnowGoose, so a Vesenica cargo plane is dropping your delivery by parachute.</HD_Vesenica_DeliveryHeavyDrop>
-  <HD_Vesenica_DeliveryParachuted>There is nowhere open for the Vesenica SnowGoose to land, so your delivery is being dropped by parachute.</HD_Vesenica_DeliveryParachuted>
+  <HD_Vesenica_DeliveryHeavyDrop>The cargo is too heavy for a SnowGoose, so a Providence State cargo plane is dropping your delivery by parachute.</HD_Vesenica_DeliveryHeavyDrop>
+  <HD_Vesenica_DeliveryParachuted>There is nowhere open for the company SnowGoose to land, so your delivery is being dropped by parachute.</HD_Vesenica_DeliveryParachuted>
 </LanguageData>

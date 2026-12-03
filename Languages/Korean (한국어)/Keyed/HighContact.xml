@@ -17,7 +17,7 @@
   <HD_HighContact_RouteCompleted>  - {0}: 완료</HD_HighContact_RouteCompleted>
   <HD_HighContact_RouteSealed>  - {0}: 영구히 닫힘</HD_HighContact_RouteSealed>
   <HD_HighContact_RouteSuperseded>  - {0}: 더 필요 없음</HD_HighContact_RouteSuperseded>
-  <HD_HighContact_LineIntranet>정착지가 국가 인트라넷에 연결되어 있습니다.</HD_HighContact_LineIntranet>
+  <HD_HighContact_LineIntranet>정착지가 주 인트라넷에 연결되어 있습니다.</HD_HighContact_LineIntranet>
   <HD_HighContact_RouteOpenedLabel>접촉 경로: {0}</HD_HighContact_RouteOpenedLabel>
   <HD_HighContact_RouteOpenedText>{0}
 

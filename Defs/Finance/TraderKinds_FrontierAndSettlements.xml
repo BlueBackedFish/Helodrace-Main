@@ -404,7 +404,7 @@
   </TraderKindDef>
   <TraderKindDef>
     <defName>HD_Settlement_VesenicaQuartermaster</defName>
-    <label>Vesenican settlement quartermaster</label>
+    <label>Providence State settlement quartermaster</label>
     <requestable>false</requestable>
     <stockGenerators>
       <li Class="StockGenerator_SingleDef">

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_Intranet_Use>Use the intranet on {0}</HD_Intranet_Use>
-  <HD_Intranet_WindowTitle>Vesenica intranet</HD_Intranet_WindowTitle>
+  <HD_Intranet_WindowTitle>Providence State intranet</HD_Intranet_WindowTitle>
   <HD_Intranet_Connected>{0} — intranet connected</HD_Intranet_Connected>
   <HD_Intranet_OfflineDirectory>Intranet unavailable. The company directory cannot be accessed.</HD_Intranet_OfflineDirectory>
   <HD_Intranet_NoPower>The computer requires power</HD_Intranet_NoPower>
-  <HD_Intranet_NoAccess>No intranet account. Vesenica has not granted this colony access yet.</HD_Intranet_NoAccess>
-  <HD_Intranet_NoProvider>Vesenica network unreachable</HD_Intranet_NoProvider>
-  <HD_Intranet_WrongProvider>The intranet reaches Vesenica companies only.</HD_Intranet_WrongProvider>
+  <HD_Intranet_NoAccess>No intranet account. The Providence State has not granted this colony access yet.</HD_Intranet_NoAccess>
+  <HD_Intranet_NoProvider>Providence State network unreachable</HD_Intranet_NoProvider>
+  <HD_Intranet_WrongProvider>The intranet reaches Providence State companies only.</HD_Intranet_WrongProvider>
   <HD_Intranet_Online>Intranet connected</HD_Intranet_Online>
 </LanguageData>

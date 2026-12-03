@@ -5,7 +5,7 @@
   <HD_Settings_TacticalAI>분대 전술 AI (실험적)</HD_Settings_TacticalAI>
   <HD_Settings_TacticalAI_Desc>편제된 습격 분대가 야전에서 분대 단위로 싸웁니다. 접촉하면 엄폐가 있는 사격 자리에 흩어지고 일부가 측면으로 우회하며, 접근하는 적에게는 미리 엄폐하고, 무전을 갖춘 분대는 화력조가 번갈아 엄호·전진합니다. 방 소탕, 수류탄, 폭약 돌파는 아직 포함되지 않습니다. 끄거나 교전이 없을 때는 바닐라 AI를 사용하되 공병은 해머로 문과 벽을 돌파하고 유탄수는 총열 하부 유탄발사기를 사용하며, 습격자는 수류탄을 지니지 않습니다. 재시작해야 적용됩니다.</HD_Settings_TacticalAI_Desc>
   <HD_Settings_DoctrineRaidAI>교리 습격 AI (개발 중)</HD_Settings_DoctrineRaidAI>
-  <HD_Settings_DoctrineRaidAI_Desc>분대 전술 AI 대신, 1945년 보병 교리와 현대 기동전 교리를 바탕으로 새로 만들고 있는 습격 AI를 사용합니다. 현재는 습격대 편성만 적용됩니다. 헤로드 정착지 연합은 완전한 12인 소총분대나 41인 소대로, 베세니카 주는 화력조 3개와 드론 운용병을 갖춘 완전한 12인 분대나 40인 소대로 습격합니다. 각 부대는 지휘 계통을 유지하며, 지휘관을 잃으면 후임자가 지휘를 이어받습니다. 전투에서는 아직 바닐라 AI를 사용하며, 소탕 습격과 박격포 습격은 발생하지 않습니다. 재시작해야 적용됩니다.</HD_Settings_DoctrineRaidAI_Desc>
+  <HD_Settings_DoctrineRaidAI_Desc>분대 전술 AI 대신, 1945년 보병 교리와 현대 기동전 교리를 바탕으로 새로 만들고 있는 습격 AI를 사용합니다. 현재는 습격대 편성만 적용됩니다. 헤로드 정착지 연합은 완전한 12인 소총분대나 41인 소대로, 프로비던스 주는 화력조 3개와 드론 운용병을 갖춘 완전한 12인 분대나 40인 소대로 습격합니다. 각 부대는 지휘 계통을 유지하며, 지휘관을 잃으면 후임자가 지휘를 이어받습니다. 전투에서는 아직 바닐라 AI를 사용하며, 소탕 습격과 박격포 습격은 발생하지 않습니다. 재시작해야 적용됩니다.</HD_Settings_DoctrineRaidAI_Desc>
   <HD_Settings_BodyVariants>헤로드 체형 분리 (실험적)</HD_Settings_BodyVariants>
   <HD_Settings_BodyVariants_Desc>성인 헤로드에게 6종의 체형을 적용합니다. 전용 의류, 바지와 체형의 영향을 받지 않는 방탄복·모자·장비만 착용할 수 있습니다. 설정을 변경하면 현재 게임과 기존 세이브를 불러올 때 성인 헤로드의 의류를 후드티와 바지로 교체하며, 벗긴 옷은 바닥이나 소지품에 보관합니다. 기능을 꺼도 각자의 체형은 저장됩니다. 재시작은 필요하지 않습니다.</HD_Settings_BodyVariants_Desc>
   <HD_Settings_UnifiedBallistics>통합 방어력·탄도 시스템</HD_Settings_UnifiedBallistics>

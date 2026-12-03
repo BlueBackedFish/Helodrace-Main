@@ -1,4 +1,6 @@
-# 베세니카 인트라넷과 회사 (2026-11-26 구현)
+# 프로비던스 주 인트라넷과 회사 (2026-11-26 구현)
+
+> 용어: 게임 텍스트에서는 베세니카 대신 프로비던스 주로 부른다 ([HighFaction_Contact.md](HighFaction_Contact.md) 첫머리). 파일·코드 이름의 `Vesenica`는 그대로다.
 
 HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지는 인트라넷 접근 플래그(`GameComponent_HighContact.IntranetAccess`, [HighFaction_Contact.md](HighFaction_Contact.md)의 "인트라넷 접근")가 여는 장치와 베세니카 회사 다섯(업무가 있는 회사 셋과 방산 제조사 둘)이다. 설계는 HighFaction_Contact.md의 LOW 루트 "세부 결정"(5단계 인트라넷, 인트라넷 회사, 베세니카 전진기지 회사, 회사 이름·업무)을 따른다.
 

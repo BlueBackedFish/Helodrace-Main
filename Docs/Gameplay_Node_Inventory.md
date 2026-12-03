@@ -144,7 +144,7 @@
 ## 종족·세력·시작
 
 - 헤로드 제노타입: 매켄지 계곡, 텍사스, 북극, 동부, 멕시코. 각 아종의 전투·내정 역할은 기획 메모와 실제 유전자 정의를 구분해 본다.
-- 세력: 플레이어 헤로드 식민지, 현지인 조합(Helod Mercantile Association), 베세니카 주/스테이트(Providence State).
+- 세력: 플레이어 헤로드 식민지, 현지인 조합(Helod Mercantile Association), 프로비던스 주(Providence State, 베세니카 연방 소속).
 - 구현된 시작 시나리오: `Helod Gilded Pioneers` — 네 개척자, 서부 수준 연구·장비·초기 자원.
 
 ## 휴대 무기

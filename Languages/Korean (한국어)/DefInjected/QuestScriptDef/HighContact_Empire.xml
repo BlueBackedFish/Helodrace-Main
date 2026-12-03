@@ -11,7 +11,7 @@
     <li>questName->비공식 거래</li>
   </HD_Quest_HighContactEmpire_OffTheRecord.questNameRules.rulesStrings>
   <HD_Quest_HighContactEmpire_OffTheRecord.questDescriptionRules.rulesStrings>
-    <li>questDescription->그 [empireFaction_name] 정보부 연락관은 [highFaction_name]의 공개 거래 도시, 곧 그 국가가 외부인을 받아들이는 몇 안 되는 곳의 위치도 알고 있습니다. 제국이 적에 대해 아는 것은 공짜로 내주지 않지만, 은 [payment] 상당의 선물을 받으면 연락관이 비공식적으로 알려 주겠다고 합니다.
+    <li>questDescription->그 [empireFaction_name] 정보부 연락관은 [highFaction_name]의 공개 거래 도시, 곧 그 주가 외부인을 받아들이는 몇 안 되는 곳의 위치도 알고 있습니다. 제국이 적에 대해 아는 것은 공짜로 내주지 않지만, 은 [payment] 상당의 선물을 받으면 연락관이 비공식적으로 알려 주겠다고 합니다.
 
 선물은 무전기가 있는 본거지 맵에 보관된 은 또는 금으로 냅니다. 금 1개는 은 [goldValue]로 치며, 은부터 가져갑니다.</li>
   </HD_Quest_HighContactEmpire_OffTheRecord.questDescriptionRules.rulesStrings>
@@ -20,7 +20,7 @@
     <li>questName->원정</li>
   </HD_Quest_HighContactEmpire_Expedition.questNameRules.rulesStrings>
   <HD_Quest_HighContactEmpire_Expedition.questDescriptionRules.rulesStrings>
-    <li>questDescription->[cityLabel]은(는) [highFaction_name]의 공개 거래 도시로, 정착지에서 약 [cityDistance]타일 떨어져 있습니다. 평화롭게 찾아오는 방문자에게는 성문이 열려 있습니다. 그 국가는 낯선 이의 연락에 답하지 않으므로 누군가 직접 찾아가야 합니다.
+    <li>questDescription->[cityLabel]은(는) [highFaction_name]의 공개 거래 도시로, 정착지에서 약 [cityDistance]타일 떨어져 있습니다. 평화롭게 찾아오는 방문자에게는 성문이 열려 있습니다. 그 주는 낯선 이의 연락에 답하지 않으므로 누군가 직접 찾아가야 합니다.
 
 캐러밴을 [cityLabel]에 보내십시오. 이동에는 약 [travelTime]이 걸립니다. [highFaction_name]이(가) 우리와 적대하는 동안에는 도시가 캐러밴을 받아들이지 않습니다.</li>
   </HD_Quest_HighContactEmpire_Expedition.questDescriptionRules.rulesStrings>

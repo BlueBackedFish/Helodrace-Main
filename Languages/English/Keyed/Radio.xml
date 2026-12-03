@@ -6,7 +6,7 @@
   <HD_Radio_OfflineDirectory>Frequencies unavailable. Company and organization directory cannot be accessed.</HD_Radio_OfflineDirectory>
   <HD_Radio_NoPower>Radio requires power</HD_Radio_NoPower>
   <HD_Radio_NoCompanyFrequency>No company frequency available</HD_Radio_NoCompanyFrequency>
-  <HD_Radio_WrongProvider>Company frequencies reach only LOW Helod and, once the intranet is open, Vesenica companies.</HD_Radio_WrongProvider>
+  <HD_Radio_WrongProvider>Company frequencies reach only LOW Helod and, once the intranet is open, Providence State companies.</HD_Radio_WrongProvider>
   <HD_Radio_Online>Radio frequencies connected</HD_Radio_Online>
   <HD_Radio_TransmissionCost>electrical power</HD_Radio_TransmissionCost>
   <HD_Radio_CaravanConfirm>Request {0} via radio? Financial reputation cost: {2}. Each company arrives independently in 1–2 days and has a four-day cooldown. Attacking a safe-conduct caravan reduces diplomatic and financial goodwill and ends its protection.</HD_Radio_CaravanConfirm>
