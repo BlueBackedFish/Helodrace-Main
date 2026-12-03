@@ -1727,3 +1727,61 @@ CE에 대응이 없어 **분류 대상이 없는 것**(Main 소총 탄종): M193
   4. 지도 남쪽 가장자리 가까이(10칸 안)에서 소사해도 탄이 정상 발사·착탄하는지.
   5. 비행 방향 4방향 모두(기체가 위·아래·좌·우로 날 때)에서 정렬이 맞는지.
   6. CE 끈 상태에서 기총소사가 이전과 같은지.
+
+## 34. R 기록: 근접 공격 CE 호환 (2026-12-03)
+
+### 34.1 조사 범위와 원인
+
+Main `Defs` 전체에서 `<tools>`를 가진 Def 46개를 조사했다(근접 무기 8, 총기·발사기 30, 종족 1, 의복 1, 음식 1, 총기 가계 기반 3, 나머지는 개머리판 하나만 가진 총). 헤로드 몸 외에 동물·기계 종족은 Main에 도구가 없다(Lobos 쪽 도구는 이 세션 범위 밖).
+
+- CE의 `GunAutoPatcher`/`RaceUtil.ConvertTool`은 `ToolCE`가 없는 모든 도구를 **무기 종류와 무관하게** `armorPenetrationSharp 0.5 / armorPenetrationBlunt 2`로 바꾼다. CE 어댑터가 따로 지정한 곳은 헤로드 종족, M16 가계, MP5, M14 넷뿐이었고 나머지 42개 Def는 이 자동 변환값을 받았다. 그러면 곤봉(CE 4)보다 단단한 야구 방망이는 2.0, 3 kg 군도(CE 군도 0.48/0.43)도 0.5가 되는 식으로 무기 사이 위계가 맞지 않는다.
+- `Bulk`, `MeleeCounterParryBonus`, 장비 `MeleeCritChance/MeleeParryChance/MeleeDodgeChance`는 근접 무기 8개 모두 없었다. 없으면 CE에서 무게 0 인벤토리, 막기·회피 보정 0이다. 총기 Bulk는 §16~§27 패치가 이미 담당한다.
+- 헤로드 종족 도구가 CE 인간 도구보다 한 자릿수 크다. CE 인간은 주먹 위력 1(`UnarmedDamage` 기술 보너스가 더해짐)인데 헤로드 주먹은 8.2, 이빨은 인간 1 대비 12였다. 바닐라 인간 대비 헤로드 배율(주먹 1.64배, 이빨 6배)을 CE 인간 값에 곱해 다시 정했다.
+
+### 34.2 도구 값 표 (모두 `Patches/CombatExtended_HelodMelee.xml`, 헤로드 종족만 `CombatExtended_HelodRaceAndArmor.xml`)
+
+| 대상 | 수정 후 `ToolCE` | CE 기준과 근거 |
+|---|---|---|
+| 소총·카빈·기관단총·산탄총·LMG 20종 (M1A1 Harrington, M3A1, M1897, M1A1/M2 Carbine, M1 Garand, M1D, 스프링필드 M1903/A4/Pedersen/Krag, Henry, 윈체스터 1887/95, M249, M60E3, BAR M1918A2, M1919A6) | 개머리판 Blunt 8 / 1.55 s / apB 2.755 / 확률 1.5, 총열 Blunt 5 / 2.02 s / apB 1.63, 총구 Poke 8 / 1.55 s / apB 2.755 | CE `Gun_AssaultRifle`, `Gun_LMG`, `Gun_BoltActionRifle`, `Gun_PumpShotgun`의 같은 세 도구. CE는 LMG에도 같은 값을 쓴다 |
+| 권총·리볼버 6종 (M8 조명총, M1911, Glock 19, Colt SAA, Colt 1860, S&W Model 3) | 손잡이 Blunt 2 / 1.54 s / apB 0.555 / 확률 1.5, 총구 Poke 2 / 1.54 s / apB 0.555 | CE `Gun_Revolver`, `Gun_Autopistol` |
+| 못총 | 몸체 Blunt 3 / 1.7 s / apB 0.9 | CE에 없다. 2.2 kg이라 권총 값의 약 1.6배 |
+| 발사통·화염방사기·LANCE LRA-7 (Dragon, Javelin, M9A1, M2 화염방사기, LRA-7) | 총열 Blunt 10 / 2.44 s / apB 3.5 | CE `Gun_TripleRocket`, `Gun_Minigun` |
+| M79 | 개머리판 하나, 소총 개머리판과 같음 | 기존 구조(도구 하나)를 유지 |
+| 접이식 경찰봉 (0.65 kg) | Blunt 8 / 1.2 s / apB 1.5, Bulk 1, 막기 보너스 0.12 | 곤봉과 칼 사이. 철퇴(apB 5.625, 3.5 kg)보다 훨씬 가볍다 |
+| 나무 방망이 | 손잡이 Poke 4 / apB 1.0, 타격면 Blunt 13 / 2.0 s / apB 3.6, Bulk 3.5 | CE `Club`(손잡이 복사, 머리 11 / 3.48 s / apB 4). 방망이는 휘두르므로 쿨다운 단축 |
+| 쇠 방망이 | 손잡이 Poke 4 / apB 1.1, 타격면 Blunt 15 / 1.9 s / apB 4.2, Bulk 3 | `Club`(4)과 `Mace`(5.625, 15, 1.9 s) 사이 |
+| 파워포지 착암기 (6.6 kg) | 드릴 Blunt 15 / 2.2 s / apB 4.5, 비트 Blunt 1.5 / 0.3 s / apB 0.6, Bulk 9 | CE `BreachAxe`(17, 2.65 s, apB 3.375, Bulk 9.5). 0.2 s 비트의 위계는 유지하되 위력을 CE 단위로 |
+| 동력 절단기 (5.2 kg) | 손잡이 Poke 5 / apB 1.5, 날 Cut 32 / 2.0 s / apS 1.2 / apB 3.0, Bulk 9 | 손잡이는 `BreachAxe`. 날은 Gladius 날(20, apS 0.43)과 LongSword 날(40, apS 0.72) 사이에 동력 날 가산 |
+| M1902 장교 사브르 | 손잡이 Poke 2, 찌르기 Stab 16 / apS 0.40, 베기 Cut 15 / apS 0.35, Bulk 3, 막기 0.30 | 의례용이라 설명(전투용 기병도보다 못함)에 맞춰 Gladius(27/20) 아래, Knife(11/10) 위 |
+| M1860 기병 사브르 (1.4 kg) | 손잡이 Poke 3, 찌르기 25 / apS 0.50, 베기 27 / apS 0.60 / apB 1.3, Bulk 4.5, 막기 0.45 | Gladius 바로 아래, LongSword(Bulk 8)보다 훨씬 가벼움 |
+| USMC 전투 단검 (의복, 허리) | 찌르기 Stab 12 / 1.3 s / apS 0.45, 베기 Cut 11 / 1.25 s / apS 0.34, 확률 1.08/1.05 유지, Bulk 1 | CE `Knife`(11 / 0.42, 10 / 0.32). 입고만 있어도 막기 보정이 붙지 않게 `equippedStatOffsets`는 넣지 않았다 |
+| 건빵 | Blunt 1.5 / apB 0.15 | 장난 무기. CE 인간 주먹(1, 0.5) 이하 |
+| 헤로드 주먹 | Blunt 1.7 / 1.26 s / apB 0.8 (기습 Stun 14 유지) | CE `Human` 주먹(1 / 1.26 s / 0.5)에 바닐라 대비 배율 1.64 |
+| 헤로드 이빨 | Bite 6 / 2.6 s / apS 0.9 / apB 2.5 / 확률 0.4 (기습 Bite 18→9) | CE `Human` 이빨(1 / apS 0.15 / apB 1.0)에 배율 6 |
+
+장비 오프셋(`MeleeCritChance/MeleeParryChance/MeleeDodgeChance`)과 `CE_OneHandedWeapon` 태그는 무기 종류별 CE 무기 값(경찰봉=칼, 방망이=곤봉, 사브르=Gladius, 착암기·절단기=BreachAxe)을 따랐다. M16·MP5·M14 가계 도구는 그대로 두었다(개머리판 apB 2.7, 총열 apS 2는 CE 소총 값과 조금 다르다. 별도 정리 후보).
+
+### 34.3 C# 근접 처리
+
+- CE는 근접 maneuver의 verb를 `Verb_MeleeAttackCE`로 바꾼다. 이 클래스는 바닐라 `Verb_MeleeAttackDamage`의 자식이 아니라 형제(`Verb_MeleeAttack`의 자식)다. Main의 `Patch_HelodSocialFight`(`Verb_MeleeAttackDamage.DamageInfosToApply` 후처리)는 CE에서 한 번도 실행되지 않아 **헤로드 사회적 싸움 피해 상한(6)이 사라졌고, 치명적일 수 있었다**.
+- 같은 이유로 CE의 `DamageInfosToApply` 복사본은 `tool.extraMeleeDamages`만 읽고 `tool.surpriseAttack.extraMeleeDamages`는 읽지 않는다. 헤로드 도구의 기습 추가 피해(주먹 Stun 14, 이빨 Bite)가 CE에서 조용히 사라졌다.
+- 수정: CE 어댑터 `CEMeleeAdapter.cs`가 `Verb_MeleeAttackCE.DamageInfosToApply`에 후처리를 건다. 헤로드 시전자에게만 적용한다. 사회적 싸움 중이면 각 피해를 상한으로 자른다(바닐라 패치처럼 관통을 0으로 만들지 않는다. CE는 막힌 날카로운 피해를 둔기로 바꿀 때 입력 관통값으로 나누므로 0이면 NaN이 된다). 기습이면 도구의 `surpriseAttack` 추가 피해를 CE가 하는 방식(0.8~1.2배, 부위 유지)으로 덧붙인다.
+- 복합 방탄: 근접에는 탄 문맥이 없으므로 §4.1대로 문맥을 열지 않는다. CE의 장비 방어 판정이 `ArmorRating_Sharp/Blunt`(레이업 대표 RHA, `StatPart_ModularLayupRhaCE`)로 결정한다. CE 근접 관통은 0.2~5 mm 범위라 판 레이업(8 mm RHA 이상)은 항상 막고, CE가 `LastAttackVerb.ArmorPenetrationBlunt`로 둔기 전환한다. 바닐라 `ArmorUtility.GetPostArmorDamage` 후처리(Main 복합 방탄)는 CE 변환기가 이 호출 자체를 지우므로 근접에서 이중 적용되지 않는다. 판 내구도(`PlateWear`)는 근접으로는 닳지 않는다(알려진 단순화).
+- 착용형 근접 무기(`CompWornMeleeWeapon`)는 `EquipmentSource`가 의복이라 CE 근접 verb가 그대로 읽는다. 코드 변경 없음.
+
+### 34.4 검증
+
+- `dotnet build`(다른 세션이 쓰는 `CEBackGear.cs`는 Main DLL 재빌드 전이라 제외하고 별도 출력 폴더로 확인): 오류 0, 경고 0. 저장소의 `Assemblies/*.dll`은 건드리지 않았다.
+- `CombatExtended_HelodMelee.xml`·`CombatExtended_HelodRaceAndArmor.xml` 파싱 확인. Main `Defs` 전체를 합친 트리에서 모든 xpath를 평가했다: 교체 대상 42개 Def 전부 1개 일치, 조건부 추가 대상 전부 일치(`weaponTags` 추가는 바로 앞 조건 연산이 만든 뒤에 일치하는 순서).
+- CE off: 패치는 `PatchOperationFindMod`로 감쌌고 C#은 CE 어댑터 DLL에만 있다. Main 파일 변경 없음.
+
+### 34.5 인게임 확인 목록
+
+1. 건빵·방망이·사브르·소총 개머리판 등을 든 폰의 정보 창에서 근접 관통(날카로움/둔함)과 피해 값이 표와 같고 무기 사이 순서(방망이 쇠 > 나무, 기병도 > 장교도)가 맞는지. 보유 무게(Bulk)가 인벤토리에 잡히는지.
+2. 헤로드 주먹·이빨 근접 정보가 인간과 비슷한 자릿수(주먹 약 1.7 + 근접 기술 보너스, 이빨 약 6)인지. 헤로드와 인간 근접전에서 헤로드가 압도적이지 않은지.
+3. 헤로드 둘의 사회적 싸움: 피해가 6을 넘지 않고 죽지 않는지. CE 끈 상태도 같은지.
+4. 헤로드가 기습(접근 전 눈치채지 못한 상대)으로 때릴 때 주먹은 기절, 이빨은 추가 피해가 붙는지.
+5. 복합 방탄 조끼·삽입판·헬멧을 입은 상대를 군도·곤봉으로 칠 때 베기는 막히고 둔상으로 바뀌어 약하게 들어가는지(오류 로그 없이).
+6. 허리에 USMC 단검을 찬 폰이 근접전에서 단검을 쓰는지, 입기만 해서 막기 확률이 오르지 않는지.
+7. 착암기·동력 절단기의 DPS가 극단적이지 않은지(0.3 s 비트).
+8. 시작 시 CE `LogUnpatchedTools`나 도구 변환 경고 로그에 헤로드 Def가 더는 나오지 않는지.
