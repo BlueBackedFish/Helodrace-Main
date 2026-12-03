@@ -344,30 +344,95 @@ public sealed class Checks : GameComponent
             .Select(s => Find.WorldGrid.ApproxDistanceInTiles(home.Tile, s.Tile)).OrderBy(d => d).Take(3).ToList();
         Write("  nearest Mercantile Association settlements (tiles): " + string.Join(", ", lowNear.Select(d => d.ToString("F1"))));
         SetGoodwill(low, 60);
-        Route(Contact.Route<HighContactRoute_Low>(), new[] { "1", "2", "3", "4", "5" });
-        if (ModsConfig.RoyaltyActive && GameComponent_HighContact.EmpireFaction != null)
-        {
-            SetGoodwill(GameComponent_HighContact.EmpireFaction, 90);
-            Route(Contact.Route<HighContactRoute_Empire>(), new[] { "1", "2", "3", "4", "5" });
-        }
+        bool empire = ModsConfig.RoyaltyActive && GameComponent_HighContact.EmpireFaction != null;
+        if (empire) SetGoodwill(GameComponent_HighContact.EmpireFaction, 90);
         else Check(false, "Royalty Empire is available for the Empire route");
         Faction union = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f.def.defName == GameComponent_HighContact.UnionFactionDefName && !f.defeated);
-        if (Check(union != null, "An outlander union exists"))
-        {
-            SetGoodwill(union, 90);
-            Route(Contact.Route<HighContactRoute_Union>(), new[] { "1", "2", "3", "4", "5" });
-        }
+        if (Check(union != null, "An outlander union exists")) SetGoodwill(union, 90);
+
+        // Every route's steps and quest texts, each on a fresh common line: completing one closes the others.
+        string[] all = { "1", "2", "3", "4", "5" };
+        Route(Contact.Route<HighContactRoute_Low>(), all, complete: true);
         Check(Contact.IntranetAccess, "A finished route grants intranet access (by " + Contact.IntranetGrantedBy?.defName + ")");
-        CheckNow();
-        Check(Contact.LineQuest?.State == QuestState.EndedSuccess, "The start quest succeeds once every route is resolved (" + Contact.LineQuest?.State + ")");
+        if (empire)
+        {
+            Contact.StartLine(HighContactLine.Common);
+            Route(Contact.Route<HighContactRoute_Empire>(), all, complete: true);
+        }
+        if (union != null)
+        {
+            Contact.StartLine(HighContactLine.Common);
+            Route(Contact.Route<HighContactRoute_Union>(), all, complete: true);
+        }
+
+        Exclusive(empire, union != null);
     }
 
-    void Route(HighContactRoute route, string[] steps)
+    /// <summary>One route completing closes the others, except an outlander union route that already holds the investment.</summary>
+    void Exclusive(bool empire, bool union)
+    {
+        Check(Contact.StartLine(HighContactLine.Common), "Exclusive: the common line restarts");
+        HighContactRoute_Low low = Contact.Route<HighContactRoute_Low>();
+        HighContactRoute_Empire emp = Contact.Route<HighContactRoute_Empire>();
+        HighContactRoute_Union uni = Contact.Route<HighContactRoute_Union>();
+        if (union) Route(uni, new[] { "1", "2" }, complete: false);
+        Check(!union || uni.HasInvested && uni.Step == "3", "Exclusive: the union route holds the investment at step 3 (" + uni?.Describe() + ")");
+        Quest empireQuest = null;
+        if (empire)
+        {
+            Route(emp, new[] { "1" }, complete: false);
+            emp.DebugSkipWait();
+            CheckNow();
+            empireQuest = emp.StepQuest;
+            Check(empireQuest != null, "Exclusive: the Empire route has a step quest running (" + emp.Describe() + ")");
+        }
+        if (union)
+        {
+            uni.DebugSkipWait();
+            CheckNow();
+        }
+        Quest unionQuest = uni?.StepQuest;
+        Check(!union || unionQuest != null, "Exclusive: the union route has its wiretap quest running (" + uni?.Describe() + ")");
+
+        Route(low, new[] { "1", "2", "3", "4", "5" }, complete: true);
+        if (empire)
+        {
+            Check(emp.State == HighContactRouteState.Superseded, "Exclusive: the Empire route closes once the LOW route made contact (" + emp.Describe() + ")");
+            Check(empireQuest.State != QuestState.Ongoing && emp.StepQuest == null, "Exclusive: the Empire step quest ends with it (" + empireQuest.State + ")");
+            Check(HasHangul(emp.StatusLine()), "Exclusive: the closed route's status line is Korean: " + emp.StatusLine());
+        }
+        if (!union) return;
+
+        Check(uni.State == HighContactRouteState.Active && uni.Step == HighContactRoute_Union.PayoutStep,
+            "Exclusive: the invested union route waits to pay out (" + uni.Describe() + ")");
+        Check(unionQuest.State != QuestState.Ongoing && uni.StepQuest == null, "Exclusive: the wiretap quest is dropped (" + unionQuest.State + ")");
+        Check(HasHangul(uni.StatusLine()) && !uni.StatusLine().Contains("Step_"), "Exclusive: payout status line is Korean: " + uni.StatusLine());
+        CheckNow();
+        Check(uni.State == HighContactRouteState.Active, "Exclusive: no payout before the wait runs out");
+        Check(Contact.LineQuest?.State == QuestState.Ongoing, "Exclusive: the start quest waits for the payout (" + Contact.LineQuest?.State + ")");
+        Map map = Find.AnyPlayerHomeMap;
+        int pods = map.listerThings.AllThings.Count(t => t is Skyfaller);
+        uni.DebugSkipWait();
+        CheckNow();
+        Check(uni.State == HighContactRouteState.Completed, "Exclusive: the union route completes with the payout (" + uni.Describe() + ")");
+        Check(map.listerThings.AllThings.Count(t => t is Skyfaller) > pods, "Exclusive: the share arrives by drop pod");
+        CheckNow();
+        Check(Contact.LineQuest?.State == QuestState.EndedSuccess, "Exclusive: the start quest succeeds once every route is resolved (" + Contact.LineQuest?.State + ")");
+
+        // Without an investment the union route just closes.
+        Contact.StartLine(HighContactLine.Common);
+        uni = Contact.Route<HighContactRoute_Union>();
+        Route(uni, new[] { "1" }, complete: false);
+        Route(Contact.Route<HighContactRoute_Low>(), new[] { "1", "2", "3", "4", "5" }, complete: true);
+        Check(uni.State == HighContactRouteState.Superseded, "Exclusive: an uninvested union route closes (" + uni.Describe() + ")");
+    }
+
+    void Route(HighContactRoute route, string[] steps, bool complete)
     {
         if (!Check(route != null, "Route exists")) return;
         string name = route.def.defName;
         CheckNow();
-        Check(route.State == HighContactRouteState.Active && route.Step == steps[0], name + " opens at step " + steps[0] + " once its entry holds (" + route.Describe() + ")");
+        Check(route.State == HighContactRouteState.Active && route.Step == steps[0], name + " is open at step " + steps[0] + " (" + route.Describe() + ")");
         foreach (string step in steps)
         {
             if (route.State != HighContactRouteState.Active) break;
@@ -383,8 +448,11 @@ public sealed class Checks : GameComponent
             }
             Invoke(route, "DebugSucceedStep");
         }
+        if (!complete) return;
         CheckNow();
         Check(route.State == HighContactRouteState.Completed, name + " completes after its last step (" + route.Describe() + ")");
+        Check(Contact.Routes.All(r => r.IsResolved || r.Step == HighContactRoute_Union.PayoutStep),
+            name + " completing resolves every other route: " + string.Join(", ", Contact.Routes.Select(r => r.Describe())));
     }
 
     // ---- Modern technology research, unbuildable aircraft, intranet computer --------------------------------------

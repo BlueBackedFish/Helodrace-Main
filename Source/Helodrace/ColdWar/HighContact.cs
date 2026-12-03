@@ -24,8 +24,10 @@ namespace Helodrace
     /// 10,000 W of rated generator capacity (switched off or not). The first time it does, an unarmed Vesenica MQ-1
     /// circles that map for three hours and the trigger is never checked again. When it has left, the scenario's line
     /// (<see cref="ScenPart_HighContactLine"/>) gives its start quest, which groups the three routes
-    /// (<see cref="HighContactRouteDef"/>). Routes are not exclusive: each opens on its own condition (on a short line, at
-    /// once), keeps its own state and may run beside the others. Any route's last step can grant intranet access.
+    /// (<see cref="HighContactRouteDef"/>). Each route opens on its own condition (on a short line, at once), keeps its own
+    /// state and may run beside the others until one of them completes: that route grants intranet access and every other
+    /// unresolved route is closed as no longer needed, except an outlander union route holding the colony's investment,
+    /// which pays the share out a few days later.
     /// </summary>
     public sealed class GameComponent_HighContact : GameComponent
     {
@@ -323,6 +325,34 @@ namespace Helodrace
             intranetTick = Find.TickManager.TicksGame;
             Messages.Message("HD_HighContact_IntranetGranted".Translate(HighFaction?.Name ?? "?"), MessageTypeDefOf.PositiveEvent, false);
             return true;
+        }
+
+        /// <summary>
+        /// <paramref name="completed"/> has made contact, so the other unresolved routes are no longer needed. Each decides
+        /// how it ends (<see cref="HighContactRoute.OnContactMadeElsewhere"/>); the player is told which ones closed.
+        /// </summary>
+        public void CloseOtherRoutes(HighContactRoute completed)
+        {
+            List<string> closed = new List<string>();
+            foreach (HighContactRoute route in routes.ToList())
+            {
+                if (route == completed || route.IsResolved)
+                {
+                    continue;
+                }
+
+                route.OnContactMadeElsewhere();
+                if (route.State == HighContactRouteState.Superseded)
+                {
+                    closed.Add(route.def.LabelCapFor(line));
+                }
+            }
+
+            if (closed.Count > 0)
+            {
+                Messages.Message("HD_HighContact_OtherRoutesClosed".Translate(completed.def.LabelFor(line), closed.ToCommaList()),
+                    MessageTypeDefOf.NeutralEvent, false);
+            }
         }
 
         // ---- Debug -------------------------------------------------------------------------------------------

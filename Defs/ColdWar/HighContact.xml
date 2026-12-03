@@ -56,8 +56,8 @@ We already know people who can carry a message to it.</li>
     <root Class="Helodrace.QuestNode_Root_HighContactLine" />
   </QuestScriptDef>
 
-  <!-- The three routes to Vesenica (HighContactRoute subclasses). Not exclusive: each opens on its own and may run
-       beside the others. shortLineDescription is used on the Cold War line, where the route starts further along. -->
+  <!-- The three routes to Vesenica (HighContactRoute subclasses). Each opens on its own and may run beside the others
+       until one completes; the rest then close (an invested union route pays out first). shortLineDescription is used on the Cold War line, where the route starts further along. -->
   <Helodrace.HighContactRouteDef>
     <defName>HD_HighContactRoute_Low</defName>
     <label>through the Mercantile Association</label>

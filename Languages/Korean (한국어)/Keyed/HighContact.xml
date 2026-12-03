@@ -16,12 +16,14 @@
   <HD_HighContact_RouteActive>  - {0}: {1}</HD_HighContact_RouteActive>
   <HD_HighContact_RouteCompleted>  - {0}: 완료</HD_HighContact_RouteCompleted>
   <HD_HighContact_RouteSealed>  - {0}: 영구히 닫힘</HD_HighContact_RouteSealed>
+  <HD_HighContact_RouteSuperseded>  - {0}: 더 필요 없음</HD_HighContact_RouteSuperseded>
   <HD_HighContact_LineIntranet>정착지가 국가 인트라넷에 연결되어 있습니다.</HD_HighContact_LineIntranet>
   <HD_HighContact_RouteOpenedLabel>접촉 경로: {0}</HD_HighContact_RouteOpenedLabel>
   <HD_HighContact_RouteOpenedText>{0}
 
 첫 단계: {1}</HD_HighContact_RouteOpenedText>
   <HD_HighContact_IntranetGranted>정착지가 {0} 인트라넷에 연결되었습니다.</HD_HighContact_IntranetGranted>
+  <HD_HighContact_OtherRoutesClosed>{0} 접촉했으므로 다른 경로는 더 필요 없습니다: {1}.</HD_HighContact_OtherRoutesClosed>
 
   <HD_HighContact_DebugPickLine>시작할 HIGH 접촉 라인</HD_HighContact_DebugPickLine>
   <HD_HighContact_DebugPickRoute>열 HIGH 접촉 경로</HD_HighContact_DebugPickRoute>

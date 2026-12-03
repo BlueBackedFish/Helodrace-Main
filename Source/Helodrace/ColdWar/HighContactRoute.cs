@@ -53,7 +53,9 @@ namespace Helodrace
         Active,
         Completed,
         /// <summary>Closed for good (for example the player killed someone the route needs).</summary>
-        Sealed
+        Sealed,
+        /// <summary>No longer needed: another route made contact first.</summary>
+        Superseded
     }
 
     /// <summary>One way into contact with Vesenica. <see cref="routeClass"/> runs it; label and description are shown to the player.</summary>
@@ -68,8 +70,10 @@ namespace Helodrace
         /// <summary>Replaces <see cref="Def.label"/> on a short line, where the route does not go through its usual go-between.</summary>
         [MustTranslate] public string shortLineLabel;
 
-        public string LabelCapFor(HighContactLine line) =>
-            HighContactLineUtility.IsShortLine(line) && !shortLineLabel.NullOrEmpty() ? shortLineLabel.CapitalizeFirst() : (string)LabelCap;
+        public string LabelFor(HighContactLine line) =>
+            HighContactLineUtility.IsShortLine(line) && !shortLineLabel.NullOrEmpty() ? shortLineLabel : label;
+
+        public string LabelCapFor(HighContactLine line) => LabelFor(line).CapitalizeFirst();
 
         public string DescriptionFor(HighContactLine line) =>
             HighContactLineUtility.IsShortLine(line) && !shortLineDescription.NullOrEmpty() ? shortLineDescription : description;
@@ -113,7 +117,7 @@ namespace Helodrace
         public HighContactRouteState State => state;
         public string Step => step;
         public int OpenedTick => openedTick;
-        public bool IsResolved => state == HighContactRouteState.Completed || state == HighContactRouteState.Sealed;
+        public bool IsResolved => state != HighContactRouteState.Locked && state != HighContactRouteState.Active;
         public Quest StepQuest => stepQuest;
 
         protected static GameComponent_HighContact Contact => GameComponent_HighContact.Instance;
@@ -143,6 +147,12 @@ namespace Helodrace
         /// <summary>Called when the quest given by <see cref="GiveStepQuest"/> has ended.</summary>
         protected virtual void OnStepQuestEnded(Quest quest, QuestState outcome) { }
 
+        /// <summary>
+        /// Another route has completed and made contact, so this unresolved route is no longer needed. By default it
+        /// drops its step quest and closes; a route that still owes the colony something may keep running instead.
+        /// </summary>
+        public virtual void OnContactMadeElsewhere() => Supersede();
+
         public virtual TaggedString StepLabel => step == null ? TaggedString.Empty : (def.defName + "_Step_" + step).Translate();
 
         // ---- Helpers for routes ------------------------------------------------------------------------------
@@ -170,7 +180,10 @@ namespace Helodrace
             return stepQuest;
         }
 
-        /// <summary>Finishes the route. Its last step passes <paramref name="grantIntranet"/> to connect the colony to the intranet.</summary>
+        /// <summary>
+        /// Finishes the route. Its last step passes <paramref name="grantIntranet"/> to connect the colony to the
+        /// intranet, which also makes contact: every other unresolved route is then no longer needed.
+        /// </summary>
         protected void Complete(bool grantIntranet)
         {
             state = HighContactRouteState.Completed;
@@ -178,6 +191,26 @@ namespace Helodrace
             if (grantIntranet)
             {
                 Contact?.GrantIntranet(def);
+                Contact?.CloseOtherRoutes(this);
+            }
+        }
+
+        /// <summary>Drops the step quest and closes the route as no longer needed.</summary>
+        protected void Supersede()
+        {
+            DropStepQuest();
+            state = HighContactRouteState.Superseded;
+            waitUntilTick = -1;
+        }
+
+        /// <summary>Ends the tracked step quest without its outcome counting.</summary>
+        protected void DropStepQuest()
+        {
+            Quest quest = stepQuest;
+            stepQuest = null;
+            if (quest != null && (quest.State == QuestState.Ongoing || quest.State == QuestState.NotYetAccepted))
+            {
+                quest.End(QuestEndOutcome.Unknown, sendLetter: false);
             }
         }
 
@@ -240,6 +273,8 @@ namespace Helodrace
                     return "HD_HighContact_RouteActive".Translate(def.LabelCapFor(Line), StepLabel).Resolve();
                 case HighContactRouteState.Completed:
                     return "HD_HighContact_RouteCompleted".Translate(def.LabelCapFor(Line)).Resolve();
+                case HighContactRouteState.Superseded:
+                    return "HD_HighContact_RouteSuperseded".Translate(def.LabelCapFor(Line)).Resolve();
                 default:
                     return "HD_HighContact_RouteSealed".Translate(def.LabelCapFor(Line)).Resolve();
             }

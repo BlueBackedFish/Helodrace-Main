@@ -7,6 +7,7 @@
   <HD_HighContactRoute_Union_Step_3>Wiretap</HD_HighContactRoute_Union_Step_3>
   <HD_HighContactRoute_Union_Step_4>Relay Network</HD_HighContactRoute_Union_Step_4>
   <HD_HighContactRoute_Union_Step_5>Trade Partnership</HD_HighContactRoute_Union_Step_5>
+  <HD_HighContactRoute_Union_Step_Payout>Share Payout</HD_HighContactRoute_Union_Step_Payout>
   <HD_HighContactRoute_Union_Step_2C>Investor</HD_HighContactRoute_Union_Step_2C>
   <HD_HighContactUnion_DebugPickStep>Outlander union route step</HD_HighContactUnion_DebugPickStep>
   <HD_HighContactUnion_NeedRadio>Needs a powered radio on a home map.</HD_HighContactUnion_NeedRadio>
@@ -48,4 +49,12 @@
   <HD_HighContactUnion_RelaysDoneText>All the relays stand. The partners of {0} are trying to reach {1} over them, and will call us when the state answers.</HD_HighContactUnion_RelaysDoneText>
   <HD_HighContactUnion_PartnershipLabel>Trade partnership</HD_HighContactUnion_PartnershipLabel>
   <HD_HighContactUnion_PartnershipText>The joint trade of {0} with {1} has begun, and we are among its partners.\n\nOur share has arrived by drop pod: {3} silver for the {2} silver we invested. The colony is now connected to the state's intranet, free of charge.</HD_HighContactUnion_PartnershipText>
+  <HD_HighContactUnion_PayoutPendingLabel>Our share</HD_HighContactUnion_PayoutPendingLabel>
+  <HD_HighContactUnion_PayoutPendingText>We have reached {1} another way, so the partners of {0} no longer need our help to reach it.
+
+Our goods are still in the joint venture. The partners will settle our share and send it within a few days.</HD_HighContactUnion_PayoutPendingText>
+  <HD_HighContactUnion_PayoutLabel>Share settled</HD_HighContactUnion_PayoutLabel>
+  <HD_HighContactUnion_PayoutText>The partners of {0} have settled our share in the joint venture without waiting for {1} to answer them.
+
+Our share has arrived by drop pod: {3} silver for the {2} silver we invested.</HD_HighContactUnion_PayoutText>
 </LanguageData>

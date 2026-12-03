@@ -29,6 +29,10 @@ namespace Helodrace
         public static readonly IntRange VentureWaitDays = new IntRange(5, 8);
         /// <summary>Days between the last relay and the union's call (default).</summary>
         public static readonly IntRange PartnershipWaitDays = new IntRange(1, 3);
+        /// <summary>Step after another route made contact while the colony's investment was in: the share is paid out.</summary>
+        public const string PayoutStep = "Payout";
+        /// <summary>Days between contact by another route and the payout of the colony's share.</summary>
+        public static readonly IntRange PayoutWaitDays = new IntRange(2, 4);
         /// <summary>The investment comes back as principal × this.</summary>
         public const float ReturnFactor = 1.2f;
         /// <summary>Principal assumed when a debug action skips the investment.</summary>
@@ -36,7 +40,6 @@ namespace Helodrace
 
         private Faction union;
         private int investedValue;
-        private Quest ignoredQuest;
 
         public int InvestedValue => investedValue;
         public int ReturnValue => (int)Math.Ceiling(investedValue * ReturnFactor - 0.0001f);
@@ -102,8 +105,37 @@ namespace Helodrace
             return slate;
         }
 
+        /// <summary>Whether the colony's goods are in the joint venture: the investment step (2 or 2C) is behind the route.</summary>
+        public bool HasInvested => Step == "3" || Step == "4" || Step == "5" || Step == PayoutStep;
+
+        /// <summary>
+        /// Contact came through another route. Without an investment the route simply closes. With one, the union keeps
+        /// the colony's share: the remaining steps are dropped and the share is paid out after <see cref="PayoutWaitDays"/>.
+        /// </summary>
+        public override void OnContactMadeElsewhere()
+        {
+            if (!HasInvested)
+            {
+                Supersede();
+                return;
+            }
+
+            DropStepQuest();
+            GoToStep(PayoutStep);
+            Wait(PayoutWaitDays.RandomInRange * GenDate.TicksPerDay);
+            Letter("HD_HighContactUnion_PayoutPendingLabel",
+                "HD_HighContactUnion_PayoutPendingText".Translate(Union?.Name ?? "?", GameComponent_HighContact.HighFaction?.Name ?? "?"),
+                LetterDefOf.NeutralEvent);
+        }
+
         protected override void RouteTick()
         {
+            if (Step == PayoutStep)
+            {
+                PayOut();
+                return;
+            }
+
             if (StepQuest != null)
             {
                 return;
@@ -123,12 +155,6 @@ namespace Helodrace
 
         protected override void OnStepQuestEnded(Quest quest, QuestState outcome)
         {
-            if (quest == ignoredQuest)
-            {
-                ignoredQuest = null;
-                return;
-            }
-
             if (outcome == QuestState.EndedSuccess)
             {
                 QuestPart_HighContactUnionRadio radio = quest.PartsListForReading.OfType<QuestPart_HighContactUnionRadio>().FirstOrDefault();
@@ -184,6 +210,9 @@ namespace Helodrace
                 case "5":
                     FinishPartnership();
                     return;
+                case PayoutStep:
+                    PayOut();
+                    return;
             }
         }
 
@@ -198,22 +227,38 @@ namespace Helodrace
         /// <summary>Step 5: the investment returns as principal × <see cref="ReturnFactor"/> in silver by drop pod.</summary>
         private void FinishPartnership()
         {
-            EnsureInvestment();
-            int silver = ReturnValue;
-            Map map = HighContactRoute_Empire.HomeMap() ?? Find.AnyPlayerHomeMap;
-            LookTargets look = null;
-            if (map != null)
-            {
-                IntVec3 spot = DropCellFinder.TradeDropSpot(map);
-                DropPodUtility.DropThingsNear(spot, map, ContractMoney.Make(ThingDefOf.Silver, silver), forbid: false);
-                look = new LookTargets(spot, map);
-            }
-
+            LookTargets look = DropReturn(out int silver);
             Complete(grantIntranet: true);
             Find.LetterStack.ReceiveLetter("HD_HighContactUnion_PartnershipLabel".Translate(),
                 "HD_HighContactUnion_PartnershipText".Translate(Union?.Name ?? "?", GameComponent_HighContact.HighFaction?.Name ?? "?",
                     investedValue.ToString("N0"), silver.ToString("N0")),
                 LetterDefOf.PositiveEvent, look, GameComponent_HighContact.HighFaction, Contact?.LineQuest);
+        }
+
+        /// <summary>Contact came another way: the share returns the same, and the route ends without granting anything more.</summary>
+        private void PayOut()
+        {
+            LookTargets look = DropReturn(out int silver);
+            Complete(grantIntranet: false);
+            Find.LetterStack.ReceiveLetter("HD_HighContactUnion_PayoutLabel".Translate(),
+                "HD_HighContactUnion_PayoutText".Translate(Union?.Name ?? "?", GameComponent_HighContact.HighFaction?.Name ?? "?",
+                    investedValue.ToString("N0"), silver.ToString("N0")),
+                LetterDefOf.PositiveEvent, look, Union, Contact?.LineQuest);
+        }
+
+        private LookTargets DropReturn(out int silver)
+        {
+            EnsureInvestment();
+            silver = ReturnValue;
+            Map map = HighContactRoute_Empire.HomeMap() ?? Find.AnyPlayerHomeMap;
+            if (map == null)
+            {
+                return null;
+            }
+
+            IntVec3 spot = DropCellFinder.TradeDropSpot(map);
+            DropPodUtility.DropThingsNear(spot, map, ContractMoney.Make(ThingDefOf.Silver, silver), forbid: false);
+            return new LookTargets(spot, map);
         }
 
         private void Letter(string labelKey, TaggedString text, LetterDef def) =>
@@ -224,21 +269,9 @@ namespace Helodrace
             base.ExposeData();
             Scribe_References.Look(ref union, "union");
             Scribe_Values.Look(ref investedValue, "investedValue");
-            Scribe_References.Look(ref ignoredQuest, "ignoredQuest");
         }
 
         // ---- Debug -------------------------------------------------------------------------------------------
-
-        /// <summary>Ends the tracked step quest without its outcome counting.</summary>
-        private void DropStepQuest()
-        {
-            Quest quest = StepQuest;
-            if (quest != null && (quest.State == QuestState.Ongoing || quest.State == QuestState.NotYetAccepted))
-            {
-                ignoredQuest = quest;
-                quest.End(QuestEndOutcome.Unknown, sendLetter: false);
-            }
-        }
 
         private void DebugJumpTo(string step)
         {

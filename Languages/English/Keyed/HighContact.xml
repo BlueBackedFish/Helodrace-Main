@@ -16,12 +16,14 @@ We have seen that shape over the caravan roads before. It is a reconnaissance ai
   <HD_HighContact_RouteActive>  - {0}: {1}</HD_HighContact_RouteActive>
   <HD_HighContact_RouteCompleted>  - {0}: done</HD_HighContact_RouteCompleted>
   <HD_HighContact_RouteSealed>  - {0}: closed for good</HD_HighContact_RouteSealed>
+  <HD_HighContact_RouteSuperseded>  - {0}: no longer needed</HD_HighContact_RouteSuperseded>
   <HD_HighContact_LineIntranet>The colony is connected to the state intranet.</HD_HighContact_LineIntranet>
   <HD_HighContact_RouteOpenedLabel>Contact route: {0}</HD_HighContact_RouteOpenedLabel>
   <HD_HighContact_RouteOpenedText>{0}
 
 First step: {1}</HD_HighContact_RouteOpenedText>
   <HD_HighContact_IntranetGranted>The colony is now connected to the {0} intranet.</HD_HighContact_IntranetGranted>
+  <HD_HighContact_OtherRoutesClosed>Contact was made {0}, so the other routes are no longer needed: {1}.</HD_HighContact_OtherRoutesClosed>
 
   <HD_HighContact_DebugPickLine>HIGH contact line to start</HD_HighContact_DebugPickLine>
   <HD_HighContact_DebugPickRoute>HIGH contact route to open</HD_HighContact_DebugPickRoute>

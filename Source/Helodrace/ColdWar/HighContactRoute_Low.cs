@@ -23,7 +23,6 @@ namespace Helodrace
         /// <summary>Wait before offering a step again when it could not be given or ended without an outcome.</summary>
         public const int ShortRetryTicks = GenDate.TicksPerDay;
 
-        private Quest ignoredQuest;
 
         public override bool CommonEntryMet()
         {
@@ -101,12 +100,6 @@ namespace Helodrace
 
         protected override void OnStepQuestEnded(Quest quest, QuestState outcome)
         {
-            if (quest == ignoredQuest)
-            {
-                ignoredQuest = null;
-                return;
-            }
-
             if (IsRescueStep(Step))
             {
                 HighContactLowRescueResult result = quest.PartsListForReading.OfType<QuestPart_HighContactLowRescue>()
@@ -204,24 +197,7 @@ namespace Helodrace
         private void Letter(string labelKey, TaggedString text, LetterDef def) =>
             Find.LetterStack.ReceiveLetter(labelKey.Translate(), text, def, null, GameComponent_HighContact.HighFaction, Contact?.LineQuest);
 
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            Scribe_References.Look(ref ignoredQuest, "ignoredQuest");
-        }
-
         // ---- Debug -------------------------------------------------------------------------------------------
-
-        /// <summary>Ends the tracked step quest without its outcome counting.</summary>
-        private void DropStepQuest()
-        {
-            Quest quest = StepQuest;
-            if (quest != null && (quest.State == QuestState.Ongoing || quest.State == QuestState.NotYetAccepted))
-            {
-                ignoredQuest = quest;
-                quest.End(QuestEndOutcome.Unknown, sendLetter: false);
-            }
-        }
 
         private void DebugJumpTo(string step)
         {

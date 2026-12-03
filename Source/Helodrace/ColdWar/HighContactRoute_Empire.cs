@@ -27,7 +27,6 @@ namespace Helodrace
         public const float MinCityDistance = 10f;
 
         private Settlement city;
-        private Quest ignoredQuest;
 
         public Settlement City => Usable(city) ? city : null;
 
@@ -232,12 +231,6 @@ namespace Helodrace
 
         protected override void OnStepQuestEnded(Quest quest, QuestState outcome)
         {
-            if (quest == ignoredQuest)
-            {
-                ignoredQuest = null;
-                return;
-            }
-
             if (outcome == QuestState.EndedSuccess)
             {
                 Advance();
@@ -306,21 +299,9 @@ namespace Helodrace
         {
             base.ExposeData();
             Scribe_References.Look(ref city, "city");
-            Scribe_References.Look(ref ignoredQuest, "ignoredQuest");
         }
 
         // ---- Debug -------------------------------------------------------------------------------------------
-
-        /// <summary>Ends the tracked step quest without its outcome counting.</summary>
-        private void DropStepQuest()
-        {
-            Quest quest = StepQuest;
-            if (quest != null && (quest.State == QuestState.Ongoing || quest.State == QuestState.NotYetAccepted))
-            {
-                ignoredQuest = quest;
-                quest.End(QuestEndOutcome.Unknown, sendLetter: false);
-            }
-        }
 
         private void DebugJumpTo(string step)
         {
