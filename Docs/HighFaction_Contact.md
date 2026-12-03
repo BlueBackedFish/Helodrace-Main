@@ -397,7 +397,7 @@ LOW·제국 루트와 같은 방식이다. 단계마다 퀘스트 하나를 내�
 
 ### 인트라넷 접근
 
-`GameComponent_HighContact.GrantIntranet(HighContactRouteDef by)`가 저장되는 공용 플래그를 켠다(`IntranetAccess`, 처음 연 경로 `IntranetGrantedBy`, 시각 `IntranetTick`). 처음 한 번만 메시지가 나오고 이후 호출은 아무것도 하지 않는다. 컴퓨터의 인트라넷와 무전기가 이 플래그로 베세니카 회사 셋(뱅가드 원정 그룹, 그리드코어 에너지, 포워드 다이나믹스)을 연다. 자세한 내용은 [Vesenica_Intranet.md](Vesenica_Intranet.md).
+`GameComponent_HighContact.GrantIntranet(HighContactRouteDef by)`가 저장되는 공용 플래그를 켠다(`IntranetAccess`, 처음 연 경로 `IntranetGrantedBy`, 시각 `IntranetTick`). 처음 한 번만 메시지가 나오고 이후 호출은 아무것도 하지 않는다. 컴퓨터의 인트라넷와 무전기가 이 플래그로 베세니카 회사 다섯(뱅가드 원정 그룹, 그리드코어 에너지, 포워드 다이나믹스, 제조사 스피어포인트 유도시스템·롱워치 항공시스템)을 연다. 자세한 내용은 [Vesenica_Intranet.md](Vesenica_Intranet.md).
 
 ## 4. 프레임워크 API (경로 구현 방법)
 

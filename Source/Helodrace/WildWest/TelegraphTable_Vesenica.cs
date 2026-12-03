@@ -38,9 +38,23 @@ namespace Helodrace
                 case TelegraphCompany.ForwardDynamics:
                     DrawForwardDynamicsPage(rect, comp);
                     return true;
+                case TelegraphCompany.SpearpointGuided:
+                case TelegraphCompany.LongwatchAerial:
+                    DrawManufacturerPage(rect);
+                    return true;
                 default:
                     return false;
             }
+        }
+
+        // Profile of a Vesenica manufacturer that has no business open to the colony.
+        private void DrawManufacturerPage(Rect rect)
+        {
+            string profile = TelegraphCompanies.DescriptionKey(SelectedCompany).Translate();
+            float height = Text.CalcHeight(profile, rect.width);
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width, height).ToGame(), profile);
+            float y = rect.y + height + 10f;
+            VesenicaLine(rect, ref y, "HD_Company_Service_Unavailable".Translate());
         }
 
         private void DrawGridCorePage(Rect rect, CompTelegraphTable comp)

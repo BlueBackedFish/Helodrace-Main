@@ -192,6 +192,15 @@ internal static class Program
         Check(TelegraphCompanies.Name(TelegraphCompany.HarringtonProtective) == "Harrington Protective Services", "Security company name");
         Check(TelegraphCompanies.Name(TelegraphCompany.WhitmoreArms) == "Whitmore Arms & Sporting Goods Co.", "Arms company name");
         Check(TelegraphCompanies.Name(TelegraphCompany.ContinentalPetroleum) == "Continental Petroleum Company", "Petroleum company name");
+        Check(TelegraphCompanies.Name(TelegraphCompany.SpearpointGuided) == "Spearpoint Guided Systems"
+            && TelegraphCompanies.Name(TelegraphCompany.LongwatchAerial) == "Longwatch Aerial Systems", "Vesenica manufacturer names");
+        Check(TelegraphCompanies.IsVesenica(TelegraphCompany.SpearpointGuided) && TelegraphCompanies.IsVesenica(TelegraphCompany.LongwatchAerial)
+            && TelegraphCompanies.VesenicaCompanies.All(TelegraphCompanies.IsVesenica)
+            && TelegraphCompanies.LowCompanies.All(c => !TelegraphCompanies.IsVesenica(c)), "Manufacturers are listed only under Vesenica");
+        var englishCompanies = XDocument.Load("Languages/English/Keyed/TelegraphCompanies.xml");
+        foreach (var company in new[] { TelegraphCompany.SpearpointGuided, TelegraphCompany.LongwatchAerial })
+            Check(englishCompanies.Root.Element(TelegraphCompanies.DescriptionKey(company)) != null
+                && XDocument.Load("Languages/Korean (한국어)/Keyed/TelegraphCompanies.xml").Root.Element(TelegraphCompanies.DescriptionKey(company)) != null, "Manufacturer profiles exist in English and Korean");
         Check(TelegraphCompanies.All.Count == Enum.GetValues<TelegraphCompany>().Length
             && TelegraphCompanies.All.Distinct().Count() == TelegraphCompanies.All.Count, "The directory enumerates every registered company once without a fixed four-column layout");
         var koreanCompanies = XDocument.Load("Languages/Korean (한국어)/Keyed/TelegraphCompanies.xml");

@@ -1,6 +1,6 @@
 # 베세니카 인트라넷과 회사 (2026-11-26 구현)
 
-HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지는 인트라넷 접근 플래그(`GameComponent_HighContact.IntranetAccess`, [HighFaction_Contact.md](HighFaction_Contact.md)의 "인트라넷 접근")가 여는 장치와 베세니카 회사 셋이다. 설계는 HighFaction_Contact.md의 LOW 루트 "세부 결정"(5단계 인트라넷, 인트라넷 회사, 베세니카 전진기지 회사, 회사 이름·업무)을 따른다.
+HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지는 인트라넷 접근 플래그(`GameComponent_HighContact.IntranetAccess`, [HighFaction_Contact.md](HighFaction_Contact.md)의 "인트라넷 접근")가 여는 장치와 베세니카 회사 다섯(업무가 있는 회사 셋과 방산 제조사 둘)이다. 설계는 HighFaction_Contact.md의 LOW 루트 "세부 결정"(5단계 인트라넷, 인트라넷 회사, 베세니카 전진기지 회사, 회사 이름·업무)을 따른다.
 
 - 코드: `Source/Helodrace/WildWest/CommunicationTerminal.cs`(인트라넷 모드, 두 번째 공급 세력), `TelegraphTable.cs`(연락처 그룹, 뱅가드 전진기지 창구), `TelegraphTable_Vesenica.cs`(그리드코어·포워드 다이나믹스 업무 창), `TelegraphCompanies.cs`(회사 목록), `Source/Helodrace/ColdWar/VesenicaCompanies.cs`(`VesenicaCompanyTermsDef`, `GameComponent_VesenicaCompanies`, 배송), `GridCorePowerPort.cs`(`CompPowerPlantGridCore`)
 - 정의: `Defs/ColdWar/VesenicaIntranet.xml`(`HD_GridCorePowerPort`, 인트라넷은 `Defs/ModernWar/Buildings/Crows.xml`의 컴퓨터, 수치 정의 `HD_VesenicaCompanyTerms`)
@@ -81,11 +81,33 @@ HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지
 - 품질이 있는 물품(파카)은 보통 품질, 재료는 기본 재료로 만든다.
 - 도착 시점에 배송지 맵이 없어졌으면 아무 본거지 맵으로, 본거지도 없으면 배송을 취소한다(환불 없음).
 
-## 5. 저장
+## 5. 방산 제조사: 스피어포인트 유도시스템 / 롱워치 항공시스템 (2026-12-03 추가)
+
+베세니카 소속 미사일 회사와 무인기 회사. 다른 베세니카 회사처럼 `TelegraphCompany` 열거값(`SpearpointGuided`, `LongwatchAerial`)으로 `VesenicaCompanies` 목록에 들어가 인트라넷·무전기의 베세니카 행 아래에 나온다. 정착지에 열린 업무는 없다. 업무 창(`Dialog_TelegraphTable.DrawManufacturerPage`)은 회사 소개문과 "이용할 수 있는 업무 없음"만 보여 준다. 판매·계약 업무를 붙일 때 이 페이지를 바꾼다.
+
+| 회사 | 업무 표시 | 설정 |
+| --- | --- | --- |
+| Spearpoint Guided Systems / 스피어포인트 유도시스템 | 유도미사일 제조 | 레이저 유도 공대지 미사일과 이를 베세니카 헬기·원격 조종 항공기에 거는 발사 레일을 만든다. 현장 정비반이 전진기지에서 레일 점검·재장전을 맡는다. 베세니카 기관과 계약 업체 주문만 받는다. |
+| Longwatch Aerial Systems / 롱워치 항공시스템 | 무인기 제조·운용 | 장기 체공 정찰기와 지상 통제소를 만들고, 베세니카와의 계약으로 정비된 활주로에서 무장하지 않은 순찰 비행을 한다. 베세니카 밖으로 기체나 비행 시간을 팔지 않는다. |
+
+- 텍스트: `Languages/*/Keyed/TelegraphCompanies.xml`의 `HD_Company_Name_SpearpointGuided`·`LongwatchAerial`, `HD_Company_Service_Spearpoint`·`Longwatch`, `HD_Company_SpearpointDesc`·`LongwatchDesc`.
+- 이름은 다른 베세니카 회사(그리드코어, 포워드 다이나믹스, 뱅가드)처럼 영문 브랜드형으로 지었고, 현실 방산 기업명을 쓰지 않았다.
+- 기존 설정과의 관계: HIGH 접촉 2단계 편지의 "MQ-1은 베세니카의 무장하지 않은 정찰기"와 맞도록 롱워치의 순찰은 무장하지 않은 정찰 비행으로 적었다. 2단계의 "베세니카와 거래하는 유일한 회사는 석유 회사"는 LOW 회사 이야기이므로 베세니카 자체 회사인 두 제조사와 충돌하지 않는다.
+
+**장비 귀속 제안 (적용하지 않음)**: 아이템 설명문은 바꾸지 않았다. 귀속시킨다면 다음이 자연스럽다.
+
+| 장비 | 제안 회사 | 근거 |
+| --- | --- | --- |
+| MQ-1 (`HD_MQ1Predator`, `HD_MQ1_Flying`, `HD_MQ1_HighFlyover`) | 롱워치 | 정착민이 지을 수 없고 베세니카가 띄우는 장기 체공 원격 조종 정찰기. 롱워치 소개문의 "장기 체공 정찰기·활주로 이착륙"과 같은 기체다. |
+| AGM-114K/L (`HD_AGM114K_Missile`, `HD_AGM114L_Missile`) | 스피어포인트 | 레이저 유도 공대지 미사일이며 MQ-1 날개 레일·헬기에 실린다. 스피어포인트 소개문의 주력 제품과 같다. |
+
+정착민이 연구해 직접 만드는 장비(BGM-71, FGM-77, FGM-148, 스위치블레이드 600, RQ-11, FPV 드론)는 베세니카 회사 제품이라는 근거가 없어 제안에서 뺐다.
+
+## 6. 저장
 
 `GameComponent_VesenicaCompanies`가 그리드코어 계약 상태(요금제, 다음 요금제, 주기 시작, 사용량, 미납, 중단, 받은 포트 수)와 배송 목록(`VesenicaDelivery`: 맵 id, 도착 틱, 포트 수, 품목)을 저장한다.
 
-## 6. 디버그
+## 7. 디버그
 
 개발자 모드 `Helodrace/HIGH contact`의 `Grant intranet access`로 플래그를 켠다. `Helodrace/Vesenica companies`:
 
@@ -98,7 +120,7 @@ HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지
 | `Forward Dynamics: deliver one lot of each item here` | 현재 맵에 품목마다 한 묶음 투하 |
 | `Deliver pending orders now` | 배송 중인 포트·주문을 바로 투하 |
 
-## 7. 검증
+## 8. 검증
 
 - `dotnet build Source/Helodrace/Helodrace.csproj -c Debug`: 경고·오류 0.
 - XML 파싱, 영어·한국어 Keyed 키 일치(`VesenicaIntranet.xml`, `VesenicaCompanies.xml`, `TelegraphCompanies.xml`, `Radio.xml`, `ContentUsage.xml`), 서식 인자 일치, 코드에서 쓰는 키 누락·미사용 키 없음.

@@ -21,8 +21,10 @@
 | Vanguard Expeditionary Group | 뱅가드 원정 그룹 |
 | GridCore Energy | 그리드코어 에너지 |
 | Forward Dynamics | 포워드 다이나믹스 |
+| Spearpoint Guided Systems | 스피어포인트 유도시스템 |
+| Longwatch Aerial Systems | 롱워치 항공시스템 |
 
-아래 세 회사는 베세니카(HIGH) 소속이다. 인트라넷 접근이 열린 뒤 컴퓨터(인트라넷)와 무전기에서 베세니카 행 아래에 나오고, 전신기에는 나오지 않는다(`TelegraphCompanies.LowCompanies` / `VesenicaCompanies`). 업무는 [Vesenica_Intranet.md](Vesenica_Intranet.md).
+아래 다섯 회사(뱅가드·그리드코어·포워드 다이나믹스와 제조사 스피어포인트·롱워치)는 베세니카(HIGH) 소속이다. 인트라넷 접근이 열린 뒤 컴퓨터(인트라넷)와 무전기에서 베세니카 행 아래에 나오고, 전신기에는 나오지 않는다(`TelegraphCompanies.LowCompanies` / `VesenicaCompanies`). 업무는 [Vesenica_Intranet.md](Vesenica_Intranet.md).
 
 휘트모어는 `HelodSamiAutomaticPistol`의 선행 연구 단계에서 제작하는 휴대 화기 11종과 사브르, 카우보이 모자·가죽 조끼·약초·보존 식량·가죽을 취급한다. M1911과 휘트모어 장치, 저격총 및 후속 자동화기는 재고에서 제외한다. 상인·운반동물·경비 구성은 센트럴 산업 상단과 같다.
 
