@@ -40,25 +40,25 @@ namespace Helodrace
             switch (service)
             {
                 case HelodForwardBaseService.InfantrySniperSupport:
-                    return 3f;
+                    return 9f;
                 case HelodForwardBaseService.InfantryMortarSupport:
-                    return 5f;
+                    return 7f;
                 case HelodForwardBaseService.InfantryDeployment:
-                    return 4f;
+                    return 6f;
                 case HelodForwardBaseService.LogisticsFreshFood:
                 case HelodForwardBaseService.LogisticsPreservedFood:
                 case HelodForwardBaseService.LogisticsMedicalSupplies:
                 case HelodForwardBaseService.LogisticsWeapons:
-                    return 8f;
+                    return 10f;
                 case HelodForwardBaseService.HelicopterQRF:
                 case HelodForwardBaseService.HelicopterMedevac:
                 case HelodForwardBaseService.CloseAirSupport:
-                    return 10f;
+                    return 12f;
                 case HelodForwardBaseService.Artillery105mmSupport:
-                    return 8f;
+                    return 10f;
                 case HelodForwardBaseService.Artillery155mmSupport:
                 case HelodForwardBaseService.W48Support:
-                    return 10f;
+                    return 12f;
                 default:
                     return 0f;
             }

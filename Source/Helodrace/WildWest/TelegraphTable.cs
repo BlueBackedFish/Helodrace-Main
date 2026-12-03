@@ -1177,6 +1177,9 @@ namespace Helodrace
             return counts;
         }
 
+        // FFP bundles ten calls per service per 30 days; price them at 60% of ten reimbursed calls.
+        private const float FfpServicePackageDiscount = 0.6f;
+
         private float EstimateForwardBaseCost(float credit, float distance)
         {
             float baseCost = BaseCost(selectedForwardBaseKind);
@@ -1185,10 +1188,10 @@ namespace Helodrace
             float contractMultiplier = ContractCostMultiplier(selectedContractCostKind);
             float durationMultiplier = ContractDurationMultiplier(selectedContractCostKind, selectedContractDuration);
             float servicePeriods = ServiceBillingPeriodCount(selectedContractDuration);
-            float distanceMultiplier = 1f + Mathf.Clamp01(distance / MaxForwardBaseDistance) * 0.45f;
+            float distanceMultiplier = 1f + Mathf.Clamp01(distance / MaxForwardBaseDistance) * 0.25f;
             float creditMultiplier = Mathf.Lerp(1.20f, 0.82f, Mathf.InverseLerp(100f, 3500f, credit));
             float contractBase = baseCost * contractMultiplier * durationMultiplier;
-            float services = selectedContractCostKind == ContractCostKind.CostReimbursement ? 0f : serviceCost * servicePeriods;
+            float services = selectedContractCostKind == ContractCostKind.CostReimbursement ? 0f : serviceCost * servicePeriods * FfpServicePackageDiscount;
             return ContractSilverValue(Mathf.Max(1f, (contractBase + services) * distanceMultiplier * creditMultiplier));
         }
 
@@ -1530,13 +1533,13 @@ namespace Helodrace
             switch (kind)
             {
                 case ForwardBaseKind.FB:
-                    return 650f;
+                    return 400f;
                 case ForwardBaseKind.COP:
-                    return 1250f;
+                    return 750f;
                 case ForwardBaseKind.FOB:
-                    return 2400f;
+                    return 1400f;
                 default:
-                    return 320f;
+                    return 200f;
             }
         }
 
