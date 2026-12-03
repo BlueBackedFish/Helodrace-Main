@@ -46,6 +46,12 @@
   <HD_Shop_Total>Goods {0} + delivery {1} = {2} Sthaler</HD_Shop_Total>
   <HD_Shop_PlaceOrder>Place order ({0} Sthaler)</HD_Shop_PlaceOrder>
   <HD_Shop_OrderConfirm>Pay {0} Sthaler for this {3} order? The cargo arrives at {1} in about {2}.</HD_Shop_OrderConfirm>
+  <HD_Shop_OrderConfirmLanding>Order {0} Sthaler of aircraft from {3}? Next, mark on {1} where each aircraft lands. Payment is taken when the last spot is marked, and the aircraft arrive about {2} later.</HD_Shop_OrderConfirmLanding>
+  <HD_Shop_LandingSpot>Landing spot: {0} ({1}/{2})</HD_Shop_LandingSpot>
+  <HD_Shop_LandingSpotDesc>Mark the open, unroofed ground where this aircraft lands and parks, and the way it faces. Rotate to set its facing. Leave this to cancel the order.</HD_Shop_LandingSpotDesc>
+  <HD_Shop_LandingBadSpot>The aircraft needs open, unroofed, explored ground clear of buildings.</HD_Shop_LandingBadSpot>
+  <HD_Shop_LandingOverlap>Another aircraft of this order lands here.</HD_Shop_LandingOverlap>
+  <HD_Shop_LandingCancelled>Aircraft order cancelled: not every landing spot was marked.</HD_Shop_LandingCancelled>
   <HD_Shop_OrderPending>An order is already in transit.</HD_Shop_OrderPending>
   <HD_Shop_EmptyOrder>Add at least one lot to the order.</HD_Shop_EmptyOrder>
   <HD_Shop_OutOfRange>The destination is more than {0} tiles from any Vesenica city.</HD_Shop_OutOfRange>
@@ -55,6 +61,8 @@
   <HD_Vesenica_DeliveryLost>A Vesenica delivery was cancelled: no colony map can receive it.</HD_Vesenica_DeliveryLost>
   <HD_Vesenica_DeliveryArriving>A Vesenica CQ-10B SnowGoose is inbound with your delivery.</HD_Vesenica_DeliveryArriving>
   <HD_Vesenica_DeliveryLanded>The Vesenica SnowGoose has set your delivery down and is taking off again.</HD_Vesenica_DeliveryLanded>
+  <HD_Vesenica_AircraftInbound>A Loomwing ferry flight is bringing in your {0}.</HD_Vesenica_AircraftInbound>
+  <HD_Vesenica_AircraftLanded>The {0} has landed and is parked on its spot.</HD_Vesenica_AircraftLanded>
   <HD_Vesenica_DeliveryHeavyDrop>The cargo is too heavy for a SnowGoose, so a Vesenica cargo plane is dropping your delivery by parachute.</HD_Vesenica_DeliveryHeavyDrop>
   <HD_Vesenica_DeliveryParachuted>There is nowhere open for the Vesenica SnowGoose to land, so your delivery is being dropped by parachute.</HD_Vesenica_DeliveryParachuted>
 </LanguageData>

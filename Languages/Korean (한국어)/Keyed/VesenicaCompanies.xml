@@ -46,6 +46,12 @@
   <HD_Shop_Total>물품 {0} + 배송비 {1} = {2} 스탈러</HD_Shop_Total>
   <HD_Shop_PlaceOrder>주문하기 ({0} 스탈러)</HD_Shop_PlaceOrder>
   <HD_Shop_OrderConfirm>{0} 스탈러를 내고 {3}에 주문할까요? 약 {2} 뒤 화물이 {1}에 도착합니다.</HD_Shop_OrderConfirm>
+  <HD_Shop_OrderConfirmLanding>{3}에서 무인기 {0} 스탈러어치를 주문할까요? 다음으로 {1}에서 각 기체가 착륙할 곳을 지정합니다. 마지막 착륙 지점을 지정할 때 값을 내며, 기체는 약 {2} 뒤 도착합니다.</HD_Shop_OrderConfirmLanding>
+  <HD_Shop_LandingSpot>착륙 지점: {0} ({1}/{2})</HD_Shop_LandingSpot>
+  <HD_Shop_LandingSpotDesc>이 기체가 착륙해 세워질 지붕 없는 트인 땅과 기체 방향을 지정합니다. 회전해 방향을 정하세요. 지정을 그만두면 주문이 취소됩니다.</HD_Shop_LandingSpotDesc>
+  <HD_Shop_LandingBadSpot>건물이 없고 지붕이 없는, 탐색한 트인 땅이어야 합니다.</HD_Shop_LandingBadSpot>
+  <HD_Shop_LandingOverlap>이 주문의 다른 기체가 이곳에 착륙합니다.</HD_Shop_LandingOverlap>
+  <HD_Shop_LandingCancelled>착륙 지점을 모두 지정하지 않아 무인기 주문이 취소되었습니다.</HD_Shop_LandingCancelled>
   <HD_Shop_OrderPending>이미 배송 중인 주문이 있습니다.</HD_Shop_OrderPending>
   <HD_Shop_EmptyOrder>묶음을 하나 이상 주문에 넣으세요.</HD_Shop_EmptyOrder>
   <HD_Shop_OutOfRange>배송지가 모든 베세니카 도시에서 {0}타일보다 멀리 있습니다.</HD_Shop_OutOfRange>
@@ -55,6 +61,8 @@
   <HD_Vesenica_DeliveryLost>받을 정착지 맵이 없어 베세니카 배송이 취소되었습니다.</HD_Vesenica_DeliveryLost>
   <HD_Vesenica_DeliveryArriving>베세니카의 CQ-10B 스노우구스가 주문한 물품을 싣고 접근 중입니다.</HD_Vesenica_DeliveryArriving>
   <HD_Vesenica_DeliveryLanded>베세니카 스노우구스가 배송 물품을 내려놓고 다시 이륙합니다.</HD_Vesenica_DeliveryLanded>
+  <HD_Vesenica_AircraftInbound>룸윙 인도 비행으로 {0}이(가) 들어오고 있습니다.</HD_Vesenica_AircraftInbound>
+  <HD_Vesenica_AircraftLanded>{0}이(가) 착륙해 지정한 자리에 세워졌습니다.</HD_Vesenica_AircraftLanded>
   <HD_Vesenica_DeliveryHeavyDrop>화물이 스노우구스로 나르기에는 무거워 베세니카 수송기가 배송 물품을 낙하산으로 투하합니다.</HD_Vesenica_DeliveryHeavyDrop>
   <HD_Vesenica_DeliveryParachuted>베세니카 스노우구스가 내릴 트인 곳이 없어 배송 물품을 낙하산으로 투하합니다.</HD_Vesenica_DeliveryParachuted>
 </LanguageData>

@@ -111,7 +111,9 @@ HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지
 
 - 품목당 2대, 배송비 50 + 타일 × 1, 범위 200타일, 2일 뒤 도착 **(기본값)**.
 - 두 기체는 건설 메뉴에 없으므로 포장(`MinifiedThing`, 분류 `BuildingsMisc`)해 보내고 정착민이 설치한다. 시장가는 이번에 새로 넣었다(이전에는 재료비로 계산).
-- 무거운 화물: 배송 물품 질량 합이 스노우구스 적재 한도(227kg, `HD_CQ10BSnowGoose`의 `massCapacity`)를 넘으면 스노우구스 대신 낙하산 투하(`AirResupply`)로 보낸다. 포장 MQ-1C(500kg)·CQ-10B(270kg) 모두 한도를 넘으므로 룸윙 주문은 낙하산으로 온다.
+- 무거운 화물: 배송 물품 질량 합이 스노우구스 적재 한도(227kg, `HD_CQ10BSnowGoose`의 `massCapacity`)를 넘으면 스노우구스 대신 낙하산 투하(`AirResupply`)로 보낸다. 포장 MQ-1C(500kg)·CQ-10B(270kg) 모두 한도를 넘으므로 착륙 자리를 놓을 수 없을 때의 룸윙 기체도 낙하산으로 온다.
+- **착륙 지점 지정** (2026-12-04 사용자 지시): 룸윙 약관에 `landingSpots`가 켜져 있어 주문 확인 후 단말기 창이 닫히고 배송지 맵에서 기체마다 한 칸씩 착륙 지점을 지정한다(`Designator_AircraftLanding`, 회전으로 기수 방향 지정, 지붕·건물·안개·앞서 지정한 자리와 겹침 불가). 마지막 자리를 지정하면 주문이 접수되고, 중간에 취소하면 주문하지 않는다(`HD_Shop_LandingCancelled`).
+- 도착 시 기체가 포장 상자 대신 직접 날아와 지정 자리에 착륙·주차한다. MQ-1C는 `PredatorUav.TryFerryIn`(귀환·착륙·활주·주차 경로, 비행 기록 안 남김, 연료 0), CQ-10B는 `SnowGooseFlight.TryFerryIn`(`parkCell`·`parkRotation`)을 쓴다. 지정 자리가 그 사이 막혔으면 20칸 안의 다른 빈자리로, 그마저 없으면 포장 상자로 낙하산 투하한다. 안내 문구 `HD_Vesenica_AircraftInbound`·`HD_Vesenica_AircraftLanded`.
 
 - 텍스트: `TelegraphCompanies.xml`의 `HD_Company_Name_HalberdAerospace`·`Loomwing`, `HD_Company_Service_Halberd`·`Loomwing`, `HD_Company_HalberdDesc`·`LoomwingDesc`(서식 인자는 포워드 다이나믹스 설명과 같음). 공용 상점 문구는 `VesenicaCompanies.xml`의 `HD_Shop_*`(옛 `HD_FD_*`), 무거운 화물 안내는 `HD_Vesenica_DeliveryHeavyDrop`.
 - 이름은 현실 방산 기업명을 쓰지 않았다.

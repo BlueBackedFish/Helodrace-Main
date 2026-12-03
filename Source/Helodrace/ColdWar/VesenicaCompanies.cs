@@ -56,6 +56,8 @@ namespace Helodrace
         public float feePerTile = 0.5f;
         public float range = 200f;
         public int leadTicks = 60000;
+        /// <summary>The catalog is aircraft: each one ordered flies in and lands where the player marked it when ordering.</summary>
+        public bool landingSpots;
 
         /// <summary>Price of one lot in Sthaler: the item's fixed price, or market value (default stuff) x lot x markup,
         /// rounded up.</summary>
@@ -266,7 +268,7 @@ namespace Helodrace
         // ---- Catalog shops (Forward Dynamics, Halberd Aerospace, Loomwing) -------------------------------------
 
         public VesenicaDelivery PendingOrder(TelegraphCompany company)
-            => deliveries.FirstOrDefault(d => d.company == company && !d.items.NullOrEmpty());
+            => deliveries.FirstOrDefault(d => d.company == company && (!d.items.NullOrEmpty() || !d.landings.NullOrEmpty()));
 
         /// <summary>Distance from the map to the nearest Vesenica settlement, or null when there is none.</summary>
         public static float? SettlementDistance(Map map)
@@ -315,12 +317,34 @@ namespace Helodrace
             return shop.catalog.Where(i => i.thing != null && lots.ContainsKey(i.thing)).Sum(i => shop.LotPrice(i) * lots[i.thing]);
         }
 
+        /// <summary>The aircraft an order brings, one entry per aircraft, in catalog order: each needs its landing spot.</summary>
+        public static List<ThingDef> OrderedAircraft(TelegraphCompany company, IReadOnlyDictionary<ThingDef, int> lots)
+        {
+            List<ThingDef> aircraft = new List<ThingDef>();
+            VesenicaShopTerms shop = Terms.Shop(company);
+            if (shop == null || !shop.landingSpots || lots == null) return aircraft;
+            foreach (VesenicaCatalogItem item in shop.catalog)
+                if (item.thing != null && lots.TryGetValue(item.thing, out int count))
+                    for (int i = 0; i < item.lot * count; i++) aircraft.Add(item.thing);
+            return aircraft;
+        }
+
         public bool TryOrder(TelegraphCompany company, Pawn negotiator, CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots,
-            Map destination, out string reason)
+            Map destination, out string reason, IReadOnlyList<VesenicaLanding> landings = null)
         {
             reason = OrderFailure(company, terminal, lots, destination);
             if (reason != null) return false;
             VesenicaShopTerms shop = Terms.Shop(company);
+            if (shop.landingSpots)
+            {
+                List<ThingDef> aircraft = OrderedAircraft(company, lots);
+                if (landings == null || landings.Count != aircraft.Count || landings.Where((l, i) => l?.def != aircraft[i]).Any())
+                {
+                    reason = "HD_Shop_LandingCancelled".Translate();
+                    return false;
+                }
+            }
+
             int total = GoodsCost(company, lots) + shop.DeliveryFee(SettlementDistance(destination) ?? 0f);
             if (!terminal.Network.TryPay(negotiator, total, out reason)) return false;
             RecordPayment(total);
@@ -331,9 +355,17 @@ namespace Helodrace
                 mapId = destination.uniqueID,
                 arrivalTick = Find.TickManager.TicksGame + shop.leadTicks
             };
-            foreach (VesenicaCatalogItem item in shop.catalog)
-                if (item.thing != null && lots.TryGetValue(item.thing, out int count) && count > 0)
-                    delivery.items.Add(new ThingDefCountClass(item.thing, item.lot * count));
+            if (shop.landingSpots)
+            {
+                delivery.landings.AddRange(landings.Select(l => new VesenicaLanding { def = l.def, cell = l.cell, rotation = l.rotation }));
+            }
+            else
+            {
+                foreach (VesenicaCatalogItem item in shop.catalog)
+                    if (item.thing != null && lots.TryGetValue(item.thing, out int count) && count > 0)
+                        delivery.items.Add(new ThingDefCountClass(item.thing, item.lot * count));
+            }
+
             deliveries.Add(delivery);
             Messages.Message("HD_Shop_Ordered".Translate(TelegraphCompanies.Name(company), total, destination.Parent.LabelCap,
                 shop.leadTicks.ToStringTicksToPeriod()), terminal.parent, MessageTypeDefOf.PositiveEvent);
@@ -407,6 +439,15 @@ namespace Helodrace
             foreach (ThingDefCountClass entry in delivery.items)
                 if (entry?.thingDef != null) things.AddRange(MakeGoods(entry));
 
+            // Aircraft fly in and land on the marked spots; one that cannot land comes crated with the rest.
+            List<CellRect> taken = new List<CellRect>();
+            foreach (VesenicaLanding landing in delivery.landings)
+            {
+                if (landing?.def == null) continue;
+                if (!TryFerryIn(map, landing, taken))
+                    things.Add(MinifyUtility.MakeMinified(ThingMaker.MakeThing(landing.def, GenStuff.DefaultStuffFor(landing.def))));
+            }
+
             if (things.Count == 0) return;
             IntVec3 target = DropCellFinder.TradeDropSpot(map);
             // Cargo heavier than a CQ-10B can lift (a crated aircraft) is dropped from a cargo plane by parachute.
@@ -427,6 +468,36 @@ namespace Helodrace
 
             AirResupply.Send(map, target, things);
             Messages.Message("HD_Vesenica_DeliveryParachuted".Translate(), new TargetInfo(target, map), MessageTypeDefOf.PositiveEvent);
+        }
+
+        /// <summary>
+        /// Sends a new aircraft of <paramref name="landing"/>'s def to land on its marked spot, or the nearest open spot
+        /// within 20 cells that no earlier aircraft of this delivery took. False when there is nowhere to land.
+        /// </summary>
+        private static bool TryFerryIn(Map map, VesenicaLanding landing, List<CellRect> taken)
+        {
+            IntVec2 size = landing.def.Size;
+            IntVec3 preferred = landing.cell.InBounds(map) ? landing.cell : DropCellFinder.TradeDropSpot(map);
+            bool Open(IntVec3 cell) => SnowGoose.PadFree(map, cell, landing.rotation, size)
+                && !taken.Any(r => r.Overlaps(GenAdj.OccupiedRect(cell, landing.rotation, size)));
+            IntVec3 pad = IntVec3.Invalid;
+            int cells = GenRadial.NumCellsInRadius(20f);
+            for (int i = 0; i < cells && !pad.IsValid; i++)
+            {
+                IntVec3 cell = preferred + GenRadial.RadialPattern[i];
+                if (Open(cell)) pad = cell;
+            }
+
+            if (!pad.IsValid) return false;
+            Thing aircraft = ThingMaker.MakeThing(landing.def, GenStuff.DefaultStuffFor(landing.def));
+            aircraft.SetFaction(Faction.OfPlayer);
+            RimWorld.Planet.PlanetTile from = NearestSettlementTile(map);
+            bool sent = aircraft is Building_Mq1 mq1 ? PredatorUav.TryFerryIn(mq1, map, pad, landing.rotation, from)
+                : aircraft is Building_SnowGoose snowGoose && SnowGooseFlight.TryFerryIn(snowGoose, map, pad, landing.rotation, from);
+            if (!sent) return false;
+            taken.Add(GenAdj.OccupiedRect(pad, landing.rotation, size));
+            Messages.Message("HD_Vesenica_AircraftInbound".Translate(aircraft.LabelCap), new TargetInfo(pad, map), MessageTypeDefOf.PositiveEvent);
+            return true;
         }
 
         /// <summary>Mass the company CQ-10B carries: the parked aircraft's transporter capacity.</summary>
@@ -508,8 +579,15 @@ namespace Helodrace
         private static void DebugShopSample(TelegraphCompany company)
         {
             VesenicaDelivery delivery = new VesenicaDelivery { company = company, mapId = Find.CurrentMap.uniqueID };
-            foreach (VesenicaCatalogItem item in Terms.Shop(company).catalog)
-                if (item.thing != null) delivery.items.Add(new ThingDefCountClass(item.thing, item.lot));
+            VesenicaShopTerms shop = Terms.Shop(company);
+            foreach (VesenicaCatalogItem item in shop.catalog)
+            {
+                if (item.thing == null) continue;
+                if (shop.landingSpots)
+                    delivery.landings.Add(new VesenicaLanding { def = item.thing, cell = DropCellFinder.TradeDropSpot(Find.CurrentMap), rotation = Rot4.North });
+                else
+                    delivery.items.Add(new ThingDefCountClass(item.thing, item.lot));
+            }
             Instance.Deliver(delivery);
         }
 
@@ -531,6 +609,8 @@ namespace Helodrace
         public int arrivalTick;
         public int gridCorePorts;
         public List<ThingDefCountClass> items = new List<ThingDefCountClass>();
+        /// <summary>Aircraft that fly in and land on these spots.</summary>
+        public List<VesenicaLanding> landings = new List<VesenicaLanding>();
 
         public void ExposeData()
         {
@@ -539,11 +619,31 @@ namespace Helodrace
             Scribe_Values.Look(ref arrivalTick, "arrivalTick");
             Scribe_Values.Look(ref gridCorePorts, "gridCorePorts");
             Scribe_Collections.Look(ref items, "items", LookMode.Deep);
+            Scribe_Collections.Look(ref landings, "landings", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 items ??= new List<ThingDefCountClass>();
                 items.RemoveAll(i => i?.thingDef == null);
+                landings ??= new List<VesenicaLanding>();
+                landings.RemoveAll(l => l?.def == null);
             }
+        }
+    }
+
+    /// <summary>Where one ordered aircraft lands: its def, the footprint's cell and its facing.</summary>
+    public sealed class VesenicaLanding : IExposable
+    {
+        public ThingDef def;
+        public IntVec3 cell = IntVec3.Invalid;
+        public Rot4 rotation = Rot4.North;
+
+        public CellRect Rect => GenAdj.OccupiedRect(cell, rotation, def?.Size ?? new IntVec2(1, 1));
+
+        public void ExposeData()
+        {
+            Scribe_Defs.Look(ref def, "def");
+            Scribe_Values.Look(ref cell, "cell", IntVec3.Invalid);
+            Scribe_Values.Look(ref rotation, "rotation", Rot4.North);
         }
     }
 }

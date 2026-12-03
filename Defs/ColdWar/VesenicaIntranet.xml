@@ -87,14 +87,16 @@
       <range>200</range>
       <leadTicks>60000</leadTicks>
     </halberd>
-    <!-- Loomwing: unmanned aircraft, delivered crated for the colony to install. Both crates are heavier than a
-         CQ-10B can lift (227 kg), so Loomwing orders are parachuted in. -->
+    <!-- Loomwing: unmanned aircraft. The player marks a landing spot and facing for each one when ordering; it flies
+         in and parks there with an empty tank (2026-12-04, user). One that finds no open spot within 20 cells of its
+         mark arrives crated by parachute instead. -->
     <loomwing>
       <catalog>
         <li><thing>HD_MQ1Predator</thing><lot>1</lot><price>2600</price></li>
         <li><thing>HD_CQ10BSnowGoose</thing><lot>1</lot><price>1200</price></li>
       </catalog>
       <maxLots>2</maxLots>
+      <landingSpots>true</landingSpots>
       <baseFee>50</baseFee>
       <feePerTile>1</feePerTile>
       <range>200</range>

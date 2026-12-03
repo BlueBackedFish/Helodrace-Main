@@ -195,7 +195,7 @@ namespace Helodrace
             return IntVec3.Invalid;
         }
 
-        private static bool PadFree(Map map, IntVec3 cell, Rot4 rotation, IntVec2 size)
+        public static bool PadFree(Map map, IntVec3 cell, Rot4 rotation, IntVec2 size)
         {
             if (!cell.InBounds(map))
             {
@@ -451,6 +451,9 @@ namespace Helodrace
         private bool unloaded;
         /// <summary>Where a company run comes from and flies back to.</summary>
         private PlanetTile homeTile = PlanetTile.Invalid;
+        /// <summary>A new aircraft flown in by its maker (Loomwing) parks on this footprint and facing when it is free.</summary>
+        private IntVec3 parkCell = IntVec3.Invalid;
+        private Rot4 parkRotation = Rot4.Invalid;
 
         public SnowGooseFlight()
         {
@@ -550,6 +553,33 @@ namespace Helodrace
             return true;
         }
 
+        /// <summary>
+        /// Flies <paramref name="parked"/>, a new aircraft, in over the edge of <paramref name="map"/> from the side facing
+        /// <paramref name="fromTile"/> to land at <paramref name="cell"/> and park there facing <paramref name="rotation"/>
+        /// with an empty tank. False (nothing sent) when the flight def is missing.
+        /// </summary>
+        public static bool TryFerryIn(Building_SnowGoose parked, Map map, IntVec3 cell, Rot4 rotation, PlanetTile fromTile)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(SnowGoose.FlyingDefName);
+            if (parked == null || map == null || flyingDef == null)
+            {
+                return false;
+            }
+
+            SnowGooseFlight flight = (SnowGooseFlight)ThingMaker.MakeThing(flyingDef);
+            flight.aircraft.TryAdd(parked);
+            flight.originMap = map;
+            flight.originPad = cell;
+            flight.destination = null;
+            flight.targetCell = cell;
+            flight.parkCell = cell;
+            flight.parkRotation = rotation;
+            flight.homeTile = fromTile.Valid ? fromTile : map.Tile;
+            GenSpawn.Spawn(flight, map.Center, map);
+            flight.ArriveOver(map, flight.homeTile);
+            return true;
+        }
+
         /// <summary>A company run on the ground: set the goods down beside it and take off again for home.</summary>
         private void UnloadAndDepart()
         {
@@ -598,6 +628,8 @@ namespace Helodrace
             Scribe_Values.Look(ref companyRun, "companyRun");
             Scribe_Values.Look(ref unloaded, "unloaded");
             Scribe_Values.Look(ref homeTile, "homeTile", PlanetTile.Invalid);
+            Scribe_Values.Look(ref parkCell, "parkCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref parkRotation, "parkRotation", Rot4.Invalid);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 aircraft ??= new ThingOwner<Thing>(this, LookMode.Deep, false);
@@ -802,14 +834,16 @@ namespace Helodrace
         {
             Map map = Map;
             Building_SnowGoose parked = Parked;
-            Rot4 rotation = SnowGoose.RotationOf(heading);
+            Rot4 rotation = parkRotation.IsValid ? parkRotation : SnowGoose.RotationOf(heading);
             IntVec3 cell = Position;
             DeSpawn();
             if (parked != null)
             {
                 Vector3 offset = GenThing.TrueCenter(IntVec3.Zero, rotation, parked.def.Size, 0f).ToNative();
                 IntVec3 under = new IntVec3((int)MathF.Round(position.X - offset.X), 0, (int)MathF.Round(position.Y - offset.Z));
-                IntVec3 pad = SnowGoose.FindPad(map, under, rotation, parked.def.Size);
+                IntVec3 pad = parkCell.IsValid && SnowGoose.PadFree(map, parkCell, rotation, parked.def.Size)
+                    ? parkCell
+                    : SnowGoose.FindPad(map, under, rotation, parked.def.Size);
                 if (pad.IsValid)
                 {
                     cell = pad;

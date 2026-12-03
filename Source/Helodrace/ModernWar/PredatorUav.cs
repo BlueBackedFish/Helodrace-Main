@@ -362,6 +362,8 @@ namespace Helodrace
         private MapParent departDestination;
         private bool departHomeward;
         private float departHeading;
+        /// <summary>A new aircraft flown in by its maker (Loomwing): it only lands, and takes no commands on the way.</summary>
+        private bool ferrying;
 
         protected override DroneFlightProfile Profile => PredatorProfile;
         protected override float OrbitRadius => 40f;
@@ -402,6 +404,35 @@ namespace Helodrace
             flownTicks = 0;
             liftOffTick = -1;
             mode = UavMode.TakeOff;
+        }
+
+        /// <summary>
+        /// Flies a new aircraft in over the edge of <paramref name="map"/> from the side facing <paramref name="fromTile"/>
+        /// to land on <paramref name="cell"/> facing <paramref name="rotation"/>, where it parks as <paramref name="parked"/>
+        /// with an empty tank and empty rails. False (nothing sent) when the flight def is missing.
+        /// </summary>
+        public static bool TryFerryIn(Building_Mq1 parked, Map map, IntVec3 cell, Rot4 rotation, PlanetTile fromTile)
+        {
+            ThingDef flyingDef = DefDatabase<ThingDef>.GetNamedSilentFail(FlyingDefName);
+            if (parked == null || map == null || flyingDef == null)
+            {
+                return false;
+            }
+
+            PredatorUav uav = (PredatorUav)ThingMaker.MakeThing(flyingDef);
+            Vector3 center = GenThing.TrueCenter(cell, rotation, parked.def.Size, 0f).ToNative();
+            uav.grounded = parked;
+            uav.padCell = cell;
+            uav.padRotation = rotation;
+            uav.padCenter = new Vector2(center.X, center.Z);
+            uav.rails = new List<ThingDef>();
+            uav.homeMap = map;
+            uav.ferrying = true;
+            uav.flownTicks = 0;
+            GenSpawn.Spawn(uav, map.Center, map);
+            uav.enduranceTicks = Building_Mq1.FullFuelFlightTicks;
+            uav.ArriveOver(map, fromTile.Valid ? fromTile : map.Tile, true);
+            return true;
         }
 
         public void DesignateStrike(LocalTargetInfo target)
@@ -463,6 +494,7 @@ namespace Helodrace
             Scribe_References.Look(ref departDestination, "departDestination");
             Scribe_Values.Look(ref departHomeward, "departHomeward");
             Scribe_Values.Look(ref departHeading, "departHeading");
+            Scribe_Values.Look(ref ferrying, "ferrying");
         }
 
         protected override void TickMode()
@@ -702,8 +734,17 @@ namespace Helodrace
             }
 
             building.SetRails(missiles);
-            building.Notify_Flown(flown);
+            if (!ferrying)
+            {
+                building.Notify_Flown(flown);
+            }
+
             GenSpawn.Spawn(building, padCell, map, padRotation, WipeMode.VanishOrMoveAside);
+            if (ferrying)
+            {
+                Messages.Message("HD_Vesenica_AircraftLanded".Translate(building.LabelCap), building, MessageTypeDefOf.PositiveEvent, false);
+            }
+
             if (wasSelected)
             {
                 Find.Selector.Select(building, playSound: false, forceDesignatorDeselect: false);
@@ -804,8 +845,8 @@ namespace Helodrace
 
         public override IEnumerable<Gizmo> CommandGizmos()
         {
-            // Flown over a satellite link from the computer at home, wherever it is.
-            if (OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned || !Building_Mq1.ControlAvailable(homeMap ?? Map, OwnerFaction))
+            // Flown over a satellite link from the computer at home, wherever it is. A ferry flight only lands.
+            if (ferrying || OwnerFaction != Faction.OfPlayer || Destroyed || !Spawned || !Building_Mq1.ControlAvailable(homeMap ?? Map, OwnerFaction))
             {
                 yield break;
             }

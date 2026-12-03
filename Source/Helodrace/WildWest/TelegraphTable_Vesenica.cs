@@ -223,17 +223,50 @@ namespace Helodrace
             Rect orderRect = new Rect(rect.x, y, rect.width, VesenicaButtonHeight);
             string failure = companies.OrderFailure(company, comp, lots, chosen);
             Map destination = chosen;
+            string confirmKey = shop.landingSpots ? "HD_Shop_OrderConfirmLanding" : "HD_Shop_OrderConfirm";
             DrawCompanyButton(orderRect, "HD_Shop_PlaceOrder".Translate(goods + fee), failure == null,
-                () => Find.WindowStack.Add(new Dialog_MessageBox("HD_Shop_OrderConfirm".Translate(goods + fee, destination.Parent.LabelCap,
+                () => Find.WindowStack.Add(new Dialog_MessageBox(confirmKey.Translate(goods + fee, destination.Parent.LabelCap,
                         shop.leadTicks.ToStringTicksToPeriod(), TelegraphCompanies.Name(company)), "Confirm".Translate(), () =>
                     {
                         Dictionary<ThingDef, int> order = new Dictionary<ThingDef, int>(lots);
+                        if (shop.landingSpots)
+                        {
+                            BeginLandingSpots(company, comp, order, lots, destination);
+                            return;
+                        }
+
                         if (companies.TryOrder(company, operatorPawn, comp, order, destination, out string reason))
                             lots.Clear();
                         else if (reason != null)
                             Messages.Message(reason, MessageTypeDefOf.RejectInput);
                     }, "CancelButton".Translate(), null)));
             if (failure != null) TooltipHandler.TipRegion(orderRect.ToGame(), failure);
+        }
+
+        // Aircraft orders: closes the terminal, shows the destination map and has the player mark where each aircraft
+        // lands; the order is paid and placed when the last spot is marked.
+        private void BeginLandingSpots(TelegraphCompany company, CompTelegraphTable comp, Dictionary<ThingDef, int> order,
+            Dictionary<ThingDef, int> lots, Map destination)
+        {
+            List<ThingDef> aircraft = GameComponent_VesenicaCompanies.OrderedAircraft(company, order);
+            if (aircraft.Count == 0 || destination == null) return;
+            Pawn negotiator = operatorPawn;
+            Close();
+            if (Find.CurrentMap != destination)
+            {
+                CameraJumper.TryHideWorld();
+                Current.Game.CurrentMap = destination;
+            }
+
+            Find.DesignatorManager.Select(new Designator_AircraftLanding(aircraft, landings =>
+            {
+                GameComponent_VesenicaCompanies companies = GameComponent_VesenicaCompanies.Instance;
+                string reason = null;
+                if (companies != null && companies.TryOrder(company, negotiator, comp, order, destination, out reason, landings))
+                    lots.Clear();
+                else if (reason != null)
+                    Messages.Message(reason, MessageTypeDefOf.RejectInput);
+            }));
         }
 
         private static void VesenicaLine(Rect rect, ref float y, string text)

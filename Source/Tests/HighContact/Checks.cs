@@ -56,6 +56,7 @@ public sealed class Checks : GameComponent
         Routes(home);
         ResearchAndBuilds();
         Delivery(home);
+        AircraftFerry(home);
         ColdWarLine();
         Sites(high, home);
         Settlement(high, home);
@@ -405,6 +406,50 @@ public sealed class Checks : GameComponent
 
         Check(computer.comps.OfType<CompProperties_TelegraphTable>().Any(c => c.intranet), "The computer carries the Vesenica intranet");
         Check(DefDatabase<ThingDef>.GetNamedSilentFail("HD_IntranetTerminal") == null, "The separate intranet terminal is gone");
+    }
+
+    // ---- Loomwing aircraft fly in and land on their marked spots -------------------------------------------------
+
+    void AircraftFerry(Map home)
+    {
+        var terms = VesenicaCompanyTermsDef.Terms;
+        Check(terms.loomwing.landingSpots && !terms.halberd.landingSpots, "Loomwing orders take landing spots; Halberd orders do not");
+        var lots = new Dictionary<ThingDef, int> { { ThingDef.Named("HD_MQ1Predator"), 1 }, { ThingDef.Named("HD_CQ10BSnowGoose"), 2 } };
+        Check(GameComponent_VesenicaCompanies.OrderedAircraft(TelegraphCompany.Loomwing, lots).Count == 3, "Each ordered aircraft needs its own landing spot");
+        int mq1Before = home.listerThings.AllThings.Count(t => t is Building_Mq1);
+        int gooseBefore = home.listerThings.AllThings.Count(t => t is Building_SnowGoose);
+        IntVec3 Spot(ThingDef def, Rot4 rot, IntVec3 near)
+        {
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(near, 40f, true))
+                if (SnowGoose.PadFree(home, c, rot, def.Size) && !GenAdj.OccupiedRect(c, rot, def.Size).Any(x => home.fogGrid.IsFogged(x))) return c;
+            return IntVec3.Invalid;
+        }
+        ThingDef mqDef = ThingDef.Named("HD_MQ1Predator"), gooseDef = ThingDef.Named("HD_CQ10BSnowGoose");
+        IntVec3 mqSpot = Spot(mqDef, Rot4.North, home.Center);
+        IntVec3 gooseSpot = Spot(gooseDef, Rot4.East, home.Center + new IntVec3(0, 0, -20));
+        if (!Check(mqSpot.IsValid && gooseSpot.IsValid, "Open landing spots exist on the test map")) return;
+        var delivery = new VesenicaDelivery { company = TelegraphCompany.Loomwing, mapId = home.uniqueID };
+        delivery.landings.Add(new VesenicaLanding { def = mqDef, cell = mqSpot, rotation = Rot4.North });
+        delivery.landings.Add(new VesenicaLanding { def = gooseDef, cell = gooseSpot, rotation = Rot4.East });
+        GameComponent_VesenicaCompanies.Instance.Deliver(delivery);
+        Check(home.listerThings.AllThings.OfType<PredatorUav>().Any() && home.listerThings.AllThings.OfType<SnowGooseFlight>().Any(),
+            "Both aircraft fly in");
+        int start = Find.TickManager.TicksGame;
+        for (int i = 0; i < 20000; i++)
+        {
+            Find.TickManager.DoSingleTick();
+            if (home.listerThings.AllThings.Count(t => t is Building_Mq1) > mq1Before
+                && home.listerThings.AllThings.Count(t => t is Building_SnowGoose) > gooseBefore) break;
+        }
+        Write("  ferry flights parked after " + (Find.TickManager.TicksGame - start) + " ticks");
+        Building_Mq1 mq1 = home.listerThings.AllThings.OfType<Building_Mq1>().FirstOrDefault(b => b.Position == mqSpot);
+        Building_SnowGoose goose = home.listerThings.AllThings.OfType<Building_SnowGoose>().FirstOrDefault(b => b.Position == gooseSpot);
+        Check(mq1 != null && mq1.Faction == Faction.OfPlayer && mq1.Rotation == Rot4.North, "The MQ-1C parks on its marked spot as a colony aircraft");
+        Check(goose != null && goose.Faction == Faction.OfPlayer && goose.Rotation == Rot4.East, "The CQ-10B parks on its marked spot and facing as a colony aircraft (spot " + gooseSpot + "; parked "
+            + string.Join(", ", home.listerThings.AllThings.OfType<Building_SnowGoose>().Select(b => b.Position + " " + b.Rotation + " " + b.Faction?.Name)) + ")");
+        Check(mq1 == null || mq1.Fuel.Fuel == 0f, "A ferried aircraft arrives with an empty tank");
+        mq1?.Destroy();
+        goose?.Destroy();
     }
 
     // ---- SnowGoose company delivery ------------------------------------------------------------------------------
