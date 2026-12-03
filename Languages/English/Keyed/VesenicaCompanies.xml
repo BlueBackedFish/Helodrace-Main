@@ -35,25 +35,26 @@
   <HD_GridCore_Port_CapReached>Weekly cap of {0} kWh reached</HD_GridCore_Port_CapReached>
   <HD_GridCore_Port_Supplying>GridCore supply: {0}, {1} kWh this week</HD_GridCore_Port_Supplying>
 
-  <!-- Forward Dynamics -->
+  <!-- Forward Dynamics and the shared catalog shop (Halberd Aerospace, Loomwing) -->
   <HD_Company_ForwardDynamicsDesc>Forward Dynamics ships non-combat supplies (preserved rations, cold-weather clothing, armor plates, cloth and medicine) to colony sites within {2} tiles of a Vesenica city. Goods are paid on order. Delivery costs {0} Sthaler plus {1} Sthaler per tile from the nearest Vesenica city, and a company CQ-10B SnowGoose lands the cargo about {3} after the order. One order at a time.</HD_Company_ForwardDynamicsDesc>
-  <HD_FD_Pending>Order in transit to {1}. The SnowGoose lands in about {0}.</HD_FD_Pending>
-  <HD_FD_ItemRow>{0} ×{1}</HD_FD_ItemRow>
-  <HD_FD_LotPrice>{0} Sthaler per lot</HD_FD_LotPrice>
-  <HD_FD_Destination>Deliver to: {0} ({1} tiles)</HD_FD_Destination>
-  <HD_FD_DestinationOption>{0} — {1} tiles, delivery {2} Sthaler</HD_FD_DestinationOption>
-  <HD_FD_NoDestination>No colony map within delivery range</HD_FD_NoDestination>
-  <HD_FD_Total>Goods {0} + delivery {1} = {2} Sthaler</HD_FD_Total>
-  <HD_FD_PlaceOrder>Place order ({0} Sthaler)</HD_FD_PlaceOrder>
-  <HD_FD_OrderConfirm>Pay {0} Sthaler for this Forward Dynamics order? A company SnowGoose will land the cargo at {1} in about {2}.</HD_FD_OrderConfirm>
-  <HD_FD_OrderPending>An order is already in transit.</HD_FD_OrderPending>
-  <HD_FD_EmptyOrder>Add at least one lot to the order.</HD_FD_EmptyOrder>
-  <HD_FD_OutOfRange>The destination is more than {0} tiles from any Vesenica city.</HD_FD_OutOfRange>
-  <HD_FD_Ordered>Forward Dynamics accepted the order ({0} Sthaler). The SnowGoose lands at {1} in about {2}.</HD_FD_Ordered>
+  <HD_Shop_Pending>Order in transit to {1}. Arrives in about {0}.</HD_Shop_Pending>
+  <HD_Shop_ItemRow>{0} ×{1}</HD_Shop_ItemRow>
+  <HD_Shop_LotPrice>{0} Sthaler per lot</HD_Shop_LotPrice>
+  <HD_Shop_Destination>Deliver to: {0} ({1} tiles)</HD_Shop_Destination>
+  <HD_Shop_DestinationOption>{0} — {1} tiles, delivery {2} Sthaler</HD_Shop_DestinationOption>
+  <HD_Shop_NoDestination>No colony map within delivery range</HD_Shop_NoDestination>
+  <HD_Shop_Total>Goods {0} + delivery {1} = {2} Sthaler</HD_Shop_Total>
+  <HD_Shop_PlaceOrder>Place order ({0} Sthaler)</HD_Shop_PlaceOrder>
+  <HD_Shop_OrderConfirm>Pay {0} Sthaler for this {3} order? The cargo arrives at {1} in about {2}.</HD_Shop_OrderConfirm>
+  <HD_Shop_OrderPending>An order is already in transit.</HD_Shop_OrderPending>
+  <HD_Shop_EmptyOrder>Add at least one lot to the order.</HD_Shop_EmptyOrder>
+  <HD_Shop_OutOfRange>The destination is more than {0} tiles from any Vesenica city.</HD_Shop_OutOfRange>
+  <HD_Shop_Ordered>{0} accepted the order ({1} Sthaler). The cargo arrives at {2} in about {3}.</HD_Shop_Ordered>
 
   <!-- Shared deliveries -->
   <HD_Vesenica_DeliveryLost>A Vesenica delivery was cancelled: no colony map can receive it.</HD_Vesenica_DeliveryLost>
   <HD_Vesenica_DeliveryArriving>A Vesenica CQ-10B SnowGoose is inbound with your delivery.</HD_Vesenica_DeliveryArriving>
   <HD_Vesenica_DeliveryLanded>The Vesenica SnowGoose has set your delivery down and is taking off again.</HD_Vesenica_DeliveryLanded>
+  <HD_Vesenica_DeliveryHeavyDrop>The cargo is too heavy for a SnowGoose, so a Vesenica cargo plane is dropping your delivery by parachute.</HD_Vesenica_DeliveryHeavyDrop>
   <HD_Vesenica_DeliveryParachuted>There is nowhere open for the Vesenica SnowGoose to land, so your delivery is being dropped by parachute.</HD_Vesenica_DeliveryParachuted>
 </LanguageData>

@@ -412,7 +412,7 @@ public sealed class Checks : GameComponent
     void Delivery(Map home)
     {
         var companies = GameComponent_VesenicaCompanies.Instance;
-        Check(VesenicaCompanyTermsDef.Terms.forwardDynamicsBaseFee == 20, "Forward Dynamics base delivery fee is 20 STL (" + VesenicaCompanyTermsDef.Terms.forwardDynamicsBaseFee + ")");
+        Check(VesenicaCompanyTermsDef.Terms.forwardDynamics.baseFee == 20, "Forward Dynamics base delivery fee is 20 STL (" + VesenicaCompanyTermsDef.Terms.forwardDynamics.baseFee + ")");
         int clothBefore = home.listerThings.ThingsOfDef(ThingDefOf.Cloth).Sum(t => t.stackCount);
         int parkedBefore = home.listerThings.AllThings.Count(t => t is Building_SnowGoose);
         var delivery = new VesenicaDelivery { mapId = home.uniqueID };
@@ -433,6 +433,13 @@ public sealed class Checks : GameComponent
         Check(clothAfter - clothBefore == 50, "The 50 cloth are on the map (" + (clothAfter - clothBefore) + ")");
         Check(flight.Destroyed, "It takes off again and leaves the map");
         Check(home.listerThings.AllThings.Count(t => t is Building_SnowGoose) == parkedBefore, "No parked SnowGoose is left behind");
+
+        VesenicaCompanyTermsDef terms = VesenicaCompanyTermsDef.Terms;
+        Check(terms.halberd.catalog.Count == 6 && terms.halberd.catalog.All(i => i.thing != null && i.price > 0), "Halberd Aerospace sells six priced missiles and launchers");
+        Check(terms.loomwing.catalog.Count == 2 && terms.loomwing.catalog.All(i => i.thing != null && i.thing.Minifiable), "Loomwing sells two aircraft that ship crated");
+        Check(!DefDatabase<RecipeDef>.AllDefs.Any(r => r.products.Any(p => terms.halberd.catalog.Any(i => i.thing == p.thingDef))), "No recipe makes a Halberd catalog item");
+        Check(GameComponent_VesenicaCompanies.GoodsCost(TelegraphCompany.HalberdAerospace, new Dictionary<ThingDef, int> { { terms.halberd.catalog[0].thing, 2 } })
+            == terms.halberd.catalog[0].price * 2, "A fixed catalog price is charged per lot");
     }
 
     // ---- Cold War line ------------------------------------------------------------------------------------------

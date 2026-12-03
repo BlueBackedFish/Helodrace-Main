@@ -15,8 +15,8 @@ namespace Helodrace
         VanguardExpeditionary,
         GridCoreEnergy,
         ForwardDynamics,
-        SpearpointGuided,
-        LongwatchAerial
+        HalberdAerospace,
+        Loomwing
     }
 
     public static class TelegraphCompanies
@@ -29,7 +29,7 @@ namespace Helodrace
         // Vesenica companies, listed on the intranet and the radio once intranet access is open.
         public static readonly IReadOnlyList<TelegraphCompany> VesenicaCompanies = Array.AsReadOnly(new[]
             { TelegraphCompany.VanguardExpeditionary, TelegraphCompany.GridCoreEnergy, TelegraphCompany.ForwardDynamics,
-              TelegraphCompany.SpearpointGuided, TelegraphCompany.LongwatchAerial });
+              TelegraphCompany.HalberdAerospace, TelegraphCompany.Loomwing });
         public static readonly IReadOnlyList<TelegraphCompany> CaravanCompanies = Array.AsReadOnly(new[]
             { TelegraphCompany.NationalIndustrialCredit, TelegraphCompany.CentralHardwareSupply, TelegraphCompany.WhitmoreArms, TelegraphCompany.ContinentalPetroleum });
         public const string FinancialTrader = "HD_WW_Caravan_HelodFinancial";
@@ -48,7 +48,7 @@ namespace Helodrace
 
         public static bool IsVesenica(TelegraphCompany company)
             => company == TelegraphCompany.VanguardExpeditionary || company == TelegraphCompany.GridCoreEnergy || company == TelegraphCompany.ForwardDynamics
-            || company == TelegraphCompany.SpearpointGuided || company == TelegraphCompany.LongwatchAerial;
+            || company == TelegraphCompany.HalberdAerospace || company == TelegraphCompany.Loomwing;
 
         public const string VesenicaFactionDefName = "HD_HelodCivilHighFaction";
 
@@ -85,8 +85,8 @@ namespace Helodrace
                 case TelegraphCompany.VanguardExpeditionary: return "HD_Company_VanguardDesc";
                 case TelegraphCompany.GridCoreEnergy: return "HD_Company_GridCoreDesc";
                 case TelegraphCompany.ForwardDynamics: return "HD_Company_ForwardDynamicsDesc";
-                case TelegraphCompany.SpearpointGuided: return "HD_Company_SpearpointDesc";
-                case TelegraphCompany.LongwatchAerial: return "HD_Company_LongwatchDesc";
+                case TelegraphCompany.HalberdAerospace: return "HD_Company_HalberdDesc";
+                case TelegraphCompany.Loomwing: return "HD_Company_LoomwingDesc";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
@@ -104,8 +104,8 @@ namespace Helodrace
                 case TelegraphCompany.VanguardExpeditionary: return "HD_Company_Service_Vanguard";
                 case TelegraphCompany.GridCoreEnergy: return "HD_Company_Service_GridCore";
                 case TelegraphCompany.ForwardDynamics: return "HD_Company_Service_ForwardDynamics";
-                case TelegraphCompany.SpearpointGuided: return "HD_Company_Service_Spearpoint";
-                case TelegraphCompany.LongwatchAerial: return "HD_Company_Service_Longwatch";
+                case TelegraphCompany.HalberdAerospace: return "HD_Company_Service_Halberd";
+                case TelegraphCompany.Loomwing: return "HD_Company_Service_Loomwing";
                 default: return "HD_Company_Service_Unavailable";
             }
         }

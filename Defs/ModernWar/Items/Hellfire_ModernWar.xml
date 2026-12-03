@@ -30,33 +30,6 @@
     </thingCategories>
   </ThingDef>
 
-  <RecipeDef>
-    <defName>HD_MakeAGM114KMissile</defName>
-    <label>make AGM-114K Hellfire missile</label>
-    <description>Assemble an AGM-114K Hellfire missile for an MQ-1 drone.</description>
-    <jobString>Assembling an AGM-114K missile.</jobString>
-    <workAmount>12000</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Smith</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <researchPrerequisite>HelodLaserTargetDesignators</researchPrerequisite>
-    <ingredients>
-      <li><filter><thingDefs><li>HD_CarbonSteel</li></thingDefs></filter><count>14</count></li>
-      <li><filter><thingDefs><li>HD_AluminiumAlloy</li></thingDefs></filter><count>16</count></li>
-      <li><filter><thingDefs><li>HD_ElectronicComponent</li></thingDefs></filter><count>8</count></li>
-      <li><filter><thingDefs><li>HD_BasicElectricalComponents</li></thingDefs></filter><count>4</count></li>
-      <li><filter><thingDefs><li>HD_TNT</li></thingDefs></filter><count>16</count></li>
-      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>12</count></li>
-    </ingredients>
-    <fixedIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></fixedIngredientFilter>
-    <defaultIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></defaultIngredientFilter>
-    <products><HD_AGM114K_Missile>1</HD_AGM114K_Missile></products>
-    <recipeUsers><li>HD_GunSmithTable</li></recipeUsers>
-    <skillRequirements><Crafting>8</Crafting></skillRequirements>
-  </RecipeDef>
-
   <ThingDef ParentName="BaseBullet">
     <defName>HD_AGM114K_Proj</defName>
     <label>AGM-114K missile</label>
@@ -131,33 +104,6 @@
       <li>Manufactured</li>
     </thingCategories>
   </ThingDef>
-
-  <RecipeDef>
-    <defName>HD_MakeAGM114LMissile</defName>
-    <label>make AGM-114L Hellfire missile</label>
-    <description>Assemble an AGM-114L Hellfire missile for an MQ-1 drone.</description>
-    <jobString>Assembling an AGM-114L missile.</jobString>
-    <workAmount>15000</workAmount>
-    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-    <workSkill>Crafting</workSkill>
-    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
-    <effectWorking>Smith</effectWorking>
-    <soundWorking>Recipe_Machining</soundWorking>
-    <researchPrerequisite>HelodLaserTargetDesignators</researchPrerequisite>
-    <ingredients>
-      <li><filter><thingDefs><li>HD_CarbonSteel</li></thingDefs></filter><count>14</count></li>
-      <li><filter><thingDefs><li>HD_AluminiumAlloy</li></thingDefs></filter><count>16</count></li>
-      <li><filter><thingDefs><li>HD_ElectronicComponent</li></thingDefs></filter><count>14</count></li>
-      <li><filter><thingDefs><li>HD_BasicElectricalComponents</li></thingDefs></filter><count>6</count></li>
-      <li><filter><thingDefs><li>HD_TNT</li></thingDefs></filter><count>16</count></li>
-      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>12</count></li>
-    </ingredients>
-    <fixedIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></fixedIngredientFilter>
-    <defaultIngredientFilter><thingDefs><li>HD_CarbonSteel</li><li>HD_AluminiumAlloy</li><li>HD_ElectronicComponent</li><li>HD_BasicElectricalComponents</li><li>HD_TNT</li><li>Chemfuel</li></thingDefs></defaultIngredientFilter>
-    <products><HD_AGM114L_Missile>1</HD_AGM114L_Missile></products>
-    <recipeUsers><li>HD_GunSmithTable</li></recipeUsers>
-    <skillRequirements><Crafting>10</Crafting></skillRequirements>
-  </RecipeDef>
 
   <ThingDef ParentName="BaseBullet">
     <defName>HD_AGM114L_Proj</defName>

@@ -23,24 +23,22 @@ namespace Helodrace
         public float gridCoreCapKWh = 500f;
         public int gridCoreDeliveryTicks = 30000;
 
-        // Forward Dynamics
-        public List<ForwardDynamicsItem> forwardDynamicsCatalog = new List<ForwardDynamicsItem>();
-        public float forwardDynamicsMarkup = 1.3f;
-        public int forwardDynamicsMaxLots = 10;
-        public int forwardDynamicsBaseFee = 20;
-        public float forwardDynamicsFeePerTile = 0.5f;
-        public float forwardDynamicsRange = 200f;
-        public int forwardDynamicsLeadTicks = 60000;
+        // Catalog shops: goods paid on order and flown to a colony map by a company aircraft.
+        public VesenicaShopTerms forwardDynamics = new VesenicaShopTerms();
+        public VesenicaShopTerms halberd = new VesenicaShopTerms();
+        public VesenicaShopTerms loomwing = new VesenicaShopTerms();
 
-        /// <summary>Price of one lot in Sthaler: market value (default stuff) x lot x markup, rounded up.</summary>
-        public int LotPrice(ForwardDynamicsItem item)
+        /// <summary>The catalog terms of a shop company, or null for a company that sells no catalog.</summary>
+        public VesenicaShopTerms Shop(TelegraphCompany company)
         {
-            if (item?.thing == null) return 0;
-            float value = item.thing.GetStatValueAbstract(StatDefOf.MarketValue, GenStuff.DefaultStuffFor(item.thing));
-            return System.Math.Max(1, (int)System.Math.Ceiling(value * item.lot * forwardDynamicsMarkup / HelodForwardBaseServiceUtility.SthalerSilverValue));
+            switch (company)
+            {
+                case TelegraphCompany.ForwardDynamics: return forwardDynamics;
+                case TelegraphCompany.HalberdAerospace: return halberd;
+                case TelegraphCompany.Loomwing: return loomwing;
+                default: return null;
+            }
         }
-
-        public int DeliveryFee(float distance) => forwardDynamicsBaseFee + (int)System.Math.Ceiling(System.Math.Max(0f, distance) * forwardDynamicsFeePerTile);
 
         private static VesenicaCompanyTermsDef cached;
         public static VesenicaCompanyTermsDef Terms => cached ??= DefDatabase<VesenicaCompanyTermsDef>.GetNamed(DefName);
@@ -48,10 +46,36 @@ namespace Helodrace
         public float GridCorePortWatts => -(gridCorePort?.GetCompProperties<CompProperties_Power>()?.PowerConsumption ?? 0f);
     }
 
-    public sealed class ForwardDynamicsItem
+    /// <summary>Catalog and delivery terms of one Vesenica shop company. Prices are Sthaler (HD_Money).</summary>
+    public sealed class VesenicaShopTerms
+    {
+        public List<VesenicaCatalogItem> catalog = new List<VesenicaCatalogItem>();
+        public float markup = 1.3f;
+        public int maxLots = 10;
+        public int baseFee = 20;
+        public float feePerTile = 0.5f;
+        public float range = 200f;
+        public int leadTicks = 60000;
+
+        /// <summary>Price of one lot in Sthaler: the item's fixed price, or market value (default stuff) x lot x markup,
+        /// rounded up.</summary>
+        public int LotPrice(VesenicaCatalogItem item)
+        {
+            if (item?.thing == null) return 0;
+            if (item.price > 0) return item.price;
+            float value = item.thing.GetStatValueAbstract(StatDefOf.MarketValue, GenStuff.DefaultStuffFor(item.thing));
+            return System.Math.Max(1, (int)System.Math.Ceiling(value * item.lot * markup / HelodForwardBaseServiceUtility.SthalerSilverValue));
+        }
+
+        public int DeliveryFee(float distance) => baseFee + (int)System.Math.Ceiling(System.Math.Max(0f, distance) * feePerTile);
+    }
+
+    public sealed class VesenicaCatalogItem
     {
         public ThingDef thing;
         public int lot = 1;
+        /// <summary>Fixed Sthaler price of one lot; 0 prices it from market value and the shop's markup.</summary>
+        public int price;
     }
 
     public enum GridCorePlan
@@ -194,6 +218,7 @@ namespace Helodrace
         {
             deliveries.Add(new VesenicaDelivery
             {
+                company = TelegraphCompany.GridCoreEnergy,
                 mapId = map?.uniqueID ?? -1,
                 arrivalTick = Find.TickManager.TicksGame + Terms.gridCoreDeliveryTicks,
                 gridCorePorts = 1
@@ -238,12 +263,13 @@ namespace Helodrace
 
         public static string PlanLabel(GridCorePlan plan) => ("HD_GridCore_Plan_" + plan).Translate();
 
-        // ---- Forward Dynamics --------------------------------------------------------------------------------
+        // ---- Catalog shops (Forward Dynamics, Halberd Aerospace, Loomwing) -------------------------------------
 
-        public VesenicaDelivery PendingForwardDynamicsOrder => deliveries.FirstOrDefault(d => !d.items.NullOrEmpty());
+        public VesenicaDelivery PendingOrder(TelegraphCompany company)
+            => deliveries.FirstOrDefault(d => d.company == company && !d.items.NullOrEmpty());
 
         /// <summary>Distance from the map to the nearest Vesenica settlement, or null when there is none.</summary>
-        public static float? ForwardDynamicsDistance(Map map)
+        public static float? SettlementDistance(Map map)
         {
             Faction high = GameComponent_HighContact.HighFaction;
             if (map == null || high == null || Find.WorldObjects?.Settlements == null) return null;
@@ -257,55 +283,74 @@ namespace Helodrace
             return best;
         }
 
-        /// <summary>Colony maps Forward Dynamics can deliver to: player homes and maps with free colonists,
-        /// within range of a Vesenica settlement.</summary>
-        public static IEnumerable<Map> ForwardDynamicsDestinations()
-            => Find.Maps.Where(m => (m.IsPlayerHome || m.mapPawns.FreeColonistsSpawnedCount > 0)
-                && ForwardDynamicsDistance(m) is float d && d <= Terms.forwardDynamicsRange);
-
-        public string ForwardDynamicsOrderFailure(CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots, Map destination)
+        /// <summary>Colony maps the shop can deliver to: player homes and maps with free colonists,
+        /// within its range of a Vesenica settlement.</summary>
+        public static IEnumerable<Map> ShopDestinations(TelegraphCompany company)
         {
+            VesenicaShopTerms shop = Terms.Shop(company);
+            if (shop == null) return Enumerable.Empty<Map>();
+            return Find.Maps.Where(m => (m.IsPlayerHome || m.mapPawns.FreeColonistsSpawnedCount > 0)
+                && SettlementDistance(m) is float d && d <= shop.range);
+        }
+
+        public string OrderFailure(TelegraphCompany company, CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots, Map destination)
+        {
+            VesenicaShopTerms shop = Terms.Shop(company);
+            if (shop == null) return "HD_Company_Service_Unavailable".Translate();
             string failure = terminal?.TransmissionFailure(terminal.HighProvider);
             if (failure != null) return failure;
-            if (PendingForwardDynamicsOrder != null) return "HD_FD_OrderPending".Translate();
-            if (lots == null || lots.Values.Sum() <= 0) return "HD_FD_EmptyOrder".Translate();
-            if (destination == null) return "HD_FD_NoDestination".Translate();
-            float? distance = ForwardDynamicsDistance(destination);
-            if (distance == null || distance > Terms.forwardDynamicsRange)
-                return "HD_FD_OutOfRange".Translate(Terms.forwardDynamicsRange.ToString("0"));
+            if (PendingOrder(company) != null) return "HD_Shop_OrderPending".Translate();
+            if (lots == null || lots.Values.Sum() <= 0) return "HD_Shop_EmptyOrder".Translate();
+            if (destination == null) return "HD_Shop_NoDestination".Translate();
+            float? distance = SettlementDistance(destination);
+            if (distance == null || distance > shop.range)
+                return "HD_Shop_OutOfRange".Translate(shop.range.ToString("0"));
             return null;
         }
 
-        public static int ForwardDynamicsGoodsCost(IReadOnlyDictionary<ThingDef, int> lots)
-            => Terms.forwardDynamicsCatalog.Where(i => i.thing != null && lots.ContainsKey(i.thing))
-                .Sum(i => Terms.LotPrice(i) * lots[i.thing]);
+        public static int GoodsCost(TelegraphCompany company, IReadOnlyDictionary<ThingDef, int> lots)
+        {
+            VesenicaShopTerms shop = Terms.Shop(company);
+            if (shop == null || lots == null) return 0;
+            return shop.catalog.Where(i => i.thing != null && lots.ContainsKey(i.thing)).Sum(i => shop.LotPrice(i) * lots[i.thing]);
+        }
 
-        public bool TryOrderForwardDynamics(Pawn negotiator, CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots,
+        public bool TryOrder(TelegraphCompany company, Pawn negotiator, CompTelegraphTable terminal, IReadOnlyDictionary<ThingDef, int> lots,
             Map destination, out string reason)
         {
-            reason = ForwardDynamicsOrderFailure(terminal, lots, destination);
+            reason = OrderFailure(company, terminal, lots, destination);
             if (reason != null) return false;
-            int total = ForwardDynamicsGoodsCost(lots) + Terms.DeliveryFee(ForwardDynamicsDistance(destination) ?? 0f);
+            VesenicaShopTerms shop = Terms.Shop(company);
+            int total = GoodsCost(company, lots) + shop.DeliveryFee(SettlementDistance(destination) ?? 0f);
             if (!terminal.Network.TryPay(negotiator, total, out reason)) return false;
             RecordPayment(total);
             terminal.TryTransmit();
             VesenicaDelivery delivery = new VesenicaDelivery
             {
+                company = company,
                 mapId = destination.uniqueID,
-                arrivalTick = Find.TickManager.TicksGame + Terms.forwardDynamicsLeadTicks
+                arrivalTick = Find.TickManager.TicksGame + shop.leadTicks
             };
-            foreach (ForwardDynamicsItem item in Terms.forwardDynamicsCatalog)
+            foreach (VesenicaCatalogItem item in shop.catalog)
                 if (item.thing != null && lots.TryGetValue(item.thing, out int count) && count > 0)
                     delivery.items.Add(new ThingDefCountClass(item.thing, item.lot * count));
             deliveries.Add(delivery);
-            Messages.Message("HD_FD_Ordered".Translate(total, destination.Parent.LabelCap, Terms.forwardDynamicsLeadTicks.ToStringTicksToPeriod()),
-                terminal.parent, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("HD_Shop_Ordered".Translate(TelegraphCompanies.Name(company), total, destination.Parent.LabelCap,
+                shop.leadTicks.ToStringTicksToPeriod()), terminal.parent, MessageTypeDefOf.PositiveEvent);
             return true;
         }
 
         private static IEnumerable<Thing> MakeGoods(ThingDefCountClass entry)
         {
             int count = entry.count;
+            // Aircraft and other buildings arrive crated, one per crate, for the colony to install.
+            if (entry.thingDef.Minifiable)
+            {
+                for (int i = 0; i < count; i++)
+                    yield return MinifyUtility.MakeMinified(ThingMaker.MakeThing(entry.thingDef, GenStuff.DefaultStuffFor(entry.thingDef)));
+                yield break;
+            }
+
             while (count > 0)
             {
                 Thing thing = ThingMaker.MakeThing(entry.thingDef, GenStuff.DefaultStuffFor(entry.thingDef));
@@ -364,6 +409,14 @@ namespace Helodrace
 
             if (things.Count == 0) return;
             IntVec3 target = DropCellFinder.TradeDropSpot(map);
+            // Cargo heavier than a CQ-10B can lift (a crated aircraft) is dropped from a cargo plane by parachute.
+            if (things.Sum(t => ((t as MinifiedThing)?.InnerThing ?? t).GetStatValue(StatDefOf.Mass) * t.stackCount) > SnowGooseLiftKilograms)
+            {
+                AirResupply.Send(map, target, things);
+                Messages.Message("HD_Vesenica_DeliveryHeavyDrop".Translate(), new TargetInfo(target, map), MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+
             // A company CQ-10B SnowGoose lands, sets the goods down and flies home. Only a map with nowhere open to land
             // gets a parachute drop instead.
             if (SnowGooseFlight.TrySendCompanyDelivery(map, target, things, NearestSettlementTile(map)))
@@ -375,6 +428,10 @@ namespace Helodrace
             AirResupply.Send(map, target, things);
             Messages.Message("HD_Vesenica_DeliveryParachuted".Translate(), new TargetInfo(target, map), MessageTypeDefOf.PositiveEvent);
         }
+
+        /// <summary>Mass the company CQ-10B carries: the parked aircraft's transporter capacity.</summary>
+        private static float SnowGooseLiftKilograms
+            => DefDatabase<ThingDef>.GetNamedSilentFail(SnowGoose.BuildingDefName)?.GetCompProperties<CompProperties_Transporter>()?.massCapacity ?? 0f;
 
         /// <summary>The nearest Vesenica settlement's tile, where the delivery flies from; invalid if there is none.</summary>
         private static RimWorld.Planet.PlanetTile NearestSettlementTile(Map map)
@@ -440,10 +497,18 @@ namespace Helodrace
         private static void DebugBill() => Instance.BillGridCore();
 
         [DebugAction("Helodrace/Vesenica companies", "Forward Dynamics: deliver one lot of each item here", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void DebugForwardDynamicsSample()
+        private static void DebugForwardDynamicsSample() => DebugShopSample(TelegraphCompany.ForwardDynamics);
+
+        [DebugAction("Helodrace/Vesenica companies", "Halberd Aerospace: deliver one lot of each item here", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DebugHalberdSample() => DebugShopSample(TelegraphCompany.HalberdAerospace);
+
+        [DebugAction("Helodrace/Vesenica companies", "Loomwing: deliver one lot of each item here", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DebugLoomwingSample() => DebugShopSample(TelegraphCompany.Loomwing);
+
+        private static void DebugShopSample(TelegraphCompany company)
         {
-            VesenicaDelivery delivery = new VesenicaDelivery { mapId = Find.CurrentMap.uniqueID };
-            foreach (ForwardDynamicsItem item in Terms.forwardDynamicsCatalog)
+            VesenicaDelivery delivery = new VesenicaDelivery { company = company, mapId = Find.CurrentMap.uniqueID };
+            foreach (VesenicaCatalogItem item in Terms.Shop(company).catalog)
                 if (item.thing != null) delivery.items.Add(new ThingDefCountClass(item.thing, item.lot));
             Instance.Deliver(delivery);
         }
@@ -461,6 +526,7 @@ namespace Helodrace
     /// <summary>One air delivery from a Vesenica company, flown in on arrivalTick.</summary>
     public sealed class VesenicaDelivery : IExposable
     {
+        public TelegraphCompany company;
         public int mapId = -1;
         public int arrivalTick;
         public int gridCorePorts;
@@ -468,6 +534,7 @@ namespace Helodrace
 
         public void ExposeData()
         {
+            Scribe_Values.Look(ref company, "company");
             Scribe_Values.Look(ref mapId, "mapId", -1);
             Scribe_Values.Look(ref arrivalTick, "arrivalTick");
             Scribe_Values.Look(ref gridCorePorts, "gridCorePorts");

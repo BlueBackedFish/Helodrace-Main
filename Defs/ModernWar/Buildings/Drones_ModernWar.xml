@@ -340,7 +340,8 @@
        ArtSource/MQ1Predator (1963px, drawSize 11.5, nose up = north). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_MQ1Predator</defName>
-    <!-- Not buildable by the colony (2026-11-26): no designation category or research. -->
+    <!-- Not buildable by the colony (2026-11-26): no designation category or research. Loomwing sells it crated
+         (Defs/ColdWar/VesenicaIntranet.xml), and the colony installs it. -->
     <label>MQ-1C Gray Eagle</label>
     <description>A long-endurance remotely piloted aircraft with a slender fuselage, long straight wings, an inverted V tail and a pusher propeller. A sensor ball sits under its nose, and its wings carry four missile rails, two under each wing. It needs a long open strip to take off and land.</description>
     <thingClass>Helodrace.Building_Mq1</thingClass>
@@ -365,7 +366,10 @@
       <WorkToBuild>30000</WorkToBuild>
       <Flammability>0.6</Flammability>
       <Mass>500</Mass>
+      <MarketValue>10000</MarketValue>
     </statBases>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsMisc</li></thingCategories>
     <costList>
       <Steel>250</Steel>
       <HD_AluminiumAlloy>180</HD_AluminiumAlloy>
@@ -416,7 +420,8 @@
        (54 deg elevation like the MH-60M, 1109px, drawSize 6.5, MH-60M scale 1.3545 m per cell). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_CQ10BSnowGoose</defName>
-    <!-- Not buildable by the colony (2026-11-26): no designation category or research. -->
+    <!-- Not buildable by the colony (2026-11-26): no designation category or research. Loomwing sells it crated
+         (Defs/ColdWar/VesenicaIntranet.xml), and the colony installs it. -->
     <label>CQ-10B SnowGoose</label>
     <description>An unmanned cargo aircraft lifted by a free-spinning three-blade rotor and pushed by a ringed propeller behind its boxy fuselage. Six bins along its sides hold supplies. It needs only a short run to take off or land, flies itself to a marked spot and sets its load down there.</description>
     <thingClass>Helodrace.Building_SnowGoose</thingClass>
@@ -445,7 +450,10 @@
       <WorkToBuild>18000</WorkToBuild>
       <Flammability>0.6</Flammability>
       <Mass>270</Mass>
+      <MarketValue>4500</MarketValue>
     </statBases>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsMisc</li></thingCategories>
     <costList>
       <Steel>120</Steel>
       <HD_AluminiumAlloy>90</HD_AluminiumAlloy>

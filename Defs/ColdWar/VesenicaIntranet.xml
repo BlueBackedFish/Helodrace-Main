@@ -51,21 +51,54 @@
     <gridCoreCapWeeklyFee>60</gridCoreCapWeeklyFee>
     <gridCoreCapKWh>500</gridCoreCapKWh>
     <gridCoreDeliveryTicks>30000</gridCoreDeliveryTicks>
-    <!-- Forward Dynamics: lot sizes, markup over market value, fees per tile from the nearest Vesenica settlement,
-         range and lead time are defaults. -->
-    <forwardDynamicsCatalog>
-      <li><thing>MealSurvivalPack</thing><lot>10</lot></li>
-      <li><thing>Apparel_Parka</thing><lot>1</lot></li>
-      <li><thing>HD_ArmorPlate_SAPI</thing><lot>1</lot></li>
-      <li><thing>HD_ArmorPlate_ESAPI</thing><lot>1</lot></li>
-      <li><thing>Cloth</thing><lot>50</lot></li>
-      <li><thing>MedicineIndustrial</thing><lot>5</lot></li>
-    </forwardDynamicsCatalog>
-    <forwardDynamicsMarkup>1.3</forwardDynamicsMarkup>
-    <forwardDynamicsMaxLots>10</forwardDynamicsMaxLots>
-    <forwardDynamicsBaseFee>20</forwardDynamicsBaseFee>
-    <forwardDynamicsFeePerTile>0.5</forwardDynamicsFeePerTile>
-    <forwardDynamicsRange>200</forwardDynamicsRange>
-    <forwardDynamicsLeadTicks>60000</forwardDynamicsLeadTicks>
+    <!-- Catalog shops. Lot sizes, prices, fees per tile from the nearest Vesenica settlement, range and lead time are
+         defaults. An item without <price> costs market value x lot x markup; <price> fixes one lot in Sthaler. -->
+    <!-- Forward Dynamics: non-combat supplies at market value x 1.3. -->
+    <forwardDynamics>
+      <catalog>
+        <li><thing>MealSurvivalPack</thing><lot>10</lot></li>
+        <li><thing>Apparel_Parka</thing><lot>1</lot></li>
+        <li><thing>HD_ArmorPlate_SAPI</thing><lot>1</lot></li>
+        <li><thing>HD_ArmorPlate_ESAPI</thing><lot>1</lot></li>
+        <li><thing>Cloth</thing><lot>50</lot></li>
+        <li><thing>MedicineIndustrial</thing><lot>5</lot></li>
+      </catalog>
+      <markup>1.3</markup>
+      <maxLots>10</maxLots>
+      <baseFee>20</baseFee>
+      <feePerTile>0.5</feePerTile>
+      <range>200</range>
+      <leadTicks>60000</leadTicks>
+    </forwardDynamics>
+    <!-- Halberd Aerospace: guided missiles and the Javelin launch unit, the only source of these items (none has a
+         recipe). Prices are about market value x 1.3 rounded to tens (1 Sthaler = 5 silver). -->
+    <halberd>
+      <catalog>
+        <li><thing>HD_AGM114K_Missile</thing><lot>1</lot><price>470</price></li>
+        <li><thing>HD_AGM114L_Missile</thing><lot>1</lot><price>600</price></li>
+        <li><thing>HD_BGM71E_Round</thing><lot>1</lot><price>470</price></li>
+        <li><thing>HD_BGM71F_Round</thing><lot>1</lot><price>570</price></li>
+        <li><thing>HD_FGM148_Round</thing><lot>1</lot><price>420</price></li>
+        <li><thing>HD_Gun_FGM148_Javelin</thing><lot>1</lot><price>680</price></li>
+      </catalog>
+      <maxLots>10</maxLots>
+      <baseFee>30</baseFee>
+      <feePerTile>0.5</feePerTile>
+      <range>200</range>
+      <leadTicks>60000</leadTicks>
+    </halberd>
+    <!-- Loomwing: unmanned aircraft, delivered crated for the colony to install. Both crates are heavier than a
+         CQ-10B can lift (227 kg), so Loomwing orders are parachuted in. -->
+    <loomwing>
+      <catalog>
+        <li><thing>HD_MQ1Predator</thing><lot>1</lot><price>2600</price></li>
+        <li><thing>HD_CQ10BSnowGoose</thing><lot>1</lot><price>1200</price></li>
+      </catalog>
+      <maxLots>2</maxLots>
+      <baseFee>50</baseFee>
+      <feePerTile>1</feePerTile>
+      <range>200</range>
+      <leadTicks>120000</leadTicks>
+    </loomwing>
   </Helodrace.VesenicaCompanyTermsDef>
 </Defs>

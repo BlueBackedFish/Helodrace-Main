@@ -2,7 +2,7 @@
 
 HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지는 인트라넷 접근 플래그(`GameComponent_HighContact.IntranetAccess`, [HighFaction_Contact.md](HighFaction_Contact.md)의 "인트라넷 접근")가 여는 장치와 베세니카 회사 다섯(업무가 있는 회사 셋과 방산 제조사 둘)이다. 설계는 HighFaction_Contact.md의 LOW 루트 "세부 결정"(5단계 인트라넷, 인트라넷 회사, 베세니카 전진기지 회사, 회사 이름·업무)을 따른다.
 
-- 코드: `Source/Helodrace/WildWest/CommunicationTerminal.cs`(인트라넷 모드, 두 번째 공급 세력), `TelegraphTable.cs`(연락처 그룹, 뱅가드 전진기지 창구), `TelegraphTable_Vesenica.cs`(그리드코어·포워드 다이나믹스 업무 창), `TelegraphCompanies.cs`(회사 목록), `Source/Helodrace/ColdWar/VesenicaCompanies.cs`(`VesenicaCompanyTermsDef`, `GameComponent_VesenicaCompanies`, 배송), `GridCorePowerPort.cs`(`CompPowerPlantGridCore`)
+- 코드: `Source/Helodrace/WildWest/CommunicationTerminal.cs`(인트라넷 모드, 두 번째 공급 세력), `TelegraphTable.cs`(연락처 그룹, 뱅가드 전진기지 창구), `TelegraphTable_Vesenica.cs`(그리드코어·카탈로그 상점 업무 창), `TelegraphCompanies.cs`(회사 목록), `Source/Helodrace/ColdWar/VesenicaCompanies.cs`(`VesenicaCompanyTermsDef`, `GameComponent_VesenicaCompanies`, 배송), `GridCorePowerPort.cs`(`CompPowerPlantGridCore`)
 - 정의: `Defs/ColdWar/VesenicaIntranet.xml`(`HD_GridCorePowerPort`, 인트라넷은 `Defs/ModernWar/Buildings/Crows.xml`의 컴퓨터, 수치 정의 `HD_VesenicaCompanyTerms`)
 - 텍스트: `Languages/*/Keyed/VesenicaIntranet.xml`, `VesenicaCompanies.xml`, 회사 이름·업무는 `TelegraphCompanies.xml`, 운용 정보는 `ContentUsage.xml`, 한국어 Def 이름·설명은 `DefInjected/ThingDef/VesenicaIntranet.xml`
 
@@ -81,31 +81,44 @@ HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지
 - 품질이 있는 물품(파카)은 보통 품질, 재료는 기본 재료로 만든다.
 - 도착 시점에 배송지 맵이 없어졌으면 아무 본거지 맵으로, 본거지도 없으면 배송을 취소한다(환불 없음).
 
-## 5. 방산 제조사: 스피어포인트 유도시스템 / 롱워치 항공시스템 (2026-12-03 추가)
+## 5. 방산 제조사: 핼버드 항공우주 / 룸윙 (2026-12-03 추가, 2026-12-04 개명·판매 추가)
 
-베세니카 소속 미사일 회사와 무인기 회사. 다른 베세니카 회사처럼 `TelegraphCompany` 열거값(`SpearpointGuided`, `LongwatchAerial`)으로 `VesenicaCompanies` 목록에 들어가 인트라넷·무전기의 베세니카 행 아래에 나온다. 정착지에 열린 업무는 없다. 업무 창(`Dialog_TelegraphTable.DrawManufacturerPage`)은 회사 소개문과 "이용할 수 있는 업무 없음"만 보여 준다. 판매·계약 업무를 붙일 때 이 페이지를 바꾼다.
+베세니카 소속 미사일 회사와 무인기 회사. 2026-12-04 사용자 지시로 스피어포인트 유도시스템 → **Halberd Aerospace / 핼버드 항공우주**(`TelegraphCompany.HalberdAerospace`), 롱워치 항공시스템 → **Loomwing / 룸윙**(`TelegraphCompany.Loomwing`)으로 이름을 바꾸고 판매를 열었다. 핼버드는 레이시온·록히드마틴 위치의 대형 항공우주·방산 기업으로, 이후 항공기 애드온에서 항공기도 판다. 룸윙은 무인기 전문 회사다.
 
-| 회사 | 업무 표시 | 설정 |
-| --- | --- | --- |
-| Spearpoint Guided Systems / 스피어포인트 유도시스템 | 유도미사일 제조 | 레이저 유도 공대지 미사일과 이를 베세니카 헬기·원격 조종 항공기에 거는 발사 레일을 만든다. 현장 정비반이 전진기지에서 레일 점검·재장전을 맡는다. 베세니카 기관과 계약 업체 주문만 받는다. |
-| Longwatch Aerial Systems / 롱워치 항공시스템 | 무인기 제조·운용 | 장기 체공 정찰기와 지상 통제소를 만들고, 베세니카와의 계약으로 정비된 활주로에서 무장하지 않은 순찰 비행을 한다. 베세니카 밖으로 기체나 비행 시간을 팔지 않는다. |
+두 회사는 포워드 다이나믹스와 같은 카탈로그 상점(`VesenicaShopTerms`, `HD_VesenicaCompanyTerms`의 `forwardDynamics`·`halberd`·`loomwing`)을 쓴다. 화면·주문·배송 규칙은 4장과 같고, 회사마다 따로 주문 하나씩 배송 중일 수 있다. 품목의 `price`가 있으면 묶음 가격을 그 스탈러 값으로 고정하고, 없으면 시장가 × 묶음 × 할증 ÷ 5로 계산한다.
 
-- 텍스트: `Languages/*/Keyed/TelegraphCompanies.xml`의 `HD_Company_Name_SpearpointGuided`·`LongwatchAerial`, `HD_Company_Service_Spearpoint`·`Longwatch`, `HD_Company_SpearpointDesc`·`LongwatchDesc`.
-- 이름은 다른 베세니카 회사(그리드코어, 포워드 다이나믹스, 뱅가드)처럼 영문 브랜드형으로 지었고, 현실 방산 기업명을 쓰지 않았다.
-- 기존 설정과의 관계: HIGH 접촉 2단계 편지의 "MQ-1은 베세니카의 무장하지 않은 정찰기"와 맞도록 롱워치의 순찰은 무장하지 않은 정찰 비행으로 적었다. 2단계의 "베세니카와 거래하는 유일한 회사는 석유 회사"는 LOW 회사 이야기이므로 베세니카 자체 회사인 두 제조사와 충돌하지 않는다.
+**핼버드 항공우주** (유도미사일 판매). 아래 품목은 모두 제작법이 없어 이 회사가 유일한 공급처다. 가격은 시장가 × 1.3 ÷ 5를 10 단위로 맞춘 값 **(기본값)**.
 
-**장비 귀속 제안 (적용하지 않음)**: 아이템 설명문은 바꾸지 않았다. 귀속시킨다면 다음이 자연스럽다.
+| 품목 | defName | 시장가(은) | 가격(스탈러/1개) |
+| --- | --- | --- | --- |
+| AGM-114K 헬파이어 | `HD_AGM114K_Missile` | 1,800 | 470 |
+| AGM-114L 헬파이어 | `HD_AGM114L_Missile` | 2,300 | 600 |
+| BGM-71E TOW 2A | `HD_BGM71E_Round` | 1,800 | 470 |
+| BGM-71F TOW 2B | `HD_BGM71F_Round` | 2,200 | 570 |
+| FGM-148 미사일 | `HD_FGM148_Round` | 1,600 | 420 |
+| M98A2 명령발사장치(재블린 무기 `FGM-148 재블린`) | `HD_Gun_FGM148_Javelin` | 2,600 | 680 |
 
-| 장비 | 제안 회사 | 근거 |
-| --- | --- | --- |
-| MQ-1 (`HD_MQ1Predator`, `HD_MQ1_Flying`, `HD_MQ1_HighFlyover`) | 롱워치 | 정착민이 지을 수 없고 베세니카가 띄우는 장기 체공 원격 조종 정찰기. 롱워치 소개문의 "장기 체공 정찰기·활주로 이착륙"과 같은 기체다. |
-| AGM-114K/L (`HD_AGM114K_Missile`, `HD_AGM114L_Missile`) | 스피어포인트 | 레이저 유도 공대지 미사일이며 MQ-1 날개 레일·헬기에 실린다. 스피어포인트 소개문의 주력 제품과 같다. |
+- 품목당 10개, 배송비 30 + 타일 × 0.5, 범위 200타일, 1일 뒤 스노우구스 착륙 **(기본값)**.
+- 2026-12-04 사용자 지시로 헬파이어 K·L 제작법(`HD_MakeAGM114KMissile`·`HD_MakeAGM114LMissile`)을 지웠다. BGM-71F·FGM-148·재블린 발사기는 원래 제작법이 없다.
+- BGM-71E(TOW 2A)는 Lobos Arsenal 애드온의 `HDA_TOW2A_Round`·`HDA_TOW2A_Projectile`을 메인 `HD_BGM71E_Round`·`HD_BGM71E_Proj`로 옮겼다(그림 포함, 애드온 제작법 `HDA_MakeTOW2A`는 옮기지 않고 삭제). M220에도 장전할 수 있게 탄약 목록에 넣었다. 전용 장전 그림이 없어 M220에 장전했을 때는 BGM-71A의 장전 그림을 쓴다.
 
-정착민이 연구해 직접 만드는 장비(BGM-71, FGM-77, FGM-148, 스위치블레이드 600, RQ-11, FPV 드론)는 베세니카 회사 제품이라는 근거가 없어 제안에서 뺐다.
+**룸윙** (무인기 판매).
+
+| 품목 | defName | 시장가(은) | 가격(스탈러/1대) |
+| --- | --- | --- | --- |
+| MQ-1C 그레이 이글 | `HD_MQ1Predator` | 10,000 | 2,600 |
+| CQ-10B 스노우구스 | `HD_CQ10BSnowGoose` | 4,500 | 1,200 |
+
+- 품목당 2대, 배송비 50 + 타일 × 1, 범위 200타일, 2일 뒤 도착 **(기본값)**.
+- 두 기체는 건설 메뉴에 없으므로 포장(`MinifiedThing`, 분류 `BuildingsMisc`)해 보내고 정착민이 설치한다. 시장가는 이번에 새로 넣었다(이전에는 재료비로 계산).
+- 무거운 화물: 배송 물품 질량 합이 스노우구스 적재 한도(227kg, `HD_CQ10BSnowGoose`의 `massCapacity`)를 넘으면 스노우구스 대신 낙하산 투하(`AirResupply`)로 보낸다. 포장 MQ-1C(500kg)·CQ-10B(270kg) 모두 한도를 넘으므로 룸윙 주문은 낙하산으로 온다.
+
+- 텍스트: `TelegraphCompanies.xml`의 `HD_Company_Name_HalberdAerospace`·`Loomwing`, `HD_Company_Service_Halberd`·`Loomwing`, `HD_Company_HalberdDesc`·`LoomwingDesc`(서식 인자는 포워드 다이나믹스 설명과 같음). 공용 상점 문구는 `VesenicaCompanies.xml`의 `HD_Shop_*`(옛 `HD_FD_*`), 무거운 화물 안내는 `HD_Vesenica_DeliveryHeavyDrop`.
+- 이름은 현실 방산 기업명을 쓰지 않았다.
 
 ## 6. 저장
 
-`GameComponent_VesenicaCompanies`가 그리드코어 계약 상태(요금제, 다음 요금제, 주기 시작, 사용량, 미납, 중단, 받은 포트 수)와 배송 목록(`VesenicaDelivery`: 맵 id, 도착 틱, 포트 수, 품목)을 저장한다.
+`GameComponent_VesenicaCompanies`가 그리드코어 계약 상태(요금제, 다음 요금제, 주기 시작, 사용량, 미납, 중단, 받은 포트 수)와 배송 목록(`VesenicaDelivery`: 회사, 맵 id, 도착 틱, 포트 수, 품목)을 저장한다.
 
 ## 7. 디버그
 
@@ -117,7 +130,7 @@ HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지
 | `GridCore: drop a power port here` | 누른 칸에 포트를 투하 |
 | `GridCore: sign pay-as-you-go (free)` / `sign weekly cap (free)` | 돈·포트 없이 계약 |
 | `GridCore: bill the week now` | 즉시 청구 |
-| `Forward Dynamics: deliver one lot of each item here` | 현재 맵에 품목마다 한 묶음 투하 |
+| `Forward Dynamics` / `Halberd Aerospace` / `Loomwing: deliver one lot of each item here` | 현재 맵에 그 회사 품목마다 한 묶음 배송 |
 | `Deliver pending orders now` | 배송 중인 포트·주문을 바로 투하 |
 
 ## 8. 검증
