@@ -96,6 +96,37 @@
     </thingCategories>
   </ThingDef>
 
+  <!-- TOW 2A, moved from the Lobos Arsenal add-on (2026-12-04). It has no loaded-launcher art of its own, so the
+       M220 shows the BGM-71A tube while it is loaded. -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_BGM71E_Round</defName>
+    <label>BGM-71E TOW 2A missile</label>
+    <description>A TOW missile with a tandem shaped-charge warhead. A small lead charge in its extended probe sets off reactive armor before the main charge strikes. It fits the M220 and the M2A4 twin launcher.</description>
+    <projectileWhenLoaded>HD_BGM71E_Proj</projectileWhenLoaded>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Ammo/BGM-71E/HD_BGM71E</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>1800</MarketValue>
+      <Mass>22.6</Mass>
+      <Flammability>0.55</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>HD_TOWMunitions</li>
+    </thingCategories>
+    <modExtensions>
+      <li Class="Helodrace.TowLoadedGraphicExtension">
+        <loadedLineTexPath>Weapons/ColdWar/Ammo/BGM-71A/HD_BGM71A_LoadedLine</loadedLineTexPath>
+        <loadedTexPath>Weapons/ColdWar/Ammo/BGM-71A/HD_BGM71A_Loaded</loadedTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
   <ThingDef ParentName="ResourceBase">
     <defName>HD_BGM71F_Round</defName>
     <label>BGM-71F TOW 2B missile</label>

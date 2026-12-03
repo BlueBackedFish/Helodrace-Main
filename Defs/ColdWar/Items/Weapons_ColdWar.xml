@@ -213,6 +213,54 @@
     </modExtensions>
   </ThingDef>
 
+  <!-- TOW 2A: tandem shaped charge flown straight into the target. Moved from the Lobos Arsenal add-on (2026-12-04);
+       sprites keep the add-on's art. Flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_BGM71E_Proj</defName>
+    <label>BGM-71E TOW 2A missile</label>
+    <thingClass>Helodrace.Projectile_Tow</thingClass>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/BGM-71E/HD_BGM71E</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.9,0.9)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>180</damageAmountBase>
+      <armorPenetrationBase>3.5</armorPenetrationBase>
+      <speed>75</speed>
+      <explosionRadius>1.2</explosionRadius>
+      <soundExplode>Explosion_Bomb</soundExplode>
+    </projectile>
+    <modExtensions>
+      <!-- Direct hit is the jet (Bullet); the explosion keeps 25% on a standing direct target [game]. -->
+      <li Class="Helodrace.Ballistics.WarheadDeliveryExtension"><directDamageAmount>180</directDamageAmount></li>
+      <!-- Tandem shaped charge against vehicle armour: about 900 mm RHA main charge and a small precursor that
+           initiates reactive armour; both figures and the 120 us delay are game values within public claims [game]. -->
+      <li Class="Helodrace.Ballistics.ShapedChargeExtension">
+        <penetrationRhaMillimeters>900</penetrationRhaMillimeters>
+        <precursorPenetrationRhaMillimeters>50</precursorPenetrationRhaMillimeters>
+        <tandemDelayMicroseconds>120</tandemDelayMicroseconds>
+      </li>
+      <li Class="Helodrace.Ballistics.GuidedMissileExtension">
+        <launchSpeed>0.4</launchSpeed>
+        <ignitionDelayTicks>3</ignitionDelayTicks>
+        <boostTicks>12</boostTicks>
+        <thrustTicks>96</thrustTicks>
+        <maxLoadG>8</maxLoadG>
+        <profile>Direct</profile>
+        <cruiseHeight>1</cruiseHeight>
+        <terminalRange>6</terminalRange>
+        <hitRadius>0.75</hitRadius>
+        <guidanceTicks>200</guidanceTicks>
+      </li>
+      <li Class="Helodrace.TowProjectileExtension">
+        <normalTexPath>Weapons/ColdWar/Projectiles/BGM-71E/HD_BGM71E</normalTexPath>
+        <ignitionTexPath>Weapons/ColdWar/Projectiles/BGM-71E/HD_BGM71E_Fire</ignitionTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
   <!-- TOW 2B: overflies the target and fires two downward warheads into the roof. Shares the TOW guidance and
        launchers; flight figures are game values (Docs/Guided_Missile_Flight.md) [game]. -->
   <ThingDef ParentName="BaseBullet">
@@ -350,6 +398,7 @@
         <filter>
           <thingDefs>
             <li>HD_BGM71A_Round</li>
+            <li>HD_BGM71E_Round</li>
             <li>HD_BGM71F_Round</li>
           </thingDefs>
         </filter>
@@ -358,6 +407,7 @@
         <filter>
           <thingDefs>
             <li>HD_BGM71A_Round</li>
+            <li>HD_BGM71E_Round</li>
             <li>HD_BGM71F_Round</li>
           </thingDefs>
         </filter>

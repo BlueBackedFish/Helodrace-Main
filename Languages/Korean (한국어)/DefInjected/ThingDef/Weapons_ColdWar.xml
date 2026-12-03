@@ -27,6 +27,7 @@
   <HD_Gun_M16A2_Weapon.description>개선된 조준기와 더 무거운 부품, 제어된 3점사를 갖춘 개량형 5.56mm 제식소총입니다.</HD_Gun_M16A2_Weapon.description>
   <HD_Gun_M16A3_Weapon.label>M16A3</HD_Gun_M16A3_Weapon.label>
   <HD_Gun_M16A3_Weapon.description>근거리에서 중거리까지 지속 사격하도록 만든 M16A2의 완전자동 파생형입니다.</HD_Gun_M16A3_Weapon.description>
+  <HD_BGM71E_Proj.label>BGM-71E TOW 2A 미사일</HD_BGM71E_Proj.label>
   <HD_BGM71F_Proj.label>BGM-71F TOW 2B 미사일</HD_BGM71F_Proj.label>
   <HD_FGM148_Proj.label>FGM-148 미사일</HD_FGM148_Proj.label>
   <HD_Gun_FGM148_Javelin.label>FGM-148 재블린</HD_Gun_FGM148_Javelin.label>
