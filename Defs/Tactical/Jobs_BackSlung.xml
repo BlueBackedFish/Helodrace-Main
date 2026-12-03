@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Launchers carried slung on the back (Docs/BackSlungLaunchers.md). -->
+  <JobDef>
+    <defName>HD_BackSlungReady</defName>
+    <driverClass>Helodrace.JobDriver_BackSlungReady</driverClass>
+    <reportString>unslinging TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>HD_BackSlungStow</defName>
+    <driverClass>Helodrace.JobDriver_BackSlungStow</driverClass>
+    <reportString>slinging TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>HD_BackSlungTake</defName>
+    <driverClass>Helodrace.JobDriver_BackSlungTake</driverClass>
+    <reportString>slinging TargetA on the back.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
+</Defs>

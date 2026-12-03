@@ -528,6 +528,10 @@
         <reloadTicks>600</reloadTicks>
         <crewReloadTicks>360</crewReloadTicks>
       </li>
+      <li Class="Helodrace.CompProperties_BackSlung">
+        <deployTicks>240</deployTicks>
+        <stowTicks>150</stowTicks>
+      </li>
     </comps>
     <modExtensions>
       <li Class="Helodrace.UnloadedWeaponGraphicExtension">
@@ -601,6 +605,10 @@
         <ammoDef>HD_FGM148_Round</ammoDef>
         <reloadTicks>600</reloadTicks>
         <crewReloadTicks>360</crewReloadTicks>
+      </li>
+      <li Class="Helodrace.CompProperties_BackSlung">
+        <deployTicks>270</deployTicks>
+        <stowTicks>150</stowTicks>
       </li>
     </comps>
     <modExtensions>

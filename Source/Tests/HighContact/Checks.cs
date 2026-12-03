@@ -7,6 +7,7 @@ using System.Reflection;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Verse.AI;
 
 namespace Helodrace.Tests.HighContact;
 
@@ -57,6 +58,7 @@ public sealed class Checks : GameComponent
         ResearchAndBuilds();
         Delivery(home);
         AircraftFerry(home);
+        BackSlungLaunchers(home);
         ColdWarLine();
         Sites(high, home);
         Settlement(high, home);
@@ -450,6 +452,40 @@ public sealed class Checks : GameComponent
         Check(mq1 == null || mq1.Fuel.Fuel == 0f, "A ferried aircraft arrives with an empty tank");
         mq1?.Destroy();
         goose?.Destroy();
+    }
+
+    // ---- Launchers slung on the back (Docs/BackSlungLaunchers.md) --------------------------------------------------
+
+    void BackSlungLaunchers(Map home)
+    {
+        foreach (string name in new[] { "HD_Gun_M9A1_Weapon", "HD_Gun_M47_Dragon", "HD_Gun_FGM148_Javelin", "HD_Gun_M79_Weapon" })
+            Check(ThingDef.Named(name).GetCompProperties<CompProperties_BackSlung>() != null, name + " is carried slung on the back");
+        foreach (string job in new[] { BackSlung.ReadyJob, BackSlung.StowJob, BackSlung.TakeJob })
+            Check(DefDatabase<JobDef>.GetNamedSilentFail(job) != null, "JobDef " + job + " loaded");
+        Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        IntVec3 at = CellFinder.RandomClosewalkCellNear(home.Center, home, 8);
+        GenSpawn.Spawn(pawn, at, home);
+        pawn.equipment.DestroyAllEquipment();
+        ThingWithComps rifle = (ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("HD_Gun_M16A2_Weapon"));
+        pawn.equipment.AddEquipment(rifle);
+        Thing javelin = GenSpawn.Spawn(ThingDef.Named("HD_Gun_FGM148_Javelin"), at, home);
+        Check(BackSlung.TakeFailure(pawn, javelin) == null && BackSlung.Take(pawn, javelin), "A colonist slings the M98A2 CLU on the back");
+        Check(BackSlung.SlungOn(pawn)?.parent == javelin && pawn.equipment.Primary == rifle, "The launcher rides on the back while the rifle stays in hand");
+        Thing second = GenSpawn.Spawn(ThingDef.Named("HD_Gun_M79_Weapon"), at, home);
+        Check(BackSlung.TakeFailure(pawn, second) != null, "Only one launcher is carried on the back");
+        second.Destroy();
+        int deploy = javelin.TryGetComp<CompBackSlung>().Props.deployTicks;
+        pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed(BackSlung.ReadyJob), javelin), JobTag.Misc);
+        int start = Find.TickManager.TicksGame;
+        for (int i = 0; i < deploy * 3 && pawn.equipment.Primary != javelin; i++) Find.TickManager.DoSingleTick();
+        int took = Find.TickManager.TicksGame - start;
+        Write("  M98A2 CLU readied after " + took + " ticks (deploy " + deploy + ")");
+        Check(pawn.equipment.Primary == javelin && took >= deploy, "Readying the launcher takes its deploy time and puts it in hand");
+        Check(pawn.inventory.innerContainer.Contains(rifle), "The rifle is slung while the launcher is up");
+        pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed(BackSlung.StowJob), javelin), JobTag.Misc);
+        for (int i = 0; i < 1000 && pawn.equipment.Primary != rifle; i++) Find.TickManager.DoSingleTick();
+        Check(pawn.equipment.Primary == rifle && BackSlung.SlungOn(pawn)?.parent == javelin, "Slinging the launcher again brings the rifle back");
+        pawn.Destroy();
     }
 
     // ---- SnowGoose company delivery ------------------------------------------------------------------------------

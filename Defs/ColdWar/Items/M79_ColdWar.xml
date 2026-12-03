@@ -300,6 +300,10 @@
         <buckshotAccuracyMedium>0.45</buckshotAccuracyMedium>
         <buckshotAccuracyLong>0.20</buckshotAccuracyLong>
       </li>
+      <li Class="Helodrace.CompProperties_BackSlung">
+        <deployTicks>90</deployTicks>
+        <stowTicks>60</stowTicks>
+      </li>
     </comps>
     <verbs>
       <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.Verb_ShootM79</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>true</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>

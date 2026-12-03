@@ -634,6 +634,10 @@
         <selfReloadTicks>1800</selfReloadTicks>
         <crewReloadTicks>90</crewReloadTicks>
       </li>
+      <li Class="Helodrace.CompProperties_BackSlung">
+        <deployTicks>150</deployTicks>
+        <stowTicks>90</stowTicks>
+      </li>
     </comps>
     <verbs>
       <li>

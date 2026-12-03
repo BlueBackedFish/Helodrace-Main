@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_BackSlung_Ready>Ready {0}</HD_BackSlung_Ready>
+  <HD_BackSlung_ReadyDesc>Unsling the {0} from the back and bring it up to fire. Takes {1}. The weapon in hand is slung in its place.</HD_BackSlung_ReadyDesc>
+  <HD_BackSlung_Stow>Sling {0}</HD_BackSlung_Stow>
+  <HD_BackSlung_StowDesc>Sling the {0} on the back. Takes {1}.</HD_BackSlung_StowDesc>
+  <HD_BackSlung_StowDescSwap>Sling the {0} on the back and take up the {2} again. Takes {1}.</HD_BackSlung_StowDescSwap>
+  <HD_BackSlung_Take>Sling {0} on back</HD_BackSlung_Take>
+  <HD_BackSlung_NotSlingable>cannot be slung</HD_BackSlung_NotSlingable>
+  <HD_BackSlung_AlreadyCarrying>already carrying a launcher</HD_BackSlung_AlreadyCarrying>
+</LanguageData>

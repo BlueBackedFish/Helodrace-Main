@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_BackSlung_Ready>{0} 전개</HD_BackSlung_Ready>
+  <HD_BackSlung_ReadyDesc>등에 멘 {0}을(를) 내려 사격 자세를 잡습니다. {1} 걸립니다. 손에 든 무기는 대신 등에 멥니다.</HD_BackSlung_ReadyDesc>
+  <HD_BackSlung_Stow>{0} 등에 메기</HD_BackSlung_Stow>
+  <HD_BackSlung_StowDesc>{0}을(를) 등에 멥니다. {1} 걸립니다.</HD_BackSlung_StowDesc>
+  <HD_BackSlung_StowDescSwap>{0}을(를) 등에 메고 {2}을(를) 다시 듭니다. {1} 걸립니다.</HD_BackSlung_StowDescSwap>
+  <HD_BackSlung_Take>{0} 등에 메기</HD_BackSlung_Take>
+  <HD_BackSlung_NotSlingable>등에 멜 수 없음</HD_BackSlung_NotSlingable>
+  <HD_BackSlung_AlreadyCarrying>이미 발사기를 메고 있음</HD_BackSlung_AlreadyCarrying>
+</LanguageData>
