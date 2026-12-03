@@ -48,6 +48,10 @@ namespace Helodrace
             string aircraft = HelodCasSupportUtility.AircraftLabel(flight.AircraftKind);
             string time = flight.RemainingTicks(now).ToStringTicksToPeriod(true, true, false);
             string label = "HD_CasReadout_OnStation".Translate(aircraft, time);
+            int relief = map.GetComponent<MapComponent_HelodCasSupport>()
+                .ReliefTicksRemaining(flight.ForwardBase, flight.AircraftKind, now);
+            if (relief >= 0)
+                label += ", " + "HD_SupportRadio_CasRelief".Translate(relief.ToStringTicksToPeriod(true, true, false));
             Widgets.DrawHighlightIfMouseover(rect.ToGame());
             Rect icon = new Rect(rect.xMax - 15f - IconSize, rect.y + (rect.height - IconSize) / 2f, IconSize, IconSize);
             SupportIcons.Draw(icon, SupportIcons.Aircraft(flight.AircraftKind), true);

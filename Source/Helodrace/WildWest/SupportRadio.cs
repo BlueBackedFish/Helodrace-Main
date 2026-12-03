@@ -486,7 +486,7 @@ namespace Helodrace
                 add("Flight_" + aircraft, "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
                     rejection ?? (support.CanRequestFlight(forwardBase, aircraft) ? null
                         : "HD_SupportRadio_CasBusy".Translate().ToString()),
-                    "HD_CAS_Control_PlaytimeTooltipAircraft".Translate(aircraftLabel).ToString(),
+                    FlightTooltip(aircraft, aircraftLabel),
                     () =>
                     {
                         if (support.TryRequestFlight(forwardBase, aircraft, Find.TickManager.TicksGame))
@@ -498,8 +498,12 @@ namespace Helodrace
 
             if (rejection == null && support.HasActiveStrike(op))
                 rejection = "HD_CAS_Control_MissionActive".Translate().ToString();
+            int now = Find.TickManager.TicksGame;
             string playtimeStatus = "HD_SupportRadio_CasPlaytime".Translate(
-                ((float)playtime / HelodCasSupportUtility.Playtime(aircraft)).ToStringPercent()).ToString();
+                support.PlaytimeTicksRemaining(forwardBase, aircraft, now).ToStringTicksToPeriod(true, true, false)).ToString();
+            int relief = support.ReliefTicksRemaining(forwardBase, aircraft, now);
+            if (relief >= 0)
+                playtimeStatus += ", " + "HD_SupportRadio_CasRelief".Translate(relief.ToStringTicksToPeriod(true, true, false));
             string noFlare = CasFlareTargetUtility.ActiveFlares(map).Any() ? null
                 : "HD_CAS_NoActiveFlare".Translate().ToString();
             string noLaser = LaserDesignation.AnySpot(map, op.Faction) ? null
@@ -534,6 +538,15 @@ namespace Helodrace
                     Execute = () => BeginCas(map, forwardBase, op, guidance, localAttack, aircraft)
                 }).ToList();
             }
+        }
+
+        private static string FlightTooltip(HelodCasAircraftKind aircraft, string aircraftLabel)
+        {
+            if (!HelodCasSupportUtility.TimeOnlyPlaytime(aircraft))
+                return "HD_CAS_Control_PlaytimeTooltipAircraft".Translate(aircraftLabel).ToString();
+            int playtimeTicks = HelodCasSupportUtility.Playtime(aircraft) * HelodCasSupportUtility.PlaytimeDecayTicks;
+            return "HD_CAS_Control_LoiterTooltipAircraft".Translate(aircraftLabel, playtimeTicks.ToStringTicksToPeriod(),
+                HelodCasSupportUtility.ReliefDelayTicks(aircraft).ToStringTicksToPeriod()).ToString();
         }
 
         private static void BeginCas(Map map, HelodForwardBase forwardBase, Pawn op,

@@ -8,9 +8,9 @@
 |---|---|---|---|---|---|
 | 일반 전진기지 | P-47 | 2기 | 4 | 공격마다 CAS 1회 | 폭탄 4(공격당 2), 기총소사 2회 |
 | HIGH 공급자 | A-10C | 2기 | 6 | 공격마다 CAS 1회 | Hydra 70 7, AGR-20A 7, AGM-65 2, GBU-31 1, GBU-54 1, GAU-8/A 4회 |
-| HIGH 공급자(저가) | MQ-1C | 2기 | 4 | **편대 요청 때 CAS 1회** | AGM-114 4 |
+| HIGH 공급자(저가) | MQ-1C | **1기** | 12(24시간, 시간으로만 감소) | **비행 요청 때 CAS 1회** | AGM-114 4, 잔탄 1발에 1회 교대 |
 
-- 비행 1회의 탄약 풀 = 기체당 × 2. 공격 한 번은 각 기체에서 무장 수만큼 빼고(`AmmoCost`), 두 대가 차례로 들어간다(`FollowupEntryIntervalTicks`).
+- 비행 1회의 탄약 풀 = 기체당 × 기수(`AircraftCountFor`, MQ-1C는 1). 공격 한 번은 각 기체에서 무장 수만큼 빼고(`AmmoCost`), 두 대가 차례로 들어간다(`FollowupEntryIntervalTicks`).
 - HIGH 공급자는 세력 defName에 `High`가 들어간 기지다(`IsHighProvider`). A-10C와 MQ-1C를 둘 다 요청할 수 있다(`IsAircraftAllowed`). 지원 무전 메뉴(`SupportRadio.AddCasOptions`)는 허용 기체를 enum으로 돌기 때문에 MQ-1C 항목은 따로 UI 코드 없이 나온다.
 - 체공 1칸은 공격 요청 1회, 2시간 경과, 유도 실패 3회마다 하나씩 줄어든다(기존 규칙).
 
@@ -35,16 +35,20 @@ A-10C는 날개·동체 아래 하드포인트가 11개다. CAS 혼합 적재에
 - 유도 미사일(AGR-20A·매버릭·헬파이어)은 두 번째 기체가 첫 기체 다음 표적부터 노린다(`ReleaseOrdnance`의 `firstTargetIndex`). 레이저 유도는 그대로 레이저 점 표적.
 - GAU-8/A 기총소사는 기체마다 90발 한 번(`A10CStrafeRoundCount`). 기관포 탄 1,150발 기준으로는 더 쏠 수 있지만 이전 체공·화력 균형을 유지해 기체당 4회로 두었다.
 
-## 3. MQ-1C 2기 편대 (새 저가 옵션)
+## 3. MQ-1C 1기 장시간 체공 (저가 옵션)
 
-- MQ-1C 그레이 이글은 날개 아래 하드포인트 4개에 AGM-114 헬파이어를 1발씩 단다. 편대 풀 8발, 공격마다 기체당 1발.
-- 체공 4칸(A-10C 6칸). 급강하하지 않고 수평 비행에서 발사한다(`RequiresDive` false → `LevelAttack`).
+- MQ-1C 그레이 이글 **1기**가 온다(`AircraftCountFor` = 1). 날개 아래 하드포인트 4개에 AGM-114 헬파이어를 1발씩, 비행 풀 4발, 공격마다 1발.
+- **체공 24시간**: 체공 12칸(`MQ1CPlaytime`) × 2시간(`PlaytimeDecayTicks`). 공격은 체공을 줄이지 않고(`TimeOnlyPlaytime`) 시간 경과와 유도 실패 3회로만 준다. 2시간마다의 감소 메시지는 띄우지 않고 체공이 끝날 때 `HD_CAS_StationEnded`만 띄운다.
+- **교대**(`HasRelief`, `MapComponent_HelodCasSupport.TickRelief`): 잔탄이 1발(기수 이하)이 되면 무장을 채운 교대 기체 1기가 출발해 6시간(`MQ1CReliefDelayTicks`) 뒤 임무를 넘겨받고 탄약을 4발로 채운다. 비행당 1회. 체공 종료 전에 도착할 수 없으면 보내지 않는다. 교대 기체는 원래 종료 시각을 이어받는다. 대기 중에도 남은 1발은 쏠 수 있다.
+- 탄약이 0이고 교대가 없거나 이미 썼으면, 진행 중 공격이 끝난 뒤 현장을 떠난다(`HD_CAS_Expended`). 그 뒤 새 비행을 요청할 수 있다.
+- 지원 창 상태에 남은 체공 시간과 교대까지 남은 시간이 표시된다. 화면 오른쪽 아래 체공 표시에도 교대 시간이 붙는다. 비행 요청 툴팁은 `HD_CAS_Control_LoiterTooltipAircraft`.
+- 급강하하지 않고 수평 비행에서 발사한다(`RequiresDive` false → `LevelAttack`).
 - 탄두: AGM-114K 9 kg 성형작약. 반경 2.2, 피해 150, 관통 2.2(매버릭 57 kg 탄두 3.2/210/3.0보다 약함). 산포 1.2/0.5.
-- **과금**: 편대를 요청할 때 CAS 1회(`TryRequestFlight`)를 쓰고, 이후 공격·자동 교전 후속 공격은 회수를 쓰지 않는다. A-10C 편대가 체공 6칸을 다 쓰면 6회인 데 비해 MQ-1C는 최대 4회 공격에 1회다. 고정가 계약에서는 사용 한도 1칸, 정산 계약에서는 `ServiceUseCost(CloseAirSupport)` 1회분.
+- **과금**: 비행을 요청할 때 CAS 1회(`TryRequestFlight`)를 쓰고, 이후 공격·자동 교전 후속 공격·교대는 회수를 쓰지 않는다. 고정가 계약에서는 사용 한도 1칸, 정산 계약에서는 `ServiceUseCost(CloseAirSupport)` 1회분.
 - 그림: 기지 주기 MQ-1C와 같은 `Textures/Weapons/ModernWar/Drones/HD_MQ1_Hellfire4`(4발 장착), CAS 그리기 크기 7.0(A-10C와 같은 m/칸 축척). 미사일 그림: `HD_AGM114K_proj`.
 
 ## 4. 남은 것 / 확인하지 않은 것
 
 - 게임 안에서 확인하지 않았다: 2기 A-10C의 연속 진입·기총소사, MQ-1C 수평 발사 궤적과 그림 크기, 편대 요청 시 과금 메시지.
 - CAS 비행 속도는 기체 공통 상수(`AircraftAttackSpeed`)라 MQ-1C도 A-10C와 같은 속도로 진입한다. 실제 MQ-1C는 훨씬 느리다.
-- 지원 무전 메뉴의 편대 요청 툴팁(`HD_CAS_Control_PlaytimeTooltipAircraft`)은 기체 공통 문구다. MQ-1C의 편대당 과금은 헬파이어 공격 설명(`HD_CAS_Desc_Hellfire`)에만 적었다.
+- 게임 안에서 확인하지 않았다: MQ-1C 1기 공격, 교대 출발·도착 메시지와 탄약 회복, 탄약 소진 후 이탈, 24시간 체공 종료.

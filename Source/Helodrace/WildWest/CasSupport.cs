@@ -154,8 +154,11 @@ namespace Helodrace
         public const int BombsPerAircraft = 2;
         public const int P47Playtime = 4;
         public const int A10CPlaytime = 6;
-        // The MQ-1C pair is the HIGH bases' cheap option: shorter playtime, lighter weapons, billed once per flight.
-        public const int MQ1CPlaytime = 4;
+        // The MQ-1C is the HIGH bases' cheap option: one drone with four Hellfires that loiters for a day
+        // (12 two-hour blocks), billed once per flight. Attacks do not shorten its time on station.
+        public const int MQ1CPlaytime = 12;
+        // When the drone is down to its last missile a fully armed relief drone takes over after this long, once.
+        public const int MQ1CReliefDelayTicks = 6 * 2500;
         public const int PlaytimeDecayTicks = 2 * 2500;
         public const int GuidanceFailuresPerPlaytime = 3;
         public const int ArrivalDelayTicks = 3 * 60;
@@ -241,7 +244,7 @@ namespace Helodrace
                 : HelodCasAircraftKind.P47;
         }
 
-        /// <summary>HIGH bases send A-10C pairs or, as the cheaper option, MQ-1C pairs; the others send P-47 pairs.</summary>
+        /// <summary>HIGH bases send A-10C pairs or, as the cheaper option, a single MQ-1C; the others send P-47 pairs.</summary>
         public static bool IsAircraftAllowed(HelodForwardBase forwardBase,
             HelodCasAircraftKind aircraftKind)
         {
@@ -257,6 +260,23 @@ namespace Helodrace
         public static bool BilledPerFlight(HelodCasAircraftKind aircraftKind)
         {
             return aircraftKind == HelodCasAircraftKind.MQ1C;
+        }
+
+        /// <summary>Only time and guidance failures shorten the station; attacks do not (MQ-1C).</summary>
+        public static bool TimeOnlyPlaytime(HelodCasAircraftKind aircraftKind)
+        {
+            return aircraftKind == HelodCasAircraftKind.MQ1C;
+        }
+
+        /// <summary>A fully armed relief aircraft takes over once when the flight is down to its last round (MQ-1C).</summary>
+        public static bool HasRelief(HelodCasAircraftKind aircraftKind)
+        {
+            return aircraftKind == HelodCasAircraftKind.MQ1C;
+        }
+
+        public static int ReliefDelayTicks(HelodCasAircraftKind aircraftKind)
+        {
+            return MQ1CReliefDelayTicks;
         }
 
         private static bool IsHighProvider(Faction faction)
@@ -276,10 +296,10 @@ namespace Helodrace
             }
         }
 
-        /// <summary>Every flight is a pair: P-47, A-10C and MQ-1C alike.</summary>
+        /// <summary>P-47 and A-10C fly as pairs; the MQ-1C comes alone.</summary>
         public static int AircraftCountFor(HelodCasAircraftKind aircraftKind)
         {
-            return AircraftCount;
+            return aircraftKind == HelodCasAircraftKind.MQ1C ? 1 : AircraftCount;
         }
 
         public static float StrafeApproachDistanceFor(
@@ -458,14 +478,14 @@ namespace Helodrace
         }
 
         /// <summary>
-        /// Ammunition of the whole flight (both aircraft). An attack takes its munition count from each aircraft
+        /// Ammunition of the whole flight (every aircraft in it). An attack takes its munition count from each aircraft
         /// (<see cref="AmmoCost"/>); a strafing pass takes one from each. Per-aircraft loads follow the real
         /// hardpoints (Docs/CAS_Loadouts.md).
         /// </summary>
         public static int InitialAmmo(HelodCasAircraftKind aircraftKind,
             HelodCasAttackKind attackKind)
         {
-            return AircraftCount * AmmoPerAircraft(aircraftKind, attackKind);
+            return AircraftCountFor(aircraftKind) * AmmoPerAircraft(aircraftKind, attackKind);
         }
 
         public static int AmmoPerAircraft(HelodCasAircraftKind aircraftKind,
@@ -1038,6 +1058,22 @@ namespace Helodrace
             reservedAircraftCount = state.ReservedAircraftCount;
         }
 
+        /// <summary>Time until the flight leaves if nothing else shortens its station.</summary>
+        public int PlaytimeTicksRemaining(HelodForwardBase forwardBase,
+            HelodCasAircraftKind aircraftKind, int now)
+        {
+            return GetPlaytimeState(forwardBase, aircraftKind, true).RemainingTicks(now);
+        }
+
+        /// <summary>Time until the relief aircraft takes over, or -1 when none is on its way.</summary>
+        public int ReliefTicksRemaining(HelodForwardBase forwardBase,
+            HelodCasAircraftKind aircraftKind, int now)
+        {
+            HelodCasPlaytimeState state = GetPlaytimeState(forwardBase, aircraftKind, false);
+            return state != null && state.IsActive && state.ReliefPending
+                ? Math.Max(0, state.ReliefArrivalTick - now) : -1;
+        }
+
         public int GetAmmoRemaining(HelodForwardBase forwardBase,
             HelodCasAircraftKind aircraftKind, HelodCasAttackKind attackKind)
         {
@@ -1126,11 +1162,54 @@ namespace Helodrace
                 int consumed = state.ConsumeElapsedTime(now);
                 if (consumed > 0 && state.ForwardBase != null)
                 {
-                    Messages.Message("HD_CAS_PlaytimeTimePenaltyAircraft".Translate(
-                        state.ForwardBase.LabelCap,
-                        HelodCasSupportUtility.AircraftLabel(state.AircraftKind), consumed),
-                        MessageTypeDefOf.CautionInput);
+                    string aircraft = HelodCasSupportUtility.AircraftLabel(state.AircraftKind);
+                    if (!HelodCasSupportUtility.TimeOnlyPlaytime(state.AircraftKind))
+                    {
+                        Messages.Message("HD_CAS_PlaytimeTimePenaltyAircraft".Translate(
+                            state.ForwardBase.LabelCap, aircraft, consumed),
+                            MessageTypeDefOf.CautionInput);
+                    }
+                    else if (!state.IsActive)
+                    {
+                        // A loitering drone counts its hours quietly and reports only when it leaves.
+                        Messages.Message("HD_CAS_StationEnded".Translate(state.ForwardBase.LabelCap, aircraft),
+                            MessageTypeDefOf.NeutralEvent);
+                    }
                 }
+                TickRelief(state, now);
+            }
+        }
+
+        // Relief for flights that have it (MQ-1C): sends a fully armed aircraft once when the flight is
+        // down to its last round, swaps it in when it arrives, and sends the flight home once it has
+        // nothing left to fire and no relief is coming.
+        private void TickRelief(HelodCasPlaytimeState state, int now)
+        {
+            if (state.ForwardBase == null || !HelodCasSupportUtility.HasRelief(state.AircraftKind))
+            {
+                return;
+            }
+            string aircraft = HelodCasSupportUtility.AircraftLabel(state.AircraftKind);
+            if (state.TryRelieve(now))
+            {
+                Messages.Message("HD_CAS_ReliefArrived".Translate(state.ForwardBase.LabelCap, aircraft),
+                    MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+            if (state.TryDispatchRelief(now))
+            {
+                Messages.Message("HD_CAS_ReliefDispatched".Translate(state.ForwardBase.LabelCap, aircraft,
+                    HelodCasSupportUtility.ReliefDelayTicks(state.AircraftKind).ToStringTicksToPeriod()),
+                    MessageTypeDefOf.NeutralEvent);
+                return;
+            }
+            if (state.IsActive && !state.ReliefPending && state.TotalAmmo() == 0
+                && !strikes.Any(strike => strike.ForwardBase == state.ForwardBase
+                    && strike.Plan?.AircraftKind == state.AircraftKind))
+            {
+                state.EndStation();
+                Messages.Message("HD_CAS_Expended".Translate(state.ForwardBase.LabelCap, aircraft),
+                    MessageTypeDefOf.NeutralEvent);
             }
         }
 
@@ -2485,6 +2564,8 @@ namespace Helodrace
         private bool flightRequested;
         private HelodCasAircraftKind aircraftKind;
         private List<int> ammunition = new List<int>();
+        private int reliefArrivalTick;
+        private bool reliefUsed;
 
         public HelodForwardBase ForwardBase => forwardBase;
         public int RemainingPlaytime => remainingPlaytime;
@@ -2492,6 +2573,8 @@ namespace Helodrace
         public bool FlightRequested => flightRequested;
         public bool IsActive => flightRequested && remainingPlaytime > 0;
         public HelodCasAircraftKind AircraftKind => aircraftKind;
+        public bool ReliefPending => reliefArrivalTick > 0;
+        public int ReliefArrivalTick => reliefArrivalTick;
 
         // Time until the flight leaves if it makes no further attack.
         public int RemainingTicks(int now)
@@ -2525,8 +2608,62 @@ namespace Helodrace
             remainingPlaytime = HelodCasSupportUtility.Playtime(aircraftKind);
             nextDecayTick = now + HelodCasSupportUtility.PlaytimeDecayTicks;
             reservedAircraftCount = 0;
+            reliefArrivalTick = 0;
+            reliefUsed = false;
             ResetAmmunition();
             return true;
+        }
+
+        public int TotalAmmo()
+        {
+            EnsureAmmunition();
+            int total = 0;
+            for (int i = 0; i < ammunition.Count; i++)
+            {
+                total += ammunition[i];
+            }
+            return total;
+        }
+
+        // Sends the relief once, when the flight is down to its last round and the relief can still
+        // arrive before the station time runs out.
+        public bool TryDispatchRelief(int now)
+        {
+            if (!IsActive || reliefUsed || reliefArrivalTick > 0
+                || TotalAmmo() > HelodCasSupportUtility.AircraftCountFor(aircraftKind))
+            {
+                return false;
+            }
+            int delay = HelodCasSupportUtility.ReliefDelayTicks(aircraftKind);
+            if (RemainingTicks(now) <= delay)
+            {
+                return false;
+            }
+            reliefArrivalTick = now + delay;
+            return true;
+        }
+
+        // The relief takes over with full ammunition; the station keeps its original end time.
+        public bool TryRelieve(int now)
+        {
+            if (reliefArrivalTick <= 0 || now < reliefArrivalTick)
+            {
+                return false;
+            }
+            reliefArrivalTick = 0;
+            reliefUsed = true;
+            if (!IsActive)
+            {
+                return false;
+            }
+            ResetAmmunition();
+            return true;
+        }
+
+        public void EndStation()
+        {
+            remainingPlaytime = 0;
+            reliefArrivalTick = 0;
         }
 
         public int AmmoRemaining(HelodCasAttackKind attackKind)
@@ -2590,7 +2727,10 @@ namespace Helodrace
             {
                 return false;
             }
-            remainingPlaytime--;
+            if (!HelodCasSupportUtility.TimeOnlyPlaytime(aircraftKind))
+            {
+                remainingPlaytime--;
+            }
             aircraftCount = aircraftKind == HelodCasAircraftKind.P47
                 && attackKind == HelodCasAttackKind.Bombing
                 && reservedAircraftCount > 0
@@ -2644,6 +2784,8 @@ namespace Helodrace
             Scribe_Values.Look(ref aircraftKind, "aircraftKind",
                 HelodCasAircraftKind.P47);
             Scribe_Collections.Look(ref ammunition, "ammunition", LookMode.Value);
+            Scribe_Values.Look(ref reliefArrivalTick, "reliefArrivalTick", 0);
+            Scribe_Values.Look(ref reliefUsed, "reliefUsed", false);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 EnsureAmmunition();

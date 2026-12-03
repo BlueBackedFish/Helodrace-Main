@@ -221,7 +221,12 @@
   <HD_CAS_Desc_Maverick>Each aircraft launches one heavy anti-armor missile.</HD_CAS_Desc_Maverick>
   <HD_CAS_Desc_GBU31>Each aircraft drops one 2,000 lb GPS-guided bomb.</HD_CAS_Desc_GBU31>
   <HD_CAS_Desc_GBU54>Each aircraft drops one dual-mode precision-guided bomb.</HD_CAS_Desc_GBU54>
-  <HD_CAS_Desc_Hellfire>Each MQ-1C of the pair launches one AGM-114 Hellfire from level flight. A pair carries eight in all, four under each drone's wings. The flight is billed once when it is requested, not per attack.</HD_CAS_Desc_Hellfire>
+  <HD_CAS_Desc_Hellfire>The MQ-1C launches one AGM-114 Hellfire from level flight. A single drone carries four under its wings and loiters over the area for up to a day. The flight is billed once when it is requested, not per attack.</HD_CAS_Desc_Hellfire>
+  <HD_CAS_Control_LoiterTooltipAircraft>A single {0} stays on station for up to {1}. Attacks do not shorten this time; repeated guidance failures do. When it is down to its last missile, one fully armed relief drone is sent and takes over after {2}, if it can arrive before the station time runs out. The relief keeps the original end time.</HD_CAS_Control_LoiterTooltipAircraft>
+  <HD_CAS_ReliefDispatched>{0}: the {1} is down to its last missile. A fully armed relief drone is on its way and takes over in {2}.</HD_CAS_ReliefDispatched>
+  <HD_CAS_ReliefArrived>{0}: a fully armed relief {1} has taken over the station.</HD_CAS_ReliefArrived>
+  <HD_CAS_Expended>{0}: the {1} has fired all its missiles and leaves the station.</HD_CAS_Expended>
+  <HD_CAS_StationEnded>{0}: the {1} has reached the end of its time on station and leaves.</HD_CAS_StationEnded>
   <HD_CAS_SequentialEntryPrompt>Select an aircraft entry point within {0} cells of the map edge.</HD_CAS_SequentialEntryPrompt>
   <HD_CAS_SequentialTargetPrompt>Entry point set. Select {0} targets in firing order. A target may be selected repeatedly.</HD_CAS_SequentialTargetPrompt>
   <HD_CAS_SequentialTargetProgress>Target {0}/{1} designated. Select the next target.</HD_CAS_SequentialTargetProgress>
@@ -292,6 +297,7 @@
   <HD_SupportRadio_CasBusy>the flight is still finishing its last attack</HD_SupportRadio_CasBusy>
   <HD_SupportRadio_CasPlaytime>{0} on station</HD_SupportRadio_CasPlaytime>
   <HD_SupportRadio_CasAmmo>ammo {0}</HD_SupportRadio_CasAmmo>
+  <HD_SupportRadio_CasRelief>relief in {0}</HD_SupportRadio_CasRelief>
   <HD_SupportRadio_CasNoAmmo>out of ammunition</HD_SupportRadio_CasNoAmmo>
   <HD_SupportRadio_W48Authorize>W48: authorize launch</HD_SupportRadio_W48Authorize>
   <HD_SupportWindow_Title>Call support</HD_SupportWindow_Title>
