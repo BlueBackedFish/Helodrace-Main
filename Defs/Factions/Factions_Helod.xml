@@ -281,7 +281,7 @@
     </modExtensions>
     <label>Vesenican federal state</label>
     <fixedName>Providence State</fixedName>
-    <description>A centralized Helod state of the Vesenican federation whose authority extends beyond the frontier.</description>
+    <description>A Helod state of the Vesenican federation. With the federation a galaxy away, it governs itself as a centralized nation under federal law, and its authority extends beyond the frontier.</description>
     <humanlikeFaction>true</humanlikeFaction>
     <basicMemberKind>HD_WW_HelodUpperClass</basicMemberKind>
     <pawnSingular>Vesenican citizen</pawnSingular>

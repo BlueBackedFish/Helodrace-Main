@@ -11,7 +11,7 @@
     <li>questName->공동 투자</li>
   </HD_Quest_HighContactUnion_JointVenture.questNameRules.rulesStrings>
   <HD_Quest_HighContactUnion_JointVenture.questDescriptionRules.rulesStrings>
-    <li>questDescription->[unionFaction_name]의 일부 구성원이 [highFaction_name]와(과)의 교역을 열기 위해 물품을 모으고 있습니다. 출자자마다 낼 수 있는 만큼 내고, 교역으로 번 것을 나눠 갖는 방식입니다. 우리가 그 주에 대해 물었던 터라, 그들은 은 [investment] 상당의 물품을 내면 우리를 출자자로 받아 주겠다고 합니다.
+    <li>questDescription->[unionFaction_name]의 일부 구성원이 [highFaction_name]와(과)의 교역을 열기 위해 물품을 모으고 있습니다. 출자자마다 낼 수 있는 만큼 내고, 교역으로 번 것을 나눠 갖는 방식입니다. 우리가 그 국가에 대해 물었던 터라, 그들은 은 [investment] 상당의 물품을 내면 우리를 출자자로 받아 주겠다고 합니다.
 
 무전기가 있는 본거지 맵에 보관된 다음 물품을 받으며, 금액이 찰 때까지 이 순서대로 가져갑니다.
 [goodsList]</li>
@@ -21,7 +21,7 @@
     <li>questName->투자자</li>
   </HD_Quest_HighContactUnion_Investor.questNameRules.rulesStrings>
   <HD_Quest_HighContactUnion_Investor.questDescriptionRules.rulesStrings>
-    <li>questDescription->정착지 상공을 선회한 항공기의 주인, [highFaction_name]은(는) 소수의 거대한 도시로 이루어진 주로, [unionFaction_name]의 구성원들은 이 주를 바깥에서만 압니다. 그 구성원 일부가 이 주와의 교역을 열기 위해 물품을 모으고 있으며, 이 주의 사정을 이미 아는 출자자를 원합니다. 그들은 은 [investment] 상당의 물품을 내면 우리를 출자자로 받아 주겠다고 합니다.
+    <li>questDescription->정착지 상공을 선회한 항공기의 주인, [highFaction_name]은(는) 소수의 거대한 도시로 이루어진 국가로, [unionFaction_name]의 구성원들은 이 국가를 바깥에서만 압니다. 그 구성원 일부가 이 국가와의 교역을 열기 위해 물품을 모으고 있으며, 이 국가의 사정을 이미 아는 출자자를 원합니다. 그들은 은 [investment] 상당의 물품을 내면 우리를 출자자로 받아 주겠다고 합니다.
 
 무전기가 있는 본거지 맵에 보관된 다음 물품을 받으며, 금액이 찰 때까지 이 순서대로 가져갑니다.
 [goodsList]</li>
@@ -31,7 +31,7 @@
     <li>questName->도청</li>
   </HD_Quest_HighContactUnion_Wiretap.questNameRules.rulesStrings>
   <HD_Quest_HighContactUnion_Wiretap.questDescriptionRules.rulesStrings>
-    <li>questDescription->[highFaction_name]은(는) 자신들이 쓰지 않는 대역으로 연락해 오는 낯선 이에게 응답하지 않습니다. 출자자들은 그 주의 교역이 어느 대역으로 오가는지 알아내기 위해 전파소 한 곳을 엿듣고자 합니다. [unionFaction_name]이(가) 투하 캡슐로 [kitLabel]을(를) 보냈고, 정착지 근처의 전파소 한 곳을 표시해 두었습니다.
+    <li>questDescription->[highFaction_name]은(는) 자신들이 쓰지 않는 대역으로 연락해 오는 낯선 이에게 응답하지 않습니다. 출자자들은 그 국가의 교역이 어느 대역으로 오가는지 알아내기 위해 전파소 한 곳을 엿듣고자 합니다. [unionFaction_name]이(가) 투하 캡슐로 [kitLabel]을(를) 보냈고, 정착지 근처의 전파소 한 곳을 표시해 두었습니다.
 
 [kitLabel]을(를) 캐러밴으로 전파소까지 가져가십시오. 그것을 지닌 정착민은 전파소 외벽에서 [zoneMargin]칸 안이라면 마당 안이든 외벽 바깥이든 어디에나 장비를 설치할 수 있습니다. 그 정도 거리면 전파소의 통신을 잡을 수 있습니다. 설치한 뒤 맵을 벗어나십시오. 전파소는 누군가 다녀갔다는 사실을 몰라야 합니다. 경비병이나 CROWS II 진지의 카메라가 우리 사람들을 알아채거나, 우리가 공격하든 공격받든 교전이 벌어지면 실패합니다. 어둠과 엄폐, 움직이지 않고 있는 것이 도움이 됩니다.</li>
   </HD_Quest_HighContactUnion_Wiretap.questDescriptionRules.rulesStrings>
@@ -49,8 +49,8 @@
     <li>questName->교역 협력</li>
   </HD_Quest_HighContactUnion_TradePartnership.questNameRules.rulesStrings>
   <HD_Quest_HighContactUnion_TradePartnership.questDescriptionRules.rulesStrings>
-    <li>questDescription->[unionFaction_name]에서 무전이 왔습니다. 새 중계기를 거쳐 출자자들의 첫 교역이 [highFaction_name]와(과) 성사되었고, 그 주는 이제 출자자들을 교역 상대로 받아들입니다. 무전에 응답해 공동 교역에 참여하십시오.
+    <li>questDescription->[unionFaction_name]에서 무전이 왔습니다. 새 중계기를 거쳐 출자자들의 첫 교역이 [highFaction_name]와(과) 성사되었고, 그 국가는 이제 출자자들을 교역 상대로 받아들입니다. 무전에 응답해 공동 교역에 참여하십시오.
 
-우리 몫으로 은 [returnValue]이(가) 돌아옵니다. 출자한 은 [investedValue]에 그 5분의 1을 더한 액수입니다. 정착지는 그 주의 인트라넷에 무료로 연결됩니다.</li>
+우리 몫으로 은 [returnValue]이(가) 돌아옵니다. 출자한 은 [investedValue]에 그 5분의 1을 더한 액수입니다. 정착지는 그 국가의 인트라넷에 무료로 연결됩니다.</li>
   </HD_Quest_HighContactUnion_TradePartnership.questDescriptionRules.rulesStrings>
 </LanguageData>

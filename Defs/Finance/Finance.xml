@@ -30,7 +30,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_GovernmentBond</defName>
     <label>government bond</label>
-    <description>A high-value bond issued by the United States of Vesenica. It stores substantial wealth in little space, but the paper certificate is vulnerable to fire and damage.</description>
+    <description>A high-value bond issued by the government of the Providence State. It stores substantial wealth in little space, but the paper certificate is vulnerable to fire and damage.</description>
     <graphicData>
       <texPath>Items/HD_GovernmentBond</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>

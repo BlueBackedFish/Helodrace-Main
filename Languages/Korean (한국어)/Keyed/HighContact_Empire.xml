@@ -14,9 +14,9 @@
   <HD_HighContactEmpire_CargoLine>{0} x{1}</HD_HighContactEmpire_CargoLine>
   <HD_HighContactEmpire_CityHostile>{1}이(가) 우리와 적대하는 동안 {0}은(는) 우리 캐러밴을 받아들이지 않습니다.</HD_HighContactEmpire_CityHostile>
   <HD_HighContactEmpire_CargoShort>{0} 출입국 사무소는 화물이 모두 갖춰지기 전에는 받지 않습니다. 부족한 화물: {1}.</HD_HighContactEmpire_CargoShort>
-  <HD_HighContactEmpire_CityLost>{0}의 공개 거래 도시가 사라졌습니다. 그 주로 들어갈 다른 길을 찾아야 합니다.</HD_HighContactEmpire_CityLost>
+  <HD_HighContactEmpire_CityLost>{0}의 공개 거래 도시가 사라졌습니다. 그 국가로 들어갈 다른 길을 찾아야 합니다.</HD_HighContactEmpire_CityLost>
   <HD_HighContactEmpire_SightingsLabel>연락관의 이야기</HD_HighContactEmpire_SightingsLabel>
-  <HD_HighContactEmpire_SightingsText>{1}의 연락관은 우리 보고를 끝까지 듣더니, 이 채널에서 오간 말은 기록에 남지 않는다고 했습니다.\n\n그 항공기는 베세니카 연방에 속한 헤로드 주이자 제국의 적인 {0}의 것입니다. 무장하지 않은 정찰용 무인기로, 그 주는 산업을 일으키기 시작한 정착지 상공에 이런 무인기를 띄워 거래할 만한 상대인지 살핍니다.\n\n{0}은(는) 소수의 거대한 도시에 모여 사는 중앙집권적인 주이며, 도시마다 성벽을 두르고 삼엄하게 지킵니다. 외부인과는 공개 거래 도시를 통해서만 상대하는데, 제국은 그중 한 곳의 위치를 알고 있습니다.</HD_HighContactEmpire_SightingsText>
+  <HD_HighContactEmpire_SightingsText>{1}의 연락관은 우리 보고를 끝까지 듣더니, 이 채널에서 오간 말은 기록에 남지 않는다고 했습니다.\n\n그 항공기는 {0}의 것입니다. 명목상 먼 베세니카 연방의 한 주이지만 사실상 독립된 헤로드 국가이며, 제국의 적입니다. 무장하지 않은 정찰용 무인기로, 그 국가는 산업을 일으키기 시작한 정착지 상공에 이런 무인기를 띄워 거래할 만한 상대인지 살핍니다.\n\n{0}은(는) 소수의 거대한 도시에 모여 사는 중앙집권 국가이며, 도시마다 성벽을 두르고 삼엄하게 지킵니다. 외부인과는 공개 거래 도시를 통해서만 상대하는데, 제국은 그중 한 곳의 위치를 알고 있습니다.</HD_HighContactEmpire_SightingsText>
   <HD_HighContactEmpire_LocationLabel>거래 도시 위치 확인</HD_HighContactEmpire_LocationLabel>
   <HD_HighContactEmpire_LocationText>{1}의 연락관은 선물을 받고 {0}의 공개 거래 도시 한 곳을 우리 지도에 표시해 주었습니다. 공식적으로 이 대화는 없었던 일입니다.</HD_HighContactEmpire_LocationText>
   <HD_HighContactEmpire_ArrivedLabel>거래 도시 도착</HD_HighContactEmpire_ArrivedLabel>
