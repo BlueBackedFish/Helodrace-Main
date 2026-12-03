@@ -85,6 +85,9 @@
     <researchPrerequisites>
       <li>HelodWireless</li>
     </researchPrerequisites>
+    <modExtensions>
+      <li Class="Helodrace.BackGearExtension" />
+    </modExtensions>
   </ThingDef>
 
 </Defs>

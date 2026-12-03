@@ -1785,3 +1785,64 @@ Main `Defs` 전체에서 `<tools>`를 가진 Def 46개를 조사했다(근접 �
 6. 허리에 USMC 단검을 찬 폰이 근접전에서 단검을 쓰는지, 입기만 해서 막기 확률이 오르지 않는지.
 7. 착암기·동력 절단기의 DPS가 극단적이지 않은지(0.3 s 비트).
 8. 시작 시 CE `LogUnpatchedTools`나 도구 변환 경고 로그에 헤로드 Def가 더는 나오지 않는지.
+
+## 35. N 기록: 방패 착용·등 장비와 CE 배낭·야간 투시 (2026-12-03)
+
+§30.2의 N 세 항목. 코드는 Main에 중립 훅 둘(등 장비 표식, 종족 허용 층), 나머지는 어댑터.
+
+### 35.1 방패: 헤로드 몸에 CE 부위 그룹 추가
+
+- 원인: 바닐라 `ApparelUtility.HasPartsToWear`는 의복 `bodyPartGroups` 중 하나에 속한 결손 아닌 부위가 있어야 착용을 허용한다. CE 방패(`Apparel_Shield`)는 `LeftShoulder` 그룹이고, CE는 이 그룹(과 `RightShoulder`, `LeftArm`, `RightArm`)을 `Human` 몸에만 붙인다(CE `Patches/Core/Bodies/Bodies_Humanlike/Human.xml`). `HD_HelodBody`에는 없어서 헤로드는 언제나 "신체 결손"으로 못 꼈다.
+- 또 CE 방패의 둔상 통과 처리(`ArmorUtilityCE`)는 팔(`LeftArm`/`RightArm`) → `LeftShoulder` 순으로 `First()`를 불러, 그룹이 없으면 예외가 난다.
+- 수정: 방패 쪽 그룹을 바꾸지 않고 헤로드 몸에 CE와 같은 네 그룹을 붙였다(`Helodrace-CombatExtended/Patches/CombatExtended_HelodBodyGroups.xml`). 이 그룹들은 CE만 쓰므로 영향이 가장 작고, 인간 몸은 CE가 이미 처리한다.
+- 남은 것(범위 밖): `HD_Apparel_ShieldIronHideRiot`(진압 방패)은 CE 방패로 변환되지 않았는데, 어댑터의 `Patch_DirectionalBallisticShield_UseCE`가 `CompDirectionalBallisticShield`의 바닐라 판정을 모든 방패에서 끈다. CE에서 진압 방패가 아무것도 막지 않을 수 있다. 확인 필요.
+
+### 35.2 등 장비와 CE 배낭
+
+- 원인: 층 충돌이 아니었다. CE 배낭은 `Backpack` 층·`Shoulders` 그룹이라 헤로드의 `Belt` 층 장비와 겹치지 않는다. 헤로드는 `HelodRaceSettings`의 `apparelList`·`whiteApparelList`에 있는 의복만 입을 수 있고(`HelodRace.CanWear`), CE 장비는 하나도 없었다.
+- 등 장비 전수 조사(Main 의복 전체의 층·그룹·설명):
+
+| 장비 | 층 / 그룹 | 등 장비 |
+|---|---|---|
+| SCR-300 무전기 | Belt / Torso, Shoulders | 예 (등짐 무전기) |
+| M1 박격포 포신 | Belt / Shoulders | 예 (멜빵 등짐) |
+| M1 박격포 밑판 | Belt / Torso | 예 ("heavy back load") |
+| M1 박격포 양각대 | Belt / Waist | 아니오 (묶음 휴대) |
+| AN/PRC-163 | Belt / Shoulders | 아니오 (휴대용 무전기) |
+| 의무 가방 | HD_MedicalBag / Shoulders | 아니오 (어깨걸이) |
+| 무기 체계 시험 하네스(M6) | Belt / Waist | 아니오 |
+| 화염방사기 연료통 | — | 의복이 아님. 무기(`HD_Gun_M2FlameThrower_Weapon`) 그림·질량의 일부 |
+
+- 사용자 결정(2026-12-03): CE 장비 중 **배낭만** 허용, 등 장비와 배낭은 **택일**.
+- Main(중립 훅, CE 이름 없음):
+  - `Helodrace.BackGearExtension`(표식 DefModExtension, `Source/Helodrace/Helod/BackGearExtension.cs`). SCR-300, 포신, 밑판에 붙였다. Main 동작은 바뀌지 않는다.
+  - `HelodRaceSettingsDef.whiteApparelLayers`: 모든 층이 이 목록에 든 의복도 헤로드에게 허용. Main에서는 비어 있다.
+- 어댑터:
+  - `Patches/CombatExtended_HelodBackGear.xml`: `whiteApparelLayers`에 `Backpack`. CE 배낭 3종과 다른 모드의 CE 배낭이 들어온다. 배낭은 `renderUtilityAsPack`이라 헤로드 몸 변형 그림 없이 허용된다(`HelodBodyVariants.IsIndependent`). 웹빙 등 다른 CE 장비는 여전히 막힌다.
+  - 같은 파일: SCR-300과 AN/PRC-163을 CE 장거리 무전기(`ApparelDefExtension.isRadioPack`)로 인정. CE 포격 지정(`Verb_MarkForArtilleryCE`) 조건을 채운다.
+  - 규칙 한 곳: `Source/HelodraceCombatExtended/CEBackGear.cs`의 `ApparelUtility.CanWearTogether` Postfix. 등 장비와 `Backpack` 층 의복은 함께 입을 수 없다. 착용·옷차림 최적화·생성 모두 이 함수를 쓴다.
+- 계획과 다른 점: 처음 생각은 등 장비를 `Backpack` 층으로 옮기는 것이었다. 그러나 박격포 짐은 "그룹을 달리해 한 사람이 둘 이상 질 수 있게" 설계되어 있다(Items_GreatWar.xml 주석). 층·그룹을 옮기면 포신+밑판을 한 사람이 못 지게 된다. 그래서 층은 그대로 두고 배낭과의 관계만 Postfix로 정했다. 등 장비끼리의 기존 관계(무전기와 포신·밑판은 같은 Belt 층·겹치는 그룹이라 택일, 포신+밑판은 함께)는 CE에서도 같다.
+
+### 35.3 야간 투시
+
+- 헤로드 자체 처리: GPNVG-18(`HD_FASTMTPart_GPNVG18`, 슬롯 `HD_MH_Slot_NightVision`)은 조명과 무관한 상시 보정(`AimingDelayFactor` −0.10, `ShootingAccuracyFactor_Short/Medium/Long` ×1.05/1.10/1.15)으로 야간 전투를 대신했다. 바닐라에 어둠 명중 모델이 없어서 쓴 대용이다. CE는 `ShootingAccuracyFactor_*`를 읽지 않는다(CE 원본 검색 0건).
+- CE: `NightVisionEfficiency`(폰 스탯)는 `StatPart_StatMaxima`가 착용 의복의 `NightVisionEfficiency_Apparel`, 무기, 이식물 중 최댓값을 고른다. 의복 값은 ThingDef+품질 단위로 캐시되므로(`EquipmentStatKey`) 헬멧 한 개체에 어떤 부품이 달렸는지 반영할 수 없다.
+- 수정:
+  - `Patches/CombatExtended_HelodNightVision.xml`: CE에서 GPNVG-18의 상시 보정 `statModifiers`를 지우고, 어댑터 `NightVisionPartExtension`(`nightVisionEfficiency` 0.6 = CE 고급 야간 투시경)을 붙인다.
+  - `Source/HelodraceCombatExtended/CENightVision.cs`: `StatPart_ModularNightVisionCE`를 `NightVisionEfficiency`에 추가. 착용 의복의 `CompModularArmor.InstalledParts`를 직접 읽어 최댓값으로 합친다. 부품을 떼면 바로 0이 되고, 고글·이식물과 더하지 않는다. 정보 창에 "헬멧 야간 투시경 (GPNVG-18)" 줄이 나온다(EN/KO Keyed).
+  - 이 값은 CE 명중 어둠 보정(`CE_Utility` 조명 감쇠), AI 사격 모드·기회 사격 판단(`CompFireSelection`, `CompOpportunisticSwitch`)이 모두 쓴다.
+
+### 35.4 검증
+
+- 빌드: Main `Helodrace.csproj`, 어댑터(새 Main DLL 참조) 모두 경고 0·오류 0(임시 출력 폴더로 빌드, DLL 미커밋).
+- XML: 바뀐 파일 전부 파싱 성공. Main Defs 병합 문서에서 xpath 대상 수: 몸 그룹 4개 각 1, GPNVG-18 `statModifiers` 1·Def 1, 종족 설정 1(`whiteApparelLayers`는 없음 → nomatch 쪽 추가), 무전기 2.
+- CE 끔: Main 변경은 표식 확장과 빈 `whiteApparelLayers`뿐이라 착용·그림·스탯이 같다.
+
+### 35.5 인게임 확인 목록
+
+1. 헤로드와 인간이 DefenTech·IronHide 방패를 낀다. 왼팔을 잃은 헤로드도 왼어깨가 있으면 낀다. 방패에 둔상이 통과할 때 오류 없이 팔(없으면 왼어깨)이 맞는다.
+2. 헤로드가 CE 배낭(일반·아이·부족)을 낀다. 웹빙(전술 조끼)은 여전히 "종족 제한"으로 못 낀다.
+3. SCR-300·포신·밑판을 진 헤로드에게 배낭을 입히면 등 장비를 벗고, 반대도 같다. 포신+밑판은 함께 진다. SCR-300 + 웹빙 없는 흉부 장비 조합은 전과 같다.
+4. SCR-300·AN/PRC-163 정보 창에 CE "장거리 무전기: 예". 쌍안경 등 포격 지정이 박격포 없이도 가능.
+5. GPNVG-18 단 FAST MT 착용자의 정보 창 야간 투시 효율 60%, 부품을 떼면 0%. 밤에 어두운 표적 명중률이 오른다. CE에서 GPNVG-18 상시 명중·조준 보정은 사라진다.
+6. CE 끈 상태에서 방패·무전기·박격포 짐·GPNVG-18 동작이 이전과 같다.

@@ -303,6 +303,9 @@
         <li>Shoulders</li>
       </bodyPartGroups>
     </apparel>
+    <modExtensions>
+      <li Class="Helodrace.BackGearExtension" />
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="HD_M1MortarLoadBase">
@@ -324,6 +327,9 @@
     <comps>
       <li Class="Helodrace.CompProperties_MortarBaseplateAssembly" />
     </comps>
+    <modExtensions>
+      <li Class="Helodrace.BackGearExtension" />
+    </modExtensions>
   </ThingDef>
 
   <ThingDef ParentName="HD_M1MortarLoadBase">

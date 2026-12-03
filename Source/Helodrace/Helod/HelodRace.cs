@@ -30,6 +30,9 @@ namespace Helodrace
         public List<HelodApparelGraphic> apparelGraphics = new List<HelodApparelGraphic>();
         public List<ThingDef> apparelList = new List<ThingDef>();
         public List<ThingDef> whiteApparelList = new List<ThingDef>();
+        // Apparel whose layers all belong to this list is permitted too. Empty in
+        // Helodrace; integrations that add a layer of carrying gear fill it.
+        public List<ApparelLayerDef> whiteApparelLayers = new List<ApparelLayerDef>();
         public List<ThingDef> earCoveringApparel = new List<ThingDef>();
         // Hides the ear render nodes without the covered-ears hediff.
         public List<ThingDef> earHidingApparel = new List<ThingDef>();
@@ -163,7 +166,13 @@ namespace Helodrace
                     if (PawnRenderNodeWorker_HelodAppendage.MatchesEar(part, "right ear")) RightEarParts.Add(part);
                 }
             foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
-                if (def.apparel != null) apparelOwners[def.apparel] = def;
+            {
+                if (def.apparel == null) continue;
+                apparelOwners[def.apparel] = def;
+                if (settings.whiteApparelLayers.Count > 0 && !def.apparel.layers.NullOrEmpty()
+                    && def.apparel.layers.TrueForAll(settings.whiteApparelLayers.Contains))
+                    permittedApparel.Add(def);
+            }
             foreach (HelodApparelGraphic entry in settings.apparelGraphics)
                 if (entry.key != null) apparelPaths[entry.key] = entry.value;
             exclusiveApparel.UnionWith(settings.apparelList);
