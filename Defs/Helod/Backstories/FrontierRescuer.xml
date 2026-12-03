@@ -20,7 +20,7 @@
     <degreeDatas>
       <li>
         <label>gunslinger</label>
-        <description>Years as a wandering frontier gunslinger taught [PAWN_nameDef] to aim quickly and reload a revolver even faster. Ranged warmup time ×80%; with personal weapon reloading on, revolver reload time ×30%; with it off, ranged cooldown time ×85% and fanning recovery is halved. Pistol sharpshooter modes reach 3 cells further. This training comes from the wandering frontier gunslinger backstory.</description>
+        <description>Years as a wandering frontier gunslinger taught [PAWN_nameDef] to aim quickly and reload a revolver even faster. Ranged warmup time ×80%; with personal weapon reloading on, revolver reload time ×30%; with it off, ranged cooldown time ×85% and fanning recovery is halved. Pistol sharpshooter modes reach 3 cells further either way. This training comes from the wandering frontier gunslinger backstory.</description>
         <statFactors><AimingDelayFactor>0.8</AimingDelayFactor></statFactors>
       </li>
     </degreeDatas>

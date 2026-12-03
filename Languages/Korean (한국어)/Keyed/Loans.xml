@@ -26,7 +26,7 @@
   <HD_Loan_DeliveryCancelled>대출금 인도가 취소되었습니다. 인도되지 않은 금액은 갚을 필요가 없습니다.</HD_Loan_DeliveryCancelled>
   <HD_Loan_Repaid>{0} 스탈러를 상환했습니다. 이자 {1}, 원금 {2}에 충당했습니다. 남은 채무: {3} 스탈러.</HD_Loan_Repaid>
   <HD_Loan_OverdueTitle>대출 상환 기한 경과</HD_Loan_OverdueTitle>
-  <HD_Loan_Overdue>{0}와의 대출 계약이 연체되었습니다. 갚아야 할 금액은 {1} 스탈러입니다. 전신기나 무전기의 전국산업신용회사 대출 계약서에서 상환하십시오.\n\n이번 연체를 손해 장부에 기록하고 일반 우호도 30점과 금융 우호도 일부를 차감했습니다. 이제 이자가 하루 {2}%씩 붙으며, 추심원이 {3}일마다 찾아와 정착지에 보관한 스탈러를 가져갑니다. 채무를 모두 갚기 전까지 신규 대출이 제한됩니다.</HD_Loan_Overdue>
+  <HD_Loan_Overdue>{0}과(와)의 대출 계약이 연체되었습니다. 갚아야 할 금액은 {1} 스탈러입니다. 전신기나 무전기의 전국산업신용회사 대출 계약서에서 상환하십시오.\n\n이번 연체를 손해 장부에 기록하고 일반 우호도 30점과 금융 우호도 일부를 차감했습니다. 이제 이자가 하루 {2}%씩 붙으며, 추심원이 {3}일마다 찾아와 정착지에 보관한 스탈러를 가져갑니다. 채무를 모두 갚기 전까지 신규 대출이 제한됩니다.</HD_Loan_Overdue>
   <HD_Loan_CollectionTitle>채무 추심</HD_Loan_CollectionTitle>
   <HD_Loan_CollectionShort>{0}의 추심원이 연체 대출금으로 정착지에서 {1} 스탈러를 가져갔습니다. 아직 {2} 스탈러가 남았으며, 부족분으로 일반 우호도 {3}점이 깎였습니다. 추심원은 {4}일 뒤 다시 찾아옵니다.</HD_Loan_CollectionShort>
   <HD_Loan_CollectionSettled>{0}의 추심원이 정착지에서 {1} 스탈러를 가져가 연체 대출을 정산했습니다.</HD_Loan_CollectionSettled>
