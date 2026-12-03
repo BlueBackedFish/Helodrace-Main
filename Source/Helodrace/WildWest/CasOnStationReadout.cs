@@ -12,7 +12,7 @@ namespace Helodrace
     // Lists close air support flights on station over the current map in the
     // bottom-right readout, in the weather line's style: aircraft and the time
     // left on station. Clicking a line opens the support window on its CAS tab
-    // for a colonist with an SCR-300.
+    // for a colonist with an SCR-300. The quick support buttons sit above it.
     [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoDate))]
     public static class CasOnStationReadout
     {
@@ -25,18 +25,21 @@ namespace Helodrace
         {
             if (WorldRendererUtility.WorldSelected) return;
             Map map = Find.CurrentMap;
-            MapComponent_HelodCasSupport support = map?.GetComponent<MapComponent_HelodCasSupport>();
-            if (support == null) return;
-            flights.Clear();
-            flights.AddRange(support.ActivePlaytimes);
-            if (flights.Count == 0) return;
-            int now = Find.TickManager.TicksGame;
-            for (int i = flights.Count - 1; i >= 0; i--)
+            if (map == null) return;
+            MapComponent_HelodCasSupport support = map.GetComponent<MapComponent_HelodCasSupport>();
+            if (support != null)
             {
-                curBaseY -= RowHeight;
-                DrawRow(new Rect(leftX - 20f, curBaseY, width + 20f, RowHeight), flights[i], map, now);
+                flights.Clear();
+                flights.AddRange(support.ActivePlaytimes);
+                int now = Find.TickManager.TicksGame;
+                for (int i = flights.Count - 1; i >= 0; i--)
+                {
+                    curBaseY -= RowHeight;
+                    DrawRow(new Rect(leftX - 20f, curBaseY, width + 20f, RowHeight), flights[i], map, now);
+                }
+                flights.Clear();
             }
-            flights.Clear();
+            QuickSupportHud.Draw(leftX, width, ref curBaseY, map);
         }
 
         private static void DrawRow(Rect rect, HelodCasPlaytimeState flight, Map map, int now)

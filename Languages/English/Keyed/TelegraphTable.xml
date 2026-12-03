@@ -214,18 +214,20 @@
   <HD_CAS_Attack_Maverick>AGM-65 Maverick</HD_CAS_Attack_Maverick>
   <HD_CAS_Attack_GBU31>GBU-31 JDAM</HD_CAS_Attack_GBU31>
   <HD_CAS_Attack_GBU54>GBU-54 LJDAM</HD_CAS_Attack_GBU54>
-  <HD_CAS_Desc_Strafing>GAU-8/A 30 mm cannon pass over a 30-cell corridor.</HD_CAS_Desc_Strafing>
-  <HD_CAS_Desc_Hydra70>Select an entry point and the center of a seven-rocket attack corridor.</HD_CAS_Desc_Hydra70>
-  <HD_CAS_Desc_AGR20A>Select one target, then choose how many guided rockets to launch.</HD_CAS_Desc_AGR20A>
-  <HD_CAS_Desc_Maverick>Launch one heavy anti-armor missile.</HD_CAS_Desc_Maverick>
-  <HD_CAS_Desc_GBU31>Drop one 2,000 lb GPS-guided bomb.</HD_CAS_Desc_GBU31>
-  <HD_CAS_Desc_GBU54>Drop one dual-mode precision-guided bomb.</HD_CAS_Desc_GBU54>
+  <HD_CAS_Attack_Hellfire>AGM-114 Hellfire</HD_CAS_Attack_Hellfire>
+  <HD_CAS_Desc_Strafing>Each aircraft of the pair makes a GAU-8/A 30 mm cannon pass over a 30-cell corridor.</HD_CAS_Desc_Strafing>
+  <HD_CAS_Desc_Hydra70>Select an entry point and the center of the attack corridor. Each aircraft fires one seven-rocket pod.</HD_CAS_Desc_Hydra70>
+  <HD_CAS_Desc_AGR20A>Select one target, then choose how many guided rockets each aircraft launches.</HD_CAS_Desc_AGR20A>
+  <HD_CAS_Desc_Maverick>Each aircraft launches one heavy anti-armor missile.</HD_CAS_Desc_Maverick>
+  <HD_CAS_Desc_GBU31>Each aircraft drops one 2,000 lb GPS-guided bomb.</HD_CAS_Desc_GBU31>
+  <HD_CAS_Desc_GBU54>Each aircraft drops one dual-mode precision-guided bomb.</HD_CAS_Desc_GBU54>
+  <HD_CAS_Desc_Hellfire>Each MQ-1C of the pair launches one AGM-114 Hellfire from level flight. A pair carries eight in all, four under each drone's wings. The flight is billed once when it is requested, not per attack.</HD_CAS_Desc_Hellfire>
   <HD_CAS_SequentialEntryPrompt>Select an aircraft entry point within {0} cells of the map edge.</HD_CAS_SequentialEntryPrompt>
   <HD_CAS_SequentialTargetPrompt>Entry point set. Select {0} targets in firing order. A target may be selected repeatedly.</HD_CAS_SequentialTargetPrompt>
   <HD_CAS_SequentialTargetProgress>Target {0}/{1} designated. Select the next target.</HD_CAS_SequentialTargetProgress>
-  <HD_CAS_HydraRoutePrompt>Drag from within {0} cells of the map edge to the center of the rocket attack area. Seven rockets will cover a corridor {1} cells long and {2} cells wide.</HD_CAS_HydraRoutePrompt>
+  <HD_CAS_HydraRoutePrompt>Drag from within {0} cells of the map edge to the center of the rocket attack area. Each aircraft fires seven rockets along a corridor {1} cells long and {2} cells wide.</HD_CAS_HydraRoutePrompt>
   <HD_CAS_AmmoExhausted>No ammunition remains for that weapon.</HD_CAS_AmmoExhausted>
-  <HD_CAS_AGR20LaunchCountOption>Launch {0} AGR-20A</HD_CAS_AGR20LaunchCountOption>
+  <HD_CAS_AGR20LaunchCountOption>Launch {0} AGR-20A from each aircraft</HD_CAS_AGR20LaunchCountOption>
   <HD_CAS_AreaTargetPrompt>Entry point set. Click the center of the area to attack.</HD_CAS_AreaTargetPrompt>
   <HD_TelegraphTable_ForwardBaseDoc_Division>EXPEDITIONARY LOGISTICS DIVISION</HD_TelegraphTable_ForwardBaseDoc_Division>
   <HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>Official provider document</HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>
@@ -270,7 +272,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>per 30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
   <!-- Support radio menu -->
   <HD_SupportRadio_Call_Label>Call support</HD_SupportRadio_Call_Label>
-  <HD_SupportRadio_Call_Desc>Request a service from a contracted forward base in range. Requests are sorted into tabs; each shows the uses left this billing period or the price of one call. Requests that need a target start targeting as soon as they are picked. Requests kept in quick support are called with one click from the panel beside the window.</HD_SupportRadio_Call_Desc>
+  <HD_SupportRadio_Call_Desc>Request a service from a contracted forward base in range. Requests are sorted into tabs; each shows the uses left this billing period or the price of one call. Requests that need a target start targeting as soon as they are picked. Requests kept in quick support are called with one click from the panel beside the window or from the quick support buttons on the map.</HD_SupportRadio_Call_Desc>
   <HD_SupportRadio_Repeat_Label>Repeat last request</HD_SupportRadio_Repeat_Label>
   <HD_SupportRadio_Repeat_Desc>Send the last request again:
 {0}</HD_SupportRadio_Repeat_Desc>
@@ -305,9 +307,12 @@
   <HD_SupportWindow_Presets>Quick support</HD_SupportWindow_Presets>
   <HD_SupportWindow_AddPreset>Add to quick support</HD_SupportWindow_AddPreset>
   <HD_SupportWindow_RemovePreset>Remove from quick support</HD_SupportWindow_RemovePreset>
-  <HD_SupportWindow_PresetsEmpty>Press + beside a request to keep it here. Quick support is shared by every radio and calls the request with one click.</HD_SupportWindow_PresetsEmpty>
+  <HD_SupportWindow_PresetsEmpty>Press + beside a request to keep it here. Quick support is shared by every radio and calls the request with one click, here or from the buttons at the bottom right of the map.</HD_SupportWindow_PresetsEmpty>
   <HD_SupportWindow_PresetUnavailable>This radio cannot send this request now.</HD_SupportWindow_PresetUnavailable>
   <HD_SupportWindow_PresetsFull>Quick support holds at most {0} requests.</HD_SupportWindow_PresetsFull>
+  <HD_SupportWindow_ShowOnMap>On map</HD_SupportWindow_ShowOnMap>
+  <HD_SupportWindow_ShowOnMapTip>Show quick support as buttons at the bottom right of the map while a colonist with an SCR-300 or a radio station is on that map.</HD_SupportWindow_ShowOnMapTip>
+  <HD_QuickSupportHud_OpenTip>Open the support window on the radio these buttons call through: a colonist with an SCR-300 (a selected one first), otherwise a radio station on this map.</HD_QuickSupportHud_OpenTip>
   <HD_SupportWindow_ChoiceTip>Clicking the request sends it with the highlighted method. Quick support keeps the method picked when the request was added.</HD_SupportWindow_ChoiceTip>
   <HD_CasReadout_OnStation>{0} on station: {1}</HD_CasReadout_OnStation>
   <HD_CasReadout_Tip>{0} flight from {1}.

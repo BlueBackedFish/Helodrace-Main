@@ -32,6 +32,7 @@ namespace Helodrace
         private List<SupportRequest> presets = new List<SupportRequest>();
         private Dictionary<string, string> choices = new Dictionary<string, string>();
         private bool panelOpen = true;
+        private bool showOnMap = true;
 
         public GameComponent_SupportPresets(Game game)
         {
@@ -40,6 +41,13 @@ namespace Helodrace
         public static GameComponent_SupportPresets Current => Verse.Current.Game?.GetComponent<GameComponent_SupportPresets>();
 
         public List<SupportRequest> Presets => presets;
+
+        // Whether the presets are drawn as buttons on the map screen (QuickSupportHud).
+        public bool ShowOnMap
+        {
+            get => showOnMap;
+            set => showOnMap = value;
+        }
 
         public bool PanelOpen
         {
@@ -96,6 +104,7 @@ namespace Helodrace
             Scribe_Collections.Look(ref presets, "presets", LookMode.Deep);
             Scribe_Collections.Look(ref choices, "choices", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref panelOpen, "panelOpen", true);
+            Scribe_Values.Look(ref showOnMap, "showOnMap", true);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 presets ??= new List<SupportRequest>();
@@ -283,8 +292,13 @@ namespace Helodrace
         private void DrawPresets(Rect rect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(rect.x, rect.y, rect.width, HeaderHeight).ToGame(), "HD_SupportWindow_Presets".Translate());
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 124f, HeaderHeight).ToGame(), "HD_SupportWindow_Presets".Translate());
             Text.Font = GameFont.Small;
+            bool showOnMap = Presets.ShowOnMap;
+            Rect mapToggle = new Rect(rect.xMax - 120f, rect.y + 6f, 120f, 24f);
+            Widgets.CheckboxLabeled(mapToggle.ToGame(), "HD_SupportWindow_ShowOnMap".Translate(), ref showOnMap);
+            TooltipHandler.TipRegion(mapToggle.ToGame(), "HD_SupportWindow_ShowOnMapTip".Translate());
+            Presets.ShowOnMap = showOnMap;
             Rect body = new Rect(rect.x, rect.y + HeaderHeight, rect.width, rect.height - HeaderHeight);
             Widgets.DrawMenuSection(body.ToGame());
             Rect inner = UiMath.Inset(body, 6f);

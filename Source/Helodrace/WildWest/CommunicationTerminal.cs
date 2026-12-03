@@ -83,6 +83,8 @@ namespace Helodrace
             return !Serves(target) ? (IsIntranet ? "HD_Intranet_WrongProvider" : IsWireless ? "HD_Radio_WrongProvider" : "HD_Telegraph_WrongProvider").Translate().ToString() : null;
         }
 
+        public void RememberSupportRequest(SupportRequest request) => lastSupportRequest = request;
+
         public override void PostExposeData()
         {
             base.PostExposeData();
@@ -102,7 +104,7 @@ namespace Helodrace
             }
 
             foreach (Gizmo gizmo in SupportRadioMenu.Gizmos(new SupportRadioSource(this),
-                parent.def.uiIcon, lastSupportRequest, request => lastSupportRequest = request))
+                parent.def.uiIcon, lastSupportRequest, RememberSupportRequest))
             {
                 yield return gizmo;
             }
