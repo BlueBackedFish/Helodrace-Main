@@ -1847,11 +1847,11 @@ Main `Defs` 전체에서 `<tools>`를 가진 Def 46개를 조사했다(근접 �
 5. GPNVG-18 단 FAST MT 착용자의 정보 창 야간 투시 효율 60%, 부품을 떼면 0%. 밤에 어두운 표적 명중률이 오른다. CE에서 GPNVG-18 상시 명중·조준 보정은 사라진다.
 6. CE 끈 상태에서 방패·무전기·박격포 짐·GPNVG-18 동작이 이전과 같다.
 
-## 32. P 후속: 소총·중기관총탄 CE 추가 (2026-12-03, 진행 중)
+## 36. P 후속: 소총·중기관총탄 CE 추가 (2026-12-03)
 
 §31.7의 남은 탄종을 CE에 올린다(사용자 결정: 7.62x51, 5.56x45, 12.7x99, 이미 대응되는 탄은 추가 안 함, 예광은 공용 텍스처, HEIAP·APEI는 피해 순서를 다르게). CE 세트는 `AmmoSet_556x45mmNATO`, `AmmoSet_762x51mmNATO`, `AmmoSet_50BMG`이고 CE 원본 Def는 건드리지 않는다.
 
-### 32.1 대응 표
+### 36.1 대응 표
 
 CE 세트의 기존 탄: 5.56·7.62은 FMJ·AP·HP·소이(`IncendiaryAP`)·HE(`ExplosiveAP`)·Sabot, 12.7은 FMJ·AP·소이·HE·Sabot. CE에는 예광 개념이 없다.
 
@@ -1875,15 +1875,57 @@ CE 세트의 기존 탄: 5.56·7.62은 FMJ·AP·HP·소이(`IncendiaryAP`)·HE(`
 | 12.7 | M903 SLAP | 기존 Sabot | |
 | 12.7 | M17 | **추가: 예광** | |
 | 12.7 | M20 API-T, MK300, M962 | 제외 | 소이/SLAP + 예광 조합. 기존 소이·Sabot과 예광으로 갈음 |
-| 12.7 | MK211 HEIAP | **추가** | 분류 `HD_HEIAP`, 피해 순서 §32.2 |
-| 12.7 | MK169 APEI | **추가** | 분류 `HD_APEI`, 피해 순서 §32.2 |
+| 12.7 | MK211 HEIAP | **추가** | 분류 `HD_HEIAP`, 피해 순서 §36.2 |
+| 12.7 | MK169 APEI | **추가** | 분류 `HD_APEI`, 피해 순서 §36.2 |
 
 CE 기존 `AP-HE`(12.7 HE)는 CE 소유라 그대로 둔다(폭발이 일반 `Bomb_Secondary`로 관통 여부와 무관하게 들어간다).
 
-### 32.2 HEIAP·APEI 피해 순서 (사용자 확인 대기)
+### 36.2 HEIAP·APEI 피해 순서 (사용자 확정: 이름 순서대로)
 
-CE의 현재 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해 뒤에 2차 피해(폭발·화염)를 같은 명중에 곧바로 넣는다. 방호구를 뚫었는지와 무관하다(방패가 막으면 건너뜀). 비폰(건물·차량)은 주 피해 뒤에 2차를 넣는다. 즉 CE는 "관통 후 내부 효과"를 구분하지 않는다.
+CE의 기존 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해 뒤에 2차 피해(폭발·화염)를 같은 명중에 곧바로 넣는다. 방호구를 뚫었는지와 무관하다(방패가 막으면 건너뜀). 비폰(건물·차량)은 주 피해 뒤에 2차를 넣는다. 즉 CE는 "관통 후 내부 효과"를 구분하지 않는다.
+실물: Raufoss Mk 211은 텅스텐 관통자와 폭발·소이 혼합물을 지닌 탄이며 관통 뒤 신관이 작동하는 설계로 알려져 있다. Mk 169 APEI의 공개 신관 자료는 찾지 못했다. 그래서 실물 대신 이름 순서(HE가 앞 / AP가 앞)를 따르기로 했다(사용자 선택).
 
-실물: Raufoss Mk 211(HEIAP)은 텅스텐 관통자와 폭발·소이 혼합물을 지닌 탄으로, 얇은 장갑이나 외피를 뚫은 뒤 신관이 작동하는 설계로 알려져 있다. Mk 169 APEI는 공개 신관 자료를 찾지 못했다(검색 결과 없음). 이름 순서(HE가 앞 / AP가 앞)를 따르는 해석도 가능하다.
+| 탄 | 순서 | 관통 실패 시 |
+|---|---|---|
+| MK211 HEIAP (`HD_HEIAP`) | 폭발·소이가 방호 표면에 먼저 들어가고, 이어 관통체가 방호를 판정한다 | 표면 효과는 이미 들어갔다 |
+| MK169 APEI (`HD_APEI`) | 관통체가 방호를 먼저 판정하고, 관통에 성공했을 때에만 안쪽에서 폭발·소이가 들어간다 | 내부 효과 없음 |
 
-제안과 선택지는 사용자 확인 후 이 절에 확정해 적는다.
+구현(`CEFillerTiming.cs`, 탄 Def의 `CEFillerTiming` 확장 `timing` = `Surface` / `AfterPenetration`):
+- CE의 후처리(`Harmony_DamageWorker_AddInjury_ApplyDamageToPart.Postfix`)는 이 확장이 있는 탄이면 건너뛴다.
+- `ApplyDamageToPart` 앞에서 Surface면 2차 피해를 먼저 넣는다. 2차 피해는 자기 피해 종류의 방호(열·폭발)를 따로 거친다.
+- `ArmorUtilityCE.GetAfterArmorDamage` 뒤에서 "관통했는가"(튕김·방패 흡수 아님, 남은 피해량 > 0; 부분 관통 포함)를 기록하고, `ApplyDamageToPart` 뒤에서 AfterPenetration이면 관통했을 때에만 2차 피해를 넣는다. 기록이 없으면(방호 계산을 안 거침) 관통으로 본다.
+- 비폰(건물·차량)은 CE 순서 그대로다(관통 여부를 CE가 알려 주지 않는다).
+- 탄심 등급: `HD_HEIAP`은 텅스텐, `HD_APEI`는 경강(`CEBallisticScope.ClassOf`, Main 값과 같다).
+- CE 기존 `AP-HE`(12.7 HE)는 CE 소유라 CE 순서(주 피해 직후)를 유지한다.
+
+### 36.3 추가한 것
+
+- `Defs/Ammo/Ammo_HelodRifleVariantsCE.xml`: 탄·투사체·제작법 7종 (5.56 M856A1 예광, 7.62 M80A1 EPR·M62 예광·M198 듀플렉스, 12.7 M17 예광·MK211 HEIAP·MK169 APEI). 한국어는 `DefInjected/ThingDef`·`RecipeDef/HelodraceCE_RifleVariants.xml`.
+- `Patches/CombatExtended_HelodRifleAmmoSets.xml`: `AmmoSet_556x45mmNATO`·`AmmoSet_762x51mmNATO`·`AmmoSet_50BMG`의 `ammoTypes`에 덧붙인다(기존 탄은 그대로, `_SB` 세트는 확장하지 않음).
+- 분류 4종(`AmmoCategories_HelodCE.xml`, 한국어 `HelodraceCE_AmmoCategories.xml`): `HD_Tracer` 예광탄, `HD_Duplex` 듀플렉스탄, `HD_HEIAP` 고폭 소이 철갑탄, `HD_APEI` 철갑 폭발 소이탄. M80A1은 `HD_EnhancedPenetrator`(§31) 재사용.
+- 예광 투사체는 Main 공용 텍스처 `Projectiles/Common/Bullet_Big_Tracer`(`TransparentPostLight`)를 쓴다. CE에는 예광 표시 장치가 없어 투사체 그림으로 구분한다.
+- M80A1은 Main `HD_Bullet_76251M80A1_Proj`를 파편화 출처로 연결(§26.1, 파편 1개). 듀플렉스는 CE `pelletCount` 2, `spreadMult` 1.2.
+- 그래프 탄 그림(`GraphAmmoImagesCE.xml`): M856A1, M80A1, M62, M198을 Main 탄 그림에 연결. 12.7은 그래프 화기가 없어 없다.
+
+### 36.4 검증
+
+- XML 7개 파싱 통과. 부모 Def(`556x45mmNATOBase` 등), `AmmoRecipeBase`, `TableMachining`, `FSX`, `Flame_Secondary`, `Bomb_Secondary`, 그래프 탄 8종, 분류 5종 참조 확인(CE Defs와 Main Defs 대조).
+- 어댑터 빌드 오류 0, 경고 0(출력은 임시 폴더, DLL 커밋 없음).
+- 게임은 돌리지 않았다. 수치(피해·관통·제작 재료)는 CE 같은 구경 탄과 Main 값을 보고 정한 게임 값이다.
+
+### 36.5 인게임 확인 목록
+
+1. 로드 로그에 `Could not resolve cross-reference`, `AmmoCategoryDef`, `CEFillerTiming`, Harmony 패치 오류가 없는지.
+2. 5.56·7.62·12.7 탄약 선택(CE 탄약 버튼)에 CE 기존 탄이 그대로 있고 새 탄이 덧붙는지. 분류 라벨이 한국어로 나오는지.
+3. 새 탄이 제작대(`TableMachining`)에 나오고 재료·작업량이 맞는지. MK211·MK169는 강철+FSX.
+4. 예광: 투사체가 공용 예광 그림으로 날고, 탄 카드 분류가 "예광탄"인지.
+5. M198: 한 발에 두 발이 나가고 가까이 맞는지. M80A1: 폰 사격 시 파편 상처 1개.
+6. MK211(HEIAP): 방탄복 위에 먼저 폭발·화염 피해가 방호구에 들어가는지(방호구 내구가 폭발로 먼저 깎임), 관통체가 이어서 뚫는지.
+7. MK169(APEI): 방탄복에 막혔을 때 안쪽 폭발·화염이 없고, 뚫렸을 때에만 같은 부위에 폭발·화염 상처가 나는지. 맨몸에는 두 탄 모두 폭발·화염이 들어가는지.
+8. 건물·차량에 쏘면 CE 순서(주 피해 뒤 2차)로 들어가는지.
+
+### 36.6 남은 문제
+
+- M196·M856, M62A1, M959·M962 SLAP-T, M20·MK300 API-T(Main에는 있고 CE에는 올리지 않음): 대응 표의 근거대로 제외. 필요하면 별도 결정.
+- 비폰 대상의 관통 후 효과는 CE가 관통 여부를 주지 않아 구분하지 못한다.
+- 아음속·연습탄은 Main에도 소총탄 아이템이 없어 올릴 대상이 없다.
