@@ -715,12 +715,16 @@ namespace Helodrace.ModernWar.ModularGraph
             Text.Font = GameFont.Small;
             y += 6f;
 
+            // The reliability model only runs for a faulty setup; hovering a tile that would introduce a fault also shows it.
+            if (stats.HasFault || (preview != null && preview.HasFault))
+            {
             Heading(ref y, w, "HDG_Stats_Reliability".Translate());
             DrawReliabilityBar(new Rect(0f, y, w, 16f), stats, preview);
             y += 20f;
             StatRow(ref y, w, "HDG_Stats_CycleChance".Translate(stats.CycleChance.ToStringPercent("0.00")), "reliability",
                 preview == null ? (float?)null : (preview.CycleChance - stats.CycleChance) * 100f, "0.00", false, "%");
-            Paragraph(ref y, w, "HDG_Stats_Stoppage".Translate(stats.RoundsPerStoppage >= 100000f ? "∞" : stats.RoundsPerStoppage.ToString("0")), Color.white);
+            if (stats.HasFault)
+                Paragraph(ref y, w, "HDG_Stats_Stoppage".Translate(stats.RoundsPerStoppage.ToString("0")), Color.white);
 
             Rect factorsHeader = new Rect(0f, y, w, 24f);
             Widgets.DrawBoxSolid(factorsHeader.ToGame(), new Color(0.13f, 0.145f, 0.15f).ToGame());
@@ -739,6 +743,7 @@ namespace Helodrace.ModernWar.ModularGraph
                         factor.multiplier < 0.97f ? BadText : new Color(1f, 0.85f, 0.6f));
             }
             y += 6f;
+            }
             Text.Font = GameFont.Tiny;
             Paragraph(ref y, w, "HDG_Stats_Experimental".Translate(), new Color(0.6f, 0.65f, 0.66f));
             Text.Font = GameFont.Small;

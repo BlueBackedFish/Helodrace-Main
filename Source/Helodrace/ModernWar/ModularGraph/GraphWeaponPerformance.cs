@@ -21,7 +21,8 @@ namespace Helodrace.ModernWar.ModularGraph
     /// Experimental cycling model for the part graph. Gas drive at the port (barrel and gas
     /// setting) is balanced against the recoiling mass (buffer); too little short-strokes the
     /// carrier, too much batters it. Loose fits and part quality multiply the chance that a
-    /// cycle completes. Results are shown in the modding window only.
+    /// cycle completes. The model is active only while a factor flags a fault; a sound setup
+    /// always cycles. Results are shown in the modding window only.
     /// </summary>
     public sealed class GraphWeaponPerformance
     {
@@ -39,6 +40,9 @@ namespace Helodrace.ModernWar.ModularGraph
         public int Burst { get; private set; } = 1;
         public int Capacity { get; private set; }
         public bool CanFire => missingSlots.Count == 0;
+
+        /// <summary>True when the setup has a loose fit, a poor part or an unbalanced gas system, which is when stoppages can happen.</summary>
+        public bool HasFault => factors.Count > 0;
 
         /// <summary>Average rounds between stoppages.</summary>
         public float RoundsPerStoppage => CycleChance >= 1f ? float.PositiveInfinity : 1f / (1f - CycleChance);
@@ -91,9 +95,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 result.RoundsPerMinute = frame.roundsPerMinute * Mathf.Clamp(speed, 0.6f, 1.4f);
             }
 
-            float chance = frame.baseReliability;
-            foreach (GraphReliabilityFactor factor in result.factors) chance *= factor.multiplier;
-            result.CycleChance = Mathf.Clamp01(chance);
+            // A sound setup never stops; the reliability model only applies once a factor flags a fault.
+            if (result.HasFault)
+            {
+                float chance = frame.baseReliability;
+                foreach (GraphReliabilityFactor factor in result.factors) chance *= factor.multiplier;
+                result.CycleChance = Mathf.Clamp01(chance);
+            }
             return result;
         }
 

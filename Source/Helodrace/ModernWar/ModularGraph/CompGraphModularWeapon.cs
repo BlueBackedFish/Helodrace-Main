@@ -308,12 +308,15 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponPerformance stats = Performance;
             if (stats == null) return null;
             if (!stats.CanFire) return "HDG_Inspect_CannotFire".Translate();
-            string text = "HDG_Inspect_Reliability".Translate(stats.RoundsPerStoppage >= 100000f
-                ? "∞" : stats.RoundsPerStoppage.ToString("0"));
+            string text = stats.HasFault
+                ? "HDG_Inspect_Reliability".Translate(stats.RoundsPerStoppage.ToString("0")).ToString()
+                : "";
             GraphThermalState state = Thermal;
-            if (state.heat >= 40f) text += "\n" + "HDG_Inspect_BarrelHot".Translate(state.BarrelCelsius.ToString("0"));
-            else if (state.frost[0] > 0.3f || state.frost[2] > 0.3f) text += "\n" + "HDG_Inspect_Rime".Translate();
-            return text;
+            string extra = null;
+            if (state.heat >= 40f) extra = "HDG_Inspect_BarrelHot".Translate(state.BarrelCelsius.ToString("0")).ToString();
+            else if (state.frost[0] > 0.3f || state.frost[2] > 0.3f) extra = "HDG_Inspect_Rime".Translate().ToString();
+            if (extra != null) text = text.Length > 0 ? text + "\n" + extra : extra;
+            return text.Length > 0 ? text : null;
         }
     }
 }

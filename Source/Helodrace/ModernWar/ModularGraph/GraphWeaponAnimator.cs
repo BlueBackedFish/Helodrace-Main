@@ -87,7 +87,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 double start = now + 0.06 * SlowMotion / 4f + i * cycleSeconds;
                 cycleStarts.Add(start);
                 if (!stats.HasGas) break;
-                if (random.NextDouble() > stats.CycleChance)
+                if (stats.HasFault && random.NextDouble() > stats.CycleChance)
                 {
                     // This cycle short-strokes: the carrier stops partway and the next round is not fed.
                     stuckCycle = i;
