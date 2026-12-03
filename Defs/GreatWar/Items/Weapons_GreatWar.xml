@@ -637,6 +637,7 @@
       <li Class="Helodrace.CompProperties_BackSlung">
         <deployTicks>150</deployTicks>
         <stowTicks>90</stowTicks>
+        <aiSidearms><li>HD_Gun_M1A1Carbine_Weapon</li></aiSidearms>
       </li>
     </comps>
     <verbs>

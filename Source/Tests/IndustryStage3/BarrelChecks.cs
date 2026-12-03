@@ -36,7 +36,7 @@ public sealed partial class Checks
         var low = Find.FactionManager.AllFactionsListForReading.First(f => f.def.defName == "HD_HelodCivilLowFaction");
         Pawn gunner = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_GW_HelodBazooka"), low,
             canGeneratePawnRelations: false, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
-        Check(gunner.equipment.Primary?.def.weaponTags?.Contains("HD_GreatWarRecoillessWeapon") == true,
-            "Bazooka gunner still generates with its launcher after material-based weapon value changes");
+        Check(gunner.inventory.innerContainer.Any(t => t.def.weaponTags?.Contains("HD_GreatWarRecoillessWeapon") == true),
+            "Bazooka gunner still generates with its launcher, slung on the back, after material-based weapon value changes");
     }
 }

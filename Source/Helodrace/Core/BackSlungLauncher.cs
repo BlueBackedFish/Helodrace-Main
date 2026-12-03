@@ -22,6 +22,15 @@ namespace Helodrace
         public int deployTicks = 120;
         public int stowTicks = 90;
 
+        /// <summary>Weapons a generated pawn is given in hand when its launcher goes on the back; one is picked at random.</summary>
+        public List<ThingDef> aiSidearms = new List<ThingDef>();
+
+        /// <summary>Non-player pawns ready it against any enemy in range, not only vehicles, buildings and groups.</summary>
+        public bool aiAnyTarget;
+
+        /// <summary>Non-player pawns do not ready it against a target closer than this.</summary>
+        public float aiMinDistance = 6f;
+
         public CompProperties_BackSlung()
         {
             compClass = typeof(CompBackSlung);
@@ -32,6 +41,18 @@ namespace Helodrace
     {
         private bool slung;
         private ThingWithComps stowedPrimary;
+        private bool aiSpent;
+
+        // Non-player AI bookkeeping; only the spent flag outlives a save.
+        internal int aiLastWorthTick = -1;
+        internal int aiUnusableSince = -1;
+
+        /// <summary>A non-player pawn found it unable to fire for long enough to give up on it.</summary>
+        public bool AiSpent
+        {
+            get => aiSpent;
+            set => aiSpent = value;
+        }
 
         public CompProperties_BackSlung Props => (CompProperties_BackSlung)props;
 
@@ -70,6 +91,7 @@ namespace Helodrace
             base.PostExposeData();
             Scribe_Values.Look(ref slung, "backSlung");
             Scribe_References.Look(ref stowedPrimary, "backSlungStowedPrimary");
+            Scribe_Values.Look(ref aiSpent, "backSlungAiSpent");
         }
     }
 
@@ -273,6 +295,187 @@ namespace Helodrace
                     flip = true;
                     behindBody = true;
                     break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Non-player pawns with a slung launcher: generated with it on the back and a rifle in hand, they ready it against a
+    /// vehicle, mechanoid, building or bunched enemies in range (or anyone in range, for <see cref="CompProperties_BackSlung.aiAnyTarget"/>),
+    /// and sling it again once nothing has been worth it for a while or it has stayed unable to fire.
+    /// </summary>
+    public static class BackSlungAI
+    {
+        private const int StowAfterTicks = 600;
+        private const int SpentAfterTicks = 900;
+        private const float GroupRadius = 4f;
+        private const int GroupSize = 3;
+
+        private static bool Applies(Pawn pawn)
+            => pawn != null && pawn.Spawned && !pawn.Downed && pawn.Faction?.IsPlayer != true && pawn.equipment != null
+                && pawn.inventory != null && pawn.jobs != null;
+
+        /// <summary>Puts a launcher generated in a pawn's hands on its back and gives it a sidearm from the launcher's list.</summary>
+        public static void SlingGenerated(Pawn pawn)
+        {
+            CompBackSlung comp = BackSlung.InHands(pawn);
+            if (comp == null || !(comp.parent is ThingWithComps launcher) || pawn.inventory == null
+                || !pawn.equipment.TryTransferEquipmentToContainer(launcher, pawn.inventory.innerContainer))
+            {
+                return;
+            }
+
+            comp.SetSlung(true);
+            comp.SetStowedPrimary(null);
+            if (comp.Props.aiSidearms.NullOrEmpty())
+            {
+                return;
+            }
+
+            ThingDef def = comp.Props.aiSidearms.RandomElement();
+            ThingWithComps sidearm = (ThingWithComps)ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
+            pawn.equipment.AddEquipment(sidearm);
+        }
+
+        /// <summary>A job to ready or sling the launcher, or null to leave the fight AI's own choice.</summary>
+        public static Job JobFor(Pawn pawn, Thing target = null)
+        {
+            if (!Applies(pawn))
+            {
+                return null;
+            }
+
+            string current = pawn.CurJobDef?.defName;
+            if (current == BackSlung.ReadyJob || current == BackSlung.StowJob)
+            {
+                return null;
+            }
+
+            target = target ?? pawn.mindState?.enemyTarget;
+            int now = Find.TickManager.TicksGame;
+            CompBackSlung held = BackSlung.InHands(pawn);
+            if (held != null)
+            {
+                Verb verb = held.parent.TryGetComp<CompEquippable>()?.PrimaryVerb;
+                bool usable = verb != null && verb.Available();
+                if (usable)
+                {
+                    held.aiUnusableSince = -1;
+                }
+                else if (held.aiUnusableSince < 0)
+                {
+                    held.aiUnusableSince = now;
+                }
+                else if (now - held.aiUnusableSince >= SpentAfterTicks)
+                {
+                    held.AiSpent = true;
+                }
+
+                if (!held.AiSpent && Worth(held, pawn, target))
+                {
+                    held.aiLastWorthTick = now;
+                    return null;
+                }
+
+                if (held.aiLastWorthTick < 0)
+                {
+                    held.aiLastWorthTick = now;
+                }
+
+                bool idle = now - held.aiLastWorthTick >= StowAfterTicks;
+                if ((held.AiSpent || idle) && held.StowedPrimaryOf(pawn) != null && BackSlung.SlungOn(pawn) == null)
+                {
+                    return Make(BackSlung.StowJob, held.parent);
+                }
+
+                return null;
+            }
+
+            CompBackSlung slung = BackSlung.SlungOn(pawn);
+            if (slung != null && !slung.AiSpent && Worth(slung, pawn, target))
+            {
+                slung.aiLastWorthTick = now;
+                slung.aiUnusableSince = -1;
+                return Make(BackSlung.ReadyJob, slung.parent);
+            }
+
+            return null;
+        }
+
+        private static Job Make(string jobDef, Thing launcher)
+        {
+            JobDef def = DefDatabase<JobDef>.GetNamedSilentFail(jobDef);
+            return def == null ? null : JobMaker.MakeJob(def, launcher);
+        }
+
+        /// <summary>Whether <paramref name="target"/> is worth the launcher: in its range and, unless any target will do, armour or a group.</summary>
+        public static bool Worth(CompBackSlung comp, Pawn pawn, Thing target)
+        {
+            if (target == null || !target.Spawned || target.Map != pawn.Map)
+            {
+                return false;
+            }
+
+            VerbProperties verb = comp.parent.def.Verbs?.FirstOrDefault(v => !v.IsMeleeAttack);
+            if (verb == null)
+            {
+                return false;
+            }
+
+            float distance = pawn.Position.DistanceTo(target.Position);
+            if (distance > verb.range || distance < Math.Max(verb.minRange, comp.Props.aiMinDistance))
+            {
+                return false;
+            }
+
+            if (comp.Props.aiAnyTarget || target is Building)
+            {
+                return true;
+            }
+
+            if (!(target is Pawn victim))
+            {
+                return false;
+            }
+
+            if (!victim.RaceProps.IsFlesh)
+            {
+                return true;
+            }
+
+            int bunched = 0;
+            IReadOnlyList<Pawn> pawns = pawn.Map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn other = pawns[i];
+                if (!other.Downed && other.HostileTo(pawn) && other.Position.InHorDistOf(target.Position, GroupRadius) && ++bunched >= GroupSize)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PawnGenerator), "GenerateGearFor", new[] { typeof(Pawn), typeof(PawnGenerationRequest) })]
+    public static class Patch_PawnGenerator_BackSlung
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn pawn) => BackSlungAI.SlingGenerated(pawn);
+    }
+
+    /// <summary>The fight AI readies or slings a launcher before choosing how to attack.</summary>
+    [HarmonyPatch(typeof(JobGiver_AIFightEnemy), "TryGiveJob")]
+    public static class Patch_JobGiver_AIFightEnemy_BackSlung
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn pawn, ref Job __result)
+        {
+            Job sling = BackSlungAI.JobFor(pawn);
+            if (sling != null)
+            {
+                __result = sling;
             }
         }
     }

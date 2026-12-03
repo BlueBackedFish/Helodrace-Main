@@ -531,6 +531,7 @@
       <li Class="Helodrace.CompProperties_BackSlung">
         <deployTicks>240</deployTicks>
         <stowTicks>150</stowTicks>
+        <aiSidearms><li>HD_Gun_M16A1_Weapon</li></aiSidearms>
       </li>
     </comps>
     <modExtensions>
@@ -609,6 +610,7 @@
       <li Class="Helodrace.CompProperties_BackSlung">
         <deployTicks>270</deployTicks>
         <stowTicks>150</stowTicks>
+        <aiSidearms><li>HD_Gun_M4A1_Weapon</li></aiSidearms>
       </li>
     </comps>
     <modExtensions>

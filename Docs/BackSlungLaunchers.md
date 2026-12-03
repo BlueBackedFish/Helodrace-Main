@@ -23,11 +23,30 @@
 - 하부 유탄발사기와의 차이: 하부 유탄은 즉시 쏘지만 등 장비는 전개 시간이 든다.
 - CE 배낭과 함께 멜 수 있다(발사기에 `BackGearExtension`이 없다).
 
+## AI (2026-12-04 사용자 지시 "Yes, convert AI")
+
+- 생성: `PawnGenerator.GenerateGearFor` 후처리(`Patch_PawnGenerator_BackSlung`)가 손에 생성된 발사기를 등에 메게 하고, 발사기 컴포넌트의 `aiSidearms` 중 하나를 손에 쥐여 준다. 폰 종류 XML은 바꾸지 않았다(무기 태그로 발사기를 고르는 것은 그대로).
+
+  | 발사기 | 손에 드는 무기 | `aiAnyTarget` |
+  | --- | --- | --- |
+  | M9A1 | M1A1 카빈 | 아니오 |
+  | M47 드래곤 | M16A1 | 아니오 |
+  | M98A2 CLU | M4A1 | 아니오 |
+  | M79 | M16A1 | 예 |
+
+- 전투: `JobGiver_AIFightEnemy.TryGiveJob` 후처리(`BackSlungAI.JobFor`). 플레이어 소속이 아닌 폰만 해당한다.
+  - 현재 적 목표가 발사기 사거리 안, `aiMinDistance`(기본 6칸) 밖이고 건물·비생체(메카노이드·차량)이거나, 목표 4칸 안에 적이 3명 이상 모여 있으면 전개한다. `aiAnyTarget`이면 사거리 안의 아무 목표에나 전개한다.
+  - 손에 든 동안 그럴 만한 목표가 10초(600틱) 없으면 다시 메고 원래 무기를 든다.
+  - 15초(900틱) 동안 쏠 수 없으면(탄 없음) 다 쓴 것으로 보고(`AiSpent`, 저장됨) 다시 메고 더 전개하지 않는다.
+- 분대 AI의 진지 사수(`HD_SquadHold`)는 바닐라 `JobGiver_AIDefendPoint`를 쓰므로 같은 후처리를 탄다. `JobGiver_SquadCloseThreat`(근접 위협 대응)는 거치지 않는다.
+
 ## 남은 것
 
-- AI·습격자 폰 종류는 바꾸지 않았다. 그들은 여전히 발사기를 주무기로 들고 나온다.
 - 등 그림의 위치·각도는 게임 화면에서 확인하지 않았다.
+- AI가 받는 보조 무기에 탄약 아이템을 따로 주지 않는다(CE 사용 시 탄약 생성은 CE 쪽 로드아웃에 맡긴다).
 
 ## 검증
 
 - `Source/Tests/HighContact/Checks.cs`의 `BackSlungLaunchers`: 네 무기의 컴포넌트, JobDef 로드, 메기·중복 거부·전개 시간·무기 교환·다시 메기.
+- 같은 파일의 `BackSlungAi`: 생성된 바주카 사수가 M9A1을 등에, M1A1 카빈을 손에 들고 나오는지, 건물은 표적으로 삼고 혼자 있는 정착민은 삼지 않는지, 건물을 목표로 전개하고 목표가 사라지면 다시 메는지.
+- `Source/Tests/IndustryStage3/BarrelChecks.cs`: 바주카 사수의 발사기가 소지품(등)에 있는지로 바꿈.

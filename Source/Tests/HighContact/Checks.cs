@@ -486,6 +486,48 @@ public sealed class Checks : GameComponent
         for (int i = 0; i < 1000 && pawn.equipment.Primary != rifle; i++) Find.TickManager.DoSingleTick();
         Check(pawn.equipment.Primary == rifle && BackSlung.SlungOn(pawn)?.parent == javelin, "Slinging the launcher again brings the rifle back");
         pawn.Destroy();
+        BackSlungAi(home);
+    }
+
+    void BackSlungAi(Map home)
+    {
+        Faction low = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f.def.defName == "HD_HelodCivilLowFaction" && f.HostileTo(Faction.OfPlayer))
+            ?? Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => !f.IsPlayer && !f.Hidden && f.HostileTo(Faction.OfPlayer) && f.def.humanlikeFaction);
+        if (!Check(low != null, "A hostile humanlike faction exists for the launcher AI check")) return;
+        Pawn gunner = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("HD_GW_HelodBazooka"), low));
+        CompBackSlung slung = BackSlung.SlungOn(gunner);
+        Check(slung?.parent.def.defName == "HD_Gun_M9A1_Weapon", "A generated bazooka gunner carries the M9A1 on the back");
+        Check(gunner.equipment.Primary?.def.defName == "HD_Gun_M1A1Carbine_Weapon", "and an M1A1 carbine in hand (" + gunner.equipment.Primary?.def.defName + ")");
+        if (slung == null) return;
+        IntVec3 at = CellFinder.RandomClosewalkCellNear(home.Center, home, 8);
+        GenSpawn.Spawn(gunner, at, home);
+        IntVec3 wallCell = IntVec3.Invalid;
+        foreach (IntVec3 c in GenRadial.RadialCellsAround(at, 14f, false))
+            if (c.DistanceTo(at) >= 10f && c.Standable(home) && c.GetFirstBuilding(home) == null) { wallCell = c; break; }
+        if (!Check(wallCell.IsValid, "A cell for a target wall exists")) { gunner.Destroy(); return; }
+        Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog), wallCell, home);
+        wall.SetFaction(Faction.OfPlayer);
+        Check(BackSlungAI.Worth(slung, gunner, wall), "A colony building in range is worth the launcher");
+        Pawn lone = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        GenSpawn.Spawn(lone, CellFinder.RandomClosewalkCellNear(wallCell, home, 2), home);
+        Check(!BackSlungAI.Worth(slung, gunner, lone), "A lone colonist is not worth the launcher");
+        lone.Destroy();
+        gunner.mindState.enemyTarget = wall;
+        Job ready = BackSlungAI.JobFor(gunner);
+        Check(ready?.def.defName == BackSlung.ReadyJob, "The gunner readies the launcher against the building (" + ready?.def.defName + ")");
+        if (ready != null) gunner.jobs.StartJob(ready, JobCondition.InterruptForced);
+        for (int i = 0; i < 600 && gunner.equipment.Primary?.def.defName != "HD_Gun_M9A1_Weapon"; i++) Find.TickManager.DoSingleTick();
+        Check(gunner.equipment.Primary?.def.defName == "HD_Gun_M9A1_Weapon", "After the deploy time the M9A1 is in hand");
+        gunner.mindState.enemyTarget = null;
+        wall.Destroy();
+        Job stow = null;
+        for (int i = 0; i < 1200 && stow == null && !gunner.Destroyed; i++)
+        {
+            Find.TickManager.DoSingleTick();
+            if (i % 60 == 0 && gunner.Spawned) stow = BackSlungAI.JobFor(gunner);
+        }
+        Check(stow?.def.defName == BackSlung.StowJob, "With nothing worth it the gunner slings the launcher again (" + stow?.def.defName + ")");
+        if (!gunner.Destroyed) gunner.Destroy();
     }
 
     // ---- SnowGoose company delivery ------------------------------------------------------------------------------
