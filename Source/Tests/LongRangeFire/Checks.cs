@@ -82,7 +82,7 @@ public sealed class Checks : GameComponent
 
     private Map MakeSite(float min, float max)
     {
-        Check(TileFinder.TryFindPassableTileWithTraversalDistance(home.Tile, 1, 5, out PlanetTile tile,
+        Check(TileFinder.TryFindPassableTileWithTraversalDistance(home.Tile, 1, 12, out PlanetTile tile,
             t => !Find.WorldObjects.AnyWorldObjectAt(t) && Find.WorldGrid.ApproxDistanceInTiles(home.Tile, t) is float d && d >= min && d <= max),
             "Found a site tile " + min + "-" + max + " tiles from home");
         SitePartDef part = DefDatabase<SitePartDef>.GetNamedSilentFail("PreciousLump")
@@ -146,7 +146,7 @@ public sealed class Checks : GameComponent
         Check(ranges.Zip(ranges.Skip(1), (a, b) => a < b).All(x => x), "Range grows from 3-inch mortar to M114");
 
         Map near = MakeSite(0.8f, 1.15f);
-        Map far = MakeSite(1.8f, 2.5f);
+        Map far = MakeSite(4.5f, 6f);
         yield return 1;
 
         // The bearing to the site on the home map points the opposite way to
