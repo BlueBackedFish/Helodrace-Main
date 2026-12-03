@@ -75,13 +75,15 @@ namespace Helodrace
         AGR20A,
         Maverick,
         GBU31,
-        GBU54
+        GBU54,
+        Hellfire
     }
 
     public enum HelodCasAircraftKind
     {
         P47,
-        A10C
+        A10C,
+        MQ1C
     }
 
     public enum HelodCasGuidanceMode
@@ -152,6 +154,8 @@ namespace Helodrace
         public const int BombsPerAircraft = 2;
         public const int P47Playtime = 4;
         public const int A10CPlaytime = 6;
+        // The MQ-1C pair is the HIGH bases' cheap option: shorter playtime, lighter weapons, billed once per flight.
+        public const int MQ1CPlaytime = 4;
         public const int PlaytimeDecayTicks = 2 * 2500;
         public const int GuidanceFailuresPerPlaytime = 3;
         public const int ArrivalDelayTicks = 3 * 60;
@@ -216,7 +220,12 @@ namespace Helodrace
 
         public static string AircraftLabel(HelodCasAircraftKind aircraftKind)
         {
-            return aircraftKind == HelodCasAircraftKind.A10C ? "A-10C" : "P-47";
+            switch (aircraftKind)
+            {
+                case HelodCasAircraftKind.A10C: return "A-10C";
+                case HelodCasAircraftKind.MQ1C: return "MQ-1C";
+                default: return "P-47";
+            }
         }
 
         public static HelodCasAircraftKind AircraftForForwardBase(
@@ -232,10 +241,22 @@ namespace Helodrace
                 : HelodCasAircraftKind.P47;
         }
 
+        /// <summary>HIGH bases send A-10C pairs or, as the cheaper option, MQ-1C pairs; the others send P-47 pairs.</summary>
         public static bool IsAircraftAllowed(HelodForwardBase forwardBase,
             HelodCasAircraftKind aircraftKind)
         {
-            return AircraftForForwardBase(forwardBase) == aircraftKind;
+            HelodCasAircraftKind primary = AircraftForForwardBase(forwardBase);
+            return primary == aircraftKind
+                || primary == HelodCasAircraftKind.A10C && aircraftKind == HelodCasAircraftKind.MQ1C;
+        }
+
+        /// <summary>
+        /// An MQ-1C flight is billed as one CAS use when it is requested, however many Hellfire attacks it then flies;
+        /// P-47 and A-10C flights are billed one use per attack.
+        /// </summary>
+        public static bool BilledPerFlight(HelodCasAircraftKind aircraftKind)
+        {
+            return aircraftKind == HelodCasAircraftKind.MQ1C;
         }
 
         private static bool IsHighProvider(Faction faction)
@@ -247,12 +268,18 @@ namespace Helodrace
 
         public static int Playtime(HelodCasAircraftKind aircraftKind)
         {
-            return aircraftKind == HelodCasAircraftKind.A10C ? A10CPlaytime : P47Playtime;
+            switch (aircraftKind)
+            {
+                case HelodCasAircraftKind.A10C: return A10CPlaytime;
+                case HelodCasAircraftKind.MQ1C: return MQ1CPlaytime;
+                default: return P47Playtime;
+            }
         }
 
+        /// <summary>Every flight is a pair: P-47, A-10C and MQ-1C alike.</summary>
         public static int AircraftCountFor(HelodCasAircraftKind aircraftKind)
         {
-            return aircraftKind == HelodCasAircraftKind.A10C ? 1 : AircraftCount;
+            return AircraftCount;
         }
 
         public static float StrafeApproachDistanceFor(
@@ -271,24 +298,40 @@ namespace Helodrace
 
         public static string AircraftTexture(HelodCasAircraftKind aircraftKind)
         {
-            return aircraftKind == HelodCasAircraftKind.A10C
-                ? "Effects/CAS/A10/HD_A10C" : AircraftTexturePath;
+            switch (aircraftKind)
+            {
+                case HelodCasAircraftKind.A10C: return "Effects/CAS/A10/HD_A10C";
+                case HelodCasAircraftKind.MQ1C: return "Weapons/ModernWar/Drones/HD_MQ1_Hellfire4";
+                default: return AircraftTexturePath;
+            }
         }
 
         public static float AircraftDrawSize(HelodCasAircraftKind aircraftKind)
         {
-            return aircraftKind == HelodCasAircraftKind.A10C ? 8.25f : 6.5f;
+            // MQ-1C: the drone sprite (wingspan 95% of the canvas, 14.66 m model) at the A-10C's CAS scale
+            // (2.19 m per cell: 17.5 m span over 97% of 8.25 cells), so 14.66 / 2.19 / 0.95 = 7.0.
+            switch (aircraftKind)
+            {
+                case HelodCasAircraftKind.A10C: return 8.25f;
+                case HelodCasAircraftKind.MQ1C: return 7.0f;
+                default: return 6.5f;
+            }
         }
 
         public static bool SupportsAttack(HelodCasAircraftKind aircraftKind,
             HelodCasAttackKind attackKind)
         {
-            if (aircraftKind == HelodCasAircraftKind.P47)
+            switch (aircraftKind)
             {
-                return attackKind == HelodCasAttackKind.Bombing
-                    || attackKind == HelodCasAttackKind.Strafing;
+                case HelodCasAircraftKind.P47:
+                    return attackKind == HelodCasAttackKind.Bombing
+                        || attackKind == HelodCasAttackKind.Strafing;
+                case HelodCasAircraftKind.MQ1C:
+                    return attackKind == HelodCasAttackKind.Hellfire;
+                default:
+                    return attackKind != HelodCasAttackKind.Bombing
+                        && attackKind != HelodCasAttackKind.Hellfire;
             }
-            return attackKind != HelodCasAttackKind.Bombing;
         }
 
         public static void ScatterFor(HelodCasAircraftKind aircraftKind,
@@ -296,12 +339,13 @@ namespace Helodrace
         {
             major = MajorScatterRadius;
             minor = MinorScatterRadius;
-            if (aircraftKind != HelodCasAircraftKind.A10C)
+            if (aircraftKind == HelodCasAircraftKind.P47)
             {
                 return;
             }
             switch (attackKind)
             {
+                case HelodCasAttackKind.Hellfire: major = 1.2f; minor = 0.5f; break;
                 case HelodCasAttackKind.Hydra70: major = 5f; minor = 2f; break;
                 case HelodCasAttackKind.AGR20A: major = 2f; minor = 0.8f; break;
                 case HelodCasAttackKind.Maverick: major = 1.5f; minor = 0.6f; break;
@@ -318,7 +362,8 @@ namespace Helodrace
                 case HelodCasAttackKind.AGR20A: return 4;
                 case HelodCasAttackKind.Maverick:
                 case HelodCasAttackKind.GBU31:
-                case HelodCasAttackKind.GBU54: return 1;
+                case HelodCasAttackKind.GBU54:
+                case HelodCasAttackKind.Hellfire: return 1;
                 default: return BombsPerAircraft;
             }
         }
@@ -344,14 +389,16 @@ namespace Helodrace
         public static bool IsGuidedMissile(HelodCasAttackKind attackKind)
         {
             return attackKind == HelodCasAttackKind.AGR20A
-                || attackKind == HelodCasAttackKind.Maverick;
+                || attackKind == HelodCasAttackKind.Maverick
+                || attackKind == HelodCasAttackKind.Hellfire;
         }
 
         public static bool IsSelfPropelledMunition(HelodCasAttackKind attackKind)
         {
             return attackKind == HelodCasAttackKind.Hydra70
                 || attackKind == HelodCasAttackKind.AGR20A
-                || attackKind == HelodCasAttackKind.Maverick;
+                || attackKind == HelodCasAttackKind.Maverick
+                || attackKind == HelodCasAttackKind.Hellfire;
         }
 
         /// <summary>The laser spot a laser-guided plan is flown onto, held by the pawn the plan was built on.</summary>
@@ -396,6 +443,10 @@ namespace Helodrace
             {
                 return attackKind == HelodCasAttackKind.Bombing;
             }
+            if (aircraftKind == HelodCasAircraftKind.MQ1C)
+            {
+                return false; // launches its Hellfires from level flight
+            }
             return attackKind == HelodCasAttackKind.Hydra70
                 || attackKind == HelodCasAttackKind.AGR20A
                 || attackKind == HelodCasAttackKind.Maverick;
@@ -406,22 +457,41 @@ namespace Helodrace
             return 1;
         }
 
+        /// <summary>
+        /// Ammunition of the whole flight (both aircraft). An attack takes its munition count from each aircraft
+        /// (<see cref="AmmoCost"/>); a strafing pass takes one from each. Per-aircraft loads follow the real
+        /// hardpoints (Docs/CAS_Loadouts.md).
+        /// </summary>
         public static int InitialAmmo(HelodCasAircraftKind aircraftKind,
             HelodCasAttackKind attackKind)
         {
-            if (aircraftKind == HelodCasAircraftKind.P47)
+            return AircraftCount * AmmoPerAircraft(aircraftKind, attackKind);
+        }
+
+        public static int AmmoPerAircraft(HelodCasAircraftKind aircraftKind,
+            HelodCasAttackKind attackKind)
+        {
+            switch (aircraftKind)
             {
-                return attackKind == HelodCasAttackKind.Bombing ? 8
-                    : attackKind == HelodCasAttackKind.Strafing ? 4 : 0;
+                case HelodCasAircraftKind.P47:
+                    // Two bombs a run (BombsPerAircraft) for 2 bombing runs, 2 strafing passes each.
+                    return attackKind == HelodCasAttackKind.Bombing ? 4
+                        : attackKind == HelodCasAttackKind.Strafing ? 2 : 0;
+                case HelodCasAircraftKind.MQ1C:
+                    // Four underwing hardpoints, one AGM-114 on each.
+                    return attackKind == HelodCasAttackKind.Hellfire ? 4 : 0;
             }
+            // A-10C, 11 stations: targeting pod and ECM pod on the outer ones, centre station empty, and
+            // 1 LAU-131 of Hydra 70, 1 LAU-131 of AGR-20A, 2 AGM-65 on LAU-117 (stations 3 and 9),
+            // 1 GBU-31 and 1 GBU-54 on the remaining wing stations; the GAU-8/A for 4 passes.
             switch (attackKind)
             {
                 case HelodCasAttackKind.Strafing: return 4;
-                case HelodCasAttackKind.Hydra70: return 28;
-                case HelodCasAttackKind.AGR20A: return 8;
-                case HelodCasAttackKind.Maverick: return 4;
+                case HelodCasAttackKind.Hydra70:
+                case HelodCasAttackKind.AGR20A: return 7;
+                case HelodCasAttackKind.Maverick: return 2;
                 case HelodCasAttackKind.GBU31:
-                case HelodCasAttackKind.GBU54: return 2;
+                case HelodCasAttackKind.GBU54: return 1;
                 default: return 0;
             }
         }
@@ -452,6 +522,7 @@ namespace Helodrace
                 case HelodCasAttackKind.Maverick: return "Effects/CAS/Bombs/HD_Maverick_proj";
                 case HelodCasAttackKind.GBU31: return "Effects/CAS/Bombs/HD_GBU31JDAM_proj";
                 case HelodCasAttackKind.GBU54: return "Effects/CAS/Bombs/HD_GBU54LJDAM_proj";
+                case HelodCasAttackKind.Hellfire: return "Weapons/ModernWar/Projectiles/HD_AGM114K_proj";
                 default: return BombTexturePath;
             }
         }
@@ -469,6 +540,8 @@ namespace Helodrace
                 case HelodCasAttackKind.Maverick: radius = 3.2f; damage = 210; armorPenetration = 3.0f; break;
                 case HelodCasAttackKind.GBU31: radius = 7.5f; damage = 360; armorPenetration = 1.1f; break;
                 case HelodCasAttackKind.GBU54: radius = 5.5f; damage = 260; armorPenetration = 0.9f; break;
+                // AGM-114K: 9 kg shaped-charge warhead, much lighter than the Maverick's 57 kg one.
+                case HelodCasAttackKind.Hellfire: radius = 2.2f; damage = 150; armorPenetration = 2.2f; break;
             }
         }
 
@@ -755,8 +828,9 @@ namespace Helodrace
                     MessageTypeDefOf.RejectInput);
                 return false;
             }
-            if (!forwardBase.TryConsumeServiceUse(HelodForwardBaseService.CloseAirSupport,
-                out string failReason))
+            if (!BilledPerFlight(plan.AircraftKind)
+                && !forwardBase.TryConsumeServiceUse(HelodForwardBaseService.CloseAirSupport,
+                    out string failReason))
             {
                 Messages.Message(failReason ?? "HD_CAS_Unavailable".Translate().ToString(),
                     MessageTypeDefOf.RejectInput);
@@ -938,8 +1012,19 @@ namespace Helodrace
         public bool TryRequestFlight(HelodForwardBase forwardBase,
             HelodCasAircraftKind aircraftKind, int now)
         {
-            return CanRequestFlight(forwardBase, aircraftKind)
-                && GetPlaytimeState(forwardBase, aircraftKind, true).RequestFlight(now);
+            if (!CanRequestFlight(forwardBase, aircraftKind))
+            {
+                return false;
+            }
+            if (HelodCasSupportUtility.BilledPerFlight(aircraftKind)
+                && !forwardBase.TryConsumeServiceUse(HelodForwardBaseService.CloseAirSupport,
+                    out string failReason))
+            {
+                Messages.Message(failReason ?? "HD_CAS_Unavailable".Translate().ToString(),
+                    MessageTypeDefOf.RejectInput);
+                return false;
+            }
+            return GetPlaytimeState(forwardBase, aircraftKind, true).RequestFlight(now);
         }
 
         public void GetPlaytimeStatus(HelodForwardBase forwardBase,
@@ -1378,8 +1463,9 @@ namespace Helodrace
 
         private void OpenAgr20LaunchCountMenu()
         {
+            // Each aircraft of the pair fires the chosen number.
             int available = GetAmmoRemaining(routeBase, routeAircraftKind,
-                HelodCasAttackKind.AGR20A);
+                HelodCasAttackKind.AGR20A) / HelodCasSupportUtility.AircraftCountFor(routeAircraftKind);
             if (available <= 0)
             {
                 Messages.Message("HD_CAS_AmmoExhausted".Translate(),
@@ -1804,8 +1890,9 @@ namespace Helodrace
                     "HD_CAS_StrafeOutsideMap".Translate().ToString());
                 return;
             }
-            if (!forwardBase.TryConsumeServiceUse(HelodForwardBaseService.CloseAirSupport,
-                out string failReason))
+            if (!HelodCasSupportUtility.BilledPerFlight(plan.AircraftKind)
+                && !forwardBase.TryConsumeServiceUse(HelodForwardBaseService.CloseAirSupport,
+                    out string failReason))
             {
                 StopEngagement("HD_CAS_Auto_Stopped", aircraft,
                     failReason ?? "HD_CAS_Unavailable".Translate().ToString());
@@ -1886,9 +1973,12 @@ namespace Helodrace
             int count = strike.Plan.MunitionCount;
             bool guidedMissile = HelodCasSupportUtility.IsGuidedMissile(strike.Plan.AttackKind);
             IntVec3 areaAim = guidedMissile ? IntVec3.Invalid : strike.ResolveAreaAim(map);
+            // The wingman's guided missiles go after the next enemies, not the leader's.
+            int firstTargetIndex = Mathf.Max(0, strike.CurrentAircraftIndex - 1) * count;
             for (int munition = 0; munition < count; munition++)
             {
-                Thing guidedTarget = guidedMissile ? strike.GuidedTargetFor(map, munition) : null;
+                Thing guidedTarget = guidedMissile
+                    ? strike.GuidedTargetFor(map, firstTargetIndex + munition) : null;
                 IntVec3 impact = guidedTarget != null && guidedTarget.Spawned
                     ? guidedTarget.Position
                     : strike.NextImpactCell(map, munition, areaAim);
@@ -2473,7 +2563,7 @@ namespace Helodrace
         private void ResetAmmunition()
         {
             ammunition = new List<int>();
-            for (int i = 0; i <= (int)HelodCasAttackKind.GBU54; i++)
+            for (int i = 0; i <= (int)HelodCasAttackKind.Hellfire; i++)
             {
                 ammunition.Add(HelodCasSupportUtility.InitialAmmo(aircraftKind,
                     (HelodCasAttackKind)i));
@@ -2486,7 +2576,7 @@ namespace Helodrace
             {
                 ResetAmmunition();
             }
-            while (ammunition.Count <= (int)HelodCasAttackKind.GBU54)
+            while (ammunition.Count <= (int)HelodCasAttackKind.Hellfire)
             {
                 ammunition.Add(0);
             }

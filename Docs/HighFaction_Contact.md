@@ -73,7 +73,7 @@ MQ-1이 나타나면 단계가 `Contacted`로 바뀌어 저장되며, 발동 조
 | 5단계 인트라넷 | 컴퓨터로 쓰는 무전기 비슷한 통신 수단. 전용 UI는 나중에 연결하고, 우선은 무전기 기능(회사 연락처·업무 창)을 그대로 쓴다. |
 | 5단계 연결비 | 200 STL(스탈러 지폐). |
 | 인트라넷 회사 | 베세니카 소속 회사 셋. 세 루트 공통으로 인트라넷에서 열린다. ① 베세니카 전진기지 회사(LOW의 파이오니어 해외용역회사와 별도) ② 전기 거래 회사(새로 추가) ③ 컴뱃 로지스틱스 / Combat Logistics(새로 추가). |
-| 베세니카 전진기지 회사 | 기존 코드에 HIGH 공급자 전진기지 서비스가 이미 있다. 공급 세력의 defName에 `High`가 들어 있으면 CAS가 P-47 대신 A-10C 1대가 되고(`CasSupport.AircraftForFaction`/`IsHighProvider`), 헬기 QRF·MEDEVAC 계약이 허용된다(`HelicopterSupport.ProviderAllows`, `ForwardBase_Helicopter_Support.md`). 지금은 이 서비스를 계약할 베세니카 회사가 전신기·무전기 연락처에 없으므로, 이 회사가 그 진입점이 된다. |
+| 베세니카 전진기지 회사 | 기존 코드에 HIGH 공급자 전진기지 서비스가 이미 있다. 공급 세력의 defName에 `High`가 들어 있으면 CAS가 P-47 대신 A-10C 2기 편대가 되고 저가 옵션으로 MQ-1C 2기 편대도 부를 수 있으며(`CasSupport.AircraftForFaction`/`IsHighProvider`/`IsAircraftAllowed`, `CAS_Loadouts.md`), 헬기 QRF·MEDEVAC 계약이 허용된다(`HelicopterSupport.ProviderAllows`, `ForwardBase_Helicopter_Support.md`). 지금은 이 서비스를 계약할 베세니카 회사가 전신기·무전기 연락처에 없으므로, 이 회사가 그 진입점이 된다. |
 | 회사 이름·업무 | 아래 표. 세 회사 모두 무전망이 남아 있어 인트라넷과 무전기 양쪽으로 연결된다. |
 
 | 분류 | 영어 이름 | 한국어 이름 | 업무 |
