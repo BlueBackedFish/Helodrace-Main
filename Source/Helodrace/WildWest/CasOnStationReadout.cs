@@ -11,12 +11,13 @@ namespace Helodrace
 {
     // Lists close air support flights on station over the current map in the
     // bottom-right readout, in the weather line's style: aircraft and the time
-    // left on station. Clicking a line opens the support window on its CAS tab
+    // left on station, with the aircraft's icon. Clicking a line opens the support window on its CAS tab
     // for a colonist with an SCR-300. The quick support buttons sit above it.
     [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoDate))]
     public static class CasOnStationReadout
     {
         private const float RowHeight = 26f;
+        private const float IconSize = 22f;
 
         private static readonly List<HelodCasPlaytimeState> flights = new List<HelodCasPlaytimeState>();
 
@@ -48,9 +49,11 @@ namespace Helodrace
             string time = flight.RemainingTicks(now).ToStringTicksToPeriod(true, true, false);
             string label = "HD_CasReadout_OnStation".Translate(aircraft, time);
             Widgets.DrawHighlightIfMouseover(rect.ToGame());
+            Rect icon = new Rect(rect.xMax - 15f - IconSize, rect.y + (rect.height - IconSize) / 2f, IconSize, IconSize);
+            SupportIcons.Draw(icon, SupportIcons.Aircraft(flight.AircraftKind), true);
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.MiddleRight;
-            Rect labelRect = new Rect(rect.x, rect.y, rect.width - 15f, rect.height);
+            Rect labelRect = new Rect(rect.x, rect.y, rect.width - 19f - IconSize, rect.height);
             Widgets.Label(labelRect.ToGame(), label);
             Text.Anchor = TextAnchor.UpperLeft;
             TooltipHandler.TipRegion(rect.ToGame(), "HD_CasReadout_Tip".Translate(aircraft,
