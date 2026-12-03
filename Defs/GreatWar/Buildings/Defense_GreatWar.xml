@@ -352,8 +352,8 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
-        <rangeTiles>3.2</rangeTiles>
-        <mrsiRangeTiles>2.4</mrsiRangeTiles>
+        <rangeTiles>6.4</rangeTiles>
+        <mrsiRangeTiles>4.8</mrsiRangeTiles>
         <mrsiWindowTicks>1200</mrsiWindowTicks>
         <mrsiMaxRounds>3</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>
@@ -440,8 +440,8 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
-        <rangeTiles>6.5</rangeTiles>
-        <mrsiRangeTiles>4</mrsiRangeTiles>
+        <rangeTiles>10.4</rangeTiles>
+        <mrsiRangeTiles>6.4</mrsiRangeTiles>
         <mrsiWindowTicks>1200</mrsiWindowTicks>
         <mrsiMaxRounds>3</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>
@@ -530,8 +530,8 @@
       </li>
       <li Class="CompProperties_Forbiddable"/>
       <li Class="Helodrace.CompProperties_LongRangeFire">
-        <rangeTiles>15.6</rangeTiles>
-        <mrsiRangeTiles>9.6</mrsiRangeTiles>
+        <rangeTiles>20.8</rangeTiles>
+        <mrsiRangeTiles>12.8</mrsiRangeTiles>
         <mrsiWindowTicks>1500</mrsiWindowTicks>
         <mrsiMaxRounds>4</mrsiMaxRounds>
         <errorMultiplier>2</errorMultiplier>

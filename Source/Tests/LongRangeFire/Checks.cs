@@ -146,7 +146,7 @@ public sealed class Checks : GameComponent
         Check(ranges.Zip(ranges.Skip(1), (a, b) => a < b).All(x => x), "Range grows from 3-inch mortar to M114");
 
         Map near = MakeSite(0.8f, 1.15f);
-        Map far = MakeSite(4.5f, 6f);
+        Map far = MakeSite(7f, 9.5f);
         yield return 1;
 
         // The bearing to the site on the home map points the opposite way to
