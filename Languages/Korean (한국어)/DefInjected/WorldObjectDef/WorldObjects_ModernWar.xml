@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_MQ1Transit.label>MQ-1 프레데터</HD_MQ1Transit.label>
-  <HD_MQ1Transit.description>먼 곳 사이를 날고 있는 MQ-1 프레데터입니다. 지상 통제소에서 위성 통신으로 조종합니다.</HD_MQ1Transit.description>
+  <HD_MQ1Transit.label>MQ-1C 그레이 이글</HD_MQ1Transit.label>
+  <HD_MQ1Transit.description>먼 곳 사이를 날고 있는 MQ-1C 그레이 이글입니다. 지상 통제소에서 위성 통신으로 조종합니다.</HD_MQ1Transit.description>
   <HD_CQ10BTransit.label>CQ-10B 스노우구스</HD_CQ10BTransit.label>
   <HD_CQ10BTransit.description>먼 곳 사이를 날고 있는 CQ-10B 스노우구스입니다. 보급품을 싣고 가거나 빈 채로 돌아오는 중입니다.</HD_CQ10BTransit.description>
   <HD_RQ11Transit.label>RQ-11 레이븐</HD_RQ11Transit.label>

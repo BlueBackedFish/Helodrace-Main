@@ -334,15 +334,15 @@
     </graphicData>
   </ThingDef>
 
-  <!-- MQ-1 Predator parked on the ground (Building_Mq1): built here, refuelled with chemfuel (a full tank is 30
+  <!-- MQ-1C Gray Eagle parked on the ground (Building_Mq1): built here, refuelled with chemfuel (a full tank is 30
        in-game hours of flight), loaded with Hellfires, and flown from a powered computer (CompMq1GroundStation).
-       It takes off along the way it faces and lands back on the same spot. Sprites HD_MQ1_Hellfire{0,1,2} from
+       It takes off along the way it faces and lands back on the same spot. Sprites HD_MQ1_Hellfire{0..4} (MQ-1C, four hardpoints) from
        ArtSource/MQ1Predator (1963px, drawSize 11.5, nose up = north). -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_MQ1Predator</defName>
     <!-- Not buildable by the colony (2026-11-26): no designation category or research. -->
-    <label>MQ-1 Predator</label>
-    <description>A long-endurance remotely piloted aircraft with a slender fuselage, long straight wings, an inverted V tail and a pusher propeller. A sensor ball sits under its nose, and its wings carry two missile rails. It needs a long open strip to take off and land.</description>
+    <label>MQ-1C Gray Eagle</label>
+    <description>A long-endurance remotely piloted aircraft with a slender fuselage, long straight wings, an inverted V tail and a pusher propeller. A sensor ball sits under its nose, and its wings carry four missile rails, two under each wing. It needs a long open strip to take off and land.</description>
     <thingClass>Helodrace.Building_Mq1</thingClass>
     <graphicData>
       <texPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire0</texPath>
@@ -350,7 +350,7 @@
       <shaderType>Transparent</shaderType>
       <drawSize>(11.5,11.5)</drawSize>
     </graphicData>
-    <uiIconPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire2</uiIconPath>
+    <uiIconPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire4</uiIconPath>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
     <size>(11,7)</size>
@@ -394,7 +394,7 @@
 
   <ThingDef>
     <defName>HD_MQ1_Flying</defName>
-    <label>MQ-1 Predator</label>
+    <label>MQ-1C Gray Eagle</label>
     <thingClass>Helodrace.PredatorUav</thingClass>
     <category>Projectile</category>
     <drawerType>RealtimeOnly</drawerType>
@@ -403,7 +403,7 @@
     <useHitPoints>false</useHitPoints>
     <selectable>true</selectable>
     <graphicData>
-      <texPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire2</texPath>
+      <texPath>Weapons/ModernWar/Drones/HD_MQ1_Hellfire4</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(11.5,11.5)</drawSize>
     </graphicData>

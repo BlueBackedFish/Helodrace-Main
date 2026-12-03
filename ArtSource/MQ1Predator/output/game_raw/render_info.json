@@ -25,11 +25,22 @@
   ],
   "view": "straight down, nose up",
   "variants": {
-    "HD_MQ1_Hellfire2": [],
+    "HD_MQ1_Hellfire4": [],
+    "HD_MQ1_Hellfire3": [
+      "Weapon hellfire_left_outboard"
+    ],
+    "HD_MQ1_Hellfire2": [
+      "Weapon hellfire_left_outboard",
+      "Weapon hellfire_right_outboard"
+    ],
     "HD_MQ1_Hellfire1": [
+      "Weapon hellfire_left_outboard",
+      "Weapon hellfire_right_outboard",
       "Weapon hellfire_left"
     ],
     "HD_MQ1_Hellfire0": [
+      "Weapon hellfire_left_outboard",
+      "Weapon hellfire_right_outboard",
       "Weapon hellfire_left",
       "Weapon hellfire_right"
     ]

@@ -13,8 +13,8 @@ using Verse.Sound;
 namespace Helodrace
 {
     /// <summary>
-    /// MQ-1 Predator parked on the ground: a constructed building that holds its chemfuel (a full tank is 30 in-game
-    /// hours of flight) and up to two AGM-114 Hellfire missiles. With a powered computer on the map it takes off along
+    /// MQ-1C Gray Eagle parked on the ground: a constructed building that holds its chemfuel (a full tank is 30 in-game
+    /// hours of flight) and up to four AGM-114 Hellfire missiles (two hardpoints under each wing). With a powered computer on the map it takes off along
     /// the way it faces, flies as a <see cref="PredatorUav"/> and lands back on this spot.
     /// </summary>
     public class Building_Mq1 : Building
@@ -306,7 +306,7 @@ namespace Helodrace
     public class PredatorUav : FixedWingUav, IExpeditionAircraft
     {
         public const string FlyingDefName = "HD_MQ1_Flying";
-        public const int MaxHellfires = 2;
+        public const int MaxHellfires = 4;
         public const float HellfireMinimumRange = 15f;
         public const float HellfireMaximumRange = 60f;
         public const float CruiseSpeed = 20f / 60f; // 20 cells per second

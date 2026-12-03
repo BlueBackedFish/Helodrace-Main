@@ -3,8 +3,8 @@
 
   <WorldObjectDef>
     <defName>HD_MQ1Transit</defName>
-    <label>MQ-1 Predator</label>
-    <description>An MQ-1 Predator in flight between distant places, flown over a satellite link from its ground station.</description>
+    <label>MQ-1C Gray Eagle</label>
+    <description>An MQ-1C Gray Eagle in flight between distant places, flown over a satellite link from its ground station.</description>
     <worldObjectClass>Helodrace.HelodUavTransit</worldObjectClass>
     <texture>Weapons/ModernWar/Drones/HD_MQ1_Hellfire0</texture>
     <useDynamicDrawer>true</useDynamicDrawer>

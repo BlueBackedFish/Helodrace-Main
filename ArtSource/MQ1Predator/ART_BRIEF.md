@@ -81,3 +81,19 @@ python ArtSource/VectorTrace/decals.py $J "$O/passes" "$O/decals.json"
 - `ArtSource/VectorTrace/top_sprite_render.py` → `top_sprite_publish.py`, 설정 `game_sprites.json`. 기본 팔레트 `bluegrey`, 건물 고정 밀도 170.6667px/칸, 12px 윤곽선, 여백 12px 이상, 물리 크기 1.3545 m/칸(게임 MH-60M 그림과 같음).
 - 결과 `output/game_review.png`, 기록 `output/game_validation.json`, 게임 텍스처 `Textures/Weapons/ModernWar/Drones/`.
 - 게임 내 표시는 확인하지 않았다. 프로펠러 회전 표현은 없다.
+
+## 8. MQ-1C 하드포인트 4개 (2026-12-03)
+
+- 요청: MQ-1을 MQ-1C(그레이 이글) 형태로, 간단하게 무장 포드 2개를 더 단다. 동체·날개 형상은 프레데터 원본 그대로 두고 하드포인트만 늘렸다(원본에 MQ-1C 모델 없음, 차종 차이 기록: 실제 MQ-1C는 날개폭 17 m, 기수 모양·엔진이 다르다).
+- `add_mq1c_stations.py`: `output/mq1.blend`의 칠해진 안쪽 파일런·헬파이어를 복사해 바깥쪽 한 쌍을 만든다. 같은 역할 머티리얼을 쓰므로 다시 칠하지 않는다. 안쪽 파일런 중심 |x| 1.75 m → 바깥쪽 3.15 m(+1.40 m, 에일러론 시작 |x| 약 4 m 안쪽). 그 위치에서 앞전이 0.15 m 뒤, 날개 아랫면이 0.025 m 위라서(`MQ1 Wings` 실측) 같은 만큼 옮겼다. 결과 `output/mq1c.blend`.
+- 게임 스프라이트는 `mq1c.blend`로 렌더한다(`game_sprites.json`). 변형 `HD_MQ1_Hellfire0..4`, 발사 순서 바깥 왼쪽 → 바깥 오른쪽 → 안쪽 왼쪽 → 안쪽 오른쪽. 모델 경계가 바뀌지 않아 캔버스 중심·크기는 이전과 같다.
+
+```powershell
+$B='C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'; $V='C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/MQ1Predator'
+& $B -b "$V/output/mq1.blend" --python-exit-code 1 --python ArtSource/MQ1Predator/add_mq1c_stations.py
+& $B -b "$V/output/mq1c.blend" --python-exit-code 1 --python ArtSource/VectorTrace/top_sprite_render.py -- $V
+python ArtSource/VectorTrace/top_sprite_publish.py $V
+```
+
+- `top_sprite_render.py`에 상대 경로를 주면 Blender가 `C:/ArtSource/...`에 저장한다. 차량 폴더는 절대 경로로 준다.
+- 검수: `output/game_review.png`(4발 → 0발)를 실제 크기로 눈으로 확인. 게임 안 표시는 확인하지 않았다. HIGH 세력 무장 없는 MQ-1(`HD_MQ1_HighFlyover`)도 같은 `HD_MQ1_Hellfire0`을 쓰므로 빈 파일런 4개로 보인다.

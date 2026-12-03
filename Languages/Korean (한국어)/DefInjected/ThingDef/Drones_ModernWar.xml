@@ -6,9 +6,9 @@
   <HD_RQ11Raven.label>RQ-11 레이븐</HD_RQ11Raven.label>
   <HD_RQ11Raven.description>뒤쪽 추진 프로펠러와 기수 아래 짐벌 카메라를 단 손으로 던져 띄우는 소형 정찰기입니다. 분해하면 배낭에 들어갑니다.</HD_RQ11Raven.description>
   <HD_RQ11_Flying.label>RQ-11 레이븐</HD_RQ11_Flying.label>
-  <HD_MQ1Predator.label>MQ-1 프레데터</HD_MQ1Predator.label>
-  <HD_MQ1Predator.description>가는 동체, 긴 직선 날개, 역V 꼬리, 뒤쪽 추진 프로펠러를 갖춘 장기 체공 원격 조종 항공기입니다. 기수 아래에 센서 구체가 있고, 날개에 미사일 레일 두 개가 달려 있습니다. 이착륙하려면 길고 트인 활주로가 필요합니다.</HD_MQ1Predator.description>
-  <HD_MQ1_Flying.label>MQ-1 프레데터</HD_MQ1_Flying.label>
+  <HD_MQ1Predator.label>MQ-1C 그레이 이글</HD_MQ1Predator.label>
+  <HD_MQ1Predator.description>가는 동체, 긴 직선 날개, 역V 꼬리, 뒤쪽 추진 프로펠러를 갖춘 장기 체공 원격 조종 항공기입니다. 기수 아래에 센서 구체가 있고, 양 날개 아래에 미사일 레일이 두 개씩, 모두 네 개 달려 있습니다. 이착륙하려면 길고 트인 활주로가 필요합니다.</HD_MQ1Predator.description>
+  <HD_MQ1_Flying.label>MQ-1C 그레이 이글</HD_MQ1_Flying.label>
   <HD_FPVModule_HEAT.label>FPV HEAT 모듈</HD_FPVModule_HEAT.label>
   <HD_FPVModule_HEAT.description>기수 신관 탐침과 끈 두 줄을 단 대전차 로켓 탄두입니다. 소형 드론 아래에 기수를 앞으로 하여 매답니다.</HD_FPVModule_HEAT.description>
   <HD_FPVModule_HE.label>FPV HE 모듈</HD_FPVModule_HE.label>
