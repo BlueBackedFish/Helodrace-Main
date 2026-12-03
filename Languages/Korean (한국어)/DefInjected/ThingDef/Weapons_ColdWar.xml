@@ -30,7 +30,7 @@
   <HD_BGM71E_Proj.label>BGM-71E TOW 2A 미사일</HD_BGM71E_Proj.label>
   <HD_BGM71F_Proj.label>BGM-71F TOW 2B 미사일</HD_BGM71F_Proj.label>
   <HD_FGM148_Proj.label>FGM-148 미사일</HD_FGM148_Proj.label>
-  <HD_Gun_FGM148_Javelin.label>FGM-148 재블린</HD_Gun_FGM148_Javelin.label>
+  <HD_Gun_FGM148_Javelin.label>M98A2 명령발사장치</HD_Gun_FGM148_Javelin.label>
   <HD_Gun_FGM148_Javelin.description>휴대식 대전차미사일 체계입니다. 재사용하는 명령발사장치를 밀봉된 FGM-148 발사관에 결합하며, 발사관은 발사 후 버립니다. 조작자는 발사 전에 미사일 탐색기를 표적에 고정시킵니다. 그 뒤로 미사일은 스스로 조향해 높이 솟았다가 표적의 지붕으로 내리꽂히며, 조작자는 곧바로 엄폐할 수 있습니다.</HD_Gun_FGM148_Javelin.description>
   <HD_Gun_FGM148_Javelin.tools.0.label>발사관</HD_Gun_FGM148_Javelin.tools.0.label>
 </LanguageData>

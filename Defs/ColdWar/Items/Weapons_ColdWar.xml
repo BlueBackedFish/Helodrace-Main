@@ -568,7 +568,7 @@
 
   <ThingDef ParentName="BaseMakeableGun">
     <defName>HD_Gun_FGM148_Javelin</defName>
-    <label>FGM-148 Javelin</label>
+    <label>M98A2 CLU</label>
     <description>A man-portable anti-tank missile system. Its reusable command launch unit is clamped onto a sealed FGM-148 launch tube, which is discarded after firing. The operator locks the missile's seeker onto the target before launch; from then on the missile steers itself, climbs high and dives onto the target's roof, and the operator is free to take cover.</description>
     <weaponTags>
       <li>HD_ModernWarGuidedWeapon</li>
