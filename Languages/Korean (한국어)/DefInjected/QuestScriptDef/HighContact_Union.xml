@@ -21,7 +21,7 @@
     <li>questName->투자자</li>
   </HD_Quest_HighContactUnion_Investor.questNameRules.rulesStrings>
   <HD_Quest_HighContactUnion_Investor.questDescriptionRules.rulesStrings>
-    <li>questDescription->우리 캐러밴 상공을 선회한 항공기는 [highFaction_name]의 것입니다. 소수의 거대한 도시로 이루어진 이 국가를 [unionFaction_name]의 구성원들은 바깥에서만 압니다. 그 구성원 일부가 이 국가와의 교역을 열기 위해 물품을 모으고 있으며, 이 국가의 사정을 이미 아는 출자자를 원합니다. 그들은 은 [investment] 상당의 물품을 내면 우리를 출자자로 받아 주겠다고 합니다.
+    <li>questDescription->정착지 상공을 선회한 항공기의 주인, [highFaction_name]은(는) 소수의 거대한 도시로 이루어진 국가로, [unionFaction_name]의 구성원들은 이 국가를 바깥에서만 압니다. 그 구성원 일부가 이 국가와의 교역을 열기 위해 물품을 모으고 있으며, 이 국가의 사정을 이미 아는 출자자를 원합니다. 그들은 은 [investment] 상당의 물품을 내면 우리를 출자자로 받아 주겠다고 합니다.
 
 무전기가 있는 본거지 맵에 보관된 다음 물품을 받으며, 금액이 찰 때까지 이 순서대로 가져갑니다.
 [goodsList]</li>

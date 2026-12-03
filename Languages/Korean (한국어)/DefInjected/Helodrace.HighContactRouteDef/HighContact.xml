@@ -6,10 +6,10 @@
 
   <HD_HighContactRoute_Empire.label>제국을 통해</HD_HighContactRoute_Empire.label>
   <HD_HighContactRoute_Empire.shortLineLabel>공개 거래 도시를 통해</HD_HighContactRoute_Empire.shortLineLabel>
-  <HD_HighContactRoute_Empire.description>제국은 경쟁자들의 하늘을 늘 지켜봅니다. 제국의 장교라면 그 항공기가 누구의 것이고 무엇을 살피러 왔는지 알지도 모릅니다.</HD_HighContactRoute_Empire.description>
+  <HD_HighContactRoute_Empire.description>제국 정보부는 국경 너머의 하늘을 지켜보고 있으며, 그 연락관 한 사람과는 무전으로 닿을 수 있습니다. 정보부라면 그 항공기가 누구의 것인지 이미 알고 있을지도 모릅니다.</HD_HighContactRoute_Empire.description>
   <HD_HighContactRoute_Empire.shortLineDescription>우리 캐러밴은 그 국가의 공개 거래 도시가 어디 있는지 압니다. 직접 찾아가려면 먼 길입니다.</HD_HighContactRoute_Empire.shortLineDescription>
 
   <HD_HighContactRoute_Union.label>외지인 연합을 통해</HD_HighContactRoute_Union.label>
-  <HD_HighContactRoute_Union.description>외지인 연합은 여러 세력과 교류하고, 그 구성원들은 교역로에서 이런저런 소식을 듣습니다. 연합 의회라면 이런 항공기를 띄우는 국가에 대해 더 알지도 모릅니다.</HD_HighContactRoute_Union.description>
+  <HD_HighContactRoute_Union.description>외지인 연합은 여러 세력과 교류하고, 그 구성원들은 교역로에서 이런저런 소식을 듣습니다. 연합 평의회라면 이런 항공기가 어디서 오는지 들은 적이 있을지 모릅니다.</HD_HighContactRoute_Union.description>
   <HD_HighContactRoute_Union.shortLineDescription>외지인 연합의 일부 구성원이 그 국가와 교역을 트려고 물자를 모으고 있습니다. 그들은 그 국가의 사정을 이미 아는 동업자를 찾습니다.</HD_HighContactRoute_Union.shortLineDescription>
 </LanguageData>

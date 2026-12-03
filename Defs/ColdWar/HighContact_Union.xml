@@ -54,7 +54,7 @@ They accept these goods, stored on the home map with the radio, and take them in
     <questNameRules><rulesStrings><li>questName->Investor</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->The aircraft that circled our caravan belongs to [highFaction_name], a state of a few great cities that the members of [unionFaction_name] know only from the outside. Some of those members are pooling their goods to open trade with it, and they want a partner who already knows the state's ways. They offer us a place among the partners for goods worth [investment] silver.
+        <li>questDescription->[highFaction_name], whose aircraft circled the colony, is a state of a few great cities that the members of [unionFaction_name] know only from the outside. Some of those members are pooling their goods to open trade with it, and they want a partner who already knows the state's ways. They offer us a place among the partners for goods worth [investment] silver.
 
 They accept these goods, stored on the home map with the radio, and take them in this order until the value is reached:
 [goodsList]</li>

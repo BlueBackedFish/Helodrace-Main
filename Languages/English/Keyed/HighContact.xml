@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_HighContact_FlyoverLabel>Unidentified aircraft</HD_HighContact_FlyoverLabel>
-  <HD_HighContact_FlyoverText>A long-winged aircraft with no one aboard is circling over the colony. Its missile rails are empty. Our radio picks up nothing on the open frequencies.
+  <HD_HighContact_FlyoverText>A long-winged aircraft with no one aboard is circling over the colony. Our radio picks up nothing from it on the open frequencies, and it answers none of our calls.
 
-It belongs to {0}. The machine shops, radio traffic and power lines here have caught the attention of a state that rarely looks past its own frontier.</HD_HighContact_FlyoverText>
-  <HD_HighContact_FlyoverLeaving>The unidentified aircraft is turning away from the colony.</HD_HighContact_FlyoverLeaving>
+No one here recognizes the markings on its wings.</HD_HighContact_FlyoverText>
+  <HD_HighContact_FlyoverLabelColdWar>Familiar aircraft</HD_HighContact_FlyoverLabelColdWar>
+  <HD_HighContact_FlyoverTextColdWar>A long-winged aircraft with no one aboard is circling over the colony. It answers none of our calls on the open frequencies.
+
+We have seen that shape over the caravan roads before. It is a reconnaissance aircraft of {0}.</HD_HighContact_FlyoverTextColdWar>
+  <HD_HighContact_FlyoverLeaving>The long-winged aircraft is turning away from the colony.</HD_HighContact_FlyoverLeaving>
   <HD_HighContact_FlyoverInspect>Circling the colony. It answers no calls.</HD_HighContact_FlyoverInspect>
 
-  <HD_HighContact_LineRoutes>Ways to reach the state:</HD_HighContact_LineRoutes>
+  <HD_HighContact_LineRoutes>Contact routes:</HD_HighContact_LineRoutes>
   <HD_HighContact_RouteLocked>  - {0}: not open yet. {1}</HD_HighContact_RouteLocked>
   <HD_HighContact_RouteActive>  - {0}: {1}</HD_HighContact_RouteActive>
   <HD_HighContact_RouteCompleted>  - {0}: done</HD_HighContact_RouteCompleted>

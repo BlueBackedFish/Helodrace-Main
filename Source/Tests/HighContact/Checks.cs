@@ -263,7 +263,7 @@ public sealed class Checks : GameComponent
         var missing = injections.Where(e => !e.Value.injected).Select(e => e.Key).ToList();
         Check(injections.Count > 0 && missing.Count == 0, "HIGH contact Korean def injections applied (" + (injections.Count - missing.Count) + "/" + injections.Count + ")"
             + (missing.Count > 0 ? " missing: " + string.Join(", ", missing.Take(10)) : ""));
-        foreach (string key in new[] { "HD_HighContact_FlyoverLabel", "HD_HighContactRoute_Low_Step_1", "HD_HighContactRoute_Empire_Step_3",
+        foreach (string key in new[] { "HD_HighContact_FlyoverLabel", "HD_HighContact_FlyoverTextColdWar", "HD_HighContactRoute_Low_Step_1", "HD_HighContactRoute_Empire_Step_3",
             "HD_HighContactRoute_Union_Step_2C", "HD_SettlementFireSupport_Label" })
             Check(HasHangul(key.Translate().ToString()), "Keyed " + key + " is Korean: " + key.Translate());
     }

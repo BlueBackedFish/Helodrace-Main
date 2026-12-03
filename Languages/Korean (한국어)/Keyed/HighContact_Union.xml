@@ -15,7 +15,7 @@
   <HD_HighContactUnion_GoodsTaken>{0} x{1}</HD_HighContactUnion_GoodsTaken>
   <HD_HighContactUnion_Invested>{2}에 은 {0} 상당의 물품을 출자했습니다: {1}.</HD_HighContactUnion_Invested>
   <HD_HighContactUnion_ContactLabel>그 국가의 도시들</HD_HighContactUnion_ContactLabel>
-  <HD_HighContactUnion_ContactText>{0}의 평의회는 그 항공기에 대해 들은 적이 있었습니다. 그것은 {1}의 것으로, 연합의 상인들도 바깥에서만 아는 국가입니다.\n\n상인들이 {1}에 대해 특이하게 여기는 점은 정착지가 아주 적은 대신 하나하나가 무척 크다는 것입니다. 정착지마다 이 지역의 어느 마을보다도 큰 성벽 도시이며, 도시와 도시 사이의 땅은 여행자의 눈에 잘 띄지 않습니다.\n\n평의회는 우리가 그 국가와 닿고 싶어 한다는 뜻을 적어 두었고, 길이 열리면 알려 주겠다고 합니다.</HD_HighContactUnion_ContactText>
+  <HD_HighContactUnion_ContactText>{0}의 평의회는 그런 항공기에 대해 들은 적이 있었습니다. {1}의 무장하지 않은 정찰용 무인기로, {1}은(는) 연합의 상인들도 바깥에서만 아는 국가입니다.\n\n상인들이 {1}에 대해 특이하게 여기는 점은 정착지가 아주 적은 대신 하나하나가 무척 크다는 것입니다. 정착지마다 이 지역의 어느 마을보다도 큰 성벽 도시이며, 도시와 도시 사이의 땅은 여행자의 눈에 잘 띄지 않습니다.\n\n평의회는 우리가 그 국가와 닿고 싶어 한다는 뜻을 적어 두었고, 길이 열리면 알려 주겠다고 합니다.</HD_HighContactUnion_ContactText>
   <HD_HighContactUnion_VentureLabel>공동 투자 참여</HD_HighContactUnion_VentureLabel>
   <HD_HighContactUnion_VentureText>은 {2} 상당의 우리 물품이 {0} 공동 투자의 밑천에 들어갔습니다.\n\n출자자들은 아직 {1}이(가) 자신들에게 응답하게 할 방법을 모릅니다. 그 국가는 도시끼리 무전으로 연락하지만, 바깥에서는 아무도 모르는 대역을 씁니다. 출자자들은 먼저 그 국가의 전파소 한 곳을 엿듣고자 합니다.</HD_HighContactUnion_VentureText>
   <HD_HighContactUnion_InvestorLabel>공동 투자 참여</HD_HighContactUnion_InvestorLabel>

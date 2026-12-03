@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_HighContact_FlyoverLabel>정체불명의 항공기</HD_HighContact_FlyoverLabel>
-  <HD_HighContact_FlyoverText>사람이 타지 않은 긴 날개의 항공기가 정착지 상공을 선회하고 있습니다. 미사일 레일은 비어 있습니다. 무전기로는 공개 주파수에서 아무것도 잡히지 않습니다.
+  <HD_HighContact_FlyoverText>사람이 타지 않은 긴 날개의 항공기가 정착지 상공을 선회하고 있습니다. 무전기로는 공개 주파수에서 아무것도 잡히지 않고, 불러도 응답이 없습니다.
 
-{0}의 항공기입니다. 변방 너머를 좀처럼 돌아보지 않던 국가가 이곳의 기계 공장과 무선 통신, 송전선에 눈길을 주었습니다.</HD_HighContact_FlyoverText>
-  <HD_HighContact_FlyoverLeaving>정체불명의 항공기가 정착지에서 기수를 돌립니다.</HD_HighContact_FlyoverLeaving>
+날개의 표식을 알아보는 사람이 이곳에는 없습니다.</HD_HighContact_FlyoverText>
+  <HD_HighContact_FlyoverLabelColdWar>낯익은 항공기</HD_HighContact_FlyoverLabelColdWar>
+  <HD_HighContact_FlyoverTextColdWar>사람이 타지 않은 긴 날개의 항공기가 정착지 상공을 선회하고 있습니다. 공개 주파수로 불러도 응답하지 않습니다.
+
+캐러밴으로 길을 오가며 본 적 있는 모습입니다. {0}의 정찰기입니다.</HD_HighContact_FlyoverTextColdWar>
+  <HD_HighContact_FlyoverLeaving>긴 날개의 항공기가 정착지에서 기수를 돌립니다.</HD_HighContact_FlyoverLeaving>
   <HD_HighContact_FlyoverInspect>정착지 상공을 선회 중. 호출에 응답하지 않습니다.</HD_HighContact_FlyoverInspect>
 
-  <HD_HighContact_LineRoutes>그 국가에 닿는 길:</HD_HighContact_LineRoutes>
+  <HD_HighContact_LineRoutes>접촉 경로:</HD_HighContact_LineRoutes>
   <HD_HighContact_RouteLocked>  - {0}: 아직 열리지 않음. {1}</HD_HighContact_RouteLocked>
   <HD_HighContact_RouteActive>  - {0}: {1}</HD_HighContact_RouteActive>
   <HD_HighContact_RouteCompleted>  - {0}: 완료</HD_HighContact_RouteCompleted>

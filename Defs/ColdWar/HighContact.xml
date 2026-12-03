@@ -4,8 +4,8 @@
        it reaches the Cold War industrial level. Same sprite, size and flight profile as HD_MQ1_Flying, no Hellfires. -->
   <ThingDef>
     <defName>HD_MQ1_HighFlyover</defName>
-    <label>unarmed MQ-1 Predator</label>
-    <description>A long-winged reconnaissance aircraft with no one aboard. Its Hellfire rails are empty.</description>
+    <label>unmanned aircraft</label>
+    <description>A long-winged aircraft with no one aboard, circling slowly high overhead.</description>
     <thingClass>Helodrace.HighContactFlyover</thingClass>
     <category>Projectile</category>
     <drawerType>RealtimeOnly</drawerType>
@@ -31,9 +31,9 @@
     <questNameRules><rulesStrings><li>questName->Unidentified Aircraft</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->For three hours an aircraft with no one aboard circled over the colony, then flew off without answering a single call. Its markings belong to [highFaction_name], a state that rarely looks past its own frontier.
+        <li>questDescription->For three hours an aircraft with no one aboard circled over the colony, then flew off without answering a single call. No one here could tell whose markings it bore.
 
-No one here knows how to reach it. Those we trade with or stand beside may know more.</li>
+Someone sent it to look at us, and we do not know who. Those we trade with or stand beside may have seen such aircraft before.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="Helodrace.QuestNode_Root_HighContactLine" />
@@ -48,7 +48,7 @@ No one here knows how to reach it. Those we trade with or stand beside may know 
     <questNameRules><rulesStrings><li>questName->Uninvited Guest</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->A reconnaissance aircraft of [highFaction_name] circled over the colony for three hours and left without a word. Our years on the caravan roads taught us that the state does not send its eyes anywhere without a reason.
+        <li>questDescription->For three hours a reconnaissance aircraft of [highFaction_name] circled over the colony, then left without a word. We knew it by its shape from our years on the caravan roads, and those years also taught us that the state does not send its eyes anywhere without a reason.
 
 We already know people who can carry a message to it.</li>
       </rulesStrings>
@@ -71,7 +71,7 @@ We already know people who can carry a message to it.</li>
     <defName>HD_HighContactRoute_Empire</defName>
     <label>through the Empire</label>
     <shortLineLabel>through the public trade city</shortLineLabel>
-    <description>The Empire keeps watch over the skies of its rivals. Its officers may know whose aircraft this was and what it came to look at.</description>
+    <description>The Empire's intelligence service watches the skies beyond its borders, and one of its liaison officers can be reached by radio. The service may already know whose aircraft this was.</description>
     <shortLineDescription>Our caravan knows where the state's public trade city lies. Getting there in person is a long road.</shortLineDescription>
     <routeClass>Helodrace.HighContactRoute_Empire</routeClass>
     <order>1</order>
@@ -80,7 +80,7 @@ We already know people who can carry a message to it.</li>
   <Helodrace.HighContactRouteDef>
     <defName>HD_HighContactRoute_Union</defName>
     <label>through the outlander union</label>
-    <description>The outlander union deals with many peoples, and its members hear things on the trade roads. Its council may know more about the state that flies these aircraft.</description>
+    <description>The outlander union deals with many peoples, and its members hear things on the trade roads. Its council may have heard where such aircraft come from.</description>
     <shortLineDescription>Members of the outlander union are pooling goods to open trade with the state, and they want partners who already know its ways.</shortLineDescription>
     <routeClass>Helodrace.HighContactRoute_Union</routeClass>
     <order>2</order>

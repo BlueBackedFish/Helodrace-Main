@@ -202,8 +202,18 @@ namespace Helodrace
             stage = HighContactStage.Contacted;
             contactTick = Find.TickManager.TicksGame;
             nextCheckTick = contactTick + GenDate.TicksPerHour;
-            Find.LetterStack.ReceiveLetter("HD_HighContact_FlyoverLabel".Translate(),
-                "HD_HighContact_FlyoverText".Translate(high.Name), LetterDefOf.NeutralEvent, uav, high);
+            // On the common line the colony does not know whose aircraft this is yet, so the letter names no faction;
+            // the short lines' caravan veterans recognize it as Vesenica's.
+            if (HighContactLineUtility.IsShortLine(HighContactLineUtility.LineOf(Find.Scenario)))
+            {
+                Find.LetterStack.ReceiveLetter("HD_HighContact_FlyoverLabelColdWar".Translate(),
+                    "HD_HighContact_FlyoverTextColdWar".Translate(high.Name), LetterDefOf.NeutralEvent, uav, high);
+            }
+            else
+            {
+                Find.LetterStack.ReceiveLetter("HD_HighContact_FlyoverLabel".Translate(),
+                    "HD_HighContact_FlyoverText".Translate(), LetterDefOf.NeutralEvent, uav);
+            }
             return true;
         }
 

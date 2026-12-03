@@ -25,7 +25,7 @@
     <li>questName->연료 시장</li>
   </HD_Quest_HighContactLow_FuelMarket.questNameRules.rulesStrings>
   <HD_Quest_HighContactLow_FuelMarket.questDescriptionRules.rulesStrings>
-    <li>questDescription->[highFaction_name]과(와) 거래하는 회사는 [company] 하나뿐입니다. 그 구매 담당자는 낯선 이에게 시간을 내주지 않지만, 발주를 채워 준 정착지의 이야기는 들어 줍니다.
+    <li>questDescription->[highFaction_name]과(와) 거래하는 회사는 [company] 하나뿐입니다. 그 구매 담당자는 낯선 이와는 말을 섞지 않지만, 회사의 발주를 한 번 채워 주면 우리 사정에 귀를 기울여 줄 것입니다.
 
 회사는 국가와 맺은 계약에 쓸 정제 연료가 모자랍니다. 구매 담당자는 수락 후 [deadlineDays]일 안에 아래 물품을 한 캐러밴에 함께 실어 [lowFaction_name]의 [settlementLabel]에 납품하기를 원합니다.
 [fuelList]

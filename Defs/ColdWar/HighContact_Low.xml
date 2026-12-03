@@ -56,7 +56,7 @@
     <questNameRules><rulesStrings><li>questName->Fuel Market</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->[company] is the only company that trades with [highFaction_name]. Its buyer has no time for strangers, but a colony that fills an order earns a hearing.
+        <li>questDescription->[company] is the only company that trades with [highFaction_name]. Its buyer has no time for strangers, but will hear us out once we have filled one of the company's orders.
 
 The company is short of refined fuel for its contract with the state. The buyer wants the following, delivered together by caravan to [settlementLabel] of [lowFaction_name] within [deadlineDays] days of accepting:
 [fuelList]

@@ -12,7 +12,7 @@
     <questNameRules><rulesStrings><li>questName->Sightings</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->[empireFaction_name] keeps watch over the skies along its borders, and an ally may ask what its officers have seen. Over the radio, report the aircraft that circled the colony and ask whose it was.</li>
+        <li>questDescription->The intelligence service of [empireFaction_name] keeps watch over the skies beyond its borders. Over the radio, report the aircraft that circled the colony to the service's liaison officer and ask whose it was. The service gives allies no official answers, but the officer may say more in private.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="Helodrace.QuestNode_Root_HighContactEmpireRadio" />
@@ -26,7 +26,7 @@
     <questNameRules><rulesStrings><li>questName->Off the Record</li></rulesStrings></questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->An officer of [empireFaction_name] knows where [highFaction_name] keeps a public trade city, one of the few places where the state receives outsiders. What the Empire knows about its enemy is not given away, but the officer will say it off the record for a gift worth [payment] silver.
+        <li>questDescription->The same liaison officer of [empireFaction_name] knows where [highFaction_name] keeps a public trade city, one of the few places where the state receives outsiders. What the Empire knows about its enemy is not given away, but the officer will say it off the record for a gift worth [payment] silver.
 
 The gift may be silver or gold, stored on the home map with the radio. Each gold counts as [goldValue] silver; silver is taken first.</li>
       </rulesStrings>
