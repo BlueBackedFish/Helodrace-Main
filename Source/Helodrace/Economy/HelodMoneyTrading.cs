@@ -21,7 +21,39 @@ namespace Helodrace.Economy
             return FinancialFactionPolicy.Includes(faction?.defName);
         }
 
-        internal static bool IsHelodTrade => IsHelodFaction(TradeSession.trader?.Faction);
+        // Other factions carry Sthaler notes only now and then, in small amounts
+        // that follow their technology level. Permanent enemies and hidden
+        // factions never trade notes.
+        internal static bool IsOccasionalMoneyFactionDef(FactionDef faction)
+        {
+            return faction != null && !faction.isPlayer && !faction.hidden && !faction.permanentEnemy
+                && !IsHelodFactionDef(faction) && faction.techLevel >= TechLevel.Medieval
+                && OccasionalStock(faction.techLevel, out _, out _, out _);
+        }
+
+        internal static bool OccasionalStock(TechLevel level, out float chance, out int min, out int max)
+        {
+            switch (level)
+            {
+                case TechLevel.Medieval:
+                    chance = 0.12f; min = 15; max = 45; return true;
+                case TechLevel.Industrial:
+                    chance = 0.22f; min = 30; max = 90; return true;
+                case TechLevel.Spacer:
+                case TechLevel.Ultra:
+                case TechLevel.Archotech:
+                    chance = 0.18f; min = 40; max = 120; return true;
+                default:
+                    chance = 0f; min = 0; max = 0; return false;
+            }
+        }
+
+        internal static bool TradesMoney(Faction faction)
+        {
+            return IsHelodFaction(faction) || IsOccasionalMoneyFactionDef(faction?.def);
+        }
+
+        internal static bool IsMoneyTrade => TradesMoney(TradeSession.trader?.Faction);
 
         // Derived generators such as Tomes consult a live storyteller. Startup
         // has no game yet, so only the plain single-def implementation is safe.
@@ -60,8 +92,9 @@ namespace Helodrace.Economy
     {
         public override IEnumerable<Thing> GenerateThings(PlanetTile forTile, Faction faction)
         {
-            if (faction != null ? !HelodMoneyTrading.IsHelodFaction(faction)
-                : !HelodMoneyTrading.IsHelodFactionDef(trader?.faction))
+            FactionDef def = faction != null ? faction.def : trader?.faction;
+            bool helod = HelodMoneyTrading.IsHelodFactionDef(def);
+            if (!helod && !HelodMoneyTrading.IsOccasionalMoneyFactionDef(def))
             {
                 yield break;
             }
@@ -72,8 +105,24 @@ namespace Helodrace.Economy
                 yield break;
             }
 
+            int count;
+            if (helod)
+            {
+                count = Rand.RangeInclusive(300, 900);
+            }
+            else
+            {
+                HelodMoneyTrading.OccasionalStock(def.techLevel, out float chance, out int min, out int max);
+                if (!Rand.Chance(chance))
+                {
+                    yield break;
+                }
+
+                count = Rand.RangeInclusive(min, max);
+            }
+
             Thing notes = ThingMaker.MakeThing(money);
-            notes.stackCount = Rand.RangeInclusive(300, 900);
+            notes.stackCount = count;
             yield return notes;
         }
 
@@ -87,7 +136,7 @@ namespace Helodrace.Economy
         private static bool Prefix(TraderKindDef __instance, ThingDef td, ref bool __result)
         {
             ThingDef money = HelodMoneyTrading.MoneyDef;
-            if (!HelodMoneyTrading.IsHelodTrade || TradeSession.trader?.TraderKind != __instance ||
+            if (!HelodMoneyTrading.IsMoneyTrade || TradeSession.trader?.TraderKind != __instance ||
                 money == null || td != money)
             {
                 return true;
@@ -104,7 +153,7 @@ namespace Helodrace.Economy
         private static void Postfix(Tradeable __instance, TradeAction action, ref float __result)
         {
             ThingDef money = HelodMoneyTrading.MoneyDef;
-            if (!HelodMoneyTrading.IsHelodTrade || money == null || __instance.ThingDef != money)
+            if (!HelodMoneyTrading.IsMoneyTrade || money == null || __instance.ThingDef != money)
             {
                 return;
             }
