@@ -308,6 +308,7 @@
   <HD_SupportWindow_PresetsEmpty>요청 옆의 +를 누르면 여기에 담깁니다. 퀵지원은 모든 무전기가 함께 쓰며, 한 번 눌러 요청합니다.</HD_SupportWindow_PresetsEmpty>
   <HD_SupportWindow_PresetUnavailable>지금 이 무전기로는 보낼 수 없는 요청입니다.</HD_SupportWindow_PresetUnavailable>
   <HD_SupportWindow_PresetsFull>퀵지원에는 요청을 최대 {0}개까지 담을 수 있습니다.</HD_SupportWindow_PresetsFull>
+  <HD_SupportWindow_ChoiceTip>요청을 누르면 강조된 방식으로 보냅니다. 퀵지원은 담을 때 고른 방식을 유지합니다.</HD_SupportWindow_ChoiceTip>
   <HD_CasReadout_OnStation>{0} 체공 중: {1}</HD_CasReadout_OnStation>
   <HD_CasReadout_Tip>{1}에서 출격한 {0} 편대입니다.
 남은 체공 시간: {4} (공격·시간 단위 {2}/{3})

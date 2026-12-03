@@ -55,6 +55,8 @@ namespace Helodrace
         public int mapId = -1;
         public HelodForwardBaseService service;
         public string variant = "";
+        // The picked way of carrying the request out (CAS guidance), empty when the entry has no choices.
+        public string choice = "";
         public string label = "";
 
         public SupportRequest() { }
@@ -76,8 +78,19 @@ namespace Helodrace
             Scribe_Values.Look(ref mapId, "mapId", -1);
             Scribe_Values.Look(ref service, "service");
             Scribe_Values.Look(ref variant, "variant", "");
+            Scribe_Values.Look(ref choice, "choice", "");
             Scribe_Values.Look(ref label, "label", "");
         }
+    }
+
+    // One way of carrying out an entry, picked inside the entry (CAS guidance).
+    public sealed class SupportChoice
+    {
+        public string Key;
+        public string Label;
+        public UnityEngine.Texture2D Icon;
+        public string Disabled;
+        public Action Execute;
     }
 
     public sealed class SupportOption
@@ -87,15 +100,29 @@ namespace Helodrace
         public HelodForwardBase Base;
         public string Label;
         public string Status;
-        public string Disabled;
+        public string BaseDisabled;
         public string Tooltip;
-        public Action Execute;
+        public Action BaseExecute;
+        public UnityEngine.Texture2D Icon;
+        public List<SupportChoice> Choices;
+        public string ChoiceKey;
 
         public SupportCategory Category => SupportRadioMenu.CategoryOf(Request.service);
 
-        public string FullLabel(bool showBase, bool showMap, bool showReason = true)
+        public SupportChoice SelectedChoice => Choices == null || Choices.Count == 0 ? null
+            : Choices.FirstOrDefault(c => c.Key == ChoiceKey) ?? Choices[0];
+
+        public string Disabled => BaseDisabled ?? SelectedChoice?.Disabled;
+
+        public Action Execute => Choices == null ? BaseExecute : SelectedChoice?.Execute;
+
+        // Remembers the picked choice per entry kind, not per base or map.
+        public string ChoiceMemoryKey => Request.service + "/" + Request.variant;
+
+        public string FullLabel(bool showBase, bool showMap, bool showReason = true, bool showChoice = true)
         {
             string text = (showBase ? Base.LabelCap + ": " : "") + Label;
+            if (showChoice && SelectedChoice != null) text += " — " + SelectedChoice.Label;
             if (showMap) text += " → " + Map.Parent?.LabelCap;
             if (!Status.NullOrEmpty()) text += " [" + Status + "]";
             return Disabled == null || !showReason ? text : text + " (" + Disabled + ")";
@@ -199,12 +226,16 @@ namespace Helodrace
             Map map = maps.FirstOrDefault(m => m.uniqueID == preset.mapId) ?? maps[0];
             List<SupportOption> options = new List<SupportOption>();
             AddServiceOptions(source, map, map == maps[0], forwardBase, preset.service, options);
-            return options.FirstOrDefault(o => GameComponent_SupportPresets.SamePreset(o.Request, preset));
+            SupportOption option = options.FirstOrDefault(o => o.Request.forwardBase == preset.forwardBase
+                && o.Request.variant == preset.variant);
+            if (option != null) option.ChoiceKey = preset.choice;
+            return option;
         }
 
         public static void Run(SupportOption option, Action<SupportRequest> remember)
         {
-            option.Request.label = option.FullLabel(false, false);
+            option.Request.choice = option.SelectedChoice?.Key ?? "";
+            option.Request.label = option.FullLabel(false, false, false);
             remember?.Invoke(option.Request);
             option.Execute();
         }
@@ -228,6 +259,9 @@ namespace Helodrace
                 foreach (HelodForwardBase forwardBase in Bases(source))
                     foreach (HelodForwardBaseService service in forwardBase.ContractServices.Distinct().OrderBy(s => (int)s))
                         AddServiceOptions(source, map, map == maps[0], forwardBase, service, result);
+            GameComponent_SupportPresets presets = GameComponent_SupportPresets.Current;
+            foreach (SupportOption option in result)
+                if (option.Choices != null) option.ChoiceKey = presets?.ChoiceFor(option);
             return result;
         }
 
@@ -242,7 +276,9 @@ namespace Helodrace
                 || forwardBase.ContractServices?.Contains(request.service) != true) return null;
             List<SupportOption> options = new List<SupportOption>();
             AddServiceOptions(source, map, map == maps[0], forwardBase, request.service, options);
-            return options.FirstOrDefault(o => o.Request.Matches(request));
+            SupportOption option = options.FirstOrDefault(o => o.Request.Matches(request));
+            if (option != null) option.ChoiceKey = request.choice;
+            return option;
         }
 
         private static bool InRange(Map map, HelodForwardBase forwardBase, HelodForwardBaseService service)
@@ -284,19 +320,22 @@ namespace Helodrace
             CompTelegraphTable station = source.Station;
             string useStatus = forwardBase.ServiceUseSummary(service, HelodForwardBaseServiceUtility.ServiceUseCost(service));
 
-            void Add(string variant, string label, string status, string disabled, string tooltip, Action execute)
+            SupportOption Add(string variant, string label, string status, string disabled, string tooltip, Action execute)
             {
-                result.Add(new SupportOption
+                SupportOption option = new SupportOption
                 {
                     Request = new SupportRequest(forwardBase, map, service, variant),
                     Map = map,
                     Base = forwardBase,
                     Label = label,
                     Status = status,
-                    Disabled = disabled,
+                    BaseDisabled = disabled,
                     Tooltip = tooltip,
-                    Execute = execute
-                });
+                    BaseExecute = execute,
+                    Icon = SupportIcons.Service(service)
+                };
+                result.Add(option);
+                return option;
             }
 
             switch (service)
@@ -312,10 +351,11 @@ namespace Helodrace
                         ThingDef localShell = shell;
                         string status = forwardBase.ServiceUseSummary(service,
                             HelodForwardBaseServiceUtility.MortarCallCost(shell, shellCount));
-                        Add(shell.defName, ServiceLabel(service) + ": " + shell.LabelCap, status, rejection,
+                        SupportOption option = Add(shell.defName, ServiceLabel(service) + ": " + shell.LabelCap, status, rejection,
                             "HD_MortarSupport_AmmoPrompt".Translate(shell.LabelCap, HelodMortarSupportUtility.ScatterRadius,
                                 HelodMortarSupportUtility.ShellsPerVolley, HelodMortarSupportUtility.VolleyCount, status).ToString(),
                             () => HelodMortarSupportUtility.BeginTargeting(map, forwardBase, localShell, station, op, service));
+                        option.Icon = SupportIcons.ThingIcon(shell) ?? option.Icon;
                     }
                     break;
                 }
@@ -373,7 +413,7 @@ namespace Helodrace
         }
 
         private static void AddSniperOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
-            string useStatus, Action<string, string, string, string, string, Action> add)
+            string useStatus, Func<string, string, string, string, string, Action, SupportOption> add)
         {
             Pawn op = source.Operator;
             CompTelegraphTable station = source.Station;
@@ -414,16 +454,28 @@ namespace Helodrace
         }
 
         private static void AddCasOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
-            string useStatus, Action<string, string, string, string, string, Action> add)
+            string useStatus, Func<string, string, string, string, string, Action, SupportOption> add)
+        {
+            // Every aircraft the base may send gets its own entries, so new airframes show up on their own.
+            foreach (HelodCasAircraftKind aircraft in Enum.GetValues(typeof(HelodCasAircraftKind)))
+            {
+                if (HelodCasSupportUtility.IsAircraftAllowed(forwardBase, aircraft))
+                    AddCasAircraftOptions(source, map, forwardBase, aircraft, useStatus, add);
+            }
+        }
+
+        private static void AddCasAircraftOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
+            HelodCasAircraftKind aircraft, string useStatus,
+            Func<string, string, string, string, string, Action, SupportOption> add)
         {
             const HelodForwardBaseService service = HelodForwardBaseService.CloseAirSupport;
             Pawn op = source.Operator;
-            HelodCasAircraftKind aircraft = HelodCasSupportUtility.AircraftForForwardBase(forwardBase);
             string aircraftLabel = HelodCasSupportUtility.AircraftLabel(aircraft);
+            UnityEngine.Texture2D aircraftIcon = SupportIcons.Aircraft(aircraft);
             if (op == null)
             {
-                add("Flight", "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
-                    "HD_SupportRadio_CasNeedsOperator".Translate().ToString(), null, null);
+                add("Flight_" + aircraft, "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
+                    "HD_SupportRadio_CasNeedsOperator".Translate().ToString(), null, null).Icon = aircraftIcon;
                 return;
             }
             MapComponent_HelodCasSupport support = map.GetComponent<MapComponent_HelodCasSupport>();
@@ -431,7 +483,7 @@ namespace Helodrace
             string rejection = Rejection(source, forwardBase, service);
             if (playtime <= 0)
             {
-                add("Flight", "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
+                add("Flight_" + aircraft, "HD_CAS_Control_RequestAircraft".Translate(aircraftLabel).ToString(), useStatus,
                     rejection ?? (support.CanRequestFlight(forwardBase, aircraft) ? null
                         : "HD_SupportRadio_CasBusy".Translate().ToString()),
                     "HD_CAS_Control_PlaytimeTooltipAircraft".Translate(aircraftLabel).ToString(),
@@ -440,7 +492,7 @@ namespace Helodrace
                         if (support.TryRequestFlight(forwardBase, aircraft, Find.TickManager.TicksGame))
                             Messages.Message("HD_CAS_FlightRequestedAircraft".Translate(forwardBase.LabelCap, aircraftLabel),
                                 op, MessageTypeDefOf.PositiveEvent);
-                    });
+                    }).Icon = aircraftIcon;
                 return;
             }
 
@@ -448,8 +500,10 @@ namespace Helodrace
                 rejection = "HD_CAS_Control_MissionActive".Translate().ToString();
             string playtimeStatus = "HD_SupportRadio_CasPlaytime".Translate(
                 ((float)playtime / HelodCasSupportUtility.Playtime(aircraft)).ToStringPercent()).ToString();
-            bool flare = CasFlareTargetUtility.ActiveFlares(map).Any();
-            bool laser = LaserDesignation.AnySpot(map, op.Faction);
+            string noFlare = CasFlareTargetUtility.ActiveFlares(map).Any() ? null
+                : "HD_CAS_NoActiveFlare".Translate().ToString();
+            string noLaser = LaserDesignation.AnySpot(map, op.Faction) ? null
+                : "HD_CAS_LaserUnavailable".Translate().ToString();
             foreach (HelodCasAttackKind attack in Enum.GetValues(typeof(HelodCasAttackKind)))
             {
                 if (!HelodCasSupportUtility.SupportsAttack(aircraft, attack)) continue;
@@ -465,18 +519,20 @@ namespace Helodrace
                     : "HD_CAS_Desc_" + attack).Translate().ToString()
                     + "\n\n" + "HD_CAS_AutoNote".Translate(
                         HelodCasEngagementTargeting.EngagementRadius.ToString("F0"));
-                foreach (HelodCasGuidanceMode guidance in GuidanceModes)
+                HelodCasAttackKind localAttack = attack;
+                SupportOption option = add(aircraft + "_" + attack,
+                    aircraftLabel + " " + ("HD_CAS_Attack_" + attack).Translate(),
+                    status, attackRejection, description, null);
+                option.Icon = aircraftIcon;
+                option.Choices = GuidanceModes.Select(guidance => new SupportChoice
                 {
-                    if ((guidance == HelodCasGuidanceMode.Flare && !flare)
-                        || (guidance == HelodCasGuidanceMode.Laser && !laser)) continue;
-                    HelodCasAttackKind localAttack = attack;
-                    HelodCasGuidanceMode localGuidance = guidance;
-                    add(attack + "_" + guidance,
-                        aircraftLabel + " " + ("HD_CAS_Attack_" + attack).Translate() + " — "
-                            + ("HD_CAS_Guidance_" + guidance).Translate(),
-                        status, attackRejection, description,
-                        () => BeginCas(map, forwardBase, op, localGuidance, localAttack, aircraft));
-                }
+                    Key = guidance.ToString(),
+                    Label = ("HD_CAS_Guidance_" + guidance).Translate().ToString(),
+                    Icon = SupportIcons.Guidance(guidance),
+                    Disabled = guidance == HelodCasGuidanceMode.Flare ? noFlare
+                        : guidance == HelodCasGuidanceMode.Laser ? noLaser : null,
+                    Execute = () => BeginCas(map, forwardBase, op, guidance, localAttack, aircraft)
+                }).ToList();
             }
         }
 
@@ -498,7 +554,7 @@ namespace Helodrace
         }
 
         private static void AddW48Options(SupportRadioSource source, Map map, bool homeMap,
-            HelodForwardBase forwardBase, string useStatus, Action<string, string, string, string, string, Action> add)
+            HelodForwardBase forwardBase, string useStatus, Func<string, string, string, string, string, Action, SupportOption> add)
         {
             const HelodForwardBaseService service = HelodForwardBaseService.W48Support;
             Pawn op = source.Operator;

@@ -308,6 +308,7 @@
   <HD_SupportWindow_PresetsEmpty>Press + beside a request to keep it here. Quick support is shared by every radio and calls the request with one click.</HD_SupportWindow_PresetsEmpty>
   <HD_SupportWindow_PresetUnavailable>This radio cannot send this request now.</HD_SupportWindow_PresetUnavailable>
   <HD_SupportWindow_PresetsFull>Quick support holds at most {0} requests.</HD_SupportWindow_PresetsFull>
+  <HD_SupportWindow_ChoiceTip>Clicking the request sends it with the highlighted method. Quick support keeps the method picked when the request was added.</HD_SupportWindow_ChoiceTip>
   <HD_CasReadout_OnStation>{0} on station: {1}</HD_CasReadout_OnStation>
   <HD_CasReadout_Tip>{0} flight from {1}.
 On-station time left: {4} ({2}/{3} attacks or time blocks).

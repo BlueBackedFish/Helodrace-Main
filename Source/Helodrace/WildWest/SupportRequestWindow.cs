@@ -30,6 +30,7 @@ namespace Helodrace
         public const int MaxPresets = 12;
 
         private List<SupportRequest> presets = new List<SupportRequest>();
+        private Dictionary<string, string> choices = new Dictionary<string, string>();
         private bool panelOpen = true;
 
         public GameComponent_SupportPresets(Game game)
@@ -46,11 +47,25 @@ namespace Helodrace
             set => panelOpen = value;
         }
 
-        public bool Contains(SupportRequest request) => presets.Any(p => SamePreset(p, request));
+        public bool Contains(SupportOption option) => presets.Any(p => SamePreset(p, option));
+
+        // The choice last picked for this kind of entry, or the first one that can be used now.
+        public string ChoiceFor(SupportOption option)
+        {
+            if (choices.TryGetValue(option.ChoiceMemoryKey, out string key) && option.Choices.Any(c => c.Key == key))
+                return key;
+            return (option.Choices.FirstOrDefault(c => c.Disabled == null) ?? option.Choices.FirstOrDefault())?.Key;
+        }
+
+        public void SetChoice(SupportOption option, string key)
+        {
+            option.ChoiceKey = key;
+            choices[option.ChoiceMemoryKey] = key;
+        }
 
         public void Toggle(SupportOption option)
         {
-            SupportRequest existing = presets.FirstOrDefault(p => SamePreset(p, option.Request));
+            SupportRequest existing = presets.FirstOrDefault(p => SamePreset(p, option));
             if (existing != null)
             {
                 presets.Remove(existing);
@@ -63,6 +78,7 @@ namespace Helodrace
             }
             SupportRequest preset = new SupportRequest(option.Base, option.Map, option.Request.service, option.Request.variant)
             {
+                choice = option.SelectedChoice?.Key ?? "",
                 label = option.FullLabel(false, false, false)
             };
             presets.Add(preset);
@@ -70,17 +86,20 @@ namespace Helodrace
 
         public void Remove(SupportRequest preset) => presets.Remove(preset);
 
-        public static bool SamePreset(SupportRequest a, SupportRequest b) => a != null && b != null
-            && a.forwardBase == b.forwardBase && a.service == b.service && a.variant == b.variant;
+        public static bool SamePreset(SupportRequest preset, SupportOption option) => preset != null && option != null
+            && preset.forwardBase == option.Base && preset.service == option.Request.service
+            && preset.variant == option.Request.variant && preset.choice == (option.SelectedChoice?.Key ?? "");
 
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Collections.Look(ref presets, "presets", LookMode.Deep);
+            Scribe_Collections.Look(ref choices, "choices", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref panelOpen, "panelOpen", true);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 presets ??= new List<SupportRequest>();
+                choices ??= new Dictionary<string, string>();
                 presets.RemoveAll(p => p?.forwardBase == null);
             }
         }
@@ -95,6 +114,7 @@ namespace Helodrace
         private const float PanelWidth = 260f;
         private const float RowHeight = 32f;
         private const float HeaderHeight = 36f;
+        private const float ChoiceSize = 26f;
 
         private readonly SupportRadioSource source;
         private readonly Action<SupportRequest> remember;
@@ -235,7 +255,7 @@ namespace Helodrace
                 SupportOption option = shown[i];
                 Rect row = new Rect(0f, i * RowHeight, view.width, RowHeight - 2f);
                 if (i % 2 == 1) Widgets.DrawLightHighlight(row.ToGame());
-                bool inPresets = Presets?.Contains(option.Request) == true;
+                bool inPresets = Presets?.Contains(option) == true;
                 Rect presetButton = new Rect(row.x + 2f, row.y + 3f, 26f, row.height - 6f);
                 if (Presets != null)
                 {
@@ -248,7 +268,14 @@ namespace Helodrace
                         (inPresets ? "HD_SupportWindow_RemovePreset" : "HD_SupportWindow_AddPreset").Translate());
                 }
                 Rect entry = new Rect(presetButton.xMax + 6f, row.y, row.width - presetButton.width - 8f, row.height);
-                DrawEntry(entry, option, option.FullLabel(showBase, showMap, true), () => Execute(option));
+                if (option.Choices != null)
+                {
+                    float selectorWidth = option.Choices.Count * (ChoiceSize + 2f) + 4f;
+                    Rect selector = new Rect(entry.xMax - selectorWidth, entry.y, selectorWidth, entry.height);
+                    DrawChoiceSelector(selector, option);
+                    entry.width -= selectorWidth + 4f;
+                }
+                DrawEntry(entry, option, option.FullLabel(showBase, showMap, true, false), () => Execute(option));
             }
             Widgets.EndScrollView();
         }
@@ -286,27 +313,73 @@ namespace Helodrace
                 Rect entry = new Rect(row.x, row.y, row.width - remove.width - 4f, row.height);
                 if (option == null)
                 {
+                    Rect icon = IconRect(entry);
+                    SupportIcons.Draw(icon, SupportIcons.Service(preset.service), false);
                     GUI.color = Color.gray.ToGame();
                     Text.Anchor = TextAnchor.MiddleLeft;
-                    Widgets.Label(UiMath.Inset(entry, 4f).ToGame(), preset.label.Truncate(entry.width - 8f));
+                    Rect text = new Rect(icon.xMax + 4f, entry.y, entry.xMax - icon.xMax - 8f, entry.height);
+                    Widgets.Label(text.ToGame(), preset.label.Truncate(text.width));
                     Text.Anchor = TextAnchor.UpperLeft;
                     GUI.color = Color.white.ToGame();
                     TooltipHandler.TipRegion(entry.ToGame(), preset.label + "\n\n" + "HD_SupportWindow_PresetUnavailable".Translate());
                     continue;
                 }
-                DrawEntry(entry, option, option.FullLabel(showBase, false, false), () => Execute(option));
+                DrawEntry(entry, option, option.FullLabel(showBase, false, false, true), () => Execute(option));
             }
             Widgets.EndScrollView();
             if (removed != null) Presets.Remove(removed);
+        }
+
+        private static Rect IconRect(Rect entry) => new Rect(entry.x + 2f, entry.y + 2f, entry.height - 4f, entry.height - 4f);
+
+        // Draws the entry's icon; an entry with a picked choice shows the choice's icon in its corner.
+        public static void DrawOptionIcon(Rect rect, SupportOption option, bool enabled)
+        {
+            SupportIcons.Draw(rect, option.Icon ?? SupportIcons.Service(option.Request.service), enabled);
+            SupportChoice choice = option.SelectedChoice;
+            if (choice?.Icon == null) return;
+            float size = rect.width * 0.5f;
+            Rect corner = new Rect(rect.xMax - size, rect.yMax - size, size, size);
+            Widgets.DrawBoxSolid(corner.ToGame(), new Color(0f, 0f, 0f, 0.55f).ToGame());
+            SupportIcons.Draw(corner, choice.Icon, enabled && choice.Disabled == null);
+        }
+
+        // Icon buttons for the ways an entry can be carried out; the lit one is used when the entry is clicked.
+        private static void DrawChoiceSelector(Rect rect, SupportOption option)
+        {
+            float x = rect.x + 4f;
+            float y = rect.y + (rect.height - ChoiceSize) / 2f;
+            SupportChoice selected = option.SelectedChoice;
+            foreach (SupportChoice choice in option.Choices)
+            {
+                Rect button = new Rect(x, y, ChoiceSize, ChoiceSize);
+                x += ChoiceSize + 2f;
+                bool isSelected = choice == selected;
+                if (isSelected) Widgets.DrawBoxSolid(button.ToGame(), new Color(1f, 1f, 1f, 0.18f).ToGame());
+                Widgets.DrawHighlightIfMouseover(button.ToGame());
+                if (isSelected) Widgets.DrawBox(button.ToGame());
+                SupportIcons.Draw(UiMath.Inset(button, 2f), choice.Icon, choice.Disabled == null);
+                string tip = choice.Label + "\n\n" + "HD_SupportWindow_ChoiceTip".Translate();
+                if (choice.Disabled != null) tip += "\n\n" + choice.Disabled;
+                TooltipHandler.TipRegion(button.ToGame(), tip);
+                if (Widgets.ButtonInvisible(button.ToGame()))
+                {
+                    if (Presets != null) Presets.SetChoice(option, choice.Key);
+                    else option.ChoiceKey = choice.Key;
+                }
+            }
         }
 
         private static void DrawEntry(Rect entry, SupportOption option, string label, Action execute)
         {
             bool enabled = option.Disabled == null && option.Execute != null;
             Widgets.DrawHighlightIfMouseover(entry.ToGame());
+            Rect icon = IconRect(entry);
+            DrawOptionIcon(icon, option, enabled);
+            Rect text = new Rect(icon.xMax + 4f, entry.y, entry.xMax - icon.xMax - 8f, entry.height);
             Text.Anchor = TextAnchor.MiddleLeft;
             GUI.color = (enabled ? Color.white : Color.gray).ToGame();
-            Widgets.Label(UiMath.Inset(entry, 4f).ToGame(), label.Truncate(entry.width - 8f));
+            Widgets.Label(text.ToGame(), label.Truncate(text.width));
             GUI.color = Color.white.ToGame();
             Text.Anchor = TextAnchor.UpperLeft;
             string tip = option.Tooltip;
