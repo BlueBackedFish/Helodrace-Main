@@ -1628,3 +1628,57 @@ Main 코드에는 CE 이름이 들어가지 않는다.
 ### 30.3 세션
 
 N 착용 장비: 방패·등 장비·야간 투시(Opus) · P 소총탄 분류(Sonnet) · Q 패닝 지향사격 고정(Sonnet) · R 근접 공격(Sonnet) · S 기총소사 발사 위치(Sonnet).
+
+## 31. P 기록: 소총탄 계열 탄종 분류 (2026-12-03)
+
+§30의 P 항목이다. 헤로드가 CE에 올려 둔 소총·기관총탄과, CE 모드에서 헤로드 소총이 실제로 쏘는 CE 탄을 전수 조사했다.
+
+### 31.1 조사 결과: CE에서 소총탄이 어디서 오는가
+
+CE 모드에서 Main의 `HD_Ammunition_*` 탄(M193, M855, M995, MK262, MK318, M198, M948, M993, M1158, MK316, MK319, M80A1, 예광탄 M196·M856·M62·M959 등)은 쓰이지 않는다. 헤로드 소총·기관총은 CE `AmmoSet_556x45mmNATO`·`AmmoSet_762x51mmNATO`·`AmmoSet_300AACBlackout`를 쓰고, 그래프 모듈러 화기의 탄창 그림만 `GraphAmmoImageMapDef`로 Main 탄 그림에 연결한다(§27).
+CE 세트의 탄은 FMJ(`FullMetalJacket`), AP(`ArmorPiercing`), HP(`HollowPoint`), 소이(`IncendiaryAP`), HE(`ExplosiveAP`), Sabot(`Sabot`)으로 이미 나뉘어 있다. CE 원본 탄 Def는 바꾸지 않는다(모든 CE 화기에 영향).
+따라서 분류를 정할 수 있는 탄은 **헤로드 어댑터가 직접 정의한 탄**뿐이다.
+
+| 탄 | 전 | 판단 | 후 |
+|---|---|---|---|
+| 5.56 M855A1 (`Ammo_HDM855A1`) | `ArmorPiercing` | AP로 보이면 "철갑탄"이 되어 EPR(§26)의 파편 1개 규칙과 어긋나고, CE에서 같은 AP 목록에 섞인다. 새 분류 | **`HD_EnhancedPenetrator`** |
+| .300 BLK TACTX (`Ammo_HD300BLKTACTX`) | `HollowPoint` | 확장탄이라 HP가 맞다 | 유지 |
+| .30-40 크라그 FMJ·AP·HP | `FullMetalJacket`·`ArmorPiercing`·`HollowPoint` | 맞다 | 유지 |
+| .44 캡앤볼, .58 미니에 | `MusketBall` | §23에서 이미 정리 | 유지 |
+
+CE 세트 탄과 Main 탄의 대응(그래프 이미지 표기): FMJ→M855, AP→M995, HP→MK262, M855A1→M855A1. 이 대응은 그림만 정한다.
+CE에 대응이 없어 **분류 대상이 없는 것**(Main 소총 탄종): M193, MK318, M198 듀플렉스, M948·M959 SLAP, M993·M1158 7.62 AP, MK316·MK319 7.62 매치·OTM, M80A1 EPR(7.62), 예광탄 전부, 아음속탄, 연습탄. CE 모드에는 해당 탄 아이템이 없다. 새로 만들면 그때 분류를 정한다. CE 7.62 HP는 `HD_Bullet_76251MK319_Proj` 파편화 출처(§26.1)로 이미 묶여 있다. 새 탄 아이템은 이 세션 범위가 아니다.
+
+### 31.2 새 분류 (`Defs/Ammo/AmmoCategories_HelodCE.xml`, 한국어는 `DefInjected/CombatExtended.AmmoCategoryDef/HelodraceCE_AmmoCategories.xml`)
+
+| defName | 영어 label / short | 한국어 label / short | 쓰는 탄 |
+|---|---|---|---|
+| `HD_EnhancedPenetrator` | enhanced performance / EPR | 강화 성능탄 / EPR | 5.56 M855A1 |
+
+설명은 영어·한국어로 같이 썼다. `advanced` 아님.
+
+### 31.3 코드 연결 (EPR이 §26과 어긋나지 않게)
+
+`CEBallisticScope.ClassOf`가 ammoClass 이름으로 탄심 등급을 정한다. 새 분류는 이름이 낯설어 기본값(연질)으로 떨어지므로, `HD_EnhancedPenetrator`를 `ArmorPiercing`과 같은 경강(`HardSteel`)으로 넣었다. 그래서 M855A1의 방탄 판정은 전과 같고, 파편화 출처 연결(`Bullet_HDM855A1` → `HD_Bullet_556M855A1_Proj`, 파편 1개)은 투사체 기준이라 바뀌지 않는다.
+
+### 31.4 사라지는 탄약 점검
+
+- `Ammo_HDM855A1`의 ammoClass가 가리키는 `HD_EnhancedPenetrator`는 같은 어댑터의 Defs에 정의되어 있고(로드 순서 무관: 같은 Def 단계), 5.56 세트 연결 패치(`CombatExtended_HelodModularWeapons.xml`)는 ammoClass와 무관하게 탄을 목록에 넣는다. 제작 레시피 `MakeAmmo_HDM855A1`·그래프 이미지 대응도 Def 이름 기준이라 영향 없다.
+- 헤로드 CE Defs·Patches가 쓰는 ammoClass는 모두 CE 분류 파일 또는 `AmmoCategories_HelodCE.xml`에 있다(§23.4의 17종 + 이번 1종). 없는 이름이 가리켜져 탄이 사라지는 사례는 없다.
+
+### 31.5 검증
+
+- 바뀐 XML 3개 파싱 통과. 어댑터 빌드 오류 0, 경고 0(출력은 임시 폴더, DLL은 커밋하지 않았다).
+- 이 세션에서는 게임을 돌리지 않았다.
+
+### 31.6 인게임 확인 목록
+
+1. 로드 로그에 `Could not resolve cross-reference ... AmmoCategoryDef`가 없는지.
+2. M855A1이 5.56 탄약 선택(CE 탄약 버튼)과 제작대 목록에 그대로 나오는지. 분류 표시가 "강화 성능탄"(EPR)인지, AP 목록에 섞이지 않는지.
+3. M855A1 폰 사격: 주 상처 옆에 파편 상처 1개, SAPI 관통 시 파편화 감소(§26.2)가 그대로인지. 철갑 AP 5.56과 방탄 관통이 비슷한지.
+4. TACTX가 .300 BLK 선택에 "hollow point"로, 크라그 3종이 전처럼 나오는지.
+5. 한국어 번역에서 새 분류 라벨·설명이 보이는지.
+
+### 31.7 남은 문제
+
+- Main의 소총 탄종 중 CE 아이템이 없는 것(7.62 EPR M80A1, 예광탄, 매치탄, 아음속, 프랜저블, 연습탄)을 CE에 올릴지는 별도 결정이다. 올린다면 매치탄은 분류 `HD_MatchBullet` 같은 새 이름이 필요하고, 예광탄은 CE `Tracer` 분류가 없어 새로 만들어야 한다.
