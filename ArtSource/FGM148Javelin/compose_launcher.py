@@ -9,7 +9,9 @@ rect229. This script
 * leaves them hidden for the unloaded command launch unit (HD_FGM148_CLU),
 * exports both from the same document area so the unit does not shift when the tube
   is removed,
-* rotates the result +18 degrees so the tube lies level (muzzle right), and
+* rotates the result +18 degrees so the tube lies level (muzzle right), then turns it
+  back 18 degrees counterclockwise (2026-12-04, user) so the command launch unit's
+  seeker faces straight ahead and the tube rises 18 degrees, and
 * places it on a 1280 px canvas at the scale of the sealed round texture, where the
   tube is 1066 px long.
 
@@ -33,6 +35,9 @@ CANVAS = 1280
 TUBE_PIXELS = 1066          # tube length in the sealed round texture
 LEVEL_DEGREES = 18.0        # the mounted tube is drawn at -18 degrees
 EXPORT_DPI_SCALE = 4        # oversample before the final downscale
+# Turned back counterclockwise after levelling the tube, so the unit's seeker faces ahead
+# (2026-12-04, user). Equal to LEVEL_DEGREES: the source pose is kept as drawn.
+AIM_DEGREES = 18.0
 
 # Everything outside the mounted assembly g175 is reference art.
 HIDE_ALWAYS = ["image1", "image1-1", "image1-7", "g115", "g136", "g332"]
@@ -119,8 +124,11 @@ def main():
                  "--export-area=" + area, "--export-width=%d" % pixel_width,
                  "--export-background-opacity=0")
         image = Image.open(raw).convert("RGBA")
-        # PIL rotates counterclockwise; the tube is raised, so turn it clockwise.
-        image = image.rotate(-LEVEL_DEGREES, resample=Image.BICUBIC, expand=True)
+        # PIL rotates counterclockwise: clockwise to level the tube, then back by AIM_DEGREES
+        # so the unit's seeker faces ahead.
+        turn = AIM_DEGREES - LEVEL_DEGREES
+        if turn:
+            image = image.rotate(turn, resample=Image.BICUBIC, expand=True)
         image = image.resize(
             (max(1, round(image.width / EXPORT_DPI_SCALE)),
              max(1, round(image.height / EXPORT_DPI_SCALE))),
