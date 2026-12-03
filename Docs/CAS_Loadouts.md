@@ -10,7 +10,7 @@
 | HIGH 공급자 | A-10C | 2기 | 6 | 공격마다 CAS 1회 | Hydra 70 7, AGR-20A 7, AGM-65 2, GBU-31 1, GBU-54 1, GAU-8/A 4회 |
 | HIGH 공급자(저가) | MQ-1C | **1기** | 12(24시간, 시간으로만 감소) | **비행 요청 때 CAS 1회** | AGM-114 4, 잔탄 1발에 1회 교대 |
 
-- 비행 1회의 탄약 풀 = 기체당 × 기수(`AircraftCountFor`, MQ-1C는 1). 공격 한 번은 각 기체에서 무장 수만큼 빼고(`AmmoCost`), 두 대가 차례로 들어간다(`FollowupEntryIntervalTicks`).
+- 비행 1회의 탄약 풀 = 기체당 × 기수(`AircraftCountFor`, MQ-1C는 1). 공격 한 번은 각 기체에서 무장 수만큼 빼고(`AmmoCost`), 2기 편대(P-47·A-10C)는 두 대가 차례로 들어간다(`FollowupEntryIntervalTicks`).
 - HIGH 공급자는 세력 defName에 `High`가 들어간 기지다(`IsHighProvider`). A-10C와 MQ-1C를 둘 다 요청할 수 있다(`IsAircraftAllowed`). 지원 무전 메뉴(`SupportRadio.AddCasOptions`)는 허용 기체를 enum으로 돌기 때문에 MQ-1C 항목은 따로 UI 코드 없이 나온다.
 - 체공 1칸은 공격 요청 1회, 2시간 경과, 유도 실패 3회마다 하나씩 줄어든다(기존 규칙).
 
