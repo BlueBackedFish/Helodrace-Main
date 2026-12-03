@@ -52,6 +52,7 @@ public sealed class QuestNode_Root_ProductionContract : QuestNode
         quest.AddPart(new QuestPart_ProductionContractPayout
         {
             inSignal = delivered, reward = reward, deposit = deposit, mapParent = map.Parent,
+            rewardItems = offer.rewardItems,
         });
 
         string timeout = QuestGen.GenerateNewSignal("ProductionContractTimeout");

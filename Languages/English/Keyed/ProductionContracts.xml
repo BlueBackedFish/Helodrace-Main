@@ -9,5 +9,8 @@
   <HD_ProductionContract_SupplyArrived>The supply caravan for {0} has arrived. It sells the order's materials at {1} of list price.</HD_ProductionContract_SupplyArrived>
   <HD_ProductionContract_SupplyDelayed>The supply caravan for {0} is delayed. It will come when the road and weather allow.</HD_ProductionContract_SupplyDelayed>
   <HD_ProductionContract_SupplySpent>Spent at the supply caravan, refunded on delivery: {0} silver</HD_ProductionContract_SupplySpent>
-  <HD_ProductionContract_Paid>Order delivered. Payment of {0} silver (supply refund {1}, fee {2}) and the deposit of {3} Sthaler returned.</HD_ProductionContract_Paid>
+  <HD_ProductionContract_Paid>Order delivered. Payment of {0} silver (supply refund {1}, fee {2}), the deposit of {3} Sthaler returned and bonus goods: {4}.</HD_ProductionContract_Paid>
+  <HD_ProductionContract_RewardGoods>Bonus goods: on delivery {0} also sends {1}.</HD_ProductionContract_RewardGoods>
+  <HD_ProductionContract_RewardGood>{0} x{1}</HD_ProductionContract_RewardGood>
+  <HD_ProductionContract_NoGoods>none</HD_ProductionContract_NoGoods>
 </LanguageData>

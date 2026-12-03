@@ -9,5 +9,8 @@
   <HD_ProductionContract_SupplyArrived>{0}의 보급 상단이 도착했습니다. 발주 재료를 정가의 {1}에 판매합니다.</HD_ProductionContract_SupplyArrived>
   <HD_ProductionContract_SupplyDelayed>{0}의 보급 상단이 늦어지고 있습니다. 길과 날씨가 허락하면 도착합니다.</HD_ProductionContract_SupplyDelayed>
   <HD_ProductionContract_SupplySpent>보급 상단에서 쓴 금액(납품 시 환급): 은 {0}</HD_ProductionContract_SupplySpent>
-  <HD_ProductionContract_Paid>발주를 납품했습니다. 은 {0}(보급비 환급 {1}, 수수료 {2})을 받고 보증금 {3} 스탈러를 돌려받았습니다.</HD_ProductionContract_Paid>
+  <HD_ProductionContract_Paid>발주를 납품했습니다. 은 {0}(보급비 환급 {1}, 수수료 {2})을 받고 보증금 {3} 스탈러를 돌려받았으며 추가 물자는 {4}입니다.</HD_ProductionContract_Paid>
+  <HD_ProductionContract_RewardGoods>추가 물자: 납품하면 {0}에서 {1}도 함께 보냅니다.</HD_ProductionContract_RewardGoods>
+  <HD_ProductionContract_RewardGood>{0} {1}개</HD_ProductionContract_RewardGood>
+  <HD_ProductionContract_NoGoods>없음</HD_ProductionContract_NoGoods>
 </LanguageData>

@@ -34,6 +34,14 @@
     </materialBudgetByWealth>
     <rewardPerWorkTick>0.0072</rewardPerWorkTick>
     <rewardFractionOfMaterials>0.15</rewardFractionOfMaterials>
+    <rewardItems>
+      <li><thingDef>MedicineIndustrial</thingDef><weight>1</weight><maxCount>15</maxCount></li>
+      <li><thingDef>ComponentIndustrial</thingDef><weight>1</weight><maxCount>12</maxCount></li>
+      <li><thingDef>HD_ElectronicComponent</thingDef><weight>0.8</weight><maxCount>15</maxCount></li>
+      <li><thingDef>HD_CarbonSteel</thingDef><weight>1.2</weight><maxCount>75</maxCount></li>
+      <li><thingDef>HD_Diesel</thingDef><weight>0.8</weight><maxCount>100</maxCount></li>
+      <li><thingDef>MealSurvivalPack</thingDef><weight>0.8</weight><maxCount>20</maxCount></li>
+    </rewardItems>
     <depositFractionOfMaterials>0.25</depositFractionOfMaterials>
     <supplyPriceFactorRange>0.9~1</supplyPriceFactorRange>
     <failureGoodwill>-15</failureGoodwill>
@@ -66,6 +74,13 @@
     </materialBudgetByWealth>
     <rewardPerWorkTick>0.0045</rewardPerWorkTick>
     <rewardFractionOfMaterials>0.12</rewardFractionOfMaterials>
+    <rewardItems>
+      <li><thingDef>MedicineIndustrial</thingDef><weight>1.5</weight><maxCount>20</maxCount></li>
+      <li><thingDef>ComponentIndustrial</thingDef><weight>1</weight><maxCount>15</maxCount></li>
+      <li><thingDef>MealSurvivalPack</thingDef><weight>1</weight><maxCount>25</maxCount></li>
+      <li><thingDef>HD_Apparel_GreatWarM1Helmet</thingDef><weight>0.5</weight><maxCount>3</maxCount></li>
+      <li><thingDef>HD_Gun_SprMThree_Weapon</thingDef><weight>0.3</weight><maxCount>1</maxCount></li>
+    </rewardItems>
     <depositFractionOfMaterials>0.3</depositFractionOfMaterials>
     <supplyPriceFactorRange>0.9~1</supplyPriceFactorRange>
     <failureGoodwill>-20</failureGoodwill>

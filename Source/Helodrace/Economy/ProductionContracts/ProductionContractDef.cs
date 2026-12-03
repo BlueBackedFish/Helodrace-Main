@@ -25,6 +25,11 @@ public sealed class ProductionContractDef : Def
     // are priced below their inputs here, so product market value is not a usable basis.
     public float rewardPerWorkTick = 0.0036f;
     public float rewardFractionOfMaterials = 0.1f;
+    // Goods paid on top of the fee: their market value totals this share of the fee, drawn
+    // from the pool the client faction would actually trade.
+    public float rewardItemFractionOfFee = 0.3f;
+    public IntRange rewardItemKinds = new(1, 2);
+    public List<ProductionContractRewardItem> rewardItems = new();
     public FloatRange rewardRandomFactor = new(0.9f, 1.1f);
     // Deposit value as a share of the needed materials' list price, paid in Sthaler.
     public float depositFractionOfMaterials = 0.25f;
@@ -40,6 +45,11 @@ public sealed class ProductionContractDef : Def
             yield return "clientFaction, supplierFaction and supplierTraderKind are required";
         if (items.NullOrEmpty()) yield return "no contract items";
         if (materialBudgetByWealth == null) yield return "materialBudgetByWealth is required";
+        foreach (ProductionContractRewardItem reward in rewardItems)
+        {
+            if (reward.thingDef == null) yield return "reward item without thingDef";
+            else if (reward.thingDef.BaseMarketValue <= 0f) yield return reward.thingDef.defName + " reward item has no market value";
+        }
         foreach (ProductionContractItem item in items)
         {
             if (item.recipe == null) { yield return "item without recipe"; continue; }
@@ -55,4 +65,12 @@ public sealed class ProductionContractItem
     // How well the item suits standardized mass production. It scales the crafting budget.
     public float suitability = 1f;
     public float weight = 1f;
+}
+
+public sealed class ProductionContractRewardItem
+{
+    public ThingDef thingDef;
+    public float weight = 1f;
+    // Never pay more than this many, however large the fee is.
+    public int maxCount = 100;
 }

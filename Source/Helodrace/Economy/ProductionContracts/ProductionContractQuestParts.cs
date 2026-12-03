@@ -229,6 +229,7 @@ public sealed class QuestPart_ProductionContractPayout : QuestPart
 {
     public string inSignal;
     public int reward, deposit;
+    public List<ThingDefCountClass> rewardItems = new();
     public MapParent mapParent;
     public bool paidOut;
 
@@ -243,6 +244,16 @@ public sealed class QuestPart_ProductionContractPayout : QuestPart
         int total = refund + reward, returned = depositPaid ? deposit : 0;
         List<Thing> payment = ContractMoney.Make(ThingDefOf.Silver, total);
         payment.AddRange(ContractMoney.Make(ContractMoney.Sthaler, returned));
+        foreach (ThingDefCountClass good in rewardItems)
+        {
+            for (int left = good.count; left > 0;)
+            {
+                Thing thing = ThingMaker.MakeThing(good.thingDef, good.thingDef.MadeFromStuff ? GenStuff.DefaultStuffFor(good.thingDef) : null);
+                thing.stackCount = Math.Min(left, good.thingDef.stackLimit);
+                left -= thing.stackCount;
+                payment.Add(thing);
+            }
+        }
         if (signal.args.TryGetArg("CARAVAN", out Caravan caravan) && caravan != null)
         {
             foreach (Thing silver in payment) CaravanInventoryUtility.GiveThing(caravan, silver);
@@ -253,7 +264,8 @@ public sealed class QuestPart_ProductionContractPayout : QuestPart
             if (map != null) DropPodUtility.DropThingsNear(DropCellFinder.TradeDropSpot(map), map, payment, canRoofPunch: false, forbid: false);
         }
         Messages.Message("HD_ProductionContract_Paid".Translate(ProductionContractText.Money(total), ProductionContractText.Money(refund), ProductionContractText.Money(reward),
-            ProductionContractText.Money(returned)), MessageTypeDefOf.PositiveEvent);
+            ProductionContractText.Money(returned), rewardItems.Count > 0 ? ProductionContractText.Goods(rewardItems) : "HD_ProductionContract_NoGoods".Translate().Resolve()),
+            MessageTypeDefOf.PositiveEvent);
     }
 
     public override void ExposeData()
@@ -262,6 +274,7 @@ public sealed class QuestPart_ProductionContractPayout : QuestPart
         Scribe_Values.Look(ref inSignal, "inSignal");
         Scribe_Values.Look(ref reward, "reward");
         Scribe_Values.Look(ref deposit, "deposit");
+        Scribe_Collections.Look(ref rewardItems, "rewardItems", LookMode.Deep);
         Scribe_References.Look(ref mapParent, "mapParent");
         Scribe_Values.Look(ref paidOut, "paidOut");
     }

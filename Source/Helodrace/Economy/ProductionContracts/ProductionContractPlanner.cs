@@ -18,6 +18,8 @@ public sealed class ProductionContractOffer
     public List<ThingDefCountClass> materials = new();
     public float neededMaterialCost, supplyListCost;
     public float reward, priceFactor;
+    // Goods paid with the fee.
+    public List<ThingDefCountClass> rewardItems = new();
     // Deposit in Sthaler notes, worth the def's share of the needed materials.
     public int deposit;
     public int deadlineTicks, travelTicks;
@@ -102,6 +104,27 @@ public static class ProductionContractPlanner
             && PlanItem(contract, map, item, out offer);
     }
 
+    // Splits the item budget evenly over distinct pool entries; an entry too expensive for its share is dropped.
+    public static List<ThingDefCountClass> RollRewardItems(ProductionContractDef contract, float fee)
+    {
+        var result = new List<ThingDefCountClass>();
+        float budget = fee * contract.rewardItemFractionOfFee;
+        if (budget <= 0f || contract.rewardItems.NullOrEmpty()) return result;
+        var pool = contract.rewardItems.ToList();
+        int kinds = Math.Min(contract.rewardItemKinds.RandomInRange, pool.Count);
+        for (int i = 0; i < kinds; i++)
+        {
+            if (!pool.TryRandomElementByWeight(r => r.weight, out ProductionContractRewardItem pick)) break;
+            pool.Remove(pick);
+            float share = budget / (kinds - i);
+            int count = Math.Min(pick.maxCount, (int)Math.Round(share / pick.thingDef.BaseMarketValue));
+            if (count < 1) continue;
+            budget -= count * pick.thingDef.BaseMarketValue;
+            result.Add(new ThingDefCountClass(pick.thingDef, count));
+        }
+        return result;
+    }
+
     // Plans one order for a given item. Craftability is the caller's check.
     public static bool PlanItem(ProductionContractDef contract, Map map, ProductionContractItem item, out ProductionContractOffer offer)
     {
@@ -147,6 +170,7 @@ public static class ProductionContractPlanner
         }
         float fee = offer.workTicks * contract.rewardPerWorkTick + offer.neededMaterialCost * contract.rewardFractionOfMaterials;
         offer.reward = (float)Math.Round(fee * contract.rewardRandomFactor.RandomInRange);
+        offer.rewardItems = RollRewardItems(contract, offer.reward);
         float sthalerValue = HelodMoneyTrading.MoneyDef?.BaseMarketValue ?? 0f;
         if (sthalerValue <= 0f) return false;
         offer.deposit = Math.Max(1, (int)Math.Ceiling(offer.neededMaterialCost * contract.depositFractionOfMaterials / sthalerValue));
