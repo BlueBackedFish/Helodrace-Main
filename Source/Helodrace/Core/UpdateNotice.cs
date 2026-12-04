@@ -9,7 +9,7 @@ namespace Helodrace
     /// </summary>
     public static class UpdateNotice
     {
-        public const string CurrentId = "2026-11-16-building-materials";
+        public const string CurrentId = "2026-12-05-providence-state";
 
         // The window stack only exists once the main menu UI root is initialised,
         // so the notice is opened from UIRoot_Entry.Init rather than from mod startup.
