@@ -719,13 +719,13 @@ public sealed partial class Checks : GameComponent
         Pawn idler = holders[0];
         idler.stances.SetStance(new Stance_Mobile());
         GraphWeaponAnimDef idlePlayed = null;
-        for (int i = 0; i < 60 * 40 && idlePlayed == null; i++)
+        for (int i = 0; i < 60 * 15 && idlePlayed == null; i++)
         {
             Find.TickManager.DoSingleTick();
             GraphWeaponAnimPlayer.Sample(heldComp, idler.equipment.Primary);
             if (GraphWeaponAnimPlayer.Playing(heldComp)?.kind == GraphAnimKind.Idle) idlePlayed = GraphWeaponAnimPlayer.Playing(heldComp);
         }
-        Check(idlePlayed != null, $"A drafted, waiting holder plays an idle check within 40 s ({idlePlayed?.defName}, job {idler.CurJobDef?.defName})");
+        Check(idlePlayed != null, $"A drafted, waiting holder plays an idle check within 15 s ({idlePlayed?.defName}, job {idler.CurJobDef?.defName})");
         GraphWeaponAnimPlayer.Stop(heldComp);
         // Live fire: a drafted pawn shoots a burst at a wall; flash, smoke and casings appear on the map.
         Pawn shooter = holders[0];

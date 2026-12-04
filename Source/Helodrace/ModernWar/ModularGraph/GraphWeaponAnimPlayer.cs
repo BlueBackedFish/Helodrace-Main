@@ -223,8 +223,8 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             if (state.def != null) return;
             double now = GameSeconds;
-            // First check 10-25 s after settling, then 30-70 s apart (game time).
-            if (state.nextIdle < 0) state.nextIdle = now + (state.idled ? 30.0 + random.NextDouble() * 40.0 : 10.0 + random.NextDouble() * 15.0);
+            // First check 4-10 s after settling, then 12-30 s apart (game time).
+            if (state.nextIdle < 0) state.nextIdle = now + (state.idled ? 12.0 + random.NextDouble() * 18.0 : 4.0 + random.NextDouble() * 6.0);
             else if (now >= state.nextIdle)
             {
                 state.nextIdle = -1;
