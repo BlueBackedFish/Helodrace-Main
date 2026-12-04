@@ -556,6 +556,7 @@
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
       <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
+      <li><type>ar15_ta_scope_mount</type><point>960,53</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -598,6 +599,7 @@
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
       <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
+      <li><type>ar15_ta_scope_mount</type><point>960,56</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 

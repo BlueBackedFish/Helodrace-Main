@@ -53,6 +53,9 @@ CASE_DEFLECTOR = (921, 195)
 # Where the TA11 scope's mounting boss meets its carrier: on the TA51 saddle (as drawn) or atop the carrying handle.
 TA_SCOPE_SEAT = (960, 122)
 TA_HANDLE_TOP = (960, 57)
+# Fixed handles: the groove sits 7px under the handle's top edge at that x (M16A1 top y=46, M16A2 y=49).
+TA_FIXED_HANDLE_A1 = (960, 53)
+TA_FIXED_HANDLE_A2 = (960, 56)
 CARBINE_STOCK = (430, 210)
 RIFLE_STOCK = (300, 205)
 BUFFER_BORE = (600, 210)
@@ -215,7 +218,7 @@ PARTS = [
          layers=[L("HDG_AR15_M16A1_M16a1upperBack", "upper_back"), L("HDG_AR15_M16A1_M16a1upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_rifle", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
-                  S("ar15_gas_key_port", GAS_KEY_PORT)],
+                  S("ar15_gas_key_port", GAS_KEY_PORT), S("ar15_ta_scope_mount", TA_FIXED_HANDLE_A1)],
          ejectionPort=EJECTION_PORT),
     dict(defName="HDG_AR15_Upper_M16A2", slot="upper_receiver", required=True, massKg=0.31,
          label="M16A2 upper receiver",
@@ -223,7 +226,7 @@ PARTS = [
          layers=[L("HDG_AR15_M16A2_M16a2upperBack", "upper_back"), L("HDG_AR15_M16A2_M16a2upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_rifle", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
-                  S("ar15_gas_key_port", GAS_KEY_PORT)],
+                  S("ar15_gas_key_port", GAS_KEY_PORT), S("ar15_ta_scope_mount", TA_FIXED_HANDLE_A2)],
          ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_Upper_M16A4", slot="upper_receiver", required=True, massKg=0.31,
          label="M16A4 flat-top upper receiver",
