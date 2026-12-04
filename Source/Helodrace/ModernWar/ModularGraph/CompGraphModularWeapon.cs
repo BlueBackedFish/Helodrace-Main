@@ -241,6 +241,22 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphBulletCrack.PlayAlong(GunshotSettings, muzzle, verb.CurrentTarget.CenterVector3.ToNative(), map);
         }
 
+        /// <summary>One grenade shot of the underbarrel launcher: its own flash and smoke at the launcher muzzle; the rifle does not cycle or report.</summary>
+        public void NotifyLauncherShot(Verb verb)
+        {
+            Pawn shooter = verb.CasterPawn;
+            Map map = shooter?.MapHeld;
+            if (map == null) return;
+            GraphAimPose pose = lastAim;
+            if (Waylith.Time.FrameCount - pose.frame > 30)
+            {
+                float aimAngle = verb.CurrentTarget.IsValid
+                    ? (verb.CurrentTarget.CenterVector3 - shooter.DrawPos).AngleFlat() : shooter.Rotation.AsAngle;
+                pose = GraphWeaponWorldRenderer.AimPose(parent, shooter.DrawPos.ToNative(), aimAngle);
+            }
+            GraphLauncherFx.Shot(this, map, pose);
+        }
+
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>
         public GraphWeaponPose CurrentPose()
         {

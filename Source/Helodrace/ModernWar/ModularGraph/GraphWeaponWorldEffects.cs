@@ -245,7 +245,13 @@ namespace Helodrace.ModernWar.ModularGraph
             ThingWithComps equipment = verb?.EquipmentSource;
             if (equipment == null) return;
             CompGraphModularWeapon comp = equipment.GetComp<CompGraphModularWeapon>();
-            if (comp?.Frame != null) { comp.NotifyShot(verb); return; }
+            if (comp?.Frame != null)
+            {
+                // The launcher's grenade is its own shot: no rifle report, casing or bolt cycle.
+                if (verb is Verb_ShootModularUnderbarrel) comp.NotifyLauncherShot(verb);
+                else comp.NotifyShot(verb);
+                return;
+            }
             // Ordinary guns and turret guns that carry real-world gunfire settings.
             ProceduralGunfireExtension gunfire = equipment.def.GetModExtension<ProceduralGunfireExtension>();
             if (gunfire != null) ProceduralGunfire.NotifyShot(verb, gunfire);

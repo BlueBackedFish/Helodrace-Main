@@ -228,6 +228,26 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
+        /// <summary>Front of the launcher barrel on the canvas (the end of its foremost sliding layer), or null without a launcher.</summary>
+        public Vector2? LauncherMuzzle
+        {
+            get
+            {
+                Vector2? result = null;
+                foreach (GraphPartNode node in Supported)
+                {
+                    if (node.def.launcher == null) continue;
+                    foreach (GraphPartLayer layer in node.def.layers)
+                    {
+                        if (layer.motion != GraphPartMotion.LauncherBarrel) continue;
+                        Vector2 front = new Vector2(layer.offset.Value.X + layer.size.Value.X, layer.offset.Value.Y + layer.size.Value.Y * 0.5f) + node.shift;
+                        if (result == null || front.X > result.Value.X) result = front;
+                    }
+                }
+                return result;
+            }
+        }
+
         /// <summary>The part whose muzzle is foremost: the barrel, or the device stacked furthest out on it.</summary>
         public GraphPartNode MuzzleNode
         {
