@@ -2,7 +2,7 @@
 <LanguageData>
   <!-- Experimental graph modding window -->
   <HDG_Command_Modding>Experimental modding</HDG_Command_Modding>
-  <HDG_Command_ModdingDesc>Open the experimental modding window. Parts can sit on two parents at once, and the rifle can be fired and cycled in the window. Parts are swapped freely without items.</HDG_Command_ModdingDesc>
+  <HDG_Command_ModdingDesc>Open the experimental modding window without a weapon bench. Development mode only.</HDG_Command_ModdingDesc>
   <HDG_Window_Title>Experimental modding — {0}</HDG_Window_Title>
   <HDG_Window_Hint>Pick a slot in the parts tree, then a part in the catalog. Click a part in the preview to select its slot. Scroll the preview to zoom and drag it to pan.</HDG_Window_Hint>
 

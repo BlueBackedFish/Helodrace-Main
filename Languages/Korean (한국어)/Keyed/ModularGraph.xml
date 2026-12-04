@@ -2,7 +2,7 @@
 <LanguageData>
   <!-- Experimental graph modding window -->
   <HDG_Command_Modding>실험적 모딩</HDG_Command_Modding>
-  <HDG_Command_ModdingDesc>실험적 모딩 화면을 엽니다. 한 파츠가 두 부모 파츠에 동시에 걸릴 수 있고, 화면 안에서 총을 격발하고 작동시켜 볼 수 있습니다. 파츠는 아이템 없이 자유롭게 교체됩니다.</HDG_Command_ModdingDesc>
+  <HDG_Command_ModdingDesc>총기 작업대 없이 실험적 모딩 화면을 엽니다. 개발자 모드 전용입니다.</HDG_Command_ModdingDesc>
   <HDG_Window_Title>실험적 모딩 — {0}</HDG_Window_Title>
   <HDG_Window_Hint>파츠 트리에서 슬롯을 고른 뒤 카탈로그에서 파츠를 고르십시오. 미리보기의 파츠를 누르면 해당 슬롯이 선택됩니다. 미리보기에서 휠로 확대하고 끌어서 이동합니다.</HDG_Window_Hint>
 

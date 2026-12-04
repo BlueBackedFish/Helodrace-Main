@@ -446,9 +446,7 @@ namespace Helodrace.ModernWar
         {
             if (owner?.Map != parent.Map || InstalledPartsBox == null) return false;
             Thing weapon = owner.equipment?.Primary;
-            CompModularWeaponNode comp = weapon?.TryGetComp<CompModularWeaponNode>();
-            if (comp?.Props.isAssemblyRoot != true
-                || !comp.Props.allowPlayerConfiguration || !comp.IsTopLevelAssembly
+            if (!CanModifyAtBench(weapon)
                 || !owner.CanReserveAndReach(parent,
                     PathEndMode.InteractionCell, Danger.Some))
                 return false;
@@ -471,16 +469,23 @@ namespace Helodrace.ModernWar
                     && !parent.IsForbidden(pawn)
                     && pawn.CanReserveAndReach(parent,
                         PathEndMode.InteractionCell, Danger.Some))
-                .Where(pawn =>
-                {
-                    CompModularWeaponNode comp = pawn.equipment?.Primary
-                        ?.TryGetComp<CompModularWeaponNode>();
-                    return comp?.Props.isAssemblyRoot == true
-                        && comp.Props.allowPlayerConfiguration
-                        && comp.IsTopLevelAssembly;
-                })
+                .Where(pawn => CanModifyAtBench(pawn.equipment?.Primary))
                 .OrderBy(pawn => pawn.LabelShortCap.ToString())
                 .ToList();
+        }
+
+        /// <summary>
+        /// A player-configurable tree-modding weapon root, or a graph-modding rifle
+        /// with a frame; both are modified only at this bench.
+        /// </summary>
+        internal static bool CanModifyAtBench(Thing weapon)
+        {
+            CompModularWeaponNode comp = weapon?.TryGetComp<CompModularWeaponNode>();
+            if (comp != null)
+                return comp.Props.isAssemblyRoot
+                    && comp.Props.allowPlayerConfiguration
+                    && comp.IsTopLevelAssembly;
+            return weapon?.TryGetComp<ModularGraph.CompGraphModularWeapon>()?.Frame != null;
         }
     }
 
@@ -553,13 +558,16 @@ namespace Helodrace.ModernWar
             this.worker = worker;
         }
 
-        public bool IsValidFor(CompModularWeaponNode root)
+        public bool IsValidFor(CompModularWeaponNode root) => IsValidFor(root?.parent);
+
+        /// <summary>The worker still holds this weapon beside the bench with the same parts box installed.</summary>
+        public bool IsValidFor(Thing weapon)
         {
             if (worker == null) return true;
             return boxes.Count > 0 && boxes[0] != null
                 && bench?.Spawned == true && worker.Spawned
                 && worker.Map == bench.Map
-                && worker.equipment?.Primary == root?.parent
+                && weapon != null && worker.equipment?.Primary == weapon
                 && worker.Position.InHorDistOf(bench.Position, 2.5f)
                 && bench.TryGetComp<CompModularWeaponWorkbench>()
                     ?.InstalledPartsBox == boxes.FirstOrDefault();

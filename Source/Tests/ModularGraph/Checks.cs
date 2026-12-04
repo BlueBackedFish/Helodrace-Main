@@ -71,6 +71,43 @@ public sealed partial class Checks : GameComponent
 
     void Fail(Exception e) { complete = true; Write("FAIL: " + e); Log.Error(e.ToString()); Waylith.EngineApplication.Instance.Quit(1); }
 
+    // The weapon bench lists a colonist carrying a graph rifle, walks them to it and opens the graph window,
+    // which closes again once the rifle leaves their hands.
+    IEnumerable<int> BenchChecks(Map map, IntVec3 at)
+    {
+        const System.Reflection.BindingFlags Internal = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        Thing bench = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_GunSmithTable"), ThingDefOf.Steel), at, map, Rot4.North);
+        var benchComp = bench.TryGetComp<CompModularWeaponWorkbench>();
+        Check(benchComp.TryInstallPartsBox(ThingMaker.MakeThing(Def<ThingDef>("HD_ModularWeaponPartsBox"))), "A parts box goes into the weapon bench");
+        var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
+            fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+        Pawn smith = PawnGenerator.GeneratePawn(request);
+        smith.equipment.DestroyAllEquipment();
+        smith.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")));
+        Thing rifle = smith.equipment.Primary;
+        GenSpawn.Spawn(smith, bench.InteractionCell + new IntVec3(0, 0, -3), map);
+        var owners = (List<Pawn>)typeof(CompModularWeaponWorkbench).GetMethod("AvailableWeaponOwners", Internal).Invoke(benchComp, null);
+        Check(owners.Contains(smith), "The weapon bench lists the colonist carrying the graph rifle");
+        Command_Action benchCommand = benchComp.CompGetGizmosExtra().OfType<Command_Action>().First();
+        Check(!benchCommand.Disabled, "The bench's modify-weapon command is available");
+        Check((bool)typeof(CompModularWeaponWorkbench).GetMethod("QueueModificationJob", Internal).Invoke(benchComp, new object[] { smith }),
+            "The bench queues the modification job for the graph rifle");
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
+        for (int frame = 0; frame < 900 && !Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>(); frame++) yield return 0;
+        Find.TickManager.Pause();
+        Check(Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>() && smith.Position == bench.InteractionCell,
+            "The colonist walks to the bench and the graph modding window opens there");
+        yield return 30;
+        Shot("bench-window.png");
+        smith.equipment.TryDropEquipment(smith.equipment.Primary, out ThingWithComps dropped, smith.Position);
+        yield return 5;
+        Check(!Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>(), "The bench window closes once the rifle leaves the colonist's hands");
+        dropped?.Destroy();
+        smith.Destroy();
+        bench.Destroy();
+        yield return 2;
+    }
+
     IEnumerable<int> Run()
     {
         Map map = Find.CurrentMap;
@@ -709,7 +746,11 @@ public sealed partial class Checks : GameComponent
         // Window: factory M4A1, mid-cycle in slow motion, and the swapped long-barrel carbine.
         Thing shown = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")), map.Center, map);
         var shownComp = shown.TryGetComp<CompGraphModularWeapon>();
-        Check(shownComp.CompGetGizmosExtra().OfType<Command_Action>().Any(), "Rifle offers the experimental modding command");
+        Check(shownComp.CompGetGizmosExtra().OfType<Command_Action>().Any(), "Development mode offers the bench-free modding shortcut");
+        Prefs.DevMode = false;
+        Check(!shownComp.CompGetGizmosExtra().OfType<Command_Action>().Any(), "Outside development mode the rifle is modified only at the weapon bench");
+        Prefs.DevMode = true;
+        foreach (int wait in BenchChecks(map, map.Center + new IntVec3(0, 0, -8))) yield return wait;
         var dialog = new Dialog_GraphModularWeapon(shownComp);
         Find.WindowStack.Add(dialog);
         yield return 60;

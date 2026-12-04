@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -33,10 +34,9 @@ namespace Helodrace.ModernWar
             {
                 initAction = delegate
                 {
-                    CompModularWeaponNode root = Weapon
-                        ?.TryGetComp<CompModularWeaponNode>();
+                    Thing weapon = Weapon;
                     CompModularWeaponPartsBox box = BenchComp?.InstalledPartsBox;
-                    if (root?.Props.isAssemblyRoot != true || box == null)
+                    if (!CompModularWeaponWorkbench.CanModifyAtBench(weapon) || box == null)
                     {
                         EndJobWith(JobCondition.Incompletable);
                         return;
@@ -45,13 +45,18 @@ namespace Helodrace.ModernWar
                     pawn.pather.StopDead();
                     pawn.rotationTracker.FaceTarget(Bench);
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-                    Find.WindowStack.Add(new Dialog_ModularWeapon(root,
-                        new ModularWeaponWorkshopSession(Bench,
-                            new List<CompModularWeaponPartsBox> { box }, pawn)));
+                    ModularWeaponWorkshopSession session = new ModularWeaponWorkshopSession(
+                        Bench, new List<CompModularWeaponPartsBox> { box }, pawn);
+                    CompModularWeaponNode root = weapon.TryGetComp<CompModularWeaponNode>();
+                    Find.WindowStack.Add(root != null
+                        ? new Dialog_ModularWeapon(root, session)
+                        : new Dialog_GraphModularWeapon(
+                            weapon.TryGetComp<CompGraphModularWeapon>(), session));
                 },
                 tickAction = delegate
                 {
-                    if (!Find.WindowStack.IsOpen<Dialog_ModularWeapon>())
+                    if (!Find.WindowStack.IsOpen<Dialog_ModularWeapon>()
+                        && !Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>())
                         ReadyForNextToil();
                 },
                 defaultCompleteMode = ToilCompleteMode.Never,

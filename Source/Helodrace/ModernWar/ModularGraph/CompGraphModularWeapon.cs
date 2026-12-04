@@ -293,10 +293,12 @@ namespace Helodrace.ModernWar.ModularGraph
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             foreach (Gizmo gizmo in base.CompGetGizmosExtra()) yield return gizmo;
-            if (Frame == null) yield break;
+            // Normal modification goes through the weapon bench (CompModularWeaponWorkbench);
+            // this shortcut skips the bench for development only.
+            if (Frame == null || !Prefs.DevMode) yield break;
             yield return new Command_Action
             {
-                defaultLabel = "HDG_Command_Modding".Translate(),
+                defaultLabel = "DEV: " + "HDG_Command_Modding".Translate(),
                 defaultDesc = "HDG_Command_ModdingDesc".Translate(),
                 icon = parent.def.uiIcon,
                 action = () => Find.WindowStack.Add(new Dialog_GraphModularWeapon(this))

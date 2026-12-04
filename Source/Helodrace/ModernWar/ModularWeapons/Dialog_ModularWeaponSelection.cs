@@ -116,7 +116,8 @@ namespace Helodrace.ModernWar
         private static void DrawWeaponImage(Rect area, Thing weapon)
         {
             CompModularWeaponNode root = weapon.TryGetComp<CompModularWeaponNode>();
-            Texture2D icon = ModularWeaponIconCache.Get(root);
+            // Graph-modding rifles have no part tree to bake; they show their def icon.
+            Texture2D icon = root == null ? null : ModularWeaponIconCache.Get(root);
             if (icon == null)
             {
                 // Keep the existing fallback while the shared cache finishes baking.

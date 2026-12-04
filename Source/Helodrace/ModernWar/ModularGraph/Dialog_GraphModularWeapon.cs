@@ -139,9 +139,13 @@ namespace Helodrace.ModernWar.ModularGraph
         private float fitScale;
         private Vector2 fitCentre, fitAnchor;
 
-        public Dialog_GraphModularWeapon(CompGraphModularWeapon comp)
+        // The bench session the window was opened from; null only for the development shortcut.
+        private readonly ModularWeaponWorkshopSession workshop;
+
+        public Dialog_GraphModularWeapon(CompGraphModularWeapon comp, ModularWeaponWorkshopSession workshop = null)
         {
             this.comp = comp;
+            this.workshop = workshop;
             doCloseX = true;
             absorbInputAroundWindow = true;
             forcePause = true;
@@ -165,6 +169,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public override void DoWindowContents(UnityEngine.Rect gameRect)
         {
             Rect inRect = gameRect.ToNative();
+            if (comp?.parent == null || comp.parent.Destroyed || workshop?.IsValidFor(comp.parent) == false)
+            {
+                Close();
+                return;
+            }
             double now = Now;
             if (Event.current.rawType == EventType.MouseUp) gasEditing = false;
             animator.SlowMotion = slowMotion ? 14f : 4f;
