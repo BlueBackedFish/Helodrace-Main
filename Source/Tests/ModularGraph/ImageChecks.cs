@@ -112,6 +112,16 @@ public sealed partial class Checks
                 == GraphWeaponImage.For(held.GetComp<CompGraphModularWeapon>()).texture,
             "The held rifle's fire command draws the rifle's composed picture as its icon");
 
+        // Ground: the lying rifle prints its picture and hands its material to real-time drawing (racks, carrying), also through
+        // the random-rotation wrapper the weapon base adds.
+        Material groundMaterial = GraphWeaponImage.For(groundComp).material;
+        Check(ground[0].Graphic is Graphic_RandomRotated && ground[0].Graphic.MatSingleFor(ground[0]) == groundMaterial
+              && ground[0].Graphic.MatAt(Rot4.North, ground[0]) == groundMaterial,
+            $"A rifle on the ground and in real-time item drawing uses its composed picture ({ground[0].Graphic.GetType().Name} of "
+            + $"{((Graphic)HarmonyLib.AccessTools.Field(typeof(Graphic_RandomRotated), "subGraphic").GetValue(ground[0].Graphic))?.GetType().Name}, "
+            + $"material {ground[0].Graphic.MatSingleFor(ground[0])?.mainTexture?.name}: "
+            + $"single {ground[0].Graphic.MatSingleFor(ground[0]) == groundMaterial}, at {ground[0].Graphic.MatAt(Rot4.North, ground[0]) == groundMaterial})");
+
         // Seen in game: the modified rifle on the ground, and the held rifle's icon in the gear tab and fire command.
         Find.Selector.ClearSelection();
         Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted() + new Vector3(0f, 0f, -0.8f), 3f);

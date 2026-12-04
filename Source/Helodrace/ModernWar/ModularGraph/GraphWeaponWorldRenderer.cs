@@ -281,33 +281,35 @@ namespace Helodrace.ModernWar.ModularGraph
 
         // ---------------------------------------------------------------- map mesh (ground)
 
-        /// <summary>Prints a rifle lying on the ground into the map section mesh.</summary>
-        public static void Print(CompGraphModularWeapon comp, SectionLayer sectionLayer, Thing thing, float extraRotation)
+        /// <summary>
+        /// Prints a rifle lying on the ground into the map section mesh as its composed picture (<see cref="GraphWeaponImage"/>,
+        /// the same one its icon shows), sized, stacked and turned like other items, with rime over the frosted parts.
+        /// Returns false when the picture cannot be composed, so the item texture is printed instead.
+        /// </summary>
+        public static bool Print(CompGraphModularWeapon comp, SectionLayer sectionLayer, Thing thing, float extraRotation)
         {
-            Vector2 reference = ReferenceCenter(comp.Frame);
+            GraphWeaponImage.Image image = GraphWeaponImage.For(comp);
+            if (image == null) return false;
             Vector3 origin = thing.TrueCenter().ToNative();
+            // Like Graphic.Print: items sharing a cell are drawn at 0.8 size.
             float stackScale = thing.MultipleItemsPerCellDrawn() ? 0.8f : 1f;
-            GraphWeaponOutline.Silhouette outline = GraphWeaponOutline.For(comp.Assembly);
+            Printer_Plane.PrintPlane(sectionLayer, origin.ToGame(), new Vector2(image.sizeCells * stackScale).ToGame(), image.material, extraRotation, false);
             GraphThermalState thermal = comp.Thermal;
-            if (thermal.frost[0] <= 0.02f && thermal.frost[1] <= 0.02f && thermal.frost[2] <= 0.02f) thermal = null;
-            if (outline != null)
+            if (thermal.frost[0] > 0.02f || thermal.frost[1] > 0.02f || thermal.frost[2] > 0.02f)
             {
-                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(outline.center, reference, false) * stackScale, extraRotation);
-                Printer_Plane.PrintPlane(sectionLayer, (origin + new Vector3(world.X, OutlineAltitude, world.Y)).ToGame(),
-                    (outline.sizeCells * stackScale).ToGame(), outline.material, extraRotation, false);
-            }
-            foreach (Placed item in Place(comp, GraphWeaponPose.Rest))
-            {
-                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(item.center, reference, false) * stackScale, extraRotation);
-                Vector3 center = origin + new Vector3(world.X, item.layer.layer * LayerAltitudeStep, world.Y);
-                Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(),
-                    Body(item.layer), extraRotation + item.angle, false);
-                Material rime = thermal == null ? null : RimeOf(thermal, item.slot, item.layer);
-                if (rime != null)
-                    Printer_Plane.PrintPlane(sectionLayer, (center + new Vector3(0f, RimeAltitude, 0f)).ToGame(),
-                        (item.size * CellsPerPixel * stackScale).ToGame(), rime, extraRotation + item.angle, false);
+                Vector2 reference = ReferenceCenter(comp.Frame);
+                foreach (Placed item in PlaceParts(comp))
+                {
+                    Material rime = RimeOf(thermal, item.slot, item.layer);
+                    if (rime == null) continue;
+                    Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(item.center, reference, false) * stackScale, extraRotation);
+                    Vector3 center = origin + new Vector3(world.X, RimeAltitude + item.layer.layer * LayerAltitudeStep, world.Y);
+                    Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(), rime,
+                        extraRotation + item.angle, false);
+                }
             }
             comp.MarkFrostPrinted();
+            return true;
         }
 
         private const float RimeAltitude = 0.0002f, TipAltitude = 0.0003f;
@@ -513,15 +515,24 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
-    /// <summary>Ground graphic for graph rifles; prints part layers with a generated outline.</summary>
+    /// <summary>
+    /// Ground graphic for graph rifles: the rifle's composed picture, printed on the ground and handed out to real-time item
+    /// drawing (a weapon rack, a carried rifle), also through the game's random-rotation wrapper.
+    /// </summary>
     public sealed class Graphic_GraphModularWeapon : Graphic_Single
     {
+        private static GraphWeaponImage.Image ImageOf(Thing thing)
+            => GraphWeaponImage.For((thing as ThingWithComps)?.GetComp<CompGraphModularWeapon>());
+
         public override void Print(SectionLayer layer, Thing thing, float extraRotation)
         {
             CompGraphModularWeapon comp = (thing as ThingWithComps)?.GetComp<CompGraphModularWeapon>();
-            if (comp?.Frame == null) base.Print(layer, thing, extraRotation);
-            else GraphWeaponWorldRenderer.Print(comp, layer, thing, extraRotation);
+            if (comp?.Frame == null || !GraphWeaponWorldRenderer.Print(comp, layer, thing, extraRotation)) base.Print(layer, thing, extraRotation);
         }
+
+        public override Material MatSingleFor(Thing thing) => ImageOf(thing)?.material ?? base.MatSingleFor(thing);
+
+        public override Material MatAt(Rot4 rot, Thing thing = null) => ImageOf(thing)?.material ?? base.MatAt(rot, thing);
 
         public override Graphic GetColoredVersion(Shader newShader, Color newColor, Color newColorTwo)
             => GraphicDatabase.Get<Graphic_GraphModularWeapon>(path, newShader, drawSize, newColor, newColorTwo, data);
