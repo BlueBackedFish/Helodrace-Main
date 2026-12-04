@@ -127,6 +127,7 @@ public sealed partial class Checks : GameComponent
                 layers++;
             }
         Write($"PASS: All {layers} part layers load at their Def size");
+        foreach (int wait in ImageChecks(map)) yield return wait;
 
         foreach (GraphWeaponFrameDef frame in frames)
         {

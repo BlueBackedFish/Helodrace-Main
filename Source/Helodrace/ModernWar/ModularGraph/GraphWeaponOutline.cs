@@ -244,7 +244,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// Distance in pixels from each pixel to the nearest half-opaque mask pixel (two-pass
         /// chamfer 3-4, exact enough for a 16 px outline).
         /// </summary>
-        private static float[] DistanceOutside(byte[] mask, int width, int height)
+        internal static float[] DistanceOutside(byte[] mask, int width, int height)
         {
             const int Straight = 3, Diagonal = 4;
             int infinity = (width + height) * Diagonal;

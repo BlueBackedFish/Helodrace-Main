@@ -35,7 +35,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Dictionary<string, Material> bodyMaterials = new Dictionary<string, Material>();
         private static readonly Dictionary<GraphWeaponFrameDef, Vector2> referenceCenters = new Dictionary<GraphWeaponFrameDef, Vector2>();
 
-        private struct Placed
+        internal struct Placed
         {
             public GraphPartLayer layer;
             public Vector2 center;
@@ -69,11 +69,14 @@ namespace Helodrace.ModernWar.ModularGraph
             return center;
         }
 
+        /// <summary>The part layers alone at rest (no rounds, launcher grenade or launcher travel), as <see cref="GraphWeaponImage"/> composes them.</summary>
+        internal static List<Placed> PlaceParts(CompGraphModularWeapon comp) => Place(comp, GraphWeaponPose.Rest, null, true);
+
         /// <summary>Layer centres and rotations on the source canvas, sorted by draw order.</summary>
-        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose, GraphAnimSample sample = null)
+        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose, GraphAnimSample sample = null, bool partsOnly = false)
         {
             placed.Clear();
-            CompModularUnderbarrelLauncher launcher = comp.Launcher;
+            CompModularUnderbarrelLauncher launcher = partsOnly ? null : comp.Launcher;
             GraphPartNode launcherNode = null;
             foreach (GraphPartNode node in comp.Assembly.Supported)
                 if (node.def.launcher != null && node.def.launcherTravel > 0f)
@@ -171,7 +174,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 : position => RoundTexPathOf(comp, mixed.ProjectileAt(position - 1)) ?? roundTexPath;
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
-                if (node.def.magazineStack == null) continue;
+                if (partsOnly || node.def.magazineStack == null) continue;
                 stackLayers.Clear();
                 // A reload animation shows the fresh magazine full once it is in.
                 int shown = sample != null && sample.magazineFull ? node.def.capacity : comp.MagazineRoundsShown(node.def);

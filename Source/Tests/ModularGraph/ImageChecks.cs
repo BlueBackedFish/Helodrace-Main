@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Helodrace.ModernWar.ModularGraph;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Helodrace.Tests.ModularGraph;
+
+// The composed picture of a graph rifle: its icon, fire command icon and ground drawing show the current build, the
+// picture is composed once per build and shared, and it lines up with the factory item texture.
+public sealed partial class Checks
+{
+    // The composed picture beside the item texture, both on a mid-grey ground (engine texture rows go top-down).
+    void SavePicture(string name, Waylith.Math.Color32[] picture, int size, int referenceSize, Waylith.Math.Color32[] reference)
+    {
+        int width = size + referenceSize;
+        var sheet = new byte[width * size * 4];
+        for (int i = 0; i < width * size; i++) { sheet[i * 4] = 128; sheet[i * 4 + 1] = 128; sheet[i * 4 + 2] = 128; sheet[i * 4 + 3] = 255; }
+        Blit(sheet, width, BottomUp(picture, size), size, size, 0, 0, false, 128);
+        if (reference.Length == referenceSize * referenceSize)
+            Blit(sheet, width, BottomUp(reference, referenceSize), referenceSize, referenceSize, size, 0, false, 128);
+        Png.Write(System.IO.Path.Combine(output, name), sheet, width, size);
+        Write("PICTURE: " + name);
+    }
+
+    static Waylith.Math.Color32[] BottomUp(Waylith.Math.Color32[] pixels, int size)
+    {
+        var flipped = new Waylith.Math.Color32[pixels.Length];
+        for (int y = 0; y < size; y++) Array.Copy(pixels, y * size, flipped, (size - 1 - y) * size, size);
+        return flipped;
+    }
+
+    IEnumerable<int> ImageChecks(Map map)
+    {
+        // A cleared patch north of the centre, with a modified rifle on the ground and a drafted colonist holding one.
+        IntVec3 spot = map.Center + new IntVec3(0, 0, 12);
+        foreach (IntVec3 c in CellRect.CenteredOn(spot, 4))
+        {
+            foreach (Thing t in c.GetThingList(map).ToList()) if (t.def.destroyable && t is not Pawn) t.Destroy();
+            map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete); map.roofGrid.SetRoof(c, null); map.fogGrid.Unfog(c);
+        }
+        var ground = new List<Thing>();
+        foreach ((string rifle, int dx) in new[] { ("HD_Gun_M4A1_Weapon", -1), ("HD_Gun_M4A1_Weapon", 1) })
+            ground.Add(GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>(rifle)), spot + new IntVec3(dx, 0, 0), map));
+        var groundComp = ground[0].TryGetComp<CompGraphModularWeapon>();
+        List<GraphWeaponPartDef> modified = GraphWeaponAssembly.Install(groundComp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _);
+        modified = GraphWeaponAssembly.Install(modified, Part("HDG_AR15_GasTube_Rifle"), out _, out _);
+        modified = GraphWeaponAssembly.Install(modified, Part("HDG_AR15_Handguard_A2"), out _, out _);
+        groundComp.SetParts(modified);
+        var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
+            fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+        Pawn holder = PawnGenerator.GeneratePawn(request);
+        holder.equipment.DestroyAllEquipment();
+        var heldRifle = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
+        heldRifle.GetComp<CompGraphModularWeapon>().SetParts(modified.ToList());
+        holder.equipment.AddEquipment(heldRifle);
+        GenSpawn.Spawn(holder, spot + new IntVec3(0, 0, -2), map, Rot4.East);
+        holder.drafter.Drafted = true;
+
+        // Each factory picture covers the same pixels as the hand-made assembled item texture.
+        foreach (GraphWeaponFrameDef frame in DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading)
+        {
+            Thing rifle = ThingMaker.MakeThing(frame.weapon);
+            GraphWeaponImage.Picture picture = GraphWeaponImage.PaintFor(rifle.TryGetComp<CompGraphModularWeapon>());
+            Texture2D assembled = ContentFinder<Texture2D>.Get(frame.weapon.graphicData.texPath);
+            Waylith.Rendering.Texture2D core = assembled.CoreTexture;
+            core.EnsureCpuData();
+            Waylith.Math.Color32[] reference = core.GetPixels32();
+            Check(picture != null && picture.size == assembled.width && picture.size == assembled.height && Math.Abs(picture.sizeCells - 1f) < 1e-4f,
+                $"{frame.defName} factory picture is one cell at the item texture's resolution ({picture?.size} px)");
+            // The picture adds the outline around the rifle, so it covers the item texture and reaches a little beyond it.
+            int both = 0, mine = 0, theirs = 0;
+            for (int i = 0; i < reference.Length; i++)
+            {
+                bool inMine = picture.pixels[i].a >= 128, inTheirs = reference[i].a >= 128;
+                if (inMine) mine++;
+                if (inTheirs) theirs++;
+                if (inMine && inTheirs) both++;
+            }
+            float covered = theirs == 0 ? 0f : both / (float)theirs, grown = theirs == 0 ? 0f : mine / (float)theirs;
+            SavePicture(frame.defName + "-picture.png", picture.pixels, picture.size, assembled.width, reference);
+            Check(covered > 0.95f && grown < 2f,
+                $"{frame.defName} factory picture lines up with its assembled item texture (covers {covered:0.000} of it, {grown:0.00}x its area)");
+            rifle.Destroy();
+        }
+
+        // One picture per build: kept while the parts stay, replaced when they change, shared by rifles built alike.
+        var first = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
+        var second = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
+        var comp = first.GetComp<CompGraphModularWeapon>();
+        GraphWeaponImage.Image factory = GraphWeaponImage.For(comp);
+        Check(factory?.texture != null && factory.material != null && ReferenceEquals(GraphWeaponImage.For(comp), factory),
+            "The rifle's picture is composed once and reused while its parts stay");
+        Check(ReferenceEquals(GraphWeaponImage.For(second.GetComp<CompGraphModularWeapon>()), factory), "Rifles built alike share one picture");
+        List<GraphWeaponPartDef> factoryParts = comp.Parts.ToList();
+        comp.SetParts(GraphWeaponAssembly.Install(comp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _));
+        GraphWeaponImage.Image swapped = GraphWeaponImage.For(comp);
+        Check(swapped != null && !ReferenceEquals(swapped, factory) && swapped.sizeCells >= factory.sizeCells,
+            $"Changing parts composes a new picture ({swapped?.sizeCells:0.000} cells with the 20-inch barrel)");
+        comp.SetParts(factoryParts);
+        Check(ReferenceEquals(GraphWeaponImage.For(comp), factory), "Putting the factory parts back returns the factory picture");
+
+        // Icons: the item icon and the fire command of a held rifle show the build.
+        Texture icon = Widgets.GetIconFor(ground[0], Vector2.one, null, false, out _, out _, out _, out _, out _);
+        Check(icon != null && icon == GraphWeaponImage.For(groundComp).texture && icon != ground[0].def.uiIcon,
+            "A modified rifle's item icon is its composed picture");
+        ThingWithComps held = holder.equipment.Primary;
+        Command_VerbTarget command = holder.equipment.PrimaryEq.GetVerbsCommands().OfType<Command_VerbTarget>().First();
+        Check(command.ownerThing == held && Widgets.GetIconFor(held, Vector2.one, null, false, out _, out _, out _, out _, out _)
+                == GraphWeaponImage.For(held.GetComp<CompGraphModularWeapon>()).texture,
+            "The held rifle's fire command draws the rifle's composed picture as its icon");
+
+        // Seen in game: the modified rifle on the ground, and the held rifle's icon in the gear tab and fire command.
+        Find.Selector.ClearSelection();
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted() + new Vector3(0f, 0f, -0.8f), 3f);
+        yield return 120;
+        Shot("map-ground-pictures.png");
+        yield return 60;
+        Find.Selector.Select(holder);
+        yield return 30;
+        InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Gear));
+        yield return 120;
+        Shot("icon-gear-and-command.png");
+        yield return 60;
+        Find.Selector.ClearSelection();
+        yield return 5;
+        first.Destroy();
+        second.Destroy();
+        foreach (Thing thing in ground) thing.Destroy();
+        holder.Destroy();
+        yield return 2;
+    }
+}
