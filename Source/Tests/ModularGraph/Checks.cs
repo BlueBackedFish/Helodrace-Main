@@ -1264,6 +1264,11 @@ public sealed partial class Checks : GameComponent
         Check(reloader.inventory.innerContainer.TryAdd(ThingMaker.MakeThing(reloadAmmo)),
             "A grenade can be carried for the in-game reload job");
         GenSpawn.Spawn(reloader, spot + new IntVec3(2, 0, 0), map, Rot4.East);
+        // A fired chamber keeps its empty case until the reload opens the barrel.
+        chamber.NotifyFired();
+        Func<int> casingMotes = () => map.listerThings.AllThings.Count(t => t.def == chamber.Props.casingMoteDef);
+        int casingMotesBefore = casingMotes();
+        Check(chamber.SpentCase && casingMotes() == casingMotesBefore, "A fired launcher holds its empty case instead of dropping it at the shot");
         reloader.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Def<JobDef>("HD_ReloadModularUnderbarrel"), a4rifle), JobTag.Misc);
         for (int i = 0; i < 5 && !chamber.Reloading; i++) Find.TickManager.DoSingleTick();
         Check(chamber.Reloading && !chamber.Loaded, "The pawn's reload job starts the M203 animation without consuming its round");
@@ -1271,6 +1276,8 @@ public sealed partial class Checks : GameComponent
         Check(chamber.ReloadProgress > 0.4f && chamber.ReloadProgress < 0.6f
               && !chamber.Loaded && InventoryAmmoUtility.Count(reloader, reloadAmmo) == 1,
             $"At half the reload job the barrel is moving and the carried grenade remains in inventory ({chamber.ReloadProgress:0.00})");
+        Check(!chamber.SpentCase && casingMotes() == casingMotesBefore + 1,
+            "Opening the barrel drops the empty 40mm case once, at the reload and not at the shot");
         Find.CameraDriver.SetRootPosAndSize(reloader.Position.ToVector3Shifted(), 3.5f);
         Find.Selector.ClearSelection();
         yield return 2;
@@ -1279,6 +1286,14 @@ public sealed partial class Checks : GameComponent
         Check(chamber.Loaded && !chamber.Reloading && chamber.SelectedAmmoDef == reloadAmmo
               && InventoryAmmoUtility.Count(reloader, reloadAmmo) == 0,
             "The completed pawn job consumes one carried grenade and loads the M203 chamber");
+        // A grenade shot has its own flash and smoke at the launcher muzzle: no rifle report, casing or bolt cycle.
+        var launcherEffects = map.GetComponent<MapComponent_GraphWeaponEffects>();
+        Verb launcherVerb = reloader.equipment.PrimaryEq.AllVerbs.First(v => v is Verb_ShootModularUnderbarrel);
+        int smokeBefore = launcherEffects.ActiveSmoke, casingsBefore = launcherEffects.ActiveCasings;
+        GraphWeaponShots.NotifyFired(launcherVerb);
+        Check(launcherEffects.ActiveSmoke > smokeBefore && launcherEffects.ActiveCasings == casingsBefore
+              && !Find.SoundRoot.oneShotManager.PlayingOneShots.Any(o => o.subDef?.parentDef?.defName == "HDG_GraphGunshot"),
+            "A launcher shot puffs smoke at its own muzzle without the rifle's report or casing");
         reloader.Destroy();
 
         // The swapped part list, gas setting and ammunition survive save/load.

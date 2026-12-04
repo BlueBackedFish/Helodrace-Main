@@ -294,7 +294,7 @@
         <allowedAmmoDefs>
           <li>HD_40mmM381HE_Round</li><li>HD_40mmM441HE_Round</li><li>HD_40mmXM1060_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
         </allowedAmmoDefs>
-        <reloadTicks>90</reloadTicks><casingDelayTicks>42</casingDelayTicks><casingMoteDef>HD_M79CartridgeMote</casingMoteDef>
+        <reloadTicks>90</reloadTicks><autoReloadDelayTicks>42</autoReloadDelayTicks><casingMoteDef>HD_M79CartridgeMote</casingMoteDef>
         <buckshotAccuracyTouch>0.85</buckshotAccuracyTouch>
         <buckshotAccuracyShort>0.75</buckshotAccuracyShort>
         <buckshotAccuracyMedium>0.45</buckshotAccuracyMedium>

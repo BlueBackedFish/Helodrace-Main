@@ -456,50 +456,7 @@ public static class Patch_CigaretteCarriedDrawing
             return false;
         }
     }
-public sealed class M79 : ThingComp
-{
-private bool loaded;private float casingAngle;private int casingDueTick=-1;
-public bool Loaded=>loaded;
-private static readonly HashSet<M79> pendingDelayedEffects=new();
-public CompProperties_M79Launcher Props=>(CompProperties_M79Launcher)props;
-public Pawn Wielder=>(parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
-public void NotifyShotFired(Verb verb)
-        {
-            loaded = false;
-            Pawn wielder = Wielder;
-            if (wielder == null)
-            {
-                return;
-            }
 
-            Vector3 direction = verb.CurrentTarget.CenterVector3 - wielder.DrawPos;
-            casingAngle = direction.AngleFlat() + 90f + Rand.Range(-12f, 12f);
-            casingDueTick = Find.TickManager.TicksGame + Mathf.Max(1, Props.casingDelayTicks);
-            pendingDelayedEffects.Add(this);
-        }
-private void SpawnCasing()
-        {
-            Pawn wielder = Wielder;
-            if (wielder?.Map == null || Props.casingMoteDef == null)
-            {
-                return;
-            }
-
-            MoteThrown casing = ThingMaker.MakeThing(Props.casingMoteDef) as MoteThrown;
-            if (casing == null)
-            {
-                return;
-            }
-
-            Vector3 origin = wielder.DrawPos;
-            casing.exactPosition = origin + new Vector3(0f, 0f, 0.18f);
-            casing.exactRotation = Rand.Range(0f, 360f);
-            casing.rotationRate = Rand.Range(-720f, 720f);
-            casing.Scale = 0.8f;
-            casing.SetVelocity(casingAngle, Rand.Range(1.5f, 2.2f));
-            GenSpawn.Spawn(casing, origin.ToIntVec3(), wielder.Map);
-        }
-}
 public class Steam : ThingComp
 {
 public CompProperties_SteamEngineSmoke Props=>(CompProperties_SteamEngineSmoke)props;

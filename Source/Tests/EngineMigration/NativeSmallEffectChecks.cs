@@ -33,7 +33,7 @@ namespace Helodrace.Tests
         private static List<Thing> transient;
         private static bool powered,carryFlip;
         private static GV carryPosition;
-        private static int cigaretteEffects,colors,carriedFrames,steamFrames,m79Frames,suppressionFrames,oilFrames,rngPairs,guardPairs,components,fleckCount,moteCount,helperCount,drawCount;
+        private static int cigaretteEffects,colors,carriedFrames,steamFrames,suppressionFrames,oilFrames,rngPairs,guardPairs,components,fleckCount,moteCount,helperCount,drawCount;
         private static float maximumError;
         private static readonly Dictionary<string,float> differences=new();
         private static void Set(object o,string name,object value)=>AccessTools.Field(o.GetType(),name).SetValue(o,value);
@@ -117,27 +117,6 @@ namespace Helodrace.Tests
             foreach(GV offset in offsets)foreach(Rot4 rot in new[]{Rot4.North,Rot4.East,Rot4.South,Rot4.West})foreach(GV origin in new[]{map.Center.ToVector3Shifted(),new GV(.01f,3,.01f),new GV(-.1f,-0f,-.1f)})foreach(int seed in new[]{1,3701})
             {var props=new CompProperties_SteamEngineSmoke{smokeOffset=offset};a.props=e.props=props;parent.Rotation=rot;positions[parent]=origin;Pair(()=>Call(a,"ThrowSmoke"),()=>Call(e,"ThrowSmoke"),seed);steamFrames++;}
         }
-        private static void M79(Pawn pawn,Map map)
-        {
-            ThingWithComps gun=(ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_Gun_M79_Weapon"));pawn.equipment.DestroyAllEquipment();pawn.equipment.AddEquipment(gun);var a=gun.TryGetComp<CompM79Launcher>();var e=new FrozenSmallEffects.M79{parent=gun};var original=a.props;var verb=new Verb_Shoot();Set(verb,"currentTarget",new LocalTargetInfo(map.Center+new IntVec3(3,0,-4)));GV target=verb.CurrentTarget.CenterVector3;
-            try
-            {
-                foreach(GV delta in new[]{GV.zero,new GV(0,4,0),new GV(1e-6f,0,0),new GV(1,2,0),new GV(0,0,-1),new GV(-1,0,1),new GV(20,-3,-17)})foreach(int delay in new[]{-1,0,1,42})foreach(int seed in new[]{1,3701})
-                {
-                    positions[pawn]=target-delta;var props=new CompProperties_M79Launcher{casingDelayTicks=delay,casingMoteDef=((CompProperties_M79Launcher)original).casingMoteDef};a.props=e.props=props;
-                    Set(a,"loaded",true);Set(e,"loaded",true);Set(a,"casingDueTick",-1);Set(e,"casingDueTick",-1);
-                    Pair(()=>a.NotifyShotFired(verb),()=>e.NotifyShotFired(verb),seed,()=>State(a,"loaded","casingDueTick","casingAngle"),()=>State(e,"loaded","casingDueTick","casingAngle"));
-                    if((int)Get(a,"casingDueTick")!=Find.TickManager.TicksGame+Math.Max(1,delay)||a.Loaded||e.Loaded)throw new InvalidOperationException("M79 debit/due tick expectation failed.");
-                    Pair(()=>Call(a,"SpawnCasing"),()=>Call(e,"SpawnCasing"),seed);m79Frames++;
-                }
-                a.props=e.props=new CompProperties_M79Launcher();Pair(()=>Call(a,"SpawnCasing"),()=>Call(e,"SpawnCasing"),1,guard:true);a.props=e.props=original;
-                pawn.DeSpawn();Pair(()=>Call(a,"SpawnCasing"),()=>Call(e,"SpawnCasing"),1,guard:true);GenSpawn.Spawn(pawn,map.Center,map);
-            }
-            finally
-            {
-                a.props=original;foreach(object comp in new object[]{a,e}){object pending=comp.GetType().GetField("pendingDelayedEffects",All).GetValue(null);pending.GetType().GetMethod("Remove").Invoke(pending,new[]{comp});}if(!gun.Destroyed)gun.Destroy();
-            }
-        }
         private static void Suppression(Pawn pawn,Map map)
         {
             HediffDef def=DefDatabase<HediffDef>.GetNamed("HD_FlashbangSuppression");int tick=Find.TickManager.TicksGame;while(pawn.IsHashIntervalTick(200)){Find.TickManager.DebugSetTicksGame(++tick);}
@@ -183,14 +162,13 @@ namespace Helodrace.Tests
                 parent=(ThingWithComps)ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.Steel);GenSpawn.Spawn(parent,map.Center+new IntVec3(3,0,0),map);
                 Cigarettes(map);check(cigaretteEffects==800&&colors==1310&&carriedFrames==440,"native smoke/ember color/carried ember offset match frozen effects and graphics across all five actual smoking habits");
                 Steam(parent,map);check(steamFrames>=72,"native steam outlet rotation and elevation projection match authored/synthetic offsets");
-                M79(pawns[0],map);check(m79Frames==56,"native M79 shot angle/debit/due tick and casing payload match tiny/vertical/cardinal/diagonal targets");
                 Suppression(pawns[0],map);check(suppressionFrames==480,"native suppression rear offset preserves severity/timer/spawn guards and interval state");
                 Oil(parent,map);check(oilFrames==144,"native drilling dust offset preserves progress, power/maintenance/completion gates and caller RNG");
-                check(guardPairs>0&&rngPairs==cigaretteEffects+carriedFrames+steamFrames+m79Frames*2+2+suppressionFrames+oilFrames,"all seeded effect pairs preserve caller RNG continuation and guards emit/consume nothing");
+                check(guardPairs>0&&rngPairs==cigaretteEffects+carriedFrames+steamFrames+2+suppressionFrames+oilFrames,"all seeded effect pairs preserve caller RNG continuation and guards emit/consume nothing");
             }
             finally
             {
-                File.WriteAllText(Path.Combine(output,"native-small-effects.json"),JsonSerializer.Serialize(new{CigaretteEffects=cigaretteEffects,Colors=colors,CarriedFrames=carriedFrames,SteamFrames=steamFrames,M79Frames=m79Frames,SuppressionFrames=suppressionFrames,OilFrames=oilFrames,RngPairs=rngPairs,GuardPairs=guardPairs,Flecks=fleckCount,Motes=moteCount,HelperRequests=helperCount,GraphicDraws=drawCount,Components=components,MaximumFloatError=maximumError,NonzeroDifferences=differences,Baseline="7304f521",ControlledDrawPositionCarryPresentationAndOilPower=true,SuppressedFleckCreationMoteSpawnAndGraphicDraw=true,ExcludedNondeterministicMoteSpawnRealTime=true},new JsonSerializerOptions{WriteIndented=true}));
+                File.WriteAllText(Path.Combine(output,"native-small-effects.json"),JsonSerializer.Serialize(new{CigaretteEffects=cigaretteEffects,Colors=colors,CarriedFrames=carriedFrames,SteamFrames=steamFrames,SuppressionFrames=suppressionFrames,OilFrames=oilFrames,RngPairs=rngPairs,GuardPairs=guardPairs,Flecks=fleckCount,Motes=moteCount,HelperRequests=helperCount,GraphicDraws=drawCount,Components=components,MaximumFloatError=maximumError,NonzeroDifferences=differences,Baseline="7304f521",ControlledDrawPositionCarryPresentationAndOilPower=true,SuppressedFleckCreationMoteSpawnAndGraphicDraw=true,ExcludedNondeterministicMoteSpawnRealTime=true},new JsonSerializerOptions{WriteIndented=true}));
                 positions.Clear();h.UnpatchAll(h.Id);Find.TickManager.DebugSetTicksGame(oldTick);foreach(Pawn p in pawns)if(!p.Destroyed)p.Destroy();pawns.Clear();if(parent!=null&&!parent.Destroyed)parent.Destroy();
             }
         }

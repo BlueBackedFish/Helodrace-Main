@@ -13,6 +13,8 @@ namespace Helodrace.ModernWar
     {
         public List<ThingDef> allowedAmmoDefs = new List<ThingDef>();
         public int reloadTicks = 90;
+        /// <summary>Mote of the empty case that drops when the reload opens the barrel.</summary>
+        public ThingDef casingMoteDef;
 
         public CompProperties_ModularUnderbarrelLauncher()
         {
@@ -24,6 +26,7 @@ namespace Helodrace.ModernWar
     public sealed class CompModularUnderbarrelLauncher : ThingComp
     {
         private bool loaded;
+        private bool spentCase;
         private ThingDef selectedAmmoDef;
         private ThingDef reloadingAmmoDef;
         private int reloadStartTick = -1;
@@ -31,6 +34,7 @@ namespace Helodrace.ModernWar
         public CompProperties_ModularUnderbarrelLauncher Props =>
             (CompProperties_ModularUnderbarrelLauncher)props;
         public bool Loaded => loaded;
+        public bool SpentCase => spentCase;
         public bool Reloading => reloadStartTick >= 0;
         public float ReloadProgress => Reloading
             ? Math.Clamp((GenTicks.TicksGame - reloadStartTick) / (float)Math.Max(1, Props.reloadTicks), 0f, 1f)
@@ -44,6 +48,7 @@ namespace Helodrace.ModernWar
         {
             base.PostExposeData();
             Scribe_Values.Look(ref loaded, "underbarrelLoaded");
+            Scribe_Values.Look(ref spentCase, "underbarrelSpentCase");
             Scribe_Defs.Look(ref selectedAmmoDef, "underbarrelSelectedAmmo");
             Scribe_Defs.Look(ref reloadingAmmoDef, "underbarrelReloadingAmmo");
             Scribe_Values.Look(ref reloadStartTick, "underbarrelReloadStartTick", -1);
@@ -84,7 +89,24 @@ namespace Helodrace.ModernWar
             return true;
         }
 
-        public void NotifyFired() => loaded = false;
+        /// <summary>The empty case stays in the breech until the reload opens the barrel.</summary>
+        public void NotifyFired()
+        {
+            loaded = false;
+            spentCase = true;
+        }
+
+        /// <summary>Reload progress at which the barrel is fully forward and the empty case drops out.</summary>
+        public const float OpenProgress = 0.25f;
+
+        /// <summary>Opening the breech lets the spent case fall; does nothing when the chamber holds none.</summary>
+        public void EjectSpentCase(Pawn pawn, Thing weapon)
+        {
+            if (!spentCase) return;
+            spentCase = false;
+            System.Numerics.Vector3? breech = weapon?.TryGetComp<Helodrace.ModernWar.ModularGraph.CompGraphModularWeapon>()?.LauncherBreechWorld(pawn);
+            GrenadeCaseUtility.Drop(pawn, Props.casingMoteDef, breech);
+        }
 
         public void CancelReload()
         {
@@ -263,6 +285,13 @@ namespace Helodrace.ModernWar
             };
             Toil reload = Toils_General.Wait(Math.Max(1, Launcher?.Props.reloadTicks ?? 1));
             reload.WithProgressBarToilDelay(TargetIndex.A);
+            // The barrel slides forward and opens the breech: the empty case falls out, then the new grenade goes in.
+            reload.tickAction = () =>
+            {
+                CompModularUnderbarrelLauncher launcher = Launcher;
+                if (launcher != null && launcher.ReloadProgress >= CompModularUnderbarrelLauncher.OpenProgress)
+                    launcher.EjectSpentCase(pawn, Weapon);
+            };
             yield return reload;
             yield return new Toil
             {

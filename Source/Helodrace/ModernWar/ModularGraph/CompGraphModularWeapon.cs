@@ -257,6 +257,24 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphLauncherFx.Shot(this, map, pose);
         }
 
+        /// <summary>The open breech of the underbarrel launcher in the world (where its empty case falls out), or null without one.</summary>
+        public System.Numerics.Vector3? LauncherBreechWorld(Pawn pawn)
+        {
+            if (pawn?.MapHeld == null) return null;
+            foreach (GraphPartNode node in Assembly.Supported)
+            {
+                if (node.def.launcher == null || node.def.launcherRound == null) continue;
+                GraphPoint size = node.def.launcherRounds.Count > 0 ? node.def.launcherRounds[0].size : null;
+                System.Numerics.Vector2 breech = node.def.launcherRound.Value + node.shift
+                    + new System.Numerics.Vector2(size == null ? 0f : size.Value.X * 0.3f, size == null ? 0f : size.Value.Y * 0.5f);
+                GraphAimPose pose = lastAim;
+                if (Waylith.Time.FrameCount - pose.frame > 30)
+                    pose = GraphWeaponWorldRenderer.AimPose(parent, pawn.DrawPos.ToNative(), pawn.Rotation.AsAngle);
+                return GraphWeaponWorldRenderer.CanvasToWorld(this, breech, pose);
+            }
+            return null;
+        }
+
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>
         public GraphWeaponPose CurrentPose()
         {
