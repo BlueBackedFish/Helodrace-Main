@@ -38,6 +38,9 @@ public sealed partial class Checks
               && DefDatabase<GunCartridgeDef>.AllDefs.All(c => !c.ConfigErrors().Any()) && DefDatabase<GunMuzzleDeviceDef>.AllDefs.Any(),
             $"Gunfire settings have no config errors ({DefDatabase<GunCartridgeDef>.DefCount} cartridges, {DefDatabase<GunMuzzleDeviceDef>.DefCount} muzzle devices)");
         int verbs = CoveredGuns.Sum(g => Def<ThingDef>(g).Verbs.Count);
+        Check(CoveredGuns.Where(g => Gunfire(g).casingMoteDef != null).Count() == 11
+              && Gunfire("HD_Gun_M1903A4_Weapon").ejection == GunCaseEjection.Operation && Gunfire("HD_Gun_M1Garand_Weapon").ejection == GunCaseEjection.Shot,
+            "Guns with a matching case picture throw it: self-loading ones at the shot, bolt guns when the action is worked");
         Check(CoveredGuns.All(g => Def<ThingDef>(g).Verbs.All(v => v.soundCast == null && v.soundCastTail == null && v.muzzleFlashScale == 0f))
               && ProceduralGunfire.DisabledVerbs == verbs,
             $"Vanilla cast sounds and muzzle flash are off on all {verbs} verbs of the covered guns");
@@ -152,7 +155,16 @@ public sealed partial class Checks
             if (!flash && effects.ActiveFlashes > 0) { Shot($"gunfire-{tag}-flash.png"); flash = true; }
             else if (flash && effects.ActiveFlashes == 0 && ++quiet == 20) { Shot($"gunfire-{tag}-smoke.png"); smoke = true; }
         }
+        // A bolt gun throws its case when the action is worked, a moment after the shot.
+        int maxCases = 0;
+        for (int frame = 0; frame < 90 && gunfire.casingMoteDef != null; frame++)
+        {
+            yield return 0;
+            tickedVerb?.VerbTick();
+            maxCases = Math.Max(maxCases, effects.map.listerThings.AllThings.Count(t => t.def == gunfire.casingMoteDef));
+        }
         Find.TickManager.Pause();
+        Check(gunfire.casingMoteDef == null || maxCases > 0, $"{tag}: the {gun} throws its empty {gunfire.casingMoteDef?.label} ({gunfire.ejection})");
         Check(ProceduralGunfire.Shots > shots && heard && GraphGunshotAudio.IsCached(gunfire.GunshotKey),
             $"{tag}: {ProceduralGunfire.Shots - shots} shots of the {gun} play its cached report");
         Check(flash && effects.ActiveSmoke > 0, $"{tag}: generated flash and smoke play at the muzzle");

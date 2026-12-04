@@ -51,6 +51,15 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphMuzzleDevice device = new GraphMuzzleDevice();
     }
 
+    /// <summary>When a gun throws its empty case.</summary>
+    public enum GunCaseEjection
+    {
+        /// <summary>At the shot: self-loading actions (semi-automatics, automatics, machine guns).</summary>
+        Shot,
+        /// <summary>When the shooter works the action after the shot: bolt, lever and pump guns.</summary>
+        Operation,
+    }
+
     /// <summary>
     /// Real-world gunfire settings of an ordinary gun or turret gun. A gun with this extension
     /// plays the synthesized report, the supersonic crack and the generated flash and smoke;
@@ -68,6 +77,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool selfLoading = true;
         /// <summary>Cells from the shooter's (or turret top's) centre to the muzzle; negative = from the graphic.</summary>
         public float muzzleDistance = -1f;
+        /// <summary>Mote of the empty case the gun throws; null for a gun without a matching case picture.</summary>
+        public ThingDef casingMoteDef;
+        public GunCaseEjection ejection = GunCaseEjection.Shot;
+        /// <summary>Ticks from the shot to working the action, for <see cref="GunCaseEjection.Operation"/>.</summary>
+        public int operationDelayTicks = 24;
 
         private GraphGunshotSettings gunshot;
         private string gunshotKey;
@@ -101,6 +115,8 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             foreach (string error in base.ConfigErrors()) yield return error;
             if (cartridge == null) yield return "procedural gunfire needs a cartridge";
+            if (casingMoteDef != null && (casingMoteDef.thingClass == null || !typeof(MoteThrown).IsAssignableFrom(casingMoteDef.thingClass)))
+                yield return "casingMoteDef must be a MoteThrown";
             if (barrelInches <= 0f) yield return "procedural gunfire needs a barrel length";
             if (selfLoading && roundsPerMinute <= 0f) yield return "a self-loading gun needs a cycle rate";
         }
@@ -148,6 +164,9 @@ namespace Helodrace.ModernWar.ModularGraph
             map.GetComponent<MapComponent_GraphWeaponEffects>()?.Muzzle(gunfire.MuzzleSet, muzzle, Pose(muzzle, aimAngle));
             GraphGunshotAudio.PlayShot(gunfire.Gunshot, gunfire.GunshotKey, SoundInfo.InMap(new TargetInfo(caster.Position, map)));
             if (aimed) GraphBulletCrack.PlayAlong(gunfire.Gunshot, muzzle, target, map);
+            if (gunfire.casingMoteDef != null)
+                map.GetComponent<MapComponent_GraphWeaponEffects>()?.ThrowCase(gunfire.casingMoteDef, origin + direction * 0.2f, aimAngle + 90f,
+                    gunfire.ejection == GunCaseEjection.Operation ? Math.Max(1, gunfire.operationDelayTicks) : 0);
             Shots++;
         }
 

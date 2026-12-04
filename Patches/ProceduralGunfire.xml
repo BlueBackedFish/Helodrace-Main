@@ -11,6 +11,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_9x19_M882</cartridge>
+        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <barrelInches>4.02</barrelInches>
         <roundsPerMinute>1100</roundsPerMinute>
       </li>
@@ -22,6 +23,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_45ACP_M1911</cartridge>
+        <casingMoteDef>HD_Mote_Shell45ACP</casingMoteDef>
         <barrelInches>10.5</barrelInches>
         <roundsPerMinute>700</roundsPerMinute>
       </li>
@@ -33,6 +35,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_45ACP_M1911</cartridge>
+        <casingMoteDef>HD_Mote_Shell45ACP</casingMoteDef>
         <barrelInches>8</barrelInches>
         <roundsPerMinute>450</roundsPerMinute>
       </li>
@@ -66,6 +69,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
         <barrelInches>24</barrelInches>
         <roundsPerMinute>600</roundsPerMinute>
       </li>
@@ -77,6 +81,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
         <barrelInches>24</barrelInches>
         <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
         <roundsPerMinute>600</roundsPerMinute>
@@ -89,6 +94,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
         <barrelInches>24</barrelInches>
         <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
         <roundsPerMinute>550</roundsPerMinute>
@@ -101,6 +107,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M1Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
         <barrelInches>24</barrelInches>
         <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
         <roundsPerMinute>500</roundsPerMinute>
@@ -113,6 +120,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_762x51_M80</cartridge>
+        <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
         <barrelInches>22</barrelInches>
         <muzzleDevice>HDG_MuzzleDevice_SlottedHider</muzzleDevice>
         <roundsPerMinute>550</roundsPerMinute>
@@ -125,6 +133,8 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
+        <ejection>Operation</ejection>
         <barrelInches>24</barrelInches>
         <selfLoading>false</selfLoading>
       </li>
@@ -136,6 +146,8 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
+        <ejection>Operation</ejection>
         <barrelInches>24</barrelInches>
         <selfLoading>false</selfLoading>
       </li>
@@ -268,6 +280,7 @@
     <value>
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3006_M1Ball</cartridge>
+        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
         <barrelInches>24</barrelInches>
         <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
         <roundsPerMinute>500</roundsPerMinute>

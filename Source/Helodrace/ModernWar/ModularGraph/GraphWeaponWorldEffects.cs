@@ -117,6 +117,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly float CasingGroundAltitude = AltitudeLayer.Item.AltitudeFor();
 
         private readonly List<Effect> effects = new List<Effect>();
+        private struct PendingCase { public int dueTick; public ThingDef mote; public Vector3 at; public float angle; }
+        private readonly List<PendingCase> pendingCases = new List<PendingCase>();
         private readonly System.Random random = new System.Random();
         private double clock, lastRealtime = -1;
 
@@ -187,6 +189,13 @@ namespace Helodrace.ModernWar.ModularGraph
             };
         }
 
+        /// <summary>Throws an empty case of an ordinary gun now, or after <paramref name="delayTicks"/> (the shooter working the action).</summary>
+        public void ThrowCase(ThingDef mote, Vector3 at, float angle, int delayTicks)
+        {
+            if (delayTicks <= 0) GunCasings.Throw(map, mote, at, angle);
+            else pendingCases.Add(new PendingCase { dueTick = Find.TickManager.TicksGame + delayTicks, mote = mote, at = at, angle = angle });
+        }
+
         /// <summary>Starts the generated flash and smoke of one shot at a muzzle, pointing along the pose.</summary>
         public void Muzzle(GraphMuzzleFx.Set set, Vector3 at, GraphAimPose pose)
         {
@@ -199,6 +208,13 @@ namespace Helodrace.ModernWar.ModularGraph
         public override void MapComponentTick()
         {
             base.MapComponentTick();
+            for (int i = pendingCases.Count - 1; i >= 0; i--)
+            {
+                PendingCase pending = pendingCases[i];
+                if (Find.TickManager.TicksGame < pending.dueTick) continue;
+                pendingCases.RemoveAt(i);
+                GunCasings.Throw(map, pending.mote, pending.at, pending.angle);
+            }
             if (Find.TickManager.TicksGame % 250 != 17) return;
             List<Thing> weapons = map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon);
             for (int i = 0; i < weapons.Count; i++)
