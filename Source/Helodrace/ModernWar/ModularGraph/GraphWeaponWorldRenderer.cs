@@ -93,7 +93,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     float progress = launcher.ReloadProgress;
                     barrelTravel = LauncherBarrelTravel(progress);
                     roundTravel = LauncherRoundTravel(progress);
-                    roundVisible = progress >= 0.28f;
+                    roundVisible = progress >= LauncherRoundShownAt;
                     roundAmmo = launcher.ReloadAmmoDef;
                 }
                 else if (launcher.Loaded)
@@ -223,15 +223,21 @@ namespace Helodrace.ModernWar.ModularGraph
         private static void AddHand(GraphPartLayer hand, Vector2 center, float angle)
             => placed.Add(new Placed { layer = hand, center = center, size = hand.size.Value, angle = angle });
 
+        // Reload stages (share of the reload time): the barrel slides forward and opens the breech; at
+        // CompModularUnderbarrelLauncher.OpenProgress the empty case drops out; the fresh grenade appears at the
+        // breech and is pushed in; the barrel slides back over it and locks.
+        private const float LauncherRoundShownAt = 0.32f, LauncherRoundPushStart = 0.36f, LauncherRoundPushEnd = 0.64f, LauncherCloseStart = 0.74f;
+
         private static float LauncherBarrelTravel(float progress)
         {
-            if (progress < 0.25f) return Ease(progress / 0.25f);
-            if (progress < 0.72f) return 1f;
-            return 1f - Ease((progress - 0.72f) / 0.28f);
+            float open = CompModularUnderbarrelLauncher.OpenProgress;
+            if (progress < open) return Ease(progress / open);
+            if (progress < LauncherCloseStart) return 1f;
+            return 1f - Ease((progress - LauncherCloseStart) / (1f - LauncherCloseStart));
         }
 
         private static float LauncherRoundTravel(float progress)
-            => progress < 0.25f ? 0f : Ease((progress - 0.25f) / 0.31f);
+            => progress < LauncherRoundPushStart ? 0f : Ease((progress - LauncherRoundPushStart) / (LauncherRoundPushEnd - LauncherRoundPushStart));
 
         private static float Ease(float value)
         {
