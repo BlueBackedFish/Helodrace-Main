@@ -443,6 +443,7 @@ namespace Helodrace
             casing.Scale = 0.8f;
             casing.SetVelocity(pawn.Rotation.AsAngle + 90f + Rand.Range(-25f, 25f), Rand.Range(0.9f, 1.6f));
             GenSpawn.Spawn(casing, at.ToGame().ToIntVec3(), pawn.Map);
+            Helodrace.ModernWar.ModularGraph.GunCasings.CountThrown();
         }
     }
 }

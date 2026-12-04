@@ -1273,7 +1273,7 @@ public sealed partial class Checks : GameComponent
         GenSpawn.Spawn(reloader, spot + new IntVec3(2, 0, 0), map, Rot4.East);
         // A fired chamber keeps its empty case until the reload opens the barrel.
         chamber.NotifyFired();
-        Func<int> casingMotes = () => map.listerThings.AllThings.Count(t => t.def == chamber.Props.casingMoteDef);
+        Func<int> casingMotes = () => GunCasings.Thrown;
         int casingMotesBefore = casingMotes();
         Check(chamber.SpentCase && casingMotes() == casingMotesBefore, "A fired launcher holds its empty case instead of dropping it at the shot");
         reloader.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Def<JobDef>("HD_ReloadModularUnderbarrel"), a4rifle), JobTag.Misc);

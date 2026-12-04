@@ -144,6 +144,7 @@ public sealed partial class Checks
         ProceduralGunfireExtension gunfire = Gunfire(gun);
         int shots = ProceduralGunfire.Shots, cracks = GraphBulletCrack.Played, quiet = 0;
         bool flash = false, smoke = false, heard = false;
+        int maxCases = 0, casesBefore = GunCasings.Thrown;
         // Screenshots show the map, not a log window an unrelated warning opened.
         Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
@@ -151,17 +152,17 @@ public sealed partial class Checks
         {
             yield return 0;
             tickedVerb?.VerbTick();
+            if (gunfire.casingMoteDef != null) maxCases = GunCasings.Thrown - casesBefore;
             if (Find.SoundRoot.oneShotManager.PlayingOneShots.Any(o => o.subDef?.parentDef?.defName == "HDG_GraphGunshot")) heard = true;
             if (!flash && effects.ActiveFlashes > 0) { Shot($"gunfire-{tag}-flash.png"); flash = true; }
             else if (flash && effects.ActiveFlashes == 0 && ++quiet == 20) { Shot($"gunfire-{tag}-smoke.png"); smoke = true; }
         }
         // A bolt gun throws its case when the action is worked, a moment after the shot.
-        int maxCases = 0;
         for (int frame = 0; frame < 90 && gunfire.casingMoteDef != null; frame++)
         {
             yield return 0;
             tickedVerb?.VerbTick();
-            maxCases = Math.Max(maxCases, effects.map.listerThings.AllThings.Count(t => t.def == gunfire.casingMoteDef));
+            maxCases = GunCasings.Thrown - casesBefore;
         }
         Find.TickManager.Pause();
         Check(gunfire.casingMoteDef == null || maxCases > 0, $"{tag}: the {gun} throws its empty {gunfire.casingMoteDef?.label} ({gunfire.ejection})");
