@@ -33,8 +33,9 @@ LAYER = {
     "gas_block_low": 13.5, "optic_mount": 19.4, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
     "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
-    # The launcher: the cartridge (drawn by the window while loading) lies under the body and the barrel it slides into.
-    "launcher_back": 14.30, "launcher_trigger": 14.31, "launcher_round": 14.32, "launcher_body": 14.33, "launcher_barrel": 14.34,
+    # The launcher hangs below the upper handguard, so it is drawn under it (its rear housing rises behind the handguard's lower edge).
+    # The cartridge (drawn by the window while loading) lies under the body and the barrel it slides into.
+    "launcher_back": 13.10, "launcher_trigger": 13.11, "launcher_round": 13.12, "launcher_body": 13.13, "launcher_barrel": 13.14,
 }
 
 # Socket points on the shared canvas (pixels).

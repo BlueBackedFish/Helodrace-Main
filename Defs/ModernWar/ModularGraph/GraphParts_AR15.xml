@@ -1691,7 +1691,7 @@
     <massKg>1.36</massKg>
     <launcher>HD_ModularPart_Underbarrel_M203A2_Part</launcher>
     <launcherTravel>340</launcherTravel>
-    <launcherRoundLayer>14.32</launcherRoundLayer>
+    <launcherRoundLayer>13.12</launcherRoundLayer>
     <launcherRound>1301,286</launcherRound>
     <launcherRounds>
       <li><ammo>HD_40mmM381HE_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M381HE</texPath><size>233,103</size></li>
@@ -1707,26 +1707,26 @@
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Back</texPath>
         <offset>1177,244</offset>
         <size>656,50</size>
-        <layer>14.3</layer>
+        <layer>13.1</layer>
         <motion>LauncherBarrel</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Trigger</texPath>
         <offset>1135,350</offset>
         <size>35,74</size>
-        <layer>14.31</layer>
+        <layer>13.11</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Body</texPath>
         <offset>1113,169</offset>
         <size>744,276</size>
-        <layer>14.33</layer>
+        <layer>13.13</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Barrel</texPath>
         <offset>1302,282</offset>
         <size>714,127</size>
-        <layer>14.34</layer>
+        <layer>13.14</layer>
         <motion>LauncherBarrel</motion>
       </li>
     </layers>
