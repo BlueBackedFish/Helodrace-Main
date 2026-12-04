@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
 S = 2.0
 CX, BASE = 127.5, 244.0
+OUTLINE = 5.0       # 외곽선 두께(px), Ammo20과 동일한 검은 단색 외곽선
 
 # ---- C.I.P. 치수 (mm) ----
 G_D, D_D, H_D, RIM_T = 43.61, 41.15, 40.51, 1.93
@@ -130,8 +131,8 @@ def cut_below(pts, a_cut):
 
 
 
-def round_group(name, fn):
-    defs, body = [], []
+def round_group(name, fn, with_outline=False):
+    defs, body, outline = [], [], []
     global S
     t = fn(); j, prof = t["joint"], t["prof"]
     S = t.get("scale", 2.0)
@@ -139,18 +140,24 @@ def round_group(name, fn):
               ("tp", [(RIM_T, D_D/2), (8.0, D_D/2), (12.0, RT)], SLOPE),
               ("tb", [(12.0, RT), (j, RT)], CURVED)]
     for pid, pp, bd in cparts:
+        outline.append(pp)
         region(f"{name}_{pid}", pp, t["case"], defs, body, bd)
     lo = j
     for i, (hi, col) in enumerate(t["segs"]):
         seg = cut_below(cut(prof, lo), hi + (0.3 if i < len(t["segs"])-1 else 0))
+        outline.append(seg)
         region(f"{name}_s{i}", seg, col, defs, body)
         lo = hi
+    if with_outline:
+        # 검은 외곽선: 모든 영역 윤곽을 굵은 검은 선으로 먼저 깐다(단색, 반투명 없음).
+        base = [f'<polygon points="{poly(pp)}" fill="#000" stroke="#000" stroke-width="{OUTLINE*2}" stroke-linejoin="round"/>' for pp in outline]
+        body[:0] = base
     return defs, body
 
 HEAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs>')
 
 def svg_single(name, fn):
-    defs, body = round_group(name, fn)
+    defs, body = round_group(name, fn, with_outline=True)
     return HEAD + "".join(defs) + "</defs>" + "".join(body) + "</svg>"
 
 def launcher_svg(name, fn):
