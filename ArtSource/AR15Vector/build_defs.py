@@ -528,11 +528,100 @@ PARTS = [
 ]
 
 
+# Handling and precision points of each part, in the units of the tree-modded parts
+# (ModularWeaponInternalStats; Patches/ModularWeapon_Balance.xml holds their values). Mass comes
+# from massKg and barrel length from barrelLengthInches. Positions are metres from the receiver,
+# forward positive. The rifle's own points are the frame's internalStats in GraphWeapons_AR15.xml;
+# reliability and gas flow come from the graph's own cycling model, not from these points.
+# "stock": shoulder support and added length (a collapsible stock at its usual setting).
+# "sight": the sight the part is or carries (ModularSightKind).
+def ST(**stats):
+    return stats
+
+
+PART_STATS = {
+    # Fire control and grips
+    "HDG_AR15_Trigger_Auto": dict(stats=ST(aimStability=0.5)),
+    "HDG_AR15_Trigger_AutoA1": dict(stats=ST(aimStability=0.5)),
+    # The burst cam changes the pull weight from shot to shot.
+    "HDG_AR15_Trigger_Burst": dict(stats=ST(aimStability=-0.5)),
+    "HDG_AR15_Grip_A1": dict(stats=ST(aimSpeed=2.0, aimStability=2.5, massPositionMeters=-0.05)),
+    "HDG_AR15_Grip_A2": dict(stats=ST(aimSpeed=2.3, aimStability=3, massPositionMeters=-0.05)),
+    "HDG_AR15_Buffer_Carbine": dict(stats=ST(massPositionMeters=-0.15)),
+    "HDG_AR15_Buffer_Rifle": dict(stats=ST(massPositionMeters=-0.2)),
+    "HDG_AR15_ActionBuffer_Carbine": dict(stats=ST(massPositionMeters=-0.15)),
+    "HDG_AR15_ActionBuffer_Rifle": dict(stats=ST(massPositionMeters=-0.2)),
+    # Stocks
+    "HDG_AR15_Stock_M4": dict(stats=ST(aimSpeed=2.95, momentOfInertia=0.002, massPositionMeters=-0.12),
+                              stock=dict(support=0.9, lengthMeters=0.22)),
+    "HDG_AR15_Stock_A1": dict(stats=ST(aimSpeed=1.8, momentOfInertia=0.004, massPositionMeters=-0.12),
+                              stock=dict(support=0.94, lengthMeters=0.255)),
+    "HDG_AR15_Stock_A2": dict(stats=ST(aimSpeed=1.6, momentOfInertia=0.005, massPositionMeters=-0.12),
+                              stock=dict(support=0.95, lengthMeters=0.27)),
+    "HDG_AR15_Stock_B5": dict(stats=ST(aimSpeed=2.8, momentOfInertia=0.003, massPositionMeters=-0.12),
+                              stock=dict(support=0.93, lengthMeters=0.22)),
+    # Uppers and sights
+    "HDG_AR15_Upper_M4A1": dict(stats=ST(aimSpeed=-0.325)),
+    "HDG_AR15_Upper_M16A1": dict(stats=ST(aimSpeed=-0.325), sight="IronRear"),
+    "HDG_AR15_Upper_M16A2": dict(stats=ST(aimSpeed=-0.325), sight="IronRear"),
+    "HDG_AR15_Upper_M16A4": dict(stats=ST(aimSpeed=-0.325)),
+    "HDG_AR15_CarryHandle": dict(stats=ST(aimSpeed=-0.325), sight="IronRear"),
+    "HDG_AR15_Optic_EXPS3": dict(stats=ST(aimSpeed=-0.975), sight="Holographic"),
+    "HDG_AR15_Magnifier_G33": dict(stats=ST(aimSpeed=-1.3), sight="Magnifier"),
+    "HDG_AR15_Optic_Vudu": dict(stats=ST(aimSpeed=-2.6, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
+    "HDG_AR15_OpticMount_TA51": dict(stats=ST(aimSpeed=-0.325)),
+    "HDG_AR15_Optic_TA11": dict(stats=ST(aimSpeed=-1.95), sight="Scope"),
+    # Barrels: a longer barrel adds velocity and range and settles the muzzle, but swings slower.
+    "HDG_AR15_Barrel_145": dict(stats=ST(mechanicalPrecision=1, momentOfInertia=0.008, massPositionMeters=0.18415)),
+    "HDG_AR15_Barrel_103": dict(stats=ST(mechanicalPrecision=-2, momentOfInertia=0.004, rangeAdjustmentPercent=-12,
+                                         massPositionMeters=0.13081)),
+    "HDG_AR15_Barrel_20A2": dict(stats=ST(mechanicalPrecision=4, muzzleRise=-0.15, momentOfInertia=0.012,
+                                          rangeAdjustmentPercent=8, massPositionMeters=0.254)),
+    "HDG_AR15_Barrel_20Pencil": dict(stats=ST(mechanicalPrecision=2, momentOfInertia=0.009, rangeAdjustmentPercent=5,
+                                              massPositionMeters=0.254)),
+    # Gas blocks with a front sight post
+    "HDG_AR15_FrontSightBlock": dict(stats=ST(aimSpeed=-0.065, massPositionMeters=0.35), sight="IronFront"),
+    "HDG_AR15_GasBlock_SLRSentry": dict(stats=ST(aimSpeed=-0.065, massPositionMeters=0.45), sight="IronFront"),
+    # Handguards: the support hand's grip. A free-floating rail keeps hand pressure off the barrel.
+    "HDG_AR15_Handguard_M4": dict(stats=ST(aimSpeed=0.65, momentOfInertia=0.002, massPositionMeters=0.16)),
+    "HDG_AR15_HandguardLower_M4": dict(stats=ST(aimSpeed=0.65, momentOfInertia=0.002, massPositionMeters=0.16)),
+    "HDG_AR15_Handguard_A1": dict(stats=ST(aimSpeed=1.3, momentOfInertia=0.003, massPositionMeters=0.2)),
+    "HDG_AR15_Handguard_A2": dict(stats=ST(aimSpeed=0.65, momentOfInertia=0.002, massPositionMeters=0.2)),
+    "HDG_AR15_HandguardLower_A2": dict(stats=ST(aimSpeed=0.65, momentOfInertia=0.002, massPositionMeters=0.2)),
+    "HDG_AR15_Handguard_RIS2": dict(stats=ST(aimSpeed=0.25, mechanicalPrecision=1, momentOfInertia=0.003,
+                                             massPositionMeters=0.16)),
+    "HDG_AR15_HandguardLower_RIS2": dict(stats=ST(aimSpeed=0.225, momentOfInertia=0.002, massPositionMeters=0.16)),
+    "HDG_AR15_Handguard_M5RAS": dict(stats=ST(aimSpeed=0.2, momentOfInertia=0.004, massPositionMeters=0.18)),
+    "HDG_AR15_HandguardLower_M5RAS": dict(stats=ST(aimSpeed=0.2, momentOfInertia=0.003, massPositionMeters=0.18)),
+    # The launcher is a second weapon: it only adds its weight, hung under the handguard.
+    "HDG_AR15_Underbarrel_M203": dict(stats=ST(massPositionMeters=0.12)),
+    "HDG_AR15_Foregrip_TDVG": dict(stats=ST(aimSpeed=1.65, aimStability=3, muzzleRise=-0.3, massPositionMeters=0.2)),
+    # Muzzle devices: ports that push the muzzle down, or a suppressor's baffle stack.
+    "HDG_AR15_Muzzle_A1": dict(stats=ST(recoilImpulse=-0.6, muzzleRise=-0.6, aimSpeed=-0.325, massPositionMeters=0.48,
+                                        lengthExtensionMeters=0.04)),
+    "HDG_AR15_Muzzle_A2": dict(stats=ST(recoilImpulse=-0.8, muzzleRise=-1.2, aimSpeed=-0.325, massPositionMeters=0.48,
+                                        lengthExtensionMeters=0.035)),
+    "HDG_AR15_Muzzle_SF4F": dict(stats=ST(recoilImpulse=-0.6, muzzleRise=-0.8, aimSpeed=-0.65, massPositionMeters=0.48,
+                                          lengthExtensionMeters=0.05)),
+    "HDG_AR15_Suppressor_RC2": dict(stats=ST(recoilImpulse=-2, muzzleRise=-2.1, aimSpeed=-4.3, momentOfInertia=0.008,
+                                             massPositionMeters=0.55, lengthExtensionMeters=0.16)),
+    # Magazines: a longer magazine sticks further below the rifle.
+    "HDG_AR15_Magazine_30": dict(stats=ST(aimSpeed=-0.65, momentOfInertia=0.002, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_20": dict(stats=ST(aimSpeed=-0.325, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_EPM30": dict(stats=ST(aimSpeed=-0.65, momentOfInertia=0.002, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_PMAG30": dict(stats=ST(aimSpeed=-0.65, momentOfInertia=0.002, massPositionMeters=-0.04)),
+}
+STAT_ORDER = ("recoilImpulse", "muzzleRise", "aimSpeed", "aimStability", "mechanicalPrecision", "momentOfInertia",
+              "rangeAdjustmentPercent", "lengthExtensionMeters", "massPositionMeters")
+
+
 def point(p):
     return "%g,%g" % p
 
 
 def build():
+    names = {part["defName"] for part in PARTS}
+    assert not set(PART_STATS) - names, set(PART_STATS) - names
     with open(os.path.join(HERE, "manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)
     boxes = {}
@@ -614,6 +703,20 @@ def build():
                     out.append("        <li><angle>%g</angle><strength>%g</strength></li>" % (angle, strength))
                 out.append("      </jets>")
             out.append("    </muzzleDevice>")
+        extra = PART_STATS.get(part["defName"], {})
+        stats = extra.get("stats")
+        if stats:
+            unknown = set(stats) - set(STAT_ORDER)
+            assert not unknown, (part["defName"], unknown)
+            out.append("    <internalStats>%s</internalStats>" % "".join(
+                "<%s>%g</%s>" % (key, stats[key], key) for key in STAT_ORDER if key in stats))
+        if extra.get("stock"):
+            stock = extra["stock"]
+            out.append("    <stock><retractedSupport>%g</retractedSupport><extendedSupport>%g</extendedSupport>"
+                       "<retractedLengthMeters>%g</retractedLengthMeters><extendedLengthMeters>%g</extendedLengthMeters></stock>"
+                       % (stock["support"], stock["support"], stock["lengthMeters"], stock["lengthMeters"]))
+        if extra.get("sight"):
+            out.append("    <sight><kind>%s</kind></sight>" % extra["sight"])
         out.append("    <layers>")
         for layer in part["layers"]:
             x, y, w, h = boxes[layer["texture"]]

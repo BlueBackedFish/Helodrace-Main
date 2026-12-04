@@ -13,29 +13,17 @@ namespace Helodrace.ModernWar
 {
     public sealed partial class Dialog_ModularWeapon
     {
-        private sealed class StatBar
-        {
-            public string Key, Label, Format, Explanation;
-            public StatDef Stat;
-            public float Value, Maximum;
-            public bool LowerIsBetter;
-
-            public string FormatValue(double value) => Stat != null
-                ? Stat.Worker.ValueToString((float)value, false, ToStringNumberSense.Absolute)
-                : value.ToString(Format, CultureInfo.InvariantCulture);
-        }
-
         private readonly Dictionary<string, ModularWeaponStatMotion> statMotions =
             new Dictionary<string, ModularWeaponStatMotion>();
         private Vector2 statsScroll;
         private bool showRawStats;
 
-        private List<StatBar> WeaponStatBars()
+        private List<ModularWeaponStatBar> WeaponStatBars()
         {
             if (showRawStats) return RawWeaponStatBars();
             // Read the same final instance stats used by combat, after part factors
             // and compatibility patches. Control scores have their own raw view.
-            List<StatBar> bars = new List<StatBar>
+            List<ModularWeaponStatBar> bars = new List<ModularWeaponStatBar>
             {
                 FinalStatBar(StatDefOf.Mass, 15f, true),
                 Bar("WarmupSeconds", PreviewWarmupSeconds(root), 4f, "0.###' s'", true),
@@ -66,10 +54,10 @@ namespace Helodrace.ModernWar
             return bars;
         }
 
-        private List<StatBar> RawWeaponStatBars()
+        private List<ModularWeaponStatBar> RawWeaponStatBars()
         {
             ModularWeaponConvertedStats value = root.ConvertedStats;
-            List<StatBar> bars = new List<StatBar>
+            List<ModularWeaponStatBar> bars = new List<ModularWeaponStatBar>
             {
                 Bar("Mass", value.MassKg, 15f, "0.##' kg'", true),
                 Bar("AimSpeed", value.AimSpeed, 1f, "P0"),
@@ -99,7 +87,7 @@ namespace Helodrace.ModernWar
             return bars;
         }
 
-        private void AddBallisticStatBars(List<StatBar> bars, bool raw)
+        private void AddBallisticStatBars(List<ModularWeaponStatBar> bars, bool raw)
         {
             ModularWeaponBallisticProfile value = root.ConvertedStats.Ballistics;
             if (value == null) return;
@@ -134,12 +122,12 @@ namespace Helodrace.ModernWar
                 * weapon.parent.GetStatValue(StatDefOf.RangedWeapon_WarmupMultiplier));
         }
 
-        private StatBar FinalStatBar(StatDef stat, float maximum, bool lowerIsBetter = false)
+        private ModularWeaponStatBar FinalStatBar(StatDef stat, float maximum, bool lowerIsBetter = false)
         {
             var value = root.ConvertedStats;
             var band = stat == StatDefOf.AccuracyTouch ? value.Touch : stat == StatDefOf.AccuracyShort ? value.Short
                 : stat == StatDefOf.AccuracyMedium ? value.Medium : stat == StatDefOf.AccuracyLong ? value.Long : null;
-            return new StatBar { Key = stat.defName, Label = stat.LabelCap, Stat = stat,
+            return new ModularWeaponStatBar { Key = stat.defName, Label = stat.LabelCap, Stat = stat,
                 Value = root.parent.GetStatValue(stat), Maximum = maximum, LowerIsBetter = lowerIsBetter,
                 Explanation = band == null ? null : AccuracyReport(band) };
         }
@@ -148,15 +136,15 @@ namespace Helodrace.ModernWar
             "HD_ModularWeapon_AccuracyBreakdown".Translate(band.MechanicalCeiling.ToStringPercent(),
                 band.SightEfficiency.ToStringPercent(), band.HoldEfficiency.ToStringPercent(), band.Accuracy.ToStringPercent());
 
-        private void AddFinalStatBar(List<StatBar> bars, string name, float maximum, bool lowerIsBetter = false)
+        private void AddFinalStatBar(List<ModularWeaponStatBar> bars, string name, float maximum, bool lowerIsBetter = false)
         {
             StatDef stat = DefDatabase<StatDef>.GetNamedSilentFail(name);
             if (stat != null) bars.Add(FinalStatBar(stat, maximum, lowerIsBetter));
         }
 
-        private static StatBar Bar(string key, float value, float maximum, string format,
+        private static ModularWeaponStatBar Bar(string key, float value, float maximum, string format,
             bool lowerIsBetter = false, string label = null)
-            => new StatBar { Key = key, Label = label ?? ("HD_ModularWeapon_" + key).Translate().ToString(),
+            => new ModularWeaponStatBar { Key = key, Label = label ?? ("HD_ModularWeapon_" + key).Translate().ToString(),
                 Value = value, Maximum = maximum, Format = format, LowerIsBetter = lowerIsBetter };
 
         private void DrawWeaponStatsPanel(Rect rect, List<ModularRenderNode> snapshot)
@@ -195,8 +183,8 @@ namespace Helodrace.ModernWar
             top += 35f;
             Text.Font = GameFont.Tiny;
             Rect outRect = new Rect(inner.x, inner.y + top, inner.width, Mathf.Max(1f, inner.height - top));
-            List<StatBar> bars = WeaponStatBars();
-            const float rowHeight = 43f;
+            List<ModularWeaponStatBar> bars = WeaponStatBars();
+            const float rowHeight = ModularWeaponStatBarDrawer.RowHeight;
             string details = WeaponStatDetails();
             float detailHeight = Text.CalcHeight(details, outRect.width - 22f) + 10f;
             float gasHeight = root.HasAdjustableGasSystem ? 90f : 0f;
@@ -205,47 +193,7 @@ namespace Helodrace.ModernWar
             UnityEngine.Vector2 gameScroll = statsScroll.ToGame();
             Widgets.BeginScrollView(outRect.ToGame(), ref gameScroll, view.ToGame());
             statsScroll = gameScroll.ToNative();
-            double now = Waylith.Time.RealtimeSinceStartupAsDouble;
-            Text.Font = GameFont.Small;
-            for (int i = 0; i < bars.Count; i++)
-            {
-                StatBar bar = bars[i];
-                ModularWeaponStatMotion motion;
-                if (!statMotions.TryGetValue(bar.Key, out motion))
-                {
-                    motion = new ModularWeaponStatMotion();
-                    statMotions.Add(bar.Key, motion);
-                }
-                motion.Retarget(bar.Value, now);
-                double current = Math.Max(0, motion.ValueAt(now));
-                double delta = motion.Target - motion.PreviousTarget;
-                bool changed = now - motion.ChangedAt < 1.8 && Math.Abs(delta) > 0.00001;
-                bool improved = bar.LowerIsBetter ? delta < 0 : delta > 0;
-                Color color = changed ? improved ? new Color(0.43f, 0.85f, 0.53f)
-                    : new Color(1f, 0.53f, 0.38f) : new Color(0.35f, 0.72f, 0.8f);
-                float y = i * rowHeight;
-                Widgets.Label(new Rect(0f, y, view.width * 0.6f, 24f).ToGame(),
-                    bar.Label + (changed ? delta > 0 ? " ↑" : " ↓" : string.Empty));
-                Text.Anchor = TextAnchor.UpperRight;
-                if (changed) GUI.color = color.ToGame();
-                Widgets.Label(new Rect(view.width * 0.58f, y, view.width * 0.42f, 24f).ToGame(),
-                    bar.FormatValue(current));
-                GUI.color = Color.white.ToGame();
-                Text.Anchor = TextAnchor.UpperLeft;
-                Rect track = new Rect(0f, y + 24f, view.width, 9f);
-                Widgets.DrawBoxSolid(track.ToGame(), new Color(0.055f, 0.07f, 0.08f).ToGame());
-                Widgets.DrawBoxSolid(new Rect(track.x, track.y,
-                    track.width * Mathf.Clamp01((float)current / bar.Maximum), track.height).ToGame(), color.ToGame());
-                float target = Mathf.Clamp01(bar.Value / bar.Maximum);
-                Widgets.DrawBoxSolid(new Rect(Mathf.Clamp(track.x + track.width * target - 1f,
-                    track.x, track.xMax - 2f), track.y - 2f, 2f, track.height + 4f).ToGame(), Color.white.ToGame());
-                string tip = bar.Label + ": " + bar.FormatValue(bar.Value);
-                if (!bar.Explanation.NullOrEmpty()) tip += "\n" + bar.Explanation;
-                if (changed)
-                    tip += "\n" + "HD_ModularWeapon_StatChange".Translate(
-                        bar.FormatValue(motion.PreviousTarget), bar.FormatValue(bar.Value));
-                TooltipHandler.TipRegion(new Rect(0f, y, view.width, rowHeight).ToGame(), tip);
-            }
+            ModularWeaponStatBarDrawer.Draw(0f, view.width, bars, statMotions, Waylith.Time.RealtimeSinceStartupAsDouble);
             float detailTop = bars.Count * rowHeight + 3f;
             Text.Font = GameFont.Tiny;
             Widgets.Label(new Rect(0f, detailTop, view.width, detailHeight).ToGame(), details);

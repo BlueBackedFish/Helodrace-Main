@@ -121,7 +121,7 @@
   <HDG_Status_BoltHeldOpen>탄이 없습니다. 노리쇠가 후퇴 고정되었습니다. 재장전하면 풀립니다.</HDG_Status_BoltHeldOpen>
   <HDG_Status_Rounds>{0} / {1}발</HDG_Status_Rounds>
 
-  <HDG_Stats_Mass>파츠 질량: {0}kg</HDG_Stats_Mass>
+  <HDG_Stats_Weapon>무기 성능</HDG_Stats_Weapon>
   <HDG_Stats_Capacity>탄창: {0}발</HDG_Stats_Capacity>
   <HDG_Stats_NoMagazine>탄창 없음</HDG_Stats_NoMagazine>
   <HDG_Stats_FireModeAuto>사격 방식: 자동</HDG_Stats_FireModeAuto>

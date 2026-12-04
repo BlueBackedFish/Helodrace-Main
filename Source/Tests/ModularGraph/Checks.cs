@@ -421,6 +421,8 @@ public sealed partial class Checks : GameComponent
             $"Gas at 160% over-gasses at {m16Comp.Performance.RoundsPerMinute:0} rpm, stoppage every {m16Comp.Performance.RoundsPerStoppage:0}");
         m16Comp.GasSetting = 1f;
 
+        StatChecks();
+
         // Procedural muzzle effects: settings order the flash, generation is timed, frames are saved for review.
         GraphMuzzleDevice a2 = Part("HDG_AR15_Muzzle_A2").muzzleDevice, a1 = Part("HDG_AR15_Muzzle_A1").muzzleDevice;
         var cases = new (string name, GraphMuzzleSettings settings)[]

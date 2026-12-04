@@ -102,6 +102,12 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
+    /// <summary>The sight a part is or carries (an optic, the rear aperture of a carrying handle, a front post).</summary>
+    public sealed class GraphSight
+    {
+        public ModularSightKind kind;
+    }
+
     public class GraphWeaponPartDef : Def
     {
         public string family;
@@ -156,6 +162,26 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint magazineRound;
         /// <summary>Magazines: where each round of a full magazine sits (see <see cref="GraphMagazineStackUtility"/>).</summary>
         public GraphMagazineStack magazineStack;
+        /// <summary>
+        /// Handling and precision points of the part, in the units of the tree-modded parts
+        /// (<see cref="ModularWeaponInternalStats"/>). Mass comes from <see cref="massKg"/> and
+        /// barrel length from <see cref="barrelLengthInches"/>.
+        /// </summary>
+        public ModularWeaponInternalStats internalStats;
+        /// <summary>Stocks: shoulder support and the length the stock adds.</summary>
+        public ModularWeaponStockProperties stock;
+        /// <summary>Sight parts: the kind of sight the part is or carries.</summary>
+        public GraphSight sight;
+
+        public override void ResolveReferences()
+        {
+            base.ResolveReferences();
+            if (barrelLengthInches > 0f)
+            {
+                internalStats ??= new ModularWeaponInternalStats();
+                internalStats.barrelLengthInches = barrelLengthInches;
+            }
+        }
 
         public GraphPartLink PositionLink
         {
@@ -261,6 +287,14 @@ namespace Helodrace.ModernWar.ModularGraph
         public string family;
         public List<GraphWeaponPartDef> defaultParts = new List<GraphWeaponPartDef>();
         public float roundsPerMinute = 750f;
+        /// <summary>
+        /// Handling, recoil and precision points of the rifle itself, shared by its parts
+        /// (<see cref="ModularWeaponInternalStats"/>). The stats of the weapon def are those of the
+        /// factory parts; other parts change them by the difference.
+        /// </summary>
+        public ModularWeaponInternalStats internalStats;
+        /// <summary>Shots in one burst of an automatic trigger group.</summary>
+        public int automaticBurstShots = 6;
         /// <summary>Distance the bolt carrier travels on the canvas, in pixels.</summary>
         public float carrierTravel = 190f;
         /// <summary>Chance that one cycle completes with factory parts at the factory gas setting.</summary>
@@ -317,6 +351,8 @@ namespace Helodrace.ModernWar.ModularGraph
             if (roundsPerMinute <= 0f) yield return "roundsPerMinute must be positive";
             foreach (GraphWeaponPartDef part in defaultParts)
                 if (part.family != family) yield return part.defName + " is not in family " + family;
+            if (internalStats == null) yield return "internalStats is null";
+            if (automaticBurstShots < 1) yield return "automaticBurstShots must be positive";
             if (ammunition.Count > 0 && AmmoOption(defaultAmmo) == null) yield return "defaultAmmo is not in the ammunition list";
             foreach (GraphAmmoOption option in ammunition)
                 if (option.ammo == null || option.roundTexPath.NullOrEmpty() || GraphAmmo.ProjectileOf(option.ammo) == null)

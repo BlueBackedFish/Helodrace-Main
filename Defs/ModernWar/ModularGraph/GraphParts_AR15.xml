@@ -85,6 +85,7 @@
     <massKg>0.08</massKg>
     <burst>0</burst>
     <required>true</required>
+    <internalStats><aimStability>0.5</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1TriggerSet</texPath>
@@ -127,6 +128,7 @@
     <massKg>0.08</massKg>
     <burst>0</burst>
     <required>true</required>
+    <internalStats><aimStability>0.5</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M4a1TriggerSet</texPath>
@@ -169,6 +171,7 @@
     <massKg>0.09</massKg>
     <burst>3</burst>
     <required>true</required>
+    <internalStats><aimStability>-0.5</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2TriggerSet</texPath>
@@ -209,6 +212,7 @@
     <family>AR15</family>
     <slot>pistol_grip</slot>
     <massKg>0.06</massKg>
+    <internalStats><aimSpeed>2</aimSpeed><aimStability>2.5</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_ColtA1PistolGrip</texPath>
@@ -233,6 +237,7 @@
     <family>AR15</family>
     <slot>pistol_grip</slot>
     <massKg>0.07</massKg>
+    <internalStats><aimSpeed>2.3</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtA2PistolGrip</texPath>
@@ -257,6 +262,7 @@
     <family>AR15</family>
     <slot>buffer_tube</slot>
     <massKg>0.1</massKg>
+    <internalStats><massPositionMeters>-0.15</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtStockTube</texPath>
@@ -285,6 +291,7 @@
     <family>AR15</family>
     <slot>buffer_tube</slot>
     <massKg>0.12</massKg>
+    <internalStats><massPositionMeters>-0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_ColtStockTube</texPath>
@@ -315,6 +322,7 @@
     <massKg>0.09</massKg>
     <bufferMass>0.92</bufferMass>
     <required>true</required>
+    <internalStats><massPositionMeters>-0.15</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_ActionSpring_Carbine</texPath>
@@ -352,6 +360,7 @@
     <massKg>0.12</massKg>
     <bufferMass>1</bufferMass>
     <required>true</required>
+    <internalStats><massPositionMeters>-0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_ActionSpring_Rifle</texPath>
@@ -387,6 +396,8 @@
     <family>AR15</family>
     <slot>stock</slot>
     <massKg>0.25</massKg>
+    <internalStats><aimSpeed>2.95</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stock><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4ss</texPath>
@@ -411,6 +422,8 @@
     <family>AR15</family>
     <slot>stock</slot>
     <massKg>0.3</massKg>
+    <internalStats><aimSpeed>1.8</aimSpeed><momentOfInertia>0.004</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stock><retractedSupport>0.94</retractedSupport><extendedSupport>0.94</extendedSupport><retractedLengthMeters>0.255</retractedLengthMeters><extendedLengthMeters>0.255</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M16Stock</texPath>
@@ -435,6 +448,8 @@
     <family>AR15</family>
     <slot>stock</slot>
     <massKg>0.35</massKg>
+    <internalStats><aimSpeed>1.6</aimSpeed><momentOfInertia>0.005</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stock><retractedSupport>0.95</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.27</retractedLengthMeters><extendedLengthMeters>0.27</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16Stock</texPath>
@@ -459,6 +474,8 @@
     <family>AR15</family>
     <slot>stock</slot>
     <massKg>0.29</massKg>
+    <internalStats><aimSpeed>2.8</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stock><retractedSupport>0.93</retractedSupport><extendedSupport>0.93</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_B5SOPMODStock</texPath>
@@ -488,6 +505,7 @@
     <chamberRound>1141,192</chamberRound>
     <!-- Front face of the brass deflector, just behind the port. -->
     <caseDeflector>921,195</caseDeflector>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1upperBack</texPath>
@@ -529,6 +547,8 @@
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
     <chamberRound>1141,192</chamberRound>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
+    <sight><kind>IronRear</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M16a1upperBack</texPath>
@@ -572,6 +592,8 @@
     <chamberRound>1141,192</chamberRound>
     <!-- Front face of the brass deflector, just behind the port. -->
     <caseDeflector>921,195</caseDeflector>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
+    <sight><kind>IronRear</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2upperBack</texPath>
@@ -615,6 +637,7 @@
     <chamberRound>1141,192</chamberRound>
     <!-- Front face of the brass deflector, just behind the port. -->
     <caseDeflector>921,195</caseDeflector>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2upperBack</texPath>
@@ -654,6 +677,8 @@
     <family>AR15</family>
     <slot>carry_handle</slot>
     <massKg>0.15</massKg>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
+    <sight><kind>IronRear</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_CarringHandle</texPath>
@@ -684,6 +709,8 @@
     <family>AR15</family>
     <slot>optic</slot>
     <massKg>0.32</massKg>
+    <internalStats><aimSpeed>-0.975</aimSpeed></internalStats>
+    <sight><kind>Holographic</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_EotechG33Exps3</texPath>
@@ -708,6 +735,8 @@
     <family>AR15</family>
     <slot>magnifier</slot>
     <massKg>0.34</massKg>
+    <internalStats><aimSpeed>-1.3</aimSpeed></internalStats>
+    <sight><kind>Magnifier</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_EotechG33G33</texPath>
@@ -732,6 +761,8 @@
     <family>AR15</family>
     <slot>optic</slot>
     <massKg>0.82</massKg>
+    <internalStats><aimSpeed>-2.6</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
+    <sight><kind>LowPowerVariableOptic</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Vudu</texPath>
@@ -771,6 +802,7 @@
     <family>AR15</family>
     <slot>optic_mount</slot>
     <massKg>0.09</massKg>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Ta51</texPath>
@@ -801,6 +833,8 @@
     <family>AR15</family>
     <slot>optic</slot>
     <massKg>0.4</massKg>
+    <internalStats><aimSpeed>-1.95</aimSpeed></internalStats>
+    <sight><kind>Scope</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Ta11</texPath>
@@ -1102,6 +1136,7 @@
     <barrelLengthInches>14.5</barrelLengthInches>
     <required>true</required>
     <muzzle>2028,205</muzzle>
+    <internalStats><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.008</momentOfInertia><massPositionMeters>0.18415</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Ar15M414_5Barrel</texPath>
@@ -1144,6 +1179,7 @@
     <barrelLengthInches>10.3</barrelLengthInches>
     <required>true</required>
     <muzzle>1785,205</muzzle>
+    <internalStats><mechanicalPrecision>-2</mechanicalPrecision><momentOfInertia>0.004</momentOfInertia><rangeAdjustmentPercent>-12</rangeAdjustmentPercent><massPositionMeters>0.13081</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_Ar15M410_5Barrel</texPath>
@@ -1180,6 +1216,7 @@
     <barrelLengthInches>20</barrelLengthInches>
     <required>true</required>
     <muzzle>2377,205</muzzle>
+    <internalStats><muzzleRise>-0.15</muzzleRise><mechanicalPrecision>4</mechanicalPrecision><momentOfInertia>0.012</momentOfInertia><rangeAdjustmentPercent>8</rangeAdjustmentPercent><massPositionMeters>0.254</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_Ar15M16a220Barrel</texPath>
@@ -1224,6 +1261,7 @@
     <barrelLengthInches>20</barrelLengthInches>
     <required>true</required>
     <muzzle>2377,205</muzzle>
+    <internalStats><mechanicalPrecision>2</mechanicalPrecision><momentOfInertia>0.009</momentOfInertia><rangeAdjustmentPercent>5</rangeAdjustmentPercent><massPositionMeters>0.254</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Ar15M16a120PencilBarrel</texPath>
@@ -1264,6 +1302,8 @@
     <family>AR15</family>
     <slot>gas_block</slot>
     <massKg>0.15</massKg>
+    <internalStats><aimSpeed>-0.065</aimSpeed><massPositionMeters>0.35</massPositionMeters></internalStats>
+    <sight><kind>IronFront</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1FSB</texPath>
@@ -1315,6 +1355,8 @@
     <family>AR15</family>
     <slot>gas_block</slot>
     <massKg>0.07</massKg>
+    <internalStats><aimSpeed>-0.065</aimSpeed><massPositionMeters>0.45</massPositionMeters></internalStats>
+    <sight><kind>IronFront</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_SLRSentry</texPath>
@@ -1400,6 +1442,7 @@
     <family>AR15</family>
     <slot>handguard</slot>
     <massKg>0.13</massKg>
+    <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtM4HandguardUpper</texPath>
@@ -1437,6 +1480,7 @@
     <family>AR15</family>
     <slot>handguard_lower</slot>
     <massKg>0.12</massKg>
+    <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtM4HandguardUnder</texPath>
@@ -1464,6 +1508,7 @@
     <family>AR15</family>
     <slot>handguard</slot>
     <massKg>0.3</massKg>
+    <internalStats><aimSpeed>1.3</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_ColtM16a1Handguard</texPath>
@@ -1497,6 +1542,7 @@
     <family>AR15</family>
     <slot>handguard</slot>
     <massKg>0.17</massKg>
+    <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_ColtM16a2HandguardUpper</texPath>
@@ -1534,6 +1580,7 @@
     <family>AR15</family>
     <slot>handguard_lower</slot>
     <massKg>0.16</massKg>
+    <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_ColtM16a2HandguardUnder</texPath>
@@ -1561,6 +1608,7 @@
     <family>AR15</family>
     <slot>handguard</slot>
     <massKg>0.18</massKg>
+    <internalStats><aimSpeed>0.25</aimSpeed><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_CBRISIIUpper</texPath>
@@ -1592,6 +1640,7 @@
     <family>AR15</family>
     <slot>handguard_lower</slot>
     <massKg>0.18</massKg>
+    <internalStats><aimSpeed>0.225</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_CBRISIIUnder</texPath>
@@ -1622,6 +1671,7 @@
     <family>AR15</family>
     <slot>handguard</slot>
     <massKg>0.23</massKg>
+    <internalStats><aimSpeed>0.2</aimSpeed><momentOfInertia>0.004</momentOfInertia><massPositionMeters>0.18</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M5RasUpper</texPath>
@@ -1659,6 +1709,7 @@
     <family>AR15</family>
     <slot>handguard_lower</slot>
     <massKg>0.22</massKg>
+    <internalStats><aimSpeed>0.2</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.18</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M5RasUnder</texPath>
@@ -1702,6 +1753,7 @@
       <li><ammo>HD_40mmM651CS_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M651CS</texPath><size>274,103</size></li>
       <li><ammo>HD_40mmSponge_Round</ammo><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_Sponge</texPath><size>231,103</size></li>
     </launcherRounds>
+    <internalStats><massPositionMeters>0.12</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_M203Back</texPath>
@@ -1749,6 +1801,7 @@
     <family>AR15</family>
     <slot>foregrip</slot>
     <massKg>0.08</massKg>
+    <internalStats><muzzleRise>-0.3</muzzleRise><aimSpeed>1.65</aimSpeed><aimStability>3</aimStability><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_TDVG</texPath>
@@ -1783,6 +1836,7 @@
         <li><angle>60</angle><strength>0.3</strength></li>
       </jets>
     </muzzleDevice>
+    <internalStats><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-1.2</muzzleRise><aimSpeed>-0.325</aimSpeed><lengthExtensionMeters>0.035</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_USGIA2FlashHider</texPath>
@@ -1817,6 +1871,7 @@
         <li><angle>-72</angle><strength>0.4</strength></li>
       </jets>
     </muzzleDevice>
+    <internalStats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.8</muzzleRise><aimSpeed>-0.65</aimSpeed><lengthExtensionMeters>0.05</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_SF4F</texPath>
@@ -1851,6 +1906,7 @@
       <baffled>true</baffled>
       <blastGainDb>-26</blastGainDb>
     </muzzleDevice>
+    <internalStats><recoilImpulse>-2</recoilImpulse><muzzleRise>-2.1</muzzleRise><aimSpeed>-4.3</aimSpeed><momentOfInertia>0.008</momentOfInertia><lengthExtensionMeters>0.16</lengthExtensionMeters><massPositionMeters>0.55</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_RC2Suppresor</texPath>
@@ -1885,6 +1941,7 @@
         <li><angle>-72</angle><strength>0.45</strength></li>
       </jets>
     </muzzleDevice>
+    <internalStats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimSpeed>-0.325</aimSpeed><lengthExtensionMeters>0.04</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_USGIA1FlashHider</texPath>
@@ -1911,6 +1968,7 @@
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <magazineRound>961,214</magazineRound>
+    <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Stanag30</texPath>
@@ -1937,6 +1995,7 @@
     <massKg>0.09</massKg>
     <capacity>20</capacity>
     <magazineRound>961,214</magazineRound>
+    <internalStats><aimSpeed>-0.325</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_Stanag20</texPath>
@@ -1963,6 +2022,7 @@
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <magazineRound>961,214</magazineRound>
+    <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Stanag30EPM</texPath>
@@ -2024,6 +2084,7 @@
         <li>1060.3,565.9,-16.4</li>
       </rounds>
     </magazineStack>
+    <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Pmag30</texPath>

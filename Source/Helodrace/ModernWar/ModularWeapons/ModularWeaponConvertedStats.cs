@@ -97,6 +97,28 @@ namespace Helodrace.ModernWar
         public float CESightsEfficiency { get; internal set; } = 1f;
     }
 
+    /// <summary>One part of a weapon as the stat converter sees it.</summary>
+    public sealed class ModularStatPart
+    {
+        public ModularWeaponInternalStats stats;
+        public float massKg;
+        /// <summary>Share of the part's benefits that applies (a blocked sight, a second foregrip).</summary>
+        public float weight = 1f;
+        /// <summary>Part of a secondary weapon (an underbarrel launcher): adds weight only.</summary>
+        public bool secondary;
+        public bool ammunition;
+        /// <summary>A separate optic: its benefits come through the sight line, only its costs count here.</summary>
+        public bool optic;
+        public bool assemblyRoot;
+        /// <summary>A foregrip mounted on a top rail.</summary>
+        public bool topForegrip;
+        public ModularWeaponStockProperties stock;
+        public float stockOffset;
+        /// <summary>The part replaces the projectile; the highest priority decides the cartridge.</summary>
+        public bool projectile;
+        public int projectilePriority;
+    }
+
     internal static class ModularWeaponStatConverter
     {
         private sealed class Aggregate
@@ -127,11 +149,10 @@ namespace Helodrace.ModernWar
             ? node.Props.internalStats.massKg
             : Mathf.Max(0f, node.thing.def.GetStatValueAbstract(StatDefOf.Mass));
 
-        private static float PhysicalPosition(ModularRenderNode node)
+        private static float PhysicalPosition(ModularStatPart part)
         {
-            float position = node.Props.internalStats?.massPositionMeters ?? 0f;
-            if (node.Props.stock != null)
-                position -= node.Props.stock.Length(node.railOffset) * 0.5f;
+            float position = part.stats?.massPositionMeters ?? 0f;
+            if (part.stock != null) position -= part.stock.Length(part.stockOffset) * 0.5f;
             return position;
         }
 
@@ -140,36 +161,68 @@ namespace Helodrace.ModernWar
             Dictionary<int, float> performanceWeights, float gasTubeFlowSetting,
             ModularSightResolution sights = null)
         {
-            Aggregate a = new Aggregate();
             if (nodes == null || nodes.Count == 0) return new ModularWeaponConvertedStats();
-            ModularWeaponInternalStats rootStats = root?.Props.internalStats ?? new ModularWeaponInternalStats();
+            var parts = new List<ModularStatPart>(nodes.Count);
             foreach (ModularRenderNode node in nodes)
             {
                 var props = node?.Props;
                 if (props == null || node.thing?.def == null) continue;
-                var raw = props.internalStats;
-                float mass = Mass(node);
+                parts.Add(new ModularStatPart
+                {
+                    stats = props.internalStats,
+                    massKg = Mass(node),
+                    weight = performanceWeights != null
+                        && performanceWeights.TryGetValue(node.thing.thingIDNumber, out float resolved) ? resolved : 1f,
+                    secondary = IsSecondary(node, nodes),
+                    ammunition = !props.ammunitionType.NullOrEmpty(),
+                    optic = props.sight != null && !props.sight.integrated,
+                    assemblyRoot = props.isAssemblyRoot,
+                    topForegrip = ModularWeaponPartPerformance.IsForegrip(node)
+                        && ModularWeaponPartPerformance.MountSurface(node, nodes) == ModularRailSurface.Top,
+                    stock = props.stock,
+                    stockOffset = node.railOffset,
+                    projectile = props.projectileOverride != null,
+                    projectilePriority = props.overridePriority,
+                });
+            }
+            return Resolve(root?.Props.internalStats, root?.parent?.def, parts, gasTubeFlowSetting,
+                (sights ?? ModularWeaponSightResolver.Resolve(root, nodes)).performance);
+        }
+
+        /// <summary>
+        /// Converts the authoring points of the parts of one weapon into its stats. Tree-modded
+        /// weapons and graph-modded rifles both describe their parts as <see cref="ModularStatPart"/>.
+        /// </summary>
+        public static ModularWeaponConvertedStats Resolve(
+            ModularWeaponInternalStats rootStats, ThingDef rootDef, List<ModularStatPart> parts,
+            float gasTubeFlowSetting, ModularWeaponSightPerformance sight)
+        {
+            Aggregate a = new Aggregate();
+            if (parts == null || parts.Count == 0) return new ModularWeaponConvertedStats();
+            rootStats ??= new ModularWeaponInternalStats();
+            sight ??= new ModularWeaponSightPerformance();
+            foreach (ModularStatPart part in parts)
+            {
+                var raw = part.stats;
+                float mass = part.massKg;
                 a.mass += mass;
-                a.weightedPosition += mass * PhysicalPosition(node);
+                a.weightedPosition += mass * PhysicalPosition(part);
                 a.localInertia += Mathf.Max(0f, raw?.momentOfInertia ?? 0f);
-                bool secondary = IsSecondary(node, nodes);
-                bool ammunition = !props.ammunitionType.NullOrEmpty();
+                bool secondary = part.secondary;
+                bool ammunition = part.ammunition;
                 // Match the projectile resolver's priority/tie order, including a
                 // non-ammo override winning and therefore providing no cartridge bonus.
-                if (!secondary && props.projectileOverride != null && props.overridePriority >= a.projectilePriority)
+                if (!secondary && part.projectile && part.projectilePriority >= a.projectilePriority)
                 {
-                    a.projectilePriority = props.overridePriority;
+                    a.projectilePriority = part.projectilePriority;
                     a.ammunitionPrecision = ammunition && raw?.ammunitionPrecisionFactor > 0f
                         ? Mathf.Clamp(raw.ammunitionPrecisionFactor, 0.5f, 1.35f) : 1f;
                 }
                 if (raw == null || secondary) continue;
 
-                float weight = performanceWeights != null
-                    && performanceWeights.TryGetValue(node.thing.thingIDNumber, out float resolved)
-                    ? resolved : 1f;
-                bool optic = props.sight != null && !props.sight.integrated;
-                if (ModularWeaponPartPerformance.IsForegrip(node)
-                    && ModularWeaponPartPerformance.MountSurface(node, nodes) == ModularRailSurface.Top)
+                float weight = part.weight;
+                bool optic = part.optic;
+                if (part.topForegrip)
                 {
                     a.aimSpeed -= 10f;
                     a.aimStability -= 8f;
@@ -191,37 +244,36 @@ namespace Helodrace.ModernWar
                 a.barrelLength = Mathf.Max(a.barrelLength, raw.barrelLengthInches);
                 a.velocityOffset += raw.muzzleVelocityOffsetMetersPerSecond;
                 a.lengthExtension += Mathf.Max(0f, raw.lengthExtensionMeters);
-                if (props.isAssemblyRoot || raw.barrelLengthInches <= 0f)
+                if (part.assemblyRoot || raw.barrelLengthInches <= 0f)
                 {
                     a.damageTransfer += raw.damageTransfer;
                     a.penetrationEfficiency += raw.penetrationEfficiency;
                 }
-                if (props.stock == null)
+                if (part.stock == null)
                 {
                     a.recoil += raw.recoilImpulse * weight;
                     a.muzzleRise += raw.muzzleRise * weight;
                 }
                 else
                 {
-                    float support = props.stock.Support(node.railOffset);
+                    float support = part.stock.Support(part.stockOffset);
                     if (!a.hasStock || support > a.stockSupport)
                     {
                         a.stockSupport = support;
-                        a.stockExtension = props.stock.Extension(node.railOffset);
+                        a.stockExtension = part.stock.Extension(part.stockOffset);
                     }
                     a.hasStock = true;
-                    a.stockLength = Mathf.Max(a.stockLength, props.stock.Length(node.railOffset));
+                    a.stockLength = Mathf.Max(a.stockLength, part.stock.Length(part.stockOffset));
                 }
             }
 
             float center = a.mass > 0.0001f ? a.weightedPosition / a.mass : 0f;
             float inertia = a.localInertia;
-            foreach (ModularRenderNode node in nodes)
-                if (node?.Props != null && node.thing?.def != null)
-                {
-                    float arm = PhysicalPosition(node) - center;
-                    inertia += Mass(node) * arm * arm;
-                }
+            foreach (ModularStatPart part in parts)
+            {
+                float arm = PhysicalPosition(part) - center;
+                inertia += part.massKg * arm * arm;
+            }
             float balance = Mathf.Clamp01(Mathf.Abs(center + 0.03f) / 0.32f);
             float length = Mathf.Max(0.1f, rootStats.receiverLengthMeters + a.barrelLength * 0.0254f
                 + a.stockLength + a.lengthExtension);
@@ -244,7 +296,6 @@ namespace Helodrace.ModernWar
             float physicalCost = Mathf.Max(0f, a.mass - 0.5f) * 0.045f
                 + inertia / 0.35f + balance * 0.10f + length * 1.40f;
             float handling = 1f / (1f + physicalCost);
-            var sight = (sights ?? ModularWeaponSightResolver.Resolve(root, nodes)).performance;
             var result = new ModularWeaponConvertedStats
             {
                 MassKg = a.mass, AimSpeed = speed01, AimStability = stability01,
@@ -276,10 +327,10 @@ namespace Helodrace.ModernWar
             result.Short = Band(rootStats.precisionShortCeiling, 0.78f, a.mechanicalPrecision, 0.0009f, sight.Short, stability01, 0.12f, a.ammunitionPrecision, 0.40f);
             result.Medium = Band(rootStats.precisionMediumCeiling, 0.80f, a.mechanicalPrecision, 0.0018f, sight.Medium, stability01, 0.22f, a.ammunitionPrecision, 0.75f);
             result.Long = Band(rootStats.precisionLongCeiling, 0.76f, a.mechanicalPrecision, 0.0030f, sight.Long, stability01, 0.38f, a.ammunitionPrecision, 1f);
-            result.VanillaAccuracyTouchFactor = result.Touch.Accuracy / BaseAccuracy(root, "AccuracyTouch", 0.6f);
-            result.VanillaAccuracyShortFactor = result.Short.Accuracy / BaseAccuracy(root, "AccuracyShort", 0.7f);
-            result.VanillaAccuracyMediumFactor = result.Medium.Accuracy / BaseAccuracy(root, "AccuracyMedium", 0.65f);
-            result.VanillaAccuracyLongFactor = result.Long.Accuracy / BaseAccuracy(root, "AccuracyLong", 0.55f);
+            result.VanillaAccuracyTouchFactor = result.Touch.Accuracy / BaseAccuracy(rootDef, "AccuracyTouch", 0.6f);
+            result.VanillaAccuracyShortFactor = result.Short.Accuracy / BaseAccuracy(rootDef, "AccuracyShort", 0.7f);
+            result.VanillaAccuracyMediumFactor = result.Medium.Accuracy / BaseAccuracy(rootDef, "AccuracyMedium", 0.65f);
+            result.VanillaAccuracyLongFactor = result.Long.Accuracy / BaseAccuracy(rootDef, "AccuracyLong", 0.55f);
             result.CERecoil = Mathf.Clamp(recoil * (1f + balance * 0.35f) / massDamping, 0.15f, 8f);
             result.CEBulk = Mathf.Clamp(a.mass * 1.75f + inertia * 7.5f + length * 2f, 1f, 30f);
             result.CESwayFactor = Mathf.Clamp(0.45f + (1f - stability01) * 1.35f, 0.45f, 1.8f);
@@ -299,9 +350,9 @@ namespace Helodrace.ModernWar
                 HoldEfficiency = Mathf.Clamp01(1f - (1f - stability) * holdSensitivity)
             };
 
-        private static float BaseAccuracy(CompModularWeaponNode root, string name, float fallback)
+        private static float BaseAccuracy(ThingDef rootDef, string name, float fallback)
         {
-            var bases = root?.parent?.def?.statBases;
+            var bases = rootDef?.statBases;
             if (bases != null)
                 foreach (var value in bases)
                     if (value.stat?.defName == name) return Mathf.Max(0.01f, value.value);

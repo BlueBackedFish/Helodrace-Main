@@ -39,8 +39,10 @@ internal static partial class Program
             if (args.Contains("--snapshot")) { Snapshot(); return 0; }
             if (args.Contains("--stock-snapshot")) { StockSnapshot(); return 0; }
             if (args.Contains("--migration-snapshot")) { MigrationSnapshot(); return 0; }
+            if (args.Contains("--graph-snapshot")) { GraphPartStatTests(true); return 0; }
             PlacementDefinitionTests();
             StatDirectionTests();
+            GraphPartStatTests(false);
             SightTests();
             PresetTests();
             VariantTests();
@@ -408,7 +410,8 @@ internal static partial class Program
         object weights=type.GetMethod("ResolveWeights",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,
             new object[]{nodes,sights.GetType().GetField("performanceWeights").GetValue(sights)});
         return (ModularWeaponConvertedStats)typeof(CompModularWeaponNode).Assembly.GetType("Helodrace.ModernWar.ModularWeaponStatConverter")
-            .GetMethod("Resolve",BindingFlags.Public|BindingFlags.Static).Invoke(null,new[]{nodes[0].comp,(object)nodes,weights,1f,sights});
+            .GetMethods(BindingFlags.Public|BindingFlags.Static).Single(m=>m.Name=="Resolve"&&m.GetParameters()[0].ParameterType==typeof(CompModularWeaponNode))
+            .Invoke(null,new[]{nodes[0].comp,(object)nodes,weights,1f,sights});
     }
     private static ModularRenderNode TestSight(ModularSightKind kind,float x,float z)
     {

@@ -590,6 +590,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private object previewKey;
         private GraphWeaponPerformance previewStats;
+        private GraphWeaponStats previewWeaponStats;
         private GraphMuzzleSettings previewMuzzle;
         private List<GraphWeaponPartDef> removalDropped;
         private string previewLabel;
@@ -619,6 +620,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Equals(previewKey, key)) return;
             previewKey = key;
             previewStats = null;
+            previewWeaponStats = null;
             previewMuzzle = null;
             removalDropped = null;
             previewLabel = null;
@@ -643,6 +645,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (next == null) return;
             GraphWeaponAssembly assembly = GraphWeaponAssembly.Solve(next);
             previewStats = GraphWeaponPerformance.Evaluate(comp.Frame, assembly, comp.GasSetting);
+            previewWeaponStats = GraphWeaponStats.Evaluate(comp.Frame, assembly, loaded, previewStats);
             previewMuzzle = GraphMuzzleSettings.From(comp.Frame, assembly, comp.GasSetting, loaded);
         }
 
@@ -672,8 +675,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 y += 20f;
             }
 
-            StatRow(ref y, w, "HDG_Stats_Mass".Translate(stats.MassKg.ToString("0.00")),
-                "mass", preview == null ? (float?)null : preview.MassKg - stats.MassKg, "0.00", true);
+            Heading(ref y, w, "HDG_Stats_Weapon".Translate());
+            List<ModularWeaponStatBar> bars = WeaponStatBars(comp.Stats, previewWeaponStats);
+            if (Event.current.type == EventType.Repaint)
+                foreach (ModularWeaponStatBar bar in bars)
+                    if (bar.Preview != null) shownDeltas[bar.Key] = bar.Preview.Value - bar.Value;
+            ModularWeaponStatBarDrawer.Draw(y, w, bars, statMotions, Waylith.Time.RealtimeSinceStartupAsDouble);
+            y += bars.Count * ModularWeaponStatBarDrawer.RowHeight + 4f;
             Line(ref y, w, stats.Capacity > 0 ? "HDG_Stats_Capacity".Translate(stats.Capacity).ToString() : "HDG_Stats_NoMagazine".Translate().ToString());
             Line(ref y, w, stats.Burst <= 0 ? "HDG_Stats_FireModeAuto".Translate().ToString() : stats.Burst > 1
                 ? "HDG_Stats_FireModeBurst".Translate(stats.Burst).ToString() : "HDG_Stats_FireModeSemi".Translate().ToString());
@@ -750,6 +758,63 @@ namespace Helodrace.ModernWar.ModularGraph
             statsHeight = y;
             Widgets.EndScrollView();
             statsScroll = scroll.ToNative();
+        }
+
+        private readonly Dictionary<string, ModularWeaponStatMotion> statMotions = new Dictionary<string, ModularWeaponStatMotion>();
+
+        /// <summary>
+        /// The rifle's combat stats as the weapon's stat sheet gives them, and as the hovered tile
+        /// would change them (scaled by the change of the part factors).
+        /// </summary>
+        private List<ModularWeaponStatBar> WeaponStatBars(GraphWeaponStats current, GraphWeaponStats next)
+        {
+            Thing weapon = comp.parent;
+            VerbProperties verb = weapon.def.Verbs?.FirstOrDefault(v => v.isPrimary) ?? weapon.def.Verbs?.FirstOrDefault();
+            var bars = new List<ModularWeaponStatBar>();
+            ModularWeaponStatBar Add(string key, StatDef stat, string labelKey, float value, float? preview, float maximum,
+                string format, bool lowerIsBetter)
+            {
+                var bar = new ModularWeaponStatBar
+                {
+                    Key = key, Stat = stat, Label = stat != null ? stat.LabelCap.ToString() : labelKey.Translate().ToString(),
+                    Value = value, Preview = preview, Maximum = maximum, Format = format, LowerIsBetter = lowerIsBetter,
+                };
+                bars.Add(bar);
+                return bar;
+            }
+            float? Scaled(float value, Func<GraphWeaponStats, float> factor)
+                => next == null ? (float?)null : value * factor(next) / Mathf.Max(0.0001f, factor(current));
+            float mass = weapon.GetStatValue(StatDefOf.Mass);
+            Add("mass", StatDefOf.Mass, null, mass, next == null ? (float?)null : mass + next.MassKg - current.MassKg, 6f, null, true);
+            if (verb != null)
+            {
+                float warmup = verb.warmupTime * weapon.GetStatValue(StatDefOf.RangedWeapon_WarmupMultiplier);
+                Add("warmup", null, "HD_ModularWeapon_WarmupSeconds", warmup, Scaled(warmup, s => s.WarmupFactor), 3f, "0.###' s'", true);
+            }
+            float cooldown = weapon.GetStatValue(StatDefOf.RangedWeapon_Cooldown);
+            Add("cooldown", StatDefOf.RangedWeapon_Cooldown, null, cooldown, Scaled(cooldown, s => s.CooldownFactor), 3f, null, true);
+            if (verb != null)
+            {
+                float range = verb.range * weapon.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier);
+                Add("range", null, "HD_ModularWeapon_EffectiveRange", range, Scaled(range, s => s.RangeFactor), 45f,
+                    "0.#' " + "HD_ModularWeapon_Cells".Translate().ToString() + "'", false);
+            }
+            if (current.RoundsPerMinute > 0f || next?.RoundsPerMinute > 0f)
+                Add("cyclic", null, "HD_ModularWeapon_RoundsPerMinute", current.RoundsPerMinute, next?.RoundsPerMinute, 1200f, "0' rpm'", false);
+            float touch = weapon.GetStatValue(StatDefOf.AccuracyTouch), near = weapon.GetStatValue(StatDefOf.AccuracyShort);
+            float medium = weapon.GetStatValue(StatDefOf.AccuracyMedium), far = weapon.GetStatValue(StatDefOf.AccuracyLong);
+            Add("touch", StatDefOf.AccuracyTouch, null, touch, Scaled(touch, s => s.AccuracyTouchFactor), 1f, null, false).Explanation
+                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Touch);
+            Add("short", StatDefOf.AccuracyShort, null, near, Scaled(near, s => s.AccuracyShortFactor), 1f, null, false).Explanation
+                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Short);
+            Add("medium", StatDefOf.AccuracyMedium, null, medium, Scaled(medium, s => s.AccuracyMediumFactor), 1f, null, false).Explanation
+                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Medium);
+            Add("long", StatDefOf.AccuracyLong, null, far, Scaled(far, s => s.AccuracyLongFactor), 1f, null, false).Explanation
+                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Long);
+            Add("recoilControl", null, "HD_ModularWeapon_RecoilControl", current.Converted.RecoilControl,
+                next?.Converted.RecoilControl, 1f, "P0", false);
+            Add("handling", null, "HD_ModularWeapon_Handling", current.Converted.Handling, next?.Converted.Handling, 1f, "P0", false);
+            return bars;
         }
 
         private static void Heading(ref float y, float width, string text)

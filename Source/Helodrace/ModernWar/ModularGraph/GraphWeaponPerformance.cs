@@ -108,7 +108,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private void Add(string label, float multiplier)
             => factors.Add(new GraphReliabilityFactor { label = label, multiplier = multiplier });
 
-        private static float FactoryBalance(GraphWeaponFrameDef frame)
+        internal static float FactoryBalance(GraphWeaponFrameDef frame)
         {
             float drive = 0f, buffer = 0f;
             foreach (GraphWeaponPartDef part in frame.defaultParts)

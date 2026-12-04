@@ -121,7 +121,7 @@
   <HDG_Status_BoltHeldOpen>Empty. The bolt is locked back; reload to release it.</HDG_Status_BoltHeldOpen>
   <HDG_Status_Rounds>{0} / {1} rounds</HDG_Status_Rounds>
 
-  <HDG_Stats_Mass>Parts mass: {0} kg</HDG_Stats_Mass>
+  <HDG_Stats_Weapon>Weapon</HDG_Stats_Weapon>
   <HDG_Stats_Capacity>Magazine: {0} rounds</HDG_Stats_Capacity>
   <HDG_Stats_NoMagazine>No magazine</HDG_Stats_NoMagazine>
   <HDG_Stats_FireModeAuto>Fire mode: automatic</HDG_Stats_FireModeAuto>

@@ -68,6 +68,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 gasSetting = Mathf.Clamp(value, GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting);
                 performance = null;
+                InvalidateStats();
                 gunshot = null;
                 NotifyChanged();
             }
@@ -102,6 +103,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Frame?.AmmoOption(next) == null) return;
             ammo = next;
             gunshot = null;
+            InvalidateStats();
             NotifyChanged();
         }
 
@@ -110,6 +112,39 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public GraphWeaponPerformance Performance
             => performance ??= Frame == null ? null : GraphWeaponPerformance.Evaluate(Frame, Assembly, gasSetting);
+
+        private GraphWeaponStats stats;
+        private readonly Dictionary<StatDef, float> statOffsets = new Dictionary<StatDef, float>();
+        private readonly Dictionary<StatDef, float> statFactors = new Dictionary<StatDef, float>();
+
+        /// <summary>Combat stats the installed parts, gas setting and cartridge give the rifle.</summary>
+        public GraphWeaponStats Stats
+        {
+            get
+            {
+                if (stats == null && Frame != null)
+                {
+                    stats = GraphWeaponStats.Evaluate(Frame, Assembly, Ammo, Performance);
+                    statOffsets.Clear();
+                    statFactors.Clear();
+                    stats.Apply(statOffsets, statFactors, parent.def);
+                }
+                return stats;
+            }
+        }
+
+        private void InvalidateStats()
+        {
+            stats = null;
+            foreach (StatDef stat in statOffsets.Keys) stat.Worker?.ClearCacheForThing(parent);
+            foreach (StatDef stat in statFactors.Keys) stat.Worker?.ClearCacheForThing(parent);
+        }
+
+        public override float GetStatOffset(StatDef stat)
+            => Stats != null && statOffsets.TryGetValue(stat, out float value) ? value : 0f;
+
+        public override float GetStatFactor(StatDef stat)
+            => Stats != null && statFactors.TryGetValue(stat, out float value) ? value : 1f;
 
         /// <summary>
         /// Rounds left in the magazine, drawn in its stack (and seen through a magazine window) when the rifle is drawn. The base game
@@ -166,6 +201,7 @@ namespace Helodrace.ModernWar.ModularGraph
             performance = null;
             gunshot = null;
             launcherResolved = false;
+            InvalidateStats();
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
             NotifyChanged();
@@ -321,6 +357,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 assembly = null;
                 performance = null;
                 gunshot = null;
+                InvalidateStats();
             }
         }
 

@@ -303,6 +303,9 @@
   <!-- Shared by every AR-15 frame: how the modding window shows a selected part.
        Parts slide along the rifle's axis the way they come off in a real takedown. -->
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef Name="HDG_AR15FrameBase" Abstract="True">
+    <!-- Recoil, handling and precision points of the rifle itself, in the units of the tree-modded parts. The parts add
+         theirs; the weapon def's stats belong to each frame's factory parts and other parts change them by the difference. -->
+    <internalStats><recoilImpulse>4.3</recoilImpulse><muzzleRise>3.2</muzzleRise><aimSpeed>52</aimSpeed><aimStability>65</aimStability><mechanicalPrecision>56</mechanicalPrecision><momentOfInertia>0.03</momentOfInertia><identificationDistanceMeters>250</identificationDistanceMeters><massPositionMeters>-0.03</massPositionMeters><receiverLengthMeters>0.18</receiverLengthMeters><naturalSupport>0.15</naturalSupport></internalStats>
     <!-- The tree-modding 5.56 ammunition: projectile, label and research come from those defs. -->
     <defaultAmmo>HD_Ammunition_556M855_Ammo</defaultAmmo>
     <ammoCutaway><li>upper_receiver</li><li>lower_receiver</li><li>magazine</li></ammoCutaway>
