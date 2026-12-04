@@ -89,7 +89,7 @@
   <HDG_AR15_Optic_TA11.label>루미콘 TA11 3.5배 조준경</HDG_AR15_Optic_TA11.label>
   <HDG_AR15_Optic_TA11.description>고정 3.5배율에 35mm 대물렌즈를 갖춘 소형 프리즘 조준경. 단조 알루미늄 하우징에 들어 있다. 낮에는 빛을 모으는 광섬유 띠가, 밤에는 트리튬 광원이 조준선을 밝히며, 중앙 아래 눈금으로 먼 거리의 탄 낙차를 보정한다. 장착 돌기는 레일 마운트에도, 운반 손잡이 위 홈에도 볼트로 고정된다.</HDG_AR15_Optic_TA11.description>
   <HDG_AR15_GasBlock_SLRSentry.label>센트리 가스 블록</HDG_AR15_GasBlock_SLRSentry.label>
-  <HDG_AR15_GasBlock_SLRSentry.description>낮은 가늠쇠 기둥이 달린 작은 가스 블록. 소총 길이 가스 구멍 위에 조여 고정하며, 그 둘레로 레일 체계가 닫힐 수 있다.</HDG_AR15_GasBlock_SLRSentry.description>
+  <HDG_AR15_GasBlock_SLRSentry.description>낮은 가늠쇠 기둥이 달린 작은 가스 블록. 소총 길이 가스 구멍 위에 조여 고정하며, 그 둘레로 레일 체계가 닫힐 수 있다. 옆면의 나사로 가스관에 보내는 가스의 양을 조절한다.</HDG_AR15_GasBlock_SLRSentry.description>
   <HDG_AR15_Handguard_M5RAS.label>소총용 레일 체계 총열덮개</HDG_AR15_Handguard_M5RAS.label>
   <HDG_AR15_Handguard_M5RAS.description>소총 길이 총열의 델타 링 앞을 감싸 조이는 두 조각짜리 알루미늄 레일 체계의 위쪽 조각. 윗면과 옆면에 레일이 달린다.</HDG_AR15_Handguard_M5RAS.description>
   <HDG_AR15_Underbarrel_M203.label>40mm 유탄 발사기</HDG_AR15_Underbarrel_M203.label>

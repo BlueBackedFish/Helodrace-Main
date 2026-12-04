@@ -233,7 +233,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Changes the gas setting as the slider does; one undo step per drag.</summary>
         public void SetGasSetting(float value)
         {
-            if (Mathf.Abs(value - comp.GasSetting) < 0.0001f) return;
+            if (!comp.GasAdjustable || Mathf.Abs(value - comp.GasSetting) < 0.0001f) return;
             if (!gasEditing) PushUndo();
             comp.GasSetting = value;
         }

@@ -126,6 +126,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool required;
         /// <summary>Gas parts: without one the rifle only works as a manual repeater.</summary>
         public bool gasSystem;
+        /// <summary>Gas blocks: the gas passed to the tube can be set; without one the rifle runs at the factory setting.</summary>
+        public bool adjustableGas;
         /// <summary>Trigger groups: rounds per trigger pull (0 = automatic).</summary>
         public int burst = 1;
         /// <summary>Magazines: rounds held.</summary>

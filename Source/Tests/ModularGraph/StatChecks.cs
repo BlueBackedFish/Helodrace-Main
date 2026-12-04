@@ -62,5 +62,37 @@ public sealed partial class Checks
         Check(VerbValue(m4, "BurstShotCount") == 1, "Without a gas tube the rifle fires single shots");
         comp.ResetToFactory();
         Check(Math.Abs(Stat(StatDefOf.AccuracyLong) - far) < 0.0001f, "Resetting to factory parts restores the stats");
+        GasAdjustChecks();
     }
+
+    /// <summary>Swaps in the adjustable sentry gas block so the gas setting can be changed.</summary>
+    void FitAdjustableGasBlock(CompGraphModularWeapon comp)
+    {
+        List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(comp.Parts.ToList(), Part("HDG_AR15_GasBlock_SLRSentry"), out _, out _);
+        Check(next != null, comp.parent.def.defName + " takes the sentry gas block");
+        comp.SetParts(next);
+        Check(comp.GasAdjustable && comp.Assembly.nodes.All(n => n.supported), comp.parent.def.defName + " can set its gas with the sentry gas block");
+    }
+
+    // Only an adjustable gas block lets the gas setting leave the factory setting.
+    void GasAdjustChecks()
+    {
+        Thing m4 = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
+        var comp = m4.TryGetComp<CompGraphModularWeapon>();
+        Check(Part("HDG_AR15_GasBlock_SLRSentry").adjustableGas && !Part("HDG_AR15_FrontSightBlock").adjustableGas
+              && !Part("HDG_AR15_GasBlock_LowProfile").adjustableGas, "Only the sentry gas block is adjustable");
+        comp.GasSetting = 1.3f;
+        Check(!comp.GasAdjustable && comp.GasSetting == 1f, "The factory front sight block keeps the gas at the factory setting");
+        List<GraphWeaponPartDef> factory = comp.Parts.ToList();
+        FitAdjustableGasBlock(comp);
+        comp.GasSetting = 1.3f;
+        float rpm = comp.Performance.RoundsPerMinute;
+        Check(Math.Abs(comp.GasSetting - 1.3f) < 0.001f, "The sentry gas block takes a gas setting of 130%");
+        GraphWeaponPerformance fixedBlock = GraphWeaponPerformance.Evaluate(comp.Frame, GraphWeaponAssembly.Solve(factory), comp.GasSetting);
+        Check(fixedBlock.RoundsPerMinute < rpm, $"A fixed gas block evaluated with that setting runs at the factory rate ({fixedBlock.RoundsPerMinute:0} rpm, sentry {rpm:0})");
+        comp.SetParts(factory);
+        Check(comp.GasSetting == 1f && comp.Performance.RoundsPerMinute == fixedBlock.RoundsPerMinute,
+            "Going back to the fixed front sight block returns the gas to the factory setting");
+    }
+
 }

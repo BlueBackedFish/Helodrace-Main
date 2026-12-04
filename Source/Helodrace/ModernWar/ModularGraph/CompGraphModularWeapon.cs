@@ -66,7 +66,7 @@ namespace Helodrace.ModernWar.ModularGraph
             get => gasSetting;
             set
             {
-                gasSetting = Mathf.Clamp(value, GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting);
+                gasSetting = GasAdjustable ? Mathf.Clamp(value, GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting) : 1f;
                 performance = null;
                 InvalidateStats();
                 gunshot = null;
@@ -75,6 +75,9 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         public GraphWeaponAssembly Assembly => assembly ??= GraphWeaponAssembly.Solve(parts);
+
+        /// <summary>True when an adjustable gas block is fitted; only then can the gas setting leave the factory setting.</summary>
+        public bool GasAdjustable => GraphWeaponPerformance.GasAdjustable(Assembly);
 
         /// <summary>Chamber and ammunition of the installed underbarrel launcher, if there is one.</summary>
         public CompModularUnderbarrelLauncher Launcher
@@ -201,6 +204,8 @@ namespace Helodrace.ModernWar.ModularGraph
             performance = null;
             gunshot = null;
             launcherResolved = false;
+            // Without an adjustable gas block the port passes its fixed amount again.
+            if (!GasAdjustable) gasSetting = 1f;
             InvalidateStats();
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
@@ -357,6 +362,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 assembly = null;
                 performance = null;
                 gunshot = null;
+                if (!GasAdjustable) gasSetting = 1f;
                 InvalidateStats();
             }
         }

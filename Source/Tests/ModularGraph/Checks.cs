@@ -413,6 +413,7 @@ public sealed partial class Checks : GameComponent
         // Gas extremes.
         Thing m16 = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A2_Weapon"));
         var m16Comp = m16.TryGetComp<CompGraphModularWeapon>();
+        FitAdjustableGasBlock(m16Comp);
         m16Comp.GasSetting = 0.6f;
         Check(m16Comp.Performance.GasState == GraphGasState.ShortStroke && m16Comp.Performance.RoundsPerStoppage < 10f,
             $"Gas at 60% short-strokes: stoppage every {m16Comp.Performance.RoundsPerStoppage:0.0} rounds");
@@ -584,6 +585,7 @@ public sealed partial class Checks : GameComponent
         // Cache: the same setting reuses its clip; a changed setting gets a new one.
         Thing cached = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
         var cachedComp = cached.TryGetComp<CompGraphModularWeapon>();
+        FitAdjustableGasBlock(cachedComp);
         string key = cachedComp.GunshotKey;
         int before = GraphGunshotAudio.Generated;
         UnityEngine.AudioClip first = GraphGunshotAudio.Clip(cachedComp.GunshotSettings, cachedComp.GunshotKey, 0);
@@ -969,10 +971,12 @@ public sealed partial class Checks : GameComponent
         yield return 20;
         Check(dialog.Undo() && catalogComp.Parts.OrderBy(p => p.defName).SequenceEqual(factoryParts.OrderBy(p => p.defName)) && dialog.UndoCount == 0,
             "Undo puts the buffer tube and everything that came off with it back");
+        FitAdjustableGasBlock(catalogComp);
         dialog.SetGasSetting(1.3f);
         dialog.SetGasSetting(1.35f);
         Check(dialog.UndoCount == 2 && dialog.Undo() && Math.Abs(catalogComp.GasSetting - 1.3f) < 0.001f && dialog.Undo() && Math.Abs(catalogComp.GasSetting - 1f) < 0.001f,
             "Undo steps the gas setting back");
+        catalogComp.SetParts(factoryParts);
         for (int i = 0; i < 3000 && dialog.Working; i++) yield return 1;
         ThingDef factoryAmmo = catalogComp.Ammo;
         Check(dialog.ChangeAmmo(Def<ThingDef>("HD_Ammunition_556MK262_Ammo")), "Loading Mk262 for the undo check");
@@ -1300,6 +1304,7 @@ public sealed partial class Checks : GameComponent
         reloader.Destroy();
 
         // The swapped part list, gas setting and ammunition survive save/load.
+        FitAdjustableGasBlock(shownComp);
         shownComp.GasSetting = 1.2f;
         shownComp.SetAmmo(Def<ThingDef>("HD_Ammunition_556M995_Ammo"));
         saved = shown;

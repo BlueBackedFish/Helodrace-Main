@@ -97,7 +97,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Settings of any assembly, such as the one a catalog part would make.</summary>
         public static GraphMuzzleSettings From(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, float gasSetting, Verse.ThingDef ammo)
         {
-            var settings = new GraphMuzzleSettings { gasSetting = gasSetting };
+            var settings = new GraphMuzzleSettings { gasSetting = GraphWeaponPerformance.EffectiveGasSetting(assembly, gasSetting) };
             GraphCartridge cartridge = GraphAmmo.Adjust(frame?.cartridge, frame?.defaultAmmo, ammo);
             foreach (GraphPartNode node in assembly.Supported)
             {

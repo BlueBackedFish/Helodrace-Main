@@ -131,6 +131,7 @@
   <HDG_Stats_NoGas>No complete gas system. The rifle works only as a manual repeater.</HDG_Stats_NoGas>
   <HDG_Stats_GasSetting>Gas setting: {0}</HDG_Stats_GasSetting>
   <HDG_Stats_GasReset>Reset gas setting</HDG_Stats_GasReset>
+  <HDG_Stats_GasFixed>The gas block has no adjustment, so the port passes a fixed amount of gas. An adjustable gas block lets the gas be set.</HDG_Stats_GasFixed>
   <HDG_Stats_Rpm>Rate of fire: {0} rpm</HDG_Stats_Rpm>
   <HDG_Gas_Balance>Gas balance {0}: {1}</HDG_Gas_Balance>
   <HDG_Gas_Short>short-stroking</HDG_Gas_Short>

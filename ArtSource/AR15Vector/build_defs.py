@@ -379,9 +379,9 @@ PARTS = [
          layers=[L("HDG_AR15_MK18_M4a1LowProfile", "gas_block_low")],
          parents=[P("ar15_gas_journal", CARBINE_GAS, True)],
          sockets=[S("ar15_gas_block_low", CARBINE_GAS)]),
-    dict(defName="HDG_AR15_GasBlock_SLRSentry", slot="gas_block", massKg=0.07,
+    dict(defName="HDG_AR15_GasBlock_SLRSentry", slot="gas_block", massKg=0.07, adjustableGas=True,
          label="sentry gas block",
-         description="Compact gas block with a low front sight post, clamped over the rifle-length gas port so that a rail system can close around it.",
+         description="Compact gas block with a low front sight post, clamped over the rifle-length gas port so that a rail system can close around it. A screw in its side meters the gas passed back to the tube.",
          layers=[L("HDG_AR15_M16A4_SLRSentry", "gas_block_low")],
          parents=[P("ar15_gas_journal", RIFLE_GAS, True)],
          sockets=[S("ar15_gas_block_low", RIFLE_GAS)]),
@@ -651,7 +651,7 @@ def build():
                 out.append("    <%s>%g</%s>" % (key, part[key], key))
         if "burst" in part:
             out.append("    <burst>%d</burst>" % part["burst"])
-        for key in ("required", "gasSystem"):
+        for key in ("required", "gasSystem", "adjustableGas"):
             if part.get(key):
                 out.append("    <%s>true</%s>" % (key, key))
         if part.get("launcher"):

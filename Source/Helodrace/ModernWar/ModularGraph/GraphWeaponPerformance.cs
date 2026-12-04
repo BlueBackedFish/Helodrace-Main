@@ -47,8 +47,21 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Average rounds between stoppages.</summary>
         public float RoundsPerStoppage => CycleChance >= 1f ? float.PositiveInfinity : 1f / (1f - CycleChance);
 
+        /// <summary>True when an installed part (an adjustable gas block) lets the gas setting be changed.</summary>
+        public static bool GasAdjustable(GraphWeaponAssembly assembly)
+        {
+            foreach (GraphPartNode node in assembly.Supported)
+                if (node.def.adjustableGas) return true;
+            return false;
+        }
+
+        /// <summary>The gas setting the parts allow: the chosen one with an adjustable gas block, else the factory setting.</summary>
+        public static float EffectiveGasSetting(GraphWeaponAssembly assembly, float gasSetting)
+            => GasAdjustable(assembly) ? gasSetting : 1f;
+
         public static GraphWeaponPerformance Evaluate(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, float gasSetting)
         {
+            gasSetting = EffectiveGasSetting(assembly, gasSetting);
             var result = new GraphWeaponPerformance();
             foreach (GraphWeaponPartDef required in frame.defaultParts)
                 if (required.required && assembly.InSlot(required.slot) == null && !result.missingSlots.Contains(required.slot))

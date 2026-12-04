@@ -1351,10 +1351,11 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_GasBlock_SLRSentry</defName>
     <label>sentry gas block</label>
-    <description>Compact gas block with a low front sight post, clamped over the rifle-length gas port so that a rail system can close around it.</description>
+    <description>Compact gas block with a low front sight post, clamped over the rifle-length gas port so that a rail system can close around it. A screw in its side meters the gas passed back to the tube.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
     <massKg>0.07</massKg>
+    <adjustableGas>true</adjustableGas>
     <internalStats><aimSpeed>-0.065</aimSpeed><massPositionMeters>0.45</massPositionMeters></internalStats>
     <sight><kind>IronFront</kind></sight>
     <layers>

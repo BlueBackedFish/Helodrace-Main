@@ -131,6 +131,7 @@
   <HDG_Stats_NoGas>가스 계통이 완성되지 않았습니다. 수동 연발총으로만 작동합니다.</HDG_Stats_NoGas>
   <HDG_Stats_GasSetting>가스 조절: {0}</HDG_Stats_GasSetting>
   <HDG_Stats_GasReset>가스 조절 초기화</HDG_Stats_GasReset>
+  <HDG_Stats_GasFixed>가스 블록에 조절 장치가 없어 가스 구멍이 정해진 양의 가스만 보냅니다. 조절식 가스 블록을 달면 가스압을 설정할 수 있습니다.</HDG_Stats_GasFixed>
   <HDG_Stats_Rpm>연사속도: 분당 {0}발</HDG_Stats_Rpm>
   <HDG_Gas_Balance>가스 균형 {0}: {1}</HDG_Gas_Balance>
   <HDG_Gas_Short>후퇴 부족</HDG_Gas_Short>

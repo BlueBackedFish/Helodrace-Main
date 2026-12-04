@@ -696,18 +696,27 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             else
             {
-                Line(ref y, w, "HDG_Stats_GasSetting".Translate(comp.GasSetting.ToStringPercent()));
-                float value = Widgets.HorizontalSlider(new Rect(0f, y + 2f, w, 18f).ToGame(), comp.GasSetting,
-                    GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting, true);
-                value = Mathf.Round(value * 100f) / 100f;
-                if (Mathf.Abs(value - comp.GasSetting) > 0.001f)
+                if (comp.GasAdjustable)
                 {
-                    SetGasSetting(value);
-                    gasEditing = true;
+                    Line(ref y, w, "HDG_Stats_GasSetting".Translate(comp.GasSetting.ToStringPercent()));
+                    float value = Widgets.HorizontalSlider(new Rect(0f, y + 2f, w, 18f).ToGame(), comp.GasSetting,
+                        GraphWeaponPerformance.MinGasSetting, GraphWeaponPerformance.MaxGasSetting, true);
+                    value = Mathf.Round(value * 100f) / 100f;
+                    if (Mathf.Abs(value - comp.GasSetting) > 0.001f)
+                    {
+                        SetGasSetting(value);
+                        gasEditing = true;
+                    }
+                    y += 24f;
+                    if (Widgets.ButtonText(new Rect(0f, y, w, 24f).ToGame(), "HDG_Stats_GasReset".Translate())) SetGasSetting(1f);
+                    y += 30f;
                 }
-                y += 24f;
-                if (Widgets.ButtonText(new Rect(0f, y, w, 24f).ToGame(), "HDG_Stats_GasReset".Translate())) SetGasSetting(1f);
-                y += 30f;
+                else
+                {
+                    Text.Font = GameFont.Tiny;
+                    Paragraph(ref y, w, "HDG_Stats_GasFixed".Translate(), MutedText);
+                    Text.Font = GameFont.Small;
+                }
                 DrawGasGauge(new Rect(0f, y, w, 34f), stats, preview);
                 y += 36f;
                 StatRow(ref y, w, "HDG_Stats_Rpm".Translate(stats.RoundsPerMinute.ToString("0")), "rpm",
