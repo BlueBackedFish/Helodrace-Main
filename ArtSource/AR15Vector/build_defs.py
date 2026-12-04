@@ -49,6 +49,7 @@ GAS_KEY_PORT = (1100, 160)
 RAIL_FRONT = (1070, 135)
 RAIL_REAR = (830, 135)
 EJECTION_PORT = (1040, 205)
+CASE_DEFLECTOR = (921, 195)
 CARBINE_STOCK = (430, 210)
 RIFLE_STOCK = (300, 205)
 BUFFER_BORE = (600, 210)
@@ -67,7 +68,9 @@ RAS_BOTTOM_RAIL = (1392, 268)
 HG_LOWER_M4 = (1182, 204)
 HG_LOWER_A2 = (1182, 206)
 HG_LOWER_RIS = (1195, 195)
+HG_LOWER_RIS_SEAT = (1195, 215)  # the lower half hangs 20px below where it was drawn, under the upper half's body
 HG_LOWER_RAS = (1184, 175)
+UBGL_MOUNT = (1184, 175)   # under the barrel, ahead of the receiver: where the launcher clamps on
 CH_SEAT = (900, 150)       # where the upper receiver holds the charging handle
 CARRIER_BOLT = (1000, 205)  # where the carrier holds the bolt
 
@@ -202,7 +205,7 @@ PARTS = [
          sockets=[S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
                   S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
                   S("picatinny_receiver_rear", RAIL_REAR)],
-         ejectionPort=EJECTION_PORT),
+         ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_Upper_M16A1", slot="upper_receiver", required=True, massKg=0.30,
          label="M16A1 upper receiver",
          description="Upper receiver with a fixed carrying handle and a simple flip rear sight.",
@@ -218,7 +221,7 @@ PARTS = [
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_rifle", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
                   S("ar15_gas_key_port", GAS_KEY_PORT)],
-         ejectionPort=EJECTION_PORT),
+         ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_Upper_M16A4", slot="upper_receiver", required=True, massKg=0.31,
          label="M16A4 flat-top upper receiver",
          description="Rifle upper receiver with a rail along the top in place of the fixed carrying handle, and a case deflector behind the ejection port. Sights, a carrying handle or a scope clamp onto the rail.",
@@ -227,7 +230,7 @@ PARTS = [
          sockets=[S("ar15_barrel_rifle", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
                   S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
                   S("picatinny_receiver_rear", RAIL_REAR)],
-         ejectionPort=EJECTION_PORT),
+         ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_CarryHandle", slot="carry_handle", massKg=0.15,
          label="detachable carrying handle",
          description="Carrying handle with an adjustable rear sight that clamps onto a flat-top rail.",
@@ -312,7 +315,8 @@ PARTS = [
          parents=[P("ar15_barrel_m4ramp", BARREL_SEAT, True)],
          sockets=[S("ar15_muzzle_thread", CARBINE_MUZZLE), S("ar15_gas_journal", CARBINE_GAS),
                   S("ar15_gas_port_carbine", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
-                  S("ar15_hg_cap_carbine", (1579, 205))]),
+                  S("ar15_hg_cap_carbine", (1579, 205)),
+                  S("ar15_ubgl_mount", UBGL_MOUNT)]),
     dict(defName="HDG_AR15_Barrel_103", slot="barrel", required=True, massKg=0.55, gasDrive=1.18,
          barrelLengthInches=10.3, muzzle=SHORT_MUZZLE,
          label="10.3-inch short barrel",
@@ -321,7 +325,8 @@ PARTS = [
          parents=[P("ar15_barrel_m4ramp", BARREL_SEAT, True)],
          sockets=[S("ar15_muzzle_thread", SHORT_MUZZLE), S("ar15_gas_journal", CARBINE_GAS),
                   S("ar15_gas_port_carbine", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
-                  S("ar15_hg_cap_carbine", (1579, 205))]),
+                  S("ar15_hg_cap_carbine", (1579, 205)),
+                  S("ar15_ubgl_mount", UBGL_MOUNT)]),
     dict(defName="HDG_AR15_Barrel_20A2", slot="barrel", required=True, massKg=1.00, gasDrive=1.0,
          barrelLengthInches=20, muzzle=RIFLE_MUZZLE,
          label="20-inch A2 rifle barrel",
@@ -330,7 +335,8 @@ PARTS = [
          parents=[P("ar15_barrel_rifle", BARREL_SEAT, True, loose=["ar15_barrel_m4ramp"], penalty=0.01)],
          sockets=[S("ar15_muzzle_thread", RIFLE_MUZZLE), S("ar15_gas_journal", RIFLE_GAS),
                   S("ar15_gas_port_rifle", RIFLE_GAS), S("ar15_delta_ring", BARREL_SEAT),
-                  S("ar15_hg_cap_rifle", (1909, 205))]),
+                  S("ar15_hg_cap_rifle", (1909, 205)),
+                  S("ar15_ubgl_mount", UBGL_MOUNT)]),
     dict(defName="HDG_AR15_Barrel_20Pencil", slot="barrel", required=True, massKg=0.85, gasDrive=1.0,
          barrelLengthInches=20, muzzle=RIFLE_MUZZLE,
          label="20-inch pencil barrel",
@@ -339,7 +345,8 @@ PARTS = [
          parents=[P("ar15_barrel_rifle", BARREL_SEAT, True, loose=["ar15_barrel_m4ramp"], penalty=0.01)],
          sockets=[S("ar15_muzzle_thread", RIFLE_MUZZLE), S("ar15_gas_journal", RIFLE_GAS),
                   S("ar15_gas_port_rifle", RIFLE_GAS), S("ar15_delta_ring", BARREL_SEAT),
-                  S("ar15_hg_cap_rifle", (1906, 205))]),
+                  S("ar15_hg_cap_rifle", (1906, 205)),
+                  S("ar15_ubgl_mount", UBGL_MOUNT)]),
 
     # ---- gas
     dict(defName="HDG_AR15_FrontSightBlock", slot="gas_block", massKg=0.15,
@@ -406,7 +413,7 @@ PARTS = [
          description="Upper half of an aluminium rail system clamped to the barrel nut without touching the barrel. It closes over a low-profile gas block.",
          layers=[L("HDG_AR15_MK18_CBRISIIUpper", "handguard_upper")],
          parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_gas_block_low")],
-         sockets=[S("ar15_hg_lower", HG_LOWER_RIS), S("ar15_hg_lower_ris", HG_LOWER_RIS)]),
+         sockets=[S("ar15_hg_lower", HG_LOWER_RIS_SEAT), S("ar15_hg_lower_ris", HG_LOWER_RIS_SEAT)]),
     dict(defName="HDG_AR15_HandguardLower_RIS2", slot="handguard_lower", massKg=0.18,
          label="free-floating rail handguard lower half",
          description="Lower half of the free-floating rail system. Rails on its underside carry grips and lights.",
@@ -439,7 +446,7 @@ PARTS = [
                          ("HD_40mmSponge_Round", "HDG_AR15_Grenade_Sponge")],
          layers=[L("HDG_AR15_M16A4_M203Back", "launcher_back", "LauncherBarrel"), L("HDG_AR15_M16A4_M203Trigger", "launcher_trigger"),
                  L("HDG_AR15_M16A4_M203Body", "launcher_body"), L("HDG_AR15_M16A4_M203Barrel", "launcher_barrel", "LauncherBarrel")],
-         parents=[P("ar15_hg_lower", HG_LOWER_RAS, True)]),
+         parents=[P("ar15_ubgl_mount", UBGL_MOUNT, True), P("ar15_hg_lower")]),
     dict(defName="HDG_AR15_Foregrip_TDVG", slot="foregrip", massKg=0.08,
          label="vertical foregrip",
          description="Short ribbed polymer grip clamped under the handguard rail.",
@@ -554,6 +561,9 @@ def build():
         for key in ("ejectionPort", "muzzle", "chamberRound", "magazineRound"):
             if key in part:
                 out.append("    <%s>%s</%s>" % (key, point(part[key]), key))
+        if "caseDeflector" in part:
+            out.append("    <!-- Front face of the brass deflector, just behind the port. -->")
+            out.append("    <caseDeflector>%s</caseDeflector>" % point(part["caseDeflector"]))
         stack = part.get("magazineStack")
         if stack:
             # Image pixels from magazine_stack, written as canvas points like the other markers.

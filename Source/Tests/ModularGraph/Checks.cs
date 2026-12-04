@@ -270,6 +270,9 @@ public sealed partial class Checks : GameComponent
         Check(launcher != null && launcher.supported && Math.Abs(launcher.shift.X) < 0.5f && Math.Abs(launcher.shift.Y) < 0.5f
               && GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out _, out _) == null,
             "The launcher hangs where the lower half sat, and no rail is left for a foregrip");
+        Check(launcher != null && launcher.links.Any(l => l.provider.def.slot == "barrel" && l.socket.type == "ar15_ubgl_mount" && l.link.positions)
+              && launcher.links.All(l => l.provider.def.slot != "foregrip" && l.socket.type != "picatinny_handguard_bottom"),
+            "The launcher is positioned by the barrel it clamps under, not by a rail");
         CompModularUnderbarrelLauncher chamber = ModularUnderbarrelLauncherUtility.Installed(a4rifle);
         Check(chamber != null && chamber.Props.allowedAmmoDefs.Count > 0 && !chamber.Loaded
               && a4rifle.TryGetComp<CompEquippable>().AllVerbs.Any(v => v is Verb_ShootModularUnderbarrel),

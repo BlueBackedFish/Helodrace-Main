@@ -1070,6 +1070,7 @@
       <li><type>ar15_gas_port_carbine</type><point>1594,150</point></li>
       <li><type>ar15_delta_ring</type><point>1170,205</point></li>
       <li><type>ar15_hg_cap_carbine</type><point>1579,205</point></li>
+      <li><type>ar15_ubgl_mount</type><point>1184,175</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1105,6 +1106,7 @@
       <li><type>ar15_gas_port_carbine</type><point>1594,150</point></li>
       <li><type>ar15_delta_ring</type><point>1170,205</point></li>
       <li><type>ar15_hg_cap_carbine</type><point>1579,205</point></li>
+      <li><type>ar15_ubgl_mount</type><point>1184,175</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1148,6 +1150,7 @@
       <li><type>ar15_gas_port_rifle</type><point>1921,150</point></li>
       <li><type>ar15_delta_ring</type><point>1170,205</point></li>
       <li><type>ar15_hg_cap_rifle</type><point>1909,205</point></li>
+      <li><type>ar15_ubgl_mount</type><point>1184,175</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1191,6 +1194,7 @@
       <li><type>ar15_gas_port_rifle</type><point>1921,150</point></li>
       <li><type>ar15_delta_ring</type><point>1170,205</point></li>
       <li><type>ar15_hg_cap_rifle</type><point>1906,205</point></li>
+      <li><type>ar15_ubgl_mount</type><point>1184,175</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1669,9 +1673,12 @@
     </layers>
     <parents>
       <li>
-        <type>ar15_hg_lower</type>
+        <type>ar15_ubgl_mount</type>
         <positions>true</positions>
         <anchor>1184,175</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_lower</type>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
