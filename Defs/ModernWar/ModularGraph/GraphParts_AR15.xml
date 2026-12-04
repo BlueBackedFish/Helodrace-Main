@@ -765,7 +765,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_OpticMount_TA51</defName>
     <label>Lumicon TA51 rail mount</label>
-    <description>Rail mount for a Lumicon TA11 scope. (placeholder: final text pending)</description>
+    <description>Low saddle mount that clamps a compact fixed-power scope onto a flat-top rail. The scope's mounting boss bolts down into the saddle.</description>
     <family>AR15</family>
     <slot>optic_mount</slot>
     <massKg>0.09</massKg>
@@ -795,7 +795,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Optic_TA11</defName>
     <label>Lumicon TA11 3.5x scope</label>
-    <description>Fixed 3.5x35 scope for a carrying handle or a TA51 mount. (placeholder: final text pending)</description>
+    <description>Compact prismatic scope of fixed 3.5x power with a 35mm objective lens, in a forged aluminium housing. A strip of light-gathering fibre lights its reticle by day and a tritium lamp by night, and marks below the centre allow for bullet drop at range. Its mounting boss bolts onto a rail mount or into the groove atop a carrying handle.</description>
     <family>AR15</family>
     <slot>optic</slot>
     <massKg>0.4</massKg>

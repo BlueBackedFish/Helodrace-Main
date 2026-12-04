@@ -85,7 +85,9 @@
   <HDG_AR15_Optic_Vudu.label>가변 배율 조준경</HDG_AR15_Optic_Vudu.label>
   <HDG_AR15_Optic_Vudu.description>30mm 통에 조절 다이얼과 조명 십자선을 갖춘 망원 조준경. 레일에 조여 붙이는 고리 고정구 둘로 잡으며, 접안부가 상부 총몸 뒤쪽 위로 뻗는다.</HDG_AR15_Optic_Vudu.description>
   <HDG_AR15_OpticMount_TA51.label>루미콘 TA51 레일 마운트</HDG_AR15_OpticMount_TA51.label>
+  <HDG_AR15_OpticMount_TA51.description>고정 배율 소형 조준경을 평면형 상부 레일에 고정하는 낮은 받침형 마운트. 조준경의 장착 돌기를 받침 안에 볼트로 물린다.</HDG_AR15_OpticMount_TA51.description>
   <HDG_AR15_Optic_TA11.label>루미콘 TA11 3.5배 조준경</HDG_AR15_Optic_TA11.label>
+  <HDG_AR15_Optic_TA11.description>고정 3.5배율에 35mm 대물렌즈를 갖춘 소형 프리즘 조준경. 단조 알루미늄 하우징에 들어 있다. 낮에는 빛을 모으는 광섬유 띠가, 밤에는 트리튬 광원이 조준선을 밝히며, 중앙 아래 눈금으로 먼 거리의 탄 낙차를 보정한다. 장착 돌기는 레일 마운트에도, 운반 손잡이 위 홈에도 볼트로 고정된다.</HDG_AR15_Optic_TA11.description>
   <HDG_AR15_GasBlock_SLRSentry.label>센트리 가스 블록</HDG_AR15_GasBlock_SLRSentry.label>
   <HDG_AR15_GasBlock_SLRSentry.description>낮은 가늠쇠 기둥이 달린 작은 가스 블록. 소총 길이 가스 구멍 위에 조여 고정하며, 그 둘레로 레일 체계가 닫힐 수 있다.</HDG_AR15_GasBlock_SLRSentry.description>
   <HDG_AR15_Handguard_M5RAS.label>소총용 레일 체계 총열덮개</HDG_AR15_Handguard_M5RAS.label>
