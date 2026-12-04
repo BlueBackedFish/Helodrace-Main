@@ -30,7 +30,7 @@ LAYER = {
     "spring": 3.8, "buffer": 3.9, "bolt": 4, "carrier": 4.05, "magazine": 5, "lower": 6, "grip": 7, "buffer_tube": 8, "stock": 9,
     "buffer_tube_rear": 5.9, "barrel": 10, "charging_handle": 11, "upper": 12, "charging_handle_upper": 12.5, "carry_handle": 13, "handguard_upper": 14,
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
-    "gas_block_low": 13.5, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
+    "gas_block_low": 13.5, "optic_mount": 19.4, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
     "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
     # The launcher: the cartridge (drawn by the window while loading) lies under the body and the barrel it slides into.
@@ -50,6 +50,9 @@ RAIL_FRONT = (1070, 135)
 RAIL_REAR = (830, 135)
 EJECTION_PORT = (1040, 205)
 CASE_DEFLECTOR = (921, 195)
+# Where the TA11 scope's mounting boss meets its carrier: on the TA51 saddle (as drawn) or atop the carrying handle.
+TA_SCOPE_SEAT = (960, 122)
+TA_HANDLE_TOP = (960, 57)
 CARBINE_STOCK = (430, 210)
 RIFLE_STOCK = (300, 205)
 BUFFER_BORE = (600, 210)
@@ -235,7 +238,8 @@ PARTS = [
          label="detachable carrying handle",
          description="Carrying handle with an adjustable rear sight that clamps onto a flat-top rail.",
          layers=[L("HDG_AR15_M4A1_CarringHandle", "carry_handle")],
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")]),
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")],
+         sockets=[S("ar15_ta_scope_mount", TA_HANDLE_TOP)]),
     dict(defName="HDG_AR15_Optic_EXPS3", slot="optic", massKg=0.32,
          label="holographic sight",
          description="Holographic reflex sight with a laser-lit reticle seen through a window, in a boxy housing with a quick-release rail clamp.",
@@ -253,6 +257,17 @@ PARTS = [
          layers=[L("HDG_AR15_M16A4_Vudu", "optic"), L("HDG_AR15_M16A4_30mmscopemount1", "scope_mount"),
                  L("HDG_AR15_M16A4_30mmscopemount2", "scope_mount")],
          parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")]),
+    dict(defName="HDG_AR15_OpticMount_TA51", slot="optic_mount", massKg=0.09,
+         label="Lumicon TA51 rail mount",
+         description="Rail mount for a Lumicon TA11 scope. (placeholder: final text pending)",
+         layers=[L("HDG_AR15_M16A4_Ta51", "optic_mount")],
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")],
+         sockets=[S("ar15_ta_scope_mount", TA_SCOPE_SEAT)]),
+    dict(defName="HDG_AR15_Optic_TA11", slot="optic", massKg=0.4,
+         label="Lumicon TA11 3.5x scope",
+         description="Fixed 3.5x35 scope for a carrying handle or a TA51 mount. (placeholder: final text pending)",
+         layers=[L("HDG_AR15_M16A4_Ta11", "optic")],
+         parents=[P("ar15_ta_scope_mount", TA_SCOPE_SEAT, True)]),
 
     # ---- bolt, carrier and charging handle: the carrier is carried by the upper receiver and the buffer tube together
     dict(defName="HDG_AR15_Carrier_M4A1", slot="bolt_carrier", required=True, massKg=0.22,

@@ -113,7 +113,7 @@ public sealed partial class Checks : GameComponent
         Map map = Find.CurrentMap;
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
-        Check(parts.Count == 61 && frames.Count == 6, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
+        Check(parts.Count == 63 && frames.Count == 6, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
         Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
 
         int layers = 0;
@@ -285,6 +285,21 @@ public sealed partial class Checks : GameComponent
         next = GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), out dropped, out _);
         Check(next != null && next.Any(p => p.defName == "HDG_AR15_Optic_Vudu") && next.All(p => p.defName != "HDG_AR15_Optic_EXPS3" && p.defName != "HDG_AR15_Magnifier_G33"),
             "The scope takes both rail positions from the holographic sight and the magnifier");
+        next = GraphWeaponAssembly.Install(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_CarryHandle"), out _, out _),
+            Part("HDG_AR15_Optic_TA11"), out dropped, out _);
+        GraphWeaponAssembly handleRifle = next == null ? null : GraphWeaponAssembly.Solve(next);
+        GraphPartNode ta11 = handleRifle?.NodeFor(Part("HDG_AR15_Optic_TA11"));
+        Check(next != null && dropped.Count == 0 && next.Any(p => p.defName == "HDG_AR15_CarryHandle") && ta11 != null && ta11.supported
+              && ta11.shift.Y < 0f && ta11.links.Any(l => l.provider.def.defName == "HDG_AR15_CarryHandle"),
+            "The TA11 scope sits on top of the carrying handle without removing it");
+        Check(GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_TA11"), out _, out _) == null,
+            "The TA11 scope needs a TA51 mount or a carrying handle to sit on");
+        next = GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_OpticMount_TA51"), out dropped, out _);
+        Check(next != null && next.All(p => p.defName != "HDG_AR15_Optic_EXPS3" && p.defName != "HDG_AR15_Magnifier_G33"),
+            "The TA51 mount takes both rail positions from the holographic sight and the magnifier");
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Optic_TA11"), out _, out _);
+        Check(next != null && next.Any(p => p.defName == "HDG_AR15_Optic_TA11") && next.Any(p => p.defName == "HDG_AR15_OpticMount_TA51"),
+            "The TA11 scope rides on the TA51 mount");
         // The suppressor locks onto the four-prong hider only; the M4 barrel fits a rifle upper without a loose fit, the reverse does.
         Check(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Suppressor_RC2"), out _, out _) == null,
             "The suppressor does not fit the A2 flash hider");

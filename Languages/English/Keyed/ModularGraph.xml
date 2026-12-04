@@ -44,6 +44,7 @@
   <HDG_Slot_muzzle>Muzzle device</HDG_Slot_muzzle>
   <HDG_Slot_magazine>Magazine</HDG_Slot_magazine>
   <HDG_Slot_buffer>Buffer and action spring</HDG_Slot_buffer>
+  <HDG_Slot_optic_mount>Optic mount</HDG_Slot_optic_mount>
   <HDG_Slot_optic>Optic</HDG_Slot_optic>
   <HDG_Slot_magnifier>Magnifier</HDG_Slot_magnifier>
   <HDG_Slot_foregrip>Foregrip</HDG_Slot_foregrip>

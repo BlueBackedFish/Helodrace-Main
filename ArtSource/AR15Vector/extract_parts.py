@@ -65,6 +65,8 @@ SHOW_HIDDEN = {("mk18", "RC2 Suppresor"), ("m16a4(inprogress)", "m5 ras under"),
                ("m16a4(inprogress)", "stanag30EPM")}
 # The M203 launcher is drawn as separate parts so the barrel can slide for loading. Its
 # cartridges come from the dedicated 40x46mm art source in ArtSource/Ammo40.
+# The launcher's own cartridge group, hidden when the launcher is exported (the cartridges come from Ammo40).
+M203_ROUNDS = "40x46mm"
 M203_SPLIT = {"barrel back": "back", "trigger": "trigger", "body": "body", "barrel": "barrel"}
 GRENADE_ART = ("M381HE", "M441", "XM1060", "M433HEDP", "M576MP", "M651CS", "Sponge")
 
@@ -355,6 +357,7 @@ def main():
     ap.add_argument("--size", type=float, default=2.0, help="pixels per document px")
     ap.add_argument("--icons-only", action="store_true")
     ap.add_argument("--rounds-only", action="store_true", help="re-export only the cartridges into the existing manifest")
+    ap.add_argument("--only", nargs="+", metavar="LABEL", help="export just these M16A4 groups (e.g. ta11 ta51) into the existing manifest")
     ap.add_argument("--m203-only", action="store_true", help="re-export only the M203 parts and its cartridges into the existing manifest")
     args = ap.parse_args()
     tree = ET.parse(args.svg)
@@ -366,6 +369,29 @@ def main():
             manifest = json.load(f)
         manifest["parts"] = [p for p in manifest["parts"] if p["variant"] not in ROUND_GROUPS.values()]
         manifest["parts"].extend(render_rounds(tree, args.size))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=1, ensure_ascii=False)
+        return
+    if args.only:
+        path = os.path.join(HERE, "manifest.json")
+        with open(path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        wanted = set(args.only)
+        added = []
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for v, element, name, parent in collect_parts(root):
+                if v != "m16a4(inprogress)" or name not in wanted:
+                    continue
+                raw = os.path.join(tmpdir, "raw.png")
+                render(tree, v, element, [], args.size, raw)
+                image = Image.open(raw).convert("RGBA")
+                box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+                file_key = "HDG_AR15_%s_%s" % (VARIANTS[v], key_of(name))
+                image.crop(box).save(os.path.join(OUT_TEX, file_key + ".png"), optimize=True)
+                added.append({"variant": VARIANTS[v], "label": name, "svgId": element.get("id"), "texture": file_key,
+                              "x": box[0], "y": box[1] - round(MARGIN * args.size), "width": box[2] - box[0], "height": box[3] - box[1]})
+                print(VARIANTS[v], name, "->", file_key, added[-1]["x"], added[-1]["y"], added[-1]["width"], added[-1]["height"])
+        manifest["parts"] = [p for p in manifest["parts"] if not (p["variant"] == "M16A4" and p["label"] in wanted)] + added
         with open(path, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=1, ensure_ascii=False)
         return

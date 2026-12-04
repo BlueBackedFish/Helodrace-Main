@@ -670,6 +670,9 @@
         <type>picatinny_receiver_rear</type>
       </li>
     </parents>
+    <sockets>
+      <li><type>ar15_ta_scope_mount</type><point>960,57</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -755,6 +758,60 @@
       </li>
       <li>
         <type>picatinny_receiver_rear</type>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_OpticMount_TA51</defName>
+    <label>Lumicon TA51 rail mount</label>
+    <description>Rail mount for a Lumicon TA11 scope. (placeholder: final text pending)</description>
+    <family>AR15</family>
+    <slot>optic_mount</slot>
+    <massKg>0.09</massKg>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Ta51</texPath>
+        <offset>855,114</offset>
+        <size>215,34</size>
+        <layer>19.4</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_receiver_front</type>
+        <positions>true</positions>
+        <anchor>1070,135</anchor>
+      </li>
+      <li>
+        <type>picatinny_receiver_rear</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_ta_scope_mount</type><point>960,122</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Optic_TA11</defName>
+    <label>Lumicon TA11 3.5x scope</label>
+    <description>Fixed 3.5x35 scope for a carrying handle or a TA51 mount. (placeholder: final text pending)</description>
+    <family>AR15</family>
+    <slot>optic</slot>
+    <massKg>0.4</massKg>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Ta11</texPath>
+        <offset>681,-38</offset>
+        <size>488,160</size>
+        <layer>19.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_ta_scope_mount</type>
+        <positions>true</positions>
+        <anchor>960,122</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

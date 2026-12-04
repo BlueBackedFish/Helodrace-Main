@@ -116,13 +116,13 @@ def render(nodes, path, scale=0.5, edge=3):
         for layer in node["part"]["layers"]:
             items.append((layer["layer"], layer, node["shift"]))
     items.sort(key=lambda t: t[0])
-    canvas = Image.new("RGBA", (int(2600 * scale), int(760 * scale)), (158, 163, 153, 255))
+    canvas = Image.new("RGBA", (int(2600 * scale), int((760 + 120) * scale)), (158, 163, 153, 255))
     images = []
     for _, layer, shift in items:
         im = Image.open(os.path.join(TEXTURES, layer["tex"] + ".png")).convert("RGBA")
         w, h = max(1, round(layer["size"][0] * scale)), max(1, round(layer["size"][1] * scale))
         im = im.resize((w, h), Image.LANCZOS)
-        pos = (round((layer["offset"][0] + shift[0]) * scale), round((layer["offset"][1] + shift[1]) * scale + 20))
+        pos = (round((layer["offset"][0] + shift[0]) * scale), round((layer["offset"][1] + shift[1]) * scale + 20 + 120 * scale))
         images.append((im, pos))
     for im, pos in images:
         black = Image.new("RGBA", im.size, (0, 0, 0, 255))

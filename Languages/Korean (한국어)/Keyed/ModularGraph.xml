@@ -44,6 +44,7 @@
   <HDG_Slot_muzzle>총구 장치</HDG_Slot_muzzle>
   <HDG_Slot_magazine>탄창</HDG_Slot_magazine>
   <HDG_Slot_buffer>버퍼와 복좌 스프링</HDG_Slot_buffer>
+  <HDG_Slot_optic_mount>조준경 마운트</HDG_Slot_optic_mount>
   <HDG_Slot_optic>조준경</HDG_Slot_optic>
   <HDG_Slot_magnifier>배율 확대경</HDG_Slot_magnifier>
   <HDG_Slot_foregrip>앞손잡이</HDG_Slot_foregrip>

@@ -1389,6 +1389,26 @@
    "y": 286,
    "width": 319,
    "height": 103
+  },
+  {
+   "variant": "M16A4",
+   "label": "ta11",
+   "svgId": "g36",
+   "texture": "HDG_AR15_M16A4_Ta11",
+   "x": 681,
+   "y": -38,
+   "width": 488,
+   "height": 160
+  },
+  {
+   "variant": "M16A4",
+   "label": "ta51",
+   "svgId": "g60",
+   "texture": "HDG_AR15_M16A4_Ta51",
+   "x": 855,
+   "y": 114,
+   "width": 215,
+   "height": 34
   }
  ]
 }
