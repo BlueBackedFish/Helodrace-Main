@@ -14,7 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
 S = 2.0
 CX, BASE = 127.5, 244.0
-OUTLINE = 5.0       # 외곽선 두께(px), Ammo20과 동일한 검은 단색 외곽선
+OUTLINE = 10.0      # 외곽선 두께(px), 검은 단색
+ITEM_SCALE = 0.92   # 두꺼운 외곽선이 캔버스에서 잘리지 않도록 아이템 아이콘 탄약 크기를 줄이는 배율
 
 # ---- C.I.P. 치수 (mm) ----
 G_D, D_D, H_D, RIM_T = 43.61, 41.15, 40.51, 1.93
@@ -135,7 +136,7 @@ def round_group(name, fn, with_outline=False):
     defs, body, outline = [], [], []
     global S
     t = fn(); j, prof = t["joint"], t["prof"]
-    S = t.get("scale", 2.0)
+    S = t.get("scale", 2.0) * (ITEM_SCALE if with_outline else 1.0)
     cparts = [("fl", [(0, G_D/2-0.4), (0.4, G_D/2), (RIM_T, G_D/2), (RIM_T, D_D/2)], CURVED),
               ("tp", [(RIM_T, D_D/2), (8.0, D_D/2), (12.0, RT)], SLOPE),
               ("tb", [(12.0, RT), (j, RT)], CURVED)]
