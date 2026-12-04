@@ -30,6 +30,8 @@ def pt(text):
 def load():
     parts, frames = {}, {}
     for name in os.listdir(DEFS):
+        if not name.endswith(".xml"):
+            continue
         root = ET.parse(os.path.join(DEFS, name)).getroot()
         for e in root:
             if e.tag.endswith("GraphWeaponPartDef"):

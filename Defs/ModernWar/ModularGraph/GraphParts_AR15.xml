@@ -1517,8 +1517,8 @@
       </li>
     </parents>
     <sockets>
-      <li><type>ar15_hg_lower</type><point>1195,195</point></li>
-      <li><type>ar15_hg_lower_ris</type><point>1195,195</point></li>
+      <li><type>ar15_hg_lower</type><point>1195,215</point></li>
+      <li><type>ar15_hg_lower_ris</type><point>1195,215</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
