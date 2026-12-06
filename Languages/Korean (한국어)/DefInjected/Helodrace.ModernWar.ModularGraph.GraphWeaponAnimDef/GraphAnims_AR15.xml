@@ -4,7 +4,12 @@
   <HDGA_M4A1_ReloadSpeed.label>M4A1 신속 재장전</HDGA_M4A1_ReloadSpeed.label>
   <HDGA_M4A1_ReloadEmpty.label>M4A1 빈 탄창 재장전</HDGA_M4A1_ReloadEmpty.label>
   <HDGA_M4A1_ReloadEmptyCharge.label>M4A1 빈 탄창 재장전 (장전 손잡이)</HDGA_M4A1_ReloadEmptyCharge.label>
+  <HDGA_M4A1_ReloadMagFlick.label>M4A1 튕겨내기 재장전</HDGA_M4A1_ReloadMagFlick.label>
+  <HDGA_M4A1_ReloadEmptyRetention.label>M4A1 빈 탄창 회수 재장전</HDGA_M4A1_ReloadEmptyRetention.label>
+  <HDGA_M4A1_ReloadEmptyBump.label>M4A1 빈 탄창 재장전 (탄창 강타)</HDGA_M4A1_ReloadEmptyBump.label>
   <HDGA_M4A1_ChamberCheck.label>M4A1 약실 확인</HDGA_M4A1_ChamberCheck.label>
   <HDGA_M4A1_MagCheck.label>M4A1 탄창 확인</HDGA_M4A1_MagCheck.label>
   <HDGA_M4A1_Inspect.label>M4A1 총기 점검</HDGA_M4A1_Inspect.label>
+  <HDGA_M4A1_MagTap.label>M4A1 탄창 결속 확인</HDGA_M4A1_MagTap.label>
+  <HDGA_M4A1_ReadyShift.label>M4A1 자세 정비</HDGA_M4A1_ReadyShift.label>
 </LanguageData>
