@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Bullet_458Socom300_Proj.label>.458 SOCOM 300그레인 JHP 탄자</HD_Bullet_458Socom300_Proj.label>
+  <HD_Ammunition_458Socom300_Ammo.label>.458 SOCOM 300그레인 탄약 (JHP)</HD_Ammunition_458Socom300_Ammo.label>
+  <HD_Ammunition_458Socom300_Ammo.description>표준 AR-15 탄창에 단열로 장전되는 300그레인 중량 할로우 포인트 대구경 .458 SOCOM 탄약입니다.</HD_Ammunition_458Socom300_Ammo.description>
+  <HD_Ammunition_458Socom300_Ammo.comps.0.ammunitionType>.458 SOCOM 300gr (JHP)</HD_Ammunition_458Socom300_Ammo.comps.0.ammunitionType>
+
+  <HD_Bullet_458Socom500Sub_Proj.label>.458 SOCOM 500그레인 아음속 탄자</HD_Bullet_458Socom500Sub_Proj.label>
+  <HD_Ammunition_458Socom500Sub_Ammo.label>.458 SOCOM 500그레인 아음속 탄약 (FMJ)</HD_Ammunition_458Socom500Sub_Ammo.label>
+  <HD_Ammunition_458Socom500Sub_Ammo.description>소음기를 장착한 근거리 정숙 사격을 위해 500그레인 완전피갑 탄자를 쓴 아음속 .458 SOCOM 탄약입니다.</HD_Ammunition_458Socom500Sub_Ammo.description>
+  <HD_Ammunition_458Socom500Sub_Ammo.comps.0.ammunitionType>.458 SOCOM 500gr (Sub)</HD_Ammunition_458Socom500Sub_Ammo.comps.0.ammunitionType>
+
+  <HD_Bullet_458SocomTacTx_Proj.label>.458 SOCOM 300그레인 TAC-TX 탄자</HD_Bullet_458SocomTacTx_Proj.label>
+  <HD_Ammunition_458SocomTacTx_Ammo.label>.458 SOCOM 300그레인 탄약 (TAC-TX)</HD_Ammunition_458SocomTacTx_Ammo.label>
+  <HD_Ammunition_458SocomTacTx_Ammo.description>파란 폴리머 팁을 얹은 단일체 동탄 .458 SOCOM 탄약입니다. 장애물을 통과하면서도 질량을 잃지 않고 안정적으로 확장되도록 설계되었습니다.</HD_Ammunition_458SocomTacTx_Ammo.description>
+  <HD_Ammunition_458SocomTacTx_Ammo.comps.0.ammunitionType>.458 SOCOM TAC-TX</HD_Ammunition_458SocomTacTx_Ammo.comps.0.ammunitionType>
+
+  <HD_Bullet_458Socom325Ftx_Proj.label>.458 SOCOM 325그레인 FTX 탄자</HD_Bullet_458Socom325Ftx_Proj.label>
+  <HD_Ammunition_458Socom325Ftx_Ammo.label>.458 SOCOM 325그레인 탄약 (FTX)</HD_Ammunition_458Socom325Ftx_Ammo.label>
+  <HD_Ammunition_458Socom325Ftx_Ammo.description>유선형 붉은 폴리머 플렉스 팁을 적용한 325그레인 .458 SOCOM 탄약으로, 탄도가 평탄해 중거리까지 위력을 유지합니다.</HD_Ammunition_458Socom325Ftx_Ammo.description>
+  <HD_Ammunition_458Socom325Ftx_Ammo.comps.0.ammunitionType>.458 SOCOM 325gr (FTX)</HD_Ammunition_458Socom325Ftx_Ammo.comps.0.ammunitionType>
+
+  <HD_Bullet_458Socom300Xp_Proj.label>.458 SOCOM 300그레인 XP 관통 탄자</HD_Bullet_458Socom300Xp_Proj.label>
+  <HD_Ammunition_458Socom300Xp_Ammo.label>.458 SOCOM 300그레인 탄약 (XP)</HD_Ammunition_458Socom300Xp_Ammo.label>
+  <HD_Ammunition_458Socom300Xp_Ammo.description>플루트 홈이 파인 선반 절삭 단일 동탄 .458 SOCOM 탄약입니다. 변형 없이 방호구와 경엄폐물을 깊게 관통합니다.</HD_Ammunition_458Socom300Xp_Ammo.description>
+  <HD_Ammunition_458Socom300Xp_Ammo.comps.0.ammunitionType>.458 SOCOM 300gr (XP)</HD_Ammunition_458Socom300Xp_Ammo.comps.0.ammunitionType>
+
+  <HD_Bullet_458Socom405Cast_Proj.label>.458 SOCOM 405그레인 경질 납탄자</HD_Bullet_458Socom405Cast_Proj.label>
+  <HD_Ammunition_458Socom405Cast_Ammo.label>.458 SOCOM 405그레인 탄약 (Hard Cast)</HD_Ammunition_458Socom405Cast_Ammo.label>
+  <HD_Ammunition_458Socom405Cast_Ammo.description>구리 가스 체크를 두른 405그레인 평두 경질 납탄 .458 SOCOM 탄약으로, 근거리에서 묵직한 타격력을 발휘합니다.</HD_Ammunition_458Socom405Cast_Ammo.description>
+  <HD_Ammunition_458Socom405Cast_Ammo.comps.0.ammunitionType>.458 SOCOM 405gr (Cast)</HD_Ammunition_458Socom405Cast_Ammo.comps.0.ammunitionType>
+</LanguageData>

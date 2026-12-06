@@ -425,7 +425,24 @@ namespace Helodrace
         /// <summary>Throws the case out of the pawn's launcher; <paramref name="origin"/> is the breech (the pawn's position without one).</summary>
         public static void Drop(Pawn pawn, ThingDef moteDef, System.Numerics.Vector3? origin)
         {
-            if (pawn?.Map == null || moteDef == null)
+            if (pawn?.Map == null)
+            {
+                return;
+            }
+
+            System.Numerics.Vector3 at = origin ?? pawn.DrawPos.ToNative();
+            var fx = pawn.Map.GetComponent<Helodrace.ModernWar.ModularGraph.MapComponent_GraphWeaponEffects>();
+            if (fx != null)
+            {
+                bool flipped = pawn.Rotation == Rot4.West;
+                float angle = pawn.Rotation.AsAngle;
+                string texPath = moteDef?.graphicData?.texPath;
+                if (texPath.NullOrEmpty()) texPath = "Weapons/ColdWar/Projectiles/40mmLow/HD_40MMLow_cartridge";
+                fx.DropGrenadeCase(at, angle, flipped, texPath);
+                return;
+            }
+
+            if (moteDef == null)
             {
                 return;
             }
@@ -436,7 +453,6 @@ namespace Helodrace
                 return;
             }
 
-            System.Numerics.Vector3 at = origin ?? pawn.DrawPos.ToNative();
             casing.exactPosition = (at + new System.Numerics.Vector3(0f, 0f, 0.1f)).ToGame();
             casing.exactRotation = Rand.Range(0f, 360f);
             casing.rotationRate = Rand.Range(-540f, 540f);

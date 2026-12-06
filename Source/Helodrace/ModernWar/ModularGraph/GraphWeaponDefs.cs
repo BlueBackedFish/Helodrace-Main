@@ -75,6 +75,22 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint point;
         /// <summary>How many parts can share this socket.</summary>
         public int capacity = 1;
+        /// <summary>Canvas pixels moved per discrete step (Picatinny rail notch or stock-tube detent). Zero = fixed.</summary>
+        public float stepPixels;
+        /// <summary>Minimum step offset relative to <see cref="point"/> (negative = rearward/left).</summary>
+        public int minStep;
+        /// <summary>Maximum step offset relative to <see cref="point"/> (positive = forward/right).</summary>
+        public int maxStep;
+        /// <summary>Shared rail track id. Parts on sockets sharing a track cannot overlap in occupied track steps.</summary>
+        public string railTrack;
+        /// <summary>Track coordinate of <see cref="point"/> on <see cref="railTrack"/>.</summary>
+        public int trackOriginStep;
+        /// <summary>True for notched stock tubes (shown as discrete stock positions rather than rail notches).</summary>
+        public bool isStockTube;
+
+        public bool Adjustable => stepPixels > 0f && maxStep > minStep;
+        public int TrackMin => trackOriginStep + minStep;
+        public int TrackMax => trackOriginStep + maxStep;
     }
 
     /// <summary>
@@ -92,6 +108,12 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint anchor;
         /// <summary>The part follows this parent when the parent moves (a longer barrel moves the muzzle).</summary>
         public bool positions;
+        /// <summary>Start of the part's occupied rail footprint in steps relative to <see cref="anchor"/> (inclusive).</summary>
+        public int railSpanMin;
+        /// <summary>End of the part's occupied rail footprint in steps relative to <see cref="anchor"/> (inclusive).</summary>
+        public int railSpanMax;
+        /// <summary>Preferred discrete step when the part is freshly installed (0 = authored position).</summary>
+        public int defaultStep;
 
         public bool Accepts(string socketType, out bool loose)
         {
@@ -100,6 +122,17 @@ namespace Helodrace.ModernWar.ModularGraph
             loose = looseTypes.Contains(socketType);
             return loose;
         }
+    }
+
+    /// <summary>
+    /// A real-world physical clearance conflict between this part and <see cref="part"/>,
+    /// optionally gated on any part in <see cref="whenAnyParts"/> also being installed.
+    /// </summary>
+    public sealed class GraphPartConflict
+    {
+        public GraphWeaponPartDef part;
+        public List<GraphWeaponPartDef> whenAnyParts = new List<GraphWeaponPartDef>();
+        public string reasonKey;
     }
 
     /// <summary>The sight a part is or carries (an optic, the rear aperture of a carrying handle, a front post).</summary>
@@ -132,6 +165,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public int burst = 1;
         /// <summary>Magazines: rounds held.</summary>
         public int capacity;
+        /// <summary>Magazines: single-stack rounds held when chambered in .458 SOCOM.</summary>
+        public int capacity458;
         public GraphPoint ejectionPort;
         /// <summary>
         /// Uppers with a case deflector: the deflector's front face behind the ejection port, on the canvas.
@@ -164,6 +199,12 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint magazineRound;
         /// <summary>Magazines: where each round of a full magazine sits (see <see cref="GraphMagazineStackUtility"/>).</summary>
         public GraphMagazineStack magazineStack;
+        /// <summary>Magazines: single-stack round positions when loaded with .458 SOCOM.</summary>
+        public GraphMagazineStack magazineStack458;
+
+        public int CapacityFor(bool bigBore) => bigBore && capacity458 > 0 ? capacity458 : capacity;
+
+        public GraphMagazineStack StackFor(bool bigBore) => bigBore && magazineStack458 != null ? magazineStack458 : magazineStack;
         /// <summary>
         /// Handling and precision points of the part, in the units of the tree-modded parts
         /// (<see cref="ModularWeaponInternalStats"/>). Mass comes from <see cref="massKg"/> and
@@ -174,6 +215,16 @@ namespace Helodrace.ModernWar.ModularGraph
         public ModularWeaponStockProperties stock;
         /// <summary>Sight parts: the kind of sight the part is or carries.</summary>
         public GraphSight sight;
+        /// <summary>Laser emitter point on the source canvas (e.g. front lens of an aiming laser).</summary>
+        public GraphPoint laserEmitter;
+        /// <summary>Aiming laser beam settings; projects a beam and target dot while aiming.</summary>
+        public ModularWeaponLaserProperties laser;
+        /// <summary>Weapon light emitter point on the source canvas (e.g. front bezel of a weapon light).</summary>
+        public GraphPoint flashlightEmitter;
+        /// <summary>Weapon light beam and target dazzle settings.</summary>
+        public ModularWeaponFlashlightProperties flashlight;
+        /// <summary>Physical clearance conflicts with other parts (symmetric: declaring on one side suffices).</summary>
+        public List<GraphPartConflict> conflicts = new List<GraphPartConflict>();
 
         public override void ResolveReferences()
         {
@@ -213,6 +264,7 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartLink link in parents)
             {
                 if (link.type.NullOrEmpty()) yield return "parent link without type";
+                if (link.railSpanMin > link.railSpanMax) yield return "parent link " + link.type + " has railSpanMin > railSpanMax";
                 if (!link.positions) continue;
                 positioning++;
                 if (link.anchor == null) yield return "positioning link " + link.type + " needs an anchor";
@@ -220,7 +272,16 @@ namespace Helodrace.ModernWar.ModularGraph
             if (positioning > 1) yield return "only one parent link can position the part";
             if (parents.Count > 0 && positioning == 0) yield return "a mounted part needs one positioning link";
             foreach (GraphSocket socket in sockets)
+            {
                 if (socket.type.NullOrEmpty() || socket.point == null) yield return "socket needs type and point";
+                if (socket.stepPixels < 0f) yield return "socket " + socket.type + " has negative stepPixels";
+                if (socket.minStep > socket.maxStep) yield return "socket " + socket.type + " has minStep > maxStep";
+            }
+            foreach (GraphPartConflict conflict in conflicts)
+            {
+                if (conflict.part == null) yield return "conflict entry has null part";
+                else if (conflict.part == this) yield return "part cannot conflict with itself";
+            }
         }
     }
 
@@ -302,6 +363,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Chance that one cycle completes with factory parts at the factory gas setting.</summary>
         public float baseReliability = 0.998f;
         public string casingTexPath;
+        /// <summary>Casing image when a big-bore conversion (.458 SOCOM) is installed.</summary>
+        public string bigBoreCasingTexPath;
         /// <summary>The factory cartridge; a conversion part can replace it.</summary>
         public GraphCartridge cartridge = new GraphCartridge();
         /// <summary>How the modding window shows each slot's part when it is selected.</summary>

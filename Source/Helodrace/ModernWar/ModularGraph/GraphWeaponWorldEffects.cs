@@ -135,10 +135,11 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2? muzzle = assembly.MuzzlePoint;
             if (muzzle != null)
                 Muzzle(GraphMuzzleFx.For(GraphMuzzleSettings.From(comp)), GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose), pose);
-            Material casing = comp.Frame.casingTexPath.NullOrEmpty() ? null : MaterialPool.MatFrom(comp.Frame.casingTexPath, ShaderDatabase.Cutout);
+            string casingPath = comp.CasingTexPath;
+            Material casing = casingPath.NullOrEmpty() ? null : MaterialPool.MatFrom(casingPath, ShaderDatabase.Cutout);
             if (casing != null && comp.Performance?.HasGas == true)
             {
-                Casing thrown = Eject(comp, casing, pose);
+                Casing thrown = Eject(comp, casing, casingPath, pose);
                 if (thrown != null) effects.Add(thrown);
             }
         }
@@ -147,7 +148,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// The fired case of a shot. Its image is the case part of the chambered round's image (head at the left,
         /// same pixel size), so it starts exactly where the round was drawn at the upper's chamber point.
         /// </summary>
-        private Casing Eject(CompGraphModularWeapon comp, Material material, GraphAimPose pose)
+        private Casing Eject(CompGraphModularWeapon comp, Material material, string casingPath, GraphAimPose pose)
         {
             GraphWeaponAssembly assembly = comp.Assembly;
             Vector2? chamber = assembly.ChamberRound, port = assembly.EjectionPort;
@@ -179,7 +180,7 @@ namespace Helodrace.ModernWar.ModularGraph
             return new Casing
             {
                 material = material,
-                outline = GraphCasingOutline.For(comp.Frame.casingTexPath, pixels),
+                outline = GraphCasingOutline.For(casingPath, pixels),
                 flight = new GraphCasingFlight(setup, random),
                 size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
                 flipped = pose.flipped,
@@ -194,6 +195,42 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (delayTicks <= 0) GunCasings.Throw(map, mote, at, angle);
             else pendingCases.Add(new PendingCase { dueTick = Find.TickManager.TicksGame + delayTicks, mote = mote, at = at, angle = angle });
+        }
+
+        /// <summary>
+        /// Drops a spent 40x46mm grenade case out of an open launcher breech (M203, M79) with the same
+        /// gravity, bounce, skid and ground-rest physics as AR-15 rifle casings.
+        /// </summary>
+        public void DropGrenadeCase(Vector3 at, float bodyAngle, bool flipped,
+            string texPath = "Weapons/ColdWar/Projectiles/40mmLow/HD_40MMLow_cartridge")
+        {
+            if (texPath.NullOrEmpty()) return;
+            Material material = MaterialPool.MatFrom(texPath, ShaderDatabase.Cutout);
+            if (material == null) return;
+            float rad = bodyAngle * (MathF.PI / 180f);
+            Vector2 bore = new Vector2(MathF.Cos(rad), -MathF.Sin(rad));
+            if (flipped) bore = -bore;
+            var setup = new GraphCasingFlight.Setup
+            {
+                chamberCenter = new Vector2(at.X, at.Z),
+                bore = bore,
+                bodyAngle = bodyAngle + Rand.Range(-25f, 25f),
+                caseLength = 0.14f,
+                fromPort = true,
+                drop = true,
+            };
+            effects.Add(new Casing
+            {
+                material = material,
+                outline = null,
+                flight = new GraphCasingFlight(setup, random),
+                size = new Vector2(0.22f, 0.22f),
+                flipped = flipped,
+                receiverAltitude = at.Y,
+                aboveGunAltitude = AltitudeLayer.MoteOverhead.AltitudeFor() - 0.02f,
+                start = clock,
+            });
+            GunCasings.CountThrown();
         }
 
         /// <summary>Starts the generated flash and smoke of one shot at a muzzle, pointing along the pose.</summary>

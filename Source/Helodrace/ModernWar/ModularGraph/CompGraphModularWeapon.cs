@@ -24,6 +24,7 @@ namespace Helodrace.ModernWar.ModularGraph
     public sealed class CompGraphModularWeapon : ThingComp
     {
         private List<GraphWeaponPartDef> parts = new List<GraphWeaponPartDef>();
+        private Dictionary<string, int> partSteps = new Dictionary<string, int>();
         private float gasSetting = 1f;
         private ThingDef ammo;
         private GraphWeaponAssembly assembly;
@@ -60,6 +61,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public GraphWeaponFrameDef Frame => GraphWeaponFrameDef.For(parent.def);
         public IReadOnlyList<GraphWeaponPartDef> Parts => parts;
+        public IReadOnlyDictionary<string, int> PartSteps => partSteps;
 
         public float GasSetting
         {
@@ -74,7 +76,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        public GraphWeaponAssembly Assembly => assembly ??= GraphWeaponAssembly.Solve(parts);
+        public GraphWeaponAssembly Assembly => assembly ??= GraphWeaponAssembly.Solve(parts, partSteps);
 
         /// <summary>True when an adjustable gas block is fitted; only then can the gas setting leave the factory setting.</summary>
         public bool GasAdjustable => GraphWeaponPerformance.GasAdjustable(Assembly);
@@ -97,13 +99,29 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        /// <summary>Loaded ammunition: the chosen cartridge if the frame lists it, else the factory one.</summary>
-        public ThingDef Ammo => Frame?.AmmoOption(ammo) != null ? ammo : Frame?.defaultAmmo;
+        /// <summary>True when the installed barrel chambers a big-bore cartridge such as .458 SOCOM.</summary>
+        public bool IsBigBore => GraphAmmo.IsBigBore(Frame, Assembly);
 
-        /// <summary>Loads another listed cartridge; the report and flash follow it.</summary>
+        /// <summary>Casing texture for the installed calibre (big-bore conversion when active, else the frame default).</summary>
+        public string CasingTexPath => Frame == null ? null
+            : IsBigBore && !Frame.bigBoreCasingTexPath.NullOrEmpty() ? Frame.bigBoreCasingTexPath : Frame.casingTexPath;
+
+        /// <summary>Loaded ammunition: the chosen cartridge if the frame lists it and it fits the barrel caliber, else the caliber's default.</summary>
+        public ThingDef Ammo
+        {
+            get
+            {
+                GraphAmmoOption chosen = Frame?.AmmoOption(ammo);
+                if (chosen != null && GraphAmmo.MatchesCaliber(Frame, Assembly, chosen)) return ammo;
+                return GraphAmmo.DefaultForCaliber(Frame, Assembly);
+            }
+        }
+
+        /// <summary>Loads another listed cartridge matching the barrel's caliber; the report and flash follow it.</summary>
         public void SetAmmo(ThingDef next)
         {
-            if (Frame?.AmmoOption(next) == null) return;
+            GraphAmmoOption option = Frame?.AmmoOption(next);
+            if (option == null || !GraphAmmo.MatchesCaliber(Frame, Assembly, option)) return;
             ammo = next;
             gunshot = null;
             InvalidateStats();
@@ -185,7 +203,10 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>Rounds to draw in the inserted magazine: the integration's count, <see cref="MagazineRounds"/>, or a full magazine.</summary>
         public int MagazineRoundsShown(GraphWeaponPartDef magazine)
-            => System.Math.Max(0, System.Math.Min(magazine?.capacity ?? 0, ExternalReading?.rounds ?? MagazineRounds ?? magazine?.capacity ?? 0));
+        {
+            int cap = magazine?.CapacityFor(IsBigBore) ?? 0;
+            return System.Math.Max(0, System.Math.Min(cap, ExternalReading?.rounds ?? MagazineRounds ?? cap));
+        }
 
         /// <summary>Ammunition the magazine's rounds are drawn as: the integration's loaded round if the frame lists it, else <see cref="Ammo"/>.</summary>
         public ThingDef MagazineAmmoShown
@@ -197,19 +218,57 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        public void SetParts(List<GraphWeaponPartDef> next)
+        public void SetParts(List<GraphWeaponPartDef> next, Dictionary<string, int> nextSteps = null)
         {
             parts = next ?? new List<GraphWeaponPartDef>();
+            if (nextSteps != null)
+            {
+                partSteps = new Dictionary<string, int>(nextSteps);
+            }
+            else
+            {
+                var activeSlots = new HashSet<string>();
+                foreach (GraphWeaponPartDef p in parts)
+                    if (p != null) activeSlots.Add(p.slot);
+                var pruned = new Dictionary<string, int>();
+                foreach (KeyValuePair<string, int> kv in partSteps)
+                    if (activeSlots.Contains(kv.Key) && kv.Value != 0) pruned[kv.Key] = kv.Value;
+                partSteps = pruned;
+            }
             assembly = null;
             performance = null;
             gunshot = null;
             launcherResolved = false;
             // Without an adjustable gas block the port passes its fixed amount again.
             if (!GasAdjustable) gasSetting = 1f;
+            if (Frame != null && ammo != null && !GraphAmmo.MatchesCaliber(Frame, Assembly, Frame.AmmoOption(ammo)))
+                ammo = GraphAmmo.DefaultForCaliber(Frame, Assembly);
             InvalidateStats();
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
             NotifyChanged();
+        }
+
+        /// <summary>Moves the part in <paramref name="slot"/> to a discrete rail/stock-tube step. Returns false if out of bounds or blocked.</summary>
+        public bool TrySetPartStep(string slot, int targetStep, out GraphPartNode blocker)
+        {
+            blocker = null;
+            if (slot.NullOrEmpty()) return false;
+            GraphWeaponAssembly current = Assembly;
+            GraphPartNode node = current.InSlot(slot);
+            if (node == null || !current.CanMoveToStep(node, targetStep, out blocker)) return false;
+            if (node.step == targetStep) return true;
+            var updated = new Dictionary<string, int>(partSteps);
+            if (targetStep == 0) updated.Remove(slot);
+            else updated[slot] = targetStep;
+            partSteps = updated;
+            assembly = null;
+            performance = null;
+            gunshot = null;
+            InvalidateStats();
+            if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
+            NotifyChanged();
+            return true;
         }
 
         private readonly GraphThermalState thermal = new GraphThermalState();
@@ -335,7 +394,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public void ResetToFactory()
         {
-            SetParts(Frame == null ? null : GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(Frame.defaultParts), out _));
+            partSteps = new Dictionary<string, int>();
+            SetParts(Frame == null ? null : GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(Frame.defaultParts), out _), new Dictionary<string, int>());
             GasSetting = 1f;
         }
 
@@ -349,6 +409,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             base.PostExposeData();
             Scribe_Collections.Look(ref parts, "graphParts", LookMode.Def);
+            Scribe_Collections.Look(ref partSteps, "graphPartSteps", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
             Scribe_Defs.Look(ref ammo, "graphAmmo");
             Scribe_Deep.Look(ref launcherThing, "graphLauncher");
@@ -359,6 +420,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 launcherResolved = false;
                 parts ??= new List<GraphWeaponPartDef>();
                 parts.RemoveAll(part => part == null);
+                partSteps ??= new Dictionary<string, int>();
                 assembly = null;
                 performance = null;
                 gunshot = null;
@@ -386,7 +448,8 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             GraphWeaponPerformance stats = Performance;
             if (stats == null) return null;
-            if (!stats.CanFire) return "HDG_Inspect_CannotFire".Translate();
+            if (!stats.CanFire)
+                return (stats.CaliberMismatch ? "HDG_Inspect_CaliberMismatch".Translate() : "HDG_Inspect_CannotFire".Translate());
             string text = stats.HasFault
                 ? "HDG_Inspect_Reliability".Translate(stats.RoundsPerStoppage.ToString("0")).ToString()
                 : "";

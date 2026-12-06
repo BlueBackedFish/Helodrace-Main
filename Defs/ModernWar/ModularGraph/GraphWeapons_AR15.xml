@@ -308,13 +308,14 @@
     <internalStats><recoilImpulse>4.3</recoilImpulse><muzzleRise>3.2</muzzleRise><aimSpeed>52</aimSpeed><aimStability>65</aimStability><mechanicalPrecision>56</mechanicalPrecision><momentOfInertia>0.03</momentOfInertia><identificationDistanceMeters>250</identificationDistanceMeters><massPositionMeters>-0.03</massPositionMeters><receiverLengthMeters>0.18</receiverLengthMeters><naturalSupport>0.15</naturalSupport></internalStats>
     <!-- The tree-modding 5.56 ammunition: projectile, label and research come from those defs. -->
     <defaultAmmo>HD_Ammunition_556M855_Ammo</defaultAmmo>
+    <bigBoreCasingTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Case_458</bigBoreCasingTexPath>
     <ammoCutaway><li>upper_receiver</li><li>lower_receiver</li><li>magazine</li></ammoCutaway>
     <!-- Parts tree of the modding window: areas of the rifle, each listing its slots in order. -->
     <slotGroups>
       <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li><li>buffer_tube</li><li>buffer</li><li>stock</li></slots></li>
       <li><key>upper</key><slots><li>upper_receiver</li><li>bolt_carrier</li><li>bolt</li><li>charging_handle</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li><li>gas_block</li><li>gas_tube</li><li>handguard</li><li>handguard_lower</li><li>underbarrel</li><li>muzzle</li><li>suppressor</li></slots></li>
-      <li><key>rail</key><slots><li>carry_handle</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>foregrip</li></slots></li>
+      <li><key>rail</key><slots><li>carry_handle</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>rail_top</li><li>rail_side</li><li>weapon_light</li><li>foregrip</li><li>rail_panel_top</li><li>rail_panel_side</li><li>rail_panel_bottom</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <ammunition>
@@ -327,6 +328,12 @@
       <li><ammo>HD_Ammunition_556M196_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M196</roundTexPath></li>
       <li><ammo>HD_Ammunition_556M856_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M856</roundTexPath></li>
       <li><ammo>HD_Ammunition_556M856A1_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M856A1</roundTexPath></li>
+      <li><ammo>HD_Ammunition_458Socom300_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Socom</roundTexPath><boreMm>11.63</boreMm></li>
+      <li><ammo>HD_Ammunition_458SocomTacTx_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458TacTx</roundTexPath><boreMm>11.63</boreMm></li>
+      <li><ammo>HD_Ammunition_458Socom325Ftx_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Ftx</roundTexPath><boreMm>11.63</boreMm></li>
+      <li><ammo>HD_Ammunition_458Socom300Xp_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458XP</roundTexPath><boreMm>11.63</boreMm></li>
+      <li><ammo>HD_Ammunition_458Socom405Cast_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Cast</roundTexPath><boreMm>11.63</boreMm></li>
+      <li><ammo>HD_Ammunition_458Socom500Sub_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Sub500</roundTexPath><boreMm>11.63</boreMm></li>
     </ammunition>
     <inspectPoses>
       <li>

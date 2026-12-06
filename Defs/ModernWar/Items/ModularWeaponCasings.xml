@@ -118,4 +118,12 @@
     <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.26</archHeight><archDuration>0.4</archDuration><speedPerTime>-2.8</speedPerTime></mote>
   </ThingDef>
 
+  <ThingDef ParentName="MoteBase">
+    <defName>HD_Mote_Shell458_Mote</defName>
+    <label>.458 SOCOM cartridge case</label>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_458Socom</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.20,0.20)</drawSize></graphicData>
+    <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.25</archHeight><archDuration>0.4</archDuration><speedPerTime>-2.8</speedPerTime></mote>
+  </ThingDef>
+
 </Defs>

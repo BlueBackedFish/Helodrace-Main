@@ -33,6 +33,8 @@ namespace Helodrace.ModernWar.ModularGraph
             public float? deflector;
             /// <summary>No chamber point: the case appears in the port already thrown.</summary>
             public bool fromPort;
+            /// <summary>Gravity drop from an open breech (M203/M79 40mm case): softer toss and heavier tumble than a rifle ejector.</summary>
+            public bool drop;
         }
 
         public struct Sample
@@ -115,11 +117,12 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2 boreOrigin = setup.chamberCenter - setup.bore * half - new Vector2(0f, GunHeight);
             float height = GunHeight;
             float bolt = setup.fromPort ? 0f : BoltSpeed(releaseAt);
-            float vu = -(0.7f * bolt + 0.2f * (float)random.NextDouble());
-            float vr = 1.3f + 0.4f * (float)random.NextDouble();
-            float vh = 0.5f + 0.4f * (float)random.NextDouble();
+            float vu = setup.drop ? -(0.12f + 0.28f * (float)random.NextDouble()) : -(0.7f * bolt + 0.2f * (float)random.NextDouble());
+            float vr = setup.drop ? 0.25f + 0.35f * (float)random.NextDouble() : 1.3f + 0.4f * (float)random.NextDouble();
+            float vh = setup.drop ? 0.05f + 0.18f * (float)random.NextDouble() : 0.5f + 0.4f * (float)random.NextDouble();
             float yaw = setup.bodyAngle + swing;
-            float spin = 700f + 600f * (float)random.NextDouble();
+            float spin = (setup.drop ? 240f + 240f * (float)random.NextDouble() : 700f + 600f * (float)random.NextDouble())
+                * (setup.drop && random.Next(2) == 0 ? -1f : 1f);
             bool landed = false, resting = false;
             flight.Add(new Sample { position = center, yaw = yaw });
             for (float t = 0f; t < MaxFlight; t += Step)

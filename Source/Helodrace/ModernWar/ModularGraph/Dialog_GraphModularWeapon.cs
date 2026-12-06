@@ -120,10 +120,11 @@ namespace Helodrace.ModernWar.ModularGraph
         private bool launcherLoaded, launcherInit;
         private float launcherBarrelPx;
 
-        /// <summary>Parts, gas setting and ammunition before one change, for the undo button.</summary>
+        /// <summary>Parts, step positions, gas setting and ammunition before one change, for the undo button.</summary>
         private sealed class Snapshot
         {
             public List<GraphWeaponPartDef> parts;
+            public Dictionary<string, int> steps;
             public float gas;
             public ThingDef ammo;
         }
@@ -193,12 +194,12 @@ namespace Helodrace.ModernWar.ModularGraph
         // ---------------------------------------------------------------- changes
 
         private void InstallPart(GraphWeaponPartDef part, List<GraphWeaponPartDef> next,
-            List<GraphWeaponPartDef> dropped, bool loose)
+            List<GraphWeaponPartDef> dropped, bool loose, Dictionary<string, int> nextSteps = null)
         {
             double now = Now;
             PushUndo();
             AddGhosts(dropped, now);
-            comp.SetParts(next);
+            comp.SetParts(next, nextSteps);
             installedAt[part] = now;
             // Children that stayed may have moved to a new parent position; replay their slide too.
             foreach (GraphPartNode child in comp.Assembly.Children(comp.Assembly.NodeFor(part)))
@@ -211,12 +212,36 @@ namespace Helodrace.ModernWar.ModularGraph
         private void RemovePart(GraphWeaponPartDef part)
         {
             List<GraphWeaponPartDef> dropped;
-            List<GraphWeaponPartDef> next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), part, out dropped);
+            List<GraphWeaponPartDef> next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), part, out dropped, comp.PartSteps);
             PushUndo();
             AddGhosts(dropped, Now);
             comp.SetParts(next);
             SoundDefOf.Tick_Low.PlayOneShotOnCamera();
             AfterPartsChanged();
+        }
+
+        /// <summary>Moves the currently selected adjustable part to <paramref name="targetStep"/>.</summary>
+        public bool SetSelectedPartStep(int targetStep)
+        {
+            if (selectedSlot == null) return false;
+            GraphPartNode node = comp.Assembly.InSlot(selectedSlot);
+            if (node == null || !node.IsAdjustable) return false;
+            if (node.step == targetStep) return true;
+            if (!comp.Assembly.CanMoveToStep(node, targetStep, out GraphPartNode blocker))
+            {
+                if (blocker != null)
+                    ShowMessage("HDG_Message_RailBlocked".Translate(node.def.LabelCap, blocker.def.LabelCap));
+                return false;
+            }
+            PushUndo();
+            if (!comp.TrySetPartStep(selectedSlot, targetStep, out blocker))
+            {
+                if (undo.Count > 0) undo.RemoveAt(undo.Count - 1);
+                return false;
+            }
+            SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
+            AfterPartsChanged();
+            return true;
         }
 
         /// <summary>Puts every factory part back, as the header's button does.</summary>
@@ -242,15 +267,29 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void PushUndo()
         {
-            undo.Add(new Snapshot { parts = comp.Parts.ToList(), gas = comp.GasSetting, ammo = comp.Ammo });
+            undo.Add(new Snapshot
+            {
+                parts = comp.Parts.ToList(),
+                steps = new Dictionary<string, int>(comp.PartSteps),
+                gas = comp.GasSetting,
+                ammo = comp.Ammo,
+            });
             if (undo.Count > UndoLimit) undo.RemoveAt(0);
         }
 
         /// <summary>Changes the undo button can take back.</summary>
         public int UndoCount => undo.Count;
 
+        private static bool StepsEqual(IReadOnlyDictionary<string, int> a, IReadOnlyDictionary<string, int> b)
+        {
+            if (a.Count != b.Count) return false;
+            foreach (KeyValuePair<string, int> kv in a)
+                if (!b.TryGetValue(kv.Key, out int val) || val != kv.Value) return false;
+            return true;
+        }
+
         /// <summary>
-        /// Takes back the last part, gas or ammunition change: parts that leave slide off,
+        /// Takes back the last part, position, gas or ammunition change: parts that leave slide off,
         /// parts that come back slide in, and a different cartridge is loaded by hand again.
         /// </summary>
         public bool Undo()
@@ -259,11 +298,11 @@ namespace Helodrace.ModernWar.ModularGraph
             Snapshot last = undo[undo.Count - 1];
             undo.RemoveAt(undo.Count - 1);
             double now = Now;
-            if (!last.parts.SequenceEqual(comp.Parts))
+            if (!last.parts.SequenceEqual(comp.Parts) || !StepsEqual(last.steps, comp.PartSteps))
             {
                 List<GraphWeaponPartDef> returning = last.parts.Where(part => !comp.Parts.Contains(part)).ToList();
                 AddGhosts(comp.Parts.Where(part => !last.parts.Contains(part)).ToList(), now);
-                comp.SetParts(new List<GraphWeaponPartDef>(last.parts));
+                comp.SetParts(new List<GraphWeaponPartDef>(last.parts), last.steps);
                 foreach (GraphWeaponPartDef part in returning) installedAt[part] = now;
                 SoundDefOf.Tick_Low.PlayOneShotOnCamera();
                 AfterPartsChanged();
@@ -281,6 +320,8 @@ namespace Helodrace.ModernWar.ModularGraph
         private void AfterPartsChanged()
         {
             ForgetCandidate();
+            if (selectedSlot != null && !SlotAvailableInTree(selectedSlot, comp.Assembly, comp.Performance))
+                selectedSlot = VisibleSlots.FirstOrDefault() ?? groups.FirstOrDefault()?.slots.FirstOrDefault();
             GraphWeaponPerformance stats = comp.Performance;
             if (stats != null && stats.Capacity == 0) animator.RoundsLoaded = 0;
             else if (stats != null && (animator.RoundsLoaded <= 0 || animator.RoundsLoaded > stats.Capacity))
@@ -324,9 +365,11 @@ namespace Helodrace.ModernWar.ModularGraph
             DrawAmmoChangeLabel(now);
             DrawMuzzleFlash(now);
             if (showLinks) DrawLinks();
+            DrawPositionOverlay();
             DrawSlotBoxLines();
             HandlePreviewMouse(local);
             DrawSlotBoxes(local);
+            DrawPositionBar(local);
             DrawPreviewStatus(local, stats);
             GUI.EndGroup();
         }
@@ -848,10 +891,10 @@ namespace Helodrace.ModernWar.ModularGraph
             candidateParts = null;
             candidateDropped = null;
             if (shown == null || comp.Assembly.NodeFor(shown) != null) return;
-            bool loose;
-            candidateParts = GraphWeaponAssembly.Install(comp.Parts.ToList(), shown, out candidateDropped, out loose);
+            candidateParts = GraphWeaponAssembly.Install(comp.Parts.ToList(), shown, comp.PartSteps,
+                out candidateDropped, out _, out _, out Dictionary<string, int> candidateSteps);
             if (candidateParts == null) return;
-            GraphPartNode node = GraphWeaponAssembly.Solve(candidateParts).NodeFor(shown);
+            GraphPartNode node = GraphWeaponAssembly.Solve(candidateParts, candidateSteps).NodeFor(shown);
             if (node != null && node.supported) candidateNode = node;
         }
 
@@ -952,7 +995,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private int MagazineRoundsShown(GraphWeaponPartDef magazine)
         {
             if (animator.RoundsLoaded < 0) return comp.MagazineRoundsShown(magazine);
-            return Math.Max(0, Math.Min(magazine.capacity, animator.RoundsLoaded - (chamberAmmo != null ? 1 : 0)));
+            return Math.Max(0, Math.Min(magazine.CapacityFor(comp.IsBigBore), animator.RoundsLoaded - (chamberAmmo != null ? 1 : 0)));
         }
 
         /// <summary>Opacity of the upper receiver, which hides the chambered round's brass where the barrel does not.</summary>
@@ -1105,12 +1148,12 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
                 foreach (GraphPartLayer layer in node.def.layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
-                if (node.def.magazineStack != null)
+                if (node.def.StackFor(comp.IsBigBore) != null)
                 {
                     // The rounds left in the magazine, below the feed-lip round (AddRounds draws that one). They move
                     // and fade with the magazine; no node, so they get no selection rim.
                     stackLayers.Clear();
-                    GraphMagazineStackUtility.AddLayers(node.def, comp.Frame.AmmoOption(comp.MagazineAmmoShown)?.roundTexPath, MagazineRoundsShown(node.def), 2, stackLayers);
+                    GraphMagazineStackUtility.AddLayers(node.def, comp.Frame.AmmoOption(comp.MagazineAmmoShown)?.roundTexPath, MagazineRoundsShown(node.def), 2, stackLayers, comp.IsBigBore);
                     foreach (GraphPartLayer layer in stackLayers)
                         drawItems.Add(new DrawItem { part = node.def, layer = layer, shift = shift, alpha = alpha });
                 }
@@ -1281,8 +1324,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void DrawCasings(double now)
         {
-            Texture2D casing = comp.Frame.casingTexPath.NullOrEmpty() ? null
-                : ContentFinder<Texture2D>.Get(comp.Frame.casingTexPath, false);
+            Texture2D casing = comp.CasingTexPath.NullOrEmpty() ? null
+                : ContentFinder<Texture2D>.Get(comp.CasingTexPath, false);
             if (casing == null) return;
             UnityEngine.Color previous = GUI.color;
             float seconds = animator.CasingSeconds;

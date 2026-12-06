@@ -283,7 +283,7 @@ namespace Helodrace
             get
             {
                 CompGraphModularWeapon graph = Graph;
-                if (graph?.Frame != null) return PersonalMixedOptions.ForFrame(graph.Frame);
+                if (graph?.Frame != null) return PersonalMixedOptions.ForFrame(graph.Frame, graph.IsBigBore);
                 CompModularWeaponNode root = TreeRoot;
                 if (root != null) return PersonalMixedOptions.ForProjectile(root.ProjectileOverride);
                 return Array.Empty<MixedRoundOption>();
@@ -295,6 +295,7 @@ namespace Helodrace
         {
             get
             {
+                if (Graph?.IsBigBore == true) return MixedAmmoStyle.PistolMagazine;
                 int capacity = Capacity;
                 return capacity >= 50 ? MixedAmmoStyle.BeltBox
                     : capacity > 0 && capacity <= 17 ? MixedAmmoStyle.PistolMagazine
@@ -376,22 +377,24 @@ namespace Helodrace
     /// <summary>Round options of personal rifles, cached per calibre.</summary>
     public static class PersonalMixedOptions
     {
-        private static readonly Dictionary<GraphWeaponFrameDef, List<MixedRoundOption>> byFrame =
-            new Dictionary<GraphWeaponFrameDef, List<MixedRoundOption>>();
+        private static readonly Dictionary<(GraphWeaponFrameDef, bool), List<MixedRoundOption>> byFrame =
+            new Dictionary<(GraphWeaponFrameDef, bool), List<MixedRoundOption>>();
         private static readonly Dictionary<string, List<MixedRoundOption>> byCaliber =
             new Dictionary<string, List<MixedRoundOption>>(StringComparer.OrdinalIgnoreCase);
         private static Dictionary<ThingDef, string> caliberOfProjectile;
 
-        public static IReadOnlyList<MixedRoundOption> ForFrame(GraphWeaponFrameDef frame)
+        public static IReadOnlyList<MixedRoundOption> ForFrame(GraphWeaponFrameDef frame, bool bigBore = false)
         {
-            if (byFrame.TryGetValue(frame, out List<MixedRoundOption> options)) return options;
+            var key = (frame, bigBore);
+            if (byFrame.TryGetValue(key, out List<MixedRoundOption> options)) return options;
             options = new List<MixedRoundOption>();
             foreach (GraphAmmoOption ammo in frame.ammunition)
             {
+                if (ammo.IsBigBore != bigBore) continue;
                 MixedRoundOption option = MixedRoundOption.FromAmmunitionPart(ammo.ammo);
                 if (option != null && options.All(o => o.projectile != option.projectile)) options.Add(option);
             }
-            byFrame[frame] = options;
+            byFrame[key] = options;
             return options;
         }
 
