@@ -680,7 +680,7 @@ public sealed partial class Checks : GameComponent
         Check(emptyReload?.variant == GraphAnimVariant.Empty && tacticalReload?.variant == GraphAnimVariant.Tactical && idle != null
               && emptyReload.events.Any(e => e.name == "BoltRelease") && !tacticalReload.tracks.Any(t => t.channel == "handle"),
             $"An empty rifle gets an empty reload ({emptyReload?.defName}), a loaded one a tactical reload ({tacticalReload?.defName}) without charging, idles exist ({idle?.defName})");
-        GraphWeaponAnimDef boltCatchReload = DefDatabase<GraphWeaponAnimDef>.GetNamed("HDGA_M4A1_ReloadEmpty");
+        GraphWeaponAnimDef boltCatchReload = DefDatabase<GraphWeaponAnimDef>.GetNamed("HDGA_M4A1_ReloadEmptyRetention");
         GraphWeaponAnimPlayer.Play(heldComp, boltCatchReload);
         GraphAnimSample lockedSample = GraphWeaponAnimPlayer.Sample(heldComp, holders[0].equipment.Primary);
         Check(lockedSample?.carrier != null && Math.Abs(lockedSample.carrier.Value - GraphWeaponAnimator.HoldOpenTravel) < 1e-4f,
@@ -702,7 +702,7 @@ public sealed partial class Checks : GameComponent
         GraphWeaponAnimPlayer.Stop(heldComp);
         heldComp.MagazineRounds = null;
         // Retention reload: two magazines in the hand, each outlined on its own; the old one keeps its count.
-        GraphWeaponAnimDef retention = DefDatabase<GraphWeaponAnimDef>.GetNamed("HDGA_M4A1_Reload");
+        GraphWeaponAnimDef retention = DefDatabase<GraphWeaponAnimDef>.GetNamed("HDGA_M4A1_ReloadTacticalHold");
         heldComp.MagazineRounds = 7;
         GraphWeaponAnimPlayer.Play(heldComp, retention);
         float bothInHand = retention.events.First(e => e.name == "MagOut").t + 0.2f;
@@ -927,8 +927,16 @@ public sealed partial class Checks : GameComponent
         Check(barrelTile.status == GraphTileStatus.Loose && barrelTile.next != null, "The rifle barrel's tile says it fits loosely");
         dialog.SelectSlot("handguard");
         var railTile = dialog.CatalogTiles.First(t => t.part == Part("HDG_AR15_Handguard_RIS2"));
-        Check(railTile.status == GraphTileStatus.NoMount && !railTile.missing.NullOrEmpty() && !railTile.Usable,
-            "The free-floating rail's tile says it has no mount (needs: " + railTile.missing + ")");
+        Check(railTile.status == GraphTileStatus.Conflict && !railTile.conflictReason.NullOrEmpty() && !railTile.Usable,
+            "The free-floating rail's tile reports a conflict with the front sight block (" + railTile.conflictReason + ")");
+        dialog.SelectSlot("stock");
+        Check(dialog.CatalogTiles.Where(t => t.part != null).All(t => t.part != Part("HDG_AR15_Stock_A1") && t.part != Part("HDG_AR15_Stock_A2")),
+            "Fixed rifle stocks without a matching socket are hidden from the carbine stock catalog");
+        Check(dialog.SetSelectedPartStep(-3) && catalogComp.Assembly.InSlot("stock").step == -3 && Math.Abs(catalogComp.Assembly.InSlot("stock").shift.X + 114f) < 0.5f,
+            "Carbine stock snaps to discrete buffer-tube positions (-3 = -114 px)");
+        Check(!dialog.SetSelectedPartStep(-6) && catalogComp.Assembly.InSlot("stock").step == -3,
+            "Carbine stock cannot move past the 6th buffer-tube detent");
+        dialog.SetSelectedPartStep(0);
         dialog.SelectSlot(Dialog_GraphModularWeapon.AmmoSlot);
         Check(dialog.CatalogTiles.Count == 9 && dialog.CatalogTiles.Count(t => t.status == GraphTileStatus.AmmoLoaded) == 1
               && dialog.CatalogTiles.All(t => t.ammo != null), "The ammunition slot's catalog shows the nine cartridges, one loaded");

@@ -27,6 +27,8 @@ namespace Helodrace.ModernWar.ModularGraph
             PersonalReload,
             /// <summary>Follows Combat Extended's reload job.</summary>
             JobReload,
+            /// <summary>Follows an underbarrel grenade launcher's reload progress.</summary>
+            LauncherReload,
         }
 
         private sealed class State
@@ -107,7 +109,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (candidates.Count == 0) return null;
             // Prefer the clips made for this variant or stoppage over the general ones; among them, pick by weight
             // (a tactical reload may keep the old magazine or drop it).
-            if (kind != GraphAnimKind.Idle && candidates.Exists(def => Exact(def, kind, variant, stoppage)))
+            if ((kind == GraphAnimKind.Reload || kind == GraphAnimKind.ClearStoppage) && candidates.Exists(def => Exact(def, kind, variant, stoppage)))
                 candidates.RemoveAll(def => !Exact(def, kind, variant, stoppage));
             float total = 0f;
             foreach (GraphWeaponAnimDef def in candidates) total += Math.Max(0f, def.weight);
@@ -148,6 +150,9 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 case Driver.PersonalReload:
                     time = (equipment.TryGetComp<CompPersonalMagazine>()?.ReloadProgress ?? 1f) * state.def.length;
+                    break;
+                case Driver.LauncherReload:
+                    time = (comp.Launcher?.ReloadProgress ?? 1f) * state.def.length;
                     break;
                 case Driver.JobReload:
                     float progress = state.jobTicks <= 0 ? 1f
@@ -207,6 +212,19 @@ namespace Helodrace.ModernWar.ModularGraph
                 return;
             }
             if (state.def != null && state.driver == Driver.JobReload) state.def = null;
+
+            // Reload of an installed underbarrel grenade launcher (M203).
+            CompModularUnderbarrelLauncher launcher = comp.Launcher;
+            if (launcher != null && launcher.Reloading)
+            {
+                if (!preview && (state.def == null || state.driver != Driver.LauncherReload))
+                {
+                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.LauncherReload, GraphAnimVariant.Any, GraphStoppage.None);
+                    if (def != null) Start(comp, def, Driver.LauncherReload, def.length, false);
+                }
+                return;
+            }
+            if (state.def != null && state.driver == Driver.LauncherReload) state.def = null;
 
             // Idle checks (chamber, magazine, inspection) while standing drafted and waiting: never while aiming,
             // moving, doing another job or in a mental state, and not on a rifle locked open (it waits for its reload).
@@ -268,6 +286,7 @@ namespace Helodrace.ModernWar.ModularGraph
                         case "handle": sample.handle = v; break;
                         case "trigger": sample.trigger = v; break;
                         case "hammer": sample.hammer = v; break;
+                        case "launcher": sample.launcher = v; break;
                     }
                     continue;
                 }
@@ -295,7 +314,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphAnimSample.Move move;
                 string slot = null;
                 bool spare = target.StartsWith("spare:");
+                bool launcherRound = target == "launcher:round";
                 if (target == "weapon") move = sample.weapon;
+                else if (launcherRound) move = sample.launcherRound;
                 else
                 {
                     slot = target.Substring(spare ? 6 : 5);
@@ -311,7 +332,8 @@ namespace Helodrace.ModernWar.ModularGraph
                         break;
                     case "visible": move.hidden |= v < 0.5f; break;
                 }
-                if (slot == null) sample.weapon = move;
+                if (target == "weapon") sample.weapon = move;
+                else if (launcherRound) { sample.launcherRound = move; sample.hasLauncherRound = true; }
                 else if (spare) sample.spares[slot] = move;
                 else sample.slots[slot] = move;
                 hasSpare |= spare;

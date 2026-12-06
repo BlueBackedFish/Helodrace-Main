@@ -43,5 +43,5 @@ ul { list-style: none; margin: 0; padding: 0; }
 #transport { display: flex; gap: 10px; align-items: center; padding: 4px 10px; flex-wrap: wrap; }
 #timeText { font-variant-numeric: tabular-nums; min-width: 60px; }
 #tl { width: 100%; height: 100%; display: block; }
-.k-Reload, .k-ClearStoppage, .k-Idle { display: none !important; }
-body.kind-Reload .k-Reload, body.kind-ClearStoppage .k-ClearStoppage, body.kind-Idle .k-Idle { display: grid !important; }
+.k-Reload, .k-LauncherReload, .k-ClearStoppage, .k-Idle { display: none !important; }
+body.kind-Reload .k-Reload, body.kind-LauncherReload .k-LauncherReload, body.kind-ClearStoppage .k-ClearStoppage, body.kind-Idle .k-Idle { display: grid !important; }

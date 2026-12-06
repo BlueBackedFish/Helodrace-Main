@@ -43,6 +43,8 @@ namespace Helodrace.ModernWar.ModularGraph
             Spare,
             /// <summary>Charging handle layers, pulled back by the handle travel, then moved with their part.</summary>
             Handle,
+            /// <summary>Underbarrel launcher barrel layers, slid forward by the launcher travel.</summary>
+            LauncherBarrel,
         }
 
         public sealed class ClipPart
@@ -130,11 +132,13 @@ namespace Helodrace.ModernWar.ModularGraph
             var movedSlots = new HashSet<string>();
             var spareSlots = new HashSet<string>();
             bool handle = false;
+            bool launcher = false;
             foreach (GraphAnimTrack track in def.tracks)
             {
                 if (track.target.StartsWith("slot:")) movedSlots.Add(track.target.Substring(5));
                 else if (track.target.StartsWith("spare:")) spareSlots.Add(track.target.Substring(6));
                 else if (track.target == "pose" && track.channel == "handle") handle = true;
+                else if (track.target == "pose" && track.channel == "launcher") launcher = true;
             }
             result = new ClipOutline();
             var still = new List<(GraphPartLayer, Vector2)>();
@@ -143,14 +147,17 @@ namespace Helodrace.ModernWar.ModularGraph
                 bool moved = MovesWith(node, movedSlots);
                 var own = new List<(GraphPartLayer, Vector2)>();
                 var handleLayers = new List<(GraphPartLayer, Vector2)>();
+                var launcherLayers = new List<(GraphPartLayer, Vector2)>();
                 foreach (GraphPartLayer layer in node.def.layers)
                 {
                     if (handle && layer.motion == GraphPartMotion.ChargingHandle) handleLayers.Add((layer, node.shift));
+                    else if (launcher && layer.motion == GraphPartMotion.LauncherBarrel) launcherLayers.Add((layer, node.shift));
                     else if (moved) own.Add((layer, node.shift));
                     else still.Add((layer, node.shift));
                 }
                 if (own.Count > 0) AddPart(result, own, node, ClipPartKind.Slot);
                 if (handleLayers.Count > 0) AddPart(result, handleLayers, node, ClipPartKind.Handle);
+                if (launcherLayers.Count > 0) AddPart(result, launcherLayers, node, ClipPartKind.LauncherBarrel);
                 if (spareSlots.Contains(node.def.slot))
                 {
                     var spare = new List<(GraphPartLayer, Vector2)>();

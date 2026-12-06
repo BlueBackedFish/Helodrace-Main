@@ -13,6 +13,8 @@ namespace Helodrace.ModernWar.ModularGraph
         Reload,
         /// <summary>Clears a stoppage (tap-rack, double feed); chosen by <see cref="GraphWeaponAnimDef.stoppage"/>.</summary>
         ClearStoppage,
+        /// <summary>Plays while an underbarrel grenade launcher (M203) is reloaded; stretched to the reload's length.</summary>
+        LauncherReload,
         /// <summary>Played now and then while the holder stands drafted and is not aiming.</summary>
         Idle,
     }
@@ -158,7 +160,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static readonly HashSet<string> PartChannels = new HashSet<string> { "x", "y", "rot", "visible" };
-        private static readonly HashSet<string> PoseChannels = new HashSet<string> { "carrier", "handle", "trigger", "hammer" };
+        private static readonly HashSet<string> PoseChannels = new HashSet<string> { "carrier", "handle", "trigger", "hammer", "launcher" };
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -173,7 +175,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 bool pose = track.target == "pose";
                 bool part = track.target == "weapon" || track.target.StartsWith("slot:") || track.target.StartsWith("spare:")
-                    || track.target == "hand:left" || track.target == "hand:right";
+                    || track.target == "hand:left" || track.target == "hand:right" || track.target == "launcher:round";
                 if (!pose && !part) yield return "unknown track target " + track.target;
                 else if (pose && !PoseChannels.Contains(track.channel) || part && !PartChannels.Contains(track.channel))
                     yield return track.target + ": unknown channel " + track.channel;
@@ -206,7 +208,9 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Second copies of installed parts (<c>spare:</c> tracks), relative to the part's assembled place.</summary>
         public readonly Dictionary<string, Move> spares = new Dictionary<string, Move>();
         public Move weapon;
-        public float? carrier, handle, trigger, hammer;
+        public Move launcherRound;
+        public bool hasLauncherRound;
+        public float? carrier, handle, trigger, hammer, launcher;
         public Hand left, right;
         public GraphWeaponAnimDef def;
         /// <summary>The fresh magazine is in: draw it full.</summary>
@@ -217,7 +221,9 @@ namespace Helodrace.ModernWar.ModularGraph
             slots.Clear();
             spares.Clear();
             weapon = default;
-            carrier = handle = trigger = hammer = null;
+            launcherRound = default;
+            hasLauncherRound = false;
+            carrier = handle = trigger = hammer = launcher = null;
             left = right = default;
             def = null;
             magazineFull = false;
@@ -232,7 +238,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (move.hidden || move.offset != Vector2.Zero || move.rot != 0f) return true;
                 foreach (Move move in spares.Values)
                     if (!move.hidden) return true;
-                return handle > 0f;
+                return handle > 0f || launcher > 0f || (hasLauncherRound && !launcherRound.hidden);
             }
         }
     }

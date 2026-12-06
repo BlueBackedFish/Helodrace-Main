@@ -4,7 +4,7 @@
 
 const $ = id => document.getElementById(id);
 const PART_CHANNELS = ["x", "y", "rot", "visible"];
-const POSE_CHANNELS = ["carrier", "handle", "trigger", "hammer"];
+const POSE_CHANNELS = ["carrier", "handle", "trigger", "hammer", "launcher"];
 const CHANNEL_INFO = {
   x: { label: "x", min: -400, max: 400, step: 1, rest: 0 },
   y: { label: "y", min: -400, max: 600, step: 1, rest: 0 },

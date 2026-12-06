@@ -250,7 +250,7 @@ def clip_xml(clip):
     out.append("    <length>%s</length>" % fmt(clip.get("length", 1)))
     if clip.get("loop"):
         out.append("    <loop>true</loop>")
-    if clip.get("kind") in ("Idle", "Reload") and clip.get("weight", 1) != 1:
+    if clip.get("kind") in ("Idle", "Reload", "LauncherReload") and clip.get("weight", 1) != 1:
         out.append("    <weight>%s</weight>" % fmt(clip["weight"]))
     if clip.get("handTexPath"):
         out.append("    <handTexPath>%s</handTexPath>" % esc(clip["handTexPath"]))

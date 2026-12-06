@@ -28,8 +28,8 @@ import server  # noqa: E402  (Def reading and assembly shared with the editor)
 
 PAD = 400           # canvas margin around the assembled rifle, pixels
 RATE = 60.0         # samples per second
-POSE_MOTIONS = {"BoltCarrier", "ChargingHandle", "Spring"}
-POSE_RANGE = {"carrier": (0.0, 1.0), "handle": (0.0, 1.0), "trigger": (0.0, 14.0), "hammer": (0.0, 38.0)}
+POSE_MOTIONS = {"BoltCarrier", "ChargingHandle", "Spring", "LauncherBarrel"}
+POSE_RANGE = {"carrier": (0.0, 1.0), "handle": (0.0, 1.0), "trigger": (0.0, 14.0), "hammer": (0.0, 38.0), "launcher": (0.0, 1.0)}
 
 _alpha_cache = {}
 

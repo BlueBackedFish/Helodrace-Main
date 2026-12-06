@@ -42,6 +42,14 @@ namespace Helodrace.ModernWar.ModularGraph
         public static void ApplyWeapon(GraphAnimSample sample, CompGraphModularWeapon comp, ref Vector2 center, ref float angle)
             => Transform(WeaponMatrix(sample, comp), ref center, ref angle);
 
+        /// <summary>Places the animated grenade round relative to the launcher breech, then moves with the rifle.</summary>
+        public static bool ApplyLauncherRound(GraphAnimSample sample, CompGraphModularWeapon comp, Vector2 restCenter, ref Vector2 center, ref float angle)
+        {
+            if (!sample.hasLauncherRound || sample.launcherRound.hidden) return false;
+            Transform(Local(sample.launcherRound, restCenter) * WeaponMatrix(sample, comp), ref center, ref angle);
+            return true;
+        }
+
         /// <summary>Replaces the moving-part pose with the clip's pose channels.</summary>
         public static void Override(GraphAnimSample sample, ref GraphWeaponPose pose)
         {
@@ -54,6 +62,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             if (sample.trigger != null) pose.triggerAngle = sample.trigger.Value;
             if (sample.hammer != null) pose.hammerAngle = sample.hammer.Value;
+            if (sample.launcher != null) pose.launcherTravel = sample.launcher.Value;
         }
 
         /// <summary>Visible hands, when the clip has a hand picture.</summary>
