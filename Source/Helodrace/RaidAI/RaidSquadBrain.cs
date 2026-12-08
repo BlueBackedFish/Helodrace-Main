@@ -378,20 +378,25 @@ namespace Helodrace.RaidAI
         public static void Postfix(Pawn_MindState __instance, DamageInfo dinfo)
         {
             Pawn pawn = __instance.pawn;
+            if (pawn == null || !pawn.Spawned || pawn.Dead) return;
+            // Built-in suppression: every humanlike pawn hit by fire or blast, player included (design 10.4).
+            if (dinfo.Def != null && (dinfo.Def.isRanged || dinfo.Def.isExplosive))
+                GameComponent_RaidSuppression.Instance?.AddSuppression(pawn, GameComponent_RaidSuppression.HitAmount(dinfo.Amount));
             Thing instigator = dinfo.Instigator;
-            if (pawn == null || !pawn.Spawned || pawn.Dead || instigator == null || !instigator.HostileTo(pawn)) return;
+            if (instigator == null || !instigator.HostileTo(pawn)) return;
             RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
             if (member != null) RaidSquadBrain.OnCasualty(member, DangerKind.Hit, instigator, dinfo.Amount, GenTicks.TicksGame);
         }
     }
 
-    // Near misses are only counted per squad.
+    // Near misses suppress every humanlike pawn (design 10.4) and are counted per squad.
     [DoctrineRaidAI]
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.Notify_BulletImpactNearby))]
     public static class Patch_RaidAI_NearMiss
     {
         public static void Postfix(Pawn __instance)
         {
+            GameComponent_RaidSuppression.Instance?.AddSuppression(__instance, GameComponent_RaidSuppression.NearMissAmount);
             RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(__instance);
             if (member != null) RaidSquadBrain.DrillUnit(member).nearMisses++;
         }

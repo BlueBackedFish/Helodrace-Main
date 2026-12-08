@@ -190,7 +190,36 @@
 - **판정**: 기능 검사는 모두 통과했으나 **바닐라 대비 +10% 목표는 이번 측정에서 충족하지 못했다**. 교리 평균(2.103)은 Step 1.1 교리(2.200)보다 낮고, 이 모드 구성 요소의 직접 비용은 `RaidForces` 0.018~0.031ms/틱(Step 1까지 0.008~0.024)과 `RaidSpatialField` 0.002ms/틱(투영 1회 최대 0.09ms)으로 합계 약 0.03ms/틱이라 차이(0.23ms 평균)를 설명하지 못한다. 차이는 주로 바닐라 실행 2회(1.68·1.70)가 낮게 나온 데서 오며, 바닐라 실행 간 편차(1.68~2.23)가 목표 폭보다 크다. 다만 교리 실행은 세 번 모두 p99가 약 20ms인 반면 바닐라는 3회 중 2회가 7ms 안팎이어서, 교리 쪽의 간헐적 느린 틱(Step 1.1 이전부터 있던 `RaidForces` 단발 10~14ms 포함)은 여전히 남은 과제다.
 - **다음 확인**: 교대 실행을 5회 이상 늘려 중앙값으로 다시 비교하고, `RaidForces` 단발 스파이크를 `-hdMethodProfileTargets`로 `ScanSight`·`Decide`·`Review` 단위까지 분해한다. `FactionThreatGrid`의 `AvoidGrid` 연결은 성능 확인 뒤 검토한다.
 
-### Step 3 이후 (후속 단계 요약)
+### Step 3: N4 `SuppressionService` + 자체 제압 + CE 어댑터 경계
 
-- **Step 3 (N4 제압 + CE 어댑터)**: `SuppressionService` + CE 우선 통합(10.3).
+#### Step 3 결과 (2026-12-08)
+
+- **구현** (`RaidSuppression.cs` 신규, 설계 10.1~10.4):
+  - `SuppressionState`(정상·압박·제압), `ISuppressionProvider`(`Id`·`Priority`·`ExternalBehavior`·`IsAvailable`·`Level`·`State`·`IsReacting`). `SuppressionService`는 `Id`로 중복 제거해 등록하고, 사용 가능한 공급자 중 우선순위가 가장 높은 하나만 캐시해 쓴다(등록·해제 시 무효화). `IsCEActive`는 `CETeam.CombatExtended`(접미사 무시)를 한 번 조회한다. 본 어셈블리는 CE를 참조하지 않으며 CE 어댑터는 이후 `Compat/CombatExtended`에서 우선순위 100으로 등록한다. 검사용 `Unregister`·`ClearOverrideForTests`.
+  - `BuiltInSuppressionProvider`(우선순위 10, 자체 반응 없음): 교리 엔진이고 CE가 없을 때만 사용 가능하며, 이때만 `GameComponent_RaidSuppression` 생성자에서 등록된다. 압박 ≥0.30, 제압 ≥0.70.
+  - `[DoctrineRaidAI] GameComponent_RaidSuppression`: 근탄(`Notify_BulletImpactNearby`) +0.10, 원거리·폭발 피격 `min(0.45, 0.15 + 피해×0.015)`. **모든 인간형 폰(플레이어 포함)** 대칭, 엄폐(`TotalSurroundingCoverScore > 0.25`) 중 절반. 제압 중인 폰만 `Dictionary`+목록으로 추적하고 30틱마다 0.04 감소(엄폐 ×2, 8칸 안에 살아 있는 부대 지휘자 ×1.25). 목록이 비면 틱 비용 0. 레벨 ≥0.30에서 `HD_RaidSuppression` hediff(압박: 명중 ×0.85, 제압: ×0.65)를 붙이고 심각도를 레벨과 맞추며, 0이 되거나 사망·이탈 시 제거한다. 레벨은 저장하지 않고 불러올 때 hediff 심각도에서 복원한다.
+  - `MapComponent_RaidSuppressionCleanup`(엔진 무관 설치): 교리 엔진이 아니면 맵 로드 시 한 번 남은 hediff를 제거한다.
+  - Duty: `JobGiver_RaidGotoFocus`·`JobGiver_RaidHoldPosition`은 외부 반응 중(`IsReacting`) Job을 내지 않는다. 제압(Pinned) 폰은 철수 외 Duty에서 초점으로 걷지 않고, `HoldPosition`도 반경 밖에서 이동 대신 `Wait_Combat`을 낸다(설계 10.4 "엄폐 밖 이동 거부"를 두 이동 노드 모두에 적용). `RaidDuties.Interrupt`는 외부 반응 중 비긴급 중단을 하지 않는다(철수는 즉시 적용 유지).
+  - `CastPositionPreference`: 탐색당 한 번 시전자 제압 상태를 캐시하고, 목표가 있으면 엄폐 가중치를 `max(명령 가중치, 압박 0.30 / 제압 0.50)`로 정해 `CalculateOverallBlockChance`를 칸당 한 번만 부른다.
+- **검증**: `RaidAIPlanner.Tests` PASS 16·실패 0. `Start-Checks.ps1`(`raidai-step3-chk2`) **PASS 116개**(Step 3 20개 추가), job loop 오류 0, 빌드 경고 0.
+  - CE 없음 → 자체 공급자 활성, 근탄 패치 설치. 근탄+피격(2)으로 습격자·정착민 모두 0.280(정상, hediff 없음), 엄폐 폰 근탄 0.050. 근탄 1회 더 → 0.38 압박·hediff 1단계, 4회 더 → 0.78 제압·2단계(명중 0.982→0.970, 상한 근처라 차이가 작다). 제압 습격자는 전진 초점으로 걷지 않고 대기하며, 철수는 Goto를 받는다. 20회(600틱) 감소로 정상 복귀·hediff 제거·추적 목록 0. 정리 컴포넌트가 남은 hediff를 제거.
+  - 모의 CE 공급자(우선순위 100, 외부 반응): 자체 공급자를 대체하고 자체 제압은 더하지 않음. `GotoFocus`·`HoldPosition` Job 없음, 비긴급 중단은 걷기 Job 유지, 긴급(철수)은 중단. 해제 후 자체 공급자로 복귀하고 비긴급 중단이 다시 적용된다.
+  - 첫 실행의 실패 1건은 검사 오류였다: 바닐라가 끝난 `Job`을 풀에 돌려 다음 `MakeJob`에서 같은 객체를 재사용하므로, Job 비교를 참조 대신 `loadID`로 바꿨다.
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 교리/바닐라 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | p95 | p99 | `RaidForces` 평균/틱 / max | `RaidSpatialField` 평균/틱 / max | `RaidSuppression` 평균/틱 / max |
+  |---|---|---|---|---|---|---|---|---|
+  | step3-doc1 | 교리 | 2.177 | 41.4 | 4.22 | 19.71 | 0.0298 / 24.31 | 0.0025 / 0.74 | 0.0025 / 0.72 |
+  | step3-van1 | 바닐라 | 1.799 | 51.3 | 3.63 | 13.59 | — | — | — |
+  | step3-doc2 | 교리 | 2.043 | 84.8 | 4.23 | 19.39 | 0.0400 / 19.81 | 0.0021 / 0.14 | 0.0029 / 0.74 |
+  | step3-van2 | 바닐라 | 2.290 | 60.3 | 4.34 | 20.34 | — | — | — |
+  | step3-doc3 | 교리 | 2.203 | 47.2 | 4.43 | 21.10 | 0.0220 / 10.91 | 0.0021 / 0.07 | 0.0034 / 2.18 |
+  | step3-van3 | 바닐라 | 2.207 | 67.7 | 4.15 | 19.53 | — | — | — |
+
+  교리 평균 **2.141** / 중앙값 **2.177**, 바닐라 평균 **2.099** / 중앙값 **2.207** → 교리 **+2.0%**(평균), **−1.4%**(중앙값).
+- **판정**: 바닐라 대비 `+10%` 이내 목표를 충족했다. `GameComponent_RaidSuppression`의 틱 비용은 0.0025~0.0034ms/틱이며(감소 30틱마다, p95 0), 단발 max 2.18ms는 감소 중 hediff 제거·심각도 갱신에 따른 건강 상태 재계산으로 보인다. 바닐라 실행 간 편차(1.80~2.29)가 여전히 크고, `RaidForces` 단발 max(10.9~24.3ms)는 Step 2와 같은 남은 과제다.
+- **남은 일**: CE 어댑터 어셈블리(`Compat/CombatExtended`, `LoadFolders.xml`)와 CE 내부 이름 확정, 압박의 "이동 시작 지연"·폭발 반경 비례 근처 제압·훈련도 보정은 아직 넣지 않았다.
+
+### Step 4 이후 (후속 단계 요약)
+
 - **Step 4 (N5 `TacticalTerrain` 6×6 구획 + N6~N7 분대·소대 기동)**: 구획 기반 접근로·SBF·측면 구역 선정, 1945 vs 해병대 기동 차별화. 40명 프로파일링 후 필요 시에만 `PathFinder` 경량 분산 훅 검토.

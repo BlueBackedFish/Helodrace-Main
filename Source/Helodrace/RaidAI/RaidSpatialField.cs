@@ -280,6 +280,9 @@ namespace Helodrace.RaidAI
         internal static Faction activeFaction;
         internal static int activePawnId, activeTick;
         internal static IntVec3 activeTarget = IntVec3.Invalid;
+        // The caster's suppression, read once per search (design 10.4: suppressed pawns favor cover).
+        internal static SuppressionState activeSuppressionState;
+        public const float PressedCoverWeight = 0.30f, PinnedCoverWeight = 0.50f;
 
         /// <summary>No search context is left behind after a search (checked by the raid AI audit).</summary>
         public static bool ContextCleared => !active && activeMember == null && activeField == null && activeFactionField == null && activeDanger == null
@@ -310,6 +313,7 @@ namespace Helodrace.RaidAI
             activePawnId = caster.thingIDNumber;
             activeTick = GenTicks.TicksGame;
             activeTarget = newReq.target != null && newReq.target.Spawned && newReq.target.Map == map ? newReq.target.Position : IntVec3.Invalid;
+            activeSuppressionState = SuppressionService.State(caster);
             active = true;
         }
 
@@ -329,6 +333,7 @@ namespace Helodrace.RaidAI
             activeMap = null;
             activeFaction = null;
             activeTarget = IntVec3.Invalid;
+            activeSuppressionState = SuppressionState.Normal;
         }
     }
 
@@ -357,10 +362,14 @@ namespace Helodrace.RaidAI
             IntVec3 target = Patch_RaidAI_CastPosition.activeTarget;
             if (!target.IsValid) return;
             RaidOrder order = Patch_RaidAI_CastPosition.activeMember.order;
-            if (order == RaidOrder.Support)
-                __result += Patch_RaidAI_CastPosition.SupportCoverWeight * CoverUtility.CalculateOverallBlockChance(c, target, Patch_RaidAI_CastPosition.activeMap);
-            else if (order == RaidOrder.Hold)
-                __result += Patch_RaidAI_CastPosition.HoldCoverWeight * CoverUtility.CalculateOverallBlockChance(c, target, Patch_RaidAI_CastPosition.activeMap);
+            float coverWeight = order == RaidOrder.Support ? Patch_RaidAI_CastPosition.SupportCoverWeight
+                : order == RaidOrder.Hold ? Patch_RaidAI_CastPosition.HoldCoverWeight : 0f;
+            SuppressionState suppression = Patch_RaidAI_CastPosition.activeSuppressionState;
+            if (suppression == SuppressionState.Pinned) coverWeight = MathF.Max(coverWeight, Patch_RaidAI_CastPosition.PinnedCoverWeight);
+            else if (suppression == SuppressionState.Pressed) coverWeight = MathF.Max(coverWeight, Patch_RaidAI_CastPosition.PressedCoverWeight);
+            // One block-chance computation per cell, whichever weight wins.
+            if (coverWeight > 0f)
+                __result += coverWeight * CoverUtility.CalculateOverallBlockChance(c, target, Patch_RaidAI_CastPosition.activeMap);
         }
     }
 }

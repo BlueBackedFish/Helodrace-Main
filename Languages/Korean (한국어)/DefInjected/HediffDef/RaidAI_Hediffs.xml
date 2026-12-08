@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_RaidSuppression.label>제압 사격</HD_RaidSuppression.label>
+  <HD_RaidSuppression.description>바로 곁을 스치고 주변에 꽂히는 총탄에 이 전투원은 고개를 들지 못하고 있습니다. 조준 사격이 어려워지고, 엄폐물 밖으로 나설 용기도 남아 있지 않습니다.</HD_RaidSuppression.description>
+  <HD_RaidSuppression.stages.1.label>압박</HD_RaidSuppression.stages.1.label>
+  <HD_RaidSuppression.stages.2.label>제압</HD_RaidSuppression.stages.2.label>
+</LanguageData>

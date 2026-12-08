@@ -41,6 +41,9 @@ namespace Helodrace.RaidAI
         {
             PawnDuty duty = pawn.mindState.duty;
             if (duty == null || !duty.focus.IsValid || pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius))) return null;
+            // An external suppression reaction (CE) goes first; a pinned pawn does not leave
+            // its spot except to withdraw (design 10.3, 10.4).
+            if (SuppressionService.IsReacting(pawn) || RaidDuties.PinnedInPlace(pawn, duty)) return null;
             return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion);
         }
     }
@@ -51,8 +54,9 @@ namespace Helodrace.RaidAI
         protected override Job TryGiveJob(Pawn pawn)
         {
             PawnDuty duty = pawn.mindState.duty;
-            if (duty == null || !duty.focus.IsValid) return null;
-            if (!pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius)))
+            if (duty == null || !duty.focus.IsValid || SuppressionService.IsReacting(pawn)) return null;
+            // A pinned pawn outside the radius waits where it is instead of walking in.
+            if (!pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius)) && !RaidDuties.PinnedInPlace(pawn, duty))
                 return RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog);
             return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(90, 150), true);
         }
@@ -77,6 +81,10 @@ namespace Helodrace.RaidAI
         public static bool IsDoctrineDuty(DutyDef def) => def != null
             && (def == RaidDutyDefOf.HD_RaidAdvance || def == RaidDutyDefOf.HD_RaidHold || def == RaidDutyDefOf.HD_RaidSupport
                 || def == RaidDutyDefOf.HD_RaidMove || def == RaidDutyDefOf.HD_RaidWithdraw);
+
+        /// <summary>Pinned by suppression under any Duty but withdrawal: the move nodes give no Job.</summary>
+        public static bool PinnedInPlace(Pawn pawn, PawnDuty duty) =>
+            duty.def != RaidDutyDefOf.HD_RaidWithdraw && SuppressionService.State(pawn) == SuppressionState.Pinned;
 
         public static Job Goto(Pawn pawn, IntVec3 cell, LocomotionUrgency urgency)
         {
@@ -138,9 +146,11 @@ namespace Helodrace.RaidAI
         public const int MaxImmediateInterruptsPerTick = 2;
         private static int interruptTick = -1, interruptsThisTick;
 
-        private static void Interrupt(Pawn pawn, bool urgent)
+        public static void Interrupt(Pawn pawn, bool urgent)
         {
             if (pawn.Downed || pawn.InMentalState || pawn.Drafted) return;
+            // An external suppression reaction (CE) is only cut short by withdrawal.
+            if (!urgent && SuppressionService.IsReacting(pawn)) return;
             Job job = pawn.CurJob;
             if (job == null || job.playerForced || job.jobGiverThinkTree == pawn.thinker?.ConstantThinkTree) return;
             if (urgent)

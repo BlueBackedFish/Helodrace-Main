@@ -16,6 +16,7 @@ namespace Helodrace.Tests.RaidAI;
 // N1: complete-unit generation, billet gear, command succession and save/load.
 // N2R: squad tactics on top of vanilla autonomy: contact drill as Duty changes,
 // DangerMemory in the avoid grid, fatal funnels, and save/load mid-contact.
+// Step 3: SuppressionService, built-in suppression and the CE adapter boundary.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -530,6 +531,7 @@ public sealed class Checks : GameComponent
                 CheckSituation(tick);
                 Check1945Media(tick);
                 CheckThreatGrid(tick);
+                CheckSuppression(tick);
                 Finish();
                 return;
             }
@@ -838,6 +840,154 @@ public sealed class Checks : GameComponent
         CastPositionFinder.TryFindCastPosition(req, out IntVec3 dest);
         Check(read && pa > 0f && pb > 0f, $"Cell scores read inside the search ({pa:0.000}, {pb:0.000}; chose {dest})");
         return (pa, pb);
+    }
+
+    // ---- Step 3: SuppressionService, built-in suppression and the CE adapter boundary ----
+
+    private const int SupX = 60, SupZ = 160;
+
+    // Stands in for the CE adapter: higher priority, its own reaction running.
+    private sealed class MockCEProvider : ISuppressionProvider
+    {
+        public string Id => "Helodrace.Tests.MockCE";
+        public int Priority => 100;
+        public bool ExternalBehavior => true;
+        public bool IsAvailable() => true;
+        public float Level(Pawn pawn) => 1f;
+        public SuppressionState State(Pawn pawn) => SuppressionState.Pinned;
+        public bool IsReacting(Pawn pawn) => true;
+    }
+
+    private static bool HasSuppressionHediff(Pawn p) => p.health.hediffSet.GetFirstHediffOfDef(RaidSuppressionDefOf.HD_RaidSuppression) != null;
+
+    private static Job Give(ThinkNode_JobGiver giver, Pawn p) => giver.TryIssueJobPackage(p, default(JobIssueParams)).Job;
+
+    private static float Accuracy(Pawn p) => StatDefOf.ShootingAccuracyPawn.Worker.GetValue(StatRequest.For(p));
+
+    // Jobs are pooled and reused, so a Job is identified by its load ID, not its reference.
+    private static int Moving(Pawn p, IntVec3 to)
+    {
+        Job job = JobMaker.MakeJob(JobDefOf.Goto, to);
+        p.jobs.StartJob(job, JobCondition.InterruptForced);
+        return job.loadID;
+    }
+
+    // Synchronous: events are raised and decay steps driven within one tick.
+    private void CheckSuppression(int tick)
+    {
+        var component = GameComponent_RaidSuppression.Instance;
+        Check(component != null && !SuppressionService.IsCEActive && SuppressionService.ActiveProvider is BuiltInSuppressionProvider
+                && !SuppressionService.HasExternalBehavior,
+            "Without CE the built-in suppression provider is active under the doctrine engine");
+        var nearMiss = Harmony.GetPatchInfo(AccessTools.Method(typeof(Pawn), nameof(Pawn.Notify_BulletImpactNearby)))?.Postfixes.Select(x => x.PatchMethod.DeclaringType.Name).ToList();
+        Check(nearMiss != null && nearMiss.Contains("Patch_RaidAI_NearMiss"), "Near misses are hooked on Pawn.Notify_BulletImpactNearby");
+        // Leftovers of the earlier contact checks decay away first.
+        for (int i = 0; i < 40 && component.ActiveCount > 0; i++) component.Decay();
+
+        Clear(CellRect.FromLimits(SupX - 15, SupZ - 10, SupX + 25, SupZ + 10));
+        for (int x = SupX + 9; x <= SupX + 11; x++) Wall(x, SupZ + 1);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> squad = Generate(high, 2000, out RaidForce _);
+        List<Pawn> riflemen = squad.Where(Rifle).Take(2).ToList();
+        Pawn raider = riflemen[0], covered = riflemen[1];
+        Body(raider); Body(covered);
+        GenSpawn.Spawn(raider, new IntVec3(SupX, 0, SupZ), map);
+        GenSpawn.Spawn(covered, new IntVec3(SupX + 10, 0, SupZ), map);
+        Pawn colonist = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: true));
+        Body(colonist);
+        GenSpawn.Spawn(colonist, new IntVec3(SupX, 0, SupZ - 6), map);
+        Pawn enemy = Shooter(new IntVec3(SupX + 20, 0, SupZ - 6));
+        try
+        {
+            float baseAccuracy = Accuracy(raider);
+            Check(SuppressionService.State(raider) == SuppressionState.Normal && component.LevelOf(raider) == 0f && !HasSuppressionHediff(raider),
+                "An untouched raider is not suppressed");
+            // Symmetric: the same near miss and hit on a raider and a colonist in the open.
+            foreach (Pawn p in new[] { raider, colonist })
+            {
+                Patch_RaidAI_NearMiss.Postfix(p);
+                p.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 2f, 0f, -1f, p == raider ? colonist : enemy));
+            }
+            float expected = GameComponent_RaidSuppression.NearMissAmount + GameComponent_RaidSuppression.HitAmount(2f);
+            Check(Math.Abs(component.LevelOf(raider) - expected) < 0.001f && Math.Abs(component.LevelOf(colonist) - expected) < 0.001f
+                    && SuppressionService.State(raider) == SuppressionState.Normal && !HasSuppressionHediff(raider) && !HasSuppressionHediff(colonist),
+                $"A near miss and a hit suppress a raider and a colonist alike ({component.LevelOf(raider):0.000} / {component.LevelOf(colonist):0.000}, expected {expected:0.000}), still Normal");
+            Patch_RaidAI_NearMiss.Postfix(covered);
+            Check(Math.Abs(component.LevelOf(covered) - GameComponent_RaidSuppression.NearMissAmount * 0.5f) < 0.001f,
+                $"A pawn behind cover takes half the suppression ({component.LevelOf(covered):0.000})");
+
+            Patch_RaidAI_NearMiss.Postfix(raider); Patch_RaidAI_NearMiss.Postfix(colonist);
+            Hediff hediff = raider.health.hediffSet.GetFirstHediffOfDef(RaidSuppressionDefOf.HD_RaidSuppression);
+            Check(SuppressionService.State(raider) == SuppressionState.Pressed && SuppressionService.State(colonist) == SuppressionState.Pressed
+                    && hediff != null && Math.Abs(hediff.Severity - component.LevelOf(raider)) < 0.001f && hediff.CurStageIndex == 1 && HasSuppressionHediff(colonist),
+                $"At {component.LevelOf(raider):0.00} both are Pressed and carry the suppression hediff (stage {hediff?.CurStageIndex}, {hediff?.LabelCap})");
+            for (int i = 0; i < 4; i++) Patch_RaidAI_NearMiss.Postfix(raider);
+            hediff = raider.health.hediffSet.GetFirstHediffOfDef(RaidSuppressionDefOf.HD_RaidSuppression);
+            float pinnedAccuracy = Accuracy(raider);
+            Check(SuppressionService.State(raider) == SuppressionState.Pinned && hediff.CurStageIndex == 2 && pinnedAccuracy < baseAccuracy - 0.01f,
+                $"Four more near misses pin the raider ({component.LevelOf(raider):0.00}, stage {hediff.CurStageIndex}, accuracy {baseAccuracy:0.000}->{pinnedAccuracy:0.000})");
+
+            // Pinned: the move node gives nothing, except under withdrawal.
+            IntVec3 far = new IntVec3(SupX - 12, 0, SupZ);
+            raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidAdvance, far, 2f);
+            var gotoFocus = new JobGiver_RaidGotoFocus();
+            var hold = new JobGiver_RaidHoldPosition();
+            Check(Give(gotoFocus, raider) == null && Give(hold, raider)?.def == JobDefOf.Wait_Combat,
+                "A pinned raider refuses to walk to its Advance focus and waits where it is");
+            raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidWithdraw, far, 2f);
+            Check(Give(gotoFocus, raider)?.def == JobDefOf.Goto, "A pinned raider still withdraws (HD_RaidWithdraw gives a Goto)");
+
+            // Decay back to Normal, the hediff removed.
+            int steps = 0;
+            while (component.LevelOf(raider) > 0f && steps < 100) { component.Decay(); steps++; }
+            Check(component.LevelOf(raider) == 0f && !HasSuppressionHediff(raider) && SuppressionService.State(raider) == SuppressionState.Normal
+                    && !HasSuppressionHediff(colonist) && steps >= 15 && steps <= 30,
+                $"Suppression decays back to Normal in {steps} steps of {GameComponent_RaidSuppression.DecayIntervalTicks} ticks and the hediff is removed");
+            Check(component.ActiveCount == 0, $"Nobody suppressed: the decay list is empty ({component.ActiveCount})");
+
+            // Engine off: leftover hediffs are removed when the map loads.
+            for (int i = 0; i < 4; i++) Patch_RaidAI_NearMiss.Postfix(raider);
+            Check(HasSuppressionHediff(raider) && MapComponent_RaidSuppressionCleanup.RemoveLeftovers(map) >= 1 && !HasSuppressionHediff(raider),
+                "The engine-off cleanup removes leftover suppression hediffs");
+            Check(map.GetComponent<MapComponent_RaidSuppressionCleanup>() != null, "The cleanup map component is installed regardless of engine");
+            while (component.ActiveCount > 0) component.Decay();
+
+            // A higher-priority provider (CE stand-in) takes over and owns the reaction.
+            var mock = new MockCEProvider();
+            SuppressionService.Register(mock);
+            try
+            {
+                Check(SuppressionService.ActiveProvider == mock && SuppressionService.HasExternalBehavior && SuppressionService.IsReacting(raider),
+                    "A registered CE-style provider (priority 100) overrides the built-in one");
+                Patch_RaidAI_NearMiss.Postfix(colonist);
+                Check(component.LevelOf(colonist) == 0f && !HasSuppressionHediff(colonist), "With an external provider active the built-in suppression adds nothing");
+                raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidWithdraw, far, 2f);
+                bool gotoNull = Give(gotoFocus, raider) == null;
+                raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidHold, far, 2f);
+                Check(gotoNull && Give(hold, raider) == null, "While the external reaction runs, GotoFocus and HoldPosition give no Job");
+                int walking = Moving(raider, new IntVec3(SupX - 5, 0, SupZ));
+                RaidDuties.Interrupt(raider, urgent: false);
+                Check(raider.CurJob?.loadID == walking, $"A non-urgent interrupt leaves the external reaction alone ({raider.CurJobDef?.defName})");
+                RaidDuties.Interrupt(raider, urgent: true);
+                Check(raider.CurJob?.loadID != walking, $"Withdrawal (urgent) still interrupts ({raider.CurJobDef?.defName})");
+            }
+            finally
+            {
+                SuppressionService.ClearOverrideForTests();
+            }
+            Check(SuppressionService.ActiveProvider is BuiltInSuppressionProvider && !SuppressionService.IsReacting(raider), "Removing the CE stand-in restores the built-in provider");
+            int walk2 = Moving(raider, new IntVec3(SupX - 5, 0, SupZ));
+            RaidDuties.Interrupt(raider, urgent: false);
+            Check(raider.CurJob?.loadID != walk2, "With the built-in provider a non-urgent interrupt replaces a walking Job again");
+        }
+        finally
+        {
+            SuppressionService.ClearOverrideForTests();
+            Invulnerable.Remove(enemy);
+            foreach (Pawn p in new[] { raider, covered, colonist, enemy }) if (!p.Destroyed) p.Destroy(DestroyMode.Vanish);
+            Discard(squad);
+            component?.Decay();
+        }
     }
 
     private void AfterLoad()
