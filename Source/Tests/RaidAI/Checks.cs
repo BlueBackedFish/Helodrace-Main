@@ -17,6 +17,7 @@ namespace Helodrace.Tests.RaidAI;
 // N2R: squad tactics on top of vanilla autonomy: contact drill as Duty changes,
 // DangerMemory in the avoid grid, fatal funnels, and save/load mid-contact.
 // Step 3: SuppressionService, built-in suppression and the CE adapter boundary.
+// Step 4: TacticalTerrain sectors (N5) and squad maneuver (N6), 1945 vs Marine.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -532,6 +533,9 @@ public sealed class Checks : GameComponent
                 Check1945Media(tick);
                 CheckThreatGrid(tick);
                 CheckSuppression(tick);
+                Check1945Maneuver(tick);
+                CheckModernManeuver(tick);
+                CheckTerrain(tick);
                 Finish();
                 return;
             }
@@ -988,6 +992,198 @@ public sealed class Checks : GameComponent
             Discard(squad);
             component?.Decay();
         }
+    }
+
+    // ---- Step 4: TacticalTerrain (N5) and squad maneuver (N6) ----
+
+    private const int ManX0 = 96, ManZ0 = 140, ManX1 = 168, ManZ1 = 198;
+
+    private void Place(Pawn p, IntVec3 at) { Body(p); GenSpawn.Spawn(p, at, map); }
+
+    // Synchronous: one 1945 squad in contact, reviewed twice by hand.
+    private void Check1945Maneuver(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            Pawn leader = squad.leader;
+            Check(leader != null && squad.state == CommandState.Normal && squad.members.Count == 12, "1945 maneuver check: a 12-man squad under its own leader");
+            RaidMember far = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            IntVec3 leaderCell = new IntVec3(115, 0, 183), farCell = leaderCell + new IntVec3(15, 0, 0), threat = new IntVec3(140, 0, 183);
+            int slot = 0;
+            foreach (RaidMember m in squad.members)
+            {
+                if (m.pawn == leader) Place(m.pawn, leaderCell);
+                else if (m == far) Place(m.pawn, farCell);
+                else { Place(m.pawn, new IntVec3(110 + slot % 4, 0, 180 + slot / 4)); slot++; }
+            }
+            // The contact halt was given earlier; the squad leader now reviews in contact.
+            foreach (RaidMember m in squad.members) RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, RaidSquadBrain.HoldRadius, tick - 300);
+            // Contact began 600 ticks ago; the leader halted the squad 300 ticks ago.
+            squad.ReportContact(tick - 600);
+            squad.ReportContact(tick);
+            squad.threatCell = threat;
+            squad.lastDecisionTick = tick - 300;
+            // While his decision on a new event is still pending, nobody is given a maneuver order.
+            squad.decisionDueTick = tick + 50;
+            RaidSquadBrain.Review(squad, tick - 1);
+            Check(squad.members.All(m => m.order == RaidOrder.Hold && m.orderTick == tick - 300),
+                "1945: no maneuver order while the squad leader's contact decision is pending");
+            squad.decisionDueTick = -1;
+            Check(!RaidSquadBrain.InVoiceRange(squad, far, true) && !RaidSquadBrain.InVoiceRange(squad, far, false)
+                    && squad.members.Where(m => m != far).All(m => RaidSquadBrain.InVoiceRange(squad, m, true)),
+                $"Voice range: the member {farCell.DistanceTo(leaderCell):0} cells out does not hear the leader; everyone within {RaidSquadBrain.VoiceRangeCombat} does");
+            var results = new List<string>();
+            int total = 0;
+            for (int review = 0; review < 2; review++)
+            {
+                int at = tick + review;
+                RaidSquadBrain.Review(squad, at);
+                var changed = squad.members.Where(m => m.orderTick == at).ToList();
+                total += changed.Count;
+                results.Add(string.Join(",", changed.Select(m => m.Role.defName.Replace("HD_RaidRole_", "") + ":" + m.order)));
+                Check(changed.Count >= 1 && changed.Count <= RaidSquadBrain.CommandCapacity1945
+                        && changed.All(m => m.order == RaidOrder.Support || m.order == RaidOrder.Move),
+                    $"1945 review {review + 1}: the squad leader gives {changed.Count} individual maneuver orders (capacity {RaidSquadBrain.CommandCapacity1945}): {results[review]}");
+            }
+            Check(far.order == RaidOrder.Hold && far.orderFocus == farCell && far.orderTick == tick - 300,
+                $"The member out of voice range keeps its last order ({far.order} at {far.orderFocus})");
+            RaidMember support = squad.members.FirstOrDefault(m => m.order == RaidOrder.Support && m.Role.defName == "HD_RaidRole_AutomaticRifleman"),
+                flank = squad.members.FirstOrDefault(m => m.order == RaidOrder.Move);
+            // Design 5.1: the B team is the BAR team with the assistant squad leader.
+            Check(support != null && support.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidSupport && support.orderFocus.DistanceTo(threat) <= 28f
+                    && squad.members.Where(m => m.order == RaidOrder.Support).All(m => m.Role.combatFunction != CombatFunction.Rifle
+                        || m.Role.defName == "HD_RaidRole_AssistantSquadLeader"),
+                $"The BAR group gets a support position in range of the threat ({support?.Role.defName} at {support?.orderFocus}, {support?.orderFocus.DistanceTo(threat):0.0} cells)");
+            Check(flank == null || flank.Role.defName == "HD_RaidRole_Rifleman" || flank.Role.defName == "HD_RaidRole_Grenadier",
+                $"Riflemen are the ones sent to the flank ({flank?.Role.defName} to {flank?.orderFocus})");
+            Write($"1945 maneuver: {total} orders over two reviews; {string.Join(" | ", results)}");
+        }
+        finally { Discard(pawns); }
+    }
+
+    // Synchronous: a modern squad with a support team, a flank team in place and an idle team.
+    private void CheckModernManeuver(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0], bravo = squad.children[1], charlie = squad.children[2];
+            IntVec3 threat = new IntVec3(145, 0, 170), flankFocus = new IntVec3(127, 0, 178);
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(108 + i, 0, 160));
+            for (int i = 0; i < 3; i++)
+            {
+                Place(alpha.members[i].pawn, new IntVec3(122 + i, 0, 168));
+                Place(bravo.members[i].pawn, flankFocus + new IntVec3(i - 1, 0, -1));
+                Place(charlie.members[i].pawn, new IntVec3(108 + i, 0, 172));
+            }
+            Check(new[] { alpha, bravo, charlie }.All(t => t.leader != null && t.leader.Spawned && t.state == CommandState.Normal),
+                "Modern maneuver check: three fireteams under their own leaders");
+            // Alpha is the fire base in contact; Bravo has reached its flank; Charlie has no order.
+            foreach (RaidMember m in alpha.members) RaidDuties.Order(m, RaidOrder.Support, new IntVec3(123, 0, 168), RaidSquadBrain.SupportRadius, tick - 300);
+            foreach (RaidMember m in bravo.members) RaidDuties.Order(m, RaidOrder.Move, flankFocus, RaidSquadBrain.MoveRadius, tick - 300);
+            alpha.ReportContact(tick - 600);
+            alpha.ReportContact(tick);
+            alpha.threatCell = threat;
+            alpha.lastDecisionTick = tick - 300;
+            int charlieFrom = charlie.leader.Position.DistanceToSquared(threat);
+            RaidSquadBrain.Review(squad, tick);
+            Check(bravo.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == threat && m.orderRadius == RaidSquadBrain.AssaultRadius
+                    && m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidAdvance),
+                "The fireteam that reached its flank position turns to HD_RaidAdvance on the threat: " + string.Join(",", bravo.members.Select(m => m.order + "@" + m.orderFocus)));
+            Check(alpha.members.All(m => m.order == RaidOrder.Support), "The fire base keeps supporting while the flank team assaults");
+            IntVec3 bound = charlie.members[0].orderFocus;
+            Check(charlie.members.All(m => m.order == RaidOrder.Move && m.orderFocus == bound) && bound.Standable(map)
+                    && bound.DistanceToSquared(threat) < charlieFrom && bound.DistanceTo(threat) >= MapComponent_RaidTerrain.BoundMinFromThreat - 2f,
+                $"The idle rear team bounds forward under the fire base's cover ({charlie.leader.Position} -> {bound}, {bound.DistanceTo(threat):0.0} cells from the threat)");
+        }
+        finally { Discard(pawns); }
+    }
+
+    private const int TerSX = 17, TerSZ = 26;
+
+    // Synchronous: sectors are computed on demand or by ticking the component by hand.
+    private void CheckTerrain(int tick)
+    {
+        var terrain = MapComponent_RaidTerrain.For(map);
+        Check(terrain != null && terrain.FullScanQueued, "The terrain map component is installed and the squad reviews queued its sector scan");
+        int computed = 0;
+        for (int sz = 0; sz < terrain.sectorsZ; sz++)
+            for (int sx = 0; sx < terrain.sectorsX; sx++)
+                if (terrain.IsComputed(sx, sz)) computed++;
+        Check(computed >= terrain.SectorCount - terrain.PendingSectors && computed > terrain.SectorCount / 2,
+            $"The time-sliced scan covered the map during the run ({computed}/{terrain.SectorCount} sectors computed, {terrain.PendingSectors} pending)");
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        while (terrain.PendingSectors > 0) terrain.MapComponentTick();
+        // At most 24 sectors per tick.
+        for (int k = 0; k < 40; k++) terrain.GetSector(k % 10, 34 + k / 10);
+        for (int k = 0; k < 40; k++) terrain.MarkDirty(new IntVec3(k % 10 * MapComponent_RaidTerrain.SectorSize, 0, (34 + k / 10) * MapComponent_RaidTerrain.SectorSize));
+        int queued = terrain.PendingSectors;
+        terrain.MapComponentTick();
+        Check(queued == 40 && terrain.PendingSectors == 40 - MapComponent_RaidTerrain.SectorsPerTick,
+            $"One tick computes at most {MapComponent_RaidTerrain.SectorsPerTick} dirty sectors ({queued} -> {terrain.PendingSectors})");
+        while (terrain.PendingSectors > 0) terrain.MapComponentTick();
+
+        int x0 = TerSX * MapComponent_RaidTerrain.SectorSize, z0 = TerSZ * MapComponent_RaidTerrain.SectorSize;
+        MapComponent_RaidTerrain.TerrainSector open = terrain.GetSector(TerSX, TerSZ);
+        Check(open.computed && open.walkableCount == 36 && open.coverCount == 0 && open.roofedCount == 0 && open.doorCount == 0 && open.bestCoverCell.IsValid,
+            $"A cleared 6x6 sector: 36 walkable, no cover, roof or door (walkable {open.walkableCount}, cover {open.coverCount})");
+        // A wall line, a door and one roofed cell.
+        map.roofGrid.SetRoof(new IntVec3(x0 + 5, 0, z0 + 4), RoofDefOf.RoofConstructed);
+        for (int x = x0; x <= x0 + 3; x++) Wall(x, z0 + 2);
+        IntVec3 doorCell = new IntVec3(x0 + 4, 0, z0 + 2);
+        Thing door = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Door, ThingDefOf.WoodLog), doorCell, map);
+        Check(!terrain.IsComputed(TerSX, TerSZ) && terrain.PendingSectors > 0, "Building walls marks the sector dirty and queues it");
+        MapComponent_RaidTerrain.TerrainSector built = terrain.GetSector(TerSX, TerSZ);
+        int expectWalkable = 36 - 4 - (doorCell.Standable(map) ? 0 : 1);
+        IntVec3 best = built.bestCoverCell;
+        Check(built.walkableCount == expectWalkable && built.coverCount >= 1 && built.roofedCount == 1 && built.doorCount == 1
+                && best.IsValid && best.Standable(map) && best != doorCell && Math.Abs(best.z - (z0 + 2)) == 1
+                && built.bestCoverScore >= MapComponent_RaidTerrain.CoverScoreThreshold,
+            $"The built sector counts walls, cover, roof and door, and its best cell is beside the wall (walkable {built.walkableCount}/{expectWalkable}, cover {built.coverCount}, roof {built.roofedCount}, door {built.doorCount}, best {best} {built.bestCoverScore:0.00})");
+        foreach (Thing t in map.listerThings.ThingsOfDef(ThingDefOf.Wall).Where(w => w.Position.z == z0 + 2 && w.Position.x >= x0 && w.Position.x <= x0 + 3).ToList())
+            t.Destroy(DestroyMode.Vanish);
+        door.Destroy(DestroyMode.Vanish);
+        Check(!terrain.IsComputed(TerSX, TerSZ), "Removing the walls marks the sector dirty again");
+        while (terrain.PendingSectors > 0) terrain.MapComponentTick();
+        MapComponent_RaidTerrain.TerrainSector cleared = terrain.GetSector(TerSX, TerSZ);
+        Check(cleared.walkableCount == 36 && cleared.coverCount == 0 && cleared.doorCount == 0 && cleared.roofedCount == 1,
+            $"After the queue runs the sector has no cover again (walkable {cleared.walkableCount}, cover {cleared.coverCount}, roof {cleared.roofedCount})");
+
+        // Tactical queries: an open field with a sandbag line, the threat to the east.
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        ThingDef sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
+        for (int z = 164; z <= 176; z++) GenSpawn.Spawn(ThingMaker.MakeThing(sandbags, GenStuff.DefaultStuffFor(sandbags)), new IntVec3(120, 0, z), map);
+        IntVec3 from = new IntVec3(108, 0, 170), threat = new IntVec3(136, 0, 170);
+        IntVec3 support = terrain.FindSupportPosition(from, threat, high);
+        Check(support.IsValid && support.Standable(map) && !Danger.InFunnel(high, support) && !Danger.IsChoke(support)
+                && support.DistanceTo(threat) >= 10f && support.DistanceTo(threat) <= 28f && GenSight.LineOfSight(support, threat, map),
+            $"FindSupportPosition: a standable cell in sight of the threat 10-28 cells out ({support}, {support.DistanceTo(threat):0.0} cells, cover {CoverUtility.TotalSurroundingCoverScore(support, map):0.00})");
+        IntVec3 flank = terrain.FindFlankPosition(from, threat, support, high, 1);
+        IntVec3 other = terrain.FindFlankPosition(from, threat, support, high, -1);
+        Check(flank.IsValid && flank.Standable(map) && !Danger.InFunnel(high, flank) && flank.DistanceTo(threat) >= 12f && flank.DistanceTo(threat) <= 28f
+                && flank.DistanceTo(support) >= MapComponent_RaidTerrain.FlankMinFromSupport && other.IsValid && (flank.z - threat.z) * (other.z - threat.z) < 0,
+            $"FindFlankPosition: standable flank cells on either side of the threat line ({flank} / {other}, {flank.DistanceTo(threat):0.0} cells from the threat, {flank.DistanceTo(support):0.0} from support)");
+        IntVec3 bound = terrain.FindBoundPosition(from, threat, threat, high);
+        Check(bound.IsValid && bound.Standable(map) && bound.DistanceToSquared(threat) < from.DistanceToSquared(threat) && bound.DistanceTo(threat) >= 12f
+                && bound.DistanceTo(from) <= 26f,
+            $"FindBoundPosition: a standable cell one bound toward the threat, not too close ({from} -> {bound}, {bound.DistanceTo(threat):0.0} cells left)");
+
+        // A fatal funnel on the chosen support position: the next search avoids it.
+        Danger.Record(high, DangerKind.Hit, support, 900401, 10f, IntVec3.Invalid, tick);
+        Danger.Record(high, DangerKind.Hit, support + new IntVec3(0, 0, 1), 900402, 10f, IntVec3.Invalid, tick);
+        Check(Danger.InFunnel(high, support), $"Two casualties make a fatal funnel at the support position {support}");
+        IntVec3 support2 = terrain.FindSupportPosition(from, threat, high);
+        IntVec3 flank2 = terrain.FindFlankPosition(from, threat, support2, high, 1);
+        IntVec3 bound2 = terrain.FindBoundPosition(from, threat, threat, high);
+        Check(support2.IsValid && support2 != support && !Danger.InFunnel(high, support2)
+                && (!flank2.IsValid || !Danger.InFunnel(high, flank2)) && (!bound2.IsValid || !Danger.InFunnel(high, bound2)),
+            $"With the funnel remembered every query avoids it (support {support2}, flank {flank2}, bound {bound2})");
     }
 
     private void AfterLoad()

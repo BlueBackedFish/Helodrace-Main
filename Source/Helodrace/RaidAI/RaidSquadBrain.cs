@@ -206,12 +206,19 @@ namespace Helodrace.RaidAI
             }
             RaidUnit squad = unit.def.echelon == Echelon.Team && unit.parent != null ? unit.parent : unit;
             if (!unit.threatCell.IsValid) return;
+            MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
+            // Teams go to alternate sides of the threat.
+            int side = 1;
             foreach (RaidUnit sibling in squad.children)
             {
                 if (sibling == unit || sibling.InContact(tick)) continue;
                 var others = sibling.members.Where(Present).ToList();
                 if (others.Count == 0 || others.Any(m => m.order != RaidOrder.None && !m.funnelHold)) continue;
-                IntVec3 flank = FlankPoint(others, unit.threatCell, map, danger, faction);
+                // A covered, concealed flank sector first; the plain offset point when the terrain has none.
+                IntVec3 flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, side) ?? IntVec3.Invalid;
+                if (!flank.IsValid) flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, -side) ?? IntVec3.Invalid;
+                if (!flank.IsValid) flank = FlankPoint(others, unit.threatCell, map, danger, faction);
+                side = -side;
                 if (!flank.IsValid) continue;
                 foreach (RaidMember m in others) RaidDuties.Order(m, RaidOrder.Move, flank, MoveRadius, tick);
             }
@@ -232,10 +239,19 @@ namespace Helodrace.RaidAI
             // Doctrine raids path around remembered danger.
             LordToil toil = members[0].pawn.GetLord()?.CurLordToil;
             if (toil != null) toil.useAvoidGrid = true;
+            // The sector picture is built (time-sliced) while the raid is on the map, ready for contact.
+            MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
+            terrain?.EnsureInitialized();
             bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
             if (!contact)
+            {
                 foreach (RaidMember m in members)
                     if (m.order != RaidOrder.None && !m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+            }
+            else if (terrain != null)
+            {
+                Maneuver(unit, members, map, terrain, tick);
+            }
 
             MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
             Faction faction = unit.force.faction;
@@ -360,6 +376,224 @@ namespace Helodrace.RaidAI
                     return c;
             }
             return IntVec3.Invalid;
+        }
+
+        // ---- N6: squad maneuver in contact (design 5.2, 6, 7) ----
+
+        public const int CommandCapacity1945 = 4;
+        public const float VoiceRangeCombat = 8f, VoiceRangeNormal = 12f;
+        public const float ManeuverSuppressionLimit = 0.55f, BoundSuppressionLimit = 0.45f;
+        public const float FlankArrivalRadius = 5f, AssaultRadius = 6f, SupportBoundRange = 28f;
+
+        /// <summary>The mean suppression of the members, 0 when there are none.</summary>
+        public static float AverageSuppression(List<RaidMember> list)
+        {
+            if (list.Count == 0) return 0f;
+            float sum = 0f;
+            for (int i = 0; i < list.Count; i++) sum += SuppressionService.Level(list[i].pawn);
+            return sum / list.Count;
+        }
+
+        /// <summary>1945: whether the member hears the squad leader's voice (12 cells, 8 in combat).</summary>
+        public static bool InVoiceRange(RaidUnit unit, RaidMember m, bool inCombat)
+        {
+            if (unit.state == CommandState.Confused || unit.state == CommandState.Leaderless) return false;
+            Pawn leader = unit.leader;
+            if (leader == null || !leader.Spawned || m.pawn == null || !m.pawn.Spawned || m.pawn.Map != leader.Map) return false;
+            return m.pawn == leader || m.pawn.Position.InHorDistOf(leader.Position, inCombat ? VoiceRangeCombat : VoiceRangeNormal);
+        }
+
+        // The leader has made the contact drill's decision for the current contact; none is pending.
+        private static bool Decided(RaidUnit unit) => unit.decisionDueTick < 0 && unit.contactTick >= 0 && unit.lastDecisionTick >= unit.contactTick;
+
+        private static bool Leads(RaidUnit unit) =>
+            (unit.state == CommandState.Normal || unit.state == CommandState.Acting) && unit.leader != null && unit.leader.Spawned;
+
+        // The most recent threat among the unit and its teams in contact.
+        private static IntVec3 ThreatOf(RaidUnit unit, int tick)
+        {
+            IntVec3 threat = IntVec3.Invalid;
+            int latest = int.MinValue;
+            if (unit.InContact(tick) && unit.threatCell.IsValid) { threat = unit.threatCell; latest = unit.lastContactTick; }
+            for (int i = 0; i < unit.children.Count; i++)
+            {
+                RaidUnit child = unit.children[i];
+                if (child.InContact(tick) && child.threatCell.IsValid && child.lastContactTick > latest)
+                {
+                    threat = child.threatCell;
+                    latest = child.lastContactTick;
+                }
+            }
+            return threat;
+        }
+
+        // The enemy stands behind a remembered fatal funnel: nobody is sent to assault it.
+        private static bool BehindFunnel(MapComponent_RaidDanger danger, Faction faction, IntVec3 threat)
+        {
+            if (danger == null) return false;
+            IReadOnlyList<FatalFunnel> funnels = danger.Funnels;
+            for (int i = 0; i < funnels.Count; i++)
+                if (funnels[i].faction == faction && funnels[i].threatCell.IsValid && funnels[i].threatCell.InHorDistOf(threat, 8f)) return true;
+            return false;
+        }
+
+        private static IntVec3 OrderFocus(List<RaidMember> members, RaidOrder order)
+        {
+            for (int i = 0; i < members.Count; i++)
+                if (members[i].order == order && !members[i].funnelHold && members[i].orderFocus.IsValid) return members[i].orderFocus;
+            return IntVec3.Invalid;
+        }
+
+        // 1945 B team (design 5.1): the automatic rifle team with the assistant squad leader (first in succession).
+        private static bool SupportRole(RaidMember m)
+        {
+            CombatFunction f = m.Role.combatFunction;
+            return f == CombatFunction.AutomaticRifle || f == CombatFunction.AutomaticRifleSupport || f == CombatFunction.MachineGun
+                || !m.Billet.commander && m.Billet.succession >= 0;
+        }
+
+        private static bool ManeuverRole(RaidMember m)
+        {
+            CombatFunction f = m.Role.combatFunction;
+            return !m.Billet.commander && m.Billet.succession < 0 && (f == CombatFunction.Rifle || f == CombatFunction.Carbine || f == CombatFunction.SubmachineGun
+                || f == CombatFunction.Grenadier);
+        }
+
+        /// <summary>
+        /// Squad maneuver on each review in contact. 1945: the squad leader puts the BAR group
+        /// on a support position and sends riflemen to a flank, at most
+        /// <see cref="CommandCapacity1945"/> individual orders per review and only to members in
+        /// voice range. Modern: a flanking team that has arrived assaults, and an idle or distant
+        /// team bounds forward while a sibling covers it.
+        /// </summary>
+        private static void Maneuver(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidTerrain terrain, int tick)
+        {
+            if (unit.def.echelon == Echelon.Platoon) return;
+            IntVec3 threat = ThreatOf(unit, tick);
+            if (!threat.IsValid) return;
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            // A squad holding members at a funnel is dealing with it first (design 3.4).
+            for (int i = 0; i < members.Count; i++)
+                if (members[i].funnelHold) return;
+            if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders) Maneuver1945(unit, members, terrain, danger, threat, tick);
+            else ManeuverModern(unit, terrain, danger, threat, tick);
+        }
+
+        private static void Maneuver1945(RaidUnit squad, List<RaidMember> members, MapComponent_RaidTerrain terrain, MapComponent_RaidDanger danger,
+            IntVec3 threat, int tick)
+        {
+            // Only a leader gives orders, only after his contact decision, and not while that halt is settling.
+            if (!Leads(squad) || !Decided(squad) || tick - squad.lastDecisionTick < ReviewIntervalTicks) return;
+            if (AverageSuppression(members) >= ManeuverSuppressionLimit) return;
+            Faction faction = squad.force.faction;
+            Pawn leader = squad.leader;
+            // Positions once chosen are kept, so later reviews only reach the members not yet told.
+            IntVec3 support = OrderFocus(members, RaidOrder.Support);
+            if (!support.IsValid) support = terrain.FindSupportPosition(leader.Position, threat, faction);
+            IntVec3 flank = OrderFocus(members, RaidOrder.Move);
+            if (!flank.IsValid)
+            {
+                int side = (squad.force.id + squad.number) % 2 == 0 ? 1 : -1;
+                flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, side);
+                if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, -side);
+            }
+            if (!support.IsValid && !flank.IsValid) return;
+            bool anySupportRole = false;
+            for (int i = 0; i < members.Count; i++) anySupportRole |= SupportRole(members[i]);
+            int issued = 0;
+            for (int i = 0; i < members.Count && issued < CommandCapacity1945; i++)
+            {
+                RaidMember m = members[i];
+                if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
+                // Out of earshot: the member keeps the last order it heard.
+                if (!InVoiceRange(squad, m, inCombat: true)) continue;
+                bool supports = anySupportRole ? SupportRole(m) : i < members.Count / 2;
+                RaidOrder order;
+                IntVec3 focus;
+                float radius;
+                if (supports && support.IsValid) { order = RaidOrder.Support; focus = support; radius = SupportRadius; }
+                else if (!supports && ManeuverRole(m) && flank.IsValid) { order = RaidOrder.Move; focus = flank; radius = MoveRadius; }
+                else continue;
+                if (RaidDuties.Order(m, order, focus, radius, tick)) issued++;
+            }
+        }
+
+        private static void ManeuverModern(RaidUnit squad, MapComponent_RaidTerrain terrain, MapComponent_RaidDanger danger, IntVec3 threat, int tick)
+        {
+            List<RaidUnit> teams = squad.children;
+            if (teams.Count == 0) return;
+            Faction faction = squad.force.faction;
+            bool behindFunnel = BehindFunnel(danger, faction, threat);
+            RaidUnit rearmost = null;
+            List<RaidMember> rearMembers = null;
+            int rearDistance = -1;
+            for (int t = 0; t < teams.Count; t++)
+            {
+                RaidUnit team = teams[t];
+                var present = new List<RaidMember>(team.members.Count);
+                for (int i = 0; i < team.members.Count; i++)
+                    if (Present(team.members[i])) present.Add(team.members[i]);
+                if (present.Count == 0) continue;
+                int moving = 0, arrived = 0, idle = 0, farSupport = 0;
+                bool held = false;
+                for (int i = 0; i < present.Count; i++)
+                {
+                    RaidMember m = present[i];
+                    if (m.funnelHold) { held = true; continue; }
+                    switch (m.order)
+                    {
+                        case RaidOrder.None: idle++; break;
+                        case RaidOrder.Move:
+                            moving++;
+                            if (m.pawn.Position.InHorDistOf(m.orderFocus, FlankArrivalRadius)) arrived++;
+                            break;
+                        case RaidOrder.Support:
+                            if (!m.orderFocus.InHorDistOf(threat, SupportBoundRange)) farSupport++;
+                            break;
+                    }
+                }
+                if (held) continue;
+                // The team leader's own decision stands for a review.
+                bool free = Leads(team) && team.decisionDueTick < 0 && (!team.InContact(tick) || Decided(team))
+                    && tick - team.lastDecisionTick >= ReviewIntervalTicks;
+                float suppression = AverageSuppression(present);
+                // The flank team is in place: it presses the attack.
+                if (free && moving > 0 && arrived * 2 >= moving && suppression < ManeuverSuppressionLimit && !behindFunnel)
+                {
+                    for (int i = 0; i < present.Count; i++)
+                        if (present[i].order == RaidOrder.Move) RaidDuties.Order(present[i], RaidOrder.Advance, threat, AssaultRadius, tick);
+                    continue;
+                }
+                bool canBound = free && suppression < BoundSuppressionLimit
+                    && (idle == present.Count || farSupport > 0 && farSupport == present.Count);
+                if (!canBound) continue;
+                IntVec3 at = team.leader.Position;
+                int distance = at.DistanceToSquared(threat);
+                if (distance > rearDistance)
+                {
+                    rearmost = team;
+                    rearMembers = present;
+                    rearDistance = distance;
+                }
+            }
+            // One team bounds per review, the rearmost, while another covers it.
+            if (rearmost == null || !AnyOtherCovers(teams, rearmost)) return;
+            IntVec3 bound = terrain.FindBoundPosition(rearmost.leader.Position, threat, threat, faction);
+            if (!bound.IsValid) return;
+            for (int i = 0; i < rearMembers.Count; i++) RaidDuties.Order(rearMembers[i], RaidOrder.Move, bound, MoveRadius, tick);
+        }
+
+        // A sibling of the bounding team holds or supports.
+        private static bool AnyOtherCovers(List<RaidUnit> teams, RaidUnit except)
+        {
+            for (int t = 0; t < teams.Count; t++)
+            {
+                if (teams[t] == except) continue;
+                List<RaidMember> ms = teams[t].members;
+                for (int i = 0; i < ms.Count; i++)
+                    if (Present(ms[i]) && (ms[i].order == RaidOrder.Hold || ms[i].order == RaidOrder.Support)) return true;
+            }
+            return false;
         }
 
         /// <summary>Orders a whole unit at once (used by withdrawal; withdraw applies immediately).</summary>
