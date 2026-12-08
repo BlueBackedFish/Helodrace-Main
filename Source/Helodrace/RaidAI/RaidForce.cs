@@ -88,6 +88,8 @@ namespace Helodrace.RaidAI
         // Near misses since the last decision; counted, never handled one by one.
         [Unsaved] public int nearMisses;
         [Unsaved] public int lastDecisionTick = -99999;
+        // Shots the unit fired and took in the current 300-tick window (fire superiority, design 8.1).
+        [Unsaved] public int shotsFiredWindow, shotsReceivedWindow, fireWindowStartTick;
         // What the unit knows of the enemy (design 2.2); rebuilt after a load.
         [Unsaved] private UnitSituation situation;
         public UnitSituation Situation => situation ??= new UnitSituation();

@@ -38,7 +38,8 @@ namespace Helodrace.RaidAI
             text.Append($"Orders of raid force #{force.id} at tick {tick}").Append(NewLine);
             OperationPlan plan = force.Plan;
             text.Append($"  plan coa={plan.currentCoa} alts={plan.alternativesTried} side={plan.flankSide} withdrawing={plan.withdrawing} obj={plan.objectiveCell} sbf={plan.sbfCell} aslt={plan.assaultPos} rally={plan.rallyPoint}"
-                + $" P={plan.lastPressure:0.00} W={plan.lastWill:0.00} ratio={plan.lastRatio:0.0}/{plan.initialPowerRatio:0.0} cohesion={plan.lastCohesion:0.00}").Append(NewLine);
+                + $" P={plan.lastPressure:0.00} W={plan.lastWill:0.00} ratio={plan.lastRatio:0.0}/{plan.initialPowerRatio:0.0} cohesion={plan.lastCohesion:0.00}"
+                + $" signal={plan.assaultSignaled}@{plan.assaultSignalTick} rfl={plan.rflActive}").Append(NewLine);
             foreach (RaidUnit unit in force.AllUnits)
             {
                 text.Append($"  {unit.def.LabelCap} {unit.number} task={unit.task} contact={unit.contactState} threat={unit.threatCell} due={unit.decisionDueTick} nearMisses={unit.nearMisses}").Append(NewLine);

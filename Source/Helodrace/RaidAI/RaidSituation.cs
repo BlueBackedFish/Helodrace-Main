@@ -24,6 +24,8 @@ namespace Helodrace.RaidAI
         public ContactKind kind;
         public ContactSource source;
         public int estimatedRange;
+        // When this enemy last fired on the unit (an IncomingFire observation); kept when sight later updates the track.
+        public int lastFireTick = -99999;
 
         public const int MinRange = 8, MaxRange = 36;
 
@@ -104,7 +106,8 @@ namespace Helodrace.RaidAI
                 track = new ContactTrack { targetId = targetId, lastObservedTick = int.MinValue };
                 contacts.Add(track);
             }
-            else if (track.lastObservedTick > tick || track.lastObservedTick == tick && source == ContactSource.Report && track.source != ContactSource.Report)
+            if (source == ContactSource.IncomingFire && tick > track.lastFireTick) track.lastFireTick = tick;
+            if (track.lastObservedTick > tick || track.lastObservedTick == tick && source == ContactSource.Report && track.source != ContactSource.Report)
             {
                 return track;
             }

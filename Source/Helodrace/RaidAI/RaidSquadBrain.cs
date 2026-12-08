@@ -478,6 +478,10 @@ namespace Helodrace.RaidAI
             // A squad holding members at a funnel is dealing with it first (design 3.4).
             for (int i = 0; i < members.Count; i++)
                 if (members[i].funnelHold) return;
+            // Fire control first (N8): the assault signal and the restrictive fire line.
+            RaidFireControl.Review(unit, map, threat, tick);
+            // An enemy inside a building: entry and room clearing (N11) take the place of the open-ground maneuver.
+            if (EnterRoom(unit, members, map, danger, threat, tick)) return;
             if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders) Maneuver1945(unit, members, terrain, danger, threat, tick);
             else ManeuverModern(unit, terrain, danger, threat, tick);
         }
@@ -514,12 +518,16 @@ namespace Helodrace.RaidAI
             {
                 RaidMember m = members[i];
                 if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
+                // Assaulting on the signal, or inside a room: not called back to the flank.
+                if (m.order == RaidOrder.Advance) continue;
                 // Out of earshot: the member keeps the last order it heard.
                 if (!InVoiceRange(squad, m, inCombat: true)) continue;
                 bool supports = fireBase || (anySupportRole ? SupportRole(m) : i < members.Count / 2);
                 RaidOrder order;
                 IntVec3 focus;
                 float radius;
+                // The fire line is lifted: the support element keeps holding instead of firing into the objective.
+                if (supports && plan.rflActive && m.order == RaidOrder.Hold) continue;
                 if (supports && support.IsValid) { order = RaidOrder.Support; focus = support; radius = SupportRadius; }
                 else if (!supports && ManeuverRole(m) && flank.IsValid) { order = RaidOrder.Move; focus = flank; radius = MoveRadius; }
                 else continue;
@@ -592,6 +600,136 @@ namespace Helodrace.RaidAI
             for (int i = 0; i < rearMembers.Count; i++) RaidDuties.Order(rearMembers[i], RaidOrder.Move, bound, MoveRadius, tick);
         }
 
+        // ---- N11: building entry and room clearing (design 7) ----
+
+        public const float RoomEntryRadius = 4f, RoomSupportSearch = 6f;
+
+        /// <summary>
+        /// The enemy is inside a building (a room that is not outdoors). With someone of the squad
+        /// already inside, the room is checked and, when empty, marked cleared for the faction.
+        /// Otherwise, unless the faction already cleared it or the squad is too suppressed, an
+        /// entry element goes through a door that is not a fatal funnel to a cell inside while
+        /// the rest supports from outside. Without such a door nobody is forced in. Returns
+        /// whether the room is being dealt with (the open-ground maneuver then waits).
+        /// </summary>
+        private static bool EnterRoom(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, IntVec3 threat, int tick)
+        {
+            Room room = threat.GetRoom(map);
+            if (room == null || room.PsychologicallyOutdoors || room.IsDoorway) return false;
+            MapComponent_RaidRoomClear rooms = MapComponent_RaidRoomClear.For(map);
+            if (rooms == null) return false;
+            Faction faction = unit.force.faction;
+            if (rooms.IsCleared(faction, room, tick)) return false;
+            for (int i = 0; i < members.Count; i++)
+                if (members[i].pawn.Position.GetRoom(map) == room)
+                {
+                    rooms.CheckAndMarkCleared(unit, room, map, tick);
+                    return true;
+                }
+            if (AverageSuppression(members) >= ManeuverSuppressionLimit) return false;
+            bool old = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
+            // 1945: only the squad leader orders the entry, after his contact decision has settled.
+            if (old && (!Leads(unit) || !Decided(unit) || tick - unit.lastDecisionTick < ReviewIntervalTicks)) return false;
+            IntVec3 from = Leads(unit) ? unit.leader.Position : members[0].pawn.Position;
+            IntVec3 door = rooms.FindEntryDoor(from, room, map, danger, faction);
+            if (!door.IsValid) return false;
+            IntVec3 interior = rooms.FindInteriorCell(room, door, map, danger, faction);
+            if (!interior.IsValid) return false;
+            IntVec3 outside = CellOutside(door, room, map, danger, faction);
+            return old ? Enter1945(unit, members, danger, faction, interior, outside, tick) : EnterModern(unit, door, interior, outside, tick);
+        }
+
+        // Where the support element waits: an open cell outside the room near the door, never in a passage or funnel.
+        private static IntVec3 CellOutside(IntVec3 door, Room room, Map map, MapComponent_RaidDanger danger, Faction faction)
+        {
+            int radial = GenRadial.NumCellsInRadius(RoomSupportSearch);
+            for (int i = 1; i < radial; i++)
+            {
+                IntVec3 c = door + GenRadial.RadialPattern[i];
+                if (!c.InBounds(map) || !c.Standable(map)) continue;
+                Room at = c.GetRoom(map);
+                if (at == null || at == room || at.IsDoorway || danger?.InFunnel(faction, c) == true || danger?.IsChoke(c) == true) continue;
+                if (map.reachability.CanReach(door, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) return c;
+            }
+            return IntVec3.Invalid;
+        }
+
+        private static bool Pinned(RaidMember m) => SuppressionService.State(m.pawn) == SuppressionState.Pinned;
+
+        // Marine: one unpinned fireteam goes in, preferably the one already assaulting; a sibling supports outside.
+        private static bool EnterModern(RaidUnit squad, IntVec3 door, IntVec3 interior, IntVec3 outside, int tick)
+        {
+            List<RaidUnit> teams = squad.children;
+            RaidUnit entry = null;
+            int entryRank = int.MaxValue;
+            for (int t = 0; t < teams.Count; t++)
+            {
+                RaidUnit team = teams[t];
+                if (!Leads(team) || team.decisionDueTick >= 0) continue;
+                int present = 0, advancing = 0;
+                bool pinned = false, entering = false;
+                for (int i = 0; i < team.members.Count; i++)
+                {
+                    RaidMember m = team.members[i];
+                    if (!Present(m)) continue;
+                    present++;
+                    pinned |= Pinned(m);
+                    if (m.order == RaidOrder.Advance) advancing++;
+                    entering |= m.order == RaidOrder.Advance && m.orderFocus == interior;
+                }
+                if (present == 0 || pinned) continue;
+                // Already going in, then assaulting, then the nearest to the door.
+                int rank = entering ? -2 : advancing * 2 >= present ? -1 : team.leader.Position.DistanceToSquared(door);
+                if (rank < entryRank) { entry = team; entryRank = rank; }
+            }
+            if (entry == null) return false;
+            for (int i = 0; i < entry.members.Count; i++)
+                if (Present(entry.members[i])) RaidDuties.Order(entry.members[i], RaidOrder.Advance, interior, RoomEntryRadius, tick);
+            if (!outside.IsValid) return true;
+            for (int t = 0; t < teams.Count; t++)
+            {
+                RaidUnit team = teams[t];
+                if (team == entry || !Leads(team)) continue;
+                bool any = false;
+                for (int i = 0; i < team.members.Count; i++)
+                    if (Present(team.members[i]) && !Pinned(team.members[i]))
+                    {
+                        RaidDuties.Order(team.members[i], RaidOrder.Support, outside, SupportRadius, tick);
+                        any = true;
+                    }
+                if (any) break;
+            }
+            return true;
+        }
+
+        // 1945: the squad leader sends up to four riflemen he can make hear him; the B team supports outside.
+        private static bool Enter1945(RaidUnit squad, List<RaidMember> members, MapComponent_RaidDanger danger, Faction faction,
+            IntVec3 interior, IntVec3 outside, int tick)
+        {
+            Pawn leader = squad.leader;
+            int issued = 0, entering = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (m.order == RaidOrder.Advance && m.orderFocus == interior) entering++;
+            }
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < members.Count && issued < CommandCapacity1945; i++)
+                {
+                    RaidMember m = members[i];
+                    if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
+                    if (!InVoiceRange(squad, m, inCombat: true) || Pinned(m)) continue;
+                    if (pass == 0)
+                    {
+                        if (!ManeuverRole(m) || entering >= CommandCapacity1945 || m.order == RaidOrder.Advance && m.orderFocus == interior) continue;
+                        entering++;
+                        if (RaidDuties.Order(m, RaidOrder.Advance, interior, RoomEntryRadius, tick)) issued++;
+                    }
+                    else if (SupportRole(m) && outside.IsValid && RaidDuties.Order(m, RaidOrder.Support, outside, SupportRadius, tick)) issued++;
+                }
+            return entering > 0;
+        }
+
         // A sibling of the bounding team holds or supports.
         private static bool AnyOtherCovers(List<RaidUnit> teams, RaidUnit except)
         {
@@ -628,7 +766,10 @@ namespace Helodrace.RaidAI
             Thing instigator = dinfo.Instigator;
             if (instigator == null || !instigator.HostileTo(pawn)) return;
             RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
-            if (member != null) RaidSquadBrain.OnCasualty(member, DangerKind.Hit, instigator, dinfo.Amount, GenTicks.TicksGame);
+            if (member == null) return;
+            int tick = GenTicks.TicksGame;
+            if (dinfo.Def != null && dinfo.Def.isRanged) RaidFireControl.RecordMemberShot(member, false, tick);
+            RaidSquadBrain.OnCasualty(member, DangerKind.Hit, instigator, dinfo.Amount, tick);
         }
     }
 
@@ -641,7 +782,9 @@ namespace Helodrace.RaidAI
         {
             GameComponent_RaidSuppression.Instance?.AddSuppression(__instance, GameComponent_RaidSuppression.NearMissAmount);
             RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(__instance);
-            if (member != null) RaidSquadBrain.DrillUnit(member).nearMisses++;
+            if (member == null) return;
+            RaidSquadBrain.DrillUnit(member).nearMisses++;
+            RaidFireControl.RecordMemberShot(member, false, GenTicks.TicksGame);
         }
     }
 

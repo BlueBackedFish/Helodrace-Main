@@ -287,3 +287,40 @@
 
   교리 평균 **2.127** / 중앙값 **2.052**, 바닐라 평균 **2.032** / 중앙값 **2.201** → 교리 **+4.6%**(평균), **−6.8%**(중앙값).
 - **판정**: Step 0~5 전체를 켠 상태에서 바닐라 대비 평균 **+4.6%**, 중앙값 **−6.8%**로 `+10%` 목표를 여유 있게 충족했다(`GameComponent_RaidForces` `0.022~0.033 ms/틱`).
+
+### Step 6: N8 화력 통제(화력 우세·돌격 신호·RFL) + N11 건물 진입·방 소탕
+
+#### Step 6 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidFireControl.cs`(신규) `[DoctrineRaidAI]`(설계 8.1):
+    - **화력 우세**: `RaidUnit`에 `[Unsaved] shotsFiredWindow`·`shotsReceivedWindow`·`fireWindowStartTick`(300틱 창, 창이 끝나면 0부터). 발사는 `Verb_LaunchProjectile.TryCastShot` Postfix(1.7 확인: `protected bool TryCastShot()`, `__result`가 참이고 `CasterPawn`이 교리 구성원일 때)로 분대(`SquadOf`)와 현대 조에 센다. 받은 사격은 기존 `Patch_RaidAI_Hit`(원거리 피해)·`Patch_RaidAI_NearMiss`에서 센다. 폰별 루프 없음, 발사당 사전 조회 1회.
+    - `HasFireSuperiority`: 발사 6발 이상이고 받은 사격의 2배 이상. 그리고 분대와 하위 조 상황도의 살아 있는 원거리 접촉(대상 ID 중복 제거) 중 절반 이상이 "침묵"이어야 한다. 침묵 = 마지막 `IncomingFire`가 180틱 전보다 오래됨, 또는 지금(검토 주기 안) 직접 보이는 폰이고 `SuppressionService.State ≥ Pressed`. 숨은 적의 상태는 읽지 않는다. 이를 위해 `ContactTrack.lastFireTick`을 추가했다(이후 시야 관측이 출처를 덮어써도 사격 시각은 남음). 아는 원거리 접촉이 없으면 발사 수만으로 판정한다.
+    - **돌격 신호**(`EvaluateAssaultSignal`): 화력 우세 + 돌격 제대 현재 인원 절반 이상이 자기 이동 초점(없으면 `plan.assaultPos`) 6칸 안 + 지원→돌격 지휘자 사이 PACE 매체 연결(`TryResolveMedium`). 성립하면 `OperationPlan.assaultSignaled`·`assaultSignalTick`(저장)을 기록하고 유지한다. 소대(`SquadTask.Support` 분대 ↔ `Flank`/`MainEffort` 분대)에서는 신호 시 측면 분대의 `Move` 인원이 목표로 `HD_RaidAdvance`(반경 6)로 돌격한다. 분대 안 조 단위 돌격은 기존 N6 규칙을 그대로 쓴다. 대안 방책이나 목표가 12칸 넘게 바뀌면 신호와 RFL을 초기화한다.
+    - **RFL(사격 전환·중지)**(`ShouldLiftSupportFire`): 돌격 제대 인원이 목표 7칸 안(돌격→지원 통신 연결 시), 통신이 끊기면 11칸 안에 들어오면 참이다. 분대 검토(`Review` → `Maneuver` 앞)에서 참이면 `plan.rflActive = true`(저장), 지원 제대의 `Support` 인원을 제자리 `HD_RaidHold`(반경 6)로 바꾼다. 돌격 제대가 물러나거나 목표가 바뀌어 거짓이 되면 해제한다. 1945 기동은 RFL 중 `Hold`인 지원 인원에게 `Support`를 다시 주지 않고, `Advance` 중인 인원을 측면으로 되부르지 않는다.
+  - `RaidRoomClear.cs`(신규) `[DoctrineRaidAI] MapComponent_RaidRoomClear`(저장 안 함, 설계 N11):
+    - 세력별 확보 방 기록(`faction.loadID → room.ID → 틱`), 유지 `ClearedLifetimeTicks = 3600`. 같은 세력의 모든 분대가 공유한다. 실외·문 방(`PsychologicallyOutdoors`·`IsDoorway`)은 대상이 아니다.
+    - `FindEntryDoor`: 바닐라 방의 `Regions` → `RegionLink.GetOtherRegion` → `Region.door`로 문을 찾는다(플러드 필 없음). 치명적 깔때기 안 문은 빼고 가까운 순으로 `CanReach(PassDoors)` 검사해 첫 문을 고른다. 없으면 진입하지 않는다(기존 깔때기 회피 유지).
+    - `FindInteriorCell`: 문에서 2~5칸, 그 방 안, 서 있을 수 있고 깔때기·통로가 아닌 가장 가까운 칸.
+    - `CheckAndMarkCleared`: 방 안 인원 1명 이상, 검토 주기 안에 그 방에서 관측된 접촉 없음, 방 안 인원 최대 4명이 시야(`GenSight.LineOfSight`)로 방 안의 살아 있는 적을 보지 못함 → 확보 기록, 그 방에 찍힌 분대 접촉 삭제, `plan.lastProgressTick` 갱신(N10 정체 압력 해소).
+  - `RaidSquadBrain.Review`(접촉 중 `Maneuver`): 위협 칸이 실내 방이면 진입·소탕이 개활지 기동을 대신한다. 이미 확보했으면 기존 기동. 방 안에 인원이 있으면 확보 판정. 아니면 평균 제압 0.55 미만일 때 깔때기 아닌 문과 내부 칸을 찾는다. **해병대**: 제압(`Pinned`)되지 않은 조 하나(이미 진입 중 → 돌격 중 → 문에 가장 가까운 조 순)가 내부 칸으로 `HD_RaidAdvance`(반경 4), 형제 조 하나는 문 밖 개활 칸에서 `HD_RaidSupport`. **1945**: 분대장이 결심 후 180틱이 지나서만, 교전 음성 범위 8칸 안 소총수 최대 4명을 내부로 보내고 B조는 밖에서 지원한다. 검토당 지시 4건(`CommandCapacity1945`)을 지킨다.
+  - `RaidForceDebug`: 계획 줄에 `signal`·`rfl` 표시.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step6-chk2`) **PASS 184개**(Step 6 15개 추가), 실패 0, job loop 오류 0, 빌드 경고 0.
+  - 화력 우세: 5/0발·6/4발 거짓, 6/3발 참, 300틱 창이 지나면 거짓. 관측된 적이 사격 중이면 거짓, 180틱 조용하면 참, 보이는데 제압 안 됨 거짓, 보이고 `Pressed`면 참.
+  - 돌격 신호: 화력 우세 없음·돌격 조 미도착·무전 재밍+음성·수신호 범위 밖이면 거짓, 셋 다 갖추면 `assaultSignaled`와 신호 틱 기록. RFL: 통신 연결 시 6칸 참·9칸 거짓, 통신 단절 시 9칸 참·12칸 거짓. 검토에서 지원 조가 제자리 `HD_RaidHold`로 바뀌고, 돌격 조가 16칸으로 물러나면 `rflActive` 해제.
+  - 방 소탕: 지붕 있는 7×7 방(서·남 문). 깔때기 전에는 가까운 서문, 서문에 깔때기가 생기면 남문을 고른다. 내부 칸은 방 안 2~5칸. 해병대 분대 검토에서 한 조가 내부 칸 `HD_RaidAdvance`, 다른 조가 방 밖 `HD_RaidSupport`. 방 안에 보이는 적이 있으면 미확보, 없으면 확보·`lastProgressTick` 갱신, 3,600틱 뒤 만료, 다른 세력에는 미적용, 방 안 접촉 삭제.
+  - 첫 실행(`raidai-step6-chk`)은 기존 N2R 복도 검사("깔때기 표시 시 대부분 밖")가 실패했다. 1,800틱에 첫 피격 뒤 두 번째 복도 진입자가 나오지 않아 깔때기가 2,350틱에야 생겼고, 그사이 측면 조가 방을 돌아 지나가 밖에 남은 인원이 0이었다. 이 복도 방에는 문이 없어 `EnterRoom`은 진입을 지시하지 않고, 돌격 조도 목표 RFL 거리 밖이라 Step 6 경로가 명령을 바꾸지 않는다. 같은 코드로 다시 돌린 `raidai-step6-chk2`에서는 1,767틱에 9명이 밖인 채로 통과했다(바닐라 이동의 실행 간 편차).
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 3쌍 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | p95 | p99 | `RaidForces` 평균/틱 / max |
+  |---|---|---|---|---|---|---|
+  | step6-doc1 | 교리 | 2.198 | 54.32 | 4.32 | 20.26 | 0.0302 / 12.01 |
+  | step6-van1b | 바닐라 | 2.382 | 58.23 | 4.67 | 20.88 | — |
+  | step6-doc2 | 교리 | 2.061 | 39.98 | 4.08 | 20.03 | 0.0278 / 9.52 |
+  | step6-van2 | 바닐라 | 2.194 | 69.79 | 4.31 | 19.61 | — |
+  | step6-doc3 | 교리 | 2.267 | 60.35 | 4.70 | 19.61 | 0.0332 / 14.37 |
+  | step6-van3 | 바닐라 | 2.247 | 40.90 | 4.21 | 19.36 | — |
+
+  교리 평균 **2.175** / 중앙값 **2.198**, 바닐라 평균 **2.274** / 중앙값 **2.247** → 교리 **−4.4%**(평균), **−2.2%**(중앙값). 첫 바닐라 실행(`step6-van1`)은 측정 84틱째에 게임이 멈춰 900초 시간 초과로 끝났다(교리 코드가 설치되지 않는 바닐라 엔진, 원인 미확인). 그 프로세스를 종료하고 새 경로(`van1b`)로 다시 측정했다.
+- **판정**: Step 0~6 전체를 켠 상태에서 바닐라 대비 평균·중앙값 모두 `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.028~0.033 ms/틱으로 Step 5(0.022~0.033)와 같은 수준이다. 단발 max(9.5~14.4ms)는 앞 단계와 같은 남은 과제다.
+- **남은 일**: 사격 구역(TRP 부채꼴)·표적 우선순위·돌격 직전 최대 속도 사격(설계 8.1), 진입 전 수류탄·섬광·관측 장비 단계(설계 7, 15.3), 여러 방을 잇는 연속 소탕 순서, 1945 소대 돌격 신호의 실제 게임 관찰(현재 검사는 해병대 조 단위).

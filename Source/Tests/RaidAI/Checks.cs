@@ -19,6 +19,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 3: SuppressionService, built-in suppression and the CE adapter boundary.
 // Step 4: TacticalTerrain sectors (N5) and squad maneuver (N6), 1945 vs Marine.
 // Step 5: platoon brain (N7: COA, control measures, local combat power) and autonomous withdrawal (N10).
+// Step 6: fire control (N8: fire superiority, assault signal, restrictive fire line) and room clearing (N11).
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -543,6 +544,8 @@ public sealed class Checks : GameComponent
                 CheckCombatPower(tick);
                 CheckWithdrawal(tick);
                 CheckPlatoonPlan(tick);
+                CheckFireControl(tick);
+                CheckRoomClear(tick);
                 Finish();
                 return;
             }
@@ -1438,6 +1441,197 @@ public sealed class Checks : GameComponent
             Write($"Platoon plan: {PlanText(force)} tasks={tasks}");
         }
         finally { Discard(pawns); }
+    }
+
+    // ---- Step 6: fire control (N8) and room clearing (N11) ----
+
+    private static void Shots(RaidUnit unit, int fired, int received, int tick)
+    {
+        unit.fireWindowStartTick = tick; unit.shotsFiredWindow = 0; unit.shotsReceivedWindow = 0;
+        for (int i = 0; i < fired; i++) RaidFireControl.RecordShotFired(unit, tick);
+        for (int i = 0; i < received; i++) RaidFireControl.RecordShotReceived(unit, tick);
+    }
+
+    // Synchronous: a Marine squad; alpha supports, bravo moves on the assault position.
+    private void CheckFireControl(int tick)
+    {
+        var shotPatch = Harmony.GetPatchInfo(AccessTools.Method(typeof(Verb_LaunchProjectile), "TryCastShot"))?.Postfixes.Select(x => x.PatchMethod.DeclaringType.Name).ToList();
+        Check(shotPatch != null && shotPatch.Contains("Patch_RaidAI_ShotFired"), "Shots fired are counted from Verb_LaunchProjectile.TryCastShot");
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        IntVec3 objective = new IntVec3(150, 0, 170);
+        Pawn enemy = Shooter(objective + new IntVec3(4, 0, 0));
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0], bravo = squad.children[1], charlie = squad.children[2];
+            OperationPlan plan = force.Plan;
+            RaidCommNet net = force.CommNet;
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(110 + i, 0, 160));
+            IntVec3 assaultFocus = new IntVec3(136, 0, 182);
+            for (int i = 0; i < 3; i++)
+            {
+                Place(alpha.members[i].pawn, new IntVec3(118 + i, 0, 168));
+                Place(bravo.members[i].pawn, new IntVec3(112 + i, 0, 180));
+                Place(charlie.members[i].pawn, new IntVec3(110 + i, 0, 174));
+            }
+            force.UpdateCommand(tick);
+            Check(new[] { alpha, bravo }.All(t => t.leader != null && t.leader.Spawned), "Fire control check: a Marine squad with alpha and bravo team leaders");
+
+            // Fire superiority: shot counts first.
+            Shots(alpha, 5, 0, tick);
+            bool fewShots = RaidFireControl.HasFireSuperiority(alpha, tick);
+            Shots(alpha, 6, 4, tick);
+            bool outshot = RaidFireControl.HasFireSuperiority(alpha, tick);
+            Shots(alpha, 6, 3, tick);
+            bool superior = RaidFireControl.HasFireSuperiority(alpha, tick);
+            bool expired = RaidFireControl.HasFireSuperiority(alpha, tick + RaidFireControl.FireWindowTicks);
+            Check(!fewShots && !outshot && superior && !expired,
+                $"Fire superiority needs >= {RaidFireControl.MinShotsForSuperiority} shots and twice those received in the {RaidFireControl.FireWindowTicks}-tick window (5/0 {fewShots}, 6/4 {outshot}, 6/3 {superior}, window over {expired})");
+            // An observed enemy still firing on the team denies it; once it is seen pressed, it counts as suppressed.
+            Shots(alpha, 8, 2, tick);
+            alpha.Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Automatic, ContactSource.IncomingFire, 30, tick);
+            bool firing = RaidFireControl.HasFireSuperiority(alpha, tick);
+            int later = tick + RaidFireControl.QuietTicks;
+            Shots(alpha, 8, 2, later);
+            bool quiet = RaidFireControl.HasFireSuperiority(alpha, later);
+            Shots(alpha, 8, 2, tick);
+            alpha.Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Automatic, ContactSource.DirectSight, 30, tick);
+            bool seenFiring = RaidFireControl.HasFireSuperiority(alpha, tick);
+            GameComponent_RaidSuppression.Instance.AddSuppression(enemy, 0.6f);
+            bool pressed = RaidFireControl.HasFireSuperiority(alpha, tick);
+            Check(!firing && quiet && !seenFiring && SuppressionService.State(enemy) >= SuppressionState.Pressed && pressed,
+                $"Observed enemy fire: firing denies superiority ({firing}), quiet for {RaidFireControl.QuietTicks} ticks allows it ({quiet}), in sight and unsuppressed denies ({seenFiring}), in sight and {SuppressionService.State(enemy)} allows ({pressed})");
+            alpha.Situation.contacts.Clear();
+
+            // Assault signal: fire superiority + the assault team at its position + a comm link.
+            foreach (RaidMember m in alpha.members) RaidDuties.Order(m, RaidOrder.Support, new IntVec3(119, 0, 168), RaidSquadBrain.SupportRadius, tick);
+            foreach (RaidMember m in bravo.members) RaidDuties.Order(m, RaidOrder.Move, assaultFocus, RaidSquadBrain.MoveRadius, tick);
+            plan.assaultSignaled = false;
+            Shots(alpha, 0, 0, tick);
+            bool noFire = RaidFireControl.EvaluateAssaultSignal(force, alpha, bravo, map, tick);
+            Shots(alpha, 8, 2, tick);
+            bool notArrived = RaidFireControl.EvaluateAssaultSignal(force, alpha, bravo, map, tick);
+            for (int i = 0; i < 3; i++) Teleport(bravo.members[i].pawn, assaultFocus + new IntVec3(i - 1, 0, 0));
+            // Jammed radio and out of voice and hand-signal range: the signal cannot be passed.
+            net.radioJammed = true;
+            bool jammed = RaidFireControl.EvaluateAssaultSignal(force, alpha, bravo, map, tick);
+            net.radioJammed = false;
+            bool signaled = RaidFireControl.EvaluateAssaultSignal(force, alpha, bravo, map, tick);
+            Check(!noFire && !notArrived && !jammed && signaled && plan.assaultSignaled && plan.assaultSignalTick == tick,
+                $"Assault signal: not without fire superiority ({noFire}), not before the assault team arrives ({notArrived}), not without a comm link ({jammed}, {alpha.leader.Position.DistanceTo(bravo.leader.Position):0} cells apart), given with all three ({signaled} at {plan.assaultSignalTick})");
+
+            // Restrictive fire line: 7 cells with comms, 11 when the assault cannot reach the support leader.
+            void AssaultAt(int d) { for (int i = 0; i < 3; i++) Teleport(bravo.members[i].pawn, objective + new IntVec3(-d - i, 0, 0)); }
+            AssaultAt(9);
+            bool commsAt9 = RaidFireControl.ShouldLiftSupportFire(force, alpha, bravo, objective, map, tick);
+            AssaultAt(6);
+            bool commsAt6 = RaidFireControl.ShouldLiftSupportFire(force, alpha, bravo, objective, map, tick);
+            AssaultAt(9);
+            net.radioJammed = true;
+            bool cutAt9 = RaidFireControl.ShouldLiftSupportFire(force, alpha, bravo, objective, map, tick);
+            AssaultAt(12);
+            bool cutAt12 = RaidFireControl.ShouldLiftSupportFire(force, alpha, bravo, objective, map, tick);
+            net.radioJammed = false;
+            Check(!commsAt9 && commsAt6 && cutAt9 && !cutAt12,
+                $"Lift fire: with comms at 6 cells ({commsAt6}) not 9 ({commsAt9}); comms cut, already at 9 cells ({cutAt9}) not 12 ({cutAt12})");
+
+            // In the review: support stops firing into the objective and holds; the fire line reopens when the assault pulls back.
+            AssaultAt(5);
+            alpha.ReportContact(tick);
+            alpha.threatCell = objective;
+            RaidFireControl.Review(squad, map, objective, tick);
+            Check(plan.rflActive && alpha.members.All(m => m.order == RaidOrder.Hold && m.orderFocus == m.pawn.Position && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold),
+                "With the assault inside the fire line the support team lifts its fire and holds where it is (HD_RaidHold)");
+            AssaultAt(16);
+            RaidFireControl.Review(squad, map, objective, tick + 1);
+            Check(!plan.rflActive, "The restrictive fire line clears once the assault moves away");
+            Write($"Fire control: signal at {plan.assaultSignalTick}, alpha {alpha.leader.Position}, bravo {bravo.leader.Position}, objective {objective}");
+        }
+        finally
+        {
+            force.CommNet.radioJammed = false;
+            Discard(pawns);
+            Invulnerable.Remove(enemy);
+            if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
+        }
+    }
+
+    // Synchronous: a roofed 7x7 room with a west and a south door; the west door is a fatal funnel.
+    private void CheckRoomClear(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        const int RX0 = 140, RZ0 = 180, RX1 = 148, RZ1 = 188;
+        IntVec3 westDoor = new IntVec3(RX0, 0, 184), southDoor = new IntVec3(144, 0, RZ0);
+        for (int x = RX0; x <= RX1; x++)
+            for (int z = RZ0; z <= RZ1; z++)
+            {
+                var c = new IntVec3(x, 0, z);
+                bool edge = x == RX0 || x == RX1 || z == RZ0 || z == RZ1;
+                if (!edge) { map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed); continue; }
+                if (c == westDoor || c == southDoor) GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Door, ThingDefOf.WoodLog), c, map);
+                else Wall(x, z);
+            }
+        var rooms = MapComponent_RaidRoomClear.For(map);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        IntVec3 inside = new IntVec3(145, 0, 185);
+        Room room = inside.GetRoom(map);
+        Check(rooms != null && room != null && !room.PsychologicallyOutdoors && room.CellCount == 49 && !rooms.IsCleared(high, room, tick),
+            $"The room-clear map component is installed and the 7x7 test room is indoors ({room?.CellCount} cells)");
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        Pawn hostile = null;
+        try
+        {
+            IntVec3 from = new IntVec3(130, 0, 172);
+            IntVec3 before = rooms.FindEntryDoor(from, room, map, Danger, high);
+            Check(before == westDoor, $"Without a funnel the nearest door is the entry ({before})");
+            Danger.Record(high, DangerKind.Hit, westDoor, 900601, 10f, IntVec3.Invalid, tick);
+            Danger.Record(high, DangerKind.Hit, westDoor + IntVec3.West, 900602, 10f, IntVec3.Invalid, tick);
+            IntVec3 door = rooms.FindEntryDoor(from, room, map, Danger, high);
+            IntVec3 interior = rooms.FindInteriorCell(room, door, map, Danger, high);
+            Check(Danger.InFunnel(high, westDoor) && door == southDoor,
+                $"A door inside a fatal funnel is skipped for the other door ({door})");
+            Check(interior.IsValid && interior.GetRoom(map) == room && interior.Standable(map) && !Danger.InFunnel(high, interior) && !Danger.IsChoke(interior)
+                    && interior.DistanceTo(door) >= 2f && interior.DistanceTo(door) <= 5f,
+                $"The interior cell is inside the room 2-5 cells from the door, out of funnels and passages ({interior}, {interior.DistanceTo(door):0.0} cells)");
+
+            // The squad in contact with an enemy inside: one fireteam goes in through the south door, a sibling supports outside.
+            RaidUnit squad = force.roots.Single();
+            for (int i = 0; i < pawns.Count; i++) Place(pawns[i], new IntVec3(126 + i % 4, 0, 168 + i / 4));
+            force.UpdateCommand(tick);
+            RaidUnit alpha = squad.children[0];
+            alpha.ReportContact(tick - 600);
+            alpha.ReportContact(tick);
+            alpha.threatCell = inside;
+            alpha.lastDecisionTick = tick - 300;
+            RaidSquadBrain.Review(squad, tick);
+            RaidUnit entry = squad.children.FirstOrDefault(t => t.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == interior && m.orderRadius == RaidSquadBrain.RoomEntryRadius));
+            List<RaidMember> outside = squad.children.Where(t => t != entry).SelectMany(t => t.members).Where(m => m.order == RaidOrder.Support).ToList();
+            Check(entry != null && entry.members.All(m => m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance)
+                    && outside.Count > 0 && outside.All(m => m.orderFocus.GetRoom(map) != room && !Danger.InFunnel(high, m.orderFocus)),
+                $"Marine entry: one fireteam advances to {interior} through the south door, a sibling supports outside at {outside.FirstOrDefault()?.orderFocus} ({RaidForceDebug.DescribeOrders(force)})");
+
+            // Clearing: a hostile in sight inside keeps the room uncleared; once it is gone, the raider inside clears it.
+            Pawn raider = entry.members[0].pawn;
+            Teleport(raider, interior);
+            hostile = Shooter(new IntVec3(146, 0, 186));
+            force.Plan.lastProgressTick = tick - 1000;
+            bool withHostile = rooms.CheckAndMarkCleared(squad, room, map, tick);
+            Invulnerable.Remove(hostile);
+            hostile.Destroy(DestroyMode.Vanish);
+            bool cleared = rooms.CheckAndMarkCleared(squad, room, map, tick);
+            Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+            Check(!withHostile && cleared && rooms.IsCleared(high, room, tick) && force.Plan.lastProgressTick == tick
+                    && !rooms.IsCleared(high, room, tick + MapComponent_RaidRoomClear.ClearedLifetimeTicks) && !rooms.IsCleared(low, room, tick),
+                $"Room clearing: not with a hostile in sight ({withHostile}); empty, it is cleared for the faction for {MapComponent_RaidRoomClear.ClearedLifetimeTicks} ticks and counts as progress ({cleared}, progress {force.Plan.lastProgressTick})");
+            Check(!squad.SelfAndDescendants.SelectMany(u => u.Situation.contacts).Any(t => t.estimatedCell.GetRoom(map) == room),
+                "Contacts the squad had placed in the cleared room are dropped");
+        }
+        finally
+        {
+            Discard(pawns);
+            if (hostile != null) { Invulnerable.Remove(hostile); if (!hostile.Destroyed) hostile.Destroy(DestroyMode.Vanish); }
+        }
     }
 
     private void AfterLoad()

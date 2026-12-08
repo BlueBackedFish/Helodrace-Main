@@ -43,6 +43,9 @@ namespace Helodrace.RaidAI
         public float closestApproach = -1f;
         public float lastEnemyPower = -1f;
         public int coaChangedTick = -99999;
+        // Fire control (N8, design 8.1): the assault signal was given; the support element's fire is lifted.
+        public bool assaultSignaled, rflActive;
+        public int assaultSignalTick = -99999;
 
         // The last judgement, for the debug output; recomputed every cycle.
         [Unsaved] public float lastPressure, lastWill, lastRatio, lastCohesion;
@@ -63,6 +66,9 @@ namespace Helodrace.RaidAI
             Scribe_Values.Look(ref closestApproach, "closestApproach", -1f);
             Scribe_Values.Look(ref lastEnemyPower, "lastEnemyPower", -1f);
             Scribe_Values.Look(ref coaChangedTick, "coaChanged", -99999);
+            Scribe_Values.Look(ref assaultSignaled, "assaultSignaled");
+            Scribe_Values.Look(ref rflActive, "rflActive");
+            Scribe_Values.Look(ref assaultSignalTick, "assaultSignalTick", -99999);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && flankSide == 0) flankSide = 1;
         }
     }
@@ -313,6 +319,9 @@ namespace Helodrace.RaidAI
             plan.coaChangedTick = tick;
             plan.lastProgressTick = tick;
             plan.closestApproach = -1f;
+            // A new axis: the assault waits for a new signal.
+            plan.assaultSignaled = false;
+            plan.rflActive = false;
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
             if (plan.objectiveCell.IsValid && terrain != null)
             {
@@ -570,7 +579,13 @@ namespace Helodrace.RaidAI
             {
                 float ratio = ComputeCombatPower(force, tick, out _, out float enemy);
                 if (plan.initialPowerRatio < 0f && enemy > 0f) plan.initialPowerRatio = ratio;
-                if (!plan.objectiveCell.IsValid || !plan.objectiveCell.InHorDistOf(objective, ObjectiveShiftDistance)) plan.closestApproach = -1f;
+                if (!plan.objectiveCell.IsValid || !plan.objectiveCell.InHorDistOf(objective, ObjectiveShiftDistance))
+                {
+                    plan.closestApproach = -1f;
+                    // A new objective: the assault waits for a new signal.
+                    plan.assaultSignaled = false;
+                    plan.rflActive = false;
+                }
                 bool firstPlan = !plan.objectiveCell.IsValid;
                 plan.objectiveCell = objective;
                 // Progress: closing on the objective, or the observed enemy growing weaker.
