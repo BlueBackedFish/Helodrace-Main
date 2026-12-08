@@ -259,3 +259,31 @@
   5회: 교리 평균 **2.400** / 중앙값 **2.286**, 바닐라 평균 **2.288** / 중앙값 **2.313** → 교리 **+4.9%**(평균), **−1.2%**(중앙값). 앞의 3회만 보면 +13.5%/+8.8%였다(doc1이 p95 6.1ms로 튐).
 - **판정**: 5회 교대 기준으로 바닐라 대비 `+10%` 이내를 평균·중앙값 모두 충족했다. 이 모드 구성 요소의 직접 비용 합계는 0.02~0.04ms/틱(`RaidTerrain` 0.0003)이라 실행 간 차이(0.2~0.5ms)는 측정 잡음이 대부분이다. 전체 스캔은 워밍업 300틱 안에 끝나 측정 구간에 나타나지 않았다. `RaidForces` 단발 max(11.7~16.5ms)와 교리 쪽 p95 상단 튐은 Step 2·3과 같은 남은 과제다.
 - **남은 일**: N7 소대 기동(소대 본부의 분대 간 SBF·주공 배정), 접근로 3개 구획 그래프(설계 3.1), 지붕·식물 변화에 따른 구획 갱신(현재는 엄폐 변화만 추적), 1945 뭉침·낙오 규칙(설계 5.2), 40명 프로파일링 후 필요 시 `PathFinder` 경량 분산 훅 검토.
+
+### Step 5: N7 소대 두뇌(방책·통제 수단·국소 전투력 비율) + N10 자율 철수
+
+#### Step 5 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidPlatoonBrain.cs`(신규) `[DoctrineRaidAI]`: 600틱 시차 소대 판단(`PlatoonIntervalTicks = 600`).
+    - `OperationPlan`(`IExposable`, `RaidForce`에 저장): `currentCoa`(`DirectAttack` / `SingleEnvelopmentLeft` / `SingleEnvelopmentRight` / `DualPressure`), `alternativesTried`, `objectiveCell`, `sbfCell`, `assaultPos`, `rallyPoint`(도착 시 진입 가장자리 집결점), `flankSide`, `initialPowerRatio`, `lastProgressTick`, `withdrawing`.
+    - 정직한 국소 전투력 비율(`ComputeCombatPower`, 설계 2.4): 아군 전투력(무기 가중치 × 건강·제압 상태) 대 **관측·보고된 적 접촉만** 중복 제거 합산(숨은 적은 0).
+    - 응집도(`ComputeCohesion`, 설계 2.5) 및 자율 철수 판단(`EvaluateWithdrawal`, 설계 9.2): 사상자 비율 제곱·전투력 하락·응집도 손실·지휘 손실·정체 시간으로 철수 압력 `P`를 계산하고, 교리 의지 `W`(해병대 대안 2회 / 1945 대안 1회)와 비교. 대안이 남으면 먼저 `flankSide` 반전 및 통제 수단(`assaultPos`/`sbfCell`) 재계산으로 대안 방책을 시도하고, 소진되거나 치명적 손실 시 `withdrawing = true`로 전환해 전 생존 인원에게 `HD_RaidWithdraw`(가장자리 도달 시 맵 이탈)를 내린다.
+  - `RaidForce.cs`, `GameComponent_RaidForces.cs`, `RaidSquadBrain.cs`, `RaidDuties.cs`, `RaidForceDebug.cs`: `OperationPlan`·`initialMemberCount`·`SquadTask` Scribe 저장, 600틱 `RaidPlatoonBrain.Tick` 연결, `withdrawing` 중 분대 명령 덮어쓰기 방지, `plan.flankSide` 측면 축 연동.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step5-chk3`) **PASS 169개**(Step 5 28개 추가), 실패 0, job loop 오류 0, 빌드 경고 0.
+  - 벽 뒤 미관측 적 전투력 0, 관측 후 3개 부대가 알아도 1회만 집계, 1,200틱 만료 후 제외 확인.
+  - 해병대(대안 2회 후 3회차 철수) vs 1945(대안 1회 후 2회차 조기 철수), 대안 방책 시 측면 축 반전, 철수 시 `HD_RaidWithdraw` → 가장자리 `Goto(exit=True)` 및 접촉 훈련·검토의 철수 유지 확인.
+  - 41인 소대 600틱 슬롯에서 `objectiveCell`·`sbfCell`·`assaultPos`·분대 과업(`Support`/`MainEffort`) 배정 및 저장/불러오기 일관성 확인.
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 3쌍 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | `RaidForces` 평균/틱 |
+  |---|---|---|---|---|
+  | step5-doc1 | 교리 | 2.303 | 42.51 | 0.0270 |
+  | step5-van1 | 바닐라 | 2.258 | 97.63 | — |
+  | step5-doc2 | 교리 | 2.025 | 47.30 | 0.0216 |
+  | step5-van2 | 바닐라 | 2.201 | 62.15 | — |
+  | step5-doc3 | 교리 | 2.052 | 47.69 | 0.0327 |
+  | step5-van3 | 바닐라 | 1.637 | 50.61 | — |
+
+  교리 평균 **2.127** / 중앙값 **2.052**, 바닐라 평균 **2.032** / 중앙값 **2.201** → 교리 **+4.6%**(평균), **−6.8%**(중앙값).
+- **판정**: Step 0~5 전체를 켠 상태에서 바닐라 대비 평균 **+4.6%**, 중앙값 **−6.8%**로 `+10%` 목표를 여유 있게 충족했다(`GameComponent_RaidForces` `0.022~0.033 ms/틱`).

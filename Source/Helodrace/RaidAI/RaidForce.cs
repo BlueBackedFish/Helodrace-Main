@@ -75,6 +75,8 @@ namespace Helodrace.RaidAI
         public List<RaidMember> members = new List<RaidMember>();
         public List<RaidUnit> children = new List<RaidUnit>();
         public CommandState state;
+        // What the platoon gave this squad to do (N7).
+        public SquadTask task;
         public Pawn leader;
         public int confusedUntilTick = -1;
         public UnitContactState contactState;
@@ -106,6 +108,7 @@ namespace Helodrace.RaidAI
             Scribe_Collections.Look(ref members, "members", LookMode.Deep);
             Scribe_Collections.Look(ref children, "children", LookMode.Deep);
             Scribe_Values.Look(ref state, "state");
+            Scribe_Values.Look(ref task, "task");
             Scribe_References.Look(ref leader, "leader");
             Scribe_Values.Look(ref confusedUntilTick, "confusedUntil", -1);
             Scribe_Values.Look(ref contactState, "contactState");
@@ -226,6 +229,21 @@ namespace Helodrace.RaidAI
         // generating or in transit (drop pods, transport), and nobody is "missing".
         public bool arrived;
 
+        // The platoon's operation plan (N7, design 9.2) and the strength the force was raised with.
+        public OperationPlan plan = new OperationPlan();
+        public OperationPlan Plan => plan ??= new OperationPlan();
+        public int initialMemberCount;
+
+        /// <summary>Members holding a pawn; at registration, the strength the force was raised with.</summary>
+        public int CountFilledBillets()
+        {
+            int count = 0;
+            foreach (RaidUnit unit in AllUnits)
+                foreach (RaidMember member in unit.members)
+                    if (member.pawn != null) count++;
+            return count;
+        }
+
         /// <summary>Whether a pawn can exercise command now. After arrival, a pawn off the map cannot.</summary>
         public bool CanLead(Pawn pawn) => pawn != null && !pawn.Destroyed && !pawn.Dead && !pawn.Downed
             && !pawn.InMentalState && pawn.Faction == faction && !pawn.IsPrisoner && (pawn.Spawned || !arrived);
@@ -311,11 +329,16 @@ namespace Helodrace.RaidAI
             Scribe_Values.Look(ref support, "support");
             Scribe_Values.Look(ref arrived, "arrived");
             Scribe_Values.Look(ref createdTick, "createdTick");
+            Scribe_Values.Look(ref initialMemberCount, "initialMembers");
+            Scribe_Deep.Look(ref plan, "plan");
             Scribe_Collections.Look(ref roots, "roots", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 roots ??= new List<RaidUnit>();
+                plan ??= new OperationPlan();
                 LinkTree();
+                // Every billet was filled when the force was raised.
+                if (initialMemberCount <= 0) initialMemberCount = AllMembers.Count();
             }
         }
     }

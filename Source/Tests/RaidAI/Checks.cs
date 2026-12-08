@@ -18,11 +18,12 @@ namespace Helodrace.Tests.RaidAI;
 // DangerMemory in the avoid grid, fatal funnels, and save/load mid-contact.
 // Step 3: SuppressionService, built-in suppression and the CE adapter boundary.
 // Step 4: TacticalTerrain sectors (N5) and squad maneuver (N6), 1945 vs Marine.
+// Step 5: platoon brain (N7: COA, control measures, local combat power) and autonomous withdrawal (N10).
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
-    private int phase, step, deadline, loadTick, lowId, highId, corridorId, hitTick, orderTick, funnelTick, watchUntil;
-    private string output, snapshot;
+    private int phase, step, deadline, loadTick, lowId, highId, corridorId, hitTick, orderTick, funnelTick, watchUntil, planForceId;
+    private string output, snapshot, planSnapshot;
     private Map map;
     private RaidForce lowSquad, highSquad, lowPlatoon;
     private Pawn expected, shooter, roomShooter, lowHit, highHit;
@@ -44,6 +45,8 @@ public sealed class Checks : GameComponent
     {
         Scribe_Values.Look(ref phase, "raidAIChecksPhase");
         Scribe_Values.Look(ref snapshot, "raidAIChecksSnapshot");
+        Scribe_Values.Look(ref planSnapshot, "raidAIChecksPlanSnapshot");
+        Scribe_Values.Look(ref planForceId, "raidAIChecksPlanForce");
         Scribe_Collections.Look(ref n1Ids, "raidAIChecksN1", LookMode.Value);
         Scribe_Values.Look(ref lowId, "raidAIChecksLow");
         Scribe_Values.Look(ref highId, "raidAIChecksHigh");
@@ -461,6 +464,7 @@ public sealed class Checks : GameComponent
                 Write(RaidForceDebug.DescribeOrders(Force(corridorId)));
                 snapshot = string.Join("\n", n1Ids.Select(Force).Where(f => f != null).Select(RaidForceDebug.Describe));
                 Write("Snapshot before save:\n" + snapshot);
+                SetPlanForSave(tick);
                 phase = 1; GameDataSaveLoader.SaveGame("HelodRaidAIChecks");
                 load = true; complete = true; return;
             }
@@ -536,6 +540,9 @@ public sealed class Checks : GameComponent
                 Check1945Maneuver(tick);
                 CheckModernManeuver(tick);
                 CheckTerrain(tick);
+                CheckCombatPower(tick);
+                CheckWithdrawal(tick);
+                CheckPlatoonPlan(tick);
                 Finish();
                 return;
             }
@@ -1186,6 +1193,253 @@ public sealed class Checks : GameComponent
             $"With the funnel remembered every query avoids it (support {support2}, flank {flank2}, bound {bound2})");
     }
 
+    // ---- Step 5: platoon brain (N7) and autonomous withdrawal (N10) ----
+
+    private const int PltX = 110, PltZ = 170, PltWallX = 120, PltEnemyX = 126;
+
+    private static float Approx(float v) => (float)Math.Round(v, 3);
+
+    private static string PlanText(RaidForce f)
+    {
+        OperationPlan p = f.Plan;
+        return $"coa={p.currentCoa} alts={p.alternativesTried} side={p.flankSide} withdrawing={p.withdrawing} rally={p.rallyPoint} obj={p.objectiveCell} sbf={p.sbfCell}"
+            + $" aslt={p.assaultPos} initialRatio={p.initialPowerRatio:0.00} progress={p.lastProgressTick} task={f.roots[0].task} initialMembers={f.initialMemberCount}";
+    }
+
+    private void SetPlanForSave(int tick)
+    {
+        RaidForce f = n1Ids.Select(Force).First(x => x != null && x.roots[0].def.defName == "HD_RaidUnit_Marine_RifleSquad");
+        OperationPlan p = f.Plan;
+        p.currentCoa = CoaKind.SingleEnvelopmentLeft;
+        p.alternativesTried = 1;
+        p.flankSide = -1;
+        p.withdrawing = true;
+        p.rallyPoint = new IntVec3(0, 0, map.Center.z);
+        p.objectiveCell = map.Center + new IntVec3(10, 0, 0);
+        p.sbfCell = map.Center + new IntVec3(-5, 0, 3);
+        p.assaultPos = map.Center + new IntVec3(4, 0, -12);
+        p.initialPowerRatio = 2.5f;
+        p.lastProgressTick = tick - 100;
+        f.roots[0].task = SquadTask.Flank;
+        planForceId = f.id;
+        planSnapshot = PlanText(f);
+        Write("Plan before save: " + planSnapshot);
+    }
+
+    private void CheckPlanAfterLoad()
+    {
+        RaidForce f = Force(planForceId);
+        string now = f == null ? "<missing>" : PlanText(f);
+        Check(now == planSnapshot, $"Save/load keeps the operation plan, squad task and initial strength ({now})");
+        // The test plan is withdrawn so the rest of the run is unaffected.
+        f.Plan.withdrawing = false;
+        f.roots[0].task = SquadTask.None;
+        foreach (RaidMember m in f.AllMembers.Where(m => m.order == RaidOrder.Withdraw).ToList()) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, GenTicks.TicksGame);
+    }
+
+    private void PlaceSquad(List<Pawn> pawns)
+    {
+        for (int i = 0; i < pawns.Count; i++) Place(pawns[i], new IntVec3(PltX + i % 3, 0, PltZ - 2 + i / 3));
+    }
+
+    // Synchronous: an enemy behind a wall counts nothing; once seen it counts once however many units know it.
+    private void CheckCombatPower(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        for (int z = PltZ - 10; z <= PltZ + 10; z++) Wall(PltWallX, z);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        Pawn enemy = Shooter(new IntVec3(PltEnemyX, 0, PltZ));
+        try
+        {
+            PlaceSquad(pawns);
+            List<RaidMember> present = Present(force).ToList();
+            Check(force.initialMemberCount == 12 && present.Count == 12, $"Registration records the strength the force was raised with ({force.initialMemberCount})");
+            RaidSquadBrain.ScanSight(present, map, tick);
+            float hidden = RaidPlatoonBrain.ComputeCombatPower(force, tick, out float friendly, out float enemyHidden);
+            Check(!TracksOf(force, enemy.thingIDNumber).Any() && enemyHidden == 0f && friendly > 0f
+                    && Math.Abs(hidden - friendly / RaidPlatoonBrain.MinEnemyPower) < 0.001f,
+                $"An unseen enemy behind a wall adds no enemy power (friendly {friendly:0.00}, enemy {enemyHidden:0.00}, ratio {hidden:0.0})");
+            float expectFriendly = present.Sum(m => RaidPlatoonBrain.WeaponWeight(m.pawn) * RaidPlatoonBrain.ShooterFactor(m.pawn));
+            Check(Math.Abs(friendly - expectFriendly) < 0.001f && present.Any(m => RaidPlatoonBrain.WeaponWeight(m.pawn) == 2.5f),
+                $"Friendly power sums weapon weight x shooter state over present members; automatic weapons weigh 2.5 ({string.Join(",", present.Select(m => RaidPlatoonBrain.WeaponWeight(m.pawn).ToString("0.0")))})");
+            Clear(CellRect.FromLimits(PltWallX, PltZ - 10, PltWallX, PltZ + 10));
+            RaidSquadBrain.ScanSight(present, map, tick);
+            // A second unit hears of the same enemy: it is still one enemy.
+            force.roots[0].Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Automatic, ContactSource.Report, 30, tick);
+            int holders = force.AllUnits.Count(u => u.Situation.Find(enemy.thingIDNumber, IntVec3.Invalid) != null);
+            float seen = RaidPlatoonBrain.ComputeCombatPower(force, tick, out _, out float enemySeen);
+            float expect = RaidPlatoonBrain.ContactPowerWeight(ContactKind.Automatic) * RaidPlatoonBrain.DefenderCoverFactor;
+            Check(holders >= 2 && Math.Abs(enemySeen - expect) < 0.001f && seen < hidden,
+                $"Once observed the enemy counts once ({holders} units know it, enemy power {enemySeen:0.00} = {expect:0.00}, ratio {seen:0.00})");
+            float faded = RaidPlatoonBrain.ObservedEnemyPower(force, tick + UnitSituation.ContactFadeTicks);
+            Check(faded == 0f, "A contact older than the fade time no longer counts");
+            float cohesion = RaidPlatoonBrain.ComputeCohesion(force);
+            Check(Math.Abs(cohesion - 1f) < 0.001f && Math.Abs(RaidPlatoonBrain.Cohesion(0.5f, true, 0.4f) - (1f - 0.225f - 0.2f - 0.1f)) < 0.001f,
+                $"Cohesion: a whole squad under its leader is 1; half lost, leaderless and 0.4 suppressed is {RaidPlatoonBrain.Cohesion(0.5f, true, 0.4f):0.000}");
+        }
+        finally
+        {
+            Discard(pawns);
+            Invulnerable.Remove(enemy);
+            if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
+        }
+    }
+
+    // Evaluations 3600 ticks apart under the same losses, the enemy reported again each time; returns the decisions.
+    private List<WithdrawalDecision> Pressure(RaidForce force, Pawn enemy, int tick, int casualties, List<RaidMember> spared, List<string> log,
+        List<RaidMember> afterAlternative, out bool healthyFights)
+    {
+        OperationPlan plan = force.Plan;
+        void Seen(int at) => force.roots[0].Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Automatic, ContactSource.DirectSight, 30, at);
+        RaidPlatoonBrain.InitRallyPoint(force, map);
+        plan.objectiveCell = enemy.Position;
+        Seen(tick);
+        plan.initialPowerRatio = RaidPlatoonBrain.ComputeCombatPower(force, tick, out _, out _);
+        plan.lastProgressTick = tick;
+        var decisions = new List<WithdrawalDecision> { RaidPlatoonBrain.EvaluateWithdrawal(force, map, tick) };
+        healthyFights = decisions[0] == WithdrawalDecision.Continue && !plan.withdrawing && plan.alternativesTried == 0
+            && plan.lastPressure < plan.lastWill * RaidPlatoonBrain.AlternativeThreshold;
+        log.Add($"healthy {decisions[0]} P={plan.lastPressure:0.00} W={plan.lastWill:0.00}");
+        foreach (RaidMember m in force.AllMembers.Where(m => !m.Billet.commander && m.pawn.Spawned && !spared.Contains(m)).Take(casualties).ToList()) Down(m.pawn);
+        for (int n = 1; n <= 4 && !plan.withdrawing; n++)
+        {
+            int at = tick + n * (int)RaidPlatoonBrain.StallTicks;
+            Seen(at);
+            int sideBefore = plan.flankSide;
+            WithdrawalDecision d = RaidPlatoonBrain.EvaluateWithdrawal(force, map, at);
+            decisions.Add(d);
+            if (d == WithdrawalDecision.AlternativeCoa && afterAlternative.Count == 0)
+                afterAlternative.AddRange(spared.Select(m => new RaidMember { order = m.order, orderFocus = m.orderFocus }));
+            log.Add($"eval{n} {d} P={plan.lastPressure:0.00} W={plan.lastWill:0.00} ratio={plan.lastRatio:0.00}/{plan.initialPowerRatio:0.00} cohesion={plan.lastCohesion:0.00} side {sideBefore}->{plan.flankSide} alts={plan.alternativesTried}");
+        }
+        return decisions;
+    }
+
+    // Synchronous: the same losses on a Marine and a 1945 squad; alternatives come first, then withdrawal.
+    private void CheckWithdrawal(int tick)
+    {
+        Check(RaidPlatoonBrain.Will(false, 0) < RaidPlatoonBrain.Will(true, 0) && RaidPlatoonBrain.Will(false, 1) < RaidPlatoonBrain.Will(true, 2)
+                && RaidPlatoonBrain.Judge(0.9f, RaidPlatoonBrain.Will(false, 0), 0, 0.3f, 0.7f) == WithdrawalDecision.Withdraw
+                && RaidPlatoonBrain.Judge(0.9f, RaidPlatoonBrain.Will(true, 0), 0, 0.3f, 0.7f) == WithdrawalDecision.Continue
+                && RaidPlatoonBrain.Judge(0.9f, RaidPlatoonBrain.Will(true, 1), 1, 0.3f, 0.7f) == WithdrawalDecision.AlternativeCoa
+                && RaidPlatoonBrain.Judge(0.2f, RaidPlatoonBrain.Will(false, 0), 0, 0.8f, 0.7f) == WithdrawalDecision.Withdraw,
+            $"Will: 1945 {RaidPlatoonBrain.Will(false, 1):0.000}/{RaidPlatoonBrain.Will(false, 0):0.000}, Marine {RaidPlatoonBrain.Will(true, 2):0.000}/{RaidPlatoonBrain.Will(true, 1):0.000}/{RaidPlatoonBrain.Will(true, 0):0.000}; pressure 0.9 withdraws 1945 but not Marine; 75% casualties withdraw at once");
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        var results = new Dictionary<string, int>();
+        foreach (bool marine in new[] { true, false })
+        {
+            Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+            List<Pawn> pawns = Generate(marine ? high : low, marine ? 2000 : 1500, out RaidForce force);
+            Pawn enemy = Shooter(new IntVec3(PltEnemyX, 0, PltZ));
+            string name = marine ? "Marine" : "1945";
+            try
+            {
+                PlaceSquad(pawns);
+                OperationPlan plan = force.Plan;
+                // The flank team is on its way to the first axis when the course of action changes.
+                MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
+                RaidUnit mover = marine ? force.roots[0].children[1] : force.roots[0];
+                List<RaidMember> moving = mover.members.Where(m => !m.Billet.commander).Take(2).ToList();
+                IntVec3 firstFlank = terrain.FindFlankPosition(moving[0].pawn.Position, enemy.Position, IntVec3.Invalid, force.faction, plan.flankSide);
+                foreach (RaidMember m in moving) RaidDuties.Order(m, RaidOrder.Move, firstFlank, RaidSquadBrain.MoveRadius, tick);
+                var log = new List<string>();
+                var reoriented = new List<RaidMember>();
+                List<WithdrawalDecision> decisions = Pressure(force, enemy, tick, 6, moving, log, reoriented, out bool healthyFights);
+                Write($"{name} withdrawal: " + string.Join(" | ", log));
+                Check(healthyFights,
+                    $"{name}: a whole squad keeps fighting ({log[0]})");
+                int alternatives = RaidPlatoonBrain.MaxAlternatives(force);
+                int withdrawAt = decisions.IndexOf(WithdrawalDecision.Withdraw);
+                Check(withdrawAt == alternatives + 1 && decisions.Skip(1).Take(alternatives).All(d => d == WithdrawalDecision.AlternativeCoa)
+                        && plan.alternativesTried == alternatives && plan.withdrawing,
+                    $"{name}: under 50% losses and a stall it tries {alternatives} other course(s) of action before withdrawing (decisions {string.Join(",", decisions)})");
+                results[name] = withdrawAt;
+                // After the first alternative the flank side flipped: members moving on the old axis go to the new one, or halt.
+                Check(firstFlank.IsValid && reoriented.Count == moving.Count
+                        && reoriented.All(r => r.order == RaidOrder.Move && (r.orderFocus.z - PltZ) * (firstFlank.z - PltZ) < 0 || r.order == RaidOrder.Hold),
+                    $"{name}: the alternative course of action sends the flanking members to the other side ({firstFlank} -> {string.Join(",", reoriented.Select(r => r.order + "@" + r.orderFocus))})");
+                Check(moving.All(m => m.order == RaidOrder.Withdraw),
+                    $"{name}: the withdrawal reaches the members who were flanking ({string.Join(",", moving.Select(m => m.order.ToString()))})");
+                IntVec3 rally = plan.rallyPoint;
+                List<RaidMember> present = Present(force).ToList();
+                Check(rally.IsValid && rally.OnEdge(map) && rally.Standable(map) && force.roots[0].task == SquadTask.Withdraw
+                        && present.Count > 0 && present.All(m => m.order == RaidOrder.Withdraw && m.orderFocus == rally && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidWithdraw),
+                    $"{name}: every member still standing withdraws to the rally point {rally} on the map edge ({present.Count} members)");
+                Job exit = Give(new JobGiver_RaidGotoFocus(), present[0].pawn);
+                Check(exit != null && exit.def == JobDefOf.Goto && exit.exitMapOnArrival,
+                    $"{name}: the withdrawal Goto leaves the map on arrival at the edge ({exit?.def.defName}, exit={exit?.exitMapOnArrival})");
+                // The squad brain does not override the withdrawal.
+                int at = tick + 5 * (int)RaidPlatoonBrain.StallTicks;
+                RaidUnit drill = RaidSquadBrain.DrillUnit(present[0]);
+                drill.ReportContact(at);
+                drill.threatCell = enemy.Position;
+                RaidSquadBrain.Decide(drill, at);
+                RaidSquadBrain.Review(force.roots[0], at);
+                Check(Present(force).All(m => m.order == RaidOrder.Withdraw && m.orderFocus == rally),
+                    $"{name}: the squad's contact drill and review keep the withdrawal order");
+            }
+            finally
+            {
+                Discard(pawns);
+                Invulnerable.Remove(enemy);
+                if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
+            }
+        }
+        Check(results["1945"] < results["Marine"], $"Under the same losses the 1945 squad withdraws earlier (evaluation {results["1945"]}) than the Marine squad ({results["Marine"]})");
+    }
+
+    // Synchronous: a 1945 platoon facing an observed position; control measures, tasks, the flank side and the 600-tick stagger.
+    private void CheckPlatoonPlan(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        List<Pawn> pawns = Generate(low, 3400, out RaidForce force);
+        try
+        {
+            for (int i = 0; i < pawns.Count; i++) Place(pawns[i], new IntVec3(100 + i % 8, 0, 166 + i / 8));
+            force.UpdateCommand(tick);
+            RaidUnit platoon = force.roots.Single();
+            OperationPlan plan = force.Plan;
+            // A strongpoint: a machine gun and three riflemen, as the squads reported them.
+            IntVec3 obj = new IntVec3(130, 0, 168);
+            RaidUnit first = platoon.children[0];
+            first.Situation.Observe(900501, obj, ContactKind.Turret, ContactSource.DirectSight, 30, tick);
+            first.Situation.Observe(900502, obj + new IntVec3(0, 0, 2), ContactKind.Automatic, ContactSource.DirectSight, 30, tick);
+            platoon.children[1].Situation.Observe(900503, obj + new IntVec3(1, 0, -2), ContactKind.Automatic, ContactSource.Report, 30, tick);
+            platoon.children[1].Situation.Observe(900501, obj, ContactKind.Turret, ContactSource.Report, 30, tick);
+            first.ReportContact(tick);
+            first.threatCell = obj;
+            int due = tick;
+            while ((due + force.id * 97) % RaidPlatoonBrain.PlatoonIntervalTicks != 0) due++;
+            int notDue = due + 1;
+            RaidPlatoonBrain.Tick(force, notDue);
+            Check(plan.lastDecisionTick != notDue && plan.rallyPoint.IsValid && plan.rallyPoint.OnEdge(map),
+                $"Off its 600-tick slot the platoon only fixes its rally point on arrival ({plan.rallyPoint})");
+            RaidPlatoonBrain.Tick(force, due);
+            float ratio = RaidPlatoonBrain.ComputeCombatPower(force, due, out float friendly, out float enemy);
+            Check(plan.lastDecisionTick == due && plan.objectiveCell.IsValid && plan.objectiveCell.InHorDistOf(obj, 3f) && plan.initialPowerRatio > 0f
+                    && Math.Abs(enemy - (5f + 3f + 3f) * RaidPlatoonBrain.DefenderCoverFactor) < 0.001f,
+                $"On its slot the platoon places the objective on the observed enemy ({plan.objectiveCell}, enemy power {enemy:0.00} from 3 contacts, ratio {ratio:0.00})");
+            Check(plan.sbfCell.IsValid && plan.sbfCell.DistanceTo(obj) <= 30f && GenSight.LineOfSight(plan.sbfCell, plan.objectiveCell, map)
+                    && plan.assaultPos.IsValid && plan.assaultPos.DistanceTo(plan.sbfCell) >= MapComponent_RaidTerrain.FlankMinFromSupport,
+                $"Control measures: support-by-fire {plan.sbfCell} ({plan.sbfCell.DistanceTo(obj):0.0} cells, in sight) and assault position {plan.assaultPos}");
+            string tasks = string.Join(",", platoon.children.Select(c => c.task));
+            Check(platoon.task == SquadTask.None && platoon.children[0].task == SquadTask.Support
+                    && (plan.currentCoa == CoaKind.DirectAttack ? platoon.children[1].task == SquadTask.MainEffort : platoon.children[1].task == SquadTask.Flank)
+                    && platoon.children[2].task != SquadTask.None,
+                $"Squad tasks follow the course of action {plan.currentCoa} (ratio {ratio:0.00}): {tasks}");
+            IntVec3 before = plan.assaultPos;
+            RaidPlatoonBrain.TryAlternativeCoa(force, map, due + 1);
+            Check(plan.flankSide == -1 && plan.alternativesTried == 1 && plan.currentCoa == CoaKind.SingleEnvelopmentLeft
+                    && plan.assaultPos.IsValid && (before.z - obj.z) * (plan.assaultPos.z - obj.z) < 0,
+                $"The alternative course of action moves the assault position to the other side of the objective ({before} -> {plan.assaultPos})");
+            Write($"Platoon plan: {PlanText(force)} tasks={tasks}");
+        }
+        finally { Discard(pawns); }
+    }
+
     private void AfterLoad()
     {
         Check(TacticalEngineSelection.Kind == TacticalEngineKind.Doctrine && Registry != null, "Registry restored after load");
@@ -1206,6 +1460,7 @@ public sealed class Checks : GameComponent
         RaidUnit squad = force.roots[0];
         Check(squad.state == CommandState.Acting && squad.children.All(c => c.parent == squad && c.force == force)
             && Registry.MemberOf(squad.leader)?.unit == squad, "Loaded tree links parents, force and the pawn index");
+        CheckPlanAfterLoad();
         // N2R: contact and danger continue after the load.
         PatchOnce();
         foreach (Pawn p in new[] { shooter, roomShooter }) if (p != null) Invulnerable.Add(p);

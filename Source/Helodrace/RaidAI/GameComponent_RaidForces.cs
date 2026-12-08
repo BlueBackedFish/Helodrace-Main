@@ -25,6 +25,7 @@ namespace Helodrace.RaidAI
         public void Register(RaidForce force)
         {
             force.LinkTree();
+            if (force.initialMemberCount <= 0) force.initialMemberCount = force.CountFilledBillets();
             force.UpdateCommand(GenTicks.TicksGame);
             forces.Add(force);
             indexDirty = true;
@@ -49,8 +50,13 @@ namespace Helodrace.RaidAI
                 // rebuilt lazily on the next lookup.
                 if (forces.RemoveAll(force => force.IsFinished(tick)) > 0 || pruned) indexDirty = true;
             }
-            // Squad tactics: pending leader decisions and the staggered 180-tick review. No per-pawn work.
-            for (int i = 0; i < forces.Count; i++) RaidSquadBrain.Tick(forces[i], tick);
+            // Squad tactics: pending leader decisions and the staggered 180-tick review; the platoon's
+            // staggered 600-tick operational judgement. No per-pawn work.
+            for (int i = 0; i < forces.Count; i++)
+            {
+                RaidSquadBrain.Tick(forces[i], tick);
+                RaidPlatoonBrain.Tick(forces[i], tick);
+            }
         }
 
         private void RebuildIndex()

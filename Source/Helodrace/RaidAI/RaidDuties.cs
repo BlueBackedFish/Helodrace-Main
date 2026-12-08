@@ -40,11 +40,20 @@ namespace Helodrace.RaidAI
         protected override Job TryGiveJob(Pawn pawn)
         {
             PawnDuty duty = pawn.mindState.duty;
-            if (duty == null || !duty.focus.IsValid || pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius))) return null;
+            if (duty == null || !duty.focus.IsValid) return null;
+            // A withdrawal to a rally point on the map edge leaves the map there (design 9).
+            bool exit = duty.def == RaidDutyDefOf.HD_RaidWithdraw && duty.focus.Cell.OnEdge(pawn.Map);
+            if (!exit && pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius))) return null;
             // An external suppression reaction (CE) goes first; a pinned pawn does not leave
             // its spot except to withdraw (design 10.3, 10.4).
             if (SuppressionService.IsReacting(pawn) || RaidDuties.PinnedInPlace(pawn, duty)) return null;
-            return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion);
+            if (!exit) return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion);
+            // Already on the edge: any step starts the Goto, whose first tick on an exit cell leaves the map.
+            IntVec3 target = duty.focus.Cell;
+            if (pawn.Position.OnEdge(pawn.Map) && pawn.Position.InHorDistOf(target, 3f)) target = RaidDuties.StepAside(pawn);
+            Job job = target.IsValid ? RaidDuties.Goto(pawn, target, locomotion) : null;
+            if (job != null) job.exitMapOnArrival = true;
+            return job;
         }
     }
 
@@ -100,6 +109,17 @@ namespace Helodrace.RaidAI
             job.expiryInterval = 120;
             job.checkOverrideOnExpire = true;
             return job;
+        }
+
+        /// <summary>A standable neighbouring cell the pawn can reach; Invalid when it is boxed in.</summary>
+        public static IntVec3 StepAside(Pawn pawn)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                IntVec3 c = pawn.Position + GenAdj.AdjacentCells[i];
+                if (c.InBounds(pawn.Map) && c.Standable(pawn.Map) && pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) return c;
+            }
+            return IntVec3.Invalid;
         }
 
         /// <summary>Gives a member an order. Returns whether anything changed.</summary>

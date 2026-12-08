@@ -168,7 +168,8 @@ namespace Helodrace.RaidAI
         public static void Decide(RaidUnit unit, int tick)
         {
             unit.decisionDueTick = -1;
-            if (!unit.InContact(tick)) return;
+            // The platoon decided to withdraw: no contact drill replaces that order.
+            if (!unit.InContact(tick) || unit.force.Plan.withdrawing) return;
             if (unit.state == CommandState.Confused)
             {
                 // Nobody leads yet: the order waits for the successor.
@@ -207,8 +208,8 @@ namespace Helodrace.RaidAI
             RaidUnit squad = unit.def.echelon == Echelon.Team && unit.parent != null ? unit.parent : unit;
             if (!unit.threatCell.IsValid) return;
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
-            // Teams go to alternate sides of the threat.
-            int side = 1;
+            // Teams go to alternate sides of the threat, the platoon's flank side first.
+            int side = unit.force.Plan.flankSide;
             foreach (RaidUnit sibling in squad.children)
             {
                 if (sibling == unit || sibling.InContact(tick)) continue;
@@ -242,6 +243,8 @@ namespace Helodrace.RaidAI
             // The sector picture is built (time-sliced) while the raid is on the map, ready for contact.
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
             terrain?.EnsureInitialized();
+            // Withdrawing: the squad keeps watching, but nothing replaces the withdrawal order.
+            if (unit.force.Plan.withdrawing) return;
             bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
             if (!contact)
             {
@@ -487,14 +490,20 @@ namespace Helodrace.RaidAI
             if (AverageSuppression(members) >= ManeuverSuppressionLimit) return;
             Faction faction = squad.force.faction;
             Pawn leader = squad.leader;
+            OperationPlan plan = squad.force.Plan;
+            // The platoon's fire base: the whole squad supports from the platoon's SBF position.
+            bool fireBase = squad.task == SquadTask.Support;
             // Positions once chosen are kept, so later reviews only reach the members not yet told.
             IntVec3 support = OrderFocus(members, RaidOrder.Support);
+            if (!support.IsValid && fireBase && plan.sbfCell.IsValid) support = plan.sbfCell;
             if (!support.IsValid) support = terrain.FindSupportPosition(leader.Position, threat, faction);
-            IntVec3 flank = OrderFocus(members, RaidOrder.Move);
-            if (!flank.IsValid)
+            IntVec3 flank = fireBase ? IntVec3.Invalid : OrderFocus(members, RaidOrder.Move);
+            if (!flank.IsValid && !fireBase)
             {
-                int side = (squad.force.id + squad.number) % 2 == 0 ? 1 : -1;
-                flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, side);
+                // The platoon's assault position for its flanking squad; otherwise the platoon's flank side.
+                if (squad.task == SquadTask.Flank && plan.assaultPos.IsValid) flank = plan.assaultPos;
+                int side = plan.flankSide;
+                if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, side);
                 if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, -side);
             }
             if (!support.IsValid && !flank.IsValid) return;
@@ -507,7 +516,7 @@ namespace Helodrace.RaidAI
                 if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
                 // Out of earshot: the member keeps the last order it heard.
                 if (!InVoiceRange(squad, m, inCombat: true)) continue;
-                bool supports = anySupportRole ? SupportRole(m) : i < members.Count / 2;
+                bool supports = fireBase || (anySupportRole ? SupportRole(m) : i < members.Count / 2);
                 RaidOrder order;
                 IntVec3 focus;
                 float radius;
