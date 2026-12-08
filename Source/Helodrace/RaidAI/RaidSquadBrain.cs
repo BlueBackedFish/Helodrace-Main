@@ -50,7 +50,15 @@ namespace Helodrace.RaidAI
                 pawn.thingIDNumber, damage, kind == DangerKind.Trap ? IntVec3.Invalid : shooter, tick);
             RaidUnit unit = DrillUnit(member);
             unit.ReportContact(tick);
-            if (shooter.IsValid && kind != DangerKind.Trap) unit.threatCell = shooter;
+            if (shooter.IsValid && kind != DangerKind.Trap)
+            {
+                unit.threatCell = shooter;
+                // Incoming fire: the shooter where it fired from, projected and reported up and across.
+                ContactTrack.Classify(instigator, out ContactKind contactKind, out int range);
+                ContactTrack track = unit.Situation.Observe(instigator.thingIDNumber, shooter, contactKind, ContactSource.IncomingFire, range, tick);
+                MapComponent_RaidSpatialField.For(map)?.QueueThreatCast(unit.force.faction, track.targetId, shooter, contactKind, track.estimatedRange, tick);
+                unit.force.CommNet.Broadcast(unit.force, unit, track, map, tick);
+            }
             // One decision per event burst: hits during the delay join the pending one.
             if (unit.decisionDueTick < 0 && tick - unit.lastDecisionTick >= ReviewIntervalTicks)
                 unit.decisionDueTick = tick + unit.force.doctrine.contactReactionTicks;
@@ -63,6 +71,12 @@ namespace Helodrace.RaidAI
         {
             bool funnelReview = force.funnelReviewPending;
             force.funnelReviewPending = false;
+            RaidCommNet net = force.CommNet;
+            if (net.inFlight.Count > 0)
+            {
+                Map netMap = FirstMap(force);
+                if (netMap != null) net.Tick(force, netMap, tick);
+            }
             List<RaidUnit> units = force.Units;
             for (int i = 0; i < units.Count; i++)
             {
@@ -73,6 +87,67 @@ namespace Helodrace.RaidAI
                 if (funnelReview || phase % ReviewIntervalTicks == 0) Review(unit, tick);
                 else if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
             }
+        }
+
+        private static Map FirstMap(RaidForce force)
+        {
+            List<RaidUnit> units = force.Units;
+            for (int u = 0; u < units.Count; u++)
+            {
+                List<RaidMember> members = units[u].members;
+                for (int i = 0; i < members.Count; i++)
+                    if (members[i].pawn != null && members[i].pawn.Spawned) return members[i].pawn.Map;
+            }
+            return null;
+        }
+
+        public const int MaxSightObservers = 3, MaxSightChecks = 12;
+        public const float SightRange = 45f;
+
+        /// <summary>
+        /// The squad's honest look around (design 2.2, 14): up to <see cref="MaxSightObservers"/>
+        /// members check line of sight to hostile targets within <see cref="SightRange"/>, at most
+        /// <see cref="MaxSightChecks"/> checks in all. What is seen goes into the observer's drill
+        /// unit's situation, the faction's threat grid and the comm net. Returns the checks made.
+        /// </summary>
+        public static int ScanSight(List<RaidMember> members, Map map, int tick)
+        {
+            int count = members.Count, observers = System.Math.Min(MaxSightObservers, count), checks = 0;
+            float rangeSquared = SightRange * SightRange;
+            MapComponent_RaidSpatialField field = null;
+            for (int o = 0; o < observers && checks < MaxSightChecks; o++)
+            {
+                RaidMember observer = members[o * count / observers];
+                Pawn eye = observer.pawn;
+                if (eye == null || !eye.Spawned || eye.Map != map) continue;
+                RaidUnit seenBy = DrillUnit(observer);
+                UnitSituation situation = seenBy.Situation;
+                List<IAttackTarget> targets = map.attackTargetsCache.GetPotentialTargetsFor(eye);
+                for (int i = 0; i < targets.Count && checks < MaxSightChecks; i++)
+                {
+                    Thing thing = targets[i].Thing;
+                    if (thing == null || !thing.Spawned || thing.Map != map) continue;
+                    if (thing is Pawn p && (p.Dead || p.Downed)) continue;
+                    if (thing.Position.DistanceToSquared(eye.Position) > rangeSquared) continue;
+                    // Already seen by this unit in this look.
+                    ContactTrack known = situation.Find(thing.thingIDNumber, thing.Position);
+                    if (known != null && known.lastObservedTick == tick && known.source == ContactSource.DirectSight) continue;
+                    checks++;
+                    if (!GenSight.LineOfSight(eye.Position, thing.Position, map, true)) continue;
+                    ContactTrack.Classify(thing, out ContactKind kind, out int range);
+                    ContactTrack track = situation.Observe(thing.thingIDNumber, thing.Position, kind, ContactSource.DirectSight, range, tick);
+                    field ??= MapComponent_RaidSpatialField.For(map);
+                    field?.QueueThreatCast(seenBy.force.faction, track.targetId, track.estimatedCell, kind, track.estimatedRange, tick);
+                    seenBy.force.CommNet.Broadcast(seenBy.force, seenBy, track, map, tick);
+                }
+            }
+            return checks;
+        }
+
+        private static void PruneSituations(RaidUnit unit, int tick)
+        {
+            unit.Situation.Prune(tick);
+            for (int i = 0; i < unit.children.Count; i++) PruneSituations(unit.children[i], tick);
         }
 
         private static bool IsSquadLevel(RaidUnit unit) => unit.def.echelon != Echelon.Team || unit.parent == null;
@@ -152,6 +227,8 @@ namespace Helodrace.RaidAI
             var members = Scope(unit).Where(Present).ToList();
             if (members.Count == 0) return;
             Map map = members[0].pawn.Map;
+            PruneSituations(unit, tick);
+            ScanSight(members, map, tick);
             // Doctrine raids path around remembered danger.
             LordToil toil = members[0].pawn.GetLord()?.CurLordToil;
             if (toil != null) toil.useAvoidGrid = true;

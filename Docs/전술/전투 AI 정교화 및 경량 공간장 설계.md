@@ -157,8 +157,40 @@
   교리 평균 **2.200** / 중앙값 **2.187**, 바닐라 평균 **2.050** / 중앙값 **2.021** → 교리 **+7.3%**(평균), **+8.2%**(중앙값).
 - **판정**: 바닐라 대비 `+10%` 이내 목표를 평균·중앙값 모두 충족했다(Step 1은 +14.4%). 교리 실행 간 편차도 2.13~2.29ms로 Step 1(2.25~2.89)보다 좁아졌다. 이번 측정은 `-hdMethodProfileTargets` 직접 계측을 하지 않아 `TryFindCastPosition` 호출 수 감소는 직접 확인하지 않았다. `DoSingleTick` max와 `RaidForces` 단발 max(9.8~12.6ms)는 여전히 바닐라보다 높아 스파이크 원인 특정은 남은 과제다.
 
-### Step 2 이후 (후속 단계 요약)
+### Step 2: 정직한 상황도(`ContactTrack`) + 통신망(N3) + 시분할 `FactionThreatGrid`
 
-- **Step 2 (N3 상황도·통신망 + `FactionThreatGrid`)**: 정직한 `ContactTrack`과 통신 지연을 구현하고, 관측·보고된 적/포탑만 시분할로 `FactionThreatGrid(byte[])`에 투영해 `CastPositionPreference`와 `AvoidGrid`에 연결.
+#### Step 2 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidSituation.cs`(신규, 모두 저장 안 함 — 불러온 뒤 자연 재생성, 설계 14장):
+    - `ContactTrack`: `targetId`, `estimatedCell`(마지막 관측·보고 칸에 고정, 숨은 적의 실제 위치를 읽지 않음), `lastObservedTick`, `kind`(소총/자동화기/포탑/근접/차량), `source`(직접 시야/피격/보고/드론), `estimatedRange`(8~36, 근접 0). `Confidence`는 1,200틱에 걸쳐 1→0 선형. `Classify`는 `Building_Turret.AttackVerb`·`equipment.PrimaryEq.PrimaryVerb`의 사거리·연사 수로 분류(리플렉션·할당 없음).
+    - `UnitSituation`(부대별, 최대 16개): `Observe`는 같은 `targetId`(식별 없으면 3칸 안)를 갱신하고, 더 오래된 정보로 새 정보를 덮지 않는다. 가득 차면 가장 오래된 것을 버린다. `Prune`, `BestNear`.
+    - `RaidCommNet`(습격대별): 지휘자(`leader`) 사이 PACE. 해병대(`LeaderInitiative`): 무전 30틱(재밍 시 불가) → 음성 15틱(12칸, 교전 중 8칸) → 수신호 30틱(20칸 + 시야). 1945(`AwaitOrders`): 음성 20틱 → 호루라기 0틱(40칸) → 전령 `clamp(거리×4, 60, 360)`틱(65칸). 보내는 쪽·받는 쪽이 `Leaderless`이거나 지휘자가 없으면 전달 불가. 실패는 `droppedCount`. 같은 수신자·표적의 전송 중 보고, 또는 수신자가 이미 120틱 안의 정보를 가진 경우는 보내지 않는다. 도착 시 원래 관측 틱으로 병합하고 위협 투영을 예약하며, 한 번(hops<1)만 수신 부대의 상위·형제 부대로 중계한다.
+  - `RaidForce.cs`: `RaidUnit.Situation`, `RaidForce.CommNet`(`[Unsaved]`, 지연 생성).
+  - `RaidSquadBrain.cs`: 피격·사망 사건(`OnCasualty`)에서 사격자를 `IncomingFire`로 접촉 부대(`DrillUnit`)에 기록하고 위협 투영·상위/형제 보고. 180틱 분대 검토에서 상황도를 정리하고 `ScanSight`: 관측자 최대 3명, `attackTargetsCache.GetPotentialTargetsFor` 중 45칸 안 대상에 **시야 검사 합계 최대 12회**. 본 적은 관측자의 `DrillUnit`에 `DirectSight`로 기록·투영·보고한다. 시야 관측은 접촉 훈련(`ReportContact`)을 시작하지 않는다(기존 행동 불변). `Tick`은 전송 중 보고가 있을 때만 `CommNet.Tick`.
+  - `RaidSpatialField.cs` `FactionThreatGrid`: `FactionField`에 `threatStrength(byte[])`·`threatTick(int[])`·`lastCastTickByTarget`. `QueueThreatCast`는 근접·사거리 2 이하·범위 밖을 건너뛰고, 같은 접촉은 180틱에 한 번, 대기열은 32개 상한. 가중치 포탑 220·차량 200·자동화기 180·소총 130·미상 100. `MapComponentTick`은 대기열이 비면 즉시 반환하고, 틱당 1건만 24방향 광선(정적 `MathF.Cos/Sin` 표)으로 최대 32칸 투영한다. `edificeGrid[idx]`가 `FillCategory.Full`이면 광선 중단. 값은 `가중치×(1−0.35·s/사거리)`, 감쇠된 기존 값보다 클 때만 덮는다. 수명 600틱, `ThreatPenalty`는 O(1).
+  - `CastPositionPreference` Postfix: 감점에 `ThreatWeight(0.30)×ThreatPenalty`를 더한다(하한 `MinValidScore` 유지 → 탐색 실패 없음). `AvoidGrid` 연결은 이번 단계에서 하지 않았다.
+- **검증**: `RaidAIPlanner.Tests` 실패 0. `Start-Checks.ps1`(`raidai-step2-chk`) **PASS 96개**(Step 2 28개 추가), job loop 오류 0, 빌드 경고 0.
+  - 벽 뒤 사수는 시야 검사(3회) 후 어느 부대 상황도에도 없다. 피격 시 알파 조가 사격 칸 (156,35)에 `IncomingFire`/`Automatic`/사거리 30으로 기록하고, 분대·브라보·찰리로 무전 3건(30틱)을 보낸다. 29틱에는 미전달, 30틱에 3건 전달(원래 칸·틱 유지). 사수가 벽 뒤 (156,40)로 옮겨도 모든 추적은 (156,35)에 고정. 개활지 적은 `DirectSight`로 기록(시야 검사 6회). 신뢰도 600틱 0.5, 1,200틱 0·정리.
+  - 무전 재밍 + 37칸(음성·수신호 밖): 보고 폐기(`droppedCount`+1), 분대 중계로도 도달하지 않음. 가까운 분대장은 음성 15틱. `Leaderless` 부대는 도달 불가.
+  - 1945 분대장 사이: 6칸 음성 20틱, 30칸 호루라기 0틱, 55칸 전령 220틱, 85칸 불가.
+  - 위협장: 예약만으로는 0, 같은 접촉 재예약·근접은 거부, 1틱 처리 후 시야 안 개활지 0.45, 전벽 뒤 0, 수명 후 0, 다른 세력 0. 측면 포탑 투영 후 같은 바닐라 점수(0.257)의 노출 칸은 0.034로 내려가고 벽 뒤 대칭 칸은 0.257 유지(하한 위).
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 교리/바닐라 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | p95 | p99 | `RaidForces` 평균/틱 / max | `RaidSpatialField` 평균/틱 / max |
+  |---|---|---|---|---|---|---|---|
+  | step2-doc1 | 교리 | 2.176 | 59.0 | 3.94 | 19.84 | 0.0309 / 14.16 | 0.0020 / 0.063 |
+  | step2-van1 | 바닐라 | 1.704 | 24.7 | 3.40 | 6.71 | — | — |
+  | step2-doc2 | 교리 | 1.946 | 61.9 | 3.83 | 19.85 | 0.0179 / 10.17 | 0.0018 / 0.087 |
+  | step2-van2 | 바닐라 | 2.230 | 64.3 | 4.41 | 20.64 | — | — |
+  | step2-doc3 | 교리 | 2.188 | 45.5 | 3.99 | 19.99 | 0.0284 / 10.76 | 0.0021 / 0.069 |
+  | step2-van3 | 바닐라 | 1.681 | 19.9 | 4.02 | 7.20 | — | — |
+
+  교리 평균 **2.103** / 중앙값 **2.176**, 바닐라 평균 **1.872** / 중앙값 **1.704** → 교리 **+12.4%**(평균), **+27.7%**(중앙값).
+- **판정**: 기능 검사는 모두 통과했으나 **바닐라 대비 +10% 목표는 이번 측정에서 충족하지 못했다**. 교리 평균(2.103)은 Step 1.1 교리(2.200)보다 낮고, 이 모드 구성 요소의 직접 비용은 `RaidForces` 0.018~0.031ms/틱(Step 1까지 0.008~0.024)과 `RaidSpatialField` 0.002ms/틱(투영 1회 최대 0.09ms)으로 합계 약 0.03ms/틱이라 차이(0.23ms 평균)를 설명하지 못한다. 차이는 주로 바닐라 실행 2회(1.68·1.70)가 낮게 나온 데서 오며, 바닐라 실행 간 편차(1.68~2.23)가 목표 폭보다 크다. 다만 교리 실행은 세 번 모두 p99가 약 20ms인 반면 바닐라는 3회 중 2회가 7ms 안팎이어서, 교리 쪽의 간헐적 느린 틱(Step 1.1 이전부터 있던 `RaidForces` 단발 10~14ms 포함)은 여전히 남은 과제다.
+- **다음 확인**: 교대 실행을 5회 이상 늘려 중앙값으로 다시 비교하고, `RaidForces` 단발 스파이크를 `-hdMethodProfileTargets`로 `ScanSight`·`Decide`·`Review` 단위까지 분해한다. `FactionThreatGrid`의 `AvoidGrid` 연결은 성능 확인 뒤 검토한다.
+
+### Step 3 이후 (후속 단계 요약)
+
 - **Step 3 (N4 제압 + CE 어댑터)**: `SuppressionService` + CE 우선 통합(10.3).
 - **Step 4 (N5 `TacticalTerrain` 6×6 구획 + N6~N7 분대·소대 기동)**: 구획 기반 접근로·SBF·측면 구역 선정, 1945 vs 해병대 기동 차별화. 40명 프로파일링 후 필요 시에만 `PathFinder` 경량 분산 훅 검토.

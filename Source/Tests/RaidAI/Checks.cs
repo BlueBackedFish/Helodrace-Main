@@ -527,6 +527,9 @@ public sealed class Checks : GameComponent
                     $"Members whose path runs through the funnel are held outside it with no detour ({holds} funnel holds)");
                 Check(holdsReplaced > 0 && holdsStale == 0, $"Funnel holds replace walking Jobs on the tick they are given ({holdsReplaced} replaced, {holdsStale} stale)");
                 CheckSpatialField(tick);
+                CheckSituation(tick);
+                Check1945Media(tick);
+                CheckThreatGrid(tick);
                 Finish();
                 return;
             }
@@ -628,6 +631,213 @@ public sealed class Checks : GameComponent
             foreach (Pawn p in new[] { a, b, c, target }) if (!p.Destroyed) p.Destroy(DestroyMode.Vanish);
             Discard(squad);
         }
+    }
+
+    // ---- Step 2: honest situation picture, comm net and FactionThreatGrid ----
+
+    private const int SitX = 140, SitZ = 35, SitWallX = 148;
+
+    private static void Teleport(Pawn p, IntVec3 c) { p.Position = c; p.Notify_Teleported(); }
+
+    private static IEnumerable<ContactTrack> TracksOf(RaidForce force, int targetId) =>
+        force.AllUnits.SelectMany(u => u.Situation.contacts).Where(t => t.targetId == targetId);
+
+    // Synchronous: delivery is driven with explicit ticks.
+    private void CheckSituation(int tick)
+    {
+        Clear(CellRect.FromLimits(SitX - 15, SitZ - 15, SitX + 35, SitZ + 40));
+        for (int z = SitZ - 10; z <= SitZ + 10; z++) Wall(SitWallX, z);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        for (int i = 0; i < pawns.Count; i++) { Body(pawns[i]); GenSpawn.Spawn(pawns[i], new IntVec3(SitX + i % 2, 0, SitZ - 3 + i / 2), map); }
+        RaidUnit squad = force.roots.Single(), alpha = squad.children[0], bravo = squad.children[1], charlie = squad.children[2];
+        RaidCommNet net = force.CommNet;
+        IntVec3 hiddenCell = new IntVec3(SitWallX + 8, 0, SitZ);
+        Pawn hidden = Shooter(hiddenCell), visible = null;
+        try
+        {
+            List<RaidMember> present = force.AllMembers.Where(m => m.pawn.Spawned).ToList();
+            Check(squad.leader != null && alpha.leader != null && bravo.leader != null && present.Count == 12, "Situation check: a spawned modern squad with leaders on every team");
+
+            // Honest picture: an enemy behind a wall is not seen.
+            int checks = RaidSquadBrain.ScanSight(present, map, tick);
+            Check(checks >= 1 && checks <= RaidSquadBrain.MaxSightChecks && !TracksOf(force, hidden.thingIDNumber).Any(),
+                $"An enemy behind a wall is not in any unit's situation after a sight scan ({checks} line-of-sight checks)");
+
+            // Incoming fire: the hit team records the shooter where it fired from and reports by radio.
+            RaidMember hitMember = alpha.members.First(m => m.pawn != null && m.pawn.Spawned);
+            int sent = net.inFlight.Count;
+            hitMember.pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 2f, 0f, -1f, hidden));
+            ContactTrack fired = alpha.Situation.Find(hidden.thingIDNumber, IntVec3.Invalid);
+            Check(fired != null && fired.estimatedCell == hiddenCell && fired.source == ContactSource.IncomingFire && fired.lastObservedTick == tick
+                    && fired.kind == ContactKind.Automatic && fired.estimatedRange >= ContactTrack.MinRange && fired.estimatedRange <= ContactTrack.MaxRange,
+                $"Incoming fire records the shooter at its firing cell ({fired?.estimatedCell} {fired?.source} {fired?.kind} range {fired?.estimatedRange})");
+            var reports = net.inFlight.Skip(sent).Where(m => m.fromUnit == alpha && m.targetId == hidden.thingIDNumber).ToList();
+            Check(reports.Count == 3 && reports.All(m => m.medium == CommMedium.Radio && m.deliverTick == tick + RaidCommNet.RadioDelay)
+                    && reports.Select(m => m.toUnit).ToHashSet().SetEquals(new[] { squad, bravo, charlie }),
+                $"The hit team reports to its squad and sibling teams by radio, due in {RaidCommNet.RadioDelay} ticks: "
+                + string.Join(",", reports.Select(m => m.toUnit.id + "/" + m.medium + "@" + (m.deliverTick - tick))));
+
+            int delivered = net.deliveredCount;
+            net.Tick(force, map, tick + RaidCommNet.RadioDelay - 1);
+            Check(squad.Situation.Find(hidden.thingIDNumber, IntVec3.Invalid) == null && net.deliveredCount == delivered,
+                "Before the radio delay has passed the squad does not know the contact");
+            net.Tick(force, map, tick + RaidCommNet.RadioDelay);
+            bool known = new[] { squad, bravo, charlie }.All(u => u.Situation.Find(hidden.thingIDNumber, IntVec3.Invalid) is ContactTrack t
+                && t.source == ContactSource.Report && t.estimatedCell == hiddenCell && t.lastObservedTick == tick);
+            Check(known && net.deliveredCount - delivered == 3,
+                $"After {RaidCommNet.RadioDelay} ticks the squad and both sibling teams hold the reported contact with its original cell and tick ({net.deliveredCount - delivered} delivered)");
+
+            // The shooter moves behind the wall; nobody learns its new cell. Another enemy stands in the open.
+            Teleport(hidden, hiddenCell + new IntVec3(0, 0, 5));
+            visible = Shooter(new IntVec3(SitX - 10, 0, SitZ));
+            int scanTick = tick + RaidCommNet.RadioDelay + 1;
+            checks = RaidSquadBrain.ScanSight(present, map, scanTick);
+            var seen = TracksOf(force, visible.thingIDNumber).ToList();
+            Check(seen.Any(t => t.source == ContactSource.DirectSight && t.estimatedCell == visible.Position && t.lastObservedTick == scanTick)
+                    && checks <= RaidSquadBrain.MaxSightChecks,
+                $"A visible enemy is recorded by direct sight at its cell ({seen.Count} tracks, {checks} checks)");
+            var frozen = TracksOf(force, hidden.thingIDNumber).ToList();
+            Check(frozen.Count >= 4 && frozen.All(t => t.estimatedCell == hiddenCell && t.lastObservedTick == tick),
+                $"The hidden shooter's tracks stay frozen at its last observed cell {hiddenCell}, not its real cell {hidden.Position}");
+            Check(Math.Abs(fired.Confidence(tick + UnitSituation.ContactFadeTicks / 2) - 0.5f) < 0.01f && fired.Confidence(tick + UnitSituation.ContactFadeTicks) == 0f,
+                "Contact confidence fades linearly to 0 over the fade time");
+            alpha.Situation.Prune(tick + UnitSituation.ContactFadeTicks);
+            Check(alpha.Situation.Find(hidden.thingIDNumber, IntVec3.Invalid) == null, "Faded contacts are pruned");
+
+            // Jammed radio: out of voice and hand-signal range, the report is dropped and never arrives.
+            net.radioJammed = true;
+            foreach (RaidMember m in bravo.members.Where(m => m.pawn != null && m.pawn.Spawned)) Teleport(m.pawn, new IntVec3(SitX, 0, SitZ + 35));
+            var jamTrack = new ContactTrack { targetId = 900100, estimatedCell = new IntVec3(SitX - 20, 0, SitZ), lastObservedTick = scanTick, kind = ContactKind.Rifle, source = ContactSource.DirectSight, estimatedRange = 25 };
+            int dropped = net.droppedCount;
+            bool sentJammed = net.SendContactReport(force, alpha, bravo, jamTrack, map, scanTick);
+            Check(!sentJammed && net.droppedCount == dropped + 1 && !net.inFlight.Any(m => m.toUnit == bravo && m.targetId == 900100),
+                $"With the radio jammed and bravo {alpha.leader.Position.DistanceTo(bravo.leader.Position):0} cells away the report is dropped");
+            Check(net.TryResolveMedium(force, alpha, squad, map, scanTick, out CommMedium near, out int nearDelay) && near == CommMedium.Voice && nearDelay == RaidCommNet.ModernVoiceDelay,
+                $"With the radio jammed a nearby leader is reached by voice ({near}, {nearDelay} ticks)");
+            net.SendContactReport(force, alpha, squad, jamTrack, map, scanTick);
+            net.Tick(force, map, scanTick + 400);
+            Check(bravo.Situation.Find(900100, IntVec3.Invalid) == null && squad.Situation.Find(900100, IntVec3.Invalid) != null,
+                "The dropped report never reaches bravo, also not through the squad's relay (jammed, out of range)");
+            CommandState saved = charlie.state;
+            charlie.state = CommandState.Leaderless;
+            Check(!net.TryResolveMedium(force, alpha, charlie, map, scanTick, out _, out _), "A leaderless unit cannot be reached");
+            charlie.state = saved;
+            net.radioJammed = false;
+        }
+        finally
+        {
+            foreach (Pawn p in new[] { hidden, visible }) if (p != null) { Invulnerable.Remove(p); if (!p.Destroyed) p.Destroy(DestroyMode.Vanish); }
+            Discard(pawns);
+        }
+    }
+
+    // 1945: voice, whistle, runner and nothing beyond, by distance between two squad leaders.
+    private void Check1945Media(int tick)
+    {
+        const int RowZ = 10, RowX = 15;
+        Clear(CellRect.FromLimits(RowX - 2, RowZ - 2, RowX + 95, RowZ + 2));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        List<Pawn> pawns = Generate(low, 3400, out RaidForce platoon);
+        try
+        {
+            RaidUnit a = platoon.roots.Single().children[0], b = platoon.roots.Single().children[1];
+            Check(a.leader != null && b.leader != null, "1945 media check: two squads with leaders");
+            Body(a.leader); Body(b.leader);
+            GenSpawn.Spawn(a.leader, new IntVec3(RowX, 0, RowZ), map);
+            GenSpawn.Spawn(b.leader, new IntVec3(RowX + 6, 0, RowZ), map);
+            var results = new List<string>();
+            foreach ((int d, CommMedium want, int delay, bool ok) in new[] {
+                (6, CommMedium.Voice, RaidCommNet.OldVoiceDelay, true), (30, CommMedium.Whistle, 0, true),
+                (55, CommMedium.Runner, 220, true), (85, CommMedium.None, 0, false) })
+            {
+                Teleport(b.leader, new IntVec3(RowX + d, 0, RowZ));
+                bool got = platoon.CommNet.TryResolveMedium(platoon, a, b, map, tick, out CommMedium medium, out int ticks);
+                results.Add($"{d}:{medium}/{ticks}");
+                Check(got == ok && medium == want && ticks == delay, $"1945 squads {d} cells apart: {want} with {delay} ticks delay (got {medium}/{ticks})");
+            }
+            Write("1945 media by distance: " + string.Join(" ", results));
+        }
+        finally { Discard(pawns); }
+    }
+
+    private const int ThreatX = 195, ThreatZ = 110, PrefX = 200, PrefZ = 60;
+
+    private void CheckThreatGrid(int tick)
+    {
+        var field = MapComponent_RaidSpatialField.For(map);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Clear(CellRect.FromLimits(ThreatX - 15, ThreatZ - 10, ThreatX + 20, ThreatZ + 10));
+        for (int z = ThreatZ - 3; z <= ThreatZ + 3; z++) Wall(ThreatX + 5, z);
+        var origin = new IntVec3(ThreatX, 0, ThreatZ);
+        IntVec3 open = origin + new IntVec3(-10, 0, 0), shielded = origin + new IntVec3(8, 0, 0);
+        while (field.PendingThreatCasts > 0) field.MapComponentTick();
+        field.QueueThreatCast(high, 900200, origin, ContactKind.Rifle, 30, tick);
+        Check(field.PendingThreatCasts == 1 && field.ThreatPenalty(high, open, tick) == 0f, "A threat cast waits in the queue until the map component ticks");
+        field.QueueThreatCast(high, 900200, origin, ContactKind.Rifle, 30, tick + 10);
+        field.QueueThreatCast(high, 900201, origin, ContactKind.Melee, 30, tick);
+        Check(field.PendingThreatCasts == 1, "The same contact is not cast again within the cooldown, and melee contacts are not cast");
+        field.MapComponentTick();
+        Check(field.PendingThreatCasts == 0 && field.ThreatPenalty(high, open, tick) > 0.2f && field.ThreatPenalty(high, shielded, tick) == 0f,
+            $"One tick projects the cast: an open cell in sight is threatened ({field.ThreatPenalty(high, open, tick):0.00}), a cell behind a full wall is not");
+        Check(field.ThreatPenalty(high, open, tick + MapComponent_RaidSpatialField.ThreatLifetimeTicks) == 0f
+                && field.ThreatPenalty(Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction")), open, tick) == 0f,
+            "Threat fades after its lifetime and belongs to the faction that knows the contact");
+
+        // The cast-position score: an exposed cell and a wall-shielded mirror cell, equal for vanilla.
+        Clear(CellRect.FromLimits(PrefX - 10, PrefZ - 10, PrefX + 25, PrefZ + 20));
+        for (int x = PrefX - 4; x <= PrefX + 4; x++) Wall(x, PrefZ - 2);
+        IntVec3 exposed = new IntVec3(PrefX, 0, PrefZ + 3), cover = new IntVec3(PrefX, 0, PrefZ - 3);
+        List<Pawn> squad = Generate(high, 2000, out RaidForce _);
+        Pawn raider = squad.First(Rifle);
+        Body(raider);
+        GenSpawn.Spawn(raider, new IntVec3(PrefX, 0, PrefZ), map);
+        Pawn target = Shooter(new IntVec3(PrefX + 20, 0, PrefZ));
+        try
+        {
+            (float exposedBefore, float coverBefore) = Preferences(raider, target, exposed, cover);
+            field.QueueThreatCast(high, 900300, new IntVec3(PrefX, 0, PrefZ + 15), ContactKind.Turret, 30, tick);
+            while (field.PendingThreatCasts > 0) field.MapComponentTick();
+            float threatExposed = field.ThreatPenalty(high, exposed, tick), threatCover = field.ThreatPenalty(high, cover, tick);
+            Check(threatExposed > 0.5f && threatCover == 0f, $"The flanking turret threatens the exposed cell ({threatExposed:0.00}), not the shielded one");
+            (float exposedAfter, float coverAfter) = Preferences(raider, target, exposed, cover);
+            Write($"Cast preference exposed {exposedBefore:0.000}->{exposedAfter:0.000}, shielded {coverBefore:0.000}->{coverAfter:0.000}");
+            Check(Math.Abs(exposedBefore - coverBefore) < 0.05f && Math.Abs(coverAfter - coverBefore) < 0.001f
+                    && exposedBefore - exposedAfter > 0.1f && coverAfter > exposedAfter && exposedAfter >= Patch_RaidAI_CastPosition.MinValidScore,
+                $"CastPositionPreference prefers the shielded cell over the threatened one (exposed {exposedBefore:0.000}->{exposedAfter:0.000}, shielded {coverAfter:0.000}) and never rejects it");
+            Check(Patch_RaidAI_CastPosition.ContextCleared, "The search context is cleared after the threat searches");
+        }
+        finally
+        {
+            Invulnerable.Remove(target);
+            foreach (Pawn p in new[] { raider, target }) if (!p.Destroyed) p.Destroy(DestroyMode.Vanish);
+            Discard(squad);
+        }
+    }
+
+    private static readonly System.Reflection.MethodInfo CellPreference = AccessTools.Method(typeof(CastPositionFinder), "CastPositionPreference");
+
+    // Reads the patched cell score from inside a real search, where the search state and doctrine context are set.
+    private (float, float) Preferences(Pawn caster, Pawn target, IntVec3 a, IntVec3 b)
+    {
+        float pa = -1f, pb = -1f;
+        bool read = false;
+        Verb verb = caster.equipment.PrimaryEq.PrimaryVerb;
+        var req = new CastPositionRequest { caster = caster, target = target, verb = verb, maxRangeFromTarget = verb.verbProps.range,
+            // The search validates the caster's own cell first, so this runs on every search.
+            validator = c =>
+            {
+                if (!read)
+                {
+                    read = true;
+                    pa = (float)CellPreference.Invoke(null, new object[] { a });
+                    pb = (float)CellPreference.Invoke(null, new object[] { b });
+                }
+                return true;
+            } };
+        CastPositionFinder.TryFindCastPosition(req, out IntVec3 dest);
+        Check(read && pa > 0f && pb > 0f, $"Cell scores read inside the search ({pa:0.000}, {pb:0.000}; chose {dest})");
+        return (pa, pb);
     }
 
     private void AfterLoad()

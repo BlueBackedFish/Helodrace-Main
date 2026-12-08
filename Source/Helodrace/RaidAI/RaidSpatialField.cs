@@ -11,7 +11,9 @@ namespace Helodrace.RaidAI
     /// AntiClumpGrid (design Step 1): per faction on this map, the shooting spots and move
     /// destinations its doctrine raiders claimed, and their fire lines toward the target.
     /// Stamped only when a spot is chosen; read in O(1) by the cast-position score and
-    /// faded by stamp age, so there is no decay loop. Not saved: it refills after a load.
+    /// faded by stamp age, so there is no decay loop. FactionThreatGrid (Step 2): fields of
+    /// fire of contacts the faction honestly observed or was told about, projected by rays
+    /// from a capped queue at most once per tick. Not saved: both refill after a load.
     /// </summary>
     [DoctrineRaidAI]
     public sealed class MapComponent_RaidSpatialField : MapComponent
@@ -23,10 +25,22 @@ namespace Helodrace.RaidAI
 
         private static readonly int ClumpCells = GenRadial.NumCellsInRadius(ClumpRadius + 0.1f);
 
+        // FactionThreatGrid (design Step 2): fields of fire of enemies the faction observed or
+        // was told about, projected a few rays per tick from a capped queue.
+        public const int ThreatLifetimeTicks = 600;
+        public const int ThreatCastCooldownTicks = 180;
+        public const int ThreatRayCount = 24;
+        public const int MaxThreatRange = 32;
+        public const int MaxPendingThreatCasts = 32;
+
         internal sealed class FactionField
         {
             public readonly int[] clumpTick, clumpOwner, lineTick, lineOwner;
             public readonly byte[] clumpStrength;
+            public readonly byte[] threatStrength;
+            public readonly int[] threatTick;
+            // The last projection per contact, so one contact is cast at most once per cooldown.
+            public readonly Dictionary<int, int> lastCastTickByTarget = new Dictionary<int, int>();
 
             public FactionField(int cellCount)
             {
@@ -35,8 +49,35 @@ namespace Helodrace.RaidAI
                 clumpStrength = new byte[cellCount];
                 lineTick = new int[cellCount];
                 lineOwner = new int[cellCount];
+                threatStrength = new byte[cellCount];
+                threatTick = new int[cellCount];
             }
         }
+
+        private struct ThreatCastRequest
+        {
+            public Faction faction;
+            public int targetId;
+            public IntVec3 origin;
+            public int range;
+            public byte weight;
+            public int tick;
+        }
+
+        private readonly Queue<ThreatCastRequest> threatQueue = new Queue<ThreatCastRequest>();
+        private static readonly float[] rayDx = new float[ThreatRayCount], rayDz = new float[ThreatRayCount];
+
+        static MapComponent_RaidSpatialField()
+        {
+            for (int r = 0; r < ThreatRayCount; r++)
+            {
+                float angle = r * (2f * MathF.PI / ThreatRayCount);
+                rayDx[r] = MathF.Cos(angle);
+                rayDz[r] = MathF.Sin(angle);
+            }
+        }
+
+        public int PendingThreatCasts => threatQueue.Count;
 
         private readonly int sizeX, sizeZ, cellCount;
         private readonly Dictionary<int, FactionField> fields = new Dictionary<int, FactionField>();
@@ -137,6 +178,81 @@ namespace Helodrace.RaidAI
             if (age < 0 || age >= LineLifetimeTicks) return 0f;
             return 1f - age * (1f / LineLifetimeTicks);
         }
+
+        private static byte ThreatWeightOf(ContactKind kind) => kind switch
+        {
+            ContactKind.Turret => 220,
+            ContactKind.Vehicle => 200,
+            ContactKind.Automatic => 180,
+            ContactKind.Rifle => 130,
+            _ => 100
+        };
+
+        /// <summary>
+        /// Queues the projection of an observed or reported contact's field of fire. Melee and
+        /// very short reach are skipped, and one contact is projected at most once per cooldown.
+        /// </summary>
+        public void QueueThreatCast(Faction faction, int targetId, IntVec3 origin, ContactKind kind, int range, int tick)
+        {
+            if (faction == null || kind == ContactKind.Melee || range <= 2 || !InBounds(origin)) return;
+            if (threatQueue.Count >= MaxPendingThreatCasts) return;
+            FactionField field = FieldFor(faction);
+            // Contacts without an identity are throttled per cell.
+            int key = targetId >= 0 ? targetId : -2 - Index(origin);
+            if (field.lastCastTickByTarget.TryGetValue(key, out int last) && tick - last < ThreatCastCooldownTicks) return;
+            field.lastCastTickByTarget[key] = tick;
+            threatQueue.Enqueue(new ThreatCastRequest { faction = faction, targetId = targetId, origin = origin, range = range,
+                weight = ThreatWeightOf(kind), tick = tick });
+        }
+
+        public override void MapComponentTick()
+        {
+            if (threatQueue.Count == 0) return;
+            CastThreatRays(threatQueue.Dequeue());
+        }
+
+        // Rays stop at full-fillage edifices (walls, closed doors); cells keep the stronger of the
+        // faded existing value and the new one.
+        private void CastThreatRays(ThreatCastRequest req)
+        {
+            FactionField field = FieldFor(req.faction);
+            if (field == null) return;
+            int maxRange = Math.Min(req.range, MaxThreatRange);
+            if (maxRange <= 0) return;
+            EdificeGrid edifices = map.edificeGrid;
+            byte[] strength = field.threatStrength;
+            int[] stamp = field.threatTick;
+            for (int r = 0; r < ThreatRayCount; r++)
+            {
+                float dx = rayDx[r], dz = rayDz[r];
+                for (int s = 1; s <= maxRange; s++)
+                {
+                    int cx = req.origin.x + (int)MathF.Round(dx * s), cz = req.origin.z + (int)MathF.Round(dz * s);
+                    if ((uint)cx >= (uint)sizeX || (uint)cz >= (uint)sizeZ) break;
+                    int idx = cz * sizeX + cx;
+                    Building edifice = edifices[idx];
+                    if (edifice != null && edifice.def.Fillage == FillCategory.Full) break;
+                    byte value = (byte)(req.weight * (1f - 0.35f * s / maxRange));
+                    if (Faded(strength[idx], req.tick - stamp[idx], ThreatLifetimeTicks) >= value) continue;
+                    strength[idx] = value;
+                    stamp[idx] = req.tick;
+                }
+            }
+        }
+
+        /// <summary>0..1: how strongly a known enemy's field of fire covers the cell.</summary>
+        public float ThreatPenalty(Faction faction, IntVec3 c, int tick) => ThreatPenalty(FieldOf(faction), c, tick);
+
+        internal float ThreatPenalty(FactionField field, IntVec3 c, int tick)
+        {
+            if (field == null || !InBounds(c)) return 0f;
+            int idx = Index(c);
+            byte s = field.threatStrength[idx];
+            if (s == 0) return 0f;
+            int age = tick - field.threatTick[idx];
+            if (age < 0 || age >= ThreatLifetimeTicks) return 0f;
+            return s * (1f / 255f) * (1f - age * (1f / ThreatLifetimeTicks));
+        }
     }
 
     /// <summary>
@@ -151,7 +267,7 @@ namespace Helodrace.RaidAI
     {
         // Scaled to vanilla's cast-position scores (~0.3-1.5). Penalties never take a valid cell
         // below MinValidScore, so they reorder cells but never make the search fail and re-run.
-        public const float ClumpWeight = 0.45f, FireLineWeight = 0.55f, DangerWeight = 0.40f, SupportCoverWeight = 0.35f, HoldCoverWeight = 0.20f;
+        public const float ClumpWeight = 0.45f, FireLineWeight = 0.55f, DangerWeight = 0.40f, ThreatWeight = 0.30f, SupportCoverWeight = 0.35f, HoldCoverWeight = 0.20f;
         public const float MinValidScore = 0.01f;
 
         // Search context for CastPositionPreference; the search runs on the main thread and does not nest.
@@ -229,7 +345,8 @@ namespace Helodrace.RaidAI
             int pawnId = Patch_RaidAI_CastPosition.activePawnId, tick = Patch_RaidAI_CastPosition.activeTick;
             MapComponent_RaidSpatialField field = Patch_RaidAI_CastPosition.activeField;
             float penalty = Patch_RaidAI_CastPosition.ClumpWeight * field.ClumpPenalty(factionField, pawnId, c, tick)
-                + Patch_RaidAI_CastPosition.FireLineWeight * field.FireLinePenalty(factionField, pawnId, c, tick);
+                + Patch_RaidAI_CastPosition.FireLineWeight * field.FireLinePenalty(factionField, pawnId, c, tick)
+                + Patch_RaidAI_CastPosition.ThreatWeight * field.ThreatPenalty(factionField, c, tick);
             MapComponent_RaidDanger danger = Patch_RaidAI_CastPosition.activeDanger;
             if (danger != null)
             {

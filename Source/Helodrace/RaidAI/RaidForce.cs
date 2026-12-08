@@ -86,6 +86,9 @@ namespace Helodrace.RaidAI
         // Near misses since the last decision; counted, never handled one by one.
         [Unsaved] public int nearMisses;
         [Unsaved] public int lastDecisionTick = -99999;
+        // What the unit knows of the enemy (design 2.2); rebuilt after a load.
+        [Unsaved] private UnitSituation situation;
+        public UnitSituation Situation => situation ??= new UnitSituation();
 
         public RaidUnit parent;
         public RaidForce force;
@@ -213,6 +216,9 @@ namespace Helodrace.RaidAI
         public List<RaidUnit> Units => units;
         // A fatal funnel appeared: review every squad on the next tick.
         [Unsaved] public bool funnelReviewPending;
+        // Contact reports between unit leaders (design 8.2); reports in flight are lost on load.
+        [Unsaved] private RaidCommNet commNet;
+        public RaidCommNet CommNet => commNet ??= new RaidCommNet();
         public IEnumerable<RaidMember> AllMembers => AllUnits.SelectMany(u => u.members);
         public string GetUniqueLoadID() => "HD_RaidForce_" + id;
 
