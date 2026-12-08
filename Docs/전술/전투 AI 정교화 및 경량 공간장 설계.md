@@ -412,3 +412,36 @@
   교리 평균 **2.115**, 바닐라 평균 **2.270** → 교리 **−6.8%**.
 - **판정**: 바닐라 대비 `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.023~0.028 ms/틱(Step 7 0.028~0.038)으로 늘지 않았다. 노드는 주문이 없으면 등록부 조회 한 번으로 끝난다.
 - **남은 일**: 파편 안전 반경 4.5칸은 폭심만 막는다. MK II·M67의 가상 파편(반경 13.5, 장거리 16)은 던진 사람과 주변 분대원에게도 닿을 수 있다. 투척 뒤 물러나기(필드 투척의 `targetC` 후퇴 칸)나 위험 반경 기반 안전 판단이 필요하다. 실시간 교전에서 실제 투척(이번 검사 실시간 단계 0건)이 일어나는 장면 검증, 분대 연막의 위험 지역 통과·돌격 신호 연동(설계 7), 해병대 섬광탄(M84) 방 진입 사용, 1945 소총 유탄.
+
+### Step 10: N12 습격 임무 플레이북 + 지원 화력(연막·조명·재밍·기본 꺼짐 고폭, 설계 9.2·11·12)
+
+#### Step 10 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidAI/RaidPlaybooks.cs`(신규) `[DoctrineRaidAI]`: `RaidMissionKind { DeliberateAttack, HastyAttack, Sabotage, Patrol, Outpost, Ambush }`. 폰별 루프 없음. 소대 600틱 판단(`RaidPlatoonBrain.Run`)의 목표 갱신 뒤 `TickMission`을 한 번 부르고, 기본값 `DeliberateAttack`이면 바로 돌아간다(기존 동작 그대로).
+  - `OperationPlan`(저장): `mission`·`stealthActive`·`missionComplete`·`missionStartTick`·`missionTimeLimitTicks`(18,000)·`patrolWaypoints`·`patrolIndex`·`sabotageTarget`(`Scribe_References`)·`sabotageAssigned`·`outpostCell`, 지원 화력 효과 `flareUntilTick`·`flareCell`·`jammingUntilTick`.
+  - 교리 허용(`IsAllowed`, 설계 12): 1945는 암습·사보타주 불가, 급습·배회·전초 가능. 해병대는 모두 가능. `TrySetMission`은 허용되지 않으면 아무것도 바꾸지 않는다. 임무를 고르는 쪽(습격 사건·개발자 메뉴)은 아직 없다. 기본값은 고의적 공격이다.
+  - 감수 의지(설계 9.2): `EvaluateWithdrawal`의 W에 `MissionWillMultiplier`(고의적·급습 1.0, 암습 0.90, 사보타주 0.85, 배회·전초 0.70)를 곱한다. 고의적 공격은 ×1.0이라 기존 철수 판단이 그대로다.
+  - 임무별 동작: **급습**은 목표가 잡히면(대안 시도 전) 방책을 `DirectAttack`으로 두고 돌격 신호를 바로 준다(화력 우세 대기 생략). **사보타주**는 지정 표적이나 부대에서 가장 가까운 플레이어 포탑·발전기·축전지·통신 콘솔을 표적으로 정하고, 접촉이 없으면 표적을 목표로 삼아 접촉 없는 분대를 `HD_RaidAdvance`(반경 4)로 보낸다. 표적이 파괴되거나 사라지면 다음 소대 판단에서 `missionComplete` → 계획된 철수(`BeginWithdrawal`, 압력과 무관). **배회**는 정착지 중심(플레이어 건물 평균, 없으면 맵 중앙)에서 30칸, 부대 쪽부터 90°씩 4곳 중 설 수 있고 도달 가능한 지점을 만들고, 접촉 없는 분대를 `HD_RaidAdvance`로 돌린다. 평균 거리 8칸 안이면 다음 지점, 제한 시간이 지나면 계획된 철수. **전초**는 부대 쪽 정착지 중심에서 33칸 기준점 주변의 지형 구획 최고 엄폐 칸(`FindSupportPosition`, 24~42칸, 정착지 쪽 시야)을 잡고(없으면 기준점) `HD_RaidHold`(반경 6)로 지킨다. `HoldsGround` 동안 분대 검토의 접촉 기동(측면·돌격·방 진입·화력 통제)과 현대 접촉 훈련의 측면 이동을 하지 않는다. 시간 또는 철수 결심으로 끝난다. **암습**은 `stealthActive`로 시작해 측면 지점(`FindFlankPosition`, 없으면 정착지 앞 18칸)으로 넓은 반경(8) `HD_RaidMove` 분산 접근하고, 첫 사상자(`OnCasualty`), 첫 사격·근탄(`RecordMemberShot`), 첫 직접 관측(`ScanSight`)에서 `BreakStealth` → `DeliberateAttack`으로 바뀐다.
+  - 분대 검토(`RaidSquadBrain.Review`)는 접촉이 없을 때 명령을 풀어 Lord 임무로 돌리던 것을, 임무에 상시 명령(`TryIdleOrder`)이 있으면 그 명령으로 바꾼다. 고의적·급습 공격은 상시 명령이 없어 기존대로 명령을 푼다.
+  - `RaidAI/RaidSupportFire.cs`(신규) `[DoctrineRaidAI]`(설계 11): `SupportFireKind { SmokeBarrage 250, FlareIllumination 150, RadioJamming 300, HeBarrage 500 }`. `RaidForce.support`를 `supportPoints`로 바꾸고 `lastSupportTick`(저장)과 `pendingSupport`(`[Unsaved]`, 불러오면 날아가던 요청은 사라짐)를 더했다. `CanRequest`: 포인트·재사용 대기(1,800틱)·대기 요청 없음·맵 안, 요청자(무전병 `CombatFunction.Radio`가 서 있음, 무전병 빌릿이 없는 부대만 분대·소대 지휘관), 고폭은 설정이 켜졌을 때만, **정직한 표적**: 부대 상황도의 살아 있는 접촉(`ContactFadeTicks` 안) 추정 칸이나 그 세력의 치명적 깔때기 칸에서 6칸 안. `TryRequest`는 포인트를 빼고 180틱 뒤 도착으로 기록한다. `RaidPlatoonBrain.Tick`은 대기 요청이 있고 도착 틱이 됐을 때만 `Tick`을 부른다(평소 null 확인 1회).
+  - 도착 효과: 연막 = 반경 3 바닐라 `GasType.BlindSmoke` 255. 조명 = `flareUntilTick`(+1,200)·`flareCell` 기록 + `FleckMaker.ThrowLightningGlow`(`IntVec3.ToVector3Shifted()`, 기존 경계 종류). 재밍 = `jammingUntilTick`(+1,200) 상태만(아직 읽는 쪽 없음). 고폭 = 설정이 켜져 있을 때만 `GenExplosion.DoExplosion(반경 3.9, Bomb)` 1회.
+  - 자동 요청(`RaidSupportFire.Review`, 소대 600틱): 깔때기 정지 인원이 있으면 그 인원에서 가장 가까운 깔때기 칸에 연막, 철수 중 접촉이 있으면 가장 가까운 관측 적 앞 5칸에 연막, 1945가 밤(`CurSkyGlow < 0.45`)에 목표를 공격 중이면 목표에 가장 가까운 접촉에 조명, 고폭 설정이 켜져 있고 대안 방책을 시도한 뒤면 관측된 포탑·자동화기에 고폭.
+  - 설정 `raidSupportHeEnabled`(기본 꺼짐, 설계 11 확정 결정)와 모드 설정 체크박스. `HD_Settings_RaidSupportHe`·`_Desc`를 영어 `Keyed/ModSettings.xml`과 한국어 번역에 함께 추가했다. 개발자 메뉴 "Log selected raider's squad orders"에 임무·지원 상태 한 줄을 더했다.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step10-chk3`) **PASS 263개**(Step 10 33개 추가), 실패 0, job loop 오류 0, 빌드 경고 0.
+  - 임무: 1945는 암습·사보타주 거부·배회·전초 허용, 해병대는 암습·사보타주 허용, 계수 값. 같은 분대 W가 고의적 공격 0.936(=`Will(false, 1)`, 변화 없음), 배회 0.655(×0.70).
+  - 배회: 도달 가능한 지점 4곳, 첫 지점이 분대 8칸 안이라 같은 판단에서 다음 지점으로 넘어가 `HD_RaidAdvance`, 명령을 지운 구성원에게 분대 검토가 배회 명령을 다시 줌, 도착하면 다음 지점, 18,000틱 뒤 계획된 철수(그 전 판단에서는 철수 없음). 전초: 정착지 중심에서 33칸 지점 `HD_RaidHold`, 시간 끝나면 계획된 철수. 사보타주: 플레이어 축전지를 표적으로 찾음, 표적이 목표·분대 `HD_RaidAdvance`, 파괴 뒤 다음 소대 판단에서 `missionComplete`·철수(압력 0.00). 암습: 은밀 상태로 `HD_RaidMove` 반경 8 분산 접근, 첫 사격과 첫 사상자 각각에서 고의적 공격으로 전환.
+  - 지원 화력: 관측되지 않은 적·접촉에서 22칸 떨어진 칸 거부, 설정 꺼짐(기본)이면 고폭 거부·켜면 허용, 관측 접촉 근처 연막 승인(500→250포인트, 도착 틱 +180), 대기 중 두 번째 요청 거부, 179틱에는 연막 없음, 180틱에 표적 칸 농도 255·29칸 연막. 세력 깔때기 칸은 정직한 표적, 깔때기 정지 인원이 있으면 소대 검토가 깔때기에 연막 요청. 지휘관이 없으면 요청 불가.
+  - 실행 기록: `chk`는 검사 자체의 기대값 오류(배회 첫 지점이 분대 옆이라 이미 다음 지점으로 넘어감 — 의도대로의 동작)로 실패해 검사를 `patrolIndex` 기준으로 고쳤다. `chk2`는 Step 1 공간장 검사(세 번째 폰 `CastPositionFinder`)에서 실패했다. 실시간 단계 결과가 실행마다 다르고(이 실행에서 실제 투척 5건) Step 10 코드가 지나지 않는 경로다. `chk3`에서 같은 검사가 통과했고, 실시간 단계 부대의 지원 요청은 0건(`lastSupport=-99999`)이었다.
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 2쌍 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | p95 | p99 | `RaidForces` 평균/틱 / max |
+  |---|---|---|---|---|---|---|
+  | step10-doc1 | 교리 | 2.575 | 62.76 | 5.30 | 23.02 | 0.0273 / 10.88 |
+  | step10-van1 | 바닐라 | 2.410 | 62.73 | 4.80 | 20.89 | — |
+  | step10-doc2 | 교리 | 2.412 | 56.64 | 4.52 | 22.36 | 0.0424 / 11.59 |
+  | step10-van2 | 바닐라 | 2.319 | 76.99 | 5.34 | 15.44 | — |
+
+  교리 평균 **2.494**, 바닐라 평균 **2.365** → 교리 **+5.5%**.
+- **판정**: 바닐라 대비 `+10%` 목표 안이다. 이번에는 교리 쪽이 바닐라보다 높게 나왔지만 `GameComponent_RaidForces`는 0.027~0.042 ms/틱으로 Step 7~9(0.023~0.038)와 같은 범위다. 차이(약 0.13 ms/틱)는 모드 구성 요소 비용보다 크므로 전투 경과 차이와 측정 잡음이 대부분으로 보인다. 바닐라 실행도 Step 9(2.270)보다 느렸다. 2쌍만으로는 ±5% 안의 차이를 구별하지 못한다. 프로파일 장면은 기본 임무(고의적 공격)이고 지원 요청 조건(깔때기 정지·철수 중 접촉·야간)이 드물어, 임무 플레이북과 지원 화력의 실시간 비용은 거의 들어 있지 않다.
+- **남은 일**: 습격 사건에서 임무 고르기(교리 선호·포인트 기반)와 개발자 메뉴, 사보타주 표적을 실제로 부수는 행동(지금은 표적까지 전진하고 파괴는 바닐라 교전·Lord 임무에 맡김), 재밍 상태를 읽는 쪽(플레이어 무전·드론 방해), 조명의 실제 조도(지금은 순간 섬광과 상태 기록뿐), 전초 진지 구축(개인호·장애물), 박격포·저격·헬리본 습격, 임무 상태 저장·불러오기 실제 게임 검사, 실시간 교전에서 지원 화력이 실제로 요청되는 장면 검증.

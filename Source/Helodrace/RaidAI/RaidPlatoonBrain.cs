@@ -46,6 +46,19 @@ namespace Helodrace.RaidAI
         // Fire control (N8, design 8.1): the assault signal was given; the support element's fire is lifted.
         public bool assaultSignaled, rflActive;
         public int assaultSignalTick = -99999;
+        // The raid's mission and its playbook state (N12, design 12).
+        public RaidMissionKind mission = RaidMissionKind.DeliberateAttack;
+        public bool stealthActive, missionComplete;
+        public int missionStartTick = -1, missionTimeLimitTicks = RaidPlaybooks.DefaultTimeLimitTicks;
+        public List<IntVec3> patrolWaypoints = new List<IntVec3>();
+        public int patrolIndex;
+        public Thing sabotageTarget;
+        // A sabotage target was given; its loss (destroyed, or gone after a load) completes the mission.
+        public bool sabotageAssigned;
+        public IntVec3 outpostCell = IntVec3.Invalid;
+        // Support fire effects in force (design 11): the illuminated window and the jamming window.
+        public int flareUntilTick = -1, jammingUntilTick = -1;
+        public IntVec3 flareCell = IntVec3.Invalid;
 
         // The last judgement, for the debug output; recomputed every cycle.
         [Unsaved] public float lastPressure, lastWill, lastRatio, lastCohesion;
@@ -69,6 +82,20 @@ namespace Helodrace.RaidAI
             Scribe_Values.Look(ref assaultSignaled, "assaultSignaled");
             Scribe_Values.Look(ref rflActive, "rflActive");
             Scribe_Values.Look(ref assaultSignalTick, "assaultSignalTick", -99999);
+            Scribe_Values.Look(ref mission, "mission", RaidMissionKind.DeliberateAttack);
+            Scribe_Values.Look(ref stealthActive, "stealthActive");
+            Scribe_Values.Look(ref missionComplete, "missionComplete");
+            Scribe_Values.Look(ref missionStartTick, "missionStart", -1);
+            Scribe_Values.Look(ref missionTimeLimitTicks, "missionTimeLimit", RaidPlaybooks.DefaultTimeLimitTicks);
+            Scribe_Collections.Look(ref patrolWaypoints, "patrolWaypoints", LookMode.Value);
+            Scribe_Values.Look(ref patrolIndex, "patrolIndex");
+            Scribe_References.Look(ref sabotageTarget, "sabotageTarget");
+            Scribe_Values.Look(ref sabotageAssigned, "sabotageAssigned");
+            Scribe_Values.Look(ref outpostCell, "outpost", IntVec3.Invalid);
+            Scribe_Values.Look(ref flareUntilTick, "flareUntil", -1);
+            Scribe_Values.Look(ref flareCell, "flareCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref jammingUntilTick, "jammingUntil", -1);
+            patrolWaypoints ??= new List<IntVec3>();
             if (Scribe.mode == LoadSaveMode.PostLoadInit && flankSide == 0) flankSide = 1;
         }
     }
@@ -299,7 +326,8 @@ namespace Helodrace.RaidAI
             bool marine = IsMarine(force);
             int remaining = Math.Max(0, MaxAlternatives(force) - plan.alternativesTried);
             float pressure = Pressure(casualtyRatio, powerDrop, cohesion, commandLoss, stall);
-            float will = Will(marine, remaining);
+            // The mission's worth scales what the force accepts (design 9.2); a deliberate attack is 1.
+            float will = Will(marine, remaining) * RaidPlaybooks.MissionWillMultiplier(plan.mission);
             plan.lastPressure = pressure; plan.lastWill = will; plan.lastRatio = ratio; plan.lastCohesion = cohesion;
             WithdrawalDecision decision = Judge(pressure, will, remaining, casualtyRatio, cohesion);
             // A new course of action is given time to work; meanwhile the attack goes on.
@@ -506,7 +534,7 @@ namespace Helodrace.RaidAI
         }
 
         // A present member to measure from: the first squad leader standing, else anyone.
-        private static IntVec3 Anchor(RaidForce force)
+        internal static IntVec3 Anchor(RaidForce force)
         {
             List<RaidUnit> units = force.Units;
             for (int u = 0; u < units.Count; u++)
@@ -517,7 +545,7 @@ namespace Helodrace.RaidAI
             return IntVec3.Invalid;
         }
 
-        private static float MeanDistance(RaidForce force, IntVec3 target)
+        internal static float MeanDistance(RaidForce force, IntVec3 target)
         {
             float sum = 0f;
             int n = 0;
@@ -533,7 +561,7 @@ namespace Helodrace.RaidAI
             return n > 0 ? sum / n : -1f;
         }
 
-        private static Map FirstMap(RaidForce force)
+        internal static Map FirstMap(RaidForce force)
         {
             List<RaidUnit> units = force.Units;
             for (int u = 0; u < units.Count; u++)
@@ -552,6 +580,12 @@ namespace Helodrace.RaidAI
             if (!force.arrived) return;
             OperationPlan plan = force.Plan;
             bool due = (tick + force.id * 97) % PlatoonIntervalTicks == 0;
+            // Support fire on its way lands on its tick; nothing to do while none is requested.
+            if (force.pendingSupport != null && tick >= force.pendingSupport.deliverTick)
+            {
+                Map supportMap = FirstMap(force);
+                if (supportMap != null) RaidSupportFire.Tick(force, supportMap, tick);
+            }
             // The rally point is fixed on arrival, before the force moves far from its edge.
             if (!due && plan.rallyPoint.IsValid) return;
             Map map = FirstMap(force);
@@ -574,6 +608,8 @@ namespace Helodrace.RaidAI
             {
                 AssignTasks(force);
                 IssueWithdraw(force, tick);
+                // Smoke screens the break from contact (design 11).
+                RaidSupportFire.Review(force, map, tick);
                 return;
             }
             IntVec3 objective = KnownObjective(force, tick);
@@ -620,7 +656,10 @@ namespace Helodrace.RaidAI
                 // Not engaged: the approach is not a stall.
                 plan.lastProgressTick = tick;
             }
+            // The mission's playbook (N12): a deliberate attack needs nothing more.
+            RaidPlaybooks.TickMission(force, map, tick);
             EvaluateWithdrawal(force, map, tick);
+            RaidSupportFire.Review(force, map, tick);
         }
     }
 }

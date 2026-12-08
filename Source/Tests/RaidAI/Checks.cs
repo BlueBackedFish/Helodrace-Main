@@ -25,6 +25,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 7: Marine FPV drone operations (N9: honest aerial recon, jamming vs fiber, approved hardpoint strike).
 // Step 8: a hostile drone leaves the player's fog alone, drone state survives save/load, the debug overlay draws.
 // Step 9: squad-directed smoke and frag orders (one carrier, cooldowns, friendly safety, doctrine hurdle) and their throw node.
+// Step 10: mission playbooks (N12: doctrine eligibility, mission will, patrol, outpost, sabotage, ambush) and honest, delayed support fire.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -159,7 +160,7 @@ public sealed class Checks : GameComponent
         List<Pawn> pawns = Generate(low, 1500, out lowSquad);
         RaidUnit squad = lowSquad.roots.Single();
         Check(pawns.Count == 12 && squad.def.defName == "HD_RaidUnit_1945_RifleSquad" && squad.children.Count == 0
-            && lowSquad.spent == 1000 && lowSquad.support == 500, $"1500pt 1945 raid: one 12-man squad, 500 support (pawns={pawns.Count} support={lowSquad.support})");
+            && lowSquad.spent == 1000 && lowSquad.supportPoints == 500, $"1500pt 1945 raid: one 12-man squad, 500 support (pawns={pawns.Count} support={lowSquad.supportPoints})");
         Check(squad.members.Count(m => m.Role.defName == "HD_RaidRole_Scout") == 2 && squad.members.Count(m => m.Role.defName == "HD_RaidRole_Rifleman") == 4
             && Weapon(Billet(squad, "HD_RaidRole_AutomaticRifleman").pawn) == "HD_Gun_M1918A2HAR_Weapon",
             "1945 squad has two scouts, four riflemen and a BAR on the automatic rifleman");
@@ -181,7 +182,7 @@ public sealed class Checks : GameComponent
         pawns = Generate(high, 2000, out highSquad);
         squad = highSquad.roots.Single();
         Check(pawns.Count == 12 && squad.members.Count == 3 && squad.children.Count == 3 && squad.children.All(t => t.members.Count == 3)
-            && Math.Abs(highSquad.support - 40) < 0.5f, $"2000pt modern raid: 12-man squad with three 3-man fireteams, 40 support (pawns={pawns.Count})");
+            && Math.Abs(highSquad.supportPoints - 40) < 0.5f, $"2000pt modern raid: 12-man squad with three 3-man fireteams, 40 support (pawns={pawns.Count})");
         Pawn operatorPawn = Billet(squad, "HD_RaidRole_SquadSystemsOperator").pawn;
         var packed = operatorPawn.inventory.innerContainer.OfType<MinifiedThing>().Where(m => m.InnerThing?.def.defName == "HD_FPVDrone").ToList();
         Check(packed.Count == 2 && operatorPawn.inventory.innerContainer.Any(t => t.def.defName == "HD_FPVModule_TargetAcquisition")
@@ -197,7 +198,7 @@ public sealed class Checks : GameComponent
         Check(pawns.Count == 40 && highPlatoon.roots.Single().members.Count == 4, $"6500pt modern raid: 40-man platoon (pawns={pawns.Count})");
         Discard(pawns);
         pawns = Generate(high, 20000, out RaidForce capped);
-        Check(pawns.Count == 40 && Math.Abs(capped.support - 13500) < 0.5f, "20000pt modern raid is capped at one platoon; the rest is support");
+        Check(pawns.Count == 40 && Math.Abs(capped.supportPoints - 13500) < 0.5f, "20000pt modern raid is capped at one platoon; the rest is support");
         Discard(pawns);
 
         // Succession 1: 1945 squad leader goes down.
@@ -556,6 +557,8 @@ public sealed class Checks : GameComponent
                 CheckDroneFog();
                 CheckOverlay();
                 CheckOrdnance(tick);
+                CheckPlaybooks(tick);
+                CheckSupportFire(tick);
                 Finish();
                 return;
             }
@@ -2076,6 +2079,236 @@ public sealed class Checks : GameComponent
         {
             Discard(pawns);
             if (wall != null && !wall.Destroyed) wall.Destroy(DestroyMode.Vanish);
+            Invulnerable.Remove(enemy);
+            if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
+        }
+    }
+
+    // ---- Step 10: mission playbooks (N12) and support fire (design 11) ----
+
+    private static int DueTick(RaidForce force, int from)
+    {
+        int due = from;
+        while ((due + force.id * 97) % RaidPlatoonBrain.PlatoonIntervalTicks != 0) due++;
+        return due;
+    }
+
+    private static string OrdersText(IEnumerable<RaidMember> members) =>
+        string.Join(",", members.GroupBy(m => m.order + "@" + m.orderFocus + " r=" + m.orderRadius).Select(g => g.Key + " x" + g.Count()));
+
+    // Synchronous: doctrine eligibility, mission will, and each playbook's standing orders and end.
+    private void CheckPlaybooks(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        RaidDoctrineDef old = DefDatabase<RaidDoctrineDef>.AllDefs.First(d => d.contactDrill == ContactDrill.AwaitOrders);
+        RaidDoctrineDef marine = DefDatabase<RaidDoctrineDef>.AllDefs.First(d => d.contactDrill == ContactDrill.LeaderInitiative);
+        Check(!RaidPlaybooks.IsAllowed(old, RaidMissionKind.Ambush) && !RaidPlaybooks.IsAllowed(old, RaidMissionKind.Sabotage)
+                && RaidPlaybooks.IsAllowed(old, RaidMissionKind.Patrol) && RaidPlaybooks.IsAllowed(old, RaidMissionKind.Outpost)
+                && RaidPlaybooks.IsAllowed(old, RaidMissionKind.DeliberateAttack) && RaidPlaybooks.IsAllowed(old, RaidMissionKind.HastyAttack)
+                && RaidPlaybooks.IsAllowed(marine, RaidMissionKind.Ambush) && RaidPlaybooks.IsAllowed(marine, RaidMissionKind.Sabotage),
+            $"Missions: 1945 ({old.defName}) rejects ambush and sabotage, allows patrol and outpost; Marine ({marine.defName}) allows ambush and sabotage");
+        Check(RaidPlaybooks.MissionWillMultiplier(RaidMissionKind.DeliberateAttack) == 1f && RaidPlaybooks.MissionWillMultiplier(RaidMissionKind.HastyAttack) == 1f
+                && RaidPlaybooks.MissionWillMultiplier(RaidMissionKind.Ambush) == 0.90f && RaidPlaybooks.MissionWillMultiplier(RaidMissionKind.Sabotage) == 0.85f
+                && RaidPlaybooks.MissionWillMultiplier(RaidMissionKind.Patrol) == 0.70f && RaidPlaybooks.MissionWillMultiplier(RaidMissionKind.Outpost) == 0.70f,
+            "Mission will: deliberate and hasty 1.0, ambush 0.90, sabotage 0.85, patrol and outpost 0.70");
+
+        // 1945 squad: forbidden missions change nothing; patrol lowers the will and cycles its waypoints.
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        try
+        {
+            List<RaidMember> members = PlaceOrdnanceSquad(force);
+            OperationPlan plan = force.Plan;
+            Check(plan.mission == RaidMissionKind.DeliberateAttack && !RaidPlaybooks.TrySetMission(force, RaidMissionKind.Ambush)
+                    && !RaidPlaybooks.TrySetMission(force, RaidMissionKind.Sabotage) && plan.mission == RaidMissionKind.DeliberateAttack && !plan.stealthActive,
+                "A 1945 force defaults to a deliberate attack and cannot be given an ambush or sabotage");
+            Pawn enemy = Shooter(OrdEnemy);
+            try
+            {
+                RaidPlatoonBrain.InitRallyPoint(force, map);
+                plan.objectiveCell = enemy.Position;
+                force.roots[0].Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Rifle, ContactSource.DirectSight, 30, tick);
+                plan.initialPowerRatio = RaidPlatoonBrain.ComputeCombatPower(force, tick, out _, out _);
+                plan.lastProgressTick = tick;
+                RaidPlatoonBrain.EvaluateWithdrawal(force, map, tick);
+                float deliberate = plan.lastWill;
+                int remaining = RaidPlatoonBrain.MaxAlternatives(force) - plan.alternativesTried;
+                Check(RaidPlaybooks.TrySetMission(force, RaidMissionKind.Patrol), "A 1945 force can be given a patrol");
+                RaidPlatoonBrain.EvaluateWithdrawal(force, map, tick);
+                float patrol = plan.lastWill;
+                Check(deliberate == RaidPlatoonBrain.Will(false, remaining) && Math.Abs(patrol - deliberate * 0.70f) < 0.0001f && !plan.withdrawing,
+                    $"Mission will: the deliberate attack keeps the unchanged will {deliberate:0.000}; a patrol accepts {patrol:0.000}");
+            }
+            finally
+            {
+                Invulnerable.Remove(enemy);
+                if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
+                force.roots[0].Situation.contacts.Clear();
+                plan.objectiveCell = IntVec3.Invalid;
+            }
+
+            // Patrol: reachable waypoints around the colony, the squad goes round them, time ends it.
+            int due = DueTick(force, tick);
+            RaidPlatoonBrain.Tick(force, due);
+            // The round starts on the squad's side; a waypoint already within reach is passed at once.
+            IntVec3 first = plan.patrolWaypoints.Count > 0 ? plan.patrolWaypoints[plan.patrolIndex] : IntVec3.Invalid;
+            Check(plan.patrolWaypoints.Count >= 3 && plan.patrolWaypoints.Count <= 4 && plan.missionStartTick == due
+                    && plan.patrolWaypoints.All(w => w.Standable(map) && map.reachability.CanReach(members[0].pawn.Position, w, PathEndMode.OnCell, TraverseMode.PassDoors, Verse.Danger.Deadly))
+                    && Present(force).All(m => m.order == RaidOrder.Advance && m.orderFocus == first && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance),
+                $"Patrol: {plan.patrolWaypoints.Count} reachable waypoints around the colony ({string.Join(" ", plan.patrolWaypoints)}), the squad advances to waypoint {plan.patrolIndex} ({OrdersText(members)})");
+            // Out of contact the squad review keeps the patrol order instead of returning to the Lord's duty.
+            RaidDuties.Order(members[1], RaidOrder.None, IntVec3.Invalid, 0f, due);
+            RaidSquadBrain.Review(force.roots[0], due + 1);
+            Check(members[1].order == RaidOrder.Advance && members[1].orderFocus == first,
+                $"Patrol: the squad review gives a member without orders the patrol order back ({members[1].order}@{members[1].orderFocus})");
+            foreach (RaidMember m in members) Teleport(m.pawn, CellFinder.StandableCellNear(first, map, 3));
+            int firstIndex = plan.patrolIndex;
+            RaidPlatoonBrain.Tick(force, due + RaidPlatoonBrain.PlatoonIntervalTicks);
+            IntVec3 second = plan.patrolWaypoints[plan.patrolIndex];
+            Check(plan.patrolIndex == (firstIndex + 1) % plan.patrolWaypoints.Count && second != first && Present(force).All(m => m.order == RaidOrder.Advance && m.orderFocus == second),
+                $"Patrol: arrived within {RaidPlaybooks.WaypointArrivalRadius} cells, the squad goes on to the next waypoint {second}");
+            int timeUp = DueTick(force, due + plan.missionTimeLimitTicks);
+            RaidPlatoonBrain.Tick(force, timeUp - RaidPlatoonBrain.PlatoonIntervalTicks);
+            bool early = plan.withdrawing;
+            RaidPlatoonBrain.Tick(force, timeUp);
+            Check(!early && plan.missionComplete && plan.withdrawing && Present(force).All(m => m.order == RaidOrder.Withdraw && m.orderFocus == plan.rallyPoint),
+                $"Patrol: after {plan.missionTimeLimitTicks} ticks a planned withdrawal to the rally point {plan.rallyPoint}, without pressure");
+            Discard(pawns);
+
+            // Outpost: a covered position short of the colony, held; no offensive maneuver; time ends it.
+            pawns = Generate(low, 1500, out force);
+            members = PlaceOrdnanceSquad(force);
+            plan = force.Plan;
+            Check(RaidPlaybooks.TrySetMission(force, RaidMissionKind.Outpost), "A 1945 force can be given an outpost");
+            due = DueTick(force, tick);
+            RaidPlatoonBrain.Tick(force, due);
+            IntVec3 colony = RaidPlaybooks.ColonyCenter(map);
+            Check(plan.outpostCell.IsValid && RaidPlaybooks.HoldsGround(force)
+                    && Present(force).All(m => m.order == RaidOrder.Hold && m.orderFocus == plan.outpostCell && m.orderRadius == RaidPlaybooks.OutpostHoldRadius),
+                $"Outpost: the squad holds {plan.outpostCell} ({plan.outpostCell.DistanceTo(colony):0} cells from the colony center {colony}) on HD_RaidHold ({OrdersText(members)})");
+            RaidPlatoonBrain.Tick(force, DueTick(force, due + plan.missionTimeLimitTicks));
+            Check(plan.missionComplete && plan.withdrawing && !RaidPlaybooks.HoldsGround(force) && Present(force).All(m => m.order == RaidOrder.Withdraw),
+                "Outpost: the time limit ends it in a planned withdrawal");
+            Discard(pawns);
+
+            // Marine sabotage: the target is the objective; destroying it is a planned withdrawal on the next cycle.
+            pawns = Generate(high, 2000, out force);
+            members = PlaceOrdnanceSquad(force);
+            plan = force.Plan;
+            Building battery = (Building)ThingMaker.MakeThing(ThingDefOf.Battery);
+            battery.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(battery, new IntVec3(140, 0, 160), map);
+            Thing found = RaidPlaybooks.FindSabotageTarget(force, map);
+            Check(found is Building b && RaidPlaybooks.IsSabotageTarget(b) && found.Faction == Faction.OfPlayer,
+                $"Sabotage: a player power, turret or comms building is found as a target ({found?.def.defName})");
+            Check(RaidPlaybooks.TrySetMission(force, RaidMissionKind.Sabotage, battery) && plan.sabotageAssigned, "A Marine force can be given a sabotage target");
+            due = DueTick(force, tick);
+            RaidPlatoonBrain.Tick(force, due);
+            Check(!plan.withdrawing && plan.objectiveCell == battery.Position
+                    && Present(force).Where(m => !RaidDrones.IsOperatorPost(m)).All(m => m.order == RaidOrder.Advance && m.orderFocus == battery.Position),
+                $"Sabotage: the target is the objective and the squad advances on it ({OrdersText(members)})");
+            battery.Destroy(DestroyMode.Vanish);
+            RaidPlatoonBrain.Tick(force, due + 1);
+            bool before = plan.withdrawing;
+            RaidPlatoonBrain.Tick(force, due + RaidPlatoonBrain.PlatoonIntervalTicks);
+            Check(!before && plan.missionComplete && plan.withdrawing && Present(force).All(m => m.order == RaidOrder.Withdraw && m.orderFocus == plan.rallyPoint),
+                $"Sabotage: the target destroyed, the next platoon cycle begins a planned withdrawal to {plan.rallyPoint} ({plan.lastPressure:0.00} pressure)");
+            Discard(pawns);
+
+            // Marine ambush: stealth until the first shot or casualty, then a deliberate attack.
+            pawns = Generate(high, 2000, out force);
+            members = PlaceOrdnanceSquad(force);
+            plan = force.Plan;
+            Check(RaidPlaybooks.TrySetMission(force, RaidMissionKind.Ambush) && plan.stealthActive, "Ambush: the mission starts in stealth");
+            due = DueTick(force, tick);
+            RaidPlatoonBrain.Tick(force, due);
+            Check(plan.stealthActive && plan.assaultPos.IsValid
+                    && Present(force).Where(m => !RaidDrones.IsOperatorPost(m)).All(m => m.order == RaidOrder.Move && m.orderFocus == plan.assaultPos && m.orderRadius == RaidPlaybooks.AmbushMoveRadius
+                        && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidMove),
+                $"Ambush: the squad infiltrates dispersed to the assault position {plan.assaultPos} on HD_RaidMove ({OrdersText(members)})");
+            RaidFireControl.RecordMemberShot(members[2], true, due + 5);
+            Check(!plan.stealthActive && plan.mission == RaidMissionKind.DeliberateAttack, "Ambush: the first shot breaks stealth and the raid becomes a deliberate attack");
+            Check(RaidPlaybooks.TrySetMission(force, RaidMissionKind.Ambush) && plan.stealthActive, "Ambush: stealth again for the casualty case");
+            RaidSquadBrain.OnCasualty(members[3], DangerKind.Hit, null, 5f, due + 10);
+            Check(!plan.stealthActive && plan.mission == RaidMissionKind.DeliberateAttack, "Ambush: the first casualty breaks stealth too");
+            Write($"Playbooks: patrol {first}->{second}, outpost, sabotage, ambush at {plan.assaultPos}");
+        }
+        finally { Discard(pawns); }
+    }
+
+    // Synchronous: a 1945 squad with 500 support points and no radio billet, so its leader calls.
+    private void CheckSupportFire(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        Pawn enemy = Shooter(OrdEnemy);
+        RaidSettings options = HelodraceBase.Instance.RaidOptions;
+        bool heSetting = options.raidSupportHeEnabled;
+        try
+        {
+            List<RaidMember> members = PlaceOrdnanceSquad(force);
+            RaidUnit squad = force.roots.Single();
+            squad.Situation.contacts.Clear();
+            Check(force.supportPoints == 500f && force.pendingSupport == null && RaidSupportFire.HasRequester(force)
+                    && !force.AllMembers.Any(m => m.Role.combatFunction == CombatFunction.Radio),
+                "Support fire: a 1945 squad has 500 support points and, without a radio billet, its leader can call");
+            Check(!RaidSupportFire.CanRequest(force, SupportFireKind.SmokeBarrage, enemy.Position, map, tick),
+                "Support fire: no request onto an enemy nobody observed");
+            squad.Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Automatic, ContactSource.DirectSight, 30, tick);
+            IntVec3 unseen = enemy.Position + new IntVec3(20, 0, 10);
+            Check(!RaidSupportFire.CanRequest(force, SupportFireKind.SmokeBarrage, unseen, map, tick) && !RaidSupportFire.IsObservedTarget(force, unseen, map, tick),
+                $"Support fire: a cell {unseen.DistanceTo(enemy.Position):0} cells from the observed contact is refused");
+            Check(!options.raidSupportHeEnabled && !RaidSupportFire.CanRequest(force, SupportFireKind.HeBarrage, enemy.Position, map, tick),
+                "Support fire: high explosive is refused while the setting is off (the default)");
+            float points = force.supportPoints;
+            options.raidSupportHeEnabled = true;
+            force.supportPoints = 1000f;
+            bool heAllowed = RaidSupportFire.CanRequest(force, SupportFireKind.HeBarrage, enemy.Position, map, tick);
+            options.raidSupportHeEnabled = heSetting;
+            force.supportPoints = points;
+            Check(heAllowed, "Support fire: with the setting on, high explosive on the observed contact is allowed");
+            IntVec3 target = enemy.Position + new IntVec3(-3, 0, 0);
+            Check(RaidSupportFire.TryRequest(force, SupportFireKind.SmokeBarrage, target, map, tick) && force.supportPoints == 250f
+                    && force.pendingSupport != null && force.pendingSupport.deliverTick == tick + RaidSupportFire.SupportDelayTicks && force.lastSupportTick == tick,
+                "Support fire: smoke near the observed contact is approved, costs 250 points and lands 180 ticks later");
+            Check(!RaidSupportFire.TryRequest(force, SupportFireKind.FlareIllumination, enemy.Position, map, tick + 1) && force.supportPoints == 250f,
+                "Support fire: no second request while one is on its way or inside the cooldown");
+            RaidSupportFire.Tick(force, map, tick + RaidSupportFire.SupportDelayTicks - 1);
+            Check(force.pendingSupport != null && map.gasGrid.DensityAt(target, GasType.BlindSmoke) == 0,
+                "Support fire: nothing lands before the delay");
+            RaidSupportFire.Tick(force, map, tick + RaidSupportFire.SupportDelayTicks);
+            int smoked = GenRadial.RadialCellsAround(target, RaidSupportFire.SmokeRadius, true).Count(c => c.InBounds(map) && map.gasGrid.DensityAt(c, GasType.BlindSmoke) > 0);
+            Check(force.pendingSupport == null && map.gasGrid.DensityAt(target, GasType.BlindSmoke) > 0 && smoked >= 20,
+                $"Support fire: after 180 ticks blind smoke covers the target ({map.gasGrid.DensityAt(target, GasType.BlindSmoke)} density, {smoked} cells)");
+
+            // A fatal funnel of the faction is an honest target; the platoon screens a squad held at it.
+            squad.Situation.contacts.Clear();
+            IntVec3 funnelAt = new IntVec3(OrdX - 8, 0, OrdZ);
+            MapComponent_RaidDanger danger = Danger;
+            danger.Record(force.faction, DangerKind.Hit, funnelAt, 900801, 10f, IntVec3.Invalid, tick);
+            FatalFunnel funnel = danger.Record(force.faction, DangerKind.Hit, funnelAt + IntVec3.North, 900802, 10f, IntVec3.Invalid, tick);
+            Check(funnel != null && RaidSupportFire.IsObservedTarget(force, funnel.cells[0], map, tick) && !RaidSupportFire.IsObservedTarget(force, enemy.Position, map, tick),
+                $"Support fire: a fatal funnel of the faction ({funnel?.cells.Count} cells) is an honest target; the faded-out contact is not");
+            RaidDuties.Order(members[4], RaidOrder.Hold, members[4].pawn.Position, RaidSquadBrain.FunnelHoldRadius, tick, funnelHold: true);
+            force.supportPoints = 500f;
+            int later = tick + RaidSupportFire.SupportCooldownTicks;
+            RaidSupportFire.Review(force, map, later);
+            Check(force.pendingSupport != null && force.pendingSupport.kind == SupportFireKind.SmokeBarrage && funnel.cells.Contains(force.pendingSupport.targetCell)
+                    && force.supportPoints == 250f,
+                $"Support fire: a squad held at the funnel draws a smoke barrage onto it ({force.pendingSupport?.targetCell})");
+            force.pendingSupport = null;
+            // Without anyone able to call, nothing is requested.
+            foreach (RaidUnit u in force.Units) u.leader = null;
+            Check(!RaidSupportFire.HasRequester(force) && !RaidSupportFire.CanRequest(force, SupportFireKind.SmokeBarrage, funnel.cells[0], map, later + RaidSupportFire.SupportCooldownTicks),
+                "Support fire: with no leader standing, no request");
+            Write($"Support fire: smoke at {target} ({smoked} cells), funnel screen at {funnel.cells[0]}");
+        }
+        finally
+        {
+            options.raidSupportHeEnabled = heSetting;
+            Discard(pawns);
             Invulnerable.Remove(enemy);
             if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
         }

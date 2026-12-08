@@ -49,7 +49,7 @@ namespace Helodrace.RaidAI
             var result = new RaidForce
             {
                 id = registry.AllocateId(), faction = parms.faction, doctrine = doctrine, createdTick = GenTicks.TicksGame,
-                points = plan.Points, spent = plan.Spent, support = plan.Support
+                points = plan.Points, spent = plan.Spent, supportPoints = plan.Support
             };
             var numbers = new Dictionary<RaidUnitDef, int>();
             foreach (RaidUnitDef unitDef in plan.Units)

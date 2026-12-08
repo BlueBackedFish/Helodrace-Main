@@ -13,7 +13,7 @@ namespace Helodrace.RaidAI
         public static string Describe(RaidForce force)
         {
             var text = new StringBuilder();
-            text.Append($"Raid force #{force.id} {force.doctrine.defName} {force.faction?.Name}: points={force.points:0} spent={force.spent:0} support={force.support:0}").Append('\n');
+            text.Append($"Raid force #{force.id} {force.doctrine.defName} {force.faction?.Name}: points={force.points:0} spent={force.spent:0} support={force.supportPoints:0}").Append('\n');
             foreach (RaidUnit root in force.roots) Describe(root, 1, text);
             return text.ToString();
         }
@@ -40,6 +40,10 @@ namespace Helodrace.RaidAI
             text.Append($"  plan coa={plan.currentCoa} alts={plan.alternativesTried} side={plan.flankSide} withdrawing={plan.withdrawing} obj={plan.objectiveCell} sbf={plan.sbfCell} aslt={plan.assaultPos} rally={plan.rallyPoint}"
                 + $" P={plan.lastPressure:0.00} W={plan.lastWill:0.00} ratio={plan.lastRatio:0.0}/{plan.initialPowerRatio:0.0} cohesion={plan.lastCohesion:0.00}"
                 + $" signal={plan.assaultSignaled}@{plan.assaultSignalTick} rfl={plan.rflActive}").Append(NewLine);
+            text.Append($"  mission={plan.mission} complete={plan.missionComplete} stealth={plan.stealthActive} start={plan.missionStartTick}/{plan.missionTimeLimitTicks}"
+                + $" patrol={plan.patrolIndex}/{plan.patrolWaypoints.Count} outpost={plan.outpostCell} sabotage={plan.sabotageTarget?.LabelShort ?? "-"}"
+                + $" supportPoints={force.supportPoints:0} lastSupport={force.lastSupportTick} pending={force.pendingSupport?.kind.ToString() ?? "-"}"
+                + $" flare={plan.flareUntilTick}@{plan.flareCell} jamming={plan.jammingUntilTick}").Append(NewLine);
             foreach (RaidUnit unit in force.AllUnits)
             {
                 text.Append($"  {unit.def.LabelCap} {unit.number} task={unit.task} contact={unit.contactState} threat={unit.threatCell} due={unit.decisionDueTick} nearMisses={unit.nearMisses}").Append(NewLine);

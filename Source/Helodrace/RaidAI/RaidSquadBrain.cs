@@ -50,6 +50,8 @@ namespace Helodrace.RaidAI
                 pawn.thingIDNumber, damage, kind == DangerKind.Trap ? IntVec3.Invalid : shooter, tick);
             RaidUnit unit = DrillUnit(member);
             unit.ReportContact(tick);
+            // A casualty gives an infiltration away (N12).
+            RaidPlaybooks.BreakStealth(unit.force, tick);
             if (shooter.IsValid && kind != DangerKind.Trap)
             {
                 unit.threatCell = shooter;
@@ -143,6 +145,8 @@ namespace Helodrace.RaidAI
                     if (known != null && known.lastObservedTick == tick && known.source == ContactSource.DirectSight) continue;
                     checks++;
                     if (!GenSight.LineOfSight(eye.Position, thing.Position, map, true)) continue;
+                    // The infiltration has found its enemy: the attack begins (N12).
+                    RaidPlaybooks.BreakStealth(seenBy.force, tick);
                     ContactTrack.Classify(thing, out ContactKind kind, out int range);
                     ContactTrack track = situation.Observe(thing.thingIDNumber, thing.Position, kind, ContactSource.DirectSight, range, tick);
                     field ??= MapComponent_RaidSpatialField.For(map);
@@ -217,7 +221,8 @@ namespace Helodrace.RaidAI
                 else if (teamCenter.IsValid) RaidDuties.Order(m, RaidOrder.Support, teamCenter, SupportRadius, tick);
             }
             RaidUnit squad = unit.def.echelon == Echelon.Team && unit.parent != null ? unit.parent : unit;
-            if (!unit.threatCell.IsValid) return;
+            // An outpost fights from where it stands; no team leaves it for a flank (N12).
+            if (!unit.threatCell.IsValid || RaidPlaybooks.HoldsGround(unit.force)) return;
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
             // Teams go to alternate sides of the threat, the platoon's flank side first.
             int side = unit.force.Plan.flankSide;
@@ -261,11 +266,17 @@ namespace Helodrace.RaidAI
             bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
             if (!contact)
             {
+                // Out of contact the mission's standing order applies (N12); without one, the Lord's duty.
+                bool mission = RaidPlaybooks.TryIdleOrder(unit.force, out RaidOrder idleOrder, out IntVec3 idleFocus, out float idleRadius);
                 // The drone operator's post is the drone brain's to give and take back.
                 foreach (RaidMember m in members)
-                    if (m.order != RaidOrder.None && !m.funnelHold && !RaidDrones.IsOperatorPost(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                {
+                    if (m.funnelHold || RaidDrones.IsOperatorPost(m)) continue;
+                    if (mission) RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
+                    else if (m.order != RaidOrder.None) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                }
             }
-            else if (terrain != null)
+            else if (terrain != null && !RaidPlaybooks.HoldsGround(unit.force))
             {
                 Maneuver(unit, members, map, terrain, tick);
             }

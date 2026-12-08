@@ -222,8 +222,13 @@ namespace Helodrace.RaidAI
         public int id;
         public Faction faction;
         public RaidDoctrineDef doctrine;
-        public float points, spent, support;
+        // Raid points: the budget, what the units cost, and the rest kept for support fire (design 11).
+        public float points, spent, supportPoints;
         public List<RaidUnit> roots = new List<RaidUnit>();
+        // The last support fire request (RaidSupportFire cooldown).
+        public int lastSupportTick = -99999;
+        // A support fire request on its way; lost on load like messages in flight.
+        [Unsaved] public PendingSupportFire pendingSupport;
 
         public IEnumerable<RaidUnit> AllUnits => roots.SelectMany(r => r.SelfAndDescendants);
         // The same units as a list, built when the tree is linked; ticked without allocation.
@@ -338,7 +343,8 @@ namespace Helodrace.RaidAI
             Scribe_Defs.Look(ref doctrine, "doctrine");
             Scribe_Values.Look(ref points, "points");
             Scribe_Values.Look(ref spent, "spent");
-            Scribe_Values.Look(ref support, "support");
+            Scribe_Values.Look(ref supportPoints, "supportPoints");
+            Scribe_Values.Look(ref lastSupportTick, "lastSupportTick", -99999);
             Scribe_Values.Look(ref arrived, "arrived");
             Scribe_Values.Look(ref createdTick, "createdTick");
             Scribe_Values.Look(ref initialMemberCount, "initialMembers");

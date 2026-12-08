@@ -9,6 +9,8 @@ namespace Helodrace
         public bool tacticalAI;
         // Selects the doctrine raid AI; takes precedence over tacticalAI. Restart required.
         public bool doctrineRaidAI;
+        // Lets doctrine raids spend support points on high-explosive fire (design 11: off by default).
+        public bool raidSupportHeEnabled;
         public bool bodyVariants;
         public bool personalReload;
         public bool unifiedBallistics = true;
@@ -26,12 +28,14 @@ namespace Helodrace
         public static bool UnifiedBallistics => UnifiedBallisticsLocked
             || (HelodraceBase.Instance?.RaidOptions?.unifiedBallistics ?? true);
         public static bool DoctrineRaidAI => HelodraceBase.Instance?.RaidOptions?.doctrineRaidAI ?? false;
+        public static bool RaidSupportHeEnabled => HelodraceBase.Instance?.RaidOptions?.raidSupportHeEnabled ?? false;
         public static bool TacticalAI => HelodraceBase.Instance?.RaidOptions?.tacticalAI ?? false;
         public override void ExposeData()
         {
             Scribe_Values.Look(ref limitToOnePlatoon, "limitRaidToOnePlatoon", true);
             Scribe_Values.Look(ref tacticalAI, "tacticalAI", false);
             Scribe_Values.Look(ref doctrineRaidAI, "doctrineRaidAI", false);
+            Scribe_Values.Look(ref raidSupportHeEnabled, "raidSupportHeEnabled", false);
             Scribe_Values.Look(ref bodyVariants, "bodyVariants", false);
             Scribe_Values.Look(ref personalReload, "personalReload", false);
             Scribe_Values.Look(ref unifiedBallistics, "unifiedBallistics", true);

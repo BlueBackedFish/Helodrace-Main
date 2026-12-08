@@ -50,6 +50,8 @@ namespace Helodrace.RaidAI
         /// <summary>A member's shot or near miss counts for its squad and, in a modern squad, its fireteam.</summary>
         public static void RecordMemberShot(RaidMember member, bool fired, int tick)
         {
+            // Gunfire, the force's or the enemy's, gives an infiltration away (N12).
+            RaidPlaybooks.BreakStealth(member.unit.force, tick);
             RaidUnit squad = RaidSquadBrain.SquadOf(member);
             if (fired) RecordShotFired(squad, tick); else RecordShotReceived(squad, tick);
             if (member.unit != squad)

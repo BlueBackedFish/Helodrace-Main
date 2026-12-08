@@ -73,6 +73,8 @@ namespace Helodrace
                 "HD_Settings_TacticalAI_Desc".Translate());
             listing.CheckboxLabeled("HD_Settings_DoctrineRaidAI".Translate(), ref RaidOptions.doctrineRaidAI,
                 "HD_Settings_DoctrineRaidAI_Desc".Translate());
+            listing.CheckboxLabeled("HD_Settings_RaidSupportHe".Translate(), ref RaidOptions.raidSupportHeEnabled,
+                "HD_Settings_RaidSupportHe_Desc".Translate());
             listing.CheckboxLabeled("HD_Settings_BodyVariants".Translate(), ref RaidOptions.bodyVariants,
                 "HD_Settings_BodyVariants_Desc".Translate());
             if (RaidSettings.UnifiedBallisticsLocked)
