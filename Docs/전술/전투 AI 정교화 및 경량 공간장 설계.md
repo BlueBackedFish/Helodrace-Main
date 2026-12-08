@@ -445,3 +445,17 @@
   교리 평균 **2.494**, 바닐라 평균 **2.365** → 교리 **+5.5%**.
 - **판정**: 바닐라 대비 `+10%` 목표 안이다. 이번에는 교리 쪽이 바닐라보다 높게 나왔지만 `GameComponent_RaidForces`는 0.027~0.042 ms/틱으로 Step 7~9(0.023~0.038)와 같은 범위다. 차이(약 0.13 ms/틱)는 모드 구성 요소 비용보다 크므로 전투 경과 차이와 측정 잡음이 대부분으로 보인다. 바닐라 실행도 Step 9(2.270)보다 느렸다. 2쌍만으로는 ±5% 안의 차이를 구별하지 못한다. 프로파일 장면은 기본 임무(고의적 공격)이고 지원 요청 조건(깔때기 정지·철수 중 접촉·야간)이 드물어, 임무 플레이북과 지원 화력의 실시간 비용은 거의 들어 있지 않다.
 - **남은 일**: 습격 사건에서 임무 고르기(교리 선호·포인트 기반)와 개발자 메뉴, 사보타주 표적을 실제로 부수는 행동(지금은 표적까지 전진하고 파괴는 바닐라 교전·Lord 임무에 맡김), 재밍 상태를 읽는 쪽(플레이어 무전·드론 방해), 조명의 실제 조도(지금은 순간 섬광과 상태 기록뿐), 전초 진지 구축(개인호·장애물), 박격포·저격·헬리본 습격, 임무 상태 저장·불러오기 실제 게임 검사, 실시간 교전에서 지원 화력이 실제로 요청되는 장면 검증.
+
+### Step 11: CE 제압 어댑터(`ISuppressionProvider`, 우선순위 100, 설계 10.2)
+
+#### Step 11 결과 (2026-12-08)
+
+- **위치**: Step 3에서 예정한 `Compat/CombatExtended` 대신 기존 CE 호환 저장소 `Helodrace-CombatExtended`의 `Source/HelodraceCombatExtended/CERaidSuppression.cs`(신규). 이 어셈블리는 CE가 켜졌을 때만 로드되므로 본 어셈블리는 계속 CE를 참조하지 않는다.
+- **구현**: `CESuppressionProvider`(`Id` `"CombatExtended"`, `Priority` 100, `ExternalBehavior` true, `IsAvailable` 항상 true). `[StaticConstructorOnStartup] CESuppressionProviderBootstrap`가 시작 시 `SuppressionService.Register`로 한 번 등록한다(로그 없음). 반사·LINQ·할당 없음.
+  - `Level`: `CompSuppressable`이 없으면 0, `IsHunkering`이면 1. 임계값(`SuppressionThreshold`) ≤0.001이면 `isSuppressed` ? 0.75 : 0. 그 밖에는 `CurrentSuppression / (임계값×2)`를 0~1로 자르고, `isSuppressed`이면 최소 0.35.
+  - `State`: 엎드림 → 제압, 레벨 ≥0.70 → 제압, `isSuppressed` 또는 ≥0.30 → 압박, 그 외 정상(`SuppressionService.PinnedLevel`·`PressedLevel` 사용).
+  - `IsReacting`: 스폰·생존 폰이 엎드림 중이거나 현재 Job이 `CE_JobDefOf.RunForCover`·`CE_JobDefOf.HunkerDown`이면 true. 이 동안 교리 Duty 노드는 Job을 내지 않는다(Step 3).
+- **CE API 확인**(CE 1.7 개발 스냅샷 소스, 빌드로 DLL 대조): `CombatExtended.CompSuppressable`의 `isSuppressed`(필드)·`CurrentSuppression`·`SuppressionThreshold`·`IsHunkering`, `CombatExtended.CE_JobDefOf.RunForCover`·`HunkerDown`. `SuppressionThreshold`는 기분·정신 붕괴 임계값을 30틱 캐시해 계산한다. `IsHunkering`은 제압 없이 엎드린 모순 상태를 만나면 CE 쪽에서 상태를 지우고 오류를 남긴다(CE 자체 동작).
+- **빌드**: `Helodrace.csproj` 재빌드(경고 0·오류 0) 뒤 `HelodraceCombatExtended.csproj` **경고 0·오류 0**.
+- **커밋**(`Helodrace-CombatExtended`, 저장소 관례대로 소스와 DLL 분리): `c0e9d3c`(소스), `ec0549a`(DLL 재빌드).
+- **남은 일**: CE를 켠 실제 게임 검사(CE 공급자 선택·`BuiltInSuppressionProvider` 미등록·Duty 양보 확인)와 CE 환경 프로파일링은 아직 하지 않았다.
