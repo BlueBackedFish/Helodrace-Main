@@ -27,6 +27,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 9: squad-directed smoke and frag orders (one carrier, cooldowns, friendly safety, doctrine hurdle) and their throw node.
 // Step 10: mission playbooks (N12: doctrine eligibility, mission will, patrol, outpost, sabotage, ambush) and honest, delayed support fire.
 // Step 12: deterministic mission auto-selection by doctrine, and a hostile force's radio jamming on comms and wireless drones.
+// Step 13: the decision overlay (mod setting, decision tags, real GUI label pass) and the stalling fixes (flank arrival, patrol review, stale Move, pinned in the open).
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -563,6 +564,19 @@ public sealed class Checks : GameComponent
                 CheckPlaybooks(tick);
                 CheckSupportFire(tick);
                 CheckStep12(tick);
+                CheckStep13(tick);
+                // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
+                BeginOverlayGuiCheck();
+                step = 24; deadline = tick + 6000;
+                return;
+            }
+            case 24:
+            {
+                if (guiError != null) EndOverlayGuiCheck();
+                if (guiError == null && guiPasses < 3) return;
+                EndOverlayGuiCheck();
+                Check(guiError == null && guiLabelsDrawn > 0,
+                    $"Step 13: with only the mod setting on, MapComponentOnGUI draws the squad banners and member labels in {guiPasses} repaint passes with no exception ({guiError?.GetType().Name}: {guiError?.Message})");
                 Finish();
                 return;
             }
@@ -962,15 +976,31 @@ public sealed class Checks : GameComponent
             Check(SuppressionService.State(raider) == SuppressionState.Pinned && hediff.CurStageIndex == 2 && pinnedAccuracy < baseAccuracy - 0.01f,
                 $"Four more near misses pin the raider ({component.LevelOf(raider):0.00}, stage {hediff.CurStageIndex}, accuracy {baseAccuracy:0.000}->{pinnedAccuracy:0.000})");
 
-            // Pinned: the move node gives nothing, except under withdrawal.
+            // Pinned in cover: the move node gives nothing, except under withdrawal (sandbags placed
+            // only now, so the suppression above was taken in the open).
             IntVec3 far = new IntVec3(SupX - 12, 0, SupZ);
+            ThingDef sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
+            var bags = new List<Thing>();
+            foreach (IntVec3 side in new[] { IntVec3.East, IntVec3.North, IntVec3.South })
+                bags.Add(GenSpawn.Spawn(ThingMaker.MakeThing(sandbags, GenStuff.DefaultStuffFor(sandbags)), raider.Position + side, map));
+            float coverScore = CoverUtility.TotalSurroundingCoverScore(raider.Position, map);
             raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidAdvance, far, 2f);
             var gotoFocus = new JobGiver_RaidGotoFocus();
             var hold = new JobGiver_RaidHoldPosition();
-            Check(Give(gotoFocus, raider) == null && Give(hold, raider)?.def == JobDefOf.Wait_Combat,
-                "A pinned raider refuses to walk to its Advance focus and waits where it is");
+            Check(coverScore >= RaidDuties.PinnedCoverScore && Give(gotoFocus, raider) == null && Give(hold, raider)?.def == JobDefOf.Wait_Combat,
+                $"A raider pinned in cover ({coverScore:0.00}) refuses to walk to its Advance focus and waits where it is");
             raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidWithdraw, far, 2f);
             Check(Give(gotoFocus, raider)?.def == JobDefOf.Goto, "A pinned raider still withdraws (HD_RaidWithdraw gives a Goto)");
+            // Step 13: pinned in the open, it keeps moving toward its focus instead of freezing there.
+            foreach (Thing bag in bags) if (!bag.Destroyed) bag.Destroy(DestroyMode.Vanish);
+            float openScore = CoverUtility.TotalSurroundingCoverScore(raider.Position, map);
+            raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidAdvance, far, 2f);
+            Job openGoto = Give(gotoFocus, raider);
+            raider.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidHold, far, 2f);
+            Job openHold = Give(hold, raider);
+            Check(SuppressionService.State(raider) == SuppressionState.Pinned && openScore < RaidDuties.PinnedCoverScore
+                    && openGoto?.def == JobDefOf.Goto && openHold?.def == JobDefOf.Goto,
+                $"Step 13: a raider pinned in the open ({openScore:0.00} cover) still walks to its Advance and Hold focus ({openGoto?.def.defName}, {openHold?.def.defName})");
 
             // Decay back to Normal, the hediff removed.
             int steps = 0;
@@ -2427,6 +2457,178 @@ public sealed class Checks : GameComponent
             Invulnerable.Remove(outdoor);
             if (!outdoor.Destroyed) outdoor.Destroy(DestroyMode.Vanish);
         }
+    }
+
+    // ---- Step 13: decision visibility and the stalling fixes ----
+
+    private bool guiChecking, guiSavedSetting, guiSavedDev, guiSavedNodes;
+    private int guiPasses, guiLabelsDrawn;
+    private Exception guiError;
+
+    private void BeginOverlayGuiCheck()
+    {
+        RaidSettings options = HelodraceBase.Instance.RaidOptions;
+        guiSavedSetting = options.raidDebugOverlay; guiSavedDev = Prefs.DevMode; guiSavedNodes = TacticalPlanOverlaySettings.drawTacticalPlanNodes;
+        options.raidDebugOverlay = true;
+        Prefs.DevMode = false;
+        TacticalPlanOverlaySettings.drawTacticalPlanNodes = false;
+        guiPasses = 0; guiLabelsDrawn = 0; guiError = null;
+        guiChecking = true;
+    }
+
+    private void EndOverlayGuiCheck()
+    {
+        if (!guiChecking) return;
+        guiChecking = false;
+        HelodraceBase.Instance.RaidOptions.raidDebugOverlay = guiSavedSetting;
+        Prefs.DevMode = guiSavedDev;
+        TacticalPlanOverlaySettings.drawTacticalPlanNodes = guiSavedNodes;
+    }
+
+    // The real GUI pass: the overlay's own OnGUI entry, then its label pass counted.
+    public override void GameComponentOnGUI()
+    {
+        if (!guiChecking || guiError != null || map == null || Find.CurrentMap != map) return;
+        UnityEngine.Event e = UnityEngine.Event.current;
+        if (e == null || e.type != UnityEngine.EventType.Repaint) return;
+        try
+        {
+            var overlay = map.GetComponent<MapComponent_RaidDebugOverlay>();
+            overlay.MapComponentOnGUI();
+            guiLabelsDrawn += overlay.DrawLabels();
+            guiPasses++;
+        }
+        catch (Exception ex) { guiError = ex; }
+    }
+
+    // Synchronous: the overlay setting and decision tags, the 1945 flank arrival, the patrol
+    // waypoint on the squad review, and a stale arrived Move order.
+    private void CheckStep13(int tick)
+    {
+        RaidSettings options = HelodraceBase.Instance.RaidOptions;
+        bool setting = options.raidDebugOverlay, dev = Prefs.DevMode, nodes = TacticalPlanOverlaySettings.drawTacticalPlanNodes;
+        try
+        {
+            options.raidDebugOverlay = false; Prefs.DevMode = false; TacticalPlanOverlaySettings.drawTacticalPlanNodes = false;
+            bool off = MapComponent_RaidDebugOverlay.Enabled;
+            Prefs.DevMode = true; TacticalPlanOverlaySettings.drawTacticalPlanNodes = true;
+            bool devOn = MapComponent_RaidDebugOverlay.Enabled;
+            Prefs.DevMode = false; TacticalPlanOverlaySettings.drawTacticalPlanNodes = false;
+            options.raidDebugOverlay = true;
+            bool settingOn = MapComponent_RaidDebugOverlay.Enabled;
+            Check(!off && devOn && settingOn,
+                "Step 13: the raid overlay is off with both switches off, and on with either the mod setting or developer mode with the View toggle");
+        }
+        finally { options.raidDebugOverlay = setting; Prefs.DevMode = dev; TacticalPlanOverlaySettings.drawTacticalPlanNodes = nodes; }
+
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+
+        // 1945: the contact halt is recorded; riflemen at their flank assault instead of standing on Move.
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            Pawn leader = squad.leader;
+            var riflemen = squad.members.Where(m => m.Role.defName == "HD_RaidRole_Rifleman").ToList();
+            RaidMember near = riflemen[0], far = riflemen[1];
+            IntVec3 leaderCell = new IntVec3(115, 0, 183), threat = new IntVec3(140, 0, 183);
+            IntVec3 nearFlank = leaderCell + new IntVec3(4, 0, 3), farFlank = leaderCell + new IntVec3(15, 0, -6);
+            int slot = 0;
+            foreach (RaidMember m in squad.members)
+            {
+                if (m.pawn == leader) Place(m.pawn, leaderCell);
+                else if (m == near) Place(m.pawn, nearFlank + new IntVec3(1, 0, 0));
+                else if (m == far) Place(m.pawn, farFlank + new IntVec3(1, 0, 0));
+                else { Place(m.pawn, new IntVec3(110 + slot % 4, 0, 180 + slot / 4)); slot++; }
+            }
+            force.UpdateCommand(tick);
+            squad.ReportContact(tick - 600);
+            squad.ReportContact(tick);
+            squad.threatCell = threat;
+            RaidSquadBrain.Decide(squad, tick - 300);
+            Check(squad.lastDecision == "Decide: halt" && squad.lastDecisionReasonTick == tick - 300
+                    && RaidForceDebug.DescribeOrders(force).Contains("lastDecision=Decide: halt@" + (tick - 300)),
+                $"Step 13: the 1945 contact halt is recorded as the squad's decision and logged ({squad.lastDecision}@{squad.lastDecisionReasonTick})");
+            RaidDuties.Order(near, RaidOrder.Move, nearFlank, RaidSquadBrain.MoveRadius, tick - 200);
+            RaidDuties.Order(far, RaidOrder.Move, farFlank, RaidSquadBrain.MoveRadius, tick - 200);
+            Check(RaidSquadBrain.InVoiceRange(squad, near, true) && !RaidSquadBrain.InVoiceRange(squad, far, true),
+                "Step 13: one rifleman reached his flank within the squad leader's voice, the other beyond it");
+            RaidSquadBrain.Review(squad, tick);
+            Check(near.order == RaidOrder.Advance && near.orderFocus == threat && near.orderRadius == RaidSquadBrain.AssaultRadius
+                    && near.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance && squad.lastDecision.StartsWith("Maneuver1945"),
+                $"Step 13: the rifleman at his flank in voice range turns to HD_RaidAdvance on the threat ({near.order}@{near.orderFocus}; {squad.lastDecision})");
+            Check(far.order == RaidOrder.Move && far.arrivedTick == tick,
+                $"Step 13: the rifleman beyond voice range first keeps his Move order at the flank ({far.order}, arrived {far.arrivedTick})");
+            squad.ReportContact(tick + RaidSquadBrain.ReviewIntervalTicks);
+            RaidSquadBrain.Review(squad, tick + RaidSquadBrain.ReviewIntervalTicks);
+            Check(far.order == RaidOrder.Advance && far.orderFocus == threat,
+                $"Step 13: a review later he assaults on his own instead of standing on Move until the contact fades ({far.order}@{far.orderFocus})");
+            var overlay = map.GetComponent<MapComponent_RaidDebugOverlay>();
+            Check(overlay != null, "Step 13: the overlay is installed for the label pass");
+        }
+        finally { Discard(pawns); }
+
+        // Patrol: the squad review moves on from a reached waypoint without the platoon's 600-tick cycle.
+        pawns = Generate(low, 1500, out force);
+        try
+        {
+            List<RaidMember> members = PlaceOrdnanceSquad(force);
+            RaidUnit squad = force.roots.Single();
+            OperationPlan plan = force.Plan;
+            Check(RaidPlaybooks.TrySetMission(force, RaidMissionKind.Patrol), "Step 13: a 1945 force is given a patrol");
+            RaidPlaybooks.BuildPatrolWaypoints(force, map);
+            plan.missionStartTick = tick;
+            plan.patrolIndex = 0;
+            Check(plan.patrolWaypoints.Count >= 2, $"Step 13: the patrol has {plan.patrolWaypoints.Count} waypoints");
+            IntVec3 first = plan.patrolWaypoints[0], second = plan.patrolWaypoints[1];
+            foreach (RaidMember m in members) Teleport(m.pawn, CellFinder.StandableCellNear(first, map, 3));
+            RaidSquadBrain.Review(squad, tick + 1);
+            Check(plan.patrolIndex == 1 && Present(force).Where(m => !RaidDrones.IsOperatorPost(m)).All(m => m.order == RaidOrder.Advance && m.orderFocus == second)
+                    && squad.lastDecision == "NoContact: patrol",
+                $"Step 13: at waypoint {first} the squad review sends the patrol on to {second} at once ({OrdersText(members)}; {squad.lastDecision})");
+        }
+        finally { Discard(pawns); }
+
+        // A stale arrived Move: the team stands at its focus with its leader's decision pending.
+        pawns = Generate(high, 2000, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0];
+            IntVec3 threat = new IntVec3(145, 0, 170), focus = new IntVec3(124, 0, 168);
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(108 + i, 0, 160));
+            for (int t = 0; t < squad.children.Count; t++)
+                for (int i = 0; i < squad.children[t].members.Count; i++)
+                    Place(squad.children[t].members[i].pawn, t == 0 ? focus + new IntVec3(i - 1, 0, 0) : new IntVec3(108 + i, 0, 172 + t * 3));
+            force.UpdateCommand(tick);
+            List<RaidMember> team = alpha.members.Where(m => m.pawn != null && !RaidDrones.IsOperatorPost(m)).ToList();
+            foreach (RaidMember m in team) RaidDuties.Order(m, RaidOrder.Move, focus, RaidSquadBrain.MoveRadius, tick - 300);
+            alpha.ReportContact(tick - 600);
+            alpha.ReportContact(tick);
+            alpha.threatCell = threat;
+            // The team leader's decision stays pending: the fireteam maneuver gives no Advance.
+            alpha.decisionDueTick = tick + 100000;
+            RaidSquadBrain.Review(squad, tick);
+            Check(team.All(m => m.order == RaidOrder.Move && m.arrivedTick == tick),
+                $"Step 13: a team at its Move focus first keeps the order ({OrdersText(team)})");
+            int later = tick + RaidSquadBrain.StaleMoveTicks;
+            alpha.ReportContact(later);
+            RaidSquadBrain.Review(squad, later);
+            Check(team.All(m => m.order == RaidOrder.Advance && m.orderFocus == threat) && squad.lastDecision == "StaleMove: advance",
+                $"Step 13: after {RaidSquadBrain.StaleMoveTicks} ticks at a finished Move the team assaults the threat ({OrdersText(team)}; {squad.lastDecision})");
+            // Without a threat to assault, the stale Move order is released to the Lord's duty.
+            foreach (RaidMember m in team) RaidDuties.Order(m, RaidOrder.Move, focus, RaidSquadBrain.MoveRadius, later);
+            alpha.threatCell = IntVec3.Invalid;
+            RaidSquadBrain.Review(squad, later + 1);
+            alpha.ReportContact(later + 1 + RaidSquadBrain.StaleMoveTicks);
+            RaidSquadBrain.Review(squad, later + 1 + RaidSquadBrain.StaleMoveTicks);
+            Check(team.All(m => m.order == RaidOrder.None) && squad.lastDecision == "StaleMove: release",
+                $"Step 13: with no threat a stale arrived Move order is released to the Lord's duty ({OrdersText(team)}; {squad.lastDecision})");
+            alpha.decisionDueTick = -1;
+        }
+        finally { Discard(pawns); }
+        Write("Step 13: decision tags, flank arrival, patrol review and stale Move recovery checked");
     }
 
     private void AfterLoad()

@@ -44,9 +44,11 @@ namespace Helodrace.RaidAI
                 + $" patrol={plan.patrolIndex}/{plan.patrolWaypoints.Count} outpost={plan.outpostCell} sabotage={plan.sabotageTarget?.LabelShort ?? "-"}"
                 + $" supportPoints={force.supportPoints:0} lastSupport={force.lastSupportTick} pending={force.pendingSupport?.kind.ToString() ?? "-"}"
                 + $" flare={plan.flareUntilTick}@{plan.flareCell} jamming={plan.jammingUntilTick}").Append(NewLine);
+            text.Append($"  platoonDecision={(force.lastPlatoonDecision.NullOrEmpty() ? "-" : force.lastPlatoonDecision)}@{force.lastPlatoonDecisionTick}").Append(NewLine);
             foreach (RaidUnit unit in force.AllUnits)
             {
-                text.Append($"  {unit.def.LabelCap} {unit.number} task={unit.task} contact={unit.contactState} threat={unit.threatCell} due={unit.decisionDueTick} nearMisses={unit.nearMisses}").Append(NewLine);
+                text.Append($"  {unit.def.LabelCap} {unit.number} task={unit.task} contact={unit.contactState} threat={unit.threatCell} due={unit.decisionDueTick} nearMisses={unit.nearMisses}"
+                    + $" lastDecision={(unit.lastDecision.NullOrEmpty() ? "-" : unit.lastDecision)}@{unit.lastDecisionReasonTick}").Append(NewLine);
                 foreach (RaidMember member in unit.members)
                 {
                     if (member.pawn == null) continue;

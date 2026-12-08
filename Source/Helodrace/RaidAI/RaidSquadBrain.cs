@@ -207,6 +207,7 @@ namespace Helodrace.RaidAI
                     if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                     else RaidDuties.Order(m, RaidOrder.Hold, m.order == RaidOrder.Hold ? m.orderFocus : HoldPoint(m.pawn, map, danger, faction, unit.threatCell), HoldRadius, tick);
                 }
+                unit.RecordDecision("Decide: halt", tick);
                 return;
             }
             // Modern: the hit team becomes a fire base where it is; other teams of the squad
@@ -221,6 +222,7 @@ namespace Helodrace.RaidAI
                 else if (teamCenter.IsValid) RaidDuties.Order(m, RaidOrder.Support, teamCenter, SupportRadius, tick);
             }
             RaidUnit squad = unit.def.echelon == Echelon.Team && unit.parent != null ? unit.parent : unit;
+            unit.RecordDecision("Decide: support", tick);
             // An outpost fights from where it stands; no team leaves it for a flank (N12).
             if (!unit.threatCell.IsValid || RaidPlaybooks.HoldsGround(unit.force)) return;
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
@@ -238,6 +240,8 @@ namespace Helodrace.RaidAI
                 side = -side;
                 if (!flank.IsValid) continue;
                 foreach (RaidMember m in others) RaidDuties.Order(m, RaidOrder.Move, flank, MoveRadius, tick);
+                unit.RecordDecision("Decide: support+flank", tick);
+                squad.RecordDecision("Decide: support+flank", tick);
             }
         }
 
@@ -263,22 +267,29 @@ namespace Helodrace.RaidAI
             RaidOrdnance.Review(unit, members, map, tick);
             // Withdrawing: the squad keeps watching, but nothing replaces the withdrawal order.
             if (unit.force.Plan.withdrawing) return;
+            TrackArrivals(members, tick);
             bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
             if (!contact)
             {
+                // A patrol that reached its waypoint goes on now, not at the platoon's next cycle.
+                if (unit.force.Plan.mission == RaidMissionKind.Patrol && RaidPlaybooks.CheckPatrolArrival(unit.force, tick))
+                    unit.RecordDecision("NoContact: patrol", tick);
                 // Out of contact the mission's standing order applies (N12); without one, the Lord's duty.
                 bool mission = RaidPlaybooks.TryIdleOrder(unit.force, out RaidOrder idleOrder, out IntVec3 idleFocus, out float idleRadius);
+                bool changed = false;
                 // The drone operator's post is the drone brain's to give and take back.
                 foreach (RaidMember m in members)
                 {
                     if (m.funnelHold || RaidDrones.IsOperatorPost(m)) continue;
-                    if (mission) RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
-                    else if (m.order != RaidOrder.None) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    if (mission) changed |= RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
+                    else if (m.order != RaidOrder.None) changed |= RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                 }
+                if (changed) unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
             }
-            else if (terrain != null && !RaidPlaybooks.HoldsGround(unit.force))
+            else
             {
-                Maneuver(unit, members, map, terrain, tick);
+                if (terrain != null && !RaidPlaybooks.HoldsGround(unit.force)) Maneuver(unit, members, map, terrain, tick);
+                RecoverStaleMoves(unit, members, map, tick);
             }
 
             MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
@@ -303,8 +314,80 @@ namespace Helodrace.RaidAI
             // funnel (the funnel is painted high, so a detour is taken when one exists).
             RaidMember held = outside.FirstOrDefault(m => m.funnelHold && m.funnelGoal.IsValid);
             if (held != null && PathAvoids(held.pawn, held.funnelGoal, cells))
+            {
                 foreach (RaidMember m in outside)
                     if (m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                unit.RecordDecision("FunnelRelease: detour found", tick);
+            }
+        }
+
+        private static string NoContactTag(RaidMissionKind mission)
+        {
+            switch (mission)
+            {
+                case RaidMissionKind.Patrol: return "NoContact: patrol";
+                case RaidMissionKind.Outpost: return "NoContact: outpost";
+                case RaidMissionKind.Sabotage: return "NoContact: sabotage";
+                case RaidMissionKind.Ambush: return "NoContact: ambush";
+                default: return "NoContact: mission";
+            }
+        }
+
+        // Within this much of its order radius a member has reached a Move or Advance focus.
+        public const float ArrivalSlack = 2f;
+        public const int StaleMoveTicks = 240;
+
+        /// <summary>Notes on each review when a member on Move or Advance first stands at its focus.</summary>
+        private static void TrackArrivals(List<RaidMember> members, int tick)
+        {
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (m.order != RaidOrder.Move && m.order != RaidOrder.Advance || m.funnelHold || !m.orderFocus.IsValid) { m.arrivedTick = -1; continue; }
+                if (!m.pawn.Position.InHorDistOf(m.orderFocus, m.orderRadius + ArrivalSlack)) m.arrivedTick = -1;
+                else if (m.arrivedTick < 0) m.arrivedTick = tick;
+            }
+        }
+
+        /// <summary>
+        /// In contact, a member that has stood at the focus of a finished Move order for
+        /// <see cref="StaleMoveTicks"/> without a new order (a blocked flank, a stale focus) assaults
+        /// the current threat; holds where it stands when that enemy is behind a fatal funnel; and,
+        /// with no threat at all, goes back to the Lord's duty.
+        /// </summary>
+        private static void RecoverStaleMoves(RaidUnit unit, List<RaidMember> members, Map map, int tick)
+        {
+            IntVec3 threat = IntVec3.Invalid;
+            bool searched = false, behindFunnel = false;
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (m.order != RaidOrder.Move || m.funnelHold || m.arrivedTick < 0 || tick - m.arrivedTick < StaleMoveTicks) continue;
+                if (RaidDrones.IsOperatorPost(m)) continue;
+                if (!searched)
+                {
+                    searched = true;
+                    threat = ThreatOf(unit, tick);
+                    behindFunnel = threat.IsValid && BehindFunnel(MapComponent_RaidDanger.For(map), unit.force.faction, threat);
+                }
+                // An enemy behind a fatal funnel is not assaulted, and the Lord's duty would walk into
+                // the funnel: the member holds where it stands instead.
+                if (behindFunnel)
+                {
+                    RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, HoldRadius, tick);
+                    unit.RecordDecision("StaleMove: hold", tick);
+                }
+                else if (threat.IsValid)
+                {
+                    RaidDuties.Order(m, RaidOrder.Advance, threat, AssaultRadius, tick);
+                    unit.RecordDecision("StaleMove: advance", tick);
+                }
+                else
+                {
+                    RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    unit.RecordDecision("StaleMove: release", tick);
+                }
+            }
         }
 
         /// <summary>
@@ -325,6 +408,7 @@ namespace Helodrace.RaidAI
                 IntVec3 goal = objective.IsValid ? objective.Cell : pather.Destination.Cell;
                 RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, FunnelHoldRadius, tick, funnelHold: true);
                 m.funnelGoal = goal;
+                SquadOf(m).RecordDecision("HoldCrossers: funnel hold", tick);
             }
         }
 
@@ -506,7 +590,11 @@ namespace Helodrace.RaidAI
             // Fire control first (N8): the assault signal and the restrictive fire line.
             RaidFireControl.Review(unit, map, threat, tick);
             // An enemy inside a building: entry and room clearing (N11) take the place of the open-ground maneuver.
-            if (EnterRoom(unit, members, map, danger, threat, tick)) return;
+            if (EnterRoom(unit, members, map, danger, threat, tick))
+            {
+                unit.RecordDecision("EnterRoom: clear", tick);
+                return;
+            }
             if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders) Maneuver1945(unit, members, terrain, danger, threat, tick);
             else ManeuverModern(unit, terrain, danger, threat, tick);
         }
@@ -514,6 +602,7 @@ namespace Helodrace.RaidAI
         private static void Maneuver1945(RaidUnit squad, List<RaidMember> members, MapComponent_RaidTerrain terrain, MapComponent_RaidDanger danger,
             IntVec3 threat, int tick)
         {
+            FlankArrivals1945(squad, members, danger, threat, tick);
             // Only a leader gives orders, only after his contact decision, and not while that halt is settling.
             if (!Leads(squad) || !Decided(squad) || tick - squad.lastDecisionTick < ReviewIntervalTicks) return;
             if (AverageSuppression(members) >= ManeuverSuppressionLimit) return;
@@ -557,6 +646,33 @@ namespace Helodrace.RaidAI
                 else if (!supports && ManeuverRole(m) && flank.IsValid) { order = RaidOrder.Move; focus = flank; radius = MoveRadius; }
                 else continue;
                 if (RaidDuties.Order(m, order, focus, radius, tick)) issued++;
+            }
+            if (issued > 0) squad.RecordDecision("Maneuver1945: support+flank", tick);
+        }
+
+        /// <summary>
+        /// 1945 riflemen who reached their flank (<see cref="FlankArrivalRadius"/>) assault the threat:
+        /// at once when the squad leader's voice reaches them, otherwise on their own after a review
+        /// at the flank, so nobody stands there until the contact fades. Pinned members and an enemy
+        /// behind a fatal funnel keep them where they are.
+        /// </summary>
+        private static void FlankArrivals1945(RaidUnit squad, List<RaidMember> members, MapComponent_RaidDanger danger, IntVec3 threat, int tick)
+        {
+            bool checkedFunnel = false, leads = Leads(squad);
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (m.order != RaidOrder.Move || m.funnelHold || !m.orderFocus.IsValid) continue;
+                if (!m.pawn.Position.InHorDistOf(m.orderFocus, FlankArrivalRadius) || Pinned(m)) continue;
+                bool heard = leads && InVoiceRange(squad, m, inCombat: true);
+                if (!heard && (m.arrivedTick < 0 || tick - m.arrivedTick < ReviewIntervalTicks)) continue;
+                if (!checkedFunnel)
+                {
+                    checkedFunnel = true;
+                    if (BehindFunnel(danger, squad.force.faction, threat)) return;
+                }
+                RaidDuties.Order(m, RaidOrder.Advance, threat, AssaultRadius, tick);
+                squad.RecordDecision("Maneuver1945: flank->advance", tick);
             }
         }
 
@@ -604,6 +720,7 @@ namespace Helodrace.RaidAI
                 {
                     for (int i = 0; i < present.Count; i++)
                         if (present[i].order == RaidOrder.Move) RaidDuties.Order(present[i], RaidOrder.Advance, threat, AssaultRadius, tick);
+                    squad.RecordDecision("ManeuverModern: flank->advance", tick);
                     continue;
                 }
                 bool canBound = free && suppression < BoundSuppressionLimit
@@ -623,6 +740,7 @@ namespace Helodrace.RaidAI
             IntVec3 bound = terrain.FindBoundPosition(rearmost.leader.Position, threat, threat, faction);
             if (!bound.IsValid) return;
             for (int i = 0; i < rearMembers.Count; i++) RaidDuties.Order(rearMembers[i], RaidOrder.Move, bound, MoveRadius, tick);
+            squad.RecordDecision("ManeuverModern: bound", tick);
         }
 
         // ---- N11: building entry and room clearing (design 7) ----

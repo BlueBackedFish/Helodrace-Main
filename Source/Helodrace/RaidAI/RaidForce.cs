@@ -51,6 +51,8 @@ namespace Helodrace.RaidAI
         [Unsaved] public OrdnanceKind pendingOrdnance;
         [Unsaved] public IntVec3 pendingOrdnanceTarget = IntVec3.Invalid;
         [Unsaved] public int pendingOrdnanceExpireTick = -1;
+        // First squad review that found the member at its Move/Advance focus; -1 until then and after each new order.
+        [Unsaved] public int arrivedTick = -1;
 
         public RaidBillet Billet => unit.def.billets[billetIndex];
         public RaidRoleDef Role => Billet.role;
@@ -102,6 +104,15 @@ namespace Helodrace.RaidAI
         // Drone operations of a Marine squad (N9); null until its operator first acts.
         public SquadDroneState drones;
         public SquadDroneState Drones => drones ??= new SquadDroneState();
+        // The leader's latest decision as a short tag for the debug overlay and order log; not saved.
+        [Unsaved] public string lastDecision = "";
+        [Unsaved] public int lastDecisionReasonTick = -1;
+
+        public void RecordDecision(string reason, int tick)
+        {
+            lastDecision = reason;
+            lastDecisionReasonTick = tick;
+        }
 
         public RaidUnit parent;
         public RaidForce force;
@@ -229,6 +240,15 @@ namespace Helodrace.RaidAI
         public int lastSupportTick = -99999;
         // A support fire request on its way; lost on load like messages in flight.
         [Unsaved] public PendingSupportFire pendingSupport;
+        // The platoon's latest decision as a short tag for the debug overlay and order log; not saved.
+        [Unsaved] public string lastPlatoonDecision = "";
+        [Unsaved] public int lastPlatoonDecisionTick = -1;
+
+        public void RecordDecision(string reason, int tick)
+        {
+            lastPlatoonDecision = reason;
+            lastPlatoonDecisionTick = tick;
+        }
 
         public IEnumerable<RaidUnit> AllUnits => roots.SelectMany(r => r.SelfAndDescendants);
         // The same units as a list, built when the tree is linked; ticked without allocation.

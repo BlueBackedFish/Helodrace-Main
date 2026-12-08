@@ -7,11 +7,12 @@ using Vector3 = System.Numerics.Vector3;
 namespace Helodrace.RaidAI
 {
     /// <summary>
-    /// Developer view of the doctrine raid AI, under the shared View toggle "Raid tactical plan
-    /// nodes": each force's control measures (objective red, support-by-fire yellow, assault
-    /// position cyan, rally point green, the lifted fire line magenta), observed contacts (red
-    /// crosses), every member's order line coloured by order, the recon radius of a flying
-    /// squad drone and the fatal funnels. Nothing runs while the toggle is off.
+    /// Debug view of the doctrine raid AI, under the mod setting or the shared developer View
+    /// toggle "Raid tactical plan nodes": each force's control measures (objective red,
+    /// support-by-fire yellow, assault position cyan, rally point green, the lifted fire line
+    /// magenta), observed contacts (red crosses), every member's order line coloured by order,
+    /// the recon radius of a flying squad drone, the fatal funnels, and decision labels over
+    /// squads and members. Nothing runs while both are off.
     /// </summary>
     [DoctrineRaidAI]
     public sealed class MapComponent_RaidDebugOverlay : MapComponent
@@ -27,14 +28,98 @@ namespace Helodrace.RaidAI
         // Contacts several units share are drawn once per frame. Main thread only.
         private readonly HashSet<IntVec3> drawnContacts = new HashSet<IntVec3>();
 
+        private static readonly Color BannerColor = new Color(1f, 1f, 1f, 1f);
+        private static readonly Color WithdrawBannerColor = new Color(1f, 0.45f, 0.9f, 1f);
+        private static readonly Color PawnLabelColor = new Color(0.85f, 0.95f, 1f, 1f);
+        public const float SuppressionLabelLevel = 0.3f;
+        private const float LabelRowHeight = 14f, PawnLabelWorldOffset = 0.75f;
+
         public MapComponent_RaidDebugOverlay(Map map) : base(map) { }
 
-        public static bool Enabled => Prefs.DevMode && TacticalPlanOverlaySettings.drawTacticalPlanNodes;
+        /// <summary>The mod setting, or developer mode with the shared View toggle "Raid tactical plan nodes".</summary>
+        public static bool Enabled => RaidSettings.RaidDebugOverlay || Prefs.DevMode && TacticalPlanOverlaySettings.drawTacticalPlanNodes;
 
         public override void MapComponentUpdate()
         {
             if (!Enabled || Find.CurrentMap != map) return;
             Draw();
+        }
+
+        // The GUI event and label calls are the game's MapComponentOnGUI/GenMapUI contract; positions are native.
+        public override void MapComponentOnGUI()
+        {
+            if (!Enabled || Find.CurrentMap != map || UnityEngine.Event.current.type != UnityEngine.EventType.Repaint) return;
+            DrawLabels();
+        }
+
+        /// <summary>
+        /// One label pass: a two-line banner over every squad (force, mission, course of action,
+        /// contacts, pressure and will; the unit's state and latest decision) and, zoomed in, a
+        /// compact order/job/suppression line over each member. Developer text, not translated.
+        /// Returns the number of labels drawn.
+        /// </summary>
+        public int DrawLabels()
+        {
+            GameComponent_RaidForces registry = GameComponent_RaidForces.Instance;
+            if (registry == null) return 0;
+            int drawn = 0;
+            bool pawnLabels = Find.CameraDriver.CurrentZoom <= CameraZoomRange.Middle;
+            IReadOnlyList<RaidForce> forces = registry.Forces;
+            for (int f = 0; f < forces.Count; f++)
+            {
+                RaidForce force = forces[f];
+                List<RaidUnit> units = force.Units;
+                for (int u = 0; u < units.Count; u++)
+                {
+                    RaidUnit unit = units[u];
+                    if ((unit.def.echelon != Echelon.Team || unit.parent == null) && DrawBanner(force, unit)) drawn++;
+                    if (!pawnLabels) continue;
+                    List<RaidMember> members = unit.members;
+                    for (int m = 0; m < members.Count; m++)
+                        if (OnMap(members[m])) { DrawPawnLabel(members[m]); drawn++; }
+                }
+            }
+            return drawn;
+        }
+
+        private bool OnMap(RaidMember m) => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && m.pawn.Map == map;
+
+        private bool DrawBanner(RaidForce force, RaidUnit unit)
+        {
+            long sx = 0, sz = 0;
+            int n = 0, contacts = unit.Situation.contacts.Count;
+            foreach (RaidMember m in unit.AllMembers)
+            {
+                if (!OnMap(m)) continue;
+                sx += m.pawn.Position.x; sz += m.pawn.Position.z; n++;
+            }
+            if (n == 0) return false;
+            for (int c = 0; c < unit.children.Count; c++) contacts += unit.children[c].Situation.contacts.Count;
+            OperationPlan plan = force.Plan;
+            string doctrine = RaidPlatoonBrain.IsMarine(force) ? "Marine" : "1945";
+            string line1 = plan.withdrawing
+                ? $"#{force.id} {doctrine} WITHDRAW C:{contacts} P:{plan.lastPressure:0.00}/W:{plan.lastWill:0.00}"
+                : $"#{force.id} {doctrine} {plan.mission} [{plan.currentCoa}] C:{contacts} P:{plan.lastPressure:0.00}/W:{plan.lastWill:0.00}";
+            if (!force.lastPlatoonDecision.NullOrEmpty()) line1 += " | " + force.lastPlatoonDecision;
+            string line2 = $"Unit:{unit.def.label} {unit.number} ({unit.state}) | {(unit.lastDecision.NullOrEmpty() ? "-" : unit.lastDecision)}";
+            var centroid = new IntVec3((int)(sx / n), 0, (int)(sz / n));
+            System.Numerics.Vector2 position = GenMapUI.LabelDrawPosFor(centroid).ToNative();
+            position.Y -= LabelRowHeight * 3f;
+            Color color = plan.withdrawing ? WithdrawBannerColor : BannerColor;
+            GenMapUI.DrawThingLabel(position.ToGame(), line1, color.ToGame());
+            position.Y += LabelRowHeight;
+            GenMapUI.DrawThingLabel(position.ToGame(), line2, color.ToGame());
+            return true;
+        }
+
+        private static void DrawPawnLabel(RaidMember member)
+        {
+            Pawn pawn = member.pawn;
+            float suppression = SuppressionService.Level(pawn);
+            string label = $"{member.order}{(member.funnelHold ? "F" : "")} | {pawn.CurJobDef?.defName ?? "-"}"
+                + (suppression >= SuppressionLabelLevel ? $" S:{(int)(suppression * 100f)}%" : "");
+            System.Numerics.Vector2 position = GenMapUI.LabelDrawPosFor(pawn, PawnLabelWorldOffset).ToNative();
+            GenMapUI.DrawThingLabel(position.ToGame(), label, PawnLabelColor.ToGame());
         }
 
         /// <summary>One draw pass over every live force on this map.</summary>

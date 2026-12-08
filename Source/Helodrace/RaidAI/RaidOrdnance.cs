@@ -127,8 +127,8 @@ namespace Helodrace.RaidAI
         public static void Review(RaidUnit unit, List<RaidMember> members, Map map, int tick)
         {
             if (unit.def.echelon == Echelon.Platoon || members.Count == 0) return;
-            TryAssignSmoke(unit, members, map, tick);
-            if (!unit.force.Plan.withdrawing) TryAssignFrag(unit, members, map, tick);
+            if (TryAssignSmoke(unit, members, map, tick) != null) unit.RecordDecision("Ordnance: smoke", tick);
+            if (!unit.force.Plan.withdrawing && TryAssignFrag(unit, members, map, tick) != null) unit.RecordDecision("Ordnance: frag", tick);
         }
 
         /// <summary>The withdrawal began: every squad screens its break from contact.</summary>

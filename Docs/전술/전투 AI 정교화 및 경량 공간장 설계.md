@@ -485,3 +485,33 @@
   교리 평균 **2.784** / 틱 중앙값 **1.970**, 바닐라 평균 **2.705** / 틱 중앙값 **1.988** → 교리 **+2.9%**(평균), **−1.0%**(중앙값). 측정 끝 서 있는 습격자는 교리 39명, 바닐라 36명(두 실행 모두). `van1` 설정 기록의 "raiders 42"는 플레이어 외 세력 수로 세어 야생 동물 하나가 들어간 값이고, 습격자 폰은 41명이다.
 - **판정**: 41명 1945 소대 규모에서 바닐라 대비 평균·중앙값 모두 `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.066~0.080 ms/틱으로 40명 해병대 소대(Step 8 0.056~0.087)와 같은 범위다. 공간장·제압·지형·위험 기억은 합쳐 0.012 ms/틱 남짓이다. 재밍 판정은 등록 부대 수만큼의 루프라 따로 잡히지 않는다. `RaidForces` 단발 max(16.5~24.6ms)와 교리 쪽 p95·p99 상단은 앞 단계와 같은 스파이크 과제로 남는다.
 - **남은 일**: 소대 검토의 자동 재밍 요청(해병대가 적 무전 부대를 만났을 때), 재밍의 맵 범위, 임무 선택에 포인트·습격 전략 반영과 개발자 메뉴, 플레이어 무전·드론 재밍(플레이어 쪽 통신 모델 없음), 자동 선택 임무로 실제 게임 습격 장면 검증.
+
+### Step 13: 분대 판단 표시(디버그 이름표) + 교전·접근 중 정지 원인 5가지 수정
+
+#### Step 13 결과 (2026-12-09)
+
+- **표시**:
+  - 모드 설정 `raidDebugOverlay`(기본 꺼짐, `HD_Settings_RaidDebugOverlay`·`_Desc` 영어 Keyed와 한국어 번역 함께 추가). `MapComponent_RaidDebugOverlay.Enabled`는 이 설정 **또는** 개발자 모드 + View 토글("Raid tactical plan nodes")이다. 둘 다 꺼져 있으면 Update·OnGUI 모두 첫 줄에서 돌아간다.
+  - 판단 태그(`[Unsaved]`): `RaidUnit.lastDecision`·`lastDecisionReasonTick`, `RaidForce.lastPlatoonDecision`·`lastPlatoonDecisionTick`, 각각 `RecordDecision(reason, tick)`. 상수 문자열만 넣는다(할당 없음). 기록 지점: `Decide`(halt / support / support+flank), `Maneuver1945`(support+flank / flank->advance), `ManeuverModern`(flank->advance / bound), `EnterRoom: clear`, `HoldCrossers: funnel hold`, `FunnelRelease: detour found`, `NoContact`(return to Lord / patrol / outpost / sabotage / ambush, 명령이 실제로 바뀐 검토에서만), `StaleMove`(advance / hold / release), `PlatoonBrain`(COA / AltCOA / Withdraw), `Ordnance`(smoke / frag). `RaidForceDebug.DescribeOrders`에 `platoonDecision=`과 부대별 `lastDecision=`을 더했다.
+  - `MapComponentOnGUI`: Repaint 이벤트에서만 그린다. 분대급 부대(분대·소대 본부)의 중심 위에 두 줄 배너(`#id 1945|Marine 임무 [방책] C:접촉 P:압박/W:의지 | 소대 판단`, 철수 중이면 `WITHDRAW`와 다른 색 / `Unit:부대 번호 (지휘 상태) | 최근 판단`). 카메라가 `CameraZoomRange.Middle` 이하로 가까우면 구성원마다 `명령[F] | JobDef [S:제압%]`(제압 0.3 이상만). 이름표는 개발용 내부 이름이라 번역하지 않는다(설정 설명에 명시). GUI 이벤트·`GenMapUI` 경계는 `1.7 native 경계 목록.md`에 기록했다.
+- **정지 원인 수정**:
+  1. 1945 측면 도착: `FlankArrivals1945`가 `Maneuver1945` 맨 앞(지휘·결심 관문 전)에서 `Move` 소총수가 초점 5칸(`FlankArrivalRadius`) 안이고 제압(Pinned)이 아니며 적이 깔때기 뒤가 아니면 위협에 `HD_RaidAdvance`(반경 6)를 준다. 분대장 목소리가 닿으면 바로, 닿지 않으면 도착 기록 뒤 180틱(검토 1회)이 지나서 스스로 돌격한다.
+  2. 배회 지점: `RaidPlaybooks.CheckPatrolArrival`을 접촉 없는 180틱 분대 검토에서 부른다(평균 거리 8칸 → 다음 지점 + 접촉 없는 분대에 명령). 제한 시간·지점 생성은 600틱 소대 판단에 그대로 둔다.
+  3. 도착한 `Move`의 묵은 초점: `RaidMember.arrivedTick`(`[Unsaved]`, 새 명령마다 −1)을 검토마다 갱신(초점에서 `orderRadius + 2` 안). 접촉 중 `Move`로 240틱 이상 서 있으면 위협으로 돌격, 위협이 깔때기 뒤면 그 자리 `Hold`(반경 6), 위협이 없으면 Lord 임무로 해제. 처음에는 깔때기 뒤도 해제로 두었다가 `chk`에서 N2R 복도 검사(깔때기 밖 3명이 맨 Lord 임무로 돌아감)가 실패해 `Hold`로 바꿨다.
+  4. `JobGiver_RaidHoldPosition`의 `Wait_Combat` 45~75틱(기존 90~150).
+  5. `RaidDuties.PinnedInPlace`는 제압이면서 주변 엄폐 점수가 `PinnedCoverScore`(0.2) 이상일 때만 참이다. 개활지에서 제압된 폰은 `GotoFocus`·`HoldPosition` 모두 계속 이동한다. Step 3 검사는 제압이 쌓인 뒤 모래주머니 3개를 놓고(엄폐 안 정지·철수는 이동) 치운 뒤 개활지 이동을 새로 확인한다.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step13-chk2`) **PASS 290개**(Step 13 15개 추가), 실패 0, job loop 오류 0, 빌드 경고 0.
+  - 설정·개발자 토글 조합별 `Enabled`, 1945 정지 판단 태그와 주문 기록, 목소리 범위 안 소총수 즉시 돌격·범위 밖 소총수 다음 검토에 돌격, 배회 지점 도착 시 같은 분대 검토에서 다음 지점 `HD_RaidAdvance`(`NoContact: patrol`), 해병 화력조 묵은 `Move` 240틱 뒤 돌격·위협 없으면 해제, 엄폐 안 제압 정지·개활지 제압 이동.
+  - 실제 GUI: 검사 끝(24단계)에서 개발자 모드와 View 토글을 끄고 모드 설정만 켠 채 실제 Repaint 3회에서 `MapComponentOnGUI`와 이름표 패스를 예외 없이 실행했다.
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 2쌍 교대, 오버레이 꺼짐, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | p50 | max | p95 | p99 | `RaidForces` 평균/틱 / max | `RaidSpatialField` | `RaidSuppression` | `RaidTerrain` | `RaidDanger` |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | step13-doc1 | 교리 | 2.038 | 1.494 | 67.75 | 4.12 | 11.47 | 0.0195 / 7.04 | 0.0009 | 0.0016 | 0.0003 | 0.0009 |
+  | step13-van1 | 바닐라 | 2.197 | 1.600 | 57.38 | 3.93 | 19.93 | — | — | — | — | — |
+  | step13-doc2 | 교리 | 2.084 | 1.396 | 54.18 | 4.10 | 20.57 | 0.0265 / 12.11 | 0.0020 | 0.0027 | 0.0002 | 0.0027 |
+  | step13-van2 | 바닐라 | 2.258 | 1.574 | 79.89 | 4.57 | 19.35 | — | — | — | — | — |
+
+  교리 평균 **2.061** / 틱 중앙값 **1.445**, 바닐라 평균 **2.227** / 틱 중앙값 **1.587** → 교리 **−7.5%**(평균), **−9.0%**(중앙값).
+- **판정**: `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.020~0.027 ms/틱으로 Step 10(0.027~0.042)과 같은 범위이고, 도착 추적·묵은 명령 확인은 검토(180틱)마다 구성원 루프 한 번이라 따로 잡히지 않는다. 교리가 바닐라보다 빠르게 나온 것은 전투 경과 차이와 측정 잡음이 크다. 2쌍으로는 ±5% 안의 차이를 구별하지 못한다. 오버레이를 켠 상태의 비용은 측정하지 않았다(개발용).
+- **남은 일**: 오버레이를 켠 실제 플레이 장면에서 이름표 겹침·가독성 확인, 판단 기록 이력(최근 몇 개), 묵은 `Hold`·`Support` 초점의 같은 종류 정지 확인, 실시간 교전에서 측면 도착 돌격 빈도 관찰.

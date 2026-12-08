@@ -257,11 +257,34 @@ namespace Helodrace.RaidAI
             }
             if (plan.patrolWaypoints.Count == 0) BuildPatrolWaypoints(force, map);
             if (plan.patrolWaypoints.Count == 0) return;
-            plan.patrolIndex %= plan.patrolWaypoints.Count;
-            // Arrived: on to the next point of the round.
-            float distance = RaidPlatoonBrain.MeanDistance(force, plan.patrolWaypoints[plan.patrolIndex]);
-            if (distance >= 0f && distance <= WaypointArrivalRadius) plan.patrolIndex = (plan.patrolIndex + 1) % plan.patrolWaypoints.Count;
+            AdvanceWaypointIfArrived(force);
             if (TryIdleOrder(force, out RaidOrder order, out IntVec3 focus, out float radius)) OrderIdleSquads(force, order, focus, radius, tick);
+        }
+
+        // Arrived: on to the next point of the round. Returns whether the index moved.
+        private static bool AdvanceWaypointIfArrived(RaidForce force)
+        {
+            OperationPlan plan = force.Plan;
+            plan.patrolIndex %= plan.patrolWaypoints.Count;
+            float distance = RaidPlatoonBrain.MeanDistance(force, plan.patrolWaypoints[plan.patrolIndex]);
+            if (distance < 0f || distance > WaypointArrivalRadius) return false;
+            plan.patrolIndex = (plan.patrolIndex + 1) % plan.patrolWaypoints.Count;
+            return true;
+        }
+
+        /// <summary>
+        /// The squads' 180-tick review between platoon cycles: a patrol that reached its waypoint
+        /// is sent on to the next one at once instead of waiting up to 600 ticks there. Only the
+        /// waypoint check runs here; time limit and waypoint building stay in the platoon cycle.
+        /// Returns whether the patrol moved on.
+        /// </summary>
+        public static bool CheckPatrolArrival(RaidForce force, int tick)
+        {
+            OperationPlan plan = force.Plan;
+            if (plan.mission != RaidMissionKind.Patrol || plan.withdrawing || plan.missionComplete || plan.patrolWaypoints.Count == 0) return false;
+            if (!AdvanceWaypointIfArrived(force)) return false;
+            if (TryIdleOrder(force, out RaidOrder order, out IntVec3 focus, out float radius)) OrderIdleSquads(force, order, focus, radius, tick);
+            return true;
         }
 
         /// <summary>

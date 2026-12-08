@@ -44,8 +44,8 @@ namespace Helodrace.RaidAI
             // A withdrawal to a rally point on the map edge leaves the map there (design 9).
             bool exit = duty.def == RaidDutyDefOf.HD_RaidWithdraw && duty.focus.Cell.OnEdge(pawn.Map);
             if (!exit && pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius))) return null;
-            // An external suppression reaction (CE) goes first; a pinned pawn does not leave
-            // its spot except to withdraw (design 10.3, 10.4).
+            // An external suppression reaction (CE) goes first; a pinned pawn in cover does not
+            // leave its spot except to withdraw (design 10.3, 10.4). Pinned in the open, it keeps going.
             if (SuppressionService.IsReacting(pawn) || RaidDuties.PinnedInPlace(pawn, duty)) return null;
             if (!exit) return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion);
             // Already on the edge: any step starts the Goto, whose first tick on an exit cell leaves the map.
@@ -64,10 +64,11 @@ namespace Helodrace.RaidAI
         {
             PawnDuty duty = pawn.mindState.duty;
             if (duty == null || !duty.focus.IsValid || SuppressionService.IsReacting(pawn)) return null;
-            // A pinned pawn outside the radius waits where it is instead of walking in.
+            // A pinned pawn in cover outside the radius waits where it is instead of walking in.
             if (!pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius)) && !RaidDuties.PinnedInPlace(pawn, duty))
                 return RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog);
-            return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(90, 150), true);
+            // Short waits: targets and Duty changes are picked up again within about a second.
+            return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(45, 75), true);
         }
     }
 
@@ -91,9 +92,16 @@ namespace Helodrace.RaidAI
             && (def == RaidDutyDefOf.HD_RaidAdvance || def == RaidDutyDefOf.HD_RaidHold || def == RaidDutyDefOf.HD_RaidSupport
                 || def == RaidDutyDefOf.HD_RaidMove || def == RaidDutyDefOf.HD_RaidWithdraw);
 
-        /// <summary>Pinned by suppression under any Duty but withdrawal: the move nodes give no Job.</summary>
+        // Below this surrounding cover a pinned pawn is in the open and keeps moving rather than freeze there.
+        public const float PinnedCoverScore = 0.2f;
+
+        /// <summary>
+        /// Pinned by suppression in some cover, under any Duty but withdrawal: the move nodes give
+        /// no Job. A pawn pinned in the open is not held; standing there would only expose it longer.
+        /// </summary>
         public static bool PinnedInPlace(Pawn pawn, PawnDuty duty) =>
-            duty.def != RaidDutyDefOf.HD_RaidWithdraw && SuppressionService.State(pawn) == SuppressionState.Pinned;
+            duty.def != RaidDutyDefOf.HD_RaidWithdraw && SuppressionService.State(pawn) == SuppressionState.Pinned
+            && CoverUtility.TotalSurroundingCoverScore(pawn.Position, pawn.Map) >= PinnedCoverScore;
 
         public static Job Goto(Pawn pawn, IntVec3 cell, LocomotionUrgency urgency)
         {
@@ -128,6 +136,7 @@ namespace Helodrace.RaidAI
             if (member.order == order && member.orderFocus == focus && member.orderRadius == radius && member.funnelHold == funnelHold) return false;
             member.order = order; member.orderFocus = focus; member.orderRadius = radius; member.orderTick = tick;
             member.funnelHold = funnelHold;
+            member.arrivedTick = -1;
             Apply(member, changed: true);
             return true;
         }

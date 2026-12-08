@@ -11,6 +11,8 @@ namespace Helodrace
         public bool doctrineRaidAI;
         // Lets doctrine raids spend support points on high-explosive fire (design 11: off by default).
         public bool raidSupportHeEnabled;
+        // Draws the doctrine raid AI's plans, orders and decisions on the map without developer mode.
+        public bool raidDebugOverlay;
         public bool bodyVariants;
         public bool personalReload;
         public bool unifiedBallistics = true;
@@ -29,6 +31,7 @@ namespace Helodrace
             || (HelodraceBase.Instance?.RaidOptions?.unifiedBallistics ?? true);
         public static bool DoctrineRaidAI => HelodraceBase.Instance?.RaidOptions?.doctrineRaidAI ?? false;
         public static bool RaidSupportHeEnabled => HelodraceBase.Instance?.RaidOptions?.raidSupportHeEnabled ?? false;
+        public static bool RaidDebugOverlay => HelodraceBase.Instance?.RaidOptions?.raidDebugOverlay ?? false;
         public static bool TacticalAI => HelodraceBase.Instance?.RaidOptions?.tacticalAI ?? false;
         public override void ExposeData()
         {
@@ -36,6 +39,7 @@ namespace Helodrace
             Scribe_Values.Look(ref tacticalAI, "tacticalAI", false);
             Scribe_Values.Look(ref doctrineRaidAI, "doctrineRaidAI", false);
             Scribe_Values.Look(ref raidSupportHeEnabled, "raidSupportHeEnabled", false);
+            Scribe_Values.Look(ref raidDebugOverlay, "raidDebugOverlay", false);
             Scribe_Values.Look(ref bodyVariants, "bodyVariants", false);
             Scribe_Values.Look(ref personalReload, "personalReload", false);
             Scribe_Values.Look(ref unifiedBallistics, "unifiedBallistics", true);

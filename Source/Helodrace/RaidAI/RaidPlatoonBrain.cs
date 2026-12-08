@@ -346,6 +346,7 @@ namespace Helodrace.RaidAI
             plan.currentCoa = plan.flankSide > 0 ? CoaKind.SingleEnvelopmentRight : CoaKind.SingleEnvelopmentLeft;
             plan.coaChangedTick = tick;
             plan.lastProgressTick = tick;
+            force.RecordDecision("PlatoonBrain: AltCOA", tick);
             plan.closestApproach = -1f;
             // A new axis: the assault waits for a new signal.
             plan.assaultSignaled = false;
@@ -396,6 +397,7 @@ namespace Helodrace.RaidAI
             OperationPlan plan = force.Plan;
             plan.withdrawing = true;
             plan.lastDecisionTick = tick;
+            force.RecordDecision("PlatoonBrain: Withdraw", tick);
             if (!plan.rallyPoint.IsValid) InitRallyPoint(force, map);
             AssignTasks(force);
             IssueWithdraw(force, tick);
@@ -641,6 +643,7 @@ namespace Helodrace.RaidAI
                     plan.currentCoa = ratio >= DirectAttackRatio ? CoaKind.DirectAttack
                         : IsMarine(force) && Squads(force).Count >= 3 ? CoaKind.DualPressure
                         : plan.flankSide > 0 ? CoaKind.SingleEnvelopmentRight : CoaKind.SingleEnvelopmentLeft;
+                    force.RecordDecision("PlatoonBrain: COA", tick);
                 }
                 MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
                 IntVec3 from = Anchor(force);
