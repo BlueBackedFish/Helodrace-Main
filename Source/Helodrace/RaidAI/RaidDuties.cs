@@ -83,6 +83,9 @@ namespace Helodrace.RaidAI
             if (!cell.InBounds(pawn.Map)) return null;
             if (!cell.Standable(pawn.Map)) cell = CellFinder.StandableCellNear(cell, pawn.Map, 3);
             if (!cell.IsValid || cell == pawn.Position || !pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) return null;
+            // The destination is claimed so friendly shooting-position searches spread around it.
+            if (GameComponent_RaidForces.Instance?.MemberOf(pawn) != null)
+                MapComponent_RaidSpatialField.For(pawn.Map)?.RecordPosition(pawn.Faction, pawn.thingIDNumber, cell, IntVec3.Invalid, GenTicks.TicksGame);
             Job job = JobMaker.MakeJob(JobDefOf.Goto, cell);
             job.locomotionUrgency = urgency;
             // Re-checked like vanilla fight jobs, so an enemy seen on the way is handled by the nodes above.

@@ -526,6 +526,7 @@ public sealed class Checks : GameComponent
                 Check(holds > 0 && outside.All(m => m.order == RaidOrder.None || m.funnelHold),
                     $"Members whose path runs through the funnel are held outside it with no detour ({holds} funnel holds)");
                 Check(holdsReplaced > 0 && holdsStale == 0, $"Funnel holds replace walking Jobs on the tick they are given ({holdsReplaced} replaced, {holdsStale} stale)");
+                CheckSpatialField(tick);
                 Finish();
                 return;
             }
@@ -554,6 +555,79 @@ public sealed class Checks : GameComponent
         corridorId = corridor.id;
         Write($"N2R corridor squad: modern force #{corridorId}");
         step = 15; deadline = GenTicks.TicksGame + 3000;
+    }
+
+    // ---- Step 1: AntiClumpGrid and the cast-position score ----
+
+    private const int FieldX = 95, FieldZ = 130, FieldTargetX = 115;
+
+    private static bool Rifle(Pawn p) => p.equipment?.PrimaryEq?.PrimaryVerb?.verbProps is VerbProperties v && !v.IsMeleeAttack && v.range >= 25f;
+
+    private IntVec3 CastPosition(Pawn caster, Pawn target)
+    {
+        Verb verb = caster.equipment.PrimaryEq.PrimaryVerb;
+        var req = new CastPositionRequest { caster = caster, target = target, verb = verb, maxRangeFromTarget = verb.verbProps.range };
+        Check(CastPositionFinder.TryFindCastPosition(req, out IntVec3 dest) && dest.IsValid,
+            $"CastPositionFinder finds a shooting position for {caster.LabelShort} ({dest})");
+        return dest;
+    }
+
+    // Synchronous: the pawns are placed, searched for and removed within one tick.
+    private void CheckSpatialField(int tick)
+    {
+        var field = MapComponent_RaidSpatialField.For(map);
+        Check(field != null, "The spatial field map component is installed with the doctrine engine");
+        Clear(CellRect.FromLimits(FieldX - 15, FieldZ - 15, FieldTargetX + 5, FieldZ + 15));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> squad = Generate(high, 2000, out RaidForce _);
+        List<Pawn> riflemen = squad.Where(Rifle).Take(2).ToList();
+        Check(riflemen.Count == 2, "Two doctrine raiders with rifles for the spread check");
+        Pawn a = riflemen[0], b = riflemen[1];
+        // Same faction, not generated as a doctrine force: vanilla scoring only.
+        Pawn c = PawnGenerator.GeneratePawn(new PawnGenerationRequest(squad[0].kindDef, high, mustBeCapableOfViolence: true));
+        c.equipment.DestroyAllEquipment();
+        c.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Gun_AssaultRifle")));
+        Check(Registry.MemberOf(c) == null && Registry.MemberOf(a) != null && Registry.MemberOf(b) != null, "Spread check: two doctrine members and one non-doctrine pawn of the same faction");
+        foreach (Pawn p in new[] { a, b, c }) Body(p);
+        GenSpawn.Spawn(a, new IntVec3(FieldX, 0, FieldZ), map);
+        GenSpawn.Spawn(b, new IntVec3(FieldX, 0, FieldZ + 1), map);
+        GenSpawn.Spawn(c, new IntVec3(FieldX, 0, FieldZ - 1), map);
+        Pawn target = Shooter(new IntVec3(FieldTargetX, 0, FieldZ));
+        try
+        {
+            IntVec3 destA = CastPosition(a, target);
+            Check(field.ClumpPenalty(high, b.thingIDNumber, destA, tick) > 0.5f && field.ClumpPenalty(high, a.thingIDNumber, destA, tick) == 0f
+                    && field.ClumpPenalty(high, b.thingIDNumber, destA + new IntVec3(0, 0, 2), tick) > 0f,
+                $"The chosen spot {destA} is claimed against other raiders, not its owner (b={field.ClumpPenalty(high, b.thingIDNumber, destA, tick):0.00})");
+            IntVec3 lineCell = GenSight.PointsOnLineOfSight(destA, target.Position).First(x => x.DistanceTo(destA) > 3f && x.DistanceTo(target.Position) > 3f);
+            Check(field.FireLinePenalty(high, b.thingIDNumber, lineCell, tick) > 0.9f && field.FireLinePenalty(high, a.thingIDNumber, lineCell, tick) == 0f
+                    && field.FireLinePenalty(high, b.thingIDNumber, lineCell + new IntVec3(0, 0, 1), tick) > 0f,
+                $"The fire line {destA}->{target.Position} is claimed one cell to each side, not for its owner ({lineCell})");
+            Check(field.ClumpPenalty(high, b.thingIDNumber, destA, tick + MapComponent_RaidSpatialField.ClumpLifetimeTicks) == 0f
+                    && field.FireLinePenalty(high, b.thingIDNumber, lineCell, tick + MapComponent_RaidSpatialField.LineLifetimeTicks) == 0f,
+                "Claims expire after their lifetimes without a decay loop");
+            IntVec3 destB = CastPosition(b, target);
+            Check(destB != destA && destB.DistanceTo(destA) > MapComponent_RaidSpatialField.ClumpRadius
+                    && field.FireLinePenalty(high, b.thingIDNumber, destB, tick) == 0f,
+                $"A second doctrine raider next to the first spreads out of its claim and fire line ({destA} / {destB}, {destB.DistanceTo(destA):0.0} cells)");
+            IntVec3 destC = CastPosition(c, target);
+            Check(destC.DistanceTo(destA) <= MapComponent_RaidSpatialField.ClumpRadius,
+                $"A non-doctrine pawn of the same faction is not pushed off the claim ({destC}, {destC.DistanceTo(destA):0.0} cells from {destA})");
+            Check(Patch_RaidAI_CastPosition.ContextCleared, "The search context is cleared after every search");
+
+            // DangerAt: a fresh hit away from the spread area.
+            IntVec3 hitCell = new IntVec3(FieldX - 10, 0, FieldZ - 10);
+            Danger.Record(high, DangerKind.Hit, hitCell, a.thingIDNumber, 10f, IntVec3.Invalid, tick);
+            map.avoidGrid.Regenerate();
+            Check(Danger.DangerAt(hitCell) > 0 && Danger.DangerAt(hitCell + new IntVec3(0, 0, 6)) == 0,
+                $"DangerAt reads the recorded hit cell from the painted danger grid ({Danger.DangerAt(hitCell)})");
+        }
+        finally
+        {
+            Invulnerable.Remove(target);
+            foreach (Pawn p in new[] { a, b, c, target }) if (!p.Destroyed) p.Destroy(DestroyMode.Vanish);
+            Discard(squad);
+        }
     }
 
     private void AfterLoad()

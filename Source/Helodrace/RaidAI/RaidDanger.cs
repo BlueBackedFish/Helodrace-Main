@@ -71,11 +71,34 @@ namespace Helodrace.RaidAI
         private readonly Dictionary<Faction, HashSet<IntVec3>> funnelCells = new Dictionary<Faction, HashSet<IntVec3>>();
         private bool dirty = true;
         private int lastPaintTick = -99999;
+        // The painted danger alone, without turrets, for O(1) reads by the cast-position score.
+        // Rewritten on every paint; allocated once there is something to paint.
+        private readonly int sizeX, sizeZ;
+        private byte[] dangerGrid;
 
         private static readonly Action<AvoidGrid, IntVec3, int> increment =
             AccessTools.MethodDelegate<Action<AvoidGrid, IntVec3, int>>(AccessTools.Method(typeof(AvoidGrid), "IncrementAvoidGrid"));
 
-        public MapComponent_RaidDanger(Map map) : base(map) { }
+        public MapComponent_RaidDanger(Map map) : base(map)
+        {
+            sizeX = map.Size.x;
+            sizeZ = map.Size.z;
+        }
+
+        /// <summary>The remembered danger painted on the cell at the last paint (0..255).</summary>
+        public byte DangerAt(IntVec3 c)
+        {
+            if (dangerGrid == null || (uint)c.x >= (uint)sizeX || (uint)c.z >= (uint)sizeZ) return 0;
+            return dangerGrid[c.z * sizeX + c.x];
+        }
+
+        private void PaintCell(AvoidGrid grid, IntVec3 c, int value)
+        {
+            increment(grid, c, value);
+            if (dangerGrid == null) return;
+            int idx = c.z * sizeX + c.x;
+            dangerGrid[idx] = (byte)Math.Min(255, dangerGrid[idx] + value);
+        }
 
         public static MapComponent_RaidDanger For(Map map) => map?.GetComponent<MapComponent_RaidDanger>();
         public IReadOnlyList<DangerMark> Marks => marks;
@@ -203,19 +226,21 @@ namespace Helodrace.RaidAI
         public void Paint(AvoidGrid grid)
         {
             int tick = GenTicks.TicksGame;
+            if (dangerGrid == null && (marks.Count > 0 || funnels.Count > 0)) dangerGrid = new byte[sizeX * sizeZ];
+            if (dangerGrid != null) Array.Clear(dangerGrid, 0, dangerGrid.Length);
             foreach (DangerMark mark in marks)
             {
                 int value = Faded(mark.value, tick - mark.tick);
                 if (value <= 0) continue;
-                if (mark.radius == 0) { if (mark.cell.InBounds(map)) increment(grid, mark.cell, value); continue; }
+                if (mark.radius == 0) { if (mark.cell.InBounds(map)) PaintCell(grid, mark.cell, value); continue; }
                 foreach (IntVec3 c in GenRadial.RadialCellsAround(mark.cell, mark.radius, true))
-                    if (c.InBounds(map)) increment(grid, c, value);
+                    if (c.InBounds(map)) PaintCell(grid, c, value);
             }
             foreach (FatalFunnel funnel in funnels)
             {
                 int value = Math.Max(Faded(FunnelValue, tick - funnel.tick), 0);
                 if (value <= 0) continue;
-                foreach (IntVec3 c in funnel.cells) increment(grid, c, value);
+                foreach (IntVec3 c in funnel.cells) if (c.InBounds(map)) PaintCell(grid, c, value);
             }
         }
 
@@ -241,20 +266,5 @@ namespace Helodrace.RaidAI
     public static class Patch_RaidAI_AvoidGridRegenerate
     {
         public static void Postfix(AvoidGrid __instance) => MapComponent_RaidDanger.For(__instance.map)?.Paint(__instance);
-    }
-
-    // Vanilla shooting-position search must not pick a cell inside a fatal funnel.
-    [DoctrineRaidAI]
-    [HarmonyPatch(typeof(CastPositionFinder), nameof(CastPositionFinder.TryFindCastPosition))]
-    public static class Patch_RaidAI_CastPositionFunnel
-    {
-        public static void Prefix(ref CastPositionRequest newReq)
-        {
-            Pawn caster = newReq.caster;
-            HashSet<IntVec3> cells = MapComponent_RaidDanger.For(caster?.Map)?.FunnelCells(caster.Faction);
-            if (cells == null || cells.Count == 0 || GameComponent_RaidForces.Instance?.MemberOf(caster) == null) return;
-            Func<IntVec3, bool> inner = newReq.validator;
-            newReq.validator = inner == null ? c => !cells.Contains(c) : c => !cells.Contains(c) && inner(c);
-        }
     }
 }

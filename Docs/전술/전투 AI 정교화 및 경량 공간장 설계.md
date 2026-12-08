@@ -96,6 +96,45 @@
   - `Start-Profile.ps1`로 24명 기준 바닐라 대비 평균 `+10%` 이내 및 스파이크 상한 유지 확인.
   - 완료 후 커밋.
 
+#### Step 1 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidSpatialField.cs`의 `MapComponent_RaidSpatialField`(`[DoctrineRaidAI]`, 저장 안 함): 맵 크기를 생성자에서 캐시하고, `RecordPosition`이 처음 호출된 세력에만 `faction.loadID` 키로 `FactionField`(`clumpTick`/`clumpStrength`/`clumpOwner`/`lineTick`/`lineOwner` 1D 배열)를 만든다.
+    - 점유: `GenRadial.RadialPattern` 반경 3.1 안을 r=0 255, r≤1 180, r≤2 110, r≤3 60으로 찍는다. 다른 폰의 더 강한 미만료 점유(감쇠 후 비교)는 보존한다. 수명 480틱.
+    - 사선: 자리→표적 `GenSight.PointsOnLineOfSight`에서 양 끝 1칸 이내를 빼고 최대 40칸, 주축의 수직 ±1칸까지 찍는다. 수명 360틱.
+    - `ClumpPenalty`/`FireLinePenalty`: 배열 1회 조회 + 선형 감쇠(`0..1`). 자기 기록·범위 밖·만료는 0. 할당·Linq·리플렉션 없음.
+    - 기록 시점: `TryFindCastPosition` 성공(사격 자리 + 표적 사선), `RaidDuties.Goto`의 도달 가능한 목적지(교리 습격대원만, 사선 없음).
+  - `MapComponent_RaidDanger`: `Paint`가 avoid grid에 더하는 값을 `byte[] dangerGrid`에도 같이 쓴다(처음 칠할 것이 생길 때 할당, 칠할 때마다 `Array.Clear`). `DangerAt(IntVec3)`은 O(1) 조회다.
+  - `TryFindCastPosition` 패치를 `Patch_RaidAI_CastPosition` 하나로 합쳤다(기존 `Patch_RaidAI_CastPositionFunnel` 제거). Prefix는 `active=false`로 시작해 `MemberOf`가 null이면 바로 반환하고, 깔때기 validator 감싸기를 유지한 뒤 정적 문맥을 채운다. Postfix는 확정 자리를 기록하고 Finalizer가 문맥 참조를 모두 비운다.
+  - `CastPositionPreference` Postfix(`Patch_RaidAI_CastPositionPreference`): `active`가 아니면 즉시 반환. 밀집 `-3.5×`, 아군 사선 `-4.0×`, 위험 기억 `-3.0×DangerAt/255`, 표적이 있을 때 `Support` `+2.5×`·`Hold` `+1.5×` `CoverUtility.CalculateOverallBlockChance(c, 표적, map)`. 바닐라가 음수로 거부한 칸(불)은 손대지 않는다.
+  - 1.7 시그니처 확인: `static bool TryFindCastPosition(CastPositionRequest newReq, out IntVec3 dest)`, `private static float CastPositionPreference(IntVec3 c)`, `CoverUtility.CalculateOverallBlockChance(LocalTargetInfo target, IntVec3 shooterLoc, Map map)`. 빌드 경고 0.
+- **검증**: `RaidAIPlanner.Tests` 실패 0. `Start-Checks.ps1` PASS 68개(Step 1 13개 추가), job loop 오류 0. 같은 세력 교리 습격대원 A/B와 비교리 폰 C를 붙여 세우고 20칸 동쪽 표적에 대해 탐색했다. A는 (95,130)을 골라 B 기준 점유 1.00·자기 0이고, 사선 (99,130)과 그 옆 칸도 B에게만 감점된다. 수명이 지나면 0이 된다. B는 (93,133)으로 3.6칸 떨어져 점유·사선 밖을 골랐다. C는 (95,129)로 A 바로 옆을 그대로 골라 비교리 폰은 영향이 없다. 탐색 뒤 문맥은 비워지며, 새 피격 칸의 `DangerAt`은 26이다.
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 작업 트리 빌드, ms). "Step 1 이전"은 RaidAI 파일만 HEAD로 되돌려 같은 트리에서 잰 값이다.
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | p95 | p99 | `RaidForces` 평균/틱 | `RaidForces` max |
+  |---|---|---|---|---|---|---|---|
+  | step1-doc | 교리 (Step 1) | 2.889 | 65.2 | 6.24 | 21.31 | 0.0121 | 9.93 |
+  | step1-doc2 | 교리 (Step 1) | 2.608 | 62.4 | 5.81 | 20.60 | 0.0244 | 14.06 |
+  | step1-doc3 | 교리 (Step 1) | 2.251 | 63.2 | 5.17 | 19.58 | 0.0093 | 4.59 |
+  | step1-van | 바닐라 | 2.180 | 32.2 | 4.47 | 8.83 | — | — |
+  | step1-van2 | 바닐라 | 2.315 | 50.2 | 5.02 | 20.85 | — | — |
+  | step1-van3 | 바닐라 | 2.277 | 61.3 | 4.31 | 20.48 | — | — |
+  | step1-base1 | 교리 (Step 1 이전) | 2.124 | 58.0 | 4.19 | 19.61 | 0.0080 | 4.67 |
+  | step1-base2 | 교리 (Step 1 이전) | 2.082 | 59.7 | 3.92 | 20.40 | 0.0128 | 7.96 |
+
+  평균: 교리 Step 1 **2.583**, 바닐라 **2.257**(교리 **+14.4%**), Step 1 이전 교리 2.103.
+
+  `CastPositionFinder` 직접 계측(`-hdMethodProfileTargets`, coarse):
+
+  | 실행 | `DoSingleTick` | `TryFindCastPosition` 호출 / ms/틱 / ms/호출 | `CastPositionPreference` 호출 / ms/틱 |
+  |---|---|---|---|
+  | Step 1 | 2.346 | 124 / 0.177 / 2.57 | 203,022 / 0.073 |
+  | Step 1 이전 #1 | 2.109 | 66 / 0.081 / 2.21 | 107,701 / 0.030 |
+  | Step 1 이전 #2 | 2.261 | 100 / 0.129 / 2.33 | 207,423 / 0.042 |
+
+- **판정**: 기능 검사는 통과했으나 **바닐라 대비 +10% 목표는 평균 기준으로 확인되지 않았다**(+14.4%, 최선 실행 doc3은 +3.3%). 같은 빌드의 교리 실행 사이 편차가 2.25~2.89ms로 커서 차이 대부분이 잡음 범위다. 다만 Step 1 이전 교리(2.08~2.12)보다는 꾸준히 높다. 직접 계측 결과 탐색 1회 비용은 2.2~2.3ms에서 2.57ms로 약 +10~15%였고, 칸당 Postfix 부담은 0.0004~0.0005ms에서 0.0006ms로 작았다. 늘어난 부분은 주로 `TryFindCastPosition` 호출 수(66~100회 → 124회)로, 감점 때문에 탐색이 실패하거나 재탐색이 늘었을 가능성이 있다.
+- **다음 확인**: `TryFindCastPosition` 실패율과 폰별 재탐색 간격을 계측한다. 감점 폭(밀집 3.5·사선 4.0은 바닐라 점수 0.3~1 범위를 넘어 사실상 배제)을 바닐라 점수 척도에 맞춰 낮추거나 배율로 바꾸는 방안을 검토한다. 실행을 5회 이상 반복해 중앙값으로 다시 비교한다.
+
 ### Step 2 이후 (후속 단계 요약)
 
 - **Step 2 (N3 상황도·통신망 + `FactionThreatGrid`)**: 정직한 `ContactTrack`과 통신 지연을 구현하고, 관측·보고된 적/포탑만 시분할로 `FactionThreatGrid(byte[])`에 투영해 `CastPositionPreference`와 `AvoidGrid`에 연결.
