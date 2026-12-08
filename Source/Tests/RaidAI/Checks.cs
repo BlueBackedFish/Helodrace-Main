@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using Helodrace;
 using Helodrace.RaidAI;
+using Helodrace.Tactics;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -21,11 +23,12 @@ namespace Helodrace.Tests.RaidAI;
 // Step 5: platoon brain (N7: COA, control measures, local combat power) and autonomous withdrawal (N10).
 // Step 6: fire control (N8: fire superiority, assault signal, restrictive fire line) and room clearing (N11).
 // Step 7: Marine FPV drone operations (N9: honest aerial recon, jamming vs fiber, approved hardpoint strike).
+// Step 8: a hostile drone leaves the player's fog alone, drone state survives save/load, the debug overlay draws.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
     private int phase, step, deadline, loadTick, lowId, highId, corridorId, hitTick, orderTick, funnelTick, watchUntil, planForceId;
-    private string output, snapshot, planSnapshot;
+    private string output, snapshot, planSnapshot, droneSnapshot;
     private Map map;
     private RaidForce lowSquad, highSquad, lowPlatoon;
     private Pawn expected, shooter, roomShooter, lowHit, highHit;
@@ -49,6 +52,7 @@ public sealed class Checks : GameComponent
         Scribe_Values.Look(ref snapshot, "raidAIChecksSnapshot");
         Scribe_Values.Look(ref planSnapshot, "raidAIChecksPlanSnapshot");
         Scribe_Values.Look(ref planForceId, "raidAIChecksPlanForce");
+        Scribe_Values.Look(ref droneSnapshot, "raidAIChecksDroneSnapshot");
         Scribe_Collections.Look(ref n1Ids, "raidAIChecksN1", LookMode.Value);
         Scribe_Values.Look(ref lowId, "raidAIChecksLow");
         Scribe_Values.Look(ref highId, "raidAIChecksHigh");
@@ -548,6 +552,8 @@ public sealed class Checks : GameComponent
                 CheckFireControl(tick);
                 CheckRoomClear(tick);
                 CheckDrones(tick);
+                CheckDroneFog();
+                CheckOverlay();
                 Finish();
                 return;
             }
@@ -1215,6 +1221,7 @@ public sealed class Checks : GameComponent
     {
         RaidForce f = n1Ids.Select(Force).First(x => x != null && x.roots[0].def.defName == "HD_RaidUnit_Marine_RifleSquad");
         OperationPlan p = f.Plan;
+        SetDroneForSave(f, tick);
         p.currentCoa = CoaKind.SingleEnvelopmentLeft;
         p.alternativesTried = 1;
         p.flankSide = -1;
@@ -1236,6 +1243,11 @@ public sealed class Checks : GameComponent
         RaidForce f = Force(planForceId);
         string now = f == null ? "<missing>" : PlanText(f);
         Check(now == planSnapshot, $"Save/load keeps the operation plan, squad task and initial strength ({now})");
+        SquadDroneState drones = f.roots[0].drones;
+        string droneNow = drones == null ? "<missing>" : DroneText(drones);
+        Check(droneNow == droneSnapshot && drones.activeDrone != null && drones.activeDrone.Spawned && drones.activeDrone.Map == map,
+            $"Save/load keeps the squad's drone state and the flying drone reference ({droneNow})");
+        drones.strikeApproved = false;
         // The test plan is withdrawn so the rest of the run is unaffected.
         f.Plan.withdrawing = false;
         f.roots[0].task = SquadTask.None;
@@ -1793,6 +1805,115 @@ public sealed class Checks : GameComponent
             if (turret != null && !turret.Destroyed) turret.Destroy(DestroyMode.Vanish);
         }
     }
+
+    // ---- Step 8: drone fog, drone state across save/load, debug overlay ----
+
+    private static string DroneText(SquadDroneState s) =>
+        $"drone={s.activeDrone?.ThingID ?? "-"} module={s.activeDrone?.Module} recon={s.reconPoint} approved={s.strikeApproved} lastLaunch={s.lastLaunchTick}";
+
+    // The plan-check Marine squad flies a recon drone over the save with a strike approval on record.
+    private void SetDroneForSave(RaidForce f, int tick)
+    {
+        RaidUnit squad = f.roots[0];
+        SquadDroneState state = squad.Drones;
+        if (state.activeDrone == null || state.activeDrone.Destroyed || !state.activeDrone.Spawned)
+        {
+            Pawn op = RaidDrones.FindOperator(squad)?.pawn;
+            if (op != null && PackedDrones(op) == 0) GivePackedDrone(op);
+            if (op != null && Carried(op, "HD_FPVModule_TargetAcquisition") == 0) GiveItem(op, "HD_FPVModule_TargetAcquisition");
+            f.Plan.withdrawing = false;
+            state.lastLaunchTick = tick - RaidDrones.LaunchCooldownTicks;
+            RaidDrones.Run(squad, map, tick);
+        }
+        state.reconPoint = map.Center + new IntVec3(7, 0, -3);
+        state.strikeApproved = true;
+        droneSnapshot = DroneText(state);
+        Write("Drone state before save: " + droneSnapshot);
+    }
+
+    private static readonly MethodInfo RevealBelow = AccessTools.Method(typeof(FpvDrone), "RevealBelow");
+
+    private FpvDrone LaunchTestDrone(Pawn wearer)
+    {
+        GivePackedDrone(wearer);
+        GiveItem(wearer, "HD_FPVModule_TargetAcquisition");
+        MinifiedThing item = wearer.inventory.innerContainer.OfType<MinifiedThing>().First(m => m.InnerThing is Building_FpvDrone);
+        return FpvDrone.LaunchFromItem(wearer, item, FpvModule.TargetAcquisition, false, null, wearer.Position);
+    }
+
+    // Synchronous: a hostile and a player target-acquisition drone over fogged open ground.
+    private void CheckDroneFog()
+    {
+        CellRect area = CellRect.FromLimits(124, 170, 146, 192);
+        Clear(area);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Pawn hostile = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: true));
+        hostile.SetFaction(high);
+        Place(hostile, new IntVec3(129, 0, 181));
+        Invulnerable.Add(hostile);
+        Pawn colonist = Shooter(new IntVec3(141, 0, 181));
+        FpvDrone enemy = null, own = null;
+        try
+        {
+            enemy = LaunchTestDrone(hostile);
+            own = LaunchTestDrone(colonist);
+            Check(enemy != null && own != null && enemy.OwnerFaction == high && own.OwnerFaction == Faction.OfPlayer && RevealBelow != null,
+                $"Fog check: a hostile and a player target-acquisition drone are up ({enemy?.OwnerFaction?.Name}, {own?.OwnerFaction?.Name})");
+            IntVec3 enemyCell = enemy.Position, ownCell = own.Position;
+            map.fogGrid.Refog(CellRect.CenteredOn(enemyCell, 2));
+            map.fogGrid.Refog(CellRect.CenteredOn(ownCell, 2));
+            Check(map.fogGrid.IsFogged(enemyCell + IntVec3.North) && map.fogGrid.IsFogged(ownCell + IntVec3.North), "Fog check: the ground under both drones is fogged");
+            RevealBelow.Invoke(enemy, null);
+            Check(map.fogGrid.IsFogged(enemyCell + IntVec3.North) && map.fogGrid.IsFogged(enemyCell + IntVec3.West),
+                "A hostile drone's camera does not unfog the player's map");
+            RevealBelow.Invoke(own, null);
+            Check(!map.fogGrid.IsFogged(ownCell + IntVec3.North) && !map.fogGrid.IsFogged(ownCell + IntVec3.East),
+                "A player drone's camera still unfogs the open ground below it");
+        }
+        finally
+        {
+            foreach (FpvDrone d in new[] { enemy, own }) if (d != null && !d.Destroyed) d.Destroy(DestroyMode.Vanish);
+            foreach (IntVec3 c in area) if (c.InBounds(map) && map.fogGrid.IsFogged(c)) map.fogGrid.Unfog(c);
+            foreach (Pawn p in new[] { hostile, colonist }) { Invulnerable.Remove(p); if (!p.Destroyed) p.Destroy(DestroyMode.Vanish); }
+        }
+    }
+
+    // One overlay draw pass over a force with every control measure, a contact, orders, a drone and a funnel.
+    private void CheckOverlay()
+    {
+        var overlay = map.GetComponent<MapComponent_RaidDebugOverlay>();
+        RaidForce force = Force(planForceId);
+        Check(overlay != null && force != null && Danger.Funnels.Count > 0, "The raid debug overlay is installed with the doctrine engine");
+        OperationPlan plan = force.Plan;
+        bool dev = Prefs.DevMode, nodes = TacticalPlanOverlaySettings.drawTacticalPlanNodes, rfl = plan.rflActive;
+        IntVec3 sbf = plan.sbfCell, assault = plan.assaultPos;
+        RaidUnit squad = force.roots[0];
+        int contacts = squad.Situation.contacts.Count;
+        Exception error = null;
+        try
+        {
+            Prefs.DevMode = true;
+            TacticalPlanOverlaySettings.drawTacticalPlanNodes = true;
+            plan.rflActive = true;
+            if (!plan.sbfCell.IsValid) plan.sbfCell = map.Center + new IntVec3(-5, 0, 3);
+            if (!plan.assaultPos.IsValid) plan.assaultPos = map.Center + new IntVec3(4, 0, -12);
+            squad.Situation.Observe(-1, map.Center + new IntVec3(12, 0, 0), ContactKind.Rifle, ContactSource.DirectSight, 30, GenTicks.TicksGame);
+            if (!force.AllMembers.Any(m => m.order != RaidOrder.None && m.orderFocus.IsValid && m.pawn != null && m.pawn.Spawned))
+                RaidDuties.Order(Present(force).First(), RaidOrder.Advance, map.Center, 3f, GenTicks.TicksGame);
+            Check(MapComponent_RaidDebugOverlay.Enabled && Find.CurrentMap == map, "The shared developer View toggle enables the raid overlay");
+            try { overlay.MapComponentUpdate(); overlay.Draw(); }
+            catch (Exception e) { error = e; }
+            Check(error == null, $"The raid debug overlay draws control measures, contacts, order lines, the drone ring and funnels with no exception ({error?.GetType().Name}: {error?.Message})");
+        }
+        finally
+        {
+            Prefs.DevMode = dev;
+            TacticalPlanOverlaySettings.drawTacticalPlanNodes = nodes;
+            plan.rflActive = rfl; plan.sbfCell = sbf; plan.assaultPos = assault;
+            if (squad.Situation.contacts.Count > contacts) squad.Situation.contacts.RemoveAt(squad.Situation.contacts.Count - 1);
+        }
+    }
+
 
     private void AfterLoad()
     {

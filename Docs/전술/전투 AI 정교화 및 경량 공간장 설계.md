@@ -357,3 +357,29 @@
   교리 평균 **2.110** / 중앙값 **2.149**, 바닐라 평균 **2.270** / 중앙값 **2.268** → 교리 **−7.0%**(평균), **−5.2%**(중앙값).
 - **판정**: Step 0~7 전체를 켠 상태에서 바닐라 대비 평균·중앙값 모두 `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.028~0.038 ms/틱(Step 6 0.028~0.033)이다. 단발 max(9.9~17.6ms)는 앞 단계와 같은 남은 과제다. 프로파일러는 `FpvDrone.Tick`을 따로 잡지 않으므로 드론 비행 비용은 `DoSingleTick` 합계에만 들어 있다.
 - **남은 일**: 적 드론의 표적 획득 `RevealBelow`가 플레이어 맵 안개를 걷는다(`FpvDrone`의 기존 동작, 소유 세력 확인 없음 — 이번 커밋 범위 밖). 드론 격추 대응(설계 13), 회수 칸에 운용병이 없을 때 바닥에 떨어진 포장 드론 줍기, 소대 Switchblade 600, 감시(목표 뒤쪽) 지점 선택, 아군 연막과 ROZ 겹침 판단, 드론 상태 저장·불러오기 실제 게임 검사.
+
+### Step 8: 적 드론 안개 수정 + 전술 디버그 오버레이 + 40명 소대 규모 프로파일링
+
+#### Step 8 결과 (2026-12-08)
+
+- **구현**:
+  - `FpvDrone.RevealBelow`: `OwnerFaction != Faction.OfPlayer`이면 바로 돌아간다. 적 정찰 드론의 표적 획득이 플레이어 `map.fogGrid`를 걷지 않는다(Step 7 남은 일). 플레이어 드론은 그대로 걷는다.
+  - `RaidAI/RaidDebugOverlay.cs`(신규) `MapComponent_RaidDebugOverlay` `[DoctrineRaidAI]`: 기존 개발자 View 토글 "습격 전술 계획 노드 표시"(`TacticalPlanOverlaySettings.drawTacticalPlanNodes`, `Prefs.DevMode`)를 공유한다. 꺼져 있거나 `Find.CurrentMap != map`이면 `MapComponentUpdate`가 즉시 돌아가 비용이 없다. 켜면 이 맵에 구성원이 있는 부대마다 `OperationPlan` 통제 수단(`objectiveCell` 빨강·`sbfCell` 노랑·`assaultPos` 청록·`rallyPoint` 초록 반경 3 고리, `rflActive`면 목표 둘레 `LiftDistanceComms`(7) 자홍 고리), 각 부대 상황도 `ContactTrack.estimatedCell` 빨간 X(같은 칸은 한 번), 구성원 명령선(`pawn.DrawPos` → `orderFocus`; Hold 초록·Support 노랑·Move 청록·Advance 주황·Withdraw 자홍), 떠 있는 분대 드론의 `DroneReconRadius`(22) 고리, `MapComponent_RaidDanger.Funnels` 칸 테두리(주황 반투명 `DrawFieldEdges`)를 그린다. 위치는 `System.Numerics.Vector3`, 색은 `Waylith.Math.Color`로 계산하고 `GenDraw` 호출 경계에서만 `ToGame()`으로 바꾼다(선 색은 기존 오버레이와 같은 `SimpleColor` enum 계약). 새 표시 문자열이 없어 `MapComponentOnGUI` 이름표는 두지 않았다. 새 Unity 의존성·새 경계 종류는 없다.
+  - `ProfileChecks.cs`/`Start-Profile.ps1`: `-Platoon` 스위치(게임 인자 `-hdRaidAIPlatoon`, 기본 꺼짐 — 기존 24명 프로파일은 그대로)면 해병대 소대(`HD_RaidUnit_Marine_RiflePlatoon`, 6500pt) 40명을 무적 방어자 6명에게 보낸다. 바닐라 엔진은 같은 편제 40개 빌릿·장비를 교리 등록 없이 만든다. 캡처 이름 `raid-ai-p40-<engine>`, 요약에 `platoon` 표시.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step8-chk2`) **PASS 209개**(Step 8 8개 추가), 실패 0, job loop 오류 0, 빌드 경고 0.
+  - 저장·불러오기: 계획 검사 해병대 분대의 `SquadDroneState`(`activeDrone` 참조·`reconPoint`·`strikeApproved`·`lastLaunchTick`)가 같은 드론 ThingID로 복원되고 드론이 이 맵에 스폰되어 있다.
+  - 안개: 적 세력·플레이어 표적 획득 드론을 띄우고 아래 칸을 `Refog`한 뒤 `RevealBelow`를 직접 부르면, 적 드론 아래는 안개가 남고 플레이어 드론 아래는 걷힌다.
+  - 오버레이: 토글을 켜면 `Enabled`, 통제 수단·RFL·접촉·명령선·드론 고리·깔때기가 있는 부대에 `MapComponentUpdate`·`Draw` 한 번이 예외 없이 끝난다.
+  - 실행 기록: `chk`는 Step 8 이전 단계의 N2R 복도 검사("깔때기 정지 0건")에서 실패했다. 복도 분대가 깔때기 대신 방 남쪽(z 195~199)으로 우회 기동해 정지가 필요 없었던 경우로, Step 8 검사보다 앞이고 변경 범위와 무관하다. 새 런타임 `chk2`에서 같은 검사가 깔때기 정지 10건으로 통과했다.
+- **측정** (`Start-Profile.ps1 -Platoon`, 40명, 1800틱, 같은 빌드, 2쌍 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | p50 | max | p95 | p99 | `RaidForces` 평균/틱 / max | `RaidSpatialField` | `RaidSuppression` | `RaidTerrain` | `RaidDanger` |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | step8-p40-doc1 | 교리 | 3.002 | 2.383 | 61.41 | 6.27 | 14.04 | 0.0873 / 19.12 | 0.0017 | 0.0038 | 0.0002 | 0.0039 |
+  | step8-p40-van1 | 바닐라 | 3.343 | 2.806 | 57.23 | 6.46 | 12.44 | — | — | — | — | — |
+  | step8-p40-doc2 | 교리 | 2.894 | 2.363 | 57.13 | 5.59 | 12.63 | 0.0558 / 9.28 | 0.0017 | 0.0042 | 0.0003 | 0.0027 |
+  | step8-p40-van2 | 바닐라 | 3.246 | 2.737 | 89.88 | 5.94 | 11.82 | — | — | — | — | — |
+
+  교리 평균 **2.948** / 틱 중앙값 **2.373**, 바닐라 평균 **3.294** / 틱 중앙값 **2.772** → 교리 **−10.5%**(평균), **−14.4%**(중앙값).
+- **판정**: 40명 소대 규모에서도 바닐라 대비 평균·중앙값 모두 `+10%` 목표 안이다(바닐라보다 낮다). `GameComponent_RaidForces`는 0.056~0.087 ms/틱으로 24명(0.028~0.038)의 약 2배이고 공간장·제압·지형·위험 기억은 합쳐 0.01 ms/틱 미만이다. p99와 단발 max(`RaidForces` 9.3~19.1ms)는 바닐라보다 높아 앞 단계와 같은 스파이크 과제가 남는다. 교리 실행에서 소대가 덜 움직이고(사격 대기·지원 위치) 바닐라 습격은 계속 경로를 찾으므로, 낮은 평균은 AI 비용이 아니라 행동 차이의 영향이 섞인 값이다.
+- **남은 일**: `RaidForces` p99·단발 max 원인 특정(40명에서 커짐), 오버레이 이름표(방책·분대 임무)에 번역 키 추가, 1945 소대 40명 프로파일, 드론 격추 대응.

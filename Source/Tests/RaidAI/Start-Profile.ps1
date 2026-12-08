@@ -1,6 +1,7 @@
 # Cost of the doctrine raid AI against a vanilla raid of the same 24 pawns (N2R).
 # Run once per engine with fresh runtime roots, then compare DoSingleTick ms/tick in the captures.
-param([Parameter(Mandatory)][string]$RuntimeRoot,[ValidateSet('doctrine','vanilla')][string]$Engine='doctrine')
+# -Platoon: one 40-man Marine rifle platoon against six defenders instead (Step 8 platoon scale).
+param([Parameter(Mandatory)][string]$RuntimeRoot,[ValidateSet('doctrine','vanilla')][string]$Engine='doctrine',[switch]$Platoon)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -14,12 +15,14 @@ if($LASTEXITCODE -ne 0){throw 'Main build failed.'}
 dotnet build (Join-Path $PSScriptRoot 'RaidAI.csproj') ("-p:OutputPath="+(Join-Path $checks 'Assemblies/')) ("-p:HelodAssembly="+(Join-Path $mainOutput 'Helodrace.dll')) -v:minimal
 if($LASTEXITCODE -ne 0){throw 'Raid AI checks build failed.'}
 $profiles=Join-Path $runtime.Evidence 'profiles'
-$process=Start-Game17Runtime -Runtime $runtime -Arguments @(('-hdRaidAIProfile='+$runtime.Evidence),('-hdTacticalEngine='+$Engine),('-hdMethodProfile='+$profiles)) -EnableMethodProfile -ResultFile (Join-Path $runtime.Evidence 'profile.txt') -CompletionPattern '(?m)^COMPLETE\r?$'
+$arguments=@(('-hdRaidAIProfile='+$runtime.Evidence),('-hdTacticalEngine='+$Engine),('-hdMethodProfile='+$profiles))
+if($Platoon){$arguments+='-hdRaidAIPlatoon'}
+$process=Start-Game17Runtime -Runtime $runtime -Arguments $arguments -EnableMethodProfile -ResultFile (Join-Path $runtime.Evidence 'profile.txt') -CompletionPattern '(?m)^COMPLETE\r?$'
 Wait-Game17Runtime -Runtime $runtime -Process $process -TimeoutSeconds 900
 $capture=Get-ChildItem -LiteralPath $profiles -Filter 'capture-*.json' | Sort-Object LastWriteTime | Select-Object -Last 1
 $json=Get-Content -LiteralPath $capture.FullName -Raw | ConvertFrom-Json
 $ticks=$json.endTick-$json.startTick
 $rows=foreach($m in $json.methods){ if($m.calls -gt 0){ [pscustomobject]@{method=$m.method; calls=$m.calls; msPerTick=[Math]::Round($m.inclusiveMs/$ticks,4); cpuMs=$m.threadCpuMs; refPerTick=$m.referencePercentPerTick} } }
-$summary=[pscustomobject]@{engine=$Engine; ticks=$ticks; complete=$json.complete; wallSeconds=$json.wallSeconds; mainThreadWindowCpuMs=$json.mainThreadWindowCpuMs; methods=@($rows | Sort-Object msPerTick -Descending | Select-Object -First 12)}
+$summary=[pscustomobject]@{engine=$Engine; platoon=[bool]$Platoon; ticks=$ticks; complete=$json.complete; wallSeconds=$json.wallSeconds; mainThreadWindowCpuMs=$json.mainThreadWindowCpuMs; methods=@($rows | Sort-Object msPerTick -Descending | Select-Object -First 12)}
 $summary | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runtime.Evidence 'summary.json') -Encoding UTF8
 $summary | ConvertTo-Json -Depth 4

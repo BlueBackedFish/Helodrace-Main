@@ -540,6 +540,8 @@ namespace Helodrace
         /// <summary>Target acquisition: uncovers fogged open-sky ground the camera can see.</summary>
         private void RevealBelow()
         {
+            // The fog grid is the player's view; a hostile drone's camera is not.
+            if (OwnerFaction != Faction.OfPlayer) return;
             int cells = GenRadial.NumCellsInRadius(FpvModules.SpotterRadius);
             for (int i = 0; i < cells; i++)
             {
