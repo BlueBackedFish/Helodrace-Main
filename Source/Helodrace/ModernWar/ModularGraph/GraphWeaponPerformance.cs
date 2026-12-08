@@ -39,7 +39,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float MassKg { get; private set; }
         public int Burst { get; private set; } = 1;
         public int Capacity { get; private set; }
-        public bool CanFire => missingSlots.Count == 0;
+        public bool CaliberMismatch { get; private set; }
+        public bool CanFire => missingSlots.Count == 0 && !CaliberMismatch;
 
         /// <summary>True when the setup has a loose fit, a poor part or an unbalanced gas system, which is when stoppages can happen.</summary>
         public bool HasFault => factors.Count > 0;
@@ -68,6 +69,10 @@ namespace Helodrace.ModernWar.ModularGraph
                     result.missingSlots.Add(required.slot);
 
             float drive = 0f, buffer = 0f, quality = 1f;
+            float barrelBoreMm = frame.cartridge != null ? frame.cartridge.boreMm : 5.56f;
+            bool boltPresent = false;
+            float boltBoreMm = 5.56f;
+            GraphWeaponPartDef magazinePart = null;
             foreach (GraphPartNode node in assembly.Supported)
             {
                 GraphWeaponPartDef part = node.def;
@@ -76,12 +81,33 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (part.bufferMass > 0f) buffer = part.bufferMass;
                 if (part.gasSystem) result.HasGas = true;
                 if (part.slot == "trigger_group") result.Burst = part.burst;
-                if (part.capacity > 0) result.Capacity = part.capacity;
+                if (part.slot == "magazine" || part.capacity > 0) magazinePart = part;
+                if (part.slot == "barrel" && part.cartridge != null) barrelBoreMm = part.cartridge.boreMm;
+                if (part.slot == "bolt")
+                {
+                    boltPresent = true;
+                    boltBoreMm = part.cartridge != null ? part.cartridge.boreMm : 5.56f;
+                }
                 quality *= part.reliability;
                 foreach (GraphLinkState link in node.links)
                     if (link.loose)
                         result.Add("HDG_Reliability_LooseFit".Translate(part.LabelCap, link.provider.def.LabelCap),
                             1f - link.link.loosePenalty);
+            }
+            bool barrelBigBore = barrelBoreMm >= 10.5f;
+            if (magazinePart != null) result.Capacity = magazinePart.CapacityFor(barrelBigBore);
+            bool magMismatch = false;
+            if (magazinePart != null)
+            {
+                if (magazinePart.cartridge != null)
+                    magMismatch = Mathf.Abs(magazinePart.cartridge.boreMm - barrelBoreMm) > 0.5f;
+                else if (barrelBoreMm > 6.5f && barrelBoreMm < 10.5f)
+                    magMismatch = true; // 9mm barrel cannot feed from a standard 5.56/.458 STANAG/PMAG
+            }
+            if ((boltPresent && Mathf.Abs(boltBoreMm - barrelBoreMm) > 0.5f) || magMismatch)
+            {
+                result.CaliberMismatch = true;
+                result.Add("HDG_Reliability_CaliberMismatch".Translate(), 0f);
             }
             if (quality < 0.9999f) result.Add("HDG_Reliability_PartQuality".Translate(), quality);
             result.HasGas &= drive > 0f && buffer > 0f;

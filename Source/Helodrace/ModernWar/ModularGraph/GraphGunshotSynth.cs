@@ -153,19 +153,18 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>
-        /// Gain, then a 2 ms lookahead peak limiter (instant attack, 60 ms release) to -1 dBFS:
-        /// loud reports are held dense like recorded gunshots instead of clipping, quiet ones
-        /// pass untouched.
+        /// Gain, then a fast-attack lookahead peak limiter (0.25 ms smoothed attack, 55 ms release)
+        /// to -1 dBFS: preserves the razor-sharp initial crack without 1-sample zipper grain.
         /// </summary>
         internal static void Master(float[] pcm, float gain)
         {
-            int lookahead = (int)(0.002f * SampleRate);
-            float release = 1f - MathF.Exp(-1f / (0.06f * SampleRate));
-            var peaks = new float[pcm.Length];
-            // Running maximum of |x| over the next lookahead samples (monotonic deque in an array).
-            var deque = new int[pcm.Length];
+            int n = pcm.Length;
+            int lookahead = (int)(0.0005f * SampleRate);
+            float release = 1f - MathF.Exp(-1f / (0.055f * SampleRate));
+            var peaks = new float[n];
+            var deque = new int[n];
             int head = 0, tail = 0;
-            for (int i = pcm.Length - 1; i >= 0; i--)
+            for (int i = n - 1; i >= 0; i--)
             {
                 float v = MathF.Abs(pcm[i]);
                 while (tail > head && MathF.Abs(pcm[deque[tail - 1]]) <= v) tail--;
@@ -173,12 +172,32 @@ namespace Helodrace.ModernWar.ModularGraph
                 while (deque[head] > i + lookahead) head++;
                 peaks[i] = MathF.Abs(pcm[deque[head]]) * gain;
             }
+            var env = new float[n];
             float g = 1f;
-            for (int i = 0; i < pcm.Length; i++)
+            for (int i = 0; i < n; i++)
             {
                 float required = peaks[i] > Ceiling ? Ceiling / peaks[i] : 1f;
                 g = required < g ? required : MathF.Min(required, g + (1f - g) * release);
-                pcm[i] *= gain * g;
+                env[i] = g;
+            }
+            int smooth = Math.Max(1, lookahead / 2);
+            double acc = 0.0;
+            for (int i = 0; i < Math.Min(smooth, n); i++) acc += env[i];
+            float knee = Ceiling * 0.90f;
+            for (int i = 0; i < n; i++)
+            {
+                if (i + smooth < n) acc += env[i + smooth];
+                if (i >= smooth) acc -= env[i - smooth];
+                int count = Math.Min(n - 1, i + smooth) - Math.Max(0, i - smooth) + 1;
+                float smoothG = (float)(acc / count);
+                float sample = pcm[i] * gain * smoothG;
+                float ax = MathF.Abs(sample);
+                if (ax > knee)
+                {
+                    float shaped = knee + (Ceiling - knee) * MathF.Tanh((ax - knee) / (Ceiling - knee));
+                    sample = sample >= 0f ? shaped : -shaped;
+                }
+                pcm[i] = sample;
             }
         }
 
@@ -191,45 +210,76 @@ namespace Helodrace.ModernWar.ModularGraph
             float blast = s.Blast;
             bool suppressed = s.device.baffled;
 
-            // At the shooter the bullet's shock is still forming; the full crack is heard along
-            // the trajectory. A little of it reaches the shooter ahead of the blast.
+            // Supersonic shock wave leaving the muzzle: sharp N-wave + aggressive Mach-cone whip crack.
+            // Subsonic loads omit this completely, giving a clear contrast with supersonic rounds.
             if (s.Supersonic)
-                Mix(output, GraphBulletCrack.Render(s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.18f);
+            {
+                Mix(output, GraphBulletCrack.Render(s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity, 6f, variant), 0.42f);
+                if (!suppressed)
+                {
+                    float machExcess = Math.Clamp(s.MuzzleVelocity / GraphBulletCrack.SpeedOfSound - 1f, 0.05f, 2.5f);
+                    int whipStart = (int)(0.0012f * SampleRate);
+                    int whipLen = (int)(0.036f * SampleRate);
+                    float lp = 0f, hp = 0f;
+                    float hpK = 1f - MathF.Exp(-2f * MathF.PI * 1900f / SampleRate);
+                    for (int i = 0; i < whipLen && whipStart + i < length; i++)
+                    {
+                        float t = i / (float)SampleRate;
+                        float env = MathF.Exp(-t / 0.0085f) * Mathf.Clamp01(t / 0.00018f);
+                        float sample = noise.Gaussian() * env;
+                        float cutoff = 2800f + 7200f * MathF.Exp(-t / 0.009f);
+                        float lpK = 1f - MathF.Exp(-2f * MathF.PI * cutoff / SampleRate);
+                        lp += lpK * (sample - lp);
+                        hp += hpK * (lp - hp);
+                        output[whipStart + i] += (lp - hp) * blast * 0.72f * MathF.Min(1.35f, 0.5f + 0.55f * machExcess);
+                    }
+                }
+            }
 
-            // Muzzle blast. A suppressor traps most of it and leaves a muffled pop.
-            float positive = 0.00042f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 3.4f : 1f);
+            // Muzzle blast: sharper Friedlander front + dry, biting high-mid bark (RoN / Tarkov style,
+            // avoiding boomy low-mid drum resonance).
+            float positive = 0.00028f * MathF.Pow(s.cartridge.energy, 1f / 3f) * (s.cartridge.boreMm / 5.56f) * (suppressed ? 3.8f : 1f);
             var pulse = new float[length];
-            AddFriedlander(pulse, 0.0004f, positive, blast);
-            // Broadband body of the blast: noise shaped by a fast decay, brighter for brakes.
-            float bodyDecay = 0.011f + 0.009f * MathF.Pow(s.cartridge.energy, 0.5f);
+            AddFriedlander(pulse, 0.0004f, positive, blast * (suppressed ? 0.9f : 1.15f));
+            float bodyDecay = 0.011f + 0.007f * MathF.Pow(s.cartridge.energy, 0.5f);
+            float boreTone = MathF.Pow(5.56f / Mathf.Clamp(s.cartridge.boreMm, 4f, 13f), 0.9f);
+            float bodyHigh = (suppressed ? 1600f : s.device.brake ? 15000f : 13500f) * boreTone;
+            float bodyLow = (suppressed ? 600f : 4200f) * boreTone;
             var body = new float[length];
+            float lp1 = 0f, lp2 = 0f, hpBody = 0f;
+            float hpBodyK = 1f - MathF.Exp(-2f * MathF.PI * (suppressed ? 120f : 280f * boreTone) / SampleRate);
             for (int i = 0; i < length; i++)
             {
                 float t = i / (float)SampleRate - 0.0004f;
                 if (t < 0f) continue;
-                body[i] = noise.Next() * blast * 0.8f * MathF.Exp(-t / bodyDecay);
+                float raw = noise.Gaussian() * blast * 0.85f * MathF.Exp(-t / bodyDecay);
+                float cutoff = bodyLow + (bodyHigh - bodyLow) * MathF.Exp(-t / 0.022f);
+                float k = 1f - MathF.Exp(-2f * MathF.PI * MathF.Min(cutoff, SampleRate * 0.45f) / SampleRate);
+                lp1 += k * (raw - lp1);
+                lp2 += k * (lp1 - lp2);
+                hpBody += hpBodyK * (lp2 - hpBody);
+                body[i] = lp2 - hpBody;
             }
-            // Wider bores move more gas more slowly: the blast's noise band sits lower.
-            float boreTone = MathF.Pow(5.56f / Mathf.Clamp(s.cartridge.boreMm, 4f, 13f), 0.9f);
-            LowPass(body, (suppressed ? 1500f : s.device.brake ? 18000f : 14000f) * boreTone);
-            LowPass(body, (suppressed ? 2500f : 17000f) * boreTone);
             Mix(output, pulse, suppressed ? 0.2f : 1f);
             Mix(output, body, 1f);
             if (!suppressed)
             {
-                // The blast front is a near-instant pressure jump: its first milliseconds carry a
-                // bright snap above the body's band.
-                var snap = new float[(int)(0.006f * SampleRate)];
+                // Razor-sharp shock front & muzzle bark: crisp 2.4–13 kHz transient that gives an immediate crack.
+                var snap = new float[(int)(0.010f * SampleRate)];
                 for (int i = 0; i < snap.Length; i++)
                 {
                     float t = i / (float)SampleRate - 0.0004f;
-                    snap[i] = t < 0f ? 0f : noise.Next() * MathF.Exp(-t / 0.0012f);
+                    snap[i] = t < 0f ? 0f : noise.Gaussian() * (MathF.Exp(-t / 0.0014f) + 0.35f * MathF.Exp(-t / 0.0045f));
                 }
-                HighPass(snap, 4000f);
-                for (int i = 0; i < snap.Length; i++) output[i] += snap[i] * blast * (s.device.brake ? 1.6f : 1.3f) * boreTone;
+                HighPass(snap, 2400f * boreTone);
+                LowPass(snap, 13000f);
+                for (int i = 0; i < snap.Length; i++) output[i] += snap[i] * blast * (s.device.brake ? 1.85f : 1.55f) * boreTone;
+
+                // Subtle dry metallic chamber/receiver bite at ignition (2.8 kHz & 4.8 kHz).
+                AddImpact(output, 0.0005f, blast * 0.14f, 3400f * boreTone, 0.0028f, noise);
             }
-            // Low thump of the expanding gas: short, so it reads as weight rather than a tone.
-            AddDampedSine(output, 0.0006f, s.LowFrequency, 0.011f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.3f : 0.24f));
+            // Tight chest punch: ultra-short so it hits like pressure, never rings like a drum.
+            AddDampedSine(output, 0.0005f, s.LowFrequency, 0.0065f * MathF.Sqrt(s.cartridge.energy), blast * (suppressed ? 0.24f : 0.15f));
 
             if (suppressed)
             {
@@ -238,9 +288,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 for (int i = 0; i < length; i++)
                 {
                     float t = i / (float)SampleRate;
-                    hiss[i] = noise.Next() * 0.05f * MathF.Exp(-t / 0.03f) * Mathf.Clamp01(t / 0.003f);
+                    hiss[i] = noise.Gaussian() * 0.05f * MathF.Exp(-t / 0.03f) * Mathf.Clamp01(t / 0.003f);
                 }
-                BandPass(hiss, 3500f, 0.8f);
+                BandPass(hiss, 3200f, 0.8f);
                 Mix(output, hiss, MathF.Sqrt(s.cartridge.energy));
             }
 
@@ -260,20 +310,29 @@ namespace Helodrace.ModernWar.ModularGraph
                     AddImpact(output, lockTime, hit * (s.gasBalance < GraphWeaponPerformance.NominalLow ? 0.4f : 1f), 3200f, 0.004f, noise);
             }
 
-            // Environment: two low slapback echoes and a diffuse outdoor tail.
+            // Environment: crisp tactical early reflections (ground/nearby surfaces) and an airy outdoor tail.
             var direct = (float[])output.Clone();
-            AddEcho(output, direct, 0.085f + 0.02f * (float)noise.Unit(), 0.16f, 3200f);
-            AddEcho(output, direct, 0.19f + 0.04f * (float)noise.Unit(), 0.09f, 2000f);
+            AddEcho(output, direct, 0.016f + 0.006f * (float)noise.Unit(), 0.22f, 5200f * boreTone);
+            AddEcho(output, direct, 0.042f + 0.012f * (float)noise.Unit(), 0.16f, 3600f * boreTone);
+            AddEcho(output, direct, 0.095f + 0.022f * (float)noise.Unit(), 0.11f, 2200f * boreTone);
+            AddEcho(output, direct, 0.185f + 0.035f * (float)noise.Unit(), 0.065f, 1300f * boreTone);
             var tail = new float[length];
+            float tailLp1 = 0f, tailLp2 = 0f, tailHp = 0f;
+            float tailHpK = 1f - MathF.Exp(-2f * MathF.PI * 300f / SampleRate);
+            float tailDecay = 0.16f + 0.06f * MathF.Min(blast, 2.2f);
             for (int i = 0; i < length; i++)
             {
-                float t = i / (float)SampleRate - 0.006f;
+                float t = i / (float)SampleRate - 0.005f;
                 if (t < 0f) continue;
-                tail[i] = noise.Next() * MathF.Exp(-t / (0.18f + 0.08f * blast)) * Mathf.Clamp01(t / 0.02f);
+                float raw = noise.Gaussian() * MathF.Exp(-t / tailDecay) * Mathf.Clamp01(t / 0.018f);
+                float cutoff = (1050f + 2600f * MathF.Exp(-t / 0.12f)) * boreTone;
+                float k = 1f - MathF.Exp(-2f * MathF.PI * MathF.Min(cutoff, SampleRate * 0.45f) / SampleRate);
+                tailLp1 += k * (raw - tailLp1);
+                tailLp2 += k * (tailLp1 - tailLp2);
+                tailHp += tailHpK * (tailLp2 - tailHp);
+                tail[i] = tailLp2 - tailHp;
             }
-            LowPass(tail, 2600f * boreTone);
-            LowPass(tail, 1700f * boreTone);
-            Mix(output, tail, 0.34f * blast * (suppressed ? 0.25f : 1f));
+            Mix(output, tail, 0.28f * blast * (suppressed ? 0.20f : 1f));
 
             FadeOut(output, 0.08f);
             return output;
@@ -382,6 +441,9 @@ namespace Helodrace.ModernWar.ModularGraph
             }
 
             public float Next() => (float)(Unit() * 2.0 - 1.0);
+
+            /// <summary>Irwin-Hall approximation to Gaussian noise (variance ~1), avoiding harsh uniform-noise grit.</summary>
+            public float Gaussian() => (Next() + Next() + Next()) * 0.57735027f;
         }
     }
 }

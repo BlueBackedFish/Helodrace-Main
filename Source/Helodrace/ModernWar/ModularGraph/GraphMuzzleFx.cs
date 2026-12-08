@@ -73,8 +73,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Fireball after the jet leaves the muzzle; only strong, unsuppressed flashes make one.</summary>
         public float Fireball => Mathf.Clamp01((Intensity - 0.8f) * 1.4f) * (1f - device.flashSuppression);
 
-        /// <summary>Flash image length in map cells.</summary>
-        public float FlashCells => 0.3f + 0.5f * Mathf.Min(Intensity, 1.8f);
+        /// <summary>Flash image length in map cells (scaled with the wider flash canvas so 5.56 keeps its size while .458 never clips).</summary>
+        public float FlashCells => (0.3f + 0.5f * Mathf.Min(Intensity, 2.5f)) * 1.6f;
 
         /// <summary>Smoke image size in map cells.</summary>
         public float SmokeCells => 0.7f + 0.5f * Smoke;
@@ -120,9 +120,11 @@ namespace Helodrace.ModernWar.ModularGraph
     public static class GraphMuzzleFx
     {
         public const int FlashFrames = 6, SmokeFrames = 14, Variants = 3;
-        public const int FlashWidth = 160, FlashHeight = 80, SmokeSize = 112;
+        public const int FlashWidth = 256, FlashHeight = 160, SmokeSize = 112;
+        /// <summary>Coordinate span of the flash height (y in [-1, +1] gives generous headroom for .458 fireballs and 90-degree brake jets).</summary>
+        private const float FlashCoordHeight = 2.0f;
         /// <summary>Where the muzzle sits in each image (fraction of width, height).</summary>
-        public static readonly Vector2 FlashMuzzle = new Vector2(0.1f, 0.5f), SmokeMuzzle = new Vector2(0.18f, 0.42f);
+        public static readonly Vector2 FlashMuzzle = new Vector2(0.16f, 0.5f), SmokeMuzzle = new Vector2(0.18f, 0.42f);
         /// <summary>Seconds of game time each sequence lasts at normal speed.</summary>
         public const float FlashSeconds = 0.09f, SmokeSeconds = 1.4f;
 
@@ -222,10 +224,15 @@ namespace Helodrace.ModernWar.ModularGraph
             int seed = variant * 7919 + 13;
             float aspect = w / (float)h;
             for (int py = 0; py < h; py++)
+            {
+                float ny = py / (float)h;
+                float edgeY = Smooth(MathF.Min(ny, 1f - ny) / 0.06f);
+                float y = (ny - FlashMuzzle.Y) * FlashCoordHeight;
                 for (int px = 0; px < w; px++)
                 {
-                    float x = (px / (float)w - FlashMuzzle.X) * aspect;
-                    float y = py / (float)h - FlashMuzzle.Y;
+                    float nx = px / (float)w;
+                    float edge = edgeY * Smooth(MathF.Min(nx, 1f - nx) / 0.05f);
+                    float x = (nx - FlashMuzzle.X) * aspect * FlashCoordHeight;
                     float turbulence = Fbm(x * 9f - t * 4f, y * 9f + t * 1.5f, seed);
                     float density = strength * Jet(x, y, coneLength, tanSpread, 0.025f);
                     foreach (GraphMuzzleJet jet in s.device.jets)
@@ -249,9 +256,10 @@ namespace Helodrace.ModernWar.ModularGraph
                         float fx = x - coneLength * 0.55f, radius = 0.08f + 0.2f * Smooth(t / 0.7f);
                         density += fireball * 1.1f * MathF.Exp(-(fx * fx + y * y) / (radius * radius)) * Smooth((t - 0.1f) / 0.3f);
                     }
-                    density *= (0.45f + 1.0f * turbulence) * fade;
+                    density *= (0.45f + 1.0f * turbulence) * fade * edge;
                     pixels[py * w + px] = FlashColor(density);
                 }
+            }
             return pixels;
         }
 

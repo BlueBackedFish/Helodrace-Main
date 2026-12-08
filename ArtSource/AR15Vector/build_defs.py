@@ -32,10 +32,12 @@ LAYER = {
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
     "gas_block_low": 13.5, "optic_mount": 19.4, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
-    "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
+    "ris_lower": 13.8, "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
     # The launcher hangs below the upper handguard, so it is drawn under it (its rear housing rises behind the handguard's lower edge).
     # The cartridge (drawn by the window while loading) lies under the body and the barrel it slides into.
     "launcher_back": 13.10, "launcher_trigger": 13.11, "launcher_round": 13.12, "launcher_body": 13.13, "launcher_barrel": 13.14,
+    "eml_handguard": 14.5, "rail_panel_top": 15.1, "rail_panel_side": 15.2, "rail_panel_bottom": 15.3,
+    "rail_top": 16.2, "rail_side": 16.5,
 }
 
 # Socket points on the shared canvas (pixels).
@@ -65,6 +67,8 @@ RIFLE_GAS = (1921, 150)
 CARBINE_MUZZLE = (2028, 205)
 RIFLE_MUZZLE = (2377, 205)
 SHORT_MUZZLE = (1785, 205)
+BARREL_16_MUZZLE = (2120, 205)
+CHARLIE_ASR_SUPP = (1746, 205)
 BUFFER_FACE = (700, 205)
 # Suppressor mount on the A2 flash hider, in the hider's own (14.5-inch) position.
 HIDER_MOUNT = (1990, 205)
@@ -75,7 +79,7 @@ RAS_BOTTOM_RAIL = (1392, 268)
 HG_LOWER_M4 = (1182, 204)
 HG_LOWER_A2 = (1182, 206)
 HG_LOWER_RIS = (1195, 195)
-HG_LOWER_RIS_SEAT = (1195, 215)  # the lower half hangs 20px below where it was drawn, under the upper half's body
+HG_LOWER_RIS_SEAT = (1196, 203)  # aligned to the upper rail's screw holes, 8px below where it was drawn
 HG_LOWER_RAS = (1184, 175)
 UBGL_MOUNT = (1184, 175)   # under the barrel, ahead of the receiver: where the launcher clamps on
 CH_SEAT = (900, 150)       # where the upper receiver holds the charging handle
@@ -89,12 +93,16 @@ def L(texture, role, motion=None, pivot=None):
     return {"texture": texture, "role": role, "motion": motion, "pivot": pivot}
 
 
-def S(type_, point, capacity=1):
-    return {"type": type_, "point": point, "capacity": capacity}
+def S(type_, point, capacity=1, stepPixels=None, minStep=None, maxStep=None, railTrack=None, trackOriginStep=None, isStockTube=False):
+    return {"type": type_, "point": point, "capacity": capacity,
+            "stepPixels": stepPixels, "minStep": minStep, "maxStep": maxStep,
+            "railTrack": railTrack, "trackOriginStep": trackOriginStep,
+            "isStockTube": isStockTube}
 
 
-def P(type_, anchor=None, positions=False, loose=(), penalty=0.03):
-    return {"type": type_, "anchor": anchor, "positions": positions, "loose": list(loose), "penalty": penalty}
+def P(type_, anchor=None, positions=False, loose=(), penalty=0.03, railSpanMin=None, railSpanMax=None):
+    return {"type": type_, "anchor": anchor, "positions": positions, "loose": list(loose), "penalty": penalty,
+            "railSpanMin": railSpanMin, "railSpanMax": railSpanMax}
 
 
 PARTS = [
@@ -159,7 +167,15 @@ PARTS = [
          description="Short receiver extension notched for a sliding stock. It houses the carbine buffer and action spring.",
          layers=[L("HDG_AR15_M4A1_ColtStockTube", "buffer_tube")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
-         sockets=[S("ar15_buffer_bore_carbine", BUFFER_BORE), S("ar15_stock_carbine", CARBINE_STOCK)]),
+         sockets=[S("ar15_buffer_bore_carbine", BUFFER_BORE),
+                  S("ar15_stock_carbine", CARBINE_STOCK, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
+    dict(defName="HDG_AR15_Buffer_HK", slot="buffer_tube", massKg=0.11,
+         label="HK enhanced buffer tube",
+         description="Reinforced six-position HK416/M27 receiver extension with an enlarged castle nut and drainage ports, notched for collapsible carbine stocks.",
+         layers=[L("HDG_AR15_M27_BufferTube", "buffer_tube")],
+         parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
+         sockets=[S("ar15_buffer_bore_carbine", BUFFER_BORE),
+                  S("ar15_stock_carbine", CARBINE_STOCK, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
     dict(defName="HDG_AR15_Buffer_Rifle", slot="buffer_tube", massKg=0.12,
          label="rifle buffer tube",
          description="Full-length receiver extension inside a fixed stock. It houses the rifle buffer and the long action spring.",
@@ -210,6 +226,16 @@ PARTS = [
          layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_M4A1_M4a1upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
+                  S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
+                  S("picatinny_receiver_rear", RAIL_REAR)],
+         ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
+    dict(defName="HDG_AR15_Upper_M4A1_458", slot="upper_receiver", required=True, massKg=0.20,
+         label=".458 SOCOM flat-top upper receiver",
+         description="Flat-top carbine upper receiver with an enlarged ejection port milled to clear .458 SOCOM cases.",
+         layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_M4A1_M4a1458upper", "upper")],
+         parents=[P("ar15_upper_pins", UPPER_PINS, True)],
+         sockets=[S("ar15_barrel_458", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT),
+                  S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
                   S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
                   S("picatinny_receiver_rear", RAIL_REAR)],
          ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
@@ -302,6 +328,12 @@ PARTS = [
          description="Early rotating bolt in a bare grey finish.",
          layers=[L("HDG_AR15_M16A1_BoltHead", "bolt", "BoltCarrier")],
          parents=[P("ar15_carrier_bolt", CARRIER_BOLT, True)]),
+    dict(defName="HDG_AR15_Bolt_458", slot="bolt", required=True, massKg=0.07,
+         label=".458 SOCOM bolt",
+         description="Seven-lug rotating bolt with a widened .473-inch bolt face and extractor for .458 SOCOM cartridges.",
+         cartridge=dict(boreMm=11.63),
+         layers=[L("HDG_AR15_M4A1_Bolt458", "bolt", "BoltCarrier")],
+         parents=[P("ar15_carrier_bolt", CARRIER_BOLT, True)]),
     dict(defName="HDG_AR15_ChargingHandle_M4A1", slot="charging_handle", required=True, massKg=0.04,
          label="charging handle",
          description="Latched handle riding in the top of the upper receiver. Pulling it back cocks the rifle and chambers a round.",
@@ -366,6 +398,28 @@ PARTS = [
                   S("ar15_gas_port_rifle", RIFLE_GAS), S("ar15_delta_ring", BARREL_SEAT),
                   S("ar15_hg_cap_rifle", (1906, 205)),
                   S("ar15_ubgl_mount", UBGL_MOUNT)]),
+    dict(defName="HDG_AR15_Barrel_458_105", slot="barrel", required=True, massKg=0.68, gasDrive=1.22,
+         barrelLengthInches=10.5, muzzle=SHORT_MUZZLE,
+         cartridge=dict(boreMm=11.63, energy=2.1, velocityMs=580, bulletLengthMm=32),
+         label="10.5-inch .458 SOCOM gunner barrel",
+         description="Short heavy-bore carbine barrel chambered in .458 SOCOM with a carbine-length .875 gas journal.",
+         layers=[L("HDG_AR15_M4A1_Faxon10_5_458SocomGunnerBarrel", "barrel")],
+         parents=[P("ar15_barrel_458", BARREL_SEAT, True)],
+         sockets=[S("ar15_458_muzzle_thread", SHORT_MUZZLE), S("ar15_gas_journal_875", CARBINE_GAS),
+                  S("ar15_gas_port_carbine_875", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
+                  S("ar15_hg_cap_carbine", (1579, 205)),
+                  S("ar15_ubgl_mount", UBGL_MOUNT)]),
+    dict(defName="HDG_AR15_Barrel_458_16", slot="barrel", required=True, massKg=0.92, gasDrive=1.12,
+         barrelLengthInches=16.0, muzzle=BARREL_16_MUZZLE,
+         cartridge=dict(boreMm=11.63, energy=2.1, velocityMs=580, bulletLengthMm=32),
+         label="16-inch .458 SOCOM gunner barrel",
+         description="Sixteen-inch gunner-profile barrel chambered in .458 SOCOM with a carbine-length .875 gas journal.",
+         layers=[L("HDG_AR15_M4A1_Faxon16_458SocomGunnerBarrel", "barrel")],
+         parents=[P("ar15_barrel_458", BARREL_SEAT, True)],
+         sockets=[S("ar15_458_muzzle_thread", BARREL_16_MUZZLE), S("ar15_gas_journal_875", CARBINE_GAS),
+                  S("ar15_gas_port_carbine_875", CARBINE_GAS), S("ar15_delta_ring", BARREL_SEAT),
+                  S("ar15_hg_cap_carbine", (1579, 205)),
+                  S("ar15_ubgl_mount", UBGL_MOUNT)]),
 
     # ---- gas
     dict(defName="HDG_AR15_FrontSightBlock", slot="gas_block", massKg=0.15,
@@ -385,11 +439,28 @@ PARTS = [
          layers=[L("HDG_AR15_M16A4_SLRSentry", "gas_block_low")],
          parents=[P("ar15_gas_journal", RIFLE_GAS, True)],
          sockets=[S("ar15_gas_block_low", RIFLE_GAS)]),
+    dict(defName="HDG_AR15_GasBlock_LowProfile875", slot="gas_block", massKg=0.06,
+         label=".875 low-profile gas block",
+         description="Bored-out .875-inch low-profile gas block sized for heavy .458 SOCOM barrels under a free-floating rail.",
+         layers=[L("HDG_AR15_M4A1_M4a1LowProfile875", "gas_block_low")],
+         parents=[P("ar15_gas_journal_875", CARBINE_GAS, True)],
+         sockets=[S("ar15_gas_block_low", CARBINE_GAS)]),
+    dict(defName="HDG_AR15_GasBlock_SLRSentry8", slot="gas_block", massKg=0.08, adjustableGas=True,
+         label="Sentry 8 adjustable gas block (.875)",
+         description="Adjustable .875-inch gas block with a metering screw to tame heavy .458 SOCOM loads under a rail.",
+         layers=[L("HDG_AR15_M4A1_SLRSentry8", "gas_block_low")],
+         parents=[P("ar15_gas_journal_875", CARBINE_GAS, True)],
+         sockets=[S("ar15_gas_block_low", CARBINE_GAS)]),
     dict(defName="HDG_AR15_GasTube_Carbine", slot="gas_tube", massKg=0.03, gasSystem=True,
          label="carbine gas tube",
          description="Short gas tube running from a carbine-length gas block back into the upper receiver.",
          layers=[L("HDG_AR15_M4A1_M4CarbineGasTube", "gas_tube")],
          parents=[P("ar15_gas_port_carbine", CARBINE_GAS, True), P("ar15_gas_key_port", GAS_KEY_PORT)]),
+    dict(defName="HDG_AR15_GasTube_Carbine875", slot="gas_tube", massKg=0.03, gasSystem=True,
+         label=".875 carbine gas tube",
+         description="Carbine-length gas tube aligned for a .875-inch heavy-barrel gas block.",
+         layers=[L("HDG_AR15_M4A1_Carbine_875GasTube", "gas_tube")],
+         parents=[P("ar15_gas_port_carbine_875", CARBINE_GAS, True), P("ar15_gas_key_port", GAS_KEY_PORT)]),
     dict(defName="HDG_AR15_GasTube_Rifle", slot="gas_tube", massKg=0.04, gasSystem=True,
          label="rifle gas tube",
          description="Long gas tube running from a rifle-length gas block back into the upper receiver.",
@@ -432,26 +503,108 @@ PARTS = [
          description="Upper half of an aluminium rail system clamped to the barrel nut without touching the barrel. It closes over a low-profile gas block.",
          layers=[L("HDG_AR15_MK18_CBRISIIUpper", "handguard_upper")],
          parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_gas_block_low")],
-         sockets=[S("ar15_hg_lower", HG_LOWER_RIS_SEAT), S("ar15_hg_lower_ris", HG_LOWER_RIS_SEAT)]),
+         sockets=[S("ar15_hg_lower", HG_LOWER_RIS_SEAT), S("ar15_hg_lower_ris", HG_LOWER_RIS_SEAT),
+                  S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=6, railTrack="hg_top", trackOriginStep=15),
+                  S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=13, railTrack="hg_side", trackOriginStep=8)]),
     dict(defName="HDG_AR15_HandguardLower_RIS2", slot="handguard_lower", massKg=0.18,
          label="free-floating rail handguard lower half",
          description="Lower half of the free-floating rail system. Rails on its underside carry grips and lights.",
-         layers=[L("HDG_AR15_MK18_CBRISIIUnder", "handguard_lower")],
+         layers=[L("HDG_AR15_MK18_CBRISIIUnder", "ris_lower")],
          parents=[P("ar15_hg_lower", HG_LOWER_RIS, True), P("ar15_hg_lower_ris")],
-         sockets=[S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL)]),
+         sockets=[S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=12, railTrack="hg_bottom", trackOriginStep=8)]),
     dict(defName="HDG_AR15_Handguard_M5RAS", slot="handguard", massKg=0.23,
          label="rifle rail system handguard",
          description="Upper half of a two-piece aluminium rail system that clamps around a rifle-length barrel ahead of the delta ring. Rails run along its top and sides.",
          layers=[L("HDG_AR15_M16A4_M5RasUpper", "ras_upper"),
                  L("HDG_AR15_M16A4_HandguardBarrelCapHandguardCap", "handguard_cap")],
          parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_hg_cap_rifle")],
-         sockets=[S("ar15_hg_lower", HG_LOWER_RAS), S("ar15_hg_lower_ras", HG_LOWER_RAS)]),
+         sockets=[S("ar15_hg_lower", HG_LOWER_RAS), S("ar15_hg_lower_ras", HG_LOWER_RAS),
+                  S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=14, railTrack="hg_top", trackOriginStep=15),
+                  S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=21, railTrack="hg_side", trackOriginStep=8)]),
     dict(defName="HDG_AR15_HandguardLower_M5RAS", slot="handguard_lower", massKg=0.22,
          label="rifle rail system handguard lower half",
          description="Lower half of the rifle rail system, with a rail along its underside for grips and lights.",
          layers=[L("HDG_AR15_M16A4_M5RasUnder", "ras_lower")],
          parents=[P("ar15_hg_lower", HG_LOWER_RAS, True), P("ar15_hg_lower_ras")],
-         sockets=[S("picatinny_handguard_bottom", RAS_BOTTOM_RAIL)]),
+         sockets=[S("picatinny_handguard_bottom", RAS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=20, railTrack="hg_bottom", trackOriginStep=8)]),
+    dict(defName="HDG_AR15_Handguard_M4RAS", slot="handguard", massKg=0.16,
+         label="M4 carbine rail system handguard",
+         description="Upper half of a two-piece aluminium carbine rail system that locks between the delta ring and carbine handguard cap. Rails run along its top and sides.",
+         layers=[L("HDG_AR15_M4A1_M4RasUpper", "ras_upper"),
+                 L("HDG_AR15_M4A1_RASHandguardCap", "handguard_cap")],
+         parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_hg_cap_carbine")],
+         sockets=[S("ar15_hg_lower", (1184, 193)), S("ar15_hg_lower_m4ras", (1184, 193)),
+                  S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=1, railTrack="hg_top", trackOriginStep=15),
+                  S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=8, railTrack="hg_side", trackOriginStep=8)]),
+    dict(defName="HDG_AR15_HandguardLower_M4RAS", slot="handguard_lower", massKg=0.15,
+         label="M4 carbine rail system handguard lower half",
+         description="Lower half of the carbine rail system, with a bottom rail for foregrips and rail panels.",
+         layers=[L("HDG_AR15_M4A1_M4RasUnder", "ras_lower")],
+         parents=[P("ar15_hg_lower", (1184, 193), True), P("ar15_hg_lower_m4ras")],
+         sockets=[S("picatinny_handguard_bottom", RAS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=7, railTrack="hg_bottom", trackOriginStep=8)]),
+    # ---- KAC rail panels, AN/PEQ-15 & SureFire M600
+    dict(defName="HDG_AR15_RailPanel_Side_11Rib", slot="rail_panel_side", massKg=0.04,
+         label="11-rib side rail panel",
+         description="Full-length ribbed polymer rail cover (6.125 in) snapped onto the side Picatinny rail for heat shielding and grip.",
+         layers=[L("HDG_AR15_M4A1_KacPanelSide", "rail_panel_side")],
+         parents=[P("picatinny_handguard_side", (1400, 204), True, railSpanMin=-8, railSpanMax=7)]),
+    dict(defName="HDG_AR15_RailPanel_Side_6Rib", slot="rail_panel_side", massKg=0.025,
+         label="6-rib short side rail panel",
+         description="Short ribbed polymer rail cover (3.5 in) for the side rail, leaving room forward for a weapon light.",
+         layers=[L("HDG_AR15_M4A1_KacPanelSideShort", "rail_panel_side")],
+         parents=[P("picatinny_handguard_side", (1400, 204), True, railSpanMin=-8, railSpanMax=0)]),
+    dict(defName="HDG_AR15_RailPanel_Top_11Rib", slot="rail_panel_top", massKg=0.04,
+         label="11-rib upper rail panel",
+         description="Full-length ribbed polymer rail cover (6.125 in) snapped onto the top handguard rail.",
+         layers=[L("HDG_AR15_M4A1_KacPanelUpper", "rail_panel_top")],
+         parents=[P("picatinny_handguard_top", (1560, 130), True, railSpanMin=-15, railSpanMax=0)]),
+    dict(defName="HDG_AR15_RailPanel_Top_6Rib", slot="rail_panel_top", massKg=0.025,
+         label="6-rib short upper rail panel",
+         description="Short ribbed polymer rail cover (3.5 in) for the rear of the top handguard rail, leaving room forward for a laser aiming module.",
+         layers=[L("HDG_AR15_M4A1_KacPanelUpperShort", "rail_panel_top")],
+         parents=[P("picatinny_handguard_top", (1560, 130), True, railSpanMin=-15, railSpanMax=-7)]),
+    dict(defName="HDG_AR15_RailPanel_Bottom_11Rib", slot="rail_panel_bottom", massKg=0.04,
+         label="11-rib lower rail panel",
+         description="Full-length ribbed polymer rail cover (6.125 in) snapped onto the bottom handguard rail when no foregrip is fitted.",
+         layers=[L("HDG_AR15_M4A1_KacPanelLower", "rail_panel_bottom")],
+         parents=[P("picatinny_handguard_bottom", RAS_BOTTOM_RAIL, True, railSpanMin=-8, railSpanMax=7)]),
+    dict(defName="HDG_AR15_RailPanel_Bottom_6Rib", slot="rail_panel_bottom", massKg=0.025,
+         label="6-rib short lower rail panel",
+         description="Short ribbed polymer rail cover (3.5 in) for the rear of the bottom handguard rail, sized to sit behind a vertical foregrip.",
+         layers=[L("HDG_AR15_M4A1_KacPanelLowerShort", "rail_panel_bottom")],
+         parents=[P("picatinny_handguard_bottom", RAS_BOTTOM_RAIL, True, railSpanMin=-8, railSpanMax=0)]),
+    dict(defName="HDG_AR15_Laser_ANPEQ15", slot="rail_top", massKg=0.21,
+         label="AN/PEQ-15 aiming laser",
+         description="Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the top handguard rail.",
+         laserEmitter=(1750, 112),
+         laser=dict(color="(1,0.08,0.05,0.85)", beamWidth=0.018, dotSize=0.12, drawDot=True, maxLength=40),
+         layers=[L("HDG_AR15_MK18_AnPeq15", "rail_top")],
+         parents=[P("picatinny_handguard_top", (1560, 130), True, railSpanMin=-4, railSpanMax=5)]),
+    dict(defName="HDG_AR15_Laser_ANPEQ15_Side", slot="rail_side", massKg=0.21,
+         label="AN/PEQ-15 aiming laser (side)",
+         description="Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the side handguard rail.",
+         laserEmitter=(1753, 199),
+         laser=dict(color="(1,0.08,0.05,0.85)", beamWidth=0.018, dotSize=0.12, drawDot=True, maxLength=40),
+         layers=[L("HDG_AR15_MK18_AnPeq15Side", "rail_side")],
+         parents=[P("picatinny_handguard_side", (1400, 204), True, railSpanMin=3, railSpanMax=12)]),
+    dict(defName="HDG_AR15_Light_M600", slot="weapon_light", massKg=0.14,
+         label="M600 scout weapon light",
+         description="High-output LED weapon light with a remote pressure switch, mounted on the side handguard rail.",
+         flashlightEmitter=(1761, 192),
+         flashlight=dict(color="(1,0.95,0.75,0.28)", nearWidth=0.3, farWidth=1.45, lengthOvershoot=0.3, circleRadius=0.7,
+                         closeRange=3.5, closeRangeMinScale=0.2, maxRange=24, hediff="HD_WeaponFlashlightDazzle",
+                         intensity=1, affectsMechanoids=False, affectsAnimals=True),
+         layers=[L("HDG_AR15_MK18_SureFireM600", "rail_side")],
+         parents=[P("picatinny_handguard_side", (1400, 204), True, railSpanMin=0, railSpanMax=12)]),
+    dict(defName="HDG_AR15_Light_M600_Top", slot="rail_top", massKg=0.14,
+         label="M600 scout weapon light (top)",
+         description="High-output LED weapon light with a remote pressure switch, mounted on the top handguard rail.",
+         flashlightEmitter=(1763, 107),
+         flashlight=dict(color="(1,0.95,0.75,0.28)", nearWidth=0.3, farWidth=1.45, lengthOvershoot=0.3, circleRadius=0.7,
+                         closeRange=3.5, closeRangeMinScale=0.2, maxRange=24, hediff="HD_WeaponFlashlightDazzle",
+                         intensity=1, affectsMechanoids=False, affectsAnimals=True),
+         layers=[L("HDG_AR15_MK18_SureFireM600Top", "rail_top")],
+         parents=[P("picatinny_handguard_top", (1560, 130), True, railSpanMin=-7, railSpanMax=5)]),
     dict(defName="HDG_AR15_Underbarrel_M203", slot="underbarrel", massKg=1.36,
          label="40mm grenade launcher",
          description="Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver so that a grenade can be pushed into the breech, then slides back and locks. A trigger guard and a flip-up sight sit behind it.",
@@ -499,32 +652,241 @@ PARTS = [
          layers=[L("HDG_AR15_M16A1_USGIA1FlashHider", "muzzle")],
          parents=[P("ar15_muzzle_thread", RIFLE_MUZZLE, True)], muzzle=(2446, 206),
          muzzleDevice=dict(flashSuppression=0.5, coneSpread=8, blastGainDb=-0.5, jets=[(72, 0.45), (-72, 0.45)])),
+    dict(defName="HDG_AR15_Muzzle_458_CharlieASR", slot="muzzle", massKg=0.12,
+         label="Charlie ASR muzzle brake (.458)",
+         description="Heavy big-bore muzzle brake with dual side baffles and an external taper mount for a .458 suppressor.",
+         layers=[L("HDG_AR15_M4A1_CharlieAsrMountWithMuzzleBrake", "muzzle")],
+         parents=[P("ar15_458_muzzle_thread", SHORT_MUZZLE, True)], muzzle=(1896, 205),
+         sockets=[S("ar15_458_suppressor_mount", CHARLIE_ASR_SUPP)],
+         muzzleDevice=dict(flashSuppression=0.25, coneSpread=6, blastGainDb=3.5, jets=[(90, 0.8), (-90, 0.8)])),
+    dict(defName="HDG_AR15_Muzzle_458_KVPLinear", slot="muzzle", massKg=0.10,
+         label="KVP linear compensator (.458)",
+         description="Forward-directing linear compensator bored for .458 SOCOM, pushing muzzle blast and concussion downrange.",
+         layers=[L("HDG_AR15_M4A1_KawValleyPrecisionLinearComp_458", "muzzle")],
+         parents=[P("ar15_458_muzzle_thread", SHORT_MUZZLE, True)], muzzle=(1872, 205),
+         muzzleDevice=dict(flashSuppression=0.55, coneSpread=4, blastGainDb=-2.0, jets=[])),
+    dict(defName="HDG_AR15_Suppressor_Hybrid46M", slot="suppressor", massKg=0.45,
+         label="Hybrid 46M sound suppressor (.458)",
+         description="Modular big-bore sound suppressor rated for .458 SOCOM that locks onto a Charlie ASR mount.",
+         layers=[L("HDG_AR15_M4A1_SilencercoHybrid46m", "suppressor")],
+         parents=[P("ar15_458_suppressor_mount", CHARLIE_ASR_SUPP, True)],
+         muzzle=(2217, 205),
+         muzzleDevice=dict(flashSuppression=0.92, coneSpread=10, baffled=True, blastGainDb=-24, jets=[])),
 
     # ---- magazines
-    dict(defName="HDG_AR15_Magazine_30", slot="magazine", massKg=0.12, capacity=30,
+    dict(defName="HDG_AR15_Magazine_30", slot="magazine", massKg=0.12, capacity=30, capacity458=10,
          label="30-round STANAG magazine",
-         description="Curved aluminium box magazine holding thirty 5.56mm rounds.",
+         description="Curved aluminium box magazine holding thirty 5.56mm rounds, or ten .458 SOCOM rounds single-stack.",
          layers=[L("HDG_AR15_M4A1_Stanag30", "magazine")],
          parents=[P("ar15_magwell", MAGWELL, True)]),
-    dict(defName="HDG_AR15_Magazine_20", slot="magazine", massKg=0.09, capacity=20,
+    dict(defName="HDG_AR15_Magazine_20", slot="magazine", massKg=0.09, capacity=20, capacity458=7,
          label="20-round STANAG magazine",
-         description="Straight aluminium box magazine holding twenty 5.56mm rounds.",
+         description="Straight aluminium box magazine holding twenty 5.56mm rounds, or seven .458 SOCOM rounds single-stack.",
          layers=[L("HDG_AR15_M16A1_Stanag20", "magazine")],
          parents=[P("ar15_magwell", MAGWELL, True)]),
-    dict(defName="HDG_AR15_Magazine_EPM30", slot="magazine", massKg=0.12, capacity=30,
+    dict(defName="HDG_AR15_Magazine_EPM30", slot="magazine", massKg=0.12, capacity=30, capacity458=10,
          label="30-round enhanced performance magazine",
-         description="Tan box magazine with deep ribs along its curved body and a hard follower, holding thirty 5.56mm rounds.",
+         description="Tan box magazine with deep ribs along its curved body and a hard follower, holding thirty 5.56mm rounds or ten .458 SOCOM rounds single-stack.",
          layers=[L("HDG_AR15_M16A4_Stanag30EPM", "magazine")],
          parents=[P("ar15_magwell", MAGWELL, True)]),
-    dict(defName="HDG_AR15_Magazine_PMAG30", slot="magazine", massKg=0.12, capacity=30,
+    dict(defName="HDG_AR15_Magazine_PMAG30", slot="magazine", massKg=0.12, capacity=30, capacity458=10,
          label="30-round polymer magazine",
-         description="Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds.",
+         description="Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds or ten .458 SOCOM rounds single-stack.",
          layers=[L("HDG_AR15_M16A4_Pmag30", "magazine")],
          # Rounds of a full magazine, measured on its image (magazine_stack.py): plain body walls between
          # rows 40 and 418 (below the feed lips, above the floor plate); the last round's case head at
          # row 371, above the follower and the compressed spring.
          magazineStack=dict(bodyTop=40, bodyBottom=418, followerY=371),
          parents=[P("ar15_magwell", MAGWELL, True)]),
+    dict(defName="HDG_AR15_Magazine_Surefire60", slot="magazine", massKg=0.22, capacity=60,
+         cartridge=dict(boreMm=5.56),
+         label="60-round quad-stack magazine",
+         description="High-capacity SureFire MAG5-60 anodized aluminium quad-stack casket magazine holding sixty 5.56x45mm rounds in a wider lower body that tapers into a standard AR-15 magwell.",
+         layers=[L("HDG_AR15_M4A1_SurefireMag60", "magazine")],
+         parents=[P("ar15_magwell", MAGWELL, True)]),
+
+    # ---- CMMG Banshee 9x19mm Radial Delayed Blowback conversion suite (MkGs + Mk4)
+    dict(defName="HDG_AR15_Lower_BansheeMkGs", slot="lower_receiver", required=True, massKg=0.24,
+         label="CMMG Banshee MkGs 9mm lower receiver",
+         description="Billet-style 9x19mm AR lower receiver with an angled, flared Glock-pattern magazine well, integrated trigger guard, and extended magazine release.",
+         layers=[L("HDG_AR15_Banshee_LowerMkGs", "lower")],
+         sockets=[S("ar15_upper_pins", UPPER_PINS), S("ar15_buffer_thread", BUFFER_THREAD),
+                  S("ar15_grip_mount", GRIP_MOUNT), S("ar15_fcg_pocket", FCG_POCKET), S("ar15_magwell_glock", MAGWELL)]),
+    dict(defName="HDG_AR15_Grip_Zeroed", slot="pistol_grip", massKg=0.075,
+         label="CMMG ZEROED pistol grip",
+         description="Modern tactical pistol grip with a steeper ergonomic angle, high beavertail, and stippled grip surface.",
+         layers=[L("HDG_AR15_Banshee_ZeroedGrip", "grip")],
+         parents=[P("ar15_grip_mount", GRIP_MOUNT, True)]),
+    dict(defName="HDG_AR15_Stock_RipStock", slot="stock", massKg=0.19,
+         label="CMMG RipStock compact stock",
+         description="Ultra-compact five-position telescoping carbine stock with a minimalist buttpad and fast-deploying P3 latch.",
+         layers=[L("HDG_AR15_Banshee_RipStock", "stock")],
+         parents=[P("ar15_stock_carbine", CARBINE_STOCK, True)]),
+    dict(defName="HDG_AR15_Upper_9mm", slot="upper_receiver", required=True, massKg=0.19,
+         ejectionPort=(1055, 205), caseDeflector=(960, 195),
+         label="CMMG Banshee 9mm slick-side upper receiver",
+         description="Faceted flat-top CMMG Banshee 9mm upper receiver with an enlarged Radial Delayed Blowback ejection port, low-profile angular brass deflector, and no forward assist.",
+         layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_Banshee_Upper", "upper")],
+         parents=[P("ar15_upper_pins", UPPER_PINS, True)],
+         sockets=[S("ar15_barrel_9mm", BARREL_SEAT), S("ar15_bolt_channel_9mm", BOLT_CHANNEL),
+                  S("ar15_charging_handle", CH_SEAT),
+                  S("picatinny_receiver_front", RAIL_FRONT, stepPixels=24, minStep=-14, maxStep=2, railTrack="receiver_top", trackOriginStep=14),
+                  S("picatinny_receiver_rear", RAIL_REAR, stepPixels=24, minStep=-4, maxStep=12, railTrack="receiver_top", trackOriginStep=4)]),
+    dict(defName="HDG_AR15_Carrier_9mm", slot="bolt_carrier", required=True, massKg=0.28, gasSystem=True,
+         label="CMMG 9mm RDB bolt carrier",
+         description="Radial Delayed Blowback steel bolt carrier for CMMG Banshee 9x19mm uppers. Runs without a gas tube and uses a rotating cam slot for significantly softer recoil than straight blowback.",
+         layers=[L("HDG_AR15_Banshee_RDBCarrier", "carrier", "BoltCarrier")],
+         parents=[P("ar15_bolt_channel_9mm", BOLT_CHANNEL, True), P("ar15_buffer_face")],
+         sockets=[S("ar15_carrier_bolt_9mm", CARRIER_BOLT)]),
+    dict(defName="HDG_AR15_Bolt_9mm", slot="bolt", required=True, massKg=0.055,
+         cartridge=dict(boreMm=9.02),
+         label="CMMG 9mm RDB rotating bolt",
+         description="Multi-lug rotating 9x19mm bolt with beveled locking lugs that mechanically delay unlocking under chamber pressure.",
+         layers=[L("HDG_AR15_Banshee_RDBBolt", "bolt", "BoltCarrier")],
+         parents=[P("ar15_carrier_bolt_9mm", CARRIER_BOLT, True)]),
+    dict(defName="HDG_AR15_Barrel_9mm_5", slot="barrel", required=True, massKg=0.32, gasDrive=0.95,
+         barrelLengthInches=5, muzzle=(1452, 205),
+         cartridge=dict(boreMm=9.02, energy=0.30, velocityMs=345, bulletLengthMm=15),
+         label="CMMG Banshee 5-inch 9mm RDB barrel",
+         description="Ultra-compact 5-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.",
+         layers=[L("HDG_AR15_Banshee_Barrel5", "barrel")],
+         parents=[P("ar15_barrel_9mm", BARREL_SEAT, True)],
+         sockets=[S("ar15_9mm_muzzle_thread", (1452, 205)), S("ar15_delta_ring", BARREL_SEAT)]),
+    dict(defName="HDG_AR15_Barrel_9mm_8", slot="barrel", required=True, massKg=0.46, gasDrive=0.95,
+         barrelLengthInches=8, muzzle=(1633, 205),
+         cartridge=dict(boreMm=9.02, energy=0.34, velocityMs=375, bulletLengthMm=15),
+         label="CMMG Banshee 8-inch 9mm RDB barrel",
+         description="Balanced 8-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.",
+         layers=[L("HDG_AR15_Banshee_Barrel8", "barrel")],
+         parents=[P("ar15_barrel_9mm", BARREL_SEAT, True)],
+         sockets=[S("ar15_9mm_muzzle_thread", (1633, 205)), S("ar15_delta_ring", BARREL_SEAT)]),
+    dict(defName="HDG_AR15_Handguard_EML4", slot="handguard", massKg=0.14,
+         label="CMMG EML4 M-LOK handguard",
+         description="Compact 4.25-inch free-floating aluminium M-LOK handguard with a full top Picatinny rail and an integrated angled front handstop lip, sized for 5-inch Banshee barrels.",
+         layers=[L("HDG_AR15_Banshee_EML4", "eml_handguard")],
+         parents=[P("ar15_delta_ring", BARREL_SEAT, True)],
+         sockets=[S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=-7, railTrack="hg_top", trackOriginStep=15),
+                  S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=0, railTrack="hg_side", trackOriginStep=8),
+                  S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=0, railTrack="hg_bottom", trackOriginStep=8)]),
+    dict(defName="HDG_AR15_Handguard_EML7", slot="handguard", massKg=0.19,
+         label="CMMG EML7 M-LOK handguard",
+         description="Seven-inch free-floating aluminium M-LOK handguard with split front and rear top Picatinny rails, three M-LOK slots per side, and an integrated front handstop lip, sized for 8-inch Banshee barrels.",
+         layers=[L("HDG_AR15_Banshee_EML7", "eml_handguard")],
+         parents=[P("ar15_delta_ring", BARREL_SEAT, True)],
+         conflicts=[dict(part="HDG_AR15_Barrel_9mm_5", reasonKey="HDG_Conflict_EML7_Barrel5")],
+         sockets=[S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=0, railTrack="hg_top", trackOriginStep=15),
+                  S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=6, railTrack="hg_side", trackOriginStep=8),
+                  S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=7, railTrack="hg_bottom", trackOriginStep=8)]),
+    dict(defName="HDG_AR15_Muzzle_9mm_ZeroedLinear", slot="muzzle", massKg=0.075, muzzle=(1726, 205),
+         muzzleDevice=dict(flashSuppression=0.55, coneSpread=4, blastGainDb=-2.5),
+         label="CMMG ZEROED 9mm linear compensator",
+         description="Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.",
+         layers=[L("HDG_AR15_Banshee_ZeroedLinearComp", "muzzle")],
+         parents=[P("ar15_9mm_muzzle_thread", (1633, 205), True)]),
+    dict(defName="HDG_AR15_Muzzle_9mm_3Lug", slot="muzzle", massKg=0.06, muzzle=(1836, 205),
+         muzzleDevice=dict(flashSuppression=0.35, coneSpread=6, blastGainDb=-1),
+         label="9mm 3-lug quick-detach mount",
+         description="Three-lug quick-detach barrel adapter and knurled thread protector for 9x19mm submachine gun suppressors.",
+         layers=[L("HDG_AR15_M4A1_Ar9_3LugMount", "muzzle")],
+         parents=[P("ar15_9mm_muzzle_thread", (1784, 205), True)],
+         sockets=[S("ar15_9mm_suppressor_mount", (1745, 205))]),
+    dict(defName="HDG_AR15_Suppressor_9mm", slot="suppressor", massKg=0.31, muzzle=(2217, 205),
+         muzzleDevice=dict(flashSuppression=0.95, coneSpread=3, baffled=True, blastGainDb=-22),
+         label="Obsidian 9 modular 9mm suppressor",
+         description="Slim modular 9x19mm pistol-caliber suppressor locking onto a 3-lug muzzle mount.",
+         layers=[L("HDG_AR15_M4A1_Ar9_9mmSuppressor", "suppressor")],
+         parents=[P("ar15_9mm_suppressor_mount", (1745, 205), True)]),
+    dict(defName="HDG_AR15_Magazine_Glock33", slot="magazine", massKg=0.18, capacity=33,
+         cartridge=dict(boreMm=9.02), magazineRound=(1010, 223),
+         label="Glock 33-round 9mm magazine",
+         description="Extended polymer-over-steel 33-round double-stack 9x19mm Glock stick magazine for CMMG Banshee MkGs lower receivers.",
+         layers=[L("HDG_AR15_Banshee_GlockMag33", "magazine")],
+         parents=[P("ar15_magwell_glock", MAGWELL, True)]),
+    dict(defName="HDG_AR15_Magazine_Glock17", slot="magazine", massKg=0.11, capacity=17,
+         cartridge=dict(boreMm=9.02), magazineRound=(1010, 223),
+         label="Glock 17-round 9mm magazine",
+         description="Standard-length polymer-over-steel 17-round 9x19mm Glock magazine for compact CMMG Banshee MkGs builds.",
+         layers=[L("HDG_AR15_Banshee_GlockMag17", "magazine")],
+         parents=[P("ar15_magwell_glock", MAGWELL, True)]),
+    dict(defName="HDG_AR15_Magazine_9mm_ARC33", slot="magazine", massKg=0.19, capacity=33,
+         cartridge=dict(boreMm=9.02), magazineRound=(1010, 223),
+         label="CMMG Gen II 33-round 9mm AR magazine",
+         description="Curved polymer 9x19mm AR conversion magazine holding thirty-three rounds, allowing standard AR-15 Mk4 lower receivers to feed CMMG Radial Delayed Blowback uppers without a magwell adapter.",
+         layers=[L("HDG_AR15_Banshee_ARCMag33", "magazine")],
+         parents=[P("ar15_magwell", MAGWELL, True)]),
+
+    # ---- M27 IAR / HK416D Short-Stroke Gas Piston Suite (shares AR-15 mags, FCG, buffer, muzzle, optics)
+    dict(defName="HDG_AR15_Lower_M27IAR", slot="lower_receiver", required=True, massKg=0.27,
+         label="M27 IAR / HK416D lower receiver",
+         description="Forged aluminium HK416D lower receiver for the USMC M27 Infantry Automatic Rifle, featuring a straight STANAG-compatible magazine well, oversized winter trigger guard, and ambidextrous safety selector.",
+         layers=[L("HDG_AR15_M27_Lower", "lower")],
+         sockets=[S("ar15_upper_pins", UPPER_PINS), S("ar15_buffer_thread", BUFFER_THREAD),
+                  S("ar15_grip_mount", GRIP_MOUNT), S("ar15_fcg_pocket", FCG_POCKET), S("ar15_magwell", MAGWELL)]),
+    dict(defName="HDG_AR15_Upper_M27IAR", slot="upper_receiver", required=True, massKg=0.26,
+         ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR,
+         label="M27 IAR / HK416 upper receiver",
+         description="Reinforced raised-rail (+9mm) HK416 upper receiver machined to clear the short-stroke gas piston operating rod while keeping a continuous top Picatinny rail with the free-float handguard.",
+         layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_M27_Upper", "upper")],
+         parents=[P("ar15_upper_pins", UPPER_PINS, True)],
+         sockets=[S("hk416_barrel_seat", BARREL_SEAT), S("hk416_bolt_channel", BOLT_CHANNEL),
+                  S("ar15_charging_handle", CH_SEAT),
+                  # 13 rail slots on the raised (+15px) HK416 top rail, matching the 13 teeth of HDG_AR15_M27_Upper.
+                  S("picatinny_receiver_front", (1072, 120), stepPixels=24, minStep=-11, maxStep=1, railTrack="receiver_top", trackOriginStep=11),
+                  S("picatinny_receiver_rear", (832, 120), stepPixels=24, minStep=-1, maxStep=11, railTrack="receiver_top", trackOriginStep=1)]),
+    dict(defName="HDG_AR15_Carrier_HK416", slot="bolt_carrier", required=True, massKg=0.29, gasSystem=True,
+         label="HK416 short-stroke piston bolt carrier",
+         description="Heavy steel HK416 bolt carrier with an integral solid piston strike anvil in place of a gas key and enlarged rear anti-tilt skis for sustained automatic fire.",
+         layers=[L("HDG_AR15_M27_PistonCarrier", "carrier", "BoltCarrier")],
+         parents=[P("hk416_bolt_channel", BOLT_CHANNEL, True), P("ar15_buffer_face")],
+         sockets=[S("ar15_carrier_bolt", CARRIER_BOLT)]),
+    dict(defName="HDG_AR15_Bolt_HK416", slot="bolt", required=True, massKg=0.07,
+         label="HK416 reinforced bolt",
+         description="Darkened high-strength steel seven-lug HK416 rotating bolt without gas rings, built for short-stroke piston operation and sustained automatic fire.",
+         layers=[L("HDG_AR15_M27_BoltHead", "bolt", "BoltCarrier")],
+         parents=[P("ar15_carrier_bolt", CARRIER_BOLT, True)]),
+    dict(defName="HDG_AR15_ChargingHandle_HK", slot="charging_handle", required=True, massKg=0.04,
+         label="HK extended-latch charging handle",
+         description="Forged aluminium charging handle fitted with an enlarged HK tactical latch for positive manipulation under optics.",
+         layers=[L("HDG_AR15_M27_ChargingHandle", "charging_handle", "ChargingHandle"),
+                 L("HDG_AR15_M27_ChargingHandleUpper", "charging_handle_upper", "ChargingHandle")],
+         parents=[P("ar15_charging_handle", CH_SEAT, True)]),
+    dict(defName="HDG_AR15_Barrel_M27_165", slot="barrel", required=True, massKg=0.92, gasDrive=1.05,
+         barrelLengthInches=16.5, muzzle=(2151, 205),
+         cartridge=dict(boreMm=5.56, energy=1.04, velocityMs=915, bulletLengthMm=23),
+         label="M27 IAR 16.5-inch heavy barrel",
+         description="Cold hammer-forged 16.5-inch free-floating heavy 5.56x45mm barrel for the M27 IAR, fitted with an integral bayonet lug and heavy HK barrel nut.",
+         layers=[L("HDG_AR15_M27_Barrel165", "barrel")],
+         parents=[P("hk416_barrel_seat", BARREL_SEAT, True)],
+         sockets=[S("ar15_muzzle_thread", (2151, 205)), S("hk416_gas_journal", (1660, 185)), S("hk416_handguard_mount", BARREL_SEAT)]),
+    dict(defName="HDG_AR15_GasBlock_M27", slot="gas_block", required=True, massKg=0.14, adjustableGas=True,
+         label="HK416 / M27 piston gas block",
+         description="Pinned steel short-stroke piston gas block with a forward gas cylinder regulator and integrated side sling loop.",
+         layers=[L("HDG_AR15_M27_GasBlock", "gas_block_low")],
+         parents=[P("hk416_gas_journal", (1660, 185), True)],
+         sockets=[S("hk416_piston_port", (1612, 158))]),
+    dict(defName="HDG_AR15_Piston_HK416", slot="gas_tube", required=True, massKg=0.11, gasSystem=True,
+         label="HK416 short-stroke gas piston & rod",
+         description="Self-regulating short-stroke gas piston head with steel sealing rings, operating push rod, and return spring that drive the HK416 bolt carrier without blowing hot propellant gas into the receiver.",
+         layers=[L("HDG_AR15_M27_PistonRod", "gas_tube")],
+         parents=[P("hk416_piston_port", (1612, 158), True)]),
+    dict(defName="HDG_AR15_Handguard_M27Quad", slot="handguard", massKg=0.34,
+         label="M27 IAR 11-inch HK quad-rail handguard",
+         description="Free-floating 11-inch aluminium quad-rail handguard locking onto the HK416 barrel nut with a single cross-bolt, matching the raised upper receiver rail height.",
+         layers=[L("HDG_AR15_M27_QuadRail11", "eml_handguard")],
+         parents=[P("hk416_handguard_mount", BARREL_SEAT, True)],
+         sockets=[S("picatinny_handguard_top", (1560, 116), stepPixels=24, minStep=-15, maxStep=6, railTrack="hg_top", trackOriginStep=15),
+                  S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=12, railTrack="hg_side", trackOriginStep=8),
+                  S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=12, railTrack="hg_bottom", trackOriginStep=8)]),
+    dict(defName="HDG_AR15_Stock_HKE1", slot="stock", massKg=0.32,
+         label="HK E1 convex buttstock",
+         description="Reinforced polymer six-position collapsible stock with a wide cheek weld, ribbed convex rubber recoil pad, and integral sling loop, standard on the M27 IAR.",
+         layers=[L("HDG_AR15_M27_StockHKE1", "stock")],
+         parents=[P("ar15_stock_carbine", CARBINE_STOCK, True)]),
+    dict(defName="HDG_AR15_Grip_HKV2", slot="pistol_grip", massKg=0.08,
+         label="HK V2 battle grip",
+         description="Ergonomic polymer pistol grip with a high beavertail backstrap and internal storage compartment, standard on HK416 and M27 IAR rifles.",
+         layers=[L("HDG_AR15_M27_GripHKV2", "grip")],
+         parents=[P("ar15_grip_mount", GRIP_MOUNT, True)]),
 ]
 
 
@@ -548,20 +910,26 @@ PART_STATS = {
     "HDG_AR15_Grip_A1": dict(stats=ST(aimSpeed=2.0, aimStability=2.5, massPositionMeters=-0.05)),
     "HDG_AR15_Grip_A2": dict(stats=ST(aimSpeed=2.3, aimStability=3, massPositionMeters=-0.05)),
     "HDG_AR15_Buffer_Carbine": dict(stats=ST(massPositionMeters=-0.15)),
+    "HDG_AR15_Buffer_HK": dict(stats=ST(massPositionMeters=-0.15)),
     "HDG_AR15_Buffer_Rifle": dict(stats=ST(massPositionMeters=-0.2)),
     "HDG_AR15_ActionBuffer_Carbine": dict(stats=ST(massPositionMeters=-0.15)),
     "HDG_AR15_ActionBuffer_Rifle": dict(stats=ST(massPositionMeters=-0.2)),
     # Stocks
     "HDG_AR15_Stock_M4": dict(stats=ST(aimSpeed=2.95, momentOfInertia=0.002, massPositionMeters=-0.12),
-                              stock=dict(support=0.9, lengthMeters=0.22)),
+                              stock=dict(adjustable=True, retractedOffset=0, extendedOffset=-5,
+                                         retractedSupport=0.84, extendedSupport=0.92,
+                                         retractedLengthMeters=0.18, extendedLengthMeters=0.26)),
     "HDG_AR15_Stock_A1": dict(stats=ST(aimSpeed=1.8, momentOfInertia=0.004, massPositionMeters=-0.12),
                               stock=dict(support=0.94, lengthMeters=0.255)),
     "HDG_AR15_Stock_A2": dict(stats=ST(aimSpeed=1.6, momentOfInertia=0.005, massPositionMeters=-0.12),
                               stock=dict(support=0.95, lengthMeters=0.27)),
     "HDG_AR15_Stock_B5": dict(stats=ST(aimSpeed=2.8, momentOfInertia=0.003, massPositionMeters=-0.12),
-                              stock=dict(support=0.93, lengthMeters=0.22)),
+                              stock=dict(adjustable=True, retractedOffset=0, extendedOffset=-5,
+                                         retractedSupport=0.87, extendedSupport=0.95,
+                                         retractedLengthMeters=0.19, extendedLengthMeters=0.27)),
     # Uppers and sights
     "HDG_AR15_Upper_M4A1": dict(stats=ST(aimSpeed=-0.325)),
+    "HDG_AR15_Upper_M4A1_458": dict(stats=ST(aimSpeed=-0.325)),
     "HDG_AR15_Upper_M16A1": dict(stats=ST(aimSpeed=-0.325), sight="IronRear"),
     "HDG_AR15_Upper_M16A2": dict(stats=ST(aimSpeed=-0.325), sight="IronRear"),
     "HDG_AR15_Upper_M16A4": dict(stats=ST(aimSpeed=-0.325)),
@@ -579,6 +947,10 @@ PART_STATS = {
                                           rangeAdjustmentPercent=8, massPositionMeters=0.254)),
     "HDG_AR15_Barrel_20Pencil": dict(stats=ST(mechanicalPrecision=2, momentOfInertia=0.009, rangeAdjustmentPercent=5,
                                               massPositionMeters=0.254)),
+    "HDG_AR15_Barrel_458_105": dict(stats=ST(mechanicalPrecision=-2.5, momentOfInertia=0.005, rangeAdjustmentPercent=-18,
+                                              massPositionMeters=0.14)),
+    "HDG_AR15_Barrel_458_16": dict(stats=ST(mechanicalPrecision=1.5, momentOfInertia=0.009, rangeAdjustmentPercent=-8,
+                                             massPositionMeters=0.20)),
     # Gas blocks with a front sight post
     "HDG_AR15_FrontSightBlock": dict(stats=ST(aimSpeed=-0.065, massPositionMeters=0.35), sight="IronFront"),
     "HDG_AR15_GasBlock_SLRSentry": dict(stats=ST(aimSpeed=-0.065, massPositionMeters=0.45), sight="IronFront"),
@@ -605,14 +977,67 @@ PART_STATS = {
                                           lengthExtensionMeters=0.05)),
     "HDG_AR15_Suppressor_RC2": dict(stats=ST(recoilImpulse=-2, muzzleRise=-2.1, aimSpeed=-4.3, momentOfInertia=0.008,
                                              massPositionMeters=0.55, lengthExtensionMeters=0.16)),
+    "HDG_AR15_Muzzle_458_CharlieASR": dict(stats=ST(recoilImpulse=-1.6, muzzleRise=-1.8, aimSpeed=-0.45, massPositionMeters=0.48,
+                                                    lengthExtensionMeters=0.05)),
+    "HDG_AR15_Muzzle_458_KVPLinear": dict(stats=ST(recoilImpulse=-0.9, muzzleRise=-1.0, aimSpeed=-0.35, massPositionMeters=0.48,
+                                                   lengthExtensionMeters=0.045)),
+    "HDG_AR15_Suppressor_Hybrid46M": dict(stats=ST(recoilImpulse=-2.2, muzzleRise=-2.2, aimSpeed=-3.8, momentOfInertia=0.007,
+                                                   massPositionMeters=0.55, lengthExtensionMeters=0.17)),
     # Magazines: a longer magazine sticks further below the rifle.
     "HDG_AR15_Magazine_30": dict(stats=ST(aimSpeed=-0.65, momentOfInertia=0.002, massPositionMeters=-0.04)),
     "HDG_AR15_Magazine_20": dict(stats=ST(aimSpeed=-0.325, massPositionMeters=-0.04)),
     "HDG_AR15_Magazine_EPM30": dict(stats=ST(aimSpeed=-0.65, momentOfInertia=0.002, massPositionMeters=-0.04)),
     "HDG_AR15_Magazine_PMAG30": dict(stats=ST(aimSpeed=-0.65, momentOfInertia=0.002, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_Surefire60": dict(stats=ST(aimSpeed=-1.35, momentOfInertia=0.005, massPositionMeters=-0.03)),
+    # M4 RAS, KAC panels, AN/PEQ-15 & M600
+    "HDG_AR15_Handguard_M4RAS": dict(stats=ST(aimSpeed=0.3, momentOfInertia=0.003, massPositionMeters=0.16)),
+    "HDG_AR15_HandguardLower_M4RAS": dict(stats=ST(aimSpeed=0.3, momentOfInertia=0.003, massPositionMeters=0.16)),
+    "HDG_AR15_RailPanel_Side_11Rib": dict(stats=ST(aimSpeed=0.35, aimStability=0.7, massPositionMeters=0.16)),
+    "HDG_AR15_RailPanel_Side_6Rib": dict(stats=ST(aimSpeed=0.2, aimStability=0.4, massPositionMeters=0.14)),
+    "HDG_AR15_RailPanel_Top_11Rib": dict(stats=ST(aimSpeed=0.35, aimStability=0.7, massPositionMeters=0.16)),
+    "HDG_AR15_RailPanel_Top_6Rib": dict(stats=ST(aimSpeed=0.2, aimStability=0.4, massPositionMeters=0.14)),
+    "HDG_AR15_RailPanel_Bottom_11Rib": dict(stats=ST(aimSpeed=0.35, aimStability=0.7, massPositionMeters=0.16)),
+    "HDG_AR15_RailPanel_Bottom_6Rib": dict(stats=ST(aimSpeed=0.2, aimStability=0.4, massPositionMeters=0.14)),
+    "HDG_AR15_Laser_ANPEQ15": dict(stats=ST(aimSpeed=2.0, aimStability=1.5, mechanicalPrecision=1.0, momentOfInertia=0.002, massPositionMeters=0.24)),
+    "HDG_AR15_Laser_ANPEQ15_Side": dict(stats=ST(aimSpeed=2.0, aimStability=1.5, mechanicalPrecision=1.0, momentOfInertia=0.002, massPositionMeters=0.24)),
+    "HDG_AR15_Light_M600": dict(stats=ST(aimSpeed=0.8, identificationDistanceMeters=40, momentOfInertia=0.001, massPositionMeters=0.24)),
+    "HDG_AR15_Light_M600_Top": dict(stats=ST(aimSpeed=0.8, identificationDistanceMeters=40, momentOfInertia=0.001, massPositionMeters=0.24)),
+    # CMMG Banshee 9mm suite
+    "HDG_AR15_Lower_BansheeMkGs": dict(stats=ST(aimSpeed=0.35)),
+    "HDG_AR15_Grip_Zeroed": dict(stats=ST(aimSpeed=2.6, aimStability=3.2, massPositionMeters=-0.05)),
+    "HDG_AR15_Stock_RipStock": dict(stats=ST(aimSpeed=3.4, momentOfInertia=0.0015, massPositionMeters=-0.1),
+                                    stock=dict(adjustable=True, retractedOffset=0, extendedOffset=-5,
+                                               retractedSupport=0.78, extendedSupport=0.88,
+                                               retractedLengthMeters=0.14, extendedLengthMeters=0.22)),
+    "HDG_AR15_Upper_9mm": dict(stats=ST(aimSpeed=-0.15)),
+    "HDG_AR15_Carrier_9mm": dict(stats=ST(recoilImpulse=-0.6, muzzleRise=-0.5)),
+    "HDG_AR15_Barrel_9mm_5": dict(stats=ST(recoilImpulse=-1.5, muzzleRise=-1.1, aimSpeed=2.4, mechanicalPrecision=-4.2, momentOfInertia=0.002, rangeAdjustmentPercent=-32, massPositionMeters=0.08)),
+    "HDG_AR15_Barrel_9mm_8": dict(stats=ST(recoilImpulse=-1.6, muzzleRise=-1.3, aimSpeed=1.6, mechanicalPrecision=-3.2, momentOfInertia=0.003, rangeAdjustmentPercent=-26, massPositionMeters=0.11)),
+    "HDG_AR15_Handguard_EML4": dict(stats=ST(aimSpeed=0.85, aimStability=0.8, mechanicalPrecision=0.8, momentOfInertia=0.0015, massPositionMeters=0.1)),
+    "HDG_AR15_Handguard_EML7": dict(stats=ST(aimSpeed=0.55, aimStability=1.1, mechanicalPrecision=1.0, momentOfInertia=0.0022, massPositionMeters=0.13)),
+    "HDG_AR15_Muzzle_9mm_ZeroedLinear": dict(stats=ST(recoilImpulse=-0.5, muzzleRise=-0.6, aimSpeed=-0.15, lengthExtensionMeters=0.038, massPositionMeters=0.4)),
+    "HDG_AR15_Muzzle_9mm_3Lug": dict(stats=ST(lengthExtensionMeters=0.03, massPositionMeters=0.44)),
+    "HDG_AR15_Suppressor_9mm": dict(stats=ST(recoilImpulse=-0.4, muzzleRise=-0.5, aimSpeed=-0.9, momentOfInertia=0.008, lengthExtensionMeters=0.17, massPositionMeters=0.5)),
+    "HDG_AR15_Magazine_Glock33": dict(stats=ST(aimSpeed=-0.3, momentOfInertia=0.0018, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_Glock17": dict(stats=ST(aimSpeed=0.1, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_9mm_ARC33": dict(stats=ST(aimSpeed=-0.35, momentOfInertia=0.002, massPositionMeters=-0.04)),
+    # M27 IAR / HK416D short-stroke piston suite
+    "HDG_AR15_Lower_M27IAR": dict(stats=ST(aimSpeed=0.15, aimStability=0.4)),
+    "HDG_AR15_Upper_M27IAR": dict(stats=ST(aimSpeed=-0.25, mechanicalPrecision=0.5)),
+    "HDG_AR15_Carrier_HK416": dict(stats=ST(recoilImpulse=-0.2, muzzleRise=-0.25, aimStability=0.5)),
+    "HDG_AR15_ChargingHandle_HK": dict(stats=ST(aimSpeed=0.2)),
+    "HDG_AR15_Barrel_M27_165": dict(stats=ST(recoilImpulse=-0.6, muzzleRise=-0.5, aimSpeed=-0.4, mechanicalPrecision=2.2, momentOfInertia=0.004, rangeAdjustmentPercent=8, massPositionMeters=0.22)),
+    "HDG_AR15_GasBlock_M27": dict(stats=ST(massPositionMeters=0.24)),
+    "HDG_AR15_Piston_HK416": dict(stats=ST(recoilImpulse=-0.3, muzzleRise=-0.35, aimStability=0.6, massPositionMeters=0.18)),
+    "HDG_AR15_Handguard_M27Quad": dict(stats=ST(aimSpeed=0.15, aimStability=1.4, mechanicalPrecision=1.2, momentOfInertia=0.004, massPositionMeters=0.18)),
+    "HDG_AR15_Stock_HKE1": dict(stats=ST(aimSpeed=2.7, aimStability=0.8, momentOfInertia=0.003, massPositionMeters=-0.12),
+                                stock=dict(adjustable=True, retractedOffset=0, extendedOffset=-5,
+                                           retractedSupport=0.88, extendedSupport=0.96,
+                                           retractedLengthMeters=0.20, extendedLengthMeters=0.28)),
+    "HDG_AR15_Grip_HKV2": dict(stats=ST(aimSpeed=2.5, aimStability=3.4, massPositionMeters=-0.05)),
 }
 STAT_ORDER = ("recoilImpulse", "muzzleRise", "aimSpeed", "aimStability", "mechanicalPrecision", "momentOfInertia",
-              "rangeAdjustmentPercent", "lengthExtensionMeters", "massPositionMeters")
+              "identificationDistanceMeters", "rangeAdjustmentPercent", "lengthExtensionMeters", "massPositionMeters")
 
 
 def point(p):
@@ -635,7 +1060,7 @@ def build():
         if part["slot"] == "upper_receiver":
             part["chamberRound"] = rounds["chamber"]
         elif part["slot"] == "magazine":
-            part["magazineRound"] = rounds["magazine"]
+            part.setdefault("magazineRound", rounds["magazine"])
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            "<!-- Generated by ArtSource/AR15Vector/build_defs.py from manifest.json. Edit the script, not this file. -->",
            "<Defs>"]
@@ -646,9 +1071,16 @@ def build():
         out.append("    <description>%s</description>" % escape(part["description"]))
         out.append("    <family>%s</family>" % FAMILY)
         out.append("    <slot>%s</slot>" % part["slot"])
-        for key in ("massKg", "gasDrive", "bufferMass", "capacity", "barrelLengthInches"):
+        for key in ("massKg", "gasDrive", "bufferMass", "capacity", "capacity458", "barrelLengthInches"):
             if key in part:
                 out.append("    <%s>%g</%s>" % (key, part[key], key))
+        cart = part.get("cartridge")
+        if cart:
+            out.append("    <cartridge>")
+            for ckey in ("boreMm", "energy", "velocityMs", "bulletLengthMm"):
+                if ckey in cart:
+                    out.append("      <%s>%g</%s>" % (ckey, cart[ckey], ckey))
+            out.append("    </cartridge>")
         if "burst" in part:
             out.append("    <burst>%d</burst>" % part["burst"])
         for key in ("required", "gasSystem", "adjustableGas"):
@@ -666,9 +1098,26 @@ def build():
                 assert (x, y) == (first[0], first[1]), "all cartridges of a launcher start at one point"
                 out.append("      <li><ammo>%s</ammo><texPath>%s%s</texPath><size>%d,%d</size></li>" % (ammo, TEX, texture, w, h))
             out.append("    </launcherRounds>")
-        for key in ("ejectionPort", "muzzle", "chamberRound", "magazineRound"):
+        for key in ("ejectionPort", "muzzle", "chamberRound", "magazineRound", "laserEmitter", "flashlightEmitter"):
             if key in part:
                 out.append("    <%s>%s</%s>" % (key, point(part[key]), key))
+        if part.get("laser"):
+            las = part["laser"]
+            out.append("    <laser>")
+            for lk in ("color", "beamWidth", "dotSize", "drawDot", "maxLength"):
+                if lk in las:
+                    v = "true" if las[lk] is True else ("false" if las[lk] is False else las[lk])
+                    out.append("      <%s>%s</%s>" % (lk, v, lk))
+            out.append("    </laser>")
+        if part.get("flashlight"):
+            fl = part["flashlight"]
+            out.append("    <flashlight>")
+            for fk in ("color", "nearWidth", "farWidth", "lengthOvershoot", "circleRadius", "closeRange",
+                       "closeRangeMinScale", "maxRange", "hediff", "intensity", "affectsMechanoids", "affectsAnimals"):
+                if fk in fl:
+                    v = "true" if fl[fk] is True else ("false" if fl[fk] is False else fl[fk])
+                    out.append("      <%s>%s</%s>" % (fk, v, fk))
+            out.append("    </flashlight>")
         if "caseDeflector" in part:
             out.append("    <!-- Front face of the brass deflector, just behind the port. -->")
             out.append("    <caseDeflector>%s</caseDeflector>" % point(part["caseDeflector"]))
@@ -688,6 +1137,18 @@ def build():
                 out.append("        <li>%.1f,%.1f,%.1f</li>" % (mx + x, my + y, angle))
             out.append("      </rounds>")
             out.append("    </magazineStack>")
+            if part.get("capacity458") and "HDG_AR15_Round_458Socom" in boxes:
+                round_size_458 = boxes["HDG_AR15_Round_458Socom"][2:]
+                poses_458, _ = magazine_stack.stack_poses(os.path.join(TEX_DIR, texture + ".png"), top_round, round_size_458,
+                                                          part["capacity458"], stack["bodyTop"], stack["bodyBottom"], stack["followerY"])
+                out.append("    <magazineStack458>")
+                out.append("      <singleStack>true</singleStack>")
+                out.append("      <roundSize>%d,%d</roundSize>" % round_size_458)
+                out.append("      <rounds>")
+                for x, y, angle in poses_458:
+                    out.append("        <li>%.1f,%.1f,%.1f</li>" % (mx + x, my + y, angle))
+                out.append("      </rounds>")
+                out.append("    </magazineStack458>")
         device = part.get("muzzleDevice")
         if device:
             out.append("    <muzzleDevice>")
@@ -712,9 +1173,17 @@ def build():
                 "<%s>%g</%s>" % (key, stats[key], key) for key in STAT_ORDER if key in stats))
         if extra.get("stock"):
             stock = extra["stock"]
-            out.append("    <stock><retractedSupport>%g</retractedSupport><extendedSupport>%g</extendedSupport>"
-                       "<retractedLengthMeters>%g</retractedLengthMeters><extendedLengthMeters>%g</extendedLengthMeters></stock>"
-                       % (stock["support"], stock["support"], stock["lengthMeters"], stock["lengthMeters"]))
+            if stock.get("adjustable"):
+                out.append("    <stock><adjustable>true</adjustable><retractedOffset>%g</retractedOffset><extendedOffset>%g</extendedOffset>"
+                           "<retractedSupport>%g</retractedSupport><extendedSupport>%g</extendedSupport>"
+                           "<retractedLengthMeters>%g</retractedLengthMeters><extendedLengthMeters>%g</extendedLengthMeters></stock>"
+                           % (stock["retractedOffset"], stock["extendedOffset"],
+                              stock["retractedSupport"], stock["extendedSupport"],
+                              stock["retractedLengthMeters"], stock["extendedLengthMeters"]))
+            else:
+                out.append("    <stock><retractedSupport>%g</retractedSupport><extendedSupport>%g</extendedSupport>"
+                           "<retractedLengthMeters>%g</retractedLengthMeters><extendedLengthMeters>%g</extendedLengthMeters></stock>"
+                           % (stock["support"], stock["support"], stock["lengthMeters"], stock["lengthMeters"]))
         if extra.get("sight"):
             out.append("    <sight><kind>%s</kind></sight>" % extra["sight"])
         out.append("    <layers>")
@@ -743,13 +1212,34 @@ def build():
                 if link["loose"]:
                     out.append("        <looseTypes>%s</looseTypes>" % "".join("<li>%s</li>" % t for t in link["loose"]))
                     out.append("        <loosePenalty>%g</loosePenalty>" % link["penalty"])
+                if link.get("railSpanMin") is not None:
+                    out.append("        <railSpanMin>%d</railSpanMin>" % link["railSpanMin"])
+                if link.get("railSpanMax") is not None:
+                    out.append("        <railSpanMax>%d</railSpanMax>" % link["railSpanMax"])
                 out.append("      </li>")
             out.append("    </parents>")
+        if part.get("conflicts"):
+            out.append("    <conflicts>")
+            for c in part["conflicts"]:
+                out.append("      <li>")
+                out.append("        <part>%s</part>" % c["part"])
+                if c.get("whenAnyParts"):
+                    out.append("        <whenAnyParts>%s</whenAnyParts>" % "".join("<li>%s</li>" % w for w in c["whenAnyParts"]))
+                out.append("        <reasonKey>%s</reasonKey>" % c["reasonKey"])
+                out.append("      </li>")
+            out.append("    </conflicts>")
         if part.get("sockets"):
             out.append("    <sockets>")
             for socket in part["sockets"]:
-                capacity = "" if socket["capacity"] == 1 else "<capacity>%d</capacity>" % socket["capacity"]
-                out.append("      <li><type>%s</type><point>%s</point>%s</li>" % (socket["type"], point(socket["point"]), capacity))
+                extra_s = ""
+                if socket["capacity"] != 1:
+                    extra_s += "<capacity>%d</capacity>" % socket["capacity"]
+                for sk in ("stepPixels", "minStep", "maxStep", "railTrack", "trackOriginStep"):
+                    if socket.get(sk) is not None:
+                        extra_s += "<%s>%s</%s>" % (sk, socket[sk], sk)
+                if socket.get("isStockTube"):
+                    extra_s += "<isStockTube>true</isStockTube>"
+                out.append("      <li><type>%s</type><point>%s</point>%s</li>" % (socket["type"], point(socket["point"]), extra_s))
             out.append("    </sockets>")
         out.append("  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>")
         out.append("")

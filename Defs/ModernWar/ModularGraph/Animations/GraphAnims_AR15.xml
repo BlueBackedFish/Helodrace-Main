@@ -4,7 +4,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_M4A1_ReloadTacticalHold</defName>
     <label>M4A1 tactical retention reload</label>
-    <frames><li>HDG_Frame_AR15_M4A1</li></frames>
+    <frames><li>HDG_Frame_AR15_M4A1</li><li>HDG_Frame_AR15_M27IAR</li></frames>
     <kind>Reload</kind>
     <variant>Tactical</variant>
     <length>3.1</length>
@@ -82,7 +82,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_M4A1_ReloadMagFlick</defName>
     <label>M4A1 flick reload</label>
-    <frames><li>HDG_Frame_AR15_M4A1</li></frames>
+    <frames><li>HDG_Frame_AR15_M4A1</li><li>HDG_Frame_AR15_M27IAR</li></frames>
     <kind>Reload</kind>
     <variant>Tactical</variant>
     <length>2.3</length>
@@ -145,7 +145,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_M4A1_ReloadEmptyRetention</defName>
     <label>M4A1 empty retention reload</label>
-    <frames><li>HDG_Frame_AR15_M4A1</li></frames>
+    <frames><li>HDG_Frame_AR15_M4A1</li><li>HDG_Frame_AR15_M27IAR</li></frames>
     <kind>Reload</kind>
     <variant>Empty</variant>
     <length>3.4</length>
@@ -217,7 +217,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_M4A1_ReloadEmptyBump</defName>
     <label>M4A1 empty reload (magwell slap)</label>
-    <frames><li>HDG_Frame_AR15_M4A1</li></frames>
+    <frames><li>HDG_Frame_AR15_M4A1</li><li>HDG_Frame_AR15_M27IAR</li></frames>
     <kind>Reload</kind>
     <variant>Empty</variant>
     <length>2.6</length>

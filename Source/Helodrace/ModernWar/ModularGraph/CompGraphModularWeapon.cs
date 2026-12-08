@@ -99,6 +99,9 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
+        /// <summary>Active bore diameter in mm of the installed barrel (or frame default).</summary>
+        public float ActiveBoreMm => GraphAmmo.ActiveBoreMm(Frame, Assembly);
+
         /// <summary>True when the installed barrel chambers a big-bore cartridge such as .458 SOCOM.</summary>
         public bool IsBigBore => GraphAmmo.IsBigBore(Frame, Assembly);
 

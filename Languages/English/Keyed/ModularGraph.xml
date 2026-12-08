@@ -48,33 +48,53 @@
   <HDG_Slot_optic>Optic</HDG_Slot_optic>
   <HDG_Slot_magnifier>Magnifier</HDG_Slot_magnifier>
   <HDG_Slot_foregrip>Foregrip</HDG_Slot_foregrip>
+  <HDG_Slot_rail_top>Top rail device</HDG_Slot_rail_top>
+  <HDG_Slot_rail_side>Side rail device</HDG_Slot_rail_side>
+  <HDG_Slot_weapon_light>Weapon light</HDG_Slot_weapon_light>
+  <HDG_Slot_rail_panel_top>Upper rail panel</HDG_Slot_rail_panel_top>
+  <HDG_Slot_rail_panel_side>Side rail panel</HDG_Slot_rail_panel_side>
+  <HDG_Slot_rail_panel_bottom>Lower rail panel</HDG_Slot_rail_panel_bottom>
   <HDG_Slot_underbarrel>Underbarrel attachment</HDG_Slot_underbarrel>
   <HDG_Slot_suppressor>Suppressor</HDG_Slot_suppressor>
   <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>
   <HDG_Ammo_Research>Needs research: {0}</HDG_Ammo_Research>
+  <HDG_Ammo_WrongCaliber>matching barrel caliber</HDG_Ammo_WrongCaliber>
 
   <HDG_Socket_ar15_upper_pins>lower receiver pivot and takedown pins</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>buffer tube thread</HDG_Socket_ar15_buffer_thread>
   <HDG_Socket_ar15_grip_mount>pistol grip mount</HDG_Socket_ar15_grip_mount>
   <HDG_Socket_ar15_fcg_pocket>fire-control pocket</HDG_Socket_ar15_fcg_pocket>
   <HDG_Socket_ar15_magwell>magazine well</HDG_Socket_ar15_magwell>
+  <HDG_Socket_ar15_magwell_glock>Glock-pattern 9mm magazine well</HDG_Socket_ar15_magwell_glock>
   <HDG_Socket_ar15_barrel_m4ramp>barrel seat with M4 feed ramps</HDG_Socket_ar15_barrel_m4ramp>
+  <HDG_Socket_ar15_barrel_458>.458 SOCOM upper receiver barrel seat</HDG_Socket_ar15_barrel_458>
   <HDG_Socket_ar15_barrel_rifle>rifle barrel seat</HDG_Socket_ar15_barrel_rifle>
   <HDG_Socket_ar15_bolt_channel>upper receiver bolt channel</HDG_Socket_ar15_bolt_channel>
   <HDG_Socket_ar15_gas_key_port>upper receiver gas tube hole</HDG_Socket_ar15_gas_key_port>
-  <HDG_Socket_picatinny_receiver>receiver top rail</HDG_Socket_picatinny_receiver>
   <HDG_Socket_ar15_buffer_bore>buffer tube bore</HDG_Socket_ar15_buffer_bore>
   <HDG_Socket_ar15_stock_carbine>carbine stock notches</HDG_Socket_ar15_stock_carbine>
   <HDG_Socket_ar15_stock_rifle>rifle stock seat</HDG_Socket_ar15_stock_rifle>
   <HDG_Socket_ar15_muzzle_thread>muzzle thread</HDG_Socket_ar15_muzzle_thread>
+  <HDG_Socket_ar15_458_muzzle_thread>.458 muzzle thread</HDG_Socket_ar15_458_muzzle_thread>
+  <HDG_Socket_ar15_458_suppressor_mount>Charlie ASR .458 suppressor mount</HDG_Socket_ar15_458_suppressor_mount>
   <HDG_Socket_ar15_gas_journal>gas block journal</HDG_Socket_ar15_gas_journal>
+  <HDG_Socket_ar15_gas_journal_875>.875 gas block journal</HDG_Socket_ar15_gas_journal_875>
   <HDG_Socket_ar15_gas_port_carbine>carbine-length gas port</HDG_Socket_ar15_gas_port_carbine>
   <HDG_Socket_ar15_gas_port_rifle>rifle-length gas port</HDG_Socket_ar15_gas_port_rifle>
   <HDG_Socket_ar15_delta_ring>delta ring</HDG_Socket_ar15_delta_ring>
   <HDG_Socket_ar15_hg_cap_carbine>carbine handguard cap</HDG_Socket_ar15_hg_cap_carbine>
   <HDG_Socket_ar15_hg_cap_rifle>rifle handguard cap</HDG_Socket_ar15_hg_cap_rifle>
+  <HDG_Socket_ar15_hg_lower_m4ras>M4 carbine rail system upper half</HDG_Socket_ar15_hg_lower_m4ras>
+  <HDG_Socket_picatinny_handguard_top>handguard top rail</HDG_Socket_picatinny_handguard_top>
+  <HDG_Socket_picatinny_handguard_side>handguard side rail</HDG_Socket_picatinny_handguard_side>
+  <HDG_Socket_picatinny_handguard_bottom>handguard bottom rail</HDG_Socket_picatinny_handguard_bottom>
+  <HDG_Socket_ar15_barrel_9mm>9x19mm upper receiver barrel seat</HDG_Socket_ar15_barrel_9mm>
+  <HDG_Socket_ar15_bolt_channel_9mm>9x19mm blowback bolt channel</HDG_Socket_ar15_bolt_channel_9mm>
+  <HDG_Socket_ar15_carrier_bolt_9mm>9x19mm blowback carrier breech seat</HDG_Socket_ar15_carrier_bolt_9mm>
+  <HDG_Socket_ar15_9mm_muzzle_thread>9mm muzzle thread</HDG_Socket_ar15_9mm_muzzle_thread>
+  <HDG_Socket_ar15_9mm_suppressor_mount>9mm 3-lug suppressor mount</HDG_Socket_ar15_9mm_suppressor_mount>
 
   <HDG_Remove>Remove</HDG_Remove>
   <HDG_Remove_Desc>Take {0} off. Parts mounted on it come off with it.</HDG_Remove_Desc>
@@ -85,11 +105,23 @@
   <HDG_Candidate_LooseDesc>Fits, but not as designed: it costs reliability.</HDG_Candidate_LooseDesc>
   <HDG_Candidate_Drops>{0} come off</HDG_Candidate_Drops>
   <HDG_Candidate_DropList>Also removes: {0}</HDG_Candidate_DropList>
+  <HDG_Candidate_Conflict>Conflicts</HDG_Candidate_Conflict>
+  <HDG_Conflict_Simple>Conflicts with {0}.</HDG_Conflict_Simple>
+  <HDG_Conflict_WithCondition>Conflicts with {0} when {1} is fitted.</HDG_Conflict_WithCondition>
+  <HDG_Conflict_FSB_FreeFloat>Conflicts with {1}: on a carbine-length gas barrel ({2}), the front sight gas block sits inside the 9.5-inch free-floating rail.</HDG_Conflict_FSB_FreeFloat>
+  <HDG_Conflict_M203_ShortBarrel>Conflicts with {1}: the 40mm launcher barrel extends past a short 10-inch rifle muzzle.</HDG_Conflict_M203_ShortBarrel>
+  <HDG_Conflict_EML7_Barrel5>Conflicts with {1}: the 7-inch EML7 handguard extends past a 5-inch Banshee barrel muzzle.</HDG_Conflict_EML7_Barrel5>
   <HDG_Candidate_NoMount>No mount</HDG_Candidate_NoMount>
   <HDG_Candidate_NoMountDesc>Needs: {0}</HDG_Candidate_NoMountDesc>
   <HDG_Candidate_SocketFull>a free mounting point</HDG_Candidate_SocketFull>
   <HDG_Message_LooseFit>{0} fits, but not as designed. Check reliability.</HDG_Message_LooseFit>
   <HDG_Message_CannotFire>Missing required parts: {0}</HDG_Message_CannotFire>
+  <HDG_Message_RailBlocked>{0} cannot move there: blocked by {1}.</HDG_Message_RailBlocked>
+
+  <HDG_Position_Rail>Rail slot {0} / {1}</HDG_Position_Rail>
+  <HDG_Position_Stock>Position {0} / {1}</HDG_Position_Stock>
+  <HDG_Position_Reset>Default</HDG_Position_Reset>
+  <HDG_Position_BlockedBy>Blocked by {0}</HDG_Position_BlockedBy>
 
   <HDG_Button_Fire>Fire</HDG_Button_Fire>
   <HDG_Button_Charge>Charge</HDG_Button_Charge>
@@ -152,11 +184,13 @@
   <HDG_Reliability_PartQuality>Part quality</HDG_Reliability_PartQuality>
   <HDG_Reliability_ShortStroke>Short-stroking (too little gas)</HDG_Reliability_ShortStroke>
   <HDG_Reliability_OverGas>Carrier battering (too much gas)</HDG_Reliability_OverGas>
+  <HDG_Reliability_CaliberMismatch>Bolt and barrel caliber mismatch</HDG_Reliability_CaliberMismatch>
 
   <HDG_Tooltip_Parents>Held by:</HDG_Tooltip_Parents>
   <HDG_Tooltip_Positions>(sets position)</HDG_Tooltip_Positions>
   <HDG_Tooltip_Loose>(loose fit, -{0} reliability)</HDG_Tooltip_Loose>
   <HDG_Inspect_CannotFire>Experimental assembly: missing required parts.</HDG_Inspect_CannotFire>
+  <HDG_Inspect_CaliberMismatch>Experimental assembly: bolt and barrel calibers do not match.</HDG_Inspect_CaliberMismatch>
   <HDG_Inspect_Reliability>Experimental assembly: about one stoppage every {0} rounds.</HDG_Inspect_Reliability>
   <HDG_Inspect_BarrelHot>Barrel temperature: about {0} °C.</HDG_Inspect_BarrelHot>
   <HDG_Inspect_Rime>A thin rime covers the exposed metal.</HDG_Inspect_Rime>

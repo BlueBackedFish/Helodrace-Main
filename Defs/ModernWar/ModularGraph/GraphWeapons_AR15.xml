@@ -334,6 +334,7 @@
       <li><ammo>HD_Ammunition_458Socom300Xp_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458XP</roundTexPath><boreMm>11.63</boreMm></li>
       <li><ammo>HD_Ammunition_458Socom405Cast_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Cast</roundTexPath><boreMm>11.63</boreMm></li>
       <li><ammo>HD_Ammunition_458Socom500Sub_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Sub500</roundTexPath><boreMm>11.63</boreMm></li>
+      <li><ammo>HD_Ammunition_919M882_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_919M882</roundTexPath><boreMm>9.02</boreMm></li>
     </ammunition>
     <inspectPoses>
       <li>
@@ -578,6 +579,74 @@
       <li>HDG_AR15_Muzzle_SF4F</li>
       <li>HDG_AR15_Suppressor_RC2</li>
       <li>HDG_AR15_Magazine_30</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+
+  <ThingDef ParentName="HDG_AR15GraphBase">
+    <defName>HD_Gun_M27IAR_Weapon</defName>
+    <label>M27 IAR</label>
+    <description>A USMC 5.56mm Infantry Automatic Rifle derived from the HK416D, pairing a cold hammer-forged 16.5-inch free-floating heavy barrel and short-stroke gas piston system for sustained automatic fire with carbine handling.</description>
+    <graphicData>
+      <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27IAR_Assembled</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>3.6</Mass>
+      <MarketValue>1650</MarketValue>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>HelodHighAutomaticRifle</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+    <verbs Inherit="False">
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.85</warmupTime>
+        <range>32.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>0.28</warmupTime>
+        <range>22.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef ParentName="HDG_AR15FrameBase">
+    <defName>HDG_Frame_AR15_M27IAR</defName>
+    <label>M27 IAR</label>
+    <weapon>HD_Gun_M27IAR_Weapon</weapon>
+    <family>AR15</family>
+    <roundsPerMinute>850</roundsPerMinute>
+    <casingTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Case_556</casingTexPath>
+    <defaultAmmo>HD_Ammunition_556M855A1_Ammo</defaultAmmo>
+    <cartridge><boreMm>5.56</boreMm><energy>1.04</energy><velocityMs>915</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
+    <defaultParts>
+      <li>HDG_AR15_Lower_M27IAR</li>
+      <li>HDG_AR15_Trigger_Auto</li>
+      <li>HDG_AR15_Grip_HKV2</li>
+      <li>HDG_AR15_Buffer_HK</li>
+      <li>HDG_AR15_ActionBuffer_Carbine</li>
+      <li>HDG_AR15_Stock_HKE1</li>
+      <li>HDG_AR15_Upper_M27IAR</li>
+      <li>HDG_AR15_Carrier_HK416</li>
+      <li>HDG_AR15_Bolt_HK416</li>
+      <li>HDG_AR15_ChargingHandle_HK</li>
+      <li>HDG_AR15_Barrel_M27_165</li>
+      <li>HDG_AR15_GasBlock_M27</li>
+      <li>HDG_AR15_Piston_HK416</li>
+      <li>HDG_AR15_Handguard_M27Quad</li>
+      <li>HDG_AR15_Muzzle_A2</li>
+      <li>HDG_AR15_Magazine_PMAG30</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
 </Defs>

@@ -10,11 +10,60 @@ namespace Helodrace.ModernWar.ModularGraph
         public ThingDef ammo;
         /// <summary>Side view of the round, cut at canvas scale; drawn at the chamber and magazine points.</summary>
         public string roundTexPath;
+        /// <summary>Bore diameter in mm (5.56 for standard AR-15, 9.02 for 9x19mm, 11.63 for .458 SOCOM).</summary>
+        public float boreMm = 5.56f;
+
+        public bool IsBigBore => boreMm >= 10.5f;
     }
 
     /// <summary>Reads the combat and sound data of a graph rifle's loaded ammunition.</summary>
     public static class GraphAmmo
     {
+        /// <summary>Active bore diameter in mm from the installed barrel (or frame default).</summary>
+        public static float ActiveBoreMm(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly)
+        {
+            if (assembly != null)
+                foreach (GraphPartNode node in assembly.Supported)
+                    if (node.def.slot == "barrel" && node.def.cartridge != null)
+                        return node.def.cartridge.boreMm;
+            return frame?.cartridge != null ? frame.cartridge.boreMm : 5.56f;
+        }
+
+        /// <summary>Dedicated caliber bore diameter of the installed magazine, or 0 for multi-caliber STANAG/PMAG magazines.</summary>
+        public static float MagazineBoreMm(GraphWeaponAssembly assembly)
+        {
+            if (assembly != null)
+                foreach (GraphPartNode node in assembly.Supported)
+                    if (node.def.slot == "magazine" && node.def.cartridge != null)
+                        return node.def.cartridge.boreMm;
+            return 0f;
+        }
+
+        /// <summary>True when the installed barrel (or frame default) chambers a big-bore conversion such as .458 SOCOM.</summary>
+        public static bool IsBigBore(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly)
+            => ActiveBoreMm(frame, assembly) >= 10.5f;
+
+        public static bool MatchesCaliber(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, GraphAmmoOption option)
+        {
+            if (option == null) return false;
+            float magBore = MagazineBoreMm(assembly);
+            if (magBore > 0f && Math.Abs(option.boreMm - magBore) >= 0.5f) return false;
+            return Math.Abs(option.boreMm - ActiveBoreMm(frame, assembly)) < 0.5f;
+        }
+
+        /// <summary>First listed cartridge that fits the current barrel/magazine caliber, or null.</summary>
+        public static ThingDef DefaultForCaliber(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly)
+        {
+            if (frame == null) return null;
+            if (frame.defaultAmmo != null)
+            {
+                GraphAmmoOption defOpt = frame.AmmoOption(frame.defaultAmmo);
+                if (defOpt != null && MatchesCaliber(frame, assembly, defOpt)) return frame.defaultAmmo;
+            }
+            foreach (GraphAmmoOption option in frame.ammunition)
+                if (MatchesCaliber(frame, assembly, option)) return option.ammo;
+            return frame.defaultAmmo;
+        }
         /// <summary>The bullet the ammunition fires, or null to keep the rifle's own.</summary>
         public static ThingDef ProjectileOf(ThingDef ammo)
             => ammo?.GetCompProperties<CompProperties_ModularWeaponNode>()?.projectileOverride;

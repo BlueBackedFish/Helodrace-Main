@@ -48,33 +48,53 @@
   <HDG_Slot_optic>조준경</HDG_Slot_optic>
   <HDG_Slot_magnifier>배율 확대경</HDG_Slot_magnifier>
   <HDG_Slot_foregrip>앞손잡이</HDG_Slot_foregrip>
+  <HDG_Slot_rail_top>상부 레일 장치</HDG_Slot_rail_top>
+  <HDG_Slot_rail_side>측면 레일 장치</HDG_Slot_rail_side>
+  <HDG_Slot_weapon_light>전술 조명</HDG_Slot_weapon_light>
+  <HDG_Slot_rail_panel_top>상부 레일 패널</HDG_Slot_rail_panel_top>
+  <HDG_Slot_rail_panel_side>측면 레일 패널</HDG_Slot_rail_panel_side>
+  <HDG_Slot_rail_panel_bottom>하부 레일 패널</HDG_Slot_rail_panel_bottom>
   <HDG_Slot_underbarrel>총열 아래 장치</HDG_Slot_underbarrel>
   <HDG_Slot_suppressor>소음기</HDG_Slot_suppressor>
   <HDG_Slot_ammunition>탄종</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>장전됨</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>장전 가능</HDG_Ammo_Available>
   <HDG_Ammo_Research>연구 필요: {0}</HDG_Ammo_Research>
+  <HDG_Ammo_WrongCaliber>일치하는 총열 구경</HDG_Ammo_WrongCaliber>
 
   <HDG_Socket_ar15_upper_pins>하부 총몸 회전·분해 핀</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>버퍼 튜브 나사산</HDG_Socket_ar15_buffer_thread>
   <HDG_Socket_ar15_grip_mount>권총손잡이 결합부</HDG_Socket_ar15_grip_mount>
   <HDG_Socket_ar15_fcg_pocket>격발 뭉치 수납부</HDG_Socket_ar15_fcg_pocket>
   <HDG_Socket_ar15_magwell>탄창 삽입구</HDG_Socket_ar15_magwell>
+  <HDG_Socket_ar15_magwell_glock>글록 규격 9mm 탄창 삽입구</HDG_Socket_ar15_magwell_glock>
   <HDG_Socket_ar15_barrel_m4ramp>M4 급탄 경사로가 있는 총열 결합부</HDG_Socket_ar15_barrel_m4ramp>
+  <HDG_Socket_ar15_barrel_458>.458 SOCOM 상부 총몸 총열 결합부</HDG_Socket_ar15_barrel_458>
   <HDG_Socket_ar15_barrel_rifle>소총형 총열 결합부</HDG_Socket_ar15_barrel_rifle>
   <HDG_Socket_ar15_bolt_channel>상부 총몸 노리쇠 통로</HDG_Socket_ar15_bolt_channel>
   <HDG_Socket_ar15_gas_key_port>상부 총몸 가스 튜브 구멍</HDG_Socket_ar15_gas_key_port>
-  <HDG_Socket_picatinny_receiver>총몸 상단 레일</HDG_Socket_picatinny_receiver>
   <HDG_Socket_ar15_buffer_bore>버퍼 튜브 내부</HDG_Socket_ar15_buffer_bore>
   <HDG_Socket_ar15_stock_carbine>카빈 개머리판 고정 홈</HDG_Socket_ar15_stock_carbine>
   <HDG_Socket_ar15_stock_rifle>소총 개머리판 결합부</HDG_Socket_ar15_stock_rifle>
   <HDG_Socket_ar15_muzzle_thread>총구 나사산</HDG_Socket_ar15_muzzle_thread>
+  <HDG_Socket_ar15_458_muzzle_thread>.458 총구 나사산</HDG_Socket_ar15_458_muzzle_thread>
+  <HDG_Socket_ar15_458_suppressor_mount>Charlie ASR .458 소음기 결합부</HDG_Socket_ar15_458_suppressor_mount>
   <HDG_Socket_ar15_gas_journal>가스 블록 장착부</HDG_Socket_ar15_gas_journal>
+  <HDG_Socket_ar15_gas_journal_875>.875 가스 블록 장착부</HDG_Socket_ar15_gas_journal_875>
   <HDG_Socket_ar15_gas_port_carbine>카빈 길이 가스 구멍</HDG_Socket_ar15_gas_port_carbine>
   <HDG_Socket_ar15_gas_port_rifle>소총 길이 가스 구멍</HDG_Socket_ar15_gas_port_rifle>
   <HDG_Socket_ar15_delta_ring>델타 링</HDG_Socket_ar15_delta_ring>
   <HDG_Socket_ar15_hg_cap_carbine>카빈 총열덮개 앞 캡</HDG_Socket_ar15_hg_cap_carbine>
   <HDG_Socket_ar15_hg_cap_rifle>소총 총열덮개 앞 캡</HDG_Socket_ar15_hg_cap_rifle>
+  <HDG_Socket_ar15_hg_lower_m4ras>M4 카빈 레일 체계 상부 조각</HDG_Socket_ar15_hg_lower_m4ras>
+  <HDG_Socket_picatinny_handguard_top>총열덮개 상부 레일</HDG_Socket_picatinny_handguard_top>
+  <HDG_Socket_picatinny_handguard_side>총열덮개 측면 레일</HDG_Socket_picatinny_handguard_side>
+  <HDG_Socket_picatinny_handguard_bottom>총열덮개 하부 레일</HDG_Socket_picatinny_handguard_bottom>
+  <HDG_Socket_ar15_barrel_9mm>9x19mm 상부 총몸 총열 결합부</HDG_Socket_ar15_barrel_9mm>
+  <HDG_Socket_ar15_bolt_channel_9mm>9x19mm 블로우백 노리쇠 통로</HDG_Socket_ar15_bolt_channel_9mm>
+  <HDG_Socket_ar15_carrier_bolt_9mm>9x19mm 블로우백 노리쇠 결합부</HDG_Socket_ar15_carrier_bolt_9mm>
+  <HDG_Socket_ar15_9mm_muzzle_thread>9mm 총구 나사산</HDG_Socket_ar15_9mm_muzzle_thread>
+  <HDG_Socket_ar15_9mm_suppressor_mount>9mm 3-Lug 소음기 결합부</HDG_Socket_ar15_9mm_suppressor_mount>
 
   <HDG_Remove>제거</HDG_Remove>
   <HDG_Remove_Desc>{0}을(를) 떼어 냅니다. 여기에 장착된 파츠도 함께 빠집니다.</HDG_Remove_Desc>
@@ -85,11 +105,23 @@
   <HDG_Candidate_LooseDesc>장착되지만 설계대로 맞지 않아 신뢰성이 떨어집니다.</HDG_Candidate_LooseDesc>
   <HDG_Candidate_Drops>{0}개 빠짐</HDG_Candidate_Drops>
   <HDG_Candidate_DropList>함께 빠지는 파츠: {0}</HDG_Candidate_DropList>
+  <HDG_Candidate_Conflict>충돌</HDG_Candidate_Conflict>
+  <HDG_Conflict_Simple>{0}과(와) 물리적으로 충돌합니다.</HDG_Conflict_Simple>
+  <HDG_Conflict_WithCondition>{1} 장착 시 {0}과(와) 물리적으로 충돌합니다.</HDG_Conflict_WithCondition>
+  <HDG_Conflict_FSB_FreeFloat>{1}과(와) 충돌합니다: 카빈 가스 길이 총열({2})에서는 프론트 사이트 가스 블록이 9.5인치 자유부동 레일 내부와 겹칩니다.</HDG_Conflict_FSB_FreeFloat>
+  <HDG_Conflict_M203_ShortBarrel>{1}과(와) 충돌합니다: 40mm 유탄발사기 총열이 10인치 단축 총열의 총구보다 앞으로 돌출됩니다.</HDG_Conflict_M203_ShortBarrel>
+  <HDG_Conflict_EML7_Barrel5>{1}과(와) 충돌합니다: 7인치 EML7 핸드가드가 5인치 Banshee 총열의 총구보다 앞으로 돌출됩니다.</HDG_Conflict_EML7_Barrel5>
   <HDG_Candidate_NoMount>거치대 없음</HDG_Candidate_NoMount>
   <HDG_Candidate_NoMountDesc>필요: {0}</HDG_Candidate_NoMountDesc>
   <HDG_Candidate_SocketFull>비어 있는 장착 위치</HDG_Candidate_SocketFull>
   <HDG_Message_LooseFit>{0}이(가) 장착되었지만 설계대로 맞지 않습니다. 신뢰성을 확인하십시오.</HDG_Message_LooseFit>
   <HDG_Message_CannotFire>필수 파츠 없음: {0}</HDG_Message_CannotFire>
+  <HDG_Message_RailBlocked>{0}을(를) 해당 칸으로 옮길 수 없습니다: {1}과(와) 충돌합니다.</HDG_Message_RailBlocked>
+
+  <HDG_Position_Rail>레일 {0} / {1}칸</HDG_Position_Rail>
+  <HDG_Position_Stock>스톡 {0} / {1}단</HDG_Position_Stock>
+  <HDG_Position_Reset>기본 위치</HDG_Position_Reset>
+  <HDG_Position_BlockedBy>{0}과(와) 겹침</HDG_Position_BlockedBy>
 
   <HDG_Button_Fire>격발</HDG_Button_Fire>
   <HDG_Button_Charge>장전 손잡이</HDG_Button_Charge>
@@ -152,11 +184,13 @@
   <HDG_Reliability_PartQuality>파츠 품질</HDG_Reliability_PartQuality>
   <HDG_Reliability_ShortStroke>후퇴 부족(가스 부족)</HDG_Reliability_ShortStroke>
   <HDG_Reliability_OverGas>운반체 과충격(가스 과다)</HDG_Reliability_OverGas>
+  <HDG_Reliability_CaliberMismatch>노리쇠와 총열 구경 불일치</HDG_Reliability_CaliberMismatch>
 
   <HDG_Tooltip_Parents>고정하는 파츠:</HDG_Tooltip_Parents>
   <HDG_Tooltip_Positions>(위치 기준)</HDG_Tooltip_Positions>
   <HDG_Tooltip_Loose>(헐거운 결합, 신뢰성 -{0})</HDG_Tooltip_Loose>
   <HDG_Inspect_CannotFire>실험적 조립: 필수 파츠가 없습니다.</HDG_Inspect_CannotFire>
+  <HDG_Inspect_CaliberMismatch>실험적 조립: 노리쇠와 총열의 구경이 맞지 않습니다.</HDG_Inspect_CaliberMismatch>
   <HDG_Inspect_Reliability>실험적 조립: 약 {0}발마다 작동 불량 1회.</HDG_Inspect_Reliability>
   <HDG_Inspect_BarrelHot>총열 온도: 약 {0} °C.</HDG_Inspect_BarrelHot>
   <HDG_Inspect_Rime>노출된 금속 표면에 얇은 서리가 끼어 있습니다.</HDG_Inspect_Rime>

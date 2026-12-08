@@ -75,8 +75,8 @@ namespace Helodrace.ModernWar.ModularGraph
             menuScroll = Vector2.Zero;
         }
 
-        /// <summary>Height the box rows take from the preview, so the fitted rifle stays clear of them.</summary>
-        private float SlotBoxReserve => showSlotBoxes && slotBoxes.Count > 0 ? 2f * (boxSize + BoxMargin) : 0f;
+        /// <summary>Height the box rows and position bar take from the preview, so the fitted rifle stays clear of them.</summary>
+        private float SlotBoxReserve => (showSlotBoxes && slotBoxes.Count > 0 ? 2f * (boxSize + BoxMargin) : 0f) + PositionBarReserve;
 
         // ---------------------------------------------------------------- layout
 
@@ -88,7 +88,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private void PrepareSlotBoxes(Vector2 size)
         {
             if (!showSlotBoxes) return;
-            var key = (comp.Parts, comp.Ammo, size, selectedSlot);
+            var key = (comp.Parts, comp.PartSteps, comp.Ammo, size, selectedSlot, PositionBarVisible);
             if (Equals(slotBoxesKey, key)) return;
             slotBoxesKey = key;
             slotBoxes.Clear();
@@ -118,7 +118,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Balance(true, capacity, middle);
             Balance(false, capacity, middle);
             PlaceRow(slotBoxes.Where(box => box.top).OrderBy(X).ToList(), BoxMargin, size.X, X);
-            PlaceRow(slotBoxes.Where(box => !box.top).OrderBy(X).ToList(), size.Y - StatusBarSpace - boxSize, size.X, X);
+            PlaceRow(slotBoxes.Where(box => !box.top).OrderBy(X).ToList(), size.Y - StatusBarSpace - PositionBarReserve - boxSize, size.X, X);
         }
 
         private void Balance(bool top, int capacity, float middle)
@@ -199,8 +199,9 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts.Where(part => part.slot == slot))
             {
-                List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(comp.Parts.ToList(), option, out _, out _);
-                GraphPartNode node = next == null ? null : GraphWeaponAssembly.Solve(next).NodeFor(option);
+                List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(comp.Parts.ToList(), option, comp.PartSteps,
+                    out _, out _, out _, out Dictionary<string, int> nextSteps);
+                GraphPartNode node = next == null ? null : GraphWeaponAssembly.Solve(next, nextSteps).NodeFor(option);
                 if (node != null && node.supported) return node;
             }
             return null;
@@ -208,6 +209,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private bool OverSlotOverlay(Vector2 point)
         {
+            if (PositionBarVisible && positionBarRect.Contains(point)) return true;
             if (!showSlotBoxes) return false;
             if (menuSlot != null && menuRect.Contains(point)) return true;
             foreach (GraphSlotBox box in slotBoxes)

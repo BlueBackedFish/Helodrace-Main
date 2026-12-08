@@ -15,13 +15,87 @@ namespace Helodrace.ModernWar.ModularGraph
         public Vector2 SocketPoint => provider.shift + socket.point.Value;
     }
 
+    public sealed class GraphConflictResult
+    {
+        public GraphWeaponPartDef a;
+        public GraphWeaponPartDef b;
+        public GraphWeaponPartDef condition;
+        public string reasonKey;
+
+        public GraphWeaponPartDef OtherThan(GraphWeaponPartDef candidate) => a == candidate ? b : a;
+
+        public string DescribeFor(GraphWeaponPartDef candidate)
+        {
+            if (!reasonKey.NullOrEmpty() && reasonKey.CanTranslate())
+                return reasonKey.Translate(candidate.LabelCap, OtherThan(candidate).LabelCap, condition?.LabelCap ?? "").ToString();
+            GraphWeaponPartDef other = OtherThan(candidate);
+            if (condition != null && condition != candidate && condition != other)
+                return "HDG_Conflict_WithCondition".Translate(other.LabelCap, condition.LabelCap).ToString();
+            return "HDG_Conflict_Simple".Translate(other.LabelCap).ToString();
+        }
+    }
+
     public sealed class GraphPartNode
     {
         public GraphWeaponPartDef def;
-        /// <summary>Offset from the part's authored canvas position, set by its positioning parent.</summary>
+        /// <summary>Offset from the part's authored canvas position, set by its positioning parent and discrete step.</summary>
         public Vector2 shift;
+        /// <summary>Discrete step offset along an adjustable positioning socket (0 = authored position).</summary>
+        public int step;
         public bool supported;
         public readonly List<GraphLinkState> links = new List<GraphLinkState>();
+
+        public GraphLinkState PositionLink
+        {
+            get
+            {
+                for (int i = 0; i < links.Count; i++)
+                    if (links[i].link.positions) return links[i];
+                return null;
+            }
+        }
+
+        public bool IsAdjustable
+        {
+            get
+            {
+                GraphLinkState pos = PositionLink;
+                if (pos == null || !pos.socket.Adjustable) return false;
+                StepBounds(out int min, out int max);
+                return max > min;
+            }
+        }
+
+        public void StepBounds(out int minStep, out int maxStep)
+        {
+            GraphLinkState pos = PositionLink;
+            if (pos == null || !pos.socket.Adjustable)
+            {
+                minStep = 0;
+                maxStep = 0;
+                return;
+            }
+            minStep = pos.socket.minStep - pos.link.railSpanMin;
+            maxStep = pos.socket.maxStep - pos.link.railSpanMax;
+        }
+
+        public bool TrackRange(int candidateStep, out string track, out int start, out int end)
+        {
+            GraphLinkState pos = PositionLink;
+            if (pos == null || pos.socket.stepPixels <= 0f || pos.socket.railTrack.NullOrEmpty())
+            {
+                track = null;
+                start = end = 0;
+                return false;
+            }
+            track = pos.socket.railTrack;
+            start = pos.socket.trackOriginStep + candidateStep + pos.link.railSpanMin;
+            end = pos.socket.trackOriginStep + candidateStep + pos.link.railSpanMax;
+            return true;
+        }
+
+        public bool CurrentTrackRange(out string track, out int start, out int end)
+            => TrackRange(step, out track, out start, out end);
 
         public Vector2 Center
         {
@@ -49,7 +123,9 @@ namespace Helodrace.ModernWar.ModularGraph
         public readonly List<GraphPartNode> nodes = new List<GraphPartNode>();
         private readonly Dictionary<GraphSocket, int> usage = new Dictionary<GraphSocket, int>();
 
-        public static GraphWeaponAssembly Solve(IEnumerable<GraphWeaponPartDef> parts)
+        public static GraphWeaponAssembly Solve(IEnumerable<GraphWeaponPartDef> parts) => Solve(parts, null);
+
+        public static GraphWeaponAssembly Solve(IEnumerable<GraphWeaponPartDef> parts, IReadOnlyDictionary<string, int> slotSteps)
         {
             var result = new GraphWeaponAssembly();
             foreach (GraphWeaponPartDef part in parts)
@@ -59,7 +135,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 changed = false;
                 foreach (GraphPartNode node in result.nodes)
-                    if (!node.supported && result.TryResolve(node)) changed = true;
+                    if (!node.supported && result.TryResolve(node, slotSteps)) changed = true;
             }
             return result;
         }
@@ -98,7 +174,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     }
         }
 
-        private bool TryResolve(GraphPartNode node)
+        private bool TryResolve(GraphPartNode node, IReadOnlyDictionary<string, int> slotSteps)
         {
             var found = new List<GraphLinkState>();
             var claimed = new Dictionary<GraphSocket, int>();
@@ -111,6 +187,31 @@ namespace Helodrace.ModernWar.ModularGraph
                 claimed[state.socket] = count + 1;
                 found.Add(state);
             }
+            GraphLinkState posState = null;
+            for (int i = 0; i < found.Count; i++)
+                if (found[i].link.positions) { posState = found[i]; break; }
+
+            int chosenStep = 0;
+            if (posState != null && posState.socket.Adjustable)
+            {
+                int minStep = posState.socket.minStep - posState.link.railSpanMin;
+                int maxStep = posState.socket.maxStep - posState.link.railSpanMax;
+                if (minStep > maxStep) return false;
+                int preferred = posState.link.defaultStep;
+                if (slotSteps != null && slotSteps.TryGetValue(node.def.slot, out int savedStep))
+                    preferred = savedStep;
+                preferred = Math.Clamp(preferred, minStep, maxStep);
+                if (!posState.socket.railTrack.NullOrEmpty())
+                {
+                    if (!TryFindFreeTrackStep(posState.socket, posState.link, minStep, maxStep, preferred, node, out chosenStep))
+                        return false;
+                }
+                else
+                {
+                    chosenStep = preferred;
+                }
+            }
+
             foreach (KeyValuePair<GraphSocket, int> claim in claimed)
             {
                 int count;
@@ -119,11 +220,95 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             node.links.Clear();
             node.links.AddRange(found);
+            node.step = chosenStep;
             node.shift = Vector2.Zero;
-            foreach (GraphLinkState state in found)
-                if (state.link.positions) node.shift = state.SocketPoint - state.link.anchor.Value;
+            if (posState != null)
+                node.shift = posState.SocketPoint - posState.link.anchor.Value
+                    + new Vector2(chosenStep * posState.socket.stepPixels, 0f);
             node.supported = true;
             return true;
+        }
+
+        private bool TryFindFreeTrackStep(GraphSocket socket, GraphPartLink link, int minStep, int maxStep,
+            int preferred, GraphPartNode ignore, out int chosenStep)
+        {
+            int maxDist = Math.Max(preferred - minStep, maxStep - preferred);
+            for (int dist = 0; dist <= maxDist; dist++)
+            {
+                if (dist == 0)
+                {
+                    if (!TrackOverlaps(socket, link, preferred, ignore, out _)) { chosenStep = preferred; return true; }
+                    continue;
+                }
+                int up = preferred + dist;
+                if (up <= maxStep && !TrackOverlaps(socket, link, up, ignore, out _)) { chosenStep = up; return true; }
+                int down = preferred - dist;
+                if (down >= minStep && !TrackOverlaps(socket, link, down, ignore, out _)) { chosenStep = down; return true; }
+            }
+            chosenStep = preferred;
+            return false;
+        }
+
+        private bool TrackOverlaps(GraphSocket socket, GraphPartLink link, int candidateStep, GraphPartNode ignore, out GraphPartNode blocker)
+        {
+            blocker = null;
+            if (socket.railTrack.NullOrEmpty() || socket.stepPixels <= 0f) return false;
+            int start = socket.trackOriginStep + candidateStep + link.railSpanMin;
+            int end = socket.trackOriginStep + candidateStep + link.railSpanMax;
+            foreach (GraphPartNode other in nodes)
+            {
+                if (!other.supported || other == ignore) continue;
+                if (!other.CurrentTrackRange(out string otherTrack, out int oStart, out int oEnd) || otherTrack != socket.railTrack) continue;
+                if (start <= oEnd && oStart <= end)
+                {
+                    blocker = other;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>True when <paramref name="node"/> can move to <paramref name="targetStep"/> without exceeding rail/tube bounds or overlapping another part.</summary>
+        public bool CanMoveToStep(GraphPartNode node, int targetStep, out GraphPartNode blocker)
+        {
+            blocker = null;
+            if (node == null || !node.supported) return false;
+            GraphLinkState pos = node.PositionLink;
+            if (pos == null || !pos.socket.Adjustable) return false;
+            node.StepBounds(out int minStep, out int maxStep);
+            if (targetStep < minStep || targetStep > maxStep) return false;
+            return !TrackOverlaps(pos.socket, pos.link, targetStep, node, out blocker);
+        }
+
+        /// <summary>Returns the first physical clearance conflict present in <paramref name="parts"/>, or null when none.</summary>
+        public static GraphConflictResult FindConflict(IEnumerable<GraphWeaponPartDef> parts)
+        {
+            var set = new HashSet<GraphWeaponPartDef>();
+            foreach (GraphWeaponPartDef p in parts)
+                if (p != null) set.Add(p);
+            foreach (GraphWeaponPartDef p in set)
+            {
+                if (p.conflicts == null || p.conflicts.Count == 0) continue;
+                foreach (GraphPartConflict rule in p.conflicts)
+                {
+                    if (rule.part == null || !set.Contains(rule.part)) continue;
+                    if (rule.whenAnyParts == null || rule.whenAnyParts.Count == 0)
+                        return new GraphConflictResult { a = p, b = rule.part, reasonKey = rule.reasonKey };
+                    foreach (GraphWeaponPartDef cond in rule.whenAnyParts)
+                        if (cond != null && set.Contains(cond))
+                            return new GraphConflictResult { a = p, b = rule.part, condition = cond, reasonKey = rule.reasonKey };
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Extracts the resolved discrete step offsets for every adjustable part in this assembly.</summary>
+        public Dictionary<string, int> ExtractSteps()
+        {
+            var result = new Dictionary<string, int>();
+            foreach (GraphPartNode node in nodes)
+                if (node.supported && node.step != 0) result[node.def.slot] = node.step;
+            return result;
         }
 
         private GraphLinkState FindSocket(GraphPartLink link, bool allowLoose, Dictionary<GraphSocket, int> claimed)
@@ -146,9 +331,10 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>The parts of <paramref name="parts"/> that stay supported; the rest are dropped.</summary>
-        public static List<GraphWeaponPartDef> Prune(List<GraphWeaponPartDef> parts, out List<GraphWeaponPartDef> dropped)
+        public static List<GraphWeaponPartDef> Prune(List<GraphWeaponPartDef> parts, out List<GraphWeaponPartDef> dropped,
+            IReadOnlyDictionary<string, int> slotSteps = null)
         {
-            GraphWeaponAssembly solved = Solve(parts);
+            GraphWeaponAssembly solved = Solve(parts, slotSteps);
             var kept = new List<GraphWeaponPartDef>();
             dropped = new List<GraphWeaponPartDef>();
             foreach (GraphPartNode node in solved.nodes)
@@ -158,12 +344,20 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>
         /// Puts <paramref name="part"/> into its slot, replacing the current occupant, and drops
-        /// every part that loses a parent. Returns null when the new part itself cannot mount.
+        /// every part that loses a parent. Returns null when the new part itself cannot mount or
+        /// conflicts with an installed part.
         /// </summary>
         public static List<GraphWeaponPartDef> Install(List<GraphWeaponPartDef> parts, GraphWeaponPartDef part,
             out List<GraphWeaponPartDef> dropped, out bool loose)
+            => Install(parts, part, null, out dropped, out loose, out _, out _);
+
+        public static List<GraphWeaponPartDef> Install(List<GraphWeaponPartDef> parts, GraphWeaponPartDef part,
+            IReadOnlyDictionary<string, int> slotSteps, out List<GraphWeaponPartDef> dropped, out bool loose,
+            out GraphConflictResult conflict, out Dictionary<string, int> nextSteps)
         {
             loose = false;
+            conflict = null;
+            nextSteps = null;
             var next = new List<GraphWeaponPartDef>(parts.Count + 1);
             GraphWeaponPartDef replaced = null;
             foreach (GraphWeaponPartDef existing in parts)
@@ -174,14 +368,19 @@ namespace Helodrace.ModernWar.ModularGraph
             // Keep the new part where the old one was so its children resolve in the same order.
             int index = replaced == null ? next.Count : Math.Min(parts.IndexOf(replaced), next.Count);
             next.Insert(index, part);
-            GraphWeaponAssembly solved = Solve(next);
+            // A newly installed part starts at its own default step rather than inheriting the replaced part's step.
+            Dictionary<string, int> workingSteps = slotSteps == null ? null : new Dictionary<string, int>(slotSteps);
+            workingSteps?.Remove(part.slot);
+
+            GraphWeaponAssembly solved = Solve(next, workingSteps);
             GraphPartNode node = solved.NodeFor(part);
             dropped = new List<GraphWeaponPartDef>();
             var displaced = new List<GraphWeaponPartDef>();
             if (node == null || !node.supported)
             {
-                // The sockets it needs may be taken by parts from other slots (a carrying handle
-                // over both rail positions): the new part pushes them off and takes their place.
+                // The sockets or rail track space it needs may be taken by parts from other slots
+                // (a carrying handle over both rail positions, or a full-length rail panel):
+                // the new part pushes them off and takes their place.
                 foreach (GraphPartLink wanted in part.parents)
                     foreach (GraphPartNode other in solved.nodes)
                     {
@@ -193,27 +392,51 @@ namespace Helodrace.ModernWar.ModularGraph
                                 break;
                             }
                     }
+                // Also check parts sharing the same railTrack (even via a different socket type on the same rail).
+                GraphPartLink posLink = part.PositionLink;
+                if (posLink != null)
+                {
+                    var wantedTracks = new HashSet<string>();
+                    foreach (GraphPartNode provider in solved.Supported)
+                        foreach (GraphSocket s in provider.def.sockets)
+                            if (!s.railTrack.NullOrEmpty() && posLink.Accepts(s.type, out _))
+                                wantedTracks.Add(s.railTrack);
+                    if (wantedTracks.Count > 0)
+                        foreach (GraphPartNode other in solved.Supported)
+                        {
+                            if (other == node || displaced.Contains(other.def)) continue;
+                            if (other.CurrentTrackRange(out string track, out _, out _) && wantedTracks.Contains(track))
+                                displaced.Add(other.def);
+                        }
+                }
                 if (displaced.Count == 0) return null;
                 next.RemoveAll(displaced.Contains);
-                solved = Solve(next);
+                solved = Solve(next, workingSteps);
                 node = solved.NodeFor(part);
                 if (node == null || !node.supported) return null;
             }
-            foreach (GraphLinkState link in node.links) loose |= link.loose;
             var kept = new List<GraphWeaponPartDef>();
             dropped.AddRange(displaced);
             foreach (GraphPartNode n in solved.nodes)
                 (n.supported ? kept : dropped).Add(n.def);
+            conflict = FindConflict(kept);
+            if (conflict != null)
+            {
+                dropped.Clear();
+                return null;
+            }
+            foreach (GraphLinkState link in node.links) loose |= link.loose;
             if (replaced != null) dropped.Insert(0, replaced);
+            nextSteps = solved.ExtractSteps();
             return kept;
         }
 
         public static List<GraphWeaponPartDef> Remove(List<GraphWeaponPartDef> parts, GraphWeaponPartDef part,
-            out List<GraphWeaponPartDef> dropped)
+            out List<GraphWeaponPartDef> dropped, IReadOnlyDictionary<string, int> slotSteps = null)
         {
             var next = new List<GraphWeaponPartDef>(parts);
             next.Remove(part);
-            List<GraphWeaponPartDef> kept = Prune(next, out dropped);
+            List<GraphWeaponPartDef> kept = Prune(next, out dropped, slotSteps);
             dropped.Insert(0, part);
             return kept;
         }
@@ -310,11 +533,24 @@ namespace Helodrace.ModernWar.ModularGraph
                     foreach (GraphSocket socket in provider.def.sockets)
                     {
                         bool loose;
-                        if (link.Accepts(socket.type, out loose)) any = true;
+                        if (link.Accepts(socket.type, out loose))
+                        {
+                            // For an adjustable positioning socket, verify the rail is at least as long as the part's span.
+                            if (link.positions && socket.Adjustable && socket.minStep - link.railSpanMin > socket.maxStep - link.railSpanMax)
+                                continue;
+                            any = true;
+                        }
                     }
                 }
                 if (!any) yield return link;
             }
+        }
+
+        /// <summary>True when every parent link of <paramref name="part"/> has at least one matching socket on this assembly.</summary>
+        public bool HasSocketsFor(GraphWeaponPartDef part)
+        {
+            foreach (GraphPartLink _ in MissingLinks(part)) return false;
+            return true;
         }
     }
 }

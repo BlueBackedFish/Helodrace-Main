@@ -45,11 +45,17 @@ namespace Helodrace.ModernWar
                 return;
 
             ThingWithComps weapon = pawn.equipment?.Primary;
-            CompModularWeaponNode comp = weapon?.GetComp<CompModularWeaponNode>();
-            if (comp == null || !comp.Props.isAssemblyRoot)
+            if (weapon == null) return;
+            ModularGraph.CompGraphModularWeapon graphComp = weapon.GetComp<ModularGraph.CompGraphModularWeapon>();
+            CompModularWeaponNode comp = graphComp == null ? weapon.GetComp<CompModularWeaponNode>() : null;
+            if (graphComp == null && (comp == null || !comp.Props.isAssemblyRoot))
                 return;
-            bool hasFlashlight = ModularWeaponFlashlightRenderer.HasFlashlight(comp);
-            bool hasLaser = ModularWeaponLaserRenderer.HasLaser(comp);
+            bool hasFlashlight = graphComp != null
+                ? ModularGraph.GraphWeaponTacticalLights.HasFlashlight(graphComp)
+                : ModularWeaponFlashlightRenderer.HasFlashlight(comp);
+            bool hasLaser = graphComp != null
+                ? ModularGraph.GraphWeaponTacticalLights.HasLaser(graphComp)
+                : ModularWeaponLaserRenderer.HasLaser(comp);
             if (!hasFlashlight && !hasLaser) return;
 
             Vector3 target;
@@ -85,6 +91,19 @@ namespace Helodrace.ModernWar
                 out flipped,
                 out recoilActive);
             Vector3 weaponDirection = WeaponDirection(bodyAngle, flipped);
+            if (graphComp != null)
+            {
+                ModularGraph.GraphWeaponTacticalLights.Draw(
+                    graphComp,
+                    drawLoc,
+                    bodyAngle,
+                    flipped,
+                    target,
+                    hasStanceTarget,
+                    recoilActive,
+                    weaponDirection);
+                return;
+            }
             if (hasLaser && !hasStanceTarget)
             {
                 ModularWeaponLaserRenderer.DrawAimDirection(
@@ -163,35 +182,46 @@ namespace Helodrace.ModernWar
                 Vector3 localPoint = node.Props.graphicOffset.ToNative() + light.emitterOffset.ToNative();
                 Vector3 origin = ModularLightGeometry.EmitterOrigin(node.transform, localPoint,
                     drawLoc, bodyAngle, flipped, AltitudeLayer.MoteOverhead.AltitudeFor());
-                if (!ModularLightGeometry.TryFlashlightBeam(origin, target, weaponDirection,
-                    alignToWeapon, light, out ModularFlashlightBeam beam)) continue;
-                Color color = light.color.ToNative();
-                Material coneMaterial = LightMaterial(
-                    light.coneTexPath,
-                    color,
-                    false);
-                if (coneMaterial != null)
-                {
-                    Graphics.DrawMesh(
-                        ConeMesh(beam.NearWidth, beam.FarWidth),
-                        beam.ConeTransform.ToGame(),
-                        coneMaterial,
-                        0);
-                }
+                DrawBeam(light, origin, target, alignToWeapon, weaponDirection);
+            }
+        }
 
-                if (!light.drawCircle || beam.PoolRadius <= 0f) continue;
-                Material poolMaterial = LightMaterial(
-                    light.circleTexPath,
-                    color,
-                    true);
-                if (poolMaterial == null) continue;
-
+        internal static void DrawBeam(
+            ModularWeaponFlashlightProperties light,
+            Vector3 origin,
+            Vector3 target,
+            bool alignToWeapon,
+            Vector3 weaponDirection)
+        {
+            if (light == null) return;
+            if (!ModularLightGeometry.TryFlashlightBeam(origin, target, weaponDirection,
+                alignToWeapon, light, out ModularFlashlightBeam beam)) return;
+            Color color = light.color.ToNative();
+            Material coneMaterial = LightMaterial(
+                light.coneTexPath,
+                color,
+                false);
+            if (coneMaterial != null)
+            {
                 Graphics.DrawMesh(
-                    MeshPool.plane10,
-                    beam.PoolTransform.ToGame(),
-                    poolMaterial,
+                    ConeMesh(beam.NearWidth, beam.FarWidth),
+                    beam.ConeTransform.ToGame(),
+                    coneMaterial,
                     0);
             }
+
+            if (!light.drawCircle || beam.PoolRadius <= 0f) return;
+            Material poolMaterial = LightMaterial(
+                light.circleTexPath,
+                color,
+                true);
+            if (poolMaterial == null) return;
+
+            Graphics.DrawMesh(
+                MeshPool.plane10,
+                beam.PoolTransform.ToGame(),
+                poolMaterial,
+                0);
         }
 
         private static Material LightMaterial(string path, Color color, bool pool)
@@ -423,9 +453,11 @@ namespace Helodrace.ModernWar
         {
             Pawn pawn = __instance.pawn;
             if (pawn == null || !pawn.Spawned) return;
-            CompModularWeaponNode comp = __instance.Primary
-                ?.GetComp<CompModularWeaponNode>();
-            if (comp == null || !comp.Props.isAssemblyRoot) return;
+            ThingWithComps primary = __instance.Primary;
+            if (primary == null) return;
+            ModularGraph.CompGraphModularWeapon graphComp = primary.GetComp<ModularGraph.CompGraphModularWeapon>();
+            CompModularWeaponNode comp = graphComp == null ? primary.GetComp<CompModularWeaponNode>() : null;
+            if (graphComp == null && (comp == null || !comp.Props.isAssemblyRoot)) return;
 
             Stance_Busy stance = pawn.stances?.curStance as Stance_Busy;
             if (stance == null || stance.neverAimWeapon
@@ -435,59 +467,70 @@ namespace Helodrace.ModernWar
             Pawn victim = stance.focusTarg.Thing as Pawn;
             if (victim == null || victim.Dead || victim.health == null) return;
 
+            if (graphComp != null)
+            {
+                ModularGraph.GraphWeaponTacticalLights.TickDazzle(pawn, graphComp, victim);
+                return;
+            }
+
             List<ModularRenderNode> nodes = comp.RenderSnapshot();
             for (int i = 0; i < nodes.Count; i++)
+                ApplyLight(nodes[i].Props.flashlight, pawn, victim);
+        }
+
+        internal static void ApplyLight(
+            ModularWeaponFlashlightProperties light,
+            Pawn pawn,
+            Pawn victim)
+        {
+            if (light == null || !Applies(light, victim)) return;
+            if (victim.Position.DistanceTo(pawn.Position) > light.maxRange) return;
+
+            HediffDef hediffDef = light.hediff;
+            float intensity = light.intensity;
+            float severityPerSecond = 0f;
+            bool requireExisting = false;
+            if (!light.targetOverrides.NullOrEmpty())
             {
-                ModularWeaponFlashlightProperties light = nodes[i].Props.flashlight;
-                if (light == null || !Applies(light, victim)) continue;
-                if (victim.Position.DistanceTo(pawn.Position) > light.maxRange) continue;
-
-                HediffDef hediffDef = light.hediff;
-                float intensity = light.intensity;
-                float severityPerSecond = 0f;
-                bool requireExisting = false;
-                if (!light.targetOverrides.NullOrEmpty())
+                for (int j = 0; j < light.targetOverrides.Count; j++)
                 {
-                    for (int j = 0; j < light.targetOverrides.Count; j++)
-                    {
-                        ModularFlashlightTargetOverride targetOverride =
-                            light.targetOverrides[j];
-                        if (targetOverride == null || !targetOverride.Matches(victim))
-                            continue;
-                        if (targetOverride.hediff != null)
-                            hediffDef = targetOverride.hediff;
-                        intensity = targetOverride.intensity;
-                        severityPerSecond = targetOverride.severityPerSecond;
-                        requireExisting = targetOverride.requireExisting;
-                        break;
-                    }
+                    ModularFlashlightTargetOverride targetOverride =
+                        light.targetOverrides[j];
+                    if (targetOverride == null || !targetOverride.Matches(victim))
+                        continue;
+                    if (targetOverride.hediff != null)
+                        hediffDef = targetOverride.hediff;
+                    intensity = targetOverride.intensity;
+                    severityPerSecond = targetOverride.severityPerSecond;
+                    requireExisting = targetOverride.requireExisting;
+                    break;
                 }
-
-                if (hediffDef == null) continue;
-                Hediff hediff = victim.health.hediffSet
-                    .GetFirstHediffOfDef(hediffDef);
-                if (hediff == null)
-                {
-                    if (requireExisting) continue;
-                    hediff = HediffMaker.MakeHediff(hediffDef, victim);
-                    hediff.Severity = 0.01f;
-                    victim.health.AddHediff(hediff);
-                }
-
-                HediffComp_ModularFlashlightDazzle dazzle =
-                    (hediff as HediffWithComps)
-                        ?.TryGetComp<HediffComp_ModularFlashlightDazzle>();
-                if (dazzle != null)
-                {
-                    dazzle.NotifyLit(intensity);
-                    continue;
-                }
-
-                if (severityPerSecond > 0f)
-                    hediff.Severity = Mathf.Min(
-                        hediff.Severity + severityPerSecond / 60f,
-                        hediffDef.maxSeverity);
             }
+
+            if (hediffDef == null) return;
+            Hediff hediff = victim.health.hediffSet
+                .GetFirstHediffOfDef(hediffDef);
+            if (hediff == null)
+            {
+                if (requireExisting) return;
+                hediff = HediffMaker.MakeHediff(hediffDef, victim);
+                hediff.Severity = 0.01f;
+                victim.health.AddHediff(hediff);
+            }
+
+            HediffComp_ModularFlashlightDazzle dazzle =
+                (hediff as HediffWithComps)
+                    ?.TryGetComp<HediffComp_ModularFlashlightDazzle>();
+            if (dazzle != null)
+            {
+                dazzle.NotifyLit(intensity);
+                return;
+            }
+
+            if (severityPerSecond > 0f)
+                hediff.Severity = Mathf.Min(
+                    hediff.Severity + severityPerSecond / 60f,
+                    hediffDef.maxSeverity);
         }
 
         private static bool Applies(

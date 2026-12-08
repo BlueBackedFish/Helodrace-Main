@@ -280,7 +280,36 @@
     </parents>
     <sockets>
       <li><type>ar15_buffer_bore_carbine</type><point>600,210</point></li>
-      <li><type>ar15_stock_carbine</type><point>430,210</point></li>
+      <li><type>ar15_stock_carbine</type><point>430,210</point><stepPixels>36</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Buffer_HK</defName>
+    <label>HK enhanced buffer tube</label>
+    <description>Reinforced six-position HK416/M27 receiver extension with an enlarged castle nut and drainage ports, notched for collapsible carbine stocks.</description>
+    <family>AR15</family>
+    <slot>buffer_tube</slot>
+    <massKg>0.11</massKg>
+    <internalStats><massPositionMeters>-0.15</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_BufferTube</texPath>
+        <offset>204,160</offset>
+        <size>495,99</size>
+        <layer>8</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_buffer_thread</type>
+        <positions>true</positions>
+        <anchor>665,210</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_buffer_bore_carbine</type><point>600,210</point></li>
+      <li><type>ar15_stock_carbine</type><point>430,210</point><stepPixels>36</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -397,7 +426,7 @@
     <slot>stock</slot>
     <massKg>0.25</massKg>
     <internalStats><aimSpeed>2.95</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
-    <stock><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.84</retractedSupport><extendedSupport>0.92</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4ss</texPath>
@@ -475,7 +504,7 @@
     <slot>stock</slot>
     <massKg>0.29</massKg>
     <internalStats><aimSpeed>2.8</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
-    <stock><retractedSupport>0.93</retractedSupport><extendedSupport>0.93</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.87</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.19</retractedLengthMeters><extendedLengthMeters>0.27</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_B5SOPMODStock</texPath>
@@ -528,6 +557,51 @@
       </li>
     </parents>
     <sockets>
+      <li><type>ar15_barrel_m4ramp</type><point>1170,205</point></li>
+      <li><type>ar15_bolt_channel</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
+      <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
+      <li><type>picatinny_receiver_front</type><point>1070,135</point></li>
+      <li><type>picatinny_receiver_rear</type><point>830,135</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Upper_M4A1_458</defName>
+    <label>.458 SOCOM flat-top upper receiver</label>
+    <description>Flat-top carbine upper receiver with an enlarged ejection port milled to clear .458 SOCOM cases.</description>
+    <family>AR15</family>
+    <slot>upper_receiver</slot>
+    <massKg>0.2</massKg>
+    <required>true</required>
+    <ejectionPort>1040,205</ejectionPort>
+    <chamberRound>1141,192</chamberRound>
+    <!-- Front face of the brass deflector, just behind the port. -->
+    <caseDeflector>921,195</caseDeflector>
+    <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1upperBack</texPath>
+        <offset>911,174</offset>
+        <size>232,98</size>
+        <layer>1</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1458upper</texPath>
+        <offset>669,130</offset>
+        <size>501,140</size>
+        <layer>12</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_upper_pins</type>
+        <positions>true</positions>
+        <anchor>900,160</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_barrel_458</type><point>1170,205</point></li>
       <li><type>ar15_barrel_m4ramp</type><point>1170,205</point></li>
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
       <li><type>ar15_charging_handle</type><point>900,150</point></li>
@@ -1001,6 +1075,35 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Bolt_458</defName>
+    <label>.458 SOCOM bolt</label>
+    <description>Seven-lug rotating bolt with a widened .473-inch bolt face and extractor for .458 SOCOM cartridges.</description>
+    <family>AR15</family>
+    <slot>bolt</slot>
+    <massKg>0.07</massKg>
+    <cartridge>
+      <boreMm>11.63</boreMm>
+    </cartridge>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Bolt458</texPath>
+        <offset>942,183</offset>
+        <size>207,46</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_carrier_bolt</type>
+        <positions>true</positions>
+        <anchor>1000,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_ChargingHandle_M4A1</defName>
     <label>charging handle</label>
     <description>Latched handle riding in the top of the upper receiver. Pulling it back cocks the rifle and chambers a round.</description>
@@ -1296,6 +1399,92 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Barrel_458_105</defName>
+    <label>10.5-inch .458 SOCOM gunner barrel</label>
+    <description>Short heavy-bore carbine barrel chambered in .458 SOCOM with a carbine-length .875 gas journal.</description>
+    <family>AR15</family>
+    <slot>barrel</slot>
+    <massKg>0.68</massKg>
+    <gasDrive>1.22</gasDrive>
+    <barrelLengthInches>10.5</barrelLengthInches>
+    <cartridge>
+      <boreMm>11.63</boreMm>
+      <energy>2.1</energy>
+      <velocityMs>580</velocityMs>
+      <bulletLengthMm>32</bulletLengthMm>
+    </cartridge>
+    <required>true</required>
+    <muzzle>1785,205</muzzle>
+    <internalStats><mechanicalPrecision>-2.5</mechanicalPrecision><momentOfInertia>0.005</momentOfInertia><rangeAdjustmentPercent>-18</rangeAdjustmentPercent><massPositionMeters>0.14</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Faxon10_5_458SocomGunnerBarrel</texPath>
+        <offset>1111,167</offset>
+        <size>674,75</size>
+        <layer>10</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_barrel_458</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_458_muzzle_thread</type><point>1785,205</point></li>
+      <li><type>ar15_gas_journal_875</type><point>1594,150</point></li>
+      <li><type>ar15_gas_port_carbine_875</type><point>1594,150</point></li>
+      <li><type>ar15_delta_ring</type><point>1170,205</point></li>
+      <li><type>ar15_hg_cap_carbine</type><point>1579,205</point></li>
+      <li><type>ar15_ubgl_mount</type><point>1184,175</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Barrel_458_16</defName>
+    <label>16-inch .458 SOCOM gunner barrel</label>
+    <description>Sixteen-inch gunner-profile barrel chambered in .458 SOCOM with a carbine-length .875 gas journal.</description>
+    <family>AR15</family>
+    <slot>barrel</slot>
+    <massKg>0.92</massKg>
+    <gasDrive>1.12</gasDrive>
+    <barrelLengthInches>16</barrelLengthInches>
+    <cartridge>
+      <boreMm>11.63</boreMm>
+      <energy>2.1</energy>
+      <velocityMs>580</velocityMs>
+      <bulletLengthMm>32</bulletLengthMm>
+    </cartridge>
+    <required>true</required>
+    <muzzle>2120,205</muzzle>
+    <internalStats><mechanicalPrecision>1.5</mechanicalPrecision><momentOfInertia>0.009</momentOfInertia><rangeAdjustmentPercent>-8</rangeAdjustmentPercent><massPositionMeters>0.2</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Faxon16_458SocomGunnerBarrel</texPath>
+        <offset>1111,167</offset>
+        <size>1009,75</size>
+        <layer>10</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_barrel_458</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_458_muzzle_thread</type><point>2120,205</point></li>
+      <li><type>ar15_gas_journal_875</type><point>1594,150</point></li>
+      <li><type>ar15_gas_port_carbine_875</type><point>1594,150</point></li>
+      <li><type>ar15_delta_ring</type><point>1170,205</point></li>
+      <li><type>ar15_hg_cap_carbine</type><point>1579,205</point></li>
+      <li><type>ar15_ubgl_mount</type><point>1184,175</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_FrontSightBlock</defName>
     <label>front sight gas block</label>
     <description>Forged front sight post and gas block pinned over the barrel's gas port.</description>
@@ -1379,6 +1568,61 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_GasBlock_LowProfile875</defName>
+    <label>.875 low-profile gas block</label>
+    <description>Bored-out .875-inch low-profile gas block sized for heavy .458 SOCOM barrels under a free-floating rail.</description>
+    <family>AR15</family>
+    <slot>gas_block</slot>
+    <massKg>0.06</massKg>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1LowProfile875</texPath>
+        <offset>1594,146</offset>
+        <size>112,96</size>
+        <layer>13.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_gas_journal_875</type>
+        <positions>true</positions>
+        <anchor>1594,150</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_gas_block_low</type><point>1594,150</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_GasBlock_SLRSentry8</defName>
+    <label>Sentry 8 adjustable gas block (.875)</label>
+    <description>Adjustable .875-inch gas block with a metering screw to tame heavy .458 SOCOM loads under a rail.</description>
+    <family>AR15</family>
+    <slot>gas_block</slot>
+    <massKg>0.08</massKg>
+    <adjustableGas>true</adjustableGas>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_SLRSentry8</texPath>
+        <offset>1594,146</offset>
+        <size>80,98</size>
+        <layer>13.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_gas_journal_875</type>
+        <positions>true</positions>
+        <anchor>1594,150</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_gas_block_low</type><point>1594,150</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_GasTube_Carbine</defName>
     <label>carbine gas tube</label>
     <description>Short gas tube running from a carbine-length gas block back into the upper receiver.</description>
@@ -1397,6 +1641,35 @@
     <parents>
       <li>
         <type>ar15_gas_port_carbine</type>
+        <positions>true</positions>
+        <anchor>1594,150</anchor>
+      </li>
+      <li>
+        <type>ar15_gas_key_port</type>
+        <anchor>1100,160</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_GasTube_Carbine875</defName>
+    <label>.875 carbine gas tube</label>
+    <description>Carbine-length gas tube aligned for a .875-inch heavy-barrel gas block.</description>
+    <family>AR15</family>
+    <slot>gas_tube</slot>
+    <massKg>0.03</massKg>
+    <gasSystem>true</gasSystem>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Carbine_875GasTube</texPath>
+        <offset>1049,151</offset>
+        <size>602,12</size>
+        <layer>2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_gas_port_carbine_875</type>
         <positions>true</positions>
         <anchor>1594,150</anchor>
       </li>
@@ -1629,8 +1902,10 @@
       </li>
     </parents>
     <sockets>
-      <li><type>ar15_hg_lower</type><point>1195,215</point></li>
-      <li><type>ar15_hg_lower_ris</type><point>1195,215</point></li>
+      <li><type>ar15_hg_lower</type><point>1196,203</point></li>
+      <li><type>ar15_hg_lower_ris</type><point>1196,203</point></li>
+      <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>6</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>13</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1647,7 +1922,7 @@
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_CBRISIIUnder</texPath>
         <offset>1195,195</offset>
         <size>503,74</size>
-        <layer>15</layer>
+        <layer>13.8</layer>
       </li>
     </layers>
     <parents>
@@ -1661,7 +1936,7 @@
       </li>
     </parents>
     <sockets>
-      <li><type>picatinny_handguard_bottom</type><point>1392,262</point></li>
+      <li><type>picatinny_handguard_bottom</type><point>1392,262</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>12</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1700,6 +1975,8 @@
     <sockets>
       <li><type>ar15_hg_lower</type><point>1184,175</point></li>
       <li><type>ar15_hg_lower_ras</type><point>1184,175</point></li>
+      <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>14</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>21</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1730,8 +2007,395 @@
       </li>
     </parents>
     <sockets>
-      <li><type>picatinny_handguard_bottom</type><point>1392,268</point></li>
+      <li><type>picatinny_handguard_bottom</type><point>1392,268</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>20</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Handguard_M4RAS</defName>
+    <label>M4 carbine rail system handguard</label>
+    <description>Upper half of a two-piece aluminium carbine rail system that locks between the delta ring and carbine handguard cap. Rails run along its top and sides.</description>
+    <family>AR15</family>
+    <slot>handguard</slot>
+    <massKg>0.16</massKg>
+    <internalStats><aimSpeed>0.3</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4RasUpper</texPath>
+        <offset>1185,130</offset>
+        <size>413,101</size>
+        <layer>14.6</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_RASHandguardCap</texPath>
+        <offset>1581,142</offset>
+        <size>17,106</size>
+        <layer>17.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_delta_ring</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_cap_carbine</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_hg_lower</type><point>1184,193</point></li>
+      <li><type>ar15_hg_lower_m4ras</type><point>1184,193</point></li>
+      <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>1</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>8</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_HandguardLower_M4RAS</defName>
+    <label>M4 carbine rail system handguard lower half</label>
+    <description>Lower half of the carbine rail system, with a bottom rail for foregrips and rail panels.</description>
+    <family>AR15</family>
+    <slot>handguard_lower</slot>
+    <massKg>0.15</massKg>
+    <internalStats><aimSpeed>0.3</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4RasUnder</texPath>
+        <offset>1184,193</offset>
+        <size>411,82</size>
+        <layer>14.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_hg_lower</type>
+        <positions>true</positions>
+        <anchor>1184,193</anchor>
+      </li>
+      <li>
+        <type>ar15_hg_lower_m4ras</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_bottom</type><point>1392,268</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>7</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RailPanel_Side_11Rib</defName>
+    <label>11-rib side rail panel</label>
+    <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the side Picatinny rail for heat shielding and grip.</description>
+    <family>AR15</family>
+    <slot>rail_panel_side</slot>
+    <massKg>0.04</massKg>
+    <internalStats><aimSpeed>0.35</aimSpeed><aimStability>0.7</aimStability><massPositionMeters>0.16</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KacPanelSide</texPath>
+        <offset>1200,162</offset>
+        <size>376,85</size>
+        <layer>15.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_side</type>
+        <positions>true</positions>
+        <anchor>1400,204</anchor>
+        <railSpanMin>-8</railSpanMin>
+        <railSpanMax>7</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RailPanel_Side_6Rib</defName>
+    <label>6-rib short side rail panel</label>
+    <description>Short ribbed polymer rail cover (3.5 in) for the side rail, leaving room forward for a weapon light.</description>
+    <family>AR15</family>
+    <slot>rail_panel_side</slot>
+    <massKg>0.025</massKg>
+    <internalStats><aimSpeed>0.2</aimSpeed><aimStability>0.4</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KacPanelSideShort</texPath>
+        <offset>1200,162</offset>
+        <size>215,85</size>
+        <layer>15.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_side</type>
+        <positions>true</positions>
+        <anchor>1400,204</anchor>
+        <railSpanMin>-8</railSpanMin>
+        <railSpanMax>0</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RailPanel_Top_11Rib</defName>
+    <label>11-rib upper rail panel</label>
+    <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the top handguard rail.</description>
+    <family>AR15</family>
+    <slot>rail_panel_top</slot>
+    <massKg>0.04</massKg>
+    <internalStats><aimSpeed>0.35</aimSpeed><aimStability>0.7</aimStability><massPositionMeters>0.16</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KacPanelUpper</texPath>
+        <offset>1200,118</offset>
+        <size>376,22</size>
+        <layer>15.1</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_top</type>
+        <positions>true</positions>
+        <anchor>1560,130</anchor>
+        <railSpanMin>-15</railSpanMin>
+        <railSpanMax>0</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RailPanel_Top_6Rib</defName>
+    <label>6-rib short upper rail panel</label>
+    <description>Short ribbed polymer rail cover (3.5 in) for the rear of the top handguard rail, leaving room forward for a laser aiming module.</description>
+    <family>AR15</family>
+    <slot>rail_panel_top</slot>
+    <massKg>0.025</massKg>
+    <internalStats><aimSpeed>0.2</aimSpeed><aimStability>0.4</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KacPanelUpperShort</texPath>
+        <offset>1200,118</offset>
+        <size>215,22</size>
+        <layer>15.1</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_top</type>
+        <positions>true</positions>
+        <anchor>1560,130</anchor>
+        <railSpanMin>-15</railSpanMin>
+        <railSpanMax>-7</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RailPanel_Bottom_11Rib</defName>
+    <label>11-rib lower rail panel</label>
+    <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the bottom handguard rail when no foregrip is fitted.</description>
+    <family>AR15</family>
+    <slot>rail_panel_bottom</slot>
+    <massKg>0.04</massKg>
+    <internalStats><aimSpeed>0.35</aimSpeed><aimStability>0.7</aimStability><massPositionMeters>0.16</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KacPanelLower</texPath>
+        <offset>1200,264</offset>
+        <size>376,23</size>
+        <layer>15.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_bottom</type>
+        <positions>true</positions>
+        <anchor>1392,268</anchor>
+        <railSpanMin>-8</railSpanMin>
+        <railSpanMax>7</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RailPanel_Bottom_6Rib</defName>
+    <label>6-rib short lower rail panel</label>
+    <description>Short ribbed polymer rail cover (3.5 in) for the rear of the bottom handguard rail, sized to sit behind a vertical foregrip.</description>
+    <family>AR15</family>
+    <slot>rail_panel_bottom</slot>
+    <massKg>0.025</massKg>
+    <internalStats><aimSpeed>0.2</aimSpeed><aimStability>0.4</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KacPanelLowerShort</texPath>
+        <offset>1200,264</offset>
+        <size>215,23</size>
+        <layer>15.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_bottom</type>
+        <positions>true</positions>
+        <anchor>1392,268</anchor>
+        <railSpanMin>-8</railSpanMin>
+        <railSpanMax>0</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Laser_ANPEQ15</defName>
+    <label>AN/PEQ-15 aiming laser</label>
+    <description>Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the top handguard rail.</description>
+    <family>AR15</family>
+    <slot>rail_top</slot>
+    <massKg>0.21</massKg>
+    <laserEmitter>1750,112</laserEmitter>
+    <laser>
+      <color>(1,0.08,0.05,0.85)</color>
+      <beamWidth>0.018</beamWidth>
+      <dotSize>0.12</dotSize>
+      <drawDot>true</drawDot>
+      <maxLength>40</maxLength>
+    </laser>
+    <internalStats><aimSpeed>2</aimSpeed><aimStability>1.5</aimStability><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_AnPeq15</texPath>
+        <offset>1469,72</offset>
+        <size>281,79</size>
+        <layer>16.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_top</type>
+        <positions>true</positions>
+        <anchor>1560,130</anchor>
+        <railSpanMin>-4</railSpanMin>
+        <railSpanMax>5</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Laser_ANPEQ15_Side</defName>
+    <label>AN/PEQ-15 aiming laser (side)</label>
+    <description>Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the side handguard rail.</description>
+    <family>AR15</family>
+    <slot>rail_side</slot>
+    <massKg>0.21</massKg>
+    <laserEmitter>1753,199</laserEmitter>
+    <laser>
+      <color>(1,0.08,0.05,0.85)</color>
+      <beamWidth>0.018</beamWidth>
+      <dotSize>0.12</dotSize>
+      <drawDot>true</drawDot>
+      <maxLength>40</maxLength>
+    </laser>
+    <internalStats><aimSpeed>2</aimSpeed><aimStability>1.5</aimStability><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_AnPeq15Side</texPath>
+        <offset>1472,123</offset>
+        <size>281,153</size>
+        <layer>16.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_side</type>
+        <positions>true</positions>
+        <anchor>1400,204</anchor>
+        <railSpanMin>3</railSpanMin>
+        <railSpanMax>12</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Light_M600</defName>
+    <label>M600 scout weapon light</label>
+    <description>High-output LED weapon light with a remote pressure switch, mounted on the side handguard rail.</description>
+    <family>AR15</family>
+    <slot>weapon_light</slot>
+    <massKg>0.14</massKg>
+    <flashlightEmitter>1761,192</flashlightEmitter>
+    <flashlight>
+      <color>(1,0.95,0.75,0.28)</color>
+      <nearWidth>0.3</nearWidth>
+      <farWidth>1.45</farWidth>
+      <lengthOvershoot>0.3</lengthOvershoot>
+      <circleRadius>0.7</circleRadius>
+      <closeRange>3.5</closeRange>
+      <closeRangeMinScale>0.2</closeRangeMinScale>
+      <maxRange>24</maxRange>
+      <hediff>HD_WeaponFlashlightDazzle</hediff>
+      <intensity>1</intensity>
+      <affectsMechanoids>false</affectsMechanoids>
+      <affectsAnimals>true</affectsAnimals>
+    </flashlight>
+    <internalStats><aimSpeed>0.8</aimSpeed><momentOfInertia>0.001</momentOfInertia><identificationDistanceMeters>40</identificationDistanceMeters><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_SureFireM600</texPath>
+        <offset>1337,145</offset>
+        <size>424,95</size>
+        <layer>16.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_side</type>
+        <positions>true</positions>
+        <anchor>1400,204</anchor>
+        <railSpanMin>0</railSpanMin>
+        <railSpanMax>12</railSpanMax>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Light_M600_Top</defName>
+    <label>M600 scout weapon light (top)</label>
+    <description>High-output LED weapon light with a remote pressure switch, mounted on the top handguard rail.</description>
+    <family>AR15</family>
+    <slot>rail_top</slot>
+    <massKg>0.14</massKg>
+    <flashlightEmitter>1763,107</flashlightEmitter>
+    <flashlight>
+      <color>(1,0.95,0.75,0.28)</color>
+      <nearWidth>0.3</nearWidth>
+      <farWidth>1.45</farWidth>
+      <lengthOvershoot>0.3</lengthOvershoot>
+      <circleRadius>0.7</circleRadius>
+      <closeRange>3.5</closeRange>
+      <closeRangeMinScale>0.2</closeRangeMinScale>
+      <maxRange>24</maxRange>
+      <hediff>HD_WeaponFlashlightDazzle</hediff>
+      <intensity>1</intensity>
+      <affectsMechanoids>false</affectsMechanoids>
+      <affectsAnimals>true</affectsAnimals>
+    </flashlight>
+    <internalStats><aimSpeed>0.8</aimSpeed><momentOfInertia>0.001</momentOfInertia><identificationDistanceMeters>40</identificationDistanceMeters><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_SureFireM600Top</texPath>
+        <offset>1337,69</offset>
+        <size>425,76</size>
+        <layer>16.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_top</type>
+        <positions>true</positions>
+        <anchor>1560,130</anchor>
+        <railSpanMin>-7</railSpanMin>
+        <railSpanMax>5</railSpanMax>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1961,13 +2625,115 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_458_CharlieASR</defName>
+    <label>Charlie ASR muzzle brake (.458)</label>
+    <description>Heavy big-bore muzzle brake with dual side baffles and an external taper mount for a .458 suppressor.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <massKg>0.12</massKg>
+    <muzzle>1896,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.25</flashSuppression>
+      <coneSpread>6</coneSpread>
+      <blastGainDb>3.5</blastGainDb>
+      <jets>
+        <li><angle>90</angle><strength>0.8</strength></li>
+        <li><angle>-90</angle><strength>0.8</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-1.6</recoilImpulse><muzzleRise>-1.8</muzzleRise><aimSpeed>-0.45</aimSpeed><lengthExtensionMeters>0.05</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_CharlieAsrMountWithMuzzleBrake</texPath>
+        <offset>1746,156</offset>
+        <size>150,97</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_458_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>1785,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_458_suppressor_mount</type><point>1746,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_458_KVPLinear</defName>
+    <label>KVP linear compensator (.458)</label>
+    <description>Forward-directing linear compensator bored for .458 SOCOM, pushing muzzle blast and concussion downrange.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <massKg>0.1</massKg>
+    <muzzle>1872,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.55</flashSuppression>
+      <coneSpread>4</coneSpread>
+      <blastGainDb>-2</blastGainDb>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.9</recoilImpulse><muzzleRise>-1</muzzleRise><aimSpeed>-0.35</aimSpeed><lengthExtensionMeters>0.045</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_KawValleyPrecisionLinearComp_458</texPath>
+        <offset>1746,175</offset>
+        <size>126,59</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_458_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>1785,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Suppressor_Hybrid46M</defName>
+    <label>Hybrid 46M sound suppressor (.458)</label>
+    <description>Modular big-bore sound suppressor rated for .458 SOCOM that locks onto a Charlie ASR mount.</description>
+    <family>AR15</family>
+    <slot>suppressor</slot>
+    <massKg>0.45</massKg>
+    <muzzle>2217,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.92</flashSuppression>
+      <coneSpread>10</coneSpread>
+      <baffled>true</baffled>
+      <blastGainDb>-24</blastGainDb>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-2.2</recoilImpulse><muzzleRise>-2.2</muzzleRise><aimSpeed>-3.8</aimSpeed><momentOfInertia>0.007</momentOfInertia><lengthExtensionMeters>0.17</lengthExtensionMeters><massPositionMeters>0.55</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_SilencercoHybrid46m</texPath>
+        <offset>1746,154</offset>
+        <size>471,101</size>
+        <layer>16.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_458_suppressor_mount</type>
+        <positions>true</positions>
+        <anchor>1746,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_30</defName>
     <label>30-round STANAG magazine</label>
-    <description>Curved aluminium box magazine holding thirty 5.56mm rounds.</description>
+    <description>Curved aluminium box magazine holding thirty 5.56mm rounds, or ten .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
+    <capacity458>10</capacity458>
     <magazineRound>961,214</magazineRound>
     <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
@@ -1990,11 +2756,12 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_20</defName>
     <label>20-round STANAG magazine</label>
-    <description>Straight aluminium box magazine holding twenty 5.56mm rounds.</description>
+    <description>Straight aluminium box magazine holding twenty 5.56mm rounds, or seven .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <massKg>0.09</massKg>
     <capacity>20</capacity>
+    <capacity458>7</capacity458>
     <magazineRound>961,214</magazineRound>
     <internalStats><aimSpeed>-0.325</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
@@ -2017,11 +2784,12 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_EPM30</defName>
     <label>30-round enhanced performance magazine</label>
-    <description>Tan box magazine with deep ribs along its curved body and a hard follower, holding thirty 5.56mm rounds.</description>
+    <description>Tan box magazine with deep ribs along its curved body and a hard follower, holding thirty 5.56mm rounds or ten .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
+    <capacity458>10</capacity458>
     <magazineRound>961,214</magazineRound>
     <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
@@ -2044,11 +2812,12 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_PMAG30</defName>
     <label>30-round polymer magazine</label>
-    <description>Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds.</description>
+    <description>Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds or ten .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
+    <capacity458>10</capacity458>
     <magazineRound>961,214</magazineRound>
     <magazineStack>
       <roundSize>142,24</roundSize>
@@ -2085,6 +2854,22 @@
         <li>1060.3,565.9,-16.4</li>
       </rounds>
     </magazineStack>
+    <magazineStack458>
+      <singleStack>true</singleStack>
+      <roundSize>145,35</roundSize>
+      <rounds>
+        <li>1033.5,231.5,0.0</li>
+        <li>1033.3,271.3,0.0</li>
+        <li>1032.8,311.1,0.0</li>
+        <li>1032.6,348.7,-1.6</li>
+        <li>1033.1,385.9,-3.7</li>
+        <li>1034.7,422.7,-6.0</li>
+        <li>1038.0,459.3,-8.4</li>
+        <li>1043.4,495.3,-11.1</li>
+        <li>1051.2,530.8,-13.7</li>
+        <li>1061.7,565.5,-16.4</li>
+      </rounds>
+    </magazineStack458>
     <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2099,6 +2884,891 @@
         <type>ar15_magwell</type>
         <positions>true</positions>
         <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_Surefire60</defName>
+    <label>60-round quad-stack magazine</label>
+    <description>High-capacity SureFire MAG5-60 anodized aluminium quad-stack casket magazine holding sixty 5.56x45mm rounds in a wider lower body that tapers into a standard AR-15 magwell.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <massKg>0.22</massKg>
+    <capacity>60</capacity>
+    <cartridge>
+      <boreMm>5.56</boreMm>
+    </cartridge>
+    <magazineRound>961,214</magazineRound>
+    <internalStats><aimSpeed>-1.35</aimSpeed><momentOfInertia>0.005</momentOfInertia><massPositionMeters>-0.03</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_SurefireMag60</texPath>
+        <offset>951,213</offset>
+        <size>261,543</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Lower_BansheeMkGs</defName>
+    <label>CMMG Banshee MkGs 9mm lower receiver</label>
+    <description>Billet-style 9x19mm AR lower receiver with an angled, flared Glock-pattern magazine well, integrated trigger guard, and extended magazine release.</description>
+    <family>AR15</family>
+    <slot>lower_receiver</slot>
+    <massKg>0.24</massKg>
+    <required>true</required>
+    <internalStats><aimSpeed>0.35</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_LowerMkGs</texPath>
+        <offset>663,162</offset>
+        <size>472,240</size>
+        <layer>6</layer>
+      </li>
+    </layers>
+    <sockets>
+      <li><type>ar15_upper_pins</type><point>900,160</point></li>
+      <li><type>ar15_buffer_thread</type><point>665,210</point></li>
+      <li><type>ar15_grip_mount</type><point>700,330</point></li>
+      <li><type>ar15_fcg_pocket</type><point>840,280</point></li>
+      <li><type>ar15_magwell_glock</type><point>1000,250</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Grip_Zeroed</defName>
+    <label>CMMG ZEROED pistol grip</label>
+    <description>Modern tactical pistol grip with a steeper ergonomic angle, high beavertail, and stippled grip surface.</description>
+    <family>AR15</family>
+    <slot>pistol_grip</slot>
+    <massKg>0.075</massKg>
+    <internalStats><aimSpeed>2.6</aimSpeed><aimStability>3.2</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_ZeroedGrip</texPath>
+        <offset>629,281</offset>
+        <size>185,272</size>
+        <layer>7</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_grip_mount</type>
+        <positions>true</positions>
+        <anchor>700,330</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Stock_RipStock</defName>
+    <label>CMMG RipStock compact stock</label>
+    <description>Ultra-compact five-position telescoping carbine stock with a minimalist buttpad and fast-deploying P3 latch.</description>
+    <family>AR15</family>
+    <slot>stock</slot>
+    <massKg>0.19</massKg>
+    <internalStats><aimSpeed>3.4</aimSpeed><momentOfInertia>0.0015</momentOfInertia><massPositionMeters>-0.1</massPositionMeters></internalStats>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.78</retractedSupport><extendedSupport>0.88</extendedSupport><retractedLengthMeters>0.14</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_RipStock</texPath>
+        <offset>214,157</offset>
+        <size>355,288</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_stock_carbine</type>
+        <positions>true</positions>
+        <anchor>430,210</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Upper_9mm</defName>
+    <label>CMMG Banshee 9mm slick-side upper receiver</label>
+    <description>Faceted flat-top CMMG Banshee 9mm upper receiver with an enlarged Radial Delayed Blowback ejection port, low-profile angular brass deflector, and no forward assist.</description>
+    <family>AR15</family>
+    <slot>upper_receiver</slot>
+    <massKg>0.19</massKg>
+    <required>true</required>
+    <ejectionPort>1055,205</ejectionPort>
+    <chamberRound>1141,192</chamberRound>
+    <!-- Front face of the brass deflector, just behind the port. -->
+    <caseDeflector>960,195</caseDeflector>
+    <internalStats><aimSpeed>-0.15</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1upperBack</texPath>
+        <offset>911,174</offset>
+        <size>232,98</size>
+        <layer>1</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_Upper</texPath>
+        <offset>699,130</offset>
+        <size>471,139</size>
+        <layer>12</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_upper_pins</type>
+        <positions>true</positions>
+        <anchor>900,160</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_barrel_9mm</type><point>1170,205</point></li>
+      <li><type>ar15_bolt_channel_9mm</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
+      <li><type>picatinny_receiver_front</type><point>1070,135</point><stepPixels>24</stepPixels><minStep>-14</minStep><maxStep>2</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>14</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>830,135</point><stepPixels>24</stepPixels><minStep>-4</minStep><maxStep>12</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>4</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Carrier_9mm</defName>
+    <label>CMMG 9mm RDB bolt carrier</label>
+    <description>Radial Delayed Blowback steel bolt carrier for CMMG Banshee 9x19mm uppers. Runs without a gas tube and uses a rotating cam slot for significantly softer recoil than straight blowback.</description>
+    <family>AR15</family>
+    <slot>bolt_carrier</slot>
+    <massKg>0.28</massKg>
+    <required>true</required>
+    <gasSystem>true</gasSystem>
+    <internalStats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.5</muzzleRise></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_RDBCarrier</texPath>
+        <offset>691,165</offset>
+        <size>408,76</size>
+        <layer>4.05</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_bolt_channel_9mm</type>
+        <positions>true</positions>
+        <anchor>800,190</anchor>
+      </li>
+      <li>
+        <type>ar15_buffer_face</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_carrier_bolt_9mm</type><point>1000,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Bolt_9mm</defName>
+    <label>CMMG 9mm RDB rotating bolt</label>
+    <description>Multi-lug rotating 9x19mm bolt with beveled locking lugs that mechanically delay unlocking under chamber pressure.</description>
+    <family>AR15</family>
+    <slot>bolt</slot>
+    <massKg>0.055</massKg>
+    <cartridge>
+      <boreMm>9.02</boreMm>
+    </cartridge>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_RDBBolt</texPath>
+        <offset>948,183</offset>
+        <size>200,45</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_carrier_bolt_9mm</type>
+        <positions>true</positions>
+        <anchor>1000,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Barrel_9mm_5</defName>
+    <label>CMMG Banshee 5-inch 9mm RDB barrel</label>
+    <description>Ultra-compact 5-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.</description>
+    <family>AR15</family>
+    <slot>barrel</slot>
+    <massKg>0.32</massKg>
+    <gasDrive>0.95</gasDrive>
+    <barrelLengthInches>5</barrelLengthInches>
+    <cartridge>
+      <boreMm>9.02</boreMm>
+      <energy>0.3</energy>
+      <velocityMs>345</velocityMs>
+      <bulletLengthMm>15</bulletLengthMm>
+    </cartridge>
+    <required>true</required>
+    <muzzle>1452,205</muzzle>
+    <internalStats><recoilImpulse>-1.5</recoilImpulse><muzzleRise>-1.1</muzzleRise><aimSpeed>2.4</aimSpeed><mechanicalPrecision>-4.2</mechanicalPrecision><momentOfInertia>0.002</momentOfInertia><rangeAdjustmentPercent>-32</rangeAdjustmentPercent><massPositionMeters>0.08</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_Barrel5</texPath>
+        <offset>1110,167</offset>
+        <size>342,72</size>
+        <layer>10</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_barrel_9mm</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_9mm_muzzle_thread</type><point>1452,205</point></li>
+      <li><type>ar15_delta_ring</type><point>1170,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Barrel_9mm_8</defName>
+    <label>CMMG Banshee 8-inch 9mm RDB barrel</label>
+    <description>Balanced 8-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.</description>
+    <family>AR15</family>
+    <slot>barrel</slot>
+    <massKg>0.46</massKg>
+    <gasDrive>0.95</gasDrive>
+    <barrelLengthInches>8</barrelLengthInches>
+    <cartridge>
+      <boreMm>9.02</boreMm>
+      <energy>0.34</energy>
+      <velocityMs>375</velocityMs>
+      <bulletLengthMm>15</bulletLengthMm>
+    </cartridge>
+    <required>true</required>
+    <muzzle>1633,205</muzzle>
+    <internalStats><recoilImpulse>-1.6</recoilImpulse><muzzleRise>-1.3</muzzleRise><aimSpeed>1.6</aimSpeed><mechanicalPrecision>-3.2</mechanicalPrecision><momentOfInertia>0.003</momentOfInertia><rangeAdjustmentPercent>-26</rangeAdjustmentPercent><massPositionMeters>0.11</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_Barrel8</texPath>
+        <offset>1110,167</offset>
+        <size>523,72</size>
+        <layer>10</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_barrel_9mm</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_9mm_muzzle_thread</type><point>1633,205</point></li>
+      <li><type>ar15_delta_ring</type><point>1170,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Handguard_EML4</defName>
+    <label>CMMG EML4 M-LOK handguard</label>
+    <description>Compact 4.25-inch free-floating aluminium M-LOK handguard with a full top Picatinny rail and an integrated angled front handstop lip, sized for 5-inch Banshee barrels.</description>
+    <family>AR15</family>
+    <slot>handguard</slot>
+    <massKg>0.14</massKg>
+    <internalStats><aimSpeed>0.85</aimSpeed><aimStability>0.8</aimStability><mechanicalPrecision>0.8</mechanicalPrecision><momentOfInertia>0.0015</momentOfInertia><massPositionMeters>0.1</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_EML4</texPath>
+        <offset>1147,130</offset>
+        <size>280,147</size>
+        <layer>14.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_delta_ring</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>-7</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>0</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>1392,262</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>0</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Handguard_EML7</defName>
+    <label>CMMG EML7 M-LOK handguard</label>
+    <description>Seven-inch free-floating aluminium M-LOK handguard with split front and rear top Picatinny rails, three M-LOK slots per side, and an integrated front handstop lip, sized for 8-inch Banshee barrels.</description>
+    <family>AR15</family>
+    <slot>handguard</slot>
+    <massKg>0.19</massKg>
+    <internalStats><aimSpeed>0.55</aimSpeed><aimStability>1.1</aimStability><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.0022</momentOfInertia><massPositionMeters>0.13</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_EML7</texPath>
+        <offset>1147,130</offset>
+        <size>446,145</size>
+        <layer>14.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_delta_ring</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <conflicts>
+      <li>
+        <part>HDG_AR15_Barrel_9mm_5</part>
+        <reasonKey>HDG_Conflict_EML7_Barrel5</reasonKey>
+      </li>
+    </conflicts>
+    <sockets>
+      <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>0</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>6</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>1392,262</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>7</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_9mm_ZeroedLinear</defName>
+    <label>CMMG ZEROED 9mm linear compensator</label>
+    <description>Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <massKg>0.075</massKg>
+    <muzzle>1726,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.55</flashSuppression>
+      <coneSpread>4</coneSpread>
+      <blastGainDb>-2.5</blastGainDb>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.5</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimSpeed>-0.15</aimSpeed><lengthExtensionMeters>0.038</lengthExtensionMeters><massPositionMeters>0.4</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_ZeroedLinearComp</texPath>
+        <offset>1611,177</offset>
+        <size>115,56</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_9mm_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>1633,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_9mm_3Lug</defName>
+    <label>9mm 3-lug quick-detach mount</label>
+    <description>Three-lug quick-detach barrel adapter and knurled thread protector for 9x19mm submachine gun suppressors.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <massKg>0.06</massKg>
+    <muzzle>1836,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.35</flashSuppression>
+      <coneSpread>6</coneSpread>
+      <blastGainDb>-1</blastGainDb>
+    </muzzleDevice>
+    <internalStats><lengthExtensionMeters>0.03</lengthExtensionMeters><massPositionMeters>0.44</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Ar9_3LugMount</texPath>
+        <offset>1745,174</offset>
+        <size>91,61</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_9mm_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>1784,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_9mm_suppressor_mount</type><point>1745,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Suppressor_9mm</defName>
+    <label>Obsidian 9 modular 9mm suppressor</label>
+    <description>Slim modular 9x19mm pistol-caliber suppressor locking onto a 3-lug muzzle mount.</description>
+    <family>AR15</family>
+    <slot>suppressor</slot>
+    <massKg>0.31</massKg>
+    <muzzle>2217,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.95</flashSuppression>
+      <coneSpread>3</coneSpread>
+      <baffled>true</baffled>
+      <blastGainDb>-22</blastGainDb>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.4</recoilImpulse><muzzleRise>-0.5</muzzleRise><aimSpeed>-0.9</aimSpeed><momentOfInertia>0.008</momentOfInertia><lengthExtensionMeters>0.17</lengthExtensionMeters><massPositionMeters>0.5</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_Ar9_9mmSuppressor</texPath>
+        <offset>1745,162</offset>
+        <size>472,84</size>
+        <layer>16.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_9mm_suppressor_mount</type>
+        <positions>true</positions>
+        <anchor>1745,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_Glock33</defName>
+    <label>Glock 33-round 9mm magazine</label>
+    <description>Extended polymer-over-steel 33-round double-stack 9x19mm Glock stick magazine for CMMG Banshee MkGs lower receivers.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <massKg>0.18</massKg>
+    <capacity>33</capacity>
+    <cartridge>
+      <boreMm>9.02</boreMm>
+    </cartridge>
+    <magazineRound>1010,223</magazineRound>
+    <internalStats><aimSpeed>-0.3</aimSpeed><momentOfInertia>0.0018</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_GlockMag33</texPath>
+        <offset>874,221</offset>
+        <size>210,450</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell_glock</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_Glock17</defName>
+    <label>Glock 17-round 9mm magazine</label>
+    <description>Standard-length polymer-over-steel 17-round 9x19mm Glock magazine for compact CMMG Banshee MkGs builds.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <massKg>0.11</massKg>
+    <capacity>17</capacity>
+    <cartridge>
+      <boreMm>9.02</boreMm>
+    </cartridge>
+    <magazineRound>1010,223</magazineRound>
+    <internalStats><aimSpeed>0.1</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_GlockMag17</texPath>
+        <offset>928,221</offset>
+        <size>156,260</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell_glock</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_9mm_ARC33</defName>
+    <label>CMMG Gen II 33-round 9mm AR magazine</label>
+    <description>Curved polymer 9x19mm AR conversion magazine holding thirty-three rounds, allowing standard AR-15 Mk4 lower receivers to feed CMMG Radial Delayed Blowback uppers without a magwell adapter.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <massKg>0.19</massKg>
+    <capacity>33</capacity>
+    <cartridge>
+      <boreMm>9.02</boreMm>
+    </cartridge>
+    <magazineRound>1010,223</magazineRound>
+    <internalStats><aimSpeed>-0.35</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_ARCMag33</texPath>
+        <offset>961,215</offset>
+        <size>218,479</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Lower_M27IAR</defName>
+    <label>M27 IAR / HK416D lower receiver</label>
+    <description>Forged aluminium HK416D lower receiver for the USMC M27 Infantry Automatic Rifle, featuring a straight STANAG-compatible magazine well, oversized winter trigger guard, and ambidextrous safety selector.</description>
+    <family>AR15</family>
+    <slot>lower_receiver</slot>
+    <massKg>0.27</massKg>
+    <required>true</required>
+    <internalStats><aimSpeed>0.15</aimSpeed><aimStability>0.4</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_Lower</texPath>
+        <offset>663,162</offset>
+        <size>480,247</size>
+        <layer>6</layer>
+      </li>
+    </layers>
+    <sockets>
+      <li><type>ar15_upper_pins</type><point>900,160</point></li>
+      <li><type>ar15_buffer_thread</type><point>665,210</point></li>
+      <li><type>ar15_grip_mount</type><point>700,330</point></li>
+      <li><type>ar15_fcg_pocket</type><point>840,280</point></li>
+      <li><type>ar15_magwell</type><point>1000,250</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Upper_M27IAR</defName>
+    <label>M27 IAR / HK416 upper receiver</label>
+    <description>Reinforced raised-rail (+9mm) HK416 upper receiver machined to clear the short-stroke gas piston operating rod while keeping a continuous top Picatinny rail with the free-float handguard.</description>
+    <family>AR15</family>
+    <slot>upper_receiver</slot>
+    <massKg>0.26</massKg>
+    <required>true</required>
+    <ejectionPort>1040,205</ejectionPort>
+    <chamberRound>1141,192</chamberRound>
+    <!-- Front face of the brass deflector, just behind the port. -->
+    <caseDeflector>921,195</caseDeflector>
+    <internalStats><aimSpeed>-0.25</aimSpeed><mechanicalPrecision>0.5</mechanicalPrecision></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1upperBack</texPath>
+        <offset>911,174</offset>
+        <size>232,98</size>
+        <layer>1</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_Upper</texPath>
+        <offset>668,116</offset>
+        <size>598,153</size>
+        <layer>12</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_upper_pins</type>
+        <positions>true</positions>
+        <anchor>900,160</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>hk416_barrel_seat</type><point>1170,205</point></li>
+      <li><type>hk416_bolt_channel</type><point>800,190</point></li>
+      <li><type>ar15_charging_handle</type><point>900,150</point></li>
+      <li><type>picatinny_receiver_front</type><point>1072,120</point><stepPixels>24</stepPixels><minStep>-11</minStep><maxStep>1</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>11</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>832,120</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>11</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>1</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Carrier_HK416</defName>
+    <label>HK416 short-stroke piston bolt carrier</label>
+    <description>Heavy steel HK416 bolt carrier with an integral solid piston strike anvil in place of a gas key and enlarged rear anti-tilt skis for sustained automatic fire.</description>
+    <family>AR15</family>
+    <slot>bolt_carrier</slot>
+    <massKg>0.29</massKg>
+    <required>true</required>
+    <gasSystem>true</gasSystem>
+    <internalStats><recoilImpulse>-0.2</recoilImpulse><muzzleRise>-0.25</muzzleRise><aimStability>0.5</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_PistonCarrier</texPath>
+        <offset>690,144</offset>
+        <size>420,87</size>
+        <layer>4.05</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>hk416_bolt_channel</type>
+        <positions>true</positions>
+        <anchor>800,190</anchor>
+      </li>
+      <li>
+        <type>ar15_buffer_face</type>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_carrier_bolt</type><point>1000,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Bolt_HK416</defName>
+    <label>HK416 reinforced bolt</label>
+    <description>Darkened high-strength steel seven-lug HK416 rotating bolt without gas rings, built for short-stroke piston operation and sustained automatic fire.</description>
+    <family>AR15</family>
+    <slot>bolt</slot>
+    <massKg>0.07</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_BoltHead</texPath>
+        <offset>942,183</offset>
+        <size>207,46</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_carrier_bolt</type>
+        <positions>true</positions>
+        <anchor>1000,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ChargingHandle_HK</defName>
+    <label>HK extended-latch charging handle</label>
+    <description>Forged aluminium charging handle fitted with an enlarged HK tactical latch for positive manipulation under optics.</description>
+    <family>AR15</family>
+    <slot>charging_handle</slot>
+    <massKg>0.04</massKg>
+    <required>true</required>
+    <internalStats><aimSpeed>0.2</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_ChargingHandle</texPath>
+        <offset>711,140</offset>
+        <size>391,40</size>
+        <layer>11</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_ChargingHandleUpper</texPath>
+        <offset>687,133</offset>
+        <size>39,30</size>
+        <layer>12.5</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_charging_handle</type>
+        <positions>true</positions>
+        <anchor>900,150</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Barrel_M27_165</defName>
+    <label>M27 IAR 16.5-inch heavy barrel</label>
+    <description>Cold hammer-forged 16.5-inch free-floating heavy 5.56x45mm barrel for the M27 IAR, fitted with an integral bayonet lug and heavy HK barrel nut.</description>
+    <family>AR15</family>
+    <slot>barrel</slot>
+    <massKg>0.92</massKg>
+    <gasDrive>1.05</gasDrive>
+    <barrelLengthInches>16.5</barrelLengthInches>
+    <cartridge>
+      <boreMm>5.56</boreMm>
+      <energy>1.04</energy>
+      <velocityMs>915</velocityMs>
+      <bulletLengthMm>23</bulletLengthMm>
+    </cartridge>
+    <required>true</required>
+    <muzzle>2151,205</muzzle>
+    <internalStats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.5</muzzleRise><aimSpeed>-0.4</aimSpeed><mechanicalPrecision>2.2</mechanicalPrecision><momentOfInertia>0.004</momentOfInertia><rangeAdjustmentPercent>8</rangeAdjustmentPercent><massPositionMeters>0.22</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_Barrel165</texPath>
+        <offset>1110,167</offset>
+        <size>1042,75</size>
+        <layer>10</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>hk416_barrel_seat</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_muzzle_thread</type><point>2151,205</point></li>
+      <li><type>hk416_gas_journal</type><point>1660,185</point></li>
+      <li><type>hk416_handguard_mount</type><point>1170,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_GasBlock_M27</defName>
+    <label>HK416 / M27 piston gas block</label>
+    <description>Pinned steel short-stroke piston gas block with a forward gas cylinder regulator and integrated side sling loop.</description>
+    <family>AR15</family>
+    <slot>gas_block</slot>
+    <massKg>0.14</massKg>
+    <required>true</required>
+    <adjustableGas>true</adjustableGas>
+    <internalStats><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_GasBlock</texPath>
+        <offset>1597,138</offset>
+        <size>136,115</size>
+        <layer>13.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>hk416_gas_journal</type>
+        <positions>true</positions>
+        <anchor>1660,185</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>hk416_piston_port</type><point>1612,158</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Piston_HK416</defName>
+    <label>HK416 short-stroke gas piston &amp; rod</label>
+    <description>Self-regulating short-stroke gas piston head with steel sealing rings, operating push rod, and return spring that drive the HK416 bolt carrier without blowing hot propellant gas into the receiver.</description>
+    <family>AR15</family>
+    <slot>gas_tube</slot>
+    <massKg>0.11</massKg>
+    <required>true</required>
+    <gasSystem>true</gasSystem>
+    <internalStats><recoilImpulse>-0.3</recoilImpulse><muzzleRise>-0.35</muzzleRise><aimStability>0.6</aimStability><massPositionMeters>0.18</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_PistonRod</texPath>
+        <offset>1030,140</offset>
+        <size>655,28</size>
+        <layer>2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>hk416_piston_port</type>
+        <positions>true</positions>
+        <anchor>1612,158</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Handguard_M27Quad</defName>
+    <label>M27 IAR 11-inch HK quad-rail handguard</label>
+    <description>Free-floating 11-inch aluminium quad-rail handguard locking onto the HK416 barrel nut with a single cross-bolt, matching the raised upper receiver rail height.</description>
+    <family>AR15</family>
+    <slot>handguard</slot>
+    <massKg>0.34</massKg>
+    <internalStats><aimSpeed>0.15</aimSpeed><aimStability>1.4</aimStability><mechanicalPrecision>1.2</mechanicalPrecision><momentOfInertia>0.004</momentOfInertia><massPositionMeters>0.18</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_QuadRail11</texPath>
+        <offset>1141,116</offset>
+        <size>584,166</size>
+        <layer>14.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>hk416_handguard_mount</type>
+        <positions>true</positions>
+        <anchor>1170,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_top</type><point>1560,116</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>6</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>12</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>1392,262</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>12</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Stock_HKE1</defName>
+    <label>HK E1 convex buttstock</label>
+    <description>Reinforced polymer six-position collapsible stock with a wide cheek weld, ribbed convex rubber recoil pad, and integral sling loop, standard on the M27 IAR.</description>
+    <family>AR15</family>
+    <slot>stock</slot>
+    <massKg>0.32</massKg>
+    <internalStats><aimSpeed>2.7</aimSpeed><aimStability>0.8</aimStability><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.88</retractedSupport><extendedSupport>0.96</extendedSupport><retractedLengthMeters>0.2</retractedLengthMeters><extendedLengthMeters>0.28</extendedLengthMeters></stock>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_StockHKE1</texPath>
+        <offset>135,134</offset>
+        <size>467,324</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_stock_carbine</type>
+        <positions>true</positions>
+        <anchor>430,210</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Grip_HKV2</defName>
+    <label>HK V2 battle grip</label>
+    <description>Ergonomic polymer pistol grip with a high beavertail backstrap and internal storage compartment, standard on HK416 and M27 IAR rifles.</description>
+    <family>AR15</family>
+    <slot>pistol_grip</slot>
+    <massKg>0.08</massKg>
+    <internalStats><aimSpeed>2.5</aimSpeed><aimStability>3.4</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_GripHKV2</texPath>
+        <offset>627,270</offset>
+        <size>185,304</size>
+        <layer>7</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_grip_mount</type>
+        <positions>true</positions>
+        <anchor>700,330</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

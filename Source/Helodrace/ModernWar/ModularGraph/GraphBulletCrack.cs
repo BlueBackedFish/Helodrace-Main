@@ -24,7 +24,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public const float SpeedOfSound = 343f;
         private const float AmbientPa = 101325f;
         private const int Oversample = 4;
-        public const float Seconds = 0.06f;
+        public const float Seconds = 0.13f;
         public const int Variants = 3;
         /// <summary>Miss distances (m) the timbre is bucketed into; level falls off with the game's distance model.</summary>
         public static readonly float[] Buckets = { 1.5f, 3f, 6f, 12f, 24f };
@@ -66,40 +66,70 @@ namespace Helodrace.ModernWar.ModularGraph
             float level = Overpressure(diameterMm, lengthMm, velocity, missM) / Overpressure(5.7f, 23f, 948f, 6f);
             float r = MathF.Max(0.5f, missM);
             float start = 0.0015f;
-            AddNWave(wave, rate, start, duration, 0.95f * level);
+            AddNWave(wave, rate, start, duration, 0.98f * level);
+            // Brief pressure punch under the shock front so the sonic boom has air weight, not just a thin click.
+            int pStart = (int)(start * rate), pLen = (int)(0.016f * rate);
+            float punchFreq = 240f * MathF.Pow(5.7f / MathF.Max(4f, diameterMm), 0.35f);
+            for (int i = 0; i < pLen && pStart + i < n; i++)
+            {
+                float t = i / (float)rate;
+                float env = MathF.Exp(-t / 0.0045f) * Mathf.Clamp01(t / 0.0003f);
+                wave[pStart + i] += 0.22f * level * env * MathF.Sin(2f * MathF.PI * punchFreq * t);
+            }
             // Ground reflection: bullet about 1.2 m up, listener about 1.7 m.
             float height = 1.2f * (0.85f + 0.35f * (float)noise.Unit());
             float delay = MathF.Max(0.0004f, 2f * height * 1.7f / r / SpeedOfSound);
             var reflection = new float[n];
-            AddNWave(reflection, rate, start + delay, duration * 1.04f, 0.95f * level * 0.55f);
+            AddNWave(reflection, rate, start + delay, duration * 1.04f, 0.98f * level * 0.58f);
             // The ground absorbs some of the highs.
-            OnePole(reflection, rate, 7000f);
+            OnePole(reflection, rate, 7500f);
             for (int i = 0; i < n; i++) wave[i] += reflection[i];
             // Shock fronts thicken with distance; air absorbs the highest frequencies.
             float rise = 1e-6f + 2e-6f * r;
             OnePole(wave, rate, 1f / (2f * MathF.PI * rise));
             OnePole(wave, rate, 22000f / (1f + r / 60f));
-            // Wake turbulence and nearby scattering: a brief bright sizzle after the snap.
-            var sizzle = new float[n];
+            // Mach-cone supersonic air-rip wake: downward-sweeping turbulent whip trailing the N-wave.
+            var wake = new float[n];
             int from = (int)((start + duration) * rate);
+            float wakeDecay = 0.011f + 0.0009f * MathF.Min(r, 24f);
+            float lpState = 0f, hpState = 0f;
+            float hpK = 1f - MathF.Exp(-2f * MathF.PI * 650f / rate);
             for (int i = from; i < n; i++)
             {
                 float t = (i - from) / (float)rate;
-                sizzle[i] = noise.Next() * 0.16f * level * MathF.Exp(-t / 0.004f);
+                float env = MathF.Exp(-t / wakeDecay) * Mathf.Clamp01(t / 0.0004f);
+                float sample = noise.Gaussian() * 0.28f * level * env;
+                // Sweep cutoff downward from 7.5 kHz to 1.5 kHz as the Mach cone expands past the listener.
+                float cutoff = 1500f + 6000f * MathF.Exp(-t / 0.014f);
+                float lpK = 1f - MathF.Exp(-2f * MathF.PI * cutoff / rate);
+                lpState += lpK * (sample - lpState);
+                hpState += hpK * (lpState - hpState);
+                wake[i] = lpState - hpState;
             }
-            GraphGunshotSynth.HighPass(sizzle, 5000f / Oversample);
-            for (int i = 0; i < n; i++) wave[i] += sizzle[i];
+            for (int i = 0; i < n; i++) wave[i] += wake[i];
 
-            // Back to the output rate: anti-alias, then keep every fourth sample.
-            OnePole(wave, rate, 22000f);
+            // Back to the output rate: anti-alias, then average each 4-sample group with clean peak protection.
+            OnePole(wave, rate, 21000f);
             var output = new float[n / Oversample];
             for (int i = 0; i < output.Length; i++)
             {
                 float sum = 0f;
                 for (int k = 0; k < Oversample; k++) sum += wave[i * Oversample + k];
-                output[i] = MathF.Tanh(sum / Oversample) * 0.95f;
+                output[i] = SoftCeiling(sum / Oversample, 0.92f);
             }
+            int fade = Math.Min(output.Length, (int)(0.012f * GraphGunshotSynth.SampleRate));
+            for (int i = 0; i < fade; i++) output[output.Length - 1 - i] *= i / (float)fade;
             return output;
+        }
+
+        private static float SoftCeiling(float x, float ceiling)
+        {
+            float ax = MathF.Abs(x);
+            float knee = ceiling * 0.85f;
+            if (ax <= knee) return x;
+            float excess = (ax - knee) / (ceiling - knee);
+            float shaped = knee + (ceiling - knee) * MathF.Tanh(excess);
+            return x >= 0f ? shaped : -shaped;
         }
 
         private static void AddNWave(float[] buffer, int rate, float start, float duration, float amplitude)

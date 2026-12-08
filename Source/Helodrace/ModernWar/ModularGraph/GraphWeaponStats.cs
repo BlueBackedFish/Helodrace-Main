@@ -34,9 +34,9 @@ namespace Helodrace.ModernWar.ModularGraph
         public static GraphWeaponStats Evaluate(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, ThingDef ammo,
             GraphWeaponPerformance performance)
         {
-            var parts = new List<GraphWeaponPartDef>();
-            foreach (GraphPartNode node in assembly.Supported) parts.Add(node.def);
-            GraphWeaponStats result = Compare(Convert(frame, parts, ammo, GasFlow(frame, performance)), Factory(frame));
+            var nodes = new List<GraphPartNode>();
+            foreach (GraphPartNode node in assembly.Supported) nodes.Add(node);
+            GraphWeaponStats result = Compare(ConvertNodes(frame, nodes, ammo, GasFlow(frame, performance)), Factory(frame));
             if (performance != null && performance.HasGas && performance.RoundsPerMinute > 0f)
             {
                 result.BurstIntervalTicks = System.Math.Max(1, Mathf.CeilToInt(3600f / performance.RoundsPerMinute));
@@ -100,14 +100,24 @@ namespace Helodrace.ModernWar.ModularGraph
         internal static ModularWeaponConvertedStats Convert(GraphWeaponFrameDef frame, List<GraphWeaponPartDef> parts,
             ThingDef ammo, float gasFlow)
         {
-            var input = new List<ModularStatPart>(parts.Count + 2)
+            var nodes = new List<GraphPartNode>(parts.Count);
+            foreach (GraphWeaponPartDef part in parts)
+                nodes.Add(new GraphPartNode { def = part, supported = true });
+            return ConvertNodes(frame, nodes, ammo, gasFlow);
+        }
+
+        private static ModularWeaponConvertedStats ConvertNodes(GraphWeaponFrameDef frame, List<GraphPartNode> nodes,
+            ThingDef ammo, float gasFlow)
+        {
+            var input = new List<ModularStatPart>(nodes.Count + 2)
             {
                 new ModularStatPart { stats = frame.internalStats, assemblyRoot = true }
             };
             bool magnifier = false, ironFront = false, ironRear = false;
             ModularSightKind? optic = null;
-            foreach (GraphWeaponPartDef part in parts)
+            foreach (GraphPartNode node in nodes)
             {
+                GraphWeaponPartDef part = node.def;
                 ModularSightKind? kind = part.sight?.kind;
                 input.Add(new ModularStatPart
                 {
@@ -116,6 +126,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     secondary = part.launcher != null,
                     optic = kind != null && kind != ModularSightKind.IronFront && kind != ModularSightKind.IronRear,
                     stock = part.stock,
+                    stockOffset = node.step,
                 });
                 if (kind == ModularSightKind.Magnifier) magnifier = true;
                 else if (kind == ModularSightKind.IronFront) ironFront = true;

@@ -17,6 +17,7 @@ namespace Helodrace.ModernWar.ModularGraph
         Fits,
         Loose,
         Drops,
+        Conflict,
         NoMount,
         /// <summary>The first tile: takes the current part off.</summary>
         Remove,
@@ -39,8 +40,10 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Parts that come off: with a part tile, besides the replaced one; with the remove tile, all of them.</summary>
         public int dropCount;
         public List<GraphWeaponPartDef> next, dropped;
+        public Dictionary<string, int> nextSteps;
         public bool loose;
         public string missing;
+        public string conflictReason;
         public ResearchProjectDef research;
 
         public bool Usable => status == GraphTileStatus.Fits || status == GraphTileStatus.Loose || status == GraphTileStatus.Drops
@@ -87,6 +90,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private List<GraphCatalogTile> tiles;
         private string tilesSlot;
         private object tilesParts;
+        private object tilesSteps;
         private ThingDef tilesAmmo;
 
         // ---------------------------------------------------------------- slot groups
@@ -124,14 +128,27 @@ namespace Helodrace.ModernWar.ModularGraph
             else collapsedGroups.Remove(group);
         }
 
-        /// <summary>Slots the tree shows now: matching the search, in expanded groups (all matches while searching).</summary>
+        /// <summary>True when a slot has a mounted part, is a missing required slot, or has at least one part whose sockets exist on the rifle.</summary>
+        private bool SlotAvailableInTree(string slot, GraphWeaponAssembly assembly, GraphWeaponPerformance stats)
+        {
+            if (slot == AmmoSlot) return ShowsAmmo;
+            if (assembly.InSlot(slot) != null) return true;
+            if (stats != null && stats.missingSlots.Contains(slot)) return true;
+            foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts)
+                if (option.slot == slot && assembly.HasSocketsFor(option)) return true;
+            return false;
+        }
+
+        /// <summary>Slots the tree shows now: available on the current rifle, matching the search, in expanded groups (all matches while searching).</summary>
         public IEnumerable<string> VisibleSlots
         {
             get
             {
+                GraphWeaponAssembly assembly = comp.Assembly;
+                GraphWeaponPerformance stats = comp.Performance;
                 foreach (SlotGroup group in groups)
                 {
-                    List<string> matches = group.slots.Where(MatchesSearch).ToList();
+                    List<string> matches = group.slots.Where(slot => SlotAvailableInTree(slot, assembly, stats) && MatchesSearch(slot)).ToList();
                     if (matches.Count == 0 || (search.NullOrEmpty() && collapsedGroups.Contains(group.key))) continue;
                     foreach (string slot in matches) yield return slot;
                 }
@@ -226,10 +243,12 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             Rect list = new Rect(rect.x + 4f, searchRect.yMax + 6f, rect.width - 8f, rect.yMax - searchRect.yMax - 10f);
             bool searching = search.Length > 0;
+            GraphWeaponAssembly assembly = comp.Assembly;
+            GraphWeaponPerformance stats = comp.Performance;
             float height = 0f;
             foreach (SlotGroup group in groups)
             {
-                int matches = group.slots.Count(MatchesSearch);
+                int matches = group.slots.Count(slot => SlotAvailableInTree(slot, assembly, stats) && MatchesSearch(slot));
                 if (matches == 0) continue;
                 height += GroupRowHeight + 2f;
                 if (searching || !collapsedGroups.Contains(group.key)) height += matches * (SlotRowHeight + 2f);
@@ -237,12 +256,10 @@ namespace Helodrace.ModernWar.ModularGraph
             Rect view = new Rect(0f, 0f, list.width - 16f, Mathf.Max(height, list.height - 4f));
             UnityEngine.Vector2 scroll = treeScroll.ToGame();
             Widgets.BeginScrollView(list.ToGame(), ref scroll, view.ToGame());
-            GraphWeaponAssembly assembly = comp.Assembly;
-            GraphWeaponPerformance stats = comp.Performance;
             float y = 0f;
             foreach (SlotGroup group in groups)
             {
-                List<string> matches = group.slots.Where(MatchesSearch).ToList();
+                List<string> matches = group.slots.Where(slot => SlotAvailableInTree(slot, assembly, stats) && MatchesSearch(slot)).ToList();
                 if (matches.Count == 0) continue;
                 bool open = searching || !collapsedGroups.Contains(group.key);
                 Rect header = new Rect(0f, y, view.width, GroupRowHeight);
@@ -341,10 +358,12 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             get
             {
-                if (tiles != null && tilesSlot == selectedSlot && ReferenceEquals(tilesParts, comp.Parts) && tilesAmmo == comp.Ammo)
+                if (tiles != null && tilesSlot == selectedSlot && ReferenceEquals(tilesParts, comp.Parts)
+                    && ReferenceEquals(tilesSteps, comp.PartSteps) && tilesAmmo == comp.Ammo)
                     return tiles;
                 tilesSlot = selectedSlot;
                 tilesParts = comp.Parts;
+                tilesSteps = comp.PartSteps;
                 tilesAmmo = comp.Ammo;
                 tiles = BuildTiles();
                 return tiles;
@@ -359,6 +378,16 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 foreach (GraphAmmoOption option in comp.Frame.ammunition)
                 {
+                    if (!GraphAmmo.MatchesCaliber(comp.Frame, comp.Assembly, option))
+                    {
+                        result.Add(new GraphCatalogTile
+                        {
+                            ammo = option.ammo,
+                            status = GraphTileStatus.NoMount,
+                            missing = "HDG_Ammo_WrongCaliber".Translate(),
+                        });
+                        continue;
+                    }
                     ResearchProjectDef missing = GraphAmmo.MissingResearch(option.ammo);
                     result.Add(new GraphCatalogTile
                     {
@@ -374,23 +403,41 @@ namespace Helodrace.ModernWar.ModularGraph
             var remove = new GraphCatalogTile { removes = current?.def, status = GraphTileStatus.NothingToRemove };
             if (current != null)
             {
-                remove.next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), current.def, out remove.dropped);
+                remove.next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), current.def, out remove.dropped, comp.PartSteps);
                 remove.status = GraphTileStatus.Remove;
                 remove.dropCount = remove.dropped.Count;
             }
             result.Add(remove);
             foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts.Where(part => part.slot == selectedSlot))
             {
+                bool installed = current != null && current.def == option;
+                // Hide parts that have no matching socket on the current weapon at all.
+                if (!installed && !assembly.HasSocketsFor(option)) continue;
                 var tile = new GraphCatalogTile { part = option };
-                if (current != null && current.def == option) tile.status = GraphTileStatus.Installed;
+                if (installed) tile.status = GraphTileStatus.Installed;
                 else
                 {
-                    tile.next = GraphWeaponAssembly.Install(comp.Parts.ToList(), option, out tile.dropped, out tile.loose);
+                    tile.next = GraphWeaponAssembly.Install(comp.Parts.ToList(), option, comp.PartSteps,
+                        out tile.dropped, out tile.loose, out GraphConflictResult conflict, out tile.nextSteps);
                     tile.dropCount = tile.dropped == null ? 0 : tile.dropped.Count(part => part != current?.def);
-                    tile.status = tile.next == null ? GraphTileStatus.NoMount
-                        : tile.loose ? GraphTileStatus.Loose
-                        : tile.dropCount > 0 ? GraphTileStatus.Drops : GraphTileStatus.Fits;
-                    if (tile.next == null) tile.missing = MissingText(assembly, option);
+                    if (tile.next == null)
+                    {
+                        if (conflict != null)
+                        {
+                            tile.status = GraphTileStatus.Conflict;
+                            tile.conflictReason = conflict.DescribeFor(option);
+                        }
+                        else
+                        {
+                            tile.status = GraphTileStatus.NoMount;
+                            tile.missing = MissingText(assembly, option);
+                        }
+                    }
+                    else
+                    {
+                        tile.status = tile.loose ? GraphTileStatus.Loose
+                            : tile.dropCount > 0 ? GraphTileStatus.Drops : GraphTileStatus.Fits;
+                    }
                 }
                 result.Add(tile);
             }
@@ -403,7 +450,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (tile == null || !tile.Usable) return false;
             if (tile.ammo != null) return ChangeAmmo(tile.ammo);
             if (tile.status == GraphTileStatus.Remove) RemovePart(tile.removes);
-            else InstallPart(tile.part, tile.next, tile.dropped, tile.loose);
+            else InstallPart(tile.part, tile.next, tile.dropped, tile.loose, tile.nextSteps);
             return true;
         }
 
@@ -516,6 +563,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 case GraphTileStatus.Loose: return "HDG_Candidate_Loose".Translate();
                 case GraphTileStatus.Drops:
                 case GraphTileStatus.Remove: return "HDG_Candidate_Drops".Translate(entry.dropCount);
+                case GraphTileStatus.Conflict: return "HDG_Candidate_Conflict".Translate();
                 case GraphTileStatus.NoMount: return "HDG_Candidate_NoMount".Translate();
                 case GraphTileStatus.NothingToRemove: return "HDG_Remove_Nothing".Translate();
                 case GraphTileStatus.AmmoLoaded: return "HDG_Ammo_Loaded".Translate();
@@ -526,11 +574,19 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static string TileTooltip(GraphCatalogTile entry)
         {
-            if (entry.ammo != null) return entry.ammo.description ?? "";
+            if (entry.ammo != null)
+            {
+                string ammoTip = entry.ammo.description ?? "";
+                if (entry.status == GraphTileStatus.NoMount && !entry.missing.NullOrEmpty())
+                    ammoTip += "\n\n" + "HDG_Candidate_NoMountDesc".Translate(entry.missing);
+                return ammoTip;
+            }
             if (entry.part == null)
                 return entry.removes == null ? "HDG_Remove_Nothing".Translate().ToString()
                     : "HDG_Remove_Desc".Translate(entry.removes.LabelCap) + DroppedText(entry.dropped, entry.removes);
             string tip = entry.part.LabelCap + "\n" + entry.part.description;
+            if (entry.status == GraphTileStatus.Conflict && !entry.conflictReason.NullOrEmpty())
+                tip += "\n\n" + entry.conflictReason;
             if (entry.status == GraphTileStatus.NoMount) tip += "\n\n" + "HDG_Candidate_NoMountDesc".Translate(entry.missing);
             if (entry.status == GraphTileStatus.Loose) tip += "\n\n" + "HDG_Candidate_LooseDesc".Translate();
             if (entry.next != null)
@@ -616,7 +672,7 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponPartDef part = forcedCandidate ?? candidate;
             GraphWeaponPartDef remove = part == null ? forcedRemove ?? removeCandidate : null;
             ThingDef ammo = part == null && remove == null ? forcedAmmo ?? ammoCandidate : null;
-            var key = (part, remove, ammo, comp.Parts, comp.GasSetting, comp.Ammo);
+            var key = (part, remove, ammo, comp.Parts, comp.PartSteps, comp.GasSetting, comp.Ammo);
             if (Equals(previewKey, key)) return;
             previewKey = key;
             previewStats = null;
@@ -625,15 +681,18 @@ namespace Helodrace.ModernWar.ModularGraph
             removalDropped = null;
             previewLabel = null;
             List<GraphWeaponPartDef> next = null;
+            IReadOnlyDictionary<string, int> nextSteps = comp.PartSteps;
             ThingDef loaded = comp.Ammo;
             if (part != null && comp.Assembly.NodeFor(part) == null)
             {
-                next = GraphWeaponAssembly.Install(comp.Parts.ToList(), part, out _, out _);
+                next = GraphWeaponAssembly.Install(comp.Parts.ToList(), part, comp.PartSteps,
+                    out _, out _, out _, out Dictionary<string, int> installedSteps);
+                if (installedSteps != null) nextSteps = installedSteps;
                 previewLabel = part.LabelCap;
             }
             else if (remove != null && comp.Assembly.NodeFor(remove) != null)
             {
-                next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), remove, out removalDropped);
+                next = GraphWeaponAssembly.Remove(comp.Parts.ToList(), remove, out removalDropped, comp.PartSteps);
                 previewLabel = "HDG_Remove".Translate() + ": " + remove.LabelCap;
             }
             else if (ammo != null && ammo != comp.Ammo)
@@ -643,7 +702,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 previewLabel = ammo.LabelCap;
             }
             if (next == null) return;
-            GraphWeaponAssembly assembly = GraphWeaponAssembly.Solve(next);
+            GraphWeaponAssembly assembly = GraphWeaponAssembly.Solve(next, nextSteps);
             previewStats = GraphWeaponPerformance.Evaluate(comp.Frame, assembly, comp.GasSetting);
             previewWeaponStats = GraphWeaponStats.Evaluate(comp.Frame, assembly, loaded, previewStats);
             previewMuzzle = GraphMuzzleSettings.From(comp.Frame, assembly, comp.GasSetting, loaded);

@@ -28,6 +28,8 @@ namespace Helodrace.ModernWar.ModularGraph
     /// </summary>
     public sealed class GraphMagazineStack
     {
+        /// <summary>Single-column stack (.458 SOCOM): every round is drawn at full brightness without alternating far-column shading.</summary>
+        public bool singleStack;
         /// <summary>Size of a round image, canvas pixels.</summary>
         public GraphPoint roundSize;
         /// <summary>Round 1 is the one at the feed lips.</summary>
@@ -47,8 +49,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Layers under the magazine body (5): the far column, then the near column over it.</summary>
         public const float FarBelowMagazine = 0.2f, NearBelowMagazine = 0.15f;
 
-        private static readonly Dictionary<(GraphWeaponPartDef, string), GraphPartLayer[,]> cache =
-            new Dictionary<(GraphWeaponPartDef, string), GraphPartLayer[,]>();
+        private static readonly Dictionary<(GraphMagazineStack, string), GraphPartLayer[,]> cache =
+            new Dictionary<(GraphMagazineStack, string), GraphPartLayer[,]>();
 
         /// <summary>True when the round at stack <paramref name="position"/> of <paramref name="rounds"/> is in the left (far) column.</summary>
         public static bool IsFarColumn(int position, int rounds) => (rounds - position) % 2 == 1;
@@ -58,37 +60,36 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <paramref name="part"/>, drawn with the image <paramref name="roundTexPath"/>. Layers are in canvas pixels
         /// without the part's shift.
         /// </summary>
-        public static void AddLayers(GraphWeaponPartDef part, string roundTexPath, int rounds, int firstPosition, List<GraphPartLayer> into)
+        public static void AddLayers(GraphWeaponPartDef part, string roundTexPath, int rounds, int firstPosition, List<GraphPartLayer> into, bool bigBore = false)
         {
-            GraphMagazineStack stack = part?.magazineStack;
+            GraphMagazineStack stack = part?.StackFor(bigBore);
             if (stack == null || stack.roundSize == null || roundTexPath.NullOrEmpty() || rounds <= 0) return;
-            GraphPartLayer[,] layers = Layers(part, roundTexPath);
+            GraphPartLayer[,] layers = Layers(part, stack, roundTexPath);
             int last = Math.Min(rounds, stack.rounds.Count);
             for (int position = Math.Max(1, firstPosition); position <= last; position++)
-                into.Add(layers[position - 1, IsFarColumn(position, rounds) ? 1 : 0]);
+                into.Add(layers[position - 1, !stack.singleStack && IsFarColumn(position, rounds) ? 1 : 0]);
         }
 
         /// <summary>
-        /// As <see cref="AddLayers(GraphWeaponPartDef, string, int, int, List{GraphPartLayer})"/>, with the image of each
+        /// As <see cref="AddLayers(GraphWeaponPartDef, string, int, int, List{GraphPartLayer}, bool)"/>, with the image of each
         /// stack position from <paramref name="roundTexPathAt"/> (a mixed magazine; position 1 is the next round).
         /// </summary>
-        public static void AddLayers(GraphWeaponPartDef part, Func<int, string> roundTexPathAt, int rounds, int firstPosition, List<GraphPartLayer> into)
+        public static void AddLayers(GraphWeaponPartDef part, Func<int, string> roundTexPathAt, int rounds, int firstPosition, List<GraphPartLayer> into, bool bigBore = false)
         {
-            GraphMagazineStack stack = part?.magazineStack;
+            GraphMagazineStack stack = part?.StackFor(bigBore);
             if (stack == null || stack.roundSize == null || roundTexPathAt == null || rounds <= 0) return;
             int last = Math.Min(rounds, stack.rounds.Count);
             for (int position = Math.Max(1, firstPosition); position <= last; position++)
             {
                 string texPath = roundTexPathAt(position);
                 if (texPath.NullOrEmpty()) continue;
-                into.Add(Layers(part, texPath)[position - 1, IsFarColumn(position, rounds) ? 1 : 0]);
+                into.Add(Layers(part, stack, texPath)[position - 1, !stack.singleStack && IsFarColumn(position, rounds) ? 1 : 0]);
             }
         }
 
-        private static GraphPartLayer[,] Layers(GraphWeaponPartDef part, string roundTexPath)
+        private static GraphPartLayer[,] Layers(GraphWeaponPartDef part, GraphMagazineStack stack, string roundTexPath)
         {
-            if (cache.TryGetValue((part, roundTexPath), out GraphPartLayer[,] layers)) return layers;
-            GraphMagazineStack stack = part.magazineStack;
+            if (cache.TryGetValue((stack, roundTexPath), out GraphPartLayer[,] layers)) return layers;
             float magazineLayer = 0f;
             foreach (GraphPartLayer layer in part.layers) magazineLayer = Math.Max(magazineLayer, layer.layer);
             float width = stack.roundSize.x, height = stack.roundSize.y;
@@ -107,7 +108,7 @@ namespace Helodrace.ModernWar.ModularGraph
                         shade = far == 1 ? FarShade : 1f,
                     };
             }
-            cache[(part, roundTexPath)] = layers;
+            cache[(stack, roundTexPath)] = layers;
             return layers;
         }
     }
