@@ -43,11 +43,11 @@ namespace Helodrace.RaidAI
             if (forces.Count == 0) return;
             if (tick % CommandIntervalTicks == 0)
             {
-                foreach (RaidForce force in forces) force.UpdateCommand(tick);
-                forces.RemoveAll(force => force.IsFinished(tick));
+                bool pruned = false;
+                for (int i = 0; i < forces.Count; i++) pruned |= forces[i].UpdateCommand(tick);
                 // Finished forces and pruned dead members leave the index stale; it is
                 // rebuilt lazily on the next lookup.
-                indexDirty = true;
+                if (forces.RemoveAll(force => force.IsFinished(tick)) > 0 || pruned) indexDirty = true;
             }
             // Squad tactics: pending leader decisions and the staggered 180-tick review. No per-pawn work.
             for (int i = 0; i < forces.Count; i++) RaidSquadBrain.Tick(forces[i], tick);

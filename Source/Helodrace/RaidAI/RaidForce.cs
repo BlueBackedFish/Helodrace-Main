@@ -233,23 +233,52 @@ namespace Helodrace.RaidAI
         /// The force is over when every billet is vacant, when it arrived and nobody
         /// of it is left on a map, or when it never arrived in time.
         /// </summary>
-        public bool IsFinished(int tick) =>
-            AllMembers.All(m => m.pawn == null)
-            || (arrived ? !AllMembers.Any(m => m.pawn != null && m.pawn.Spawned && m.pawn.Faction == faction)
-                        : tick > createdTick + ArrivalTimeoutTicks);
-
-        public void UpdateCommand(int tick)
+        public bool IsFinished(int tick)
         {
+            bool anyPawn = false;
+            for (int u = 0; u < units.Count; u++)
+            {
+                List<RaidMember> members = units[u].members;
+                for (int i = 0; i < members.Count; i++)
+                {
+                    Pawn pawn = members[i].pawn;
+                    if (pawn == null) continue;
+                    // Someone of the force still stands on a map: not finished.
+                    if (arrived && pawn.Spawned && pawn.Faction == faction) return false;
+                    anyPawn = true;
+                }
+            }
+            if (!anyPawn) return true;
+            return arrived || tick > createdTick + ArrivalTimeoutTicks;
+        }
+
+        /// <summary>Advances command state. Returns whether a member's billet was vacated.</summary>
+        public bool UpdateCommand(int tick)
+        {
+            bool pruned = false;
             // A dead or discarded pawn leaves its billet vacant. Holding the reference
             // would also keep a pawn the world pawn collector may delete.
-            foreach (RaidMember member in AllMembers)
-                if (member.pawn != null && (member.pawn.Dead || member.pawn.Discarded || member.pawn.Destroyed))
-                    member.pawn = null;
-            foreach (RaidUnit unit in AllUnits)
+            for (int u = 0; u < units.Count; u++)
+            {
+                RaidUnit unit = units[u];
+                List<RaidMember> members = unit.members;
+                for (int i = 0; i < members.Count; i++)
+                {
+                    RaidMember member = members[i];
+                    Pawn pawn = member.pawn;
+                    if (pawn == null) continue;
+                    if (pawn.Dead || pawn.Discarded || pawn.Destroyed)
+                    {
+                        member.pawn = null;
+                        pruned = true;
+                    }
+                    else if (!arrived && pawn.Spawned) arrived = true;
+                }
                 if (unit.leader != null && (unit.leader.Dead || unit.leader.Discarded || unit.leader.Destroyed))
                     unit.leader = null;
-            if (!arrived) arrived = AllMembers.Any(m => m.pawn != null && m.pawn.Spawned);
-            foreach (RaidUnit root in roots) root.UpdateCommand(tick);
+            }
+            for (int i = 0; i < roots.Count; i++) roots[i].UpdateCommand(tick);
+            return pruned;
         }
 
         public void LinkTree()

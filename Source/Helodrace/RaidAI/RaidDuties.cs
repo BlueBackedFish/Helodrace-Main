@@ -130,12 +130,41 @@ namespace Helodrace.RaidAI
             if (changed) Interrupt(pawn, member.order == RaidOrder.Withdraw);
         }
 
+        // Re-picking a Job runs cover and path searches. A squad-wide order would run them
+        // for every member in one tick, so only this many are re-picked at once.
+        public const int MaxImmediateInterruptsPerTick = 2;
+        private static int interruptTick = -1, interruptsThisTick;
+
         private static void Interrupt(Pawn pawn, bool urgent)
         {
             if (pawn.Downed || pawn.InMentalState || pawn.Drafted) return;
             Job job = pawn.CurJob;
             if (job == null || job.playerForced || job.jobGiverThinkTree == pawn.thinker?.ConstantThinkTree) return;
-            if (urgent || IsMoveOrWait(pawn, job)) pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            if (urgent)
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                return;
+            }
+            if (!IsMoveOrWait(pawn, job)) return;
+            int tick = GenTicks.TicksGame;
+            if (tick != interruptTick)
+            {
+                interruptTick = tick;
+                interruptsThisTick = 0;
+            }
+            if (interruptsThisTick < MaxImmediateInterruptsPerTick)
+            {
+                interruptsThisTick++;
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                return;
+            }
+            // The old move or wait still ends now; the rest stand ready for a tick or two
+            // and pick the new Duty up in turn, two per tick.
+            int slot = interruptsThisTick - MaxImmediateInterruptsPerTick;
+            interruptsThisTick++;
+            Job pause = JobMaker.MakeJob(JobDefOf.Wait_Combat, 1 + slot / MaxImmediateInterruptsPerTick, true);
+            pause.checkOverrideOnExpire = true;
+            pawn.jobs.StartJob(pause, JobCondition.InterruptForced, resumeCurJobAfterwards: false, cancelBusyStances: true);
         }
 
         /// <summary>A Job that only walks or waits; one that is shooting is fighting.</summary>
