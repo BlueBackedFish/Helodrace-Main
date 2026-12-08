@@ -23,7 +23,7 @@ namespace Helodrace.RaidAI
 
         private static readonly int ClumpCells = GenRadial.NumCellsInRadius(ClumpRadius + 0.1f);
 
-        private sealed class FactionField
+        internal sealed class FactionField
         {
             public readonly int[] clumpTick, clumpOwner, lineTick, lineOwner;
             public readonly byte[] clumpStrength;
@@ -53,8 +53,17 @@ namespace Helodrace.RaidAI
         private int Index(IntVec3 c) => c.z * sizeX + c.x;
         private bool InBounds(IntVec3 c) => (uint)c.x < (uint)sizeX && (uint)c.z < (uint)sizeZ;
 
-        private FactionField Field(Faction faction) =>
+        /// <summary>The faction's claims on this map, or null before its first claim.</summary>
+        internal FactionField FieldOf(Faction faction) =>
             faction != null && fields.TryGetValue(faction.loadID, out FactionField field) ? field : null;
+
+        /// <summary>The faction's claims, created on first use so a search can hold it for every cell.</summary>
+        internal FactionField FieldFor(Faction faction)
+        {
+            if (faction == null) return null;
+            if (!fields.TryGetValue(faction.loadID, out FactionField field)) fields[faction.loadID] = field = new FactionField(cellCount);
+            return field;
+        }
 
         private static byte StrengthAt(float radius) => radius <= 0.01f ? (byte)255 : radius <= 1.01f ? (byte)180 : radius <= 2.01f ? (byte)110 : (byte)60;
 
@@ -62,7 +71,7 @@ namespace Helodrace.RaidAI
         public void RecordPosition(Faction faction, int pawnId, IntVec3 pos, IntVec3 target, int tick)
         {
             if (faction == null || !InBounds(pos)) return;
-            if (!fields.TryGetValue(faction.loadID, out FactionField field)) fields[faction.loadID] = field = new FactionField(cellCount);
+            FactionField field = FieldFor(faction);
 
             for (int i = 0; i < ClumpCells; i++)
             {
@@ -104,9 +113,10 @@ namespace Helodrace.RaidAI
             age < 0 || age >= lifetime ? 0f : strength * (1f - age / (float)lifetime);
 
         /// <summary>0..1: how strongly another raider of the faction has claimed the cell or its surroundings.</summary>
-        public float ClumpPenalty(Faction faction, int pawnId, IntVec3 c, int tick)
+        public float ClumpPenalty(Faction faction, int pawnId, IntVec3 c, int tick) => ClumpPenalty(FieldOf(faction), pawnId, c, tick);
+
+        internal float ClumpPenalty(FactionField field, int pawnId, IntVec3 c, int tick)
         {
-            FactionField field = Field(faction);
             if (field == null || !InBounds(c)) return 0f;
             int idx = Index(c);
             if (field.clumpOwner[idx] == pawnId) return 0f;
@@ -116,9 +126,10 @@ namespace Helodrace.RaidAI
         }
 
         /// <summary>0..1: whether the cell lies in another raider's recent fire line.</summary>
-        public float FireLinePenalty(Faction faction, int pawnId, IntVec3 c, int tick)
+        public float FireLinePenalty(Faction faction, int pawnId, IntVec3 c, int tick) => FireLinePenalty(FieldOf(faction), pawnId, c, tick);
+
+        internal float FireLinePenalty(FactionField field, int pawnId, IntVec3 c, int tick)
         {
-            FactionField field = Field(faction);
             if (field == null || !InBounds(c)) return 0f;
             int idx = Index(c);
             if (field.lineOwner[idx] == pawnId) return 0f;
@@ -138,12 +149,16 @@ namespace Helodrace.RaidAI
     [HarmonyPatch(typeof(CastPositionFinder), nameof(CastPositionFinder.TryFindCastPosition))]
     public static class Patch_RaidAI_CastPosition
     {
-        public const float ClumpWeight = 3.5f, FireLineWeight = 4f, DangerWeight = 3f, SupportCoverWeight = 2.5f, HoldCoverWeight = 1.5f;
+        // Scaled to vanilla's cast-position scores (~0.3-1.5). Penalties never take a valid cell
+        // below MinValidScore, so they reorder cells but never make the search fail and re-run.
+        public const float ClumpWeight = 0.45f, FireLineWeight = 0.55f, DangerWeight = 0.40f, SupportCoverWeight = 0.35f, HoldCoverWeight = 0.20f;
+        public const float MinValidScore = 0.01f;
 
         // Search context for CastPositionPreference; the search runs on the main thread and does not nest.
         internal static bool active;
         internal static RaidMember activeMember;
         internal static MapComponent_RaidSpatialField activeField;
+        internal static MapComponent_RaidSpatialField.FactionField activeFactionField;
         internal static MapComponent_RaidDanger activeDanger;
         internal static Map activeMap;
         internal static Faction activeFaction;
@@ -151,7 +166,7 @@ namespace Helodrace.RaidAI
         internal static IntVec3 activeTarget = IntVec3.Invalid;
 
         /// <summary>No search context is left behind after a search (checked by the raid AI audit).</summary>
-        public static bool ContextCleared => !active && activeMember == null && activeField == null && activeDanger == null
+        public static bool ContextCleared => !active && activeMember == null && activeField == null && activeFactionField == null && activeDanger == null
             && activeMap == null && activeFaction == null;
 
         public static void Prefix(ref CastPositionRequest newReq)
@@ -175,6 +190,7 @@ namespace Helodrace.RaidAI
             activeDanger = danger;
             activeMap = map;
             activeFaction = caster.Faction;
+            activeFactionField = activeField.FieldFor(activeFaction);
             activePawnId = caster.thingIDNumber;
             activeTick = GenTicks.TicksGame;
             activeTarget = newReq.target != null && newReq.target.Spawned && newReq.target.Map == map ? newReq.target.Position : IntVec3.Invalid;
@@ -192,6 +208,7 @@ namespace Helodrace.RaidAI
             active = false;
             activeMember = null;
             activeField = null;
+            activeFactionField = null;
             activeDanger = null;
             activeMap = null;
             activeFaction = null;
@@ -205,22 +222,21 @@ namespace Helodrace.RaidAI
     {
         public static void Postfix(IntVec3 c, ref float __result)
         {
-            if (!Patch_RaidAI_CastPosition.active) return;
-            // Vanilla's negative score rejects the cell outright (fire); nothing lifts it back.
-            if (__result < 0f) return;
-            Faction faction = Patch_RaidAI_CastPosition.activeFaction;
+            // Vanilla rejects cells at or below 0.001 (fire, out of range); nothing lifts them back.
+            if (!Patch_RaidAI_CastPosition.active || __result <= 0.001f) return;
+            MapComponent_RaidSpatialField.FactionField factionField = Patch_RaidAI_CastPosition.activeFactionField;
+            if (factionField == null) return;
             int pawnId = Patch_RaidAI_CastPosition.activePawnId, tick = Patch_RaidAI_CastPosition.activeTick;
             MapComponent_RaidSpatialField field = Patch_RaidAI_CastPosition.activeField;
-            float clump = field.ClumpPenalty(faction, pawnId, c, tick);
-            if (clump > 0f) __result -= Patch_RaidAI_CastPosition.ClumpWeight * clump;
-            float line = field.FireLinePenalty(faction, pawnId, c, tick);
-            if (line > 0f) __result -= Patch_RaidAI_CastPosition.FireLineWeight * line;
+            float penalty = Patch_RaidAI_CastPosition.ClumpWeight * field.ClumpPenalty(factionField, pawnId, c, tick)
+                + Patch_RaidAI_CastPosition.FireLineWeight * field.FireLinePenalty(factionField, pawnId, c, tick);
             MapComponent_RaidDanger danger = Patch_RaidAI_CastPosition.activeDanger;
             if (danger != null)
             {
                 byte d = danger.DangerAt(c);
-                if (d > 0) __result -= Patch_RaidAI_CastPosition.DangerWeight * (d * (1f / 255f));
+                if (d > 0) penalty += Patch_RaidAI_CastPosition.DangerWeight * (d * (1f / 255f));
             }
+            if (penalty > 0f) __result = MathF.Max(Patch_RaidAI_CastPosition.MinValidScore, __result - penalty);
             IntVec3 target = Patch_RaidAI_CastPosition.activeTarget;
             if (!target.IsValid) return;
             RaidOrder order = Patch_RaidAI_CastPosition.activeMember.order;
