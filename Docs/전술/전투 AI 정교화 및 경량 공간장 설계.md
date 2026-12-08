@@ -383,3 +383,32 @@
   교리 평균 **2.948** / 틱 중앙값 **2.373**, 바닐라 평균 **3.294** / 틱 중앙값 **2.772** → 교리 **−10.5%**(평균), **−14.4%**(중앙값).
 - **판정**: 40명 소대 규모에서도 바닐라 대비 평균·중앙값 모두 `+10%` 목표 안이다(바닐라보다 낮다). `GameComponent_RaidForces`는 0.056~0.087 ms/틱으로 24명(0.028~0.038)의 약 2배이고 공간장·제압·지형·위험 기억은 합쳐 0.01 ms/틱 미만이다. p99와 단발 max(`RaidForces` 9.3~19.1ms)는 바닐라보다 높아 앞 단계와 같은 스파이크 과제가 남는다. 교리 실행에서 소대가 덜 움직이고(사격 대기·지원 위치) 바닐라 습격은 계속 경로를 찾으므로, 낮은 평균은 AI 비용이 아니라 행동 차이의 영향이 섞인 값이다.
 - **남은 일**: `RaidForces` p99·단발 max 원인 특정(40명에서 커짐), 오버레이 이름표(방책·분대 임무)에 번역 키 추가, 1945 소대 40명 프로파일, 드론 격추 대응.
+
+### Step 9: 분대 지시 연막·파편 수류탄(명시 행동 노드, 설계 3.3·4·7)
+
+#### Step 9 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidAI/RaidOrdnance.cs`(신규) `[DoctrineRaidAI]`: 폰별 탐색 없음(설계 3.3). 분대 두뇌가 180틱 검토(`RaidSquadBrain.Review`, 소대 본부 제외)와 철수 결심(`RaidPlatoonBrain.BeginWithdrawal` → `OnWithdrawalBegun`) 때만 판단해 **한 명의 휴대자**에게 주문을 남긴다. 주문은 `RaidMember.pendingOrdnance`(`None`/`Smoke`/`Frag`)·`pendingOrdnanceTarget`·`pendingOrdnanceExpireTick`(`[Unsaved]`, 수명 `OrdnanceOrderLifetimeTicks = 240`), 재사용 대기는 `RaidUnit.lastSmokeOrderTick`·`lastFragOrderTick`(`[Unsaved]`)이다. 저장 파일에는 아무것도 늘지 않는다.
+  - **종류 판별**: 연막 = 인벤토리 수류탄 중 투사체 피해가 건강을 해치지 않고 가스가 시야만 가리는 것(`workerClass` 없음, `severityPerTickAtFullDensity <= 0`, `accuracyFactor < 1`: M8 HC, WP M15·CS는 제외). 파편 = `TacticalFieldGrenadePolicy.Lethal` + `FragmentationGrenadeExtension`(MK II, M67). 자동 사용 금지 세력 규칙(`TacticalGrenadePolicy.AllowsAutomatic`)을 따른다.
+  - **연막**(`TryAssignSmoke`, 분대당 `SmokeCooldownTicks = 900`): 위협 칸(분대·하위 조의 최근 `threatCell`, 접촉 기억 900틱 안)이 있을 때 ① 철수 중이면 분대 중심에서, ② 깔때기 정지(`funnelHold`) 인원이 있으면 그 인원 중심에서, ③ 1945 분대가 `Move`/`Advance`로 기동 중이고 위협이 30칸 안이면 기동 인원 중심에서 위협 쪽 `ScreenDistance = 6`칸에 연막을 친다. 휴대자는 목표에서 `MinThrowRange..MaxThrowRange`(5~13칸) 안이고 투척 경로가 있는(`InventoryGrenadeUtility.CanThrowAt`, 기울여 던지기 포함) 가장 가까운 구성원. CE 등 외부 제압 반응 중인 폰은 제외, 제압(`Pinned`) 폰은 자기 엄폐 가장자리(7칸 안) 연막만.
+  - **파편**(`TryAssignFrag`, 1945 600틱·해병대 720틱): 분대와 하위 조 상황도의 직접 관측·피격 접촉(통신 보고만 받은 접촉 제외, 360틱 이내, 차량 제외)의 추정 칸에만 던진다(실제 위치를 읽지 않음). 5~13칸 안이고 `GenSight.LineOfSight`가 열린 비제압 휴대자, 목표 4.5칸(`FragFriendlySafeRadius`) 안에 같은 세력·비적대 세력 폰이 없을 때만. 교리 허들(설계 4): 1945는 관측된 적이면 던지고, 해병대는 엄폐 뒤(`TotalSurroundingCoverScore >= 0.4`)·실내 방·포탑·자동화기일 때만. 시야 검사는 검토당 8회 상한.
+  - **명시 행동 노드** `JobGiver_RaidUseOrdnance`: `RaidAI_Duties.xml`의 다섯 Duty 모두 `AIFightEnemies`/`AIDefendPoint`·`GotoFocus` 위(상시 트리·CE 제압 반응 아래)에 둔다. 외부 제압 반응 중이면 즉시 null(주문은 남음), 주문이 없으면 O(1) null. 만료·대상 무효면 주문을 지우고 null. 거리·휴대·시야(파편은 직접 시야와 아군 4.5칸 재확인, 연막은 투척 경로)를 다시 확인한 뒤 모드의 기존 인벤토리 투척 Job(`HD_ThrowInventoryGrenade`, `JobDriver_ThrowInventoryGrenade`, 대상 A = 칸, B = 수류탄)을 내고 주문을 지운다. 배정 시 `RaidDuties.Interrupt`(비긴급)로 이동·대기 중인 휴대자는 바로 노드를 지나게 한다.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step9-chk7`) **PASS 230개**(Step 9 21개 추가), 실패 0, job loop 오류 0, 빌드 경고 0.
+  - 판별·배치: M8은 연막(WP M15 아님), MK II·M67은 파편, 다섯 Duty 모두 노드가 바닐라 교전 노드 위.
+  - 빠른 경로: 주문 없는 폰 null. 모의 CE 반응 중이면 주문이 있어도 null이고 주문 유지. 만료 주문은 지움.
+  - 연막: 철수 결심에서 M8 휴대자 1명(위협 쪽 6칸), 900틱 안 재주문 없음(다른 M8 휴대자가 있어도), 노드가 투척 Job(대상 칸·M8)을 내고 주문을 지움, 900틱 뒤 분대 검토가 다음 연막을 주문하고 철수 중 파편은 없음. 깔때기 정지에서도 휴대자 1명.
+  - 파편: 적 옆 2칸 아군이면 거부, 비우면 시야가 열린 5~13칸 휴대자 1명(1945, 개활지 단독 소총수 엄폐 0.00), 600틱 안 재주문 없음, 주문 뒤 아군이 다가오면 노드가 취소, 600틱 동안 관측되지 않은 접촉은 대상 아님. 노드의 MK II Job으로 `JobDriver_ThrowInventoryGrenade`가 시작됨. 해병대는 같은 개활지 소총수에 M67 휴대자가 사거리 안에 있어도 거부하고, 자동화기·포탑은 허들 통과, 뒤에 벽(엄폐 0.75)이 생기면 M67 주문.
+  - 기존 검사 보정: Step 2 통신 검사는 이전 단계의 실제 부대가 시야에 들어오면 다른 적 보고가 섞여 전달 수가 3을 넘었다(`chk`·`chk3`, 시야 검사 9~10회). 숨은 사수 보고만 세도록 바꿨다. 실행 기록: `chk2`는 검사 자체의 오류(600틱 뒤 오래된 접촉), `chk5`·`chk6`은 Step 8에도 있던 N2R 복도 검사의 우회 기동(분대가 방 남쪽 측면으로 가서 깔때기 정지 대상이 없음)으로 실패했다. `chk7`에 넣은 노드 발급 기록에서 실시간 단계의 투척 Job은 0건이었다(동기 검사 3건만). 따라서 이 실패들은 투척 때문이 아니다.
+- **측정** (`Start-Profile.ps1`, 24명, 1800틱, 같은 빌드, 2쌍 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | max | p95 | p99 | `RaidForces` 평균/틱 / max |
+  |---|---|---|---|---|---|---|
+  | step9-doc1 | 교리 | 2.225 | 59.52 | 4.35 | 20.33 | 0.0280 / 13.99 |
+  | step9-van1 | 바닐라 | 2.247 | 58.43 | 4.54 | 19.89 | — |
+  | step9-doc2 | 교리 | 2.005 | 41.16 | 3.88 | 20.09 | 0.0228 / 8.40 |
+  | step9-van2 | 바닐라 | 2.293 | 73.94 | 4.64 | 20.68 | — |
+
+  교리 평균 **2.115**, 바닐라 평균 **2.270** → 교리 **−6.8%**.
+- **판정**: 바닐라 대비 `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.023~0.028 ms/틱(Step 7 0.028~0.038)으로 늘지 않았다. 노드는 주문이 없으면 등록부 조회 한 번으로 끝난다.
+- **남은 일**: 파편 안전 반경 4.5칸은 폭심만 막는다. MK II·M67의 가상 파편(반경 13.5, 장거리 16)은 던진 사람과 주변 분대원에게도 닿을 수 있다. 투척 뒤 물러나기(필드 투척의 `targetC` 후퇴 칸)나 위험 반경 기반 안전 판단이 필요하다. 실시간 교전에서 실제 투척(이번 검사 실시간 단계 0건)이 일어나는 장면 검증, 분대 연막의 위험 지역 통과·돌격 신호 연동(설계 7), 해병대 섬광탄(M84) 방 진입 사용, 1945 소총 유탄.

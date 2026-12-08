@@ -254,6 +254,8 @@ namespace Helodrace.RaidAI
             // The sector picture is built (time-sliced) while the raid is on the map, ready for contact.
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
             terrain?.EnsureInitialized();
+            // Smoke and frag orders to one carrier each (design 3.3); the withdrawal is screened too.
+            RaidOrdnance.Review(unit, members, map, tick);
             // Withdrawing: the squad keeps watching, but nothing replaces the withdrawal order.
             if (unit.force.Plan.withdrawing) return;
             bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));

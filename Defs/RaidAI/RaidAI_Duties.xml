@@ -4,6 +4,8 @@
     Doctrine raid AI Duties (design 3.3). The squad brain only picks the Duty,
     its focus and radius; inside it the pawn fights with vanilla JobGivers and
     vanilla latency. The last two nodes only walk to the focus and wait there.
+    JobGiver_RaidUseOrdnance throws a grenade the squad leader ordered; without
+    an order it returns nothing at once and the vanilla nodes decide.
   -->
   <DutyDef>
     <defName>HD_RaidAdvance</defName>
@@ -14,6 +16,7 @@
         <li Class="ThinkNode_Subtree">
           <treeDef>Abilities_Aggressive</treeDef>
         </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidUseOrdnance" />
         <li Class="JobGiver_AIFightEnemies">
           <targetAcquireRadius>65</targetAcquireRadius>
           <targetKeepRadius>72</targetKeepRadius>
@@ -34,6 +37,7 @@
         <li Class="JobGiver_TakeCombatEnhancingDrug">
           <onlyIfInDanger>true</onlyIfInDanger>
         </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidUseOrdnance" />
         <li Class="JobGiver_AIDefendPoint">
           <targetAcquireRadius>65</targetAcquireRadius>
           <targetKeepRadius>72</targetKeepRadius>
@@ -52,6 +56,7 @@
         <li Class="JobGiver_TakeCombatEnhancingDrug">
           <onlyIfInDanger>true</onlyIfInDanger>
         </li>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidUseOrdnance" />
         <li Class="JobGiver_AIDefendPoint">
           <targetAcquireRadius>65</targetAcquireRadius>
           <targetKeepRadius>72</targetKeepRadius>
@@ -66,6 +71,7 @@
     <alwaysShowWeapon>true</alwaysShowWeapon>
     <thinkNode Class="ThinkNode_Priority">
       <subNodes>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidUseOrdnance" />
         <li Class="JobGiver_AIFightEnemies">
           <targetAcquireRadius>12</targetAcquireRadius>
           <targetKeepRadius>15</targetKeepRadius>
@@ -83,6 +89,7 @@
     <alwaysShowWeapon>true</alwaysShowWeapon>
     <thinkNode Class="ThinkNode_Priority">
       <subNodes>
+        <li Class="Helodrace.RaidAI.JobGiver_RaidUseOrdnance" />
         <li Class="JobGiver_AIFightEnemies">
           <targetAcquireRadius>8</targetAcquireRadius>
           <targetKeepRadius>10</targetKeepRadius>

@@ -371,6 +371,8 @@ namespace Helodrace.RaidAI
             if (!plan.rallyPoint.IsValid) InitRallyPoint(force, map);
             AssignTasks(force);
             IssueWithdraw(force, tick);
+            // Each squad screens its break from contact.
+            RaidOrdnance.OnWithdrawalBegun(force, map, tick);
         }
 
         private static void IssueWithdraw(RaidForce force, int tick)

@@ -47,6 +47,10 @@ namespace Helodrace.RaidAI
         public IntVec3 funnelGoal = IntVec3.Invalid;
         // The Lord's own duty while an order replaces it; restored when the order ends.
         public PawnDuty lordDuty;
+        // A grenade the squad leader told this member to throw (RaidOrdnance); short-lived, not saved.
+        [Unsaved] public OrdnanceKind pendingOrdnance;
+        [Unsaved] public IntVec3 pendingOrdnanceTarget = IntVec3.Invalid;
+        [Unsaved] public int pendingOrdnanceExpireTick = -1;
 
         public RaidBillet Billet => unit.def.billets[billetIndex];
         public RaidRoleDef Role => Billet.role;
@@ -90,6 +94,8 @@ namespace Helodrace.RaidAI
         [Unsaved] public int lastDecisionTick = -99999;
         // Shots the unit fired and took in the current 300-tick window (fire superiority, design 8.1).
         [Unsaved] public int shotsFiredWindow, shotsReceivedWindow, fireWindowStartTick;
+        // When the unit last ordered a smoke screen and a frag (RaidOrdnance cooldowns).
+        [Unsaved] public int lastSmokeOrderTick = -99999, lastFragOrderTick = -99999;
         // What the unit knows of the enemy (design 2.2); rebuilt after a load.
         [Unsaved] private UnitSituation situation;
         public UnitSituation Situation => situation ??= new UnitSituation();

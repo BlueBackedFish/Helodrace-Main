@@ -24,6 +24,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 6: fire control (N8: fire superiority, assault signal, restrictive fire line) and room clearing (N11).
 // Step 7: Marine FPV drone operations (N9: honest aerial recon, jamming vs fiber, approved hardpoint strike).
 // Step 8: a hostile drone leaves the player's fog alone, drone state survives save/load, the debug overlay draws.
+// Step 9: squad-directed smoke and frag orders (one carrier, cooldowns, friendly safety, doctrine hurdle) and their throw node.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -554,6 +555,7 @@ public sealed class Checks : GameComponent
                 CheckDrones(tick);
                 CheckDroneFog();
                 CheckOverlay();
+                CheckOrdnance(tick);
                 Finish();
                 return;
             }
@@ -702,6 +704,9 @@ public sealed class Checks : GameComponent
                 $"The hit team reports to its squad and sibling teams by radio, due in {RaidCommNet.RadioDelay} ticks: "
                 + string.Join(",", reports.Select(m => m.toUnit.id + "/" + m.medium + "@" + (m.deliverTick - tick))));
 
+            // Only the hidden shooter's reports are counted: live forces from earlier checks can wander into the scan.
+            int others = net.inFlight.RemoveAll(m => m.targetId != hidden.thingIDNumber);
+            if (others > 0) Write($"Situation check: {others} report(s) about other hostiles in view were dropped before counting");
             int delivered = net.deliveredCount;
             net.Tick(force, map, tick + RaidCommNet.RadioDelay - 1);
             Check(squad.Situation.Find(hidden.thingIDNumber, IntVec3.Invalid) == null && net.deliveredCount == delivered,
@@ -710,7 +715,8 @@ public sealed class Checks : GameComponent
             bool known = new[] { squad, bravo, charlie }.All(u => u.Situation.Find(hidden.thingIDNumber, IntVec3.Invalid) is ContactTrack t
                 && t.source == ContactSource.Report && t.estimatedCell == hiddenCell && t.lastObservedTick == tick);
             Check(known && net.deliveredCount - delivered == 3,
-                $"After {RaidCommNet.RadioDelay} ticks the squad and both sibling teams hold the reported contact with its original cell and tick ({net.deliveredCount - delivered} delivered)");
+                $"After {RaidCommNet.RadioDelay} ticks the squad and both sibling teams hold the reported contact with its original cell and tick ({net.deliveredCount - delivered} delivered; known "
+                + string.Join(",", force.AllUnits.SelectMany(u => u.Situation.contacts).Select(t => t.targetId + ":" + (map.listerThings.AllThings.FirstOrDefault(x => x.thingIDNumber == t.targetId)?.ToString() ?? "?") + "@" + t.estimatedCell + "/" + t.source).Distinct()) + ")");
 
             // The shooter moves behind the wall; nobody learns its new cell. Another enemy stands in the open.
             Teleport(hidden, hiddenCell + new IntVec3(0, 0, 5));
@@ -1914,6 +1920,166 @@ public sealed class Checks : GameComponent
         }
     }
 
+    // ---- Step 9: squad-directed smoke and frag ordnance ----
+
+    private const int OrdX = 100, OrdZ = 148;
+    private static readonly IntVec3 OrdEnemy = new IntVec3(114, 0, 150);
+
+    // A player-forced wait: the order's interrupt leaves it alone, so the pending order stays for the node to read.
+    private static void Busy(Pawn p)
+    {
+        Job wait = JobMaker.MakeJob(JobDefOf.Wait_Combat, 5000);
+        wait.playerForced = true;
+        p.jobs.StartJob(wait, JobCondition.InterruptForced);
+    }
+
+    private List<RaidMember> PlaceOrdnanceSquad(RaidForce force)
+    {
+        List<RaidMember> members = force.AllMembers.Where(m => m.pawn != null).ToList();
+        for (int i = 0; i < members.Count; i++) { Place(members[i].pawn, new IntVec3(OrdX + i % 3, 0, OrdZ + i / 3)); Busy(members[i].pawn); }
+        force.UpdateCommand(GenTicks.TicksGame);
+        return members;
+    }
+
+    private static List<RaidMember> Pending(IEnumerable<RaidMember> members, OrdnanceKind kind) => members.Where(m => m.pendingOrdnance == kind).ToList();
+
+    private string ThrowText(Job job) => job == null ? "none" : $"{job.def.defName} at {job.targetA.Cell} with {job.targetB.Thing?.def.defName}";
+
+    // Synchronous: a 1945 squad and then a Marine squad in the open, 12-14 cells west of a hostile.
+    private void CheckOrdnance(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        Pawn enemy = Shooter(OrdEnemy);
+        var giver = new JobGiver_RaidUseOrdnance();
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        Thing wall = null;
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> members = PlaceOrdnanceSquad(force);
+            Check(RaidOrdnance.ThrowJob != null && RaidOrdnance.IsSmoke(DefDatabase<ThingDef>.GetNamed("HD_Grenade_M8_Item"))
+                    && RaidOrdnance.IsFrag(DefDatabase<ThingDef>.GetNamed("HD_Grenade_MKII")) && RaidOrdnance.IsFrag(DefDatabase<ThingDef>.GetNamed("HD_Grenade_M67_Item"))
+                    && !RaidOrdnance.IsSmoke(DefDatabase<ThingDef>.GetNamed("HD_Grenade_M15_Item")) && !RaidOrdnance.IsFrag(DefDatabase<ThingDef>.GetNamed("HD_Grenade_M8_Item")),
+                "Ordnance: the inventory throw job exists; M8 HC is smoke (not WP), MK II and M67 are frags");
+            Check(DefDatabase<DutyDef>.AllDefs.Where(RaidDuties.IsDoctrineDuty).All(d => d.thinkNode.subNodes.Any(n => n is JobGiver_RaidUseOrdnance)
+                    && d.thinkNode.subNodes.FindIndex(n => n is JobGiver_RaidUseOrdnance) < d.thinkNode.subNodes.FindIndex(n => n is JobGiver_AIFightEnemies || n is JobGiver_AIDefendPoint)),
+                "Every doctrine Duty has the ordnance node above vanilla fighting");
+
+            // Fast path: no order, no Job; an external suppression reaction goes first even with an order.
+            RaidMember sl = members.First(m => m.Billet.commander);
+            Check(sl.pendingOrdnance == OrdnanceKind.None && Give(giver, sl.pawn) == null, "Ordnance node: a member without an order gets no Job");
+            sl.pendingOrdnance = OrdnanceKind.Smoke; sl.pendingOrdnanceTarget = sl.pawn.Position + new IntVec3(6, 0, 0); sl.pendingOrdnanceExpireTick = GenTicks.TicksGame + 100;
+            var mock = new MockCEProvider();
+            SuppressionService.Register(mock);
+            Job reacting;
+            try { reacting = Give(giver, sl.pawn); }
+            finally { SuppressionService.ClearOverrideForTests(); }
+            Check(reacting == null && sl.pendingOrdnance == OrdnanceKind.Smoke, "Ordnance node: a pawn in an external suppression reaction gets no Job and the order waits");
+            sl.pendingOrdnanceExpireTick = GenTicks.TicksGame - 1;
+            Check(Give(giver, sl.pawn) == null && sl.pendingOrdnance == OrdnanceKind.None, "Ordnance node: an expired order is dropped");
+
+            // Smoke on withdrawal: the platoon's decision screens the break from contact.
+            squad.threatCell = enemy.Position;
+            squad.ReportContact(tick);
+            RaidPlatoonBrain.BeginWithdrawal(force, map, tick);
+            List<RaidMember> smokers = Pending(members, OrdnanceKind.Smoke);
+            RaidMember smoker = smokers.FirstOrDefault();
+            IntVec3 screen = smoker?.pendingOrdnanceTarget ?? IntVec3.Invalid;
+            Check(force.Plan.withdrawing && smokers.Count == 1 && squad.lastSmokeOrderTick == tick && RaidOrdnance.CarriedGrenade(smoker.pawn, OrdnanceKind.Smoke) != null
+                    && RaidOrdnance.InThrowRange(smoker.pawn.Position, screen) && screen.DistanceTo(enemy.Position) < members.Average(m => m.pawn.Position.DistanceTo(enemy.Position)),
+                $"Withdrawal: one M8 carrier is told to screen toward the enemy ({smokers.Count} orders, {smoker?.Role.defName} -> {screen})");
+            Check(RaidOrdnance.TryAssignSmoke(squad, members, map, tick + 1) == null && RaidOrdnance.TryAssignSmoke(squad, members, map, tick + RaidOrdnance.SmokeCooldownTicks - 1) == null
+                    && Pending(members, OrdnanceKind.Smoke).Count == 1,
+                "Smoke: no second screen inside the 900-tick cooldown although another M8 carrier is ready");
+            Job smokeJob = Give(giver, smoker.pawn);
+            Check(smokeJob != null && smokeJob.def == RaidOrdnance.ThrowJob && smokeJob.targetA.Cell == screen && RaidOrdnance.IsSmoke(smokeJob.targetB.Thing?.def)
+                    && smoker.pawn.inventory.Contains(smokeJob.targetB.Thing) && smoker.pendingOrdnance == OrdnanceKind.None && Give(giver, smoker.pawn) == null,
+                $"Ordnance node: the carrier gets the inventory throw Job and the order is cleared ({ThrowText(smokeJob)})");
+            // The squad review keeps screening the withdrawal after the cooldown.
+            RaidSquadBrain.Review(squad, tick + RaidOrdnance.SmokeCooldownTicks);
+            Check(squad.lastSmokeOrderTick == tick + RaidOrdnance.SmokeCooldownTicks && Pending(members, OrdnanceKind.Smoke).Count == 1
+                    && Pending(members, OrdnanceKind.Frag).Count == 0,
+                "Withdrawing: the squad review orders the next screen after the cooldown and no frag");
+            foreach (RaidMember m in members) RaidOrdnance.Clear(m);
+
+            // Smoke at a fatal funnel: members held outside it screen toward the enemy.
+            force.Plan.withdrawing = false;
+            squad.lastSmokeOrderTick = -99999;
+            foreach (RaidMember m in members) RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, RaidSquadBrain.FunnelHoldRadius, tick, funnelHold: true);
+            RaidMember funnelSmoker = RaidOrdnance.TryAssignSmoke(squad, members, map, tick);
+            Check(funnelSmoker != null && Pending(members, OrdnanceKind.Smoke).Count == 1 && funnelSmoker.pendingOrdnanceExpireTick == tick + RaidOrdnance.OrdnanceOrderLifetimeTicks,
+                $"Funnel hold: one carrier is told to screen toward the enemy ({funnelSmoker?.pendingOrdnanceTarget})");
+            foreach (RaidMember m in members) { RaidOrdnance.Clear(m); RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick); }
+
+            // Frag: an observed rifleman in the open 12-14 cells away; a friendly beside him vetoes it.
+            squad.Situation.contacts.Clear();
+            squad.Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Rifle, ContactSource.DirectSight, 30, tick);
+            RaidMember friend = members.Last();
+            IntVec3 friendHome = friend.pawn.Position;
+            Teleport(friend.pawn, enemy.Position + new IntVec3(-2, 0, 1));
+            RaidMember vetoed = RaidOrdnance.TryAssignFrag(squad, members, map, tick);
+            Check(vetoed == null && Pending(members, OrdnanceKind.Frag).Count == 0 && squad.lastFragOrderTick < 0,
+                $"Frag: a friendly {friend.pawn.Position.DistanceTo(enemy.Position):0.0} cells from the enemy vetoes the throw");
+            Teleport(friend.pawn, friendHome);
+            float openCover = CoverUtility.TotalSurroundingCoverScore(enemy.Position, map);
+            RaidMember thrower = RaidOrdnance.TryAssignFrag(squad, members, map, tick);
+            Check(thrower != null && Pending(members, OrdnanceKind.Frag).Count == 1 && thrower.pendingOrdnanceTarget == enemy.Position
+                    && RaidOrdnance.InThrowRange(thrower.pawn.Position, enemy.Position) && GenSight.LineOfSight(thrower.pawn.Position, enemy.Position, map, true)
+                    && squad.lastFragOrderTick == tick && openCover < RaidOrdnance.MarineCoverHurdle,
+                $"1945 frag: a lone rifleman in the open (cover {openCover:0.00}) is enough; one carrier in range with sight is told to throw ({thrower?.pawn.Position.DistanceTo(enemy.Position):0.0} cells)");
+            Check(RaidOrdnance.TryAssignFrag(squad, members, map, tick + RaidOrdnance.FragCooldownTicks1945 - 1) == null && Pending(members, OrdnanceKind.Frag).Count == 1,
+                "1945 frag: no second frag inside the 600-tick cooldown");
+            // The friendly walks in during the order: the node drops it.
+            Teleport(friend.pawn, enemy.Position + new IntVec3(-2, 0, 1));
+            Check(Give(giver, thrower.pawn) == null && thrower.pendingOrdnance == OrdnanceKind.None, "Ordnance node: a friendly near the target cancels the frag order");
+            Teleport(friend.pawn, friendHome);
+            // A contact older than two reviews is stale; the squad sees the rifleman again after the cooldown.
+            Check(RaidOrdnance.TryAssignFrag(squad, members, map, tick + RaidOrdnance.FragCooldownTicks1945) == null,
+                "1945 frag: a contact not observed for 600 ticks is no longer a frag target");
+            squad.Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Rifle, ContactSource.DirectSight, 30, tick + RaidOrdnance.FragCooldownTicks1945);
+            thrower = RaidOrdnance.TryAssignFrag(squad, members, map, tick + RaidOrdnance.FragCooldownTicks1945);
+            Job fragJob = thrower == null ? null : Give(giver, thrower.pawn);
+            Check(fragJob != null && fragJob.def == RaidOrdnance.ThrowJob && fragJob.targetA.Cell == enemy.Position && RaidOrdnance.IsFrag(fragJob.targetB.Thing?.def)
+                    && thrower.pendingOrdnance == OrdnanceKind.None,
+                $"Ordnance node: the frag carrier gets the inventory throw Job ({ThrowText(fragJob)})");
+            thrower.pawn.jobs.StartJob(fragJob, JobCondition.InterruptForced);
+            Check(thrower.pawn.CurJobDef == RaidOrdnance.ThrowJob && thrower.pawn.jobs.curDriver is JobDriver_ThrowInventoryGrenade,
+                "The frag Job starts the mod's inventory grenade driver");
+            thrower.pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            Discard(pawns);
+
+            // Marine: no frag at a lone rifleman in the open; yes behind cover; turrets and automatic weapons always qualify.
+            pawns = Generate(high, 2000, out force);
+            squad = force.roots.Single();
+            members = PlaceOrdnanceSquad(force);
+            squad.Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Rifle, ContactSource.DirectSight, 30, tick);
+            int marineCarriers = members.Count(m => RaidOrdnance.CarriedGrenade(m.pawn, OrdnanceKind.Frag) != null && RaidOrdnance.InThrowRange(m.pawn.Position, enemy.Position));
+            Check(marineCarriers > 0 && RaidOrdnance.TryAssignFrag(squad, members, map, tick) == null && Pending(members, OrdnanceKind.Frag).Count == 0,
+                $"Marine frag: no throw at a lone rifleman in the open although {marineCarriers} M67 carriers are in range");
+            Check(RaidOrdnance.PassesHurdle(force, ContactKind.Automatic, enemy.Position, map) && RaidOrdnance.PassesHurdle(force, ContactKind.Turret, enemy.Position, map),
+                "Marine frag: an automatic weapon or a turret passes the hurdle in the open");
+            wall = ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog);
+            GenSpawn.Spawn(wall, enemy.Position + IntVec3.East, map);
+            float covered = CoverUtility.TotalSurroundingCoverScore(enemy.Position, map);
+            RaidMember marineThrower = RaidOrdnance.TryAssignFrag(squad, members, map, tick);
+            Check(covered >= RaidOrdnance.MarineCoverHurdle && marineThrower != null && RaidOrdnance.IsFrag(RaidOrdnance.CarriedGrenade(marineThrower.pawn, OrdnanceKind.Frag).def)
+                    && marineThrower.pendingOrdnanceTarget == enemy.Position,
+                $"Marine frag: the same rifleman behind cover ({covered:0.00}) draws a frag from one carrier ({marineThrower?.Role.defName})");
+            Job marineJob = Give(giver, marineThrower.pawn);
+            Check(marineJob != null && marineJob.def == RaidOrdnance.ThrowJob && marineJob.targetB.Thing?.def.defName == "HD_Grenade_M67_Item",
+                $"Ordnance node: the Marine carrier throws an M67 ({ThrowText(marineJob)})");
+            Write($"Ordnance: smoke {screen}, 1945 frag at {OrdEnemy} cover {openCover:0.00}, Marine frag behind cover {covered:0.00}");
+        }
+        finally
+        {
+            Discard(pawns);
+            if (wall != null && !wall.Destroyed) wall.Destroy(DestroyMode.Vanish);
+            Invulnerable.Remove(enemy);
+            if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish);
+        }
+    }
 
     private void AfterLoad()
     {
@@ -1949,9 +2115,10 @@ public sealed class Checks : GameComponent
 
     private void Finish()
     {
+        Write(Patch_Checks_Ordnance.Describe());
         Check(Patch_Checks_JobLoops.Count == 0, $"No job loops during the run ({Patch_Checks_JobLoops.Count} \"jobs in one tick\" errors since the patch was installed)");
         complete = true; Write("COMPLETE"); Waylith.EngineApplication.Instance.Quit(0); }
-    private void Fail(Exception e) { complete = true; Write("FAIL: " + e); Log.Error(e.ToString()); Waylith.EngineApplication.Instance.Quit(1); }
+    private void Fail(Exception e) { complete = true; Write(Patch_Checks_Ordnance.Describe()); Write("FAIL: " + e); Log.Error(e.ToString()); Waylith.EngineApplication.Instance.Quit(1); }
 }
 
 // Counts vanilla's job-loop error ("started 10 jobs in one tick"); the checks require none.
@@ -1960,6 +2127,18 @@ public static class Patch_Checks_JobLoops
 {
     public static int Count;
     public static void Prefix(string text) { if (text != null && text.Contains("jobs in one tick")) Count++; }
+}
+
+// Evidence of the live phase: every grenade Job the ordnance node issued, by tick, pawn and target.
+[HarmonyPatch(typeof(JobGiver_RaidUseOrdnance), "TryGiveJob")]
+public static class Patch_Checks_Ordnance
+{
+    public static readonly List<string> Issued = new List<string>();
+    public static void Postfix(Pawn pawn, Job __result)
+    {
+        if (__result != null) Issued.Add($"{GenTicks.TicksGame}:{pawn.LabelShort}@{pawn.Position}->{__result.targetA.Cell} {__result.targetB.Thing?.def.defName}");
+    }
+    public static string Describe() => $"Ordnance node issued {Issued.Count} throw Job(s): " + string.Join("; ", Issued);
 }
 
 // Keeps the test shooters unhurt so contact lasts across save/load.
