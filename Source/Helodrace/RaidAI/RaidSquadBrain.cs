@@ -78,11 +78,20 @@ namespace Helodrace.RaidAI
                 if (netMap != null) net.Tick(force, netMap, tick);
             }
             List<RaidUnit> units = force.Units;
+            bool marine = RaidPlatoonBrain.IsMarine(force);
+            Map droneMap = null;
             for (int i = 0; i < units.Count; i++)
             {
                 RaidUnit unit = units[i];
                 if (unit.decisionDueTick >= 0 && tick >= unit.decisionDueTick) Decide(unit, tick);
                 if (!IsSquadLevel(unit)) continue;
+                // N9: the squad's drone, once per RaidDrones.DroneTickInterval.
+                if (marine && unit.def.echelon == Echelon.Squad
+                    && (tick + force.id * 37 + unit.number * 43) % RaidDrones.DroneTickInterval == 0)
+                {
+                    droneMap ??= FirstMap(force);
+                    RaidDrones.TickSquad(unit, droneMap, tick);
+                }
                 int phase = tick + force.id * 37 + i * 61;
                 if (funnelReview || phase % ReviewIntervalTicks == 0) Review(unit, tick);
                 else if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
@@ -202,6 +211,8 @@ namespace Helodrace.RaidAI
             IntVec3 teamCenter = Center(team.Where(m => !InFunnel(m)).Select(m => m.pawn.Position).ToList(), map, danger, faction, unit.threatCell);
             foreach (RaidMember m in team)
             {
+                // The drone operator stays at his launch spot while the drone flies.
+                if (RaidDrones.IsOperatorPost(m)) continue;
                 if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                 else if (teamCenter.IsValid) RaidDuties.Order(m, RaidOrder.Support, teamCenter, SupportRadius, tick);
             }
@@ -248,8 +259,9 @@ namespace Helodrace.RaidAI
             bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
             if (!contact)
             {
+                // The drone operator's post is the drone brain's to give and take back.
                 foreach (RaidMember m in members)
-                    if (m.order != RaidOrder.None && !m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    if (m.order != RaidOrder.None && !m.funnelHold && !RaidDrones.IsOperatorPost(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
             }
             else if (terrain != null)
             {

@@ -20,6 +20,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 4: TacticalTerrain sectors (N5) and squad maneuver (N6), 1945 vs Marine.
 // Step 5: platoon brain (N7: COA, control measures, local combat power) and autonomous withdrawal (N10).
 // Step 6: fire control (N8: fire superiority, assault signal, restrictive fire line) and room clearing (N11).
+// Step 7: Marine FPV drone operations (N9: honest aerial recon, jamming vs fiber, approved hardpoint strike).
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -335,9 +336,9 @@ public sealed class Checks : GameComponent
                 foreach (RaidForce force in new[] { lowForce, highForce })
                 {
                     var members = Present(force).ToList();
-                    Check(members.Count == 12 && members.All(m => m.order == RaidOrder.None && !Ours(m.pawn) && m.pawn.mindState.duty != null
+                    Check(members.Count == 12 && members.All(m => (m.order == RaidOrder.None && !Ours(m.pawn) || RaidDrones.IsOperatorPost(m)) && m.pawn.mindState.duty != null
                             && m.pawn.TryGetAvoidGrid(out AvoidGrid _)),
-                        $"{force.doctrine.defName}: out of contact all 12 follow the Lord's vanilla duty, and the Lord uses the avoid grid");
+                        $"{force.doctrine.defName}: out of contact all 12 (but a drone operator at his post) follow the Lord's vanilla duty, and the Lord uses the avoid grid");
                 }
                 shooter = Shooter(new IntVec3(ShooterX, 0, (LowZ + HighZ) / 2));
                 hitTick = tick;
@@ -497,7 +498,7 @@ public sealed class Checks : GameComponent
             case 22:
             {
                 var modern = Present(highForce).ToList();
-                if (highForce.AllUnits.Any(u => u.contactState != UnitContactState.None) || modern.Any(m => m.order != RaidOrder.None || Ours(m.pawn))) return;
+                if (highForce.AllUnits.Any(u => u.contactState != UnitContactState.None) || modern.Any(m => !RaidDrones.IsOperatorPost(m) && (m.order != RaidOrder.None || Ours(m.pawn)))) return;
                 Check(modern.All(m => m.pawn.mindState.duty != null && m.pawn.CurJob != null),
                     "Modern squad: after the contact is over every member is back on the Lord's duty");
                 // The corridor squad's contact ends too; its Lord would send it into the same corridor again.
@@ -546,6 +547,7 @@ public sealed class Checks : GameComponent
                 CheckPlatoonPlan(tick);
                 CheckFireControl(tick);
                 CheckRoomClear(tick);
+                CheckDrones(tick);
                 Finish();
                 return;
             }
@@ -1631,6 +1633,164 @@ public sealed class Checks : GameComponent
         {
             Discard(pawns);
             if (hostile != null) { Invulnerable.Remove(hostile); if (!hostile.Destroyed) hostile.Destroy(DestroyMode.Vanish); }
+        }
+    }
+
+    // ---- Step 7: Marine FPV drone operations (N9) ----
+
+    private static int Carried(Pawn p, string defName) => DroneCarry.CountCarried(p, DefDatabase<ThingDef>.GetNamed(defName));
+    private static void GiveItem(Pawn p, string defName) => p.inventory.innerContainer.TryAdd(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(defName)));
+    private static void GivePackedDrone(Pawn p) =>
+        p.inventory.innerContainer.TryAdd(MinifyUtility.MakeMinified(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_FPVDrone"))));
+    private static int PackedDrones(Pawn p) => p.inventory.innerContainer.OfType<MinifiedThing>().Count(m => m.InnerThing is Building_FpvDrone);
+    private static void Ground(SquadDroneState state, int tick)
+    {
+        if (state.activeDrone != null && !state.activeDrone.Destroyed) state.activeDrone.Destroy(DestroyMode.Vanish);
+        state.lastLaunchTick = tick - RaidDrones.LaunchCooldownTicks;
+    }
+
+    // Synchronous: a Marine squad's operator beside his assistant squad leader; one hostile in the open, one under a roof.
+    private void CheckDrones(int tick)
+    {
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        for (int x = 113; x <= 119; x++)
+            for (int z = 153; z <= 159; z++) map.roofGrid.SetRoof(new IntVec3(x, 0, z), RoofDefOf.RoofConstructed);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        var field = MapComponent_RaidSpatialField.For(map);
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        Pawn outdoor = Shooter(new IntVec3(118, 0, 150)), indoor = Shooter(new IntVec3(116, 0, 156));
+        Thing turret = null;
+        RaidUnit squad = force.roots.Single();
+        SquadDroneState state = squad.Drones;
+        try
+        {
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(104 + i, 0, 150));
+            for (int t = 0; t < squad.children.Count; t++)
+                for (int i = 0; i < squad.children[t].members.Count; i++) Place(squad.children[t].members[i].pawn, new IntVec3(102 + i, 0, 146 - t));
+            force.UpdateCommand(tick);
+            force.Plan.objectiveCell = new IntVec3(118, 0, 152);
+            RaidCommNet net = force.CommNet;
+            RaidMember op = RaidDrones.FindOperator(squad);
+            Pawn opPawn = op?.pawn;
+            Check(op != null && op.Role.defName == "HD_RaidRole_SquadSystemsOperator" && RaidDrones.CanApproveStrike(squad) && indoor.Position.Roofed(map) && !outdoor.Position.Roofed(map),
+                $"Drone check: the squad systems operator is the drone operator, the assistant squad leader can approve, one hostile is roofed ({op?.pawn.LabelShort})");
+
+            // Recon launch: target acquisition, wireless while the radio is clear; the module comes out of the pack.
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone drone = state.activeDrone;
+            Check(drone != null && drone.Spawned && drone.Module == FpvModule.TargetAcquisition && !drone.HasFiber && !state.strikeApproved
+                    && state.reconPoint == force.Plan.objectiveCell && state.lastLaunchTick == tick
+                    && Carried(opPawn, "HD_FPVModule_TargetAcquisition") == 0 && PackedDrones(opPawn) == 1 && Carried(opPawn, "HD_FPVFiberSpool") == 1,
+                $"Recon: the operator launches a wireless target-acquisition drone to the objective ({drone?.Module}, fiber {drone?.HasFiber}, packed left {PackedDrones(opPawn)})");
+            Check(RaidDrones.IsOperatorPost(op) && op.orderFocus == opPawn.Position && opPawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold,
+                "The operator holds at the launch spot beside the headquarters while the drone flies (HD_RaidHold)");
+
+            // Honest aerial observation: the open hostile is seen, the roofed one inside the radius is not.
+            int pendingBefore = field.PendingThreatCasts;
+            int seen = RaidDrones.PollRecon(squad, drone, op, map, tick);
+            ContactTrack outTrack = squad.Situation.Find(outdoor.thingIDNumber, outdoor.Position);
+            Check(seen == 1 && outTrack != null && outTrack.source == ContactSource.Drone && outTrack.estimatedCell == outdoor.Position
+                    && squad.Situation.Find(indoor.thingIDNumber, indoor.Position) == null && drone.Position.InHorDistOf(indoor.Position, RaidDrones.DroneReconRadius),
+                $"The drone records the hostile in the open as a Drone contact and not the roofed one {indoor.Position.DistanceTo(drone.Position):0.0} cells away ({seen} recorded)");
+            Check(field.PendingThreatCasts == pendingBefore + 1 && net.inFlight.Count(msg => msg.targetId == outdoor.thingIDNumber && squad.children.Contains(msg.toUnit)) == squad.children.Count,
+                $"The drone contact is queued for the threat grid and reported to every fireteam ({net.inFlight.Count} reports in flight)");
+            while (field.PendingThreatCasts > 0) field.MapComponentTick();
+            IntVec3 between = outdoor.Position + new IntVec3(-4, 0, 0);
+            Check(field.ThreatPenalty(high, between, tick) > 0.2f, $"The threat grid is stamped from the drone contact ({field.ThreatPenalty(high, between, tick):0.00})");
+            RaidSquadBrain.Review(squad, tick);
+            Check(RaidDrones.IsOperatorPost(op), "The squad review out of contact leaves the operator's post in place");
+            // The review's own sight scan saw the shooter; the drone checks below start from an empty picture.
+            foreach (RaidUnit u in squad.SelfAndDescendants) u.Situation.contacts.Clear();
+            net.inFlight.Clear();
+
+            // Jamming: the wireless drone loses its link and feeds no intel.
+            squad.Situation.contacts.Clear();
+            net.radioJammed = true;
+            bool wirelessLink = RaidDrones.HasControlLink(force, drone, op);
+            RaidDrones.Run(squad, map, tick);
+            Check(!wirelessLink && squad.Situation.contacts.Count == 0 && state.activeDrone == drone,
+                $"Jammed: the wireless drone has no control link and records nothing ({squad.Situation.contacts.Count} contacts)");
+
+            // Fiber: under jamming only a fiber-optic drone goes up, and it keeps its link.
+            Ground(state, tick);
+            GiveItem(opPawn, "HD_FPVModule_TargetAcquisition");
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone fiber = state.activeDrone;
+            Check(fiber != null && fiber != drone && fiber.HasFiber && fiber.Module == FpvModule.TargetAcquisition && Carried(opPawn, "HD_FPVFiberSpool") == 0
+                    && RaidDrones.HasControlLink(force, fiber, op),
+                $"Jammed: the operator launches a fiber-optic drone, uses the spool and keeps the link (fiber {fiber?.HasFiber})");
+            RaidDrones.Run(squad, map, tick);
+            ContactTrack fiberTrack = squad.Situation.Find(outdoor.thingIDNumber, outdoor.Position);
+            Check(fiberTrack != null && fiberTrack.source == ContactSource.Drone, "The fiber-optic drone keeps observing under jamming");
+
+            // Smoke: the camera in smoke records nothing.
+            squad.Situation.contacts.Clear();
+            for (int i = 0; i < 9; i++) map.gasGrid.AddGas(fiber.Position + GenRadial.RadialPattern[i], GasType.BlindSmoke, 255, true);
+            int inSmoke = RaidDrones.PollRecon(squad, fiber, op, map, tick);
+            Check(inSmoke == 0 && squad.Situation.contacts.Count == 0 && RaidSmokeUtility.CoveringSmokeAt(map, fiber.Position, RaidDrones.SmokeDensity),
+                $"A drone in smoke records no contacts ({inSmoke})");
+
+            // Jammed with no spool left: no wireless drone goes up.
+            Ground(state, tick);
+            GiveItem(opPawn, "HD_FPVModule_TargetAcquisition");
+            RaidDrones.Run(squad, map, tick);
+            Check(state.activeDrone == null || state.activeDrone.Destroyed, "Jammed with no fiber spool left, no drone is launched");
+            net.radioJammed = false;
+
+            // Approved strike on an observed outdoor turret: HEAT; not while the squad is confused.
+            turret = ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Turret_MiniTurret"));
+            turret.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(turret, new IntVec3(121, 0, 144), map);
+            GivePackedDrone(opPawn);
+            squad.Situation.contacts.Clear();
+            ContactTrack.Classify(turret, out ContactKind turretKind, out int turretRange);
+            squad.Situation.Observe(turret.thingIDNumber, turret.Position, turretKind, ContactSource.DirectSight, turretRange, tick);
+            CommandState before = squad.state;
+            squad.state = CommandState.Confused;
+            Ground(state, tick);
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone unapproved = state.activeDrone;
+            bool struckConfused = unapproved != null && FpvModules.IsWarhead(unapproved.Module);
+            int heatBefore = Carried(opPawn, "HD_FPVModule_HEAT");
+            Check(!RaidDrones.CanApproveStrike(squad) && !struckConfused && heatBefore == 1,
+                $"Confused squad: nobody approves, no strike drone goes up ({unapproved?.Module.ToString() ?? "none"} launched instead)");
+            if (unapproved != null) { Ground(state, tick); GivePackedDrone(opPawn); }
+            squad.state = before;
+            state.lastLaunchTick = tick - RaidDrones.LaunchCooldownTicks;
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone striker = state.activeDrone;
+            Check(turretKind == ContactKind.Turret && striker != null && striker.Module == FpvModule.Heat && striker.IsStriking && state.strikeApproved
+                    && Carried(opPawn, "HD_FPVModule_HEAT") == 0 && Carried(opPawn, "HD_FPVModule_HE") == 1,
+                $"Approved: the operator launches a HEAT strike at the observed turret ({striker?.Module}, striking {striker?.IsStriking})");
+            Ground(state, tick);
+
+            // A roofed hardpoint is never struck.
+            squad.Situation.contacts.Clear();
+            squad.Situation.Observe(indoor.thingIDNumber, indoor.Position, ContactKind.Automatic, ContactSource.DirectSight, 30, tick);
+            Check(RaidDrones.FindStrikeTarget(squad, op, map, tick, out Thing roofed) == null && roofed == null,
+                "An observed automatic weapon under a roof is not a strike target");
+
+            // Operator elimination: the link is gone with him.
+            GivePackedDrone(opPawn);
+            GiveItem(opPawn, "HD_FPVModule_TargetAcquisition");
+            squad.Situation.contacts.Clear();
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone last = state.activeDrone;
+            Check(last != null && last.Module == FpvModule.TargetAcquisition && RaidDrones.HasControlLink(force, last, op), "A recon drone is up before the operator is hit");
+            Down(opPawn);
+            RaidDrones.Run(squad, map, tick + 1);
+            Check((opPawn.Downed || opPawn.Dead) && RaidDrones.FindOperator(squad) == null && !RaidDrones.HasControlLink(force, last, op) && !RaidDrones.HasControlLink(force, last, null)
+                    && squad.Situation.Find(outdoor.thingIDNumber, outdoor.Position) == null,
+                "With the operator down the drone has no control link and reports nothing");
+            Write($"Drones: recon {drone.Position}, fiber {fiber.HasFiber}, strike {FpvModule.Heat} at {turret.Position}");
+        }
+        finally
+        {
+            force.CommNet.radioJammed = false;
+            Ground(state, tick);
+            Discard(pawns);
+            foreach (Pawn p in new[] { outdoor, indoor }) { Invulnerable.Remove(p); if (!p.Destroyed) p.Destroy(DestroyMode.Vanish); }
+            if (turret != null && !turret.Destroyed) turret.Destroy(DestroyMode.Vanish);
         }
     }
 

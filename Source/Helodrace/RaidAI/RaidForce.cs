@@ -93,6 +93,9 @@ namespace Helodrace.RaidAI
         // What the unit knows of the enemy (design 2.2); rebuilt after a load.
         [Unsaved] private UnitSituation situation;
         public UnitSituation Situation => situation ??= new UnitSituation();
+        // Drone operations of a Marine squad (N9); null until its operator first acts.
+        public SquadDroneState drones;
+        public SquadDroneState Drones => drones ??= new SquadDroneState();
 
         public RaidUnit parent;
         public RaidForce force;
@@ -118,6 +121,7 @@ namespace Helodrace.RaidAI
             Scribe_Values.Look(ref lastContactTick, "lastContactTick", -1);
             Scribe_Values.Look(ref threatCell, "threatCell", IntVec3.Invalid);
             Scribe_Values.Look(ref decisionDueTick, "decisionDue", -1);
+            Scribe_Deep.Look(ref drones, "drones");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 members ??= new List<RaidMember>();
