@@ -26,6 +26,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 8: a hostile drone leaves the player's fog alone, drone state survives save/load, the debug overlay draws.
 // Step 9: squad-directed smoke and frag orders (one carrier, cooldowns, friendly safety, doctrine hurdle) and their throw node.
 // Step 10: mission playbooks (N12: doctrine eligibility, mission will, patrol, outpost, sabotage, ambush) and honest, delayed support fire.
+// Step 12: deterministic mission auto-selection by doctrine, and a hostile force's radio jamming on comms and wireless drones.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -133,6 +134,8 @@ public sealed class Checks : GameComponent
 
     private void Setup()
     {
+        // The fixed scenes below expect a deliberate attack; Step 12 checks the auto selection on its own.
+        RaidPlaybooks.EnableAutoMissionSelection = false;
         DebugSettings.enableStoryteller = false;
         Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual RimWorld 1.7 doctrine raid AI audit (N1, N2)\n");
@@ -559,6 +562,7 @@ public sealed class Checks : GameComponent
                 CheckOrdnance(tick);
                 CheckPlaybooks(tick);
                 CheckSupportFire(tick);
+                CheckStep12(tick);
                 Finish();
                 return;
             }
@@ -2314,8 +2318,120 @@ public sealed class Checks : GameComponent
         }
     }
 
+    // ---- Step 12: mission auto-selection and opposing radio jamming ----
+
+    // Synchronous: PickMission over 40 seeds and on generation; a hostile Marine force's jamming support.
+    private void CheckStep12(int tick)
+    {
+        RaidDoctrineDef old = DefDatabase<RaidDoctrineDef>.AllDefs.First(d => d.contactDrill == ContactDrill.AwaitOrders);
+        RaidDoctrineDef marine = DefDatabase<RaidDoctrineDef>.AllDefs.First(d => d.contactDrill == ContactDrill.LeaderInitiative);
+        var oldPicks = Enumerable.Range(0, 40).Select(s => RaidPlaybooks.PickMission(old, s)).ToList();
+        var marinePicks = Enumerable.Range(0, 40).Select(s => RaidPlaybooks.PickMission(marine, s)).ToList();
+        string Counts(List<RaidMissionKind> picks) => string.Join(" ", picks.GroupBy(k => k).OrderBy(g => g.Key).Select(g => g.Key + "=" + g.Count()));
+        var oldAllowed = new[] { RaidMissionKind.DeliberateAttack, RaidMissionKind.HastyAttack, RaidMissionKind.Patrol, RaidMissionKind.Outpost };
+        var marineAllowed = new[] { RaidMissionKind.DeliberateAttack, RaidMissionKind.HastyAttack, RaidMissionKind.Sabotage, RaidMissionKind.Ambush };
+        Check(oldPicks.All(k => oldAllowed.Contains(k)) && oldAllowed.All(k => oldPicks.Contains(k)),
+            $"PickMission: over 40 seeds 1945 never picks ambush or sabotage and picks all four of its missions ({Counts(oldPicks)})");
+        Check(marinePicks.All(k => marineAllowed.Contains(k)) && marineAllowed.All(k => marinePicks.Contains(k)),
+            $"PickMission: over 40 seeds the Marine doctrine picks deliberate, hasty, sabotage and ambush ({Counts(marinePicks)})");
+        Check(Enumerable.Range(0, 40).All(s => RaidPlaybooks.PickMission(old, s) == oldPicks[s] && RaidPlaybooks.PickMission(marine, s) == marinePicks[s]),
+            "PickMission: the same seed always gives the same mission");
+
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        RaidPlaybooks.EnableAutoMissionSelection = true;
+        var picked = new List<string>();
+        try
+        {
+            foreach (Faction faction in new[] { low, high, high })
+            {
+                List<Pawn> generated = Generate(faction, faction == low ? 1500 : 2000, out RaidForce auto);
+                RaidMissionKind expectedMission = RaidPlaybooks.PickMission(auto.doctrine, RaidForceGenerator.MissionSeed(auto.id, null));
+                picked.Add($"F{auto.id}:{auto.Plan.mission}");
+                Discard(generated);
+                Check(auto.Plan.mission == expectedMission && RaidPlaybooks.IsAllowed(auto.doctrine, auto.Plan.mission)
+                        && auto.Plan.stealthActive == (expectedMission == RaidMissionKind.Ambush),
+                    $"Auto selection: a generated {auto.doctrine.defName} force starts on its picked mission {auto.Plan.mission}");
+            }
+        }
+        finally { RaidPlaybooks.EnableAutoMissionSelection = false; }
+
+        // Opposing EW: a second Marine faction, hostile to the first, jams with its support fire.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Faction rival = FactionGenerator.NewGeneratedFaction(new FactionGeneratorParms(high.def));
+        Find.FactionManager.Add(rival);
+        // Goodwill first, as Hostile() does for the player: the direct relation alone did not take for a new faction.
+        rival.TryAffectGoodwillWith(high, -200, false, false);
+        rival.SetRelationDirect(high, FactionRelationKind.Hostile, false);
+        Write($"EW rival {rival.GetUniqueLoadID()}: relation {rival.RelationKindWith(high)}, goodwill {rival.GoodwillWith(high)}, hostile {rival.HostileTo(high)}");
+        // If the game keeps a new faction of the same def friendly, the 1945 faction jams instead (made hostile for the check).
+        bool fallback = !rival.HostileTo(high);
+        Faction jamFaction = fallback ? low : rival;
+        if (fallback) low.SetRelationDirect(high, FactionRelationKind.Hostile, false);
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        List<Pawn> rivalPawns = Generate(jamFaction, fallback ? 1500 : 2000, out RaidForce jammer);
+        Pawn outdoor = Shooter(new IntVec3(118, 0, 150));
+        RaidUnit squad = force.roots.Single();
+        SquadDroneState state = squad.Drones;
+        try
+        {
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(104 + i, 0, 150));
+            // Alpha's team 30 cells off: beyond voice and hand signals, only the radio reaches.
+            for (int t = 0; t < squad.children.Count; t++)
+                for (int i = 0; i < squad.children[t].members.Count; i++)
+                    Place(squad.children[t].members[i].pawn, new IntVec3(102 + i, 0, (t == 0 ? 180 : 146 - t)));
+            force.UpdateCommand(tick);
+            force.Plan.objectiveCell = new IntVec3(118, 0, 152);
+            RaidUnit alpha = squad.children[0];
+            RaidCommNet net = force.CommNet;
+            net.radioJammed = false;
+            bool hostile = jamFaction.HostileTo(high), jammedBefore = RaidSupportFire.IsRadioJammed(force, tick);
+            bool reached = net.TryResolveMedium(force, squad, alpha, map, tick, out CommMedium clear, out _);
+            Check((fallback || jammer.doctrine.contactDrill == ContactDrill.LeaderInitiative) && hostile && !jammedBefore && reached && clear == CommMedium.Radio,
+                $"EW: before jamming the Marine squad reaches its team {squad.leader?.Position.DistanceTo(alpha.leader?.Position ?? IntVec3.Invalid):0} cells away by radio"
+                + $" (hostile {hostile}, jammed {jammedBefore}, medium {clear}, states {squad.state}/{alpha.state}, leaders {squad.leader?.LabelShort}/{alpha.leader?.LabelShort})");
+            RaidMember op = RaidDrones.FindOperator(squad);
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone wireless = state.activeDrone;
+            Check(wireless != null && !wireless.HasFiber && RaidDrones.HasControlLink(force, wireless, op, tick),
+                "EW: a wireless recon drone is up with its control link");
+
+            jammer.Plan.jammingUntilTick = tick + RaidSupportFire.JammingDurationTicks;
+            ContactTrack track = squad.Situation.Observe(outdoor.thingIDNumber, outdoor.Position, ContactKind.Rifle, ContactSource.DirectSight, 30, tick);
+            alpha.Situation.contacts.Clear();
+            net.inFlight.Clear();
+            int dropped = net.droppedCount;
+            bool sent = net.SendContactReport(force, squad, alpha, track, map, tick);
+            Check(RaidSupportFire.IsRadioJammed(force, tick) && !net.radioJammed && !RaidSupportFire.IsRadioJammed(jammer, tick)
+                    && !net.TryResolveMedium(force, squad, alpha, map, tick, out _, out _) && !sent && net.droppedCount == dropped + 1,
+                "EW: the hostile force's radio jamming jams the Marine squad (not itself); the radio report to the distant team drops");
+            Check(!RaidDrones.HasControlLink(force, wireless, op, tick), "EW: under hostile jamming the wireless drone loses its control link");
+            Ground(state, tick);
+            GiveItem(op.pawn, "HD_FPVModule_TargetAcquisition");
+            RaidDrones.Run(squad, map, tick);
+            FpvDrone fiber = state.activeDrone;
+            Check(fiber != null && fiber.HasFiber && RaidDrones.HasControlLink(force, fiber, op, tick),
+                $"EW: under hostile jamming the operator launches a fiber-optic drone that keeps its link (fiber {fiber?.HasFiber})");
+            Check(!RaidSupportFire.IsRadioJammed(force, jammer.Plan.jammingUntilTick) && net.TryResolveMedium(force, squad, alpha, map, jammer.Plan.jammingUntilTick, out CommMedium after, out _)
+                    && after == CommMedium.Radio,
+                "EW: when the jamming runs out the radio reaches again");
+            Write($"Step 12: picked {string.Join(" ", picked)}; jammer {jammer.doctrine.defName} ({(fallback ? "1945 fallback" : "rival Marine faction")}) until {jammer.Plan.jammingUntilTick}");
+        }
+        finally
+        {
+            jammer.Plan.jammingUntilTick = -1;
+            if (fallback) low.SetRelationDirect(high, FactionRelationKind.Neutral, false);
+            Ground(state, tick);
+            Discard(pawns);
+            Discard(rivalPawns);
+            Invulnerable.Remove(outdoor);
+            if (!outdoor.Destroyed) outdoor.Destroy(DestroyMode.Vanish);
+        }
+    }
+
     private void AfterLoad()
     {
+        RaidPlaybooks.EnableAutoMissionSelection = false;
         Check(TacticalEngineSelection.Kind == TacticalEngineKind.Doctrine && Registry != null, "Registry restored after load");
         // RimWorld's XML writer stores "\n" as "\r\n"; compare the text, not line endings.
         snapshot = snapshot.Replace("\r", "");

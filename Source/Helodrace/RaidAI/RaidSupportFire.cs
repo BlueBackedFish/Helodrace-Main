@@ -50,6 +50,25 @@ namespace Helodrace.RaidAI
         public static bool HeEnabled => RaidSettings.RaidSupportHeEnabled;
 
         /// <summary>
+        /// The force's radio is jammed: by its own net's state, or by the radio jamming support of
+        /// any other registered force hostile to it (one pass over the few live forces).
+        /// </summary>
+        public static bool IsRadioJammed(RaidForce force, int tick)
+        {
+            if (force == null) return false;
+            if (force.CommNet.radioJammed) return true;
+            IReadOnlyList<RaidForce> forces = GameComponent_RaidForces.Instance?.Forces;
+            if (forces == null || force.faction == null) return false;
+            for (int i = 0; i < forces.Count; i++)
+            {
+                RaidForce other = forces[i];
+                if (other == null || other == force || other.plan == null || other.plan.jammingUntilTick <= tick) continue;
+                if (other.faction != null && other.faction.HostileTo(force.faction)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Someone can call for fire: a present radio operator; without any radio billet in the
         /// force, a squad or platoon leader standing. A force whose radio operators are all lost cannot.
         /// </summary>

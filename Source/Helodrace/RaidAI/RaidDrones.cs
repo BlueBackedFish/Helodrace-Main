@@ -89,11 +89,14 @@ namespace Helodrace.RaidAI
             return false;
         }
 
-        /// <summary>The operator is up and, for a wireless drone, the radio is not jammed.</summary>
-        public static bool HasControlLink(RaidForce force, FpvDrone drone, RaidMember op)
+        /// <summary>
+        /// The operator is up and, for a wireless drone, the radio is not jammed (by the force's own
+        /// net or a hostile force's jamming support). <paramref name="tick"/> defaults to now.
+        /// </summary>
+        public static bool HasControlLink(RaidForce force, FpvDrone drone, RaidMember op, int tick = -1)
         {
             if (op == null || !Present(op) || drone == null) return false;
-            if (!drone.HasFiber && force.CommNet.radioJammed) return false;
+            if (!drone.HasFiber && RaidSupportFire.IsRadioJammed(force, tick < 0 ? GenTicks.TicksGame : tick)) return false;
             return true;
         }
 
@@ -141,7 +144,7 @@ namespace Helodrace.RaidAI
         {
             RaidForce force = squad.force;
             // Lost link: the drone flies on its last command, or hovers, and sends nothing back.
-            if (!HasControlLink(force, drone, op) || !drone.CanTakeCommands || state.recalled) return;
+            if (!HasControlLink(force, drone, op, tick) ||!drone.CanTakeCommands || state.recalled) return;
             if (force.Plan.withdrawing || drone.BatteryTicksLeft <= DroneReturnBatteryTicks
                 || drone.Module == FpvModule.MortarDrop && tick - state.lastLaunchTick >= DropRunTicks)
             {
@@ -322,7 +325,7 @@ namespace Helodrace.RaidAI
             if (pawn.Map != map || pawn.inventory == null || pawn.InMentalState) return false;
             if (!(DroneCarry.CarriedDrone(pawn, fpv: true) is MinifiedThing packed)) return false;
             RaidForce force = squad.force;
-            bool fiber = force.CommNet.radioJammed;
+            bool fiber = RaidSupportFire.IsRadioJammed(force, tick);
             if (fiber && DroneCarry.CountCarried(pawn, DefDatabase<ThingDef>.GetNamedSilentFail(FpvModules.FiberSpoolDefName)) < 1) return false;
 
             FpvModule module = FpvModule.None;

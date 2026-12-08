@@ -459,3 +459,29 @@
 - **빌드**: `Helodrace.csproj` 재빌드(경고 0·오류 0) 뒤 `HelodraceCombatExtended.csproj` **경고 0·오류 0**.
 - **커밋**(`Helodrace-CombatExtended`, 저장소 관례대로 소스와 DLL 분리): `c0e9d3c`(소스), `ec0549a`(DLL 재빌드).
 - **남은 일**: CE를 켠 실제 게임 검사(CE 공급자 선택·`BuiltInSuppressionProvider` 미등록·Duty 양보 확인)와 CE 환경 프로파일링은 아직 하지 않았다.
+
+### Step 12: 임무 자동 선택 + 적 부대 무전 재밍 연결 + 41명 1945 소대 프로파일링
+
+#### Step 12 결과 (2026-12-08)
+
+- **구현**:
+  - `RaidPlaybooks.PickMission(doctrine, seed)`: `Gen.HashCombineInt(seed, 염)` 뒤 정수 혼합(xorshift·곱) 한 번으로 0~99를 뽑는 순수 함수다(`Rand` 상태를 건드리지 않음). 연속 시드에서 `HashCombineInt`만으로는 거의 선형이라 혼합을 더했다. 1945(`AwaitOrders`): 고의적 50%·급습 20%·배회 15%·전초 15%. 해병대(`LeaderInitiative`): 고의적 45%·급습 20%·사보타주 20%·암습 15%. 교리가 없으면 고의적 공격.
+  - `RaidPlaybooks.EnableAutoMissionSelection`(기본 켜짐): `RaidForceGenerator.Generate`가 등록 직전에 `TrySetMission(PickMission(doctrine, MissionSeed(id, parms.seed)))`를 부른다. `MissionSeed`는 습격 시드가 있으면 그것, 없으면 부대 id와 월드 시드의 결합이다. 사보타주는 표적 없이 시작해 첫 소대 판단에서 가장 가까운 표적을 찾는다(Step 10 동작). 실제 습격은 이제 교리에 맞는 임무를 받는다.
+  - `RaidSupportFire.IsRadioJammed(force, tick)`: 자기 통신망 `radioJammed`이거나, 등록부의 다른 부대 중 이 세력에 적대적이고 `plan.jammingUntilTick > tick`인 부대가 있으면 true. 등록 부대 수(보통 1~3)만큼만 돈다. 사용처: `RaidCommNet.TryResolveMedium`(현대 교리 무전), `RaidDrones.HasControlLink`(무선 드론 링크, 선택 인자 `tick`, 기본 현재 틱), `RaidDrones.TryLaunch`(재밍이면 광섬유 드론만 띄움). Step 10에서 상태만 기록되던 재밍 지원 화력이 이제 적 부대의 무전·무선 드론을 막는다. 재밍 부대가 다른 맵에 있어도 적용되고(부대가 맵을 저장하지 않음), 자동 지원 요청(`Review`)은 아직 재밍을 요청하지 않는다.
+  - `ProfileChecks.cs`/`Start-Profile.ps1`: `-Platoon1945`(게임 인자 `-hdRaidAIPlatoon1945`)면 1945 소총 소대(`HD_RaidUnit_1945_RiflePlatoon`, 3400pt) 41명을 무적 방어자 6명에게 보낸다. 캡처 이름 `raid-ai-p41-<engine>`, 요약에 `platoon1945`. 기존 24명·`-Platoon` 40명 모드는 그대로다. 프로파일 장면은 바닐라 Lord 공격과 비교하도록 `EnableAutoMissionSelection = false`(고의적 공격)로 둔다.
+- **검증**: `RaidAIPlanner.Tests` **PASS 16 / 실패 0**. `Start-Checks.ps1`(`raidai-step12-chk5`) **PASS 275개**(Step 12 12개 추가), 실패 0, job loop 오류 0, 빌드 경고 0. 검사 시작(`Setup`)과 불러오기 뒤(`AfterLoad`)에 자동 선택을 꺼서 기존 263개 장면은 고의적 공격 그대로다.
+  - `PickMission`: 시드 0~39에서 1945는 고의적 26·급습 4·배회 6·전초 4(암습·사보타주 0), 해병대는 고의적 23·급습 5·사보타주 8·암습 4. 같은 시드는 같은 임무. 자동 선택을 켜고 만든 1945 1개·해병대 2개 부대가 `PickMission(doctrine, MissionSeed)` 임무로 시작(암습이면 은밀 상태).
+  - 재밍: 새로 만든 두 번째 해병대 세력(호의도 −200 + 적대 관계 직접 설정. 관계 설정만으로는 적대가 되지 않았다)의 부대가 `jammingUntilTick = tick + 1200`을 가지면 첫 해병대 부대의 `IsRadioJammed`가 true가 되고(자기 `radioJammed`는 false, 재밍 부대 자신은 false), 30칸 떨어진 화력조로의 무전 보고가 버려진다(`droppedCount` +1). 무선 정찰 드론은 링크를 잃고, 운용병은 광섬유 드론을 띄워 링크를 유지한다. 재밍이 끝나는 틱에는 다시 무전이 닿는다.
+  - 실행 기록: `chk`는 Step 12 EW 첫 검사(새 세력이 적대가 아님)로 실패해 호의도 감소를 더했다. `chk2`(N1 불러오기 뒤 트리 연결 검사)와 `chk3`(N2R 복도 깔때기 정지 0건, Step 8·9에도 기록된 우회 기동)는 Step 12 코드가 지나지 않는 앞 단계의 실시간 검사에서 실패했다. `chk4`는 `chk`와 같은 원인(진단 메시지 추가 뒤 확인: `hostile False`)이었다.
+- **측정** (`Start-Profile.ps1 -Platoon1945`, 41명, 1800틱, 같은 빌드, 2쌍 교대, ms):
+
+  | 실행 | 엔진 | `DoSingleTick` 평균/틱 | p50 | max | p95 | p99 | `RaidForces` 평균/틱 / max | `RaidSpatialField` | `RaidSuppression` | `RaidTerrain` | `RaidDanger` |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | step12-p41-doc1 | 교리 | 2.912 | 2.052 | 66.40 | 7.19 | 18.72 | 0.0663 / 24.56 | 0.0022 | 0.0045 | 0.0003 | 0.0044 |
+  | step12-p41-van1 | 바닐라 | 2.525 | 1.882 | 45.10 | 5.49 | 15.82 | — | — | — | — | — |
+  | step12-p41-doc2 | 교리 | 2.656 | 1.887 | 60.85 | 5.83 | 18.23 | 0.0797 / 16.50 | 0.0021 | 0.0056 | 0.0003 | 0.0040 |
+  | step12-p41-van2 | 바닐라 | 2.884 | 2.095 | 75.47 | 6.25 | 19.69 | — | — | — | — | — |
+
+  교리 평균 **2.784** / 틱 중앙값 **1.970**, 바닐라 평균 **2.705** / 틱 중앙값 **1.988** → 교리 **+2.9%**(평균), **−1.0%**(중앙값). 측정 끝 서 있는 습격자는 교리 39명, 바닐라 36명(두 실행 모두). `van1` 설정 기록의 "raiders 42"는 플레이어 외 세력 수로 세어 야생 동물 하나가 들어간 값이고, 습격자 폰은 41명이다.
+- **판정**: 41명 1945 소대 규모에서 바닐라 대비 평균·중앙값 모두 `+10%` 목표 안이다. `GameComponent_RaidForces`는 0.066~0.080 ms/틱으로 40명 해병대 소대(Step 8 0.056~0.087)와 같은 범위다. 공간장·제압·지형·위험 기억은 합쳐 0.012 ms/틱 남짓이다. 재밍 판정은 등록 부대 수만큼의 루프라 따로 잡히지 않는다. `RaidForces` 단발 max(16.5~24.6ms)와 교리 쪽 p95·p99 상단은 앞 단계와 같은 스파이크 과제로 남는다.
+- **남은 일**: 소대 검토의 자동 재밍 요청(해병대가 적 무전 부대를 만났을 때), 재밍의 맵 범위, 임무 선택에 포인트·습격 전략 반영과 개발자 메뉴, 플레이어 무전·드론 재밍(플레이어 쪽 통신 모델 없음), 자동 선택 임무로 실제 게임 습격 장면 검증.

@@ -37,6 +37,33 @@ namespace Helodrace.RaidAI
             return true;
         }
 
+        /// <summary>
+        /// Whether a newly generated force is given a mission by <see cref="PickMission"/>. Off,
+        /// every force starts on a deliberate attack (the audit's fixed scenes turn it off).
+        /// </summary>
+        public static bool EnableAutoMissionSelection = true;
+
+        private const int MissionSalt = 0x52414944;
+
+        /// <summary>
+        /// The doctrine's mission for a raid, a pure function of the seed (no Rand state).
+        /// 1945: deliberate 50%, hasty 20%, patrol 15%, outpost 15%. Marine: deliberate 45%,
+        /// hasty 20%, sabotage 20%, ambush 15%.
+        /// </summary>
+        public static RaidMissionKind PickMission(RaidDoctrineDef doctrine, int seed)
+        {
+            if (doctrine == null) return RaidMissionKind.DeliberateAttack;
+            uint h = (uint)Gen.HashCombineInt(seed, MissionSalt);
+            // The plain combine is near-linear in consecutive seeds; one integer mix spreads it.
+            h ^= h >> 16; h *= 0x45d9f3bu; h ^= h >> 16;
+            int roll = (int)(h % 100u);
+            if (doctrine.contactDrill == ContactDrill.AwaitOrders)
+                return roll < 50 ? RaidMissionKind.DeliberateAttack : roll < 70 ? RaidMissionKind.HastyAttack
+                    : roll < 85 ? RaidMissionKind.Patrol : RaidMissionKind.Outpost;
+            return roll < 45 ? RaidMissionKind.DeliberateAttack : roll < 65 ? RaidMissionKind.HastyAttack
+                : roll < 85 ? RaidMissionKind.Sabotage : RaidMissionKind.Ambush;
+        }
+
         /// <summary>The mission's worth in the will to accept losses (design 9.2): sweeping high, sabotage middle, patrol and outpost low.</summary>
         public static float MissionWillMultiplier(RaidMissionKind kind)
         {

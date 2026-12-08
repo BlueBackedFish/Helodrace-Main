@@ -18,6 +18,8 @@ namespace Helodrace.Tests.RaidAI;
 // vanilla assault Lords against four invulnerable defenders, and capture DoSingleTick with the
 // AgentMethodProfiler after a warmup.
 // With -hdRaidAIPlatoon (Step 8): one 40-man Marine rifle platoon (6500 points) against six defenders instead.
+// With -hdRaidAIPlatoon1945 (Step 12): one 41-man 1945 rifle platoon (3400 points) against six defenders instead.
+// Every doctrine force keeps the deliberate attack (no mission auto-selection) so it assaults like the vanilla Lord.
 public sealed class ProfileChecks : GameComponent
 {
     public const int WarmupTicks = 300, SampleTicks = 1800;
@@ -25,7 +27,11 @@ public sealed class ProfileChecks : GameComponent
     private int startTick;
     private string output;
     private Map map;
-    private static bool Platoon => GenCommandLine.CommandLineArgPassed("hdRaidAIPlatoon");
+    private static bool Platoon1945 => GenCommandLine.CommandLineArgPassed("hdRaidAIPlatoon1945");
+    private static bool Platoon => !Platoon1945 && GenCommandLine.CommandLineArgPassed("hdRaidAIPlatoon");
+    private static bool AnyPlatoon => Platoon || Platoon1945;
+    private static string Label => Platoon1945 ? "raid-ai-p41-" : Platoon ? "raid-ai-p40-" : "raid-ai-n2r-";
+    private static int Pawns => Platoon1945 ? 41 : Platoon ? 40 : 24;
 
     public ProfileChecks(Game game) { }
 
@@ -41,7 +47,7 @@ public sealed class ProfileChecks : GameComponent
             if (!capturing && tick >= startTick + WarmupTicks)
             {
                 capturing = true;
-                Profiler("Begin", (Platoon ? "raid-ai-p40-" : "raid-ai-n2r-") + TacticalEngineSelection.EffectiveEngine, -1, Platoon ? 40 : 24, 3, true, 300.0, null, null, null, null);
+                Profiler("Begin", Label + TacticalEngineSelection.EffectiveEngine, -1, Pawns, 3, true, 300.0, null, null, null, null);
                 Write($"capture start tick {tick}");
             }
             else if (capturing && !ending && tick >= startTick + WarmupTicks + SampleTicks)
@@ -116,8 +122,9 @@ public sealed class ProfileChecks : GameComponent
     {
         map = Find.CurrentMap;
         DebugSettings.enableStoryteller = false;
+        RaidPlaybooks.EnableAutoMissionSelection = false;
         Directory.CreateDirectory(output);
-        File.WriteAllText(Path.Combine(output, "profile.txt"), $"Raid AI cost profile, engine={TacticalEngineSelection.EffectiveEngine}, {(Platoon ? "40-man platoon" : "two 12-man squads")}\n");
+        File.WriteAllText(Path.Combine(output, "profile.txt"), $"Raid AI cost profile, engine={TacticalEngineSelection.EffectiveEngine}, {(Platoon1945 ? "41-man 1945 platoon" : Platoon ? "40-man platoon" : "two 12-man squads")}\n");
         foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) p.Destroy(DestroyMode.Vanish);
         foreach (IntVec3 c in CellRect.FromLimits(20, 40, 130, 130))
         {
@@ -127,24 +134,25 @@ public sealed class ProfileChecks : GameComponent
             map.roofGrid.SetRoof(c, null);
         }
         Checks.PatchOnce();
-        int defenders = Platoon ? 6 : 4;
+        int defenders = AnyPlatoon ? 6 : 4;
         for (int i = 0; i < defenders; i++)
         {
             Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: true));
             p.equipment.DestroyAllEquipment();
             p.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Gun_AssaultRifle")));
-            GenSpawn.Spawn(p, new IntVec3(40, 0, (Platoon ? 55 : 65) + 10 * i), map);
+            GenSpawn.Spawn(p, new IntVec3(40, 0, (AnyPlatoon ? 55 : 65) + 10 * i), map);
             p.drafter.Drafted = true;
             Checks.Invulnerable.Add(p);
         }
         Faction low = Hostile("HD_HelodCivilLowFaction"), high = Hostile("HD_HelodCivilHighFaction");
         if (low.HostileTo(high)) low.SetRelationDirect(high, FactionRelationKind.Neutral, false);
-        var raids = Platoon ? new[] { (high, 6500f, "HD_RaidUnit_Marine_RiflePlatoon", 65) }
+        var raids = Platoon1945 ? new[] { (low, 3400f, "HD_RaidUnit_1945_RiflePlatoon", 65) }
+            : Platoon ? new[] { (high, 6500f, "HD_RaidUnit_Marine_RiflePlatoon", 65) }
             : new[] { (low, 1500f, "HD_RaidUnit_1945_RifleSquad", 65), (high, 2000f, "HD_RaidUnit_Marine_RifleSquad", 90) };
         foreach ((Faction faction, float points, string unit, int z) in raids)
         {
             List<Pawn> pawns = Raid(faction, points, unit);
-            int columns = Platoon ? 4 : 3;
+            int columns = AnyPlatoon ? 4 : 3;
             for (int i = 0; i < pawns.Count; i++) GenSpawn.Spawn(pawns[i], new IntVec3(100 + i % columns, 0, z + i / columns), map);
             LordMaker.MakeNewLord(faction, new LordJob_AssaultColony(faction, false, false, false, false, false), map, pawns);
         }

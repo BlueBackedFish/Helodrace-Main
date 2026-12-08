@@ -200,7 +200,7 @@ namespace Helodrace.RaidAI
                 return false;
             }
             // Modern: radio, voice, hand signals.
-            if (!radioJammed) { medium = CommMedium.Radio; delayTicks = RadioDelay; return true; }
+            if (!RaidSupportFire.IsRadioJammed(force, tick)) { medium = CommMedium.Radio; delayTicks = RadioDelay; return true; }
             if (dist <= voice) { medium = CommMedium.Voice; delayTicks = ModernVoiceDelay; return true; }
             if (dist <= HandSignalRange && GenSight.LineOfSight(sender.Position, receiver.Position, map))
             {

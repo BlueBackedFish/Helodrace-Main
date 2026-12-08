@@ -36,6 +36,10 @@ namespace Helodrace.RaidAI
                     foreach (PawnKindDef kind in KindsOf(child.unit)) yield return kind;
         }
 
+        /// <summary>The mission seed of a force: the raid's own seed if it has one, else its id with the world seed.</summary>
+        public static int MissionSeed(int forceId, int? raidSeed) =>
+            raidSeed ?? Gen.HashCombineInt(forceId, Find.World?.info?.Seed ?? 0);
+
         public static List<Pawn> Generate(PawnGroupMakerParms parms, out RaidForce force)
         {
             RaidDoctrineDef doctrine = DoctrineOf(parms.faction);
@@ -66,6 +70,8 @@ namespace Helodrace.RaidAI
                         pawns.Add(member.pawn);
                     }
                 if (parms.forceOneDowned && pawns.Count > 0) HealthUtility.DamageUntilDowned(pawns[0]);
+                if (RaidPlaybooks.EnableAutoMissionSelection)
+                    RaidPlaybooks.TrySetMission(result, RaidPlaybooks.PickMission(doctrine, MissionSeed(result.id, parms.seed)));
                 registry.Register(result);
                 force = result;
                 return pawns;
