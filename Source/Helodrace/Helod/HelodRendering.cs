@@ -230,6 +230,19 @@ namespace Helodrace
             return NativeVector3.Zero;
         }
 
+        public override Quaternion RotationFor(PawnRenderNode node, PawnDrawParms parms)
+        {
+            Quaternion baseRotation = base.RotationFor(node, parms);
+            var renderKind = ((PawnRenderNodeProperties_HelodAppendage)node.Props).appendage;
+            // Ears follow the drawn head facing, as in OffsetFor.
+            Rot4 facing = parms.flipHead && renderKind != HelodAppendage.Tail
+                ? parms.facing.Opposite : parms.facing;
+            float angle = HelodAppendageAnimation.AngleFor(parms.pawn, renderKind, facing, parms.Portrait);
+            if (angle == 0f) return baseRotation;
+            // Game contract boundary: the worker returns the engine quaternion.
+            return baseRotation * HelodAppendageAnimation.RotationAboutUp(angle).ToGame();
+        }
+
         public override Vector3 ScaleFor(PawnRenderNode node, PawnDrawParms parms)
         {
             var kind = ((PawnRenderNodeProperties_HelodAppendage)node.Props).appendage;

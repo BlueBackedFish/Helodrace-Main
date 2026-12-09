@@ -14,6 +14,8 @@ namespace Helodrace
         // Draws the doctrine raid AI's plans, orders and decisions on the map without developer mode.
         public bool raidDebugOverlay;
         public bool bodyVariants;
+        // Procedural Helod ear and tail motion; applies immediately.
+        public bool appendageAnimation = true;
         public bool personalReload;
         public bool unifiedBallistics = true;
         public bool ballisticImpactDebug;
@@ -22,6 +24,7 @@ namespace Helodrace
         public string lastSeenUpdateNotice;
         /// <summary>Docking layout of the graph modding window, shared by every graph rifle.</summary>
         public ModernWar.ModularGraph.GraphModdingLayout graphModdingLayout = new ModernWar.ModularGraph.GraphModdingLayout();
+        public static bool AppendageAnimation => HelodraceBase.Instance?.RaidOptions?.appendageAnimation ?? true;
         public static bool BodyVariants => HelodraceBase.Instance?.RaidOptions?.bodyVariants ?? false;
         public static bool LimitToOnePlatoon => HelodraceBase.Instance?.RaidOptions?.limitToOnePlatoon ?? true;
         /// <summary>Lobos Arsenal vehicles depend on the unified ballistic pipeline, so it cannot be turned off there.</summary>
@@ -41,6 +44,7 @@ namespace Helodrace
             Scribe_Values.Look(ref raidSupportHeEnabled, "raidSupportHeEnabled", false);
             Scribe_Values.Look(ref raidDebugOverlay, "raidDebugOverlay", false);
             Scribe_Values.Look(ref bodyVariants, "bodyVariants", false);
+            Scribe_Values.Look(ref appendageAnimation, "appendageAnimation", true);
             Scribe_Values.Look(ref personalReload, "personalReload", false);
             Scribe_Values.Look(ref unifiedBallistics, "unifiedBallistics", true);
             Scribe_Values.Look(ref ballisticImpactDebug, "ballisticImpactDebug", false);

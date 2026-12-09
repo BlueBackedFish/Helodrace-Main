@@ -2,8 +2,11 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Signal/state fields are written by the game adapter, which this test does not compile. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Helodrace/Helod/HelodStumpRendering.cs" Link="HelodStumpRendering.cs" />
+    <Compile Include="../../Helodrace/Helod/HelodAppendageMotion.cs" Link="HelodAppendageMotion.cs" />
   </ItemGroup>
 </Project>

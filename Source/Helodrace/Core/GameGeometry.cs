@@ -7,6 +7,9 @@ namespace Helodrace
         internal static System.Numerics.Quaternion ToNative(this UnityEngine.Quaternion value)
             => new System.Numerics.Quaternion(value.x, value.y, value.z, value.w);
 
+        internal static UnityEngine.Quaternion ToGame(this System.Numerics.Quaternion value)
+            => new UnityEngine.Quaternion(value.X, value.Y, value.Z, value.W);
+
         internal static Waylith.Math.Color ToNative(this UnityEngine.Color value)
             => new Waylith.Math.Color(value.r, value.g, value.b, value.a);
 

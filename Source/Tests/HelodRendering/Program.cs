@@ -37,6 +37,7 @@ internal static class Program
                     && !string.IsNullOrEmpty((string)entry.Element("texPath"));
         if (!bound) throw new Exception("Render tree must bind the standalone stump and retain its worker and texture.");
         Console.WriteLine("PASS: head loss/restoration and standalone stump render-tree binding.");
+        AppendageMotionTests.Run();
     }
 }
 
