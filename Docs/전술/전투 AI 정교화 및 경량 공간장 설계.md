@@ -577,3 +577,24 @@
   교리 평균 **3.031** / 틱 중앙값 **2.123**, 바닐라 평균 **3.231** / 틱 중앙값 **2.299** → 교리 **−6.2%**(평균), **−7.6%**(중앙값).
 - **판정**: `+10%` 목표 안이다. 이번 측정은 바닐라 포함 전체 틱이 Step 14보다 약 40% 높게 나와 기계 부하가 달랐다. `GameComponent_RaidForces` 0.056~0.063 ms/틱은 Step 14(0.033~0.036)보다 높다. 전체 틱 상승과 같은 방향이지만, 60틱 돌파조 훑기와 접근 단계의 돌격 증가가 일부 원인일 수 있어 다음 측정에서 다시 확인한다. doc1의 max 20.62 ms는 단발 값이다.
 - **남은 일**: 실제 플레이에서 선제 저격 뒤 접근 경로가 노출 지역을 가로지르는지(엄폐 경유 접근 위치 `FindSupportPosition` 우선 사용 검토), 바닐라 `Breaching` 임무 습격에서 목표 칸이 없을 때 견제가 걸리지 않는 경우, `chk2` 틱 정지의 재현 여부, `RaidForces` 비용 재측정.
+
+### Step 16: 실정착지(`외부인들6.rws`) 시뮬레이션 이상 행동 4종 수정
+
+#### Step 16 결과 (2026-12-10)
+
+- **원인 (`외부인들6.rws` 3,600틱 실정착지 시뮬레이션 진단)**:
+  1. 외벽으로 둘러싸인 정착지에서 바닐라 `AssaultColony`가 1틱째부터 전원에게 벽·문 대상 `AttackMelee` / `HD_SledgehammerBreach`를 주는데, `RaidDuties.IsMoveOrWait()`가 이를 중단 불가로 봐서 `Hold`/`Support`/`Move`/`funnelHold`/`breacherHold`/`StackUp` 명령이 3,600틱 내내 전부 무시됨.
+  2. 정착민이 실내에 있어 사격이 안 들어오면 `InContact`가 꺼져 외벽 앞에서 `EnterRoom` → `RaidStackUp`이 발동하지 않음.
+  3. 드론 운용병이 맵 끝 발진 지점에 `Hold`된 채 3,600틱 동안 고립(본대 110칸 뒤처짐).
+  4. `objectiveCell == Invalid` 상태에서 `rflActive = true`가 켜지는 가드 누락.
+- **구현**:
+  - `RaidDuties.cs`: `IsMoveOrWait()`에 건물/벽 대상 `AttackMelee`(또는 이동 중 `AttackMelee`) 및 이동 중 `HD_SledgehammerBreach` 포함(인접 폰 근접전만 보호).
+  - `RaidSquadBrain.cs` / `RaidStackUp.cs`: 비접촉 상태에서도 실내 관측 접촉 또는 2명 이상 외벽/문 공격 시 인접 실내 방에 대해 `EnterRoom` → `RaidStackUp` 자동 트리거.
+  - `RaidDrones.cs`: 드론 비행 중 운용병이 분대 중심에서 24칸 넘게 떨어지면 분대 후방(8~14칸)으로 `Hold` 초점 이동.
+  - `RaidFireControl.cs`: `objective`가 무효·맵 밖이면 `rflActive` 즉시 해제 및 차단.
+- **검증**:
+  - `RaidAIPlanner.Tests` PASS (16/16), `Start-Checks.ps1`(`raidai-step16-chk6`) **PASS 334개 / 실패 0**(Step 16 15개 추가, 빌드 경고 0, Job 루프 오류 0).
+  - **`외부인들6.rws` 재시뮬레이션 (`trace_marine_s16.txt`, `trace_1945_s16.txt`)**:
+    - 전(Before): `AttackMelee`/`HD_SledgehammerBreach`가 3,600틱 유지되어 모든 명령 무시, `Landry` 맵 끝 110.9칸 고립, `funnelHold`가 걸려도 함정 복도 진입, `obj=Invalid`에서 `rfl=True`.
+    - 후(After): `funnelHold`(`Wait_Combat` 정지), `Ordnance: frag/smoke`(`HD_ThrowInventoryGrenade`), `PlatoonBrain: COA`, `CloseIn: blind hold -> advance`, `Maneuver1945: support+flank`가 실정착지에서 정상 작동, 드론 운용병(`Brooks`)이 본대 뒤 24칸 거리까지 추종, `obj=Invalid` RFL 오작동 0건.
+- **후속 관찰 과제**: 1945 재시뮬레이션에서 함정(`DangerKind.Trap`) 피격 시 사격자 없이 `Decide: halt`가 발동해 분대가 900틱 대기하는 장면이 남아 있음 → `DangerKind.Trap`(사격자 없음)은 `DangerMemory`/`FatalFunnel`만 기록하고 `Decide: halt`를 생략하도록 다음 패치에서 보완 필요.

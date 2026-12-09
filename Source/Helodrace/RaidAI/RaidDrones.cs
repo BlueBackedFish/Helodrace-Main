@@ -131,6 +131,7 @@ namespace Helodrace.RaidAI
             }
             if (drone != null)
             {
+                KeepOperatorWithSquad(squad, op, map, tick);
                 Control(squad, state, drone, op, map, tick);
                 return;
             }
@@ -296,6 +297,79 @@ namespace Helodrace.RaidAI
             foreach (Thing thing in pawn.inventory.innerContainer)
                 if (FpvModules.IsDropRound(thing.def)) return thing.def;
             return null;
+        }
+
+        // Step 16: an operator this far from his squad while flying follows it to a post this far behind it.
+        public const float OperatorStrayDistance = 24f, OperatorTrailMin = 8f, OperatorTrailMax = 14f, OperatorTrailSearch = 2f;
+
+        /// <summary>
+        /// The squad's place for its operator to keep up with: the assistant squad leader, else the
+        /// centre of the other present members of the squad and its teams. Invalid when nobody else is up.
+        /// </summary>
+        public static IntVec3 SquadAnchor(RaidUnit squad, RaidMember op)
+        {
+            Map map = op?.pawn?.Map;
+            int sx = 0, sz = 0, count = 0;
+            for (int u = -1; u < squad.children.Count; u++)
+            {
+                List<RaidMember> list = u < 0 ? squad.members : squad.children[u].members;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    RaidMember m = list[i];
+                    if (m == op || !Present(m) || m.pawn.Map != map) continue;
+                    if (u < 0 && !m.Billet.commander && m.Billet.succession >= 0) return m.pawn.Position;
+                    sx += m.pawn.Position.x; sz += m.pawn.Position.z; count++;
+                }
+            }
+            return count > 0 ? new IntVec3(sx / count, 0, sz / count) : IntVec3.Invalid;
+        }
+
+        /// <summary>
+        /// Step 16: while his drone flies, an operator more than <see cref="OperatorStrayDistance"/> from
+        /// his squad (<see cref="SquadAnchor"/>) moves his post up to a cell <see cref="OperatorTrailMin"/>..
+        /// <see cref="OperatorTrailMax"/> behind it on his own side, in the best cover found there, so he is
+        /// not left at the launch spot on the map edge. Any other order (a funnel hold) is left alone.
+        /// Returns whether the post moved.
+        /// </summary>
+        public static bool KeepOperatorWithSquad(RaidUnit squad, RaidMember op, Map map, int tick)
+        {
+            if (op == null || !Present(op) || op.pawn.Map != map || squad.force.Plan.withdrawing) return false;
+            if (op.order != RaidOrder.None && !IsOperatorPost(op)) return false;
+            IntVec3 anchor = SquadAnchor(squad, op);
+            IntVec3 at = op.pawn.Position;
+            if (!anchor.IsValid || at.InHorDistOf(anchor, OperatorStrayDistance)) return false;
+            IntVec3 post = TrailPost(anchor, at, map, op.pawn);
+            if (!post.IsValid || IsOperatorPost(op) && op.orderFocus.InHorDistOf(post, ReconShiftDistance)) return false;
+            return RaidDuties.Order(op, RaidOrder.Hold, post, OperatorHoldRadius, tick);
+        }
+
+        // A standable, reachable cell behind the anchor toward the operator, the one with the most cover.
+        private static IntVec3 TrailPost(IntVec3 anchor, IntVec3 from, Map map, Pawn pawn)
+        {
+            float dx = from.x - anchor.x, dz = from.z - anchor.z;
+            float len = System.MathF.Sqrt(dx * dx + dz * dz);
+            if (len < 1f) return IntVec3.Invalid;
+            dx /= len; dz /= len;
+            int search = GenRadial.NumCellsInRadius(OperatorTrailSearch);
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            IntVec3 best = IntVec3.Invalid;
+            float bestCover = -1f;
+            for (int step = 0; step < 3; step++)
+            {
+                // Mid-way first, then nearer the squad, then farther back.
+                float d = step == 0 ? (OperatorTrailMin + OperatorTrailMax) / 2f : step == 1 ? OperatorTrailMin : OperatorTrailMax;
+                var center = new IntVec3(anchor.x + (int)System.MathF.Round(dx * d), 0, anchor.z + (int)System.MathF.Round(dz * d));
+                for (int i = 0; i < search; i++)
+                {
+                    IntVec3 c = center + GenRadial.RadialPattern[i];
+                    if (!c.InBounds(map) || !c.Standable(map) || danger != null && danger.InFunnel(pawn.Faction, c)) continue;
+                    float cover = CoverUtility.TotalSurroundingCoverScore(c, map);
+                    if (cover <= bestCover || !pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) continue;
+                    best = c; bestCover = cover;
+                }
+                if (best.IsValid) return best;
+            }
+            return best;
         }
 
         // Beside the assistant squad leader, else the squad leader, else where the operator stands.

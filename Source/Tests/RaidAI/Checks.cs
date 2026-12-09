@@ -30,6 +30,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 13: the decision overlay (mod setting, decision tags, real GUI label pass) and the stalling fixes (flank arrival, patrol review, stale Move, pinned in the open).
 // Step 14: pre-breach stack-up (exposure cone, wall-shoulder slots, Forming -> Prep peek and frag -> Execute together, withdrawal and timeout aborts).
 // Step 15: no freeze when the player shoots first (close in out of range or sight, blind hold recovery), the Marine sledgehammer, the solo breacher leash.
+// Step 16: orders replace the Lord's wall bashing, the walled-colony stack-up and breach without contact, the drone operator follows, no fire line without an objective.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -543,8 +544,9 @@ public sealed class Checks : GameComponent
                 Write(RaidForceDebug.DescribeOrders(corridor));
                 Check(enteredFunnel.Count <= 1, $"With the contact over and the funnel remembered, {enteredFunnel.Count} of {outsideAtFunnel.Count} members walked back into it in 900 ticks");
                 int holds = outside.Count(m => m.funnelHold);
-                Check(holds > 0 && outside.All(m => m.order == RaidOrder.None || m.funnelHold),
-                    $"Members whose path runs through the funnel are held outside it with no detour ({holds} funnel holds)");
+                // A drone operator flying from his post keeps it: the review leaves that order to the drone brain.
+                Check(holds > 0 && outside.All(m => m.order == RaidOrder.None || m.funnelHold || RaidDrones.IsOperatorPost(m)),
+                    $"Members whose path runs through the funnel are held outside it with no detour ({holds} funnel holds, {outside.Count(RaidDrones.IsOperatorPost)} on a drone post)");
                 Check(holdsReplaced > 0 && holdsStale == 0, $"Funnel holds replace walking Jobs on the tick they are given ({holdsReplaced} replaced, {holdsStale} stale)");
                 CheckSpatialField(tick);
                 CheckSituation(tick);
@@ -569,6 +571,7 @@ public sealed class Checks : GameComponent
                 CheckStep13(tick);
                 CheckStep14(tick);
                 CheckStep15(tick);
+                CheckStep16(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -1601,12 +1604,15 @@ public sealed class Checks : GameComponent
             AssaultAt(5);
             alpha.ReportContact(tick);
             alpha.threatCell = objective;
+            // Step 16: the fire line is drawn around the platoon's objective.
+            plan.objectiveCell = objective;
             RaidFireControl.Review(squad, map, objective, tick);
             Check(plan.rflActive && alpha.members.All(m => m.order == RaidOrder.Hold && m.orderFocus == m.pawn.Position && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold),
                 "With the assault inside the fire line the support team lifts its fire and holds where it is (HD_RaidHold)");
             AssaultAt(16);
             RaidFireControl.Review(squad, map, objective, tick + 1);
             Check(!plan.rflActive, "The restrictive fire line clears once the assault moves away");
+            plan.objectiveCell = IntVec3.Invalid;
             Write($"Fire control: signal at {plan.assaultSignalTick}, alpha {alpha.leader.Position}, bravo {bravo.leader.Position}, objective {objective}");
         }
         finally
@@ -2945,6 +2951,177 @@ public sealed class Checks : GameComponent
         }
         finally { Discard(pawns); }
         Write("Step 15: player-first-shot close-in, blind hold recovery, Marine sledgehammer, breacher leash and stack priority checked");
+    }
+
+    // ---- Step 16: orders over the Lord's wall bashing, the walled-colony stack-up, the drone operator, the fire line ----
+
+    private static bool OnBarrier(Pawn p, Thing barrier) => p.CurJob != null && p.CurJob.targetA.Thing == barrier
+        && (p.CurJob.def == JobDefOf.AttackMelee || p.CurJob.def.defName == CompSledgehammerBreach.JobDefName);
+
+    private Thing PlayerWall(int x, int z)
+    {
+        Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog);
+        wall.SetFaction(Faction.OfPlayer);
+        return GenSpawn.Spawn(wall, new IntVec3(x, 0, z), map);
+    }
+
+    // Synchronous: what IsMoveOrWait lets an order replace, orders replacing a walk to a wall, the
+    // walled-colony stack-up and breach without contact, the drone operator following, and no fire line without an objective.
+    private void CheckStep16(int tick)
+    {
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        JobDef breachDef = DefDatabase<JobDef>.GetNamed(CompSledgehammerBreach.JobDefName);
+
+        // IsMoveOrWait and order interrupts against a far player wall.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        Pawn enemy = null;
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.AllMembers.ToList();
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(104 + i % 6, 0, 150 + i / 6));
+            force.UpdateCommand(tick);
+            Thing far = PlayerWall(160, 190), far2 = PlayerWall(162, 190);
+            RaidMember basher = Billet(squad.children[0], "HD_RaidRole_AutomaticRifleman");
+            RaidMember breacher = Billet(squad.children[1], "HD_RaidRole_Grenadier");
+            RaidMember fighter = Billet(squad.children[2], "HD_RaidRole_AutomaticRifleman");
+            basher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, far), JobCondition.InterruptForced);
+            breacher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, far2), JobCondition.InterruptForced);
+            Job bash = basher.pawn.CurJob, hammer = breacher.pawn.CurJob;
+            Check(bash.def == JobDefOf.AttackMelee && RaidDuties.IsMoveOrWait(basher.pawn, bash)
+                    && hammer.def == breachDef && breacher.pawn.pather.Moving && RaidDuties.IsMoveOrWait(breacher.pawn, hammer),
+                $"Step 16: AttackMelee on a wall {basher.pawn.Position.DistanceTo(far.Position):0} cells off and a walking {hammer.def.defName} are move jobs");
+            // A breach on the spot is kept, unless a funnel or breacher hold is on the breacher.
+            Job still = JobMaker.MakeJob(breachDef, far2, far2.Position + IntVec3.South, CompSledgehammerBreach.WornBy(breacher.pawn).parent);
+            bool kept = !RaidDuties.IsMoveOrWait(fighter.pawn, still);
+            Check(kept, "Step 16: a sledgehammer breach on the spot is not replaced by an ordinary order");
+
+            // The order replaces the walk at once: Hold for the basher, a funnel hold for the walking breacher.
+            RaidDuties.Order(basher, RaidOrder.Hold, basher.pawn.Position, RaidSquadBrain.HoldRadius, tick);
+            RaidDuties.Order(breacher, RaidOrder.Hold, breacher.pawn.Position, RaidSquadBrain.FunnelHoldRadius, tick, funnelHold: true);
+            Check(basher.pawn.CurJob != bash && basher.pawn.CurJobDef != JobDefOf.AttackMelee && basher.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold
+                    && breacher.pawn.CurJob != hammer && breacher.pawn.CurJobDef != breachDef && breacher.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold,
+                $"Step 16: HD_RaidHold and a funnel hold replace the walk to the wall on the tick they are given ({basher.pawn.CurJobDef?.defName}, {breacher.pawn.CurJobDef?.defName})");
+
+            // Melee against an adjacent pawn stays a fight; walking toward one does not.
+            enemy = Shooter(fighter.pawn.Position + IntVec3.East);
+            Job melee = JobMaker.MakeJob(JobDefOf.AttackMelee, enemy);
+            bool adjacentFight = RaidDuties.IsMoveOrWait(fighter.pawn, melee);
+            fighter.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Goto, new IntVec3(150, 0, 170)), JobCondition.InterruptForced);
+            bool walkingFight = fighter.pawn.pather.Moving && RaidDuties.IsMoveOrWait(fighter.pawn, melee);
+            Check(!adjacentFight && walkingFight, $"Step 16: melee on an adjacent pawn is kept ({adjacentFight}); still walking to it, it gives way ({walkingFight})");
+
+            // The fire line: nothing without an objective on the map.
+            OperationPlan plan = force.Plan;
+            plan.objectiveCell = IntVec3.Invalid;
+            plan.rflActive = true;
+            bool lift = RaidFireControl.ShouldLiftSupportFire(force, squad.children[0], squad.children[1], IntVec3.Invalid, map, tick);
+            bool clearedInvalid = !plan.rflActive;
+            plan.rflActive = true;
+            bool liftOut = RaidFireControl.ShouldLiftSupportFire(force, squad.children[0], squad.children[1], new IntVec3(-5, 0, -5), map, tick);
+            bool clearedOut = !plan.rflActive;
+            plan.rflActive = true;
+            RaidSquadBrain.Review(squad, tick);
+            Check(!lift && clearedInvalid && !liftOut && clearedOut && !plan.rflActive,
+                "Step 16: with the objective Invalid or off the map no fire line is lifted, and a review clears one left standing");
+        }
+        finally
+        {
+            Discard(pawns);
+            if (enemy != null) { Invulnerable.Remove(enemy); if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish); }
+        }
+
+        // The drone operator left at the launch spot follows his squad.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        pawns = Generate(high, 2000, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.AllMembers.ToList();
+            RaidMember op = all.First(m => m.Role.combatFunction == CombatFunction.DroneOperator);
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, all[i] == op ? new IntVec3(ManX0 + 2, 0, 170) : new IntVec3(140 + i % 4, 0, 168 + i / 4));
+            force.UpdateCommand(tick);
+            RaidDuties.Order(op, RaidOrder.Hold, op.pawn.Position, RaidDrones.OperatorHoldRadius, tick - 600);
+            IntVec3 anchor = RaidDrones.SquadAnchor(squad, op);
+            bool moved = RaidDrones.KeepOperatorWithSquad(squad, op, map, tick);
+            float behind = op.orderFocus.DistanceTo(anchor);
+            Check(moved && RaidDrones.IsOperatorPost(op) && op.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold && op.orderTick == tick
+                    && behind >= RaidDrones.OperatorTrailMin - RaidDrones.OperatorTrailSearch && behind <= RaidDrones.OperatorTrailMax + RaidDrones.OperatorTrailSearch
+                    && op.orderFocus.x < anchor.x,
+                $"Step 16: an operator {op.pawn.Position.DistanceTo(anchor):0} cells from his squad moves his post to {op.orderFocus}, {behind:0.0} cells behind it");
+            bool again = RaidDrones.KeepOperatorWithSquad(squad, op, map, tick + 60);
+            Teleport(op.pawn, anchor + new IntVec3(-12, 0, 0));
+            IntVec3 post = op.orderFocus;
+            bool near = RaidDrones.KeepOperatorWithSquad(squad, op, map, tick + 120);
+            Check(!again && !near && op.orderFocus == post, "Step 16: the post is not moved again while it holds, nor once the operator is within 24 cells");
+        }
+        finally { Discard(pawns); }
+
+        // A walled colony with nobody shooting: two raiders bashing a wall start a stack-up on the room behind it.
+        BuildClearRoom();
+        foreach (IntVec3 c in CellRect.FromLimits(140, 180, 148, 188).EdgeCells)
+            c.GetEdifice(map)?.SetFaction(Faction.OfPlayer);
+        Room room = new IntVec3(145, 0, 185).GetRoom(map);
+        Building_Door door = RoomSouthDoor.GetDoor(map);
+        Thing wall = new IntVec3(147, 0, 180).GetEdifice(map);
+        pawns = Generate(high, 2000, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.AllMembers.ToList();
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(126 + i % 4, 0, 168 + i / 4));
+            force.UpdateCommand(tick);
+            // The west door is a fatal funnel, as in the Step 14 check: the entry is the south door.
+            Danger.Record(high, DangerKind.Hit, RoomWestDoor, 901601, 10f, IntVec3.Invalid, tick);
+            Danger.Record(high, DangerKind.Hit, RoomWestDoor + IntVec3.West, 901602, 10f, IntVec3.Invalid, tick);
+            Check(room != null && !room.PsychologicallyOutdoors && door != null && door.Faction == Faction.OfPlayer && wall?.Faction == Faction.OfPlayer
+                    && !squad.SelfAndDescendants.Any(u => u.InContact(tick)),
+                "Step 16: the player-owned room stands and the squad has no contact");
+            // Open ground: nobody bashes, nothing starts.
+            Check(!RaidSquadBrain.AssaultBuilding(squad, all, map, tick) && !squad.HasActiveStackUp, "Step 16: with nobody at a colony building no assault starts");
+            RaidMember[] bashers = squad.children[2].members.Where(m => !Wears(m.pawn)).Take(2).ToArray();
+            Teleport(bashers[0].pawn, new IntVec3(147, 0, 179));
+            Teleport(bashers[1].pawn, new IntVec3(148, 0, 177));
+            foreach (RaidMember m in bashers) m.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, wall), JobCondition.InterruptForced);
+            Check(RaidSquadBrain.BashedBarrier(all, high) == wall, "Step 16: two raiders bashing the wall within 6 cells are seen at it");
+            RaidSquadBrain.Review(squad, tick);
+            StackUpState stack = squad.StackUp;
+            List<RaidMember> team = stack.entryTeam.ToList();
+            Check(squad.HasActiveStackUp && stack.assault && stack.stage == StackUpStage.Forming && stack.targetRoomId == room.ID && team.Count > 0
+                    && team.All(m => m.order == RaidOrder.Move && stack.slots.Contains(m.orderFocus)) && squad.lastDecision == "Assault: breach wall",
+                $"Step 16: without contact the review stacks the entry team up on the room behind the bashed wall ({StackText(squad)}; {OrdersText(team)})");
+            int t = tick + RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            int orderTick = team[0].orderTick;
+            RaidSquadBrain.Review(squad, t + 1);
+            Check(squad.HasActiveStackUp && stack.stage == StackUpStage.Forming && team.All(m => m.order == RaidOrder.Move && m.orderTick == orderTick),
+                $"Step 16: the building assault is not aborted for want of contact, and a review leaves its orders alone ({StackText(squad)})");
+
+            // At the slots: Prep finds the door locked and the breacher (or pointman) breaks it.
+            for (int i = 0; i < team.Count; i++) Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]);
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            RaidMember worker = team.FirstOrDefault(m => OnBarrier(m.pawn, stack.barrier));
+            Check(stack.stage == StackUpStage.Prep && stack.barrier == door && stack.breachCell == RoomSouthDoor && worker != null
+                    && (!Wears(worker.pawn) || worker.pawn.CurJobDef == breachDef) && squad.lastDecision == "StackUp:Prep(Breach)",
+                $"Step 16: the locked player door is the barrier and {worker?.Role.defName} breaks it ({worker?.pawn.CurJobDef?.defName}; {StackText(squad)})");
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            Check(stack.stage == StackUpStage.Prep, "Step 16: the team waits on the wall while the door stands");
+
+            // The door gives: the whole team goes in together.
+            door.Destroy(DestroyMode.KillFinalize);
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && m.orderFocus == stack.interiorCell && m.orderTick == t),
+                $"Step 16: once the door is broken the entry team advances in together ({OrdersText(team)}; {StackText(squad)})");
+            stack.Clear();
+        }
+        finally { Discard(pawns); Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1)); }
+        Write("Step 16: orders over wall bashing, walled-colony stack-up and breach, drone operator follow and fire line guard checked");
     }
 
     private void AfterLoad()

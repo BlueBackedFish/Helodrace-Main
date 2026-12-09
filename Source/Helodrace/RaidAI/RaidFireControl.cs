@@ -153,12 +153,28 @@ namespace Helodrace.RaidAI
         /// </summary>
         public static bool ShouldLiftSupportFire(RaidForce force, RaidUnit supportUnit, RaidUnit assaultUnit, IntVec3 objective, Map map, int tick)
         {
-            if (supportUnit == null || assaultUnit == null || !objective.IsValid || map == null) return false;
+            // Step 16: no objective on the map, no fire line around it.
+            if (map == null || !objective.IsValid || !objective.InBounds(map))
+            {
+                if (force != null) force.Plan.rflActive = false;
+                return false;
+            }
+            if (supportUnit == null || assaultUnit == null) return false;
             bool hasComms = force.CommNet.TryResolveMedium(force, assaultUnit, supportUnit, map, tick, out _, out _);
             float liftDist = hasComms ? LiftDistanceComms : LiftDistanceNoComms;
             foreach (RaidMember m in assaultUnit.AllMembers)
                 if (Present(m) && m.pawn.Map == map && m.pawn.Position.InHorDistOf(objective, liftDist)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Step 16: the restrictive fire line exists only around a platoon objective on the map. A
+        /// line left standing after the objective was dropped (or one lifted against a bare threat
+        /// before) is cleared on the next squad review, in contact or not.
+        /// </summary>
+        public static void ValidateFireLine(OperationPlan plan, Map map)
+        {
+            if (plan.rflActive && (map == null || !plan.objectiveCell.IsValid || !plan.objectiveCell.InBounds(map))) plan.rflActive = false;
         }
 
         // ---- The squad review's part ----
@@ -218,16 +234,20 @@ namespace Helodrace.RaidAI
         public static void Review(RaidUnit unit, Map map, IntVec3 threat, int tick)
         {
             OperationPlan plan = unit.force.Plan;
+            ValidateFireLine(plan, map);
             if (plan.withdrawing || !TryPair(unit, out RaidUnit support, out RaidUnit assault)) return;
-            IntVec3 objective = plan.objectiveCell.IsValid ? plan.objectiveCell : threat;
-            if (!objective.IsValid) return;
+            // The fire line is drawn around the platoon's objective only (Step 16); without one the
+            // assault signal still goes against the threat, but nobody lifts fire on the whole force.
+            IntVec3 objective = plan.objectiveCell;
+            IntVec3 assaultTarget = objective.IsValid ? objective : threat;
+            if (!assaultTarget.IsValid) return;
             bool platoon = unit.task == SquadTask.Support;
             if (EvaluateAssaultSignal(unit.force, support, assault, map, tick) && platoon)
             {
                 // The flanking squad goes in from its assault position. Fireteams already press on their own (N6).
                 foreach (RaidMember m in assault.AllMembers)
                     if (Present(m) && m.order == RaidOrder.Move && !m.funnelHold)
-                        RaidDuties.Order(m, RaidOrder.Advance, objective, RaidSquadBrain.AssaultRadius, tick);
+                        RaidDuties.Order(m, RaidOrder.Advance, assaultTarget, RaidSquadBrain.AssaultRadius, tick);
             }
             if (ShouldLiftSupportFire(unit.force, support, assault, objective, map, tick))
             {

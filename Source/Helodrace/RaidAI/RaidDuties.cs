@@ -131,13 +131,15 @@ namespace Helodrace.RaidAI
         }
 
         /// <summary>Gives a member an order. Returns whether anything changed.</summary>
-        public static bool Order(RaidMember member, RaidOrder order, IntVec3 focus, float radius, int tick, bool funnelHold = false)
+        public static bool Order(RaidMember member, RaidOrder order, IntVec3 focus, float radius, int tick, bool funnelHold = false,
+            bool breacherHold = false)
         {
-            if (member.order == order && member.orderFocus == focus && member.orderRadius == radius && member.funnelHold == funnelHold) return false;
+            if (member.order == order && member.orderFocus == focus && member.orderRadius == radius && member.funnelHold == funnelHold
+                && member.breacherHold == breacherHold) return false;
             member.order = order; member.orderFocus = focus; member.orderRadius = radius; member.orderTick = tick;
             member.funnelHold = funnelHold;
-            // Any new order replaces a breacher leash; HoldSoloBreachers sets it again after its own order.
-            member.breacherHold = false;
+            // Any new order replaces a breacher leash unless it is one; set before the interrupt so a breach on the spot stops.
+            member.breacherHold = breacherHold;
             member.arrivedTick = -1;
             Apply(member, changed: true);
             return true;
@@ -211,12 +213,32 @@ namespace Helodrace.RaidAI
             pawn.jobs.StartJob(pause, JobCondition.InterruptForced, resumeCurJobAfterwards: false, cancelBusyStances: true);
         }
 
-        /// <summary>A Job that only walks or waits; one that is shooting is fighting.</summary>
+        private static JobDef sledgehammerBreach;
+
+        /// <summary>
+        /// A Job that only walks or waits; one that is shooting is fighting. Step 16: the Lord's
+        /// assault gives a melee attack on a colony wall or door (a sledgehammer breach for a
+        /// breacher) that can walk across the map for the whole raid. Bashing a building, or still
+        /// walking to the target, is not a fight and gives way to an order; only melee against an
+        /// adjacent pawn is kept. A breach on the spot also gives way to a funnel or breacher hold
+        /// and to the squad's stack-up forming.
+        /// </summary>
         public static bool IsMoveOrWait(Pawn pawn, Job job)
         {
             JobDef def = job.def;
             if (def == JobDefOf.Goto || def == JobDefOf.Wait || def == JobDefOf.Wait_Wander || def == JobDefOf.GotoWander
                 || def == JobDefOf.Wait_MaintainPosture) return true;
+            if (def == JobDefOf.AttackMelee) return !(job.targetA.Thing is Pawn) || pawn.pather != null && pawn.pather.Moving;
+            sledgehammerBreach ??= DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
+            if (def != null && def == sledgehammerBreach)
+            {
+                if (pawn.pather != null && pawn.pather.Moving) return true;
+                RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
+                if (member == null) return false;
+                if (member.funnelHold || member.breacherHold) return true;
+                RaidUnit squad = RaidSquadBrain.SquadOf(member);
+                return squad.HasActiveStackUp && squad.StackUp.stage == StackUpStage.Forming && squad.StackUp.entryTeam.Contains(member);
+            }
             return def == JobDefOf.Wait_Combat && !pawn.stances.FullBodyBusy
                 && GenTicks.TicksGame - pawn.mindState.lastAttackTargetTick > 120;
         }

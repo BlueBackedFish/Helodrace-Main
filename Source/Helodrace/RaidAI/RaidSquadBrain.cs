@@ -395,9 +395,8 @@ namespace Helodrace.RaidAI
                 if (others < 2 || stacking || !ahead || m.order != RaidOrder.None || at.InHorDistOf(center, BreacherLeash)) continue;
                 if (tick - m.breacherReleaseTick < BreacherMaxHoldTicks) continue;
                 if (tick - m.pawn.mindState.lastAttackTargetTick <= BreacherCombatTicks) continue;
-                if (RaidDuties.Order(m, RaidOrder.Hold, at, BreacherHoldRadius, tick))
+                if (RaidDuties.Order(m, RaidOrder.Hold, at, BreacherHoldRadius, tick, breacherHold: true))
                 {
-                    m.breacherHold = true;
                     m.breacherGoal = to;
                     unit.RecordDecision("Breacher: wait for squad", tick);
                     changed++;
@@ -439,12 +438,17 @@ namespace Helodrace.RaidAI
             terrain?.EnsureInitialized();
             // Smoke and frag orders to one carrier each (design 3.3); the withdrawal is screened too.
             RaidOrdnance.Review(unit, members, map, tick);
+            // Step 16: a fire line left without an objective is cleared.
+            RaidFireControl.ValidateFireLine(unit.force.Plan, map);
             // Withdrawing: the squad keeps watching, but nothing replaces the withdrawal order.
             if (unit.force.Plan.withdrawing) return;
             TrackArrivals(members, tick);
             HoldSoloBreachers(unit, tick);
             bool contact =unit.SelfAndDescendants.Any(u => u.InContact(tick));
-            if (!contact)
+            // Step 16: at the colony's walls with nobody shooting, the squad stacks up on a room instead
+            // of taking the standing orders below.
+            bool assault = !contact && AssaultBuilding(unit, members, map, tick);
+            if (!contact && !assault)
             {
                 // A patrol that reached its waypoint goes on now, not at the platoon's next cycle.
                 if (unit.force.Plan.mission == RaidMissionKind.Patrol && RaidPlaybooks.CheckPatrolArrival(unit.force, tick))
@@ -461,7 +465,7 @@ namespace Helodrace.RaidAI
                 }
                 if (changed) unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
             }
-            else
+            else if (contact)
             {
                 if (terrain != null && !RaidPlaybooks.HoldsGround(unit.force)) Maneuver(unit, members, map, terrain, tick);
                 RecoverStaleMoves(unit, members, map, tick);
@@ -933,7 +937,105 @@ namespace Helodrace.RaidAI
         /// the rest supports from outside. Without such a door nobody is forced in. Returns
         /// whether the room is being dealt with (the open-ground maneuver then waits).
         /// </summary>
-        private static bool EnterRoom(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, IntVec3 threat, int tick)
+        // ---- Step 16: assaulting a walled colony nobody is shooting from ----
+
+        public const float AssaultBashRange = 6f;
+        public const int AssaultMinBashers = 2;
+        private static JobDef sledgehammerBreach;
+
+        /// <summary>
+        /// Out of contact, a squad at a colony building goes in by the room-entry drill instead of
+        /// bashing walls under the Lord's assault: first on a fresh contact of the squad placed indoors
+        /// (sight, drone), else when at least <see cref="AssaultMinBashers"/> present members are
+        /// attacking hostile walls or doors (melee or sledgehammer) within <see cref="AssaultBashRange"/>
+        /// of them, on the uncleared indoor room beside that building. The entry team stacks up and
+        /// breaks in (RaidStackUp); without a stack the Lord's assault goes on. Returns whether the
+        /// squad's orders are this assault's (the review then gives no standing orders). Only the
+        /// squad's member list is read: no map search, nothing when there are no indoor rooms.
+        /// </summary>
+        public static bool AssaultBuilding(RaidUnit unit, List<RaidMember> members, Map map, int tick)
+        {
+            if (unit.def.echelon == Echelon.Platoon || unit.force.Plan.withdrawing || RaidPlaybooks.HoldsGround(unit.force)) return false;
+            // A building assault under way keeps its own orders until its stack-up ends.
+            if (unit.HasActiveStackUp) return unit.StackUp.assault;
+            for (int i = 0; i < members.Count; i++)
+                if (members[i].funnelHold) return false;
+            MapComponent_RaidRoomClear rooms = MapComponent_RaidRoomClear.For(map);
+            if (rooms == null) return false;
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            Faction faction = unit.force.faction;
+            IntVec3 inside = IndoorContact(unit, map, rooms, tick);
+            if (inside.IsValid && EnterRoom(unit, members, map, danger, inside, tick, assault: true) && unit.HasActiveStackUp)
+            {
+                unit.RecordDecision("Assault: indoor contact", tick);
+                return true;
+            }
+            Building barrier = BashedBarrier(members, faction);
+            if (barrier == null) return false;
+            for (int d = 0; d < 4; d++)
+            {
+                IntVec3 c = barrier.Position + GenAdj.CardinalDirections[d];
+                if (!c.InBounds(map)) continue;
+                Room room = c.GetRoom(map);
+                if (room == null || room.PsychologicallyOutdoors || room.IsDoorway || rooms.IsCleared(faction, room, tick)) continue;
+                if (EnterRoom(unit, members, map, danger, c, tick, assault: true, breach: barrier.Position) && unit.HasActiveStackUp)
+                {
+                    unit.RecordDecision("Assault: breach " + (barrier is Building_Door ? "door" : "wall"), tick);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // The squad's (or its teams') freshest contact standing in an uncleared indoor room.
+        private static IntVec3 IndoorContact(RaidUnit unit, Map map, MapComponent_RaidRoomClear rooms, int tick)
+        {
+            IntVec3 best = IntVec3.Invalid;
+            int latest = int.MinValue;
+            for (int u = -1; u < unit.children.Count; u++)
+            {
+                List<ContactTrack> contacts = (u < 0 ? unit : unit.children[u]).Situation.contacts;
+                for (int i = 0; i < contacts.Count; i++)
+                {
+                    ContactTrack t = contacts[i];
+                    if (t.lastObservedTick <= latest || tick - t.lastObservedTick >= UnitSituation.ContactFadeTicks) continue;
+                    IntVec3 c = t.estimatedCell;
+                    if (!c.IsValid || !c.InBounds(map)) continue;
+                    Room room = c.GetRoom(map);
+                    if (room == null || room.PsychologicallyOutdoors || room.IsDoorway || rooms.IsCleared(unit.force.faction, room, tick)) continue;
+                    best = c; latest = t.lastObservedTick;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// The hostile wall or door the squad is breaking at: the target of the first present member
+        /// attacking a building of a hostile faction (melee or sledgehammer) within
+        /// <see cref="AssaultBashRange"/>, when at least <see cref="AssaultMinBashers"/> members do so
+        /// within that range of it. Null otherwise.
+        /// </summary>
+        public static Building BashedBarrier(List<RaidMember> members, Faction faction)
+        {
+            sledgehammerBreach ??= DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
+            Building first = null;
+            int count = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                Pawn pawn = members[i].pawn;
+                Job job = pawn.CurJob;
+                if (job == null || job.def != JobDefOf.AttackMelee && (job.def != sledgehammerBreach || sledgehammerBreach == null)) continue;
+                if (!(job.targetA.Thing is Building b) || !b.Spawned || b.Faction == null || faction == null || !b.Faction.HostileTo(faction)) continue;
+                if (!pawn.Position.InHorDistOf(b.Position, AssaultBashRange)) continue;
+                if (first == null) first = b;
+                else if (!b.Position.InHorDistOf(first.Position, AssaultBashRange)) continue;
+                count++;
+            }
+            return count >= AssaultMinBashers ? first : null;
+        }
+
+        private static bool EnterRoom(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, IntVec3 threat, int tick,
+            bool assault = false, IntVec3? breach = null)
         {
             Room room = threat.GetRoom(map);
             if (room == null || room.PsychologicallyOutdoors || room.IsDoorway) return false;
@@ -956,29 +1058,36 @@ namespace Helodrace.RaidAI
                 }
             if (AverageSuppression(members) >= ManeuverSuppressionLimit) return false;
             bool old = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
-            // 1945: only the squad leader orders the entry, after his contact decision has settled.
-            if (old && (!Leads(unit) || !Decided(unit) || tick - unit.lastDecisionTick < ReviewIntervalTicks)) return false;
+            // 1945: only the squad leader orders the entry, after his contact decision has settled
+            // (a building assault has no contact decision to wait for).
+            if (old && (!Leads(unit) || !assault && (!Decided(unit) || tick - unit.lastDecisionTick < ReviewIntervalTicks))) return false;
             IntVec3 from = Leads(unit) ? unit.leader.Position : members[0].pawn.Position;
             IntVec3 door = rooms.FindEntryDoor(from, room, map, danger, faction);
+            // Step 16: no usable door, so the wall the squad is breaking is the way in.
+            if (!door.IsValid && breach.HasValue && breach.Value.IsValid && danger?.InFunnel(faction, breach.Value) != true) door = breach.Value;
             if (!door.IsValid) return false;
             IntVec3 interior = rooms.FindInteriorCell(room, door, map, danger, faction);
             if (!interior.IsValid) return false;
             IntVec3 outside = CellOutside(door, room, map, danger, faction);
-            return old ? Enter1945(unit, members, map, danger, faction, room, door, interior, outside, tick)
-                : EnterModern(unit, map, danger, room, door, interior, outside, tick);
+            return old ? Enter1945(unit, members, map, danger, faction, room, door, interior, outside, tick, assault)
+                : EnterModern(unit, map, danger, room, door, interior, outside, tick, assault);
         }
 
         /// <summary>
         /// The chosen entry element stacks up on the wall beside the door first (RaidStackUp); when
         /// it is already going in, or no stack is possible there, it goes straight to the interior cell.
         /// </summary>
-        private static void SendEntryTeam(RaidUnit squad, List<RaidMember> team, bool alreadyEntering, Map map, MapComponent_RaidDanger danger,
-            Room room, IntVec3 door, IntVec3 interior, int tick)
+        private static bool SendEntryTeam(RaidUnit squad, List<RaidMember> team, bool alreadyEntering, Map map, MapComponent_RaidDanger danger,
+            Room room, IntVec3 door, IntVec3 interior, int tick, bool assault = false)
         {
-            if (team.Count == 0) return;
+            if (team.Count == 0) return false;
             // Step 15: the squad's breacher stacks with the entry team, right behind the pointman.
-            if (!alreadyEntering && RaidStackUp.TryBegin(squad, RaidStackUp.WithBreacher(squad, team, danger), door, room, interior, map, danger, tick)) return;
+            if (!alreadyEntering && RaidStackUp.TryBegin(squad, RaidStackUp.WithBreacher(squad, team, danger), door, room, interior, map, danger, tick, assault))
+                return true;
+            // Step 16: a building assault only goes in by a stack-up; without one the Lord's assault goes on.
+            if (assault) return false;
             for (int i = 0; i < team.Count; i++) RaidDuties.Order(team[i], RaidOrder.Advance, interior, RoomEntryRadius, tick);
+            return true;
         }
 
         // Where the support element waits: an open cell outside the room near the door, never in a passage or funnel,
@@ -1003,7 +1112,7 @@ namespace Helodrace.RaidAI
 
         // Marine: one unpinned fireteam goes in, preferably the one already assaulting; a sibling supports outside.
         private static bool EnterModern(RaidUnit squad, Map map, MapComponent_RaidDanger danger, Room room, IntVec3 door, IntVec3 interior,
-            IntVec3 outside, int tick)
+            IntVec3 outside, int tick, bool assault = false)
         {
             List<RaidUnit> teams = squad.children;
             RaidUnit entry = null;
@@ -1038,7 +1147,7 @@ namespace Helodrace.RaidAI
                 entryTeam.Add(m);
                 alreadyEntering |= m.order == RaidOrder.Advance && m.orderFocus == interior;
             }
-            SendEntryTeam(squad, entryTeam, alreadyEntering, map, danger, room, door, interior, tick);
+            if (!SendEntryTeam(squad, entryTeam, alreadyEntering, map, danger, room, door, interior, tick, assault)) return false;
             if (!outside.IsValid) return true;
             for (int t = 0; t < teams.Count; t++)
             {
@@ -1058,7 +1167,7 @@ namespace Helodrace.RaidAI
 
         // 1945: the squad leader sends up to four riflemen he can make hear him; the B team supports outside.
         private static bool Enter1945(RaidUnit squad, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, Faction faction,
-            Room room, IntVec3 door, IntVec3 interior, IntVec3 outside, int tick)
+            Room room, IntVec3 door, IntVec3 interior, IntVec3 outside, int tick, bool assault = false)
         {
             Pawn leader = squad.leader;
             int issued = 0, entering = 0;
@@ -1086,7 +1195,7 @@ namespace Helodrace.RaidAI
                     else if (SupportRole(m) && outside.IsValid && RaidDuties.Order(m, RaidOrder.Support, outside, SupportRadius, tick)) issued++;
                 }
                 // The riflemen the squad leader called up stack on the wall, or go straight in.
-                if (pass == 0) SendEntryTeam(squad, team, alreadyEntering, map, danger, room, door, interior, tick);
+                if (pass == 0 && !SendEntryTeam(squad, team, alreadyEntering, map, danger, room, door, interior, tick, assault) && assault) return false;
             }
             return entering > 0;
         }
