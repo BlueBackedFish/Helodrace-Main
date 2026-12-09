@@ -16,7 +16,7 @@ internal static class Program
             if (habit == Habit.ContinuousDrag) ContinuousDrag();
             else StagedDrags(habit);
         }
-        Console.WriteLine("PASS: smoking facial phases (lighting, staged drag cycles for four habits, 42-tick continuous drag).");
+        Console.WriteLine("PASS: smoking facial phases (lighting, staged drag cycles for four habits, puffs on the exhale, 42-tick continuous drag).");
     }
 
     private static void StagedDrags(Habit habit)
@@ -42,6 +42,11 @@ internal static class Program
                 : stagePhase >= inhaleEnd && stagePhase < MathF.Min(0.95f, inhaleEnd + 0.22f) ? SmokingFacialPhase.Exhaling
                 : SmokingFacialPhase.Resting;
             Require(phase == expected, habit + " phase at stagePhase " + stagePhase);
+            // The first tick a puff is due in a stage must show the exhaling face.
+            if (CigaretteSmokingUtility.PuffDue(habit, stagePhase) && phase == SmokingFacialPhase.Inhaling)
+                throw new Exception(habit + " puffs smoke while still inhaling at " + stagePhase);
+            if (phase == SmokingFacialPhase.Exhaling)
+                Require(CigaretteSmokingUtility.PuffDue(habit, stagePhase), habit + " exhales before the puff is due.");
             if (phase != previous)
             {
                 Require(allowed.Contains((previous, phase)), habit + " jumped " + previous + " -> " + phase);

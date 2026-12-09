@@ -76,6 +76,13 @@ namespace Helodrace
             }
         }
 
+        /// <summary>
+        /// Staged habits blow their smoke puff once per burn stage, as the exhale
+        /// begins, so the smoke matches the facial exhale.
+        /// </summary>
+        internal static bool PuffDue(SmokingHabit habit, float stagePhase)
+            => stagePhase >= InhaleEndPhaseFor(habit);
+
         /// <param name="rawProgress">Chewing toil progress, 0..1.</param>
         /// <param name="elapsedTicks">Ticks since the chewing toil started.</param>
         internal static SmokingFacialPhase FacialPhaseFor(SmokingHabit habit, float rawProgress, int elapsedTicks)

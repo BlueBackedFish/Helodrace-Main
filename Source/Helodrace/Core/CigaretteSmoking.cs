@@ -330,7 +330,7 @@ namespace Helodrace
             {
                 BurnTimelineFor(smokingPawn, progress, out int stage, out float stagePhase);
                 int pawnId = smokingPawn.thingIDNumber;
-                if (stagePhase >= 0.18f
+                if (PuffDue(habit, stagePhase)
                     && (!LastPuffStage.TryGetValue(pawnId, out int lastStage)
                         || lastStage != stage))
                 {
