@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Mood faces sit below the idle blink and eye motion (1010-1054) so they
+       still blink and look around. -->
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodMoodCheerful</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <emotionShapeDef>cheerful</emotionShapeDef>
+        <mouthShapeDef>smile</mouthShapeDef>
+      </li>
+    </animationFrames>
+    <priority>500</priority>
+    <targetMoodMin>0.80</targetMoodMin>
+    <targetMoodMax>1.00</targetMoodMax>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodMoodGloomy</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <emotionShapeDef>gloomy</emotionShapeDef>
+        <browShapeDef>s-shaped</browShapeDef>
+      </li>
+    </animationFrames>
+    <priority>500</priority>
+    <targetMoodMin>0.20</targetMoodMin>
+    <targetMoodMax>0.40</targetMoodMax>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodMoodHopeless</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <emotionShapeDef>gloomy</emotionShapeDef>
+        <browShapeDef>down</browShapeDef>
+        <lidShapeDef>half</lidShapeDef>
+        <mouthShapeDef>sad</mouthShapeDef>
+      </li>
+    </animationFrames>
+    <priority>550</priority>
+    <targetMoodMin>0.00</targetMoodMin>
+    <targetMoodMax>0.20</targetMoodMax>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodThoughtTired</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <browShapeDef>flat</browShapeDef>
+        <lidShapeDef>half</lidShapeDef>
+      </li>
+    </animationFrames>
+    <priority>600</priority>
+    <targetThoughtDefs>
+      <li>NeedRest</li>
+    </targetThoughtDefs>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodThoughtHot</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <headShapeDef>hot</headShapeDef>
+      </li>
+    </animationFrames>
+    <priority>20000</priority>
+    <targetThoughtDefs>
+      <li>EnvironmentHot</li>
+    </targetThoughtDefs>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodThoughtCold</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <headShapeDef>cold</headShapeDef>
+      </li>
+    </animationFrames>
+    <priority>20000</priority>
+    <targetThoughtDefs>
+      <li>EnvironmentCold</li>
+      <li>Sick</li>
+    </targetThoughtDefs>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodPainHigh</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <browShapeDef>down</browShapeDef>
+        <lidShapeDef>cry</lidShapeDef>
+        <lidOptionShapeDef>tear</lidOptionShapeDef>
+        <mouthShapeDef>down</mouthShapeDef>
+      </li>
+    </animationFrames>
+    <priority>100000</priority>
+    <targetPainMin>0.40</targetPainMin>
+    <targetPainMax>0.70</targetPainMax>
+  </FacialAnimation.FaceAnimationDef>
+
+  <FacialAnimation.FaceAnimationDef>
+    <defName>HD_FA_HelodPainCritical</defName>
+    <raceName>Helod</raceName>
+    <animationFrames>
+      <li>
+        <duration>1</duration>
+        <browShapeDef>down</browShapeDef>
+        <lidShapeDef>cry</lidShapeDef>
+        <lidOptionShapeDef>tear</lidOptionShapeDef>
+        <mouthShapeDef>down</mouthShapeDef>
+      </li>
+    </animationFrames>
+    <priority>100001</priority>
+    <targetPainMin>0.70</targetPainMin>
+    <targetPainMax>1.00</targetPainMax>
+  </FacialAnimation.FaceAnimationDef>
+</Defs>

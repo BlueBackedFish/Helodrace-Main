@@ -1,0 +1,185 @@
+"""Cross-checks the Helod Facial Animation expressions in Compat/FacialAnimation.
+
+- every XML parses, no FaceAnimationDef defName is duplicated (also against Facial Animation's own);
+- every referenced shape def exists in Facial Animation or in our shape-def patch, and every
+  Helod texture variant folder of that layer has its texture (known fallbacks are listed);
+- every targetJobs / targetThoughtDefs entry exists in RimWorld (all DLC) or Helodrace.
+
+Usage: python verify_facial_animations.py [--rimworld PATH] [--facial PATH]
+"""
+import argparse
+import glob
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+COMPAT = os.path.join(ROOT, "Compat", "FacialAnimation")
+HELOD_TEX = os.path.join(COMPAT, "Textures", "Things", "Pawn", "Helod")
+
+# frame field -> (shape def type, texture folder, texture layer suffixes; any one is enough)
+LAYERS = {
+    "headShapeDef": ("HeadShapeDef", "Heads_Blank", ["_cover"]),
+    "browShapeDef": ("BrowShapeDef", "Brows", [""]),
+    # A closed lid has no bottom layer, so only the cover is required.
+    "lidShapeDef": ("LidShapeDef", "Lids", ["_cover"]),
+    "lidOptionShapeDef": ("LidOptionShapeDef", "LidOptions", [""]),
+    # The heart eyeball is drawn only as a highlight layer.
+    "eyeballShapeDef": ("EyeballShapeDef", "Eyes", ["", "_highlight"]),
+    "mouthShapeDef": ("MouthShapeDef", "Mouth", [""]),
+    "emotionShapeDef": ("EmotionShapeDef", "Emotions", [""]),
+}
+# The base face carries no overlay texture for these shapes.
+TEXTURELESS = {("headShapeDef", "normal"), ("lidOptionShapeDef", "normal"), ("emotionShapeDef", "normal")}
+# Variants that resolve through an altShapeDef fallback instead of their own texture.
+FALLBACKS = {
+    ("mouthShapeDef", "down", "Normal0"),  # MouthShapeDef down falls back to normal
+}
+# Jobs from optional mods kept from Facial Animation's own Lovin expression.
+OPTIONAL_JOBS = {"MLI_Jobs_MassLoveIn", "MLI_Jobs_SingleLoveIn"}
+OFFSET = re.compile(r"^\(\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\)$")
+
+
+def defs_in(paths, tag):
+    found = {}
+    for path in paths:
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue
+        for el in root.iter(tag):
+            name = el.findtext("defName")
+            if name:
+                found.setdefault(name, path)
+    return found
+
+
+def xml_files(*roots):
+    files = []
+    for r in roots:
+        files += glob.glob(os.path.join(r, "**", "*.xml"), recursive=True)
+    return files
+
+
+def has_texture(folder, name, suffix):
+    # Textures sit in <variant>/<gender>/<shape><suffix>_<rotation>.png.
+    for rotation in ("south", "east", "north", "west"):
+        if glob.glob(os.path.join(folder, "**", name + suffix + "_" + rotation + ".png"), recursive=True):
+            return True
+    return False
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rimworld", default=os.environ.get(
+        "RimWorldPath", r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"))
+    parser.add_argument("--facial", default=None)
+    args = parser.parse_args()
+    facial = args.facial or os.path.join(args.rimworld, "..", "..", "workshop", "content",
+                                         "294100", "1635901197", "1.7")
+    errors = []
+
+    anim_dir = os.path.join(COMPAT, "Defs", "AnimationDefs", "Helod")
+    if os.path.exists(os.path.join(anim_dir, "Expressions.xml")):
+        errors.append("Expressions.xml must be replaced by the split files")
+    anim_files = sorted(glob.glob(os.path.join(anim_dir, "*.xml")))
+    animations = []
+    for path in anim_files:
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError as e:
+            errors.append(f"{os.path.basename(path)}: {e}")
+            continue
+        for el in root.findall("FacialAnimation.FaceAnimationDef"):
+            animations.append((os.path.basename(path), el))
+
+    # Duplicates: ours, and against Facial Animation's own expressions.
+    fa_anims = defs_in(xml_files(os.path.join(facial, "Defs")), "FacialAnimation.FaceAnimationDef")
+    seen = {}
+    for file, el in animations:
+        name = el.findtext("defName")
+        if name in seen:
+            errors.append(f"duplicate defName {name} in {file} and {seen[name]}")
+        seen[name] = file
+        if name in fa_anims:
+            errors.append(f"{name} collides with Facial Animation's own def")
+
+    # Shape defs: Facial Animation's own plus the nomatch additions of our patch.
+    shape_sources = xml_files(os.path.join(facial, "Defs"))
+    patch_text = open(os.path.join(COMPAT, "Patches", "FacialAnimationShapeDefs_Helod.xml"), encoding="utf-8").read()
+    shapes = {}
+    for field, (type_name, _, _) in LAYERS.items():
+        names = set(defs_in(shape_sources, "FacialAnimation." + type_name))
+        names |= set(re.findall(r"FacialAnimation\." + type_name + r'\[defName="([^"]+)"\]', patch_text))
+        shapes[field] = names
+
+    game_defs = xml_files(*glob.glob(os.path.join(args.rimworld, "Data", "*", "Defs")), os.path.join(ROOT, "Defs"))
+    jobs = defs_in(game_defs, "JobDef")
+    thoughts = defs_in(game_defs, "ThoughtDef")
+    if "Ingest" not in jobs:
+        errors.append("RimWorld JobDefs not found; pass --rimworld")
+
+    used_shapes = set()
+    for file, el in animations:
+        name = el.findtext("defName")
+        where = f"{file}:{name}"
+        if el.findtext("raceName") != "Helod":
+            errors.append(f"{where}: raceName must be Helod")
+        try:
+            int(el.findtext("priority") or "0")
+        except ValueError:
+            errors.append(f"{where}: priority is not an int")
+        frames = el.findall("animationFrames/li")
+        if not frames:
+            errors.append(f"{where}: no frames")
+        for i, frame in enumerate(frames):
+            duration = frame.findtext("duration")
+            if not duration or int(duration) <= 0:
+                errors.append(f"{where} frame {i}: duration must be positive")
+            for child in frame:
+                if child.tag in LAYERS:
+                    value = (child.text or "").strip()
+                    used_shapes.add((child.tag, value))
+                    if value not in shapes[child.tag]:
+                        errors.append(f"{where} frame {i}: {child.tag} '{value}' is not a defined shape")
+                elif child.tag.endswith("Offset") or child.tag.endswith("OffsetL") or child.tag.endswith("OffsetR"):
+                    if not OFFSET.match((child.text or "").strip()):
+                        errors.append(f"{where} frame {i}: bad offset {child.tag}={child.text}")
+                elif child.tag != "duration":
+                    errors.append(f"{where} frame {i}: unknown frame field {child.tag}")
+        for job in el.findall("targetJobs/li"):
+            if job.text not in jobs and job.text not in OPTIONAL_JOBS:
+                errors.append(f"{where}: JobDef {job.text} does not exist")
+        for thought in el.findall("targetThoughtDefs/li"):
+            if thought.text not in thoughts:
+                errors.append(f"{where}: ThoughtDef {thought.text} does not exist")
+
+    # Every Helod variant folder of a layer must carry each used shape's texture.
+    for field, value in sorted(used_shapes):
+        if (field, value) in TEXTURELESS:
+            continue
+        _, folder, suffixes = LAYERS[field]
+        layer = os.path.join(HELOD_TEX, folder)
+        variants = [d for d in sorted(os.listdir(layer)) if os.path.isdir(os.path.join(layer, d))]
+        for variant in variants:
+            if (field, value, variant) in FALLBACKS:
+                continue
+            variant_dir = os.path.join(layer, variant)
+            # Heads_Blank variants without any overlay (e.g. ghoul) never show head shapes.
+            if folder == "Heads_Blank" and not glob.glob(os.path.join(variant_dir, "**", "*_cover_*.png"), recursive=True):
+                continue
+            if not any(has_texture(variant_dir, value, suffix) for suffix in suffixes):
+                errors.append(f"texture {folder}/{variant}/{value}{'|'.join(suffixes)} missing for {field}")
+
+    print(f"{len(animations)} expressions in {len(anim_files)} files, {len(used_shapes)} shapes, "
+          f"{len({j.text for _, e in animations for j in e.findall('targetJobs/li')})} jobs checked")
+    if errors:
+        for e in errors:
+            print("FAIL: " + e)
+        sys.exit(1)
+    print("PASS: Helod facial expressions parse, are unique, and reference existing shapes, textures, jobs and thoughts.")
+
+
+if __name__ == "__main__":
+    main()
