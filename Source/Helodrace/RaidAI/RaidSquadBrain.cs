@@ -17,6 +17,8 @@ namespace Helodrace.RaidAI
     public static class RaidSquadBrain
     {
         public const int ReviewIntervalTicks = 180;
+        // Step 17: how long a leader's contact decision settles before he gives the next maneuver orders.
+        public const int PostDecisionDelay1945 = 60, PostDecisionDelayModern = 90;
         public const float HoldRadius = 6f, SupportRadius = 5f, FunnelHoldRadius = 3f, MoveRadius = 3f, FlankDistance = 10f;
 
         /// <summary>The unit whose leader reacts to this member's contact: the squad (1945) or the fireteam (modern).</summary>
@@ -60,13 +62,140 @@ namespace Helodrace.RaidAI
                 ContactTrack track = unit.Situation.Observe(instigator.thingIDNumber, shooter, contactKind, ContactSource.IncomingFire, range, tick);
                 MapComponent_RaidSpatialField.For(map)?.QueueThreatCast(unit.force.faction, track.targetId, shooter, contactKind, track.estimatedRange, tick);
                 unit.force.CommNet.Broadcast(unit.force, unit, track, map, tick);
+                // Step 17: the hit pawn and the buddies beside him react at once, before the leader decides.
+                ReactToUnderFire(member, shooter, map, tick);
             }
-            // One decision per event burst: hits during the delay join the pending one.
-            if (unit.decisionDueTick < 0 && tick - unit.lastDecisionTick >= ReviewIntervalTicks)
+            // One decision per event burst: hits during the delay join the pending one. A trap has no
+            // shooter to halt against: it is remembered as danger, and nobody stops for it (Step 17).
+            if (kind != DangerKind.Trap && unit.decisionDueTick < 0 && tick - unit.lastDecisionTick >= ReviewIntervalTicks)
                 unit.decisionDueTick = tick + unit.force.doctrine.contactReactionTicks;
             if (funnel != null)
                 foreach (RaidForce force in GameComponent_RaidForces.Instance.Forces)
                     if (force.faction == funnel.faction) force.funnelReviewPending = true;
+        }
+
+        // ---- Step 17: reflexes on incoming fire, before the leader's decision ----
+
+        // A cell is in the open against the shooter below these; cover found nearby must reach either of the "good" ones.
+        public const float ReflexOpenBlock = 0.30f, ReflexOpenCover = 0.35f, ReflexGoodCover = 0.40f;
+        public const float ReflexCoverRadius = 6f, BuddyRadius = 12f, ReflexMeleeRange = 2f;
+        public const int ReflexSprintTicks = 90, ReflexRepeatTicks = 60, BuddyReflexTicks = 60, MaxReflexBuddies = 3;
+
+        private static bool InPassage(IntVec3 c, Map map, Faction faction)
+        {
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            return danger != null && (danger.IsChoke(c) || danger.InFunnel(faction, c));
+        }
+
+        // The member may act on a reflex: no withdrawal, player control, mental state, external
+        // suppression reaction, stack-up entry or drone post is cut short by one.
+        private static bool CanReflex(RaidMember m, RaidUnit squad)
+        {
+            Pawn p = m.pawn;
+            if (!Present(m) || m.order == RaidOrder.Withdraw || p.Drafted || p.InMentalState || SuppressionService.IsReacting(p)) return false;
+            if (squad.HasActiveStackUp && squad.StackUp.entryTeam.Contains(m)) return false;
+            return !RaidDrones.IsOperatorPost(m);
+        }
+
+        /// <summary>
+        /// Step 17: the moment a member is shot at. The hit member in the open sprints to cover
+        /// within <see cref="ReflexCoverRadius"/> cells that is not nearer the shooter; already in
+        /// cover (or with none near) a walk or wait gives way so it turns to fire back. Up to
+        /// <see cref="MaxReflexBuddies"/> nearest squadmates within <see cref="BuddyRadius"/> stop
+        /// walking or bashing walls, and a buddy hit in the open gets an emergency smoke screen.
+        /// Event-driven: one squad scan and one small radial search per hit, throttled per member and squad.
+        /// </summary>
+        public static void ReactToUnderFire(RaidMember member, IntVec3 shooter, Map map, int tick)
+        {
+            Pawn pawn = member.pawn;
+            if (pawn == null || map == null || !shooter.IsValid) return;
+            RaidUnit squad = SquadOf(member);
+            if (squad.force.Plan.withdrawing) return;
+            Faction faction = squad.force.faction;
+            IntVec3 victim = pawn.PositionHeld;
+            if (!victim.InBounds(map)) return;
+            bool exposed = CoverUtility.TotalSurroundingCoverScore(victim, map) < ReflexOpenCover;
+            if (CanReflex(member, squad) && pawn.Map == map && tick - member.lastReflexTick >= ReflexRepeatTicks
+                && !shooter.InHorDistOf(victim, ReflexMeleeRange))
+            {
+                member.lastReflexTick = tick;
+                bool open = exposed && CoverUtility.CalculateOverallBlockChance(victim, shooter, map) < ReflexOpenBlock;
+                IntVec3 cover = open ? FindImmediateCover(pawn, shooter, map, MapComponent_RaidDanger.For(map), faction, tick) : IntVec3.Invalid;
+                if (cover.IsValid && cover != victim)
+                {
+                    Job sprint = JobMaker.MakeJob(JobDefOf.Goto, cover);
+                    sprint.locomotionUrgency = LocomotionUrgency.Sprint;
+                    sprint.expiryInterval = ReflexSprintTicks;
+                    sprint.checkOverrideOnExpire = true;
+                    MapComponent_RaidSpatialField.For(map)?.RecordPosition(faction, pawn.thingIDNumber, cover, IntVec3.Invalid, tick);
+                    pawn.jobs.StartJob(sprint, JobCondition.InterruptForced, resumeCurJobAfterwards: false, cancelBusyStances: true);
+                    squad.RecordDecision("Reflex: take cover", tick);
+                }
+                // Nobody stops in a doorway, corridor or funnel to fire back: he keeps moving through.
+                else if (pawn.CurJob != null && RaidDuties.IsMoveOrWait(pawn, pawn.CurJob) && !InPassage(victim, map, faction))
+                    RaidDuties.Interrupt(pawn, urgent: false);
+            }
+            if (tick - squad.lastBuddyReflexTick < BuddyReflexTicks) return;
+            squad.lastBuddyReflexTick = tick;
+            // The nearest squadmates stop walking or bashing and turn to the fire.
+            RaidMember b0 = null, b1 = null, b2 = null;
+            int d0 = int.MaxValue, d1 = int.MaxValue, d2 = int.MaxValue, limit = (int)(BuddyRadius * BuddyRadius);
+            for (int u = -1; u < squad.children.Count; u++)
+            {
+                List<RaidMember> list = u < 0 ? squad.members : squad.children[u].members;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    RaidMember m = list[i];
+                    if (m == member || !Present(m) || m.pawn.Map != map) continue;
+                    int d = m.pawn.Position.DistanceToSquared(victim);
+                    if (d > limit || d >= d2 || !CanReflex(m, squad)) continue;
+                    if (d < d0) { b2 = b1; d2 = d1; b1 = b0; d1 = d0; b0 = m; d0 = d; }
+                    else if (d < d1) { b2 = b1; d2 = d1; b1 = m; d1 = d; }
+                    else { b2 = m; d2 = d; }
+                }
+            }
+            int stopped = 0;
+            foreach (RaidMember b in new[] { b0, b1, b2 })
+            {
+                if (b == null || b.pawn.CurJob == null || !RaidDuties.IsMoveOrWait(b.pawn, b.pawn.CurJob) || InPassage(b.pawn.Position, map, faction)) continue;
+                RaidDuties.Interrupt(b.pawn, urgent: false);
+                stopped++;
+            }
+            if (stopped > 0) squad.RecordDecision("Reflex: buddies return fire", tick);
+            // A buddy hit in the open: the nearest smoke carrier screens him from the shooter now.
+            if (exposed && tick - squad.lastSmokeOrderTick >= RaidOrdnance.SmokeCooldownTicks)
+                RaidOrdnance.TryAssignEmergencySmoke(squad, victim, shooter, map, tick);
+        }
+
+        /// <summary>
+        /// The best standable, reachable, unoccupied cell within <see cref="ReflexCoverRadius"/> that
+        /// covers against the shooter (block chance or surrounding cover), outside fatal funnels and
+        /// passages, and not nearer the shooter. Invalid when none.
+        /// </summary>
+        public static IntVec3 FindImmediateCover(Pawn pawn, IntVec3 shooter, Map map, MapComponent_RaidDanger danger, Faction faction, int tick)
+        {
+            IntVec3 from = pawn.Position;
+            int fromThreat = from.DistanceToSquared(shooter);
+            MapComponent_RaidSpatialField field = MapComponent_RaidSpatialField.For(map);
+            int cells = GenRadial.NumCellsInRadius(ReflexCoverRadius);
+            IntVec3 best = IntVec3.Invalid;
+            float bestScore = float.MinValue;
+            for (int i = 1; i < cells; i++)
+            {
+                IntVec3 c = from + GenRadial.RadialPattern[i];
+                if (!c.InBounds(map) || c.DistanceToSquared(shooter) < fromThreat - 4 || !c.Standable(map) || c.GetFirstPawn(map) != null) continue;
+                if (danger != null && (danger.InFunnel(faction, c) || danger.IsChoke(c))) continue;
+                float block = CoverUtility.CalculateOverallBlockChance(c, shooter, map);
+                float around = CoverUtility.TotalSurroundingCoverScore(c, map);
+                if (block < ReflexOpenBlock && around < ReflexGoodCover) continue;
+                float score = block * 2.5f + around - (danger?.DangerAt(c) ?? 0) / 255f
+                    - (field?.ThreatPenalty(faction, c, tick) ?? 0f) - (field?.ClumpPenalty(faction, pawn.thingIDNumber, c, tick) ?? 0f)
+                    - GenRadial.RadialPatternRadii[i] * 0.15f;
+                if (score <= bestScore || !pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) continue;
+                best = c;
+                bestScore = score;
+            }
+            return best;
         }
 
         public static void Tick(RaidForce force, int tick)
@@ -223,7 +352,7 @@ namespace Helodrace.RaidAI
                 {
                     if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                     else if (closeIn) RaidDuties.Order(m, RaidOrder.Advance, unit.threatCell, AssaultRadius, tick);
-                    else RaidDuties.Order(m, RaidOrder.Hold, m.order == RaidOrder.Hold ? m.orderFocus : HoldPoint(m.pawn, map, danger, faction, unit.threatCell), HoldRadius, tick);
+                    else RaidDuties.Order(m, RaidOrder.Hold, m.order == RaidOrder.Hold ? m.orderFocus : HoldPoint(m.pawn, map, danger, faction, unit.threatCell, tick), HoldRadius, tick);
                 }
                 unit.RecordDecision(closeIn ? "Decide1945: close in (no LOS/range)" : "Decide: halt", tick);
                 return;
@@ -231,7 +360,7 @@ namespace Helodrace.RaidAI
             // Modern: the hit team becomes a fire base where it is (or closes in when it cannot
             // reach the shooter from there); other teams of the squad not in contact move to a flank.
             var team = scope;
-            IntVec3 teamCenter = Center(team.Where(m => !InFunnel(m)).Select(m => m.pawn.Position).ToList(), map, danger, faction, unit.threatCell);
+            IntVec3 teamCenter = Center(team.Where(m => !InFunnel(m)).Select(m => m.pawn.Position).ToList(), map, danger, faction, unit.threatCell, tick);
             foreach (RaidMember m in team)
             {
                 // The drone operator stays at his launch spot while the drone flies.
@@ -616,23 +745,63 @@ namespace Helodrace.RaidAI
         }
 
         /// <summary>
-        /// The standable cell nearest the centroid that is neither in a funnel nor a choke
-        /// (door, 1-wide corridor): a fire base or hold point never sits in a passage.
+        /// Step 17: the fire base where the team stands, moved into the best cover within 8 cells of
+        /// its centroid (see <see cref="SafeCoverPoint"/>); never in a funnel or passage.
         /// </summary>
-        private static IntVec3 Center(List<IntVec3> cells, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat)
+        private static IntVec3 Center(List<IntVec3> cells, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat, int tick)
         {
             if (cells.Count == 0) return IntVec3.Invalid;
             var centroid = new IntVec3((int)cells.Average(c => c.x), 0, (int)cells.Average(c => c.z));
-            IntVec3 open = OpenCellNear(centroid, map, danger, faction, threat);
-            return open.IsValid ? open : cells[0];
+            IntVec3 safe = SafeCoverPoint(centroid, map, danger, faction, threat, tick, reachFrom: cells[0]);
+            return safe.IsValid ? safe : cells[0];
         }
 
-        /// <summary>The member's own cell, or the nearest open cell when it stands in a passage.</summary>
-        private static IntVec3 HoldPoint(Pawn pawn, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat)
+        /// <summary>Step 17: the member's own cell when it is covered and safe, else the best cover within 8 cells.</summary>
+        private static IntVec3 HoldPoint(Pawn pawn, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat, int tick)
         {
-            if (danger == null || !danger.IsChoke(pawn.Position)) return pawn.Position;
-            IntVec3 open = OpenCellNear(pawn.Position, map, danger, faction, threat);
-            return open.IsValid ? open : pawn.Position;
+            IntVec3 safe = SafeCoverPoint(pawn.Position, map, danger, faction, threat, tick);
+            return safe.IsValid ? safe : pawn.Position;
+        }
+
+        public const float SafeCoverRadius = 8f, SafeDangerLimit = 0.30f, SafeThreatLimit = 0.50f;
+
+        /// <summary>
+        /// Step 17: where a Hold or a fire base goes. The cell itself when it is standable, outside
+        /// fatal funnels and passages, covered against the threat (block chance 0.30 or surrounding
+        /// cover 0.40) and neither remembered as dangerous nor in a known enemy's fire; otherwise the
+        /// reachable cell within <paramref name="radius"/> scoring best on cover against the threat,
+        /// surrounding cover, painted danger, threat and distance, with cells nearer the threat
+        /// penalized. Falls back to the nearest open cell. Only runs on a decision.
+        /// </summary>
+        public static IntVec3 SafeCoverPoint(IntVec3 from, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 threat, int tick,
+            float radius = SafeCoverRadius, IntVec3? reachFrom = null)
+        {
+            if (!from.InBounds(map)) return IntVec3.Invalid;
+            MapComponent_RaidSpatialField field = MapComponent_RaidSpatialField.For(map);
+            bool Clear(IntVec3 c) => c.Standable(map) && danger?.InFunnel(faction, c) != true && danger?.IsChoke(c) != true;
+            float Block(IntVec3 c) => threat.IsValid ? CoverUtility.CalculateOverallBlockChance(c, threat, map) : 0f;
+            float Danger01(IntVec3 c) => (danger?.DangerAt(c) ?? 0) / 255f;
+            float Threat01(IntVec3 c) => field?.ThreatPenalty(faction, c, tick) ?? 0f;
+            if (Clear(from) && (Block(from) >= ReflexOpenBlock || CoverUtility.TotalSurroundingCoverScore(from, map) >= ReflexGoodCover)
+                && Danger01(from) < SafeDangerLimit && Threat01(from) < SafeThreatLimit) return from;
+            IntVec3 origin = reachFrom ?? from;
+            int away = threat.IsValid ? from.DistanceToSquared(threat) : 0;
+            int cells = GenRadial.NumCellsInRadius(radius);
+            IntVec3 best = IntVec3.Invalid;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < cells; i++)
+            {
+                IntVec3 c = from + GenRadial.RadialPattern[i];
+                if (!c.InBounds(map) || !Clear(c)) continue;
+                float score = Block(c) * 2.5f + CoverUtility.TotalSurroundingCoverScore(c, map) * 1.2f - Danger01(c) * 2f - Threat01(c) * 1.5f
+                    - GenRadial.RadialPatternRadii[i] * 0.12f;
+                if (threat.IsValid && c.DistanceToSquared(threat) < away) score -= 1f;
+                if (score <= bestScore) continue;
+                if (!map.reachability.CanReach(origin, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) continue;
+                best = c;
+                bestScore = score;
+            }
+            return best.IsValid ? best : OpenCellNear(from, map, danger, faction, threat);
         }
 
         // Backs out of a passage: never toward where the fire comes from.
@@ -652,8 +821,11 @@ namespace Helodrace.RaidAI
 
         private static IntVec3 FlankPoint(List<RaidMember> team, IntVec3 threat, Map map, MapComponent_RaidDanger danger, Faction faction)
         {
-            IntVec3 center = Center(team.Select(m => m.pawn.Position).ToList(), map, danger, faction, threat);
-            if (!center.IsValid) return IntVec3.Invalid;
+            // The team's centroid moved out of any passage: only the reference point for the offset.
+            if (team.Count == 0) return IntVec3.Invalid;
+            var centroid = new IntVec3((int)team.Average(m => m.pawn.Position.x), 0, (int)team.Average(m => m.pawn.Position.z));
+            IntVec3 center = OpenCellNear(centroid, map, danger, faction, threat);
+            if (!center.IsValid) center = team[0].pawn.Position;
             float dx = threat.x - center.x, dz = threat.z - center.z;
             float length = System.MathF.Sqrt(dx * dx + dz * dz);
             if (length < 1f) return IntVec3.Invalid;
@@ -786,7 +958,7 @@ namespace Helodrace.RaidAI
         {
             FlankArrivals1945(squad, members, danger, threat, tick);
             // Only a leader gives orders, only after his contact decision, and not while that halt is settling.
-            if (!Leads(squad) || !Decided(squad) || tick - squad.lastDecisionTick < ReviewIntervalTicks) return;
+            if (!Leads(squad) || !Decided(squad) || tick - squad.lastDecisionTick < PostDecisionDelay1945) return;
             if (AverageSuppression(members) >= ManeuverSuppressionLimit) return;
             Faction faction = squad.force.faction;
             Pawn leader = squad.leader;
@@ -810,8 +982,21 @@ namespace Helodrace.RaidAI
             bool anySupportRole = false;
             for (int i = 0; i < members.Count; i++) anySupportRole |= SupportRole(members[i]);
             int issued = 0;
-            for (int i = 0; i < members.Count && issued < CommandCapacity1945; i++)
+            // Step 17: the leader tells the most urgent first: members in the open or without an
+            // order, then those holding, then the rest. The B/C split keeps the members' own order.
+            var urgency = new int[members.Count];
+            var byUrgency = new List<int>(members.Count);
+            for (int i = 0; i < members.Count; i++)
             {
+                RaidMember m = members[i];
+                urgency[i] = m.order == RaidOrder.None || CoverUtility.TotalSurroundingCoverScore(m.pawn.Position, m.pawn.Map) < ReflexOpenCover ? 0
+                    : m.order == RaidOrder.Hold ? 1 : 2;
+                byUrgency.Add(i);
+            }
+            byUrgency.Sort((a, b) => urgency[a] != urgency[b] ? urgency[a].CompareTo(urgency[b]) : a.CompareTo(b));
+            for (int k = 0; k < byUrgency.Count && issued < CommandCapacity1945; k++)
+            {
+                int i = byUrgency[k];
                 RaidMember m = members[i];
                 if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
                 // Assaulting on the signal, or inside a room: not called back to the flank.
@@ -895,7 +1080,7 @@ namespace Helodrace.RaidAI
                 if (held) continue;
                 // The team leader's own decision stands for a review.
                 bool free = Leads(team) && team.decisionDueTick < 0 && (!team.InContact(tick) || Decided(team))
-                    && tick - team.lastDecisionTick >= ReviewIntervalTicks;
+                    && tick - team.lastDecisionTick >= PostDecisionDelayModern;
                 float suppression = AverageSuppression(present);
                 // The flank team is in place: it presses the attack.
                 if (free && moving > 0 && arrived * 2 >= moving && suppression < ManeuverSuppressionLimit && !behindFunnel)
@@ -972,19 +1157,120 @@ namespace Helodrace.RaidAI
             }
             Building barrier = BashedBarrier(members, faction);
             if (barrier == null) return false;
+            bool indoor = false;
             for (int d = 0; d < 4; d++)
             {
                 IntVec3 c = barrier.Position + GenAdj.CardinalDirections[d];
                 if (!c.InBounds(map)) continue;
                 Room room = c.GetRoom(map);
-                if (room == null || room.PsychologicallyOutdoors || room.IsDoorway || rooms.IsCleared(faction, room, tick)) continue;
+                if (room == null || room.PsychologicallyOutdoors || room.IsDoorway) continue;
+                indoor = true;
+                if (rooms.IsCleared(faction, room, tick)) continue;
                 if (EnterRoom(unit, members, map, danger, c, tick, assault: true, breach: barrier.Position) && unit.HasActiveStackUp)
                 {
                     unit.RecordDecision("Assault: breach " + (barrier is Building_Door ? "door" : "wall"), tick);
                     return true;
                 }
             }
+            // Step 17: a perimeter wall with no room behind it (a walled courtyard), or a room the entry drill
+            // could not stack on (no door, no slots, nobody in voice): stack up on the wall itself and break through.
+            if (BreachPerimeter(unit, members, map, danger, barrier, tick, out string why) && unit.HasActiveStackUp)
+            {
+                unit.RecordDecision("Assault: breach " + (indoor ? "wall into room " : "perimeter ") + (barrier is Building_Door ? "door" : "wall"), tick);
+                return true;
+            }
+            // Seen in the decision log: the squad is at a wall but no stack-up could begin.
+            unit.RecordDecision("Assault: no stack-up (" + why + ")", tick);
             return false;
+        }
+
+        public const float PerimeterSupportBack = 4f;
+
+        /// <summary>
+        /// Step 17: the stack-up on a perimeter wall or door (RaidStackUp.TryBeginWallBreach). The
+        /// side the squad stands on is the cardinal side whose standable cell the nearest member reaches
+        /// first; the cell beyond the wall only has to be walkable. The entry team is
+        /// the nearest fireteam (modern) or up to <see cref="CommandCapacity1945"/> riflemen in the
+        /// squad leader's voice (1945), with the squad's breacher in slot 1; the rest in voice
+        /// supports from cover a few cells back. Returns whether the stack-up began.
+        /// </summary>
+        private static bool BreachPerimeter(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, Building barrier, int tick,
+            out string why)
+        {
+            why = "not a barrier";
+            if (members.Count == 0 || RaidStackUp.Barrier(barrier.Position, map) != barrier) return false;
+            Faction faction = unit.force.faction;
+            why = "funnel";
+            if (danger != null && danger.InFunnel(faction, barrier.Position)) return false;
+            bool old = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
+            why = "no leader";
+            if (old && !Leads(unit)) return false;
+            IntVec3 at = barrier.Position;
+            Pawn nearest = null;
+            int nearestD = int.MaxValue;
+            for (int i = 0; i < members.Count; i++)
+            {
+                int d = members[i].pawn.Position.DistanceToSquared(at);
+                if (d < nearestD) { nearestD = d; nearest = members[i].pawn; }
+            }
+            IntVec3 dir = IntVec3.Zero, interior = IntVec3.Invalid;
+            int best = int.MaxValue;
+            for (int d = 0; d < 4; d++)
+            {
+                IntVec3 step = GenAdj.CardinalDirections[d], outside = at - step, inside = at + step;
+                // The squad's side: a cell it stands on and reaches; the far side only has to be walkable.
+                if (!outside.InBounds(map) || !inside.InBounds(map) || !outside.Standable(map) || !inside.Walkable(map)) continue;
+                if (!nearest.CanReach(outside, PathEndMode.OnCell, Danger.Deadly)) continue;
+                int dist = outside.DistanceToSquared(nearest.Position);
+                if (dist >= best) continue;
+                // Where the team goes once through: two cells beyond the wall, else right behind it.
+                var deeper = new IntVec3(inside.x + step.x * 2, 0, inside.z + step.z * 2);
+                IntVec3 goal = deeper.InBounds(map) && deeper.Standable(map) && deeper.GetRoom(map) == inside.GetRoom(map) ? deeper
+                    : inside.Standable(map) ? inside : IntVec3.Invalid;
+                if (!goal.IsValid) continue;
+                best = dist;
+                dir = step;
+                interior = goal;
+            }
+            why = "no side";
+            if (dir == IntVec3.Zero) return false;
+            var team = new List<RaidMember>(CommandCapacity1945);
+            bool Ready(RaidMember m) => m.order != RaidOrder.Withdraw && !m.funnelHold && !Pinned(m) && !RaidDrones.IsOperatorPost(m)
+                && (danger == null || !danger.InFunnel(faction, m.pawn.Position));
+            if (old)
+            {
+                foreach (RaidMember m in members.Where(m => m.pawn != unit.leader && ManeuverRole(m) && Ready(m) && InVoiceRange(unit, m, inCombat: false))
+                    .OrderBy(m => m.pawn.Position.DistanceToSquared(at)).Take(CommandCapacity1945)) team.Add(m);
+            }
+            else
+            {
+                RaidUnit entry = null;
+                int entryD = int.MaxValue;
+                foreach (RaidUnit t in unit.children)
+                {
+                    if (!Leads(t)) continue;
+                    int d = t.leader.Position.DistanceToSquared(at);
+                    if (d < entryD && t.members.Any(m => Present(m) && Ready(m))) { entryD = d; entry = t; }
+                }
+                if (entry != null) team.AddRange(entry.members.Where(m => Present(m) && Ready(m)));
+            }
+            why = "no team";
+            if (team.Count == 0) return false;
+            team = RaidStackUp.WithBreacher(unit, team, danger);
+            why = unit.StackUp.directEntryUntilTick > tick ? "after timeout" : "no slots";
+            if (!RaidStackUp.TryBeginWallBreach(unit, team, barrier, dir, interior, map, danger, tick)) return false;
+            why = "";
+            // The rest covers the breach from a few cells back on the squad's side.
+            IntVec3 back = at - new IntVec3(dir.x * (int)PerimeterSupportBack, 0, dir.z * (int)PerimeterSupportBack);
+            IntVec3 support = back.InBounds(map) ? SafeCoverPoint(back, map, danger, faction, IntVec3.Invalid, tick, PerimeterSupportBack, team[0].pawn.Position) : IntVec3.Invalid;
+            if (!support.IsValid) return true;
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (team.Contains(m) || !Ready(m) || m.breacherHold || old && !InVoiceRange(unit, m, inCombat: false)) continue;
+                RaidDuties.Order(m, RaidOrder.Support, support, SupportRadius, tick);
+            }
+            return true;
         }
 
         // The squad's (or its teams') freshest contact standing in an uncleared indoor room.
@@ -1019,20 +1305,36 @@ namespace Helodrace.RaidAI
         {
             sledgehammerBreach ??= DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
             Building first = null;
+            Pawn basher = null;
             int count = 0;
             for (int i = 0; i < members.Count; i++)
             {
                 Pawn pawn = members[i].pawn;
                 Job job = pawn.CurJob;
-                if (job == null || job.def != JobDefOf.AttackMelee && (job.def != sledgehammerBreach || sledgehammerBreach == null)) continue;
+                if (job == null) continue;
+                // Step 17: digging through a wall (sappers) counts as bashing it.
+                if (job.def != JobDefOf.AttackMelee && job.def != JobDefOf.Mine && (job.def != sledgehammerBreach || sledgehammerBreach == null)) continue;
                 if (!(job.targetA.Thing is Building b) || !b.Spawned || b.Faction == null || faction == null || !b.Faction.HostileTo(faction)) continue;
                 if (!pawn.Position.InHorDistOf(b.Position, AssaultBashRange)) continue;
-                if (first == null) first = b;
+                if (first == null) { first = b; basher = pawn; }
                 else if (!b.Position.InHorDistOf(first.Position, AssaultBashRange)) continue;
                 count++;
             }
-            return count >= AssaultMinBashers ? first : null;
+            if (first == null) return null;
+            if (count >= AssaultMinBashers) return first;
+            // Step 17: one member at the wall with the squad right behind him is enough: they stack up
+            // together instead of leaving him to bash alone.
+            int near = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                Pawn pawn = members[i].pawn;
+                if (pawn != basher && pawn.Spawned && !pawn.Dead && !pawn.Downed && pawn.Position.InHorDistOf(first.Position, AssaultSquadNear)) near++;
+            }
+            return near >= AssaultMinNearSquadmates ? first : null;
         }
+
+        public const float AssaultSquadNear = 12f;
+        public const int AssaultMinNearSquadmates = 2;
 
         private static bool EnterRoom(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, IntVec3 threat, int tick,
             bool assault = false, IntVec3? breach = null)
@@ -1060,7 +1362,7 @@ namespace Helodrace.RaidAI
             bool old = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
             // 1945: only the squad leader orders the entry, after his contact decision has settled
             // (a building assault has no contact decision to wait for).
-            if (old && (!Leads(unit) || !assault && (!Decided(unit) || tick - unit.lastDecisionTick < ReviewIntervalTicks))) return false;
+            if (old && (!Leads(unit) || !assault && (!Decided(unit) || tick - unit.lastDecisionTick < PostDecisionDelay1945))) return false;
             IntVec3 from = Leads(unit) ? unit.leader.Position : members[0].pawn.Position;
             IntVec3 door = rooms.FindEntryDoor(from, room, map, danger, faction);
             // Step 16: no usable door, so the wall the squad is breaking is the way in.
@@ -1184,7 +1486,8 @@ namespace Helodrace.RaidAI
                 {
                     RaidMember m = members[i];
                     if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
-                    if (!InVoiceRange(squad, m, inCombat: true) || Pinned(m)) continue;
+                    // Step 17: a building assault without contact is called at the normal voice range.
+                if (!InVoiceRange(squad, m, inCombat: !assault) || Pinned(m)) continue;
                     if (pass == 0)
                     {
                         if (!ManeuverRole(m) || entering >= CommandCapacity1945 || m.order == RaidOrder.Advance && m.orderFocus == interior) continue;

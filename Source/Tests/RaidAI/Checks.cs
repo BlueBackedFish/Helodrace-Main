@@ -31,6 +31,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 14: pre-breach stack-up (exposure cone, wall-shoulder slots, Forming -> Prep peek and frag -> Execute together, withdrawal and timeout aborts).
 // Step 15: no freeze when the player shoots first (close in out of range or sight, blind hold recovery), the Marine sledgehammer, the solo breacher leash.
 // Step 16: orders replace the Lord's wall bashing, the walled-colony stack-up and breach without contact, the drone operator follows, no fire line without an objective.
+// Step 17: reflexes under fire (duck to cover, buddies, emergency smoke), no halt on a trap, cover-first orders, the 1945 sledgehammer without a walk lockout, the perimeter wall breach.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -394,11 +395,13 @@ public sealed class Checks : GameComponent
             }
             case 13:
             {
-                // 1945: after the squad leader's 120-tick delay the whole squad holds around its position.
+                // 1945: after the squad leader's delay (90 ticks, Step 17) the whole squad holds around its position.
                 var members = Present(lowForce).ToList();
                 if (!members.Any(m => m.order == RaidOrder.Hold)) return;
                 orderTick = members.Where(m => m.order == RaidOrder.Hold).Min(m => m.orderTick);
-                Check(orderTick - hitTick >= 120, $"1945 squad leader decides {orderTick - hitTick} ticks after the first hit");
+                int reaction = lowForce.doctrine.contactReactionTicks;
+                Check(reaction == 90 && reaction > highForce.doctrine.contactReactionTicks && orderTick - hitTick >= reaction,
+                    $"1945 squad leader decides {orderTick - hitTick} ticks after the first hit (doctrine {reaction}, slower than the Marine {highForce.doctrine.contactReactionTicks})");
                 Check(members.All(m => m.order == RaidOrder.Hold && m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidHold
                         || m.order == RaidOrder.None && Danger.InFunnel(lowForce.faction, m.pawn.Position)),
                     "1945 squad: every member outside a funnel gets HD_RaidHold where it stands");
@@ -410,7 +413,8 @@ public sealed class Checks : GameComponent
                 int kept = members.Count(m => m.order == RaidOrder.Hold && m.pawn.CurJob != null && m.pawn.CurJob.startTick < m.orderTick);
                 Check(stale.Count == 0, $"Duty change replaces move/wait Jobs at once ({members.Count - kept} replaced, {kept} fighting or evasion ({evasion}) Jobs kept, order tick {orderTick}); stale: " + string.Join(",", stale));
                 Check(lowForce.roots[0].contactState == UnitContactState.AwaitingOrders, "1945 contact drill state: awaiting the squad leader");
-                step = 14; deadline = tick + 300; return;
+                // Step 14 looks at hitTick + 400, whatever tick the (now faster) 1945 decision came on.
+                step = 14; deadline = Math.Max(tick, hitTick + 400) + 300; return;
             }
             case 14:
             {
@@ -466,7 +470,12 @@ public sealed class Checks : GameComponent
                 // The second and later members do not walk into the funnel one by one.
                 HashSet<IntVec3> cells = Danger.FunnelCells(Force(corridorId).faction);
                 foreach (Pawn p in outsideAtFunnel)
-                    if (p.Spawned && cells.Contains(p.Position)) enteredFunnel.Add(p);
+                    if (p.Spawned && cells.Contains(p.Position) && enteredFunnel.Add(p))
+                    {
+                        RaidMember em = Registry.MemberOf(p);
+                        Write($"tick {tick}: {p.LabelShort} entered the funnel at {p.Position}: job={p.CurJobDef?.defName} urgency={p.CurJob?.locomotionUrgency} giver={p.CurJob?.jobGiver?.GetType().Name ?? "-"} "
+                            + $"dest={p.pather?.Destination.Cell} order={em?.order}{(em?.funnelHold == true ? "F" : "")} squad={(em == null ? "-" : RaidSquadBrain.SquadOf(em).lastDecision)}");
+                    }
                 if (tick < watchUntil) return;
                 Check(enteredFunnel.Count <= 1, $"After the funnel was marked, {enteredFunnel.Count} of {outsideAtFunnel.Count} outside members entered it within 900 ticks");
                 var outsideNow = outsideAtFunnel.Where(p => p.Spawned && !p.Downed).Select(p => Registry.MemberOf(p)).ToList();
@@ -572,6 +581,7 @@ public sealed class Checks : GameComponent
                 CheckStep14(tick);
                 CheckStep15(tick);
                 CheckStep16(tick);
+                CheckStep17(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -584,6 +594,14 @@ public sealed class Checks : GameComponent
                 EndOverlayGuiCheck();
                 Check(guiError == null && guiLabelsDrawn > 0,
                     $"Step 13: with only the mod setting on, MapComponentOnGUI draws the squad banners and member labels in {guiPasses} repaint passes with no exception ({guiError?.GetType().Name}: {guiError?.Message})");
+                step = 25; deadline = Math.Max(tick, lockDue) + 600;
+                return;
+            }
+            case 25:
+            {
+                // Step 17: past the start guard, the interrupted breacher goes back to the same wall with the sledgehammer.
+                if (tick < lockDue) return;
+                CheckStep17Lockout();
                 Finish();
                 return;
             }
@@ -3122,6 +3140,297 @@ public sealed class Checks : GameComponent
         }
         finally { Discard(pawns); Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1)); }
         Write("Step 16: orders over wall bashing, walled-colony stack-up and breach, drone operator follow and fire line guard checked");
+    }
+
+    // ---- Step 17: reflexes under fire, cover-first orders, the 1945 sledgehammer and the perimeter wall breach ----
+
+    private static readonly IntVec3 S17Shooter = new IntVec3(140, 0, 170);
+
+    private void Sandbags(int x, int z0, int z1)
+    {
+        ThingDef sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
+        for (int z = z0; z <= z1; z++) GenSpawn.Spawn(ThingMaker.MakeThing(sandbags, GenStuff.DefaultStuffFor(sandbags)), new IntVec3(x, 0, z), map);
+    }
+
+    private bool Covered(IntVec3 c, IntVec3 threat) => CoverUtility.CalculateOverallBlockChance(c, threat, map) >= RaidSquadBrain.ReflexOpenBlock
+        || CoverUtility.TotalSurroundingCoverScore(c, map) >= RaidSquadBrain.ReflexGoodCover;
+
+    private string CoverText(IntVec3 c, IntVec3 threat) =>
+        $"{c} block {CoverUtility.CalculateOverallBlockChance(c, threat, map):0.00} around {CoverUtility.TotalSurroundingCoverScore(c, map):0.00}";
+
+    // The 1945 breacher whose interrupted walk must not lock him out; checked again after StartGuard ticks (step 25).
+    private Pawn lockBreacher;
+    private Thing lockWall, lockOther;
+    private int lockDue;
+    private List<Pawn> lockPawns;
+
+    // Synchronous: the hit pawn's duck to cover, buddies and emergency smoke, no halt on a trap, cover-first
+    // hold and fire base points, the 1945 sledgehammer and the perimeter wall stack-up with a direct sledgehammer breach.
+    private void CheckStep17(int tick)
+    {
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        JobDef breachDef = DefDatabase<JobDef>.GetNamed(CompSledgehammerBreach.JobDefName);
+
+        // Hit in the open with sandbags 5 cells to the side: the pawn sprints there before the leader decides.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Sandbags(121, 173, 177);
+        Pawn shooterPawn = Shooter(S17Shooter);
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            RaidMember hit = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            for (int i = 0; i < squad.members.Count; i++)
+                Place(squad.members[i].pawn, squad.members[i] == hit ? new IntVec3(120, 0, 170) : new IntVec3(ManX0 + 2 + i % 3, 0, 145 + i));
+            force.UpdateCommand(tick);
+            IntVec3 from = hit.pawn.Position;
+            Check(CoverUtility.TotalSurroundingCoverScore(from, map) < RaidSquadBrain.ReflexOpenCover && squad.decisionDueTick < 0,
+                $"Step 17: the rifleman stands in the open ({CoverText(from, S17Shooter)})");
+            RaidSquadBrain.OnCasualty(hit, DangerKind.Hit, shooterPawn, 5f, tick);
+            Job job = hit.pawn.CurJob;
+            IntVec3 cover = job?.targetA.Cell ?? IntVec3.Invalid;
+            Check(job != null && job.def == JobDefOf.Goto && job.locomotionUrgency == LocomotionUrgency.Sprint && job.expiryInterval == RaidSquadBrain.ReflexSprintTicks
+                    && cover != from && cover.InHorDistOf(from, RaidSquadBrain.ReflexCoverRadius) && Covered(cover, S17Shooter)
+                    && cover.DistanceToSquared(S17Shooter) >= from.DistanceToSquared(S17Shooter) - 4
+                    && squad.decisionDueTick == tick + force.doctrine.contactReactionTicks && hit.order == RaidOrder.None && squad.lastDecision == "Reflex: take cover",
+                $"Step 17: hit in the open, the rifleman sprints to cover at once, {force.doctrine.contactReactionTicks} ticks before the leader decides ({job?.def.defName}/{job?.locomotionUrgency} to {CoverText(cover, S17Shooter)}; due {squad.decisionDueTick}; {squad.lastDecision})");
+
+            // A trap: danger is remembered, nobody halts for it.
+            RaidMember trapped = squad.members.First(m => m != hit && m.Role.defName == "HD_RaidRole_Rifleman");
+            squad.decisionDueTick = -1;
+            squad.lastDecisionTick = -99999;
+            int marks = Danger.Marks.Count(m => m.kind == DangerKind.Trap && m.victimId == trapped.pawn.thingIDNumber);
+            RaidSquadBrain.OnCasualty(trapped, DangerKind.Trap, null, 0f, tick);
+            bool trapHalt = squad.decisionDueTick >= 0;
+            int marksAfter = Danger.Marks.Count(m => m.kind == DangerKind.Trap && m.victimId == trapped.pawn.thingIDNumber);
+            RaidSquadBrain.OnCasualty(trapped, DangerKind.Down, null, 0f, tick);
+            Check(!trapHalt && marksAfter == marks + 1 && squad.InContact(tick) && squad.decisionDueTick == tick + force.doctrine.contactReactionTicks,
+                $"Step 17: a trap is remembered as danger and reported, but schedules no halt (pending after trap: {trapHalt}); a casualty still does ({squad.decisionDueTick})");
+        }
+        finally { Discard(pawns); }
+
+        // A buddy hit in the open: the nearest squadmates stop walking and bashing, the nearest M8 carrier screens him.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        pawns = Generate(low, 1500, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            Thing far = PlayerWall(ManX0 + 2, 190);
+            IntVec3 victimCell = new IntVec3(120, 0, 160), shooterCell = new IntVec3(140, 0, 160);
+            RaidMember victim = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            RaidMember walker = squad.members.Where(m => m != victim && m.Role.defName == "HD_RaidRole_Rifleman").First();
+            RaidMember basher = squad.members.First(m => m.Role.defName == "HD_RaidRole_Scout");
+            RaidMember sl = squad.members.First(m => m.Billet.commander);
+            var placed = new Dictionary<RaidMember, IntVec3>
+            {
+                [victim] = victimCell, [walker] = new IntVec3(116, 0, 160), [basher] = new IntVec3(117, 0, 163), [sl] = new IntVec3(113, 0, 162)
+            };
+            int slot = 0;
+            foreach (RaidMember m in squad.members)
+                Place(m.pawn, placed.TryGetValue(m, out IntVec3 at) ? at : new IntVec3(ManX0 + 2 + slot % 3, 0, 145 + slot++));
+            force.UpdateCommand(tick);
+            Check(!Wears(basher.pawn) && RaidOrdnance.CarriedGrenade(sl.pawn, OrdnanceKind.Smoke) != null
+                    && squad.AllMembers.Where(m => m != sl && RaidOrdnance.CarriedGrenade(m.pawn, OrdnanceKind.Smoke) != null).All(m => m.pawn.Position.DistanceTo(victimCell) > RaidOrdnance.EmergencySmokeCarrierRange),
+                "Step 17: the squad leader is the only M8 carrier within 14 cells of the rifleman about to be hit");
+            walker.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Goto, new IntVec3(ManX0 + 4, 0, 160)), JobCondition.InterruptForced);
+            basher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, far), JobCondition.InterruptForced);
+            int walkId = walker.pawn.CurJob.loadID, bashId = basher.pawn.CurJob.loadID;
+            Check(walker.pawn.pather.Moving && basher.pawn.CurJobDef == JobDefOf.AttackMelee, "Step 17: one buddy walks west, another walks to bash a colony wall");
+            Pawn enemy = Shooter(shooterCell);
+            try
+            {
+                RaidSquadBrain.OnCasualty(victim, DangerKind.Hit, enemy, 5f, tick);
+                bool walkerStopped = walker.pawn.CurJob == null || walker.pawn.CurJob.loadID != walkId;
+                bool basherStopped = basher.pawn.CurJob == null || basher.pawn.CurJob.loadID != bashId;
+                List<RaidMember> smokes = Pending(squad.AllMembers, OrdnanceKind.Smoke);
+                IntVec3 screen = sl.pendingOrdnanceTarget;
+                float off = screen.DistanceTo(victimCell);
+                Check(walkerStopped && basherStopped && walker.order == RaidOrder.None && basher.order == RaidOrder.None,
+                    $"Step 17: the buddies within {RaidSquadBrain.BuddyRadius} cells stop walking and bashing at once ({walker.pawn.CurJobDef?.defName}, {basher.pawn.CurJobDef?.defName})");
+                Check(smokes.Count == 1 && smokes[0] == sl && off >= RaidOrdnance.EmergencyScreenNear - 0.5f && off <= RaidOrdnance.EmergencyScreenFar + 0.5f
+                        && screen.DistanceToSquared(shooterCell) < victimCell.DistanceToSquared(shooterCell) && RaidOrdnance.InThrowRange(sl.pawn.Position, screen)
+                        && squad.lastSmokeOrderTick == tick && squad.lastDecision == "Reflex: emergency smoke",
+                    $"Step 17: the squad leader is told at once to screen the hit rifleman {off:0.0} cells toward the shooter ({screen}; {squad.lastDecision})");
+                // Within the cooldown no second screen is laid for the next hit.
+                RaidOrdnance.Clear(sl);
+                squad.lastBuddyReflexTick = -99999;
+                RaidSquadBrain.OnCasualty(victim, DangerKind.Hit, enemy, 5f, tick + 1);
+                Check(Pending(squad.AllMembers, OrdnanceKind.Smoke).Count == 0, "Step 17: no second emergency smoke inside the 900-tick smoke cooldown");
+            }
+            finally { Invulnerable.Remove(enemy); if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish); }
+        }
+        finally { Discard(pawns); }
+
+        // Cover first: a hold or fire base in the open moves into the cover within 8 cells; a safe covered cell is kept.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        Sandbags(121, 153, 157);
+        IntVec3 threatCell = new IntVec3(140, 0, 150);
+        pawns = Generate(low, 1500, out force);
+        try
+        {
+            IntVec3 open = new IntVec3(118, 0, 150), covered = new IntVec3(120, 0, 155);
+            Danger.Record(low, DangerKind.Hit, open, 901701, 10f, IntVec3.Invalid, tick);
+            map.avoidGrid.Regenerate();
+            IntVec3 moved = RaidSquadBrain.SafeCoverPoint(open, map, Danger, low, threatCell, tick);
+            var field = MapComponent_RaidSpatialField.For(map);
+            bool safe = Danger.DangerAt(covered) / 255f < RaidSquadBrain.SafeDangerLimit && field.ThreatPenalty(high, covered, tick) < RaidSquadBrain.SafeThreatLimit;
+            IntVec3 kept = RaidSquadBrain.SafeCoverPoint(covered, map, Danger, high, threatCell, tick);
+            Check(Danger.DangerAt(open) > 0 && !Danger.InFunnel(low, open) && moved != open && moved.InHorDistOf(open, RaidSquadBrain.SafeCoverRadius) && Covered(moved, threatCell)
+                    && !Danger.InFunnel(low, moved) && !Danger.IsChoke(moved) && (!safe || kept == covered),
+                $"Step 17: SafeCoverPoint moves a hold off the open danger cell into cover ({CoverText(moved, threatCell)}) and keeps a safe covered cell ({kept}, safe {safe})");
+
+            // The 1945 halt and the Marine fire base use it.
+            RaidUnit squad = force.roots.Single();
+            RaidMember exposed = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, squad.members[i] == exposed ? open : new IntVec3(108 + i % 4, 0, 142 + i / 4));
+            force.UpdateCommand(tick);
+            squad.ReportContact(tick);
+            squad.threatCell = threatCell;
+            RaidSquadBrain.Decide(squad, tick);
+            Check(squad.lastDecision == "Decide: halt" && exposed.order == RaidOrder.Hold && exposed.orderFocus != open && Covered(exposed.orderFocus, threatCell)
+                    && exposed.orderFocus.InHorDistOf(open, RaidSquadBrain.SafeCoverRadius) && squad.members.All(m => m.order == RaidOrder.Hold),
+                $"Step 17: the 1945 halt puts the rifleman in the open on a covered hold point ({CoverText(exposed.orderFocus, threatCell)}; {squad.lastDecision})");
+        }
+        finally { Discard(pawns); }
+        pawns = Generate(high, 2000, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0];
+            List<RaidMember> all = squad.AllMembers.ToList();
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(100 + i % 4, 0, 160 + i / 4));
+            for (int i = 0; i < alpha.members.Count; i++) Teleport(alpha.members[i].pawn, new IntVec3(116 + i, 0, 151));
+            force.UpdateCommand(tick);
+            alpha.ReportContact(tick);
+            alpha.threatCell = threatCell;
+            RaidSquadBrain.Decide(alpha, tick);
+            IntVec3 fireBase = alpha.members[0].orderFocus;
+            Check(alpha.members.All(m => m.order == RaidOrder.Support && m.orderFocus == fireBase) && Covered(fireBase, threatCell)
+                    && fireBase.InHorDistOf(new IntVec3(117, 0, 151), RaidSquadBrain.SafeCoverRadius),
+                $"Step 17: a Marine team hit in the open sets its fire base in the cover nearby ({CoverText(fireBase, threatCell)}; {alpha.lastDecision})");
+        }
+        finally { Discard(pawns); }
+        Invulnerable.Remove(shooterPawn);
+        if (!shooterPawn.Destroyed) shooterPawn.Destroy(DestroyMode.Vanish);
+
+        // The 1945 squad's sledgehammer; its walk to a wall interrupted is no lockout, a failed breach is.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        pawns = Generate(low, 1500, out force);
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> wearers = squad.members.Where(m => Wears(m.pawn)).ToList();
+            Check(wearers.Count == 1 && wearers[0].Role.defName == "HD_RaidRole_AssistantSquadLeader",
+                $"Step 17: the 1945 assistant squad leader spawns wearing HD_Apparel_GW_Sledgehammer ({string.Join(",", wearers.Select(m => m.Role.defName))})");
+            RaidMember breacher = wearers[0];
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(100 + i % 4, 0, 142 + i / 4));
+            force.UpdateCommand(tick);
+            Thing wall = PlayerWall(130, 143), other = PlayerWall(130, 149);
+            breacher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, wall), JobCondition.InterruptForced);
+            bool converted = breacher.pawn.CurJobDef == breachDef && breacher.pawn.pather.Moving;
+            RaidDuties.Order(breacher, RaidOrder.Hold, breacher.pawn.Position, RaidSquadBrain.HoldRadius, tick);
+            bool interrupted = breacher.pawn.CurJobDef != breachDef;
+            // In the same tick the start guard keeps a breach that ends at once from restarting...
+            breacher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, wall), JobCondition.InterruptForced);
+            bool guarded = breacher.pawn.CurJobDef == JobDefOf.AttackMelee;
+            // ...and a failed breach locks only that barrier out.
+            BasicRaidAI.MarkBreachFailed(breacher.pawn, other);
+            breacher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, other), JobCondition.InterruptForced);
+            bool failedLocked = breacher.pawn.CurJobDef == JobDefOf.AttackMelee && BasicRaidAI.BreachFailedRecently(breacher.pawn, other)
+                && !BasicRaidAI.BreachFailedRecently(breacher.pawn, wall);
+            breacher.pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            Check(converted && interrupted && guarded && failedLocked,
+                $"Step 17: the 1945 breacher's AttackMelee becomes {breachDef.defName}; an order ends the walk ({interrupted}); same tick it is not restarted ({guarded}); a failed breach locks that wall out ({failedLocked})");
+            // Checked again after the start guard (step 25).
+            lockBreacher = breacher.pawn;
+            lockWall = wall;
+            lockOther = other;
+            lockPawns = pawns;
+            lockDue = tick + 35;
+        }
+
+        // A walled courtyard with nobody shooting: one man at its wall with the squad behind him starts a stack-up on it.
+        CheckPerimeterBreach(tick, low, breachDef);
+        Write("Step 17: duck to cover, buddy reflex and emergency smoke, no trap halt, cover-first orders, 1945 sledgehammer and perimeter breach checked");
+    }
+
+    private void CheckPerimeterBreach(int tick, Faction low, JobDef breachDef)
+    {
+        // Courtyard walls 130..151 x 172..193 owned by the player, no roof, no door: 400 open cells, outdoors.
+        const int CX0 = 130, CZ0 = 172, CX1 = 151, CZ1 = 193, WX = 140;
+        CellRect area = CellRect.FromLimits(CX0 - 10, CZ0 - 15, CX1 + 3, CZ1 + 3);
+        Clear(area);
+        foreach (IntVec3 c in CellRect.FromLimits(CX0, CZ0, CX1, CZ1).EdgeCells) PlayerWall(c.x, c.z);
+        Thing wall = new IntVec3(WX, 0, CZ0).GetEdifice(map);
+        Room yard = new IntVec3(WX, 0, CZ0 + 5).GetRoom(map);
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.members.ToList();
+            RaidMember breacher = all.First(m => Wears(m.pawn));
+            RaidMember basher = all.First(m => m.Role.defName == "HD_RaidRole_Scout");
+            int slot = 0;
+            foreach (RaidMember m in all)
+                Place(m.pawn, m == basher ? new IntVec3(WX, 0, CZ0 - 1) : m == breacher ? new IntVec3(WX - 2, 0, CZ0 - 9) : new IntVec3(WX - 6 + slot % 6, 0, CZ0 - 8 + slot++ / 6));
+            force.UpdateCommand(tick);
+            Check(wall != null && wall.Faction == Faction.OfPlayer && yard != null && yard.PsychologicallyOutdoors && yard != new IntVec3(WX, 0, CZ0 - 2).GetRoom(map)
+                    && !squad.SelfAndDescendants.Any(u => u.InContact(tick)) && squad.leader != null,
+                $"Step 17: an unroofed walled courtyard ({yard?.OpenRoofCount} open cells), outdoors on both sides of its player wall, and a 1945 squad out of contact");
+            // The breacher started on a wall and was interrupted on the way: the start guard stands this tick.
+            breacher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, wall), JobCondition.InterruptForced);
+            bool started = breacher.pawn.CurJobDef == breachDef;
+            basher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, wall), JobCondition.InterruptForced);
+            List<RaidMember> present = all.Where(m => m.pawn.Spawned).ToList();
+            Check(started && basher.pawn.CurJobDef == JobDefOf.AttackMelee && RaidSquadBrain.BashedBarrier(present, low) == wall,
+                "Step 17: one scout bashing the courtyard wall with the squad within 12 cells is the squad at the wall");
+            RaidSquadBrain.Review(squad, tick);
+            StackUpState stack = squad.StackUp;
+            List<RaidMember> team = stack.entryTeam.ToList();
+            Check(squad.HasActiveStackUp && stack.assault && stack.targetRoomId < 0 && stack.barrier == wall && stack.stage == StackUpStage.Forming
+                    && stack.entryDir == IntVec3.North && stack.interiorCell.GetRoom(map) == yard && team.Count >= 2 && team[1] == breacher
+                    && team.All(m => m.order == RaidOrder.Move && stack.slots.Contains(m.orderFocus)) && squad.lastDecision == "Assault: breach perimeter wall",
+                $"Step 17: the review stacks the entry team (breacher in slot 1) on the perimeter wall ({StackText(squad)}; {OrdersText(team)})");
+            // At the slots: Prep breaks the wall with the sledgehammer directly, past the start guard.
+            for (int i = 0; i < team.Count; i++) Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]);
+            int t = tick + RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            Job breach = breacher.pawn.CurJob;
+            Check(stack.stage == StackUpStage.Prep && breach != null && breach.def == breachDef && breach.targetA.Thing == wall && squad.lastDecision == "StackUp:Prep(Breach)",
+                $"Step 17: in Prep the breacher takes {breachDef.defName} on the wall directly ({breacher.pawn.CurJobDef?.defName}; {StackText(squad)})");
+            // His step to the work spot is not cut short by an order or a buddy's reflex.
+            bool keep = !RaidDuties.IsMoveOrWait(breacher.pawn, breach);
+            RaidDuties.Interrupt(breacher.pawn, urgent: false);
+            Check(keep && breacher.pawn.CurJob == breach, $"Step 17: the Prep breach is not a move job, also while walking to the wall (moving {breacher.pawn.pather.Moving})");
+            // The wall falls: through, and the stack-up ends after the surge.
+            wall.Destroy(DestroyMode.KillFinalize);
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            int executeTick = t;
+            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && m.orderFocus == stack.interiorCell && m.orderTick == executeTick),
+                $"Step 17: once the wall is broken the entry team goes through together ({OrdersText(team)}; {StackText(squad)})");
+            RaidStackUp.TickUnit(squad, map, executeTick + RaidStackUp.PerimeterExecuteTicks);
+            Check(!squad.HasActiveStackUp && squad.lastDecision == "StackUp:Breached", $"Step 17: the perimeter breach ends after the surge ({squad.lastDecision})");
+        }
+        finally { Discard(pawns); Clear(area); }
+    }
+
+    // Step 25: the breacher interrupted on his way to a wall takes the sledgehammer to it again after the start guard.
+    private void CheckStep17Lockout()
+    {
+        JobDef breachDef = DefDatabase<JobDef>.GetNamed(CompSledgehammerBreach.JobDefName);
+        try
+        {
+            lockBreacher.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, lockWall), JobCondition.InterruptForced);
+            Check(lockBreacher.CurJobDef == breachDef && lockBreacher.CurJob.targetA.Thing == lockWall,
+                $"Step 17: {GenTicks.TicksGame - lockDue + 35} ticks after his walk was interrupted the breacher takes {breachDef.defName} to the same wall again, not locked out for 900 ticks ({lockBreacher.CurJobDef?.defName})");
+        }
+        finally
+        {
+            Discard(lockPawns);
+            foreach (Thing w in new[] { lockWall, lockOther }) if (w != null && !w.Destroyed) w.Destroy(DestroyMode.Vanish);
+        }
     }
 
     private void AfterLoad()

@@ -229,6 +229,55 @@ namespace Helodrace.RaidAI
             return carrier;
         }
 
+        public const float EmergencySmokeCarrierRange = 14f, EmergencyScreenNear = 4f, EmergencyScreenFar = 6f;
+
+        /// <summary>
+        /// Step 17: a squadmate was hit in the open. One smoke carrier of the squad within
+        /// <see cref="EmergencySmokeCarrierRange"/> cells of him (one not shooting first, then the
+        /// nearest) screens him: 4 to 6 cells from him toward the shooter, or on him when the shooter
+        /// is that close. The smoke cooldown applies. Returns the member given the order, or null.
+        /// </summary>
+        public static RaidMember TryAssignEmergencySmoke(RaidUnit squad, IntVec3 victimPos, IntVec3 shooter, Map map, int tick)
+        {
+            if (squad == null || map == null || !victimPos.InBounds(map) || !shooter.IsValid) return null;
+            if (tick - squad.lastSmokeOrderTick < SmokeCooldownTicks) return null;
+            float rangeSquared = EmergencySmokeCarrierRange * EmergencySmokeCarrierRange;
+            var carriers = new List<RaidMember>(4);
+            foreach (RaidMember m in squad.AllMembers)
+                if (Available(m, tick) && m.pawn.Map == map && m.pawn.Position.DistanceToSquared(victimPos) <= rangeSquared
+                    && CarriedGrenade(m.pawn, OrdnanceKind.Smoke) != null) carriers.Add(m);
+            if (carriers.Count == 0) return null;
+            // Not shooting first, then the nearest to the victim.
+            carriers.Sort((a, b) =>
+            {
+                bool sa = a.pawn.CurJobDef == JobDefOf.AttackStatic, sb = b.pawn.CurJobDef == JobDefOf.AttackStatic;
+                if (sa != sb) return sa ? 1 : -1;
+                return a.pawn.Position.DistanceToSquared(victimPos).CompareTo(b.pawn.Position.DistanceToSquared(victimPos));
+            });
+            float dx = shooter.x - victimPos.x, dz = shooter.z - victimPos.z;
+            float length = System.MathF.Sqrt(dx * dx + dz * dz);
+            var screens = new List<IntVec3>(4);
+            if (length > EmergencyScreenFar)
+                for (float k = EmergencyScreenFar; k >= EmergencyScreenNear; k -= 1f)
+                {
+                    var c = new IntVec3(victimPos.x + (int)System.MathF.Round(dx / length * k), 0, victimPos.z + (int)System.MathF.Round(dz / length * k));
+                    if (c.InBounds(map) && c.Standable(map) && !screens.Contains(c)) screens.Add(c);
+                }
+            screens.Add(victimPos);
+            for (int s = 0; s < screens.Count; s++)
+                for (int i = 0; i < carriers.Count; i++)
+                {
+                    RaidMember m = carriers[i];
+                    IntVec3 target = screens[s];
+                    if (!InThrowRange(m.pawn.Position, target) || !InventoryGrenadeUtility.CanThrowAt(m.pawn, target, MaxThrowRange)) continue;
+                    squad.lastSmokeOrderTick = tick;
+                    Assign(m, OrdnanceKind.Smoke, target, tick);
+                    squad.RecordDecision("Reflex: emergency smoke", tick);
+                    return m;
+                }
+            return null;
+        }
+
         /// <summary>
         /// A frag at an observed enemy 5 to 13 cells from a carrier who sees it, with no friendly
         /// within <see cref="FragFriendlySafeRadius"/> of the cell and past the doctrine's hurdle.

@@ -228,9 +228,16 @@ namespace Helodrace.RaidAI
             JobDef def = job.def;
             if (def == JobDefOf.Goto || def == JobDefOf.Wait || def == JobDefOf.Wait_Wander || def == JobDefOf.GotoWander
                 || def == JobDefOf.Wait_MaintainPosture) return true;
-            if (def == JobDefOf.AttackMelee) return !(job.targetA.Thing is Pawn) || pawn.pather != null && pawn.pather.Moving;
             sledgehammerBreach ??= DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
-            if (def != null && def == sledgehammerBreach)
+            bool hammer = def != null && def == sledgehammerBreach;
+            if (def == JobDefOf.AttackMelee || hammer)
+            {
+                // Step 17: breaking the stack-up's barrier in Prep is kept, also on the step to the work spot.
+                RaidMember breaching = job.targetA.Thing is Building ? GameComponent_RaidForces.Instance?.MemberOf(pawn) : null;
+                if (breaching != null && RaidStackUp.IsPrepBreachJob(breaching, job)) return false;
+            }
+            if (def == JobDefOf.AttackMelee) return !(job.targetA.Thing is Pawn) || pawn.pather != null && pawn.pather.Moving;
+            if (hammer)
             {
                 if (pawn.pather != null && pawn.pather.Moving) return true;
                 RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
@@ -239,9 +246,12 @@ namespace Helodrace.RaidAI
                 RaidUnit squad = RaidSquadBrain.SquadOf(member);
                 return squad.HasActiveStackUp && squad.StackUp.stage == StackUpStage.Forming && squad.StackUp.entryTeam.Contains(member);
             }
+            // Step 17: a member quiet for a second in Wait_Combat takes a new order at once.
             return def == JobDefOf.Wait_Combat && !pawn.stances.FullBodyBusy
-                && GenTicks.TicksGame - pawn.mindState.lastAttackTargetTick > 120;
+                && GenTicks.TicksGame - pawn.mindState.lastAttackTargetTick > WaitCombatQuietTicks;
         }
+
+        public const int WaitCombatQuietTicks = 60;
 
         /// <summary>
         /// The Lord rewrites every duty when its toil changes, a pawn joins or goes down.

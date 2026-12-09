@@ -57,6 +57,8 @@ namespace Helodrace.RaidAI
         [Unsaved] public bool breacherHold;
         [Unsaved] public int breacherReleaseTick = -99999;
         [Unsaved] public IntVec3 breacherGoal = IntVec3.Invalid;
+        // Step 17: the last time this member reacted on its own to being shot at (RaidSquadBrain.ReactToUnderFire).
+        [Unsaved] public int lastReflexTick = -99999;
 
         public RaidBillet Billet => unit.def.billets[billetIndex];
         public RaidRoleDef Role => Billet.role;
@@ -102,6 +104,8 @@ namespace Helodrace.RaidAI
         [Unsaved] public int shotsFiredWindow, shotsReceivedWindow, fireWindowStartTick;
         // When the unit last ordered a smoke screen and a frag (RaidOrdnance cooldowns).
         [Unsaved] public int lastSmokeOrderTick = -99999, lastFragOrderTick = -99999;
+        // Step 17: the last time squadmates were stopped to return fire for a hit buddy.
+        [Unsaved] public int lastBuddyReflexTick = -99999;
         // What the unit knows of the enemy (design 2.2); rebuilt after a load.
         [Unsaved] private UnitSituation situation;
         public UnitSituation Situation => situation ??= new UnitSituation();

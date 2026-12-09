@@ -598,3 +598,25 @@
     - 전(Before): `AttackMelee`/`HD_SledgehammerBreach`가 3,600틱 유지되어 모든 명령 무시, `Landry` 맵 끝 110.9칸 고립, `funnelHold`가 걸려도 함정 복도 진입, `obj=Invalid`에서 `rfl=True`.
     - 후(After): `funnelHold`(`Wait_Combat` 정지), `Ordnance: frag/smoke`(`HD_ThrowInventoryGrenade`), `PlatoonBrain: COA`, `CloseIn: blind hold -> advance`, `Maneuver1945: support+flank`가 실정착지에서 정상 작동, 드론 운용병(`Brooks`)이 본대 뒤 24칸 거리까지 추종, `obj=Invalid` RFL 오작동 0건.
 - **후속 관찰 과제**: 1945 재시뮬레이션에서 함정(`DangerKind.Trap`) 피격 시 사격자 없이 `Decide: halt`가 발동해 분대가 900틱 대기하는 장면이 남아 있음 → `DangerKind.Trap`(사격자 없음)은 `DangerMemory`/`FatalFunnel`만 기록하고 `Decide: halt`를 생략하도록 다음 패치에서 보완 필요.
+
+### Step 17: 피격 즉시 반사 행동 + 엄폐 우선 명령 + 1945/해병 돌파 공구·외벽 스택업
+
+#### Step 17 결과 (2026-12-10)
+
+- **구현**:
+  - `RaidSquadBrain.OnCasualty`: 함정(`DangerKind.Trap`)은 위험 기억·깔때기 검토·접촉 보고만 하고 `decisionDueTick`을 잡지 않는다(사격자 없는 900틱 정지 제거). 사격자가 있으면 `ReactToUnderFire`(사건 구동, 분대 1회 훑기).
+    - 피격자: 사격자 기준 개활지(`CalculateOverallBlockChance` < 0.30, 주변 엄폐 < 0.35)면 `FindImmediateCover`(6칸, 사격자에 더 가깝지 않고 깔때기·통로 아님, 차단 ≥ 0.30 또는 주변 ≥ 0.40, 위험·위협·밀집 감점)로 질주 `Goto`(만료 90틱). 엄폐 안이거나 엄폐가 없으면 이동·대기 Job만 끊어 응사. 통로·깔때기 칸에서는 멈추지 않는다. 근접 공격자, 철수·징집·정신 상태·외부 제압 반응·스택업 진입조·드론 운용병 제외. 구성원당 60틱 1회.
+    - 동료: 12칸 안 가장 가까운 3명의 이동·대기·벽 두드리기 Job을 끊는다(분대당 60틱 1회). 개활지 피격이면 `RaidOrdnance.TryAssignEmergencySmoke`: 14칸 안 연막 휴대자(사격 중 아닌 쪽 → 가까운 쪽)가 피격자에서 사격자 쪽 4~6칸(가까우면 피격자 칸)에 연막, 연막 쿨다운 적용. 판단 태그 `Reflex: take cover`/`Reflex: buddies return fire`/`Reflex: emergency smoke`.
+  - `SafeCoverPoint`(8칸, 판단 때만): `HoldPoint`·`Center`가 사용. 제자리가 엄폐·안전하면 유지, 아니면 엄폐·주변 엄폐·위험·위협·거리·위협 쪽 접근 감점 점수 최고 칸. `PostDecisionDelay1945 = 60`, `PostDecisionDelayModern = 90`(기존 180). `Maneuver1945`은 개활지·무명령 → 정지 → 나머지 순으로 지시. `Wait_Combat` 정지 창 120 → 60틱. 1945 `contactReactionTicks` 120 → 90(해병 45보다 느림 유지).
+  - 돌파 공구: `RaidAI_1945.xml` 부분대장 billet에 `HD_Apparel_GW_Sledgehammer`. `BasicRaidAI` 시작 방지 30틱(`StartGuardTicks`)과 실패 잠금 900틱(`MarkBreachFailed`, `JobDriver_SledgehammerBreach`의 `Incompletable`/`Errored` 종료) 분리 — 걸어가다 끊긴 돌파는 잠기지 않는다. `RaidStackUp.Breach`가 슬레지해머 Job을 직접 만든다(최근 실패·작업 칸 없음·예약 불가일 때만 `AttackMelee`). Prep 중 장벽 대상 돌파·근접 Job은 `IsMoveOrWait`에서 끊기지 않는다(작업 칸까지 걷는 중 포함).
+  - 외벽 스택업: `BashedBarrier`에 `Mine` 포함, 1명이 두드려도 분대원 2명이 12칸 안이면 인정. `AssaultBuilding`은 실내 방 진입이 안 되면(실내 방 없음, 문·슬롯·음성 범위 부족) `BreachPerimeter` → `RaidStackUp.TryBeginWallBreach`(`targetRoomId = -1`): 분대 쪽 칸(가장 가까운 구성원이 닿는 칸)에서 스택, Prep에서 장벽 파괴, Execute 240틱 뒤 `StackUp:Breached`. 실패 이유를 `Assault: no stack-up (...)`로 남긴다. 벽 양쪽이 같은 야외 방이면 슬롯 제외 규칙을 적용하지 않는다. 벽 돌파(문 없음)는 Prep에서 장벽으로 잡고 엿보기·투척을 생략한다. 1945 건물 강습 진입은 일반 음성 범위(12칸).
+- **검증 (최종 코드 기준)**:
+  - 빌드 경고 0·오류 0, `RaidAIPlanner.Tests` PASS.
+  - `Start-Checks.ps1` (`raidai-s17-final-chk4`): **PASS 355 / FAIL 0**(Step 17 21개 추가, job loop 0).
+  - **`외부인들6.rws` 실정착지 시뮬레이션 (`trace_marine_s17_final.txt`, `trace_1945_s17_final.txt`)**:
+    - Marine(HIGH): `HD_SledgehammerBreach` **63회**, `StackUp` **19회**, `Decide: halt` 0회.
+    - 1945(LOW): `HD_SledgehammerBreach` **30회**(기존 0회), `StackUp` **16회**, `Reflex` **2회**, 오류·job loop 0건.
+  - **성능 프로파일링 (`Start-Profile.ps1`, 1,800틱 교대 2쌍)**:
+    - Vanilla: `2.2228` / `2.3741 ms/tick` (평균 **`2.2984 ms/tick`**, wall `29.3s`).
+    - Doctrine: `2.3754` / `2.3753 ms/tick` (평균 **`2.3754 ms/tick`**, wall `27.5~28.0s`).
+    - **Delta: `+3.35%`** (목표 +10% 이내 여유 달성).

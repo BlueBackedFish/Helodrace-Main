@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Helodrace.Tactics;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -117,6 +118,9 @@ namespace Helodrace.RaidAI
             outSlots.Clear();
             if (entryDir == IntVec3.Zero || !breachCell.InBounds(map) || !from.IsValid) return false;
             Room interiorRoom = (breachCell + entryDir).GetRoom(map);
+            // Step 17: a wall with the same open air on both sides has no interior to keep the slots out of.
+            IntVec3 front = breachCell - entryDir;
+            if (interiorRoom != null && front.InBounds(map) && front.GetRoom(map) == interiorRoom) interiorRoom = null;
             var perp = new IntVec3(-entryDir.z, 0, entryDir.x);
             IntVec3 back1 = breachCell - entryDir, back2 = breachCell - Scale(entryDir, 2);
             for (int pass = 0; pass < 2 && outSlots.Count < MaxSlots; pass++)
@@ -181,9 +185,27 @@ namespace Helodrace.RaidAI
             Map map, MapComponent_RaidDanger danger, int tick, bool assault = false)
         {
             if (squad == null || entryTeam.Count == 0 || targetRoom == null) return false;
+            IntVec3 dir = ResolveEntryDir(breachCell, targetRoom, map);
+            return Begin(squad, entryTeam, breachCell, dir, targetRoom.ID, null, interiorCell, map, danger, tick, assault);
+        }
+
+        /// <summary>
+        /// Step 17: a stack-up on a hostile perimeter wall or door with no indoor room behind it (a
+        /// walled, unroofed courtyard). The barrier is broken in Prep and the team goes through to
+        /// <paramref name="interiorCell"/>; no room is checked or cleared (targetRoomId -1).
+        /// </summary>
+        public static bool TryBeginWallBreach(RaidUnit squad, List<RaidMember> entryTeam, Building barrier, IntVec3 dir, IntVec3 interiorCell,
+            Map map, MapComponent_RaidDanger danger, int tick)
+        {
+            if (squad == null || entryTeam.Count == 0 || barrier == null || !barrier.Spawned) return false;
+            return Begin(squad, entryTeam, barrier.Position, dir, -1, barrier, interiorCell, map, danger, tick, assault: true);
+        }
+
+        private static bool Begin(RaidUnit squad, List<RaidMember> entryTeam, IntVec3 breachCell, IntVec3 dir, int roomId, Building barrier,
+            IntVec3 interiorCell, Map map, MapComponent_RaidDanger danger, int tick, bool assault)
+        {
             StackUpState state = squad.StackUp;
             if (state.Active || tick < state.directEntryUntilTick) return false;
-            IntVec3 dir = ResolveEntryDir(breachCell, targetRoom, map);
             if (dir == IntVec3.Zero) return false;
             IntVec3 from = entryTeam[0].pawn.Position;
             var slots = new List<IntVec3>(MaxSlots);
@@ -197,7 +219,8 @@ namespace Helodrace.RaidAI
             state.breachCell = breachCell;
             state.interiorCell = interiorCell;
             state.entryDir = dir;
-            state.targetRoomId = targetRoom.ID;
+            state.targetRoomId = roomId;
+            state.barrier = barrier;
             state.slots.AddRange(slots);
             state.entryTeam.AddRange(entryTeam);
             for (int i = 0; i < entryTeam.Count; i++)
@@ -232,8 +255,10 @@ namespace Helodrace.RaidAI
             for (int i = 0; i < state.entryTeam.Count; i++)
                 if (Present(state.entryTeam[i])) present++;
             if (present == 0 || map == null) { Abort(squad, "StackUp:Abort(no team)", tick, false); return; }
-            Room room = state.interiorCell.InBounds(map) ? state.interiorCell.GetRoom(map) : null;
-            if (room == null || room.PsychologicallyOutdoors)
+            // Step 17: a perimeter wall breach has no room behind it to lose; it ends once through (TickBreached).
+            bool perimeter = state.targetRoomId < 0;
+            Room room = perimeter || !state.interiorCell.InBounds(map) ? null : state.interiorCell.GetRoom(map);
+            if (!perimeter && (room == null || room.PsychologicallyOutdoors))
             {
                 // A broken wall opens the room to the outside: the breach is through, the team goes in.
                 if (state.barrier != null && state.stage == StackUpStage.Prep) StartExecute(squad, state, tick);
@@ -250,8 +275,19 @@ namespace Helodrace.RaidAI
             {
                 case StackUpStage.Forming: TickForming(squad, state, present, tick); break;
                 case StackUpStage.Prep: TickPrep(squad, state, room, map, tick); break;
-                case StackUpStage.Execute: TickExecute(squad, state, room, map, tick); break;
+                case StackUpStage.Execute:
+                    if (perimeter) TickBreached(squad, state, tick);
+                    else TickExecute(squad, state, room, map, tick);
+                    break;
             }
+        }
+
+        public const int PerimeterExecuteTicks = 240;
+
+        // Through a perimeter wall: the team has its advance orders; the stack-up ends after a short surge.
+        private static void TickBreached(RaidUnit squad, StackUpState state, int tick)
+        {
+            if (tick - state.stageStartTick >= PerimeterExecuteTicks) Abort(squad, "StackUp:Breached", tick, false);
         }
 
         private static void TickForming(RaidUnit squad, StackUpState state, int present, int tick)
@@ -363,10 +399,13 @@ namespace Helodrace.RaidAI
                 state.prepPeekDone = true;
                 // The pointman beside the door cracks it open; a door he cannot open hides the room.
                 bool open = CrackBreach(state, map);
-                // Step 16: a wall or a door nobody can open is broken first.
-                if (!open) state.barrier = Barrier(state.breachCell, map);
-                IntVec3 hostile = open ? Peek(squad, state, room, map, tick) : IntVec3.Invalid;
-                if (!hostile.IsValid) hostile = KnownInside(squad, room, map, tick);
+                // Step 16: a wall or a door nobody can open is broken first. Step 17: a wall in the
+                // breach (no door there to crack) is a barrier too.
+                if (!open || state.breachCell.GetDoor(map) == null) state.barrier ??= Barrier(state.breachCell, map);
+                // Nobody looks or throws through a wall; a perimeter breach has no room to look into.
+                bool sight = room != null && state.barrier == null;
+                IntVec3 hostile = sight && open ? Peek(squad, state, room, map, tick) : IntVec3.Invalid;
+                if (!hostile.IsValid && sight) hostile = KnownInside(squad, room, map, tick);
                 RaidMember thrower = null;
                 if (hostile.IsValid) thrower = RaidOrdnance.TryAssignBreachFrag(squad, state.entryTeam, hostile, map, tick);
                 else if (BreachCovered(state, map, squad.force.faction, tick))
@@ -436,31 +475,59 @@ namespace Helodrace.RaidAI
         public static bool BarrierStands(Building barrier) =>
             barrier != null && barrier.Spawned && !barrier.Destroyed && !(barrier is Building_Door door && door.Open);
 
+        private static JobDef sledgehammerBreach;
+        public static JobDef SledgehammerJob => sledgehammerBreach ??= DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
+
         /// <summary>
         /// Puts the team's breacher (a sledgehammer that can take this barrier), else the pointman,
-        /// on the barrier with a melee attack: the breaching tool's own job takes that over for a
-        /// sledgehammer. Nothing when he is already on it. Returns whether a job was started.
+        /// on the barrier. Step 17: the breacher gets the sledgehammer job directly, past the raid
+        /// AI's start guard; only a breach that failed on this barrier lately, a lost work spot or a
+        /// reservation falls back to a melee attack. Nothing when he is already on it. Returns
+        /// whether a job was started.
         /// </summary>
         public static bool Breach(StackUpState state)
         {
             Building barrier = state.barrier;
             RaidMember worker = null;
+            CompSledgehammerBreach tool = null;
             for (int i = 0; i < state.entryTeam.Count && worker == null; i++)
             {
                 RaidMember m = state.entryTeam[i];
-                if (Present(m) && m.order != RaidOrder.Withdraw && CompSledgehammerBreach.WornBy(m.pawn) != null
-                    && CompSledgehammerBreach.IsValidTarget(m.pawn, barrier)) worker = m;
+                if (!Present(m) || m.order == RaidOrder.Withdraw) continue;
+                CompSledgehammerBreach worn = CompSledgehammerBreach.WornBy(m.pawn);
+                if (worn != null && CompSledgehammerBreach.IsValidTarget(m.pawn, barrier)) { worker = m; tool = worn; }
             }
             worker ??= Pointman(state);
             Pawn pawn = worker?.pawn;
             if (pawn == null || pawn.InMentalState || pawn.Drafted || pawn.jobs == null) return false;
             Job current = pawn.CurJob;
             if (current != null && current.targetA.Thing == barrier
-                && (current.def == JobDefOf.AttackMelee || current.def.defName == CompSledgehammerBreach.JobDefName)) return false;
+                && (current.def == JobDefOf.AttackMelee || current.def == SledgehammerJob)) return false;
             if (!pawn.CanReach(barrier, PathEndMode.Touch, Danger.Deadly)) return false;
-            Job job = JobMaker.MakeJob(JobDefOf.AttackMelee, barrier);
+            Job job = null;
+            if (tool != null && SledgehammerJob != null && !BasicRaidAI.BreachFailedRecently(pawn, barrier) && pawn.CanReserve(barrier)
+                && CompSledgehammerBreach.TryFindInteractionCell(pawn, barrier, out IntVec3 workCell))
+            {
+                BasicRaidAI.ClearBreachGuard(pawn);
+                job = JobMaker.MakeJob(SledgehammerJob, barrier, workCell, tool.parent);
+            }
+            job ??= JobMaker.MakeJob(JobDefOf.AttackMelee, barrier);
             pawn.jobs.StartJob(job, JobCondition.InterruptForced, resumeCurJobAfterwards: false, cancelBusyStances: true);
             return true;
+        }
+
+        /// <summary>
+        /// Step 17: the job breaking the squad's stack-up barrier in Prep. It is never cut short by an
+        /// order or a reflex, also while the breacher still walks the cell or two to his work spot.
+        /// </summary>
+        public static bool IsPrepBreachJob(RaidMember member, Job job)
+        {
+            if (member == null || job == null) return false;
+            RaidUnit squad = RaidSquadBrain.SquadOf(member);
+            if (!squad.HasActiveStackUp) return false;
+            StackUpState state = squad.StackUp;
+            return state.stage == StackUpStage.Prep && state.barrier != null && job.targetA.Thing == state.barrier
+                && (job.def == JobDefOf.AttackMelee || job.def == SledgehammerJob);
         }
 
         private static void TickExecute(RaidUnit squad, StackUpState state, Room room, Map map, int tick)

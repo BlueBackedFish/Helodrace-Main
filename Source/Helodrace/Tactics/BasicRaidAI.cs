@@ -13,8 +13,12 @@ namespace Helodrace.Tactics
     // grenade launchers. The squad AI keeps them as well.
     public static class BasicRaidAI
     {
-        private const int RetryTicks = 900, UnderbarrelCheckTicks = 180, ReloadScanTicks = 120;
+        // A breach that failed on a barrier is not retried there for RetryTicks; one that was only started
+        // (and perhaps interrupted on the walk there) is held off for StartGuardTicks, so a breach that
+        // ends at once cannot restart in the same tick.
+        private const int RetryTicks = 900, StartGuardTicks = 30, UnderbarrelCheckTicks = 180, ReloadScanTicks = 120;
         private static readonly Dictionary<int, (int target, int tick)> lastBreach = new Dictionary<int, (int, int)>();
+        private static readonly Dictionary<int, (int target, int tick)> failedBreach = new Dictionary<int, (int, int)>();
         private static readonly Dictionary<int, int> nextUnderbarrelCheck = new Dictionary<int, int>();
 
         public static bool Active => TacticalEngineSelection.Kind != TacticalEngineKind.Legacy;
@@ -35,10 +39,11 @@ namespace Helodrace.Tactics
             CompSledgehammerBreach tool = CompSledgehammerBreach.WornBy(pawn);
             if (tool == null || !CompSledgehammerBreach.IsValidTarget(pawn, target)) return null;
             int tick = GenTicks.TicksGame;
-            // A breach that just failed on this barrier falls back to vanilla
-            // rather than restarting every tick.
+            // A breach that failed on this barrier falls back to vanilla rather than restarting;
+            // one just started is not restarted in the same tick.
+            if (BreachFailedRecently(pawn, target)) return null;
             if (lastBreach.TryGetValue(pawn.thingIDNumber, out var last) && last.target == target.thingIDNumber
-                && tick - last.tick < RetryTicks) return null;
+                && tick - last.tick < StartGuardTicks) return null;
             if (!pawn.CanReserve(target) || !CompSledgehammerBreach.TryFindInteractionCell(pawn, target, out IntVec3 cell))
                 return null;
             JobDef def = DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
@@ -47,6 +52,23 @@ namespace Helodrace.Tactics
             Job breach = JobMaker.MakeJob(def, target, cell, tool.parent);
             breach.locomotionUrgency = job.locomotionUrgency;
             return breach;
+        }
+
+        /// <summary>The breach on this barrier failed (the door would not jam, the work spot was lost): no retry there for a while.</summary>
+        public static void MarkBreachFailed(Pawn pawn, Thing target)
+        {
+            if (pawn == null || target == null) return;
+            failedBreach[pawn.thingIDNumber] = (target.thingIDNumber, GenTicks.TicksGame);
+        }
+
+        public static bool BreachFailedRecently(Pawn pawn, Thing target) =>
+            pawn != null && target != null && failedBreach.TryGetValue(pawn.thingIDNumber, out var failed)
+            && failed.target == target.thingIDNumber && GenTicks.TicksGame - failed.tick < RetryTicks;
+
+        /// <summary>Drops the start guard, for a breach job the squad gives directly (RaidStackUp).</summary>
+        public static void ClearBreachGuard(Pawn pawn)
+        {
+            if (pawn != null) lastBreach.Remove(pawn.thingIDNumber);
         }
 
         public static Verb SelectUnderbarrel(Pawn pawn, Thing target, Verb fallback)
@@ -84,8 +106,10 @@ namespace Helodrace.Tactics
         internal static void Prune()
         {
             int tick = GenTicks.TicksGame;
-            foreach (int key in lastBreach.Where(entry => tick - entry.Value.tick >= RetryTicks).Select(entry => entry.Key).ToList())
+            foreach (int key in lastBreach.Where(entry => tick - entry.Value.tick >= StartGuardTicks).Select(entry => entry.Key).ToList())
                 lastBreach.Remove(key);
+            foreach (int key in failedBreach.Where(entry => tick - entry.Value.tick >= RetryTicks).Select(entry => entry.Key).ToList())
+                failedBreach.Remove(key);
             foreach (int key in nextUnderbarrelCheck.Where(entry => entry.Value <= tick).Select(entry => entry.Key).ToList())
                 nextUnderbarrelCheck.Remove(key);
         }

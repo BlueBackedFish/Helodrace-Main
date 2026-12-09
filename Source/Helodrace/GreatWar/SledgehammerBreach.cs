@@ -170,6 +170,13 @@ namespace Helodrace
                 || !CompSledgehammerBreach.IsValidTarget(pawn, Target));
             this.FailOn(() => !WorkCell.IsValid || !WorkCell.InBounds(pawn.Map)
                 || !WorkCell.Standable(pawn.Map));
+            // Only a breach that failed keeps raiders off this barrier for a while;
+            // one interrupted on the way there can be taken up again at once.
+            AddFinishAction(condition =>
+            {
+                if (condition == JobCondition.Incompletable || condition == JobCondition.Errored)
+                    Tactics.BasicRaidAI.MarkBreachFailed(pawn, job.GetTarget(TargetIndex.A).Thing);
+            });
             yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
 
             if (Target is Building_Door)
