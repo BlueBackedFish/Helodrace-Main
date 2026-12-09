@@ -53,6 +53,10 @@ namespace Helodrace.RaidAI
         [Unsaved] public int pendingOrdnanceExpireTick = -1;
         // First squad review that found the member at its Move/Advance focus; -1 until then and after each new order.
         [Unsaved] public int arrivedTick = -1;
+        // The Hold only keeps a breacher who ran ahead from leaving the squad behind (RaidSquadBrain.HoldSoloBreachers).
+        [Unsaved] public bool breacherHold;
+        [Unsaved] public int breacherReleaseTick = -99999;
+        [Unsaved] public IntVec3 breacherGoal = IntVec3.Invalid;
 
         public RaidBillet Billet => unit.def.billets[billetIndex];
         public RaidRoleDef Role => Billet.role;

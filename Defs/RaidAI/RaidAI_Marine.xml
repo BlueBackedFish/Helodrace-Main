@@ -18,6 +18,7 @@
         <inventory><HD_Grenade_M67_Item>1</HD_Grenade_M67_Item></inventory></li>
       <li><role>HD_RaidRole_Grenadier</role><pawnKind>HD_MW_HelodRifleman</pawnKind><succession>2</succession><onlyIssuedGear>true</onlyIssuedGear>
         <weaponPreset>HD_WeaponPreset_M16A4_UBGL</weaponPreset>
+        <apparel><li>HD_Apparel_GW_Sledgehammer</li></apparel>
         <inventory><HD_40mmM381HE_Round>6</HD_40mmM381HE_Round><HD_Grenade_M67_Item>2</HD_Grenade_M67_Item></inventory></li>
     </billets>
   </Helodrace.RaidAI.RaidUnitDef>

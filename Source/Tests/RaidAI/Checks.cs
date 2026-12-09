@@ -29,6 +29,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 12: deterministic mission auto-selection by doctrine, and a hostile force's radio jamming on comms and wireless drones.
 // Step 13: the decision overlay (mod setting, decision tags, real GUI label pass) and the stalling fixes (flank arrival, patrol review, stale Move, pinned in the open).
 // Step 14: pre-breach stack-up (exposure cone, wall-shoulder slots, Forming -> Prep peek and frag -> Execute together, withdrawal and timeout aborts).
+// Step 15: no freeze when the player shoots first (close in out of range or sight, blind hold recovery), the Marine sledgehammer, the solo breacher leash.
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -567,6 +568,7 @@ public sealed class Checks : GameComponent
                 CheckStep12(tick);
                 CheckStep13(tick);
                 CheckStep14(tick);
+                CheckStep15(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -2819,6 +2821,130 @@ public sealed class Checks : GameComponent
             Discard(pawns);
             if (hostile != null) { Invulnerable.Remove(hostile); if (!hostile.Destroyed) hostile.Destroy(DestroyMode.Vanish); }
         }
+    }
+
+    // ---- Step 15: no freeze when the player shoots first, the breacher's leash, the Marine sledgehammer ----
+
+    private static bool Wears(Pawn p) => CompSledgehammerBreach.WornBy(p) != null;
+
+    // Synchronous: contact decisions with the shooter out of range or behind a wall, blind holds
+    // recovered on review, the Marine fireteam's sledgehammer, the solo breacher leash and stack priority.
+    private void CheckStep15(int tick)
+    {
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+
+        // 1945: shot at from 47 cells, the squad closes in instead of halting where it stands.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(110 + i % 4, 0, 180 + i / 4));
+            force.UpdateCommand(tick);
+            IntVec3 threat = new IntVec3(160, 0, 183);
+            squad.ReportContact(tick - 200);
+            squad.ReportContact(tick);
+            squad.threatCell = threat;
+            RaidSquadBrain.Decide(squad, tick);
+            Check(squad.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == threat && m.orderRadius == RaidSquadBrain.AssaultRadius
+                    && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance) && squad.lastDecision == "Decide1945: close in (no LOS/range)",
+                $"Step 15: a 1945 squad shot at from {squad.leader.Position.DistanceTo(threat):0} cells closes in with HD_RaidAdvance instead of halting ({OrdersText(squad.members)}; {squad.lastDecision})");
+
+            // A review later: members on a blind Hold close in; one with sight of the enemy in range keeps holding.
+            RaidMember seer = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            Teleport(seer.pawn, new IntVec3(140, 0, 183));
+            foreach (RaidMember m in squad.members) RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, RaidSquadBrain.HoldRadius, tick - RaidSquadBrain.BlindHoldTicks - 40);
+            int at = tick + 1;
+            squad.ReportContact(at);
+            RaidSquadBrain.Review(squad, at);
+            var blind = squad.members.Where(m => m != seer).ToList();
+            Check(blind.All(m => m.order == RaidOrder.Advance && m.orderFocus == threat && m.orderTick == at && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance)
+                    && seer.order == RaidOrder.Hold && seer.orderFocus == seer.pawn.Position,
+                $"Step 15: on review, 1945 members holding out of range for {RaidSquadBrain.BlindHoldTicks}+ ticks without firing close in; the one {seer.pawn.Position.DistanceTo(threat):0} cells out in sight keeps holding ({OrdersText(blind)}; seer {seer.order})");
+        }
+        finally { Discard(pawns); }
+
+        // Marine: shot at from behind a wall 16 cells off, the hit team closes in and a sibling still flanks.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        pawns = Generate(high, 2000, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0];
+            Check(squad.children.All(t => t.members.Count(m => Wears(m.pawn)) == 1 && Wears(Billet(t, "HD_RaidRole_Grenadier").pawn))
+                    && squad.members.All(m => !Wears(m.pawn)),
+                "Step 15: each Marine fireteam's grenadier spawns wearing HD_Apparel_GW_Sledgehammer (one per fireteam, as in the modern organization)");
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(108 + i, 0, 158));
+            for (int t = 0; t < squad.children.Count; t++)
+                for (int i = 0; i < squad.children[t].members.Count; i++)
+                    Place(squad.children[t].members[i].pawn, new IntVec3(110 + i, 0, 165 + (t == 0 ? 0 : t == 1 ? 6 : -11)));
+            for (int z = ManZ0 + 5; z <= ManZ1 - 5; z++) Wall(118, z);
+            force.UpdateCommand(tick);
+            IntVec3 threat = new IntVec3(128, 0, 165);
+            Check(!GenSight.LineOfSight(alpha.members[0].pawn.Position, threat, map, true), "Step 15: the wall hides the shooter from the hit team");
+            alpha.ReportContact(tick - 200);
+            alpha.ReportContact(tick);
+            alpha.threatCell = threat;
+            RaidSquadBrain.Decide(alpha, tick);
+            var flankers = squad.children.Skip(1).Where(t => t.members.All(m => m.order == RaidOrder.Move && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidMove)).ToList();
+            Check(alpha.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == threat && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance)
+                    && flankers.Count >= 1 && alpha.lastDecision == "DecideModern: close in + flank",
+                $"Step 15: a Marine fireteam shot at from behind a wall closes in (HD_RaidAdvance) while {flankers.Count} sibling team(s) flank ({OrdersText(alpha.members)}; {alpha.lastDecision})");
+
+            // A fire base standing blind behind the wall for a while moves up on review.
+            IntVec3 baseCell = new IntVec3(111, 0, 165);
+            foreach (RaidMember m in alpha.members) RaidDuties.Order(m, RaidOrder.Support, baseCell, RaidSquadBrain.SupportRadius, tick - RaidSquadBrain.BlindHoldTicks - 40);
+            int at = tick + 1;
+            alpha.ReportContact(at);
+            RaidSquadBrain.Review(squad, at);
+            Check(alpha.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == threat && m.orderTick == at),
+                $"Step 15: on review, a Marine fire base on HD_RaidSupport with no sight of the shooter closes in instead of freezing ({OrdersText(alpha.members)})");
+        }
+        finally { Discard(pawns); Clear(CellRect.FromLimits(118, ManZ0, 118, ManZ1)); }
+
+        // The breacher who ran 18 cells ahead waits for the squad, and goes on once two squadmates are near.
+        Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
+        pawns = Generate(high, 2000, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0];
+            RaidMember breacher = Billet(alpha, "HD_RaidRole_Grenadier");
+            List<RaidMember> all = squad.AllMembers.ToList();
+            for (int i = 0; i < all.Count; i++)
+                Place(all[i].pawn, all[i] == breacher ? new IntVec3(128, 0, 161) : new IntVec3(108 + i % 4, 0, 160 + i / 4));
+            force.UpdateCommand(tick);
+            // The squad heads east; the breacher is ahead of it. A straggler west of the squad is not held.
+            force.Plan.objectiveCell = new IntVec3(160, 0, 161);
+            RaidMember straggler = Billet(squad.children[1], "HD_RaidRole_Grenadier");
+            Teleport(straggler.pawn, new IntVec3(ManX0 + 1, 0, 161));
+            RaidSquadBrain.Review(squad, tick);
+            Check(!straggler.breacherHold && straggler.order == RaidOrder.None,
+                $"Step 15: a breacher {straggler.pawn.Position.DistanceTo(new IntVec3(109, 0, 161)):0} cells behind the squad is not held back ({straggler.order})");
+            Check(breacher.breacherHold && breacher.order == RaidOrder.Hold && breacher.orderFocus == breacher.pawn.Position
+                    && breacher.orderRadius == RaidSquadBrain.BreacherHoldRadius && breacher.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold
+                    && all.Count(m => m.breacherHold) == 1 && squad.lastDecision == "Breacher: wait for squad",
+                $"Step 15: a breacher {breacher.pawn.Position.DistanceTo(new IntVec3(109, 0, 161)):0} cells ahead of the squad holds for it ({breacher.order}@{breacher.orderFocus}; {squad.lastDecision})");
+            RaidSquadBrain.Review(squad, tick + 30);
+            RaidSquadBrain.HoldSoloBreachers(squad, tick + 60);
+            Check(breacher.breacherHold && breacher.order == RaidOrder.Hold,
+                "Step 15: the leash holds through an out-of-contact review while the squad is still far");
+            RaidMember[] mates = all.Where(m => m != breacher && !Wears(m.pawn)).Take(2).ToArray();
+            Teleport(mates[0].pawn, new IntVec3(124, 0, 161));
+            Teleport(mates[1].pawn, new IntVec3(125, 0, 163));
+            RaidSquadBrain.HoldSoloBreachers(squad, tick + 120);
+            Check(!breacher.breacherHold && breacher.order == RaidOrder.None && !Ours(breacher.pawn) && squad.lastDecision == "Breacher: squad caught up",
+                $"Step 15: with two squadmates within {RaidSquadBrain.BreacherRejoin} cells the breacher is released ({breacher.order}; {squad.lastDecision})");
+
+            // Stack-up: the breacher joins the entry team right behind the pointman.
+            RaidMember point = alpha.Commander, ar = Billet(alpha, "HD_RaidRole_AutomaticRifleman");
+            List<RaidMember> stack = RaidStackUp.WithBreacher(squad, new List<RaidMember> { point, ar }, Danger);
+            List<RaidMember> reordered = RaidStackUp.WithBreacher(squad, new List<RaidMember> { breacher, point, ar }, Danger);
+            Check(stack.Count == 3 && stack[0] == point && stack[1] == breacher && stack[2] == ar
+                    && reordered.Count == 3 && reordered[0] == point && reordered[1] == breacher,
+                $"Step 15: the stack-up entry team takes the squad's breacher in slot 1 behind the pointman ({string.Join(",", stack.Select(m => m.Role.defName.Replace("HD_RaidRole_", "")))})");
+        }
+        finally { Discard(pawns); }
+        Write("Step 15: player-first-shot close-in, blind hold recovery, Marine sledgehammer, breacher leash and stack priority checked");
     }
 
     private void AfterLoad()

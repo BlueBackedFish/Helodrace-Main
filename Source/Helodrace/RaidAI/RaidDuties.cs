@@ -136,6 +136,8 @@ namespace Helodrace.RaidAI
             if (member.order == order && member.orderFocus == focus && member.orderRadius == radius && member.funnelHold == funnelHold) return false;
             member.order = order; member.orderFocus = focus; member.orderRadius = radius; member.orderTick = tick;
             member.funnelHold = funnelHold;
+            // Any new order replaces a breacher leash; HoldSoloBreachers sets it again after its own order.
+            member.breacherHold = false;
             member.arrivedTick = -1;
             Apply(member, changed: true);
             return true;

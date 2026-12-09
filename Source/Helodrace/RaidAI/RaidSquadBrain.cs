@@ -102,7 +102,12 @@ namespace Helodrace.RaidAI
                     RaidStackUp.TickUnit(unit, map, tick);
                 }
                 if (funnelReview || phase % ReviewIntervalTicks == 0) Review(unit, tick);
-                else if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
+                else
+                {
+                    if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
+                    // Step 15: a breacher running ahead is checked between reviews too (a member scan when there is none).
+                    if (phase % BreacherLeashTicks == 0) HoldSoloBreachers(unit, tick);
+                }
             }
         }
 
@@ -203,32 +208,40 @@ namespace Helodrace.RaidAI
             MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
             Faction faction = unit.force.faction;
             bool InFunnel(RaidMember m) => danger != null && danger.InFunnel(faction, m.pawn.Position);
+            bool modern = unit.force.doctrine.contactDrill != ContactDrill.AwaitOrders;
+            List<RaidMember> scope = (modern ? unit.members : Scope(unit)).Where(Present).ToList();
+            // Step 15: a halt or fire base only where somebody can return the fire. Shot at from beyond
+            // weapon range or from behind a wall, the unit closes in instead of standing frozen there.
+            bool closeIn = unit.threatCell.IsValid && !RaidPlaybooks.HoldsGround(unit.force)
+                && !CanEngage(scope, unit.threatCell, map) && !BehindFunnel(danger, faction, unit.threatCell);
 
-            if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders)
+            if (!modern)
             {
                 // 1945: the squad leader halts the whole squad where it stands; nobody is pulled
                 // forward. Members already inside a funnel fight their way on or out (vanilla).
-                foreach (RaidMember m in Scope(unit).Where(Present).ToList())
+                foreach (RaidMember m in scope)
                 {
                     if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    else if (closeIn) RaidDuties.Order(m, RaidOrder.Advance, unit.threatCell, AssaultRadius, tick);
                     else RaidDuties.Order(m, RaidOrder.Hold, m.order == RaidOrder.Hold ? m.orderFocus : HoldPoint(m.pawn, map, danger, faction, unit.threatCell), HoldRadius, tick);
                 }
-                unit.RecordDecision("Decide: halt", tick);
+                unit.RecordDecision(closeIn ? "Decide1945: close in (no LOS/range)" : "Decide: halt", tick);
                 return;
             }
-            // Modern: the hit team becomes a fire base where it is; other teams of the squad
-            // not in contact move to a flank.
-            var team = unit.members.Where(Present).ToList();
+            // Modern: the hit team becomes a fire base where it is (or closes in when it cannot
+            // reach the shooter from there); other teams of the squad not in contact move to a flank.
+            var team = scope;
             IntVec3 teamCenter = Center(team.Where(m => !InFunnel(m)).Select(m => m.pawn.Position).ToList(), map, danger, faction, unit.threatCell);
             foreach (RaidMember m in team)
             {
                 // The drone operator stays at his launch spot while the drone flies.
                 if (RaidDrones.IsOperatorPost(m)) continue;
                 if (InFunnel(m)) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                else if (closeIn) RaidDuties.Order(m, RaidOrder.Advance, unit.threatCell, AssaultRadius, tick);
                 else if (teamCenter.IsValid) RaidDuties.Order(m, RaidOrder.Support, teamCenter, SupportRadius, tick);
             }
             RaidUnit squad = unit.def.echelon == Echelon.Team && unit.parent != null ? unit.parent : unit;
-            unit.RecordDecision("Decide: support", tick);
+            unit.RecordDecision(closeIn ? "DecideModern: close in + flank" : "Decide: support", tick);
             // An outpost fights from where it stands; no team leaves it for a flank (N12).
             if (!unit.threatCell.IsValid || RaidPlaybooks.HoldsGround(unit.force)) return;
             MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
@@ -246,9 +259,164 @@ namespace Helodrace.RaidAI
                 side = -side;
                 if (!flank.IsValid) continue;
                 foreach (RaidMember m in others) RaidDuties.Order(m, RaidOrder.Move, flank, MoveRadius, tick);
-                unit.RecordDecision("Decide: support+flank", tick);
-                squad.RecordDecision("Decide: support+flank", tick);
+                string tag = closeIn ? "DecideModern: close in + flank" : "Decide: support+flank";
+                unit.RecordDecision(tag, tick);
+                squad.RecordDecision(tag, tick);
             }
+        }
+
+        public const float EngageRange = 28f;
+
+        /// <summary>
+        /// Whether any of the members outside a funnel stands within <see cref="EngageRange"/> of the
+        /// threat with a clear line of sight to it. One sight check per member in range, only on a decision.
+        /// </summary>
+        public static bool CanEngage(List<RaidMember> members, IntVec3 threat, Map map)
+        {
+            if (!threat.IsValid || map == null) return false;
+            for (int i = 0; i < members.Count; i++)
+            {
+                IntVec3 at = members[i].pawn.Position;
+                if (at.InHorDistOf(threat, EngageRange) && GenSight.LineOfSight(at, threat, map, true)) return true;
+            }
+            return false;
+        }
+
+        public const int BlindHoldTicks = 360, BlindNoFireTicks = 150;
+
+        /// <summary>
+        /// Step 15: members standing at the focus of a Hold or Support order for
+        /// <see cref="BlindHoldTicks"/> without firing for <see cref="BlindNoFireTicks"/>, out of
+        /// range of the threat or without sight of it (the enemy moved behind a wall), close in on
+        /// it instead of staring at the wall. Members still walking to their position, funnel,
+        /// stack-up and breacher holds, the drone operator, pinned members, a lifted fire line,
+        /// an outpost and an enemy behind a fatal funnel are left alone.
+        /// </summary>
+        public static int CloseInIfBlind(RaidUnit unit, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, IntVec3 threat, int tick)
+        {
+            if (!threat.IsValid || RaidPlaybooks.HoldsGround(unit.force) || unit.force.Plan.rflActive || unit.HasActiveStackUp) return 0;
+            bool searched = false;
+            int changed = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (m.order != RaidOrder.Hold && m.order != RaidOrder.Support || m.funnelHold || m.breacherHold || !m.orderFocus.IsValid) continue;
+                if (tick - m.orderTick < BlindHoldTicks || tick - m.pawn.mindState.lastAttackTargetTick <= BlindNoFireTicks) continue;
+                if (!m.pawn.Position.InHorDistOf(m.orderFocus, m.orderRadius + ArrivalSlack)) continue;
+                if (RaidDrones.IsOperatorPost(m) || Pinned(m)) continue;
+                IntVec3 at = m.pawn.Position;
+                if (at.InHorDistOf(threat, EngageRange) && GenSight.LineOfSight(at, threat, map, true)) continue;
+                if (!searched)
+                {
+                    searched = true;
+                    if (BehindFunnel(danger, unit.force.faction, threat)) return 0;
+                }
+                if (RaidDuties.Order(m, RaidOrder.Advance, threat, AssaultRadius, tick)) changed++;
+            }
+            if (changed > 0) unit.RecordDecision("CloseIn: blind hold -> advance", tick);
+            return changed;
+        }
+
+        // ---- Step 15: a breacher does not run ahead of its squad ----
+
+        public const float BreacherLeash = 10f, BreacherRejoin = 8f, BreacherHoldRadius = 3f;
+        public const int BreacherLeashTicks = 60, BreacherCombatTicks = 90, BreacherMaxHoldTicks = 600;
+        private static DutyDef breachingDuty;
+
+        /// <summary>A member carrying a breaching tool, or one the Lord gave the vanilla breaching duty.</summary>
+        public static bool IsBreacher(Pawn pawn)
+        {
+            if (pawn == null) return false;
+            if (CompSledgehammerBreach.WornBy(pawn) != null) return true;
+            DutyDef duty = pawn.mindState?.duty?.def;
+            if (duty == null) return false;
+            breachingDuty ??= DutyDefOf.Breaching;
+            return duty == breachingDuty;
+        }
+
+        /// <summary>
+        /// A breacher left to the Lord's duty that is more than <see cref="BreacherLeash"/> cells
+        /// from the centre of the rest of its squad and nearer than that centre to where the squad is
+        /// going (the threat, the platoon objective, else its Lord duty focus), and not fighting, holds
+        /// where it is until the squad catches up to within <see cref="BreacherRejoin"/> cells (the
+        /// centre, or two squadmates), passes it, or <see cref="BreacherMaxHoldTicks"/> go by; it is not
+        /// held again for as long. A straggler behind is never held. Only squads with a breacher pay
+        /// more than a member scan.
+        /// </summary>
+        public static int HoldSoloBreachers(RaidUnit unit, int tick)
+        {
+            if (unit.def.echelon == Echelon.Platoon || unit.force.Plan.withdrawing) return 0;
+            if (unit.HasActiveStackUp && unit.StackUp.stage == StackUpStage.Execute) return 0;
+            RaidMember breacher = null;
+            int sx = 0, sz = 0, others = 0, changed = 0;
+            List<RaidMember> breachers = null;
+            for (int u = -1; u < unit.children.Count; u++)
+            {
+                List<RaidMember> list = u < 0 ? unit.members : unit.children[u].members;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    RaidMember m = list[i];
+                    if (!Present(m)) continue;
+                    if (m.breacherHold || IsBreacher(m.pawn))
+                    {
+                        if (breacher == null) breacher = m;
+                        else (breachers ??= new List<RaidMember> { breacher }).Add(m);
+                        continue;
+                    }
+                    sx += m.pawn.Position.x; sz += m.pawn.Position.z; others++;
+                }
+            }
+            if (breacher == null) return 0;
+            List<RaidMember> all = breachers ?? new List<RaidMember>(1) { breacher };
+            // Where the squad is going: the threat in contact, the platoon's objective, else the breacher's own Lord duty focus.
+            IntVec3 goal = ThreatOf(unit, tick);
+            if (!goal.IsValid) goal = unit.force.Plan.objectiveCell;
+            for (int b = 0; b < all.Count; b++)
+            {
+                RaidMember m = all[b];
+                bool stacking = unit.HasActiveStackUp && unit.StackUp.entryTeam.Contains(m);
+                IntVec3 to = goal.IsValid ? goal : m.breacherHold ? m.breacherGoal : m.pawn.mindState.duty?.focus.Cell ?? IntVec3.Invalid;
+                var center = others > 0 ? new IntVec3(sx / others, 0, sz / others) : IntVec3.Invalid;
+                IntVec3 at = m.pawn.Position;
+                // Ahead: nearer the goal than the rest of the squad. A straggler behind is never held back.
+                bool ahead = to.IsValid && center.IsValid && at.DistanceToSquared(to) < center.DistanceToSquared(to);
+                if (m.breacherHold)
+                {
+                    bool caughtUp = at.InHorDistOf(center, BreacherRejoin) || SquadmatesNear(unit, m, BreacherRejoin) >= 2;
+                    if (others < 2 || stacking || caughtUp || !ahead || tick - m.orderTick >= BreacherMaxHoldTicks)
+                    {
+                        RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                        m.breacherReleaseTick = tick;
+                        unit.RecordDecision(caughtUp ? "Breacher: squad caught up" : "Breacher: released", tick);
+                        changed++;
+                    }
+                    continue;
+                }
+                if (others < 2 || stacking || !ahead || m.order != RaidOrder.None || at.InHorDistOf(center, BreacherLeash)) continue;
+                if (tick - m.breacherReleaseTick < BreacherMaxHoldTicks) continue;
+                if (tick - m.pawn.mindState.lastAttackTargetTick <= BreacherCombatTicks) continue;
+                if (RaidDuties.Order(m, RaidOrder.Hold, at, BreacherHoldRadius, tick))
+                {
+                    m.breacherHold = true;
+                    m.breacherGoal = to;
+                    unit.RecordDecision("Breacher: wait for squad", tick);
+                    changed++;
+                }
+            }
+            return changed;
+        }
+
+        private static int SquadmatesNear(RaidUnit unit, RaidMember breacher, float radius)
+        {
+            int near = 0;
+            IntVec3 at = breacher.pawn.Position;
+            for (int u = -1; u < unit.children.Count; u++)
+            {
+                List<RaidMember> list = u < 0 ? unit.members : unit.children[u].members;
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i] != breacher && Present(list[i]) && list[i].pawn.Position.InHorDistOf(at, radius)) near++;
+            }
+            return near;
         }
 
         /// <summary>
@@ -274,7 +442,8 @@ namespace Helodrace.RaidAI
             // Withdrawing: the squad keeps watching, but nothing replaces the withdrawal order.
             if (unit.force.Plan.withdrawing) return;
             TrackArrivals(members, tick);
-            bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
+            HoldSoloBreachers(unit, tick);
+            bool contact =unit.SelfAndDescendants.Any(u => u.InContact(tick));
             if (!contact)
             {
                 // A patrol that reached its waypoint goes on now, not at the platoon's next cycle.
@@ -286,7 +455,7 @@ namespace Helodrace.RaidAI
                 // The drone operator's post is the drone brain's to give and take back.
                 foreach (RaidMember m in members)
                 {
-                    if (m.funnelHold || RaidDrones.IsOperatorPost(m)) continue;
+                    if (m.funnelHold || m.breacherHold || RaidDrones.IsOperatorPost(m)) continue;
                     if (mission) changed |= RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
                     else if (m.order != RaidOrder.None) changed |= RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                 }
@@ -602,6 +771,8 @@ namespace Helodrace.RaidAI
                 if (!unit.HasActiveStackUp) unit.RecordDecision("EnterRoom: clear", tick);
                 return;
             }
+            // Step 15: nobody stands blind on a hold or fire base; the maneuver below then sees them assaulting.
+            CloseInIfBlind(unit, members, map, danger, threat, tick);
             if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders) Maneuver1945(unit, members, terrain, danger, threat, tick);
             else ManeuverModern(unit, terrain, danger, threat, tick);
         }
@@ -805,7 +976,8 @@ namespace Helodrace.RaidAI
             Room room, IntVec3 door, IntVec3 interior, int tick)
         {
             if (team.Count == 0) return;
-            if (!alreadyEntering && RaidStackUp.TryBegin(squad, team, door, room, interior, map, danger, tick)) return;
+            // Step 15: the squad's breacher stacks with the entry team, right behind the pointman.
+            if (!alreadyEntering && RaidStackUp.TryBegin(squad, RaidStackUp.WithBreacher(squad, team, danger), door, room, interior, map, danger, tick)) return;
             for (int i = 0; i < team.Count; i++) RaidDuties.Order(team[i], RaidOrder.Advance, interior, RoomEntryRadius, tick);
         }
 

@@ -134,7 +134,40 @@ namespace Helodrace.RaidAI
         }
 
         /// <summary>
-        /// Starts the stack-up: the entry team moves to its slots while the rest supports.
+        /// Step 15: the entry team with the squad's breacher (a sledgehammer, or the vanilla breaching
+        /// duty) in slot 1, right behind the pointman, so the breacher stacks with the team instead of
+        /// going alone. A breacher already in the team is moved there; one from elsewhere in the squad
+        /// joins unless pinned, withdrawing or in a funnel, and the team stays within <see cref="MaxSlots"/>.
+        /// Returns the given list unchanged when there is nothing to do.
+        /// </summary>
+        public static List<RaidMember> WithBreacher(RaidUnit squad, List<RaidMember> team, MapComponent_RaidDanger danger)
+        {
+            if (squad == null || team.Count == 0) return team;
+            RaidMember breacher = null;
+            for (int i = 0; i < team.Count && breacher == null; i++)
+                if (RaidSquadBrain.IsBreacher(team[i].pawn) || team[i].breacherHold) breacher = team[i];
+            if (breacher == null)
+                for (int u = -1; u < squad.children.Count && breacher == null; u++)
+                {
+                    List<RaidMember> list = u < 0 ? squad.members : squad.children[u].members;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        RaidMember m = list[i];
+                        if (!Present(m) || m.order == RaidOrder.Withdraw || SuppressionService.State(m.pawn) == SuppressionState.Pinned) continue;
+                        if (danger != null && danger.InFunnel(squad.force.faction, m.pawn.Position)) continue;
+                        if (RaidSquadBrain.IsBreacher(m.pawn) || m.breacherHold) { breacher = m; break; }
+                    }
+                }
+            if (breacher == null || team.Count > 1 && team[1] == breacher || team.Count == 1 && team[0] == breacher) return team;
+            var result = new List<RaidMember>(team);
+            result.Remove(breacher);
+            result.Insert(System.Math.Min(1, result.Count), breacher);
+            while (result.Count > MaxSlots) result.RemoveAt(result.Count - 1);
+            return result;
+        }
+
+        /// <summary>
+        /// Starts the stack-up:the entry team moves to its slots while the rest supports.
         /// False when no stack is possible here (no entry direction, no slots, a recent timeout):
         /// the caller then sends the team in directly.
         /// </summary>
