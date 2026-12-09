@@ -16,11 +16,10 @@ namespace Helodrace
     /// pawn id and the current ingest toil, so it remains stable across saves
     /// without adding another pawn component or save entry.
     /// </summary>
-    public static class CigaretteSmokingUtility
+    public static partial class CigaretteSmokingUtility
     {
         public const string CigaretteDefName = "HD_Cigarette";
 
-        private const float LightingFraction = 0.045f;
         private const string OnHandTextureRoot = "Items/Cigarette/OnHand/HD_Cigarette";
         private const string FireTextureRoot = "Items/Cigarette/OnHand/HD_CigaretteFire";
 
@@ -31,15 +30,6 @@ namespace Helodrace
         private static readonly Dictionary<int, int> LastDiagnosticTick = new Dictionary<int, int>();
         private static readonly Dictionary<int, string> LastTexturePath = new Dictionary<int, string>();
         private static readonly Dictionary<int, int> LastPuffStage = new Dictionary<int, int>();
-
-        public enum SmokingHabit
-        {
-            Neat,
-            DeepDrags,
-            LongAsh,
-            QuickPuffs,
-            ContinuousDrag
-        }
 
         public static SmokingHabit HabitFor(Pawn pawn)
         {
@@ -174,9 +164,9 @@ namespace Helodrace
             else
             {
                 BurnTimelineFor(pawn, rawProgress, out int _, out float stagePhase);
-                float inhaleEnd = habit == SmokingHabit.DeepDrags ? 0.68f : 0.55f;
+                float inhaleEnd = InhaleEndPhaseFor(habit);
                 float rise = Mathf.SmoothStep(0f, 1f,
-                    Mathf.InverseLerp(0.08f, 0.20f, stagePhase));
+                    Mathf.InverseLerp(InhaleStartPhase, 0.20f, stagePhase));
                 float fall = 1f - Mathf.SmoothStep(0f, 1f,
                     Mathf.InverseLerp(inhaleEnd - 0.15f, inhaleEnd, stagePhase));
                 inhaleStrength = Mathf.Min(rise, fall);
@@ -248,30 +238,28 @@ namespace Helodrace
 
         private static void BurnTimelineFor(Pawn pawn, float rawProgress,
             out int stage, out float stagePhase)
-        {
-            float burnProgress = Mathf.InverseLerp(LightingFraction, 1f, rawProgress);
-            SmokingHabit habit = HabitFor(pawn);
-            switch (habit)
-            {
-                case SmokingHabit.DeepDrags:
-                    burnProgress = Mathf.Pow(burnProgress, 0.86f);
-                    break;
-                case SmokingHabit.LongAsh:
-                    burnProgress = Mathf.Pow(burnProgress, 1.12f);
-                    break;
-                case SmokingHabit.QuickPuffs:
-                    burnProgress = Mathf.Pow(burnProgress, 0.94f);
-                    break;
-                case SmokingHabit.ContinuousDrag:
-                    burnProgress = Mathf.Pow(burnProgress, 0.82f);
-                    break;
-            }
+            => BurnTimelineFor(HabitFor(pawn), rawProgress, out stage, out stagePhase);
 
-            int finalStage = FinalBurnStageFor(habit);
-            float timeline = burnProgress * (finalStage - 1.001f);
-            int wholeStage = Mathf.FloorToInt(timeline);
-            stage = Mathf.Clamp(2 + wholeStage, 2, finalStage);
-            stagePhase = Mathf.Clamp01(timeline - wholeStage);
+        /// <summary>
+        /// Smoking habit and facial phase for Helodrace Facial, as plain ints so the
+        /// Facial assembly can bind it as a delegate. False when the pawn is not
+        /// smoking an HD_Cigarette.
+        /// </summary>
+        public static bool TryGetSmokingFacialState(Pawn pawn, out int habitCode, out int phaseCode)
+        {
+            habitCode = 0;
+            phaseCode = (int)SmokingFacialPhase.None;
+            if (!TryGetSmokingProgress(pawn, pawn?.carryTracker?.CarriedThing,
+                    out JobDriver_Ingest driver, out float progress))
+            {
+                return false;
+            }
+            Toil toil = CurrentToil(driver);
+            int elapsed = toil == null ? 0 : Mathf.Max(0, toil.defaultDuration - driver.ticksLeftThisToil);
+            SmokingHabit habit = HabitFor(pawn);
+            habitCode = (int)habit;
+            phaseCode = (int)FacialPhaseFor(habit, progress, elapsed);
+            return true;
         }
 
         private static void DisplayedBurnStateFor(Pawn pawn, float rawProgress,
@@ -313,17 +301,6 @@ namespace Helodrace
             return Mathf.Min(ash, stage - 1);
         }
 
-        private static int FinalBurnStageFor(SmokingHabit habit)
-        {
-            switch (habit)
-            {
-                case SmokingHabit.Neat: return 10;
-                case SmokingHabit.LongAsh: return 12;
-                case SmokingHabit.DeepDrags: return 13;
-                default: return 14;
-            }
-        }
-
         public static void TickEffects(JobDriver_Ingest driver)
         {
             Pawn pawn = driver?.pawn;
@@ -346,7 +323,8 @@ namespace Helodrace
             bool shouldExhale = false;
             if (habit == SmokingHabit.ContinuousDrag)
             {
-                shouldExhale = progress >= LightingFraction && elapsed % 42 == 24;
+                shouldExhale = progress >= LightingFraction
+                    && elapsed % ContinuousDragCycleTicks == ContinuousDragPuffTick;
             }
             else if (progress >= LightingFraction)
             {
