@@ -28,6 +28,7 @@ namespace Helodrace.Tests.RaidAI;
 // Step 10: mission playbooks (N12: doctrine eligibility, mission will, patrol, outpost, sabotage, ambush) and honest, delayed support fire.
 // Step 12: deterministic mission auto-selection by doctrine, and a hostile force's radio jamming on comms and wireless drones.
 // Step 13: the decision overlay (mod setting, decision tags, real GUI label pass) and the stalling fixes (flank arrival, patrol review, stale Move, pinned in the open).
+// Step 14: pre-breach stack-up (exposure cone, wall-shoulder slots, Forming -> Prep peek and frag -> Execute together, withdrawal and timeout aborts).
 public sealed class Checks : GameComponent
 {
     private bool started, complete, load;
@@ -565,6 +566,7 @@ public sealed class Checks : GameComponent
                 CheckSupportFire(tick);
                 CheckStep12(tick);
                 CheckStep13(tick);
+                CheckStep14(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -1614,21 +1616,29 @@ public sealed class Checks : GameComponent
         }
     }
 
-    // Synchronous: a roofed 7x7 room with a west and a south door; the west door is a fatal funnel.
-    private void CheckRoomClear(int tick)
+    private static readonly IntVec3 RoomWestDoor = new IntVec3(140, 0, 184), RoomSouthDoor = new IntVec3(144, 0, 180);
+
+    // A roofed 7x7 room (walls 140..148 x 180..188) with an unowned wooden door west and south.
+    private void BuildClearRoom()
     {
         Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
         const int RX0 = 140, RZ0 = 180, RX1 = 148, RZ1 = 188;
-        IntVec3 westDoor = new IntVec3(RX0, 0, 184), southDoor = new IntVec3(144, 0, RZ0);
         for (int x = RX0; x <= RX1; x++)
             for (int z = RZ0; z <= RZ1; z++)
             {
                 var c = new IntVec3(x, 0, z);
                 bool edge = x == RX0 || x == RX1 || z == RZ0 || z == RZ1;
                 if (!edge) { map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed); continue; }
-                if (c == westDoor || c == southDoor) GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Door, ThingDefOf.WoodLog), c, map);
+                if (c == RoomWestDoor || c == RoomSouthDoor) GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Door, ThingDefOf.WoodLog), c, map);
                 else Wall(x, z);
             }
+    }
+
+    // Synchronous: a roofed 7x7 room with a west and a south door; the west door is a fatal funnel.
+    private void CheckRoomClear(int tick)
+    {
+        BuildClearRoom();
+        IntVec3 westDoor = RoomWestDoor, southDoor = RoomSouthDoor;
         var rooms = MapComponent_RaidRoomClear.For(map);
         Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
         IntVec3 inside = new IntVec3(145, 0, 185);
@@ -1652,7 +1662,7 @@ public sealed class Checks : GameComponent
                     && interior.DistanceTo(door) >= 2f && interior.DistanceTo(door) <= 5f,
                 $"The interior cell is inside the room 2-5 cells from the door, out of funnels and passages ({interior}, {interior.DistanceTo(door):0.0} cells)");
 
-            // The squad in contact with an enemy inside: one fireteam goes in through the south door, a sibling supports outside.
+            // The squad in contact with an enemy inside: one fireteam stacks up at the south door (Step 14), a sibling supports outside.
             RaidUnit squad = force.roots.Single();
             for (int i = 0; i < pawns.Count; i++) Place(pawns[i], new IntVec3(126 + i % 4, 0, 168 + i / 4));
             force.UpdateCommand(tick);
@@ -1662,11 +1672,16 @@ public sealed class Checks : GameComponent
             alpha.threatCell = inside;
             alpha.lastDecisionTick = tick - 300;
             RaidSquadBrain.Review(squad, tick);
-            RaidUnit entry = squad.children.FirstOrDefault(t => t.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == interior && m.orderRadius == RaidSquadBrain.RoomEntryRadius));
+            StackUpState stack = squad.StackUp;
+            RaidUnit entry = squad.children.FirstOrDefault(t => t.members.All(m => m.order == RaidOrder.Move && stack.slots.Contains(m.orderFocus)
+                && m.orderRadius == RaidStackUp.SlotHoldRadius && stack.entryTeam.Contains(m)));
             List<RaidMember> outside = squad.children.Where(t => t != entry).SelectMany(t => t.members).Where(m => m.order == RaidOrder.Support).ToList();
-            Check(entry != null && entry.members.All(m => m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance)
-                    && outside.Count > 0 && outside.All(m => m.orderFocus.GetRoom(map) != room && !Danger.InFunnel(high, m.orderFocus)),
-                $"Marine entry: one fireteam advances to {interior} through the south door, a sibling supports outside at {outside.FirstOrDefault()?.orderFocus} ({RaidForceDebug.DescribeOrders(force)})");
+            Check(squad.HasActiveStackUp && stack.stage == StackUpStage.Forming && stack.breachCell == door && stack.interiorCell == interior
+                    && entry != null && entry.members.All(m => m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidMove)
+                    && outside.Count > 0 && outside.All(m => m.orderFocus.GetRoom(map) != room && !Danger.InFunnel(high, m.orderFocus)
+                        && !RaidStackUp.IsInExposureCone(m.orderFocus, door, stack.entryDir)),
+                $"Marine entry: one fireteam stacks up on the south door's wall for {interior}, a sibling supports outside the door's cone at {outside.FirstOrDefault()?.orderFocus} ({RaidForceDebug.DescribeOrders(force)})");
+            stack.Clear();
 
             // Clearing: a hostile in sight inside keeps the room uncleared; once it is gone, the raider inside clears it.
             Pawn raider = entry.members[0].pawn;
@@ -2629,6 +2644,181 @@ public sealed class Checks : GameComponent
         }
         finally { Discard(pawns); }
         Write("Step 13: decision tags, flank arrival, patrol review and stale Move recovery checked");
+    }
+
+    // ---- Step 14: pre-breach stack-up ----
+
+    private static IntVec3 Times(IntVec3 v, int k) => new IntVec3(v.x * k, 0, v.z * k);
+
+    private static string StackText(RaidUnit squad) =>
+        $"{squad.StackUp.stage} breach {squad.StackUp.breachCell} slots [{string.Join(" ", squad.StackUp.slots)}] decision {squad.lastDecision}";
+
+    // Synchronous: the exposure cone, stack slots at the 7x7 room's south door, and a Marine fireteam's
+    // Forming -> Prep (peek, pre-breach frag) -> Execute, with the withdrawal and timeout aborts.
+    private void CheckStep14(int tick)
+    {
+        // The cone: the cells straight out from the opening are exposed, the wall shoulders are not.
+        foreach (IntVec3 dir in new[] { IntVec3.North, IntVec3.East })
+        {
+            IntVec3 b = new IntVec3(50, 0, 50), perp = new IntVec3(-dir.z, 0, dir.x);
+            bool front = RaidStackUp.IsInExposureCone(b - dir, b, dir) && RaidStackUp.IsInExposureCone(b - Times(dir, 2), b, dir)
+                && RaidStackUp.IsInExposureCone(b - Times(dir, 2) + perp, b, dir) && RaidStackUp.IsInExposureCone(b, b, dir);
+            bool shoulders = !RaidStackUp.IsInExposureCone(b - dir + perp, b, dir) && !RaidStackUp.IsInExposureCone(b - dir - perp, b, dir)
+                && !RaidStackUp.IsInExposureCone(b - dir + Times(perp, 3), b, dir) && !RaidStackUp.IsInExposureCone(b - Times(dir, 2) - Times(perp, 2), b, dir);
+            Check(front && shoulders, $"Step 14: facing {dir}, the cells in front of the breach are in its exposure cone ({front}) and the wall shoulders are not ({shoulders})");
+        }
+
+        BuildClearRoom();
+        IntVec3 door = RoomSouthDoor;
+        Room room = new IntVec3(145, 0, 185).GetRoom(map);
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        IntVec3 entryDir = RaidStackUp.ResolveEntryDir(door, room, map);
+        Check(entryDir == IntVec3.North && RaidStackUp.ResolveEntryDir(RoomWestDoor, room, map) == IntVec3.East,
+            $"Step 14: entry directions run from outside into the room (south door {entryDir}, west door {RaidStackUp.ResolveEntryDir(RoomWestDoor, room, map)})");
+
+        // Slots: on the exterior shoulders, out of the cone; a fatal funnel east of the door pushes them west.
+        IntVec3 from = new IntVec3(130, 0, 172);
+        var slots = new List<IntVec3>();
+        bool open = RaidStackUp.ComputeStackSlots(door, entryDir, from, map, Danger, low, slots);
+        bool SlotOk(IntVec3 c, Faction f) => c.Standable(map) && c.GetRoom(map) != room && !RaidStackUp.IsInExposureCone(c, door, entryDir)
+            && !Danger.InFunnel(f, c) && !Danger.IsChoke(c) && (c.z == door.z - 1 || c.z == door.z - 2) && Math.Abs(c.x - door.x) <= RaidStackUp.MaxShoulderOffset;
+        Check(open && slots.Count == RaidStackUp.MaxSlots && slots.All(c => SlotOk(c, low)) && slots.Take(2).All(c => c.z == door.z - 1 && Math.Abs(c.x - door.x) == 1),
+            $"Step 14: {slots.Count} stack slots on the south door's exterior shoulders, the two flat on the wall first ({string.Join(" ", slots)})");
+        Danger.Record(low, DangerKind.Hit, new IntVec3(146, 0, 177), 901401, 10f, IntVec3.Invalid, tick);
+        Danger.Record(low, DangerKind.Hit, new IntVec3(147, 0, 177), 901402, 10f, IntVec3.Invalid, tick);
+        bool funnelOk = RaidStackUp.ComputeStackSlots(door, entryDir, from, map, Danger, low, slots);
+        Check(Danger.InFunnel(low, new IntVec3(146, 0, 179)) && funnelOk && slots.Count >= 2 && slots.All(c => SlotOk(c, low)),
+            $"Step 14: with a fatal funnel on the east shoulder the slots stay out of it ({string.Join(" ", slots)})");
+
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        Pawn hostile = null;
+        var giver = new JobGiver_RaidUseOrdnance();
+        try
+        {
+            RaidUnit squad = force.roots.Single(), alpha = squad.children[0];
+            for (int i = 0; i < pawns.Count; i++) { Place(pawns[i], new IntVec3(126 + i % 4, 0, 168 + i / 4)); Busy(pawns[i]); }
+            force.UpdateCommand(tick);
+            hostile = Shooter(new IntVec3(146, 0, 186));
+            var rooms = MapComponent_RaidRoomClear.For(map);
+            // The west door is a fatal funnel, as in the Step 6 check: the entry is the south door.
+            Danger.Record(high, DangerKind.Hit, RoomWestDoor, 901403, 10f, IntVec3.Invalid, tick);
+            Danger.Record(high, DangerKind.Hit, RoomWestDoor + IntVec3.West, 901404, 10f, IntVec3.Invalid, tick);
+            Check(!rooms.IsCleared(high, room, tick) && rooms.FindEntryDoor(new IntVec3(127, 0, 169), room, map, Danger, high) == door,
+                "Step 14: the rebuilt room is not cleared yet and its entry is the south door");
+            IntVec3 interior = rooms.FindInteriorCell(room, door, map, Danger, high);
+            void Contact(int at) { alpha.ReportContact(at); alpha.threatCell = hostile.Position; }
+            alpha.ReportContact(tick - 600);
+            Contact(tick);
+            alpha.lastDecisionTick = tick - 300;
+
+            // Forming: the review starts the stack-up instead of sending the team straight in.
+            RaidSquadBrain.Review(squad, tick);
+            StackUpState stack = squad.StackUp;
+            List<RaidMember> team = stack.entryTeam.ToList();
+            Check(squad.HasActiveStackUp && stack.stage == StackUpStage.Forming && stack.breachCell == door && stack.entryDir == IntVec3.North
+                    && team.Count > 0 && team.All(m => m.order == RaidOrder.Move && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidMove && stack.slots.Contains(m.orderFocus))
+                    && stack.slots.All(c => SlotOk(c, high)) && squad.lastDecision == "StackUp:Forming",
+                $"Step 14: in contact with an enemy inside, the entry team moves to its stack slots ({StackText(squad)}; {OrdersText(team)})");
+
+            // The withdrawal ends the stack at once.
+            force.Plan.withdrawing = true;
+            RaidStackUp.TickUnit(squad, map, tick + 30);
+            force.Plan.withdrawing = false;
+            Check(!squad.HasActiveStackUp && stack.slots.Count == 0 && stack.entryTeam.Count == 0 && !stack.breachCell.IsValid && squad.lastDecision == "StackUp:Abort(withdraw)",
+                $"Step 14: withdrawing clears the stack-up immediately ({StackText(squad)})");
+
+            // Nobody reaches the wall: Forming times out and the next review sends the team straight in.
+            int t = tick + 60;
+            foreach (RaidMember m in team) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, t);
+            Contact(t);
+            RaidSquadBrain.Review(squad, t);
+            Check(squad.HasActiveStackUp && stack.stage == StackUpStage.Forming, $"Step 14: the next review stacks up again ({StackText(squad)})");
+            int t0 = t;
+            for (t = t0 + RaidStackUp.StackTickInterval; t < t0 + RaidStackUp.FormingTimeoutTicks; t += RaidStackUp.StackTickInterval) RaidStackUp.TickUnit(squad, map, t);
+            bool waiting = squad.HasActiveStackUp && stack.stage == StackUpStage.Forming;
+            RaidStackUp.TickUnit(squad, map, t0 + RaidStackUp.FormingTimeoutTicks);
+            Check(waiting && !squad.HasActiveStackUp && squad.lastDecision == "StackUp:Timeout" && stack.directEntryUntilTick > t0 + RaidStackUp.FormingTimeoutTicks,
+                $"Step 14: with nobody at the wall Forming waits, then times out after {RaidStackUp.FormingTimeoutTicks} ticks ({StackText(squad)})");
+            t = t0 + RaidStackUp.FormingTimeoutTicks + 1;
+            Contact(t);
+            RaidSquadBrain.Review(squad, t);
+            RaidUnit direct = squad.children.FirstOrDefault(c => c.members.Count > 0 && c.members.All(m => m.order == RaidOrder.Advance && m.orderFocus == interior));
+            Check(!squad.HasActiveStackUp && direct != null && direct.members.All(m => m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance),
+                $"Step 14: after the timeout the review sends an entry team straight to {interior} instead of stalling ({OrdersText(squad.AllMembers)})");
+
+            // Forming -> Prep: the team reaches its slots and holds on the wall.
+            stack.Clear();
+            foreach (RaidMember m in squad.AllMembers) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, t);
+            t += 1;
+            Contact(t);
+            RaidSquadBrain.Review(squad, t);
+            team = stack.entryTeam.ToList();
+            Check(stack.stage == StackUpStage.Forming && team.Count > 0, $"Step 14: a fresh stack-up forms ({StackText(squad)})");
+            if (!team.Any(m => RaidOrdnance.CarriedGrenade(m.pawn, OrdnanceKind.Frag) != null)) GiveItem(team[team.Count - 1].pawn, "HD_Grenade_M67_Item");
+            // Teleporting ends the Job; the wait keeps the frag order for the node to read below.
+            for (int i = 0; i < team.Count; i++) { Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]); Busy(team[i].pawn); }
+            t += RaidStackUp.StackTickInterval;
+            Contact(t);
+            RaidStackUp.TickUnit(squad, map, t);
+            Check(stack.stage == StackUpStage.Prep && squad.lastDecision == "StackUp:Prep"
+                    && team.All(m => m.order == RaidOrder.Hold && m.orderFocus == m.pawn.Position && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold),
+                $"Step 14: at the slots the team holds on the wall and moves to Prep ({StackText(squad)}; {OrdersText(team)})");
+
+            // Prep: the pointman cracks the door and peeks; one carrier is told to frag the enemy inside.
+            squad.lastFragOrderTick = -99999;
+            squad.Situation.contacts.Clear();
+            t += RaidStackUp.StackTickInterval;
+            Contact(t);
+            RaidStackUp.TickUnit(squad, map, t);
+            int prepTick = t;
+            List<RaidMember> frags = Pending(team, OrdnanceKind.Frag);
+            RaidMember thrower = frags.FirstOrDefault();
+            bool peeked = squad.Situation.contacts.Any(c => c.targetId == hostile.thingIDNumber && c.source == ContactSource.DirectSight && c.lastObservedTick == prepTick);
+            float nearest = squad.AllMembers.Where(m => m.pawn.Spawned).Min(m => m.pawn.Position.DistanceTo(hostile.Position));
+            Check(peeked && door.GetDoor(map).Open && frags.Count == 1 && thrower.pendingOrdnanceTarget == hostile.Position && stack.prepOrdnanceIssued
+                    && stack.stage == StackUpStage.Prep && squad.lastDecision == "StackUp:Prep(Ordnance)" && nearest > RaidOrdnance.FragFriendlySafeRadius
+                    && !RaidOrdnance.FriendlyNear(map, high, hostile.Position),
+                $"Step 14: Prep peeks the enemy inside ({peeked}) and orders one frag at {hostile.Position} with every friendly {nearest:0.0}+ cells away ({OrdersText(team)}; {StackText(squad)})");
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            bool heldForThrow = stack.stage == StackUpStage.Prep;
+            Job fragJob = Give(giver, thrower.pawn);
+            Check(heldForThrow && fragJob != null && fragJob.def == RaidOrdnance.ThrowJob && fragJob.targetA.Cell == hostile.Position && thrower.pendingOrdnance == OrdnanceKind.None,
+                $"Step 14: the team waits while the frag is pending; the carrier gets the throw Job round the door frame ({ThrowText(fragJob)})");
+
+            // Execute: everyone goes through on the same tick.
+            t = prepTick + RaidStackUp.PrepReadyTicks;
+            Contact(t);
+            RaidStackUp.TickUnit(squad, map, t);
+            int executeTick = t;
+            Check(stack.stage == StackUpStage.Execute && squad.lastDecision == "StackUp:Execute"
+                    && team.All(m => m.order == RaidOrder.Advance && m.orderFocus == stack.interiorCell && m.orderTick == executeTick
+                        && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance),
+                $"Step 14: {RaidStackUp.PrepReadyTicks} ticks after the frag the whole entry team gets HD_RaidAdvance together ({OrdersText(team)})");
+            // The review leaves the running stack-up alone.
+            Contact(t + 1);
+            RaidSquadBrain.Review(squad, t + 1);
+            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && m.orderTick == executeTick),
+                $"Step 14: a review during the stack-up does not overwrite its orders ({OrdersText(team)})");
+
+            // Inside and the enemy gone: the room is cleared and the stack-up ends.
+            Teleport(team[0].pawn, stack.interiorCell);
+            Invulnerable.Remove(hostile);
+            hostile.Destroy(DestroyMode.Vanish);
+            t = executeTick + RaidSquadBrain.ReviewIntervalTicks + RaidStackUp.StackTickInterval;
+            Contact(t);
+            alpha.threatCell = stack.interiorCell;
+            RaidStackUp.TickUnit(squad, map, t);
+            Check(!squad.HasActiveStackUp && squad.lastDecision == "StackUp:Cleared" && rooms.IsCleared(high, room, t),
+                $"Step 14: with the team inside and no enemy left the room is cleared and the stack-up ends ({StackText(squad)})");
+            Write($"Step 14: stack-up at {door}, frag {ThrowText(fragJob)}, execute at {executeTick}");
+        }
+        finally
+        {
+            Discard(pawns);
+            if (hostile != null) { Invulnerable.Remove(hostile); if (!hostile.Destroyed) hostile.Destroy(DestroyMode.Vanish); }
+        }
     }
 
     private void AfterLoad()

@@ -266,7 +266,50 @@ namespace Helodrace.RaidAI
             return null;
         }
 
-        /// <summary>The order still stands: the grenade, the range, the sight line and (frag) nobody friendly near the cell.</summary>
+        // A carrier of the kind who can throw at the cell from where he stands or leaning round a corner.
+        private static RaidMember BreachCarrier(List<RaidMember> team, OrdnanceKind kind, IntVec3 target, int tick)
+        {
+            for (int i = 0; i < team.Count; i++)
+            {
+                RaidMember m = team[i];
+                if (!Available(m, tick) || SuppressionService.State(m.pawn) == SuppressionState.Pinned) continue;
+                if (!InThrowRange(m.pawn.Position, target) || CarriedGrenade(m.pawn, kind) == null) continue;
+                if (InventoryGrenadeUtility.TryFindThrowSource(m.pawn, target, MaxThrowRange, out _)) return m;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Pre-breach frag (stack-up, design 7): one carrier of the stacked entry team throws at a
+        /// hostile known inside the room, round the breach corner if need be. The frag cooldown and
+        /// the friendly-safe radius apply as on the review. Returns the member given the order, or null.
+        /// </summary>
+        public static RaidMember TryAssignBreachFrag(RaidUnit unit, List<RaidMember> team, IntVec3 target, Map map, int tick)
+        {
+            if (tick - unit.lastFragOrderTick < FragCooldown(unit.force) || !target.IsValid || !target.InBounds(map)) return null;
+            if (FriendlyNear(map, unit.force.faction, target)) return null;
+            RaidMember m = BreachCarrier(team, OrdnanceKind.Frag, target, tick);
+            if (m == null) return null;
+            unit.lastFragOrderTick = tick;
+            Assign(m, OrdnanceKind.Frag, target, tick);
+            return m;
+        }
+
+        /// <summary>Pre-breach smoke into a covered breach (stack-up): one carrier of the entry team, the smoke cooldown applies.</summary>
+        public static RaidMember TryAssignBreachSmoke(RaidUnit unit, List<RaidMember> team, IntVec3 target, Map map, int tick)
+        {
+            if (tick - unit.lastSmokeOrderTick < SmokeCooldownTicks || !target.IsValid || !target.InBounds(map)) return null;
+            RaidMember m = BreachCarrier(team, OrdnanceKind.Smoke, target, tick);
+            if (m == null) return null;
+            unit.lastSmokeOrderTick = tick;
+            Assign(m, OrdnanceKind.Smoke, target, tick);
+            return m;
+        }
+
+        /// <summary>
+        /// The order still stands: the grenade, the range, a throw line (straight or leaning round a
+        /// corner, as the throw Job allows) and (frag) nobody friendly near the cell.
+        /// </summary>
         public static bool StillValid(RaidMember m, Pawn pawn, out Thing grenade)
         {
             grenade = null;
@@ -275,8 +318,7 @@ namespace Helodrace.RaidAI
             if (map == null || !target.InBounds(map) || !InThrowRange(pawn.Position, target)) return false;
             grenade = CarriedGrenade(pawn, m.pendingOrdnance);
             if (grenade == null) return false;
-            if (m.pendingOrdnance == OrdnanceKind.Frag)
-                return GenSight.LineOfSight(pawn.Position, target, map, true) && !FriendlyNear(map, m.unit.force.faction, target);
+            if (m.pendingOrdnance == OrdnanceKind.Frag && FriendlyNear(map, m.unit.force.faction, target)) return false;
             return InventoryGrenadeUtility.TryFindThrowSource(pawn, target, MaxThrowRange, out _);
         }
     }

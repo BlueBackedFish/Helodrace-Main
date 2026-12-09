@@ -104,6 +104,10 @@ namespace Helodrace.RaidAI
         // Drone operations of a Marine squad (N9); null until its operator first acts.
         public SquadDroneState drones;
         public SquadDroneState Drones => drones ??= new SquadDroneState();
+        // Pre-breach stack-up (RaidStackUp); volatile, a squad loaded mid-stack starts its entry again.
+        [Unsaved] private StackUpState stackUp;
+        public StackUpState StackUp => stackUp ??= new StackUpState();
+        public bool HasActiveStackUp => stackUp != null && stackUp.stage != StackUpStage.None;
         // The leader's latest decision as a short tag for the debug overlay and order log; not saved.
         [Unsaved] public string lastDecision = "";
         [Unsaved] public int lastDecisionReasonTick = -1;

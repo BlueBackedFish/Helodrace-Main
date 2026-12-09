@@ -81,7 +81,7 @@ namespace Helodrace.RaidAI
             }
             List<RaidUnit> units = force.Units;
             bool marine = RaidPlatoonBrain.IsMarine(force);
-            Map droneMap = null;
+            Map map = null;
             for (int i = 0; i < units.Count; i++)
             {
                 RaidUnit unit = units[i];
@@ -91,10 +91,16 @@ namespace Helodrace.RaidAI
                 if (marine && unit.def.echelon == Echelon.Squad
                     && (tick + force.id * 37 + unit.number * 43) % RaidDrones.DroneTickInterval == 0)
                 {
-                    droneMap ??= FirstMap(force);
-                    RaidDrones.TickSquad(unit, droneMap, tick);
+                    map ??= FirstMap(force);
+                    RaidDrones.TickSquad(unit, map, tick);
                 }
                 int phase = tick + force.id * 37 + i * 61;
+                // Pre-breach stack-up: only squads that are stacking pay anything.
+                if (unit.HasActiveStackUp && phase % RaidStackUp.StackTickInterval == 0)
+                {
+                    map ??= FirstMap(force);
+                    RaidStackUp.TickUnit(unit, map, tick);
+                }
                 if (funnelReview || phase % ReviewIntervalTicks == 0) Review(unit, tick);
                 else if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
             }
@@ -592,7 +598,8 @@ namespace Helodrace.RaidAI
             // An enemy inside a building: entry and room clearing (N11) take the place of the open-ground maneuver.
             if (EnterRoom(unit, members, map, danger, threat, tick))
             {
-                unit.RecordDecision("EnterRoom: clear", tick);
+                // A stack-up keeps its own stage as the decision.
+                if (!unit.HasActiveStackUp) unit.RecordDecision("EnterRoom: clear", tick);
                 return;
             }
             if (unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders) Maneuver1945(unit, members, terrain, danger, threat, tick);
@@ -763,6 +770,13 @@ namespace Helodrace.RaidAI
             if (rooms == null) return false;
             Faction faction = unit.force.faction;
             if (rooms.IsCleared(faction, room, tick)) return false;
+            // A stack-up on this room is under way: its own steps give the entry orders (RaidStackUp).
+            if (unit.HasActiveStackUp)
+            {
+                if (unit.StackUp.targetRoomId == room.ID) return true;
+                unit.StackUp.Clear();
+                unit.RecordDecision("StackUp:Abort(new room)", tick);
+            }
             for (int i = 0; i < members.Count; i++)
                 if (members[i].pawn.Position.GetRoom(map) == room)
                 {
@@ -779,17 +793,33 @@ namespace Helodrace.RaidAI
             IntVec3 interior = rooms.FindInteriorCell(room, door, map, danger, faction);
             if (!interior.IsValid) return false;
             IntVec3 outside = CellOutside(door, room, map, danger, faction);
-            return old ? Enter1945(unit, members, danger, faction, interior, outside, tick) : EnterModern(unit, door, interior, outside, tick);
+            return old ? Enter1945(unit, members, map, danger, faction, room, door, interior, outside, tick)
+                : EnterModern(unit, map, danger, room, door, interior, outside, tick);
         }
 
-        // Where the support element waits: an open cell outside the room near the door, never in a passage or funnel.
+        /// <summary>
+        /// The chosen entry element stacks up on the wall beside the door first (RaidStackUp); when
+        /// it is already going in, or no stack is possible there, it goes straight to the interior cell.
+        /// </summary>
+        private static void SendEntryTeam(RaidUnit squad, List<RaidMember> team, bool alreadyEntering, Map map, MapComponent_RaidDanger danger,
+            Room room, IntVec3 door, IntVec3 interior, int tick)
+        {
+            if (team.Count == 0) return;
+            if (!alreadyEntering && RaidStackUp.TryBegin(squad, team, door, room, interior, map, danger, tick)) return;
+            for (int i = 0; i < team.Count; i++) RaidDuties.Order(team[i], RaidOrder.Advance, interior, RoomEntryRadius, tick);
+        }
+
+        // Where the support element waits: an open cell outside the room near the door, never in a passage or funnel,
+        // nor in the cone a shooter inside covers through the door.
         private static IntVec3 CellOutside(IntVec3 door, Room room, Map map, MapComponent_RaidDanger danger, Faction faction)
         {
             int radial = GenRadial.NumCellsInRadius(RoomSupportSearch);
+            IntVec3 entryDir = RaidStackUp.ResolveEntryDir(door, room, map);
             for (int i = 1; i < radial; i++)
             {
                 IntVec3 c = door + GenRadial.RadialPattern[i];
                 if (!c.InBounds(map) || !c.Standable(map)) continue;
+                if (entryDir != IntVec3.Zero && RaidStackUp.IsInExposureCone(c, door, entryDir)) continue;
                 Room at = c.GetRoom(map);
                 if (at == null || at == room || at.IsDoorway || danger?.InFunnel(faction, c) == true || danger?.IsChoke(c) == true) continue;
                 if (map.reachability.CanReach(door, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) return c;
@@ -800,7 +830,8 @@ namespace Helodrace.RaidAI
         private static bool Pinned(RaidMember m) => SuppressionService.State(m.pawn) == SuppressionState.Pinned;
 
         // Marine: one unpinned fireteam goes in, preferably the one already assaulting; a sibling supports outside.
-        private static bool EnterModern(RaidUnit squad, IntVec3 door, IntVec3 interior, IntVec3 outside, int tick)
+        private static bool EnterModern(RaidUnit squad, Map map, MapComponent_RaidDanger danger, Room room, IntVec3 door, IntVec3 interior,
+            IntVec3 outside, int tick)
         {
             List<RaidUnit> teams = squad.children;
             RaidUnit entry = null;
@@ -826,8 +857,16 @@ namespace Helodrace.RaidAI
                 if (rank < entryRank) { entry = team; entryRank = rank; }
             }
             if (entry == null) return false;
+            var entryTeam = new List<RaidMember>(entry.members.Count);
+            bool alreadyEntering = false;
             for (int i = 0; i < entry.members.Count; i++)
-                if (Present(entry.members[i])) RaidDuties.Order(entry.members[i], RaidOrder.Advance, interior, RoomEntryRadius, tick);
+            {
+                RaidMember m = entry.members[i];
+                if (!Present(m)) continue;
+                entryTeam.Add(m);
+                alreadyEntering |= m.order == RaidOrder.Advance && m.orderFocus == interior;
+            }
+            SendEntryTeam(squad, entryTeam, alreadyEntering, map, danger, room, door, interior, tick);
             if (!outside.IsValid) return true;
             for (int t = 0; t < teams.Count; t++)
             {
@@ -846,8 +885,8 @@ namespace Helodrace.RaidAI
         }
 
         // 1945: the squad leader sends up to four riflemen he can make hear him; the B team supports outside.
-        private static bool Enter1945(RaidUnit squad, List<RaidMember> members, MapComponent_RaidDanger danger, Faction faction,
-            IntVec3 interior, IntVec3 outside, int tick)
+        private static bool Enter1945(RaidUnit squad, List<RaidMember> members, Map map, MapComponent_RaidDanger danger, Faction faction,
+            Room room, IntVec3 door, IntVec3 interior, IntVec3 outside, int tick)
         {
             Pawn leader = squad.leader;
             int issued = 0, entering = 0;
@@ -856,7 +895,10 @@ namespace Helodrace.RaidAI
                 RaidMember m = members[i];
                 if (m.order == RaidOrder.Advance && m.orderFocus == interior) entering++;
             }
+            bool alreadyEntering = entering > 0;
+            var team = new List<RaidMember>(CommandCapacity1945);
             for (int pass = 0; pass < 2; pass++)
+            {
                 for (int i = 0; i < members.Count && issued < CommandCapacity1945; i++)
                 {
                     RaidMember m = members[i];
@@ -866,10 +908,14 @@ namespace Helodrace.RaidAI
                     {
                         if (!ManeuverRole(m) || entering >= CommandCapacity1945 || m.order == RaidOrder.Advance && m.orderFocus == interior) continue;
                         entering++;
-                        if (RaidDuties.Order(m, RaidOrder.Advance, interior, RoomEntryRadius, tick)) issued++;
+                        team.Add(m);
+                        issued++;
                     }
                     else if (SupportRole(m) && outside.IsValid && RaidDuties.Order(m, RaidOrder.Support, outside, SupportRadius, tick)) issued++;
                 }
+                // The riflemen the squad leader called up stack on the wall, or go straight in.
+                if (pass == 0) SendEntryTeam(squad, team, alreadyEntering, map, danger, room, door, interior, tick);
+            }
             return entering > 0;
         }
 

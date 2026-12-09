@@ -1,0 +1,361 @@
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace Helodrace.RaidAI
+{
+    public enum StackUpStage { None, Forming, Prep, Execute }
+
+    /// <summary>
+    /// One squad's pre-breach stack-up (design 7, N11 entry). Volatile: not saved, a squad
+    /// loaded mid-stack simply starts its entry again on the next review.
+    /// </summary>
+    public sealed class StackUpState
+    {
+        public StackUpStage stage;
+        // The door (or breachable wall) cell the entry team goes through.
+        public IntVec3 breachCell = IntVec3.Invalid;
+        public IntVec3 interiorCell = IntVec3.Invalid;
+        // Cardinal unit vector from the exterior through the breach into the room.
+        public IntVec3 entryDir = IntVec3.Zero;
+        public int targetRoomId = -1;
+        public readonly List<IntVec3> slots = new List<IntVec3>(4);
+        public readonly List<RaidMember> entryTeam = new List<RaidMember>(4);
+        public int stageStartTick, prepOrdnanceTick = -1;
+        public bool prepPeekDone, prepOrdnanceIssued;
+        // After a stack-up timed out the squad goes in directly until this tick, so a blocked
+        // stack never repeats Forming -> Timeout forever.
+        public int directEntryUntilTick = -99999;
+
+        public bool Active => stage != StackUpStage.None;
+
+        public void Clear()
+        {
+            stage = StackUpStage.None;
+            breachCell = IntVec3.Invalid;
+            interiorCell = IntVec3.Invalid;
+            entryDir = IntVec3.Zero;
+            targetRoomId = -1;
+            slots.Clear();
+            entryTeam.Clear();
+            stageStartTick = 0;
+            prepOrdnanceTick = -1;
+            prepPeekDone = false;
+            prepOrdnanceIssued = false;
+            directEntryUntilTick = -99999;
+        }
+    }
+
+    /// <summary>
+    /// Pre-breach stack-up (design 7): before a room is entered the entry team forms up flat on
+    /// the exterior wall beside the breach, out of the cone an interior shooter sees through the
+    /// opening; the pointman peeks, a frag or smoke goes in when warranted, and the team then
+    /// enters together. Slots are computed once per breach; the state machine runs every
+    /// <see cref="StackTickInterval"/> ticks only for squads that are stacking, so an idle squad
+    /// costs nothing. Without valid slots the squad goes in directly as before.
+    /// </summary>
+    [DoctrineRaidAI]
+    public static class RaidStackUp
+    {
+        public const int StackTickInterval = 30;
+        public const int FormingTimeoutTicks = 300, FormingLateTicks = 240, PrepTimeoutTicks = 120, PrepReadyTicks = 45, ExecuteTimeoutTicks = 480;
+        // After a timeout the squad enters directly for this long.
+        public const int DirectEntryTicks = 900;
+        public const float SlotArrivalRadius = 1.8f, SlotHoldRadius = 1.5f;
+        // cos of the opening's exposure cone. The exact diagonal next to the opening (cos 0.707,
+        // the classic stack spot flat on the wall) is outside it; one row farther out
+        // (cos 0.894) is inside.
+        public const float ExposureConeCos = 0.75f;
+        public const int MaxPeekSightChecks = 4, MaxShoulderOffset = 4, MaxSlots = 4;
+        public const float SlotCoverScore = 0.4f, SmokeThreatPenalty = 0.5f;
+
+        private static bool Present(RaidMember m) => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed;
+
+        /// <summary>Whether the cell lies in the cone an interior shooter covers through the opening (or on it).</summary>
+        public static bool IsInExposureCone(IntVec3 candidate, IntVec3 breachCell, IntVec3 entryDir)
+        {
+            float vx = candidate.x - breachCell.x, vz = candidate.z - breachCell.z;
+            float len = System.MathF.Sqrt(vx * vx + vz * vz);
+            if (len < 0.01f) return true;
+            float dot = (vx * -entryDir.x + vz * -entryDir.z) / len;
+            return dot > ExposureConeCos;
+        }
+
+        /// <summary>The cardinal direction from outside through the breach into the room; Zero when none.</summary>
+        public static IntVec3 ResolveEntryDir(IntVec3 breachCell, Room targetRoom, Map map)
+        {
+            if (targetRoom == null || !breachCell.InBounds(map)) return IntVec3.Zero;
+            for (int i = 0; i < 4; i++)
+            {
+                IntVec3 dir = GenAdj.CardinalDirections[i];
+                IntVec3 inside = breachCell + dir, outside = breachCell - dir;
+                if (!inside.InBounds(map) || !outside.InBounds(map)) continue;
+                if (inside.GetRoom(map) == targetRoom && outside.GetRoom(map) != targetRoom) return dir;
+            }
+            return IntVec3.Zero;
+        }
+
+        private static IntVec3 Scale(IntVec3 v, int k) => new IntVec3(v.x * k, 0, v.z * k);
+
+        /// <summary>
+        /// Up to <see cref="MaxSlots"/> stack slots on the exterior wall shoulders of the breach,
+        /// first one cell out from the wall, then two. A slot is standable, reachable, outside the
+        /// room, out of fatal funnels and passages, and outside the exposure cone; cells against
+        /// the wall or in cover come first. Returns whether enough slots were found (2, or 1 for a
+        /// team of one or two).
+        /// </summary>
+        public static bool ComputeStackSlots(IntVec3 breachCell, IntVec3 entryDir, IntVec3 from, Map map, MapComponent_RaidDanger danger,
+            Faction faction, List<IntVec3> outSlots, int teamSize = MaxSlots)
+        {
+            outSlots.Clear();
+            if (entryDir == IntVec3.Zero || !breachCell.InBounds(map) || !from.IsValid) return false;
+            Room interiorRoom = (breachCell + entryDir).GetRoom(map);
+            var perp = new IntVec3(-entryDir.z, 0, entryDir.x);
+            IntVec3 back1 = breachCell - entryDir, back2 = breachCell - Scale(entryDir, 2);
+            for (int pass = 0; pass < 2 && outSlots.Count < MaxSlots; pass++)
+                for (int row = 0; row < 2 && outSlots.Count < MaxSlots; row++)
+                {
+                    IntVec3 baseCell = row == 0 ? back1 : back2;
+                    for (int k = 1; k <= MaxShoulderOffset && outSlots.Count < MaxSlots; k++)
+                        for (int side = 1; side >= -1 && outSlots.Count < MaxSlots; side -= 2)
+                        {
+                            IntVec3 c = baseCell + Scale(perp, k * side);
+                            if (outSlots.Contains(c) || !c.InBounds(map) || !c.Standable(map) || c.GetDoor(map) != null) continue;
+                            if (danger != null && (danger.InFunnel(faction, c) || danger.IsChoke(c))) continue;
+                            if (IsInExposureCone(c, breachCell, entryDir) || c.GetRoom(map) == interiorRoom) continue;
+                            bool preferred = (c + entryDir).Filled(map) || CoverUtility.TotalSurroundingCoverScore(c, map) >= SlotCoverScore;
+                            if ((pass == 0) != preferred) continue;
+                            if (!map.reachability.CanReach(from, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) continue;
+                            outSlots.Add(c);
+                        }
+                }
+            return outSlots.Count >= (teamSize <= 2 ? 1 : 2);
+        }
+
+        /// <summary>
+        /// Starts the stack-up: the entry team moves to its slots while the rest supports.
+        /// False when no stack is possible here (no entry direction, no slots, a recent timeout):
+        /// the caller then sends the team in directly.
+        /// </summary>
+        public static bool TryBegin(RaidUnit squad, List<RaidMember> entryTeam, IntVec3 breachCell, Room targetRoom, IntVec3 interiorCell,
+            Map map, MapComponent_RaidDanger danger, int tick)
+        {
+            if (squad == null || entryTeam.Count == 0 || targetRoom == null) return false;
+            StackUpState state = squad.StackUp;
+            if (state.Active || tick < state.directEntryUntilTick) return false;
+            IntVec3 dir = ResolveEntryDir(breachCell, targetRoom, map);
+            if (dir == IntVec3.Zero) return false;
+            IntVec3 from = entryTeam[0].pawn.Position;
+            var slots = new List<IntVec3>(MaxSlots);
+            if (!ComputeStackSlots(breachCell, dir, from, map, danger, squad.force.faction, slots, entryTeam.Count)) return false;
+            int keepUntil = state.directEntryUntilTick;
+            state.Clear();
+            state.directEntryUntilTick = keepUntil;
+            state.stage = StackUpStage.Forming;
+            state.stageStartTick = tick;
+            state.breachCell = breachCell;
+            state.interiorCell = interiorCell;
+            state.entryDir = dir;
+            state.targetRoomId = targetRoom.ID;
+            state.slots.AddRange(slots);
+            state.entryTeam.AddRange(entryTeam);
+            for (int i = 0; i < entryTeam.Count; i++)
+                RaidDuties.Order(entryTeam[i], RaidOrder.Move, slots[i % slots.Count], SlotHoldRadius, tick);
+            squad.RecordDecision("StackUp:Forming", tick);
+            return true;
+        }
+
+        private static bool AnyInContact(RaidUnit unit, int tick)
+        {
+            if (unit.InContact(tick)) return true;
+            for (int i = 0; i < unit.children.Count; i++)
+                if (AnyInContact(unit.children[i], tick)) return true;
+            return false;
+        }
+
+        private static void Abort(RaidUnit squad, string reason, int tick, bool directEntry)
+        {
+            squad.StackUp.Clear();
+            if (directEntry) squad.StackUp.directEntryUntilTick = tick + DirectEntryTicks;
+            squad.RecordDecision(reason, tick);
+        }
+
+        /// <summary>Advances a stacking squad by one step. Called only while its stack-up is active.</summary>
+        public static void TickUnit(RaidUnit squad, Map map, int tick)
+        {
+            StackUpState state = squad.StackUp;
+            if (!state.Active) return;
+            if (squad.force.Plan.withdrawing) { Abort(squad, "StackUp:Abort(withdraw)", tick, false); return; }
+            if (squad.state == CommandState.Leaderless) { Abort(squad, "StackUp:Abort(leaderless)", tick, false); return; }
+            int present = 0;
+            for (int i = 0; i < state.entryTeam.Count; i++)
+                if (Present(state.entryTeam[i])) present++;
+            if (present == 0 || map == null) { Abort(squad, "StackUp:Abort(no team)", tick, false); return; }
+            Room room = state.interiorCell.InBounds(map) ? state.interiorCell.GetRoom(map) : null;
+            if (room == null || room.PsychologicallyOutdoors) { Abort(squad, "StackUp:Abort(room gone)", tick, false); return; }
+            // The contact is over: the review's standing orders take over.
+            if (state.stage != StackUpStage.Execute && !AnyInContact(squad, tick)) { Abort(squad, "StackUp:Abort(no contact)", tick, false); return; }
+            switch (state.stage)
+            {
+                case StackUpStage.Forming: TickForming(squad, state, present, tick); break;
+                case StackUpStage.Prep: TickPrep(squad, state, room, map, tick); break;
+                case StackUpStage.Execute: TickExecute(squad, state, room, map, tick); break;
+            }
+        }
+
+        private static void TickForming(RaidUnit squad, StackUpState state, int present, int tick)
+        {
+            int arrived = 0;
+            for (int i = 0; i < state.entryTeam.Count; i++)
+            {
+                RaidMember m = state.entryTeam[i];
+                if (!Present(m) || m.order == RaidOrder.Withdraw) continue;
+                IntVec3 slot = state.slots[i % state.slots.Count];
+                if (!m.pawn.Position.InHorDistOf(slot, SlotArrivalRadius)) continue;
+                arrived++;
+                // On the wall: hold there until the team goes in.
+                if (!m.funnelHold) RaidDuties.Order(m, RaidOrder.Hold, slot, SlotHoldRadius, tick);
+            }
+            int elapsed = tick - state.stageStartTick;
+            if (arrived >= System.Math.Max(1, (present * 2 + 2) / 3) || arrived >= 1 && elapsed >= FormingLateTicks)
+            {
+                state.stage = StackUpStage.Prep;
+                state.stageStartTick = tick;
+                squad.RecordDecision("StackUp:Prep", tick);
+            }
+            else if (elapsed >= FormingTimeoutTicks) Abort(squad, "StackUp:Timeout", tick, true);
+        }
+
+        private static RaidMember Pointman(StackUpState state)
+        {
+            for (int i = 0; i < state.entryTeam.Count; i++)
+                if (Present(state.entryTeam[i])) return state.entryTeam[i];
+            return null;
+        }
+
+        /// <summary>
+        /// The pointman looks round the breach: up to <see cref="MaxPeekSightChecks"/> live hostiles
+        /// inside the room are checked for sight from the breach cell; those seen go into the
+        /// squad's situation. Returns the first hostile cell seen, Invalid when none.
+        /// </summary>
+        public static IntVec3 Peek(RaidUnit squad, StackUpState state, Room room, Map map, int tick)
+        {
+            RaidMember pointman = Pointman(state);
+            if (pointman == null) return IntVec3.Invalid;
+            IntVec3 seen = IntVec3.Invalid;
+            int checks = 0;
+            List<IAttackTarget> targets = map.attackTargetsCache.GetPotentialTargetsFor(pointman.pawn);
+            for (int i = 0; i < targets.Count && checks < MaxPeekSightChecks; i++)
+            {
+                Thing thing = targets[i].Thing;
+                if (thing == null || !thing.Spawned || thing.Map != map) continue;
+                if (thing is Pawn p && (p.Dead || p.Downed)) continue;
+                if (thing.Position.GetRoom(map) != room) continue;
+                checks++;
+                if (!GenSight.LineOfSight(state.breachCell, thing.Position, map, true)) continue;
+                ContactTrack.Classify(thing, out ContactKind kind, out int range);
+                squad.Situation.Observe(thing.thingIDNumber, thing.Position, kind, ContactSource.DirectSight, range, tick);
+                if (!seen.IsValid) seen = thing.Position;
+            }
+            return seen;
+        }
+
+        // A fresh observed contact of the squad or its teams inside the room.
+        private static IntVec3 KnownInside(RaidUnit unit, Room room, Map map, int tick)
+        {
+            List<ContactTrack> contacts = unit.Situation.contacts;
+            for (int i = 0; i < contacts.Count; i++)
+            {
+                ContactTrack t = contacts[i];
+                if (t.source == ContactSource.Report || tick - t.lastObservedTick > RaidOrdnance.FragContactFreshTicks) continue;
+                if (t.estimatedCell.IsValid && t.estimatedCell.InBounds(map) && t.estimatedCell.GetRoom(map) == room) return t.estimatedCell;
+            }
+            for (int i = 0; i < unit.children.Count; i++)
+            {
+                IntVec3 c = KnownInside(unit.children[i], room, map, tick);
+                if (c.IsValid) return c;
+            }
+            return IntVec3.Invalid;
+        }
+
+        private static bool BreachCovered(StackUpState state, Map map, Faction faction, int tick)
+        {
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            if (danger != null)
+                for (int i = 0; i < 9; i++)
+                {
+                    IntVec3 c = state.breachCell + GenAdj.AdjacentCellsAndInside[i];
+                    if (danger.InFunnel(faction, c)) return true;
+                }
+            MapComponent_RaidSpatialField field = MapComponent_RaidSpatialField.For(map);
+            return field != null && field.ThreatPenalty(faction, state.breachCell, tick) >= SmokeThreatPenalty;
+        }
+
+        /// <summary>
+        /// Whether the breach is open to look and throw through: no door, an open door, or a door
+        /// the pointman stacked beside it can open (he then opens it).
+        /// </summary>
+        public static bool CrackBreach(StackUpState state, Map map)
+        {
+            Building_Door door = state.breachCell.GetDoor(map);
+            if (door == null || door.Open) return true;
+            RaidMember pointman = Pointman(state);
+            if (pointman == null || !pointman.pawn.Position.InHorDistOf(state.breachCell, 1.5f) || !door.PawnCanOpen(pointman.pawn)) return false;
+            door.StartManualOpenBy(pointman.pawn);
+            return door.Open;
+        }
+
+        private static void TickPrep(RaidUnit squad, StackUpState state, Room room, Map map, int tick)
+        {
+            if (!state.prepPeekDone)
+            {
+                state.prepPeekDone = true;
+                // The pointman beside the door cracks it open; a door he cannot open hides the room.
+                IntVec3 hostile = CrackBreach(state, map) ? Peek(squad, state, room, map, tick) : IntVec3.Invalid;
+                if (!hostile.IsValid) hostile = KnownInside(squad, room, map, tick);
+                RaidMember thrower = null;
+                if (hostile.IsValid) thrower = RaidOrdnance.TryAssignBreachFrag(squad, state.entryTeam, hostile, map, tick);
+                else if (BreachCovered(state, map, squad.force.faction, tick))
+                {
+                    thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, state.interiorCell, map, tick);
+                    IntVec3 deeper = state.breachCell + Scale(state.entryDir, 4);
+                    if (thrower == null && deeper.InBounds(map)) thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, deeper, map, tick);
+                }
+                if (thrower != null)
+                {
+                    state.prepOrdnanceIssued = true;
+                    state.prepOrdnanceTick = tick;
+                    squad.RecordDecision("StackUp:Prep(Ordnance)", tick);
+                }
+            }
+            bool anyPending = false;
+            for (int i = 0; i < state.entryTeam.Count; i++)
+                anyPending |= Present(state.entryTeam[i]) && state.entryTeam[i].pendingOrdnance != OrdnanceKind.None
+                    && tick <= state.entryTeam[i].pendingOrdnanceExpireTick;
+            bool ready = !state.prepOrdnanceIssued && tick - state.stageStartTick >= PrepReadyTicks
+                || state.prepOrdnanceIssued && !anyPending && tick - state.prepOrdnanceTick >= PrepReadyTicks
+                || tick - state.stageStartTick >= PrepTimeoutTicks;
+            if (!ready) return;
+            state.stage = StackUpStage.Execute;
+            state.stageStartTick = tick;
+            squad.RecordDecision("StackUp:Execute", tick);
+            // Everyone goes through together.
+            for (int i = 0; i < state.entryTeam.Count; i++)
+            {
+                RaidMember m = state.entryTeam[i];
+                if (Present(m) && m.order != RaidOrder.Withdraw)
+                    RaidDuties.Order(m, RaidOrder.Advance, state.interiorCell, RaidSquadBrain.RoomEntryRadius, tick);
+            }
+        }
+
+        private static void TickExecute(RaidUnit squad, StackUpState state, Room room, Map map, int tick)
+        {
+            MapComponent_RaidRoomClear rooms = MapComponent_RaidRoomClear.For(map);
+            Faction faction = squad.force.faction;
+            bool cleared = rooms != null && (rooms.IsCleared(faction, room, tick) || rooms.CheckAndMarkCleared(squad, room, map, tick));
+            if (cleared) Abort(squad, "StackUp:Cleared", tick, false);
+            else if (tick - state.stageStartTick >= ExecuteTimeoutTicks) Abort(squad, "StackUp:Execute timeout", tick, false);
+        }
+    }
+}

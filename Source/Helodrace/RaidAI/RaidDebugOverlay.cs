@@ -102,6 +102,7 @@ namespace Helodrace.RaidAI
                 : $"#{force.id} {doctrine} {plan.mission} [{plan.currentCoa}] C:{contacts} P:{plan.lastPressure:0.00}/W:{plan.lastWill:0.00}";
             if (!force.lastPlatoonDecision.NullOrEmpty()) line1 += " | " + force.lastPlatoonDecision;
             string line2 = $"Unit:{unit.def.label} {unit.number} ({unit.state}) | {(unit.lastDecision.NullOrEmpty() ? "-" : unit.lastDecision)}";
+            if (unit.HasActiveStackUp) line2 += $" | Stack:{unit.StackUp.stage}";
             var centroid = new IntVec3((int)(sx / n), 0, (int)(sz / n));
             System.Numerics.Vector2 position = GenMapUI.LabelDrawPosFor(centroid).ToNative();
             position.Y -= LabelRowHeight * 3f;
@@ -182,7 +183,20 @@ namespace Helodrace.RaidAI
                 }
                 FpvDrone drone = unit.drones?.activeDrone;
                 if (drone != null && drone.Spawned && drone.Map == map) Ring(drone.Position, RaidDrones.DroneReconRadius, DroneColor);
+                if (unit.HasActiveStackUp) DrawStackUp(unit.StackUp, altitude);
             }
+        }
+
+        public const float StackSlotRadius = 0.45f;
+
+        // Stack slots as small cyan circles, the breach as an orange cross.
+        private void DrawStackUp(StackUpState stack, float altitude)
+        {
+            List<IntVec3> slots = stack.slots;
+            for (int s = 0; s < slots.Count; s++)
+                if (slots[s].InBounds(map))
+                    GenDraw.DrawCircleOutline(new Vector3(slots[s].x + .5f, altitude, slots[s].z + .5f).ToGame(), StackSlotRadius, SimpleColor.Cyan);
+            if (stack.breachCell.IsValid && stack.breachCell.InBounds(map)) Cross(stack.breachCell, altitude, SimpleColor.Orange);
         }
 
         public static SimpleColor OrderColor(RaidOrder order)
@@ -204,11 +218,11 @@ namespace Helodrace.RaidAI
         }
 
         // Two short strokes rather than a many-segment circle per contact.
-        private static void Cross(IntVec3 cell, float altitude)
+        private static void Cross(IntVec3 cell, float altitude, SimpleColor color = SimpleColor.Red)
         {
             var center = new Vector3(cell.x + .5f, altitude, cell.z + .5f);
-            GenDraw.DrawLineBetween((center + new Vector3(-.4f, 0, -.4f)).ToGame(), (center + new Vector3(.4f, 0, .4f)).ToGame(), SimpleColor.Red, .08f);
-            GenDraw.DrawLineBetween((center + new Vector3(-.4f, 0, .4f)).ToGame(), (center + new Vector3(.4f, 0, -.4f)).ToGame(), SimpleColor.Red, .08f);
+            GenDraw.DrawLineBetween((center + new Vector3(-.4f, 0, -.4f)).ToGame(), (center + new Vector3(.4f, 0, .4f)).ToGame(), color, .08f);
+            GenDraw.DrawLineBetween((center + new Vector3(-.4f, 0, .4f)).ToGame(), (center + new Vector3(.4f, 0, -.4f)).ToGame(), color, .08f);
         }
     }
 }
