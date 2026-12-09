@@ -1,0 +1,96 @@
+# Automated RimWorld 1.7 combat video + structured movement/action log capture.
+# Renders deterministic in-engine 720p frames every 10 ticks (works in background/locked screen),
+# encodes combat.mp4 via ffmpeg, captures map.json + frames.jsonl + events.jsonl + report.md,
+# and generates a standalone interactive replay.html viewer.
+param(
+    [Parameter(Mandatory)][string]$RuntimeRoot,
+    [string]$SaveFile,
+    [ValidateSet('marine','1945')][string]$Mode = 'marine',
+    [int]$Ticks = 3600,
+    [ValidateSet('Normal','Fast','Superfast','Ultrafast')][string]$Speed = 'Ultrafast',
+    [int]$Fps = 12,
+    [switch]$NoVideo,
+    [switch]$NoOverlay,
+    [switch]$NoFollow,
+    [switch]$KeepFrames
+)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
+
+function Resolve-Ffmpeg {
+    $cmd = Get-Command ffmpeg -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $wingetLinks = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\ffmpeg.exe'
+    if (Test-Path -LiteralPath $wingetLinks) { return $wingetLinks }
+    $pkg = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Recurse -Filter 'ffmpeg.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pkg) { return $pkg.FullName }
+    return $null
+}
+
+$repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
+$runtime = New-Game17Runtime -RuntimeRoot $RuntimeRoot -ExtraPackageIds @('helodrace.tests.raidai')
+$checks = Join-Path $runtime.Game 'Mods/RaidAIChecks'
+New-Item -ItemType Directory -Path (Join-Path $checks 'About') -Force | Out-Null
+[IO.File]::WriteAllText((Join-Path $checks 'About/About.xml'),
+    '<ModMetaData><name>Raid AI checks</name><author>Helodrace tests</author><packageId>helodrace.tests.raidai</packageId><supportedVersions><li>1.7</li></supportedVersions><loadAfter><li>BlueBackedFish.Helodrace.Main</li></loadAfter></ModMetaData>')
+
+[IO.File]::WriteAllText((Join-Path $runtime.Profile 'Config/Prefs.xml'),
+    '<PrefsData><screenWidth>1280</screenWidth><screenHeight>720</screenHeight><fullscreen>False</fullscreen><devMode>True</devMode><runInBackground>True</runInBackground><volumeGame>0</volumeGame><volumeMusic>0</volumeMusic><pauseOnError>False</pauseOnError><pauseOnUrgentLetter>False</pauseOnUrgentLetter></PrefsData>')
+
+if ($SaveFile) {
+    if (-not (Test-Path -LiteralPath $SaveFile)) { throw "Save file not found: $SaveFile" }
+    $savesDir = Join-Path $runtime.Profile 'Saves'
+    New-Item -ItemType Directory -Path $savesDir -Force | Out-Null
+    Copy-Item -LiteralPath $SaveFile -Destination (Join-Path $savesDir 'CaptureSave.rws') -Force
+}
+
+$mainOutput = Join-Path $runtime.Game 'Mods/Main/Assemblies/'
+dotnet build (Join-Path $repository 'Source/Helodrace/Helodrace.csproj') -p:IntermediateOutputPath=obj/RaidAI/ ("-p:OutputPath=" + $mainOutput) -v:minimal
+if ($LASTEXITCODE -ne 0) { throw 'Main build failed.' }
+dotnet build (Join-Path $PSScriptRoot 'RaidAI.csproj') ("-p:OutputPath=" + (Join-Path $checks 'Assemblies/')) ("-p:HelodAssembly=" + (Join-Path $mainOutput 'Helodrace.dll')) -v:minimal
+if ($LASTEXITCODE -ne 0) { throw 'Raid AI checks build failed.' }
+
+$outDir = $runtime.Evidence
+$argsList = @(
+    ('-hdRaidRecord=' + $outDir),
+    ('-hdRaidRecordMode=' + $Mode),
+    ('-hdRaidRecordTicks=' + $Ticks),
+    ('-hdRaidRecordSpeed=' + $Speed),
+    ('-hdRaidRecordOverlay=' + $(if ($NoOverlay) { 'false' } else { 'true' })),
+    ('-hdRaidRecordFollow=' + $(if ($NoFollow) { 'false' } else { 'true' })),
+    ('-hdRaidRecordFrames=' + $(if ($NoVideo) { 'false' } else { 'true' })),
+    '-hdTacticalEngine=doctrine'
+)
+if ($SaveFile) { $argsList += '-hdRaidRecordSave=CaptureSave' }
+
+$completeFile = Join-Path $outDir 'complete.txt'
+$process = Start-Game17Runtime -Runtime $runtime -Arguments $argsList -ResultFile $completeFile -CompletionPattern '(?m)^COMPLETE\r?$'
+Wait-Game17Runtime -Runtime $runtime -Process $process -TimeoutSeconds 600
+
+$videoFile = Join-Path $outDir 'combat.mp4'
+$framesDir = Join-Path $outDir 'frames'
+$ffmpegPath = if ($NoVideo) { $null } else { Resolve-Ffmpeg }
+if (-not $NoVideo -and $ffmpegPath -and (Test-Path -LiteralPath $framesDir)) {
+    $pngCount = (Get-ChildItem -LiteralPath $framesDir -Filter 'f_*.png' | Measure-Object).Count
+    if ($pngCount -gt 0) {
+        Write-Host "Encoding $pngCount frames at ${Fps} fps -> $videoFile"
+        $ffmpegLog = Join-Path $outDir 'ffmpeg.log'
+        $pattern = Join-Path $framesDir 'f_%05d.png'
+        $ffProc = Start-Process -FilePath $ffmpegPath -ArgumentList @('-y','-framerate',"$Fps",'-i',$pattern,'-c:v','libx264','-preset','fast','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',$videoFile) -NoNewWindow -Wait -PassThru -RedirectStandardError $ffmpegLog
+        if ($ffProc.ExitCode -eq 0 -and -not $KeepFrames) {
+            Remove-Item -LiteralPath $framesDir -Recurse -Force
+        }
+    }
+}
+
+# Generate interactive 2D tactical replay HTML from the captured JSONL logs.
+& (Join-Path $PSScriptRoot 'Generate-ReplayHtml.ps1') -CaptureDir $outDir
+
+Write-Host "=== CAPTURE COMPLETE ==="
+Write-Host "Report : $(Join-Path $outDir 'report.md')"
+Write-Host "Replay : $(Join-Path $outDir 'replay.html')"
+if (Test-Path -LiteralPath $videoFile) {
+    $mb = [Math]::Round((Get-Item -LiteralPath $videoFile).Length / 1MB, 2)
+    Write-Host "Video  : $videoFile ($mb MB)"
+}
+Get-Content (Join-Path $outDir 'report.md')
