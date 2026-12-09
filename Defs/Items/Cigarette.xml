@@ -99,7 +99,7 @@
     <description>A discarded cigarette butt that should be cleaned away.</description>
     <thingClass>Helodrace.Thing_CigaretteButt</thingClass>
     <graphicData>
-      <texPath>Items/Cigarette/OnHand/HD_Cigarette131</texPath>
+      <texPath>Items/Cigarette/OnHand/HD_CigaretteButt</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(0.385,0.385)</drawSize>
     </graphicData>

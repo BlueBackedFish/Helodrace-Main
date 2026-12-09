@@ -76,6 +76,77 @@ namespace Helodrace
             }
         }
 
+        /// <summary>Share of a staged drag's tobacco that smoulders away between drags.</summary>
+        internal const float SmoulderShare = 0.15f;
+
+        internal static int AshCycleFor(SmokingHabit habit)
+        {
+            switch (habit)
+            {
+                case SmokingHabit.Neat: return 2;
+                case SmokingHabit.DeepDrags: return 3;
+                case SmokingHabit.LongAsh: return 5;
+                case SmokingHabit.ContinuousDrag: return 5;
+                default: return 4;
+            }
+        }
+
+        /// <summary>Stage phase of the ash flick: resting, after the exhale and before the next drag.</summary>
+        internal static float FlickPhaseFor(SmokingHabit habit)
+            => Mathf.Min(0.97f, InhaleEndPhaseFor(habit) + ExhaleWindowPhase + 0.04f);
+
+        /// <summary>Tobacco one burn stage has consumed by stagePhase, 0..1.</summary>
+        internal static float StageBurnFor(SmokingHabit habit, float stagePhase)
+        {
+            if (habit == SmokingHabit.ContinuousDrag)
+            {
+                return stagePhase;
+            }
+            float drag = Mathf.SmoothStep(0f, 1f,
+                Mathf.InverseLerp(InhaleStartPhase, InhaleEndPhaseFor(habit), stagePhase));
+            return SmoulderShare * stagePhase + (1f - SmoulderShare) * drag;
+        }
+
+        /// <summary>
+        /// Continuous burn state in burn units (one unit per burn stage).
+        /// <paramref name="burned"/> is the tobacco consumed so far;
+        /// <paramref name="ash"/> is the part of it still hanging on the tip.
+        /// Staged habits flick the ash every AshCycleFor stages; a continuous
+        /// drag never takes the cigarette down, so its ash drops by itself.
+        /// </summary>
+        /// <param name="ashOffset">Stages by which this smoker's flick cycle is shifted.</param>
+        internal static void BurnStateFor(SmokingHabit habit, int ashOffset, float rawProgress,
+            out float burned, out float ash)
+        {
+            burned = 0f;
+            ash = 0f;
+            if (rawProgress < LightingFraction)
+            {
+                return;
+            }
+
+            BurnTimelineFor(habit, rawProgress, out int stage, out float stagePhase);
+            int drag = stage - 2;
+            burned = drag + StageBurnFor(habit, stagePhase);
+            int cycle = AshCycleFor(habit);
+            if (habit == SmokingHabit.ContinuousDrag)
+            {
+                ash = burned - cycle * Mathf.Floor(burned / cycle);
+                return;
+            }
+
+            // Stage j ends with a flick when (j + 1 + ashOffset) is a multiple of cycle.
+            int sinceFlick = ((drag + 1 + ashOffset) % cycle + cycle) % cycle;
+            int flickStage = drag - sinceFlick;
+            float flickPhase = FlickPhaseFor(habit);
+            if (flickStage == drag && stagePhase < flickPhase)
+            {
+                flickStage -= cycle;
+            }
+            float flicked = flickStage < 0 ? 0f : flickStage + StageBurnFor(habit, flickPhase);
+            ash = Mathf.Max(0f, burned - flicked);
+        }
+
         /// <summary>
         /// Staged habits blow their smoke puff once per burn stage, as the exhale
         /// begins, so the smoke matches the facial exhale.

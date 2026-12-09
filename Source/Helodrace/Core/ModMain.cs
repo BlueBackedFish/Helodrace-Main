@@ -17,7 +17,6 @@ namespace Helodrace
             DoorBreachFaultUtility.InitializeDoorDefs();
             HelodRace.Initialize();
             HelodGeneDrugLinks.Apply();
-            CigaretteSmokingUtility.LogPatchStatus();
             
             RemoveQualityFromHelodraceGuns();
             PersonalReload.InjectComps();

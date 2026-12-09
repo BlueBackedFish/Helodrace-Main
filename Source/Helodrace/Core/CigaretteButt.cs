@@ -39,8 +39,6 @@ namespace Helodrace
             if (habit == CigaretteButtHabit.Pocket)
             {
                 // Pocketing leaves no inventory item and no cleanable filth.
-                Log.Message("[HD Cigarette] butt: pawn=" + pawn.LabelShort
-                    + ", habit=Pocket, no filth left");
                 return;
             }
 
@@ -56,8 +54,7 @@ namespace Helodrace
             {
                 return;
             }
-            butt.texturePath = CigaretteSmokingUtility.TexturePathFor(pawn, 1f);
-            butt.fireTexturePath = CigaretteSmokingUtility.FireTexturePathFor(pawn, 1f);
+            CigaretteSmokingUtility.BurnStateFor(pawn, 1f, out butt.burned, out butt.ash);
 
             if (pawn.Map == null || !pawn.Spawned)
             {
@@ -85,10 +82,6 @@ namespace Helodrace
                     Rand.Range(0.35f, 0.70f), 32f * speedFactor);
                 butt.BeginEmber(Rand.RangeInclusive(300, 600));
             }
-
-            Log.Message("[HD Cigarette] butt: pawn=" + pawn.LabelShort
-                + ", habit=" + habit + ", landing=" + landingCell
-                + ", texture=" + butt.texturePath);
         }
 
         private static IntVec3 LandingCellFor(Pawn pawn, CigaretteButtHabit habit,
@@ -113,8 +106,9 @@ namespace Helodrace
 
     public class Thing_CigaretteButt : Filth
     {
-        public string texturePath;
-        public string fireTexturePath;
+        /// <summary>Burn state the butt was dropped with, in burn units.</summary>
+        public float burned;
+        public float ash;
 
         private NV startDrawOffset;
         private int flightTicksLeft;
@@ -124,14 +118,6 @@ namespace Helodrace
         private float angle;
         private int emberTicksLeft;
         private int emberTicksTotal;
-
-        public override Graphic Graphic => GraphicDatabase.Get<Graphic_Single>(
-            texturePath.NullOrEmpty()
-                ? "Items/Cigarette/OnHand/HD_Cigarette131"
-                : texturePath,
-            ShaderDatabase.Cutout,
-            new Vector2(0.385f, 0.385f),
-            NC.white.ToGame());
 
         public void BeginFlight(NV origin, int duration, float height, float degreesPerTick)
         {
@@ -151,8 +137,8 @@ namespace Helodrace
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref texturePath, "cigaretteTexturePath");
-            Scribe_Values.Look(ref fireTexturePath, "cigaretteFireTexturePath");
+            Scribe_Values.Look(ref burned, "burned");
+            Scribe_Values.Look(ref ash, "ash");
             NativeVectorScribe.Look(ref startDrawOffset, "startDrawOffset");
             Scribe_Values.Look(ref flightTicksLeft, "flightTicksLeft");
             Scribe_Values.Look(ref flightTicksTotal, "flightTicksTotal");
@@ -189,8 +175,8 @@ namespace Helodrace
                 position.Y = AltitudeLayer.MoteOverhead.AltitudeFor()
                     + Mathf.Sin(progress * Mathf.PI) * arcHeight;
             }
-            Graphic.Draw(position.ToGame(), Rot4.North, this, angle);
-            if (emberTicksLeft > 0 && !fireTexturePath.NullOrEmpty())
+            NC ember = NC.clear;
+            if (emberTicksLeft > 0)
             {
                 float life = emberTicksTotal > 0
                     ? emberTicksLeft / (float)emberTicksTotal
@@ -199,15 +185,10 @@ namespace Helodrace
                 // the number of cached glow materials strictly bounded.
                 float fadeStep = Mathf.Ceil(life * 10f) / 10f;
                 float intensity = Mathf.Lerp(0.08f, 0.85f, fadeStep);
-                Graphic emberGraphic = GraphicDatabase.Get<Graphic_Single>(
-                    fireTexturePath, ShaderDatabase.MoteGlow,
-                    new Vector2(0.385f, 0.385f),
-                    new NC(intensity, intensity * 0.82f,
-                        intensity * 0.48f, intensity).ToGame());
-                NV emberLoc = position;
-                emberLoc.Y += 0.001f;
-                emberGraphic.Draw(emberLoc.ToGame(), Rot4.North, this, angle);
+                ember = new NC(intensity, intensity * 0.82f, intensity * 0.48f, intensity);
             }
+            CigaretteRenderer.Draw(position, angle, def.graphicData.drawSize.ToNative(),
+                true, burned, ash, ember);
         }
     }
 

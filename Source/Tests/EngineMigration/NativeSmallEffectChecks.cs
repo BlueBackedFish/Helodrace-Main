@@ -33,7 +33,7 @@ namespace Helodrace.Tests
         private static List<Thing> transient;
         private static bool powered,carryFlip;
         private static GV carryPosition;
-        private static int cigaretteEffects,colors,carriedFrames,steamFrames,suppressionFrames,oilFrames,rngPairs,guardPairs,components,fleckCount,moteCount,helperCount,drawCount;
+        private static int cigaretteEffects,colors,steamFrames,suppressionFrames,oilFrames,rngPairs,guardPairs,components,fleckCount,moteCount,helperCount,drawCount;
         private static float maximumError;
         private static readonly Dictionary<string,float> differences=new();
         private static void Set(object o,string name,object value)=>AccessTools.Field(o.GetType(),name).SetValue(o,value);
@@ -95,19 +95,6 @@ namespace Helodrace.Tests
                 {
                     pawn.Rotation=rot;positions[pawn]=origin;Pair(()=>Call(typeof(CigaretteSmokingUtility),"ThrowDirectionalSmoke",pawn,size),()=>Call(typeof(FrozenSmallEffects.CigaretteSmokingUtility),"ThrowDirectionalSmoke",pawn,size),seed);cigaretteEffects++;
                 }
-                Thing cigarette=ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_Cigarette"));pawn.carryTracker.TryStartCarry(cigarette);if(pawn.carryTracker.CarriedThing!=cigarette)throw new InvalidOperationException("Fixture cigarette ownership failed.");
-                Job job=JobMaker.MakeJob(JobDefOf.Ingest,cigarette);var driver=new JobDriver_Ingest{pawn=pawn,job=job};var toil=new Toil{defaultDuration=1000};Set(driver,"toils",new List<Toil>{toil});Set(driver,"curToilIndex",0);Set(driver,"chewing",toil);var oldJob=pawn.jobs.curJob;var oldDriver=pawn.jobs.curDriver;pawn.jobs.curJob=job;pawn.jobs.curDriver=driver;
-                try
-                {
-                    foreach(int elapsed in new[]{0,44,45,46,100,250,500,680,900,999,1000})foreach(Rot4 rot in new[]{Rot4.North,Rot4.East,Rot4.South,Rot4.West})foreach(bool flip in new[]{false,true})
-                    {
-                        driver.ticksLeftThisToil=1000-elapsed;pawn.Rotation=rot;carryPosition=new GV(35.25f,-0f,46.75f);carryFlip=flip;
-                        if(!CigaretteSmokingUtility.TryGetSmokingProgress(pawn,cigarette,out _,out _))throw new InvalidOperationException("Constructed chewing state did not bind.");
-                        object[] aa={pawn,new GV(1,2,3),cigarette},ee={pawn,new GV(1,2,3),cigarette};object ar=null,er=null;
-                        Pair(()=>ar=Call(typeof(Patch_CigaretteCarriedDrawing),"Prefix",aa),()=>er=Call(typeof(FrozenSmallEffects.Patch_CigaretteCarriedDrawing),"Prefix",ee),19,()=>new Dictionary<string,object>{{"result",ar},{"drawLoc",aa[1]}},()=>new Dictionary<string,object>{{"result",er},{"drawLoc",ee[1]}});carriedFrames++;
-                    }
-                }
-                finally{pawn.jobs.curJob=oldJob;pawn.jobs.curDriver=oldDriver;if(!cigarette.Destroyed)cigarette.Destroy();}
             }
         }
         private static void Steam(ThingWithComps parent,Map map)
@@ -160,15 +147,15 @@ namespace Helodrace.Tests
             {
                 Map map=Find.CurrentMap;Find.TickManager.DebugSetTicksGame(Math.Max(10000,oldTick));var habits=new HashSet<int>();for(int i=0;i<64&&habits.Count<5;i++){Pawn pawn=PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("HD_WW_HelodColonist"),Faction.OfPlayer,canGeneratePawnRelations:false));if(habits.Add((int)CigaretteSmokingUtility.HabitFor(pawn))){GenSpawn.Spawn(pawn,map.Center+new IntVec3(pawns.Count,0,0),map);pawns.Add(pawn);}else pawn.Destroy();}if(pawns.Count!=5)throw new InvalidOperationException("Did not obtain all five real smoking habits.");
                 parent=(ThingWithComps)ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.Steel);GenSpawn.Spawn(parent,map.Center+new IntVec3(3,0,0),map);
-                Cigarettes(map);check(cigaretteEffects==800&&colors==1310&&carriedFrames==440,"native smoke/ember color/carried ember offset match frozen effects and graphics across all five actual smoking habits");
+                Cigarettes(map);check(cigaretteEffects==800&&colors==1310,"native smoke/ember color match frozen effects across all five actual smoking habits");
                 Steam(parent,map);check(steamFrames>=72,"native steam outlet rotation and elevation projection match authored/synthetic offsets");
                 Suppression(pawns[0],map);check(suppressionFrames==480,"native suppression rear offset preserves severity/timer/spawn guards and interval state");
                 Oil(parent,map);check(oilFrames==144,"native drilling dust offset preserves progress, power/maintenance/completion gates and caller RNG");
-                check(guardPairs>0&&rngPairs==cigaretteEffects+carriedFrames+steamFrames+2+suppressionFrames+oilFrames,"all seeded effect pairs preserve caller RNG continuation and guards emit/consume nothing");
+                check(guardPairs>0&&rngPairs==cigaretteEffects+steamFrames+2+suppressionFrames+oilFrames,"all seeded effect pairs preserve caller RNG continuation and guards emit/consume nothing");
             }
             finally
             {
-                File.WriteAllText(Path.Combine(output,"native-small-effects.json"),JsonSerializer.Serialize(new{CigaretteEffects=cigaretteEffects,Colors=colors,CarriedFrames=carriedFrames,SteamFrames=steamFrames,SuppressionFrames=suppressionFrames,OilFrames=oilFrames,RngPairs=rngPairs,GuardPairs=guardPairs,Flecks=fleckCount,Motes=moteCount,HelperRequests=helperCount,GraphicDraws=drawCount,Components=components,MaximumFloatError=maximumError,NonzeroDifferences=differences,Baseline="7304f521",ControlledDrawPositionCarryPresentationAndOilPower=true,SuppressedFleckCreationMoteSpawnAndGraphicDraw=true,ExcludedNondeterministicMoteSpawnRealTime=true},new JsonSerializerOptions{WriteIndented=true}));
+                File.WriteAllText(Path.Combine(output,"native-small-effects.json"),JsonSerializer.Serialize(new{CigaretteEffects=cigaretteEffects,Colors=colors,SteamFrames=steamFrames,SuppressionFrames=suppressionFrames,OilFrames=oilFrames,RngPairs=rngPairs,GuardPairs=guardPairs,Flecks=fleckCount,Motes=moteCount,HelperRequests=helperCount,GraphicDraws=drawCount,Components=components,MaximumFloatError=maximumError,NonzeroDifferences=differences,Baseline="7304f521",ControlledDrawPositionCarryPresentationAndOilPower=true,SuppressedFleckCreationMoteSpawnAndGraphicDraw=true,ExcludedNondeterministicMoteSpawnRealTime=true},new JsonSerializerOptions{WriteIndented=true}));
                 positions.Clear();h.UnpatchAll(h.Id);Find.TickManager.DebugSetTicksGame(oldTick);foreach(Pawn p in pawns)if(!p.Destroyed)p.Destroy();pawns.Clear();if(parent!=null&&!parent.Destroyed)parent.Destroy();
             }
         }

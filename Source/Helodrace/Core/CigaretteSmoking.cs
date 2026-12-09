@@ -1,8 +1,6 @@
 using HarmonyLib;
 using RimWorld;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -20,15 +18,10 @@ namespace Helodrace
     {
         public const string CigaretteDefName = "HD_Cigarette";
 
-        private const string OnHandTextureRoot = "Items/Cigarette/OnHand/HD_Cigarette";
-        private const string FireTextureRoot = "Items/Cigarette/OnHand/HD_CigaretteFire";
-
         private static readonly AccessTools.FieldRef<JobDriver, List<Toil>> ToilsRef =
             AccessTools.FieldRefAccess<JobDriver, List<Toil>>("toils");
         private static readonly AccessTools.FieldRef<JobDriver_Ingest, Toil> ChewingToilRef =
             AccessTools.FieldRefAccess<JobDriver_Ingest, Toil>("chewing");
-        private static readonly Dictionary<int, int> LastDiagnosticTick = new Dictionary<int, int>();
-        private static readonly Dictionary<int, string> LastTexturePath = new Dictionary<int, string>();
         private static readonly Dictionary<int, int> LastPuffStage = new Dictionary<int, int>();
 
         public static SmokingHabit HabitFor(Pawn pawn)
@@ -42,17 +35,6 @@ namespace Helodrace
             uint mixed = unchecked((uint)pawn.thingIDNumber * 2654435761u);
             mixed ^= mixed >> 16;
             return (SmokingHabit)(mixed % 5u);
-        }
-
-        public static void LogPatchStatus()
-        {
-            MethodInfo target = AccessTools.Method(typeof(PawnRenderUtility),
-                nameof(PawnRenderUtility.DrawCarriedThing));
-            Patches patches = target == null ? null : Harmony.GetPatchInfo(target);
-            bool active = patches?.Prefixes != null
-                && patches.Prefixes.Any(patch => patch.owner == "YourName.Helodrace");
-            Log.Message("[HD Cigarette] diagnostics enabled. DrawCarriedThing prefix active="
-                + active + ", assembly=" + typeof(CigaretteSmokingUtility).Assembly.Location);
         }
 
         public static bool TryGetSmokingProgress(Thing cigarette, out Pawn pawn,
@@ -112,38 +94,14 @@ namespace Helodrace
             return true;
         }
 
-        public static string TexturePathFor(Pawn pawn, float rawProgress)
+        /// <summary>Burn units consumed and ash still on the tip; see BurnStateFor in the timeline.</summary>
+        public static void BurnStateFor(Pawn pawn, float rawProgress, out float burned, out float ash)
         {
-            if (rawProgress < LightingFraction)
-            {
-                return OnHandTextureRoot + "001";
-            }
-
-            // Texture naming describes two independent lengths:
-            //   first two digits = total cigarette length (01 long -> 14 short)
-            //   final digit      = ash length (1 short -> 5 long)
-            // Therefore frames with the same sum have the same unburned length,
-            // e.g. 035 == 071 and 024 == 042.
-            DisplayedBurnStateFor(pawn, rawProgress,
-                out int unburnedProgress, out int ashLength);
-
-            // Growing ash consumes tobacco without shortening the whole stick.
-            // Flicking the ash resets ashLength and advances totalLengthStage,
-            // which makes the cigarette visibly shorter at that instant.
-            int totalLengthStage = Mathf.Clamp(unburnedProgress - ashLength, 1, 13);
-
-            return OnHandTextureRoot + totalLengthStage.ToString("00") + ashLength;
-        }
-
-        public static string FireTexturePathFor(Pawn pawn, float rawProgress)
-        {
-            if (rawProgress < LightingFraction)
-            {
-                return null;
-            }
-            DisplayedBurnStateFor(pawn, rawProgress,
-                out int unburnedProgress, out int _);
-            return FireTextureRoot + unburnedProgress.ToString("00");
+            SmokingHabit habit = HabitFor(pawn);
+            int ashOffset = habit == SmokingHabit.QuickPuffs && pawn != null
+                ? Mathf.Abs(pawn.thingIDNumber >> 2) % AshCycleFor(habit)
+                : 0;
+            BurnStateFor(habit, ashOffset, rawProgress, out burned, out ash);
         }
 
         public static NativeColor EmberColorFor(Pawn pawn, float rawProgress)
@@ -182,60 +140,6 @@ namespace Helodrace
                 Mathf.Lerp(0.20f, 1f, level));
         }
 
-        public static void LogRejectedRender(Pawn pawn, Thing cigarette)
-        {
-            int pawnId = pawn?.thingIDNumber ?? -1;
-            int tick = Find.TickManager?.TicksGame ?? 0;
-            if (LastDiagnosticTick.TryGetValue(pawnId, out int lastTick)
-                && tick - lastTick < 120)
-            {
-                return;
-            }
-            LastDiagnosticTick[pawnId] = tick;
-
-            JobDriver driver = pawn?.jobs?.curDriver;
-            JobDriver_Ingest ingest = driver as JobDriver_Ingest;
-            Toil current = ingest == null ? null : CurrentToil(ingest);
-            Toil chewing = ingest == null ? null : ChewingToilRef(ingest);
-            Log.Message("[HD Cigarette] render rejected: tick=" + tick
-                + ", pawn=" + (pawn?.LabelShort ?? "null") + "#" + pawnId
-                + ", carried=" + (pawn?.carryTracker?.CarriedThing?.def?.defName ?? "null")
-                + ", argument=" + (cigarette?.def?.defName ?? "null")
-                + ", driver=" + (driver?.GetType().FullName ?? "null")
-                + ", toilIndex=" + (driver?.CurToilIndex.ToString() ?? "null")
-                + ", current=" + DescribeToil(current)
-                + ", chewing=" + DescribeToil(chewing)
-                + ", sameToil=" + (current != null && current == chewing)
-                + ", ticksLeft=" + (driver?.ticksLeftThisToil.ToString() ?? "null"));
-        }
-
-        public static void LogSelectedFrame(Pawn pawn, JobDriver_Ingest driver,
-            float progress, string texturePath, string fireTexturePath)
-        {
-            int pawnId = pawn?.thingIDNumber ?? -1;
-            if (LastTexturePath.TryGetValue(pawnId, out string previous)
-                && previous == texturePath)
-            {
-                return;
-            }
-            LastTexturePath[pawnId] = texturePath;
-            Log.Message("[HD Cigarette] frame: tick=" + (Find.TickManager?.TicksGame ?? 0)
-                + ", pawn=" + (pawn?.LabelShort ?? "null") + "#" + pawnId
-                + ", habit=" + HabitFor(pawn)
-                + ", progress=" + progress.ToString("0.000")
-                + ", ticksLeft=" + driver.ticksLeftThisToil
-                + ", texture=" + texturePath
-                + ", fire=" + (fireTexturePath ?? "none"));
-        }
-
-        private static string DescribeToil(Toil toil)
-        {
-            return toil == null ? "null"
-                : "{" + (toil.debugName ?? "unnamed")
-                    + ",duration=" + toil.defaultDuration
-                    + ",mode=" + toil.defaultCompleteMode + "}";
-        }
-
         private static void BurnTimelineFor(Pawn pawn, float rawProgress,
             out int stage, out float stagePhase)
             => BurnTimelineFor(HabitFor(pawn), rawProgress, out stage, out stagePhase);
@@ -260,45 +164,6 @@ namespace Helodrace
             habitCode = (int)habit;
             phaseCode = (int)FacialPhaseFor(habit, progress, elapsed);
             return true;
-        }
-
-        private static void DisplayedBurnStateFor(Pawn pawn, float rawProgress,
-            out int unburnedProgress, out int ashLength)
-        {
-            BurnTimelineFor(pawn, rawProgress, out int timelineStage, out float stagePhase);
-            SmokingHabit habit = HabitFor(pawn);
-            int ashCycle = AshCycleFor(habit);
-            int cycleOffset = habit == SmokingHabit.QuickPuffs
-                ? Mathf.Abs(pawn.thingIDNumber >> 2) % ashCycle
-                : 0;
-
-            int currentAsh = AshLengthForStage(habit, timelineStage, ashCycle, cycleOffset);
-            int previousAsh = timelineStage > 2
-                ? AshLengthForStage(habit, timelineStage - 1, ashCycle, cycleOffset)
-                : currentAsh;
-            bool ashFlick = habit != SmokingHabit.ContinuousDrag
-                && timelineStage > 2 && currentAsh == 1 && previousAsh == ashCycle;
-            float transitionPhase = ashFlick ? 0.62f : 0.22f;
-
-            if (timelineStage > 2 && stagePhase < transitionPhase)
-            {
-                unburnedProgress = timelineStage - 1;
-                ashLength = previousAsh;
-            }
-            else
-            {
-                unburnedProgress = timelineStage;
-                ashLength = currentAsh;
-            }
-        }
-
-        private static int AshLengthForStage(SmokingHabit habit, int stage,
-            int ashCycle, int cycleOffset)
-        {
-            int ash = habit == SmokingHabit.ContinuousDrag
-                ? Mathf.Min(5, stage - 1)
-                : 1 + ((stage - 2 + cycleOffset) % ashCycle);
-            return Mathf.Min(ash, stage - 1);
         }
 
         public static void TickEffects(JobDriver_Ingest driver)
@@ -366,18 +231,6 @@ namespace Helodrace
             pawn.Map.flecks.CreateFleck(data);
         }
 
-        private static int AshCycleFor(SmokingHabit habit)
-        {
-            switch (habit)
-            {
-                case SmokingHabit.Neat: return 2;
-                case SmokingHabit.DeepDrags: return 3;
-                case SmokingHabit.LongAsh: return 5;
-                case SmokingHabit.ContinuousDrag: return 5;
-                default: return 4;
-            }
-        }
-
         private static Toil CurrentToil(JobDriver driver)
         {
             List<Toil> toils = ToilsRef(driver);
@@ -406,40 +259,19 @@ namespace Helodrace
         [HarmonyPrefix]
         public static bool Prefix(Pawn pawn, ref Vector3 drawLoc, Thing carriedThing)
         {
-            bool isCigarette = carriedThing?.def?.defName
-                == CigaretteSmokingUtility.CigaretteDefName;
             if (!CigaretteSmokingUtility.TryGetSmokingProgress(pawn, carriedThing,
-                    out JobDriver_Ingest driver, out float progress))
+                    out JobDriver_Ingest _, out float progress))
             {
-                if (isCigarette)
-                {
-                    CigaretteSmokingUtility.LogRejectedRender(pawn, carriedThing);
-                }
                 return true;
             }
 
             PawnRenderUtility.CalculateCarriedDrawPos(pawn, carriedThing, ref drawLoc, out bool flip);
             Vector2 drawSize = carriedThing.def.graphicData?.drawSize ?? new Vector2(0.385f, 0.385f);
-            string texturePath = CigaretteSmokingUtility.TexturePathFor(pawn, progress);
-            string fireTexturePath = CigaretteSmokingUtility.FireTexturePathFor(pawn, progress);
-            CigaretteSmokingUtility.LogSelectedFrame(pawn, driver, progress,
-                texturePath, fireTexturePath);
-            Graphic graphic = GraphicDatabase.Get<Graphic_Single>(
-                texturePath,
-                ShaderDatabase.Cutout, drawSize, Color.white);
             Rot4 rotation = flip ? carriedThing.Rotation.Opposite : carriedThing.Rotation;
-            graphic.Draw(drawLoc, rotation, carriedThing, 0f);
-
-            if (!fireTexturePath.NullOrEmpty())
-            {
-                NativeColor emberColor = CigaretteSmokingUtility.EmberColorFor(pawn, progress);
-                Graphic emberGraphic = GraphicDatabase.Get<Graphic_Single>(
-                    fireTexturePath, ShaderDatabase.MoteGlow, drawSize,
-                    emberColor.ToGame());
-                NativeVector3 emberLoc = drawLoc.ToNative();
-                emberLoc.Y += 0.001f;
-                emberGraphic.Draw(emberLoc.ToGame(), rotation, carriedThing, 0f);
-            }
+            bool lit = progress >= CigaretteSmokingUtility.LightingFraction;
+            CigaretteSmokingUtility.BurnStateFor(pawn, progress, out float burned, out float ash);
+            CigaretteRenderer.Draw(drawLoc.ToNative(), rotation.AsAngle, drawSize.ToNative(), lit,
+                burned, ash, CigaretteSmokingUtility.EmberColorFor(pawn, progress));
             return false;
         }
     }
