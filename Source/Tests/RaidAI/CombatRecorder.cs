@@ -20,7 +20,8 @@ namespace Helodrace.Tests.RaidAI;
 /// <summary>
 /// Automated combat video + structured movement/action log recorder.
 /// Activated ONLY when -hdRaidRecord=&lt;outDir&gt; is passed on the command line.
-/// Produces map.json, frames.jsonl (every 10 ticks), events.jsonl (discrete events),
+/// Produces video PNG frames (default 1920x1080 every 5 ticks, -hdRaidRecordWidth/Height/FrameInterval/Zoom),
+/// map.json, frames.jsonl (every 10 ticks), events.jsonl (discrete events),
 /// report.md (timestamped anomaly summary synced to video mm:ss), ready.txt, and complete.txt.
 /// </summary>
 [StaticConstructorOnStartup]
@@ -80,6 +81,16 @@ public static class CombatRecorderPatches
         }
     }
 
+    /// <summary>
+    /// Ultrafast runs several ticks per rendered frame, which would merge video frame requests.
+    /// Hold the game tick while a requested frame has not been captured yet so every interval yields exactly one frame.
+    /// </summary>
+    [HarmonyPatch(typeof(TickManager), nameof(TickManager.DoSingleTick))]
+    public static class Patch_HoldForVideoFrame
+    {
+        public static bool Prefix() => !CombatRecorder.HoldForVideoFrame;
+    }
+
     [HarmonyPatch(typeof(Log), nameof(Log.Error), new[] { typeof(string) })]
     public static class Patch_LogError
     {
@@ -94,6 +105,7 @@ public static class CombatRecorderPatches
 public sealed class CombatRecorder : GameComponent
 {
     public static bool Active { get; private set; }
+    public static bool HoldForVideoFrame { get; private set; }
 
     private static bool loadIssued;
     private bool issuer, started, raided, complete;
@@ -102,6 +114,8 @@ public sealed class CombatRecorder : GameComponent
     private TimeSpeed targetSpeed = TimeSpeed.Fast;
     private bool enableOverlay = true, followCamera = true, captureFrames = true, pendingVideoFrame;
     private int frameIndex;
+    private int captureWidth = 1920, captureHeight = 1080, frameInterval = 5;
+    private float captureZoom = 24f;
     private string framesDir;
     private RenderTexture captureRt;
     private Texture2D captureTex;
@@ -197,6 +211,7 @@ public sealed class CombatRecorder : GameComponent
             pendingVideoFrame = false;
             CaptureVideoFrame();
         }
+        HoldForVideoFrame = false;
     }
 
     public override void GameComponentTick()
@@ -230,10 +245,17 @@ public sealed class CombatRecorder : GameComponent
         }
 
         if (tick % 10 == 0) SampleFrame(tick);
+        // Video cadence is decoupled from the JSONL sample cadence so the video stays smooth while logs stay compact.
+        bool videoTick = captureFrames && tick % frameInterval == 0;
         TrackUnitsAndAnomalies(tick);
         if (followCamera && tick % 20 == 0) UpdateCamera();
 
-        if (tick >= endTick) Finish(tick);
+        if (tick >= endTick) { Finish(tick); return; }
+        if (videoTick)
+        {
+            pendingVideoFrame = true;
+            HoldForVideoFrame = true;
+        }
     }
 
     private void ParseArgs()
@@ -252,6 +274,14 @@ public sealed class CombatRecorder : GameComponent
             followCamera = bfl;
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFrames", out string cf) && bool.TryParse(cf, out bool bcf))
             captureFrames = bcf;
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordWidth", out string ws) && int.TryParse(ws, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) && w > 0)
+            captureWidth = w;
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordHeight", out string hs) && int.TryParse(hs, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h) && h > 0)
+            captureHeight = h;
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFrameInterval", out string fis) && int.TryParse(fis, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fi))
+            frameInterval = Math.Max(1, fi);
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordZoom", out string zs) && float.TryParse(zs, NumberStyles.Float, CultureInfo.InvariantCulture, out float z) && z > 0f)
+            captureZoom = z;
     }
 
     private Faction EnsureHostile(string defName)
@@ -309,8 +339,8 @@ public sealed class CombatRecorder : GameComponent
         {
             framesDir = Path.Combine(outDir, "frames");
             Directory.CreateDirectory(framesDir);
-            captureRt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32);
-            captureTex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            captureRt = new RenderTexture(captureWidth, captureHeight, 24, RenderTextureFormat.ARGB32);
+            captureTex = new Texture2D(captureWidth, captureHeight, TextureFormat.RGB24, false);
         }
         framesWriter = new StreamWriter(Path.Combine(outDir, "frames.jsonl"), false, Encoding.UTF8) { AutoFlush = false };
         eventsWriter = new StreamWriter(Path.Combine(outDir, "events.jsonl"), false, Encoding.UTF8) { AutoFlush = true };
@@ -486,7 +516,6 @@ public sealed class CombatRecorder : GameComponent
             }
         sb.Append("]}");
         framesWriter.WriteLine(sb.ToString());
-        if (captureFrames) pendingVideoFrame = true;
     }
 
     private void CaptureVideoFrame()
@@ -634,7 +663,7 @@ public sealed class CombatRecorder : GameComponent
         if (!lastCamFocus.IsValid || center.DistanceTo(lastCamFocus) >= 2.5f)
         {
             lastCamFocus = center;
-            Find.CameraDriver?.SetRootPosAndSize(center.ToVector3Shifted(), 28f);
+            Find.CameraDriver?.SetRootPosAndSize(center.ToVector3Shifted(), captureZoom);
         }
     }
 
@@ -642,6 +671,7 @@ public sealed class CombatRecorder : GameComponent
     {
         complete = true;
         Active = false;
+        HoldForVideoFrame = false;
         CombatRecorderPatches.OnJobStart = null;
         CombatRecorderPatches.OnDamage = null;
         CombatRecorderPatches.OnVerbCast = null;
@@ -659,6 +689,9 @@ public sealed class CombatRecorder : GameComponent
         sb.AppendLine();
         sb.AppendLine("## Summary");
         sb.AppendLine($"- **Mode / Save**: `{mode}` / `{saveName ?? "quicktest"}` (speed: `{targetSpeed}`, overlay: `{enableOverlay}`)");
+        sb.AppendLine(captureFrames
+            ? $"- **Video**: {captureWidth}x{captureHeight}, every {frameInterval}t, zoom {Num(captureZoom)} ({frameIndex} frames)"
+            : "- **Video**: disabled");
         sb.AppendLine($"- **Raiders**: {raiders.Count} spawned, {raiderDowns} downed, {raiderDeaths} killed");
         sb.AppendLine($"- **Colonists**: {colonists.Count} spawned, {colonistDowns} downed, {colonistDeaths} killed");
         sb.AppendLine($"- **Breach & Stack-Up**: `HD_SledgehammerBreach` starts = **{breachToolStarts}**, `AttackMelee` wall = {meleeWallStarts}, `Mine` wall = {mineWallStarts} | StackUp Forming={stackForming}, Prep={stackPrep}, Execute={stackExecute}, Breached={stackBreached}");

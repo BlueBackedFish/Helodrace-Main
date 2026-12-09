@@ -1,14 +1,22 @@
 # Automated RimWorld 1.7 combat video + structured movement/action log capture.
-# Renders deterministic in-engine 720p frames every 10 ticks (works in background/locked screen),
+# Renders deterministic in-engine frames (default 1920x1080 every 5 ticks; works in background/locked screen),
 # encodes combat.mp4 via ffmpeg, captures map.json + frames.jsonl + events.jsonl + report.md,
 # and generates a standalone interactive replay.html viewer.
+# -OutputDir writes every capture artifact (frames/, video, logs, report, replay) there instead of the runtime Evidence folder.
 param(
     [Parameter(Mandatory)][string]$RuntimeRoot,
+    [string]$OutputDir,
     [string]$SaveFile,
     [ValidateSet('marine','1945')][string]$Mode = 'marine',
     [int]$Ticks = 3600,
     [ValidateSet('Normal','Fast','Superfast','Ultrafast')][string]$Speed = 'Ultrafast',
-    [int]$Fps = 12,
+    [int]$Width = 1920,
+    [int]$Height = 1080,
+    [int]$FrameInterval = 5,
+    # At a 5-tick interval: 12 fps = 1x real-time, 24 fps = 2x real-time playback.
+    [int]$Fps = 24,
+    [int]$Crf = 18,
+    [float]$Zoom = 24,
     [switch]$NoVideo,
     [switch]$NoOverlay,
     [switch]$NoFollow,
@@ -50,7 +58,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Main build failed.' }
 dotnet build (Join-Path $PSScriptRoot 'RaidAI.csproj') ("-p:OutputPath=" + (Join-Path $checks 'Assemblies/')) ("-p:HelodAssembly=" + (Join-Path $mainOutput 'Helodrace.dll')) -v:minimal
 if ($LASTEXITCODE -ne 0) { throw 'Raid AI checks build failed.' }
 
-$outDir = $runtime.Evidence
+$outDir = if ($OutputDir) { [IO.Path]::GetFullPath($OutputDir).TrimEnd('\') } else { $runtime.Evidence }
+New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+$inv = [Globalization.CultureInfo]::InvariantCulture
 $argsList = @(
     ('-hdRaidRecord=' + $outDir),
     ('-hdRaidRecordMode=' + $Mode),
@@ -59,13 +69,24 @@ $argsList = @(
     ('-hdRaidRecordOverlay=' + $(if ($NoOverlay) { 'false' } else { 'true' })),
     ('-hdRaidRecordFollow=' + $(if ($NoFollow) { 'false' } else { 'true' })),
     ('-hdRaidRecordFrames=' + $(if ($NoVideo) { 'false' } else { 'true' })),
+    ('-hdRaidRecordWidth=' + $Width),
+    ('-hdRaidRecordHeight=' + $Height),
+    ('-hdRaidRecordFrameInterval=' + [Math]::Max(1, $FrameInterval)),
+    ('-hdRaidRecordZoom=' + $Zoom.ToString($inv)),
     '-hdTacticalEngine=doctrine'
 )
 if ($SaveFile) { $argsList += '-hdRaidRecordSave=CaptureSave' }
 
 $completeFile = Join-Path $outDir 'complete.txt'
 $process = Start-Game17Runtime -Runtime $runtime -Arguments $argsList -ResultFile $completeFile -CompletionPattern '(?m)^COMPLETE\r?$'
-Wait-Game17Runtime -Runtime $runtime -Process $process -TimeoutSeconds 600
+# 1080p PNG capture slows the host; scale the timeout with the capture length.
+$timeout = [Math]::Max(900, [int]($Ticks / 2))
+try {
+    Wait-Game17Runtime -Runtime $runtime -Process $process -TimeoutSeconds $timeout
+} finally {
+    $engineLog = Join-Path $runtime.Evidence 'engine.log'
+    if ($OutputDir -and (Test-Path -LiteralPath $engineLog)) { Copy-Item -LiteralPath $engineLog -Destination (Join-Path $outDir 'engine.log') -Force }
+}
 
 $videoFile = Join-Path $outDir 'combat.mp4'
 $framesDir = Join-Path $outDir 'frames'
@@ -73,10 +94,10 @@ $ffmpegPath = if ($NoVideo) { $null } else { Resolve-Ffmpeg }
 if (-not $NoVideo -and $ffmpegPath -and (Test-Path -LiteralPath $framesDir)) {
     $pngCount = (Get-ChildItem -LiteralPath $framesDir -Filter 'f_*.png' | Measure-Object).Count
     if ($pngCount -gt 0) {
-        Write-Host "Encoding $pngCount frames at ${Fps} fps -> $videoFile"
+        Write-Host "Encoding $pngCount frames (${Width}x${Height}) at ${Fps} fps, crf $Crf -> $videoFile"
         $ffmpegLog = Join-Path $outDir 'ffmpeg.log'
         $pattern = Join-Path $framesDir 'f_%05d.png'
-        $ffProc = Start-Process -FilePath $ffmpegPath -ArgumentList @('-y','-framerate',"$Fps",'-i',$pattern,'-c:v','libx264','-preset','fast','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',$videoFile) -NoNewWindow -Wait -PassThru -RedirectStandardError $ffmpegLog
+        $ffProc = Start-Process -FilePath $ffmpegPath -ArgumentList @('-y','-framerate',"$Fps",'-i',$pattern,'-c:v','libx264','-preset','fast','-crf',"$Crf",'-pix_fmt','yuv420p','-movflags','+faststart',$videoFile) -NoNewWindow -Wait -PassThru -RedirectStandardError $ffmpegLog
         if ($ffProc.ExitCode -eq 0 -and -not $KeepFrames) {
             Remove-Item -LiteralPath $framesDir -Recurse -Force
         }
