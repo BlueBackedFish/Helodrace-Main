@@ -10,7 +10,7 @@
     <HelodUsesGame>true</HelodUsesGame>
     <HelodUsesHarmony>true</HelodUsesHarmony>
     <HelodUsesNativeMath>false</HelodUsesNativeMath>
-    <FacialAnimationAssemblyPath Condition="'$(FacialAnimationAssemblyPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\1635901197\1.6\Assemblies\FacialAnimation.dll</FacialAnimationAssemblyPath>
+    <FacialAnimationAssemblyPath Condition="'$(FacialAnimationAssemblyPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\1635901197\1.7\Assemblies\FacialAnimation.dll</FacialAnimationAssemblyPath>
   </PropertyGroup>
 
   <ItemGroup>

@@ -9,7 +9,7 @@ namespace HelodraceFacial
     {
         static DeadLidPatchBootstrap()
         {
-            new Harmony("BlueBackedFish.Helodrace.Facial.DeadLid").PatchAll();
+            new Harmony("BlueBackedFish.Helodrace.Facial.DeadLid").PatchAll(typeof(DeadLidPatchBootstrap).Assembly);
         }
     }
 

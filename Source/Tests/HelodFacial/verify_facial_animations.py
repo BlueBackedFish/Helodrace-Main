@@ -3,6 +3,7 @@
 - every XML parses, no FaceAnimationDef defName is duplicated (also against Facial Animation's own);
 - every referenced shape def exists in Facial Animation or in our shape-def patch, and every
   Helod texture variant folder of that layer has its texture (known fallbacks are listed);
+- the shapes SmokingFacialPatch.cs sets from code pass the same shape and texture checks;
 - every targetJobs / targetThoughtDefs entry exists in RimWorld (all DLC) or Helodrace.
 
 Usage: python verify_facial_animations.py [--rimworld PATH] [--facial PATH]
@@ -154,6 +155,18 @@ def main():
         for thought in el.findall("targetThoughtDefs/li"):
             if thought.text not in thoughts:
                 errors.append(f"{where}: ThoughtDef {thought.text} does not exist")
+
+    # Shapes the smoking face sets from code (Brow("x"), Lid("x"), Mouth("x")).
+    smoking = os.path.join(ROOT, "Source", "HelodraceFacial", "SmokingFacialPatch.cs")
+    code_fields = {"Brow": "browShapeDef", "Lid": "lidShapeDef", "Mouth": "mouthShapeDef"}
+    code_shapes = re.findall(r'\b(Brow|Lid|Mouth)\("([^"]+)"\)', open(smoking, encoding="utf-8").read())
+    if not code_shapes:
+        errors.append("SmokingFacialPatch.cs: no shape names found")
+    for kind, value in code_shapes:
+        field = code_fields[kind]
+        used_shapes.add((field, value))
+        if value not in shapes[field]:
+            errors.append(f"SmokingFacialPatch.cs: {field} '{value}' is not a defined shape")
 
     # Every Helod variant folder of a layer must carry each used shape's texture.
     for field, value in sorted(used_shapes):
