@@ -417,17 +417,30 @@ public sealed class CombatRecorder : GameComponent
         IntVec3 target = colony.Standable(map) ? colony : CellFinder.StandableCellNear(colony, map, 12);
         if (!target.IsValid) target = colony;
         int maxX = map.Size.x - 1, maxZ = map.Size.z - 1;
+        // The approach line ends at the colony's edge, not its center: traps inside or beside the base itself
+        // would otherwise rule out every line. Colony radius = 75th percentile building distance, 8..30 cells.
+        List<float> radii = map.listerBuildings.allBuildingsColonist.Where(b => !(b is Building_Trap))
+            .Select(b => b.Position.DistanceTo(colony)).OrderBy(d => d).ToList();
+        float colonyRadius = radii.Count == 0 ? 8f : Math.Max(8f, Math.Min(30f, radii[(int)(radii.Count * 0.75f)]));
+        IntVec3 LineEnd(IntVec3 from)
+        {
+            double ex = from.x - colony.x, ez = from.z - colony.z, el = Math.Sqrt(ex * ex + ez * ez);
+            if (el <= colonyRadius) return colony;
+            return new IntVec3((int)Math.Round(colony.x + ex / el * colonyRadius), 0, (int)Math.Round(colony.z + ez / el * colonyRadius));
+        }
         var candidates = new List<(IntVec3 cell, float trap, float colony)>();
         for (int i = 2; i < Math.Max(map.Size.x, map.Size.z) - 2; i += 3)
             foreach (IntVec3 c in new[] { new IntVec3(i, 0, 0), new IntVec3(i, 0, maxZ), new IntVec3(0, 0, i), new IntVec3(maxX, 0, i) })
             {
                 if (!c.InBounds(map) || !c.Standable(map) || c.Roofed(map) || c.GetTerrain(map).IsWater) continue;
-                float trapD = traps.Count == 0 ? float.MaxValue : traps.Min(t => SegmentDistance(t, c, target));
+                IntVec3 end = LineEnd(c);
+                float trapD = traps.Count == 0 ? float.MaxValue : traps.Min(t => SegmentDistance(t, c, end));
                 candidates.Add((c, trapD, c.DistanceTo(colony)));
             }
         IEnumerable<(IntVec3 cell, float trap, float colony)> ordered;
         List<(IntVec3 cell, float trap, float colony)> clean = candidates.Where(c => c.trap >= TrapClearance).ToList();
-        if (clean.Count == 0) ordered = candidates.OrderByDescending(c => c.trap);
+        // No trap-free line: the clearest one, the nearer of equally clear ones (not a far map corner).
+        if (clean.Count == 0) ordered = candidates.OrderByDescending(c => Math.Floor(c.trap / 5f)).ThenBy(c => c.colony);
         else if (!encounter) ordered = clean.OrderBy(c => c.colony);
         else ordered = clean.Where(c => c.colony >= EncounterMinColonyDist).OrderBy(c => c.colony)
             .Concat(clean.Where(c => c.colony < EncounterMinColonyDist).OrderByDescending(c => c.colony));
@@ -437,7 +450,7 @@ public sealed class CombatRecorder : GameComponent
             if (!map.reachability.CanReach(c.cell, target, PathEndMode.OnCell, traverse)) continue;
             string trapText = traps.Count == 0 ? "no player traps on the map" : $"nearest of {traps.Count} traps {c.trap:0.0} cells from the approach line";
             scenarioNotes.Add($"- **Raid entry**: {EdgeName(c.cell, map)} edge {c.cell} ({trapText}{(clean.Count == 0 ? "; no trap-free line, farthest chosen" : "")})");
-            scenarioNotes.Add($"- **Colony center**: {colony}, {c.colony:0.0} cells from the entry; reachable (breaking through) to {target}");
+            scenarioNotes.Add($"- **Colony center**: {colony} (radius {colonyRadius:0.0}; approach line measured to {LineEnd(c.cell)}), {c.colony:0.0} cells from the entry; reachable (breaking through) to {target}");
             if (traps.Count > 0)
                 scenarioNotes.Add($"- **Traps**: mean {new IntVec3((int)traps.Average(t => t.x), 0, (int)traps.Average(t => t.z))}, x {traps.Min(t => t.x)}..{traps.Max(t => t.x)}, z {traps.Min(t => t.z)}..{traps.Max(t => t.z)}");
             return c.cell;
