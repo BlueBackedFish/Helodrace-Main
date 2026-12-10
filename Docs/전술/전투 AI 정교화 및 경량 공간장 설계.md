@@ -779,3 +779,77 @@
   - 분대 1·2의 벽 스택업 4회가 Forming에서 `StackUp:Timeout` → `Approach: no stack-up (after timeout)`으로 끝났다.
   - 공병(`ImmediateAttackSappers`) 촬영은 하지 않았다(인게임 검사로만 확인).
 - **남은 과제**: (1) Breaching Lord가 돌격 토일을 떠난 뒤(t+4336, 가구·벽 근접 타격)의 토일 종류 기록과 인계(Step 20 과제 2), (2) 벽 스택업 Forming 시간 초과 4회의 원인(집결 슬롯 도달 실패 여부), (3) 공병 전략 촬영, (4) 기존 고정 장면 결정성(저장/불러오기, 전투력, N2R 단계 16).
+
+### Step 23: 스택업 기하(중앙 개구부 비움, 벽 너머 슬롯·펼침 금지), 돌파 직후 사상자 시 재돌파 방지, 집결 중 전체 시야, 1945·돌파 직후 수류탄과 엄격한 아군 안전 거리
+
+#### Step 23 결과 (2026-12-11)
+
+- **구현**:
+  - **재돌파 방지** (`RaidStackUp.cs`, `RaidSquadBrain.cs`, `RaidForce.cs`):
+    - `StackUpState.postBreachPrepDone`, `RaidStackUp.Breached(state)`(장벽이 무너졌거나 이미 통과함).
+    - `TickUnit`: 돌파 뒤에는 진입조가 한 명이라도 서 있는 한 `!AnyInContact`·지휘관 상실로 중단하지 않는다. 철수와 진입조 전멸만 중단한다.
+    - 방이 바깥과 이어진 경우(방 소실 분기)에도 돌파 뒤 `Forming`/`Prep`이면 `TickPrep`으로 넘겨 돌파 직후 처리를 거친다.
+    - `RaidUnit.lastBreachedCell`·`lastBreachedTick`([Unsaved]): `TickPrep`에서 장벽이 무너진 틱과 `AdvanceCohesively`에서 접근 장벽이 무너진 걸 본 틱에 기록한다.
+    - `RaidSquadBrain.OpenHole`: 600틱 안, 구멍이 서는 칸이고 걸어서 닿음. 이 동안:
+      - `PickApproach`: 목표에 닿으면 `DirectPath`(우회·깔때기)와 무관하게 목표로, 닿지 않으면 구멍으로 행군한다.
+      - `NearestBreachable`: 구멍 10칸 안에서 너머가 이미 걸어서 닿는 벽·문은 고르지 않는다.
+      - `AdvanceCohesively`: 스택업이 옆 구간을 뚫어 접근 장벽이 아직 서 있어도 구멍 10칸 안이면 접근을 다시 고른다. 설계서에 없던 보강이며, 없으면 분대가 원래 벽으로 돌아가 다시 친다.
+  - **스택 기하** (`RaidStackUp.cs`, `RaidSquadBrain.cs`):
+    - `ExposureConeCos` 0.75 → **0.55**, `FallbackExposureConeCos 0.75`(패스 2 전용). 개구부 바로 옆 대각선(cos 0.707)은 이제 원뿔 안이라 첫 슬롯은 벽을 따라 2칸이다.
+    - `ComputeStackSlots`, 모든 패스: 돌파 칸 앞 칸(`front`)에서 시선이 통하고 같은 방이어야 한다(수직·모서리 벽 너머 금지).
+    - 패스 0·1은 추가로 `lookFrom`(돌파 칸 + 진입 방향 2칸, 막혔으면 1칸)에서 보이는 칸을 뺀다. 개구부를 비운다.
+    - `BreachPerimeter` 지원 위치: 뒤 4칸·옆 ±3칸 근처(반경 2)의 엄폐 칸이 중심선에서 2칸 이상 벗어나야 한다. 두 쪽 다 안 되면 종전처럼 뒤 5칸이다.
+      - 설계서의 (뒤 4, 옆 3) 지점 자체가 0.55 원뿔 안(cos 0.8)이어서 원뿔 대신 중심선 거리로 판정했다.
+    - `ComputeInteriorFanOut`(`FanCellOk`): `interiorCell`에서 시선이 통하고 닫힌 문 없이 닿아야 한다.
+  - **집결 중 시야**: `RaidStackUp.Begin`이 진입조를 `RaidOrder.Move`(획득 12칸) 대신 **`RaidOrder.Advance`(획득 65칸)**로 슬롯에 보낸다. 도착하면 종전대로 `Hold`.
+  - **수류탄** (`RaidOrdnance.cs`, `RaidStackUp.cs`, `RaidForce.cs`):
+    - 상수: `FragFriendlySafeRadius` 4.5 → **7.5**, `MinThrowRange` 5 → 4, `MaxThrowRange` 13 → 15, `FragCooldownTicks1945` 600 → **300**(해병 720 유지).
+    - `InThrowRange(from, target, kind)`: 연막 4~15칸, 파편 7.5~15칸. 투척자가 폭심 7.5칸 안이면 던지지 않는다.
+    - `FriendlyNear`: 반경 7.5 안의 아군 외에, 같은 세력 중 이동 중이고 목적지가 목표 7.5칸 안인 폰도 거부한다.
+    - `JobGiver_RaidUseOrdnance`: 파편 Job 생성 직전에 `FriendlyNear`와 투척자 위치를 다시 확인하고, 위험하면 주문을 지운다.
+    - 돌파 직후 처리(`TickPrep`): 장벽이 무너지면 `postBreachPrepDone = true`, `barrier = null`, Prep 시작 틱 재설정 후 `PeekThroughHole`(구멍 너머 15칸, 돌파 칸에서 시선)·`KnownBeyond`.
+      - 적이 보이거나 알려져 있으면 `TryAssignBreachFrag`, 안 되면(또는 적 없음) 돌파 지점이 덮여 있을 때 `TryAssignBreachSmoke`.
+      - 투척자가 정해지면 `StackUp:Prep(Post-breach ordnance)` 후 `PrepReadyTicks`(45틱) 뒤, 없으면 즉시 `StartExecute`.
+  - **검사 중 드러나 고친 결함 두 가지**(개구부를 비운 슬롯 배치의 결과):
+    - (1) 첫 슬롯이 문에서 2.24칸이라 `CrackBreach`(종전 1.5칸)가 문을 열지 못해 열 수 있는 문을 장벽으로 부쉈다 → `CrackReach = 2.5`.
+    - (2) 투척 기울기는 한 칸뿐이라 벽을 따라 2~3칸 떨어진 슬롯에서는 문틀 너머로 던질 수 없어 돌파 전 파편이 지시되지 않았다 → **버튼훅**:
+      - `BreachCarrier`가 제자리 투척이 안 되면 `ButtonHookReach`(2.5칸) 안의 돌파 어깨 칸(돌파 칸 앞 칸의 좌우)에서의 투척을 확인한다.
+      - 그 칸을 `RaidMember.pendingOrdnanceFrom`([Unsaved])에 둔다.
+      - `JobGiver_RaidUseOrdnance`는 먼저 그 칸으로 `Goto`(질주, 120틱 만료)를 주고 주문은 유지하며, 도착하면 투척 Job을 준다. `StillValid`는 어깨 칸 기준으로 판정한다.
+      - 투척자는 던지는 동안 개구부 대각선에 잠시 선다. 이는 의도된 절충이다.
+- **검사** (`Checks.cs`, 단계 29 뒤 단계 30·31):
+  - `Step23_BreachSlotAndFanOutNeverCrossWalls`: 지붕 있는 방(문 `(144,176)`, 진입 북쪽), 문 동쪽 2칸 수직 외벽(x=146), 방 안 칸막이(z=180, x=147 틈).
+    - 슬롯 4개 `(142,175)(141,175)(140,175)(140,174)`: 모두 벽 이쪽, 개구부 비움.
+    - 서쪽 벽(x=141)까지 세우면 대체 패스 슬롯 `(142,175)(143,175)(145,175)(142,174)`: 두 벽 사이, 0.75 원뿔 밖.
+    - 펼침 칸 `(144,178)(146,178)(142,178)(145,178)`: 칸막이 뒤(틈으로 닿지만 시선 밖)는 없음.
+  - `Step23_FormingUsesAdvanceForFullSight`: `TryBegin` → 진입조 전원 `Advance`/`HD_RaidAdvance`(획득 65 > `HD_RaidMove` 12), 슬롯 도착 시 `Hold`.
+  - `Step23_FragRespectsStrictFriendlySafeRadius`(1945, 표적 동쪽 10~14칸):
+    - 6칸에 선 아군 → 거부.
+    - 표적 3칸 옆으로 걸어가는 아군 → 거부.
+    - 아무도 없으면 14.1칸 투척자 지시.
+    - 지시 뒤 아군이 걸어 들어가면 노드가 취소.
+    - 표적 6칸 투척자의 파편 주문 → 노드가 버림(연막 범위 안, 파편 범위 밖).
+  - `Step23_PostBreachCasualtyGoesThrough`(단계 30)·`DoesNotReBreachWall`(단계 31, 다음 틱 경로):
+    - 닫힌 Step 20 구역 남쪽 벽에 `Approach: stack up on wall` → Prep 돌파 중 벽 파괴와 동시에 진입조 1명 사망.
+    - 사망이 접촉을 남기므로 접촉 기억을 지워 무접촉 상태로 만든다.
+    - 결과: 나머지 3명이 중단 없이 Execute(`lastBreachedCell (141,172)`, 펼침 칸 `Advance`).
+    - 구멍에 사망·피격 위험을 기록해 깔때기로 만든 뒤 다음 틱 검토: 접근 장벽 없음, 목표 `(142,181)`로 `Approach: cohesive march`(경로가 깔때기 칸 3개를 지나 `DirectPath`는 실패하지만 구멍 규칙으로 통과).
+  - 기존 검사 조정:
+    - Step 6·14·16·17·21의 Forming 단언 `Move`/`HD_RaidMove` → `Advance`/`HD_RaidAdvance`.
+    - Step 14 원뿔 단언: 대각선은 원뿔 안, 대체 원뿔 밖.
+    - Step 14 첫 두 슬롯 문에서 1칸 → 2칸.
+    - Step 14 적 `(146,186)` → `(146,187)`(슬롯 `(146,179)`가 7.0칸이라 7.5 반경에서 거부됨).
+    - Step 14 투척 단언에 어깨 칸 `Goto` 단계 추가.
+    - 수류탄 검사: `InThrowRange(..., Frag)`. 1945 쿨다운(300)이 접촉 신선도(360)보다 짧아 오래된 접촉 판정은 `max(쿨다운, 신선도+1)` 뒤로.
+    - 수류탄 검사의 명령 해제·순간이동 뒤 구성원 정지(`StopDead`+`Busy`): Lord 강습 Duty로 적에게 걸어가 새 이동 중 아군 규칙에 거부되었다.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj` → `obj/step23-build/`, `RaidAI.csproj`; `Assemblies/Helodrace.dll` 미변경). `RaidAIPlanner.Tests`(`dotnet run -c Release`) PASS 16 / FAIL 0, `COMPLETE`.
+  - `Start-Checks.ps1`(`CreatorTemp\raidai-step23-chk*`): 최종 코드 `chk10` **PASS 402 / FAIL 0, `COMPLETE`**(Step 23 검사 15개 PASS, job loop 0).
+  - Step 23 변경이 원인이었던 실패:
+    - `chk2`: 문 열기 거리.
+    - `chk5`·`chk8`: 문틀 투척 불가 → 버튼훅, 도달 1.5 → 2.5.
+    - `chk6`: 수류탄 검사 구성원 이동.
+    - `chk9`: 사상자 검사의 접촉 단언.
+  - 기존 고정 장면에서 멈춘 실행: N2R 복도 단계 23 `0 funnel holds`(`chk1`), 단계 16 `Outside members ... None`(`chk3`·`chk4`), Step 12 시간 초과(`chk7`).
+  - 성능 프로파일·1080p 촬영은 하지 않았다. 추가 비용은 파편 판단마다 세력 폰 목록 1회 순회, 슬롯 계산(스택업 시작 시 1회)의 칸당 시선 2회, Execute 시 펼침 후보 칸당 시선·도달 확인이다.
+- **남은 과제**: (1) 실전 촬영으로 버튼훅 노출 시간과 돌파 직후 수류탄 빈도 확인, (2) 좁은 벽(어깨 2칸 이내)에서 대체 패스가 대각선을 쓰는 빈도, (3) 구멍 기억 600틱 이후 같은 벽 재돌파 여부, (4) 기존 고정 장면 결정성(N2R 단계 16·23, Step 12 시간 초과).
