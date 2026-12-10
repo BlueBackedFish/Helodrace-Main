@@ -718,3 +718,39 @@
   - 중간 촬영: `20261210_171907`(커밋 `7166dd677`)은 첫 벽 스택업은 성공했지만 돌파 직후 매번 해제되어 분산 4/2. `20261210_180310`(`87f828662`)도 같은 해제(분산 4/2, 최대 퍼짐 27/19). 무영상 진단 `step20_diag2`에서 사유가 `PickApproach` 실패(길 없음)로 드러나 14칸 장벽 대체를 넣었고(`caba7adbf`, 분산 1/1), 최종 전 촬영 `20261210_182819`에서 해병이 두 번째 돌파 뒤 `Approach: no way in`(분산 6)을 보여 다음 방·28칸 장벽 대체를 더했다(`362a4cd2f`).
   - `encounter/marine`의 추가 분산 1건(t+475)과 최대 72.5칸은 가장자리 교전(깔때기 대기·우회) 중 값이고, t+1398 `Approach: not a colony assault`(Lord가 `AssaultColony`를 떠남) 뒤는 Lord 임무다.
 - **남은 과제**: (1) t+25 첫 검토 전 Lord 강습의 벽 분산(첫 `Review`를 레이드 시작 틱에 당기거나 시작 시 행군 명령), (2) Lord 토일이 `AssaultColony`를 떠난 뒤(납치·약탈 등)의 분산, (3) 스택업 `Execute timeout`·`after timeout` 뒤 `Advance`만 하는 경우의 후속 진입, (4) `Start-Checks.ps1` 고정 장면 결정성(복도 단계 16·23, 저장/불러오기, 전투력), `chk10` 정지 재현 조사, (5) 드론 운용병 엄폐 발진 칸 재도입(Step 19 과제 3).
+
+### Step 21: 스택업·돌파·지원·응집 행군 중 같은 칸 겹침 방지
+
+#### Step 21 결과 (2026-12-10)
+
+- **진단 근거**: `RaidDuties.Goto`가 같은 `duty.focus`(Execute의 `interiorCell`, `Support` 초점, 행군 `marchPoint`)를 받은 구성원 전원을 같은 칸으로 보냈고, `JobGiver_RaidHoldPosition`은 다른 폰이 선 칸에서도 그대로 `Wait_Combat`, `StartExecute`는 진입조 4명 모두를 `interiorCell` 한 칸으로 보냈다. Step 20 촬영(`20261210_184923_step20_handoff/notrap_1945`) t+2105 프레임에서 12명 중 **7명이 `(98,131)` 한 칸**에 서 있었다. 즉 Step 20의 벽 앞 퍼짐 3.2칸은 겹침이 만든 값이었다.
+- **구현** (커밋 `0f61da349`, `a9d4ade1f`, `cf7a5d954`):
+  - `RaidDuties.HasOtherLivePawn`(칸의 `ThingsListAtFast`, 할당 없음), `PickUnoccupiedCell(pawn, target, spreadRadius)`: 목표가 비어 있으면(다른 서 있는 폰·목적지 예약 없음) 목표, 아니면 반경 2~6칸 `GenRadial` 순서로 첫 빈 칸(서는 칸, 문 아님, 깔때기 밖, **목표에서 시선이 통함**, 도달 가능). 서지 못하는 목표는 먼저 `StandableCellNear`, 닿지 않는 목표는 그대로 돌려준다(Step 18의 도달 불가 시 제자리 대기 유지). 빈 칸이 없으면(좁은 복도) 목표.
+  - `RaidDuties.Goto(..., spreadRadius = 0)`: 반경이 있으면 `PickUnoccupiedCell`로 바꾸고, 목적지를 `pawnDestinationReservationManager.Reserve`로 예약해 같은 초점의 다음 구성원이 다른 칸을 고른다. `JobGiver_RaidGotoFocus`(철수 출구 제외)와 `JobGiver_RaidHoldPosition`의 복귀는 `SpreadRadius(duty.radius, 2) = clamp(radius, 2, 5)`.
+  - `JobGiver_RaidUnstack`(신규, `HD_RaidAdvance`·`Hold`·`Support`·`Move` 트리에서 수류탄 노드 바로 뒤, 전투 노드 앞): 같은 칸에 서 있는(이동 중 아닌) 다른 폰이 있고 `ShouldUnstack`이면 초점 근처(반경 2.5~5) 빈 칸, 멀면 자기 주변 2칸으로 `Goto`. `ShouldUnstack`: 같은 세력 둘 다 대기 중이면 **`thingIDNumber`가 큰 쪽만** 비킨다(동시에 비켜 자리를 맞바꾸지 않음). 다른 세력, 또는 그 칸에서 작업 중(돌파·근접 등 대기 아닌 Job)인 폰에게는 항상 비킨다.
+  - `RaidDuties.NudgeStacked`(`GameComponent_RaidForces`에서 세력별 60틱마다 한 번): 바닐라 `JobGiver_AIFightEnemies`의 제자리 사격 `Wait_Combat`은 약 500틱 동안 사고 트리를 다시 돌리지 않아 교전 중 겹침이 계속되므로, 비켜야 할 구성원의 `Wait_Combat`(사격 동작 중·플레이어 강제 제외)을 끝내 `JobGiver_RaidUnstack`이 돌게 한다.
+  - `RaidStackUp`: `StackUpState.fanCells`. `StartExecute`가 `ComputeInteriorFanOut`으로 진입조마다 다른 칸을 준다. `interiorCell`에서 진입 방향 0~5칸·좌우 ±3칸, `interiorCell`의 방(외벽 돌파면 돌파 지점 너머만), 서는 칸·문 아님·깔때기 밖·진입조 외 폰 없음. 이미 고른 칸에 붙지 않은 칸을 먼저(7×7 방에서 `(144,178) (146,178) (142,178)`), 모자라면 붙은 칸, 그래도 모자라면 `interiorCell`. 반경 `FanRadius = 2.5`로 `Advance`.
+  - 슬롯마다 한 명이면 `SlotArrivalRadius 1.2`·`SlotHoldRadius 1.0`(종전 1.8·1.5는 슬롯을 나눠 쓰는 경우의 `SharedSlot*`), `ComputeStackSlots`는 진입조 수만큼 슬롯이 없으면 어깨 거리 5(`MaxWideShoulderOffset`)까지 한 번 더 찾는다.
+  - 촬영(`CombatRecorder.cs`): 10틱마다 서 있는(이동 중 아닌) 습격자가 같은 칸에 둘 이상인 프레임 수·한 칸 최대 인원·쌍 수·60틱 이상 유지된 더미 수. 3명 이상, 또는 스택업 중인 분대의 2명은 `Same-tile stack` 이상(120틱 1회). `report.md`에 `Same-Tile Stack (frames / peak)` 줄, `suite_summary.md`에 `Tile Stack (frames/peak/held)` 열.
+- **검사** (`Checks.cs`, `CheckStep21`, Step 20 구역): 같은 `Support`/`Advance` 초점 4명이 서로 다른 4칸을 예약하고 그 칸에서 멈춤(겹친 쌍 0) / 독립 벽(z=170)에 붙은 초점은 벽 이쪽 칸만 / 한 칸 두 명 `Hold`에서 큰 id만 옆 칸으로, 떨어진 뒤 둘 다 정지 / `NudgeStacked`가 큰 id의 `Wait_Combat`만 끝냄 / 진입조가 슬롯 하나씩(보류 반경 1.0) / Execute에서 방 안 서로 다른 칸. 기존 Step 6·14·17 단언은 펼침 칸(`FannedIn`)과 새 반경에 맞췄다.
+  - 검사 안정화: 실행 중 오류 묶음(이름 생성 실패 `HD_NamerPersonHelod`, 누락 텍스처 `HD_CigaretteFire14`) 뒤 게임이 일시정지된 채(로그 창 열림, 주 스레드는 GUI만 그림 — `dotnet-stack`으로 확인) 멈춰 검사가 끝나지 않았다(`chk44`, `chk67`; Step 20 `chk10`과 같은 지점). 검사의 `GameComponentUpdate`가 실행 중 일시정지를 풀도록 했다. 1.7의 `PrefsData.pauseOnError`는 `Obsolete`라 쓰지 않았다.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj` → `obj/step21-build/`, `RaidAI.csproj`; `Assemblies/Helodrace.dll` 미변경). `RaidAIPlanner.Tests`(`dotnet run -c Release`) PASS 16, `COMPLETE`.
+  - `Start-Checks.ps1`(`CreatorTemp\raidai-step21-chk*`): 최종 코드 `chk72` **PASS 380 / FAIL 0, `COMPLETE`**(Step 21 검사 8개 PASS, job loop 0). 중간 코드 `chk10`(`0f61da349`)·`chk19`(`a9d4ade1f`)도 전 항목 PASS(378). 그 밖의 실패는 기존 고정 장면: N2R 복도 단계 23 `0 funnel holds`(11회), 단계 16 `Outside members ... None`(6회), 저장/불러오기(2회), 전투력(2회), 억제 정확도·Step 12 시간 초과·Step 14 Prep 수류탄·복도 깔때기 진입 3/4·바깥 2명·깔때기 보류 1 stale(각 1회). Step 21 변경이 원인이었던 실패: `chk3` Step 18 도달 불가 초점(퍼짐 탐색이 닿지 않는 초점 옆 칸을 골라 걸어감 → 닿지 않는 목표는 바꾸지 않게 수정), `chk55`·`56`·`58`·`65`·`69` 새 검사 결함(`JobMaker`가 끝난 Job을 재사용해 참조 비교가 틀림 → `loadID` 비교).
+  - 성능 프로파일(`Start-Profile.ps1`)은 돌리지 않았다. 추가 비용은 막힌 목표일 때만의 반경 탐색(칸당 예약·시선·도달 확인, 첫 빈 칸에서 종료)과 세력당 60틱마다 구성원별 칸 조회 한 번이다.
+- **1080p 촬영** (`notrap`, 4,800틱, 서쪽 가장자리 `(0,119)`):
+
+  | 촬영 | 커밋 | 모드 | 퍼짐 평균/최대 | 겹침 프레임/최대/60t+ 더미 | 스택업 F/P/E/B | 다중 벽 분산 |
+  |---|---|---|---|---|---|---|
+  | `20261210_195715_step21_unstack` | `0f61da349` | 1945 | 15.4 / 31.1 | 4 / 2 / 0 | 2/2/2/1 | 1 |
+  | | | marine | 16.2 / 32.1 | 39 / 2 / 2 | 2/2/1/1 | 1 |
+  | `20261210_201024_step21_unstack` | `a9d4ade1f` | 1945 | 17.8 / 32.0 | 0 / 0 / 0 | 2/2/2/1 | 1 |
+  | | | marine | 18.0 / 36.1 | 16 / 2 / 1 | 2/2/1/0 | 4 |
+  | **`20261210_215155_step21_unstack`** | **`cf7a5d954`** | **1945** | **8.99 / 21.4** | **12 / 2 / 0** | **3/3/3/2** | 1 |
+  | | | **marine** | **10.98 / 33.6** | **3 / 2 / 0** | 3/2/2/2 | 3 |
+
+  - 1차: 교전 중 두 지원조가 한 칸(`Wait_Combat`)에, 지원조 한 명이 돌파수(`HD_SledgehammerBreach`, 큰 id)의 작업 칸에 겹친 채 남음 → 비킴 노드를 전투 노드 앞에 두고 작업 중인 폰에게는 항상 비키게 수정(`a9d4ade1f`).
+  - 2차: 1945 겹침 0이지만 퍼짐이 26~29칸으로 늘었다. 벽 앞 지원 초점 `(98,131)` 근처 빈 칸으로 **벽 안쪽** `(100,130~132)`(정착지를 돌아야 닿음)이 골라져 지원조 3명이 정착지를 돌아 걸어갔다 → 시선 조건 추가. 해병 2명이 돌파 구멍 `(100,150)`에서 바닐라 제자리 사격 대기로 160틱 넘게 겹침 → `NudgeStacked`(`cf7a5d954`).
+  - 최종: 60틱 넘게 유지된 겹침 더미 0(두 모드), 한 칸 최대 2명(지원조 둘이 30틱 미만 스쳐 겹친 프레임). 1945는 벽 스택업 → 돌파 → 다음 방 스택업을 Lord 해제 없이 세 번 Execute했고 스택업 중 퍼짐은 5.0~10.0칸(겹침 없이)이다. 해병 행군 중 25칸 안팎의 값은 드론 운용병(`Hold`, 발진 칸)이 포함된 궤적 분석 값이고, 촬영 지표(운용 초소 제외) 평균은 10.98칸이다.
+  - 다중 벽 분산: 둘 다 t+25(첫 검토 전, Step 20 과제 1). 해병의 t+4105·4405 분산과 최대 33.6칸은 t+4098 `Approach: not a colony assault`(Lord가 `AssaultColony`를 떠남, Step 20 과제 2) 뒤 Lord 임무 중 값이다.
+- **남은 과제**: (1) N2R 복도 고정 장면 결정성(단계 23 `0 funnel holds`가 72회 중 11회로 가장 잦음), (2) Step 20 과제 1·2(첫 검토 전·Lord 토일 이탈 뒤 분산), (3) 펼침 칸이 실내 사격자의 시선에 드러나는지(노출 원뿔) 고려, (4) 교전 중 비킴이 조준을 끊는 빈도·비용 측정(`Start-Profile.ps1`), (5) 실행 중 오류 묶음(이름 생성 실패, 누락 텍스처) 자체의 원인.
