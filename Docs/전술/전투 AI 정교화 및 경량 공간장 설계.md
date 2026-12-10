@@ -642,3 +642,9 @@
   - 빌드 경고 0·오류 0(`Helodrace.csproj`, `RaidAI.csproj`). `RaidAIPlanner.Tests`는 테스트 프레임워크가 아닌 실행 파일이라 `dotnet test`는 아무것도 실행하지 않음 → `dotnet run -c Release`로 PASS 전부, `COMPLETE`.
   - `Start-Checks.ps1`: 1회차(`raidai-step18-chk1`) N2R 복도 고정 장면 `Most of the corridor squad was still outside when the funnel was marked (2)` 실패(알려진 간헐), 2회차(`chk2`) 같은 장면에서 `Outside members are under their leaders' orders ...: Support,Support,None` 실패(바깥 3명 중 1명이 깔때기에 들어가 규칙대로 `None`), 3회차(`chk3`) **PASS 360 / FAIL 0**(Step 18 5개 추가), job loop 0.
 - **남은 과제**: N2R 복도 장면이 연속 2회 다른 단언에서 실패했다. 2회차 실패는 깔때기에 들어간 구성원(허용 1명)이 `None`을 받는 것과 "바깥 구성원은 모두 명령 아래" 단언이 충돌하는 것으로, 새 `Wait_Combat` 대체 경로(목표 도달 불가 시 배회 대신 제자리 대기)가 복도 입구에 정지한 구성원을 늘렸을 가능성도 배제하지 못했다. 고정 장면의 결정성 확보(사격 결정화 범위 확대 또는 단언에서 깔때기 진입자 제외)가 필요하다.
+- **다중 시나리오 1080p 촬영** (`H:\Helodrace-RaidAI-Captures\20261210_074133_step18_scenarios`, 커밋 `64c48ad04`, 3,600틱, 4회 모두 OK):
+  - 1차 촬영(`20261210_073146_step18_scenarios`)은 함정이 정착지 중심에서 약 23칸이라 중심까지의 직선은 모두 25칸 기준에 걸렸고, 대체 규칙이 175칸 밖 남서 모서리를 골라 습격대가 벽에 거의 닿지 못했다 → 접근선을 정착지 반경(건물 거리 75번째 백분위, 8~30칸)에서 끊도록 수정(`64c48ad04`) 후 재촬영.
+  - 진입: 서쪽 가장자리 `(0,119)`, 접근선에서 가장 가까운 함정 25.3칸, 정착지 중심까지 121칸.
+  - `notrap/1945`: 습격대 사망 1, 정착민 피해 0, 돌파 공구 1회, 스택업 없음, 반사 1, 이상 1(공구 아닌 벽 두드리기 1회). `notrap/marine`: 사망 1, 돌파 공구 2회, 스택업 Forming 1·Prep 1(Execute 없음), 이상 0.
+  - `encounter/1945`: 정착민 횡대 25~30칸(엄폐 0.25~1.00), 정착민 1 다운·2 사망, 반사 4, 수류탄 2, 이상 2(깔때기 진입). `encounter/marine`: 정착민 1 다운·2 사망, 반사 1, 이상 6(개활지 정지 5, 공구 아닌 벽 두드리기 1).
+  - **관찰**: 3,600틱으로는 121칸 접근 뒤 벽 돌파까지 거의 담기지 않는다(`notrap` Execute 0) → `notrap`은 6,000틱 이상 권장. `encounter/marine`에서 `Hold`/`None` 상태 `Goto` 중 개활지 정지(최장 764틱)가 남았다(다음 단계 과제).
