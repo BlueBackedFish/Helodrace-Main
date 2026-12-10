@@ -163,6 +163,28 @@ namespace Helodrace.RaidAI
             return false;
         }
 
+        // Step 21: how often a member sharing a tile is checked while in a combat wait.
+        public const int UnstackCheckTicks = 60;
+
+        /// <summary>
+        /// Step 21: vanilla's shoot-from-here wait lasts about 500 ticks before the think tree runs again,
+        /// so two members that stopped on one tile in a fight stayed piled. Every
+        /// <see cref="UnstackCheckTicks"/> ticks the combat wait of a member that should step off is ended
+        /// (not mid-shot, not player-forced); <see cref="JobGiver_RaidUnstack"/> then moves it.
+        /// </summary>
+        public static void NudgeStacked(RaidForce force)
+        {
+            foreach (RaidMember member in force.AllMembers)
+            {
+                Pawn pawn = member.pawn;
+                if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Drafted || pawn.InMentalState || pawn.jobs == null) continue;
+                Job job = pawn.CurJob;
+                if (job == null || job.def != JobDefOf.Wait_Combat || job.playerForced || pawn.stances.FullBodyBusy) continue;
+                if (!IsDoctrineDuty(pawn.mindState.duty?.def) || !ShouldUnstack(pawn) || PinnedInPlace(pawn, pawn.mindState.duty)) continue;
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            }
+        }
+
         // A pawn that would step off a shared tile itself: no job or only a wait.
         private static bool IsWaiting(Pawn p)
         {
@@ -174,7 +196,8 @@ namespace Helodrace.RaidAI
         /// <summary>
         /// Step 21: the target itself when it is free, else the nearest cell within the spread radius
         /// (2 to 6 cells) that is standable, not a door, free of other standing pawns and destination
-        /// reservations, out of the faction's fatal funnels and reachable. A target that is not standable
+        /// reservations, out of the faction's fatal funnels, in line of sight of the target (not behind
+        /// a wall) and reachable. A target that is not standable
         /// is first moved to a standable cell near it; one out of reach is returned as is, and so is one
         /// with no free cell round it. Invalid without a map or target.
         /// </summary>
@@ -198,6 +221,8 @@ namespace Helodrace.RaidAI
                 if (!c.InBounds(map) || !c.Standable(map) || c.GetDoor(map) != null) continue;
                 if (HasOtherLivePawn(map, c, pawn) || !reservations.CanReserve(c, pawn)) continue;
                 if (danger != null && danger.InFunnel(faction, c)) continue;
+                // On the focus's side of any wall: a cell behind one is reachable only the long way round.
+                if (!GenSight.LineOfSight(target, c, map, true)) continue;
                 if (!pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) continue;
                 return c;
             }

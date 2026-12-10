@@ -51,11 +51,13 @@ namespace Helodrace.RaidAI
                 if (forces.RemoveAll(force => force.IsFinished(tick)) > 0 || pruned) indexDirty = true;
             }
             // Squad tactics: pending leader decisions and the staggered 180-tick review; the platoon's
-            // staggered 600-tick operational judgement. No per-pawn work.
+            // staggered 600-tick operational judgement. Per pawn only a tile lookup every 60 ticks (Step 21).
             for (int i = 0; i < forces.Count; i++)
             {
                 RaidSquadBrain.Tick(forces[i], tick);
                 RaidPlatoonBrain.Tick(forces[i], tick);
+                // Step 21: members piled on one tile in a combat wait, one force per tick.
+                if ((tick + i) % RaidDuties.UnstackCheckTicks == 0) RaidDuties.NudgeStacked(forces[i]);
             }
         }
 

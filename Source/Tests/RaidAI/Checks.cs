@@ -103,6 +103,9 @@ public sealed class Checks : GameComponent
 
     public override void GameComponentUpdate()
     {
+        // The checks never pause. A burst of errors mid-run (a pawn name the namer cannot make) left
+        // the game paused with the log window open and the checks stalled for good: run on.
+        if (started && !complete && !load && Find.TickManager.Paused) Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
         if (!load) return;
         load = false; GameDataSaveLoader.LoadGame("HelodRaidAIChecks");
     }
@@ -3756,7 +3759,10 @@ public sealed class Checks : GameComponent
             {
                 (def: RaidDutyDefOf.HD_RaidSupport, giver: (ThinkNode_JobGiver)new JobGiver_RaidHoldPosition(), focus: new IntVec3(140, 0, 152), radius: 2f),
                 (def: RaidDutyDefOf.HD_RaidAdvance, giver: (ThinkNode_JobGiver)new JobGiver_RaidGotoFocus(), focus: new IntVec3(146, 0, 160), radius: 3f),
+                // Against a free-standing wall (z 170): the cells behind it are reachable only round its ends.
+                (def: RaidDutyDefOf.HD_RaidSupport, giver: (ThinkNode_JobGiver)new JobGiver_RaidHoldPosition(), focus: new IntVec3(144, 0, 169), radius: 2f),
             };
+            for (int x = 139; x <= 149; x++) Wall(x, 170);
             foreach (var c in cases)
             {
                 var dests = new List<IntVec3>();
@@ -3767,7 +3773,7 @@ public sealed class Checks : GameComponent
                     dests.Add(job != null && job.def == JobDefOf.Goto ? job.targetA.Cell : IntVec3.Invalid);
                 }
                 bool distinct = dests.All(d => d.IsValid) && dests.Distinct().Count() == four.Count
-                    && dests.All(d => d.InHorDistOf(c.focus, RaidDuties.SpreadRadius(c.radius, 2f) + 0.01f) && d.Standable(map));
+                    && dests.All(d => d.InHorDistOf(c.focus, RaidDuties.SpreadRadius(c.radius, 2f) + 0.01f) && d.Standable(map) && d.z < 170 == c.focus.z < 170);
                 // Standing on the reserved cells, nobody shares a tile and nobody walks on.
                 for (int i = 0; i < four.Count; i++) if (dests[i].IsValid) Teleport(four[i], dests[i]);
                 int pairs = 0;
@@ -3801,6 +3807,19 @@ public sealed class Checks : GameComponent
             Pawn high = low == all[0].pawn ? all[1].pawn : all[0].pawn;
             foreach (Pawn p in new[] { low, high }) p.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidHold, cell, 2f);
             bool shared = low.Position == cell && high.Position == cell && RaidDuties.HasOtherLivePawn(map, cell, low);
+            // In a fight both stand in vanilla's long combat wait: the periodic nudge ends only the higher id's.
+            Job lowWait = JobMaker.MakeJob(JobDefOf.Wait_Combat, 500, true), highWait = JobMaker.MakeJob(JobDefOf.Wait_Combat, 500, true);
+            low.jobs.StartJob(lowWait, JobCondition.InterruptForced);
+            high.jobs.StartJob(highWait, JobCondition.InterruptForced);
+            bool waiting = low.CurJob == lowWait && high.CurJob == highWait;
+            // Ended Jobs go back to JobMaker's pool and come out again as the next one: compare load ids.
+            int lowWaitId = lowWait.loadID, highWaitId = highWait.loadID;
+            RaidDuties.NudgeStacked(force);
+            Check(waiting && low.CurJob?.loadID == lowWaitId && high.CurJob?.loadID != highWaitId,
+                $"Step 21: the nudge ends the higher id's combat wait on the shared tile ({high.CurJobDef?.defName}) and keeps the lower's ({low.CurJobDef?.defName})");
+            // Back to the bare pile for the think-node checks below.
+            high.jobs.StopAll();
+            Teleport(high, cell);
             // The unstack node runs before the fight and hold nodes; with nothing to do it gives way to them.
             Job Think(Pawn p) => Give(new JobGiver_RaidUnstack(), p) ?? Give(new JobGiver_RaidHoldPosition(), p);
             Job lowJob = Think(low), highJob = Think(high);
