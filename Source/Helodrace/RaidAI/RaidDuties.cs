@@ -364,6 +364,9 @@ namespace Helodrace.RaidAI
             JobDef def = job.def;
             if (def == JobDefOf.Goto || def == JobDefOf.Wait || def == JobDefOf.Wait_Wander || def == JobDefOf.GotoWander
                 || def == JobDefOf.Wait_MaintainPosture) return true;
+            // Step 22: digging through a wall or rock (the sappers' and breachers' Lord) is not a fight;
+            // the squad's stack-up breaks walls with its own melee or sledgehammer job instead.
+            if (def == JobDefOf.Mine) return true;
             sledgehammerBreach ??= DefDatabase<JobDef>.GetNamedSilentFail(CompSledgehammerBreach.JobDefName);
             bool hammer = def != null && def == sledgehammerBreach;
             if (def == JobDefOf.AttackMelee || hammer)

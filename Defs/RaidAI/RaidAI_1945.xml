@@ -14,7 +14,8 @@
     <billets>
       <li><role>HD_RaidRole_SquadLeader</role><pawnKind>HD_GW_HelodSMG</pawnKind><commander>true</commander><succession>0</succession>
         <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII><HD_Grenade_M8_Item>1</HD_Grenade_M8_Item></inventory></li>
-      <!-- The assistant squad leader carries the squad's breaching sledgehammer, as in the Great War organization. -->
+      <!-- The assistant squad leader carries the squad's breaching sledgehammer, as in the Great War organization;
+           the grenadier carries the second one, so the squad still has a breacher when one is down or away. -->
       <li><role>HD_RaidRole_AssistantSquadLeader</role><pawnKind>HD_GW_HelodRifleman</pawnKind><succession>1</succession>
         <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII><HD_Grenade_M8_Item>1</HD_Grenade_M8_Item></inventory>
         <apparel><li>HD_Apparel_GW_Sledgehammer</li></apparel></li>
@@ -29,7 +30,8 @@
       <li><role>HD_RaidRole_Rifleman</role><pawnKind>HD_GW_HelodRifleman</pawnKind><count>4</count>
         <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory></li>
       <li><role>HD_RaidRole_Grenadier</role><pawnKind>HD_GW_HelodRifleman</pawnKind>
-        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory></li>
+        <inventory><HD_Grenade_MKII>2</HD_Grenade_MKII></inventory>
+        <apparel><li>HD_Apparel_GW_Sledgehammer</li></apparel></li>
     </billets>
   </Helodrace.RaidAI.RaidUnitDef>
 

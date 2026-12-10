@@ -111,6 +111,8 @@ public sealed class CombatRecorder : GameComponent
     private bool issuer, started, raided, complete;
     private int loadedTick = -1, raidTick = -1, endTick = -1, durationTicks = 3600;
     private string outDir, mode = "marine", saveName, scenario = "default";
+    // Step 22: the raid strategy, -hdRaidRecordStrategy=ImmediateAttack|ImmediateAttackSappers|ImmediateAttackBreaching.
+    private string strategyName = "ImmediateAttack", strategyUsed = "none", lordToil = "none";
     // Scenario setup notes for report.md, the chosen raid entry cell and the colonists' skirmish cells.
     private readonly List<string> scenarioNotes = new List<string>();
     private IntVec3 spawnCell = IntVec3.Invalid;
@@ -295,6 +297,9 @@ public sealed class CombatRecorder : GameComponent
             sc = sc.ToLowerInvariant();
             scenario = sc == "notrap" || sc == "encounter" ? sc : "default";
         }
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordStrategy", out string st) && !string.IsNullOrEmpty(st))
+            strategyName = st.Equals("ImmediateAttackSappers", StringComparison.OrdinalIgnoreCase) ? "ImmediateAttackSappers"
+                : st.Equals("ImmediateAttackBreaching", StringComparison.OrdinalIgnoreCase) ? "ImmediateAttackBreaching" : "ImmediateAttack";
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordTicks", out string ts) && int.TryParse(ts, out int t) && t > 0)
             durationTicks = t;
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordSpeed", out string sp) && Enum.TryParse(sp, true, out TimeSpeed parsed))
@@ -349,7 +354,8 @@ public sealed class CombatRecorder : GameComponent
             faction = raidFaction,
             points = points,
             forced = true,
-            raidStrategy = RaidStrategyDefOf.ImmediateAttack,
+            raidStrategy = strategyName == "ImmediateAttack" ? RaidStrategyDefOf.ImmediateAttack
+                : DefDatabase<RaidStrategyDef>.GetNamedSilentFail(strategyName) ?? RaidStrategyDefOf.ImmediateAttack,
             raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn
         };
         if (scenario != "default")
@@ -359,6 +365,7 @@ public sealed class CombatRecorder : GameComponent
             else scenarioNotes.Add("- No suitable edge cell found; the raid used the vanilla entry cell.");
         }
         IncidentDefOf.RaidEnemy.Worker.TryExecute(parms);
+        strategyUsed = parms.raidStrategy?.defName ?? "none";
         if (scenario == "encounter" && spawnCell.IsValid) DeploySkirmishLine();
 
         raidTick = tick;
@@ -393,7 +400,8 @@ public sealed class CombatRecorder : GameComponent
         UpdateCamera();
         // Signal external video recorder to start capturing right now.
         File.WriteAllText(Path.Combine(outDir, "ready.txt"), $"RAID_READY tick={tick} mode={mode} scenario={scenario} raiders={raiders.Count} wallUtc={DateTime.UtcNow:o}\n");
-        WriteEvent(tick, "RaidStart", $"\"mode\":\"{Esc(mode)}\",\"scenario\":\"{Esc(scenario)}\",\"raiders\":{raiders.Count},\"colonists\":{colonists.Count},\"points\":{Num(points)}");
+        lordToil = raiders.Select(r => r.GetLord()?.CurLordToil?.GetType().Name).FirstOrDefault(n => n != null) ?? "none";
+        WriteEvent(tick, "RaidStart", $"\"mode\":\"{Esc(mode)}\",\"scenario\":\"{Esc(scenario)}\",\"strategy\":\"{Esc(strategyUsed)}\",\"toil\":\"{Esc(lordToil)}\",\"raiders\":{raiders.Count},\"colonists\":{colonists.Count},\"points\":{Num(points)}");
         SampleFrame(tick);
     }
 
@@ -986,6 +994,7 @@ public sealed class CombatRecorder : GameComponent
         sb.AppendLine();
         sb.AppendLine("## Summary");
         sb.AppendLine($"- **Scenario**: `{scenario}`");
+        sb.AppendLine($"- **Strategy**: requested `{strategyName}`, used `{strategyUsed}` (first Lord toil `{lordToil}`)");
         sb.AppendLine($"- **Mode / Save**: `{mode}` / `{saveName ?? "quicktest"}` (speed: `{targetSpeed}`, overlay: `{enableOverlay}`)");
         sb.AppendLine(captureFrames
             ? $"- **Video**: {captureWidth}x{captureHeight}, every {frameInterval}t, zoom {Num(captureZoom)} ({frameIndex} frames)"

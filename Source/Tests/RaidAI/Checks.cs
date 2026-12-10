@@ -606,6 +606,25 @@ public sealed class Checks : GameComponent
             {
                 CheckStep20NearOpening(tick);
                 CheckStep21(tick);
+                Step22_MineIsInterruptibleByOrders(tick);
+                // Step 22: as in Step 20, each compound is built on one tick and reviewed on the next.
+                BuildStep22Compound(tick, breachers: false);
+                step = 28; deadline = tick + 300;
+                return;
+            }
+            case 28:
+            {
+                JobDef breachDef = DefDatabase<JobDef>.GetNamed(CompSledgehammerBreach.JobDefName);
+                CheckStep22Approach(tick, breachers: false, breachDef);
+                BuildStep22Compound(tick, breachers: true);
+                step = 29; deadline = tick + 300;
+                return;
+            }
+            case 29:
+            {
+                JobDef breachDef = DefDatabase<JobDef>.GetNamed(CompSledgehammerBreach.JobDefName);
+                CheckStep22Approach(tick, breachers: true, breachDef);
+                Write("Step 22: Mine gives way to orders; sappers and breachers assaults march, stack up and breach with the sledgehammer");
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -3350,9 +3369,11 @@ public sealed class Checks : GameComponent
         {
             RaidUnit squad = force.roots.Single();
             List<RaidMember> wearers = squad.members.Where(m => Wears(m.pawn)).ToList();
-            Check(wearers.Count == 1 && wearers[0].Role.defName == "HD_RaidRole_AssistantSquadLeader",
-                $"Step 17: the 1945 assistant squad leader spawns wearing HD_Apparel_GW_Sledgehammer ({string.Join(",", wearers.Select(m => m.Role.defName))})");
-            RaidMember breacher = wearers[0];
+            // Step 22: the grenadier carries the squad's second sledgehammer.
+            Check(wearers.Count == 2 && wearers.Any(m => m.Role.defName == "HD_RaidRole_AssistantSquadLeader")
+                    && wearers.Any(m => m.Role.defName == "HD_RaidRole_Grenadier"),
+                $"Step 17/22: the 1945 assistant squad leader and grenadier spawn wearing HD_Apparel_GW_Sledgehammer ({string.Join(",", wearers.Select(m => m.Role.defName))})");
+            RaidMember breacher = wearers.First(m => m.Role.defName == "HD_RaidRole_AssistantSquadLeader");
             for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(100 + i % 4, 0, 142 + i / 4));
             force.UpdateCommand(tick);
             Thing wall = PlayerWall(130, 143), other = PlayerWall(130, 149);
@@ -3418,15 +3439,18 @@ public sealed class Checks : GameComponent
             StackUpState stack = squad.StackUp;
             List<RaidMember> team = stack.entryTeam.ToList();
             Check(squad.HasActiveStackUp && stack.assault && stack.targetRoomId < 0 && stack.barrier == wall && stack.stage == StackUpStage.Forming
-                    && stack.entryDir == IntVec3.North && stack.interiorCell.GetRoom(map) == yard && team.Count >= 2 && team[1] == breacher
+                    && stack.entryDir == IntVec3.North && stack.interiorCell.GetRoom(map) == yard && team.Count >= 2 && Wears(team[1].pawn)
                     && team.All(m => m.order == RaidOrder.Move && stack.slots.Contains(m.orderFocus)) && squad.lastDecision == "Assault: breach perimeter wall",
-                $"Step 17: the review stacks the entry team (breacher in slot 1) on the perimeter wall ({StackText(squad)}; {OrdersText(team)})");
+                $"Step 17: the review stacks the entry team (a sledgehammer bearer, {(team.Count > 1 ? team[1].Role.defName : "-")}, in slot 1) on the perimeter wall ({StackText(squad)}; {OrdersText(team)})");
+            // Step 22: with two sledgehammers in the squad, the one in the team breaks the wall.
+            if (team.Count >= 2 && Wears(team[1].pawn)) breacher = team[1];
             // At the slots: Prep breaks the wall with the sledgehammer directly, past the start guard.
             for (int i = 0; i < team.Count; i++) Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]);
             int t = tick + RaidStackUp.StackTickInterval;
             RaidStackUp.TickUnit(squad, map, t);
             t += RaidStackUp.StackTickInterval;
             RaidStackUp.TickUnit(squad, map, t);
+            breacher = team.FirstOrDefault(m => m.pawn.CurJobDef == breachDef) ?? breacher;
             Job breach = breacher.pawn.CurJob;
             Check(stack.stage == StackUpStage.Prep && breach != null && breach.def == breachDef && breach.targetA.Thing == wall && squad.lastDecision == "StackUp:Prep(Breach)",
                 $"Step 17: in Prep the breacher takes {breachDef.defName} on the wall directly ({breacher.pawn.CurJobDef?.defName}; {StackText(squad)})");
@@ -3884,6 +3908,106 @@ public sealed class Checks : GameComponent
             Discard(pawns);
             Clear(S20Area);
         }
+    }
+
+    // ---- Step 22: sappers and breachers ----
+
+    // Synchronous, in the cleared Step 20 area: digging (vanilla sappers' Mine) is not a fight and gives way to an order.
+    private void Step22_MineIsInterruptibleByOrders(int tick)
+    {
+        Clear(S20Area);
+        ThingDef rock = DefDatabase<ThingDef>.GetNamed("Granite");
+        List<Pawn> pawns = Generate(S20Faction, 1500, out RaidForce force);
+        try
+        {
+            List<RaidMember> all = force.roots.Single().members.ToList();
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(136 + i % 6, 0, 136 + i / 6));
+            force.UpdateCommand(tick);
+            Thing rockA = GenSpawn.Spawn(ThingMaker.MakeThing(rock), new IntVec3(146, 0, 156), map);
+            Thing rockB = GenSpawn.Spawn(ThingMaker.MakeThing(rock), new IntVec3(150, 0, 156), map);
+            RaidMember holder = all.First(m => m.Role.defName == "HD_RaidRole_Rifleman" && !Wears(m.pawn));
+            RaidMember mover = all.First(m => m.Role.defName == "HD_RaidRole_Scout" && !Wears(m.pawn));
+            Job Dig(Thing target)
+            {
+                Job job = JobMaker.MakeJob(JobDefOf.Mine, target);
+                job.ignoreDesignations = true;
+                return job;
+            }
+            holder.pawn.jobs.StartJob(Dig(rockA), JobCondition.InterruptForced);
+            mover.pawn.jobs.StartJob(Dig(rockB), JobCondition.InterruptForced);
+            bool digging = holder.pawn.CurJobDef == JobDefOf.Mine && mover.pawn.CurJobDef == JobDefOf.Mine;
+            int holdId = holder.pawn.CurJob?.loadID ?? -1, moveId = mover.pawn.CurJob?.loadID ?? -1;
+            // On the way to the rock and right at it alike.
+            bool walking = RaidDuties.IsMoveOrWait(holder.pawn, holder.pawn.CurJob) && RaidDuties.IsMoveOrWait(mover.pawn, mover.pawn.CurJob);
+            Teleport(all[0].pawn, rockA.Position + IntVec3.South);
+            bool atRock = RaidDuties.IsMoveOrWait(all[0].pawn, Dig(rockA));
+            Check(digging && walking && atRock,
+                $"Step 22: a raider's Mine on rock is a move job, walking ({walking}) and at the rock ({atRock}) ({holder.pawn.CurJobDef?.defName}, {mover.pawn.CurJobDef?.defName})");
+            RaidDuties.Order(holder, RaidOrder.Hold, holder.pawn.Position, RaidSquadBrain.HoldRadius, tick);
+            RaidDuties.Order(mover, RaidOrder.Move, new IntVec3(140, 0, 150), RaidSquadBrain.MoveRadius, tick);
+            Check(holder.pawn.CurJob?.loadID != holdId && holder.pawn.CurJobDef != JobDefOf.Mine && holder.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold
+                    && mover.pawn.CurJob?.loadID != moveId && mover.pawn.CurJobDef != JobDefOf.Mine,
+                $"Step 22: Hold and Move replace the Mine on the tick they are given ({holder.pawn.CurJobDef?.defName}, {mover.pawn.CurJobDef?.defName})");
+        }
+        finally { Discard(pawns); Clear(S20Area); }
+    }
+
+    // The Step 20 compound closed on all sides, the 1945 squad 18 cells south under the Lord's sappers or breachers assault.
+    // Built on one tick and reviewed on the next, as in Step 20.
+    private void BuildStep22Compound(int tick, bool breachers)
+    {
+        Clear(S20Area);
+        foreach (IntVec3 c in CellRect.FromLimits(S20X0, S20Z0, S20X1, S20Z1).EdgeCells) PlayerWall(c.x, c.z);
+        Faction low = S20Faction;
+        s20Pawns = Generate(low, 1500, out s20Force);
+        List<RaidMember> all = s20Force.roots.Single().members.ToList();
+        for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(139 + i % 4, 0, 154 + i / 4));
+        s20Force.UpdateCommand(tick);
+        s20Force.Plan.objectiveCell = S20Objective;
+        LordMaker.MakeNewLord(low, new LordJob_AssaultColony(low, false, false, !breachers, false, false, breachers, false), map, s20Pawns);
+    }
+
+    private void CheckStep22Approach(int tick, bool breachers, JobDef breachDef)
+    {
+        string kind = breachers ? "breaching" : "sappers";
+        try
+        {
+            RaidUnit squad = s20Force.roots.Single();
+            List<RaidMember> all = squad.members.ToList();
+            List<RaidMember> present = all.Where(m => m.pawn.Spawned).ToList();
+            LordToil toil = present[0].pawn.GetLord()?.CurLordToil;
+            bool toilOk = breachers ? toil is LordToil_AssaultColonyBreaching : toil is LordToil_AssaultColonySappers;
+            squad.ClearApproach();
+            RaidSquadBrain.Review(squad, tick);
+            IntVec3 barrierCell = squad.approachBarrier, target = squad.approachTarget;
+            Check(toilOk && RaidSquadBrain.IsColonyAssaultToil(toil) && barrierCell.IsValid && barrierCell.z == S20Z0 && RaidStackUp.Barrier(barrierCell, map) != null
+                    && target.IsValid && target.z < S20Z0 && squad.lastDecision == "Approach: cohesive march"
+                    && present.All(m => m.pawn.CurJobDef != JobDefOf.Mine),
+                $"Step 22: under the Lord's {kind} assault ({toil?.GetType().Name}) the squad marches on wall {barrierCell} via {target} instead of digging ({squad.lastDecision}; jobs {string.Join(",", present.Select(m => m.pawn.CurJobDef?.defName).Distinct())})");
+
+            // At the staging cell, the squad stacks up on that wall.
+            int slot = 0;
+            foreach (RaidMember m in all)
+                Teleport(m.pawn, new IntVec3(137 + slot % 6, 0, S20Z0 - 5 - slot++ / 6));
+            RaidSquadBrain.Review(squad, tick + 1);
+            StackUpState stack = squad.StackUp;
+            Check(squad.HasActiveStackUp && stack.assault && stack.barrier != null && stack.barrier.Position.InHorDistOf(barrierCell, RaidSquadBrain.PerimeterShiftRadius)
+                    && squad.lastDecision == "Approach: stack up on wall",
+                $"Step 22: under the Lord's {kind} assault the squad stacks up on the wall ({StackText(squad)}; {squad.lastDecision})");
+            if (!squad.HasActiveStackUp) return;
+
+            // At the slots, Prep breaks the wall with a sledgehammer; nobody digs.
+            List<RaidMember> team = stack.entryTeam.ToList();
+            for (int i = 0; i < team.Count; i++) Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]);
+            int t = tick + 1 + RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            t += RaidStackUp.StackTickInterval;
+            RaidStackUp.TickUnit(squad, map, t);
+            RaidMember hammer = team.FirstOrDefault(m => m.pawn.CurJobDef == breachDef && m.pawn.CurJob.targetA.Thing == stack.barrier);
+            Check(stack.stage == StackUpStage.Prep && hammer != null && Wears(hammer.pawn) && present.All(m => m.pawn.CurJobDef != JobDefOf.Mine),
+                $"Step 22: in Prep under the {kind} assault {hammer?.Role.defName} takes {breachDef.defName} to the wall, nobody on Mine ({OrdersText(team)}; {StackText(squad)})");
+        }
+        finally { Discard(s20Pawns); Clear(S20Area); }
     }
 
     // Step 25: the breacher interrupted on his way to a wall takes the sledgehammer to it again after the start guard.

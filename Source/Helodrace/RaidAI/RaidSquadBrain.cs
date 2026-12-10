@@ -732,13 +732,20 @@ namespace Helodrace.RaidAI
         /// orders are the march's. Runs on the 180-tick review only; a colony with no buildings, a
         /// squad of fewer than <see cref="ApproachMinMembers"/> or another Lord keeps the Lord's duty.
         /// </summary>
+        /// <summary>
+        /// Step 22: the Lord's colony assault in any of its forms: the plain assault, the sappers'
+        /// dig-in and the breachers' assault. The squad's approach and stack-up run under each.
+        /// </summary>
+        public static bool IsColonyAssaultToil(LordToil toil) =>
+            toil is LordToil_AssaultColony || toil is LordToil_AssaultColonySappers || toil is LordToil_AssaultColonyBreaching;
+
         public static bool AdvanceCohesively(RaidUnit unit, List<RaidMember> members, Map map, int tick)
         {
             OperationPlan plan = unit.force.Plan;
             if (unit.def.echelon != Echelon.Squad || plan.withdrawing || RaidPlaybooks.HoldsGround(unit.force)) return false;
             if (plan.mission != RaidMissionKind.DeliberateAttack && plan.mission != RaidMissionKind.HastyAttack) return false;
             if (tick < unit.approachIdleUntilTick || members.Count == 0) return false;
-            if (!(members[0].pawn.GetLord()?.CurLordToil is LordToil_AssaultColony))
+            if (!IsColonyAssaultToil(members[0].pawn.GetLord()?.CurLordToil))
             {
                 if (unit.approachTarget.IsValid) { unit.ClearApproach(); unit.RecordDecision("Approach: not a colony assault", tick); }
                 return false;

@@ -6,6 +6,8 @@ param(
     [string]$SaveFile = 'C:\Users\human\.gemini\antigravity\brain\9bc419b8-a298-4bff-addc-0b2b22dd3164\scratch\sim\SimColony_sanitized.rws',
     [string[]]$Modes = @('1945', 'marine'),
     [ValidateSet('default','notrap','encounter')][string[]]$Scenarios = @('notrap', 'encounter'),
+    # The vanilla raid strategy of every run.
+    [ValidateSet('ImmediateAttack','ImmediateAttackSappers','ImmediateAttackBreaching')][string]$Strategy = 'ImmediateAttack',
     # 0: per scenario (-NotrapTicks / -EncounterTicks / -DefaultTicks); above 0: every run.
     [int]$Ticks = 0,
     [int]$NotrapTicks = 4800,
@@ -42,7 +44,7 @@ foreach ($s in $Scenarios) {
         Write-Host "--- Scenario $s / mode $m (runtime $rtRoot) ---"
         try {
             $runTicks = if ($Ticks -gt 0) { $Ticks } elseif ($s -eq 'notrap') { $NotrapTicks } elseif ($s -eq 'encounter') { $EncounterTicks } else { $DefaultTicks }
-            & $capture -RuntimeRoot $rtRoot -OutputDir $modeOut -SaveFile $SaveFile -Mode $m -Scenario $s -Ticks $runTicks `
+            & $capture -RuntimeRoot $rtRoot -OutputDir $modeOut -SaveFile $SaveFile -Mode $m -Scenario $s -Strategy $Strategy -Ticks $runTicks `
                 -Width $Width -Height $Height -FrameInterval $FrameInterval -Fps $Fps -Crf $Crf -Zoom $Zoom -NoVideo:$NoVideo
         } catch {
             $status = "FAILED: $($_.Exception.Message)"
@@ -71,6 +73,7 @@ $null = $sb.AppendLine("- **Commit**: ``$commit``$(if ($dirty) { ' (Source has u
 $null = $sb.AppendLine("- **Save**: ``$SaveFile``")
 $null = $sb.AppendLine("- **Video**: $(if ($NoVideo) { 'disabled' } else { "${Width}x${Height}, every ${FrameInterval}t, $Fps fps, crf $Crf, zoom $($Zoom.ToString($inv))" })")
 $null = $sb.AppendLine("- **Scenarios x modes**: $($Scenarios -join ', ') x $($Modes -join ', ')")
+$null = $sb.AppendLine("- **Raid strategy**: ``$Strategy``")
 $null = $sb.AppendLine("- **Ticks per run**: $(if ($Ticks -gt 0) { $Ticks } else { "notrap $NotrapTicks, encounter $EncounterTicks, default $DefaultTicks" })")
 $null = $sb.AppendLine()
 $null = $sb.AppendLine('| Scenario | Mode | Ticks | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Spread (Avg/Peak) | U-Turns | Wall Splits | Approach Stack-Ups | Tile Stack (frames/peak/held) | Reflexes | Grenades | Anomalies | Links |')

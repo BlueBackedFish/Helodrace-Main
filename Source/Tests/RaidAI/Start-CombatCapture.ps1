@@ -11,6 +11,8 @@ param(
     # default: vanilla edge walk-in; notrap: the edge whose approach line passes no player trap within 25 cells;
     # encounter: a clean edge with the colonists drafted on a skirmish line ~28 cells in from it.
     [ValidateSet('default','notrap','encounter')][string]$Scenario = 'default',
+    # The vanilla raid strategy: a plain assault, sappers digging in, or breachers.
+    [ValidateSet('ImmediateAttack','ImmediateAttackSappers','ImmediateAttackBreaching')][string]$Strategy = 'ImmediateAttack',
     [int]$Ticks = 3600,
     [ValidateSet('Normal','Fast','Superfast','Ultrafast')][string]$Speed = 'Ultrafast',
     [int]$Width = 1920,
@@ -68,6 +70,7 @@ $argsList = @(
     ('-hdRaidRecord=' + $outDir),
     ('-hdRaidRecordMode=' + $Mode),
     ('-hdRaidRecordScenario=' + $Scenario),
+    ('-hdRaidRecordStrategy=' + $Strategy),
     ('-hdRaidRecordTicks=' + $Ticks),
     ('-hdRaidRecordSpeed=' + $Speed),
     ('-hdRaidRecordOverlay=' + $(if ($NoOverlay) { 'false' } else { 'true' })),
