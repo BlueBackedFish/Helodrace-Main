@@ -157,7 +157,18 @@ public sealed class CombatRecorder : GameComponent
         public int lastStragglerFlagTick = -99999;
         public int lastWallBashFlagTick = -99999;
         public bool inFunnelFlagged;
+        // Step 19: positions at the last two 50-tick marks, for sharp reversals.
+        public IntVec3 mark0 = IntVec3.Invalid, mark1 = IntVec3.Invalid;
+        public int lastUTurnTick = -99999;
     }
+
+    // Step 19: squad cohesion (spread), reversals and squads splitting over several walls.
+    public const int UTurnWindowTicks = 50, UTurnDedupTicks = 120, WallSplitCheckTicks = 30, WallSplitDedupTicks = 300;
+    public const float UTurnMinLeg = 5f, UTurnMaxDot = -0.5f, WallSplitDistance = 6f;
+    private double spreadSum;
+    private int spreadSamples, uTurns, wallSplits, approachStacks, approachMarches, peakSpreadTick = -1, peakSpreadSquad = -1;
+    private float peakSpread;
+    private readonly Dictionary<RaidUnit, int> lastWallSplitTick = new Dictionary<RaidUnit, int>();
 
     private readonly Dictionary<int, PawnState> states = new Dictionary<int, PawnState>();
     private readonly Dictionary<RaidUnit, string> lastDecision = new Dictionary<RaidUnit, string>();
@@ -709,6 +720,8 @@ public sealed class CombatRecorder : GameComponent
                     if (!string.IsNullOrEmpty(dec))
                     {
                         if (dec.StartsWith("Reflex:")) reflexCount++;
+                        if (dec.StartsWith("Approach: stack up")) approachStacks++;
+                        else if (dec == "Approach: cohesive march") approachMarches++;
                         WriteEvent(tick, "Decision", $"\"unit\":\"{Esc(u.def.defName)}#{u.number}\",\"decision\":\"{Esc(dec)}\"");
                     }
                 }
@@ -757,7 +770,8 @@ public sealed class CombatRecorder : GameComponent
                 {
                     float avgCov = st.stillCoverSum / st.stillSamples;
                     bool fired = st.lastShotTick >= st.stillSince;
-                    if (avgCov < 0.25f && !fired)
+                    // An operator flying his drone stands at his launch spot by design.
+                    if (avgCov < 0.25f && !fired && (m == null || !RaidDrones.IsOperatorPost(m)))
                         anomalies.Add($"- **[{FmtTime(WallSec)} | t+{st.stillSince - raidTick}..{tick - raidTick}] Exposed stationary ({tick - st.stillSince}t)**: `{p.LabelShort}` stood in open (avgCover={avgCov:0.00}) at {st.lastCell} without firing (order={m?.order}, job={p.CurJobDef?.defName})");
                 }
                 st.lastCell = p.Position;
@@ -780,7 +794,30 @@ public sealed class CombatRecorder : GameComponent
                 anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Funnel entry**: `{p.LabelShort}` entered marked funnel at {p.Position} (order={m?.order}, job={p.CurJobDef?.defName})");
             }
             else if (!inFunnel) st.inFunnelFlagged = false;
+
+            // Sharp reversal: two consecutive 50-tick legs of 5+ cells pointing back on each other.
+            if (tick % UTurnWindowTicks == 0)
+            {
+                IntVec3 now = p.Position;
+                if (st.mark0.IsValid && st.mark1.IsValid)
+                {
+                    float ax = st.mark1.x - st.mark0.x, az = st.mark1.z - st.mark0.z, bx = now.x - st.mark1.x, bz = now.z - st.mark1.z;
+                    float la = (float)Math.Sqrt(ax * ax + az * az), lb = (float)Math.Sqrt(bx * bx + bz * bz);
+                    if (la >= UTurnMinLeg && lb >= UTurnMinLeg && (ax * bx + az * bz) / (la * lb) < UTurnMaxDot && tick - st.lastUTurnTick >= UTurnDedupTicks)
+                    {
+                        st.lastUTurnTick = tick;
+                        uTurns++;
+                        anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Sharp U-turn**: `{p.LabelShort}` #{p.thingIDNumber} {st.mark0} -> {st.mark1} -> {now} (order={m?.order}, job={p.CurJobDef?.defName})");
+                        WriteEvent(tick, "UTurn", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"x\":{now.x},\"z\":{now.z}");
+                    }
+                }
+                st.mark0 = st.mark1;
+                st.mark1 = now;
+            }
         }
+
+        if (tick % 10 == 0) SampleSpread(tick);
+        if (tick % WallSplitCheckTicks == 0) CheckWallSplits(tick);
 
         // Colonist casualties
         foreach (Pawn c in colonists)
@@ -788,6 +825,58 @@ public sealed class CombatRecorder : GameComponent
             if (c.Dead && colonistIds.Remove(c.thingIDNumber)) { colonistDeaths++; WriteEvent(tick, "Dead", $"\"pawn\":\"{Esc(c.LabelShort)}\",\"isRaider\":false"); }
             else if (c.Downed && c.Spawned && tick % 30 == 0) { /* tracked in frames */ }
         }
+    }
+
+    private static bool Standing(RaidMember m) => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed;
+
+    /// <summary>Per squad: the largest distance between two standing members, drone operators on their post left out.</summary>
+    private void SampleSpread(int tick)
+    {
+        var cells = new List<IntVec3>(16);
+        foreach (RaidForce f in forces)
+            foreach (RaidUnit u in f.Units)
+            {
+                if (u.def.echelon != Echelon.Squad) continue;
+                cells.Clear();
+                foreach (RaidMember m in u.AllMembers)
+                    if (Standing(m) && m.pawn.Map == map && !RaidDrones.IsOperatorPost(m)) cells.Add(m.pawn.Position);
+                if (cells.Count < 2) continue;
+                float max = 0f;
+                for (int i = 0; i < cells.Count; i++)
+                    for (int j = i + 1; j < cells.Count; j++)
+                        max = Math.Max(max, cells[i].DistanceTo(cells[j]));
+                spreadSum += max;
+                spreadSamples++;
+                if (max > peakSpread) { peakSpread = max; peakSpreadTick = tick; peakSpreadSquad = u.number; }
+            }
+    }
+
+    /// <summary>Two members of one squad breaking walls or doors more than <see cref="WallSplitDistance"/> cells apart at once.</summary>
+    private void CheckWallSplits(int tick)
+    {
+        JobDef breach = RaidStackUp.SledgehammerJob;
+        foreach (RaidForce f in forces)
+            foreach (RaidUnit u in f.Units)
+            {
+                if (u.def.echelon != Echelon.Squad) continue;
+                Building first = null;
+                Pawn firstPawn = null;
+                foreach (RaidMember m in u.AllMembers)
+                {
+                    if (!Standing(m)) continue;
+                    Job job = m.pawn.CurJob;
+                    if (job == null || job.def != JobDefOf.AttackMelee && job.def != JobDefOf.Mine && (breach == null || job.def != breach)) continue;
+                    if (!(job.targetA.Thing is Building b) || !(b.def.IsWall || b is Building_Door || b.def.passability == Traversability.Impassable)) continue;
+                    if (first == null) { first = b; firstPawn = m.pawn; continue; }
+                    if (b.Position.InHorDistOf(first.Position, WallSplitDistance)) continue;
+                    if (lastWallSplitTick.TryGetValue(u, out int last) && tick - last < WallSplitDedupTicks) break;
+                    lastWallSplitTick[u] = tick;
+                    wallSplits++;
+                    anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Multi-wall split**: squad #{u.number} breaks `{first.def.defName}`@{first.Position} (`{firstPawn.LabelShort}`) and `{b.def.defName}`@{b.Position} (`{m.pawn.LabelShort}`) {first.Position.DistanceTo(b.Position):0.0} cells apart");
+                    WriteEvent(tick, "WallSplit", $"\"unit\":\"{Esc(u.def.defName)}#{u.number}\",\"ax\":{first.Position.x},\"az\":{first.Position.z},\"bx\":{b.Position.x},\"bz\":{b.Position.z}");
+                    break;
+                }
+            }
     }
 
     private void UpdateCamera()
@@ -848,6 +937,8 @@ public sealed class CombatRecorder : GameComponent
         sb.AppendLine($"- **Colonists**: {colonists.Count} spawned, {colonistDowns} downed, {colonistDeaths} killed");
         sb.AppendLine($"- **Breach & Stack-Up**: `HD_SledgehammerBreach` starts = **{breachToolStarts}**, `AttackMelee` wall = {meleeWallStarts}, `Mine` wall = {mineWallStarts} | StackUp Forming={stackForming}, Prep={stackPrep}, Execute={stackExecute}, Breached={stackBreached}");
         sb.AppendLine($"- **Reflexes & Ordnance**: Reflex decisions = **{reflexCount}**, Grenade throws = **{ordnanceCount}**, Total hits = {totalHits}, Job-loop errors = **{CombatRecorderPatches.JobLoopErrors}**");
+        double avgSpread = spreadSamples > 0 ? spreadSum / spreadSamples : 0.0;
+        sb.AppendLine($"- **Cohesion**: AvgSpread = **{Num(avgSpread)}**, PeakSpread = **{Num(peakSpread)}** (squad #{peakSpreadSquad} at t+{(peakSpreadTick < 0 ? 0 : peakSpreadTick - raidTick)}), U-Turns = **{uTurns}**, Multi-wall splits = **{wallSplits}**, Approach stack-ups = **{approachStacks}**, Approach march decisions = {approachMarches}");
         if (scenarioNotes.Count > 0)
         {
             sb.AppendLine();

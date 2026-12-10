@@ -6,7 +6,11 @@ param(
     [string]$SaveFile = 'C:\Users\human\.gemini\antigravity\brain\9bc419b8-a298-4bff-addc-0b2b22dd3164\scratch\sim\SimColony_sanitized.rws',
     [string[]]$Modes = @('1945', 'marine'),
     [ValidateSet('default','notrap','encounter')][string[]]$Scenarios = @('notrap', 'encounter'),
-    [int]$Ticks = 3600,
+    # 0: per scenario (-NotrapTicks / -EncounterTicks / -DefaultTicks); above 0: every run.
+    [int]$Ticks = 0,
+    [int]$NotrapTicks = 4800,
+    [int]$EncounterTicks = 3600,
+    [int]$DefaultTicks = 3600,
     [int]$Width = 1920,
     [int]$Height = 1080,
     [int]$FrameInterval = 5,
@@ -34,15 +38,17 @@ foreach ($s in $Scenarios) {
         $rtRoot = Join-Path $repo ".codex-staging\raidai-suite-$(Get-Date -Format 'yyyyMMddHHmmss')-$run"
         $started = Get-Date
         $status = 'OK'
+        $runTicks = 0
         Write-Host "--- Scenario $s / mode $m (runtime $rtRoot) ---"
         try {
-            & $capture -RuntimeRoot $rtRoot -OutputDir $modeOut -SaveFile $SaveFile -Mode $m -Scenario $s -Ticks $Ticks `
+            $runTicks = if ($Ticks -gt 0) { $Ticks } elseif ($s -eq 'notrap') { $NotrapTicks } elseif ($s -eq 'encounter') { $EncounterTicks } else { $DefaultTicks }
+            & $capture -RuntimeRoot $rtRoot -OutputDir $modeOut -SaveFile $SaveFile -Mode $m -Scenario $s -Ticks $runTicks `
                 -Width $Width -Height $Height -FrameInterval $FrameInterval -Fps $Fps -Crf $Crf -Zoom $Zoom -NoVideo:$NoVideo
         } catch {
             $status = "FAILED: $($_.Exception.Message)"
             Write-Warning "Run $run failed: $($_.Exception.Message)"
         }
-        $results.Add([pscustomobject]@{ Scenario = $s; Mode = $m; Run = $run; Out = $modeOut; Status = $status; Minutes = ((Get-Date) - $started).TotalMinutes })
+        $results.Add([pscustomobject]@{ Scenario = $s; Mode = $m; Run = $run; Out = $modeOut; Status = $status; Ticks = $runTicks; Minutes = ((Get-Date) - $started).TotalMinutes })
     }
 }
 
@@ -65,10 +71,10 @@ $null = $sb.AppendLine("- **Commit**: ``$commit``$(if ($dirty) { ' (Source has u
 $null = $sb.AppendLine("- **Save**: ``$SaveFile``")
 $null = $sb.AppendLine("- **Video**: $(if ($NoVideo) { 'disabled' } else { "${Width}x${Height}, every ${FrameInterval}t, $Fps fps, crf $Crf, zoom $($Zoom.ToString($inv))" })")
 $null = $sb.AppendLine("- **Scenarios x modes**: $($Scenarios -join ', ') x $($Modes -join ', ')")
-$null = $sb.AppendLine("- **Ticks per run**: $Ticks")
+$null = $sb.AppendLine("- **Ticks per run**: $(if ($Ticks -gt 0) { $Ticks } else { "notrap $NotrapTicks, encounter $EncounterTicks, default $DefaultTicks" })")
 $null = $sb.AppendLine()
-$null = $sb.AppendLine('| Scenario | Mode | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Reflexes | Grenades | Anomalies | Links |')
-$null = $sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+$null = $sb.AppendLine('| Scenario | Mode | Ticks | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Spread (Avg/Peak) | U-Turns | Wall Splits | Approach Stack-Ups | Reflexes | Grenades | Anomalies | Links |')
+$null = $sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
 
 $anomalySections = [Text.StringBuilder]::new()
 foreach ($r in $results) {
@@ -84,6 +90,11 @@ foreach ($r in $results) {
     $stack = '?'
     $sm = [regex]::Match($report, 'StackUp Forming=(\d+), Prep=(\d+), Execute=(\d+), Breached=(\d+)')
     if ($sm.Success) { $stack = "$($sm.Groups[1])/$($sm.Groups[2])/$($sm.Groups[3])/$($sm.Groups[4])" }
+    $avgSpread = Get-ReportValue $report 'AvgSpread = \*\*([\d.]+)\*\*'
+    $peakSpread = Get-ReportValue $report 'PeakSpread = \*\*([\d.]+)\*\*'
+    $uTurns = Get-ReportValue $report 'U-Turns = \*\*(\d+)\*\*'
+    $splits = Get-ReportValue $report 'Multi-wall splits = \*\*(\d+)\*\*'
+    $approach = Get-ReportValue $report 'Approach stack-ups = \*\*(\d+)\*\*'
     $reflex = Get-ReportValue $report 'Reflex decisions = \*\*(\d+)\*\*'
     $grenades = Get-ReportValue $report 'Grenade throws = \*\*(\d+)\*\*'
     $anomalyCount = Get-ReportValue $report '## Detected Anomalies \((\d+)\)'
@@ -91,7 +102,7 @@ foreach ($r in $results) {
     foreach ($f in @('combat.mp4', 'replay.html', 'report.md')) {
         if (Test-Path -LiteralPath (Join-Path $r.Out $f)) { $links += "[$f]($($r.Run)/$f)" }
     }
-    $null = $sb.AppendLine("| ``$($r.Scenario)`` | ``$($r.Mode)`` | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
+    $null = $sb.AppendLine("| ``$($r.Scenario)`` | ``$($r.Mode)`` | $($r.Ticks) | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $avgSpread/$peakSpread | $uTurns | $splits | $approach | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
 
     $null = $anomalySections.AppendLine()
     $setup = [regex]::Match($report, '(?ms)^## Scenario Setup\r?\n(.*?)(?=^## |\z)')

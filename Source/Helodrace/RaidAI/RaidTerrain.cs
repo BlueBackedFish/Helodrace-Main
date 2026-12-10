@@ -278,23 +278,40 @@ namespace Helodrace.RaidAI
         /// <summary>
         /// A flank position: around the point 70 degrees off the threat-to-<paramref name="from"/>
         /// line on the <paramref name="sideSign"/> side, 14-24 cells from the threat and at least
-        /// 10 from the support base, favouring cover and concealment.
+        /// 10 from the support base, favouring cover and concealment. Step 19: with
+        /// <paramref name="maxFromOrigin"/> (and <paramref name="maxFromSupport"/>) above 0, the
+        /// position lies within that many cells of <paramref name="from"/> (and of the support base);
+        /// the swing around the threat narrows so its anchor stays inside.
         /// </summary>
-        public IntVec3 FindFlankPosition(IntVec3 from, IntVec3 threat, IntVec3 supportBase, Faction faction, int sideSign)
+        public IntVec3 FindFlankPosition(IntVec3 from, IntVec3 threat, IntVec3 supportBase, Faction faction, int sideSign,
+            float maxFromOrigin = 0f, float maxFromSupport = 0f)
         {
             if (!from.InBounds(map) || !threat.InBounds(map)) return IntVec3.Invalid;
             float dx = from.x - threat.x, dz = from.z - threat.z;
             float length = MathF.Sqrt(dx * dx + dz * dz);
             if (length < 1f) return IntVec3.Invalid;
-            float angle = (sideSign >= 0 ? 1f : -1f) * FlankAngleDegrees * (MathF.PI / 180f);
+            float range = Math.Clamp(length, FlankMinRange, FlankMaxRange);
+            float degrees = FlankAngleDegrees;
+            if (maxFromOrigin > 0f)
+            {
+                // The chord from 'from' to the anchor, 2 r sin(a/2), kept a few cells inside the cap.
+                float chord = MathF.Max(4f, maxFromOrigin - FlankCapMargin);
+                float half = MathF.Asin(MathF.Min(1f, chord / (2f * range)));
+                degrees = MathF.Min(degrees, 2f * half * (180f / MathF.PI));
+            }
+            float angle = (sideSign >= 0 ? 1f : -1f) * degrees * (MathF.PI / 180f);
             float cos = MathF.Cos(angle), sin = MathF.Sin(angle);
             float rx = (dx * cos - dz * sin) / length, rz = (dx * sin + dz * cos) / length;
-            float range = Math.Clamp(length, FlankMinRange, FlankMaxRange);
             var anchor = new IntVec3(Math.Clamp((int)MathF.Round(threat.x + rx * range), 0, sizeX - 1), 0,
                 Math.Clamp((int)MathF.Round(threat.z + rz * range), 0, sizeZ - 1));
             float minSq = (FlankMinRange - 2f) * (FlankMinRange - 2f), maxSq = (FlankMaxRange + 4f) * (FlankMaxRange + 4f);
-            return FindManeuver(from, anchor, threat, minSq, maxSq, supportBase, IntVec3.Invalid, faction);
+            return FindManeuver(from, anchor, threat, minSq, maxSq, supportBase, IntVec3.Invalid, faction,
+                maxFromOrigin > 0f ? maxFromOrigin * maxFromOrigin : float.MaxValue,
+                maxFromSupport > 0f && supportBase.IsValid ? maxFromSupport * maxFromSupport : float.MaxValue);
         }
+
+        // Step 19: the capped flank's anchor is kept this far inside the cap so nearby sectors still qualify.
+        public const float FlankCapMargin = 4f;
 
         /// <summary>
         /// The next bound: around the point 12 cells from <paramref name="from"/> toward
@@ -321,7 +338,7 @@ namespace Helodrace.RaidAI
 
         // Shared by flank and bound: the best 4 usable sectors within 2 of the anchor, then reach.
         private IntVec3 FindManeuver(IntVec3 from, IntVec3 anchor, IntVec3 threat, float minThreatSq, float maxThreatSq,
-            IntVec3 supportBase, IntVec3 goal, Faction faction)
+            IntVec3 supportBase, IntVec3 goal, Faction faction, float maxFromOriginSq = float.MaxValue, float maxFromSupportSq = float.MaxValue)
         {
             int tick = GenTicks.TicksGame;
             MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
@@ -344,6 +361,8 @@ namespace Helodrace.RaidAI
                         if (threatSq < minThreatSq || threatSq > maxThreatSq) continue;
                     }
                     if (supportBase.IsValid && cell.DistanceToSquared(supportBase) < supportSq) continue;
+                    // Step 19: a squad's flank stays within reach of where it starts and of its fire base.
+                    if (cell.DistanceToSquared(from) > maxFromOriginSq || supportBase.IsValid && cell.DistanceToSquared(supportBase) > maxFromSupportSq) continue;
                     // A bound makes progress toward the goal.
                     if (goal.IsValid && cell.DistanceToSquared(goal) >= fromGoalSq) continue;
                     float score = sector.coverCount + sector.concealmentCount

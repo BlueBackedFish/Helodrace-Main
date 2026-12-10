@@ -482,7 +482,9 @@ public sealed class Checks : GameComponent
                 Check(outsideNow.All(m => m.order != RaidOrder.None),
                     "Outside members are under their leaders' orders, none on the bare Lord duty: " + string.Join(",", outsideNow.Select(m => m.order + (m.funnelHold ? "F" : ""))));
                 Check(Present(Force(corridorId)).All(m => !Danger.IsChoke(m.pawn.Position) || m.order == RaidOrder.None),
-                    "No order keeps anyone standing in the corridor");
+                    "No order keeps anyone standing in the corridor" + string.Concat(Present(Force(corridorId))
+                        .Where(m => Danger.IsChoke(m.pawn.Position) && m.order != RaidOrder.None)
+                        .Select(m => $" [{m.pawn.LabelShort}@{m.pawn.Position} {m.order}@{m.orderFocus} r={m.orderRadius} t={m.orderTick} {m.pawn.CurJobDef?.defName}; {RaidSquadBrain.SquadOf(m).lastDecision}]")));
                 IntVec3 corridorCell = new IntVec3(CorridorX1 - 3, 0, CorridorZ);
                 Check(map.avoidGrid[corridorCell] >= 200, $"The funnel is painted very high in the avoid grid ({map.avoidGrid[corridorCell]})");
                 Write(RaidForceDebug.DescribeOrders(Force(corridorId)));
@@ -583,6 +585,7 @@ public sealed class Checks : GameComponent
                 CheckStep16(tick);
                 CheckStep17(tick);
                 CheckStep18(tick);
+                CheckStep19(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -3509,6 +3512,117 @@ public sealed class Checks : GameComponent
         }
         finally { Discard(pawns); Clear(area); }
         Write("Step 18: trap damage is no hit, corner wall breach shift and hold without wander checked");
+    }
+
+    // Synchronous, east of the Step 17 lockout walls (x 130) and south through the courtyard: more fire in the
+    // same fight halts nobody again, the capped flank, and one squad marching to one wall and stacking up there.
+    private void CheckStep19(int tick)
+    {
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        const int CX0 = 134, CZ0 = 172, CX1 = 151, CZ1 = 190, WallZ = CZ0;
+        CellRect area = CellRect.FromLimits(CX0 - 2, 134, CX1 + 3, CZ1 + 2);
+
+        // Ongoing contact: the first hit calls for a decision, more fire from the same shooter does not halt the maneuver.
+        Clear(area);
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        Pawn enemy = null, other = null;
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(138 + i % 4, 0, 140 + i / 4));
+            force.UpdateCommand(tick);
+            enemy = Shooter(new IntVec3(140, 0, 165));
+            RaidMember hit = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            RaidSquadBrain.OnCasualty(hit, DangerKind.Hit, enemy, 5f, tick);
+            bool first = squad.decisionDueTick >= 0 && squad.threatCell == enemy.Position;
+            RaidSquadBrain.Decide(squad, tick);
+            // The leader's maneuver after the halt: a rifleman on his way to the flank.
+            squad.lastDecisionTick = tick - 2 * RaidSquadBrain.ReviewIntervalTicks;
+            RaidMember flanker = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman" && m != hit);
+            IntVec3 flank = new IntVec3(148, 0, 150);
+            RaidDuties.Order(flanker, RaidOrder.Move, flank, RaidSquadBrain.MoveRadius, tick);
+            squad.RecordDecision("Maneuver1945: support+flank", tick);
+            RaidSquadBrain.OnCasualty(hit, DangerKind.Hit, enemy, 5f, tick);
+            Check(first && squad.decisionDueTick < 0 && flanker.order == RaidOrder.Move && flanker.orderFocus == flank,
+                $"Step 19: the first hit schedules the contact decision ({first}); another hit from the same shooter during the fight schedules none (due {squad.decisionDueTick}) and the flanker keeps his Move ({flanker.order} {flanker.orderFocus})");
+            // Control: fire from a shooter more than ThreatShiftDistance cells off the known threat is a new threat.
+            other = Shooter(new IntVec3(CX1 + 2, 0, 140));
+            RaidSquadBrain.OnCasualty(hit, DangerKind.Hit, other, 5f, tick);
+            Check(squad.decisionDueTick >= 0 && squad.threatCell == other.Position,
+                $"Step 19: fire from {other.Position.DistanceTo(enemy.Position):0} cells off the known threat calls for a new decision (due {squad.decisionDueTick})");
+
+            // The squad's own flank stays near its start and its fire base.
+            MapComponent_RaidTerrain terrain = MapComponent_RaidTerrain.For(map);
+            IntVec3 from = new IntVec3(138, 0, 140), support = new IntVec3(139, 0, 142), threat = new IntVec3(150, 0, 162);
+            IntVec3 capped = terrain.FindFlankPosition(from, threat, support, low, 1, RaidSquadBrain.FlankMaxFromOrigin, RaidSquadBrain.FlankMaxFromBase);
+            if (!capped.IsValid) capped = terrain.FindFlankPosition(from, threat, support, low, -1, RaidSquadBrain.FlankMaxFromOrigin, RaidSquadBrain.FlankMaxFromBase);
+            Check(capped.IsValid && capped.DistanceTo(from) <= RaidSquadBrain.FlankMaxFromOrigin && capped.DistanceTo(support) <= RaidSquadBrain.FlankMaxFromBase
+                    && capped.DistanceTo(support) >= MapComponent_RaidTerrain.FlankMinFromSupport,
+                $"Step 19: the capped flank {capped} lies {capped.DistanceTo(from):0.0} cells from the squad and {capped.DistanceTo(support):0.0} from its fire base");
+        }
+        finally
+        {
+            Discard(pawns);
+            foreach (Pawn s in new[] { enemy, other })
+                if (s != null) { Invulnerable.Remove(s); if (!s.Destroyed) s.Destroy(DestroyMode.Vanish); }
+            Clear(area);
+        }
+
+        // A walled compound with no door, the squad 30 cells south under the Lord's colony assault, nobody shooting.
+        foreach (IntVec3 c in CellRect.FromLimits(CX0, CZ0, CX1, CZ1).EdgeCells) PlayerWall(c.x, c.z);
+        pawns = Generate(low, 1500, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.members.ToList();
+            RaidMember vanguard = all.First(m => m.Role.defName == "HD_RaidRole_Scout");
+            for (int i = 0; i < all.Count; i++)
+                Place(all[i].pawn, all[i] == vanguard ? new IntVec3(142, 0, 160) : new IntVec3(139 + i % 4, 0, 138 + i / 4));
+            force.UpdateCommand(tick);
+            force.Plan.objectiveCell = new IntVec3((CX0 + CX1) / 2, 0, (CZ0 + CZ1) / 2);
+            LordMaker.MakeNewLord(low, new LordJob_AssaultColony(low, false, false, false, false, false), map, pawns);
+            List<RaidMember> present = all.Where(m => m.pawn.Spawned).ToList();
+            bool assaultLord = present[0].pawn.GetLord()?.CurLordToil is LordToil_AssaultColony;
+            RaidSquadBrain.Review(squad, tick);
+            IntVec3 barrierCell = squad.approachBarrier, target = squad.approachTarget, leg = squad.marchPoint;
+            var marching = present.Where(m => m != vanguard).ToList();
+            var foci = marching.Select(m => m.orderFocus).Distinct().ToList();
+            Check(assaultLord && barrierCell.IsValid && barrierCell.z == WallZ && RaidStackUp.Barrier(barrierCell, map) != null
+                    && target.IsValid && target.z < WallZ && target.InHorDistOf(barrierCell, RaidSquadBrain.ApproachStaging + 0.5f)
+                    && squad.lastDecision == "Approach: cohesive march",
+                $"Step 19: out of contact the squad picks one wall {barrierCell} of the walled compound and its staging cell {target} ({squad.lastDecision}; lord {assaultLord})");
+            Check(marching.All(m => m.order == RaidOrder.Advance && m.marchOrder && m.orderRadius == RaidSquadBrain.MarchRadius) && foci.Count == 1 && foci[0] == leg
+                    && leg.IsValid && leg.DistanceTo(target) < new IntVec3(140, 0, 139).DistanceTo(target) && leg.DistanceTo(new IntVec3(140, 0, 139)) <= RaidSquadBrain.MarchLeg + 5f,
+                $"Step 19: the body of the squad advances together on one march leg {leg} toward it ({string.Join(",", marching.Select(m => m.order + "@" + m.orderFocus).Distinct())})");
+            Check(vanguard.order == RaidOrder.Hold && vanguard.marchOrder && vanguard.orderFocus.InHorDistOf(new IntVec3(142, 0, 160), RaidSquadBrain.MarchWaitRadius),
+                $"Step 19: the scout {vanguard.pawn.Position.DistanceTo(new IntVec3(140, 0, 139)):0} cells ahead waits in cover for the squad ({vanguard.order}@{vanguard.orderFocus})");
+            // A second review keeps the same approach: no flip-flop to another wall.
+            RaidSquadBrain.Review(squad, tick + 1);
+            Check(squad.approachBarrier == barrierCell && squad.approachTarget == target && squad.marchPoint == leg,
+                $"Step 19: the next review keeps the approach ({squad.approachBarrier} {squad.approachTarget} {squad.marchPoint})");
+
+            // The squad reaches the staging cell: the whole squad stacks up on that one wall.
+            int slot = 0;
+            foreach (RaidMember m in all)
+                Teleport(m.pawn, new IntVec3(137 + slot % 6, 0, WallZ - 5 - slot++ / 6));
+            RaidSquadBrain.Review(squad, tick + 2);
+            StackUpState stack = squad.StackUp;
+            var supporters = present.Where(m => !stack.entryTeam.Contains(m) && m.order == RaidOrder.Support).ToList();
+            Check(squad.HasActiveStackUp && stack.assault && stack.barrier != null && stack.barrier.Position.InHorDistOf(barrierCell, RaidSquadBrain.PerimeterShiftRadius)
+                    && squad.lastDecision == "Approach: stack up on wall" && supporters.Count > 0 && supporters.All(m => m.orderFocus.InHorDistOf(barrierCell, 10f)),
+                $"Step 19: at the staging cell the squad stacks up on that wall ({StackText(squad)}; {squad.lastDecision}; {supporters.Count} supporting)");
+            // Contact ends the march: members still on it go back to the drill.
+            squad.ReportContact(tick + 2);
+            RaidMember straggler = present.First(m => !stack.entryTeam.Contains(m) && m.pawn != squad.leader);
+            RaidDuties.Order(straggler, RaidOrder.Advance, leg, RaidSquadBrain.MarchRadius, tick + 2);
+            straggler.marchOrder = true;
+            squad.StackUp.Clear();
+            RaidSquadBrain.Review(squad, tick + 3);
+            Check(!straggler.marchOrder && straggler.order != RaidOrder.Advance,
+                $"Step 19: once in contact no member keeps the march order ({straggler.order} march {straggler.marchOrder})");
+        }
+        finally { Discard(pawns); Clear(area); }
+        Write("Step 19: no re-halt in an ongoing fight, capped flank, cohesive approach and stack-up on one wall checked");
     }
 
     // Step 25: the breacher interrupted on his way to a wall takes the sledgehammer to it again after the start guard.

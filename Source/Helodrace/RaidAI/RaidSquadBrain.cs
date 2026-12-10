@@ -20,6 +20,10 @@ namespace Helodrace.RaidAI
         // Step 17: how long a leader's contact decision settles before he gives the next maneuver orders.
         public const int PostDecisionDelay1945 = 60, PostDecisionDelayModern = 90;
         public const float HoldRadius = 6f, SupportRadius = 5f, FunnelHoldRadius = 3f, MoveRadius = 3f, FlankDistance = 10f;
+        // Step 19: fire from farther than this off the known threat is a new threat that needs a decision.
+        public const float ThreatShiftDistance = 20f;
+        // Step 19: a squad's own flank stays this close to where it starts from and to its fire base.
+        public const float FlankMaxFromOrigin = 22f, FlankMaxFromBase = 20f;
 
         /// <summary>The unit whose leader reacts to this member's contact: the squad (1945) or the fireteam (modern).</summary>
         public static RaidUnit DrillUnit(RaidMember member)
@@ -51,6 +55,9 @@ namespace Helodrace.RaidAI
                 kind == DangerKind.Trap && instigator != null ? instigator.Position : pawn.PositionHeld,
                 pawn.thingIDNumber, damage, kind == DangerKind.Trap ? IntVec3.Invalid : shooter, tick);
             RaidUnit unit = DrillUnit(member);
+            // Step 19: only a new contact, or fire from a new direction, calls for another decision.
+            bool wasInContact = unit.InContact(tick);
+            bool threatShifted = shooter.IsValid && (!unit.threatCell.IsValid || !unit.threatCell.InHorDistOf(shooter, ThreatShiftDistance));
             unit.ReportContact(tick);
             // A casualty gives an infiltration away (N12).
             RaidPlaybooks.BreakStealth(unit.force, tick);
@@ -67,11 +74,37 @@ namespace Helodrace.RaidAI
             }
             // One decision per event burst: hits during the delay join the pending one. A trap has no
             // shooter to halt against: it is remembered as danger, and nobody stops for it (Step 17).
-            if (kind != DangerKind.Trap && unit.decisionDueTick < 0 && tick - unit.lastDecisionTick >= ReviewIntervalTicks)
+            // Step 19: in the 1945 drill a decision halts the whole squad, so more hits in the same fight do not
+            // halt a maneuver the leader already ordered; a new contact, fire from a new direction, a member down
+            // or killed, or a squad left on the Lord's duty still calls for one. A modern decision only refreshes
+            // the hit team's fire base and sends idle teams to a flank (teams under orders are left alone), so it
+            // still follows every burst of fire.
+            bool halts = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
+            bool fresh = !halts || !wasInContact || threatShifted || kind == DangerKind.Down || kind == DangerKind.Death || !UnderOrders(unit);
+            if (kind != DangerKind.Trap && fresh && unit.decisionDueTick < 0 && tick - unit.lastDecisionTick >= ReviewIntervalTicks)
                 unit.decisionDueTick = tick + unit.force.doctrine.contactReactionTicks;
             if (funnel != null)
                 foreach (RaidForce force in GameComponent_RaidForces.Instance.Forces)
                     if (force.faction == funnel.faction) force.funnelReviewPending = true;
+        }
+
+        /// <summary>
+        /// Step 19: some present member of the drill unit carries a leader's order (not the Lord's duty, a
+        /// funnel hold or the march): a maneuver is under way that another hit must not cancel.
+        /// </summary>
+        private static bool UnderOrders(RaidUnit unit)
+        {
+            bool all = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
+            for (int u = -1; u < (all ? unit.children.Count : 0); u++)
+            {
+                List<RaidMember> list = u < 0 ? unit.members : unit.children[u].members;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    RaidMember m = list[i];
+                    if (Present(m) && m.order != RaidOrder.None && !m.funnelHold && !m.marchOrder && !RaidDrones.IsOperatorPost(m)) return true;
+                }
+            }
+            return false;
         }
 
         // ---- Step 17: reflexes on incoming fire, before the leader's decision ----
@@ -388,13 +421,24 @@ namespace Helodrace.RaidAI
             {
                 if (sibling == unit || sibling.InContact(tick)) continue;
                 var others = sibling.members.Where(m => Present(m) && !Stacking(m)).ToList();
-                if (others.Count == 0 || others.Any(m => m.order != RaidOrder.None && !m.funnelHold)) continue;
+                // Step 19: a team still on the squad's march is free for the flank.
+                if (others.Count == 0 || others.Any(m => m.order != RaidOrder.None && !m.funnelHold && !m.marchOrder)) continue;
                 // A covered, concealed flank sector first; the plain offset point when the terrain has none.
-                IntVec3 flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, side) ?? IntVec3.Invalid;
-                if (!flank.IsValid) flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, -side) ?? IntVec3.Invalid;
+                // Step 19: within reach of the fire base, not across the map.
+                IntVec3 flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, side,
+                    FlankMaxFromOrigin, FlankMaxFromBase) ?? IntVec3.Invalid;
+                if (!flank.IsValid) flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, -side,
+                    FlankMaxFromOrigin, FlankMaxFromBase) ?? IntVec3.Invalid;
                 if (!flank.IsValid) flank = FlankPoint(others, unit.threatCell, map, danger, faction);
                 side = -side;
-                if (!flank.IsValid) continue;
+                if (!flank.IsValid)
+                {
+                    // Step 19: no flank within reach: the team joins the fire base instead of the Lord's own target.
+                    if (!teamCenter.IsValid) continue;
+                    foreach (RaidMember m in others)
+                        if (!RaidDrones.IsOperatorPost(m) && !InFunnel(m)) RaidDuties.Order(m, RaidOrder.Support, teamCenter, SupportRadius, tick);
+                    continue;
+                }
                 foreach (RaidMember m in others) RaidDuties.Order(m, RaidOrder.Move, flank, MoveRadius, tick);
                 string tag = closeIn ? "DecideModern: close in + flank" : "Decide: support+flank";
                 unit.RecordDecision(tag, tick);
@@ -592,18 +636,24 @@ namespace Helodrace.RaidAI
                     unit.RecordDecision("NoContact: patrol", tick);
                 // Out of contact the mission's standing order applies (N12); without one, the Lord's duty.
                 bool mission = RaidPlaybooks.TryIdleOrder(unit.force, out RaidOrder idleOrder, out IntVec3 idleFocus, out float idleRadius);
-                bool changed = false;
-                // The drone operator's post is the drone brain's to give and take back.
-                foreach (RaidMember m in members)
+                // Step 19: an assault squad marches as one body to one way in instead of scattering after the Lord's targets.
+                if (mission || !AdvanceCohesively(unit, members, map, tick))
                 {
-                    if (m.funnelHold || m.breacherHold || RaidDrones.IsOperatorPost(m)) continue;
-                    if (mission) changed |= RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
-                    else if (m.order != RaidOrder.None) changed |= RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    bool changed = false;
+                    // The drone operator's post is the drone brain's to give and take back.
+                    foreach (RaidMember m in members)
+                    {
+                        if (m.funnelHold || m.breacherHold || RaidDrones.IsOperatorPost(m)) continue;
+                        if (mission) changed |= RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
+                        else if (m.order != RaidOrder.None) changed |= RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                    }
+                    if (changed) unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
                 }
-                if (changed) unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
             }
             else if (contact)
             {
+                // Step 19: the march ends with the contact; the drill and the maneuver give the orders now.
+                EndMarch(members, tick);
                 if (terrain != null && !RaidPlaybooks.HoldsGround(unit.force)) Maneuver(unit, members, map, terrain, tick);
                 RecoverStaleMoves(unit, members, map, tick);
             }
@@ -647,6 +697,215 @@ namespace Helodrace.RaidAI
                 case RaidMissionKind.Ambush: return "NoContact: ambush";
                 default: return "NoContact: mission";
             }
+        }
+
+        // ---- Step 19: one squad, one way in ----
+
+        public const float MarchLeg = 18f, MarchFinalLeg = 22f, MarchLegReached = 10f, MarchRadius = 6f, MarchAheadMargin = 10f,
+            MarchVanguardLeash = 12f, MarchWaitRadius = 4f, ApproachArrived = 12f, ApproachMinDistance = 16f, ApproachBreachNear = 12f,
+            ApproachStaging = 3f, ApproachObjectiveWeight = 0.5f;
+        public const int ApproachMinMembers = 4, ApproachIdleTicks = 1200, ApproachBarrierCandidates = 10;
+
+        /// <summary>The members still on the squad's march go back to the Lord's duty (contact began).</summary>
+        private static void EndMarch(List<RaidMember> members, int tick)
+        {
+            for (int i = 0; i < members.Count; i++)
+                if (members[i].marchOrder) RaidDuties.Order(members[i], RaidOrder.None, IntVec3.Invalid, 0f, tick);
+        }
+
+        /// <summary>
+        /// Step 19: out of contact, an assault squad under the Lord's colony assault (a deliberate or
+        /// hasty attack) marches as one body to one way in instead of each member taking the Lord's
+        /// own target. The approach is picked once and kept: the colony objective when the squad's
+        /// leader reaches it without breaking anything, else the one breachable wall or door nearest
+        /// the squad (and toward the objective) with a through side, staged a few cells outside it.
+        /// The squad moves in legs of <see cref="MarchLeg"/> cells from its median position on Advance
+        /// (it still fires on what it sees); a member more than <see cref="MarchVanguardLeash"/> cells
+        /// ahead waits in cover for one review. At the wall, the whole squad stacks up on it
+        /// (<see cref="BreachPerimeter"/>); at an open objective, or when no stack-up begins, the
+        /// Lord's assault takes over for <see cref="ApproachIdleTicks"/>. Returns whether the squad's
+        /// orders are the march's. Runs on the 180-tick review only; a colony with no buildings, a
+        /// squad of fewer than <see cref="ApproachMinMembers"/> or another Lord keeps the Lord's duty.
+        /// </summary>
+        public static bool AdvanceCohesively(RaidUnit unit, List<RaidMember> members, Map map, int tick)
+        {
+            OperationPlan plan = unit.force.Plan;
+            if (unit.def.echelon != Echelon.Squad || plan.withdrawing || RaidPlaybooks.HoldsGround(unit.force)) return false;
+            if (plan.mission != RaidMissionKind.DeliberateAttack && plan.mission != RaidMissionKind.HastyAttack) return false;
+            if (tick < unit.approachIdleUntilTick || members.Count == 0 || !(members[0].pawn.GetLord()?.CurLordToil is LordToil_AssaultColony)) return false;
+            var marchers = new List<RaidMember>(members.Count);
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (m.funnelHold || m.breacherHold || m.order == RaidOrder.Withdraw || RaidDrones.IsOperatorPost(m) || m.pawn.Map != map) continue;
+                marchers.Add(m);
+            }
+            if (marchers.Count < ApproachMinMembers) return false;
+            IntVec3 center = MedianCell(marchers);
+            Pawn walker = Leads(unit) && unit.leader.Map == map ? unit.leader : marchers[0].pawn;
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            // The wall the squad was going to break is gone (or open): a new approach from here.
+            if (unit.approachBarrier.IsValid && !RaidStackUp.BarrierStands(RaidStackUp.Barrier(unit.approachBarrier, map))) unit.ClearApproach();
+            if (!unit.approachTarget.IsValid && !PickApproach(unit, center, walker, map, danger)) return ReleaseApproach(unit, tick);
+            if (unit.approachBarrier.IsValid)
+            {
+                // At the wall: the whole squad stacks up on this one barrier.
+                int near = 0;
+                bool breacherNear = false;
+                for (int i = 0; i < marchers.Count; i++)
+                {
+                    if (!marchers[i].pawn.Position.InHorDistOf(unit.approachBarrier, ApproachBreachNear)) continue;
+                    near++;
+                    breacherNear |= IsBreacher(marchers[i].pawn);
+                }
+                if (near >= 2 || breacherNear)
+                {
+                    Building barrier = RaidStackUp.Barrier(unit.approachBarrier, map);
+                    if (BreachPerimeter(unit, members, map, danger, barrier, tick, out string why) && unit.HasActiveStackUp)
+                    {
+                        unit.RecordDecision("Approach: stack up on " + (barrier is Building_Door ? "door" : "wall"), tick);
+                        return true;
+                    }
+                    unit.RecordDecision("Approach: no stack-up (" + why + ")", tick);
+                    return ReleaseApproach(unit, tick);
+                }
+            }
+            else if (center.InHorDistOf(unit.approachTarget, ApproachArrived))
+            {
+                unit.RecordDecision("Approach: arrived", tick);
+                return ReleaseApproach(unit, tick);
+            }
+            // The next leg once the body of the squad has reached the current one.
+            if (!unit.marchPoint.IsValid || center.InHorDistOf(unit.marchPoint, MarchLegReached))
+                unit.marchPoint = MarchLegPoint(center, unit.approachTarget, walker, map);
+            IntVec3 goal = unit.approachTarget;
+            float centerToGoal = center.DistanceTo(goal);
+            Faction faction = unit.force.faction;
+            bool changed = false;
+            for (int i = 0; i < marchers.Count; i++)
+            {
+                RaidMember m = marchers[i];
+                IntVec3 at = m.pawn.Position;
+                bool ahead = at.DistanceTo(goal) < centerToGoal - MarchAheadMargin && !at.InHorDistOf(center, MarchVanguardLeash);
+                if (ahead)
+                {
+                    // The vanguard waits in cover for the main body to catch up.
+                    if (m.order == RaidOrder.Hold && m.marchOrder) continue;
+                    IntVec3 wait = SafeCoverPoint(at, map, danger, faction, IntVec3.Invalid, tick, MarchWaitRadius);
+                    changed |= RaidDuties.Order(m, RaidOrder.Hold, wait.IsValid ? wait : at, MarchWaitRadius, tick);
+                }
+                else changed |= RaidDuties.Order(m, RaidOrder.Advance, unit.marchPoint, MarchRadius, tick);
+                m.marchOrder = true;
+            }
+            if (changed) unit.RecordDecision("Approach: cohesive march", tick);
+            return true;
+        }
+
+        // The march hands the squad back to the Lord's assault for a while.
+        private static bool ReleaseApproach(RaidUnit unit, int tick)
+        {
+            unit.ClearApproach();
+            unit.approachIdleUntilTick = tick + ApproachIdleTicks;
+            return false;
+        }
+
+        private static IntVec3 MedianCell(List<RaidMember> list)
+        {
+            int n = list.Count;
+            var xs = new int[n];
+            var zs = new int[n];
+            for (int i = 0; i < n; i++) { xs[i] = list[i].pawn.Position.x; zs[i] = list[i].pawn.Position.z; }
+            System.Array.Sort(xs);
+            System.Array.Sort(zs);
+            return new IntVec3(xs[n / 2], 0, zs[n / 2]);
+        }
+
+        /// <summary>
+        /// The squad's one approach: the platoon's objective, else the colony building nearest the
+        /// squad (walls and doors only when nothing else stands). Reached without breaking anything:
+        /// that is the target. Walled off: the breachable colony wall or door nearest the squad and
+        /// toward the objective that has a through side, its staging cell outside. False when the
+        /// colony has no buildings, the squad is already at its objective or no wall can be broken.
+        /// One pass over the colony's buildings and at most <see cref="ApproachBarrierCandidates"/>
+        /// reach checks, once per pick.
+        /// </summary>
+        private static bool PickApproach(RaidUnit unit, IntVec3 center, Pawn walker, Map map, MapComponent_RaidDanger danger)
+        {
+            List<Building> colony = map.listerBuildings.allBuildingsColonist;
+            if (colony.Count == 0) return false;
+            Faction faction = unit.force.faction;
+            IntVec3 objective = unit.force.Plan.objectiveCell;
+            if (!objective.IsValid || !objective.InBounds(map))
+            {
+                IntVec3 any = IntVec3.Invalid, inner = IntVec3.Invalid;
+                int anyD = int.MaxValue, innerD = int.MaxValue;
+                for (int i = 0; i < colony.Count; i++)
+                {
+                    Building b = colony[i];
+                    if (!b.Spawned || b.Map != map) continue;
+                    int d = b.Position.DistanceToSquared(center);
+                    if (d < anyD) { anyD = d; any = b.Position; }
+                    if (d < innerD && RaidStackUp.Barrier(b.Position, map) != b) { innerD = d; inner = b.Position; }
+                }
+                objective = inner.IsValid ? inner : any;
+                if (!objective.IsValid) return false;
+            }
+            if (walker.CanReach(objective, PathEndMode.Touch, Danger.Deadly))
+            {
+                if (center.InHorDistOf(objective, ApproachMinDistance)) return false;
+                unit.approachTarget = objective;
+                unit.approachBarrier = IntVec3.Invalid;
+                unit.marchPoint = IntVec3.Invalid;
+                return true;
+            }
+            // Walled off: the best few barriers by distance from the squad and toward the objective.
+            var cells = new IntVec3[ApproachBarrierCandidates];
+            var scores = new float[ApproachBarrierCandidates];
+            int count = 0;
+            for (int i = 0; i < colony.Count; i++)
+            {
+                Building b = colony[i];
+                if (!b.Spawned || b.Map != map || RaidStackUp.Barrier(b.Position, map) != b) continue;
+                if (danger != null && danger.InFunnel(faction, b.Position)) continue;
+                float score = System.MathF.Sqrt(b.Position.DistanceToSquared(center)) + ApproachObjectiveWeight * System.MathF.Sqrt(b.Position.DistanceToSquared(objective));
+                int pos = count;
+                while (pos > 0 && scores[pos - 1] > score) pos--;
+                if (pos >= ApproachBarrierCandidates) continue;
+                for (int k = System.Math.Min(count, ApproachBarrierCandidates - 1); k > pos; k--) { cells[k] = cells[k - 1]; scores[k] = scores[k - 1]; }
+                cells[pos] = b.Position;
+                scores[pos] = score;
+                if (count < ApproachBarrierCandidates) count++;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                IntVec3 at = cells[i];
+                if (!BreachSide(at, walker, map, out IntVec3 dir, out IntVec3 interior)) continue;
+                // Only a way in: through it the squad is nearer the objective than on its own side, and the far
+                // side cannot be walked to around it (a free-standing wall is no barrier).
+                if (interior.DistanceToSquared(objective) >= (at - dir).DistanceToSquared(objective)) continue;
+                if (walker.CanReach(interior, PathEndMode.OnCell, Danger.Deadly)) continue;
+                var staging = new IntVec3(at.x - dir.x * (int)ApproachStaging, 0, at.z - dir.z * (int)ApproachStaging);
+                if (!staging.InBounds(map) || !staging.Standable(map) || !walker.CanReach(staging, PathEndMode.OnCell, Danger.Deadly)) staging = at - dir;
+                unit.approachTarget = staging;
+                unit.approachBarrier = at;
+                unit.marchPoint = IntVec3.Invalid;
+                return true;
+            }
+            return false;
+        }
+
+        // A march leg: MarchLeg cells from the squad toward the goal (the goal itself on the last
+        // leg), on a standable cell the leader reaches; the goal when the leg point is blocked.
+        private static IntVec3 MarchLegPoint(IntVec3 center, IntVec3 goal, Pawn walker, Map map)
+        {
+            float dx = goal.x - center.x, dz = goal.z - center.z;
+            float length = System.MathF.Sqrt(dx * dx + dz * dz);
+            IntVec3 p = length <= MarchFinalLeg ? goal
+                : new IntVec3(center.x + (int)System.MathF.Round(dx / length * MarchLeg), 0, center.z + (int)System.MathF.Round(dz / length * MarchLeg));
+            IntVec3 leg = p.InBounds(map) && p.Standable(map) ? p : CellFinder.StandableCellNear(p, map, 5f);
+            if (leg.IsValid && walker.CanReach(leg, PathEndMode.OnCell, Danger.Deadly)) return leg;
+            IntVec3 end = goal.Standable(map) ? goal : CellFinder.StandableCellNear(goal, map, 5f);
+            return end.IsValid ? end : goal;
         }
 
         // Within this much of its order radius a member has reached a Move or Advance focus.
@@ -844,7 +1103,8 @@ namespace Helodrace.RaidAI
                     center.z + (int)System.MathF.Round(dx / length * FlankDistance * side));
                 if (!c.InBounds(map)) continue;
                 c = CellFinder.StandableCellNear(c, map, 3);
-                if (c.IsValid && danger?.InFunnel(faction, c) != true && team[0].pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly))
+                // Step 19: never a flank inside a passage either (the capped terrain flank falls back here more often).
+                if (c.IsValid && danger?.InFunnel(faction, c) != true && danger?.IsChoke(c) != true && team[0].pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly))
                     return c;
             }
             return IntVec3.Invalid;
@@ -984,8 +1244,9 @@ namespace Helodrace.RaidAI
                 // The platoon's assault position for its flanking squad; otherwise the platoon's flank side.
                 if (squad.task == SquadTask.Flank && plan.assaultPos.IsValid) flank = plan.assaultPos;
                 int side = plan.flankSide;
-                if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, side);
-                if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, -side);
+                // Step 19: the squad's own flank stays within reach of its support position.
+                if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, side, FlankMaxFromOrigin, FlankMaxFromBase);
+                if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, -side, FlankMaxFromOrigin, FlankMaxFromBase);
             }
             if (!support.IsValid && !flank.IsValid) return;
             bool anySupportRole = false;
@@ -1009,7 +1270,7 @@ namespace Helodrace.RaidAI
                 RaidMember m = members[i];
                 if (m.pawn == leader || m.order == RaidOrder.Withdraw || danger != null && danger.InFunnel(faction, m.pawn.Position)) continue;
                 // Assaulting on the signal, or inside a room: not called back to the flank.
-                if (m.order == RaidOrder.Advance) continue;
+                if (m.order == RaidOrder.Advance && !m.marchOrder) continue;
                 // Out of earshot: the member keeps the last order it heard.
                 if (!InVoiceRange(squad, m, inCombat: true)) continue;
                 bool supports = fireBase || (anySupportRole ? SupportRole(m) : i < members.Count / 2);

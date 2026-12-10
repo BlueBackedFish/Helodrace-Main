@@ -145,6 +145,7 @@ namespace Helodrace.RaidAI
             member.funnelHold = funnelHold;
             // Any new order replaces a breacher leash unless it is one; set before the interrupt so a breach on the spot stops.
             member.breacherHold = breacherHold;
+            member.marchOrder = false;
             member.arrivedTick = -1;
             Apply(member, changed: true);
             return true;

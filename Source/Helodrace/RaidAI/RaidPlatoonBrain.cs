@@ -378,7 +378,8 @@ namespace Helodrace.RaidAI
                 for (int i = 0; i < unit.members.Count; i++)
                 {
                     RaidMember m = unit.members[i];
-                    if (!Present(m) || m.funnelHold || m.order != RaidOrder.Move && m.order != RaidOrder.Advance) continue;
+                    // Step 19: a squad's own march to its way in is not a maneuver on the old axis.
+                    if (!Present(m) || m.funnelHold || m.marchOrder || m.order != RaidOrder.Move && m.order != RaidOrder.Advance) continue;
                     if (!searched)
                     {
                         searched = true;

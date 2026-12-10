@@ -648,3 +648,26 @@
   - `notrap/1945`: 습격대 사망 1, 정착민 피해 0, 돌파 공구 1회, 스택업 없음, 반사 1, 이상 1(공구 아닌 벽 두드리기 1회). `notrap/marine`: 사망 1, 돌파 공구 2회, 스택업 Forming 1·Prep 1(Execute 없음), 이상 0.
   - `encounter/1945`: 정착민 횡대 25~30칸(엄폐 0.25~1.00), 정착민 1 다운·2 사망, 반사 4, 수류탄 2, 이상 2(깔때기 진입). `encounter/marine`: 정착민 1 다운·2 사망, 반사 1, 이상 6(개활지 정지 5, 공구 아닌 벽 두드리기 1).
   - **관찰**: 3,600틱으로는 121칸 접근 뒤 벽 돌파까지 거의 담기지 않는다(`notrap` Execute 0) → `notrap`은 6,000틱 이상 권장. `encounter/marine`에서 `Hold`/`None` 상태 `Goto` 중 개활지 정지(최장 764틱)가 남았다(다음 단계 과제).
+
+### Step 19: 분대 단일 접근로 응집 행군 + 교전 중 재정지 차단 + 측면 거리 상한 + 응집 지표 촬영
+
+#### Step 19 결과 (2026-12-10)
+
+- **진단 근거**: Step 18 1080p 촬영(`20261210_074133_step18_scenarios`). 비접촉이면 `Review`가 전원을 `RaidOrder.None`(바닐라 `AssaultColony`)으로 돌려 구성원마다 다른 벽·맵 모서리를 노려 분대가 45~121칸 흩어지고 벽 5~6곳을 따로 두드림. 1945는 같은 교전의 추가 피격마다 `decisionDueTick`이 다시 잡혀 `Decide: halt`가 `Maneuver1945: support+flank`를 거듭 취소. 측면 위치가 화력 기지에서 30~45칸까지 떨어짐.
+- **구현**:
+  - `RaidForce.cs`: `RaidUnit`에 휘발성 `approachTarget`·`approachBarrier`·`marchPoint`·`approachIdleUntilTick`, `ClearApproach()`. `RaidMember.marchOrder`(행군 명령 표식, `RaidDuties.Order`가 새 명령마다 해제).
+  - `RaidSquadBrain.AdvanceCohesively`(180틱 `Review`에서만): 분대 계층, 정밀·급속 공격(`DeliberateAttack`/`HastyAttack`), Lord 토일이 `LordToil_AssaultColony`, 행군 가능 구성원 4명 이상일 때만. 그 밖(정찰·거점·매복·파괴 임무, 방어 Lord, 건물 없는 맵)은 기존대로 Lord 임무.
+    - 접근로 1회 선정·유지(`PickApproach`): 목표 = 소대 `objectiveCell`, 없으면 분대 중앙값에서 가장 가까운 플레이어 건물(벽·문 제외 우선). 지휘자가 부수지 않고 닿으면(`ByPawn`, Touch) 그 목표, 16칸 안이면 행군 안 함. 막혀 있으면 플레이어 장벽을 (분대 거리 + 0.5 × 목표 거리)로 상위 10개 추려 `BreachSide`가 있고, 넘어가면 목표에 더 가까워지며, 반대편이 돌아서 닿지 않는(독립 벽 제외) 첫 장벽 → 바깥 3칸 집결 칸.
+    - 행군: 분대 중앙값에서 접근 목표 쪽 18칸 구간점(22칸 안이면 목표 자체, 서는 칸 5칸 보정·도달 확인)을 `Advance`(반경 6, 보이면 사격)로. 중심이 구간점 10칸 안에 오면 다음 구간. 중심보다 목표에 10칸 넘게 가깝고 중심에서 12칸 넘게 앞선 구성원은 4칸 안 엄폐에서 `Hold`(대기). 깔때기·돌파수 대기·드론 운용 초소·철수 구성원 제외. 판단 태그 `Approach: cohesive march`.
+    - 벽 도착: 장벽 12칸 안에 2명 이상(또는 돌파수)이면 그 한 장벽에 `BreachPerimeter` → `Approach: stack up on wall|door`. 실패(`Approach: no stack-up (...)`)·목표 12칸 도착(`Approach: arrived`)이면 1,200틱 동안 Lord 강습으로 넘김.
+    - 접촉이 시작되면 `EndMarch`가 남은 행군 명령을 해제하고 교전 훈련이 명령을 준다. 현대 `Decide`의 측면 팀·`Maneuver1945`·소대 `Reorient`는 행군 명령을 기동 명령으로 보지 않는다.
+  - `OnCasualty`: 1945(`AwaitOrders`) 훈련에서는 접촉 중 추가 피격이 새 결정을 잡지 않는다. 예외는 첫 접촉, 기존 위협에서 20칸(`ThreatShiftDistance`) 넘게 떨어진 사격, 구성원 다운·사망, 분대에 지휘자 명령을 받은 구성원이 없을 때(`UnderOrders`). 현대 훈련의 결정은 피격 팀 화력 기지 갱신 + 명령 없는 팀 측면 배치뿐이라 종전대로 매 피격 묶음마다 내린다(아래 검증 참고).
+  - 측면 상한: `MapComponent_RaidTerrain.FindFlankPosition(..., maxFromOrigin, maxFromSupport)` 선택 인자. 상한이 있으면 위협 중심 회전각을 현(2r·sin(a/2)) ≤ 상한 − 4가 되도록 줄이고, 후보 칸을 출발점 22칸·화력 기지 20칸 안으로 제한(`FlankMaxFromOrigin`/`FlankMaxFromBase`). 분대 수준 호출(현대 `Decide`, `Maneuver1945`)만 상한, 소대 계획(`assaultPos`)은 그대로. `FlankPoint`는 통로(choke) 칸도 제외. 현대 `Decide`에서 측면이 없으면 그 팀은 Lord 임무 대신 화력 기지 `Support`.
+  - 촬영(`CombatRecorder.cs`): 분대별 최대 쌍 거리(다운·드론 운용 초소 제외, 10틱) → `AvgSpread`/`PeakSpread`(분대·틱). `thingIDNumber` 기준 50틱 두 구간 각 5칸 이상·내적 < −0.5 급반전(구성원당 120틱 1회) → `Sharp U-turn`. 같은 분대 2명 이상이 6칸 넘게 떨어진 벽·문을 동시에 `AttackMelee`/`Mine`/돌파 → `Multi-wall split`(분대당 300틱 1회). 드론 운용 초소는 `Exposed stationary`에서 제외. `report.md` 요약에 `Cohesion` 줄.
+  - `Start-FullCombatSuite.ps1`: `-Ticks 0`(기본)이면 시나리오별 `-NotrapTicks 4800`·`-EncounterTicks 3600`·`-DefaultTicks 3600`. `suite_summary.md`에 Ticks·Spread (Avg/Peak)·U-Turns·Wall Splits·Approach Stack-Ups 열.
+  - 검사(`CheckStep19`, Step 17 잠금 벽 x=130 동쪽 구역): 같은 사격자의 추가 피격은 결정·측면 `Move`를 건드리지 않음 / 28칸 떨어진 새 사격자는 결정, 상한 측면 칸, 문 없는 벽 구역 30칸 남쪽의 `AssaultColony` 분대가 남쪽 벽 한 칸과 바깥 집결 칸을 고르고 본대 전원이 같은 구간점으로 `Advance`, 21칸 앞선 정찰병은 엄폐 대기, 다음 검토에도 같은 접근로, 집결 칸 도착 시 그 벽에 스택업(나머지 8명 지원), 접촉 시 행군 명령 해제.
+- **제외한 항목**: 설계서의 드론 운용병 발진 칸 엄폐(`SafeCoverPoint` 6칸)는 구현 후 원인 분리 실험에서 N2R 복도 장면을 깨뜨려 되돌렸다. HEAD는 복도 분대 11명을 깔때기 밖에 붙잡았고, Step 19 + 엄폐는 5회 연속 0명(분대가 방 안까지 진입), 엄폐만 끈 빌드는 10명을 붙잡았다. 엄폐 칸에서 운용병이 더 일찍 발진하고 드론 관측이 실내 접촉을 만들어, 교전이 끝난 뒤 `AssaultBuilding`이 깔때기 복도를 지나 방으로 들어가는 것으로 보인다(미확정). 후속 단계 과제.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj`, `RaidAI.csproj`). `RaidAIPlanner.Tests`(`dotnet run -c Release`) PASS 전부, `COMPLETE`.
+  - `Start-Checks.ps1`: **최종 코드로 전 항목 PASS 한 번을 얻지 못했다.** 최종 코드 실행 `raidai-step19-chk13`~`chk21`에서 Step 19 검사 9개 중 8개는 그 지점까지 간 실행마다 PASS, 마지막 1개(접촉 시 행군 해제)는 `chk14`에서 검사 자체의 구성원 선택 버그로 실패 → 수정 후 그 지점까지 간 실행이 없어 미관측. 최다 진행 `chk14` **PASS 365**. 실패는 매번 다른 기존 장면: N2R 복도 단계 16 `Outside members ... None` 1명(`chk13`, `chk20`; Step 18 `chk2`와 같은 형태), 억제 정확도 하락 0.007 < 0.01(무작위 폰 기본 정확도 0.938, `chk15`, `chk17`), 무작위 맵에서 N1 분대 생성 칸 없음(`chk16`, 같은 맵 오류 `Tried to spawn ... out of bounds`), 저장/불러오기 전 N1 현대 분대 소멸(`chk18`), Step 14 Prep 수류탄 미지시(`chk19`), 1945 수류탄 투척자 선정(`chk21`). 같은 세션 HEAD 기준 실행(`raidai-step19-base1`)은 PASS 360 / FAIL 0. 실행 중 고친 Step 19 원인 결함: 1945 함정 뒤 다운 피격 무결정(Down·Death 예외 추가), 현대 복도 분대가 재결정 없이 깔때기를 통과(현대 훈련 예외), 독립 벽을 장벽으로 선택(반대편 도달 불가 조건), 상한 측면 실패 시 팀이 Lord 임무로 남음(화력 기지 `Support`).
+  - `Start-Profile.ps1`(24명, 1,800틱, 2쌍 교대): Vanilla `1.6397`/`2.0447`(평균 **`1.842`**), Doctrine `2.1473`/`1.6298`(평균 **`1.889`**) ms/tick → **+2.5%**. 같은 세션 HEAD Doctrine 1회 `2.0748` 대비 Step 19 첫 실행 `2.1473`(+3.5%). 실행 간 편차가 ±25%로 커서 쌍 하나만으로는 판단하지 않았다. `GameComponent_RaidForces.GameComponentTick` `0.033 ms/tick`.

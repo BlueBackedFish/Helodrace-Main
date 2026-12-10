@@ -59,6 +59,8 @@ namespace Helodrace.RaidAI
         [Unsaved] public IntVec3 breacherGoal = IntVec3.Invalid;
         // Step 17: the last time this member reacted on its own to being shot at (RaidSquadBrain.ReactToUnderFire).
         [Unsaved] public int lastReflexTick = -99999;
+        // Step 19: the order is the squad's cohesive march (RaidSquadBrain.AdvanceCohesively); any new order clears it.
+        [Unsaved] public bool marchOrder;
 
         public RaidBillet Billet => unit.def.billets[billetIndex];
         public RaidRoleDef Role => Billet.role;
@@ -106,6 +108,17 @@ namespace Helodrace.RaidAI
         [Unsaved] public int lastSmokeOrderTick = -99999, lastFragOrderTick = -99999;
         // Step 17: the last time squadmates were stopped to return fire for a hit buddy.
         [Unsaved] public int lastBuddyReflexTick = -99999;
+        // Step 19: the squad's one approach out of contact (RaidSquadBrain.AdvanceCohesively): where it marches,
+        // the wall it breaks there (Invalid when the way is open), the current march leg, and a pause after release.
+        [Unsaved] public IntVec3 approachTarget = IntVec3.Invalid, approachBarrier = IntVec3.Invalid, marchPoint = IntVec3.Invalid;
+        [Unsaved] public int approachIdleUntilTick = -1;
+
+        public void ClearApproach()
+        {
+            approachTarget = IntVec3.Invalid;
+            approachBarrier = IntVec3.Invalid;
+            marchPoint = IntVec3.Invalid;
+        }
         // What the unit knows of the enemy (design 2.2); rebuilt after a load.
         [Unsaved] private UnitSituation situation;
         public UnitSituation Situation => situation ??= new UnitSituation();
