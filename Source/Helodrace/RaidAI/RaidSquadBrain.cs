@@ -880,6 +880,9 @@ namespace Helodrace.RaidAI
             // The next leg once the body of the squad has reached the current one.
             if (!unit.marchPoint.IsValid || center.InHorDistOf(unit.marchPoint, MarchLegReached))
                 unit.marchPoint = MarchLegPoint(center, unit.approachTarget, walker, map);
+            // Step 24: a modern squad moves by fireteams, each with its own part, the headquarters with the overwatch.
+            if (unit.force.doctrine.contactDrill != ContactDrill.AwaitOrders && unit.children.Count >= 2
+                && FireteamMarch(unit, marchers, center, map, danger, tick)) return true;
             IntVec3 goal = unit.approachTarget;
             float centerToGoal = center.DistanceTo(goal);
             Faction faction = unit.force.faction;
@@ -909,6 +912,112 @@ namespace Helodrace.RaidAI
             unit.ClearApproach();
             unit.approachIdleUntilTick = tick + ApproachIdleTicks;
             return false;
+        }
+
+        // ---- Step 24: the modern squad marches by fireteams ----
+
+        public const float FireteamRadius = 5f, FireteamOverwatchBack = 7f, FireteamFlankBack = 4f, FireteamFlankSide = 8f,
+            FireteamFlankMaxFromLead = 16f, FireteamPointSearch = 5f, FireteamSupportRange = 14f, FireteamKeepFocus = 3f;
+
+        /// <summary>
+        /// Step 24: a modern squad's march leg by fireteams. The fireteam nearest the approach target
+        /// leads onto the march point (its vanguard waits in cover beyond <see cref="MarchVanguardLeash"/>);
+        /// the next one takes overwatch <see cref="FireteamOverwatchBack"/> cells behind it, in cover, on
+        /// Support once within <see cref="FireteamSupportRange"/> of the target; a third secures the
+        /// called flank side, <see cref="FireteamFlankBack"/> back and <see cref="FireteamFlankSide"/> out.
+        /// The headquarters (and the drone operator between flights) moves with the overwatch, never ahead.
+        /// False with fewer than two fireteams on the march: the squad then marches as one body.
+        /// Two cover searches per review; a focus within <see cref="FireteamKeepFocus"/> of the new one is kept.
+        /// </summary>
+        public static bool FireteamMarch(RaidUnit unit, List<RaidMember> marchers, IntVec3 center, Map map, MapComponent_RaidDanger danger, int tick)
+        {
+            var teams = new List<List<RaidMember>>(unit.children.Count);
+            var assigned = new bool[marchers.Count];
+            for (int c = 0; c < unit.children.Count; c++)
+            {
+                List<RaidMember> list = null;
+                for (int i = 0; i < marchers.Count; i++)
+                {
+                    if (marchers[i].unit != unit.children[c]) continue;
+                    (list ??= new List<RaidMember>(unit.children[c].members.Count)).Add(marchers[i]);
+                    assigned[i] = true;
+                }
+                if (list != null) teams.Add(list);
+            }
+            if (teams.Count < 2) return false;
+            IntVec3 goal = unit.approachTarget, lead = unit.marchPoint;
+            // The lead is the fireteam nearest the target; overwatch and flank by the same order.
+            teams = teams.OrderBy(t => TeamCentroid(t).DistanceToSquared(goal)).ToList();
+
+            float dx = goal.x - center.x, dz = goal.z - center.z;
+            float len = System.MathF.Sqrt(dx * dx + dz * dz);
+            if (len < 1f) { dx = lead.x - center.x; dz = lead.z - center.z; len = System.MathF.Sqrt(dx * dx + dz * dz); }
+            if (len < 1f) { dx = 0f; dz = 1f; len = 1f; }
+            dx /= len; dz /= len;
+            Faction faction = unit.force.faction;
+            int side = unit.force.Plan.flankSide < 0 ? -1 : 1;
+            var overwatchRaw = new IntVec3(lead.x - (int)System.MathF.Round(dx * FireteamOverwatchBack), 0, lead.z - (int)System.MathF.Round(dz * FireteamOverwatchBack));
+            IntVec3 overwatch = FireteamPoint(overwatchRaw, map, danger, faction, teams[1][0].pawn.Position, tick);
+            if (!overwatch.IsValid) overwatch = lead;
+            IntVec3 flank = overwatch;
+            if (teams.Count >= 3)
+            {
+                // Back along the march and out to the called side (+1 right of the march direction: (dz, -dx)).
+                var flankRaw = new IntVec3(lead.x - (int)System.MathF.Round(dx * FireteamFlankBack - dz * FireteamFlankSide * side), 0,
+                    lead.z - (int)System.MathF.Round(dz * FireteamFlankBack + dx * FireteamFlankSide * side));
+                IntVec3 c = FireteamPoint(flankRaw, map, danger, faction, teams[2][0].pawn.Position, tick);
+                if (c.IsValid && c.InHorDistOf(lead, FireteamFlankMaxFromLead)) flank = c;
+            }
+            RaidOrder overwatchOrder = overwatch.InHorDistOf(goal, FireteamSupportRange) ? RaidOrder.Support : RaidOrder.Advance;
+
+            bool changed = false;
+            void Assign(RaidMember m, RaidOrder order, IntVec3 focus)
+            {
+                if (!(m.marchOrder && m.order == order && m.orderFocus.IsValid && m.orderFocus.InHorDistOf(focus, FireteamKeepFocus)))
+                    changed |= RaidDuties.Order(m, order, focus, FireteamRadius, tick);
+                m.marchOrder = true;
+            }
+            // The lead fireteam: the march point; one run too far ahead of the squad waits in cover.
+            float centerToGoal = center.DistanceTo(goal);
+            foreach (RaidMember m in teams[0])
+            {
+                IntVec3 at = m.pawn.Position;
+                if (at.DistanceTo(goal) < centerToGoal - MarchAheadMargin && !at.InHorDistOf(center, MarchVanguardLeash))
+                {
+                    if (m.order == RaidOrder.Hold && m.marchOrder) continue;
+                    IntVec3 wait = SafeCoverPoint(at, map, danger, faction, IntVec3.Invalid, tick, MarchWaitRadius);
+                    changed |= RaidDuties.Order(m, RaidOrder.Hold, wait.IsValid ? wait : at, MarchWaitRadius, tick);
+                    m.marchOrder = true;
+                }
+                else
+                {
+                    changed |= RaidDuties.Order(m, RaidOrder.Advance, lead, FireteamRadius, tick);
+                    m.marchOrder = true;
+                }
+            }
+            foreach (RaidMember m in teams[1]) Assign(m, overwatchOrder, overwatch);
+            for (int t = 2; t < teams.Count; t++)
+                foreach (RaidMember m in teams[t]) Assign(m, t == 2 && flank != overwatch ? RaidOrder.Advance : overwatchOrder, t == 2 ? flank : overwatch);
+            // The headquarters (and anyone outside the fireteams) with the overwatch.
+            for (int i = 0; i < marchers.Count; i++)
+                if (!assigned[i]) Assign(marchers[i], overwatchOrder, overwatch);
+            if (changed) unit.RecordDecision("Approach: fireteam march", tick);
+            return true;
+        }
+
+        private static IntVec3 TeamCentroid(List<RaidMember> team)
+        {
+            int x = 0, z = 0;
+            for (int i = 0; i < team.Count; i++) { x += team[i].pawn.Position.x; z += team[i].pawn.Position.z; }
+            return new IntVec3(x / team.Count, 0, z / team.Count);
+        }
+
+        // Step 24: a fireteam's place near the raw point, in the best cover within FireteamPointSearch cells, reachable from the team.
+        private static IntVec3 FireteamPoint(IntVec3 raw, Map map, MapComponent_RaidDanger danger, Faction faction, IntVec3 from, int tick)
+        {
+            var c = new IntVec3(System.Math.Clamp(raw.x, 0, map.Size.x - 1), 0, System.Math.Clamp(raw.z, 0, map.Size.z - 1));
+            IntVec3 p = SafeCoverPoint(c, map, danger, faction, IntVec3.Invalid, tick, FireteamPointSearch, from);
+            return p.IsValid && map.reachability.CanReach(from, p, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly) ? p : IntVec3.Invalid;
         }
 
         private static IntVec3 MedianCell(List<RaidMember> list)
@@ -1788,7 +1897,8 @@ namespace Helodrace.RaidAI
                     int d = t.leader.Position.DistanceToSquared(at);
                     if (d < entryD && t.members.Any(m => Present(m) && Ready(m))) { entryD = d; entry = t; }
                 }
-                if (entry != null) team.AddRange(entry.members.Where(m => Present(m) && Ready(m)));
+                // Step 24: the drone operator is never in the entry team.
+                if (entry != null) team.AddRange(entry.members.Where(m => Present(m) && Ready(m) && m.Role.combatFunction != CombatFunction.DroneOperator));
             }
             why = "no team";
             if (team.Count == 0) return false;
@@ -1796,9 +1906,11 @@ namespace Helodrace.RaidAI
             why = unit.StackUp.directEntryUntilTick > tick ? "after timeout" : "no slots";
             if (!RaidStackUp.TryBeginWallBreach(unit, team, barrier, dir, interior, map, danger, tick)) return false;
             why = "";
+            var perp = new IntVec3(-dir.z, 0, dir.x);
+            // Step 24: a modern squad covers the breach by fireteams from both sides of it.
+            if (!old && unit.children.Count >= 2 && SecureBreachByFireteams(unit, members, team, map, danger, faction, at, dir, perp, tick, Ready)) return true;
             // The rest covers the breach from a few cells back on the squad's side. Step 23: off to one side of the
             // breach, so the opening the entry team goes through stays clear; straight back only when neither side will do.
-            var perp = new IntVec3(-dir.z, 0, dir.x);
             IntVec3 support = IntVec3.Invalid;
             for (int side = 1; side >= -1 && !support.IsValid; side -= 2)
             {
@@ -1820,6 +1932,45 @@ namespace Helodrace.RaidAI
                 // Step 20: a squadmate who marched here with the squad covers the breach even a little beyond the leader's voice.
                 if (team.Contains(m) || !Ready(m) || m.breacherHold || old && !m.marchOrder && !InVoiceRange(unit, m, inCombat: false)) continue;
                 RaidDuties.Order(m, RaidOrder.Support, support, SupportRadius, tick);
+            }
+            return true;
+        }
+
+        // Step 24: the fireteams covering a breach stand this far back and out to each side of it.
+        public const int FireteamBreachBack = 5, FireteamBreachSide = 4;
+
+        /// <summary>
+        /// Step 24: a modern squad's cover over its breach. The fireteam nearest the breach after the entry
+        /// team takes overwatch on one side (<see cref="FireteamBreachBack"/> back, <see cref="FireteamBreachSide"/>
+        /// out) with the headquarters; the next secures the other side, so both sides of the opening are covered.
+        /// A drone operator at his launch post keeps it. False when neither side has a cell in cover there
+        /// (the caller then uses the single support cell).
+        /// </summary>
+        private static bool SecureBreachByFireteams(RaidUnit unit, List<RaidMember> members, List<RaidMember> team, Map map, MapComponent_RaidDanger danger,
+            Faction faction, IntVec3 at, IntVec3 dir, IntVec3 perp, int tick, System.Func<RaidMember, bool> ready)
+        {
+            IntVec3 from = team[0].pawn.Position;
+            IntVec3 Side(int s)
+            {
+                var raw = new IntVec3(at.x - dir.x * FireteamBreachBack + perp.x * FireteamBreachSide * s, 0, at.z - dir.z * FireteamBreachBack + perp.z * FireteamBreachSide * s);
+                if (!raw.InBounds(map)) return IntVec3.Invalid;
+                IntVec3 c = SafeCoverPoint(raw, map, danger, faction, IntVec3.Invalid, tick, PerimeterSupportSideRadius, from);
+                // Off the opening, on its own side of it.
+                return c.IsValid && ((c.x - at.x) * perp.x + (c.z - at.z) * perp.z) * s >= PerimeterSupportMinSide ? c : IntVec3.Invalid;
+            }
+            IntVec3 overwatch = Side(1), security = Side(-1);
+            if (!overwatch.IsValid) { overwatch = security; security = IntVec3.Invalid; }
+            if (!overwatch.IsValid) return false;
+            RaidUnit entry = team[0].unit;
+            List<RaidUnit> others = unit.children
+                .Where(t => t != entry && t.members.Any(m => Present(m) && !team.Contains(m)))
+                .OrderBy(t => TeamCentroid(t.members.Where(Present).ToList()).DistanceToSquared(at)).ToList();
+            RaidUnit securityTeam = others.Count >= 2 && security.IsValid ? others[1] : null;
+            for (int i = 0; i < members.Count; i++)
+            {
+                RaidMember m = members[i];
+                if (team.Contains(m) || !ready(m) || m.breacherHold) continue;
+                RaidDuties.Order(m, RaidOrder.Support, securityTeam != null && m.unit == securityTeam ? security : overwatch, SupportRadius, tick);
             }
             return true;
         }

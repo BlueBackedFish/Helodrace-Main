@@ -853,3 +853,42 @@
   - 기존 고정 장면에서 멈춘 실행: N2R 복도 단계 23 `0 funnel holds`(`chk1`), 단계 16 `Outside members ... None`(`chk3`·`chk4`), Step 12 시간 초과(`chk7`).
   - 성능 프로파일·1080p 촬영은 하지 않았다. 추가 비용은 파편 판단마다 세력 폰 목록 1회 순회, 슬롯 계산(스택업 시작 시 1회)의 칸당 시선 2회, Execute 시 펼침 후보 칸당 시선·도달 확인이다.
 - **남은 과제**: (1) 실전 촬영으로 버튼훅 노출 시간과 돌파 직후 수류탄 빈도 확인, (2) 좁은 벽(어깨 2칸 이내)에서 대체 패스가 대각선을 쓰는 빈도, (3) 구멍 기억 600틱 이후 같은 벽 재돌파 여부, (4) 기존 고정 장면 결정성(N2R 단계 16·23, Step 12 시간 초과).
+### Step 24: 해병(HIGH) 접근·돌파의 화력팀 단위 편성, 드론 비행 중 운용병 발사 위치 고수
+
+#### Step 24 결과 (2026-12-11)
+
+- **구현**:
+  - **화력팀 행군** (`RaidSquadBrain.FireteamMarch`): `AdvanceCohesively`에서 현대 교리(`contactDrill != AwaitOrders`)이고 화력팀이 둘 이상이면 행군 구간마다 다음과 같이 나눈다. 행군 대원이 있는 화력팀이 둘 미만이면 종전처럼 한 덩어리로 행군한다.
+    - 접근 목표에 중심이 가장 가까운 팀이 **선두**다. `marchPoint`로 `Advance`(반경 `FireteamRadius` 5)하며, 분대 중앙값보다 12칸 넘게 앞선 대원은 종전처럼 엄폐해 기다린다.
+    - 둘째 팀은 **감시**를 맡는다. `marchPoint - 행군방향 × 7` 근처, 반경 5 안 엄폐 칸(`SafeCoverPoint`, 팀에서 닿는 칸)으로 간다. 그 칸이 접근 목표 14칸 안이면 `Support`, 아니면 `Advance`다.
+    - 셋째 팀은 **측방 경계**를 맡는다. `marchPoint - 방향 × 4 + 오른쪽 × 8 × flankSide`(+1은 행군 방향 오른쪽) 근처 엄폐 칸으로 `Advance`한다. `marchPoint`에서 16칸 밖이거나 칸을 못 찾으면 감시 위치로 간다.
+    - **분대 본부**(분대장·부분대장, 비행 중이 아닌 드론 운용병)는 감시 팀과 같은 위치·명령을 받는다. 선두 칸으로 가지 않는다.
+    - 배정된 전원에 `marchOrder`를 둔다. 접촉 시 `EndMarch`가 종전처럼 해제한다. 새 목표가 기존 초점 3칸(`FireteamKeepFocus`) 안이면 명령을 다시 내리지 않는다. 결정 기록은 `Approach: fireteam march`다.
+    - 비용은 검토(180틱)마다 엄폐 탐색 2회(반경 5)와 도달 확인 2회다.
+  - **돌파 엄호** (`RaidSquadBrain.SecureBreachByFireteams`): `BreachPerimeter`의 현대 교리 분기에서 진입 팀(돌파구에 가장 가까운 화력팀, 슬롯 1 파괴조)을 빼고 나머지 팀을 돌파구 거리순으로 나눈다.
+    - 첫 팀과 본부는 돌파구 뒤 5칸·옆 +4칸(`FireteamBreachBack`/`Side`) 근처 엄폐 칸에서 `Support`한다.
+    - 다음 팀은 반대쪽 옆 −4칸에서 `Support`한다. 각 칸은 중심선에서 2칸 이상 벗어나야 한다.
+    - 어느 쪽도 칸이 없으면 Step 23의 단일 지원 칸으로 돌아간다. 1945 분대는 바뀌지 않는다.
+  - **드론 운용병** (`RaidDrones.cs`):
+    - Step 16의 `KeepOperatorWithSquad`·`SquadAnchor`·`TrailPost`와 관련 상수를 삭제했다.
+    - 비행 중에는 `HoldLaunchPost`가 운용병을 발사 위치(`SquadDroneState.launchPost`, 저장됨, `TryLaunch`에서 기록)에 `Hold`(반경 3.5)로 붙든다. 다른 명령을 받았어도 다음 드론 판단(60틱)에서 발사 위치로 돌아간다. 깔때기 정지와 철수는 건드리지 않는다.
+    - 드론이 사라지면 `launchPost`를 지우고 종전처럼 운용 위치를 해제한다. 그다음 운용병은 행군 대원으로 본부·감시 팀과 함께 움직인다.
+  - **진입조 배제**: `RaidStackUp.WithBreacher`가 받은 진입조에서 드론 운용병을 빼고, 파괴조를 다른 팀에서 데려올 때도 운용병은 고르지 않는다. `BreachPerimeter` 현대 진입 팀 구성에서도 뺀다.
+- **검사** (`Checks.cs`, 단계 31 뒤 단계 32):
+  - Step 16 운용병 검사를 새 교리로 바꿨다. 비행 중인 운용병은 분대에서 43칸 떨어져 있어도 발사 위치 `Hold`와 명령 틱을 유지한다.
+  - `Step24_DroneOperatorHoldsPostWhileFlying`(Step 20 구역):
+    - 비행 중 `Support` 명령을 받은 운용병이 발사 위치 `Hold`로 돌아간다.
+    - 분대가 42칸 떨어져도 위치와 명령 틱이 그대로다.
+    - 드론이 사라지면 `launchPost`가 지워지고 명령이 `None`이 된다.
+  - `Step24_MarineFireteamsOperateByRole`(닫힌 Step 20 구역, 해병 분대 30칸 남쪽, Lord 강습):
+    - 선두 `Advance@(141,159)` ×3.
+    - 감시 `(141,152)` ×3(7.0칸 뒤), 측방 `(149,155)` ×3(오른쪽 8.1칸), 본부(운용병 포함) `(141,152)` ×3.
+    - 스택업 지점에서는 화력팀 하나(운용병 없음)가 진입한다. 나머지는 돌파구 `(141,172)` 서쪽 `(137,167)` ×6(감시 팀+본부), 동쪽 `(145,167)` ×3에서 `Support`한다.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj` → `obj/step24-build/`, `RaidAI.csproj`; `Assemblies/Helodrace.dll` 미변경). `RaidAIPlanner.Tests` PASS 16 / FAIL 0.
+  - `Start-Checks.ps1`(`CreatorTemp\raidai-step24-chk3`) **PASS 410 / FAIL 0, `COMPLETE`**(Step 24 검사 9개, job loop 0).
+  - Step 24와 무관하게 멈춘 실행이 둘 있었다.
+    - `chk1`: Setup에서 맵 중앙 서쪽 20칸에 설 칸이 없어 1945 분대가 맵 밖에 생성되었고, 저장·불러오기 비교가 실패했다.
+    - `chk2`: N2R 복도 `0 funnel holds`. Step 23에 기록된 고정 장면 변동이다.
+  - `Start-Profile.ps1`(24명, 1800틱, 바닐라→교리 1쌍, `raidai-step24-prof-*`): `DoSingleTick` 바닐라 **2.289 ms/틱**, 교리 **2.286 ms/틱**(−0.2%, 기준 +10% 이내).
+- **남은 과제**: (1) 실전 촬영으로 감시·측방 팀이 지형에 막혀 감시 위치로 합쳐지는 빈도 확인, (2) 최종 구간에서 감시 팀 `Support` 전환(14칸) 뒤 선두와의 간격, (3) 접근 목표 직행(`AdvanceOnObjective`)은 아직 한 덩어리로 행군한다.

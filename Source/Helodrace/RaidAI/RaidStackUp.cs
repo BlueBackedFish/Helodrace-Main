@@ -188,6 +188,9 @@ namespace Helodrace.RaidAI
         public static List<RaidMember> WithBreacher(RaidUnit squad, List<RaidMember> team, MapComponent_RaidDanger danger)
         {
             if (squad == null || team.Count == 0) return team;
+            if (team.Exists(m => m.Role.combatFunction == CombatFunction.DroneOperator))
+                team = team.FindAll(m => m.Role.combatFunction != CombatFunction.DroneOperator);
+            if (team.Count == 0) return team;
             RaidMember breacher = null;
             for (int i = 0; i < team.Count && breacher == null; i++)
                 if (RaidSquadBrain.IsBreacher(team[i].pawn) || team[i].breacherHold) breacher = team[i];
@@ -198,7 +201,9 @@ namespace Helodrace.RaidAI
                     for (int i = 0; i < list.Count; i++)
                     {
                         RaidMember m = list[i];
-                        if (!Present(m) || m.order == RaidOrder.Withdraw || SuppressionService.State(m.pawn) == SuppressionState.Pinned) continue;
+                        // Step 24: the drone operator flies or fires from the headquarters, never goes in with the entry team.
+                        if (!Present(m) || m.order == RaidOrder.Withdraw || SuppressionService.State(m.pawn) == SuppressionState.Pinned
+                            || m.Role.combatFunction == CombatFunction.DroneOperator) continue;
                         if (danger != null && danger.InFunnel(squad.force.faction, m.pawn.Position)) continue;
                         if (RaidSquadBrain.IsBreacher(m.pawn) || m.breacherHold) { breacher = m; break; }
                     }

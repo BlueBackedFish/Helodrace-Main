@@ -644,6 +644,16 @@ public sealed class Checks : GameComponent
             {
                 Step23_PostBreachCasualtyDoesNotReBreachWall(tick);
                 Write("Step 23: stack slots and fan-out stay on their side of walls, Forming on Advance, strict frag safe radius, no re-breach beside a fresh hole");
+                // Step 24: the drone operator synchronously; the Marine compound (as in Step 20) built on one tick and reviewed on the next.
+                Step24_DroneOperatorHoldsPostWhileFlying(tick);
+                BuildStep24Compound(tick);
+                step = 32; deadline = tick + 300;
+                return;
+            }
+            case 32:
+            {
+                Step24_MarineFireteamsOperateByRole(tick);
+                Write("Step 24: Marine fireteams march and cover the breach by role, the drone operator holds his launch post while flying");
                 BeginStep23Overlay(tick);
                 return;
             }
@@ -3138,9 +3148,11 @@ public sealed class Checks : GameComponent
             if (enemy != null) { Invulnerable.Remove(enemy); if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish); }
         }
 
-        // The drone operator left at the launch spot follows his squad.
+        // The drone operator left at the launch spot far behind his squad. Step 24: he keeps that post while his
+        // drone flies (he no longer trails the squad in the air); Step24_DroneOperatorHoldsPostWhileFlying covers the release.
         Clear(CellRect.FromLimits(ManX0, ManZ0, ManX1, ManZ1));
         pawns = Generate(high, 2000, out force);
+        FpvDrone flying = null;
         try
         {
             RaidUnit squad = force.roots.Single();
@@ -3148,21 +3160,25 @@ public sealed class Checks : GameComponent
             RaidMember op = all.First(m => m.Role.combatFunction == CombatFunction.DroneOperator);
             for (int i = 0; i < all.Count; i++) Place(all[i].pawn, all[i] == op ? new IntVec3(ManX0 + 2, 0, 170) : new IntVec3(140 + i % 4, 0, 168 + i / 4));
             force.UpdateCommand(tick);
-            RaidDuties.Order(op, RaidOrder.Hold, op.pawn.Position, RaidDrones.OperatorHoldRadius, tick - 600);
-            IntVec3 anchor = RaidDrones.SquadAnchor(squad, op);
-            bool moved = RaidDrones.KeepOperatorWithSquad(squad, op, map, tick);
-            float behind = op.orderFocus.DistanceTo(anchor);
-            Check(moved && RaidDrones.IsOperatorPost(op) && op.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold && op.orderTick == tick
-                    && behind >= RaidDrones.OperatorTrailMin - RaidDrones.OperatorTrailSearch && behind <= RaidDrones.OperatorTrailMax + RaidDrones.OperatorTrailSearch
-                    && op.orderFocus.x < anchor.x,
-                $"Step 16: an operator {op.pawn.Position.DistanceTo(anchor):0} cells from his squad moves his post to {op.orderFocus}, {behind:0.0} cells behind it");
-            bool again = RaidDrones.KeepOperatorWithSquad(squad, op, map, tick + 60);
-            Teleport(op.pawn, anchor + new IntVec3(-12, 0, 0));
-            IntVec3 post = op.orderFocus;
-            bool near = RaidDrones.KeepOperatorWithSquad(squad, op, map, tick + 120);
-            Check(!again && !near && op.orderFocus == post, "Step 16: the post is not moved again while it holds, nor once the operator is within 24 cells");
+            SquadDroneState state = squad.Drones;
+            IntVec3 launch = op.pawn.Position;
+            flying = LaunchTestDrone(op.pawn);
+            state.activeDrone = flying;
+            state.launchPost = launch;
+            state.lastLaunchTick = tick;
+            RaidDuties.Order(op, RaidOrder.Hold, launch, RaidDrones.OperatorHoldRadius, tick - 600);
+            RaidDrones.Run(squad, map, tick);
+            RaidDrones.Run(squad, map, tick + 60);
+            float away = launch.DistanceTo(new IntVec3(141, 0, 169));
+            Check(flying != null && flying.Spawned && state.activeDrone == flying && RaidDrones.IsOperatorPost(op) && op.orderFocus == launch && op.orderTick == tick - 600
+                    && op.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold,
+                $"Step 16/24: an operator {away:0} cells behind his squad keeps his launch post {launch} while his drone flies ({op.order}@{op.orderFocus}, ordered {op.orderTick})");
         }
-        finally { Discard(pawns); }
+        finally
+        {
+            if (flying != null && !flying.Destroyed) flying.Destroy(DestroyMode.Vanish);
+            Discard(pawns);
+        }
 
         // A walled colony with nobody shooting: two raiders bashing a wall start a stack-up on the room behind it.
         BuildClearRoom();
@@ -4312,6 +4328,143 @@ public sealed class Checks : GameComponent
                 $"Step 23: after the breach and a casualty the squad marches through the hole {hole} to {squad.approachTarget}, no wall beside it is broken ({squad.approachBarrier}; {StackText(squad)}; {S20Path(walker)})");
         }
         finally { DiscardWithCorpses(s20Pawns); Clear(S20Area); }
+    }
+
+    // ---- Step 24: Marine fireteams by role, the drone operator at his launch post ----
+
+    private static Faction HighFaction => Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+
+    // Synchronous, in the cleared Step 20 area: the operator launches at the south edge; his squad stands 10 cells north.
+    // While the drone flies, another order and the squad moving 30+ cells off never move his post; once the drone is
+    // down the post is released and the squad's march takes him with the headquarters.
+    private void Step24_DroneOperatorHoldsPostWhileFlying(int tick)
+    {
+        Clear(S20Area);
+        List<Pawn> pawns = Generate(HighFaction, 2000, out RaidForce force);
+        FpvDrone flying = null;
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.AllMembers.ToList();
+            RaidMember op = all.First(m => m.Role.combatFunction == CombatFunction.DroneOperator);
+            var launch = new IntVec3(136, 0, 138);
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, all[i] == op ? launch : new IntVec3(139 + i % 4, 0, 148 + i / 4));
+            force.UpdateCommand(tick);
+            SquadDroneState state = squad.Drones;
+            flying = LaunchTestDrone(op.pawn);
+            state.activeDrone = flying;
+            state.launchPost = launch;
+            state.lastLaunchTick = tick;
+            RaidDuties.Order(op, RaidOrder.Hold, launch, RaidDrones.OperatorHoldRadius, tick);
+
+            // Another order while he flies gives way to the launch post.
+            RaidDuties.Order(op, RaidOrder.Support, new IntVec3(142, 0, 160), RaidSquadBrain.SupportRadius, tick + 1);
+            RaidDrones.Run(squad, map, tick + 60);
+            Check(flying != null && flying.Spawned && state.activeDrone == flying && RaidDrones.IsOperatorPost(op) && op.orderFocus == launch
+                    && op.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidHold,
+                $"Step 24: with his drone in the air the operator given another order goes back to his launch post {launch} ({op.order}@{op.orderFocus})");
+
+            // The squad moves on 30+ cells: the operator's post does not follow.
+            foreach (RaidMember m in all)
+                if (m != op) Teleport(m.pawn, m.pawn.Position + new IntVec3(0, 0, 32));
+            int ordered = op.orderTick;
+            RaidDrones.Run(squad, map, tick + 120);
+            RaidDrones.Run(squad, map, tick + 180);
+            float away = launch.DistanceTo(squad.leader?.Position ?? all.First(m => m != op).pawn.Position);
+            Check(away > 30f && RaidDrones.IsOperatorPost(op) && op.orderFocus == launch && op.orderTick == ordered && op.pawn.Position.InHorDistOf(launch, RaidDrones.OperatorHoldRadius),
+                $"Step 24: the squad {away:0} cells off, the operator still holds his launch post {launch} while the drone flies ({op.order}@{op.orderFocus}, ordered {op.orderTick})");
+
+            // The drone is down: the post is released (inside the launch cooldown, so no new flight).
+            flying.Destroy(DestroyMode.Vanish);
+            RaidDrones.Run(squad, map, tick + 240);
+            Check(state.activeDrone == null && !state.launchPost.IsValid && !RaidDrones.IsOperatorPost(op) && op.order == RaidOrder.None,
+                $"Step 24: with the drone down the launch post is released ({op.order}@{op.orderFocus}; launch post {state.launchPost})");
+        }
+        finally
+        {
+            if (flying != null && !flying.Destroyed) flying.Destroy(DestroyMode.Vanish);
+            Discard(pawns);
+            Clear(S20Area);
+        }
+    }
+
+    private List<Pawn> s24Pawns;
+    private RaidForce s24Force;
+
+    // The Step 20 compound closed on all sides, the Marine squad 30 cells south under the Lord's plain colony assault:
+    // the headquarters on the rear row, each fireteam on its own row, the third nearest the compound.
+    private void BuildStep24Compound(int tick)
+    {
+        Clear(S20Area);
+        foreach (IntVec3 c in CellRect.FromLimits(S20X0, S20Z0, S20X1, S20Z1).EdgeCells) PlayerWall(c.x, c.z);
+        Faction high = HighFaction;
+        s24Pawns = Generate(high, 2000, out s24Force);
+        RaidUnit squad = s24Force.roots.Single();
+        for (int i = 0; i < squad.members.Count; i++) Place(squad.members[i].pawn, new IntVec3(139 + i, 0, 139));
+        for (int t = 0; t < squad.children.Count; t++)
+            for (int i = 0; i < squad.children[t].members.Count; i++) Place(squad.children[t].members[i].pawn, new IntVec3(139 + i, 0, 140 + t));
+        s24Force.UpdateCommand(tick);
+        s24Force.Plan.objectiveCell = S20Objective;
+        LordMaker.MakeNewLord(high, new LordJob_AssaultColony(high, false, false, false, false, false), map, s24Pawns);
+    }
+
+    private void Step24_MarineFireteamsOperateByRole(int tick)
+    {
+        try
+        {
+            RaidUnit squad = s24Force.roots.Single();
+            List<RaidMember> present = squad.AllMembers.Where(m => m.pawn.Spawned).ToList();
+            squad.ClearApproach();
+            RaidSquadBrain.Review(squad, tick);
+            IntVec3 lead = squad.marchPoint, target = squad.approachTarget;
+            List<RaidMember> Team(int t) => squad.children[t].members.Where(m => m.pawn.Spawned).ToList();
+            // Rows from the rear: the third fireteam is nearest the compound and leads, the second takes overwatch, the first the flank.
+            List<RaidMember> leadTeam = Team(2), overwatchTeam = Team(1), flankTeam = Team(0);
+            List<RaidMember> hq = squad.members.Where(m => m.pawn.Spawned).ToList();
+            IntVec3 overwatch = overwatchTeam[0].orderFocus, flank = flankTeam[0].orderFocus;
+            float back = overwatch.DistanceTo(lead);
+            // Lateral offset of the flank from the line of march (centre of the squad to its target).
+            var from = new IntVec3(140, 0, 140);
+            float mdx = target.x - from.x, mdz = target.z - from.z, mlen = (float)Math.Sqrt(mdx * mdx + mdz * mdz);
+            float lateral = mlen < 1f ? 0f : ((flank.x - lead.x) * mdz - (flank.z - lead.z) * mdx) / mlen * (s24Force.Plan.flankSide < 0 ? -1 : 1);
+            Check(squad.lastDecision == "Approach: fireteam march" && squad.approachBarrier.IsValid && lead.IsValid
+                    && leadTeam.All(m => m.order == RaidOrder.Advance && m.orderFocus == lead && m.orderRadius == RaidSquadBrain.FireteamRadius && m.marchOrder),
+                $"Step 24: the fireteam nearest the compound leads onto the march point {lead} toward {target} ({squad.lastDecision}; lead {OrdersText(leadTeam)})");
+            Check(overwatchTeam.All(m => m.orderFocus == overwatch && m.marchOrder && (m.order == RaidOrder.Advance || m.order == RaidOrder.Support))
+                    && overwatch != lead && back >= RaidSquadBrain.FireteamOverwatchBack - RaidSquadBrain.FireteamPointSearch - 1f
+                    && back <= RaidSquadBrain.FireteamOverwatchBack + RaidSquadBrain.FireteamPointSearch + 1f && overwatch.DistanceTo(target) > lead.DistanceTo(target),
+                $"Step 24: the second fireteam takes overwatch {overwatch}, {back:0.0} cells behind the lead ({OrdersText(overwatchTeam)})");
+            Check(flankTeam.All(m => m.orderFocus == flank && m.order == RaidOrder.Advance && m.marchOrder) && flank != overwatch && flank != lead
+                    && flank.InHorDistOf(lead, RaidSquadBrain.FireteamFlankMaxFromLead) && lateral >= 3f,
+                $"Step 24: the third fireteam secures the flank {flank}, {lateral:0.0} cells out to the called side ({OrdersText(flankTeam)})");
+            Check(hq.Count > 0 && hq.All(m => m.orderFocus == overwatch && m.order == overwatchTeam[0].order && m.marchOrder)
+                    && hq.Any(m => m.Role.combatFunction == CombatFunction.DroneOperator),
+                $"Step 24: the headquarters with the drone operator moves with the overwatch, not onto the lead's cell ({OrdersText(hq)})");
+
+            // At the staging cell: the lead fireteam stacks up, the other two cover the breach from both sides with the headquarters.
+            int slot = 0;
+            foreach (RaidMember m in present)
+                Teleport(m.pawn, new IntVec3(137 + slot % 6, 0, S20Z0 - 5 - slot++ / 6));
+            RaidSquadBrain.Review(squad, tick + 1);
+            StackUpState stack = squad.StackUp;
+            List<RaidMember> entry = stack.entryTeam.ToList();
+            Check(squad.HasActiveStackUp && squad.lastDecision == "Approach: stack up on wall" && entry.Count > 0
+                    && entry.All(m => squad.children.Contains(m.unit) && m.unit == entry[0].unit) && entry.All(m => m.Role.combatFunction != CombatFunction.DroneOperator),
+                $"Step 24: one fireteam (no drone operator) stacks up on the wall ({StackText(squad)}; {squad.lastDecision}; entry {string.Join(",", entry.Select(m => m.Role.defName))})");
+            IntVec3 at = stack.barrier?.Position ?? squad.approachBarrier;
+            // The wall runs east-west; the sides of the breach are west and east of it.
+            int Side(RaidMember m) => Math.Sign(m.orderFocus.x - at.x);
+            List<RaidMember> covering = present.Where(m => !entry.Contains(m) && m.order == RaidOrder.Support).ToList();
+            var teamSides = squad.children.Where(t => t != entry[0].unit)
+                .Select(t => t.members.Where(m => covering.Contains(m)).Select(Side).Distinct().ToList()).ToList();
+            List<int> hqSides = hq.Where(covering.Contains).Select(Side).Distinct().ToList();
+            Check(teamSides.Count == 2 && teamSides.All(s => s.Count == 1 && s[0] != 0) && teamSides[0][0] != teamSides[1][0]
+                    && hqSides.Count == 1 && teamSides.Any(s => s[0] == hqSides[0])
+                    && covering.All(m => m.orderFocus.InHorDistOf(at, 10f)),
+                $"Step 24: the other two fireteams cover the breach from either side and the headquarters with the overwatch ({OrdersText(covering)}; breach {at})");
+            stack.Clear();
+        }
+        finally { Discard(s24Pawns); Clear(S20Area); }
     }
 
     // The dead go with their corpses, so nothing is destroyed twice.
