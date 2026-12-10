@@ -754,3 +754,28 @@
   - 최종: 60틱 넘게 유지된 겹침 더미 0(두 모드), 한 칸 최대 2명(지원조 둘이 30틱 미만 스쳐 겹친 프레임). 1945는 벽 스택업 → 돌파 → 다음 방 스택업을 Lord 해제 없이 세 번 Execute했고 스택업 중 퍼짐은 5.0~10.0칸(겹침 없이)이다. 해병 행군 중 25칸 안팎의 값은 드론 운용병(`Hold`, 발진 칸)이 포함된 궤적 분석 값이고, 촬영 지표(운용 초소 제외) 평균은 10.98칸이다.
   - 다중 벽 분산: 둘 다 t+25(첫 검토 전, Step 20 과제 1). 해병의 t+4105·4405 분산과 최대 33.6칸은 t+4098 `Approach: not a colony assault`(Lord가 `AssaultColony`를 떠남, Step 20 과제 2) 뒤 Lord 임무 중 값이다.
 - **남은 과제**: (1) N2R 복도 고정 장면 결정성(단계 23 `0 funnel holds`가 72회 중 11회로 가장 잦음), (2) Step 20 과제 1·2(첫 검토 전·Lord 토일 이탈 뒤 분산), (3) 펼침 칸이 실내 사격자의 시선에 드러나는지(노출 원뿔) 고려, (4) 교전 중 비킴이 조준을 끊는 빈도·비용 측정(`Start-Profile.ps1`), (5) 실행 중 오류 묶음(이름 생성 실패, 누락 텍스처) 자체의 원인.
+
+### Step 22: 공병(Sappers)·돌파(Breaching) 습격에서 1945가 `Mine` 대신 `HD_SledgehammerBreach` 사용
+
+#### Step 22 결과 (2026-12-11)
+
+- **진단 근거**: (1) `RaidSquadBrain.AdvanceCohesively`가 `CurLordToil is LordToil_AssaultColony`만 받아, `LordToil_AssaultColonySappers`·`LordToil_AssaultColonyBreaching`(둘 다 `LordToil` 직계, `AssaultColony` 하위 아님)에서는 `Approach: not a colony assault`로 행군·스택업 없이 바닐라 `Mine`에 맡겼다. (2) `RaidDuties.IsMoveOrWait`에 `JobDefOf.Mine`이 없어 한 번 시작한 채굴을 `StackUp:Forming`·`Support`·`Hold`·`Advance`·돌파수/깔때기 보류·반사가 끊지 못했다. (3) 1945 소총 분대 슬레지해머는 부분대장 1개뿐이었다.
+- **구현** (커밋 `edbab9ec2`):
+  - `RaidSquadBrain.IsColonyAssaultToil(LordToil)`: `AssaultColony`·`AssaultColonySappers`·`AssaultColonyBreaching`. `AdvanceCohesively`의 토일 조건을 이것으로 바꿨다.
+  - `RaidDuties.IsMoveOrWait`: `def == JobDefOf.Mine`이면 `true`(채굴은 교전이 아님). 스택업이 주는 돌파 Job은 `AttackMelee`/`HD_SledgehammerBreach`뿐이고 Prep 돌파는 종전대로 `RaidStackUp.IsPrepBreachJob`이 보호한다.
+  - `RaidAI_1945.xml`: `HD_RaidUnit_1945_RifleSquad`의 `HD_RaidRole_Grenadier`도 `HD_Apparel_GW_Sledgehammer`를 착용(분대당 2개).
+  - 촬영: `CombatRecorder.cs`에 `-hdRaidRecordStrategy=ImmediateAttack|ImmediateAttackSappers|ImmediateAttackBreaching`(기본 `ImmediateAttack`, 없는 Def는 `ImmediateAttack`). `report.md`에 요청·실사용 전략과 첫 Lord 토일, `RaidStart` 이벤트에 `strategy`·`toil`. `Start-CombatCapture.ps1`·`Start-FullCombatSuite.ps1`에 `-Strategy`(요약에 `Raid strategy` 줄).
+- **검사** (`Checks.cs`): 단계 27 뒤 단계 28·29를 두고 Step 20처럼 구역을 한 틱에 짓고 다음 틱에 검토한다.
+  - `Step22_MineIsInterruptibleByOrders`: 비착용 소총수·정찰병이 화강암에 `Mine`(`ignoreDesignations`) → 이동 중·바위 옆 모두 `IsMoveOrWait == true`, `Hold`·`Move` 명령이 그 틱에 `Mine`을 대체(`Wait_Combat`).
+  - `CheckStep22Approach`(공병·돌파 각각): 문 없는 Step 20 구역, 남쪽 18칸 1945 분대, `LordJob_AssaultColony(sappers/breachers)` → 토일이 `LordToil_AssaultColonySappers`/`Breaching`이고 `Approach: cohesive march`로 남쪽 벽 `(141,172)` 선택, `Mine` 0명 → 집결 칸에서 `Approach: stack up on wall` → Prep에서 척탄병이 `HD_SledgehammerBreach`로 벽을 침, `Mine` 0명.
+  - 기존 Step 17 단언 조정: 1945 착용자 2명(부분대장·척탄병). 외벽 스택업의 1번 슬롯은 "착용자 누구든"(팀에 가까이 있는 척탄병이 들어감 — `WithBreacher`의 정상 동작), Prep 돌파수는 팀에서 `HD_SledgehammerBreach`를 받은 착용자.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj` → `obj/step22-build/`, `RaidAI.csproj`; `Assemblies/Helodrace.dll` 미변경). `RaidAIPlanner.Tests`(`dotnet run -c Release`) PASS 16 / FAIL 0, `COMPLETE`.
+  - `Start-Checks.ps1`(`CreatorTemp\raidai-step22-chk*`): 최종 코드 `chk7` **PASS 388 / FAIL 0, `COMPLETE`**(Step 22 검사 8개 PASS). Step 22 변경이 원인이었던 실패: `chk2` Step 17 외벽 스택업 `team[1] == breacher`(착용자 2명 → 위 단언 조정). 그 밖에는 기존 고정 장면에서 멈췄다: 저장/불러오기(`chk1`·`chk6`), 전투력 산정(`chk3`), N2R 복도 단계 16 `Outside members ... None`(`chk4`·`chk5`).
+- **1080p 촬영** (`H:\Helodrace-RaidAI-Captures\20261211_003341_step22_breaching\notrap_1945`, 커밋 `edbab9ec2`, `notrap`·`1945`·`-Strategy ImmediateAttackBreaching`, 4,800틱, 서쪽 가장자리 `(0,119)`, 41명 소대):
+  - 실사용 전략 `ImmediateAttackBreaching`, 첫 Lord 토일 `LordToil_AssaultColonyBreaching`. **`Mine` 벽 = 0**, **`HD_SledgehammerBreach` 시작 4회**, 스택업 F/P/E/B 5/1/1/1, job loop 0.
+  - 세 분대 모두 t+16~135 `Approach: cohesive march`(종전에는 `not a colony assault`로 Lord의 `Mine`), 접근 스택업 5회, 3분대가 t+3615 `StackUp:Prep(Breach)`(슬레지해머) → t+4185 Execute → t+4425 Breached.
+  - `AttackMelee` 벽 13회는 모두 t+4336 이후다. 이때 Lord가 세 돌격 토일을 떠나(`Approach: not a colony assault`) 명령 없는 대원이 침대·의자·벽을 근접 타격했다(Step 20 과제 2와 같은 종류). 그 전에는 무공구 벽 타격 0이다.
+  - 분대 1·2의 벽 스택업 4회가 Forming에서 `StackUp:Timeout` → `Approach: no stack-up (after timeout)`으로 끝났다.
+  - 공병(`ImmediateAttackSappers`) 촬영은 하지 않았다(인게임 검사로만 확인).
+- **남은 과제**: (1) Breaching Lord가 돌격 토일을 떠난 뒤(t+4336, 가구·벽 근접 타격)의 토일 종류 기록과 인계(Step 20 과제 2), (2) 벽 스택업 Forming 시간 초과 4회의 원인(집결 슬롯 도달 실패 여부), (3) 공병 전략 촬영, (4) 기존 고정 장면 결정성(저장/불러오기, 전투력, N2R 단계 16).
