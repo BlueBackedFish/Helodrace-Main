@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -586,6 +586,22 @@ public sealed class Checks : GameComponent
                 CheckStep17(tick);
                 CheckStep18(tick);
                 CheckStep19(tick);
+                // Step 20 reads full paths: the path finder's map data is gathered once per tick, so each
+                // compound is built on one tick and reviewed on the next.
+                BuildStep20Compound(tick, farOpening: true);
+                step = 26; deadline = tick + 300;
+                return;
+            }
+            case 26:
+            {
+                CheckStep20FarOpening(tick);
+                BuildStep20Compound(tick, farOpening: false);
+                step = 27; deadline = tick + 300;
+                return;
+            }
+            case 27:
+            {
+                CheckStep20NearOpening(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -3623,6 +3639,87 @@ public sealed class Checks : GameComponent
         }
         finally { Discard(pawns); Clear(area); }
         Write("Step 19: no re-halt in an ongoing fight, capped flank, cohesive approach and stack-up on one wall checked");
+    }
+
+    // Step 20, in the Step 19 area: a walled compound whose only opening lies on the far side is broken into on the
+    // squad's own side, and at that wall the squad stacks up instead of going back to the Lord; with the opening on its
+    // own side the squad walks straight in. Each compound is built on one tick and reviewed on the next.
+    private const int S20X0 = 134, S20Z0 = 172, S20X1 = 151, S20Z1 = 190, S20GapX = 142;
+    private static readonly IntVec3 S20Objective = new IntVec3(S20GapX, 0, S20Z1 - 9);
+    private static readonly CellRect S20Area = CellRect.FromLimits(S20X0 - 2, 134, S20X1 + 3, S20Z1 + 2);
+    private List<Pawn> s20Pawns;
+    private RaidForce s20Force;
+
+    private static Faction S20Faction => Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+
+    private void BuildStep20Compound(int tick, bool farOpening)
+    {
+        Clear(S20Area);
+        int gapZ = farOpening ? S20Z1 : S20Z0;
+        foreach (IntVec3 c in CellRect.FromLimits(S20X0, S20Z0, S20X1, S20Z1).EdgeCells)
+            if (c.z != gapZ || c.x < S20GapX - 1 || c.x > S20GapX + 1) PlayerWall(c.x, c.z);
+        Faction low = S20Faction;
+        s20Pawns = Generate(low, 1500, out s20Force);
+        List<RaidMember> all = s20Force.roots.Single().members.ToList();
+        for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(139 + i % 4, 0, 154 + i / 4));
+        s20Force.UpdateCommand(tick);
+        s20Force.Plan.objectiveCell = S20Objective;
+        LordMaker.MakeNewLord(low, new LordJob_AssaultColony(low, false, false, false, false, false), map, s20Pawns);
+    }
+
+    // The walker's full path to the objective, for the check messages.
+    private string S20Path(Pawn walker)
+    {
+        bool reach = walker.CanReach(S20Objective, PathEndMode.Touch, Verse.Danger.Deadly);
+        HashSet<IntVec3> funnel = Danger.FunnelCells(S20Faction);
+        int nodes = -1, crossings = 0;
+        using (PawnPath path = map.pathFinder.FindPathNow(walker.Position, S20Objective, walker, null, PathEndMode.Touch))
+            if (path != null && path.Found) { nodes = path.NodesReversed.Count; crossings = funnel == null ? 0 : path.NodesReversed.Count(funnel.Contains); }
+        return $"walker {walker.Position} reach {reach}, path {nodes} nodes for {walker.Position.DistanceTo(S20Objective):0.0} cells, {crossings} funnel cells";
+    }
+
+    private void CheckStep20FarOpening(int tick)
+    {
+        try
+        {
+            RaidUnit squad = s20Force.roots.Single();
+            List<RaidMember> all = squad.members.ToList();
+            List<RaidMember> present = all.Where(m => m.pawn.Spawned).ToList();
+            string path = S20Path(squad.leader ?? present[0].pawn);
+            squad.ClearApproach();
+            RaidSquadBrain.Review(squad, tick);
+            IntVec3 barrierCell = squad.approachBarrier, target = squad.approachTarget;
+            Check(barrierCell.IsValid && barrierCell.z == S20Z0 && RaidStackUp.Barrier(barrierCell, map) != null
+                    && target.IsValid && target.z < S20Z0 && squad.lastDecision == "Approach: cohesive march",
+                $"Step 20: with the only opening on the far side the squad picks the near wall {barrierCell} and its staging cell {target} ({squad.lastDecision}; {path})");
+
+            // At the staging cell, the whole squad stacks up on that one wall; nobody goes back to the Lord.
+            int slot = 0;
+            foreach (RaidMember m in all)
+                Teleport(m.pawn, new IntVec3(137 + slot % 6, 0, S20Z0 - 5 - slot++ / 6));
+            RaidSquadBrain.Review(squad, tick + 1);
+            StackUpState stack = squad.StackUp;
+            var idle = present.Where(m => m.pawn != squad.leader && m.order == RaidOrder.None).ToList();
+            Check(squad.HasActiveStackUp && stack.assault && stack.barrier != null && stack.barrier.Position.InHorDistOf(barrierCell, RaidSquadBrain.PerimeterShiftRadius)
+                    && squad.lastDecision == "Approach: stack up on wall" && idle.Count == 0 && squad.approachIdleUntilTick < tick,
+                $"Step 20: at the wall the squad stacks up on it without a release to the Lord ({StackText(squad)}; {squad.lastDecision}; {idle.Count} on the Lord's duty)");
+        }
+        finally { Discard(s20Pawns); Clear(S20Area); }
+    }
+
+    private void CheckStep20NearOpening(int tick)
+    {
+        try
+        {
+            RaidUnit squad = s20Force.roots.Single();
+            string path = S20Path(squad.leader ?? squad.members.First(m => m.pawn.Spawned).pawn);
+            squad.ClearApproach();
+            RaidSquadBrain.Review(squad, tick);
+            Check(!squad.approachBarrier.IsValid && squad.approachTarget == S20Objective && squad.lastDecision == "Approach: cohesive march",
+                $"Step 20: with the opening on the squad's side it marches straight to the objective ({squad.approachBarrier} {squad.approachTarget}; {squad.lastDecision}; {path})");
+        }
+        finally { Discard(s20Pawns); Clear(S20Area); }
+        Write("Step 20: breach on the squad's side of a compound open only on the far side, stack-up at the wall and the direct way in checked");
     }
 
     // Step 25: the breacher interrupted on his way to a wall takes the sledgehammer to it again after the start guard.

@@ -111,6 +111,8 @@ namespace Helodrace.RaidAI
         // Step 19: the squad's one approach out of contact (RaidSquadBrain.AdvanceCohesively): where it marches,
         // the wall it breaks there (Invalid when the way is open), the current march leg, and a pause after release.
         [Unsaved] public IntVec3 approachTarget = IntVec3.Invalid, approachBarrier = IntVec3.Invalid, marchPoint = IntVec3.Invalid;
+        // Step 20: the colony objective the approach was picked for (the squad advances on it when no wall is broken).
+        [Unsaved] public IntVec3 approachObjective = IntVec3.Invalid;
         [Unsaved] public int approachIdleUntilTick = -1;
 
         public void ClearApproach()
@@ -118,6 +120,7 @@ namespace Helodrace.RaidAI
             approachTarget = IntVec3.Invalid;
             approachBarrier = IntVec3.Invalid;
             marchPoint = IntVec3.Invalid;
+            approachObjective = IntVec3.Invalid;
         }
         // What the unit knows of the enemy (design 2.2); rebuilt after a load.
         [Unsaved] private UnitSituation situation;
