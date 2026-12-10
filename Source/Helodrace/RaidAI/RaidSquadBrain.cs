@@ -647,7 +647,9 @@ namespace Helodrace.RaidAI
                         if (mission) changed |= RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
                         else if (m.order != RaidOrder.None) changed |= RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                     }
-                    if (changed) unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
+                    // Step 20: the march's own release reason (recorded this tick) is kept in the log.
+                    if (changed && (mission || unit.lastDecisionReasonTick != tick))
+                        unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
                 }
             }
             else if (contact)
@@ -735,7 +737,12 @@ namespace Helodrace.RaidAI
             OperationPlan plan = unit.force.Plan;
             if (unit.def.echelon != Echelon.Squad || plan.withdrawing || RaidPlaybooks.HoldsGround(unit.force)) return false;
             if (plan.mission != RaidMissionKind.DeliberateAttack && plan.mission != RaidMissionKind.HastyAttack) return false;
-            if (tick < unit.approachIdleUntilTick || members.Count == 0 || !(members[0].pawn.GetLord()?.CurLordToil is LordToil_AssaultColony)) return false;
+            if (tick < unit.approachIdleUntilTick || members.Count == 0) return false;
+            if (!(members[0].pawn.GetLord()?.CurLordToil is LordToil_AssaultColony))
+            {
+                if (unit.approachTarget.IsValid) { unit.ClearApproach(); unit.RecordDecision("Approach: not a colony assault", tick); }
+                return false;
+            }
             var marchers = new List<RaidMember>(members.Count);
             for (int i = 0; i < members.Count; i++)
             {
@@ -743,13 +750,31 @@ namespace Helodrace.RaidAI
                 if (m.funnelHold || m.breacherHold || m.order == RaidOrder.Withdraw || RaidDrones.IsOperatorPost(m) || m.pawn.Map != map) continue;
                 marchers.Add(m);
             }
-            if (marchers.Count < ApproachMinMembers) return false;
+            if (marchers.Count < ApproachMinMembers)
+            {
+                if (unit.approachTarget.IsValid) { unit.ClearApproach(); unit.RecordDecision("Approach: too few (" + marchers.Count + ")", tick); }
+                return false;
+            }
             IntVec3 center = MedianCell(marchers);
             Pawn walker = Leads(unit) && unit.leader.Map == map ? unit.leader : marchers[0].pawn;
             MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
             // The wall the squad was going to break is gone (or open): a new approach from here.
             if (unit.approachBarrier.IsValid && !RaidStackUp.BarrierStands(RaidStackUp.Barrier(unit.approachBarrier, map))) unit.ClearApproach();
-            if (!unit.approachTarget.IsValid && !PickApproach(unit, center, walker, map, danger)) return ReleaseApproach(unit, tick);
+            if (!unit.approachTarget.IsValid && !PickApproach(unit, center, walker, map, danger, IntVec3.Invalid))
+            {
+                // Step 20: no way in found from the colony objective: the nearest wall or door into an uncleared room
+                // within reach is stacked on before the squad is handed to the Lord.
+                Building wall = NearestBreachable(unit, center, ArrivalBreachRadius, IntVec3.Invalid, null, walker, map, danger, tick);
+                if (wall != null && BreachPerimeter(unit, members, map, danger, wall, tick, out _) && unit.HasActiveStackUp)
+                {
+                    unit.approachBarrier = unit.StackUp.barrier?.Position ?? wall.Position;
+                    unit.approachTarget = unit.approachBarrier;
+                    unit.RecordDecision("Approach: arrival stack up", tick);
+                    return true;
+                }
+                unit.RecordDecision("Approach: no way in", tick);
+                return ReleaseApproach(unit, tick);
+            }
             if (unit.approachBarrier.IsValid)
             {
                 // At the wall: the whole squad stacks up on this one barrier.
@@ -796,13 +821,21 @@ namespace Helodrace.RaidAI
                     unit.RecordDecision("Approach: arrival stack up", tick);
                     return true;
                 }
-                // At the objective with nothing to break: the Lord's assault takes it from here.
-                if (!unit.approachObjective.IsValid || center.InHorDistOf(unit.approachObjective, ApproachObjectiveRadius))
+                if (unit.approachObjective.IsValid && !center.InHorDistOf(unit.approachObjective, ApproachObjectiveRadius))
+                    return AdvanceOnObjective(unit, marchers, walker, tick, "Approach: advance on objective");
+                // At the objective with nothing to break: the room it stands in is checked, and the squad goes on
+                // together to the nearest uncleared indoor room; with none left the Lord's assault takes over.
+                MapComponent_RaidRoomClear rooms = MapComponent_RaidRoomClear.For(map);
+                Room here = center.GetRoom(map);
+                if (rooms != null && here != null && !here.PsychologicallyOutdoors && !here.IsDoorway) rooms.CheckAndMarkCleared(unit, here, map, tick);
+                IntVec3 next = NextObjective(unit, center, map, rooms, tick);
+                unit.ClearApproach();
+                if (!next.IsValid || !PickApproach(unit, center, walker, map, danger, next))
                 {
                     unit.RecordDecision("Approach: arrived", tick);
                     return ReleaseApproach(unit, tick);
                 }
-                return AdvanceOnObjective(unit, marchers, walker, tick, "Approach: advance on objective");
+                unit.RecordDecision("Approach: next room", tick);
             }
             // The next leg once the body of the squad has reached the current one.
             if (!unit.marchPoint.IsValid || center.InHorDistOf(unit.marchPoint, MarchLegReached))
@@ -858,12 +891,12 @@ namespace Helodrace.RaidAI
         /// One pass over the colony's buildings and at most <see cref="ApproachBarrierCandidates"/>
         /// reach checks, once per pick.
         /// </summary>
-        private static bool PickApproach(RaidUnit unit, IntVec3 center, Pawn walker, Map map, MapComponent_RaidDanger danger)
+        private static bool PickApproach(RaidUnit unit, IntVec3 center, Pawn walker, Map map, MapComponent_RaidDanger danger, IntVec3 objective)
         {
             List<Building> colony = map.listerBuildings.allBuildingsColonist;
             if (colony.Count == 0) return false;
             Faction faction = unit.force.faction;
-            IntVec3 objective = ColonyObjective(unit, center, map);
+            if (!objective.IsValid) objective = ColonyObjective(unit, center, map);
             if (!objective.IsValid) return false;
             // Step 20: reached only by a long walk around the walls (or through a fatal funnel), the squad
             // breaks in on its own side instead; with no wall to break it still takes the long way.
@@ -925,6 +958,32 @@ namespace Helodrace.RaidAI
         }
 
         /// <summary>
+        /// Step 20: after the squad reached its objective, the colony building nearest it (more than
+        /// <see cref="ApproachObjectiveRadius"/> cells away, no wall or door) standing in an indoor room
+        /// the faction has not cleared. Invalid when none is left. One pass over the colony's buildings.
+        /// </summary>
+        private static IntVec3 NextObjective(RaidUnit unit, IntVec3 center, Map map, MapComponent_RaidRoomClear rooms, int tick)
+        {
+            List<Building> colony = map.listerBuildings.allBuildingsColonist;
+            Faction faction = unit.force.faction;
+            IntVec3 best = IntVec3.Invalid;
+            int bestD = int.MaxValue;
+            float near = ApproachObjectiveRadius * ApproachObjectiveRadius;
+            for (int i = 0; i < colony.Count; i++)
+            {
+                Building b = colony[i];
+                if (!b.Spawned || b.Map != map) continue;
+                int d = b.Position.DistanceToSquared(center);
+                if (d >= bestD || d <= near || RaidStackUp.Barrier(b.Position, map) == b) continue;
+                Room room = b.Position.GetRoom(map);
+                if (room == null || room.PsychologicallyOutdoors || room.IsDoorway || rooms != null && rooms.IsCleared(faction, room, tick)) continue;
+                bestD = d;
+                best = b.Position;
+            }
+            return best;
+        }
+
+        /// <summary>
         /// Step 20: the squad's colony objective: the platoon's objective cell, else the colony building
         /// nearest the squad standing in an indoor room, else the nearest that is no wall or door, else any.
         /// </summary>
@@ -980,7 +1039,8 @@ namespace Helodrace.RaidAI
         /// Step 20: the nearest breachable hostile wall or door within <paramref name="radius"/> of
         /// <paramref name="from"/> (not <paramref name="except"/>, not in a fatal funnel) with a through side
         /// into an uncleared indoor room, or toward the objective onto a side the squad cannot walk to.
-        /// At most <see cref="ApproachBarrierCandidates"/> barriers are tested.
+        /// Only barriers with a room other than the walker's on one side (a room lookup per side) count
+        /// toward the <see cref="ApproachBarrierCandidates"/> barriers tested.
         /// </summary>
         private static Building NearestBreachable(RaidUnit unit, IntVec3 from, float radius, IntVec3 objective, Building except, Pawn walker, Map map,
             MapComponent_RaidDanger danger, int tick)
@@ -988,6 +1048,7 @@ namespace Helodrace.RaidAI
             Faction faction = unit.force.faction;
             if (faction == null) return null;
             MapComponent_RaidRoomClear rooms = MapComponent_RaidRoomClear.For(map);
+            Room own = walker.Position.GetRoom(map);
             int cells = GenRadial.NumCellsInRadius(radius), tried = 0;
             for (int i = 0; i < cells && tried < ApproachBarrierCandidates; i++)
             {
@@ -996,6 +1057,16 @@ namespace Helodrace.RaidAI
                 Building b = RaidStackUp.Barrier(c, map);
                 if (b == null || b == except || b.Faction == null || !b.Faction.HostileTo(faction)) continue;
                 if (danger != null && danger.InFunnel(faction, c)) continue;
+                // A wall with the walker's own room (or the same outdoors) on every side leads nowhere new.
+                bool other = false;
+                for (int d = 0; d < 4 && !other; d++)
+                {
+                    IntVec3 n = c + GenAdj.CardinalDirections[d];
+                    Room r = n.InBounds(map) ? n.GetRoom(map) : null;
+                    other = r != null && r != own && !r.IsDoorway
+                        && (objective.IsValid || !r.PsychologicallyOutdoors && (rooms == null || !rooms.IsCleared(faction, r, tick)));
+                }
+                if (!other) continue;
                 tried++;
                 if (!BreachSide(c, walker, map, out IntVec3 dir, out IntVec3 interior)) continue;
                 Room room = interior.GetRoom(map);
