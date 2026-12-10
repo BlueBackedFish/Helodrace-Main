@@ -1,10 +1,11 @@
-# Runs Start-CombatCapture.ps1 once per raid mode (one RimWorld instance at a time) and archives every
-# capture (video, JSONL logs, report, replay) under one timestamped suite folder, then writes suite_summary.md
-# with a per-mode comparison table and every mode's detected anomalies.
+# Runs Start-CombatCapture.ps1 once per (scenario x raid mode), one RimWorld instance at a time, and archives every
+# capture (video, JSONL logs, report, replay) under <ArchiveRoot>\<yyyyMMdd_HHmmss>_<Label>\<scenario>_<mode>\, then
+# writes suite_summary.md with a per-run comparison table and every run's scenario setup and detected anomalies.
 param(
     [string]$ArchiveRoot = 'H:\Helodrace-RaidAI-Captures',
     [string]$SaveFile = 'C:\Users\human\.gemini\antigravity\brain\9bc419b8-a298-4bff-addc-0b2b22dd3164\scratch\sim\SimColony_sanitized.rws',
     [string[]]$Modes = @('1945', 'marine'),
+    [ValidateSet('default','notrap','encounter')][string[]]$Scenarios = @('notrap', 'encounter'),
     [int]$Ticks = 3600,
     [int]$Width = 1920,
     [int]$Height = 1080,
@@ -26,20 +27,23 @@ $dirty = [bool](& git -C $repo status --porcelain -- Source)
 Write-Host "=== RaidAI combat suite -> $suiteDir ==="
 
 $results = [Collections.Generic.List[object]]::new()
-foreach ($m in $Modes) {
-    $modeOut = Join-Path $suiteDir $m
-    $rtRoot = Join-Path $repo ".codex-staging\raidai-suite-$(Get-Date -Format 'yyyyMMddHHmmss')-$m"
-    $started = Get-Date
-    $status = 'OK'
-    Write-Host "--- Mode $m (runtime $rtRoot) ---"
-    try {
-        & $capture -RuntimeRoot $rtRoot -OutputDir $modeOut -SaveFile $SaveFile -Mode $m -Ticks $Ticks `
-            -Width $Width -Height $Height -FrameInterval $FrameInterval -Fps $Fps -Crf $Crf -Zoom $Zoom -NoVideo:$NoVideo
-    } catch {
-        $status = "FAILED: $($_.Exception.Message)"
-        Write-Warning "Mode $m failed: $($_.Exception.Message)"
+foreach ($s in $Scenarios) {
+    foreach ($m in $Modes) {
+        $run = "${s}_$m"
+        $modeOut = Join-Path $suiteDir $run
+        $rtRoot = Join-Path $repo ".codex-staging\raidai-suite-$(Get-Date -Format 'yyyyMMddHHmmss')-$run"
+        $started = Get-Date
+        $status = 'OK'
+        Write-Host "--- Scenario $s / mode $m (runtime $rtRoot) ---"
+        try {
+            & $capture -RuntimeRoot $rtRoot -OutputDir $modeOut -SaveFile $SaveFile -Mode $m -Scenario $s -Ticks $Ticks `
+                -Width $Width -Height $Height -FrameInterval $FrameInterval -Fps $Fps -Crf $Crf -Zoom $Zoom -NoVideo:$NoVideo
+        } catch {
+            $status = "FAILED: $($_.Exception.Message)"
+            Write-Warning "Run $run failed: $($_.Exception.Message)"
+        }
+        $results.Add([pscustomobject]@{ Scenario = $s; Mode = $m; Run = $run; Out = $modeOut; Status = $status; Minutes = ((Get-Date) - $started).TotalMinutes })
     }
-    $results.Add([pscustomobject]@{ Mode = $m; Out = $modeOut; Status = $status; Minutes = ((Get-Date) - $started).TotalMinutes })
 }
 
 function Get-ReportValue([string]$text, [string]$pattern, [int]$group = 1) {
@@ -60,10 +64,11 @@ $null = $sb.AppendLine("- **Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss
 $null = $sb.AppendLine("- **Commit**: ``$commit``$(if ($dirty) { ' (Source has uncommitted changes)' })")
 $null = $sb.AppendLine("- **Save**: ``$SaveFile``")
 $null = $sb.AppendLine("- **Video**: $(if ($NoVideo) { 'disabled' } else { "${Width}x${Height}, every ${FrameInterval}t, $Fps fps, crf $Crf, zoom $($Zoom.ToString($inv))" })")
-$null = $sb.AppendLine("- **Ticks per mode**: $Ticks")
+$null = $sb.AppendLine("- **Scenarios x modes**: $($Scenarios -join ', ') x $($Modes -join ', ')")
+$null = $sb.AppendLine("- **Ticks per run**: $Ticks")
 $null = $sb.AppendLine()
-$null = $sb.AppendLine('| Mode | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Reflexes | Grenades | Anomalies | Links |')
-$null = $sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|---|---|')
+$null = $sb.AppendLine('| Scenario | Mode | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Reflexes | Grenades | Anomalies | Links |')
+$null = $sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
 
 $anomalySections = [Text.StringBuilder]::new()
 foreach ($r in $results) {
@@ -84,12 +89,18 @@ foreach ($r in $results) {
     $anomalyCount = Get-ReportValue $report '## Detected Anomalies \((\d+)\)'
     $links = @()
     foreach ($f in @('combat.mp4', 'replay.html', 'report.md')) {
-        if (Test-Path -LiteralPath (Join-Path $r.Out $f)) { $links += "[$f]($($r.Mode)/$f)" }
+        if (Test-Path -LiteralPath (Join-Path $r.Out $f)) { $links += "[$f]($($r.Run)/$f)" }
     }
-    $null = $sb.AppendLine("| ``$($r.Mode)`` | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
+    $null = $sb.AppendLine("| ``$($r.Scenario)`` | ``$($r.Mode)`` | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
 
     $null = $anomalySections.AppendLine()
-    $null = $anomalySections.AppendLine("## ``$($r.Mode)``: Detected Anomalies")
+    $setup = [regex]::Match($report, '(?ms)^## Scenario Setup\r?\n(.*?)(?=^## |\z)')
+    if ($setup.Success) {
+        $null = $anomalySections.AppendLine("## ``$($r.Run)``: Scenario Setup")
+        $null = $anomalySections.AppendLine($setup.Groups[1].Value.TrimEnd())
+        $null = $anomalySections.AppendLine()
+    }
+    $null = $anomalySections.AppendLine("## ``$($r.Run)``: Detected Anomalies")
     $section = [regex]::Match($report, '(?ms)^## Detected Anomalies[^\r\n]*\r?\n(.*?)(?=^## |\z)')
     if ($section.Success) { $null = $anomalySections.AppendLine($section.Groups[1].Value.TrimEnd()) }
     else { $null = $anomalySections.AppendLine("- report.md missing ($($r.Status)).") }
@@ -103,4 +114,4 @@ $summaryPath = Join-Path $suiteDir 'suite_summary.md'
 Write-Host "=== SUITE COMPLETE ==="
 Write-Host "Summary: $summaryPath"
 Get-Content -LiteralPath $summaryPath -Encoding UTF8
-if ($results | Where-Object { $_.Status -ne 'OK' }) { throw "One or more modes failed; see $summaryPath" }
+if ($results | Where-Object { $_.Status -ne 'OK' }) { throw "One or more runs failed; see $summaryPath" }

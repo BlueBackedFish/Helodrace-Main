@@ -620,3 +620,25 @@
     - Vanilla: `2.2228` / `2.3741 ms/tick` (평균 **`2.2984 ms/tick`**, wall `29.3s`).
     - Doctrine: `2.3754` / `2.3753 ms/tick` (평균 **`2.3754 ms/tick`**, wall `27.5~28.0s`).
     - **Delta: `+3.35%`** (목표 +10% 이내 여유 달성).
+
+### Step 18: 함정 피격 오인 제거 + 모서리 벽 돌파 이동 + 정지 명령 배회 차단 + 다중 시나리오 촬영
+
+#### Step 18 결과 (2026-12-10)
+
+- **진단 근거**: `20261210_065144_step17_full` 1080p 촬영. 함정 피해가 `Patch_RaidAI_Hit`로 `DangerKind.Hit` 처리되어 `threatCell`·반사·`Decide: halt`가 발동, 모서리 벽에서 `Assault: no stack-up (no side)`, `HD_RaidMove` 도착 뒤 목표 칸에 닿지 못하면 바닐라 `GotoWander`로 배회.
+- **구현**:
+  - `Patch_RaidAI_Hit.Postfix`: 가해자가 `Building_Trap`이면 즉시 반환(제압 누적은 원거리·폭발만이라 무관). 함정은 `Patch_RaidAI_Trap`(`DangerKind.Trap`)이 한 번만 보고한다.
+  - `RaidSquadBrain.Stacking(m)` 추가. `Decide`의 1945 정지·현대 화력 기지 대상과 측면 기동 형제 팀에서 스택업 진입조를 제외(철수는 `Decide` 첫머리에서 이미 처리).
+  - `BreachPerimeter`: 측면 탐색을 `BreachSide`로 분리. 두드린 칸에 (바깥 서는 칸 + 도달, 안쪽 걷는 칸) 쌍이 없으면 `PerimeterShiftRadius = 3`칸 안의 같은 진영(또는 적대) 장벽을 `GenRadial` 순서로 훑어 측면이 있는 첫 칸으로 `barrier`/`at`를 옮긴다. 깔때기 칸은 제외.
+  - `JobGiver_RaidHoldPosition`: 초점 밖에서 `Goto`가 `null`(도달 불가·점유)이면 `null` 대신 `Wait_Combat`으로 떨어진다(바닐라 배회 차단). `Wait_Combat` 60~90틱(기존 45~75), `IsMoveOrWait`로 즉시 끊김은 그대로.
+  - `StaleMoveTicks` 240 → 120틱: 측면·도약 팀이 `Move` 지점 도착 후 2초 안에 `Advance`/`Hold`로 넘어간다.
+  - 검사(`Checks.cs`, `CheckStep18`, 중정 구역만 사용해 Step 17 잠금 검사 벽·폰을 건드리지 않음): 함정 피해는 판단·위협 칸·반사 없음 + 같은 패치로 사격자 피격은 여전히 보고(대조군), 중정 남서 모서리 벽 두드리기 → 1칸 옆 `(131,172)` 벽으로 스택업 이동, 벽으로 막힌 정지 초점 → `Wait_Combat`.
+  - 촬영(`CombatRecorder.cs`): `-hdRaidRecordScenario=default|notrap|encounter`.
+    - `notrap`: 3칸 간격 맵 가장자리 후보 중 정착지 중심(함정 제외 건물 평균)까지의 직선 접근로에서 플레이어 함정이 25칸 이상 떨어진 칸, 그중 정착지에 가장 가까운 칸을 `parms.spawnCenter`로(파괴 통과 `TraverseMode.PassAllDestroyableThings` 도달 확인). 없으면 함정에서 가장 먼 칸.
+    - `encounter`: 같은 함정 없는 후보 중 정착지에서 50칸 이상인 가장 가까운 칸으로 진입, 습격 직후 싸울 수 있는 정착민(무장 우선)을 `StopAll` → 진입점에서 정착지 방향 28칸(거리의 60% 이내) 지점의 횡대(3칸 간격)로 순간 이동, 슬롯 5칸 안 엄폐 최고 칸, 징집 + `FireAtWill`.
+    - 선택 가장자리·함정 거리·정착지 거리·횡대 칸을 `report.md`의 `## Scenario Setup`에, `scenario`/`spawn`/`traps`/`skirmish`를 `map.json`에 기록. `Wait_Combat → Wait_Combat` 갱신은 Job thrashing 집계에서 제외, 기준 5 → 6회/120틱.
+  - `Start-CombatCapture.ps1 -Scenario`, `Start-FullCombatSuite.ps1 -Scenarios`(기본 `notrap`,`encounter`): `<ArchiveRoot>\<yyyyMMdd_HHmmss>_<Label>\<scenario>_<mode>\`, `suite_summary.md`에 Scenario 열과 실행별 Scenario Setup 절.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj`, `RaidAI.csproj`). `RaidAIPlanner.Tests`는 테스트 프레임워크가 아닌 실행 파일이라 `dotnet test`는 아무것도 실행하지 않음 → `dotnet run -c Release`로 PASS 전부, `COMPLETE`.
+  - `Start-Checks.ps1`: 1회차(`raidai-step18-chk1`) N2R 복도 고정 장면 `Most of the corridor squad was still outside when the funnel was marked (2)` 실패(알려진 간헐), 2회차(`chk2`) 같은 장면에서 `Outside members are under their leaders' orders ...: Support,Support,None` 실패(바깥 3명 중 1명이 깔때기에 들어가 규칙대로 `None`), 3회차(`chk3`) **PASS 360 / FAIL 0**(Step 18 5개 추가), job loop 0.
+- **남은 과제**: N2R 복도 장면이 연속 2회 다른 단언에서 실패했다. 2회차 실패는 깔때기에 들어간 구성원(허용 1명)이 `None`을 받는 것과 "바깥 구성원은 모두 명령 아래" 단언이 충돌하는 것으로, 새 `Wait_Combat` 대체 경로(목표 도달 불가 시 배회 대신 제자리 대기)가 복도 입구에 정지한 구성원을 늘렸을 가능성도 배제하지 못했다. 고정 장면의 결정성 확보(사격 결정화 범위 확대 또는 단언에서 깔때기 진입자 제외)가 필요하다.

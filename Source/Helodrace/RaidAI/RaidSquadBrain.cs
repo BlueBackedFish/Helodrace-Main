@@ -87,6 +87,13 @@ namespace Helodrace.RaidAI
             return danger != null && (danger.IsChoke(c) || danger.InFunnel(faction, c));
         }
 
+        /// <summary>Step 18: the member is in the entry team of its squad's active stack-up.</summary>
+        public static bool Stacking(RaidMember m)
+        {
+            RaidUnit squad = SquadOf(m);
+            return squad != null && squad.HasActiveStackUp && squad.StackUp.entryTeam.Contains(m);
+        }
+
         // The member may act on a reflex: no withdrawal, player control, mental state, external
         // suppression reaction, stack-up entry or drone post is cut short by one.
         private static bool CanReflex(RaidMember m, RaidUnit squad)
@@ -338,7 +345,8 @@ namespace Helodrace.RaidAI
             Faction faction = unit.force.faction;
             bool InFunnel(RaidMember m) => danger != null && danger.InFunnel(faction, m.pawn.Position);
             bool modern = unit.force.doctrine.contactDrill != ContactDrill.AwaitOrders;
-            List<RaidMember> scope = (modern ? unit.members : Scope(unit)).Where(Present).ToList();
+            // Step 18: the entry team of a stack-up keeps its slot orders; only a withdrawal (handled above) overrides them.
+            List<RaidMember> scope = (modern ? unit.members : Scope(unit)).Where(m => Present(m) && !Stacking(m)).ToList();
             // Step 15: a halt or fire base only where somebody can return the fire. Shot at from beyond
             // weapon range or from behind a wall, the unit closes in instead of standing frozen there.
             bool closeIn = unit.threatCell.IsValid && !RaidPlaybooks.HoldsGround(unit.force)
@@ -379,7 +387,7 @@ namespace Helodrace.RaidAI
             foreach (RaidUnit sibling in squad.children)
             {
                 if (sibling == unit || sibling.InContact(tick)) continue;
-                var others = sibling.members.Where(Present).ToList();
+                var others = sibling.members.Where(m => Present(m) && !Stacking(m)).ToList();
                 if (others.Count == 0 || others.Any(m => m.order != RaidOrder.None && !m.funnelHold)) continue;
                 // A covered, concealed flank sector first; the plain offset point when the terrain has none.
                 IntVec3 flank = terrain?.FindFlankPosition(others[0].pawn.Position, unit.threatCell, teamCenter, faction, side) ?? IntVec3.Invalid;
@@ -643,7 +651,8 @@ namespace Helodrace.RaidAI
 
         // Within this much of its order radius a member has reached a Move or Advance focus.
         public const float ArrivalSlack = 2f;
-        public const int StaleMoveTicks = 240;
+        // Step 18: 2 s, so a flank or bound team does not stand idle in the open at its Move point.
+        public const int StaleMoveTicks = 120;
 
         /// <summary>Notes on each review when a member on Move or Advance first stands at its focus.</summary>
         private static void TrackArrivals(List<RaidMember> members, int tick)
@@ -1213,24 +1222,21 @@ namespace Helodrace.RaidAI
                 int d = members[i].pawn.Position.DistanceToSquared(at);
                 if (d < nearestD) { nearestD = d; nearest = members[i].pawn; }
             }
-            IntVec3 dir = IntVec3.Zero, interior = IntVec3.Invalid;
-            int best = int.MaxValue;
-            for (int d = 0; d < 4; d++)
+            if (!BreachSide(at, nearest, map, out IntVec3 dir, out IntVec3 interior))
             {
-                IntVec3 step = GenAdj.CardinalDirections[d], outside = at - step, inside = at + step;
-                // The squad's side: a cell it stands on and reaches; the far side only has to be walkable.
-                if (!outside.InBounds(map) || !inside.InBounds(map) || !outside.Standable(map) || !inside.Walkable(map)) continue;
-                if (!nearest.CanReach(outside, PathEndMode.OnCell, Danger.Deadly)) continue;
-                int dist = outside.DistanceToSquared(nearest.Position);
-                if (dist >= best) continue;
-                // Where the team goes once through: two cells beyond the wall, else right behind it.
-                var deeper = new IntVec3(inside.x + step.x * 2, 0, inside.z + step.z * 2);
-                IntVec3 goal = deeper.InBounds(map) && deeper.Standable(map) && deeper.GetRoom(map) == inside.GetRoom(map) ? deeper
-                    : inside.Standable(map) ? inside : IntVec3.Invalid;
-                if (!goal.IsValid) continue;
-                best = dist;
-                dir = step;
-                interior = goal;
+                // Step 18: a corner or a wall backed by another wall has no through side. The nearest
+                // breachable segment of the same wall within PerimeterShiftRadius cells takes its place.
+                int cells = GenRadial.NumCellsInRadius(PerimeterShiftRadius);
+                for (int i = 1; i < cells && dir == IntVec3.Zero; i++)
+                {
+                    IntVec3 c = at + GenRadial.RadialPattern[i];
+                    Building other = RaidStackUp.Barrier(c, map);
+                    if (other == null || other.Faction != barrier.Faction && (other.Faction == null || !other.Faction.HostileTo(faction))) continue;
+                    if (danger != null && danger.InFunnel(faction, c)) continue;
+                    if (!BreachSide(c, nearest, map, out dir, out interior)) continue;
+                    barrier = other;
+                    at = c;
+                }
             }
             why = "no side";
             if (dir == IntVec3.Zero) return false;
@@ -1271,6 +1277,38 @@ namespace Helodrace.RaidAI
                 RaidDuties.Order(m, RaidOrder.Support, support, SupportRadius, tick);
             }
             return true;
+        }
+
+        public const float PerimeterShiftRadius = 3f;
+
+        /// <summary>
+        /// The cardinal side of the barrier at <paramref name="at"/> the squad breaks through from: the
+        /// standable cell <paramref name="nearest"/> reaches nearest, with a walkable cell beyond the wall.
+        /// <paramref name="interior"/> is where the team goes once through.
+        /// </summary>
+        private static bool BreachSide(IntVec3 at, Pawn nearest, Map map, out IntVec3 dir, out IntVec3 interior)
+        {
+            dir = IntVec3.Zero;
+            interior = IntVec3.Invalid;
+            int best = int.MaxValue;
+            for (int d = 0; d < 4; d++)
+            {
+                IntVec3 step = GenAdj.CardinalDirections[d], outside = at - step, inside = at + step;
+                // The squad's side: a cell it stands on and reaches; the far side only has to be walkable.
+                if (!outside.InBounds(map) || !inside.InBounds(map) || !outside.Standable(map) || !inside.Walkable(map)) continue;
+                int dist = outside.DistanceToSquared(nearest.Position);
+                if (dist >= best) continue;
+                if (!nearest.CanReach(outside, PathEndMode.OnCell, Danger.Deadly)) continue;
+                // Where the team goes once through: two cells beyond the wall, else right behind it.
+                var deeper = new IntVec3(inside.x + step.x * 2, 0, inside.z + step.z * 2);
+                IntVec3 goal = deeper.InBounds(map) && deeper.Standable(map) && deeper.GetRoom(map) == inside.GetRoom(map) ? deeper
+                    : inside.Standable(map) ? inside : IntVec3.Invalid;
+                if (!goal.IsValid) continue;
+                best = dist;
+                dir = step;
+                interior = goal;
+            }
+            return dir != IntVec3.Zero;
         }
 
         // The squad's (or its teams') freshest contact standing in an uncleared indoor room.
@@ -1537,7 +1575,9 @@ namespace Helodrace.RaidAI
             if (dinfo.Def != null && (dinfo.Def.isRanged || dinfo.Def.isExplosive))
                 GameComponent_RaidSuppression.Instance?.AddSuppression(pawn, GameComponent_RaidSuppression.HitAmount(dinfo.Amount));
             Thing instigator = dinfo.Instigator;
-            if (instigator == null || !instigator.HostileTo(pawn)) return;
+            // Step 18: a sprung trap is reported once by Patch_RaidAI_Trap (DangerKind.Trap); its damage
+            // is no shooter to face, halt for or take cover from.
+            if (instigator == null || instigator is Building_Trap || !instigator.HostileTo(pawn)) return;
             RaidMember member = GameComponent_RaidForces.Instance?.MemberOf(pawn);
             if (member == null) return;
             int tick = GenTicks.TicksGame;

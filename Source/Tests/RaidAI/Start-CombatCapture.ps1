@@ -8,6 +8,9 @@ param(
     [string]$OutputDir,
     [string]$SaveFile,
     [ValidateSet('marine','1945')][string]$Mode = 'marine',
+    # default: vanilla edge walk-in; notrap: the edge whose approach line passes no player trap within 25 cells;
+    # encounter: a clean edge with the colonists drafted on a skirmish line ~28 cells in from it.
+    [ValidateSet('default','notrap','encounter')][string]$Scenario = 'default',
     [int]$Ticks = 3600,
     [ValidateSet('Normal','Fast','Superfast','Ultrafast')][string]$Speed = 'Ultrafast',
     [int]$Width = 1920,
@@ -64,6 +67,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 $argsList = @(
     ('-hdRaidRecord=' + $outDir),
     ('-hdRaidRecordMode=' + $Mode),
+    ('-hdRaidRecordScenario=' + $Scenario),
     ('-hdRaidRecordTicks=' + $Ticks),
     ('-hdRaidRecordSpeed=' + $Speed),
     ('-hdRaidRecordOverlay=' + $(if ($NoOverlay) { 'false' } else { 'true' })),

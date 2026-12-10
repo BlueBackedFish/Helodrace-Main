@@ -582,6 +582,7 @@ public sealed class Checks : GameComponent
                 CheckStep15(tick);
                 CheckStep16(tick);
                 CheckStep17(tick);
+                CheckStep18(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -3414,6 +3415,100 @@ public sealed class Checks : GameComponent
             Check(!squad.HasActiveStackUp && squad.lastDecision == "StackUp:Breached", $"Step 17: the perimeter breach ends after the surge ({squad.lastDecision})");
         }
         finally { Discard(pawns); Clear(area); }
+    }
+
+    // Synchronous, in the courtyard area only (the Step 17 lockout walls and pawns stand until step 25):
+    // trap damage is no hit, a corner wall shifts the perimeter breach, and a hold never falls through to wander.
+    private void CheckStep18(int tick)
+    {
+        Faction low = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilLowFaction"));
+        const int CX0 = 130, CZ0 = 172, CX1 = 151, CZ1 = 193;
+        CellRect area = CellRect.FromLimits(CX0 - 10, CZ0 - 15, CX1 + 3, CZ1 + 3);
+
+        // Trap damage through Notify_DamageTaken: no decision, threat or reflex; a shooter's hit still is one.
+        Clear(area);
+        ThingDef spikeDef = DefDatabase<ThingDef>.GetNamed("TrapSpike");
+        Thing trap = ThingMaker.MakeThing(spikeDef, GenStuff.DefaultStuffFor(spikeDef));
+        trap.SetFaction(Faction.OfPlayer);
+        trap = GenSpawn.Spawn(trap, new IntVec3(125, 0, 165), map);
+        List<Pawn> pawns = Generate(low, 1500, out RaidForce force);
+        Pawn enemy = null;
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            RaidMember hit = squad.members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            for (int i = 0; i < squad.members.Count; i++)
+                Place(squad.members[i].pawn, squad.members[i] == hit ? new IntVec3(125, 0, 166) : new IntVec3(CX0 - 8 + i % 4, 0, CZ0 - 12 + i / 4));
+            force.UpdateCommand(tick);
+            RaidUnit drill = RaidSquadBrain.DrillUnit(hit);
+            drill.decisionDueTick = -1;
+            drill.lastDecisionTick = -99999;
+            drill.threatCell = IntVec3.Invalid;
+            hit.lastReflexTick = -99999;
+            string decision = drill.lastDecision;
+            hit.pawn.mindState.Notify_DamageTaken(new DamageInfo(DamageDefOf.Stab, 5f, instigator: trap));
+            Check(trap is Building_Trap && trap.HostileTo(hit.pawn) && drill.decisionDueTick < 0 && !drill.threatCell.IsValid
+                    && hit.lastReflexTick == -99999 && drill.lastDecision == decision,
+                $"Step 18: damage from a hostile {trap.def.defName} schedules no decision, sets no threat cell and fires no reflex (due {drill.decisionDueTick}; threat {drill.threatCell}; reflex {hit.lastReflexTick}; {drill.lastDecision})");
+            enemy = Shooter(new IntVec3(CX1, 0, 166));
+            hit.pawn.mindState.Notify_DamageTaken(new DamageInfo(DamageDefOf.Bullet, 5f, instigator: enemy));
+            Check(drill.decisionDueTick >= 0 && drill.threatCell == enemy.Position,
+                $"Step 18: the same patch still reports a shooter's hit (due {drill.decisionDueTick}; threat {drill.threatCell})");
+        }
+        finally
+        {
+            Discard(pawns);
+            if (enemy != null) { Invulnerable.Remove(enemy); if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish); }
+            if (!trap.Destroyed) trap.Destroy(DestroyMode.Vanish);
+        }
+
+        // A scout bashing the courtyard's south-west corner, which has no through side: the stack-up
+        // shifts to a breachable segment of the same wall within PerimeterShiftRadius cells.
+        Clear(area);
+        foreach (IntVec3 c in CellRect.FromLimits(CX0, CZ0, CX1, CZ1).EdgeCells) PlayerWall(c.x, c.z);
+        IntVec3 cornerCell = new IntVec3(CX0, 0, CZ0);
+        Thing corner = cornerCell.GetEdifice(map);
+        Room yard = new IntVec3(CX0 + 5, 0, CZ0 + 5).GetRoom(map);
+        pawns = Generate(low, 1500, out force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            List<RaidMember> all = squad.members.ToList();
+            RaidMember basher = all.First(m => m.Role.defName == "HD_RaidRole_Scout");
+            int slot = 0;
+            foreach (RaidMember m in all)
+                Place(m.pawn, m == basher ? new IntVec3(CX0 - 1, 0, CZ0) : new IntVec3(CX0 - 7 + slot % 6, 0, CZ0 - 8 + slot++ / 6));
+            force.UpdateCommand(tick);
+            basher.pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.AttackMelee, corner), JobCondition.InterruptForced);
+            List<RaidMember> present = all.Where(m => m.pawn.Spawned).ToList();
+            Check(corner != null && RaidStackUp.Barrier(cornerCell, map) == corner && RaidSquadBrain.BashedBarrier(present, low) == corner
+                    && !squad.SelfAndDescendants.Any(u => u.InContact(tick)),
+                "Step 18: one scout bashing the courtyard corner with the squad behind him is the squad at the wall");
+            RaidSquadBrain.Review(squad, tick);
+            StackUpState stack = squad.StackUp;
+            Check(squad.HasActiveStackUp && stack.assault && stack.barrier != null && stack.barrier != corner && stack.barrier.Faction == Faction.OfPlayer
+                    && stack.barrier.Position.InHorDistOf(cornerCell, RaidSquadBrain.PerimeterShiftRadius) && stack.interiorCell.GetRoom(map) == yard
+                    && squad.lastDecision == "Assault: breach perimeter wall",
+                $"Step 18: the corner has no through side, so the stack-up shifts to the wall at {stack.barrier?.Position} {stack.barrier?.Position.DistanceTo(cornerCell):0.0} cells away ({StackText(squad)}; {squad.lastDecision})");
+        }
+        finally { Discard(pawns); Clear(area); }
+
+        // A hold focus boxed in by walls: HD_RaidHold waits in combat stance instead of giving no job (vanilla wander).
+        IntVec3 boxed = new IntVec3(145, 0, 165);
+        foreach (IntVec3 c in GenAdj.CellsAdjacent8Way(new TargetInfo(boxed, map))) PlayerWall(c.x, c.z);
+        pawns = Generate(low, 1500, out force);
+        try
+        {
+            RaidMember raider = force.roots.Single().members.First(m => m.Role.defName == "HD_RaidRole_Rifleman");
+            Place(raider.pawn, new IntVec3(130, 0, 165));
+            raider.pawn.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidHold, boxed, 2f);
+            Job job = Give(new JobGiver_RaidHoldPosition(), raider.pawn);
+            Check(!raider.pawn.CanReach(boxed, PathEndMode.OnCell, Verse.Danger.Deadly) && job != null && job.def == JobDefOf.Wait_Combat
+                    && job.expiryInterval >= 60 && job.expiryInterval <= 90,
+                $"Step 18: with its hold focus out of reach the raider waits in combat stance ({job?.def.defName} {job?.expiryInterval}t)");
+        }
+        finally { Discard(pawns); Clear(area); }
+        Write("Step 18: trap damage is no hit, corner wall breach shift and hold without wander checked");
     }
 
     // Step 25: the breacher interrupted on his way to a wall takes the sledgehammer to it again after the start guard.

@@ -66,9 +66,14 @@ namespace Helodrace.RaidAI
             if (duty == null || !duty.focus.IsValid || SuppressionService.IsReacting(pawn)) return null;
             // A pinned pawn in cover outside the radius waits where it is instead of walking in.
             if (!pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius)) && !RaidDuties.PinnedInPlace(pawn, duty))
-                return RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog);
+            {
+                Job go = RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog);
+                if (go != null) return go;
+                // Step 18: a focus out of reach for now is waited out in combat stance, not left to
+                // the vanilla wander node below this one.
+            }
             // Short waits: targets and Duty changes are picked up again within about a second.
-            return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(45, 75), true);
+            return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(60, 90), true);
         }
     }
 

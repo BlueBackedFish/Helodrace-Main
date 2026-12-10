@@ -110,7 +110,12 @@ public sealed class CombatRecorder : GameComponent
     private static bool loadIssued;
     private bool issuer, started, raided, complete;
     private int loadedTick = -1, raidTick = -1, endTick = -1, durationTicks = 3600;
-    private string outDir, mode = "marine", saveName;
+    private string outDir, mode = "marine", saveName, scenario = "default";
+    // Scenario setup notes for report.md, the chosen raid entry cell and the colonists' skirmish cells.
+    private readonly List<string> scenarioNotes = new List<string>();
+    private IntVec3 spawnCell = IntVec3.Invalid;
+    private readonly List<IntVec3> skirmishCells = new List<IntVec3>();
+    public const float TrapClearance = 25f, SkirmishMin = 26f, SkirmishMax = 30f, SkirmishSpacing = 3f, SkirmishCoverRadius = 5f, EncounterMinColonyDist = 50f;
     private TimeSpeed targetSpeed = TimeSpeed.Fast;
     private bool enableOverlay = true, followCamera = true, captureFrames = true, pendingVideoFrame;
     private int frameIndex;
@@ -264,6 +269,11 @@ public sealed class CombatRecorder : GameComponent
             saveName = sv;
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordMode", out string m) && !string.IsNullOrEmpty(m))
             mode = m.ToLowerInvariant();
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordScenario", out string sc) && !string.IsNullOrEmpty(sc))
+        {
+            sc = sc.ToLowerInvariant();
+            scenario = sc == "notrap" || sc == "encounter" ? sc : "default";
+        }
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordTicks", out string ts) && int.TryParse(ts, out int t) && t > 0)
             durationTicks = t;
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordSpeed", out string sp) && Enum.TryParse(sp, true, out TimeSpeed parsed))
@@ -321,7 +331,14 @@ public sealed class CombatRecorder : GameComponent
             raidStrategy = RaidStrategyDefOf.ImmediateAttack,
             raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn
         };
+        if (scenario != "default")
+        {
+            spawnCell = PickScenarioEdge(scenario == "encounter");
+            if (spawnCell.IsValid) parms.spawnCenter = spawnCell;
+            else scenarioNotes.Add("- No suitable edge cell found; the raid used the vanilla entry cell.");
+        }
         IncidentDefOf.RaidEnemy.Worker.TryExecute(parms);
+        if (scenario == "encounter" && spawnCell.IsValid) DeploySkirmishLine();
 
         raidTick = tick;
         endTick = tick + durationTicks;
@@ -354,9 +371,126 @@ public sealed class CombatRecorder : GameComponent
 
         UpdateCamera();
         // Signal external video recorder to start capturing right now.
-        File.WriteAllText(Path.Combine(outDir, "ready.txt"), $"RAID_READY tick={tick} mode={mode} raiders={raiders.Count} wallUtc={DateTime.UtcNow:o}\n");
-        WriteEvent(tick, "RaidStart", $"\"mode\":\"{Esc(mode)}\",\"raiders\":{raiders.Count},\"colonists\":{colonists.Count},\"points\":{Num(points)}");
+        File.WriteAllText(Path.Combine(outDir, "ready.txt"), $"RAID_READY tick={tick} mode={mode} scenario={scenario} raiders={raiders.Count} wallUtc={DateTime.UtcNow:o}\n");
+        WriteEvent(tick, "RaidStart", $"\"mode\":\"{Esc(mode)}\",\"scenario\":\"{Esc(scenario)}\",\"raiders\":{raiders.Count},\"colonists\":{colonists.Count},\"points\":{Num(points)}");
         SampleFrame(tick);
+    }
+
+    // ---- Scenarios ----
+
+    private List<IntVec3> TrapCells() =>
+        map.listerBuildings.allBuildingsColonist.Where(b => b is Building_Trap).Select(b => b.Position).ToList();
+
+    // The mean position of the player's buildings other than traps (the colonists' when there are none).
+    private IntVec3 ColonyCenter()
+    {
+        List<IntVec3> cells = map.listerBuildings.allBuildingsColonist.Where(b => !(b is Building_Trap)).Select(b => b.Position).ToList();
+        if (cells.Count == 0) cells = map.mapPawns.FreeColonistsSpawned.Select(p => p.Position).ToList();
+        if (cells.Count == 0) return map.Center;
+        long sx = 0, sz = 0;
+        foreach (IntVec3 c in cells) { sx += c.x; sz += c.z; }
+        return new IntVec3((int)(sx / cells.Count), 0, (int)(sz / cells.Count));
+    }
+
+    private static float SegmentDistance(IntVec3 p, IntVec3 a, IntVec3 b)
+    {
+        double abx = b.x - a.x, abz = b.z - a.z, apx = p.x - a.x, apz = p.z - a.z;
+        double len2 = abx * abx + abz * abz;
+        double t = len2 <= 0 ? 0 : Math.Max(0, Math.Min(1, (apx * abx + apz * abz) / len2));
+        double dx = apx - abx * t, dz = apz - abz * t;
+        return (float)Math.Sqrt(dx * dx + dz * dz);
+    }
+
+    private static string EdgeName(IntVec3 c, Map map) =>
+        c.z == 0 ? "south" : c.z == map.Size.z - 1 ? "north" : c.x == 0 ? "west" : c.x == map.Size.x - 1 ? "east" : "inner";
+
+    /// <summary>
+    /// A standable map-edge cell from which raiders reach the colony (breaking through what they must) with no
+    /// player trap within <see cref="TrapClearance"/> cells of the straight approach line. notrap: the one nearest
+    /// the colony; encounter: the nearest at least <see cref="EncounterMinColonyDist"/> cells out, so the skirmish
+    /// line stands in the open between edge and colony. Without a trap-free line the one farthest from the traps.
+    /// </summary>
+    private IntVec3 PickScenarioEdge(bool encounter)
+    {
+        List<IntVec3> traps = TrapCells();
+        IntVec3 colony = ColonyCenter();
+        IntVec3 target = colony.Standable(map) ? colony : CellFinder.StandableCellNear(colony, map, 12);
+        if (!target.IsValid) target = colony;
+        int maxX = map.Size.x - 1, maxZ = map.Size.z - 1;
+        var candidates = new List<(IntVec3 cell, float trap, float colony)>();
+        for (int i = 2; i < Math.Max(map.Size.x, map.Size.z) - 2; i += 3)
+            foreach (IntVec3 c in new[] { new IntVec3(i, 0, 0), new IntVec3(i, 0, maxZ), new IntVec3(0, 0, i), new IntVec3(maxX, 0, i) })
+            {
+                if (!c.InBounds(map) || !c.Standable(map) || c.Roofed(map) || c.GetTerrain(map).IsWater) continue;
+                float trapD = traps.Count == 0 ? float.MaxValue : traps.Min(t => SegmentDistance(t, c, target));
+                candidates.Add((c, trapD, c.DistanceTo(colony)));
+            }
+        IEnumerable<(IntVec3 cell, float trap, float colony)> ordered;
+        List<(IntVec3 cell, float trap, float colony)> clean = candidates.Where(c => c.trap >= TrapClearance).ToList();
+        if (clean.Count == 0) ordered = candidates.OrderByDescending(c => c.trap);
+        else if (!encounter) ordered = clean.OrderBy(c => c.colony);
+        else ordered = clean.Where(c => c.colony >= EncounterMinColonyDist).OrderBy(c => c.colony)
+            .Concat(clean.Where(c => c.colony < EncounterMinColonyDist).OrderByDescending(c => c.colony));
+        var traverse = TraverseParms.For(TraverseMode.PassAllDestroyableThings, Verse.Danger.Deadly);
+        foreach (var c in ordered)
+        {
+            if (!map.reachability.CanReach(c.cell, target, PathEndMode.OnCell, traverse)) continue;
+            string trapText = traps.Count == 0 ? "no player traps on the map" : $"nearest of {traps.Count} traps {c.trap:0.0} cells from the approach line";
+            scenarioNotes.Add($"- **Raid entry**: {EdgeName(c.cell, map)} edge {c.cell} ({trapText}{(clean.Count == 0 ? "; no trap-free line, farthest chosen" : "")})");
+            scenarioNotes.Add($"- **Colony center**: {colony}, {c.colony:0.0} cells from the entry; reachable (breaking through) to {target}");
+            if (traps.Count > 0)
+                scenarioNotes.Add($"- **Traps**: mean {new IntVec3((int)traps.Average(t => t.x), 0, (int)traps.Average(t => t.z))}, x {traps.Min(t => t.x)}..{traps.Max(t => t.x)}, z {traps.Min(t => t.z)}..{traps.Max(t => t.z)}");
+            return c.cell;
+        }
+        return IntVec3.Invalid;
+    }
+
+    /// <summary>
+    /// encounter: the colonists able to fight, armed ones first, drafted on a skirmish line across the approach
+    /// <see cref="SkirmishMin"/>–<see cref="SkirmishMax"/> cells in from the raid's entry, each on the best-covered
+    /// free cell within <see cref="SkirmishCoverRadius"/> of its slot, slots <see cref="SkirmishSpacing"/> apart.
+    /// </summary>
+    private void DeploySkirmishLine()
+    {
+        IntVec3 colony = ColonyCenter();
+        double dx = colony.x - spawnCell.x, dz = colony.z - spawnCell.z, len = Math.Sqrt(dx * dx + dz * dz);
+        if (len < 1) { scenarioNotes.Add("- Skirmish line skipped: entry at the colony center."); return; }
+        dx /= len; dz /= len;
+        double along = Math.Min(len * 0.6, (SkirmishMin + SkirmishMax) / 2);
+        var line = new IntVec3((int)Math.Round(spawnCell.x + dx * along), 0, (int)Math.Round(spawnCell.z + dz * along));
+        List<Pawn> fighters = map.mapPawns.FreeColonistsSpawned
+            .Where(c => !c.Downed && !c.WorkTagIsDisabled(WorkTags.Violent) && c.drafter != null)
+            .OrderByDescending(c => c.equipment?.Primary != null && c.equipment.Primary.def.IsRangedWeapon).ToList();
+        var used = new HashSet<IntVec3>();
+        for (int i = 0; i < fighters.Count; i++)
+        {
+            // Slots 0, +1, -1, +2, -2 ... across the approach.
+            int k = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);
+            var slot = new IntVec3((int)Math.Round(line.x - dz * k * SkirmishSpacing), 0, (int)Math.Round(line.z + dx * k * SkirmishSpacing));
+            slot = slot.ClampInsideMap(map);
+            IntVec3 best = IntVec3.Invalid;
+            float bestScore = float.MinValue;
+            int cells = GenRadial.NumCellsInRadius(SkirmishCoverRadius);
+            for (int r = 0; r < cells; r++)
+            {
+                IntVec3 c = slot + GenRadial.RadialPattern[r];
+                if (!c.InBounds(map) || !c.Standable(map) || used.Contains(c) || c.GetFirstPawn(map) != null) continue;
+                float score = CoverUtility.TotalSurroundingCoverScore(c, map) - 0.03f * c.DistanceTo(slot);
+                if (score > bestScore) { bestScore = score; best = c; }
+            }
+            if (!best.IsValid) best = CellFinder.StandableCellNear(slot, map, 8);
+            if (!best.IsValid) continue;
+            used.Add(best);
+            Pawn p = fighters[i];
+            p.jobs.StopAll();
+            p.Position = best;
+            p.Notify_Teleported();
+            p.drafter.Drafted = true;
+            p.drafter.FireAtWill = true;
+            skirmishCells.Add(best);
+            scenarioNotes.Add($"- **Skirmish**: `{p.LabelShort}` ({p.equipment?.Primary?.def.defName ?? "unarmed"}) at {best}, {best.DistanceTo(spawnCell):0.0} cells from the entry, cover {CoverUtility.TotalSurroundingCoverScore(best, map):0.00}");
+        }
+        if (fighters.Count == 0) scenarioNotes.Add("- Skirmish line skipped: no colonist able to fight.");
     }
 
     private void WriteMapJson()
@@ -373,7 +507,10 @@ public sealed class CombatRecorder : GameComponent
             else if (b.def.fillPercent >= 0.35f) cover.Add(b.Position);
         }
         var sb = new StringBuilder(16384);
-        sb.Append($"{{\"width\":{map.Size.x},\"height\":{map.Size.z},\"mode\":\"{Esc(mode)}\",\"raidTick\":{raidTick},\"durationTicks\":{durationTicks},");
+        sb.Append($"{{\"width\":{map.Size.x},\"height\":{map.Size.z},\"mode\":\"{Esc(mode)}\",\"scenario\":\"{Esc(scenario)}\",\"raidTick\":{raidTick},\"durationTicks\":{durationTicks},");
+        sb.Append($"\"spawn\":{(spawnCell.IsValid ? $"[{spawnCell.x},{spawnCell.z}]" : "null")},");
+        AppendCells(sb, "traps", TrapCells()); sb.Append(',');
+        AppendCells(sb, "skirmish", skirmishCells); sb.Append(',');
         AppendCells(sb, "walls", walls); sb.Append(',');
         AppendCells(sb, "doors", doors); sb.Append(',');
         AppendCells(sb, "turrets", turrets); sb.Append(',');
@@ -427,12 +564,13 @@ public sealed class CombatRecorder : GameComponent
             }
         }
 
-        // Detect job thrashing (>=4 job starts within 120 ticks)
-        if (states.TryGetValue(pawn.thingIDNumber, out PawnState st))
+        // Detect job thrashing (>=6 job starts within 120 ticks). Wait_Combat renewing itself is a hold, not thrashing.
+        bool waitRenewal = defName == "Wait_Combat" && oldName == "Wait_Combat";
+        if (!waitRenewal && states.TryGetValue(pawn.thingIDNumber, out PawnState st))
         {
             st.recentJobTicks.Enqueue(tick);
             while (st.recentJobTicks.Count > 0 && tick - st.recentJobTicks.Peek() > 120) st.recentJobTicks.Dequeue();
-            if (st.recentJobTicks.Count >= 5 && tick - st.lastThrashFlagTick >= 180)
+            if (st.recentJobTicks.Count >= 6 && tick - st.lastThrashFlagTick >= 180)
             {
                 st.lastThrashFlagTick = tick;
                 anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Job thrashing**: `{pawn.LabelShort}` started {st.recentJobTicks.Count} jobs in 120t (latest: `{oldName}` -> `{defName}`, order={order})");
@@ -685,9 +823,10 @@ public sealed class CombatRecorder : GameComponent
 
         colonistDowns = colonists.Count(c => c.Downed && !c.Dead);
         var sb = new StringBuilder();
-        sb.AppendLine($"# Combat Capture Report (`{mode}` | {durationTicks} ticks | {WallSec:0.1}s video)");
+        sb.AppendLine($"# Combat Capture Report (`{scenario}` / `{mode}` | {durationTicks} ticks | {WallSec:0.1}s video)");
         sb.AppendLine();
         sb.AppendLine("## Summary");
+        sb.AppendLine($"- **Scenario**: `{scenario}`");
         sb.AppendLine($"- **Mode / Save**: `{mode}` / `{saveName ?? "quicktest"}` (speed: `{targetSpeed}`, overlay: `{enableOverlay}`)");
         sb.AppendLine(captureFrames
             ? $"- **Video**: {captureWidth}x{captureHeight}, every {frameInterval}t, zoom {Num(captureZoom)} ({frameIndex} frames)"
@@ -696,6 +835,12 @@ public sealed class CombatRecorder : GameComponent
         sb.AppendLine($"- **Colonists**: {colonists.Count} spawned, {colonistDowns} downed, {colonistDeaths} killed");
         sb.AppendLine($"- **Breach & Stack-Up**: `HD_SledgehammerBreach` starts = **{breachToolStarts}**, `AttackMelee` wall = {meleeWallStarts}, `Mine` wall = {mineWallStarts} | StackUp Forming={stackForming}, Prep={stackPrep}, Execute={stackExecute}, Breached={stackBreached}");
         sb.AppendLine($"- **Reflexes & Ordnance**: Reflex decisions = **{reflexCount}**, Grenade throws = **{ordnanceCount}**, Total hits = {totalHits}, Job-loop errors = **{CombatRecorderPatches.JobLoopErrors}**");
+        if (scenarioNotes.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("## Scenario Setup");
+            foreach (string n in scenarioNotes) sb.AppendLine(n);
+        }
         sb.AppendLine();
         sb.AppendLine($"## Detected Anomalies ({anomalies.Count})");
         if (anomalies.Count == 0) sb.AppendLine("- None detected.");
