@@ -1,0 +1,38 @@
+{
+ "parts": {
+  "Missile": {
+   "source_faces": 1080,
+   "faces": 796,
+   "roles": [
+    "band",
+    "body_1",
+    "dark",
+    "fin"
+   ]
+  }
+ },
+ "orient": {
+  "source_axis": "Z",
+  "nose": "+",
+  "roll_deg": 0
+ },
+ "length_m": 3.98,
+ "max_diameter_m": 1.4202,
+ "sprite_ppm": 67.84,
+ "materials": [
+  "MGM140B body_1",
+  "MGM140B section",
+  "MGM140B nose",
+  "MGM140B band",
+  "MGM140B fin",
+  "MGM140B metal",
+  "MGM140B dark"
+ ],
+ "palettes": [
+  "olive",
+  "white",
+  "sand"
+ ],
+ "lighting": "Constant emission only",
+ "in_game_tested": false
+}

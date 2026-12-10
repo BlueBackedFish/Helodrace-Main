@@ -1,0 +1,63 @@
+{
+ "note": "M74 APAM submunition: procedural model (ArtSource/MLRSMunitions/make_models.py) built by the shared ArtSource/MissileSprite tools, user request 2026-12-11 (AMRAAM / Javelin style).",
+ "prefix": "M74",
+ "orient": {
+  "axis": "Z",
+  "nose": "+"
+ },
+ "parts": {
+  "Missile": [
+   "*"
+  ]
+ },
+ "material_roles": {
+  "band": "band",
+  "body": "body_1",
+  "fin": "fin",
+  "metal": "metal"
+ },
+ "material_roles_basis": "Procedural source: one flat material per paint region (body, section, nose, band, fin, metal, dark)",
+ "facing_bands": {
+  "single": true,
+  "nz": [
+   0.85,
+   0.5,
+   0.15
+  ],
+  "basis": "One body colour (user 2026-11-19, AIM-9X / AIM-120C rule kept for the new missiles)"
+ },
+ "simplify_planar_deg": 1,
+ "simplify_basis": "Clean procedural mesh: 1 deg keeps the ogive curved (5 deg, used for the scanned sources, flattened the ATACMS ogive into a cone)",
+ "sprite": {
+  "canvas": 128,
+  "nose_px": 34,
+  "nozzle_px": 94,
+  "outline_px": 1,
+  "supersample": 4,
+  "flame": false,
+  "basis": "Submunition, no motor: 128 canvas, 60 px across, no flame (sprite.flame false); 1 px outline"
+ },
+ "default_palette": "olive",
+ "palettes": {
+  "olive": {
+   "basis": "CAT-UXO / TM photos: olive steel skin, darker equatorial seam (band role), flutes a step lighter",
+   "body_1": "#66643a",
+   "section": "#66643a",
+   "nose": "#66643a",
+   "band": "#4e4c2c",
+   "fin": "#7c7a4c",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e"
+  },
+  "brass": {
+   "basis": "Weathered olive-brass skin seen on recovered rounds (Defense Express photos)",
+   "body_1": "#7a6c3e",
+   "section": "#7a6c3e",
+   "nose": "#7a6c3e",
+   "band": "#5a4f2c",
+   "fin": "#8e8052",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e"
+  }
+ }
+}

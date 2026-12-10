@@ -1,0 +1,16 @@
+{
+ "model": "C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/MGM168/source/mgm168.obj",
+ "model_sha256": "6ef0097a47624884c8b1eaa491ae9729f52bf3eac244bf9331a96154621fc392",
+ "format": "obj",
+ "origin": "Procedural model from ArtSource/MLRSMunitions/make_models.py (1080 faces, flat-colour materials band, body, dark, fin): no downloadable model used; dimensions and paint from the references in ArtSource/MLRSMunitions/README.md",
+ "dimensions": {
+  "length": 3.98,
+  "diameter": 0.61,
+  "fin_span": 1.42,
+  "nose_ogive": 1.3,
+  "band": [
+   3.32,
+   3.4
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "note": "MGM-140B ATACMS Block IA (M39A1): procedural model (ArtSource/MLRSMunitions/make_models.py) built by the shared ArtSource/MissileSprite tools, user request 2026-12-11 (AMRAAM / Javelin style).",
+ "prefix": "MGM140B",
+ "orient": {
+  "axis": "Z",
+  "nose": "+"
+ },
+ "parts": {
+  "Missile": [
+   "*"
+  ]
+ },
+ "material_roles": {
+  "band": "band",
+  "body": "body_1",
+  "dark": "dark",
+  "fin": "fin"
+ },
+ "material_roles_basis": "Procedural source: one flat material per paint region (body, section, nose, band, fin, metal, dark)",
+ "facing_bands": {
+  "single": true,
+  "nz": [
+   0.85,
+   0.5,
+   0.15
+  ],
+  "basis": "One body colour (user 2026-11-19, AIM-9X / AIM-120C rule kept for the new missiles)"
+ },
+ "simplify_planar_deg": 1,
+ "simplify_basis": "Clean procedural mesh: 1 deg keeps the ogive curved (5 deg, used for the scanned sources, flattened the ATACMS ogive into a cone)",
+ "sprite": {
+  "canvas": 512,
+  "nose_px": 16,
+  "nozzle_px": 286,
+  "outline_px": 3,
+  "flame_x": [
+   233,
+   278
+  ],
+  "flame_source": "Textures/Effects/CAS/Bombs/HD_Maverick_proj.png",
+  "supersample": 4,
+  "basis": "Same layout as the CAS missiles, Hellfire, AIM-9X, AIM-120C, Stinger and Javelin (4x supersampled, anti-aliased)"
+ },
+ "default_palette": "olive",
+ "palettes": {
+  "olive": {
+   "basis": "Block I / IA olive drab (Atacms_mlrs_01.jpg, MGM-140 ATACMS WSMR.jpg launch pod rounds), yellow HE band, fins lighter than the body (AIM-120C / Javelin rule)",
+   "body_1": "#6e7258",
+   "section": "#6e7258",
+   "nose": "#6e7258",
+   "band": "#c9a227",
+   "fin": "#848868",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e"
+  },
+  "white": {
+   "basis": "Light production finish of the M57A1 / Block IVA (M57A1 Army Tactical Missile System missile.jpg): off-white body, yellow band; fins a step lighter",
+   "body_1": "#cfcdc2",
+   "section": "#cfcdc2",
+   "nose": "#cfcdc2",
+   "band": "#c9a227",
+   "fin": "#e2e0d6",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e"
+  },
+  "sand": {
+   "basis": "Recent HIMARS launches (HIMARS Support Operation Epic Fury (9564986).jpg): sand-olive finish",
+   "body_1": "#8a8462",
+   "section": "#8a8462",
+   "nose": "#8a8462",
+   "band": "#c9a227",
+   "fin": "#9e9878",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e"
+  }
+ }
+}

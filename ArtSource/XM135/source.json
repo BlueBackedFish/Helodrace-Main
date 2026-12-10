@@ -1,0 +1,10 @@
+{
+ "model": "C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/XM135/source/xm135.obj",
+ "model_sha256": "6dca7f14e7b7304b99dff10376703d6096d53da053cd0d57e331aefeea888a09",
+ "format": "obj",
+ "origin": "Procedural model from ArtSource/MLRSMunitions/make_models.py (1144 faces, flat-colour materials band, body, dark, fin, metal, section): no downloadable model used; dimensions and paint from the references in ArtSource/MLRSMunitions/README.md",
+ "dimensions": {
+  "length": 3.94,
+  "diameter": 0.227
+ }
+}

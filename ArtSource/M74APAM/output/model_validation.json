@@ -1,0 +1,37 @@
+{
+ "parts": {
+  "Missile": {
+   "source_faces": 1528,
+   "faces": 1417,
+   "roles": [
+    "band",
+    "body_1",
+    "fin",
+    "metal"
+   ]
+  }
+ },
+ "orient": {
+  "source_axis": "Z",
+  "nose": "+",
+  "roll_deg": 0
+ },
+ "length_m": 0.0626,
+ "max_diameter_m": 0.0634,
+ "sprite_ppm": 958.47,
+ "materials": [
+  "M74 body_1",
+  "M74 section",
+  "M74 nose",
+  "M74 band",
+  "M74 fin",
+  "M74 metal",
+  "M74 dark"
+ ],
+ "palettes": [
+  "olive",
+  "brass"
+ ],
+ "lighting": "Constant emission only",
+ "in_game_tested": false
+}
