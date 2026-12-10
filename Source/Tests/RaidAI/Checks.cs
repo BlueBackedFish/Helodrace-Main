@@ -3801,13 +3801,15 @@ public sealed class Checks : GameComponent
             Pawn high = low == all[0].pawn ? all[1].pawn : all[0].pawn;
             foreach (Pawn p in new[] { low, high }) p.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidHold, cell, 2f);
             bool shared = low.Position == cell && high.Position == cell && RaidDuties.HasOtherLivePawn(map, cell, low);
-            Job lowJob = Give(new JobGiver_RaidHoldPosition(), low), highJob = Give(new JobGiver_RaidHoldPosition(), high);
+            // The unstack node runs before the fight and hold nodes; with nothing to do it gives way to them.
+            Job Think(Pawn p) => Give(new JobGiver_RaidUnstack(), p) ?? Give(new JobGiver_RaidHoldPosition(), p);
+            Job lowJob = Think(low), highJob = Think(high);
             IntVec3 to = highJob != null && highJob.def == JobDefOf.Goto ? highJob.targetA.Cell : IntVec3.Invalid;
             Check(shared && lowJob?.def == JobDefOf.Wait_Combat && to.IsValid && to != cell && to.InHorDistOf(cell, 1.5f) && !RaidDuties.HasOtherLivePawn(map, to, high),
                 $"Step 21: on one tile under Hold the lower id #{low.thingIDNumber} stays ({lowJob?.def.defName}) and the higher #{high.thingIDNumber} steps to {to} ({highJob?.def.defName})");
             // Once apart, neither moves again: no ping-pong.
             if (to.IsValid) Teleport(high, to);
-            Job lowAfter = Give(new JobGiver_RaidHoldPosition(), low), highAfter = Give(new JobGiver_RaidHoldPosition(), high);
+            Job lowAfter = Think(low), highAfter = Think(high);
             Check(low.Position != high.Position && lowAfter?.def == JobDefOf.Wait_Combat && highAfter?.def == JobDefOf.Wait_Combat,
                 $"Step 21: once apart both hold their tiles ({low.Position} {lowAfter?.def.defName}, {high.Position} {highAfter?.def.defName})");
         }

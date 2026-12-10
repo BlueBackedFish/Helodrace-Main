@@ -74,18 +74,29 @@ namespace Helodrace.RaidAI
                 // Step 18: a focus out of reach for now is waited out in combat stance, not left to
                 // the vanilla wander node below this one.
             }
-            else if (RaidDuties.ShouldUnstack(pawn) && !RaidDuties.PinnedInPlace(pawn, duty))
-            {
-                // Step 21: two pawns on one tile. Only one of them steps off, so they do not swap tiles.
-                IntVec3 free = RaidDuties.PickUnoccupiedCell(pawn, duty.focus.Cell, RaidDuties.SpreadRadius(duty.radius, 2.5f));
-                if (free.IsValid && free != pawn.Position && !RaidDuties.HasOtherLivePawn(pawn.Map, free, pawn))
-                {
-                    Job step = RaidDuties.Goto(pawn, free, LocomotionUrgency.Jog);
-                    if (step != null) return step;
-                }
-            }
             // Short waits: targets and Duty changes are picked up again within about a second.
             return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(60, 90), true);
+        }
+    }
+
+    /// <summary>
+    /// Step 21: steps off a tile shared with another standing pawn. It sits before the fight nodes,
+    /// whose combat waits would otherwise keep both on the tile for the whole fight. Only one of the
+    /// two steps off (<see cref="RaidDuties.ShouldUnstack"/>), to a free cell near the Duty focus.
+    /// </summary>
+    public sealed class JobGiver_RaidUnstack : ThinkNode_JobGiver
+    {
+        protected override Job TryGiveJob(Pawn pawn)
+        {
+            PawnDuty duty = pawn.mindState.duty;
+            if (duty == null || !duty.focus.IsValid || pawn.Map == null || SuppressionService.IsReacting(pawn)) return null;
+            if (!RaidDuties.ShouldUnstack(pawn) || RaidDuties.PinnedInPlace(pawn, duty)) return null;
+            IntVec3 free = RaidDuties.PickUnoccupiedCell(pawn, duty.focus.Cell, RaidDuties.SpreadRadius(duty.radius, 2.5f));
+            // Far from the focus (still walking there), any free cell next to the pawn does.
+            if (!free.IsValid || free == pawn.Position || RaidDuties.HasOtherLivePawn(pawn.Map, free, pawn) || !free.InHorDistOf(pawn.Position, 6f))
+                free = RaidDuties.PickUnoccupiedCell(pawn, pawn.Position, 2f);
+            if (!free.IsValid || free == pawn.Position || RaidDuties.HasOtherLivePawn(pawn.Map, free, pawn)) return null;
+            return RaidDuties.Goto(pawn, free, LocomotionUrgency.Jog);
         }
     }
 
@@ -135,20 +146,29 @@ namespace Helodrace.RaidAI
 
         /// <summary>
         /// Step 21: whether this pawn is the one to step off a tile it shares with another standing pawn.
-        /// A pawn passing through is ignored. Of two of one faction the higher thingIDNumber steps off,
-        /// so both never step aside at once and swap tiles; a pawn of another faction is always yielded to.
+        /// A pawn passing through is ignored. Of two of one faction that are only waiting the higher
+        /// thingIDNumber steps off, so both never step aside at once and swap tiles. A pawn of another
+        /// faction, or one working on the spot (a breach, a melee hit), is always yielded to.
         /// </summary>
         public static bool ShouldUnstack(Pawn pawn)
         {
             Map map = pawn.Map;
-            if (map == null) return false;
+            if (map == null || pawn.pather != null && pawn.pather.Moving) return false;
             List<Thing> things = map.thingGrid.ThingsListAtFast(pawn.Position);
             for (int i = 0; i < things.Count; i++)
             {
                 if (!(things[i] is Pawn p) || p == pawn || p.Dead || p.Downed || p.pather != null && p.pather.Moving) continue;
-                if (p.Faction != pawn.Faction || p.thingIDNumber < pawn.thingIDNumber) return true;
+                if (p.Faction != pawn.Faction || p.thingIDNumber < pawn.thingIDNumber || !IsWaiting(p)) return true;
             }
             return false;
+        }
+
+        // A pawn that would step off a shared tile itself: no job or only a wait.
+        private static bool IsWaiting(Pawn p)
+        {
+            JobDef def = p.CurJobDef;
+            return def == null || def == JobDefOf.Wait_Combat || def == JobDefOf.Wait || def == JobDefOf.Wait_Wander
+                || def == JobDefOf.Wait_MaintainPosture || def == JobDefOf.Goto;
         }
 
         /// <summary>
