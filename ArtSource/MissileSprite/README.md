@@ -31,11 +31,12 @@ python ArtSource/MissileSprite/sprite.py ArtSource/<미사일 폴더>
 | `AIM120C` | War Thunder AIM-120C-5 OBJ | 3.66 m | 노랑 1, 모터 갈색 2 | grey (기본), fde |
 | `FIM92Stinger` | FBX (발사 사출 모터 `_SRB`는 비행 중 떨어져 뺌), 텍스처 연결 없음 → `source.json` `textures` | 1.44 m | 갈색 1 | fde (기본), olive |
 | `FGM148Javelin` | 저폴리 OBJ, 텍스처 없음(재질 단색 4개 → `material_roles`) | 1.14 m | 재질 갈색 띠 | fde (기본), olive |
-| `MGM140A`, `MGM140B` | 절차 OBJ(`MLRSMunitions/make_models.py`, 인터넷 제원·사진, 2026-12-11), 외형 차이 미확인으로 같은 형상 | 3.98 m | 노랑 1 | olive (기본), white, sand |
-| `MGM168` | 같은 ATACMS 절차 OBJ, M57A1 사진의 흰색 | 3.98 m | 노랑 1 | white (기본), olive, sand |
-| `M31A1GMLRS` | 절차 OBJ: 은색 원뿔 기수, 카나드 4, 랩어라운드 꼬리날개 4 | 3.96 m | 노랑 1 | std (기본), olive |
-| `XM135` | 절차 OBJ: M26 기체, 실물 사진 없음 → 화학탄 표식(회색, 녹색 띠 2) | 3.94 m | 녹색 2 | chem (기본), olive |
-| `M74APAM` | 절차 OBJ: 59 mm 구형 자탄, 플루트 4, 이음매 | 0.059 m | 이음매 | olive (기본), brass, 128 캔버스·불꽃 없음 |
+| `MGM140A`, `MGM140B` | 절차 OBJ(`MLRSMunitions/make_models.py`, 인터넷 제원·사진, 2026-12-11), 외형 차이 미확인으로 같은 형상. 기수 덮개 한 단계 어둡게(두 색), 테두리 0.93 px(길이 비례, 2026-12-11) | 3.98 m | 노랑 1 | fde (기본), olive, white, sand |
+| `MGM168` | 같은 ATACMS 절차 OBJ | 3.98 m | 노랑 1 | fde (기본), white, olive, sand |
+| `M31A1GMLRS` | 절차 OBJ: 은색 원뿔 기수, 카나드 4, 랩어라운드 꼬리날개 4 | 3.96 m | 노랑 1 | fde (기본), std, olive |
+| `XM135` | 절차 OBJ: M26 기체, 실물 사진 없음 → 화학탄 표식(회색, 녹색 띠 2) | 3.94 m | 녹색 2 | fde (기본), chem, olive |
+| `M74APAM` | 절차 OBJ: 59 mm 구형 자탄, 플루트 4, 이음매 | 0.059 m | 이음매 | fde (기본), olive, brass, 128 캔버스·불꽃 없음 |
+| `M85DPICM` | 절차 OBJ: M77 계열 원통 자탄, 신관, 리본 고리 | 0.114 m | — | fde (기본), olive, 128 캔버스·불꽃 없음 |
 
 엔진 꺼짐: `sprite.py`가 같은 미사일에서 불꽃만 뺀 `HD_<prefix>_proj_<프리셋>_off.png`도 만든다(2026-11-19 사용자 요청). `sprite.flame: false`(추진기 없는 자탄, M74)면 불꽃 없는 `HD_<prefix>_proj_<프리셋>.png` 하나만 만든다(2026-12-11).
 

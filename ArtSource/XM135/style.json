@@ -18,7 +18,7 @@
   "metal": "metal",
   "section": "section"
  },
- "material_roles_basis": "Procedural source: one flat material per paint region (body, section, nose, band, fin, metal, dark)",
+ "material_roles_basis": "Procedural source: one flat material per paint region (body, section, nose, band, fin, metal, dark, ribbon)",
  "facing_bands": {
   "single": true,
   "nz": [
@@ -43,8 +43,19 @@
   "supersample": 4,
   "basis": "Same layout as the CAS missiles, Hellfire, AIM-9X, AIM-120C, Stinger and Javelin (4x supersampled, anti-aliased)"
  },
- "default_palette": "chem",
+ "default_palette": "fde",
  "palettes": {
+  "fde": {
+   "basis": "Existing missile FDE (user request 2026-12-11): body #867159 and fins #9a8468 like the Hellfire / Javelin / AIM-120C fde; dark green chemical bands (MIL-STD-709) kept on the warhead section, fuze tip bare metal",
+   "body_1": "#867159",
+   "section": "#867159",
+   "nose": "#867159",
+   "band": "#3d6b3a",
+   "fin": "#9a8468",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e",
+   "ribbon": "#cfc6ad"
+  },
   "chem": {
    "basis": "No photo of the XM135 found: M26 airframe (MLRS family drawing) with the chemical-munition marking of MIL-STD-709 (grey body, dark green bands) on the warhead section; olive motor; fins a step lighter",
    "body_1": "#6b6f3e",
@@ -53,7 +64,8 @@
    "band": "#3d6b3a",
    "fin": "#7f8350",
    "metal": "#5e5e5e",
-   "dark": "#2e2e2e"
+   "dark": "#2e2e2e",
+   "ribbon": "#cfc6ad"
   },
   "olive": {
    "basis": "M26-style olive drab all over (Lockheed MLRS family drawing), dark green chemical bands kept",
@@ -63,7 +75,8 @@
    "band": "#3d6b3a",
    "fin": "#7f8350",
    "metal": "#5e5e5e",
-   "dark": "#2e2e2e"
+   "dark": "#2e2e2e",
+   "ribbon": "#cfc6ad"
   }
  }
 }

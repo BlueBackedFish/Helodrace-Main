@@ -1,13 +1,15 @@
 {
  "parts": {
   "Missile": {
-   "source_faces": 1080,
-   "faces": 796,
+   "source_faces": 1128,
+   "faces": 844,
    "roles": [
     "band",
     "body_1",
     "dark",
-    "fin"
+    "fin",
+    "metal",
+    "nose"
    ]
   }
  },
@@ -26,9 +28,11 @@
   "MGM140A band",
   "MGM140A fin",
   "MGM140A metal",
-  "MGM140A dark"
+  "MGM140A dark",
+  "MGM140A ribbon"
  ],
  "palettes": [
+  "fde",
   "olive",
   "white",
   "sand"

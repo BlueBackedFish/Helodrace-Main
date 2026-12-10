@@ -1,8 +1,8 @@
 {
  "model": "C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/MGM140B/source/mgm140b.obj",
- "model_sha256": "8376918388ac498e905db55f2fe2146487f280d6b051fcb2df04c93bc39c0784",
+ "model_sha256": "0ed8e8fa2d1c179e65141230618870f858d13bef48c72e35bd7ecd5248837d85",
  "format": "obj",
- "origin": "Procedural model from ArtSource/MLRSMunitions/make_models.py (1080 faces, flat-colour materials band, body, dark, fin): no downloadable model used; dimensions and paint from the references in ArtSource/MLRSMunitions/README.md",
+ "origin": "Procedural model from ArtSource/MLRSMunitions/make_models.py (1128 faces, flat-colour materials band, body, dark, fin, metal, nose): no downloadable model used; dimensions and paint from the references in ArtSource/MLRSMunitions/README.md",
  "dimensions": {
   "length": 3.98,
   "diameter": 0.61,
@@ -11,6 +11,10 @@
   "band": [
    3.32,
    3.4
+  ],
+  "nose_joint": [
+   2.65,
+   2.68
   ]
  }
 }

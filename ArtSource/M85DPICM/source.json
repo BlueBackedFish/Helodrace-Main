@@ -1,0 +1,12 @@
+{
+ "model": "C:/Users/human/Documents/GitHub/Helodrace-Main/ArtSource/M85DPICM/source/m85.obj",
+ "model_sha256": "42d06383647bdc15dd8c62827ab7138999b7daee319aee4fdca4d295449c92e7",
+ "format": "obj",
+ "origin": "Procedural model from ArtSource/MLRSMunitions/make_models.py (530 faces, flat-colour materials body, dark, metal, ribbon): no downloadable model used; dimensions and paint from the references in ArtSource/MLRSMunitions/README.md",
+ "dimensions": {
+  "diameter": 0.039,
+  "body_length": 0.064,
+  "length_with_fuze": 0.081,
+  "length_with_ribbon": 0.1137
+ }
+}

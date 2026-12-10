@@ -14,7 +14,7 @@ from pathlib import Path
 import json,shutil
 from PIL import Image
 HERE=Path(__file__).resolve().parent;ART=HERE.parent;REPO=ART.parent;DST=REPO.parent/'.texture'/'MissileSprites'
-MISSILES=['AGM114Hellfire','AIM9X','AIM120C','FIM92Stinger','FGM148Javelin','MGM140A','MGM140B','MGM168','M31A1GMLRS','XM135','M74APAM']
+MISSILES=['AGM114Hellfire','AIM9X','AIM120C','FIM92Stinger','FGM148Javelin','MGM140A','MGM140B','MGM168','M31A1GMLRS','XM135','M74APAM','M85DPICM']
 for sub in ('','presets','preview'):(DST/sub).mkdir(parents=True,exist_ok=True)
 for f in list(DST.glob('*.png'))+list((DST/'presets').glob('*.png'))+list((DST/'preview').glob('*.png')):f.unlink()
 lines=['Missile projectile sprites (512x512 unless noted, nose up, nose y 16 / tail y 286, 3 px outline, shared Maverick flame, 4x anti-aliased)',

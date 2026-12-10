@@ -1,4 +1,4 @@
-# MLRS·ATACMS 탄약 모델 (MGM-140A, MGM-140B, MGM-168, M31A1, XM135, M74)
+# MLRS·ATACMS 탄약 모델 (MGM-140A, MGM-140B, MGM-168, M31A1, XM135, M74, M85)
 
 2026-12-11 사용자 요청: 암람(AIM-120C)·재블린(FGM-148)과 같은 작업 방식·스타일로 만들고, 참고 이미지는 인터넷에서 검색한다.
 
@@ -19,12 +19,20 @@ OBJ 가져오기는 Y-up을 Blender Z-up으로 바꾸므로 `orient.axis`는 `Z`
 
 | 폴더 | 접두사 | 길이 | 직경 / 스팬 | 기본 팔레트 | 다른 팔레트 |
 |---|---|---|---|---|---|
-| `MGM140A` | MGM140A | 3.98 m | 0.61 m / 날개 1.42 m | olive | white, sand |
-| `MGM140B` | MGM140B | 3.98 m | 0.61 m / 1.42 m | olive | white, sand |
-| `MGM168` | MGM168 | 3.98 m | 0.61 m / 1.42 m | white | olive, sand |
-| `M31A1GMLRS` | M31A1 | 3.96 m | 0.227 m / 날개 0.49 m | std | olive |
-| `XM135` | XM135 | 3.94 m | 0.227 m / 0.49 m | chem | olive |
-| `M74APAM` | M74 | 지름 0.059 m | — | olive | brass |
+| `MGM140A` | MGM140A | 3.98 m | 0.61 m / 날개 1.42 m | fde | olive, white, sand |
+| `MGM140B` | MGM140B | 3.98 m | 0.61 m / 1.42 m | fde | olive, white, sand |
+| `MGM168` | MGM168 | 3.98 m | 0.61 m / 1.42 m | fde | white, olive, sand |
+| `M31A1GMLRS` | M31A1 | 3.96 m | 0.227 m / 날개 0.49 m | fde | std, olive |
+| `XM135` | XM135 | 3.94 m | 0.227 m / 0.49 m | fde | chem, olive |
+| `M74APAM` | M74 | 지름 0.059 m | — | fde | olive, brass |
+| `M85DPICM` | M85 | 0.114 m(리본 포함) | 0.039 m | fde | olive |
+
+## 2026-12-11 2차 수정 (사용자 요청)
+
+- **기본색 FDE**: 일곱 종 모두 기존 미사일 FDE(헬파이어·재블린·AIM-120C fde와 같은 몸통 `#867159`, 날개 `#9a8468`)를 기본 팔레트로 바꿨다. 칠하지 않은 부분(M31A1 금속 기수 원뿔, 신관, 노즐)과 표식(노랑 고폭 띠, XM135 녹색 화학 띠)은 유지했다. 이전 색은 다른 프리셋으로 남겼다.
+- **ATACMS 두 색**: 실기는 기수 덮개(오지브)와 몸통이 따로 된 외피라서 두 색으로 보인다(`ATACMSMay2006.jpg` 어두운 기수와 밝은 몸통, `ATACMS_Recertification.jpg` 분리된 기수 덮개와 이음 고리). 오지브 전체를 `nose` 역할로 나눠 몸통보다 사다리 한 단계 어둡게 칠했다(fde `#6a5a48`, 다른 프리셋도 같은 단계). 이음 자리(기수 끝에서 1.30~1.33 m)에 금속 고리(`metal`)를 넣었다.
+- **ATACMS 테두리 두께**: 게임 투사체 drawSize는 실제 길이 1 m당 약 1.4다(Defs: FGM-148 1.14 m → 1.59, AGM-114 1.63 m → 2.28). 같은 비율이면 3.98 m인 ATACMS는 drawSize 약 5.57이 되어, 512 캔버스 3 px 테두리가 헬파이어보다 2.4배 두껍게 그려진다. `make_models.py`의 `scaled_outline()`이 헬파이어 기준(drawSize 2.28에서 3 px)과 같은 화면 두께가 되도록 `outline_px`를 0.93으로 줄인다. M31A1·XM135(3.96 / 3.94 m)는 요청 범위 밖이라 3 px 그대로다. 게임 Def와 drawSize는 아직 없으므로 1.4/m는 가정이다.
+- **M85 자탄**: 아래 근거 참고.
 
 ## 근거와 판단
 
@@ -37,6 +45,8 @@ OBJ 가져오기는 Y-up을 Blender Z-up으로 바꾸므로 `orient.axis`는 `Z`
 - **XM135**: Vought 이원화학탄두 MLRS 로켓. 1982년 개념 계약, 표준화·배치 안 됨(NDIA 2007 Fuze Conference Grilliot 발표, designation-systems.net). 실물 사진은 찾지 못했다. 기체는 M26과 같다고 보고 Lockheed MLRS 계열 도면(M26 / M26A1 / M28A1)의 오지브 기수·올리브 모터·랩어라운드 날개를 따랐다. 도색은 MIL-STD-709 화학탄 표식(회색 몸통, 진녹색 띠)을 탄두부에 적용한 판단이며 실기 확인값이 아니다. 띠 2개는 치사성 화학탄 표기 관례를 따른 선택이다.
 - **M74 APAM**: 무게 0.59 kg, 지름 약 0.06 m(CSIS), TM 도면 지름 2.32 in(59 mm), 외피에 플루트 4개(TM 도면 'Flutes (4)'), 두 반구 이음매. 사진: CAT-UXO M74 외형·절개 사진, Defense Express 회수 탄. 위쪽 반구에 비틀린 플루트 4개, 적도 이음매 고리(어두운 `band`), 극에 작은 신관 받침(`metal`). 추진기가 없어서 불꽃을 넣지 않고(`sprite.flame: false`) 128 캔버스에 지름 60 px로 그린다.
 
+- **M85 DPICM**: ER-MLRS(M26A1)·M30 GMLRS에 들어가는 미국 M85 이중목적 자탄으로, 자폭 신관을 단 M77 파생형이다(designation-systems.net, METIS/Fenix Insight 'M85 (DP Submunition)'). 이스라엘 IMI M85와 이름이 같지만 다른 탄이다. 자탄 치수를 밝힌 자료를 찾지 못해서 M42/M77 계열 수류탄형 자탄의 통념적 크기(지름 약 39 mm)를 따랐다: 몸통 지름 39 mm·길이 64 mm, 신관 포함 81 mm, 나일론 리본 고리 포함 114 mm. 모양은 Bing 이미지 검색 사진(우크라이나 회수 탄, 절개 도면)을 따랐다: 원통 몸통, 금속 신관과 칼라, 성형작약 바닥(어둡게), 신관 위 리본 고리. 리본은 위에서 면이 보이도록 화면 쪽으로 휘게 두었다(위에서 보면 신관 위 띠). M74와 같은 축척(약 958 px/m)으로 128 캔버스에 그리고 불꽃은 없다.
+
 ## 참고 링크
 
 - https://missilethreat.csis.org/missile/atacms/
@@ -47,9 +57,11 @@ OBJ 가져오기는 Y-up을 Blender Z-up으로 바꾸므로 `orient.axis`는 `Z`
 - https://ndia.dtic.mil/wp-content/uploads/2007/fuze/SessionIIIA/grilliot1400.pdf
 - https://commons.wikimedia.org/w/index.php?search=ATACMS&title=Special:MediaSearch&type=image
 - https://commons.wikimedia.org/wiki/File:GMLRS_rounds.jpg
+- https://metis.fenixinsight.com/munition/submunition/m85-dp-submunition, Bing 이미지 검색 "M85 DPICM submunition"
+- Commons `ATACMS_Recertification.jpg`, `ATACMSMay2006.jpg`(ATACMS 두 색)
 - Google 이미지 검색 "M74 APAM bomblet" (CAT-UXO, Defense Express, armedconflicts.com TM 도면)
 
 ## 결과와 검수
 
-- `build.py` 통과: 길이 3.98 / 3.98 / 3.98 / 3.96 / 3.94 m, M74 0.063 m(돌기 포함). 비교판 `.texture/MissileSprites/sheet.png`에서 기존 5종과 같은 배치·외곽선·불꽃으로 나란히 확인했다.
+- `build.py` 통과: 길이 3.98 / 3.98 / 3.98 / 3.96 / 3.94 m, M74 0.063 m(돌기 포함), M85 0.114 m(리본 포함). 비교판 `.texture/MissileSprites/sheet.png`에서 기존 5종과 같은 배치·외곽선·불꽃으로 나란히 확인했다.
 - 게임 내 확인 없음, Textures 복사·Def 연결 없음(기존 미사일과 같음).

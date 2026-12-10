@@ -1,13 +1,15 @@
 {
  "parts": {
   "Missile": {
-   "source_faces": 1080,
-   "faces": 796,
+   "source_faces": 1128,
+   "faces": 844,
    "roles": [
     "band",
     "body_1",
     "dark",
-    "fin"
+    "fin",
+    "metal",
+    "nose"
    ]
   }
  },
@@ -26,9 +28,11 @@
   "MGM168 band",
   "MGM168 fin",
   "MGM168 metal",
-  "MGM168 dark"
+  "MGM168 dark",
+  "MGM168 ribbon"
  ],
  "palettes": [
+  "fde",
   "white",
   "olive",
   "sand"

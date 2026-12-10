@@ -26,9 +26,11 @@
   "M74 band",
   "M74 fin",
   "M74 metal",
-  "M74 dark"
+  "M74 dark",
+  "M74 ribbon"
  ],
  "palettes": [
+  "fde",
   "olive",
   "brass"
  ],

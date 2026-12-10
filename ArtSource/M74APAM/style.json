@@ -16,7 +16,7 @@
   "fin": "fin",
   "metal": "metal"
  },
- "material_roles_basis": "Procedural source: one flat material per paint region (body, section, nose, band, fin, metal, dark)",
+ "material_roles_basis": "Procedural source: one flat material per paint region (body, section, nose, band, fin, metal, dark, ribbon)",
  "facing_bands": {
   "single": true,
   "nz": [
@@ -37,8 +37,19 @@
   "flame": false,
   "basis": "Submunition, no motor: 128 canvas, 60 px across, no flame (sprite.flame false); 1 px outline"
  },
- "default_palette": "olive",
+ "default_palette": "fde",
  "palettes": {
+  "fde": {
+   "basis": "Existing missile FDE (user request 2026-12-11): body #867159 and fins #9a8468 like the Hellfire / Javelin / AIM-120C fde; equatorial seam a ladder step darker, flutes lighter",
+   "body_1": "#867159",
+   "section": "#867159",
+   "nose": "#867159",
+   "band": "#6a5a48",
+   "fin": "#9a8468",
+   "metal": "#5e5e5e",
+   "dark": "#2e2e2e",
+   "ribbon": "#cfc6ad"
+  },
   "olive": {
    "basis": "CAT-UXO / TM photos: olive steel skin, darker equatorial seam (band role), flutes a step lighter",
    "body_1": "#66643a",
@@ -47,7 +58,8 @@
    "band": "#4e4c2c",
    "fin": "#7c7a4c",
    "metal": "#5e5e5e",
-   "dark": "#2e2e2e"
+   "dark": "#2e2e2e",
+   "ribbon": "#cfc6ad"
   },
   "brass": {
    "basis": "Weathered olive-brass skin seen on recovered rounds (Defense Express photos)",
@@ -57,7 +69,8 @@
    "band": "#5a4f2c",
    "fin": "#8e8052",
    "metal": "#5e5e5e",
-   "dark": "#2e2e2e"
+   "dark": "#2e2e2e",
+   "ribbon": "#cfc6ad"
   }
  }
 }

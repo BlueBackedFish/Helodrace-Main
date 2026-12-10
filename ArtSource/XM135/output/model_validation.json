@@ -28,9 +28,11 @@
   "XM135 band",
   "XM135 fin",
   "XM135 metal",
-  "XM135 dark"
+  "XM135 dark",
+  "XM135 ribbon"
  ],
  "palettes": [
+  "fde",
   "chem",
   "olive"
  ],

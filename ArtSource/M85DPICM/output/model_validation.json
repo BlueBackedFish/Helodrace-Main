@@ -1,0 +1,38 @@
+{
+ "parts": {
+  "Missile": {
+   "source_faces": 530,
+   "faces": 274,
+   "roles": [
+    "body_1",
+    "dark",
+    "metal",
+    "ribbon"
+   ]
+  }
+ },
+ "orient": {
+  "source_axis": "Z",
+  "nose": "+",
+  "roll_deg": 0
+ },
+ "length_m": 0.1137,
+ "max_diameter_m": 0.039,
+ "sprite_ppm": 958.66,
+ "materials": [
+  "M85 body_1",
+  "M85 section",
+  "M85 nose",
+  "M85 band",
+  "M85 fin",
+  "M85 metal",
+  "M85 dark",
+  "M85 ribbon"
+ ],
+ "palettes": [
+  "fde",
+  "olive"
+ ],
+ "lighting": "Constant emission only",
+ "in_game_tested": false
+}

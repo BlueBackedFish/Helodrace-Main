@@ -28,9 +28,11 @@
   "M31A1 band",
   "M31A1 fin",
   "M31A1 metal",
-  "M31A1 dark"
+  "M31A1 dark",
+  "M31A1 ribbon"
  ],
  "palettes": [
+  "fde",
   "std",
   "olive"
  ],
