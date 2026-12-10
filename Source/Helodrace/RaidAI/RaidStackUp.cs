@@ -27,6 +27,8 @@ namespace Helodrace.RaidAI
         public readonly List<IntVec3> fanCells = new List<IntVec3>(4);
         public int stageStartTick, prepOrdnanceTick = -1;
         public bool prepPeekDone, prepOrdnanceIssued;
+        // Step 23: the barrier has fallen and the post-breach look and grenade were done; the hole stays open.
+        public bool postBreachPrepDone;
         // After a stack-up timed out the squad goes in directly until this tick, so a blocked
         // stack never repeats Forming -> Timeout forever.
         public int directEntryUntilTick = -99999;
@@ -51,6 +53,7 @@ namespace Helodrace.RaidAI
             prepOrdnanceTick = -1;
             prepPeekDone = false;
             prepOrdnanceIssued = false;
+            postBreachPrepDone = false;
             directEntryUntilTick = -99999;
             assault = false;
             barrier = null;
@@ -81,10 +84,10 @@ namespace Helodrace.RaidAI
 
         public static float ArrivalRadius(StackUpState state) => state.slots.Count >= state.entryTeam.Count ? SlotArrivalRadius : SharedSlotArrivalRadius;
         public static float HoldRadius(int slots, int team) => slots >= team ? SlotHoldRadius : SharedSlotHoldRadius;
-        // cos of the opening's exposure cone. The exact diagonal next to the opening (cos 0.707,
-        // the classic stack spot flat on the wall) is outside it; one row farther out
-        // (cos 0.894) is inside.
-        public const float ExposureConeCos = 0.75f;
+        // cos of the opening's exposure cone. Step 23: the diagonal next to the opening (cos 0.707) is
+        // inside it, so the opening is left clear; the stack starts two cells along the wall (cos 0.447).
+        // A team still short of slots falls back to the wider cone, where that diagonal is outside.
+        public const float ExposureConeCos = 0.55f, FallbackExposureConeCos = 0.75f;
         // Step 21: a team short of slots within MaxShoulderOffset looks out to MaxWideShoulderOffset.
         public const int MaxPeekSightChecks = 4, MaxShoulderOffset = 4, MaxWideShoulderOffset = 5, MaxSlots = 4;
         public const float SlotCoverScore = 0.4f, SmokeThreatPenalty = 0.5f;
@@ -92,13 +95,13 @@ namespace Helodrace.RaidAI
         private static bool Present(RaidMember m) => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed;
 
         /// <summary>Whether the cell lies in the cone an interior shooter covers through the opening (or on it).</summary>
-        public static bool IsInExposureCone(IntVec3 candidate, IntVec3 breachCell, IntVec3 entryDir)
+        public static bool IsInExposureCone(IntVec3 candidate, IntVec3 breachCell, IntVec3 entryDir, float coneCos = ExposureConeCos)
         {
             float vx = candidate.x - breachCell.x, vz = candidate.z - breachCell.z;
             float len = System.MathF.Sqrt(vx * vx + vz * vz);
             if (len < 0.01f) return true;
             float dot = (vx * -entryDir.x + vz * -entryDir.z) / len;
-            return dot > ExposureConeCos;
+            return dot > coneCos;
         }
 
         /// <summary>The cardinal direction from outside through the breach into the room; Zero when none.</summary>
@@ -121,8 +124,11 @@ namespace Helodrace.RaidAI
         /// Up to <see cref="MaxSlots"/> stack slots on the exterior wall shoulders of the breach,
         /// first one cell out from the wall, then two. A slot is standable, reachable, outside the
         /// room, out of fatal funnels and passages, and outside the exposure cone; cells against
-        /// the wall or in cover come first. Returns whether enough slots were found (2, or 1 for a
-        /// team of one or two).
+        /// the wall or in cover come first. Step 23: a slot is always on the team's own side of the
+        /// wall, in sight of the cell in front of the breach and in its room, never behind a
+        /// perpendicular or corner wall; the first two passes also keep out of sight from two cells
+        /// inside the breach, so the opening stays clear. Returns whether enough slots were found (2,
+        /// or 1 for a team of one or two).
         /// </summary>
         public static bool ComputeStackSlots(IntVec3 breachCell, IntVec3 entryDir, IntVec3 from, Map map, MapComponent_RaidDanger danger,
             Faction faction, List<IntVec3> outSlots, int teamSize = MaxSlots)
@@ -132,15 +138,22 @@ namespace Helodrace.RaidAI
             Room interiorRoom = (breachCell + entryDir).GetRoom(map);
             // Step 17: a wall with the same open air on both sides has no interior to keep the slots out of.
             IntVec3 front = breachCell - entryDir;
-            if (interiorRoom != null && front.InBounds(map) && front.GetRoom(map) == interiorRoom) interiorRoom = null;
+            Room frontRoom = front.InBounds(map) ? front.GetRoom(map) : null;
+            if (interiorRoom != null && frontRoom == interiorRoom) interiorRoom = null;
+            // Step 23: where a shooter inside looks out through the opening from.
+            IntVec3 lookFrom = breachCell + Scale(entryDir, 2);
+            if (!lookFrom.InBounds(map) || lookFrom.Filled(map)) lookFrom = breachCell + entryDir;
+            bool look = lookFrom.InBounds(map);
             var perp = new IntVec3(-entryDir.z, 0, entryDir.x);
             IntVec3 back1 = breachCell - entryDir, back2 = breachCell - Scale(entryDir, 2);
             // Pass 0: cells against the wall or in cover; pass 1: the rest; pass 2 (Step 21), only for a team
-            // still short of a slot each: out to MaxWideShoulderOffset, so members do not share a slot.
+            // still short of a slot each: out to MaxWideShoulderOffset and (Step 23) the wider fallback cone,
+            // so members do not share a slot.
             for (int pass = 0; pass < 3 && outSlots.Count < MaxSlots; pass++)
             {
                 if (pass == 2 && outSlots.Count >= teamSize) break;
                 int maxOffset = pass == 2 ? MaxWideShoulderOffset : MaxShoulderOffset;
+                float cone = pass == 2 ? FallbackExposureConeCos : ExposureConeCos;
                 for (int row = 0; row < 2 && outSlots.Count < MaxSlots; row++)
                 {
                     IntVec3 baseCell = row == 0 ? back1 : back2;
@@ -150,9 +163,13 @@ namespace Helodrace.RaidAI
                             IntVec3 c = baseCell + Scale(perp, k * side);
                             if (outSlots.Contains(c) || !c.InBounds(map) || !c.Standable(map) || c.GetDoor(map) != null) continue;
                             if (danger != null && (danger.InFunnel(faction, c) || danger.IsChoke(c))) continue;
-                            if (IsInExposureCone(c, breachCell, entryDir) || c.GetRoom(map) == interiorRoom) continue;
+                            if (IsInExposureCone(c, breachCell, entryDir, cone) || c.GetRoom(map) == interiorRoom) continue;
+                            // Step 23, every pass: on the near side of any wall beside the breach.
+                            if (frontRoom != null && c.GetRoom(map) != frontRoom || front.InBounds(map) && !GenSight.LineOfSight(front, c, map, true)) continue;
                             bool preferred = (c + entryDir).Filled(map) || CoverUtility.TotalSurroundingCoverScore(c, map) >= SlotCoverScore;
                             if (pass < 2 && (pass == 0) != preferred) continue;
+                            // Step 23: the opening stays clear; nobody stacks where a shooter inside sees through it.
+                            if (pass < 2 && look && GenSight.LineOfSight(lookFrom, c, map, true)) continue;
                             if (!map.reachability.CanReach(from, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) continue;
                             outSlots.Add(c);
                         }
@@ -242,11 +259,15 @@ namespace Helodrace.RaidAI
             state.slots.AddRange(slots);
             state.entryTeam.AddRange(entryTeam);
             float hold = HoldRadius(slots.Count, entryTeam.Count);
+            // Step 23: on Advance, so the team keeps its full sight (and fires) on the way to the wall.
             for (int i = 0; i < entryTeam.Count; i++)
-                RaidDuties.Order(entryTeam[i], RaidOrder.Move, slots[i % slots.Count], hold, tick);
+                RaidDuties.Order(entryTeam[i], RaidOrder.Advance, slots[i % slots.Count], hold, tick);
             squad.RecordDecision("StackUp:Forming", tick);
             return true;
         }
+
+        /// <summary>Step 23: the stack-up's wall or door has fallen (or was already got through).</summary>
+        public static bool Breached(StackUpState state) => state.postBreachPrepDone || state.barrier != null && !BarrierStands(state.barrier);
 
         private static bool AnyInContact(RaidUnit unit, int tick)
         {
@@ -269,19 +290,31 @@ namespace Helodrace.RaidAI
             StackUpState state = squad.StackUp;
             if (!state.Active) return;
             if (squad.force.Plan.withdrawing) { Abort(squad, "StackUp:Abort(withdraw)", tick, false); return; }
-            if (squad.state == CommandState.Leaderless) { Abort(squad, "StackUp:Abort(leaderless)", tick, false); return; }
             int present = 0;
             for (int i = 0; i < state.entryTeam.Count; i++)
                 if (Present(state.entryTeam[i])) present++;
             if (present == 0 || map == null) { Abort(squad, "StackUp:Abort(no team)", tick, false); return; }
+            // Step 23: once the barrier is down the team goes through the hole it made, whatever a casualty or a
+            // lull in contact did meanwhile, so the squad never turns away to break another wall beside it.
+            bool breached = Breached(state);
+            if (!breached && squad.state == CommandState.Leaderless) { Abort(squad, "StackUp:Abort(leaderless)", tick, false); return; }
             // Step 17: a perimeter wall breach has no room behind it to lose; it ends once through (TickBreached).
             bool perimeter = state.targetRoomId < 0;
             Room room = perimeter || !state.interiorCell.InBounds(map) ? null : state.interiorCell.GetRoom(map);
             if (!perimeter && (room == null || room.PsychologicallyOutdoors))
             {
                 // A broken wall opens the room to the outside: the breach is through, the team goes in.
-                if (state.barrier != null && state.stage == StackUpStage.Prep) StartExecute(squad, state, map, tick);
-                else if (state.barrier != null && state.stage == StackUpStage.Execute)
+                if (breached && state.stage != StackUpStage.Execute)
+                {
+                    if (state.stage == StackUpStage.Forming)
+                    {
+                        state.stage = StackUpStage.Prep;
+                        state.stageStartTick = tick;
+                        squad.RecordDecision("StackUp:Prep", tick);
+                    }
+                    TickPrep(squad, state, null, map, tick);
+                }
+                else if (breached && state.stage == StackUpStage.Execute)
                 {
                     if (tick - state.stageStartTick >= ExecuteTimeoutTicks) Abort(squad, "StackUp:Breached", tick, false);
                 }
@@ -289,7 +322,7 @@ namespace Helodrace.RaidAI
                 return;
             }
             // The contact is over: the review's standing orders take over. A building assault started without one.
-            if (state.stage != StackUpStage.Execute && !state.assault && !AnyInContact(squad, tick)) { Abort(squad, "StackUp:Abort(no contact)", tick, false); return; }
+            if (state.stage != StackUpStage.Execute && !state.assault && !breached && !AnyInContact(squad, tick)) { Abort(squad, "StackUp:Abort(no contact)", tick, false); return; }
             switch (state.stage)
             {
                 case StackUpStage.Forming: TickForming(squad, state, present, tick); break;
@@ -398,16 +431,86 @@ namespace Helodrace.RaidAI
             return field != null && field.ThreatPenalty(faction, state.breachCell, tick) >= SmokeThreatPenalty;
         }
 
+        // Step 23: a cell on the far side of the breach (along the entry direction) within throw range of it.
+        private static bool Beyond(StackUpState state, IntVec3 c) =>
+            (c.x - state.breachCell.x) * state.entryDir.x + (c.z - state.breachCell.z) * state.entryDir.z > 0
+            && c.InHorDistOf(state.breachCell, RaidOrdnance.MaxThrowRange);
+
+        /// <summary>
+        /// Step 23: the pointman looks through the hole just made: up to <see cref="MaxPeekSightChecks"/> live
+        /// hostiles beyond it are checked for sight from the breach cell; those seen go into the squad's
+        /// situation. Returns the first hostile cell seen, Invalid when none.
+        /// </summary>
+        public static IntVec3 PeekThroughHole(RaidUnit squad, StackUpState state, Map map, int tick)
+        {
+            RaidMember pointman = Pointman(state);
+            if (pointman == null || state.entryDir == IntVec3.Zero) return IntVec3.Invalid;
+            IntVec3 seen = IntVec3.Invalid;
+            int checks = 0;
+            List<IAttackTarget> targets = map.attackTargetsCache.GetPotentialTargetsFor(pointman.pawn);
+            for (int i = 0; i < targets.Count && checks < MaxPeekSightChecks; i++)
+            {
+                Thing thing = targets[i].Thing;
+                if (thing == null || !thing.Spawned || thing.Map != map) continue;
+                if (thing is Pawn p && (p.Dead || p.Downed)) continue;
+                if (!Beyond(state, thing.Position)) continue;
+                checks++;
+                if (!GenSight.LineOfSight(state.breachCell, thing.Position, map, true)) continue;
+                ContactTrack.Classify(thing, out ContactKind kind, out int range);
+                squad.Situation.Observe(thing.thingIDNumber, thing.Position, kind, ContactSource.DirectSight, range, tick);
+                if (!seen.IsValid) seen = thing.Position;
+            }
+            return seen;
+        }
+
+        // Step 23: a fresh observed contact of the squad or its teams beyond the hole.
+        private static IntVec3 KnownBeyond(RaidUnit unit, StackUpState state, Map map, int tick)
+        {
+            List<ContactTrack> contacts = unit.Situation.contacts;
+            for (int i = 0; i < contacts.Count; i++)
+            {
+                ContactTrack t = contacts[i];
+                if (t.source == ContactSource.Report || tick - t.lastObservedTick > RaidOrdnance.FragContactFreshTicks) continue;
+                if (t.estimatedCell.IsValid && t.estimatedCell.InBounds(map) && Beyond(state, t.estimatedCell)) return t.estimatedCell;
+            }
+            for (int i = 0; i < unit.children.Count; i++)
+            {
+                IntVec3 c = KnownBeyond(unit.children[i], state, map, tick);
+                if (c.IsValid) return c;
+            }
+            return IntVec3.Invalid;
+        }
+
+        /// <summary>
+        /// Step 23: right after the barrier falls, a frag through the hole at a hostile seen or known beyond
+        /// it (only with every friendly <see cref="RaidOrdnance.FragFriendlySafeRadius"/> cells clear), else a
+        /// smoke into a covered breach. Returns the member given the order, or null.
+        /// </summary>
+        private static RaidMember PostBreachOrdnance(RaidUnit squad, StackUpState state, Map map, int tick)
+        {
+            IntVec3 hostile = PeekThroughHole(squad, state, map, tick);
+            if (!hostile.IsValid) hostile = KnownBeyond(squad, state, map, tick);
+            RaidMember thrower = hostile.IsValid ? RaidOrdnance.TryAssignBreachFrag(squad, state.entryTeam, hostile, map, tick, state) : null;
+            if (thrower != null || !BreachCovered(state, map, squad.force.faction, tick)) return thrower;
+            thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, state.interiorCell, map, tick, state);
+            IntVec3 deeper = state.breachCell + Scale(state.entryDir, 4);
+            if (thrower == null && deeper.InBounds(map)) thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, deeper, map, tick, state);
+            return thrower;
+        }
+
         /// <summary>
         /// Whether the breach is open to look and throw through: no door, an open door, or a door
         /// the pointman stacked beside it can open (he then opens it).
         /// </summary>
+        public const float CrackReach = 2.5f;
+
         public static bool CrackBreach(StackUpState state, Map map)
         {
             Building_Door door = state.breachCell.GetDoor(map);
             if (door == null || door.Open) return true;
             RaidMember pointman = Pointman(state);
-            if (pointman == null || !pointman.pawn.Position.InHorDistOf(state.breachCell, 1.5f) || !door.PawnCanOpen(pointman.pawn)) return false;
+            // Step 23: the first slot is two cells along the wall (the opening's diagonal is kept clear), so he reaches that far.
+            if (pointman == null || !pointman.pawn.Position.InHorDistOf(state.breachCell, CrackReach) || !door.PawnCanOpen(pointman.pawn)) return false;
             door.StartManualOpenBy(pointman.pawn);
             return door.Open;
         }
@@ -427,12 +530,12 @@ namespace Helodrace.RaidAI
                 IntVec3 hostile = sight && open ? Peek(squad, state, room, map, tick) : IntVec3.Invalid;
                 if (!hostile.IsValid && sight) hostile = KnownInside(squad, room, map, tick);
                 RaidMember thrower = null;
-                if (hostile.IsValid) thrower = RaidOrdnance.TryAssignBreachFrag(squad, state.entryTeam, hostile, map, tick);
+                if (hostile.IsValid) thrower = RaidOrdnance.TryAssignBreachFrag(squad, state.entryTeam, hostile, map, tick, state);
                 else if (BreachCovered(state, map, squad.force.faction, tick))
                 {
-                    thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, state.interiorCell, map, tick);
+                    thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, state.interiorCell, map, tick, state);
                     IntVec3 deeper = state.breachCell + Scale(state.entryDir, 4);
-                    if (thrower == null && deeper.InBounds(map)) thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, deeper, map, tick);
+                    if (thrower == null && deeper.InBounds(map)) thrower = RaidOrdnance.TryAssignBreachSmoke(squad, state.entryTeam, deeper, map, tick, state);
                 }
                 if (thrower != null)
                 {
@@ -449,8 +552,22 @@ namespace Helodrace.RaidAI
                     if (Breach(state)) squad.RecordDecision("StackUp:Prep(Breach)", tick);
                     return;
                 }
-                // Through: the team goes in at once.
-                StartExecute(squad, state, map, tick);
+                // Step 23: through. The squad remembers the hole; one look through it and, when warranted and safe,
+                // a grenade in first, then the team goes in. Without one it goes in at once.
+                squad.lastBreachedCell = state.breachCell;
+                squad.lastBreachedTick = tick;
+                state.postBreachPrepDone = true;
+                state.barrier = null;
+                state.stageStartTick = tick;
+                RaidMember thrower = PostBreachOrdnance(squad, state, map, tick);
+                if (thrower == null)
+                {
+                    StartExecute(squad, state, map, tick);
+                    return;
+                }
+                state.prepOrdnanceIssued = true;
+                state.prepOrdnanceTick = tick;
+                squad.RecordDecision("StackUp:Prep(Post-breach ordnance)", tick);
                 return;
             }
             bool anyPending = false;
@@ -484,7 +601,8 @@ namespace Helodrace.RaidAI
         /// team order. Cells lie up to <see cref="FanDepth"/> deep along the entry direction from the
         /// interior cell and <see cref="FanWidth"/> to either side, in the interior cell's room (and past
         /// the breach for a perimeter wall), standable, not a door, out of fatal funnels and free of
-        /// pawns other than the team. Cells not next to one already taken come first; nearer ones before
+        /// pawns other than the team; Step 23: in sight of the interior cell and reached from it without
+        /// a closed door, so never behind an interior wall. Cells not next to one already taken come first; nearer ones before
         /// farther. A room with too few such cells gives the rest the interior cell itself.
         /// </summary>
         public static void ComputeInteriorFanOut(StackUpState state, Map map, MapComponent_RaidDanger danger, Faction faction, List<IntVec3> fanCells)
@@ -538,7 +656,9 @@ namespace Helodrace.RaidAI
                 for (int k = 0; k < state.entryTeam.Count && !member; k++) member = state.entryTeam[k].pawn == p;
                 if (!member) return false;
             }
-            return true;
+            // Step 23: never behind an interior wall: in sight of the interior cell and reached from it without a closed door.
+            return GenSight.LineOfSight(state.interiorCell, c, map, true)
+                && map.reachability.CanReach(state.interiorCell, c, PathEndMode.OnCell, TraverseMode.NoPassClosedDoors, Danger.Deadly);
         }
 
         // ---- Step 16: breaking a wall or a locked door in the breach ----

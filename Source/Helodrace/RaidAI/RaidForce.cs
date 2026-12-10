@@ -51,6 +51,8 @@ namespace Helodrace.RaidAI
         [Unsaved] public OrdnanceKind pendingOrdnance;
         [Unsaved] public IntVec3 pendingOrdnanceTarget = IntVec3.Invalid;
         [Unsaved] public int pendingOrdnanceExpireTick = -1;
+        // Step 23: the breach shoulder a stacked thrower steps onto to throw round the door frame; Invalid when he throws from where he stands.
+        [Unsaved] public IntVec3 pendingOrdnanceFrom = IntVec3.Invalid;
         // First squad review that found the member at its Move/Advance focus; -1 until then and after each new order.
         [Unsaved] public int arrivedTick = -1;
         // The Hold only keeps a breacher who ran ahead from leaving the squad behind (RaidSquadBrain.HoldSoloBreachers).
@@ -114,6 +116,9 @@ namespace Helodrace.RaidAI
         // Step 20: the colony objective the approach was picked for (the squad advances on it when no wall is broken).
         [Unsaved] public IntVec3 approachObjective = IntVec3.Invalid;
         [Unsaved] public int approachIdleUntilTick = -1;
+        // Step 23: the wall or door the squad last broke through and when; for a while no other wall beside it is broken.
+        [Unsaved] public IntVec3 lastBreachedCell = IntVec3.Invalid;
+        [Unsaved] public int lastBreachedTick = -99999;
 
         public void ClearApproach()
         {

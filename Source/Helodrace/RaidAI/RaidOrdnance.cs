@@ -20,8 +20,10 @@ namespace Helodrace.RaidAI
     [DoctrineRaidAI]
     public static class RaidOrdnance
     {
-        public const int SmokeCooldownTicks = 900, FragCooldownTicks1945 = 600, FragCooldownTicksMarine = 720, OrdnanceOrderLifetimeTicks = 240;
-        public const float MinThrowRange = 5f, MaxThrowRange = 13f, FragFriendlySafeRadius = 4.5f;
+        // Step 23: a 1945 squad throws a frag every 300 ticks at most; no frag lands within 7.5 cells of a friendly
+        // (the thrower included), smoke goes 4 to 15 cells.
+        public const int SmokeCooldownTicks = 900, FragCooldownTicks1945 = 300, FragCooldownTicksMarine = 720, OrdnanceOrderLifetimeTicks = 240;
+        public const float MinThrowRange = 4f, MaxThrowRange = 15f, FragFriendlySafeRadius = 7.5f;
         // How far toward the enemy the screen is laid from the squad.
         public const float ScreenDistance = 6f;
         // A 1945 squad moving on an enemy farther than this does not screen yet.
@@ -70,13 +72,22 @@ namespace Helodrace.RaidAI
 
         public static int FragCooldown(RaidForce force) => RaidPlatoonBrain.IsMarine(force) ? FragCooldownTicksMarine : FragCooldownTicks1945;
 
-        public static bool InThrowRange(IntVec3 from, IntVec3 target)
+        /// <summary>
+        /// Whether a grenade of the kind can be thrown from the cell at the target: smoke
+        /// <see cref="MinThrowRange"/> to <see cref="MaxThrowRange"/> cells, a frag (Step 23) no nearer
+        /// than <see cref="FragFriendlySafeRadius"/>, so the thrower is never in its blast.
+        /// </summary>
+        public static bool InThrowRange(IntVec3 from, IntVec3 target, OrdnanceKind kind = OrdnanceKind.Smoke)
         {
+            float min = kind == OrdnanceKind.Frag ? FragFriendlySafeRadius : MinThrowRange;
             int d = from.DistanceToSquared(target);
-            return d >= MinThrowRange * MinThrowRange && d <= MaxThrowRange * MaxThrowRange;
+            return d >= min * min && d <= MaxThrowRange * MaxThrowRange;
         }
 
-        /// <summary>No pawn of the faction or one not hostile to it within <see cref="FragFriendlySafeRadius"/> of the cell.</summary>
+        /// <summary>
+        /// A pawn of the faction or one not hostile to it within <see cref="FragFriendlySafeRadius"/> of the
+        /// cell; Step 23: also a live pawn of the faction walking to a cell that near.
+        /// </summary>
         public static bool FriendlyNear(Map map, Faction faction, IntVec3 target)
         {
             int cells = GenRadial.NumCellsInRadius(FragFriendlySafeRadius);
@@ -87,6 +98,15 @@ namespace Helodrace.RaidAI
                 List<Thing> things = map.thingGrid.ThingsListAtFast(c);
                 for (int t = 0; t < things.Count; t++)
                     if (things[t] is Pawn p && !p.Dead && p.Faction != null && (p.Faction == faction || !p.Faction.HostileTo(faction))) return true;
+            }
+            if (faction == null) return false;
+            IReadOnlyList<Pawn> own = map.mapPawns.SpawnedPawnsInFaction(faction);
+            for (int i = 0; i < own.Count; i++)
+            {
+                Pawn p = own[i];
+                if (p.Dead || p.pather == null || !p.pather.Moving) continue;
+                LocalTargetInfo dest = p.pather.Destination;
+                if (dest.IsValid && dest.Cell.InHorDistOf(target, FragFriendlySafeRadius)) return true;
             }
             return false;
         }
@@ -107,10 +127,11 @@ namespace Helodrace.RaidAI
             && (m.pendingOrdnance == OrdnanceKind.None || tick > m.pendingOrdnanceExpireTick)
             && m.pawn.CurJobDef != ThrowJob;
 
-        private static void Assign(RaidMember m, OrdnanceKind kind, IntVec3 target, int tick)
+        private static void Assign(RaidMember m, OrdnanceKind kind, IntVec3 target, int tick, IntVec3 from = default)
         {
             m.pendingOrdnance = kind;
             m.pendingOrdnanceTarget = target;
+            m.pendingOrdnanceFrom = from == default ? IntVec3.Invalid : from;
             m.pendingOrdnanceExpireTick = tick + OrdnanceOrderLifetimeTicks;
             // A walking or waiting carrier picks the order up now; a fighting one when its Job ends.
             RaidDuties.Interrupt(m.pawn, urgent: false);
@@ -121,6 +142,7 @@ namespace Helodrace.RaidAI
             m.pendingOrdnance = OrdnanceKind.None;
             m.pendingOrdnanceTarget = IntVec3.Invalid;
             m.pendingOrdnanceExpireTick = -1;
+            m.pendingOrdnanceFrom = IntVec3.Invalid;
         }
 
         /// <summary>The squad's review: smoke first, then a frag while in contact and not withdrawing.</summary>
@@ -279,7 +301,7 @@ namespace Helodrace.RaidAI
         }
 
         /// <summary>
-        /// A frag at an observed enemy 5 to 13 cells from a carrier who sees it, with no friendly
+        /// A frag at an observed enemy 7.5 to 15 cells from a carrier who sees it, with no friendly
         /// within <see cref="FragFriendlySafeRadius"/> of the cell and past the doctrine's hurdle.
         /// Only the unit's own contacts are read. Returns the member given the order, or null.
         /// </summary>
@@ -303,7 +325,7 @@ namespace Helodrace.RaidAI
                     {
                         RaidMember m = members[i];
                         if (!Available(m, tick) || SuppressionService.State(m.pawn) == SuppressionState.Pinned) continue;
-                        if (!InThrowRange(m.pawn.Position, target) || CarriedGrenade(m.pawn, OrdnanceKind.Frag) == null) continue;
+                        if (!InThrowRange(m.pawn.Position, target, OrdnanceKind.Frag) || CarriedGrenade(m.pawn, OrdnanceKind.Frag) == null) continue;
                         if (++sightChecks > MaxFragSightChecks) return null;
                         if (!GenSight.LineOfSight(m.pawn.Position, target, map, true)) continue;
                         unit.lastFragOrderTick = tick;
@@ -315,43 +337,70 @@ namespace Helodrace.RaidAI
             return null;
         }
 
-        // A carrier of the kind who can throw at the cell from where he stands or leaning round a corner.
-        private static RaidMember BreachCarrier(List<RaidMember> team, OrdnanceKind kind, IntVec3 target, int tick)
+        /// <summary>
+        /// A carrier of the kind who can throw at the cell from where he stands or leaning round a corner.
+        /// Step 23: the stacked team keeps the breach's diagonals clear, so a carrier one cell from a breach
+        /// shoulder (the cell beside the one in front of the opening) within ButtonHookReach may also step onto it to throw round the
+        /// door frame; <paramref name="from"/> is then that shoulder, else Invalid.
+        /// </summary>
+        private static RaidMember BreachCarrier(List<RaidMember> team, OrdnanceKind kind, IntVec3 target, int tick, StackUpState stack, out IntVec3 from)
         {
-            for (int i = 0; i < team.Count; i++)
-            {
-                RaidMember m = team[i];
-                if (!Available(m, tick) || SuppressionService.State(m.pawn) == SuppressionState.Pinned) continue;
-                if (!InThrowRange(m.pawn.Position, target) || CarriedGrenade(m.pawn, kind) == null) continue;
-                if (InventoryGrenadeUtility.TryFindThrowSource(m.pawn, target, MaxThrowRange, out _)) return m;
-            }
+            from = IntVec3.Invalid;
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < team.Count; i++)
+                {
+                    RaidMember m = team[i];
+                    if (!Available(m, tick) || SuppressionService.State(m.pawn) == SuppressionState.Pinned || CarriedGrenade(m.pawn, kind) == null) continue;
+                    if (pass == 0)
+                    {
+                        if (InThrowRange(m.pawn.Position, target, kind) && InventoryGrenadeUtility.TryFindThrowSource(m.pawn, target, MaxThrowRange, out _)) return m;
+                        continue;
+                    }
+                    if (stack == null || stack.entryDir == IntVec3.Zero) return null;
+                    Map map = m.pawn.Map;
+                    var perp = new IntVec3(-stack.entryDir.z, 0, stack.entryDir.x);
+                    for (int side = 1; side >= -1; side -= 2)
+                    {
+                        IntVec3 s = stack.breachCell - stack.entryDir + new IntVec3(perp.x * side, 0, perp.z * side);
+                        if (!s.InBounds(map) || !s.Standable(map) || !m.pawn.Position.InHorDistOf(s, ButtonHookReach)) continue;
+                        if (s != m.pawn.Position && RaidDuties.HasOtherLivePawn(map, s, m.pawn)) continue;
+                        if (!InThrowRange(s, target, kind) || !InventoryGrenadeUtility.TryFindThrowSourceFrom(m.pawn, s, target, MaxThrowRange, out _)) continue;
+                        if (!m.pawn.CanReach(s, PathEndMode.OnCell, Danger.Deadly)) continue;
+                        from = s;
+                        return m;
+                    }
+                }
             return null;
         }
+
+        // Step 23: how far a stacked carrier steps along the wall to a breach shoulder to throw (the front row's
+        // slots out to three cells from the opening).
+        public const float ButtonHookReach = 2.5f;
 
         /// <summary>
         /// Pre-breach frag (stack-up, design 7): one carrier of the stacked entry team throws at a
         /// hostile known inside the room, round the breach corner if need be. The frag cooldown and
         /// the friendly-safe radius apply as on the review. Returns the member given the order, or null.
         /// </summary>
-        public static RaidMember TryAssignBreachFrag(RaidUnit unit, List<RaidMember> team, IntVec3 target, Map map, int tick)
+        public static RaidMember TryAssignBreachFrag(RaidUnit unit, List<RaidMember> team, IntVec3 target, Map map, int tick, StackUpState stack = null)
         {
             if (tick - unit.lastFragOrderTick < FragCooldown(unit.force) || !target.IsValid || !target.InBounds(map)) return null;
             if (FriendlyNear(map, unit.force.faction, target)) return null;
-            RaidMember m = BreachCarrier(team, OrdnanceKind.Frag, target, tick);
+            RaidMember m = BreachCarrier(team, OrdnanceKind.Frag, target, tick, stack, out IntVec3 from);
             if (m == null) return null;
             unit.lastFragOrderTick = tick;
-            Assign(m, OrdnanceKind.Frag, target, tick);
+            Assign(m, OrdnanceKind.Frag, target, tick, from);
             return m;
         }
 
         /// <summary>Pre-breach smoke into a covered breach (stack-up): one carrier of the entry team, the smoke cooldown applies.</summary>
-        public static RaidMember TryAssignBreachSmoke(RaidUnit unit, List<RaidMember> team, IntVec3 target, Map map, int tick)
+        public static RaidMember TryAssignBreachSmoke(RaidUnit unit, List<RaidMember> team, IntVec3 target, Map map, int tick, StackUpState stack = null)
         {
             if (tick - unit.lastSmokeOrderTick < SmokeCooldownTicks || !target.IsValid || !target.InBounds(map)) return null;
-            RaidMember m = BreachCarrier(team, OrdnanceKind.Smoke, target, tick);
+            RaidMember m = BreachCarrier(team, OrdnanceKind.Smoke, target, tick, stack, out IntVec3 from);
             if (m == null) return null;
             unit.lastSmokeOrderTick = tick;
-            Assign(m, OrdnanceKind.Smoke, target, tick);
+            Assign(m, OrdnanceKind.Smoke, target, tick, from);
             return m;
         }
 
@@ -364,11 +413,13 @@ namespace Helodrace.RaidAI
             grenade = null;
             IntVec3 target = m.pendingOrdnanceTarget;
             Map map = pawn.Map;
-            if (map == null || !target.InBounds(map) || !InThrowRange(pawn.Position, target)) return false;
+            // Step 23: a carrier stepping to a breach shoulder is checked from there.
+            IntVec3 at = m.pendingOrdnanceFrom.IsValid ? m.pendingOrdnanceFrom : pawn.Position;
+            if (map == null || !target.InBounds(map) || !InThrowRange(at, target, m.pendingOrdnance)) return false;
             grenade = CarriedGrenade(pawn, m.pendingOrdnance);
             if (grenade == null) return false;
             if (m.pendingOrdnance == OrdnanceKind.Frag && FriendlyNear(map, m.unit.force.faction, target)) return false;
-            return InventoryGrenadeUtility.TryFindThrowSource(pawn, target, MaxThrowRange, out _);
+            return InventoryGrenadeUtility.TryFindThrowSourceFrom(pawn, at, target, MaxThrowRange, out _);
         }
     }
 
@@ -395,6 +446,22 @@ namespace Helodrace.RaidAI
             {
                 RaidOrdnance.Clear(m);
                 return null;
+            }
+            // Step 23: a frag is checked once more right before the throw: no friendly standing or walking near
+            // the cell, and the thrower himself out of its blast.
+            if (m.pendingOrdnance == OrdnanceKind.Frag && (RaidOrdnance.FriendlyNear(pawn.Map, pawn.Faction, m.pendingOrdnanceTarget)
+                || pawn.Position.InHorDistOf(m.pendingOrdnanceTarget, RaidOrdnance.FragFriendlySafeRadius)))
+            {
+                RaidOrdnance.Clear(m);
+                return null;
+            }
+            // Step 23: the button-hook: first the one step onto the breach shoulder, keeping the order.
+            if (m.pendingOrdnanceFrom.IsValid && pawn.Position != m.pendingOrdnanceFrom)
+            {
+                Job step = JobMaker.MakeJob(JobDefOf.Goto, m.pendingOrdnanceFrom);
+                step.locomotionUrgency = LocomotionUrgency.Sprint;
+                step.expiryInterval = 120;
+                return step;
             }
             Job job = JobMaker.MakeJob(def, m.pendingOrdnanceTarget, grenade);
             job.canUseRangedWeapon = false;

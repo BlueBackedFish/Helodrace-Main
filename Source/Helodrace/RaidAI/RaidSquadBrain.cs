@@ -766,8 +766,21 @@ namespace Helodrace.RaidAI
             Pawn walker = Leads(unit) && unit.leader.Map == map ? unit.leader : marchers[0].pawn;
             MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
             // The wall the squad was going to break is gone (or open): a new approach from here.
-            if (unit.approachBarrier.IsValid && !RaidStackUp.BarrierStands(RaidStackUp.Barrier(unit.approachBarrier, map))) unit.ClearApproach();
-            if (!unit.approachTarget.IsValid && !PickApproach(unit, center, walker, map, danger, IntVec3.Invalid))
+            if (unit.approachBarrier.IsValid && !RaidStackUp.BarrierStands(RaidStackUp.Barrier(unit.approachBarrier, map)))
+            {
+                // Step 23: the hole it left is kept in mind, so the squad goes through it rather than breaking the next wall.
+                if (unit.approachBarrier.Walkable(map))
+                {
+                    unit.lastBreachedCell = unit.approachBarrier;
+                    unit.lastBreachedTick = tick;
+                }
+                unit.ClearApproach();
+            }
+            // Step 23: the stack-up broke a wall beside the approach's own (a shifted or alternate segment): that wall
+            // is not broken too; the approach is picked again, through the hole.
+            else if (unit.approachBarrier.IsValid && unit.approachBarrier.InHorDistOf(unit.lastBreachedCell, BreachHoleRadius) && OpenHole(unit, walker, map, tick))
+                unit.ClearApproach();
+            if (!unit.approachTarget.IsValid && !PickApproach(unit, center, walker, map, danger, IntVec3.Invalid, tick))
             {
                 // Step 20: no way in found from the colony objective: the nearest wall or door into an uncleared room
                 // within reach is stacked on before the squad is handed to the Lord.
@@ -782,7 +795,7 @@ namespace Helodrace.RaidAI
                 // Nothing to break here: the next uncleared indoor room, else the nearest wall or door into one
                 // further out, marched to together.
                 IntVec3 next = NextObjective(unit, center, map, MapComponent_RaidRoomClear.For(map), tick);
-                bool onward = next.IsValid && PickApproach(unit, center, walker, map, danger, next);
+                bool onward = next.IsValid && PickApproach(unit, center, walker, map, danger, next, tick);
                 if (!onward)
                 {
                     Building far = NearestBreachable(unit, center, ArrivalBreachRadius * 2f, IntVec3.Invalid, null, walker, map, danger, tick);
@@ -857,7 +870,7 @@ namespace Helodrace.RaidAI
                 if (rooms != null && here != null && !here.PsychologicallyOutdoors && !here.IsDoorway) rooms.CheckAndMarkCleared(unit, here, map, tick);
                 IntVec3 next = NextObjective(unit, center, map, rooms, tick);
                 unit.ClearApproach();
-                if (!next.IsValid || !PickApproach(unit, center, walker, map, danger, next))
+                if (!next.IsValid || !PickApproach(unit, center, walker, map, danger, next, tick))
                 {
                     unit.RecordDecision("Approach: arrived", tick);
                     return ReleaseApproach(unit, tick);
@@ -918,7 +931,7 @@ namespace Helodrace.RaidAI
         /// One pass over the colony's buildings and at most <see cref="ApproachBarrierCandidates"/>
         /// reach checks, once per pick.
         /// </summary>
-        private static bool PickApproach(RaidUnit unit, IntVec3 center, Pawn walker, Map map, MapComponent_RaidDanger danger, IntVec3 objective)
+        private static bool PickApproach(RaidUnit unit, IntVec3 center, Pawn walker, Map map, MapComponent_RaidDanger danger, IntVec3 objective, int tick)
         {
             List<Building> colony = map.listerBuildings.allBuildingsColonist;
             if (colony.Count == 0) return false;
@@ -930,6 +943,14 @@ namespace Helodrace.RaidAI
             bool reach = walker.CanReach(objective, PathEndMode.Touch, Danger.Deadly);
             if (reach && DirectPath(walker, objective, map, danger, faction))
                 return OpenApproach(unit, objective);
+            // Step 23: through the hole the squad just broke, never by breaking the wall beside it: on to the
+            // objective when the hole leads there, else through the hole itself.
+            if (OpenHole(unit, walker, map, tick))
+            {
+                OpenApproach(unit, objective);
+                if (!reach) unit.approachTarget = unit.lastBreachedCell;
+                return true;
+            }
             // Walled off: the best few barriers by distance from the squad and toward the objective.
             var cells = new IntVec3[ApproachBarrierCandidates];
             var scores = new float[ApproachBarrierCandidates];
@@ -969,6 +990,18 @@ namespace Helodrace.RaidAI
             }
             // A long way round but nothing to break: the squad still walks it together.
             return reach && OpenApproach(unit, objective);
+        }
+
+        // Step 23: for this long after a breach, and within this radius of its hole, no other wall is broken.
+        public const int BreachHoleMemoryTicks = 600;
+        public const float BreachHoleRadius = 10f;
+
+        /// <summary>Step 23: the hole the squad last broke is recent, still open and the walker reaches it.</summary>
+        public static bool OpenHole(RaidUnit unit, Pawn walker, Map map, int tick)
+        {
+            IntVec3 cell = unit.lastBreachedCell;
+            return cell.IsValid && tick - unit.lastBreachedTick < BreachHoleMemoryTicks && cell.InBounds(map) && cell.Standable(map)
+                && walker != null && walker.CanReach(cell, PathEndMode.OnCell, Danger.Deadly);
         }
 
         public const float ApproachDetourFactor = 1.35f, ApproachDetourSlack = 12f;
@@ -1076,6 +1109,8 @@ namespace Helodrace.RaidAI
             if (faction == null) return null;
             MapComponent_RaidRoomClear rooms = MapComponent_RaidRoomClear.For(map);
             Room own = walker.Position.GetRoom(map);
+            // Step 23: a wall beside the hole the squad just broke, onto a side the hole already leads to, is not broken.
+            bool hole = OpenHole(unit, walker, map, tick);
             int cells = GenRadial.NumCellsInRadius(radius), tried = 0;
             for (int i = 0; i < cells && tried < ApproachBarrierCandidates; i++)
             {
@@ -1096,6 +1131,7 @@ namespace Helodrace.RaidAI
                 if (!other) continue;
                 tried++;
                 if (!BreachSide(c, walker, map, out IntVec3 dir, out IntVec3 interior)) continue;
+                if (hole && c.InHorDistOf(unit.lastBreachedCell, BreachHoleRadius) && walker.CanReach(interior, PathEndMode.OnCell, Danger.Deadly)) continue;
                 Room room = interior.GetRoom(map);
                 if (room != null && !room.PsychologicallyOutdoors && !room.IsDoorway && (rooms == null || !rooms.IsCleared(faction, room, tick))) return b;
                 if (objective.IsValid && interior.DistanceToSquared(objective) < (c - dir).DistanceToSquared(objective)
@@ -1685,6 +1721,9 @@ namespace Helodrace.RaidAI
         }
 
         public const float PerimeterSupportBack = 4f;
+        // Step 23: the support cell 4 cells back and 3 to one side of the breach, looked for within 2 cells.
+        public const int PerimeterSupportBackCells = 4, PerimeterSupportSide = 3, PerimeterSupportMinSide = 2;
+        public const float PerimeterSupportSideRadius = 2f;
 
         /// <summary>
         /// Step 17: the stack-up on a perimeter wall or door (RaidStackUp.TryBeginWallBreach). The
@@ -1757,9 +1796,23 @@ namespace Helodrace.RaidAI
             why = unit.StackUp.directEntryUntilTick > tick ? "after timeout" : "no slots";
             if (!RaidStackUp.TryBeginWallBreach(unit, team, barrier, dir, interior, map, danger, tick)) return false;
             why = "";
-            // The rest covers the breach from a few cells back on the squad's side.
-            IntVec3 back = at - new IntVec3(dir.x * (int)PerimeterSupportBack, 0, dir.z * (int)PerimeterSupportBack);
-            IntVec3 support = back.InBounds(map) ? SafeCoverPoint(back, map, danger, faction, IntVec3.Invalid, tick, PerimeterSupportBack, team[0].pawn.Position) : IntVec3.Invalid;
+            // The rest covers the breach from a few cells back on the squad's side. Step 23: off to one side of the
+            // breach, so the opening the entry team goes through stays clear; straight back only when neither side will do.
+            var perp = new IntVec3(-dir.z, 0, dir.x);
+            IntVec3 support = IntVec3.Invalid;
+            for (int side = 1; side >= -1 && !support.IsValid; side -= 2)
+            {
+                var back = new IntVec3(at.x - dir.x * PerimeterSupportBackCells + perp.x * PerimeterSupportSide * side, 0,
+                    at.z - dir.z * PerimeterSupportBackCells + perp.z * PerimeterSupportSide * side);
+                if (!back.InBounds(map)) continue;
+                IntVec3 c = SafeCoverPoint(back, map, danger, faction, IntVec3.Invalid, tick, PerimeterSupportSideRadius, team[0].pawn.Position);
+                if (c.IsValid && System.Math.Abs((c.x - at.x) * perp.x + (c.z - at.z) * perp.z) >= PerimeterSupportMinSide) support = c;
+            }
+            if (!support.IsValid)
+            {
+                var back = new IntVec3(at.x - dir.x * (PerimeterSupportBackCells + 1), 0, at.z - dir.z * (PerimeterSupportBackCells + 1));
+                support = back.InBounds(map) ? SafeCoverPoint(back, map, danger, faction, IntVec3.Invalid, tick, PerimeterSupportBack, team[0].pawn.Position) : IntVec3.Invalid;
+            }
             if (!support.IsValid) return true;
             for (int i = 0; i < members.Count; i++)
             {
