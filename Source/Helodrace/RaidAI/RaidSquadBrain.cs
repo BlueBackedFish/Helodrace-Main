@@ -772,8 +772,28 @@ namespace Helodrace.RaidAI
                     unit.RecordDecision("Approach: arrival stack up", tick);
                     return true;
                 }
-                unit.RecordDecision("Approach: no way in", tick);
-                return ReleaseApproach(unit, tick);
+                // Nothing to break here: the next uncleared indoor room, else the nearest wall or door into one
+                // further out, marched to together.
+                IntVec3 next = NextObjective(unit, center, map, MapComponent_RaidRoomClear.For(map), tick);
+                bool onward = next.IsValid && PickApproach(unit, center, walker, map, danger, next);
+                if (!onward)
+                {
+                    Building far = NearestBreachable(unit, center, ArrivalBreachRadius * 2f, IntVec3.Invalid, null, walker, map, danger, tick);
+                    if (far != null && BreachSide(far.Position, walker, map, out IntVec3 dir, out _))
+                    {
+                        var staging = new IntVec3(far.Position.x - dir.x * (int)ApproachStaging, 0, far.Position.z - dir.z * (int)ApproachStaging);
+                        unit.approachBarrier = far.Position;
+                        unit.approachTarget = staging.InBounds(map) && staging.Standable(map) ? staging : far.Position - dir;
+                        unit.marchPoint = IntVec3.Invalid;
+                        onward = true;
+                    }
+                }
+                if (!onward)
+                {
+                    unit.RecordDecision("Approach: no way in", tick);
+                    return ReleaseApproach(unit, tick);
+                }
+                unit.RecordDecision("Approach: next room", tick);
             }
             if (unit.approachBarrier.IsValid)
             {
