@@ -702,7 +702,7 @@ namespace Helodrace.RaidAI
         // ---- Step 19: one squad, one way in ----
 
         public const float MarchLeg = 18f, MarchFinalLeg = 22f, MarchLegReached = 10f, MarchRadius = 6f, MarchAheadMargin = 10f,
-            MarchVanguardLeash = 12f, MarchWaitRadius = 4f, ApproachArrived = 12f, ApproachMinDistance = 16f, ApproachBreachNear = 12f,
+            MarchVanguardLeash = 12f, MarchWaitRadius = 4f, ApproachArrived = 12f, ApproachBreachNear = 12f,
             ApproachStaging = 3f, ApproachObjectiveWeight = 0.5f;
         public const int ApproachMinMembers = 4, ApproachIdleTicks = 1200, ApproachBarrierCandidates = 10;
 
@@ -854,7 +854,7 @@ namespace Helodrace.RaidAI
         /// squad (walls and doors only when nothing else stands). Reached without breaking anything:
         /// that is the target. Walled off: the breachable colony wall or door nearest the squad and
         /// toward the objective that has a through side, its staging cell outside. False when the
-        /// colony has no buildings, the squad is already at its objective or no wall can be broken.
+        /// colony has no buildings or no wall can be broken.
         /// One pass over the colony's buildings and at most <see cref="ApproachBarrierCandidates"/>
         /// reach checks, once per pick.
         /// </summary>
@@ -869,7 +869,7 @@ namespace Helodrace.RaidAI
             // breaks in on its own side instead; with no wall to break it still takes the long way.
             bool reach = walker.CanReach(objective, PathEndMode.Touch, Danger.Deadly);
             if (reach && DirectPath(walker, objective, map, danger, faction))
-                return OpenApproach(unit, center, objective);
+                return OpenApproach(unit, objective);
             // Walled off: the best few barriers by distance from the squad and toward the objective.
             var cells = new IntVec3[ApproachBarrierCandidates];
             var scores = new float[ApproachBarrierCandidates];
@@ -908,14 +908,15 @@ namespace Helodrace.RaidAI
                 return true;
             }
             // A long way round but nothing to break: the squad still walks it together.
-            return reach && OpenApproach(unit, center, objective);
+            return reach && OpenApproach(unit, objective);
         }
 
         public const float ApproachDetourFactor = 1.35f, ApproachDetourSlack = 12f;
 
-        private static bool OpenApproach(RaidUnit unit, IntVec3 center, IntVec3 objective)
+        // Step 20: an objective already near (after a breach) is kept too: on arrival the squad stacks up on the
+        // next wall into an uncleared room instead of going back to the Lord.
+        private static bool OpenApproach(RaidUnit unit, IntVec3 objective)
         {
-            if (center.InHorDistOf(objective, ApproachMinDistance)) return false;
             unit.approachTarget = objective;
             unit.approachBarrier = IntVec3.Invalid;
             unit.approachObjective = objective;
