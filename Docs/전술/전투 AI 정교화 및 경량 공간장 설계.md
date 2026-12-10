@@ -683,3 +683,38 @@
   - **남은 핵심 결함**: 정착지 벽 앞(`(98,148)` 부근, 목표 `(102,150)`)에서 접근이 해제되어(1945 t+1758, 해병 t+1938) Lord 강습으로 돌아가자 3틱 안에 10명이 서로 다른 벽 10곳을 두드렸다(`Multi-wall split` 최대 50칸, `Non-tool wall bash`). 이어진 스택업은 `Assault: breach perimeter wall`(Step 16 경로)이고 `Approach: stack up`은 0회. 해제 원인(`Approach: arrived` 또는 `Approach: no stack-up (...)`)은 같은 틱의 `NoContact: return to Lord`가 판단 태그를 덮어 기록에 남지 않았다. 최대 퍼짐(43·36칸)은 이 해제 뒤 녹화 끝 무렵이다.
   - `encounter/marine` 최대 102칸은 가장자리 교전 중(깔때기 진입 9건) 값이다. 급반전은 4회 모두 0.
   - **다음 단계 과제**: (1) 해제 원인을 남기도록 판단 기록 분리, (2) 벽 앞 해제 시 분대를 Lord에 흩뜨리지 말고 같은 장벽에 대해 `AssaultBuilding`/스택업이 이어받게, (3) 드론 운용병 엄폐 발진 칸 재도입(복도 장면 영향 해소 후), (4) `Start-Checks.ps1` 고정 장면 결정성(복도·N1 생성 칸·억제 정확도·수류탄 장면).
+### Step 20: 정착지 벽 앞에서 Lord로 흩뜨리지 않고 한 장벽 스택업으로 인계
+
+#### Step 20 결과 (2026-12-10)
+
+- **진단 근거**: Step 19 촬영(`20261210_143633_step19_cohesion`). 남쪽 함정 통로로 돌아가면 목표에 닿아 `PickApproach`가 장벽 없는 접근(목표 자체)을 고르고, 서쪽 외벽 12칸 안 도착 시 `Approach: arrived` → `ReleaseApproach`(1,200틱 Lord)로 10명이 10곳의 벽에 흩어짐. 후보 장벽은 `CanReach(interior)`가 참이면(먼 우회로가 있으면) 전부 탈락.
+- **구현** (`RaidSquadBrain.cs`, `RaidForce.cs`; 커밋 `7166dd677`, `87f828662`, `caba7adbf`, `362a4cd2f`):
+  - `RaidUnit.approachObjective`(휘발성): 접근을 고른 정착지 목표. `ClearApproach()`가 함께 지움.
+  - `ColonyObjective`: 소대 `objectiveCell`, 없으면 분대 중앙값에서 가장 가까운 **실내 방**의 플레이어 건물 → 벽·문 아닌 건물 → 아무 건물.
+  - `DirectPath`: 목표의 실내 방에 이미 있거나, 지휘자의 `FindPathNow` 경로 노드 수 ≤ 직선거리 × 1.35 + 12이고 분대 진영 `FunnelCells`를 지나지 않으면 직접 접근. 아니면(막힘·35% 넘는 우회·깔때기 통과) 분대 쪽 장벽을 고른다. 장벽이 없으면 닿는 목표로 종전대로 행군.
+  - 후보 장벽 조건: `BreachSide` + 넘어가면 목표에 가까워짐 + (넘은 칸이 실내 방 ‖ 돌아서 닿지 않음 ‖ 넘은 칸까지의 경로도 `DirectPath`가 아님). 설계서의 "분대와 목표 사이" 기하 조건은 Step 17 잠금 독립 벽(x=130)을 장벽으로 골라 `Step 19` 검사를 깨뜨려(`chk3`) 넘은 칸 경로 검사로 바꿨다. 후보당 `FindPathNow`가 최대 1회 더 들어(접근 선정당 최대 11회, 선정은 접근이 끝날 때만).
+  - 벽 도착(장벽 12칸 안 2명 이상 또는 돌파수): `BreachPerimeter` 성공 → `Approach: stack up on wall|door`. `no team`(지휘자 음성 밖)이면 해제하지 않고 집결 칸으로 계속 행군. 그 밖의 실패는 그 장벽 6칸 안 다른 장벽 1회 → 없으면 `Approach: no stack-up (...)` 후 목표(닿지 않으면 집결 칸)로 반경 8 `Advance`(Lord 해제 없음).
+  - 목표 도착(장벽 없는 접근, 12칸 안): 중심 14칸 안에서 다른 방(지휘자 방과 다른, 미소탕 실내 방 또는 목표 쪽)에 면한 적대 벽·문 중 가장 가까운 것에 `BreachPerimeter` → `Approach: arrival stack up`. 없고 목표 8칸 밖이면 `Approach: advance on objective`. 목표 8칸 안이면 서 있는 실내 방을 `CheckAndMarkCleared`로 확인하고 다음 미소탕 실내 방 건물(`NextObjective`, 8칸 밖)로 `Approach: next room`. 남은 방이 없을 때만 `Approach: arrived` → Lord.
+  - 돌파 후 재선정: 가까운 목표(16칸 안)도 유지(`ApproachMinDistance` 삭제). `PickApproach`가 길을 못 찾으면 14칸 안 장벽 스택업(`Approach: arrival stack up`) → 다음 미소탕 방 → 28칸 안 장벽 순으로 시도하고 모두 없을 때만 `Approach: no way in` → Lord.
+  - `NearestBreachable`: 지휘자와 같은 방(또는 같은 실외)만 면한 벽은 후보 10개 한도에 넣지 않음(방 조회 4회로 걸러냄).
+  - 해제 사유 기록: `not a colony assault`·`too few (n)`·`no way in`·`arrived`를 남기고, `Review`는 같은 틱에 사유가 기록됐으면 `NoContact: return to Lord`로 덮지 않음(Step 19 과제 1).
+  - `BreachPerimeter`(1945): 행군 중이던(`marchOrder`) 분대원은 지휘자 음성(12칸) 밖이어도 돌파 지원 `Support`.
+- **검사** (`Checks.cs`, `CheckStep20*`): 1.7 경로 탐색 맵 데이터(`PathFinderMapData.GatherData`)는 틱당 1회만 갱신되어, 같은 틱에 벽을 세우고 `FindPathNow`를 부르면 옛 지형으로 계산된다(`chk8`: `reach True`인데 경로 없음). 그래서 Step 19 이후 단계 26·27을 두고 구역을 한 틱에 짓고 다음 틱에 검토한다.
+  - 북쪽(반대편)에만 3칸 개구부가 있는 벽 구역, 남쪽 18칸 분대: 경로 55노드/직선 27.2칸 → 가까운 남쪽 벽 `(141,172)`과 집결 칸 선택, 집결 칸 도착 시 그 벽에 `Approach: stack up on wall`, Lord 임무 구성원 0명, 해제 없음.
+  - 대조: 남쪽(분대 쪽) 개구부 → 경로 27노드, 장벽 없이 목표로 직접 행군.
+- **검증**:
+  - 빌드 경고 0·오류 0(`Helodrace.csproj` → `obj/step20-build/`, `RaidAI.csproj`). `RaidAIPlanner.Tests`(`dotnet run -c Release`) PASS 16 / FAIL 0, `COMPLETE`.
+  - `Start-Checks.ps1`(`CreatorTemp\raidai-step20-chk*`): 최종 코드 `chk21` **PASS 372 / FAIL 0, `COMPLETE`**(Step 20 검사 3개 PASS). 중간 코드 `chk9`·`chk15`·`chk18`도 372/0. 그 밖의 실행은 매번 다른 기존 장면에서 멈췄다: N2R 복도 단계 16 `Outside members ... None`(`chk1`·`chk11`·`chk16`·`chk20`), 단계 23 `0 funnel holds`(`chk6`·`chk7`·`chk12`·`chk14`; 복도 분대는 `LordJob_DefendPoint`라 `AdvanceCohesively`가 돌지 않으며, 교전 중 방 안까지 들어가 `FunnelRelease: detour found`), 저장/불러오기 트리·Duty(`chk2`·`chk17`), 단계 15 시간 초과(`chk4`), 전투력 산정(`chk13`·`chk19`). Step 20 변경이 원인이었던 실패 둘은 고쳤다: 독립 벽 선택(`chk3`), 대조 검사의 같은 틱 경로(`chk5`·`chk8`). `chk10`은 Step 19 출력 직후 게임이 CPU를 쓰며 멈춰(약 21분) 종료했다. 원인은 확인하지 못했고, 같은 코드의 이후 8회에서는 재현되지 않았다.
+- **1080p 촬영** (`H:\Helodrace-RaidAI-Captures\20261210_184923_step20_handoff`, 커밋 `362a4cd2f`, 4회 모두 OK):
+
+  | 시나리오 | 틱 | 퍼짐 평균/최대 (Step 19 → 20) | 다중 벽 분산 (19 → 20) | 접근 스택업 (19 → 20) | 무공구 벽 타격 근접/채굴 | 스택업 F/P/E/B |
+  |---|---|---|---|---|---|---|
+  | `notrap/1945` | 4800 | 23.1/43.0 → **9.8/19.7** | 6 → **1** | 0 → **1** | 20/0 → 0/0 | 3/3/3/1 |
+  | `notrap/marine` | 4800 | 12.2/36.1 → **9.4/23.1** | 4 → **1** | 0 → **1** | 14/0 → 6/0 | 3/2/2/1 |
+  | `encounter/1945` | 3600 | 24.2/36.4 → 24.8/35.7 | 1 → 1 | 0 → 1 | 1/0 → 0/0 | 1/1/0/0 |
+  | `encounter/marine` | 3600 | 37.4/102.3 → 27.6/72.5 | 1 → 2 | 0 → 0 | 1/0 → 2/0 | 0 |
+
+  - `notrap` 두 모드 모두 `Approach: stack up on wall`(t+1578) → `StackUp:Breached`(t+2628) → 30틱 뒤 `Approach: arrival stack up`(t+2658) → 다음 방 `Approach: arrival stack up`(t+3738)으로 Lord 해제 없이 이어졌다. 남은 다중 벽 분산 1건은 둘 다 첫 180틱 검토 전인 t+25(Lord 시작 직후)다.
+  - 중간 촬영: `20261210_171907`(커밋 `7166dd677`)은 첫 벽 스택업은 성공했지만 돌파 직후 매번 해제되어 분산 4/2. `20261210_180310`(`87f828662`)도 같은 해제(분산 4/2, 최대 퍼짐 27/19). 무영상 진단 `step20_diag2`에서 사유가 `PickApproach` 실패(길 없음)로 드러나 14칸 장벽 대체를 넣었고(`caba7adbf`, 분산 1/1), 최종 전 촬영 `20261210_182819`에서 해병이 두 번째 돌파 뒤 `Approach: no way in`(분산 6)을 보여 다음 방·28칸 장벽 대체를 더했다(`362a4cd2f`).
+  - `encounter/marine`의 추가 분산 1건(t+475)과 최대 72.5칸은 가장자리 교전(깔때기 대기·우회) 중 값이고, t+1398 `Approach: not a colony assault`(Lord가 `AssaultColony`를 떠남) 뒤는 Lord 임무다.
+- **남은 과제**: (1) t+25 첫 검토 전 Lord 강습의 벽 분산(첫 `Review`를 레이드 시작 틱에 당기거나 시작 시 행군 명령), (2) Lord 토일이 `AssaultColony`를 떠난 뒤(납치·약탈 등)의 분산, (3) 스택업 `Execute timeout`·`after timeout` 뒤 `Advance`만 하는 경우의 후속 진입, (4) `Start-Checks.ps1` 고정 장면 결정성(복도 단계 16·23, 저장/불러오기, 전투력), `chk10` 정지 재현 조사, (5) 드론 운용병 엄폐 발진 칸 재도입(Step 19 과제 3).
