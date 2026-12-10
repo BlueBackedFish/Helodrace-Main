@@ -32,10 +32,10 @@
   "canvas": 128,
   "nose_px": 9,
   "nozzle_px": 118,
-  "outline_px": 1,
+  "outline_px": 2,
   "supersample": 4,
   "flame": false,
-  "basis": "Submunition, no motor: same scale as the M74 sprite (~958 px/m, ribbon tip to base 109 px), no flame; 1 px outline"
+  "basis": "Submunition, no motor: same scale as the M74 sprite (~958 px/m, ribbon tip to base 109 px), no flame; 2 px outline (thicker, user 2026-12-11)"
  },
  "default_palette": "fde",
  "palettes": {

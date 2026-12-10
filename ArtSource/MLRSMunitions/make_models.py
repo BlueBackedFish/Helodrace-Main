@@ -162,6 +162,10 @@ def scaled_outline(length_m,ref_draw=2.28,ref_px=3):
     return round((ref_px+0.5)*ref_draw/(DRAW_PER_M*length_m)-0.5,2)
 SPRITE_ATACMS=dict(SPRITE,outline_px=scaled_outline(3.98),
                    basis='CAS missile layout; outline scaled to the missile size (user 2026-12-11): at ~1.4 drawSize per metre the 3.98 m ATACMS draws at ~5.57, so the outline is thinned to match the Hellfire (3 px at 2.28)')
+def sprite_mlrs(length_m):
+    return dict(SPRITE,outline_px=scaled_outline(length_m),
+                basis=f'CAS missile layout; outline scaled to the missile size like the ATACMS (user 2026-12-11): {length_m} m draws at ~{DRAW_PER_M*length_m:.2f}, thinned to match the Hellfire (3 px at 2.28)')
+SUB_OUTLINE=2  # submunitions: thicker than the first 1 px (user 2026-12-11)
 MUNITIONS={
  'MGM140A':dict(make=atacms,prefix='MGM140A',title='MGM-140A ATACMS Block I (M39)',default='fde',palettes={'fde':ATACMS_FDE,'olive':ATACMS_OLIVE,'white':ATACMS_WHITE,'sand':ATACMS_SAND},sprite=SPRITE_ATACMS,
                 payload='950 x M74 APAM'),
@@ -169,12 +173,12 @@ MUNITIONS={
                 payload='275-300 x M74 APAM, GPS/INS'),
  'MGM168':dict(make=atacms,prefix='MGM168',title='MGM-168 ATACMS Block IVA (M57 / M57A1)',default='fde',palettes={'fde':ATACMS_FDE,'white':ATACMS_WHITE,'olive':ATACMS_OLIVE,'sand':ATACMS_SAND},sprite=SPRITE_ATACMS,
                payload='WDU-18/B 500 lb unitary'),
- 'M31A1GMLRS':dict(make=m31a1,prefix='M31A1',title='M31A1 GMLRS Unitary',default='fde',
+ 'M31A1GMLRS':dict(make=m31a1,prefix='M31A1',title='M31A1 GMLRS Unitary',default='fde',sprite=sprite_mlrs(3.96),
                    palettes={'fde':pal(FDE_BASIS+'; bare-metal nose cone kept (unpainted), yellow HE band','#867159','#9a8468',nose='#c4c7ca'),
                              'std':pal('GMLRS_rounds.jpg (production rounds): bare-metal nose cone, light grey guidance / warhead section, yellow HE band, yellow-olive motor case; fins = motor colour a step lighter',
                                        '#9a9a62','#acac78',section='#a6a8a4',nose='#c4c7ca'),
                              'olive':pal('All olive drab (pod / field finish), bare-metal nose cone kept','#6b6f3e','#7f8350',nose='#c4c7ca')}),
- 'XM135':dict(make=xm135,prefix='XM135',title='XM135 MLRS binary chemical rocket (M26 airframe)',default='fde',
+ 'XM135':dict(make=xm135,prefix='XM135',title='XM135 MLRS binary chemical rocket (M26 airframe)',default='fde',sprite=sprite_mlrs(3.94),
               palettes={'fde':pal(FDE_BASIS+'; dark green chemical bands (MIL-STD-709) kept on the warhead section, fuze tip bare metal','#867159','#9a8468',band='#3d6b3a'),
                         'chem':pal('No photo of the XM135 found: M26 airframe (MLRS family drawing) with the chemical-munition marking of MIL-STD-709 (grey body, dark green bands) on the warhead section; olive motor; fins a step lighter',
                                    '#6b6f3e','#7f8350',section='#8e9191',band='#3d6b3a'),
@@ -183,13 +187,13 @@ MUNITIONS={
                 palettes={'fde':pal(FDE_BASIS+'; equatorial seam a ladder step darker, flutes lighter','#867159','#9a8468',band='#6a5a48'),
                           'olive':pal('CAT-UXO / TM photos: olive steel skin, darker equatorial seam (band role), flutes a step lighter','#66643a','#7c7a4c',band='#4e4c2c'),
                           'brass':pal('Weathered olive-brass skin seen on recovered rounds (Defense Express photos)','#7a6c3e','#8e8052',band='#5a4f2c')},
-                sprite=dict(canvas=128,nose_px=34,nozzle_px=94,outline_px=1,supersample=4,flame=False,
-                            basis='Submunition, no motor: 128 canvas, 60 px across, no flame (sprite.flame false); 1 px outline')),
+                sprite=dict(canvas=128,nose_px=34,nozzle_px=94,outline_px=SUB_OUTLINE,supersample=4,flame=False,
+                            basis='Submunition, no motor: 128 canvas, 60 px across, no flame (sprite.flame false); 2 px outline (thicker, user 2026-12-11)')),
  'M85DPICM':dict(make=m85,prefix='M85',title='M85 DPICM grenade (MLRS M26A1 / M30)',default='fde',
                  palettes={'fde':pal(FDE_BASIS+'; bare-metal self-destruct fuze, dark shaped-charge base, light nylon ribbon','#867159','#9a8468'),
                            'olive':pal('Olive drab grenade body (M77 family photos)','#66643a','#7c7a4c')},
-                 sprite=dict(canvas=128,nose_px=9,nozzle_px=118,outline_px=1,supersample=4,flame=False,
-                             basis='Submunition, no motor: same scale as the M74 sprite (~958 px/m, ribbon tip to base 109 px), no flame; 1 px outline')),
+                 sprite=dict(canvas=128,nose_px=9,nozzle_px=118,outline_px=SUB_OUTLINE,supersample=4,flame=False,
+                             basis='Submunition, no motor: same scale as the M74 sprite (~958 px/m, ribbon tip to base 109 px), no flame; 2 px outline (thicker, user 2026-12-11)')),
 }
 def main():
     for folder,c in MUNITIONS.items():
