@@ -23,6 +23,8 @@ namespace Helodrace.RaidAI
         public int targetRoomId = -1;
         public readonly List<IntVec3> slots = new List<IntVec3>(4);
         public readonly List<RaidMember> entryTeam = new List<RaidMember>(4);
+        // Step 21: the distinct cells inside the entry team advances on at Execute, one per member.
+        public readonly List<IntVec3> fanCells = new List<IntVec3>(4);
         public int stageStartTick, prepOrdnanceTick = -1;
         public bool prepPeekDone, prepOrdnanceIssued;
         // After a stack-up timed out the squad goes in directly until this tick, so a blocked
@@ -44,6 +46,7 @@ namespace Helodrace.RaidAI
             targetRoomId = -1;
             slots.Clear();
             entryTeam.Clear();
+            fanCells.Clear();
             stageStartTick = 0;
             prepOrdnanceTick = -1;
             prepPeekDone = false;
@@ -69,12 +72,21 @@ namespace Helodrace.RaidAI
         public const int FormingTimeoutTicks = 300, FormingLateTicks = 240, PrepTimeoutTicks = 120, PrepReadyTicks = 45, ExecuteTimeoutTicks = 480;
         // After a timeout the squad enters directly for this long.
         public const int DirectEntryTicks = 900;
-        public const float SlotArrivalRadius = 1.8f, SlotHoldRadius = 1.5f;
+        // Step 21: with a slot for every team member each holds his own wall-shoulder tile; only a team
+        // sharing slots keeps the wider radii.
+        public const float SlotArrivalRadius = 1.2f, SlotHoldRadius = 1.0f, SharedSlotArrivalRadius = 1.8f, SharedSlotHoldRadius = 1.5f;
+        // Step 21: on Execute each entry member advances on his own cell inside, up to this deep and wide.
+        public const int FanDepth = 5, FanWidth = 3;
+        public const float FanRadius = 2.5f;
+
+        public static float ArrivalRadius(StackUpState state) => state.slots.Count >= state.entryTeam.Count ? SlotArrivalRadius : SharedSlotArrivalRadius;
+        public static float HoldRadius(int slots, int team) => slots >= team ? SlotHoldRadius : SharedSlotHoldRadius;
         // cos of the opening's exposure cone. The exact diagonal next to the opening (cos 0.707,
         // the classic stack spot flat on the wall) is outside it; one row farther out
         // (cos 0.894) is inside.
         public const float ExposureConeCos = 0.75f;
-        public const int MaxPeekSightChecks = 4, MaxShoulderOffset = 4, MaxSlots = 4;
+        // Step 21: a team short of slots within MaxShoulderOffset looks out to MaxWideShoulderOffset.
+        public const int MaxPeekSightChecks = 4, MaxShoulderOffset = 4, MaxWideShoulderOffset = 5, MaxSlots = 4;
         public const float SlotCoverScore = 0.4f, SmokeThreatPenalty = 0.5f;
 
         private static bool Present(RaidMember m) => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed;
@@ -123,11 +135,16 @@ namespace Helodrace.RaidAI
             if (interiorRoom != null && front.InBounds(map) && front.GetRoom(map) == interiorRoom) interiorRoom = null;
             var perp = new IntVec3(-entryDir.z, 0, entryDir.x);
             IntVec3 back1 = breachCell - entryDir, back2 = breachCell - Scale(entryDir, 2);
-            for (int pass = 0; pass < 2 && outSlots.Count < MaxSlots; pass++)
+            // Pass 0: cells against the wall or in cover; pass 1: the rest; pass 2 (Step 21), only for a team
+            // still short of a slot each: out to MaxWideShoulderOffset, so members do not share a slot.
+            for (int pass = 0; pass < 3 && outSlots.Count < MaxSlots; pass++)
+            {
+                if (pass == 2 && outSlots.Count >= teamSize) break;
+                int maxOffset = pass == 2 ? MaxWideShoulderOffset : MaxShoulderOffset;
                 for (int row = 0; row < 2 && outSlots.Count < MaxSlots; row++)
                 {
                     IntVec3 baseCell = row == 0 ? back1 : back2;
-                    for (int k = 1; k <= MaxShoulderOffset && outSlots.Count < MaxSlots; k++)
+                    for (int k = 1; k <= maxOffset && outSlots.Count < MaxSlots; k++)
                         for (int side = 1; side >= -1 && outSlots.Count < MaxSlots; side -= 2)
                         {
                             IntVec3 c = baseCell + Scale(perp, k * side);
@@ -135,11 +152,12 @@ namespace Helodrace.RaidAI
                             if (danger != null && (danger.InFunnel(faction, c) || danger.IsChoke(c))) continue;
                             if (IsInExposureCone(c, breachCell, entryDir) || c.GetRoom(map) == interiorRoom) continue;
                             bool preferred = (c + entryDir).Filled(map) || CoverUtility.TotalSurroundingCoverScore(c, map) >= SlotCoverScore;
-                            if ((pass == 0) != preferred) continue;
+                            if (pass < 2 && (pass == 0) != preferred) continue;
                             if (!map.reachability.CanReach(from, c, PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly)) continue;
                             outSlots.Add(c);
                         }
                 }
+            }
             return outSlots.Count >= (teamSize <= 2 ? 1 : 2);
         }
 
@@ -223,8 +241,9 @@ namespace Helodrace.RaidAI
             state.barrier = barrier;
             state.slots.AddRange(slots);
             state.entryTeam.AddRange(entryTeam);
+            float hold = HoldRadius(slots.Count, entryTeam.Count);
             for (int i = 0; i < entryTeam.Count; i++)
-                RaidDuties.Order(entryTeam[i], RaidOrder.Move, slots[i % slots.Count], SlotHoldRadius, tick);
+                RaidDuties.Order(entryTeam[i], RaidOrder.Move, slots[i % slots.Count], hold, tick);
             squad.RecordDecision("StackUp:Forming", tick);
             return true;
         }
@@ -261,7 +280,7 @@ namespace Helodrace.RaidAI
             if (!perimeter && (room == null || room.PsychologicallyOutdoors))
             {
                 // A broken wall opens the room to the outside: the breach is through, the team goes in.
-                if (state.barrier != null && state.stage == StackUpStage.Prep) StartExecute(squad, state, tick);
+                if (state.barrier != null && state.stage == StackUpStage.Prep) StartExecute(squad, state, map, tick);
                 else if (state.barrier != null && state.stage == StackUpStage.Execute)
                 {
                     if (tick - state.stageStartTick >= ExecuteTimeoutTicks) Abort(squad, "StackUp:Breached", tick, false);
@@ -293,15 +312,16 @@ namespace Helodrace.RaidAI
         private static void TickForming(RaidUnit squad, StackUpState state, int present, int tick)
         {
             int arrived = 0;
+            float arrival = ArrivalRadius(state), hold = HoldRadius(state.slots.Count, state.entryTeam.Count);
             for (int i = 0; i < state.entryTeam.Count; i++)
             {
                 RaidMember m = state.entryTeam[i];
                 if (!Present(m) || m.order == RaidOrder.Withdraw) continue;
                 IntVec3 slot = state.slots[i % state.slots.Count];
-                if (!m.pawn.Position.InHorDistOf(slot, SlotArrivalRadius)) continue;
+                if (!m.pawn.Position.InHorDistOf(slot, arrival)) continue;
                 arrived++;
                 // On the wall: hold there until the team goes in.
-                if (!m.funnelHold) RaidDuties.Order(m, RaidOrder.Hold, slot, SlotHoldRadius, tick);
+                if (!m.funnelHold) RaidDuties.Order(m, RaidOrder.Hold, slot, hold, tick);
             }
             int elapsed = tick - state.stageStartTick;
             if (arrived >= System.Math.Max(1, (present * 2 + 2) / 3) || arrived >= 1 && elapsed >= FormingLateTicks)
@@ -430,7 +450,7 @@ namespace Helodrace.RaidAI
                     return;
                 }
                 // Through: the team goes in at once.
-                StartExecute(squad, state, tick);
+                StartExecute(squad, state, map, tick);
                 return;
             }
             bool anyPending = false;
@@ -440,21 +460,85 @@ namespace Helodrace.RaidAI
             bool ready = !state.prepOrdnanceIssued && tick - state.stageStartTick >= PrepReadyTicks
                 || state.prepOrdnanceIssued && !anyPending && tick - state.prepOrdnanceTick >= PrepReadyTicks
                 || tick - state.stageStartTick >= PrepTimeoutTicks;
-            if (ready) StartExecute(squad, state, tick);
+            if (ready) StartExecute(squad, state, map, tick);
         }
 
-        private static void StartExecute(RaidUnit squad, StackUpState state, int tick)
+        private static void StartExecute(RaidUnit squad, StackUpState state, Map map, int tick)
         {
             state.stage = StackUpStage.Execute;
             state.stageStartTick = tick;
             squad.RecordDecision("StackUp:Execute", tick);
-            // Everyone goes through together.
+            ComputeInteriorFanOut(state, map, map != null ? MapComponent_RaidDanger.For(map) : null, squad.force.faction, state.fanCells);
+            // Everyone goes through together, each to his own cell inside.
             for (int i = 0; i < state.entryTeam.Count; i++)
             {
                 RaidMember m = state.entryTeam[i];
+                IntVec3 cell = i < state.fanCells.Count ? state.fanCells[i] : state.interiorCell;
                 if (Present(m) && m.order != RaidOrder.Withdraw)
-                    RaidDuties.Order(m, RaidOrder.Advance, state.interiorCell, RaidSquadBrain.RoomEntryRadius, tick);
+                    RaidDuties.Order(m, RaidOrder.Advance, cell, FanRadius, tick);
             }
+        }
+
+        /// <summary>
+        /// Step 21: one distinct cell inside per entry member, filled into <paramref name="fanCells"/> in
+        /// team order. Cells lie up to <see cref="FanDepth"/> deep along the entry direction from the
+        /// interior cell and <see cref="FanWidth"/> to either side, in the interior cell's room (and past
+        /// the breach for a perimeter wall), standable, not a door, out of fatal funnels and free of
+        /// pawns other than the team. Cells not next to one already taken come first; nearer ones before
+        /// farther. A room with too few such cells gives the rest the interior cell itself.
+        /// </summary>
+        public static void ComputeInteriorFanOut(StackUpState state, Map map, MapComponent_RaidDanger danger, Faction faction, List<IntVec3> fanCells)
+        {
+            fanCells.Clear();
+            int team = state.entryTeam.Count;
+            if (team == 0) return;
+            IntVec3 origin = state.interiorCell;
+            if (map == null || !origin.InBounds(map))
+            {
+                for (int i = 0; i < team; i++) fanCells.Add(origin);
+                return;
+            }
+            Room room = origin.GetRoom(map);
+            IntVec3 dir = state.entryDir, perp = new IntVec3(-dir.z, 0, dir.x);
+            bool perimeter = state.targetRoomId < 0;
+            int width = 2 * FanWidth + 1, total = (FanDepth + 1) * width;
+            for (int pass = 0; pass < 2 && fanCells.Count < team; pass++)
+                // Rings of growing size: the interior cell, then the cells round it within the fan.
+                for (int ring = 0; ring <= FanDepth + FanWidth && fanCells.Count < team; ring++)
+                    for (int n = 0; n < total && fanCells.Count < team; n++)
+                    {
+                        int d = n / width, lat = n % width - FanWidth;
+                        if (d + System.Math.Abs(lat) != ring) continue;
+                        IntVec3 c = origin + Scale(dir, d) + Scale(perp, lat);
+                        if (fanCells.Contains(c) || !FanCellOk(state, c, map, room, danger, faction, perimeter)) continue;
+                        if (pass == 0 && NextToAny(c, fanCells)) continue;
+                        fanCells.Add(c);
+                    }
+            while (fanCells.Count < team) fanCells.Add(origin);
+        }
+
+        private static bool NextToAny(IntVec3 c, List<IntVec3> cells)
+        {
+            for (int i = 0; i < cells.Count; i++)
+                if (System.Math.Abs(cells[i].x - c.x) <= 1 && System.Math.Abs(cells[i].z - c.z) <= 1) return true;
+            return false;
+        }
+
+        private static bool FanCellOk(StackUpState state, IntVec3 c, Map map, Room room, MapComponent_RaidDanger danger, Faction faction, bool perimeter)
+        {
+            if (!c.InBounds(map) || !c.Standable(map) || c.GetDoor(map) != null || c.GetRoom(map) != room) return false;
+            // Through a perimeter wall the open air may be one room on both sides: only the far side counts.
+            if (perimeter && (c.x - state.breachCell.x) * state.entryDir.x + (c.z - state.breachCell.z) * state.entryDir.z <= 0) return false;
+            if (danger != null && faction != null && danger.InFunnel(faction, c)) return false;
+            List<Thing> things = map.thingGrid.ThingsListAtFast(c);
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (!(things[i] is Pawn p) || p.Dead || p.Downed) continue;
+                bool member = false;
+                for (int k = 0; k < state.entryTeam.Count && !member; k++) member = state.entryTeam[k].pawn == p;
+                if (!member) return false;
+            }
+            return true;
         }
 
         // ---- Step 16: breaking a wall or a locked door in the breach ----

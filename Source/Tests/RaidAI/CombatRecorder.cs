@@ -170,6 +170,16 @@ public sealed class CombatRecorder : GameComponent
     private float peakSpread;
     private readonly Dictionary<RaidUnit, int> lastWallSplitTick = new Dictionary<RaidUnit, int>();
 
+    // Step 21: standing raiders sharing one tile, sampled every 10 ticks. A pile on one cell for
+    // PileHoldTicks or more counts once as a held pile.
+    public const int PileHoldTicks = 60, TileStackDedupTicks = 120;
+    private int stationaryStackFrames, peakSameTile, stackedPairs, heldPiles, peakSameTileTick = -1, lastTileStackAnomalyTick = -99999;
+    private IntVec3 peakSameTileCell = IntVec3.Invalid;
+    private readonly Dictionary<IntVec3, List<Pawn>> tileOccupants = new Dictionary<IntVec3, List<Pawn>>();
+    private readonly Dictionary<IntVec3, int> pileSince = new Dictionary<IntVec3, int>();
+    private readonly HashSet<IntVec3> pileCounted = new HashSet<IntVec3>();
+    private readonly List<IntVec3> pileScratch = new List<IntVec3>();
+
     private readonly Dictionary<int, PawnState> states = new Dictionary<int, PawnState>();
     private readonly Dictionary<RaidUnit, string> lastDecision = new Dictionary<RaidUnit, string>();
     private readonly Dictionary<RaidUnit, StackUpStage> lastStackStage = new Dictionary<RaidUnit, StackUpStage>();
@@ -817,6 +827,7 @@ public sealed class CombatRecorder : GameComponent
         }
 
         if (tick % 10 == 0) SampleSpread(tick);
+        if (tick % 10 == 0) SampleSameTile(tick);
         if (tick % WallSplitCheckTicks == 0) CheckWallSplits(tick);
 
         // Colonist casualties
@@ -849,6 +860,52 @@ public sealed class CombatRecorder : GameComponent
                 spreadSamples++;
                 if (max > peakSpread) { peakSpread = max; peakSpreadTick = tick; peakSpreadSquad = u.number; }
             }
+    }
+
+    /// <summary>
+    /// Step 21: standing, not moving raiders that share one cell. Counts frames with any such pile, the
+    /// most on one cell, pairs, and piles held <see cref="PileHoldTicks"/>+; three on a cell, or two of a
+    /// squad that is stacking up, is an anomaly.
+    /// </summary>
+    private void SampleSameTile(int tick)
+    {
+        foreach (List<Pawn> list in tileOccupants.Values) list.Clear();
+        foreach (Pawn p in raiders)
+        {
+            if (!p.Spawned || p.Dead || p.Downed || p.Map != map || p.pather?.Moving == true) continue;
+            if (!tileOccupants.TryGetValue(p.Position, out List<Pawn> list)) tileOccupants[p.Position] = list = new List<Pawn>(2);
+            list.Add(p);
+        }
+        bool any = false;
+        foreach (KeyValuePair<IntVec3, List<Pawn>> kv in tileOccupants)
+        {
+            int n = kv.Value.Count;
+            if (n < 2) continue;
+            any = true;
+            stackedPairs += n * (n - 1) / 2;
+            if (n > peakSameTile) { peakSameTile = n; peakSameTileTick = tick; peakSameTileCell = kv.Key; }
+            if (!pileSince.ContainsKey(kv.Key)) pileSince[kv.Key] = tick;
+            else if (tick - pileSince[kv.Key] >= PileHoldTicks && pileCounted.Add(kv.Key)) heldPiles++;
+            bool stacking = false;
+            foreach (Pawn p in kv.Value)
+            {
+                RaidMember m = Registry?.MemberOf(p);
+                if (m != null && RaidSquadBrain.SquadOf(m).HasActiveStackUp) stacking = true;
+            }
+            if ((n >= 3 || stacking) && tick - lastTileStackAnomalyTick >= TileStackDedupTicks)
+            {
+                lastTileStackAnomalyTick = tick;
+                string who = string.Join(", ", kv.Value.Select(p => $"`{p.LabelShort}` #{p.thingIDNumber} ({Registry?.MemberOf(p)?.order}, {p.CurJobDef?.defName})"));
+                anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Same-tile stack ({n}{(stacking ? ", stack-up" : "")})**: {who} at {kv.Key}");
+                WriteEvent(tick, "SameTile", $"\"x\":{kv.Key.x},\"z\":{kv.Key.z},\"n\":{n},\"stackUp\":{(stacking ? "true" : "false")}");
+            }
+        }
+        if (any) stationaryStackFrames++;
+        // Piles that broke up start over.
+        pileScratch.Clear();
+        foreach (IntVec3 c in pileSince.Keys)
+            if (!tileOccupants.TryGetValue(c, out List<Pawn> list) || list.Count < 2) pileScratch.Add(c);
+        foreach (IntVec3 c in pileScratch) { pileSince.Remove(c); pileCounted.Remove(c); }
     }
 
     /// <summary>Two members of one squad breaking walls or doors more than <see cref="WallSplitDistance"/> cells apart at once.</summary>
@@ -939,6 +996,7 @@ public sealed class CombatRecorder : GameComponent
         sb.AppendLine($"- **Reflexes & Ordnance**: Reflex decisions = **{reflexCount}**, Grenade throws = **{ordnanceCount}**, Total hits = {totalHits}, Job-loop errors = **{CombatRecorderPatches.JobLoopErrors}**");
         double avgSpread = spreadSamples > 0 ? spreadSum / spreadSamples : 0.0;
         sb.AppendLine($"- **Cohesion**: AvgSpread = **{Num(avgSpread)}**, PeakSpread = **{Num(peakSpread)}** (squad #{peakSpreadSquad} at t+{(peakSpreadTick < 0 ? 0 : peakSpreadTick - raidTick)}), U-Turns = **{uTurns}**, Multi-wall splits = **{wallSplits}**, Approach stack-ups = **{approachStacks}**, Approach march decisions = {approachMarches}");
+        sb.AppendLine($"- **Same-Tile Stack (frames / peak)**: **{stationaryStackFrames}** / **{peakSameTile}** (peak at {peakSameTileCell} t+{(peakSameTileTick < 0 ? 0 : peakSameTileTick - raidTick)}), stacked pairs = {stackedPairs}, piles held {PileHoldTicks}t+ = **{heldPiles}**");
         if (scenarioNotes.Count > 0)
         {
             sb.AppendLine();

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -47,7 +48,8 @@ namespace Helodrace.RaidAI
             // An external suppression reaction (CE) goes first; a pinned pawn in cover does not
             // leave its spot except to withdraw (design 10.3, 10.4). Pinned in the open, it keeps going.
             if (SuppressionService.IsReacting(pawn) || RaidDuties.PinnedInPlace(pawn, duty)) return null;
-            if (!exit) return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion);
+            // Step 21: members sharing one focus spread over free cells around it instead of piling on one tile.
+            if (!exit) return RaidDuties.Goto(pawn, duty.focus.Cell, locomotion, RaidDuties.SpreadRadius(duty.radius, 2f));
             // Already on the edge: any step starts the Goto, whose first tick on an exit cell leaves the map.
             IntVec3 target = duty.focus.Cell;
             if (pawn.Position.OnEdge(pawn.Map) && pawn.Position.InHorDistOf(target, 3f)) target = RaidDuties.StepAside(pawn);
@@ -67,10 +69,20 @@ namespace Helodrace.RaidAI
             // A pinned pawn in cover outside the radius waits where it is instead of walking in.
             if (!pawn.Position.InHorDistOf(duty.focus.Cell, System.MathF.Max(1f, duty.radius)) && !RaidDuties.PinnedInPlace(pawn, duty))
             {
-                Job go = RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog);
+                Job go = RaidDuties.Goto(pawn, duty.focus.Cell, LocomotionUrgency.Jog, RaidDuties.SpreadRadius(duty.radius, 2f));
                 if (go != null) return go;
                 // Step 18: a focus out of reach for now is waited out in combat stance, not left to
                 // the vanilla wander node below this one.
+            }
+            else if (RaidDuties.ShouldUnstack(pawn) && !RaidDuties.PinnedInPlace(pawn, duty))
+            {
+                // Step 21: two pawns on one tile. Only one of them steps off, so they do not swap tiles.
+                IntVec3 free = RaidDuties.PickUnoccupiedCell(pawn, duty.focus.Cell, RaidDuties.SpreadRadius(duty.radius, 2.5f));
+                if (free.IsValid && free != pawn.Position && !RaidDuties.HasOtherLivePawn(pawn.Map, free, pawn))
+                {
+                    Job step = RaidDuties.Goto(pawn, free, LocomotionUrgency.Jog);
+                    if (step != null) return step;
+                }
             }
             // Short waits: targets and Duty changes are picked up again within about a second.
             return JobMaker.MakeJob(JobDefOf.Wait_Combat, Rand.RangeInclusive(60, 90), true);
@@ -108,15 +120,88 @@ namespace Helodrace.RaidAI
             duty.def != RaidDutyDefOf.HD_RaidWithdraw && SuppressionService.State(pawn) == SuppressionState.Pinned
             && CoverUtility.TotalSurroundingCoverScore(pawn.Position, pawn.Map) >= PinnedCoverScore;
 
-        public static Job Goto(Pawn pawn, IntVec3 cell, LocomotionUrgency urgency)
+        /// <summary>The spread radius for a shared focus: the Duty radius kept between <paramref name="min"/> and 5 cells.</summary>
+        public static float SpreadRadius(float dutyRadius, float min) => System.MathF.Min(System.MathF.Max(dutyRadius, min), 5f);
+
+        /// <summary>Whether another standing pawn is on the cell. No allocation.</summary>
+        public static bool HasOtherLivePawn(Map map, IntVec3 cell, Pawn self)
+        {
+            if (map == null || !cell.InBounds(map)) return false;
+            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < things.Count; i++)
+                if (things[i] is Pawn p && p != self && !p.Dead && !p.Downed) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Step 21: whether this pawn is the one to step off a tile it shares with another standing pawn.
+        /// A pawn passing through is ignored. Of two of one faction the higher thingIDNumber steps off,
+        /// so both never step aside at once and swap tiles; a pawn of another faction is always yielded to.
+        /// </summary>
+        public static bool ShouldUnstack(Pawn pawn)
+        {
+            Map map = pawn.Map;
+            if (map == null) return false;
+            List<Thing> things = map.thingGrid.ThingsListAtFast(pawn.Position);
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (!(things[i] is Pawn p) || p == pawn || p.Dead || p.Downed || p.pather != null && p.pather.Moving) continue;
+                if (p.Faction != pawn.Faction || p.thingIDNumber < pawn.thingIDNumber) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Step 21: the target itself when it is free, else the nearest cell within the spread radius
+        /// (2 to 6 cells) that is standable, not a door, free of other standing pawns and destination
+        /// reservations, out of the faction's fatal funnels and reachable. A target that is not standable
+        /// is first moved to a standable cell near it; one out of reach is returned as is, and so is one
+        /// with no free cell round it. Invalid without a map or target.
+        /// </summary>
+        public static IntVec3 PickUnoccupiedCell(Pawn pawn, IntVec3 target, float spreadRadius)
+        {
+            if (pawn?.Map == null || !target.IsValid) return IntVec3.Invalid;
+            Map map = pawn.Map;
+            if (!target.InBounds(map)) return IntVec3.Invalid;
+            Faction faction = pawn.Faction;
+            MapComponent_RaidDanger danger = faction != null ? MapComponent_RaidDanger.For(map) : null;
+            PawnDestinationReservationManager reservations = map.pawnDestinationReservationManager;
+            // Only a taken target is swapped: a focus out of reach stays one (Step 18 waits it out), not a cell beside it.
+            if (!target.Standable(map)) target = CellFinder.StandableCellNear(target, map, 3);
+            if (!target.IsValid || !pawn.CanReach(target, PathEndMode.OnCell, Danger.Deadly)) return target;
+            if (!HasOtherLivePawn(map, target, pawn) && reservations.CanReserve(target, pawn)) return target;
+            float radius = System.MathF.Min(System.MathF.Max(spreadRadius, 2f), 6f);
+            int count = GenRadial.NumCellsInRadius(radius);
+            for (int i = 1; i < count; i++)
+            {
+                IntVec3 c = target + GenRadial.RadialPattern[i];
+                if (!c.InBounds(map) || !c.Standable(map) || c.GetDoor(map) != null) continue;
+                if (HasOtherLivePawn(map, c, pawn) || !reservations.CanReserve(c, pawn)) continue;
+                if (danger != null && danger.InFunnel(faction, c)) continue;
+                if (!pawn.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) continue;
+                return c;
+            }
+            // A tight hallway with no free cell: the target as before.
+            return target;
+        }
+
+        /// <summary>
+        /// A Goto to the cell, or null when there is nothing to walk. With a spread radius (Step 21) a
+        /// cell taken by another pawn or reserved is swapped for a free one near it. The destination is
+        /// reserved so the next member sharing the focus picks another cell.
+        /// </summary>
+        public static Job Goto(Pawn pawn, IntVec3 cell, LocomotionUrgency urgency, float spreadRadius = 0f)
         {
             if (!cell.InBounds(pawn.Map)) return null;
-            if (!cell.Standable(pawn.Map)) cell = CellFinder.StandableCellNear(cell, pawn.Map, 3);
+            if (spreadRadius > 0f) cell = PickUnoccupiedCell(pawn, cell, spreadRadius);
+            else if (!cell.Standable(pawn.Map)) cell = CellFinder.StandableCellNear(cell, pawn.Map, 3);
             if (!cell.IsValid || cell == pawn.Position || !pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)) return null;
             // The destination is claimed so friendly shooting-position searches spread around it.
             if (GameComponent_RaidForces.Instance?.MemberOf(pawn) != null)
                 MapComponent_RaidSpatialField.For(pawn.Map)?.RecordPosition(pawn.Faction, pawn.thingIDNumber, cell, IntVec3.Invalid, GenTicks.TicksGame);
             Job job = JobMaker.MakeJob(JobDefOf.Goto, cell);
+            PawnDestinationReservationManager reservations = pawn.Map.pawnDestinationReservationManager;
+            if (reservations.CanReserve(cell, pawn)) reservations.Reserve(pawn, job, cell);
             job.locomotionUrgency = urgency;
             // Re-checked like vanilla fight jobs, so an enemy seen on the way is handled by the nodes above.
             job.expiryInterval = 120;

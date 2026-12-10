@@ -73,8 +73,8 @@ $null = $sb.AppendLine("- **Video**: $(if ($NoVideo) { 'disabled' } else { "${Wi
 $null = $sb.AppendLine("- **Scenarios x modes**: $($Scenarios -join ', ') x $($Modes -join ', ')")
 $null = $sb.AppendLine("- **Ticks per run**: $(if ($Ticks -gt 0) { $Ticks } else { "notrap $NotrapTicks, encounter $EncounterTicks, default $DefaultTicks" })")
 $null = $sb.AppendLine()
-$null = $sb.AppendLine('| Scenario | Mode | Ticks | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Spread (Avg/Peak) | U-Turns | Wall Splits | Approach Stack-Ups | Reflexes | Grenades | Anomalies | Links |')
-$null = $sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+$null = $sb.AppendLine('| Scenario | Mode | Ticks | Status | Video (MB) | Raiders (spawn/down/dead) | Colonists (spawn/down/dead) | Breach Tool | Wall Bash (Melee/Mine) | Stack-Up (F/P/E/B) | Spread (Avg/Peak) | U-Turns | Wall Splits | Approach Stack-Ups | Tile Stack (frames/peak/held) | Reflexes | Grenades | Anomalies | Links |')
+$null = $sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
 
 $anomalySections = [Text.StringBuilder]::new()
 foreach ($r in $results) {
@@ -95,6 +95,9 @@ foreach ($r in $results) {
     $uTurns = Get-ReportValue $report 'U-Turns = \*\*(\d+)\*\*'
     $splits = Get-ReportValue $report 'Multi-wall splits = \*\*(\d+)\*\*'
     $approach = Get-ReportValue $report 'Approach stack-ups = \*\*(\d+)\*\*'
+    $tileFrames = Get-ReportValue $report 'Same-Tile Stack \(frames / peak\)\*\*: \*\*(\d+)\*\*'
+    $tilePeak = Get-ReportValue $report 'Same-Tile Stack \(frames / peak\)\*\*: \*\*\d+\*\* / \*\*(\d+)\*\*'
+    $tileHeld = Get-ReportValue $report 'piles held \d+t\+ = \*\*(\d+)\*\*'
     $reflex = Get-ReportValue $report 'Reflex decisions = \*\*(\d+)\*\*'
     $grenades = Get-ReportValue $report 'Grenade throws = \*\*(\d+)\*\*'
     $anomalyCount = Get-ReportValue $report '## Detected Anomalies \((\d+)\)'
@@ -102,7 +105,7 @@ foreach ($r in $results) {
     foreach ($f in @('combat.mp4', 'replay.html', 'report.md')) {
         if (Test-Path -LiteralPath (Join-Path $r.Out $f)) { $links += "[$f]($($r.Run)/$f)" }
     }
-    $null = $sb.AppendLine("| ``$($r.Scenario)`` | ``$($r.Mode)`` | $($r.Ticks) | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $avgSpread/$peakSpread | $uTurns | $splits | $approach | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
+    $null = $sb.AppendLine("| ``$($r.Scenario)`` | ``$($r.Mode)`` | $($r.Ticks) | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $avgSpread/$peakSpread | $uTurns | $splits | $approach | $tileFrames/$tilePeak/$tileHeld | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
 
     $null = $anomalySections.AppendLine()
     $setup = [regex]::Match($report, '(?ms)^## Scenario Setup\r?\n(.*?)(?=^## |\z)')

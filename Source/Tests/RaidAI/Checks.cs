@@ -602,6 +602,7 @@ public sealed class Checks : GameComponent
             case 27:
             {
                 CheckStep20NearOpening(tick);
+                CheckStep21(tick);
                 // The labels are drawn in a real GUI repaint pass, with only the mod setting on.
                 BeginOverlayGuiCheck();
                 step = 24; deadline = tick + 6000;
@@ -1720,7 +1721,7 @@ public sealed class Checks : GameComponent
             RaidSquadBrain.Review(squad, tick);
             StackUpState stack = squad.StackUp;
             RaidUnit entry = squad.children.FirstOrDefault(t => t.members.All(m => m.order == RaidOrder.Move && stack.slots.Contains(m.orderFocus)
-                && m.orderRadius == RaidStackUp.SlotHoldRadius && stack.entryTeam.Contains(m)));
+                && m.orderRadius == RaidStackUp.HoldRadius(stack.slots.Count, stack.entryTeam.Count) && stack.entryTeam.Contains(m)));
             List<RaidMember> outside = squad.children.Where(t => t != entry).SelectMany(t => t.members).Where(m => m.order == RaidOrder.Support).ToList();
             Check(squad.HasActiveStackUp && stack.stage == StackUpStage.Forming && stack.breachCell == door && stack.interiorCell == interior
                     && entry != null && entry.members.All(m => m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidMove)
@@ -2696,6 +2697,13 @@ public sealed class Checks : GameComponent
 
     private static IntVec3 Times(IntVec3 v, int k) => new IntVec3(v.x * k, 0, v.z * k);
 
+    // Step 21: on Execute each entry member advances on his own fan-out cell inside.
+    private static bool FannedIn(StackUpState stack, RaidMember m)
+    {
+        int i = stack.entryTeam.IndexOf(m);
+        return i >= 0 && i < stack.fanCells.Count && m.orderFocus == stack.fanCells[i] && m.orderRadius == RaidStackUp.FanRadius;
+    }
+
     private static string StackText(RaidUnit squad) =>
         $"{squad.StackUp.stage} breach {squad.StackUp.breachCell} slots [{string.Join(" ", squad.StackUp.slots)}] decision {squad.lastDecision}";
 
@@ -2728,7 +2736,7 @@ public sealed class Checks : GameComponent
         var slots = new List<IntVec3>();
         bool open = RaidStackUp.ComputeStackSlots(door, entryDir, from, map, Danger, low, slots);
         bool SlotOk(IntVec3 c, Faction f) => c.Standable(map) && c.GetRoom(map) != room && !RaidStackUp.IsInExposureCone(c, door, entryDir)
-            && !Danger.InFunnel(f, c) && !Danger.IsChoke(c) && (c.z == door.z - 1 || c.z == door.z - 2) && Math.Abs(c.x - door.x) <= RaidStackUp.MaxShoulderOffset;
+            && !Danger.InFunnel(f, c) && !Danger.IsChoke(c) && (c.z == door.z - 1 || c.z == door.z - 2) && Math.Abs(c.x - door.x) <= RaidStackUp.MaxWideShoulderOffset;
         Check(open && slots.Count == RaidStackUp.MaxSlots && slots.All(c => SlotOk(c, low)) && slots.Take(2).All(c => c.z == door.z - 1 && Math.Abs(c.x - door.x) == 1),
             $"Step 14: {slots.Count} stack slots on the south door's exterior shoulders, the two flat on the wall first ({string.Join(" ", slots)})");
         Danger.Record(low, DangerKind.Hit, new IntVec3(146, 0, 177), 901401, 10f, IntVec3.Invalid, tick);
@@ -2839,7 +2847,7 @@ public sealed class Checks : GameComponent
             RaidStackUp.TickUnit(squad, map, t);
             int executeTick = t;
             Check(stack.stage == StackUpStage.Execute && squad.lastDecision == "StackUp:Execute"
-                    && team.All(m => m.order == RaidOrder.Advance && m.orderFocus == stack.interiorCell && m.orderTick == executeTick
+                    && team.All(m => m.order == RaidOrder.Advance && FannedIn(stack, m) && m.orderTick == executeTick
                         && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidAdvance),
                 $"Step 14: {RaidStackUp.PrepReadyTicks} ticks after the frag the whole entry team gets HD_RaidAdvance together ({OrdersText(team)})");
             // The review leaves the running stack-up alone.
@@ -3154,7 +3162,7 @@ public sealed class Checks : GameComponent
             door.Destroy(DestroyMode.KillFinalize);
             t += RaidStackUp.StackTickInterval;
             RaidStackUp.TickUnit(squad, map, t);
-            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && m.orderFocus == stack.interiorCell && m.orderTick == t),
+            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && FannedIn(stack, m) && m.orderTick == t),
                 $"Step 16: once the door is broken the entry team advances in together ({OrdersText(team)}; {StackText(squad)})");
             stack.Clear();
         }
@@ -3428,7 +3436,7 @@ public sealed class Checks : GameComponent
             t += RaidStackUp.StackTickInterval;
             RaidStackUp.TickUnit(squad, map, t);
             int executeTick = t;
-            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && m.orderFocus == stack.interiorCell && m.orderTick == executeTick),
+            Check(stack.stage == StackUpStage.Execute && team.All(m => m.order == RaidOrder.Advance && FannedIn(stack, m) && m.orderTick == executeTick),
                 $"Step 17: once the wall is broken the entry team goes through together ({OrdersText(team)}; {StackText(squad)})");
             RaidStackUp.TickUnit(squad, map, executeTick + RaidStackUp.PerimeterExecuteTicks);
             Check(!squad.HasActiveStackUp && squad.lastDecision == "StackUp:Breached", $"Step 17: the perimeter breach ends after the surge ({squad.lastDecision})");
@@ -3720,6 +3728,141 @@ public sealed class Checks : GameComponent
         }
         finally { Discard(s20Pawns); Clear(S20Area); }
         Write("Step 20: breach on the squad's side of a compound open only on the far side, stack-up at the wall and the direct way in checked");
+    }
+
+    // ---- Step 21: no two pawns on one tile ----
+
+    // Synchronous, in the cleared Step 20 area (east of the Step 17 lockout walls at x 130).
+    private void CheckStep21(int tick)
+    {
+        Step21_SharedOrderSpreadsAcrossDistinctTiles(tick);
+        Step21_SameTileHoldUnstacksDeterministically(tick);
+        Step21_StackUpExecuteFansOutInsideRoom(tick);
+        Write("Step 21: shared focus spread, same-tile unstacking and Execute fan-out checked");
+    }
+
+    // Four members sent to one Support or Advance focus each reserve their own cell, and standing there stop.
+    private void Step21_SharedOrderSpreadsAcrossDistinctTiles(int tick)
+    {
+        Clear(S20Area);
+        List<Pawn> pawns = Generate(S20Faction, 1500, out RaidForce force);
+        try
+        {
+            List<RaidMember> all = force.roots.Single().members.ToList();
+            for (int i = 0; i < all.Count; i++) Place(all[i].pawn, new IntVec3(136 + i % 6, 0, 136 + i / 6));
+            force.UpdateCommand(tick);
+            List<Pawn> four = all.Take(4).Select(m => m.pawn).ToList();
+            var cases = new[]
+            {
+                (def: RaidDutyDefOf.HD_RaidSupport, giver: (ThinkNode_JobGiver)new JobGiver_RaidHoldPosition(), focus: new IntVec3(140, 0, 152), radius: 2f),
+                (def: RaidDutyDefOf.HD_RaidAdvance, giver: (ThinkNode_JobGiver)new JobGiver_RaidGotoFocus(), focus: new IntVec3(146, 0, 160), radius: 3f),
+            };
+            foreach (var c in cases)
+            {
+                var dests = new List<IntVec3>();
+                foreach (Pawn p in four)
+                {
+                    p.mindState.duty = new PawnDuty(c.def, c.focus, c.radius);
+                    Job job = Give(c.giver, p);
+                    dests.Add(job != null && job.def == JobDefOf.Goto ? job.targetA.Cell : IntVec3.Invalid);
+                }
+                bool distinct = dests.All(d => d.IsValid) && dests.Distinct().Count() == four.Count
+                    && dests.All(d => d.InHorDistOf(c.focus, RaidDuties.SpreadRadius(c.radius, 2f) + 0.01f) && d.Standable(map));
+                // Standing on the reserved cells, nobody shares a tile and nobody walks on.
+                for (int i = 0; i < four.Count; i++) if (dests[i].IsValid) Teleport(four[i], dests[i]);
+                int pairs = 0;
+                for (int i = 0; i < four.Count; i++)
+                    for (int j = i + 1; j < four.Count; j++)
+                        if (four[i].Position == four[j].Position) pairs++;
+                var again = four.Select(p => Give(new JobGiver_RaidHoldPosition(), p)).ToList();
+                bool stopped = again.All(j => j != null && j.def == JobDefOf.Wait_Combat);
+                Check(distinct && pairs == 0 && stopped,
+                    $"Step 21: four members given one {c.def.defName} focus {c.focus} reserve {dests.Distinct().Count()} distinct cells ({string.Join(" ", dests)}), {pairs} pairs share a tile and they stop there ({string.Join(",", again.Select(j => j?.def.defName ?? "null"))})");
+            }
+        }
+        finally { Discard(pawns); Clear(S20Area); }
+    }
+
+    // Two members on one cell under Hold: the higher thingIDNumber steps to a free cell next to it, the lower stays.
+    private void Step21_SameTileHoldUnstacksDeterministically(int tick)
+    {
+        Clear(S20Area);
+        List<Pawn> pawns = Generate(S20Faction, 1500, out RaidForce force);
+        try
+        {
+            List<RaidMember> all = force.roots.Single().members.ToList();
+            IntVec3 cell = new IntVec3(146, 0, 146);
+            // The rest stand well away; the pair under test spawns on the same cell.
+            for (int i = 2; i < all.Count; i++) Place(all[i].pawn, new IntVec3(136 + i % 6, 0, 136 + i / 6));
+            Place(all[0].pawn, cell);
+            Place(all[1].pawn, cell);
+            force.UpdateCommand(tick);
+            Pawn low = all[0].pawn.thingIDNumber < all[1].pawn.thingIDNumber ? all[0].pawn : all[1].pawn;
+            Pawn high = low == all[0].pawn ? all[1].pawn : all[0].pawn;
+            foreach (Pawn p in new[] { low, high }) p.mindState.duty = new PawnDuty(RaidDutyDefOf.HD_RaidHold, cell, 2f);
+            bool shared = low.Position == cell && high.Position == cell && RaidDuties.HasOtherLivePawn(map, cell, low);
+            Job lowJob = Give(new JobGiver_RaidHoldPosition(), low), highJob = Give(new JobGiver_RaidHoldPosition(), high);
+            IntVec3 to = highJob != null && highJob.def == JobDefOf.Goto ? highJob.targetA.Cell : IntVec3.Invalid;
+            Check(shared && lowJob?.def == JobDefOf.Wait_Combat && to.IsValid && to != cell && to.InHorDistOf(cell, 1.5f) && !RaidDuties.HasOtherLivePawn(map, to, high),
+                $"Step 21: on one tile under Hold the lower id #{low.thingIDNumber} stays ({lowJob?.def.defName}) and the higher #{high.thingIDNumber} steps to {to} ({highJob?.def.defName})");
+            // Once apart, neither moves again: no ping-pong.
+            if (to.IsValid) Teleport(high, to);
+            Job lowAfter = Give(new JobGiver_RaidHoldPosition(), low), highAfter = Give(new JobGiver_RaidHoldPosition(), high);
+            Check(low.Position != high.Position && lowAfter?.def == JobDefOf.Wait_Combat && highAfter?.def == JobDefOf.Wait_Combat,
+                $"Step 21: once apart both hold their tiles ({low.Position} {lowAfter?.def.defName}, {high.Position} {highAfter?.def.defName})");
+        }
+        finally { Discard(pawns); Clear(S20Area); }
+    }
+
+    // A roofed 7x7 room (walls 140..148 x 176..184) with a south door at (144,176); the Marine entry team
+    // stacks up on it and on Execute each member advances on his own cell inside.
+    private void Step21_StackUpExecuteFansOutInsideRoom(int tick)
+    {
+        Clear(S20Area);
+        IntVec3 door = new IntVec3(144, 0, 176);
+        for (int x = 140; x <= 148; x++)
+            for (int z = 176; z <= 184; z++)
+            {
+                var c = new IntVec3(x, 0, z);
+                if (x != 140 && x != 148 && z != 176 && z != 184) { map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed); continue; }
+                if (c == door) GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Door, ThingDefOf.WoodLog), c, map);
+                else Wall(x, z);
+            }
+        Faction high = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("HD_HelodCivilHighFaction"));
+        List<Pawn> pawns = Generate(high, 2000, out RaidForce force);
+        try
+        {
+            RaidUnit squad = force.roots.Single();
+            for (int i = 0; i < pawns.Count; i++) Place(pawns[i], new IntVec3(138 + i % 6, 0, 162 + i / 6));
+            force.UpdateCommand(tick);
+            Room room = new IntVec3(144, 0, 180).GetRoom(map);
+            var rooms = MapComponent_RaidRoomClear.For(map);
+            IntVec3 interior = rooms.FindInteriorCell(room, door, map, Danger, high);
+            List<RaidMember> team = squad.children[0].members.Where(m => m.pawn.Spawned).Take(RaidStackUp.MaxSlots).ToList();
+            bool begun = RaidStackUp.TryBegin(squad, team, door, room, interior, map, Danger, tick, assault: true);
+            StackUpState stack = squad.StackUp;
+            var slotFoci = team.Select(m => m.orderFocus).ToList();
+            Check(begun && team.Count >= 2 && stack.slots.Count >= team.Count && slotFoci.Distinct().Count() == team.Count
+                    && team.All(m => m.order == RaidOrder.Move && m.orderRadius == RaidStackUp.SlotHoldRadius),
+                $"Step 21: each of the {team.Count} entry members gets his own wall-shoulder slot with a {RaidStackUp.SlotHoldRadius} hold radius ({StackText(squad)}; {OrdersText(team)})");
+
+            // Prep done, nothing pending: the next step goes in.
+            int t = tick + RaidStackUp.StackTickInterval;
+            stack.stage = StackUpStage.Prep;
+            stack.prepPeekDone = true;
+            stack.stageStartTick = t - RaidStackUp.PrepTimeoutTicks;
+            RaidStackUp.TickUnit(squad, map, t);
+            var foci = team.Select(m => m.orderFocus).ToList();
+            Check(stack.stage == StackUpStage.Execute && stack.fanCells.Count == team.Count && foci.Distinct().Count() == team.Count
+                    && team.All(m => m.order == RaidOrder.Advance && FannedIn(stack, m)) && foci.Contains(interior)
+                    && foci.All(c => c.GetRoom(map) == room && c.Standable(map) && c.GetDoor(map) == null),
+                $"Step 21: on Execute the entry team advances on {foci.Distinct().Count()} distinct cells inside the room, not all on {interior} ({string.Join(" ", foci)}; {StackText(squad)})");
+        }
+        finally
+        {
+            Discard(pawns);
+            Clear(S20Area);
+        }
     }
 
     // Step 25: the breacher interrupted on his way to a wall takes the sledgehammer to it again after the start guard.
