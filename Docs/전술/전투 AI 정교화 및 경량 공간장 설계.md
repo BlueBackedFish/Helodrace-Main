@@ -670,4 +670,16 @@
 - **검증**:
   - 빌드 경고 0·오류 0(`Helodrace.csproj`, `RaidAI.csproj`). `RaidAIPlanner.Tests`(`dotnet run -c Release`) PASS 전부, `COMPLETE`.
   - `Start-Checks.ps1`: **최종 코드로 전 항목 PASS 한 번을 얻지 못했다.** 최종 코드 실행 `raidai-step19-chk13`~`chk21`에서 Step 19 검사 9개 중 8개는 그 지점까지 간 실행마다 PASS, 마지막 1개(접촉 시 행군 해제)는 `chk14`에서 검사 자체의 구성원 선택 버그로 실패 → 수정 후 그 지점까지 간 실행이 없어 미관측. 최다 진행 `chk14` **PASS 365**. 실패는 매번 다른 기존 장면: N2R 복도 단계 16 `Outside members ... None` 1명(`chk13`, `chk20`; Step 18 `chk2`와 같은 형태), 억제 정확도 하락 0.007 < 0.01(무작위 폰 기본 정확도 0.938, `chk15`, `chk17`), 무작위 맵에서 N1 분대 생성 칸 없음(`chk16`, 같은 맵 오류 `Tried to spawn ... out of bounds`), 저장/불러오기 전 N1 현대 분대 소멸(`chk18`), Step 14 Prep 수류탄 미지시(`chk19`), 1945 수류탄 투척자 선정(`chk21`). 같은 세션 HEAD 기준 실행(`raidai-step19-base1`)은 PASS 360 / FAIL 0. 실행 중 고친 Step 19 원인 결함: 1945 함정 뒤 다운 피격 무결정(Down·Death 예외 추가), 현대 복도 분대가 재결정 없이 깔때기를 통과(현대 훈련 예외), 독립 벽을 장벽으로 선택(반대편 도달 불가 조건), 상한 측면 실패 시 팀이 Lord 임무로 남음(화력 기지 `Support`).
-  - `Start-Profile.ps1`(24명, 1,800틱, 2쌍 교대): Vanilla `1.6397`/`2.0447`(평균 **`1.842`**), Doctrine `2.1473`/`1.6298`(평균 **`1.889`**) ms/tick → **+2.5%**. 같은 세션 HEAD Doctrine 1회 `2.0748` 대비 Step 19 첫 실행 `2.1473`(+3.5%). 실행 간 편차가 ±25%로 커서 쌍 하나만으로는 판단하지 않았다. `GameComponent_RaidForces.GameComponentTick` `0.033 ms/tick`.
+  - `Start-Profile.ps1`(24명, 1,800틱, 2쌍 교대): Vanilla `1.6397`/`2.0447`(평균 **`1.842`**), Doctrine `2.1473`/`1.6298`(평균 **`1.889`**) ms/tick → **+2.5%**. 같은 세션 HEAD Doctrine 1회 `2.0748` 대비 Step 19 첫 실행 `2.1473`(+3.5%). 실행 간 편차가 ±25%로 커서 쌍 하나만으로는 판단하지 않았다. `GameComponent_RaidForces.GameComponentTick` `0.033 ms/tick`.- **1080p 촬영** (`H:\Helodrace-RaidAI-Captures\20261210_143633_step19_cohesion`, 커밋 `dc1f6c7fd`, 서쪽 가장자리 `(0,119)` → 정착지 121칸, 4회 모두 OK):
+
+  | 시나리오 | 틱 | 퍼짐 평균/최대 | 급반전 | 다중 벽 분산 | 스택업 F/P/E/B | 돌파 공구 | 이상 |
+  |---|---|---|---|---|---|---|---|
+  | `notrap/1945` | 4800 | 23.1 / 43.0 | 0 | 6 | 1/1/1/0 | 3 | 24 |
+  | `notrap/marine` | 4800 | 12.2 / 36.1 | 0 | 4 | 1/1/1/1 | 6 | 18 |
+  | `encounter/1945` | 3600 | 24.2 / 36.4 | 0 | 1 | 0 | 0 | 3 |
+  | `encounter/marine` | 3600 | 37.4 / 102.3 | 0 | 1 | 0 | 0 | 13 |
+
+  - Step 18 궤적 분석 퍼짐(`notrap` 45~61칸, `encounter/marine` 121칸) 대비 평균이 크게 줄었다. `notrap`에서 t+138부터 약 1,750틱 동안 12명 전원이 같은 구간점(`(27,129)`→`(47,132)`→…→`(102,150)`)으로 `Advance`하며 약 10칸 폭으로 100칸을 행군했다(`frames.jsonl`).
+  - **남은 핵심 결함**: 정착지 벽 앞(`(98,148)` 부근, 목표 `(102,150)`)에서 접근이 해제되어(1945 t+1758, 해병 t+1938) Lord 강습으로 돌아가자 3틱 안에 10명이 서로 다른 벽 10곳을 두드렸다(`Multi-wall split` 최대 50칸, `Non-tool wall bash`). 이어진 스택업은 `Assault: breach perimeter wall`(Step 16 경로)이고 `Approach: stack up`은 0회. 해제 원인(`Approach: arrived` 또는 `Approach: no stack-up (...)`)은 같은 틱의 `NoContact: return to Lord`가 판단 태그를 덮어 기록에 남지 않았다. 최대 퍼짐(43·36칸)은 이 해제 뒤 녹화 끝 무렵이다.
+  - `encounter/marine` 최대 102칸은 가장자리 교전 중(깔때기 진입 9건) 값이다. 급반전은 4회 모두 0.
+  - **다음 단계 과제**: (1) 해제 원인을 남기도록 판단 기록 분리, (2) 벽 앞 해제 시 분대를 Lord에 흩뜨리지 말고 같은 장벽에 대해 `AssaultBuilding`/스택업이 이어받게, (3) 드론 운용병 엄폐 발진 칸 재도입(복도 장면 영향 해소 후), (4) `Start-Checks.ps1` 고정 장면 결정성(복도·N1 생성 칸·억제 정확도·수류탄 장면).
