@@ -13,8 +13,8 @@
       <texPath>Effects/Spark/HD_Spark_Short</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>MoteGlow</shaderType>
-      <color>(1.0,0.95,0.80)</color>
-      <drawSize>(0.45,0.45)</drawSize>
+      <color>(1.0,0.90,0.52)</color>
+      <drawSize>(0.55,0.55)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Burn</damageDef>
@@ -73,14 +73,14 @@
     <graphicData>
       <texPath>Things/Special/Fire</texPath>
       <graphicClass>Graphic_Flicker</graphicClass>
-      <shaderType>TransparentPostLight</shaderType>
-      <color>(1.0,0.97,0.86)</color>
-      <drawSize>(0.42,0.42)</drawSize>
+      <shaderType>MoteGlow</shaderType>
+      <color>(1.0,0.88,0.48)</color>
+      <drawSize>(0.55,0.55)</drawSize>
     </graphicData>
     <comps>
       <li Class="CompProperties_Glower">
-        <glowRadius>1.6</glowRadius>
-        <glowColor>(235,226,190,0)</glowColor>
+        <glowRadius>2.6</glowRadius>
+        <glowColor>(255,222,120,0)</glowColor>
       </li>
     </comps>
   </ThingDef>

@@ -22,6 +22,13 @@ namespace Helodrace
                 return;
             }
 
+            // White phosphorus makes no smoke at the burst: the screen rises from the burning wedges
+            // (WhitePhosphorusBurningFragment). The extension stays for the AI's smoke-grenade checks.
+            if (sourceDef.HasModExtension<WhitePhosphorusBurstExtension>())
+            {
+                return;
+            }
+
             HelodGasStore.AddGasRadius(cell, map, extension.gasDef, extension.radius);
         }
     }

@@ -15,8 +15,9 @@ namespace Helodrace
     /// White-phosphorus burst (Docs/Cluster_Munitions_and_White_Phosphorus.md). The burster throws burning felt wedges
     /// and particles in all directions; each is a projectile that trails dense white smoke, sticks to what it hits and
     /// keeps burning, skips along the ground and burns where it stops. Shells with <see cref="airburstHeight"/> burst
-    /// above the target and the wedges fall as streamers. The white smoke screen is the separate
-    /// <see cref="HelodGasOnExplosionExtension"/>. Every figure is a game value [game].
+    /// above the target and the wedges fall as streamers. The burst itself makes no smoke: the screen
+    /// (<see cref="HelodGasOnExplosionExtension"/>'s gas) rises fast from every wedge that lands and keeps burning.
+    /// Every figure is a game value [game].
     /// </summary>
     public sealed class WhitePhosphorusBurstExtension : DefModExtension
     {
@@ -119,6 +120,13 @@ namespace Helodrace
             }
         }
 
+        /// <summary>White-phosphorus smoke screen gas added to one cell (0..1 of a full cell).</summary>
+        public static void EmitSmoke(IntVec3 cell, Map map, float amount)
+        {
+            if (HelodGasDefOf.HD_WhitePhosphorusSmokeGrid != null)
+                HelodGasStore.AddGas(cell, map, HelodGasDefOf.HD_WhitePhosphorusSmokeGrid, amount);
+        }
+
         /// <summary>Dense white smoke shed by burning phosphorus, drawn at <paramref name="drawPosition"/>.</summary>
         public static void ThrowTrailSmoke(UnityEngine.Vector3 drawPosition, Map map, float scale)
         {
@@ -160,6 +168,8 @@ namespace Helodrace
     /// </summary>
     public class Projectile_WhitePhosphorusFragment : Projectile
     {
+        private const float LandingSmokePerBounce = 0.6f;
+
         private float fallHeight;
         private float hopHeight;
         private int bouncesLeft = -1;
@@ -278,6 +288,7 @@ namespace Helodrace
                 return false;
 
             FleckMaker.ThrowMicroSparks(landing, map);
+            WhitePhosphorusUtility.EmitSmoke(cell, map, LandingSmokePerBounce);
             var hop = (Projectile_WhitePhosphorusFragment)GenSpawn.Spawn(def, cell, map);
             hop.SetHop(fragment.bounceHeight / (1f + bounceIndex), bouncesLeft - 1, bounceIndex + 1);
             hop.Launch(instigator, landing, next, next, ProjectileHitFlags.All);
@@ -287,7 +298,8 @@ namespace Helodrace
 
     /// <summary>
     /// A white-phosphorus shell. With an airburst height the fuze functions just above the target: no blast on the
-    /// ground, the burster scatters the wedges as falling streamers and the smoke screen forms around the aim point.
+    /// ground and no smoke at the burst; the burster scatters the wedges as falling streamers and the screen rises
+    /// where they land.
     /// </summary>
     public class Projectile_WhitePhosphorusShell : Projectile_Explosive
     {
@@ -322,17 +334,10 @@ namespace Helodrace
 
             UnityEngine.Vector3 drawn = burstPoint;
             drawn.z += burst.airburstHeight;
+            // Flash and sparks only: the smoke comes from the falling and burning phosphorus.
             def.projectile.soundExplode?.PlayOneShot(new TargetInfo(aim, map));
             FleckMaker.Static(drawn, map, FleckDefOf.ExplosionFlash, 6f);
             FleckMaker.ThrowMicroSparks(drawn, map);
-            for (int i = 0; i < 6; i++)
-            {
-                UnityEngine.Vector3 puff = drawn;
-                puff.x += Rand.Range(-0.8f, 0.8f);
-                puff.z += Rand.Range(-0.6f, 0.6f);
-                WhitePhosphorusUtility.ThrowTrailSmoke(puff, map, Rand.Range(1.4f, 2.2f));
-            }
-            HelodGasOnExplosionUtility.Release(def, aim, map);
             WhitePhosphorusUtility.AirBurst(def, aim, burstPoint, burst.airburstHeight, map, instigator);
         }
     }
@@ -344,24 +349,35 @@ namespace Helodrace
     public class WhitePhosphorusBurningFragment : ThingWithComps
     {
         private const int IntervalTicks = 60;
-        private const float SmokePerInterval = 0.22f;
+        private const int SmokeIntervalTicks = 20;
+        /// <summary>The first ten seconds the wedge burns hardest and the screen builds fast.</summary>
+        private const int FastSmokeTicks = 600;
+        private const float FastSmokePerInterval = 0.45f;
+        private const float SmokePerInterval = 0.18f;
+        /// <summary>Smoke flooded around the wedge the moment it lands.</summary>
+        private const float LandingSmokeRadius = 1.5f;
         private const float IgniteChance = 0.12f;
         private const float GroundFireChance = 0.04f;
         private const int StandingBurnDamage = 2;
         private const float StandingStickChance = 0.15f;
 
         private int ticksLeft = -1;
+        private int ticksBurnt;
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
-            if (!respawningAfterLoad) ticksLeft = Rand.Range(1500, 3300);
+            if (respawningAfterLoad) return;
+            ticksLeft = Rand.Range(1500, 3300);
+            if (HelodGasDefOf.HD_WhitePhosphorusSmokeGrid != null)
+                HelodGasStore.AddGasRadius(Position, map, HelodGasDefOf.HD_WhitePhosphorusSmokeGrid, LandingSmokeRadius);
         }
 
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Values.Look(ref ticksLeft, "wpTicksLeft", -1);
+            Scribe_Values.Look(ref ticksBurnt, "wpTicksBurnt");
         }
 
         protected override void TickInterval(int delta)
@@ -369,18 +385,20 @@ namespace Helodrace
             base.TickInterval(delta);
             if (!Spawned) return;
             ticksLeft -= delta;
+            ticksBurnt += delta;
             if (ticksLeft <= 0)
             {
                 Destroy();
                 return;
             }
-            if (!this.IsHashIntervalTick(IntervalTicks, delta)) return;
 
             Map map = Map;
             IntVec3 cell = Position;
             float strength = Math.Clamp(ticksLeft / 1500f, 0.35f, 1f);
-            if (HelodGasDefOf.HD_WhitePhosphorusSmokeGrid != null)
-                HelodGasStore.AddGas(cell, map, HelodGasDefOf.HD_WhitePhosphorusSmokeGrid, SmokePerInterval * strength);
+            if (this.IsHashIntervalTick(SmokeIntervalTicks, delta))
+                WhitePhosphorusUtility.EmitSmoke(cell, map,
+                    (ticksBurnt < FastSmokeTicks ? FastSmokePerInterval : SmokePerInterval) * strength);
+            if (!this.IsHashIntervalTick(IntervalTicks, delta)) return;
 
             List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
             for (int i = things.Count - 1; i >= 0; i--)
@@ -408,11 +426,12 @@ namespace Helodrace
                 Rand.PushState((cell.GetHashCode() * 397) ^ Find.TickManager.TicksGame);
                 try
                 {
+                    // Deep yellow-white: burning phosphorus glows far brighter than wood fire and much less red.
                     WhitePhosphorusEmbers.SpawnDriftingFleck(cell, map, HelodGasFleckDefOf.HD_WhitePhosphorusSpark,
-                        Rand.Range(0.34f, 0.52f), new Color(Rand.Range(1.55f, 2.05f), Rand.Range(0.82f, 1.18f), Rand.Range(0.18f, 0.42f), 1f));
+                        Rand.Range(0.40f, 0.60f), new Color(Rand.Range(2.30f, 2.70f), Rand.Range(2.00f, 2.40f), Rand.Range(0.85f, 1.15f), 1f));
                     if (Rand.Chance(0.5f))
                         WhitePhosphorusEmbers.SpawnDriftingFleck(cell, map, HelodGasFleckDefOf.HD_WhitePhosphorusEmber,
-                            Rand.Range(0.72f, 1.05f), new Color(Rand.Range(1.20f, 1.75f), Rand.Range(0.42f, 0.78f), Rand.Range(0.08f, 0.20f), 1f));
+                            Rand.Range(0.80f, 1.15f), new Color(Rand.Range(2.10f, 2.50f), Rand.Range(1.65f, 2.00f), Rand.Range(0.55f, 0.80f), 1f));
                     WhitePhosphorusUtility.ThrowTrailSmoke(cell.ToVector3Shifted(), map, Rand.Range(0.8f, 1.2f) * strength);
                 }
                 finally
