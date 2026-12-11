@@ -13,8 +13,8 @@
       <texPath>Effects/Spark/HD_Spark_Short</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>MoteGlow</shaderType>
-      <color>(1.0,0.90,0.52)</color>
-      <drawSize>(0.55,0.55)</drawSize>
+      <color>(1.0,0.96,0.80)</color>
+      <drawSize>(0.9,0.9)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Burn</damageDef>
@@ -32,6 +32,10 @@
         <bounces>1~2</bounces>
         <bounceDistance>1~2.4</bounceDistance>
         <bounceHeight>0.45</bounceHeight>
+        <directHitRadius>1.5</directHitRadius>
+        <directHitChance>0.6</directHitChance>
+        <haloFleck>HD_WhitePhosphorusHalo</haloFleck>
+        <haloSize>2.4</haloSize>
       </li>
     </modExtensions>
   </ThingDef>
@@ -44,6 +48,19 @@
       <flyOverhead>true</flyOverhead>
     </projectile>
   </ThingDef>
+
+  <!-- Light thrown around a burning wedge in flight: a soft glow drawn bright enough to read when zoomed out. -->
+  <FleckDef ParentName="FleckBase">
+    <defName>HD_WhitePhosphorusHalo</defName>
+    <graphicData>
+      <texPath>Things/Mote/FireGlow</texPath>
+      <shaderType>MoteGlow</shaderType>
+    </graphicData>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.03</fadeInTime>
+    <solidTime>0.05</solidTime>
+    <fadeOutTime>0.22</fadeOutTime>
+  </FleckDef>
 
   <!-- Dense white smoke trailed by burning phosphorus. -->
   <FleckDef ParentName="FleckBase">
@@ -73,14 +90,14 @@
     <graphicData>
       <texPath>Things/Special/Fire</texPath>
       <graphicClass>Graphic_Flicker</graphicClass>
-      <shaderType>MoteGlow</shaderType>
-      <color>(1.0,0.88,0.48)</color>
-      <drawSize>(0.55,0.55)</drawSize>
+      <shaderType>TransparentPostLight</shaderType>
+      <color>(1.0,0.97,0.86)</color>
+      <drawSize>(0.42,0.42)</drawSize>
     </graphicData>
     <comps>
       <li Class="CompProperties_Glower">
-        <glowRadius>2.6</glowRadius>
-        <glowColor>(255,222,120,0)</glowColor>
+        <glowRadius>1.6</glowRadius>
+        <glowColor>(235,226,190,0)</glowColor>
       </li>
     </comps>
   </ThingDef>
