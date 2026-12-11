@@ -105,6 +105,34 @@ namespace Helodrace
                 || service == HelodForwardBaseService.HimarsAtacmsSupport
                 || service == HelodForwardBaseService.HimarsChemicalSupport;
 
+        /// <summary>Services that fire rounds: their FFP stock is counted in rounds, not calls.</summary>
+        public static bool IsAmmunitionSupport(HelodForwardBaseService service)
+            => service == HelodForwardBaseService.InfantryMortarSupport
+                || service == HelodForwardBaseService.W48Support
+                || IsTubeArtillery(service)
+                || IsHimars(service);
+
+        /// <summary>
+        /// FFP stock offered per 30 days: ten calls for other services; for ammunition services the rounds of ten
+        /// missions (a mortar call is 10 bombs, a battery call 24 shells, a HIMARS pod 6 rockets or 1 ATACMS, W48 1 shell).
+        /// </summary>
+        public static int DefaultFfpUnits(HelodForwardBaseService service)
+        {
+            switch (service)
+            {
+                case HelodForwardBaseService.InfantryMortarSupport:
+                    return 100;
+                case HelodForwardBaseService.Artillery105mmSupport:
+                case HelodForwardBaseService.Artillery155mmSupport:
+                    return 240;
+                case HelodForwardBaseService.HimarsSupport:
+                case HelodForwardBaseService.HimarsChemicalSupport:
+                    return 60;
+                default:
+                    return DefaultFfpServiceUnitsPerBillingPeriod;
+            }
+        }
+
         public static bool IsTubeArtillery(HelodForwardBaseService service)
             => service == HelodForwardBaseService.Artillery105mmSupport
                 || service == HelodForwardBaseService.Artillery155mmSupport;

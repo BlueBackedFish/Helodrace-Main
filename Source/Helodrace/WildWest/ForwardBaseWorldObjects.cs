@@ -1,3 +1,4 @@
+using System;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -98,7 +99,7 @@ namespace Helodrace
 
             while (contractServiceUnitCounts.Count < contractServices.Count)
             {
-                contractServiceUnitCounts.Add(HelodForwardBaseServiceUtility.DefaultFfpServiceUnitsPerBillingPeriod);
+                contractServiceUnitCounts.Add(HelodForwardBaseServiceUtility.DefaultFfpUnits(contractServices[contractServiceUnitCounts.Count]));
             }
 
             while (contractServiceUnitCounts.Count > contractServices.Count)
@@ -204,7 +205,8 @@ namespace Helodrace
         private int w48DeliveryTick;
         private int w48AuthorizationExpiryTick;
         private HelodForwardBaseKind baseKind = HelodForwardBaseKind.FB;
-        private int himarsReadyTick;
+        /// <summary>Tick each HIMARS launcher of the base is loaded again; 0 or past means loaded.</summary>
+        private List<int> himarsLauncherReadyTicks = new List<int>();
         private const int WithdrawalTicks = 3 * GenDate.TicksPerDay;
         private const int ContractCompleteGoodwillBonus = 6;
 
@@ -223,13 +225,54 @@ namespace Helodrace
 
         public void SetBaseKind(HelodForwardBaseKind kind) => baseKind = kind;
 
-        /// <summary>Ticks until the HIMARS launchers of this base are reloaded; 0 when they can fire.</summary>
-        public int HimarsReloadTicksLeft => Mathf.Max(0, himarsReadyTick - (Find.TickManager?.TicksGame ?? 0));
-
-        /// <summary>The launchers fired: they reload for the base's HIMARS cooldown.</summary>
-        public void StartHimarsReload()
+        private void NormalizeHimarsLaunchers()
         {
-            himarsReadyTick = Find.TickManager.TicksGame + HelodForwardBaseServiceUtility.HimarsCooldownTicks(baseKind);
+            if (himarsLauncherReadyTicks == null) himarsLauncherReadyTicks = new List<int>();
+            int launchers = HelodForwardBaseServiceUtility.HimarsLaunchers(baseKind);
+            while (himarsLauncherReadyTicks.Count < launchers) himarsLauncherReadyTicks.Add(0);
+            while (himarsLauncherReadyTicks.Count > launchers) himarsLauncherReadyTicks.RemoveAt(himarsLauncherReadyTicks.Count - 1);
+        }
+
+        /// <summary>HIMARS launchers loaded and ready to fire. Each launcher reloads on its own after it fires.</summary>
+        public int HimarsLaunchersReady
+        {
+            get
+            {
+                NormalizeHimarsLaunchers();
+                int now = Find.TickManager?.TicksGame ?? 0;
+                return himarsLauncherReadyTicks.Count(tick => tick <= now);
+            }
+        }
+
+        /// <summary>Ticks until the next reloading HIMARS launcher is loaded; 0 when none is reloading.</summary>
+        public int HimarsNextReloadTicks
+        {
+            get
+            {
+                NormalizeHimarsLaunchers();
+                int now = Find.TickManager?.TicksGame ?? 0;
+                int next = int.MaxValue;
+                foreach (int tick in himarsLauncherReadyTicks)
+                    if (tick > now) next = Math.Min(next, tick - now);
+                return next == int.MaxValue ? 0 : next;
+            }
+        }
+
+        /// <summary>
+        /// <paramref name="launchers"/> loaded launchers fired: each reloads for the base's HIMARS cooldown while the rest
+        /// stay ready for another call.
+        /// </summary>
+        public void StartHimarsReload(int launchers)
+        {
+            NormalizeHimarsLaunchers();
+            int now = Find.TickManager.TicksGame;
+            int ready = now + HelodForwardBaseServiceUtility.HimarsCooldownTicks(baseKind);
+            for (int i = 0; i < himarsLauncherReadyTicks.Count && launchers > 0; i++)
+            {
+                if (himarsLauncherReadyTicks[i] > now) continue;
+                himarsLauncherReadyTicks[i] = ready;
+                launchers--;
+            }
         }
 
         public void SetContractInfo(string info)
@@ -277,7 +320,7 @@ namespace Helodrace
 
             while (contractServiceUnitCounts.Count < contractServices.Count)
             {
-                contractServiceUnitCounts.Add(HelodForwardBaseServiceUtility.DefaultFfpServiceUnitsPerBillingPeriod);
+                contractServiceUnitCounts.Add(HelodForwardBaseServiceUtility.DefaultFfpUnits(contractServices[contractServiceUnitCounts.Count]));
             }
 
             while (contractServiceUnitCounts.Count > contractServices.Count)
@@ -325,7 +368,7 @@ namespace Helodrace
             if (UsesFixedPriceUsageCost)
             {
                 int capacity = ServiceUnitCapacity(service);
-                return "HD_SupportRadio_UsesLeft".Translate(
+                return (HelodForwardBaseServiceUtility.IsAmmunitionSupport(service) ? "HD_SupportRadio_RoundsLeft" : "HD_SupportRadio_UsesLeft").Translate(
                     Mathf.Max(0, capacity - CurrentUsageCount(service)), capacity).ToString();
             }
             return HelodForwardBaseServiceUtility.FormatSthalerValue(callCost);
@@ -357,15 +400,6 @@ namespace Helodrace
             return true;
         }
 
-        public bool TryConsumeMortarSupport(ThingDef shellDef, int shellCount, out string failReason)
-        {
-            return TryConsumeAmmunitionSupport(
-                HelodForwardBaseService.InfantryMortarSupport,
-                shellDef,
-                shellCount,
-                out failReason);
-        }
-
         public bool TryConsumeAmmunitionSupport(
             HelodForwardBaseService service,
             ThingDef shellDef,
@@ -373,15 +407,30 @@ namespace Helodrace
             out string failReason)
         {
             return TryConsumeAmmunitionSupport(service,
-                HelodForwardBaseServiceUtility.MortarCallCost(shellDef, shellCount), out failReason);
+                HelodForwardBaseServiceUtility.MortarCallCost(shellDef, shellCount), shellCount, out failReason);
         }
 
-        /// <summary>Records one call of an ammunition service; a reimbursed contract bills <paramref name="callCost"/> (Sthaler).</summary>
+        /// <summary>
+        /// Rounds of an ammunition service still in this period's FFP stock (FFP stock is counted in rounds);
+        /// unlimited on a reimbursed contract.
+        /// </summary>
+        public int RoundsLeft(HelodForwardBaseService service)
+        {
+            EnsureUsagePeriod();
+            return UsesFixedPriceUsageCost ? Mathf.Max(0, ServiceUnitCapacity(service) - CurrentUsageCount(service)) : int.MaxValue;
+        }
+
+        /// <summary>
+        /// Records a fire mission of <paramref name="rounds"/> rounds. FFP stock is counted in rounds and must cover the
+        /// whole mission; a reimbursed contract bills <paramref name="callCost"/> (Sthaler).
+        /// </summary>
         public bool TryConsumeAmmunitionSupport(
             HelodForwardBaseService service,
             float callCost,
+            int rounds,
             out string failReason)
         {
+            rounds = Mathf.Max(1, rounds);
             failReason = null;
             if (!HasService(service))
             {
@@ -390,19 +439,22 @@ namespace Helodrace
             }
 
             EnsureUsagePeriod();
-            if (UsesFixedPriceUsageCost && CurrentUsageCount(service) >= ServiceUnitCapacity(service))
+            if (UsesFixedPriceUsageCost && CurrentUsageCount(service) + rounds > ServiceUnitCapacity(service))
             {
-                failReason = "HD_ForwardBase_ServiceStockExhausted".Translate(
-                    ServiceLabel(service),
-                    ServiceUnitCapacity(service),
-                    HelodForwardBaseServiceUtility.ServiceBillingPeriodDays,
-                    UsageUnitLabel(service)).ToString();
+                int left = Mathf.Max(0, ServiceUnitCapacity(service) - CurrentUsageCount(service));
+                failReason = left > 0
+                    ? "HD_ForwardBase_RoundStockShort".Translate(ServiceLabel(service), left, rounds).ToString()
+                    : "HD_ForwardBase_ServiceStockExhausted".Translate(
+                        ServiceLabel(service),
+                        ServiceUnitCapacity(service),
+                        HelodForwardBaseServiceUtility.ServiceBillingPeriodDays,
+                        UsageUnitLabel(service)).ToString();
                 return false;
             }
 
             int index = UsageIndex(service);
-            usageCounts[index]++;
-            totalUsageCounts[index]++;
+            usageCounts[index] += rounds;
+            totalUsageCounts[index] += rounds;
             if (UsesReimbursableUsageCost)
             {
                 mortarUsageCost += callCost;
@@ -513,7 +565,7 @@ namespace Helodrace
             Scribe_Values.Look(ref w48DeliveryTick, "w48DeliveryTick", 0);
             Scribe_Values.Look(ref w48AuthorizationExpiryTick, "w48AuthorizationExpiryTick", 0);
             Scribe_Values.Look(ref baseKind, "baseKind", HelodForwardBaseKind.FB);
-            Scribe_Values.Look(ref himarsReadyTick, "himarsReadyTick", 0);
+            Scribe_Collections.Look(ref himarsLauncherReadyTicks, "himarsLauncherReadyTicks", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit
                 && w48OrderPending
                 && w48AuthorizationExpiryTick - w48DeliveryTick == 2 * GenDate.TicksPerHour)
@@ -597,14 +649,15 @@ namespace Helodrace
                     : "HD_W48_Status_AwaitingAuthorization".Translate(Mathf.Max(0, w48AuthorizationExpiryTick - currentTick).ToStringTicksToPeriod());
             }
 
-            if (HimarsReloadTicksLeft > 0)
+            if (HimarsNextReloadTicks > 0)
             {
                 if (!inspect.NullOrEmpty())
                 {
                     inspect += "\n";
                 }
 
-                inspect += "HD_Himars_Reloading".Translate(HimarsReloadTicksLeft.ToStringTicksToPeriod());
+                inspect += "HD_Himars_LaunchersReady".Translate(HimarsLaunchersReady,
+                    HelodForwardBaseServiceUtility.HimarsLaunchers(baseKind), HimarsNextReloadTicks.ToStringTicksToPeriod());
             }
 
             int ticksLeft = ContractEndTick - (Find.TickManager?.TicksGame ?? 0);
@@ -680,7 +733,7 @@ namespace Helodrace
             int index = contractServices == null ? -1 : contractServices.IndexOf(service);
             if (index < 0 || contractServiceUnitCounts == null || index >= contractServiceUnitCounts.Count)
             {
-                return HelodForwardBaseServiceUtility.DefaultFfpServiceUnitsPerBillingPeriod;
+                return HelodForwardBaseServiceUtility.DefaultFfpUnits(service);
             }
 
             return Mathf.Max(1, contractServiceUnitCounts[index]);
@@ -994,19 +1047,13 @@ namespace Helodrace
             }
         }
 
-        private static string ServiceLabel(HelodForwardBaseService service)
+        internal static string ServiceLabel(HelodForwardBaseService service)
         {
             return ("HD_TelegraphTable_ForwardBase_Service_" + service).Translate().ToString();
         }
 
         private static bool IsAmmunitionSupport(HelodForwardBaseService service)
-        {
-            return service == HelodForwardBaseService.InfantryMortarSupport
-                || service == HelodForwardBaseService.Artillery105mmSupport
-                || service == HelodForwardBaseService.Artillery155mmSupport
-                || service == HelodForwardBaseService.W48Support
-                || HelodForwardBaseServiceUtility.IsHimars(service);
-        }
+            => HelodForwardBaseServiceUtility.IsAmmunitionSupport(service);
 
         private void TickW48Order()
         {
@@ -1050,7 +1097,7 @@ namespace Helodrace
 
         private string UsageUnitLabel(HelodForwardBaseService service)
         {
-            if (ShouldRecordServiceUseOnExecution(service))
+            if (IsAmmunitionSupport(service) || ShouldRecordServiceUseOnExecution(service))
             {
                 return "HD_ForwardBase_ServiceUsageUnit_Shot".Translate().ToString();
             }

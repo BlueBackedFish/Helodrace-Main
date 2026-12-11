@@ -575,26 +575,29 @@ namespace Helodrace
             }
         }
 
-        // One entry per munition; the choice inside it is how many rounds the launchers fire.
+        // One entry per munition; the choice inside it is how many rounds the launchers fire. Each launcher reloads on
+        // its own, so the loaded ones can still fire while others reload: counts beyond their pods are greyed out.
         private static void AddHimarsOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
             HelodForwardBaseService service,
             Func<string, string, string, string, string, Action, SupportOption> add)
         {
             Pawn op = source.Operator;
             CompTelegraphTable station = source.Station;
-            int reload = forwardBase.HimarsReloadTicksLeft;
-            string rejection = Rejection(source, forwardBase, service)
-                ?? (reload > 0 ? "HD_Himars_Reloading".Translate(reload.ToStringTicksToPeriod()).ToString() : null);
+            string rejection = Rejection(source, forwardBase, service);
             int launchers = HelodForwardBaseServiceUtility.HimarsLaunchers(forwardBase.BaseKind);
+            int ready = forwardBase.HimarsLaunchersReady;
+            string readiness = "HD_Himars_LaunchersReadyShort".Translate(ready, launchers).ToString();
             foreach (HimarsMunitionDef munition in HimarsMunitionDef.For(service))
             {
                 HimarsMunitionDef local = munition;
                 int most = launchers * munition.roundsPerPod;
-                string status = forwardBase.ServiceUseSummary(service, munition.costPerRound * munition.roundsPerPod);
+                string status = forwardBase.ServiceUseSummary(service, munition.costPerRound * munition.roundsPerPod)
+                    + ", " + readiness;
                 SupportOption option = add(munition.defName, ServiceLabel(service) + ": " + munition.LabelCap, status,
                     rejection,
                     "HD_Himars_Prompt".Translate(munition.LabelCap, munition.description, munition.roundsPerPod,
-                        launchers, most, status).ToString(),
+                        launchers, most, status).ToString()
+                        + "\n\n" + (munition.guided ? "HD_Himars_GuidedNote" : "HD_Himars_UnguidedNote").Translate(),
                     null);
                 option.Icon = SupportIcons.ThingIcon(munition.projectile) ?? option.Icon;
                 option.Choices = HelodHimarsSupportUtility.RoundChoices(most).Select(rounds => new SupportChoice
@@ -602,6 +605,7 @@ namespace Helodrace
                     Key = rounds.ToString(),
                     Label = "HD_Himars_Rounds".Translate(rounds,
                         HelodHimarsSupportUtility.LaunchersFor(rounds, munition.roundsPerPod)).ToString(),
+                    Disabled = HelodHimarsSupportUtility.Unavailable(map, forwardBase, service, local, rounds),
                     Execute = () => HelodHimarsSupportUtility.BeginTargeting(map, forwardBase, service, local, rounds,
                         station, op)
                 }).ToList();

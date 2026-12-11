@@ -793,7 +793,8 @@ namespace Helodrace
                 string line = "- " + ForwardBaseServiceLabel(service);
                 if (selectedContractCostKind == ContractCostKind.FFP)
                 {
-                    line += "  /  " + "HD_TelegraphTable_ForwardBaseDoc_PerThirtyDays".Translate(FfpServiceUnitCount(service));
+                    line += "  /  " + (HelodForwardBaseServiceUtility.IsAmmunitionSupport(service)
+                        ? "HD_TelegraphTable_ForwardBaseDoc_PerThirtyDaysRounds" : "HD_TelegraphTable_ForwardBaseDoc_PerThirtyDays").Translate(FfpServiceUnitCount(service));
                 }
                 float lineHeight = Mathf.Max(20f, Text.CalcHeight(line, rect.width - 12f));
                 Widgets.Label((new Rect(rect.x + 12f, y, rect.width - 12f, lineHeight)).ToGame(), line);
@@ -1055,7 +1056,7 @@ namespace Helodrace
             int units;
             if (!ffpServiceUnitCounts.TryGetValue(service, out units))
             {
-                units = HelodForwardBaseServiceUtility.DefaultFfpServiceUnitsPerBillingPeriod;
+                units = HelodForwardBaseServiceUtility.DefaultFfpUnits(service);
                 ffpServiceUnitCounts[service] = units;
             }
 
@@ -1161,7 +1162,7 @@ namespace Helodrace
                 if (IsServiceSelected(service))
                 {
                     services.Add(selectedContractCostKind == ContractCostKind.FFP
-                        ? "HD_TelegraphTable_ForwardBase_ServiceUnitCount".Translate(
+                        ? (HelodForwardBaseServiceUtility.IsAmmunitionSupport(service) ? "HD_TelegraphTable_ForwardBase_ServiceRoundCount" : "HD_TelegraphTable_ForwardBase_ServiceUnitCount").Translate(
                             ForwardBaseServiceLabel(service),
                             FfpServiceUnitCount(service)).ToString()
                         : ForwardBaseServiceLabel(service));
@@ -1885,7 +1886,7 @@ namespace Helodrace
                     {
                         int units = owner.FfpServiceUnitCount(service);
                         string buffer = owner.FfpServiceUnitBuffer(service);
-                        Widgets.Label((new Rect(row.xMax - countWidth, row.y + 6f, 60f, 20f)).ToGame(), "HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort".Translate());
+                        Widgets.Label((new Rect(row.xMax - countWidth, row.y + 6f, 60f, 20f)).ToGame(), (HelodForwardBaseServiceUtility.IsAmmunitionSupport(service) ? "HD_TelegraphTable_ForwardBaseDoc_PerThirtyRoundsShort" : "HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort").Translate());
                         Widgets.TextFieldNumeric((new Rect(row.xMax - 48f, row.y + 3f, 48f, 26f)).ToGame(), ref units, ref buffer, 1, 999999);
                         owner.ffpServiceUnitCounts[service] = Mathf.Clamp(units, 1, 999999);
                         owner.ffpServiceUnitBuffers[service] = buffer;

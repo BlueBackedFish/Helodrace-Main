@@ -32,7 +32,18 @@
   <HD_Himars_Prompt>Munition: {0}\n{1}\n\nEach launcher carries {2} and fires them in a quick ripple. This base has {3} launchers, {4} rounds at most. Every {2} rounds bring in one more launcher, and the launchers fire together.\nPricing: {5}</HD_Himars_Prompt>
   <HD_Himars_Rounds>{0} rounds ({1} launchers)</HD_Himars_Rounds>
   <HD_Himars_Called>HIMARS fire mission: {0} x {1} from {2} launchers.</HD_Himars_Called>
-  <HD_Himars_Reloading>HIMARS launchers reloading: {0} left</HD_Himars_Reloading>
+  <HD_TelegraphTable_ForwardBaseDoc_PerThirtyRoundsShort>rds/30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyRoundsShort>
+  <HD_TelegraphTable_ForwardBaseDoc_PerThirtyDaysRounds>{0} rounds per 30 days</HD_TelegraphTable_ForwardBaseDoc_PerThirtyDaysRounds>
+  <HD_TelegraphTable_ForwardBase_ServiceRoundCount>{0} ({1} rounds per 30 days)</HD_TelegraphTable_ForwardBase_ServiceRoundCount>
+  <HD_SupportRadio_RoundsLeft>{0}/{1} rounds left</HD_SupportRadio_RoundsLeft>
+  <HD_ForwardBase_RoundStockShort>{0}: only {1} rounds are left in this period's FFP stock; {2} were requested.</HD_ForwardBase_RoundStockShort>
+  <HD_Himars_UnguidedNote>Unguided: the rounds spread on their own around the aim point. Launchers that are reloading do not hold up the loaded ones.</HD_Himars_UnguidedNote>
+  <HD_Himars_GuidedNote>Guided: press on the aim point and drag to set how widely the rounds are spread. A plain click sends every round to the aim point. Launchers that are reloading do not hold up the loaded ones.</HD_Himars_GuidedNote>
+  <HD_Himars_DragPrompt>Press on the aim point and drag out how widely the rounds are spread; release to fire. Right-click to cancel.</HD_Himars_DragPrompt>
+  <HD_Himars_LaunchersReadyShort>{0}/{1} launchers loaded</HD_Himars_LaunchersReadyShort>
+  <HD_Himars_LaunchersReady>HIMARS launchers loaded: {0}/{1} (next in {2})</HD_Himars_LaunchersReady>
+  <HD_Himars_LaunchersShort>Only {0} rounds are loaded on the launchers; the next launcher is loaded in {1}.</HD_Himars_LaunchersShort>
+  <HD_Himars_Reloading>All HIMARS launchers are reloading: the next is loaded in {0}.</HD_Himars_Reloading>
   <HD_MortarSupport_SmokeDragPrompt>Left-drag on the map to draw the smoke barrage line.</HD_MortarSupport_SmokeDragPrompt>
   <HD_MortarSupport_Unavailable>Mortar support is unavailable.</HD_MortarSupport_Unavailable>
   <HD_MortarSupport_Called>Mortar support requested: {0} shells incoming.</HD_MortarSupport_Called>
@@ -280,7 +291,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_Completed>Completed</HD_TelegraphTable_ForwardBaseDoc_Completed>
   <HD_TelegraphTable_ForwardBaseDoc_EditorTitle>EDIT SELECTED SERVICES</HD_TelegraphTable_ForwardBaseDoc_EditorTitle>
   <HD_TelegraphTable_ForwardBaseDoc_EditorHelp>Click a text line to include or remove it. FFP lines also define stock per 30 days.</HD_TelegraphTable_ForwardBaseDoc_EditorHelp>
-  <HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>A base keeps one artillery system: 105mm, 155mm or HIMARS. At this base the guns fire {0} rounds per volley, or {1} HIMARS launchers stand ready and reload for {2} after each salvo. ATACMS and chemical rockets ride on the HIMARS contract.</HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>
+  <HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>A base keeps one artillery system: 105mm, 155mm or HIMARS. At this base the guns fire {0} rounds per volley, or {1} HIMARS launchers stand ready; each reloads for {2} after it fires while the others stay ready. ATACMS and chemical rockets ride on the HIMARS contract.</HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>
   <HD_TelegraphTable_ForwardBaseDoc_Unavailable>(unavailable)</HD_TelegraphTable_ForwardBaseDoc_Unavailable>
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>per 30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
   <!-- Support radio menu -->
