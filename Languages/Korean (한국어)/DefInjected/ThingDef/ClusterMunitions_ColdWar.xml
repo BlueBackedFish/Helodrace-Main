@@ -5,6 +5,7 @@
   <HD_M30GMLRS_Proj.label>M30 GMLRS 로켓</HD_M30GMLRS_Proj.label>
   <HD_M74_Submunition.label>M74 자탄</HD_M74_Submunition.label>
   <HD_M85_Submunition.label>M85 자탄</HD_M85_Submunition.label>
+  <HD_Projectile_BombletFragment.label>자탄 파편</HD_Projectile_BombletFragment.label>
   <HD_M74_Unexploded.label>M74 불발 자탄</HD_M74_Unexploded.label>
   <HD_M74_Unexploded.description>터지지 않고 떨어진 M74 대인·대물 자탄입니다. 신관이 아직 살아 있을 수 있어서 발에 밟히거나, 가까이에서 불이나 폭발이 나거나, 바로 옆을 파헤치면 터질 수 있습니다. 표시한 뒤 손으로 해체하거나 장약으로 그 자리에서 폭파해야 합니다.</HD_M74_Unexploded.description>
   <HD_M85_Unexploded.label>M85 불발 자탄</HD_M85_Unexploded.label>
