@@ -44,7 +44,7 @@
   <HD_81mmMortarShell_M43HE.label>M43 81mm 고폭탄</HD_81mmMortarShell_M43HE.label>
   <HD_81mmMortarShell_M43HE.description>M1 81mm 박격포용 안정익식 고폭탄입니다. 더 큰 폭약 장약으로 밀집한 보병, 야전 진지, 경량 구조물을 제압하는 데 적합합니다.</HD_81mmMortarShell_M43HE.description>
   <HD_81mmMortarShell_M57WP.label>M57 81mm 백린연막탄</HD_81mmMortarShell_M57WP.label>
-  <HD_81mmMortarShell_M57WP.description>M1 81mm 박격포용 백린연막탄입니다. 넓은 연막을 만들고 착탄 지점 주변에 불타는 백린을 흩뿌립니다.</HD_81mmMortarShell_M57WP.description>
+  <HD_81mmMortarShell_M57WP.description>M1 81mm 박격포용 백린연막탄입니다. 목표 상공에서 터져 흰 연기 꼬리를 끄는 불타는 백린을 쏟아붓고 넓은 연막을 만듭니다.</HD_81mmMortarShell_M57WP.description>
   <HD_81mmMortarShell_BA.label>M57 81mm BA 화학탄</HD_81mmMortarShell_BA.label>
   <HD_81mmMortarShell_BA.description>M1 81mm 박격포용 화학탄입니다. 소형 작약이 터지며 착탄 지점에 고농도 스위트 가스를 살포합니다.</HD_81mmMortarShell_BA.description>
   <HD_105mmShell_M1HE.label>M1 105mm 고폭탄</HD_105mmShell_M1HE.label>
@@ -54,7 +54,7 @@
   <HD_155mmShell_M110BA.label>M110 155mm BA 화학탄</HD_155mmShell_M110BA.label>
   <HD_155mmShell_M110BA.description>M114 155mm 곡사포용 M110 화학탄입니다. 지속성 HD 수포 작용제를 충전했으며, 소형 작약이 폭발하면 넓은 착탄 지역에 고농도 스위트 가스를 살포합니다.</HD_155mmShell_M110BA.description>
   <HD_155mmShell_M110WP.label>M110 155mm 백린연막탄</HD_155mmShell_M110WP.label>
-  <HD_155mmShell_M110WP.description>M114 155mm 곡사포용 백린연막탄입니다. 넓고 짙은 연막을 만들고 착탄 지역 주변에 불타는 백린을 흩뿌립니다.</HD_155mmShell_M110WP.description>
+  <HD_155mmShell_M110WP.description>M114 155mm 곡사포용 백린연막탄입니다. 목표 상공에서 터져 짙은 흰 연기 꼬리를 끄는 불타는 백린을 쏟아붓고 넓고 짙은 연막을 만듭니다.</HD_155mmShell_M110WP.description>
   <HD_155mmShell_M110CN.label>M110 155mm CN 화학탄</HD_155mmShell_M110CN.label>
   <HD_155mmShell_M110CN.description>CN 최루 작용제를 충전한 M114 155mm 곡사포용 M110 화학탄입니다. CS보다 느리게 작용하지만 심한 노출에서는 인체에 미약한 손상을 주는 넓고 지속적인 자극성 구름을 만듭니다.</HD_155mmShell_M110CN.description>
   <HD_155mmShell_W48Nuclear.label>W48 155mm 핵포탄</HD_155mmShell_W48Nuclear.label>

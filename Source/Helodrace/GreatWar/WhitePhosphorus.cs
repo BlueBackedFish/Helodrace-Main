@@ -5,6 +5,7 @@ using HarmonyLib;
 using Helodrace.Ballistics;
 using RimWorld;
 using Verse;
+using Verse.Sound;
 using Vector2 = System.Numerics.Vector2;
 using Color = Waylith.Math.Color;
 
@@ -12,8 +13,9 @@ namespace Helodrace
 {
     /// <summary>
     /// White-phosphorus burst (Docs/Cluster_Munitions_and_White_Phosphorus.md). The burster throws burning felt wedges
-    /// and particles in all directions; each is a projectile that can strike a pawn or object on its way, sticks to
-    /// what it hits and keeps burning, and burns on where it lands. The white smoke screen is the separate
+    /// and particles in all directions; each is a projectile that trails dense white smoke, sticks to what it hits and
+    /// keeps burning, skips along the ground and burns where it stops. Shells with <see cref="airburstHeight"/> burst
+    /// above the target and the wedges fall as streamers. The white smoke screen is the separate
     /// <see cref="HelodGasOnExplosionExtension"/>. Every figure is a game value [game].
     /// </summary>
     public sealed class WhitePhosphorusBurstExtension : DefModExtension
@@ -23,6 +25,12 @@ namespace Helodrace
         /// <summary>Most wedges land between these radii, cells.</summary>
         public float innerRadius = 1f;
         public float outerRadius = 6f;
+        /// <summary>Drawn height of an airburst above the ground, cells; 0 bursts on impact.</summary>
+        public float airburstHeight;
+        /// <summary>Fragment def of the falling streamers of an airburst; null uses <see cref="fragmentDef"/>.</summary>
+        public ThingDef streamerDef;
+        /// <summary>The fuze functions this many ticks before the shell would reach the ground.</summary>
+        public int airburstLeadTicks = 10;
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -40,12 +48,18 @@ namespace Helodrace
         public float hediffSeverity = 0.6f;
         public float attachFireChance = 0.3f;
         public float attachFireSize = 0.3f;
+        /// <summary>Hops a wedge makes along the ground before it stops and burns.</summary>
+        public IntRange bounces = new IntRange(1, 2);
+        /// <summary>Length of the first hop, cells; later hops shorten.</summary>
+        public FloatRange bounceDistance = new FloatRange(1f, 2.4f);
+        public float bounceHeight = 0.45f;
     }
 
     [DefOf]
     public static class WhitePhosphorusDefOf
     {
         public static HediffDef HD_WhitePhosphorusBurn;
+        public static FleckDef HD_WhitePhosphorusTrailSmoke;
 
         static WhitePhosphorusDefOf()
         {
@@ -81,6 +95,43 @@ namespace Helodrace
             }
         }
 
+        /// <summary>
+        /// Airburst: the wedges leave the burst point above the target and fall as streamers onto the ring around
+        /// <paramref name="center"/>, starting <paramref name="height"/> cells up.
+        /// </summary>
+        public static void AirBurst(ThingDef sourceDef, IntVec3 center, UnityEngine.Vector3 burstPoint, float height,
+            Map map, Thing instigator)
+        {
+            WhitePhosphorusBurstExtension burst = sourceDef?.GetModExtension<WhitePhosphorusBurstExtension>();
+            ThingDef streamerDef = burst?.streamerDef ?? burst?.fragmentDef;
+            if (streamerDef == null || map == null || !center.InBounds(map)) return;
+            IntVec3 burstCell = burstPoint.ToIntVec3();
+            if (!burstCell.InBounds(map)) burstCell = center;
+            for (int i = 0; i < burst.fragmentCount; i++)
+            {
+                Vector2 offset = ClusterWarheadModel.ScatterPoint(burst.outerRadius, Rand.Value, Rand.Value);
+                IntVec3 cell = new IntVec3(center.x + (int)MathF.Round(offset.X), 0, center.z + (int)MathF.Round(offset.Y));
+                cell.x = Math.Clamp(cell.x, 0, map.Size.x - 1);
+                cell.z = Math.Clamp(cell.z, 0, map.Size.z - 1);
+                var fragment = (Projectile_WhitePhosphorusFragment)GenSpawn.Spawn(streamerDef, burstCell, map);
+                fragment.SetFall(height * Rand.Range(0.85f, 1.1f));
+                fragment.Launch(instigator, burstPoint, cell, cell, ProjectileHitFlags.All);
+            }
+        }
+
+        /// <summary>Dense white smoke shed by burning phosphorus, drawn at <paramref name="drawPosition"/>.</summary>
+        public static void ThrowTrailSmoke(UnityEngine.Vector3 drawPosition, Map map, float scale)
+        {
+            FleckDef smoke = WhitePhosphorusDefOf.HD_WhitePhosphorusTrailSmoke;
+            if (smoke == null || map == null || !drawPosition.ToIntVec3().ShouldSpawnMotesAt(map)) return;
+            FleckCreationData data = FleckMaker.GetDataStatic(drawPosition, map, smoke, scale);
+            data.rotation = Rand.Range(0f, 360f);
+            data.rotationRate = Rand.Range(-30f, 30f);
+            data.velocityAngle = Rand.Range(-30f, 30f);
+            data.velocitySpeed = Rand.Range(0.12f, 0.3f);
+            map.flecks.CreateFleck(data);
+        }
+
         /// <summary>Phosphorus stuck on a pawn: a burn now, and a burn hediff that keeps burning until it is out or tended.</summary>
         public static void StickToPawn(Pawn pawn, WhitePhosphorusFragmentExtension fragment, Thing instigator, int burnDamage)
         {
@@ -103,16 +154,76 @@ namespace Helodrace
         }
     }
 
-    /// <summary>A burning white-phosphorus wedge in flight, trailing white smoke.</summary>
+    /// <summary>
+    /// A burning white-phosphorus wedge in flight, trailing dense white smoke. A streamer from an airburst falls from
+    /// its burst height; a wedge that lands on open ground skips on in short hops before it stops and burns.
+    /// </summary>
     public class Projectile_WhitePhosphorusFragment : Projectile
     {
+        private float fallHeight;
+        private float hopHeight;
+        private int bouncesLeft = -1;
+        private int bounceIndex;
+
         private WhitePhosphorusFragmentExtension Fragment => def.GetModExtension<WhitePhosphorusFragmentExtension>();
+
+        /// <summary>Drawn height above the ground at launch, falling to zero on landing.</summary>
+        public void SetFall(float height) => fallHeight = Math.Max(0f, height);
+
+        private void SetHop(float height, int remaining, int index)
+        {
+            hopHeight = Math.Max(0f, height);
+            bouncesLeft = Math.Max(0, remaining);
+            bounceIndex = index;
+        }
+
+        /// <summary>Drawn height above the ground now, cells.</summary>
+        public float Height
+        {
+            get
+            {
+                float t = Math.Clamp(DistanceCoveredFraction, 0f, 1f);
+                return fallHeight * (1f - t * t) + hopHeight * 4f * t * (1f - t);
+            }
+        }
+
+        public override UnityEngine.Vector3 DrawPos
+        {
+            get
+            {
+                UnityEngine.Vector3 pos = base.DrawPos;
+                pos.z += Height;
+                return pos;
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref fallHeight, "wpFallHeight");
+            Scribe_Values.Look(ref hopHeight, "wpHopHeight");
+            Scribe_Values.Look(ref bouncesLeft, "wpBouncesLeft", -1);
+            Scribe_Values.Look(ref bounceIndex, "wpBounceIndex");
+        }
 
         protected override void TickInterval(int delta)
         {
             base.TickInterval(delta);
-            if (Spawned && this.IsHashIntervalTick(4, delta) && Position.ShouldSpawnMotesAt(Map))
-                FleckMaker.ThrowSmoke(DrawPos, Map, Rand.Range(0.35f, 0.55f));
+            if (!Spawned || !this.IsHashIntervalTick(2, delta)) return;
+            float scale = bounceIndex == 0 ? Rand.Range(0.55f, 0.85f) : Rand.Range(0.4f, 0.6f);
+            WhitePhosphorusUtility.ThrowTrailSmoke(DrawPos, Map, scale);
+        }
+
+        protected override void ImpactSomething()
+        {
+            // Wedges falling on a roof burn out up there instead of breaking it.
+            if (def.projectile.flyOverhead && Map != null && Position.InBounds(Map) && Position.Roofed(Map))
+            {
+                WhitePhosphorusUtility.ThrowTrailSmoke(ExactPosition, Map, 1.2f);
+                Destroy();
+                return;
+            }
+            base.ImpactSomething();
         }
 
         protected override void Impact(Thing hitThing, bool blockedByShield = false)
@@ -122,6 +233,8 @@ namespace Helodrace
             WhitePhosphorusFragmentExtension fragment = Fragment;
             Thing instigator = Launcher;
             int damage = DamageAmount;
+            UnityEngine.Vector3 from = origin;
+            UnityEngine.Vector3 landing = ExactPosition;
             base.Impact(hitThing, blockedByShield);
             if (map == null || !cell.InBounds(map) || blockedByShield) return;
 
@@ -133,8 +246,94 @@ namespace Helodrace
             if (hitThing != null && !hitThing.Destroyed && hitThing.GetStatValue(StatDefOf.Flammability) > 0f
                 && Rand.Chance(fragment?.attachFireChance ?? 0.3f))
                 hitThing.TryAttachFire(fragment?.attachFireSize ?? 0.3f, instigator);
+            if (hitThing == null && TryBounce(map, cell, from, landing, fragment, instigator)) return;
             if (fragment?.groundFireDef != null && cell.Standable(map) && !cell.GetTerrain(map).IsWater)
                 GenSpawn.Spawn(fragment.groundFireDef, cell, map);
+        }
+
+        /// <summary>Skips on along the ground in the direction of travel; false when the wedge stops here.</summary>
+        private bool TryBounce(Map map, IntVec3 cell, UnityEngine.Vector3 from, UnityEngine.Vector3 landing,
+            WhitePhosphorusFragmentExtension fragment, Thing instigator)
+        {
+            if (fragment == null) return false;
+            if (bouncesLeft < 0) bouncesLeft = fragment.bounces.RandomInRange;
+            if (bouncesLeft <= 0 || !cell.Standable(map) || cell.GetTerrain(map).IsWater) return false;
+
+            Vector2 travel = new Vector2(landing.x - from.x, landing.z - from.z);
+            if (travel.LengthSquared() < 0.01f)
+            {
+                float angle = Rand.Range(0f, MathF.PI * 2f);
+                travel = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            }
+            // Each hop turns a little and is shorter than the last.
+            float turn = Rand.Range(-0.45f, 0.45f);
+            travel = Vector2.Normalize(travel);
+            travel = new Vector2(travel.X * MathF.Cos(turn) - travel.Y * MathF.Sin(turn),
+                travel.X * MathF.Sin(turn) + travel.Y * MathF.Cos(turn));
+            float distance = fragment.bounceDistance.RandomInRange / (1f + bounceIndex);
+            IntVec3 next = new IntVec3((int)MathF.Floor(landing.x + travel.X * distance), 0,
+                (int)MathF.Floor(landing.z + travel.Y * distance));
+            if (next == cell || !next.InBounds(map) || !next.Standable(map)
+                || ModernWar.GrenadeExplosionEffectUtility.BlockingEdificeOnLine(cell, next, map) != null)
+                return false;
+
+            FleckMaker.ThrowMicroSparks(landing, map);
+            var hop = (Projectile_WhitePhosphorusFragment)GenSpawn.Spawn(def, cell, map);
+            hop.SetHop(fragment.bounceHeight / (1f + bounceIndex), bouncesLeft - 1, bounceIndex + 1);
+            hop.Launch(instigator, landing, next, next, ProjectileHitFlags.All);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// A white-phosphorus shell. With an airburst height the fuze functions just above the target: no blast on the
+    /// ground, the burster scatters the wedges as falling streamers and the smoke screen forms around the aim point.
+    /// </summary>
+    public class Projectile_WhitePhosphorusShell : Projectile_Explosive
+    {
+        private WhitePhosphorusBurstExtension Burst => def.GetModExtension<WhitePhosphorusBurstExtension>();
+
+        protected override void TickInterval(int delta)
+        {
+            WhitePhosphorusBurstExtension burst = Burst;
+            if (Spawned && burst != null && burst.airburstHeight > 0f && ticksToImpact <= burst.airburstLeadTicks)
+            {
+                Explode();
+                return;
+            }
+            base.TickInterval(delta);
+        }
+
+        protected override void Explode()
+        {
+            WhitePhosphorusBurstExtension burst = Burst;
+            if (burst == null || burst.airburstHeight <= 0f)
+            {
+                base.Explode();
+                return;
+            }
+
+            Map map = Map;
+            IntVec3 aim = DestinationCell;
+            UnityEngine.Vector3 burstPoint = ExactPosition;
+            Thing instigator = Launcher ?? this;
+            Destroy();
+            if (map == null || !aim.InBounds(map)) return;
+
+            UnityEngine.Vector3 drawn = burstPoint;
+            drawn.z += burst.airburstHeight;
+            def.projectile.soundExplode?.PlayOneShot(new TargetInfo(aim, map));
+            FleckMaker.Static(drawn, map, FleckDefOf.ExplosionFlash, 6f);
+            FleckMaker.ThrowMicroSparks(drawn, map);
+            for (int i = 0; i < 6; i++)
+            {
+                UnityEngine.Vector3 puff = drawn;
+                puff.x += Rand.Range(-0.8f, 0.8f);
+                puff.z += Rand.Range(-0.6f, 0.6f);
+                WhitePhosphorusUtility.ThrowTrailSmoke(puff, map, Rand.Range(1.4f, 2.2f));
+            }
+            HelodGasOnExplosionUtility.Release(def, aim, map);
+            WhitePhosphorusUtility.AirBurst(def, aim, burstPoint, burst.airburstHeight, map, instigator);
         }
     }
 
@@ -214,7 +413,7 @@ namespace Helodrace
                     if (Rand.Chance(0.5f))
                         WhitePhosphorusEmbers.SpawnDriftingFleck(cell, map, HelodGasFleckDefOf.HD_WhitePhosphorusEmber,
                             Rand.Range(0.72f, 1.05f), new Color(Rand.Range(1.20f, 1.75f), Rand.Range(0.42f, 0.78f), Rand.Range(0.08f, 0.20f), 1f));
-                    FleckMaker.ThrowSmoke(cell.ToVector3Shifted(), map, Rand.Range(0.7f, 1.1f) * strength);
+                    WhitePhosphorusUtility.ThrowTrailSmoke(cell.ToVector3Shifted(), map, Rand.Range(0.8f, 1.2f) * strength);
                 }
                 finally
                 {

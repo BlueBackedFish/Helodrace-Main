@@ -5,7 +5,7 @@
        wedges burning on the ground, and phosphorus stuck to the body. The smoke screen is HD_WhitePhosphorusSmokeGrid.
        Figures are game values [game]. -->
 
-  <ThingDef ParentName="BaseBullet">
+  <ThingDef Name="HD_WhitePhosphorusFragmentBase" ParentName="BaseBullet">
     <defName>HD_WhitePhosphorusFragment</defName>
     <label>burning white phosphorus</label>
     <thingClass>Helodrace.Projectile_WhitePhosphorusFragment</thingClass>
@@ -29,9 +29,36 @@
         <hediffSeverity>0.6</hediffSeverity>
         <attachFireChance>0.3</attachFireChance>
         <attachFireSize>0.3</attachFireSize>
+        <bounces>1~2</bounces>
+        <bounceDistance>1~2.4</bounceDistance>
+        <bounceHeight>0.45</bounceHeight>
       </li>
     </modExtensions>
   </ThingDef>
+
+  <!-- A wedge falling from an airburst: it comes down from above (flyOverhead) and strikes only where it lands. -->
+  <ThingDef ParentName="HD_WhitePhosphorusFragmentBase">
+    <defName>HD_WhitePhosphorusStreamer</defName>
+    <projectile>
+      <speed>11</speed>
+      <flyOverhead>true</flyOverhead>
+    </projectile>
+  </ThingDef>
+
+  <!-- Dense white smoke trailed by burning phosphorus. -->
+  <FleckDef ParentName="FleckBase">
+    <defName>HD_WhitePhosphorusTrailSmoke</defName>
+    <graphicData>
+      <texPath>Things/Mote/Smoke</texPath>
+      <color>(0.97,0.97,0.95,0.92)</color>
+      <renderInstanced>true</renderInstanced>
+    </graphicData>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.03</fadeInTime>
+    <solidTime>1.6</solidTime>
+    <fadeOutTime>3.2</fadeOutTime>
+    <growthRate>0.32</growthRate>
+  </FleckDef>
 
   <ThingDef>
     <defName>HD_WhitePhosphorusBurningFragment</defName>

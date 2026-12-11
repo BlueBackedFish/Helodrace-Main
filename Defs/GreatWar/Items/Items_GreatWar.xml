@@ -1009,7 +1009,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_155mmShell_M110WP</defName>
     <label>M110 155mm WP smoke shell</label>
-    <description>A white-phosphorus smoke shell for the M114 155mm howitzer. It lays down a broad, dense smoke screen and scatters burning phosphorus around the impact area.</description>
+    <description>A white-phosphorus smoke shell for the M114 155mm howitzer. It bursts above the target, raining burning phosphorus that trails dense white smoke and lays a broad smoke screen.</description>
     <projectileWhenLoaded>HD_155mmShell_M110WP_Proj</projectileWhenLoaded>
     <graphicData>
       <texPath>Weapons/GreatWar/Ammo/HD_155MMM110WP</texPath>
@@ -1096,7 +1096,7 @@
 
   <ThingDef ParentName="ResourceBase">
     <defName>HD_81mmMortarShell_M57WP</defName><label>M57 81mm WP smoke shell</label>
-    <description>A white-phosphorus smoke shell for the M1 81mm mortar. It creates a broad smoke screen and scatters burning phosphorus around the impact.</description>
+    <description>A white-phosphorus smoke shell for the M1 81mm mortar. It bursts above the target, raining burning phosphorus that trails white smoke and lays a broad smoke screen.</description>
     <projectileWhenLoaded>HD_81mmMortarShell_M57WP_Proj</projectileWhenLoaded>
     <graphicData><texPath>Weapons/GreatWar/Ammo/HD_81mmM57WP</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.75,0.75)</drawSize></graphicData>
     <stackLimit>25</stackLimit><statBases><MaxHitPoints>60</MaxHitPoints><MarketValue>46</MarketValue><Mass>3.1</Mass><Flammability>1.0</Flammability><DeteriorationRate>1</DeteriorationRate></statBases>
