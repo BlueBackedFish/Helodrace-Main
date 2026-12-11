@@ -9,13 +9,14 @@
     <defName>HD_WhitePhosphorusFragment</defName>
     <label>burning white phosphorus</label>
     <thingClass>Helodrace.Projectile_WhitePhosphorusFragment</thingClass>
-    <!-- Drawn like the wedges burning on the ground, a little larger, with a glow around it. -->
+    <!-- A bright burning wedge with an orange glow around it, the orange of the fire texture the wedges burn with on
+         the ground (WhitePhosphorusFragmentExtension.haloColor). -->
     <graphicData>
-      <texPath>Things/Special/Fire</texPath>
-      <graphicClass>Graphic_Flicker</graphicClass>
-      <shaderType>TransparentPostLight</shaderType>
-      <color>(1.0,0.97,0.86)</color>
-      <drawSize>(0.62,0.62)</drawSize>
+      <texPath>Effects/Spark/HD_Spark_Short</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>MoteGlow</shaderType>
+      <color>(1.0,0.96,0.80)</color>
+      <drawSize>(0.9,0.9)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Burn</damageDef>

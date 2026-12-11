@@ -68,8 +68,11 @@ namespace Helodrace
         /// <summary>Glow drawn with a wedge in flight, centred on it, so that the spread shows from far out.</summary>
         public string haloTexPath;
         public float haloSize = 1.9f;
-        /// <summary>Glow colour; components above 1 brighten the additive glow.</summary>
-        public Color haloColor = new Color(1.6f, 1.45f, 0.95f, 1f);
+        /// <summary>
+        /// Glow colour; components above 1 brighten the additive glow. Orange like the vanilla fire texture the wedges
+        /// burn with on the ground, at the same peak brightness as before (red 1.6).
+        /// </summary>
+        public Color haloColor = new Color(1.6f, 1.0f, 0.45f, 1f);
     }
 
     [DefOf]
