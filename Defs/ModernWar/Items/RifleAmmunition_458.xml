@@ -120,7 +120,7 @@
         <referenceBarrelInches>16</referenceBarrelInches>
         <velocityHalfDistance>38</velocityHalfDistance>
         <diameterMillimeters>11.63</diameterMillimeters>
-        <penetratorClass>HardCore</penetratorClass>
+        <penetratorClass>HardSteel</penetratorClass>
       </li>
     </modExtensions>
     <graphicData>
@@ -184,7 +184,7 @@
         <internalStats>
           <recoilImpulse>4.5</recoilImpulse>
           <muzzleRise>3.5</muzzleRise>
-          <mechanicalPrecision>-2</mechanicalPrecision>
+          <ammunitionPrecisionFactor>0.98</ammunitionPrecisionFactor>
           <rangeAdjustmentPercent>-18</rangeAdjustmentPercent>
         </internalStats>
       </li>
@@ -212,7 +212,7 @@
         <internalStats>
           <recoilImpulse>3.8</recoilImpulse>
           <muzzleRise>2.8</muzzleRise>
-          <mechanicalPrecision>-3</mechanicalPrecision>
+          <ammunitionPrecisionFactor>0.97</ammunitionPrecisionFactor>
           <rangeAdjustmentPercent>-25</rangeAdjustmentPercent>
         </internalStats>
       </li>
@@ -240,7 +240,7 @@
         <internalStats>
           <recoilImpulse>4.6</recoilImpulse>
           <muzzleRise>3.5</muzzleRise>
-          <mechanicalPrecision>-1</mechanicalPrecision>
+          <ammunitionPrecisionFactor>0.99</ammunitionPrecisionFactor>
           <rangeAdjustmentPercent>-12</rangeAdjustmentPercent>
         </internalStats>
       </li>
@@ -268,7 +268,7 @@
         <internalStats>
           <recoilImpulse>4.7</recoilImpulse>
           <muzzleRise>3.6</muzzleRise>
-          <mechanicalPrecision>-1</mechanicalPrecision>
+          <ammunitionPrecisionFactor>0.99</ammunitionPrecisionFactor>
           <rangeAdjustmentPercent>-10</rangeAdjustmentPercent>
         </internalStats>
       </li>
@@ -296,7 +296,7 @@
         <internalStats>
           <recoilImpulse>4.6</recoilImpulse>
           <muzzleRise>3.4</muzzleRise>
-          <mechanicalPrecision>-1</mechanicalPrecision>
+          <ammunitionPrecisionFactor>0.99</ammunitionPrecisionFactor>
           <rangeAdjustmentPercent>-14</rangeAdjustmentPercent>
         </internalStats>
       </li>
@@ -324,7 +324,7 @@
         <internalStats>
           <recoilImpulse>5.0</recoilImpulse>
           <muzzleRise>4.0</muzzleRise>
-          <mechanicalPrecision>-3</mechanicalPrecision>
+          <ammunitionPrecisionFactor>0.97</ammunitionPrecisionFactor>
           <rangeAdjustmentPercent>-22</rangeAdjustmentPercent>
         </internalStats>
       </li>

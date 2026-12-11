@@ -110,7 +110,7 @@
   </ThingDef>
 
   <ThingDef ParentName="ApparelNoQualityBase">
-    <defName>HD_Apparel_ANPRC163</defName>
+    <defName>HD_Apparel_ANPRC163Radio</defName>
     <label>AN/PRC-163 radio</label>
     <description>A two-channel handheld tactical radio with a colour display, a keypad and two detachable antennas, one for line-of-sight links and a longer one for satellite links. A wearer can bind it to a forward base and request any contracted service that can reach the wearer's current map.</description>
     <smeltable>false</smeltable>
