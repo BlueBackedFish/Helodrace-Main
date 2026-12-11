@@ -137,8 +137,13 @@ namespace Helodrace
             ApplyAftermath(def, impactCell, impactMap, instigator);
         }
 
+        public const float AftermathRadius = 90f;
+        public const float AftermathCellsPerTick = 1f;
+        public const int AftermathEmpDamage = 35;
+        public const float AftermathFireChance = 0.7f;
+
         public static void ApplyAftermath(ThingDef sourceDef, IntVec3 impactCell,
-            Map impactMap, Thing instigator, bool createEmpExplosion = true)
+            Map impactMap, Thing instigator)
         {
             if (impactMap == null || !impactCell.InBounds(impactMap))
             {
@@ -176,33 +181,15 @@ namespace Helodrace
 
             FleckMaker.Static(impactCell, impactMap, FleckDefOf.ExplosionFlash, 18f);
             FleckMaker.ThrowFireGlow(impactCell.ToVector3Shifted(), impactMap, 8f);
-            if (createEmpExplosion)
+            MapComponent_NuclearAftermath.Start(impactMap, new NuclearAftermathWave
             {
-                GenExplosion.DoExplosion(
-                    impactCell,
-                    impactMap,
-                    15f,
-                    DamageDefOf.EMP,
-                    instigator,
-                    damAmount: 35,
-                    armorPenetration: 0f,
-                    doVisualEffects: false,
-                    doSoundEffects: false);
-            }
-
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(impactCell, 35f, true))
-            {
-                if (!cell.InBounds(impactMap) || !cell.Standable(impactMap))
-                {
-                    continue;
-                }
-
-                float distanceFactor = Mathf.InverseLerp(35f, 0f, impactCell.DistanceTo(cell));
-                if (Rand.Chance(0.7f * distanceFactor))
-                {
-                    FireUtility.TryStartFireIn(cell, impactMap, Mathf.Lerp(0.2f, 0.9f, distanceFactor), instigator);
-                }
-            }
+                center = impactCell,
+                maxRadius = AftermathRadius,
+                cellsPerTick = AftermathCellsPerTick,
+                empDamage = AftermathEmpDamage,
+                fireChanceAtCenter = AftermathFireChance,
+                instigator = instigator
+            });
         }
     }
 

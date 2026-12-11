@@ -1045,13 +1045,13 @@
       <drawSize>(1.15,1.15)</drawSize>
     </graphicData>
     <projectile>
-      <damageDef>Bomb</damageDef>
+      <damageDef>HD_NuclearBlast</damageDef>
       <damageAmountBase>300</damageAmountBase>
       <armorPenetrationBase>1.0</armorPenetrationBase>
       <stoppingPower>8</stoppingPower>
       <speed>34</speed>
       <flyOverhead>true</flyOverhead>
-      <explosionRadius>25</explosionRadius>
+      <explosionRadius>60</explosionRadius>
       <soundHitThickRoof>Artillery_HitThickRoof</soundHitThickRoof>
       <soundExplode>Explosion_Bomb</soundExplode>
       <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
@@ -1069,19 +1069,19 @@
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_W48Fragment</fragmentProjectile>
         <fragmentCount>64</fragmentCount>
-        <radius>50</radius>
+        <radius>60</radius>
         <minimumRangeFactor>0.12</minimumRangeFactor>
         <targetedFragmentFraction>0.70</targetedFragmentFraction>
         <closeAimMultiplier>2.10</closeAimMultiplier>
         <edgeAimMultiplier>0.34</edgeAimMultiplier>
         <minimumTargetedAimChance>0.30</minimumTargetedAimChance>
         <longRangeFragmentFraction>0.35</longRangeFragmentFraction>
-        <longRangeRadius>50</longRangeRadius>
+        <longRangeRadius>60</longRangeRadius>
         <longRangeMinimumFactor>0.72</longRangeMinimumFactor>
       </li>
       <li Class="Helodrace.ModernWar.FlashbangProjectileExtension">
         <suppressionHediff>HD_FlashbangSuppression</suppressionHediff>
-        <effectRadius>50</effectRadius>
+        <effectRadius>60</effectRadius>
         <indoorRadiusFactor>1.0</indoorRadiusFactor>
         <outdoorDistanceExponent>1.0</outdoorDistanceExponent>
         <indoorDistanceExponent>0.65</indoorDistanceExponent>
