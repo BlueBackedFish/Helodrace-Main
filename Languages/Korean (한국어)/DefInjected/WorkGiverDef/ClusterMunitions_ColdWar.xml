@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_DisposeUXO.label>불발탄 해체</HD_DisposeUXO.label>
+  <HD_DisposeUXO.verb>해체</HD_DisposeUXO.verb>
+  <HD_DisposeUXO.gerund>해체</HD_DisposeUXO.gerund>
+  <HD_DetonateUXO.label>불발탄 현장 폭파</HD_DetonateUXO.label>
+  <HD_DetonateUXO.verb>폭파 장약 설치</HD_DetonateUXO.verb>
+  <HD_DetonateUXO.gerund>폭파 장약 설치</HD_DetonateUXO.gerund>
+</LanguageData>

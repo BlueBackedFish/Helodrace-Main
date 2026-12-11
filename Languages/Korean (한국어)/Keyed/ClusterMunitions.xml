@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_UXO_Known>표시됨: 정착민이 돌아서 지나가고, 밟더라도 조심해서 넘어갑니다.</HD_UXO_Known>
+  <HD_UXO_Unknown>표시 안 됨: 누구든 모르고 밟을 수 있습니다.</HD_UXO_Unknown>
+  <HD_UXO_ChargeFuse>폭파 장약 점화됨: {0}</HD_UXO_ChargeFuse>
+  <HD_UXO_Mark>표시</HD_UXO_Mark>
+  <HD_UXO_MarkDesc>이 불발 자탄을 표시합니다. 정착민은 이를 돌아서 지나가고, 밟을 때도 조심해서 넘어가며(터질 확률 50% 대신 2%), 바로 옆에서 함부로 작업하지 않습니다.</HD_UXO_MarkDesc>
+  <HD_UXO_Dispose>해체</HD_UXO_Dispose>
+  <HD_UXO_DisposeDesc>건설 담당자가 이 자탄을 손으로 해체해 치웁니다. 보통 건설 속도에서 약 25초가 걸립니다. 실수하면 터집니다: 건설 기술 0에서 8%, 기술 20에서 0.5%입니다.</HD_UXO_DisposeDesc>
+  <HD_UXO_Detonate>현장 폭파</HD_UXO_Detonate>
+  <HD_UXO_DetonateDesc>건설 담당자가 이 자탄에 폭파 장약을 설치하고 12칸 이상 물러납니다. 장약은 설치 15초 뒤 터집니다. 해체보다 안전하지만 폭발 범위 안의 물건은 부서집니다.</HD_UXO_DetonateDesc>
+  <HD_UXO_DisposeFailed>{0}이(가) 불발 자탄을 해체하다가 터뜨렸습니다.</HD_UXO_DisposeFailed>
+</LanguageData>

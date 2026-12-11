@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Cluster munitions (Docs/Cluster_Munitions_and_White_Phosphorus.md). The carrier flies the vanilla overhead arc,
+       opens dispenseDistance cells before its aim point and throws representative bomblets across the footprint.
+       Representative radius and damage come from ClusterWarheadModel; duds are rolled for every real bomblet (2%).
+       Sprites: ArtSource/MGM140A, MGM140B, M31A1GMLRS (512 px, nose up), M74APAM, M85DPICM (128 px). drawSize 1.4 per
+       metre of body (FGM-148 1.14 m -> 1.59): ATACMS 3.98 m -> 5.57, GMLRS 3.96 m -> 5.54. Bomblets are drawn at 0.3,
+       about three times true scale (0.10), so that they can be seen falling. Figures are game values [game]. -->
+
+  <ThingDef Name="HD_ClusterCarrierBase" ParentName="BaseBullet" Abstract="True">
+    <thingClass>Helodrace.Projectile_ClusterMunition</thingClass>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>40</damageAmountBase>
+      <flyOverhead>true</flyOverhead>
+      <shadowSize>1.2</shadowSize>
+      <soundAmbient>MortarRound_Ambient</soundAmbient>
+    </projectile>
+  </ThingDef>
+
+  <!-- MGM-140A (ATACMS Block I): 950 M74 APAM. -->
+  <ThingDef ParentName="HD_ClusterCarrierBase">
+    <defName>HD_MGM140A_Proj</defName>
+    <label>MGM-140A missile</label>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140A_proj</texPath>
+      <drawSize>(5.57,5.57)</drawSize>
+    </graphicData>
+    <projectile>
+      <speed>70</speed>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.ClusterWarheadExtension">
+        <submunitionDef>HD_M74_Submunition</submunitionDef>
+        <dudDef>HD_M74_Unexploded</dudDef>
+        <realSubmunitions>950</realSubmunitions>
+        <representativeSubmunitions>64</representativeSubmunitions>
+        <footprintRadius>16</footprintRadius>
+        <bombletRadius>1.2</bombletRadius>
+        <bombletDamage>16</bombletDamage>
+        <dispenseDistance>14</dispenseDistance>
+        <motorOffTexPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140A_proj_off</motorOffTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- MGM-140B (ATACMS Block IA): 275 to 300 M74 by source; 300 here. Longer range, smaller pattern. -->
+  <ThingDef ParentName="HD_ClusterCarrierBase">
+    <defName>HD_MGM140B_Proj</defName>
+    <label>MGM-140B missile</label>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140B_proj</texPath>
+      <drawSize>(5.57,5.57)</drawSize>
+    </graphicData>
+    <projectile>
+      <speed>70</speed>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.ClusterWarheadExtension">
+        <submunitionDef>HD_M74_Submunition</submunitionDef>
+        <dudDef>HD_M74_Unexploded</dudDef>
+        <realSubmunitions>300</realSubmunitions>
+        <representativeSubmunitions>32</representativeSubmunitions>
+        <footprintRadius>11</footprintRadius>
+        <bombletRadius>1.2</bombletRadius>
+        <bombletDamage>16</bombletDamage>
+        <dispenseDistance>11</dispenseDistance>
+        <motorOffTexPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140B_proj_off</motorOffTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- M30 GMLRS DPICM: 404 dual-purpose bomblets; the M85 sprite stands for them. Same airframe as M31A1. -->
+  <ThingDef ParentName="HD_ClusterCarrierBase">
+    <defName>HD_M30GMLRS_Proj</defName>
+    <label>M30 GMLRS rocket</label>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/GMLRS/HD_M31A1_proj</texPath>
+      <drawSize>(5.54,5.54)</drawSize>
+    </graphicData>
+    <projectile>
+      <speed>60</speed>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.ClusterWarheadExtension">
+        <submunitionDef>HD_M85_Submunition</submunitionDef>
+        <dudDef>HD_M85_Unexploded</dudDef>
+        <realSubmunitions>404</realSubmunitions>
+        <representativeSubmunitions>28</representativeSubmunitions>
+        <footprintRadius>9</footprintRadius>
+        <bombletRadius>1.0</bombletRadius>
+        <bombletDamage>20</bombletDamage>
+        <maxDamageMultiplier>2.5</maxDamageMultiplier>
+        <dispenseDistance>10</dispenseDistance>
+        <motorOffTexPath>Weapons/ColdWar/Projectiles/GMLRS/HD_M31A1_proj_off</motorOffTexPath>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Representative bomblets. Radius and damage are set by the carrier's plan; the figures here are fallbacks. -->
+  <ThingDef Name="HD_SubmunitionBase" ParentName="BaseBullet" Abstract="True">
+    <thingClass>Helodrace.Projectile_Submunition</thingClass>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.3,0.3)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <speed>14</speed>
+      <flyOverhead>true</flyOverhead>
+      <spinRate>9</spinRate>
+      <shadowSize>0.12</shadowSize>
+      <explosionDamageFalloff>true</explosionDamageFalloff>
+      <soundExplode>MortarBomb_Explode</soundExplode>
+      <screenShakeFactor>0.25</screenShakeFactor>
+    </projectile>
+  </ThingDef>
+
+  <!-- M74 APAM: steel fragments and a zirconium incendiary ring. -->
+  <ThingDef ParentName="HD_SubmunitionBase">
+    <defName>HD_M74_Submunition</defName>
+    <label>M74 bomblet</label>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M74_proj</texPath>
+    </graphicData>
+    <projectile>
+      <damageAmountBase>16</damageAmountBase>
+      <armorPenetrationBase>0.15</armorPenetrationBase>
+      <explosionRadius>2.5</explosionRadius>
+      <explosionChanceToStartFire>0.08</explosionChanceToStartFire>
+    </projectile>
+  </ThingDef>
+
+  <!-- M85 DPICM: shaped charge downward, fragmenting body outward. -->
+  <ThingDef ParentName="HD_SubmunitionBase">
+    <defName>HD_M85_Submunition</defName>
+    <label>M85 bomblet</label>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M85_proj</texPath>
+    </graphicData>
+    <projectile>
+      <damageAmountBase>20</damageAmountBase>
+      <armorPenetrationBase>0.6</armorPenetrationBase>
+      <explosionRadius>2.1</explosionRadius>
+    </projectile>
+  </ThingDef>
+
+  <!-- Unexploded bomblets. A factionless trap: see UnexplodedOrdnanceExtension for the chances. -->
+  <ThingDef Name="HD_UnexplodedOrdnanceBase" Abstract="True">
+    <thingClass>Helodrace.Building_UnexplodedOrdnance</thingClass>
+    <category>Building</category>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.55,0.55)</drawSize>
+    </graphicData>
+    <altitudeLayer>Item</altitudeLayer>
+    <passability>Standable</passability>
+    <tickerType>Normal</tickerType>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <rotatable>false</rotatable>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <pathCost>0</pathCost>
+    <fillPercent>0.05</fillPercent>
+    <statBases>
+      <MaxHitPoints>30</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isTrap>true</isTrap>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <trapDestroyOnSpring>true</trapDestroyOnSpring>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_UnexplodedOrdnanceBase">
+    <defName>HD_M74_Unexploded</defName>
+    <label>unexploded M74 bomblet</label>
+    <description>An M74 antipersonnel-antimateriel bomblet that came down without bursting. The fuze may still be armed: a footstep, a nearby fire or blast, or digging right beside it can set it off. Mark it, then either disarm it by hand or destroy it in place with a charge.</description>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M74_proj</texPath>
+    </graphicData>
+    <modExtensions>
+      <li Class="Helodrace.UnexplodedOrdnanceExtension">
+        <damageDef>Bomb</damageDef>
+        <blastRadius>2.0</blastRadius>
+        <blastDamage>22</blastDamage>
+        <armorPenetration>0.15</armorPenetration>
+        <chanceToStartFire>0.1</chanceToStartFire>
+        <soundExplode>MortarBomb_Explode</soundExplode>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_UnexplodedOrdnanceBase">
+    <defName>HD_M85_Unexploded</defName>
+    <label>unexploded M85 bomblet</label>
+    <description>An M85 dual-purpose bomblet lying on its side with its ribbon still attached. Its self-destruct fuze did not work, and its shaped charge and fragmenting body are still live: a footstep, a nearby fire or blast, or digging right beside it can set it off. Mark it, then either disarm it by hand or destroy it in place with a charge.</description>
+    <graphicData>
+      <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M85_proj</texPath>
+    </graphicData>
+    <modExtensions>
+      <li Class="Helodrace.UnexplodedOrdnanceExtension">
+        <damageDef>Bomb</damageDef>
+        <blastRadius>1.8</blastRadius>
+        <blastDamage>26</blastDamage>
+        <armorPenetration>0.6</armorPenetration>
+        <soundExplode>MortarBomb_Explode</soundExplode>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <DesignationDef>
+    <defName>HD_MarkUXO</defName>
+    <texturePath>UI/Designations/HD_MarkUXO</texturePath>
+    <targetType>Thing</targetType>
+  </DesignationDef>
+
+  <DesignationDef>
+    <defName>HD_DisposeUXO</defName>
+    <texturePath>Designations/Deconstruct</texturePath>
+    <targetType>Thing</targetType>
+  </DesignationDef>
+
+  <DesignationDef>
+    <defName>HD_DetonateUXO</defName>
+    <texturePath>UI/Designations/HD_DetonateUXO</texturePath>
+    <targetType>Thing</targetType>
+  </DesignationDef>
+
+  <JobDef>
+    <defName>HD_DisposeUXO_Job</defName>
+    <driverClass>Helodrace.JobDriver_DisposeUXO</driverClass>
+    <reportString>disarming TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>HD_DetonateUXO_Job</defName>
+    <driverClass>Helodrace.JobDriver_DetonateUXO</driverClass>
+    <reportString>laying a demolition charge on TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>HD_DisposeUXO</defName>
+    <label>disarm unexploded ordnance</label>
+    <giverClass>Helodrace.WorkGiver_DisposeUXO</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>45</priorityInType>
+    <verb>disarm</verb>
+    <gerund>disarming</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>HD_DetonateUXO</defName>
+    <label>destroy unexploded ordnance in place</label>
+    <giverClass>Helodrace.WorkGiver_DetonateUXO</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>44</priorityInType>
+    <verb>lay a charge on</verb>
+    <gerund>laying a charge on</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+</Defs>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_UXO_Known>Marked: colonists step around it and cross it with care.</HD_UXO_Known>
+  <HD_UXO_Unknown>Not marked: anyone may step on it unawares.</HD_UXO_Unknown>
+  <HD_UXO_ChargeFuse>Demolition charge burning: {0}</HD_UXO_ChargeFuse>
+  <HD_UXO_Mark>Mark</HD_UXO_Mark>
+  <HD_UXO_MarkDesc>Mark this unexploded bomblet. Colonists path around it and step on it only with care (2% chance to set it off instead of 50%), and do not work beside it carelessly.</HD_UXO_MarkDesc>
+  <HD_UXO_Dispose>Disarm</HD_UXO_Dispose>
+  <HD_UXO_DisposeDesc>Have a constructor disarm and remove this bomblet by hand. Work takes about 25 seconds at normal construction speed. A slip sets it off: 8% at construction skill 0, falling to 0.5% at skill 20.</HD_UXO_DisposeDesc>
+  <HD_UXO_Detonate>Blow in place</HD_UXO_Detonate>
+  <HD_UXO_DetonateDesc>Have a constructor lay a demolition charge on this bomblet and withdraw at least 12 cells. The charge fires 15 seconds after it is laid. Safer than disarming, but it destroys whatever lies within the blast.</HD_UXO_DetonateDesc>
+  <HD_UXO_DisposeFailed>{0} set off the unexploded bomblet while disarming it.</HD_UXO_DisposeFailed>
+</LanguageData>

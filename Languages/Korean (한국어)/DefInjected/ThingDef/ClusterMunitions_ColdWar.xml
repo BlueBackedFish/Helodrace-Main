@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_MGM140A_Proj.label>MGM-140A 미사일</HD_MGM140A_Proj.label>
+  <HD_MGM140B_Proj.label>MGM-140B 미사일</HD_MGM140B_Proj.label>
+  <HD_M30GMLRS_Proj.label>M30 GMLRS 로켓</HD_M30GMLRS_Proj.label>
+  <HD_M74_Submunition.label>M74 자탄</HD_M74_Submunition.label>
+  <HD_M85_Submunition.label>M85 자탄</HD_M85_Submunition.label>
+  <HD_M74_Unexploded.label>M74 불발 자탄</HD_M74_Unexploded.label>
+  <HD_M74_Unexploded.description>터지지 않고 떨어진 M74 대인·대물 자탄입니다. 신관이 아직 살아 있을 수 있어서 발에 밟히거나, 가까이에서 불이나 폭발이 나거나, 바로 옆을 파헤치면 터질 수 있습니다. 표시한 뒤 손으로 해체하거나 장약으로 그 자리에서 폭파해야 합니다.</HD_M74_Unexploded.description>
+  <HD_M85_Unexploded.label>M85 불발 자탄</HD_M85_Unexploded.label>
+  <HD_M85_Unexploded.description>리본이 달린 채 옆으로 누운 M85 이중목적 자탄입니다. 자폭 신관이 작동하지 않았고 성형작약과 파편 몸통은 아직 살아 있어서, 발에 밟히거나, 가까이에서 불이나 폭발이 나거나, 바로 옆을 파헤치면 터질 수 있습니다. 표시한 뒤 손으로 해체하거나 장약으로 그 자리에서 폭파해야 합니다.</HD_M85_Unexploded.description>
+</LanguageData>
