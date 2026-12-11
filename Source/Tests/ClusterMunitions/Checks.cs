@@ -63,6 +63,7 @@ public sealed class Checks : GameComponent
         Find.TickManager.Pause();
         try
         {
+            HoldClearWeather();
             if (remaining == 0)
             {
                 if (!steps.MoveNext()) { complete = true; Write("COMPLETE"); Waylith.EngineApplication.Instance.Quit(0); return; }
@@ -84,8 +85,17 @@ public sealed class Checks : GameComponent
         return pawn;
     }
 
+    // Rain puts out the fires some checks count; hold the weather clear.
+    private void HoldClearWeather()
+    {
+        if (map.weatherManager.curWeather == WeatherDefOf.Clear) return;
+        map.weatherManager.curWeather = WeatherDefOf.Clear;
+        map.weatherManager.lastWeather = WeatherDefOf.Clear;
+    }
+
     private void Clear(CellRect rect)
     {
+        HoldClearWeather();
         foreach (IntVec3 c in rect.ClipInsideMap(map))
         {
             foreach (Thing t in c.GetThingList(map).ToList()) if (t.def.destroyable && !t.Destroyed) t.Destroy();
@@ -100,6 +110,7 @@ public sealed class Checks : GameComponent
     private IEnumerable<int> Run()
     {
         IntVec3 origin = map.Center;
+        HoldClearWeather();
         Clear(CellRect.CenteredOn(origin, 55));
         foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) if (p.Position.InHorDistOf(origin, 60f)) p.DeSpawn();
 
@@ -186,6 +197,7 @@ public sealed class Checks : GameComponent
         if (!plate.Destroyed) plate.Destroy();
 
         // M74 zirconium sparks start fires around the burst (the blast itself starts none).
+        HoldClearWeather();
         IntVec3 sparkCell = origin + new IntVec3(-10, 0, -10);
         foreach (IntVec3 c in CellRect.CenteredOn(sparkCell, 2).Cells)
             if (c != sparkCell) GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.WoodLog), c, map).stackCount = 10;
@@ -320,6 +332,9 @@ public sealed class Checks : GameComponent
             Write($"  wedge {attempt}: from {origin} at {burnt.Position} ({burnt.GetPosture()}), last {last} after {ticks} ticks, destroyed {wedge.Destroyed}, "
                 + $"stuck {wp != null}, things at last: {string.Join(",", last.GetThingList(map).Select(x => x.def.defName))}, hediffs: {string.Join(",", burnt.health.hediffSet.hediffs.Select(h => h.def.defName))}");
         }
+        // Clothing can take the first hit; the stuck phosphorus keeps burning through it.
+        for (int t = 0; t < 300 && wp != null && !burnt.health.hediffSet.hediffs.Any(h => h is Hediff_Injury && h.def.defName == "Burn"); t += 10)
+            yield return 10;
         Check(wp != null && burnt.health.hediffSet.hediffs.Any(h => h is Hediff_Injury && h.def.defName == "Burn"),
             "A burning wedge that strikes a person burns them and stays stuck");
         int burnsBefore = burnt.health.hediffSet.hediffs.Count(h => h is Hediff_Injury);
@@ -442,14 +457,14 @@ public sealed class Checks : GameComponent
             && HelodHimarsSupportUtility.RoundChoices(36).Count() == 16 && HelodHimarsSupportUtility.RoundChoices(36).Last() == 36,
             "Salvos take one launcher per six rockets (6 -> 1, 11 -> 2, 13 -> 3) and one per ATACMS; 1-12 rounds or whole pods");
 
-        HelodForwardBase MakeBase(HelodForwardBaseKind kind)
+        HelodForwardBase MakeBase(HelodForwardBaseKind kind, int rocketStock = 60)
         {
             var made = (HelodForwardBase)WorldObjectMaker.MakeWorldObject(Def<WorldObjectDef>("HD_ForwardBase"));
             made.Tile = map.Tile;
             made.SetFaction(Faction.OfPlayer);
             made.SetBaseKind(kind);
             made.SetContractServices(new[] { HelodForwardBaseService.Artillery155mmSupport, HelodForwardBaseService.HimarsSupport,
-                HelodForwardBaseService.HimarsAtacmsSupport }, new[] { 10, 10, 10 });
+                HelodForwardBaseService.HimarsAtacmsSupport }, new[] { 240, rocketStock, 6 });
             made.ConfigureContract(HelodForwardBaseCostKind.FFP, 30);
             Find.WorldObjects.Add(made);
             return made;
@@ -464,6 +479,7 @@ public sealed class Checks : GameComponent
             $"A COP fires {copGuns * copVolleys} shells a call with two guns and two launchers, an FB a battery: {fbGuns * fbVolleys} shells, six launchers (mortars unchanged at 10)");
 
         HimarsMunitionDef m31 = Def<HimarsMunitionDef>("HD_Himars_M31A2");
+        HimarsMunitionDef mgm168 = Def<HimarsMunitionDef>("HD_Himars_MGM168");
         IntVec3 salvoAim = origin + new IntVec3(10, 0, 0), copAim = origin + new IntVec3(-30, 0, 30);
         var salvoVictims = new List<Pawn>();
         for (int i = 0; i < 4; i++)
@@ -473,37 +489,57 @@ public sealed class Checks : GameComponent
             salvoVictims.Add(p);
         }
         var salvos = map.GetComponent<MapComponent_HelodHimarsSupport>();
-        bool copCalled = HelodHimarsSupportUtility.TryCall(map, copAim, cop, HelodForwardBaseService.HimarsSupport, m31, 18);
-        int copReload = cop.HimarsReloadTicksLeft;
-        bool copAgain = HelodHimarsSupportUtility.TryCall(map, copAim, cop, HelodForwardBaseService.HimarsSupport, m31, 1);
-        bool fbCalled = HelodHimarsSupportUtility.TryCall(map, salvoAim, fb, HelodForwardBaseService.HimarsSupport, m31, 11);
-        int fbReload = fb.HimarsReloadTicksLeft;
-        bool atacmsShared = HelodHimarsSupportUtility.TryCall(map, salvoAim, fb, HelodForwardBaseService.HimarsAtacmsSupport,
-            Def<HimarsMunitionDef>("HD_Himars_MGM168"), 1);
-        Check(copCalled && fbCalled && !copAgain && !atacmsShared && salvos.Salvos.Count == 2 && salvos.Salvos[0].Rounds == 12
-            && salvos.Salvos[1].Rounds == 11 && salvos.Salvos[1].Launchers == 2,
-            "A COP call for 18 fires its 12 at most; an FB call for 11 fires from 2 launchers; the launchers then reload for every HIMARS service");
-        Check(copReload == GenDate.TicksPerDay && fbReload == GenDate.TicksPerHour,
-            $"HIMARS reload: COP {copReload.ToStringTicksToPeriod()}, FB {fbReload.ToStringTicksToPeriod()}");
+        const HelodForwardBaseService gmlrs = HelodForwardBaseService.HimarsSupport;
+        bool copTooMany = HelodHimarsSupportUtility.TryCall(map, copAim, cop, gmlrs, m31, 13, 0f);
+        bool copCalled = HelodHimarsSupportUtility.TryCall(map, copAim, cop, gmlrs, m31, 12, 0f);
+        bool copAgain = HelodHimarsSupportUtility.TryCall(map, copAim, cop, gmlrs, m31, 1, 0f);
+        int copReady = cop.HimarsLaunchersReady, copReload = cop.HimarsNextReloadTicks;
+        bool fbCalled = HelodHimarsSupportUtility.TryCall(map, salvoAim, fb, gmlrs, m31, 11, 10f);
+        int fbReady = fb.HimarsLaunchersReady, fbReload = fb.HimarsNextReloadTicks;
+        bool emergencyAtacms = HelodHimarsSupportUtility.TryCall(map, salvoAim + new IntVec3(0, 0, 40), fb,
+            HelodForwardBaseService.HimarsAtacmsSupport, mgm168, 1, 0f);
+        bool fbBeyondLoaded = HelodHimarsSupportUtility.TryCall(map, salvoAim, fb, gmlrs, m31, 19, 0f);
+        Check(!copTooMany && copCalled && !copAgain && fbCalled && emergencyAtacms && !fbBeyondLoaded && salvos.Salvos.Count == 3
+            && salvos.Salvos[0].Rounds == 12 && salvos.Salvos[1].Rounds == 11 && salvos.Salvos[1].Launchers == 2
+            && fb.HimarsLaunchersReady == 3 && HelodHimarsSupportUtility.RoundsReady(fb, m31) == 18,
+            "Launchers reload one by one: a COP fires its 12 and then waits; an FB fires 11 from 2 launchers, an ATACMS from a third at once, and 18 rockets stay loaded (19 is refused)");
+        Check(copReady == 0 && copReload == GenDate.TicksPerDay && fbReady == 4 && fbReload == GenDate.TicksPerHour,
+            $"HIMARS reload per launcher: COP {copReload.ToStringTicksToPeriod()}, FB {fbReload.ToStringTicksToPeriod()} ({fbReady} of 6 still loaded)");
+        Check(cop.RoundsLeft(gmlrs) == 48 && fb.RoundsLeft(gmlrs) == 49 && fb.RoundsLeft(HelodForwardBaseService.HimarsAtacmsSupport) == 5,
+            $"FFP stock counts rounds: COP {cop.RoundsLeft(gmlrs)}/60 rockets left, FB {fb.RoundsLeft(gmlrs)}/60, ATACMS {fb.RoundsLeft(HelodForwardBaseService.HimarsAtacmsSupport)}/6");
+        HelodForwardBase shortStock = MakeBase(HelodForwardBaseKind.FB, 10);
+        IntVec3 farAim = origin + new IntVec3(35, 0, -35);
+        bool overStock = HelodHimarsSupportUtility.TryCall(map, farAim, shortStock, gmlrs, m31, 11, 0f);
+        bool withinStock = HelodHimarsSupportUtility.TryCall(map, farAim, shortStock, gmlrs, m31, 10, 0f);
+        Check(!overStock && withinStock && shortStock.RoundsLeft(gmlrs) == 0 && shortStock.HimarsLaunchersReady == 4,
+            "With 10 rockets of FFP stock left a call for 11 is refused and one for 10 fires");
+        Check(salvos.Salvos[0].Pattern == 0f && salvos.Salvos[1].Pattern == 10f
+            && HelodHimarsSupportUtility.ClampPattern(m31, 99f) == m31.maxPatternRadius
+            && !Def<HimarsMunitionDef>("HD_Himars_M135").guided && m31.guided,
+            "Guided salvos keep the spread the caller dragged (0 and 10 cells, at most 30); the M135 is unguided");
 
         HimarsSalvo fbSalvo = salvos.Salvos[1];
         var launched = new HashSet<int>();
-        int firstVolley = -1, maxInFlight = 0;
+        var copImpacts = new List<IntVec3>();
+        int firstVolley = -1;
         for (int t = 0; t < 1500; t++)
         {
             yield return 1;
-            var flying = map.listerThings.AllThings.Where(x => x.def.defName == "HD_M31A2GMLRS_Proj" && x.Spawned).ToList();
-            foreach (Thing x in flying) launched.Add(x.thingIDNumber);
+            var flying = map.listerThings.AllThings.Where(x => x.Spawned && (x.def.defName == "HD_M31A2GMLRS_Proj" || x.def.defName == "HD_MGM168_Proj")).ToList();
+            foreach (Thing x in flying)
+                if (launched.Add(x.thingIDNumber) && x is Projectile pr && pr.usedTarget.Cell.InHorDistOf(copAim, 40f)) copImpacts.Add(pr.usedTarget.Cell);
             if (firstVolley < 0 && launched.Count > 0 && t > 125) firstVolley = launched.Count;
-            maxInFlight = Math.Max(maxInFlight, flying.Count);
             if (t > 500 && flying.Count == 0) break;
         }
         int salvoHurt = salvoVictims.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury injury && !injury.IsPermanent()));
-        Check(launched.Count == 23 && firstVolley == 2 && fbSalvo.Finished && salvos.Salvos.Count == 0,
-            $"Both salvos rippled out: {launched.Count} rockets, each salvo opening with one launcher ({firstVolley} rockets in the air 5 ticks in)");
+        float copMiss = copImpacts.Count == 0 ? 99f : copImpacts.Max(c => c.DistanceTo(copAim));
+        Check(launched.Count == 34 && fbSalvo.Finished && salvos.Salvos.Count == 0,
+            $"The salvos rippled out: {launched.Count} rounds ({firstVolley} in the air 5 ticks in)");
+        Check(copImpacts.Count == 12 && copMiss <= 1.5f, $"A guided salvo with no spread put all {copImpacts.Count} rockets within {copMiss:0.0} cells of the aim");
         Check(salvoHurt >= 2, $"The M31A2 salvo hurt {salvoHurt} of 4 people 9-12 cells from its aim");
         cop.Destroy();
         fb.Destroy();
+        shortStock.Destroy();
 
         // The other new warheads work when they land.
         IntVec3 awAim = origin + new IntVec3(-15, 0, -15);
@@ -516,6 +552,8 @@ public sealed class Checks : GameComponent
             awVictims.Add(p);
         }
         IntVec3 gasAim = origin + new IntVec3(20, 0, -25);
+        Pawn gasVictim = Colonist(gasAim + new IntVec3(2, 0, 0));
+        gasVictim.drafter.Drafted = true;
         foreach ((string name, IntVec3 aim) in new[] { ("HD_M30A2GMLRS_Proj", awAim), ("HD_M135_Proj", gasAim), ("HD_MGM168_Proj", origin + new IntVec3(25, 0, 25)) })
         {
             var rocket = (Projectile)GenSpawn.Spawn(Def<ThingDef>(name), aim + new IntVec3(0, 0, 30), map);
@@ -524,9 +562,21 @@ public sealed class Checks : GameComponent
         yield return 180;
         int awHurt = awVictims.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury injury && !injury.IsPermanent()));
         Check(awHurt >= 3, $"An M30A2 airburst hurt {awHurt} of 6 people 6-16 cells away");
-        HelodGasDef sweet = DefDatabase<HelodGasDef>.GetNamed("HD_SweetGasGrid");
-        int gassed = GenRadial.RadialCellsAround(gasAim, 12f, true).Count(c => c.InBounds(map) && Gas(c, sweet) > 0.2f);
-        Check(gassed > 150, $"An M135 covers {gassed} cells within 12 with persistent agent over 20%");
+        HelodGasDef amber = DefDatabase<HelodGasDef>.GetNamed("HD_AmberOilGrid");
+        int gassed = GenRadial.RadialCellsAround(gasAim, 12f, true).Count(c => c.InBounds(map) && Gas(c, amber) > 0.2f);
+        Check(gassed > 150 && GenRadial.RadialCellsAround(gasAim, 12f, true).All(c => !c.InBounds(map) || Gas(c, DefDatabase<HelodGasDef>.GetNamed("HD_SweetGasGrid")) == 0f),
+            $"An M135 covers {gassed} cells within 12 with amber oil over 20%, and no sweet gas");
+        var poisoning = gasVictim.health.hediffSet.GetFirstHediffOfDef(Def<HediffDef>("HD_AmberOilPoisoning")) as Hediff_AmberOilPoisoning;
+        Check(poisoning != null && poisoning.Severity > 0.01f && poisoning.SkinDose > 0f,
+            $"A man in the M135 cloud is poisoned by amber oil: {poisoning?.Severity:0.00} acting, {poisoning?.SkinDose:0.00} still on the skin");
+        float actingBefore = poisoning?.Severity ?? 0f;
+        gasVictim.DeSpawn();
+        GenSpawn.Spawn(gasVictim, origin + new IntVec3(-40, 0, -40), map);
+        yield return 600;
+        Check(gasVictim.Dead || gasVictim.health.hediffSet.GetFirstHediffOfDef(Def<HediffDef>("HD_AmberOilPoisoning"))?.Severity > actingBefore,
+            $"Out of the cloud the agent on his skin keeps soaking in ({actingBefore:0.00} -> {gasVictim.health.hediffSet.GetFirstHediffOfDef(Def<HediffDef>("HD_AmberOilPoisoning"))?.Severity:0.00}{(gasVictim.Dead ? ", dead" : "")})");
+        if (gasVictim.Dead) gasVictim.Corpse?.Destroy();
+        else if (!gasVictim.Destroyed) gasVictim.Destroy();
         Check(map.listerThings.AllThings.All(x => x.def.defName != "HD_MGM168_Proj"), "An MGM-168 detonated");
 
         // W48: the blast passes walls of 600 HP or less and stops at stronger ones.
@@ -559,6 +609,35 @@ public sealed class Checks : GameComponent
         for (int t = 0; t < 300 && aftermath.Waves.Count > 0; t += 5) yield return 5;
         float late = FireReach(ground);
         Check(aftermath.Waves.Count == 0 && late > 60f && late <= 91f, $"The wave finished with fires out to {late:0.0} cells");
+
+        // Salvo lag: what a full salvo costs per tick, method by method (diagnostic, inclusive times).
+        SalvoProfiler.PatchOnce();
+        foreach ((string munitionName, float spread) in new[] { ("HD_Himars_M30", 15f), ("HD_Himars_M31A2", 15f) })
+        {
+            HelodForwardBase profileBase = MakeBase(HelodForwardBaseKind.FB);
+            Clear(CellRect.CenteredOn(origin, 55));
+            HimarsMunitionDef munition = Def<HimarsMunitionDef>(munitionName);
+            HelodHimarsSupportUtility.TryCall(map, origin, profileBase, gmlrs, munition, 12, spread);
+            SalvoProfiler.Reset();
+            SalvoProfiler.Active = true;
+            double worst = 0;
+            int profiled = 0;
+            for (int t = 0; t < 2000; t++)
+            {
+                long before = System.Diagnostics.Stopwatch.GetTimestamp();
+                yield return 1;
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - before) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                worst = Math.Max(worst, ms);
+                profiled++;
+                if (salvos.Salvos.Count == 0 && Count<Projectile>() == 0 && t > 200) break;
+            }
+            SalvoProfiler.Active = false;
+            Write($"  Salvo profile, 12 x {munition.label}: {profiled} ticks, worst tick {worst:0.0} ms, flecks/things now {map.listerThings.AllThings.Count}");
+            foreach (string line in SalvoProfiler.Report(profiled)) Write(line);
+            profileBase.Destroy();
+            foreach (Building_UnexplodedOrdnance u in map.listerThings.AllThings.OfType<Building_UnexplodedOrdnance>().ToList()) u.Destroy();
+            Clear(CellRect.CenteredOn(origin, 55));
+        }
 
         Check(Errors.Count == 0, Errors.Count == 0 ? "No errors logged" : "Errors: " + string.Join(" | ", Errors.Take(5)));
     }
