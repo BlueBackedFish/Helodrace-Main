@@ -221,11 +221,11 @@
   <ThingDef ParentName="BaseBullet">
     <defName>HD_81mmMortarShell_M57WP_Proj</defName>
     <label>M57 81mm WP smoke shell</label>
-    <thingClass>Helodrace.Projectile_WhitePhosphorusRocket</thingClass>
+    <thingClass>Projectile_Explosive</thingClass>
     <graphicData><texPath>Weapons/GreatWar/Projectiles/HD_M43HE_proj</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.85,0.85)</drawSize></graphicData>
     <projectile><damageDef>Bomb</damageDef><damageAmountBase>20</damageAmountBase><stoppingPower>1.0</stoppingPower><speed>30</speed><flyOverhead>true</flyOverhead><explosionRadius>1.3</explosionRadius><soundExplode>Explosion_Bomb</soundExplode></projectile>
     <modExtensions>
-      <li Class="Helodrace.WhitePhosphorusRocketExtension"><fireRadius>2.8</fireRadius><fireChance>0.6</fireChance><fireSize>0.5</fireSize></li>
+      <li Class="Helodrace.WhitePhosphorusBurstExtension"><fragmentDef>HD_WhitePhosphorusFragment</fragmentDef><fragmentCount>18</fragmentCount><innerRadius>1.5</innerRadius><outerRadius>6.5</outerRadius></li>
       <li Class="Helodrace.HelodGasOnExplosionExtension"><gasDef>HD_WhitePhosphorusSmokeGrid</gasDef><radius>4.8</radius></li>
     </modExtensions>
   </ThingDef>
@@ -301,7 +301,7 @@
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Rocket_M10WP_Proj</defName>
     <label>M10 WP rocket</label>
-    <thingClass>Helodrace.Projectile_WhitePhosphorusRocket</thingClass>
+    <thingClass>Projectile_Explosive</thingClass>
     <graphicData>
       <texPath>Weapons/GreatWar/Projectiles/HD_m10WP_proj</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -317,11 +317,7 @@
       <soundExplode>Explosion_Bomb</soundExplode>
     </projectile>
     <modExtensions>
-      <li Class="Helodrace.WhitePhosphorusRocketExtension">
-        <fireRadius>2.4</fireRadius>
-        <fireChance>0.55</fireChance>
-        <fireSize>0.45</fireSize>
-      </li>
+      <li Class="Helodrace.WhitePhosphorusBurstExtension"><fragmentDef>HD_WhitePhosphorusFragment</fragmentDef><fragmentCount>16</fragmentCount><innerRadius>1.5</innerRadius><outerRadius>6</outerRadius></li>
       <li Class="Helodrace.HelodGasOnExplosionExtension">
         <gasDef>HD_WhitePhosphorusSmokeGrid</gasDef>
         <radius>3.6</radius>
@@ -984,7 +980,7 @@
   <ThingDef ParentName="BaseBullet">
     <defName>HD_155mmShell_M110WP_Proj</defName>
     <label>M110 155mm WP smoke shell</label>
-    <thingClass>Helodrace.Projectile_WhitePhosphorusRocket</thingClass>
+    <thingClass>Projectile_Explosive</thingClass>
     <graphicData>
       <texPath>Weapons/GreatWar/Projectiles/HD_155MMM110WP_proj</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -1002,11 +998,7 @@
       <soundAmbient>MortarRound_Ambient</soundAmbient>
     </projectile>
     <modExtensions>
-      <li Class="Helodrace.WhitePhosphorusRocketExtension">
-        <fireRadius>4.8</fireRadius>
-        <fireChance>0.65</fireChance>
-        <fireSize>0.65</fireSize>
-      </li>
+      <li Class="Helodrace.WhitePhosphorusBurstExtension"><fragmentDef>HD_WhitePhosphorusFragment</fragmentDef><fragmentCount>30</fragmentCount><innerRadius>2</innerRadius><outerRadius>9</outerRadius></li>
       <li Class="Helodrace.HelodGasOnExplosionExtension">
         <gasDef>HD_WhitePhosphorusSmokeGrid</gasDef>
         <radius>8.0</radius>

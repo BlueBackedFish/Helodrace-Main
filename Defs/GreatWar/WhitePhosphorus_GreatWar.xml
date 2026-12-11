@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- White phosphorus (Docs/Cluster_Munitions_and_White_Phosphorus.md): burning wedges thrown by the burster, the
+       wedges burning on the ground, and phosphorus stuck to the body. The smoke screen is HD_WhitePhosphorusSmokeGrid.
+       Figures are game values [game]. -->
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_WhitePhosphorusFragment</defName>
+    <label>burning white phosphorus</label>
+    <thingClass>Helodrace.Projectile_WhitePhosphorusFragment</thingClass>
+    <graphicData>
+      <texPath>Effects/Spark/HD_Spark_Short</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>MoteGlow</shaderType>
+      <color>(1.0,0.95,0.80)</color>
+      <drawSize>(0.45,0.45)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Burn</damageDef>
+      <damageAmountBase>5</damageAmountBase>
+      <stoppingPower>0.2</stoppingPower>
+      <speed>22</speed>
+    </projectile>
+    <modExtensions>
+      <li Class="Helodrace.WhitePhosphorusFragmentExtension">
+        <groundFireDef>HD_WhitePhosphorusBurningFragment</groundFireDef>
+        <burnHediff>HD_WhitePhosphorusBurn</burnHediff>
+        <hediffSeverity>0.6</hediffSeverity>
+        <attachFireChance>0.3</attachFireChance>
+        <attachFireSize>0.3</attachFireSize>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>HD_WhitePhosphorusBurningFragment</defName>
+    <label>burning white phosphorus</label>
+    <thingClass>Helodrace.WhitePhosphorusBurningFragment</thingClass>
+    <category>Ethereal</category>
+    <tickerType>Normal</tickerType>
+    <selectable>false</selectable>
+    <useHitPoints>false</useHitPoints>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>PawnState</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Special/Fire</texPath>
+      <graphicClass>Graphic_Flicker</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <color>(1.0,0.97,0.86)</color>
+      <drawSize>(0.42,0.42)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>1.6</glowRadius>
+        <glowColor>(235,226,190,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <HediffDef>
+    <defName>HD_WhitePhosphorusBurn</defName>
+    <label>burning phosphorus</label>
+    <labelNoun>burning phosphorus on the body</labelNoun>
+    <description>Particles of white phosphorus stuck to the skin and clothing. They keep burning deep into the flesh until they are spent or scraped off and covered by a doctor.</description>
+    <hediffClass>Helodrace.Hediff_WhitePhosphorusBurn</hediffClass>
+    <defaultLabelColor>(1.0,0.86,0.45)</defaultLabelColor>
+    <isBad>true</isBad>
+    <tendable>true</tendable>
+    <maxSeverity>3</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <painOffset>0.15</painOffset>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

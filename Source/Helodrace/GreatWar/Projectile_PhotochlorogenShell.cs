@@ -100,54 +100,6 @@ namespace Helodrace
         }
     }
 
-    public class WhitePhosphorusRocketExtension : DefModExtension
-    {
-        public float fireRadius = 2.4f;
-        public float fireChance = 0.55f;
-        public float fireSize = 0.45f;
-    }
-
-    public class Projectile_WhitePhosphorusRocket : Projectile_Explosive
-    {
-        protected override void Impact(Thing hitThing, bool blockedByShield = false)
-        {
-            Map impactMap = Map;
-            IntVec3 impactCell = Position;
-
-            base.Impact(hitThing, blockedByShield);
-            ReleaseWhitePhosphorus(def, impactMap, impactCell);
-        }
-
-        public static void ReleaseWhitePhosphorus(ThingDef sourceDef, Map map,
-            IntVec3 center)
-        {
-            if (map == null || !center.InBounds(map))
-            {
-                return;
-            }
-
-            WhitePhosphorusRocketExtension extension =
-                sourceDef?.GetModExtension<WhitePhosphorusRocketExtension>();
-            float fireRadius = Mathf.Max(0.1f, extension?.fireRadius ?? 2.4f);
-            float fireChance = Mathf.Clamp01(extension?.fireChance ?? 0.55f);
-            float fireSize = Mathf.Max(0.1f, extension?.fireSize ?? 0.45f);
-
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(center, fireRadius, true))
-            {
-                if (!cell.InBounds(map) || !cell.Standable(map))
-                {
-                    continue;
-                }
-
-                float distanceFactor = Mathf.InverseLerp(fireRadius, 0f, center.DistanceTo(cell));
-                if (Rand.Chance(fireChance * distanceFactor))
-                {
-                    FireUtility.TryStartFireIn(cell, map, fireSize, null);
-                }
-            }
-        }
-    }
-
     public class Projectile_NuclearArtilleryShell : Projectile_Explosive
     {
         private const int PollutionCells = 1800;

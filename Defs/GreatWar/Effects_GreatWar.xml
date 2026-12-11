@@ -35,7 +35,7 @@
     <defName>HD_WhitePhosphorusEmber</defName>
     <fleckSystemClass>Helodrace.FleckSystemWhitePhosphorusParticle</fleckSystemClass>
     <graphicData>
-      <texPath>Items/Cigarette/OnHand/HD_CigaretteFire14</texPath>
+      <texPath>Effects/WhitePhosphorus/HD_WhitePhosphorusEmber</texPath>
       <graphicClass>Graphic_Fleck</graphicClass>
       <shaderType>MoteGlow</shaderType>
       <allowAtlasing>false</allowAtlasing>

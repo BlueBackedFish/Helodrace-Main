@@ -111,7 +111,7 @@ namespace Helodrace.Tests
             var harmony = new Harmony("Helodrace.Tests.NativeParticleEmitter");
             harmony.Patch(AccessTools.Method(typeof(FleckManager), nameof(FleckManager.CreateFleck), new[] { typeof(FleckCreationData) }),
                 prefix: new HarmonyMethod(AccessTools.Method(typeof(NativeParticleChecks), nameof(Capture))));
-            var emit = typeof(HelodGasWorker_WhitePhosphorus).GetMethod("SpawnDriftingFleck", BindingFlags.Static | BindingFlags.NonPublic);
+            var emit = typeof(WhitePhosphorusEmbers).GetMethod("SpawnDriftingFleck", BindingFlags.Static | BindingFlags.Public);
             try
             {
                 foreach (FleckDef definition in new[] { HelodGasFleckDefOf.HD_WhitePhosphorusSpark, HelodGasFleckDefOf.HD_WhitePhosphorusEmber, null })

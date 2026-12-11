@@ -19,67 +19,13 @@ namespace Helodrace
         }
     }
 
-    public sealed class HelodGasWorker_WhitePhosphorus : HelodGasWorker
+    /// <summary>
+    /// Sparks and embers shed by burning white phosphorus (<see cref="WhitePhosphorusBurningFragment"/>). The smoke
+    /// itself is an ordinary screening gas with no worker.
+    /// </summary>
+    public static class WhitePhosphorusEmbers
     {
-        // CellTick is reached once per map-area sweep (about every 64 ticks per
-        // cell), so these probabilities stay independent of map size.
-        private const float EmberChanceAtFullDensity = 0.12f;
-        private const float SparkChanceAtFullDensity = 0.05f;
-        private const float IgnitionChanceAtFullDensity = 0.018f;
-
-        public override void Apply(Pawn pawn, float density, float severityAtFullDensity)
-        {
-            // White-phosphorus harm is represented by attached fire rather than
-            // a separate gas hediff.
-        }
-
-        public override void CellTick(IntVec3 cell, Map map, float density)
-        {
-            float clampedDensity = Mathf.Clamp01(density);
-            TryIgniteThing(cell, map, clampedDensity);
-
-            if (cell.ShouldSpawnMotesAt(map))
-            {
-                // Camera-dependent visual rolls must not perturb gameplay RNG.
-                Rand.PushState((cell.GetHashCode() * 397) ^ Find.TickManager.TicksGame);
-                try
-                {
-                    if (Rand.Chance(EmberChanceAtFullDensity * clampedDensity))
-                    {
-                        SpawnDriftingFleck(
-                            cell,
-                            map,
-                            HelodGasFleckDefOf.HD_WhitePhosphorusEmber,
-                            Rand.Range(0.72f, 1.05f),
-                            new Color(
-                                Rand.Range(1.20f, 1.75f),
-                                Rand.Range(0.42f, 0.78f),
-                                Rand.Range(0.08f, 0.20f),
-                                1f));
-                    }
-
-                    if (Rand.Chance(SparkChanceAtFullDensity * clampedDensity))
-                    {
-                        SpawnDriftingFleck(
-                            cell,
-                            map,
-                            HelodGasFleckDefOf.HD_WhitePhosphorusSpark,
-                            Rand.Range(0.34f, 0.52f),
-                            new Color(
-                                Rand.Range(1.55f, 2.05f),
-                                Rand.Range(0.82f, 1.18f),
-                                Rand.Range(0.18f, 0.42f),
-                                1f));
-                    }
-                }
-                finally
-                {
-                    Rand.PopState();
-                }
-            }
-        }
-
-        private static void SpawnDriftingFleck(
+        public static void SpawnDriftingFleck(
             IntVec3 cell,
             Map map,
             FleckDef fleckDef,
@@ -105,44 +51,6 @@ namespace Helodrace
             data.orbitSpeed = Rand.Range(0.025f, 0.065f);
             data.airTimeLeft = Rand.Range(0f, Mathf.PI * 2f);
             map.flecks.CreateFleck(data);
-        }
-
-        private static void TryIgniteThing(IntVec3 cell, Map map, float density)
-        {
-            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
-            Thing candidate = null;
-            float candidateFlammability = 0f;
-            int candidateCount = 0;
-            for (int i = 0; i < things.Count; i++)
-            {
-                Thing thing = things[i];
-                if (thing == null || thing.Destroyed || thing is Fire ||
-                    thing.def.category == ThingCategory.Ethereal)
-                {
-                    continue;
-                }
-
-                float flammability = thing.GetStatValue(StatDefOf.Flammability);
-                if (flammability <= 0f)
-                {
-                    continue;
-                }
-
-                candidateCount++;
-                if (Rand.Range(0, candidateCount) == 0)
-                {
-                    candidate = thing;
-                    candidateFlammability = flammability;
-                }
-            }
-
-            if (candidate == null || !Rand.Chance(
-                IgnitionChanceAtFullDensity * density * Mathf.Clamp01(candidateFlammability)))
-            {
-                return;
-            }
-
-            candidate.TryAttachFire(Mathf.Lerp(0.12f, 0.30f, density), null);
         }
     }
 

@@ -112,12 +112,13 @@
     </verbs>
     <comps>
       <li Class="CompProperties_Explosive">
-        <explosiveRadius>3.0</explosiveRadius>
-        <explosiveDamageType>Flame</explosiveDamageType>
+        <explosiveRadius>1.2</explosiveRadius>
+        <explosiveDamageType>Bomb</explosiveDamageType>
         <requiredDamageTypeToExplode>Flame</requiredDamageTypeToExplode>
       </li>
     </comps>
     <modExtensions>
+      <li Class="Helodrace.WhitePhosphorusBurstExtension"><fragmentDef>HD_WhitePhosphorusFragment</fragmentDef><fragmentCount>12</fragmentCount><innerRadius>1</innerRadius><outerRadius>5.5</outerRadius></li>
       <li Class="Helodrace.HelodGasOnExplosionExtension">
         <gasDef>HD_WhitePhosphorusSmokeGrid</gasDef>
         <radius>3.0</radius>
@@ -249,9 +250,9 @@
     <label>M15 white phosphorus grenade</label>
     <graphicData><texPath>Weapons/GreatWar/Projectiles/HD_M15_proj</texPath></graphicData>
     <projectile>
-      <damageDef>Flame</damageDef>
-      <damageAmountBase>22</damageAmountBase>
-      <explosionRadius>3.0</explosionRadius>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>8</damageAmountBase>
+      <explosionRadius>1.2</explosionRadius>
       <ai_IsIncendiary>true</ai_IsIncendiary>
       <screenShakeFactor>0.6</screenShakeFactor>
     </projectile>
@@ -264,6 +265,7 @@
         <trailSmokeScale>0.34</trailSmokeScale>
         <trailGlowScale>0.34</trailGlowScale>
       </li>
+      <li Class="Helodrace.WhitePhosphorusBurstExtension"><fragmentDef>HD_WhitePhosphorusFragment</fragmentDef><fragmentCount>12</fragmentCount><innerRadius>1</innerRadius><outerRadius>5.5</outerRadius></li>
       <li Class="Helodrace.HelodGasOnExplosionExtension">
         <gasDef>HD_WhitePhosphorusSmokeGrid</gasDef>
         <radius>3.0</radius>
