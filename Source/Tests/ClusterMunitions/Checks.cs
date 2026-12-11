@@ -6,6 +6,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using RimWorld.Planet;
 using Helodrace.Ballistics;
 
 namespace Helodrace.Tests.ClusterMunitions;
@@ -312,8 +313,12 @@ public sealed class Checks : GameComponent
         {
             var wedge = (Projectile)GenSpawn.Spawn(Def<ThingDef>("HD_WhitePhosphorusFragment"), origin, map);
             wedge.Launch(null, origin.ToVector3Shifted(), burnt, burnt, ProjectileHitFlags.IntendedTarget);
-            for (int t = 0; t < 120 && !wedge.Destroyed; t += 2) yield return 2;
+            IntVec3 last = wedge.Position;
+            int ticks = 0;
+            for (int t = 0; t < 120 && !wedge.Destroyed; t += 2) { last = wedge.Position; ticks = t; yield return 2; }
             wp = burnt.health.hediffSet.GetFirstHediffOfDef(WhitePhosphorusDefOf.HD_WhitePhosphorusBurn);
+            Write($"  wedge {attempt}: from {origin} at {burnt.Position} ({burnt.GetPosture()}), last {last} after {ticks} ticks, destroyed {wedge.Destroyed}, "
+                + $"stuck {wp != null}, things at last: {string.Join(",", last.GetThingList(map).Select(x => x.def.defName))}, hediffs: {string.Join(",", burnt.health.hediffSet.hediffs.Select(h => h.def.defName))}");
         }
         Check(wp != null && burnt.health.hediffSet.hediffs.Any(h => h is Hediff_Injury && h.def.defName == "Burn"),
             "A burning wedge that strikes a person burns them and stays stuck");
@@ -346,7 +351,11 @@ public sealed class Checks : GameComponent
             for (int t = 0; t < 120 && !streamer.Destroyed; t += 2) yield return 2;
             float after = beside.health.hediffSet.GetFirstHediffOfDef(WhitePhosphorusDefOf.HD_WhitePhosphorusBurn)?.Severity ?? 0f;
             if (after > before + 0.3f) caught++;
-            if (beside.Dead || beside.Downed) break;
+            // Heal him between drops so that burns do not take him down before the ten are counted.
+            beside.GetAttachment(ThingDefOf.Fire)?.Destroy();
+            foreach (Thing f in map.listerThings.AllThings.Where(t => t is WhitePhosphorusBurningFragment || t is Fire || t is Projectile_WhitePhosphorusFragment).ToList()) f.Destroy();
+            foreach (Hediff h in beside.health.hediffSet.hediffs.ToList()) beside.health.RemoveHediff(h);
+            if (beside.Dead) break;
         }
         Check(caught >= 3, $"Wedges landing one cell away caught the man {caught} times in 10 (direct-hit radius 1.5, chance 0.6)");
         if (!beside.Destroyed) beside.Destroy();
@@ -358,18 +367,26 @@ public sealed class Checks : GameComponent
         shell.Launch(null, (impact + new IntVec3(-20, 0, 0)).ToVector3Shifted(), impact, impact, ProjectileHitFlags.IntendedTarget);
         int inFlight = 0;
         float startHeight = 0f;
+        float startGap = float.MaxValue;
+        UnityEngine.Vector3 shellDrawn = shell.DrawPos;
         for (int t = 0; t < 600 && inFlight == 0; t += 1)
         {
+            if (shell.Spawned) shellDrawn = shell.DrawPos;
             yield return 1;
             var falling = map.listerThings.AllThings.OfType<Projectile_WhitePhosphorusFragment>().Where(f => f.Spawned).ToList();
             inFlight = falling.Count;
-            if (inFlight > 0) startHeight = falling.Max(f => f.Height);
+            if (inFlight > 0)
+            {
+                startHeight = falling.Max(f => f.Height);
+                startGap = falling.Max(f => (float)Math.Sqrt((f.DrawPos.x - shellDrawn.x) * (f.DrawPos.x - shellDrawn.x) + (f.DrawPos.z - shellDrawn.z) * (f.DrawPos.z - shellDrawn.z)));
+            }
         }
         float burstSmoke = GenRadial.RadialCellsAround(impact, 9f, true).Where(c => c.InBounds(map)).Max(c => WpSmoke(c));
         Check(burstSmoke < 0.05f, $"The burst itself makes no smoke screen ({burstSmoke:P0} at the burst)");
         Check(shell.Destroyed && inFlight >= 12 && Count<WhitePhosphorusBurningFragment>() == 0,
             $"The M57 burst in the air and threw {inFlight} streamers");
         Check(startHeight > 2f, $"The streamers start {startHeight:0.0} cells above the ground");
+        Check(startGap < 1.2f, $"The streamers start where the shell was drawn when it burst ({startGap:0.00} cells apart at most)");
         var seen = new HashSet<int>();
         bool hopped = false;
         float airSmoke = 0f;
@@ -407,6 +424,111 @@ public sealed class Checks : GameComponent
         yield return 300;
         foreach (Thing f in map.listerThings.AllThings.Where(t => t is Fire || t is WhitePhosphorusBurningFragment).ToList()) f.Destroy();
 
+        // HIMARS from forward bases: munitions, salvos of one launcher per pod, guns and launchers by base size, reload.
+        foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) if (p.Position.InHorDistOf(origin, 60f)) p.Destroy();
+        Clear(CellRect.CenteredOn(origin, 55));
+        var munitions = DefDatabase<HimarsMunitionDef>.AllDefsListForReading;
+        var atacms = HimarsMunitionDef.For(HelodForwardBaseService.HimarsAtacmsSupport).ToList();
+        Check(munitions.Count == 7 && HimarsMunitionDef.For(HelodForwardBaseService.HimarsSupport).Count() == 3
+            && atacms.Count == 3 && atacms.All(m => m.roundsPerPod == 1)
+            && HimarsMunitionDef.For(HelodForwardBaseService.HimarsChemicalSupport).Single().defName == "HD_Himars_M135"
+            && munitions.All(m => !m.ConfigErrors().Any())
+            && new[] { "HD_M31A2GMLRS_Proj", "HD_MGM168_Proj", "HD_M30A2GMLRS_Proj", "HD_M135_Proj", "HD_Projectile_TungstenPellet" }.All(n => !Def<ThingDef>(n).ConfigErrors().Any()),
+            "HIMARS munitions: GMLRS M31A2, M30A2, M30; ATACMS MGM-168, MGM-140A, MGM-140B one per launcher; M135 on its own contract");
+        Check(HelodHimarsSupportUtility.LaunchersFor(6, 6) == 1 && HelodHimarsSupportUtility.LaunchersFor(11, 6) == 2
+            && HelodHimarsSupportUtility.LaunchersFor(12, 6) == 2 && HelodHimarsSupportUtility.LaunchersFor(13, 6) == 3
+            && HelodHimarsSupportUtility.LaunchersFor(3, 1) == 3
+            && HelodHimarsSupportUtility.RoundChoices(12).SequenceEqual(Enumerable.Range(1, 12))
+            && HelodHimarsSupportUtility.RoundChoices(36).Count() == 16 && HelodHimarsSupportUtility.RoundChoices(36).Last() == 36,
+            "Salvos take one launcher per six rockets (6 -> 1, 11 -> 2, 13 -> 3) and one per ATACMS; 1-12 rounds or whole pods");
+
+        HelodForwardBase MakeBase(HelodForwardBaseKind kind)
+        {
+            var made = (HelodForwardBase)WorldObjectMaker.MakeWorldObject(Def<WorldObjectDef>("HD_ForwardBase"));
+            made.Tile = map.Tile;
+            made.SetFaction(Faction.OfPlayer);
+            made.SetBaseKind(kind);
+            made.SetContractServices(new[] { HelodForwardBaseService.Artillery155mmSupport, HelodForwardBaseService.HimarsSupport,
+                HelodForwardBaseService.HimarsAtacmsSupport }, new[] { 10, 10, 10 });
+            made.ConfigureContract(HelodForwardBaseCostKind.FFP, 30);
+            Find.WorldObjects.Add(made);
+            return made;
+        }
+        HelodForwardBase cop = MakeBase(HelodForwardBaseKind.COP), fb = MakeBase(HelodForwardBaseKind.FB);
+        HelodForwardBaseServiceUtility.FirePlan(HelodForwardBaseService.Artillery155mmSupport, cop, out int copVolleys, out int copGuns);
+        HelodForwardBaseServiceUtility.FirePlan(HelodForwardBaseService.Artillery155mmSupport, fb, out int fbVolleys, out int fbGuns);
+        HelodForwardBaseServiceUtility.FirePlan(HelodForwardBaseService.InfantryMortarSupport, fb, out int mortarVolleys, out int mortarTubes);
+        Check(copGuns == 2 && fbGuns == 6 && copVolleys == 4 && fbVolleys == 4 && mortarVolleys * mortarTubes == 10
+            && HelodForwardBaseServiceUtility.HimarsLaunchers(HelodForwardBaseKind.COP) == 2
+            && HelodForwardBaseServiceUtility.HimarsLaunchers(HelodForwardBaseKind.FB) == 6,
+            $"A COP fires {copGuns * copVolleys} shells a call with two guns and two launchers, an FB a battery: {fbGuns * fbVolleys} shells, six launchers (mortars unchanged at 10)");
+
+        HimarsMunitionDef m31 = Def<HimarsMunitionDef>("HD_Himars_M31A2");
+        IntVec3 salvoAim = origin + new IntVec3(10, 0, 0), copAim = origin + new IntVec3(-30, 0, 30);
+        var salvoVictims = new List<Pawn>();
+        for (int i = 0; i < 4; i++)
+        {
+            Pawn p = Colonist(salvoAim + new IntVec3(i < 2 ? 9 + i * 3 : -9 - (i - 2) * 3, 0, i % 2 == 0 ? 2 : -2));
+            p.drafter.Drafted = true;
+            salvoVictims.Add(p);
+        }
+        var salvos = map.GetComponent<MapComponent_HelodHimarsSupport>();
+        bool copCalled = HelodHimarsSupportUtility.TryCall(map, copAim, cop, HelodForwardBaseService.HimarsSupport, m31, 18);
+        int copReload = cop.HimarsReloadTicksLeft;
+        bool copAgain = HelodHimarsSupportUtility.TryCall(map, copAim, cop, HelodForwardBaseService.HimarsSupport, m31, 1);
+        bool fbCalled = HelodHimarsSupportUtility.TryCall(map, salvoAim, fb, HelodForwardBaseService.HimarsSupport, m31, 11);
+        int fbReload = fb.HimarsReloadTicksLeft;
+        bool atacmsShared = HelodHimarsSupportUtility.TryCall(map, salvoAim, fb, HelodForwardBaseService.HimarsAtacmsSupport,
+            Def<HimarsMunitionDef>("HD_Himars_MGM168"), 1);
+        Check(copCalled && fbCalled && !copAgain && !atacmsShared && salvos.Salvos.Count == 2 && salvos.Salvos[0].Rounds == 12
+            && salvos.Salvos[1].Rounds == 11 && salvos.Salvos[1].Launchers == 2,
+            "A COP call for 18 fires its 12 at most; an FB call for 11 fires from 2 launchers; the launchers then reload for every HIMARS service");
+        Check(copReload == GenDate.TicksPerDay && fbReload == GenDate.TicksPerHour,
+            $"HIMARS reload: COP {copReload.ToStringTicksToPeriod()}, FB {fbReload.ToStringTicksToPeriod()}");
+
+        HimarsSalvo fbSalvo = salvos.Salvos[1];
+        var launched = new HashSet<int>();
+        int firstVolley = -1, maxInFlight = 0;
+        for (int t = 0; t < 1500; t++)
+        {
+            yield return 1;
+            var flying = map.listerThings.AllThings.Where(x => x.def.defName == "HD_M31A2GMLRS_Proj" && x.Spawned).ToList();
+            foreach (Thing x in flying) launched.Add(x.thingIDNumber);
+            if (firstVolley < 0 && launched.Count > 0 && t > 125) firstVolley = launched.Count;
+            maxInFlight = Math.Max(maxInFlight, flying.Count);
+            if (t > 500 && flying.Count == 0) break;
+        }
+        int salvoHurt = salvoVictims.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury injury && !injury.IsPermanent()));
+        Check(launched.Count == 23 && firstVolley == 2 && fbSalvo.Finished && salvos.Salvos.Count == 0,
+            $"Both salvos rippled out: {launched.Count} rockets, each salvo opening with one launcher ({firstVolley} rockets in the air 5 ticks in)");
+        Check(salvoHurt >= 2, $"The M31A2 salvo hurt {salvoHurt} of 4 people 9-12 cells from its aim");
+        cop.Destroy();
+        fb.Destroy();
+
+        // The other new warheads work when they land.
+        IntVec3 awAim = origin + new IntVec3(-15, 0, -15);
+        var awVictims = new List<Pawn>();
+        for (int i = 0; i < 6; i++)
+        {
+            float angle = i * MathF.PI / 3f, r = 6f + i * 2f;
+            Pawn p = Colonist(awAim + new IntVec3((int)MathF.Round(MathF.Cos(angle) * r), 0, (int)MathF.Round(MathF.Sin(angle) * r)));
+            p.drafter.Drafted = true;
+            awVictims.Add(p);
+        }
+        IntVec3 gasAim = origin + new IntVec3(20, 0, -25);
+        foreach ((string name, IntVec3 aim) in new[] { ("HD_M30A2GMLRS_Proj", awAim), ("HD_M135_Proj", gasAim), ("HD_MGM168_Proj", origin + new IntVec3(25, 0, 25)) })
+        {
+            var rocket = (Projectile)GenSpawn.Spawn(Def<ThingDef>(name), aim + new IntVec3(0, 0, 30), map);
+            rocket.Launch(null, (aim + new IntVec3(0, 0, 30)).ToVector3Shifted(), aim, aim, ProjectileHitFlags.IntendedTarget);
+        }
+        yield return 180;
+        int awHurt = awVictims.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury injury && !injury.IsPermanent()));
+        Check(awHurt >= 3, $"An M30A2 airburst hurt {awHurt} of 6 people 6-16 cells away");
+        HelodGasDef sweet = DefDatabase<HelodGasDef>.GetNamed("HD_SweetGasGrid");
+        int gassed = GenRadial.RadialCellsAround(gasAim, 12f, true).Count(c => c.InBounds(map) && Gas(c, sweet) > 0.2f);
+        Check(gassed > 150, $"An M135 covers {gassed} cells within 12 with persistent agent over 20%");
+        Check(map.listerThings.AllThings.All(x => x.def.defName != "HD_MGM168_Proj"), "An MGM-168 detonated");
+
         // W48: the blast passes walls of 600 HP or less and stops at stronger ones.
         IntVec3 ground = origin;
         DamageWorker nuclear = Def<DamageDef>("HD_NuclearBlast").Worker;
@@ -440,6 +562,9 @@ public sealed class Checks : GameComponent
 
         Check(Errors.Count == 0, Errors.Count == 0 ? "No errors logged" : "Errors: " + string.Join(" | ", Errors.Take(5)));
     }
+
+    private float Gas(IntVec3 c, HelodGasDef gas) => (float)AccessTools.Method(typeof(HelodGasDef).Assembly.GetType("Helodrace.HelodGasStore"), "DensityPercentAt")
+        .Invoke(null, new object[] { c, map, gas });
 
     private float WpSmoke(IntVec3 c) => (float)AccessTools.Method(typeof(HelodGasDef).Assembly.GetType("Helodrace.HelodGasStore"), "DensityPercentAt")
         .Invoke(null, new object[] { c, map, HelodGasDefOf.HD_WhitePhosphorusSmokeGrid });
