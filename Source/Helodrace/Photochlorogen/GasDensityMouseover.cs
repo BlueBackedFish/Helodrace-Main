@@ -26,6 +26,7 @@ namespace Helodrace
         private int cachedCNPercent = -1;
         private int cachedHCPercent = -1;
         private int cachedWhitePhosphorusPercent = -1;
+        private int cachedAmberPercent = -1;
         private string cachedLabel;
 
         public MapComponent_GasDensityMouseover(Map map) : base(map)
@@ -59,12 +60,16 @@ namespace Helodrace
                 HelodGasStore.DensityPercentAt(cell, map, HelodGasDefOf.HD_WhitePhosphorusSmokeGrid));
             int hcPercent = DensityPercent(
                 HelodGasStore.DensityPercentAt(cell, map, HelodGasDefOf.HD_HCSmokeGrid));
-            if (photoPercent <= 0 && sweetPercent <= 0 && csPercent <= 0 && cnPercent <= 0 && hcPercent <= 0 && whitePhosphorusPercent <= 0)
+            int amberPercent = DensityPercent(
+                HelodGasStore.DensityPercentAt(cell, map, HelodAmberOilDefOf.HD_AmberOilGrid));
+            if (photoPercent <= 0 && sweetPercent <= 0 && csPercent <= 0 && cnPercent <= 0 && hcPercent <= 0 && whitePhosphorusPercent <= 0
+                && amberPercent <= 0)
             {
                 return;
             }
 
-            string label = GetCachedLabel(cell, photoPercent, sweetPercent, csPercent, cnPercent, hcPercent, whitePhosphorusPercent);
+            string label = GetCachedLabel(cell, photoPercent, sweetPercent, csPercent, cnPercent, hcPercent, whitePhosphorusPercent,
+                amberPercent);
             DrawCornerLabel(label);
         }
 
@@ -85,11 +90,12 @@ namespace Helodrace
             int csPercent,
             int cnPercent,
             int hcPercent,
-            int whitePhosphorusPercent)
+            int whitePhosphorusPercent,
+            int amberPercent)
         {
             if (cell == cachedCell && photoPercent == cachedPhotoPercent && sweetPercent == cachedSweetPercent &&
                 csPercent == cachedCSPercent && cnPercent == cachedCNPercent && hcPercent == cachedHCPercent &&
-                whitePhosphorusPercent == cachedWhitePhosphorusPercent &&
+                whitePhosphorusPercent == cachedWhitePhosphorusPercent && amberPercent == cachedAmberPercent &&
                 cachedLabel != null)
             {
                 return cachedLabel;
@@ -102,6 +108,7 @@ namespace Helodrace
             cachedCNPercent = cnPercent;
             cachedHCPercent = hcPercent;
             cachedWhitePhosphorusPercent = whitePhosphorusPercent;
+            cachedAmberPercent = amberPercent;
             labelBuilder.Length = 0;
             labelBuilder.Append("Gas density");
             AppendGasLine(HelodGasDefOf.HD_PhotochlorogenGasGrid, photoPercent);
@@ -110,6 +117,7 @@ namespace Helodrace
             AppendGasLine(HelodGasDefOf.HD_CNGasGrid, cnPercent);
             AppendGasLine(HelodGasDefOf.HD_HCSmokeGrid, hcPercent);
             AppendGasLine(HelodGasDefOf.HD_WhitePhosphorusSmokeGrid, whitePhosphorusPercent);
+            AppendGasLine(HelodAmberOilDefOf.HD_AmberOilGrid, amberPercent);
             cachedLabel = labelBuilder.ToString();
             return cachedLabel;
         }

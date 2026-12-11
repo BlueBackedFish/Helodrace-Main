@@ -22,8 +22,15 @@ internal static class Program
         Check(m85 > 2.2f && m85 < 3.4f, $"M30: about 3 M85 fragments per standing man ({m85:F2})");
         // M30A2 alternative warhead: one airburst of tungsten pellets over the M30 footprint, about as hard on a
         // standing man as the M30's bomblets (4.5 pellets of 8 -> 36, against about 38).
-        float aw = ExpectedFragmentHits(1, 21f, 6000, 21f, 30f, 0.1f, 0.2f, 60f);
-        Check(aw > 3.6f && aw < 5.4f, $"M30A2: about 4.5 tungsten pellets per standing man in the M30 footprint ({aw:F2})");
+        // M30A2: about 182,000 tungsten pellets bursting about 9 m up. On a man (0.5 m² side-on) that is about 7 pellets at
+        // 30 m and 3.4 at 45 m (1 cell = 3.1 m); the virtual field is matched there, not by pellet count, because a
+        // pawn presents far more area in cells than a man does in metres.
+        var m30a2 = new FragmentBurstSpec { Count = 20000, Radius = 24f, MinimumRangeFactor = 0.1f, LongRangeFraction = 0.2f,
+            LongRangeRadius = 34f, LongRangeMinimumFactor = 0.7f, MaxElevationDegrees = 60f, Isotropic = true };
+        float at30 = FragmentFieldModel.HitProbability(m30a2, new FragmentTarget { Distance = 9.7f, HalfWidth = 0.3f, Height = 1f }) * m30a2.Count;
+        float at45 = FragmentFieldModel.HitProbability(m30a2, new FragmentTarget { Distance = 14.5f, HalfWidth = 0.3f, Height = 1f }) * m30a2.Count;
+        Check(at30 > 5f && at30 < 10f && at45 > 2f && at45 < 5f,
+            $"M30A2: pellets on a standing man at 30 m and 45 m near the 182,000-pellet warhead's 7 and 3.4 ({at30:F1}, {at45:F1})");
 
         var random = new Random(7);
         // Scatter stays inside the disc and fills it uniformly (half the points inside r/sqrt2).
@@ -50,11 +57,10 @@ internal static class Program
         Environment.Exit(failures == 0 ? 0 : 1);
     }
 
-    private static float ExpectedFragmentHits(int bomblets, float footprint, int fragments, float radius, float longRange,
-        float minimumRange = 0.5f, float longRangeFraction = 0.15f, float elevation = 25f)
+    private static float ExpectedFragmentHits(int bomblets, float footprint, int fragments, float radius, float longRange)
     {
-        var spec = new FragmentBurstSpec { Count = fragments, Radius = radius, MinimumRangeFactor = minimumRange, LongRangeFraction = longRangeFraction,
-            LongRangeRadius = longRange, LongRangeMinimumFactor = 0.7f, MaxElevationDegrees = elevation, Isotropic = true };
+        var spec = new FragmentBurstSpec { Count = fragments, Radius = radius, MinimumRangeFactor = 0.5f, LongRangeFraction = 0.15f,
+            LongRangeRadius = longRange, LongRangeMinimumFactor = 0.7f, MaxElevationDegrees = 25f, Isotropic = true };
         double sum = 0, step = 0.02;
         for (double d = step / 2; d < longRange + 0.1; d += step)
         {

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Amber oil: a persistent nerve agent modelled on VX (Source/Helodrace/Gas/AmberOil.cs,
+       Docs/Cluster_Munitions_and_White_Phosphorus.md, "Amber Oil"). An oily liquid that barely evaporates: the cloud
+       spreads little and lingers. Unprotected, about fifteen seconds in the full cloud is a lethal dose; a mask stops
+       the breathed share (40%), protective clothing (toxic-environment resistance) the share that lands on the skin. -->
+  <Helodrace.HelodGasDef>
+    <defName>HD_AmberOilGrid</defName>
+    <label>amber oil</label>
+    <description>A fine mist and film of amber, oily nerve agent. It hardly evaporates, so it lingers where it falls. A breath of it acts within moments; on the skin it soaks in over the following hour. Gas masks stop only the inhaled share; protective clothing reduces what reaches the skin.</description>
+    <color>(0.78,0.55,0.14,0.36)</color>
+    <dissipationRate>1</dissipationRate>
+    <diffusionThreshold>34</diffusionThreshold>
+    <diffusionTransferDivisor>8</diffusionTransferDivisor>
+    <minDensityForEffect>4</minDensityForEffect>
+    <severityPerTickAtFullDensity>0.0011</severityPerTickAtFullDensity>
+    <workerClass>Helodrace.HelodGasWorker_AmberOil</workerClass>
+  </Helodrace.HelodGasDef>
+
+  <HediffDef>
+    <defName>HD_AmberOilPoisoning</defName>
+    <label>amber oil poisoning</label>
+    <labelNoun>amber oil poisoning</labelNoun>
+    <description>A nerve agent is blocking the signals between nerves and muscles. It begins with pinpoint pupils, sweating and twitching, moves on to convulsions, and ends in paralysis of the breathing muscles. Agent still on the skin keeps soaking in. Treatment washes off part of it and counters the poisoning; the body recovers slowly on its own.</description>
+    <hediffClass>Helodrace.Hediff_AmberOilPoisoning</hediffClass>
+    <defaultLabelColor>(0.85,0.62,0.18)</defaultLabelColor>
+    <initialSeverity>0.001</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <lethalSeverity>1.0</lethalSeverity>
+    <isBad>true</isBad>
+    <tendable>true</tendable>
+    <comps>
+      <li Class="HediffCompProperties_TendDuration">
+        <baseTendDurationHours>6</baseTendDurationHours>
+        <severityPerDayTended>-1.6</severityPerDayTended>
+      </li>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-0.25</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>exposed</label>
+      </li>
+      <li>
+        <label>pinpoint pupils</label>
+        <minSeverity>0.04</minSeverity>
+        <capMods>
+          <li><capacity>Sight</capacity><offset>-0.20</offset></li>
+          <li><capacity>Breathing</capacity><offset>-0.05</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <label>twitching</label>
+        <minSeverity>0.20</minSeverity>
+        <painOffset>0.15</painOffset>
+        <capMods>
+          <li><capacity>Sight</capacity><offset>-0.25</offset></li>
+          <li><capacity>Moving</capacity><offset>-0.20</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.30</offset></li>
+          <li><capacity>Breathing</capacity><offset>-0.15</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <label>convulsions</label>
+        <minSeverity>0.45</minSeverity>
+        <lifeThreatening>true</lifeThreatening>
+        <painOffset>0.25</painOffset>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>-0.35</offset></li>
+          <li><capacity>Moving</capacity><offset>-0.55</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.55</offset></li>
+          <li><capacity>Breathing</capacity><offset>-0.40</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <label>respiratory paralysis</label>
+        <minSeverity>0.75</minSeverity>
+        <lifeThreatening>true</lifeThreatening>
+        <capMods>
+          <li><capacity>Consciousness</capacity><setMax>0.10</setMax></li>
+          <li><capacity>Breathing</capacity><offset>-0.80</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

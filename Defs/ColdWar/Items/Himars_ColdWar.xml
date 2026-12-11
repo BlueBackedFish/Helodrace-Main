@@ -74,9 +74,11 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- M30A2 GMLRS alternative warhead: a 200 lb class warhead of preformed tungsten fragments, fuzed to burst above the
-       ground and cover the area the M30's bomblets did without leaving duds. Small blast; the fragments are a virtual
-       field over the M30 footprint (21 cells), about 4.5 pellets on a standing man (Source/Tests/ClusterWarhead). -->
+  <!-- M30A2 GMLRS alternative warhead: a 200 lb class warhead of about 182,000 preformed tungsten pellets (DOT&E
+       FY2015 GMLRS report), fuzed to burst about 9 m above the ground. Small blast. The pellets are a virtual field
+       matched to the real warhead on a standing man: about 7 pellets at 30 m and 3.4 at 45 m (1 cell = 3.1 m);
+       the field gives 7.6 and 2.6 (Source/Tests/ClusterWarhead). The count is not the real one because a pawn
+       presents far more area in cells than a man does in metres. -->
   <ThingDef ParentName="HD_HimarsUnitaryBase">
     <defName>HD_M30A2GMLRS_Proj</defName>
     <label>M30A2 GMLRS rocket</label>
@@ -95,9 +97,9 @@
     <modExtensions>
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_TungstenPellet</fragmentProjectile>
-        <virtualFragmentCount>6000</virtualFragmentCount><isotropicFragments>true</isotropicFragments>
-        <radius>21</radius><minimumRangeFactor>0.1</minimumRangeFactor><maxElevationDegrees>60</maxElevationDegrees>
-        <longRangeFragmentFraction>0.2</longRangeFragmentFraction><longRangeRadius>30</longRangeRadius><longRangeMinimumFactor>0.7</longRangeMinimumFactor>
+        <virtualFragmentCount>20000</virtualFragmentCount><isotropicFragments>true</isotropicFragments>
+        <radius>24</radius><minimumRangeFactor>0.1</minimumRangeFactor><maxElevationDegrees>60</maxElevationDegrees>
+        <longRangeFragmentFraction>0.2</longRangeFragmentFraction><longRangeRadius>34</longRangeRadius><longRangeMinimumFactor>0.7</longRangeMinimumFactor>
       </li>
     </modExtensions>
   </ThingDef>
@@ -119,9 +121,9 @@
     </projectile>
   </ThingDef>
 
-  <!-- M135 binary chemical rocket (the XM135 project, here fielded). It mixes its two precursors in flight and spreads
-       a persistent agent; the world's persistent agent is sweet gas, as in the M110 BA shell (emission 5.5). A rocket
-       carries several times a shell's fill: radius about twice. -->
+  <!-- M135 binary chemical rocket (the XM135 project, here fielded). It mixes its two precursors in flight into
+       amber oil, a persistent nerve agent like the VX the XM135 was meant to make (AmberOil.xml). A rocket carries
+       several times a shell's fill: radius 10. Unguided. -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_M135_Proj</defName>
     <label>M135 binary chemical rocket</label>
@@ -144,7 +146,7 @@
     </projectile>
     <modExtensions>
       <li Class="Helodrace.PhotochlorogenShellExtension">
-        <gasDef>HD_SweetGasGrid</gasDef>
+        <gasDef>HD_AmberOilGrid</gasDef>
         <emissionRadius>10</emissionRadius>
         <density>0.95</density>
         <edgeDensityFactor>0.40</edgeDensityFactor>
@@ -152,8 +154,11 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- What the launchers fire. costPerRound: Sthaler per round on a reimbursed contract (an M107 is 19). Aim points
-       of a salvo spread over radius patternSpacing x sqrt(rounds - 1), about half a warhead's reach apart. -->
+  <!-- What the launchers fire. costPerRound: Sthaler per round on a reimbursed contract (an M107 is 19).
+       Guided rounds (GMLRS, ATACMS): the caller drags out the spread, 0 up to maxPatternRadius; scatter is the radius of
+       the disc a round lands in around its aim point: 1 cell for every guided round, a CEP of about 2 m
+       (CEP = scatter / sqrt 2, 1 cell = 3.1 m).
+       Unguided rounds (M135): aim points spread over radius patternSpacing x sqrt(rounds - 1). -->
   <Helodrace.HimarsMunitionDef>
     <defName>HD_Himars_M31A2</defName>
     <label>M31A2 GMLRS unitary</label>
@@ -162,9 +167,9 @@
     <projectile>HD_M31A2GMLRS_Proj</projectile>
     <roundsPerPod>6</roundsPerPod>
     <costPerRound>90</costPerRound>
-    <patternSpacing>4</patternSpacing>
     <scatter>1</scatter>
     <effectRadius>8</effectRadius>
+    <maxPatternRadius>30</maxPatternRadius>
   </Helodrace.HimarsMunitionDef>
 
   <Helodrace.HimarsMunitionDef>
@@ -175,9 +180,9 @@
     <projectile>HD_M30A2GMLRS_Proj</projectile>
     <roundsPerPod>6</roundsPerPod>
     <costPerRound>110</costPerRound>
-    <patternSpacing>10</patternSpacing>
-    <scatter>1.5</scatter>
-    <effectRadius>21</effectRadius>
+    <scatter>1</scatter>
+    <effectRadius>24</effectRadius>
+    <maxPatternRadius>30</maxPatternRadius>
   </Helodrace.HimarsMunitionDef>
 
   <Helodrace.HimarsMunitionDef>
@@ -188,9 +193,9 @@
     <projectile>HD_M30GMLRS_Proj</projectile>
     <roundsPerPod>6</roundsPerPod>
     <costPerRound>100</costPerRound>
-    <patternSpacing>10</patternSpacing>
-    <scatter>2</scatter>
+    <scatter>1</scatter>
     <effectRadius>21</effectRadius>
+    <maxPatternRadius>30</maxPatternRadius>
   </Helodrace.HimarsMunitionDef>
 
   <Helodrace.HimarsMunitionDef>
@@ -201,9 +206,9 @@
     <projectile>HD_MGM168_Proj</projectile>
     <roundsPerPod>1</roundsPerPod>
     <costPerRound>700</costPerRound>
-    <patternSpacing>5</patternSpacing>
     <scatter>1</scatter>
     <effectRadius>10</effectRadius>
+    <maxPatternRadius>40</maxPatternRadius>
   </Helodrace.HimarsMunitionDef>
 
   <Helodrace.HimarsMunitionDef>
@@ -214,9 +219,9 @@
     <projectile>HD_MGM140A_Proj</projectile>
     <roundsPerPod>1</roundsPerPod>
     <costPerRound>650</costPerRound>
-    <patternSpacing>16</patternSpacing>
-    <scatter>2</scatter>
+    <scatter>1</scatter>
     <effectRadius>33</effectRadius>
+    <maxPatternRadius>40</maxPatternRadius>
   </Helodrace.HimarsMunitionDef>
 
   <Helodrace.HimarsMunitionDef>
@@ -227,22 +232,23 @@
     <projectile>HD_MGM140B_Proj</projectile>
     <roundsPerPod>1</roundsPerPod>
     <costPerRound>600</costPerRound>
-    <patternSpacing>10</patternSpacing>
-    <scatter>2</scatter>
+    <scatter>1</scatter>
     <effectRadius>19</effectRadius>
+    <maxPatternRadius>40</maxPatternRadius>
   </Helodrace.HimarsMunitionDef>
 
   <Helodrace.HimarsMunitionDef>
     <defName>HD_Himars_M135</defName>
     <label>M135 binary chemical rocket</label>
-    <description>A 227 mm rocket whose warhead mixes two harmless precursors into a persistent blister agent on the way to its target.</description>
+    <description>An unguided 227 mm rocket whose warhead mixes two harmless precursors into amber oil, a persistent nerve agent, on the way to its target.</description>
     <service>HimarsChemicalSupport</service>
     <projectile>HD_M135_Proj</projectile>
     <roundsPerPod>6</roundsPerPod>
     <costPerRound>120</costPerRound>
-    <patternSpacing>6</patternSpacing>
-    <scatter>2</scatter>
+    <patternSpacing>5</patternSpacing>
+    <scatter>1.6</scatter>
     <effectRadius>10</effectRadius>
+    <guided>false</guided>
   </Helodrace.HimarsMunitionDef>
 
 </Defs>

@@ -7,4 +7,5 @@
   <HD_SweetGasCan_Deploy_Message>{0}이(가) {1}에 불을 붙였습니다. 스위트 가스를 방출하기 시작합니다.</HD_SweetGasCan_Deploy_Message>
   <HD_SweetGas_Density>농도: {0}%</HD_SweetGas_Density>
   <HD_SweetGasRisk_Progress>진행도 {0}%</HD_SweetGasRisk_Progress>
+  <HD_AmberOil_OnSkin>피부에 {0}</HD_AmberOil_OnSkin>
 </LanguageData>

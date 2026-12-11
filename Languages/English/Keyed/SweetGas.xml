@@ -7,4 +7,5 @@
   <HD_SweetGasCan_Deploy_Message>{0} ignited {1}, which began releasing sweet gas.</HD_SweetGasCan_Deploy_Message>
   <HD_SweetGas_Density>Density: {0}%</HD_SweetGas_Density>
   <HD_SweetGasRisk_Progress>progress {0}%</HD_SweetGasRisk_Progress>
+  <HD_AmberOil_OnSkin>{0} on the skin</HD_AmberOil_OnSkin>
 </LanguageData>
