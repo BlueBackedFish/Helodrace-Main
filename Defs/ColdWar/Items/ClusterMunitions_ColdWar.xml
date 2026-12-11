@@ -94,9 +94,10 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- Bomblets. Blast: the lethal core (M74 15 m casualty radius, about a third of it -> 1.6 cells; M85 -> 1.3).
-       Fragments: a small virtual field (20 fragments, 3 / 2.5 cells, long range 5 / 4) so that a standing man in the
-       pattern takes about three on average (Source/Tests/ClusterWarhead).
+  <!-- Bomblets. Blast only, no fragment field: the lethal core (M74 15 m casualty radius, about a third of it -> 1.6
+       cells; M85 -> 1.3). A standing man in the pattern takes about 1.13 x the M74 damage and 0.73 x the M85 damage on
+       average (bomblets per cell x the falloff over the cells a burst covers; Docs/Cluster_Munitions_and_White_Phosphorus.md,
+       "자탄 파편 제거"): M74 28 -> about 32 (was 12 blast + three 4-point fragments, about 26), M85 34 -> about 25 (was about 25).
        Speed 48 (was 24): the bomblets fall in about half the time, which halves the cost of thousands of them in flight
        during a salvo (Docs/Cluster_Munitions_and_White_Phosphorus.md, "일제사격 랙"). -->
   <ThingDef Name="HD_SubmunitionBase" ParentName="BaseBullet" Abstract="True">
@@ -117,7 +118,7 @@
     </projectile>
   </ThingDef>
 
-  <!-- M74 APAM: steel fragments and a zirconium incendiary ring. -->
+  <!-- M74 APAM: steel case and a zirconium incendiary ring. -->
   <ThingDef ParentName="HD_SubmunitionBase">
     <defName>HD_M74_Submunition</defName>
     <label>M74 bomblet</label>
@@ -125,22 +126,11 @@
       <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M74_proj</texPath>
     </graphicData>
     <projectile>
-      <damageAmountBase>12</damageAmountBase>
+      <damageAmountBase>28</damageAmountBase>
       <armorPenetrationBase>0.15</armorPenetrationBase>
       <explosionRadius>1.6</explosionRadius>
     </projectile>
     <modExtensions>
-      <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
-        <fragmentProjectile>HD_Projectile_BombletFragment</fragmentProjectile>
-        <virtualFragmentCount>20</virtualFragmentCount>
-        <isotropicFragments>true</isotropicFragments>
-        <radius>3</radius>
-        <minimumRangeFactor>0.5</minimumRangeFactor>
-        <longRangeFragmentFraction>0.15</longRangeFragmentFraction>
-        <longRangeRadius>5</longRangeRadius>
-        <longRangeMinimumFactor>0.7</longRangeMinimumFactor>
-        <maxElevationDegrees>25</maxElevationDegrees>
-      </li>
       <!-- Zirconium ring: burning sparks thrown about 2.4 cells; two of them per bomblet can start a fire. -->
       <li Class="Helodrace.SubmunitionIncendiaryExtension">
         <sparkFleck>HD_ZirconiumSpark</sparkFleck>
@@ -154,7 +144,7 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- M85 DPICM: shaped charge downward, fragmenting body outward. -->
+  <!-- M85 DPICM: shaped charge downward, blast around it. -->
   <ThingDef ParentName="HD_SubmunitionBase">
     <defName>HD_M85_Submunition</defName>
     <label>M85 bomblet</label>
@@ -162,22 +152,11 @@
       <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M85_proj</texPath>
     </graphicData>
     <projectile>
-      <damageAmountBase>18</damageAmountBase>
+      <damageAmountBase>34</damageAmountBase>
       <armorPenetrationBase>0.6</armorPenetrationBase>
       <explosionRadius>1.3</explosionRadius>
     </projectile>
     <modExtensions>
-      <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
-        <fragmentProjectile>HD_Projectile_BombletFragment</fragmentProjectile>
-        <virtualFragmentCount>20</virtualFragmentCount>
-        <isotropicFragments>true</isotropicFragments>
-        <radius>2.5</radius>
-        <minimumRangeFactor>0.5</minimumRangeFactor>
-        <longRangeFragmentFraction>0.15</longRangeFragmentFraction>
-        <longRangeRadius>4</longRangeRadius>
-        <longRangeMinimumFactor>0.7</longRangeMinimumFactor>
-        <maxElevationDegrees>25</maxElevationDegrees>
-      </li>
       <!-- The jet goes straight down into what is in the landing cell (about 100 mm of armour). A man is struck one
            time in three it lands on him; a vehicle or building every time. -->
       <li Class="Helodrace.SubmunitionShapedChargeExtension">
@@ -187,23 +166,6 @@
         <pawnHitChancePerBodySize>0.35</pawnHitChancePerBodySize>
       </li>
     </modExtensions>
-  </ThingDef>
-
-  <ThingDef ParentName="BaseBullet">
-    <defName>HD_Projectile_BombletFragment</defName>
-    <label>bomblet fragment</label>
-    <graphicData>
-      <texPath>Projectiles/Common/Bullet_Big_LowVisible</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.1,0.25)</drawSize>
-    </graphicData>
-    <projectile>
-      <damageDef>HD_AntipersonnelFragment</damageDef>
-      <damageAmountBase>4</damageAmountBase>
-      <armorPenetrationBase>0.12</armorPenetrationBase>
-      <stoppingPower>0.2</stoppingPower>
-      <speed>40</speed>
-    </projectile>
   </ThingDef>
 
   <!-- Burning zirconium spark of the M74, thrown outward from the burst. -->

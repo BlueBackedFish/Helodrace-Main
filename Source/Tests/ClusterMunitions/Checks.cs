@@ -131,9 +131,10 @@ public sealed class Checks : GameComponent
         Check(a.realSubmunitions == 950 && a.footprintRadius == 33f && b.realSubmunitions == 300 && b.footprintRadius == 19f
             && m30.realSubmunitions == 404 && m30.footprintRadius == 21f && a.dudChance == 0.02f && b.dudChance == 0.02f && m30.dudChance == 0.02f
             && m74.projectile.explosionRadius == 1.6f && m85.projectile.explosionRadius == 1.3f
-            && m74.GetModExtension<Helodrace.ModernWar.FragmentationGrenadeExtension>()?.virtualFragmentCount == 20
+            && m74.projectile.GetDamageAmount((Thing)null) == 28 && m85.projectile.GetDamageAmount((Thing)null) == 34
+            && !m74.HasModExtension<Helodrace.ModernWar.FragmentationGrenadeExtension>() && !m85.HasModExtension<Helodrace.ModernWar.FragmentationGrenadeExtension>()
             && m74.HasModExtension<SubmunitionIncendiaryExtension>() && m85.HasModExtension<SubmunitionShapedChargeExtension>(),
-            "Warheads: MGM-140A 950 M74 r33, MGM-140B 300 M74 r19, M30 404 M85 r21, all bursting with 20-fragment fields; M74 incendiary, M85 shaped charge; duds 2%");
+            "Warheads: MGM-140A 950 M74 r33, MGM-140B 300 M74 r19, M30 404 M85 r21; bomblets burst by blast alone (M74 28, M85 34, no fragment field); M74 incendiary, M85 shaped charge; duds 2%");
 
         // A real M30 strike: people across the footprint, one under a thick roof; more duds than usual.
         IntVec3 target = origin + new IntVec3(-12, 0, 0);
@@ -151,10 +152,8 @@ public sealed class Checks : GameComponent
         foreach (Pawn p in victims.Append(sheltered)) p.drafter.Drafted = true;
         float savedDud = m30.dudChance;
         m30.dudChance = 0.05f;
-        var field = map.GetComponent<Helodrace.ModernWar.MapComponent_VirtualFragments>();
         var carrier = (Projectile_ClusterMunition)Projectile_ClusterMunition.LaunchFromMapEdge(Def<ThingDef>("HD_M30GMLRS_Proj"), map, target);
         Check(carrier != null && carrier.Spawned, "The debug launcher fires an M30 from the map edge");
-        int pendingBefore = field.PendingCount;
         for (int t = 0; t < 1200 && !carrier.Destroyed; t += 1)
         {
             yield return 1;
@@ -164,14 +163,9 @@ public sealed class Checks : GameComponent
         m30.dudChance = savedDud;
         Check(carrier.Destroyed && maxSubs >= 400 && maxSubs <= 404,
             $"The carrier opened before impact and threw every bomblet ({maxSubs} of 404, {dudsInFlight} of them duds)");
-        int maxPending = 0;
-        for (int t = 0; t < 900 && (Count<Projectile_Submunition>() > 0 || field.PendingCount > pendingBefore); t += 2)
-        {
-            yield return 2;
-            maxPending = Math.Max(maxPending, field.PendingCount - pendingBefore);
-        }
-        Check(Count<Projectile_Submunition>() == 0 && field.PendingCount <= pendingBefore && maxPending > 0,
-            $"Every bomblet burst and its fragment field landed ({maxPending} fragment strikes pending at most)");
+        for (int t = 0; t < 900 && Count<Projectile_Submunition>() > 0; t += 2) yield return 2;
+        yield return 10;
+        Check(Count<Projectile_Submunition>() == 0, "Every bomblet burst");
         int hurt = victims.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury injury && !injury.IsPermanent()));
         Check(hurt >= 4, $"The pattern hit people across the footprint ({hurt} of 8 wounded or killed)");
         Check(!sheltered.Dead && !sheltered.health.hediffSet.hediffs.Any(h => h is Hediff_Injury injury && !injury.IsPermanent()), $"Nobody is hit under a thick roof (at {sheltered.Position}, {string.Join(", ", sheltered.health.hediffSet.hediffs.Select(h => h.Label))})");

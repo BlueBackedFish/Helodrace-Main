@@ -229,15 +229,6 @@ namespace Helodrace
             if (map != null && cell.InBounds(map))
             {
                 ShapedChargeStrike(map, cell, instigator);
-                try
-                {
-                    ModernWar.GrenadeExplosionEffectUtility.ThrowFragments(cell, map,
-                        def.GetModExtension<ModernWar.FragmentationGrenadeExtension>(), instigator, this);
-                }
-                catch (Exception exception)
-                {
-                    Log.ErrorOnce("Helodrace bomblet fragments failed; continuing the burst. " + exception, 61734005);
-                }
                 IncendiarySparks(map, cell, instigator);
             }
 

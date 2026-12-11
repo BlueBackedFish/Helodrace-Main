@@ -16,10 +16,6 @@ internal static class Program
         // Per-bomblet fragment fields (Docs/Cluster_Munitions_and_White_Phosphorus.md): every bomblet of the load
         // bursts, so a standing man inside the pattern is reached by the fragments of the bomblets around him.
         // Expected strikes = bomblets per cell x integral of the per-burst hit chance over the plane.
-        float m74 = ExpectedFragmentHits(931, 33f, 20, 3f, 5f);
-        float m85 = ExpectedFragmentHits(396, 21f, 20, 2.5f, 4f);
-        Check(m74 > 2.4f && m74 < 3.6f, $"MGM-140A: about 3 M74 fragments per standing man ({m74:F2})");
-        Check(m85 > 2.2f && m85 < 3.4f, $"M30: about 3 M85 fragments per standing man ({m85:F2})");
         // M30A2 alternative warhead: one airburst of tungsten pellets over the M30 footprint, about as hard on a
         // standing man as the M30's bomblets (4.5 pellets of 8 -> 36, against about 38).
         // M30A2: about 182,000 tungsten pellets bursting about 9 m up. On a man (0.5 m² side-on) that is about 7 pellets at
@@ -55,18 +51,5 @@ internal static class Program
 
         Console.WriteLine(failures == 0 ? "COMPLETE" : $"FAILED {failures}");
         Environment.Exit(failures == 0 ? 0 : 1);
-    }
-
-    private static float ExpectedFragmentHits(int bomblets, float footprint, int fragments, float radius, float longRange)
-    {
-        var spec = new FragmentBurstSpec { Count = fragments, Radius = radius, MinimumRangeFactor = 0.5f, LongRangeFraction = 0.15f,
-            LongRangeRadius = longRange, LongRangeMinimumFactor = 0.7f, MaxElevationDegrees = 25f, Isotropic = true };
-        double sum = 0, step = 0.02;
-        for (double d = step / 2; d < longRange + 0.1; d += step)
-        {
-            var target = new FragmentTarget { Distance = (float)d, Bearing = 0f, HalfWidth = 0.3f, Height = 1f };
-            sum += FragmentFieldModel.HitProbability(spec, target) * fragments * 2 * Math.PI * d * step;
-        }
-        return (float)(sum * bomblets / (Math.PI * footprint * footprint));
     }
 }
