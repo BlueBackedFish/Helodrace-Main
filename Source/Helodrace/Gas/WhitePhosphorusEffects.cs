@@ -79,7 +79,16 @@ namespace Helodrace
             swayAmplitude = Mathf.Max(0f, creationData.orbitSpeed);
             swayPhase = creationData.airTimeLeft ?? 0f;
             age = 0f;
+            // The streak (HD_Spark_Short) points the way the particle moves (SparkHeading); a dot ember keeps its spin.
+            if (Directional) baseData.exactRotation = SparkHeading.Of(Velocity(0f), baseData.exactRotation);
         }
+
+        private bool Directional => baseData.def?.graphicData?.texPath?.StartsWith("Effects/Spark/") == true;
+
+        /// <summary>On-screen velocity at <paramref name="at"/> seconds: the drift plus the sway.</summary>
+        private Vector3 Velocity(float at)
+            => driftVelocity + swayDirection * (Mathf.Cos(swayPhase + at * swayFrequency * Mathf.PI * 2f)
+                * swayAmplitude * swayFrequency * Mathf.PI * 2f);
 
         public bool TimeInterval(float deltaTime, Map map)
         {
@@ -87,7 +96,9 @@ namespace Helodrace
             float sway = Mathf.Sin(swayPhase + age * swayFrequency * Mathf.PI * 2f)
                 * swayAmplitude;
             baseData.position.worldPosition = (origin + driftVelocity * age + swayDirection * sway).ToGame();
-            return baseData.TimeInterval(deltaTime, map);
+            bool alive = baseData.TimeInterval(deltaTime, map);
+            if (Directional) baseData.exactRotation = SparkHeading.Of(Velocity(age), baseData.exactRotation);
+            return alive;
         }
 
         public void Draw(DrawBatch drawBatch)

@@ -38,7 +38,7 @@ namespace Helodrace
             flatVelocity.Y = 0f;
             if (flatVelocity.LengthSquared() > 0.0001f)
             {
-                baseData.exactRotation = SpatialMath.FlatAngle(flatVelocity);
+                baseData.exactRotation = SparkHeading.Of(flatVelocity, baseData.exactRotation);
             }
         }
 

@@ -29,16 +29,16 @@ namespace Helodrace
         /// <summary>Most wedges land between these radii, cells.</summary>
         public float innerRadius = 1f;
         public float outerRadius = 6f;
-        /// <summary>Drawn height of an airburst above the ground, cells; 0 bursts on impact.</summary>
+        /// <summary>
+        /// Height the streamers of an airburst fall, cells; 0 bursts on impact. The shell flies and is drawn as any shell;
+        /// the streamers leave the point where it is drawn when the fuze functions and fall this far down the screen onto
+        /// the ring around the target.
+        /// </summary>
         public float airburstHeight;
         /// <summary>Fragment def of the falling streamers of an airburst; null uses <see cref="fragmentDef"/>.</summary>
         public ThingDef streamerDef;
         /// <summary>The fuze functions this many ticks before the shell would reach the ground.</summary>
         public int airburstLeadTicks = 10;
-        /// <summary>An airburst shell is drawn descending this many cells per tick onto its burst height.</summary>
-        public float descentPerTick = 0.25f;
-        /// <summary>Highest an airburst shell is drawn, cells.</summary>
-        public float maxDrawnHeight = 10f;
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -116,15 +116,20 @@ namespace Helodrace
         }
 
         /// <summary>
-        /// Airburst: the wedges leave the burst point above the target and fall as streamers onto the ring around
-        /// <paramref name="center"/>, starting <paramref name="height"/> cells up.
+        /// Airburst: the wedges leave <paramref name="drawnBurstPoint"/>, where the shell is drawn when it bursts, and
+        /// fall <paramref name="height"/> cells down the screen as streamers onto the ring around <paramref name="center"/>.
+        /// Each is launched from the ground point under its start, <paramref name="height"/> below on the screen, so it is
+        /// first drawn exactly at the shell.
         /// </summary>
-        public static void AirBurst(ThingDef sourceDef, IntVec3 center, UnityEngine.Vector3 burstPoint, float height,
+        public static void AirBurst(ThingDef sourceDef, IntVec3 center, UnityEngine.Vector3 drawnBurstPoint, float height,
             Map map, Thing instigator)
         {
             WhitePhosphorusBurstExtension burst = sourceDef?.GetModExtension<WhitePhosphorusBurstExtension>();
             ThingDef streamerDef = burst?.streamerDef ?? burst?.fragmentDef;
             if (streamerDef == null || map == null || !center.InBounds(map)) return;
+            height = Math.Max(0f, height);
+            UnityEngine.Vector3 burstPoint = drawnBurstPoint;
+            burstPoint.z -= height;
             IntVec3 burstCell = burstPoint.ToIntVec3();
             if (!burstCell.InBounds(map)) burstCell = center;
             for (int i = 0; i < burst.fragmentCount; i++)
@@ -267,10 +272,13 @@ namespace Helodrace
         }
 
         private Material haloMaterial;
+        private System.Numerics.Vector3 lastDrawLoc;
+        private bool drawnBefore;
+        private float heading;
 
         /// <summary>
-        /// The wedge is drawn like the wedges burning on the ground (the flickering fire graphic), with its glow drawn
-        /// in the same frame at the same point so the two never drift apart.
+        /// The burning wedge is a spark streak turned to the way it moves on the screen (<see cref="SparkHeading"/>),
+        /// with its glow drawn in the same frame at the same point so the two never drift apart.
         /// </summary>
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
@@ -287,8 +295,30 @@ namespace Helodrace
                     new System.Numerics.Vector3(size, 1f, size)).ToGame(), haloMaterial, 0);
             }
             at.Y += 0.01f;
-            Graphic.Draw(at.ToGame(), Rot4.North, this);
+            System.Numerics.Vector3 now = drawLoc.ToNative();
+            heading = drawnBefore
+                ? SparkHeading.Toward(lastDrawLoc, now, heading)
+                : SparkHeading.Toward(now, destination.ToNative(), heading);
+            lastDrawLoc = now;
+            drawnBefore = true;
+            UnityEngine.Vector2 drawSize = def.graphicData?.drawSize ?? UnityEngine.Vector2.one;
+            Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(at, SparkHeading.Rotation(heading),
+                new System.Numerics.Vector3(drawSize.x, 1f, drawSize.y)).ToGame(), Graphic.MatSingleFor(this), 0);
         }
+
+        /// <summary>Where the wedge was first drawn: its launch point raised by its fall height.</summary>
+        public UnityEngine.Vector3 StartDrawPos
+        {
+            get
+            {
+                UnityEngine.Vector3 pos = origin;
+                pos.z += fallHeight;
+                return pos;
+            }
+        }
+
+        /// <summary>Heading the streak is drawn at, degrees (RimWorld rotation).</summary>
+        public float DrawnHeading => heading;
 
         protected override void ImpactSomething()
         {
@@ -398,26 +428,18 @@ namespace Helodrace
         private WhitePhosphorusBurstExtension Burst => def.GetModExtension<WhitePhosphorusBurstExtension>();
 
         /// <summary>
-        /// Drawn height of an airburst shell: it comes down onto its burst height and the fuze functions where it is
-        /// drawn, so the flash and the streamers start from the shell itself.
+        /// Where the shell is drawn now, as <see cref="Projectile.DrawAt"/> draws it: its ground point raised by the
+        /// def's arc (none for the white-phosphorus shells). The airburst starts its streamers here.
         /// </summary>
-        public float DrawnHeight
+        public UnityEngine.Vector3 ShellDrawPoint
         {
             get
             {
-                WhitePhosphorusBurstExtension burst = Burst;
-                if (burst == null || burst.airburstHeight <= 0f) return 0f;
-                float above = Math.Max(0, ticksToImpact - burst.airburstLeadTicks) * burst.descentPerTick;
-                return Math.Min(burst.airburstHeight + above, Math.Max(burst.airburstHeight, burst.maxDrawnHeight));
-            }
-        }
-
-        public override UnityEngine.Vector3 DrawPos
-        {
-            get
-            {
-                UnityEngine.Vector3 pos = base.DrawPos;
-                pos.z += DrawnHeight;
+                UnityEngine.Vector3 pos = ExactPosition;
+                float arc = def.projectile.arcHeightFactor;
+                float span = (destination - origin).MagnitudeHorizontalSquared();
+                if (arc * arc > span * 0.2f * 0.2f) arc = (float)Math.Sqrt(span) * 0.2f;
+                if (arc > 0f) pos.z += arc * GenMath.InverseParabola(DistanceCoveredFractionArc);
                 return pos;
             }
         }
@@ -444,9 +466,7 @@ namespace Helodrace
 
             Map map = Map;
             IntVec3 aim = DestinationCell;
-            UnityEngine.Vector3 burstPoint = ExactPosition;
-            float height = DrawnHeight;
-            UnityEngine.Vector3 drawn = DrawPos;
+            UnityEngine.Vector3 drawn = ShellDrawPoint;
             Thing instigator = Launcher ?? this;
             Destroy();
             if (map == null || !aim.InBounds(map)) return;
@@ -455,7 +475,7 @@ namespace Helodrace
             def.projectile.soundExplode?.PlayOneShot(new TargetInfo(aim, map));
             FleckMaker.Static(drawn, map, FleckDefOf.ExplosionFlash, 6f);
             FleckMaker.ThrowMicroSparks(drawn, map);
-            WhitePhosphorusUtility.AirBurst(def, aim, burstPoint, height, map, instigator);
+            WhitePhosphorusUtility.AirBurst(def, aim, drawn, burst.airburstHeight, map, instigator);
         }
     }
 

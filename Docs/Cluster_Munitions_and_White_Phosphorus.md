@@ -344,3 +344,25 @@ HIMARS·M270은 아직 없다. 디버그 동작(Helodrace 탭) `Fire MGM-140A AT
 - 판단: 파편장이 없어져 자탄 하나의 피해가 폭발 반경(1.6/1.3칸) 밖으로는 미치지 않는다. 대신 같은 사람이 여러 폭발에 걸리는 확률이 피해를 만든다. 갑옷: 폭발 관통값(M74 0.15, M85 0.6)은 그대로라 갑옷 입은 상대에게는 전보다 피해가 크게 오를 수 있다(파편 관통 0.12보다 폭발 쪽 피해가 커져서).
 - 일제사격 랙: 자탄 폭발 때의 파편 계산(`ThrowFragments`·`VirtualFragmentField.Burst`, 12 × M30에서 각 약 0.07~0.2 ms/틱)이 없어진다.
 - 검증: 빌드 경고·오류 0, 단위 시험 PASS 4(자탄 파편 기대 명중 2개는 파편장과 함께 지움). 실제 1.7 게임 검사 chk26 **PASS 59, FAIL 0, COMPLETE, 오류 기록 없음**: 탄두 구성(M74 28, M85 34, 파편장 없음), 모든 자탄 폭발, M30 패턴이 8명 중 5명을 다치게 함, M74 8발 불꽃이 불 6개, MGM-140A 950개 123틱 안에 다 터짐. 화면에서 주황 빛무리는 보지 않았다.
+
+## 8. 백린 포탄 경로 원복, 불꽃 방향 (일곱 번째 후속, 2026-12-11)
+
+요청: "투사체 위치는 그대로 두고 거기서 백린 파편이 나와야 할거 아니야. 또 불꽃 텍스쳐가 점이 아니라 일직선의 방향이 있는거라서 움직임에 맞게 방향 조정하는 기능 넣어줘"
+
+### 포탄은 원래 경로, 파편이 포탄에 맞춘다
+
+- 네 번째 후속(`3858d3277`)에서 공중 폭발 포탄을 폭발 높이로 내려오게 그리던 것(`DrawnHeight`, `DrawPos` 재정의, `descentPerTick`, `maxDrawnHeight`)을 지웠다. 포탄은 다른 포탄과 똑같이 날고 그려진다.
+- 신관이 작동하면 포탄이 그려진 그 점(`Projectile_WhitePhosphorusShell.ShellDrawPoint`: 바닐라 `Projectile.DrawAt`처럼 지면 위치 + 정의의 호 높이, 백린탄은 호 없음)에서 섬광·불꽃이 나고 줄기가 나온다.
+- 줄기는 그 점에서 `airburstHeight`(M57 3, 4.5인치 4.5칸)만큼 화면 아래로 떨어지며 목표 둘레의 고리에 내린다. 이를 위해 각 줄기는 시작점에서 화면상 `airburstHeight` 아래 지면 점에서 발사되고 그만큼의 낙하 높이를 가진다. 그래서 처음 그려지는 위치가 포탄과 정확히 같다(`Projectile_WhitePhosphorusFragment.StartDrawPos`).
+- 판단: `airburstHeight`의 뜻이 "포탄이 그려지는 높이"에서 "줄기가 떨어지는 높이"로 바뀌었다. 값은 그대로 두었다.
+
+### 불꽃 텍스처가 움직이는 방향으로 돈다
+
+- 공용 `Helodrace.SparkHeading`(Source/Helodrace/SparkHeading.cs): `Textures/Effects/Spark`의 줄무늬는 회전 0에서 텍스처 위쪽을 향한다. 화면상 이동(그려지는 높이 변화 포함)의 방향각을 `SpatialMath.FlatAngle`과 같은 각도로 돌려준다. 거의 움직이지 않으면 직전 방향을 유지한다.
+- 적용:
+  - 떨어지는 백린 조각(`Projectile_WhitePhosphorusFragment.DrawAt`): 직전 프레임에 그려진 위치에서 지금 위치로의 방향. 떨어질 때는 아래로, 튈 때는 포물선을 따라 돈다. 첫 프레임은 목표 쪽. 일시정지 중에는 그대로.
+  - 백린 불꽃 입자(`FleckWhitePhosphorusParticle`, `HD_WhitePhosphorusSpark`): 표류 + 흔들림의 순간 속도 방향. 같은 입자 계열의 잔불(`HD_WhitePhosphorusEmber`)은 점 모양 텍스처라 돌리지 않는다(판단).
+  - M74 지르코늄 불꽃(`HD_ZirconiumSpark`, 바닐라 던지는 플렉): 바닐라 `rotateTowardsMoveDirection`을 켰다.
+  - 파워 커터 불꽃(`FleckFallingSpark`)은 이미 속도 방향으로 돌고 있었다. 같은 공용 함수를 쓰게 바꿔 멈췄을 때 방향을 유지한다.
+- 바닐라 `ThrowMicroSparks`는 건드리지 않았다.
+- 검증: 빌드 오류 0, 단위 시험 COMPLETE. 실제 1.7 게임 검사 chk28 **PASS 61, FAIL 0, COMPLETE, 오류 기록 없음**: 포탄이 자기 경로에서 벗어난 거리 0.000칸, 줄기 시작점과 포탄이 그려진 점의 거리 0.0000칸, 줄기 18개 3.0칸 높이에서 시작, 방향 함수(화면 아래 180°, 동쪽 90°, 정지 시 유지), M74 불꽃 회전 켬. 화면에서 회전한 모습은 보지 않았다.

@@ -377,17 +377,23 @@ public sealed class Checks : GameComponent
         int inFlight = 0;
         float startHeight = 0f;
         float startGap = float.MaxValue;
-        UnityEngine.Vector3 shellDrawn = shell.DrawPos;
+        float shellOffPath = 0f;
+        var wpShell = (Projectile_WhitePhosphorusShell)shell;
+        UnityEngine.Vector3 shellDrawn = wpShell.ShellDrawPoint;
         for (int t = 0; t < 600 && inFlight == 0; t += 1)
         {
-            if (shell.Spawned) shellDrawn = shell.DrawPos;
+            if (shell.Spawned)
+            {
+                shellDrawn = wpShell.ShellDrawPoint;
+                shellOffPath = Math.Max(shellOffPath, (shell.DrawPos - shell.ExactPosition).magnitude);
+            }
             yield return 1;
             var falling = map.listerThings.AllThings.OfType<Projectile_WhitePhosphorusFragment>().Where(f => f.Spawned).ToList();
             inFlight = falling.Count;
             if (inFlight > 0)
             {
                 startHeight = falling.Max(f => f.Height);
-                startGap = falling.Max(f => (float)Math.Sqrt((f.DrawPos.x - shellDrawn.x) * (f.DrawPos.x - shellDrawn.x) + (f.DrawPos.z - shellDrawn.z) * (f.DrawPos.z - shellDrawn.z)));
+                startGap = falling.Max(f => (float)Math.Sqrt((f.StartDrawPos.x - shellDrawn.x) * (f.StartDrawPos.x - shellDrawn.x) + (f.StartDrawPos.z - shellDrawn.z) * (f.StartDrawPos.z - shellDrawn.z)));
             }
         }
         float burstSmoke = GenRadial.RadialCellsAround(impact, 9f, true).Where(c => c.InBounds(map)).Max(c => WpSmoke(c));
@@ -395,7 +401,13 @@ public sealed class Checks : GameComponent
         Check(shell.Destroyed && inFlight >= 12 && Count<WhitePhosphorusBurningFragment>() == 0,
             $"The M57 burst in the air and threw {inFlight} streamers");
         Check(startHeight > 2f, $"The streamers start {startHeight:0.0} cells above the ground");
-        Check(startGap < 1.2f, $"The streamers start where the shell was drawn when it burst ({startGap:0.00} cells apart at most)");
+        Check(shellOffPath < 0.001f, $"The shell flies on its own path as any shell ({shellOffPath:0.000} cells off it at most)");
+        Check(startGap < 0.001f, $"The streamers start exactly where the shell was drawn when it burst ({startGap:0.0000} cells apart at most)");
+        Check(Math.Abs(SparkHeading.Of(new System.Numerics.Vector3(0f, 0f, -1f), 0f) - 180f) < 0.5f
+            && Math.Abs(SparkHeading.Of(new System.Numerics.Vector3(1f, 0f, 0f), 0f) - 90f) < 0.5f
+            && SparkHeading.Of(System.Numerics.Vector3.Zero, 33f) == 33f
+            && Def<FleckDef>("HD_ZirconiumSpark").rotateTowardsMoveDirection,
+            "Spark streaks turn to the way they move (down the screen 180, east 90, still keeps its heading); M74 sparks turn with their flight");
         var seen = new HashSet<int>();
         bool hopped = false;
         float airSmoke = 0f;

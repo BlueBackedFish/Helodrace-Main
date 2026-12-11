@@ -168,9 +168,10 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- Burning zirconium spark of the M74, thrown outward from the burst. -->
+  <!-- Burning zirconium spark of the M74, thrown outward from the burst; the streak turns to the way it flies. -->
   <FleckDef ParentName="FleckBase_Thrown">
     <defName>HD_ZirconiumSpark</defName>
+    <rotateTowardsMoveDirection>true</rotateTowardsMoveDirection>
     <graphicData>
       <texPath>Effects/Spark/HD_Spark_Short</texPath>
       <shaderType>MoteGlow</shaderType>
