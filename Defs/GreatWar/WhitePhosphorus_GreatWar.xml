@@ -9,12 +9,13 @@
     <defName>HD_WhitePhosphorusFragment</defName>
     <label>burning white phosphorus</label>
     <thingClass>Helodrace.Projectile_WhitePhosphorusFragment</thingClass>
+    <!-- Drawn like the wedges burning on the ground, a little larger, with a glow around it. -->
     <graphicData>
-      <texPath>Effects/Spark/HD_Spark_Short</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <shaderType>MoteGlow</shaderType>
-      <color>(1.0,0.96,0.80)</color>
-      <drawSize>(0.9,0.9)</drawSize>
+      <texPath>Things/Special/Fire</texPath>
+      <graphicClass>Graphic_Flicker</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <color>(1.0,0.97,0.86)</color>
+      <drawSize>(0.62,0.62)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Burn</damageDef>
@@ -34,8 +35,8 @@
         <bounceHeight>0.45</bounceHeight>
         <directHitRadius>1.5</directHitRadius>
         <directHitChance>0.6</directHitChance>
-        <haloFleck>HD_WhitePhosphorusHalo</haloFleck>
-        <haloSize>2.4</haloSize>
+        <haloTexPath>Things/Mote/FireGlow</haloTexPath>
+        <haloSize>1.9</haloSize>
       </li>
     </modExtensions>
   </ThingDef>
@@ -48,19 +49,6 @@
       <flyOverhead>true</flyOverhead>
     </projectile>
   </ThingDef>
-
-  <!-- Light thrown around a burning wedge in flight: a soft glow drawn bright enough to read when zoomed out. -->
-  <FleckDef ParentName="FleckBase">
-    <defName>HD_WhitePhosphorusHalo</defName>
-    <graphicData>
-      <texPath>Things/Mote/FireGlow</texPath>
-      <shaderType>MoteGlow</shaderType>
-    </graphicData>
-    <altitudeLayer>MoteOverhead</altitudeLayer>
-    <fadeInTime>0.03</fadeInTime>
-    <solidTime>0.05</solidTime>
-    <fadeOutTime>0.22</fadeOutTime>
-  </FleckDef>
 
   <!-- Dense white smoke trailed by burning phosphorus. -->
   <FleckDef ParentName="FleckBase">

@@ -8,6 +8,8 @@ using Verse;
 using Verse.Sound;
 using Vector2 = System.Numerics.Vector2;
 using Color = Waylith.Math.Color;
+using Graphics = UnityEngine.Graphics;
+using Material = UnityEngine.Material;
 
 namespace Helodrace
 {
@@ -33,6 +35,10 @@ namespace Helodrace
         public ThingDef streamerDef;
         /// <summary>The fuze functions this many ticks before the shell would reach the ground.</summary>
         public int airburstLeadTicks = 10;
+        /// <summary>An airburst shell is drawn descending this many cells per tick onto its burst height.</summary>
+        public float descentPerTick = 0.25f;
+        /// <summary>Highest an airburst shell is drawn, cells.</summary>
+        public float maxDrawnHeight = 10f;
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -59,9 +65,11 @@ namespace Helodrace
         public float directHitRadius = 1.5f;
         /// <summary>...with this chance (scaled by body size, 0.5-1.5).</summary>
         public float directHitChance = 0.6f;
-        /// <summary>Glow drawn around a wedge in flight, so that the spread shows from far out.</summary>
-        public FleckDef haloFleck;
-        public float haloSize = 2.4f;
+        /// <summary>Glow drawn with a wedge in flight, centred on it, so that the spread shows from far out.</summary>
+        public string haloTexPath;
+        public float haloSize = 1.9f;
+        /// <summary>Glow colour; components above 1 brighten the additive glow.</summary>
+        public Color haloColor = new Color(1.6f, 1.45f, 0.95f, 1f);
     }
 
     [DefOf]
@@ -123,7 +131,7 @@ namespace Helodrace
                 cell.x = Math.Clamp(cell.x, 0, map.Size.x - 1);
                 cell.z = Math.Clamp(cell.z, 0, map.Size.z - 1);
                 var fragment = (Projectile_WhitePhosphorusFragment)GenSpawn.Spawn(streamerDef, burstCell, map);
-                fragment.SetFall(height * Rand.Range(0.85f, 1.1f));
+                fragment.SetFall(height);
                 fragment.Launch(instigator, burstPoint, cell, cell, ProjectileHitFlags.All);
             }
         }
@@ -242,27 +250,41 @@ namespace Helodrace
             UnityEngine.Vector3 drawn = DrawPos;
             float scale = bounceIndex == 0 ? Rand.Range(0.55f, 0.85f) : Rand.Range(0.4f, 0.6f);
             WhitePhosphorusUtility.ThrowTrailSmoke(drawn, map, scale);
-            ThrowHalo(drawn, map);
-        }
-
-        private void ThrowHalo(UnityEngine.Vector3 drawn, Map map)
-        {
-            WhitePhosphorusFragmentExtension fragment = Fragment;
-            if (fragment?.haloFleck == null || !drawn.ToIntVec3().ShouldSpawnMotesAt(map)) return;
+            if (!drawn.ToIntVec3().ShouldSpawnMotesAt(map)) return;
             // Camera-only rolls must not perturb gameplay RNG.
             Rand.PushState(thingIDNumber ^ Find.TickManager.TicksGame);
             try
             {
-                float size = fragment.haloSize * (bounceIndex == 0 ? 1f : 0.7f) * Rand.Range(0.85f, 1.15f);
-                FleckCreationData data = FleckMaker.GetDataStatic(drawn, map, fragment.haloFleck, size);
-                data.instanceColor = new Color(Rand.Range(2.3f, 2.7f), Rand.Range(2.1f, 2.4f), Rand.Range(1.3f, 1.6f), 1f).ToGame();
-                map.flecks.CreateFleck(data);
                 if (Rand.Chance(0.3f)) FleckMaker.ThrowMicroSparks(drawn, map);
             }
             finally
             {
                 Rand.PopState();
             }
+        }
+
+        private Material haloMaterial;
+
+        /// <summary>
+        /// The wedge is drawn like the wedges burning on the ground (the flickering fire graphic), with its glow drawn
+        /// in the same frame at the same point so the two never drift apart.
+        /// </summary>
+        protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
+        {
+            System.Numerics.Vector3 at = drawLoc.ToNative();
+            at.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
+            WhitePhosphorusFragmentExtension fragment = Fragment;
+            if (fragment?.haloTexPath != null && fragment.haloSize > 0f)
+            {
+                haloMaterial ??= MaterialPool.MatFrom(fragment.haloTexPath, ShaderDatabase.MoteGlow, fragment.haloColor.ToGame());
+                // A slow flicker from the thing's id and the clock; no RNG in drawing.
+                float flicker = 0.9f + 0.1f * MathF.Sin((Find.TickManager.TicksGame + thingIDNumber * 7) * 0.9f);
+                float size = fragment.haloSize * (bounceIndex == 0 ? 1f : 0.7f) * flicker;
+                Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(at, System.Numerics.Quaternion.Identity,
+                    new System.Numerics.Vector3(size, 1f, size)).ToGame(), haloMaterial, 0);
+            }
+            at.Y += 0.01f;
+            Graphic.Draw(at.ToGame(), Rot4.North, this);
         }
 
         protected override void ImpactSomething()
@@ -372,6 +394,31 @@ namespace Helodrace
     {
         private WhitePhosphorusBurstExtension Burst => def.GetModExtension<WhitePhosphorusBurstExtension>();
 
+        /// <summary>
+        /// Drawn height of an airburst shell: it comes down onto its burst height and the fuze functions where it is
+        /// drawn, so the flash and the streamers start from the shell itself.
+        /// </summary>
+        public float DrawnHeight
+        {
+            get
+            {
+                WhitePhosphorusBurstExtension burst = Burst;
+                if (burst == null || burst.airburstHeight <= 0f) return 0f;
+                float above = Math.Max(0, ticksToImpact - burst.airburstLeadTicks) * burst.descentPerTick;
+                return Math.Min(burst.airburstHeight + above, Math.Max(burst.airburstHeight, burst.maxDrawnHeight));
+            }
+        }
+
+        public override UnityEngine.Vector3 DrawPos
+        {
+            get
+            {
+                UnityEngine.Vector3 pos = base.DrawPos;
+                pos.z += DrawnHeight;
+                return pos;
+            }
+        }
+
         protected override void TickInterval(int delta)
         {
             WhitePhosphorusBurstExtension burst = Burst;
@@ -395,17 +442,17 @@ namespace Helodrace
             Map map = Map;
             IntVec3 aim = DestinationCell;
             UnityEngine.Vector3 burstPoint = ExactPosition;
+            float height = DrawnHeight;
+            UnityEngine.Vector3 drawn = DrawPos;
             Thing instigator = Launcher ?? this;
             Destroy();
             if (map == null || !aim.InBounds(map)) return;
 
-            UnityEngine.Vector3 drawn = burstPoint;
-            drawn.z += burst.airburstHeight;
             // Flash and sparks only: the smoke comes from the falling and burning phosphorus.
             def.projectile.soundExplode?.PlayOneShot(new TargetInfo(aim, map));
             FleckMaker.Static(drawn, map, FleckDefOf.ExplosionFlash, 6f);
             FleckMaker.ThrowMicroSparks(drawn, map);
-            WhitePhosphorusUtility.AirBurst(def, aim, burstPoint, burst.airburstHeight, map, instigator);
+            WhitePhosphorusUtility.AirBurst(def, aim, burstPoint, height, map, instigator);
         }
     }
 
