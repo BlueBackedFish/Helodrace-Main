@@ -6,12 +6,14 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using Helodrace.Ballistics;
 
 namespace Helodrace.Tests.ClusterMunitions;
 
-// Actual 1.7 check (Docs/Cluster_Munitions_and_White_Phosphorus.md): cluster carriers open over the target and burst
-// representative bomblets, duds stay as unexploded ordnance that can be marked, set off, disarmed and blown in place;
-// white phosphorus throws burning wedges that stick to people and burn on the ground under its smoke.
+// Actual 1.7 check (Docs/Cluster_Munitions_and_White_Phosphorus.md): cluster carriers open over the target, draw a few
+// dozen bomblets and resolve the rest as a virtual field; duds stay as unexploded ordnance that can be marked, set off,
+// disarmed and blown in place; white phosphorus shells burst in the air and their burning wedges fall, skip and burn
+// under the smoke; the W48 blast passes weak walls and its heat and EMP spread as a wave.
 public sealed class Checks : GameComponent
 {
     private static readonly List<string> Errors = new();
@@ -88,53 +90,71 @@ public sealed class Checks : GameComponent
     private IEnumerable<int> Run()
     {
         IntVec3 origin = map.Center;
-        Clear(CellRect.CenteredOn(origin, 40));
-        foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) if (p.Position.InHorDistOf(origin, 45f)) p.DeSpawn();
+        Clear(CellRect.CenteredOn(origin, 55));
+        foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) if (p.Position.InHorDistOf(origin, 60f)) p.DeSpawn();
 
         // The new defs load without config errors (those are logged before this check can listen).
         string[] newDefs = { "HD_MGM140A_Proj", "HD_MGM140B_Proj", "HD_M30GMLRS_Proj", "HD_M74_Submunition", "HD_M85_Submunition",
-            "HD_M74_Unexploded", "HD_M85_Unexploded", "HD_WhitePhosphorusFragment", "HD_WhitePhosphorusBurningFragment",
-            "HD_81mmMortarShell_M57WP_Proj", "HD_Rocket_M10WP_Proj", "HD_155mmShell_M110WP_Proj", "HD_Projectile_M15_Round", "HD_Grenade_M15_Item" };
+            "HD_M74_Unexploded", "HD_M85_Unexploded", "HD_WhitePhosphorusFragment", "HD_WhitePhosphorusStreamer", "HD_WhitePhosphorusBurningFragment",
+            "HD_81mmMortarShell_M57WP_Proj", "HD_Rocket_M10WP_Proj", "HD_155mmShell_M110WP_Proj", "HD_Projectile_M15_Round", "HD_Grenade_M15_Item", "HD_155mmShell_W48_Proj" };
         List<string> configErrors = newDefs.SelectMany(n => Def<ThingDef>(n).ConfigErrors().Select(e => n + ": " + e)).ToList();
         configErrors.AddRange(Def<HediffDef>("HD_WhitePhosphorusBurn").ConfigErrors());
+        configErrors.AddRange(Def<DamageDef>("HD_NuclearBlast").ConfigErrors());
         Check(configErrors.Count == 0, configErrors.Count == 0 ? "New and changed defs have no config errors" : string.Join(" | ", configErrors));
 
-        // Plans from XML.
+        // Warheads from XML, on the W48 scale.
         var a = Def<ThingDef>("HD_MGM140A_Proj").GetModExtension<ClusterWarheadExtension>();
         var b = Def<ThingDef>("HD_MGM140B_Proj").GetModExtension<ClusterWarheadExtension>();
         var m30 = Def<ThingDef>("HD_M30GMLRS_Proj").GetModExtension<ClusterWarheadExtension>();
-        Check(a.realSubmunitions == 950 && a.Plan.Representatives == 64 && a.Plan.RepresentativeDamage == 48
-            && b.realSubmunitions == 300 && m30.realSubmunitions == 404 && a.dudChance == 0.02f && b.dudChance == 0.02f && m30.dudChance == 0.02f,
-            $"Warheads: MGM-140A 950 M74 as 64 x {a.Plan.RepresentativeDamage} r{a.Plan.RepresentativeRadius:0.00}, MGM-140B 300 as {b.Plan.Representatives} x {b.Plan.RepresentativeDamage} r{b.Plan.RepresentativeRadius:0.00}, M30 404 as {m30.Plan.Representatives} x {m30.Plan.RepresentativeDamage} r{m30.Plan.RepresentativeRadius:0.00}; duds 2%");
+        Check(a.realSubmunitions == 950 && a.visibleSubmunitions == 40 && a.footprintRadius == 33f && Math.Abs(a.BombletRadius - 1.6f) < 0.01f
+            && b.realSubmunitions == 300 && b.footprintRadius == 19f && m30.realSubmunitions == 404 && m30.footprintRadius == 21f
+            && Math.Abs(m30.BombletRadius - 1.3f) < 0.01f && a.dudChance == 0.02f && b.dudChance == 0.02f && m30.dudChance == 0.02f,
+            $"Warheads: MGM-140A 950 M74 (40 drawn) r{a.footprintRadius}, MGM-140B 300 ({b.visibleSubmunitions}) r{b.footprintRadius}, M30 404 M85 ({m30.visibleSubmunitions}) r{m30.footprintRadius}; duds 2%");
 
-        // A real M30 strike: targets in the footprint, more duds than usual so the pattern leaves some.
+        // A real M30 strike: people across the footprint, one under a thick roof; more duds than usual.
         IntVec3 target = origin + new IntVec3(-12, 0, 0);
         var victims = new List<Pawn>();
-        for (int i = 0; i < 6; i++) victims.Add(Colonist(target + new IntVec3(-3 + i, 0, (i % 2) * 3 - 1)));
+        for (int i = 0; i < 8; i++)
+        {
+            float angle = i * MathF.PI / 4f, r = 4f + (i % 3) * 5f;
+            victims.Add(Colonist(target + new IntVec3((int)MathF.Round(MathF.Cos(angle) * r), 0, (int)MathF.Round(MathF.Sin(angle) * r))));
+        }
+        IntVec3 shelter = target;
+        CellRect shelterRoof = CellRect.CenteredOn(shelter, 2);
+        foreach (IntVec3 c in shelterRoof) map.roofGrid.SetRoof(c, RoofDefOf.RoofRockThick);
+        Pawn sheltered = Colonist(shelter);
+        foreach (Pawn p in victims.Append(sheltered)) p.drafter.Drafted = true;
         float savedDud = m30.dudChance;
         m30.dudChance = 0.05f;
+        var field = map.GetComponent<Helodrace.ModernWar.MapComponent_VirtualFragments>();
         var carrier = (Projectile_ClusterMunition)Projectile_ClusterMunition.LaunchFromMapEdge(Def<ThingDef>("HD_M30GMLRS_Proj"), map, target);
         Check(carrier != null && carrier.Spawned, "The debug launcher fires an M30 from the map edge");
-        int maxSubs = 0;
-        for (int t = 0; t < 1200 && !carrier.Destroyed; t += 5)
+        int pendingBefore = field.PendingCount;
+        for (int t = 0; t < 1200 && !carrier.Destroyed; t += 1)
         {
-            yield return 5;
+            yield return 1;
         }
-        maxSubs = Count<Projectile_Submunition>();
+        int maxSubs = Count<Projectile_Submunition>();
+        int scheduled = field.PendingCount - pendingBefore;
         m30.dudChance = savedDud;
-        Check(carrier.Destroyed && maxSubs > m30.Plan.Representatives / 2 && maxSubs <= m30.Plan.Representatives,
-            $"The carrier opened before impact and threw {maxSubs} of {m30.Plan.Representatives} bomblets");
-        for (int t = 0; t < 900 && Count<Projectile_Submunition>() > 0; t += 10) yield return 10;
-        Check(Count<Projectile_Submunition>() == 0, "Every bomblet came down and burst");
+        Check(carrier.Destroyed && maxSubs > m30.visibleSubmunitions / 2 && maxSubs <= m30.visibleSubmunitions,
+            $"The carrier opened before impact and drew {maxSubs} of {m30.visibleSubmunitions} bomblets");
+        Check(scheduled > 0, $"The other bomblets were scheduled as a virtual field ({scheduled} hits and ground bursts)");
+        for (int t = 0; t < 900 && (Count<Projectile_Submunition>() > 0 || field.PendingCount > pendingBefore); t += 10) yield return 10;
+        Check(Count<Projectile_Submunition>() == 0 && field.PendingCount <= pendingBefore, "Every drawn bomblet burst and every virtual hit landed");
         int hurt = victims.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury));
-        Check(hurt >= 3, $"The pattern hit people across the footprint ({hurt} of 6 wounded or killed)");
+        Check(hurt >= 4, $"The pattern hit people across the footprint ({hurt} of 8 wounded or killed)");
+        Check(!sheltered.Dead && !sheltered.health.hediffSet.hediffs.Any(h => h is Hediff_Injury), $"Nobody is hit under a thick roof (at {sheltered.Position}, {string.Join(", ", sheltered.health.hediffSet.hediffs.Select(h => h.Label))})");
         var duds = map.listerThings.AllThings.OfType<Building_UnexplodedOrdnance>().Where(u => u.Spawned).ToList();
-        Check(duds.Count > 0 && duds.All(u => u.def.defName == "HD_M85_Unexploded" && u.Position.InHorDistOf(target, m30.footprintRadius + 4f)),
+        float dudReach = m30.footprintRadius + ClusterWarheadModel.DudSpread(m30.footprintRadius, m30.visibleSubmunitions) + 1.5f;
+        Check(duds.Count > 0 && duds.All(u => u.def.defName == "HD_M85_Unexploded" && u.Position.InHorDistOf(target, dudReach)),
             $"Duds lie in the footprint as unexploded M85 bomblets ({duds.Count}, expected about {404 * 0.05f:0})");
         foreach (Building_UnexplodedOrdnance u in duds) u.Destroy();
         foreach (Pawn p in victims) if (!p.Destroyed) p.Destroy();
+        sheltered.Destroy();
+        foreach (IntVec3 c in shelterRoof) map.roofGrid.SetRoof(c, null);
 
-        // An MGM-140A on an empty field: the 64 representatives fly and the strike leaves no error.
+        // An MGM-140A on an empty field: 40 drawn M74 fly and the strike leaves no error.
         Projectile_ClusterMunition.LaunchFromMapEdge(Def<ThingDef>("HD_MGM140A_Proj"), map, origin + new IntVec3(0, 0, 14));
         int peak = 0;
         for (int t = 0; t < 1500; t += 5)
@@ -143,10 +163,10 @@ public sealed class Checks : GameComponent
             peak = Math.Max(peak, Count<Projectile_Submunition>());
             if (peak > 0 && Count<Projectile_Submunition>() == 0) break;
         }
-        Check(peak > 40 && Count<Projectile_Submunition>() == 0, $"MGM-140A threw {peak} representative M74 and all burst");
+        Check(peak > 25 && peak <= 40 && Count<Projectile_Submunition>() == 0, $"MGM-140A drew {peak} M74 and all burst");
         foreach (Building_UnexplodedOrdnance u in map.listerThings.AllThings.OfType<Building_UnexplodedOrdnance>().ToList()) u.Destroy();
         foreach (Thing f in map.listerThings.AllThings.Where(t => t is Fire).ToList()) f.Destroy();
-        Clear(CellRect.CenteredOn(origin, 40));
+        Clear(CellRect.CenteredOn(origin, 55));
 
         // Unexploded ordnance: marking, stepping chances and path costs.
         ThingDef uxoDef = Def<ThingDef>("HD_M74_Unexploded");
@@ -253,25 +273,39 @@ public sealed class Checks : GameComponent
             "Tending scrapes the phosphorus off");
         burnt.Destroy();
 
-        // A WP mortar bomb: burst, wedges in flight, burning wedges on the ground, white smoke.
+        // A WP mortar bomb bursts in the air: streamers fall from height, skip along the ground and burn under white smoke.
         IntVec3 impact = origin + new IntVec3(0, 0, 8);
         var shell = (Projectile)GenSpawn.Spawn(Def<ThingDef>("HD_81mmMortarShell_M57WP_Proj"), impact + new IntVec3(-20, 0, 0), map);
         shell.Launch(null, (impact + new IntVec3(-20, 0, 0)).ToVector3Shifted(), impact, impact, ProjectileHitFlags.IntendedTarget);
         int inFlight = 0;
+        float startHeight = 0f;
         for (int t = 0; t < 600 && inFlight == 0; t += 1)
         {
             yield return 1;
-            inFlight = Count<Projectile_WhitePhosphorusFragment>();
+            var falling = map.listerThings.AllThings.OfType<Projectile_WhitePhosphorusFragment>().Where(f => f.Spawned).ToList();
+            inFlight = falling.Count;
+            if (inFlight > 0) startHeight = falling.Max(f => f.Height);
         }
-        Check(shell.Destroyed && inFlight >= 12, $"The M57 burst threw {inFlight} burning wedges");
-        yield return 120;
+        Check(shell.Destroyed && inFlight >= 12 && Count<WhitePhosphorusBurningFragment>() == 0,
+            $"The M57 burst in the air and threw {inFlight} streamers");
+        Check(startHeight > 2f, $"The streamers start {startHeight:0.0} cells above the ground");
+        var seen = new HashSet<int>();
+        bool hopped = false;
+        for (int t = 0; t < 240; t += 2)
+        {
+            yield return 2;
+            foreach (var f in map.listerThings.AllThings.OfType<Projectile_WhitePhosphorusFragment>())
+                if (f.Spawned && seen.Add(f.thingIDNumber) && seen.Count > inFlight) hopped = true;
+        }
+        Check(hopped, $"Wedges skipped along the ground after landing ({seen.Count} flights for {inFlight} streamers)");
+        yield return 60;
         int onGround = Count<WhitePhosphorusBurningFragment>();
         float smoke = GenRadial.RadialCellsAround(impact, 3f, true).Where(c => c.InBounds(map))
             .Max(c => (float)AccessTools.Method(typeof(HelodGasDef).Assembly.GetType("Helodrace.HelodGasStore"), "DensityPercentAt").Invoke(null, new object[] { c, map, HelodGasDefOf.HD_WhitePhosphorusSmokeGrid }));
         Check(onGround >= 8 && smoke > 0.3f, $"{onGround} wedges burn on the ground under white smoke ({smoke:P0} density near the centre)");
-        bool ring = map.listerThings.AllThings.OfType<WhitePhosphorusBurningFragment>().All(f => f.Position.InHorDistOf(impact, 7.5f))
-            && map.listerThings.AllThings.OfType<WhitePhosphorusBurningFragment>().Count(f => f.Position.InHorDistOf(impact, 1.4f)) <= 2;
-        Check(ring, "Wedges scatter outward around the burst, not on top of it");
+        var burning = map.listerThings.AllThings.OfType<WhitePhosphorusBurningFragment>().ToList();
+        Check(burning.All(f => f.Position.InHorDistOf(impact, 11f)) && burning.Select(f => f.Position).Distinct().Count() >= 6,
+            "The wedges spread over the target area");
         yield return 3600;
         Check(Count<WhitePhosphorusBurningFragment>() == 0, "Ground wedges burn out within a minute");
 
@@ -286,7 +320,52 @@ public sealed class Checks : GameComponent
         }
         Check(cookOff >= 8, $"An M15 cooking off throws {cookOff} wedges");
         yield return 300;
+        foreach (Thing f in map.listerThings.AllThings.Where(t => t is Fire || t is WhitePhosphorusBurningFragment).ToList()) f.Destroy();
+
+        // W48: the blast passes walls of 600 HP or less and stops at stronger ones.
+        IntVec3 ground = origin;
+        DamageWorker nuclear = Def<DamageDef>("HD_NuclearBlast").Worker;
+        IntVec3 weakRoom = ground + new IntVec3(20, 0, 0), strongRoom = ground + new IntVec3(-20, 0, 0);
+        BuildRoom(weakRoom, Def<ThingDef>("WoodLog"), 400);
+        BuildRoom(strongRoom, Def<ThingDef>("Plasteel"), -1);
+        var hit = new HashSet<IntVec3>(nuclear.ExplosionCellsToHit(ground, map, 60f));
+        Thing strongWall = (strongRoom + new IntVec3(1, 0, 0)).GetEdifice(map);
+        Check(hit.Contains(weakRoom) && hit.Contains(weakRoom + new IntVec3(1, 0, 0)),
+            "The W48 blast reaches inside a room walled at 600 HP or less");
+        Check(strongWall != null && strongWall.HitPoints > 600 && hit.Contains(strongRoom + new IntVec3(1, 0, 0)) && !hit.Contains(strongRoom),
+            $"A {strongWall?.HitPoints} HP wall takes the blast and shields the room behind it");
+
+        // W48 heat and EMP spread from the burst as a wave out to 90 cells.
+        var w48 = (Projectile)GenSpawn.Spawn(Def<ThingDef>("HD_155mmShell_W48_Proj"), ground + new IntVec3(-30, 0, 0), map);
+        w48.Launch(null, (ground + new IntVec3(-30, 0, 0)).ToVector3Shifted(), ground, ground, ProjectileHitFlags.IntendedTarget);
+        var aftermath = map.GetComponent<MapComponent_NuclearAftermath>();
+        for (int t = 0; t < 600 && (aftermath == null || aftermath.Waves.Count == 0); t += 1)
+        {
+            yield return 1;
+            aftermath ??= map.GetComponent<MapComponent_NuclearAftermath>();
+        }
+        Check(w48.Destroyed && aftermath != null && aftermath.Waves.Count == 1 && aftermath.Waves[0].maxRadius == 90f,
+            "The W48 started a 90-cell heat and EMP wave");
+        yield return 30;
+        float early = FireReach(ground);
+        Check(early > 0f && early <= aftermath.Waves[0].CurrentRadius + 1f && early < 40f, $"After 30 ticks the fires reach only {early:0.0} cells");
+        for (int t = 0; t < 300 && aftermath.Waves.Count > 0; t += 5) yield return 5;
+        float late = FireReach(ground);
+        Check(aftermath.Waves.Count == 0 && late > 60f && late <= 91f, $"The wave finished with fires out to {late:0.0} cells");
 
         Check(Errors.Count == 0, Errors.Count == 0 ? "No errors logged" : "Errors: " + string.Join(" | ", Errors.Take(5)));
+    }
+
+    private float FireReach(IntVec3 center) =>
+        map.listerThings.AllThings.OfType<Fire>().Where(f => f.Spawned).Select(f => f.Position.DistanceTo(center)).DefaultIfEmpty(0f).Max();
+
+    // A 3x3 room: walls of the given stuff around one open cell; hitPoints > 0 sets every wall to it.
+    private void BuildRoom(IntVec3 center, ThingDef stuff, int hitPoints)
+    {
+        foreach (IntVec3 c in CellRect.CenteredOn(center, 1).EdgeCells)
+        {
+            Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, stuff), c, map);
+            if (hitPoints > 0) wall.HitPoints = Math.Min(hitPoints, wall.MaxHitPoints);
+        }
     }
 }
