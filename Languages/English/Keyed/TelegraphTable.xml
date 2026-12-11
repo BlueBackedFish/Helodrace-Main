@@ -29,6 +29,10 @@
   <HD_TelegraphTable_Support_Mortar>Mortar support: {0}</HD_TelegraphTable_Support_Mortar>
   <HD_TelegraphTable_Support_MortarSelect>Mortar support — select ammunition</HD_TelegraphTable_Support_MortarSelect>
   <HD_MortarSupport_AmmoPrompt>Ammunition: {0}\nScatter radius: {1} cells\nFire {2} shells per volley, {3} volleys at 3-second intervals.\nPricing: {4}</HD_MortarSupport_AmmoPrompt>
+  <HD_Himars_Prompt>Munition: {0}\n{1}\n\nEach launcher carries {2} and fires them in a quick ripple. This base has {3} launchers, {4} rounds at most. Every {2} rounds bring in one more launcher, and the launchers fire together.\nPricing: {5}</HD_Himars_Prompt>
+  <HD_Himars_Rounds>{0} rounds ({1} launchers)</HD_Himars_Rounds>
+  <HD_Himars_Called>HIMARS fire mission: {0} x {1} from {2} launchers.</HD_Himars_Called>
+  <HD_Himars_Reloading>HIMARS launchers reloading: {0} left</HD_Himars_Reloading>
   <HD_MortarSupport_SmokeDragPrompt>Left-drag on the map to draw the smoke barrage line.</HD_MortarSupport_SmokeDragPrompt>
   <HD_MortarSupport_Unavailable>Mortar support is unavailable.</HD_MortarSupport_Unavailable>
   <HD_MortarSupport_Called>Mortar support requested: {0} shells incoming.</HD_MortarSupport_Called>
@@ -130,6 +134,9 @@
   <HD_TelegraphTable_ForwardBase_Service_Artillery105mmSupport>M2A2 105mm artillery support</HD_TelegraphTable_ForwardBase_Service_Artillery105mmSupport>
   <HD_TelegraphTable_ForwardBase_Service_Artillery155mmSupport>M114 155mm artillery support</HD_TelegraphTable_ForwardBase_Service_Artillery155mmSupport>
   <HD_TelegraphTable_ForwardBase_Service_W48Support>W48 nuclear artillery support</HD_TelegraphTable_ForwardBase_Service_W48Support>
+  <HD_TelegraphTable_ForwardBase_Service_HimarsSupport>M142 HIMARS rocket support</HD_TelegraphTable_ForwardBase_Service_HimarsSupport>
+  <HD_TelegraphTable_ForwardBase_Service_HimarsAtacmsSupport>HIMARS ATACMS missile support</HD_TelegraphTable_ForwardBase_Service_HimarsAtacmsSupport>
+  <HD_TelegraphTable_ForwardBase_Service_HimarsChemicalSupport>HIMARS chemical rocket support</HD_TelegraphTable_ForwardBase_Service_HimarsChemicalSupport>
   <HD_W48_Status_Delivering>W48 delivery in progress. Time remaining: {0}</HD_W48_Status_Delivering>
   <HD_W48_Status_AwaitingAuthorization>W48 ready. Final authorization expires in {0}.</HD_W48_Status_AwaitingAuthorization>
   <HD_W48_RequestPrompt>Request one W48 shell and designate its target? Delivery takes {0} hours. After delivery, final authorization must be issued within {1} hours.</HD_W48_RequestPrompt>
@@ -273,6 +280,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_Completed>Completed</HD_TelegraphTable_ForwardBaseDoc_Completed>
   <HD_TelegraphTable_ForwardBaseDoc_EditorTitle>EDIT SELECTED SERVICES</HD_TelegraphTable_ForwardBaseDoc_EditorTitle>
   <HD_TelegraphTable_ForwardBaseDoc_EditorHelp>Click a text line to include or remove it. FFP lines also define stock per 30 days.</HD_TelegraphTable_ForwardBaseDoc_EditorHelp>
+  <HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>A base keeps one artillery system: 105mm, 155mm or HIMARS. At this base the guns fire {0} rounds per volley, or {1} HIMARS launchers stand ready and reload for {2} after each salvo. ATACMS and chemical rockets ride on the HIMARS contract.</HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>
   <HD_TelegraphTable_ForwardBaseDoc_Unavailable>(unavailable)</HD_TelegraphTable_ForwardBaseDoc_Unavailable>
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>per 30d</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
   <!-- Support radio menu -->

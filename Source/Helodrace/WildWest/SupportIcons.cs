@@ -91,6 +91,15 @@ namespace Helodrace
                 case HelodForwardBaseService.W48Support:
                     icon = ThingIcon("HD_155mmShell_W48Nuclear");
                     break;
+                case HelodForwardBaseService.HimarsSupport:
+                    icon = ThingIcon("HD_M31A2GMLRS_Proj");
+                    break;
+                case HelodForwardBaseService.HimarsAtacmsSupport:
+                    icon = ThingIcon("HD_MGM168_Proj");
+                    break;
+                case HelodForwardBaseService.HimarsChemicalSupport:
+                    icon = ThingIcon("HD_M135_Proj");
+                    break;
                 case HelodForwardBaseService.HelicopterQRF:
                 case HelodForwardBaseService.HelicopterMedevac:
                     icon = Texture(HelicopterTexture);

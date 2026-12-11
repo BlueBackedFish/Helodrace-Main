@@ -29,6 +29,10 @@
   <HD_TelegraphTable_Support_Mortar>박격포 지원: {0}</HD_TelegraphTable_Support_Mortar>
   <HD_TelegraphTable_Support_MortarSelect>박격포 지원 — 탄종 선택</HD_TelegraphTable_Support_MortarSelect>
   <HD_MortarSupport_AmmoPrompt>탄종: {0}\n탄착 분산 반경: {1}칸\n한 번에 {2}발씩, 3초 간격으로 {3}회 발사합니다.\n가격: {4}</HD_MortarSupport_AmmoPrompt>
+  <HD_Himars_Prompt>탄종: {0}\n{1}\n\n발사대 한 대에 {2}발이 실리며 짧은 간격으로 연속 발사합니다. 이 기지의 발사대는 {3}대, 최대 {4}발입니다. {2}발마다 발사대가 한 대씩 더 나서고, 발사대들은 함께 쏩니다.\n가격: {5}</HD_Himars_Prompt>
+  <HD_Himars_Rounds>{0}발 (발사대 {1}대)</HD_Himars_Rounds>
+  <HD_Himars_Called>HIMARS 사격 임무: {1} {0}발, 발사대 {2}대.</HD_Himars_Called>
+  <HD_Himars_Reloading>HIMARS 발사대 재장전 중: {0} 남음</HD_Himars_Reloading>
   <HD_MortarSupport_SmokeDragPrompt>맵에서 마우스 왼쪽 버튼을 드래그해 연막 탄막선을 지정하세요.</HD_MortarSupport_SmokeDragPrompt>
   <HD_MortarSupport_Unavailable>박격포 지원을 사용할 수 없습니다.</HD_MortarSupport_Unavailable>
   <HD_MortarSupport_Called>박격포 지원을 요청했습니다. 총 {0}발이 날아옵니다.</HD_MortarSupport_Called>
@@ -130,6 +134,9 @@
   <HD_TelegraphTable_ForwardBase_Service_Artillery105mmSupport>M2A2 105mm 포격 지원</HD_TelegraphTable_ForwardBase_Service_Artillery105mmSupport>
   <HD_TelegraphTable_ForwardBase_Service_Artillery155mmSupport>M114 155mm 포격 지원</HD_TelegraphTable_ForwardBase_Service_Artillery155mmSupport>
   <HD_TelegraphTable_ForwardBase_Service_W48Support>W48 핵포격 지원</HD_TelegraphTable_ForwardBase_Service_W48Support>
+  <HD_TelegraphTable_ForwardBase_Service_HimarsSupport>M142 HIMARS 로켓 지원</HD_TelegraphTable_ForwardBase_Service_HimarsSupport>
+  <HD_TelegraphTable_ForwardBase_Service_HimarsAtacmsSupport>HIMARS ATACMS 미사일 지원</HD_TelegraphTable_ForwardBase_Service_HimarsAtacmsSupport>
+  <HD_TelegraphTable_ForwardBase_Service_HimarsChemicalSupport>HIMARS 화학 로켓 지원</HD_TelegraphTable_ForwardBase_Service_HimarsChemicalSupport>
   <HD_W48_Status_Delivering>W48 배송 중. 남은 시간: {0}</HD_W48_Status_Delivering>
   <HD_W48_Status_AwaitingAuthorization>W48 준비 완료. 최종 승인 만료까지 {0}.</HD_W48_Status_AwaitingAuthorization>
   <HD_W48_RequestPrompt>W48 한 발을 요청하고 표적을 지정하겠습니까? 배송에 {0}시간이 걸리며, 배송 후 {1}시간 안에 최종 발사 승인을 내려야 합니다.</HD_W48_RequestPrompt>
@@ -273,6 +280,7 @@
   <HD_TelegraphTable_ForwardBaseDoc_Completed>완료</HD_TelegraphTable_ForwardBaseDoc_Completed>
   <HD_TelegraphTable_ForwardBaseDoc_EditorTitle>선택 용역 편집</HD_TelegraphTable_ForwardBaseDoc_EditorTitle>
   <HD_TelegraphTable_ForwardBaseDoc_EditorHelp>줄을 클릭하면 용역을 넣거나 뺍니다. FFP 용역은 30일당 비축 수량도 정합니다.</HD_TelegraphTable_ForwardBaseDoc_EditorHelp>
+  <HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>기지마다 포병 체계는 하나만 둡니다: 105mm, 155mm, HIMARS 중 하나. 이 기지는 일제사격마다 {0}발을 쏘거나, HIMARS 발사대 {1}대를 두고 사격 뒤 {2} 동안 재장전합니다. ATACMS와 화학 로켓은 HIMARS 계약이 있어야 넣을 수 있습니다.</HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem>
   <HD_TelegraphTable_ForwardBaseDoc_Unavailable>(이용 불가)</HD_TelegraphTable_ForwardBaseDoc_Unavailable>
   <HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>30일당</HD_TelegraphTable_ForwardBaseDoc_PerThirtyShort>
   <!-- Support radio menu -->

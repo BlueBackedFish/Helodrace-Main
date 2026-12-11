@@ -11,6 +11,7 @@ using Color = Waylith.Math.Color;
 using Verse;
 using Verse.AI;
 using ForwardBaseService = Helodrace.HelodForwardBaseService;
+using ForwardBaseKind = Helodrace.HelodForwardBaseKind;
 
 namespace Helodrace
 {
@@ -51,10 +52,12 @@ namespace Helodrace
         private const float MaxForwardBaseDistance = 60f;
         private const float SthalerSilverValue = HelodForwardBaseServiceUtility.SthalerSilverValue;
         private static readonly ForwardBaseService[] InfantryServices = { ForwardBaseService.InfantryMortarSupport, ForwardBaseService.InfantrySniperSupport, ForwardBaseService.InfantryDeployment };
-        private static readonly ForwardBaseService[] ArtilleryServices = { ForwardBaseService.Artillery105mmSupport, ForwardBaseService.Artillery155mmSupport, ForwardBaseService.W48Support };
+        private static readonly ForwardBaseService[] ArtilleryServices = { ForwardBaseService.Artillery105mmSupport, ForwardBaseService.Artillery155mmSupport, ForwardBaseService.W48Support, ForwardBaseService.HimarsSupport, ForwardBaseService.HimarsAtacmsSupport, ForwardBaseService.HimarsChemicalSupport };
+        // Artillery systems that share no guns: a base contracts one of them.
+        private static readonly ForwardBaseService[] ArtillerySystems = { ForwardBaseService.Artillery105mmSupport, ForwardBaseService.Artillery155mmSupport, ForwardBaseService.HimarsSupport };
         private static readonly ForwardBaseService[] AirForceServices = { ForwardBaseService.CloseAirSupport, ForwardBaseService.HelicopterQRF, ForwardBaseService.HelicopterMedevac };
         private static readonly ForwardBaseService[] LogisticsServices = { ForwardBaseService.LogisticsFreshFood, ForwardBaseService.LogisticsPreservedFood, ForwardBaseService.LogisticsMedicalSupplies, ForwardBaseService.LogisticsWeapons };
-        private static readonly ForwardBaseService[] AllForwardBaseServices = { ForwardBaseService.InfantryMortarSupport, ForwardBaseService.InfantrySniperSupport, ForwardBaseService.InfantryDeployment, ForwardBaseService.Artillery105mmSupport, ForwardBaseService.Artillery155mmSupport, ForwardBaseService.W48Support, ForwardBaseService.LogisticsFreshFood, ForwardBaseService.LogisticsPreservedFood, ForwardBaseService.LogisticsMedicalSupplies, ForwardBaseService.LogisticsWeapons, ForwardBaseService.CloseAirSupport, ForwardBaseService.HelicopterQRF, ForwardBaseService.HelicopterMedevac };
+        private static readonly ForwardBaseService[] AllForwardBaseServices = { ForwardBaseService.InfantryMortarSupport, ForwardBaseService.InfantrySniperSupport, ForwardBaseService.InfantryDeployment, ForwardBaseService.Artillery105mmSupport, ForwardBaseService.Artillery155mmSupport, ForwardBaseService.W48Support, ForwardBaseService.HimarsSupport, ForwardBaseService.HimarsAtacmsSupport, ForwardBaseService.HimarsChemicalSupport, ForwardBaseService.LogisticsFreshFood, ForwardBaseService.LogisticsPreservedFood, ForwardBaseService.LogisticsMedicalSupplies, ForwardBaseService.LogisticsWeapons, ForwardBaseService.CloseAirSupport, ForwardBaseService.HelicopterQRF, ForwardBaseService.HelicopterMedevac };
 
         private readonly Thing telegraphTable;
         private readonly Pawn operatorPawn;
@@ -84,6 +87,9 @@ namespace Helodrace
         private bool includeArtillery105mmSupport;
         private bool includeArtillery155mmSupport;
         private bool includeW48Support;
+        private bool includeHimarsSupport;
+        private bool includeHimarsAtacmsSupport;
+        private bool includeHimarsChemicalSupport;
         private readonly Dictionary<ForwardBaseService, int> ffpServiceUnitCounts = new Dictionary<ForwardBaseService, int>();
         private readonly Dictionary<ForwardBaseService, string> ffpServiceUnitBuffers = new Dictionary<ForwardBaseService, string>();
         private readonly ContractDocumentSurface forwardBaseDocumentSurface = new ContractDocumentSurface();
@@ -912,6 +918,7 @@ namespace Helodrace
             construction.SetFaction(selectedFaction ?? Faction.OfPlayer);
             construction.StartConstruction(GenDate.TicksPerDay * 7);
             construction.SetContractInfo(BuildForwardBaseContractInfo(credit, distance));
+            construction.SetBaseKind(selectedForwardBaseKind);
             construction.SetContractServices(SelectedServices(), SelectedServiceUnitCounts());
             construction.ConfigureContract(ToForwardBaseCostKind(selectedContractCostKind), ContractDurationDays(selectedContractDuration), credit);
             Find.WorldObjects.Add(construction);
@@ -1130,6 +1137,19 @@ namespace Helodrace
             {
                 includeW48Support = false;
             }
+            if (!includeHimarsSupport)
+            {
+                includeHimarsAtacmsSupport = false;
+                includeHimarsChemicalSupport = false;
+            }
+            // One artillery system: keep the first picked.
+            bool kept = false;
+            for (int i = 0; i < ArtillerySystems.Length; i++)
+            {
+                if (!IsServiceSelected(ArtillerySystems[i])) continue;
+                if (kept) SetServiceSelected(ArtillerySystems[i], false);
+                kept = true;
+            }
         }
 
         private string SelectedServiceSummary()
@@ -1237,7 +1257,10 @@ namespace Helodrace
                 includeArtillery155mmSupport,
                 includeW48Support,
                 includeHelicopterQRF,
-                includeHelicopterMedevac
+                includeHelicopterMedevac,
+                includeHimarsSupport,
+                includeHimarsAtacmsSupport,
+                includeHimarsChemicalSupport
             };
         }
 
@@ -1261,6 +1284,9 @@ namespace Helodrace
             includeW48Support = flags.Length > 10 && flags[10];
             includeHelicopterQRF = flags.Length > 11 && flags[11];
             includeHelicopterMedevac = flags.Length > 12 && flags[12];
+            includeHimarsSupport = flags.Length > 13 && flags[13];
+            includeHimarsAtacmsSupport = flags.Length > 14 && flags[14];
+            includeHimarsChemicalSupport = flags.Length > 15 && flags[15];
         }
 
         private void ApplySelectedServiceUnitCounts(int[] counts)
@@ -1308,6 +1334,12 @@ namespace Helodrace
                     return includeArtillery155mmSupport;
                 case ForwardBaseService.W48Support:
                     return includeW48Support;
+                case ForwardBaseService.HimarsSupport:
+                    return includeHimarsSupport;
+                case ForwardBaseService.HimarsAtacmsSupport:
+                    return includeHimarsAtacmsSupport;
+                case ForwardBaseService.HimarsChemicalSupport:
+                    return includeHimarsChemicalSupport;
                 default:
                     return false;
             }
@@ -1315,6 +1347,14 @@ namespace Helodrace
 
         private void SetServiceSelected(ForwardBaseService service, bool selected)
         {
+            // Picking one artillery system drops the others (and what rides on their guns).
+            if (selected && System.Array.IndexOf(ArtillerySystems, service) >= 0 && !IsServiceSelected(service))
+            {
+                for (int i = 0; i < ArtillerySystems.Length; i++)
+                {
+                    if (ArtillerySystems[i] != service) SetServiceSelected(ArtillerySystems[i], false);
+                }
+            }
             switch (service)
             {
                 case ForwardBaseService.HelicopterQRF: includeHelicopterQRF = selected; break;
@@ -1355,6 +1395,20 @@ namespace Helodrace
                     break;
                 case ForwardBaseService.W48Support:
                     includeW48Support = selected;
+                    break;
+                case ForwardBaseService.HimarsSupport:
+                    includeHimarsSupport = selected;
+                    if (!selected)
+                    {
+                        includeHimarsAtacmsSupport = false;
+                        includeHimarsChemicalSupport = false;
+                    }
+                    break;
+                case ForwardBaseService.HimarsAtacmsSupport:
+                    includeHimarsAtacmsSupport = selected;
+                    break;
+                case ForwardBaseService.HimarsChemicalSupport:
+                    includeHimarsChemicalSupport = selected;
                     break;
             }
         }
@@ -1442,6 +1496,12 @@ namespace Helodrace
                     return 1500f;
                 case ForwardBaseService.W48Support:
                     return 2000f;
+                case ForwardBaseService.HimarsSupport:
+                    return 1700f;
+                case ForwardBaseService.HimarsAtacmsSupport:
+                    return 2200f;
+                case ForwardBaseService.HimarsChemicalSupport:
+                    return 2000f;
                 default:
                     return 250f;
             }
@@ -1457,8 +1517,11 @@ namespace Helodrace
                 case ForwardBaseService.LogisticsWeapons:
                 case ForwardBaseService.CloseAirSupport:
                 case ForwardBaseService.Artillery155mmSupport:
+                case ForwardBaseService.HimarsSupport:
                     return 3;
                 case ForwardBaseService.W48Support:
+                case ForwardBaseService.HimarsAtacmsSupport:
+                case ForwardBaseService.HimarsChemicalSupport:
                     return 4;
                 case ForwardBaseService.Artillery105mmSupport:
                     return 2;
@@ -1762,7 +1825,7 @@ namespace Helodrace
                 GUI.color = Color.white.ToGame();
 
                 Rect listRect = new Rect(inRect.x + 16f, inRect.y + 52f + descriptionHeight, inRect.width - 32f, inRect.height - 68f - descriptionHeight);
-                Rect viewRect = new Rect(0f, 0f, listRect.width - 18f, 640f);
+                Rect viewRect = new Rect(0f, 0f, listRect.width - 18f, 820f);
                 UnityEngine.Vector2 gameScroll4 = scrollPosition.ToGame();
                 Widgets.BeginScrollView(listRect.ToGame(), ref gameScroll4, viewRect.ToGame());
                 scrollPosition = gameScroll4.ToNative();
@@ -1779,6 +1842,18 @@ namespace Helodrace
                 GUI.color = Color.white.ToGame();
                 Widgets.Label((new Rect(viewRect.x, y, viewRect.width, 24f)).ToGame(), Dialog_TelegraphTable.ForwardBaseServiceTypeLabel(type).ToUpperInvariant());
                 y += 28f;
+                if (type == ForwardBaseServiceType.Artillery)
+                {
+                    string note = "HD_TelegraphTable_ForwardBaseDoc_OneArtillerySystem".Translate(
+                        HelodForwardBaseServiceUtility.ArtilleryGuns(owner.selectedForwardBaseKind),
+                        HelodForwardBaseServiceUtility.HimarsLaunchers(owner.selectedForwardBaseKind),
+                        HelodForwardBaseServiceUtility.HimarsCooldownTicks(owner.selectedForwardBaseKind).ToStringTicksToPeriod());
+                    float noteHeight = Text.CalcHeight(note, viewRect.width - 12f);
+                    GUI.color = (new Color(0.62f, 0.62f, 0.62f)).ToGame();
+                    Widgets.Label((new Rect(viewRect.x + 6f, y, viewRect.width - 12f, noteHeight)).ToGame(), note);
+                    GUI.color = Color.white.ToGame();
+                    y += noteHeight + 6f;
+                }
                 float credit = Dialog_TelegraphTable.MilitaryCredit(owner.telegraphTable.Map, owner.SelectedMilitaryFaction());
                 for (int i = 0; i < services.Length; i++)
                 {
@@ -1786,7 +1861,9 @@ namespace Helodrace
                     bool available = HelodHelicopterSupport.ProviderAllows(owner.SelectedMilitaryFaction(), service)
                         && Dialog_TelegraphTable.IsServiceAvailableForBase(owner.selectedForwardBaseKind, service)
                         && credit >= Dialog_TelegraphTable.RequiredCredit(service)
-                        && (service != ForwardBaseService.W48Support || owner.includeArtillery155mmSupport);
+                        && (service != ForwardBaseService.W48Support || owner.includeArtillery155mmSupport)
+                        && ((service != ForwardBaseService.HimarsAtacmsSupport && service != ForwardBaseService.HimarsChemicalSupport)
+                            || owner.includeHimarsSupport);
                     Rect row = new Rect(viewRect.x, y, viewRect.width, 32f);
                     if (!available)
                     {
@@ -1826,14 +1903,6 @@ namespace Helodrace
             None,
             ForwardBaseContract,
             ForwardBaseContracts
-        }
-
-        private enum ForwardBaseKind
-        {
-            PB,
-            FB,
-            COP,
-            FOB
         }
 
         private enum ContractCostKind

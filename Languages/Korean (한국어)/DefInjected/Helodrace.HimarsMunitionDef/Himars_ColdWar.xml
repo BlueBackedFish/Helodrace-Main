@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Himars_M31A2.label>M31A2 GMLRS 단일 탄두</HD_Himars_M31A2.label>
+  <HD_Himars_M31A2.description>단일 폭풍·파편 탄두를 단 GPS 유도 227mm 로켓. 한 점을 노린다.</HD_Himars_M31A2.description>
+  <HD_Himars_M30A2.label>M30A2 GMLRS 대안 탄두</HD_Himars_M30A2.label>
+  <HD_Himars_M30A2.description>표적 위에서 터져 텅스텐 파편을 넓게 쏟아붓는 GPS 유도 227mm 로켓. 불발 자탄을 남기지 않는다.</HD_Himars_M30A2.description>
+  <HD_Himars_M30.label>M30 GMLRS 이중목적 자탄</HD_Himars_M30.label>
+  <HD_Himars_M30.description>넓은 지역에 이중목적 자탄을 흩뿌리는 GPS 유도 227mm 로켓. 일부 자탄은 터지지 않고 남는다.</HD_Himars_M30.description>
+  <HD_Himars_MGM168.label>MGM-168 ATACMS 단일 탄두</HD_Himars_MGM168.label>
+  <HD_Himars_MGM168.description>무거운 단일 폭풍·파편 탄두를 단 장거리 전술 미사일.</HD_Himars_MGM168.description>
+  <HD_Himars_MGM140A.label>MGM-140A ATACMS</HD_Himars_MGM140A.label>
+  <HD_Himars_MGM140A.description>표적 위에서 열려 대인 자탄을 촘촘히 흩뿌리는 장거리 전술 미사일.</HD_Himars_MGM140A.description>
+  <HD_Himars_MGM140B.label>MGM-140B ATACMS</HD_Himars_MGM140B.label>
+  <HD_Himars_MGM140B.description>사거리가 더 길고, 더 적은 대인 자탄을 더 좁게 흩뿌리는 전술 미사일.</HD_Himars_MGM140B.description>
+  <HD_Himars_M135.label>M135 이원화학 로켓</HD_Himars_M135.label>
+  <HD_Himars_M135.description>날아가는 동안 무해한 두 전구물질을 섞어 지속성 수포제를 만드는 227mm 로켓.</HD_Himars_M135.description>
+</LanguageData>

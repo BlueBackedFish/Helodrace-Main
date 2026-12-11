@@ -19,7 +19,22 @@ namespace Helodrace
         Artillery155mmSupport,
         W48Support,
         HelicopterQRF,
-        HelicopterMedevac
+        HelicopterMedevac,
+        /// <summary>M142 HIMARS with GMLRS rockets (M30, M30A2, M31A2).</summary>
+        HimarsSupport,
+        /// <summary>ATACMS missiles from the HIMARS launchers, contracted on their own.</summary>
+        HimarsAtacmsSupport,
+        /// <summary>M135 binary chemical rockets from the HIMARS launchers, contracted on their own.</summary>
+        HimarsChemicalSupport
+    }
+
+    /// <summary>Size of a forward base: patrol base, fire base, combat outpost, forward operating base.</summary>
+    public enum HelodForwardBaseKind
+    {
+        PB,
+        FB,
+        COP,
+        FOB
     }
 
     public enum HelodForwardBaseCostKind
@@ -59,10 +74,40 @@ namespace Helodrace
                 case HelodForwardBaseService.Artillery155mmSupport:
                 case HelodForwardBaseService.W48Support:
                     return 12f;
+                case HelodForwardBaseService.HimarsSupport:
+                case HelodForwardBaseService.HimarsChemicalSupport:
+                    return 24f;
+                case HelodForwardBaseService.HimarsAtacmsSupport:
+                    return 40f;
                 default:
                     return 0f;
             }
         }
+
+        /// <summary>Tube artillery fires this many volleys a call; a volley is one round from every gun.</summary>
+        public const int ArtilleryVolleys = 4;
+
+        /// <summary>
+        /// Guns a base fires with: a fire base (and a forward operating base) a full six-gun battery, a combat outpost
+        /// a two-gun section. A combat outpost is a larger base but keeps less artillery than a fire base.
+        /// </summary>
+        public static int ArtilleryGuns(HelodForwardBaseKind kind) => kind == HelodForwardBaseKind.COP ? 2 : 6;
+
+        /// <summary>HIMARS launchers at the base: a section at a combat outpost, a battery from a fire base up.</summary>
+        public static int HimarsLaunchers(HelodForwardBaseKind kind) => kind == HelodForwardBaseKind.COP ? 2 : 6;
+
+        /// <summary>Time before the HIMARS launchers of a base can fire again: a day at a combat outpost, an hour from a fire base up.</summary>
+        public static int HimarsCooldownTicks(HelodForwardBaseKind kind)
+            => kind == HelodForwardBaseKind.COP ? GenDate.TicksPerDay : GenDate.TicksPerHour;
+
+        public static bool IsHimars(HelodForwardBaseService service)
+            => service == HelodForwardBaseService.HimarsSupport
+                || service == HelodForwardBaseService.HimarsAtacmsSupport
+                || service == HelodForwardBaseService.HimarsChemicalSupport;
+
+        public static bool IsTubeArtillery(HelodForwardBaseService service)
+            => service == HelodForwardBaseService.Artillery105mmSupport
+                || service == HelodForwardBaseService.Artillery155mmSupport;
 
         public static bool CanSupport(HelodForwardBaseService service, WorldObject target)
         {
@@ -192,6 +237,12 @@ namespace Helodrace
                     return 780f;
                 case HelodForwardBaseService.W48Support:
                     return 1200f;
+                case HelodForwardBaseService.HimarsSupport:
+                    return 1100f;
+                case HelodForwardBaseService.HimarsAtacmsSupport:
+                    return 1600f;
+                case HelodForwardBaseService.HimarsChemicalSupport:
+                    return 1300f;
                 default:
                     return 0f;
             }
@@ -202,6 +253,20 @@ namespace Helodrace
             // Preserve the existing per-call reimbursement rate while allowing
             // unlimited service uses within a billing period.
             return ServiceBaseCost(service) / 10f;
+        }
+
+        /// <summary>Rounds a call fires with the guns of <paramref name="forwardBase"/>: volleys and rounds per volley.</summary>
+        public static void FirePlan(HelodForwardBaseService service, HelodForwardBase forwardBase,
+            out int volleys, out int roundsPerVolley)
+        {
+            if (IsTubeArtillery(service))
+            {
+                volleys = ArtilleryVolleys;
+                roundsPerVolley = ArtilleryGuns(forwardBase?.BaseKind ?? HelodForwardBaseKind.FB);
+                return;
+            }
+            volleys = HelodMortarSupportUtility.VolleyCount;
+            roundsPerVolley = HelodMortarSupportUtility.ShellsPerVolley;
         }
 
         public static float MortarCallCost(ThingDef shellDef, int shellCount)

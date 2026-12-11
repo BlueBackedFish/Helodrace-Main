@@ -124,10 +124,11 @@ namespace Helodrace
                 Messages.Message(transmissionFailure, MessageTypeDefOf.RejectInput);
                 return false;
             }
+            HelodForwardBaseServiceUtility.FirePlan(service, forwardBase, out int volleys, out int perVolley);
             if (!forwardBase.TryConsumeAmmunitionSupport(
                 service,
                 shellDef,
-                VolleyCount * ShellsPerVolley,
+                volleys * perVolley,
                 out string reason))
             {
                 Messages.Message(reason ?? "HD_MortarSupport_Unavailable".Translate().ToString(), MessageTypeDefOf.RejectInput);
@@ -138,9 +139,11 @@ namespace Helodrace
                 lineEnd.IsValid ? lineEnd : cell,
                 shellDef,
                 forwardBase,
-                radioOperator);
+                radioOperator,
+                volleys,
+                perVolley);
             telegraphComp?.TryTransmit();
-            Messages.Message("HD_MortarSupport_Called".Translate(VolleyCount * ShellsPerVolley), MessageTypeDefOf.NeutralEvent);
+            Messages.Message("HD_MortarSupport_Called".Translate(volleys * perVolley), MessageTypeDefOf.NeutralEvent);
             return true;
         }
 

@@ -18,8 +18,12 @@ namespace Helodrace
         private int contractDurationDays = HelodForwardBaseServiceUtility.ServiceBillingPeriodDays;
         private float contractMilitaryCredit;
         private int contractStartTick;
+        private HelodForwardBaseKind baseKind = HelodForwardBaseKind.FB;
 
         public int CompleteTick => completeTick;
+        public HelodForwardBaseKind BaseKind => baseKind;
+
+        public void SetBaseKind(HelodForwardBaseKind kind) => baseKind = kind;
         public string ContractInfo => contractInfo;
         public List<HelodForwardBaseService> ContractServices => contractServices;
 
@@ -58,6 +62,7 @@ namespace Helodrace
         {
             base.ExposeData();
             Scribe_Values.Look(ref completeTick, "completeTick", 0);
+            Scribe_Values.Look(ref baseKind, "baseKind", HelodForwardBaseKind.FB);
             Scribe_Values.Look(ref contractInfo, "contractInfo");
             Scribe_Collections.Look(ref contractServices, "contractServices", LookMode.Value);
             Scribe_Collections.Look(ref contractServiceUnitCounts, "contractServiceUnitCounts", LookMode.Value);
@@ -166,6 +171,7 @@ namespace Helodrace
             if (forwardBase != null)
             {
                 forwardBase.SetContractInfo(contractInfo);
+                forwardBase.SetBaseKind(baseKind);
                 forwardBase.SetContractServices(contractServices, contractServiceUnitCounts);
                 forwardBase.ConfigureContract(contractCostKind, contractDurationDays, contractMilitaryCredit, contractStartTick);
             }
@@ -197,6 +203,8 @@ namespace Helodrace
         private IntVec3 w48TargetCell = IntVec3.Invalid;
         private int w48DeliveryTick;
         private int w48AuthorizationExpiryTick;
+        private HelodForwardBaseKind baseKind = HelodForwardBaseKind.FB;
+        private int himarsReadyTick;
         private const int WithdrawalTicks = 3 * GenDate.TicksPerDay;
         private const int ContractCompleteGoodwillBonus = 6;
 
@@ -211,6 +219,18 @@ namespace Helodrace
             && Find.TickManager.TicksGame <= w48AuthorizationExpiryTick;
         public int W48DeliveryTick => w48DeliveryTick;
         public int W48AuthorizationExpiryTick => w48AuthorizationExpiryTick;
+        public HelodForwardBaseKind BaseKind => baseKind;
+
+        public void SetBaseKind(HelodForwardBaseKind kind) => baseKind = kind;
+
+        /// <summary>Ticks until the HIMARS launchers of this base are reloaded; 0 when they can fire.</summary>
+        public int HimarsReloadTicksLeft => Mathf.Max(0, himarsReadyTick - (Find.TickManager?.TicksGame ?? 0));
+
+        /// <summary>The launchers fired: they reload for the base's HIMARS cooldown.</summary>
+        public void StartHimarsReload()
+        {
+            himarsReadyTick = Find.TickManager.TicksGame + HelodForwardBaseServiceUtility.HimarsCooldownTicks(baseKind);
+        }
 
         public void SetContractInfo(string info)
         {
@@ -352,6 +372,16 @@ namespace Helodrace
             int shellCount,
             out string failReason)
         {
+            return TryConsumeAmmunitionSupport(service,
+                HelodForwardBaseServiceUtility.MortarCallCost(shellDef, shellCount), out failReason);
+        }
+
+        /// <summary>Records one call of an ammunition service; a reimbursed contract bills <paramref name="callCost"/> (Sthaler).</summary>
+        public bool TryConsumeAmmunitionSupport(
+            HelodForwardBaseService service,
+            float callCost,
+            out string failReason)
+        {
             failReason = null;
             if (!HasService(service))
             {
@@ -360,7 +390,6 @@ namespace Helodrace
             }
 
             EnsureUsagePeriod();
-            float callCost = HelodForwardBaseServiceUtility.MortarCallCost(shellDef, shellCount);
             if (UsesFixedPriceUsageCost && CurrentUsageCount(service) >= ServiceUnitCapacity(service))
             {
                 failReason = "HD_ForwardBase_ServiceStockExhausted".Translate(
@@ -483,6 +512,8 @@ namespace Helodrace
             Scribe_Values.Look(ref w48TargetCell, "w48TargetCell", IntVec3.Invalid);
             Scribe_Values.Look(ref w48DeliveryTick, "w48DeliveryTick", 0);
             Scribe_Values.Look(ref w48AuthorizationExpiryTick, "w48AuthorizationExpiryTick", 0);
+            Scribe_Values.Look(ref baseKind, "baseKind", HelodForwardBaseKind.FB);
+            Scribe_Values.Look(ref himarsReadyTick, "himarsReadyTick", 0);
             if (Scribe.mode == LoadSaveMode.PostLoadInit
                 && w48OrderPending
                 && w48AuthorizationExpiryTick - w48DeliveryTick == 2 * GenDate.TicksPerHour)
@@ -564,6 +595,16 @@ namespace Helodrace
                 inspect += currentTick < w48DeliveryTick
                     ? "HD_W48_Status_Delivering".Translate((w48DeliveryTick - currentTick).ToStringTicksToPeriod())
                     : "HD_W48_Status_AwaitingAuthorization".Translate(Mathf.Max(0, w48AuthorizationExpiryTick - currentTick).ToStringTicksToPeriod());
+            }
+
+            if (HimarsReloadTicksLeft > 0)
+            {
+                if (!inspect.NullOrEmpty())
+                {
+                    inspect += "\n";
+                }
+
+                inspect += "HD_Himars_Reloading".Translate(HimarsReloadTicksLeft.ToStringTicksToPeriod());
             }
 
             int ticksLeft = ContractEndTick - (Find.TickManager?.TicksGame ?? 0);
@@ -963,7 +1004,8 @@ namespace Helodrace
             return service == HelodForwardBaseService.InfantryMortarSupport
                 || service == HelodForwardBaseService.Artillery105mmSupport
                 || service == HelodForwardBaseService.Artillery155mmSupport
-                || service == HelodForwardBaseService.W48Support;
+                || service == HelodForwardBaseService.W48Support
+                || HelodForwardBaseServiceUtility.IsHimars(service);
         }
 
         private void TickW48Order()

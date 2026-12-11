@@ -183,6 +183,9 @@ namespace Helodrace
                 case HelodForwardBaseService.InfantryMortarSupport:
                 case HelodForwardBaseService.Artillery105mmSupport:
                 case HelodForwardBaseService.Artillery155mmSupport:
+                case HelodForwardBaseService.HimarsSupport:
+                case HelodForwardBaseService.HimarsAtacmsSupport:
+                case HelodForwardBaseService.HimarsChemicalSupport:
                     return SupportCategory.Artillery;
                 case HelodForwardBaseService.InfantrySniperSupport:
                     return SupportCategory.Sniper;
@@ -345,7 +348,8 @@ namespace Helodrace
                 case HelodForwardBaseService.Artillery155mmSupport:
                 {
                     string rejection = Rejection(source, forwardBase, service);
-                    int shellCount = HelodMortarSupportUtility.VolleyCount * HelodMortarSupportUtility.ShellsPerVolley;
+                    HelodForwardBaseServiceUtility.FirePlan(service, forwardBase, out int volleys, out int perVolley);
+                    int shellCount = volleys * perVolley;
                     foreach (ThingDef shell in Shells(service))
                     {
                         ThingDef localShell = shell;
@@ -353,7 +357,7 @@ namespace Helodrace
                             HelodForwardBaseServiceUtility.MortarCallCost(shell, shellCount));
                         SupportOption option = Add(shell.defName, ServiceLabel(service) + ": " + shell.LabelCap, status, rejection,
                             "HD_MortarSupport_AmmoPrompt".Translate(shell.LabelCap, HelodMortarSupportUtility.ScatterRadius,
-                                HelodMortarSupportUtility.ShellsPerVolley, HelodMortarSupportUtility.VolleyCount, status).ToString(),
+                                perVolley, volleys, status).ToString(),
                             () => HelodMortarSupportUtility.BeginTargeting(map, forwardBase, localShell, station, op, service));
                         option.Icon = SupportIcons.ThingIcon(shell) ?? option.Icon;
                     }
@@ -367,6 +371,11 @@ namespace Helodrace
                     break;
                 case HelodForwardBaseService.W48Support:
                     AddW48Options(source, map, homeMap, forwardBase, useStatus, Add);
+                    break;
+                case HelodForwardBaseService.HimarsSupport:
+                case HelodForwardBaseService.HimarsAtacmsSupport:
+                case HelodForwardBaseService.HimarsChemicalSupport:
+                    AddHimarsOptions(source, map, forwardBase, service, Add);
                     break;
                 case HelodForwardBaseService.HelicopterQRF:
                     Add("", ServiceLabel(service), useStatus, Rejection(source, forwardBase, service),
@@ -563,6 +572,39 @@ namespace Helodrace
                 default:
                     HelodCasSupportUtility.BeginTalkOnTargeting(map, forwardBase, op, attack, aircraft);
                     break;
+            }
+        }
+
+        // One entry per munition; the choice inside it is how many rounds the launchers fire.
+        private static void AddHimarsOptions(SupportRadioSource source, Map map, HelodForwardBase forwardBase,
+            HelodForwardBaseService service,
+            Func<string, string, string, string, string, Action, SupportOption> add)
+        {
+            Pawn op = source.Operator;
+            CompTelegraphTable station = source.Station;
+            int reload = forwardBase.HimarsReloadTicksLeft;
+            string rejection = Rejection(source, forwardBase, service)
+                ?? (reload > 0 ? "HD_Himars_Reloading".Translate(reload.ToStringTicksToPeriod()).ToString() : null);
+            int launchers = HelodForwardBaseServiceUtility.HimarsLaunchers(forwardBase.BaseKind);
+            foreach (HimarsMunitionDef munition in HimarsMunitionDef.For(service))
+            {
+                HimarsMunitionDef local = munition;
+                int most = launchers * munition.roundsPerPod;
+                string status = forwardBase.ServiceUseSummary(service, munition.costPerRound * munition.roundsPerPod);
+                SupportOption option = add(munition.defName, ServiceLabel(service) + ": " + munition.LabelCap, status,
+                    rejection,
+                    "HD_Himars_Prompt".Translate(munition.LabelCap, munition.description, munition.roundsPerPod,
+                        launchers, most, status).ToString(),
+                    null);
+                option.Icon = SupportIcons.ThingIcon(munition.projectile) ?? option.Icon;
+                option.Choices = HelodHimarsSupportUtility.RoundChoices(most).Select(rounds => new SupportChoice
+                {
+                    Key = rounds.ToString(),
+                    Label = "HD_Himars_Rounds".Translate(rounds,
+                        HelodHimarsSupportUtility.LaunchersFor(rounds, munition.roundsPerPod)).ToString(),
+                    Execute = () => HelodHimarsSupportUtility.BeginTargeting(map, forwardBase, service, local, rounds,
+                        station, op)
+                }).ToList();
             }
         }
 
