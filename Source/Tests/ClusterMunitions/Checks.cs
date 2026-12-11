@@ -629,7 +629,7 @@ public sealed class Checks : GameComponent
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - before) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 worst = Math.Max(worst, ms);
                 profiled++;
-                if (salvos.Salvos.Count == 0 && Count<Projectile>() == 0 && t > 200) break;
+                if (salvos.Salvos.Count == 0 && Count<Projectile_ClusterMunition>() == 0 && Count<Projectile_Submunition>() == 0 && map.listerThings.AllThings.All(x => !x.Spawned || x.def.defName != "HD_M31A2GMLRS_Proj") && t > 200) break;
             }
             SalvoProfiler.Active = false;
             Write($"  Salvo profile, 12 x {munition.label}: {profiled} ticks, worst tick {worst:0.0} ms, flecks/things now {map.listerThings.AllThings.Count}");
