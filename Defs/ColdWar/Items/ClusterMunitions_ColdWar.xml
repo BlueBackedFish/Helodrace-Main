@@ -2,8 +2,11 @@
 <Defs>
 
   <!-- Cluster munitions (Docs/Cluster_Munitions_and_White_Phosphorus.md). The carrier flies the vanilla overhead arc,
-       opens dispenseDistance cells before its aim point and throws representative bomblets across the footprint.
-       Representative radius and damage come from ClusterWarheadModel; duds are rolled for every real bomblet (2%).
+       opens dispenseDistance cells before its aim point and throws visibleSubmunitions drawn bomblets across the
+       footprint, each one real bomblet. The rest of the load is a virtual field: every pawn and non-wall building in
+       the footprint draws Poisson hits (ClusterWarheadModel). Duds are rolled for every real bomblet (2%).
+       Footprints use the W48 scale (60-cell blast = 5 psi of 72 t, about 3.1 m per cell): ATACMS Block I 950 M74 over
+       about 33,000 m2 -> radius 33; 300 M74 and 404 M85 at the same density -> 19 and 21.
        Sprites: ArtSource/MGM140A, MGM140B, M31A1GMLRS (512 px, nose up), M74APAM, M85DPICM (128 px). drawSize 1.4 per
        metre of body (FGM-148 1.14 m -> 1.59): ATACMS 3.98 m -> 5.57, GMLRS 3.96 m -> 5.54. Bomblets are drawn at 0.3,
        about three times true scale (0.10), so that they can be seen falling. Figures are game values [game]. -->
@@ -38,11 +41,9 @@
         <submunitionDef>HD_M74_Submunition</submunitionDef>
         <dudDef>HD_M74_Unexploded</dudDef>
         <realSubmunitions>950</realSubmunitions>
-        <representativeSubmunitions>64</representativeSubmunitions>
-        <footprintRadius>16</footprintRadius>
-        <bombletRadius>1.2</bombletRadius>
-        <bombletDamage>16</bombletDamage>
-        <dispenseDistance>14</dispenseDistance>
+        <visibleSubmunitions>40</visibleSubmunitions>
+        <footprintRadius>33</footprintRadius>
+        <dispenseDistance>20</dispenseDistance>
         <motorOffTexPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140A_proj_off</motorOffTexPath>
       </li>
     </modExtensions>
@@ -64,11 +65,9 @@
         <submunitionDef>HD_M74_Submunition</submunitionDef>
         <dudDef>HD_M74_Unexploded</dudDef>
         <realSubmunitions>300</realSubmunitions>
-        <representativeSubmunitions>32</representativeSubmunitions>
-        <footprintRadius>11</footprintRadius>
-        <bombletRadius>1.2</bombletRadius>
-        <bombletDamage>16</bombletDamage>
-        <dispenseDistance>11</dispenseDistance>
+        <visibleSubmunitions>24</visibleSubmunitions>
+        <footprintRadius>19</footprintRadius>
+        <dispenseDistance>14</dispenseDistance>
         <motorOffTexPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140B_proj_off</motorOffTexPath>
       </li>
     </modExtensions>
@@ -90,18 +89,16 @@
         <submunitionDef>HD_M85_Submunition</submunitionDef>
         <dudDef>HD_M85_Unexploded</dudDef>
         <realSubmunitions>404</realSubmunitions>
-        <representativeSubmunitions>28</representativeSubmunitions>
-        <footprintRadius>9</footprintRadius>
-        <bombletRadius>1.0</bombletRadius>
-        <bombletDamage>20</bombletDamage>
-        <maxDamageMultiplier>2.5</maxDamageMultiplier>
-        <dispenseDistance>10</dispenseDistance>
+        <visibleSubmunitions>20</visibleSubmunitions>
+        <footprintRadius>21</footprintRadius>
+        <dispenseDistance>14</dispenseDistance>
         <motorOffTexPath>Weapons/ColdWar/Projectiles/GMLRS/HD_M31A1_proj_off</motorOffTexPath>
       </li>
     </modExtensions>
   </ThingDef>
 
-  <!-- Representative bomblets. Radius and damage are set by the carrier's plan; the figures here are fallbacks. -->
+  <!-- Bomblets. One drawn bomblet bursts as one real bomblet; its blast radius is also the hit radius of a virtual
+       bomblet (M74 15 m casualty radius, about a third of it lethal -> 1.6 cells; M85 -> 1.3 cells). -->
   <ThingDef Name="HD_SubmunitionBase" ParentName="BaseBullet" Abstract="True">
     <thingClass>Helodrace.Projectile_Submunition</thingClass>
     <graphicData>
@@ -110,7 +107,7 @@
     </graphicData>
     <projectile>
       <damageDef>Bomb</damageDef>
-      <speed>14</speed>
+      <speed>24</speed>
       <flyOverhead>true</flyOverhead>
       <spinRate>9</spinRate>
       <shadowSize>0.12</shadowSize>
@@ -128,9 +125,9 @@
       <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M74_proj</texPath>
     </graphicData>
     <projectile>
-      <damageAmountBase>16</damageAmountBase>
+      <damageAmountBase>14</damageAmountBase>
       <armorPenetrationBase>0.15</armorPenetrationBase>
-      <explosionRadius>2.5</explosionRadius>
+      <explosionRadius>1.6</explosionRadius>
       <explosionChanceToStartFire>0.08</explosionChanceToStartFire>
     </projectile>
   </ThingDef>
@@ -143,9 +140,9 @@
       <texPath>Weapons/ColdWar/Projectiles/Submunitions/HD_M85_proj</texPath>
     </graphicData>
     <projectile>
-      <damageAmountBase>20</damageAmountBase>
+      <damageAmountBase>18</damageAmountBase>
       <armorPenetrationBase>0.6</armorPenetrationBase>
-      <explosionRadius>2.1</explosionRadius>
+      <explosionRadius>1.3</explosionRadius>
     </projectile>
   </ThingDef>
 

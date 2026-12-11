@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Helodrace.Ballistics;
+using Helodrace.ModernWar;
 using LudeonTK;
 using RimWorld;
 using Verse;
@@ -12,25 +13,22 @@ namespace Helodrace
 {
     /// <summary>
     /// Cluster warhead of a rocket or missile (Docs/Cluster_Munitions_and_White_Phosphorus.md). The carrier opens over
-    /// the aim point and throws representative submunitions across the footprint; <see cref="ClusterWarheadModel"/>
-    /// turns the real bomblet count into representative blast radius and damage. Real duds are counted bomblet by
-    /// bomblet and left on the map as unexploded ordnance. Every figure is a game value [game].
+    /// the aim point and throws a few dozen drawn bomblets across the footprint, each at the strength of one real
+    /// bomblet; the rest of the load is a virtual field in which every target draws its hits from
+    /// <see cref="ClusterWarheadModel"/>. Real duds are counted bomblet by bomblet and left on the map as unexploded
+    /// ordnance. Footprints follow the W48 scale (about 3.1 m per cell).
     /// </summary>
     public sealed class ClusterWarheadExtension : DefModExtension
     {
         public ThingDef submunitionDef;
         /// <summary>Bomblets in the real warhead.</summary>
         public int realSubmunitions = 100;
-        /// <summary>Representatives actually flown and burst.</summary>
-        public int representativeSubmunitions = 24;
+        /// <summary>Bomblets flown and drawn; the rest are resolved as a virtual field.</summary>
+        public int visibleSubmunitions = 24;
         /// <summary>Radius of the bomblet pattern on the ground, cells.</summary>
         public float footprintRadius = 8f;
-        /// <summary>Effective radius of one real bomblet, cells.</summary>
-        public float bombletRadius = 1f;
-        /// <summary>Blast damage of one real bomblet.</summary>
-        public int bombletDamage = 15;
-        public float overlapCap = 1.6f;
-        public float maxDamageMultiplier = 3f;
+        /// <summary>Hit chance of a virtual bomblet on a target under a thin roof.</summary>
+        public float thinRoofFactor = 0.3f;
         /// <summary>Chance of each real bomblet failing to function.</summary>
         public float dudChance = 0.02f;
         /// <summary>Unexploded-ordnance building a dud leaves.</summary>
@@ -43,17 +41,16 @@ namespace Helodrace
         /// <summary>Fraction of the flight the motor is seen burning.</summary>
         public float motorBurnFraction = 0.2f;
 
-        [Unsaved] private ClusterWarheadPlan? plan;
-
-        public ClusterWarheadPlan Plan => plan ??= ClusterWarheadModel.Plan(realSubmunitions, representativeSubmunitions,
-            footprintRadius, bombletRadius, bombletDamage, overlapCap, maxDamageMultiplier);
+        /// <summary>Effective radius of one bomblet: the blast radius of the submunition def.</summary>
+        public float BombletRadius => submunitionDef?.projectile?.explosionRadius ?? 1f;
 
         public override IEnumerable<string> ConfigErrors()
         {
             if (submunitionDef == null) yield return "Cluster warhead needs a submunitionDef.";
             else if (submunitionDef.thingClass == null || !typeof(Projectile_Submunition).IsAssignableFrom(submunitionDef.thingClass))
                 yield return "Cluster warhead submunitionDef must use Helodrace.Projectile_Submunition.";
-            if (realSubmunitions < 1 || representativeSubmunitions < 1) yield return "Cluster warhead needs submunitions.";
+            if (realSubmunitions < 1 || visibleSubmunitions < 1) yield return "Cluster warhead needs submunitions.";
+            if (visibleSubmunitions > realSubmunitions) yield return "Cluster warhead draws more bomblets than it carries.";
             if (dudChance < 0f || dudChance > 1f) yield return "Cluster warhead dudChance must be within 0..1.";
             if (dudChance > 0f && dudDef == null) yield return "Cluster warhead with duds needs a dudDef.";
         }
@@ -113,25 +110,106 @@ namespace Helodrace
                 return;
             }
 
-            ClusterWarheadPlan plan = warhead.Plan;
-            int[] dudsPerRepresentative = new int[plan.Representatives];
+            int visible = Math.Min(warhead.visibleSubmunitions, warhead.realSubmunitions);
             int duds = ClusterWarheadModel.CountDuds(warhead.realSubmunitions, warhead.dudChance, () => Rand.Value);
-            for (int i = 0; i < duds; i++) dudsPerRepresentative[Rand.Range(0, plan.Representatives)]++;
+            int[] dudsPerBomblet = new int[Math.Max(1, visible)];
+            for (int i = 0; i < duds; i++) dudsPerBomblet[Rand.Range(0, dudsPerBomblet.Length)]++;
+            float dudSpread = ClusterWarheadModel.DudSpread(warhead.footprintRadius, visible);
+            float speedPerTick = Math.Max(0.01f, warhead.submunitionDef.projectile.SpeedTilesPerTick);
 
-            for (int i = 0; i < plan.Representatives; i++)
+            for (int i = 0; i < visible; i++)
             {
                 Vector2 offset = ClusterWarheadModel.ScatterPoint(warhead.footprintRadius, Rand.Value, Rand.Value);
                 IntVec3 cell = new IntVec3(aim.x + (int)MathF.Round(offset.X), 0, aim.z + (int)MathF.Round(offset.Y));
                 if (!cell.InBounds(map)) continue;
                 var submunition = (Projectile_Submunition)GenSpawn.Spawn(warhead.submunitionDef, burstCell, map);
-                submunition.Configure(plan.RepresentativeRadius, plan.RepresentativeDamage, dudsPerRepresentative[i], warhead.dudDef);
+                submunition.Configure(dudsPerBomblet[i], warhead.dudDef, dudSpread);
                 submunition.Launch(Launcher, burst, cell, cell, ProjectileHitFlags.IntendedTarget, false, equipment);
             }
+
+            int virtualCount = ClusterWarheadModel.VirtualCount(warhead.realSubmunitions, visible, duds);
+            ScheduleVirtualField(map, warhead, aim, burst.ToNative(), virtualCount, speedPerTick);
 
             FleckMaker.ThrowSmoke(burst, map, 2.4f);
             FleckMaker.ThrowMicroSparks(burst, map);
             warhead.dispenseSound?.PlayOneShot(new TargetInfo(burstCell, map));
             Destroy();
+        }
+
+        /// <summary>
+        /// The bomblets that are not drawn: every pawn and every building short of a wall in the footprint draws its
+        /// hits from a Poisson law with mean <c>N p</c>, applied at the moment the drawn bomblets land. Thick roofs
+        /// stop them; thin roofs let a share through. A scatter of ground puffs shows the rest of the pattern.
+        /// </summary>
+        private void ScheduleVirtualField(Map map, ClusterWarheadExtension warhead, IntVec3 aim, Vector3 burst,
+            int virtualCount, float speedPerTick)
+        {
+            if (virtualCount <= 0) return;
+            MapComponent_VirtualFragments field = map.GetComponent<MapComponent_VirtualFragments>();
+            if (field == null) return;
+            int now = Find.TickManager.TicksGame;
+            float bombletRadius = warhead.BombletRadius;
+            float reach = warhead.footprintRadius + bombletRadius;
+            int burstId = Rand.Int & int.MaxValue;
+            ThingDef bomblet = warhead.submunitionDef;
+
+            int ArrivalTick(IntVec3 cell)
+            {
+                Vector3 to = cell.ToVector3Shifted().ToNative() - burst;
+                to.Y = 0f;
+                return now + Math.Max(1, (int)MathF.Ceiling(to.Length() / speedPerTick)) + Rand.Range(-6, 7);
+            }
+
+            var seen = new HashSet<Thing>();
+            foreach (IntVec3 cell in CellsWithin(aim, reach, map))
+            {
+                RoofDef roof = cell.GetRoof(map);
+                if (roof != null && roof.isThickRoof) continue;
+                float p = ClusterWarheadModel.HitProbability(aim.DistanceTo(cell), warhead.footprintRadius, bombletRadius);
+                if (roof != null) p *= warhead.thinRoofFactor;
+                if (p <= 0f) continue;
+                List<Thing> things = cell.GetThingList(map);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    Thing target = things[i];
+                    if (!IsVirtualTarget(target) || !seen.Add(target)) continue;
+                    int hits = ClusterWarheadModel.SamplePoisson(virtualCount * p, () => Rand.Value);
+                    if (hits <= 0) continue;
+                    float heading = (target.Position - aim).AngleFlat;
+                    field.Schedule(new VirtualFragmentHit(ArrivalTick(target.Position), target, target, Launcher, bomblet,
+                        null, hits, heading, burstId));
+                }
+            }
+
+            int puffs = Math.Min(virtualCount, warhead.visibleSubmunitions * 3);
+            for (int i = 0; i < puffs; i++)
+            {
+                Vector2 offset = ClusterWarheadModel.ScatterPoint(warhead.footprintRadius, Rand.Value, Rand.Value);
+                IntVec3 cell = new IntVec3(aim.x + (int)MathF.Round(offset.X), 0, aim.z + (int)MathF.Round(offset.Y));
+                if (!cell.InBounds(map)) continue;
+                Vector3 point = new Vector3(aim.x + 0.5f + offset.X, 0f, aim.z + 0.5f + offset.Y);
+                field.Schedule(VirtualFragmentHit.Ground(ArrivalTick(cell), point, i % 6 == 0));
+            }
+        }
+
+        private static IEnumerable<IntVec3> CellsWithin(IntVec3 center, float radius, Map map)
+        {
+            int r = (int)MathF.Ceiling(radius);
+            float r2 = radius * radius;
+            for (int x = center.x - r; x <= center.x + r; x++)
+                for (int z = center.z - r; z <= center.z + r; z++)
+                {
+                    var cell = new IntVec3(x, 0, z);
+                    if (cell.InBounds(map) && (x - center.x) * (x - center.x) + (z - center.z) * (z - center.z) <= r2)
+                        yield return cell;
+                }
+        }
+
+        private static bool IsVirtualTarget(Thing thing)
+        {
+            if (thing is Pawn pawn) return !pawn.Dead;
+            if (!(thing is Building building) || building is Building_UnexplodedOrdnance) return false;
+            return building.def.useHitPoints && building.def.Fillage != FillCategory.Full && !(building is Mineable);
         }
 
         // Debug launches: the rocket arrives from the far edge of the map on the overhead arc.
@@ -175,61 +253,45 @@ namespace Helodrace
     }
 
     /// <summary>
-    /// One representative bomblet. It falls from the opening point onto its cell and bursts with the radius and damage
-    /// the warhead plan gave it, then leaves the duds it stands for as unexploded ordnance nearby.
+    /// One drawn bomblet. It falls from the opening point onto its cell, bursts as a single real bomblet, then leaves
+    /// the duds it stands for as unexploded ordnance across its share of the footprint.
     /// </summary>
     public class Projectile_Submunition : Projectile_Explosive
     {
-        private float radius = -1f;
-        private int damage = -1;
         private int duds;
         private ThingDef dudDef;
+        private float dudSpread = 1f;
 
-        public void Configure(float blastRadius, int blastDamage, int dudCount, ThingDef unexplodedDef)
+        public void Configure(int dudCount, ThingDef unexplodedDef, float spread)
         {
-            radius = blastRadius;
-            damage = blastDamage;
             duds = Math.Max(0, dudCount);
             dudDef = unexplodedDef;
+            dudSpread = Math.Max(1f, spread);
         }
-
-        public override int DamageAmount => damage > 0 ? damage : base.DamageAmount;
 
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref radius, "submunitionRadius", -1f);
-            Scribe_Values.Look(ref damage, "submunitionDamage", -1);
             Scribe_Values.Look(ref duds, "submunitionDuds");
             Scribe_Defs.Look(ref dudDef, "submunitionDudDef");
+            Scribe_Values.Look(ref dudSpread, "submunitionDudSpread", 1f);
         }
 
         protected override void Explode()
         {
             Map map = Map;
             IntVec3 cell = Position;
-            float blastRadius = radius > 0f ? radius : def.projectile.explosionRadius;
-            int blastDamage = DamageAmount;
-            float penetration = ArmorPenetration;
-            Destroy();
-            if (map == null || !cell.InBounds(map)) return;
-            ProjectileProperties properties = def.projectile;
-            GenExplosion.DoExplosion(cell, map, blastRadius, properties.damageDef, Launcher, blastDamage, penetration,
-                properties.soundExplode, EquipmentDef, def, intendedTarget.Thing,
-                chanceToStartFire: properties.explosionChanceToStartFire,
-                damageFalloff: properties.explosionDamageFalloff,
-                doVisualEffects: properties.doExplosionVFX,
-                screenShakeFactor: properties.screenShakeFactor);
-            LeaveDuds(map, cell, blastRadius);
+            base.Explode();
+            if (map != null && cell.InBounds(map)) LeaveDuds(map, cell);
         }
 
-        private void LeaveDuds(Map map, IntVec3 center, float spread)
+        private void LeaveDuds(Map map, IntVec3 center)
         {
             for (int i = 0; i < duds && dudDef != null; i++)
             {
                 for (int attempt = 0; attempt < 8; attempt++)
                 {
-                    Vector2 offset = ClusterWarheadModel.ScatterPoint(Math.Max(1f, spread), Rand.Value, Rand.Value);
+                    Vector2 offset = ClusterWarheadModel.ScatterPoint(dudSpread, Rand.Value, Rand.Value);
                     IntVec3 cell = new IntVec3(center.x + (int)MathF.Round(offset.X), 0, center.z + (int)MathF.Round(offset.Y));
                     if (!UnexplodedOrdnanceUtility.CanLieAt(cell, map)) continue;
                     GenSpawn.Spawn(dudDef, cell, map, WipeMode.VanishOrMoveAside);

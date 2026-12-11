@@ -13,26 +13,43 @@ internal static class Program
 
     private static void Main()
     {
-        // MGM-140A: 950 M74 over a 16-cell footprint, 64 representatives.
-        ClusterWarheadPlan a = ClusterWarheadModel.Plan(950, 64, 16f, 1.2f, 16);
-        Check(a.Representatives == 64, "MGM-140A keeps 64 representatives");
-        Check(Math.Abs(a.RepresentativeOverlap - 1.6f) < 0.01f, $"MGM-140A overlap capped at 1.6 ({a.RepresentativeOverlap:F2})");
-        Check(a.RepresentativeRadius > 2.4f && a.RepresentativeRadius < 2.7f, $"MGM-140A representative radius {a.RepresentativeRadius:F2}");
-        Check(a.RepresentativeDamage == 48, $"MGM-140A damage capped at 3 bomblets ({a.RepresentativeDamage})");
+        // Hit probability: r_b^2 / F^2 inside the footprint, tapering to zero past its edge.
+        float centre = ClusterWarheadModel.HitProbability(0f, 33f, 1.6f);
+        Check(Math.Abs(centre - 1.6f * 1.6f / (33f * 33f)) < 1e-5f, $"inside the footprint p = r_b^2/F^2 ({centre:E3})");
+        Check(Math.Abs(ClusterWarheadModel.HitProbability(20f, 33f, 1.6f) - centre) < 1e-5f, "p is flat inside the footprint");
+        float edge = ClusterWarheadModel.HitProbability(33f, 33f, 1.6f);
+        Check(edge > centre * 0.4f && edge < centre * 0.6f, $"about half at the footprint edge ({edge / centre:F2})");
+        Check(ClusterWarheadModel.HitProbability(34.7f, 33f, 1.6f) == 0f, "zero beyond F + r_b");
 
-        // A sparse pattern keeps the real multiplicity and single-bomblet damage.
-        ClusterWarheadPlan sparse = ClusterWarheadModel.Plan(20, 20, 20f, 1f, 10);
-        Check(sparse.RepresentativeOverlap < 0.06f && sparse.RepresentativeDamage == 10, "sparse pattern is not inflated");
-        Check(Math.Abs(sparse.RepresentativeRadius - 1f) < 0.01f, "representative never smaller than one bomblet");
+        // Monte Carlo check of the lens formula at the edge.
+        var mc = new Random(3);
+        int near = 0, trials = 400000;
+        for (int i = 0; i < trials; i++)
+        {
+            var q = ClusterWarheadModel.ScatterPoint(10f, (float)mc.NextDouble(), (float)mc.NextDouble());
+            float dx = q.X - 10.5f, dy = q.Y;
+            if (dx * dx + dy * dy <= 4f) near++;
+        }
+        float lens = ClusterWarheadModel.HitProbability(10.5f, 10f, 2f);
+        Check(Math.Abs(near / (float)trials - lens) < 0.002f, $"edge lens matches sampling ({lens:F4} vs {near / (float)trials:F4})");
 
-        // Fewer real bomblets than representatives flies only the real ones.
-        Check(ClusterWarheadModel.Plan(5, 30, 4f, 1f, 10).Representatives == 5, "representatives capped by real count");
+        // Virtual count: real minus drawn minus duds.
+        Check(ClusterWarheadModel.VirtualCount(950, 40, 19) == 891, "MGM-140A leaves 891 virtual bomblets");
+        Check(ClusterWarheadModel.VirtualCount(10, 40, 0) == 0, "virtual count never negative");
 
-        // Damage conservation below the cap: representatives deliver the expected point damage.
-        ClusterWarheadPlan b = ClusterWarheadModel.Plan(300, 32, 11f, 1.2f, 16, 1.6f, 10f);
-        float delivered = b.RepresentativeOverlap * b.RepresentativeDamage;
-        float expected = b.PointMultiplicity * 16f;
-        Check(Math.Abs(delivered - expected) / expected < 0.03f, $"uncapped damage conserves point damage ({delivered:F1} vs {expected:F1})");
+        // Poisson draws keep their mean, small and large.
+        var rng = new Random(11);
+        foreach (float lambda in new[] { 0.3f, 2.1f, 45f })
+        {
+            long sum = 0;
+            for (int i = 0; i < 20000; i++) sum += ClusterWarheadModel.SamplePoisson(lambda, () => (float)rng.NextDouble());
+            float m = sum / 20000f;
+            Check(Math.Abs(m - lambda) < Math.Max(0.05f, lambda * 0.03f), $"Poisson mean {lambda} ({m:F3})");
+        }
+        Check(ClusterWarheadModel.SamplePoisson(0f, () => 0.5f) == 0, "no hits at zero rate");
+
+        // Dud spread: the share of the footprint one drawn bomblet stands for.
+        Check(Math.Abs(ClusterWarheadModel.DudSpread(33f, 40) - 33f / MathF.Sqrt(40f)) < 1e-4f, "dud spread F/sqrt(V)");
 
         // Duds: 2% of 950 has mean 19; seeded runs stay near it.
         var random = new Random(7);
