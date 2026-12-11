@@ -25,6 +25,8 @@ namespace Helodrace
         public int realSubmunitions = 100;
         /// <summary>Bomblets flown and drawn; the rest are resolved as a virtual field.</summary>
         public int visibleSubmunitions = 24;
+        /// <summary>One drawn bomblet in this many is heard and shakes the screen; the rest burst silently.</summary>
+        public int soundEvery = 4;
         /// <summary>Radius of the bomblet pattern on the ground, cells.</summary>
         public float footprintRadius = 8f;
         /// <summary>Hit chance of a virtual bomblet on a target under a thin roof.</summary>
@@ -123,7 +125,7 @@ namespace Helodrace
                 IntVec3 cell = new IntVec3(aim.x + (int)MathF.Round(offset.X), 0, aim.z + (int)MathF.Round(offset.Y));
                 if (!cell.InBounds(map)) continue;
                 var submunition = (Projectile_Submunition)GenSpawn.Spawn(warhead.submunitionDef, burstCell, map);
-                submunition.Configure(dudsPerBomblet[i], warhead.dudDef, dudSpread);
+                submunition.Configure(dudsPerBomblet[i], warhead.dudDef, dudSpread, i % Math.Max(1, warhead.soundEvery) == 0);
                 submunition.Launch(Launcher, burst, cell, cell, ProjectileHitFlags.IntendedTarget, false, equipment);
             }
 
@@ -261,12 +263,14 @@ namespace Helodrace
         private int duds;
         private ThingDef dudDef;
         private float dudSpread = 1f;
+        private bool audible = true;
 
-        public void Configure(int dudCount, ThingDef unexplodedDef, float spread)
+        public void Configure(int dudCount, ThingDef unexplodedDef, float spread, bool heard)
         {
             duds = Math.Max(0, dudCount);
             dudDef = unexplodedDef;
             dudSpread = Math.Max(1f, spread);
+            audible = heard;
         }
 
         public override void ExposeData()
@@ -275,13 +279,36 @@ namespace Helodrace
             Scribe_Values.Look(ref duds, "submunitionDuds");
             Scribe_Defs.Look(ref dudDef, "submunitionDudDef");
             Scribe_Values.Look(ref dudSpread, "submunitionDudSpread", 1f);
+            Scribe_Values.Look(ref audible, "submunitionAudible", true);
         }
 
         protected override void Explode()
         {
             Map map = Map;
             IntVec3 cell = Position;
-            base.Explode();
+            if (audible)
+            {
+                base.Explode();
+            }
+            else
+            {
+                // Hundreds of bursts in two seconds: most are seen but not heard, and do not shake the screen.
+                ProjectileProperties properties = def.projectile;
+                int damage = DamageAmount;
+                float penetration = ArmorPenetration;
+                Thing instigator = Launcher;
+                ThingDef weapon = EquipmentDef;
+                Thing intended = intendedTarget.Thing;
+                Destroy();
+                if (map != null && cell.InBounds(map))
+                    GenExplosion.DoExplosion(cell, map, properties.explosionRadius, properties.damageDef, instigator, damage,
+                        penetration, null, weapon, def, intended,
+                        chanceToStartFire: properties.explosionChanceToStartFire,
+                        damageFalloff: properties.explosionDamageFalloff,
+                        doVisualEffects: properties.doExplosionVFX,
+                        doSoundEffects: false,
+                        screenShakeFactor: 0f);
+            }
             if (map != null && cell.InBounds(map)) LeaveDuds(map, cell);
         }
 

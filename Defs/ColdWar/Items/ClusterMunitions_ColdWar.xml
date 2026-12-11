@@ -3,7 +3,8 @@
 
   <!-- Cluster munitions (Docs/Cluster_Munitions_and_White_Phosphorus.md). The carrier flies the vanilla overhead arc,
        opens dispenseDistance cells before its aim point and throws visibleSubmunitions drawn bomblets across the
-       footprint, each one real bomblet. The rest of the load is a virtual field: every pawn and non-wall building in
+       footprint (enough that their bursts cover 66-80% of its cells, 1 - exp(-n x burst cells / area); one in four is heard), each one real
+       bomblet. The rest of the load is a virtual field: every pawn and non-wall building in
        the footprint draws Poisson hits (ClusterWarheadModel). Duds are rolled for every real bomblet (2%).
        Footprints use the W48 scale (60-cell blast = 5 psi of 72 t, about 3.1 m per cell): ATACMS Block I 950 M74 over
        about 33,000 m2 -> radius 33; 300 M74 and 404 M85 at the same density -> 19 and 21.
@@ -41,7 +42,7 @@
         <submunitionDef>HD_M74_Submunition</submunitionDef>
         <dudDef>HD_M74_Unexploded</dudDef>
         <realSubmunitions>950</realSubmunitions>
-        <visibleSubmunitions>40</visibleSubmunitions>
+        <visibleSubmunitions>480</visibleSubmunitions>
         <footprintRadius>33</footprintRadius>
         <dispenseDistance>20</dispenseDistance>
         <motorOffTexPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140A_proj_off</motorOffTexPath>
@@ -65,7 +66,7 @@
         <submunitionDef>HD_M74_Submunition</submunitionDef>
         <dudDef>HD_M74_Unexploded</dudDef>
         <realSubmunitions>300</realSubmunitions>
-        <visibleSubmunitions>24</visibleSubmunitions>
+        <visibleSubmunitions>200</visibleSubmunitions>
         <footprintRadius>19</footprintRadius>
         <dispenseDistance>14</dispenseDistance>
         <motorOffTexPath>Weapons/ColdWar/Projectiles/ATACMS/HD_MGM140B_proj_off</motorOffTexPath>
@@ -89,7 +90,7 @@
         <submunitionDef>HD_M85_Submunition</submunitionDef>
         <dudDef>HD_M85_Unexploded</dudDef>
         <realSubmunitions>404</realSubmunitions>
-        <visibleSubmunitions>20</visibleSubmunitions>
+        <visibleSubmunitions>300</visibleSubmunitions>
         <footprintRadius>21</footprintRadius>
         <dispenseDistance>14</dispenseDistance>
         <motorOffTexPath>Weapons/ColdWar/Projectiles/GMLRS/HD_M31A1_proj_off</motorOffTexPath>
