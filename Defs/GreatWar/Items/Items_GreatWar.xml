@@ -75,7 +75,7 @@
   <ThingDef ParentName="MealBase">
     <defName>HD_Hardtack</defName>
     <label>hardtack</label>
-    <description>A dense, dry ration baked from preserved vegetarian ingredients. It keeps indefinitely and can be cooked in bulk.</description>
+    <description>A dense, dry ration baked from preserved vegetarian ingredients. It keeps indefinitely, can be cooked in bulk, and is hard enough to throw in desperation.</description>
     <graphicData>
       <texPath>Items/HD_Hardtack</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -86,6 +86,10 @@
     <stackLimit>75</stackLimit>
     <drawGUIOverlay>true</drawGUIOverlay>
     <techLevel>Industrial</techLevel>
+    <equipmentType>Primary</equipmentType>
+    <weaponTags>
+      <li>NeolithicRangedBasic</li>
+    </weaponTags>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
       <MarketValue>2.0</MarketValue>
@@ -93,6 +97,11 @@
       <Flammability>0.8</Flammability>
       <DeteriorationRate>1</DeteriorationRate>
       <Nutrition>0.15</Nutrition>
+      <AccuracyTouch>0.55</AccuracyTouch>
+      <AccuracyShort>0.45</AccuracyShort>
+      <AccuracyMedium>0.20</AccuracyMedium>
+      <AccuracyLong>0.05</AccuracyLong>
+      <RangedWeapon_Cooldown>1.4</RangedWeapon_Cooldown>
     </statBases>
     <ingestible>
       <preferability>MealSimple</preferability>
@@ -103,6 +112,32 @@
       <ingestHoldUsesTable>false</ingestHoldUsesTable>
       <maxNumToIngestAtOnce>6</maxNumToIngestAtOnce>
     </ingestible>
+    <comps>
+      <li>
+        <compClass>CompEquippable</compClass>
+      </li>
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Hardtack_Proj</defaultProjectile>
+        <warmupTime>0.6</warmupTime>
+        <range>11.9</range>
+        <burstShotCount>1</burstShotCount>
+        <soundCast>ThrowGrenade</soundCast>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>hardtack</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>4</power>
+        <cooldownTime>1.4</cooldownTime>
+      </li>
+    </tools>
   </ThingDef>
 
   <!-- Wearable field equipment -->
