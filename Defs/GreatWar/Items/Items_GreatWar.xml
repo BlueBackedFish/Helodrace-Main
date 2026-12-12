@@ -72,26 +72,20 @@
     <modExtensions><li Class="Helodrace.AmmoCaliberExtension"><caliber>60mm</caliber></li></modExtensions>
   </ThingCategoryDef>
 
-  <ThingDef>
+  <ThingDef ParentName="MealBase">
     <defName>HD_Hardtack</defName>
     <label>hardtack</label>
     <description>A dense, dry ration baked from preserved vegetarian ingredients. It keeps indefinitely and can be cooked in bulk.</description>
-    <thingClass>ThingWithComps</thingClass>
-    <category>Item</category>
-    <techLevel>Industrial</techLevel>
-    <resourceReadoutPriority>Middle</resourceReadoutPriority>
     <graphicData>
       <texPath>Items/HD_Hardtack</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
+    <resourceReadoutPriority>Middle</resourceReadoutPriority>
     <soundInteract>Standard_Drop</soundInteract>
     <soundDrop>Standard_Drop</soundDrop>
-    <useHitPoints>true</useHitPoints>
-    <selectable>true</selectable>
-    <altitudeLayer>Item</altitudeLayer>
     <stackLimit>75</stackLimit>
     <drawGUIOverlay>true</drawGUIOverlay>
-    <healthAffectsPrice>false</healthAffectsPrice>
+    <techLevel>Industrial</techLevel>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
       <MarketValue>2.0</MarketValue>
@@ -100,10 +94,6 @@
       <DeteriorationRate>1</DeteriorationRate>
       <Nutrition>0.15</Nutrition>
     </statBases>
-    <thingCategories>
-      <li>FoodMeals</li>
-      <li>PlantFoodRaw</li>
-    </thingCategories>
     <ingestible>
       <preferability>MealSimple</preferability>
       <foodType>VegetableOrFruit, Processed, Meal</foodType>
@@ -113,9 +103,6 @@
       <ingestHoldUsesTable>false</ingestHoldUsesTable>
       <maxNumToIngestAtOnce>6</maxNumToIngestAtOnce>
     </ingestible>
-    <comps>
-      <li Class="CompProperties_Forbiddable"/>
-    </comps>
   </ThingDef>
 
   <!-- Wearable field equipment -->
