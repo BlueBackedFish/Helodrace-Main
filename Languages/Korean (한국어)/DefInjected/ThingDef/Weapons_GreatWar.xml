@@ -41,7 +41,6 @@
   <!-- M1919A6 light machine gun -->
   <HD_Gun_M1919A6LMG_Weapon.label>M1919A6 경기관총</HD_Gun_M1919A6LMG_Weapon.label>
   <HD_Gun_M1919A6LMG_Weapon.description>하트먼 M1919를 휴대 화기로 개조한 벨트 급탄식 경기관총입니다. 보병 화기로는 무겁지만 지속적인 제압 사격을 퍼부을 수 있습니다.</HD_Gun_M1919A6LMG_Weapon.description>
-  <HD_Hardtack_Proj.label>하드택</HD_Hardtack_Proj.label>
   <HD_Bullet_3006M1Ball_Proj.label>.30-06 M1 보통탄</HD_Bullet_3006M1Ball_Proj.label>
   <HD_Gun_M1917HMG_TurretGun.label>M1917 중기관총</HD_Gun_M1917HMG_TurretGun.label>
   <HD_Gun_M1917HMG_TurretGun.description>긴 탄띠로 급탄되는 수랭식 중기관총입니다. 휴대 무기로 쓰기에는 너무 무거우며 고정 방어 거치대용으로 설계되었습니다.</HD_Gun_M1917HMG_TurretGun.description>

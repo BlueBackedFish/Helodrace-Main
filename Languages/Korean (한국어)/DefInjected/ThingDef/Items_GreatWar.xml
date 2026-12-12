@@ -4,7 +4,7 @@
   <HD_FLAM.description>수상할 정도로 오래 보존되는 통조림 고기 덩어리입니다. 짭짤하고 든든하며, 터무니없는 양을 비축하기에도 충분히 작습니다.</HD_FLAM.description>
 
   <HD_Hardtack.label>건빵</HD_Hardtack.label>
-  <HD_Hardtack.description>보존 처리한 채식 재료를 단단하고 건조하게 구운 야전 식량입니다. 쉽게 상하지 않고 한꺼번에 조리할 수 있으며, 급한 상황에서는 투척 무기로도 쓸 수 있습니다.</HD_Hardtack.description>
+  <HD_Hardtack.description>보존 처리한 채식 재료를 단단하고 건조하게 구운 야전 식량입니다. 쉽게 상하지 않고 한꺼번에 조리할 수 있습니다.</HD_Hardtack.description>
   <HD_Apparel_GreatWarMedibag.label>메딕 가방</HD_Apparel_GreatWarMedibag.label>
   <HD_Apparel_GreatWarMedibag.description>간단한 생약과 붕대류를 구성품으로 갖는 가장 기본적인 어깨걸이 치료가방입니다.</HD_Apparel_GreatWarMedibag.description>
 
@@ -65,7 +65,6 @@
   <HD_Apparel_M1MortarBaseplate.description>등에 질 수 있도록 꾸린 M1 81mm 박격포의 강철 포판입니다. 박격포를 설치하면 발사 반동을 지면으로 분산합니다.</HD_Apparel_M1MortarBaseplate.description>
   <HD_Apparel_M1MortarMount.label>M1 박격포 포다리</HD_Apparel_M1MortarMount.label>
   <HD_Apparel_M1MortarMount.description>운반용으로 묶은 M1 81mm 박격포의 포다리와 고저·방향 조절 장치입니다. 설치한 포신을 지지하고 조준하는 데 사용합니다.</HD_Apparel_M1MortarMount.description>
-  <HD_Hardtack.tools.0.label>건빵</HD_Hardtack.tools.0.label>
   <HD_3InchMortarShell_HE.label>3인치 박격포 고폭탄</HD_3InchMortarShell_HE.label>
   <HD_3InchMortarShell_HE.description>3인치 호킨스 박격포용 고폭탄입니다. 밀집 보병과 경야전 진지를 간접 사격하도록 장약되어 있습니다.</HD_3InchMortarShell_HE.description>
   <HD_3InchMortarShell_CG.label>3인치 박격포 포토클로로겐탄</HD_3InchMortarShell_CG.label>

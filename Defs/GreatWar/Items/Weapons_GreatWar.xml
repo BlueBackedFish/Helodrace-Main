@@ -4,23 +4,6 @@
   <!-- ==================== Bullets ==================== -->
 
   <ThingDef ParentName="BaseBullet">
-    <defName>HD_Hardtack_Proj</defName>
-    <label>hardtack</label>
-    <graphicData>
-      <texPath>Items/HD_Hardtack/HD_Hardtack_a</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.55,0.55)</drawSize>
-    </graphicData>
-    <projectile>
-      <damageDef>Blunt</damageDef>
-      <damageAmountBase>4</damageAmountBase>
-      <stoppingPower>0.3</stoppingPower>
-      <speed>25</speed>
-    </projectile>
-  </ThingDef>
-
-
-  <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_3006M2Ball_Proj</defName>
     <label>.30-06 M2 ball bullet</label>
     <graphicData>
