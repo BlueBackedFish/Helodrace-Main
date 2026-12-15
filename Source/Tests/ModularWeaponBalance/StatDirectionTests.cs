@@ -135,7 +135,7 @@ internal static partial class Program
                 Near(a.Long.MechanicalCeiling,b.Long.MechanicalCeiling,"Real preset extension keeps precision");
                 Near(a.Long.SightEfficiency,b.Long.SightEfficiency,"Stock state cannot change an optic profile");
                 Check(b.Long.Accuracy>a.Long.Accuracy && b.VanillaCooldownFactor<a.VanillaCooldownFactor
-                    && b.VanillaWarmupFactor>a.VanillaWarmupFactor,"AR/Flux/EBR/MP5 extension has a real support/handling tradeoff: "+preset.Element("defName"));
+                    && b.VanillaWarmupFactor>a.VanillaWarmupFactor,"Flux/MP5 extension has a real support/handling tradeoff: "+preset.Element("defName"));
                 var weaponDef=Resolve(definitions[preset.Element("weaponDef").Value]);
                 var primaryVerb=weaponDef.Element("verbs").Elements().First(e=>(string)e.Element("verbClass")=="Verb_Shoot");
                 float baseWarmup=Number(primaryVerb.Element("warmupTime"));
@@ -144,7 +144,7 @@ internal static partial class Program
                 states++;
             }
         }
-        Check(states>=4,"Real authored presets exercise adjustable stocks across platforms (the AR-15 rifles are graph rifles now)");
+        Check(states>=3,"Real authored presets exercise adjustable stocks across platforms (the AR-15 and M14 rifles are graph rifles now): "+states);
         // Frozen from the same source/Defs on actual 1.6 references before native
         // conversion, then compared byte-for-byte with the 1.7 result. Authoring
         // calibration targets in Program are separate from migration regression.

@@ -31,6 +31,7 @@ internal static partial class Program
             var xml=Resolve(def);
             var comp=xml.Element("comps")?.Elements().FirstOrDefault(e=>(string)e.Attribute("Class")==CompClass);
             if(string.IsNullOrEmpty((string)comp?.Element("ammunitionType"))) continue;
+            if(GraphOnlyCartridge((string)def.Element("defName"),comp)) continue;
             var raw=Properties(xml).internalStats;count++;
             Check(raw.ammunitionPrecisionFactor>=.5f && raw.ammunitionPrecisionFactor<=1.35f,"Every cartridge has an explicit bounded consistency factor");
             Near(0,raw.mechanicalPrecision,"Ammo does not also add generic precision points");
@@ -66,10 +67,11 @@ internal static partial class Program
         string[] rifle762={"HD_ModularPart_Ammunition_762M80_Part","HD_Ammunition_76251M80A1_Ammo","HD_Ammunition_76251M198_Ammo",
             "HD_Ammunition_76251M948_Ammo","HD_Ammunition_76251M993_Ammo","HD_Ammunition_76251M1158_Ammo",
             "HD_Ammunition_76251MK316_Ammo","HD_Ammunition_76251MK319_Ammo"};
-        var nato=AmmoPrecisionBuilds("HD_Gun_M14_Weapon","HD_WeaponPreset_ModularM14_Default",rifle762);
+        // Compared on the M249 tree assembly: no tree-modded rifle fires 7.62x51 since the M14 became a graph rifle.
+        var nato=AmmoPrecisionBuilds("HD_Gun_M249_Weapon","HD_WeaponPreset_ModularM249_Default",rifle762);
         Check(nato.Values.Select(v=>v.AmmunitionPrecisionFactor).Distinct().Count()==8,"Every 7.62 variant has a distinct consistency profile");
         Check(nato[rifle762[6]].Long.Accuracy>nato[rifle762[0]].Long.Accuracy*1.10f,"7.62 MATCH keeps a substantial advantage even when the cap is reached");
-        Check(nato[rifle762[6]].Long.Accuracy-nato[rifle762[2]].Long.Accuracy>.25f,"Duplex has a real per-projectile accuracy cost, independent of secondary spread");
+        Check(nato[rifle762[2]].Long.Accuracy<nato[rifle762[6]].Long.Accuracy*.70f,"Duplex has a real per-projectile accuracy cost, independent of secondary spread");
         Check(nato[rifle762[7]].Long.Accuracy>nato[rifle762[0]].Long.Accuracy
             && nato[rifle762[4]].Long.Accuracy<nato[rifle762[0]].Long.Accuracy,"OTM and AP have distinct precision roles");
         Check(nato[rifle762[3]].Long.Accuracy<nato[rifle762[5]].Long.Accuracy

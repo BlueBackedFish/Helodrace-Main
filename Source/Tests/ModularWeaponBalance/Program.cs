@@ -95,15 +95,13 @@ internal static partial class Program
     }
     private static readonly Dictionary<string,float[]> ReferenceAccuracy = new()
     {
-        ["HD_Gun_M14_Weapon"]=new[]{.570f,.765f,.802f,.680f},
         ["HD_Gun_M1911_Weapon"]=new[]{.750f,.709f,.436f,.243f},
         ["HD_Gun_M249_Weapon"]=new[]{.383f,.505f,.419f,.301f},
         ["HD_Gun_MP5_Weapon"]=new[]{.813f,.705f,.432f,.219f},
         ["HD_Gun_P320_Weapon"]=new[]{.760f,.715f,.429f,.244f}
     };
     private static readonly Dictionary<string,float[]> ReferenceTimes = new()
-    { ["HD_Gun_M14_Weapon"]=new[]{1.37f,1.61f},
-        ["HD_Gun_M1911_Weapon"]=new[]{.26f,.98f}, ["HD_Gun_M249_Weapon"]=new[]{1.47f,1.66f},
+    { ["HD_Gun_M1911_Weapon"]=new[]{.26f,.98f}, ["HD_Gun_M249_Weapon"]=new[]{1.47f,1.66f},
         ["HD_Gun_MP5_Weapon"]=new[]{.55f,1.50f}, ["HD_Gun_P320_Weapon"]=new[]{.26f,.95f}
     };
     private static void Snapshot()
@@ -214,15 +212,6 @@ internal static partial class Program
         var side=m249.SocketNamed("rail_side");
         Check(side?.isRail==true && side.railSurface==ModularRailSurface.Side,"Latest M249 side rail is a functional side attachment surface");
         Near(side.railLength,.125f,"Latest M249 side rail length");
-        var ebr=Properties(Resolve(definitions["HD_ModularPart_Handguard_MK14EBR"]));
-        Check(ebr.SocketNamed("rail_bottom")?.railSurface==ModularRailSurface.Bottom
-            && ebr.SocketNamed("raid_side")?.railSurface==ModularRailSurface.Side,"Latest EBR bottom/side sockets are preserved");
-        var stock=Properties(Resolve(definitions["HD_ModularPart_PistolGrip_MK14EBR"])).SocketNamed("stock");
-        Check(stock?.isRail==true && stock.maxAttachments==1,"EBR stock extension becomes a one-stock rail rather than just a visual offset");
-        Near(stock.railLength,.05f,"Saved EBR stock extension travel");
-        var mk14=definitions["HD_WeaponPreset_MK14_Default"].Descendants("li")
-            .Single(e=>(string)e.Element("part")=="HD_ModularPart_Stock_MK14EBR");
-        Near(Number(mk14.Element("railOffset")),-.025f,"MK14 preset retains saved extended-stock position");
         var usmc=definitions["HD_WeaponPreset_M249_USMC"].Descendants("li")
             .Single(e=>(string)e.Element("part")=="HD_ModularPart_OpticMount_LumiconTA51_Part");
         Near(Number(usmc.Element("railOffset")),0,"M249 preset retains saved optic rail position");
@@ -231,21 +220,35 @@ internal static partial class Program
             foreach(var op in XDocument.Load(path).Root.Elements())
                 Check(!protectedFields.Any(field=>op.Element("xpath").Value.Contains("/"+field)
                     || op.Element("value").Descendants(field).Any()),"Placement imports cannot roll back current combat/crafting/conflict settings");
-        Console.WriteLine("PASS: saved side/bottom rails, functional EBR stock extension, preset instance offsets and protected combat settings.");
+        Console.WriteLine("PASS: saved side rail, preset instance offsets and protected combat settings.");
+    }
+    // Cartridges only graph frames load carry no tree mass; the graph checks cover them.
+    private static HashSet<string> graphLoads;
+    private static bool GraphOnlyCartridge(string defName, XElement comp)
+    {
+        graphLoads ??= new HashSet<string>(definitions.Values
+            .Where(e => e.Name.LocalName == "Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef")
+            .SelectMany(e => Resolve(e).Element("ammunition")?.Elements() ?? Enumerable.Empty<XElement>())
+            .Select(e => (string)e.Element("ammo")));
+        return graphLoads.Contains(defName) && comp.Element("internalStats")?.Element("massKg") == null;
     }
     private static void AmmunitionCatalogTests()
     {
         var catalog = typeof(Dialog_ModularWeapon).GetMethod("CatalogGroup", BindingFlags.Static | BindingFlags.NonPublic);
         var compatible = typeof(Dialog_ModularWeapon).GetMethod("CompatibleMount", BindingFlags.Static | BindingFlags.NonPublic);
-        var magazine = Properties(Resolve(definitions["HD_ModularPart_Magazine_M1420_Part"]));
+        var magazine = Properties(Resolve(definitions["HD_ModularPart_Magazine_STANAG20_Part"]));
         var socket = magazine.SocketNamed("ammunition");
-        int count = 0, natoCount = 0;
+        // The M14 is a graph rifle: its frames list the cartridges they load.
+        var m14Loads = new HashSet<string>(Resolve(definitions["HDG_Frame_M14_M14"]).Element("ammunition").Elements()
+            .Select(e => (string)e.Element("ammo")));
+        int count = 0, natoCount = 0, graphOnly = 0;
         foreach (var pair in definitions)
         {
             if (pair.Value.Name.LocalName != "ThingDef") continue;
             var xml = Resolve(pair.Value);
             var comp = xml.Element("comps")?.Elements().FirstOrDefault(e => (string)e.Attribute("Class") == CompClass);
             if (string.IsNullOrEmpty((string)comp?.Element("ammunitionType"))) continue;
+            if (GraphOnlyCartridge(pair.Key, comp)) { graphOnly++; continue; }
             var props = Properties(xml);
             var def = Bare<ThingDef>(); def.defName = pair.Key; def.label = (string)xml.Element("label");
             def.comps = new List<CompProperties> { props };
@@ -253,8 +256,7 @@ internal static partial class Program
                 "All ammunition must share the visible magazine catalog group regardless of DefName: " + pair.Key);
             count++;
             if ((string)comp.Element("ammunitionCaliber") != "762x51") continue;
-            Check(compatible.Invoke(null, new object[] { props, socket }) != null,
-                "Every 7.62x51 selection must fit the M14 ammunition socket: " + pair.Key);
+            Check(m14Loads.Contains(pair.Key), "Every 7.62x51 selection loads in the graph M14: " + pair.Key);
             Check(definitions.ContainsKey((string)comp.Element("projectileOverride")), "7.62x51 projectile exists: " + pair.Key);
             Check(File.Exists(Path.Combine(root, "Textures", (string)xml.Element("graphicData")?.Element("texPath") + ".png")),
                 "7.62x51 catalog icon exists: " + pair.Key);
@@ -263,7 +265,7 @@ internal static partial class Program
             natoCount++;
         }
         Check(natoCount == 8, "M80/M80A1/M198/M948/M993/M1158/MK316/MK319 are all selectable");
-        Console.WriteLine("PASS: " + count + " ammunition catalog groups and all 8 M14 7.62x51 selections, projectiles and textures.");
+        Console.WriteLine("PASS: " + count + " ammunition catalog groups (" + graphOnly + " graph-only cartridges skipped) and all 8 M14 7.62x51 selections, projectiles and textures.");
     }
     private static void PartStatCoverageTests()
     {
@@ -278,6 +280,7 @@ internal static partial class Program
             var xml=Resolve(pair.Value);
             var comp=xml.Element("comps")?.Elements().FirstOrDefault(e=>(string)e.Attribute("Class")==CompClass);
             if(comp==null || ((string)comp.Element("isAssemblyRoot")!="true" && comp.Element("mounts")?.Elements().Any()!=true)) continue;
+            if(GraphOnlyCartridge(pair.Key,comp)) continue;
             var props=Properties(xml);count++;
             bool effect=typeof(ModularWeaponInternalStats).GetFields().Any(f=>f.Name!="massKg" && Math.Abs((float)f.GetValue(props.internalStats))>.00001f);
             Check(effect || props.sight!=null || !string.IsNullOrEmpty((string)comp.Element("projectileOverride"))
@@ -290,7 +293,7 @@ internal static partial class Program
             Check(fitted.CERecoil<bare.CERecoil && fitted.MassKg>bare.MassKg,"CE recoil benefit and physical weight remain: "+pair.Key);
             muzzles++;
         }
-        Check(muzzles==11,"Every muzzle/suppressor definition was tested");
+        Check(muzzles==7,"Every tree muzzle/suppressor definition was tested (the M14 muzzles moved to the graph): "+muzzles);
         foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
         {
             var nodes=BuildAssembly(preset.Element("weaponDef").Value,preset);
@@ -320,9 +323,11 @@ internal static partial class Program
             {"HD_Ammunition_76251MK319_Ammo",(18,.29f,1)}};
         var projectiles=new HashSet<string>();var profiles=new Dictionary<string,ModularWeaponBallisticProfile>();
         var builds=new Dictionary<string,ModularWeaponConvertedStats>();
+        // No tree-modded rifle fires 7.62x51 since the M14 became a graph rifle; the cartridges are compared on the
+        // M249 tree assembly, which only carries them to the converter and ballistic profile.
         foreach(var pair in selectors)
         {
-            var nodes=BuildAssembly("HD_Gun_M14_Weapon",definitions["HD_WeaponPreset_ModularM14_Default"]);
+            var nodes=BuildAssembly("HD_Gun_M249_Weapon",definitions["HD_WeaponPreset_ModularM249_Default"]);
             var ammo=nodes.Single(n=>!string.IsNullOrEmpty(n.Props.ammunitionType));
             ammo.comp.props=Properties(Resolve(definitions[pair.Key]));
             string projectile=ammo.Props.projectileOverride.defName;
@@ -518,7 +523,7 @@ internal static partial class Program
         Check(dotStats.RangeFactor<scopeStats.RangeFactor,"Short-range optic retains a range tradeoff");
         Check(Math.Abs(dotStats.VanillaCooldownFactor-scopeStats.VanillaCooldownFactor)<.02f,"Optic mass can affect recovery but acquisition speed must not become a direct cooldown bonus");
         Near(dotStats.VanillaCycleFactor,scopeStats.VanillaCycleFactor,"An optic swap cannot change mechanical cycling");
-        Check(count>=10,"Stock presets and authored variants were exercised");
+        Check(count>=7,"Stock presets and authored variants were exercised (the AR-15 and M14 presets are graph presets now): "+count);
         Console.WriteLine("PASS: "+count+" authored presets and a real scope-to-holographic tuning tradeoff.");
     }
 
