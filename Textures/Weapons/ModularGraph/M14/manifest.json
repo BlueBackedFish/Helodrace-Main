@@ -1,0 +1,201 @@
+{
+  "weapon": "M14",
+  "canvas_px": [
+    2860,
+    620
+  ],
+  "dpi": 192,
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "parts": {
+    "g_m14_receiver_back": {
+      "file": "HDG_M14_ReceiverBack.png",
+      "x": 1055,
+      "y": 154,
+      "w": 214,
+      "h": 55
+    },
+    "g_m14_barrel_22": {
+      "file": "HDG_M14_Barrel22.png",
+      "x": 1259,
+      "y": 149,
+      "w": 1349,
+      "h": 68
+    },
+    "g_m14_op_rod_inner": {
+      "file": "HDG_M14_OpRodInner.png",
+      "x": 1188,
+      "y": 152,
+      "w": 795,
+      "h": 104
+    },
+    "g_m14_gas_system": {
+      "file": "HDG_M14_GasSystem.png",
+      "x": 1987,
+      "y": 156,
+      "w": 318,
+      "h": 101
+    },
+    "g_m14_gas_front_band": {
+      "file": "HDG_M14_GasFrontBand.png",
+      "x": 2083,
+      "y": 143,
+      "w": 44,
+      "h": 133
+    },
+    "g_m14_muzzle": {
+      "file": "HDG_M14_Muzzle.png",
+      "x": 2534,
+      "y": 100,
+      "w": 259,
+      "h": 136
+    },
+    "g_m14_mag_20": {
+      "file": "HDG_M14_Mag20.png",
+      "x": 1066,
+      "y": 187,
+      "w": 215,
+      "h": 364
+    },
+    "g_m14_trigger": {
+      "file": "HDG_M14_Trigger.png",
+      "x": 879,
+      "y": 248,
+      "w": 72,
+      "h": 135
+    },
+    "g_m14_trigger_group": {
+      "file": "HDG_M14_TriggerGroup.png",
+      "x": 844,
+      "y": 171,
+      "w": 255,
+      "h": 233
+    },
+    "g_m14_sling_swivels": {
+      "file": "HDG_M14_SlingSwivels.png",
+      "x": 257,
+      "y": 278,
+      "w": 1701,
+      "h": 298
+    },
+    "g_m14_bolt": {
+      "file": "HDG_M14_Bolt.png",
+      "x": 1057,
+      "y": 158,
+      "w": 211,
+      "h": 48
+    },
+    "g_m14_receiver": {
+      "file": "HDG_M14_Receiver.png",
+      "x": 814,
+      "y": 100,
+      "w": 511,
+      "h": 194
+    },
+    "g_m14_stock_wood": {
+      "file": "HDG_M14_StockWood.png",
+      "x": 60,
+      "y": 193,
+      "w": 2041,
+      "h": 387
+    },
+    "g_m14_handguard": {
+      "file": "HDG_M14_Handguard.png",
+      "x": 1300,
+      "y": 137,
+      "w": 801,
+      "h": 61
+    },
+    "g_m14_op_rod": {
+      "file": "HDG_M14_OpRod.png",
+      "x": 1188,
+      "y": 144,
+      "w": 428,
+      "h": 64
+    },
+    "g_m14_mag_30": {
+      "file": "HDG_M14_Mag30.png",
+      "x": 1077,
+      "y": 184,
+      "w": 181,
+      "h": 489
+    },
+    "g_m14_ebr_barrel_18": {
+      "file": "HDG_M14_EBR_Barrel18.png",
+      "x": 1259,
+      "y": 149,
+      "w": 1105,
+      "h": 68
+    },
+    "g_m14_ebr_gas_system": {
+      "file": "HDG_M14_EBR_GasSystem.png",
+      "x": 1987,
+      "y": 94,
+      "w": 318,
+      "h": 163
+    },
+    "g_m14_ebr_muzzle_vortex": {
+      "file": "HDG_M14_EBR_MuzzleVortex.png",
+      "x": 2344,
+      "y": 158,
+      "w": 183,
+      "h": 50
+    },
+    "g_m14_ebr_grip": {
+      "file": "HDG_M14_EBR_Grip.png",
+      "x": 626,
+      "y": 330,
+      "w": 192,
+      "h": 255
+    },
+    "g_m14_ebr_chassis": {
+      "file": "HDG_M14_EBR_Chassis.png",
+      "x": 810,
+      "y": 123,
+      "w": 1182,
+      "h": 209
+    },
+    "g_m14_ebr_stock": {
+      "file": "HDG_M14_EBR_Stock.png",
+      "x": 90,
+      "y": 163,
+      "w": 867,
+      "h": 374
+    },
+    "g_m14_ebr_buttstock": {
+      "file": "HDG_M14_EBR_ButtstockAdapter.png",
+      "x": 636,
+      "y": 173,
+      "w": 204,
+      "h": 201
+    },
+    "g_m14_ebr_top_rail": {
+      "file": "HDG_M14_EBR_TopRail.png",
+      "x": 967,
+      "y": 93,
+      "w": 576,
+      "h": 68
+    },
+    "g_m14_ebr_rm33_mount": {
+      "file": "HDG_M14_EBR_RM33Mount.png",
+      "x": 1137,
+      "y": 77,
+      "w": 110,
+      "h": 31
+    },
+    "g_m14_ebr_rmr": {
+      "file": "HDG_M14_EBR_RMR.png",
+      "x": 1137,
+      "y": 22,
+      "w": 110,
+      "h": 60
+    },
+    "g_m14_muzzle_asr_brake": {
+      "file": "HDG_M14_Muzzle_762_ASRBrake.png",
+      "x": 2325,
+      "y": 135,
+      "w": 160,
+      "h": 97
+    }
+  }
+}

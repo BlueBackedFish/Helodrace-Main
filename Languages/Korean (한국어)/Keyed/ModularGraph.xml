@@ -11,7 +11,9 @@
   <HDG_Slot_Required>필수: 이 자리에 파츠가 없으면 격발할 수 없습니다.</HDG_Slot_Required>
   <HDG_SlotGroup_lower>하부</HDG_SlotGroup_lower>
   <HDG_SlotGroup_upper>상부</HDG_SlotGroup_upper>
+  <HDG_SlotGroup_action>총몸·작동부</HDG_SlotGroup_action>
   <HDG_SlotGroup_barrel>총열·총구</HDG_SlotGroup_barrel>
+  <HDG_SlotGroup_furniture>개머리판·섀시</HDG_SlotGroup_furniture>
   <HDG_SlotGroup_rail>레일</HDG_SlotGroup_rail>
   <HDG_SlotGroup_ammo>탄종</HDG_SlotGroup_ammo>
   <HDG_SlotGroup_other>기타</HDG_SlotGroup_other>
@@ -47,15 +49,19 @@
   <HDG_Slot_optic_mount>조준경 마운트</HDG_Slot_optic_mount>
   <HDG_Slot_optic>조준경</HDG_Slot_optic>
   <HDG_Slot_magnifier>배율 확대경</HDG_Slot_magnifier>
-  <HDG_Slot_foregrip>앞손잡이</HDG_Slot_foregrip>
-  <HDG_Slot_rail_top>상부 레일 장치</HDG_Slot_rail_top>
-  <HDG_Slot_rail_side>측면 레일 장치</HDG_Slot_rail_side>
-  <HDG_Slot_weapon_light>전술 조명</HDG_Slot_weapon_light>
-  <HDG_Slot_rail_panel_top>상부 레일 패널</HDG_Slot_rail_panel_top>
-  <HDG_Slot_rail_panel_side>측면 레일 패널</HDG_Slot_rail_panel_side>
-  <HDG_Slot_rail_panel_bottom>하부 레일 패널</HDG_Slot_rail_panel_bottom>
+  <HDG_Slot_rail_handguard_top>총열덮개 상부 레일</HDG_Slot_rail_handguard_top>
+  <HDG_Slot_rail_handguard_side>총열덮개 측면 레일</HDG_Slot_rail_handguard_side>
+  <HDG_Slot_rail_handguard_bottom>총열덮개 하부 레일</HDG_Slot_rail_handguard_bottom>
+  <HDG_Slot_RailParts>{0}개 장착</HDG_Slot_RailParts>
+  <HDG_Slot_RailSlots>{0}, {1}–{2}칸</HDG_Slot_RailSlots>
   <HDG_Slot_underbarrel>총열 아래 장치</HDG_Slot_underbarrel>
   <HDG_Slot_suppressor>소음기</HDG_Slot_suppressor>
+  <HDG_Slot_receiver>총몸</HDG_Slot_receiver>
+  <HDG_Slot_op_rod>작동봉</HDG_Slot_op_rod>
+  <HDG_Slot_gas_system>가스 작동계</HDG_Slot_gas_system>
+  <HDG_Slot_chassis>개머리판·섀시</HDG_Slot_chassis>
+  <HDG_Slot_stock_adapter>개머리판 어댑터</HDG_Slot_stock_adapter>
+  <HDG_Slot_top_rail>상부 레일</HDG_Slot_top_rail>
   <HDG_Slot_ammunition>탄종</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>장전됨</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>장전 가능</HDG_Ammo_Available>
@@ -95,6 +101,24 @@
   <HDG_Socket_ar15_carrier_bolt_9mm>9x19mm 블로우백 노리쇠 결합부</HDG_Socket_ar15_carrier_bolt_9mm>
   <HDG_Socket_ar15_9mm_muzzle_thread>9mm 총구 나사산</HDG_Socket_ar15_9mm_muzzle_thread>
   <HDG_Socket_ar15_9mm_suppressor_mount>9mm 3-Lug 소음기 결합부</HDG_Socket_ar15_9mm_suppressor_mount>
+  <HDG_Socket_ar15_nt4_suppressor_mount>NT4 QD 소음기 결합부</HDG_Socket_ar15_nt4_suppressor_mount>
+  <HDG_Socket_ar15_a2_suppressor_mount>A2 소염기 결합 홈</HDG_Socket_ar15_a2_suppressor_mount>
+  <HDG_Socket_m14_barrel>총몸 총열 나사산</HDG_Socket_m14_barrel>
+  <HDG_Socket_m14_bolt>총몸 노리쇠 통로</HDG_Socket_m14_bolt>
+  <HDG_Socket_m14_op_rod_receiver>총몸 작동봉 안내 홈</HDG_Socket_m14_op_rod_receiver>
+  <HDG_Socket_m14_trigger_group>총몸 방아쇠 뭉치 결합부</HDG_Socket_m14_trigger_group>
+  <HDG_Socket_m14_magwell>M14 탄창 삽입구</HDG_Socket_m14_magwell>
+  <HDG_Socket_m14_stock>총몸 개머리판 결합부</HDG_Socket_m14_stock>
+  <HDG_Socket_m14_stripper_clip>총몸 클립 가이드 홈</HDG_Socket_m14_stripper_clip>
+  <HDG_Socket_m14_gas_port>총열 가스 실린더 결합부</HDG_Socket_m14_gas_port>
+  <HDG_Socket_m14_muzzle_thread>M14 총구 결합부</HDG_Socket_m14_muzzle_thread>
+  <HDG_Socket_m14_wood_handguard>목제 개머리판 총열덮개 자리</HDG_Socket_m14_wood_handguard>
+  <HDG_Socket_m14_ebr_buttstock_mount>EBR 섀시 후방 결합부</HDG_Socket_m14_ebr_buttstock_mount>
+  <HDG_Socket_m14_ebr_top_rail_front>EBR 섀시 상부 레일 결합부</HDG_Socket_m14_ebr_top_rail_front>
+  <HDG_Socket_m14_ebr_grip_mount>EBR 권총손잡이 결합부</HDG_Socket_m14_ebr_grip_mount>
+  <HDG_Socket_m14_ebr_stock_tube>EBR 신축 개머리판 안내 홈</HDG_Socket_m14_ebr_stock_tube>
+  <HDG_Socket_m14_picatinny_top>EBR 상부 피카티니 레일</HDG_Socket_m14_picatinny_top>
+  <HDG_Socket_m14_rmr_footprint>RM33 반사 조준경 장착면</HDG_Socket_m14_rmr_footprint>
 
   <HDG_Remove>제거</HDG_Remove>
   <HDG_Remove_Desc>{0}을(를) 떼어 냅니다. 여기에 장착된 파츠도 함께 빠집니다.</HDG_Remove_Desc>
@@ -110,10 +134,11 @@
   <HDG_Conflict_WithCondition>{1} 장착 시 {0}과(와) 물리적으로 충돌합니다.</HDG_Conflict_WithCondition>
   <HDG_Conflict_FSB_FreeFloat>{1}과(와) 충돌합니다: 카빈 가스 길이 총열({2})에서는 프론트 사이트 가스 블록이 9.5인치 자유부동 레일 내부와 겹칩니다.</HDG_Conflict_FSB_FreeFloat>
   <HDG_Conflict_M203_ShortBarrel>{1}과(와) 충돌합니다: 40mm 유탄발사기 총열이 10인치 단축 총열의 총구보다 앞으로 돌출됩니다.</HDG_Conflict_M203_ShortBarrel>
-  <HDG_Conflict_EML7_Barrel5>{1}과(와) 충돌합니다: 7인치 EML7 핸드가드가 5인치 Banshee 총열의 총구보다 앞으로 돌출됩니다.</HDG_Conflict_EML7_Barrel5>
+  <HDG_Conflict_PastMuzzle>{1}과(와) 충돌합니다: 프리플로팅 총열덮개가 총구보다 앞으로 나옵니다. 총열덮개 앞끝보다 더 앞까지 나오는 소음기를 달면 함께 장착할 수 있습니다.</HDG_Conflict_PastMuzzle>
   <HDG_Candidate_NoMount>거치대 없음</HDG_Candidate_NoMount>
   <HDG_Candidate_NoMountDesc>필요: {0}</HDG_Candidate_NoMountDesc>
   <HDG_Candidate_SocketFull>비어 있는 장착 위치</HDG_Candidate_SocketFull>
+  <HDG_Candidate_RailFull>클램프와 본체가 들어갈 레일 공간</HDG_Candidate_RailFull>
   <HDG_Message_LooseFit>{0}이(가) 장착되었지만 설계대로 맞지 않습니다. 신뢰성을 확인하십시오.</HDG_Message_LooseFit>
   <HDG_Message_CannotFire>필수 파츠 없음: {0}</HDG_Message_CannotFire>
   <HDG_Message_RailBlocked>{0}을(를) 해당 칸으로 옮길 수 없습니다: {1}과(와) 충돌합니다.</HDG_Message_RailBlocked>
@@ -194,4 +219,38 @@
   <HDG_Inspect_Reliability>실험적 조립: 약 {0}발마다 작동 불량 1회.</HDG_Inspect_Reliability>
   <HDG_Inspect_BarrelHot>총열 온도: 약 {0} °C.</HDG_Inspect_BarrelHot>
   <HDG_Inspect_Rime>노출된 금속 표면에 얇은 서리가 끼어 있습니다.</HDG_Inspect_Rime>
+
+  <!-- Setup: role, sharpshooter fire mode and support-hand hold -->
+  <HDG_Setup_Heading>세팅</HDG_Setup_Heading>
+  <HDG_Setup_Role>목적: {0}</HDG_Setup_Role>
+  <HDG_Setup_RoleChosen>(선택)</HDG_Setup_RoleChosen>
+  <HDG_Setup_ChooseRole>선택 ({0})</HDG_Setup_ChooseRole>
+  <HDG_Setup_FireMode>명사수 모드: {0}</HDG_Setup_FireMode>
+  <HDG_Setup_ThumbSwitch>엄지로 {0} 조작</HDG_Setup_ThumbSwitch>
+  <HDG_Setup_BareRail>맨 레일</HDG_Setup_BareRail>
+  <HDG_Setup_Grip>파지: {0}</HDG_Setup_Grip>
+  <HDG_Setup_StationaryGrip>양각대 거치 시: {0}</HDG_Setup_StationaryGrip>
+  <HDG_Setup_RoleReasons>판정 근거:</HDG_Setup_RoleReasons>
+  <HDG_Setup_RoleScores>목적별 점수:</HDG_Setup_RoleScores>
+  <HDG_Setup_RoleCandidates>* 점수가 비슷해 고를 수 있는 목적입니다.</HDG_Setup_RoleCandidates>
+  <HDG_Setup_ThumbSwitchDesc>엄지가 {0}의 스위치 위에 놓입니다.</HDG_Setup_ThumbSwitchDesc>
+  <HDG_Setup_BareRailDesc>손이 맨 레일 톱니를 쥡니다. 손 아래에 레일 패널을 두르면 덮을 수 있습니다.</HDG_Setup_BareRailDesc>
+  <HDG_Setup_GripMarkerHint>클릭하면 총에서 손이 잡는 위치를 표시합니다.</HDG_Setup_GripMarkerHint>
+  <HDG_Setup_RoleAuto>자동 ({0})</HDG_Setup_RoleAuto>
+  <HDG_Setup_GripChange>파지: {0} → {1}</HDG_Setup_GripChange>
+  <HDG_Setup_RoleChange>목적: {0} → {1}</HDG_Setup_RoleChange>
+  <HDG_RoleChoiceDropped>{0}은(는) 더 이상 {1} 목적에 맞지 않아 {2}(으)로 돌아갑니다.</HDG_RoleChoiceDropped>
+  <HDG_FireMode_Numbers>목적: {0}\n방아쇠 한 번에 발사: {1}발\n조준 시간: ×{2}\n회복 시간: ×{3}\n사거리: ×{4}\n명중률: ×{5}</HDG_FireMode_Numbers>
+  <HDG_RoleReason_Barrel>{0}인치 총열</HDG_RoleReason_Barrel>
+  <HDG_RoleReason_Capacity>{0}발 탄창</HDG_RoleReason_Capacity>
+  <HDG_RoleReason_Optic_Iron>기계식 조준기</HDG_RoleReason_Optic_Iron>
+  <HDG_RoleReason_Optic_RedDot>도트 조준기</HDG_RoleReason_Optic_RedDot>
+  <HDG_RoleReason_Optic_Magnified>배율 조준경</HDG_RoleReason_Optic_Magnified>
+  <HDG_RoleReason_Optic_DotMagnifier>도트 조준기와 배율기</HDG_RoleReason_Optic_DotMagnifier>
+  <HDG_RoleReason_Trigger_Semi>반자동 방아쇠</HDG_RoleReason_Trigger_Semi>
+  <HDG_RoleReason_Trigger_Burst>점사 방아쇠</HDG_RoleReason_Trigger_Burst>
+  <HDG_RoleReason_Trigger_Auto>자동 방아쇠</HDG_RoleReason_Trigger_Auto>
+  <HDG_RoleReason_Suppressed>소음기</HDG_RoleReason_Suppressed>
+  <HDG_RoleReason_Bipod>양각대</HDG_RoleReason_Bipod>
+  <HDG_Reliability_Grip>{0}: 손이 탄창을 잡아당김</HDG_Reliability_Grip>
 </LanguageData>

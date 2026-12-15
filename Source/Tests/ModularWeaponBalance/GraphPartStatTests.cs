@@ -104,8 +104,11 @@ internal static partial class Program
             "A 3.5x scope helps long shots and costs close ones");
         GraphWeaponStats holographic = With("HDG_AR15_Optic_EXPS3");
         Check(holographic.AccuracyShortFactor >= 1f && holographic.WarmupFactor < 1f, "A holographic sight comes onto the target faster");
-        GraphWeaponStats foregrip = With("HDG_AR15_Foregrip_TDVG");
-        Check(foregrip.AccuracyLongFactor > 1f && foregrip.WarmupFactor < 1f, "A foregrip steadies the hold");
+        // A foregrip's handling comes from the hold it makes (GraphGripStyleDef, checked in game by the graph modding checks),
+        // so the part itself only moves the mass forward.
+        XElement foregripStats = definitions["HDG_AR15_Foregrip_TDVG"].Element("internalStats");
+        Check(foregripStats != null && foregripStats.Elements().All(e => e.Name.LocalName == "massPositionMeters"),
+            "A foregrip part adds no handling of its own");
         GraphWeaponStats launcher = With("HDG_AR15_Underbarrel_M203");
         Check(launcher.Converted.MassKg > factory.MassKg + 1f && launcher.WarmupFactor > 1.01f && launcher.AccuracyLongFactor <= 1.0001f,
             "A launcher only adds its weight under the barrel");

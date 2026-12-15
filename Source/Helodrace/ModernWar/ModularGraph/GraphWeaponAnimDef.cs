@@ -128,6 +128,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public string family;
         /// <summary>Frame defNames that use the clip; when set, only these.</summary>
         public List<string> frames = new List<string>();
+        /// <summary>Part defNames that must all be installed on the rifle for the clip to fit (e.g. an angled-magwell lower).</summary>
+        public List<string> requiredParts = new List<string>();
         public GraphAnimKind kind;
         public GraphAnimVariant variant;
         /// <summary>ClearStoppage clips: the stoppage this clip clears (None = any).</summary>
@@ -145,11 +147,31 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<GraphAnimTrack> tracks = new List<GraphAnimTrack>();
         public List<GraphAnimEvent> events = new List<GraphAnimEvent>();
 
-        public bool Fits(GraphWeaponFrameDef frame)
+        public bool Fits(GraphWeaponFrameDef frame) => Fits(frame, null);
+
+        public bool Fits(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly)
         {
             if (frame == null) return false;
-            if (frames.Count > 0) return frames.Contains(frame.defName);
-            return family.NullOrEmpty() || family == frame.family;
+            bool frameFits = frames.Count > 0
+                ? frames.Contains(frame.defName)
+                : family.NullOrEmpty() || family == frame.family;
+            if (!frameFits) return false;
+            if (requiredParts.Count == 0) return true;
+            if (assembly == null) return false;
+            foreach (string required in requiredParts)
+            {
+                bool found = false;
+                foreach (GraphPartNode node in assembly.Supported)
+                {
+                    if (node.def.defName == required)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) return false;
+            }
+            return true;
         }
 
         public override void PostLoad()

@@ -80,6 +80,14 @@
   <HDG_AR15_Foregrip_TDVG.description>총열덮개 아래 레일에 물리는 짧은 홈 무늬 폴리머 손잡이.</HDG_AR15_Foregrip_TDVG.description>
   <HDG_AR15_Suppressor_RC2.label>소음기</HDG_AR15_Suppressor_RC2.label>
   <HDG_AR15_Suppressor_RC2.description>황갈색 관 안에 스테인리스 격벽을 쌓은 소음기. 4갈래 소염기의 깃에 씌워 잠그며, 격벽이 추진 가스를 가두고 늦춘다.</HDG_AR15_Suppressor_RC2.description>
+  <HDG_AR15_Muzzle_NT4.label>QDSS-NT4 소염기</HDG_AR15_Muzzle_NT4.label>
+  <HDG_AR15_Muzzle_NT4.description>외부에 얕은 원주 홈과 후방 결합 홈을 가공한 A2 계열 신속 탈착 소염기. QDSS-NT4 소음기를 장착할 수 있다.</HDG_AR15_Muzzle_NT4.description>
+  <HDG_AR15_Suppressor_NT4.label>QDSS-NT4 5.56mm 소음기</HDG_AR15_Suppressor_NT4.label>
+  <HDG_AR15_Suppressor_NT4.description>타공 방열 커버를 두른 5.56mm 신속 탈착 소음기. QDSS-NT4 소염기 위에 씌운 뒤 후방 게이트 래치로 잠가 장착한다.</HDG_AR15_Suppressor_NT4.description>
+  <HDG_AR15_Muzzle_556_CharlieASR.label>Charlie ASR 제퇴기 (5.56mm)</HDG_AR15_Muzzle_556_CharlieASR.label>
+  <HDG_AR15_Muzzle_556_CharlieASR.description>Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 결합부를 갖춘 3실 구조 5.56mm 제퇴기.</HDG_AR15_Muzzle_556_CharlieASR.description>
+  <HDG_AR15_Muzzle_9mm_CharlieASR.label>Charlie ASR 제퇴기 (9mm)</HDG_AR15_Muzzle_9mm_CharlieASR.label>
+  <HDG_AR15_Muzzle_9mm_CharlieASR.description>Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 결합부를 갖춘 소형 2실 구조 9x19mm 제퇴기.</HDG_AR15_Muzzle_9mm_CharlieASR.description>
   <HDG_AR15_Upper_M16A4.label>M16A4 플랫탑 상부 총몸</HDG_AR15_Upper_M16A4.label>
   <HDG_AR15_Upper_M16A4.description>고정식 운반 손잡이 대신 윗면에 레일이 달리고, 배출구 뒤에 탄피 편향판이 있는 소총 상부 총몸. 레일에 가늠자, 운반 손잡이, 조준경을 물린다.</HDG_AR15_Upper_M16A4.description>
   <HDG_AR15_Optic_Vudu.label>가변 배율 조준경</HDG_AR15_Optic_Vudu.label>
@@ -144,8 +152,8 @@
   <HDG_AR15_Muzzle_458_CharlieASR.description>양측 배플과 .458 소음기용 외부 테이퍼 결합부를 갖춘 대구경 제퇴기.</HDG_AR15_Muzzle_458_CharlieASR.description>
   <HDG_AR15_Muzzle_458_KVPLinear.label>KVP 리니어 컴펜세이터 (.458)</HDG_AR15_Muzzle_458_KVPLinear.label>
   <HDG_AR15_Muzzle_458_KVPLinear.description>총구 폭풍과 소음을 전방으로 보내도록 .458 SOCOM 구경에 맞춰 뚫은 전방 지향식 리니어 컴펜세이터.</HDG_AR15_Muzzle_458_KVPLinear.description>
-  <HDG_AR15_Suppressor_Hybrid46M.label>Hybrid 46M 소음기 (.458)</HDG_AR15_Suppressor_Hybrid46M.label>
-  <HDG_AR15_Suppressor_Hybrid46M.description>Charlie ASR 결합부에 잠기는 .458 SOCOM 대응 모듈형 대구경 소음기.</HDG_AR15_Suppressor_Hybrid46M.description>
+  <HDG_AR15_Suppressor_Hybrid46M.label>Hybrid 46M 소음기</HDG_AR15_Suppressor_Hybrid46M.label>
+  <HDG_AR15_Suppressor_Hybrid46M.description>실렌서코 ASR 마운트에 잠기는 .458 SOCOM 및 7.62×51mm 대응 모듈형 다구경 소음기입니다.</HDG_AR15_Suppressor_Hybrid46M.description>
   <HDG_AR15_Handguard_M4RAS.label>M4 카빈 레일 체계 총열덮개</HDG_AR15_Handguard_M4RAS.label>
   <HDG_AR15_Handguard_M4RAS.description>델타 링과 카빈 총열덮개 캡 사이에 고정되는 두 조각 알루미늄 카빈 레일 체계의 위쪽 조각. 상부와 측면에 레일이 달렸다.</HDG_AR15_Handguard_M4RAS.description>
   <HDG_AR15_HandguardLower_M4RAS.label>M4 카빈 레일 체계 총열덮개 아래 조각</HDG_AR15_HandguardLower_M4RAS.label>
@@ -170,6 +178,8 @@
   <HDG_AR15_Light_M600.description>원격 압력 스위치가 연결된 측면 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600.description>
   <HDG_AR15_Light_M600_Top.label>M600 스카웃 전술 조명 (상부)</HDG_AR15_Light_M600_Top.label>
   <HDG_AR15_Light_M600_Top.description>원격 압력 스위치가 연결된 상부 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600_Top.description>
+  <HDG_AR15_Light_M600_Bottom.label>M600 스카웃 전술 조명 (하부)</HDG_AR15_Light_M600_Bottom.label>
+  <HDG_AR15_Light_M600_Bottom.description>원격 압력 스위치가 연결된 하부 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600_Bottom.description>
   <HDG_AR15_Lower_BansheeMkGs.label>CMMG Banshee MkGs 9mm 하부 총몸</HDG_AR15_Lower_BansheeMkGs.label>
   <HDG_AR15_Lower_BansheeMkGs.description>각진 글록 규격 탄창 삽입구와 일체형 방아쇠울, 연장형 탄창 멈치를 갖춘 CMMG Banshee MkGs 9x19mm 전용 하부 총몸.</HDG_AR15_Lower_BansheeMkGs.description>
   <HDG_AR15_Grip_Zeroed.label>CMMG ZEROED 권총손잡이</HDG_AR15_Grip_Zeroed.label>

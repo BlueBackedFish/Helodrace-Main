@@ -58,6 +58,7 @@ namespace Helodrace.ModernWar.ModularGraph
             public float shade;
             public Vector2 center, size;
             public float angle;
+            public GraphRect sourceRect;
         }
 
         private static readonly ConditionalWeakTable<GraphWeaponAssembly, Entry> byAssembly = new ConditionalWeakTable<GraphWeaponAssembly, Entry>();
@@ -142,13 +143,18 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             layers.Clear();
             foreach (GraphWeaponWorldRenderer.Placed item in GraphWeaponWorldRenderer.PlaceParts(comp))
-                layers.Add(new Layer { texPath = item.layer.texPath, shade = item.layer.shade, center = item.center, size = item.size, angle = item.angle });
+                layers.Add(new Layer { texPath = item.layer.texPath, shade = item.layer.shade, center = item.center, size = item.size, angle = item.angle, sourceRect = item.layer.sourceRect });
             if (layers.Count == 0) return null;
             var key = new StringBuilder(comp.Frame.defName);
             foreach (Layer layer in layers)
+            {
                 key.Append('|').Append(layer.texPath).Append('@').Append(Number(layer.center.X)).Append(',').Append(Number(layer.center.Y))
                     .Append('#').Append(Number(layer.size.X)).Append(',').Append(Number(layer.size.Y))
                     .Append('^').Append(Number(layer.angle)).Append('*').Append(Number(layer.shade));
+                if (layer.sourceRect != null)
+                    key.Append('[').Append(Number(layer.sourceRect.x)).Append(',').Append(Number(layer.sourceRect.y))
+                        .Append(',').Append(Number(layer.sourceRect.w)).Append(',').Append(Number(layer.sourceRect.h)).Append(']');
+            }
             return key.ToString();
         }
 
@@ -179,7 +185,7 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (Layer layer in layers)
             {
                 Source source = Resampled(layer.texPath, Math.Max(1, (int)MathF.Round(layer.size.X * scale)),
-                    Math.Max(1, (int)MathF.Round(layer.size.Y * scale)));
+                    Math.Max(1, (int)MathF.Round(layer.size.Y * scale)), layer.sourceRect);
                 if (source != null) Draw(color, size, source, layer, scale, canvasLeft, canvasTop);
             }
 
@@ -257,9 +263,11 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>A layer texture box-filtered to <paramref name="width"/>×<paramref name="height"/>, premultiplied.</summary>
-        private static Source Resampled(string texPath, int width, int height)
+        private static Source Resampled(string texPath, int width, int height, GraphRect sourceRect = null)
         {
-            string key = texPath + "@" + width + "x" + height;
+            string key = sourceRect == null
+                ? texPath + "@" + width + "x" + height
+                : $"{texPath}@{width}x{height}[{sourceRect.x:0.#},{sourceRect.y:0.#},{sourceRect.w:0.#},{sourceRect.h:0.#}]";
             if (sources.TryGetValue(key, out Source known)) return known;
             UnityEngine.Texture2D texture = ContentFinder<UnityEngine.Texture2D>.Get(texPath, false);
             Waylith.Rendering.Texture2D core = texture?.CoreTexture;
@@ -271,13 +279,17 @@ namespace Helodrace.ModernWar.ModularGraph
                 int tw = core.width, th = core.height;
                 if (read != null && read.Length == tw * th)
                 {
+                    int rx = sourceRect != null ? Math.Clamp((int)MathF.Round(sourceRect.x), 0, tw - 1) : 0;
+                    int ry = sourceRect != null ? Math.Clamp((int)MathF.Round(sourceRect.y), 0, th - 1) : 0;
+                    int rw = sourceRect != null ? Math.Clamp((int)MathF.Round(sourceRect.w), 1, tw - rx) : tw;
+                    int rh = sourceRect != null ? Math.Clamp((int)MathF.Round(sourceRect.h), 1, th - ry) : th;
                     result = new Source { width = width, height = height, pixels = new float[width * height * 4] };
                     for (int y = 0; y < height; y++)
                     {
-                        int sy0 = y * th / height, sy1 = Math.Max(sy0 + 1, (y + 1) * th / height);
+                        int sy0 = ry + y * rh / height, sy1 = Math.Max(sy0 + 1, ry + (y + 1) * rh / height);
                         for (int x = 0; x < width; x++)
                         {
-                            int sx0 = x * tw / width, sx1 = Math.Max(sx0 + 1, (x + 1) * tw / width);
+                            int sx0 = rx + x * rw / width, sx1 = Math.Max(sx0 + 1, rx + (x + 1) * rw / width);
                             float r = 0f, g = 0f, b = 0f, a = 0f;
                             for (int v = sy0; v < sy1; v++)
                             {

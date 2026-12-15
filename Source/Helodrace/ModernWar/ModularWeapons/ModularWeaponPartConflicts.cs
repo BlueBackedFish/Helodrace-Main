@@ -8,15 +8,20 @@ namespace Helodrace.ModernWar
         public readonly ThingDef Part;
         public readonly ThingDef Other;
         public readonly ThingDef Condition;
+        /// <summary>Set when the parts do the same job and only one is allowed (two optics, two foregrips).</summary>
+        public readonly string DuplicateKey;
 
-        internal ModularWeaponPartConflict(ThingDef part, ThingDef other, ThingDef condition = null)
+        internal ModularWeaponPartConflict(ThingDef part, ThingDef other, ThingDef condition = null, string duplicateKey = null)
         {
             Part = part;
             Other = other;
             Condition = condition;
+            DuplicateKey = duplicateKey;
         }
 
-        public string Reason => Condition == null
+        public string Reason => DuplicateKey != null
+            ? DuplicateKey.Translate(Part.LabelCap, Other.LabelCap)
+            : Condition == null
             ? "HD_ModularWeapon_RejectPartConflict".Translate(Part.LabelCap, Other.LabelCap)
             : "HD_ModularWeapon_RejectConditionalPartConflict".Translate(
                 Part.LabelCap, Other.LabelCap, Condition.LabelCap);
@@ -31,6 +36,26 @@ namespace Helodrace.ModernWar
                     ?.incompatibleParts?.Contains(second) == true
                 || second.GetCompProperties<CompProperties_ModularWeaponNode>()
                     ?.incompatibleParts?.Contains(first) == true;
+        }
+
+        // A rifle carries one primary optic, one magnifier and one foregrip; iron and integrated sights are free.
+        // Returns the rejection text key of the job, or null for parts that may be doubled.
+        public static string DuplicateKey(ThingDef def)
+        {
+            CompProperties_ModularWeaponNode props = def?.GetCompProperties<CompProperties_ModularWeaponNode>();
+            if (props == null) return null;
+            if (props.performanceRole == ModularWeaponPerformanceRole.Foregrip) return "HD_ModularWeapon_RejectSecondForegrip";
+            if (props.sight == null || props.sight.integrated) return null;
+            switch (props.sight.kind)
+            {
+                case ModularSightKind.Magnifier: return "HD_ModularWeapon_RejectSecondMagnifier";
+                case ModularSightKind.Holographic:
+                case ModularSightKind.Reflex:
+                case ModularSightKind.Scope:
+                case ModularSightKind.LowPowerVariableOptic:
+                case ModularSightKind.FireControl: return "HD_ModularWeapon_RejectSecondOptic";
+                default: return null;
+            }
         }
 
         // Check the incoming subtree both internally and against the entire destination,
@@ -54,6 +79,18 @@ namespace Helodrace.ModernWar
                 for (int j = 0; j < i; j++)
                     if (Conflicts(incoming[i], incoming[j]))
                         return new ModularWeaponPartConflict(incoming[i], incoming[j]);
+            }
+            // Only the incoming parts are judged, so a rifle that already carries two can still be repaired.
+            for (int i = 0; i < incoming.Count; i++)
+            {
+                string duplicate = DuplicateKey(incoming[i]);
+                if (duplicate == null) continue;
+                foreach (ThingDef other in installed)
+                    if (DuplicateKey(other) == duplicate)
+                        return new ModularWeaponPartConflict(incoming[i], other, duplicateKey: duplicate);
+                for (int j = 0; j < i; j++)
+                    if (DuplicateKey(incoming[j]) == duplicate)
+                        return new ModularWeaponPartConflict(incoming[i], incoming[j], duplicateKey: duplicate);
             }
             // Adding the condition part (e.g. swapping a barrel) can activate a rule
             // on two already installed parts, so inspect the complete proposed assembly.

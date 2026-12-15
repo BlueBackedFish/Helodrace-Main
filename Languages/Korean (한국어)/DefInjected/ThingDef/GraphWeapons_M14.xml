@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M14_Weapon.label>M14</HD_Gun_M14_Weapon.label>
+  <HD_Gun_M14_Weapon.description>회전 노리쇠, 호두나무 일체형 개머리판, 탈착식 20발 탄창을 갖춘 7.62mm 조정간 제식 전투소총입니다.</HD_Gun_M14_Weapon.description>
+  <HD_Gun_M14_Weapon.tools.0.label>개머리판</HD_Gun_M14_Weapon.tools.0.label>
+
+  <HD_Gun_MK14EBR_Weapon.label>MK14 EBR</HD_Gun_MK14EBR_Weapon.label>
+  <HD_Gun_MK14EBR_Weapon.description>18인치 총열, 절삭 가공 알루미늄 섀시, 신축식 개머리판, 레일 장착 반사 조준경을 결합한 현대화 7.62mm 지정사수소총입니다.</HD_Gun_MK14EBR_Weapon.description>
+  <HD_Gun_MK14EBR_Weapon.tools.0.label>개머리판</HD_Gun_MK14EBR_Weapon.tools.0.label>
+</LanguageData>

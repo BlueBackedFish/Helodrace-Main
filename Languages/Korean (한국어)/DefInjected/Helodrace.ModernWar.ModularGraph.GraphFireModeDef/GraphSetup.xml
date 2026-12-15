@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_FireMode_Sniper.label>저격</HDG_FireMode_Sniper.label>
+  <HDG_FireMode_Sniper.description>사수가 자세를 잡고 방아쇠 유격을 당겨 둔 채, 매번 조준선이 가라앉기를 기다려 한 발씩 신중하게 쏜다.</HDG_FireMode_Sniper.description>
+  <HDG_FireMode_DoubleTap.label>더블탭</HDG_FireMode_DoubleTap.label>
+  <HDG_FireMode_DoubleTap.description>한 표적에 빠르게 조준한 두 발을 쏜다. 첫 발의 반동에서 조준선이 돌아오자마자 두 번째 발을 쏜다.</HDG_FireMode_DoubleTap.description>
+  <HDG_FireMode_PointShooting.label>지향사격</HDG_FireMode_PointShooting.label>
+  <HDG_FireMode_PointShooting.description>두 눈을 뜬 채 표적을 보고 총을 휙 겨눠, 선이 맞는 순간 쏜다. 빠르고, 방 안 거리에서는 이 정도면 충분하다.</HDG_FireMode_PointShooting.description>
+  <HDG_FireMode_Suppressive.label>제압 점사</HDG_FireMode_Suppressive.label>
+  <HDG_FireMode_Suppressive.description>분대가 움직이는 동안 적이 고개를 들지 못하게 적 진지에 길고 꾸준한 점사를 퍼붓는다. 양각대를 거치하면 점사가 표적을 벗어나지 않는다.</HDG_FireMode_Suppressive.description>
+</LanguageData>

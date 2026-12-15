@@ -11,7 +11,9 @@
   <HDG_Slot_Required>Required: the rifle cannot fire without a part here.</HDG_Slot_Required>
   <HDG_SlotGroup_lower>Lower</HDG_SlotGroup_lower>
   <HDG_SlotGroup_upper>Upper</HDG_SlotGroup_upper>
+  <HDG_SlotGroup_action>Receiver and action</HDG_SlotGroup_action>
   <HDG_SlotGroup_barrel>Barrel and muzzle</HDG_SlotGroup_barrel>
+  <HDG_SlotGroup_furniture>Stock and chassis</HDG_SlotGroup_furniture>
   <HDG_SlotGroup_rail>Rails</HDG_SlotGroup_rail>
   <HDG_SlotGroup_ammo>Ammunition</HDG_SlotGroup_ammo>
   <HDG_SlotGroup_other>Other</HDG_SlotGroup_other>
@@ -47,15 +49,19 @@
   <HDG_Slot_optic_mount>Optic mount</HDG_Slot_optic_mount>
   <HDG_Slot_optic>Optic</HDG_Slot_optic>
   <HDG_Slot_magnifier>Magnifier</HDG_Slot_magnifier>
-  <HDG_Slot_foregrip>Foregrip</HDG_Slot_foregrip>
-  <HDG_Slot_rail_top>Top rail device</HDG_Slot_rail_top>
-  <HDG_Slot_rail_side>Side rail device</HDG_Slot_rail_side>
-  <HDG_Slot_weapon_light>Weapon light</HDG_Slot_weapon_light>
-  <HDG_Slot_rail_panel_top>Upper rail panel</HDG_Slot_rail_panel_top>
-  <HDG_Slot_rail_panel_side>Side rail panel</HDG_Slot_rail_panel_side>
-  <HDG_Slot_rail_panel_bottom>Lower rail panel</HDG_Slot_rail_panel_bottom>
+  <HDG_Slot_rail_handguard_top>Top handguard rail</HDG_Slot_rail_handguard_top>
+  <HDG_Slot_rail_handguard_side>Side handguard rail</HDG_Slot_rail_handguard_side>
+  <HDG_Slot_rail_handguard_bottom>Bottom handguard rail</HDG_Slot_rail_handguard_bottom>
+  <HDG_Slot_RailParts>{0} mounted</HDG_Slot_RailParts>
+  <HDG_Slot_RailSlots>{0}, slots {1}–{2}</HDG_Slot_RailSlots>
   <HDG_Slot_underbarrel>Underbarrel attachment</HDG_Slot_underbarrel>
   <HDG_Slot_suppressor>Suppressor</HDG_Slot_suppressor>
+  <HDG_Slot_receiver>Receiver</HDG_Slot_receiver>
+  <HDG_Slot_op_rod>Operating rod</HDG_Slot_op_rod>
+  <HDG_Slot_gas_system>Gas system</HDG_Slot_gas_system>
+  <HDG_Slot_chassis>Stock / chassis</HDG_Slot_chassis>
+  <HDG_Slot_stock_adapter>Buttstock adapter</HDG_Slot_stock_adapter>
+  <HDG_Slot_top_rail>Top rail</HDG_Slot_top_rail>
   <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>
@@ -95,6 +101,24 @@
   <HDG_Socket_ar15_carrier_bolt_9mm>9x19mm blowback carrier breech seat</HDG_Socket_ar15_carrier_bolt_9mm>
   <HDG_Socket_ar15_9mm_muzzle_thread>9mm muzzle thread</HDG_Socket_ar15_9mm_muzzle_thread>
   <HDG_Socket_ar15_9mm_suppressor_mount>9mm 3-lug suppressor mount</HDG_Socket_ar15_9mm_suppressor_mount>
+  <HDG_Socket_ar15_nt4_suppressor_mount>NT4 QD suppressor mount</HDG_Socket_ar15_nt4_suppressor_mount>
+  <HDG_Socket_ar15_a2_suppressor_mount>A2 flash hider groove</HDG_Socket_ar15_a2_suppressor_mount>
+  <HDG_Socket_m14_barrel>receiver barrel threads</HDG_Socket_m14_barrel>
+  <HDG_Socket_m14_bolt>receiver boltway</HDG_Socket_m14_bolt>
+  <HDG_Socket_m14_op_rod_receiver>receiver operating rod guide</HDG_Socket_m14_op_rod_receiver>
+  <HDG_Socket_m14_trigger_group>receiver trigger group pocket</HDG_Socket_m14_trigger_group>
+  <HDG_Socket_m14_magwell>M14 magazine well</HDG_Socket_m14_magwell>
+  <HDG_Socket_m14_stock>receiver stock bedding</HDG_Socket_m14_stock>
+  <HDG_Socket_m14_stripper_clip>receiver stripper-clip dovetail</HDG_Socket_m14_stripper_clip>
+  <HDG_Socket_m14_gas_port>barrel gas cylinder splines</HDG_Socket_m14_gas_port>
+  <HDG_Socket_m14_muzzle_thread>M14 muzzle splines</HDG_Socket_m14_muzzle_thread>
+  <HDG_Socket_m14_wood_handguard>walnut stock handguard seat</HDG_Socket_m14_wood_handguard>
+  <HDG_Socket_m14_ebr_buttstock_mount>EBR chassis rear block</HDG_Socket_m14_ebr_buttstock_mount>
+  <HDG_Socket_m14_ebr_top_rail_front>EBR chassis upper rail boss</HDG_Socket_m14_ebr_top_rail_front>
+  <HDG_Socket_m14_ebr_grip_mount>EBR pistol grip mount</HDG_Socket_m14_ebr_grip_mount>
+  <HDG_Socket_m14_ebr_stock_tube>EBR telescoping stock channels</HDG_Socket_m14_ebr_stock_tube>
+  <HDG_Socket_m14_picatinny_top>EBR top Picatinny rail</HDG_Socket_m14_picatinny_top>
+  <HDG_Socket_m14_rmr_footprint>RM33 reflex sight footprint</HDG_Socket_m14_rmr_footprint>
 
   <HDG_Remove>Remove</HDG_Remove>
   <HDG_Remove_Desc>Take {0} off. Parts mounted on it come off with it.</HDG_Remove_Desc>
@@ -110,10 +134,11 @@
   <HDG_Conflict_WithCondition>Conflicts with {0} when {1} is fitted.</HDG_Conflict_WithCondition>
   <HDG_Conflict_FSB_FreeFloat>Conflicts with {1}: on a carbine-length gas barrel ({2}), the front sight gas block sits inside the 9.5-inch free-floating rail.</HDG_Conflict_FSB_FreeFloat>
   <HDG_Conflict_M203_ShortBarrel>Conflicts with {1}: the 40mm launcher barrel extends past a short 10-inch rifle muzzle.</HDG_Conflict_M203_ShortBarrel>
-  <HDG_Conflict_EML7_Barrel5>Conflicts with {1}: the 7-inch EML7 handguard extends past a 5-inch Banshee barrel muzzle.</HDG_Conflict_EML7_Barrel5>
+  <HDG_Conflict_PastMuzzle>Conflicts with {1}: the free-floating handguard reaches past the muzzle. A suppressor long enough to run out past the handguard's front lets them fit together.</HDG_Conflict_PastMuzzle>
   <HDG_Candidate_NoMount>No mount</HDG_Candidate_NoMount>
   <HDG_Candidate_NoMountDesc>Needs: {0}</HDG_Candidate_NoMountDesc>
   <HDG_Candidate_SocketFull>a free mounting point</HDG_Candidate_SocketFull>
+  <HDG_Candidate_RailFull>room on the rail for its clamp and body</HDG_Candidate_RailFull>
   <HDG_Message_LooseFit>{0} fits, but not as designed. Check reliability.</HDG_Message_LooseFit>
   <HDG_Message_CannotFire>Missing required parts: {0}</HDG_Message_CannotFire>
   <HDG_Message_RailBlocked>{0} cannot move there: blocked by {1}.</HDG_Message_RailBlocked>
@@ -194,4 +219,38 @@
   <HDG_Inspect_Reliability>Experimental assembly: about one stoppage every {0} rounds.</HDG_Inspect_Reliability>
   <HDG_Inspect_BarrelHot>Barrel temperature: about {0} °C.</HDG_Inspect_BarrelHot>
   <HDG_Inspect_Rime>A thin rime covers the exposed metal.</HDG_Inspect_Rime>
+
+  <!-- Setup: role, sharpshooter fire mode and support-hand hold -->
+  <HDG_Setup_Heading>Setup</HDG_Setup_Heading>
+  <HDG_Setup_Role>Role: {0}</HDG_Setup_Role>
+  <HDG_Setup_RoleChosen>(chosen)</HDG_Setup_RoleChosen>
+  <HDG_Setup_ChooseRole>Choose ({0})</HDG_Setup_ChooseRole>
+  <HDG_Setup_FireMode>Sharpshooter mode: {0}</HDG_Setup_FireMode>
+  <HDG_Setup_ThumbSwitch>thumb on the {0}</HDG_Setup_ThumbSwitch>
+  <HDG_Setup_BareRail>bare rail</HDG_Setup_BareRail>
+  <HDG_Setup_Grip>Hold: {0}</HDG_Setup_Grip>
+  <HDG_Setup_StationaryGrip>On the bipod: {0}</HDG_Setup_StationaryGrip>
+  <HDG_Setup_RoleReasons>What makes it so:</HDG_Setup_RoleReasons>
+  <HDG_Setup_RoleScores>Role scores:</HDG_Setup_RoleScores>
+  <HDG_Setup_RoleCandidates>* Close enough to choose between.</HDG_Setup_RoleCandidates>
+  <HDG_Setup_ThumbSwitchDesc>The thumb rests on the switch of the {0}.</HDG_Setup_ThumbSwitchDesc>
+  <HDG_Setup_BareRailDesc>The hand closes on bare rail teeth. A rail panel under the hand would cover them.</HDG_Setup_BareRailDesc>
+  <HDG_Setup_GripMarkerHint>Click to mark where the hand holds the rifle.</HDG_Setup_GripMarkerHint>
+  <HDG_Setup_RoleAuto>Automatic ({0})</HDG_Setup_RoleAuto>
+  <HDG_Setup_GripChange>Hold: {0} → {1}</HDG_Setup_GripChange>
+  <HDG_Setup_RoleChange>Role: {0} → {1}</HDG_Setup_RoleChange>
+  <HDG_RoleChoiceDropped>{0} no longer suits the {1} role and goes back to {2}.</HDG_RoleChoiceDropped>
+  <HDG_FireMode_Numbers>Role: {0}\nShots per trigger pull: {1}\nAiming time: ×{2}\nRecovery time: ×{3}\nRange: ×{4}\nHit chance: ×{5}</HDG_FireMode_Numbers>
+  <HDG_RoleReason_Barrel>{0}-inch barrel</HDG_RoleReason_Barrel>
+  <HDG_RoleReason_Capacity>{0}-round magazine</HDG_RoleReason_Capacity>
+  <HDG_RoleReason_Optic_Iron>iron sights</HDG_RoleReason_Optic_Iron>
+  <HDG_RoleReason_Optic_RedDot>red dot sight</HDG_RoleReason_Optic_RedDot>
+  <HDG_RoleReason_Optic_Magnified>magnifying optic</HDG_RoleReason_Optic_Magnified>
+  <HDG_RoleReason_Optic_DotMagnifier>red dot with a magnifier</HDG_RoleReason_Optic_DotMagnifier>
+  <HDG_RoleReason_Trigger_Semi>semi-automatic trigger</HDG_RoleReason_Trigger_Semi>
+  <HDG_RoleReason_Trigger_Burst>burst trigger</HDG_RoleReason_Trigger_Burst>
+  <HDG_RoleReason_Trigger_Auto>automatic trigger</HDG_RoleReason_Trigger_Auto>
+  <HDG_RoleReason_Suppressed>suppressor</HDG_RoleReason_Suppressed>
+  <HDG_RoleReason_Bipod>bipod</HDG_RoleReason_Bipod>
+  <HDG_Reliability_Grip>{0}: the hand pulls on the magazine</HDG_Reliability_Grip>
 </LanguageData>

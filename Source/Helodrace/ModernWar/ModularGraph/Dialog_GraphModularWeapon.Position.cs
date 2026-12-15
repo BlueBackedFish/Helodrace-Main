@@ -83,6 +83,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 Widgets.DrawLine(new Vector2(p.X, p.Y - halfH).ToGame(), new Vector2(p.X, p.Y + halfH).ToGame(),
                     tick.ToGame(), mine ? 2.5f : 1.5f);
             }
+            // The rail slots the part's screws sit in.
+            foreach (int screw in pos.link.ScrewSlots(socket.stepPixels))
+            {
+                Vector2 p = ToScreen(parentOrigin + new Vector2((node.step + screw) * socket.stepPixels, 0f));
+                Widgets.DrawBoxSolidWithOutline(new Rect(p.X - 3.5f, p.Y - 3.5f, 7f, 7f).ToGame(),
+                    HighlightSelected.ToGame(), Color.white.ToGame(), 1);
+            }
         }
 
         /// <summary>Discrete rail-slot / stock-tube position fine-tuning bar above the preview status bar.</summary>
@@ -130,7 +137,7 @@ namespace Helodrace.ModernWar.ModularGraph
             GUI.color = Color.white.ToGame();
 
             // Right reset button.
-            int defaultStep = Math.Clamp(pos.link.defaultStep, minStep, maxStep);
+            int defaultStep = node.DefaultStep;
             string resetLabel = "HDG_Position_Reset".Translate();
             float resetW = Mathf.Max(54f, Text.CalcSize(resetLabel).x + 14f);
             Rect resetRect = new Rect(positionBarRect.xMax - pad - resetW, innerY, resetW, innerH);

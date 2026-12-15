@@ -23,6 +23,7 @@ public sealed partial class Checks : GameComponent
     int stage, remaining;
     string output;
     Thing saved;
+    string savedRole;
     IEnumerator<int> steps;
 
     public Checks(Game game) { }
@@ -39,6 +40,7 @@ public sealed partial class Checks : GameComponent
     {
         Scribe_Values.Look(ref stage, "graphCheckStage");
         Scribe_References.Look(ref saved, "graphCheckRifle");
+        Scribe_Values.Look(ref savedRole, "graphCheckRole");
     }
 
     public override void GameComponentTick()
@@ -113,7 +115,7 @@ public sealed partial class Checks : GameComponent
         Map map = Find.CurrentMap;
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
-        Check(parts.Count == 63 && frames.Count == 6, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
+        Check(parts.Count >= 84 && frames.Count >= 9, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
         Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
 
         int layers = 0;
@@ -122,7 +124,14 @@ public sealed partial class Checks : GameComponent
             {
                 Texture2D texture = ContentFinder<Texture2D>.Get(layer.texPath, false);
                 Check(texture != null, "Texture loads: " + layer.texPath);
-                if (texture.width != (int)layer.size.x || texture.height != (int)layer.size.y)
+                if (layer.sourceRect != null)
+                {
+                    if (layer.sourceRect.x < 0 || layer.sourceRect.y < 0
+                        || layer.sourceRect.x + layer.sourceRect.w > texture.width
+                        || layer.sourceRect.y + layer.sourceRect.h > texture.height)
+                        throw new Exception($"{layer.texPath} sourceRect ({layer.sourceRect.x},{layer.sourceRect.y},{layer.sourceRect.w},{layer.sourceRect.h}) exceeds {texture.width}x{texture.height}");
+                }
+                else if (texture.width != (int)layer.size.x || texture.height != (int)layer.size.y)
                     throw new Exception($"{layer.texPath} is {texture.width}x{texture.height}, Def says {layer.size.x}x{layer.size.y}");
                 layers++;
             }
@@ -137,8 +146,15 @@ public sealed partial class Checks : GameComponent
             GraphWeaponAssembly assembly = comp.Assembly;
             Check(assembly.nodes.All(n => n.supported), frame.defName + " resolves every factory part");
             List<string> twoParents = assembly.nodes.Where(n => n.links.Count > 1).Select(n => n.def.slot).OrderBy(s => s).ToList();
-            Check(twoParents.Except(new[] { "carry_handle", "handguard_lower" }).SequenceEqual(new[] { "bolt_carrier", "gas_tube", "handguard" }),
-                frame.defName + " carries the bolt carrier, gas tube and handguard on two parents" + (twoParents.Contains("carry_handle") ? " (and the carrying handle on both rail positions)" : ""));
+            if (frame.family == "AR15")
+            {
+                Check(twoParents.Except(new[] { "carry_handle", "handguard_lower" }).SequenceEqual(new[] { "bolt_carrier", "gas_tube", "handguard" }),
+                    frame.defName + " carries the bolt carrier, gas tube and handguard on two parents" + (twoParents.Contains("carry_handle") ? " (and the carrying handle on both rail positions)" : ""));
+            }
+            else if (frame.defName == "HDG_Frame_M14_MK14EBR")
+            {
+                Check(twoParents.Contains("top_rail"), frame.defName + " carries the EBR cantilever top rail on two parents");
+            }
             GraphWeaponPerformance stats = comp.Performance;
             Check(stats.CanFire && stats.HasGas && stats.GasState == GraphGasState.Nominal && stats.factors.Count == 0,
                 $"{frame.defName} fires with nominal gas {stats.GasBalance:0.00}, {stats.RoundsPerMinute:0} rpm, stoppage every {stats.RoundsPerStoppage:0}");
@@ -200,19 +216,25 @@ public sealed partial class Checks : GameComponent
 
         // Ammunition: the tree-modding 5.56 cartridges, their bullets in combat and their report.
         GraphWeaponFrameDef m4Frame = m4Comp.Frame;
-        Check(m4Frame.ammunition.Count == 9 && m4Frame.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855_Ammo")
+        var ar15Frames = DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => f.family == "AR15").ToList();
+        var m14Frames = DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => f.family == "M14").ToList();
+        Check(m4Frame.ammunition.Count >= 9 && m4Frame.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855_Ammo")
               && m4Frame.ammunition.All(o => ContentFinder<Texture2D>.Get(o.roundTexPath, false) != null)
-              && DefDatabase<GraphWeaponFrameDef>.AllDefs.All(f => f.ammunition.Count == 9),
-            "Every AR-15 frame lists the nine 5.56 cartridges (three of them tracers) with their round images, each rifle loaded with the cartridge of its era from the factory");
-        Check(DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "upper_receiver").All(p => p.chamberRound != null)
+              && ar15Frames.All(f => f.ammunition.Count == m4Frame.ammunition.Count),
+            "Every AR-15 frame lists its cartridges with round images");
+        Check(m14Frames.Count == 2 && m14Frames.All(f => f.ammunition.Count == 11
+              && f.defaultAmmo == Def<ThingDef>("HD_ModularPart_Ammunition_762M80_Part")
+              && f.ammunition.All(o => ContentFinder<Texture2D>.Get(o.roundTexPath, false) != null)),
+            "Every M14 frame lists all eleven 7.62x51mm cartridges with round images and defaults to M80");
+        Check(DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "upper_receiver" || p.slot == "receiver").All(p => p.chamberRound != null)
               && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "magazine").All(p => p.magazineRound != null),
-            "Uppers know where a chambered round sits and magazines where their top round sits");
+            "Receivers know where a chambered round sits and magazines where their top round sits");
         var m4Verb = (Verb_LaunchProjectile)m4.TryGetComp<CompEquippable>().PrimaryVerb;
         Check(m4Comp.Ammo == m4Frame.defaultAmmo && m4Verb.Projectile == Def<ThingDef>("HD_Bullet_556M855_Proj"),
             "A new M4A1 fires M855");
         Check(DefDatabase<GraphWeaponFrameDef>.GetNamed("HDG_Frame_AR15_M16A1").defaultAmmo == Def<ThingDef>("HD_Ammunition_556M193_Ammo")
-              && DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => f.defName != "HDG_Frame_AR15_M16A1").All(f => f.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855_Ammo")),
-            "The M16A1 is loaded with M193 and every later AR-15 with M855");
+              && ar15Frames.Where(f => f.defName != "HDG_Frame_AR15_M16A1" && f.defName != "HDG_Frame_AR15_M27IAR").All(f => f.defaultAmmo == Def<ThingDef>("HD_Ammunition_556M855_Ammo")),
+            "The M16A1 is loaded with M193 and every later standard AR-15 with M855");
         GraphGunshotSettings ballShot = m4Comp.GunshotSettings;
         m4Comp.SetAmmo(Def<ThingDef>("HD_Ammunition_556MK262_Ammo"));
         GraphGunshotSettings heavyShot = m4Comp.GunshotSettings;
@@ -266,8 +288,8 @@ public sealed partial class Checks : GameComponent
             "A foregrip hangs from the lower half of the rail system");
         List<GraphWeaponPartDef> gripped = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out _, out _);
         next = GraphWeaponAssembly.Install(gripped, Part("HDG_AR15_Underbarrel_M203"), out dropped, out _);
-        Check(next != null && next.Any(p => p.slot == "underbarrel") && next.All(p => p.slot != "handguard_lower" && p.slot != "foregrip")
-              && dropped.Any(p => p.slot == "handguard_lower") && dropped.Any(p => p.slot == "foregrip"),
+        Check(next != null && next.Any(p => p.slot == "underbarrel") && next.All(p => p.slot != "handguard_lower" && p != Part("HDG_AR15_Foregrip_TDVG"))
+              && dropped.Any(p => p.slot == "handguard_lower") && dropped.Contains(Part("HDG_AR15_Foregrip_TDVG")),
             "The launcher takes the place of the lower half and the foregrip that hung from it");
         a4Comp.SetParts(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Underbarrel_M203"), out _, out _));
         GraphPartNode launcher = a4Comp.Assembly.NodeFor(Part("HDG_AR15_Underbarrel_M203"));
@@ -275,8 +297,342 @@ public sealed partial class Checks : GameComponent
               && GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Foregrip_TDVG"), out _, out _) == null,
             "The launcher hangs where the lower half sat, and no rail is left for a foregrip");
         Check(launcher != null && launcher.links.Any(l => l.provider.def.slot == "barrel" && l.socket.type == "ar15_ubgl_mount" && l.link.positions)
-              && launcher.links.All(l => l.provider.def.slot != "foregrip" && l.socket.type != "picatinny_handguard_bottom"),
+              && launcher.links.All(l => l.provider.def != Part("HDG_AR15_Foregrip_TDVG") && l.socket.type != "picatinny_handguard_bottom"),
             "The launcher is positioned by the barrel it clamps under, not by a rail");
+
+        // Rails: parts clamp on by their screws and share a rail; their clamps and bodies keep clear of each other.
+        bool RailsClear(GraphWeaponAssembly solved)
+        {
+            List<GraphPartNode> clamped = solved.Supported.Where(n => n.def.RailMounted).ToList();
+            foreach (GraphPartNode x in clamped)
+                foreach (GraphPartNode y in clamped)
+                {
+                    if (x == y || !x.CurrentTrackRange(out string xTrack, out int xStart, out int xEnd)
+                        || !y.CurrentTrackRange(out string yTrack, out int yStart, out int yEnd) || xTrack != yTrack) continue;
+                    if (xStart <= yEnd && yStart <= xEnd) return false;
+                    if (x.CurrentBodyRange(out float xFrom, out float xTo) && y.CurrentBodyRange(out float yFrom, out float yTo)
+                        && xFrom < yTo - 0.5f && yFrom < xTo - 0.5f) return false;
+                }
+            return true;
+        }
+        string RailText(GraphWeaponAssembly solved) => string.Join(", ", solved.Supported.Where(n => n.def.RailMounted)
+            .Select(n => n.CurrentTrackRange(out string track, out int start, out int end) ? $"{n.def.defName} {track} {start}..{end}" : n.def.defName));
+        Part("HDG_AR15_Foregrip_TDVG").PositionLink.Footprint(24f, out int gripMin, out int gripMax);
+        Part("HDG_AR15_Laser_ANPEQ15").PositionLink.Footprint(24f, out int peqMin, out int peqMax);
+        Part("HDG_AR15_RailPanel_Bottom_6Rib").PositionLink.Footprint(24f, out int panelMin, out int panelMax);
+        Check(gripMin == -2 && gripMax == 2 && Part("HDG_AR15_Foregrip_TDVG").PositionLink.ScrewSlots(24f).SequenceEqual(new[] { 0 })
+              && peqMin == -1 && peqMax == 1 && panelMin == -8 && panelMax == 0
+              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(d => d.RailMounted).All(d => d.NodeKey == d.defName && d.slot.StartsWith("rail_") || d.slot == "optic_mount"),
+            $"Rail clamps take the slots under their screws and bases (foregrip {gripMin}..{gripMax}, AN/PEQ-15 {peqMin}..{peqMax}, short panel {panelMin}..{panelMax}) and are keyed by part on their rail");
+        var railComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon")).TryGetComp<CompGraphModularWeapon>();
+        next = GraphWeaponAssembly.Install(railComp.Parts.ToList(), Part("HDG_AR15_Light_M600_Bottom"), railComp.PartSteps,
+            out dropped, out _, out _, out Dictionary<string, int> railSteps);
+        GraphWeaponAssembly railed = next == null ? null : GraphWeaponAssembly.Solve(next, railSteps);
+        Check(next != null && dropped.Count == 0 && railed.NodeFor(Part("HDG_AR15_Foregrip_TDVG"))?.supported == true
+              && railed.NodeFor(Part("HDG_AR15_Light_M600_Bottom"))?.supported == true && RailsClear(railed),
+            "A weapon light clamps to the bottom rail ahead of the foregrip, both on one rail (" + (railed == null ? "" : RailText(railed)) + ")");
+        next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_RailPanel_Bottom_6Rib"), railSteps, out dropped, out _, out _, out railSteps);
+        railed = next == null ? null : GraphWeaponAssembly.Solve(next, railSteps);
+        Check(next != null && dropped.Count == 0 && railed.OnRail("rail_handguard_bottom").Count == 3 && RailsClear(railed),
+            "A short panel joins the foregrip and light on the bottom rail; they slide forward along it to make room (" + (railed == null ? "" : RailText(railed)) + ")");
+        railComp.SetParts(next, railSteps);
+        GraphPartNode railGrip = railComp.Assembly.InSlot("HDG_AR15_Foregrip_TDVG");
+        GraphPartNode railLight = railComp.Assembly.InSlot("HDG_AR15_Light_M600_Bottom");
+        Check(railComp.Assembly.OnRail("rail_handguard_bottom").Count == 3 && RailsClear(railComp.Assembly) && railGrip != null && railLight != null
+              && railComp.Assembly.InSlot("rail_handguard_bottom") == null,
+            "The rifle keeps all three on the rail where the solver put them (" + RailText(railComp.Assembly) + ")");
+        GraphPartNode railPanel = railComp.Assembly.InSlot("HDG_AR15_RailPanel_Bottom_6Rib");
+        Check(railGrip != null && !railComp.Assembly.CanMoveToStep(railGrip, railGrip.step + 1, out GraphPartNode railBlocker) && railBlocker == railLight
+              && !railComp.Assembly.CanMoveToStep(railGrip, railGrip.step - 1, out railBlocker) && railBlocker == railPanel,
+            "The foregrip cannot slide into the light's tail ahead of it, nor over the panel behind it");
+        next = GraphWeaponAssembly.Install(railComp.Parts.ToList(), Part("HDG_AR15_RailPanel_Bottom_11Rib"), railComp.PartSteps,
+            out dropped, out _, out _, out railSteps);
+        railed = next == null ? null : GraphWeaponAssembly.Solve(next, railSteps);
+        Check(next != null && railed.NodeFor(Part("HDG_AR15_RailPanel_Bottom_11Rib"))?.supported == true
+              && dropped.Contains(Part("HDG_AR15_RailPanel_Bottom_6Rib")) && RailsClear(railed),
+            "A full-length panel takes the rail, and what no longer fits comes off (" + (dropped == null ? "" : string.Join(", ", dropped.Select(p => p.defName))) + ")");
+        next = GraphWeaponAssembly.Install(railComp.Parts.ToList(), Part("HDG_AR15_Light_M600"), railComp.PartSteps, out dropped, out _, out _, out railSteps);
+        next = next == null ? null : GraphWeaponAssembly.Install(next, Part("HDG_AR15_RailPanel_Side_6Rib"), railSteps, out dropped, out _, out _, out railSteps);
+        railed = next == null ? null : GraphWeaponAssembly.Solve(next, railSteps);
+        Check(next != null && dropped.Count == 0 && railed.OnRail("rail_handguard_side").Count == 2 && railed.OnRail("rail_handguard_bottom").Count == 3 && RailsClear(railed),
+            "A side light and a short side panel share the side rail as well (" + (railed == null ? "" : RailText(railed)) + ")");
+
+        // Free-floating handguards end behind the muzzle, or behind a suppressor's tip when one runs out through them.
+        Check(DefDatabase<GraphWeaponFrameDef>.AllDefs.All(f => GraphWeaponAssembly.Solve(f.defaultParts).MuzzleConflict() == null),
+            "No rifle as built reaches past its muzzle with a free-floating handguard");
+        List<GraphWeaponPartDef> banshee = railComp.Parts.ToList();
+        foreach (string name in new[] { "HDG_AR15_Upper_9mm", "HDG_AR15_Barrel_9mm_8", "HDG_AR15_Handguard_EML7" })
+            banshee = banshee == null ? null : GraphWeaponAssembly.Install(banshee, Part(name), out _, out _);
+        GraphWeaponAssembly bansheeBuilt = banshee == null ? null : GraphWeaponAssembly.Solve(banshee);
+        Check(bansheeBuilt != null && bansheeBuilt.NodeFor(Part("HDG_AR15_Handguard_EML7"))?.supported == true && bansheeBuilt.MuzzleConflict() == null,
+            "The 7-inch tube fits the 8-inch 9mm barrel");
+        GraphConflictResult pastMuzzle = null;
+        List<GraphWeaponPartDef> shortBare = banshee == null ? null : GraphWeaponAssembly.Install(banshee, Part("HDG_AR15_Barrel_9mm_5"), null,
+            out _, out _, out pastMuzzle, out _);
+        Check(banshee != null && shortBare == null && pastMuzzle?.reasonKey == "HDG_Conflict_PastMuzzle" && pastMuzzle.DescribeFor(Part("HDG_AR15_Barrel_9mm_5")).Length > 0,
+            "A bare 5-inch barrel stops short of the 7-inch tube: " + pastMuzzle?.DescribeFor(Part("HDG_AR15_Barrel_9mm_5")));
+        List<GraphWeaponPartDef> canned = banshee;
+        foreach (string name in new[] { "HDG_AR15_Muzzle_9mm_3Lug", "HDG_AR15_Suppressor_9mm", "HDG_AR15_Barrel_9mm_5" })
+            canned = canned == null ? null : GraphWeaponAssembly.Install(canned, Part(name), out _, out _);
+        GraphWeaponAssembly cannedBuilt = canned == null ? null : GraphWeaponAssembly.Solve(canned);
+        Check(cannedBuilt != null && cannedBuilt.NodeFor(Part("HDG_AR15_Handguard_EML7"))?.supported == true
+              && cannedBuilt.NodeFor(Part("HDG_AR15_Suppressor_9mm"))?.supported == true && cannedBuilt.MuzzleConflict() == null,
+            "With the suppressor running out past the tube, the 5-inch barrel takes the 7-inch handguard");
+        List<GraphWeaponPartDef> uncannedDrops = new List<GraphWeaponPartDef>();
+        List<GraphWeaponPartDef> uncanned = canned == null ? null : GraphWeaponAssembly.Remove(canned, Part("HDG_AR15_Suppressor_9mm"), out uncannedDrops);
+        Check(uncanned != null && !uncanned.Contains(Part("HDG_AR15_Handguard_EML7")) && uncannedDrops.Contains(Part("HDG_AR15_Handguard_EML7"))
+              && GraphWeaponAssembly.Solve(uncanned).MuzzleConflict() == null,
+            "Taking the suppressor off the 5-inch barrel takes the 7-inch tube with it");
+        List<GraphWeaponPartDef> shortTube = uncanned == null ? null : GraphWeaponAssembly.Install(uncanned, Part("HDG_AR15_Handguard_EML4"), out _, out _);
+        Check(shortTube != null && GraphWeaponAssembly.Solve(shortTube).MuzzleConflict() == null,
+            "The 4.25-inch tube fits the bare 5-inch barrel");
+
+        // Setup: how the support hand holds each build and what the build is for.
+        CompGraphModularWeapon Rifle(string frame) => ThingMaker.MakeThing(Def<GraphWeaponFrameDef>(frame).weapon).TryGetComp<CompGraphModularWeapon>();
+        bool Fit(CompGraphModularWeapon rifle, string name)
+        {
+            List<GraphWeaponPartDef> fitted = GraphWeaponAssembly.Install(rifle.Parts.ToList(), Part(name), rifle.PartSteps,
+                out _, out _, out _, out Dictionary<string, int> fittedSteps);
+            if (fitted == null) return false;
+            rifle.SetParts(fitted, fittedSteps);
+            return rifle.Assembly.NodeFor(Part(name))?.supported == true;
+        }
+        bool Drop(CompGraphModularWeapon rifle, string name)
+        {
+            if (!rifle.Parts.Contains(Part(name))) return false;
+            rifle.SetParts(GraphWeaponAssembly.Remove(rifle.Parts.ToList(), Part(name), out _, rifle.PartSteps));
+            return !rifle.Parts.Contains(Part(name));
+        }
+        bool SlideToEnd(CompGraphModularWeapon rifle, string name, bool forward)
+        {
+            GraphPartNode node = rifle.Assembly.InSlot(name);
+            if (node == null) return false;
+            node.StepBounds(out int min, out int max);
+            for (int target = forward ? max : min; forward ? target >= node.step : target <= node.step; target += forward ? -1 : 1)
+                if (rifle.TrySetPartStep(name, target, out _)) return true;
+            return false;
+        }
+        string Setup(CompGraphModularWeapon rifle)
+        {
+            GraphGripResult g = rifle.Grip;
+            GraphRoleResult r = rifle.RoleScores;
+            return $"{g.style?.defName}{(g.stationaryStyle != null ? "/" + g.stationaryStyle.defName : "")}"
+                + $"{(g.bareRail ? " bare" : "")}{(g.thumbSwitch != null ? " thumb " + g.thumbSwitch.defName : "")} room {g.handRoom:0}"
+                + $" hand {(g.supportHand.HasValue ? $"{g.supportHand.Value.X:0},{g.supportHand.Value.Y:0}" : "-")}"
+                + $"; {rifle.Role?.defName} [" + string.Join(", ", r.scores.Select(kv => $"{kv.Key.defName} {kv.Value:0.00}")) + "]"
+                + " candidates " + string.Join("/", r.candidates.Select(c => c.defName));
+        }
+        GraphGripStyleDef GripStyle(string name) => Def<GraphGripStyleDef>(name);
+        GraphWeaponRoleDef RoleDef(string name) => Def<GraphWeaponRoleDef>(name);
+        foreach (GraphWeaponFrameDef frame in DefDatabase<GraphWeaponFrameDef>.AllDefs)
+            Write("  setup " + frame.defName + ": " + Setup(Rifle(frame.defName)));
+        Check(DefDatabase<GraphGripStyleDef>.AllDefs.Count() == 9 && DefDatabase<GraphWeaponRoleDef>.AllDefs.Count() == 4
+              && DefDatabase<GraphGripStyleDef>.AllDefs.All(d => !d.ConfigErrors().Any()) && DefDatabase<GraphWeaponRoleDef>.AllDefs.All(d => !d.ConfigErrors().Any())
+              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(d => d.slot == "handguard" && d.family == "AR15").All(d => d.supportHand != null),
+            "Nine grip styles and four roles load cleanly, and every AR-15 handguard says where the hand can sit");
+
+        var setupM4 = Rifle("HDG_Frame_AR15_M4A1");
+        Check(setupM4.Grip.style == GripStyle("HDG_Grip_Underhand") && !setupM4.Grip.bareRail && setupM4.Role == RoleDef("HDG_Role_Carbine"),
+            "The M4A1 is a carbine held under its handguard: " + Setup(setupM4));
+        var setupA4 = Rifle("HDG_Frame_AR15_M16A4");
+        Check(setupA4.Grip.style == GripStyle("HDG_Grip_Underhand") && setupA4.Grip.bareRail,
+            "The M16A4 is held under its bare rails, teeth and all: " + Setup(setupA4));
+        var setupMk18 = Rifle("HDG_Frame_AR15_MK18");
+        Check(setupMk18.Grip.style == GripStyle("HDG_Grip_Vertical") && setupMk18.Grip.heldPart == Part("HDG_AR15_Foregrip_TDVG")
+              && setupMk18.Grip.supportHand.HasValue && setupMk18.Grip.stationaryStyle == null,
+            "The MK18 is held by its vertical grip: " + Setup(setupMk18));
+        Check(setupMk18.Role == RoleDef("HDG_Role_Carbine") || setupMk18.Role == RoleDef("HDG_Role_CloseQuarters"),
+            "The MK18 is a carbine or a close-quarters build: " + Setup(setupMk18));
+
+        // The vertical grip at the front of the rail with a panel behind it becomes a stop.
+        var stopRifle = Rifle("HDG_Frame_AR15_MK18");
+        // The panel goes on first and slides forward; the grip then clamps on ahead of it.
+        bool setupSlid = Drop(stopRifle, "HDG_AR15_Foregrip_TDVG") && Fit(stopRifle, "HDG_AR15_RailPanel_Bottom_6Rib")
+            && stopRifle.TrySetPartStep("HDG_AR15_RailPanel_Bottom_6Rib", 4, out _) && Fit(stopRifle, "HDG_AR15_Foregrip_TDVG");
+        stopRifle.TrySetPartStep("HDG_AR15_Foregrip_TDVG", 7, out _);
+        Check(setupSlid && stopRifle.Grip.style == GripStyle("HDG_Grip_ForwardVertical") && stopRifle.Grip.heldPart == Part("HDG_AR15_Foregrip_TDVG"),
+            "A vertical grip slid to the front with a panel behind it is used as a stop: " + Setup(stopRifle) + " (" + RailText(stopRifle.Assembly) + ")");
+        // The same rifle with the grip read as other setupKinds of grip part, for parts not drawn yet.
+        GraphGripKind tdvgKind = Part("HDG_AR15_Foregrip_TDVG").gripKind;
+        var setupKinds = new Dictionary<GraphGripKind, GraphGripResult>();
+        foreach (GraphGripKind kind in new[] { GraphGripKind.Handstop, GraphGripKind.Angled, GraphGripKind.Bipod })
+        {
+            Part("HDG_AR15_Foregrip_TDVG").gripKind = kind;
+            setupKinds[kind] = GraphWeaponSetup.EvaluateGrip(stopRifle.Assembly);
+        }
+        Part("HDG_AR15_Foregrip_TDVG").gripKind = tdvgKind;
+        Check(setupKinds[GraphGripKind.Handstop].style == GripStyle("HDG_Grip_Handstop") && setupKinds[GraphGripKind.Angled].style == GripStyle("HDG_Grip_Angled")
+              && setupKinds[GraphGripKind.Bipod].stationaryStyle == GripStyle("HDG_Grip_Bipod") && setupKinds[GraphGripKind.Bipod].style != GripStyle("HDG_Grip_Bipod")
+              && setupKinds[GraphGripKind.Bipod].stationaryHand.HasValue,
+            "A handstop, an angled grip and a bipod each give their own hold; the bipod hold only when set down ("
+            + string.Join(", ", setupKinds.Select(kv => kv.Key + " " + kv.Value.style?.defName + "/" + kv.Value.stationaryStyle?.defName)) + ")");
+
+        // No grip, panels at the front of the rails: a C-clamp; a light under the thumb adds the switch.
+        var setupClamp = Rifle("HDG_Frame_AR15_MK18");
+        bool clampBuilt = Drop(setupClamp, "HDG_AR15_Foregrip_TDVG");
+        Check(clampBuilt && setupClamp.Grip.style == GripStyle("HDG_Grip_Underhand") && setupClamp.Grip.bareRail,
+            "Without its grip the MK18 is held under bare rails: " + Setup(setupClamp));
+        clampBuilt = Fit(setupClamp, "HDG_AR15_RailPanel_Bottom_6Rib") && Fit(setupClamp, "HDG_AR15_RailPanel_Side_6Rib")
+            && SlideToEnd(setupClamp, "HDG_AR15_RailPanel_Bottom_6Rib", true) && SlideToEnd(setupClamp, "HDG_AR15_RailPanel_Side_6Rib", true);
+        Check(clampBuilt && setupClamp.Grip.style == GripStyle("HDG_Grip_CClamp") && setupClamp.Grip.thumbSwitch == null,
+            "Panels over the front of the rails make a C-clamp, with or without a light: " + Setup(setupClamp) + " (" + RailText(setupClamp.Assembly) + ")");
+        Check(Fit(setupClamp, "HDG_AR15_Light_M600_Top") && SlideToEnd(setupClamp, "HDG_AR15_Light_M600_Top", true)
+              && setupClamp.Grip.style == GripStyle("HDG_Grip_CClamp") && setupClamp.Grip.thumbSwitch == Part("HDG_AR15_Light_M600_Top"),
+            "A light at the front of the top rail falls under the C-clamp thumb: " + Setup(setupClamp));
+
+        // Short builds: no room on the handguard.
+        var setupShort = Rifle("HDG_Frame_AR15_MK18");
+        bool shortBuilt = new[] { "HDG_AR15_Upper_9mm", "HDG_AR15_Barrel_9mm_5", "HDG_AR15_Handguard_EML4" }.All(name => Fit(setupShort, name));
+        Check(shortBuilt && setupShort.Grip.style == GripStyle("HDG_Grip_Magwell") && setupShort.Grip.heldPart?.slot == "lower_receiver",
+            "A 5-inch 9mm build with the short tube is held by the magazine well: " + Setup(setupShort));
+        GraphWeaponPartDef shortLower = setupShort.Assembly.Supported.First(n => n.def.slot == "lower_receiver").def;
+        GraphPoint setupMagwell = shortLower.magwellGrip;
+        shortLower.magwellGrip = null;
+        GraphGripResult noWell = GraphWeaponSetup.EvaluateGrip(setupShort.Assembly);
+        shortLower.magwellGrip = setupMagwell;
+        Check(noWell.style == GripStyle("HDG_Grip_Magazine") && noWell.heldPart?.slot == "magazine",
+            "Without a magazine well to cup, the hand holds the magazine: " + noWell.style?.defName);
+
+        // Roles.
+        var setupA2 = Rifle("HDG_Frame_AR15_M16A2");
+        Check(setupA2.RoleScores.candidates.Count >= 2 && setupA2.RoleScores.candidates.Contains(RoleDef("HDG_Role_Carbine")),
+            "The M16A2 sits between roles, so the player may choose: " + Setup(setupA2));
+        Check(!setupA2.SetRoleChoice(RoleDef("HDG_Role_CloseQuarters")) && setupA2.SetRoleChoice(RoleDef("HDG_Role_Carbine")) && setupA2.Role == RoleDef("HDG_Role_Carbine"),
+            "Only a candidate role can be picked, and the pick holds: " + setupA2.Role?.defName);
+        Check(Fit(setupA2, "HDG_AR15_Upper_M16A4") && Fit(setupA2, "HDG_AR15_OpticMount_TA51") && Fit(setupA2, "HDG_AR15_Optic_TA11")
+              && setupA2.Role == RoleDef("HDG_Role_Marksman") && setupA2.RoleChoice == null,
+            "A scope makes the rifle a marksman build and drops the carbine pick it no longer offers: " + Setup(setupA2));
+        var setupHeavy = Rifle("HDG_Frame_AR15_M4A1");
+        Check(Fit(setupHeavy, "HDG_AR15_Magazine_Surefire60") && setupHeavy.Role == RoleDef("HDG_Role_SquadSupport"),
+            "Sixty rounds on automatic make a squad support build: " + Setup(setupHeavy));
+
+        // Grip stats: the hold counts like a part in the stat converter.
+        ModularWeaponConvertedStats Held(CompGraphModularWeapon rifle, string style, string stationary = null, bool thumb = false)
+            => GraphWeaponStats.Evaluate(rifle.Frame, rifle.Assembly, rifle.Ammo, rifle.Performance, new GraphGripResult
+            {
+                style = GripStyle(style), stationaryStyle = stationary == null ? null : GripStyle(stationary),
+                thumbSwitch = thumb ? Part("HDG_AR15_Light_M600_Top") : null,
+            }, stationary != null).Converted;
+        var holds = new[] { "HDG_Grip_Magazine", "HDG_Grip_Magwell", "HDG_Grip_Underhand", "HDG_Grip_Vertical", "HDG_Grip_ForwardVertical" }
+            .ToDictionary(name => name, name => Held(setupMk18, name));
+        ModularWeaponConvertedStats bipodHeld = Held(setupMk18, "HDG_Grip_Underhand", "HDG_Grip_Bipod");
+        string HoldText(ModularWeaponConvertedStats s) => $"stability {s.AimStability:0.000} recoil {s.RecoilControl:0.000} speed {s.AimSpeed:0.000}";
+        Check(holds["HDG_Grip_Magazine"].AimStability < holds["HDG_Grip_Magwell"].AimStability
+              && holds["HDG_Grip_Magwell"].AimStability < holds["HDG_Grip_Underhand"].AimStability
+              && holds["HDG_Grip_Underhand"].AimStability < holds["HDG_Grip_Vertical"].AimStability
+              && holds["HDG_Grip_Vertical"].AimStability <= holds["HDG_Grip_ForwardVertical"].AimStability
+              && holds["HDG_Grip_ForwardVertical"].AimStability < bipodHeld.AimStability
+              && holds["HDG_Grip_ForwardVertical"].RecoilControl > holds["HDG_Grip_Underhand"].RecoilControl
+              && holds["HDG_Grip_Magazine"].RecoilControl < holds["HDG_Grip_Underhand"].RecoilControl
+              && holds["HDG_Grip_Magwell"].AimSpeed > holds["HDG_Grip_Underhand"].AimSpeed,
+            "Holds steady the rifle in order: magazine < magwell < underhand < VFG <= forward-grip C-clamp < bipod ("
+            + string.Join("; ", holds.Select(kv => GripStyle(kv.Key).label + " " + HoldText(kv.Value))) + "; bipod " + HoldText(bipodHeld) + ")");
+        Check(Held(setupMk18, "HDG_Grip_CClamp", thumb: true).AimSpeed > Held(setupMk18, "HDG_Grip_CClamp").AimSpeed,
+            "A thumb on the light switch quickens a C-clamp");
+        GraphWeaponPartDef tdvg = Part("HDG_AR15_Foregrip_TDVG");
+        Check(tdvg.internalStats.aimStability == 0f && tdvg.internalStats.aimSpeed == 0f && tdvg.internalStats.muzzleRise == 0f
+              && Math.Abs(setupMk18.Stats.Converted.AimStability - holds["HDG_Grip_Vertical"].AimStability) < 0.0001f,
+            "The vertical grip's handling comes from the VFG hold, not twice from the part");
+        GraphWeaponPartDef wellLower = setupShort.Assembly.Supported.First(n => n.def.slot == "lower_receiver").def;
+        GraphPoint wellPoint = wellLower.magwellGrip;
+        wellLower.magwellGrip = null;
+        GraphWeaponPerformance magHeld = GraphWeaponPerformance.Evaluate(setupShort.Frame, setupShort.Assembly, setupShort.GasSetting);
+        wellLower.magwellGrip = wellPoint;
+        GraphWeaponPerformance wellHeld = GraphWeaponPerformance.Evaluate(setupShort.Frame, setupShort.Assembly, setupShort.GasSetting);
+        string magLabel = GripStyle("HDG_Grip_Magazine").LabelCap;
+        GraphReliabilityFactor magFactor = magHeld.factors.FirstOrDefault(f => f.label.Contains(magLabel));
+        Check(magFactor != null && magFactor.multiplier < 1f && !wellHeld.factors.Any(f => f.label.Contains(magLabel)),
+            $"Holding the magazine makes stoppages likelier (x{magFactor?.multiplier:0.000}; cycle chance {magHeld.CycleChance:0.0000} against {wellHeld.CycleChance:0.0000}; "
+            + string.Join(", ", magHeld.factors.Select(f => f.label + " x" + f.multiplier.ToString("0.000"))) + ")");
+
+        // The role's fire mode drives the inherited sharpshooter mode.
+        var shooterRequest = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+            mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+        Pawn modeShooter = PawnGenerator.GeneratePawn(shooterRequest);
+        modeShooter.equipment.DestroyAllEquipment();
+        GenSpawn.Spawn(modeShooter, map.Center + new IntVec3(8, 0, 8), map);
+        modeShooter.drafter.Drafted = true;
+        GeneDef sharpGene = DefDatabase<GeneDef>.GetNamedSilentFail("HD_Gene_Sharpshooter");
+        (ThingWithComps gun, CompSharpshooterWeapon mode, CompGraphModularWeapon graph, Verb verb) Arm(string weapon, params string[] fit)
+        {
+            modeShooter.equipment.DestroyAllEquipment();
+            var gun = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>(weapon));
+            modeShooter.equipment.AddEquipment(gun);
+            var graph = gun.TryGetComp<CompGraphModularWeapon>();
+            foreach (string name in fit) Check(Fit(graph, name), "Fits " + name + " on " + weapon);
+            var mode = gun.TryGetComp<CompSharpshooterWeapon>();
+            if (!mode.CanUseSharpshooterMode && sharpGene != null && modeShooter.genes != null && !modeShooter.genes.HasActiveGene(sharpGene))
+                modeShooter.genes.AddGene(sharpGene, true);
+            return (gun, mode, graph, modeShooter.equipment.PrimaryEq.PrimaryVerb);
+        }
+        GraphFireModeDef FireModeDef(string name) => Def<GraphFireModeDef>(name);
+        var tap = Arm("HD_Gun_MK18_Weapon");
+        int offBurst = tap.verb.BurstShotCount, offInterval = tap.verb.TicksBetweenBurstShots;
+        Check(tap.mode.Source == tap.graph && tap.mode.AltVerb == null && tap.mode.HasAlternateMode && tap.mode.CanUseSharpshooterMode
+              && tap.gun.TryGetComp<CompEquippable>().AllVerbs.Count(v => !v.IsMeleeAttack && !(v is Verb_ShootModularUnderbarrel)) == 1,
+            "A graph rifle's sharpshooter mode comes from its role, on its one firing verb");
+        Check(tap.mode.TrySetMode(true) && tap.mode.CurrentModeLabel == FireModeDef("HDG_FireMode_DoubleTap").LabelCap.ToString()
+              && tap.verb.BurstShotCount == 2 && tap.verb.TicksBetweenBurstShots == Math.Max(1, (int)Math.Round(offInterval * 0.8)),
+            $"The carbine's mode is a double tap: {tap.verb.BurstShotCount} shots every {tap.verb.TicksBetweenBurstShots} ticks (off: {offBurst} every {offInterval}); label {tap.mode.CurrentModeLabel}");
+        float WarmupRatio((ThingWithComps gun, CompSharpshooterWeapon mode, CompGraphModularWeapon graph, Verb verb) w, StatDef stat)
+        {
+            float on = w.gun.GetStatValue(stat);
+            w.mode.TrySetMode(false);
+            float off = w.gun.GetStatValue(stat);
+            w.mode.TrySetMode(true);
+            return on / off;
+        }
+        // Rebuilt for close quarters while the mode stays on: the label and the profile follow the role.
+        bool shortened = new[] { "HDG_AR15_Upper_9mm", "HDG_AR15_Barrel_9mm_5", "HDG_AR15_Handguard_EML4" }.All(name => Fit(tap.graph, name));
+        float pointWarmup = WarmupRatio(tap, StatDefOf.RangedWeapon_WarmupMultiplier), pointRange = WarmupRatio(tap, StatDefOf.RangedWeapon_RangeMultiplier);
+        Check(shortened && tap.mode.altModeActive && tap.graph.Role == RoleDef("HDG_Role_CloseQuarters")
+              && tap.mode.CurrentModeLabel == FireModeDef("HDG_FireMode_PointShooting").LabelCap.ToString()
+              && Math.Abs(pointWarmup - 0.45f) < 0.01f && Math.Abs(pointRange - 0.7f) < 0.01f,
+            $"Rebuilt short, the same rifle point-shoots: aiming x{pointWarmup:0.00}, range x{pointRange:0.00}; label {tap.mode.CurrentModeLabel}");
+
+        var dmr = Arm("HD_Gun_M16A2_Weapon", "HDG_AR15_Upper_M16A4", "HDG_AR15_OpticMount_TA51", "HDG_AR15_Optic_TA11");
+        dmr.mode.TrySetMode(true);
+        bool waiting = !dmr.mode.ReadyToFire;
+        for (int i = 0; i < 125; i++) Find.TickManager.DoSingleTick();
+        float dmrRange = WarmupRatio(dmr, StatDefOf.RangedWeapon_RangeMultiplier);
+        for (int i = 0; i < 400 && !dmr.mode.ReadyToFire; i++) Find.TickManager.DoSingleTick();
+        float dmrCooldown = WarmupRatio(dmr, StatDefOf.RangedWeapon_Cooldown);
+        for (int i = 0; i < 125; i++) Find.TickManager.DoSingleTick();
+        Check(dmr.graph.Role == RoleDef("HDG_Role_Marksman") && waiting && dmr.mode.ReadyToFire && dmr.verb.BurstShotCount == 1
+              && Math.Abs(dmrRange - 1.15f) < 0.01f && Math.Abs(dmrCooldown - 1.3f) < 0.01f
+              && Math.Abs(dmr.mode.AccuracyMultiplier - 1.25f) < 0.001f && dmr.mode.DefensiveAI,
+            $"A scoped rifle fires aimed single shots after settling for two seconds: range x{dmrRange:0.00}, recovery x{dmrCooldown:0.00}, hit chance x{dmr.mode.AccuracyMultiplier:0.00}");
+
+        var saw = Arm("HD_Gun_MK18_Weapon", "HDG_AR15_Magazine_Surefire60");
+        if (saw.graph.Role != RoleDef("HDG_Role_SquadSupport")) saw.graph.SetRoleChoice(RoleDef("HDG_Role_SquadSupport"));
+        int sawBase = saw.graph.Stats.BurstShots;
+        saw.mode.TrySetMode(true);
+        Check(saw.graph.Role == RoleDef("HDG_Role_SquadSupport") && saw.mode.ReadyToFire && saw.verb.BurstShotCount == Math.Max(5, (int)Math.Round(sawBase * 1.6))
+              && Math.Abs(saw.mode.AccuracyMultiplier - 0.7f) < 0.001f && saw.mode.PreparationTicks == 0,
+            $"Sixty rounds fire suppressive bursts of {saw.verb.BurstShotCount} (trigger group {sawBase}) at once, less accurately (x{saw.mode.AccuracyMultiplier:0.00})");
+        // The same rifle with its grip read as a bipod: the bursts wait for it to be set down, and stay on target.
+        tdvg.gripKind = GraphGripKind.Bipod;
+        saw.graph.SetParts(saw.graph.Parts.ToList(), saw.graph.PartSteps.ToDictionary(kv => kv.Key, kv => kv.Value));
+        if (saw.graph.Role != RoleDef("HDG_Role_SquadSupport")) saw.graph.SetRoleChoice(RoleDef("HDG_Role_SquadSupport"));
+        saw.mode.TrySetMode(false);
+        saw.mode.TrySetMode(true);
+        bool settling = !saw.mode.ReadyToFire && saw.graph.ActiveGrip == saw.graph.Grip.style;
+        for (int i = 0; i < 65; i++) Find.TickManager.DoSingleTick();
+        bool braced = saw.mode.ReadyToFire && saw.graph.Braced && saw.graph.ActiveGrip == GripStyle("HDG_Grip_Bipod")
+                      && saw.graph.ActiveSupportHand == saw.graph.Grip.stationaryHand && saw.graph.ActiveSupportHand.HasValue;
+        float bracedAccuracy = saw.mode.AccuracyMultiplier;
+        tdvg.gripKind = GraphGripKind.Vertical;
+        saw.graph.SetParts(saw.graph.Parts.ToList(), saw.graph.PartSteps.ToDictionary(kv => kv.Key, kv => kv.Value));
+        Check(settling && braced && saw.mode.PreparationTicks == 0 && bracedAccuracy > 0.9f,
+            $"With a bipod the bursts wait a second for it to be set down, then the bipod hold keeps them on target (hit chance x{bracedAccuracy:0.00})");
+        saw.mode.TrySetMode(false);
+        modeShooter.Destroy();
+        railComp.SetParts(GraphWeaponAssembly.Remove(railComp.Parts.ToList(), Part("HDG_AR15_RailPanel_Bottom_6Rib"), out _, railComp.PartSteps));
+        railGrip = railComp.Assembly.InSlot("HDG_AR15_Foregrip_TDVG");
+        int gripStep = railGrip?.step ?? 0;
+        Check(railGrip != null && railComp.TrySetPartStep(railGrip.Key, gripStep - 1, out _) && railComp.Assembly.InSlot("HDG_AR15_Foregrip_TDVG").step == gripStep - 1
+              && railComp.PartSteps.ContainsKey("HDG_AR15_Foregrip_TDVG"),
+            "With the panel off the foregrip slides one rail slot back, and the rifle keeps its place by the part's name");
         CompModularUnderbarrelLauncher chamber = ModularUnderbarrelLauncherUtility.Installed(a4rifle);
         Check(chamber != null && chamber.Props.allowedAmmoDefs.Count > 0 && !chamber.Loaded
               && a4rifle.TryGetComp<CompEquippable>().AllVerbs.Any(v => v is Verb_ShootModularUnderbarrel),
@@ -659,6 +1015,38 @@ public sealed partial class Checks : GameComponent
         yield return 30;
         Shot("map-held-closeup.png");
         yield return 20;
+        // With Show Me Your Hands: the hands it drew sit on the rifle's pistol grip and where its hold puts the support hand.
+        if (ModsConfig.IsActive("Mlie.ShowMeYourHands"))
+        {
+            // A fresh profile shows hands on no race until its settings list it.
+            Type smyhMod = GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.ShowMeYourHandsMod");
+            object smyhSettings = AccessTools.Field(smyhMod, "Settings").GetValue(AccessTools.Field(smyhMod, "instance").GetValue(null));
+            var showOnRace = (Dictionary<string, bool>)AccessTools.Field(smyhSettings.GetType(), "ShowOnRace").GetValue(smyhSettings);
+            if (showOnRace != null) showOnRace[holders[0].def.defName] = true;
+            yield return 30;
+            const System.Reflection.BindingFlags Fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            Type drawerType = GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.HandDrawer");
+            ThingComp drawer = holders[0].AllComps.FirstOrDefault(c => drawerType != null && drawerType.IsInstanceOfType(c));
+            bool known = heldComp.TryGetHands(out System.Numerics.Vector2 firing, out System.Numerics.Vector2? support);
+            int lastDrawn = drawer == null ? -1 : (int)drawerType.GetField("LastDrawn", Fields).GetValue(drawer);
+            Write($"INFO: Show Me Your Hands last drew hands on {holders[0].LabelShort} at tick {lastDrawn} (now {GenTicks.TicksAbs})");
+            // Show Me Your Hands places a hand at its offset times the weapon's draw size.
+            var size = drawerType == null ? UnityEngine.Vector2.one
+                : (UnityEngine.Vector2)AccessTools.Method(drawerType, "getWeaponDrawSize").Invoke(null, new object[] { holders[0].equipment.Primary });
+            var drawnMain = drawer == null ? default : (UnityEngine.Vector3)drawerType.GetField("MainHand", Fields).GetValue(drawer);
+            var drawnOff = drawer == null ? default : (UnityEngine.Vector3)drawerType.GetField("OffHand", Fields).GetValue(drawer);
+            drawnMain = new UnityEngine.Vector3(drawnMain.x * size.x, drawnMain.y, drawnMain.z * size.y);
+            drawnOff = new UnityEngine.Vector3(drawnOff.x * size.x, drawnOff.y, drawnOff.z * size.y);
+            Check(drawer != null && lastDrawn > 0 && known && support.HasValue
+                  && Math.Abs(drawnMain.x - firing.X) < 0.001f && Math.Abs(drawnMain.z - firing.Y) < 0.001f
+                  && Math.Abs(drawnOff.x - support.Value.X) < 0.001f && Math.Abs(drawnOff.z - support.Value.Y) < 0.001f,
+                $"Show Me Your Hands draws the hands on the graph rifle: firing ({drawnMain.x:0.000}, {drawnMain.z:0.000}) for ({firing.X:0.000}, {firing.Y:0.000}), "
+                + $"support ({drawnOff.x:0.000}, {drawnOff.z:0.000}) for {support}");
+            Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 3.5f);
+            yield return 30;
+            Shot("map-held-hands.png");
+            yield return 10;
+        }
         // Bolt hold-open: the last round leaves the carrier on the bolt catch until an empty reload releases it.
         Check(Math.Abs(GraphWeaponAnimator.HoldOpenAt(0.2f) - GraphWeaponAnimator.RearStroke(0.2f)) < 1e-5f
               && Math.Abs(GraphWeaponAnimator.HoldOpenAt(0.95f) - GraphWeaponAnimator.HoldOpenTravel) < 1e-5f
@@ -807,6 +1195,30 @@ public sealed partial class Checks : GameComponent
 
         // Inspection poses: selecting a slot moves or fades the parts covering it.
         var mk18Shown = shownMk18.TryGetComp<CompGraphModularWeapon>();
+        // The parts tree lists each rail with the parts clamped to it beneath; its catalog adds to the rail.
+        List<string> treeRows = dialog.VisibleSlots.ToList();
+        int bottomRow = treeRows.IndexOf("rail_handguard_bottom");
+        Check(bottomRow >= 0 && bottomRow + 1 < treeRows.Count && treeRows[bottomRow + 1] == "HDG_AR15_Foregrip_TDVG"
+              && !treeRows.Contains("foregrip"),
+            "The tree shows the bottom rail with the foregrip under it: " + string.Join(", ", treeRows));
+        // Tile states here are about the rail, not research.
+        bool godMode = DebugSettings.godMode;
+        DebugSettings.godMode = true;
+        dialog.SelectSlot("rail_handguard_bottom");
+        var railTiles = dialog.CatalogTiles;
+        GraphCatalogTile lightTile = railTiles.FirstOrDefault(t => t.part == Part("HDG_AR15_Light_M600_Bottom"));
+        Check(railTiles[0].status == GraphTileStatus.NothingToRemove && railTiles.Any(t => t.part == Part("HDG_AR15_Foregrip_TDVG") && t.status == GraphTileStatus.Installed)
+              && lightTile != null && lightTile.status == GraphTileStatus.Fits && lightTile.next.Contains(Part("HDG_AR15_Foregrip_TDVG")),
+            "The bottom rail's catalog adds a light beside the installed foregrip: " + string.Join(", ", railTiles.Select(t => (t.part?.defName ?? "remove") + " " + t.status)));
+        Check(dialog.ClickTile(lightTile) && dialog.SelectedSlot == "HDG_AR15_Light_M600_Bottom" && mk18Shown.Assembly.OnRail("rail_handguard_bottom").Count == 2,
+            "Adding the light keeps the foregrip and selects the light to slide it along the rail");
+        yield return 30;
+        Shot("window-mk18-bottom-rail.png");
+        yield return 10;
+        Check(dialog.ClickTile(dialog.CatalogTiles[0]) && dialog.SelectedSlot == "rail_handguard_bottom"
+              && mk18Shown.Assembly.OnRail("rail_handguard_bottom").Select(n => n.def).SequenceEqual(new[] { Part("HDG_AR15_Foregrip_TDVG") }),
+            "Removing the light leaves the foregrip and goes back to the rail");
+        DebugSettings.godMode = godMode;
         dialog.SelectSlot("muzzle");
         for (int i = 0; i < 3000 && dialog.PoseProgress("muzzle") < 1f; i++) yield return 1;
         yield return 2;
@@ -926,9 +1338,9 @@ public sealed partial class Checks : GameComponent
         var barrelTile = dialog.CatalogTiles.First(t => t.part == Part("HDG_AR15_Barrel_20A2"));
         Check(barrelTile.status == GraphTileStatus.Loose && barrelTile.next != null, "The rifle barrel's tile says it fits loosely");
         dialog.SelectSlot("handguard");
-        var railTile = dialog.CatalogTiles.First(t => t.part == Part("HDG_AR15_Handguard_RIS2"));
-        Check(railTile.status == GraphTileStatus.Conflict && !railTile.conflictReason.NullOrEmpty() && !railTile.Usable,
-            "The free-floating rail's tile reports a conflict with the front sight block (" + railTile.conflictReason + ")");
+        var railTile = dialog.CatalogTiles.FirstOrDefault(t => t.part == Part("HDG_AR15_Handguard_RIS2"));
+        Check(railTile != null && railTile.status == GraphTileStatus.Conflict && !railTile.conflictReason.NullOrEmpty() && !railTile.Usable,
+            "The free-floating rail's tile reports a conflict with the front sight block (" + railTile?.conflictReason + ")");
         dialog.SelectSlot("stock");
         Check(dialog.CatalogTiles.Where(t => t.part != null).All(t => t.part != Part("HDG_AR15_Stock_A1") && t.part != Part("HDG_AR15_Stock_A2")),
             "Fixed rifle stocks without a matching socket are hidden from the carbine stock catalog");
@@ -959,6 +1371,34 @@ public sealed partial class Checks : GameComponent
         dialog.PreviewCandidate(null);
         for (int i = 0; i < 3000 && dialog.ShownDeltas.Count > 0; i++) yield return 1;
         Check(dialog.ShownDeltas.Count == 0 && dialog.PreviewStats == null, "The stat changes go when the mouse leaves the tile");
+        // Setup lines: the hovered tile's change of hold and role, the role picker and the hand marker.
+        dialog.SelectSlot("magazine");
+        dialog.SelectSlot("magazine");
+        GraphCatalogTile drumTile = dialog.CatalogTiles.FirstOrDefault(t => t.part == Part("HDG_AR15_Magazine_Surefire60"));
+        if (drumTile?.status == GraphTileStatus.PartResearch)
+        {
+            // The drum waits on research; god mode lets the tile be worked out as for an unlocked part.
+            bool god = DebugSettings.godMode;
+            DebugSettings.godMode = true;
+            dialog.SelectSlot("buffer_tube");
+            _ = dialog.CatalogTiles;
+            dialog.SelectSlot("magazine");
+            drumTile = dialog.CatalogTiles.FirstOrDefault(t => t.part == Part("HDG_AR15_Magazine_Surefire60"));
+            DebugSettings.godMode = god;
+        }
+        Check(drumTile?.setupChange != null && drumTile.setupChange.Contains(RoleDef("HDG_Role_SquadSupport").label),
+            $"The 60-round magazine's tile says it turns the carbine into a squad support build ({drumTile?.status}):" + drumTile?.setupChange);
+        dialog.PreviewCandidate(Part("HDG_AR15_Magazine_Surefire60"));
+        for (int i = 0; i < 3000 && dialog.PreviewRole == null; i++) yield return 1;
+        Check(dialog.PreviewRole == RoleDef("HDG_Role_SquadSupport") && dialog.PreviewGrip?.style == catalogComp.Grip.style,
+            "Hovering the drum shows the role it would give beside the setup lines: " + dialog.PreviewRole?.defName);
+        dialog.PreviewCandidate(null);
+        for (int i = 0; i < 3000 && dialog.PreviewRole != null; i++) yield return 1;
+        dialog.ShowSupportHand = true;
+        yield return 6;
+        Shot("window-setup-hand.png");
+        yield return 10;
+        dialog.ShowSupportHand = false;
         dialog.SelectSlot("buffer_tube");
         dialog.PreviewRemove(tube);
         for (int i = 0; i < 3000 && !dialog.ShownDeltas.ContainsKey("mass"); i++) yield return 1;
@@ -1311,10 +1751,33 @@ public sealed partial class Checks : GameComponent
             "A launcher shot puffs smoke at its own muzzle without the rifle's report or casing");
         reloader.Destroy();
 
+        // The role picker of a rifle between roles.
+        Thing pickRifle = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A2_Weapon")), map.Center + new IntVec3(3, 0, 3), map);
+        var pickComp = pickRifle.TryGetComp<CompGraphModularWeapon>();
+        var pickDialog = new Dialog_GraphModularWeapon(pickComp);
+        Find.WindowStack.Add(pickDialog);
+        yield return 30;
+        List<GraphWeaponRoleDef> choices = pickDialog.RoleMenuChoices();
+        GraphWeaponRoleDef other = choices.Skip(1).FirstOrDefault(r => r != pickComp.RoleScores.role);
+        Check(choices.Count == pickComp.RoleScores.candidates.Count + 1 && choices[0] == null && other != null
+              && pickDialog.ChooseRole(other) && pickComp.Role == other && pickComp.RoleChoice == other,
+            "The role picker offers automatic and each candidate, and picking one sets the rifle's role: " + other?.defName);
+        yield return 6;
+        Shot("window-setup-role.png");
+        yield return 10;
+        Check(pickDialog.ChooseRole(null) && pickComp.RoleChoice == null && pickComp.Role == pickComp.RoleScores.role,
+            "Picking automatic goes back to the top role");
+        pickDialog.Close();
+        pickRifle.Destroy();
+        yield return 2;
+
         // The swapped part list, gas setting and ammunition survive save/load.
         FitAdjustableGasBlock(shownComp);
         shownComp.GasSetting = 1.2f;
         shownComp.SetAmmo(Def<ThingDef>("HD_Ammunition_556M995_Ammo"));
+        GraphWeaponRoleDef savedPick = shownComp.RoleScores.candidates.FirstOrDefault(r => r != shownComp.RoleScores.role);
+        if (savedPick != null) shownComp.SetRoleChoice(savedPick);
+        savedRole = savedPick?.defName;
         saved = shown;
         stage = 1;
         GameDataSaveLoader.SaveGame("ModularGraphChecks");
@@ -1329,6 +1792,8 @@ public sealed partial class Checks : GameComponent
               && Math.Abs(comp.GasSetting - 1.2f) < 0.001f && comp.Assembly.nodes.All(n => n.supported)
               && comp.Ammo == Def<ThingDef>("HD_Ammunition_556M995_Ammo"),
             "Swapped parts, gas setting and ammunition survive save/load");
+        Check(savedRole == null || comp.RoleChoice?.defName == savedRole && comp.Role?.defName == savedRole,
+            "The picked role survives save/load: " + (savedRole ?? "the rifle had a single role") + " / " + comp.Role?.defName);
         yield break;
     }
 

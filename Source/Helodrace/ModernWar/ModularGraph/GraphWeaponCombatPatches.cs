@@ -12,8 +12,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public static void Postfix(Verb __instance, ref int __result)
         {
             if (__instance is Verb_ShootModularUnderbarrel) return;
-            GraphWeaponStats stats = __instance?.EquipmentSource?.TryGetComp<CompGraphModularWeapon>()?.Stats;
-            if (stats != null && stats.BurstIntervalTicks > 0) __result = stats.BurstIntervalTicks;
+            CompGraphModularWeapon comp = __instance?.EquipmentSource?.TryGetComp<CompGraphModularWeapon>();
+            GraphWeaponStats stats = comp?.Stats;
+            if (stats == null) return;
+            __result = comp.ModeBurstInterval(stats.BurstIntervalTicks > 0 ? stats.BurstIntervalTicks : __result);
         }
     }
 
@@ -26,8 +28,9 @@ namespace Helodrace.ModernWar.ModularGraph
         public static void Postfix(Verb __instance, ref int __result)
         {
             if (__instance is Verb_ShootModularUnderbarrel) return;
-            GraphWeaponStats stats = __instance?.EquipmentSource?.TryGetComp<CompGraphModularWeapon>()?.Stats;
-            if (stats != null) __result = stats.BurstShots;
+            CompGraphModularWeapon comp = __instance?.EquipmentSource?.TryGetComp<CompGraphModularWeapon>();
+            GraphWeaponStats stats = comp?.Stats;
+            if (stats != null) __result = comp.ModeBurstShots(stats.BurstShots);
         }
     }
 }

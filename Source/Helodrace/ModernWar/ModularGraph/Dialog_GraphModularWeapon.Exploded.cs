@@ -154,7 +154,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (clear) break;
                 }
                 placed.Add(rect);
-                bool focus = node.def.slot == selectedSlot || node.def == hoveredPart;
+                bool focus = IsSelected(node.def) || node.def == hoveredPart;
                 Widgets.DrawBoxSolid(rect.ToGame(), new Color(0.05f, 0.06f, 0.07f, 0.72f * alpha).ToGame());
                 Color text = focus ? SelectedTint : Color.white;
                 GUI.color = new Color(text.r, text.g, text.b, alpha).ToGame();

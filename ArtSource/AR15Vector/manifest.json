@@ -1805,10 +1805,10 @@
       "label": "g_banshee_grip_zeroed",
       "svgId": "g_banshee_grip_zeroed",
       "texture": "HDG_AR15_Banshee_ZeroedGrip",
-      "x": 629,
-      "y": 281,
-      "width": 185,
-      "height": 272
+      "x": 641,
+      "y": 272,
+      "width": 174,
+      "height": 280
     },
     {
       "variant": "Ammo919",
@@ -1989,6 +1989,56 @@
       "y": 183,
       "width": 207,
       "height": 46
+    },
+    {
+      "variant": "M4A1",
+      "label": "g_suppressor_nt4",
+      "svgId": "g_suppressor_nt4",
+      "texture": "HDG_AR15_Suppressor_NT4",
+      "x": 1986,
+      "y": 160,
+      "width": 396,
+      "height": 91
+    },
+    {
+      "variant": "M4A1",
+      "label": "HDG_AR15_M4A1_CharlieAsrBrake_556",
+      "svgId": "",
+      "texture": "HDG_AR15_M4A1_CharlieAsrBrake_556",
+      "x": 1746,
+      "y": 156,
+      "width": 137,
+      "height": 97
+    },
+    {
+      "variant": "Banshee9mm",
+      "label": "HDG_AR15_Banshee_CharlieAsrBrake_9mm",
+      "svgId": "",
+      "texture": "HDG_AR15_Banshee_CharlieAsrBrake_9mm",
+      "x": 1746,
+      "y": 156,
+      "width": 115,
+      "height": 97
+    },
+    {
+      "variant": "M4A1",
+      "label": "HDG_AR15_M4A1_NT4FlashHider",
+      "svgId": "",
+      "texture": "HDG_AR15_M4A1_NT4FlashHider",
+      "x": 1988,
+      "y": 179,
+      "width": 109,
+      "height": 54
+    },
+    {
+      "variant": "drawn",
+      "label": "under-rail HDG_AR15_MK18_SureFireM600Top",
+      "svgId": null,
+      "texture": "HDG_AR15_MK18_SureFireM600Bottom",
+      "x": 1361,
+      "y": 248,
+      "width": 425,
+      "height": 76
     }
   ]
 }

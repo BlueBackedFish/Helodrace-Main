@@ -69,9 +69,10 @@ namespace Helodrace.ModernWar.ModularGraph
                     result.missingSlots.Add(required.slot);
 
             float drive = 0f, buffer = 0f, quality = 1f;
-            float barrelBoreMm = frame.cartridge != null ? frame.cartridge.boreMm : 5.56f;
+            float frameBoreMm = frame.cartridge != null ? frame.cartridge.boreMm : 5.56f;
+            float barrelBoreMm = frameBoreMm;
             bool boltPresent = false;
-            float boltBoreMm = 5.56f;
+            float boltBoreMm = frameBoreMm;
             GraphWeaponPartDef magazinePart = null;
             foreach (GraphPartNode node in assembly.Supported)
             {
@@ -86,7 +87,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (part.slot == "bolt")
                 {
                     boltPresent = true;
-                    boltBoreMm = part.cartridge != null ? part.cartridge.boreMm : 5.56f;
+                    boltBoreMm = part.cartridge != null ? part.cartridge.boreMm : frameBoreMm;
                 }
                 quality *= part.reliability;
                 foreach (GraphLinkState link in node.links)
@@ -101,7 +102,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (magazinePart.cartridge != null)
                     magMismatch = Mathf.Abs(magazinePart.cartridge.boreMm - barrelBoreMm) > 0.5f;
-                else if (barrelBoreMm > 6.5f && barrelBoreMm < 10.5f)
+                else if (frameBoreMm < 6.5f && barrelBoreMm > 6.5f && barrelBoreMm < 10.5f)
                     magMismatch = true; // 9mm barrel cannot feed from a standard 5.56/.458 STANAG/PMAG
             }
             if ((boltPresent && Mathf.Abs(boltBoreMm - barrelBoreMm) > 0.5f) || magMismatch)
@@ -110,6 +111,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 result.Add("HDG_Reliability_CaliberMismatch".Translate(), 0f);
             }
             if (quality < 0.9999f) result.Add("HDG_Reliability_PartQuality".Translate(), quality);
+            GraphGripStyleDef grip = GraphWeaponSetup.EvaluateGrip(assembly).style;
+            if (grip != null && grip.cycleChanceFactor < 0.9999f)
+                result.Add("HDG_Reliability_Grip".Translate(grip.LabelCap), grip.cycleChanceFactor);
             result.HasGas &= drive > 0f && buffer > 0f;
 
             float factory = FactoryBalance(frame);

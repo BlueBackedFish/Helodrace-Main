@@ -266,6 +266,23 @@ def draw_springs(parts, size):
     return entries
 
 
+# Rail devices drawn only over the top rail, mirrored to hang under the bottom rail: the source picture,
+# the mirrored picture and where it goes (top-left on the canvas). The top rail's surface (y 130) falls on
+# the bottom rail's (y 262), one rail slot (24 px) further forward on the bottom rail's slot grid.
+UNDER_RAIL = [("HDG_AR15_MK18_SureFireM600Top", "HDG_AR15_MK18_SureFireM600Bottom", 1361, 248)]
+
+
+def mirror_under_rail():
+    entries = []
+    for source, key, x, y in UNDER_RAIL:
+        image = Image.open(os.path.join(OUT_TEX, source + ".png")).transpose(Image.FLIP_TOP_BOTTOM)
+        image.save(os.path.join(OUT_TEX, key + ".png"), optimize=True)
+        entries.append({"variant": "drawn", "label": "under-rail " + source, "svgId": None, "texture": key,
+                        "x": x, "y": y, "width": image.width, "height": image.height})
+        print("mirrored", source, "->", key, (x, y), image.size)
+    return entries
+
+
 def draw_coil(length, diameter, coils):
     """Side view of a flat-wire coil: slanted turns in the source's dark steel palette."""
     from PIL import ImageDraw
@@ -353,13 +370,25 @@ def render_grenades():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("svg")
+    ap.add_argument("svg", nargs="?")
     ap.add_argument("--size", type=float, default=2.0, help="pixels per document px")
     ap.add_argument("--icons-only", action="store_true")
     ap.add_argument("--rounds-only", action="store_true", help="re-export only the cartridges into the existing manifest")
     ap.add_argument("--only", nargs="+", metavar="LABEL", help="export just these M16A4 groups (e.g. ta11 ta51) into the existing manifest")
     ap.add_argument("--m203-only", action="store_true", help="re-export only the M203 parts and its cartridges into the existing manifest")
+    ap.add_argument("--mirrored-only", action="store_true", help="redraw only the under-rail mirrors into the existing manifest (no SVG needed)")
     args = ap.parse_args()
+    if args.mirrored_only:
+        path = os.path.join(HERE, "manifest.json")
+        with open(path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        mirrored = {key for _, key, _, _ in UNDER_RAIL}
+        manifest["parts"] = [p for p in manifest["parts"] if p["texture"] not in mirrored] + mirror_under_rail()
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=2, ensure_ascii=False)
+        return
+    if args.svg is None:
+        ap.error("the svg source is needed")
     tree = ET.parse(args.svg)
     root = tree.getroot()
     os.makedirs(OUT_TEX, exist_ok=True)
@@ -463,6 +492,7 @@ def main():
                 "width": box[2] - box[0], "height": box[3] - box[1]})
             print(VARIANTS[v], name, "->", file_key, manifest["parts"][-1]["y"], box)
     manifest["parts"].extend(draw_springs(manifest["parts"], args.size))
+    manifest["parts"].extend(mirror_under_rail())
     manifest["parts"].extend(render_rounds(tree, args.size))
     manifest["parts"].extend(render_grenades())
     with open(os.path.join(HERE, "manifest.json"), "w", encoding="utf-8") as f:

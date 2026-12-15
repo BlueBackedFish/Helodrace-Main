@@ -29,20 +29,23 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Dictionary<string, Silhouette> cache = new Dictionary<string, Silhouette>();
 
         /// <summary>The outline of the case image <paramref name="texPath"/> of <paramref name="pixels"/> canvas pixels, or null.</summary>
-        public static Silhouette For(string texPath, Vector2 pixels)
+        public static Silhouette For(string texPath, Vector2 pixels, GraphRect sourceRect = null)
         {
-            if (cache.TryGetValue(texPath, out Silhouette result)) return result;
-            result = Build(texPath, pixels);
-            cache[texPath] = result;
+            string key = sourceRect == null
+                ? texPath
+                : $"{texPath}|{sourceRect.x:F1},{sourceRect.y:F1},{sourceRect.w:F1},{sourceRect.h:F1}";
+            if (cache.TryGetValue(key, out Silhouette result)) return result;
+            result = Build(texPath, pixels, sourceRect);
+            cache[key] = result;
             return result;
         }
 
-        private static Silhouette Build(string texPath, Vector2 pixels)
+        private static Silhouette Build(string texPath, Vector2 pixels, GraphRect sourceRect)
         {
             int pad = (int)MathF.Ceiling(Radius) + 2;
             int w = Math.Max(1, (int)MathF.Round(pixels.X * GraphWeaponOutline.Scale));
             int h = Math.Max(1, (int)MathF.Round(pixels.Y * GraphWeaponOutline.Scale));
-            byte[] alpha = GraphWeaponOutline.LayerAlpha(texPath, w, h);
+            byte[] alpha = GraphWeaponOutline.LayerAlpha(texPath, w, h, sourceRect);
             if (alpha == null) return null;
             int width = w + pad * 2, height = h + pad * 2;
             // Solid pixels of the case (rows bottom-up, as read back and as the texture is written).

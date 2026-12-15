@@ -12,6 +12,12 @@ namespace Helodrace.ModernWar.ModularGraph
         public string roundTexPath;
         /// <summary>Bore diameter in mm (5.56 for standard AR-15, 9.02 for 9x19mm, 11.63 for .458 SOCOM).</summary>
         public float boreMm = 5.56f;
+        /// <summary>Clockwise degrees to rotate the round texture so it lies horizontally (90 for vertical bullet art).</summary>
+        public float roundRotation;
+        /// <summary>Optional draw size on the source canvas (overrides texture pixel dimensions when set).</summary>
+        public GraphPoint roundSize;
+        /// <summary>Optional pixel sub-rectangle inside <see cref="roundTexPath"/> to tightly crop padded cartridge art.</summary>
+        public GraphRect roundSourceRect;
 
         public bool IsBigBore => boreMm >= 10.5f;
     }

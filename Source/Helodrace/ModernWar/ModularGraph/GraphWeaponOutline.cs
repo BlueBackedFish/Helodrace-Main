@@ -110,7 +110,8 @@ namespace Helodrace.ModernWar.ModularGraph
             var key = new StringBuilder();
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
                 key.Append(layer.texPath).Append('@').Append(layer.offset.Value.X + shift.X).Append(',').Append(layer.offset.Value.Y + shift.Y)
-                    .Append('#').Append(layer.size.Value.X).Append(',').Append(layer.size.Value.Y).Append('|');
+                    .Append('#').Append(layer.size.Value.X).Append(',').Append(layer.size.Value.Y)
+                    .Append('^').Append(layer.rotation).Append('|');
             string signature = key.ToString();
             Silhouette result;
             if (!cache.TryGetValue(signature, out result))
@@ -195,8 +196,21 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
             {
-                min = Vector2.Min(min, layer.offset.Value + shift);
-                max = Vector2.Max(max, layer.offset.Value + shift + layer.size.Value);
+                if (MathF.Abs(layer.rotation) >= 0.01f)
+                {
+                    Vector2 c = layer.offset.Value + shift + layer.size.Value * 0.5f;
+                    float rad = layer.rotation * (MathF.PI / 180f);
+                    float cos = MathF.Abs(MathF.Cos(rad)), sin = MathF.Abs(MathF.Sin(rad));
+                    Vector2 half = new Vector2((layer.size.x * cos + layer.size.y * sin) * 0.5f,
+                        (layer.size.x * sin + layer.size.y * cos) * 0.5f);
+                    min = Vector2.Min(min, c - half);
+                    max = Vector2.Max(max, c + half);
+                }
+                else
+                {
+                    min = Vector2.Min(min, layer.offset.Value + shift);
+                    max = Vector2.Max(max, layer.offset.Value + shift + layer.size.Value);
+                }
             }
             if (min.X > max.X) return null;
             int width = (int)MathF.Ceiling((max.X - min.X) * Scale) + Padding * 2;
@@ -204,18 +218,48 @@ namespace Helodrace.ModernWar.ModularGraph
             var mask = new byte[width * height];
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
                 {
+                    if (layer.motion == GraphPartMotion.SlingSwivel) continue;
                     int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
                     int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
-                    byte[] alpha = LayerAlpha(layer.texPath, w, h);
+                    byte[] alpha = LayerAlpha(layer.texPath, w, h, layer.sourceRect);
                     if (alpha == null) continue;
+                    if (MathF.Abs(layer.rotation) >= 0.01f)
+                    {
+                        float rad = layer.rotation * (MathF.PI / 180f);
+                        float cos = MathF.Cos(rad), sin = MathF.Sin(rad);
+                        Vector2 center = (layer.offset.Value + shift + layer.size.Value * 0.5f - min) * Scale + new Vector2(Padding, Padding);
+                        float halfW = w * 0.5f, halfH = h * 0.5f;
+                        float reachX = halfW * MathF.Abs(cos) + halfH * MathF.Abs(sin) + 1f;
+                        float reachY = halfW * MathF.Abs(sin) + halfH * MathF.Abs(cos) + 1f;
+                        int x0 = Math.Max(0, (int)MathF.Floor(center.X - reachX));
+                        int x1 = Math.Min(width - 1, (int)MathF.Ceiling(center.X + reachX));
+                        int y0 = Math.Max(0, (int)MathF.Floor(center.Y - reachY));
+                        int y1 = Math.Min(height - 1, (int)MathF.Ceiling(center.Y + reachY));
+                        for (int y = y0; y <= y1; y++)
+                        {
+                            int row = y * width;
+                            float dy = y + 0.5f - center.Y;
+                            for (int x = x0; x <= x1; x++)
+                            {
+                                float dx = x + 0.5f - center.X;
+                                float lx = dx * cos + dy * sin + halfW;
+                                float ly = -dx * sin + dy * cos + halfH;
+                                int sx = (int)MathF.Floor(lx), sy = (int)MathF.Floor(ly);
+                                if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+                                byte a = alpha[(h - 1 - sy) * w + sx];
+                                if (a > mask[row + x]) mask[row + x] = a;
+                            }
+                        }
+                        continue;
+                    }
                     Vector2 corner = (layer.offset.Value + shift - min) * Scale;
-                    int x0 = (int)MathF.Round(corner.X) + Padding, y0 = (int)MathF.Round(corner.Y) + Padding;
+                    int gx0 = (int)MathF.Round(corner.X) + Padding, gy0 = (int)MathF.Round(corner.Y) + Padding;
                     for (int y = 0; y < h; y++)
                     {
                         // Readback rows start at the bottom of the image; the mask's start at the top.
-                        int row = (y0 + y) * width, source = (h - 1 - y) * w;
+                        int row = (gy0 + y) * width, source = (h - 1 - y) * w;
                         for (int x = 0; x < w; x++)
-                            if (alpha[source + x] > mask[row + x0 + x]) mask[row + x0 + x] = alpha[source + x];
+                            if (alpha[source + x] > mask[row + gx0 + x]) mask[row + gx0 + x] = alpha[source + x];
                     }
                 }
 
@@ -294,13 +338,35 @@ namespace Helodrace.ModernWar.ModularGraph
         /// Layer alpha resampled to <paramref name="width"/>×<paramref name="height"/>, rows bottom-up.
         /// Game textures are not CPU-readable, so they are copied through a render texture.
         /// </summary>
-        internal static byte[] LayerAlpha(string texPath, int width, int height)
+        internal static byte[] LayerAlpha(string texPath, int width, int height, GraphRect sourceRect = null)
         {
-            string key = texPath + "@" + width + "x" + height;
+            string key = sourceRect == null
+                ? texPath + "@" + width + "x" + height
+                : $"{texPath}@{width}x{height}[{sourceRect.x:0.#},{sourceRect.y:0.#},{sourceRect.w:0.#},{sourceRect.h:0.#}]";
             byte[] alpha;
             if (alphaCache.TryGetValue(key, out alpha)) return alpha;
             Texture2D texture = ContentFinder<Texture2D>.Get(texPath, false);
             if (texture == null) return null;
+            if (sourceRect != null && texture.width > 0 && texture.height > 0)
+            {
+                byte[] full = LayerAlpha(texPath, texture.width, texture.height);
+                if (full == null) return null;
+                int tw = texture.width, th = texture.height;
+                alpha = new byte[width * height];
+                for (int y = 0; y < height; y++)
+                {
+                    // Both full and alpha rows are bottom-up; sourceRect is top-down.
+                    float topY = sourceRect.y + (height - 1 - y + 0.5f) * sourceRect.h / height;
+                    int sy = Math.Clamp(th - 1 - (int)MathF.Floor(topY), 0, th - 1);
+                    for (int x = 0; x < width; x++)
+                    {
+                        int sx = Math.Clamp((int)MathF.Floor(sourceRect.x + (x + 0.5f) * sourceRect.w / width), 0, tw - 1);
+                        alpha[y * width + x] = full[sy * tw + sx];
+                    }
+                }
+                alphaCache[key] = alpha;
+                return alpha;
+            }
             RenderTexture previous = RenderTexture.active;
             RenderTexture temporary = null;
             Texture2D copy = null;

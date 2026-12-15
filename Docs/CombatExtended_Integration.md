@@ -1929,3 +1929,34 @@ CE의 기존 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해
 - M196·M856, M62A1, M959·M962 SLAP-T, M20·MK300 API-T(Main에는 있고 CE에는 올리지 않음): 대응 표의 근거대로 제외. 필요하면 별도 결정.
 - 비폰 대상의 관통 후 효과는 CE가 관통 여부를 주지 않아 구분하지 못한다.
 - 아음속·연습탄은 Main에도 소총탄 아이템이 없어 올릴 대상이 없다.
+
+## 37. 그래프 화기의 세팅 목적별 명사수 모드 (2026-12-16)
+
+설계는 `Docs/ModularWeapon_SetupRole_GripStyle.md` Step 4–5다. 그래프 화기(AR-15, M14)의 명사수 모드는 대체 verb 없이 부품 조립의 세팅 목적이 정한다. 목적별 사격 방식은 Main `GraphFireModeDef`다(저격, 더블탭, 지향사격, 제압 점사).
+
+### 37.1 Main
+
+- `CompSharpshooterWeapon`에 `ISharpshooterModeSource`를 두었다. 같은 Thing의 comp(`CompGraphModularWeapon`)가 준비 틱, 워밍업·사거리·쿨다운 배율, 명중 배율, AI 방어 태그, 라벨을 정한다.
+- AR-15 7정의 index 1 대체 `Verb_Shoot`을 지웠다. 이제 그래프 화기의 verb는 사격 verb 하나(와 M203)다.
+
+### 37.2 Helodrace-CombatExtended
+
+- `Patches/CombatExtended_HelodGraphAR15.xml`: `HDG_AR15GraphBase`에 Main 명사수 comp를 넣었다. §27.2에서 `HD_M16FamilyBase`의 comp를 뺀 것은 그대로다. 그 comp는 대체 verb를 쓰는 방식이었고, 이번 comp는 verb가 없다.
+- `CESharpshooter.cs`: CE 명사수 comp를 붙이는 대상에서 그래프 화기를 뺐다. 준비 틱 후행 패치는 `PreparationTicks`를 쓴다.
+- `CEGraphFireMode.cs`(새 파일)
+  - `StatPart_GraphFireModeCE`: CE `BurstShotCount`는 사격 방식의 연사 수로 바꾸고, `ShotSpread`·`SwayFactor`는 명중 배율로 나눈다. 모드가 유효(준비 완료)하고 하부총열을 쓰지 않을 때만 적용한다. 시작할 때 코드로 세 스탯에 붙인다.
+  - 워밍업·사거리·쿨다운은 CE도 바닐라 스탯을 읽으므로 Main 후행 패치가 그대로 적용된다. 연사 간격은 Main `TicksBetweenBurstShots` 후행 패치가 맡는다.
+  - 모드 전환, 부품 교체(`Changed`), 준비 상태가 바뀔 때 스탯 캐시와 verb 연사 캐시(`cachedBurstShotCount`, `cachedTicksBetweenBurstShots`, AccessTools)를 지운다.
+  - CE 제압 상태에서는 준비가 처음으로 돌아간다(CE 소유 모드와 같다).
+- Keyed `HD_GraphFireModeCE_Burst`(영어·한국어).
+
+### 37.3 검증과 한계
+
+- CE 모듈 빌드에서 새 코드의 오류는 0이다. 전체 빌드는 기존 `CEMortarSupport.cs` 오류 2개로 실패한다. Main에 `Projectile_WhitePhosphorusRocket`이 없고 `ApplyAftermath` 인수 수가 맞지 않는다. 이번 작업과 무관하다.
+- CE 런타임 검사 하네스가 없어 실게임 확인은 하지 못했다. 수동 확인 항목:
+  - MK18(VFG)이 더블탭이고, 자동 모드에서 2발씩 쏘는지.
+  - M16A2+A4 상부+TA51+TA11이 저격이고, 2초 정지 뒤에만 산포가 줄어드는지. 제압되면 준비가 다시 시작되는지.
+  - MK18+60발 드럼이 제압 점사이고 연사 수가 1.6배(최소 5발)인지.
+  - M203을 고른 동안에는 모드 효과가 없는지.
+- CE 단발 모드에서는 CE가 연사 수를 1로 두므로 더블탭·제압 점사의 연사 수가 적용되지 않는다. 명중·간격 등 나머지 값은 적용된다.
+

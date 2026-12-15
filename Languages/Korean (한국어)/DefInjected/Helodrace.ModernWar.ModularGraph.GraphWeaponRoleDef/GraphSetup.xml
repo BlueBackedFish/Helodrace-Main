@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_Role_Marksman.label>지정사수</HDG_Role_Marksman.label>
+  <HDG_Role_Marksman.description>긴 총열과 배율 조준경으로 먼 거리에서 신중하게 쏘는 조합.</HDG_Role_Marksman.description>
+  <HDG_Role_Carbine.label>범용 카빈</HDG_Role_Carbine.label>
+  <HDG_Role_Carbine.description>대부분의 교전에 두루 쓰기 좋은 소총 조합.</HDG_Role_Carbine.description>
+  <HDG_Role_CloseQuarters.label>근접전</HDG_Role_CloseQuarters.label>
+  <HDG_Role_CloseQuarters.description>실내, 차량, 복도에서 빠르게 겨누는 짧은 조합.</HDG_Role_CloseQuarters.description>
+  <HDG_Role_SquadSupport.label>분대지원</HDG_Role_SquadSupport.label>
+  <HDG_Role_SquadSupport.description>대용량 탄창의 자동 사격으로 적을 묶어 두고 분대의 기동을 돕는 조합.</HDG_Role_SquadSupport.description>
+</LanguageData>

@@ -81,6 +81,8 @@ namespace Helodrace.ModernWar.ModularGraph
             public GraphCasingFlight flight;
             public Vector2 size;
             public bool flipped;
+            public float baseRotation;
+            public GraphRect sourceRect;
             public float receiverAltitude, aboveGunAltitude;
             public override double Seconds => flight.RestAt + CasingRestSeconds;
 
@@ -90,14 +92,18 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (t < 0f) return;
                 GraphCasingFlight.Sample sample = flight.At(t);
                 float altitude = sample.inReceiver ? receiverAltitude : sample.landed ? CasingGroundAltitude : aboveGunAltitude;
-                Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, sample.yaw * (MathF.PI / 180f));
-                Mesh mesh = flipped ? MeshPool.plane10Flip : MeshPool.plane10;
+                float yaw = sample.yaw + (flipped ? -baseRotation : baseRotation);
+                Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw * (MathF.PI / 180f));
+                Mesh plane = flipped ? MeshPool.plane10Flip : MeshPool.plane10;
+                Mesh mesh = sourceRect != null && material?.mainTexture != null
+                    ? (GraphSlingPhysics.SubMesh(new GraphPartLayer { sourceRect = sourceRect }, material.mainTexture, flipped) ?? plane)
+                    : plane;
                 // In the receiver the case shows only through the port window; outside it carries the rifle-style outline.
                 if (outline != null && !sample.inReceiver)
                 {
                     Matrix4x4 under = SpatialMath.CreateTransform(GraphCasingFlight.World(sample.position, altitude - CasingOutlineDrop),
                         rotation, new Vector3(outline.sizeCells.X, 1f, outline.sizeCells.Y));
-                    Graphics.DrawMesh(mesh, under.ToGame(), outline.material, 0);
+                    Graphics.DrawMesh(plane, under.ToGame(), outline.material, 0);
                 }
                 Matrix4x4 matrix = SpatialMath.CreateTransform(GraphCasingFlight.World(sample.position, altitude), rotation, new Vector3(size.X, 1f, size.Y));
                 Graphics.DrawMesh(mesh, matrix.ToGame(), material, 0);
@@ -154,7 +160,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2? chamber = assembly.ChamberRound, port = assembly.EjectionPort;
             if (chamber == null && port == null) return null;
             UnityEngine.Texture texture = material.mainTexture;
-            Vector2 pixels = texture == null ? new Vector2(111f, 24f) : new Vector2(texture.width, texture.height);
+            Vector2 pixels = comp.Frame.casingSize?.Value ?? (texture == null ? new Vector2(111f, 24f) : new Vector2(texture.width, texture.height));
             // Case centre on the canvas: in the chamber, or (without a chamber point) in the port.
             Vector2 center = chamber != null ? chamber.Value + pixels * 0.5f : port.Value;
             Vector3 at = GraphWeaponWorldRenderer.CanvasToWorld(comp, center, pose);
@@ -170,7 +176,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 chamberCenter = new Vector2(at.X, at.Z),
                 bore = bore,
                 bodyAngle = pose.bodyAngle,
-                caseLength = pixels.X * GraphWeaponWorldRenderer.CellsPerPixel,
+                caseLength = MathF.Max(pixels.X, pixels.Y) * GraphWeaponWorldRenderer.CellsPerPixel,
                 carrierTravel = comp.Frame.carrierTravel * GraphWeaponWorldRenderer.CellsPerPixel,
                 cycleSeconds = 60f / Math.Max(200f, comp.Performance.RoundsPerMinute),
                 deflector = chamber != null && deflector != null
@@ -180,10 +186,12 @@ namespace Helodrace.ModernWar.ModularGraph
             return new Casing
             {
                 material = material,
-                outline = GraphCasingOutline.For(casingPath, pixels),
+                outline = GraphCasingOutline.For(casingPath, pixels, comp.Frame.casingSourceRect),
                 flight = new GraphCasingFlight(setup, random),
                 size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
                 flipped = pose.flipped,
+                baseRotation = comp.Frame.casingRotation,
+                sourceRect = comp.Frame.casingSourceRect,
                 receiverAltitude = pose.origin.Y + ChamberLayer * GunLayerStep,
                 aboveGunAltitude = pose.origin.Y + (maxLayer + 1f) * GunLayerStep,
                 start = clock,

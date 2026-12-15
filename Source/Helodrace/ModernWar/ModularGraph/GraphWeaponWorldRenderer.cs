@@ -73,7 +73,8 @@ namespace Helodrace.ModernWar.ModularGraph
         internal static List<Placed> PlaceParts(CompGraphModularWeapon comp) => Place(comp, GraphWeaponPose.Rest, null, true);
 
         /// <summary>Layer centres and rotations on the source canvas, sorted by draw order.</summary>
-        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose, GraphAnimSample sample = null, bool partsOnly = false)
+        private static List<Placed> Place(CompGraphModularWeapon comp, GraphWeaponPose pose, GraphAnimSample sample = null, bool partsOnly = false,
+            Func<GraphPartLayer, float> slingAngle = null)
         {
             placed.Clear();
             CompModularUnderbarrelLauncher launcher = partsOnly ? null : comp.Launcher;
@@ -131,6 +132,9 @@ namespace Helodrace.ModernWar.ModularGraph
                             break;
                         case GraphPartMotion.ChargingHandle:
                             center.X -= pose.handleTravel * comp.Frame.carrierTravel;
+                            break;
+                        case GraphPartMotion.SlingSwivel:
+                            if (slingAngle != null) angle += slingAngle(layer);
                             break;
                     }
                     if (angle != 0f && layer.pivot != null)
@@ -335,6 +339,9 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>A point on the source canvas, in world space for a drawn pose (map ground altitude).</summary>
+        /// <summary>A point on the source canvas in the rifle's own plane (x toward the muzzle, y up), cells from its draw centre.</summary>
+        public static Vector2 CanvasToLocal(CompGraphModularWeapon comp, Vector2 canvas) => Local(canvas, ReferenceCenter(comp.Frame), false);
+
         public static Vector3 CanvasToWorld(CompGraphModularWeapon comp, Vector2 canvas, GraphAimPose pose)
         {
             Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(canvas, ReferenceCenter(comp.Frame), pose.flipped), pose.bodyAngle);
@@ -382,11 +389,19 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             GraphThermalState thermal = comp.Thermal;
             if (!thermal.Visible) thermal = null;
-            foreach (Placed item in Place(comp, pose, sample))
+            double now = Waylith.Time.RealtimeSinceStartupAsDouble;
+            float animRot = sample?.weapon.rot ?? 0f;
+            Vector2 animOff = sample?.weapon.offset ?? Vector2.Zero;
+            foreach (Placed item in Place(comp, pose, sample, false,
+                layer => GraphSlingPhysics.SampleWorld(comp, layer, origin, bodyAngle, flipped, animRot, animOff, pose.carrierTravel, now)))
             {
                 Vector2 local = Local(item.center, reference, flipped);
                 float yaw = bodyAngle + (flipped ? -item.angle : item.angle);
-                DrawPlane(mesh, Body(item.layer), origin, local, item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel, yaw, bodyAngle);
+                Material bodyMat = Body(item.layer);
+                Mesh drawMesh = item.layer.sourceRect != null && bodyMat != null
+                    ? (GraphSlingPhysics.SubMesh(item.layer, bodyMat.mainTexture, flipped) ?? mesh)
+                    : mesh;
+                DrawPlane(drawMesh, bodyMat, origin, local, item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel, yaw, bodyAngle);
                 if (thermal == null) continue;
                 Material rime = RimeOf(thermal, item.slot, item.layer);
                 if (rime != null)

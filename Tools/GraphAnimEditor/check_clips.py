@@ -161,6 +161,10 @@ class Canvas:
 
 
 def fits(clip, frame):
+    if clip.get("requiredParts"):
+        installed = {n["defName"] for n in frame["nodes"]}
+        if not all(p in installed for p in clip["requiredParts"]):
+            return False
     if clip["frames"]:
         return frame["defName"] in clip["frames"]
     return not clip["family"] or clip["family"] == frame["family"]

@@ -147,7 +147,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (anySelected && !Find.Selector.IsSelected(pawn)) continue;
                 CompGraphModularWeapon comp = pawn.equipment?.Primary?.TryGetComp<CompGraphModularWeapon>();
-                if (comp?.Frame == null || def != null && !def.Fits(comp.Frame)) continue;
+                if (comp?.Frame == null || def != null && !def.Fits(comp.Frame, comp.Assembly)) continue;
                 yield return comp;
             }
         }

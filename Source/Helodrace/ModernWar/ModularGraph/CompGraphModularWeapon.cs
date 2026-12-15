@@ -21,7 +21,7 @@ namespace Helodrace.ModernWar.ModularGraph
     }
 
     /// <summary>Stores the installed part graph and gas setting of an experimental rifle.</summary>
-    public sealed class CompGraphModularWeapon : ThingComp
+    public sealed class CompGraphModularWeapon : ThingComp, ISharpshooterModeSource
     {
         private List<GraphWeaponPartDef> parts = new List<GraphWeaponPartDef>();
         private Dictionary<string, int> partSteps = new Dictionary<string, int>();
@@ -29,6 +29,10 @@ namespace Helodrace.ModernWar.ModularGraph
         private ThingDef ammo;
         private GraphWeaponAssembly assembly;
         private GraphWeaponPerformance performance;
+        private GraphGripResult setupGrip;
+        private GraphRoleResult setupRole;
+        /// <summary>The role the player picked among close candidates; null follows the top score.</summary>
+        private GraphWeaponRoleDef roleChoice;
         private int lastShotTick = -100000;
         private GraphGunshotSettings gunshot;
         private string gunshotKey;
@@ -134,6 +138,187 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Bullet fired by the loaded ammunition, replacing the weapon's default projectile.</summary>
         public ThingDef ProjectileOverride => GraphAmmo.ProjectileOf(Ammo);
 
+        /// <summary>How the support hand holds the rifle as assembled.</summary>
+        public GraphGripResult Grip => setupGrip ??= GraphWeaponSetup.EvaluateGrip(Assembly);
+
+        /// <summary>The roles the assembled rifle scores.</summary>
+        public GraphRoleResult RoleScores => setupRole ??= GraphWeaponSetup.EvaluateRole(Assembly, Grip);
+
+        /// <summary>The rifle's role: the player's pick among the candidates, or the top score.</summary>
+        public GraphWeaponRoleDef Role
+        {
+            get
+            {
+                GraphRoleResult scores = RoleScores;
+                return roleChoice != null && scores.candidates.Contains(roleChoice) ? roleChoice : scores.role;
+            }
+        }
+
+        /// <summary>The role the player picked, or null when the rifle follows its top score.</summary>
+        public GraphWeaponRoleDef RoleChoice => roleChoice;
+
+        /// <summary>Picks one of the candidate roles; null (or the top role) returns to the top score.</summary>
+        public bool SetRoleChoice(GraphWeaponRoleDef choice)
+        {
+            GraphRoleResult scores = RoleScores;
+            if (choice != null && !scores.candidates.Contains(choice)) return false;
+            roleChoice = choice == scores.role ? null : choice;
+            NotifyChanged();
+            return true;
+        }
+
+        /// <summary>
+        /// Forgets a picked role the current parts no longer offer, and says so when <paramref name="notify"/>.
+        /// True when one was dropped.
+        /// </summary>
+        public bool DropStaleRoleChoice(bool notify = false)
+        {
+            if (roleChoice == null || RoleScores.candidates.Contains(roleChoice)) return false;
+            GraphWeaponRoleDef dropped = roleChoice;
+            roleChoice = null;
+            if (notify && Current.ProgramState == ProgramState.Playing)
+                Messages.Message("HDG_RoleChoiceDropped".Translate(parent.LabelShort, dropped.label, RoleScores.role?.label ?? ""),
+                    MessageTypeDefOf.NeutralEvent, false);
+            return true;
+        }
+
+        // ---- Sharpshooter mode: the role's fire mode ----
+
+        private CompSharpshooterWeapon sharpshooter;
+        private bool sharpshooterResolved;
+        private GraphWeaponStats stationaryStats;
+
+        public CompSharpshooterWeapon Sharpshooter
+        {
+            get
+            {
+                if (!sharpshooterResolved)
+                {
+                    sharpshooterResolved = true;
+                    sharpshooter = parent.GetComp<CompSharpshooterWeapon>();
+                }
+                return sharpshooter;
+            }
+        }
+
+        /// <summary>How the sharpshooter mode fires with the rifle's current role.</summary>
+        public GraphFireModeDef FireMode => Role?.fireMode;
+
+        /// <summary>The bipod can be set down: one is fitted and the stock gives the hand a place.</summary>
+        public bool HasBipodHold => Grip.stationaryStyle != null;
+
+        /// <summary>The sharpshooter mode is on, ready, and the rifle rests on its bipod.</summary>
+        public bool Braced => HasBipodHold && FireMode != null && FireMode.PreparationTicks(true) > 0
+            && Sharpshooter?.AltModeEffective == true;
+
+        /// <summary>The hold in use now: the bipod hold while braced, else the everyday one.</summary>
+        public GraphGripStyleDef ActiveGrip => Braced ? Grip.stationaryStyle : Grip.style;
+
+        /// <summary>Where the support hand is now, on the canvas.</summary>
+        public System.Numerics.Vector2? ActiveSupportHand => Braced ? Grip.stationaryHand : Grip.supportHand;
+
+        /// <summary>The firing hand on the pistol grip, on the canvas: across the grip, a third of the way down.</summary>
+        public System.Numerics.Vector2? FiringHand
+        {
+            get
+            {
+                GraphPartNode grip = Assembly.InSlot("pistol_grip");
+                if (grip == null || grip.def.layers.Count == 0) return null;
+                float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+                foreach (GraphPartLayer layer in grip.def.layers)
+                {
+                    minX = Math.Min(minX, layer.offset.x);
+                    minY = Math.Min(minY, layer.offset.y);
+                    maxX = Math.Max(maxX, layer.offset.x + layer.size.x);
+                    maxY = Math.Max(maxY, layer.offset.y + layer.size.y);
+                }
+                return new System.Numerics.Vector2((minX + maxX) * 0.5f, minY + (maxY - minY) / 3f) + grip.shift;
+            }
+        }
+
+        /// <summary>
+        /// Where the hands hold the rifle now, in its own plane (x toward the muzzle, y up), cells from where it is drawn:
+        /// for mods that draw hands on weapons.
+        /// </summary>
+        public bool TryGetHands(out System.Numerics.Vector2 firing, out System.Numerics.Vector2? support)
+        {
+            firing = default;
+            support = null;
+            if (Frame == null) return false;
+            System.Numerics.Vector2? grip = FiringHand;
+            if (grip == null) return false;
+            firing = GraphWeaponWorldRenderer.CanvasToLocal(this, grip.Value);
+            System.Numerics.Vector2? hand = ActiveSupportHand;
+            if (hand.HasValue) support = GraphWeaponWorldRenderer.CanvasToLocal(this, hand.Value);
+            return true;
+        }
+
+        /// <summary>Stats with the bipod hold in place of the everyday one (the everyday stats without a bipod).</summary>
+        public GraphWeaponStats StationaryStats
+        {
+            get
+            {
+                if (!HasBipodHold) return Stats;
+                return stationaryStats ??= Frame == null ? null
+                    : GraphWeaponStats.Evaluate(Frame, Assembly, Ammo, Performance, Grip, stationary: true);
+            }
+        }
+
+        bool ISharpshooterModeSource.HasMode => FireMode != null;
+
+        public int PreparationTicks => FireMode?.PreparationTicks(HasBipodHold) ?? 0;
+
+        public float StatMultiplier(StatDef stat)
+        {
+            GraphFireModeDef mode = FireMode;
+            if (mode == null) return 1f;
+            if (stat == StatDefOf.RangedWeapon_WarmupMultiplier) return mode.warmupFactor;
+            if (stat == StatDefOf.RangedWeapon_RangeMultiplier) return mode.rangeFactor;
+            if (stat != StatDefOf.RangedWeapon_Cooldown) return 1f;
+            float factor = mode.cooldownFactor;
+            if (HasBipodHold && mode.PreparationTicks(true) > 0 && Stats != null && StationaryStats != null)
+                factor *= StationaryStats.CooldownFactor / System.Math.Max(0.0001f, Stats.CooldownFactor);
+            return factor;
+        }
+
+        public float AccuracyMultiplier
+        {
+            get
+            {
+                GraphFireModeDef mode = FireMode;
+                if (mode == null) return 1f;
+                float factor = mode.AccuracyFactor(HasBipodHold);
+                if (HasBipodHold && mode.PreparationTicks(true) > 0 && Stats != null && StationaryStats != null)
+                    factor *= StationaryStats.AccuracyMediumFactor / System.Math.Max(0.0001f, Stats.AccuracyMediumFactor);
+                return factor;
+            }
+        }
+
+        public bool DefensiveAI => FireMode?.DefensiveAI == true;
+
+        public string ModeLabel => FireMode?.LabelCap ?? "";
+
+        public string ModeDescription
+        {
+            get
+            {
+                GraphFireModeDef mode = FireMode;
+                if (mode == null) return "";
+                return mode.description + "\n\n" + "HDG_FireMode_Numbers".Translate(Role.LabelCap,
+                    ModeBurstShots(Stats?.BurstShots ?? 1).ToString(), mode.warmupFactor.ToStringPercent(),
+                    mode.cooldownFactor.ToStringPercent(), mode.rangeFactor.ToStringPercent(), AccuracyMultiplier.ToStringPercent());
+            }
+        }
+
+        /// <summary>The mode is on and ready to fire.</summary>
+        public bool ModeEffective => FireMode != null && Sharpshooter?.AltModeEffective == true;
+
+        /// <summary>Shots per pull: the mode's burst when it is effective, else the trigger group's.</summary>
+        public int ModeBurstShots(int burst) => ModeEffective ? FireMode.BurstShots(burst) : burst;
+
+        public int ModeBurstInterval(int ticks)
+            => ModeEffective && ticks > 0 ? System.Math.Max(1, (int)System.Math.Round(ticks * FireMode.burstIntervalFactor)) : ticks;
+
         public GraphWeaponPerformance Performance
             => performance ??= Frame == null ? null : GraphWeaponPerformance.Evaluate(Frame, Assembly, gasSetting);
 
@@ -148,7 +333,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (stats == null && Frame != null)
                 {
-                    stats = GraphWeaponStats.Evaluate(Frame, Assembly, Ammo, Performance);
+                    stats = GraphWeaponStats.Evaluate(Frame, Assembly, Ammo, Performance, Grip);
                     statOffsets.Clear();
                     statFactors.Clear();
                     stats.Apply(statOffsets, statFactors, parent.def);
@@ -160,6 +345,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private void InvalidateStats()
         {
             stats = null;
+            stationaryStats = null;
             foreach (StatDef stat in statOffsets.Keys) stat.Worker?.ClearCacheForThing(parent);
             foreach (StatDef stat in statFactors.Keys) stat.Worker?.ClearCacheForThing(parent);
         }
@@ -230,15 +416,17 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             else
             {
-                var activeSlots = new HashSet<string>();
+                var activeKeys = new HashSet<string>();
                 foreach (GraphWeaponPartDef p in parts)
-                    if (p != null) activeSlots.Add(p.slot);
+                    if (p != null) activeKeys.Add(p.NodeKey);
                 var pruned = new Dictionary<string, int>();
                 foreach (KeyValuePair<string, int> kv in partSteps)
-                    if (activeSlots.Contains(kv.Key) && kv.Value != 0) pruned[kv.Key] = kv.Value;
+                    if (activeKeys.Contains(kv.Key)) pruned[kv.Key] = kv.Value;
                 partSteps = pruned;
             }
             assembly = null;
+            setupGrip = null;
+            setupRole = null;
             performance = null;
             gunshot = null;
             launcherResolved = false;
@@ -247,28 +435,32 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Frame != null && ammo != null && !GraphAmmo.MatchesCaliber(Frame, Assembly, Frame.AmmoOption(ammo)))
                 ammo = GraphAmmo.DefaultForCaliber(Frame, Assembly);
             InvalidateStats();
+            DropStaleRoleChoice(true);
             // A rifle lying on the map is printed into the section mesh; reprint its new parts.
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
             NotifyChanged();
         }
 
-        /// <summary>Moves the part in <paramref name="slot"/> to a discrete rail/stock-tube step. Returns false if out of bounds or blocked.</summary>
-        public bool TrySetPartStep(string slot, int targetStep, out GraphPartNode blocker)
+        /// <summary>Moves the part under <paramref name="key"/> (a slot, or a rail-mounted part's name) to a discrete rail/stock-tube step. Returns false if out of bounds or blocked.</summary>
+        public bool TrySetPartStep(string key, int targetStep, out GraphPartNode blocker)
         {
             blocker = null;
-            if (slot.NullOrEmpty()) return false;
+            if (key.NullOrEmpty()) return false;
             GraphWeaponAssembly current = Assembly;
-            GraphPartNode node = current.InSlot(slot);
+            GraphPartNode node = current.InSlot(key);
             if (node == null || !current.CanMoveToStep(node, targetStep, out blocker)) return false;
             if (node.step == targetStep) return true;
             var updated = new Dictionary<string, int>(partSteps);
-            if (targetStep == 0) updated.Remove(slot);
-            else updated[slot] = targetStep;
+            if (targetStep == node.DefaultStep) updated.Remove(key);
+            else updated[key] = targetStep;
             partSteps = updated;
             assembly = null;
+            setupGrip = null;
+            setupRole = null;
             performance = null;
             gunshot = null;
             InvalidateStats();
+            DropStaleRoleChoice(true);
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
             NotifyChanged();
             return true;
@@ -415,6 +607,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Scribe_Collections.Look(ref partSteps, "graphPartSteps", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
             Scribe_Defs.Look(ref ammo, "graphAmmo");
+            Scribe_Defs.Look(ref roleChoice, "graphRoleChoice");
             Scribe_Deep.Look(ref launcherThing, "graphLauncher");
             boltHold.Expose(this);
             thermal.Expose();
@@ -425,10 +618,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 parts.RemoveAll(part => part == null);
                 partSteps ??= new Dictionary<string, int>();
                 assembly = null;
+                setupGrip = null;
+                setupRole = null;
                 performance = null;
                 gunshot = null;
                 if (!GasAdjustable) gasSetting = 1f;
                 InvalidateStats();
+                DropStaleRoleChoice();
             }
         }
 

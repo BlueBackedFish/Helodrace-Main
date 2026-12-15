@@ -23,6 +23,38 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
+    /// <summary>A pixel sub-rectangle inside a source texture, written in XML as <c>x,y,w,h</c> (top-left origin).</summary>
+    public sealed class GraphRect
+    {
+        public float x, y, w, h;
+
+        public void LoadDataFromXmlCustom(XmlNode xmlRoot)
+        {
+            string[] values = xmlRoot.InnerText.Trim().Trim('(', ')').Split(',');
+            if (values.Length != 4
+                || !float.TryParse(values[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out x)
+                || !float.TryParse(values[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out y)
+                || !float.TryParse(values[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out w)
+                || !float.TryParse(values[3].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out h))
+                Log.Error("[Helodrace] Graph rect must be 'x,y,w,h': " + xmlRoot.OuterXml);
+        }
+    }
+
+    /// <summary>A stretch along the rail axis on the source canvas, written in XML as <c>from~to</c> pixels (x).</summary>
+    public sealed class GraphSpan
+    {
+        public float min, max;
+
+        public void LoadDataFromXmlCustom(XmlNode xmlRoot)
+        {
+            string[] values = xmlRoot.InnerText.Trim().Split('~');
+            if (values.Length != 2
+                || !float.TryParse(values[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out min)
+                || !float.TryParse(values[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out max))
+                Log.Error("[Helodrace] Graph span must be 'from~to': " + xmlRoot.OuterXml);
+        }
+    }
+
     /// <summary>The picture of one grenade type of a launcher part.</summary>
     public sealed class GraphLauncherRound
     {
@@ -49,6 +81,8 @@ namespace Helodrace.ModernWar.ModularGraph
         ChargingHandle,
         /// <summary>A launcher barrel: slides forward by <see cref="GraphWeaponPartDef.launcherTravel"/> while a grenade is loaded.</summary>
         LauncherBarrel,
+        /// <summary>A hinged sling swivel: swings around <see cref="GraphPartLayer.pivot"/> as a damped physical pendulum.</summary>
+        SlingSwivel,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
@@ -66,6 +100,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float rotation;
         /// <summary>Brightness the image is drawn at (1 as painted; the far column of a magazine's rounds is darker).</summary>
         public float shade = 1f;
+        /// <summary>Optional pixel sub-rectangle inside <see cref="texPath"/> (top-left origin) when multiple sub-parts share one texture.</summary>
+        public GraphRect sourceRect;
     }
 
     /// <summary>A connection point a part offers to the parts mounted on it.</summary>
@@ -81,7 +117,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public int minStep;
         /// <summary>Maximum step offset relative to <see cref="point"/> (positive = forward/right).</summary>
         public int maxStep;
-        /// <summary>Shared rail track id. Parts on sockets sharing a track cannot overlap in occupied track steps.</summary>
+        /// <summary>
+        /// Shared rail track id. A rail socket takes any number of rail-mounted parts; parts on sockets
+        /// sharing a track cannot overlap in clamped rail slots or in their bodies beside the rail.
+        /// </summary>
         public string railTrack;
         /// <summary>Track coordinate of <see cref="point"/> on <see cref="railTrack"/>.</summary>
         public int trackOriginStep;
@@ -89,6 +128,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool isStockTube;
 
         public bool Adjustable => stepPixels > 0f && maxStep > minStep;
+        public bool IsRail => !railTrack.NullOrEmpty() && stepPixels > 0f;
         public int TrackMin => trackOriginStep + minStep;
         public int TrackMax => trackOriginStep + maxStep;
     }
@@ -108,12 +148,82 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint anchor;
         /// <summary>The part follows this parent when the parent moves (a longer barrel moves the muzzle).</summary>
         public bool positions;
-        /// <summary>Start of the part's occupied rail footprint in steps relative to <see cref="anchor"/> (inclusive).</summary>
-        public int railSpanMin;
-        /// <summary>End of the part's occupied rail footprint in steps relative to <see cref="anchor"/> (inclusive).</summary>
-        public int railSpanMax;
+        /// <summary>
+        /// Rail mounts: clamp screws (cross-bolts and recoil lugs) where the part was drawn. Each one sits in
+        /// a rail slot, and the clamp between them takes the rail; a part with screws shares its rail with others.
+        /// </summary>
+        public List<GraphPoint> screws = new List<GraphPoint>();
+        /// <summary>
+        /// Rail mounts: the clamp base along the rail as drawn; every rail slot under it is taken.
+        /// Without it the clamp spans its screws and half a slot past each end.
+        /// </summary>
+        public GraphSpan clamp;
+        /// <summary>
+        /// Rail mounts: the bulk of the part beside the rail as drawn (a light's head and tail, a grip),
+        /// which no other part on the same rail face can share. Flat covers have none.
+        /// </summary>
+        public GraphSpan body;
         /// <summary>Preferred discrete step when the part is freshly installed (0 = authored position).</summary>
         public int defaultStep;
+
+        public bool RailMount => screws.Count > 0;
+
+        private float AnchorX => anchor?.x ?? 0f;
+
+        /// <summary>Rail slots under the clamp, in steps from the slot under <see cref="anchor"/>.</summary>
+        public void Footprint(float pitch, out int min, out int max)
+        {
+            if (!RailMount || pitch <= 0f)
+            {
+                min = max = 0;
+                return;
+            }
+            float from, to;
+            if (clamp != null)
+            {
+                from = clamp.min;
+                to = clamp.max;
+            }
+            else
+            {
+                from = to = screws[0].x;
+                foreach (GraphPoint screw in screws)
+                {
+                    from = System.Math.Min(from, screw.x);
+                    to = System.Math.Max(to, screw.x);
+                }
+                from -= pitch * 0.5f;
+                to += pitch * 0.5f;
+            }
+            min = SlotAt(from, pitch, true);
+            max = SlotAt(to, pitch, false);
+            if (max < min) max = min = SlotAt((from + to) * 0.5f, pitch, true);
+        }
+
+        /// <summary>Rail slots the screws sit in, in steps from the slot under <see cref="anchor"/>.</summary>
+        public IEnumerable<int> ScrewSlots(float pitch)
+        {
+            if (pitch <= 0f) yield break;
+            foreach (GraphPoint screw in screws)
+                yield return (int)System.Math.Round((screw.x - AnchorX) / pitch);
+        }
+
+        /// <summary>The body along the rail, in canvas pixels from <see cref="anchor"/>.</summary>
+        public bool BodyOffsets(out float from, out float to)
+        {
+            from = to = 0f;
+            if (!RailMount || body == null) return false;
+            from = body.min - AnchorX;
+            to = body.max - AnchorX;
+            return true;
+        }
+
+        private int SlotAt(float x, float pitch, bool rear)
+        {
+            const float slack = 0.01f;
+            float slots = (x - AnchorX) / pitch;
+            return rear ? (int)System.Math.Ceiling(slots - slack) : (int)System.Math.Floor(slots + slack);
+        }
 
         public bool Accepts(string socketType, out bool loose)
         {
@@ -141,10 +251,46 @@ namespace Helodrace.ModernWar.ModularGraph
         public ModularSightKind kind;
     }
 
+    /// <summary>What the support hand closes on along a handguard.</summary>
+    public enum GraphHandSurface
+    {
+        /// <summary>Plastic shells, M-LOK tubes: comfortable bare.</summary>
+        Smooth,
+        /// <summary>Exposed Picatinny teeth: held only where rail panels cover them.</summary>
+        Picatinny,
+    }
+
+    /// <summary>How a grip part takes the support hand.</summary>
+    public enum GraphGripKind
+    {
+        None,
+        /// <summary>A vertical foregrip, held round its post or used as a stop in front of the hand.</summary>
+        Vertical,
+        /// <summary>An angled foregrip the heel of the hand rests on.</summary>
+        Angled,
+        /// <summary>A low stop the hand presses forward against.</summary>
+        Handstop,
+        /// <summary>A bipod or bipod grip; the support hand moves to the stock when it is set down.</summary>
+        Bipod,
+    }
+
     public class GraphWeaponPartDef : Def
     {
         public string family;
+        /// <summary>When true, this part can be fitted to any weapon family that offers matching sockets.</summary>
+        public bool shared;
         public string slot;
+
+        public bool FitsFamily(string frameFamily) => shared || family == frameFamily;
+
+        /// <summary>
+        /// Clamped onto a rail by screws. Rail parts share the rail named by their <see cref="slot"/> and are told
+        /// apart by def, so a grip, a light and a cover can sit on one rail together.
+        /// </summary>
+        public bool RailMounted => PositionLink?.RailMount == true;
+
+        /// <summary>Key of the part on the rifle: its slot, or its own name for a rail-mounted part.</summary>
+        public string NodeKey => RailMounted ? defName : slot;
         public List<GraphPartLayer> layers = new List<GraphPartLayer>();
         public List<GraphPartLink> parents = new List<GraphPartLink>();
         public List<GraphSocket> sockets = new List<GraphSocket>();
@@ -174,6 +320,34 @@ namespace Helodrace.ModernWar.ModularGraph
         /// </summary>
         public GraphPoint caseDeflector;
         public GraphPoint muzzle;
+        /// <summary>
+        /// Free-floating handguards: the canvas x of the front lip. The tube must end behind the bare muzzle,
+        /// or behind the tip of a suppressor that runs out through it; 0 for other parts.
+        /// </summary>
+        public float freeFloatFront;
+        /// <summary>
+        /// Handguards: where the support hand can sit along the barrel, in canvas x. The rear end is the delta
+        /// ring or barrel nut, the front end the cap, a handstop lip or the gas block.
+        /// </summary>
+        public GraphSpan supportHand;
+        /// <summary>Handguards: the top and underside of the tube under the support hand, in canvas y.</summary>
+        public GraphSpan supportHandHeight;
+        /// <summary>Handguards: what the hand closes on; bare Picatinny teeth bite unless covered.</summary>
+        public GraphHandSurface handSurface;
+        /// <summary>Rail panels: cover the rail slots they clamp over so the hand can hold them.</summary>
+        public bool railCover;
+        /// <summary>Grip parts: how the support hand uses them.</summary>
+        public GraphGripKind gripKind;
+        /// <summary>Grip parts: where the support hand closes on the part, on the canvas.</summary>
+        public GraphPoint gripPoint;
+        /// <summary>Lower receivers: the front of the magazine well where a support hand can cup it.</summary>
+        public GraphPoint magwellGrip;
+        /// <summary>Magazines: where a support hand holds the magazine body.</summary>
+        public GraphPoint magazineGrip;
+        /// <summary>Stocks: the underside the support hand squeezes when the rifle rests on a bipod.</summary>
+        public GraphPoint stockSupport;
+        /// <summary>Lights and lasers: the pressure switch or tail cap the thumb works.</summary>
+        public GraphPoint thumbSwitch;
         /// <summary>
         /// Launchers: the tree-modding underbarrel launcher part whose chamber, ammunition choice,
         /// reload job and fire command this part uses. The graph part only supplies the picture and the mount.
@@ -225,6 +399,17 @@ namespace Helodrace.ModernWar.ModularGraph
         public ModularWeaponFlashlightProperties flashlight;
         /// <summary>Physical clearance conflicts with other parts (symmetric: declaring on one side suffices).</summary>
         public List<GraphPartConflict> conflicts = new List<GraphPartConflict>();
+        /// <summary>Research projects required before this part can be installed.</summary>
+        public List<ResearchProjectDef> requiredResearch = new List<ResearchProjectDef>();
+
+        public ResearchProjectDef MissingResearch()
+        {
+            if (DebugSettings.godMode || requiredResearch == null || requiredResearch.Count == 0) return null;
+            for (int i = 0; i < requiredResearch.Count; i++)
+                if (requiredResearch[i] != null && !requiredResearch[i].IsFinished)
+                    return requiredResearch[i];
+            return null;
+        }
 
         public override void ResolveReferences()
         {
@@ -255,7 +440,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (layer.texPath.NullOrEmpty() || layer.offset == null || layer.size == null)
                     yield return "layer needs texPath, offset and size";
-                if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer) && layer.pivot == null)
+                if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel) && layer.pivot == null)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
                 if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
                     yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";
@@ -264,12 +449,18 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartLink link in parents)
             {
                 if (link.type.NullOrEmpty()) yield return "parent link without type";
-                if (link.railSpanMin > link.railSpanMax) yield return "parent link " + link.type + " has railSpanMin > railSpanMax";
+                if (link.RailMount && !link.positions) yield return "parent link " + link.type + " has screws but does not position the part";
+                if (link.clamp != null && link.clamp.min > link.clamp.max) yield return "parent link " + link.type + " has a clamp running backwards";
+                if (link.body != null && link.body.min > link.body.max) yield return "parent link " + link.type + " has a body running backwards";
+                if (!link.RailMount && (link.clamp != null || link.body != null)) yield return "parent link " + link.type + " has a clamp or body but no screws";
                 if (!link.positions) continue;
                 positioning++;
                 if (link.anchor == null) yield return "positioning link " + link.type + " needs an anchor";
             }
             if (positioning > 1) yield return "only one parent link can position the part";
+            if (gripKind != GraphGripKind.None && gripKind != GraphGripKind.Bipod && gripPoint == null) yield return gripKind + " grip needs a gripPoint";
+            if (supportHand != null && supportHand.min >= supportHand.max) yield return "supportHand must run rear to front";
+            if (supportHand != null && supportHandHeight == null) yield return "supportHand needs supportHandHeight (top~underside)";
             if (parents.Count > 0 && positioning == 0) yield return "a mounted part needs one positioning link";
             foreach (GraphSocket socket in sockets)
             {
@@ -363,6 +554,12 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Chance that one cycle completes with factory parts at the factory gas setting.</summary>
         public float baseReliability = 0.998f;
         public string casingTexPath;
+        /// <summary>Clockwise degrees to rotate the casing texture at rest (90 for vertical shell art).</summary>
+        public float casingRotation;
+        /// <summary>Optional draw size of the casing on the source canvas (overrides texture pixel dimensions when set).</summary>
+        public GraphPoint casingSize;
+        /// <summary>Optional pixel sub-rectangle inside <see cref="casingTexPath"/> to tightly crop padded shell art.</summary>
+        public GraphRect casingSourceRect;
         /// <summary>Casing image when a big-bore conversion (.458 SOCOM) is installed.</summary>
         public string bigBoreCasingTexPath;
         /// <summary>The factory cartridge; a conversion part can replace it.</summary>
@@ -404,7 +601,7 @@ namespace Helodrace.ModernWar.ModularGraph
             get
             {
                 foreach (GraphWeaponPartDef part in DefDatabase<GraphWeaponPartDef>.AllDefsListForReading)
-                    if (part.family == family) yield return part;
+                    if (part.FitsFamily(family)) yield return part;
             }
         }
 
@@ -415,7 +612,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (defaultParts.Count == 0) yield return "no default parts";
             if (roundsPerMinute <= 0f) yield return "roundsPerMinute must be positive";
             foreach (GraphWeaponPartDef part in defaultParts)
-                if (part.family != family) yield return part.defName + " is not in family " + family;
+                if (!part.FitsFamily(family)) yield return part.defName + " is not in family " + family;
             if (internalStats == null) yield return "internalStats is null";
             if (automaticBurstShots < 1) yield return "automaticBurstShots must be positive";
             if (ammunition.Count > 0 && AmmoOption(defaultAmmo) == null) yield return "defaultAmmo is not in the ammunition list";

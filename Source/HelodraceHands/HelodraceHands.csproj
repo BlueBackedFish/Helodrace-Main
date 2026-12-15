@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>HelodraceHands</AssemblyName>
+    <RootNamespace>HelodraceHands</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\..\Compat\ShowMeYourHands\Assemblies</OutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <HelodUsesGame>true</HelodUsesGame>
+    <HelodUsesHarmony>true</HelodUsesHarmony>
+    <HelodUsesNativeMath>false</HelodUsesNativeMath>
+    <ShowMeYourHandsAssemblyPath Condition="'$(ShowMeYourHandsAssemblyPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\2475965842\1.7\Assemblies\ShowMeYourHands.dll</ShowMeYourHandsAssemblyPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Helodrace">
+      <HintPath>$(HelodAssembly)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ShowMeYourHands">
+      <HintPath>$(ShowMeYourHandsAssemblyPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Remove="obj/**/*.cs" />
+  </ItemGroup>
+
+  <Target Name="RequireShowMeYourHandsReference" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(ShowMeYourHandsAssemblyPath)')" Text="Install Show Me Your Hands or set ShowMeYourHandsAssemblyPath to ShowMeYourHands.dll." />
+  </Target>
+</Project>

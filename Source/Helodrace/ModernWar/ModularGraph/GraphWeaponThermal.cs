@@ -162,7 +162,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 string slot = node.def.slot;
                 bool span = slot == "barrel" || slot == "handguard" || slot == "handguard_lower";
-                if (slot == "gas_block" && node.def.layers.Count > 0)
+                if ((slot == "gas_block" || slot == "gas_system") && node.def.layers.Count > 0)
                 {
                     GraphPartLayer layer = node.def.layers[0];
                     geometry.gas = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
@@ -214,9 +214,9 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Dictionary<GraphPartLayer, Baked> tipCache = new Dictionary<GraphPartLayer, Baked>();
         private static readonly Dictionary<string, int> zones = new Dictionary<string, int>
         {
-            { "barrel", 0 }, { "muzzle", 0 }, { "suppressor", 0 }, { "gas_block", 0 }, { "gas_tube", 0 },
-            { "handguard", 1 }, { "handguard_lower", 1 },
-            { "upper_receiver", 2 }, { "lower_receiver", 2 }, { "carry_handle", 2 }, { "charging_handle", 2 },
+            { "barrel", 0 }, { "muzzle", 0 }, { "suppressor", 0 }, { "gas_block", 0 }, { "gas_tube", 0 }, { "gas_system", 0 },
+            { "handguard", 1 }, { "handguard_lower", 1 }, { "op_rod", 1 }, { "chassis", 1 },
+            { "upper_receiver", 2 }, { "lower_receiver", 2 }, { "receiver", 2 }, { "carry_handle", 2 }, { "charging_handle", 2 }, { "top_rail", 2 },
         };
         private static readonly Texture2D[] hazeTextures = new Texture2D[HazeFrames];
         private static readonly Material[,] hazeMaterials = new Material[HazeFrames, HazeLevels + 1];

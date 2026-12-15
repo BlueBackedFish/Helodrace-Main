@@ -58,6 +58,7 @@
       <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
     </recipeMaker>
     <comps>
+      <!-- Supplies the inherited sharpshooter mode from the rifle's role: no second verb. -->
       <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
     </comps>
   </ThingDef>
@@ -84,16 +85,6 @@
         <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
         <warmupTime>0.8</warmupTime>
         <range>27.9</range>
-        <burstShotCount>6</burstShotCount>
-        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
-        <warmupTime>0.25</warmupTime>
-        <range>19.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -129,16 +120,6 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M193_Proj</defaultProjectile>
-        <warmupTime>0.3</warmupTime>
-        <range>21.9</range>
-        <burstShotCount>6</burstShotCount>
-        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
       <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
       <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
@@ -166,16 +147,6 @@
         <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
         <warmupTime>1</warmupTime>
         <range>30.9</range>
-        <burstShotCount>3</burstShotCount>
-        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
-        <warmupTime>0.3</warmupTime>
-        <range>22.9</range>
         <burstShotCount>3</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -211,16 +182,6 @@
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
-        <warmupTime>0.3</warmupTime>
-        <range>22.9</range>
-        <burstShotCount>6</burstShotCount>
-        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
       <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
       <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
@@ -247,16 +208,6 @@
         <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
         <warmupTime>1</warmupTime>
         <range>30.9</range>
-        <burstShotCount>3</burstShotCount>
-        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
-        <warmupTime>0.3</warmupTime>
-        <range>22.9</range>
         <burstShotCount>3</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
@@ -292,16 +243,6 @@
         <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M855_Proj</defaultProjectile>
-        <warmupTime>0.25</warmupTime>
-        <range>18.9</range>
-        <burstShotCount>6</burstShotCount>
-        <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
       <!-- The launcher part's own fire command; it does nothing until a launcher is installed. -->
       <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.ModernWar.Verb_ShootModularUnderbarrel</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>false</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>
     </verbs>
@@ -321,7 +262,7 @@
       <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li><li>buffer_tube</li><li>buffer</li><li>stock</li></slots></li>
       <li><key>upper</key><slots><li>upper_receiver</li><li>bolt_carrier</li><li>bolt</li><li>charging_handle</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li><li>gas_block</li><li>gas_tube</li><li>handguard</li><li>handguard_lower</li><li>underbarrel</li><li>muzzle</li><li>suppressor</li></slots></li>
-      <li><key>rail</key><slots><li>carry_handle</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>rail_top</li><li>rail_side</li><li>weapon_light</li><li>foregrip</li><li>rail_panel_top</li><li>rail_panel_side</li><li>rail_panel_bottom</li></slots></li>
+      <li><key>rail</key><slots><li>carry_handle</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>rail_handguard_top</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <ammunition>
@@ -610,16 +551,6 @@
         <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
         <warmupTime>0.85</warmupTime>
         <range>32.9</range>
-        <burstShotCount>6</burstShotCount>
-        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
-        <muzzleFlashScale>0</muzzleFlashScale>
-      </li>
-      <li>
-        <verbClass>Verb_Shoot</verbClass>
-        <hasStandardCommand>false</hasStandardCommand>
-        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
-        <warmupTime>0.28</warmupTime>
-        <range>22.9</range>
         <burstShotCount>6</burstShotCount>
         <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <muzzleFlashScale>0</muzzleFlashScale>

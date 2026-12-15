@@ -149,12 +149,12 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             GraphPartNode focus = FocusNode(assembly);
             if (focus == null) return;
-            slotBoxes.Add(new GraphSlotBox { slot = focus.def.slot, kind = GraphSlotBoxKind.Focus, part = focus.def, anchor = focus.Center });
+            slotBoxes.Add(new GraphSlotBox { slot = focus.Key, kind = GraphSlotBoxKind.Focus, part = focus.def, anchor = focus.Center });
             GraphLinkState up = focus.links.FirstOrDefault(link => link.link.positions) ?? focus.links.FirstOrDefault();
             if (up != null)
-                slotBoxes.Add(new GraphSlotBox { slot = up.provider.def.slot, kind = GraphSlotBoxKind.Parent, part = up.provider.def, anchor = up.provider.Center });
-            var placed = new HashSet<string> { focus.def.slot };
-            if (up != null) placed.Add(up.provider.def.slot);
+                slotBoxes.Add(new GraphSlotBox { slot = up.provider.Key, kind = GraphSlotBoxKind.Parent, part = up.provider.def, anchor = up.provider.Center });
+            var placed = new HashSet<string> { focus.Key };
+            if (up != null) placed.Add(up.provider.Key);
             foreach (SlotGroup group in groups)
                 foreach (string slot in group.slots)
                 {
@@ -165,6 +165,10 @@ namespace Helodrace.ModernWar.ModularGraph
                             slotBoxes.Add(new GraphSlotBox { slot = slot, kind = GraphSlotBoxKind.Child, anchor = focus.Center });
                         continue;
                     }
+                    // Parts clamped to a rail the selected part carries get a box each.
+                    foreach (GraphPartNode clamped in assembly.OnRail(slot))
+                        if (placed.Add(clamped.Key) && clamped.links.Any(link => link.provider == focus))
+                            slotBoxes.Add(new GraphSlotBox { slot = clamped.Key, kind = GraphSlotBoxKind.Child, part = clamped.def, anchor = clamped.Center });
                     GraphPartNode node = assembly.InSlot(slot);
                     if (node != null && node.supported)
                     {
@@ -197,7 +201,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Where the first part that fits an empty slot would be, solved with it; null when nothing fits now.</summary>
         private GraphPartNode EmptyMount(string slot)
         {
-            foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts.Where(part => part.slot == slot))
+            string offered = RailSlotOf(slot);
+            foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts.Where(part => part.slot == offered && !comp.Parts.Contains(part)))
             {
                 List<GraphWeaponPartDef> next = GraphWeaponAssembly.Install(comp.Parts.ToList(), option, comp.PartSteps,
                     out _, out _, out _, out Dictionary<string, int> nextSteps);
@@ -279,8 +284,7 @@ namespace Helodrace.ModernWar.ModularGraph
             string name;
             if (ammo)
             {
-                Texture2D round = comp.Ammo == null ? null : RoundTexture(comp.Ammo);
-                if (round != null) DrawFitted(image, round, 1f);
+                if (comp.Ammo != null) DrawRoundFitted(image, comp.Ammo, 1f);
                 name = comp.Ammo?.LabelCap ?? "";
             }
             else if (box.part != null)
@@ -363,8 +367,7 @@ namespace Helodrace.ModernWar.ModularGraph
             string name;
             if (entry.ammo != null)
             {
-                Texture2D round = RoundTexture(entry.ammo);
-                if (round != null) DrawFitted(image, round, blocked ? 0.45f : 1f);
+                DrawRoundFitted(image, entry.ammo, blocked ? 0.45f : 1f);
                 name = entry.ammo.LabelCap;
             }
             else if (entry.part != null)

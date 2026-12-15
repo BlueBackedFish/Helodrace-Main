@@ -53,6 +53,13 @@ namespace Helodrace.ModernWar
             SpawnAndSelect("HD_Gun_M14_Weapon", "modular M14");
         }
 
+        [DebugAction("Helodrace", "Spawn modular MK14 EBR",
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void SpawnModularMK14EBR()
+        {
+            SpawnAndSelect("HD_Gun_MK14EBR_Weapon", "modular MK14 EBR");
+        }
+
         [DebugAction("Helodrace", "Spawn modular M1911",
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void SpawnModularM1911()

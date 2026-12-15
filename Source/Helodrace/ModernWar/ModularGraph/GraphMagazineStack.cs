@@ -32,6 +32,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool singleStack;
         /// <summary>Size of a round image, canvas pixels.</summary>
         public GraphPoint roundSize;
+        /// <summary>Extra clockwise rotation applied to each round texture (90 for vertical bullet art).</summary>
+        public float roundRotation;
+        /// <summary>Optional pixel sub-rectangle inside the round texture to tightly crop padded cartridge art.</summary>
+        public GraphRect roundSourceRect;
         /// <summary>Round 1 is the one at the feed lips.</summary>
         public List<GraphRoundPose> rounds = new List<GraphRoundPose>();
     }
@@ -104,8 +108,9 @@ namespace Helodrace.ModernWar.ModularGraph
                         offset = new GraphPoint { x = pose.x - width * 0.5f, y = pose.y - height * 0.5f },
                         size = new GraphPoint { x = width, y = height },
                         layer = magazineLayer - (far == 1 ? FarBelowMagazine : NearBelowMagazine),
-                        rotation = pose.angle,
+                        rotation = pose.angle + stack.roundRotation,
                         shade = far == 1 ? FarShade : 1f,
+                        sourceRect = stack.roundSourceRect,
                     };
             }
             cache[(stack, roundTexPath)] = layers;

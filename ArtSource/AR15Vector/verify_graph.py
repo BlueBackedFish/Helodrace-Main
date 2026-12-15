@@ -46,11 +46,12 @@ def load():
                         loose = [x.text for x in li.find("looseTypes")] if li.find("looseTypes") is not None else []
                         p["parents"].append({"type": li.findtext("type"), "positions": li.findtext("positions") == "true",
                                              "anchor": pt(li.findtext("anchor")) if li.findtext("anchor") else None,
-                                             "loose": loose})
+                                             "loose": loose, "rail": li.find("screws") is not None})
                 if e.find("sockets") is not None:
                     for li in e.find("sockets"):
                         p["sockets"].append({"type": li.findtext("type"), "point": pt(li.findtext("point")),
-                                             "capacity": int(li.findtext("capacity") or 1)})
+                                             "capacity": int(li.findtext("capacity") or 1),
+                                             "rail": bool(li.findtext("railTrack"))})
                 parts[p["defName"]] = p
             elif e.tag.endswith("GraphWeaponFrameDef") and e.find("defaultParts") is not None:
                 frames[e.findtext("defName")] = [li.text for li in e.find("defaultParts")]
@@ -81,7 +82,8 @@ def solve(parts, names):
                             if loose != allow_loose:
                                 continue
                             key = (id(prov), i)
-                            if usage.get(key, 0) + claimed.get(key, 0) >= s["capacity"]:
+                            # A rail takes several clamped parts; room along it is the game's to check.
+                            if not (s["rail"] and link["rail"]) and usage.get(key, 0) + claimed.get(key, 0) >= s["capacity"]:
                                 continue
                             state = (prov, s, loose, key, link)
                             break

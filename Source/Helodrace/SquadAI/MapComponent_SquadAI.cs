@@ -238,7 +238,7 @@ namespace Helodrace.SquadAI
                 foreach (Pawn pawn in team.Members)
                 {
                     CompSharpshooterWeapon weapon = pawn.equipment?.Primary?.TryGetComp<CompSharpshooterWeapon>();
-                    if (weapon == null || !weapon.Props.DefensiveAI) continue;
+                    if (weapon == null || !weapon.DefensiveAI) continue;
                     // Defensive marksman modes only at a held post.
                     bool holding = team.Task == TeamTask.Hold && team.Posts.TryGetValue(pawn, out IntVec3 post)
                         && pawn.Position.InHorDistOf(post, SquadPolicy.HoldRadius);

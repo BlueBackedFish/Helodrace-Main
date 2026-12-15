@@ -13,6 +13,46 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool loose;
 
         public Vector2 SocketPoint => provider.shift + socket.point.Value;
+
+        /// <summary>Steps along the socket the part can take with its clamp still on the rail.</summary>
+        public void StepBounds(out int minStep, out int maxStep)
+        {
+            if (!socket.Adjustable)
+            {
+                minStep = maxStep = 0;
+                return;
+            }
+            link.Footprint(socket.stepPixels, out int min, out int max);
+            minStep = socket.minStep - min;
+            maxStep = socket.maxStep - max;
+        }
+
+        /// <summary>Rail slots the clamp takes at <paramref name="step"/>, in track coordinates.</summary>
+        public bool RailRange(int step, out string track, out int start, out int end)
+        {
+            if (!socket.IsRail)
+            {
+                track = null;
+                start = end = 0;
+                return false;
+            }
+            link.Footprint(socket.stepPixels, out int min, out int max);
+            track = socket.railTrack;
+            start = socket.trackOriginStep + step + min;
+            end = socket.trackOriginStep + step + max;
+            return true;
+        }
+
+        /// <summary>The part's body beside the rail at <paramref name="step"/>, along the canvas x axis.</summary>
+        public bool BodyRange(int step, out float from, out float to)
+        {
+            from = to = 0f;
+            if (!socket.IsRail || !link.BodyOffsets(out float min, out float max)) return false;
+            float at = SocketPoint.X + step * socket.stepPixels;
+            from = at + min;
+            to = at + max;
+            return true;
+        }
     }
 
     public sealed class GraphConflictResult
@@ -45,6 +85,9 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool supported;
         public readonly List<GraphLinkState> links = new List<GraphLinkState>();
 
+        /// <summary>Key of the part on the rifle (see <see cref="GraphWeaponPartDef.NodeKey"/>).</summary>
+        public string Key => def.NodeKey;
+
         public GraphLinkState PositionLink
         {
             get
@@ -69,33 +112,48 @@ namespace Helodrace.ModernWar.ModularGraph
         public void StepBounds(out int minStep, out int maxStep)
         {
             GraphLinkState pos = PositionLink;
-            if (pos == null || !pos.socket.Adjustable)
+            if (pos == null)
             {
-                minStep = 0;
-                maxStep = 0;
+                minStep = maxStep = 0;
                 return;
             }
-            minStep = pos.socket.minStep - pos.link.railSpanMin;
-            maxStep = pos.socket.maxStep - pos.link.railSpanMax;
+            pos.StepBounds(out minStep, out maxStep);
+        }
+
+        /// <summary>The step the part takes when freshly installed.</summary>
+        public int DefaultStep
+        {
+            get
+            {
+                GraphLinkState pos = PositionLink;
+                if (pos == null || !pos.socket.Adjustable) return 0;
+                pos.StepBounds(out int min, out int max);
+                return Math.Clamp(pos.link.defaultStep, min, max);
+            }
         }
 
         public bool TrackRange(int candidateStep, out string track, out int start, out int end)
         {
             GraphLinkState pos = PositionLink;
-            if (pos == null || pos.socket.stepPixels <= 0f || pos.socket.railTrack.NullOrEmpty())
+            if (pos == null)
             {
                 track = null;
                 start = end = 0;
                 return false;
             }
-            track = pos.socket.railTrack;
-            start = pos.socket.trackOriginStep + candidateStep + pos.link.railSpanMin;
-            end = pos.socket.trackOriginStep + candidateStep + pos.link.railSpanMax;
-            return true;
+            return pos.RailRange(candidateStep, out track, out start, out end);
         }
 
         public bool CurrentTrackRange(out string track, out int start, out int end)
             => TrackRange(step, out track, out start, out end);
+
+        /// <summary>The part's body beside its rail where it sits now.</summary>
+        public bool CurrentBodyRange(out float from, out float to)
+        {
+            GraphLinkState pos = PositionLink;
+            from = to = 0f;
+            return pos != null && pos.BodyRange(step, out from, out to);
+        }
 
         public Vector2 Center
         {
@@ -147,11 +205,22 @@ namespace Helodrace.ModernWar.ModularGraph
             return null;
         }
 
-        public GraphPartNode InSlot(string slot)
+        /// <summary>The supported part with this key: the part in a slot, or a rail-mounted part by its name.</summary>
+        public GraphPartNode InSlot(string key)
         {
             for (int i = 0; i < nodes.Count; i++)
-                if (nodes[i].supported && nodes[i].def.slot == slot) return nodes[i];
+                if (nodes[i].supported && nodes[i].Key == key) return nodes[i];
             return null;
+        }
+
+        /// <summary>Rail-mounted parts on the rail <paramref name="railSlot"/>, rear to front.</summary>
+        public List<GraphPartNode> OnRail(string railSlot)
+        {
+            var result = new List<GraphPartNode>();
+            foreach (GraphPartNode node in nodes)
+                if (node.supported && node.def.RailMounted && node.def.slot == railSlot) result.Add(node);
+            result.Sort((a, b) => a.Center.X.CompareTo(b.Center.X));
+            return result;
         }
 
         public IEnumerable<GraphPartNode> Supported
@@ -194,16 +263,15 @@ namespace Helodrace.ModernWar.ModularGraph
             int chosenStep = 0;
             if (posState != null && posState.socket.Adjustable)
             {
-                int minStep = posState.socket.minStep - posState.link.railSpanMin;
-                int maxStep = posState.socket.maxStep - posState.link.railSpanMax;
+                posState.StepBounds(out int minStep, out int maxStep);
                 if (minStep > maxStep) return false;
                 int preferred = posState.link.defaultStep;
-                if (slotSteps != null && slotSteps.TryGetValue(node.def.slot, out int savedStep))
+                if (slotSteps != null && slotSteps.TryGetValue(node.Key, out int savedStep))
                     preferred = savedStep;
                 preferred = Math.Clamp(preferred, minStep, maxStep);
-                if (!posState.socket.railTrack.NullOrEmpty())
+                if (posState.socket.IsRail)
                 {
-                    if (!TryFindFreeTrackStep(posState.socket, posState.link, minStep, maxStep, preferred, node, out chosenStep))
+                    if (!TryFindFreeTrackStep(posState, minStep, maxStep, preferred, node, out chosenStep))
                         return false;
                 }
                 else
@@ -229,7 +297,7 @@ namespace Helodrace.ModernWar.ModularGraph
             return true;
         }
 
-        private bool TryFindFreeTrackStep(GraphSocket socket, GraphPartLink link, int minStep, int maxStep,
+        private bool TryFindFreeTrackStep(GraphLinkState pos, int minStep, int maxStep,
             int preferred, GraphPartNode ignore, out int chosenStep)
         {
             int maxDist = Math.Max(preferred - minStep, maxStep - preferred);
@@ -237,34 +305,46 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (dist == 0)
                 {
-                    if (!TrackOverlaps(socket, link, preferred, ignore, out _)) { chosenStep = preferred; return true; }
+                    if (!TrackOverlaps(pos, preferred, ignore, out _)) { chosenStep = preferred; return true; }
                     continue;
                 }
                 int up = preferred + dist;
-                if (up <= maxStep && !TrackOverlaps(socket, link, up, ignore, out _)) { chosenStep = up; return true; }
+                if (up <= maxStep && !TrackOverlaps(pos, up, ignore, out _)) { chosenStep = up; return true; }
                 int down = preferred - dist;
-                if (down >= minStep && !TrackOverlaps(socket, link, down, ignore, out _)) { chosenStep = down; return true; }
+                if (down >= minStep && !TrackOverlaps(pos, down, ignore, out _)) { chosenStep = down; return true; }
             }
             chosenStep = preferred;
             return false;
         }
 
-        private bool TrackOverlaps(GraphSocket socket, GraphPartLink link, int candidateStep, GraphPartNode ignore, out GraphPartNode blocker)
+        /// <summary>
+        /// Parts on the same rail that a part at <paramref name="candidateStep"/> would clash with: their clamps
+        /// share a rail slot, or their bodies beside the rail overlap.
+        /// </summary>
+        private IEnumerable<GraphPartNode> RailClashes(GraphLinkState pos, int candidateStep, GraphPartNode ignore)
         {
-            blocker = null;
-            if (socket.railTrack.NullOrEmpty() || socket.stepPixels <= 0f) return false;
-            int start = socket.trackOriginStep + candidateStep + link.railSpanMin;
-            int end = socket.trackOriginStep + candidateStep + link.railSpanMax;
+            if (!pos.RailRange(candidateStep, out string track, out int start, out int end)) yield break;
+            bool hasBody = pos.BodyRange(candidateStep, out float from, out float to);
+            const float touch = 0.5f;
             foreach (GraphPartNode other in nodes)
             {
                 if (!other.supported || other == ignore) continue;
-                if (!other.CurrentTrackRange(out string otherTrack, out int oStart, out int oEnd) || otherTrack != socket.railTrack) continue;
+                if (!other.CurrentTrackRange(out string otherTrack, out int oStart, out int oEnd) || otherTrack != track) continue;
                 if (start <= oEnd && oStart <= end)
-                {
-                    blocker = other;
-                    return true;
-                }
+                    yield return other;
+                else if (hasBody && other.CurrentBodyRange(out float oFrom, out float oTo) && from < oTo - touch && oFrom < to - touch)
+                    yield return other;
             }
+        }
+
+        private bool TrackOverlaps(GraphLinkState pos, int candidateStep, GraphPartNode ignore, out GraphPartNode blocker)
+        {
+            foreach (GraphPartNode other in RailClashes(pos, candidateStep, ignore))
+            {
+                blocker = other;
+                return true;
+            }
+            blocker = null;
             return false;
         }
 
@@ -277,7 +357,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (pos == null || !pos.socket.Adjustable) return false;
             node.StepBounds(out int minStep, out int maxStep);
             if (targetStep < minStep || targetStep > maxStep) return false;
-            return !TrackOverlaps(pos.socket, pos.link, targetStep, node, out blocker);
+            return !TrackOverlaps(pos, targetStep, node, out blocker);
         }
 
         /// <summary>Returns the first physical clearance conflict present in <paramref name="parts"/>, or null when none.</summary>
@@ -307,7 +387,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             var result = new Dictionary<string, int>();
             foreach (GraphPartNode node in nodes)
-                if (node.supported && node.step != 0) result[node.def.slot] = node.step;
+                if (node.supported && node.step != node.DefaultStep) result[node.Key] = node.step;
             return result;
         }
 
@@ -320,10 +400,14 @@ namespace Helodrace.ModernWar.ModularGraph
                 {
                     bool loose;
                     if (!link.Accepts(socket.type, out loose) || loose != allowLoose) continue;
-                    int used, pending;
-                    usage.TryGetValue(socket, out used);
-                    claimed.TryGetValue(socket, out pending);
-                    if (used + pending >= socket.capacity) continue;
+                    // A rail takes as many clamped parts as fit along it; the solver checks the room.
+                    if (!(socket.IsRail && link.RailMount))
+                    {
+                        int used, pending;
+                        usage.TryGetValue(socket, out used);
+                        claimed.TryGetValue(socket, out pending);
+                        if (used + pending >= socket.capacity) continue;
+                    }
                     return new GraphLinkState { link = link, provider = provider, socket = socket, loose = loose };
                 }
             }
@@ -360,9 +444,11 @@ namespace Helodrace.ModernWar.ModularGraph
             nextSteps = null;
             var next = new List<GraphWeaponPartDef>(parts.Count + 1);
             GraphWeaponPartDef replaced = null;
+            // A part replaces the one under the same key: the part in its slot, or the same rail-mounted part.
+            string key = part.NodeKey;
             foreach (GraphWeaponPartDef existing in parts)
             {
-                if (existing.slot == part.slot) replaced = existing;
+                if (existing.NodeKey == key) replaced = existing;
                 else next.Add(existing);
             }
             // Keep the new part where the old one was so its children resolve in the same order.
@@ -370,7 +456,7 @@ namespace Helodrace.ModernWar.ModularGraph
             next.Insert(index, part);
             // A newly installed part starts at its own default step rather than inheriting the replaced part's step.
             Dictionary<string, int> workingSteps = slotSteps == null ? null : new Dictionary<string, int>(slotSteps);
-            workingSteps?.Remove(part.slot);
+            workingSteps?.Remove(key);
 
             GraphWeaponAssembly solved = Solve(next, workingSteps);
             GraphPartNode node = solved.NodeFor(part);
@@ -378,39 +464,32 @@ namespace Helodrace.ModernWar.ModularGraph
             var displaced = new List<GraphWeaponPartDef>();
             if (node == null || !node.supported)
             {
-                // The sockets or rail track space it needs may be taken by parts from other slots
-                // (a carrying handle over both rail positions, or a full-length rail panel):
-                // the new part pushes them off and takes their place.
-                foreach (GraphPartLink wanted in part.parents)
-                    foreach (GraphPartNode other in solved.nodes)
-                    {
-                        if (!other.supported || other == node || displaced.Contains(other.def)) continue;
-                        foreach (GraphLinkState taken in other.links)
-                            if (wanted.Accepts(taken.socket.type, out _))
-                            {
-                                displaced.Add(other.def);
-                                break;
-                            }
-                    }
-                // Also check parts sharing the same railTrack (even via a different socket type on the same rail).
-                GraphPartLink posLink = part.PositionLink;
-                if (posLink != null)
+                if (part.RailMounted)
                 {
-                    var wantedTracks = new HashSet<string>();
-                    foreach (GraphPartNode provider in solved.Supported)
-                        foreach (GraphSocket s in provider.def.sockets)
-                            if (!s.railTrack.NullOrEmpty() && posLink.Accepts(s.type, out _))
-                                wantedTracks.Add(s.railTrack);
-                    if (wantedTracks.Count > 0)
-                        foreach (GraphPartNode other in solved.Supported)
-                        {
-                            if (other == node || displaced.Contains(other.def)) continue;
-                            if (other.CurrentTrackRange(out string track, out _, out _) && wantedTracks.Contains(track))
-                                displaced.Add(other.def);
-                        }
+                    // No free room on the rail: the new part takes its place first, and the parts already
+                    // clamped there slide aside along the rail where they can. Those left without room drop.
+                    next.Remove(part);
+                    int firstOnRail = next.FindIndex(other => other.RailMounted);
+                    next.Insert(firstOnRail < 0 ? next.Count : firstOnRail, part);
                 }
-                if (displaced.Count == 0) return null;
-                next.RemoveAll(displaced.Contains);
+                else
+                {
+                    // The sockets it needs may be taken by parts from other slots (a carrying handle over
+                    // both rail positions): the new part pushes them off and takes their place.
+                    foreach (GraphPartLink wanted in part.parents)
+                        foreach (GraphPartNode other in solved.nodes)
+                        {
+                            if (!other.supported || other == node || displaced.Contains(other.def)) continue;
+                            foreach (GraphLinkState taken in other.links)
+                                if (wanted.Accepts(taken.socket.type, out _))
+                                {
+                                    displaced.Add(other.def);
+                                    break;
+                                }
+                        }
+                    if (displaced.Count == 0) return null;
+                    next.RemoveAll(displaced.Contains);
+                }
                 solved = Solve(next, workingSteps);
                 node = solved.NodeFor(part);
                 if (node == null || !node.supported) return null;
@@ -419,7 +498,7 @@ namespace Helodrace.ModernWar.ModularGraph
             dropped.AddRange(displaced);
             foreach (GraphPartNode n in solved.nodes)
                 (n.supported ? kept : dropped).Add(n.def);
-            conflict = FindConflict(kept);
+            conflict = FindConflict(kept) ?? solved.MuzzleConflict();
             if (conflict != null)
             {
                 dropped.Clear();
@@ -437,8 +516,38 @@ namespace Helodrace.ModernWar.ModularGraph
             var next = new List<GraphWeaponPartDef>(parts);
             next.Remove(part);
             List<GraphWeaponPartDef> kept = Prune(next, out dropped, slotSteps);
+            // A free-floating handguard that only cleared the muzzle through the suppressor comes off with it.
+            for (GraphConflictResult clash = Solve(kept, slotSteps).MuzzleConflict(); clash != null; clash = Solve(kept, slotSteps).MuzzleConflict())
+            {
+                kept.Remove(clash.a);
+                kept = Prune(kept, out List<GraphWeaponPartDef> lost, slotSteps);
+                dropped.Add(clash.a);
+                dropped.AddRange(lost);
+            }
             dropped.Insert(0, part);
             return kept;
+        }
+
+        /// <summary>
+        /// A free-floating handguard whose front lip lies ahead of the muzzle: the bare barrel's, or the tip of a
+        /// fitted suppressor, which runs out through the tube. Null when every handguard ends behind it.
+        /// </summary>
+        public GraphConflictResult MuzzleConflict()
+        {
+            GraphPartNode barrel = null;
+            float reach = float.NegativeInfinity;
+            foreach (GraphPartNode node in Supported)
+            {
+                if (node.def.muzzle == null) continue;
+                float tip = node.def.muzzle.Value.X + node.shift.X;
+                if (node.def.slot == "barrel") barrel = node;
+                if (node.def.slot == "barrel" || node.def.slot == "suppressor") reach = Math.Max(reach, tip);
+            }
+            if (barrel == null) return null;
+            foreach (GraphPartNode node in Supported)
+                if (node.def.freeFloatFront > 0f && node.def.freeFloatFront + node.shift.X > reach + 0.5f)
+                    return new GraphConflictResult { a = node.def, b = barrel.def, reasonKey = "HDG_Conflict_PastMuzzle" };
+            return null;
         }
 
         /// <summary>Muzzle on the canvas: the foremost muzzle point (a device's tip lies ahead of the bare barrel's).</summary>
@@ -529,15 +638,18 @@ namespace Helodrace.ModernWar.ModularGraph
                 bool any = false;
                 foreach (GraphPartNode provider in Supported)
                 {
-                    if (provider.def.slot == part.slot) continue;
+                    if (provider.def.NodeKey == part.NodeKey) continue;
                     foreach (GraphSocket socket in provider.def.sockets)
                     {
                         bool loose;
                         if (link.Accepts(socket.type, out loose))
                         {
-                            // For an adjustable positioning socket, verify the rail is at least as long as the part's span.
-                            if (link.positions && socket.Adjustable && socket.minStep - link.railSpanMin > socket.maxStep - link.railSpanMax)
-                                continue;
+                            // For an adjustable positioning socket, verify the rail is at least as long as the clamp.
+                            if (link.positions && socket.Adjustable)
+                            {
+                                link.Footprint(socket.stepPixels, out int min, out int max);
+                                if (socket.minStep - min > socket.maxStep - max) continue;
+                            }
                             any = true;
                         }
                     }

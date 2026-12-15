@@ -27,6 +27,22 @@ namespace Helodrace
             Scribe_Values.Look(ref Position, "position", IntVec3.Invalid);
         }
     }
+    /// <summary>
+    /// A comp on the same weapon that supplies its sharpshooter mode per instance (a graph rifle's role).
+    /// The weapon then has no second verb: the mode multiplies the primary verb's stats while it is on and ready.
+    /// </summary>
+    public interface ISharpshooterModeSource
+    {
+        /// <summary>False when this weapon has no mode as it stands.</summary>
+        bool HasMode { get; }
+        int PreparationTicks { get; }
+        /// <summary>Factor on RangedWeapon_Cooldown, RangedWeapon_WarmupMultiplier or RangedWeapon_RangeMultiplier.</summary>
+        float StatMultiplier(StatDef stat);
+        float AccuracyMultiplier { get; }
+        bool DefensiveAI { get; }
+        string ModeLabel { get; }
+        string ModeDescription { get; }
+    }
     public static class SharpshooterModePolicy
     {
         public static bool CanSwitch(bool cooldown, bool bursting) => !cooldown && !bursting;
@@ -64,6 +80,31 @@ namespace Helodrace
         public CompProperties_SharpshooterWeapon Props => (CompProperties_SharpshooterWeapon)props;
         public bool altModeActive, aiModeOwned;
         private bool aiReleasePending;
+        private ISharpshooterModeSource source;
+        private bool sourceResolved;
+        /// <summary>The comp that supplies this weapon's mode per instance, or null for a mode set in the def.</summary>
+        public ISharpshooterModeSource Source
+        {
+            get
+            {
+                if (!sourceResolved && parent != null)
+                {
+                    sourceResolved = true;
+                    foreach (ThingComp comp in parent.AllComps)
+                        if (comp is ISharpshooterModeSource found) { source = found; break; }
+                }
+                return source;
+            }
+        }
+        public int PreparationTicks => Source != null ? Source.PreparationTicks : Props.stationaryPreparationTicks;
+        public float AccuracyMultiplier => Source != null ? Source.AccuracyMultiplier : Props.altAccuracyMultiplier;
+        public bool DefensiveAI => Source != null ? Source.DefensiveAI : Props.DefensiveAI;
+        /// <summary>The mode's factor on a weapon stat while it is effective.</summary>
+        public float StatMultiplier(StatDef stat)
+        {
+            if (Source != null) return Source.StatMultiplier(stat);
+            return stat == StatDefOf.RangedWeapon_Cooldown ? Props.altCooldownMultiplier : 1f;
+        }
         // Raised after the selection or the wielder changes. Subscribers re-read
         // altModeActive and CanUseSharpshooterMode; it may fire more than once.
         public static event System.Action<CompSharpshooterWeapon> ModeChanged;
@@ -98,13 +139,13 @@ namespace Helodrace
         {
             get
             {
-                if (Props.ExternallyOwned) return null;
+                if (Props.ExternallyOwned || Source != null) return null;
                 var eq = parent.GetComp<CompEquippable>();
                 return eq != null && Props.altVerbIndex >= 0 && eq.AllVerbs.Count > Props.altVerbIndex
                     ? eq.AllVerbs[Props.altVerbIndex] : null;
             }
         }
-        public bool HasAlternateMode => Props.ExternallyOwned || AltVerb != null;
+        public bool HasAlternateMode => Props.ExternallyOwned || (Source != null ? Source.HasMode : AltVerb != null);
         public Verb SelectedVerb
         {
             get
@@ -164,22 +205,22 @@ namespace Helodrace
         {
             get
             {
-                if (!altModeActive || !CanUseSharpshooterMode || Props.stationaryPreparationTicks <= 0) return true;
+                if (!altModeActive || !CanUseSharpshooterMode || PreparationTicks <= 0) return true;
                 Pawn pawn = Wielder;
                 TickEquipped(pawn, GenTicks.TicksGame);
-                return !altModeActive || Preparation.Remaining(GenTicks.TicksGame, Props.stationaryPreparationTicks) == 0;
+                return !altModeActive || Preparation.Remaining(GenTicks.TicksGame, PreparationTicks) == 0;
             }
         }
         public void TickEquipped(Pawn pawn, int tick)
         {
             if (aiReleasePending && !CycleBusy(pawn)) { ApplySelection(false, false); return; }
-            if (!altModeActive || Props.stationaryPreparationTicks <= 0) return;
+            if (!altModeActive || PreparationTicks <= 0) return;
             bool moving = pawn.pather?.MovingNow == true || pawn.Downed || pawn.Dead;
             Preparation.Update(true, moving, pawn.Position, tick);
         }
         public void NotifyMovementStarted(Pawn pawn)
         {
-            if (!altModeActive || Props.stationaryPreparationTicks <= 0) return;
+            if (!altModeActive || PreparationTicks <= 0) return;
             Preparation.Reset(); CancelWeaponWarmup(pawn);
         }
         public void ForgetAIOwnership() { aiModeOwned = aiReleasePending = false; }
@@ -205,27 +246,31 @@ namespace Helodrace
         {
             get
             {
-                string label = (altModeActive ? Props.altModeLabelKey : Props.normalModeLabelKey).Translate().Resolve();
+                string label = altModeActive && Source != null && Source.HasMode ? Source.ModeLabel
+                    : (altModeActive ? Props.altModeLabelKey : Props.normalModeLabelKey).Translate().Resolve();
                 if (altModeActive && CanUseSharpshooterMode && !ReadyToFire)
                     label += " " + "HD_SharpshooterMode_Preparing".Translate((Preparation.Remaining(GenTicks.TicksGame,
-                        Props.stationaryPreparationTicks) / 60f).ToString("0.0")).Resolve();
+                        PreparationTicks) / 60f).ToString("0.0")).Resolve();
                 return label;
             }
         }
-        public string ModeDescription => Props.modeDescriptionKey.Translate().Resolve() + "\n"
-            + "HD_SharpshooterMode_InstantSwitch".Translate().Resolve()
-            + (Props.stationaryPreparationTicks > 0 ? "\n" + "HD_SharpshooterMode_StationarySetup"
-                .Translate((Props.stationaryPreparationTicks / 60f).ToString("0.0")).Resolve() : "");
+        public string ModeDescription => (Source != null && Source.HasMode ? Source.ModeDescription : Props.modeDescriptionKey.Translate().Resolve())
+            + "\n" + "HD_SharpshooterMode_InstantSwitch".Translate().Resolve()
+            + (PreparationTicks > 0 ? "\n" + "HD_SharpshooterMode_StationarySetup"
+                .Translate((PreparationTicks / 60f).ToString("0.0")).Resolve() : "");
     }
     [HarmonyPatch(typeof(StatExtension), "GetStatValue")]
     public static class Patch_StatExtension_GetStatValue
     {
         public static void Postfix(Thing thing, StatDef stat, ref float __result)
         {
-            if (stat != StatDefOf.RangedWeapon_Cooldown) return;
+            if (stat != StatDefOf.RangedWeapon_Cooldown && stat != StatDefOf.RangedWeapon_WarmupMultiplier
+                && stat != StatDefOf.RangedWeapon_RangeMultiplier) return;
             var comp = thing.TryGetComp<CompSharpshooterWeapon>();
-            if (comp?.AltModeEffective != true || comp.Props.ExternallyOwned) return;
-            __result *= comp.Props.altCooldownMultiplier;
+            if (comp == null || comp.Props.ExternallyOwned || stat != StatDefOf.RangedWeapon_Cooldown && comp.Source == null
+                || !comp.AltModeEffective) return;
+            __result *= comp.StatMultiplier(stat);
+            if (stat != StatDefOf.RangedWeapon_Cooldown) return;
             // The gunslinger recovers from fanning twice as fast while reloading is not tracked.
             if (comp.Props.altModeLabelKey == "HD_SharpshooterMode_Fanning")
                 __result *= CompPersonalMagazine.FanningCooldownFactor(comp.Wielder);
@@ -257,7 +302,7 @@ namespace Helodrace
                 var comp = pawn.equipment.Primary.TryGetComp<CompSharpshooterWeapon>();
                 if (comp != null && !comp.Props.ExternallyOwned && comp.AltModeEffective && verb == comp.SelectedVerb)
                 {
-                    SharpshooterAccuracyReport.Register(__result, comp.Props.altAccuracyMultiplier);
+                    SharpshooterAccuracyReport.Register(__result, comp.AccuracyMultiplier);
                 }
             }
         }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_Grip_Bipod.label>양각대 파지</HDG_Grip_Bipod.label>
+  <HDG_Grip_Bipod.description>총을 양각대에 얹고, 보조손으로 개머리판을 어깨 쪽으로 당겨 쥔다.</HDG_Grip_Bipod.description>
+  <HDG_Grip_Magazine.label>탄창 파지</HDG_Grip_Magazine.label>
+  <HDG_Grip_Magazine.description>총열덮개에 손 둘 자리가 없고 감쌀 탄창 삽입구도 없어, 보조손으로 탄창을 직접 쥔다.</HDG_Grip_Magazine.description>
+  <HDG_Grip_Magwell.label>맥웰 그립</HDG_Grip_Magwell.label>
+  <HDG_Grip_Magwell.description>짧은 조합이라 총열덮개에 손 둘 자리가 없어, 보조손으로 탄창 삽입구 앞쪽을 감싸 쥔다.</HDG_Grip_Magwell.description>
+  <HDG_Grip_ForwardVertical.label>변종 C클램프</HDG_Grip_ForwardVertical.label>
+  <HDG_Grip_ForwardVertical.description>총열덮개 앞쪽의 수직 손잡이를 멈춤턱으로 쓴다. 그 뒤에서 엄지를 위로 걸쳐 총열덮개를 감싸 쥐고 손잡이 쪽으로 당긴다.</HDG_Grip_ForwardVertical.description>
+  <HDG_Grip_Handstop.label>핸드스톱 파지</HDG_Grip_Handstop.label>
+  <HDG_Grip_Handstop.description>보조손으로 총열덮개를 받쳐 쥐고 핸드스톱에 앞으로 밀어 붙인다.</HDG_Grip_Handstop.description>
+  <HDG_Grip_Angled.label>앵글 그립</HDG_Grip_Angled.label>
+  <HDG_Grip_Angled.description>보조손 손바닥 아래쪽을 비스듬한 손잡이에 얹는다. 손목은 곧게 펴고 엄지는 총열덮개를 따라 둔다.</HDG_Grip_Angled.description>
+  <HDG_Grip_Vertical.label>VFG 파지</HDG_Grip_Vertical.label>
+  <HDG_Grip_Vertical.description>보조손으로 수직 손잡이 기둥을 감싸 쥔다.</HDG_Grip_Vertical.description>
+  <HDG_Grip_CClamp.label>C클램프</HDG_Grip_CClamp.label>
+  <HDG_Grip_CClamp.description>팔을 뻗어 덮개를 두른 레일 총열덮개 앞쪽을 C자로 감싸 쥔다. 엄지는 위에 걸쳐 조명이나 레이저 스위치를 누를 수 있다.</HDG_Grip_CClamp.description>
+  <HDG_Grip_Underhand.label>일반 파지</HDG_Grip_Underhand.label>
+  <HDG_Grip_Underhand.description>보조손으로 총열덮개를 아래에서 받쳐 쥔다.</HDG_Grip_Underhand.description>
+</LanguageData>

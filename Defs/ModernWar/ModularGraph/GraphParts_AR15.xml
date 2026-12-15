@@ -7,8 +7,10 @@
     <description>Forged aluminium lower receiver of a carbine with an automatic fire-control pocket. It holds the trigger group, magazine, pistol grip and buffer tube, and the upper receiver pins onto it.</description>
     <family>AR15</family>
     <slot>lower_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.25</massKg>
     <required>true</required>
+    <magwellGrip>1100,320</magwellGrip>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_M4a1under</texPath>
@@ -32,8 +34,10 @@
     <description>Early pattern rifle lower receiver without the fence around the magazine release.</description>
     <family>AR15</family>
     <slot>lower_receiver</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.25</massKg>
     <required>true</required>
+    <magwellGrip>1100,320</magwellGrip>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_M16a1under</texPath>
@@ -57,8 +61,10 @@
     <description>Later rifle lower receiver with a raised fence protecting the magazine release.</description>
     <family>AR15</family>
     <slot>lower_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.25</massKg>
     <required>true</required>
+    <magwellGrip>1100,320</magwellGrip>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A2_M16a2under</texPath>
@@ -82,6 +88,7 @@
     <description>Hammer, trigger, disconnector and auto sear for safe, semi-automatic and automatic fire.</description>
     <family>AR15</family>
     <slot>trigger_group</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.08</massKg>
     <burst>0</burst>
     <required>true</required>
@@ -125,6 +132,7 @@
     <description>Early automatic fire-control group in an unpolished grey finish.</description>
     <family>AR15</family>
     <slot>trigger_group</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.08</massKg>
     <burst>0</burst>
     <required>true</required>
@@ -168,6 +176,7 @@
     <description>Fire-control group whose burst cam stops the rifle after three rounds for each pull of the trigger.</description>
     <family>AR15</family>
     <slot>trigger_group</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
     <burst>3</burst>
     <required>true</required>
@@ -211,6 +220,7 @@
     <description>Smooth early pistol grip without a finger swell.</description>
     <family>AR15</family>
     <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
     <internalStats><aimSpeed>2</aimSpeed><aimStability>2.5</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
@@ -236,6 +246,7 @@
     <description>Pistol grip with a finger swell and a checkered surface.</description>
     <family>AR15</family>
     <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.07</massKg>
     <internalStats><aimSpeed>2.3</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
@@ -261,6 +272,7 @@
     <description>Short receiver extension notched for a sliding stock. It houses the carbine buffer and action spring.</description>
     <family>AR15</family>
     <slot>buffer_tube</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.1</massKg>
     <internalStats><massPositionMeters>-0.15</massPositionMeters></internalStats>
     <layers>
@@ -290,6 +302,7 @@
     <description>Reinforced six-position HK416/M27 receiver extension with an enlarged castle nut and drainage ports, notched for collapsible carbine stocks.</description>
     <family>AR15</family>
     <slot>buffer_tube</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.11</massKg>
     <internalStats><massPositionMeters>-0.15</massPositionMeters></internalStats>
     <layers>
@@ -319,6 +332,7 @@
     <description>Full-length receiver extension inside a fixed stock. It houses the rifle buffer and the long action spring.</description>
     <family>AR15</family>
     <slot>buffer_tube</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.12</massKg>
     <internalStats><massPositionMeters>-0.2</massPositionMeters></internalStats>
     <layers>
@@ -348,6 +362,7 @@
     <description>Light weighted buffer and the short action spring that returns the carrier.</description>
     <family>AR15</family>
     <slot>buffer</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
     <bufferMass>0.92</bufferMass>
     <required>true</required>
@@ -386,6 +401,7 @@
     <description>Heavier rifle buffer and the long action spring that fills the full-length receiver extension.</description>
     <family>AR15</family>
     <slot>buffer</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.12</massKg>
     <bufferMass>1</bufferMass>
     <required>true</required>
@@ -424,7 +440,9 @@
     <description>Four-position collapsible stock that slides along the carbine buffer tube.</description>
     <family>AR15</family>
     <slot>stock</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.25</massKg>
+    <stockSupport>420,440</stockSupport>
     <internalStats><aimSpeed>2.95</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.84</retractedSupport><extendedSupport>0.92</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>
     <layers>
@@ -450,7 +468,9 @@
     <description>Original fixed rifle stock with a trapdoor butt for the cleaning kit.</description>
     <family>AR15</family>
     <slot>stock</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.3</massKg>
+    <stockSupport>360,430</stockSupport>
     <internalStats><aimSpeed>1.8</aimSpeed><momentOfInertia>0.004</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><retractedSupport>0.94</retractedSupport><extendedSupport>0.94</extendedSupport><retractedLengthMeters>0.255</retractedLengthMeters><extendedLengthMeters>0.255</extendedLengthMeters></stock>
     <layers>
@@ -476,7 +496,9 @@
     <description>Lengthened and strengthened fixed rifle stock of reinforced polymer.</description>
     <family>AR15</family>
     <slot>stock</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.35</massKg>
+    <stockSupport>340,430</stockSupport>
     <internalStats><aimSpeed>1.6</aimSpeed><momentOfInertia>0.005</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><retractedSupport>0.95</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.27</retractedLengthMeters><extendedLengthMeters>0.27</extendedLengthMeters></stock>
     <layers>
@@ -502,7 +524,9 @@
     <description>Collapsible carbine stock with a broad cheek rest and a rubber recoil pad.</description>
     <family>AR15</family>
     <slot>stock</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.29</massKg>
+    <stockSupport>390,440</stockSupport>
     <internalStats><aimSpeed>2.8</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.87</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.19</retractedLengthMeters><extendedLengthMeters>0.27</extendedLengthMeters></stock>
     <layers>
@@ -528,6 +552,7 @@
     <description>Flat-top upper receiver with a rail on top and M4 feed-ramp cuts at the barrel seat.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.2</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
@@ -572,6 +597,7 @@
     <description>Flat-top carbine upper receiver with an enlarged ejection port milled to clear .458 SOCOM cases.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.2</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
@@ -617,6 +643,7 @@
     <description>Upper receiver with a fixed carrying handle and a simple flip rear sight.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.3</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
@@ -660,6 +687,7 @@
     <description>Upper receiver with a fixed carrying handle, an adjustable rear sight and a case deflector.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.31</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
@@ -705,6 +733,7 @@
     <description>Rifle upper receiver with a rail along the top in place of the fixed carrying handle, and a case deflector behind the ejection port. Sights, a carrying handle or a scope clamp onto the rail.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.31</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
@@ -750,6 +779,7 @@
     <description>Carrying handle with an adjustable rear sight that clamps onto a flat-top rail.</description>
     <family>AR15</family>
     <slot>carry_handle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.15</massKg>
     <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
     <sight><kind>IronRear</kind></sight>
@@ -782,7 +812,9 @@
     <description>Holographic reflex sight with a laser-lit reticle seen through a window, in a boxy housing with a quick-release rail clamp.</description>
     <family>AR15</family>
     <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
     <massKg>0.32</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>-0.975</aimSpeed></internalStats>
     <sight><kind>Holographic</kind></sight>
     <layers>
@@ -808,7 +840,9 @@
     <description>Short magnifying telescope placed behind a reflex sight. Its mount flips it aside when the shooter wants the unmagnified view.</description>
     <family>AR15</family>
     <slot>magnifier</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
     <massKg>0.34</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>-1.3</aimSpeed></internalStats>
     <sight><kind>Magnifier</kind></sight>
     <layers>
@@ -834,7 +868,9 @@
     <description>Telescopic sight in a 30mm tube with a turret and an illuminated reticle, held in two ring mounts that clamp onto the rail. Its eyepiece reaches back over the rear of the receiver.</description>
     <family>AR15</family>
     <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
     <massKg>0.82</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>-2.6</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
     <sight><kind>LowPowerVariableOptic</kind></sight>
     <layers>
@@ -875,7 +911,9 @@
     <description>Low saddle mount that clamps a compact fixed-power scope onto a flat-top rail. The scope's mounting boss bolts down into the saddle.</description>
     <family>AR15</family>
     <slot>optic_mount</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
     <massKg>0.09</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
     <layers>
       <li>
@@ -906,7 +944,9 @@
     <description>Compact prismatic scope of fixed 3.5x power with a 35mm objective lens, in a forged aluminium housing. A strip of light-gathering fibre lights its reticle by day and a tritium lamp by night, and marks below the centre allow for bullet drop at range. Its mounting boss bolts onto a rail mount or into the groove atop a carrying handle.</description>
     <family>AR15</family>
     <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
     <massKg>0.4</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>-1.95</aimSpeed></internalStats>
     <sight><kind>Scope</kind></sight>
     <layers>
@@ -932,6 +972,7 @@
     <description>Steel carrier with the gas key on top and a chamber for the bolt. It runs in the upper receiver and pushes the buffer back against the action spring.</description>
     <family>AR15</family>
     <slot>bolt_carrier</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.22</massKg>
     <required>true</required>
     <layers>
@@ -964,6 +1005,7 @@
     <description>Early bolt carrier in a bare grey finish.</description>
     <family>AR15</family>
     <slot>bolt_carrier</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.22</massKg>
     <required>true</required>
     <layers>
@@ -996,6 +1038,7 @@
     <description>Phosphate-finished bolt carrier of the later rifles.</description>
     <family>AR15</family>
     <slot>bolt_carrier</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.22</massKg>
     <required>true</required>
     <layers>
@@ -1028,6 +1071,7 @@
     <description>Seven-lug rotating bolt with an extractor and gas rings. It locks into the barrel extension and rides in the carrier.</description>
     <family>AR15</family>
     <slot>bolt</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.07</massKg>
     <required>true</required>
     <layers>
@@ -1054,6 +1098,7 @@
     <description>Early rotating bolt in a bare grey finish.</description>
     <family>AR15</family>
     <slot>bolt</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.07</massKg>
     <required>true</required>
     <layers>
@@ -1080,6 +1125,7 @@
     <description>Seven-lug rotating bolt with a widened .473-inch bolt face and extractor for .458 SOCOM cartridges.</description>
     <family>AR15</family>
     <slot>bolt</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.07</massKg>
     <cartridge>
       <boreMm>11.63</boreMm>
@@ -1109,6 +1155,7 @@
     <description>Latched handle riding in the top of the upper receiver. Pulling it back cocks the rifle and chambers a round.</description>
     <family>AR15</family>
     <slot>charging_handle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <required>true</required>
     <layers>
@@ -1142,6 +1189,7 @@
     <description>Early charging handle in a bare grey finish.</description>
     <family>AR15</family>
     <slot>charging_handle</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <required>true</required>
     <layers>
@@ -1175,6 +1223,7 @@
     <description>Phosphate-finished charging handle of the later rifles.</description>
     <family>AR15</family>
     <slot>charging_handle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <required>true</required>
     <layers>
@@ -1201,6 +1250,7 @@
     <description>Charging handle of the flat-top rifle, with its latch rising above the rail.</description>
     <family>AR15</family>
     <slot>charging_handle</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <required>true</required>
     <layers>
@@ -1234,6 +1284,7 @@
     <description>Carbine barrel with M4 feed ramps, a carbine-length gas port and a step cut for an under-barrel launcher.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.7</massKg>
     <gasDrive>1.15</gasDrive>
     <barrelLengthInches>14.5</barrelLengthInches>
@@ -1277,6 +1328,7 @@
     <description>Short carbine barrel for close-quarters work. Its carbine-length gas port sits close to the muzzle, so the carrier is driven hard.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.55</massKg>
     <gasDrive>1.18</gasDrive>
     <barrelLengthInches>10.3</barrelLengthInches>
@@ -1314,6 +1366,7 @@
     <description>Rifle barrel with a thickened muzzle section and a rifle-length gas port.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>1</massKg>
     <gasDrive>1</gasDrive>
     <barrelLengthInches>20</barrelLengthInches>
@@ -1359,6 +1412,7 @@
     <description>Thin early rifle barrel with a rifle-length gas port.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.85</massKg>
     <gasDrive>1</gasDrive>
     <barrelLengthInches>20</barrelLengthInches>
@@ -1404,6 +1458,7 @@
     <description>Short heavy-bore carbine barrel chambered in .458 SOCOM with a carbine-length .875 gas journal.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.68</massKg>
     <gasDrive>1.22</gasDrive>
     <barrelLengthInches>10.5</barrelLengthInches>
@@ -1447,6 +1502,7 @@
     <description>Sixteen-inch gunner-profile barrel chambered in .458 SOCOM with a carbine-length .875 gas journal.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.92</massKg>
     <gasDrive>1.12</gasDrive>
     <barrelLengthInches>16</barrelLengthInches>
@@ -1490,6 +1546,7 @@
     <description>Forged front sight post and gas block pinned over the barrel's gas port.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.15</massKg>
     <internalStats><aimSpeed>-0.065</aimSpeed><massPositionMeters>0.35</massPositionMeters></internalStats>
     <sight><kind>IronFront</kind></sight>
@@ -1516,6 +1573,7 @@
     <description>Small gas block clamped over the gas port, low enough to sit under a free-floating rail.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.05</massKg>
     <layers>
       <li>
@@ -1543,6 +1601,7 @@
     <description>Compact gas block with a low front sight post, clamped over the rifle-length gas port so that a rail system can close around it. A screw in its side meters the gas passed back to the tube.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.07</massKg>
     <adjustableGas>true</adjustableGas>
     <internalStats><aimSpeed>-0.065</aimSpeed><massPositionMeters>0.45</massPositionMeters></internalStats>
@@ -1573,6 +1632,7 @@
     <description>Bored-out .875-inch low-profile gas block sized for heavy .458 SOCOM barrels under a free-floating rail.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
     <layers>
       <li>
@@ -1600,6 +1660,7 @@
     <description>Adjustable .875-inch gas block with a metering screw to tame heavy .458 SOCOM loads under a rail.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.08</massKg>
     <adjustableGas>true</adjustableGas>
     <layers>
@@ -1628,6 +1689,7 @@
     <description>Short gas tube running from a carbine-length gas block back into the upper receiver.</description>
     <family>AR15</family>
     <slot>gas_tube</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.03</massKg>
     <gasSystem>true</gasSystem>
     <layers>
@@ -1657,6 +1719,7 @@
     <description>Carbine-length gas tube aligned for a .875-inch heavy-barrel gas block.</description>
     <family>AR15</family>
     <slot>gas_tube</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.03</massKg>
     <gasSystem>true</gasSystem>
     <layers>
@@ -1686,6 +1749,7 @@
     <description>Long gas tube running from a rifle-length gas block back into the upper receiver.</description>
     <family>AR15</family>
     <slot>gas_tube</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <gasSystem>true</gasSystem>
     <layers>
@@ -1715,7 +1779,10 @@
     <description>Upper half of the ribbed two-piece carbine handguard.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.13</massKg>
+    <supportHand>1195~1575</supportHand>
+    <supportHandHeight>130~280</supportHandHeight>
     <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -1753,6 +1820,7 @@
     <description>Lower half of the ribbed two-piece carbine handguard.</description>
     <family>AR15</family>
     <slot>handguard_lower</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.12</massKg>
     <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
@@ -1781,7 +1849,10 @@
     <description>Early triangular rifle handguard made as left and right halves.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.3</massKg>
+    <supportHand>1195~1905</supportHand>
+    <supportHandHeight>132~288</supportHandHeight>
     <internalStats><aimSpeed>1.3</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -1815,7 +1886,10 @@
     <description>Upper half of the round ribbed rifle handguard.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.17</massKg>
+    <supportHand>1195~1905</supportHand>
+    <supportHandHeight>134~278</supportHandHeight>
     <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -1853,6 +1927,7 @@
     <description>Lower half of the round ribbed rifle handguard. The two halves are interchangeable.</description>
     <family>AR15</family>
     <slot>handguard_lower</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.16</massKg>
     <internalStats><aimSpeed>0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
@@ -1881,7 +1956,12 @@
     <description>Upper half of an aluminium rail system clamped to the barrel nut without touching the barrel. It closes over a low-profile gas block.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.18</massKg>
+    <freeFloatFront>1715</freeFloatFront>
+    <supportHand>1200~1690</supportHand>
+    <supportHandHeight>132~268</supportHandHeight>
+    <handSurface>Picatinny</handSurface>
     <internalStats><aimSpeed>0.25</aimSpeed><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -1915,6 +1995,7 @@
     <description>Lower half of the free-floating rail system. Rails on its underside carry grips and lights.</description>
     <family>AR15</family>
     <slot>handguard_lower</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.18</massKg>
     <internalStats><aimSpeed>0.225</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
@@ -1946,7 +2027,11 @@
     <description>Upper half of a two-piece aluminium rail system that clamps around a rifle-length barrel ahead of the delta ring. Rails run along its top and sides.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.23</massKg>
+    <supportHand>1200~1900</supportHand>
+    <supportHandHeight>132~273</supportHandHeight>
+    <handSurface>Picatinny</handSurface>
     <internalStats><aimSpeed>0.2</aimSpeed><momentOfInertia>0.004</momentOfInertia><massPositionMeters>0.18</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -1986,6 +2071,7 @@
     <description>Lower half of the rifle rail system, with a rail along its underside for grips and lights.</description>
     <family>AR15</family>
     <slot>handguard_lower</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.22</massKg>
     <internalStats><aimSpeed>0.2</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.18</massPositionMeters></internalStats>
     <layers>
@@ -2017,7 +2103,11 @@
     <description>Upper half of a two-piece aluminium carbine rail system that locks between the delta ring and carbine handguard cap. Rails run along its top and sides.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.16</massKg>
+    <supportHand>1200~1578</supportHand>
+    <supportHandHeight>132~273</supportHandHeight>
+    <handSurface>Picatinny</handSurface>
     <internalStats><aimSpeed>0.3</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2057,6 +2147,7 @@
     <description>Lower half of the carbine rail system, with a bottom rail for foregrips and rail panels.</description>
     <family>AR15</family>
     <slot>handguard_lower</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.15</massKg>
     <internalStats><aimSpeed>0.3</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
@@ -2087,8 +2178,11 @@
     <label>11-rib side rail panel</label>
     <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the side Picatinny rail for heat shielding and grip.</description>
     <family>AR15</family>
-    <slot>rail_panel_side</slot>
+    <slot>rail_handguard_side</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
+    <shared>true</shared>
+    <railCover>true</railCover>
     <internalStats><aimSpeed>0.35</aimSpeed><aimStability>0.7</aimStability><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2103,8 +2197,8 @@
         <type>picatinny_handguard_side</type>
         <positions>true</positions>
         <anchor>1400,204</anchor>
-        <railSpanMin>-8</railSpanMin>
-        <railSpanMax>7</railSpanMax>
+        <screws><li>1212,204</li><li>1564,204</li></screws>
+        <clamp>1200~1576</clamp>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2114,8 +2208,11 @@
     <label>6-rib short side rail panel</label>
     <description>Short ribbed polymer rail cover (3.5 in) for the side rail, leaving room forward for a weapon light.</description>
     <family>AR15</family>
-    <slot>rail_panel_side</slot>
+    <slot>rail_handguard_side</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.025</massKg>
+    <shared>true</shared>
+    <railCover>true</railCover>
     <internalStats><aimSpeed>0.2</aimSpeed><aimStability>0.4</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2130,8 +2227,8 @@
         <type>picatinny_handguard_side</type>
         <positions>true</positions>
         <anchor>1400,204</anchor>
-        <railSpanMin>-8</railSpanMin>
-        <railSpanMax>0</railSpanMax>
+        <screws><li>1212,204</li><li>1403,204</li></screws>
+        <clamp>1200~1415</clamp>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2141,8 +2238,11 @@
     <label>11-rib upper rail panel</label>
     <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the top handguard rail.</description>
     <family>AR15</family>
-    <slot>rail_panel_top</slot>
+    <slot>rail_handguard_top</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
+    <shared>true</shared>
+    <railCover>true</railCover>
     <internalStats><aimSpeed>0.35</aimSpeed><aimStability>0.7</aimStability><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2157,8 +2257,8 @@
         <type>picatinny_handguard_top</type>
         <positions>true</positions>
         <anchor>1560,130</anchor>
-        <railSpanMin>-15</railSpanMin>
-        <railSpanMax>0</railSpanMax>
+        <screws><li>1212,130</li><li>1564,130</li></screws>
+        <clamp>1200~1576</clamp>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2168,8 +2268,11 @@
     <label>6-rib short upper rail panel</label>
     <description>Short ribbed polymer rail cover (3.5 in) for the rear of the top handguard rail, leaving room forward for a laser aiming module.</description>
     <family>AR15</family>
-    <slot>rail_panel_top</slot>
+    <slot>rail_handguard_top</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.025</massKg>
+    <shared>true</shared>
+    <railCover>true</railCover>
     <internalStats><aimSpeed>0.2</aimSpeed><aimStability>0.4</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2184,8 +2287,8 @@
         <type>picatinny_handguard_top</type>
         <positions>true</positions>
         <anchor>1560,130</anchor>
-        <railSpanMin>-15</railSpanMin>
-        <railSpanMax>-7</railSpanMax>
+        <screws><li>1212,130</li><li>1403,130</li></screws>
+        <clamp>1200~1415</clamp>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2195,8 +2298,11 @@
     <label>11-rib lower rail panel</label>
     <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the bottom handguard rail when no foregrip is fitted.</description>
     <family>AR15</family>
-    <slot>rail_panel_bottom</slot>
+    <slot>rail_handguard_bottom</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
+    <shared>true</shared>
+    <railCover>true</railCover>
     <internalStats><aimSpeed>0.35</aimSpeed><aimStability>0.7</aimStability><massPositionMeters>0.16</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2211,8 +2317,8 @@
         <type>picatinny_handguard_bottom</type>
         <positions>true</positions>
         <anchor>1392,268</anchor>
-        <railSpanMin>-8</railSpanMin>
-        <railSpanMax>7</railSpanMax>
+        <screws><li>1212,268</li><li>1564,268</li></screws>
+        <clamp>1200~1576</clamp>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2222,8 +2328,11 @@
     <label>6-rib short lower rail panel</label>
     <description>Short ribbed polymer rail cover (3.5 in) for the rear of the bottom handguard rail, sized to sit behind a vertical foregrip.</description>
     <family>AR15</family>
-    <slot>rail_panel_bottom</slot>
+    <slot>rail_handguard_bottom</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.025</massKg>
+    <shared>true</shared>
+    <railCover>true</railCover>
     <internalStats><aimSpeed>0.2</aimSpeed><aimStability>0.4</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2238,8 +2347,8 @@
         <type>picatinny_handguard_bottom</type>
         <positions>true</positions>
         <anchor>1392,268</anchor>
-        <railSpanMin>-8</railSpanMin>
-        <railSpanMax>0</railSpanMax>
+        <screws><li>1212,268</li><li>1403,268</li></screws>
+        <clamp>1200~1415</clamp>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2249,9 +2358,12 @@
     <label>AN/PEQ-15 aiming laser</label>
     <description>Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the top handguard rail.</description>
     <family>AR15</family>
-    <slot>rail_top</slot>
+    <slot>rail_handguard_top</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.21</massKg>
+    <shared>true</shared>
     <laserEmitter>1750,112</laserEmitter>
+    <thumbSwitch>1490,137</thumbSwitch>
     <laser>
       <color>(1,0.08,0.05,0.85)</color>
       <beamWidth>0.018</beamWidth>
@@ -2273,8 +2385,9 @@
         <type>picatinny_handguard_top</type>
         <positions>true</positions>
         <anchor>1560,130</anchor>
-        <railSpanMin>-4</railSpanMin>
-        <railSpanMax>5</railSpanMax>
+        <screws><li>1554,137</li></screws>
+        <clamp>1527~1585</clamp>
+        <body>1469~1750</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2284,9 +2397,12 @@
     <label>AN/PEQ-15 aiming laser (side)</label>
     <description>Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the side handguard rail.</description>
     <family>AR15</family>
-    <slot>rail_side</slot>
+    <slot>rail_handguard_side</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.21</massKg>
+    <shared>true</shared>
     <laserEmitter>1753,199</laserEmitter>
+    <thumbSwitch>1493,204</thumbSwitch>
     <laser>
       <color>(1,0.08,0.05,0.85)</color>
       <beamWidth>0.018</beamWidth>
@@ -2308,8 +2424,9 @@
         <type>picatinny_handguard_side</type>
         <positions>true</positions>
         <anchor>1400,204</anchor>
-        <railSpanMin>3</railSpanMin>
-        <railSpanMax>12</railSpanMax>
+        <screws><li>1557,204</li></screws>
+        <clamp>1530~1588</clamp>
+        <body>1472~1753</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2319,9 +2436,12 @@
     <label>M600 scout weapon light</label>
     <description>High-output LED weapon light with a remote pressure switch, mounted on the side handguard rail.</description>
     <family>AR15</family>
-    <slot>weapon_light</slot>
+    <slot>rail_handguard_side</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.14</massKg>
+    <shared>true</shared>
     <flashlightEmitter>1761,192</flashlightEmitter>
+    <thumbSwitch>1442,204</thumbSwitch>
     <flashlight>
       <color>(1,0.95,0.75,0.28)</color>
       <nearWidth>0.3</nearWidth>
@@ -2350,8 +2470,9 @@
         <type>picatinny_handguard_side</type>
         <positions>true</positions>
         <anchor>1400,204</anchor>
-        <railSpanMin>0</railSpanMin>
-        <railSpanMax>12</railSpanMax>
+        <screws><li>1555,204</li></screws>
+        <clamp>1522~1589</clamp>
+        <body>1427~1761</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2361,9 +2482,12 @@
     <label>M600 scout weapon light (top)</label>
     <description>High-output LED weapon light with a remote pressure switch, mounted on the top handguard rail.</description>
     <family>AR15</family>
-    <slot>rail_top</slot>
+    <slot>rail_handguard_top</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.14</massKg>
+    <shared>true</shared>
     <flashlightEmitter>1763,107</flashlightEmitter>
+    <thumbSwitch>1442,131</thumbSwitch>
     <flashlight>
       <color>(1,0.95,0.75,0.28)</color>
       <nearWidth>0.3</nearWidth>
@@ -2392,8 +2516,55 @@
         <type>picatinny_handguard_top</type>
         <positions>true</positions>
         <anchor>1560,130</anchor>
-        <railSpanMin>-7</railSpanMin>
-        <railSpanMax>5</railSpanMax>
+        <screws><li>1554,131</li></screws>
+        <clamp>1518~1590</clamp>
+        <body>1427~1762</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Light_M600_Bottom</defName>
+    <label>M600 scout weapon light (bottom)</label>
+    <description>High-output LED weapon light with a remote pressure switch, hung under the bottom handguard rail.</description>
+    <family>AR15</family>
+    <slot>rail_handguard_bottom</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.14</massKg>
+    <shared>true</shared>
+    <flashlightEmitter>1787,285</flashlightEmitter>
+    <thumbSwitch>1466,261</thumbSwitch>
+    <flashlight>
+      <color>(1,0.95,0.75,0.28)</color>
+      <nearWidth>0.3</nearWidth>
+      <farWidth>1.45</farWidth>
+      <lengthOvershoot>0.3</lengthOvershoot>
+      <circleRadius>0.7</circleRadius>
+      <closeRange>3.5</closeRange>
+      <closeRangeMinScale>0.2</closeRangeMinScale>
+      <maxRange>24</maxRange>
+      <hediff>HD_WeaponFlashlightDazzle</hediff>
+      <intensity>1</intensity>
+      <affectsMechanoids>false</affectsMechanoids>
+      <affectsAnimals>true</affectsAnimals>
+    </flashlight>
+    <internalStats><aimSpeed>0.8</aimSpeed><momentOfInertia>0.001</momentOfInertia><identificationDistanceMeters>40</identificationDistanceMeters><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_SureFireM600Bottom</texPath>
+        <offset>1361,248</offset>
+        <size>425,76</size>
+        <layer>16.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_bottom</type>
+        <positions>true</positions>
+        <anchor>1392,262</anchor>
+        <screws><li>1579,261</li></screws>
+        <clamp>1542~1614</clamp>
+        <body>1451~1786</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2404,6 +2575,7 @@
     <description>Single-shot 40mm launcher that takes the place of the lower half of the handguard. Its barrel slides forward in the receiver so that a grenade can be pushed into the breech, then slides back and locks. A trigger guard and a flip-up sight sit behind it.</description>
     <family>AR15</family>
     <slot>underbarrel</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li><li>HelodLowVelocityGrenades</li></requiredResearch>
     <massKg>1.36</massKg>
     <launcher>HD_ModularPart_Underbarrel_M203A2_Part</launcher>
     <launcherTravel>340</launcherTravel>
@@ -2464,9 +2636,13 @@
     <label>vertical foregrip</label>
     <description>Short ribbed polymer grip clamped under the handguard rail.</description>
     <family>AR15</family>
-    <slot>foregrip</slot>
+    <slot>rail_handguard_bottom</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.08</massKg>
-    <internalStats><muzzleRise>-0.3</muzzleRise><aimSpeed>1.65</aimSpeed><aimStability>3</aimStability><massPositionMeters>0.2</massPositionMeters></internalStats>
+    <shared>true</shared>
+    <gripKind>Vertical</gripKind>
+    <gripPoint>1392,400</gripPoint>
+    <internalStats><massPositionMeters>0.2</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_TDVG</texPath>
@@ -2480,6 +2656,9 @@
         <type>picatinny_handguard_bottom</type>
         <positions>true</positions>
         <anchor>1392,262</anchor>
+        <screws><li>1392,264</li></screws>
+        <clamp>1336~1449</clamp>
+        <body>1336~1449</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2490,6 +2669,7 @@
     <description>Birdcage flash hider closed on the underside to keep dust down when firing prone.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.05</massKg>
     <muzzle>2097,206</muzzle>
     <muzzleDevice>
@@ -2517,6 +2697,48 @@
         <anchor>2028,205</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>ar15_a2_suppressor_mount</type><point>1990,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_NT4</defName>
+    <label>QDSS-NT4 flash hider</label>
+    <description>A2-pattern quick-detach flash hider with shallow labyrinth grooves around its cage and a precision rear locking groove for the QDSS-NT4 sound suppressor.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.075</massKg>
+    <muzzle>2097,206</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.65</flashSuppression>
+      <coneSpread>7</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
+      <jets>
+        <li><angle>78</angle><strength>0.55</strength></li>
+        <li><angle>60</angle><strength>0.3</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.85</recoilImpulse><muzzleRise>-1.25</muzzleRise><aimSpeed>-0.4</aimSpeed><lengthExtensionMeters>0.038</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_NT4FlashHider</texPath>
+        <offset>1988,179</offset>
+        <size>109,54</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>2028,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_nt4_suppressor_mount</type><point>1990,205</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2525,6 +2747,7 @@
     <description>Long flash hider with four slotted prongs and a collar ahead of its thread. The collar locks a sound suppressor on.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.11</massKg>
     <muzzle>1910,205</muzzle>
     <muzzleDevice>
@@ -2563,6 +2786,7 @@
     <description>Stainless baffle stack in a tan tube that slips over a four-prong flash hider and locks onto its collar. The baffles trap and slow the propellant gas.</description>
     <family>AR15</family>
     <slot>suppressor</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.58</massKg>
     <muzzle>2117,204</muzzle>
     <muzzleDevice>
@@ -2590,11 +2814,47 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Suppressor_NT4</defName>
+    <label>QDSS-NT4 5.56mm sound suppressor</label>
+    <description>Quick-detach 5.56mm sound suppressor with a perforated heat shroud that slips over a QDSS-NT4 flash hider and locks onto its rear groove with a gate latch.</description>
+    <family>AR15</family>
+    <slot>suppressor</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+    <massKg>0.62</massKg>
+    <muzzle>2382,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.94</flashSuppression>
+      <coneSpread>10</coneSpread>
+      <baffled>true</baffled>
+      <blastGainDb>-25</blastGainDb>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-2.1</recoilImpulse><muzzleRise>-2.2</muzzleRise><aimSpeed>-4.5</aimSpeed><momentOfInertia>0.0085</momentOfInertia><lengthExtensionMeters>0.167</lengthExtensionMeters><massPositionMeters>0.56</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Suppressor_NT4</texPath>
+        <offset>1986,160</offset>
+        <size>396,91</size>
+        <layer>16.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_nt4_suppressor_mount</type>
+        <positions>true</positions>
+        <anchor>1990,205</anchor>
+        <looseTypes><li>ar15_a2_suppressor_mount</li></looseTypes>
+        <loosePenalty>0.04</loosePenalty>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Muzzle_A1</defName>
     <label>A1 flash hider</label>
     <description>Birdcage flash hider with open slots all round.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.05</massKg>
     <muzzle>2446,206</muzzle>
     <muzzleDevice>
@@ -2625,11 +2885,51 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_556_CharlieASR</defName>
+    <label>Charlie ASR muzzle brake (5.56mm)</label>
+    <description>Three-chamber 5.56mm muzzle brake with an external ASR taper mount for the Hybrid 46M sound suppressor.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.1</massKg>
+    <muzzle>1883,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.25</flashSuppression>
+      <coneSpread>6</coneSpread>
+      <blastGainDb>3</blastGainDb>
+      <jets>
+        <li><angle>90</angle><strength>0.75</strength></li>
+        <li><angle>-90</angle><strength>0.75</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-1.4</recoilImpulse><muzzleRise>-1.6</muzzleRise><aimSpeed>-0.45</aimSpeed><lengthExtensionMeters>0.05</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_CharlieAsrBrake_556</texPath>
+        <offset>1746,156</offset>
+        <size>137,97</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>1785,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_458_suppressor_mount</type><point>1746,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Muzzle_458_CharlieASR</defName>
     <label>Charlie ASR muzzle brake (.458)</label>
     <description>Heavy big-bore muzzle brake with dual side baffles and an external taper mount for a .458 suppressor.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.12</massKg>
     <muzzle>1896,205</muzzle>
     <muzzleDevice>
@@ -2668,6 +2968,7 @@
     <description>Forward-directing linear compensator bored for .458 SOCOM, pushing muzzle blast and concussion downrange.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.1</massKg>
     <muzzle>1872,205</muzzle>
     <muzzleDevice>
@@ -2695,11 +2996,13 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Suppressor_Hybrid46M</defName>
-    <label>Hybrid 46M sound suppressor (.458)</label>
-    <description>Modular big-bore sound suppressor rated for .458 SOCOM that locks onto a Charlie ASR mount.</description>
+    <label>Hybrid 46M sound suppressor</label>
+    <description>Modular multi-caliber sound suppressor rated up to .46 cal (.458 SOCOM and 7.62x51mm) that locks onto a SilencerCo ASR mount.</description>
     <family>AR15</family>
     <slot>suppressor</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.45</massKg>
+    <shared>true</shared>
     <muzzle>2217,205</muzzle>
     <muzzleDevice>
       <flashSuppression>0.92</flashSuppression>
@@ -2731,10 +3034,12 @@
     <description>Curved aluminium box magazine holding thirty 5.56mm rounds, or ten .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <capacity458>10</capacity458>
     <magazineRound>961,214</magazineRound>
+    <magazineGrip>1060,470</magazineGrip>
     <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2759,10 +3064,12 @@
     <description>Straight aluminium box magazine holding twenty 5.56mm rounds, or seven .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
     <capacity>20</capacity>
     <capacity458>7</capacity458>
     <magazineRound>961,214</magazineRound>
+    <magazineGrip>1030,420</magazineGrip>
     <internalStats><aimSpeed>-0.325</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2787,10 +3094,12 @@
     <description>Tan box magazine with deep ribs along its curved body and a hard follower, holding thirty 5.56mm rounds or ten .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <capacity458>10</capacity458>
     <magazineRound>961,214</magazineRound>
+    <magazineGrip>1060,470</magazineGrip>
     <internalStats><aimSpeed>-0.65</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2815,10 +3124,12 @@
     <description>Impact-resistant polymer box magazine with a ribbed window down its side, holding thirty 5.56mm rounds or ten .458 SOCOM rounds single-stack.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.12</massKg>
     <capacity>30</capacity>
     <capacity458>10</capacity458>
     <magazineRound>961,214</magazineRound>
+    <magazineGrip>1055,460</magazineGrip>
     <magazineStack>
       <roundSize>142,24</roundSize>
       <rounds>
@@ -2894,12 +3205,14 @@
     <description>High-capacity SureFire MAG5-60 anodized aluminium quad-stack casket magazine holding sixty 5.56x45mm rounds in a wider lower body that tapers into a standard AR-15 magwell.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.22</massKg>
     <capacity>60</capacity>
     <cartridge>
       <boreMm>5.56</boreMm>
     </cartridge>
     <magazineRound>961,214</magazineRound>
+    <magazineGrip>1080,500</magazineGrip>
     <internalStats><aimSpeed>-1.35</aimSpeed><momentOfInertia>0.005</momentOfInertia><massPositionMeters>-0.03</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -2924,8 +3237,10 @@
     <description>Billet-style 9x19mm AR lower receiver with an angled, flared Glock-pattern magazine well, integrated trigger guard, and extended magazine release.</description>
     <family>AR15</family>
     <slot>lower_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.24</massKg>
     <required>true</required>
+    <magwellGrip>1095,320</magwellGrip>
     <internalStats><aimSpeed>0.35</aimSpeed></internalStats>
     <layers>
       <li>
@@ -2950,13 +3265,14 @@
     <description>Modern tactical pistol grip with a steeper ergonomic angle, high beavertail, and stippled grip surface.</description>
     <family>AR15</family>
     <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.075</massKg>
     <internalStats><aimSpeed>2.6</aimSpeed><aimStability>3.2</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_ZeroedGrip</texPath>
-        <offset>629,281</offset>
-        <size>185,272</size>
+        <offset>641,272</offset>
+        <size>174,280</size>
         <layer>7</layer>
       </li>
     </layers>
@@ -2975,7 +3291,9 @@
     <description>Ultra-compact five-position telescoping carbine stock with a minimalist buttpad and fast-deploying P3 latch.</description>
     <family>AR15</family>
     <slot>stock</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.19</massKg>
+    <stockSupport>390,420</stockSupport>
     <internalStats><aimSpeed>3.4</aimSpeed><momentOfInertia>0.0015</momentOfInertia><massPositionMeters>-0.1</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.78</retractedSupport><extendedSupport>0.88</extendedSupport><retractedLengthMeters>0.14</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
     <layers>
@@ -3001,6 +3319,7 @@
     <description>Faceted flat-top CMMG Banshee 9mm upper receiver with an enlarged Radial Delayed Blowback ejection port, low-profile angular brass deflector, and no forward assist.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.19</massKg>
     <required>true</required>
     <ejectionPort>1055,205</ejectionPort>
@@ -3044,6 +3363,7 @@
     <description>Radial Delayed Blowback steel bolt carrier for CMMG Banshee 9x19mm uppers. Runs without a gas tube and uses a rotating cam slot for significantly softer recoil than straight blowback.</description>
     <family>AR15</family>
     <slot>bolt_carrier</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.28</massKg>
     <required>true</required>
     <gasSystem>true</gasSystem>
@@ -3078,6 +3398,7 @@
     <description>Multi-lug rotating 9x19mm bolt with beveled locking lugs that mechanically delay unlocking under chamber pressure.</description>
     <family>AR15</family>
     <slot>bolt</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.055</massKg>
     <cartridge>
       <boreMm>9.02</boreMm>
@@ -3107,6 +3428,7 @@
     <description>Ultra-compact 5-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.32</massKg>
     <gasDrive>0.95</gasDrive>
     <barrelLengthInches>5</barrelLengthInches>
@@ -3146,6 +3468,7 @@
     <description>Balanced 8-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.46</massKg>
     <gasDrive>0.95</gasDrive>
     <barrelLengthInches>8</barrelLengthInches>
@@ -3185,7 +3508,11 @@
     <description>Compact 4.25-inch free-floating aluminium M-LOK handguard with a full top Picatinny rail and an integrated angled front handstop lip, sized for 5-inch Banshee barrels.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.14</massKg>
+    <freeFloatFront>1427</freeFloatFront>
+    <supportHand>1170~1395</supportHand>
+    <supportHandHeight>132~275</supportHandHeight>
     <internalStats><aimSpeed>0.85</aimSpeed><aimStability>0.8</aimStability><mechanicalPrecision>0.8</mechanicalPrecision><momentOfInertia>0.0015</momentOfInertia><massPositionMeters>0.1</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -3215,7 +3542,11 @@
     <description>Seven-inch free-floating aluminium M-LOK handguard with split front and rear top Picatinny rails, three M-LOK slots per side, and an integrated front handstop lip, sized for 8-inch Banshee barrels.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.19</massKg>
+    <freeFloatFront>1593</freeFloatFront>
+    <supportHand>1165~1570</supportHand>
+    <supportHandHeight>132~273</supportHandHeight>
     <internalStats><aimSpeed>0.55</aimSpeed><aimStability>1.1</aimStability><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.0022</momentOfInertia><massPositionMeters>0.13</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -3232,12 +3563,6 @@
         <anchor>1170,205</anchor>
       </li>
     </parents>
-    <conflicts>
-      <li>
-        <part>HDG_AR15_Barrel_9mm_5</part>
-        <reasonKey>HDG_Conflict_EML7_Barrel5</reasonKey>
-      </li>
-    </conflicts>
     <sockets>
       <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>0</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
       <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>6</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
@@ -3251,6 +3576,7 @@
     <description>Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.075</massKg>
     <muzzle>1726,205</muzzle>
     <muzzleDevice>
@@ -3282,6 +3608,7 @@
     <description>Three-lug quick-detach barrel adapter and knurled thread protector for 9x19mm submachine gun suppressors.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
     <muzzle>1836,205</muzzle>
     <muzzleDevice>
@@ -3311,11 +3638,51 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_9mm_CharlieASR</defName>
+    <label>Charlie ASR muzzle brake (9mm)</label>
+    <description>Compact dual-chamber 9x19mm muzzle brake with an external ASR taper mount for the Hybrid 46M sound suppressor.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.09</massKg>
+    <muzzle>1861,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.3</flashSuppression>
+      <coneSpread>6</coneSpread>
+      <blastGainDb>2</blastGainDb>
+      <jets>
+        <li><angle>90</angle><strength>0.65</strength></li>
+        <li><angle>-90</angle><strength>0.65</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-0.9</muzzleRise><aimSpeed>-0.25</aimSpeed><lengthExtensionMeters>0.045</lengthExtensionMeters><massPositionMeters>0.44</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_CharlieAsrBrake_9mm</texPath>
+        <offset>1746,156</offset>
+        <size>115,97</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_9mm_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>1785,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_458_suppressor_mount</type><point>1746,205</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Suppressor_9mm</defName>
     <label>Obsidian 9 modular 9mm suppressor</label>
     <description>Slim modular 9x19mm pistol-caliber suppressor locking onto a 3-lug muzzle mount.</description>
     <family>AR15</family>
     <slot>suppressor</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.31</massKg>
     <muzzle>2217,205</muzzle>
     <muzzleDevice>
@@ -3348,12 +3715,14 @@
     <description>Extended polymer-over-steel 33-round double-stack 9x19mm Glock stick magazine for CMMG Banshee MkGs lower receivers.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.18</massKg>
     <capacity>33</capacity>
     <cartridge>
       <boreMm>9.02</boreMm>
     </cartridge>
-    <magazineRound>1010,223</magazineRound>
+    <magazineRound>1008,208</magazineRound>
+    <magazineGrip>990,470</magazineGrip>
     <internalStats><aimSpeed>-0.3</aimSpeed><momentOfInertia>0.0018</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -3378,12 +3747,14 @@
     <description>Standard-length polymer-over-steel 17-round 9x19mm Glock magazine for compact CMMG Banshee MkGs builds.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.11</massKg>
     <capacity>17</capacity>
     <cartridge>
       <boreMm>9.02</boreMm>
     </cartridge>
-    <magazineRound>1010,223</magazineRound>
+    <magazineRound>1008,208</magazineRound>
+    <magazineGrip>1005,400</magazineGrip>
     <internalStats><aimSpeed>0.1</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -3408,12 +3779,14 @@
     <description>Curved polymer 9x19mm AR conversion magazine holding thirty-three rounds, allowing standard AR-15 Mk4 lower receivers to feed CMMG Radial Delayed Blowback uppers without a magwell adapter.</description>
     <family>AR15</family>
     <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.19</massKg>
     <capacity>33</capacity>
     <cartridge>
       <boreMm>9.02</boreMm>
     </cartridge>
-    <magazineRound>1010,223</magazineRound>
+    <magazineRound>1014,204</magazineRound>
+    <magazineGrip>1070,470</magazineGrip>
     <internalStats><aimSpeed>-0.35</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -3438,8 +3811,10 @@
     <description>Forged aluminium HK416D lower receiver for the USMC M27 Infantry Automatic Rifle, featuring a straight STANAG-compatible magazine well, oversized winter trigger guard, and ambidextrous safety selector.</description>
     <family>AR15</family>
     <slot>lower_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.27</massKg>
     <required>true</required>
+    <magwellGrip>1100,325</magwellGrip>
     <internalStats><aimSpeed>0.15</aimSpeed><aimStability>0.4</aimStability></internalStats>
     <layers>
       <li>
@@ -3464,6 +3839,7 @@
     <description>Reinforced raised-rail (+9mm) HK416 upper receiver machined to clear the short-stroke gas piston operating rod while keeping a continuous top Picatinny rail with the free-float handguard.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.26</massKg>
     <required>true</required>
     <ejectionPort>1040,205</ejectionPort>
@@ -3507,6 +3883,7 @@
     <description>Heavy steel HK416 bolt carrier with an integral solid piston strike anvil in place of a gas key and enlarged rear anti-tilt skis for sustained automatic fire.</description>
     <family>AR15</family>
     <slot>bolt_carrier</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.29</massKg>
     <required>true</required>
     <gasSystem>true</gasSystem>
@@ -3541,6 +3918,7 @@
     <description>Darkened high-strength steel seven-lug HK416 rotating bolt without gas rings, built for short-stroke piston operation and sustained automatic fire.</description>
     <family>AR15</family>
     <slot>bolt</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.07</massKg>
     <required>true</required>
     <layers>
@@ -3567,6 +3945,7 @@
     <description>Forged aluminium charging handle fitted with an enlarged HK tactical latch for positive manipulation under optics.</description>
     <family>AR15</family>
     <slot>charging_handle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <required>true</required>
     <internalStats><aimSpeed>0.2</aimSpeed></internalStats>
@@ -3601,6 +3980,7 @@
     <description>Cold hammer-forged 16.5-inch free-floating heavy 5.56x45mm barrel for the M27 IAR, fitted with an integral bayonet lug and heavy HK barrel nut.</description>
     <family>AR15</family>
     <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.92</massKg>
     <gasDrive>1.05</gasDrive>
     <barrelLengthInches>16.5</barrelLengthInches>
@@ -3641,6 +4021,7 @@
     <description>Pinned steel short-stroke piston gas block with a forward gas cylinder regulator and integrated side sling loop.</description>
     <family>AR15</family>
     <slot>gas_block</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.14</massKg>
     <required>true</required>
     <adjustableGas>true</adjustableGas>
@@ -3671,6 +4052,7 @@
     <description>Self-regulating short-stroke gas piston head with steel sealing rings, operating push rod, and return spring that drive the HK416 bolt carrier without blowing hot propellant gas into the receiver.</description>
     <family>AR15</family>
     <slot>gas_tube</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.11</massKg>
     <required>true</required>
     <gasSystem>true</gasSystem>
@@ -3698,7 +4080,12 @@
     <description>Free-floating 11-inch aluminium quad-rail handguard locking onto the HK416 barrel nut with a single cross-bolt, matching the raised upper receiver rail height.</description>
     <family>AR15</family>
     <slot>handguard</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.34</massKg>
+    <freeFloatFront>1725</freeFloatFront>
+    <supportHand>1160~1705</supportHand>
+    <supportHandHeight>118~280</supportHandHeight>
+    <handSurface>Picatinny</handSurface>
     <internalStats><aimSpeed>0.15</aimSpeed><aimStability>1.4</aimStability><mechanicalPrecision>1.2</mechanicalPrecision><momentOfInertia>0.004</momentOfInertia><massPositionMeters>0.18</massPositionMeters></internalStats>
     <layers>
       <li>
@@ -3728,7 +4115,9 @@
     <description>Reinforced polymer six-position collapsible stock with a wide cheek weld, ribbed convex rubber recoil pad, and integral sling loop, standard on the M27 IAR.</description>
     <family>AR15</family>
     <slot>stock</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.32</massKg>
+    <stockSupport>370,430</stockSupport>
     <internalStats><aimSpeed>2.7</aimSpeed><aimStability>0.8</aimStability><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.88</retractedSupport><extendedSupport>0.96</extendedSupport><retractedLengthMeters>0.2</retractedLengthMeters><extendedLengthMeters>0.28</extendedLengthMeters></stock>
     <layers>
@@ -3754,6 +4143,7 @@
     <description>Ergonomic polymer pistol grip with a high beavertail backstrap and internal storage compartment, standard on HK416 and M27 IAR rifles.</description>
     <family>AR15</family>
     <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.08</massKg>
     <internalStats><aimSpeed>2.5</aimSpeed><aimStability>3.4</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>

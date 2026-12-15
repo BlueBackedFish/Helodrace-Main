@@ -201,6 +201,8 @@ namespace Helodrace.ModernWar.ModularGraph
             AddGhosts(dropped, now);
             comp.SetParts(next, nextSteps);
             installedAt[part] = now;
+            // A part clamped onto a rail is selected, so it can be slid along the rail at once.
+            if (part.RailMounted && comp.Parts.Contains(part)) selectedSlot = part.NodeKey;
             // Children that stayed may have moved to a new parent position; replay their slide too.
             foreach (GraphPartNode child in comp.Assembly.Children(comp.Assembly.NodeFor(part)))
                 installedAt[child.def] = now;
@@ -216,6 +218,7 @@ namespace Helodrace.ModernWar.ModularGraph
             PushUndo();
             AddGhosts(dropped, Now);
             comp.SetParts(next);
+            if (part.RailMounted && selectedSlot == part.NodeKey) selectedSlot = part.slot;
             SoundDefOf.Tick_Low.PlayOneShotOnCamera();
             AfterPartsChanged();
         }
@@ -366,6 +369,7 @@ namespace Helodrace.ModernWar.ModularGraph
             DrawMuzzleFlash(now);
             if (showLinks) DrawLinks();
             DrawPositionOverlay();
+            DrawSupportHandOverlay();
             DrawSlotBoxLines();
             HandlePreviewMouse(local);
             DrawSlotBoxes(local);
@@ -913,6 +917,37 @@ namespace Helodrace.ModernWar.ModularGraph
             return option == null ? null : ContentFinder<Texture2D>.Get(option.roundTexPath, false);
         }
 
+        /// <summary>Draws a cartridge preview fitted horizontally inside <paramref name="area"/>, applying any round rotation and crop.</summary>
+        private void DrawRoundFitted(Rect area, ThingDef ammo, float alpha)
+        {
+            GraphAmmoOption option = comp.Frame.AmmoOption(ammo);
+            Texture2D texture = option == null ? null : ContentFinder<Texture2D>.Get(option.roundTexPath, false);
+            if (texture == null) return;
+            float srcW = option.roundSourceRect != null ? option.roundSourceRect.w : texture.width;
+            float srcH = option.roundSourceRect != null ? option.roundSourceRect.h : texture.height;
+            if (srcW <= 0f || srcH <= 0f) return;
+            float rot = option.roundRotation;
+            float rad = rot * (MathF.PI / 180f);
+            float cos = MathF.Abs(MathF.Cos(rad)), sin = MathF.Abs(MathF.Sin(rad));
+            float visW = srcW * cos + srcH * sin;
+            float visH = srcW * sin + srcH * cos;
+            float scale = MathF.Min((area.width - 4f) / visW, (area.height - 4f) / visH);
+            float drawW = srcW * scale, drawH = srcH * scale;
+            Vector2 center = new Vector2(area.x + area.width * 0.5f, area.y + area.height * 0.5f);
+            Rect rect = new Rect(center.X - drawW * 0.5f, center.Y - drawH * 0.5f, drawW, drawH);
+            UnityEngine.Color previous = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha).ToGame();
+            if (MathF.Abs(rot) >= 0.01f)
+            {
+                UnityEngine.Matrix4x4 saved = GUI.matrix;
+                UI.RotateAroundPivot(rot, center.ToGame());
+                DrawTextureRect(rect, texture, option.roundSourceRect);
+                GUI.matrix = saved;
+            }
+            else DrawTextureRect(rect, texture, option.roundSourceRect);
+            GUI.color = previous;
+        }
+
         /// <summary>Where a chambered round's image sits now, following the upper receiver's pose.</summary>
         private Vector2? ChamberPoint()
         {
@@ -931,14 +966,18 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private void AddRound(ThingDef ammo, Vector2 position, float layer, float alpha)
         {
-            Texture2D texture = RoundTexture(ammo);
+            GraphAmmoOption option = comp.Frame.AmmoOption(ammo);
+            Texture2D texture = option == null ? null : ContentFinder<Texture2D>.Get(option.roundTexPath, false);
             if (texture == null || alpha <= 0.01f) return;
+            GraphPoint size = option.roundSize ?? new GraphPoint { x = texture.width, y = texture.height };
             var image = new GraphPartLayer
             {
-                texPath = comp.Frame.AmmoOption(ammo).roundTexPath,
+                texPath = option.roundTexPath,
                 offset = new GraphPoint { x = position.X, y = position.Y },
-                size = new GraphPoint { x = texture.width, y = texture.height },
+                size = size,
                 layer = layer,
+                rotation = option.roundRotation,
+                sourceRect = option.roundSourceRect,
             };
             drawItems.Add(new DrawItem { layer = image, shift = Vector2.Zero, alpha = alpha });
         }
@@ -1011,19 +1050,21 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (ejectedAmmo == null || double.IsNegativeInfinity(ejectStart)) return;
             Vector2? chamber = ChamberPoint();
-            Texture2D texture = RoundTexture(ejectedAmmo);
+            GraphAmmoOption option = comp.Frame.AmmoOption(ejectedAmmo);
+            Texture2D texture = option == null ? null : ContentFinder<Texture2D>.Get(option.roundTexPath, false);
             if (chamber == null || texture == null) return;
             float s = (float)((now - ejectStart) / AmmoSlow) / AmmoRoundFlight;
             if (s < 0f || s > 1f) return;
-            Vector2 start = chamber.Value - new Vector2(comp.Frame.carrierTravel, 0f) + new Vector2(texture.width, texture.height) * 0.5f;
+            Vector2 baseSize = option.roundSize?.Value ?? new Vector2(texture.width, texture.height);
+            Vector2 start = chamber.Value - new Vector2(comp.Frame.carrierTravel, 0f) + baseSize * 0.5f;
             Vector2 canvas = start + new Vector2(0.7f * 260f * s, -0.7f * 420f * s + 620f * s * s);
             Vector2 screen = ToScreen(canvas);
-            Vector2 size = new Vector2(texture.width, texture.height) * viewScale;
+            Vector2 size = baseSize * viewScale;
             UnityEngine.Color previous = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - s) * 3f)).ToGame();
             UnityEngine.Matrix4x4 saved = GUI.matrix;
-            UI.RotateAroundPivot(-320f * s, screen.ToGame());
-            GUI.DrawTexture(new Rect(screen.X - size.X * 0.5f, screen.Y - size.Y * 0.5f, size.X, size.Y).ToGame(), texture);
+            UI.RotateAroundPivot(-320f * s + option.roundRotation, screen.ToGame());
+            DrawTextureRect(new Rect(screen.X - size.X * 0.5f, screen.Y - size.Y * 0.5f, size.X, size.Y), texture, option.roundSourceRect);
             GUI.matrix = saved;
             GUI.color = previous;
         }
@@ -1163,7 +1204,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (candidateNode != null)
             {
                 // Where the hovered part would sit, moved with the pose like the part it replaces.
-                GraphPartNode current = comp.Assembly.InSlot(candidateNode.def.slot);
+                GraphPartNode current = comp.Assembly.InSlot(candidateNode.Key);
                 Vector2 shift = candidateNode.shift + InspectShiftOf(current);
                 foreach (GraphPartLayer layer in candidateNode.def.layers)
                     drawItems.Add(new DrawItem { part = candidateNode.def, layer = layer, shift = shift, alpha = CandidateAlpha });
@@ -1240,6 +1281,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 case GraphPartMotion.Trigger: return Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now));
                 case GraphPartMotion.Hammer: return GraphWeaponAnimator.HammerDrawAngle(Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now)));
+                case GraphPartMotion.SlingSwivel: return GraphSlingPhysics.SamplePreview(this, layer, userPan, 0f, animator.ShotsFired, animator.CarrierTravel(now), now);
                 default: return 0f;
             }
         }
@@ -1265,7 +1307,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 Texture2D texture = Texture(item.layer);
                 if (texture == null) continue;
-                bool selected = item.node != null && item.part.slot == selectedSlot;
+                bool selected = item.node != null && IsSelected(item.part);
                 bool hovered = item.node != null && item.part == hoveredPart;
                 if (selected || hovered)
                 {
@@ -1301,7 +1343,7 @@ namespace Helodrace.ModernWar.ModularGraph
             float angle = MotionAngle(item.layer, now) + item.layer.rotation;
             if (Mathf.Abs(angle) < 0.01f)
             {
-                GUI.DrawTexture(rect.ToGame(), texture);
+                DrawTextureRect(rect, texture, item.layer.sourceRect);
                 return;
             }
             // A fixed turn (a round in a curved magazine) is about the image's centre.
@@ -1309,8 +1351,16 @@ namespace Helodrace.ModernWar.ModularGraph
                 : new Vector2(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
             UnityEngine.Matrix4x4 saved = GUI.matrix;
             UI.RotateAroundPivot(angle, pivot.ToGame());
-            GUI.DrawTexture(rect.ToGame(), texture);
+            DrawTextureRect(rect, texture, item.layer.sourceRect);
             GUI.matrix = saved;
+        }
+
+        private static void DrawTextureRect(Rect rect, Texture2D texture, GraphRect sourceRect)
+        {
+            if (sourceRect != null)
+                GUI.DrawTextureWithTexCoords(rect.ToGame(), texture, GraphSlingPhysics.GuiTexCoords(sourceRect, texture));
+            else
+                GUI.DrawTexture(rect.ToGame(), texture);
         }
 
         private static Texture2D Texture(GraphPartLayer layer) => ContentFinder<Texture2D>.Get(layer.texPath, false);
@@ -1337,12 +1387,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector2 canvas = item.origin + new Vector2(260f * t, -420f * t + 620f * t * t);
                 Vector2 screen = ToScreen(canvas);
                 // The case image is drawn at canvas scale, the same size as the chambered round's case.
-                Vector2 size = new Vector2(casing.width, casing.height) * viewScale;
+                Vector2 baseSize = comp.Frame.casingSize?.Value ?? new Vector2(casing.width, casing.height);
+                Vector2 size = baseSize * viewScale;
                 Rect rect = new Rect(screen.X - size.X * 0.5f, screen.Y - size.Y * 0.5f, size.X, size.Y);
                 GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - t) * 3f)).ToGame();
                 UnityEngine.Matrix4x4 saved = GUI.matrix;
-                UI.RotateAroundPivot(item.spin * t, screen.ToGame());
-                GUI.DrawTexture(rect.ToGame(), casing);
+                UI.RotateAroundPivot(item.spin * t + comp.Frame.casingRotation, screen.ToGame());
+                DrawTextureRect(rect, casing, comp.Frame.casingSourceRect);
                 GUI.matrix = saved;
             }
             GUI.color = previous;
@@ -1417,7 +1468,7 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (node.links.Count == 0) continue;
-                bool focus = node.def.slot == selectedSlot || node.def == hoveredPart;
+                bool focus = IsSelected(node.def) || node.def == hoveredPart;
                 Vector2 to = ToScreen(node.Center + InspectShiftOf(node));
                 foreach (GraphLinkState link in node.links)
                 {
@@ -1507,7 +1558,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (node != null) TooltipHandler.TipRegion(area.ToGame(), PartTooltip(node));
                 if (current.type == EventType.MouseDown && current.button == 0)
                 {
-                    selectedSlot = hoveredPart.slot;
+                    selectedSlot = hoveredPart.NodeKey;
                     panning = true;
                     current.Use();
                 }
@@ -1522,7 +1573,23 @@ namespace Helodrace.ModernWar.ModularGraph
 
         // ---------------------------------------------------------------- text
 
-        private static string SlotLabel(string slot) => ("HDG_Slot_" + slot).Translate();
+        /// <summary>Label of a tree key: a slot or rail, or a rail-mounted part by its name.</summary>
+        private static string SlotLabel(string key) => RailPartNamed(key)?.LabelCap.ToString() ?? ("HDG_Slot_" + key).Translate().ToString();
+
+        /// <summary>The rail-mounted part a tree key names, or null when the key is a slot.</summary>
+        private static GraphWeaponPartDef RailPartNamed(string key)
+        {
+            if (key.NullOrEmpty()) return null;
+            GraphWeaponPartDef def = DefDatabase<GraphWeaponPartDef>.GetNamedSilentFail(key);
+            return def != null && def.RailMounted ? def : null;
+        }
+
+        /// <summary>The slot whose parts a tree key offers: the rail of a rail-mounted part, else the key itself.</summary>
+        private static string RailSlotOf(string key) => RailPartNamed(key)?.slot ?? key;
+
+        /// <summary>True when the selection is this part, or the rail it is clamped to.</summary>
+        private bool IsSelected(GraphWeaponPartDef def)
+            => selectedSlot != null && def != null && (def.NodeKey == selectedSlot || def.RailMounted && def.slot == selectedSlot);
 
         private static string SocketLabel(string type)
         {

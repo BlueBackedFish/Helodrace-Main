@@ -109,6 +109,39 @@ internal static class PartConflictTests
         check(rule.ConfigErrors(sight.parent.def).Any(), "Duplicate conditions are reported");
         rule.whenAnyParts = new List<ThingDef>{sight.parent.def, guard.parent.def, null};
         check(rule.ConfigErrors(sight.parent.def).Count() == 3, "Self, target and null conditions are invalid");
+        // One primary optic, one magnifier and one foregrip; iron sights may be doubled.
+        CompModularWeaponNode Sighted(string name, ModularSightKind kind, bool integrated = false)
+        {
+            var n = Node(name); n.Props.sight = new ModularWeaponSightProperties { kind = kind, integrated = integrated }; return n;
+        }
+        CompModularWeaponNode Gripped(string name)
+        {
+            var n = Node(name); n.Props.performanceRole = ModularWeaponPerformanceRole.Foregrip; return n;
+        }
+        var rifle = Node("rifle"); var rail = Node("rail"); Add(rifle, rail);
+        var dot = Sighted("dot", ModularSightKind.Holographic); Add(rail, dot);
+        var scope = Sighted("scope", ModularSightKind.Scope);
+        var second = ModularWeaponPartConflicts.Find(rail, scope.parent.def, scope);
+        check(second?.Part == scope.parent.def && second.Other == dot.parent.def && second.DuplicateKey == "HD_ModularWeapon_RejectSecondOptic",
+            "A second optic on any rail is refused");
+        check(ModularWeaponPartConflicts.Find(rail, scope.parent.def, scope, dot.parent) == null, "Swapping the optic for another is allowed");
+        var magnifier = Sighted("magnifier", ModularSightKind.Magnifier);
+        check(ModularWeaponPartConflicts.Find(rail, magnifier.parent.def, magnifier) == null, "A magnifier joins the optic");
+        Add(rail, magnifier);
+        var magnifier2 = Sighted("magnifier2", ModularSightKind.Magnifier);
+        check(ModularWeaponPartConflicts.Find(rail, magnifier2.parent.def, magnifier2)?.DuplicateKey == "HD_ModularWeapon_RejectSecondMagnifier",
+            "A second magnifier is refused");
+        check(ModularWeaponPartConflicts.Find(rail, Sighted("backupFront", ModularSightKind.IronFront).parent.def) == null
+              && ModularWeaponPartConflicts.Find(rail, Sighted("pistolDot", ModularSightKind.Reflex, true).parent.def) == null,
+            "Iron sights and integrated sights do not count as a second optic");
+        var vfg = Gripped("vfg"); Add(rail, vfg);
+        var vfg2 = Gripped("vfg2");
+        check(ModularWeaponPartConflicts.Find(rifle, vfg2.parent.def, vfg2)?.DuplicateKey == "HD_ModularWeapon_RejectSecondForegrip",
+            "A second foregrip anywhere on the rifle is refused");
+        var gripKit = Node("gripKit"); Add(gripKit, Gripped("kitA")); Add(gripKit, Gripped("kitB"));
+        check(ModularWeaponPartConflicts.Find(Node("bareRail"), gripKit.parent.def, gripKit)?.DuplicateKey == "HD_ModularWeapon_RejectSecondForegrip",
+            "A preassembled part carrying two foregrips is refused");
+        check(ModularWeaponPartConflicts.Find(rail, Node("light").parent.def) == null, "Other rail parts still fit beside them");
         Console.WriteLine("PASS: production symmetric conflicts, full subtree traversal, nonmutation and replacement exclusions.");
     }
 }

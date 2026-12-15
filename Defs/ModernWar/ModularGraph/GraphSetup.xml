@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- How the support hand holds a graph rifle (GraphWeaponSetup). Styles are tried by order; the first
+       whose rule fits is the rifle's grip. The bipod hold applies only while the rifle is set down. -->
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Bipod</defName>
+    <label>bipod hold</label>
+    <description>The rifle rests on its bipod while the support hand squeezes the stock into the shoulder.</description>
+    <rule>Bipod</rule>
+    <stats><recoilImpulse>-1.2</recoilImpulse><muzzleRise>-1</muzzleRise><aimStability>8</aimStability><aimSpeed>-3</aimSpeed></stats>
+    <order>0</order>
+    <stationary>true</stationary>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Magazine</defName>
+    <label>magazine hold</label>
+    <description>With no room on the handguard and no magazine well to cup, the support hand holds the magazine itself.</description>
+    <rule>Magazine</rule>
+    <stats><recoilImpulse>0.3</recoilImpulse><muzzleRise>0.4</muzzleRise><aimStability>-3</aimStability><aimSpeed>2</aimSpeed></stats>
+    <cycleChanceFactor>0.996</cycleChanceFactor>
+    <order>10</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Magwell</defName>
+    <label>magwell grip</label>
+    <description>A short build leaves no room on the handguard, so the support hand cups the front of the magazine well.</description>
+    <rule>Magwell</rule>
+    <stats><recoilImpulse>0.2</recoilImpulse><muzzleRise>0.3</muzzleRise><aimStability>-2</aimStability><aimSpeed>2</aimSpeed></stats>
+    <order>20</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_ForwardVertical</defName>
+    <label>forward-grip C-clamp</label>
+    <description>A vertical grip at the front of the handguard serves as a stop: the hand wraps the tube behind it, thumb over the top, and pulls back against it.</description>
+    <rule>ForwardVertical</rule>
+    <stats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.4</muzzleRise><aimStability>3</aimStability><aimSpeed>-1</aimSpeed></stats>
+    <order>30</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Handstop</defName>
+    <label>handstop hold</label>
+    <description>The support hand cradles the handguard and presses forward against a handstop.</description>
+    <rule>Handstop</rule>
+    <stats><recoilImpulse>-0.4</recoilImpulse><muzzleRise>-0.3</muzzleRise><aimStability>2</aimStability></stats>
+    <order>40</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Angled</defName>
+    <label>angled grip</label>
+    <description>The heel of the support hand rests on an angled foregrip, the wrist kept straight and the thumb along the handguard.</description>
+    <rule>Angled</rule>
+    <stats><recoilImpulse>-0.3</recoilImpulse><muzzleRise>-0.3</muzzleRise><aimStability>1</aimStability><aimSpeed>1.5</aimSpeed></stats>
+    <order>50</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Vertical</defName>
+    <label>vertical grip</label>
+    <description>The support hand closes round the post of a vertical foregrip.</description>
+    <rule>Vertical</rule>
+    <stats><recoilImpulse>-0.3</recoilImpulse><muzzleRise>-0.2</muzzleRise><aimStability>3</aimStability><aimSpeed>0.5</aimSpeed></stats>
+    <order>60</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_CClamp</defName>
+    <label>C-clamp</label>
+    <description>The arm reaches to the front of a covered rail handguard and the hand wraps it in a C, thumb over the top where it can work a light or laser switch.</description>
+    <rule>CClamp</rule>
+    <stats><recoilImpulse>-0.3</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimStability>1</aimStability><aimSpeed>1.5</aimSpeed></stats>
+    <thumbSwitchStats><aimSpeed>1</aimSpeed></thumbSwitchStats>
+    <order>70</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+    <defName>HDG_Grip_Underhand</defName>
+    <label>underhand hold</label>
+    <description>The support hand cradles the handguard from below.</description>
+    <rule>Underhand</rule>
+    <order>80</order>
+  </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
+
+  <!-- What a graph rifle is built to do. Each role adds weight × score of its factors; roles within
+       GraphWeaponSetup.ChoiceMargin of the top score are offered to the player. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+    <defName>HDG_Role_Marksman</defName>
+    <label>designated marksman</label>
+    <description>A long barrel and a magnifying optic for deliberate shots at range.</description>
+    <fireMode>HDG_FireMode_Sniper</fireMode>
+    <order>0</order>
+    <factors>
+      <li><kind>BarrelInches</kind><from>14</from><to>20</to><weight>3</weight></li>
+      <li><kind>Optic</kind><optics><li>Magnified</li></optics><weight>5</weight></li>
+      <li><kind>Optic</kind><optics><li>DotMagnifier</li></optics><weight>2</weight></li>
+      <li><kind>Trigger</kind><triggers><li>Semi</li></triggers><weight>2</weight></li>
+      <li><kind>Bipod</kind><weight>1</weight></li>
+    </factors>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+    <defName>HDG_Role_Carbine</defName>
+    <label>general carbine</label>
+    <description>A handy all-round rifle for most fights.</description>
+    <fireMode>HDG_FireMode_DoubleTap</fireMode>
+    <order>1</order>
+    <fallback>true</fallback>
+    <factors>
+      <li><kind>BarrelInches</kind><from>11</from><to>16</to><soft>4</soft><weight>3</weight></li>
+      <li><kind>Optic</kind><optics><li>RedDot</li><li>DotMagnifier</li></optics><weight>2</weight></li>
+      <li><kind>Optic</kind><optics><li>Iron</li></optics><weight>1</weight></li>
+      <li><kind>Grip</kind><grips><li>HDG_Grip_Vertical</li><li>HDG_Grip_Angled</li><li>HDG_Grip_Underhand</li></grips><weight>1</weight></li>
+      <li><kind>Trigger</kind><triggers><li>Auto</li><li>Burst</li></triggers><weight>1</weight></li>
+    </factors>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+    <defName>HDG_Role_CloseQuarters</defName>
+    <label>close quarters</label>
+    <description>A short, quick-pointing build for rooms, vehicles and corridors.</description>
+    <fireMode>HDG_FireMode_PointShooting</fireMode>
+    <order>2</order>
+    <factors>
+      <li><kind>BarrelInches</kind><from>12</from><to>7</to><weight>4</weight></li>
+      <li><kind>Optic</kind><optics><li>RedDot</li></optics><weight>2</weight></li>
+      <li><kind>Grip</kind><grips><li>HDG_Grip_Magwell</li><li>HDG_Grip_Magazine</li><li>HDG_Grip_CClamp</li><li>HDG_Grip_ForwardVertical</li><li>HDG_Grip_Handstop</li></grips><weight>2</weight></li>
+      <li><kind>Suppressed</kind><weight>1</weight></li>
+      <li><kind>Trigger</kind><triggers><li>Auto</li></triggers><weight>1</weight></li>
+    </factors>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+    <defName>HDG_Role_SquadSupport</defName>
+    <label>squad support</label>
+    <description>Automatic fire from a large magazine to pin the enemy while the squad moves.</description>
+    <fireMode>HDG_FireMode_Suppressive</fireMode>
+    <order>3</order>
+    <factors>
+      <li><kind>Trigger</kind><triggers><li>Auto</li></triggers><weight>2</weight></li>
+      <li><kind>Capacity</kind><from>30</from><to>60</to><weight>5</weight></li>
+      <li><kind>Bipod</kind><weight>4</weight></li>
+      <li><kind>BarrelInches</kind><from>14</from><to>20</to><weight>1</weight></li>
+    </factors>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponRoleDef>
+  <!-- The sharpshooter mode of each role. Factors multiply the rifle's own stats while the mode is on and ready. -->
+  <Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+    <defName>HDG_FireMode_Sniper</defName>
+    <label>aimed fire</label>
+    <description>The shooter settles into position, takes up the slack and fires single, deliberate shots, waiting for the sight picture to settle each time.</description>
+    <burstShots>1</burstShots>
+    <warmupFactor>1.15</warmupFactor>
+    <cooldownFactor>1.3</cooldownFactor>
+    <rangeFactor>1.15</rangeFactor>
+    <accuracyFactor>1.25</accuracyFactor>
+    <preparationTicks>120</preparationTicks>
+    <aiModeTags><li>Defensive</li></aiModeTags>
+  </Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+  <Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+    <defName>HDG_FireMode_DoubleTap</defName>
+    <label>double tap</label>
+    <description>Two fast, aimed shots per target, the second fired as soon as the sights come back down from the first.</description>
+    <burstShots>2</burstShots>
+    <burstIntervalFactor>0.8</burstIntervalFactor>
+    <cooldownFactor>0.9</cooldownFactor>
+    <accuracyFactor>0.9</accuracyFactor>
+  </Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+  <Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+    <defName>HDG_FireMode_PointShooting</defName>
+    <label>point shooting</label>
+    <description>Both eyes open on the target, the rifle snapped onto it and fired the moment it lines up. Quick, and good enough at room distance.</description>
+    <warmupFactor>0.45</warmupFactor>
+    <rangeFactor>0.7</rangeFactor>
+    <accuracyFactor>0.95</accuracyFactor>
+  </Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+  <Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+    <defName>HDG_FireMode_Suppressive</defName>
+    <label>suppressive bursts</label>
+    <description>Long, steady bursts into the enemy's position to keep heads down while the squad moves. With a bipod set down the bursts stay on target.</description>
+    <burstShotsFactor>1.6</burstShotsFactor>
+    <minBurstShots>5</minBurstShots>
+    <accuracyFactor>0.7</accuracyFactor>
+    <bipodPreparationTicks>60</bipodPreparationTicks>
+    <bipodAccuracyFactor>0.9</bipodAccuracyFactor>
+    <aiModeTags><li>Defensive</li></aiModeTags>
+  </Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
+</Defs>

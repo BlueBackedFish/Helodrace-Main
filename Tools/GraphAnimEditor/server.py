@@ -208,6 +208,7 @@ def read_anims():
 def read_clip(el, file_name):
     clip = {"file": file_name, "defName": text(el, "defName"), "label": text(el, "label", ""),
             "family": text(el, "family", ""), "frames": li_texts(el, "frames"),
+            "requiredParts": li_texts(el, "requiredParts"),
             "kind": text(el, "kind", "Reload"), "variant": text(el, "variant", "Any"),
             "stoppage": text(el, "stoppage", "None"), "length": num(el, "length", 1.0),
             "loop": text(el, "loop") == "true", "weight": num(el, "weight", 1.0),
@@ -242,6 +243,8 @@ def clip_xml(clip):
         out.append("    <family>%s</family>" % esc(clip["family"]))
     if clip.get("frames"):
         out.append("    <frames>" + "".join("<li>%s</li>" % esc(f) for f in clip["frames"]) + "</frames>")
+    if clip.get("requiredParts"):
+        out.append("    <requiredParts>" + "".join("<li>%s</li>" % esc(p) for p in clip["requiredParts"]) + "</requiredParts>")
     out.append("    <kind>%s</kind>" % clip.get("kind", "Reload"))
     if clip.get("kind") == "Reload" and clip.get("variant", "Any") != "Any":
         out.append("    <variant>%s</variant>" % clip["variant"])

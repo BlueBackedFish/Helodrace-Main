@@ -11,4 +11,8 @@
   <HDGA_M4A1_Inspect.label>M4A1 총기 점검</HDGA_M4A1_Inspect.label>
   <HDGA_M4A1_MagTap.label>M4A1 탄창 결속 확인</HDGA_M4A1_MagTap.label>
   <HDGA_M4A1_ReadyShift.label>M4A1 자세 정비</HDGA_M4A1_ReadyShift.label>
+  <HDGA_BansheeMkGs_ReloadTacticalHold.label>밴시 MkGs 전술 회수 재장전</HDGA_BansheeMkGs_ReloadTacticalHold.label>
+  <HDGA_BansheeMkGs_ReloadMagFlick.label>밴시 MkGs 튕겨내기 재장전</HDGA_BansheeMkGs_ReloadMagFlick.label>
+  <HDGA_BansheeMkGs_ReloadEmptyRetention.label>밴시 MkGs 빈 탄창 회수 재장전</HDGA_BansheeMkGs_ReloadEmptyRetention.label>
+  <HDGA_BansheeMkGs_ReloadEmptyBump.label>밴시 MkGs 빈 탄창 재장전 (탄창 강타)</HDGA_BansheeMkGs_ReloadEmptyBump.label>
 </LanguageData>

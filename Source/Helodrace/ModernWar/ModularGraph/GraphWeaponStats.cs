@@ -31,12 +31,20 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly Dictionary<GraphWeaponFrameDef, ModularWeaponConvertedStats> factory =
             new Dictionary<GraphWeaponFrameDef, ModularWeaponConvertedStats>();
 
+        /// <summary>
+        /// Stats of an assembled rifle. The support hand's hold counts like a part: <paramref name="grip"/>
+        /// (worked out from the assembly when null) gives its everyday style, or its bipod style when
+        /// <paramref name="stationary"/>.
+        /// </summary>
         public static GraphWeaponStats Evaluate(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, ThingDef ammo,
-            GraphWeaponPerformance performance)
+            GraphWeaponPerformance performance, GraphGripResult grip = null, bool stationary = false)
         {
             var nodes = new List<GraphPartNode>();
             foreach (GraphPartNode node in assembly.Supported) nodes.Add(node);
-            GraphWeaponStats result = Compare(ConvertNodes(frame, nodes, ammo, GasFlow(frame, performance)), Factory(frame));
+            grip ??= GraphWeaponSetup.EvaluateGrip(assembly);
+            GraphGripStyleDef style = stationary && grip.stationaryStyle != null ? grip.stationaryStyle : grip.style;
+            GraphWeaponStats result = Compare(ConvertNodes(frame, nodes, ammo, GasFlow(frame, performance), style,
+                grip.thumbSwitch != null && style == grip.style), Factory(frame));
             if (performance != null && performance.HasGas && performance.RoundsPerMinute > 0f)
             {
                 result.BurstIntervalTicks = System.Math.Max(1, Mathf.CeilToInt(3600f / performance.RoundsPerMinute));
@@ -88,9 +96,11 @@ namespace Helodrace.ModernWar.ModularGraph
             if (!factory.TryGetValue(frame, out ModularWeaponConvertedStats stats))
             {
                 List<GraphWeaponPartDef> parts = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(frame.defaultParts), out _);
-                var supported = new List<GraphWeaponPartDef>();
-                foreach (GraphPartNode node in GraphWeaponAssembly.Solve(parts).Supported) supported.Add(node.def);
-                stats = Convert(frame, supported, frame.defaultAmmo, 1f);
+                GraphWeaponAssembly assembly = GraphWeaponAssembly.Solve(parts);
+                var nodes = new List<GraphPartNode>();
+                foreach (GraphPartNode node in assembly.Supported) nodes.Add(node);
+                GraphGripResult grip = GraphWeaponSetup.EvaluateGrip(assembly);
+                stats = ConvertNodes(frame, nodes, frame.defaultAmmo, 1f, grip.style, grip.thumbSwitch != null);
                 factory[frame] = stats;
             }
             return stats;
@@ -107,12 +117,15 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static ModularWeaponConvertedStats ConvertNodes(GraphWeaponFrameDef frame, List<GraphPartNode> nodes,
-            ThingDef ammo, float gasFlow)
+            ThingDef ammo, float gasFlow, GraphGripStyleDef grip = null, bool thumbSwitch = false)
         {
-            var input = new List<ModularStatPart>(nodes.Count + 2)
+            var input = new List<ModularStatPart>(nodes.Count + 4)
             {
                 new ModularStatPart { stats = frame.internalStats, assemblyRoot = true }
             };
+            // The hold weighs nothing; it changes how the hand steadies the rifle.
+            if (grip?.stats != null) input.Add(new ModularStatPart { stats = grip.stats });
+            if (thumbSwitch && grip?.thumbSwitchStats != null) input.Add(new ModularStatPart { stats = grip.thumbSwitchStats });
             bool magnifier = false, ironFront = false, ironRear = false;
             ModularSightKind? optic = null;
             foreach (GraphPartNode node in nodes)

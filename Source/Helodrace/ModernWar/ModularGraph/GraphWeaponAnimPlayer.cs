@@ -59,7 +59,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Starts the best clip of a kind; returns false when the rifle has none.</summary>
         public static bool Play(CompGraphModularWeapon comp, GraphAnimKind kind, GraphStoppage stoppage = GraphStoppage.None, float seconds = 0f)
         {
-            GraphWeaponAnimDef def = Choose(comp.Frame, kind, GraphAnimVariant.Any, stoppage);
+            GraphWeaponAnimDef def = Choose(comp, kind, GraphAnimVariant.Any, stoppage);
             if (def == null) return false;
             Play(comp, def, seconds);
             return true;
@@ -95,18 +95,28 @@ namespace Helodrace.ModernWar.ModularGraph
             return state;
         }
 
+        /// <summary>A clip of <paramref name="kind"/> for the assembled rifle: prefers part-specific clips, then exact variant/stoppage.</summary>
+        public static GraphWeaponAnimDef Choose(CompGraphModularWeapon comp, GraphAnimKind kind, GraphAnimVariant variant, GraphStoppage stoppage)
+            => Choose(comp?.Frame, comp?.Assembly, kind, variant, stoppage);
+
         /// <summary>A clip of <paramref name="kind"/> for the frame: the variant or stoppage asked for, else a general one.</summary>
         public static GraphWeaponAnimDef Choose(GraphWeaponFrameDef frame, GraphAnimKind kind, GraphAnimVariant variant, GraphStoppage stoppage)
+            => Choose(frame, null, kind, variant, stoppage);
+
+        private static GraphWeaponAnimDef Choose(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly, GraphAnimKind kind, GraphAnimVariant variant, GraphStoppage stoppage)
         {
             candidates.Clear();
             foreach (GraphWeaponAnimDef def in GraphWeaponAnimLibrary.All)
             {
-                if (def.kind != kind || !def.Fits(frame)) continue;
+                if (def.kind != kind || !def.Fits(frame, assembly)) continue;
                 if (kind == GraphAnimKind.Reload && def.variant != GraphAnimVariant.Any && def.variant != variant && variant != GraphAnimVariant.Any) continue;
                 if (kind == GraphAnimKind.ClearStoppage && def.stoppage != GraphStoppage.None && def.stoppage != stoppage && stoppage != GraphStoppage.None) continue;
                 candidates.Add(def);
             }
             if (candidates.Count == 0) return null;
+            // Prefer part-specific clips (e.g. Banshee MkGs angled Glock magwell reloads) over general frame clips.
+            if (candidates.Exists(def => def.requiredParts.Count > 0))
+                candidates.RemoveAll(def => def.requiredParts.Count == 0);
             // Prefer the clips made for this variant or stoppage over the general ones; among them, pick by weight
             // (a tactical reload may keep the old magazine or drop it).
             if ((kind == GraphAnimKind.Reload || kind == GraphAnimKind.ClearStoppage) && candidates.Exists(def => Exact(def, kind, variant, stoppage)))
@@ -186,7 +196,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (state.def == null || state.driver != Driver.PersonalReload)
                 {
-                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload, ReloadVariant(comp, magazine.Rounds), GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp, GraphAnimKind.Reload, ReloadVariant(comp, magazine.Rounds), GraphStoppage.None);
                     if (def != null && !preview) Start(comp, def, Driver.PersonalReload, def.length, false);
                 }
                 return;
@@ -200,7 +210,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (!preview && (state.def == null || state.driver != Driver.JobReload || state.job != driver.job))
                 {
-                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.Reload, ReloadVariant(comp, comp.LoadedRounds), GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp, GraphAnimKind.Reload, ReloadVariant(comp, comp.LoadedRounds), GraphStoppage.None);
                     if (def != null)
                     {
                         Start(comp, def, Driver.JobReload, def.length, false);
@@ -219,7 +229,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (!preview && (state.def == null || state.driver != Driver.LauncherReload))
                 {
-                    GraphWeaponAnimDef def = Choose(comp.Frame, GraphAnimKind.LauncherReload, GraphAnimVariant.Any, GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp, GraphAnimKind.LauncherReload, GraphAnimVariant.Any, GraphStoppage.None);
                     if (def != null) Start(comp, def, Driver.LauncherReload, def.length, false);
                 }
                 return;
@@ -247,7 +257,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 state.nextIdle = -1;
                 state.idled = true;
-                GraphWeaponAnimDef idle = Choose(comp.Frame, GraphAnimKind.Idle, GraphAnimVariant.Any, GraphStoppage.None);
+                GraphWeaponAnimDef idle = Choose(comp, GraphAnimKind.Idle, GraphAnimVariant.Any, GraphStoppage.None);
                 if (idle != null) Start(comp, idle, Driver.Timed, idle.length, false);
             }
         }
