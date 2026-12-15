@@ -366,9 +366,16 @@ namespace Helodrace.ModernWar.ModularGraph
         private static string RailSlotsText(GraphPartNode node)
         {
             GraphLinkState pos = node.PositionLink;
-            if (pos == null || !node.CurrentTrackRange(out _, out int start, out int end)) return SlotLabel(node.def.slot);
+            if (pos == null || !node.CurrentTrackRange(out string track, out int start, out int end)) return SlotLabel(node.def.slot);
             int first = pos.socket.trackOriginStep + pos.socket.minStep;
-            return "HDG_Slot_RailSlots".Translate(SlotLabel(node.def.slot), start - first + 1, end - first + 1);
+            return "HDG_Slot_RailSlots".Translate(RailName(track, node.def.slot), start - first + 1, end - first + 1);
+        }
+
+        /// <summary>Name of a rail track ("receiver rail"), or the slot's when the track has none.</summary>
+        private static string RailName(string track, string slot)
+        {
+            string key = "HDG_Rail_" + track;
+            return key.CanTranslate() ? key.Translate().ToString() : SlotLabel(slot);
         }
 
         private void DrawAmmoRow(Rect row)
@@ -450,7 +457,7 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts.Where(part => part.slot == offered))
             {
                 // A rail carries several parts: each one on it is installed, whichever is selected.
-                bool installed = current != null && current.def == option || option.RailMounted && assembly.NodeFor(option)?.supported == true;
+                bool installed = current != null && current.def == option || option.SharesRail && assembly.NodeFor(option)?.supported == true;
                 // Hide parts that have no matching socket on the current weapon at all.
                 if (!installed && !assembly.HasSocketsFor(option)) continue;
                 var tile = new GraphCatalogTile { part = option };

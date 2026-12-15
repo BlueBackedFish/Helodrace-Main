@@ -421,7 +421,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (p != null) activeKeys.Add(p.NodeKey);
                 var pruned = new Dictionary<string, int>();
                 foreach (KeyValuePair<string, int> kv in partSteps)
-                    if (activeKeys.Contains(kv.Key)) pruned[kv.Key] = kv.Value;
+                    if (activeKeys.Contains(GraphWeaponPartDef.StepOwner(kv.Key))) pruned[kv.Key] = kv.Value;
                 partSteps = pruned;
             }
             assembly = null;
@@ -453,6 +453,56 @@ namespace Helodrace.ModernWar.ModularGraph
             var updated = new Dictionary<string, int>(partSteps);
             if (targetStep == node.DefaultStep) updated.Remove(key);
             else updated[key] = targetStep;
+            // The step counts along the rail the part is on: keep that rail even if it only went there for room.
+            if (node.railIndex != 0) updated[GraphWeaponPartDef.RailChoiceKey(key)] = node.railIndex;
+            ApplySteps(updated);
+            return true;
+        }
+
+        /// <summary>The rails the part under <paramref name="key"/> can clamp to on this rifle, by rail index, rear first.</summary>
+        public List<GraphLinkState> RailChoices(string key)
+        {
+            var result = new List<GraphLinkState>();
+            GraphPartNode node = Assembly.InSlot(key);
+            GraphLinkState pos = node?.PositionLink;
+            if (pos == null || !pos.link.RailMount) return result;
+            var seen = new HashSet<int>();
+            foreach (GraphPartNode provider in Assembly.Supported)
+            {
+                if (provider == node) continue;
+                foreach (GraphSocket socket in provider.def.sockets)
+                {
+                    int index = pos.link.RailIndex(socket.type);
+                    if (index >= 0 && socket.IsRail && seen.Add(index))
+                        result.Add(new GraphLinkState { link = pos.link, provider = provider, socket = socket });
+                }
+            }
+            result.Sort((a, b) => (a.SocketPoint.X + a.socket.minStep * a.socket.stepPixels)
+                .CompareTo(b.SocketPoint.X + b.socket.minStep * b.socket.stepPixels));
+            return result;
+        }
+
+        /// <summary>
+        /// Moves the part under <paramref name="key"/> onto the rail its link fits as <paramref name="railIndex"/>, at the first
+        /// free step from its default there. Returns false when that rail has no room for it.
+        /// </summary>
+        public bool TrySetPartRail(string key, int railIndex)
+        {
+            if (key.NullOrEmpty()) return false;
+            GraphPartNode node = Assembly.InSlot(key);
+            if (node == null || node.railIndex == railIndex) return node != null;
+            var updated = new Dictionary<string, int>(partSteps);
+            updated.Remove(key);
+            updated[GraphWeaponPartDef.RailChoiceKey(key)] = railIndex;
+            GraphPartNode moved = GraphWeaponAssembly.Solve(parts, updated).InSlot(key);
+            if (moved == null || moved.railIndex != railIndex) return false;
+            if (railIndex == 0) updated.Remove(GraphWeaponPartDef.RailChoiceKey(key));
+            ApplySteps(updated);
+            return true;
+        }
+
+        private void ApplySteps(Dictionary<string, int> updated)
+        {
             partSteps = updated;
             assembly = null;
             setupGrip = null;
@@ -463,7 +513,6 @@ namespace Helodrace.ModernWar.ModularGraph
             DropStaleRoleChoice(true);
             if (parent.Spawned) parent.DirtyMapMesh(parent.Map);
             NotifyChanged();
-            return true;
         }
 
         private readonly GraphThermalState thermal = new GraphThermalState();

@@ -586,8 +586,8 @@
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
       <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
-      <li><type>picatinny_receiver_front</type><point>1070,135</point></li>
-      <li><type>picatinny_receiver_rear</type><point>830,135</point></li>
+      <li><type>picatinny_receiver_front</type><point>1070,135</point><stepPixels>24</stepPixels><minStep>-10</minStep><maxStep>2</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>14</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>830,135</point><stepPixels>24</stepPixels><minStep>0</minStep><maxStep>12</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>4</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -632,8 +632,8 @@
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
       <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
-      <li><type>picatinny_receiver_front</type><point>1070,135</point></li>
-      <li><type>picatinny_receiver_rear</type><point>830,135</point></li>
+      <li><type>picatinny_receiver_front</type><point>1070,135</point><stepPixels>24</stepPixels><minStep>-10</minStep><maxStep>2</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>14</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>830,135</point><stepPixels>24</stepPixels><minStep>0</minStep><maxStep>12</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>4</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -768,8 +768,8 @@
       <li><type>ar15_bolt_channel</type><point>800,190</point></li>
       <li><type>ar15_charging_handle</type><point>900,150</point></li>
       <li><type>ar15_gas_key_port</type><point>1100,160</point></li>
-      <li><type>picatinny_receiver_front</type><point>1070,135</point></li>
-      <li><type>picatinny_receiver_rear</type><point>830,135</point></li>
+      <li><type>picatinny_receiver_front</type><point>1070,135</point><stepPixels>24</stepPixels><minStep>-10</minStep><maxStep>2</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>14</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>830,135</point><stepPixels>24</stepPixels><minStep>0</minStep><maxStep>12</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>4</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -796,9 +796,9 @@
         <type>picatinny_receiver_front</type>
         <positions>true</positions>
         <anchor>1070,135</anchor>
-      </li>
-      <li>
-        <type>picatinny_receiver_rear</type>
+        <screws><li>846,135</li><li>1112,135</li></screws>
+        <clamp>818~1130</clamp>
+        <body>720~1142</body>
       </li>
     </parents>
     <sockets>
@@ -830,6 +830,10 @@
         <type>picatinny_receiver_front</type>
         <positions>true</positions>
         <anchor>1070,135</anchor>
+        <screws><li>1072,135</li></screws>
+        <clamp>967~1125</clamp>
+        <body>962~1180</body>
+        <otherRails><li>picatinny_handguard_top</li></otherRails>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -858,6 +862,10 @@
         <type>picatinny_receiver_rear</type>
         <positions>true</positions>
         <anchor>830,135</anchor>
+        <screws><li>907,135</li></screws>
+        <clamp>865~949</clamp>
+        <body>715~955</body>
+        <otherRails><li>picatinny_handguard_top</li></otherRails>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -898,9 +906,9 @@
         <type>picatinny_receiver_front</type>
         <positions>true</positions>
         <anchor>1070,135</anchor>
-      </li>
-      <li>
-        <type>picatinny_receiver_rear</type>
+        <screws><li>945,135</li><li>1115,135</li></screws>
+        <clamp>924~1136</clamp>
+        <body>600~1252</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -928,9 +936,9 @@
         <type>picatinny_receiver_front</type>
         <positions>true</positions>
         <anchor>1070,135</anchor>
-      </li>
-      <li>
-        <type>picatinny_receiver_rear</type>
+        <screws><li>887,135</li><li>1032,135</li></screws>
+        <clamp>856~1069</clamp>
+        <body>856~1069</body>
       </li>
     </parents>
     <sockets>

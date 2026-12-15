@@ -205,7 +205,7 @@ public sealed partial class Checks : GameComponent
             "A rifle buffer and spring do not fit a carbine buffer tube");
         Check(m4Comp.Performance.GasBalance > 1.2f && m4Comp.Performance.GasBalance < 1.3f, $"Buffer weight now comes from the buffer part (M4A1 balance {m4Comp.Performance.GasBalance:0.00})");
 
-        // Rails: the carrying handle spans both receiver rail positions; optics take one each.
+        // Rails: the carrying handle's base takes the whole receiver rail; without a top handguard rail an optic pushes it off.
         next = GraphWeaponAssembly.Install(m4Comp.Parts.ToList(), Part("HDG_AR15_Optic_EXPS3"), out dropped, out _);
         Check(next != null && dropped.Select(p => p.defName).SequenceEqual(new[] { "HDG_AR15_CarryHandle" }),
             "A holographic sight on the front rail displaces the carrying handle");
@@ -308,8 +308,9 @@ public sealed partial class Checks : GameComponent
                 foreach (GraphPartNode y in clamped)
                 {
                     if (x == y || !x.CurrentTrackRange(out string xTrack, out int xStart, out int xEnd)
-                        || !y.CurrentTrackRange(out string yTrack, out int yStart, out int yEnd) || xTrack != yTrack) continue;
-                    if (xStart <= yEnd && yStart <= xEnd) return false;
+                        || !y.CurrentTrackRange(out string yTrack, out int yStart, out int yEnd)
+                        || GraphWeaponAssembly.RailFace(xTrack) != GraphWeaponAssembly.RailFace(yTrack)) continue;
+                    if (xTrack == yTrack && xStart <= yEnd && yStart <= xEnd) return false;
                     if (x.CurrentBodyRange(out float xFrom, out float xTo) && y.CurrentBodyRange(out float yFrom, out float yTo)
                         && xFrom < yTo - 0.5f && yFrom < xTo - 0.5f) return false;
                 }
@@ -322,8 +323,9 @@ public sealed partial class Checks : GameComponent
         Part("HDG_AR15_RailPanel_Bottom_6Rib").PositionLink.Footprint(24f, out int panelMin, out int panelMax);
         Check(gripMin == -2 && gripMax == 2 && Part("HDG_AR15_Foregrip_TDVG").PositionLink.ScrewSlots(24f).SequenceEqual(new[] { 0 })
               && peqMin == -1 && peqMax == 1 && panelMin == -8 && panelMax == 0
-              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(d => d.RailMounted).All(d => d.NodeKey == d.defName && d.slot.StartsWith("rail_") || d.slot == "optic_mount"),
-            $"Rail clamps take the slots under their screws and bases (foregrip {gripMin}..{gripMax}, AN/PEQ-15 {peqMin}..{peqMax}, short panel {panelMin}..{panelMax}) and are keyed by part on their rail");
+              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(d => d.RailMounted).All(d => d.SharesRail ? d.NodeKey == d.defName : d.NodeKey == d.slot)
+              && new[] { "HDG_AR15_CarryHandle", "HDG_AR15_Optic_EXPS3", "HDG_AR15_Magnifier_G33", "HDG_AR15_Optic_Vudu", "HDG_AR15_OpticMount_TA51" }.All(n => Part(n).RailMounted && !Part(n).SharesRail),
+            $"Rail clamps take the slots under their screws and bases (foregrip {gripMin}..{gripMax}, AN/PEQ-15 {peqMin}..{peqMax}, short panel {panelMin}..{panelMax}); parts on a rail's own slot are keyed by part, and optics, the magnifier and the carrying handle stay one to a rifle");
         var railComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon")).TryGetComp<CompGraphModularWeapon>();
         next = GraphWeaponAssembly.Install(railComp.Parts.ToList(), Part("HDG_AR15_Light_M600_Bottom"), railComp.PartSteps,
             out dropped, out _, out _, out Dictionary<string, int> railSteps);
@@ -356,6 +358,45 @@ public sealed partial class Checks : GameComponent
         railed = next == null ? null : GraphWeaponAssembly.Solve(next, railSteps);
         Check(next != null && dropped.Count == 0 && railed.OnRail("rail_handguard_side").Count == 2 && railed.OnRail("rail_handguard_bottom").Count == 3 && RailsClear(railed),
             "A side light and a short side panel share the side rail as well (" + (railed == null ? "" : RailText(railed)) + ")");
+
+        // Optics clamp onto the receiver rail, or ahead onto the top handguard rail when the carrying handle fills the receiver.
+        var topComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A4_Weapon")).TryGetComp<CompGraphModularWeapon>();
+        next = GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Optic_EXPS3"), topComp.PartSteps,
+            out dropped, out _, out _, out Dictionary<string, int> topSteps);
+        GraphWeaponAssembly topped = next == null ? null : GraphWeaponAssembly.Solve(next, topSteps);
+        GraphPartNode topSight = topped?.InSlot("optic");
+        Check(next != null && dropped.Count == 0 && topped.InSlot("carry_handle") != null && topSight?.PositionLink.socket.railTrack == "hg_top"
+              && topSight.railIndex == 1 && topSteps.ContainsKey(GraphWeaponPartDef.RailChoiceKey("optic")) && RailsClear(topped),
+            "With the carrying handle on the receiver, the holographic sight clamps onto the top handguard rail (" + (topped == null ? "" : RailText(topped)) + ")");
+        next = next == null ? null : GraphWeaponAssembly.Install(next, Part("HDG_AR15_Magnifier_G33"), topSteps, out dropped, out _, out _, out topSteps);
+        topped = next == null ? null : GraphWeaponAssembly.Solve(next, topSteps);
+        GraphPartNode topMagnifier = topped?.InSlot("magnifier");
+        topSight = topped?.InSlot("optic");
+        Check(next != null && dropped.Count == 0 && topMagnifier?.PositionLink.socket.railTrack == "hg_top" && topMagnifier.Center.X < topSight.Center.X
+              && GraphWeaponAssembly.MagnifierBehindSight(topped.Supported) && RailsClear(topped),
+            "The magnifier joins it on the handguard, behind the sight it looks through (" + (topped == null ? "" : RailText(topped)) + ")");
+        topComp.SetParts(next, topSteps);
+        Check(topComp.Assembly.InSlot("optic")?.railIndex == 1 && topComp.Assembly.InSlot("magnifier")?.railIndex == 1
+              && topComp.Assembly.InSlot("carry_handle") != null && topComp.RoleScores.optic == GraphOpticClass.DotMagnifier,
+            "The rifle keeps both on the handguard rail as saved, and its setup reads a magnified dot sight (" + topComp.RoleScores.optic + ")");
+        Check(topComp.RailChoices("optic").Count == 2 && !topComp.TrySetPartRail("optic", 0) && topComp.Assembly.InSlot("optic").railIndex == 1,
+            "The sight cannot move back onto the receiver while the carrying handle fills it");
+        topComp.SetParts(GraphWeaponAssembly.Remove(topComp.Parts.ToList(), Part("HDG_AR15_CarryHandle"), out dropped, topComp.PartSteps));
+        Check(dropped.Count == 1 && topComp.Assembly.InSlot("optic")?.railIndex == 1,
+            "Taking the carrying handle off leaves the sight where it was on the handguard");
+        Check(topComp.TrySetPartRail("optic", 0) && topComp.Assembly.InSlot("optic")?.PositionLink.socket.railTrack == "receiver_top"
+              && !topComp.PartSteps.ContainsKey(GraphWeaponPartDef.RailChoiceKey("optic")) && RailsClear(topComp.Assembly),
+            "Moved to the receiver rail, it clamps there with nothing left to remember (" + RailText(topComp.Assembly) + ")");
+        Check(topComp.TrySetPartRail("optic", 1) && topComp.Assembly.InSlot("optic")?.railIndex == 1,
+            "and it moves back onto the handguard rail");
+        next = GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), topComp.PartSteps, out dropped, out _, out _, out topSteps);
+        topped = next == null ? null : GraphWeaponAssembly.Solve(next, topSteps);
+        Check(next != null && dropped.Contains(Part("HDG_AR15_Optic_EXPS3")) && topped.InSlot("optic")?.def == Part("HDG_AR15_Optic_Vudu")
+              && topped.InSlot("optic").PositionLink.socket.railTrack == "receiver_top",
+            "A rifle takes one sight: the variable scope replaces the holographic sight, and its rings clamp to the receiver only");
+        Check(GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Magnifier_G33"), topComp.PartSteps, out _, out _, out _, out _) != null
+              && Part("HDG_AR15_Magnifier_G33").PositionLink.Accepts("picatinny_handguard_top", out bool topLoose) && !topLoose,
+            "The magnifier fits either top rail without a loose fit");
 
         // Free-floating handguards end behind the muzzle, or behind a suppressor's tip when one runs out through them.
         Check(DefDatabase<GraphWeaponFrameDef>.AllDefs.All(f => GraphWeaponAssembly.Solve(f.defaultParts).MuzzleConflict() == null),
@@ -655,8 +696,14 @@ public sealed partial class Checks : GameComponent
         Check(GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_TA11"), out _, out _) == null,
             "The TA11 scope needs a TA51 mount or a carrying handle to sit on");
         next = GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_OpticMount_TA51"), out dropped, out _);
-        Check(next != null && next.All(p => p.defName != "HDG_AR15_Optic_EXPS3" && p.defName != "HDG_AR15_Magnifier_G33"),
-            "The TA51 mount takes both rail positions from the holographic sight and the magnifier");
+        GraphWeaponAssembly ta51Built = next == null ? null : GraphWeaponAssembly.Solve(next);
+        Check(next != null && dropped.Count == 0 && ta51Built.InSlot("optic_mount")?.PositionLink.socket.railTrack == "receiver_top"
+              && ta51Built.InSlot("optic")?.PositionLink.socket.railTrack == "hg_top" && ta51Built.InSlot("magnifier")?.PositionLink.socket.railTrack == "hg_top",
+            "The TA51 mount takes the receiver rail; the holographic sight and magnifier move ahead onto the handguard rail");
+        Check(GraphWeaponAssembly.Install(GraphWeaponAssembly.Remove(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_EXPS3"), out dropped),
+                  Part("HDG_AR15_Magnifier_G33"), null, out _, out _, out GraphConflictResult blind, out _) == null
+              && dropped.Contains(Part("HDG_AR15_Magnifier_G33")) && blind?.reasonKey == "HDG_Conflict_MagnifierNoSight",
+            "A magnifier comes off with the sight it looked through and cannot go on alone: " + blind?.DescribeFor(Part("HDG_AR15_Magnifier_G33")));
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Optic_TA11"), out _, out _);
         Check(next != null && next.Any(p => p.defName == "HDG_AR15_Optic_TA11") && next.Any(p => p.defName == "HDG_AR15_OpticMount_TA51"),
             "The TA11 scope rides on the TA51 mount");
@@ -1178,6 +1225,23 @@ public sealed partial class Checks : GameComponent
         Check(dialog.Animator.ShotsFired > 0, "Firing in the window cycles the rifle (" + dialog.Animator.ShotsFired + " shots so far)");
         dialog.Close();
         yield return 2;
+        // An M16A4 keeping its carrying handle, with the sight and magnifier ahead on the handguard rail.
+        Thing shownTop = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A4_Weapon")), map.Center + IntVec3.West, map);
+        var shownTopComp = shownTop.TryGetComp<CompGraphModularWeapon>();
+        List<GraphWeaponPartDef> forward = GraphWeaponAssembly.Install(shownTopComp.Parts.ToList(), Part("HDG_AR15_Optic_EXPS3"), shownTopComp.PartSteps,
+            out _, out _, out _, out Dictionary<string, int> forwardSteps);
+        forward = GraphWeaponAssembly.Install(forward, Part("HDG_AR15_Magnifier_G33"), forwardSteps, out _, out _, out _, out forwardSteps);
+        shownTopComp.SetParts(forward, forwardSteps);
+        dialog = new Dialog_GraphModularWeapon(shownTopComp);
+        Find.WindowStack.Add(dialog);
+        yield return 60;
+        dialog.SelectSlot("optic");
+        yield return 20;
+        Shot("window-optic-handguard.png");
+        yield return 20;
+        dialog.Close();
+        yield return 2;
+        shownTop.Destroy();
         Thing shownMk18 = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon")), map.Center + IntVec3.East, map);
         dialog = new Dialog_GraphModularWeapon(shownMk18.TryGetComp<CompGraphModularWeapon>());
         Find.WindowStack.Add(dialog);

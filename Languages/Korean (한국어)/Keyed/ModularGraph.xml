@@ -134,6 +134,7 @@
   <HDG_Conflict_WithCondition>{1} 장착 시 {0}과(와) 물리적으로 충돌합니다.</HDG_Conflict_WithCondition>
   <HDG_Conflict_FSB_FreeFloat>{1}과(와) 충돌합니다: 카빈 가스 길이 총열({2})에서는 프론트 사이트 가스 블록이 9.5인치 자유부동 레일 내부와 겹칩니다.</HDG_Conflict_FSB_FreeFloat>
   <HDG_Conflict_M203_ShortBarrel>{1}과(와) 충돌합니다: 40mm 유탄발사기 총열이 10인치 단축 총열의 총구보다 앞으로 돌출됩니다.</HDG_Conflict_M203_ShortBarrel>
+  <HDG_Conflict_MagnifierNoSight>{0}은(는) 앞에 들여다볼 반사식 또는 홀로그램 조준기가 있어야 합니다.</HDG_Conflict_MagnifierNoSight>
   <HDG_Conflict_PastMuzzle>{1}과(와) 충돌합니다: 프리플로팅 총열덮개가 총구보다 앞으로 나옵니다. 총열덮개 앞끝보다 더 앞까지 나오는 소음기를 달면 함께 장착할 수 있습니다.</HDG_Conflict_PastMuzzle>
   <HDG_Candidate_NoMount>거치대 없음</HDG_Candidate_NoMount>
   <HDG_Candidate_NoMountDesc>필요: {0}</HDG_Candidate_NoMountDesc>
@@ -147,6 +148,13 @@
   <HDG_Position_Stock>스톡 {0} / {1}단</HDG_Position_Stock>
   <HDG_Position_Reset>기본 위치</HDG_Position_Reset>
   <HDG_Position_BlockedBy>{0}과(와) 겹침</HDG_Position_BlockedBy>
+  <HDG_Position_RailSwitch>{0} ⇄</HDG_Position_RailSwitch>
+  <HDG_Position_MoveToRail>{0}로 옮기기</HDG_Position_MoveToRail>
+  <HDG_Position_RailNoRoom>{0} (자리 없음)</HDG_Position_RailNoRoom>
+  <HDG_Rail_receiver_top>리시버 레일</HDG_Rail_receiver_top>
+  <HDG_Rail_hg_top>총열덮개 상부 레일</HDG_Rail_hg_top>
+  <HDG_Rail_hg_side>총열덮개 측면 레일</HDG_Rail_hg_side>
+  <HDG_Rail_hg_bottom>총열덮개 하부 레일</HDG_Rail_hg_bottom>
 
   <HDG_Button_Fire>격발</HDG_Button_Fire>
   <HDG_Button_Charge>장전 손잡이</HDG_Button_Charge>

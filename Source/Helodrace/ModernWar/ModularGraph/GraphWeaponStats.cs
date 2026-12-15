@@ -146,6 +146,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 else if (kind == ModularSightKind.IronRear) ironRear = true;
                 else if (kind != null) optic = kind;
             }
+            // The eye looks through the magnifier into the sight: one clamped ahead of the sight shows nothing.
+            if (magnifier && !GraphWeaponAssembly.MagnifierBehindSight(nodes)) magnifier = false;
             ModularWeaponInternalStats cartridge = ammo?.GetCompProperties<CompProperties_ModularWeaponNode>()?.internalStats;
             if (cartridge != null)
                 input.Add(new ModularStatPart

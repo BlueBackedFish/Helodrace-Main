@@ -218,7 +218,7 @@ namespace Helodrace.ModernWar.ModularGraph
             PushUndo();
             AddGhosts(dropped, Now);
             comp.SetParts(next);
-            if (part.RailMounted && selectedSlot == part.NodeKey) selectedSlot = part.slot;
+            if (part.SharesRail && selectedSlot == part.NodeKey) selectedSlot = part.slot;
             SoundDefOf.Tick_Low.PlayOneShotOnCamera();
             AfterPartsChanged();
         }
@@ -1581,7 +1581,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (key.NullOrEmpty()) return null;
             GraphWeaponPartDef def = DefDatabase<GraphWeaponPartDef>.GetNamedSilentFail(key);
-            return def != null && def.RailMounted ? def : null;
+            return def != null && def.SharesRail ? def : null;
         }
 
         /// <summary>The slot whose parts a tree key offers: the rail of a rail-mounted part, else the key itself.</summary>
@@ -1589,7 +1589,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>True when the selection is this part, or the rail it is clamped to.</summary>
         private bool IsSelected(GraphWeaponPartDef def)
-            => selectedSlot != null && def != null && (def.NodeKey == selectedSlot || def.RailMounted && def.slot == selectedSlot);
+            => selectedSlot != null && def != null && (def.NodeKey == selectedSlot || def.SharesRail && def.slot == selectedSlot);
 
         private static string SocketLabel(string type)
         {

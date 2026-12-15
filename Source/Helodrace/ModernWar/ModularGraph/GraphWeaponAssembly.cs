@@ -83,6 +83,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Discrete step offset along an adjustable positioning socket (0 = authored position).</summary>
         public int step;
         public bool supported;
+        /// <summary>Which of its link's rails a rail-mounted part sits on (0 = the link's own type, see <see cref="GraphPartLink.otherRails"/>).</summary>
+        public int railIndex;
         public readonly List<GraphLinkState> links = new List<GraphLinkState>();
 
         /// <summary>Key of the part on the rifle (see <see cref="GraphWeaponPartDef.NodeKey"/>).</summary>
@@ -188,12 +190,18 @@ namespace Helodrace.ModernWar.ModularGraph
             var result = new GraphWeaponAssembly();
             foreach (GraphWeaponPartDef part in parts)
                 if (part != null) result.nodes.Add(new GraphPartNode { def = part });
-            bool changed = true;
-            while (changed)
+            // Rail parts first wait for the rail they were put on (it may hang from a part solved later),
+            // then take any rail they fit with room.
+            for (int pass = 0; pass < 2; pass++)
             {
-                changed = false;
-                foreach (GraphPartNode node in result.nodes)
-                    if (!node.supported && result.TryResolve(node, slotSteps)) changed = true;
+                bool relaxed = pass == 1;
+                bool changed = true;
+                while (changed)
+                {
+                    changed = false;
+                    foreach (GraphPartNode node in result.nodes)
+                        if (!node.supported && result.TryResolve(node, slotSteps, relaxed)) changed = true;
+                }
             }
             return result;
         }
@@ -218,7 +226,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             var result = new List<GraphPartNode>();
             foreach (GraphPartNode node in nodes)
-                if (node.supported && node.def.RailMounted && node.def.slot == railSlot) result.Add(node);
+                if (node.supported && node.def.SharesRail && node.def.slot == railSlot) result.Add(node);
             result.Sort((a, b) => a.Center.X.CompareTo(b.Center.X));
             return result;
         }
@@ -243,12 +251,18 @@ namespace Helodrace.ModernWar.ModularGraph
                     }
         }
 
-        private bool TryResolve(GraphPartNode node, IReadOnlyDictionary<string, int> slotSteps)
+        private bool TryResolve(GraphPartNode node, IReadOnlyDictionary<string, int> slotSteps, bool relaxed)
         {
             var found = new List<GraphLinkState>();
             var claimed = new Dictionary<GraphSocket, int>();
+            GraphPartLink railLink = null;
             foreach (GraphPartLink link in node.def.parents)
             {
+                if (link.positions && link.RailMount)
+                {
+                    railLink = link;
+                    continue;
+                }
                 GraphLinkState state = FindSocket(link, false, claimed) ?? FindSocket(link, true, claimed);
                 if (state == null) return false;
                 int count;
@@ -260,8 +274,14 @@ namespace Helodrace.ModernWar.ModularGraph
             for (int i = 0; i < found.Count; i++)
                 if (found[i].link.positions) { posState = found[i]; break; }
 
-            int chosenStep = 0;
-            if (posState != null && posState.socket.Adjustable)
+            int chosenStep = 0, railIndex = 0;
+            if (railLink != null)
+            {
+                if (!TryPlaceOnRail(node, railLink, slotSteps, relaxed, out posState, out chosenStep, out railIndex))
+                    return false;
+                found.Add(posState);
+            }
+            else if (posState != null && posState.socket.Adjustable)
             {
                 posState.StepBounds(out int minStep, out int maxStep);
                 if (minStep > maxStep) return false;
@@ -289,6 +309,7 @@ namespace Helodrace.ModernWar.ModularGraph
             node.links.Clear();
             node.links.AddRange(found);
             node.step = chosenStep;
+            node.railIndex = railIndex;
             node.shift = Vector2.Zero;
             if (posState != null)
                 node.shift = posState.SocketPoint - posState.link.anchor.Value
@@ -297,8 +318,70 @@ namespace Helodrace.ModernWar.ModularGraph
             return true;
         }
 
+        /// <summary>
+        /// Clamps a rail-mounted part onto a rail with room: the one it was put on first, then (once every other part
+        /// has been tried) the others its clamp fits in order. On the rail it was moved along it keeps its saved step.
+        /// </summary>
+        private bool TryPlaceOnRail(GraphPartNode node, GraphPartLink link, IReadOnlyDictionary<string, int> slotSteps,
+            bool relaxed, out GraphLinkState placed, out int chosenStep, out int railIndex)
+        {
+            placed = null;
+            chosenStep = 0;
+            railIndex = 0;
+            int savedRail = 0, savedStep = 0;
+            bool hasStep = false;
+            if (slotSteps != null)
+            {
+                slotSteps.TryGetValue(GraphWeaponPartDef.RailChoiceKey(node.Key), out savedRail);
+                hasStep = slotSteps.TryGetValue(node.Key, out savedStep);
+            }
+            var candidates = new List<(GraphLinkState state, int index)>();
+            foreach (GraphPartNode provider in nodes)
+            {
+                if (!provider.supported) continue;
+                foreach (GraphSocket socket in provider.def.sockets)
+                {
+                    int index = link.RailIndex(socket.type);
+                    if (index < 0 || !relaxed && index != savedRail) continue;
+                    candidates.Add((new GraphLinkState { link = link, provider = provider, socket = socket }, index));
+                }
+            }
+            // The rail it was put on first, then the link's own rail and the others in order; providers in part order.
+            candidates.Sort((a, b) => Rank(a.index).CompareTo(Rank(b.index)));
+            int Rank(int index) => index == savedRail ? -1 : index;
+            foreach ((GraphLinkState state, int index) in candidates)
+            {
+                if (!state.socket.Adjustable)
+                {
+                    placed = state;
+                    railIndex = index;
+                    return true;
+                }
+                state.StepBounds(out int minStep, out int maxStep);
+                if (minStep > maxStep) continue;
+                int preferred = index == savedRail && hasStep ? savedStep : link.defaultStep;
+                preferred = Math.Clamp(preferred, minStep, maxStep);
+                if (!state.socket.IsRail)
+                {
+                    placed = state;
+                    chosenStep = preferred;
+                    railIndex = index;
+                    return true;
+                }
+                // A magnifier backs away from the sight it looks through rather than past it.
+                bool rearFirst = node.def.sight?.kind == ModularSightKind.Magnifier;
+                if (TryFindFreeTrackStep(state, minStep, maxStep, preferred, node, out chosenStep, rearFirst))
+                {
+                    placed = state;
+                    railIndex = index;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private bool TryFindFreeTrackStep(GraphLinkState pos, int minStep, int maxStep,
-            int preferred, GraphPartNode ignore, out int chosenStep)
+            int preferred, GraphPartNode ignore, out int chosenStep, bool rearFirst = false)
         {
             int maxDist = Math.Max(preferred - minStep, maxStep - preferred);
             for (int dist = 0; dist <= maxDist; dist++)
@@ -308,9 +391,9 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (!TrackOverlaps(pos, preferred, ignore, out _)) { chosenStep = preferred; return true; }
                     continue;
                 }
-                int up = preferred + dist;
+                int up = preferred + dist, down = preferred - dist;
+                if (rearFirst && down >= minStep && !TrackOverlaps(pos, down, ignore, out _)) { chosenStep = down; return true; }
                 if (up <= maxStep && !TrackOverlaps(pos, up, ignore, out _)) { chosenStep = up; return true; }
-                int down = preferred - dist;
                 if (down >= minStep && !TrackOverlaps(pos, down, ignore, out _)) { chosenStep = down; return true; }
             }
             chosenStep = preferred;
@@ -318,21 +401,33 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>
-        /// Parts on the same rail that a part at <paramref name="candidateStep"/> would clash with: their clamps
-        /// share a rail slot, or their bodies beside the rail overlap.
+        /// The face of the rifle a rail track runs along: the end of its name ("receiver_top" and "hg_top" are both
+        /// on top). Bodies standing off rails on one face meet even across two rails, a scope over the handguard.
+        /// </summary>
+        public static string RailFace(string track)
+        {
+            int at = track.LastIndexOf('_');
+            return at < 0 ? track : track.Substring(at + 1);
+        }
+
+        /// <summary>
+        /// Parts that a part at <paramref name="candidateStep"/> would clash with: their clamps share a rail slot, or
+        /// their bodies beside rails on the same face of the rifle overlap.
         /// </summary>
         private IEnumerable<GraphPartNode> RailClashes(GraphLinkState pos, int candidateStep, GraphPartNode ignore)
         {
             if (!pos.RailRange(candidateStep, out string track, out int start, out int end)) yield break;
             bool hasBody = pos.BodyRange(candidateStep, out float from, out float to);
+            string face = RailFace(track);
             const float touch = 0.5f;
             foreach (GraphPartNode other in nodes)
             {
                 if (!other.supported || other == ignore) continue;
-                if (!other.CurrentTrackRange(out string otherTrack, out int oStart, out int oEnd) || otherTrack != track) continue;
-                if (start <= oEnd && oStart <= end)
+                if (!other.CurrentTrackRange(out string otherTrack, out int oStart, out int oEnd)) continue;
+                if (otherTrack == track && start <= oEnd && oStart <= end)
                     yield return other;
-                else if (hasBody && other.CurrentBodyRange(out float oFrom, out float oTo) && from < oTo - touch && oFrom < to - touch)
+                else if (hasBody && RailFace(otherTrack) == face && other.CurrentBodyRange(out float oFrom, out float oTo)
+                         && from < oTo - touch && oFrom < to - touch)
                     yield return other;
             }
         }
@@ -387,7 +482,11 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             var result = new Dictionary<string, int>();
             foreach (GraphPartNode node in nodes)
-                if (node.supported && node.step != node.DefaultStep) result[node.Key] = node.step;
+            {
+                if (!node.supported) continue;
+                if (node.step != node.DefaultStep) result[node.Key] = node.step;
+                if (node.railIndex != 0) result[GraphWeaponPartDef.RailChoiceKey(node.Key)] = node.railIndex;
+            }
             return result;
         }
 
@@ -457,6 +556,7 @@ namespace Helodrace.ModernWar.ModularGraph
             // A newly installed part starts at its own default step rather than inheriting the replaced part's step.
             Dictionary<string, int> workingSteps = slotSteps == null ? null : new Dictionary<string, int>(slotSteps);
             workingSteps?.Remove(key);
+            workingSteps?.Remove(GraphWeaponPartDef.RailChoiceKey(key));
 
             GraphWeaponAssembly solved = Solve(next, workingSteps);
             GraphPartNode node = solved.NodeFor(part);
@@ -467,9 +567,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (part.RailMounted)
                 {
                     // No free room on the rail: the new part takes its place first, and the parts already
-                    // clamped there slide aside along the rail where they can. Those left without room drop.
+                    // clamped to the rails it fits slide aside where they can. Those left without room drop.
                     next.Remove(part);
-                    int firstOnRail = next.FindIndex(other => other.RailMounted);
+                    int firstOnRail = next.FindIndex(other => SharesRailWith(part, other));
                     next.Insert(firstOnRail < 0 ? next.Count : firstOnRail, part);
                 }
                 else
@@ -498,6 +598,21 @@ namespace Helodrace.ModernWar.ModularGraph
             dropped.AddRange(displaced);
             foreach (GraphPartNode n in solved.nodes)
                 (n.supported ? kept : dropped).Add(n.def);
+            GraphWeaponPartDef blind = BlindMagnifier(solved);
+            if (blind == part)
+            {
+                conflict = new GraphConflictResult { a = part, b = part, reasonKey = "HDG_Conflict_MagnifierNoSight" };
+                dropped.Clear();
+                return null;
+            }
+            if (blind != null)
+            {
+                // The sight it looked through is gone or now stands behind it: the magnifier comes off.
+                kept.Remove(blind);
+                dropped.Add(blind);
+                solved = Solve(kept, workingSteps);
+                node = solved.NodeFor(part);
+            }
             conflict = FindConflict(kept) ?? solved.MuzzleConflict();
             if (conflict != null)
             {
@@ -524,8 +639,34 @@ namespace Helodrace.ModernWar.ModularGraph
                 dropped.Add(clash.a);
                 dropped.AddRange(lost);
             }
+            GraphWeaponPartDef blind = BlindMagnifier(Solve(kept, slotSteps));
+            if (blind != null)
+            {
+                kept.Remove(blind);
+                dropped.Add(blind);
+            }
             dropped.Insert(0, part);
             return kept;
+        }
+
+        /// <summary>True when <paramref name="other"/> clamps to a rail that <paramref name="part"/> also fits.</summary>
+        private static bool SharesRailWith(GraphWeaponPartDef part, GraphWeaponPartDef other)
+        {
+            GraphPartLink mine = part.PositionLink, theirs = other.PositionLink;
+            if (mine == null || theirs == null || !other.RailMounted) return false;
+            if (mine.RailIndex(theirs.type) >= 0) return true;
+            foreach (string rail in theirs.otherRails)
+                if (mine.RailIndex(rail) >= 0) return true;
+            return false;
+        }
+
+        /// <summary>A fitted magnifier with no reflex or holographic sight ahead of it to look through, or null.</summary>
+        private static GraphWeaponPartDef BlindMagnifier(GraphWeaponAssembly solved)
+        {
+            foreach (GraphPartNode node in solved.Supported)
+                if (node.def.sight?.kind == ModularSightKind.Magnifier)
+                    return MagnifierBehindSight(solved.Supported) ? null : node.def;
+            return null;
         }
 
         /// <summary>
@@ -548,6 +689,22 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (node.def.freeFloatFront > 0f && node.def.freeFloatFront + node.shift.X > reach + 0.5f)
                     return new GraphConflictResult { a = node.def, b = barrel.def, reasonKey = "HDG_Conflict_PastMuzzle" };
             return null;
+        }
+
+        /// <summary>
+        /// True when a magnifier is clamped behind the sight it looks through. One ahead of the sight, or with no sight
+        /// to look into, shows nothing.
+        /// </summary>
+        public static bool MagnifierBehindSight(IEnumerable<GraphPartNode> parts)
+        {
+            float? magnifier = null, sight = null;
+            foreach (GraphPartNode node in parts)
+            {
+                ModularSightKind? kind = node.def.sight?.kind;
+                if (kind == ModularSightKind.Magnifier) magnifier = node.Center.X;
+                else if (kind == ModularSightKind.Holographic || kind == ModularSightKind.Reflex) sight = node.Center.X;
+            }
+            return magnifier != null && sight != null && magnifier.Value < sight.Value;
         }
 
         /// <summary>Muzzle on the canvas: the foremost muzzle point (a device's tip lies ahead of the bare barrel's).</summary>

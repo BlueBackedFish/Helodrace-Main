@@ -134,6 +134,7 @@
   <HDG_Conflict_WithCondition>Conflicts with {0} when {1} is fitted.</HDG_Conflict_WithCondition>
   <HDG_Conflict_FSB_FreeFloat>Conflicts with {1}: on a carbine-length gas barrel ({2}), the front sight gas block sits inside the 9.5-inch free-floating rail.</HDG_Conflict_FSB_FreeFloat>
   <HDG_Conflict_M203_ShortBarrel>Conflicts with {1}: the 40mm launcher barrel extends past a short 10-inch rifle muzzle.</HDG_Conflict_M203_ShortBarrel>
+  <HDG_Conflict_MagnifierNoSight>{0} needs a reflex or holographic sight ahead of it to look through.</HDG_Conflict_MagnifierNoSight>
   <HDG_Conflict_PastMuzzle>Conflicts with {1}: the free-floating handguard reaches past the muzzle. A suppressor long enough to run out past the handguard's front lets them fit together.</HDG_Conflict_PastMuzzle>
   <HDG_Candidate_NoMount>No mount</HDG_Candidate_NoMount>
   <HDG_Candidate_NoMountDesc>Needs: {0}</HDG_Candidate_NoMountDesc>
@@ -147,6 +148,13 @@
   <HDG_Position_Stock>Position {0} / {1}</HDG_Position_Stock>
   <HDG_Position_Reset>Default</HDG_Position_Reset>
   <HDG_Position_BlockedBy>Blocked by {0}</HDG_Position_BlockedBy>
+  <HDG_Position_RailSwitch>{0} ⇄</HDG_Position_RailSwitch>
+  <HDG_Position_MoveToRail>Move to the {0}</HDG_Position_MoveToRail>
+  <HDG_Position_RailNoRoom>{0} (no room)</HDG_Position_RailNoRoom>
+  <HDG_Rail_receiver_top>receiver rail</HDG_Rail_receiver_top>
+  <HDG_Rail_hg_top>top handguard rail</HDG_Rail_hg_top>
+  <HDG_Rail_hg_side>side handguard rail</HDG_Rail_hg_side>
+  <HDG_Rail_hg_bottom>bottom handguard rail</HDG_Rail_hg_bottom>
 
   <HDG_Button_Fire>Fire</HDG_Button_Fire>
   <HDG_Button_Charge>Charge</HDG_Button_Charge>

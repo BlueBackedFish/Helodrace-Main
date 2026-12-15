@@ -336,7 +336,8 @@ namespace Helodrace.ModernWar.ModularGraph
                         break;
                 }
             }
-            if (magnifier && optic == GraphOpticClass.RedDot) optic = GraphOpticClass.DotMagnifier;
+            if (magnifier && optic == GraphOpticClass.RedDot && GraphWeaponAssembly.MagnifierBehindSight(assembly.Supported))
+                optic = GraphOpticClass.DotMagnifier;
             result.barrelInches = barrel;
             result.capacity = capacity;
             result.optic = optic;

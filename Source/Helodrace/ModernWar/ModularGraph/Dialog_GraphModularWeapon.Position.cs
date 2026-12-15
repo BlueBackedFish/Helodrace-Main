@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using RimWorld;
 using Verse;
+using Verse.Sound;
 using Color = Waylith.Math.Color;
 using Rect = Waylith.Math.Rect;
 using Vector2 = System.Numerics.Vector2;
@@ -23,7 +25,19 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        private bool PositionBarVisible => !exploded && SelectedAdjustableNode != null;
+        /// <summary>The selected part when it can slide along its rail or tube, or clamp onto another rail.</summary>
+        private GraphPartNode SelectedPositionNode
+        {
+            get
+            {
+                if (selectedSlot == null || selectedSlot == AmmoSlot) return null;
+                GraphPartNode node = comp.Assembly.InSlot(selectedSlot);
+                if (node == null) return null;
+                return node.IsAdjustable || comp.RailChoices(selectedSlot).Count > 1 ? node : null;
+            }
+        }
+
+        private bool PositionBarVisible => !exploded && SelectedPositionNode != null;
         private float PositionBarReserve => PositionBarVisible ? PositionBarHeight + 6f : 0f;
 
         /// <summary>Draws discrete rail notches or stock-tube detents along the parent's track on the rifle preview.</summary>
@@ -100,12 +114,14 @@ namespace Helodrace.ModernWar.ModularGraph
                 positionBarRect = default;
                 return;
             }
-            GraphPartNode node = SelectedAdjustableNode;
+            GraphPartNode node = SelectedPositionNode;
             GraphLinkState pos = node.PositionLink;
             GraphSocket socket = pos.socket;
             node.StepBounds(out int minStep, out int maxStep);
             int total = maxStep - minStep + 1;
-            if (total <= 1)
+            List<GraphLinkState> rails = comp.RailChoices(selectedSlot);
+            bool slides = node.IsAdjustable && total > 1;
+            if (!slides && rails.Count <= 1)
             {
                 positionBarRect = default;
                 return;
@@ -121,7 +137,8 @@ namespace Helodrace.ModernWar.ModularGraph
             float innerH = positionBarRect.height - 8f;
 
             // Left label: part name + discrete step/position readout.
-            string readout = socket.isStockTube
+            string readout = !slides ? RailName(socket.railTrack, node.def.slot)
+                : socket.isStockTube
                 ? "HDG_Position_Stock".Translate(1 + (maxStep - node.step), total).ToString()
                 : "HDG_Position_Rail".Translate(1 + (node.step - minStep), total).ToString();
             string label = node.def.LabelCap + " — " + readout;
@@ -136,11 +153,29 @@ namespace Helodrace.ModernWar.ModularGraph
             Widgets.Label(labelRect.ToGame(), label.Truncate(labelW));
             GUI.color = Color.white.ToGame();
 
-            // Right reset button.
+            // Rail switch at the right end: the other rails the clamp fits (the receiver rail or the handguard's top rail).
+            float right = positionBarRect.xMax - pad;
+            if (rails.Count > 1)
+            {
+                string railLabel = "HDG_Position_RailSwitch".Translate(RailName(socket.railTrack, node.def.slot));
+                float railW = Mathf.Max(80f, Text.CalcSize(railLabel).x + 14f);
+                Rect railRect = new Rect(right - railW, innerY, railW, innerH);
+                right = railRect.x - 4f;
+                if (Widgets.ButtonText(railRect.ToGame(), railLabel)) OpenRailMenu(node, rails);
+            }
+            if (!slides)
+            {
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
+                Text.WordWrap = wrap;
+                return;
+            }
+
+            // Reset button.
             int defaultStep = node.DefaultStep;
             string resetLabel = "HDG_Position_Reset".Translate();
             float resetW = Mathf.Max(54f, Text.CalcSize(resetLabel).x + 14f);
-            Rect resetRect = new Rect(positionBarRect.xMax - pad - resetW, innerY, resetW, innerH);
+            Rect resetRect = new Rect(right - resetW, innerY, resetW, innerH);
             bool canReset = node.step != defaultStep && comp.Assembly.CanMoveToStep(node, defaultStep, out _);
             if (Widgets.ButtonText(resetRect.ToGame(), resetLabel, active: canReset) && canReset)
                 SetSelectedPartStep(defaultStep);
@@ -212,6 +247,40 @@ namespace Helodrace.ModernWar.ModularGraph
                     current.Use();
                 }
             }
+        }
+
+        /// <summary>Offers the other rails the selected part clamps to; one without room for it is shown greyed out.</summary>
+        private void OpenRailMenu(GraphPartNode node, List<GraphLinkState> rails)
+        {
+            var options = new List<FloatMenuOption>();
+            string key = selectedSlot;
+            foreach (GraphLinkState rail in rails)
+            {
+                int index = rail.link.RailIndex(rail.socket.type);
+                if (index == node.railIndex) continue;
+                string label = "HDG_Position_MoveToRail".Translate(RailName(rail.socket.railTrack, node.def.slot));
+                var updated = new Dictionary<string, int>(comp.PartSteps);
+                updated.Remove(key);
+                updated[GraphWeaponPartDef.RailChoiceKey(key)] = index;
+                GraphPartNode moved = GraphWeaponAssembly.Solve(comp.Parts, updated).InSlot(key);
+                if (moved == null || moved.railIndex != index)
+                    options.Add(new FloatMenuOption("HDG_Position_RailNoRoom".Translate(label), null));
+                else
+                    options.Add(new FloatMenuOption(label, () => SetSelectedPartRail(key, index)));
+            }
+            if (options.Count > 0) Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void SetSelectedPartRail(string key, int index)
+        {
+            PushUndo();
+            if (!comp.TrySetPartRail(key, index))
+            {
+                if (undo.Count > 0) undo.RemoveAt(undo.Count - 1);
+                return;
+            }
+            SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
+            AfterPartsChanged();
         }
     }
 }

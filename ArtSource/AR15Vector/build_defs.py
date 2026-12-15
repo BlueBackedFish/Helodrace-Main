@@ -99,12 +99,20 @@ def S(type_, point, capacity=1, stepPixels=None, minStep=None, maxStep=None, rai
             "isStockTube": isStockTube}
 
 
-def P(type_, anchor=None, positions=False, loose=(), penalty=0.03, screws=(), clamp=None, body=None):
+def P(type_, anchor=None, positions=False, loose=(), penalty=0.03, screws=(), clamp=None, body=None, otherRails=()):
     """A parent link. Rail mounts give their clamp screws, the clamp base along the rail (from, to) and,
-    for parts standing off the rail, their body along it (from, to): canvas x as drawn."""
+    for parts standing off the rail, their body along it (from, to): canvas x as drawn. otherRails names
+    further rail sockets the same clamp fits, tried in order once the link's own rail has no room."""
     return {"type": type_, "anchor": anchor, "positions": positions, "loose": list(loose), "penalty": penalty,
-            "screws": list(screws), "clamp": clamp, "body": body}
+            "screws": list(screws), "clamp": clamp, "body": body, "otherRails": list(otherRails)}
 
+
+# The flat-top receiver rail, measured on the M4A1 upper: teeth from 830 (slot 4) to 1118 (slot 16), 24px apart.
+RECEIVER_RAIL = [
+    S("picatinny_receiver_front", RAIL_FRONT, stepPixels=24, minStep=-10, maxStep=2, railTrack="receiver_top", trackOriginStep=14),
+    S("picatinny_receiver_rear", RAIL_REAR, stepPixels=24, minStep=0, maxStep=12, railTrack="receiver_top", trackOriginStep=4)]
+# A reflex sight or magnifier clamps onto the receiver rail, or ahead onto the handguard's top rail.
+TOP_RAILS = ("picatinny_handguard_top",)
 
 # Rails of the handguard: each rail-mounted part names the rail it clamps to as its slot.
 RAIL_TOP, RAIL_SIDE, RAIL_BOTTOM = "rail_handguard_top", "rail_handguard_side", "rail_handguard_bottom"
@@ -238,8 +246,7 @@ PARTS = [
          layers=[L("HDG_AR15_M4A1_M4a1upperBack", "upper_back"), L("HDG_AR15_M4A1_M4a1upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
-                  S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
-                  S("picatinny_receiver_rear", RAIL_REAR)],
+                  S("ar15_gas_key_port", GAS_KEY_PORT), *RECEIVER_RAIL],
          ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_Upper_M4A1_458", slot="upper_receiver", required=True, massKg=0.20,
          label=".458 SOCOM flat-top upper receiver",
@@ -248,8 +255,7 @@ PARTS = [
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_458", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT),
                   S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
-                  S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
-                  S("picatinny_receiver_rear", RAIL_REAR)],
+                  S("ar15_gas_key_port", GAS_KEY_PORT), *RECEIVER_RAIL],
          ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_Upper_M16A1", slot="upper_receiver", required=True, massKg=0.30,
          label="M16A1 upper receiver",
@@ -273,37 +279,40 @@ PARTS = [
          layers=[L("HDG_AR15_M16A2_M16a2upperBack", "upper_back"), L("HDG_AR15_M16A4_M16a4upper", "upper")],
          parents=[P("ar15_upper_pins", UPPER_PINS, True)],
          sockets=[S("ar15_barrel_rifle", BARREL_SEAT), S("ar15_barrel_m4ramp", BARREL_SEAT), S("ar15_bolt_channel", BOLT_CHANNEL), S("ar15_charging_handle", CH_SEAT),
-                  S("ar15_gas_key_port", GAS_KEY_PORT), S("picatinny_receiver_front", RAIL_FRONT),
-                  S("picatinny_receiver_rear", RAIL_REAR)],
+                  S("ar15_gas_key_port", GAS_KEY_PORT), *RECEIVER_RAIL],
          ejectionPort=EJECTION_PORT, caseDeflector=CASE_DEFLECTOR),
     dict(defName="HDG_AR15_CarryHandle", slot="carry_handle", massKg=0.15,
          label="detachable carrying handle",
          description="Carrying handle with an adjustable rear sight that clamps onto a flat-top rail.",
          layers=[L("HDG_AR15_M4A1_CarringHandle", "carry_handle")],
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")],
+         # Two thumb screws at either end; the base runs the length of the rail.
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(846, 135), (1112, 135)], clamp=(818, 1130), body=(720, 1142))],
          sockets=[S("ar15_ta_scope_mount", TA_HANDLE_TOP)]),
     dict(defName="HDG_AR15_Optic_EXPS3", slot="optic", shared=True, massKg=0.32,
          label="holographic sight",
          description="Holographic reflex sight with a laser-lit reticle seen through a window, in a boxy housing with a quick-release rail clamp.",
          layers=[L("HDG_AR15_MK18_EotechG33Exps3", "optic")],
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True)]),
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(1072, 135)], clamp=(967, 1125), body=(962, 1180),
+                    otherRails=TOP_RAILS)]),
     dict(defName="HDG_AR15_Magnifier_G33", slot="magnifier", shared=True, massKg=0.34,
          label="three-power magnifier",
          description="Short magnifying telescope placed behind a reflex sight. Its mount flips it aside when the shooter wants the unmagnified view.",
          layers=[L("HDG_AR15_MK18_EotechG33G33", "magnifier")],
-         parents=[P("picatinny_receiver_rear", RAIL_REAR, True)]),
+         parents=[P("picatinny_receiver_rear", RAIL_REAR, True, screws=[(907, 135)], clamp=(865, 949), body=(715, 955),
+                    otherRails=TOP_RAILS)]),
 
     dict(defName="HDG_AR15_Optic_Vudu", slot="optic", shared=True, massKg=0.82,
          label="variable-power scope",
          description="Telescopic sight in a 30mm tube with a turret and an illuminated reticle, held in two ring mounts that clamp onto the rail. Its eyepiece reaches back over the rear of the receiver.",
          layers=[L("HDG_AR15_M16A4_Vudu", "optic"), L("HDG_AR15_M16A4_30mmscopemount1", "scope_mount"),
                  L("HDG_AR15_M16A4_30mmscopemount2", "scope_mount")],
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")]),
+         # The rings clamp to the receiver only: forward on the handguard the eyepiece would sit too far from the eye.
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(945, 135), (1115, 135)], clamp=(924, 1136), body=(600, 1252))]),
     dict(defName="HDG_AR15_OpticMount_TA51", slot="optic_mount", shared=True, massKg=0.09,
          label="Lumicon TA51 rail mount",
          description="Low saddle mount that clamps a compact fixed-power scope onto a flat-top rail. The scope's mounting boss bolts down into the saddle.",
          layers=[L("HDG_AR15_M16A4_Ta51", "optic_mount")],
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True), P("picatinny_receiver_rear")],
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(887, 135), (1032, 135)], clamp=(856, 1069), body=(856, 1069))],
          sockets=[S("ar15_ta_scope_mount", TA_SCOPE_SEAT)]),
     dict(defName="HDG_AR15_Optic_TA11", slot="optic", shared=True, massKg=0.4,
          label="Lumicon TA11 3.5x scope",
@@ -1367,6 +1376,8 @@ def build():
                     out.append("        <clamp>%g~%g</clamp>" % link["clamp"])
                 if link["body"]:
                     out.append("        <body>%g~%g</body>" % link["body"])
+                if link["otherRails"]:
+                    out.append("        <otherRails>%s</otherRails>" % "".join("<li>%s</li>" % t for t in link["otherRails"]))
                 out.append("      </li>")
             out.append("    </parents>")
         if part.get("conflicts"):

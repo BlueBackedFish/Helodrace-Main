@@ -163,6 +163,12 @@ namespace Helodrace.ModernWar.ModularGraph
         /// which no other part on the same rail face can share. Flat covers have none.
         /// </summary>
         public GraphSpan body;
+        /// <summary>
+        /// Rail mounts: other rail socket types the same clamp fits, in order of preference after <see cref="type"/>
+        /// (a reflex sight on the receiver rail or on the handguard's top rail). The part takes the first rail with
+        /// room unless the player moved it to another.
+        /// </summary>
+        public List<string> otherRails = new List<string>();
         /// <summary>Preferred discrete step when the part is freshly installed (0 = authored position).</summary>
         public int defaultStep;
 
@@ -225,10 +231,18 @@ namespace Helodrace.ModernWar.ModularGraph
             return rear ? (int)System.Math.Ceiling(slots - slack) : (int)System.Math.Floor(slots + slack);
         }
 
+        /// <summary>0 for <see cref="type"/>, 1.. for <see cref="otherRails"/>, -1 for a rail this clamp does not fit.</summary>
+        public int RailIndex(string socketType)
+        {
+            if (socketType == type) return 0;
+            int i = otherRails.IndexOf(socketType);
+            return i < 0 ? -1 : i + 1;
+        }
+
         public bool Accepts(string socketType, out bool loose)
         {
             loose = false;
-            if (socketType == type) return true;
+            if (socketType == type || otherRails.Contains(socketType)) return true;
             loose = looseTypes.Contains(socketType);
             return loose;
         }
@@ -283,14 +297,31 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public bool FitsFamily(string frameFamily) => shared || family == frameFamily;
 
-        /// <summary>
-        /// Clamped onto a rail by screws. Rail parts share the rail named by their <see cref="slot"/> and are told
-        /// apart by def, so a grip, a light and a cover can sit on one rail together.
-        /// </summary>
+        /// <summary>Slots named after a rail ("rail_handguard_top"): the parts in them share that rail.</summary>
+        public const string RailSlotPrefix = "rail_";
+
+        /// <summary>Clamped onto a rail by screws, sliding along it and sharing it with the other parts there.</summary>
         public bool RailMounted => PositionLink?.RailMount == true;
 
-        /// <summary>Key of the part on the rifle: its slot, or its own name for a rail-mounted part.</summary>
-        public string NodeKey => RailMounted ? defName : slot;
+        /// <summary>
+        /// A rail-mounted part in a slot named after its rail: a grip, a light and a cover sit on one rail together
+        /// and are told apart by def. Rail-mounted parts with a slot of their own (an optic, a magnifier, a carrying
+        /// handle) still fit one to a rifle, on whichever rail they clamp to.
+        /// </summary>
+        public bool SharesRail => RailMounted && slot != null && slot.StartsWith(RailSlotPrefix);
+
+        /// <summary>Key of the part on the rifle: its slot, or its own name for a part sharing a rail slot.</summary>
+        public string NodeKey => SharesRail ? defName : slot;
+
+        /// <summary>Key under which the rail a part was moved to is saved with the part steps.</summary>
+        public static string RailChoiceKey(string nodeKey) => nodeKey + "@rail";
+
+        /// <summary>The part key a saved step key belongs to.</summary>
+        public static string StepOwner(string stepKey)
+        {
+            int at = stepKey.IndexOf('@');
+            return at < 0 ? stepKey : stepKey.Substring(0, at);
+        }
         public List<GraphPartLayer> layers = new List<GraphPartLayer>();
         public List<GraphPartLink> parents = new List<GraphPartLink>();
         public List<GraphSocket> sockets = new List<GraphSocket>();
@@ -453,6 +484,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (link.clamp != null && link.clamp.min > link.clamp.max) yield return "parent link " + link.type + " has a clamp running backwards";
                 if (link.body != null && link.body.min > link.body.max) yield return "parent link " + link.type + " has a body running backwards";
                 if (!link.RailMount && (link.clamp != null || link.body != null)) yield return "parent link " + link.type + " has a clamp or body but no screws";
+                if (!link.RailMount && link.otherRails.Count > 0) yield return "parent link " + link.type + " lists other rails but has no screws";
                 if (!link.positions) continue;
                 positioning++;
                 if (link.anchor == null) yield return "positioning link " + link.type + " needs an anchor";
