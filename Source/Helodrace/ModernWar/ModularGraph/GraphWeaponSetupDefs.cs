@@ -42,12 +42,18 @@ namespace Helodrace.ModernWar.ModularGraph
         public ModularWeaponInternalStats thumbSwitchStats;
         /// <summary>Chance a cycle completes with this hold; below 1 the reliability model applies.</summary>
         public float cycleChanceFactor = 1f;
+        /// <summary>
+        /// Size of the support hand as drawn, against an ordinary hold: a hold that wraps the handguard with the back of
+        /// the hand turned out (C-clamp) shows the whole hand over the handguard.
+        /// </summary>
+        public float handScale = 1f;
 
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
             if (stationary != (rule == GraphGripRule.Bipod)) yield return "only the bipod rule is stationary";
             if (cycleChanceFactor <= 0f || cycleChanceFactor > 1f) yield return "cycleChanceFactor must be in (0, 1]";
+            if (handScale <= 0f) yield return "handScale must be positive";
         }
     }
 

@@ -1194,13 +1194,29 @@ public sealed partial class Checks : GameComponent
                 $"The hands are reported at the rifle's top part ({savedY - probe.Y:0.0000} over its draw position, top part at {rifleTop:0.0000})");
             var handMesh = (UnityEngine.Mesh)AccessTools.Method(GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.ShowMeYourHandsMain"), "GetMeshFromPawn")
                 .Invoke(null, new object[] { holders[0], false });
-            Check(handMesh != null && handMesh.bounds.size.x < 0.5f,
-                $"Hands on a graph rifle are drawn small enough to sit on its grip ({handMesh?.bounds.size.x:0.000} cells wide)");
+            float smyhSize = Convert.ToSingle(AccessTools.Field(smyhSettings.GetType(), "BaseHandSize").GetValue(smyhSettings));
+            var bodySizes = (System.Collections.IDictionary)AccessTools.Field(GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.ShowMeYourHandsMain"), "pawnBodySizes").GetValue(null);
+            float smyhHand = Convert.ToSingle(bodySizes[holders[0]]) * smyhSize;
+            Check(handMesh != null && Math.Abs(handMesh.bounds.size.x - smyhHand) < 0.01f
+                  && GripStyle("HDG_Grip_CClamp").handScale > 1.2f && GripStyle("HDG_Grip_ForwardVertical").handScale > 1.2f
+                  && GripStyle("HDG_Grip_Underhand").handScale == 1f,
+                $"Hands on a graph rifle keep Show Me Your Hands' size ({handMesh?.bounds.size.x:0.000} for {smyhHand:0.000}); C-clamp holds draw the support hand larger");
             Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
             Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 2.2f);
             yield return 30;
             Shot("map-held-hands.png");
             yield return 10;
+            // The C-clamp MK18 in the second colonist's hands: its support hand is drawn larger, over the handguard.
+            if (setupClamp.Grip.style == GripStyle("HDG_Grip_CClamp"))
+            {
+                holders[1].equipment.DestroyAllEquipment();
+                holders[1].equipment.AddEquipment((ThingWithComps)setupClamp.parent);
+                holders[1].stances.SetStance(new Stance_Warmup(100000, new LocalTargetInfo(holders[1].Position + Rot4.West.FacingCell * 6),
+                    holders[1].equipment.PrimaryEq.PrimaryVerb));
+                yield return 30;
+                Shot("map-held-hands-cclamp.png");
+                yield return 10;
+            }
         }
 
         // A reload clip moves the hands: the support hand follows the clip's hand, and leaves the rifle while the clip has

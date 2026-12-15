@@ -41,28 +41,27 @@ namespace HelodraceHands
     }
 
     /// <summary>
-    /// Show Me Your Hands sizes its hands for vanilla weapon pictures, which are drawn far larger than a pawn holds a graph
-    /// rifle; on a graph rifle the hands are drawn smaller, to sit around its grip and handguard.
+    /// Hands on graph rifles keep Show Me Your Hands' own size, except the support hand of a hold that wraps the handguard
+    /// with the back of the hand turned out (a C-clamp): it is drawn larger, as the hold's <c>handScale</c> says, so that
+    /// it covers the handguard. Show Me Your Hands passes one mesh to both hands; the support hand's draw gets its own.
     /// </summary>
-    [HarmonyPatch(typeof(ShowMeYourHandsMain), nameof(ShowMeYourHandsMain.GetMeshFromPawn))]
-    internal static class GraphRifleHandSizePatch
+    [HarmonyPatch(typeof(HandDrawer), "drawOffHand")]
+    internal static class GraphRifleSupportHandSizePatch
     {
-        /// <summary>Hand size on a graph rifle, as a share of Show Me Your Hands' own.</summary>
-        private const float GraphRifleScale = 0.6f;
         private static readonly System.Collections.Generic.Dictionary<(float, bool), UnityEngine.Mesh> meshes =
             new System.Collections.Generic.Dictionary<(float, bool), UnityEngine.Mesh>();
 
-        private static void Postfix(Pawn pawn, bool flipped, ref UnityEngine.Mesh __result)
+        private static void Prefix(ref UnityEngine.Mesh mesh, Pawn pawn, bool flipped)
         {
-            if (__result == null || pawn?.equipment?.Primary?.TryGetComp<CompGraphModularWeapon>()?.Frame == null) return;
-            float size = __result.bounds.size.x * GraphRifleScale;
-            size = (float)Math.Round(size, 3);
-            if (!meshes.TryGetValue((size, flipped), out UnityEngine.Mesh mesh))
+            float scale = pawn?.equipment?.Primary?.TryGetComp<CompGraphModularWeapon>()?.ActiveGrip?.handScale ?? 1f;
+            if (mesh == null || Math.Abs(scale - 1f) < 0.001f) return;
+            float size = (float)Math.Round(mesh.bounds.size.x * scale, 3);
+            if (!meshes.TryGetValue((size, flipped), out UnityEngine.Mesh scaled))
             {
-                mesh = MeshMakerPlanes.NewPlaneMesh(size, flipped);
-                meshes[(size, flipped)] = mesh;
+                scaled = MeshMakerPlanes.NewPlaneMesh(size, flipped);
+                meshes[(size, flipped)] = scaled;
             }
-            __result = mesh;
+            mesh = scaled;
         }
     }
 
