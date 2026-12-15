@@ -33,7 +33,7 @@
     <label>forward-grip C-clamp</label>
     <description>A vertical grip at the front of the handguard serves as a stop: the hand wraps the tube behind it, thumb over the top, and pulls back against it.</description>
     <rule>ForwardVertical</rule>
-    <handScale>1.5</handScale>
+    <handScale>1.2</handScale>
     <stats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.4</muzzleRise><aimStability>3</aimStability><aimSpeed>-1</aimSpeed></stats>
     <order>30</order>
   </Helodrace.ModernWar.ModularGraph.GraphGripStyleDef>
@@ -66,7 +66,7 @@
     <label>C-clamp</label>
     <description>The arm reaches to the front of a covered rail handguard and the hand wraps it in a C, thumb over the top where it can work a light or laser switch.</description>
     <rule>CClamp</rule>
-    <handScale>1.5</handScale>
+    <handScale>1.2</handScale>
     <stats><recoilImpulse>-0.3</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimStability>1</aimStability><aimSpeed>1.5</aimSpeed></stats>
     <thumbSwitchStats><aimSpeed>1</aimSpeed></thumbSwitchStats>
     <order>70</order>

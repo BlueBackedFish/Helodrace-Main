@@ -40,28 +40,51 @@ namespace HelodraceHands
         }
     }
 
-    /// <summary>
-    /// Hands on graph rifles keep Show Me Your Hands' own size, except the support hand of a hold that wraps the handguard
-    /// with the back of the hand turned out (a C-clamp): it is drawn larger, as the hold's <c>handScale</c> says, so that
-    /// it covers the handguard. Show Me Your Hands passes one mesh to both hands; the support hand's draw gets its own.
-    /// </summary>
-    [HarmonyPatch(typeof(HandDrawer), "drawOffHand")]
-    internal static class GraphRifleSupportHandSizePatch
+    /// <summary>Plane meshes for hands drawn at sizes of our own, by size and mirroring.</summary>
+    internal static class HandMeshes
     {
         private static readonly System.Collections.Generic.Dictionary<(float, bool), UnityEngine.Mesh> meshes =
             new System.Collections.Generic.Dictionary<(float, bool), UnityEngine.Mesh>();
 
-        private static void Prefix(ref UnityEngine.Mesh mesh, Pawn pawn, bool flipped)
+        public static UnityEngine.Mesh Scaled(UnityEngine.Mesh mesh, float scale, bool flipped)
         {
-            float scale = pawn?.equipment?.Primary?.TryGetComp<CompGraphModularWeapon>()?.ActiveGrip?.handScale ?? 1f;
-            if (mesh == null || Math.Abs(scale - 1f) < 0.001f) return;
             float size = (float)Math.Round(mesh.bounds.size.x * scale, 3);
             if (!meshes.TryGetValue((size, flipped), out UnityEngine.Mesh scaled))
             {
                 scaled = MeshMakerPlanes.NewPlaneMesh(size, flipped);
                 meshes[(size, flipped)] = scaled;
             }
-            mesh = scaled;
+            return scaled;
+        }
+    }
+
+    /// <summary>
+    /// Helods are small: Show Me Your Hands draws their hands at a share of its own size, whatever they hold.
+    /// </summary>
+    [HarmonyPatch(typeof(ShowMeYourHandsMain), nameof(ShowMeYourHandsMain.GetMeshFromPawn))]
+    internal static class HelodHandSizePatch
+    {
+        /// <summary>Helod hand size, as a share of Show Me Your Hands' own.</summary>
+        public const float HelodScale = 0.6f;
+
+        private static void Postfix(Pawn pawn, bool flipped, ref UnityEngine.Mesh __result)
+        {
+            if (__result != null && HelodRace.IsHelod(pawn)) __result = HandMeshes.Scaled(__result, HelodScale, flipped);
+        }
+    }
+
+    /// <summary>
+    /// The support hand of a hold that wraps the handguard with the back of the hand turned out (a C-clamp) is drawn a
+    /// little larger, as the hold's <c>handScale</c> says, so that it covers the handguard. Show Me Your Hands passes one
+    /// mesh to both hands; the support hand's draw gets its own.
+    /// </summary>
+    [HarmonyPatch(typeof(HandDrawer), "drawOffHand")]
+    internal static class GraphRifleSupportHandSizePatch
+    {
+        private static void Prefix(ref UnityEngine.Mesh mesh, Pawn pawn, bool flipped)
+        {
+            float scale = pawn?.equipment?.Primary?.TryGetComp<CompGraphModularWeapon>()?.ActiveGrip?.handScale ?? 1f;
+            if (mesh != null && Math.Abs(scale - 1f) >= 0.001f) mesh = HandMeshes.Scaled(mesh, scale, flipped);
         }
     }
 

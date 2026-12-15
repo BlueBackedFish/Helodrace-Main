@@ -1197,10 +1197,10 @@ public sealed partial class Checks : GameComponent
             float smyhSize = Convert.ToSingle(AccessTools.Field(smyhSettings.GetType(), "BaseHandSize").GetValue(smyhSettings));
             var bodySizes = (System.Collections.IDictionary)AccessTools.Field(GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.ShowMeYourHandsMain"), "pawnBodySizes").GetValue(null);
             float smyhHand = Convert.ToSingle(bodySizes[holders[0]]) * smyhSize;
-            Check(handMesh != null && Math.Abs(handMesh.bounds.size.x - smyhHand) < 0.01f
-                  && GripStyle("HDG_Grip_CClamp").handScale > 1.2f && GripStyle("HDG_Grip_ForwardVertical").handScale > 1.2f
-                  && GripStyle("HDG_Grip_Underhand").handScale == 1f,
-                $"Hands on a graph rifle keep Show Me Your Hands' size ({handMesh?.bounds.size.x:0.000} for {smyhHand:0.000}); C-clamp holds draw the support hand larger");
+            Check(handMesh != null && Math.Abs(handMesh.bounds.size.x - smyhHand * 0.6f) < 0.01f
+                  && GripStyle("HDG_Grip_CClamp").handScale > 1f && GripStyle("HDG_Grip_CClamp").handScale <= 1.25f
+                  && GripStyle("HDG_Grip_ForwardVertical").handScale > 1f && GripStyle("HDG_Grip_Underhand").handScale == 1f,
+                $"Helod hands are drawn at 0.6 of Show Me Your Hands' size ({handMesh?.bounds.size.x:0.000} for {smyhHand:0.000}); C-clamp holds draw the support hand {GripStyle("HDG_Grip_CClamp").handScale}x");
             Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
             Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 2.2f);
             yield return 30;

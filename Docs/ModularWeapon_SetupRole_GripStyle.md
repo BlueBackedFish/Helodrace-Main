@@ -420,7 +420,7 @@ CE 모듈(`Helodrace-CombatExtended`)에서 그래프 총기는 CE 사격 모드
 ### Show Me Your Hands
 - **손 색**: 헬로드는 칠해진 피부 텍스처가 물들지 않도록 피부색을 흰색으로 고정한다. 그래서 SMYH가 손을 흰색으로 그렸다. 피부 유전자 확장 `HelodSkinExtension`에 `handColor`를 더했다. 값은 각 피부 텍스처에서 뽑은 톤이다(보통 0.976/0.812/0.753, 주근깨, 태닝, 흑단). `HelodSkin.Tone(pawn)`이 유전자 톤을 돌려주고, 유전자가 없으면 보통 피부, 구울이면 회색이다. `HelodHandColorPatch`는 장갑이 없는 헬로드의 흰 손을 이 톤으로 바꾼다. 장갑·의수 색은 그대로 둔다.
 - **층**: SMYH는 알린 위치 높이 ±0.0001에 손을 그린다. 그래프 소총은 부품을 층마다 0.0006씩 위로 쌓으므로 손이 총 밑에 깔렸다. 알리는 높이에 최상단 부품 높이(`TopAltitude`)를 더해, 손이 총 위에 그려진다.
-- **크기**: 손 크기는 SMYH 기본값(다른 무기와 같음)으로 통일한다. 예외는 손등이 바깥으로 다 보이게 핸드가드를 감싸는 파지다. 이때는 보조손만 크게 그려 핸드가드를 덮는다. 파지 정의의 새 필드 `GraphGripStyleDef.handScale`(기본 1)로 정하며, C 클램프와 전방 손잡이 C 클램프는 1.5다. SMYH는 두 손에 같은 메시를 넘기므로, private `HandDrawer.drawOffHand(Mesh mesh, …)` 전행 패치(`GraphRifleSupportHandSizePatch`)가 보조손에만 큰 메시를 넘긴다. 처음에 넣었던 그래프 소총 손 0.6배 축소는 없앴다.
+- **크기**: 헬로드 손은 무엇을 들든 SMYH 크기의 0.6배다(`HelodHandSizePatch`, `GetMeshFromPawn` 후행). 손등이 바깥으로 다 보이게 핸드가드를 감싸는 파지만 보조손을 조금 더 키운다. 키우는 배율은 파지 정의의 새 필드 `GraphGripStyleDef.handScale`(기본 1)이고, C 클램프와 전방 손잡이 C 클램프는 1.2다. SMYH 손 그림은 텍스처의 가운데 1/4만 보이므로, 0.6배 손의 보이는 지름은 0.12칸(캔버스 약 307px)이다. 핸드가드 높이는 61~166px이라 이미 덮는다. 그래서 C 클램프는 최소한(1.2배)으로만 키운다. SMYH는 두 손에 같은 메시를 넘기므로, private `HandDrawer.drawOffHand(Mesh mesh, …)` 전행 패치(`GraphRifleSupportHandSizePatch`)가 보조손에만 큰 메시를 넘긴다.
 - **장전 손**: 렌더러가 이번 프레임의 클립 표본을 comp에 기록한다(`RecordAnimSample`, `DrawnAnimSample`). `TryGetHands`는 클립이 재생 중이면 다음과 같이 손을 정한다.
   - 클립이 움직이는 손(`hand:left`=보조손, `hand:right`=주손)은 클립 위치를 따른다. 위치는 클립이 기울이고 올린 총 기준으로 변환한다(`GraphWeaponAnimPose.HandCanvas`).
   - 클립이 보조손을 숨긴 동안(탄창 주머니에 간 순간)은 보조손을 그리지 않는다.
@@ -437,4 +437,4 @@ CE 모듈(`Helodrace-CombatExtended`)에서 그래프 총기는 CE 사격 모드
   - M4A1 전술 재장전 클립 중 보조손이 클립을 따르고, 숨김 중에는 빠지며, 주손이 총과 함께 올라감
 - 시험 폰을 헬로드 정착민(`HD_WW_HelodColonist`)으로 바꿨다.
 - 스크린샷 `map-held-hands.png`(2.2배 확대): 동쪽·서쪽 소총 모두 피부색 손이 총 위, 손잡이와 보조손 자리에 그려진다.
-- 손 크기 통일 후(`hands-07`, SMYH 켬): PASS 596 / SOFTFAIL 27. 실패 목록은 기준과 같다. 그래프 소총 손 메시가 SMYH 크기(0.800칸)와 같고, C 클램프 계열 `handScale`이 1보다 크다. `map-held-hands-cclamp.png`에서 C 클램프 MK18의 보조손이 커져 핸드가드 앞부분을 덮는다.
+- 손 크기 조정 후(`hands-08`, SMYH 켬): PASS 596 / SOFTFAIL 27. 실패 목록은 기준과 같다. 헬로드 손 메시는 0.480칸(SMYH 0.800의 0.6배)이고, C 클램프 계열 `handScale`은 1.2다. `map-held-hands-cclamp.png`에서 C 클램프 MK18의 보조손이 조금 커져 핸드가드 높이를 덮는다.
