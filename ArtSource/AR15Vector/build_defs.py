@@ -79,7 +79,6 @@ RAS_BOTTOM_RAIL = (1392, 268)
 HG_LOWER_M4 = (1182, 204)
 HG_LOWER_A2 = (1182, 206)
 HG_LOWER_RIS = (1195, 195)
-HG_LOWER_RIS_SEAT = (1196, 203)  # aligned to the upper rail's screw holes, 8px below where it was drawn
 HG_LOWER_RAS = (1184, 175)
 UBGL_MOUNT = (1184, 175)   # under the barrel, ahead of the receiver: where the launcher clamps on
 CH_SEAT = (900, 150)       # where the upper receiver holds the charging handle
@@ -503,7 +502,7 @@ PARTS = [
          description="Upper half of an aluminium rail system clamped to the barrel nut without touching the barrel. It closes over a low-profile gas block.",
          layers=[L("HDG_AR15_MK18_CBRISIIUpper", "handguard_upper")],
          parents=[P("ar15_delta_ring", BARREL_SEAT, True), P("ar15_gas_block_low")],
-         sockets=[S("ar15_hg_lower", HG_LOWER_RIS_SEAT), S("ar15_hg_lower_ris", HG_LOWER_RIS_SEAT),
+         sockets=[S("ar15_hg_lower", HG_LOWER_RIS), S("ar15_hg_lower_ris", HG_LOWER_RIS),
                   S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=6, railTrack="hg_top", trackOriginStep=15),
                   S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=13, railTrack="hg_side", trackOriginStep=8)]),
     dict(defName="HDG_AR15_HandguardLower_RIS2", slot="handguard_lower", massKg=0.18,

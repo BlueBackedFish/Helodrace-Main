@@ -1902,8 +1902,8 @@
       </li>
     </parents>
     <sockets>
-      <li><type>ar15_hg_lower</type><point>1196,203</point></li>
-      <li><type>ar15_hg_lower_ris</type><point>1196,203</point></li>
+      <li><type>ar15_hg_lower</type><point>1195,195</point></li>
+      <li><type>ar15_hg_lower_ris</type><point>1195,195</point></li>
       <li><type>picatinny_handguard_top</type><point>1560,130</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>6</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
       <li><type>picatinny_handguard_side</type><point>1400,204</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>13</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
     </sockets>
