@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- Report of graph rifles: the clip is synthesized per rifle setting (GraphGunshotSynth);
-       this def only carries playback ranges. The silent grain is never played. -->
+       this def only carries playback ranges. The silent grain is never played.
+       Each report rings for 1.1 s, so one automatic rifle alone overlaps a dozen of them: a voice cap any
+       lower stops playing reports mid-ring whenever several rifles fire, and the nearest reports are kept. -->
   <SoundDef>
     <defName>HDG_GraphGunshot</defName>
     <context>MapOnly</context>
     <maxSimultaneous>10</maxSimultaneous>
+    <maxVoices>24</maxVoices>
+    <priorityMode>PrioritizeNearest</priorityMode>
     <subSounds>
       <li>
         <grains>
@@ -26,6 +30,8 @@
     <defName>HDG_GraphBulletCrack</defName>
     <context>MapOnly</context>
     <maxSimultaneous>6</maxSimultaneous>
+    <maxVoices>8</maxVoices>
+    <priorityMode>PrioritizeNearest</priorityMode>
     <subSounds>
       <li>
         <grains>
