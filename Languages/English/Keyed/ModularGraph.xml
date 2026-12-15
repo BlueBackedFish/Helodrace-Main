@@ -151,6 +151,15 @@
   <HDG_Position_RailSwitch>{0} ⇄</HDG_Position_RailSwitch>
   <HDG_Position_MoveToRail>Move to the {0}</HDG_Position_MoveToRail>
   <HDG_Position_RailNoRoom>{0} (no room)</HDG_Position_RailNoRoom>
+  <HDG_RailFace_top>Top</HDG_RailFace_top>
+  <HDG_RailFace_side>Side</HDG_RailFace_side>
+  <HDG_RailFace_bottom>Bottom</HDG_RailFace_bottom>
+  <HDG_RailMap_TrackTip>{0}: slot {1} of {2}</HDG_RailMap_TrackTip>
+  <HDG_RailMap_PartHint>Drag along the rail to slide it, or onto another rail to move it there.</HDG_RailMap_PartHint>
+  <HDG_RailMap_NoRoom>No room for {0} here on the {1}.</HDG_RailMap_NoRoom>
+  <HDG_RailMap_SwitchTip>Move this part to another rail it clamps to.</HDG_RailMap_SwitchTip>
+  <HDG_RailMap_Hint>Click a part on a rail to select it, drag it to move it, or click an empty stretch of rail to add a part there.</HDG_RailMap_Hint>
+  <HDG_RailMap_RailHint>Pick a part from the catalog to clamp it onto the {0}, or drag a part on the map to move it.</HDG_RailMap_RailHint>
   <HDG_Rail_receiver_top>receiver rail</HDG_Rail_receiver_top>
   <HDG_Rail_hg_top>top handguard rail</HDG_Rail_hg_top>
   <HDG_Rail_hg_side>side handguard rail</HDG_Rail_hg_side>
@@ -172,6 +181,8 @@
   <HDG_Button_ResetView_Desc>Fit the whole rifle in the preview again after zooming or panning.</HDG_Button_ResetView_Desc>
   <HDG_Toggle_SlowMotion>Slow motion</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>Show part links</HDG_Toggle_Links>
+  <HDG_Toggle_RailMap>Rail map</HDG_Toggle_RailMap>
+  <HDG_Toggle_RailMap_Desc>Keep the rail map open even while no rail or rail part is selected.</HDG_Toggle_RailMap_Desc>
   <HDG_Toggle_SlotBoxes>Slot boxes</HDG_Toggle_SlotBoxes>
   <HDG_SlotBox_Hint>Click to select this part, show what is mounted on it, and choose what goes in its slot.</HDG_SlotBox_Hint>
   <HDG_Toggle_Exploded>Exploded view</HDG_Toggle_Exploded>

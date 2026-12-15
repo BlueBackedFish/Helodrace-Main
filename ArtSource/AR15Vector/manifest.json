@@ -2039,6 +2039,16 @@
       "y": 248,
       "width": 425,
       "height": 76
+    },
+    {
+      "variant": "drawn",
+      "label": "under-rail HDG_AR15_MK18_AnPeq15",
+      "svgId": null,
+      "texture": "HDG_AR15_MK18_AnPeq15Bottom",
+      "x": 1493,
+      "y": 242,
+      "width": 281,
+      "height": 79
     }
   ]
 }

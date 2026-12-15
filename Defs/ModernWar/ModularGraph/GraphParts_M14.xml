@@ -649,6 +649,7 @@
         <screws><li>1157,95</li><li>1232,95</li></screws>
         <clamp>1137~1247</clamp>
         <defaultStep>-4</defaultStep>
+        <otherRails><li>picatinny_handguard_top</li></otherRails>
       </li>
     </parents>
     <sockets>

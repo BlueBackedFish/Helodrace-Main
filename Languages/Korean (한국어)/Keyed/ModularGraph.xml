@@ -151,6 +151,15 @@
   <HDG_Position_RailSwitch>{0} ⇄</HDG_Position_RailSwitch>
   <HDG_Position_MoveToRail>{0}로 옮기기</HDG_Position_MoveToRail>
   <HDG_Position_RailNoRoom>{0} (자리 없음)</HDG_Position_RailNoRoom>
+  <HDG_RailFace_top>상부</HDG_RailFace_top>
+  <HDG_RailFace_side>측면</HDG_RailFace_side>
+  <HDG_RailFace_bottom>하부</HDG_RailFace_bottom>
+  <HDG_RailMap_TrackTip>{0}: {2}칸 중 {1}번째</HDG_RailMap_TrackTip>
+  <HDG_RailMap_PartHint>레일을 따라 끌어 위치를 옮기거나, 다른 레일로 끌어 옮겨 답니다.</HDG_RailMap_PartHint>
+  <HDG_RailMap_NoRoom>{1}의 이 자리에는 {0}을(를) 달 공간이 없습니다.</HDG_RailMap_NoRoom>
+  <HDG_RailMap_SwitchTip>이 파츠를 물릴 수 있는 다른 레일로 옮깁니다.</HDG_RailMap_SwitchTip>
+  <HDG_RailMap_Hint>레일 위 파츠를 클릭해 고르고, 끌어서 옮기세요. 빈 레일 구간을 클릭하면 그 레일에 달 파츠를 고를 수 있습니다.</HDG_RailMap_Hint>
+  <HDG_RailMap_RailHint>카탈로그에서 파츠를 골라 {0}에 다세요. 지도 위 파츠는 끌어서 옮길 수 있습니다.</HDG_RailMap_RailHint>
   <HDG_Rail_receiver_top>리시버 레일</HDG_Rail_receiver_top>
   <HDG_Rail_hg_top>총열덮개 상부 레일</HDG_Rail_hg_top>
   <HDG_Rail_hg_side>총열덮개 측면 레일</HDG_Rail_hg_side>
@@ -172,6 +181,8 @@
   <HDG_Button_ResetView_Desc>확대하거나 옮긴 미리보기를 총 전체가 보이도록 되돌립니다.</HDG_Button_ResetView_Desc>
   <HDG_Toggle_SlowMotion>느리게 보기</HDG_Toggle_SlowMotion>
   <HDG_Toggle_Links>파츠 연결 표시</HDG_Toggle_Links>
+  <HDG_Toggle_RailMap>레일 지도</HDG_Toggle_RailMap>
+  <HDG_Toggle_RailMap_Desc>레일이나 레일 파츠를 고르지 않았을 때도 레일 지도를 계속 띄웁니다.</HDG_Toggle_RailMap_Desc>
   <HDG_Toggle_SlotBoxes>슬롯 상자</HDG_Toggle_SlotBoxes>
   <HDG_SlotBox_Hint>누르면 이 파츠를 선택해 여기에 달린 파츠를 보여 주고, 이 슬롯에 넣을 파츠를 고를 수 있습니다.</HDG_SlotBox_Hint>
   <HDG_Toggle_Exploded>분해해 보기</HDG_Toggle_Exploded>

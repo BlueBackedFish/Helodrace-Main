@@ -2247,6 +2247,7 @@
     <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the top handguard rail.</description>
     <family>AR15</family>
     <slot>rail_handguard_top</slot>
+    <railVariantOf>HDG_AR15_RailPanel_Side_11Rib</railVariantOf>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <shared>true</shared>
@@ -2277,6 +2278,7 @@
     <description>Short ribbed polymer rail cover (3.5 in) for the rear of the top handguard rail, leaving room forward for a laser aiming module.</description>
     <family>AR15</family>
     <slot>rail_handguard_top</slot>
+    <railVariantOf>HDG_AR15_RailPanel_Side_6Rib</railVariantOf>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.025</massKg>
     <shared>true</shared>
@@ -2307,6 +2309,7 @@
     <description>Full-length ribbed polymer rail cover (6.125 in) snapped onto the bottom handguard rail when no foregrip is fitted.</description>
     <family>AR15</family>
     <slot>rail_handguard_bottom</slot>
+    <railVariantOf>HDG_AR15_RailPanel_Side_11Rib</railVariantOf>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.04</massKg>
     <shared>true</shared>
@@ -2337,6 +2340,7 @@
     <description>Short ribbed polymer rail cover (3.5 in) for the rear of the bottom handguard rail, sized to sit behind a vertical foregrip.</description>
     <family>AR15</family>
     <slot>rail_handguard_bottom</slot>
+    <railVariantOf>HDG_AR15_RailPanel_Side_6Rib</railVariantOf>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.025</massKg>
     <shared>true</shared>
@@ -2406,6 +2410,7 @@
     <description>Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the side handguard rail.</description>
     <family>AR15</family>
     <slot>rail_handguard_side</slot>
+    <railVariantOf>HDG_AR15_Laser_ANPEQ15</railVariantOf>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.21</massKg>
     <shared>true</shared>
@@ -2435,6 +2440,46 @@
         <screws><li>1557,204</li></screws>
         <clamp>1530~1588</clamp>
         <body>1472~1753</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Laser_ANPEQ15_Bottom</defName>
+    <label>AN/PEQ-15 aiming laser (bottom)</label>
+    <description>Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped upside down under the bottom handguard rail.</description>
+    <family>AR15</family>
+    <slot>rail_handguard_bottom</slot>
+    <railVariantOf>HDG_AR15_Laser_ANPEQ15</railVariantOf>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.21</massKg>
+    <shared>true</shared>
+    <laserEmitter>1774,281</laserEmitter>
+    <thumbSwitch>1514,256</thumbSwitch>
+    <laser>
+      <color>(1,0.08,0.05,0.85)</color>
+      <beamWidth>0.018</beamWidth>
+      <dotSize>0.12</dotSize>
+      <drawDot>true</drawDot>
+      <maxLength>40</maxLength>
+    </laser>
+    <internalStats><aimSpeed>2</aimSpeed><aimStability>1.5</aimStability><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.24</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MK18_AnPeq15Bottom</texPath>
+        <offset>1493,242</offset>
+        <size>281,79</size>
+        <layer>16.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_bottom</type>
+        <positions>true</positions>
+        <anchor>1392,262</anchor>
+        <screws><li>1578,256</li></screws>
+        <clamp>1551~1609</clamp>
+        <body>1493~1774</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2491,6 +2536,7 @@
     <description>High-output LED weapon light with a remote pressure switch, mounted on the top handguard rail.</description>
     <family>AR15</family>
     <slot>rail_handguard_top</slot>
+    <railVariantOf>HDG_AR15_Light_M600</railVariantOf>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.14</massKg>
     <shared>true</shared>
@@ -2537,6 +2583,7 @@
     <description>High-output LED weapon light with a remote pressure switch, hung under the bottom handguard rail.</description>
     <family>AR15</family>
     <slot>rail_handguard_bottom</slot>
+    <railVariantOf>HDG_AR15_Light_M600</railVariantOf>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.14</massKg>
     <shared>true</shared>

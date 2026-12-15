@@ -459,45 +459,96 @@ namespace Helodrace.ModernWar.ModularGraph
             return true;
         }
 
-        /// <summary>The rails the part under <paramref name="key"/> can clamp to on this rifle, by rail index, rear first.</summary>
-        public List<GraphLinkState> RailChoices(string key)
+        /// <summary>
+        /// The rails the part under <paramref name="key"/> can clamp to on this rifle: by its link's rail index, and through
+        /// its versions drawn for other rails. A version already fitted elsewhere on the rifle is left out.
+        /// </summary>
+        public List<GraphRailOption> RailOptions(string key)
         {
-            var result = new List<GraphLinkState>();
-            GraphPartNode node = Assembly.InSlot(key);
-            GraphLinkState pos = node?.PositionLink;
-            if (pos == null || !pos.link.RailMount) return result;
-            var seen = new HashSet<int>();
-            foreach (GraphPartNode provider in Assembly.Supported)
+            var result = new List<GraphRailOption>();
+            GraphWeaponAssembly current = Assembly;
+            GraphPartNode node = current.InSlot(key);
+            if (node?.PositionLink == null || !node.PositionLink.link.RailMount) return result;
+            var seen = new HashSet<(GraphWeaponPartDef, int)>();
+            foreach (GraphWeaponPartDef version in node.def.RailGroup)
             {
-                if (provider == node) continue;
-                foreach (GraphSocket socket in provider.def.sockets)
+                if (version != node.def && parts.Contains(version)) continue;
+                GraphPartLink link = version.PositionLink;
+                if (link == null || !link.RailMount) continue;
+                foreach (GraphPartNode provider in current.Supported)
                 {
-                    int index = pos.link.RailIndex(socket.type);
-                    if (index >= 0 && socket.IsRail && seen.Add(index))
-                        result.Add(new GraphLinkState { link = pos.link, provider = provider, socket = socket });
+                    if (provider == node) continue;
+                    foreach (GraphSocket socket in provider.def.sockets)
+                    {
+                        int index = link.RailIndex(socket.type);
+                        if (index < 0 || !socket.IsRail || !seen.Add((version, index))) continue;
+                        result.Add(new GraphRailOption
+                        {
+                            def = version,
+                            railIndex = index,
+                            state = new GraphLinkState { link = link, provider = provider, socket = socket },
+                        });
+                    }
                 }
             }
-            result.Sort((a, b) => (a.SocketPoint.X + a.socket.minStep * a.socket.stepPixels)
-                .CompareTo(b.SocketPoint.X + b.socket.minStep * b.socket.stepPixels));
+            result.Sort((a, b) =>
+            {
+                int byFace = GraphRailMap.FaceOrder(a.Track).CompareTo(GraphRailMap.FaceOrder(b.Track));
+                return byFace != 0 ? byFace : a.RearX.CompareTo(b.RearX);
+            });
             return result;
         }
 
+        /// <summary>The option among <see cref="RailOptions"/> the part under <paramref name="key"/> sits on now.</summary>
+        public static bool IsCurrentRail(GraphPartNode node, GraphRailOption option)
+            => node != null && option.def == node.def && option.railIndex == node.railIndex;
+
         /// <summary>
-        /// Moves the part under <paramref name="key"/> onto the rail its link fits as <paramref name="railIndex"/>, at the first
-        /// free step from its default there. Returns false when that rail has no room for it.
+        /// The rifle's parts and steps with the part under <paramref name="key"/> moved onto <paramref name="option"/>'s rail,
+        /// at <paramref name="step"/> when given (else wherever it has room). False when it does not land there.
         /// </summary>
-        public bool TrySetPartRail(string key, int railIndex)
+        public bool PlanRailMove(string key, GraphRailOption option, int? step,
+            out List<GraphWeaponPartDef> nextParts, out Dictionary<string, int> nextSteps)
         {
-            if (key.NullOrEmpty()) return false;
+            nextParts = null;
+            nextSteps = null;
             GraphPartNode node = Assembly.InSlot(key);
-            if (node == null || node.railIndex == railIndex) return node != null;
-            var updated = new Dictionary<string, int>(partSteps);
-            updated.Remove(key);
-            updated[GraphWeaponPartDef.RailChoiceKey(key)] = railIndex;
-            GraphPartNode moved = GraphWeaponAssembly.Solve(parts, updated).InSlot(key);
-            if (moved == null || moved.railIndex != railIndex) return false;
-            if (railIndex == 0) updated.Remove(GraphWeaponPartDef.RailChoiceKey(key));
-            ApplySteps(updated);
+            if (node == null || option == null) return false;
+            string nextKey = option.def.NodeKey;
+            nextParts = parts;
+            if (option.def != node.def)
+            {
+                if (parts.Contains(option.def)) return false;
+                nextParts = new List<GraphWeaponPartDef>(parts);
+                nextParts[nextParts.IndexOf(node.def)] = option.def;
+            }
+            nextSteps = new Dictionary<string, int>(partSteps);
+            nextSteps.Remove(key);
+            nextSteps.Remove(GraphWeaponPartDef.RailChoiceKey(key));
+            if (option.railIndex != 0) nextSteps[GraphWeaponPartDef.RailChoiceKey(nextKey)] = option.railIndex;
+            if (step.HasValue) nextSteps[nextKey] = step.Value;
+            GraphPartNode moved = GraphWeaponAssembly.Solve(nextParts, nextSteps).InSlot(nextKey);
+            if (moved == null || moved.def != option.def || moved.railIndex != option.railIndex
+                || moved.PositionLink?.socket.railTrack != option.Track) return false;
+            if (step.HasValue && moved.step != step.Value) return false;
+            if (moved.step == moved.DefaultStep) nextSteps.Remove(nextKey);
+            else nextSteps[nextKey] = moved.step;
+            return true;
+        }
+
+        /// <summary>
+        /// Moves the part under <paramref name="key"/> onto <paramref name="option"/>'s rail (swapping in its version drawn
+        /// for that rail), at <paramref name="step"/> when given. Returns false when it does not fit there.
+        /// </summary>
+        public bool TryMoveToRail(string key, GraphRailOption option, int? step = null)
+        {
+            GraphPartNode node = Assembly.InSlot(key);
+            if (IsCurrentRail(node, option))
+                return !step.HasValue || TrySetPartStep(key, step.Value, out _);
+            if (!PlanRailMove(key, option, step, out List<GraphWeaponPartDef> nextParts, out Dictionary<string, int> nextSteps))
+                return false;
+            if (nextParts != parts) SetParts(nextParts, nextSteps);
+            else ApplySteps(nextSteps);
             return true;
         }
 

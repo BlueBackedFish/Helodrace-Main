@@ -359,6 +359,66 @@ public sealed partial class Checks : GameComponent
         Check(next != null && dropped.Count == 0 && railed.OnRail("rail_handguard_side").Count == 2 && railed.OnRail("rail_handguard_bottom").Count == 3 && RailsClear(railed),
             "A side light and a short side panel share the side rail as well (" + (railed == null ? "" : RailText(railed)) + ")");
 
+        // A light, a laser or a panel is one device drawn for each rail: it moves between rails as the version drawn for the rail.
+        List<List<GraphWeaponPartDef>> railGroups = DefDatabase<GraphWeaponPartDef>.AllDefs.Where(d => d.railVariantOf == null)
+            .Select(d => d.RailGroup).Where(g => g.Count > 1).ToList();
+        Check(railGroups.Count >= 4 && railGroups.All(g => g.Select(v => v.PositionLink.type).Distinct().Count() == g.Count && g.All(v => v.SharesRail))
+              && Part("HDG_AR15_Laser_ANPEQ15").RailGroup.Select(v => v.PositionLink.type)
+                  .SequenceEqual(new[] { "picatinny_handguard_top", "picatinny_handguard_side", "picatinny_handguard_bottom" })
+              && Part("HDG_AR15_Light_M600").RailGroup.Count == 3 && Part("HDG_AR15_RailPanel_Side_11Rib").RailGroup.Count == 3
+              && Part("HDG_AR15_RailPanel_Side_6Rib").RailGroup.Count == 3,
+            "Lights, lasers and rail panels come in one version for each handguard rail: "
+            + string.Join("; ", railGroups.Select(g => string.Join("/", g.Select(v => v.defName)))));
+        var moveComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon")).TryGetComp<CompGraphModularWeapon>();
+        moveComp.SetParts(GraphWeaponAssembly.Install(moveComp.Parts.ToList(), Part("HDG_AR15_Light_M600"), moveComp.PartSteps,
+            out _, out _, out _, out Dictionary<string, int> moveSteps), moveSteps);
+        List<GraphRailOption> lightRails = moveComp.RailOptions("HDG_AR15_Light_M600");
+        Check(lightRails.Select(o => o.Track).SequenceEqual(new[] { "hg_top", "hg_side", "hg_bottom" })
+              && lightRails.Select(o => o.def.defName).SequenceEqual(new[] { "HDG_AR15_Light_M600_Top", "HDG_AR15_Light_M600", "HDG_AR15_Light_M600_Bottom" }),
+            "The side light offers all three handguard rails, top first: " + string.Join(", ", lightRails.Select(o => o.Track + " " + o.def.defName)));
+        Check(moveComp.TryMoveToRail("HDG_AR15_Light_M600", lightRails[2]) && !moveComp.Parts.Contains(Part("HDG_AR15_Light_M600"))
+              && moveComp.Assembly.InSlot("HDG_AR15_Light_M600_Bottom")?.PositionLink.socket.railTrack == "hg_bottom"
+              && moveComp.Assembly.InSlot("HDG_AR15_Foregrip_TDVG") != null && RailsClear(moveComp.Assembly),
+            "Moved to the bottom rail it becomes the light hung under it, beside the foregrip (" + RailText(moveComp.Assembly) + ")");
+        GraphRailOption topLight = RailOn(moveComp, "HDG_AR15_Light_M600_Bottom", "hg_top");
+        GraphPartNode peqNow = moveComp.Assembly.InSlot("HDG_AR15_Laser_ANPEQ15");
+        int lightStep = -1;
+        if (topLight != null)
+        {
+            topLight.state.StepBounds(out int lightMin, out int lightMax);
+            for (int s = lightMin; s <= lightMax && lightStep < 0; s++)
+                if (moveComp.PlanRailMove("HDG_AR15_Light_M600_Bottom", topLight, s, out _, out _) && s != Part("HDG_AR15_Light_M600_Top").PositionLink.defaultStep) lightStep = s;
+        }
+        Check(topLight != null && lightStep >= 0 && moveComp.TryMoveToRail("HDG_AR15_Light_M600_Bottom", topLight, lightStep)
+              && moveComp.Assembly.InSlot("HDG_AR15_Light_M600_Top")?.step == lightStep
+              && moveComp.PartSteps.TryGetValue("HDG_AR15_Light_M600_Top", out int keptStep) && keptStep == lightStep
+              && !moveComp.PartSteps.Keys.Any(k => GraphWeaponPartDef.StepOwner(k) == "HDG_AR15_Light_M600_Bottom") && RailsClear(moveComp.Assembly),
+            "Dropped on the top rail at a chosen slot, it clamps there and remembers the slot under its top version (step " + lightStep + ", " + RailText(moveComp.Assembly) + ")");
+        Check(peqNow == null || moveComp.RailOptions("HDG_AR15_Laser_ANPEQ15").All(o => o.def != Part("HDG_AR15_Laser_ANPEQ15_Bottom") || !moveComp.Parts.Contains(o.def)),
+            "A version already fitted elsewhere is not offered again");
+        GraphRailMap moveMap = GraphRailMap.Build(moveComp.Assembly);
+        GraphRailTrack mapReceiver = moveMap.tracks.FirstOrDefault(t => t.track == "receiver_top");
+        GraphRailTrack mapHgTop = moveMap.tracks.FirstOrDefault(t => t.track == "hg_top");
+        Check(moveMap.faces.SequenceEqual(new[] { "top", "side", "bottom" }) && mapReceiver != null && mapHgTop != null
+              && mapReceiver.ToX <= mapHgTop.FromX + 0.5f && moveMap.TracksOn("top").Count() == 2
+              && moveComp.Assembly.Supported.Where(n => n.def.RailMounted).All(n => moveMap.MountOf(n) != null)
+              && moveMap.mounts.All(m => m.fromX < m.toX && m.track.face == GraphWeaponAssembly.RailFace(m.track.track)),
+            "The rail map lays the rails out by face along the rifle, the receiver rail behind the handguard's top rail, with every clamped part on it: "
+            + string.Join(", ", moveMap.mounts.Select(m => m.node.def.defName + " " + m.track.track + " " + m.start + ".." + m.end)));
+        var ebrComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M14_Weapon")).TryGetComp<CompGraphModularWeapon>();
+        List<GraphWeaponPartDef> ebrParts = ebrComp.Parts.ToList();
+        Dictionary<string, int> ebrSteps = new Dictionary<string, int>(ebrComp.PartSteps);
+        foreach (string ebrPart in new[] { "HDG_M14_Chassis_EBR", "HDG_M14_EBR_TopRail", "HDG_M14_OpticMount_RM33", "HDG_M14_Optic_RMR" })
+            if (ebrParts != null && !ebrParts.Contains(Part(ebrPart)))
+                ebrParts = GraphWeaponAssembly.Install(ebrParts, Part(ebrPart), ebrSteps, out _, out _, out _, out ebrSteps);
+        if (ebrParts != null) ebrComp.SetParts(ebrParts, ebrSteps);
+        Check(ebrParts != null && ebrComp.Assembly.InSlot("optic_mount") != null
+              && ebrComp.RailOptions("optic_mount").Select(o => o.Track).SequenceEqual(new[] { "receiver_top", "hg_top" })
+              && ebrComp.TryMoveToRail("optic_mount", RailOn(ebrComp, "optic_mount", "hg_top"))
+              && ebrComp.Assembly.InSlot("optic_mount")?.PositionLink.socket.railTrack == "hg_top"
+              && ebrComp.Assembly.InSlot("optic")?.def == Part("HDG_M14_Optic_RMR") && RailsClear(ebrComp.Assembly),
+            "The M14's low reflex mount clamps onto the chassis's top handguard rail too, its sight riding along (" + RailText(ebrComp.Assembly) + ")");
+
         // Optics clamp onto the receiver rail, or ahead onto the top handguard rail when the carrying handle fills the receiver.
         var topComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A4_Weapon")).TryGetComp<CompGraphModularWeapon>();
         next = GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Optic_EXPS3"), topComp.PartSteps,
@@ -379,15 +439,17 @@ public sealed partial class Checks : GameComponent
         Check(topComp.Assembly.InSlot("optic")?.railIndex == 1 && topComp.Assembly.InSlot("magnifier")?.railIndex == 1
               && topComp.Assembly.InSlot("carry_handle") != null && topComp.RoleScores.optic == GraphOpticClass.DotMagnifier,
             "The rifle keeps both on the handguard rail as saved, and its setup reads a magnified dot sight (" + topComp.RoleScores.optic + ")");
-        Check(topComp.RailChoices("optic").Count == 2 && !topComp.TrySetPartRail("optic", 0) && topComp.Assembly.InSlot("optic").railIndex == 1,
+        GraphRailOption RailOn(CompGraphModularWeapon owner, string key, string track) => owner.RailOptions(key).FirstOrDefault(o => o.Track == track);
+        Check(topComp.RailOptions("optic").Count == 2 && !topComp.TryMoveToRail("optic", RailOn(topComp, "optic", "receiver_top"))
+              && topComp.Assembly.InSlot("optic").railIndex == 1,
             "The sight cannot move back onto the receiver while the carrying handle fills it");
         topComp.SetParts(GraphWeaponAssembly.Remove(topComp.Parts.ToList(), Part("HDG_AR15_CarryHandle"), out dropped, topComp.PartSteps));
         Check(dropped.Count == 1 && topComp.Assembly.InSlot("optic")?.railIndex == 1,
             "Taking the carrying handle off leaves the sight where it was on the handguard");
-        Check(topComp.TrySetPartRail("optic", 0) && topComp.Assembly.InSlot("optic")?.PositionLink.socket.railTrack == "receiver_top"
+        Check(topComp.TryMoveToRail("optic", RailOn(topComp, "optic", "receiver_top")) && topComp.Assembly.InSlot("optic")?.PositionLink.socket.railTrack == "receiver_top"
               && !topComp.PartSteps.ContainsKey(GraphWeaponPartDef.RailChoiceKey("optic")) && RailsClear(topComp.Assembly),
             "Moved to the receiver rail, it clamps there with nothing left to remember (" + RailText(topComp.Assembly) + ")");
-        Check(topComp.TrySetPartRail("optic", 1) && topComp.Assembly.InSlot("optic")?.railIndex == 1,
+        Check(topComp.TryMoveToRail("optic", RailOn(topComp, "optic", "hg_top")) && topComp.Assembly.InSlot("optic")?.railIndex == 1,
             "and it moves back onto the handguard rail");
         next = GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), topComp.PartSteps, out dropped, out _, out _, out topSteps);
         topped = next == null ? null : GraphWeaponAssembly.Solve(next, topSteps);
@@ -1279,6 +1341,19 @@ public sealed partial class Checks : GameComponent
         yield return 30;
         Shot("window-mk18-bottom-rail.png");
         yield return 10;
+        Check(dialog.RailMapVisible && dialog.RailMap.faces.Count == 3 && dialog.RailMap.MountOf(mk18Shown.Assembly.InSlot("HDG_AR15_Light_M600_Bottom")) != null,
+            "Selecting the light opens the rail map with the rifle's three rail faces");
+        GraphRailOption shownTopRail = mk18Shown.RailOptions("HDG_AR15_Light_M600_Bottom").FirstOrDefault(o => o.Track == "hg_top");
+        Check(shownTopRail != null && dialog.MovePartToRail("HDG_AR15_Light_M600_Bottom", shownTopRail, null)
+              && dialog.SelectedSlot == "HDG_AR15_Light_M600_Top" && mk18Shown.Assembly.InSlot("HDG_AR15_Light_M600_Top")?.PositionLink.socket.railTrack == "hg_top",
+            "Moving the light to the top rail from the window swaps in its top version and keeps it selected");
+        yield return 30;
+        Shot("window-rail-map.png");
+        yield return 10;
+        Check(dialog.Undo() && mk18Shown.Assembly.InSlot("HDG_AR15_Light_M600_Bottom") != null && mk18Shown.Parts.All(p => p != Part("HDG_AR15_Light_M600_Top")),
+            "Undo puts the light back under the bottom rail");
+        dialog.SelectSlot("HDG_AR15_Light_M600_Bottom");
+        yield return 2;
         Check(dialog.ClickTile(dialog.CatalogTiles[0]) && dialog.SelectedSlot == "rail_handguard_bottom"
               && mk18Shown.Assembly.OnRail("rail_handguard_bottom").Select(n => n.def).SequenceEqual(new[] { Part("HDG_AR15_Foregrip_TDVG") }),
             "Removing the light leaves the foregrip and goes back to the rail");

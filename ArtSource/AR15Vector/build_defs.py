@@ -574,22 +574,22 @@ PARTS = [
          description="Short ribbed polymer rail cover (3.5 in) for the side rail, leaving room forward for a weapon light.",
          layers=[L("HDG_AR15_M4A1_KacPanelSideShort", "rail_panel_side")],
          parents=[panel_link("picatinny_handguard_side", SIDE_RAIL, PANEL_SHORT)]),
-    dict(defName="HDG_AR15_RailPanel_Top_11Rib", slot=RAIL_TOP, shared=True, massKg=0.04,
+    dict(defName="HDG_AR15_RailPanel_Top_11Rib", railVariantOf="HDG_AR15_RailPanel_Side_11Rib", slot=RAIL_TOP, shared=True, massKg=0.04,
          label="11-rib upper rail panel",
          description="Full-length ribbed polymer rail cover (6.125 in) snapped onto the top handguard rail.",
          layers=[L("HDG_AR15_M4A1_KacPanelUpper", "rail_panel_top")],
          parents=[panel_link("picatinny_handguard_top", TOP_RAIL, PANEL_FULL)]),
-    dict(defName="HDG_AR15_RailPanel_Top_6Rib", slot=RAIL_TOP, shared=True, massKg=0.025,
+    dict(defName="HDG_AR15_RailPanel_Top_6Rib", railVariantOf="HDG_AR15_RailPanel_Side_6Rib", slot=RAIL_TOP, shared=True, massKg=0.025,
          label="6-rib short upper rail panel",
          description="Short ribbed polymer rail cover (3.5 in) for the rear of the top handguard rail, leaving room forward for a laser aiming module.",
          layers=[L("HDG_AR15_M4A1_KacPanelUpperShort", "rail_panel_top")],
          parents=[panel_link("picatinny_handguard_top", TOP_RAIL, PANEL_SHORT)]),
-    dict(defName="HDG_AR15_RailPanel_Bottom_11Rib", slot=RAIL_BOTTOM, shared=True, massKg=0.04,
+    dict(defName="HDG_AR15_RailPanel_Bottom_11Rib", railVariantOf="HDG_AR15_RailPanel_Side_11Rib", slot=RAIL_BOTTOM, shared=True, massKg=0.04,
          label="11-rib lower rail panel",
          description="Full-length ribbed polymer rail cover (6.125 in) snapped onto the bottom handguard rail when no foregrip is fitted.",
          layers=[L("HDG_AR15_M4A1_KacPanelLower", "rail_panel_bottom")],
          parents=[panel_link("picatinny_handguard_bottom", RAS_BOTTOM_RAIL, PANEL_FULL)]),
-    dict(defName="HDG_AR15_RailPanel_Bottom_6Rib", slot=RAIL_BOTTOM, shared=True, massKg=0.025,
+    dict(defName="HDG_AR15_RailPanel_Bottom_6Rib", railVariantOf="HDG_AR15_RailPanel_Side_6Rib", slot=RAIL_BOTTOM, shared=True, massKg=0.025,
          label="6-rib short lower rail panel",
          description="Short ribbed polymer rail cover (3.5 in) for the rear of the bottom handguard rail, sized to sit behind a vertical foregrip.",
          layers=[L("HDG_AR15_M4A1_KacPanelLowerShort", "rail_panel_bottom")],
@@ -601,13 +601,20 @@ PARTS = [
          laser=dict(color="(1,0.08,0.05,0.85)", beamWidth=0.018, dotSize=0.12, drawDot=True, maxLength=40),
          layers=[L("HDG_AR15_MK18_AnPeq15", "rail_top")],
          parents=[P("picatinny_handguard_top", TOP_RAIL, True, screws=[(1554, 137)], clamp=(1527, 1585), body=(1469, 1750))]),
-    dict(defName="HDG_AR15_Laser_ANPEQ15_Side", slot=RAIL_SIDE, shared=True, massKg=0.21,
+    dict(defName="HDG_AR15_Laser_ANPEQ15_Side", railVariantOf="HDG_AR15_Laser_ANPEQ15", slot=RAIL_SIDE, shared=True, massKg=0.21,
          label="AN/PEQ-15 aiming laser (side)",
          description="Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped to the side handguard rail.",
          laserEmitter=(1753, 199),
          laser=dict(color="(1,0.08,0.05,0.85)", beamWidth=0.018, dotSize=0.12, drawDot=True, maxLength=40),
          layers=[L("HDG_AR15_MK18_AnPeq15Side", "rail_side")],
          parents=[P("picatinny_handguard_side", SIDE_RAIL, True, screws=[(1557, 204)], clamp=(1530, 1588), body=(1472, 1753))]),
+    dict(defName="HDG_AR15_Laser_ANPEQ15_Bottom", railVariantOf="HDG_AR15_Laser_ANPEQ15", slot=RAIL_BOTTOM, shared=True, massKg=0.21,
+         label="AN/PEQ-15 aiming laser (bottom)",
+         description="Rail-mounted visible and infrared aiming laser with an integrated illuminator, clamped upside down under the bottom handguard rail.",
+         laserEmitter=(1774, 281),
+         laser=dict(color="(1,0.08,0.05,0.85)", beamWidth=0.018, dotSize=0.12, drawDot=True, maxLength=40),
+         layers=[L("HDG_AR15_MK18_AnPeq15Bottom", "rail_bottom")],
+         parents=[P("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, True, screws=[(1578, 256)], clamp=(1551, 1609), body=(1493, 1774))]),
     dict(defName="HDG_AR15_Light_M600", slot=RAIL_SIDE, shared=True, massKg=0.14,
          label="M600 scout weapon light",
          description="High-output LED weapon light with a remote pressure switch, mounted on the side handguard rail.",
@@ -617,7 +624,7 @@ PARTS = [
                          intensity=1, affectsMechanoids=False, affectsAnimals=True),
          layers=[L("HDG_AR15_MK18_SureFireM600", "rail_side")],
          parents=[P("picatinny_handguard_side", SIDE_RAIL, True, screws=[(1555, 204)], clamp=(1522, 1589), body=(1427, 1761))]),
-    dict(defName="HDG_AR15_Light_M600_Top", slot=RAIL_TOP, shared=True, massKg=0.14,
+    dict(defName="HDG_AR15_Light_M600_Top", railVariantOf="HDG_AR15_Light_M600", slot=RAIL_TOP, shared=True, massKg=0.14,
          label="M600 scout weapon light (top)",
          description="High-output LED weapon light with a remote pressure switch, mounted on the top handguard rail.",
          flashlightEmitter=(1763, 107),
@@ -626,7 +633,7 @@ PARTS = [
                          intensity=1, affectsMechanoids=False, affectsAnimals=True),
          layers=[L("HDG_AR15_MK18_SureFireM600Top", "rail_top")],
          parents=[P("picatinny_handguard_top", TOP_RAIL, True, screws=[(1554, 131)], clamp=(1518, 1590), body=(1427, 1762))]),
-    dict(defName="HDG_AR15_Light_M600_Bottom", slot=RAIL_BOTTOM, shared=True, massKg=0.14,
+    dict(defName="HDG_AR15_Light_M600_Bottom", railVariantOf="HDG_AR15_Light_M600", slot=RAIL_BOTTOM, shared=True, massKg=0.14,
          label="M600 scout weapon light (bottom)",
          description="High-output LED weapon light with a remote pressure switch, hung under the bottom handguard rail.",
          flashlightEmitter=(1787, 285),
@@ -998,6 +1005,7 @@ SETUP = {
     "HDG_AR15_Light_M600_Bottom": dict(thumbSwitch=(1466, 261)),
     "HDG_AR15_Laser_ANPEQ15": dict(thumbSwitch=(1490, 137)),
     "HDG_AR15_Laser_ANPEQ15_Side": dict(thumbSwitch=(1493, 204)),
+    "HDG_AR15_Laser_ANPEQ15_Bottom": dict(thumbSwitch=(1514, 256)),
 }
 
 
@@ -1107,6 +1115,7 @@ PART_STATS = {
     "HDG_AR15_RailPanel_Bottom_6Rib": dict(stats=ST(aimSpeed=0.2, aimStability=0.4, massPositionMeters=0.14)),
     "HDG_AR15_Laser_ANPEQ15": dict(stats=ST(aimSpeed=2.0, aimStability=1.5, mechanicalPrecision=1.0, momentOfInertia=0.002, massPositionMeters=0.24)),
     "HDG_AR15_Laser_ANPEQ15_Side": dict(stats=ST(aimSpeed=2.0, aimStability=1.5, mechanicalPrecision=1.0, momentOfInertia=0.002, massPositionMeters=0.24)),
+    "HDG_AR15_Laser_ANPEQ15_Bottom": dict(stats=ST(aimSpeed=2.0, aimStability=1.5, mechanicalPrecision=1.0, momentOfInertia=0.002, massPositionMeters=0.24)),
     "HDG_AR15_Light_M600": dict(stats=ST(aimSpeed=0.8, identificationDistanceMeters=40, momentOfInertia=0.001, massPositionMeters=0.24)),
     "HDG_AR15_Light_M600_Top": dict(stats=ST(aimSpeed=0.8, identificationDistanceMeters=40, momentOfInertia=0.001, massPositionMeters=0.24)),
     "HDG_AR15_Light_M600_Bottom": dict(stats=ST(aimSpeed=0.8, identificationDistanceMeters=40, momentOfInertia=0.001, massPositionMeters=0.24)),
@@ -1213,6 +1222,9 @@ def build():
         out.append("    <description>%s</description>" % escape(part["description"]))
         out.append("    <family>%s</family>" % FAMILY)
         out.append("    <slot>%s</slot>" % part["slot"])
+        if part.get("railVariantOf"):
+            assert part["railVariantOf"] in names, part["railVariantOf"]
+            out.append("    <railVariantOf>%s</railVariantOf>" % part["railVariantOf"])
         research = part_research(part["defName"])
         if research:
             out.append("    <requiredResearch>%s</requiredResearch>" % "".join("<li>%s</li>" % r for r in research))

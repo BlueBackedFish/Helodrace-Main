@@ -174,6 +174,8 @@
   <HDG_AR15_Laser_ANPEQ15.description>총열덮개 상부 레일에 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈.</HDG_AR15_Laser_ANPEQ15.description>
   <HDG_AR15_Laser_ANPEQ15_Side.label>AN/PEQ-15 표적지시기 (측면)</HDG_AR15_Laser_ANPEQ15_Side.label>
   <HDG_AR15_Laser_ANPEQ15_Side.description>총열덮개 측면 레일에 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈.</HDG_AR15_Laser_ANPEQ15_Side.description>
+  <HDG_AR15_Laser_ANPEQ15_Bottom.label>AN/PEQ-15 표적지시기 (하부)</HDG_AR15_Laser_ANPEQ15_Bottom.label>
+  <HDG_AR15_Laser_ANPEQ15_Bottom.description>총열덮개 하부 레일 아래에 거꾸로 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈.</HDG_AR15_Laser_ANPEQ15_Bottom.description>
   <HDG_AR15_Light_M600.label>M600 스카웃 전술 조명</HDG_AR15_Light_M600.label>
   <HDG_AR15_Light_M600.description>원격 압력 스위치가 연결된 측면 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600.description>
   <HDG_AR15_Light_M600_Top.label>M600 스카웃 전술 조명 (상부)</HDG_AR15_Light_M600_Top.label>

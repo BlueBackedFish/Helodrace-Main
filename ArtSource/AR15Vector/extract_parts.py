@@ -269,7 +269,8 @@ def draw_springs(parts, size):
 # Rail devices drawn only over the top rail, mirrored to hang under the bottom rail: the source picture,
 # the mirrored picture and where it goes (top-left on the canvas). The top rail's surface (y 130) falls on
 # the bottom rail's (y 262), one rail slot (24 px) further forward on the bottom rail's slot grid.
-UNDER_RAIL = [("HDG_AR15_MK18_SureFireM600Top", "HDG_AR15_MK18_SureFireM600Bottom", 1361, 248)]
+UNDER_RAIL = [("HDG_AR15_MK18_SureFireM600Top", "HDG_AR15_MK18_SureFireM600Bottom", 1361, 248),
+              ("HDG_AR15_MK18_AnPeq15", "HDG_AR15_MK18_AnPeq15Bottom", 1493, 242)]
 
 
 def mirror_under_rail():

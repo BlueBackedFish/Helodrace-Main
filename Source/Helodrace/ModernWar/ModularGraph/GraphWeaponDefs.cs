@@ -322,6 +322,39 @@ namespace Helodrace.ModernWar.ModularGraph
             int at = stepKey.IndexOf('@');
             return at < 0 ? stepKey : stepKey.Substring(0, at);
         }
+
+        /// <summary>
+        /// The same device drawn for another rail (a light seen from its side, from above, or hung upside down):
+        /// the part this one is the version of. Moving the part between rails swaps it for the version there.
+        /// </summary>
+        public GraphWeaponPartDef railVariantOf;
+
+        private static Dictionary<GraphWeaponPartDef, List<GraphWeaponPartDef>> railGroups;
+
+        /// <summary>This device in every rail version, its own version first.</summary>
+        public List<GraphWeaponPartDef> RailGroup
+        {
+            get
+            {
+                if (railGroups == null)
+                {
+                    railGroups = new Dictionary<GraphWeaponPartDef, List<GraphWeaponPartDef>>();
+                    foreach (GraphWeaponPartDef part in DefDatabase<GraphWeaponPartDef>.AllDefs)
+                    {
+                        GraphWeaponPartDef root = part.railVariantOf ?? part;
+                        if (!railGroups.TryGetValue(root, out List<GraphWeaponPartDef> group))
+                            railGroups[root] = group = new List<GraphWeaponPartDef>();
+                        if (part == root) group.Insert(0, part);
+                        else group.Add(part);
+                    }
+                }
+                var result = new List<GraphWeaponPartDef> { this };
+                if (railGroups.TryGetValue(railVariantOf ?? this, out List<GraphWeaponPartDef> members))
+                    foreach (GraphWeaponPartDef member in members)
+                        if (member != this) result.Add(member);
+                return result;
+            }
+        }
         public List<GraphPartLayer> layers = new List<GraphPartLayer>();
         public List<GraphPartLink> parents = new List<GraphPartLink>();
         public List<GraphSocket> sockets = new List<GraphSocket>();
@@ -485,11 +518,18 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (link.body != null && link.body.min > link.body.max) yield return "parent link " + link.type + " has a body running backwards";
                 if (!link.RailMount && (link.clamp != null || link.body != null)) yield return "parent link " + link.type + " has a clamp or body but no screws";
                 if (!link.RailMount && link.otherRails.Count > 0) yield return "parent link " + link.type + " lists other rails but has no screws";
+                if (railVariantOf != null && link.positions && !link.RailMount) yield return "a rail version must clamp onto its rail";
                 if (!link.positions) continue;
                 positioning++;
                 if (link.anchor == null) yield return "positioning link " + link.type + " needs an anchor";
             }
             if (positioning > 1) yield return "only one parent link can position the part";
+            if (railVariantOf != null)
+            {
+                if (railVariantOf.railVariantOf != null) yield return "railVariantOf " + railVariantOf.defName + " is itself a version of another part";
+                if (railVariantOf.family != family) yield return "railVariantOf " + railVariantOf.defName + " is in another family";
+                if (!railVariantOf.RailMounted) yield return "railVariantOf " + railVariantOf.defName + " is not rail-mounted";
+            }
             if (gripKind != GraphGripKind.None && gripKind != GraphGripKind.Bipod && gripPoint == null) yield return gripKind + " grip needs a gripPoint";
             if (supportHand != null && supportHand.min >= supportHand.max) yield return "supportHand must run rear to front";
             if (supportHand != null && supportHandHeight == null) yield return "supportHand needs supportHandHeight (top~underside)";

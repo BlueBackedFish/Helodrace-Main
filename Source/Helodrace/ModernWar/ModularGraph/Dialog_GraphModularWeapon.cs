@@ -1142,6 +1142,7 @@ namespace Helodrace.ModernWar.ModularGraph
             AddToggle("HDG_Toggle_SlowMotion".Translate(), null, () => slowMotion, value => slowMotion = value);
             AddToggle("HDG_Toggle_SlotBoxes".Translate(), null, () => showSlotBoxes, value => showSlotBoxes = value);
             AddToggle("HDG_Toggle_Links".Translate(), null, () => showLinks, value => showLinks = value);
+            AddToggle("HDG_Toggle_RailMap".Translate(), "HDG_Toggle_RailMap_Desc".Translate(), () => pinRailMap, value => pinRailMap = value);
             AddButton("HDG_Button_ResetView".Translate(), "HDG_Button_ResetView_Desc".Translate(), ResetView);
             float x = rect.x, y = rect.y;
             foreach ((float width, Action<Rect> draw) in items)
