@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HarmonyLib;
+using Helodrace;
 using Helodrace.ModernWar;
 using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
@@ -418,6 +419,24 @@ public sealed partial class Checks : GameComponent
               && ebrComp.Assembly.InSlot("optic_mount")?.PositionLink.socket.railTrack == "hg_top"
               && ebrComp.Assembly.InSlot("optic")?.def == Part("HDG_M14_Optic_RMR") && RailsClear(ebrComp.Assembly),
             "The M14's low reflex mount clamps onto the chassis's top handguard rail too, its sight riding along (" + RailText(ebrComp.Assembly) + ")");
+        // The EBR chassis's top rail runs its whole length; the cantilever top rail clamps onto its rear and sits in the receiver.
+        GraphPartNode ebrTopRail = ebrComp.Assembly.InSlot("top_rail");
+        GraphRailTrack ebrHgTop = GraphRailMap.Build(ebrComp.Assembly).tracks.FirstOrDefault(t => t.track == "hg_top");
+        bool topRailClamped = ebrTopRail != null && ebrTopRail.CurrentTrackRange(out string topRailTrack, out int topRailStart, out _)
+            && topRailTrack == "hg_top" && topRailStart <= ebrHgTop?.first + 1;
+        Check(ebrHgTop != null && ebrHgTop.last - ebrHgTop.first + 1 == 28 && topRailClamped && !ebrTopRail.IsAdjustable
+              && ebrTopRail.links.Any(l => l.socket.type == "m14_stripper_clip") && Math.Abs(ebrTopRail.shift.X) < 0.5f && Math.Abs(ebrTopRail.shift.Y) < 0.5f
+              && RailsClear(ebrComp.Assembly),
+            "The EBR chassis's top rail runs 28 slots, and the cantilever rail clamps fixed onto its rear while seated in the receiver ("
+            + RailText(ebrComp.Assembly) + $", shift {ebrTopRail?.shift}, rail {ebrHgTop?.first}..{ebrHgTop?.last})");
+        List<GraphWeaponPartDef> bareRail = GraphWeaponAssembly.Remove(ebrComp.Parts.ToList(), Part("HDG_M14_EBR_TopRail"), out List<GraphWeaponPartDef> bareDropped, ebrComp.PartSteps);
+        bareRail = GraphWeaponAssembly.Install(bareRail.Where(p => p.slot != "optic" && p.slot != "optic_mount").ToList(), Part("HDG_AR15_Optic_EXPS3"),
+            out List<GraphWeaponPartDef> bareOut, out _);
+        GraphWeaponAssembly bareSolved = bareRail == null ? null : GraphWeaponAssembly.Solve(bareRail);
+        GraphPartNode bareSight = bareSolved?.InSlot("optic");
+        Check(bareSight != null && bareSight.CurrentTrackRange(out string bareTrack, out int bareStart, out _) && bareTrack == "hg_top" && RailsClear(bareSolved),
+            "Without the cantilever rail, a sight clamps onto the chassis's own top rail ("
+            + (bareSolved == null ? "none" : RailText(bareSolved)) + ")");
 
         // Optics clamp onto the receiver rail, or ahead onto the top handguard rail when the carrying handle fills the receiver.
         var topComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M16A4_Weapon")).TryGetComp<CompGraphModularWeapon>();
@@ -1095,7 +1114,9 @@ public sealed partial class Checks : GameComponent
         var holders = new List<Pawn>();
         foreach ((string rifle, Rot4 facing, int dz) in new[] { ("HD_Gun_M4A1_Weapon", Rot4.East, 1), ("HD_Gun_M16A2_Weapon", Rot4.West, -1) })
         {
-            var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
+            // Helod colonists: their painted skin is what the hands have to match.
+            var request = new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamedSilentFail("HD_WW_HelodColonist") ?? PawnKindDefOf.Colonist,
+                Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true,
                 fixedBiologicalAge: 25, fixedChronologicalAge: 25);
             Pawn pawn = PawnGenerator.GeneratePawn(request);
             pawn.equipment.DestroyAllEquipment();
@@ -1151,10 +1172,55 @@ public sealed partial class Checks : GameComponent
                   && Math.Abs(drawnOff.x - support.Value.X) < 0.001f && Math.Abs(drawnOff.z - support.Value.Y) < 0.001f,
                 $"Show Me Your Hands draws the hands on the graph rifle: firing ({drawnMain.x:0.000}, {drawnMain.z:0.000}) for ({firing.X:0.000}, {firing.Y:0.000}), "
                 + $"support ({drawnOff.x:0.000}, {drawnOff.z:0.000}) for {support}");
-            Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 3.5f);
+            // Bare Helod hands take the tone of the skin gene, not the white the painted skin is held at.
+            foreach (Pawn holder in holders)
+            {
+                ThingComp handDrawer = holder.AllComps.FirstOrDefault(c => drawerType != null && drawerType.IsInstanceOfType(c));
+                var handColor = handDrawer == null ? default : (UnityEngine.Color)AccessTools.Property(drawerType, "HandColor").GetValue(handDrawer);
+                UnityEngine.Color tone = HelodSkin.Tone(holder);
+                Check(!HelodRace.IsHelod(holder) || Math.Abs(handColor.r - tone.r) < 0.01f && Math.Abs(handColor.g - tone.g) < 0.01f && Math.Abs(handColor.b - tone.b) < 0.01f
+                      && handColor.b < 0.95f,
+                    $"{holder.LabelShort}'s hands take the tone of {HelodSkin.ActiveGene(holder)?.defName ?? "the default skin"} ({handColor}, skin color held at {holder.story.SkinColor})");
+            }
+            // The hands lie over the rifle: they are reported at its topmost part's height.
+            var locations = AccessTools.Field(GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.ShowMeYourHandsMain"), "weaponLocations")?.GetValue(null) as System.Collections.IDictionary;
+            var probe = new System.Numerics.Vector3(holders[0].DrawPos.x, holders[0].DrawPos.y + 0.02f, holders[0].DrawPos.z);
+            GraphWeaponWorldRenderer.DrawAiming(heldComp, holders[0].equipment.Primary, probe, 90f);
+            object saved = locations?[holders[0].equipment.Primary];
+            // Show Me Your Hands keeps the location relative to the holder's draw position.
+            float savedY = saved == null ? float.NaN : ((Tuple<UnityEngine.Vector3, float>)saved).Item1.y + holders[0].DrawPos.y;
+            float rifleTop = GraphWeaponWorldRenderer.TopAltitude(heldComp);
+            Check(saved != null && rifleTop > 0.008f && Math.Abs(savedY - probe.Y - rifleTop) < 0.0005f,
+                $"The hands are reported at the rifle's top part ({savedY - probe.Y:0.0000} over its draw position, top part at {rifleTop:0.0000})");
+            var handMesh = (UnityEngine.Mesh)AccessTools.Method(GenTypes.GetTypeInAnyAssembly("ShowMeYourHands.ShowMeYourHandsMain"), "GetMeshFromPawn")
+                .Invoke(null, new object[] { holders[0], false });
+            Check(handMesh != null && handMesh.bounds.size.x < 0.5f,
+                $"Hands on a graph rifle are drawn small enough to sit on its grip ({handMesh?.bounds.size.x:0.000} cells wide)");
+            Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
+            Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 2.2f);
             yield return 30;
             Shot("map-held-hands.png");
             yield return 10;
+        }
+
+        // A reload clip moves the hands: the support hand follows the clip's hand, and leaves the rifle while the clip has
+        // it off at the pouch; the firing hand rides the rifle as the clip tilts it.
+        {
+            GraphWeaponAnimDef clip = DefDatabase<GraphWeaponAnimDef>.AllDefs.FirstOrDefault(d => d.MovesHand(false) && d.Fits(heldComp.Frame));
+            heldComp.TryGetHands(out System.Numerics.Vector2 restFiring, out System.Numerics.Vector2? restSupport);
+            var sample = new GraphAnimSample { def = clip };
+            sample.left = new GraphAnimSample.Hand { visible = true, position = new System.Numerics.Vector2(900f, 700f) };
+            sample.weapon = new GraphAnimSample.Move { offset = new System.Numerics.Vector2(0f, -40f) };
+            heldComp.RecordAnimSample(sample);
+            heldComp.TryGetHands(out System.Numerics.Vector2 clipFiring, out System.Numerics.Vector2? clipSupport);
+            System.Numerics.Vector2 expected = GraphWeaponWorldRenderer.CanvasToLocal(heldComp, GraphWeaponAnimPose.HandCanvas(sample, heldComp, sample.left));
+            sample.left.visible = false;
+            heldComp.TryGetHands(out _, out System.Numerics.Vector2? awaySupport);
+            heldComp.RecordAnimSample(null);
+            heldComp.TryGetHands(out System.Numerics.Vector2 afterFiring, out _);
+            Check(clip != null && clipSupport.HasValue && System.Numerics.Vector2.Distance(clipSupport.Value, expected) < 0.001f
+                  && clipFiring.Y > restFiring.Y + 0.01f && !awaySupport.HasValue && System.Numerics.Vector2.Distance(afterFiring, restFiring) < 0.0001f,
+                $"During {clip?.defName} the support hand follows the clip ({clipSupport} for {expected}), is off the rifle while hidden, and the firing hand rises with the rifle ({restFiring.Y:0.000} -> {clipFiring.Y:0.000})");
         }
         // Bolt hold-open: the last round leaves the carrier on the bolt catch until an empty reload releases it.
         Check(Math.Abs(GraphWeaponAnimator.HoldOpenAt(0.2f) - GraphWeaponAnimator.RearStroke(0.2f)) < 1e-5f

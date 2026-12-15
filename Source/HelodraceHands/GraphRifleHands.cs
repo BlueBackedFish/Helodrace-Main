@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using Helodrace;
 using Helodrace.ModernWar.ModularGraph;
 using ShowMeYourHands;
 using Verse;
@@ -28,12 +29,60 @@ namespace HelodraceHands
             AccessTools.MethodDelegate<Func<Thing, UnityEngine.Vector3, float, bool>>(
                 AccessTools.Method(typeof(PawnRenderer_DrawEquipmentAiming), "TrySaveWeaponLocation"));
 
-        private static void Postfix(Thing equipment, System.Numerics.Vector3 drawLoc, float aimAngle)
+        private static void Postfix(CompGraphModularWeapon comp, Thing equipment, System.Numerics.Vector3 drawLoc, float aimAngle)
         {
+            // Show Me Your Hands draws the hands a hair above or below the reported position; the rifle's parts are stacked
+            // above its draw position by layer, so the hands are reported at its top to lie over the rifle, not under it.
+            float top = GraphWeaponWorldRenderer.TopAltitude(comp);
             // Show Me Your Hands' contract: the draw position as UnityEngine.Vector3, made here at the boundary only.
-            SaveLocation(equipment, new UnityEngine.Vector3(drawLoc.X, drawLoc.Y, drawLoc.Z), aimAngle);
+            SaveLocation(equipment, new UnityEngine.Vector3(drawLoc.X, drawLoc.Y + top, drawLoc.Z), aimAngle);
             if (!PawnRenderer_DrawEquipmentAiming.WasWeaponDrawn(equipment)) PawnRenderer_DrawEquipmentAiming.RecordWeaponDraw(equipment);
         }
+    }
+
+    /// <summary>
+    /// Show Me Your Hands sizes its hands for vanilla weapon pictures, which are drawn far larger than a pawn holds a graph
+    /// rifle; on a graph rifle the hands are drawn smaller, to sit around its grip and handguard.
+    /// </summary>
+    [HarmonyPatch(typeof(ShowMeYourHandsMain), nameof(ShowMeYourHandsMain.GetMeshFromPawn))]
+    internal static class GraphRifleHandSizePatch
+    {
+        /// <summary>Hand size on a graph rifle, as a share of Show Me Your Hands' own.</summary>
+        private const float GraphRifleScale = 0.6f;
+        private static readonly System.Collections.Generic.Dictionary<(float, bool), UnityEngine.Mesh> meshes =
+            new System.Collections.Generic.Dictionary<(float, bool), UnityEngine.Mesh>();
+
+        private static void Postfix(Pawn pawn, bool flipped, ref UnityEngine.Mesh __result)
+        {
+            if (__result == null || pawn?.equipment?.Primary?.TryGetComp<CompGraphModularWeapon>()?.Frame == null) return;
+            float size = __result.bounds.size.x * GraphRifleScale;
+            size = (float)Math.Round(size, 3);
+            if (!meshes.TryGetValue((size, flipped), out UnityEngine.Mesh mesh))
+            {
+                mesh = MeshMakerPlanes.NewPlaneMesh(size, flipped);
+                meshes[(size, flipped)] = mesh;
+            }
+            __result = mesh;
+        }
+    }
+
+    /// <summary>
+    /// Show Me Your Hands tints its hands with the pawn's skin color. A Helod's skin color is held white so that its painted
+    /// skin textures are not tinted, which would draw white hands: bare Helod hands take the tone of the skin gene instead.
+    /// Gloves and artificial hands keep their own colors.
+    /// </summary>
+    [HarmonyPatch(typeof(HandDrawer), "getHandColor")]
+    internal static class HelodHandColorPatch
+    {
+        private static void Postfix(Pawn pawn, ref bool hasGloves, ref UnityEngine.Color secondColor, ref UnityEngine.Color __result)
+        {
+            if (hasGloves || !HelodRace.IsHelod(pawn)) return;
+            UnityEngine.Color tone = HelodSkin.Tone(pawn);
+            if (IsWhite(__result)) __result = tone;
+            if (IsWhite(secondColor)) secondColor = tone;
+        }
+
+        private static bool IsWhite(UnityEngine.Color color) => color.r > 0.99f && color.g > 0.99f && color.b > 0.99f;
     }
 
     /// <summary>

@@ -240,6 +240,25 @@ namespace Helodrace.ModernWar.ModularGraph
         /// Where the hands hold the rifle now, in its own plane (x toward the muzzle, y up), cells from where it is drawn:
         /// for mods that draw hands on weapons.
         /// </summary>
+        private GraphAnimSample drawnSample;
+        private int drawnSampleFrame = -1;
+
+        /// <summary>The clip moment the rifle was last drawn at (null when no clip plays), for the hands drawn after it.</summary>
+        public void RecordAnimSample(GraphAnimSample sample)
+        {
+            drawnSample = sample;
+            drawnSampleFrame = RealTime.frameCount;
+        }
+
+        /// <summary>The clip moment drawn this frame, if a clip is playing.</summary>
+        public GraphAnimSample DrawnAnimSample => drawnSampleFrame == RealTime.frameCount && drawnSample?.def != null ? drawnSample : null;
+
+        /// <summary>
+        /// Where the hands hold the rifle, in cells from its draw centre (x toward the muzzle, y up): the firing hand on the
+        /// pistol grip and the support hand where the hold puts it. While a reload or other clip plays, a hand the clip moves
+        /// follows it (the support hand is left out while the clip has it off the rifle), and the others ride the rifle as
+        /// the clip tilts it.
+        /// </summary>
         public bool TryGetHands(out System.Numerics.Vector2 firing, out System.Numerics.Vector2? support)
         {
             firing = default;
@@ -247,9 +266,21 @@ namespace Helodrace.ModernWar.ModularGraph
             if (Frame == null) return false;
             System.Numerics.Vector2? grip = FiringHand;
             if (grip == null) return false;
-            firing = GraphWeaponWorldRenderer.CanvasToLocal(this, grip.Value);
-            System.Numerics.Vector2? hand = ActiveSupportHand;
-            if (hand.HasValue) support = GraphWeaponWorldRenderer.CanvasToLocal(this, hand.Value);
+            System.Numerics.Vector2 firingCanvas = grip.Value;
+            System.Numerics.Vector2? supportCanvas = ActiveSupportHand;
+            GraphAnimSample sample = DrawnAnimSample;
+            if (sample != null)
+            {
+                firingCanvas = sample.def.MovesHand(true) && sample.right.visible
+                    ? GraphWeaponAnimPose.HandCanvas(sample, this, sample.right)
+                    : GraphWeaponAnimPose.WeaponCanvas(sample, this, firingCanvas);
+                if (sample.def.MovesHand(false))
+                    supportCanvas = sample.left.visible ? GraphWeaponAnimPose.HandCanvas(sample, this, sample.left) : null;
+                else if (supportCanvas.HasValue)
+                    supportCanvas = GraphWeaponAnimPose.WeaponCanvas(sample, this, supportCanvas.Value);
+            }
+            firing = GraphWeaponWorldRenderer.CanvasToLocal(this, firingCanvas);
+            if (supportCanvas.HasValue) support = GraphWeaponWorldRenderer.CanvasToLocal(this, supportCanvas.Value);
             return true;
         }
 

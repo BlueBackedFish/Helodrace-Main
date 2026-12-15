@@ -333,6 +333,7 @@ namespace Helodrace.ModernWar.ModularGraph
             comp.RecordAim(pose);
             ModularWeaponAimingPoseUtility.Record(equipment, pose.origin, aimAngle, pose.bodyAngle, pose.flipped, recoilActive);
             GraphAnimSample sample = GraphWeaponAnimPlayer.Sample(comp, equipment);
+            comp.RecordAnimSample(sample);
             GraphWeaponPose parts = comp.CurrentPose();
             if (sample != null) GraphWeaponAnimPose.Override(sample, ref parts);
             Draw(comp, pose.origin, pose.bodyAngle, pose.flipped, pose.flipped ? MeshPool.plane10Flip : MeshPool.plane10, parts, sample);
@@ -341,6 +342,16 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>A point on the source canvas, in world space for a drawn pose (map ground altitude).</summary>
         /// <summary>A point on the source canvas in the rifle's own plane (x toward the muzzle, y up), cells from its draw centre.</summary>
         public static Vector2 CanvasToLocal(CompGraphModularWeapon comp, Vector2 canvas) => Local(canvas, ReferenceCenter(comp.Frame), false);
+
+        /// <summary>Height above the rifle's draw position of its topmost part (the parts are stacked by layer).</summary>
+        public static float TopAltitude(CompGraphModularWeapon comp)
+        {
+            float top = 0f;
+            foreach (GraphPartNode node in comp.Assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                    top = Math.Max(top, layer.layer * LayerAltitudeStep);
+            return top + TipAltitude;
+        }
 
         public static Vector3 CanvasToWorld(CompGraphModularWeapon comp, Vector2 canvas, GraphAimPose pose)
         {

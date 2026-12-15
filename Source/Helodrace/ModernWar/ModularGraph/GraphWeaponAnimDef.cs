@@ -147,6 +147,15 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<GraphAnimTrack> tracks = new List<GraphAnimTrack>();
         public List<GraphAnimEvent> events = new List<GraphAnimEvent>();
 
+        /// <summary>Whether the clip moves the left (support) or right (firing) hand.</summary>
+        public bool MovesHand(bool right)
+        {
+            string target = right ? "hand:right" : "hand:left";
+            foreach (GraphAnimTrack track in tracks)
+                if (track.target == target) return true;
+            return false;
+        }
+
         public bool Fits(GraphWeaponFrameDef frame) => Fits(frame, null);
 
         public bool Fits(GraphWeaponFrameDef frame, GraphWeaponAssembly assembly)

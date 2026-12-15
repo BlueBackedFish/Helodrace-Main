@@ -10,6 +10,11 @@ namespace Helodrace
     public sealed class HelodSkinExtension : DefModExtension
     {
         public string folder;
+        /// <summary>
+        /// The skin's tone as painted on its body textures, for things drawn as plain tinted shapes (hands drawn by other
+        /// mods). The pawn's skin color itself stays white so the painted textures are not tinted.
+        /// </summary>
+        public Color handColor = HelodSkin.FairTone;
     }
 
     public sealed class HelodSkinWeight
@@ -61,6 +66,19 @@ namespace Helodrace
         }
 
         public static bool IsSkinGene(GeneDef def) => def != null && def.HasModExtension<HelodSkinExtension>();
+
+        /// <summary>The default painted skin (fair), as sampled from the default body textures.</summary>
+        public static readonly Color FairTone = new Color(0.976f, 0.812f, 0.753f);
+        /// <summary>The grey of the ghoul skin textures.</summary>
+        public static readonly Color GhoulTone = new Color(0.79f, 0.79f, 0.79f);
+
+        /// <summary>The tone of the pawn's painted skin: its skin gene's, or the default fair skin.</summary>
+        public static Color Tone(Pawn pawn)
+        {
+            if (pawn == null) return FairTone;
+            if (pawn.IsGhoul) return GhoulTone;
+            return ActiveGene(pawn)?.GetModExtension<HelodSkinExtension>().handColor ?? FairTone;
+        }
 
         public static GeneDef ActiveGene(Pawn pawn)
         {

@@ -25,6 +25,12 @@ namespace Helodrace.ModernWar.ModularGraph
             link.Footprint(socket.stepPixels, out int min, out int max);
             minStep = socket.minStep - min;
             maxStep = socket.maxStep - max;
+            // A clamp also fixed to another part stays where it was drawn, if the rail reaches it.
+            if (link.fixedStep)
+            {
+                if (link.defaultStep < minStep || link.defaultStep > maxStep) maxStep = minStep - 1;
+                else minStep = maxStep = link.defaultStep;
+            }
         }
 
         /// <summary>Rail slots the clamp takes at <paramref name="step"/>, in track coordinates.</summary>

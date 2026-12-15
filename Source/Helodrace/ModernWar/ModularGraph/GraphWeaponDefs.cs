@@ -171,6 +171,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<string> otherRails = new List<string>();
         /// <summary>Preferred discrete step when the part is freshly installed (0 = authored position).</summary>
         public int defaultStep;
+        /// <summary>
+        /// Rail mounts: the clamp stays at <see cref="defaultStep"/>, because the part is fixed to another part as well
+        /// (a cantilever rail clamped to the handguard rail and seated in the receiver).
+        /// </summary>
+        public bool fixedStep;
 
         public bool RailMount => screws.Count > 0;
 
@@ -519,6 +524,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (!link.RailMount && (link.clamp != null || link.body != null)) yield return "parent link " + link.type + " has a clamp or body but no screws";
                 if (!link.RailMount && link.otherRails.Count > 0) yield return "parent link " + link.type + " lists other rails but has no screws";
                 if (railVariantOf != null && link.positions && !link.RailMount) yield return "a rail version must clamp onto its rail";
+                if (link.fixedStep && !link.RailMount) yield return "parent link " + link.type + " is fixed on a rail but has no screws";
                 if (!link.positions) continue;
                 positioning++;
                 if (link.anchor == null) yield return "positioning link " + link.type + " needs an anchor";

@@ -88,6 +88,18 @@ namespace Helodrace.ModernWar.ModularGraph
             add(layer, center, angle);
         }
 
+        /// <summary>A point of the rifle as drawn at this moment of the clip (the clip may tilt and lift the whole rifle).</summary>
+        public static Vector2 WeaponCanvas(GraphAnimSample sample, CompGraphModularWeapon comp, Vector2 canvas)
+        {
+            float angle = 0f;
+            Transform(WeaponMatrix(sample, comp), ref canvas, ref angle);
+            return canvas;
+        }
+
+        /// <summary>Where a hand of the clip is on the canvas at this moment.</summary>
+        public static Vector2 HandCanvas(GraphAnimSample sample, CompGraphModularWeapon comp, GraphAnimSample.Hand hand)
+            => WeaponCanvas(sample, comp, hand.position);
+
         private static GraphPartLayer Hand(GraphWeaponAnimDef def, bool right)
             => new GraphPartLayer { texPath = def.handTexPath, size = def.handSize, layer = def.handLayer + (right ? 0.01f : 0f) };
 

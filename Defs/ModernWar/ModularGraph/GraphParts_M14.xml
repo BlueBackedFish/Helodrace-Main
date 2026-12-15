@@ -492,8 +492,7 @@
     </parents>
     <sockets>
       <li><type>m14_ebr_buttstock_mount</type><point>815,255</point></li>
-      <li><type>m14_ebr_top_rail_front</type><point>1500,140</point></li>
-      <li><type>picatinny_handguard_top</type><point>1905,123</point><stepPixels>24</stepPixels><minStep>-15</minStep><maxStep>2</maxStep><railTrack>hg_top</railTrack><trackOriginStep>15</trackOriginStep></li>
+      <li><type>picatinny_handguard_top</type><point>1905,123</point><stepPixels>24</stepPixels><minStep>-25</minStep><maxStep>2</maxStep><railTrack>hg_top</railTrack><trackOriginStep>25</trackOriginStep></li>
       <li><type>picatinny_handguard_side</type><point>1959,215</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>1</maxStep><railTrack>hg_side</railTrack><trackOriginStep>8</trackOriginStep></li>
       <li><type>picatinny_handguard_bottom</type><point>1968,297</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>0</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
     </sockets>
@@ -609,9 +608,12 @@
     </layers>
     <parents>
       <li>
-        <type>m14_ebr_top_rail_front</type>
+        <type>picatinny_handguard_top</type>
         <positions>true</positions>
-        <anchor>1500,140</anchor>
+        <anchor>1905,123</anchor>
+        <screws><li>1382,125</li><li>1516,125</li></screws>
+        <clamp>1306~1543</clamp>
+        <fixedStep>true</fixedStep>
       </li>
       <li>
         <type>m14_stripper_clip</type>

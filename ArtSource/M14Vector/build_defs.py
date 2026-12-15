@@ -75,7 +75,6 @@ MUZZLE_18 = (2364, 183)
 
 WOOD_HANDGUARD_SEAT = (1680, 170)
 EBR_BUTTSTOCK_MOUNT = (815, 255)
-EBR_TOP_RAIL_FRONT = (1500, 140)
 EBR_GRIP_MOUNT = (720, 345)
 EBR_STOCK_TUBE = (636, 260)
 # Vector-measured Picatinny rails matching AR-15's 24 px/slot spec (receiver rail y = top+5, handguard top y = top, side y = center, bottom y = bottom-5).
@@ -389,10 +388,9 @@ PARTS = [
         parents=[P("m14_stock", STOCK_SEAT, True)],
         sockets=[
             S("m14_ebr_buttstock_mount", EBR_BUTTSTOCK_MOUNT),
-            S("m14_ebr_top_rail_front", EBR_TOP_RAIL_FRONT),
-            # Exposed forward handguard top rail: 18 teeth (17 slots, x=1545..1961, y=123).
-            S("picatinny_handguard_top", EBR_HG_TOP_RAIL, stepPixels=24, minStep=-15, maxStep=2,
-              railTrack="hg_top", trackOriginStep=15),
+            # Full handguard top rail: 28 slots (teeth x=1306..1961, y=123); the cantilever top rail clamps onto its rear.
+            S("picatinny_handguard_top", EBR_HG_TOP_RAIL, stepPixels=24, minStep=-25, maxStep=2,
+              railTrack="hg_top", trackOriginStep=25),
             # Front side rail: 10 ribs / 9 slots (x=1759..1986, center y=215).
             S("picatinny_handguard_side", EBR_HG_SIDE_RAIL, stepPixels=24, minStep=-8, maxStep=1,
               railTrack="hg_side", trackOriginStep=8),
@@ -469,7 +467,9 @@ PARTS = [
         description="Picatinny optics rail bridging the EBR handguard and the receiver's stripper-clip dovetail.",
         layers=[L("g_m14_ebr_top_rail", "ebr_top_rail")],
         parents=[
-            P("m14_ebr_top_rail_front", EBR_TOP_RAIL_FRONT, True),
+            # Clamped fixed onto the rear of the handguard top rail; its screws, clamp and fixedStep are kept in the XML
+            # (this generator predates screw-based rail mounting).
+            P("picatinny_handguard_top", EBR_HG_TOP_RAIL, True),
             P("m14_stripper_clip"),
         ],
         sockets=[
