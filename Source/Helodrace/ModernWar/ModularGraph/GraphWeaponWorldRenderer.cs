@@ -111,10 +111,20 @@ namespace Helodrace.ModernWar.ModularGraph
                     Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
                     Vector2 size = layer.size.Value;
                     float angle = layer.rotation;
+                    // Where the layer turns: its pivot, carried back with the carrier for a bolt handle.
+                    Vector2 pivotShift = node.shift;
                     switch (layer.motion)
                     {
                         case GraphPartMotion.BoltCarrier:
                             center.X -= pose.carrierTravel * comp.Frame.carrierTravel;
+                            break;
+                        case GraphPartMotion.BoltHandle:
+                            center.X -= pose.carrierTravel * comp.Frame.carrierTravel;
+                            pivotShift.X -= pose.carrierTravel * comp.Frame.carrierTravel;
+                            angle = pose.boltLift * layer.swing;
+                            break;
+                        case GraphPartMotion.Lever:
+                            angle = pose.leverThrow * layer.swing;
                             break;
                         case GraphPartMotion.Trigger:
                             angle = pose.triggerAngle;
@@ -138,7 +148,7 @@ namespace Helodrace.ModernWar.ModularGraph
                             break;
                     }
                     if (angle != 0f && layer.pivot != null)
-                        center = RotateScreenClockwise(center, layer.pivot.Value + node.shift, angle);
+                        center = RotateScreenClockwise(center, layer.pivot.Value + pivotShift, angle);
                     if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle, slot = node.def.slot });
                 }
@@ -380,6 +390,11 @@ namespace Helodrace.ModernWar.ModularGraph
                     Vector2 center = part.silhouette.center;
                     float angle = 0f;
                     if (part.kind == GraphWeaponOutline.ClipPartKind.Handle) center.X -= pose.handleTravel * comp.Frame.carrierTravel;
+                    else if (part.kind == GraphWeaponOutline.ClipPartKind.Lever && part.pivot != null)
+                    {
+                        angle = pose.leverThrow * part.swing;
+                        center = RotateScreenClockwise(center, part.pivot.Value + part.node.shift, angle);
+                    }
                     else if (part.kind == GraphWeaponOutline.ClipPartKind.LauncherBarrel) center.X += pose.launcherTravel * part.node.def.launcherTravel;
                     bool shown = part.kind == GraphWeaponOutline.ClipPartKind.Spare
                         ? GraphWeaponAnimPose.ApplySpare(sample, comp, part.node, ref center, ref angle)
@@ -514,6 +529,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public float handleTravel;
         /// <summary>Underbarrel launcher barrel slid forward, 0..1 of its travel (driven by LauncherReload clips).</summary>
         public float launcherTravel;
+        /// <summary>Manual bolt handle lifted, 0..1 of its swing (only animation clips move it).</summary>
+        public float boltLift;
+        /// <summary>Lever thrown, 0..1 of its swing (only animation clips move it).</summary>
+        public float leverThrow;
 
         public static readonly GraphWeaponPose Rest = default;
 

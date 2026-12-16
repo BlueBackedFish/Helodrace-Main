@@ -63,6 +63,8 @@ namespace Helodrace.ModernWar.ModularGraph
             if (sample.trigger != null) pose.triggerAngle = sample.trigger.Value;
             if (sample.hammer != null) pose.hammerAngle = sample.hammer.Value;
             if (sample.launcher != null) pose.launcherTravel = sample.launcher.Value;
+            if (sample.lift != null) pose.boltLift = sample.lift.Value;
+            if (sample.lever != null) pose.leverThrow = sample.lever.Value;
         }
 
         /// <summary>Visible hands, when the clip has a hand picture.</summary>

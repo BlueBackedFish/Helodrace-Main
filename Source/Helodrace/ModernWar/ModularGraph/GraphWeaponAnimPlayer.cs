@@ -290,6 +290,8 @@ namespace Helodrace.ModernWar.ModularGraph
                     DefDatabase<SoundDef>.GetNamedSilentFail(e.value)?.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
                 // The bolt catch was pressed (or the carrier charged off it); a dev preview leaves the rifle's state alone.
                 if (e.name == "BoltRelease" && state.driver != Driver.Realtime) comp.BoltHold.Release();
+                // A manual action threw out the fired case.
+                if (e.name == "Eject" && state.driver != Driver.Realtime) comp.NotifyEject(pawn);
                 EventFired?.Invoke(comp, state.def, e);
             }
         }
@@ -313,6 +315,8 @@ namespace Helodrace.ModernWar.ModularGraph
                         case "trigger": sample.trigger = v; break;
                         case "hammer": sample.hammer = v; break;
                         case "launcher": sample.launcher = v; break;
+                        case "lift": sample.lift = v; break;
+                        case "lever": sample.lever = v; break;
                     }
                     continue;
                 }

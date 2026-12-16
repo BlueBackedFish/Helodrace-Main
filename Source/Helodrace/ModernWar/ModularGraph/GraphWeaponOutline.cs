@@ -47,6 +47,8 @@ namespace Helodrace.ModernWar.ModularGraph
             Handle,
             /// <summary>Underbarrel launcher barrel layers, slid forward by the launcher travel.</summary>
             LauncherBarrel,
+            /// <summary>One lever layer, swung around its pivot by the lever throw.</summary>
+            Lever,
         }
 
         public sealed class ClipPart
@@ -54,6 +56,9 @@ namespace Helodrace.ModernWar.ModularGraph
             public Silhouette silhouette;
             public GraphPartNode node;
             public ClipPartKind kind;
+            /// <summary>For a <see cref="ClipPartKind.Lever"/>: the layer's pivot and full swing.</summary>
+            public Vector2? pivot;
+            public float swing;
         }
 
         /// <summary>The outline of a rifle while a clip plays: what the clip leaves in place, and each part it moves.</summary>
@@ -156,12 +161,14 @@ namespace Helodrace.ModernWar.ModularGraph
             var spareSlots = new HashSet<string>();
             bool handle = false;
             bool launcher = false;
+            bool lever = false;
             foreach (GraphAnimTrack track in def.tracks)
             {
                 if (track.target.StartsWith("slot:")) movedSlots.Add(track.target.Substring(5));
                 else if (track.target.StartsWith("spare:")) spareSlots.Add(track.target.Substring(6));
                 else if (track.target == "pose" && track.channel == "handle") handle = true;
                 else if (track.target == "pose" && track.channel == "launcher") launcher = true;
+                else if (track.target == "pose" && track.channel == "lever") lever = true;
             }
             result = new ClipOutline();
             var still = new List<(GraphPartLayer, Vector2)>();
@@ -175,6 +182,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 {
                     if (handle && layer.motion == GraphPartMotion.ChargingHandle) handleLayers.Add((layer, node.shift));
                     else if (launcher && layer.motion == GraphPartMotion.LauncherBarrel) launcherLayers.Add((layer, node.shift));
+                    else if (lever && layer.motion == GraphPartMotion.Lever)
+                    {
+                        // Each lever swings out of the gun on its own pivot.
+                        Silhouette swung = ForLayers(new List<(GraphPartLayer, Vector2)> { (layer, node.shift) });
+                        if (swung != null)
+                            result.parts.Add(new ClipPart { silhouette = swung, node = node, kind = ClipPartKind.Lever, pivot = layer.pivot?.Value, swing = layer.swing });
+                    }
                     else if (moved) own.Add((layer, node.shift));
                     else still.Add((layer, node.shift));
                 }

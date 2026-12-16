@@ -83,6 +83,13 @@ namespace Helodrace.ModernWar.ModularGraph
         LauncherBarrel,
         /// <summary>A hinged sling swivel: swings around <see cref="GraphPartLayer.pivot"/> as a damped physical pendulum.</summary>
         SlingSwivel,
+        /// <summary>
+        /// A manual bolt's handle: turns around <see cref="GraphPartLayer.pivot"/> by the clip's <c>lift</c> (0..1 of
+        /// <see cref="GraphPartLayer.swing"/>), then draws back with the carrier.
+        /// </summary>
+        BoltHandle,
+        /// <summary>A lever action's lever: swings around <see cref="GraphPartLayer.pivot"/> by the clip's <c>lever</c> (0..1 of <see cref="GraphPartLayer.swing"/>).</summary>
+        Lever,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
@@ -96,6 +103,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float layer;
         public GraphPartMotion motion;
         public GraphPoint pivot;
+        /// <summary>Degrees a <see cref="GraphPartMotion.BoltHandle"/> or <see cref="GraphPartMotion.Lever"/> layer turns when fully lifted or thrown, clockwise on screen.</summary>
+        public float swing;
         /// <summary>Fixed turn of the image around its centre, degrees clockwise on screen (rounds in a curved magazine).</summary>
         public float rotation;
         /// <summary>Brightness the image is drawn at (1 as painted; the far column of a magazine's rounds is darker).</summary>
@@ -531,8 +540,11 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (layer.texPath.NullOrEmpty() || layer.offset == null || layer.size == null)
                     yield return "layer needs texPath, offset and size";
-                if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel) && layer.pivot == null)
+                if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel
+                     || layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever) && layer.pivot == null)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
+                if ((layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever) && layer.swing == 0f)
+                    yield return layer.texPath + ": " + layer.motion + " layer needs a swing";
                 if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
                     yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";
             }

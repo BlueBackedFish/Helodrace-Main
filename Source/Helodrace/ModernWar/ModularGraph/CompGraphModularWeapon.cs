@@ -652,6 +652,13 @@ namespace Helodrace.ModernWar.ModularGraph
             lastShotTick = Find.TickManager.TicksGame;
             boltHold.Shot();
             thermal.AddShot(this);
+            GraphWeaponPerformance stats = Performance;
+            if (stats != null && !stats.SelfLoading)
+            {
+                // A manual action is worked by hand before the next shot, within the time the gun takes between shots.
+                float? between = parent.TryGetComp<CompPersonalMagazine>()?.TrackedCooldownSeconds(false);
+                GraphWeaponAnimPlayer.Play(this, GraphAnimKind.Cycle, seconds: between > 0f ? between.Value * 0.9f : 0f);
+            }
             Pawn shooter = verb.CasterPawn;
             Map map = shooter?.MapHeld;
             if (map == null) return;
@@ -671,6 +678,17 @@ namespace Helodrace.ModernWar.ModularGraph
                 ? GraphWeaponWorldRenderer.CanvasToWorld(this, muzzlePoint.Value, pose) : shooter.DrawPos.ToNative();
             if (verb.CurrentTarget.IsValid)
                 GraphBulletCrack.PlayAlong(GunshotSettings, muzzle, verb.CurrentTarget.CenterVector3.ToNative(), map);
+        }
+
+        /// <summary>A manual action threw out the fired case (the <c>Eject</c> event of a <see cref="GraphAnimKind.Cycle"/> clip).</summary>
+        public void NotifyEject(Pawn pawn)
+        {
+            Map map = pawn?.MapHeld;
+            if (map == null) return;
+            GraphAimPose pose = lastAim;
+            if (Waylith.Time.FrameCount - pose.frame > 30)
+                pose = GraphWeaponWorldRenderer.AimPose(parent, pawn.DrawPos.ToNative(), pawn.Rotation.AsAngle);
+            map.GetComponent<MapComponent_GraphWeaponEffects>()?.EjectCase(this, pose);
         }
 
         /// <summary>One grenade shot of the underbarrel launcher: its own flash and smoke at the launcher muzzle; the rifle does not cycle or report.</summary>

@@ -141,13 +141,17 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2? muzzle = assembly.MuzzlePoint;
             if (muzzle != null)
                 Muzzle(GraphMuzzleFx.For(GraphMuzzleSettings.From(comp)), GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose), pose);
+            if (comp.Performance?.HasGas == true) EjectCase(comp, pose);
+        }
+
+        /// <summary>Throws the fired case out of the ejection port (on the shot for a gas gun; a manual action's clip calls it).</summary>
+        public void EjectCase(CompGraphModularWeapon comp, GraphAimPose pose)
+        {
             string casingPath = comp.CasingTexPath;
             Material casing = casingPath.NullOrEmpty() ? null : MaterialPool.MatFrom(casingPath, ShaderDatabase.Cutout);
-            if (casing != null && comp.Performance?.HasGas == true)
-            {
-                Casing thrown = Eject(comp, casing, casingPath, pose);
-                if (thrown != null) effects.Add(thrown);
-            }
+            if (casing == null) return;
+            Casing thrown = Eject(comp, casing, casingPath, pose);
+            if (thrown != null) effects.Add(thrown);
         }
 
         /// <summary>

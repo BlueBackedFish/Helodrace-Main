@@ -19,6 +19,11 @@ namespace Helodrace.ModernWar.ModularGraph
         Idle,
         /// <summary>Plays once when the holder is drafted (e.g. cocking an open-bolt submachine gun).</summary>
         Draft,
+        /// <summary>
+        /// Works a manual action (bolt, lever, pump) by hand after each shot of a gun that does not load itself;
+        /// stretched to the time between its shots. Its <c>Eject</c> event throws out the fired case.
+        /// </summary>
+        Cycle,
     }
 
     /// <summary>Which reload a reload clip is for.</summary>
@@ -71,7 +76,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>
         /// <c>x</c>, <c>y</c> (canvas pixels, y down), <c>rot</c> (degrees clockwise on screen) and <c>visible</c> (0/1)
         /// for weapon, slot and hand targets; <c>carrier</c>, <c>handle</c> (0..1 of the carrier travel),
-        /// <c>trigger</c> (degrees) and <c>hammer</c> (0 cocked .. 38 fallen) for <c>pose</c>.
+        /// <c>trigger</c> (degrees), <c>hammer</c> (0 cocked .. 38 fallen), <c>lift</c> (bolt handle) and <c>lever</c>
+        /// (0..1 of the layer's swing) for <c>pose</c>.
         /// </summary>
         public string channel;
         /// <summary>Rotation centre on the source canvas; defaults to the middle of the part (or of the rifle).</summary>
@@ -193,7 +199,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static readonly HashSet<string> PartChannels = new HashSet<string> { "x", "y", "rot", "visible" };
-        private static readonly HashSet<string> PoseChannels = new HashSet<string> { "carrier", "handle", "trigger", "hammer", "launcher" };
+        private static readonly HashSet<string> PoseChannels = new HashSet<string> { "carrier", "handle", "trigger", "hammer", "launcher", "lift", "lever" };
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -243,7 +249,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public Move weapon;
         public Move launcherRound;
         public bool hasLauncherRound;
-        public float? carrier, handle, trigger, hammer, launcher;
+        public float? carrier, handle, trigger, hammer, launcher, lift, lever;
         public Hand left, right;
         public GraphWeaponAnimDef def;
         /// <summary>The fresh magazine is in: draw it full.</summary>
@@ -256,7 +262,7 @@ namespace Helodrace.ModernWar.ModularGraph
             weapon = default;
             launcherRound = default;
             hasLauncherRound = false;
-            carrier = handle = trigger = hammer = launcher = null;
+            carrier = handle = trigger = hammer = launcher = lift = lever = null;
             left = right = default;
             def = null;
             magazineFull = false;
@@ -271,7 +277,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (move.hidden || move.offset != Vector2.Zero || move.rot != 0f) return true;
                 foreach (Move move in spares.Values)
                     if (!move.hidden) return true;
-                return handle > 0f || launcher > 0f || (hasLauncherRound && !launcherRound.hidden);
+                return handle > 0f || launcher > 0f || lever > 0f || (hasLauncherRound && !launcherRound.hidden);
             }
         }
     }
