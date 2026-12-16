@@ -1,14 +1,15 @@
-"""Inventory of the vector shapes in a legacy Krita file, with a guess at what each was meant to be.
+"""Inventory of the vector shapes in a legacy Krita file, numbered for part identification.
 
 The legacy gun art was drawn as Krita vector (shape) layers: every part is a primitive the artist
 placed on purpose (a rectangle-like body, an ellipse for a screw head, a stroked line for a groove).
-This tool reads those shapes back instead of tracing the raster, so the conversion can keep the
-artist's shapes and only correct them a little (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md, rules §8 method K).
+This tool reads those shapes back instead of tracing the raster, so the conversion keeps the
+artist's shapes (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md, rules §8 method K).
 
 For every visible shape it writes: layer, element kind, fill/stroke, bounding box in canvas px and
-the intent guesses below, then a numbered review sheet.
+the form hints below, then a numbered review sheet. Which gun part each number is (and which exposed
+parts are missing) is decided from the sheet and kept per gun in ArtSource/<Family>Vector/kra_parts.json.
 
-Intent guesses (reported, never applied here):
+Form hints (reported, never applied here):
   outline     stroke-only shape much wider than the details, black: the baked outline (dropped,
               the graph draws outlines)
   axis_rect   closed straight-edged shape with 4 corners whose edges are within AXIS_DEG of the axes:
@@ -162,7 +163,7 @@ def analyse(layer, el, m):
     stroke = el.get("stroke", "none")
     sw = float(el.get("stroke-width", 0) or 0) * math.sqrt(abs(np.linalg.det(m[:2, :2])))
     info = {"layer": layer, "id": el.get("id"), "element": tag, "fill": fill, "stroke": stroke,
-            "stroke_px": round(sw, 2), "intent": []}
+            "stroke_px": round(sw, 2), "form": []}
     if tag in ("ellipse", "circle"):
         cx, cy = float(el.get("cx", 0)), float(el.get("cy", 0))
         rx = float(el.get("rx", el.get("r", 0)))
@@ -174,7 +175,7 @@ def analyse(layer, el, m):
         r1, r2 = rx * sx, ry * sy
         ratio = min(r1, r2) / max(r1, r2) if max(r1, r2) else 1
         info["radii_px"] = [round(r1, 2), round(r2, 2)]
-        info["intent"].append("circle" if ratio >= CIRCLE_RATIO else
+        info["form"].append("circle" if ratio >= CIRCLE_RATIO else
                               "ellipse_end" if ratio < END_RATIO else "ellipse")
         subs = [{"pts": list(pts), "curve": [True] * len(pts), "closed": True}]
     elif tag == "rect":
@@ -199,9 +200,9 @@ def analyse(layer, el, m):
     info["nodes"] = int(sum(len(s["pts"]) for s in subs))
     closed = any(s["closed"] for s in subs)
     if stroke not in ("none", None) and fill == "none" and not closed:
-        info["intent"].append("line")
+        info["form"].append("line")
     if stroke not in ("none", None) and stroke.lower() in ("#000000", "#000") and sw >= OUTLINE_STROKE:
-        info["intent"].append("outline")
+        info["form"].append("outline")
     tilts, straight = [], 0
     for s in subs:
         p, cv = s["pts"], s["curve"]
@@ -222,12 +223,12 @@ def analyse(layer, el, m):
                 tilts.append({"from": [round(a[0], 1), round(a[1], 1)], "to": [round(b[0], 1), round(b[1], 1)],
                               "deg_off_axis": round(off, 2), "len_px": round(ln, 1)})
     if tilts:
-        info["intent"].append("tilt")
+        info["form"].append("tilt")
         info["tilts"] = tilts
     if (len(subs) == 1 and subs[0]["closed"] and not any(subs[0]["curve"][1:]) and
             len(subs[0]["pts"]) in (4, 5) and straight >= 4):
         if all(t["deg_off_axis"] < AXIS_DEG for t in tilts):
-            info["intent"].append("axis_rect")
+            info["form"].append("axis_rect")
     return info, subs
 
 
@@ -265,7 +266,7 @@ def main():
         col = {"outline": (0, 0, 0), "tilt": (230, 60, 60), "ellipse_end": (240, 160, 0),
                "axis_rect": (40, 120, 220), "circle": (40, 180, 90), "line": (120, 120, 120)}
         c = next((col[t] for t in ("outline", "ellipse_end", "tilt", "axis_rect", "circle", "line")
-                  if t in info["intent"]), (90, 90, 90))
+                  if t in info["form"]), (90, 90, 90))
         for s in subs:
             p = [tuple(q) for q in s["pts"]]
             if len(p) > 1:
@@ -278,9 +279,9 @@ def main():
                   indent=1, ensure_ascii=False)
     counts = {}
     for r in report:
-        for t in r["intent"] or ["plain"]:
+        for t in r["form"] or ["plain"]:
             counts[t] = counts.get(t, 0) + 1
-    print("%d shapes in %d layers; intents %s" % (len(report), len(items), counts))
+    print("%d shapes in %d layers; forms %s" % (len(report), len(items), counts))
 
 
 if __name__ == "__main__":
