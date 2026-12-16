@@ -10,9 +10,9 @@
   "parts": {
     "g_m14_receiver_back": {
       "file": "HDG_M14_ReceiverBack.png",
-      "x": 1055,
+      "x": 978,
       "y": 154,
-      "w": 214,
+      "w": 291,
       "h": 55
     },
     "g_m14_barrel_22": {
