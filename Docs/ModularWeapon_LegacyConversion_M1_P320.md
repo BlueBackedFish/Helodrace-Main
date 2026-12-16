@@ -56,6 +56,34 @@
 - `ArtSource/LegacyGraph/selftest.py`: 작은 시험 SVG(이음매 1 px 틈, 기운 원통, 끊긴 직선을 일부러 넣은 것)에서 `check_art.py`가 세 문제를 모두 잡고, 고친 SVG는 통과.
 - 커밋: "Legacy graph conversion tools: SVG scaffold from dimensions, region draft tracer, shared extract and Def writer, art checks".
 
+#### Step 1 결과 (2026-12-16)
+
+**변경**
+- `ArtSource/LegacyGraph/` 새 도구:
+  - `dimensions.py`: `dimensions.json` 읽기, cm/mm/in/px → 캔버스 px, 다른 기준선에서 잰 기준선(`from`), 구형 그림 배치(k, 이동량). 파일 형식은 머리 주석에 정리.
+  - `svg_scaffold.py`: 캔버스·`ref_legacy`(k 배율 구형 그림, 잠금·숨김)·`ref_photo`·`datums`(기준선)·`parts` 레이어와 파츠 그룹 생성. 기존 SVG는 `ref_legacy`·`datums`만 다시 만들고 손으로 그린 그룹은 건드리지 않는다(들여쓰기도 새 파일에만).
+  - `trace_regions.py`: 구운 외곽선 벗기기(가장자리부터 N겹), 결정적 k-means 팔레트(`palette.json`), 픽셀 경계 따라 색 영역 윤곽 추적 + RDP 단순화 → `draft_*` 레이어(잠금·숨김, 렌더 제외). numpy만 쓴다.
+  - `svg_extract.py`: SVG 요소 공용 함수와 Inkscape 호출(`inkscape_png`), 계열 SVG의 `g_` 그룹을 하나씩 렌더해 자르고 manifest(위치·크기·`method`·`notes`·`legacyScale`)를 쓰는 추출기. 다른 그룹 안에 든 `g_` 그룹은 따로 나가고 부모 그림에서 빠진다. `<defs>`는 남겨 `<use>` 반복 형상이 렌더된다.
+  - `check_art.py`: 규칙 §9 검사(이음매 틈, 기준선 직선, 원통 평행·끝면 수직, 끝 자세 구멍, 구형 실루엣 IoU, 팔레트 밖 색). `--out`이면 틈·구멍을 빨갛게 칠한 검수 이미지를 쓴다.
+  - `graph_defs_common.py`: M14 Def 작성기를 옮기고 레일 체결 필드(`screws`, `clamp`, `body`, `fixedStep`, `otherRails`)와 임시 원문 필드(`extraXml`)를 추가했다. 코드에서 없어진 `railSpanMin/Max`는 지원하지 않는다.
+  - `selftest.py`: 아래 검증 참고.
+- `ArtSource/M14Vector/build_defs.py`: 공용 작성기를 쓴다. XML에만 손으로 넣어 두었던 EBR 상부 레일·RM33 마운트의 `screws`·`clamp`·`fixedStep`·`otherRails`를 스크립트로 옮기고, 코드에 없는 `railSpanMin/Max`를 지웠다. 이제 스크립트만 다시 돌려도 커밋된 XML이 그대로 나온다.
+- `ArtSource/AR15Vector/extract_parts.py`: 요소 함수·네임스페이스·Inkscape 호출·알파 자르기를 `svg_extract`에서 가져온다(인자 동일). `make_fired_case.py`가 쓰는 `xp.INK_NS`·`xp.INKSCAPE`는 그대로 노출된다.
+- `ArtSource/AR15Vector/verify_graph.py`: `--family`(그 계열 frame만, 교체 후보는 같은 계열과 `shared` 파츠만). AR-15 시연 조립은 AR-15 frame이 있을 때만 만든다.
+- 규칙 문서 §7·§9를 구현에 맞췄다(검사 대상은 `dimensions.json`에, `data-cylinder` 속성 대신 `cylinders` 목록). 계획서의 `railSpanMax` 언급을 클램프 발자국 판정으로 고쳤다.
+
+**검증**
+- M14: `python -I ArtSource/M14Vector/build_defs.py` 출력이 `HEAD`의 `GraphParts_M14.xml`과 바이트 단위로 같다(리팩터 전 스크립트는 레일 줄 차이로 같지 않았다).
+- AR-15 추출: 같은 `ar15.svg`로 리팩터 전·후 추출기를 임시 폴더에 돌려 나온 PNG 99개가 모두 같다. 단, **리팩터 전부터** 현재 `.texture/모듈무기/ar15/ar15.svg`로는 추출이 끝까지 가지 않는다(`mirror_under_rail`이 찾는 `HDG_AR15_MK18_AnPeq15` 그림이 나오지 않음). 나온 PNG도 저장소의 AR-15 텍스처와 여럿 다르다(SVG가 그 사이 바뀐 것으로 보임). 이번 Step에서 고치지 않았다.
+- `python -I ArtSource/AR15Vector/verify_graph.py <out> --family M14`: M14·MK14 EBR 기본 조립 지지 실패 0, 헐거운 결합 0.
+- `python -I ArtSource/LegacyGraph/selftest.py`: 0 실패. 틀린 그림에서 이음매 1 px 틈, 2 px 어긋난 윗선, 기운 총열 위아래 선, 둥근 총구 끝, 노리쇠 아래 구멍을 모두 잡고, 고친 그림은 0건이다. 초안 레이어는 렌더에서 빠지고, 중첩된 노리쇠는 총몸 그림에서 빠진다. k 계산(M1 2.4832)도 확인한다.
+- 실제 M1 구형 그림(1280 px)으로 초안 추출 시험: 2.4초, 12색, 12영역. 팔레트의 검은색 비율이 31%라 구운 외곽선·내부 선이 두껍다. 벗기는 폭은 Step 2에서 정한다.
+- 이번 Step은 게임 데이터·코드를 바꾸지 않았다(M14 XML 동일). 빌드·게임 검사는 하지 않았다.
+
+**남은 과제**
+- AR-15 SVG와 저장소 텍스처가 어긋난 상태(`MK18_AnPeq15` 등). AR-15를 다시 추출하기 전에 별도로 맞춰야 한다.
+- `trace_regions.py`는 numpy로만 추적하므로 곡선이 꺾은선 초안이다(계획대로 초안 전용).
+
 ### Step 2. M1 Hartwell SVG 원본
 
 **목적**: 구형 그림을 바탕으로 직교 측면도, 실측 치수, 분리된 작동부를 갖춘 `ArtSource/M1RifleVector/m1rifle.svg`를 만든다.
@@ -215,7 +243,7 @@
 | 파츠 | 방식 | 만드는 법 |
 |---|---|---|
 | 반사식 조준경 RMR | R | M14의 `HDG_M14_Optic_RMR`를 공용으로 바꾸고(`shared` 또는 `rmr_footprint` 공통 소켓), DPP 판·RMR 낮은 마운트가 같은 발자국 소켓을 주게 한다 |
-| 피카티니 라이트·레이저 | R + A | X300·TLR-7 X·DBAL-PL을 `shared=true` 레일 파츠(`screws`·`clamp`)로 바꿔 AR-15·M14 레일에도 달리게 한다(결정 4). 긴 소총 부속은 `railSpanMax`로 권총 레일에서 걸러진다 |
+| 피카티니 라이트·레이저 | R + A | X300·TLR-7 X·DBAL-PL을 `shared=true` 레일 파츠(`screws`·`clamp`)로 바꿔 AR-15·M14 레일에도 달리게 한다(결정 4). 긴 소총 부속은 클램프 발자국(`clamp`)이 권총 레일 길이에 들어가지 않아 걸러진다 |
 | 9 mm 탄·탄피 | R/D | 기존 9 mm 그림 재사용, 없으면 `make_fired_case.py` |
 
 **추가**

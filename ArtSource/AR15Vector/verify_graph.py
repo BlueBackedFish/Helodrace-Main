@@ -6,7 +6,9 @@ images composite the resolved layers with the same 8-direction outline the
 modding window draws.
 
 Usage:
-    python -I verify_graph.py <output-dir> [--swap PART ...]
+    python -I verify_graph.py <output-dir> [--family M14]
+
+With --family only that family's frames are checked, and only its own and shared parts are tried as swaps.
 """
 import argparse
 import math
@@ -36,6 +38,7 @@ def load():
         for e in root:
             if e.tag.endswith("GraphWeaponPartDef"):
                 p = {"defName": e.findtext("defName"), "slot": e.findtext("slot"),
+                     "family": e.findtext("family"), "shared": e.findtext("shared") == "true",
                      "required": e.findtext("required") == "true", "layers": [], "parents": [], "sockets": []}
                 for li in e.find("layers"):
                     p["layers"].append({"tex": li.findtext("texPath"), "offset": pt(li.findtext("offset")),
@@ -54,7 +57,8 @@ def load():
                                              "rail": bool(li.findtext("railTrack"))})
                 parts[p["defName"]] = p
             elif e.tag.endswith("GraphWeaponFrameDef") and e.find("defaultParts") is not None:
-                frames[e.findtext("defName")] = [li.text for li in e.find("defaultParts")]
+                frames[e.findtext("defName")] = {"family": e.findtext("family"),
+                                                 "parts": [li.text for li in e.find("defaultParts")]}
     return parts, frames
 
 
@@ -140,11 +144,17 @@ def render(nodes, path, scale=0.5, edge=3):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
+    ap.add_argument("--family", help="check only this family's frames (e.g. M14)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     parts, frames = load()
+    if args.family:
+        frames = {k: v for k, v in frames.items() if v["family"] == args.family}
+        if not frames:
+            sys.exit("no frame of family %s" % args.family)
     failed = False
-    for frame, names in sorted(frames.items()):
+    for frame, info in sorted(frames.items()):
+        names = info["parts"]
         nodes = solve(parts, names)
         bad = [n["part"]["defName"] for n in nodes if not n["supported"]]
         multi = [n["part"]["defName"] for n in nodes if len(n["links"]) > 1]
@@ -155,6 +165,8 @@ def main():
         # Every swap of one slot, as the window would offer it.
         for cand in sorted(parts.values(), key=lambda p: (p["slot"], p["defName"])):
             if cand["defName"] in names:
+                continue
+            if args.family and not (cand["shared"] or cand["family"] == args.family):
                 continue
             nxt = [n for n in names if parts[n]["slot"] != cand["slot"]]
             index = next((i for i, n in enumerate(names) if parts[n]["slot"] == cand["slot"]), len(nxt))
@@ -176,8 +188,10 @@ def main():
                 dropped = displaced + [n["part"]["defName"] for n in nodes if not n["supported"]]
                 state = ("LOOSE " if any(l[2] for l in me["links"]) else "") + ("drops %s" % dropped if dropped else "fits")
             print("    %-28s %s" % (cand["defName"], state))
+    if "HDG_Frame_AR15_M4A1" not in frames:
+        sys.exit(1 if failed else 0)
     # Demonstration swaps: long barrel into the carbine, carbine barrel into the M16A2.
-    demo = list(frames["HDG_Frame_AR15_M4A1"])
+    demo = list(frames["HDG_Frame_AR15_M4A1"]["parts"])
     demo[demo.index("HDG_AR15_Barrel_145")] = "HDG_AR15_Barrel_20A2"
     demo[demo.index("HDG_AR15_GasTube_Carbine")] = "HDG_AR15_GasTube_Rifle"
     demo[demo.index("HDG_AR15_Handguard_M4")] = "HDG_AR15_Handguard_A2"

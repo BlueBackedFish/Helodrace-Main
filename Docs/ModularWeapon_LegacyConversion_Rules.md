@@ -93,7 +93,8 @@ AR-15·M14와 같은 구조를 따른다. **생성된 Def XML과 PNG를 손으�
 | 초안 추출(선택) | `ArtSource/LegacyGraph/trace_regions.py` | 구형 PNG의 색 영역을 팔레트로 양자화하고 윤곽 다각형을 SVG 초안으로 출력(numpy만 사용). 초안은 `draft_*` 레이어에만 넣는다 |
 | 렌더·자르기 | `ArtSource/<Family>Vector/extract_parts.py` (AR-15 것을 공용화한 `ArtSource/LegacyGraph/svg_extract.py` 호출) | 그룹별 렌더 → 알파 경계로 자르기 → `Textures/Weapons/ModularGraph/<Family>/` + `manifest.json` |
 | Def 생성 | `ArtSource/<Family>Vector/build_defs.py` (`ArtSource/LegacyGraph/graph_defs_common.py` 사용) | 파츠 표 + manifest + `dimensions.json` → `Defs/ModernWar/ModularGraph/GraphParts_<Family>.xml` |
-| 검사 | `ArtSource/LegacyGraph/check_art.py <Family>` | §9의 그림 검사 |
+| 검사 | `ArtSource/LegacyGraph/check_art.py <Family> [--out 검수폴더]` | §9의 그림 검사. 검사 대상(기준선 모서리·원통 구간·끝 자세·조립 목록)은 `dimensions.json`에 적는다(형식은 `ArtSource/LegacyGraph/dimensions.py` 머리 주석) |
+| 도구 자체검사 | `ArtSource/LegacyGraph/selftest.py` | 일부러 틀린 작은 SVG로 전 도구를 돌려 검사가 결함을 잡는지 확인 |
 | 그래프 검수 | `ArtSource/AR15Vector/verify_graph.py` | 기본 조립·1슬롯 교체, 8방향 외곽선 |
 
 - 총기 Def(`GraphWeapons_<Family>.xml`), 애니메이션(`Animations/GraphAnims_<Family>.xml`), 세팅(`GraphSetup.xml`)은 손으로 쓴다.
@@ -119,10 +120,10 @@ AR-15·M14와 같은 구조를 따른다. **생성된 Def XML과 PNG를 손으�
 
 | 검사 | 기준 |
 |---|---|
-| 이음매 틈 | 기본 조립과 모든 1슬롯 교체 합성에서, 맞닿게 정의된 모서리 사이에 투명 픽셀 0(알파 < 250 연속 2 px 이상 없음) |
-| 직선 연속 | 기준선에 붙은 모서리(`datums`에 등록된 선)의 실제 렌더 y가 파츠 경계 양쪽에서 ±0.5 px 이내 |
-| 직교 | 원통으로 표시한 그룹(`data-cylinder="1"`)의 위아래 모서리 기울기 차이 0(평행), 끝 모서리가 수직(±0.5 px) |
-| 작동부 | 애니메이션 끝 자세(노리쇠·작동봉·슬라이드 최대 후퇴, 방아쇠 최대 회전, 총열 최대 틸팅)마다 합성해 구멍(투명) 0 |
+| 이음매 틈 | 기본 조립(`assemblies.default`)에서 맞닿은 두 파츠 사이, 한쪽 파츠와 반대쪽 파츠가 2 px 안에 있는 비침 픽셀(알파 < 250) 0. 일부러 띄운 쌍은 `allowGaps` |
+| 직선 연속 | `edges`에 적은 파츠의 그 면 모서리가 기준선에서 ±0.5 px(중앙값, 표본 95% 이상) |
+| 직교 | `cylinders`에 적은 x 구간에서 위아래 모서리가 ±0.5 px 안에서 곧고, `flatEnd`면 끝면이 ±0.5 px 안에서 수직 |
+| 작동부 | `poses`의 끝 자세(이동 `move`, 회전 `rotate`)마다 합성해, 기본 조립에서 꽉 찼던 곳에 바깥과 이어지지 않은 비침 구멍 0 |
 | 구형 대비 | 기본 조립 실루엣과 k 배율 구형 그림의 알파 IoU를 기록(목표값 없음, 실측 보정으로 달라진 부분 설명) |
 | 팔레트 | `palette.json` 밖의 색 사용 목록 출력(안티앨리어싱 제외) |
 

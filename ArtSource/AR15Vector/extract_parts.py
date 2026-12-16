@@ -16,9 +16,7 @@ import copy
 import hashlib
 import json
 import os
-import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -27,10 +25,14 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
+
+# Element helpers, namespaces and the Inkscape call are shared with the legacy-conversion families.
+from svg_extract import (INK_NS, INKSCAPE, SVG_NS, alpha_box, hidden, inkscape_png, key_of,  # noqa: E402,F401
+                         label, set_visible)
+from svg_extract import keep_only as _keep_only  # noqa: E402
+
 OUT_TEX = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15")
-SVG_NS = "http://www.w3.org/2000/svg"
-INK_NS = "http://www.inkscape.org/namespaces/inkscape"
-INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 # All variants sit off-page at the same spot; this frame (document px) covers them.
 # The canvas origin stays at AREA's top-left corner; parts are rendered with MARGIN extra
 # document px above it (optics stand tall), so their offsets can be negative.
@@ -39,12 +41,6 @@ INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 AREA = (-1388.568728, 610.58358, -148.568728, 970.58358)
 MARGIN = 40.0
 RENDER_AREA = (AREA[0], AREA[1] - MARGIN, AREA[2], AREA[3])
-
-ET.register_namespace("", SVG_NS)
-ET.register_namespace("inkscape", INK_NS)
-ET.register_namespace("sodipodi", "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd")
-ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
-ET.register_namespace("svg", SVG_NS)
 
 # Variant group label -> texture key.
 VARIANTS = {"m4a1": "M4A1", "m16a1": "M16A1", "m16a2": "M16A2", "mk18": "MK18",
@@ -78,25 +74,6 @@ LOOSE_SUFFIX = "charge handle upper"
 # original with its parent socket instead.
 SKIP = {("m16a1", "m4a1 FSB"), ("m16a2", "m4a1 FSB"), ("m16a2", "colt a2 pistol grip"),
         ("m16a2", "stanag30"), ("m16a2", "USGI A2 flash hider"), ("mk18", "USGI A2 flash hider")}
-
-
-def label(e):
-    return e.get("{%s}label" % INK_NS)
-
-
-def hidden(e):
-    return "display:none" in (e.get("style") or "").replace(" ", "")
-
-
-def set_visible(e, visible):
-    style = re.sub(r"display\s*:\s*[a-z]+;?", "", e.get("style") or "").strip(";")
-    style = ("display:inline;" if visible else "display:none;") + style
-    e.set("style", style)
-
-
-def key_of(text):
-    words = re.sub(r"[^0-9a-zA-Z.]+", " ", text).replace(".", "_").split()
-    return "".join(w[:1].upper() + w[1:] for w in words)
 
 
 def container(root):
@@ -175,25 +152,9 @@ def render(tree, variant_label, target, exclude, size, out_path):
         work.write(f, xml_declaration=True, encoding="utf-8")
         tmp = f.name
     try:
-        subprocess.run([INKSCAPE, tmp, "--export-type=png",
-                        "--export-area=%g:%g:%g:%g" % RENDER_AREA,
-                        "--export-width=%d" % round((AREA[2] - AREA[0]) * size), "--export-background-opacity=0",
-                        "--export-filename=" + out_path], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        inkscape_png(tmp, RENDER_AREA, round((AREA[2] - AREA[0]) * size), out_path)
     finally:
         os.remove(tmp)
-
-
-def _keep_only(node, target_id):
-    """Hide every branch of ``node`` that neither is nor contains ``target_id``."""
-    for child in list(node):
-        if child.get("id") == target_id:
-            continue
-        if any(e.get("id") == target_id for e in child.iter()):
-            _keep_only(child, target_id)
-            # Siblings on the path that are not groups would draw too.
-        else:
-            node.remove(child)
 
 
 # Item icons: whole rifles on the 1024 weapon canvas, at one scale so lengths compare.
@@ -223,10 +184,7 @@ def render_icons(tree):
             svg = os.path.join(tmpdir, "variant.svg")
             raw = os.path.join(tmpdir, "variant.png")
             work.write(svg, xml_declaration=True, encoding="utf-8")
-            subprocess.run([INKSCAPE, svg, "--export-type=png", "--export-area=%g:%g:%g:%g" % RENDER_AREA,
-                            "--export-width=%d" % round((AREA[2] - AREA[0]) * ICON_PIXELS_PER_UNIT),
-                            "--export-background-opacity=0", "--export-filename=" + raw], check=True,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            inkscape_png(svg, RENDER_AREA, round((AREA[2] - AREA[0]) * ICON_PIXELS_PER_UNIT), raw)
             image = Image.open(raw).convert("RGBA")
             rifle = image.crop(image.getchannel("A").getbbox())
             canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
@@ -333,12 +291,9 @@ def render_rounds(tree, size):
                 svg = os.path.join(tmpdir, "round.svg")
                 raw = os.path.join(tmpdir, "round.png")
                 work.write(svg, xml_declaration=True, encoding="utf-8")
-                subprocess.run([INKSCAPE, svg, "--export-type=png", "--export-area=%g:%g:%g:%g" % RENDER_AREA,
-                                "--export-width=%d" % round((AREA[2] - AREA[0]) * size),
-                                "--export-background-opacity=0", "--export-filename=" + raw], check=True,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                inkscape_png(svg, RENDER_AREA, round((AREA[2] - AREA[0]) * size), raw)
                 image = Image.open(raw).convert("RGBA")
-                box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+                box = alpha_box(image)
                 cropped = image.crop(box)
                 texture = "HDG_AR15_Round_" + key
                 if place == "chamber":
@@ -415,7 +370,7 @@ def main():
                 raw = os.path.join(tmpdir, "raw.png")
                 render(tree, v, element, [], args.size, raw)
                 image = Image.open(raw).convert("RGBA")
-                box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+                box = alpha_box(image)
                 file_key = "HDG_AR15_%s_%s" % (VARIANTS[v], key_of(name))
                 image.crop(box).save(os.path.join(OUT_TEX, file_key + ".png"), optimize=True)
                 added.append({"variant": VARIANTS[v], "label": name, "svgId": element.get("id"), "texture": file_key,
@@ -443,7 +398,7 @@ def main():
                 raw = os.path.join(tmpdir, "raw.png")
                 render(tree, v, element, split_ids.get(element.get("id"), []) + HIDE_IN_PARENT.get(element.get("id"), []), args.size, raw)
                 image = Image.open(raw).convert("RGBA")
-                box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+                box = alpha_box(image)
                 if box is None:
                     print("empty:", v, name, file=sys.stderr)
                     continue
@@ -475,7 +430,7 @@ def main():
             raw = os.path.join(tmpdir, "raw.png")
             render(tree, v, element, split_ids.get(element.get("id"), []) + HIDE_IN_PARENT.get(element.get("id"), []), args.size, raw)
             image = Image.open(raw).convert("RGBA")
-            box = image.getchannel("A").point(lambda a: 255 if a > 2 else 0).getbbox()
+            box = alpha_box(image)
             if box is None:
                 print("empty:", v, name, file=sys.stderr)
                 continue
