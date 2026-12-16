@@ -1,0 +1,186 @@
+{
+  "family": "M1919A6LMG",
+  "weapon": "HD_Gun_M1919A6LMG_Weapon",
+  "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "kra": "HD_m1919a6LMG.kra",
+  "legacy_png": "Textures/Weapons/GreatWar/HD_m1919a6LMG.png",
+  "kind": "lmg",
+  "length_cm": 134.6,
+  "length_source": "M1919A6 published overall length (53 in)",
+  "span_kra": [
+    134,
+    1401
+  ],
+  "bore_kra_y": 695,
+  "drop": {
+    "0": "baked outline"
+  },
+  "parts": {
+    "trigger": {
+      "shapes": [
+        79
+      ],
+      "z": "above",
+      "motion": "Trigger",
+      "pivot_kra": [
+        462,
+        707
+      ]
+    },
+    "magazine": {
+      "z": "below",
+      "draw_kra": [
+        {
+          "rect": [
+            557,
+            744,
+            78,
+            10
+          ],
+          "fill": "#a1762c",
+          "rx": 3
+        },
+        {
+          "rect": [
+            585,
+            743,
+            14,
+            12
+          ],
+          "fill": "#3e3e3e"
+        },
+        {
+          "rect": [
+            557,
+            756,
+            78,
+            10
+          ],
+          "fill": "#97702a",
+          "rx": 3
+        },
+        {
+          "rect": [
+            585,
+            755,
+            14,
+            12
+          ],
+          "fill": "#3a3a3a"
+        },
+        {
+          "rect": [
+            557,
+            768,
+            78,
+            10
+          ],
+          "fill": "#a1762c",
+          "rx": 3
+        },
+        {
+          "rect": [
+            585,
+            767,
+            14,
+            12
+          ],
+          "fill": "#3e3e3e"
+        },
+        {
+          "rect": [
+            557,
+            780,
+            78,
+            10
+          ],
+          "fill": "#97702a",
+          "rx": 3
+        },
+        {
+          "rect": [
+            585,
+            779,
+            14,
+            12
+          ],
+          "fill": "#3a3a3a"
+        }
+      ]
+    },
+    "charging_handle": {
+      "shapes": [
+        64,
+        65
+      ],
+      "z": "above",
+      "motion": "BoltCarrier"
+    }
+  },
+  "travel_cm": 10,
+  "travel_source": "the charging handle slot in the legacy drawing (about 11 cm)",
+  "points_kra": {
+    "muzzle": [
+      1401,
+      695
+    ],
+    "ejection_port": [
+      760,
+      742
+    ],
+    "magwell": [
+      596,
+      745
+    ],
+    "firing_hand": [
+      420,
+      722
+    ],
+    "support_hand": [
+      300,
+      745
+    ],
+    "handle": [
+      703,
+      685
+    ]
+  },
+  "action": "blowback",
+  "burst": 0,
+  "auto_shots": 6,
+  "capacity": 250,
+  "mass_kg": 14.7,
+  "magazine_kg": 0.5,
+  "allowGaps": [
+    [
+      "g_m1919a6lmg_trigger",
+      "g_m1919a6lmg_body"
+    ],
+    [
+      "g_m1919a6lmg_magazine",
+      "g_m1919a6lmg_body"
+    ]
+  ],
+  "allowGaps_note": "the trigger sits in the open trigger guard; the belt hangs from the feedway with air between the rounds",
+  "text": {
+    "weapon_label": "M1919A6 light machine gun",
+    "handle_name": "charging handle",
+    "body_label": "M1919A6 light machine gun",
+    "body_desc": "The M1919A6 as issued: recoil-operated belt-fed receiver with the charging handle on the right, perforated barrel jacket with a cone flash hider and front bipod, carrying handle, pistol grip and a steel shoulder stock.",
+    "mag_label": "M1919A6 ammunition belt",
+    "mag_desc": "Linked belt of full-power rifle cartridges, fed into the receiver from the left.",
+    "ko_weapon_label": "M1919A6 경기관총",
+    "ko_body_label": "M1919A6 경기관총",
+    "ko_body_desc": "지급된 그대로의 M1919A6입니다. 오른쪽에 장전 손잡이가 달린 반동 이용식 탄띠 급탄 기관부, 원뿔형 소염기와 전방 양각대가 달린 구멍 뚫린 총열 덮개, 운반 손잡이, 권총 손잡이와 강철 개머리판으로 이루어져 있습니다.",
+    "ko_mag_label": "M1919A6 탄띠",
+    "ko_mag_desc": "왼쪽에서 기관부로 들어가는, 전위력 소총탄을 이은 탄띠입니다."
+  },
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_3006_M1Ball",
+    "casingMoteDef": "HD_Mote_Shell3006_Mote",
+    "barrelInches": "24",
+    "muzzleDevice": "HDG_MuzzleDevice_ConeHider",
+    "roundsPerMinute": "500"
+  }
+}

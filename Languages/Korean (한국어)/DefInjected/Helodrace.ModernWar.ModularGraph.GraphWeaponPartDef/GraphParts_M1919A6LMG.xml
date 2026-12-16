@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1919A6LMG_Body.label>M1919A6 경기관총</HDG_M1919A6LMG_Body.label>
+  <HDG_M1919A6LMG_Body.description>지급된 그대로의 M1919A6입니다. 오른쪽에 장전 손잡이가 달린 반동 이용식 탄띠 급탄 기관부, 원뿔형 소염기와 전방 양각대가 달린 구멍 뚫린 총열 덮개, 운반 손잡이, 권총 손잡이와 강철 개머리판으로 이루어져 있습니다.</HDG_M1919A6LMG_Body.description>
+
+  <HDG_M1919A6LMG_Magazine.label>M1919A6 탄띠</HDG_M1919A6LMG_Magazine.label>
+  <HDG_M1919A6LMG_Magazine.description>왼쪽에서 기관부로 들어가는, 전위력 소총탄을 이은 탄띠입니다.</HDG_M1919A6LMG_Magazine.description>
+</LanguageData>

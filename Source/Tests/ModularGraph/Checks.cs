@@ -1181,14 +1181,23 @@ public sealed partial class Checks : GameComponent
             Check(smgComp.Performance.Blowback && smgComp.Performance.SelfLoading && smgComp.Performance.Capacity == 30,
                 $"M1A1 Harrington is a self-loading blowback gun with a {smgComp.Performance.Capacity}-round magazine at {smgComp.Performance.RoundsPerMinute:0} rpm");
             // Animation-only legacy guns: one body part that stands in for every slot, plus the magazine.
-            foreach (string legacy in new[] { "HDG_Frame_M1A1SMG", "HDG_Frame_M3A1SMG" })
+            var legacyFrames = DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => !f.moddable).Select(f => f.defName).OrderBy(n => n).ToList();
+            Check(legacyFrames.SequenceEqual(new[] { "HDG_Frame_M1918A2HAR", "HDG_Frame_M1919A6LMG", "HDG_Frame_M1A1Carbine", "HDG_Frame_M1A1SMG",
+                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M60E3" }.OrderBy(n => n)),
+                "Animation-only legacy guns: " + string.Join(", ", legacyFrames));
+            foreach (string legacy in legacyFrames)
             {
                 GraphWeaponFrameDef legacyFrame = Def<GraphWeaponFrameDef>(legacy);
                 var legacyComp = ThingMaker.MakeThing(legacyFrame.weapon).TryGetComp<CompGraphModularWeapon>();
+                bool automatic = legacyFrame.automaticBurstShots > 1;
                 Check(!legacyFrame.moddable && legacyFrame.defaultParts.Count == 2 && legacyComp.Assembly.nodes.All(n => n.supported)
-                      && legacyComp.Stats.BurstShots == legacyFrame.automaticBurstShots && legacyComp.Stats.BurstIntervalTicks > 0
-                      && legacyComp.Assembly.MuzzlePoint != null,
-                    $"{legacy} is animation-only (body and magazine, not moddable) and fires {legacyComp.Stats.BurstShots}-round automatic bursts every {legacyComp.Stats.BurstIntervalTicks} ticks");
+                      && legacyComp.Performance.SelfLoading && legacyComp.Assembly.MuzzlePoint != null && legacyComp.FiringHand != null
+                      && (automatic ? legacyComp.Stats.BurstShots == legacyFrame.automaticBurstShots && legacyComp.Stats.BurstIntervalTicks > 0
+                                    : legacyComp.Stats.BurstShots == 1),
+                    $"{legacy} is animation-only (body and magazine, not moddable), self-loading, and fires "
+                    + (automatic ? $"{legacyComp.Stats.BurstShots}-round automatic bursts every {legacyComp.Stats.BurstIntervalTicks} ticks" : "single shots"));
+                Check(DefDatabase<GraphWeaponAnimDef>.AllDefs.Count(a => a.family == legacyFrame.family && a.kind == GraphAnimKind.Reload) >= 2,
+                    $"{legacy} has tactical and empty reload animations");
             }
             Check(smgComp.FiringHand != null, "The Harrington's firing hand closes on the grip in its body: " + smgComp.FiringHand);
             Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(3, 0, -4)).ToVector3Shifted(), 3f);

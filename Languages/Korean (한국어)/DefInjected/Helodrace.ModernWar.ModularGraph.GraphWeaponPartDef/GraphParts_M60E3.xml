@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M60E3_Body.label>M60E3 다목적 기관총</HDG_M60E3_Body.label>
+  <HDG_M60E3_Body.description>지급된 그대로의 경량화된 M60E3입니다. 노리쇠 개방 상태에서 사격하는 가스 작동식 탄띠 급탄 기관부, 홈 파인 소염기와 양각대가 달린 22인치 신속 교환 총열, 앞손잡이, 권총 손잡이와 고정식 합성수지 개머리판으로 이루어져 있습니다.</HDG_M60E3_Body.description>
+
+  <HDG_M60E3_Magazine.label>M60E3 100발 탄띠 주머니</HDG_M60E3_Magazine.label>
+  <HDG_M60E3_Magazine.description>이은 소총탄 100발을 담아 기관부에 거는 천 주머니입니다.</HDG_M60E3_Magazine.description>
+</LanguageData>

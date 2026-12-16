@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M1918A2HAR_Weapon.label>M1918A2 HAR</HD_Gun_M1918A2HAR_Weapon.label>
+  <HD_Gun_M1918A2HAR_Weapon.description>보병 전열과 함께 움직이도록 설계된 무거운 자동소총입니다. 저속 사격 모드는 짧은 점사를 안정적으로 유지하며, 명사수는 자세를 잡고 더 빠른 제압 사격 모드로 전환할 수 있습니다.</HD_Gun_M1918A2HAR_Weapon.description>
+  <HD_Gun_M1918A2HAR_Weapon.tools.0.label>개머리판</HD_Gun_M1918A2HAR_Weapon.tools.0.label>
+  <HD_Gun_M1918A2HAR_Weapon.tools.1.label>총열</HD_Gun_M1918A2HAR_Weapon.tools.1.label>
+</LanguageData>

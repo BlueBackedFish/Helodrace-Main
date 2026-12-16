@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1919A6 light machine gun: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M1919A6LMG_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarLightMachineGun</li>
+      <li>HD_GreatWarM1919A6</li>
+    </weaponTags>
+    <label>M1919A6 light machine gun</label>
+    <description>A portable belt-fed machine gun adapted from the Hartmann M1919. Heavy for an infantry weapon, but able to lay down sustained suppressive fire.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1919A6LMG/HDG_M1919A6LMG_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.5,1.5)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>52000</WorkToMake>
+      <Mass>14.7</Mass>
+      <AccuracyTouch>0.20</AccuracyTouch>
+      <AccuracyShort>0.25</AccuracyShort>
+      <AccuracyMedium>0.30</AccuracyMedium>
+      <AccuracyLong>0.17</AccuracyLong>
+      <RangedWeapon_Cooldown>2.4</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>110</Steel>
+      <HD_GeneralMachinePart>8</HD_GeneralMachinePart>
+      <HD_UniformRolledSteelPlate>1</HD_UniformRolledSteelPlate>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_3006M1Ball_Proj</defaultProjectile>
+        <warmupTime>1.6</warmupTime>
+        <range>30.9</range>
+        <burstShotCount>5</burstShotCount>
+        <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+      <li>
+        <label>barrel</label>
+        <capacities>
+          <li>Blunt</li>
+          <li>Poke</li>
+        </capacities>
+        <power>8</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1919A6LMG</defName>
+    <label>M1919A6 light machine gun</label>
+    <weapon>HD_Gun_M1919A6LMG_Weapon</weapon>
+    <family>M1919A6LMG</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>500</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>6</recoilImpulse>
+      <muzzleRise>4</muzzleRise>
+      <aimSpeed>40</aimSpeed>
+      <aimStability>70</aimStability>
+      <mechanicalPrecision>60</mechanicalPrecision>
+      <momentOfInertia>0.12</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.3</receiverLengthMeters>
+      <naturalSupport>0.2</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The charging handle's run (anim_spec.json travel_cm, 10.00 cm). -->
+    <carrierTravel>240.5</carrierTravel>
+    <automaticBurstShots>6</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_3006</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>29,152</casingSize>
+    <casingSourceRect>115,82,26,138</casingSourceRect>
+    <!-- HDG_Cartridge_3006_M1Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.82</boreMm>
+      <energy>2.08</energy>
+      <velocityMs>807</velocityMs>
+      <bulletLengthMm>34</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M1919A6LMG_Body</li>
+      <li>HDG_M1919A6LMG_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

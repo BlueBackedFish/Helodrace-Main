@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M2Carbine_Body.label>M2 카빈</HDG_M2Carbine_Body.label>
+  <HDG_M2Carbine_Body.description>지급된 그대로의 M2 카빈입니다. 기관부 왼쪽에 조정간, 오른쪽에 작동 슬라이드가 달린 단행정 가스 작동식 기관부, 18인치 총열, 호두나무 총대와 총열 덮개로 이루어져 있습니다.</HDG_M2Carbine_Body.description>
+
+  <HDG_M2Carbine_Magazine.label>M2 카빈 30발 탄창</HDG_M2Carbine_Magazine.label>
+  <HDG_M2Carbine_Magazine.description>카빈탄 30발을 두 줄로 담는 굽은 강철 상자형 탄창입니다.</HDG_M2Carbine_Magazine.description>
+</LanguageData>

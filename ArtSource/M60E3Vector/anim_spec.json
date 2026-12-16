@@ -1,0 +1,136 @@
+{
+  "family": "M60E3",
+  "weapon": "HD_Gun_M60E3_Weapon",
+  "def_file": "Defs/ColdWar/Items/Weapons_ColdWar.xml",
+  "out_dir": "Defs/ColdWar/ModularGraph",
+  "kra": "HD_M60E3.kra",
+  "legacy_png": "Textures/Weapons/ColdWar/HD_M60E3.png",
+  "kind": "lmg",
+  "length_cm": 107.7,
+  "length_source": "M60E3 published overall length (42.4 in)",
+  "tilt_deg": 5.3,
+  "span_kra": [
+    133,
+    1141
+  ],
+  "bore_kra_y": 604.5,
+  "drop": {},
+  "parts": {
+    "trigger": {
+      "shapes": [
+        67,
+        68,
+        131
+      ],
+      "z": "above",
+      "motion": "Trigger",
+      "pivot_kra": [
+        522,
+        660
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "z": "below"
+    },
+    "operating_handle": {
+      "shapes": [
+        66,
+        102
+      ],
+      "z": "above",
+      "motion": "ChargingHandle"
+    }
+  },
+  "travel_cm": 8,
+  "travel_source": "operating handle pull, estimated from the receiver",
+  "points_kra": {
+    "muzzle": [
+      1142,
+      649
+    ],
+    "ejection_port": [
+      610,
+      598
+    ],
+    "magwell": [
+      546,
+      600
+    ],
+    "firing_hand": [
+      470,
+      700
+    ],
+    "support_hand": [
+      860,
+      720
+    ],
+    "handle": [
+      640,
+      610
+    ]
+  },
+  "action": "gas",
+  "open_bolt": true,
+  "burst": 0,
+  "auto_shots": 6,
+  "capacity": 100,
+  "mass_kg": 8.8,
+  "magazine_kg": 0.9,
+  "allowGaps": [
+    [
+      "g_m60e3_trigger",
+      "g_m60e3_body"
+    ],
+    [
+      "g_m60e3_magazine",
+      "g_m60e3_body"
+    ],
+    [
+      "g_m60e3_operating_handle",
+      "g_m60e3_body"
+    ]
+  ],
+  "allowGaps_note": "the trigger sits in the open trigger guard and the belt pouch hangs on the receiver with air at its corners, as in the legacy drawing; the operating handle meets the receiver at a concave silhouette corner (1-3 anti-aliased px)",
+  "text": {
+    "weapon_label": "M60E3 general-purpose machine gun",
+    "handle_name": "operating handle",
+    "body_label": "M60E3 general-purpose machine gun",
+    "body_desc": "The lightened M60E3 as issued: gas-operated belt-fed receiver firing from an open bolt, 22-inch quick-change barrel with a slotted flash suppressor and bipod, forward grip, pistol grip and a fixed polymer stock.",
+    "mag_label": "100-round M60E3 belt pouch",
+    "mag_desc": "Cloth pouch hung on the receiver with a hundred linked rifle cartridges.",
+    "ko_weapon_label": "M60E3 다목적 기관총",
+    "ko_body_label": "M60E3 다목적 기관총",
+    "ko_body_desc": "지급된 그대로의 경량화된 M60E3입니다. 노리쇠 개방 상태에서 사격하는 가스 작동식 탄띠 급탄 기관부, 홈 파인 소염기와 양각대가 달린 22인치 신속 교환 총열, 앞손잡이, 권총 손잡이와 고정식 합성수지 개머리판으로 이루어져 있습니다.",
+    "ko_mag_label": "M60E3 100발 탄띠 주머니",
+    "ko_mag_desc": "이은 소총탄 100발을 담아 기관부에 거는 천 주머니입니다."
+  },
+  "magazine_out_check": false,
+  "body_backing_kra": [
+    {
+      "rect": [
+        640,
+        578,
+        6,
+        5
+      ],
+      "fill": "#5d5d5d"
+    }
+  ],
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_762x51_M80",
+    "casingMoteDef": "HD_Mote_Shell76251_Mote",
+    "barrelInches": "22",
+    "muzzleDevice": "HDG_MuzzleDevice_SlottedHider",
+    "roundsPerMinute": "550"
+  }
+}

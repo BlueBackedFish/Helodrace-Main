@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1918A2 HAR: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M1918A2HAR_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarLightMachineGun</li>
+      <li>HD_GreatWarHAR</li>
+    </weaponTags>
+    <label>M1918A2 HAR</label>
+    <description>A heavy automatic rifle designed to walk with the infantry line. Its slow-fire setting keeps short bursts controllable, while sharpshooters can brace into a faster suppressive mode.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>48000</WorkToMake>
+      <Mass>8.8</Mass>
+      <AccuracyTouch>0.36</AccuracyTouch>
+      <AccuracyShort>0.45</AccuracyShort>
+      <AccuracyMedium>0.55</AccuracyMedium>
+      <AccuracyLong>0.38</AccuracyLong>
+      <RangedWeapon_Cooldown>2.1</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>85</Steel>
+      <HD_GeneralMachinePart>8</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_3006M2Ball_Proj</defaultProjectile>
+        <warmupTime>1.2</warmupTime>
+        <range>31.9</range>
+        <burstShotCount>3</burstShotCount>
+        <ticksBetweenBurstShots>10</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+      <li>
+        <label>barrel</label>
+        <capacities>
+          <li>Blunt</li>
+          <li>Poke</li>
+        </capacities>
+        <power>8</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1918A2HAR</defName>
+    <label>M1918A2 HAR</label>
+    <weapon>HD_Gun_M1918A2HAR_Weapon</weapon>
+    <family>M1918A2HAR</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>550</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>6</recoilImpulse>
+      <muzzleRise>4</muzzleRise>
+      <aimSpeed>40</aimSpeed>
+      <aimStability>70</aimStability>
+      <mechanicalPrecision>60</mechanicalPrecision>
+      <momentOfInertia>0.12</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.3</receiverLengthMeters>
+      <naturalSupport>0.2</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The bolt's run (anim_spec.json travel_cm, 2.50 cm). -->
+    <carrierTravel>60.1</carrierTravel>
+    <automaticBurstShots>5</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_3006</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>29,152</casingSize>
+    <casingSourceRect>115,82,26,138</casingSourceRect>
+    <!-- HDG_Cartridge_3006_M2Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.82</boreMm>
+      <energy>2.04</energy>
+      <velocityMs>855</velocityMs>
+      <bulletLengthMm>28.4</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M1918A2HAR_Body</li>
+      <li>HDG_M1918A2HAR_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

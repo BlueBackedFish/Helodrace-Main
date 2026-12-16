@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M60E3_Weapon.label>M60E3 다목적기관총</HD_Gun_M60E3_Weapon.label>
+  <HD_Gun_M60E3_Weapon.description>양각대 대신 전방 손잡이와 개량 총열을 단 경량형 M60입니다. 빠른 지향사격에 적합하도록 현대화되었습니다.</HD_Gun_M60E3_Weapon.description>
+  <HD_Gun_M60E3_Weapon.tools.0.label>개머리판</HD_Gun_M60E3_Weapon.tools.0.label>
+  <HD_Gun_M60E3_Weapon.tools.1.label>총열</HD_Gun_M60E3_Weapon.tools.1.label>
+</LanguageData>

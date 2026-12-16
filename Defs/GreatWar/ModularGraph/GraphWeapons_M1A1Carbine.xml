@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1A1 carbine: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M1A1Carbine_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarSemiAutoRifle</li>
+      <li>HD_GreatWarM1Garand</li>
+      <li>HD_GreatWarCarbine</li>
+      <li>HD_GreatWarCaravanGuardCaptain</li>
+      <li>HD_GreatWarEliteCaravanGuard</li>
+    </weaponTags>
+    <label>M1A1 carbine</label>
+    <description>A compact, lightweight semi-automatic carbine fitted with a folding wire stock. It is quick to shoulder and easy to carry, trading the power and reach of a full-size service rifle for excellent handling.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>38000</WorkToMake>
+      <Mass>2.36</Mass>
+      <AccuracyTouch>0.72</AccuracyTouch>
+      <AccuracyShort>0.80</AccuracyShort>
+      <AccuracyMedium>0.70</AccuracyMedium>
+      <AccuracyLong>0.42</AccuracyLong>
+      <RangedWeapon_Cooldown>1.1</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>58</Steel>
+      <HD_GeneralMachinePart>6</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_30Carbine_Proj</defaultProjectile>
+        <warmupTime>0.65</warmupTime>
+        <range>27.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1A1Carbine</defName>
+    <label>M1A1 carbine</label>
+    <weapon>HD_Gun_M1A1Carbine_Weapon</weapon>
+    <family>M1A1Carbine</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>750</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>3.2</recoilImpulse>
+      <muzzleRise>3</muzzleRise>
+      <aimSpeed>60</aimSpeed>
+      <aimStability>60</aimStability>
+      <mechanicalPrecision>50</mechanicalPrecision>
+      <momentOfInertia>0.035</momentOfInertia>
+      <identificationDistanceMeters>200</identificationDistanceMeters>
+      <receiverLengthMeters>0.2</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The operating slide's run (anim_spec.json travel_cm, 3.80 cm). -->
+    <carrierTravel>91.4</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <!-- HDG_Cartridge_30Carbine_M1 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.62</boreMm>
+      <energy>0.74</energy>
+      <velocityMs>607</velocityMs>
+      <bulletLengthMm>16.9</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M1A1Carbine_Body</li>
+      <li>HDG_M1A1Carbine_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

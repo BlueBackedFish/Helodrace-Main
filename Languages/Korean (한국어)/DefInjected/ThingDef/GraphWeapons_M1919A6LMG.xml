@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M1919A6LMG_Weapon.label>M1919A6 경기관총</HD_Gun_M1919A6LMG_Weapon.label>
+  <HD_Gun_M1919A6LMG_Weapon.description>하트먼 M1919를 휴대 화기로 개조한 벨트 급탄식 경기관총입니다. 보병 화기로는 무겁지만 지속적인 제압 사격을 퍼부을 수 있습니다.</HD_Gun_M1919A6LMG_Weapon.description>
+  <HD_Gun_M1919A6LMG_Weapon.tools.0.label>개머리판</HD_Gun_M1919A6LMG_Weapon.tools.0.label>
+  <HD_Gun_M1919A6LMG_Weapon.tools.1.label>총열</HD_Gun_M1919A6LMG_Weapon.tools.1.label>
+</LanguageData>

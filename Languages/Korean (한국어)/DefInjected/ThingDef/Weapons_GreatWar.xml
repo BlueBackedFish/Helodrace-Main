@@ -19,23 +19,15 @@
   <HD_Gun_M1911_Weapon.description>하트먼이 설계한 튼튼한 반자동 군용 권총입니다. 묵직한 권총탄과 빠른 후속 사격으로 여러 세대에 걸쳐 쓰였으며, 베세니카를 상징하는 무기로 자리 잡았습니다.</HD_Gun_M1911_Weapon.description>
   <HD_Bullet_45ACP_Proj.label>.45 ACP 보통탄</HD_Bullet_45ACP_Proj.label>
   <!-- M1918A2 HAR -->
-  <HD_Gun_M1918A2HAR_Weapon.label>M1918A2 HAR</HD_Gun_M1918A2HAR_Weapon.label>
-  <HD_Gun_M1918A2HAR_Weapon.description>보병 전열과 함께 움직이도록 설계된 무거운 자동소총입니다. 저속 사격 모드는 짧은 점사를 안정적으로 유지하며, 명사수는 자세를 잡고 더 빠른 제압 사격 모드로 전환할 수 있습니다.</HD_Gun_M1918A2HAR_Weapon.description>
   <!-- M1 Garand -->
   <HD_Gun_M1Garand_Weapon.label>M1 하츠웰</HD_Gun_M1Garand_Weapon.label>
   <HD_Gun_M1Garand_Weapon.description>엔블록 클립으로 급탄하는 반자동 전투소총으로, 강력한 후속 사격에 적합합니다. 훗날 어둠의 하츠웰단은 이 소총의 명성을 지키려 소구경 고속탄 도입을 늦췄습니다.</HD_Gun_M1Garand_Weapon.description>
   <!-- M1/M2 carbines -->
   <HD_Bullet_30Carbine_Proj.label>.30 카빈탄</HD_Bullet_30Carbine_Proj.label>
-  <HD_Gun_M1A1Carbine_Weapon.label>M1A1 카빈</HD_Gun_M1A1Carbine_Weapon.label>
-  <HD_Gun_M1A1Carbine_Weapon.description>접이식 철제 개머리판을 장착한 작고 가벼운 반자동 카빈입니다. 어깨에 빠르게 견착하고 휴대하기 편한 대신, 제식 소총의 위력과 사거리를 희생했습니다.</HD_Gun_M1A1Carbine_Weapon.description>
-  <HD_Gun_M2Carbine_Weapon.label>M2 카빈</HD_Gun_M2Carbine_Weapon.label>
-  <HD_Gun_M2Carbine_Weapon.description>가벼운 제식 카빈을 선택사격식으로 발전시킨 무기입니다. 통제하기 쉬운 탄약과 작은 크기 덕분에 근접전에서 효과적이지만, 연속 자동사격 시 장거리 명중률이 빠르게 떨어집니다.</HD_Gun_M2Carbine_Weapon.description>
   <!-- M1D sniper rifle -->
   <HD_Gun_M1D_Weapon.label>M1D 하츠웰</HD_Gun_M1D_Weapon.label>
   <HD_Gun_M1D_Weapon.description>광학 조준경을 장착할 수 있도록 개조한 M1 하츠웰 반자동 소총입니다.</HD_Gun_M1D_Weapon.description>
   <!-- M1919A6 light machine gun -->
-  <HD_Gun_M1919A6LMG_Weapon.label>M1919A6 경기관총</HD_Gun_M1919A6LMG_Weapon.label>
-  <HD_Gun_M1919A6LMG_Weapon.description>하트먼 M1919를 휴대 화기로 개조한 벨트 급탄식 경기관총입니다. 보병 화기로는 무겁지만 지속적인 제압 사격을 퍼부을 수 있습니다.</HD_Gun_M1919A6LMG_Weapon.description>
   <HD_Hardtack_Proj.label>하드택</HD_Hardtack_Proj.label>
   <HD_Bullet_3006M1Ball_Proj.label>.30-06 M1 보통탄</HD_Bullet_3006M1Ball_Proj.label>
   <HD_Gun_M1917HMG_TurretGun.label>M1917 중기관총</HD_Gun_M1917HMG_TurretGun.label>
@@ -82,14 +74,8 @@
   <HD_Gun_KragJorgensen_Weapon.tools.0.label>개머리판</HD_Gun_KragJorgensen_Weapon.tools.0.label>
   <HD_Gun_M1897_Weapon.tools.0.label>개머리판</HD_Gun_M1897_Weapon.tools.0.label>
   <HD_Gun_M1897_Weapon.tools.1.label>총열</HD_Gun_M1897_Weapon.tools.1.label>
-  <HD_Gun_M1A1Carbine_Weapon.tools.0.label>개머리판</HD_Gun_M1A1Carbine_Weapon.tools.0.label>
-  <HD_Gun_M2Carbine_Weapon.tools.0.label>개머리판</HD_Gun_M2Carbine_Weapon.tools.0.label>
   <HD_Gun_M1Garand_Weapon.tools.0.label>개머리판</HD_Gun_M1Garand_Weapon.tools.0.label>
   <HD_Gun_M1D_Weapon.tools.0.label>개머리판</HD_Gun_M1D_Weapon.tools.0.label>
-  <HD_Gun_M1918A2HAR_Weapon.tools.0.label>개머리판</HD_Gun_M1918A2HAR_Weapon.tools.0.label>
-  <HD_Gun_M1918A2HAR_Weapon.tools.1.label>총열</HD_Gun_M1918A2HAR_Weapon.tools.1.label>
-  <HD_Gun_M1919A6LMG_Weapon.tools.0.label>개머리판</HD_Gun_M1919A6LMG_Weapon.tools.0.label>
-  <HD_Gun_M1919A6LMG_Weapon.tools.1.label>총열</HD_Gun_M1919A6LMG_Weapon.tools.1.label>
   <HD_Gun_SprMThree_Weapon.tools.0.label>개머리판</HD_Gun_SprMThree_Weapon.tools.0.label>
   <HD_Gun_M1903A4_Weapon.tools.0.label>개머리판</HD_Gun_M1903A4_Weapon.tools.0.label>
   <HD_Gun_M1903Pedersen_Weapon.tools.0.label>개머리판</HD_Gun_M1903Pedersen_Weapon.tools.0.label>

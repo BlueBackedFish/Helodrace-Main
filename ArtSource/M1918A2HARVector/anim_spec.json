@@ -1,0 +1,129 @@
+{
+  "family": "M1918A2HAR",
+  "weapon": "HD_Gun_M1918A2HAR_Weapon",
+  "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "kra": "HD_m1918a2Bar.kra",
+  "legacy_png": "Textures/Weapons/GreatWar/HD_m1918a2Bar.png",
+  "kind": "lmg",
+  "length_cm": 121.4,
+  "length_source": "M1918A2 automatic rifle published overall length (47.8 in)",
+  "span_kra": [
+    66,
+    1208
+  ],
+  "bore_kra_y": 559,
+  "drop": {
+    "0": "baked outline",
+    "1": "baked outline",
+    "2": "baked outline",
+    "3": "baked outline",
+    "4": "baked outline"
+  },
+  "parts": {
+    "trigger": {
+      "shapes": [
+        31
+      ],
+      "z": "above",
+      "motion": "Trigger",
+      "pivot_kra": [
+        392,
+        596
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        35,
+        37,
+        38
+      ],
+      "z": "below"
+    },
+    "bolt": {
+      "shapes": [
+        49,
+        50
+      ],
+      "z": "above",
+      "motion": "BoltCarrier"
+    }
+  },
+  "travel_cm": 2.5,
+  "travel_source": "the part of the bolt's run the ejection port shows",
+  "points_kra": {
+    "muzzle": [
+      1211,
+      583
+    ],
+    "ejection_port": [
+      525,
+      550
+    ],
+    "magwell": [
+      510,
+      600
+    ],
+    "firing_hand": [
+      340,
+      612
+    ],
+    "support_hand": [
+      680,
+      600
+    ],
+    "handle": [
+      525,
+      552
+    ]
+  },
+  "action": "gas",
+  "burst": 0,
+  "auto_shots": 5,
+  "capacity": 20,
+  "mass_kg": 8.8,
+  "magazine_kg": 0.6,
+  "allowGaps": [
+    [
+      "g_m1918a2har_trigger",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_body"
+    ]
+  ],
+  "allowGaps_note": "the trigger sits in the open trigger guard and the magazine meets the receiver with a sliver of air, as in the legacy drawing",
+  "text": {
+    "weapon_label": "M1918A2 HAR",
+    "handle_name": "operating handle",
+    "body_label": "M1918A2 HAR",
+    "body_desc": "The M1918A2 automatic rifle as issued: long-stroke gas action under a milled steel receiver, 24-inch barrel with a cone flash hider and folding bipod, carrying handle, and walnut buttstock and forend.",
+    "mag_label": "20-round M1918A2 HAR magazine",
+    "mag_desc": "Straight double-column steel box magazine for twenty full-power rifle cartridges.",
+    "ko_weapon_label": "M1918A2 HAR 자동소총",
+    "ko_body_label": "M1918A2 HAR 자동소총",
+    "ko_body_desc": "지급된 그대로의 M1918A2 자동소총입니다. 절삭 강철 기관부 아래의 장행정 가스 작동 장치, 원뿔형 소염기와 접이식 양각대가 달린 24인치 총열, 운반 손잡이, 호두나무 개머리판과 앞손잡이로 이루어져 있습니다.",
+    "ko_mag_label": "M1918A2 HAR 20발 탄창",
+    "ko_mag_desc": "전위력 소총탄 20발을 두 줄로 담는 곧은 강철 상자형 탄창입니다."
+  },
+  "body_backing_kra": [
+    {
+      "rect": [
+        465,
+        598,
+        40,
+        10
+      ],
+      "fill": "#545454"
+    }
+  ],
+  "tilt_deg": 2.4,
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_3006_M2Ball",
+    "casingMoteDef": "HD_Mote_Shell3006_Mote",
+    "barrelInches": "24",
+    "muzzleDevice": "HDG_MuzzleDevice_ConeHider",
+    "roundsPerMinute": "550"
+  }
+}

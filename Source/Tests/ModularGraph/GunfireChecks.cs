@@ -16,9 +16,7 @@ public sealed partial class Checks
 {
     static readonly string[] CoveredGuns =
     {
-        "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1A1Carbine_Weapon",
-        "HD_Gun_M2Carbine_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1D_Weapon", "HD_Gun_M1918A2HAR_Weapon",
-        "HD_Gun_M1919A6LMG_Weapon", "HD_Gun_M60E3_Weapon", "HD_Gun_SprMThree_Weapon", "HD_Gun_M1903A4_Weapon",
+        "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1D_Weapon", "HD_Gun_SprMThree_Weapon", "HD_Gun_M1903A4_Weapon",
         "HD_Gun_M1903Pedersen_Weapon", "HD_Gun_KragJorgensen_Weapon", "HD_Gun_WinMNinetyFive_Weapon", "HD_Gun_M1897_Weapon",
         "HD_Gun_WinM1887_Weapon", "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon", "HD_Gun_SWModelThree_Weapon",
         "HD_Gun_Henry_Weapon", "HD_Gun_SprMOne_Weapon", "HD_Gun_SprMThreeHigh_Weapon", "HD_Gun_M1917HMG_TurretGun",
@@ -38,7 +36,7 @@ public sealed partial class Checks
               && DefDatabase<GunCartridgeDef>.AllDefs.All(c => !c.ConfigErrors().Any()) && DefDatabase<GunMuzzleDeviceDef>.AllDefs.Any(),
             $"Gunfire settings have no config errors ({DefDatabase<GunCartridgeDef>.DefCount} cartridges, {DefDatabase<GunMuzzleDeviceDef>.DefCount} muzzle devices)");
         int verbs = CoveredGuns.Sum(g => Def<ThingDef>(g).Verbs.Count);
-        Check(CoveredGuns.Where(g => Gunfire(g).casingMoteDef != null).Count() == 9
+        Check(CoveredGuns.Where(g => Gunfire(g).casingMoteDef != null).Count() == 6
               && Gunfire("HD_Gun_M1903A4_Weapon").ejection == GunCaseEjection.Operation && Gunfire("HD_Gun_M1Garand_Weapon").ejection == GunCaseEjection.Shot,
             "Guns with a matching case picture throw it: self-loading ones at the shot, bolt guns when the action is worked");
         Check(CoveredGuns.All(g => Def<ThingDef>(g).Verbs.All(v => v.soundCast == null && v.soundCastTail == null && v.muzzleFlashScale == 0f))
@@ -72,7 +70,7 @@ public sealed partial class Checks
             measures[gun] = m;
             Write($"  gun {gun}: {g.cartridge.defName} {g.barrelInches:0.#}in {g.muzzleDevice?.defName ?? "bare"}, {g.Gunshot.MuzzleVelocity:0} m/s{(g.Gunshot.Supersonic ? " supersonic" : "")}, "
                   + $"report {m.earlyRmsDb:0.0} dB peak {m.peakDb:0.0} dBFS centroid {m.centroidHz:0} Hz, flash {g.Muzzle.Intensity:0.00} smoke {g.Muzzle.Smoke:0.00}");
-            if (new[] { "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1919A6LMG_Weapon", "HD_Gun_M1897_Weapon",
+            if (new[] { "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1897_Weapon",
                     "HD_Gun_ColtSAA_Weapon", "HD_Gun_SprMOne_Weapon", "HD_Gun_M2HB_TurretGun", "HD_Gun_M167VADS_TurretGun" }.Contains(gun))
             {
                 rows.Add((gun, pcm));
@@ -83,9 +81,9 @@ public sealed partial class Checks
         Write("SHEET: gunfire-spectrograms.png (rows: " + string.Join(", ", rows.Select(r => r.Item1)) + ")");
         GunshotReview.Measure M(string gun) => measures[gun];
         Check(CoveredGuns.All(g => M(g).peakDb < -0.5f), "No gun's report clips");
-        Check(M("HD_Gun_M2HB_TurretGun").earlyRmsDb > M("HD_Gun_M1Garand_Weapon").earlyRmsDb && M("HD_Gun_M1Garand_Weapon").earlyRmsDb > M("HD_Gun_M1A1Carbine_Weapon").earlyRmsDb
-              && M("HD_Gun_M1A1Carbine_Weapon").earlyRmsDb > M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb,
-            $"Reports follow muzzle energy: M2HB {M("HD_Gun_M2HB_TurretGun").earlyRmsDb:0.0}, M1 {M("HD_Gun_M1Garand_Weapon").earlyRmsDb:0.0}, M1A1 carbine {M("HD_Gun_M1A1Carbine_Weapon").earlyRmsDb:0.0}, Pedersen {M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb:0.0} dB");
+        Check(M("HD_Gun_M2HB_TurretGun").earlyRmsDb > M("HD_Gun_M1Garand_Weapon").earlyRmsDb && M("HD_Gun_M1Garand_Weapon").earlyRmsDb > M("HD_Gun_KragJorgensen_Weapon").earlyRmsDb
+              && M("HD_Gun_KragJorgensen_Weapon").earlyRmsDb > M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb,
+            $"Reports follow muzzle energy: M2HB {M("HD_Gun_M2HB_TurretGun").earlyRmsDb:0.0}, M1 {M("HD_Gun_M1Garand_Weapon").earlyRmsDb:0.0}, Krag {M("HD_Gun_KragJorgensen_Weapon").earlyRmsDb:0.0}, Pedersen {M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb:0.0} dB");
         Check(M("HD_Gun_M2HB_TurretGun").centroidHz < M("HD_Gun_M1Garand_Weapon").centroidHz && M("HD_Gun_M1Garand_Weapon").centroidHz < M("HD_Gun_CrowsII_M249Weapon").centroidHz,
             $"Wider bores report deeper: 12.7mm {M("HD_Gun_M2HB_TurretGun").centroidHz:0}, .30 {M("HD_Gun_M1Garand_Weapon").centroidHz:0}, 5.56mm {M("HD_Gun_CrowsII_M249Weapon").centroidHz:0} Hz");
         string[] subsonic = { "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon", "HD_Gun_SWModelThree_Weapon", "HD_Gun_Henry_Weapon", "HD_Gun_SprMOne_Weapon" };
@@ -102,7 +100,7 @@ public sealed partial class Checks
         var live = new[]
         {
             ("HD_Gun_M1Garand_Weapon", "rifle"), ("HD_Gun_M1903A4_Weapon", "sniper"), ("HD_Gun_Glock19Gen5_Weapon", "pistol"),
-            ("HD_Gun_M1919A6LMG_Weapon", "lmg"), ("HD_Gun_SprMOne_Weapon", "musket"),
+            ("HD_Gun_SprMOne_Weapon", "musket"),
         };
         foreach ((string gun, string tag) in live)
         {

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M2 carbine: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M2Carbine_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarSubmachineGun</li>
+      <li>HD_GreatWarSemiAutoRifle</li>
+      <li>HD_GreatWarCarbine</li>
+      <li>HD_GreatWarCaravanGuardCaptain</li>
+      <li>HD_GreatWarEliteCaravanGuard</li>
+      <li>HD_GreatWarEliteCaravanGuardCaptain</li>
+    </weaponTags>
+    <label>M2 carbine</label>
+    <description>A select-fire development of the lightweight service carbine. Its controllable cartridge and compact frame make it effective in close fighting, though sustained automatic fire quickly loses precision at range.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>42000</WorkToMake>
+      <Mass>2.49</Mass>
+      <AccuracyTouch>0.66</AccuracyTouch>
+      <AccuracyShort>0.72</AccuracyShort>
+      <AccuracyMedium>0.56</AccuracyMedium>
+      <AccuracyLong>0.30</AccuracyLong>
+      <RangedWeapon_Cooldown>1.55</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>62</Steel>
+      <HD_GeneralMachinePart>7</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_30Carbine_Proj</defaultProjectile>
+        <warmupTime>0.75</warmupTime>
+        <range>26.9</range>
+        <burstShotCount>4</burstShotCount>
+        <ticksBetweenBurstShots>7</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>8</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M2Carbine</defName>
+    <label>M2 carbine</label>
+    <weapon>HD_Gun_M2Carbine_Weapon</weapon>
+    <family>M2Carbine</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>750</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>3.2</recoilImpulse>
+      <muzzleRise>3</muzzleRise>
+      <aimSpeed>60</aimSpeed>
+      <aimStability>60</aimStability>
+      <mechanicalPrecision>50</mechanicalPrecision>
+      <momentOfInertia>0.035</momentOfInertia>
+      <identificationDistanceMeters>200</identificationDistanceMeters>
+      <receiverLengthMeters>0.2</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The operating slide's run (anim_spec.json travel_cm, 3.80 cm). -->
+    <carrierTravel>91.4</carrierTravel>
+    <automaticBurstShots>5</automaticBurstShots>
+    <!-- HDG_Cartridge_30Carbine_M1 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.62</boreMm>
+      <energy>0.74</energy>
+      <velocityMs>607</velocityMs>
+      <bulletLengthMm>16.9</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M2Carbine_Body</li>
+      <li>HDG_M2Carbine_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

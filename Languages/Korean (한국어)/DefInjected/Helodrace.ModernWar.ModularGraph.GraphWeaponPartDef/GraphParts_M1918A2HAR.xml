@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1918A2HAR_Body.label>M1918A2 HAR 자동소총</HDG_M1918A2HAR_Body.label>
+  <HDG_M1918A2HAR_Body.description>지급된 그대로의 M1918A2 자동소총입니다. 절삭 강철 기관부 아래의 장행정 가스 작동 장치, 원뿔형 소염기와 접이식 양각대가 달린 24인치 총열, 운반 손잡이, 호두나무 개머리판과 앞손잡이로 이루어져 있습니다.</HDG_M1918A2HAR_Body.description>
+
+  <HDG_M1918A2HAR_Magazine.label>M1918A2 HAR 20발 탄창</HDG_M1918A2HAR_Magazine.label>
+  <HDG_M1918A2HAR_Magazine.description>전위력 소총탄 20발을 두 줄로 담는 곧은 강철 상자형 탄창입니다.</HDG_M1918A2HAR_Magazine.description>
+</LanguageData>
