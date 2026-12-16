@@ -11,10 +11,11 @@ import os
 from xml.sax.saxutils import escape
 
 
-def L(part_key, role, motion=None, pivot=None, sourceRect=None, rotation=0.0, offsetAdjust=(0, 0)):
-    """One drawn layer: manifest key, draw-order role, optional motion and pivot."""
+def L(part_key, role, motion=None, pivot=None, sourceRect=None, rotation=0.0, offsetAdjust=(0, 0), swing=None):
+    """One drawn layer: manifest key, draw-order role, optional motion and pivot (and the swing in degrees
+    of a BoltHandle or Lever layer)."""
     return {
-        "key": part_key, "role": role, "motion": motion, "pivot": pivot,
+        "key": part_key, "role": role, "motion": motion, "pivot": pivot, "swing": swing,
         "sourceRect": sourceRect, "rotation": rotation, "offsetAdjust": offsetAdjust,
     }
 
@@ -187,6 +188,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
                 lines.append(f'        <motion>{lay["motion"]}</motion>')
             if lay.get("pivot"):
                 lines.append(f'        <pivot>{fmt_pt(lay["pivot"])}</pivot>')
+            if lay.get("swing"):
+                lines.append(f'        <swing>{lay["swing"]:g}</swing>')
             lines.append('      </li>')
         lines.append('    </layers>')
 

@@ -56,6 +56,8 @@ FRAME_STATS = {
                   momentOfInertia=0.06, identificationDistanceMeters=300, receiverLengthMeters=0.21, naturalSupport=0.15),
     "lmg": dict(recoilImpulse=6.0, muzzleRise=4.0, aimSpeed=40, aimStability=70, mechanicalPrecision=60,
                 momentOfInertia=0.12, identificationDistanceMeters=300, receiverLengthMeters=0.3, naturalSupport=0.2),
+    "shotgun": dict(recoilImpulse=6.5, muzzleRise=5.0, aimSpeed=58, aimStability=55, mechanicalPrecision=30,
+                    momentOfInertia=0.05, identificationDistanceMeters=120, receiverLengthMeters=0.22, naturalSupport=0.15),
     "pistol": dict(recoilImpulse=2.0, muzzleRise=3.5, aimSpeed=75, aimStability=40, mechanicalPrecision=35,
                    momentOfInertia=0.01, identificationDistanceMeters=80, receiverLengthMeters=0.12, naturalSupport=0.05),
 }
@@ -69,10 +71,13 @@ class Spec:
     family, weapon (legacy ThingDef), kra (file in ../.texture), legacy_png, def_file (where the legacy
     ThingDef is), out_dir (Defs folder for the new files), kind (FRAME_STATS key), length_cm (real overall
     length), span_kra [butt x, muzzle x], bore_kra_y, drop {shape: reason};
-    parts {name: {shapes, z: below|above, motion, pivot_kra}} with "magazine" and one BoltCarrier part;
+    parts {name: {shapes, z: below|above, motion, pivot_kra, swing}} with "magazine" (``fixed``: built in, loaded
+    through the gun) and one BoltCarrier part (a lever gun may have none);
     gunfire (the removed ProceduralGunfire patch values: cartridge, barrelInches, roundsPerMinute,
     casingMoteDef, muzzleDevice); travel_cm (bolt or slide run), points_kra {muzzle, ejection_port, magwell, firing_hand, support_hand,
-    handle}, action gas|blowback, burst (0 automatic, 1 semi), auto_shots, capacity, magazine_kg;
+    handle}, action gas|blowback|bolt|lever|pump (the manual ones add points ``action_hand``, where the right hand
+    works the action, and ``load``, where rounds go in, and ``open_to_load``), burst (0 automatic, 1 semi),
+    auto_shots, capacity, magazine_kg;
     text {body_label, body_desc, mag_label, mag_desc, ko_body_label, ko_body_desc, ko_mag_label, ko_mag_desc}.
     """
 
@@ -117,7 +122,24 @@ class Spec:
         return "g_%s_%s" % (self.fam, part)
 
     def bolt_part(self):
-        return next(n for n, p in self.raw["parts"].items() if p.get("motion") in ("BoltCarrier", "ChargingHandle"))
+        return next((n for n, p in self.raw["parts"].items() if p.get("motion") in ("BoltCarrier", "ChargingHandle")), None)
+
+    @property
+    def manual(self):
+        """Worked by hand after each shot (no gas or blowback)."""
+        return self.raw["action"] in ("bolt", "lever", "pump")
+
+    def order(self):
+        """Drawing order, bottom first: ``order`` when given (part names and "body", for drawings whose moving
+        shapes sit between fixed ones; a fixed group is a part without motion), else the parts below the body,
+        the body, the parts above it."""
+        if self.raw.get("order"):
+            return list(self.raw["order"])
+        return ([n for n, p in self.raw["parts"].items() if p.get("z") == "below"] + ["body"]
+                + [n for n, p in self.raw["parts"].items() if p.get("z") != "below"])
+
+    def motion_parts(self, motion):
+        return [n for n, p in self.raw["parts"].items() if p.get("motion") == motion]
 
 
 def layout(spec, shapes):
@@ -183,18 +205,25 @@ def art(family):
     for name, p in spec["parts"].items():
         for n in p.get("shapes", []):
             moving[n] = name
-    order = ([n for n, p in spec["parts"].items() if p.get("z") == "below"] + ["body"]
-             + [n for n, p in spec["parts"].items() if p.get("z") != "below"])
+    order = spec.order()
     paths = family_paths(family)
     travel = round(spec["travel_cm"] * PX_PER_CM, 1)
     mag_box = _part_box(spec, "magazine")
     mag_h = (mag_box[3] - mag_box[1]) * spec.k
-    poses = [{"name": "bolt_back", "move": {spec.key(spec.bolt_part()): [-travel, 0]}}]
+    poses = []
+    # The carrier's run takes every part that rides on it (a pump's slide, a bolt's handle).
+    riders = spec.motion_parts("BoltCarrier") + spec.motion_parts("ChargingHandle") + spec.motion_parts("BoltHandle")
+    if riders:
+        poses.append({"name": "bolt_back", "move": {spec.key(n): [-travel, 0] for n in riders}})
     for name, p in spec["parts"].items():
-        if p.get("motion") == "Trigger":
+        if p.get("motion") == "Trigger" and poses:
             pivot = list(spec.kra_to_canvas(p["pivot_kra"], bore_y))
             poses[0]["rotate"] = {spec.key(name): [-12, *pivot]}
-    if spec.get("magazine_out_check", True):
+    for name in spec.motion_parts("Lever"):
+        p = spec["parts"][name]
+        # check_art turns counterclockwise for a positive angle; the game's swing is clockwise on screen.
+        poses.append({"name": "lever_open", "rotate": {spec.key(name): [-p["swing"], *spec.kra_to_canvas(p["pivot_kra"], bore_y)]}})
+    if spec.get("magazine_out_check", True) and not spec["parts"]["magazine"].get("fixed"):
         # A pouch hung outside the gun (magazine_out_check false) covers open air, not a magazine well.
         poses.append({"name": "magazine_out", "move": {spec.key("magazine"): [0, round(mag_h * 1.2)]}})
     dims = {
@@ -214,7 +243,7 @@ def art(family):
             spec["parts"][n].get("shapes", []) + (["added"] if spec["parts"][n].get("draw_kra") else []))}
             for n in order},
         "assemblies": {"default": [spec.key(n) for n in order],
-                       "note": "drawing order, bottom first: moving parts below the body, the body, moving parts above it"},
+                       "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"},
         "allowGaps": spec.get("allowGaps", []),
         "allowGaps_note": spec.get("allowGaps_note", ""),
     }
@@ -305,7 +334,8 @@ def graph_thingdef(block, spec, tex_icon):
     else:
         s = s.replace("    <verbs>", "    <comps>\n" + graph_comps + "    </comps>\n    <verbs>", 1)
     verbs = re.search(r"<verbs>(.*?)</verbs>", s, re.S)
-    first = re.search(r"<li>.*?</li>", verbs.group(1), re.S).group(0)
+    # The first verb (a shotgun's carries its own VerbProperties class).
+    first = re.search(r"<li(?: Class=\"[^\"]*\")?>.*?</li>", verbs.group(1), re.S).group(0)
     first = re.sub(r"\s*<soundCast>[^<]*</soundCast>", "", first)
     first = re.sub(r"\s*<soundCastTail>[^<]*</soundCastTail>", "", first)
     first = re.sub(r"<muzzleFlashScale>[^<]*</muzzleFlashScale>", "<muzzleFlashScale>0</muzzleFlashScale>", first)
@@ -357,7 +387,7 @@ def frame_xml(spec, weapon_label, bore_y, fire):
         "    <family>%s</family>" % spec.family,
         "    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->",
         "    <moddable>false</moddable>",
-        "    <roundsPerMinute>%s</roundsPerMinute>" % fire["roundsPerMinute"],
+        "    <roundsPerMinute>%s</roundsPerMinute>" % fire.get("roundsPerMinute", spec.get("rpm", 60)),
         "    <internalStats>",
     ]
     for k_, v in FRAME_STATS[spec["kind"]].items():
@@ -365,7 +395,7 @@ def frame_xml(spec, weapon_label, bore_y, fire):
     lines += [
         "      <massPositionMeters>0</massPositionMeters>",
         "    </internalStats>",
-        "    <!-- The %s's run (anim_spec.json travel_cm, %.2f cm). -->" % (spec.bolt_part().replace("_", " "), spec["travel_cm"]),
+        "    <!-- The %s's run (anim_spec.json travel_cm, %.2f cm). -->" % ((spec.bolt_part() or "breech").replace("_", " "), spec["travel_cm"]),
         "    <carrierTravel>%.1f</carrierTravel>" % (spec["travel_cm"] * PX_PER_CM),
         "    <automaticBurstShots>%d</automaticBurstShots>" % spec.get("auto_shots", 5),
     ]
@@ -510,6 +540,128 @@ def anim_xml(spec, bore_y, manifest):
     return header + tactical.format(**v) + "\n" + empty.format(**v) + "</Defs>\n"
 
 
+MANUAL_EN = {"bolt": "bolt worked", "lever": "lever worked", "pump": "slide worked"}
+MANUAL_KO = {"bolt": "노리쇠 조작", "lever": "레버 조작", "pump": "펌프 조작"}
+
+
+def _keys(pairs):
+    return "".join("<li>%g %g%s</li>" % (t, v, (" " + e) if e else "") for t, v, e in pairs)
+
+
+def _track(target, channel, pairs, pivot=None):
+    return ("      <li><target>%s</target><channel>%s</channel>%s\n        <keys>%s</keys></li>\n"
+            % (target, channel, "<pivot>%g,%g</pivot>" % pivot if pivot else "", _keys(pairs)))
+
+
+def _rotate(p, pivot, deg):
+    a = np.radians(deg)
+    x, y = p[0] - pivot[0], p[1] - pivot[1]
+    return (pivot[0] + x * np.cos(a) - y * np.sin(a), pivot[1] + x * np.sin(a) + y * np.cos(a))
+
+
+def manual_anim_xml(spec, bore_y):
+    """A manual gun's clips: Cycle (the action worked after each shot, the case thrown out at the end of the
+    opening stroke) and Reload (rounds pushed in one at a time at the ``load`` point, the action opened first
+    when ``open_to_load``)."""
+    action = spec["action"]
+    f, label = spec.family, escape(spec["text"]["weapon_label"])
+    sx, sy = spec.pt("support_hand", bore_y)
+    fx, fy = spec.pt("firing_hand", bore_y)
+    ax, ay = spec.pt("action_hand", bore_y) if "action_hand" in spec["points_kra"] else (fx, fy)
+    lx, ly = spec.pt("load", bore_y)
+    travel = spec["travel_cm"] * PX_PER_CM
+    hammer = bool(spec.motion_parts("Hammer"))
+    levers = spec.motion_parts("Lever")
+    swing = spec["parts"][levers[0]]["swing"] if levers else 0.0
+    pivot = spec.kra_to_canvas(spec["parts"][levers[0]]["pivot_kra"], bore_y) if levers else None
+    R = lambda v: round(float(v), 1)
+
+    # Cycle: 1 s of clip, stretched to the time between shots.
+    cyc = ""
+    if action == "bolt":
+        # Hand to the knob, lift, draw back (case out), push home, turn down, hand back to the grip.
+        cyc += _track("hand:right", "x", [(0, R(fx), "EaseInOut"), (0.16, R(ax), "EaseInOut"), (0.3, R(ax), "EaseInOut"),
+                                          (0.48, R(ax - travel), "EaseInOut"), (0.56, R(ax - travel), "EaseInOut"),
+                                          (0.72, R(ax), "EaseInOut"), (0.82, R(ax), "EaseInOut"), (1, R(fx), "")])
+        cyc += _track("hand:right", "y", [(0, R(fy), "EaseInOut"), (0.16, R(ay), "EaseInOut"), (0.3, R(ay - 6), "EaseInOut"),
+                                          (0.72, R(ay - 6), "EaseInOut"), (0.82, R(ay), "EaseInOut"), (1, R(fy), "")])
+        cyc += _track("hand:left", "x", [(0, R(sx), "")])
+        cyc += _track("hand:left", "y", [(0, R(sy), "")])
+        cyc += _track("pose", "lift", [(0, 0, ""), (0.18, 0, "EaseInOut"), (0.3, 1, ""), (0.72, 1, "EaseInOut"), (0.82, 0, "")])
+        cyc += _track("pose", "carrier", [(0, 0, ""), (0.3, 0, "EaseInOut"), (0.48, 1, ""), (0.56, 1, "EaseInOut"), (0.72, 0, "")])
+        eject = 0.48
+    elif action == "pump":
+        # The support hand draws the slide back (case out) and drives it home; the hammer is cocked on the way back.
+        cyc += _track("hand:left", "x", [(0, R(sx), ""), (0.12, R(sx), "EaseInOut"), (0.4, R(sx - travel), ""),
+                                         (0.48, R(sx - travel), "EaseInOut"), (0.74, R(sx), "")])
+        cyc += _track("hand:left", "y", [(0, R(sy), "")])
+        cyc += _track("hand:right", "x", [(0, R(fx), "")])
+        cyc += _track("hand:right", "y", [(0, R(fy), "")])
+        cyc += _track("pose", "carrier", [(0, 0, ""), (0.12, 0, "EaseInOut"), (0.4, 1, ""), (0.48, 1, "EaseInOut"), (0.74, 0, "")])
+        eject = 0.4
+    else:
+        # The firing hand throws the lever forward in its loop (case out) and pulls it back.
+        steps = [0, 0.1, 0.2, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.8]
+        throw = lambda t: 0.0 if t <= 0.08 else 1.0 if 0.38 <= t <= 0.46 else (
+            (t - 0.08) / 0.3 if t < 0.38 else max(0.0, 1 - (t - 0.46) / 0.3))
+        pts = [(t, _rotate((ax, ay), pivot, throw(t) * swing)) for t in steps]
+        cyc += _track("hand:right", "x", [(0, R(fx), "EaseInOut"), (0.06, R(ax), "")] + [(t, R(p[0]), "") for t, p in pts if t >= 0.1]
+                      + [(0.9, R(ax), "EaseInOut"), (1, R(fx), "")])
+        cyc += _track("hand:right", "y", [(0, R(fy), "EaseInOut"), (0.06, R(ay), "")] + [(t, R(p[1]), "") for t, p in pts if t >= 0.1]
+                      + [(0.9, R(ay), "EaseInOut"), (1, R(fy), "")])
+        cyc += _track("hand:left", "x", [(0, R(sx), "")])
+        cyc += _track("hand:left", "y", [(0, R(sy), "")])
+        cyc += _track("pose", "lever", [(0, 0, ""), (0.08, 0, "EaseInOut"), (0.38, 1, ""), (0.46, 1, "EaseInOut"), (0.76, 0, "")])
+        if spec.bolt_part():
+            cyc += _track("pose", "carrier", [(0, 0, ""), (0.08, 0, "EaseInOut"), (0.38, 1, ""), (0.46, 1, "EaseInOut"), (0.76, 0, "")])
+        eject = 0.38
+    if hammer:
+        # Down from the shot until the action cocks it.
+        cyc += _track("pose", "hammer", [(0, 38, ""), (0.1, 38, "EaseIn"), (eject, 0, "")])
+    cyc += _track("weapon", "rot", [(0, 0, "EaseInOut"), (eject, -2, "EaseInOut"), (1, 0, "")])
+    cycle = ("  <%sGraphWeaponAnimDef>\n    <defName>HDGA_%s_Cycle</defName>\n    <label>%s %s</label>\n"
+             "    <family>%s</family>\n    <kind>Cycle</kind>\n    <length>1</length>\n    <tracks>\n%s    </tracks>\n"
+             "    <events>\n      <li><t>%g</t><name>Eject</name></li>\n    </events>\n  </%sGraphWeaponAnimDef>\n"
+             % (GRAPH_NS, f, label, MANUAL_EN[action], f, cyc, eject, GRAPH_NS))
+
+    # Reload: the clip's time follows how full the magazine is (CompPersonalMagazine.ReloadProgress).
+    n = max(1, min(int(spec["capacity"]), 6))
+    opened = spec.get("open_to_load", False)
+    start, end = (0.12, 0.86) if opened else (0.06, 0.94)
+    rel = ""
+    hx = [(0, R(fx), "EaseInOut"), (start, R(lx), "")]
+    hy = [(0, R(fy), "EaseInOut"), (start, R(ly + 40), "")]
+    step = (end - start) / n
+    for i in range(n):
+        t0 = start + i * step
+        hx += [(R3(t0 + step * 0.4), R(lx), "EaseIn"), (R3(t0 + step * 0.7), R(lx), "EaseOut")]
+        hy += [(R3(t0 + step * 0.4), R(ly + 4), "EaseIn"), (R3(t0 + step * 0.7), R(ly + 40), "EaseOut")]
+    hx += [(1, R(fx), "")]
+    hy += [(1, R(fy), "")]
+    rel += _track("hand:right", "x", hx) + _track("hand:right", "y", hy)
+    rel += _track("hand:left", "x", [(0, R(sx), "")]) + _track("hand:left", "y", [(0, R(sy), "")])
+    rel += _track("weapon", "rot", [(0, 0, "EaseOut"), (0.06, -8, ""), (0.94, -8, "EaseInOut"), (1, 0, "")])
+    rel += _track("weapon", "y", [(0, 0, "EaseOut"), (0.06, -10, ""), (0.94, -10, "EaseInOut"), (1, 0, "")])
+    if opened:
+        if action == "bolt":
+            rel += _track("pose", "lift", [(0, 0, ""), (0.04, 0, "EaseInOut"), (0.07, 1, ""), (0.9, 1, "EaseInOut"), (0.96, 0, "")])
+            rel += _track("pose", "carrier", [(0, 0, ""), (0.07, 0, "EaseInOut"), (0.11, 1, ""), (0.86, 1, "EaseInOut"), (0.9, 0, "")])
+        elif action == "lever":
+            rel += _track("pose", "lever", [(0, 0, ""), (0.04, 0, "EaseInOut"), (0.11, 1, ""), (0.88, 1, "EaseInOut"), (0.96, 0, "")])
+        else:
+            rel += _track("pose", "carrier", [(0, 0, ""), (0.04, 0, "EaseInOut"), (0.11, 1, ""), (0.88, 1, "EaseInOut"), (0.96, 0, "")])
+    reload = ("  <%sGraphWeaponAnimDef>\n    <defName>HDGA_%s_Reload</defName>\n    <label>%s loading</label>\n"
+              "    <family>%s</family>\n    <kind>Reload</kind>\n    <length>3</length>\n    <tracks>\n%s    </tracks>\n"
+              "  </%sGraphWeaponAnimDef>\n" % (GRAPH_NS, f, label, f, rel, GRAPH_NS))
+    header = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by ArtSource/LegacyGraph/legacy_anim.py from '
+              'anim_spec.json: the %s action worked after each shot, and the gun loaded a round at a time. -->\n<Defs>\n' % action)
+    return header + cycle + "\n" + reload + "</Defs>\n"
+
+
+def R3(v):
+    return round(float(v), 3)
+
+
 def write_icon(spec, manifest, tex_dir, order):
     from PIL import Image
     w, h = spec_canvas(spec)
@@ -581,9 +733,11 @@ def defs(family):
     out_dir = os.path.join(REPO, spec["out_dir"])
 
     layer_value, below, above = {}, 1, 11
-    for key in order:
+    for i, key in enumerate(order):
         name = key[len("g_%s_" % spec.fam):]
-        if name == "body":
+        if spec.get("order"):
+            layer_value[name] = i + 1
+        elif name == "body":
             layer_value[name] = 10
         elif spec["parts"][name].get("z") == "below":
             layer_value[name] = below
@@ -601,7 +755,7 @@ def defs(family):
         pivot = None
         if p.get("pivot_kra"):
             pivot = spec.kra_to_canvas(p["pivot_kra"], bore_y)
-        body_layers.append(L(key, name, p.get("motion"), pivot))
+        body_layers.append(L(key, name, p.get("motion"), pivot, swing=p.get("swing")))
     weapon_mass = spec["mass_kg"]
     mag_kg = spec.get("magazine_kg", 0.3)
     body = dict(
@@ -627,8 +781,9 @@ def defs(family):
     )
     if spec["action"] == "gas":
         body.update(gasSystem=True, gasDrive=1.0, bufferMass=1.0)
-    else:
+    elif spec["action"] == "blowback":
         body.update(blowback=True)
+    # A manual action has neither: it fires single shots and a Cycle clip works it after each one.
     if spec.get("open_bolt"):
         body["openBolt"] = True
     if spec["kind"] != "pistol":
@@ -666,17 +821,21 @@ def defs(family):
         while end < len(text) and text[end] in "\r\n":
             end += 1
         rest = text[:start] + text[end:]
-        open(def_path, "w", encoding="utf-8", newline="").write(rest)
         label = re.search(r"<label>([^<]+)</label>", block).group(1)
         thing = graph_thingdef(block.replace("\r\n", "\n"), spec, tex + "HDG_%s_Assembled" % family)
+        # The legacy file loses the ThingDef only once its graph copy is made.
+        open(def_path, "w", encoding="utf-8", newline="").write(rest)
         write_text(graph_path, '<?xml version="1.0" encoding="utf-8"?>\n<!-- %s: animation-only graph gun '
                    '(Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; '
                    'the frame gives the gunfire, rate and moving parts. -->\n<Defs>\n  %s\n\n%s\n</Defs>\n'
                    % (escape(label), thing, frame_xml(spec, label, bore_y, fire)))
-    for patch in ("ProceduralGunfire.xml", "PersonalMagazines.xml"):
+    # A manual gun keeps its personal-magazine settings: the time between shots its action takes and loading one
+    # round at a time.
+    for patch in ("ProceduralGunfire.xml",) if spec.manual else ("ProceduralGunfire.xml", "PersonalMagazines.xml"):
         remove_patch_ops(os.path.join(REPO, "Patches", patch), spec["weapon"])
 
-    write_text(os.path.join(out_dir, "Animations", "GraphAnims_%s.xml" % family), anim_xml(spec, bore_y, manifest))
+    write_text(os.path.join(out_dir, "Animations", "GraphAnims_%s.xml" % family),
+               manual_anim_xml(spec, bore_y) if spec.manual else anim_xml(spec, bore_y, manifest))
 
     pre = '<?xml version="1.0" encoding="utf-8"?>\n<LanguageData>\n'
     write_text(os.path.join(KOREAN, GRAPH_NS + "GraphWeaponPartDef", "GraphParts_%s.xml" % family), pre +
@@ -686,10 +845,14 @@ def defs(family):
                        d=escape(t["ko_mag_desc"])) + "</LanguageData>\n")
     write_text(os.path.join(KOREAN, GRAPH_NS + "GraphWeaponFrameDef", "GraphWeapons_%s.xml" % family), pre +
                "  <HDG_Frame_%s.label>%s</HDG_Frame_%s.label>\n</LanguageData>\n" % (family, escape(t["ko_weapon_label"]), family))
+    if spec.manual:
+        anim_ko = ("  <HDGA_{f}_Cycle.label>{n} {c}</HDGA_{f}_Cycle.label>\n"
+                   "  <HDGA_{f}_Reload.label>{n} 장전</HDGA_{f}_Reload.label>\n")
+    else:
+        anim_ko = ("  <HDGA_{f}_ReloadTactical.label>{n} 탄창 교환</HDGA_{f}_ReloadTactical.label>\n"
+                   "  <HDGA_{f}_ReloadEmpty.label>{n} 공탄 재장전</HDGA_{f}_ReloadEmpty.label>\n")
     write_text(os.path.join(KOREAN, GRAPH_NS + "GraphWeaponAnimDef", "GraphAnims_%s.xml" % family), pre +
-               "  <HDGA_{f}_ReloadTactical.label>{n} 탄창 교환</HDGA_{f}_ReloadTactical.label>\n"
-               "  <HDGA_{f}_ReloadEmpty.label>{n} 공탄 재장전</HDGA_{f}_ReloadEmpty.label>\n</LanguageData>\n"
-               .format(f=family, n=escape(t["ko_weapon_label"])))
+               anim_ko.format(f=family, n=escape(t["ko_weapon_label"]), c=MANUAL_KO.get(spec["action"], "")) + "</LanguageData>\n")
     ko_thing = os.path.join(KOREAN, "ThingDef", "GraphWeapons_%s.xml" % family)
     moved = move_korean_thingdef(spec["weapon"], ko_thing)
     if moved:
