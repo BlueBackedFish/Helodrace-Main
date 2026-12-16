@@ -68,13 +68,17 @@ public sealed partial class Checks
             Waylith.Rendering.Texture2D core = assembled.CoreTexture;
             core.EnsureCpuData();
             Waylith.Math.Color32[] reference = core.GetPixels32();
-            Check(picture != null && picture.size == assembled.width && picture.size == assembled.height && Math.Abs(picture.sizeCells - 1f) < 1e-4f,
-                $"{frame.defName} factory picture is one cell at the item texture's resolution ({picture?.size} px)");
+            // One cell, or more for a rifle longer than a cell with its outline (the M14), at the item texture's pixels per cell.
+            Check(picture != null && assembled.width == assembled.height && picture.sizeCells >= 1f
+                  && picture.size == Math.Max(assembled.width, (int)MathF.Ceiling(picture.sizeCells * assembled.width - 1e-3f)),
+                $"{frame.defName} factory picture is {picture?.sizeCells:0.00} cells at the item texture's resolution ({picture?.size} px, {assembled.width} px a cell)");
             // The picture adds the outline around the rifle, so it covers the item texture and reaches a little beyond it.
+            // A picture longer than a cell is compared shrunk into the one-cell item texture.
             int both = 0, mine = 0, theirs = 0;
             for (int i = 0; i < reference.Length; i++)
             {
-                bool inMine = picture.pixels[i].a >= 128, inTheirs = reference[i].a >= 128;
+                int px = (int)((i % assembled.width + 0.5f) * picture.size / assembled.width), py = (int)((i / assembled.width + 0.5f) * picture.size / assembled.width);
+                bool inMine = picture.pixels[py * picture.size + px].a >= 128, inTheirs = reference[i].a >= 128;
                 if (inMine) mine++;
                 if (inTheirs) theirs++;
                 if (inMine && inTheirs) both++;
