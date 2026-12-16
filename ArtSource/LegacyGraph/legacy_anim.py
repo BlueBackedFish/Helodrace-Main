@@ -857,7 +857,8 @@ def manual_anim_xml(spec, bore_y):
     lx, ly = spec.pt("load", bore_y)
     travel = spec["travel_cm"] * PX_PER_CM
     hammer = bool(spec.motion_parts("Hammer"))
-    levers = [n for n in spec.motion_parts("Lever") if not spec["parts"][n].get("rides")]
+    # The hand works the part named "lever"; other Lever parts (a link and its trigger) turn on their own pivots.
+    levers = sorted((n for n in spec.motion_parts("Lever") if not spec["parts"][n].get("rides")), key=lambda n: n != "lever")
     swing = spec["parts"][levers[0]]["swing"] if levers else 0.0
     pivot = spec.kra_to_canvas(spec["parts"][levers[0]]["pivot_kra"], bore_y) if levers else None
     R = lambda v: round(float(v), 1)
@@ -1001,6 +1002,9 @@ def reload_tracks(spec, bore_y):
                 out += _track("pose", "carrier", [(0, 0, ""), (0.07, 0, "EaseInOut"), (0.11, 1, ""), (0.86, 1, "EaseInOut"), (0.9, 0, "")])
             elif action == "lever":
                 out += _track("pose", "lever", [(0, 0, ""), (0.04, 0, "EaseInOut"), (0.11, 1, ""), (0.88, 1, "EaseInOut"), (0.96, 0, "")])
+                if spec.bolt_part():
+                    # The lever holds the bolt back, so the action stays open while the rounds go in.
+                    out += _track("pose", "carrier", [(0, 0, ""), (0.04, 0, "EaseInOut"), (0.11, 1, ""), (0.88, 1, "EaseInOut"), (0.96, 0, "")])
             else:
                 out += _track("pose", "carrier", [(0, 0, ""), (0.04, 0, "EaseInOut"), (0.11, 1, ""), (0.88, 1, "EaseInOut"), (0.96, 0, "")])
     tracks = _track("hand:right", "x", hx) + _track("hand:right", "y", hy)

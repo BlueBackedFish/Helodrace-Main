@@ -24,13 +24,13 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| trigger | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger` | 985, 240, 66, 106 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1374.3, 239.2 | swing -45 deg |
+| trigger | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger` | 964, 240, 191, 106 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 970.7, 246.5 | swing 10.6 deg |
 | stock | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Stock` | 100, 192, 928, 381 | fixed | - | - | - |
-| magazine | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine` | 1165, 213, 250, 131 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| lever | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever` | 760, 217, 651, 233 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1374.3, 239.2 | swing -45 deg |
-| breech | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Breech` | 1245, 184, 120, 40 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1374.3, 239.2 | swing -45 deg |
-| receiver | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Receiver` | 934, 92, 484, 186 | fixed | - | - | - |
+| magazine | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine` | 1165, 218, 255, 126 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
+| lever | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever` | 760, 231, 414, 219 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1149.5, 241.8 | swing -70 deg |
 | hammer | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Hammer` | 904, 148, 103, 51 | Hammer | `pose` `hammer`: 0 cocked .. 38 fallen, degrees about the pivot | 990.5, 190.1 | - |
+| bolt | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Bolt` | 1045, 115, 258, 36 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 192.4 px (8.00 cm) |
+| receiver | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Receiver` | 934, 92, 484, 186 | fixed | - | - | - |
 | body | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body` | 1011, 60, 1901, 179 | fixed | - | - | - |
 
 ## Loose round in the hand (`hand:round`)
@@ -45,8 +45,8 @@ Drawn at x, y (its centre), rot 0 lies it tip forward (toward +x); rot -90 stand
 
 | defName | kind | length | tracks |
 |---|---|---|---|
-| HDGA_WinMNinetyFive_Cycle | Cycle | 1 | hand:left x, hand:left y, hand:right x, hand:right y, pose hammer, pose lever, weapon rot |
-| HDGA_WinMNinetyFive_Reload | Reload | 1 | hand:left x, hand:left y, hand:right x, hand:right y, hand:round visible, hand:round x, hand:round y, pose lever, weapon rot, weapon y |
+| HDGA_WinMNinetyFive_Cycle | Cycle | 1 | hand:left x, hand:left y, hand:right x, hand:right y, pose carrier, pose hammer, pose lever, weapon rot |
+| HDGA_WinMNinetyFive_Reload | Reload | 1 | hand:left x, hand:left y, hand:right x, hand:right y, hand:round visible, hand:round x, hand:round y, pose carrier, pose lever, weapon rot, weapon y |
 
 ## Clips needed
 

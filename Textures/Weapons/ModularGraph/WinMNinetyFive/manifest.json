@@ -24,12 +24,12 @@
       "method": "K",
       "notes": "legacy shapes [12, 13, 14, 15, 16, 18, 19, 21, 22, 23, 24]"
     },
-    "g_winmninetyfive_breech": {
-      "file": "HDG_WinMNinetyFive_Breech.png",
-      "x": 1245,
-      "y": 184,
-      "w": 120,
-      "h": 40,
+    "g_winmninetyfive_bolt": {
+      "file": "HDG_WinMNinetyFive_Bolt.png",
+      "x": 1045,
+      "y": 115,
+      "w": 258,
+      "h": 36,
       "method": "K",
       "notes": "legacy shapes ['added']"
     },
@@ -45,18 +45,18 @@
     "g_winmninetyfive_lever": {
       "file": "HDG_WinMNinetyFive_Lever.png",
       "x": 760,
-      "y": 217,
-      "w": 651,
-      "h": 233,
+      "y": 231,
+      "w": 414,
+      "h": 219,
       "method": "K",
       "notes": "legacy shapes [8]"
     },
     "g_winmninetyfive_magazine": {
       "file": "HDG_WinMNinetyFive_Magazine.png",
       "x": 1165,
-      "y": 213,
-      "w": 250,
-      "h": 131,
+      "y": 218,
+      "w": 255,
+      "h": 126,
       "method": "K",
       "notes": "legacy shapes [20]"
     },
@@ -76,13 +76,13 @@
       "w": 928,
       "h": 381,
       "method": "K",
-      "notes": "legacy shapes [5, 6, 7]"
+      "notes": "legacy shapes [5, 6, 7, 'added']"
     },
     "g_winmninetyfive_trigger": {
       "file": "HDG_WinMNinetyFive_Trigger.png",
-      "x": 985,
+      "x": 964,
       "y": 240,
-      "w": 66,
+      "w": 191,
       "h": 106,
       "method": "K",
       "notes": "legacy shapes [4, 17, 'added']"

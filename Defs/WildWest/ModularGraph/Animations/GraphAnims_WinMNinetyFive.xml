@@ -9,14 +9,16 @@
     <length>1</length>
     <tracks>
       <li><target>hand:right</target><channel>x</channel>
-        <keys><li>0 872.6 EaseInOut</li><li>0.06 872.6</li><li>0.1 880.7</li><li>0.2 940.8</li><li>0.3 1030.5</li><li>0.38 1119.5</li><li>0.46 1119.5</li><li>0.54 1030.5</li><li>0.62 956.6</li><li>0.7 900.9</li><li>0.8 872.6</li><li>0.9 872.6 EaseInOut</li><li>1 872.6</li></keys></li>
+        <keys><li>0 872.6 EaseInOut</li><li>0.06 872.6</li><li>0.1 884.8</li><li>0.2 970.1</li><li>0.3 1084.8</li><li>0.38 1185.1</li><li>0.46 1185.1</li><li>0.54 1084.8</li><li>0.62 991.3</li><li>0.7 914.4</li><li>0.8 872.6</li><li>0.9 872.6 EaseInOut</li><li>1 872.6</li></keys></li>
       <li><target>hand:right</target><channel>y</channel>
-        <keys><li>0 380.5 EaseInOut</li><li>0.06 380.5</li><li>0.1 406.6</li><li>0.2 528.6</li><li>0.3 630.9</li><li>0.38 693.9</li><li>0.46 693.9</li><li>0.54 630.9</li><li>0.62 550.9</li><li>0.7 457.2</li><li>0.8 380.5</li><li>0.9 380.5 EaseInOut</li><li>1 380.5</li></keys></li>
+        <keys><li>0 380.5 EaseInOut</li><li>0.06 380.5</li><li>0.1 402.6</li><li>0.2 494.3</li><li>0.3 544.7</li><li>0.38 549.4</li><li>0.46 549.4</li><li>0.54 544.7</li><li>0.62 508</li><li>0.7 443.4</li><li>0.8 380.5</li><li>0.9 380.5 EaseInOut</li><li>1 380.5</li></keys></li>
       <li><target>hand:left</target><channel>x</channel>
         <keys><li>0 1762</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
         <keys><li>0 180.9</li></keys></li>
       <li><target>pose</target><channel>lever</channel>
+        <keys><li>0 0</li><li>0.08 0 EaseInOut</li><li>0.38 1</li><li>0.46 1 EaseInOut</li><li>0.76 0</li></keys></li>
+      <li><target>pose</target><channel>carrier</channel>
         <keys><li>0 0</li><li>0.08 0 EaseInOut</li><li>0.38 1</li><li>0.46 1 EaseInOut</li><li>0.76 0</li></keys></li>
       <li><target>pose</target><channel>hammer</channel>
         <keys><li>0 38</li><li>0.1 38 EaseIn</li><li>0.38 0</li></keys></li>
@@ -54,6 +56,8 @@
       <li><target>weapon</target><channel>y</channel>
         <keys><li>0 0 EaseOut</li><li>0.06 -10</li><li>0.94 -10 EaseInOut</li><li>1 0</li></keys></li>
       <li><target>pose</target><channel>lever</channel>
+        <keys><li>0 0</li><li>0.04 0 EaseInOut</li><li>0.11 1</li><li>0.88 1 EaseInOut</li><li>0.96 0</li></keys></li>
+      <li><target>pose</target><channel>carrier</channel>
         <keys><li>0 0</li><li>0.04 0 EaseInOut</li><li>0.11 1</li><li>0.88 1 EaseInOut</li><li>0.96 0</li></keys></li>
     </tracks>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>

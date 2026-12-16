@@ -21,31 +21,23 @@
     "3": "baked outline"
   },
   "parts": {
-    "breech": {
-      "shapes": [],
-      "rides": "lever",
-      "draw_kra": [
-        {
-          "rect": [
-            538,
-            592,
-            46,
-            14
-          ],
-          "fill": "#585858",
-          "rx": 1.5,
-          "stroke": "#3a3a3a",
-          "stroke_px": 0.6
-        }
+    "lever": {
+      "shapes": [
+        8
       ],
-      "draw_kra_note": "the breech bolt's lower lug and the carrier, hidden in the receiver until the lever throws them down"
+      "motion": "Lever",
+      "pivot_kra": [
+        500,
+        613
+      ],
+      "swing": -70,
+      "pivot_note": "the finger lever pin at the top front of the lever plate, just behind the magazine under the receiver (maker's catalog cutaway; lever-open photo, American Rifleman); opened, the finger loop hangs about square to the bore"
     },
     "trigger": {
       "shapes": [
         4,
         17
       ],
-      "rides": "lever",
       "draw_kra": [
         {
           "poly": [
@@ -67,27 +59,78 @@
             ]
           ],
           "fill": "#3e3e3e"
+        },
+        {
+          "poly": [
+            [
+              428.3,
+              611.47
+            ],
+            [
+              501.73,
+              620.62
+            ],
+            [
+              501.16,
+              625.18
+            ],
+            [
+              427.73,
+              616.04
+            ]
+          ],
+          "fill": "#4a4a4a"
+        },
+        {
+          "circle": [
+            430,
+            614,
+            2.2
+          ],
+          "fill": "#6e6e6e",
+          "stroke": "#3a3a3a",
+          "stroke_px": 0.6
         }
       ],
-      "draw_kra_note": "the trigger's stem from the blade up through the guard into the receiver; the blade as drawn"
+      "draw_kra_note": "the trigger's stem, and the link that carries the trigger: pinned to the lower tang at the rear, hidden behind the lever plate until the lever opens (patent US 549,345; rarewinchesters disassembly)",
+      "motion": "Lever",
+      "pivot_kra": [
+        430,
+        614
+      ],
+      "swing": 10.6,
+      "pivot_note": "the link turns about its tang pin; 10.6 deg brings its front pin onto the lever plate's lower pin with the lever open, so the trigger drops a little and comes back up as the lever is worked (Shooting Times)"
     },
     "stock": {
       "shapes": [
         5,
         6,
         7
-      ]
-    },
-    "lever": {
-      "shapes": [
-        8
       ],
-      "motion": "Lever",
-      "pivot_kra": [
-        588,
-        613
+      "draw_kra": [
+        {
+          "poly": [
+            [
+              431,
+              633.2
+            ],
+            [
+              441,
+              630.4
+            ],
+            [
+              441,
+              636
+            ],
+            [
+              431,
+              638
+            ]
+          ],
+          "fill": "#555555"
+        }
       ],
-      "swing": -45
+      "draw_kra_note": "the lower tang's underside behind the trigger, hidden by the lever until it opens"
     },
     "receiver": {
       "shapes": [
@@ -110,6 +153,25 @@
         20
       ],
       "fixed": true
+    },
+    "bolt": {
+      "shapes": [],
+      "motion": "BoltCarrier",
+      "draw_kra": [
+        {
+          "rect": [
+            460,
+            564.5,
+            100,
+            12
+          ],
+          "rx": 1.0,
+          "fill": "#4d4d4d",
+          "stroke": "#343434",
+          "stroke_px": 0.6
+        }
+      ],
+      "draw_kra_note": "the breech bolt, inside the receiver top; drawn back it stands out behind the receiver over the wrist (lever-open photo, catalog cutaway)"
     }
   },
   "order": [
@@ -117,13 +179,13 @@
     "stock",
     "magazine",
     "lever",
-    "breech",
-    "receiver",
     "hammer",
+    "bolt",
+    "receiver",
     "body"
   ],
-  "travel_cm": 0,
-  "travel_source": "no bolt part: the bolt is drawn into the receiver",
+  "travel_cm": 8.0,
+  "travel_source": "estimated: the bolt must clear a .30 Army round, 7.85 cm long",
   "points_kra": {
     "muzzle": [
       1190.8,
@@ -282,84 +344,16 @@
             654.7
           ],
           [
-            509.6,
-            651.0
+            509.0,
+            651.2
           ],
           [
-            508.6,
-            640
+            508.0,
+            630.0
           ],
           [
-            507.39,
-            633.34
-          ],
-          [
-            507.86,
-            628.36
-          ],
-          [
-            509.58,
-            624.39
-          ],
-          [
-            513.34,
-            619.58
-          ],
-          [
-            515.69,
-            617.17
-          ],
-          [
-            521.12,
-            614.68
-          ],
-          [
-            540.81,
-            613.6
-          ],
-          [
-            546.37,
-            614.4
-          ],
-          [
-            552.87,
-            618.21
-          ],
-          [
-            557.21,
-            620.39
-          ],
-          [
-            563.23,
-            619.25
-          ],
-          [
-            566.99,
-            613.64
-          ],
-          [
-            564.22,
-            607.72
-          ],
-          [
-            576.82,
-            608.8
-          ],
-          [
-            600.62,
-            610.0
-          ],
-          [
-            602.1,
-            607.9
-          ],
-          [
-            562.5,
-            604.1
-          ],
-          [
-            515.0,
-            608.1
+            508.0,
+            609.0
           ],
           [
             487.6,
@@ -468,21 +462,49 @@
         ]
       ],
       "note": "the legacy lever as drawn, with the plate the box magazine covered cut away along the magazine's edge (1 px under it); the magazine is drawn below the lever"
+    },
+    "20": {
+      "rings": [
+        [
+          [
+            605.6,
+            607.0
+          ],
+          [
+            563.5,
+            604.8
+          ],
+          [
+            540.8,
+            605.0
+          ],
+          [
+            506.5,
+            605.5
+          ],
+          [
+            506.0,
+            630.0
+          ],
+          [
+            507.6,
+            652.9
+          ],
+          [
+            592.8,
+            632.6
+          ],
+          [
+            603.6,
+            616.6
+          ],
+          [
+            605.6,
+            612.0
+          ]
+        ]
+      ]
     }
   },
-  "edit_shapes": [
-    {
-      "shapes": [
-        20
-      ],
-      "box": [
-        567,
-        600,
-        612,
-        611.5
-      ],
-      "y": 603.5
-    }
-  ],
-  "edit_shapes_note": "the magazine's top edge raised 2 px under the receiver, where the lever plate used to fill the seam"
+  "replace_shapes_note": "lever 8 ends at the magazine's rear wall (no arm along the magazine top); magazine 20 squared at the rear and its top run up under the receiver, as on the gun"
 }

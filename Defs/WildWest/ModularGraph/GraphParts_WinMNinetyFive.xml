@@ -22,12 +22,12 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger</texPath>
-        <offset>985,240</offset>
-        <size>66,106</size>
+        <offset>964,240</offset>
+        <size>191,106</size>
         <layer>1</layer>
         <motion>Lever</motion>
-        <pivot>1374.3,239.2</pivot>
-        <swing>-45</swing>
+        <pivot>970.7,246.5</pivot>
+        <swing>10.6</swing>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Stock</texPath>
@@ -37,35 +37,33 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever</texPath>
-        <offset>760,217</offset>
-        <size>651,233</size>
+        <offset>760,231</offset>
+        <size>414,219</size>
         <layer>4</layer>
         <motion>Lever</motion>
-        <pivot>1374.3,239.2</pivot>
-        <swing>-45</swing>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Breech</texPath>
-        <offset>1245,184</offset>
-        <size>120,40</size>
-        <layer>5</layer>
-        <motion>Lever</motion>
-        <pivot>1374.3,239.2</pivot>
-        <swing>-45</swing>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Receiver</texPath>
-        <offset>934,92</offset>
-        <size>484,186</size>
-        <layer>6</layer>
+        <pivot>1149.5,241.8</pivot>
+        <swing>-70</swing>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Hammer</texPath>
         <offset>904,148</offset>
         <size>103,51</size>
-        <layer>7</layer>
+        <layer>5</layer>
         <motion>Hammer</motion>
         <pivot>990.5,190.1</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Bolt</texPath>
+        <offset>1045,115</offset>
+        <size>258,36</size>
+        <layer>6</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Receiver</texPath>
+        <offset>934,92</offset>
+        <size>484,186</size>
+        <layer>7</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body</texPath>
@@ -91,8 +89,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine</texPath>
-        <offset>1165,213</offset>
-        <size>250,131</size>
+        <offset>1165,218</offset>
+        <size>255,126</size>
         <layer>3</layer>
       </li>
     </layers>
