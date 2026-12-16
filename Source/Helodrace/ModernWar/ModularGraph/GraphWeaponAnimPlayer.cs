@@ -320,6 +320,17 @@ namespace Helodrace.ModernWar.ModularGraph
                     }
                     continue;
                 }
+                if (target == "hand:round")
+                {
+                    switch (track.channel)
+                    {
+                        case "x": sample.round.position.X = v; break;
+                        case "y": sample.round.position.Y = v; break;
+                        case "rot": sample.round.rot = v; break;
+                        case "visible": sample.round.visible = v >= 0.5f; break;
+                    }
+                    continue;
+                }
                 if (target == "hand:left" || target == "hand:right")
                 {
                     bool left = target == "hand:left";

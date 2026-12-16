@@ -249,7 +249,10 @@ def load_shapes(path):
     out = []
     k = res / 72.0  # Krita stores shape layers in pt
     for name, fn, opacity in reversed(items):  # maindoc lists the top layer first
-        svg = ET.fromstring(z.read("%s/layers/%s.shapelayer/content.svg" % (root, fn)))
+        data = z.read("%s/layers/%s.shapelayer/content.svg" % (root, fn))
+        if b"<svg" not in data:
+            continue  # an emptied shape layer is saved as a bare closing tag
+        svg = ET.fromstring(data)
         found = []
         walk(svg, np.diag([k, k, 1.0]), found, name)
         out += [(layer, opacity, el, m) for layer, el, m in found]

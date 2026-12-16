@@ -232,6 +232,32 @@ namespace Helodrace.ModernWar.ModularGraph
                     });
                 }
             }
+            // A loose round in the hand while the gun is loaded a round at a time: the kind that goes in next.
+            if (sample != null && sample.round.visible && !partsOnly)
+            {
+                ThingDef next = mixed?.MixedProjectile ?? comp.ProjectileOverride
+                    ?? (comp.parent.def.Verbs.Count > 0 ? comp.parent.def.Verbs[0].defaultProjectile : null);
+                GraphLoadRound round = comp.Frame.LoadRound(next);
+                if (round != null && round.size != null)
+                {
+                    Vector2 center = sample.round.position;
+                    float angle = sample.round.rot + round.rotation;
+                    GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref center, ref angle);
+                    placed.Add(new Placed
+                    {
+                        layer = new GraphPartLayer
+                        {
+                            texPath = round.texPath,
+                            size = round.size,
+                            sourceRect = round.sourceRect,
+                            layer = comp.Frame.loadRoundLayer,
+                        },
+                        center = center,
+                        size = round.size.Value,
+                        angle = angle,
+                    });
+                }
+            }
             if (sample != null) GraphWeaponAnimPose.AddHands(sample, comp, AddHand);
             placed.Sort((a, b) => a.layer.layer.CompareTo(b.layer.layer));
             return placed;

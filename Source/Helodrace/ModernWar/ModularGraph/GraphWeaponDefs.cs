@@ -63,6 +63,23 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint size;
     }
 
+    /// <summary>
+    /// The picture of a loose round of one kind, held in the hand while a gun is loaded a round at a time
+    /// (<c>hand:round</c> tracks). The art stands tip up; <see cref="rotation"/> turns it to lie tip forward.
+    /// </summary>
+    public sealed class GraphLoadRound
+    {
+        /// <summary>The projectile the round fires; the first entry stands in for any other.</summary>
+        public ThingDef projectile;
+        public string texPath;
+        /// <summary>Drawn size on the source canvas before <see cref="rotation"/> (width, height of the upright art).</summary>
+        public GraphPoint size;
+        /// <summary>Optional pixel sub-rectangle of the texture holding the round.</summary>
+        public GraphRect sourceRect;
+        /// <summary>Clockwise degrees from the upright art to the round as the clip's rot 0 draws it.</summary>
+        public float rotation = 90f;
+    }
+
     public enum GraphPartMotion
     {
         None,
@@ -686,6 +703,18 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Cartridges the rifle can load, and the one it leaves the factory with.</summary>
         public List<GraphAmmoOption> ammunition = new List<GraphAmmoOption>();
         public ThingDef defaultAmmo;
+        /// <summary>Loose rounds drawn in the hand by reload clips (<c>hand:round</c>), one per projectile it fires.</summary>
+        public List<GraphLoadRound> loadRounds = new List<GraphLoadRound>();
+        /// <summary>Draw order of the loose round among the gun's layers.</summary>
+        public float loadRoundLayer = 100f;
+
+        /// <summary>The loose round picture for <paramref name="projectile"/>, else the first one, else null.</summary>
+        public GraphLoadRound LoadRound(ThingDef projectile)
+        {
+            foreach (GraphLoadRound round in loadRounds)
+                if (round.projectile == projectile) return round;
+            return loadRounds.Count > 0 ? loadRounds[0] : null;
+        }
         /// <summary>Slots turned see-through while ammunition is changed by hand, to show the chamber and magazine well.</summary>
         public List<string> ammoCutaway = new List<string>();
         /// <summary>How the modding window groups and orders the slots in its parts tree.</summary>

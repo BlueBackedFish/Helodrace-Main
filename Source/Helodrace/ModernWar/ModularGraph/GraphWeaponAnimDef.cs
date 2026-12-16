@@ -68,7 +68,9 @@ namespace Helodrace.ModernWar.ModularGraph
     /// The keys of one channel of one target. Targets: <c>weapon</c> (the whole rifle), <c>pose</c> (moving parts),
     /// <c>slot:&lt;slot&gt;</c> (an installed part and the parts it positions), <c>spare:&lt;slot&gt;</c> (a second copy of
     /// the installed part, e.g. the fresh magazine while the old one is still in the hand, drawn full and only while
-    /// its <c>visible</c> channel is on) and <c>hand:left</c>/<c>hand:right</c>.
+    /// its <c>visible</c> channel is on), <c>hand:left</c>/<c>hand:right</c> and <c>hand:round</c> (a loose round of the
+    /// loaded kind, <see cref="GraphWeaponFrameDef.loadRounds"/>, drawn only while its <c>visible</c> channel is on; x and y
+    /// are its centre on the canvas and rot 0 lies it tip forward).
     /// </summary>
     public sealed class GraphAnimTrack
     {
@@ -214,7 +216,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 bool pose = track.target == "pose";
                 bool part = track.target == "weapon" || track.target.StartsWith("slot:") || track.target.StartsWith("spare:")
-                    || track.target == "hand:left" || track.target == "hand:right" || track.target == "launcher:round";
+                    || track.target == "hand:left" || track.target == "hand:right" || track.target == "hand:round"
+                    || track.target == "launcher:round";
                 if (!pose && !part) yield return "unknown track target " + track.target;
                 else if (pose && !PoseChannels.Contains(track.channel) || part && !PartChannels.Contains(track.channel))
                     yield return track.target + ": unknown channel " + track.channel;
@@ -251,6 +254,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool hasLauncherRound;
         public float? carrier, handle, trigger, hammer, launcher, lift, lever;
         public Hand left, right;
+        /// <summary>The loose round of a <c>hand:round</c> track (canvas centre, before the weapon's move).</summary>
+        public Hand round;
         public GraphWeaponAnimDef def;
         /// <summary>The fresh magazine is in: draw it full.</summary>
         public bool magazineFull;
@@ -263,7 +268,7 @@ namespace Helodrace.ModernWar.ModularGraph
             launcherRound = default;
             hasLauncherRound = false;
             carrier = handle = trigger = hammer = launcher = lift = lever = null;
-            left = right = default;
+            left = right = round = default;
             def = null;
             magazineFull = false;
         }
