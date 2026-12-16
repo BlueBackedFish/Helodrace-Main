@@ -21,8 +21,6 @@
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SprMThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>3</reloadSeconds><cycleSeconds>0.9</cycleSeconds><altCycleSeconds>0.8</altCycleSeconds><warmupFactor>1.3</warmupFactor></li></value></Operation>
   <!-- 5 rounds; the scope blocks stripper clips, so rounds go in singly -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1903A4_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>5</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>1.1</cycleSeconds><altCycleSeconds>1.1</altCycleSeconds><warmupFactor>1.15</warmupFactor></li></value></Operation>
-  <!-- 40-round Pedersen device magazine -->
-  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1903Pedersen_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>40</capacity><reloadSeconds>3</reloadSeconds><cycleSeconds>0.25</cycleSeconds><altCycleSeconds>0.15</altCycleSeconds><warmupFactor>1.4</warmupFactor></li></value></Operation>
   <!-- 15-round magazine -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_Glock19Gen5_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>15</capacity><reloadSeconds>2</reloadSeconds><cycleSeconds>0.2</cycleSeconds><altCycleSeconds>0.15</altCycleSeconds><warmupFactor>1.5</warmupFactor></li></value></Operation>
   <!-- 30-nail collated strip -->

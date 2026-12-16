@@ -97,6 +97,10 @@
     <!-- The bolt's run (anim_spec.json travel_cm, 9.00 cm). -->
     <carrierTravel>216.4</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_12Gauge00Buck_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_12Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+    </loadRounds>
     <!-- HDG_Cartridge_12ga_00Buck (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>18.5</boreMm>

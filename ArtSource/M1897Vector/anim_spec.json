@@ -768,5 +768,11 @@
       "g_m1897_body"
     ]
   ],
-  "allowGaps_note": "the trigger sits in the open guard, the hammer, bolt and slide meet the receiver and tube with slivers of air, as in the legacy drawing"
+  "allowGaps_note": "the trigger sits in the open guard, the hammer, bolt and slide meet the receiver and tube with slivers of air, as in the legacy drawing",
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_12Gauge00Buck_Proj",
+      "tex": "Weapons/WildWest/Ammo/HD_Bullet_12Buck"
+    }
+  ]
 }

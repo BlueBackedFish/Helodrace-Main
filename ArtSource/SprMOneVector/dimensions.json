@@ -1,0 +1,100 @@
+{
+  "family": "SprMOne",
+  "canvas_px": [
+    3619,
+    610
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 142.2
+    },
+    "source": "M1861 rifled musket published overall length, 56 in"
+  },
+  "legacy": {
+    "png": "Textures/Weapons/WildWest/SprM1861.png",
+    "span_px": [
+      99.4,
+      1436.5
+    ],
+    "real": {
+      "cm": 142.2
+    },
+    "anchor_legacy": [
+      99.4,
+      712.9
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  },
+  "kra": {
+    "file": ".texture/m1861.kra",
+    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 142.2
+    },
+    "BORE_Y": 165
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 0,
+      "source": "no breech: loaded from the muzzle"
+    }
+  },
+  "poses": [],
+  "parts": {
+    "g_sprmone_front": {
+      "method": "K",
+      "notes": "legacy shapes [2, 3, 4]"
+    },
+    "g_sprmone_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    },
+    "g_sprmone_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [6]"
+    },
+    "g_sprmone_body": {
+      "method": "K",
+      "notes": "legacy shapes [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]"
+    },
+    "g_sprmone_hammer": {
+      "method": "K",
+      "notes": "legacy shapes [22]"
+    },
+    "g_sprmone_top": {
+      "method": "K",
+      "notes": "legacy shapes [23, 24, 25, 26, 27, 28, 29, 30]"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_sprmone_front",
+      "g_sprmone_magazine",
+      "g_sprmone_trigger",
+      "g_sprmone_body",
+      "g_sprmone_hammer",
+      "g_sprmone_top"
+    ],
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
+  },
+  "allowGaps": [
+    [
+      "g_sprmone_front",
+      "g_sprmone_body"
+    ],
+    [
+      "g_sprmone_magazine",
+      "g_sprmone_body"
+    ],
+    [
+      "g_sprmone_body",
+      "g_sprmone_hammer"
+    ]
+  ],
+  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part; the ramrod lies in its channel with a hairline of air"
+}

@@ -1,0 +1,103 @@
+{
+  "family": "WinMNinetyFive",
+  "canvas_px": [
+    3013,
+    621
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 117.0
+    },
+    "source": "Frontier Arms M1895 musket with a 28-inch barrel, about 46 in (estimated)"
+  },
+  "legacy": {
+    "png": "Textures/Weapons/WildWest/WinM1895.png",
+    "span_px": [
+      88.9,
+      1190.1
+    ],
+    "real": {
+      "cm": 117.0
+    },
+    "anchor_legacy": [
+      88.9,
+      565.4
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  },
+  "kra": {
+    "file": ".texture/m1895.kra",
+    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 117.0
+    },
+    "BORE_Y": 116
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 0,
+      "source": "no bolt part: the bolt is drawn into the receiver"
+    }
+  },
+  "poses": [
+    {
+      "name": "lever_open",
+      "rotate": {
+        "g_winmninetyfive_lever": [
+          45,
+          1374.3,
+          239.2
+        ]
+      }
+    }
+  ],
+  "parts": {
+    "g_winmninetyfive_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [4]"
+    },
+    "g_winmninetyfive_stock": {
+      "method": "K",
+      "notes": "legacy shapes [5, 6, 7, 'added']"
+    },
+    "g_winmninetyfive_lever": {
+      "method": "K",
+      "notes": "legacy shapes [8]"
+    },
+    "g_winmninetyfive_receiver": {
+      "method": "K",
+      "notes": "legacy shapes [9, 10]"
+    },
+    "g_winmninetyfive_hammer": {
+      "method": "K",
+      "notes": "legacy shapes [11]"
+    },
+    "g_winmninetyfive_body": {
+      "method": "K",
+      "notes": "legacy shapes [12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24]"
+    },
+    "g_winmninetyfive_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [20]"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_winmninetyfive_trigger",
+      "g_winmninetyfive_stock",
+      "g_winmninetyfive_lever",
+      "g_winmninetyfive_receiver",
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_body",
+      "g_winmninetyfive_magazine"
+    ],
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
+  },
+  "allowGaps": [],
+  "allowGaps_note": ""
+}

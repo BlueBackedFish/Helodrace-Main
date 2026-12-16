@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Graylock M1903: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_SprMThree_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarBoltActionRifle</li>
+      <li>HD_GreatWarCaravanGuard</li>
+      <li>HD_GreatWarCaravanGuardCaptain</li>
+    </weaponTags>
+    <label>Graylock M1903</label>
+    <description>A reliable and accurate bolt-action rifle that served for decades. Highly prized for its precision.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>40000</WorkToMake>
+      <Mass>3.9</Mass>
+      <AccuracyTouch>0.50</AccuracyTouch>
+      <AccuracyShort>0.65</AccuracyShort>
+      <AccuracyMedium>0.90</AccuracyMedium>
+      <AccuracyLong>0.90</AccuracyLong>
+      <RangedWeapon_Cooldown>2.5</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>80</Steel>
+      <HD_GeneralMachinePart>5</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_3006M2Ball_Proj</defaultProjectile>
+        <warmupTime>1.7</warmupTime>
+        <range>39.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_SprMThree</defName>
+    <label>Graylock M1903</label>
+    <weapon>HD_Gun_SprMThree_Weapon</weapon>
+    <family>SprMThree</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>60</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.5</recoilImpulse>
+      <muzzleRise>4.8</muzzleRise>
+      <aimSpeed>55</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>72</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.21</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The bolt's run (anim_spec.json travel_cm, 9.50 cm). -->
+    <carrierTravel>228.4</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_3006</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>29,152</casingSize>
+    <casingSourceRect>115,82,26,138</casingSourceRect>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_3006M2Ball_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2Ball</texPath><size>29.1,204.7</size><sourceRect>115,37,26,183</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M2AP_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2AP</texPath><size>29.1,205.8</size><sourceRect>115,36,26,184</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M1Tracer_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M1Tracer</texPath><size>29.1,205.8</size><sourceRect>115,36,26,184</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M1Ball_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M1Ball</texPath><size>29.1,204.7</size><sourceRect>115,37,26,183</sourceRect></li>
+    </loadRounds>
+    <!-- HDG_Cartridge_3006_M2Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.82</boreMm>
+      <energy>2.04</energy>
+      <velocityMs>855</velocityMs>
+      <bulletLengthMm>28.4</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_SprMThree_Body</li>
+      <li>HDG_SprMThree_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

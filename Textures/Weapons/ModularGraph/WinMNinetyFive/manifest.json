@@ -1,0 +1,82 @@
+{
+  "weapon": "WinMNinetyFive",
+  "source": "ArtSource/WinMNinetyFiveVector/winmninetyfive.svg",
+  "canvas_px": [
+    3013,
+    621
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 117.0
+    },
+    "source": "Frontier Arms M1895 musket with a 28-inch barrel, about 46 in (estimated)"
+  },
+  "legacyScale": 2.5548,
+  "parts": {
+    "g_winmninetyfive_body": {
+      "file": "HDG_WinMNinetyFive_Body.png",
+      "x": 987,
+      "y": 48,
+      "w": 1927,
+      "h": 298,
+      "method": "K",
+      "notes": "legacy shapes [12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24]"
+    },
+    "g_winmninetyfive_hammer": {
+      "file": "HDG_WinMNinetyFive_Hammer.png",
+      "x": 904,
+      "y": 148,
+      "w": 103,
+      "h": 51,
+      "method": "K",
+      "notes": "legacy shapes [11]"
+    },
+    "g_winmninetyfive_lever": {
+      "file": "HDG_WinMNinetyFive_Lever.png",
+      "x": 760,
+      "y": 217,
+      "w": 652,
+      "h": 233,
+      "method": "K",
+      "notes": "legacy shapes [8]"
+    },
+    "g_winmninetyfive_magazine": {
+      "file": "HDG_WinMNinetyFive_Magazine.png",
+      "x": 1165,
+      "y": 223,
+      "w": 250,
+      "h": 121,
+      "method": "K",
+      "notes": "legacy shapes [20]"
+    },
+    "g_winmninetyfive_receiver": {
+      "file": "HDG_WinMNinetyFive_Receiver.png",
+      "x": 934,
+      "y": 92,
+      "w": 484,
+      "h": 186,
+      "method": "K",
+      "notes": "legacy shapes [9, 10]"
+    },
+    "g_winmninetyfive_stock": {
+      "file": "HDG_WinMNinetyFive_Stock.png",
+      "x": 100,
+      "y": 192,
+      "w": 1234,
+      "h": 381,
+      "method": "K",
+      "notes": "legacy shapes [5, 6, 7, 'added']"
+    },
+    "g_winmninetyfive_trigger": {
+      "file": "HDG_WinMNinetyFive_Trigger.png",
+      "x": 985,
+      "y": 284,
+      "w": 66,
+      "h": 62,
+      "method": "K",
+      "notes": "legacy shapes [4]"
+    }
+  }
+}

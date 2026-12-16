@@ -1,0 +1,82 @@
+{
+  "weapon": "M1903Pedersen",
+  "source": "ArtSource/M1903PedersenVector/m1903pedersen.svg",
+  "canvas_px": [
+    2838,
+    895
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 109.7
+    },
+    "source": "the M1903 rifle it is fitted to, 43.2 in"
+  },
+  "legacyScale": 2.5533,
+  "parts": {
+    "g_m1903pedersen_body": {
+      "file": "HDG_M1903Pedersen_Body.png",
+      "x": 106,
+      "y": 355,
+      "w": 2607,
+      "h": 490,
+      "method": "K",
+      "notes": "legacy shapes [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]"
+    },
+    "g_m1903pedersen_bolt": {
+      "file": "HDG_M1903Pedersen_Bolt.png",
+      "x": 1040,
+      "y": 414,
+      "w": 161,
+      "h": 48,
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    },
+    "g_m1903pedersen_lower": {
+      "file": "HDG_M1903Pedersen_Lower.png",
+      "x": 750,
+      "y": 374,
+      "w": 821,
+      "h": 93,
+      "method": "K",
+      "notes": "legacy shapes [3, 4]"
+    },
+    "g_m1903pedersen_magazine": {
+      "file": "HDG_M1903Pedersen_Magazine.png",
+      "x": 1120,
+      "y": 50,
+      "w": 69,
+      "h": 383,
+      "method": "K",
+      "notes": "legacy shapes [14, 15]"
+    },
+    "g_m1903pedersen_mid": {
+      "file": "HDG_M1903Pedersen_Mid.png",
+      "x": 781,
+      "y": 411,
+      "w": 1956,
+      "h": 226,
+      "method": "K",
+      "notes": "legacy shapes [6, 7, 8]"
+    },
+    "g_m1903pedersen_trigger": {
+      "file": "HDG_M1903Pedersen_Trigger.png",
+      "x": 873,
+      "y": 540,
+      "w": 41,
+      "h": 77,
+      "method": "K",
+      "notes": "legacy shapes [9]"
+    },
+    "g_m1903pedersen_upper": {
+      "file": "HDG_M1903Pedersen_Upper.png",
+      "x": 101,
+      "y": 416,
+      "w": 1781,
+      "h": 427,
+      "method": "K",
+      "notes": "legacy shapes [10, 11, 12, 13]"
+    }
+  }
+}

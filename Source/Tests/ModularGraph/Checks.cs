@@ -1186,9 +1186,12 @@ public sealed partial class Checks : GameComponent
             // Animation-only legacy guns: one body part that stands in for every slot, plus the magazine; a manual
             // action is worked by a Cycle clip after each shot.
             var legacyFrames = DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => !f.moddable).Select(f => f.defName).OrderBy(n => n).ToList();
-            string[] manualFrames = { "HDG_Frame_Henry", "HDG_Frame_KragJorgensen", "HDG_Frame_M1897", "HDG_Frame_WinM1887" };
+            string[] manualFrames = { "HDG_Frame_Henry", "HDG_Frame_KragJorgensen", "HDG_Frame_M1897", "HDG_Frame_WinM1887",
+                "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_WinMNinetyFive", "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh" };
+            // Single shots load after every shot and have nothing to work between shots.
+            string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh" };
             Check(legacyFrames.SequenceEqual(new[] { "HDG_Frame_M1918A2HAR", "HDG_Frame_M1919A6LMG", "HDG_Frame_M1A1Carbine", "HDG_Frame_M1A1SMG",
-                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M60E3" }.Concat(manualFrames).OrderBy(n => n)),
+                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M60E3", "HDG_Frame_M1903Pedersen" }.Concat(manualFrames).OrderBy(n => n)),
                 "Animation-only legacy guns: " + string.Join(", ", legacyFrames));
             foreach (string legacy in legacyFrames)
             {
@@ -1203,10 +1206,19 @@ public sealed partial class Checks : GameComponent
                     $"{legacy} is animation-only (body and magazine, not moddable), {(manual ? "worked by hand" : "self-loading")}, and fires "
                     + (automatic ? $"{legacyComp.Stats.BurstShots}-round automatic bursts every {legacyComp.Stats.BurstIntervalTicks} ticks" : "single shots"));
                 if (manual)
-                    Check(GraphWeaponAnimPlayer.Choose(legacyFrame, GraphAnimKind.Cycle, GraphAnimVariant.Any, GraphStoppage.None)?.events.Any(e => e.name == "Eject") == true
-                          && GraphWeaponAnimPlayer.Choose(legacyFrame, GraphAnimKind.Reload, GraphAnimVariant.Any, GraphStoppage.None) != null
-                          && legacyComp.parent.TryGetComp<CompPersonalMagazine>()?.LoadsOneAtATime == true,
-                        $"{legacy} works its action after each shot (throwing out the case) and loads a round at a time");
+                {
+                    GraphWeaponAnimDef cycleClip = GraphWeaponAnimPlayer.Choose(legacyFrame, GraphAnimKind.Cycle, GraphAnimVariant.Any, GraphStoppage.None);
+                    GraphWeaponAnimDef loadClip = GraphWeaponAnimPlayer.Choose(legacyFrame, GraphAnimKind.Reload, GraphAnimVariant.Any, GraphStoppage.None);
+                    bool single = singleShots.Contains(legacy);
+                    Check(single ? cycleClip == null && legacyComp.Performance.Capacity == 1
+                                 : cycleClip?.events.Any(e => e.name == "Eject") == true,
+                        single ? $"{legacy} is a single shot: loaded after every shot, nothing worked between shots"
+                               : $"{legacy} works its action after each shot, throwing out the case");
+                    GraphLoadRound handRound = legacyFrame.LoadRound(legacyComp.ProjectileOverride ?? legacyFrame.weapon.Verbs[0].defaultProjectile);
+                    Check(loadClip != null && loadClip.tracks.Any(t => t.target == "hand:round") && handRound != null
+                          && ContentFinder<Texture2D>.Get(handRound.texPath, false) != null,
+                        $"{legacy} loads with the round in the hand: {handRound?.texPath}");
+                }
                 else
                     Check(DefDatabase<GraphWeaponAnimDef>.AllDefs.Count(a => a.family == legacyFrame.family && a.kind == GraphAnimKind.Reload) >= 2,
                         $"{legacy} has tactical and empty reload animations");
@@ -1217,6 +1229,35 @@ public sealed partial class Checks : GameComponent
             Shot("map-m1a1smg-held.png");
             smgPawn.Destroy();
             smgGround.Destroy();
+            yield return 10;
+        }
+        // A gun loaded a round at a time shows the round in the hand while it loads (Graylock M1892).
+        {
+            var request = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+                mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+            Pawn loader = PawnGenerator.GeneratePawn(request);
+            loader.equipment.DestroyAllEquipment();
+            loader.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_KragJorgensen_Weapon")));
+            GenSpawn.Spawn(loader, spot + new IntVec3(3, 0, -3), map, Rot4.East);
+            loader.drafter.Drafted = true;
+            loader.stances.SetStance(new Stance_Warmup(100000, new LocalTargetInfo(loader.Position + IntVec3.East * 6), loader.equipment.PrimaryEq.PrimaryVerb));
+            var kragComp = loader.equipment.Primary.TryGetComp<CompGraphModularWeapon>();
+            GraphWeaponAnimDef loading = GraphWeaponAnimPlayer.Choose(kragComp.Frame, GraphAnimKind.Reload, GraphAnimVariant.Any, GraphStoppage.None);
+            Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(3, 0, -3)).ToVector3Shifted(), 2.5f);
+            yield return 10;
+            GraphWeaponAnimPlayer.Play(kragComp, loading, 8f);
+            bool roundSeen = false;
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+            for (int frame = 0; frame < 300 && !roundSeen; frame++)
+            {
+                yield return 0;
+                roundSeen = kragComp.DrawnAnimSample?.round.visible == true;
+            }
+            Find.TickManager.Pause();
+            yield return 2;
+            Shot("map-krag-loading.png");
+            Check(roundSeen, "The Graylock M1892 shows a .30 Army round in the hand while it is loaded");
+            loader.Destroy();
             yield return 10;
         }
         Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 3.5f);

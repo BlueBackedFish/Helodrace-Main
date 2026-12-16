@@ -166,5 +166,11 @@
       "g_henry_lever"
     ]
   ],
-  "allowGaps_note": "the trigger and lever sit in open loops, and the hammer and magazine tube meet the receiver and barrel with slivers of air, as in the legacy drawing; the lever loop crosses the stock and the trigger with an anti-aliased hairline, as drawn"
+  "allowGaps_note": "the trigger and lever sit in open loops, and the hammer and magazine tube meet the receiver and barrel with slivers of air, as in the legacy drawing; the lever loop crosses the stock and the trigger with an anti-aliased hairline, as drawn",
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_44Rimfire_Proj",
+      "tex": "Weapons/WildWest/Ammo/HD_Bullet_44Rimfire"
+    }
+  ]
 }

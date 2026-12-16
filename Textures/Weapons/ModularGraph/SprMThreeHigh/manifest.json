@@ -1,0 +1,100 @@
+{
+  "weapon": "SprMThreeHigh",
+  "source": "ArtSource/SprMThreeHighVector/sprmthreehigh.svg",
+  "canvas_px": [
+    3376,
+    599
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 132.1
+    },
+    "source": "M1873 trapdoor rifle published overall length, 52 in"
+  },
+  "legacyScale": 2.5582,
+  "parts": {
+    "g_sprmthreehigh_body": {
+      "file": "HDG_SprMThreeHigh_Body.png",
+      "x": 968,
+      "y": 118,
+      "w": 304,
+      "h": 199,
+      "method": "K",
+      "notes": "legacy shapes [25, 26, 27, 28, 29, 30]"
+    },
+    "g_sprmthreehigh_breechblock": {
+      "file": "HDG_SprMThreeHigh_Breechblock.png",
+      "x": 1080,
+      "y": 102,
+      "w": 289,
+      "h": 64,
+      "method": "K",
+      "notes": "legacy shapes [11, 12]"
+    },
+    "g_sprmthreehigh_front": {
+      "file": "HDG_SprMThreeHigh_Front.png",
+      "x": 628,
+      "y": 130,
+      "w": 2649,
+      "h": 261,
+      "method": "K",
+      "notes": "legacy shapes [2, 3, 4, 5]"
+    },
+    "g_sprmthreehigh_hammer": {
+      "file": "HDG_SprMThreeHigh_Hammer.png",
+      "x": 980,
+      "y": 47,
+      "w": 128,
+      "h": 187,
+      "method": "K",
+      "notes": "legacy shapes [24]"
+    },
+    "g_sprmthreehigh_lock": {
+      "file": "HDG_SprMThreeHigh_Lock.png",
+      "x": 915,
+      "y": 138,
+      "w": 2118,
+      "h": 114,
+      "method": "K",
+      "notes": "legacy shapes [13, 14, 15, 16, 17, 18]"
+    },
+    "g_sprmthreehigh_magazine": {
+      "file": "HDG_SprMThreeHigh_Magazine.png",
+      "x": 1045,
+      "y": 124,
+      "w": 92,
+      "h": 62,
+      "method": "K",
+      "notes": "legacy shapes [19]"
+    },
+    "g_sprmthreehigh_top": {
+      "file": "HDG_SprMThreeHigh_Top.png",
+      "x": 1265,
+      "y": 119,
+      "w": 1612,
+      "h": 158,
+      "method": "K",
+      "notes": "legacy shapes [20, 21, 22, 23]"
+    },
+    "g_sprmthreehigh_trigger": {
+      "file": "HDG_SprMThreeHigh_Trigger.png",
+      "x": 876,
+      "y": 243,
+      "w": 126,
+      "h": 97,
+      "method": "K",
+      "notes": "legacy shapes [6]"
+    },
+    "g_sprmthreehigh_wood": {
+      "file": "HDG_SprMThreeHigh_Wood.png",
+      "x": 100,
+      "y": 135,
+      "w": 3154,
+      "h": 416,
+      "method": "K",
+      "notes": "legacy shapes [7, 8, 9, 10, 'added']"
+    }
+  }
+}

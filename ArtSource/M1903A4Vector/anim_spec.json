@@ -1,0 +1,196 @@
+{
+  "family": "M1903A4",
+  "weapon": "HD_Gun_M1903A4_Weapon",
+  "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "kra": "HD_m1903a4.kra",
+  "legacy_png": "Textures/Weapons/GreatWar/HD_m1903a4.png",
+  "kind": "rifle",
+  "length_cm": 109.7,
+  "length_source": "M1903A4 published overall length, 43.2 in",
+  "tilt_deg": 1.79,
+  "span_kra": [
+    124.1,
+    1155.5
+  ],
+  "bore_kra_y": 611.8,
+  "drop": {
+    "0": "baked outline",
+    "1": "baked outline",
+    "2": "baked outline"
+  },
+  "parts": {
+    "lower": {
+      "shapes": [
+        3,
+        4,
+        5
+      ],
+      "draw_kra": [
+        {
+          "rect": [
+            466,
+            590,
+            24,
+            9
+          ],
+          "fill": "#474747"
+        }
+      ],
+      "draw_kra_note": "the receiver opening under the bolt sleeve, uncovered when the bolt is drawn back"
+    },
+    "bolt": {
+      "shapes": [
+        6,
+        7
+      ],
+      "motion": "BoltCarrier"
+    },
+    "upper": {
+      "shapes": [
+        8,
+        9
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        10
+      ],
+      "fixed": true
+    },
+    "trigger": {
+      "shapes": [
+        11
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        441,
+        648
+      ]
+    },
+    "bolt_handle": {
+      "shapes": [
+        23,
+        24
+      ],
+      "motion": "BoltHandle",
+      "pivot_kra": [
+        455,
+        606
+      ],
+      "swing": 50
+    },
+    "scope": {
+      "shapes": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    }
+  },
+  "order": [
+    "lower",
+    "bolt",
+    "upper",
+    "magazine",
+    "trigger",
+    "body",
+    "bolt_handle",
+    "scope"
+  ],
+  "travel_cm": 9.5,
+  "travel_source": "bolt draw, as the M1903 (estimated)",
+  "points_kra": {
+    "muzzle": [
+      1156,
+      627.9
+    ],
+    "ejection_port": [
+      527,
+      606
+    ],
+    "magwell": [
+      507,
+      620
+    ],
+    "firing_hand": [
+      400,
+      666
+    ],
+    "support_hand": [
+      727,
+      654
+    ],
+    "action_hand": [
+      457,
+      636
+    ],
+    "handle": [
+      457,
+      636
+    ],
+    "load": [
+      512,
+      598
+    ]
+  },
+  "action": "bolt",
+  "open_to_load": true,
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 5,
+  "mass_kg": 4.2,
+  "magazine_kg": 0.1,
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_3006_M2Ball",
+    "casingMoteDef": "HD_Mote_Shell3006_Mote",
+    "ejection": "Operation",
+    "barrelInches": "24",
+    "selfLoading": "false"
+  },
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_3006M2Ball_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M2Ball"
+    },
+    {
+      "projectile": "HD_Bullet_3006M2AP_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M2AP"
+    },
+    {
+      "projectile": "HD_Bullet_3006M1Tracer_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M1Tracer"
+    },
+    {
+      "projectile": "HD_Bullet_3006M1Ball_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M1Ball"
+    }
+  ],
+  "text": {
+    "weapon_label": "Graylock M1903A4",
+    "body_label": "Graylock M1903A4",
+    "body_desc": "A Graylock M1903 built for the sniper: a telescope sight on a bridge mount over the receiver, the bolt handle bent down to clear it, and a plain pistol-grip stock. With the scope in the way, rounds go in one at a time through the open bolt.",
+    "mag_label": "Graylock M1903A4 internal magazine",
+    "mag_desc": "The M1903's five-round magazine inside the stock. The scope mount leaves no room for a stripper clip, so it is filled a round at a time.",
+    "ko_weapon_label": "그레이록 M1903A4",
+    "ko_body_label": "그레이록 M1903A4",
+    "ko_body_desc": "저격수용으로 만든 그레이록 M1903입니다. 기관부 위 다리형 받침에 망원 조준경을 얹고, 조준경에 걸리지 않게 볼트 손잡이를 아래로 굽혔으며, 권총형 손잡이 총대를 썼습니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.",
+    "ko_mag_label": "그레이록 M1903A4 고정 탄창",
+    "ko_mag_desc": "총대 안에 든 M1903의 5발 탄창입니다. 조준경 받침 때문에 클립을 꽂을 자리가 없어 한 발씩 채웁니다."
+  },
+  "allowGaps": [
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_trigger"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_scope"
+    ]
+  ],
+  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+}

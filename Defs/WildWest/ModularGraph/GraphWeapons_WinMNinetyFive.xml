@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frontier Arms M1895: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_WinMNinetyFive_Weapon</defName>
+    <weaponTags>
+      <li>HD_WildWestLeverActionRifle</li>
+    </weaponTags>
+    <label>Frontier Arms M1895</label>
+    <description>A powerful lever-action rifle designed for high-pressure smokeless powder cartridges.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>30000</WorkToMake>
+      <Mass>4.2</Mass>
+      <AccuracyTouch>0.60</AccuracyTouch>
+      <AccuracyShort>0.75</AccuracyShort>
+      <AccuracyMedium>0.75</AccuracyMedium>
+      <AccuracyLong>0.65</AccuracyLong>
+      <RangedWeapon_Cooldown>2.2</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <HD_GeneralMachinePart>4</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_30Army_Proj</defaultProjectile>
+        <warmupTime>1.2</warmupTime>
+        <range>32.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_WinMNinetyFive</defName>
+    <label>Frontier Arms M1895</label>
+    <weapon>HD_Gun_WinMNinetyFive_Weapon</weapon>
+    <family>WinMNinetyFive</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>60</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.5</recoilImpulse>
+      <muzzleRise>4.8</muzzleRise>
+      <aimSpeed>55</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>72</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.21</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The breech's run (anim_spec.json travel_cm, 0.00 cm). -->
+    <carrierTravel>0.0</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_30Army_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_30Army</texPath><size>33.6,187.9</size><sourceRect>113,44,30,168</sourceRect></li>
+    </loadRounds>
+    <!-- HDG_Cartridge_3040Krag (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.82</boreMm>
+      <energy>1.51</energy>
+      <velocityMs>610</velocityMs>
+      <bulletLengthMm>33</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_WinMNinetyFive_Body</li>
+      <li>HDG_WinMNinetyFive_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

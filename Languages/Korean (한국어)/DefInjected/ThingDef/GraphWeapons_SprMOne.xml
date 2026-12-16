@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_SprMOne_Weapon.label>그레이록 M1861</HD_Gun_SprMOne_Weapon.label>
+  <HD_Gun_SprMOne_Weapon.description>전장식 강선 머스킷입니다. 장전 속도는 느리지만 중거리에서 엄청난 파괴력을 자랑합니다.</HD_Gun_SprMOne_Weapon.description>
+  <HD_Gun_SprMOne_Weapon.tools.0.label>개머리판</HD_Gun_SprMOne_Weapon.tools.0.label>
+  <HD_Gun_SprMOne_Weapon.tools.1.label>총열</HD_Gun_SprMOne_Weapon.tools.1.label>
+</LanguageData>

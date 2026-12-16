@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1903Pedersen_Body.label>휘트모어 장비를 단 그레이록 M1903</HDG_M1903Pedersen_Body.label>
+  <HDG_M1903Pedersen_Body.description>그레이록 M1903의 볼트를 빼고 그 자리에 휘트모어 장비를 끼운 것입니다. 짧은 .30 권총형 탄을 쏘는 작은 블로백 기관이며, 기관부 위로 길게 솟은 탄창에서 급탄합니다.</HDG_M1903Pedersen_Body.description>
+
+  <HDG_M1903Pedersen_Magazine.label>휘트모어 장비 탄창</HDG_M1903Pedersen_Magazine.label>
+  <HDG_M1903Pedersen_Magazine.description>휘트모어 장비 위쪽으로 내려 끼우는 40발 단열 탄창입니다. 기관부 위로 비스듬히 솟아 있습니다.</HDG_M1903Pedersen_Magazine.description>
+</LanguageData>

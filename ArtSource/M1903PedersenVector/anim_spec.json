@@ -1,0 +1,140 @@
+{
+  "family": "M1903Pedersen",
+  "weapon": "HD_Gun_M1903Pedersen_Weapon",
+  "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "kra": "HD_M1903Pedersen.kra",
+  "legacy_png": "Textures/Weapons/GreatWar/HD_M1903Pedersen.png",
+  "kind": "rifle",
+  "length_cm": 109.7,
+  "length_source": "the M1903 rifle it is fitted to, 43.2 in",
+  "tilt_deg": 2.3,
+  "span_kra": [
+    124.3,
+    1157.4
+  ],
+  "bore_kra_y": 646.0,
+  "drop": {
+    "0": "baked outline",
+    "1": "baked outline",
+    "2": "baked outline"
+  },
+  "parts": {
+    "lower": {
+      "shapes": [
+        3,
+        4
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        5
+      ],
+      "motion": "BoltCarrier"
+    },
+    "mid": {
+      "shapes": [
+        6,
+        7,
+        8
+      ]
+    },
+    "trigger": {
+      "shapes": [
+        9
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        433,
+        681
+      ]
+    },
+    "upper": {
+      "shapes": [
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        14,
+        15
+      ]
+    }
+  },
+  "order": [
+    "lower",
+    "bolt",
+    "mid",
+    "trigger",
+    "upper",
+    "magazine",
+    "body"
+  ],
+  "magazine_out": "up",
+  "magazine_out_check": false,
+  "travel_cm": 2.5,
+  "travel_source": "the device's bolt run, estimated from the .30-18 round",
+  "points_kra": {
+    "muzzle": [
+      1156.4,
+      666.7
+    ],
+    "ejection_port": [
+      520,
+      640
+    ],
+    "magwell": [
+      540,
+      642
+    ],
+    "firing_hand": [
+      392,
+      700
+    ],
+    "support_hand": [
+      720,
+      688
+    ],
+    "handle": [
+      523,
+      642
+    ]
+  },
+  "action": "blowback",
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 40,
+  "mass_kg": 4.8,
+  "magazine_kg": 0.35,
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_3018Auto",
+    "barrelInches": "24",
+    "roundsPerMinute": "600"
+  },
+  "text": {
+    "weapon_label": "Graylock M1903 Whitmore device",
+    "body_label": "Graylock M1903 with Whitmore device",
+    "body_desc": "A Graylock M1903 with its bolt taken out and the Whitmore device in its place: a small blowback action firing a short .30 pistol-length round, fed from a long magazine standing up from the receiver.",
+    "mag_label": "Whitmore device magazine",
+    "mag_desc": "A 40-round single-column magazine that slides down into the top of the Whitmore device and stands up out of the receiver at a slant.",
+    "ko_weapon_label": "그레이록 M1903 휘트모어 장비",
+    "ko_body_label": "휘트모어 장비를 단 그레이록 M1903",
+    "ko_body_desc": "그레이록 M1903의 볼트를 빼고 그 자리에 휘트모어 장비를 끼운 것입니다. 짧은 .30 권총형 탄을 쏘는 작은 블로백 기관이며, 기관부 위로 길게 솟은 탄창에서 급탄합니다.",
+    "ko_mag_label": "휘트모어 장비 탄창",
+    "ko_mag_desc": "휘트모어 장비 위쪽으로 내려 끼우는 40발 단열 탄창입니다. 기관부 위로 비스듬히 솟아 있습니다."
+  },
+  "allowGaps": [
+    [
+      "g_m1903pedersen_lower",
+      "g_m1903pedersen_body"
+    ],
+    [
+      "g_m1903pedersen_mid",
+      "g_m1903pedersen_trigger"
+    ]
+  ],
+  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+}

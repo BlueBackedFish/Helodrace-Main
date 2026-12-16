@@ -82,6 +82,10 @@
     <!-- The breech's run (anim_spec.json travel_cm, 0.00 cm). -->
     <carrierTravel>0.0</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_44Rimfire_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_44Rimfire</texPath><size>33.6,85</size><sourceRect>113,90,30,76</sourceRect></li>
+    </loadRounds>
     <!-- HDG_Cartridge_44Henry_BlackPowder (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>11.18</boreMm>

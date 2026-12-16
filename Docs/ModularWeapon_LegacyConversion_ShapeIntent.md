@@ -379,3 +379,27 @@
   - 게임 검사 `.codex-staging/ModularGraph/manual-02`는 PASS 763, FAIL 0, COMPLETE다.
 - **남은 과제**:
   - Cycle·Reload 클립을 손에 든 상태로 찍은 스크린샷 검사는 아직 없다. 볼트 손잡이·레버 각도는 자세 그림으로만 확인했다.
+
+#### Step 8 결과 (2026-12-16)
+
+- **남은 kra 총 변환** (`../.texture`의 kra):
+  - Graylock M1903(SprMThree), M1903A4, M1903 Pedersen, Frontier Arms M1895(WinMNinetyFive), Graylock M1861(SprMOne), M1873(SprMThreeHigh)을 애니메이션 전용 그래프 총으로 옮겼다.
+  - M1903A4·Pedersen kra는 깨지지 않았다. 비어 있는 도형 레이어가 `</svg>`만으로 저장돼 있었을 뿐이고, `kra_shapes.py`가 이를 건너뛴다.
+  - 수동 작동 종류에 `breech`(M1873 후장 단발)와 `muzzle`(M1861 전장 단발)을 더했다. 단발 총은 Cycle 클립이 없고 쏠 때마다 장전한다. Pedersen은 블로우백 반자동이고 탄창이 위로 빠진다(`magazine_out` up).
+  - check_art는 여섯 총 모두 실패 0이다(IoU 0.568–0.635). 고정 그룹 사이 안티앨리어싱 머리카락 틈은 `allowGaps`로 기록했다. 자세 구멍(M1903A4 볼트 후퇴, M1895 레버 열림)과 M1873 꽂을대 경계는 `draw_kra` 받침으로 메웠다.
+- **장전 탄 그림**:
+  - 엔진: `GraphWeaponFrameDef.loadRounds`(탄종별 그림)와 `hand:round` 대상을 더했다. 손에 든 탄은 장전 중인 탄종(혼합 장전이면 다음 탄)의 그림으로 그린다.
+  - 그림: ArtSource에 있는 .30-06(`Ammo3006`)과 12게이지(`Ammo12ga`)를 먼저 쓰고, 없는 .30 Army·.44 림파이어·.45-70·.58 미니에(종이 탄약)·.30-18 Auto는 `ArtSource/AmmoLegacy/make_ammo_legacy.py`로 같은 양식(2.15 px/mm)으로 만들었다.
+  - 수동 총 열 자루 모두 Reload 클립에 `hand:round`가 있다. 앞선 네 총(Krag, Henry, M1897, M1887)도 다시 생성했다.
+- **임시 애니메이션**:
+  - 남은 클립은 템플릿으로 대충 만든 임시 동작이다. 수동 총 Reload 클립이 키는 0~1인데 길이가 3이라 앞 1/3에서 끝나던 문제를 고쳐 길이를 1로 했다.
+  - 웹 AI로 다시 뽑기 위해 `Docs/LegacyGunAnimation_AIGuide.md`(형식·규칙·필요 목록·요청문)와 `legacy_anim.py brief <Family>`가 만드는 총별 좌표표·그림(`Docs/LegacyGunAnimation/<Family>.md`, `.png`)을 두었다.
+  - 머리 주석의 "Placeholder motion"을 지운 클립 파일은 `defs`를 다시 돌려도 덮어쓰지 않는다.
+- **검증**:
+  - 메인·테스트 빌드는 오류 0이다. `RaidTacticalBindings --sharp-load`는 PASS다.
+  - 게임 검사 `.codex-staging/ModularGraph/manual-04`는 PASS 860, FAIL 0, COMPLETE다. 새 검사: 단발 총에 Cycle 없음, 장전 클립의 `hand:round`와 탄 그림, M1892 장전 중 손에 든 탄 표시.
+  - 사격 검사(`GunfireChecks`)에서 그래프로 옮긴 여섯 총을 뺐다. 그래서 음량 순서·흑색화약 연기 비교는 남은 총(Glock, Colt Army 1860, Colt SAA)으로 바꿨다.
+- **남은 과제**:
+  - 게임 줌에서 손에 든 탄은 1–2 px라 스크린샷으로는 거의 보이지 않는다. 그리는지는 검사로만 확인했다.
+  - 리볼버 셋, M8 신호탄총, M79, Glock은 그래프 권총·발사기 역할이 없어 그대로 남았다.
+  - 실제 동작 클립은 가이드에 따라 웹 AI로 만들어 교체한다.

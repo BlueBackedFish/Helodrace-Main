@@ -88,15 +88,15 @@ internal static class TacticalFieldModeTests
         var defs = XDocument.Load(Path.Combine(root,"Defs/GreatWar/Items/Weapons_GreatWar.xml"));
         string[] tagged = defs.Root.Elements("ThingDef").Where(x=>x.Descendants("aiModeTags").Any(t=>t.Elements("li").Any(v=>v.Value=="Defensive")))
             .Select(x=>x.Element("defName").Value).OrderBy(x=>x).ToArray();
-        // The M1918A2 and M1919A6 are graph guns now: their mode and its Defensive tag come from the graph role.
-        Check(tagged.SequenceEqual(new[]{"HD_Gun_M1903A4_Weapon","HD_Gun_M1D_Weapon"}.OrderBy(x=>x)),
+        // The M1918A2, M1919A6, M1903A4, M1861 and M1873 are graph guns now: their mode, its Defensive tag and its
+        // preparation come from the graph role.
+        Check(tagged.SequenceEqual(new[]{"HD_Gun_M1D_Weapon"}),
             "Only reviewed long range defensive modes are tagged.");
         var west=XDocument.Load(Path.Combine(root,"Defs/WildWest/Items/Weapons_WildWest.xml"));
         var prepared=defs.Root.Elements("ThingDef").Concat(west.Root.Elements("ThingDef"))
             .Where(x=>x.Descendants("stationaryPreparationTicks").Any(t=>t.Value=="120"))
             .Select(x=>x.Element("defName").Value).OrderBy(x=>x);
-        Check(prepared.SequenceEqual(new[]{"HD_Gun_SprMOne_Weapon","HD_Gun_SprMThreeHigh_Weapon","HD_Gun_M1903A4_Weapon",
-            "HD_Gun_M1D_Weapon"}.OrderBy(x=>x)),"Exactly the four requested ordinary guns opt into stationary preparation.");
+        Check(prepared.SequenceEqual(new[]{"HD_Gun_M1D_Weapon"}),"Exactly the requested ordinary gun opts into stationary preparation.");
         Check(!defs.Descendants("moveSpeedOffset").Any() && !defs.Descendants("switchTicks").Any(),"Obsolete movement penalties and timed switching are removed.");
         var hooks=Patch_SharpshooterPreparationCast.TargetMethods().Cast<System.Reflection.MethodInfo>().ToArray();
         Check(hooks.Length==2 && hooks.All(m=>m.GetParameters().Length==5 || m.GetParameters().Length==6),"Both native cast overloads, including mobile-fire shortcuts, are gated.");

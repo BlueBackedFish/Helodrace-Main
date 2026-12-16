@@ -42,54 +42,6 @@
       </li>
     </value>
   </Operation>
-  <!-- M1903 Springfield: 24-inch barrel, bolt action -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_SprMThree_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
-        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
-        <ejection>Operation</ejection>
-        <barrelInches>24</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- M1903A4: 24-inch barrel, bolt action -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M1903A4_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
-        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
-        <ejection>Operation</ejection>
-        <barrelInches>24</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- M1903 with the Pedersen device: 24-inch barrel, blowback semi-automatic -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M1903Pedersen_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3018Auto</cartridge>
-        <barrelInches>24</barrelInches>
-        <roundsPerMinute>600</roundsPerMinute>
-      </li>
-    </value>
-  </Operation>
-  <!-- Winchester 1895 in .30 Army: 28-inch barrel, lever action -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_WinMNinetyFive_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3040Krag</cartridge>
-        <barrelInches>28</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
   <!-- Colt Single Action Army: 7.5-inch Cavalry barrel -->
   <Operation Class="PatchOperationAddModExtension">
     <xpath>/Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]</xpath>
@@ -119,28 +71,6 @@
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_44Russian_BlackPowder</cartridge>
         <barrelInches>6.5</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- Springfield Model 1861 rifled musket: 40-inch barrel -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_SprMOne_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_58Minie_BlackPowder</cartridge>
-        <barrelInches>40</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- Springfield Model 1873 trapdoor: 32.6-inch barrel -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_SprMThreeHigh_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_4570Gov_BlackPowder</cartridge>
-        <barrelInches>32.6</barrelInches>
         <selfLoading>false</selfLoading>
       </li>
     </value>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_SprMThree_Body.label>그레이록 M1903</HDG_SprMThree_Body.label>
+  <HDG_SprMThree_Body.description>지급된 그대로의 그레이록 M1903입니다. 손잡이가 곧게 뻗은 2돌기 회전식 볼트, 호두나무 덮개를 두른 24인치 총열, 열린 볼트 위로 클립을 눌러 채우는 5발 탄창으로 이루어져 있습니다.</HDG_SprMThree_Body.description>
+
+  <HDG_SprMThree_Magazine.label>그레이록 M1903 고정 탄창</HDG_SprMThree_Magazine.label>
+  <HDG_SprMThree_Magazine.description>총대 안에 든 5발 복열 탄창입니다. 아래는 경첩식 바닥판으로 닫혀 있고, 볼트를 연 채 위에서 클립째 눌러 채웁니다.</HDG_SprMThree_Magazine.description>
+</LanguageData>

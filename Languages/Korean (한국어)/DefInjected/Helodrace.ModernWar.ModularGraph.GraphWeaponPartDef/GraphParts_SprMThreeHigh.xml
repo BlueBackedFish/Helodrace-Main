@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_SprMThreeHigh_Body.label>그레이록 M1873</HDG_SprMThreeHigh_Body.label>
+  <HDG_SprMThreeHigh_Body.description>지급된 그대로의 그레이록 M1873입니다. 노리쇠 뭉치가 앞쪽 경첩을 축으로 덮개처럼 들리는 단발 후장식 소총으로, 옆에 공이치기가 달렸고 32.6인치 총열을 호두나무 총대에 앉혔습니다.</HDG_SprMThreeHigh_Body.description>
+
+  <HDG_SprMThreeHigh_Magazine.label>그레이록 M1873 약실</HDG_SprMThreeHigh_Magazine.label>
+  <HDG_SprMThreeHigh_Magazine.description>덮개식 노리쇠 뭉치 아래의 약실입니다. 쏠 탄 한 발이 들어가며, 노리쇠를 열면 빈 탄피가 튀어나옵니다.</HDG_SprMThreeHigh_Magazine.description>
+</LanguageData>

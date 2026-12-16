@@ -1,0 +1,73 @@
+{
+  "weapon": "SprMOne",
+  "source": "ArtSource/SprMOneVector/sprmone.svg",
+  "canvas_px": [
+    3619,
+    610
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 142.2
+    },
+    "source": "M1861 rifled musket published overall length, 56 in"
+  },
+  "legacyScale": 2.5573,
+  "parts": {
+    "g_sprmone_body": {
+      "file": "HDG_SprMOne_Body.png",
+      "x": 100,
+      "y": 121,
+      "w": 3229,
+      "h": 442,
+      "method": "K",
+      "notes": "legacy shapes [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]"
+    },
+    "g_sprmone_front": {
+      "file": "HDG_SprMOne_Front.png",
+      "x": 632,
+      "y": 126,
+      "w": 2888,
+      "h": 271,
+      "method": "K",
+      "notes": "legacy shapes [2, 3, 4]"
+    },
+    "g_sprmone_hammer": {
+      "file": "HDG_SprMOne_Hammer.png",
+      "x": 986,
+      "y": 48,
+      "w": 128,
+      "h": 188,
+      "method": "K",
+      "notes": "legacy shapes [22]"
+    },
+    "g_sprmone_magazine": {
+      "file": "HDG_SprMOne_Magazine.png",
+      "x": 3075,
+      "y": 204,
+      "w": 443,
+      "h": 29,
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    },
+    "g_sprmone_top": {
+      "file": "HDG_SprMOne_Top.png",
+      "x": 974,
+      "y": 112,
+      "w": 365,
+      "h": 207,
+      "method": "K",
+      "notes": "legacy shapes [23, 24, 25, 26, 27, 28, 29, 30]"
+    },
+    "g_sprmone_trigger": {
+      "file": "HDG_SprMOne_Trigger.png",
+      "x": 882,
+      "y": 246,
+      "w": 127,
+      "h": 98,
+      "method": "K",
+      "notes": "legacy shapes [6]"
+    }
+  }
+}
