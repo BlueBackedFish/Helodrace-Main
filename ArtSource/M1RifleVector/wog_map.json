@@ -160,39 +160,40 @@
   "trace": {
     "materials": {
       "metal": [
-        "#444e5e",
-        "#2f3642",
-        "#222730"
-      ],
-      "metal_dark": [
-        "#262c35",
-        "#1c2028",
-        "#171b21"
+        "#1a1e25",
+        "#232831",
+        "#2d343f",
+        "#38404d",
+        "#454f5e"
       ],
       "wood": [
-        "#8d5843",
+        "#5c3a29",
+        "#6a4430",
         "#7a4e3b",
-        "#6a4430"
+        "#8a5842",
+        "#9a634b"
       ],
       "brass": [
-        "#c9a057",
+        "#7a5c2c",
+        "#8c6a32",
+        "#a27b3e",
         "#b48c46",
-        "#8c6a32"
+        "#c9a057"
       ],
       "copper": [
-        "#b8744a",
+        "#6e4129",
+        "#7d4a2e",
+        "#905536",
         "#a2603c",
-        "#7d4a2e"
+        "#b8744a"
       ],
       "clip": [
-        "#6b7381",
-        "#5a6270",
-        "#454c58"
+        "#3e444f",
+        "#4a515d",
+        "#565e6b",
+        "#626a78",
+        "#6e7786"
       ]
-    },
-    "tone": {
-      "up": 0.5,
-      "down": -0.5
     },
     "parts": {
       "g_m1rifle_stock": {
@@ -224,24 +225,56 @@
         "tip": {
           "material": "copper",
           "from_rear_cm": 6.33
-        }
+        },
+        "cylinder": true
       },
       "g_m1rifle_chamber_round": {
         "material": "brass",
         "objects": {
           "bullet_1": "copper"
-        }
+        },
+        "cylinder": true
       },
       "g_m1rifle_clip": {
         "material": "clip"
+      },
+      "g_m1rifle_barrel": {
+        "cylinder": [
+          "barrel"
+        ]
+      },
+      "g_m1rifle_op_rod_spring": {
+        "cylinder": true
+      },
+      "g_m1rifle_gas_system": {
+        "cylinder": [
+          "gas_cylinder",
+          "lock_screw"
+        ]
+      },
+      "g_m1rifle_bolt": {
+        "cylinder": [
+          "firing_pin"
+        ]
       }
     },
     "split": {
       "g_m1rifle_receiver_inner": {
         "from": "g_m1rifle_receiver",
-        "keep": "far",
-        "material": "metal_dark"
+        "keep": "far"
       }
-    }
+    },
+    "note": "tones by depth toward the viewer, 5 steps per material from far (dark) to near (light); cylinder objects get one flat colour per section (the user's Z-depth rule from the M14 work)",
+    "order": [
+      [
+        "g_m1rifle_stock",
+        "g_m1rifle_op_rod"
+      ],
+      [
+        "g_m1rifle_op_rod",
+        "g_m1rifle_handguard_rear"
+      ]
+    ],
+    "order_note": "the op rod lies in the stock channel: it shows in front of the stock between the receiver and the rear handguard and under the handguard, and the rear handguard covers its top"
   }
 }

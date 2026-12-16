@@ -47,9 +47,9 @@
     },
     "g_m1rifle_clip": {
       "file": "HDG_M1Rifle_Clip.png",
-      "x": 1085,
+      "x": 1086,
       "y": 223,
-      "w": 75,
+      "w": 74,
       "h": 135,
       "method": "W",
       "notes": "traced from the WOG model (clip)"
@@ -119,10 +119,10 @@
     },
     "g_m1rifle_op_rod_spring": {
       "file": "HDG_M1Rifle_OpRodSpring.png",
-      "x": 1282,
-      "y": 249,
-      "w": 1307,
-      "h": 79,
+      "x": 1283,
+      "y": 250,
+      "w": 1306,
+      "h": 78,
       "method": "W",
       "notes": "traced from the WOG model (operating_rod_spring, follower_rod)"
     },
@@ -146,19 +146,19 @@
     },
     "g_m1rifle_safety": {
       "file": "HDG_M1Rifle_Safety.png",
-      "x": 959,
+      "x": 960,
       "y": 259,
-      "w": 88,
+      "w": 87,
       "h": 158,
       "method": "W",
       "notes": "traced from the WOG model (safety)"
     },
     "g_m1rifle_sling_swivels": {
       "file": "HDG_M1Rifle_SlingSwivels.png",
-      "x": 92,
-      "y": 269,
-      "w": 2314,
-      "h": 330,
+      "x": 93,
+      "y": 270,
+      "w": 2313,
+      "h": 329,
       "method": "W",
       "notes": "traced from the WOG model (front_sling_swivel, front_sling_swivel_screw, rear_sling_swivel, but_plate_swivel, stacking_swivel, stacking_swivel_pin)"
     },
@@ -174,9 +174,9 @@
     "g_m1rifle_trigger": {
       "file": "HDG_M1Rifle_Trigger.png",
       "x": 892,
-      "y": 287,
+      "y": 288,
       "w": 67,
-      "h": 136,
+      "h": 135,
       "method": "W",
       "notes": "traced from the WOG model (trigger)"
     },

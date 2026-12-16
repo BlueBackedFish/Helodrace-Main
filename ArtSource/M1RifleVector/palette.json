@@ -1,76 +1,127 @@
 {
   "colors": [
     {
-      "name": "metal_light",
-      "hex": "#444e5e"
+      "name": "metal_0",
+      "hex": "#1a1e25"
     },
     {
-      "name": "metal_mid",
-      "hex": "#2f3642"
+      "name": "metal_1",
+      "hex": "#232831"
     },
     {
-      "name": "metal_dark",
-      "hex": "#222730"
+      "name": "metal_2",
+      "hex": "#2d343f"
     },
     {
-      "name": "metal_dark_light",
-      "hex": "#262c35"
+      "name": "metal_3",
+      "hex": "#38404d"
     },
     {
-      "name": "metal_dark_mid",
-      "hex": "#1c2028"
+      "name": "metal_4",
+      "hex": "#454f5e"
     },
     {
-      "name": "metal_dark_dark",
-      "hex": "#171b21"
+      "name": "wood_0",
+      "hex": "#5c3a29"
     },
     {
-      "name": "wood_light",
-      "hex": "#8d5843"
-    },
-    {
-      "name": "wood_mid",
-      "hex": "#7a4e3b"
-    },
-    {
-      "name": "wood_dark",
+      "name": "wood_1",
       "hex": "#6a4430"
     },
     {
-      "name": "brass_light",
-      "hex": "#c9a057"
+      "name": "wood_2",
+      "hex": "#7a4e3b"
     },
     {
-      "name": "brass_mid",
-      "hex": "#b48c46"
+      "name": "wood_3",
+      "hex": "#8a5842"
     },
     {
-      "name": "brass_dark",
+      "name": "wood_4",
+      "hex": "#9a634b"
+    },
+    {
+      "name": "brass_0",
+      "hex": "#7a5c2c"
+    },
+    {
+      "name": "brass_1",
       "hex": "#8c6a32"
     },
     {
-      "name": "copper_light",
-      "hex": "#b8744a"
+      "name": "brass_2",
+      "hex": "#a27b3e"
     },
     {
-      "name": "copper_mid",
-      "hex": "#a2603c"
+      "name": "brass_3",
+      "hex": "#b48c46"
     },
     {
-      "name": "copper_dark",
+      "name": "brass_4",
+      "hex": "#c9a057"
+    },
+    {
+      "name": "copper_0",
+      "hex": "#6e4129"
+    },
+    {
+      "name": "copper_1",
       "hex": "#7d4a2e"
     },
     {
-      "name": "clip_light",
-      "hex": "#6b7381"
+      "name": "copper_2",
+      "hex": "#905536"
     },
     {
-      "name": "clip_mid",
-      "hex": "#5a6270"
+      "name": "copper_3",
+      "hex": "#a2603c"
     },
     {
-      "name": "clip_dark",
-      "hex": "#454c58"
+      "name": "copper_4",
+      "hex": "#b8744a"
+    },
+    {
+      "name": "clip_0",
+      "hex": "#3e444f"
+    },
+    {
+      "name": "clip_1",
+      "hex": "#4a515d"
+    },
+    {
+      "name": "clip_2",
+      "hex": "#565e6b"
+    },
+    {
+      "name": "clip_3",
+      "hex": "#626a78"
+    },
+    {
+      "name": "clip_4",
+      "hex": "#6e7786"
     }
-  ]
+  ],
+  "note": "per material, depth step 0 (farthest, darkest) to 4 (nearest)",
+  "depthRangesCm": {
+    "metal": [
+      -1.638,
+      2.389
+    ],
+    "wood": [
+      0.08,
+      2.625
+    ],
+    "brass": [
+      0.027,
+      1.208
+    ],
+    "copper": [
+      -0.277,
+      0.97
+    ],
+    "clip": [
+      0.992,
+      1.351
+    ]
+  }
 }

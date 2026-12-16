@@ -2,24 +2,30 @@
 
 Each graph part (wog_map.json "map", plus "trace.split" parts cut out of another part by depth) is
 projected alone, so parts hidden by others are drawn whole (Rules §6). Each outline is grown by
-one pixel so parts that touch in the model overlap in the art (Rules §5). Faces are toned by which way
-they point: up-facing light, side mid, down-facing dark, in the part's material colours, so round
-parts get the flat light/mid/dark bands of the graph art style. The part outline is traced as one
-base shape in the mid tone and the light and dark bands are laid over it, so bands never leave
-see-through slivers.
+one pixel so parts that touch in the model overlap in the art (Rules §5).
+
+Tones follow the graph art rule (Rules §4, Z depth): the nearer a surface is to the viewer, the
+lighter it is. The model's depth toward the viewer is posterized into LEVELS flat steps per
+material, over that material's depth range across the whole gun, so the same depth has the same
+tone in every part. Parts (or the listed objects of a part) marked "cylinder" take, per column, the depth of the object's nearest
+point there: a round part gets one flat colour per section, lighter where it is thicker, and no
+highlight stripe. Parts marked "flat" are one colour (their median depth). The levels are traced
+as nested shapes (the part's outline in its darkest level, then every step nearer laid over it),
+so steps never leave see-through slivers.
 
 The drawing order of the parts comes from the model's depth: wherever two parts overlap in the side
 view, the one nearer the viewer is drawn later.
 
 wog_map.json "trace" section:
-  "materials": {"metal": ["#light", "#mid", "#dark"], ...}
+  "materials": {"metal": ["#far", ..., "#near"], ...}   LEVELS colours each, far (dark) to near (light)
   "parts": {"g_part": {"material": "metal", "objects": {"bullet_1": "copper"},
-                       "tip": {"material": "copper", "from_rear_cm": 6.33}}}
+                       "tip": {"material": "copper", "from_rear_cm": 6.33},
+                       "cylinder": true or ["barrel", ...], "flat": false}}
       objects: material per model object; tip: faces further forward than from_rear_cm from each
       object's rear end take that material (bullets of one-piece cartridge meshes)
-  "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_dark"}}
+  "order": [["g_stock", "g_op_rod"]]   pairs pinned bottom-first where the depth vote picks the wrong one
+  "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
-  "tone": {"up": 0.5, "down": -0.5}
 
 Writes the part groups into the family SVG (only empty groups, or every listed group with --force),
 reorders the groups, writes assemblies.default into dimensions.json and the colours into palette.json.
@@ -47,21 +53,21 @@ from wog_sheet import Model, to_canvas  # noqa: E402
 SS = 4            # supersampling of the projection before tracing
 EPSILON = 0.35    # simplification tolerance, canvas px
 MIN_AREA = 1.5    # smallest traced outline piece, canvas px²
-BAND_MIN_AREA = 8.0  # smallest light/dark band, canvas px²
-BAND_OPEN = 6     # bands thinner than about 2 * BAND_OPEN / SS canvas px (3 px) are dropped
+STEP_MIN_AREA = 8.0  # smallest depth step, canvas px²
+STEP_OPEN = 6     # depth steps thinner than about 2 * STEP_OPEN / SS canvas px (3 px) are dropped
 BASE_GROW = 4     # outlines grow by BASE_GROW / SS canvas px (1 px)
-TONES = ("light", "mid", "dark")
+LEVELS = 5        # depth steps per material
+RANGE_PCT = (2, 98)  # depth range of a material: these percentiles of its projected area
 
 
 def part_triangles(model, cfg, place):
-    """{graph part: [(depth, tone index, material, [(x, y)*3] canvas px)]}"""
+    """{graph part: [(depth, material, [(x, y)*3] canvas px, [z]*3, object index)]}"""
     tr = cfg.get("trace", {})
-    up_t, down_t = tr.get("tone", {}).get("up", 0.5), tr.get("tone", {}).get("down", -0.5)
     owner = {n: p for p, names in cfg["map"].items() for n in names}
     specs = tr.get("parts", {})
     split_of = {v["from"]: (k, v.get("keep", "far")) for k, v in tr.get("split", {}).items()}
     out = {}
-    for name, v, f in model.objects:
+    for oi, (name, v, f) in enumerate(model.objects):
         part = owner.get(name)
         if part is None:
             continue
@@ -69,9 +75,6 @@ def part_triangles(model, cfg, place):
         mat_default = spec.get("objects", {}).get(name, spec.get("material", "metal"))
         x, y = place(v[:, 0], v[:, 1])
         p = v[f]
-        n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
-        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-        tone = np.where(n[:, 1] > up_t, 0, np.where(n[:, 1] < down_t, 2, 1))
         depth = p[:, :, 2].max(axis=1)
         centre_z = p[:, :, 2].mean(axis=1)
         fwd = p[:, :, 0].mean(axis=1)
@@ -88,22 +91,58 @@ def part_triangles(model, cfg, place):
                 if far == (keep == "far"):
                     target = other
                     mat = tr["split"][other].get("material", mat)
-            out.setdefault(target, []).append((depth[t], int(tone[t]), mat, [(x[i], y[i]) for i in tri]))
+            out.setdefault(target, []).append((depth[t], mat, [(x[i], y[i]) for i in tri],
+                                               [v[i, 2] for i in tri], oi))
     return out
 
 
-def raster(tris, size, materials):
-    """Painter's raster of one part: label image (0 empty, else 1 + material*3 + tone) at SS, and its box."""
-    xs = np.array([pt[0] for _, _, _, pts in tris for pt in pts])
-    ys = np.array([pt[1] for _, _, _, pts in tris for pt in pts])
+def raster(tris, materials):
+    """Painter's raster of one part at SS: material image (0 empty, else 1 + index), depth image
+    (cm toward the viewer, interpolated over each triangle), object image, and the box origin."""
+    xs = np.array([pt[0] for _, _, pts, _, _ in tris for pt in pts])
+    ys = np.array([pt[1] for _, _, pts, _, _ in tris for pt in pts])
     x0, y0 = int(np.floor(xs.min())) - 3, int(np.floor(ys.min())) - 3
     x1, y1 = int(np.ceil(xs.max())) + 3, int(np.ceil(ys.max())) + 3
-    img = Image.new("I", ((x1 - x0) * SS, (y1 - y0) * SS), 0)
-    d = ImageDraw.Draw(img)
+    w, h = (x1 - x0) * SS, (y1 - y0) * SS
+    mat_img = np.zeros((h, w), np.int32)
+    z_img = np.full((h, w), -np.inf)
+    obj_img = np.full((h, w), -1, np.int32)
     mats = list(materials)
-    for depth, tone, mat, pts in sorted(tris, key=lambda t: t[0]):
-        d.polygon([((px - x0) * SS, (py - y0) * SS) for px, py in pts], fill=1 + mats.index(mat) * 3 + tone)
-    return np.asarray(img), (x0, y0)
+    for depth, mat, pts, zs, oi in tris:
+        P = np.array([((px - x0) * SS, (py - y0) * SS) for px, py in pts])
+        bx0, by0 = np.floor(P.min(axis=0)).astype(int)
+        bx1, by1 = np.ceil(P.max(axis=0)).astype(int) + 1
+        bx0, by0, bx1, by1 = max(bx0, 0), max(by0, 0), min(bx1, w), min(by1, h)
+        if bx1 <= bx0 or by1 <= by0:
+            continue
+        gx, gy = np.meshgrid(np.arange(bx0, bx1) + 0.5, np.arange(by0, by1) + 0.5)
+        (ax, ay), (bx, by), (cx, cy) = P
+        den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(den) < 1e-9:
+            continue
+        l1 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / den
+        l2 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / den
+        l3 = 1 - l1 - l2
+        inside = (l1 >= -1e-6) & (l2 >= -1e-6) & (l3 >= -1e-6)
+        z = l1 * zs[0] + l2 * zs[1] + l3 * zs[2]
+        win = z_img[by0:by1, bx0:bx1]
+        nearer = inside & (z > win)
+        win[nearer] = z[nearer]
+        mat_img[by0:by1, bx0:bx1][nearer] = 1 + mats.index(mat)
+        obj_img[by0:by1, bx0:bx1][nearer] = oi
+    return mat_img, z_img, obj_img, (x0, y0)
+
+
+def section_depth(z_img, obj_img, objects):
+    """Per object and column, the object's nearest depth there (one flat colour per section)."""
+    out = z_img.copy()
+    for oi in np.unique(obj_img[obj_img >= 0]):
+        if oi not in objects:
+            continue
+        m = obj_img == oi
+        col = np.where(m, z_img, -np.inf).max(axis=0)
+        out[m] = np.broadcast_to(col, m.shape)[m]
+    return out
 
 
 def grow(mask, steps):
@@ -122,8 +161,8 @@ def shrink(mask, steps):
     return ~grow(~mask, steps)
 
 
-def clean(mask, steps=BAND_OPEN):
-    """Open by ``steps`` supersampled pixels: drops hairlines and specks of a tone band."""
+def clean(mask, steps=STEP_OPEN):
+    """Open by ``steps`` supersampled pixels: drops hairlines and specks of a depth step."""
     return grow(shrink(mask, steps), steps)
 
 
@@ -140,28 +179,63 @@ def trace_mask(mask, offset, min_area=MIN_AREA):
     return " ".join("M" + " L".join("%.2f,%.2f" % (ox + px / SS, oy + py / SS) for px, py in l) + " Z" for l in loops)
 
 
-def draw_part(tris, materials):
-    labels, offset = raster(tris, None, materials)
+def project(part_tris, cfg, materials, names):
+    """{part: (material image, depth image used for tones, offset)}; names: model object names by index"""
+    specs = cfg.get("trace", {}).get("parts", {})
+    out = {}
+    for part, tris in part_tris.items():
+        mat_img, z_img, obj_img, offset = raster(tris, materials)
+        spec = specs.get(part, {})
+        cyl = spec.get("cylinder")
+        if cyl:
+            objects = {oi for oi in set(t[4] for t in tris) if cyl is True or names[oi] in cyl}
+            z_img = section_depth(z_img, obj_img, objects)
+        if spec.get("flat"):
+            solid = mat_img > 0
+            z_img = np.where(solid, np.median(z_img[solid]), z_img)
+        out[part] = (mat_img, z_img, offset)
+    return out
+
+
+def depth_ranges(projected, materials):
+    """Per material, the depth range that the LEVELS steps cover."""
     mats = list(materials)
-    solid = labels > 0
-    counts = {m: int(((labels - 1) // 3 == i)[solid].sum()) for i, m in enumerate(mats)}
+    ranges = {}
+    for i, mat in enumerate(mats):
+        zs = [z[m == 1 + i] for m, z, _ in projected.values()]
+        zs = np.concatenate([a for a in zs if a.size]) if any(a.size for a in zs) else np.zeros(1)
+        lo, hi = np.percentile(zs, RANGE_PCT)
+        ranges[mat] = (float(lo), float(max(hi, lo + 1e-3)))
+    return ranges
+
+
+def draw_part(mat_img, z_img, offset, materials, ranges):
+    mats = list(materials)
+    solid = mat_img > 0
+    counts = {m: int((mat_img == 1 + i).sum()) for i, m in enumerate(mats)}
     shapes = []
-    # one base outline per material in its mid tone (largest material first), then the light and dark bands
     for i, mat in sorted(enumerate(mats), key=lambda t: -counts[t[1]]):
         if not counts[mat]:
             continue
-        # grown by BASE_GROW so parts that meet in the model overlap instead of leaving an anti-aliased seam
-        mmask = grow(solid & ((labels - 1) // 3 == i), BASE_GROW)
-        d = trace_mask(mmask, offset)
-        if d:
-            shapes.append((materials[mat][1], d))
-    for i, mat in enumerate(mats):
-        if not counts[mat]:
+        here = mat_img == 1 + i
+        lo, hi = ranges[mat]
+        level = np.clip(np.floor((z_img - lo) / (hi - lo) * LEVELS), 0, LEVELS - 1).astype(int)
+        # the outline is grown by BASE_GROW so parts that meet in the model overlap instead of leaving
+        # an anti-aliased seam; nearer steps grow with it so no darker rim shows along the outline
+        base = grow(here, BASE_GROW)
+        d = trace_mask(base, offset)
+        if not d:
             continue
-        for tone in (0, 2):
-            d = trace_mask(clean(labels == 1 + i * 3 + tone), offset, BAND_MIN_AREA)
+        floor_level = int(level[here].min())
+        shapes.append((materials[mat][floor_level], d))
+        for k in range(floor_level + 1, LEVELS):
+            step = clean(here & (level >= k))
+            if not step.any():
+                break
+            step = grow(step, BASE_GROW) & base & ~grow(solid & ~here, 0)
+            d = trace_mask(step, offset, STEP_MIN_AREA)
             if d:
-                shapes.append((materials[mat][tone], d))
+                shapes.append((materials[mat][k], d))
     return shapes
 
 
@@ -177,7 +251,7 @@ def depth_order(part_tris, size, current):
         d = ImageDraw.Draw(img)
         m = Image.new("L", (w, h), 0)
         dm = ImageDraw.Draw(m)
-        for depth, _, _, pts in sorted(part_tris[name], key=lambda t: t[0]):
+        for depth, _, pts, _, _ in sorted(part_tris[name], key=lambda t: t[0]):
             d.polygon(pts, fill=float(depth))
             dm.polygon(pts, fill=255)
         z = np.asarray(img)
@@ -231,7 +305,15 @@ def main():
     place = to_canvas(model, cfg, dims)
     materials = cfg["trace"]["materials"]
     part_tris = part_triangles(model, cfg, place)
+    projected = project(part_tris, cfg, materials, [o[0] for o in model.objects])
+    ranges = depth_ranges(projected, materials)
     order = depth_order(part_tris, dims.canvas, dims.raw.get("assemblies", {}).get("default", []))
+    for below, above in cfg.get("trace", {}).get("order", []):
+        # a part that is in front only in some places (a rod in a channel, seen in a gap) cannot follow
+        # the pixel vote; wog_map.json pins those pairs
+        if order.index(below) > order.index(above):
+            order.remove(above)
+            order.insert(order.index(below) + 1, above)
 
     for prefix, uri in (("", "http://www.w3.org/2000/svg"), ("inkscape", INK_NS), ("sodipodi", SODI_NS),
                         ("xlink", XLINK_NS)):
@@ -251,7 +333,8 @@ def main():
             continue
         for child in list(g):
             g.remove(child)
-        for i, (colour, d) in enumerate(draw_part(part_tris[part], materials)):
+        mat_img, z_img, offset = projected[part]
+        for i, (colour, d) in enumerate(draw_part(mat_img, z_img, offset, materials, ranges)):
             ET.SubElement(g, q("path"), {"id": "%s_%d" % (part[2:], i), "d": d,
                                          "style": "fill:%s;fill-rule:evenodd;stroke:none" % colour})
         drawn.append(part)
@@ -269,8 +352,11 @@ def main():
     with open(paths["dimensions"], "w", encoding="utf-8") as f:
         json.dump(raw, f, indent=2, ensure_ascii=False)
     with open(paths["palette"], "w", encoding="utf-8") as f:
-        json.dump({"colors": [{"name": "%s_%s" % (m, TONES[i]), "hex": c}
-                              for m, cs in materials.items() for i, c in enumerate(cs)]}, f, indent=2)
+        json.dump({"colors": [{"name": "%s_%d" % (m, i), "hex": c}
+                              for m, cs in materials.items() for i, c in enumerate(cs)],
+                   "note": "per material, depth step 0 (farthest, darkest) to %d (nearest)" % (LEVELS - 1),
+                   "depthRangesCm": {m: [round(a, 3), round(b, 3)] for m, (a, b) in ranges.items()}},
+                  f, indent=2)
         f.write("\n")
     print("order:", " < ".join(p[len("g_" + args.family.lower()) + 1:] for p in order))
     print("drew %d group(s)" % len(drawn))
