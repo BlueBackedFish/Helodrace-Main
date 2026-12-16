@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_Henry_Body.label>헨리 소총</HDG_Henry_Body.label>
+  <HDG_Henry_Body.description>만들어진 그대로의 헨리 소총입니다. 황동 기관부 안의 토글 링크식 레버 액션, 관형 탄창 위에 놓인 24인치 팔각 총열, 호두나무 개머리판으로 이루어져 있습니다.</HDG_Henry_Body.description>
+
+  <HDG_Henry_Magazine.label>헨리 관형 탄창</HDG_Henry_Magazine.label>
+  <HDG_Henry_Magazine.description>총열 아래의 15발 관형 탄창입니다. 탄 밀대를 앞으로 당기고 끝 고리를 돌려 연 뒤 앞쪽으로 채웁니다.</HDG_Henry_Magazine.description>
+</LanguageData>

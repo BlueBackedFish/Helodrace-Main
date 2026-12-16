@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_WinM1887_Body.label>프론티어 암즈 M1887</HDG_WinM1887_Body.label>
+  <HDG_WinM1887_Body.description>만들어진 그대로의 프론티어 암즈 M1887입니다. 레버와 함께 노리쇠 뭉치가 뒤로 구르는 레버 액션 산탄총으로, 관형 탄창 위의 30인치 총열과 호두나무 개머리판으로 이루어져 있습니다.</HDG_WinM1887_Body.description>
+
+  <HDG_WinM1887_Magazine.label>M1887 관형 탄창</HDG_WinM1887_Magazine.label>
+  <HDG_WinM1887_Magazine.description>총열 아래의 5발 관형 탄창입니다. 열린 약실을 통해 채웁니다.</HDG_WinM1887_Magazine.description>
+</LanguageData>

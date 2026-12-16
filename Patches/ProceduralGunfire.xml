@@ -79,17 +79,6 @@
       </li>
     </value>
   </Operation>
-  <!-- Krag-Jorgensen M1892: 30-inch barrel, bolt action -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_KragJorgensen_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3040Krag</cartridge>
-        <barrelInches>30</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
   <!-- Winchester 1895 in .30 Army: 28-inch barrel, lever action -->
   <Operation Class="PatchOperationAddModExtension">
     <xpath>/Defs/ThingDef[defName="HD_Gun_WinMNinetyFive_Weapon"]</xpath>
@@ -97,28 +86,6 @@
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_3040Krag</cartridge>
         <barrelInches>28</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- Winchester 1897 trench gun: 20-inch barrel, pump action -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M1897_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_12ga_00Buck</cartridge>
-        <barrelInches>20</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- Winchester 1887: 30-inch barrel, lever action, black powder shells -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_WinM1887_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_12ga_00Buck_BlackPowder</cartridge>
-        <barrelInches>30</barrelInches>
         <selfLoading>false</selfLoading>
       </li>
     </value>
@@ -152,17 +119,6 @@
       <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
         <cartridge>HDG_Cartridge_44Russian_BlackPowder</cartridge>
         <barrelInches>6.5</barrelInches>
-        <selfLoading>false</selfLoading>
-      </li>
-    </value>
-  </Operation>
-  <!-- Henry rifle: 24-inch barrel, lever action -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_Henry_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_44Henry_BlackPowder</cartridge>
-        <barrelInches>24</barrelInches>
         <selfLoading>false</selfLoading>
       </li>
     </value>

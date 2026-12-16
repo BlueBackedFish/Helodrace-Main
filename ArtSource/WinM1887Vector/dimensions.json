@@ -1,0 +1,110 @@
+{
+  "family": "WinM1887",
+  "canvas_px": [
+    3162,
+    820
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 123.2
+    },
+    "source": "lever-action shotgun of 1887 with a 30-inch barrel: estimated overall length, 48.5 in"
+  },
+  "legacy": {
+    "png": "Textures/Weapons/WildWest/HD_WinM1887.png",
+    "span_px": [
+      39.8,
+      980.1
+    ],
+    "real": {
+      "cm": 123.2
+    },
+    "anchor_legacy": [
+      39.8,
+      435.5
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  },
+  "kra": {
+    "file": ".texture/HD_Winm1887.kra",
+    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 123.2
+    },
+    "BORE_Y": 160
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 0.0,
+      "source": "the rolling breechblock turns with the lever inside the receiver; only the lever is drawn moving"
+    }
+  },
+  "poses": [
+    {
+      "name": "lever_open",
+      "rotate": {
+        "g_winm1887_lever": [
+          45,
+          1197.4,
+          341.2
+        ]
+      }
+    }
+  ],
+  "parts": {
+    "g_winm1887_lever": {
+      "method": "K",
+      "notes": "legacy shapes [4]"
+    },
+    "g_winm1887_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    },
+    "g_winm1887_receiver": {
+      "method": "K",
+      "notes": "legacy shapes [6, 7]"
+    },
+    "g_winm1887_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [8]"
+    },
+    "g_winm1887_body": {
+      "method": "K",
+      "notes": "legacy shapes [3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_winm1887_lever",
+      "g_winm1887_trigger",
+      "g_winm1887_receiver",
+      "g_winm1887_magazine",
+      "g_winm1887_body"
+    ],
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
+  },
+  "allowGaps": [
+    [
+      "g_winm1887_trigger",
+      "g_winm1887_body"
+    ],
+    [
+      "g_winm1887_lever",
+      "g_winm1887_body"
+    ],
+    [
+      "g_winm1887_magazine",
+      "g_winm1887_body"
+    ],
+    [
+      "g_winm1887_lever",
+      "g_winm1887_trigger"
+    ]
+  ],
+  "allowGaps_note": "the trigger and lever sit in open loops and the magazine tube meets the barrel with a sliver of air, as in the legacy drawing; the lever loop crosses the stock and the trigger with an anti-aliased hairline, as drawn"
+}

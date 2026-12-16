@@ -1,0 +1,129 @@
+{
+  "family": "Henry",
+  "canvas_px": [
+    2857,
+    593
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 110.5
+    },
+    "source": "Henry rifle of 1860 published overall length, 43.5 in"
+  },
+  "legacy": {
+    "png": "Textures/Weapons/WildWest/Henry.png",
+    "span_px": [
+      105.2,
+      1174.5
+    ],
+    "real": {
+      "cm": 110.5
+    },
+    "anchor_legacy": [
+      105.2,
+      562
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  },
+  "kra": {
+    "file": ".texture/henry.kra",
+    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 110.5
+    },
+    "BORE_Y": 101
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 0.0,
+      "source": "the toggle-link bolt is hidden in the receiver; only the lever and hammer move"
+    }
+  },
+  "poses": [
+    {
+      "name": "lever_open",
+      "rotate": {
+        "g_henry_lever": [
+          50,
+          1068.6,
+          215.3
+        ]
+      }
+    }
+  ],
+  "parts": {
+    "g_henry_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [2]"
+    },
+    "g_henry_stock_back": {
+      "method": "K",
+      "notes": "legacy shapes [4]"
+    },
+    "g_henry_lever": {
+      "method": "K",
+      "notes": "legacy shapes [5, 6]"
+    },
+    "g_henry_receiver_back": {
+      "method": "K",
+      "notes": "legacy shapes [7]"
+    },
+    "g_henry_hammer": {
+      "method": "K",
+      "notes": "legacy shapes [8]"
+    },
+    "g_henry_barrel": {
+      "method": "K",
+      "notes": "legacy shapes [9]"
+    },
+    "g_henry_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [10]"
+    },
+    "g_henry_body": {
+      "method": "K",
+      "notes": "legacy shapes [11, 12, 13, 14, 15, 16, 17, 18, 19]"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_henry_trigger",
+      "g_henry_stock_back",
+      "g_henry_lever",
+      "g_henry_receiver_back",
+      "g_henry_hammer",
+      "g_henry_barrel",
+      "g_henry_magazine",
+      "g_henry_body"
+    ],
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
+  },
+  "allowGaps": [
+    [
+      "g_henry_trigger",
+      "g_henry_body"
+    ],
+    [
+      "g_henry_lever",
+      "g_henry_body"
+    ],
+    [
+      "g_henry_hammer",
+      "g_henry_body"
+    ],
+    [
+      "g_henry_magazine",
+      "g_henry_body"
+    ],
+    [
+      "g_henry_stock_back",
+      "g_henry_lever"
+    ]
+  ],
+  "allowGaps_note": "the trigger and lever sit in open loops, and the hammer and magazine tube meet the receiver and barrel with slivers of air, as in the legacy drawing; the lever loop crosses the stock and the trigger with an anti-aliased hairline, as drawn"
+}

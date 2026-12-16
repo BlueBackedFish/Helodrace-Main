@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_KragJorgensen_Body.label>그레이록 M1892</HDG_KragJorgensen_Body.label>
+  <HDG_KragJorgensen_Body.description>지급된 그대로의 그레이록 M1892입니다. 앞쪽 돌기 하나로 잠기는 베르그-라센식 볼트 기관부, 기관부 오른쪽의 경첩식 장전 덮개, 30인치 총열, 총구 가까이까지 이어지는 호두나무 총대로 이루어져 있습니다.</HDG_KragJorgensen_Body.description>
+
+  <HDG_KragJorgensen_Magazine.label>그레이록 M1892 측면 덮개 탄창</HDG_KragJorgensen_Magazine.label>
+  <HDG_KragJorgensen_Magazine.description>볼트 아래 기관부에 붙박인 5발 탄창입니다. 오른쪽의 경첩식 덮개를 열고 한 발씩 채웁니다.</HDG_KragJorgensen_Magazine.description>
+</LanguageData>

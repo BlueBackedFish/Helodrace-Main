@@ -1,0 +1,64 @@
+{
+  "weapon": "WinM1887",
+  "source": "ArtSource/WinM1887Vector/winm1887.svg",
+  "canvas_px": [
+    3162,
+    820
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 123.2
+    },
+    "source": "lever-action shotgun of 1887 with a 30-inch barrel: estimated overall length, 48.5 in"
+  },
+  "legacyScale": 3.1505,
+  "parts": {
+    "g_winm1887_body": {
+      "file": "HDG_WinM1887_Body.png",
+      "x": 107,
+      "y": 136,
+      "w": 2952,
+      "h": 633,
+      "method": "K",
+      "notes": "legacy shapes [3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]"
+    },
+    "g_winm1887_lever": {
+      "file": "HDG_WinM1887_Lever.png",
+      "x": 883,
+      "y": 343,
+      "w": 415,
+      "h": 273,
+      "method": "K",
+      "notes": "legacy shapes [4]"
+    },
+    "g_winm1887_magazine": {
+      "file": "HDG_WinM1887_Magazine.png",
+      "x": 1490,
+      "y": 215,
+      "w": 1059,
+      "h": 92,
+      "method": "K",
+      "notes": "legacy shapes [8]"
+    },
+    "g_winm1887_receiver": {
+      "file": "HDG_WinM1887_Receiver.png",
+      "x": 1053,
+      "y": 128,
+      "w": 448,
+      "h": 282,
+      "method": "K",
+      "notes": "legacy shapes [6, 7]"
+    },
+    "g_winm1887_trigger": {
+      "file": "HDG_WinM1887_Trigger.png",
+      "x": 1126,
+      "y": 385,
+      "w": 63,
+      "h": 108,
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    }
+  }
+}

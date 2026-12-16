@@ -1,0 +1,91 @@
+{
+  "weapon": "Henry",
+  "source": "ArtSource/HenryVector/henry.svg",
+  "canvas_px": [
+    2857,
+    593
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 110.5
+    },
+    "source": "Henry rifle of 1860 published overall length, 43.5 in"
+  },
+  "legacyScale": 2.4849,
+  "parts": {
+    "g_henry_barrel": {
+      "file": "HDG_Henry_Barrel.png",
+      "x": 1345,
+      "y": 48,
+      "w": 1413,
+      "h": 120,
+      "method": "K",
+      "notes": "legacy shapes [9]"
+    },
+    "g_henry_body": {
+      "file": "HDG_Henry_Body.png",
+      "x": 100,
+      "y": 72,
+      "w": 1249,
+      "h": 470,
+      "method": "K",
+      "notes": "legacy shapes [11, 12, 13, 14, 15, 16, 17, 18, 19]"
+    },
+    "g_henry_hammer": {
+      "file": "HDG_Henry_Hammer.png",
+      "x": 896,
+      "y": 48,
+      "w": 108,
+      "h": 108,
+      "method": "K",
+      "notes": "legacy shapes [8]"
+    },
+    "g_henry_lever": {
+      "file": "HDG_Henry_Lever.png",
+      "x": 734,
+      "y": 216,
+      "w": 369,
+      "h": 156,
+      "method": "K",
+      "notes": "legacy shapes [5, 6]"
+    },
+    "g_henry_magazine": {
+      "file": "HDG_Henry_Magazine.png",
+      "x": 1344,
+      "y": 122,
+      "w": 1409,
+      "h": 49,
+      "method": "K",
+      "notes": "legacy shapes [10]"
+    },
+    "g_henry_receiver_back": {
+      "file": "HDG_Henry_ReceiverBack.png",
+      "x": 856,
+      "y": 71,
+      "w": 494,
+      "h": 189,
+      "method": "K",
+      "notes": "legacy shapes [7]"
+    },
+    "g_henry_stock_back": {
+      "file": "HDG_Henry_StockBack.png",
+      "x": 118,
+      "y": 164,
+      "w": 782,
+      "h": 382,
+      "method": "K",
+      "notes": "legacy shapes [4]"
+    },
+    "g_henry_trigger": {
+      "file": "HDG_Henry_Trigger.png",
+      "x": 954,
+      "y": 193,
+      "w": 98,
+      "h": 94,
+      "method": "K",
+      "notes": "legacy shapes [2]"
+    }
+  }
+}

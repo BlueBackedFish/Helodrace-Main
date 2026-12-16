@@ -1,0 +1,143 @@
+{
+  "family": "WinM1887",
+  "weapon": "HD_Gun_WinM1887_Weapon",
+  "def_file": "Defs/WildWest/Items/Weapons_WildWest.xml",
+  "out_dir": "Defs/WildWest/ModularGraph",
+  "kra": "HD_Winm1887.kra",
+  "legacy_png": "Textures/Weapons/WildWest/HD_WinM1887.png",
+  "kind": "shotgun",
+  "length_cm": 123.2,
+  "length_source": "lever-action shotgun of 1887 with a 30-inch barrel: estimated overall length, 48.5 in",
+  "tilt_deg": 3.5,
+  "span_kra": [
+    39.8,
+    980.1
+  ],
+  "bore_kra_y": 435.5,
+  "drop": {
+    "0": "baked outline",
+    "1": "baked outline",
+    "2": "baked outline"
+  },
+  "parts": {
+    "lever": {
+      "shapes": [
+        4
+      ],
+      "motion": "Lever",
+      "pivot_kra": [
+        389.5,
+        485.5
+      ],
+      "swing": -45
+    },
+    "trigger": {
+      "shapes": [
+        5
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        375,
+        501
+      ]
+    },
+    "receiver": {
+      "shapes": [
+        6,
+        7
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        8
+      ],
+      "fixed": true
+    }
+  },
+  "order": [
+    "lever",
+    "trigger",
+    "receiver",
+    "magazine",
+    "body"
+  ],
+  "travel_cm": 0.0,
+  "travel_source": "the rolling breechblock turns with the lever inside the receiver; only the lever is drawn moving",
+  "points_kra": {
+    "muzzle": [
+      982,
+      466
+    ],
+    "ejection_port": [
+      430,
+      432
+    ],
+    "magwell": [
+      520,
+      477
+    ],
+    "firing_hand": [
+      322,
+      546
+    ],
+    "support_hand": [
+      610,
+      465
+    ],
+    "action_hand": [
+      322,
+      546
+    ],
+    "load": [
+      430,
+      438
+    ],
+    "handle": [
+      322,
+      546
+    ]
+  },
+  "action": "lever",
+  "open_to_load": true,
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 5,
+  "mass_kg": 3.6,
+  "magazine_kg": 0.15,
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_12ga_00Buck_BlackPowder",
+    "barrelInches": "30",
+    "selfLoading": "false"
+  },
+  "text": {
+    "weapon_label": "Frontier Arms M1887",
+    "body_label": "Frontier Arms M1887",
+    "body_desc": "The Frontier Arms M1887 as made: a lever-action shotgun whose breechblock rolls back with the lever, a 30-inch barrel over its magazine tube and a walnut stock.",
+    "mag_label": "M1887 magazine tube",
+    "mag_desc": "A five-shell tube under the barrel, filled through the open breech.",
+    "ko_weapon_label": "프론티어 암즈 M1887",
+    "ko_body_label": "프론티어 암즈 M1887",
+    "ko_body_desc": "만들어진 그대로의 프론티어 암즈 M1887입니다. 레버와 함께 노리쇠 뭉치가 뒤로 구르는 레버 액션 산탄총으로, 관형 탄창 위의 30인치 총열과 호두나무 개머리판으로 이루어져 있습니다.",
+    "ko_mag_label": "M1887 관형 탄창",
+    "ko_mag_desc": "총열 아래의 5발 관형 탄창입니다. 열린 약실을 통해 채웁니다."
+  },
+  "allowGaps": [
+    [
+      "g_winm1887_trigger",
+      "g_winm1887_body"
+    ],
+    [
+      "g_winm1887_lever",
+      "g_winm1887_body"
+    ],
+    [
+      "g_winm1887_magazine",
+      "g_winm1887_body"
+    ],
+    [
+      "g_winm1887_lever",
+      "g_winm1887_trigger"
+    ]
+  ],
+  "allowGaps_note": "the trigger and lever sit in open loops and the magazine tube meets the barrel with a sliver of air, as in the legacy drawing; the lever loop crosses the stock and the trigger with an anti-aliased hairline, as drawn"
+}

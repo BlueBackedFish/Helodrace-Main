@@ -1,0 +1,82 @@
+{
+  "weapon": "KragJorgensen",
+  "source": "ArtSource/KragJorgensenVector/kragjorgensen.svg",
+  "canvas_px": [
+    3199,
+    586
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 124.7
+    },
+    "source": "Berg-Larsen rifle of 1892 (Krag-Jorgensen pattern) published overall length, 49.1 in"
+  },
+  "legacyScale": 2.5559,
+  "parts": {
+    "g_kragjorgensen_body": {
+      "file": "HDG_KragJorgensen_Body.png",
+      "x": 102,
+      "y": 59,
+      "w": 2953,
+      "h": 478,
+      "method": "K",
+      "notes": "legacy shapes [13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]"
+    },
+    "g_kragjorgensen_bolt": {
+      "file": "HDG_KragJorgensen_Bolt.png",
+      "x": 851,
+      "y": 75,
+      "w": 441,
+      "h": 96,
+      "method": "K",
+      "notes": "legacy shapes [3, 4]"
+    },
+    "g_kragjorgensen_bolt_handle": {
+      "file": "HDG_KragJorgensen_BoltHandle.png",
+      "x": 913,
+      "y": 121,
+      "w": 68,
+      "h": 128,
+      "method": "K",
+      "notes": "legacy shapes [16]"
+    },
+    "g_kragjorgensen_fittings": {
+      "file": "HDG_KragJorgensen_Fittings.png",
+      "x": 858,
+      "y": 73,
+      "w": 2241,
+      "h": 248,
+      "method": "K",
+      "notes": "legacy shapes [8, 9, 10, 11]"
+    },
+    "g_kragjorgensen_magazine": {
+      "file": "HDG_KragJorgensen_Magazine.png",
+      "x": 1055,
+      "y": 139,
+      "w": 227,
+      "h": 56,
+      "method": "K",
+      "notes": "legacy shapes [7]"
+    },
+    "g_kragjorgensen_receiver": {
+      "file": "HDG_KragJorgensen_Receiver.png",
+      "x": 857,
+      "y": 75,
+      "w": 518,
+      "h": 147,
+      "method": "K",
+      "notes": "legacy shapes [5, 6]"
+    },
+    "g_kragjorgensen_trigger": {
+      "file": "HDG_KragJorgensen_Trigger.png",
+      "x": 933,
+      "y": 224,
+      "w": 42,
+      "h": 76,
+      "method": "K",
+      "notes": "legacy shapes [12]"
+    }
+  }
+}

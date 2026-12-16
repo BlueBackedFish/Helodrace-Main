@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M1897_Weapon.label>프론티어 암즈 M1897</HD_Gun_M1897_Weapon.label>
+  <HD_Gun_M1897_Weapon.description>관형 탄창과 펌프액션 장전을 사용하는 산탄총입니다. 짧은 거리에서 빠르게 후속탄을 발사할 수 있습니다.</HD_Gun_M1897_Weapon.description>
+  <HD_Gun_M1897_Weapon.tools.0.label>개머리판</HD_Gun_M1897_Weapon.tools.0.label>
+  <HD_Gun_M1897_Weapon.tools.1.label>총열</HD_Gun_M1897_Weapon.tools.1.label>
+</LanguageData>

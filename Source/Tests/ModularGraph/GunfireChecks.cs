@@ -17,9 +17,8 @@ public sealed partial class Checks
     static readonly string[] CoveredGuns =
     {
         "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1D_Weapon", "HD_Gun_SprMThree_Weapon", "HD_Gun_M1903A4_Weapon",
-        "HD_Gun_M1903Pedersen_Weapon", "HD_Gun_KragJorgensen_Weapon", "HD_Gun_WinMNinetyFive_Weapon", "HD_Gun_M1897_Weapon",
-        "HD_Gun_WinM1887_Weapon", "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon", "HD_Gun_SWModelThree_Weapon",
-        "HD_Gun_Henry_Weapon", "HD_Gun_SprMOne_Weapon", "HD_Gun_SprMThreeHigh_Weapon", "HD_Gun_M1917HMG_TurretGun",
+        "HD_Gun_M1903Pedersen_Weapon", "HD_Gun_WinMNinetyFive_Weapon", "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon",
+        "HD_Gun_SWModelThree_Weapon", "HD_Gun_SprMOne_Weapon", "HD_Gun_SprMThreeHigh_Weapon", "HD_Gun_M1917HMG_TurretGun",
         "HD_Gun_M2HB_TurretGun", "HD_Gun_CrowsII", "HD_Gun_CrowsII_M240B", "HD_Gun_CrowsII_M249Weapon", "HD_Gun_M167VADS_TurretGun",
     };
 
@@ -70,7 +69,7 @@ public sealed partial class Checks
             measures[gun] = m;
             Write($"  gun {gun}: {g.cartridge.defName} {g.barrelInches:0.#}in {g.muzzleDevice?.defName ?? "bare"}, {g.Gunshot.MuzzleVelocity:0} m/s{(g.Gunshot.Supersonic ? " supersonic" : "")}, "
                   + $"report {m.earlyRmsDb:0.0} dB peak {m.peakDb:0.0} dBFS centroid {m.centroidHz:0} Hz, flash {g.Muzzle.Intensity:0.00} smoke {g.Muzzle.Smoke:0.00}");
-            if (new[] { "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1897_Weapon",
+            if (new[] { "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_M1Garand_Weapon",
                     "HD_Gun_ColtSAA_Weapon", "HD_Gun_SprMOne_Weapon", "HD_Gun_M2HB_TurretGun", "HD_Gun_M167VADS_TurretGun" }.Contains(gun))
             {
                 rows.Add((gun, pcm));
@@ -81,16 +80,15 @@ public sealed partial class Checks
         Write("SHEET: gunfire-spectrograms.png (rows: " + string.Join(", ", rows.Select(r => r.Item1)) + ")");
         GunshotReview.Measure M(string gun) => measures[gun];
         Check(CoveredGuns.All(g => M(g).peakDb < -0.5f), "No gun's report clips");
-        Check(M("HD_Gun_M2HB_TurretGun").earlyRmsDb > M("HD_Gun_M1Garand_Weapon").earlyRmsDb && M("HD_Gun_M1Garand_Weapon").earlyRmsDb > M("HD_Gun_KragJorgensen_Weapon").earlyRmsDb
-              && M("HD_Gun_KragJorgensen_Weapon").earlyRmsDb > M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb,
-            $"Reports follow muzzle energy: M2HB {M("HD_Gun_M2HB_TurretGun").earlyRmsDb:0.0}, M1 {M("HD_Gun_M1Garand_Weapon").earlyRmsDb:0.0}, Krag {M("HD_Gun_KragJorgensen_Weapon").earlyRmsDb:0.0}, Pedersen {M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb:0.0} dB");
+        Check(M("HD_Gun_M2HB_TurretGun").earlyRmsDb > M("HD_Gun_M1Garand_Weapon").earlyRmsDb && M("HD_Gun_M1Garand_Weapon").earlyRmsDb > M("HD_Gun_WinMNinetyFive_Weapon").earlyRmsDb
+              && M("HD_Gun_WinMNinetyFive_Weapon").earlyRmsDb > M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb,
+            $"Reports follow muzzle energy: M2HB {M("HD_Gun_M2HB_TurretGun").earlyRmsDb:0.0}, M1 {M("HD_Gun_M1Garand_Weapon").earlyRmsDb:0.0}, M1895 {M("HD_Gun_WinMNinetyFive_Weapon").earlyRmsDb:0.0}, Pedersen {M("HD_Gun_M1903Pedersen_Weapon").earlyRmsDb:0.0} dB");
         Check(M("HD_Gun_M2HB_TurretGun").centroidHz < M("HD_Gun_M1Garand_Weapon").centroidHz && M("HD_Gun_M1Garand_Weapon").centroidHz < M("HD_Gun_CrowsII_M249Weapon").centroidHz,
             $"Wider bores report deeper: 12.7mm {M("HD_Gun_M2HB_TurretGun").centroidHz:0}, .30 {M("HD_Gun_M1Garand_Weapon").centroidHz:0}, 5.56mm {M("HD_Gun_CrowsII_M249Weapon").centroidHz:0} Hz");
-        string[] subsonic = { "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon", "HD_Gun_SWModelThree_Weapon", "HD_Gun_Henry_Weapon", "HD_Gun_SprMOne_Weapon" };
+        string[] subsonic = { "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon", "HD_Gun_SWModelThree_Weapon", "HD_Gun_SprMOne_Weapon" };
         Check(CoveredGuns.All(g => Gunfire(g).Gunshot.Supersonic != subsonic.Contains(g)),
-            "Only the .45 ACP guns and the black powder revolvers, Henry and musket are subsonic; every other gun cracks");
-        Check(Gunfire("HD_Gun_SprMOne_Weapon").Muzzle.Smoke > Gunfire("HD_Gun_M1Garand_Weapon").Muzzle.Smoke * 2f
-              && Gunfire("HD_Gun_M1897_Weapon").Muzzle.Smoke < Gunfire("HD_Gun_WinM1887_Weapon").Muzzle.Smoke,
+            "Only the .45 ACP guns and the black powder revolvers and musket are subsonic; every other gun cracks");
+        Check(Gunfire("HD_Gun_SprMOne_Weapon").Muzzle.Smoke > Gunfire("HD_Gun_M1Garand_Weapon").Muzzle.Smoke * 2f,
             $"Black powder makes a thick cloud: M1861 smoke {Gunfire("HD_Gun_SprMOne_Weapon").Muzzle.Smoke:0.00} vs M1 {Gunfire("HD_Gun_M1Garand_Weapon").Muzzle.Smoke:0.00}");
         Check(Math.Abs(Gunfire("HD_Gun_M2HB_TurretGun").Gunshot.MuzzleVelocity - 887f) < 2f && Math.Abs(Gunfire("HD_Gun_Glock19Gen5_Weapon").Gunshot.MuzzleVelocity - 381f) < 2f,
             "Muzzle velocity comes back as published from each gun's barrel (M2HB 887, Glock 19 381 m/s)");

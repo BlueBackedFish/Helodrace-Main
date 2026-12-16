@@ -1,0 +1,772 @@
+{
+  "family": "M1897",
+  "weapon": "HD_Gun_M1897_Weapon",
+  "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "kra": "HD_M1897.kra",
+  "legacy_png": "Textures/Weapons/GreatWar/HD_M1897.png",
+  "kind": "shotgun",
+  "length_cm": 100.3,
+  "length_source": "slide-action shotgun of 1897 with a 20-inch barrel (riot pattern), published overall length 39.5 in",
+  "tilt_deg": 3.0,
+  "span_kra": [
+    40.6,
+    981.3
+  ],
+  "bore_kra_y": 450.5,
+  "drop": {
+    "0": "baked outline",
+    "1": "baked outline"
+  },
+  "parts": {
+    "hammer": {
+      "shapes": [
+        2
+      ],
+      "motion": "Hammer",
+      "pivot_kra": [
+        414,
+        450
+      ]
+    },
+    "under": {
+      "shapes": [
+        3,
+        4
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        5
+      ],
+      "fixed": true
+    },
+    "mid": {
+      "shapes": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "draw_kra": [
+        {
+          "rect": [
+            621.85,
+            445.85,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            631.13,
+            446.34,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            639.82,
+            447.1,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            648.73,
+            447.4,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            657.72,
+            448.19,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            666.74,
+            448.67,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            675.72,
+            449.19,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            685.27,
+            449.4,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            693.76,
+            449.76,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            703.1,
+            450.1,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            711.6,
+            450.27,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            720.49,
+            450.88,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            729.6,
+            451.27,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            738.1,
+            451.85,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            746.72,
+            452.19,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            755.7,
+            452.65,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            764.6,
+            453.27,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            773.49,
+            453.32,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            782.48,
+            454.19,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            791.49,
+            454.66,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            627.72,
+            455.01,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            636.55,
+            455.41,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            800.25,
+            455.13,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            645.6,
+            456.22,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            654.6,
+            456.6,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            809.1,
+            455.8,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            663.34,
+            457.23,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            672.6,
+            457.6,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            817.91,
+            456.6,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            826.77,
+            456.77,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            681.27,
+            458.27,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            690.76,
+            458.44,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            699.35,
+            458.75,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            836.1,
+            457.6,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            844.69,
+            457.96,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            708.6,
+            458.93,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            716.95,
+            459.07,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            726.04,
+            459.82,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            853.46,
+            458.53,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            862.43,
+            458.77,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            871.68,
+            459.27,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            735.38,
+            460.1,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            743.55,
+            460.7,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            752.48,
+            461.01,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            761.6,
+            461.6,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            770.27,
+            462.27,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            778.82,
+            462.1,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            787.81,
+            463.23,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            796.65,
+            463.5,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            805.85,
+            464.4,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            814.65,
+            465.5,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            823.5,
+            465.9,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            832.44,
+            466.44,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            841.7,
+            466.65,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            850.51,
+            467.69,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            858.97,
+            467.81,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            867.88,
+            468.49,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        },
+        {
+          "rect": [
+            877.44,
+            468.76,
+            4.8,
+            4.8
+          ],
+          "rx": 2.4,
+          "fill": "#262626"
+        }
+      ],
+      "draw_kra_note": "the perforated heat shield holes, painted on a raster layer of the legacy file: positions from the legacy picture"
+    },
+    "trigger": {
+      "shapes": [
+        13
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        383,
+        491
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "motion": "BoltCarrier"
+    },
+    "forend": {
+      "shapes": [
+        36,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "motion": "BoltCarrier"
+    }
+  },
+  "order": [
+    "hammer",
+    "under",
+    "magazine",
+    "mid",
+    "trigger",
+    "body",
+    "bolt",
+    "forend"
+  ],
+  "travel_cm": 9.0,
+  "travel_source": "slide stroke, about the length of a 2.75-inch shell plus the bolt lock run (estimated)",
+  "points_kra": {
+    "muzzle": [
+      982,
+      475
+    ],
+    "ejection_port": [
+      465,
+      445
+    ],
+    "magwell": [
+      600,
+      488
+    ],
+    "firing_hand": [
+      340,
+      497
+    ],
+    "support_hand": [
+      697,
+      492
+    ],
+    "load": [
+      450,
+      492
+    ],
+    "handle": [
+      697,
+      492
+    ]
+  },
+  "action": "pump",
+  "open_to_load": false,
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 5,
+  "mass_kg": 3.7,
+  "magazine_kg": 0.15,
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_12ga_00Buck",
+    "barrelInches": "20",
+    "selfLoading": "false"
+  },
+  "text": {
+    "weapon_label": "Frontier Arms M1897",
+    "body_label": "Frontier Arms M1897",
+    "body_desc": "The Frontier Arms M1897 as issued: a slide-action shotgun with an exposed hammer, a 20-inch cylinder-bore barrel, a ribbed wooden slide handle and a walnut stock.",
+    "mag_label": "M1897 magazine tube",
+    "mag_desc": "A five-shell tube under the barrel, loaded through the port under the receiver.",
+    "ko_weapon_label": "프론티어 암즈 M1897",
+    "ko_body_label": "프론티어 암즈 M1897",
+    "ko_body_desc": "지급된 그대로의 프론티어 암즈 M1897입니다. 공이치기가 드러난 펌프 작동식 산탄총으로, 20인치 원통형 총열, 홈을 판 나무 펌프 손잡이, 호두나무 개머리판으로 이루어져 있습니다.",
+    "ko_mag_label": "M1897 관형 탄창",
+    "ko_mag_desc": "총열 아래의 5발 관형 탄창입니다. 기관부 아래의 장전구로 채웁니다."
+  },
+  "allowGaps": [
+    [
+      "g_m1897_trigger",
+      "g_m1897_body"
+    ],
+    [
+      "g_m1897_hammer",
+      "g_m1897_body"
+    ],
+    [
+      "g_m1897_magazine",
+      "g_m1897_body"
+    ],
+    [
+      "g_m1897_bolt",
+      "g_m1897_body"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_body"
+    ]
+  ],
+  "allowGaps_note": "the trigger sits in the open guard, the hammer, bolt and slide meet the receiver and tube with slivers of air, as in the legacy drawing"
+}
