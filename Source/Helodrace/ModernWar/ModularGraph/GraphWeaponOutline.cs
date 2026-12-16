@@ -16,6 +16,8 @@ namespace Helodrace.ModernWar.ModularGraph
     /// is cached per part combination. While a clip moves parts out of place, <see cref="ForClip"/>
     /// splits the outline into the parts that stay and one silhouette per part that moves, and
     /// <see cref="ForTexture"/> outlines a single loose image (an ejected case, a dropped magazine).
+    /// Swinging sling swivels are left out of those and get their own silhouette (<see cref="ForSwivel"/>),
+    /// drawn at the swivel's current angle.
     /// </summary>
     public static class GraphWeaponOutline
     {
@@ -63,6 +65,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static readonly Dictionary<string, Silhouette> cache = new Dictionary<string, Silhouette>();
+        private static readonly Dictionary<GraphPartLayer, Silhouette> swivelCache = new Dictionary<GraphPartLayer, Silhouette>();
         private static readonly Dictionary<string, byte[]> alphaCache = new Dictionary<string, byte[]>();
         private static readonly ConditionalWeakTable<GraphWeaponAssembly, Dictionary<GraphWeaponAnimDef, ClipOutline>> clipCache
             = new ConditionalWeakTable<GraphWeaponAssembly, Dictionary<GraphWeaponAnimDef, ClipOutline>>();
@@ -104,14 +107,33 @@ namespace Helodrace.ModernWar.ModularGraph
             return ForLayers(items);
         }
 
+        /// <summary>
+        /// Outline of one swinging <see cref="GraphPartMotion.SlingSwivel"/> layer at rest, unshifted:
+        /// <see cref="Silhouette.center"/> is the layer's centre, so it is drawn at the swivel's placed centre and angle.
+        /// </summary>
+        public static Silhouette ForSwivel(GraphPartLayer layer)
+        {
+            if (swivelCache.TryGetValue(layer, out Silhouette known)) return known;
+            var own = new List<(GraphPartLayer, Vector2)> { (layer, Vector2.Zero) };
+            Silhouette built = Build(own, includeSwivels: true);
+            swivelCache[layer] = built;
+            return built;
+        }
+
         /// <summary>Outline of the given layers placed at their part shifts (cached by layers and placement).</summary>
         public static Silhouette ForLayers(List<(GraphPartLayer layer, Vector2 shift)> layers)
         {
             var key = new StringBuilder();
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
+            {
                 key.Append(layer.texPath).Append('@').Append(layer.offset.Value.X + shift.X).Append(',').Append(layer.offset.Value.Y + shift.Y)
                     .Append('#').Append(layer.size.Value.X).Append(',').Append(layer.size.Value.Y)
-                    .Append('^').Append(layer.rotation).Append('|');
+                    .Append('^').Append(layer.rotation);
+                if (layer.sourceRect != null)
+                    key.Append('[').Append(layer.sourceRect.x).Append(',').Append(layer.sourceRect.y).Append(',')
+                        .Append(layer.sourceRect.w).Append(',').Append(layer.sourceRect.h).Append(']');
+                key.Append('|');
+            }
             string signature = key.ToString();
             Silhouette result;
             if (!cache.TryGetValue(signature, out result))
@@ -191,7 +213,7 @@ namespace Helodrace.ModernWar.ModularGraph
             return false;
         }
 
-        private static Silhouette Build(List<(GraphPartLayer layer, Vector2 shift)> layers)
+        private static Silhouette Build(List<(GraphPartLayer layer, Vector2 shift)> layers, bool includeSwivels = false)
         {
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
@@ -218,7 +240,7 @@ namespace Helodrace.ModernWar.ModularGraph
             var mask = new byte[width * height];
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
                 {
-                    if (layer.motion == GraphPartMotion.SlingSwivel) continue;
+                    if (layer.motion == GraphPartMotion.SlingSwivel && !includeSwivels) continue;
                     int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
                     int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
                     byte[] alpha = LayerAlpha(layer.texPath, w, h, layer.sourceRect);

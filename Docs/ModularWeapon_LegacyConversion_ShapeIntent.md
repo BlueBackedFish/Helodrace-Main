@@ -187,3 +187,52 @@
   - `check_art` 실패 0이다.
   - 노리쇠·장전 손잡이·탄창 끝 자세 검수 시트가 있다.
   - M1(방식 W)과 걸린 시간을 비교해 이 문서에 기록한다.
+
+#### Step 4 결과 (2026-12-16)
+
+- **멜빵고리 단순화와 흔들림**(사용자 요청):
+  - 정면 고리 대신 M14처럼 단순한 도형으로 바꿨다. 폭 13 px·길이 49 px의 둥근 막대(#5e5e5e)와 위쪽 핀(#262626)이다.
+  - 받침(`sling_base_rear/front`)과 고리(`sling_loop_rear/front`)를 따로 내보냈다. 고리는 `motion SlingSwivel`이고 회전축은 핀 중심이다(뒤 299.3,616.2, 앞 1842.7,326.5).
+  - 뒤 고리는 개머리판 부품, 앞 고리는 앞손잡이 부품에 달렸다.
+- **흔들리는 고리의 외곽선**(사용자 요청):
+  - `GraphWeaponOutline.ForSwivel(layer)`를 추가했다. 고리 레이어 하나만으로 외곽선을 만들어 캐시한다.
+  - `GraphWeaponWorldRenderer.Draw`가 고리를 그릴 때 그 고리의 현재 중심·각도로 외곽선을 함께 그린다.
+  - 총 전체 외곽선에서는 고리를 계속 뺀다. 고리가 흔들려도 외곽선이 따라간다. M14 고리도 같은 경로를 쓴다.
+  - 외곽선 캐시 키에 `sourceRect`를 넣었다. 같은 그림에서 다른 영역을 잘라 쓰는 레이어가 같은 외곽선을 쓰지 않게 했다.
+- **Def 전환**:
+  - `ArtSource/M1A1SMGVector/build_defs.py`가 `Defs/GreatWar/ModularGraph/GraphParts_M1A1SMG.xml`(부품 8개)과 조립 아이콘 `HDG_M1A1SMG_Assembled.png`를 만든다.
+  - 부품은 총몸, 노리쇠, 방아쇠 틀, 10.5인치 총열, 30발 탄창, 개머리판, 권총 손잡이, 앞손잡이다.
+  - `GraphWeapons_M1A1SMG.xml`에 `HD_Gun_M1A1Harrington_Weapon`과 `HDG_Frame_M1A1SMG`를 두었다. 700 rpm, 5발 점사 verb, .45 권총탄, 탄피 배출이다. defName은 유지해 제작법·시나리오·대상 장비 패치가 그대로 이어진다.
+  - 구형 ThingDef와 `ProceduralGunfire`·`PersonalMagazines` 패치 항목을 지웠다.
+  - 한국어: 부품·프레임·애니메이션 DefInjected를 추가했다. 무기 ThingDef 번역은 `ThingDef/GraphWeapons_M1A1SMG.xml`로 옮겼다.
+- **블로백 작동**:
+  - 가스 계통이 없는 그래프 총이 수동 연발총으로 처리되던 문제가 있었다.
+  - 부품 필드 `blowback`을 추가했다. 이 필드가 있는 노리쇠를 달면 `Performance.SelfLoading`이 참이 되고 프레임 발사속도로 자동 사격한다.
+  - 개조 창은 가스 대신 블로백 설명과 발사속도를 보여 준다(`HDG_Stats_Blowback`, 영어·한국어).
+- **애니메이션**: `GraphAnims_M1A1SMG.xml`에 두 가지를 넣었다.
+  - 탄창 교환: 탄창이 곧게 아래로 빠지고 새 탄창이 들어간다.
+  - 공탄 재장전: 탄창 교환 뒤 오른손이 장전 손잡이를 끝까지 당겼다 놓는다.
+- **검수 시트**: `review/`에 `pose_bolt_back.png`(노리쇠 후퇴, 방아쇠 당김), `pose_magazine_out.png`, `pose_loops_swung.png`(고리 ±45°)가 있다.
+  - 작업 중 고리 코드를 바꾸다 끝판 그리기를 함께 지운 것을 텍스처 비교로 찾아 되살렸다.
+- **검증**:
+  - `check_art M1A1SMG` 실패 0(IoU 0.619), `selftest` 실패 0, 메인 빌드 경고·오류 0이다.
+  - 게임 검사 `Source/Tests/ModularGraph/Start-Checks.ps1`(RimWorld 1.7, `.codex-staging/ModularGraph/m1a1smg-05`)에서 M1A1 항목은 모두 통과했다:
+    - 텍스처 15장 로드, 공장 그림과 조립 텍스처 일치(1.000).
+    - 부품 해석, 블로백 700 rpm, 번역.
+    - 고리 4개(M14·M1A1)의 개별 외곽선.
+    - 30발 자동 사격, 지도에서 들고·떨어진 그림.
+  - `GunfireChecks`에서 Harrington을 뺐다(탄피 수 11→10, `smg` 표본은 M3A1).
+  - 같은 실행의 다른 실패는 이번 변경과 무관하다. 기존 검사가 현재 작업 트리와 어긋나 있다.
+    - M27 IAR 그림·두 부모·번역, M14 공장 그림 크기(1127 px).
+    - 화염 프레임 생성 시간, 소음기 음량 2건.
+    - `ModularGuns`에 이미 그래프 총인 M14가 남은 것, 개조 창 타일 검사 여러 건.
+  - 실패 뒤에도 계속 진행하도록 검사 도우미를 로컬에서만 잠시 바꿔 돌렸고, 커밋에는 넣지 않았다.
+- **시간 비교**:
+  - 방식 W(M1 Hartwell): SVG 원본부터 마지막 형상 수정까지 약 7시간(07:53–14:59, 커밋 12개)이 걸렸다. Def 단계에는 아직 들어가지 않았다.
+  - 방식 K(M1A1): 도형 추출부터 Def·애니메이션·게임 검사까지 약 1시간(15:03–15:55)이 걸렸다.
+- **남은 과제**:
+  - 오픈 볼트 동작(평상시 노리쇠 후퇴)은 모델링하지 않았다. 그래프 정지 자세는 노리쇠가 닫혀 있다.
+  - 두 발 사격은 역할(근접 등)에 따라 정해진다. 구형의 고정 점사 설정은 옮기지 않았다.
+  - 탄창 부품은 30발 하나뿐이다. 20발 상자 탄창과 드럼은 없다.
+  - 구형 텍스처 `Textures/Weapons/GreatWar/HD_Thompsonm1a1.png`는 `check_art`의 비교 기준이라 남겼다. 게임 Def는 더 이상 참조하지 않는다.
+  - 지도 기본 배율에서 고리는 1–2 px라 외곽선을 눈으로 확인하지 못했다. 검사로만 확인했다.

@@ -1134,6 +1134,15 @@ public sealed partial class Checks : GameComponent
         GraphWeaponOutline.Silhouette silhouette = GraphWeaponOutline.For(holders[0].equipment.Primary.TryGetComp<CompGraphModularWeapon>().Assembly);
         Check(silhouette?.material != null && silhouette.sizeCells.X > 0.75f && silhouette.sizeCells.X < 0.85f,
             $"Outline silhouette is generated in game ({silhouette?.sizeCells.X:0.000} x {silhouette?.sizeCells.Y:0.000} cells)");
+        // Swinging sling swivels are left out of the rifle outline and get their own, drawn at the swivel's angle.
+        var swivels = DefDatabase<GraphWeaponPartDef>.AllDefs.SelectMany(p => p.layers).Where(l => l.motion == GraphPartMotion.SlingSwivel).ToList();
+        Check(swivels.Count == 4 && swivels.All(l =>
+            {
+                GraphWeaponOutline.Silhouette own = GraphWeaponOutline.ForSwivel(l);
+                return own?.material != null && Math.Abs(own.center.X - (l.offset.x + l.size.x * 0.5f)) < 0.01f
+                    && own.sizeCells.Y * 1024f > l.size.y * GraphWeaponOutline.Scale;
+            }),
+            $"Each of the {swivels.Count} sling swivel loops (M14, M1A1 Harrington) has its own outline centred on it");
         Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 7f);
         Find.Selector.ClearSelection();
         yield return 90;

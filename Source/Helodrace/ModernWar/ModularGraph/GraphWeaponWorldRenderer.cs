@@ -413,6 +413,12 @@ namespace Helodrace.ModernWar.ModularGraph
                     ? (GraphSlingPhysics.SubMesh(item.layer, bodyMat.mainTexture, flipped) ?? mesh)
                     : mesh;
                 DrawPlane(drawMesh, bodyMat, origin, local, item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel, yaw, bodyAngle);
+                // A swinging sling swivel is not in the rifle's outline; its own follows its angle.
+                if (item.layer.motion == GraphPartMotion.SlingSwivel)
+                {
+                    GraphWeaponOutline.Silhouette swivel = GraphWeaponOutline.ForSwivel(item.layer);
+                    if (swivel != null) DrawOutline(mesh, swivel, origin, item.center, item.angle, reference, flipped, bodyAngle);
+                }
                 if (thermal == null) continue;
                 Material rime = RimeOf(thermal, item.slot, item.layer);
                 if (rime != null)
