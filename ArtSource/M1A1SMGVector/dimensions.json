@@ -43,8 +43,8 @@
   },
   "dims": {
     "bolt_travel": {
-      "cm": 7.96,
-      "source": "legacy cocking knob slot (shape 20) length less the knob (shape 21)"
+      "cm": 9.26,
+      "source": "legacy cocking slot (shape 20): knob centre to the centre of the slot's rear end"
     }
   },
   "poses": [
@@ -52,11 +52,11 @@
       "name": "bolt_back",
       "move": {
         "g_m1a1smg_bolt": [
-          -191.4,
+          -222.8,
           0
         ],
         "g_m1a1smg_cocking_knob": [
-          -191.4,
+          -222.8,
           0
         ]
       }
@@ -76,16 +76,16 @@
       "notes": "legacy shapes [7, 8]"
     },
     "g_m1a1smg_receiver_inner": {
-      "method": "C",
-      "notes": "added: the receiver wall behind the ejection port (legacy shape 17)"
+      "method": "K",
+      "notes": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes"
     },
     "g_m1a1smg_bolt": {
       "method": "C",
-      "notes": "added: the bolt side face seen in the ejection port, moves with the cocking knob"
+      "notes": "added: the bolt seen in the port (dark top, flat side below 0.8 cm) and the slot; moves with the cocking knob"
     },
     "g_m1a1smg_receiver": {
       "method": "K",
-      "notes": "legacy shapes [9, 10, 12, 16, 18, 19, 20, 28, 38, 39, 40, 41]"
+      "notes": "legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end"
     },
     "g_m1a1smg_frame": {
       "method": "K",
@@ -97,7 +97,7 @@
     },
     "g_m1a1smg_sling_swivels": {
       "method": "K",
-      "notes": "legacy shapes [29, 30, 31]"
+      "notes": "legacy swivel bases plus loops seen face-on (the legacy edge-on front loop, 31, dropped)"
     },
     "g_m1a1smg_stock": {
       "method": "K",

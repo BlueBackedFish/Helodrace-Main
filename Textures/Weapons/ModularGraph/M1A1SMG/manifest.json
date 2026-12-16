@@ -29,12 +29,12 @@
     },
     "g_m1a1smg_bolt": {
       "file": "HDG_M1A1SMG_Bolt.png",
-      "x": 1068,
-      "y": 190,
-      "w": 243,
-      "h": 33,
+      "x": 1091,
+      "y": 196,
+      "w": 221,
+      "h": 56,
       "method": "C",
-      "notes": "added: the bolt side face seen in the ejection port, moves with the cocking knob"
+      "notes": "added: the bolt seen in the port (dark top, flat side below 0.8 cm) and the slot; moves with the cocking knob"
     },
     "g_m1a1smg_cocking_knob": {
       "file": "HDG_M1A1SMG_CockingKnob.png",
@@ -88,25 +88,25 @@
       "w": 805,
       "h": 222,
       "method": "K",
-      "notes": "legacy shapes [9, 10, 12, 16, 18, 19, 20, 28, 38, 39, 40, 41]"
+      "notes": "legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end"
     },
     "g_m1a1smg_receiver_inner": {
       "file": "HDG_M1A1SMG_ReceiverInner.png",
-      "x": 1165,
-      "y": 192,
-      "w": 143,
-      "h": 28,
-      "method": "C",
-      "notes": "added: the receiver wall behind the ejection port (legacy shape 17)"
+      "x": 880,
+      "y": 193,
+      "w": 432,
+      "h": 60,
+      "method": "K",
+      "notes": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes"
     },
     "g_m1a1smg_sling_swivels": {
       "file": "HDG_M1A1SMG_SlingSwivels.png",
-      "x": 276,
+      "x": 268,
       "y": 305,
-      "w": 1577,
-      "h": 322,
+      "w": 1585,
+      "h": 374,
       "method": "K",
-      "notes": "legacy shapes [29, 30, 31]"
+      "notes": "legacy swivel bases plus loops seen face-on (the legacy edge-on front loop, 31, dropped)"
     },
     "g_m1a1smg_stock": {
       "file": "HDG_M1A1SMG_Stock.png",

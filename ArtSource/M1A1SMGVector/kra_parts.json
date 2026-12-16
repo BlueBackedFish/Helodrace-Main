@@ -99,12 +99,13 @@
       "status": "present (empty)",
       "shapes": [
         17
-      ]
+      ],
+      "note": "; lit bevel added at its rear end (photo)"
     },
     {
       "part": "bolt",
       "status": "added",
-      "note": "g_m1a1smg_bolt: side face (with a groove) under the receiver, seen in the ejection port, moves 7.96 cm with the cocking knob; the port is masked out of shapes 12 and 16 and its legacy fill (17) is the inner wall g_m1a1smg_receiver_inner"
+      "note": "g_m1a1smg_bolt: seen through the ejection port (dark top, flat side 0.8 cm below the receiver top, per an M1A1 photo) and the cocking slot; moves 9.27 cm with the cocking knob. Port (17) and slot (20) are masked out of shapes 12 and 16; their legacy fills are the inside (g_m1a1smg_receiver_inner)"
     },
     {
       "part": "frame",
@@ -168,11 +169,12 @@
     },
     {
       "part": "front sling swivel",
-      "status": "present",
+      "status": "added",
       "shapes": [
         30,
         31
-      ]
+      ],
+      "note": "loop added, seen face-on hanging from the legacy base (user request 2026-12-16); the legacy edge-on front loop (31) dropped"
     },
     {
       "part": "buttstock",
@@ -184,10 +186,11 @@
     },
     {
       "part": "rear sling swivel",
-      "status": "present",
+      "status": "added",
       "shapes": [
         29
-      ]
+      ],
+      "note": "loop added, seen face-on hanging from the legacy base (user request 2026-12-16); the legacy edge-on front loop (31) dropped"
     },
     {
       "part": "buttplate",

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:xlink="http://www.w3.org/1999/xlink" width="2200px" height="820px" viewBox="0 0 2200 820">
-  <defs id="defs"><mask id="port_cut" maskUnits="userSpaceOnUse" x="0" y="0" width="2200" height="820"><rect x="0" y="0" width="2200" height="820" fill="#ffffff" /><path d="M 1165.110,195.035 C 1166.342,203.696 1170.756,210.697 1180.371,214.984 L 1283.329,214.094 L 1285.109,219.569 L 1296.913,219.569 C 1306.692,212.345 1307.491,202.459 1307.589,192.366 L 1284.082,192.264 L 1284.082,194.419 Z" fill="#000000" /></mask></defs>
+  <defs id="defs"><mask id="port_cut" maskUnits="userSpaceOnUse" x="0" y="0" width="2200" height="820"><rect x="0" y="0" width="2200" height="820" fill="#ffffff" /><path d="M 1165.110,195.035 C 1166.342,203.696 1170.756,210.697 1180.371,214.984 L 1283.329,214.094 L 1285.109,219.569 L 1296.913,219.569 C 1306.692,212.345 1307.491,202.459 1307.589,192.366 L 1284.082,192.264 L 1284.082,194.419 Z" fill="#000000" /><path d="M 891.821,214.676 C 885.967,214.904 883.240,219.951 883.609,225.215 C 883.906,231.499 886.988,233.759 890.863,233.153 L 966.961,233.016 C 966.888,243.314 976.391,249.386 983.385,249.440 C 994.184,248.881 1003.078,244.548 1003.367,234.248 L 1114.093,233.974 L 1114.298,213.649 Z" fill="#000000" /></mask><clipPath id="receiver_body" clipPathUnits="userSpaceOnUse"><path d="M 592.218,189.219 L 592.218,278.319 L 608.643,278.730 L 607.821,286.531 L 631.226,304.187 L 633.689,325.949 L 801.625,325.949 L 820.513,317.326 L 903.044,318.147 L 923.574,351.611 L 978.799,354.691 L 987.217,340.320 L 1094.658,339.499 L 1103.828,290.637 L 1173.424,290.637 L 1173.220,252.246 L 1262.728,251.835 L 1271.968,261.279 L 1272.174,283.451 L 1387.824,283.794 L 1387.824,195.104 Z" /><path d="M 1290.652,219.466 L 1290.652,283.246 L 1388.922,282.836 L 1388.410,195.788 L 1290.908,196.199 Z" /></clipPath></defs>
   <sodipodi:namedview id="namedview" inkscape:document-units="px" />
   <g id="ref_legacy" inkscape:label="ref_legacy" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
     <image id="ref_legacy_image" xlink:href="../../Textures/Weapons/GreatWar/HD_Thompsonm1a1.png" preserveAspectRatio="none" x="-230.203" y="-865.153" width="2613.04" height="2613.04" style="image-rendering:optimizeSpeed;opacity:0.6" /><desc>legacy art at k=2.5518 (canvas = legacy * k + (-230.20, -865.15))</desc></g>
@@ -33,13 +33,18 @@
       </g>
     </g>
     <g id="g_m1a1smg_receiver_inner" inkscape:label="g_m1a1smg_receiver_inner">
-      <g id="kra_17_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1165.1101 192.2638)">
-        <path id="kra_17" fill="#323232" fill-rule="evenodd" d="M0 0.455625C0.202545 1.87938 0.928067 3.03027 2.50875 3.735L19.4344 3.58875L19.7269 4.48875L21.6675 4.48875C23.2751 3.30113 23.4065 1.67609 23.4225 0.016875L19.5581 0L19.5581 0.354375Z" />
+      <g id="receiver_inner_clip" clip-path="url(#receiver_body)">
+        <g id="kra_17_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1165.1101 192.2638)">
+          <path id="kra_17" fill="#323232" fill-rule="evenodd" d="M0 0.455625C0.202545 1.87938 0.928067 3.03027 2.50875 3.735L19.4344 3.58875L19.7269 4.48875L21.6675 4.48875C23.2751 3.30113 23.4065 1.67609 23.4225 0.016875L19.5581 0L19.5581 0.354375Z" stroke="#323232" stroke-width="1.1756" />
+        </g>
+        <g id="kra_20_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 883.5758 213.6493)">
+          <path id="kra_20" fill="#373737" fill-rule="evenodd" stroke="#373737" stroke-width="1.1756" stroke-linecap="square" stroke-linejoin="bevel" d="M1.3554 0.168745C0.393186 0.206276 -0.0551246 1.03599 0.00539803 1.90125C0.0543515 2.93441 0.560902 3.30595 1.1979 3.20625L13.7079 3.18375C13.696 4.87674 15.2582 5.87489 16.4079 5.88375C18.1833 5.79185 19.6453 5.07946 19.6929 3.38625L37.8954 3.34125L37.9292 0Z" />
+        </g>
       </g>
     </g>
     <g id="g_m1a1smg_bolt" inkscape:label="g_m1a1smg_bolt">
-      <rect id="bolt_side" x="1068.66" y="190.27" width="241.40" height="32.66" fill="#5c5c5c" />
-      <rect id="bolt_groove" x="1068.66" y="205.10" width="233.40" height="3" fill="#474747" />
+      <rect id="bolt_top" x="1091.63" y="196.40" width="219.45" height="12.09" fill="#262626" />
+      <rect id="bolt_side" x="1091.63" y="208.49" width="219.45" height="42.77" fill="#646464" />
     </g>
     <g id="g_m1a1smg_receiver" inkscape:label="g_m1a1smg_receiver">
       <g id="kra_9_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 648.7446 132.9661)">
@@ -64,9 +69,6 @@
       <g id="kra_19_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 591.1919 190.8609)">
         <path id="kra_19" fill="#3f3f3f" fill-rule="evenodd" d="M0 0L0.03375 14.58L2.73375 14.5462L2.7 0.135Z" />
       </g>
-      <g id="kra_20_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 883.5758 213.6493)">
-        <path id="kra_20" fill="#373737" fill-rule="evenodd" stroke="none" stroke-width="1" stroke-linecap="square" stroke-linejoin="bevel" d="M1.3554 0.168745C0.393186 0.206276 -0.0551246 1.03599 0.00539803 1.90125C0.0543515 2.93441 0.560902 3.30595 1.1979 3.20625L13.7079 3.18375C13.696 4.87674 15.2582 5.87489 16.4079 5.88375C18.1833 5.79185 19.6453 5.07946 19.6929 3.38625L37.8954 3.34125L37.9292 0Z" />
-      </g>
       <g id="kra_28_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1342.6597 204.1357)">
         <ellipse id="kra_28" rx="0.902250480712639" ry="0.902250480712646" cx="0.902250480712639" cy="0.902250480712646" fill="#5d5d5d" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" />
       </g>
@@ -82,6 +84,7 @@
       <g id="kra_41_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 716.9890 216.8939)" opacity="0.141">
         <path id="kra_41" fill="none" stroke="#000000" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="2.16000008583069" d="M0 0L18.9926 0" />
       </g>
+      <path id="port_bevel" fill="#626262" d="M 1165.11,195.04 L 1165.73,198.20 L 1166.66,201.20 L 1167.94,204.02 L 1169.60,206.65 L 1171.64,209.07 L 1174.10,211.28 L 1177.00,213.25 L 1180.37,214.98 L 1189.30,214.98 L 1185.94,213.25 L 1183.03,211.28 L 1180.57,209.07 L 1178.53,206.65 L 1176.88,204.02 L 1175.59,201.20 L 1174.66,198.20 L 1174.04,195.04 Z" />
     </g>
     <g id="g_m1a1smg_frame" inkscape:label="g_m1a1smg_frame">
       <g id="kra_3_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1132.2962 369.3356)">
@@ -130,9 +133,8 @@
       <g id="kra_30_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1830.8661 305.0081)">
         <path id="kra_30" fill="#505050" fill-rule="evenodd" d="M0.9675 0.54L0.9225 1.98L0.1575 2.4075L0 3.825L1.2825 4.7925L2.835 4.41L3.6 3.555L3.42 2.52L2.7225 2.205L2.6325 0Z" />
       </g>
-      <g id="kra_31_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1838.5306 322.5478)">
-        <path id="kra_31" fill="#787878" fill-rule="evenodd" d="M0.12375 0.311593L0 5.37409C0.2607 5.74474 1.2003 5.8492 1.4625 5.35159L1.26 0.187843C1.0818 -0.0526964 0.286107 -0.112218 0.12375 0.311593Z" />
-      </g>
+      <ellipse id="loop_front" cx="1832.26" cy="361.64" rx="14.67" ry="30.30" transform="rotate(20.0 1832.26 361.64)" fill="none" stroke="#6e6e6e" stroke-width="6.73" />
+      <ellipse id="loop_rear" cx="288.93" cy="645.91" rx="14.67" ry="30.30" transform="rotate(20.0 288.93 645.91)" fill="none" stroke="#6e6e6e" stroke-width="6.73" />
     </g>
     <g id="g_m1a1smg_stock" inkscape:label="g_m1a1smg_stock">
       <g id="kra_32_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 99.9073 284.1037)">
