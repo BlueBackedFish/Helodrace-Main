@@ -41,9 +41,8 @@
       "source": "24 in barrel"
     },
     "RECEIVER_FACE_X": {
-      "from": "BUTT_X",
-      "cm": 52.4,
-      "source": "legacy"
+      "px": 1339,
+      "source": "graph M14 receiver ring moved onto the M1 breech (M1 and M14 receivers share their layout)"
     },
     "LOWER_BAND_X": {
       "from": "BUTT_X",
@@ -103,18 +102,6 @@
       "parts": [
         "g_m1rifle_handguard_rear"
       ]
-    },
-    {
-      "datum": "HANDGUARD_TOP_Y",
-      "side": "top",
-      "parts": [
-        "g_m1rifle_receiver"
-      ],
-      "span": [
-        1311.9,
-        1360.0
-      ],
-      "note": "receiver ring meets the rear handguard top line"
     },
     {
       "datum": "STOCK_TOP_Y",
@@ -252,7 +239,7 @@
   "parts": {
     "g_m1rifle_receiver_inner": {
       "method": "C",
-      "notes": "Far receiver wall seen through the bolt way when the bolt is back."
+      "notes": "Far receiver wall (the graph M14 receiver back) seen through the bolt way."
     },
     "g_m1rifle_hammer": {
       "method": "C",
@@ -284,11 +271,11 @@
     },
     "g_m1rifle_bolt": {
       "method": "A+C",
-      "notes": "Drawn whole; only the top shows above the near wall."
+      "notes": "Graph M14 bolt with roller and extractor; only the top shows above the near wall."
     },
     "g_m1rifle_receiver": {
       "method": "A",
-      "notes": "Near (right) receiver wall with rear sight; front ring top on HANDGUARD_TOP_Y."
+      "notes": "Near (right) receiver wall after the graph M14 receiver (no stripper clip guide), rear sight from the M14."
     },
     "g_m1rifle_trigger_group": {
       "method": "A",
@@ -304,7 +291,7 @@
     },
     "g_m1rifle_op_rod": {
       "method": "A+C",
-      "notes": "Handle, hump and the full rod to the piston (hidden under the handguards)."
+      "notes": "Graph M14 handle and arm, then the M1 rod into the stock channel to the gas piston."
     },
     "g_m1rifle_stock": {
       "method": "A",

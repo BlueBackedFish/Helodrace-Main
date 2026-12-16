@@ -37,6 +37,42 @@
       "hex": "#1c2028"
     },
     {
+      "name": "m14_recv",
+      "hex": "#262c35"
+    },
+    {
+      "name": "m14_sight",
+      "hex": "#2e3541"
+    },
+    {
+      "name": "m14_knob",
+      "hex": "#424b5a"
+    },
+    {
+      "name": "m14_back",
+      "hex": "#171b21"
+    },
+    {
+      "name": "m14_bolt",
+      "hex": "#2d3440"
+    },
+    {
+      "name": "m14_roller",
+      "hex": "#454f60"
+    },
+    {
+      "name": "m14_extractor",
+      "hex": "#353e4c"
+    },
+    {
+      "name": "m14_oprod",
+      "hex": "#38404e"
+    },
+    {
+      "name": "m14_handle",
+      "hex": "#485263"
+    },
+    {
       "name": "clip",
       "hex": "#5a6270"
     },

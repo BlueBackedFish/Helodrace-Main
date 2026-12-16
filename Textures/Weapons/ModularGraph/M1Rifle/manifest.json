@@ -29,12 +29,12 @@
     },
     "g_m1rifle_bolt": {
       "file": "HDG_M1Rifle_Bolt.png",
-      "x": 1091,
-      "y": 180,
-      "w": 205,
-      "h": 62,
+      "x": 1094,
+      "y": 195,
+      "w": 211,
+      "h": 48,
       "method": "A+C",
-      "notes": "Drawn whole; only the top shows above the near wall."
+      "notes": "Graph M14 bolt with roller and extractor; only the top shows above the near wall."
     },
     "g_m1rifle_chamber_round": {
       "file": "HDG_M1Rifle_ChamberRound.png",
@@ -74,9 +74,9 @@
     },
     "g_m1rifle_gas_system": {
       "file": "HDG_M1Rifle_GasSystem.png",
-      "x": 2369,
+      "x": 2358,
       "y": 150,
-      "w": 393,
+      "w": 404,
       "h": 145,
       "method": "A",
       "notes": "Gas cylinder, front sight, lock screw, bayonet lug."
@@ -101,21 +101,21 @@
     },
     "g_m1rifle_handguard_rear": {
       "file": "HDG_M1Rifle_HandguardRear.png",
-      "x": 1360,
+      "x": 1339,
       "y": 172,
-      "w": 565,
+      "w": 586,
       "h": 49,
       "method": "A",
       "notes": "Rear handguard from the receiver ring to the lower band."
     },
     "g_m1rifle_op_rod": {
       "file": "HDG_M1Rifle_OpRod.png",
-      "x": 1144,
-      "y": 179,
-      "w": 1293,
-      "h": 73,
+      "x": 1225,
+      "y": 181,
+      "w": 1212,
+      "h": 71,
       "method": "A+C",
-      "notes": "Handle, hump and the full rod to the piston (hidden under the handguards)."
+      "notes": "Graph M14 handle and arm, then the M1 rod into the stock channel to the gas piston."
     },
     "g_m1rifle_op_rod_spring": {
       "file": "HDG_M1Rifle_OpRodSpring.png",
@@ -128,21 +128,21 @@
     },
     "g_m1rifle_receiver": {
       "file": "HDG_M1Rifle_Receiver.png",
-      "x": 845,
-      "y": 142,
-      "w": 516,
-      "h": 110,
+      "x": 852,
+      "y": 137,
+      "w": 489,
+      "h": 145,
       "method": "A",
-      "notes": "Near (right) receiver wall with rear sight; front ring top on HANDGUARD_TOP_Y."
+      "notes": "Near (right) receiver wall after the graph M14 receiver (no stripper clip guide), rear sight from the M14."
     },
     "g_m1rifle_receiver_inner": {
       "file": "HDG_M1Rifle_ReceiverInner.png",
-      "x": 1059,
-      "y": 178,
-      "w": 258,
-      "h": 73,
+      "x": 1092,
+      "y": 191,
+      "w": 214,
+      "h": 55,
       "method": "C",
-      "notes": "Far receiver wall seen through the bolt way when the bolt is back."
+      "notes": "Far receiver wall (the graph M14 receiver back) seen through the bolt way."
     },
     "g_m1rifle_safety": {
       "file": "HDG_M1Rifle_Safety.png",
