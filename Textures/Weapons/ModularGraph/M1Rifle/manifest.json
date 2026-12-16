@@ -128,18 +128,18 @@
     },
     "g_m1rifle_receiver": {
       "file": "HDG_M1Rifle_Receiver.png",
-      "x": 822,
+      "x": 826,
       "y": 134,
-      "w": 519,
+      "w": 515,
       "h": 234,
       "method": "W",
       "notes": "traced from the WOG model (receiver, rear_sight_base, rear_sight_cover, aperture, windage_knob, nut_lock, nut_lock_spring, elevating_knob, elevating_knob_screw, elevating_pinion, rear_sight_nut, clip_latch, clip_latch_pin, clip)"
     },
     "g_m1rifle_receiver_inner": {
       "file": "HDG_M1Rifle_ReceiverInner.png",
-      "x": 822,
+      "x": 828,
       "y": 144,
-      "w": 519,
+      "w": 513,
       "h": 224,
       "method": "W",
       "notes": "traced from the WOG model (far half of the receiver mesh)"

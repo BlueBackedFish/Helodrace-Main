@@ -24,6 +24,8 @@ wog_map.json "trace" section:
       objects: material per model object; tip: faces further forward than from_rear_cm from each
       object's rear end take that material (bullets of one-piece cartridge meshes)
   "order": [["g_stock", "g_op_rod"]]   pairs pinned bottom-first where the depth vote picks the wrong one
+  "slices": {"receiver": {"step_cm": 0.4, "keep": {"g_receiver": [[1.0, 9]], "g_receiver_inner": [[-9, -1.0]]}}}
+      cut an object into depth layers and keep only the listed ones, each part taking its own
   "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
 
@@ -35,6 +37,7 @@ reorders the groups, writes assemblies.default into dimensions.json and the colo
 
 Usage:
     python -I ArtSource/LegacyGraph/wog_trace.py <Family> --wog <wog_extract out dir> [--force] [--only g_a,g_b]
+        [--slice-sheet <dir>]
 """
 import argparse
 import json
@@ -83,6 +86,25 @@ def components(v, f):
     return np.array([find(a) for a in ff[:, 0]])
 
 
+def clip_slab(tri, z0, z1):
+    """The part of a 3D triangle with z0 <= z <= z1, as a fan of triangles (Sutherland-Hodgman)."""
+    poly = [np.asarray(p, float) for p in tri]
+    for keep_above, zc in ((True, z0), (False, z1)):
+        out = []
+        for i in range(len(poly)):
+            a, b = poly[i], poly[(i + 1) % len(poly)]
+            ina = a[2] >= zc if keep_above else a[2] <= zc
+            inb = b[2] >= zc if keep_above else b[2] <= zc
+            if ina:
+                out.append(a)
+            if ina != inb:
+                out.append(a + (b - a) * (zc - a[2]) / (b[2] - a[2]))
+        poly = out
+        if len(poly) < 3:
+            return []
+    return [(poly[0], poly[i], poly[i + 1]) for i in range(1, len(poly) - 1)]
+
+
 def part_triangles(model, cfg, place):
     """{graph part: [(depth, material, [(x, y)*3] canvas px, [z]*3, object index)]}
 
@@ -94,9 +116,14 @@ def part_triangles(model, cfg, place):
     specs = tr.get("parts", {})
     split_of = {v["from"]: (k, v.get("keep", "far")) for k, v in tr.get("split", {}).items()}
     out = {}
+    names = [o[0] for o in model.objects]
+    slices = tr.get("slices", {})
     for oi, (name, v, f) in enumerate(model.objects):
         part = owner.get(name)
         if part is None:
+            continue
+        if name in slices:
+            slice_object(name, v, f, slices[name], specs.get(part, {}), place, names, out)
             continue
         spec = specs.get(part, {})
         mat_default = spec.get("objects", {}).get(name, spec.get("material", "metal"))
@@ -130,7 +157,60 @@ def part_triangles(model, cfg, place):
                     mat = tr["split"][other].get("material", mat)
             out.setdefault(target, []).append((depth[t], mat, [(x[i], y[i]) for i in tri],
                                                [v[i, 2] for i in tri], oi))
+    return out, names
+
+
+def slice_levels(by_obj, ranges, cfg):
+    """Depth step of each sliced layer of a part: the nearest layer takes the step of its front
+    depth, and every layer behind it one step darker, so adjacent layers (a groove floor and the
+    wall around it) always differ by a step even when they are closer than a step apart."""
+    owner_mat = {}
+    for name, part in ((n, p) for p, ns in cfg["map"].items() for n in ns):
+        spec = cfg.get("trace", {}).get("parts", {}).get(part, {})
+        owner_mat[name] = spec.get("objects", {}).get(name, spec.get("material", "metal"))
+    layers = {}
+    for obj in by_obj:
+        base, sep, rng = obj.partition(" z ")
+        if sep:
+            layers.setdefault(base, []).append((float(rng.split("..")[1]), obj))
+    out = {}
+    for base, items in layers.items():
+        items.sort(reverse=True)
+        lo, hi = ranges[owner_mat.get(base, "metal")]
+        top = int(np.clip(np.floor((items[0][0] - lo) / (hi - lo) * LEVELS), 0, LEVELS - 1))
+        for rank, (_, obj) in enumerate(items):
+            out[obj] = max(top - rank, 0)
     return out
+
+
+def slice_object(name, v, f, spec, part_spec, place, names, out):
+    """Cut one object into depth layers step_cm thick, from its nearest point back; every layer is
+    its own drawn object ("name z a..b"). keep maps a graph part to the depth ranges whose layers
+    it takes (a layer goes by its middle depth); layers in no range are left out, so a wall can be
+    drawn without what lies between it and the viewer or the other wall. Each layer is one colour
+    (slice_levels)."""
+    step = spec.get("step_cm", 0.4)
+    zmax, zmin = float(v[:, 2].max()), float(v[:, 2].min())
+    mat = part_spec.get("objects", {}).get(name, part_spec.get("material", "metal"))
+    tris = v[f]
+    top = zmax
+    while top > zmin:
+        z0, z1 = max(top - step, zmin), top
+        top -= step
+        mid = (z0 + z1) / 2
+        target = next((p for p, ranges in spec["keep"].items() if any(a <= mid <= b for a, b in ranges)), None)
+        if target is None:
+            continue
+        sel = (tris[:, :, 2].max(axis=1) >= z0) & (tris[:, :, 2].min(axis=1) <= z1)
+        pieces = [piece for tri in tris[sel] for piece in clip_slab(tri, z0, z1)]
+        if not pieces:
+            continue
+        oi = len(names)
+        names.append("%s z %.1f..%.1f" % (name, z0, z1))
+        for a, b, c in pieces:
+            P = np.array([a, b, c])
+            x, y = place(P[:, 0], P[:, 1])
+            out.setdefault(target, []).append((P[:, 2].max(), mat, list(zip(x, y)), list(P[:, 2]), oi))
 
 
 def raster(tris, materials):
@@ -267,7 +347,8 @@ def depth_ranges(projected, materials):
     return ranges
 
 
-def draw_part(mat_img, z_img, offset, materials, ranges):
+def draw_part(mat_img, z_img, offset, materials, ranges, fixed_level=None):
+    """Shapes of one drawn object; fixed_level paints it all in one depth step (a sliced layer)."""
     mats = list(materials)
     solid = mat_img > 0
     counts = {m: int((mat_img == 1 + i).sum()) for i, m in enumerate(mats)}
@@ -278,6 +359,8 @@ def draw_part(mat_img, z_img, offset, materials, ranges):
         here = mat_img == 1 + i
         lo, hi = ranges[mat]
         level = np.clip(np.floor((z_img - lo) / (hi - lo) * LEVELS), 0, LEVELS - 1).astype(int)
+        if fixed_level is not None:
+            level = np.full_like(level, fixed_level)
         # the outline is grown by BASE_GROW so parts that meet in the model overlap instead of leaving
         # an anti-aliased seam; nearer steps grow with it so no darker rim shows along the outline
         base = grow(here, BASE_GROW)
@@ -348,12 +431,50 @@ def depth_order(part_tris, size, current):
     return order
 
 
+def write_slice_sheets(model, cfg, place, out_dir):
+    """One tile per depth layer of every sliced object (all layers, the kept ones marked with their
+    part), grey by depth, so the layers to keep can be chosen by eye."""
+    os.makedirs(out_dir, exist_ok=True)
+    for name, spec in cfg.get("trace", {}).get("slices", {}).items():
+        obj = next(o for o in model.objects if o[0] == name)
+        everything = dict(spec, keep={"*": [[-1e9, 1e9]]})
+        tiles_tris, tile_names = {}, []
+        slice_object(name, obj[1], obj[2], everything, {}, place, tile_names, tiles_tris)
+        tris = tiles_tris.get("*", [])
+        if not tris:
+            continue
+        xs = [p[0] for t in tris for p in t[2]]
+        ys = [p[1] for t in tris for p in t[2]]
+        x0, y0, x1, y1 = int(min(xs)) - 4, int(min(ys)) - 4, int(max(xs)) + 4, int(max(ys)) + 4
+        zmin, zmax = float(obj[1][:, 2].min()), float(obj[1][:, 2].max())
+        tiles = []
+        for oi, layer in enumerate(tile_names):
+            img = Image.new("RGB", ((x1 - x0) * 2, (y1 - y0) * 2 + 18), (150, 158, 146))
+            d = ImageDraw.Draw(img)
+            for depth, _, pts, _, li in sorted((t for t in tris if t[4] == oi), key=lambda t: t[0]):
+                g = int(30 + 130 * (depth - zmin) / max(zmax - zmin, 1e-6))
+                d.polygon([((px - x0) * 2, (py - y0) * 2 + 18) for px, py in pts], fill=(g, g + 5, g + 15))
+            rng = layer.partition(" z ")[2]
+            a, b = (float(v) for v in rng.split(".."))
+            mid = (a + b) / 2
+            keep = next((p for p, rs in spec["keep"].items() if any(lo <= mid <= hi for lo, hi in rs)), "left out")
+            d.text((4, 3), "z %s cm  ->  %s" % (rng, keep), fill=(255, 255, 0))
+            tiles.append(img)
+        w, h = tiles[0].size
+        sheet = Image.new("RGB", (w * 2, h * ((len(tiles) + 1) // 2)), (0, 0, 0))
+        for i, t in enumerate(tiles):
+            sheet.paste(t, ((i % 2) * w, (i // 2) * h))
+        sheet.save(os.path.join(out_dir, "slices_%s.png" % name))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("family")
     ap.add_argument("--wog", required=True)
     ap.add_argument("--force", action="store_true", help="redraw groups that already hold shapes")
     ap.add_argument("--only", help="comma-separated part groups to draw")
+    ap.add_argument("--slice-sheet", metavar="DIR",
+                    help="also write slices_<object>.png there: every depth layer of each sliced object, kept or not")
     args = ap.parse_args()
     paths = family_paths(args.family)
     with open(os.path.join(paths["dir"], "wog_map.json"), encoding="utf-8") as f:
@@ -362,8 +483,10 @@ def main():
     model = Model(args.wog, cfg)
     place = to_canvas(model, cfg, dims)
     materials = cfg["trace"]["materials"]
-    part_tris = part_triangles(model, cfg, place)
-    projected = project(part_tris, cfg, materials, [o[0] for o in model.objects])
+    part_tris, names = part_triangles(model, cfg, place)
+    if args.slice_sheet:
+        write_slice_sheets(model, cfg, place, args.slice_sheet)
+    projected = project(part_tris, cfg, materials, names)
     ranges = depth_ranges(projected, materials)
     order = depth_order(part_tris, dims.canvas, dims.raw.get("assemblies", {}).get("default", []))
     for below, above in cfg.get("trace", {}).get("order", []):
@@ -391,17 +514,18 @@ def main():
             continue
         for child in list(g):
             g.remove(child)
-        names = [o[0] for o in model.objects]
         by_obj = {}
         for t in part_tris[part]:
             by_obj.setdefault(names[t[4]], []).append(t)
+        layer_levels = slice_levels(by_obj, ranges, cfg)
         for obj in depth_order(by_obj, dims.canvas, []):
             if obj not in projected[part]:
                 continue
             safe = "".join(ch if ch.isalnum() else "_" for ch in obj)
             sub = ET.SubElement(g, q("g"), {"id": "%s__%s" % (part[2:], safe), "{%s}label" % INK_NS: obj})
             mat_img, z_img, offset = projected[part][obj]
-            for i, (colour, d) in enumerate(draw_part(mat_img, z_img, offset, materials, ranges)):
+            for i, (colour, d) in enumerate(draw_part(mat_img, z_img, offset, materials, ranges,
+                                                      layer_levels.get(obj))):
                 ET.SubElement(sub, q("path"), {"id": "%s__%s_%d" % (part[2:], safe, i), "d": d,
                                                "style": "fill:%s;fill-rule:evenodd;stroke:none" % colour})
         drawn.append(part)

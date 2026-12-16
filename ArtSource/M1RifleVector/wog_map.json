@@ -280,6 +280,26 @@
         "g_m1rifle_handguard_rear"
       ]
     ],
-    "order_note": "the op rod lies in the stock channel: it shows in front of the stock between the receiver and the rear handguard and under the handguard, and the rear handguard covers its top"
+    "order_note": "the op rod lies in the stock channel: it shows in front of the stock between the receiver and the rear handguard and under the handguard, and the rear handguard covers its top",
+    "slices": {
+      "receiver": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_m1rifle_receiver": [
+            [
+              1.0,
+              9
+            ]
+          ],
+          "g_m1rifle_receiver_inner": [
+            [
+              -9,
+              -1.0
+            ]
+          ]
+        }
+      }
+    },
+    "slices_note": "the receiver mesh in 0.4 cm layers: the right wall layers (z 1.0 and nearer) show the op rod track in the 1.4..1.8 layer; the left wall layers make the far receiver; the layers between the walls (top edges, ring inside) are left out"
   }
 }

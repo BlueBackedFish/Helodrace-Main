@@ -124,7 +124,7 @@
   "note": "per material, depth step 0 (farthest, darkest) to 5 (nearest)",
   "depthRangesCm": {
     "metal": [
-      -2.128,
+      -2.216,
       2.787
     ],
     "wood": [
