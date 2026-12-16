@@ -401,8 +401,8 @@
         "g_m1rifle_op_rod"
       ],
       [
-        "g_m1rifle_op_rod",
-        "g_m1rifle_handguard_rear"
+        "g_m1rifle_handguard_rear",
+        "g_m1rifle_op_rod"
       ]
     ],
     "order_note": "the op rod lies in the stock channel: it shows in front of the stock between the receiver and the rear handguard and under the handguard, and the rear handguard covers its top",
@@ -446,6 +446,14 @@
         "g_m1rifle_barrel"
       ]
     ],
-    "cut_behind_note": "the gas cylinder mesh wraps behind the barrel; only its rings (rear band, front sight base, lock) pass in front of the barrel, so the barrel shows between them as on the WOG model"
+    "cut_behind_note": "the gas cylinder mesh wraps behind the barrel; only its rings (rear band, front sight base, lock) pass in front of the barrel, so the barrel shows between them as on the WOG model",
+    "groove": [
+      {
+        "part": "g_m1rifle_handguard_rear",
+        "by": "g_m1rifle_op_rod",
+        "level": 0
+      }
+    ],
+    "groove_note": "the op rod runs in a channel cut into the lower right side of the rear handguard just ahead of the receiver: the op rod is drawn over the handguard and the channel keeps a dark floor where the op rod leaves it when it cycles"
   }
 }

@@ -29,6 +29,8 @@ wog_map.json "trace" section:
   "parts": {"g_stock": {"paint": {"stock": {"inside": [[x, y], ...], "levels": [4, 1]}}}}
       the object takes step levels[0] inside the canvas polygon and levels[1] outside it
   "flat_levels": {"windage_knob": 5}   one depth step for the whole object
+  "groove": [{"part": "g_handguard", "by": "g_op_rod", "level": 1}]   where the by part is nearer,
+      the part keeps a groove floor in that depth step (draw the by part above the part)
   "cut_behind": [["g_gas_system", "g_barrel"]]   take the upper part's pixels that lie behind the lower part out of it
   "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
@@ -422,6 +424,49 @@ def cut_behind(projected, pairs):
                 del projected[upper][obj]
 
 
+def groove_masks(projected, grooves):
+    """{(part, object): mask} for each {"part", "by"} groove: the pixels of the part's objects where
+    the "by" part is nearer (true depth). They are painted grooves[i]["level"] (the groove floor), so
+    the part keeps its floor there when the by part (an op rod in its channel) moves away."""
+    out = {}
+    for gv in grooves:
+        for obj, (mat_u, z_u, (ux, uy)) in projected.get(gv["part"], {}).items():
+            hu, wu = mat_u.shape
+            m = np.zeros_like(mat_u, bool)
+            for mat_l, z_l, (lx, ly) in projected.get(gv["by"], {}).values():
+                hl, wl = mat_l.shape
+                dx, dy = (lx - ux) * SS, (ly - uy) * SS
+                x0, y0 = max(dx, 0), max(dy, 0)
+                x1, y1 = min(dx + wl, wu), min(dy + hl, hu)
+                if x1 <= x0 or y1 <= y0:
+                    continue
+                zl = z_l[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+                ml = mat_l[y0 - dy:y1 - dy, x0 - dx:x1 - dx] > 0
+                m[y0:y1, x0:x1] |= ml & (zl > z_u[y0:y1, x0:x1] + CUT_EPS_CM) & (mat_u[y0:y1, x0:x1] > 0)
+            if m.any():
+                out[(gv["part"], obj)] = (m, gv["level"])
+                print("groove %s/%s: %d px, %d px where %s is behind" % (
+                    gv["part"], obj, m.sum() // SS ** 2, behind_count(projected, gv, obj) // SS ** 2, gv["by"]))
+    return out
+
+
+def behind_count(projected, gv, obj):
+    mat_u, z_u, (ux, uy) = projected[gv["part"]][obj]
+    n = 0
+    for mat_l, z_l, (lx, ly) in projected.get(gv["by"], {}).values():
+        hl, wl = mat_l.shape
+        hu, wu = mat_u.shape
+        dx, dy = (lx - ux) * SS, (ly - uy) * SS
+        x0, y0 = max(dx, 0), max(dy, 0)
+        x1, y1 = min(dx + wl, wu), min(dy + hl, hu)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        zl = z_l[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+        ml = mat_l[y0 - dy:y1 - dy, x0 - dx:x1 - dx] > 0
+        n += int((ml & (zl <= z_u[y0:y1, x0:x1] + CUT_EPS_CM) & (mat_u[y0:y1, x0:x1] > 0)).sum())
+    return n
+
+
 def depth_ranges(projected, materials):
     """Per material, the depth range that the LEVELS steps cover."""
     mats = list(materials)
@@ -451,7 +496,7 @@ def draw_part(mat_img, z_img, offset, materials, ranges, fixed_level=None, level
         if fixed_level is not None:
             level = np.full_like(level, fixed_level)
         if level_img is not None:
-            level = level_img
+            level = np.where(level_img >= 0, level_img, level)
         # the outline is grown by BASE_GROW so parts that meet in the model overlap instead of leaving
         # an anti-aliased seam; nearer steps grow with it so no darker rim shows along the outline
         base = grow(here, BASE_GROW)
@@ -579,6 +624,7 @@ def main():
         write_slice_sheets(model, cfg, place, args.slice_sheet)
     projected = project(part_tris, cfg, materials, names)
     cut_behind(projected, cfg.get("trace", {}).get("cut_behind", []))
+    grooves = groove_masks(projected, cfg.get("trace", {}).get("groove", []))
     tone_depths(projected, cfg)
     ranges = depth_ranges(projected, materials)
     order = depth_order(part_tris, dims.canvas, dims.raw.get("assemblies", {}).get("default", []))
@@ -621,6 +667,11 @@ def main():
             fixed = layer_levels.get(obj, flat_levels.get(obj))
             paint = cfg["trace"].get("parts", {}).get(part, {}).get("paint", {}).get(obj)
             level_img = painted_levels(paint, mat_img, offset) if paint else None
+            if (part, obj) in grooves:
+                gmask, glevel = grooves[(part, obj)]
+                if level_img is None:
+                    level_img = np.full(mat_img.shape, -1)
+                level_img = np.where(gmask, glevel, level_img)
             shapes = draw_part(mat_img, z_img, offset, materials, ranges, fixed, level_img)
             for i, (colour, loops) in enumerate(shapes):
                 sid = "%s__%s_%d" % (part[2:], safe, i)
