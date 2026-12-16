@@ -1,0 +1,705 @@
+"""Bring a non-moddable legacy gun onto the graph system for its animation only.
+
+Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5: the legacy Krita shapes are kept as drawn and
+scaled onto the graph canvas; the shapes of the moving parts (trigger, bolt or slide, magazine) get layers
+of their own and everything else becomes one body texture. The gun becomes one body part plus the
+magazine, not moddable, with reload animations made from a template.
+
+Per gun, ArtSource/<Family>Vector/anim_spec.json says which shapes move and gives the points and numbers
+(see ``Spec``). Shape numbers are kra_shapes.py's; shape_zoom.py draws them large enough to read.
+
+Usage:
+    python -I ArtSource/LegacyGraph/legacy_anim.py art <Family>    # dimensions, SVG, textures, check_art
+    python -I ArtSource/LegacyGraph/legacy_anim.py defs <Family>   # Defs, icon, animations, translations,
+                                                                   # and the legacy Def and patches removed
+"""
+import copy
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+
+from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from kra_shapes import load_shapes  # noqa: E402
+from svg_extract import INK_NS, SODI_NS, XLINK_NS, family_paths, q  # noqa: E402
+
+PX_PER_CM = 24.04592
+BUTT_X = 100
+MARGIN = 48
+KRA_DIR = os.path.join(REPO, "..", ".texture")
+KOREAN = os.path.join(REPO, "Languages", "Korean (한국어)", "DefInjected")
+GRAPH_NS = "Helodrace.ModernWar.ModularGraph."
+REFERENCE_ENERGY_J = 1767.0   # 5.56 mm M855 from a 20-inch barrel: GraphCartridge.energy 1
+CASES = {   # shell picture and case length (cm) per gunfire cartridge
+    "HDG_Cartridge_3006_M2Ball": ("HD_Shell_3006", 6.34),
+    "HDG_Cartridge_3006_M1Ball": ("HD_Shell_3006", 6.34),
+    "HDG_Cartridge_762x51_M80": ("HD_Shell_76251", 5.1),
+    "HDG_Cartridge_9x19_M882": ("HD_Shell_919", 1.92),
+    "HDG_Cartridge_45ACP_M1911": ("HD_Shell_45ACP", 2.29),
+}
+# Frame handling points per kind of gun (the factory build is the baseline, so these set no stat by
+# themselves; they keep the stat converter in the range it was tuned for).
+FRAME_STATS = {
+    "smg": dict(recoilImpulse=2.5, muzzleRise=3.0, aimSpeed=64, aimStability=56, mechanicalPrecision=38,
+                momentOfInertia=0.03, identificationDistanceMeters=115, receiverLengthMeters=0.29, naturalSupport=0.14),
+    "carbine": dict(recoilImpulse=3.2, muzzleRise=3.0, aimSpeed=60, aimStability=60, mechanicalPrecision=50,
+                    momentOfInertia=0.035, identificationDistanceMeters=200, receiverLengthMeters=0.2, naturalSupport=0.15),
+    "rifle": dict(recoilImpulse=5.5, muzzleRise=4.8, aimSpeed=55, aimStability=65, mechanicalPrecision=72,
+                  momentOfInertia=0.06, identificationDistanceMeters=300, receiverLengthMeters=0.21, naturalSupport=0.15),
+    "lmg": dict(recoilImpulse=6.0, muzzleRise=4.0, aimSpeed=40, aimStability=70, mechanicalPrecision=60,
+                momentOfInertia=0.12, identificationDistanceMeters=300, receiverLengthMeters=0.3, naturalSupport=0.2),
+    "pistol": dict(recoilImpulse=2.0, muzzleRise=3.5, aimSpeed=75, aimStability=40, mechanicalPrecision=35,
+                   momentOfInertia=0.01, identificationDistanceMeters=80, receiverLengthMeters=0.12, naturalSupport=0.05),
+}
+
+
+# ---------------------------------------------------------------- spec
+
+class Spec:
+    """anim_spec.json of one gun.
+
+    family, weapon (legacy ThingDef), kra (file in ../.texture), legacy_png, def_file (where the legacy
+    ThingDef is), out_dir (Defs folder for the new files), kind (FRAME_STATS key), length_cm (real overall
+    length), span_kra [butt x, muzzle x], bore_kra_y, drop {shape: reason};
+    parts {name: {shapes, z: below|above, motion, pivot_kra}} with "magazine" and one BoltCarrier part;
+    gunfire (the removed ProceduralGunfire patch values: cartridge, barrelInches, roundsPerMinute,
+    casingMoteDef, muzzleDevice); travel_cm (bolt or slide run), points_kra {muzzle, ejection_port, magwell, firing_hand, support_hand,
+    handle}, action gas|blowback, burst (0 automatic, 1 semi), auto_shots, capacity, magazine_kg;
+    text {body_label, body_desc, mag_label, mag_desc, ko_body_label, ko_body_desc, ko_mag_label, ko_mag_desc}.
+    """
+
+    def __init__(self, family):
+        self.family = family
+        self.dir = os.path.join(REPO, "ArtSource", family + "Vector")
+        with open(os.path.join(self.dir, "anim_spec.json"), encoding="utf-8") as f:
+            self.raw = json.load(f)
+        r = self.raw
+        self.k = r["length_cm"] * PX_PER_CM / (r["span_kra"][1] - r["span_kra"][0])
+        self.fam = family.lower()
+
+    def __getitem__(self, key):
+        return self.raw[key]
+
+    def get(self, key, default=None):
+        return self.raw.get(key, default)
+
+    def straighten(self):
+        """Rotation that levels a drawing made at an angle (``tilt_deg``: the bore's slope, clockwise on
+        screen), about the .kra canvas centre. span_kra and bore_kra_y are read on the levelled drawing;
+        every other .kra point is given as drawn."""
+        t = np.radians(self.raw.get("tilt_deg", 0.0))
+        with open(os.path.join(self.dir, "kra_extract", "shapes.json"), encoding="utf-8") as f:
+            cx, cy = json.load(f)["canvas_px"]
+        cx, cy = cx / 2, cy / 2
+        c, s = np.cos(-t), np.sin(-t)
+        return np.array([[c, -s, cx - c * cx + s * cy], [s, c, cy - s * cx - c * cy], [0, 0, 1]])
+
+    def matrix(self, bore_y):
+        k, (x0, _), by = self.k, self.raw["span_kra"], self.raw["bore_kra_y"]
+        return np.array([[k, 0, BUTT_X - x0 * k], [0, k, bore_y - by * k], [0, 0, 1]]) @ self.straighten()
+
+    def kra_to_canvas(self, p, bore_y):
+        v = self.matrix(bore_y) @ [p[0], p[1], 1]
+        return (round(float(v[0]), 1), round(float(v[1]), 1))
+
+    def pt(self, name, bore_y):
+        return self.kra_to_canvas(self.raw["points_kra"][name], bore_y)
+
+    def key(self, part):
+        return "g_%s_%s" % (self.fam, part)
+
+    def bolt_part(self):
+        return next(n for n, p in self.raw["parts"].items() if p.get("motion") in ("BoltCarrier", "ChargingHandle"))
+
+
+def layout(spec, shapes):
+    """Bore line and canvas size from the drawn extent."""
+    k = spec.k
+    by = spec["bore_kra_y"]
+    drop = {int(n) for n in spec.get("drop", {})}
+    bbox = {n: b for n, b in shape_boxes(spec).items() if n not in drop}
+    top = min(b[1] for b in bbox.values())
+    bottom = max(b[3] for b in bbox.values())
+    bore_y = round(MARGIN + (by - top) * k)
+    w = round(BUTT_X + spec["length_cm"] * PX_PER_CM + 100)
+    h = round(bore_y + (bottom - by) * k + MARGIN)
+    return bore_y, (w, h)
+
+
+def shape_boxes(spec):
+    """Each shape's box on the levelled drawing (its .kra box corners turned by ``Spec.straighten``)."""
+    with open(os.path.join(spec.dir, "kra_extract", "shapes.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    r = spec.straighten()
+    out = {}
+    for sh in data["shapes"]:
+        x0, y0, x1, y1 = sh["bbox"]
+        c = np.array([r @ [x, y, 1] for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))])
+        out[sh["n"]] = [c[:, 0].min(), c[:, 1].min(), c[:, 0].max(), c[:, 1].max()]
+    return out
+
+
+# ---------------------------------------------------------------- art
+
+def matrix_attr(m):
+    return "matrix(%.6f %.6f %.6f %.6f %.4f %.4f)" % (m[0, 0], m[1, 0], m[0, 1], m[1, 1], m[0, 2], m[1, 2])
+
+
+def copy_shape(el, m, opacity, n):
+    """The legacy element with its whole transform baked into one matrix on a wrapper group."""
+    e = copy.deepcopy(el)
+    e.attrib.pop("transform", None)
+    e.set("id", "kra_%d" % n)
+    for a in list(e.attrib):
+        if a.startswith("{http://krita.org") or a.startswith("{%s}" % SODI_NS):
+            del e.attrib[a]
+    g = ET.Element(q("g"), {"id": "kra_%d_place" % n, "transform": matrix_attr(m)})
+    if opacity < 0.999:
+        g.set("opacity", "%.3f" % opacity)
+    e.tag = q(e.tag.split("}")[-1])
+    g.append(e)
+    return g
+
+
+def art(family):
+    from check_art import run as check_run
+    from svg_extract import extract_family
+    from svg_scaffold import scaffold
+
+    spec = Spec(family)
+    (_, shapes, _) = load_shapes(os.path.join(KRA_DIR, spec["kra"]))
+    bore_y, canvas = layout(spec, shapes)
+    a = spec.matrix(bore_y)
+    drop = {int(n) for n in spec.get("drop", {})}
+    moving = {}
+    for name, p in spec["parts"].items():
+        for n in p.get("shapes", []):
+            moving[n] = name
+    order = ([n for n, p in spec["parts"].items() if p.get("z") == "below"] + ["body"]
+             + [n for n, p in spec["parts"].items() if p.get("z") != "below"])
+    paths = family_paths(family)
+    travel = round(spec["travel_cm"] * PX_PER_CM, 1)
+    mag_box = _part_box(spec, "magazine")
+    mag_h = (mag_box[3] - mag_box[1]) * spec.k
+    poses = [{"name": "bolt_back", "move": {spec.key(spec.bolt_part()): [-travel, 0]}}]
+    for name, p in spec["parts"].items():
+        if p.get("motion") == "Trigger":
+            pivot = list(spec.kra_to_canvas(p["pivot_kra"], bore_y))
+            poses[0]["rotate"] = {spec.key(name): [-12, *pivot]}
+    if spec.get("magazine_out_check", True):
+        # A pouch hung outside the gun (magazine_out_check false) covers open air, not a magazine well.
+        poses.append({"name": "magazine_out", "move": {spec.key("magazine"): [0, round(mag_h * 1.2)]}})
+    dims = {
+        "family": family,
+        "canvas_px": list(canvas),
+        "reference": {"overall_length": {"cm": spec["length_cm"]},
+                      "source": spec.get("length_source", "published overall length; every other length from the legacy shapes")},
+        "legacy": {"png": spec["legacy_png"], "span_px": spec["span_kra"], "real": {"cm": spec["length_cm"]},
+                   "anchor_legacy": [spec["span_kra"][0], spec["bore_kra_y"]], "anchor_canvas": "BUTT_X,BORE_Y",
+                   "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"},
+        "kra": {"file": ".texture/" + spec["kra"], "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"},
+        "datums": {"BUTT_X": BUTT_X, "MUZZLE_X": {"from": "BUTT_X", "cm": spec["length_cm"]}, "BORE_Y": bore_y},
+        "dims": {"bolt_travel": {"cm": spec["travel_cm"], "source": spec.get("travel_source", "anim_spec.json")}},
+        "poses": poses,
+        "parts": {spec.key(n): {"method": "K", "notes": "legacy shapes %s" % (
+            sorted(set(range(len(shapes))) - set(moving) - drop) if n == "body" else
+            spec["parts"][n].get("shapes", []) + (["added"] if spec["parts"][n].get("draw_kra") else []))}
+            for n in order},
+        "assemblies": {"default": [spec.key(n) for n in order],
+                       "note": "drawing order, bottom first: moving parts below the body, the body, moving parts above it"},
+        "allowGaps": spec.get("allowGaps", []),
+        "allowGaps_note": spec.get("allowGaps_note", ""),
+    }
+    with open(paths["dimensions"], "w", encoding="utf-8") as f:
+        json.dump(dims, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    for prefix, uri in (("", "http://www.w3.org/2000/svg"), ("inkscape", INK_NS), ("sodipodi", SODI_NS),
+                        ("xlink", XLINK_NS)):
+        ET.register_namespace(prefix, uri)
+    scaffold(family)
+    tree = ET.parse(paths["svg"])
+    root = tree.getroot()
+    layer = next(g for g in root.findall(q("g")) if g.get("{%s}label" % INK_NS) == "parts")
+    for child in list(layer):
+        layer.remove(child)
+    groups = {}
+    for name in order:
+        gid = spec.key(name)
+        groups[name] = ET.SubElement(layer, q("g"), {"id": gid, "{%s}label" % INK_NS: gid})
+    for n, (_, op, el, m) in enumerate(shapes):
+        if n in drop:
+            continue
+        groups[moving.get(n, "body")].append(copy_shape(el, a @ m, op, n))
+    # Exposed parts the legacy drawing left out (ShapeIntent workflow), drawn in .kra px as rects.
+    for name, p in spec["parts"].items():
+        if p.get("draw_kra"):
+            g = ET.SubElement(groups[name], q("g"), {"id": "%s_added" % spec.key(name), "transform": matrix_attr(a)})
+            for i, r in enumerate(p["draw_kra"]):
+                x, y, w, h = r["rect"]
+                ET.SubElement(g, q("rect"), {"id": "%s_added_%d" % (spec.key(name), i), "x": "%g" % x, "y": "%g" % y,
+                                              "width": "%g" % w, "height": "%g" % h, "rx": "%g" % r.get("rx", 0),
+                                              "style": "fill:%s;stroke:none" % r["fill"]})
+    # Backing under the whole body where two legacy shapes meet with an anti-aliased hairline that a
+    # moving part used to cover (spec ``body_backing_kra``: rects in .kra px).
+    if spec.get("body_backing_kra"):
+        g = ET.Element(q("g"), {"id": "%s_backing" % spec.key("body"), "transform": matrix_attr(a)})
+        for i, r in enumerate(spec["body_backing_kra"]):
+            x, y, w, h = r["rect"]
+            ET.SubElement(g, q("rect"), {"id": "%s_backing_%d" % (spec.key("body"), i), "x": "%g" % x, "y": "%g" % y,
+                                          "width": "%g" % w, "height": "%g" % h, "style": "fill:%s;stroke:none" % r["fill"]})
+        groups["body"].insert(0, g)
+    ET.indent(layer, space="  ", level=1)
+    tree.write(paths["svg"], xml_declaration=True, encoding="utf-8")
+    print("%s: canvas %dx%d, bore y %d, k=%.4f, travel %.1f px" % (family, canvas[0], canvas[1], bore_y, spec.k, travel))
+
+    tex_dir = paths["tex_dir"]
+    if os.path.isdir(tex_dir):
+        for f in os.listdir(tex_dir):
+            if f.endswith(".png") and not f.endswith("_Assembled.png"):
+                os.remove(os.path.join(tex_dir, f))
+    extract_family(family)
+    return check_run(family, out_dir=os.path.join(spec.dir, "review"))
+
+
+def _part_box(spec, name):
+    boxes = shape_boxes(spec)
+    p = spec["parts"][name]
+    b = [boxes[n] for n in p.get("shapes", [])]
+    b += [[r["rect"][0], r["rect"][1], r["rect"][0] + r["rect"][2], r["rect"][1] + r["rect"][3]] for r in p.get("draw_kra", [])]
+    b = np.array(b)
+    return [b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()]
+
+
+# ---------------------------------------------------------------- defs
+
+def legacy_block(text, weapon):
+    i = text.index("<defName>%s</defName>" % weapon)
+    a = text.rfind("<ThingDef", 0, i)
+    b = text.index("</ThingDef>", i) + len("</ThingDef>")
+    return a, b
+
+
+def graph_thingdef(block, spec, tex_icon):
+    """The legacy ThingDef with the graph graphic, comps and one verb without vanilla sound or flash."""
+    s = block
+    s = re.sub(r"<texPath>[^<]*</texPath>\s*<graphicClass>[^<]*</graphicClass>",
+               "<!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->\n"
+               "      <texPath>%s</texPath>\n      <graphicClass>%sGraphic_GraphModularWeapon</graphicClass>"
+               % (tex_icon, GRAPH_NS), s, count=1)
+    graph_comps = ('      <li Class="%sCompProperties_GraphModularWeapon" />\n'
+                   '      <!-- The mode comes from the gun\'s role (CompGraphModularWeapon), not a second verb. -->\n'
+                   '      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />\n') % GRAPH_NS
+    if "<comps>" in s:
+        # The legacy mode comp ends at its own closing tag (its aiModeTags hold <li> lines of their own).
+        s = re.sub(r'\n[ \t]*<li Class="Helodrace.CompProperties_SharpshooterWeapon">.*?\n[ \t]{6}</li>', "", s, count=1, flags=re.S)
+        s = re.sub(r"<comps>[ \t]*\n", lambda m: "<comps>\n" + graph_comps, s, count=1)
+    else:
+        s = s.replace("    <verbs>", "    <comps>\n" + graph_comps + "    </comps>\n    <verbs>", 1)
+    verbs = re.search(r"<verbs>(.*?)</verbs>", s, re.S)
+    first = re.search(r"<li>.*?</li>", verbs.group(1), re.S).group(0)
+    first = re.sub(r"\s*<soundCast>[^<]*</soundCast>", "", first)
+    first = re.sub(r"\s*<soundCastTail>[^<]*</soundCastTail>", "", first)
+    first = re.sub(r"<muzzleFlashScale>[^<]*</muzzleFlashScale>", "<muzzleFlashScale>0</muzzleFlashScale>", first)
+    if "<muzzleFlashScale>" not in first:
+        first = first.replace("</li>", "  <muzzleFlashScale>0</muzzleFlashScale>\n      </li>")
+    s = s[:verbs.start(1)] + "\n      " + first + "\n    " + s[verbs.end(1):]
+    return s
+
+
+def gunfire(spec):
+    """The gun's former ProceduralGunfireExtension values: anim_spec.json ``gunfire`` (kept there because
+    the conversion removes the patch), else Patches/ProceduralGunfire.xml."""
+    if spec.get("gunfire"):
+        return spec["gunfire"]
+    weapon = spec["weapon"]
+    text = open(os.path.join(REPO, "Patches", "ProceduralGunfire.xml"), encoding="utf-8").read()
+    m = re.search(r'defName="%s"\]</xpath>\s*<value>(.*?)</value>' % weapon, text, re.S)
+    if not m:
+        raise SystemExit("no gunfire patch for " + weapon)
+    return {k: v for k, v in re.findall(r"<(\w+)>([^<]+)</\1>", m.group(1))}
+
+
+def gunfire_def(kind, def_name):
+    text = open(os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "ProceduralGunfire.xml"), encoding="utf-8").read()
+    m = re.search(r"<%s%s>\s*<defName>%s</defName>(.*?)</%s%s>" % (GRAPH_NS, kind, def_name, GRAPH_NS, kind), text, re.S)
+    if not m:
+        raise SystemExit("no %s %s" % (kind, def_name))
+    return m.group(1)
+
+
+def case_picture(name, length_cm):
+    from PIL import Image
+    path = os.path.join(REPO, "Textures", "Weapons", "Modular", "Ammunition", "Shell", name + ".png")
+    img = Image.open(path).convert("RGBA")
+    x0, y0, x1, y1 = img.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
+    h = round(length_cm * PX_PER_CM)
+    w = max(4, round(h * (x1 - x0) / (y1 - y0)))
+    return "Weapons/Modular/Ammunition/Shell/" + name, (w, h), (x0, y0, x1 - x0, y1 - y0)
+
+
+def frame_xml(spec, weapon_label, bore_y, fire):
+    cart = gunfire_def("GunCartridgeDef", fire["cartridge"])
+    num = lambda tag: float(re.search(r"<%s>([^<]+)</%s>" % (tag, tag), cart).group(1))
+    lines = [
+        "  <%sGraphWeaponFrameDef>" % GRAPH_NS,
+        "    <defName>HDG_Frame_%s</defName>" % spec.family,
+        "    <label>%s</label>" % escape(weapon_label),
+        "    <weapon>%s</weapon>" % spec["weapon"],
+        "    <family>%s</family>" % spec.family,
+        "    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->",
+        "    <moddable>false</moddable>",
+        "    <roundsPerMinute>%s</roundsPerMinute>" % fire["roundsPerMinute"],
+        "    <internalStats>",
+    ]
+    for k_, v in FRAME_STATS[spec["kind"]].items():
+        lines.append("      <%s>%g</%s>" % (k_, v, k_))
+    lines += [
+        "      <massPositionMeters>0</massPositionMeters>",
+        "    </internalStats>",
+        "    <!-- The %s's run (anim_spec.json travel_cm, %.2f cm). -->" % (spec.bolt_part().replace("_", " "), spec["travel_cm"]),
+        "    <carrierTravel>%.1f</carrierTravel>" % (spec["travel_cm"] * PX_PER_CM),
+        "    <automaticBurstShots>%d</automaticBurstShots>" % spec.get("auto_shots", 5),
+    ]
+    case = CASES.get(fire["cartridge"])
+    if case and fire.get("casingMoteDef"):
+        tex, size, rect = case_picture(*case)
+        lines += [
+            "    <casingTexPath>%s</casingTexPath>" % tex,
+            "    <casingRotation>90</casingRotation>",
+            "    <casingSize>%d,%d</casingSize>" % size,
+            "    <casingSourceRect>%d,%d,%d,%d</casingSourceRect>" % rect,
+        ]
+    lines += [
+        "    <!-- %s (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->" % fire["cartridge"],
+        "    <cartridge>",
+        "      <boreMm>%g</boreMm>" % num("boreMm"),
+        "      <energy>%.2f</energy>" % (num("muzzleEnergyJoules") / REFERENCE_ENERGY_J),
+        "      <velocityMs>%g</velocityMs>" % num("velocityMs"),
+        "      <bulletLengthMm>%g</bulletLengthMm>" % num("bulletLengthMm"),
+        "    </cartridge>",
+        "    <defaultParts>",
+        "      <li>HDG_%s_Body</li>" % spec.family,
+        "      <li>HDG_%s_Magazine</li>" % spec.family,
+        "    </defaultParts>",
+        "  </%sGraphWeaponFrameDef>" % GRAPH_NS,
+    ]
+    return "\n".join(lines)
+
+
+def muzzle_device(fire):
+    if not fire.get("muzzleDevice"):
+        return None
+    body = gunfire_def("GunMuzzleDeviceDef", fire["muzzleDevice"])
+    dev = re.search(r"<device>(.*?)</device>", body, re.S).group(1)
+    out = {}
+    for tag in ("flashSuppression", "coneSpread", "blastGainDb"):
+        m = re.search(r"<%s>([^<]+)</%s>" % (tag, tag), dev)
+        out[tag] = float(m.group(1)) if m else 0.0
+    for tag in ("baffled", "brake"):
+        if re.search(r"<%s>true</%s>" % (tag, tag), dev):
+            out[tag] = True
+    return out
+
+
+def anim_xml(spec, bore_y, manifest):
+    """Tactical (magazine straight out and in) and empty (plus the bolt or slide worked) reloads."""
+    mx, my = spec.pt("magwell", bore_y)
+    sx, sy = spec.pt("support_hand", bore_y)
+    fx, fy = spec.pt("firing_hand", bore_y)
+    hx, hy = spec.pt("handle", bore_y)
+    mag = manifest[spec.key("magazine")]
+    drop = round(mag["h"] * 1.1)
+    under = round(my + mag["h"] * 0.75)
+    pull = round(spec["travel_cm"] * PX_PER_CM)
+    tactical = """  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_{f}_ReloadTactical</defName>
+    <label>{label} magazine change</label>
+    <family>{f}</family>
+    <kind>Reload</kind>
+    <variant>Tactical</variant>
+    <length>2.6</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.28 -8 EaseInOut</li><li>1.5 -8 EaseOut</li><li>1.58 -10.5 EaseInOut</li><li>1.7 -7.5 EaseInOut</li><li>2.2 -7.5 EaseInOut</li><li>2.55 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.28 -10 EaseInOut</li><li>1.5 -10 EaseOut</li><li>1.58 -20 EaseInOut</li><li>1.7 -10 EaseInOut</li><li>2.2 -10 EaseInOut</li><li>2.55 0</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 {sx} EaseInOut</li><li>0.3 {mx} EaseInOut</li><li>0.5 {mx} EaseIn</li><li>0.72 {mx} Step</li><li>0.9 {mx} EaseOut</li><li>1.5 {mx} EaseInOut</li><li>1.72 {mx} EaseInOut</li><li>2.5 {sx} EaseInOut</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 {sy} EaseInOut</li><li>0.3 {under} EaseInOut</li><li>0.5 {under2} EaseIn</li><li>0.72 {low} Step</li><li>0.9 {low2} EaseOut</li><li>1.5 {under} EaseInOut</li><li>1.72 {under} EaseInOut</li><li>2.5 {sy} EaseInOut</li></keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.72 0 Step</li><li>0.9 1 Step</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 {fx}</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 {fy}</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.5 0 EaseIn</li><li>0.72 {drop} Step</li><li>0.9 {drop} EaseOut</li><li>1.3 {near} EaseIn</li><li>1.5 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.72 0 Step</li><li>0.9 1 Step</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.5</t><name>MagOut</name></li>
+      <li><t>1.5</t><name>MagIn</name></li>
+      <li><t>1.5</t><name>Refill</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+"""
+    empty = """  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_{f}_ReloadEmpty</defName>
+    <label>{label} empty reload</label>
+    <family>{f}</family>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>3.1</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.24 -9 EaseInOut</li><li>1.42 -9 EaseOut</li><li>1.5 -11.5 EaseInOut</li><li>1.62 -8 EaseInOut</li><li>2.0 6 EaseInOut</li><li>2.5 6 EaseInOut</li><li>3.0 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.24 -12 EaseInOut</li><li>1.42 -12 EaseOut</li><li>1.5 -22 EaseInOut</li><li>1.62 -12 EaseInOut</li><li>2.0 -6 EaseInOut</li><li>2.5 -6 EaseInOut</li><li>3.0 0</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 {sx} EaseInOut</li><li>0.28 {mx} EaseInOut</li><li>0.46 {mx} EaseIn</li><li>0.66 {mx} Step</li><li>0.84 {mx} EaseOut</li><li>1.42 {mx} EaseInOut</li><li>1.64 {mx} EaseInOut</li><li>2.1 {sx} EaseInOut</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 {sy} EaseInOut</li><li>0.28 {under} EaseInOut</li><li>0.46 {under2} EaseIn</li><li>0.66 {low} Step</li><li>0.84 {low2} EaseOut</li><li>1.42 {under} EaseInOut</li><li>1.64 {under} EaseInOut</li><li>2.1 {sy} EaseInOut</li></keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.66 0 Step</li><li>0.84 1 Step</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel>
+        <keys><li>0 {fx}</li><li>1.7 {fx} EaseInOut</li><li>1.98 {hx} EaseInOut</li><li>2.08 {hx} EaseInOut</li><li>2.34 {hxb} EaseOut</li><li>2.5 {hxb} EaseInOut</li><li>2.95 {fx}</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel>
+        <keys><li>0 {fy}</li><li>1.7 {fy} EaseInOut</li><li>1.98 {hy} EaseInOut</li><li>2.34 {hy} EaseOut</li><li>2.5 {hy2} EaseInOut</li><li>2.95 {fy}</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.46 0 EaseIn</li><li>0.66 {drop} Step</li><li>0.84 {drop} EaseOut</li><li>1.24 {near} EaseIn</li><li>1.42 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.66 0 Step</li><li>0.84 1 Step</li></keys></li>
+{work}
+    </tracks>
+    <events>
+      <li><t>0.46</t><name>MagOut</name></li>
+      <li><t>0.46</t><name>MagDrop</name></li>
+      <li><t>1.42</t><name>MagIn</name></li>
+      <li><t>1.42</t><name>Refill</name></li>
+      <li><t>2.44</t><name>BoltRelease</name></li>
+      <li><t>2.56</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+"""
+    if spec.get("open_bolt"):
+        # Open bolt: the handle draws the bolt back onto the sear and goes forward alone; the bolt stays back.
+        work = ("      <li><target>pose</target><channel>handle</channel>\n"
+                "        <keys><li>0 0</li><li>2.08 0 EaseInOut</li><li>2.34 1 Step</li><li>2.44 1 EaseIn</li><li>2.56 0</li></keys></li>\n"
+                "      <li><target>pose</target><channel>carrier</channel>\n"
+                "        <keys><li>0 0</li><li>2.08 0 EaseInOut</li><li>2.34 1</li><li>3.1 1</li></keys></li>")
+    else:
+        work = ("      <li><target>pose</target><channel>carrier</channel>\n"
+                "        <keys><li>0 0</li><li>2.08 0 EaseInOut</li><li>2.34 1 Step</li><li>2.44 1 EaseIn</li><li>2.52 0.06</li><li>2.56 0</li></keys></li>")
+    v = dict(work=work, f=spec.family, label=escape(spec["text"]["weapon_label"]), sx=round(sx), sy=round(sy), mx=round(mx),
+             under=under, under2=under + 40, low=under + 260, low2=under + 300, fx=round(fx), fy=round(fy),
+             hx=round(hx), hy=round(hy), hxb=round(hx - pull), hy2=round(hy + 17), drop=drop, near=round(drop * 0.2))
+    header = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by ArtSource/LegacyGraph/legacy_anim.py from '
+              'anim_spec.json: the magazine goes straight down out of the well and back; an empty gun is then '
+              'worked with the %s. -->\n<Defs>\n' % spec["text"].get("handle_name", "cocking handle"))
+    return header + tactical.format(**v) + "\n" + empty.format(**v) + "</Defs>\n"
+
+
+def write_icon(spec, manifest, tex_dir, order):
+    from PIL import Image
+    w, h = spec_canvas(spec)
+    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for key in order:
+        e = manifest[key]
+        canvas.alpha_composite(Image.open(os.path.join(tex_dir, e["file"])).convert("RGBA"), (e["x"], e["y"]))
+    gun = canvas.crop(canvas.getchannel("A").getbbox())
+    # The game's picture of the gun (GraphWeaponImage) is 0.4 item-texture px per canvas px, shrunk to fit one
+    # cell when the gun and its outline (16 / 0.4 canvas px, plus 2) are longer than a cell; the icon matches it.
+    size_cells = max(1.0, (max(gun.width, gun.height) + 2 * (16 / 0.4 + 2)) * 0.4 / 1024)
+    scale = 0.4 / size_cells
+    gun = gun.resize((round(gun.width * scale), round(gun.height * scale)), Image.LANCZOS)
+    icon = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    icon.alpha_composite(gun, ((1024 - gun.width) // 2, (1024 - gun.height) // 2))
+    icon.save(os.path.join(tex_dir, "HDG_%s_Assembled.png" % spec.family), optimize=True)
+
+
+def spec_canvas(spec):
+    with open(family_paths(spec.family)["dimensions"], encoding="utf-8") as f:
+        return tuple(json.load(f)["canvas_px"])
+
+
+def remove_patch_ops(path, weapon):
+    """Drop the patch operations that target only this gun (and a comment line right above each)."""
+    text = open(path, encoding="utf-8", newline="").read()
+    pat = re.compile(r'(?:[ \t]*<!--[^\n]*-->\r?\n)?[ \t]*<Operation[^>]*>(?:(?!</Operation>).)*?defName="%s"\](?:(?!</Operation>).)*?</Operation>[ \t]*\r?\n' % weapon, re.S)
+    out, n = pat.subn("", text)
+    if n:
+        open(path, "w", encoding="utf-8", newline="").write(out)
+    return n
+
+
+def move_korean_thingdef(weapon, target):
+    folder = os.path.join(KOREAN, "ThingDef")
+    lines = []
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if os.path.abspath(path) == os.path.abspath(target):
+            continue
+        text = open(path, encoding="utf-8", newline="").read()
+        keep, moved = [], []
+        for line in text.splitlines(keepends=True):
+            (moved if "<%s." % weapon in line else keep).append(line)
+        if moved:
+            open(path, "w", encoding="utf-8", newline="").write("".join(keep))
+            lines += [m.rstrip("\r\n") for m in moved]
+    return lines
+
+
+def write_text(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
+def defs(family):
+    spec = Spec(family)
+    paths = family_paths(family)
+    with open(paths["manifest"], encoding="utf-8") as f:
+        manifest = json.load(f)["parts"]
+    with open(paths["dimensions"], encoding="utf-8") as f:
+        dims = json.load(f)
+    bore_y = dims["datums"]["BORE_Y"]
+    order = dims["assemblies"]["default"]
+    t = spec["text"]
+    fire = gunfire(spec)
+    tex = "Weapons/ModularGraph/%s/" % family
+    out_dir = os.path.join(REPO, spec["out_dir"])
+
+    layer_value, below, above = {}, 1, 11
+    for key in order:
+        name = key[len("g_%s_" % spec.fam):]
+        if name == "body":
+            layer_value[name] = 10
+        elif spec["parts"][name].get("z") == "below":
+            layer_value[name] = below
+            below += 1
+        else:
+            layer_value[name] = above
+            above += 1
+    m = spec.matrix(bore_y)
+    body_layers = []
+    for key in order:
+        name = key[len("g_%s_" % spec.fam):]
+        if name == "magazine":
+            continue
+        p = spec["parts"].get(name, {})
+        pivot = None
+        if p.get("pivot_kra"):
+            pivot = spec.kra_to_canvas(p["pivot_kra"], bore_y)
+        body_layers.append(L(key, name, p.get("motion"), pivot))
+    weapon_mass = spec["mass_kg"]
+    mag_kg = spec.get("magazine_kg", 0.3)
+    body = dict(
+        defName="HDG_%s_Body" % family,
+        slot="receiver",
+        actsAs=spec.get("acts_as", ["bolt", "trigger_group", "barrel", "stock", "pistol_grip", "handguard"]),
+        required=True,
+        massKg=round(weapon_mass - mag_kg, 2),
+        burst=spec["burst"],
+        barrelLengthInches=float(fire["barrelInches"]),
+        label=t["body_label"],
+        description=t["body_desc"],
+        layers=body_layers,
+        sockets=[S("%s_magwell" % spec.fam, spec.pt("magwell", bore_y))],
+        ejectionPort=spec.pt("ejection_port", bore_y),
+        # The round in the chamber: on the bore line under the ejection port (points_kra "chamber" when given).
+        chamberRound=spec.pt("chamber", bore_y) if "chamber" in spec["points_kra"] else (spec.pt("ejection_port", bore_y)[0], bore_y),
+        muzzle=spec.pt("muzzle", bore_y),
+        sight="IronFront",
+        ironPair=True,
+        firingHand=spec.pt("firing_hand", bore_y),
+        internalStats=dict(aimStability=1.0),
+    )
+    if spec["action"] == "gas":
+        body.update(gasSystem=True, gasDrive=1.0, bufferMass=1.0)
+    else:
+        body.update(blowback=True)
+    if spec.get("open_bolt"):
+        body["openBolt"] = True
+    if spec["kind"] != "pistol":
+        body["stock"] = dict(adjustable=False, retractedSupport=0.9, extendedSupport=0.9,
+                             retractedLengthMeters=0.3, extendedLengthMeters=0.3)
+    md = muzzle_device(fire)
+    if md:
+        body["muzzleDevice"] = md
+    magazine = dict(
+        defName="HDG_%s_Magazine" % family,
+        slot="magazine",
+        massKg=mag_kg,
+        capacity=spec["capacity"],
+        # The top round: just under the magazine well (points_kra "top_round" when given).
+        magazineRound=spec.pt("top_round", bore_y) if "top_round" in spec["points_kra"]
+        else (spec.pt("magwell", bore_y)[0], round(spec.pt("magwell", bore_y)[1] + 0.8 * PX_PER_CM, 1)),
+        label=t["mag_label"],
+        description=t["mag_desc"],
+        layers=[L(spec.key("magazine"), "magazine")],
+        parents=[P("%s_magwell" % spec.fam, spec.pt("magwell", bore_y), True)],
+    )
+    write_parts_xml([body, magazine], manifest, out=os.path.join(out_dir, "GraphParts_%s.xml" % family), tex=tex,
+                    family=family, layer_order=layer_value, generator="ArtSource/LegacyGraph/legacy_anim.py")
+    write_icon(spec, manifest, paths["tex_dir"], order)
+
+    # The legacy ThingDef: out of its file, into the graph file with the frame.
+    def_path = os.path.join(REPO, spec["def_file"])
+    text = open(def_path, encoding="utf-8", newline="").read()
+    graph_path = os.path.join(out_dir, "GraphWeapons_%s.xml" % family)
+    if "<defName>%s</defName>" % spec["weapon"] in text:
+        a, b = legacy_block(text, spec["weapon"])
+        block = text[a:b]
+        start = text.rfind("\n", 0, a) + 1
+        end = b
+        while end < len(text) and text[end] in "\r\n":
+            end += 1
+        rest = text[:start] + text[end:]
+        open(def_path, "w", encoding="utf-8", newline="").write(rest)
+        label = re.search(r"<label>([^<]+)</label>", block).group(1)
+        thing = graph_thingdef(block.replace("\r\n", "\n"), spec, tex + "HDG_%s_Assembled" % family)
+        write_text(graph_path, '<?xml version="1.0" encoding="utf-8"?>\n<!-- %s: animation-only graph gun '
+                   '(Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; '
+                   'the frame gives the gunfire, rate and moving parts. -->\n<Defs>\n  %s\n\n%s\n</Defs>\n'
+                   % (escape(label), thing, frame_xml(spec, label, bore_y, fire)))
+    for patch in ("ProceduralGunfire.xml", "PersonalMagazines.xml"):
+        remove_patch_ops(os.path.join(REPO, "Patches", patch), spec["weapon"])
+
+    write_text(os.path.join(out_dir, "Animations", "GraphAnims_%s.xml" % family), anim_xml(spec, bore_y, manifest))
+
+    pre = '<?xml version="1.0" encoding="utf-8"?>\n<LanguageData>\n'
+    write_text(os.path.join(KOREAN, GRAPH_NS + "GraphWeaponPartDef", "GraphParts_%s.xml" % family), pre +
+               "  <HDG_{f}_Body.label>{a}</HDG_{f}_Body.label>\n  <HDG_{f}_Body.description>{b}</HDG_{f}_Body.description>\n\n"
+               "  <HDG_{f}_Magazine.label>{c}</HDG_{f}_Magazine.label>\n  <HDG_{f}_Magazine.description>{d}</HDG_{f}_Magazine.description>\n"
+               .format(f=family, a=escape(t["ko_body_label"]), b=escape(t["ko_body_desc"]), c=escape(t["ko_mag_label"]),
+                       d=escape(t["ko_mag_desc"])) + "</LanguageData>\n")
+    write_text(os.path.join(KOREAN, GRAPH_NS + "GraphWeaponFrameDef", "GraphWeapons_%s.xml" % family), pre +
+               "  <HDG_Frame_%s.label>%s</HDG_Frame_%s.label>\n</LanguageData>\n" % (family, escape(t["ko_weapon_label"]), family))
+    write_text(os.path.join(KOREAN, GRAPH_NS + "GraphWeaponAnimDef", "GraphAnims_%s.xml" % family), pre +
+               "  <HDGA_{f}_ReloadTactical.label>{n} 탄창 교환</HDGA_{f}_ReloadTactical.label>\n"
+               "  <HDGA_{f}_ReloadEmpty.label>{n} 공탄 재장전</HDGA_{f}_ReloadEmpty.label>\n</LanguageData>\n"
+               .format(f=family, n=escape(t["ko_weapon_label"])))
+    ko_thing = os.path.join(KOREAN, "ThingDef", "GraphWeapons_%s.xml" % family)
+    moved = move_korean_thingdef(spec["weapon"], ko_thing)
+    if moved:
+        write_text(ko_thing, pre + "\n".join(moved) + "\n</LanguageData>\n")
+    print("%s: Defs, icon, animations and translations written; %d Korean ThingDef lines moved" % (family, len(moved)))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("art", "defs"):
+        raise SystemExit(__doc__)
+    if sys.argv[1] == "art":
+        sys.exit(1 if art(sys.argv[2]) else 0)
+    defs(sys.argv[2])
