@@ -31,6 +31,8 @@ wog_map.json "trace" section:
   "flat_levels": {"windage_knob": 5}   one depth step for the whole object
   "groove": [{"part": "g_handguard", "by": "g_op_rod", "level": 1}]   where the by part is nearer,
       the part keeps a groove floor in that depth step (draw the by part above the part)
+  "redraw": {"front_sight": [{"level": 3, "d": "M ... A ... Z"}]}   an object's traced polygon replaced
+      by hand-fitted primitives (arcs for curved outlines); the path d is in canvas px
   "cut_behind": [["g_gas_system", "g_barrel"]]   take the upper part's pixels that lie behind the lower part out of it
   "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
@@ -673,10 +675,16 @@ def main():
                     level_img = np.full(mat_img.shape, -1)
                 level_img = np.where(gmask, glevel, level_img)
             shapes = draw_part(mat_img, z_img, offset, materials, ranges, fixed, level_img)
+            redrawn = cfg["trace"].get("redraw", {}).get(obj)
+            if redrawn:
+                # the traced polygon replaced by the shape it was meant to be (arcs, straight sides)
+                shapes = [(materials[r.get("material", "metal")][r["level"]], r["d"]) for r in redrawn]
             for i, (colour, loops) in enumerate(shapes):
                 sid = "%s__%s_%d" % (part[2:], safe, i)
                 style = "fill:%s;fill-rule:evenodd;stroke:none" % colour
-                if len(loops) == 1 and loops[0][0] == "circle":
+                if isinstance(loops, str):
+                    ET.SubElement(sub, q("path"), {"id": sid, "d": loops, "style": style})
+                elif len(loops) == 1 and loops[0][0] == "circle":
                     _, cx, cy, r = loops[0]
                     ET.SubElement(sub, q("circle"), {"id": sid, "cx": "%.2f" % cx, "cy": "%.2f" % cy,
                                                      "r": "%.2f" % r, "style": style})

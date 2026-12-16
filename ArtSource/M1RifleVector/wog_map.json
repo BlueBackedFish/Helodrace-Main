@@ -454,6 +454,15 @@
         "level": 0
       }
     ],
-    "groove_note": "the op rod runs in a channel cut into the lower right side of the rear handguard just ahead of the receiver: the op rod is drawn over the handguard and the channel keeps a dark floor where the op rod leaves it when it cycles"
+    "groove_note": "the op rod runs in a channel cut into the lower right side of the rear handguard just ahead of the receiver: the op rod is drawn over the handguard and the channel keeps a dark floor where the op rod leaves it when it cycles",
+    "redraw": {
+      "front_sight": [
+        {
+          "level": 3,
+          "d": "M 2623.25,195 V 164.25 A 26.125,22.5 0 0 1 2675.5,164.25 V 195 L 2674.5,196 H 2652.25 L 2651.25,195 L 2653.75,192 H 2651.25 L 2650.25,191 V 169.43 A 5,5 0 1 0 2648.5,169.43 V 191 L 2647.5,192 H 2636.5 L 2638.75,194.75 L 2637.75,196 H 2624.25 Z"
+        }
+      ]
+    },
+    "redraw_note": "front sight: the protecting ears are a half ellipse over straight sides and the aperture a circle over a narrow slot (a keyhole) on the WOG model; the traced polygon cut them into facets"
   }
 }
