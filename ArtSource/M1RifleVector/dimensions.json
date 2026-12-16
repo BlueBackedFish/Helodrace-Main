@@ -1,0 +1,365 @@
+{
+  "family": "M1Rifle",
+  "canvas_px": [
+    2860,
+    620
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 110.7
+    },
+    "barrel_length": {
+      "in": 24
+    },
+    "source": "US Rifle cal .30 M1 published specifications (43.6 in overall, 24 in barrel); other lengths from the legacy art"
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_m1garand.png",
+    "span_px": [
+      119,
+      1160
+    ],
+    "real": {
+      "cm": 110.7
+    },
+    "anchor_legacy": [
+      119,
+      586.5
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "span is the drawn rifle without the baked outline (outline is about 14 px wide)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 110.7
+    },
+    "CHAMBER_X": {
+      "from": "MUZZLE_X",
+      "in": -24,
+      "source": "24 in barrel"
+    },
+    "RECEIVER_FACE_X": {
+      "from": "BUTT_X",
+      "cm": 52.4,
+      "source": "legacy"
+    },
+    "LOWER_BAND_X": {
+      "from": "BUTT_X",
+      "cm": 75.8,
+      "source": "legacy"
+    },
+    "GAS_CYLINDER_X": {
+      "from": "BUTT_X",
+      "cm": 94.4,
+      "source": "legacy"
+    },
+    "BORE_Y": 220,
+    "HANDGUARD_TOP_Y": {
+      "from": "BORE_Y",
+      "cm": -2.0,
+      "source": "legacy (rear handguard top, straightened)"
+    },
+    "STOCK_TOP_Y": {
+      "from": "BORE_Y",
+      "cm": 1.3,
+      "source": "legacy (receiver bottom / op rod channel floor)"
+    },
+    "OP_ROD_TOP_Y": {
+      "from": "BORE_Y",
+      "cm": 0.0,
+      "source": "legacy (handguard underside)"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_m1rifle_receiver_inner",
+      "g_m1rifle_hammer",
+      "g_m1rifle_follower",
+      "g_m1rifle_clip_rounds",
+      "g_m1rifle_clip",
+      "g_m1rifle_chamber_round",
+      "g_m1rifle_barrel",
+      "g_m1rifle_op_rod_spring",
+      "g_m1rifle_bolt",
+      "g_m1rifle_receiver",
+      "g_m1rifle_trigger_group",
+      "g_m1rifle_trigger",
+      "g_m1rifle_safety",
+      "g_m1rifle_op_rod",
+      "g_m1rifle_stock",
+      "g_m1rifle_handguard_rear",
+      "g_m1rifle_handguard_front",
+      "g_m1rifle_gas_system",
+      "g_m1rifle_sling_swivels"
+    ],
+    "note": "drawing order, bottom first"
+  },
+  "edges": [
+    {
+      "datum": "HANDGUARD_TOP_Y",
+      "side": "top",
+      "parts": [
+        "g_m1rifle_handguard_rear"
+      ]
+    },
+    {
+      "datum": "HANDGUARD_TOP_Y",
+      "side": "top",
+      "parts": [
+        "g_m1rifle_receiver"
+      ],
+      "span": [
+        1311.9,
+        1360.0
+      ],
+      "note": "receiver ring meets the rear handguard top line"
+    },
+    {
+      "datum": "STOCK_TOP_Y",
+      "side": "top",
+      "parts": [
+        "g_m1rifle_stock"
+      ]
+    },
+    {
+      "datum": "RECEIVER_FACE_X",
+      "side": "left",
+      "parts": [
+        "g_m1rifle_handguard_rear"
+      ]
+    }
+  ],
+  "cylinders": [
+    {
+      "part": "g_m1rifle_barrel",
+      "x": [
+        2420.4,
+        2733.0
+      ],
+      "flatEnd": "right",
+      "chamfer": 0
+    }
+  ],
+  "poses": [
+    {
+      "name": "bolt_back",
+      "move": {
+        "g_m1rifle_bolt": [
+          -226.0,
+          0
+        ],
+        "g_m1rifle_op_rod": [
+          -226.0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "charge_mid",
+      "move": {
+        "g_m1rifle_bolt": [
+          -113.0,
+          0
+        ],
+        "g_m1rifle_op_rod": [
+          -113.0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "trigger_pulled",
+      "rotate": {
+        "g_m1rifle_trigger": [
+          -12,
+          984.9,
+          340.2
+        ]
+      }
+    },
+    {
+      "name": "clip_entering",
+      "move": {
+        "g_m1rifle_bolt": [
+          -226.0,
+          0
+        ],
+        "g_m1rifle_op_rod": [
+          -226.0,
+          0
+        ],
+        "g_m1rifle_clip": [
+          0,
+          -72.1
+        ],
+        "g_m1rifle_clip_rounds": [
+          0,
+          -72.1
+        ]
+      }
+    },
+    {
+      "name": "clip_ejecting",
+      "assembly": [
+        "g_m1rifle_receiver_inner",
+        "g_m1rifle_hammer",
+        "g_m1rifle_follower",
+        "g_m1rifle_clip",
+        "g_m1rifle_barrel",
+        "g_m1rifle_op_rod_spring",
+        "g_m1rifle_bolt",
+        "g_m1rifle_receiver",
+        "g_m1rifle_trigger_group",
+        "g_m1rifle_trigger",
+        "g_m1rifle_safety",
+        "g_m1rifle_op_rod",
+        "g_m1rifle_stock",
+        "g_m1rifle_handguard_rear",
+        "g_m1rifle_handguard_front",
+        "g_m1rifle_gas_system",
+        "g_m1rifle_sling_swivels"
+      ],
+      "move": {
+        "g_m1rifle_bolt": [
+          -226.0,
+          0
+        ],
+        "g_m1rifle_op_rod": [
+          -226.0,
+          0
+        ],
+        "g_m1rifle_clip": [
+          0,
+          -168.3
+        ],
+        "g_m1rifle_follower": [
+          0,
+          -105.8
+        ]
+      },
+      "rotate": {
+        "g_m1rifle_clip": [
+          20,
+          1146.0,
+          292.1
+        ]
+      }
+    }
+  ],
+  "allowGaps": [],
+  "parts": {
+    "g_m1rifle_receiver_inner": {
+      "method": "C",
+      "notes": "Far receiver wall seen through the bolt way when the bolt is back."
+    },
+    "g_m1rifle_hammer": {
+      "method": "C",
+      "notes": "Inside the housing, shown in exploded views."
+    },
+    "g_m1rifle_follower": {
+      "method": "C",
+      "notes": "Magazine follower under the round stack."
+    },
+    "g_m1rifle_clip_rounds": {
+      "method": "D",
+      "notes": "Eight .30-06 rounds, staggered; Step 3 turns this into per-round stack poses."
+    },
+    "g_m1rifle_clip": {
+      "method": "C",
+      "notes": "En-bloc clip side plate."
+    },
+    "g_m1rifle_chamber_round": {
+      "method": "R",
+      "notes": "Round in the chamber, hidden inside the barrel."
+    },
+    "g_m1rifle_barrel": {
+      "method": "A+C",
+      "notes": "24 in barrel drawn its whole length; straight muzzle section."
+    },
+    "g_m1rifle_op_rod_spring": {
+      "method": "C",
+      "notes": "Operating rod spring and follower rod, normally hidden."
+    },
+    "g_m1rifle_bolt": {
+      "method": "A+C",
+      "notes": "Drawn whole; only the top shows above the near wall."
+    },
+    "g_m1rifle_receiver": {
+      "method": "A",
+      "notes": "Near (right) receiver wall with rear sight; front ring top on HANDGUARD_TOP_Y."
+    },
+    "g_m1rifle_trigger_group": {
+      "method": "A",
+      "notes": "Trigger guard and housing."
+    },
+    "g_m1rifle_trigger": {
+      "method": "A",
+      "notes": "Pivots on the trigger pin."
+    },
+    "g_m1rifle_safety": {
+      "method": "A",
+      "notes": "Safety at the front of the trigger guard."
+    },
+    "g_m1rifle_op_rod": {
+      "method": "A+C",
+      "notes": "Handle, hump and the full rod to the piston (hidden under the handguards)."
+    },
+    "g_m1rifle_stock": {
+      "method": "A",
+      "notes": "Stock with butt plate; comb and forend lines straightened."
+    },
+    "g_m1rifle_handguard_rear": {
+      "method": "A",
+      "notes": "Rear handguard from the receiver ring to the lower band."
+    },
+    "g_m1rifle_handguard_front": {
+      "method": "A",
+      "notes": "Lower band and front handguard."
+    },
+    "g_m1rifle_gas_system": {
+      "method": "A",
+      "notes": "Gas cylinder, front sight, lock screw, bayonet lug."
+    },
+    "g_m1rifle_sling_swivels": {
+      "method": "A",
+      "notes": "Swivels under the gas cylinder and the lower band, and under the butt."
+    }
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 9.4,
+      "source": "estimate: .30-06 cartridge 8.48 cm plus clearance; check against a measured M1 stroke"
+    },
+    "cartridge_length": {
+      "mm": 84.8,
+      "source": ".30-06 Springfield maximum overall length"
+    },
+    "case_head": {
+      "mm": 12.0,
+      "source": ".30-06 rim diameter"
+    },
+    "round_pitch": {
+      "cm": 0.58,
+      "source": "estimate from an 8-round en-bloc clip about 5.4 cm tall"
+    },
+    "clip_length": {
+      "cm": 5.2,
+      "source": "estimate"
+    },
+    "trigger_rotation_deg": 12,
+    "barrel_muzzle_od": {
+      "in": 0.62,
+      "source": "M1 barrel muzzle diameter"
+    },
+    "barrel_chamber_od": {
+      "cm": 3.0,
+      "source": "estimate"
+    },
+    "length_of_pull": {
+      "in": 13.25,
+      "source": "M1 published specification; trigger at about 34 cm from the heel"
+    }
+  }
+}

@@ -155,7 +155,8 @@ def simplify(loop, epsilon):
         a, b = seg[0], seg[-1]
         ab = b - a
         norm = np.hypot(*ab)
-        d = (np.abs(np.cross(ab, seg - a)) / norm) if norm else np.hypot(*(seg - a).T)
+        rel = seg - a
+        d = (np.abs(ab[0] * rel[:, 1] - ab[1] * rel[:, 0]) / norm) if norm else np.hypot(*rel.T)
         i = int(np.argmax(d))
         if d[i] <= epsilon:
             return np.array([a, b])

@@ -123,6 +123,56 @@
 - 구형 그림과 새 그림을 같은 배율로 나란히 놓은 비교 이미지, 모든 끝 자세 합성 이미지를 결과 기록에 첨부.
 - 커밋: "M1 Hartwell SVG source: orthographic side view from the legacy art, measured datums, bolt, op rod, clip and trigger parts split".
 
+#### Step 2 결과 (2026-12-16)
+
+**변경**
+- `ArtSource/M1RifleVector/dimensions.json`: 캔버스 2860×620, `BUTT_X` 100, `BORE_Y` 220. 전장 110.7 cm·총열 24 in는 공개 제원이다. 총몸 앞면·하부 멜빵고리띠·가스 실린더 위치, 총열덮개 윗선, 개머리판 윗선은 구형 그림에서 쟀다(`"source": "legacy"`). 노리쇠 후퇴량 9.4 cm, 클립 길이, 탄 간격은 추정값이다(.30-06 탄 길이 8.48 cm보다 길게 잡음). 끝 자세 5개(`bolt_back`, `charge_mid`, `trigger_pulled`, `clip_entering`, `clip_ejecting`)와 그리는 순서(`assemblies.default`)를 적었다. 구형 그림 배율 k는 외곽선을 뺀 몸체 폭 기준 2.557이다.
+- `ArtSource/M1RifleVector/m1rifle.svg`: `svg_scaffold.py`로 뼈대를 만들고 `trace_regions.py`(외곽선 14 px 벗김, 10색)로 `draft_HD_m1garand` 초안을 넣었다. 파츠 그룹 19개(아래 표)와 `ref_legacy`·`datums`가 들어 있다.
+- `ArtSource/M1RifleVector/draw_parts.py`: 파츠 첫 그림을 cm 좌표로 정의하고 정수 픽셀에 맞춰 SVG 그룹에 쓴다. 빈 그룹만 채우고, `--force`일 때만 다시 그린다. 앞으로 Inkscape에서 손보면 SVG가 원본이다. `palette.json`의 `colors`는 새 그림 색(목재는 구형 그림 색, 금속은 그래프 M14의 청회색), `legacy`는 구형 그림에서 뽑은 색이다.
+  - 직교 보정: 총구, 가스 실린더 앞마개, 개머리판 끝을 수직으로, 총열(94.4 cm부터 총구까지 반지름 0.79 cm)과 가스 실린더 위아래 선을 평행하게 그렸다. 총열덮개 뒤쪽 윗선, 총몸 앞고리 윗선(`HANDGUARD_TOP_Y`), 개머리판 윗선(`STOCK_TOP_Y`)은 수평이다. 구형 그림은 뒤가 처지게 기울어 있었다(겹친 비교 이미지에서 보임).
+  - 맞닿는 파츠는 위에 그리는 쪽을 기준선에 두고 아래쪽을 1 px 더 깔았다.
+  - 오른쪽 면을 그렸다. 총몸은 가까운 벽(`receiver`)과 먼 벽(`receiver_inner`)으로 나눴다. 노리쇠는 가까운 벽 아래에 있어 닫혔을 때 노리쇠 길 위로 윗부분만 보이고, 후퇴하면 먼 벽이 드러난다. 클립과 탄은 두 벽 사이에 있어 장전 중에는 총몸 위와 노리쇠 길로만 보인다.
+  - 계획 표에 없던 앞 멜빵고리(가스 실린더 아래)를 참고 사진과 구형 그림에 맞춰 `sling_swivels`에 넣었다.
+- 텍스처: `svg_extract.py M1Rifle` → `Textures/Weapons/ModularGraph/M1Rifle/` PNG 19개 + `manifest.json`. 아직 어느 Def도 참조하지 않는다(Step 3).
+- `check_art.py`:
+  - 끝 자세 구멍 판정을 바꿨다. 새로 비친 영역이 원래 비치던 곳(바깥, 방아쇠울 안)과 이어지면 구멍이 아니다. 방아쇠를 당기면 방아쇠울 안이 비치는 것을 구멍으로 잘못 잡던 문제다.
+  - 이음매 검사는 실루엣 모서리의 반쯤 덮인 픽셀 1~2개를 넘긴다(멜빵고리가 비스듬한 개머리판 밑선과 만나는 곳).
+  - `edges`에 구간 `span`을 추가했다.
+  - `--out`일 때 구형 그림 비교 이미지(`compare_legacy.png`)도 쓴다.
+  - 규칙 문서 §9를 이에 맞췄다.
+- `trace_regions.py`: numpy 2의 2차원 `cross` 경고를 없앴다(결과 같음).
+
+| 파츠 그룹 | 방식 | 비고 |
+|---|---|---|
+| `receiver` / `receiver_inner` | A / C | 가까운 벽(가늠자·조절 손잡이·클립 걸쇠) / 노리쇠 길 안쪽 먼 벽 |
+| `bolt` | A+C | 전체(롤러 포함), 가까운 벽 아래 |
+| `op_rod` | A+C | 손잡이·뒤쪽 굽은 부분·가스 피스톤까지 전체 |
+| `op_rod_spring` | C | 복좌 스프링·종동봉, 평소 가려짐 |
+| `follower`, `clip`, `clip_rounds`, `chamber_round` | C, C, D, R | 탄 8발 2열 엇갈림(간격 0.58 cm), 약실 탄 |
+| `trigger_group`, `trigger`, `hammer`, `safety` | A, A, C, A | 방아쇠 핀 피벗 (36.8, 5.0) cm |
+| `barrel`, `gas_system` | A+C, A | 총열 전체 길이, 가스 실린더·가늠쇠·고정 나사·착검 돌기 |
+| `handguard_rear`, `handguard_front` | A | 앞쪽에 하부 멜빵고리띠 포함 |
+| `stock`, `sling_swivels` | A | 개머리판 바닥쇠 포함 / 멜빵고리 셋 |
+
+**검증**
+- `python -I ArtSource/LegacyGraph/check_art.py M1Rifle --out ArtSource/M1RifleVector/review`: 실패 0(이음매, 기준선 3개, 총열 원통·총구 끝면, 끝 자세 5개). 구형 실루엣 IoU 0.633(구형 그림의 두꺼운 외곽선과 기울기 때문에 낮음), 팔레트 밖 색 0.
+- `python -I ArtSource/LegacyGraph/selftest.py`: 실패 0(판정 변경 뒤에도 결함 다섯 종류를 모두 잡음).
+- 실측 대조(렌더한 알파 기준):
+
+| 항목 | 기준 | 그림 | 차이 |
+|---|---|---|---|
+| 전장 | 110.7 cm | 110.70 cm | 0% |
+| 총열 | 24 in | 24.02 in | +0.1% |
+| 총몸 | 구형 그림 20.4 cm(실측값 없음) | 21.46 cm | +5%: 열린 노리쇠 뒤끝(31.8 cm)이 총몸 안에 들도록 뒤끝을 1 cm 늘림 |
+
+- 첨부(`ArtSource/M1RifleVector/review/`): `compare_legacy.png`(위: 같은 배율의 구형 그림, 가운데: 새 그림, 아래: 겹침), `assembly.png`, `pose_bolt_back.png`, `pose_charge_mid.png`, `pose_trigger_pulled.png`, `pose_clip_entering.png`, `pose_clip_ejecting.png`.
+- Def가 없으므로 빌드·게임 검사는 하지 않았다.
+
+**남은 과제**
+- 그림 수준: 첫 그림은 평면 도형 위주이고, 구형 그림보다 세부가 적은 곳이 있다(총몸 옆면의 굴곡, 방아쇠울 뒤 걸쇠, 총열덮개 쇠테). Inkscape에서 손볼 때 `check_art.py`를 다시 돌린다.
+- 추정값 확인: 노리쇠·작동봉 후퇴량, en-bloc 클립 크기, 탄 간격, 총몸 길이. 실측 자료를 찾으면 `dimensions.json`과 그림을 고친다.
+- `clip_rounds`는 아직 한 장의 그림이다. Step 3에서 `magazine_stack.py`로 탄 수별 모양을 만든다.
+
 ### Step 3. M1 Hartwell 그래프 Def와 장전 애니메이션
 
 **목적**: M1 Hartwell을 그래프 총기로 바꾸고, 격발·손 장전·클립 장전·클립 배출 애니메이션을 연결한다. 구형 일반 총기 Def와 패치를 정리한다.

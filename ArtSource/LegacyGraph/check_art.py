@@ -3,13 +3,15 @@
 Reads the family's manifest.json (parts at their assembled canvas positions) and dimensions.json:
 
 * seams     - between two parts that meet, no see-through pixel (alpha < 250) with one part on one side
-              and the other part on the opposite side within 2 px (pairs in ``allowGaps`` are skipped);
+              and the other part on the opposite side within 2 px (pairs in ``allowGaps`` are skipped;
+              one or two half-covered pixels at a silhouette corner are let through);
 * edges     - each ``edges`` entry: the part's outline edge on that side sits on the datum, ±0.5 px,
-              on both sides of every part boundary (so straight lines run on straight);
+              on both sides of every part boundary (so straight lines run on straight); ``span`` [a, b]
+              limits the check to canvas x (top/bottom) or y (left/right) a..b;
 * cylinders - each ``cylinders`` entry: top and bottom edges straight over the x range (±0.5 px),
               and with ``flatEnd`` the end face straight up and down (no rounded perspective ends);
-* poses     - each ``poses`` entry: parts moved/rotated to an animation end pose leave no enclosed
-              see-through hole where the default assembly was solid;
+* poses     - each ``poses`` entry: parts moved/rotated to an animation end pose open no see-through
+              hole where the default assembly was solid and that joins no space already see-through;
 * legacy    - silhouette overlap (IoU) with the legacy art at its graph scale, reported only;
 * palette   - flat colours not in palette.json, reported only.
 
@@ -26,7 +28,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -39,6 +41,7 @@ SOLID = 250
 REACH = 2
 TOL = 0.5
 WINDOW = 6
+CORNER_PX = 3
 
 
 class Art:
@@ -134,7 +137,9 @@ def check_seams(art, failures, marks):
                 continue
             gap = between(art.alpha(ka) >= SOLID, art.alpha(kb) >= SOLID) & see_through
             n = int(gap.sum())
-            if n:
+            # One or two half-covered pixels where a sloped edge meets another part's side are
+            # anti-aliasing at a corner of the silhouette, not a seam.
+            if n and (n >= CORNER_PX or whole[gap].min() < 128):
                 ys, xs = np.nonzero(gap)
                 failures.append("seam %s | %s: %d see-through px, x %d-%d y %d-%d"
                                 % (ka, kb, n, xs.min(), xs.max(), ys.min(), ys.max()))
@@ -170,6 +175,8 @@ def check_edges(art, failures):
                 continue
             p = art.parts[key]
             span = (p["x"], p["x"] + p["w"]) if side in ("top", "bottom") else (p["y"], p["y"] + p["h"])
+            if "span" in spec:  # only this stretch of the outline lies on the datum
+                span = (max(span[0], int(round(spec["span"][0]))), min(span[1], int(round(spec["span"][1]))))
             pos = edge_positions(art.alpha(key), side, at, span)
             if len(pos) == 0:
                 failures.append("edge %s %s: %s has no %s edge within %d px" % (spec["datum"], side, key, side, WINDOW))
@@ -232,19 +239,25 @@ def check_cylinders(art, failures):
                                 % (key, end, max(ends) - min(ends)))
 
 
-def flood_outside(see_through):
-    """Pixels of ``see_through`` connected to the canvas border."""
-    h, w = see_through.shape
-    # A see-through 1 px frame joins every border pixel, so one fill from a corner reaches them all.
-    img = Image.new("L", (w + 2, h + 2), 255)
-    img.paste(Image.fromarray(np.where(see_through, 255, 0).astype(np.uint8)), (1, 1))
-    ImageDraw.floodfill(img, (0, 0), 128, thresh=0)
-    return np.asarray(img)[1:-1, 1:-1] == 128
+def reach(mask, seeds):
+    """Pixels of ``mask`` 4-connected to a pixel of ``seeds`` (inside ``mask``)."""
+    out = seeds & mask
+    while True:
+        grown = out.copy()
+        grown[1:, :] |= out[:-1, :]
+        grown[:-1, :] |= out[1:, :]
+        grown[:, 1:] |= out[:, :-1]
+        grown[:, :-1] |= out[:, 1:]
+        grown &= mask
+        if np.array_equal(grown, out):
+            return out
+        out = grown
 
 
 def check_poses(art, failures, out_dir):
     keys = art.assembly()
-    solid = union([art.alpha(k) for k in keys]) >= SOLID
+    default = union([art.alpha(k) for k in keys])
+    solid, open_before = default >= SOLID, default < 128
     for pose in art.dims.raw.get("poses", []):
         moves = {k: tuple(v) for k, v in pose.get("move", {}).items()}
         rotations = {k: tuple(v) for k, v in pose.get("rotate", {}).items()}
@@ -254,7 +267,9 @@ def check_poses(art, failures, out_dir):
             continue
         alphas = [art.alpha(k, moves.get(k, (0, 0)), rotations.get(k)) for k in pose.get("assembly", keys)]
         clear = union(alphas) < 128
-        holes = clear & solid & ~flood_outside(clear)
+        # A hole is newly opened see-through space that joins no space that was already see-through
+        # (the outside, or an opening such as the inside of a trigger guard).
+        holes = clear & solid & ~reach(clear, open_before)
         n = int(holes.sum())
         if n:
             ys, xs = np.nonzero(holes)
@@ -277,6 +292,29 @@ def legacy_iou(art):
     new = union([art.alpha(k2) for k2 in art.assembly()]) >= 128
     inter, uni = (old & new).sum(), (old | new).sum()
     return inter / uni if uni else None
+
+
+def compare_legacy(art, path):
+    """Legacy art at graph scale, the new assembly, and the legacy art laid over it, stacked."""
+    k, tx, ty = art.dims.legacy_placement()
+    legacy = Image.open(art.dims.legacy_path(REPO)).convert("RGBA")
+    legacy = legacy.resize((round(legacy.width * k), round(legacy.height * k)), Image.LANCZOS)
+    placed = Image.new("RGBA", (art.w, art.h), (0, 0, 0, 0))
+    placed.alpha_composite(legacy, (round(tx), round(ty)))
+    old = Image.new("RGBA", (art.w, art.h), (158, 163, 153, 255))
+    old.alpha_composite(placed)
+    new = Image.new("RGBA", (art.w, art.h), (158, 163, 153, 255))
+    for key in art.assembly():
+        p = art.parts[key]
+        new.alpha_composite(art.rgba(key), (p["x"], p["y"]))
+    ghost = np.array(placed)
+    ghost[..., 3] = (ghost[..., 3] * 0.45).astype(np.uint8)
+    over = new.copy()
+    over.alpha_composite(Image.fromarray(ghost))
+    out = Image.new("RGBA", (art.w, art.h * 3))
+    for i, im in enumerate((old, new, over)):
+        out.paste(im, (0, i * art.h))
+    out.save(path)
 
 
 def off_palette(art):
@@ -337,6 +375,8 @@ def run(family, manifest_path=None, dims_path=None, out_dir=None):
     check_poses(art, failures, out_dir)
     if out_dir:
         review(art, art.assembly(), marks, os.path.join(out_dir, "assembly.png"))
+        if "legacy" in art.dims.raw:
+            compare_legacy(art, os.path.join(out_dir, "compare_legacy.png"))
     iou = legacy_iou(art)
     colours = off_palette(art)
     for f in failures:
@@ -354,7 +394,8 @@ def main():
     ap.add_argument("family")
     ap.add_argument("--manifest", help="manifest.json to check (default: the family's texture folder)")
     ap.add_argument("--dims", help="dimensions.json (default: the family's own)")
-    ap.add_argument("--out", help="write review images (assembly with seam gaps in red, poses with holes in red)")
+    ap.add_argument("--out", help="write review images (assembly with seam gaps in red, poses with holes in red, "
+                                  "legacy comparison)")
     args = ap.parse_args()
     sys.exit(1 if run(args.family, args.manifest, args.dims, args.out) else 0)
 

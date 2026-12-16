@@ -19,7 +19,8 @@ dimensions.json (one per family, ArtSource/<Family>Vector/dimensions.json):
     "BORE_Y": {"px": 300, "source": "legacy"}
   },
   "edges": [                                   # outline edges that must sit on a datum (check_art)
-    {"datum": "RECEIVER_TOP_Y", "side": "top", "parts": ["g_m1rifle_receiver", "g_m1rifle_handguard_rear"]}
+    {"datum": "RECEIVER_TOP_Y", "side": "top", "parts": ["g_m1rifle_receiver", "g_m1rifle_handguard_rear"]},
+    {"datum": "HANDGUARD_TOP_Y", "side": "top", "parts": ["g_m1rifle_receiver"], "span": [1309, 1360]}
   ],
   "cylinders": [                               # straight round sections drawn as side views
     {"part": "g_m1rifle_barrel", "x": [2300, 2650], "flatEnd": "right", "chamfer": 2}

@@ -1,0 +1,106 @@
+{
+  "colors": [
+    {
+      "name": "wood_l",
+      "hex": "#8d5843"
+    },
+    {
+      "name": "wood",
+      "hex": "#7a4e3b"
+    },
+    {
+      "name": "wood_d",
+      "hex": "#6a4430"
+    },
+    {
+      "name": "wood_dd",
+      "hex": "#4a2f22"
+    },
+    {
+      "name": "met_h",
+      "hex": "#444e5e"
+    },
+    {
+      "name": "met_l",
+      "hex": "#3d4756"
+    },
+    {
+      "name": "met",
+      "hex": "#2f3642"
+    },
+    {
+      "name": "met_d",
+      "hex": "#222730"
+    },
+    {
+      "name": "met_dd",
+      "hex": "#1c2028"
+    },
+    {
+      "name": "clip",
+      "hex": "#5a6270"
+    },
+    {
+      "name": "clip_d",
+      "hex": "#454c58"
+    },
+    {
+      "name": "brass",
+      "hex": "#b48c46"
+    },
+    {
+      "name": "brass_d",
+      "hex": "#8c6a32"
+    },
+    {
+      "name": "copper",
+      "hex": "#a2603c"
+    },
+    {
+      "name": "primer",
+      "hex": "#7a6a4a"
+    }
+  ],
+  "legacy": [
+    {
+      "hex": "#6a4430",
+      "share": 0.4319
+    },
+    {
+      "hex": "#8d5843",
+      "share": 0.2569
+    },
+    {
+      "hex": "#010000",
+      "share": 0.0749
+    },
+    {
+      "hex": "#464545",
+      "share": 0.0666
+    },
+    {
+      "hex": "#626261",
+      "share": 0.0598
+    },
+    {
+      "hex": "#525251",
+      "share": 0.0506
+    },
+    {
+      "hex": "#717171",
+      "share": 0.0244
+    },
+    {
+      "hex": "#342e2b",
+      "share": 0.0158
+    },
+    {
+      "hex": "#1c1715",
+      "share": 0.0103
+    },
+    {
+      "hex": "#7a4e3b",
+      "share": 0.0088
+    }
+  ]
+}

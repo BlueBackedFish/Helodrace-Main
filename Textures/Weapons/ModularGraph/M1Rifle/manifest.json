@@ -1,0 +1,193 @@
+{
+  "weapon": "M1Rifle",
+  "source": "ArtSource/M1RifleVector/m1rifle.svg",
+  "canvas_px": [
+    2860,
+    620
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 110.7
+    },
+    "barrel_length": {
+      "in": 24
+    },
+    "source": "US Rifle cal .30 M1 published specifications (43.6 in overall, 24 in barrel); other lengths from the legacy art"
+  },
+  "legacyScale": 2.557,
+  "parts": {
+    "g_m1rifle_barrel": {
+      "file": "HDG_M1Rifle_Barrel.png",
+      "x": 1295,
+      "y": 184,
+      "w": 1467,
+      "h": 72,
+      "method": "A+C",
+      "notes": "24 in barrel drawn its whole length; straight muzzle section."
+    },
+    "g_m1rifle_bolt": {
+      "file": "HDG_M1Rifle_Bolt.png",
+      "x": 1091,
+      "y": 180,
+      "w": 205,
+      "h": 62,
+      "method": "A+C",
+      "notes": "Drawn whole; only the top shows above the near wall."
+    },
+    "g_m1rifle_chamber_round": {
+      "file": "HDG_M1Rifle_ChamberRound.png",
+      "x": 1296,
+      "y": 206,
+      "w": 204,
+      "h": 28,
+      "method": "R",
+      "notes": "Round in the chamber, hidden inside the barrel."
+    },
+    "g_m1rifle_clip": {
+      "file": "HDG_M1Rifle_Clip.png",
+      "x": 1086,
+      "y": 227,
+      "w": 125,
+      "h": 126,
+      "method": "C",
+      "notes": "En-bloc clip side plate."
+    },
+    "g_m1rifle_clip_rounds": {
+      "file": "HDG_M1Rifle_ClipRounds.png",
+      "x": 1081,
+      "y": 224,
+      "w": 208,
+      "h": 126,
+      "method": "D",
+      "notes": "Eight .30-06 rounds, staggered; Step 3 turns this into per-round stack poses."
+    },
+    "g_m1rifle_follower": {
+      "file": "HDG_M1Rifle_Follower.png",
+      "x": 1093,
+      "y": 340,
+      "w": 192,
+      "h": 23,
+      "method": "C",
+      "notes": "Magazine follower under the round stack."
+    },
+    "g_m1rifle_gas_system": {
+      "file": "HDG_M1Rifle_GasSystem.png",
+      "x": 2369,
+      "y": 150,
+      "w": 393,
+      "h": 145,
+      "method": "A",
+      "notes": "Gas cylinder, front sight, lock screw, bayonet lug."
+    },
+    "g_m1rifle_hammer": {
+      "file": "HDG_M1Rifle_Hammer.png",
+      "x": 1031,
+      "y": 213,
+      "w": 32,
+      "h": 79,
+      "method": "C",
+      "notes": "Inside the housing, shown in exploded views."
+    },
+    "g_m1rifle_handguard_front": {
+      "file": "HDG_M1Rifle_HandguardFront.png",
+      "x": 1923,
+      "y": 167,
+      "w": 448,
+      "h": 146,
+      "method": "A",
+      "notes": "Lower band and front handguard."
+    },
+    "g_m1rifle_handguard_rear": {
+      "file": "HDG_M1Rifle_HandguardRear.png",
+      "x": 1360,
+      "y": 172,
+      "w": 565,
+      "h": 49,
+      "method": "A",
+      "notes": "Rear handguard from the receiver ring to the lower band."
+    },
+    "g_m1rifle_op_rod": {
+      "file": "HDG_M1Rifle_OpRod.png",
+      "x": 1144,
+      "y": 179,
+      "w": 1293,
+      "h": 73,
+      "method": "A+C",
+      "notes": "Handle, hump and the full rod to the piston (hidden under the handguards)."
+    },
+    "g_m1rifle_op_rod_spring": {
+      "file": "HDG_M1Rifle_OpRodSpring.png",
+      "x": 1389,
+      "y": 226,
+      "w": 923,
+      "h": 19,
+      "method": "C",
+      "notes": "Operating rod spring and follower rod, normally hidden."
+    },
+    "g_m1rifle_receiver": {
+      "file": "HDG_M1Rifle_Receiver.png",
+      "x": 845,
+      "y": 142,
+      "w": 516,
+      "h": 110,
+      "method": "A",
+      "notes": "Near (right) receiver wall with rear sight; front ring top on HANDGUARD_TOP_Y."
+    },
+    "g_m1rifle_receiver_inner": {
+      "file": "HDG_M1Rifle_ReceiverInner.png",
+      "x": 1059,
+      "y": 178,
+      "w": 258,
+      "h": 73,
+      "method": "C",
+      "notes": "Far receiver wall seen through the bolt way when the bolt is back."
+    },
+    "g_m1rifle_safety": {
+      "file": "HDG_M1Rifle_Safety.png",
+      "x": 1016,
+      "y": 362,
+      "w": 19,
+      "h": 29,
+      "method": "A",
+      "notes": "Safety at the front of the trigger guard."
+    },
+    "g_m1rifle_sling_swivels": {
+      "file": "HDG_M1Rifle_SlingSwivels.png",
+      "x": 362,
+      "y": 275,
+      "w": 2058,
+      "h": 275,
+      "method": "A",
+      "notes": "Swivels under the gas cylinder and the lower band, and under the butt."
+    },
+    "g_m1rifle_stock": {
+      "file": "HDG_M1Rifle_Stock.png",
+      "x": 100,
+      "y": 220,
+      "w": 1824,
+      "h": 348,
+      "method": "A",
+      "notes": "Stock with butt plate; comb and forend lines straightened."
+    },
+    "g_m1rifle_trigger": {
+      "file": "HDG_M1Rifle_Trigger.png",
+      "x": 958,
+      "y": 328,
+      "w": 39,
+      "h": 82,
+      "method": "A",
+      "notes": "Pivots on the trigger pin."
+    },
+    "g_m1rifle_trigger_group": {
+      "file": "HDG_M1Rifle_TriggerGroup.png",
+      "x": 853,
+      "y": 251,
+      "w": 247,
+      "h": 181,
+      "method": "A",
+      "notes": "Trigger guard and housing."
+    }
+  }
+}
