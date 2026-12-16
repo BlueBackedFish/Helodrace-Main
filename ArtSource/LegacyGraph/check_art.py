@@ -8,8 +8,9 @@ Reads the family's manifest.json (parts at their assembled canvas positions) and
 * edges     - each ``edges`` entry: the part's outline edge on that side sits on the datum, ±0.5 px,
               on both sides of every part boundary (so straight lines run on straight); ``span`` [a, b]
               limits the check to canvas x (top/bottom) or y (left/right) a..b;
-* cylinders - each ``cylinders`` entry: top and bottom edges straight over the x range (±0.5 px),
-              and with ``flatEnd`` the end face straight up and down (no rounded perspective ends);
+* cylinders - each ``cylinders`` entry: top and bottom edges level over the x range (±0.5 px), or with
+              ``taper`` straight and symmetric about the bore; with ``flatEnd`` the end face straight up
+              and down (no rounded perspective ends);
 * poses     - each ``poses`` entry: parts moved/rotated to an animation end pose open no see-through
               hole where the default assembly was solid and that joins no space already see-through;
 * legacy    - silhouette overlap (IoU) with the legacy art at its graph scale, reported only;
@@ -35,7 +36,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 
 from dimensions import Dimensions  # noqa: E402
-from svg_extract import family_paths  # noqa: E402
+from svg_extract import family_paths, save_png  # noqa: E402
 
 SOLID = 250
 REACH = 2
@@ -219,10 +220,23 @@ def check_cylinders(art, failures):
             failures.append("cylinder %s: nothing drawn at x %d-%d" % (key, x0, x1))
             continue
         tops, bottoms = np.array(tops), np.array(bottoms)
+        cols = np.arange(len(tops))
         for name, edge in (("top", tops), ("bottom", bottoms)):
-            if edge.max() - edge.min() > 2 * TOL:
+            if spec.get("taper"):
+                # a tapered section: each edge a straight line, the two mirrored about the bore
+                fit = np.polyval(np.polyfit(cols, edge, 1), cols)
+                worst = np.abs(edge - fit).max()
+                if worst > TOL:
+                    failures.append("cylinder %s x %d-%d: %s edge is not straight (off a line by %.2f px)"
+                                    % (key, x0, x1, name, worst))
+            elif edge.max() - edge.min() > 2 * TOL:
                 failures.append("cylinder %s x %d-%d: %s edge wanders %.2f px (%.2f-%.2f): not parallel to the bore"
                                 % (key, x0, x1, name, edge.max() - edge.min(), edge.min(), edge.max()))
+        if spec.get("taper"):
+            axis_line = (tops + bottoms) / 2
+            if axis_line.max() - axis_line.min() > 2 * TOL:
+                failures.append("cylinder %s x %d-%d: centre line wanders %.2f px: the taper is lopsided"
+                                % (key, x0, x1, axis_line.max() - axis_line.min()))
         end = spec.get("flatEnd")
         if end:
             chamfer = spec.get("chamfer", 0)
@@ -314,7 +328,7 @@ def compare_legacy(art, path):
     out = Image.new("RGBA", (art.w, art.h * 3))
     for i, im in enumerate((old, new, over)):
         out.paste(im, (0, i * art.h))
-    out.save(path)
+    save_png(out, path)
 
 
 def off_palette(art):
@@ -358,7 +372,7 @@ def review(art, keys, marks, path, moves=None, rotations=None):
         red = np.zeros((art.h, art.w, 4), dtype=np.uint8)
         red[marks] = (255, 0, 0, 255)
         canvas.alpha_composite(Image.fromarray(red))
-    canvas.save(path)
+    save_png(canvas, path)
 
 
 def run(family, manifest_path=None, dims_path=None, out_dir=None):

@@ -60,10 +60,7 @@
       "firing_pin"
     ],
     "g_m1rifle_op_rod": [
-      "operating_rod_handle",
-      "operating_rod",
-      "accelerator",
-      "accelerator_pin"
+      "operating_rod_handle"
     ],
     "g_m1rifle_op_rod_spring": [
       "operating_rod_spring",
@@ -73,7 +70,10 @@
       "follower",
       "follower_part",
       "follower_arm",
-      "follower_arm_pin"
+      "follower_arm_pin",
+      "operating_rod",
+      "accelerator",
+      "accelerator_pin"
     ],
     "g_m1rifle_clip": [
       "clip"
@@ -155,5 +155,93 @@
       "stacking_swivel_pin"
     ]
   },
-  "exclude_note": "cutaways, the empty helper boxes of assembly groups, the loose guide round, bayonet and scope extras"
+  "exclude_note": "cutaways, the empty helper boxes of assembly groups, the loose guide round, bayonet and scope extras",
+  "map_note": "WOG names: operating_rod_handle is the whole operating rod; operating_rod (with the accelerator) is the operating rod catch in the magazine group",
+  "trace": {
+    "materials": {
+      "metal": [
+        "#444e5e",
+        "#2f3642",
+        "#222730"
+      ],
+      "metal_dark": [
+        "#262c35",
+        "#1c2028",
+        "#171b21"
+      ],
+      "wood": [
+        "#8d5843",
+        "#7a4e3b",
+        "#6a4430"
+      ],
+      "brass": [
+        "#c9a057",
+        "#b48c46",
+        "#8c6a32"
+      ],
+      "copper": [
+        "#b8744a",
+        "#a2603c",
+        "#7d4a2e"
+      ],
+      "clip": [
+        "#6b7381",
+        "#5a6270",
+        "#454c58"
+      ]
+    },
+    "tone": {
+      "up": 0.5,
+      "down": -0.5
+    },
+    "parts": {
+      "g_m1rifle_stock": {
+        "material": "wood",
+        "objects": {
+          "butt_plate": "metal",
+          "cap": "metal",
+          "plunger": "metal",
+          "plunger_spring": "metal",
+          "pin_straight": "metal",
+          "machine_screw": "metal",
+          "stock_ferrule": "metal"
+        }
+      },
+      "g_m1rifle_handguard_rear": {
+        "material": "wood"
+      },
+      "g_m1rifle_handguard_front": {
+        "material": "wood",
+        "objects": {
+          "front_handguard_ferrule": "metal",
+          "transform23": "metal",
+          "lower_barrel_band": "metal",
+          "lower_band_pin": "metal"
+        }
+      },
+      "g_m1rifle_clip_rounds": {
+        "material": "brass",
+        "tip": {
+          "material": "copper",
+          "from_rear_cm": 6.33
+        }
+      },
+      "g_m1rifle_chamber_round": {
+        "material": "brass",
+        "objects": {
+          "bullet_1": "copper"
+        }
+      },
+      "g_m1rifle_clip": {
+        "material": "clip"
+      }
+    },
+    "split": {
+      "g_m1rifle_receiver_inner": {
+        "from": "g_m1rifle_receiver",
+        "keep": "far",
+        "material": "metal_dark"
+      }
+    }
+  }
 }

@@ -95,7 +95,8 @@ AR-15·M14와 같은 구조를 따른다. **생성된 Def XML과 PNG를 손으�
 | 렌더·자르기 | `ArtSource/<Family>Vector/extract_parts.py` (AR-15 것을 공용화한 `ArtSource/LegacyGraph/svg_extract.py` 호출) | 그룹별 렌더 → 알파 경계로 자르기 → `Textures/Weapons/ModularGraph/<Family>/` + `manifest.json` |
 | Def 생성 | `ArtSource/<Family>Vector/build_defs.py` (`ArtSource/LegacyGraph/graph_defs_common.py` 사용) | 파츠 표 + manifest + `dimensions.json` → `Defs/ModernWar/ModularGraph/GraphParts_<Family>.xml` |
 | 3D 대조 | `wog_extract.py <모델> --out <폴더>`(UnityPy가 있는 Python으로 실행), `wog_sheet.py <Family> --wog <폴더> --out <폴더> [--svg-layer]` | WOG 모델을 그래프 배율·직교 측면으로 렌더하고 약실 기준으로 맞춰 전체 차이 그림, 부품별 겹침 타일(IoU, 상자 크기·위치 cm), 덧그리기용 윤곽 그림을 만든다. 부품 대응은 `ArtSource/<Family>Vector/wog_map.json` |
-| 검사 | `ArtSource/LegacyGraph/check_art.py <Family> [--out 검수폴더]` | §9의 그림 검사. 검사 대상(기준선 모서리·원통 구간·끝 자세·조립 목록)은 `dimensions.json`에 적는다(형식은 `ArtSource/LegacyGraph/dimensions.py` 머리 주석) |
+| 3D 투영 그리기 | `wog_trace.py <Family> --wog <폴더> [--force] [--only g_a,g_b]` | `wog_map.json`의 `map`(부품 대응)·`trace`(재질 색, 부품별 재질, 탄두 구간, 깊이로 나누는 `split`)대로 파츠 그룹을 그리고, 그리는 순서(`assemblies.default`)와 `palette.json`을 다시 쓴다. 빈 그룹만 채우고 `--force`일 때 다시 그린다 |
+| 검사 | `ArtSource/LegacyGraph/check_art.py <Family> [--out 검수폴더]` | §9의 그림 검사. 원통 구간은 `taper`로 곧고 대칭인 테이퍼를 허용한다. 검사 대상(기준선 모서리·원통 구간·끝 자세·조립 목록)은 `dimensions.json`에 적는다(형식은 `ArtSource/LegacyGraph/dimensions.py` 머리 주석) |
 | 도구 자체검사 | `ArtSource/LegacyGraph/selftest.py` | 일부러 틀린 작은 SVG로 전 도구를 돌려 검사가 결함을 잡는지 확인 |
 | 그래프 검수 | `ArtSource/AR15Vector/verify_graph.py` | 기본 조립·1슬롯 교체, 8방향 외곽선 |
 
@@ -109,6 +110,7 @@ AR-15·M14와 같은 구조를 따른다. **생성된 Def XML과 PNG를 손으�
 | 방식 | 언제 | 방법 | 예 |
 |---|---|---|---|
 | **R. 그래프 공용 파츠 재사용** | 같은 실물(또는 같은 규격 레일 부속)이 이미 그래프에 있다 | 기존 파츠에 `shared` 또는 공통 소켓 타입 추가. 새 그림 없음 | M14 `HDG_M14_Optic_RMR`, 피카티니 라이트·레이저 |
+| **W. 3D 모델 투영** | 같은 실물의 3D 모델(WOG)이 있다 | `wog_trace.py`가 부품마다 따로 직교 투영해 벡터로 딴다. 면 방향으로 밝음·중간·어둠 3단 띠를 나누고, 외곽은 1 px 키워 맞닿는 부품이 겹치게 한다. 그리는 순서와 끝 자세의 회전축은 모델의 깊이와 오브젝트 원점에서 가져온다. 3D 모델이 있으면 A보다 우선한다 | M1 전체 |
 | **A. 구형 그림 재작도** | 구형 세트에 그 파츠가 있다 | §2~§6대로 구형 그림을 참고 레이어에 깔고 SVG로 다시 그림 | M1 총몸·개머리판, P320 슬라이드·손잡이 모듈 |
 | **B. SVG 파생** | 같은 파츠의 길이·색·부분만 다르다 | SVG 그룹을 복제해 스크립트로 변형: ① 팔레트 치환(색 변형), ② 정해진 x 구간의 노드를 일괄 이동(길이 변형: 무늬 없는 구간에서 자르고 끝 디테일 보존), ③ 하위 그룹 추출. 변형 규칙은 스크립트 상수로 남긴다 | 탄색 슬라이드, 컴팩트 슬라이드·총열, 탄창 연장 |
 | **C. 새로 그림** | 구형 세트에 없다 | 같은 SVG에 치수표 기준으로 새로 그림. 표현은 §3 | 복좌 스프링·가이드 봉, 슬라이드 멈치, 보정기, en-bloc 클립 |

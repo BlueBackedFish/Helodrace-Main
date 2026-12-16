@@ -1,142 +1,76 @@
 {
   "colors": [
     {
-      "name": "wood_l",
-      "hex": "#8d5843"
-    },
-    {
-      "name": "wood",
-      "hex": "#7a4e3b"
-    },
-    {
-      "name": "wood_d",
-      "hex": "#6a4430"
-    },
-    {
-      "name": "wood_dd",
-      "hex": "#4a2f22"
-    },
-    {
-      "name": "met_h",
+      "name": "metal_light",
       "hex": "#444e5e"
     },
     {
-      "name": "met_l",
-      "hex": "#3d4756"
-    },
-    {
-      "name": "met",
+      "name": "metal_mid",
       "hex": "#2f3642"
     },
     {
-      "name": "met_d",
+      "name": "metal_dark",
       "hex": "#222730"
     },
     {
-      "name": "met_dd",
-      "hex": "#1c2028"
-    },
-    {
-      "name": "m14_recv",
+      "name": "metal_dark_light",
       "hex": "#262c35"
     },
     {
-      "name": "m14_sight",
-      "hex": "#2e3541"
+      "name": "metal_dark_mid",
+      "hex": "#1c2028"
     },
     {
-      "name": "m14_knob",
-      "hex": "#424b5a"
-    },
-    {
-      "name": "m14_back",
+      "name": "metal_dark_dark",
       "hex": "#171b21"
     },
     {
-      "name": "m14_bolt",
-      "hex": "#2d3440"
+      "name": "wood_light",
+      "hex": "#8d5843"
     },
     {
-      "name": "m14_roller",
-      "hex": "#454f60"
+      "name": "wood_mid",
+      "hex": "#7a4e3b"
     },
     {
-      "name": "m14_extractor",
-      "hex": "#353e4c"
+      "name": "wood_dark",
+      "hex": "#6a4430"
     },
     {
-      "name": "m14_oprod",
-      "hex": "#38404e"
+      "name": "brass_light",
+      "hex": "#c9a057"
     },
     {
-      "name": "m14_handle",
-      "hex": "#485263"
-    },
-    {
-      "name": "clip",
-      "hex": "#5a6270"
-    },
-    {
-      "name": "clip_d",
-      "hex": "#454c58"
-    },
-    {
-      "name": "brass",
+      "name": "brass_mid",
       "hex": "#b48c46"
     },
     {
-      "name": "brass_d",
+      "name": "brass_dark",
       "hex": "#8c6a32"
     },
     {
-      "name": "copper",
+      "name": "copper_light",
+      "hex": "#b8744a"
+    },
+    {
+      "name": "copper_mid",
       "hex": "#a2603c"
     },
     {
-      "name": "primer",
-      "hex": "#7a6a4a"
-    }
-  ],
-  "legacy": [
-    {
-      "hex": "#6a4430",
-      "share": 0.4319
+      "name": "copper_dark",
+      "hex": "#7d4a2e"
     },
     {
-      "hex": "#8d5843",
-      "share": 0.2569
+      "name": "clip_light",
+      "hex": "#6b7381"
     },
     {
-      "hex": "#010000",
-      "share": 0.0749
+      "name": "clip_mid",
+      "hex": "#5a6270"
     },
     {
-      "hex": "#464545",
-      "share": 0.0666
-    },
-    {
-      "hex": "#626261",
-      "share": 0.0598
-    },
-    {
-      "hex": "#525251",
-      "share": 0.0506
-    },
-    {
-      "hex": "#717171",
-      "share": 0.0244
-    },
-    {
-      "hex": "#342e2b",
-      "share": 0.0158
-    },
-    {
-      "hex": "#1c1715",
-      "share": 0.0103
-    },
-    {
-      "hex": "#7a4e3b",
-      "share": 0.0088
+      "name": "clip_dark",
+      "hex": "#454c58"
     }
   ]
 }

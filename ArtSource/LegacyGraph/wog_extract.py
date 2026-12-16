@@ -6,7 +6,8 @@ WOG-dump/xor.c). This decrypts it in Python, walks the Transform tree, and write
 
   <out>/hierarchy.txt   the GameObject tree (M marks objects that have a mesh)
   <out>/meshes.npz      for every active mesh object: world-space vertices and triangles
-  <out>/parts.json      object name, Transform path, vertex/triangle counts, world bounds
+  <out>/parts.json      object name, Transform path, vertex/triangle counts, world bounds, and the
+                        world position of the object's own origin (where WOG pivots moving parts)
 
 The model stays outside the repository (third-party art): use it only as a measuring reference.
 
@@ -121,7 +122,8 @@ def extract(model, out, wog=WOG):
                     arrays[key + "_v"] = w.astype(np.float32)
                     arrays[key + "_f"] = f
                     parts.append({"key": key, "name": name, "path": path, "verts": len(v), "tris": len(f),
-                                  "min": w.min(axis=0).round(4).tolist(), "max": w.max(axis=0).round(4).tolist()})
+                                  "min": w.min(axis=0).round(4).tolist(), "max": w.max(axis=0).round(4).tolist(),
+                                  "origin": m[:3, 3].round(4).tolist()})
             for k in kids.get(tid, []):
                 walk(k, depth + 1, m, path, on)
 

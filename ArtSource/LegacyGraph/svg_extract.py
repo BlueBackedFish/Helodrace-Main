@@ -100,6 +100,32 @@ def alpha_box(image, cut=ALPHA_CUT):
 
 # ---------------------------------------------------------------- family SVGs
 
+def save_png(image, path, **options):
+    """Save through a temporary file and swap it in, retrying while another program briefly holds the file."""
+    tmp = path + ".tmp.png"
+    image.save(tmp, **options)
+    swap_in(tmp, path)
+
+
+def save_text(text, path):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    swap_in(tmp, path)
+
+
+def swap_in(tmp, path):
+    import time
+    for attempt in range(20):
+        try:
+            os.replace(tmp, path)
+            return
+        except OSError:
+            if attempt == 19:
+                raise
+            time.sleep(0.25)
+
+
 def family_paths(family):
     vector = os.path.join(REPO, "ArtSource", family + "Vector")
     return {
@@ -219,7 +245,7 @@ def extract_family(family, svg_path=None, tex_dir=None, manifest_path=None, only
                 parts.pop(key, None)
                 continue
             name = file_name(family, key)
-            image.crop(box).save(os.path.join(tex_dir, name), optimize=True)
+            save_png(image.crop(box), os.path.join(tex_dir, name), optimize=True)
             entry = {"file": name, "x": box[0], "y": box[1], "w": box[2] - box[0], "h": box[3] - box[1]}
             for field in ("method", "notes"):
                 if field in part_meta.get(key, {}):
@@ -236,9 +262,7 @@ def extract_family(family, svg_path=None, tex_dir=None, manifest_path=None, only
         "legacyScale": legacy_scale,
         "parts": dict(sorted(parts.items())),
     }
-    with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(manifest, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    save_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", manifest_path)
     return manifest
 
 
