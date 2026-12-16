@@ -7,7 +7,7 @@
     <desc>legacy art at k=2.5570 (canvas = legacy * k + (-204.29, -1279.71))</desc>
   </g>
   <g id="ref_photo" inkscape:label="ref_photo" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true" />
-  <g id="datums" inkscape:label="datums" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
+  <g id="ref_wog" inkscape:label="ref_wog" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true"><image id="ref_wog_image" xlink:href="../../../.texture/모듈무기/m1rifle/wog/wog_side.png" x="0" y="0" width="2860" height="620" preserveAspectRatio="none" style="opacity:0.6" /></g><g id="datums" inkscape:label="datums" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
     <line id="datum_BUTT_X" inkscape:label="BUTT_X" x1="100" y1="0" x2="100" y2="620" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
     <line id="datum_MUZZLE_X" inkscape:label="MUZZLE_X" x1="2761.88" y1="0" x2="2761.88" y2="620" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
     <line id="datum_CHAMBER_X" inkscape:label="CHAMBER_X" x1="1296.04" y1="0" x2="1296.04" y2="620" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />

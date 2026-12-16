@@ -39,7 +39,7 @@ INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 SCALE_PX_PER_CM = 24.04592
 PICATINNY_PITCH_PX = 24.0
 REFERENCE_LAYERS = ("ref_legacy", "ref_photo", "datums")
-REFERENCE_PREFIX = "draft_"
+REFERENCE_PREFIX = ("draft_", "ref_")
 PART_PREFIX = "g_"
 ALPHA_CUT = 2
 

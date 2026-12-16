@@ -46,6 +46,7 @@
 - 구조:
   - `ref_legacy` 레이어(잠금, 숨김, 렌더 제외): 구형 PNG를 k 배율로 배치. 구운 외곽선이 있으면 그대로 둔다(참고용).
   - `ref_photo` 레이어(잠금, 숨김, 렌더 제외): 측면 사진·도면이 있으면 배치하고 출처를 `desc`에 적는다. 사진은 원근이 있으므로 **치수표가 우선**한다.
+  - `ref_wog` 레이어(잠금, 숨김, 렌더 제외): World of Guns 3D 모델이 있으면(`~/Desktop/WOG-dump`) `wog_sheet.py --svg-layer`로 직교 측면 렌더를 연결한다. 3D 모델은 원근이 없어 부품 형상·위치의 1차 근거이고, 치수표와 다르면 둘 다 기록한다. 모델과 렌더는 제3자 자산이므로 저장소에 넣지 않고 `.texture/모듈무기/<계열>/`에 둔다. `ref_`로 시작하는 레이어는 모두 렌더에서 빠진다.
   - `datums` 레이어(숨김, 렌더 제외): §5 기준선. 스크립트가 `dimensions.json`에서 생성한다.
   - 파츠 그룹: `inkscape:label` = manifest 파츠 키(`g_<family>_<part>`). 조립 위치에 그린다. 여러 층이 필요한 파츠(위·아래 조각, 슬라이드 UP/DOWN)는 하위 그룹으로 나누고 키를 따로 준다.
 - 표현(구형 그림을 따른다): 평면 단색 면 + 한두 단계 명암 면, 그라데이션·필터·블러 없음, **외곽선 없음**(`stroke` 없음, 경계는 명도 차이로). 색은 구형 그림에서 뽑은 팔레트(`palette.json`)를 쓰고 새 색을 만들 때는 이유를 적는다.
@@ -93,6 +94,7 @@ AR-15·M14와 같은 구조를 따른다. **생성된 Def XML과 PNG를 손으�
 | 초안 추출(선택) | `ArtSource/LegacyGraph/trace_regions.py` | 구형 PNG의 색 영역을 팔레트로 양자화하고 윤곽 다각형을 SVG 초안으로 출력(numpy만 사용). 초안은 `draft_*` 레이어에만 넣는다 |
 | 렌더·자르기 | `ArtSource/<Family>Vector/extract_parts.py` (AR-15 것을 공용화한 `ArtSource/LegacyGraph/svg_extract.py` 호출) | 그룹별 렌더 → 알파 경계로 자르기 → `Textures/Weapons/ModularGraph/<Family>/` + `manifest.json` |
 | Def 생성 | `ArtSource/<Family>Vector/build_defs.py` (`ArtSource/LegacyGraph/graph_defs_common.py` 사용) | 파츠 표 + manifest + `dimensions.json` → `Defs/ModernWar/ModularGraph/GraphParts_<Family>.xml` |
+| 3D 대조 | `wog_extract.py <모델> --out <폴더>`(UnityPy가 있는 Python으로 실행), `wog_sheet.py <Family> --wog <폴더> --out <폴더> [--svg-layer]` | WOG 모델을 그래프 배율·직교 측면으로 렌더하고 약실 기준으로 맞춰 전체 차이 그림, 부품별 겹침 타일(IoU, 상자 크기·위치 cm), 덧그리기용 윤곽 그림을 만든다. 부품 대응은 `ArtSource/<Family>Vector/wog_map.json` |
 | 검사 | `ArtSource/LegacyGraph/check_art.py <Family> [--out 검수폴더]` | §9의 그림 검사. 검사 대상(기준선 모서리·원통 구간·끝 자세·조립 목록)은 `dimensions.json`에 적는다(형식은 `ArtSource/LegacyGraph/dimensions.py` 머리 주석) |
 | 도구 자체검사 | `ArtSource/LegacyGraph/selftest.py` | 일부러 틀린 작은 SVG로 전 도구를 돌려 검사가 결함을 잡는지 확인 |
 | 그래프 검수 | `ArtSource/AR15Vector/verify_graph.py` | 기본 조립·1슬롯 교체, 8방향 외곽선 |
