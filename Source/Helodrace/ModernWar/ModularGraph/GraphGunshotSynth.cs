@@ -283,12 +283,14 @@ namespace Helodrace.ModernWar.ModularGraph
 
             if (suppressed)
             {
-                // Gas bleeding out through the baffles.
+                // Gas bleeding out through the baffles: a quiet residue under the muffled pop that
+                // leaves the bullet's crack audible. Its level is fixed against the master gain
+                // (about 22.7 dB), not the blast.
                 var hiss = new float[length];
                 for (int i = 0; i < length; i++)
                 {
                     float t = i / (float)SampleRate;
-                    hiss[i] = noise.Gaussian() * 0.05f * MathF.Exp(-t / 0.03f) * Mathf.Clamp01(t / 0.003f);
+                    hiss[i] = noise.Gaussian() * 0.023f * MathF.Exp(-t / 0.03f) * Mathf.Clamp01(t / 0.003f);
                 }
                 BandPass(hiss, 3200f, 0.8f);
                 Mix(output, hiss, MathF.Sqrt(s.cartridge.energy));

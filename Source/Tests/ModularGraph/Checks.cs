@@ -1010,8 +1010,10 @@ public sealed partial class Checks : GameComponent
             $"The M4A1 report is as loud as the vanilla assault rifle shot (first 50 ms {M(0).earlyRmsDb:0.0} dB vs vanilla {vanillaEarly:0.0} dB)");
         Write("SHEET: gunshot-spectrograms.png (rows: " + string.Join(", ", reports.Select(r => r.name)) + ")");
         GunshotReview.Measure M(int i) => measures[reports[i].name];
-        Check(M(4).earlyRmsDb < M(0).earlyRmsDb - 12f && M(5).earlyRmsDb < M(4).earlyRmsDb,
-            $"A suppressor cuts the report ({M(0).earlyRmsDb - M(4).earlyRmsDb:0.0} dB) and subsonic .300 BLK is quieter still");
+        // The bullet's crack passes the suppressor, so a supersonic round keeps part of its loudness;
+        // a subsonic round has no crack and loses the full blast.
+        Check(M(4).earlyRmsDb < M(0).earlyRmsDb - 8f && M(5).earlyRmsDb < M(4).earlyRmsDb && M(5).earlyRmsDb < M(0).earlyRmsDb - 12f,
+            $"A suppressor cuts the report ({M(0).earlyRmsDb - M(4).earlyRmsDb:0.0} dB with the crack kept) and subsonic .300 BLK is quieter still ({M(0).earlyRmsDb - M(5).earlyRmsDb:0.0} dB)");
         Check(M(2).earlyRmsDb > M(0).earlyRmsDb && M(0).earlyRmsDb > M(1).earlyRmsDb && M(3).earlyRmsDb > M(0).earlyRmsDb,
             "Shorter barrels and a muzzle brake are louder");
         // Crack contribution: the same setting rendered with a subsonic bullet, compared in the crack window.
