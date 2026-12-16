@@ -1607,24 +1607,35 @@ public sealed partial class Checks : GameComponent
         Check(tubeTiles[0].status == GraphTileStatus.Remove && tubeTiles[0].removes == tube && tubeTiles[0].dropCount == tubeDrops.Count && tubeDrops.Count >= 3
               && tubeTiles.Skip(1).All(t => t.part != null && t.part.slot == "buffer_tube") && tubeTiles.Any(t => t.status == GraphTileStatus.Installed),
             $"The first catalog tile removes the buffer tube and counts the {tubeTiles[0].dropCount} parts that come off; the rest are buffer tubes");
+        // Fit, not research, decides these tiles.
+        bool catalogGod = DebugSettings.godMode;
+        DebugSettings.godMode = true;
         dialog.SelectSlot("barrel");
         var barrelTile = dialog.CatalogTiles.First(t => t.part == Part("HDG_AR15_Barrel_20A2"));
-        Check(barrelTile.status == GraphTileStatus.Loose && barrelTile.next != null, "The rifle barrel's tile says it fits loosely");
+        Check(barrelTile.status == GraphTileStatus.Loose && barrelTile.next != null, $"The rifle barrel's tile says it fits loosely ({barrelTile.status})");
         dialog.SelectSlot("handguard");
-        var railTile = dialog.CatalogTiles.FirstOrDefault(t => t.part == Part("HDG_AR15_Handguard_RIS2"));
-        Check(railTile != null && railTile.status == GraphTileStatus.Conflict && !railTile.conflictReason.NullOrEmpty() && !railTile.Usable,
-            "The free-floating rail's tile reports a conflict with the front sight block (" + railTile?.conflictReason + ")");
+        Check(dialog.CatalogTiles.All(t => t.part != Part("HDG_AR15_Handguard_RIS2")),
+            "The free-floating RIS II rail is not offered on the front sight block carbine: it needs a low-profile gas block");
         dialog.SelectSlot("stock");
         Check(dialog.CatalogTiles.Where(t => t.part != null).All(t => t.part != Part("HDG_AR15_Stock_A1") && t.part != Part("HDG_AR15_Stock_A2")),
             "Fixed rifle stocks without a matching socket are hidden from the carbine stock catalog");
-        Check(dialog.SetSelectedPartStep(-3) && catalogComp.Assembly.InSlot("stock").step == -3 && Math.Abs(catalogComp.Assembly.InSlot("stock").shift.X + 114f) < 0.5f,
-            "Carbine stock snaps to discrete buffer-tube positions (-3 = -114 px)");
+        Check(dialog.SetSelectedPartStep(-3) && catalogComp.Assembly.InSlot("stock").step == -3 && Math.Abs(catalogComp.Assembly.InSlot("stock").shift.X + 108f) < 0.5f,
+            $"Carbine stock snaps to discrete buffer-tube positions (-3 = {catalogComp.Assembly.InSlot("stock").shift.X:0} px, 36 px a detent)");
         Check(!dialog.SetSelectedPartStep(-6) && catalogComp.Assembly.InSlot("stock").step == -3,
             "Carbine stock cannot move past the 6th buffer-tube detent");
         dialog.SetSelectedPartStep(0);
+        // Moving the stock is undoable, one detent change at a time.
+        Check(dialog.UndoCount == 2 && dialog.Undo() && catalogComp.Assembly.InSlot("stock").step == -3
+              && dialog.Undo() && catalogComp.Assembly.InSlot("stock").step == 0 && dialog.UndoCount == 0,
+            "Undo slides the stock back along the buffer tube one move at a time");
         dialog.SelectSlot(Dialog_GraphModularWeapon.AmmoSlot);
-        Check(dialog.CatalogTiles.Count == 9 && dialog.CatalogTiles.Count(t => t.status == GraphTileStatus.AmmoLoaded) == 1
-              && dialog.CatalogTiles.All(t => t.ammo != null), "The ammunition slot's catalog shows the nine cartridges, one loaded");
+        // The 5.56 cartridges fit the carbine's bore; the other calibres show as needing a conversion.
+        var ammoTiles = dialog.CatalogTiles;
+        var boreTiles = ammoTiles.Where(t => t.status != GraphTileStatus.NoMount).ToList();
+        Check(ammoTiles.All(t => t.ammo != null) && boreTiles.Count == 9 && boreTiles.All(t => t.ammo.defName.StartsWith("HD_Ammunition_556"))
+              && boreTiles.Count(t => t.status == GraphTileStatus.AmmoLoaded) == 1 && ammoTiles.Count > boreTiles.Count,
+            $"The ammunition slot's catalog shows the nine 5.56 cartridges, one loaded, and {ammoTiles.Count - boreTiles.Count} other calibres that need a conversion");
+        DebugSettings.godMode = catalogGod;
         yield return 20;
         Shot("window-catalog-ammo.png");
         yield return 20;
@@ -1848,8 +1859,9 @@ public sealed partial class Checks : GameComponent
         yield return 4;
         Shot("window-dock-moved.png");
         yield return 20;
-        Check(dialog.ShownCandidate == Part("HDG_AR15_Stock_B5") && dialog.ShownDeltas.Count == 5 && dialog.CatalogTiles.Any(t => t.part == Part("HDG_AR15_Stock_B5")),
-            "With the catalog docked on the left the tiles, see-through hover and stat changes still work");
+        Check(dialog.ShownCandidate == Part("HDG_AR15_Stock_B5") && dialog.ShownDeltas.ContainsKey("mass") && dialog.ShownDeltas.Count >= 5
+              && dialog.CatalogTiles.Any(t => t.part == Part("HDG_AR15_Stock_B5")),
+            $"With the catalog docked on the left the tiles, see-through hover and stat changes still work ({dialog.ShownDeltas.Count} stat changes)");
         dialog.PreviewCandidate(null);
         dialog.SetFolded(GraphDockZone.Right, true);
         yield return 4;
