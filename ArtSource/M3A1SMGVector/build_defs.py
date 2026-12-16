@@ -78,6 +78,8 @@ PARTS = [
         ejectionPort=EJECTION_PORT,
         chamberRound=CHAMBER_ROUND,
         muzzle=MUZZLE,
+        # The right hand round the pistol grip (the middle of the grip panel on the review assembly).
+        firingHand=(790, 440),
         sight="IronFront",
         ironPair=True,
         stock=dict(
@@ -110,11 +112,10 @@ PARTS = [
 
 
 ICON = os.path.join(os.path.dirname(MANIFEST), "HDG_M3A1SMG_Assembled.png")
-ICON_WIDTH = 800
 
 
 def write_icon(manifest):
-    """Item icon: the default assembly at rest (drawing order from dimensions.json), 800 px wide on 1024."""
+    """Item icon: the default assembly at rest (drawing order from dimensions.json) at the game picture scale on 1024."""
     from PIL import Image
     with open(os.path.join(HERE, "dimensions.json"), encoding="utf-8") as f:
         order = json.load(f)["assemblies"]["default"]
@@ -124,7 +125,10 @@ def write_icon(manifest):
         e = manifest[key]
         canvas.alpha_composite(Image.open(os.path.join(os.path.dirname(MANIFEST), e["file"])).convert("RGBA"), (e["x"], e["y"]))
     gun = canvas.crop(canvas.getchannel("A").getbbox())
-    gun = gun.resize((ICON_WIDTH, round(gun.height * ICON_WIDTH / gun.width)), Image.LANCZOS)
+    # At the game's picture scale (GraphWeaponImage): 0.4 item-texture px per canvas px within one cell.
+    size_cells = max(1.0, (max(gun.width, gun.height) + 2 * (16 / 0.4 + 2)) * 0.4 / 1024)
+    scale = 0.4 / size_cells
+    gun = gun.resize((round(gun.width * scale), round(gun.height * scale)), Image.LANCZOS)
     icon = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
     icon.alpha_composite(gun, ((1024 - gun.width) // 2, (1024 - gun.height) // 2))
     icon.save(ICON, optimize=True)

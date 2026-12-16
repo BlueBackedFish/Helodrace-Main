@@ -72,21 +72,46 @@ public sealed partial class Checks
             Check(picture != null && assembled.width == assembled.height && picture.sizeCells >= 1f
                   && picture.size == Math.Max(assembled.width, (int)MathF.Ceiling(picture.sizeCells * assembled.width - 1e-3f)),
                 $"{frame.defName} factory picture is {picture?.sizeCells:0.00} cells at the item texture's resolution ({picture?.size} px, {assembled.width} px a cell)");
-            // The picture adds the outline around the rifle, so it covers the item texture and reaches a little beyond it.
+            // The picture adds the outline around the rifle, so it covers the item texture and reaches no further than the
+            // item texture grown by the outline's width (square growth, a little generous at corners).
             // A picture longer than a cell is compared shrunk into the one-cell item texture.
-            int both = 0, mine = 0, theirs = 0;
+            int w = assembled.width, reach = (int)MathF.Ceiling(GraphWeaponOutline.Radius / picture.sizeCells) + 1;
+            var solid = new bool[reference.Length];
+            for (int i = 0; i < reference.Length; i++) solid[i] = reference[i].a >= 128;
+            var rows = new bool[reference.Length];
+            for (int y = 0; y < w; y++)
+            {
+                int last = int.MinValue;
+                for (int x = 0; x < w; x++) if (solid[y * w + x]) last = x;
+                    else if (x - last <= reach) rows[y * w + x] = true;
+                last = int.MaxValue;
+                for (int x = w - 1; x >= 0; x--) if (solid[y * w + x]) { last = x; rows[y * w + x] = true; }
+                    else if (last - x <= reach) rows[y * w + x] = true;
+            }
+            var grownRef = new bool[reference.Length];
+            for (int x = 0; x < w; x++)
+            {
+                int last = int.MinValue;
+                for (int y = 0; y < w; y++) if (rows[y * w + x]) { last = y; grownRef[y * w + x] = true; }
+                    else if (y - last <= reach) grownRef[y * w + x] = true;
+                last = int.MaxValue;
+                for (int y = w - 1; y >= 0; y--) if (rows[y * w + x]) last = y;
+                    else if (last - y <= reach) grownRef[y * w + x] = true;
+            }
+            int both = 0, theirs = 0, mine = 0, inside = 0;
             for (int i = 0; i < reference.Length; i++)
             {
-                int px = (int)((i % assembled.width + 0.5f) * picture.size / assembled.width), py = (int)((i / assembled.width + 0.5f) * picture.size / assembled.width);
-                bool inMine = picture.pixels[py * picture.size + px].a >= 128, inTheirs = reference[i].a >= 128;
+                int px = (int)((i % w + 0.5f) * picture.size / w), py = (int)((i / w + 0.5f) * picture.size / w);
+                bool inMine = picture.pixels[py * picture.size + px].a >= 128;
                 if (inMine) mine++;
-                if (inTheirs) theirs++;
-                if (inMine && inTheirs) both++;
+                if (solid[i]) theirs++;
+                if (inMine && solid[i]) both++;
+                if (inMine && grownRef[i]) inside++;
             }
-            float covered = theirs == 0 ? 0f : both / (float)theirs, grown = theirs == 0 ? 0f : mine / (float)theirs;
+            float covered = theirs == 0 ? 0f : both / (float)theirs, within = mine == 0 ? 0f : inside / (float)mine;
             SavePicture(frame.defName + "-picture.png", picture.pixels, picture.size, assembled.width, reference);
-            Check(covered > 0.95f && grown < 2f,
-                $"{frame.defName} factory picture lines up with its assembled item texture (covers {covered:0.000} of it, {grown:0.00}x its area)");
+            Check(covered > 0.95f && within > 0.98f,
+                $"{frame.defName} factory picture lines up with its assembled item texture (covers {covered:0.000} of it; {within:0.000} of the picture lies within the texture grown by the outline)");
             rifle.Destroy();
         }
 

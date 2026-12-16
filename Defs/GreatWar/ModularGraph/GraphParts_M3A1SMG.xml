@@ -18,6 +18,7 @@
     <chamberRound>1385,203</chamberRound>
     <muzzle>1920,240</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <firingHand>790,440</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.75</retractedSupport><extendedSupport>0.75</extendedSupport><retractedLengthMeters>0.28</retractedLengthMeters><extendedLengthMeters>0.28</extendedLengthMeters></stock>
     <internalStats><aimStability>2.1</aimStability><aimSpeed>0.9</aimSpeed><mechanicalPrecision>1.5</mechanicalPrecision><momentOfInertia>0.009</momentOfInertia><massPositionMeters>0.01</massPositionMeters><lengthExtensionMeters>0.2</lengthExtensionMeters></internalStats>
     <layers>
