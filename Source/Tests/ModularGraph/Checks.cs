@@ -147,7 +147,13 @@ public sealed partial class Checks : GameComponent
             GraphWeaponAssembly assembly = comp.Assembly;
             Check(assembly.nodes.All(n => n.supported), frame.defName + " resolves every factory part");
             List<string> twoParents = assembly.nodes.Where(n => n.links.Count > 1).Select(n => n.def.slot).OrderBy(s => s).ToList();
-            if (frame.family == "AR15")
+            if (frame.defName == "HDG_Frame_AR15_M27IAR")
+            {
+                // Short-stroke piston: the piston hangs from the gas block and the quad rail floats on the barrel nut.
+                Check(twoParents.SequenceEqual(new[] { "bolt_carrier" }),
+                    frame.defName + " carries only the piston carrier on two parents; the piston and free-float rail hang from the gas block and barrel nut");
+            }
+            else if (frame.family == "AR15")
             {
                 Check(twoParents.Except(new[] { "carry_handle", "handguard_lower" }).SequenceEqual(new[] { "bolt_carrier", "gas_tube", "handguard" }),
                     frame.defName + " carries the bolt carrier, gas tube and handguard on two parents" + (twoParents.Contains("carry_handle") ? " (and the carrying handle on both rail positions)" : ""));

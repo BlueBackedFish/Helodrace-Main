@@ -25,4 +25,6 @@
   <HD_Gun_Switchblade600Launcher_TurretGun.description>Switchblade 600 체공탄을 발사하는 휴대식 발사관입니다. 발사된 탄은 먼 거리의 표적을 상부에서 공격합니다.</HD_Gun_Switchblade600Launcher_TurretGun.description>
   <HD_Gun_MK18_Weapon.label>MK18</HD_Gun_MK18_Weapon.label>
   <HD_Gun_MK18_Weapon.description>자유 부동식 레일, 확대경을 겸한 홀로그램 조준경, 수직 손잡이, 소음기를 갖춘 단총신 5.56mm 근접전 카빈입니다.</HD_Gun_MK18_Weapon.description>
+  <HD_Gun_M27IAR_Weapon.label>M27 IAR</HD_Gun_M27IAR_Weapon.label>
+  <HD_Gun_M27IAR_Weapon.description>HK416D에서 파생된 미 해병대의 5.56mm 보병 자동소총입니다. 냉간 단조한 16.5인치 자유 부동식 중총열과 쇼트 스트로크 가스 피스톤 방식으로 지속 자동사격을 감당하면서도 카빈의 취급성을 유지합니다.</HD_Gun_M27IAR_Weapon.description>
 </LanguageData>
