@@ -25,7 +25,7 @@ Box is the texture's place on the canvas: left, top, width, height.
 |---|---|---|---|---|---|---|
 | trigger | `Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Trigger` | 853, 199, 68, 77 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 886.5, 202.2 | - |
 | magazine | `Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Magazine` | 1029, 191, 111, 177 | fixed | `slot:magazine` x, y, rot, visible | - | - |
-| body | `Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Body` | 100, 48, 2175, 402 | fixed | - | - | - |
+| body | `Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Body` | 100, 48, 2171, 402 | fixed | - | - | - |
 | operating_slide | `Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_OperatingSlide` | 1094, 64, 108, 67 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 91.4 px (3.80 cm) |
 
 ## Clips now (placeholders)

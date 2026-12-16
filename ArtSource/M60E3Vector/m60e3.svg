@@ -107,14 +107,14 @@
       <g id="kra_30_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2482.5825 272.4357)">
         <path id="kra_30" fill="#575757" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M10.1587 0L0 10.0575L5.94 16.2L16.065 6.04125C15.4519 3.5684 12.8249 0.535739 10.1587 0Z" />
       </g>
-      <g id="kra_31_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2465.1406 302.4975)">
-        <path id="kra_31" fill="#5c5c5c" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M3.84453 1.37423L1.3414 3.9561L0.317652 2.87048C-0.861148 0.976995 1.523 -0.849868 2.86578 0.423602Z" />
+      <g id="kra_31_place" transform="matrix(2.569192 -0.000000 0.000000 2.569192 -241.7025 -1216.0766)">
+        <circle id="kra_31" cx="1053.429" cy="596.676" r="3.958" fill="#5c5c5c" stroke="#000000" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-opacity="0" stroke-width="0" />
       </g>
-      <g id="kra_32_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2513.6354 302.1012)">
-        <path id="kra_32" fill="#5c5c5c" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M3.93246 1.47122L1.33933 3.99684L0.360583 2.96747C-0.923057 0.738496 1.52763 -0.875436 2.90871 0.520591Z" />
+      <g id="kra_32_place" transform="matrix(2.569192 -0.000000 0.000000 2.569192 -241.7025 -1216.0766)">
+        <circle id="kra_32" cx="1072.284" cy="596.584" r="4.035" fill="#5c5c5c" stroke="#000000" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-opacity="0" stroke-width="0" />
       </g>
-      <g id="kra_33_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2524.6004 333.6159)">
-        <path id="kra_33" fill="#505050" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M14.13 0.397185L0 14.7972L8.55 19.6122L20.52 7.37218C22.412 4.92459 17.6327 -1.67631 14.13 0.397185Z" />
+      <g id="kra_33_place" transform="matrix(2.569192 -0.000000 0.000000 2.569192 -241.7025 -1216.0766)">
+        <path id="kra_33" d="M 1099.035,627.313 L 1052.128,627.242 L 1058.027,649.281 L 1097.832,649.274 L 1100.310,648.191 L 1102.320,645.835 L 1103.763,642.605 L 1104.541,638.899 L 1101.795,635.118 L 1101.795,631.661 L 1101.795,628.926 L 1101.795,627.313 Z" fill="#505050" stroke="#000000" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-opacity="0" stroke-width="0" />
       </g>
       <g id="kra_34_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2481.1446 381.7687)">
         <path id="kra_34" fill="#555555" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M1.755 0L6.705 2.205L9.7425 7.56L7.515 10.035L0 1.53Z" />
@@ -128,8 +128,8 @@
       <g id="kra_37_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2556.3040 306.6435)">
         <path id="kra_37" fill="#5c5c5c" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M1.06875 0.00230622L0 1.03731C4.39615 1.60587 5.57763 4.72401 6.55874 8.00105L7.77374 6.92105C7.49222 3.0379 6.28405 -0.097228 1.06875 0.00230622Z" />
       </g>
-      <g id="kra_38_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2623.6559 251.0017)">
-        <path id="kra_38" fill="#5c5c5c" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M12.5325 0.231977L0 13.327C5.28298 12.9467 8.17368 18.6005 7.41376 21.517L20.1206 8.23635C21.7637 5.8916 16.7628 -1.38421 12.5325 0.231977Z" />
+      <g id="kra_38_place" transform="matrix(2.569192 -0.000000 0.000000 2.569192 -241.7025 -1216.0766)">
+        <path id="kra_38" d="M 1135.267,592.234 L 1093.126,592.696 L 1095.956,595.998 L 1097.629,599.656 L 1098.290,603.478 L 1098.087,607.271 L 1097.166,610.845 L 1095.675,614.008 L 1093.760,616.568 L 1091.569,618.334 L 1134.785,617.860 L 1134.785,616.629 L 1134.785,614.019 L 1134.785,610.437 L 1134.785,606.292 L 1134.785,601.992 L 1134.785,597.943 L 1134.785,594.555 L 1134.785,592.234 Z" fill="#5c5c5c" stroke="#000000" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-opacity="0" stroke-width="0" />
       </g>
       <g id="kra_39_place" transform="matrix(4.177326 4.270065 -4.270065 4.177326 2566.0247 359.6523)">
         <path id="kra_39" fill="#5c5c5c" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M0.37125 0.81L1.09125 0L1.9125 1.26C1.3498 1.80053 0.741664 2.17444 0 2.05875C0.186813 1.6425 0.465665 1.22625 0.37125 0.81Z" />

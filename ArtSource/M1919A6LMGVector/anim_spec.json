@@ -182,5 +182,56 @@
     "barrelInches": "24",
     "muzzleDevice": "HDG_MuzzleDevice_ConeHider",
     "roundsPerMinute": "500"
-  }
+  },
+  "edit_shapes": [
+    {
+      "shapes": [
+        3
+      ],
+      "box": [
+        760,
+        675,
+        1225,
+        686
+      ],
+      "y": 680
+    },
+    {
+      "shapes": [
+        3
+      ],
+      "box": [
+        760,
+        715,
+        1225,
+        725
+      ],
+      "y": 720
+    },
+    {
+      "shapes": [
+        4
+      ],
+      "box": [
+        760,
+        685,
+        1225,
+        695.5
+      ],
+      "y": 690
+    },
+    {
+      "shapes": [
+        4
+      ],
+      "box": [
+        760,
+        696,
+        1225,
+        705
+      ],
+      "y": 698
+    }
+  ],
+  "edit_shapes_note": "the legacy jacket's top edge ran 3.3 px down toward the muzzle over a level bottom edge; the jacket and its highlight set parallel to the bore"
 }

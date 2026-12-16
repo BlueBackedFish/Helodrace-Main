@@ -23,7 +23,7 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| front | `Weapons/ModularGraph/SprMOne/HDG_SprMOne_Front` | 632, 126, 2888, 271 | fixed | - | - | - |
+| front | `Weapons/ModularGraph/SprMOne/HDG_SprMOne_Front` | 632, 126, 2886, 271 | fixed | - | - | - |
 | magazine | `Weapons/ModularGraph/SprMOne/HDG_SprMOne_Magazine` | 3075, 204, 443, 29 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
 | trigger | `Weapons/ModularGraph/SprMOne/HDG_SprMOne_Trigger` | 882, 246, 127, 98 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 945.4, 252.2 | - |
 | body | `Weapons/ModularGraph/SprMOne/HDG_SprMOne_Body` | 100, 121, 3229, 442 | fixed | - | - | - |

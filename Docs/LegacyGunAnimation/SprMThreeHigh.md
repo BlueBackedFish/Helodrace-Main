@@ -23,7 +23,7 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| front | `Weapons/ModularGraph/SprMThreeHigh/HDG_SprMThreeHigh_Front` | 628, 130, 2649, 261 | fixed | - | - | - |
+| front | `Weapons/ModularGraph/SprMThreeHigh/HDG_SprMThreeHigh_Front` | 628, 130, 2648, 261 | fixed | - | - | - |
 | trigger | `Weapons/ModularGraph/SprMThreeHigh/HDG_SprMThreeHigh_Trigger` | 876, 243, 126, 97 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 938.8, 248.8 | - |
 | wood | `Weapons/ModularGraph/SprMThreeHigh/HDG_SprMThreeHigh_Wood` | 100, 135, 3154, 416 | fixed | - | - | - |
 | breechblock | `Weapons/ModularGraph/SprMThreeHigh/HDG_SprMThreeHigh_Breechblock` | 1080, 102, 289, 64 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1363.5, 133.7 | swing 85 deg |

@@ -3,15 +3,10 @@
   <defs id="defs" />
   <sodipodi:namedview id="namedview" inkscape:document-units="px" />
   <g id="ref_legacy" inkscape:label="ref_legacy" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
-    <image id="ref_legacy_image" xlink:href="../../Textures/Weapons/GreatWar/KragJorgensen.png" preserveAspectRatio="none" x="-34.1823" y="-1350.4" width="3271.49" height="3271.49" style="image-rendering:optimizeSpeed;opacity:0.6" />
-    <desc>legacy art at k=2.5559 (canvas = legacy * k + (-34.18, -1350.40))</desc>
-  </g>
+    <image id="ref_legacy_image" xlink:href="../../Textures/Weapons/GreatWar/KragJorgensen.png" preserveAspectRatio="none" x="-34.1823" y="-1350.4" width="3271.49" height="3271.49" style="image-rendering:optimizeSpeed;opacity:0.6" /><desc>legacy art at k=2.5559 (canvas = legacy * k + (-34.18, -1350.40))</desc></g>
   <g id="ref_photo" inkscape:label="ref_photo" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true" />
   <g id="datums" inkscape:label="datums" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
-    <line id="datum_BUTT_X" inkscape:label="BUTT_X" x1="100" y1="0" x2="100" y2="586" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
-    <line id="datum_MUZZLE_X" inkscape:label="MUZZLE_X" x1="3098.53" y1="0" x2="3098.53" y2="586" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
-    <line id="datum_BORE_Y" inkscape:label="BORE_Y" x1="0" y1="121" x2="3199" y2="121" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
-  </g>
+    <line id="datum_BUTT_X" inkscape:label="BUTT_X" x1="100" y1="0" x2="100" y2="586" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" /><line id="datum_MUZZLE_X" inkscape:label="MUZZLE_X" x1="3098.53" y1="0" x2="3098.53" y2="586" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" /><line id="datum_BORE_Y" inkscape:label="BORE_Y" x1="0" y1="121" x2="3199" y2="121" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" /></g>
   <g id="parts" inkscape:label="parts" inkscape:groupmode="layer" style="display:inline">
     <g id="g_kragjorgensen_bolt" inkscape:label="g_kragjorgensen_bolt">
       <g id="kra_3_place" transform="matrix(5.253671 4.295031 -4.295031 5.253671 1036.3529 -126.0705)">
@@ -41,11 +36,11 @@
       <g id="kra_9_place" transform="matrix(5.253671 4.295031 -4.295031 5.253671 939.6490 126.5821)">
         <path id="kra_9" fill="#9f8160" fill-rule="evenodd" stroke="none" stroke-width="0.4248" stroke-linecap="square" stroke-linejoin="bevel" d="M2.32876 21.6L5.90626 19.485L8.33626 19.9125L9.86626 21.8925L13.0388 22.365L16.5825 22.2412L20.1038 20.5312L23.4563 16.7737L25.4813 12.4875L25.11 9.315L22.8938 6.2775L21.7688 3.9375L22.3988 1.5525L22.3763 0L14.6812 6.88499L14.2425 8.35311L16.6725 7.22249L18.1744 6.95249L19.8787 7.13811L21.1275 7.59374L22.3256 8.74124L22.8487 10.0575L23.0681 12.3356L22.815 13.6519L22.14 14.9006L21.2625 16.2L20.1487 17.3981L18.8494 18.8325L16.9931 19.71L14.8669 20.1825L13.0275 20.1825L11.1544 18.6469L10.2937 16.875L10.2431 14.3606L11.0869 12.4537L11.9644 9.02811L10.1587 7.60499L0 18.9Z" />
       </g>
-      <g id="kra_10_place" transform="matrix(5.253671 4.295031 -4.295031 5.253671 2989.7768 84.1152)">
-        <path id="kra_10" fill="#474747" fill-rule="evenodd" stroke="none" stroke-width="0.4248" stroke-linecap="square" stroke-linejoin="bevel" d="M0 9.585L2.835 13.185L14.4 3.645L11.25 0Z" />
+      <g id="kra_10_place" transform="matrix(2.555853 -0.000000 -0.000000 2.555853 -34.1823 -1350.4043)">
+        <path id="kra_10" d="M 1167.044,580.971 L 1166.821,593.135 L 1206.451,592.960 L 1206.451,580.174 Z" fill="#474747" stroke="none" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-width="1.12786" />
       </g>
-      <g id="kra_11_place" transform="matrix(5.253671 4.295031 -4.295031 5.253671 2422.2239 -450.4781)">
-        <path id="kra_11" fill="#606060" fill-rule="evenodd" stroke="none" stroke-width="0.4248" stroke-linecap="square" stroke-linejoin="bevel" d="M127.44 0L132.705 4.86L4.725 110.295L0 103.41Z" />
+      <g id="kra_11_place" transform="matrix(2.555853 -0.000000 -0.000000 2.555853 -34.1823 -1350.4043)">
+        <path id="kra_11" d="M 1224.377,566.263 L 1224.377,585.101 L 785.456,586.761 L 787.313,564.668 Z" fill="#606060" stroke="none" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-width="1.12786" />
       </g>
     </g>
     <g id="g_kragjorgensen_trigger" inkscape:label="g_kragjorgensen_trigger">
@@ -90,8 +85,8 @@
       <g id="kra_25_place" transform="matrix(5.253671 4.295031 -4.295031 5.253671 1023.3617 236.8288)">
         <circle id="kra_25" r="0.359999999999999" cx="0.359999999999999" cy="0.359999999999999" fill="none" stroke="#848281" stroke-width="0.4248" stroke-linecap="square" stroke-linejoin="bevel" />
       </g>
-      <g id="kra_26_place" transform="matrix(5.253671 4.295031 -4.295031 5.253671 3023.1516 49.0810)">
-        <path id="kra_26" fill="#474747" fill-rule="evenodd" stroke="none" stroke-width="0.4248" stroke-linecap="square" stroke-linejoin="bevel" d="M0 2.53125L2.19375 7.65L8.2125 2.64375L6.85125 1.1475L6.1425 1.31625L4.55625 0L3.78 0.135Z" />
+      <g id="kra_26_place" transform="matrix(2.555853 -0.000000 -0.000000 2.555853 -34.1823 -1350.4043)">
+        <path id="kra_26" d="M 1191.955,552.764 L 1187.863,566.973 L 1208.506,566.796 L 1208.506,561.433 L 1206.623,560.589 L 1205.575,555.218 L 1203.752,554.191 Z" fill="#474747" stroke="none" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-width="1.12786" />
       </g>
     </g>
     <g id="g_kragjorgensen_bolt_handle" inkscape:label="g_kragjorgensen_bolt_handle">

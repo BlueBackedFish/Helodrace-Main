@@ -70,7 +70,7 @@
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Barrel</texPath>
         <offset>1345,48</offset>
-        <size>1413,120</size>
+        <size>1412,120</size>
         <layer>7</layer>
       </li>
       <li>
@@ -98,7 +98,7 @@
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Magazine</texPath>
         <offset>1344,122</offset>
-        <size>1409,49</size>
+        <size>1405,49</size>
         <layer>8</layer>
       </li>
     </layers>

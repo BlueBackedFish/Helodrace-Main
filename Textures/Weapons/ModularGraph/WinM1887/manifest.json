@@ -19,7 +19,7 @@
       "file": "HDG_WinM1887_Body.png",
       "x": 107,
       "y": 136,
-      "w": 2952,
+      "w": 2947,
       "h": 633,
       "method": "K",
       "notes": "legacy shapes [3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]"
@@ -58,7 +58,7 @@
       "w": 448,
       "h": 282,
       "method": "K",
-      "notes": "legacy shapes [6, 7]"
+      "notes": "legacy shapes [6, 7, 'added']"
     },
     "g_winm1887_trigger": {
       "file": "HDG_WinM1887_Trigger.png",

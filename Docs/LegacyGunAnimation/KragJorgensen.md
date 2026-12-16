@@ -28,7 +28,7 @@ Box is the texture's place on the canvas: left, top, width, height.
 | bolt | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Bolt` | 851, 75, 441, 96 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 216.4 px (9.00 cm) |
 | receiver | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Receiver` | 857, 75, 518, 147 | fixed | - | - | - |
 | magazine | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Magazine` | 1055, 139, 227, 56 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| fittings | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Fittings` | 858, 73, 2241, 248 | fixed | - | - | - |
+| fittings | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Fittings` | 858, 73, 2238, 248 | fixed | - | - | - |
 | trigger | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Trigger` | 933, 224, 42, 76 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 953.8, 227.6 | - |
 | body | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_Body` | 102, 59, 2953, 478 | fixed | - | - | - |
 | bolt_handle | `Weapons/ModularGraph/KragJorgensen/HDG_KragJorgensen_BoltHandle` | 913, 121, 68, 128 | BoltHandle | `pose` `lift`: 0..1 of the swing, turned about the pivot; then moves back with `carrier` | 954.8, 138.1 | swing 55 deg |

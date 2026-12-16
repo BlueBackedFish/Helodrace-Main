@@ -23,8 +23,8 @@
       <g id="g_m1918a2har_body_backing" transform="matrix(2.553953 -0.107042 0.107042 2.553953 -135.7809 -1079.9709)">
         <rect id="g_m1918a2har_body_backing_0" x="465" y="598" width="40" height="10" style="fill:#545454;stroke:none" />
       </g>
-      <g id="kra_5_place" transform="matrix(5.190341 5.184151 -5.184151 5.190341 2197.4595 -565.9448)">
-        <path id="kra_5" fill="#585858" fill-rule="evenodd" d="M157.995 0L0 156.668L6.0075 161.865L163.215 4.815Z" />
+      <g id="kra_5_place" transform="matrix(2.556195 -0.000000 0.000000 2.556195 -68.7089 -1149.9130)">
+        <path id="kra_5" d="M 1207.765,548.878 L 568.806,546.566 L 570.464,569.302 L 1207.765,569.241 Z" fill="#585858" fill-rule="evenodd" />
       </g>
       <g id="kra_6_place" transform="matrix(5.190341 5.184151 -5.184151 5.190341 1939.0703 -249.7900)">
         <path id="kra_6" fill="#585858" fill-rule="evenodd" d="M110.498 0L0 110.666L4.00501 114.221L114.615 3.78Z" />
@@ -62,8 +62,8 @@
       <g id="kra_17_place" transform="matrix(5.190341 5.184151 -5.184151 5.190341 2516.4419 323.5686)">
         <path id="kra_17" fill="#777777" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M0.860625 0L0 1.08L2.295 3.5775L4.28625 1.4175Z" />
       </g>
-      <g id="kra_18_place" transform="matrix(5.190341 5.184151 -5.184151 5.190341 2855.2296 175.0241)">
-        <path id="kra_18" fill="#777777" fill-rule="evenodd" d="M13.2187 0L0 12.33L7.23375 18.9562L19.6987 5.985Z" />
+      <g id="kra_18_place" transform="matrix(2.556195 -0.000000 0.000000 2.556195 -68.7089 -1149.9130)">
+        <path id="kra_18" d="M 1171.214,545.132 L 1118.857,543.360 L 1120.107,571.485 L 1171.214,570.427 Z" fill="#777777" fill-rule="evenodd" />
       </g>
       <g id="kra_19_place" transform="matrix(5.190341 5.184151 -5.184151 5.190341 2881.7911 288.3367)">
         <path id="kra_19" fill="#777777" fill-rule="evenodd" d="M3.13877 0L4.59002 1.78875L2.66625 4.05L0 1.65375Z" />

@@ -22,8 +22,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger</texPath>
-        <offset>985,282</offset>
-        <size>66,64</size>
+        <offset>985,240</offset>
+        <size>66,106</size>
         <layer>1</layer>
         <motion>Lever</motion>
         <pivot>1374.3,239.2</pivot>
@@ -32,23 +32,23 @@
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Stock</texPath>
         <offset>100,192</offset>
-        <size>1234,381</size>
+        <size>928,381</size>
         <layer>2</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever</texPath>
         <offset>760,217</offset>
-        <size>652,233</size>
-        <layer>3</layer>
+        <size>651,233</size>
+        <layer>4</layer>
         <motion>Lever</motion>
         <pivot>1374.3,239.2</pivot>
         <swing>-45</swing>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Breech</texPath>
-        <offset>1161,180</offset>
-        <size>206,44</size>
-        <layer>4</layer>
+        <offset>1245,184</offset>
+        <size>120,40</size>
+        <layer>5</layer>
         <motion>Lever</motion>
         <pivot>1374.3,239.2</pivot>
         <swing>-45</swing>
@@ -57,21 +57,21 @@
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Receiver</texPath>
         <offset>934,92</offset>
         <size>484,186</size>
-        <layer>5</layer>
+        <layer>6</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Hammer</texPath>
         <offset>904,148</offset>
         <size>103,51</size>
-        <layer>6</layer>
+        <layer>7</layer>
         <motion>Hammer</motion>
         <pivot>990.5,190.1</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body</texPath>
-        <offset>1013,60</offset>
-        <size>1901,176</size>
-        <layer>7</layer>
+        <offset>1011,60</offset>
+        <size>1901,179</size>
+        <layer>8</layer>
       </li>
     </layers>
     <sockets>
@@ -91,9 +91,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine</texPath>
-        <offset>1165,223</offset>
-        <size>250,121</size>
-        <layer>8</layer>
+        <offset>1165,213</offset>
+        <size>250,131</size>
+        <layer>3</layer>
       </li>
     </layers>
     <parents>

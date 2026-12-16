@@ -87,7 +87,7 @@
       "g_m60e3_trigger",
       "g_m60e3_operating_handle"
     ],
-    "note": "drawing order, bottom first: moving parts below the body, the body, moving parts above it"
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
     [

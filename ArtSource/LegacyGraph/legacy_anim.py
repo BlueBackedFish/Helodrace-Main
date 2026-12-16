@@ -31,7 +31,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 
 from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
-from kra_shapes import load_shapes  # noqa: E402
+from kra_shapes import analyse, load_shapes  # noqa: E402
 from svg_extract import INK_NS, SODI_NS, XLINK_NS, family_paths, q  # noqa: E402
 
 PX_PER_CM = 24.04592
@@ -300,19 +300,22 @@ def art(family):
         gid = spec.key(name)
         groups[name] = ET.SubElement(layer, q("g"), {"id": gid, "{%s}label" % INK_NS: gid})
     levelled, turn = spec.level()
+    edited = edit_shapes(spec, shapes)
+    scale = a @ np.linalg.inv(spec.straighten())   # levelled .kra px -> canvas
     for n, (_, op, el, m) in enumerate(shapes):
         if n in drop:
             continue
-        groups[moving.get(n, "body")].append(copy_shape(el, a @ turn @ m if n in levelled else a @ m, op, n))
-    # Exposed parts the legacy drawing left out (ShapeIntent workflow), drawn in .kra px as rects.
+        if n in edited:
+            groups[moving.get(n, "body")].append(copy_shape(edited[n], scale, op, n))
+        else:
+            groups[moving.get(n, "body")].append(copy_shape(el, a @ turn @ m if n in levelled else a @ m, op, n))
+    # Exposed parts the legacy drawing left out (ShapeIntent workflow), drawn in .kra px as drawn: rects,
+    # polygons and circles, each filled and optionally stroked.
     for name, p in spec["parts"].items():
         if p.get("draw_kra"):
             g = ET.SubElement(groups[name], q("g"), {"id": "%s_added" % spec.key(name), "transform": matrix_attr(a)})
             for i, r in enumerate(p["draw_kra"]):
-                x, y, w, h = r["rect"]
-                ET.SubElement(g, q("rect"), {"id": "%s_added_%d" % (spec.key(name), i), "x": "%g" % x, "y": "%g" % y,
-                                              "width": "%g" % w, "height": "%g" % h, "rx": "%g" % r.get("rx", 0),
-                                              "style": "fill:%s;stroke:none" % r["fill"]})
+                g.append(added_shape(r, "%s_added_%d" % (spec.key(name), i)))
     # Backing under the whole body where two legacy shapes meet with an anti-aliased hairline that a
     # moving part used to cover (spec ``body_backing_kra``: rects in .kra px).
     if spec.get("body_backing_kra"):
@@ -335,11 +338,232 @@ def art(family):
     return check_run(family, out_dir=os.path.join(spec.dir, "review"))
 
 
+def added_shape(r, eid):
+    """One drawn-in shape of ``draw_kra``: rect [x, y, w, h] (rx), poly [[x, y], ...] or circle [cx, cy, r]."""
+    style = "fill:%s;stroke:%s;stroke-width:%g;stroke-linejoin:round" % (
+        r.get("fill", "none"), r.get("stroke", "none"), r.get("stroke_px", 0))
+    if "rect" in r:
+        x, y, w, h = r["rect"]
+        return ET.Element(q("rect"), {"id": eid, "x": "%g" % x, "y": "%g" % y, "width": "%g" % w, "height": "%g" % h,
+                                      "rx": "%g" % r.get("rx", 0), "style": style})
+    if "circle" in r:
+        cx, cy, rad = r["circle"]
+        return ET.Element(q("circle"), {"id": eid, "cx": "%g" % cx, "cy": "%g" % cy, "r": "%g" % rad, "style": style})
+    # poly: one ring, or rings (the first the outline, the rest holes, filled even-odd).
+    rings = r["poly"] if isinstance(r["poly"][0][0], (list, tuple)) else [r["poly"]]
+    return ET.Element(q("path"), {"id": eid, "style": style + ";fill-rule:evenodd",
+                                  "d": " ".join("M " + " L ".join("%g,%g" % tuple(v) for v in ring) + " Z" for ring in rings)})
+
+
+def added_box(r):
+    """Box [x0, y0, x1, y1] of one ``draw_kra`` shape in .kra px."""
+    if "rect" in r:
+        x, y, w, h = r["rect"]
+        return [x, y, x + w, y + h]
+    if "circle" in r:
+        cx, cy, rad = r["circle"]
+        return [cx - rad, cy - rad, cx + rad, cy + rad]
+    pts = np.array([v for ring in (r["poly"] if isinstance(r["poly"][0][0], (list, tuple)) else [r["poly"]]) for v in ring])
+    return [pts[:, 0].min(), pts[:, 1].min(), pts[:, 0].max(), pts[:, 1].max()]
+
+
+MUZZLE_REACH = 0.04  # of the butt-to-muzzle span: a shape ending this close to the muzzle is at the muzzle end
+CURVE_DEPTH = 8      # .kra px behind a shape's front a rounded end may bulge
+MUZZLE_BAND = 30     # .kra px above and below the bore a muzzle face may reach (sights stay as drawn)
+FACE_DEG = 10.0      # a front face this close to vertical was meant square to the bore
+
+
+def edit_shapes(spec, shapes):
+    """Legacy shapes redrawn as levelled polygons where their nodes are moved: {shape: path element in levelled
+    .kra px}. Two kinds of edit:
+
+    - every muzzle end squared: on a shape ending within ``MUZZLE_REACH`` of the muzzle, a front face
+      within ``FACE_DEG`` of vertical inside the bore band is set upright at its mean x, and a rounded end there
+      set flat between its two corners (a side view shows a
+      cut barrel end as a vertical line; the legacy drawing leaned some of them);
+    - ``edit_shapes`` [{shapes, box [x0, y0, x1, y1], x | y}] in levelled .kra px: the nodes inside the box take
+      the given x or y (a barrel jacket's edges set level, a shape trimmed to a new outline).
+    """
+    S = spec.straighten()
+    levelled, turn = spec.level()
+    x0, x1 = spec["span_kra"]
+    by = spec["bore_kra_y"]
+    drop = {int(n) for n in spec.get("drop", {})}
+    rules = spec.get("edit_shapes", [])
+    cuts = spec.get("cut_shapes", {})   # {shape: [shapes cut out of it]}
+    out, work = {}, {}
+    for n, (layer, op, el, m) in enumerate(shapes):
+        if n in drop:
+            continue
+        M = S @ (turn @ m if n in levelled else m)
+        info, subs = analyse(layer, el, M)
+        if not subs:
+            continue
+        if info["fill"] in ("none", None):
+            # A blob drawn as a few nodes under a thick round stroke (a screw head): a circle of its stroke colour.
+            if (spec.get("round_parts", True) and info["stroke"] not in ("none", None) and info["stroke_px"] >= 3
+                    and info["nodes"] <= 4 and "line" not in info["form"]):
+                P = np.array([p for sub in subs for p in sub["pts"]], float)
+                w, h = np.ptp(P[:, 0]), np.ptp(P[:, 1])
+                if max(w, h) + info["stroke_px"] <= ROUND_MAX:
+                    c = P.min(0) + [w / 2, h / 2]
+                    out[n] = ET.Element(q("circle"), {"id": el.get("id") or "kra_%d" % n, "cx": "%.3f" % c[0], "cy": "%.3f" % c[1],
+                                                      "r": "%.3f" % ((w + h) / 4 + info["stroke_px"] / 2), "fill": info["stroke"]})
+            continue
+        changed = False
+        right = max(p[0] for sub in subs for p in sub["pts"])
+        if right >= x1 - MUZZLE_REACH * (x1 - x0) and spec.get("square_muzzle", True):
+            band = lambda y: by - MUZZLE_BAND <= y <= by + MUZZLE_BAND
+            for sub in subs:
+                P, cv = sub["pts"], sub["curve"]
+                k = len(P)
+                # Straight faces leaning off vertical.
+                for i in range(k if sub["closed"] else k - 1):
+                    j = (i + 1) % k
+                    if cv[j]:
+                        continue
+                    a, b = P[i], P[j]
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    if abs(dy) < 3 or max(a[0], b[0]) < right - 4 or not (band(a[1]) and band(b[1])):
+                        continue
+                    if 0.1 < np.degrees(np.arctan2(abs(dx), abs(dy))) < FACE_DEG:
+                        xm = (a[0] + b[0]) / 2
+                        P[i], P[j] = np.array([xm, a[1]]), np.array([xm, b[1]])
+                        changed = True
+                # Rounded faces (a cylinder end drawn as a bulge): the curve and its two corners set flat.
+                i = 0
+                while i < k:
+                    if not (cv[i] and P[i][0] >= right - CURVE_DEPTH and band(P[i][1])):
+                        i += 1
+                        continue
+                    run = [(i - 1) % k]
+                    while i < k and cv[i] and P[i][0] >= right - CURVE_DEPTH and band(P[i][1]):
+                        run.append(i)
+                        i += 1
+                    if len(run) >= 4 and abs(P[run[-1]][1] - P[run[0]][1]) >= 6:
+                        xm = (P[run[0]][0] + P[run[-1]][0]) / 2
+                        for r_ in run:
+                            P[r_] = np.array([xm, P[r_][1]])
+                        changed = True
+        for r in rules:
+            if n not in r["shapes"]:
+                continue
+            bx0, by0, bx1, by1 = r["box"]
+            for sub in subs:
+                for i, p in enumerate(sub["pts"]):
+                    if bx0 <= p[0] <= bx1 and by0 <= p[1] <= by1:
+                        sub["pts"][i] = np.array([r.get("x", p[0]), r.get("y", p[1])])
+                        changed = True
+        if str(n) in spec.get("replace_shapes", {}):
+            # The shape's outline redrawn by hand (.kra px as drawn): rings, the first the outline, the rest holes.
+            R = S @ (turn if n in levelled else np.eye(3))
+            subs = [{"pts": [(R @ [x, y, 1])[:2] for x, y in ring], "curve": [False] * len(ring), "closed": True}
+                    for ring in spec["replace_shapes"][str(n)]["rings"]]
+            changed = True
+        for c in cuts.get(str(n), []):
+            # A shape drawn under this one shows through a hole of its outline (the hole's nodes kept inside the
+            # outline, so the even-odd fill never paints outside it).
+            cl, _, cel, cm = shapes[c]
+            _, csubs = analyse(cl, cel, S @ (turn @ cm if c in levelled else cm))
+            outer = np.array(subs[0]["pts"])
+            for csub in csubs:
+                subs.append({"pts": [_inside(np.array(p, float), outer) for p in csub["pts"]],
+                             "curve": [False] * len(csub["pts"]), "closed": True})
+            changed = True
+        circle = _round_part(info, subs) if spec.get("round_parts", True) else None
+        work[n] = [el, M, subs, changed, circle]
+    # A thin shape laid on a squared muzzle-end shape (a highlight stripe) is cut back to that shape's new front.
+    def extent(subs):
+        a = np.array([p for sub in subs for p in sub["pts"]])
+        return a[:, 0].min(), a[:, 1].min(), a[:, 0].max(), a[:, 1].max()
+    squared = [n for n, w in work.items() if w[3]]
+    for n, w in work.items():
+        ax0, ay0, ax1, ay1 = extent(w[2])
+        for b in squared:
+            if b == n or b > n:   # only a shape drawn over the squared one
+                continue
+            bx0, by0_, bx1, by1_ = extent(work[b][2])
+            if by0_ <= ay0 and ay1 <= by1_ and ax0 > bx0 and bx1 < ax1 <= bx1 + CURVE_DEPTH:
+                for sub in w[2]:
+                    sub["pts"] = [np.array([min(p[0], bx1), p[1]]) for p in sub["pts"]]
+                w[3] = True
+    for n, (el, M, subs, changed, circle) in work.items():
+        if circle is not None:
+            e = ET.Element(q("circle"), {"id": el.get("id") or "kra_%d" % n, "cx": "%.3f" % circle[0],
+                                         "cy": "%.3f" % circle[1], "r": "%.3f" % circle[2]})
+        elif not changed:
+            continue
+        else:
+            e = None
+        d = " ".join("M " + " L ".join("%.3f,%.3f" % (p[0], p[1]) for p in sub["pts"]) + (" Z" if sub["closed"] else "")
+                     for sub in subs)
+        if e is None:
+            e = ET.Element(q("path"), {"id": el.get("id") or "kra_%d" % n, "d": d})
+        sw = float(el.get("stroke-width", 0) or 0) * np.sqrt(abs(np.linalg.det(M[:2, :2])))
+        for k in ("fill", "stroke", "fill-rule", "stroke-linejoin", "stroke-linecap", "opacity", "fill-opacity",
+                  "stroke-opacity", "style"):
+            if el.get(k) is not None:
+                e.set(k, el.get(k))
+        if el.get("stroke-width") is not None:
+            e.set("stroke-width", "%g" % sw)
+        if str(n) in cuts or str(n) in spec.get("replace_shapes", {}):
+            e.set("fill-rule", "evenodd")
+        out[n] = e
+    return out
+
+
+def _inside(p, poly):
+    """p, or the nearest point of the closed polygon's outline when p lies outside it."""
+    x, y = p
+    inside = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    if inside:
+        return p
+    best, bd = p, 1e9
+    for i in range(len(poly)):
+        a, b = poly[i - 1], poly[i]
+        ab = b - a
+        t = np.clip(np.dot(p - a, ab) / max(np.dot(ab, ab), 1e-9), 0, 1)
+        q_ = a + t * ab
+        d = np.hypot(*(p - q_))
+        if d < bd:
+            best, bd = q_, d
+    return best
+
+
+ROUND_MAX = 16       # .kra px: a small part no wider than this...
+ROUND_FILL = (0.66, 0.9)   # ...filling this share of its box (a circle fills 0.785, a square 1, a triangle 0.5)...
+ROUND_ASPECT = 1.3   # ...and about as tall as wide, drawn as a many-sided polygon, is a round part (screw, pin)
+
+
+def _round_part(info, subs):
+    """(cx, cy, r) when a legacy shape is a round part drawn as a polygon, so it is redrawn as a circle of the
+    same area; None otherwise (already a circle, a line, or not round)."""
+    if info["element"] in ("circle", "ellipse") or len(subs) != 1 or not subs[0]["closed"] or "line" in info["form"]:
+        return None
+    P = np.array(subs[0]["pts"], float)
+    if len(P) < 5:
+        return None
+    w, h = np.ptp(P[:, 0]), np.ptp(P[:, 1])
+    if max(w, h) > ROUND_MAX or max(w, h) < 2.5 or max(w, h) / max(min(w, h), 1e-6) > ROUND_ASPECT:
+        return None
+    x, y = P[:, 0], P[:, 1]
+    a = 0.5 * (np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+    if not ROUND_FILL[0] <= abs(a) / (w * h) <= ROUND_FILL[1]:
+        return None
+    cx = np.sum((x + np.roll(x, -1)) * (x * np.roll(y, -1) - np.roll(x, -1) * y)) / (6 * a)
+    cy = np.sum((y + np.roll(y, -1)) * (x * np.roll(y, -1) - np.roll(x, -1) * y)) / (6 * a)
+    return (cx, cy, np.sqrt(abs(a) / np.pi))
+
+
 def _part_box(spec, name):
     boxes = shape_boxes(spec)
     p = spec["parts"][name]
     b = [boxes[n] for n in p.get("shapes", [])]
-    b += [[r["rect"][0], r["rect"][1], r["rect"][0] + r["rect"][2], r["rect"][1] + r["rect"][3]] for r in p.get("draw_kra", [])]
+    b += [added_box(r) for r in p.get("draw_kra", [])]
     b = np.array(b)
     return [b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()]
 

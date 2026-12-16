@@ -27,13 +27,15 @@
       "draw_kra": [
         {
           "rect": [
-            505,
-            590,
-            80,
-            16
+            538,
+            592,
+            46,
+            14
           ],
-          "fill": "#4a4a4a",
-          "rx": 1.5
+          "fill": "#585858",
+          "rx": 1.5,
+          "stroke": "#3a3a3a",
+          "stroke_px": 0.6
         }
       ],
       "draw_kra_note": "the breech bolt's lower lug and the carrier, hidden in the receiver until the lever throws them down"
@@ -43,35 +45,38 @@
         4,
         17
       ],
-      "rides": "lever"
+      "rides": "lever",
+      "draw_kra": [
+        {
+          "poly": [
+            [
+              439.5,
+              635.5
+            ],
+            [
+              447.3,
+              631.5
+            ],
+            [
+              452.5,
+              612
+            ],
+            [
+              445,
+              612
+            ]
+          ],
+          "fill": "#3e3e3e"
+        }
+      ],
+      "draw_kra_note": "the trigger's stem from the blade up through the guard into the receiver; the blade as drawn"
     },
     "stock": {
       "shapes": [
         5,
         6,
         7
-      ],
-      "draw_kra": [
-        {
-          "rect": [
-            560,
-            601,
-            12,
-            8
-          ],
-          "fill": "#606060"
-        },
-        {
-          "rect": [
-            432,
-            626,
-            12,
-            8
-          ],
-          "fill": "#606060"
-        }
-      ],
-      "draw_kra_note": "the receiver underside at the lever pivot and behind the trigger, uncovered when the lever is thrown"
+      ]
     },
     "lever": {
       "shapes": [
@@ -110,12 +115,12 @@
   "order": [
     "trigger",
     "stock",
+    "magazine",
     "lever",
     "breech",
     "receiver",
     "hammer",
-    "body",
-    "magazine"
+    "body"
   ],
   "travel_cm": 0,
   "travel_source": "no bolt part: the bolt is drawn into the receiver",
@@ -203,5 +208,281 @@
       "muzzle"
     ],
     "note": "the legacy drawing set the barrel, its sights and the forearm 0.52 deg muzzle-up from the receiver; turned about the breech so the bore runs level"
-  }
+  },
+  "replace_shapes": {
+    "8": {
+      "rings": [
+        [
+          [
+            422.8,
+            635.0
+          ],
+          [
+            354.9,
+            655.8
+          ],
+          [
+            350.2,
+            658.5
+          ],
+          [
+            348.6,
+            663.7
+          ],
+          [
+            347.2,
+            668.5
+          ],
+          [
+            352.0,
+            686.3
+          ],
+          [
+            356.5,
+            686.3
+          ],
+          [
+            359.6,
+            689.4
+          ],
+          [
+            365.0,
+            692.3
+          ],
+          [
+            369.0,
+            692.7
+          ],
+          [
+            440.9,
+            671.5
+          ],
+          [
+            447.1,
+            670.2
+          ],
+          [
+            459.5,
+            668.8
+          ],
+          [
+            464.7,
+            668.4
+          ],
+          [
+            470.0,
+            666.3
+          ],
+          [
+            482.5,
+            658.0
+          ],
+          [
+            486.5,
+            654.7
+          ],
+          [
+            509.6,
+            651.0
+          ],
+          [
+            508.6,
+            640
+          ],
+          [
+            507.39,
+            633.34
+          ],
+          [
+            507.86,
+            628.36
+          ],
+          [
+            509.58,
+            624.39
+          ],
+          [
+            513.34,
+            619.58
+          ],
+          [
+            515.69,
+            617.17
+          ],
+          [
+            521.12,
+            614.68
+          ],
+          [
+            540.81,
+            613.6
+          ],
+          [
+            546.37,
+            614.4
+          ],
+          [
+            552.87,
+            618.21
+          ],
+          [
+            557.21,
+            620.39
+          ],
+          [
+            563.23,
+            619.25
+          ],
+          [
+            566.99,
+            613.64
+          ],
+          [
+            564.22,
+            607.72
+          ],
+          [
+            576.82,
+            608.8
+          ],
+          [
+            600.62,
+            610.0
+          ],
+          [
+            602.1,
+            607.9
+          ],
+          [
+            562.5,
+            604.1
+          ],
+          [
+            515.0,
+            608.1
+          ],
+          [
+            487.6,
+            612.1
+          ],
+          [
+            460.6,
+            615.8
+          ],
+          [
+            460.5,
+            622.3
+          ],
+          [
+            457.5,
+            624.3
+          ],
+          [
+            424.9,
+            634.4
+          ]
+        ],
+        [
+          [
+            419.4,
+            647.6
+          ],
+          [
+            413.9,
+            645.5
+          ],
+          [
+            359.4,
+            661.6
+          ],
+          [
+            357.0,
+            665.0
+          ],
+          [
+            357.8,
+            667.0
+          ],
+          [
+            359.9,
+            680.4
+          ],
+          [
+            365.4,
+            684.9
+          ],
+          [
+            420.8,
+            669.8
+          ],
+          [
+            425.9,
+            664.4
+          ],
+          [
+            426.3,
+            656.7
+          ],
+          [
+            423.4,
+            650.5
+          ]
+        ],
+        [
+          [
+            472.2,
+            624.7
+          ],
+          [
+            429.8,
+            638.3
+          ],
+          [
+            436.2,
+            649.0
+          ],
+          [
+            447.8,
+            655.0
+          ],
+          [
+            459.5,
+            656.0
+          ],
+          [
+            468.2,
+            651.7
+          ],
+          [
+            474.3,
+            645.4
+          ],
+          [
+            478.4,
+            635.2
+          ],
+          [
+            477.2,
+            628.1
+          ]
+        ]
+      ],
+      "note": "the legacy lever as drawn, with the plate the box magazine covered cut away along the magazine's edge (1 px under it); the magazine is drawn below the lever"
+    }
+  },
+  "edit_shapes": [
+    {
+      "shapes": [
+        20
+      ],
+      "box": [
+        567,
+        600,
+        612,
+        611.5
+      ],
+      "y": 603.5
+    }
+  ],
+  "edit_shapes_note": "the magazine's top edge raised 2 px under the receiver, where the lever plate used to fill the seam"
 }

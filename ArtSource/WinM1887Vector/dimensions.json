@@ -81,7 +81,7 @@
     },
     "g_winm1887_receiver": {
       "method": "K",
-      "notes": "legacy shapes [6, 7]"
+      "notes": "legacy shapes [6, 7, 'added']"
     },
     "g_winm1887_magazine": {
       "method": "K",

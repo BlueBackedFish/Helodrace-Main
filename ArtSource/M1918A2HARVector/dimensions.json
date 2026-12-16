@@ -96,7 +96,7 @@
       "g_m1918a2har_trigger",
       "g_m1918a2har_bolt"
     ],
-    "note": "drawing order, bottom first: moving parts below the body, the body, moving parts above it"
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
     [

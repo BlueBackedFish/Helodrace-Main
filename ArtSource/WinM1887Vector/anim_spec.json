@@ -58,7 +58,20 @@
       "shapes": [
         6,
         7
-      ]
+      ],
+      "draw_kra": [
+        {
+          "circle": [
+            389.5,
+            485.5,
+            3.6
+          ],
+          "fill": "#6e6e6e",
+          "stroke": "#3e3e3e",
+          "stroke_px": 0.6
+        }
+      ],
+      "draw_kra_note": "the lever's pivot pin, where the lever hangs from the receiver"
     },
     "magazine": {
       "shapes": [

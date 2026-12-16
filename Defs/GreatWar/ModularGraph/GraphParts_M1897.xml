@@ -31,7 +31,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Under</texPath>
         <offset>1261,110</offset>
-        <size>1248,97</size>
+        <size>1247,97</size>
         <layer>2</layer>
       </li>
       <li>
@@ -57,7 +57,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Bolt</texPath>
         <offset>1083,115</offset>
-        <size>188,63</size>
+        <size>188,64</size>
         <layer>7</layer>
         <motion>BoltCarrier</motion>
       </li>

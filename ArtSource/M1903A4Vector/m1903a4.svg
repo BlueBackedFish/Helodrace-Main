@@ -19,7 +19,7 @@
         <path id="kra_5" fill="#606060" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M2.3625 67.1625L5.0625 70.065L4.995 70.6725L3.81375 71.6512L3.20625 71.9212L1.04625 72.1237L0 72.6975L0.7425 74.4862L2.3625 76.6462L4.42125 78.165L5.56875 77.1525L5.90625 75.87L6.2775 74.8237L7.695 73.575L9.95625 75.9712L93.1838 0L61.1213 17.3475L57.8138 19.44L46.5413 28.89L48.4313 31.185L16.1663 58.995L14.6813 57.1275L6.58126 64.215L6.22126 63.7425Z" />
       </g>
       <g id="g_m1903a4_lower_added" transform="matrix(2.556283 -0.079888 0.079888 2.556283 -267.7191 -1276.7705)">
-        <rect id="g_m1903a4_lower_added_0" x="466" y="590" width="24" height="9" rx="0" style="fill:#474747;stroke:none" />
+        <rect id="g_m1903a4_lower_added_0" x="466" y="590" width="24" height="9" rx="0" style="fill:#474747;stroke:none;stroke-width:0;stroke-linejoin:round" />
       </g>
     </g>
     <g id="g_m1903a4_bolt" inkscape:label="g_m1903a4_bolt">
@@ -34,8 +34,8 @@
       <g id="kra_8_place" transform="matrix(4.733728 4.072344 -4.072344 4.733728 1131.3432 120.4954)">
         <path id="kra_8" fill="#474747" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M0 19.6537L4.1175 24.4687L28.4062 3.51L25.8075 0L23.2087 0.23625Z" />
       </g>
-      <g id="kra_9_place" transform="matrix(4.733728 4.072344 -4.072344 4.733728 2611.6823 114.9186)">
-        <path id="kra_9" fill="#717171" fill-rule="evenodd" stroke="#474747" stroke-width="0.0072" stroke-linecap="square" stroke-linejoin="bevel" d="M25.1437 0L0 21.33L4.01625 25.6837L6.6825 24.2662L29.025 4.62375L28.62 2.66625L26.8312 0.43875Z" />
+      <g id="kra_9_place" transform="matrix(2.557531 0.000000 -0.000000 2.557531 -217.3896 -1328.6974)">
+        <path id="kra_9" d="M 1152.712,604.493 L 1072.209,603.937 L 1072.711,618.390 L 1079.903,620.012 L 1152.533,619.231 L 1155.018,614.963 L 1155.018,607.992 Z" fill="#717171" stroke="#474747" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-width="0.0175792" />
       </g>
     </g>
     <g id="g_m1903a4_magazine" inkscape:label="g_m1903a4_magazine">

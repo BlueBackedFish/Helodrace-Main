@@ -10,7 +10,7 @@
   <g id="parts" inkscape:label="parts" inkscape:groupmode="layer" style="display:inline">
     <g id="g_henry_breech" inkscape:label="g_henry_breech">
       <g id="g_henry_breech_added" transform="matrix(2.484872 0.000000 0.000000 2.484872 -161.4086 -1295.4983)">
-        <rect id="g_henry_breech_added_0" x="452" y="592" width="40" height="14" rx="1.5" style="fill:#3a342d;stroke:none" />
+        <rect id="g_henry_breech_added_0" x="452" y="592" width="40" height="14" rx="1.5" style="fill:#3a342d;stroke:none;stroke-width:0;stroke-linejoin:round" />
       </g>
     </g>
     <g id="g_henry_trigger" inkscape:label="g_henry_trigger">
@@ -42,13 +42,13 @@
       </g>
     </g>
     <g id="g_henry_barrel" inkscape:label="g_henry_barrel">
-      <g id="kra_9_place" transform="matrix(4.799923 3.762521 -3.762521 4.799923 1882.5844 -607.6311)">
-        <path id="kra_9" fill="#4b2d1a" fill-rule="evenodd" stroke="none" stroke-width="0.0072" stroke-linecap="square" stroke-linejoin="bevel" d="M0 142.762L9.21375 154.271L190.159 12.465L185.254 7.155L186.784 5.85L183.319 1.53L174.274 0L172.384 1.485L172.429 8.325L23.1188 124.83L21.1388 121.995L4.57876 133.875L6.96376 137.205Z" />
+      <g id="kra_9_place" transform="matrix(2.484872 0.000000 0.000000 2.484872 -161.4086 -1295.4983)">
+        <path id="kra_9" d="M 606.409,552.589 L 606.780,588.772 L 1170.305,588.833 L 1170.305,571.149 L 1174.443,570.945 L 1174.443,557.354 L 1159.212,540.703 L 1153.313,540.709 L 1143.043,553.990 L 678.218,552.957 L 678.686,544.482 L 628.710,542.356 L 628.274,552.399 Z" fill="#4b2d1a" stroke="none" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-width="0.0176716" />
       </g>
     </g>
     <g id="g_henry_magazine" inkscape:label="g_henry_magazine">
-      <g id="kra_10_place" transform="matrix(4.799923 3.762521 -3.762521 4.799923 1878.0646 -556.6000)">
-        <path id="kra_10" fill="#271308" fill-rule="evenodd" stroke="none" stroke-width="0.0072" stroke-linecap="square" stroke-linejoin="bevel" d="M0 141.728L180.607 0L186.345 5.3775L4.7925 147.769Z" />
+      <g id="kra_10_place" transform="matrix(2.484872 0.000000 0.000000 2.484872 -161.4086 -1295.4983)">
+        <path id="kra_10" d="M 606.155,571.129 L 1171.097,570.828 L 1171.097,589.904 L 606.266,590.054 Z" fill="#271308" stroke="none" fill-rule="evenodd" stroke-linejoin="bevel" stroke-linecap="square" stroke-width="0.0176716" />
       </g>
     </g>
     <g id="g_henry_body" inkscape:label="g_henry_body">
@@ -76,8 +76,8 @@
       <g id="kra_18_place" transform="matrix(4.799923 3.762521 -3.762521 4.799923 483.7947 -126.5088)">
         <path id="kra_18" fill="#925841" fill-rule="evenodd" stroke="#e3a859" stroke-width="0.0072" stroke-linecap="square" stroke-linejoin="bevel" d="M0 89.5725C4.20252 93.0849 8.26385 97.3032 12.3525 101.385L58.2975 37.395L65.7225 34.425L70.4475 29.025L83.6775 5.4L77.3325 0L67.0725 19.305L66.1275 21.735L63.9675 23.76L62.2125 24.435L56.6775 24.3L54.6525 24.84L52.0875 27L10.2375 72.225L13.0725 74.79Z" />
       </g>
-      <g id="kra_19_place" transform="matrix(4.799923 3.762521 -3.762521 4.799923 1068.0367 211.8519)">
-        <path id="kra_19" fill="none" stroke="#271308" stroke-width="3.02292" stroke-linecap="square" stroke-linejoin="bevel" d="M0.27 0L0 0.9225L1.17 0.2925Z" />
+      <g id="kra_19_place" transform="matrix(2.484872 0.000000 0.000000 2.484872 -161.4086 -1295.4983)">
+        <circle id="kra_19" cx="494.982" cy="607.983" r="4.995" fill="#271308" />
       </g>
     </g>
   </g>

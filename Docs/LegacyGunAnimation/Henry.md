@@ -31,8 +31,8 @@ Box is the texture's place on the canvas: left, top, width, height.
 | lever | `Weapons/ModularGraph/Henry/HDG_Henry_Lever` | 734, 216, 369, 156 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1068.6, 215.3 | swing -50 deg |
 | receiver_back | `Weapons/ModularGraph/Henry/HDG_Henry_ReceiverBack` | 856, 71, 494, 189 | fixed | - | - | - |
 | hammer | `Weapons/ModularGraph/Henry/HDG_Henry_Hammer` | 896, 48, 108, 108 | Hammer | `pose` `hammer`: 0 cocked .. 38 fallen, degrees about the pivot | 976.7, 140.8 | - |
-| barrel | `Weapons/ModularGraph/Henry/HDG_Henry_Barrel` | 1345, 48, 1413, 120 | fixed | - | - | - |
-| magazine | `Weapons/ModularGraph/Henry/HDG_Henry_Magazine` | 1344, 122, 1409, 49 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
+| barrel | `Weapons/ModularGraph/Henry/HDG_Henry_Barrel` | 1345, 48, 1412, 120 | fixed | - | - | - |
+| magazine | `Weapons/ModularGraph/Henry/HDG_Henry_Magazine` | 1344, 122, 1405, 49 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
 | body | `Weapons/ModularGraph/Henry/HDG_Henry_Body` | 100, 72, 1249, 470 | fixed | - | - | - |
 
 ## Loose round in the hand (`hand:round`)
