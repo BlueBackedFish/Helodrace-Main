@@ -1,0 +1,130 @@
+{
+  "weapon": "M1A1SMG",
+  "source": "ArtSource/M1A1SMGVector/m1a1smg.svg",
+  "canvas_px": [
+    2200,
+    820
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 81.3
+    },
+    "barrel_length": {
+      "in": 10.5
+    },
+    "source": "US Submachine Gun cal .45 M1A1 published specifications (32 in overall, 10.5 in barrel); every other length from the legacy shapes"
+  },
+  "legacyScale": 2.5518,
+  "parts": {
+    "g_m1a1smg_barrel": {
+      "file": "HDG_M1A1SMG_Barrel.png",
+      "x": 1371,
+      "y": 159,
+      "w": 684,
+      "h": 89,
+      "method": "K",
+      "notes": "legacy shapes [4, 5, 6]"
+    },
+    "g_m1a1smg_bolt": {
+      "file": "HDG_M1A1SMG_Bolt.png",
+      "x": 1068,
+      "y": 190,
+      "w": 243,
+      "h": 33,
+      "method": "C",
+      "notes": "added: the bolt side face seen in the ejection port, moves with the cocking knob"
+    },
+    "g_m1a1smg_cocking_knob": {
+      "file": "HDG_M1A1SMG_CockingKnob.png",
+      "x": 1094,
+      "y": 202,
+      "w": 43,
+      "h": 43,
+      "method": "K",
+      "notes": "legacy shapes [21, 22]"
+    },
+    "g_m1a1smg_forend": {
+      "file": "HDG_M1A1SMG_Forend.png",
+      "x": 1384,
+      "y": 221,
+      "w": 587,
+      "h": 105,
+      "method": "K",
+      "notes": "legacy shapes [34, 36, 37]"
+    },
+    "g_m1a1smg_frame": {
+      "file": "HDG_M1A1SMG_Frame.png",
+      "x": 604,
+      "y": 281,
+      "w": 569,
+      "h": 134,
+      "method": "K",
+      "notes": "legacy shapes [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]"
+    },
+    "g_m1a1smg_grip": {
+      "file": "HDG_M1A1SMG_Grip.png",
+      "x": 831,
+      "y": 334,
+      "w": 202,
+      "h": 239,
+      "method": "K",
+      "notes": "legacy shapes [33]"
+    },
+    "g_m1a1smg_magazine": {
+      "file": "HDG_M1A1SMG_Magazine.png",
+      "x": 1158,
+      "y": 241,
+      "w": 98,
+      "h": 508,
+      "method": "K",
+      "notes": "legacy shapes [7, 8]"
+    },
+    "g_m1a1smg_receiver": {
+      "file": "HDG_M1A1SMG_Receiver.png",
+      "x": 584,
+      "y": 133,
+      "w": 805,
+      "h": 222,
+      "method": "K",
+      "notes": "legacy shapes [9, 10, 12, 16, 18, 19, 20, 28, 38, 39, 40, 41]"
+    },
+    "g_m1a1smg_receiver_inner": {
+      "file": "HDG_M1A1SMG_ReceiverInner.png",
+      "x": 1165,
+      "y": 192,
+      "w": 143,
+      "h": 28,
+      "method": "C",
+      "notes": "added: the receiver wall behind the ejection port (legacy shape 17)"
+    },
+    "g_m1a1smg_sling_swivels": {
+      "file": "HDG_M1A1SMG_SlingSwivels.png",
+      "x": 276,
+      "y": 305,
+      "w": 1577,
+      "h": 322,
+      "method": "K",
+      "notes": "legacy shapes [29, 30, 31]"
+    },
+    "g_m1a1smg_stock": {
+      "file": "HDG_M1A1SMG_Stock.png",
+      "x": 99,
+      "y": 284,
+      "w": 720,
+      "h": 367,
+      "method": "K",
+      "notes": "legacy shapes plus an added steel buttplate"
+    },
+    "g_m1a1smg_trigger": {
+      "file": "HDG_M1A1SMG_Trigger.png",
+      "x": 1037,
+      "y": 334,
+      "w": 74,
+      "h": 68,
+      "method": "K",
+      "notes": "legacy shapes [2]"
+    }
+  }
+}

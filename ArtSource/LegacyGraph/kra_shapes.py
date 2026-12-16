@@ -232,13 +232,10 @@ def analyse(layer, el, m):
     return info, subs
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("kra")
-    ap.add_argument("--out", required=True)
-    args = ap.parse_args()
-    os.makedirs(args.out, exist_ok=True)
-    z = zipfile.ZipFile(args.kra)
+def load_shapes(path):
+    """(canvas size, [(layer name, layer opacity 0..1, element, matrix to kra px)]) in shape-number
+    order (bottom layer first, document order inside a layer)."""
+    z = zipfile.ZipFile(path)
     mx = z.read("maindoc.xml").decode("utf-8", "replace")
     W = int(re.search(r'<IMAGE [^>]*width="(\d+)"', mx).group(1))
     H = int(re.search(r'<IMAGE [^>]*height="(\d+)"', mx).group(1))
@@ -248,15 +245,26 @@ def main():
     for t in re.findall(r"<layer [^>]*>", mx):
         g = lambda k, t=t: (re.search(" " + k + r'="([^"]*)"', t) or [None, ""])[1]
         if g("nodetype") == "shapelayer" and g("visible") == "1":
-            items.append((g("name"), g("filename")))
-    shapes = []
+            items.append((g("name"), g("filename"), int(g("opacity") or 255) / 255.0))
+    out = []
     k = res / 72.0  # Krita stores shape layers in pt
-    for name, fn in reversed(items):  # maindoc lists the top layer first
+    for name, fn, opacity in reversed(items):  # maindoc lists the top layer first
         svg = ET.fromstring(z.read("%s/layers/%s.shapelayer/content.svg" % (root, fn)))
         found = []
         walk(svg, np.diag([k, k, 1.0]), found, name)
-        for layer, el, m in found:
-            shapes.append(analyse(layer, el, m))
+        out += [(layer, opacity, el, m) for layer, el, m in found]
+    return (W, H), out, len(items)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("kra")
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    (W, H), found, n_layers = load_shapes(args.kra)
+    items = range(n_layers)
+    shapes = [analyse(layer, el, m) for layer, _, el, m in found]
     report = []
     sheet = Image.new("RGB", (W, H), (155, 162, 150))
     dr = ImageDraw.Draw(sheet)
