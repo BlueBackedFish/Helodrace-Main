@@ -223,6 +223,19 @@ namespace Helodrace.ModernWar.ModularGraph
             float fireball = s.Fireball;
             int seed = variant * 7919 + 13;
             float aspect = w / (float)h;
+            // Each port jet's direction and reach are the same for every pixel of the frame.
+            int jetCount = s.device.jets.Count;
+            var jetCos = new float[jetCount];
+            var jetSin = new float[jetCount];
+            var jetLength = new float[jetCount];
+            for (int j = 0; j < jetCount; j++)
+            {
+                GraphMuzzleJet jet = s.device.jets[j];
+                float a = jet.angle * Mathf.Deg2Rad;
+                jetCos[j] = MathF.Cos(a);
+                jetSin[j] = MathF.Sin(a);
+                jetLength[j] = (0.2f + 0.45f * jet.strength) * (0.5f + 0.6f * strength + 0.35f * grow);
+            }
             for (int py = 0; py < h; py++)
             {
                 float ny = py / (float)h;
@@ -233,12 +246,11 @@ namespace Helodrace.ModernWar.ModularGraph
                     float nx = px / (float)w;
                     float edge = edgeY * Smooth(MathF.Min(nx, 1f - nx) / 0.05f);
                     float x = (nx - FlashMuzzle.X) * aspect * FlashCoordHeight;
-                    float turbulence = Fbm(x * 9f - t * 4f, y * 9f + t * 1.5f, seed);
                     float density = strength * Jet(x, y, coneLength, tanSpread, 0.025f);
-                    foreach (GraphMuzzleJet jet in s.device.jets)
+                    for (int j = 0; j < jetCount; j++)
                     {
-                        float a = jet.angle * Mathf.Deg2Rad, cos = MathF.Cos(a), sin = MathF.Sin(a);
-                        float length = (0.2f + 0.45f * jet.strength) * (0.5f + 0.6f * strength + 0.35f * grow);
+                        GraphMuzzleJet jet = s.device.jets[j];
+                        float cos = jetCos[j], sin = jetSin[j], length = jetLength[j];
                         // Gas leaves along the device's slots, which run back from its tip.
                         for (int slot = 0; slot < 3; slot++)
                         {
@@ -256,8 +268,12 @@ namespace Helodrace.ModernWar.ModularGraph
                         float fx = x - coneLength * 0.55f, radius = 0.08f + 0.2f * Smooth(t / 0.7f);
                         density += fireball * 1.1f * MathF.Exp(-(fx * fx + y * y) / (radius * radius)) * Smooth((t - 0.1f) / 0.3f);
                     }
-                    density *= (0.45f + 1.0f * turbulence) * fade * edge;
-                    pixels[py * w + px] = FlashColor(density);
+                    // Turbulence scales the gas by at most 1.45; where even that stays under the
+                    // colour ramp's threshold the pixel is clear, so the noise is skipped there.
+                    float reach = density * fade * edge;
+                    if (reach * 1.45f < 0.0199f) continue;
+                    float turbulence = Fbm(x * 9f - t * 4f, y * 9f + t * 1.5f, seed);
+                    pixels[py * w + px] = FlashColor(reach * (0.45f + 1.0f * turbulence));
                 }
             }
             return pixels;
