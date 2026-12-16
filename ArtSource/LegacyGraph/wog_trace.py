@@ -29,6 +29,7 @@ wog_map.json "trace" section:
   "parts": {"g_stock": {"paint": {"stock": {"inside": [[x, y], ...], "levels": [4, 1]}}}}
       the object takes step levels[0] inside the canvas polygon and levels[1] outside it
   "flat_levels": {"windage_knob": 5}   one depth step for the whole object
+  "cut_behind": [["g_gas_system", "g_barrel"]]   take the upper part's pixels that lie behind the lower part out of it
   "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
 
@@ -68,6 +69,7 @@ BASE_GROW = 4     # outlines grow by BASE_GROW / SS canvas px (1 px)
 LEVELS = 6        # depth steps per material (the guide allows 4-6)
 CIRCLE_TOL = 0.35   # a loop is a circle when no point is further than this (canvas px) off it
 CIRCLE_MIN_R = 1.2  # smallest circle radius, canvas px
+CUT_EPS_CM = 0.05   # cut_behind: the lower part must be this much nearer
 SPLIT_SPAN_CM = 0.3  # a piece is cut at the bore plane only if it reaches this far to both sides
 RANGE_PCT = (0.5, 99.9)  # depth range of a material: these percentiles of its projected area
 
@@ -279,18 +281,6 @@ def raster(tris, materials):
     return mat_img, z_img, obj_img, (x0, y0)
 
 
-def section_depth(z_img, obj_img, objects):
-    """Per object and column, the object's nearest depth there (one flat colour per section)."""
-    out = z_img.copy()
-    for oi in np.unique(obj_img[obj_img >= 0]):
-        if oi not in objects:
-            continue
-        m = obj_img == oi
-        col = np.where(m, z_img, -np.inf).max(axis=0)
-        out[m] = np.broadcast_to(col, m.shape)[m]
-    return out
-
-
 def grow(mask, steps):
     out = mask.copy()
     for _ in range(steps):
@@ -385,13 +375,51 @@ def project(part_tris, cfg, materials, names):
             mat_img, z_img, obj_img, offset = raster(otris, materials)
             if not (mat_img > 0).any():
                 continue
-            if cyl is True or (cyl and names[oi] in cyl):
-                z_img = section_depth(z_img, obj_img, {oi})
-            if spec.get("flat"):
-                solid = mat_img > 0
-                z_img = np.where(solid, np.median(z_img[solid]), z_img)
             out[part][names[oi]] = (mat_img, z_img, offset)
     return out
+
+
+def tone_depths(projected, cfg):
+    """Turn the true depths into the depths used for tones (after cut_behind, which needs the true
+    ones): cylinder objects take their nearest depth per column, flat parts one median depth."""
+    specs = cfg.get("trace", {}).get("parts", {})
+    for part, objs in projected.items():
+        spec = specs.get(part, {})
+        cyl = spec.get("cylinder")
+        for name, (mat_img, z_img, offset) in list(objs.items()):
+            solid = mat_img > 0
+            if cyl is True or (cyl and name in cyl):
+                col = np.where(solid, z_img, -np.inf).max(axis=0)
+                z_img = np.where(solid, np.broadcast_to(col, z_img.shape), z_img)
+            if spec.get("flat"):
+                z_img = np.where(solid, np.median(z_img[solid]), z_img)
+            objs[name] = (mat_img, z_img, offset)
+
+
+def cut_behind(projected, pairs):
+    """For each [upper, lower] pair: pixels of the upper part that lie behind the lower part are
+    taken out of the upper part, so the lower part shows there (a sleeve drawn over a barrel that
+    actually passes in front of it in the middle). The lower part must be drawn below the upper."""
+    for upper, lower in pairs:
+        for obj, (mat_u, z_u, (ux, uy)) in list(projected.get(upper, {}).items()):
+            hu, wu = mat_u.shape
+            behind = np.zeros_like(mat_u, bool)
+            for mat_l, z_l, (lx, ly) in projected.get(lower, {}).values():
+                hl, wl = mat_l.shape
+                dx, dy = (lx - ux) * SS, (ly - uy) * SS
+                x0, y0 = max(dx, 0), max(dy, 0)
+                x1, y1 = min(dx + wl, wu), min(dy + hl, hu)
+                if x1 <= x0 or y1 <= y0:
+                    continue
+                zu = z_u[y0:y1, x0:x1]
+                zl = z_l[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+                ml = mat_l[y0 - dy:y1 - dy, x0 - dx:x1 - dx] > 0
+                behind[y0:y1, x0:x1] |= ml & (zl > zu + CUT_EPS_CM)
+            if behind.any():
+                mat_u = np.where(behind, 0, mat_u)
+                projected[upper][obj] = (mat_u, z_u, (ux, uy))
+            if not (mat_u > 0).any():
+                del projected[upper][obj]
 
 
 def depth_ranges(projected, materials):
@@ -550,6 +578,8 @@ def main():
     if args.slice_sheet:
         write_slice_sheets(model, cfg, place, args.slice_sheet)
     projected = project(part_tris, cfg, materials, names)
+    cut_behind(projected, cfg.get("trace", {}).get("cut_behind", []))
+    tone_depths(projected, cfg)
     ranges = depth_ranges(projected, materials)
     order = depth_order(part_tris, dims.canvas, dims.raw.get("assemblies", {}).get("default", []))
     for below, above in cfg.get("trace", {}).get("order", []):

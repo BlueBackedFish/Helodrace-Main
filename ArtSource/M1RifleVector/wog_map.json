@@ -357,8 +357,21 @@
       "windage_knob": 5,
       "nut_lock": 4,
       "rear_sight_nut": 3,
-      "nut_lock_spring": 3
+      "nut_lock_spring": 3,
+      "gas_cylinder": 2,
+      "gas_cylinder_lock": 3,
+      "lock_screw": 2,
+      "front_sight": 3,
+      "front_sight_bolt": 4,
+      "barrel": 4
     },
-    "flat_levels_note": "rear sight round parts each one colour: the windage knob disc lightest, its lock and centre nut darker, against the receiver wall capped at step 4"
+    "flat_levels_note": "rear sight round parts each one colour: the windage knob disc lightest, its lock and centre nut darker, against the receiver wall capped at step 4. Muzzle: the barrel and the gas cylinder tube have the same diameter, so the tube (with its rear band) is two steps darker than the barrel (step 4); the lock (3), its plug (2) and the front sight (3) each a step apart from what they touch",
+    "cut_behind": [
+      [
+        "g_m1rifle_gas_system",
+        "g_m1rifle_barrel"
+      ]
+    ],
+    "cut_behind_note": "the gas cylinder mesh wraps behind the barrel; only its rings (rear band, front sight base, lock) pass in front of the barrel, so the barrel shows between them as on the WOG model"
   }
 }
