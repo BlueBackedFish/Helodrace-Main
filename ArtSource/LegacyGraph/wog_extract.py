@@ -68,7 +68,11 @@ def local_matrix(t):
 def mesh_arrays(mesh):
     """Vertices and triangles of a Unity mesh, through UnityPy's OBJ export (handles packed formats)."""
     verts, tris = [], []
-    for line in mesh.export("obj").splitlines():
+    obj = mesh.export("obj")
+    if not isinstance(obj, str):
+        # UnityPy returns False for a mesh it cannot unpack (seen on browning_m2); the object is listed, not drawn.
+        return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int32)
+    for line in obj.splitlines():
         if line.startswith("v "):
             verts.append([float(v) for v in line.split()[1:4]])
         elif line.startswith("f "):

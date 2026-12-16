@@ -1,0 +1,428 @@
+# WOG 3D 모델 기반 총기 이관: 대상 목록과 M1 작업 절차
+
+- 작성일: 2026-12-17 (사용자 요청)
+- 요청 내용: WOG 덤프에 3D 모델이 있는 총기를 먼저 정리하고, 이 총기들은 3D 모델 기반으로 작업한다. M1 작업에서 나온 과정, 결과물 방향성, 작업 방식을 빠짐없이 기록한다. M1 작업을 완전히 자동화할 수 있을 만큼 과정을 정립한다.
+- 결정: **WOG 모델이 있는 총기는 방식 W(3D 투영, M1 Hartwell 방식)로 작업한다.**
+  - 규칙 §8과 [ShapeIntent §4](ModularWeapon_LegacyConversion_ShapeIntent.md)의 "구형 도형(K)이 있으면 K 우선"은 WOG 모델이 없는 총기에만 적용한다.
+  - 이미 K로 옮긴 애니메이션 전용 총기도 WOG 모델이 있으면 W로 다시 만들 후보다. 순서는 §1 표의 우선순위를 따른다.
+- 관련 문서:
+  - 이관 규칙: [ModularWeapon_LegacyConversion_Rules.md](ModularWeapon_LegacyConversion_Rules.md)
+  - M1 계획과 결과 기록: [ModularWeapon_LegacyConversion_M1_P320.md](ModularWeapon_LegacyConversion_M1_P320.md) Step 1·2
+  - 도형 보존 방식(K): [ModularWeapon_LegacyConversion_ShapeIntent.md](ModularWeapon_LegacyConversion_ShapeIntent.md)
+  - 작동 부품 목록: [LegacyGunAnimation_WorkingParts.md](LegacyGunAnimation_WorkingParts.md)
+  - 사용자의 M14·M27 작업 지침(저장소 밖): `C:\Users\human\.gemini\antigravity\brain\be07c50b-b231-4338-81f1-a105474f17cb\weapon_svg_workflow_guide.md`
+
+---
+
+## 1. WOG 모델이 있는 총기 목록
+
+### 1-1. WOG 덤프
+
+- 위치: `~/Desktop/WOG-dump`
+  - `assets/<모델>.unity3d`: 305개
+  - `keys.txt`: 268개
+- 키가 없는 모델은 풀 수 없다. 예: `m1895_leenavy`.
+- 푸는 도구: `wog_extract.py`. UnityPy가 있는 `python3`(UnityPy 1.25.4)로 실행한다. 기본 `python`(Inkscape 쪽)에는 UnityPy가 없다.
+- 모델과 렌더는 제3자 자산이다. 저장소에 넣지 않고 `.texture/모듈무기/<계열>/wog/`에 둔다. 저장소에는 측정값과 판단만 기록한다.
+
+### 1-2. Helodrace 총기와 WOG 모델 대응
+
+조사 방법:
+- `Defs/`의 `HD_Gun_*` 58종을 모델 이름과 대조했다.
+- 후보 모델 31개를 2026-12-17에 실제로 풀었다. 오브젝트 이름으로 형식(변형)을 확인했다.
+- 크기는 조립 상태 오브젝트의 상자 크기다. 양각대·분해 부품이 섞이면 실제보다 크다.
+
+**일치**는 같은 형식이고, **근사**는 같은 계열의 다른 형식이라 차이를 그려야 하며, **없음**은 맞는 모델이 없다는 뜻이다.
+
+| Helodrace 총기 (defName) | 가상 이름 | 지금 상태 | WOG 모델 | 대응 | 형식 차이·메모 |
+|---|---|---|---|---|---|
+| `HD_Gun_M1Garand_Weapon` | M1 Hartwell | 구형 Def 사용 중. 그래프 그림(W)은 완성, Def는 없음 | `m1_garand` | 일치 | 기준 작업(§2). 총검·조준경·뺨받침은 `custom_`이라 뺀다 |
+| `HD_Gun_M1D_Weapon` | M1D Hartwell | 구형 | `m1_garand` (+`custom_scope`) | 근사 | M1에 조준경 마운트·소염기 추가(M1 Step 8) |
+| `HD_Gun_M14_Weapon`, `HD_Gun_MK14EBR_Weapon` | M14, MK14 EBR | 그래프(모딩). 사용자가 WOG 기반으로 작성 | `m14` | 일치 / 근사 | M1 op rod 홈을 같이 넣었다(8f93468a8) |
+| `HD_Gun_M16A1_Weapon` | M16A1 | 그래프(AR-15) | `m16_a1` | 일치 | AR-15 계열은 별도 SVG 체계다(사용자 지침 §1-2) |
+| `HD_Gun_M16A2/A3/A4_Weapon` | M16A2~A4 | 그래프(AR-15) | `m16_a1` | 근사 | 가늠자·총열덮개·개머리판이 다르다 |
+| `HD_Gun_M4A1_Weapon`, `HD_Gun_MK18_Weapon` | M4A1, MK18 | 그래프(AR-15) | `m4_carbine` | 일치 / 근사 | |
+| `HD_Gun_M27IAR_Weapon` | M27 IAR | 그래프(AR-15) | `hk_416` | 근사 | M27은 HK416 계열. 사용자 지침의 M27 작업은 Tarkov `.blend`를 썼다 |
+| `HD_Gun_Henry_Weapon` | Henry rifle | 애니메이션 전용(K) | `henry_leveract_rifle` | 일치 | `bolt`, `carrier`, `carrier_feed_lever`가 있다. 노리쇠 노출 대조에 바로 쓸 수 있다 |
+| `HD_Gun_WinMNinetyFive_Weapon` | Frontier Arms M1895 | 애니메이션 전용(K, Step 11) | `winchester_1895` | 일치 | 레버 축과 노리쇠를 사진 대조로 고쳤다. 모델로 다시 확인할 것 |
+| `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 기본형은 그것을 뺀다 |
+| `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
+| `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | A4는 가늠자가 없고 조준경이 있다. 모델의 조준경 형식은 확인해야 한다 |
+| `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(K) | `springfield_m1903` | 근사 | Pedersen 장치·탄창은 모델에 없다(C로 그림) |
+| `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR | 애니메이션 전용(K) | `bar` | 일치 | 양각대·운반 손잡이가 있다 |
+| `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
+| `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | M1A1은 접는 개머리판이다(모델은 목재 개머리판) |
+| `HD_Gun_M2Carbine_Weapon` | M2 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | M2의 조정간과 30발 탄창이 없다 |
+| `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 그래프(K 시범) | `thompson` | 근사 | 모델에 `rear_sight_mount_A1`, `compensator`, `fore_grip`이 있다. 1928형 부품이 섞여 있어 오브젝트를 골라야 한다 |
+| `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 그래프 | `m3_grease_gun` | 근사 | 모델은 M3다(장전 크랭크 `retracting_handle`). M3A1은 크랭크가 없고 노리쇠 손가락 구멍이 있다 |
+| `HD_Gun_M60E3_Weapon` | M60E3 | 애니메이션 전용(K) | `m60` | 근사 | 기본 M60이다. E3의 짧은 총열덮개, 앞손잡이, 가벼운 양각대는 다르다 |
+| `HD_Gun_M249_Weapon` | M249 | 구형 모듈 | `m249_saw` | 일치 | |
+| `HD_Gun_CrowsII_M240B` | CROWS II M240B | 포탑 | `m240` | 근사 | 포탑 전용 그림이라 우선순위 낮음 |
+| `HD_Gun_M2HB_TurretGun`, `HD_Gun_CrowsII` | M2HB | 포탑 | `browning_m2` | 일치 | 메시 일부를 UnityPy가 풀지 못한다. 2026-12-17에 `wog_extract.py`가 그 메시만 건너뛰게 고쳤다 |
+| `HD_Gun_M1911_Weapon` | Ironfang M1911 | 구형 모듈 | `colt_1911` | 일치 | 권총 그래프 지원(M1 계획 Step 4)이 먼저 필요하다 |
+| `HD_Gun_Glock19Gen5_Weapon` | Glock 19 Gen5 | 구형 | `glock_19` | 근사 | 모델 세대는 확인해야 한다(Gen5는 손가락 홈이 없다) |
+| `HD_Gun_MP5_Weapon` | MP5 | 구형 모듈 | `mp5`, `hk_mp5k` | 일치 / 근사 | `mp5`는 접는 개머리판(A3)이고 레이저·조준경은 `custom_` |
+| `HD_Gun_ColtSAA_Weapon` | Ironfang SAA | 구형 | `colt_saa` | 일치 | 회전 탄창 리볼버라 새 모션이 필요하다 |
+| `HD_Gun_SWModelThree_Weapon` | W&M Model 3 | 구형 | `sw_schofield` | 근사 | Schofield는 Model 3 계열이다 |
+| `HD_Gun_M79_Weapon` | M79 | 구형 | `m79` | 일치 | |
+| `HD_Gun_ColtArmyModel1860_Weapon` | Ironfang M1860 Army | 구형 | 없음 (`colt_walker`는 1847) | 없음 | 형상 참고만 |
+| `HD_Gun_KragJorgensen_Weapon` | Graylock M1892 | 애니메이션 전용(K) | 없음 | 없음 | K 유지 |
+| `HD_Gun_WinM1887_Weapon` | Frontier Arms M1887 | 애니메이션 전용(K) | 없음 | 없음 | K 유지 |
+| `HD_Gun_SprMOne_Weapon` | Graylock M1861 | 애니메이션 전용(K) | 없음 (`harpers_ferry`는 부싯돌식 권총) | 없음 | K 유지 |
+| `HD_Gun_SprMThreeHigh_Weapon` | Graylock M1873 | 애니메이션 전용(K) | 없음 (`sharps_1874`는 다른 후장식) | 없음 | K 유지 |
+| `HD_Gun_P320_Weapon` | P320 | 구형 모듈 | 없음 (`sig_p226_x5` 등은 다른 총) | 없음 | |
+| 나머지(박격포, 곡사포, 발사기, 화염방사기, 조명탄총, 네일건, 미래 총기) | | | 없음 | 없음 | |
+
+### 1-3. 작업 우선순위 (제안)
+
+1. **애니메이션 전용 총기 중 모델이 일치하는 것.** 노출 부품과 작동부를 모델에서 바로 얻을 수 있다.
+   - Henry, M1895, M1897, M1903(SprMThree), M1918A2
+2. **같은 모델에서 파생되는 것.** 1번의 SVG를 복제한 뒤 차이 부품만 그린다(방식 B·C).
+   - M1903A4, Pedersen, M1A1·M2 카빈
+3. **근사 모델.**
+   - M1919A6, M60E3, M3A1, M1A1 Harrington
+4. **새 그래프 코드가 필요한 총기.** 권총(M1911, Glock 19), 리볼버(SAA, Model 3).
+5. **이미 그래프인 AR-15·M14 계열.** 모델 대조만 한다.
+
+---
+
+## 2. M1 Hartwell 작업 기록 (2026-12-16, 빠짐없이)
+
+### 2-1. 시간 순서: 사용자 지시, 정정, 결과
+
+| # | 사용자 지시·정정 (요지) | 한 일 | 커밋 |
+|---|---|---|---|
+| 1 | 구형 총기를 작은 수치 조정으로 신형 시스템에 옮길 규칙과 계획을 만든다. 후보는 M1(일반)과 P320(모듈) | 규칙 문서와 계획서 작성 | - |
+| 2 | 결정 사항부터 정한다 | 결정 1~7 (M1 계획서 "결정 사항") | - |
+| 3 | 수정 그림은 모두 SVG로 한다. 카메라 원근 오류(둥근 총구)를 고친다. 장전 애니메이션을 위해 볼트·작동봉을 분리한다. 512 기준 대략 그림이라 생긴 빈틈과 끊긴 직선도 고친다 | 규칙 §0·§3~§6 추가 | - |
+| 4 | Step 1 시작 | 공용 도구: `dimensions.py`, `svg_scaffold.py`, `trace_regions.py`, `svg_extract.py`, `check_art.py`, `graph_defs_common.py`, `selftest.py` | Step 1 |
+| 5 | Step 2 시작 | 치수표, 뼈대, 구형 그림 초안, 손으로 잡은 파츠 19개 | d576dcc5d |
+| 6 | 개머리판 앞끝 근처(총구 쪽)에 단차가 있어 어울리지 않는다. 리시버는 M14와 비슷하니 가져와 본다 | 가스 실린더 뒤 띠가 총열덮개 끝을 감싸게 했다. 그래프 M14의 리시버, 가늠자, 노리쇠, 작동봉 손잡이를 평행이동 (37, 77)으로 옮겼다 | 2830455d9 |
+| 7 | 임의로 대충 만들어 형상이 크게 다르다. WOG 덤프에 3D가 있으니 **대조용 시트를 만든다** | `wog_extract.py`, `wog_sheet.py`, `wog_map.json`. 차이 표 작성 | fbd5a4569 |
+| 8 | 그림을 고친다 | 파츠 19개를 모두 WOG 모델에서 투영해 다시 그렸다(`wog_trace.py`). 손그림과 M14에서 옮긴 부분은 지웠다 | 2507d6c8f |
+| 9 | (정정) 면 방향 명암(위 밝음·옆·아래 어둠)은 M14에서 정한 **Z깊이 규칙과 다르다** | 깊이 포스터화로 바꿨다: 가까울수록 밝게, 재질마다 5단, 원통은 구간마다 단색 | 05ea2f82c |
+| 10 | 리시버를 더 자세히 나눈다. M14처럼 **모든 부품을 따로 그려 색을 먼저 칠하고 합친다** | 오브젝트마다 따로 투영·채색·추적한다. 리시버 조각을 가까운 벽과 먼 벽으로 나눴다. 6단. 반 픽셀 포함 래스터 | 249703178 |
+| 11 | op rod 홈이 나올 때까지 더 나누고, **특정 레이어만 살린다** | `slices`: 리시버를 0.4 cm Z 층으로 나눠 오른쪽 벽(z ≥ 1.0)과 왼쪽 벽(z ≤ -1.0) 층만 남겼다. 층 확인용 `--slice-sheet` | cdeef2616 |
+| 12 | 개머리판은 **기존 선을 따라** 칠한다. 조준기 원형 부품은 따로 칠한다. 원으로 추정되는 것은 도형으로 바꾼다 | `paint`(구형 명암선), `flat_levels`, 원 맞춤(`<circle>`, 원호 구멍) | 0174ba4fd |
+| 13 | 총구 쪽 디테일도 잡는다 | `cut_behind`(가스 실린더가 감싼 총열이 드러나게), 맞닿은 원통의 `flat_levels` | dce2939cd |
+| 14 | 지금대로 둔다 | - | - |
+| 15 | M14 리시버에도 op rod 구멍을 낸다(M14는 볼트 후퇴 공간 때문에 리시버를 바꿨으니 고려한다). 앞 목재와 위 총열덮개 채색을 기존 그림과 비슷하게 한다 | 앞 목재와 총열덮개를 구형 그림의 수평 명암선(y 236)으로 칠했다 | 46044c475 |
+| 16 | 위 총열덮개 쪽, 리시버 앞의 op rod 홈이 M14와 M1 둘 다 없다 | `groove`: op rod가 더 앞에 있는 총열덮개 픽셀을 홈 바닥으로 칠한다. M14 원본 SVG에도 홈을 넣었다 | 8f93468a8 |
+| 17 | 가늠쇠가 각진 폴리곤이다. 곡면으로 바꾸면 끝날 것 같다. **그런데 이 방식은 생산성이 안 나온다.** 도형 의도 파악 뒤 살짝만 고치는 소극적 방식이 필요하다 | `redraw`: 가늠쇠를 반타원과 원(열쇠구멍)으로 그렸다. 이후 방식 K(ShapeIntent)를 만들었다 | 3f5f33165 |
+
+정리하면 M1은 그림까지 완성했다. Def와 애니메이션(M1 계획서 Step 3)은 하지 않았다. 게임은 아직 구형 `HD_m1garand.png`를 쓴다.
+
+### 2-2. 결과물 방향성 (사용자가 정한 것)
+
+1. **직교 측면도.**
+   - 총구, 총열 끝, 가스 실린더 끝은 수직이다.
+   - 원통의 위아래 선은 평행하다.
+   - 보어 축과 총몸 윗선은 수평이다.
+   - 원근 흔적은 "구형 외형 보존"이라는 이유로도 남기지 않는다.
+2. **실측 치수.**
+   - 배율은 24.04592 px/cm로 고정한다.
+   - 공개 제원(전장, 총열)과 WOG 모델 측정값을 쓴다.
+   - 근거 없는 값은 `"source"`에 추정이라고 적는다.
+3. **오른쪽 면.**
+   - 반대쪽(왼쪽) 부품은 보이는 벽에 그리지 않는다(먼 쪽 파츠로 보낸다).
+4. **Z깊이 명암.**
+   - 가까울수록 밝게, 재질마다 4~6단 평면으로 칠한다.
+   - 원통은 구간마다 단색이고, 굵을수록 밝다.
+   - 하이라이트 띠, 면 방향 명암, 2중 테두리, 외곽선(stroke)을 쓰지 않는다.
+   - 출처: 사용자 M14 지침 §1-1, 메모리 `weapon-art-z-depth-rules`.
+5. **부품마다 따로 그리고 칠한 뒤 합친다.** 모델 오브젝트 하나가 하위 그룹 하나다.
+6. **맞닿는 부품은 한 단계 이상 다른 색이다.** 같은 깊이라 같은 색이 되면 `flat_levels`로 떼어 놓는다.
+7. **구형 그림의 인상은 지킨다.** 목재 두 톤 명암선처럼 구형 그림에서 정체성이 되는 선은 `paint`로 옮긴다.
+8. **원으로 추정되는 윤곽은 원 도형으로 바꾼다.** 곡면은 꺾은선이 아닌 호와 베지어로 그린다.
+9. **실물에 있는 홈, 구멍, 노출 구조를 그린다.** op rod 레일 홈과 총열덮개 홈이 그 예다. 움직이는 부품이 비켜나면 드러나는 면을 끝까지 그린다.
+10. **작동부는 분리한다.** 가려진 부분까지 전체 형상을 그린다(노리쇠, 작동봉, 스프링, 송탄기, 클립, 탄, 방아쇠, 공이치기, 안전장치).
+11. **생산성.** 부품마다 손을 대는 반복을 줄여야 한다. 이 문서 §4의 자동화가 그 답이다.
+12. **자료 근거 (2026-12-17, M1895 작업에서 추가).**
+    - 추정으로 형상을 정하지 않는다.
+    - 참고자료(3D 모델, 사진, 도면)와 대조하고 출처를 기록한다.
+    - 작동 부품 목록을 먼저 만든 뒤 작업한다.
+
+### 2-3. 작업 방식 (도구와 설정)
+
+**환경**
+
+| 항목 | 값 |
+|---|---|
+| UnityPy | `python3`에 있다(1.25.4). `python3 -P ArtSource/LegacyGraph/wog_extract.py ...` |
+| 나머지 도구 | `python -I` (Inkscape가 PATH에 있다) |
+| WOG 덤프 | `~/Desktop/WOG-dump` (`keys.txt`, `assets/`) |
+| 모델 출력 | `.texture/모듈무기/<계열>/wog/` (저장소 밖) |
+| 원본 SVG | `ArtSource/<Family>Vector/<family>.svg` |
+| 설정 | `ArtSource/<Family>Vector/dimensions.json`, `wog_map.json`, `palette.json`(생성됨) |
+| 텍스처 | `Textures/Weapons/ModularGraph/<Family>/` + `manifest.json` (생성물, 손으로 고치지 않음) |
+
+**WOG 모델 구조 (M1에서 확인)**
+
+- 루트 `<모델>_hd` 아래 `receiver`가 조립 상태다.
+- `_in`, `_out`, `_cut`, `*_assembly_*`는 분해·단면용 복사본이다. `custom_`은 선택 부품(총검, 조준경)이다. `fire_muzzle`과 `guide_bullet`은 효과와 도우미다. 이것들은 모두 `exclude`로 뺀다.
+- 단위는 cm다. 축은 앞 -x, 위 +y, 오른쪽 면(보는 쪽) +z다. 다른 모델은 축을 확인해야 한다.
+- 오브젝트 원점이 WOG가 부품을 돌리는 축이다. 끝 자세의 회전축으로 쓴다.
+- 이름이 실제 기능과 다를 때가 있다. M1의 `operating_rod_handle`은 작동봉 전체이고, `operating_rod`는 탄창 쪽 멈치다. `map_note`에 적는다.
+
+**`wog_map.json` 항목 (M1 값)**
+
+| 항목 | M1 값 | 뜻 |
+|---|---|---|
+| `model`, `root`, `exclude` | `m1_garand`, `m1_garand_hd/receiver`, `custom_` `_cut` `fire_muzzle` `guide_bullet` `_assembly_` `_magazine_assembly` `_follower_rod_mechanism` `top_bullets` `bayonet` `scope_` | 조립 상태만 남긴다. 총검·조준경·분해 복사본·탄창 기구 복사본 제외 |
+| `axes`, `units_cm` | 앞 -x, 위 +y, 보는 쪽 +z / 1.0 | |
+| `align`, `breech`, `bore` | 총열 뒤끝을 `CHAMBER_X, BORE_Y`에 맞춤. 보어 높이는 총열 앞 3 cm 구간의 중심 | |
+| `map` | 그래프 파츠 19개 → 모델 오브젝트 이름 | §2-1 #7 |
+| `trace.materials` | metal, wood, brass, copper, clip 각 6색, 먼 쪽(어둠)부터 | 금속 `#1a1e25`→`#4d5767`, 목재 `#5c3a29`→`#a06951` |
+| `trace.parts.<p>.material`·`objects`·`tip`·`cylinder` | 재질, 오브젝트별 재질, 탄두 구간(탄 뒤끝에서 6.33 cm 앞부터 구리), 원통 단색 | |
+| `trace.split` | `receiver_inner` = `receiver`의 먼 쪽 | 연결 조각 단위로 나누고, 보어 평면을 양쪽으로 0.3 cm 넘게 걸치는 조각만 면 단위로 자른다 |
+| `trace.slices` | `receiver`를 0.4 cm 층으로 나눠 가까운 쪽 z ≥ 1.0, 먼 쪽 z ≤ -1.0만 남김. `top_level` 4 | op rod 레일 홈은 z 1.4..1.8 층에서 드러난다 |
+| `trace.order` | (stock, op_rod), (handguard_rear, op_rod) | 깊이 투표가 틀린 쌍을 고정한다. 작동봉은 개머리판 홈 속에 있어 개머리판 위에 그리고, 총열덮개 뒤쪽이 그 윗부분을 덮는다 |
+| `trace.paint` | 개머리판과 총열덮개를 구형 명암선 다각형 안팎으로 4단과 1단 | |
+| `trace.flat_levels` | 방향 손잡이 5, 잠금쇠 4, 너트·스프링 3, 가스 실린더 2, 잠금 3, 나사 2, 가늠쇠 3, 가늠쇠 볼트 4, 총열 4 | |
+| `trace.cut_behind` | (gas_system, barrel) | 가스 실린더 메시가 총열 뒤를 감싼다 |
+| `trace.groove` | handguard_rear by op_rod, 단계 0 | |
+| `trace.redraw` | 가늠쇠: 반타원(rx 26.1, ry 22.5)과 반지름 5 px 원 | 손으로 맞춘 경로라 다시 추적해도 유지된다 |
+
+**`wog_trace.py` 상수**
+
+| 상수 | 값 | 뜻 |
+|---|---|---|
+| `SS` | 4 | 투영 초과 표본 |
+| `LEVELS` | 6 | 재질당 깊이 단계 |
+| `RANGE_PCT` | (0.5, 99.9) | 재질 깊이 범위(투영 면적 백분위) |
+| `BASE_GROW` | 1 px | 외곽 키우기. 맞닿는 부품이 겹친다 |
+| `STEP_OPEN` | 3 px | 이보다 얇은 단계는 버린다 |
+| `EPSILON` | 0.35 px | 단순화 허용치 |
+| `MIN_AREA` / `STEP_MIN_AREA` | 1.5 / 8 px² | 이보다 작은 외곽 조각 / 깊이 단계는 버린다 |
+| `CIRCLE_TOL` / `CIRCLE_MIN_R` | 0.35 px 또는 반지름의 6% / 1.2 px | 원 판정 |
+| `CUT_EPS_CM` | 0.05 | `cut_behind` 판정 거리 |
+| `SPLIT_SPAN_CM` | 0.3 | 면 단위로 자를 조각 |
+
+**`dimensions.json` (M1)**
+
+- 캔버스 2860×620. `BUTT_X` 100, `BORE_Y` 220.
+- 모델에서 잰 기준선:
+  - `MUZZLE_X` 110.25 cm
+  - `CHAMBER_X` 49.74 cm
+  - `RECEIVER_FACE_X` 1339 px
+  - `LOWER_BAND_X` 75.8 cm
+  - `GAS_CYLINDER_X` 94.32 cm
+- `assemblies.default`: `wog_trace.py`가 깊이 투표로 쓴다.
+- `cylinders`: 보이는 총열 구간만 적는다. 약실 앞과 총구.
+- `poses` 5개: `bolt_back`(-226 px), `charge_mid`, `trigger_pulled`, `clip_entering`, `clip_ejecting`.
+  - 회전축은 WOG 오브젝트 원점이다. 방아쇠 940.6, 330.4 / 클립 1122.7, 289.3.
+- `allowGaps`: 모델 실루엣의 오목한 모서리(총몸 두 쪽의 외곽 홈, 안전장치·방아쇠울 V자 홈)만 넣는다.
+- 모델의 개머리판과 총열덮개 윗선은 직선이 아니다. 그래서 `edges` 검사와 Y 기준선 3개는 뺐다.
+
+**검증 수치 (M1 최종)**
+
+- `check_art` 실패 0. 구형 실루엣 IoU 0.621.
+- `selftest` 실패 0.
+- WOG 대조 IoU: 파츠마다 0.89–0.99, 위치 차이 0.1 cm 미만.
+  - 예외: 총몸 0.82(먼 쪽을 따로 나눔), 작동봉 스프링 0.74(가는 코일).
+- 실측: 전장 0%, 총열 +0.1%, 총몸 -0.3%.
+
+### 2-4. M1에서 생긴 문제와 해결 (자동화에서 처음부터 막을 것)
+
+| 문제 | 원인 | 해결 | 자동화 규칙 |
+|---|---|---|---|
+| 임의로 그린 형상이 실물과 크게 다름 | 근거 없이 손으로 그림 | WOG 투영 | 모델이 있으면 처음부터 투영한다. 손그림을 먼저 하지 않는다 |
+| 면 방향 명암 | 규칙 미확인 | Z깊이 포스터화 | 깊이 명암만 구현한다 |
+| 핀·손잡이가 큰 부품에 묻힘 | 파츠 단위 투영 | 오브젝트 단위 투영 | 항상 오브젝트 단위로 한다 |
+| 왼쪽 부품이 오른쪽 벽에 그려짐 | 보어 평면으로 면을 자름 | 연결 조각 단위 분리 | 조각 중심 깊이로 보내고, 걸친 조각만 자른다 |
+| 부품 사이 머리카락 틈 | 픽셀 중심 판정 | 반 픽셀 포함, 1 px 키움 | 기본값 |
+| op rod 레일 홈이 안 보임 | 벽이 한 메시라 단차가 한 색 | Z 층 나누기와 층 선택 | 층 시트를 자동으로 만들고, 단차가 드러나는 층을 판정한다(§4 S5) |
+| 작동봉 순서가 틀림 | 깊이 투표(홈 속 막대) | `order` | 홈 검출 결과로 순서를 정한다 |
+| 개머리판 명암이 구형 그림과 다름 | 깊이 단계만 씀 | `paint` 명암선 | 구형 그림에서 명암 경계를 자동으로 잰다(§4 S6) |
+| 총열이 가스 실린더에 가려짐 | 감싸는 메시 | `cut_behind` | 감싸는 쌍을 자동 검출한다 |
+| 총열과 관이 같은 색 | 같은 지름 | `flat_levels` | 맞닿은 쌍의 색 차이를 검사해 자동으로 뗀다 |
+| 총열덮개 op rod 홈 없음 | 순서상 총열덮개가 위 | `groove` | 앞에 있는 막대가 지나는 면을 자동으로 홈으로 만든다 |
+| 가늠쇠가 각짐 | 꺾은선 추적 | `redraw`(손으로 맞춘 호) | 원·타원호 맞춤을 자동으로 한다(§4 S7) |
+| 넓게 자르면 엉뚱한 곳(양각대 다리)까지 바뀜 | 규칙 범위가 넓음 | 범위 축소 | 총구 4% 안, 양 끝이 보어 대역 안인 것만 |
+| 새로 쓴 텍스처를 다른 프로그램이 잡음 | Windows 파일 잠금(Errno 22) | 임시 파일과 재시도 | 모든 쓰기는 재시도한다 |
+| 손으로 고친 SVG가 생성기로 덮어씀 | 생성기 재실행 | 빈 그룹만 채움, `--force` | 사용자가 고친 그룹은 읽기 전용으로 둔다(사용자 지침 §4) |
+
+---
+
+## 3. 이 방식을 다른 총기에 쓸 때 정해야 하는 것
+
+부품마다 판단이 들어가는 지점이다. 자동화(§4)는 이 판단을 규칙으로 바꾼다. 판단할 수 없으면 사용자 검수로 넘긴다.
+
+1. **모델 형식이 맞는지.** §1-2의 "근사"면 차이 부품 목록을 만든다.
+2. **부품 대응(`map`).** 모델 오브젝트를 그래프 파츠로 묶는다. 작동부는 따로 묶는다.
+3. **작동 부품 목록.** 움직임, 회전축, 이동량, 가려짐, 레이어 순서. 자료 출처도 적는다([작동 부품 목록](LegacyGunAnimation_WorkingParts.md) 형식).
+4. **보이는 면.** 오른쪽 면이 기본이다. 반대쪽 부품은 먼 쪽 파츠로 보낸다.
+5. **구형 그림에서 지킬 인상.** 명암선, 색.
+6. **치수 근거.** 공개 제원과 모델 측정값.
+
+---
+
+## 4. 자동화 절차 (M1 작업의 완전 자동화)
+
+모든 단계는 같은 입력이면 같은 출력을 낸다. 사람의 판단은 G1~G3 검수에서만 한다.
+
+입력은 셋이다.
+- Helodrace 총기 defName
+- WOG 모델 이름
+- 공개 제원(전장, 총열 길이)과 출처
+
+### S0. 준비 검사
+
+- UnityPy(`python3`), Inkscape, `keys.txt`에 모델 키가 있는지, 구형 PNG와 `.kra`가 있는지 확인한다.
+- 없으면 중단하고 무엇이 없는지 보고한다.
+
+### S1. 모델 풀기
+
+```
+python3 -P ArtSource/LegacyGraph/wog_extract.py <model> --out .texture/모듈무기/<family>/wog/raw
+```
+
+- 출력: `hierarchy.txt`, `meshes.npz`, `parts.json`(이름, 경로, 상자, 원점).
+- 자동 판정:
+  - 루트(`<모델>_hd`)와 조립 하위 트리를 찾는다. 분해 복사본(`_in`/`_out`/`_cut`/`_assembly_`)과 `custom_`을 뺀다.
+  - **축.** 가장 긴 상자 축이 앞뒤 축이다. 총열 오브젝트의 앞끝 방향이 앞이다. 개머리판이나 손잡이가 있는 쪽이 아래다. 보는 쪽은 오른쪽이다. 장전 손잡이나 작동봉 손잡이가 있으면 그쪽이 오른쪽이다.
+  - 풀리지 않는 메시는 건너뛰고 목록에 적는다.
+
+### S2. 부품 대응 초안 (`wog_map.json` 생성)
+
+- 이름 사전으로 오브젝트를 파츠에 묶는다. 사전 항목:
+  - barrel → `barrel`
+  - receiver / frame → `receiver`
+  - bolt / extractor / ejector / firing_pin → `bolt`
+  - operating_rod_handle / slide / charging_handle → `op_rod` 또는 `charging_handle`
+  - trigger_housing / guard → `trigger_group`
+  - trigger, hammer, safety → 각각 같은 이름 파츠
+  - stock / butt_plate → `stock`
+  - handguard / forearm → `handguard`
+  - magazine / follower / clip → `magazine`·`clip`
+  - case_N / bullet_N → `rounds`
+  - sling_swivel → `sling_swivels`
+  - front_sight / gas_cylinder → `gas_system` 또는 `front_sight`
+- 이름이 `Cylinder12`, `Object05`처럼 의미가 없는 오브젝트(M16A1, BAR, M1919 등)는 다음 순서로 묶는다.
+  1. 상자 포함 관계
+  2. 계층 부모
+  3. 이웃 부품과의 접촉
+  4. 그래도 남으면 "미배정" 목록에 넣는다.
+- 작동부는 [작동 부품 목록](LegacyGunAnimation_WorkingParts.md)을 따라 따로 묶는다.
+- 재질:
+  - stock / handguard / grip이 목재 모델이면 wood
+  - case → brass, bullet → copper
+  - 나머지 → metal
+  - 색 사다리는 M1 값을 기본으로 쓰고, 구형 그림의 평균색으로 밝기 중심만 옮긴다.
+- **G1 검수 (사용자):** 대응표와 미배정 목록, 작동 부품 목록, 반대 면 부품 목록을 확인받는다.
+
+### S3. 치수표와 뼈대
+
+- `dimensions.json`을 만든다.
+  - 캔버스: 전장 × 24.04592 px + 여백. 높이는 모델 높이에 맞춘다.
+  - `BUTT_X` 100. `BORE_Y`는 위 여백 + 보어 높이.
+  - 기준선 `MUZZLE_X`, `CHAMBER_X`, `RECEIVER_FACE_X` 등을 모델에서 잰다. `source`에 "WOG model ..."이라고 적는다.
+  - 구형 그림 `legacy`: 외곽선을 뺀 폭(`span_px`)과 k.
+  - `poses`: 작동 부품 목록의 이동량과 회전각에서 만든다. 회전축은 모델 오브젝트 원점이다.
+- 실행:
+
+```
+python -I ArtSource/LegacyGraph/svg_scaffold.py <Family>
+```
+
+### S4. 대조 시트
+
+```
+python -I ArtSource/LegacyGraph/wog_sheet.py <Family> --wog <raw> --out .texture/모듈무기/<family>/wog --svg-layer
+```
+
+- 출력은 `wog_side.png`, `wog_vs_graph.png`, `parts_sheet.png`, `wog_trace.png`, `parts.json`이다.
+- 공개 제원과 모델 전장의 차이를 표로 만든다. 1%를 넘으면 기록한다.
+
+### S5. 투영과 자동 보정
+
+```
+python -I ArtSource/LegacyGraph/wog_trace.py <Family> --wog <raw> --force --slice-sheet <dir>
+```
+
+M1에서 손으로 넣은 설정을 아래 규칙으로 자동으로 정한다. 지금 도구에 없는 규칙은 "구현 필요"로 표시했다.
+
+| 설정 | 자동 규칙 | 상태 |
+|---|---|---|
+| 오브젝트 단위 투영, 1 px 키움, 반 픽셀 포함 | 기본값 | 있음 |
+| 깊이 6단, 원통 단색 | 기본값. 원통 판정은 오브젝트 단면이 원에 가깝고 길이가 지름의 3배 이상일 때 | 원통 자동 판정은 구현 필요 |
+| `split` (가까운 벽 / 먼 벽) | 보어 평면 양쪽에 두께가 있는 큰 메시(리시버, 프레임)는 항상 나눈다 | 대상 선택은 구현 필요 |
+| `slices` | 큰 메시를 0.4 cm 층으로 자른다. 층마다 앞쪽 층에 없는 닫힌 오목 영역(홈, 레일)이 처음 드러나는 층과 벽 층만 남긴다. 두 벽 사이 층은 뺀다 | 층 선택 판정은 구현 필요 |
+| `order` | 한 파츠가 다른 파츠의 홈 안에 들어 있으면(다른 파츠 깊이가 앞뒤 양쪽으로 감쌈) 안에 있는 쪽을 감싸는 파츠 위, 홈을 덮는 파츠 아래에 둔다 | 구현 필요 |
+| `cut_behind` | 위 파츠가 아래 파츠를 감싸 실루엣 안에서 아래 파츠보다 뒤에 있는 픽셀이 30% 이상이면 자동으로 넣는다 | 구현 필요 |
+| `groove` | 움직이는 막대(작동봉, 장전 손잡이)가 고정 파츠보다 앞에 있는 겹침 픽셀이 있으면 그 파츠에 홈 바닥 단계 0을 칠한다 | 구현 필요 |
+| `flat_levels` | 맞닿은(1 px 이내) 두 오브젝트가 같은 단계면, 지름이 큰 쪽(또는 더 앞쪽)을 한 단계 밝게 한다. 둘레 4 px 안이 모두 같은 색인 작은 원형 부품도 뗀다 | 구현 필요 |
+| 원 도형 | 0.35 px 또는 반지름 6% 안이면 원 | 있음 |
+| `redraw` (곡면) | 꺾은선 구간을 원호, 타원호, 3차 베지어로 맞춘다. 오차 0.5 px 안이면 바꾼다 | 구현 필요 |
+| 총구 끝면 | 총구 쪽 끝 4% 안, 양 끝이 보어 대역 안인 면을 수직으로 세운다. 불룩한 끝은 평평하게 한다 | 구형 도형 쪽(`legacy_anim.py`)에 있음. 투영 쪽으로 옮기는 것은 구현 필요 |
+
+### S6. 구형 그림 인상 옮기기
+
+- 목재 명암선(`paint`):
+  - 구형 PNG의 목재 영역에서 열마다 밝은 색과 어두운 색의 경계 높이를 잰다.
+  - 그 높이를 그 열 목재 높이에 대한 비율로 바꾼다.
+  - 새 그림에 같은 비율로 옮기고 직선 구간으로 단순화한다(M1: 개머리 뒤끝 → 손잡이 → 총몸 앞, 총몸 앞부터는 수평 y 236).
+  - 자동화 상태: 구현 필요. M1은 손으로 쟀다.
+- 금속 색: 구형 그림의 금속 평균 명도를 6단 사다리의 3~4단에 맞춘다.
+
+### S7. 내보내기와 검사
+
+```
+python -I ArtSource/LegacyGraph/svg_extract.py <Family>
+python -I ArtSource/LegacyGraph/check_art.py <Family> --out ArtSource/<Family>Vector/review
+python -I ArtSource/LegacyGraph/selftest.py
+```
+
+- 통과 기준(규칙 §9):
+  - 이음매 틈 0
+  - 원통 직교
+  - 끝 자세 구멍 0
+  - 팔레트 밖 색 0
+  - WOG 대조 IoU 0.85 이상(가는 코일은 예외로 기록)
+  - 실측 ±1%
+- 실패하면 원인을 분류해 S5의 해당 규칙을 고친다. `allowGaps`는 모델 실루엣의 오목한 모서리일 때만 넣는다.
+- **G2 검수 (사용자):** 이 이미지들을 나란히 보낸다.
+  - 구형 그림, 새 그림, 겹침 (`compare_legacy.png`)
+  - 끝 자세 전부
+  - WOG 대조 시트
+
+### S8. Def와 애니메이션
+
+- 비모딩 구형 총기(2026-12-16 사용자 결정): 파츠를 여럿으로 나누지 않고 애니메이션만 붙인다.
+  - 본체 하나와 작동부만 둔다.
+  - `legacy_anim.py`의 frame, 파츠, 클립 생성기를 쓴다. 입력은 그 총의 `anim_spec.json`이다.
+  - 그림만 W 투영 SVG에서 렌더한 것으로 바꾼다. 투영 SVG와 이 생성기를 잇는 작업은 구현 필요다.
+- 모딩 총기(M1, M14 계열): M1 계획서 Step 3 절차.
+- 게임 검사:
+
+```
+Source/Tests/ModularGraph/Start-Checks.ps1 -RuntimeRoot .codex-staging/ModularGraph/<name>
+```
+
+  - 통과 수가 줄지 않고 실패가 0이어야 한다.
+- **G3 검수 (사용자):** 맵·모딩 창 실제 크기 스크린샷과 애니메이션 끝 자세.
+
+### S9. 기록과 커밋
+
+- 설계서의 해당 Step 아래 `#### Step N 결과 (YYYY-MM-DD)`를 쓴다.
+- 자기 변경만 `main`에 커밋한다.
+- 저장소 밖(모델, 렌더)에 둔 파일은 경로만 적는다.
+
+---
+
+## 5. 자동화를 위해 남은 도구 작업
+
+S5·S6에서 "구현 필요"로 표시한 것을 묶었다. 한 번에 하나씩 만들고, 만들 때마다 M1에 돌려서 손으로 넣은 설정을 그대로 다시 만드는지 확인한다(M1 설정이 정답 자료다).
+
+1. 대응 초안 생성기(S2). 이름 사전과 상자·접촉 규칙.
+2. 축 자동 판정(S1).
+3. 원통 자동 판정.
+4. `cut_behind`, `order`, `groove` 자동 검출.
+5. `flat_levels` 자동 분리(맞닿은 같은 색).
+6. `slices` 층 선택 판정.
+7. 곡선 맞춤(`redraw` 자동화).
+8. 구형 명암선 측정(`paint` 자동화).
+9. 투영 SVG에서 애니메이션 전용 생성기(`legacy_anim.py`)로 잇는 경로.
+10. 총구 끝면 정리를 투영 쪽에도 적용.
+
+**완료 기준:** 위 1~8로 M1을 처음부터 다시 만든 `wog_map.json`이 지금 손으로 만든 것과 같은 그림을 낸다. 파츠별 IoU 0.98 이상이고, 다른 부분은 이유를 적는다.
