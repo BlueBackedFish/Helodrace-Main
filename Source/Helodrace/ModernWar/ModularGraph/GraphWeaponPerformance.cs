@@ -32,6 +32,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public readonly List<string> missingSlots = new List<string>();
         public readonly List<GraphReliabilityFactor> factors = new List<GraphReliabilityFactor>();
         public bool HasGas { get; private set; }
+        /// <summary>A blowback bolt is installed: the action cycles without gas at the frame's rate.</summary>
+        public bool Blowback { get; private set; }
+        /// <summary>The action loads itself after each shot (a working gas system or a blowback bolt).</summary>
+        public bool SelfLoading => HasGas || Blowback;
         public float GasBalance { get; private set; }
         public GraphGasState GasState { get; private set; }
         public float RoundsPerMinute { get; private set; }
@@ -81,6 +85,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (part.gasDrive > 0f) drive = part.gasDrive;
                 if (part.bufferMass > 0f) buffer = part.bufferMass;
                 if (part.gasSystem) result.HasGas = true;
+                if (part.blowback) result.Blowback = true;
                 if (part.slot == "trigger_group") result.Burst = part.burst;
                 if (part.slot == "magazine" || part.capacity > 0) magazinePart = part;
                 if (part.slot == "barrel" && part.cartridge != null) barrelBoreMm = part.cartridge.boreMm;
@@ -137,6 +142,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 float speed = factory > 0f ? Mathf.Sqrt(balance / factory) : 1f;
                 result.RoundsPerMinute = frame.roundsPerMinute * Mathf.Clamp(speed, 0.6f, 1.4f);
             }
+            else if (result.Blowback) result.RoundsPerMinute = frame.roundsPerMinute;
 
             // A sound setup never stops; the reliability model only applies once a factor flags a fault.
             if (result.HasFault)

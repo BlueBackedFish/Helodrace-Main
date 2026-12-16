@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1A1 Harrington magazine reloads (2200x820 canvas, bore y 220). The 30-round stick magazine goes
+     straight down out of the well and the fresh one straight up into it; an empty gun is then cocked
+     with the knob on the right side (carrier 0 -> 1 -> 0, 9.27 cm). The gun fires from an open bolt;
+     the graph rest pose shows the bolt closed, so the empty reload lets the bolt run home at its end. -->
+<Defs>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1A1SMG_ReloadTactical</defName>
+    <label>M1A1 Harrington magazine change</label>
+    <family>M1A1SMG</family>
+    <kind>Reload</kind>
+    <variant>Tactical</variant>
+    <length>2.6</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.28 -8 EaseInOut</li><li>1.5 -8 EaseOut</li><li>1.58 -10.5 EaseInOut</li><li>1.7 -7.5 EaseInOut</li><li>2.2 -7.5 EaseInOut</li><li>2.55 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.28 -10 EaseInOut</li><li>1.5 -10 EaseOut</li><li>1.58 -20 EaseInOut</li><li>1.7 -10 EaseInOut</li><li>2.2 -10 EaseInOut</li><li>2.55 0</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1650 EaseInOut</li><li>0.3 1215 EaseInOut</li><li>0.5 1215 EaseIn</li><li>0.72 1215 Step</li><li>0.9 1215 EaseOut</li><li>1.5 1215 EaseInOut</li><li>1.72 1215 EaseInOut</li><li>2.5 1650 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 290 EaseInOut</li><li>0.3 700 EaseInOut</li><li>0.5 760 EaseIn</li><li>0.72 1000 Step</li><li>0.9 1100 EaseOut</li><li>1.5 720 EaseInOut</li><li>1.72 720 EaseInOut</li><li>2.5 290 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.72 0 Step</li><li>0.9 1 Step</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 930</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 420</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.5 0 EaseIn</li><li>0.72 560 Step</li><li>0.9 560 EaseOut</li><li>1.3 120 EaseIn</li><li>1.5 0</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.72 0 Step</li><li>0.9 1 Step</li></keys>
+      </li>
+    </tracks>
+    <events>
+      <li><t>0.5</t><name>MagOut</name></li>
+      <li><t>1.5</t><name>MagIn</name></li>
+      <li><t>1.5</t><name>Refill</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1A1SMG_ReloadEmpty</defName>
+    <label>M1A1 Harrington empty reload</label>
+    <family>M1A1SMG</family>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>3.1</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.24 -9 EaseInOut</li><li>1.42 -9 EaseOut</li><li>1.5 -11.5 EaseInOut</li><li>1.62 -8 EaseInOut</li><li>2.0 6 EaseInOut</li><li>2.5 6 EaseInOut</li><li>3.0 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.24 -12 EaseInOut</li><li>1.42 -12 EaseOut</li><li>1.5 -22 EaseInOut</li><li>1.62 -12 EaseInOut</li><li>2.0 -6 EaseInOut</li><li>2.5 -6 EaseInOut</li><li>3.0 0</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1650 EaseInOut</li><li>0.28 1215 EaseInOut</li><li>0.46 1215 EaseIn</li><li>0.66 1215 Step</li><li>0.84 1215 EaseOut</li><li>1.42 1215 EaseInOut</li><li>1.64 1215 EaseInOut</li><li>2.1 1650 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 290 EaseInOut</li><li>0.28 700 EaseInOut</li><li>0.46 760 EaseIn</li><li>0.66 1000 Step</li><li>0.84 1100 EaseOut</li><li>1.42 720 EaseInOut</li><li>1.64 720 EaseInOut</li><li>2.1 290 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.66 0 Step</li><li>0.84 1 Step</li></keys>
+      </li>
+      <!-- Right hand leaves the grip for the cocking knob (1115,223), draws it back the whole slot and lets go. -->
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 930</li><li>1.7 930 EaseInOut</li><li>1.98 1115 EaseInOut</li><li>2.08 1115 EaseInOut</li><li>2.34 892 EaseOut</li><li>2.5 892 EaseInOut</li><li>2.95 930</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 420</li><li>1.7 420 EaseInOut</li><li>1.98 223 EaseInOut</li><li>2.34 223 EaseOut</li><li>2.5 240 EaseInOut</li><li>2.95 420</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.46 0 EaseIn</li><li>0.66 560 Step</li><li>0.84 560 EaseOut</li><li>1.24 120 EaseIn</li><li>1.42 0</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.66 0 Step</li><li>0.84 1 Step</li></keys>
+      </li>
+      <li>
+        <target>pose</target><channel>carrier</channel>
+        <keys><li>0 0</li><li>2.08 0 EaseInOut</li><li>2.34 1 Step</li><li>2.44 1 EaseIn</li><li>2.52 0.06</li><li>2.56 0</li></keys>
+      </li>
+    </tracks>
+    <events>
+      <li><t>0.46</t><name>MagOut</name></li>
+      <li><t>0.46</t><name>MagDrop</name></li>
+      <li><t>1.42</t><name>MagIn</name></li>
+      <li><t>1.42</t><name>Refill</name></li>
+      <li><t>2.44</t><name>BoltRelease</name></li>
+      <li><t>2.56</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+</Defs>

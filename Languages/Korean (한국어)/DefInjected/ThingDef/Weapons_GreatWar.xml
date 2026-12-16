@@ -19,8 +19,6 @@
   <HD_Gun_M1911_Weapon.description>하트먼이 설계한 튼튼한 반자동 군용 권총입니다. 묵직한 권총탄과 빠른 후속 사격으로 여러 세대에 걸쳐 쓰였으며, 베세니카를 상징하는 무기로 자리 잡았습니다.</HD_Gun_M1911_Weapon.description>
   <HD_Bullet_45ACP_Proj.label>.45 ACP 보통탄</HD_Bullet_45ACP_Proj.label>
   <!-- Submachine guns -->
-  <HD_Gun_M1A1Harrington_Weapon.label>M1A1 헤링턴</HD_Gun_M1A1Harrington_Weapon.label>
-  <HD_Gun_M1A1Harrington_Weapon.description>묵직한 노리쇠와 빠른 발사속도를 가진 튼튼한 기관단총입니다. 강한 권총탄을 통제된 점사로 퍼붓습니다.</HD_Gun_M1A1Harrington_Weapon.description>
   <HD_Gun_M3A1_Weapon.label>M3A1 기관단총</HD_Gun_M3A1_Weapon.label>
   <HD_Gun_M3A1_Weapon.description>단순한 생산성과 안정적인 근거리 자동사격을 위해 만든 프레스 금속제 기관단총입니다.</HD_Gun_M3A1_Weapon.description>
   <!-- M1918A2 HAR -->
@@ -78,8 +76,6 @@
   <HD_3InchMortarShell_HE_Proj.label>3인치 박격포 고폭탄</HD_3InchMortarShell_HE_Proj.label>
   <HD_3InchMortarShell_CG_Proj.label>3인치 박격포 포토클로로겐탄</HD_3InchMortarShell_CG_Proj.label>
   <HD_Gun_M1911_Weapon.tools.0.label>손잡이</HD_Gun_M1911_Weapon.tools.0.label>
-  <HD_Gun_M1A1Harrington_Weapon.tools.0.label>개머리판</HD_Gun_M1A1Harrington_Weapon.tools.0.label>
-  <HD_Gun_M1A1Harrington_Weapon.tools.1.label>총열</HD_Gun_M1A1Harrington_Weapon.tools.1.label>
   <HD_Gun_M3A1_Weapon.tools.0.label>개머리판</HD_Gun_M3A1_Weapon.tools.0.label>
   <HD_Gun_M3A1_Weapon.tools.1.label>총열</HD_Gun_M3A1_Weapon.tools.1.label>
   <HD_Gun_M9A1_Weapon.tools.0.label>관</HD_Gun_M9A1_Weapon.tools.0.label>

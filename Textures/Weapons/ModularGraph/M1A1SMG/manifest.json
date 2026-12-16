@@ -99,14 +99,41 @@
       "method": "K",
       "notes": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes"
     },
-    "g_m1a1smg_sling_swivels": {
-      "file": "HDG_M1A1SMG_SlingSwivels.png",
-      "x": 268,
+    "g_m1a1smg_sling_base_front": {
+      "file": "HDG_M1A1SMG_SlingBaseFront.png",
+      "x": 1830,
       "y": 305,
-      "w": 1585,
-      "h": 374,
+      "w": 23,
+      "h": 30,
       "method": "K",
-      "notes": "legacy swivel bases plus loops seen face-on (the legacy edge-on front loop, 31, dropped)"
+      "notes": "legacy shapes [30]"
+    },
+    "g_m1a1smg_sling_base_rear": {
+      "file": "HDG_M1A1SMG_SlingBaseRear.png",
+      "x": 276,
+      "y": 590,
+      "w": 48,
+      "h": 37,
+      "method": "K",
+      "notes": "legacy shapes [29]"
+    },
+    "g_m1a1smg_sling_loop_front": {
+      "file": "HDG_M1A1SMG_SlingLoopFront.png",
+      "x": 1836,
+      "y": 320,
+      "w": 14,
+      "h": 49,
+      "method": "C",
+      "notes": "added: swinging front sling loop, pin at the top centre (pivot); replaces the legacy edge-on loop 31"
+    },
+    "g_m1a1smg_sling_loop_rear": {
+      "file": "HDG_M1A1SMG_SlingLoopRear.png",
+      "x": 292,
+      "y": 609,
+      "w": 14,
+      "h": 50,
+      "method": "C",
+      "notes": "added: swinging rear sling loop, pin at the top centre (pivot)"
     },
     "g_m1a1smg_stock": {
       "file": "HDG_M1A1SMG_Stock.png",

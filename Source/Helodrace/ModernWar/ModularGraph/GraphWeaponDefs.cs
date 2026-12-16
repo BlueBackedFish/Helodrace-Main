@@ -374,6 +374,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool required;
         /// <summary>Gas parts: without one the rifle only works as a manual repeater.</summary>
         public bool gasSystem;
+        /// <summary>
+        /// Blowback bolts: the bolt's own mass and spring hold the breech and the cartridge drives it back, so the action
+        /// loads itself without a gas system (submachine guns).
+        /// </summary>
+        public bool blowback;
         /// <summary>Gas blocks: the gas passed to the tube can be set; without one the rifle runs at the factory setting.</summary>
         public bool adjustableGas;
         /// <summary>Trigger groups: rounds per trigger pull (0 = automatic).</summary>

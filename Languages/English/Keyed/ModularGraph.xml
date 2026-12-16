@@ -203,6 +203,7 @@
   <HDG_Stats_FireModeBurst>Fire mode: {0}-round burst</HDG_Stats_FireModeBurst>
   <HDG_Stats_FireModeSemi>Fire mode: semi-automatic</HDG_Stats_FireModeSemi>
   <HDG_Stats_Gas>Gas system</HDG_Stats_Gas>
+  <HDG_Stats_Blowback>Blowback action: the heavy bolt and its spring hold the breech and each shot drives the bolt back, so no gas system is needed.</HDG_Stats_Blowback>
   <HDG_Stats_NoGas>No complete gas system. The rifle works only as a manual repeater.</HDG_Stats_NoGas>
   <HDG_Stats_GasSetting>Gas setting: {0}</HDG_Stats_GasSetting>
   <HDG_Stats_GasReset>Reset gas setting</HDG_Stats_GasReset>

@@ -203,6 +203,7 @@
   <HDG_Stats_FireModeBurst>사격 방식: {0}점사</HDG_Stats_FireModeBurst>
   <HDG_Stats_FireModeSemi>사격 방식: 반자동</HDG_Stats_FireModeSemi>
   <HDG_Stats_Gas>가스 계통</HDG_Stats_Gas>
+  <HDG_Stats_Blowback>블로백 작동식: 무거운 노리쇠와 스프링이 약실을 막고, 사격할 때마다 노리쇠가 밀려 후퇴하므로 가스 계통이 필요 없습니다.</HDG_Stats_Blowback>
   <HDG_Stats_NoGas>가스 계통이 완성되지 않았습니다. 수동 연발총으로만 작동합니다.</HDG_Stats_NoGas>
   <HDG_Stats_GasSetting>가스 조절: {0}</HDG_Stats_GasSetting>
   <HDG_Stats_GasReset>가스 조절 초기화</HDG_Stats_GasReset>

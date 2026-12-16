@@ -89,6 +89,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
             lines.append(f'    <bufferMass>{part["bufferMass"]:g}</bufferMass>')
         if part.get("gasSystem"):
             lines.append('    <gasSystem>true</gasSystem>')
+        if part.get("blowback"):
+            lines.append('    <blowback>true</blowback>')
         if part.get("adjustableGas"):
             lines.append('    <adjustableGas>true</adjustableGas>')
         if "burst" in part:

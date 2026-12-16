@@ -157,8 +157,12 @@ public sealed partial class Checks : GameComponent
                 Check(twoParents.Contains("top_rail"), frame.defName + " carries the EBR cantilever top rail on two parents");
             }
             GraphWeaponPerformance stats = comp.Performance;
-            Check(stats.CanFire && stats.HasGas && stats.GasState == GraphGasState.Nominal && stats.factors.Count == 0,
-                $"{frame.defName} fires with nominal gas {stats.GasBalance:0.00}, {stats.RoundsPerMinute:0} rpm, stoppage every {stats.RoundsPerStoppage:0}");
+            if (stats.Blowback)
+                Check(stats.CanFire && !stats.HasGas && stats.SelfLoading && stats.RoundsPerMinute == frame.roundsPerMinute && stats.factors.Count == 0,
+                    $"{frame.defName} cycles by blowback at {stats.RoundsPerMinute:0} rpm without a gas system");
+            else
+                Check(stats.CanFire && stats.HasGas && stats.GasState == GraphGasState.Nominal && stats.factors.Count == 0,
+                    $"{frame.defName} fires with nominal gas {stats.GasBalance:0.00}, {stats.RoundsPerMinute:0} rpm, stoppage every {stats.RoundsPerStoppage:0}");
             Check(HasHangul(rifle.def.description), frame.defName + " is translated: " + rifle.LabelCap);
         }
         Check(Def<GraphWeaponFrameDef>("HDG_Frame_AR15_M16A2").defaultParts.First(p => p.slot == "trigger_group").burst == 3
@@ -1135,6 +1139,27 @@ public sealed partial class Checks : GameComponent
         yield return 90;
         Shot("map-ground-and-held.png");
         yield return 20;
+        // The M1A1 Harrington (blowback, swinging sling loops) held and on the ground.
+        {
+            var request = new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamedSilentFail("HD_WW_HelodColonist") ?? PawnKindDefOf.Colonist,
+                Faction.OfPlayer, canGeneratePawnRelations: false, mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25);
+            Pawn smgPawn = PawnGenerator.GeneratePawn(request);
+            smgPawn.equipment.DestroyAllEquipment();
+            smgPawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M1A1Harrington_Weapon")));
+            GenSpawn.Spawn(smgPawn, spot + new IntVec3(3, 0, -3), map, Rot4.East);
+            smgPawn.drafter.Drafted = true;
+            smgPawn.stances.SetStance(new Stance_Warmup(100000, new LocalTargetInfo(smgPawn.Position + IntVec3.East * 6), smgPawn.equipment.PrimaryEq.PrimaryVerb));
+            Thing smgGround = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M1A1Harrington_Weapon")), spot + new IntVec3(3, 0, -5), map);
+            var smgComp = smgPawn.equipment.Primary.TryGetComp<CompGraphModularWeapon>();
+            Check(smgComp.Performance.Blowback && smgComp.Performance.SelfLoading && smgComp.Performance.Capacity == 30,
+                $"M1A1 Harrington is a self-loading blowback gun with a {smgComp.Performance.Capacity}-round magazine at {smgComp.Performance.RoundsPerMinute:0} rpm");
+            Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(3, 0, -4)).ToVector3Shifted(), 3f);
+            yield return 60;
+            Shot("map-m1a1smg-held.png");
+            smgPawn.Destroy();
+            smgGround.Destroy();
+            yield return 10;
+        }
         Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 0)).ToVector3Shifted(), 3.5f);
         CompGraphModularWeapon heldComp = holders[0].equipment.Primary.TryGetComp<CompGraphModularWeapon>();
         heldComp.NotifyShot(holders[0].equipment.PrimaryEq.PrimaryVerb);

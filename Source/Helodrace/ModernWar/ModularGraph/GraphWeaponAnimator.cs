@@ -74,9 +74,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 triggerReleaseAt = now + 0.25 * SlowMotion / 4f;
                 return;
             }
-            float rpm = stats.HasGas ? Mathf.Max(200f, stats.RoundsPerMinute) : 600f;
+            float rpm = stats.SelfLoading ? Mathf.Max(200f, stats.RoundsPerMinute) : 600f;
             cycleSeconds = 60.0 / rpm * SlowMotion;
-            int rounds = !stats.HasGas ? 1 : stats.Burst <= 0 ? autoRounds : stats.Burst;
+            int rounds = !stats.SelfLoading ? 1 : stats.Burst <= 0 ? autoRounds : stats.Burst;
             if (RoundsLoaded > 0) rounds = Math.Min(rounds, RoundsLoaded);
             cycleStarts.Clear();
             ejected.Clear();

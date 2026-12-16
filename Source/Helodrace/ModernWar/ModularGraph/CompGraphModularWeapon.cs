@@ -705,7 +705,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphWeaponPose CurrentPose()
         {
             GraphWeaponPerformance stats = Performance;
-            if (stats == null || !stats.HasGas || stats.RoundsPerMinute <= 0f) return GraphWeaponPose.Rest;
+            if (stats == null || !stats.SelfLoading || stats.RoundsPerMinute <= 0f) return GraphWeaponPose.Rest;
             float cycleTicks = 3600f / stats.RoundsPerMinute;
             float t = (Find.TickManager.TicksGame - lastShotTick) / cycleTicks;
             GraphWeaponPose pose = GraphWeaponPose.Cycle(t);

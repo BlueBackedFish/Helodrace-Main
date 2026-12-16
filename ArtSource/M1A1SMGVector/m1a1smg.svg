@@ -126,15 +126,23 @@
         <ellipse id="kra_22" rx="2.51718081183387" ry="2.39343210063258" cx="2.51718081183387" cy="2.39343210063258" fill="#1a1a1a" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" />
       </g>
     </g>
-    <g id="g_m1a1smg_sling_swivels" inkscape:label="g_m1a1smg_sling_swivels">
+    <g id="g_m1a1smg_sling_base_rear" inkscape:label="g_m1a1smg_sling_base_rear">
       <g id="kra_29_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 276.2915 590.7867)">
         <path id="kra_29" fill="#505050" fill-rule="evenodd" d="M1.04118 1.2825L1.64868 3.61125L0.18056 4.23562C-0.291406 4.69248 0.23025 6.01861 0.95681 5.95687L7.52118 3.12187C8.08268 2.49981 7.50799 1.42453 6.74493 1.67062L5.66493 2.05875L4.95618 0Z" />
       </g>
+    </g>
+    <g id="g_m1a1smg_sling_base_front" inkscape:label="g_m1a1smg_sling_base_front">
       <g id="kra_30_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 1830.8661 305.0081)">
         <path id="kra_30" fill="#505050" fill-rule="evenodd" d="M0.9675 0.54L0.9225 1.98L0.1575 2.4075L0 3.825L1.2825 4.7925L2.835 4.41L3.6 3.555L3.42 2.52L2.7225 2.205L2.6325 0Z" />
       </g>
-      <ellipse id="loop_front" cx="1832.26" cy="361.64" rx="14.67" ry="30.30" transform="rotate(20.0 1832.26 361.64)" fill="none" stroke="#6e6e6e" stroke-width="6.73" />
-      <ellipse id="loop_rear" cx="288.93" cy="645.91" rx="14.67" ry="30.30" transform="rotate(20.0 288.93 645.91)" fill="none" stroke="#6e6e6e" stroke-width="6.73" />
+    </g>
+    <g id="g_m1a1smg_sling_loop_rear" inkscape:label="g_m1a1smg_sling_loop_rear">
+      <rect id="sling_loop_rear_bar" x="292.80" y="609.67" width="13.00" height="49.00" rx="6.50" fill="#5e5e5e" />
+      <circle id="sling_loop_rear_pin" cx="299.30" cy="616.17" r="3.00" fill="#262626" />
+    </g>
+    <g id="g_m1a1smg_sling_loop_front" inkscape:label="g_m1a1smg_sling_loop_front">
+      <rect id="sling_loop_front_bar" x="1836.12" y="320.04" width="13.00" height="49.00" rx="6.50" fill="#5e5e5e" />
+      <circle id="sling_loop_front_pin" cx="1842.62" cy="326.54" r="3.00" fill="#262626" />
     </g>
     <g id="g_m1a1smg_stock" inkscape:label="g_m1a1smg_stock">
       <g id="kra_32_place" transform="matrix(6.082984 0.000000 0.000000 6.082984 99.9073 284.1037)">

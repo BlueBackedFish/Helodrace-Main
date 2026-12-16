@@ -59,6 +59,37 @@
           -222.8,
           0
         ]
+      },
+      "rotate": {
+        "g_m1a1smg_trigger": [
+          -12,
+          1062,
+          340
+        ]
+      }
+    },
+    {
+      "name": "magazine_out",
+      "move": {
+        "g_m1a1smg_magazine": [
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "name": "loops_swung",
+      "rotate": {
+        "g_m1a1smg_sling_loop_rear": [
+          45,
+          299.3,
+          616.2
+        ],
+        "g_m1a1smg_sling_loop_front": [
+          -45,
+          1842.6,
+          326.5
+        ]
       }
     }
   ],
@@ -95,9 +126,21 @@
       "method": "K",
       "notes": "legacy shapes [21, 22]"
     },
-    "g_m1a1smg_sling_swivels": {
+    "g_m1a1smg_sling_base_rear": {
       "method": "K",
-      "notes": "legacy swivel bases plus loops seen face-on (the legacy edge-on front loop, 31, dropped)"
+      "notes": "legacy shapes [29]"
+    },
+    "g_m1a1smg_sling_base_front": {
+      "method": "K",
+      "notes": "legacy shapes [30]"
+    },
+    "g_m1a1smg_sling_loop_rear": {
+      "method": "C",
+      "notes": "added: swinging rear sling loop, pin at the top centre (pivot)"
+    },
+    "g_m1a1smg_sling_loop_front": {
+      "method": "C",
+      "notes": "added: swinging front sling loop, pin at the top centre (pivot); replaces the legacy edge-on loop 31"
     },
     "g_m1a1smg_stock": {
       "method": "K",
@@ -122,7 +165,10 @@
       "g_m1a1smg_receiver",
       "g_m1a1smg_frame",
       "g_m1a1smg_cocking_knob",
-      "g_m1a1smg_sling_swivels",
+      "g_m1a1smg_sling_base_rear",
+      "g_m1a1smg_sling_base_front",
+      "g_m1a1smg_sling_loop_rear",
+      "g_m1a1smg_sling_loop_front",
       "g_m1a1smg_stock",
       "g_m1a1smg_grip",
       "g_m1a1smg_forend"
@@ -135,7 +181,7 @@
       "g_m1a1smg_grip"
     ],
     [
-      "g_m1a1smg_sling_swivels",
+      "g_m1a1smg_sling_base_rear",
       "g_m1a1smg_stock"
     ]
   ],

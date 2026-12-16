@@ -17,18 +17,6 @@
       </li>
     </value>
   </Operation>
-  <!-- Thompson M1A1: 10.5-inch barrel, no Cutts compensator, 700 rpm -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M1A1Harrington_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_45ACP_M1911</cartridge>
-        <casingMoteDef>HD_Mote_Shell45ACP</casingMoteDef>
-        <barrelInches>10.5</barrelInches>
-        <roundsPerMinute>700</roundsPerMinute>
-      </li>
-    </value>
-  </Operation>
   <!-- M3A1: 8-inch barrel, 450 rpm -->
   <Operation Class="PatchOperationAddModExtension">
     <xpath>/Defs/ThingDef[defName="HD_Gun_M3A1_Weapon"]</xpath>

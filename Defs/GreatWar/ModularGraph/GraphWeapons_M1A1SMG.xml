@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- M1A1 Harrington submachine gun as a graph weapon: drawn from its parts (GraphParts_M1A1SMG.xml,
+       ArtSource/M1A1SMGVector). Stats, cost, verbs and tags are those of the former ordinary gun. -->
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M1A1Harrington_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarSubmachineGun</li>
+      <li>HD_GreatWarSMG</li>
+      <li>HD_GreatWarCaravanGuard</li>
+      <li>HD_GreatWarCaravanGuardCaptain</li>
+      <li>HD_GreatWarEliteCaravanGuard</li>
+      <li>HD_GreatWarEliteCaravanGuardCaptain</li>
+    </weaponTags>
+    <label>M1A1 Harrington</label>
+    <description>A rugged submachine gun with a heavy bolt and a fast cyclic rate. It fires hard-hitting pistol cartridges in controlled bursts.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>52000</WorkToMake>
+      <Mass>4.8</Mass>
+      <AccuracyTouch>0.62</AccuracyTouch>
+      <AccuracyShort>0.58</AccuracyShort>
+      <AccuracyMedium>0.34</AccuracyMedium>
+      <AccuracyLong>0.15</AccuracyLong>
+      <RangedWeapon_Cooldown>1.7</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <HD_GeneralMachinePart>7</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_45ACP_Proj</defaultProjectile>
+        <warmupTime>0.8</warmupTime>
+        <range>22.9</range>
+        <burstShotCount>5</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+      <li>
+        <label>barrel</label>
+        <capacities>
+          <li>Blunt</li>
+          <li>Poke</li>
+        </capacities>
+        <power>7</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1A1SMG</defName>
+    <label>M1A1 Harrington</label>
+    <weapon>HD_Gun_M1A1Harrington_Weapon</weapon>
+    <family>M1A1SMG</family>
+    <roundsPerMinute>700</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>2.6</recoilImpulse>
+      <muzzleRise>3.2</muzzleRise>
+      <aimSpeed>62</aimSpeed>
+      <aimStability>58</aimStability>
+      <mechanicalPrecision>40</mechanicalPrecision>
+      <momentOfInertia>0.035</momentOfInertia>
+      <identificationDistanceMeters>120</identificationDistanceMeters>
+      <massPositionMeters>0</massPositionMeters>
+      <receiverLengthMeters>0.3</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+    </internalStats>
+    <!-- The cocking knob's run in its slot (dimensions.json bolt_travel, 9.27 cm). -->
+    <carrierTravel>222.8</carrierTravel>
+    <automaticBurstShots>5</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_45ACP</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>35,55</casingSize>
+    <casingSourceRect>110,106,36,56</casingSourceRect>
+    <!-- .45 ACP ball from the 10.5-inch barrel: about 280 m/s and 580 J. -->
+    <cartridge>
+      <boreMm>11.43</boreMm>
+      <energy>0.33</energy>
+      <velocityMs>280</velocityMs>
+      <bulletLengthMm>17</bulletLengthMm>
+    </cartridge>
+    <defaultAmmo>HD_ModularPart_Ammunition_45ACPM1911_Part</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_ModularPart_Ammunition_45ACPM1911_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_45ACPM1911</roundTexPath><boreMm>11.43</boreMm><roundRotation>90</roundRotation><roundSize>29,74</roundSize><roundSourceRect>115,91,26,66</roundSourceRect></li>
+    </ammunition>
+    <ammoCutaway>
+      <li>receiver</li>
+      <li>magazine</li>
+    </ammoCutaway>
+    <slotGroups>
+      <li>
+        <key>action</key>
+        <slots>
+          <li>receiver</li>
+          <li>bolt</li>
+          <li>trigger_group</li>
+          <li>magazine</li>
+        </slots>
+      </li>
+      <li>
+        <key>barrel</key>
+        <slots>
+          <li>barrel</li>
+        </slots>
+      </li>
+      <li>
+        <key>furniture</key>
+        <slots>
+          <li>handguard</li>
+          <li>pistol_grip</li>
+          <li>stock</li>
+        </slots>
+      </li>
+      <li>
+        <key>ammo</key>
+        <slots>
+          <li>ammunition</li>
+        </slots>
+      </li>
+    </slotGroups>
+    <inspectPoses>
+      <li>
+        <slot>bolt</slot>
+        <fades>
+          <li>receiver</li>
+        </fades>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades>
+          <li>pistol_grip</li>
+        </fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades>
+          <li>handguard</li>
+          <li>receiver</li>
+        </fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>magazine</slot>
+        <moves>
+          <li>
+            <slot>magazine</slot>
+            <direction>0,1</direction>
+            <fraction>0.7</fraction>
+          </li>
+        </moves>
+      </li>
+    </inspectPoses>
+    <defaultParts>
+      <li>HDG_M1A1SMG_Receiver</li>
+      <li>HDG_M1A1SMG_Bolt</li>
+      <li>HDG_M1A1SMG_Frame</li>
+      <li>HDG_M1A1SMG_Barrel_105</li>
+      <li>HDG_M1A1SMG_Magazine_30</li>
+      <li>HDG_M1A1SMG_Stock</li>
+      <li>HDG_M1A1SMG_Grip</li>
+      <li>HDG_M1A1SMG_Forend</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

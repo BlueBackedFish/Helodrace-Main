@@ -43,13 +43,16 @@ PARTS = [
     ("receiver", [9, 10, 12, 16, 18, 19, 28, 38, 39, 40, 41]),   # + added port bevel
     ("frame", [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]),
     ("cocking_knob", [21, 22]),
-    ("sling_swivels", [29, 30]),      # + added loops
+    ("sling_base_rear", [29]),
+    ("sling_base_front", [30]),
+    ("sling_loop_rear", []),          # added: swinging loops (SlingSwivel motion), simple shapes as on the M14
+    ("sling_loop_front", []),
     ("stock", [32, 35]),             # + added buttplate
     ("grip", [33]),
     ("forend", [34, 36, 37]),
 ]
 DROPPED = {0: "baked outline", 1: "baked outline of the trigger guard opening",
-           31: "front swivel loop seen edge-on as a post; replaced by a loop seen face-on"}
+           31: "front swivel loop seen edge-on as a post; replaced by the swinging loop"}
 PORT, SLOT = 17, 20        # ejection port and cocking slot: holes in the receiver, their fills the inside
 CUT_FROM = [12, 16]        # receiver shapes drawn over the port and the slot
 # Measured on a right-side photo of an M1A1 (IMFDB Tommy_m1.jpg, 21.2 px/cm): the port is dark inside
@@ -66,11 +69,12 @@ BEVEL_KRA = 3.5                 # width of the lit bevel along the port's rear c
 BEVEL_FILL = "#626262"
 # knob centre to the centre of the slot's rounded rear end
 BOLT_TRAVEL_KRA = 527.4 - (436.5 + 3.6)
-# sling swivel loops, seen face-on, hanging from the swivel bases and leaning back:
-# (pivot x, pivot y) in .kra px
-LOOPS = {"front": (812.3, 469.6), "rear": (207.5, 581.0)}
-LOOP_LEN_CM, LOOP_W_CM, LOOP_WIRE_CM, LOOP_LEAN_DEG = 2.8, 1.5, 0.28, 20
-LOOP_FILL = "#6e6e6e"
+# Sling swivel loops: hinged on a pin in the legacy base and hanging straight down (the game swings
+# them as pendulums). Drawn as the M14's: a rounded bar seen edge-on with the pin at its top.
+# Pin centres in .kra px; loop size in canvas px (the M14's 13 x 49).
+LOOPS = {"rear": (207.5, 580.5), "front": (812.3, 467.0)}
+LOOP_W, LOOP_H, LOOP_PIN_R = 13.0, 49.0, 3.0
+LOOP_FILL, LOOP_PIN_FILL = "#5e5e5e", "#262626"
 KRA_PER_CM = (SPAN_KRA[1] - SPAN_KRA[0]) / 81.3
 GROW = {}   # shape number -> canvas px of same-colour stroke, to close a seam between parts
 BUTTPLATE_CM = 0.5
@@ -255,22 +259,18 @@ def main():
             poly = list(rear) + [p + [BEVEL_KRA, 0] for p in rear[::-1]]
             ET.SubElement(g, q("path"), {"id": "port_bevel", "fill": BEVEL_FILL, "d": "M " + " L ".join(
                 "%.2f,%.2f" % tuple((a @ [x, y, 1])[:2]) for x, y in poly) + " Z"})
-        if part == "sling_swivels":
-            for name, (px, py) in LOOPS.items():
-                length, width = LOOP_LEN_CM * KRA_PER_CM, LOOP_W_CM * KRA_PER_CM
-                wire = LOOP_WIRE_CM * KRA_PER_CM
-                t = np.radians(LOOP_LEAN_DEG)
-                c = np.array([px, py]) + (length - wire) / 2 * np.array([-np.sin(t), np.cos(t)])
-                cc = a @ [c[0], c[1], 1]
-                ET.SubElement(g, q("ellipse"), {
-                    "id": "loop_" + name, "cx": "%.2f" % cc[0], "cy": "%.2f" % cc[1],
-                    "rx": "%.2f" % ((width - wire) / 2 * k), "ry": "%.2f" % ((length - wire) / 2 * k),
-                    "transform": "rotate(%.1f %.2f %.2f)" % (LOOP_LEAN_DEG, cc[0], cc[1]),
-                    "fill": "none", "stroke": LOOP_FILL, "stroke-width": "%.2f" % (wire * k)})
         if part == "stock":
             pts = butt_profile(found, a)
             ET.SubElement(g, q("path"), {"id": "buttplate", "fill": BUTTPLATE_FILL,
                                          "d": "M " + " L ".join("%.2f,%.2f" % p for p in pts) + " Z"})
+        if part.startswith("sling_loop_"):
+            px, py = (a @ [*LOOPS[part.rsplit("_", 1)[1]], 1])[:2]
+            top = py - LOOP_W / 2
+            ET.SubElement(g, q("rect"), {"id": part + "_bar", "x": "%.2f" % (px - LOOP_W / 2), "y": "%.2f" % top,
+                                         "width": "%.2f" % LOOP_W, "height": "%.2f" % LOOP_H,
+                                         "rx": "%.2f" % (LOOP_W / 2), "fill": LOOP_FILL})
+            ET.SubElement(g, q("circle"), {"id": part + "_pin", "cx": "%.2f" % px, "cy": "%.2f" % py,
+                                           "r": "%.2f" % LOOP_PIN_R, "fill": LOOP_PIN_FILL})
     ET.indent(layer, space="  ", level=1)
     tree.write(paths["svg"], xml_declaration=True, encoding="utf-8")
 
@@ -280,15 +280,25 @@ def main():
     travel = BOLT_TRAVEL_KRA * k
     raw["dims"]["bolt_travel"] = {"cm": round(BOLT_TRAVEL_KRA / KRA_PER_CM, 2),
                                   "source": "legacy cocking slot (shape 20): knob centre to the centre of the slot's rear end"}
-    raw["poses"] = [{"name": "bolt_back", "move": {"g_m1a1smg_bolt": [round(-travel, 1), 0],
-                                                    "g_m1a1smg_cocking_knob": [round(-travel, 1), 0]}}]
+    def pin(name):
+        return [round(v, 1) for v in (a @ [*LOOPS[name], 1])[:2]]
+    raw["poses"] = [
+        {"name": "bolt_back", "move": {"g_m1a1smg_bolt": [round(-travel, 1), 0],
+                                       "g_m1a1smg_cocking_knob": [round(-travel, 1), 0]},
+         "rotate": {"g_m1a1smg_trigger": [-12, 1062, 340]}},
+        {"name": "magazine_out", "move": {"g_m1a1smg_magazine": [0, 560]}},
+        # the swivel loops swung 45 degrees on their pins, as the game's pendulum does
+        {"name": "loops_swung", "rotate": {"g_m1a1smg_sling_loop_rear": [45, *pin("rear")],
+                                           "g_m1a1smg_sling_loop_front": [-45, *pin("front")]}},
+    ]
     added = {"receiver_inner": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes",
              "bolt": "added: the bolt seen in the port (dark top, flat side below 0.8 cm) and the slot; moves with the cocking knob",
              "receiver": "legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end",
-             "sling_swivels": "legacy swivel bases plus loops seen face-on (the legacy edge-on front loop, 31, dropped)",
+             "sling_loop_rear": "added: swinging rear sling loop, pin at the top centre (pivot)",
+             "sling_loop_front": "added: swinging front sling loop, pin at the top centre (pivot); replaces the legacy edge-on loop 31",
              "stock": "legacy shapes plus an added steel buttplate"}
     raw["parts"] = {"g_%s_%s" % (FAMILY.lower(), p): {
-        "method": "C" if p == "bolt" else "K",
+        "method": "C" if p == "bolt" or p.startswith("sling_loop_") else "K",
         "notes": added.get(p, "legacy shapes %s" % ns)} for p, ns in PARTS}
     with open(paths["dimensions"], "w", encoding="utf-8") as f:
         json.dump(raw, f, indent=2, ensure_ascii=False)

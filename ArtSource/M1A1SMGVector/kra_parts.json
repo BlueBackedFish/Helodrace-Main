@@ -174,7 +174,7 @@
         30,
         31
       ],
-      "note": "loop added, seen face-on hanging from the legacy base (user request 2026-12-16); the legacy edge-on front loop (31) dropped"
+      "note": "loop added as a simple capsule with a pin, hanging from the legacy base and swinging on the pin like the M14 loops (SlingSwivel, user request 2026-12-16); the legacy edge-on front loop (31) dropped"
     },
     {
       "part": "buttstock",
@@ -190,7 +190,7 @@
       "shapes": [
         29
       ],
-      "note": "loop added, seen face-on hanging from the legacy base (user request 2026-12-16); the legacy edge-on front loop (31) dropped"
+      "note": "loop added as a simple capsule with a pin, hanging from the legacy base and swinging on the pin like the M14 loops (SlingSwivel, user request 2026-12-16); the legacy edge-on front loop (31) dropped"
     },
     {
       "part": "buttplate",

@@ -807,7 +807,13 @@ namespace Helodrace.ModernWar.ModularGraph
             DrawSetup(ref y, w);
 
             Heading(ref y, w, "HDG_Stats_Gas".Translate());
-            if (!stats.HasGas)
+            if (stats.Blowback && !stats.HasGas)
+            {
+                Paragraph(ref y, w, "HDG_Stats_Blowback".Translate(), MutedText);
+                StatRow(ref y, w, "HDG_Stats_Rpm".Translate(stats.RoundsPerMinute.ToString("0")), "rpm",
+                    preview == null ? (float?)null : (preview.SelfLoading ? preview.RoundsPerMinute : 0f) - stats.RoundsPerMinute, "0", null);
+            }
+            else if (!stats.HasGas)
             {
                 Paragraph(ref y, w, "HDG_Stats_NoGas".Translate(), MutedText);
                 if (preview != null && preview.HasGas)
