@@ -223,7 +223,13 @@ namespace Helodrace.ModernWar.ModularGraph
             get
             {
                 GraphPartNode grip = Assembly.InSlot("pistol_grip");
-                if (grip == null || grip.def.layers.Count == 0) return null;
+                if (grip == null)
+                {
+                    foreach (GraphPartNode node in Assembly.Supported)
+                        if (node.def.firingHand != null) return node.def.firingHand.Value + node.shift;
+                    return null;
+                }
+                if (grip.def.layers.Count == 0) return null;
                 float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
                 foreach (GraphPartLayer layer in grip.def.layers)
                 {
@@ -708,6 +714,12 @@ namespace Helodrace.ModernWar.ModularGraph
             if (stats == null || !stats.SelfLoading || stats.RoundsPerMinute <= 0f) return GraphWeaponPose.Rest;
             float cycleTicks = 3600f / stats.RoundsPerMinute;
             float t = (Find.TickManager.TicksGame - lastShotTick) / cycleTicks;
+            if (stats.OpenBolt)
+            {
+                Pawn pawn = (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
+                bool cocked = pawn != null && pawn.Drafted && (LoadedRounds == null || LoadedRounds > 0) && !BoltHold.HeldOpen;
+                return GraphWeaponPose.OpenBoltCycle(t, cocked);
+            }
             GraphWeaponPose pose = GraphWeaponPose.Cycle(t);
             if (BoltHold.HeldOpen)
             {
@@ -764,7 +776,7 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (Gizmo gizmo in base.CompGetGizmosExtra()) yield return gizmo;
             // Normal modification goes through the weapon bench (CompModularWeaponWorkbench);
             // this shortcut skips the bench for development only.
-            if (Frame == null || !Prefs.DevMode) yield break;
+            if (Frame == null || !Frame.moddable || !Prefs.DevMode) yield break;
             yield return new Command_Action
             {
                 defaultLabel = "DEV: " + "HDG_Command_Modding".Translate(),

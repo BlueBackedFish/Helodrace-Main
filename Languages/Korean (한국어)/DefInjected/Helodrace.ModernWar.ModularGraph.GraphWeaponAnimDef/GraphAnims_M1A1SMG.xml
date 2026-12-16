@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HDGA_M1A1SMG_ReloadTactical.label>M1A1 헤링턴 탄창 교환</HDGA_M1A1SMG_ReloadTactical.label>
+  <HDGA_M1A1SMG_ReloadTactical.label>M1A1 헤링턴 전술 탄창 교환</HDGA_M1A1SMG_ReloadTactical.label>
   <HDGA_M1A1SMG_ReloadEmpty.label>M1A1 헤링턴 공탄 재장전</HDGA_M1A1SMG_ReloadEmpty.label>
+  <HDGA_M1A1SMG_Draft.label>M1A1 헤링턴 노리쇠 후퇴</HDGA_M1A1SMG_Draft.label>
+  <HDGA_M1A1SMG_BoltCheck.label>M1A1 헤링턴 노리쇠 확인</HDGA_M1A1SMG_BoltCheck.label>
+  <HDGA_M1A1SMG_ReadyShift.label>M1A1 헤링턴 저자세 전환</HDGA_M1A1SMG_ReadyShift.label>
 </LanguageData>

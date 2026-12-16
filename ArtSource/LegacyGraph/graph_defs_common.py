@@ -76,6 +76,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
         if part.get("shared"):
             lines.append('    <shared>true</shared>')
         lines.append(f'    <slot>{part["slot"]}</slot>')
+        if part.get("actsAs"):
+            lines.append('    <actsAs>' + "".join(f"<li>{a}</li>" for a in part["actsAs"]) + '</actsAs>')
         if part.get("requiredResearch"):
             req = "".join(f"<li>{r}</li>" for r in part["requiredResearch"])
             lines.append(f'    <requiredResearch>{req}</requiredResearch>')
@@ -91,6 +93,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
             lines.append('    <gasSystem>true</gasSystem>')
         if part.get("blowback"):
             lines.append('    <blowback>true</blowback>')
+        if part.get("openBolt"):
+            lines.append('    <openBolt>true</openBolt>')
         if part.get("adjustableGas"):
             lines.append('    <adjustableGas>true</adjustableGas>')
         if "burst" in part:
@@ -108,7 +112,10 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
         if part.get("magazineRound"):
             lines.append(f'    <magazineRound>{fmt_pt(part["magazineRound"])}</magazineRound>')
         if part.get("sight"):
-            lines.append(f'    <sight><kind>{part["sight"]}</kind></sight>')
+            pair = '<ironPair>true</ironPair>' if part.get("ironPair") else ''
+            lines.append(f'    <sight><kind>{part["sight"]}</kind>{pair}</sight>')
+        if part.get("firingHand"):
+            lines.append(f'    <firingHand>{fmt_pt(part["firingHand"])}</firingHand>')
         if part.get("muzzleDevice"):
             md = part["muzzleDevice"]
             lines.append('    <muzzleDevice>')

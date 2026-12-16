@@ -528,6 +528,17 @@ namespace Helodrace.ModernWar.ModularGraph
                 triggerAngle = 14f * (1f - Mathf.Clamp01((t - 0.6f) / 0.3f)),
             };
         }
+
+        /// <summary>Pose a given fraction through one open-bolt firing cycle (1 = cocked open on the sear, 0 = forward).</summary>
+        public static GraphWeaponPose OpenBoltCycle(float t, bool cocked)
+        {
+            if (t < 0f || t >= 1f) return new GraphWeaponPose { carrierTravel = cocked ? 1f : 0f };
+            return new GraphWeaponPose
+            {
+                carrierTravel = GraphWeaponAnimator.OpenBoltAt(t),
+                triggerAngle = 14f * (1f - Mathf.Clamp01((t - 0.6f) / 0.3f)),
+            };
+        }
     }
 
     /// <summary>

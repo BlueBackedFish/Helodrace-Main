@@ -44,6 +44,8 @@ namespace Helodrace.ModernWar.ModularGraph
             public double nextIdle = -1;
             /// <summary>An idle played since the holder last stood calm: the next waits the longer cooldown.</summary>
             public bool idled;
+            public bool draftKnown;
+            public bool wasDrafted;
             public readonly GraphAnimSample sample = new GraphAnimSample();
         }
 
@@ -235,6 +237,20 @@ namespace Helodrace.ModernWar.ModularGraph
                 return;
             }
             if (state.def != null && state.driver == Driver.LauncherReload) state.def = null;
+
+            bool drafted = pawn != null && pawn.Drafted;
+            bool justDrafted = state.draftKnown && !state.wasDrafted && drafted;
+            state.wasDrafted = drafted;
+            state.draftKnown = true;
+            if (justDrafted && !preview && state.def == null && (comp.LoadedRounds == null || comp.LoadedRounds > 0))
+            {
+                GraphWeaponAnimDef draft = Choose(comp, GraphAnimKind.Draft, GraphAnimVariant.Any, GraphStoppage.None);
+                if (draft != null)
+                {
+                    Start(comp, draft, Driver.Timed, draft.length, false);
+                    return;
+                }
+            }
 
             // Idle checks (chamber, magazine, inspection) while standing drafted and waiting: never while aiming,
             // moving, doing another job or in a mental state, and not on a rifle locked open (it waits for its reload).

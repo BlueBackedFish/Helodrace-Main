@@ -18,14 +18,14 @@
   },
   "legacyScale": 2.5518,
   "parts": {
-    "g_m1a1smg_barrel": {
-      "file": "HDG_M1A1SMG_Barrel.png",
-      "x": 1371,
-      "y": 159,
-      "w": 684,
-      "h": 89,
+    "g_m1a1smg_body": {
+      "file": "HDG_M1A1SMG_Body.png",
+      "x": 99,
+      "y": 133,
+      "w": 1956,
+      "h": 518,
       "method": "K",
-      "notes": "legacy shapes [4, 5, 6]"
+      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [4, 5, 6]; receiver: legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end; frame: legacy shapes [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]; sling_base_rear: legacy shapes [29]; sling_base_front: legacy shapes [30]; stock: legacy shapes plus an added steel buttplate; grip: legacy shapes [33]; forend: legacy shapes [34, 36, 37]"
     },
     "g_m1a1smg_bolt": {
       "file": "HDG_M1A1SMG_Bolt.png",
@@ -45,33 +45,6 @@
       "method": "K",
       "notes": "legacy shapes [21, 22]"
     },
-    "g_m1a1smg_forend": {
-      "file": "HDG_M1A1SMG_Forend.png",
-      "x": 1384,
-      "y": 221,
-      "w": 587,
-      "h": 105,
-      "method": "K",
-      "notes": "legacy shapes [34, 36, 37]"
-    },
-    "g_m1a1smg_frame": {
-      "file": "HDG_M1A1SMG_Frame.png",
-      "x": 604,
-      "y": 281,
-      "w": 569,
-      "h": 134,
-      "method": "K",
-      "notes": "legacy shapes [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]"
-    },
-    "g_m1a1smg_grip": {
-      "file": "HDG_M1A1SMG_Grip.png",
-      "x": 831,
-      "y": 334,
-      "w": 202,
-      "h": 239,
-      "method": "K",
-      "notes": "legacy shapes [33]"
-    },
     "g_m1a1smg_magazine": {
       "file": "HDG_M1A1SMG_Magazine.png",
       "x": 1158,
@@ -81,15 +54,6 @@
       "method": "K",
       "notes": "legacy shapes [7, 8]"
     },
-    "g_m1a1smg_receiver": {
-      "file": "HDG_M1A1SMG_Receiver.png",
-      "x": 584,
-      "y": 133,
-      "w": 805,
-      "h": 222,
-      "method": "K",
-      "notes": "legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end"
-    },
     "g_m1a1smg_receiver_inner": {
       "file": "HDG_M1A1SMG_ReceiverInner.png",
       "x": 880,
@@ -98,24 +62,6 @@
       "h": 60,
       "method": "K",
       "notes": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes"
-    },
-    "g_m1a1smg_sling_base_front": {
-      "file": "HDG_M1A1SMG_SlingBaseFront.png",
-      "x": 1830,
-      "y": 305,
-      "w": 23,
-      "h": 30,
-      "method": "K",
-      "notes": "legacy shapes [30]"
-    },
-    "g_m1a1smg_sling_base_rear": {
-      "file": "HDG_M1A1SMG_SlingBaseRear.png",
-      "x": 276,
-      "y": 590,
-      "w": 48,
-      "h": 37,
-      "method": "K",
-      "notes": "legacy shapes [29]"
     },
     "g_m1a1smg_sling_loop_front": {
       "file": "HDG_M1A1SMG_SlingLoopFront.png",
@@ -134,15 +80,6 @@
       "h": 50,
       "method": "C",
       "notes": "added: swinging rear sling loop, pin at the top centre (pivot)"
-    },
-    "g_m1a1smg_stock": {
-      "file": "HDG_M1A1SMG_Stock.png",
-      "x": 99,
-      "y": 284,
-      "w": 720,
-      "h": 367,
-      "method": "K",
-      "notes": "legacy shapes plus an added steel buttplate"
     },
     "g_m1a1smg_trigger": {
       "file": "HDG_M1A1SMG_Trigger.png",

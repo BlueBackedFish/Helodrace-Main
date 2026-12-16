@@ -1,0 +1,2191 @@
+{
+ "kra": "HD_m3a1.kra",
+ "canvas_px": [
+  768,
+  768
+ ],
+ "shapes": [
+  {
+   "layer": "벡터 레이어 11",
+   "id": "shape0",
+   "element": "path",
+   "fill": "none",
+   "stroke": "#000000",
+   "stroke_px": 30.2,
+   "form": [
+    "outline",
+    "tilt"
+   ],
+   "bbox": [
+    27.5,
+    232.8,
+    740.2,
+    538.1
+   ],
+   "subpaths": 1,
+   "nodes": 231,
+   "tilts": [
+    {
+     "from": [
+      51.9,
+      318.1
+     ],
+     "to": [
+      76.9,
+      317.5
+     ],
+     "deg_off_axis": 1.37,
+     "len_px": 25.0
+    },
+    {
+     "from": [
+      78.0,
+      318.9
+     ],
+     "to": [
+      91.6,
+      318.6
+     ],
+     "deg_off_axis": 1.26,
+     "len_px": 13.6
+    },
+    {
+     "from": [
+      91.3,
+      333.4
+     ],
+     "to": [
+      78.7,
+      333.7
+     ],
+     "deg_off_axis": 1.36,
+     "len_px": 12.6
+    },
+    {
+     "from": [
+      79.5,
+      336.6
+     ],
+     "to": [
+      91.8,
+      336.1
+     ],
+     "deg_off_axis": 2.1,
+     "len_px": 12.3
+    },
+    {
+     "from": [
+      95.5,
+      316.6
+     ],
+     "to": [
+      268.7,
+      315.1
+     ],
+     "deg_off_axis": 0.5,
+     "len_px": 173.2
+    },
+    {
+     "from": [
+      495.9,
+      336.3
+     ],
+     "to": [
+      496.2,
+      372.0
+     ],
+     "deg_off_axis": 0.48,
+     "len_px": 35.7
+    },
+    {
+     "from": [
+      496.2,
+      372.0
+     ],
+     "to": [
+      500.1,
+      372.1
+     ],
+     "deg_off_axis": 2.2,
+     "len_px": 3.9
+    },
+    {
+     "from": [
+      502.4,
+      373.8
+     ],
+     "to": [
+      502.5,
+      388.9
+     ],
+     "deg_off_axis": 0.19,
+     "len_px": 15.1
+    },
+    {
+     "from": [
+      504.0,
+      389.5
+     ],
+     "to": [
+      502.7,
+      535.8
+     ],
+     "deg_off_axis": 0.49,
+     "len_px": 146.3
+    },
+    {
+     "from": [
+      505.0,
+      537.9
+     ],
+     "to": [
+      535.3,
+      538.1
+     ],
+     "deg_off_axis": 0.29,
+     "len_px": 30.3
+    },
+    {
+     "from": [
+      536.8,
+      536.6
+     ],
+     "to": [
+      537.7,
+      374.1
+     ],
+     "deg_off_axis": 0.33,
+     "len_px": 162.5
+    },
+    {
+     "from": [
+      541.1,
+      370.9
+     ],
+     "to": [
+      541.8,
+      321.3
+     ],
+     "deg_off_axis": 0.81,
+     "len_px": 49.6
+    },
+    {
+     "from": [
+      548.0,
+      313.8
+     ],
+     "to": [
+      564.0,
+      314.2
+     ],
+     "deg_off_axis": 1.61,
+     "len_px": 16.0
+    },
+    {
+     "from": [
+      577.9,
+      299.7
+     ],
+     "to": [
+      586.2,
+      299.8
+     ],
+     "deg_off_axis": 1.04,
+     "len_px": 8.2
+    },
+    {
+     "from": [
+      574.0,
+      261.9
+     ],
+     "to": [
+      556.8,
+      261.8
+     ],
+     "deg_off_axis": 0.5,
+     "len_px": 17.2
+    },
+    {
+     "from": [
+      537.4,
+      262.2
+     ],
+     "to": [
+      538.1,
+      234.0
+     ],
+     "deg_off_axis": 1.33,
+     "len_px": 28.1
+    },
+    {
+     "from": [
+      538.1,
+      234.0
+     ],
+     "to": [
+      491.9,
+      234.5
+     ],
+     "deg_off_axis": 0.56,
+     "len_px": 46.2
+    },
+    {
+     "from": [
+      423.1,
+      234.3
+     ],
+     "to": [
+      422.8,
+      267.2
+     ],
+     "deg_off_axis": 0.52,
+     "len_px": 32.8
+    },
+    {
+     "from": [
+      422.8,
+      267.2
+     ],
+     "to": [
+      310.3,
+      267.5
+     ],
+     "deg_off_axis": 0.15,
+     "len_px": 112.4
+    },
+    {
+     "from": [
+      285.6,
+      247.2
+     ],
+     "to": [
+      285.5,
+      267.6
+     ],
+     "deg_off_axis": 0.42,
+     "len_px": 20.4
+    },
+    {
+     "from": [
+      285.5,
+      267.6
+     ],
+     "to": [
+      270.8,
+      267.6
+     ],
+     "deg_off_axis": 0.19,
+     "len_px": 14.7
+    },
+    {
+     "from": [
+      268.3,
+      269.6
+     ],
+     "to": [
+      268.6,
+      306.3
+     ],
+     "deg_off_axis": 0.47,
+     "len_px": 36.8
+    },
+    {
+     "from": [
+      268.6,
+      306.3
+     ],
+     "to": [
+      49.0,
+      309.0
+     ],
+     "deg_off_axis": 0.69,
+     "len_px": 219.5
+    }
+   ],
+   "n": 0
+  },
+  {
+   "layer": "벡터 레이어 11",
+   "id": "shape1",
+   "element": "path",
+   "fill": "none",
+   "stroke": "#000000",
+   "stroke_px": 19.41,
+   "form": [
+    "outline",
+    "tilt"
+   ],
+   "bbox": [
+    326.9,
+    343.0,
+    388.3,
+    374.8
+   ],
+   "subpaths": 1,
+   "nodes": 29,
+   "tilts": [
+    {
+     "from": [
+      388.3,
+      353.5
+     ],
+     "to": [
+      374.5,
+      353.1
+     ],
+     "deg_off_axis": 1.66,
+     "len_px": 13.8
+    },
+    {
+     "from": [
+      365.4,
+      343.0
+     ],
+     "to": [
+      347.5,
+      344.0
+     ],
+     "deg_off_axis": 3.19,
+     "len_px": 18.0
+    }
+   ],
+   "n": 1
+  },
+  {
+   "layer": "벡터 레이어 11",
+   "id": "shape2",
+   "element": "path",
+   "fill": "#000000",
+   "stroke": "#000000",
+   "stroke_px": 12.94,
+   "form": [
+    "outline",
+    "tilt",
+    "axis_rect"
+   ],
+   "bbox": [
+    39.0,
+    320.4,
+    52.8,
+    395.2
+   ],
+   "subpaths": 1,
+   "nodes": 4,
+   "tilts": [
+    {
+     "from": [
+      41.0,
+      320.4
+     ],
+     "to": [
+      39.0,
+      352.0
+     ],
+     "deg_off_axis": 3.62,
+     "len_px": 31.6
+    }
+   ],
+   "n": 2
+  },
+  {
+   "layer": "벡터 레이어 8",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#444444",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    502.9,
+    361.3,
+    538.2,
+    538.1
+   ],
+   "subpaths": 1,
+   "nodes": 6,
+   "tilts": [
+    {
+     "from": [
+      503.9,
+      369.7
+     ],
+     "to": [
+      502.9,
+      534.3
+     ],
+     "deg_off_axis": 0.33,
+     "len_px": 164.6
+    },
+    {
+     "from": [
+      537.4,
+      536.6
+     ],
+     "to": [
+      538.2,
+      361.3
+     ],
+     "deg_off_axis": 0.26,
+     "len_px": 175.3
+    }
+   ],
+   "n": 3
+  },
+  {
+   "layer": "벡터 레이어 8",
+   "id": "shape1",
+   "element": "path",
+   "fill": "#4c4c4c",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    502.6,
+    367.5,
+    528.5,
+    388.8
+   ],
+   "subpaths": 1,
+   "nodes": 12,
+   "tilts": [
+    {
+     "from": [
+      502.8,
+      373.4
+     ],
+     "to": [
+      502.6,
+      388.8
+     ],
+     "deg_off_axis": 0.56,
+     "len_px": 15.4
+    },
+    {
+     "from": [
+      528.5,
+      384.5
+     ],
+     "to": [
+      528.3,
+      367.5
+     ],
+     "deg_off_axis": 0.67,
+     "len_px": 17.0
+    }
+   ],
+   "n": 4
+  },
+  {
+   "layer": "벡터 레이어 5",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#3e3e3e",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    323.3,
+    338.0,
+    348.4,
+    369.2
+   ],
+   "subpaths": 1,
+   "nodes": 26,
+   "tilts": [
+    {
+     "from": [
+      327.5,
+      338.0
+     ],
+     "to": [
+      348.4,
+      338.9
+     ],
+     "deg_off_axis": 2.33,
+     "len_px": 20.9
+    }
+   ],
+   "n": 5
+  },
+  {
+   "layer": "벡터 레이어 5",
+   "id": "shape1",
+   "element": "path",
+   "fill": "none",
+   "stroke": "#737373",
+   "stroke_px": 3.2,
+   "form": [
+    "line"
+   ],
+   "bbox": [
+    322.2,
+    347.2,
+    392.2,
+    376.7
+   ],
+   "subpaths": 1,
+   "nodes": 25,
+   "n": 6
+  },
+  {
+   "layer": "벡터 레이어 6",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#3e3e3e",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    423.7,
+    233.0,
+    538.6,
+    269.1
+   ],
+   "subpaths": 1,
+   "nodes": 27,
+   "tilts": [
+    {
+     "from": [
+      423.7,
+      269.1
+     ],
+     "to": [
+      423.8,
+      241.1
+     ],
+     "deg_off_axis": 0.31,
+     "len_px": 27.9
+    },
+    {
+     "from": [
+      538.6,
+      237.3
+     ],
+     "to": [
+      538.0,
+      267.8
+     ],
+     "deg_off_axis": 1.03,
+     "len_px": 30.5
+    },
+    {
+     "from": [
+      538.0,
+      267.8
+     ],
+     "to": [
+      423.7,
+      269.1
+     ],
+     "deg_off_axis": 0.65,
+     "len_px": 114.3
+    }
+   ],
+   "n": 7
+  },
+  {
+   "layer": "벡터 레이어 6",
+   "id": "shape01",
+   "element": "path",
+   "fill": "#535353",
+   "stroke": "#000000",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    423.9,
+    232.6,
+    538.6,
+    243.2
+   ],
+   "subpaths": 1,
+   "nodes": 27,
+   "tilts": [
+    {
+     "from": [
+      424.2,
+      243.2
+     ],
+     "to": [
+      423.9,
+      238.5
+     ],
+     "deg_off_axis": 3.65,
+     "len_px": 4.7
+    },
+    {
+     "from": [
+      538.4,
+      236.8
+     ],
+     "to": [
+      538.6,
+      241.9
+     ],
+     "deg_off_axis": 2.25,
+     "len_px": 5.1
+    },
+    {
+     "from": [
+      538.6,
+      241.9
+     ],
+     "to": [
+      424.2,
+      243.2
+     ],
+     "deg_off_axis": 0.65,
+     "len_px": 114.3
+    }
+   ],
+   "n": 8
+  },
+  {
+   "layer": "벡터 레이어 6",
+   "id": "shape1",
+   "element": "path",
+   "fill": "#535353",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    432.5,
+    247.0,
+    525.5,
+    261.8
+   ],
+   "subpaths": 1,
+   "nodes": 36,
+   "tilts": [
+    {
+     "from": [
+      432.5,
+      250.6
+     ],
+     "to": [
+      432.7,
+      258.2
+     ],
+     "deg_off_axis": 1.52,
+     "len_px": 7.5
+    },
+    {
+     "from": [
+      525.5,
+      258.4
+     ],
+     "to": [
+      525.5,
+      250.7
+     ],
+     "deg_off_axis": 0.19,
+     "len_px": 7.7
+    },
+    {
+     "from": [
+      523.1,
+      247.0
+     ],
+     "to": [
+      435.1,
+      247.2
+     ],
+     "deg_off_axis": 0.15,
+     "len_px": 88.0
+    }
+   ],
+   "n": 9
+  },
+  {
+   "layer": "벡터 레이어 6",
+   "id": "shape2",
+   "element": "path",
+   "fill": "#000000",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    423.7,
+    231.1,
+    537.8,
+    237.2
+   ],
+   "subpaths": 1,
+   "nodes": 12,
+   "tilts": [
+    {
+     "from": [
+      423.7,
+      234.5
+     ],
+     "to": [
+      467.0,
+      234.4
+     ],
+     "deg_off_axis": 0.17,
+     "len_px": 43.2
+    },
+    {
+     "from": [
+      468.7,
+      232.9
+     ],
+     "to": [
+      490.6,
+      232.7
+     ],
+     "deg_off_axis": 0.39,
+     "len_px": 21.9
+    },
+    {
+     "from": [
+      490.6,
+      232.7
+     ],
+     "to": [
+      490.5,
+      237.1
+     ],
+     "deg_off_axis": 0.97,
+     "len_px": 4.4
+    },
+    {
+     "from": [
+      492.4,
+      234.4
+     ],
+     "to": [
+      537.8,
+      234.6
+     ],
+     "deg_off_axis": 0.35,
+     "len_px": 45.4
+    }
+   ],
+   "n": 10
+  },
+  {
+   "layer": "벡터 레이어 7",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#5e5e5e",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [],
+   "bbox": [
+    558.9,
+    280.5,
+    741.3,
+    296.6
+   ],
+   "subpaths": 1,
+   "nodes": 11,
+   "n": 11
+  },
+  {
+   "layer": "벡터 레이어 7",
+   "id": "shape1",
+   "element": "path",
+   "fill": "#636363",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    566.8,
+    277.4,
+    587.0,
+    300.1
+   ],
+   "subpaths": 1,
+   "nodes": 11,
+   "tilts": [
+    {
+     "from": [
+      575.3,
+      277.4
+     ],
+     "to": [
+      586.3,
+      277.7
+     ],
+     "deg_off_axis": 1.56,
+     "len_px": 11.0
+    },
+    {
+     "from": [
+      586.6,
+      300.1
+     ],
+     "to": [
+      566.8,
+      299.2
+     ],
+     "deg_off_axis": 2.83,
+     "len_px": 19.7
+    }
+   ],
+   "n": 12
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#696969",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    284.9,
+    247.0,
+    312.4,
+    272.6
+   ],
+   "subpaths": 1,
+   "nodes": 35,
+   "tilts": [
+    {
+     "from": [
+      284.9,
+      272.3
+     ],
+     "to": [
+      312.4,
+      272.6
+     ],
+     "deg_off_axis": 0.62,
+     "len_px": 27.6
+    }
+   ],
+   "n": 13
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape1",
+   "element": "path",
+   "fill": "#696969",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [],
+   "bbox": [
+    534.2,
+    254.2,
+    559.7,
+    268.8
+   ],
+   "subpaths": 1,
+   "nodes": 18,
+   "n": 14
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape2",
+   "element": "path",
+   "fill": "#3e3e3e",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "axis_rect"
+   ],
+   "bbox": [
+    563.5,
+    309.7,
+    577.3,
+    323.3
+   ],
+   "subpaths": 1,
+   "nodes": 5,
+   "n": 15
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape3",
+   "element": "path",
+   "fill": "#646464",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    323.0,
+    293.5,
+    506.3,
+    372.4
+   ],
+   "subpaths": 1,
+   "nodes": 27,
+   "tilts": [
+    {
+     "from": [
+      323.0,
+      303.0
+     ],
+     "to": [
+      323.6,
+      364.4
+     ],
+     "deg_off_axis": 0.56,
+     "len_px": 61.4
+    },
+    {
+     "from": [
+      337.6,
+      343.4
+     ],
+     "to": [
+      365.6,
+      343.8
+     ],
+     "deg_off_axis": 0.82,
+     "len_px": 28.0
+    },
+    {
+     "from": [
+      506.3,
+      372.4
+     ],
+     "to": [
+      505.5,
+      293.5
+     ],
+     "deg_off_axis": 0.58,
+     "len_px": 79.0
+    },
+    {
+     "from": [
+      505.5,
+      293.5
+     ],
+     "to": [
+      323.0,
+      303.0
+     ],
+     "deg_off_axis": 3.01,
+     "len_px": 182.7
+    }
+   ],
+   "n": 16
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape4",
+   "element": "path",
+   "fill": "#6b6b6b",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    381.5,
+    298.5,
+    508.7,
+    353.2
+   ],
+   "subpaths": 1,
+   "nodes": 15,
+   "tilts": [
+    {
+     "from": [
+      381.5,
+      301.9
+     ],
+     "to": [
+      381.9,
+      353.2
+     ],
+     "deg_off_axis": 0.45,
+     "len_px": 51.3
+    },
+    {
+     "from": [
+      506.6,
+      338.4
+     ],
+     "to": [
+      508.7,
+      298.5
+     ],
+     "deg_off_axis": 3.01,
+     "len_px": 40.0
+    },
+    {
+     "from": [
+      508.7,
+      298.5
+     ],
+     "to": [
+      381.5,
+      301.9
+     ],
+     "deg_off_axis": 1.57,
+     "len_px": 127.3
+    }
+   ],
+   "n": 17
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape5",
+   "element": "path",
+   "fill": "#6e6e6e",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    500.4,
+    300.5,
+    568.3,
+    373.5
+   ],
+   "subpaths": 1,
+   "nodes": 15,
+   "tilts": [
+    {
+     "from": [
+      501.1,
+      304.0
+     ],
+     "to": [
+      500.4,
+      373.4
+     ],
+     "deg_off_axis": 0.58,
+     "len_px": 69.4
+    },
+    {
+     "from": [
+      541.6,
+      371.0
+     ],
+     "to": [
+      542.0,
+      324.7
+     ],
+     "deg_off_axis": 0.43,
+     "len_px": 46.3
+    },
+    {
+     "from": [
+      552.5,
+      314.1
+     ],
+     "to": [
+      564.9,
+      314.3
+     ],
+     "deg_off_axis": 1.15,
+     "len_px": 12.4
+    },
+    {
+     "from": [
+      568.3,
+      300.5
+     ],
+     "to": [
+      501.1,
+      304.0
+     ],
+     "deg_off_axis": 2.98,
+     "len_px": 67.3
+    }
+   ],
+   "n": 18
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape6",
+   "element": "path",
+   "fill": "#727272",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    500.4,
+    298.5,
+    531.8,
+    373.8
+   ],
+   "subpaths": 1,
+   "nodes": 6,
+   "tilts": [
+    {
+     "from": [
+      502.2,
+      302.1
+     ],
+     "to": [
+      500.4,
+      371.4
+     ],
+     "deg_off_axis": 1.49,
+     "len_px": 69.3
+    },
+    {
+     "from": [
+      502.8,
+      373.8
+     ],
+     "to": [
+      530.0,
+      373.2
+     ],
+     "deg_off_axis": 1.26,
+     "len_px": 27.2
+    },
+    {
+     "from": [
+      531.8,
+      372.2
+     ],
+     "to": [
+      530.9,
+      298.5
+     ],
+     "deg_off_axis": 0.74,
+     "len_px": 73.7
+    }
+   ],
+   "n": 19
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape7",
+   "element": "path",
+   "fill": "#797979",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    268.6,
+    266.5,
+    569.1,
+    309.8
+   ],
+   "subpaths": 1,
+   "nodes": 20,
+   "tilts": [
+    {
+     "from": [
+      268.6,
+      270.4
+     ],
+     "to": [
+      269.3,
+      305.4
+     ],
+     "deg_off_axis": 1.14,
+     "len_px": 35.1
+    },
+    {
+     "from": [
+      270.3,
+      309.8
+     ],
+     "to": [
+      567.7,
+      309.0
+     ],
+     "deg_off_axis": 0.15,
+     "len_px": 297.4
+    },
+    {
+     "from": [
+      566.5,
+      266.5
+     ],
+     "to": [
+      272.4,
+      267.4
+     ],
+     "deg_off_axis": 0.18,
+     "len_px": 294.1
+    }
+   ],
+   "n": 20
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape8",
+   "element": "path",
+   "fill": "#737373",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    556.9,
+    261.7,
+    575.4,
+    314.1
+   ],
+   "subpaths": 1,
+   "nodes": 18,
+   "tilts": [
+    {
+     "from": [
+      557.3,
+      313.8
+     ],
+     "to": [
+      570.0,
+      314.1
+     ],
+     "deg_off_axis": 1.36,
+     "len_px": 12.6
+    }
+   ],
+   "n": 21
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape9",
+   "element": "path",
+   "fill": "#6a6a6a",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    565.8,
+    262.5,
+    580.5,
+    315.3
+   ],
+   "subpaths": 1,
+   "nodes": 18,
+   "tilts": [
+    {
+     "from": [
+      566.4,
+      314.9
+     ],
+     "to": [
+      574.7,
+      315.3
+     ],
+     "deg_off_axis": 2.76,
+     "len_px": 8.3
+    },
+    {
+     "from": [
+      574.4,
+      262.6
+     ],
+     "to": [
+      565.8,
+      262.5
+     ],
+     "deg_off_axis": 0.67,
+     "len_px": 8.6
+    }
+   ],
+   "n": 22
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape10",
+   "element": "path",
+   "fill": "#5d5d5d",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [],
+   "bbox": [
+    265.9,
+    309.9,
+    347.8,
+    424.2
+   ],
+   "subpaths": 1,
+   "nodes": 71,
+   "n": 23
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape11",
+   "element": "path",
+   "fill": "#6f6f6f",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt",
+    "axis_rect"
+   ],
+   "bbox": [
+    380.9,
+    313.0,
+    394.9,
+    322.6
+   ],
+   "subpaths": 1,
+   "nodes": 4,
+   "tilts": [
+    {
+     "from": [
+      380.9,
+      314.0
+     ],
+     "to": [
+      381.0,
+      322.4
+     ],
+     "deg_off_axis": 0.76,
+     "len_px": 8.5
+    },
+    {
+     "from": [
+      381.0,
+      322.4
+     ],
+     "to": [
+      394.9,
+      322.6
+     ],
+     "deg_off_axis": 0.62,
+     "len_px": 13.9
+    },
+    {
+     "from": [
+      394.9,
+      322.6
+     ],
+     "to": [
+      394.8,
+      313.0
+     ],
+     "deg_off_axis": 0.9,
+     "len_px": 9.6
+    },
+    {
+     "from": [
+      394.8,
+      313.0
+     ],
+     "to": [
+      380.9,
+      314.0
+     ],
+     "deg_off_axis": 3.86,
+     "len_px": 13.9
+    }
+   ],
+   "n": 24
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape12",
+   "element": "path",
+   "fill": "#6f6f6f",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "axis_rect"
+   ],
+   "bbox": [
+    403.7,
+    312.2,
+    418.1,
+    322.3
+   ],
+   "subpaths": 1,
+   "nodes": 5,
+   "n": 25
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape13",
+   "element": "path",
+   "fill": "#757575",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt",
+    "axis_rect"
+   ],
+   "bbox": [
+    380.7,
+    304.4,
+    475.2,
+    314.3
+   ],
+   "subpaths": 1,
+   "nodes": 5,
+   "tilts": [
+    {
+     "from": [
+      380.8,
+      304.6
+     ],
+     "to": [
+      380.7,
+      314.3
+     ],
+     "deg_off_axis": 0.59,
+     "len_px": 9.7
+    },
+    {
+     "from": [
+      475.0,
+      314.3
+     ],
+     "to": [
+      475.2,
+      306.5
+     ],
+     "deg_off_axis": 1.47,
+     "len_px": 7.8
+    }
+   ],
+   "n": 26
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape14",
+   "element": "path",
+   "fill": "#6f6f6f",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    474.0,
+    314.7,
+    499.2,
+    338.7
+   ],
+   "subpaths": 1,
+   "nodes": 29,
+   "tilts": [
+    {
+     "from": [
+      478.2,
+      314.7
+     ],
+     "to": [
+      494.9,
+      314.7
+     ],
+     "deg_off_axis": 0.17,
+     "len_px": 16.7
+    },
+    {
+     "from": [
+      499.0,
+      319.6
+     ],
+     "to": [
+      499.2,
+      338.7
+     ],
+     "deg_off_axis": 0.38,
+     "len_px": 19.0
+    },
+    {
+     "from": [
+      474.1,
+      335.2
+     ],
+     "to": [
+      474.0,
+      316.4
+     ],
+     "deg_off_axis": 0.3,
+     "len_px": 18.8
+    }
+   ],
+   "n": 27
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape15",
+   "element": "circle",
+   "fill": "#7b7b7b",
+   "stroke": "none",
+   "stroke_px": 0.03,
+   "form": [
+    "circle"
+   ],
+   "radii_px": [
+    1.6,
+    1.6
+   ],
+   "bbox": [
+    476.3,
+    323.1,
+    479.5,
+    326.3
+   ],
+   "subpaths": 1,
+   "nodes": 48,
+   "n": 28
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape01",
+   "element": "circle",
+   "fill": "#7b7b7b",
+   "stroke": "#000000",
+   "stroke_px": 0.0,
+   "form": [
+    "circle"
+   ],
+   "radii_px": [
+    1.6,
+    1.6
+   ],
+   "bbox": [
+    491.3,
+    323.0,
+    494.5,
+    326.2
+   ],
+   "subpaths": 1,
+   "nodes": 48,
+   "n": 29
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape16",
+   "element": "path",
+   "fill": "#434343",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    289.6,
+    306.3,
+    311.3,
+    325.4
+   ],
+   "subpaths": 1,
+   "nodes": 20,
+   "tilts": [
+    {
+     "from": [
+      311.3,
+      306.6
+     ],
+     "to": [
+      294.1,
+      306.3
+     ],
+     "deg_off_axis": 1.0,
+     "len_px": 17.2
+    }
+   ],
+   "n": 30
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape17",
+   "element": "path",
+   "fill": "#636363",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [],
+   "bbox": [
+    276.7,
+    338.8,
+    322.7,
+    416.2
+   ],
+   "subpaths": 1,
+   "nodes": 36,
+   "n": 31
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape18",
+   "element": "path",
+   "fill": "#7c7c7c",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    499.5,
+    312.4,
+    509.2,
+    332.6
+   ],
+   "subpaths": 1,
+   "nodes": 22,
+   "tilts": [
+    {
+     "from": [
+      505.1,
+      314.2
+     ],
+     "to": [
+      505.1,
+      321.9
+     ],
+     "deg_off_axis": 0.19,
+     "len_px": 7.7
+    },
+    {
+     "from": [
+      505.1,
+      321.9
+     ],
+     "to": [
+      499.5,
+      322.0
+     ],
+     "deg_off_axis": 0.76,
+     "len_px": 5.6
+    },
+    {
+     "from": [
+      499.5,
+      322.0
+     ],
+     "to": [
+      500.0,
+      332.5
+     ],
+     "deg_off_axis": 2.84,
+     "len_px": 10.6
+    },
+    {
+     "from": [
+      500.0,
+      332.5
+     ],
+     "to": [
+      509.2,
+      332.6
+     ],
+     "deg_off_axis": 0.47,
+     "len_px": 9.2
+    },
+    {
+     "from": [
+      509.2,
+      332.6
+     ],
+     "to": [
+      508.5,
+      315.2
+     ],
+     "deg_off_axis": 2.22,
+     "len_px": 17.4
+    }
+   ],
+   "n": 32
+  },
+  {
+   "layer": "벡터 레이어 3",
+   "id": "shape19",
+   "element": "path",
+   "fill": "#6b6b6b",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [],
+   "bbox": [
+    341.4,
+    315.8,
+    381.4,
+    330.2
+   ],
+   "subpaths": 1,
+   "nodes": 20,
+   "n": 33
+  },
+  {
+   "layer": "벡터 레이어 10",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#484848",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    428.9,
+    269.3,
+    537.6,
+    285.0
+   ],
+   "subpaths": 1,
+   "nodes": 26,
+   "tilts": [
+    {
+     "from": [
+      536.4,
+      269.3
+     ],
+     "to": [
+      433.6,
+      269.6
+     ],
+     "deg_off_axis": 0.17,
+     "len_px": 102.8
+    }
+   ],
+   "n": 34
+  },
+  {
+   "layer": "벡터 레이어 10",
+   "id": "shape01",
+   "element": "path",
+   "fill": "#828282",
+   "stroke": "#000000",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    428.2,
+    269.3,
+    474.9,
+    285.5
+   ],
+   "subpaths": 1,
+   "nodes": 26,
+   "tilts": [
+    {
+     "from": [
+      431.4,
+      284.9
+     ],
+     "to": [
+      474.9,
+      285.5
+     ],
+     "deg_off_axis": 0.69,
+     "len_px": 43.5
+    },
+    {
+     "from": [
+      474.6,
+      269.3
+     ],
+     "to": [
+      432.8,
+      269.6
+     ],
+     "deg_off_axis": 0.41,
+     "len_px": 41.8
+    }
+   ],
+   "n": 35
+  },
+  {
+   "layer": "벡터 레이어 10",
+   "id": "shape02",
+   "element": "path",
+   "fill": "#939393",
+   "stroke": "#000000",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    428.5,
+    269.8,
+    449.0,
+    284.2
+   ],
+   "subpaths": 1,
+   "nodes": 26,
+   "tilts": [
+    {
+     "from": [
+      431.7,
+      284.0
+     ],
+     "to": [
+      449.0,
+      284.2
+     ],
+     "deg_off_axis": 0.75,
+     "len_px": 17.2
+    },
+    {
+     "from": [
+      448.6,
+      269.8
+     ],
+     "to": [
+      433.1,
+      270.0
+     ],
+     "deg_off_axis": 0.83,
+     "len_px": 15.5
+    }
+   ],
+   "n": 36
+  },
+  {
+   "layer": "벡터 레이어 9",
+   "id": "shape0",
+   "element": "path",
+   "fill": "none",
+   "stroke": "#5c5c5c",
+   "stroke_px": 8.0,
+   "form": [
+    "line",
+    "tilt"
+   ],
+   "bbox": [
+    31.7,
+    310.2,
+    272.1,
+    402.8
+   ],
+   "subpaths": 1,
+   "nodes": 82,
+   "tilts": [
+    {
+     "from": [
+      272.1,
+      310.2
+     ],
+     "to": [
+      47.4,
+      313.6
+     ],
+     "deg_off_axis": 0.87,
+     "len_px": 224.7
+    }
+   ],
+   "n": 37
+  },
+  {
+   "layer": "벡터 레이어 9",
+   "id": "shape1",
+   "element": "path",
+   "fill": "none",
+   "stroke": "#737373",
+   "stroke_px": 3.2,
+   "form": [
+    "line",
+    "tilt"
+   ],
+   "bbox": [
+    79.8,
+    316.9,
+    94.7,
+    334.9
+   ],
+   "subpaths": 1,
+   "nodes": 12,
+   "tilts": [
+    {
+     "from": [
+      94.7,
+      316.9
+     ],
+     "to": [
+      94.6,
+      331.1
+     ],
+     "deg_off_axis": 0.3,
+     "len_px": 14.2
+    },
+    {
+     "from": [
+      91.1,
+      334.7
+     ],
+     "to": [
+      81.5,
+      334.9
+     ],
+     "deg_off_axis": 0.9,
+     "len_px": 9.6
+    }
+   ],
+   "n": 38
+  },
+  {
+   "layer": "벡터 레이어 4",
+   "id": "shape0",
+   "element": "path",
+   "fill": "#818181",
+   "stroke": "none",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    270.1,
+    292.8,
+    333.7,
+    328.3
+   ],
+   "subpaths": 1,
+   "nodes": 46,
+   "tilts": [
+    {
+     "from": [
+      288.8,
+      328.1
+     ],
+     "to": [
+      294.9,
+      328.0
+     ],
+     "deg_off_axis": 0.23,
+     "len_px": 6.2
+    },
+    {
+     "from": [
+      294.9,
+      328.0
+     ],
+     "to": [
+      295.0,
+      315.4
+     ],
+     "deg_off_axis": 0.35,
+     "len_px": 12.6
+    },
+    {
+     "from": [
+      307.4,
+      328.2
+     ],
+     "to": [
+      312.4,
+      328.3
+     ],
+     "deg_off_axis": 0.87,
+     "len_px": 4.9
+    },
+    {
+     "from": [
+      330.7,
+      303.8
+     ],
+     "to": [
+      330.8,
+      295.1
+     ],
+     "deg_off_axis": 0.17,
+     "len_px": 8.7
+    }
+   ],
+   "n": 39
+  },
+  {
+   "layer": "벡터 레이어 4",
+   "id": "shape01",
+   "element": "path",
+   "fill": "#6f6f6f",
+   "stroke": "#000000",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    269.5,
+    304.6,
+    333.1,
+    328.7
+   ],
+   "subpaths": 1,
+   "nodes": 27,
+   "tilts": [
+    {
+     "from": [
+      269.7,
+      305.2
+     ],
+     "to": [
+      269.5,
+      316.8
+     ],
+     "deg_off_axis": 0.75,
+     "len_px": 11.6
+    },
+    {
+     "from": [
+      287.9,
+      327.8
+     ],
+     "to": [
+      294.1,
+      327.9
+     ],
+     "deg_off_axis": 1.16,
+     "len_px": 6.2
+    },
+    {
+     "from": [
+      294.1,
+      327.9
+     ],
+     "to": [
+      294.2,
+      315.0
+     ],
+     "deg_off_axis": 0.34,
+     "len_px": 12.9
+    },
+    {
+     "from": [
+      306.6,
+      314.2
+     ],
+     "to": [
+      306.8,
+      328.7
+     ],
+     "deg_off_axis": 0.81,
+     "len_px": 14.4
+    },
+    {
+     "from": [
+      331.7,
+      318.4
+     ],
+     "to": [
+      331.4,
+      314.2
+     ],
+     "deg_off_axis": 3.77,
+     "len_px": 4.3
+    },
+    {
+     "from": [
+      332.9,
+      314.1
+     ],
+     "to": [
+      333.1,
+      304.6
+     ],
+     "deg_off_axis": 0.92,
+     "len_px": 9.5
+    },
+    {
+     "from": [
+      333.1,
+      304.6
+     ],
+     "to": [
+      269.7,
+      305.2
+     ],
+     "deg_off_axis": 0.52,
+     "len_px": 63.4
+    }
+   ],
+   "n": 40
+  },
+  {
+   "layer": "벡터 레이어 4",
+   "id": "shape02",
+   "element": "path",
+   "fill": "#8d8d8d",
+   "stroke": "#000000",
+   "stroke_px": 0.0,
+   "form": [
+    "tilt"
+   ],
+   "bbox": [
+    269.5,
+    305.0,
+    333.2,
+    314.1
+   ],
+   "subpaths": 1,
+   "nodes": 21,
+   "tilts": [
+    {
+     "from": [
+      269.9,
+      305.6
+     ],
+     "to": [
+      269.5,
+      313.9
+     ],
+     "deg_off_axis": 2.45,
+     "len_px": 8.3
+    },
+    {
+     "from": [
+      269.5,
+      313.9
+     ],
+     "to": [
+      294.5,
+      314.1
+     ],
+     "deg_off_axis": 0.51,
+     "len_px": 25.0
+    },
+    {
+     "from": [
+      333.2,
+      305.0
+     ],
+     "to": [
+      269.9,
+      305.6
+     ],
+     "deg_off_axis": 0.52,
+     "len_px": 63.4
+    }
+   ],
+   "n": 41
+  },
+  {
+   "layer": "벡터 레이어 4",
+   "id": "shape1",
+   "element": "ellipse",
+   "fill": "#575757",
+   "stroke": "none",
+   "stroke_px": 0.03,
+   "form": [
+    "circle"
+   ],
+   "radii_px": [
+    4.0,
+    4.0
+   ],
+   "bbox": [
+    297.3,
+    311.8,
+    305.2,
+    319.8
+   ],
+   "subpaths": 1,
+   "nodes": 48,
+   "n": 42
+  }
+ ]
+}

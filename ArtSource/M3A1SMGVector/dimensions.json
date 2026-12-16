@@ -1,0 +1,124 @@
+{
+  "family": "M3A1SMG",
+  "canvas_px": [
+    2050,
+    960
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 75.7
+    },
+    "barrel_length": {
+      "in": 8.0
+    },
+    "source": "US Submachine Gun cal .45 M3A1 published specifications (29.8 in / 75.7 cm stock extended, 8 in barrel); every other length from the legacy shapes"
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_m3a1.png",
+    "span_px": [
+      31.7,
+      741.3
+    ],
+    "real": {
+      "cm": 75.7
+    },
+    "anchor_legacy": [
+      31.7,
+      288.55
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the 768 px .kra drawing; span is the drawn gun without the baked outline, from the wire buttstock (31.7) to the muzzle (741.3)"
+  },
+  "kra": {
+    "file": ".texture/HD_m3a1.kra",
+    "note": "shape numbers from kra_shapes.py; parts per shape in kra_parts.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 75.7
+    },
+    "BORE_Y": 240
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 6.83,
+      "source": "closed bolt front (539.0) to legacy open bolt front (475.0) in .kra px"
+    }
+  },
+  "poses": [
+    {
+      "name": "bolt_open",
+      "move": {
+        "g_m3a1smg_bolt": [
+          -164.2,
+          0
+        ]
+      },
+      "rotate": {
+        "g_m3a1smg_trigger": [
+          -12,
+          895,
+          372
+        ]
+      }
+    },
+    {
+      "name": "magazine_out",
+      "move": {
+        "g_m3a1smg_magazine": [
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "name": "loop_swung",
+      "rotate": {
+        "g_m3a1smg_sling_loop_front": [
+          -45,
+          1478.3,
+          307.8
+        ]
+      }
+    }
+  ],
+  "parts": {
+    "g_m3a1smg_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    },
+    "g_m3a1smg_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [3, 4]"
+    },
+    "g_m3a1smg_receiver_inner": {
+      "method": "K",
+      "notes": "the legacy ejection port (34) fill, seen through the cut hole"
+    },
+    "g_m3a1smg_bolt": {
+      "method": "C",
+      "notes": "full-length closed bolt body (#828282) + legacy finger cocking recess (36) shifted forward by bolt_travel"
+    },
+    "g_m3a1smg_body": {
+      "method": "K",
+      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [11, 12]; receiver: legacy shapes with the ejection port (34) masked out of upper receiver (20); trigger_guard: legacy shapes [6]; sling_base_front: added mounting boss under the front collar; stock: legacy shapes [37, 38]"
+    },
+    "g_m3a1smg_sling_loop_front": {
+      "method": "C",
+      "notes": "added swinging front sling loop, pin at top centre (pivot); replaces legacy tab 15"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_m3a1smg_trigger",
+      "g_m3a1smg_magazine",
+      "g_m3a1smg_receiver_inner",
+      "g_m3a1smg_bolt",
+      "g_m3a1smg_body",
+      "g_m3a1smg_sling_loop_front"
+    ],
+    "note": "drawing order, bottom first; the legacy layer order with the still parts merged into the body (build_svg.py)"
+  }
+}

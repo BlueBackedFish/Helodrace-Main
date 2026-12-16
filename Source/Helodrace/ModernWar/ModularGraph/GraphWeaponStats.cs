@@ -142,7 +142,11 @@ namespace Helodrace.ModernWar.ModularGraph
                     stockOffset = node.step,
                 });
                 if (kind == ModularSightKind.Magnifier) magnifier = true;
-                else if (kind == ModularSightKind.IronFront) ironFront = true;
+                else if (kind == ModularSightKind.IronFront)
+                {
+                    ironFront = true;
+                    if (part.sight.ironPair) ironRear = true;
+                }
                 else if (kind == ModularSightKind.IronRear) ironRear = true;
                 else if (kind != null) optic = kind;
             }

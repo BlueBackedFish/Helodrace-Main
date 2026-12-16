@@ -1,0 +1,149 @@
+{
+  "source": ".texture/HD_m3a1.kra (shape numbers from kra_shapes.py)",
+  "side": "right side (ejection port, hinged dust cover, bolt finger recess); the wire stock release latch (30, 42) and front sling swivel (15) are on the left side on the real gun",
+  "shapes": {
+    "0": "baked outline (drop)",
+    "1": "baked outline of the trigger guard opening (drop)",
+    "2": "baked outline of the wire buttstock buttplate (drop)",
+    "3": "magazine body",
+    "4": "magazine upper band (just below magwell lip)",
+    "5": "trigger",
+    "6": "trigger guard",
+    "7": "ejection port dust cover (opened, main body)",
+    "8": "ejection port dust cover (opened, top band)",
+    "9": "ejection port dust cover (opened, inner stamped rib)",
+    "10": "ejection port dust cover (opened, top ridge / latch tab)",
+    "11": "barrel",
+    "12": "barrel nut / collar",
+    "13": "rear sight (fixed L-peep)",
+    "14": "front sight",
+    "15": "front sling swivel (left side part on real gun)",
+    "16": "receiver lower housing",
+    "17": "receiver lower side panel",
+    "18": "magazine housing (magwell)",
+    "19": "magazine housing front/rear band",
+    "20": "receiver upper cylinder",
+    "21": "receiver front nose ring (rear)",
+    "22": "receiver front cap ring (front)",
+    "23": "pistol grip (outer stamped shell)",
+    "24": "receiver side stamped rib tab (rear)",
+    "25": "receiver side stamped rib tab (front)",
+    "26": "receiver wire-stock guide channel",
+    "27": "receiver rear-of-magwell stamped bracket",
+    "28": "bracket spot-weld rivet (rear)",
+    "29": "bracket spot-weld rivet (front)",
+    "30": "wire stock release latch recess (left side part on real gun)",
+    "31": "pistol grip (inner recessed panel)",
+    "32": "magazine housing rear collar / catch bracket",
+    "33": "receiver trigger-pin boss / upper grip tang",
+    "34": "ejection port (dark interior)",
+    "35": "bolt (visible portion inside rear of ejection port)",
+    "36": "bolt finger cocking recess",
+    "37": "telescoping wire buttstock",
+    "38": "rear sling loop (hook welded to wire buttstock)",
+    "39": "wire stock mounting bracket (light top edge)",
+    "40": "wire stock mounting bracket (main body)",
+    "41": "wire stock guide sleeve highlight",
+    "42": "wire stock release latch button (left side part on real gun)"
+  },
+  "exposed_parts": [
+    {
+      "part": "receiver",
+      "status": "present",
+      "shapes": [16, 17, 20, 21, 22, 24, 25, 26, 27, 28, 29, 33]
+    },
+    {
+      "part": "rear sight",
+      "status": "present",
+      "shapes": [13]
+    },
+    {
+      "part": "front sight",
+      "status": "present",
+      "shapes": [14]
+    },
+    {
+      "part": "barrel",
+      "status": "present",
+      "shapes": [11]
+    },
+    {
+      "part": "barrel nut / collar",
+      "status": "present",
+      "shapes": [12]
+    },
+    {
+      "part": "ejection port",
+      "status": "present",
+      "shapes": [34],
+      "note": "cut out of the upper receiver or layered as the inner wall (receiver_inner) so the bolt slides behind it"
+    },
+    {
+      "part": "ejection port dust cover",
+      "status": "present (drawn open)",
+      "shapes": [7, 8, 9, 10],
+      "note": "hinged cover drawn flipped open on top of the receiver; keep open as drawn or separate for animation"
+    },
+    {
+      "part": "bolt",
+      "status": "present (partial)",
+      "shapes": [35, 36],
+      "note": "drawn only in the rear half of the ejection port (x 428..475 of 429..538); extend to full bolt length behind the port so it fills the port when closed and retracts cleanly"
+    },
+    {
+      "part": "magazine housing",
+      "status": "present",
+      "shapes": [18, 19, 32]
+    },
+    {
+      "part": "magazine release button",
+      "status": "missing / opposite side",
+      "shapes": [32],
+      "note": "on the real M3A1 the mag catch button is on the left side of the magwell; shape 32 is a small bracket at the rear edge of the magwell"
+    },
+    {
+      "part": "magazine",
+      "status": "present",
+      "shapes": [3, 4]
+    },
+    {
+      "part": "trigger",
+      "status": "present",
+      "shapes": [5]
+    },
+    {
+      "part": "trigger guard",
+      "status": "present",
+      "shapes": [6]
+    },
+    {
+      "part": "pistol grip",
+      "status": "present",
+      "shapes": [23, 31]
+    },
+    {
+      "part": "wire buttstock",
+      "status": "present",
+      "shapes": [37, 39, 40, 41],
+      "note": "39-41 form the rear mounting bracket on the receiver; 37 is the telescoping wire stock"
+    },
+    {
+      "part": "wire stock release latch",
+      "status": "present (left side)",
+      "shapes": [30, 42],
+      "note": "opposite-side part drawn on the right side above the grip; confirm whether to keep as drawn"
+    },
+    {
+      "part": "rear sling loop",
+      "status": "present",
+      "shapes": [38],
+      "note": "welded wire hook near the buttplate of the wire stock"
+    },
+    {
+      "part": "front sling swivel",
+      "status": "present (left side)",
+      "shapes": [15],
+      "note": "small angled tab under the front collar (left side on real M3A1); confirm whether to keep as drawn or replace with a swinging SlingSwivel loop"
+    }
+  ]
+}

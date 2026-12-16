@@ -30,7 +30,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (assembly != null)
                 foreach (GraphPartNode node in assembly.Supported)
-                    if (node.def.slot == "barrel" && node.def.cartridge != null)
+                    if (node.def.Fills("barrel") && node.def.cartridge != null)
                         return node.def.cartridge.boreMm;
             return frame?.cartridge != null ? frame.cartridge.boreMm : 5.56f;
         }

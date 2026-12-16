@@ -1,26 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HDG_M1A1SMG_Receiver.label>M1A1 헤링턴 총몸</HDG_M1A1SMG_Receiver.label>
-  <HDG_M1A1SMG_Receiver.description>측면 장전 홈과 탄피 배출구를 깎아 내고 위에 고정식 L자 가늠자를 얹은 M1A1 헤링턴의 절삭 강철 총몸입니다.</HDG_M1A1SMG_Receiver.description>
-
-  <HDG_M1A1SMG_Bolt.label>M1A1 헤링턴 노리쇠</HDG_M1A1SMG_Bolt.label>
-  <HDG_M1A1SMG_Bolt.description>공이가 고정된 무거운 강철 블로백 노리쇠입니다. 오른쪽 옆의 둥근 장전 손잡이로 당깁니다.</HDG_M1A1SMG_Bolt.description>
-
-  <HDG_M1A1SMG_Frame.label>M1A1 헤링턴 방아쇠 틀</HDG_M1A1SMG_Frame.label>
-  <HDG_M1A1SMG_Frame.description>방아쇠, 멈치, 조정간, 안전장치를 담은 아래 틀입니다. 개머리판과 권총 손잡이가 여기에 끼워집니다.</HDG_M1A1SMG_Frame.description>
-
-  <HDG_M1A1SMG_Barrel_105.label>M1A1 헤링턴 10.5인치 총열</HDG_M1A1SMG_Barrel_105.label>
-  <HDG_M1A1SMG_Barrel_105.description>총구에 보호 날개가 달린 칼날형 가늠쇠가 있는 매끈한 10.5인치 .45 구경 총열입니다.</HDG_M1A1SMG_Barrel_105.description>
+  <HDG_M1A1SMG_Body.label>M1A1 헤링턴</HDG_M1A1SMG_Body.label>
+  <HDG_M1A1SMG_Body.description>지급된 그대로의 M1A1 헤링턴입니다. 옆에 장전 손잡이가 달린 절삭 강철 총몸과 무거운 블로백 노리쇠, 10.5인치 총열, 호두나무 개머리판·권총 손잡이·앞손잡이, 흔들리는 멜빵고리로 이루어져 있습니다.</HDG_M1A1SMG_Body.description>
 
   <HDG_M1A1SMG_Magazine_30.label>M1A1 헤링턴 30발 탄창</HDG_M1A1SMG_Magazine_30.label>
   <HDG_M1A1SMG_Magazine_30.description>.45 구경 권총탄 30발을 두 줄로 담는 강철 상자형 탄창입니다.</HDG_M1A1SMG_Magazine_30.description>
-
-  <HDG_M1A1SMG_Stock.label>M1A1 헤링턴 개머리판</HDG_M1A1SMG_Stock.label>
-  <HDG_M1A1SMG_Stock.description>강철 끝판과 뒤 멜빵고리를 단 호두나무 개머리판으로, 방아쇠 틀에 고정합니다.</HDG_M1A1SMG_Stock.description>
-
-  <HDG_M1A1SMG_Grip.label>M1A1 헤링턴 권총 손잡이</HDG_M1A1SMG_Grip.label>
-  <HDG_M1A1SMG_Grip.description>방아쇠울 뒤에 붙은 손가락 홈이 있는 호두나무 권총 손잡이입니다.</HDG_M1A1SMG_Grip.description>
-
-  <HDG_M1A1SMG_Forend.label>M1A1 헤링턴 앞손잡이</HDG_M1A1SMG_Forend.label>
-  <HDG_M1A1SMG_Forend.description>총열 아래에 수평으로 붙은 호두나무 앞손잡이입니다. 양옆에 손가락 홈이 있고 앞 멜빵고리가 달려 있습니다.</HDG_M1A1SMG_Forend.description>
 </LanguageData>

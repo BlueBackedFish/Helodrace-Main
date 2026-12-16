@@ -1,37 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- M1A1 Harrington magazine reloads (2200x820 canvas, bore y 220). The 30-round stick magazine goes
-     straight down out of the well and the fresh one straight up into it; an empty gun is then cocked
-     with the knob on the right side (carrier 0 -> 1 -> 0, 9.27 cm). The gun fires from an open bolt;
-     the graph rest pose shows the bolt closed, so the empty reload lets the bolt run home at its end. -->
+<!-- M1A1 Harrington reloads and idle animations (2200x820 canvas, bore y 220, carrierTravel 222.8).
+     Tactical reload retains the old magazine with spare:magazine; empty reload drops the empty
+     magazine and works the right-side cocking knob; idle clips provide bolt check and ready shift. -->
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_M1A1SMG_ReloadTactical</defName>
-    <label>M1A1 Harrington magazine change</label>
+    <label>M1A1 Harrington tactical retention reload</label>
     <family>M1A1SMG</family>
     <kind>Reload</kind>
     <variant>Tactical</variant>
-    <length>2.6</length>
+    <length>3.0</length>
     <weight>1.0</weight>
     <tracks>
       <li>
         <target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.28 -8 EaseInOut</li><li>1.5 -8 EaseOut</li><li>1.58 -10.5 EaseInOut</li><li>1.7 -7.5 EaseInOut</li><li>2.2 -7.5 EaseInOut</li><li>2.55 0</li></keys>
+        <keys><li>0 0 EaseOut</li><li>0.3 -9 EaseInOut</li><li>1.68 -9 EaseOut</li><li>1.76 -12.5 EaseInOut</li><li>1.88 -8.5 EaseInOut</li><li>2.55 -8.5 EaseInOut</li><li>2.95 0</li></keys>
       </li>
       <li>
         <target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.28 -10 EaseInOut</li><li>1.5 -10 EaseOut</li><li>1.58 -20 EaseInOut</li><li>1.7 -10 EaseInOut</li><li>2.2 -10 EaseInOut</li><li>2.55 0</li></keys>
+        <keys><li>0 0 EaseOut</li><li>0.3 -12 EaseInOut</li><li>1.68 -12 EaseOut</li><li>1.76 -24 EaseInOut</li><li>1.88 -12 EaseInOut</li><li>2.55 -12 EaseInOut</li><li>2.95 0</li></keys>
       </li>
       <li>
         <target>hand:left</target><channel>x</channel>
-        <keys><li>0 1650 EaseInOut</li><li>0.3 1215 EaseInOut</li><li>0.5 1215 EaseIn</li><li>0.72 1215 Step</li><li>0.9 1215 EaseOut</li><li>1.5 1215 EaseInOut</li><li>1.72 1215 EaseInOut</li><li>2.5 1650 EaseInOut</li></keys>
+        <keys><li>0 1650 EaseInOut</li><li>0.3 800 Step</li><li>0.48 800 EaseOut</li><li>0.74 1050 EaseInOut</li><li>0.95 1207 EaseInOut</li><li>1.22 1207 EaseInOut</li><li>1.46 1207 EaseIn</li><li>1.72 1207 EaseInOut</li><li>1.88 1207 EaseInOut</li><li>2.15 1020 EaseInOut</li><li>2.42 800 Step</li><li>2.6 1050 EaseOut</li><li>2.95 1650 EaseInOut</li></keys>
       </li>
       <li>
         <target>hand:left</target><channel>y</channel>
-        <keys><li>0 290 EaseInOut</li><li>0.3 700 EaseInOut</li><li>0.5 760 EaseIn</li><li>0.72 1000 Step</li><li>0.9 1100 EaseOut</li><li>1.5 720 EaseInOut</li><li>1.72 720 EaseInOut</li><li>2.5 290 EaseInOut</li></keys>
+        <keys><li>0 290 EaseInOut</li><li>0.3 980 Step</li><li>0.48 980 EaseOut</li><li>0.74 880 EaseInOut</li><li>0.95 520 EaseInOut</li><li>1.22 760 EaseInOut</li><li>1.46 720 EaseIn</li><li>1.72 520 EaseInOut</li><li>1.88 520 EaseInOut</li><li>2.15 880 EaseInOut</li><li>2.42 980 Step</li><li>2.6 820 EaseOut</li><li>2.95 290 EaseInOut</li></keys>
       </li>
       <li>
         <target>hand:left</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.72 0 Step</li><li>0.9 1 Step</li></keys>
+        <keys><li>0 1 Step</li><li>0.3 0 Step</li><li>0.48 1 Step</li><li>2.42 0 Step</li><li>2.6 1 Step</li></keys>
       </li>
       <li>
         <target>hand:right</target><channel>x</channel>
@@ -42,18 +41,48 @@
         <keys><li>0 420</li></keys>
       </li>
       <li>
+        <target>spare:magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.48 1 Step</li></keys>
+      </li>
+      <li>
+        <target>spare:magazine</target><channel>x</channel>
+        <keys><li>0 -400 Step</li><li>0.48 -400 EaseOut</li><li>0.74 -150 EaseInOut</li><li>0.95 25 EaseInOut</li><li>1.22 25 EaseInOut</li><li>1.46 0 EaseIn</li><li>1.72 0</li></keys>
+      </li>
+      <li>
+        <target>spare:magazine</target><channel>y</channel>
+        <keys><li>0 560 Step</li><li>0.48 560 EaseOut</li><li>0.74 440 EaseInOut</li><li>0.95 300 EaseInOut</li><li>1.22 300 EaseInOut</li><li>1.46 260 EaseIn</li><li>1.72 0</li></keys>
+      </li>
+      <li>
+        <target>spare:magazine</target><channel>rot</channel>
+        <pivot>1207,250</pivot>
+        <keys><li>0 -26 Step</li><li>0.48 -26 EaseOut</li><li>0.95 -20 EaseInOut</li><li>1.22 -20 EaseInOut</li><li>1.46 0 EaseIn</li><li>1.72 0</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.95 0 EaseIn</li><li>1.22 0 EaseInOut</li><li>1.46 32 EaseInOut</li><li>1.88 32 EaseInOut</li><li>2.15 -180 EaseInOut</li><li>2.42 -400 Step</li></keys>
+      </li>
+      <li>
         <target>slot:magazine</target><channel>y</channel>
-        <keys><li>0 0</li><li>0.5 0 EaseIn</li><li>0.72 560 Step</li><li>0.9 560 EaseOut</li><li>1.3 120 EaseIn</li><li>1.5 0</li></keys>
+        <keys><li>0 0</li><li>0.95 0 EaseIn</li><li>1.22 260 EaseInOut</li><li>1.46 290 EaseInOut</li><li>1.88 260 EaseInOut</li><li>2.15 440 EaseInOut</li><li>2.42 560 Step</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>rot</channel>
+        <pivot>1207,250</pivot>
+        <keys><li>0 0</li><li>0.95 0 EaseIn</li><li>1.22 0 EaseInOut</li><li>1.46 -24 EaseInOut</li><li>1.88 -24 EaseInOut</li><li>2.15 -30 EaseInOut</li><li>2.42 -36 Step</li></keys>
       </li>
       <li>
         <target>slot:magazine</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.72 0 Step</li><li>0.9 1 Step</li></keys>
+        <keys><li>0 1 Step</li><li>2.42 0 Step</li></keys>
+      </li>
+      <li>
+        <target>pose</target><channel>carrier</channel>
+        <keys><li>0 1</li><li>3 1</li></keys>
       </li>
     </tracks>
     <events>
-      <li><t>0.5</t><name>MagOut</name></li>
-      <li><t>1.5</t><name>MagIn</name></li>
-      <li><t>1.5</t><name>Refill</name></li>
+      <li><t>0.95</t><name>MagOut</name></li>
+      <li><t>1.72</t><name>MagIn</name></li>
+      <li><t>1.72</t><name>Refill</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 
@@ -63,58 +92,194 @@
     <family>M1A1SMG</family>
     <kind>Reload</kind>
     <variant>Empty</variant>
-    <length>3.1</length>
+    <length>3.2</length>
     <weight>1.0</weight>
     <tracks>
       <li>
         <target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.24 -9 EaseInOut</li><li>1.42 -9 EaseOut</li><li>1.5 -11.5 EaseInOut</li><li>1.62 -8 EaseInOut</li><li>2.0 6 EaseInOut</li><li>2.5 6 EaseInOut</li><li>3.0 0</li></keys>
+        <keys><li>0 0 EaseOut</li><li>0.26 -10 EaseInOut</li><li>1.58 -10 EaseOut</li><li>1.66 -13.5 EaseInOut</li><li>1.78 -9.5 EaseInOut</li><li>2.12 6 EaseInOut</li><li>2.46 7 EaseInOut</li><li>2.62 4 EaseOut</li><li>3.12 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>x</channel>
+        <keys><li>0 0</li><li>2.12 0 EaseInOut</li><li>2.38 -14 EaseOut</li><li>2.58 10 EaseOut</li><li>2.76 0</li></keys>
       </li>
       <li>
         <target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.24 -12 EaseInOut</li><li>1.42 -12 EaseOut</li><li>1.5 -22 EaseInOut</li><li>1.62 -12 EaseInOut</li><li>2.0 -6 EaseInOut</li><li>2.5 -6 EaseInOut</li><li>3.0 0</li></keys>
+        <keys><li>0 0 EaseOut</li><li>0.26 -14 EaseInOut</li><li>1.58 -14 EaseOut</li><li>1.66 -26 EaseInOut</li><li>1.78 -14 EaseInOut</li><li>2.12 -6 EaseInOut</li><li>2.58 -6 EaseInOut</li><li>3.12 0</li></keys>
       </li>
       <li>
         <target>hand:left</target><channel>x</channel>
-        <keys><li>0 1650 EaseInOut</li><li>0.28 1215 EaseInOut</li><li>0.46 1215 EaseIn</li><li>0.66 1215 Step</li><li>0.84 1215 EaseOut</li><li>1.42 1215 EaseInOut</li><li>1.64 1215 EaseInOut</li><li>2.1 1650 EaseInOut</li></keys>
+        <keys><li>0 1650 EaseInOut</li><li>0.28 1207 EaseInOut</li><li>0.42 1207 EaseIn</li><li>0.62 1207 EaseIn</li><li>0.78 1207 Step</li><li>0.85 800 EaseOut</li><li>1.12 1060 EaseInOut</li><li>1.38 1207 EaseIn</li><li>1.62 1207 EaseInOut</li><li>1.9 1650</li></keys>
       </li>
       <li>
         <target>hand:left</target><channel>y</channel>
-        <keys><li>0 290 EaseInOut</li><li>0.28 700 EaseInOut</li><li>0.46 760 EaseIn</li><li>0.66 1000 Step</li><li>0.84 1100 EaseOut</li><li>1.42 720 EaseInOut</li><li>1.64 720 EaseInOut</li><li>2.1 290 EaseInOut</li></keys>
+        <keys><li>0 290 EaseInOut</li><li>0.28 520 EaseInOut</li><li>0.42 520 EaseIn</li><li>0.62 770 EaseIn</li><li>0.78 1020 Step</li><li>0.85 980 EaseOut</li><li>1.12 860 EaseInOut</li><li>1.38 740 EaseIn</li><li>1.62 520 EaseInOut</li><li>1.9 290</li></keys>
       </li>
       <li>
         <target>hand:left</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.66 0 Step</li><li>0.84 1 Step</li></keys>
+        <keys><li>0 1 Step</li><li>0.78 0 Step</li><li>0.85 1 Step</li></keys>
       </li>
-      <!-- Right hand leaves the grip for the cocking knob (1115,223), draws it back the whole slot and lets go. -->
       <li>
         <target>hand:right</target><channel>x</channel>
-        <keys><li>0 930</li><li>1.7 930 EaseInOut</li><li>1.98 1115 EaseInOut</li><li>2.08 1115 EaseInOut</li><li>2.34 892 EaseOut</li><li>2.5 892 EaseInOut</li><li>2.95 930</li></keys>
+        <keys><li>0 930</li><li>1.88 930 EaseInOut</li><li>2.12 1115 EaseInOut</li><li>2.38 893 EaseOut</li><li>2.54 893 EaseInOut</li><li>3.08 930</li></keys>
       </li>
       <li>
         <target>hand:right</target><channel>y</channel>
-        <keys><li>0 420</li><li>1.7 420 EaseInOut</li><li>1.98 223 EaseInOut</li><li>2.34 223 EaseOut</li><li>2.5 240 EaseInOut</li><li>2.95 420</li></keys>
+        <keys><li>0 420</li><li>1.88 420 EaseInOut</li><li>2.12 223 EaseInOut</li><li>2.38 223 EaseOut</li><li>2.54 245 EaseInOut</li><li>3.08 420</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.42 0 EaseIn</li><li>0.8 0 Step</li><li>0.85 -400 EaseOut</li><li>1.12 -140 EaseInOut</li><li>1.38 0 EaseIn</li><li>1.62 0</li></keys>
       </li>
       <li>
         <target>slot:magazine</target><channel>y</channel>
-        <keys><li>0 0</li><li>0.46 0 EaseIn</li><li>0.66 560 Step</li><li>0.84 560 EaseOut</li><li>1.24 120 EaseIn</li><li>1.42 0</li></keys>
+        <keys><li>0 0</li><li>0.42 0 EaseIn</li><li>0.62 250 EaseIn</li><li>0.8 900 Step</li><li>0.85 560 EaseOut</li><li>1.12 420 EaseInOut</li><li>1.38 250 EaseIn</li><li>1.62 0</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>rot</channel>
+        <pivot>1207,250</pivot>
+        <keys><li>0 0</li><li>0.8 0 Step</li><li>0.85 -28 EaseOut</li><li>1.12 -16 EaseInOut</li><li>1.38 0 EaseIn</li><li>1.62 0</li></keys>
       </li>
       <li>
         <target>slot:magazine</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.66 0 Step</li><li>0.84 1 Step</li></keys>
+        <keys><li>0 1 Step</li><li>0.8 0 Step</li><li>0.85 1 Step</li></keys>
       </li>
       <li>
         <target>pose</target><channel>carrier</channel>
-        <keys><li>0 0</li><li>2.08 0 EaseInOut</li><li>2.34 1 Step</li><li>2.44 1 EaseIn</li><li>2.52 0.06</li><li>2.56 0</li></keys>
+        <keys><li>0 0</li><li>2.12 0 EaseInOut</li><li>2.38 1</li><li>3.2 1</li></keys>
       </li>
     </tracks>
     <events>
-      <li><t>0.46</t><name>MagOut</name></li>
-      <li><t>0.46</t><name>MagDrop</name></li>
-      <li><t>1.42</t><name>MagIn</name></li>
-      <li><t>1.42</t><name>Refill</name></li>
-      <li><t>2.44</t><name>BoltRelease</name></li>
-      <li><t>2.56</t><name>RoundChambered</name></li>
+      <li><t>0.42</t><name>MagOut</name></li>
+      <li><t>0.42</t><name>MagDrop</name></li>
+      <li><t>1.62</t><name>MagIn</name></li>
+      <li><t>1.62</t><name>Refill</name></li>
+      <li><t>2.38</t><name>BoltRelease</name></li>
     </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1A1SMG_Draft</defName>
+    <label>M1A1 Harrington draft cocking</label>
+    <family>M1A1SMG</family>
+    <kind>Draft</kind>
+    <length>1.1</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.24 5 EaseInOut</li><li>0.58 7 EaseOut</li><li>0.75 4 EaseInOut</li><li>1.05 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>x</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.28 0 EaseInOut</li><li>0.58 -12 EaseOut</li><li>0.82 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.24 -6 EaseInOut</li><li>0.75 -6 EaseInOut</li><li>1.05 0</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1650</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 290</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 930 EaseInOut</li><li>0.28 1115 EaseInOut</li><li>0.58 893 EaseOut</li><li>0.72 893 EaseInOut</li><li>1.05 930</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 420 EaseInOut</li><li>0.28 223 EaseInOut</li><li>0.58 223 EaseOut</li><li>0.72 245 EaseInOut</li><li>1.05 420</li></keys>
+      </li>
+      <li>
+        <target>pose</target><channel>carrier</channel>
+        <keys><li>0 0</li><li>0.28 0 EaseInOut</li><li>0.58 1</li><li>1.1 1</li></keys>
+      </li>
+    </tracks>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1A1SMG_BoltCheck</defName>
+    <label>M1A1 Harrington bolt check</label>
+    <family>M1A1SMG</family>
+    <kind>Idle</kind>
+    <length>2.6</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.38 -8 EaseInOut</li><li>0.72 -10 EaseInOut</li><li>1.35 -9.5 EaseInOut</li><li>1.75 -7.5 EaseInOut</li><li>2.5 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>x</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.45 0 EaseInOut</li><li>0.76 -10 EaseInOut</li><li>1.35 -10 EaseInOut</li><li>1.68 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.38 -14 EaseInOut</li><li>1.35 -16 EaseInOut</li><li>2.5 0</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1650</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 290</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 930 EaseInOut</li><li>0.45 893 EaseInOut</li><li>0.76 920 EaseInOut</li><li>1.35 920 EaseInOut</li><li>1.68 893 EaseInOut</li><li>2.45 930 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 420 EaseInOut</li><li>0.45 223 EaseInOut</li><li>1.68 223 EaseInOut</li><li>2.45 420 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>pose</target><channel>carrier</channel>
+        <keys><li>0 1</li><li>0.45 1 EaseInOut</li><li>0.76 0.88</li><li>1.35 0.88 EaseInOut</li><li>1.68 1</li><li>2.6 1</li></keys>
+      </li>
+    </tracks>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1A1SMG_ReadyShift</defName>
+    <label>M1A1 Harrington low-ready shift</label>
+    <family>M1A1SMG</family>
+    <kind>Idle</kind>
+    <length>3.0</length>
+    <weight>0.8</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.62 14 EaseInOut</li><li>1.5 15.5 EaseInOut</li><li>2.2 13 EaseInOut</li><li>2.68 -3 EaseInOut</li><li>2.95 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>x</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.62 -10 EaseInOut</li><li>1.5 -12 EaseInOut</li><li>2.2 -10 EaseInOut</li><li>2.64 -20 EaseOut</li><li>2.95 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseInOut</li><li>0.62 24 EaseInOut</li><li>1.5 28 EaseInOut</li><li>2.2 20 EaseInOut</li><li>2.68 -5 EaseInOut</li><li>2.95 0</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1650 EaseInOut</li><li>1.5 1600 EaseInOut</li><li>2.5 1650 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 290 EaseInOut</li><li>1.5 298 EaseInOut</li><li>2.5 290 EaseInOut</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 930</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 420</li></keys>
+      </li>
+    </tracks>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>

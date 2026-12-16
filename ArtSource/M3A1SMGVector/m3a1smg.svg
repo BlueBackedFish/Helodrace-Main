@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:xlink="http://www.w3.org/1999/xlink" width="2050px" height="960px" viewBox="0 0 2050 960">
+  <defs id="defs"><mask id="port_cut" maskUnits="userSpaceOnUse" x="0" y="0" width="2050" height="960"><rect x="0" y="0" width="2050" height="960" fill="#ffffff" /><path d="M 1130.885,191.306 C 1122.943,194.722 1118.703,200.453 1118.963,208.995 C 1119.482,218.091 1121.931,225.896 1127.295,230.531 L 1396.228,230.915 C 1399.018,219.122 1397.506,203.099 1394.690,190.537 Z" fill="#000000" /></mask><clipPath id="receiver_body" clipPathUnits="userSpaceOnUse"><path d="M 717.360,185.666 C 712.302,186.570 708.585,188.703 707.618,193.357 L 709.412,283.343 L 711.976,294.623 L 1474.933,292.572 C 1480.898,259.088 1478.876,218.039 1471.857,183.358 Z" /></clipPath></defs>
+  <sodipodi:namedview id="namedview" inkscape:document-units="px" />
+  <g id="ref_legacy" inkscape:label="ref_legacy" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
+    <image id="ref_legacy_image" xlink:href="../../Textures/Weapons/GreatWar/HD_m3a1.png" preserveAspectRatio="none" x="18.6827" y="-500.193" width="1970.08" height="1970.08" style="image-rendering:optimizeSpeed;opacity:0.6" />
+    <desc>legacy art at k=2.5652 (canvas = legacy * k + (18.68, -500.19))</desc>
+  </g>
+  <g id="ref_photo" inkscape:label="ref_photo" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true" />
+  <g id="datums" inkscape:label="datums" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
+    <line id="datum_BUTT_X" inkscape:label="BUTT_X" x1="100" y1="0" x2="100" y2="960" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
+    <line id="datum_MUZZLE_X" inkscape:label="MUZZLE_X" x1="1920.28" y1="0" x2="1920.28" y2="960" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
+    <line id="datum_BORE_Y" inkscape:label="BORE_Y" x1="0" y1="240" x2="2050" y2="240" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" />
+  </g>
+  <g id="parts" inkscape:label="parts" inkscape:groupmode="layer" style="display:inline">
+    <g id="g_m3a1smg_trigger" inkscape:label="g_m3a1smg_trigger">
+      <g id="kra_5_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 848.1083 366.9194)">
+        <path id="kra_5" fill="#3e3e3e" fill-rule="evenodd" d="M11.2725 0.382505C10.4923 4.65962 10.4944 9.04849 10.305 13.41C10.0599 13.9635 9.64146 14.0837 9.1575 14.04C5.95509 13.6424 2.76227 13.2294 0 12.1275L1.89 0Z" />
+      </g>
+    </g>
+    <g id="g_m3a1smg_magazine" inkscape:label="g_m3a1smg_magazine">
+      <g id="kra_3_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1308.8054 426.6536)">
+        <path id="kra_3" fill="#444444" fill-rule="evenodd" d="M0.4275 3.78L0 77.895L1.17 79.605L14.085 79.605L15.525 78.93L15.885 0Z" />
+      </g>
+      <g id="kra_4_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1308.0363 442.5486)">
+        <path id="kra_4" fill="#4c4c4c" fill-rule="evenodd" d="M0.0675072 2.65501L0 9.585L9.54 9.585C10.7484 9.13362 11.2094 8.39476 11.655 7.65L11.565 0Z" />
+      </g>
+    </g>
+    <g id="g_m3a1smg_receiver_inner" inkscape:label="g_m3a1smg_receiver_inner">
+      <g id="receiver_inner_clip" clip-path="url(#receiver_body)">
+        <g id="kra_34_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1118.9521 190.5368)">
+          <path id="kra_34" fill="#484848" fill-rule="evenodd" d="M2.09448 0.135C0.700465 0.734675 -0.0436851 1.74052 0.00198391 3.24C0.0929828 4.8365 0.522957 6.20653 1.46448 7.02L48.6695 7.0875C49.1593 5.0175 48.8938 2.205 48.3995 0Z" stroke="#484848" stroke-width="1.1695" />
+        </g>
+      </g>
+    </g>
+    <g id="g_m3a1smg_bolt" inkscape:label="g_m3a1smg_bolt">
+      <rect id="bolt_body" x="1116.59" y="189.34" width="284.74" height="43.61" fill="#828282" />
+      <g id="kra_36_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1282.0343 191.7866)">
+        <path id="kra_36" fill="#939393" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M2.06082 0.10125C0.666802 0.700925 -0.0435981 1.53802 0.00207092 3.0375C0.0930698 4.634 0.523044 5.59903 1.46457 6.4125L9.21589 6.51375C3.96577 5.15446 3.87104 1.28318 9.04714 0Z" />
+      </g>
+    </g>
+    <g id="g_m3a1smg_body" inkscape:label="g_m3a1smg_body">
+      <g id="piece_barrel" inkscape:label="piece_barrel">
+        <g id="kra_11_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1452.3726 219.2502)">
+          <path id="kra_11" fill="#5e5e5e" fill-rule="evenodd" d="M4.68 0L81.4725 0.0225C82.2713 2.05163 82.4581 5.0515 81.54 7.245L0 7.245Z" />
+        </g>
+        <g id="kra_12_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1472.7541 211.4950)">
+          <path id="kra_12" fill="#636363" fill-rule="evenodd" d="M3.81375 0L8.775 0.135C9.23089 3.49875 9.13533 6.8625 8.87625 10.2262L0 9.7875Z" />
+        </g>
+      </g>
+      <g id="piece_receiver" inkscape:label="piece_receiver">
+        <g id="kra_7_place" transform="matrix(5.697114 0.000000 0.000000 -6.694111 1105.5039 190.0561)">
+          <path id="kra_7" fill="#3e3e3e" fill-rule="evenodd" d="M0 0L0.0675 10.71C0.176879 11.8347 0.589304 12.8248 1.5075 13.59C17.5575 13.665 33.6075 13.74 49.6575 13.815C50.9724 13.7199 51.3716 13.2491 51.7275 12.195L51.48 0.495Z" />
+        </g>
+        <g id="kra_8_place" transform="matrix(5.697114 0.000000 0.000000 -6.694111 1106.1320 123.6187)">
+          <path id="kra_8" fill="#535353" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M0.135 0L0 1.8C0.109379 2.9247 0.386804 3.07105 1.305 3.83625C17.355 3.91125 33.405 3.98625 49.455 4.06125C50.7699 3.96615 51.1691 3.49535 51.525 2.44125L51.615 0.495Z" />
+        </g>
+        <g id="kra_9_place" transform="matrix(5.697114 0.000000 0.000000 6.694111 1128.0645 133.4239)">
+          <path id="kra_9" fill="#535353" fill-rule="evenodd" d="M1.17 0.09C0.558358 0.347686 0.161662 0.77733 0 1.395L0.09 4.275C0.226983 4.76418 0.28837 5.26711 0.9 5.67L40.545 5.67C41.1799 5.48149 41.7895 5.25939 41.895 4.365L41.8837 1.40625C41.8122 0.754881 41.3385 0.354828 40.7925 0Z" />
+        </g>
+        <g id="kra_10_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1105.6321 92.6675)">
+          <path id="kra_10" fill="#000000" fill-rule="evenodd" d="M0 1.51875L19.4625 1.4625L19.4625 2.745L20.2387 2.72812L20.2387 0.7875L30.0937 0.72L30.06 2.71125L30.8362 2.71125L30.9037 1.4625L51.345 1.58625L51.345 0L0.3825 0.0675Z" />
+        </g>
+        <g id="kra_13_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 749.4059 133.4454)">
+          <path id="kra_13" fill="#696969" fill-rule="evenodd" d="M0 0.30111L0 11.3711L12.42 11.5061C12.4164 10.6961 12.2121 9.88611 11.61 9.07611C9.0766 7.96279 6.91597 6.77492 3.8475 5.76861C2.95809 4.43023 2.68414 2.66742 2.7 0.63861C1.81875 0.169837 0.9396 -0.338788 0 0.30111Z" />
+        </g>
+        <g id="kra_14_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1389.1134 151.8890)">
+          <path id="kra_14" fill="#696969" fill-rule="evenodd" d="M5.0625 0.135C2.21571 1.83787 1.68613 4.43197 0 6.58125L11.475 5.77125C10.5785 3.36773 8.72671 1.56184 6.64875 0Z" />
+        </g>
+        <g id="kra_16_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 847.3393 252.5784)">
+          <path id="kra_16" fill="#646464" fill-rule="evenodd" d="M0 4.32L0.27 31.95L3.6 26.37L6.57 22.5L19.17 22.68L23.49 26.73L56.07 26.73L69.75 17.82C70.5655 17.0855 71.3159 16.6947 72.27 16.56C75.0262 17.0825 77.072 18.0787 78.03 19.8L78.03 35.55L82.53 35.55L82.17 0Z" />
+        </g>
+        <g id="kra_17_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 997.3157 265.3968)">
+          <path id="kra_17" fill="#6b6b6b" fill-rule="evenodd" d="M0 1.575L0.18 24.66L29.97 24.66L44.73 14.445L46.53 14.1075C49.2617 14.919 51.4715 17.0876 53.775 19.0125L56.34 18L57.285 0Z" />
+        </g>
+        <g id="kra_18_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1302.3962 270.7806)">
+          <path id="kra_18" fill="#6e6e6e" fill-rule="evenodd" d="M0.315 1.575L0 32.805L17.325 32.85L18.54 31.725L18.6975 10.89C18.9962 8.20765 19.5841 5.77114 23.4225 6.0975L29.025 6.21L30.555 0Z" />
+        </g>
+        <g id="kra_19_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1302.3961 265.5251)">
+          <path id="kra_19" fill="#727272" fill-rule="evenodd" d="M0.81 1.64249L0 32.8275L1.08 33.9075L13.32 33.6375L14.13 33.1875L13.7025 0Z" />
+        </g>
+        <g id="kra_20_port_cut" mask="url(#port_cut)">
+          <g id="kra_20_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 707.6175 183.3584)">
+            <path id="kra_20" fill="#797979" fill-rule="evenodd" d="M1.71 0.405008C0.822261 0.563747 0.169744 0.938107 0 1.75501L0.315 17.55L0.765 19.53L134.685 19.17C135.732 13.2926 135.377 6.08732 134.145 0Z" />
+          </g>
+        </g>
+        <g id="kra_21_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1447.2453 171.2450)">
+          <path id="kra_21" fill="#737373" fill-rule="evenodd" d="M0 0C2.38876 5.61622 2.2395 16.601 0.2025 23.4337L5.895 23.5687C9.23589 16.7571 9.08495 6.57302 5.76 0.01125Z" />
+        </g>
+        <g id="kra_22_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1470.0622 173.1036)">
+          <path id="kra_22" fill="#6a6a6a" fill-rule="evenodd" d="M0 0C3.20041 6.06863 2.42142 15.8782 0.27 23.625L4.005 23.805C7.43644 17.2215 7.54242 5.38959 3.87 0.045Z" />
+        </g>
+        <g id="kra_23_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 700.6821 294.7512)">
+          <path id="kra_23" fill="#5d5d5d" fill-rule="evenodd" d="M1.84736 4.1625C2.18394 5.19618 2.51236 6.2315 3.28736 7.1775C4.86157 8.88306 7.41452 10.1668 8.68736 12.8475C9.27874 15.4339 8.61699 18.1168 8.07986 20.79L0.49736 41.5575C0.106341 42.9525 -0.182861 44.3475 0.13736 45.7425C0.617153 46.9127 1.46853 47.7113 2.29736 48.5325L17.9574 51.4575C19.8415 51.5058 21.5521 50.9982 22.5474 49.3425L30.8274 10.8C31.0892 9.40773 30.8967 8.16689 30.6249 6.9525L35.5524 4.7925C36.6589 4.11621 36.8543 2.95761 36.9024 2.025L36.6324 0L2.20736 0Z" />
+        </g>
+        <g id="kra_24_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 995.7134 302.8269)">
+          <path id="kra_24" fill="#6f6f6f" fill-rule="evenodd" d="M0 0.421875L0.050625 4.23562L6.32812 4.30312L6.26062 0Z" />
+        </g>
+        <g id="kra_25_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1054.2620 300.7118)">
+          <path id="kra_25" fill="#6f6f6f" fill-rule="evenodd" d="M0 1.0125L0.759375 3.86437L2.16 4.55625L5.02875 3.15562L6.46312 0Z" />
+        </g>
+        <g id="kra_26_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 995.2648 280.7791)">
+          <path id="kra_26" fill="#757575" fill-rule="evenodd" d="M0.045 0.09L0 4.455L42.48 4.455L42.57 0.945L41.805 0Z" />
+        </g>
+        <g id="kra_27_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1234.5863 307.0570)">
+          <path id="kra_27" fill="#6f6f6f" fill-rule="evenodd" d="M1.9125 0L9.4275 0.0225C10.1611 0.441232 10.8081 1.09091 11.2725 2.2275L11.3287 10.8C9.98507 9.49825 8.18764 8.15151 6.39 7.02C5.76181 6.64937 5.09814 6.63359 4.41 6.8625L0.045 9.2475L0 0.7875Z" />
+        </g>
+        <g id="kra_28_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1240.6110 328.5280)">
+          <circle id="kra_28" r="0.719999999999999" cx="0.719999999999999" cy="0.719999999999999" fill="#7b7b7b" fill-rule="evenodd" stroke="none" stroke-width="0.0144" stroke-linecap="square" stroke-linejoin="bevel" />
+        </g>
+        <g id="kra_29_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1278.8871 328.3486)">
+          <circle id="kra_29" r="0.719999999999999" cx="0.719999999999999" cy="0.719999999999999" fill="#7b7b7b" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" />
+        </g>
+        <g id="kra_30_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 761.5193 285.5219)">
+          <path id="kra_30" fill="#434343" fill-rule="evenodd" d="M2.025 0L0 3.94875L1.85625 7.18875C2.95157 7.91697 4.23833 8.32612 5.6025 8.60625C7.61846 8.48699 8.15087 7.87321 9.18 7.425L9.7875 0.135Z" />
+        </g>
+        <g id="kra_31_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 728.4182 368.9704)">
+          <path id="kra_31" fill="#636363" fill-rule="evenodd" d="M12.1889 0.450005C10.9872 0.526056 10.0681 0.784345 9.35391 2.25L0.241407 29.295C-0.210839 30.397 -0.0624806 31.4028 0.983907 32.265L9.89391 34.7625C11.3841 34.9677 12.9457 34.817 13.6064 32.805L20.4914 3.645C20.8683 2.12062 21.0905 0.641732 18.4664 0Z" />
+        </g>
+        <g id="kra_32_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 1299.8966 301.2887)">
+          <path id="kra_32" fill="#7c7c7c" fill-rule="evenodd" d="M2.52 0.79875L2.53125 4.2525L0 4.28625L0.23625 9.045L4.3875 9.07875L4.08375 1.24875C4.05386 0.376909 3.74966 0.0022534 3.24 0C2.84071 0.0405899 2.56025 0.249524 2.52 0.79875Z" />
+        </g>
+        <g id="kra_33_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 894.3831 309.8771)">
+          <path id="kra_33" fill="#6b6b6b" fill-rule="evenodd" d="M16.875 0.1575L0.81 4.95C0.392744 5.02366 0.172147 5.25453 0 5.76C0.167958 6.49636 0.486646 6.43432 0.9 6.48L17.8875 1.4175L18 0Z" />
+        </g>
+        <g id="kra_39_place" transform="matrix(5.801329 0.000000 0.000000 5.697114 711.6034 250.9119)">
+          <path id="kra_39" fill="#818181" fill-rule="evenodd" d="M4.09875e-06 0.945004L0 10.8675L8.24625 15.8737L10.9687 15.8625L11.0025 10.1925C11.0481 8.74004 11.4486 7.58571 13.6687 7.29C15.5599 7.27331 16.4025 8.73677 16.5037 10.1587L16.5037 15.93L18.6862 15.9637L27.1687 11.3737L27.27 10.0912L28.125 10.0912L28.1137 4.96125L26.7975 4.96125L26.8087 1.02375C26.5877 0.567369 26.4565 0.22734 25.8412 0.03375L1.1475 0C0.641972 0.137292 0.112687 0.240269 4.09875e-06 0.945004Z" />
+        </g>
+        <g id="kra_40_place" transform="matrix(5.801329 0.000000 0.000000 5.697114 710.0696 281.2982)">
+          <path id="kra_40" fill="#6f6f6f" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M0.0675041 0.25875L0 5.47875L8.145 10.4175L10.8787 10.4738L10.9125 4.64625C10.9581 3.19379 11.3586 1.83696 13.5787 1.54125C15.4699 1.52456 15.8906 2.88677 16.4137 4.30875L16.5037 10.8113L18.8775 10.5975L27.4837 6.20995L27.36 4.29745L28.0237 4.27495L28.0912 0Z" />
+        </g>
+        <g id="kra_41_place" transform="matrix(5.801329 0.000000 0.000000 5.697114 710.0369 282.1570)">
+          <path id="kra_41" fill="#8d8d8d" fill-rule="evenodd" stroke-opacity="0" stroke="#000000" stroke-width="0" stroke-linecap="square" stroke-linejoin="bevel" d="M0.157504 0.25875L0 4.005L11.07 4.10625C11.1156 2.65379 11.4486 1.83696 13.6687 1.54125C15.5599 1.52456 15.9469 2.44802 16.47 3.87L28.1812 3.86995L28.1812 0Z" />
+        </g>
+        <g id="kra_42_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 781.1958 299.6223)">
+          <ellipse id="kra_42" rx="1.80000000000001" ry="1.8" cx="1.80000000000001" cy="1.8" fill="#575757" fill-rule="evenodd" stroke="none" stroke-width="0.0144" stroke-linecap="square" stroke-linejoin="bevel" />
+        </g>
+      </g>
+      <g id="piece_trigger_guard" inkscape:label="piece_trigger_guard">
+        <g id="kra_6_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 845.1601 390.5055)">
+          <path id="kra_6" fill="none" stroke="#737373" stroke-width="1.44" stroke-linecap="square" stroke-linejoin="bevel" d="M0 11.0194C4.94137 12.2993 10.5101 12.7726 16.065 13.2637C21.4966 12.9571 26.3136 11.5389 29.565 7.29C30.567 4.86 30.9275 2.43 31.5225 0" />
+        </g>
+      </g>
+      <g id="piece_sling_base_front" inkscape:label="piece_sling_base_front">
+        <rect id="sling_base_front_boss" x="1468.29" y="295.85" width="20.00" height="22.00" rx="4.00" fill="#6a6a6a" />
+      </g>
+      <g id="piece_stock" inkscape:label="piece_stock">
+        <g id="kra_37_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 100.0219 295.6486)">
+          <path id="kra_37" fill="none" stroke="#5c5c5c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M108.225 0L7.06473 1.53C4.98516 2.34566 2.92925 2.92482 0.764727 4.59C0.365976 6.53196 -0.156962 8.4207 0.0447271 10.62C0.599804 14.8395 0.928292 19.0816 4.09473 23.04C4.57933 24.78 3.12344 30.2775 3.10473 33.66C3.18006 36.7361 3.61682 41.4329 6.07473 41.67C8.09701 41.0035 9.53229 37.7959 9.76473 34.47C9.68241 30.72 8.41743 26.97 7.51473 23.22C7.20444 21.1659 8.04622 17.7112 7.77348 16.1212C6.65598 14.3352 6.58473 11.8419 5.80473 9.27C5.85246 5.80774 7.26904 3.71432 8.32473 1.26" />
+        </g>
+        <g id="kra_38_place" transform="matrix(5.697114 0.000000 0.000000 5.697114 223.4626 312.8253)">
+          <path id="kra_38" fill="none" stroke="#737373" stroke-width="1.44" stroke-linecap="square" stroke-linejoin="bevel" d="M0 0L6.6825 0L6.64875 6.37875C6.44969 7.38032 5.68181 7.58553 5.0625 7.99875L0.7425 8.06625" />
+        </g>
+      </g>
+    </g>
+    <g id="g_m3a1smg_sling_loop_front" inkscape:label="g_m3a1smg_sling_loop_front">
+      <rect id="sling_loop_front_bar" x="1471.79" y="301.35" width="13.00" height="49.00" rx="6.50" fill="#5e5e5e" />
+      <circle id="sling_loop_front_pin" cx="1478.29" cy="307.85" r="3.00" fill="#262626" />
+    </g>
+  </g>
+</svg>

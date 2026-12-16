@@ -17,6 +17,8 @@ namespace Helodrace.ModernWar.ModularGraph
         LauncherReload,
         /// <summary>Played now and then while the holder stands drafted and is not aiming.</summary>
         Idle,
+        /// <summary>Plays once when the holder is drafted (e.g. cocking an open-bolt submachine gun).</summary>
+        Draft,
     }
 
     /// <summary>Which reload a reload clip is for.</summary>

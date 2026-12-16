@@ -1154,13 +1154,13 @@ public sealed partial class Checks : GameComponent
             $"Outline silhouette is generated in game ({silhouette?.sizeCells.X:0.000} x {silhouette?.sizeCells.Y:0.000} cells)");
         // Swinging sling swivels are left out of the rifle outline and get their own, drawn at the swivel's angle.
         var swivels = DefDatabase<GraphWeaponPartDef>.AllDefs.SelectMany(p => p.layers).Where(l => l.motion == GraphPartMotion.SlingSwivel).ToList();
-        Check(swivels.Count == 4 && swivels.All(l =>
+        Check(swivels.Count == 5 && swivels.All(l =>
             {
                 GraphWeaponOutline.Silhouette own = GraphWeaponOutline.ForSwivel(l);
                 return own?.material != null && Math.Abs(own.center.X - (l.offset.x + l.size.x * 0.5f)) < 0.01f
                     && own.sizeCells.Y * 1024f > l.size.y * GraphWeaponOutline.Scale;
             }),
-            $"Each of the {swivels.Count} sling swivel loops (M14, M1A1 Harrington) has its own outline centred on it");
+            $"Each of the {swivels.Count} sling swivel loops (M14, M1A1 Harrington, M3A1) has its own outline centred on it");
         Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 7f);
         Find.Selector.ClearSelection();
         yield return 90;
@@ -1180,6 +1180,17 @@ public sealed partial class Checks : GameComponent
             var smgComp = smgPawn.equipment.Primary.TryGetComp<CompGraphModularWeapon>();
             Check(smgComp.Performance.Blowback && smgComp.Performance.SelfLoading && smgComp.Performance.Capacity == 30,
                 $"M1A1 Harrington is a self-loading blowback gun with a {smgComp.Performance.Capacity}-round magazine at {smgComp.Performance.RoundsPerMinute:0} rpm");
+            // Animation-only legacy guns: one body part that stands in for every slot, plus the magazine.
+            foreach (string legacy in new[] { "HDG_Frame_M1A1SMG", "HDG_Frame_M3A1SMG" })
+            {
+                GraphWeaponFrameDef legacyFrame = Def<GraphWeaponFrameDef>(legacy);
+                var legacyComp = ThingMaker.MakeThing(legacyFrame.weapon).TryGetComp<CompGraphModularWeapon>();
+                Check(!legacyFrame.moddable && legacyFrame.defaultParts.Count == 2 && legacyComp.Assembly.nodes.All(n => n.supported)
+                      && legacyComp.Stats.BurstShots == legacyFrame.automaticBurstShots && legacyComp.Stats.BurstIntervalTicks > 0
+                      && legacyComp.Assembly.MuzzlePoint != null,
+                    $"{legacy} is animation-only (body and magazine, not moddable) and fires {legacyComp.Stats.BurstShots}-round automatic bursts every {legacyComp.Stats.BurstIntervalTicks} ticks");
+            }
+            Check(smgComp.FiringHand != null, "The Harrington's firing hand closes on the grip in its body: " + smgComp.FiringHand);
             Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(3, 0, -4)).ToVector3Shifted(), 3f);
             yield return 60;
             Shot("map-m1a1smg-held.png");

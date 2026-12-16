@@ -17,18 +17,6 @@
       </li>
     </value>
   </Operation>
-  <!-- M3A1: 8-inch barrel, 450 rpm -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M3A1_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_45ACP_M1911</cartridge>
-        <casingMoteDef>HD_Mote_Shell45ACP</casingMoteDef>
-        <barrelInches>8</barrelInches>
-        <roundsPerMinute>450</roundsPerMinute>
-      </li>
-    </value>
-  </Operation>
   <!-- M1A1 carbine: 18-inch barrel, semi-automatic (same action as the M2, 750 rpm) -->
   <Operation Class="PatchOperationAddModExtension">
     <xpath>/Defs/ThingDef[defName="HD_Gun_M1A1Carbine_Weapon"]</xpath>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M3A1SMG_Body.label>M3A1 기관단총</HDG_M3A1SMG_Body.label>
+  <HDG_M3A1SMG_Body.description>지급된 그대로의 M3A1입니다. 경첩식 배출구 덮개가 달린 프레스 강판 총몸과 배출구로 직접 당기는 무거운 오픈볼트 노리쇠, 톱니 고리로 고정한 8인치 총열, 신축식 철사 개머리판, 흔들리는 앞 멜빵고리로 이루어져 있습니다.</HDG_M3A1SMG_Body.description>
+
+  <HDG_M3A1SMG_Magazine_30.label>M3A1 30발 탄창</HDG_M3A1SMG_Magazine_30.label>
+  <HDG_M3A1SMG_Magazine_30.description>.45 구경 권총탄 30발을 담는 단열 급탄식 강철 상자형 탄창입니다.</HDG_M3A1SMG_Magazine_30.description>
+</LanguageData>

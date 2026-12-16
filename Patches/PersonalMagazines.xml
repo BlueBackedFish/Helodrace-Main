@@ -11,9 +11,6 @@
 <Patch>
   <!-- 100-round linked belt; feed cover opened and the belt laid -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M60E3_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>100</capacity><reloadSeconds>7</reloadSeconds><cycleSeconds>0.5</cycleSeconds><altCycleSeconds>0.5</altCycleSeconds><warmupFactor>1.5</warmupFactor></li></value></Operation>
-  <!-- 30-round box magazine -->
-  <!-- 30-round box magazine -->
-  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M3A1_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>30</capacity><reloadSeconds>3</reloadSeconds><cycleSeconds>0.3</cycleSeconds><altCycleSeconds>0.15</altCycleSeconds><warmupFactor>1.55</warmupFactor></li></value></Operation>
   <!-- 5 loose rounds through the side loading gate -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_KragJorgensen_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>5</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>1</cycleSeconds><altCycleSeconds>0.9</altCycleSeconds><warmupFactor>1.1</warmupFactor></li></value></Operation>
   <!-- 5-shell tube, shells loaded one at a time -->

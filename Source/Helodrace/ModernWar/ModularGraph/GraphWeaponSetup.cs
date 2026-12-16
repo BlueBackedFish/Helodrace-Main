@@ -148,10 +148,10 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 GraphWeaponPartDef def = node.def;
                 if (c.handguard == null && def.supportHand != null) c.handguard = node;
-                else if (c.unmeasured == null && def.slot == "handguard" && def.supportHand == null) c.unmeasured = node;
+                else if (c.unmeasured == null && def.Fills("handguard") && def.supportHand == null) c.unmeasured = node;
                 if (c.lower == null && def.slot == "lower_receiver") c.lower = node;
                 if (c.magazine == null && def.slot == "magazine") c.magazine = node;
-                if (c.stock == null && def.slot == "stock") c.stock = node;
+                if (c.stock == null && def.Fills("stock")) c.stock = node;
                 if (def.gripKind != GraphGripKind.None) c.grips.Add(node);
             }
             if (c.handguard == null) return c;
@@ -314,10 +314,10 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartNode node in assembly.Supported)
             {
                 GraphWeaponPartDef def = node.def;
-                if (def.slot == "barrel") barrel = def.barrelLengthInches;
-                else if (def.slot == "magazine") capacity = def.capacity;
+                if (def.Fills("barrel")) barrel = def.barrelLengthInches;
+                if (def.slot == "magazine") capacity = def.capacity;
                 else if (def.slot == "suppressor") suppressed = true;
-                else if (def.slot == "trigger_group")
+                if (def.Fills("trigger_group"))
                     trigger = def.burst == 0 ? GraphTriggerClass.Auto : def.burst > 1 ? GraphTriggerClass.Burst : GraphTriggerClass.Semi;
                 if (def.gripKind == GraphGripKind.Bipod) bipod = true;
                 switch (def.sight?.kind)

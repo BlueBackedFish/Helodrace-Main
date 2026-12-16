@@ -268,6 +268,8 @@ namespace Helodrace.ModernWar.ModularGraph
     public sealed class GraphSight
     {
         public ModularSightKind kind;
+        /// <summary>An iron front sight on a part that also carries the rear sight (an animation-only body).</summary>
+        public bool ironPair;
     }
 
     /// <summary>What the support hand closes on along a handguard.</summary>
@@ -299,6 +301,14 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>When true, this part can be fitted to any weapon family that offers matching sockets.</summary>
         public bool shared;
         public string slot;
+        /// <summary>
+        /// Other slots this part also fills. An animation-only gun is one body part that is at once the
+        /// receiver, barrel, bolt, trigger group and stock: its body counts as each of them.
+        /// </summary>
+        public List<string> actsAs;
+
+        /// <summary>True when the part is in <paramref name="key"/> or also acts as that slot.</summary>
+        public bool Fills(string key) => slot == key || (actsAs != null && actsAs.Contains(key));
 
         public bool FitsFamily(string frameFamily) => shared || family == frameFamily;
 
@@ -379,6 +389,11 @@ namespace Helodrace.ModernWar.ModularGraph
         /// loads itself without a gas system (submachine guns).
         /// </summary>
         public bool blowback;
+        /// <summary>
+        /// Open-bolt guns: the bolt rests back on the sear when cocked, slams forward on firing, blows back and catches
+        /// open again (Thompson M1A1, M3A1).
+        /// </summary>
+        public bool openBolt;
         /// <summary>Gas blocks: the gas passed to the tube can be set; without one the rifle runs at the factory setting.</summary>
         public bool adjustableGas;
         /// <summary>Trigger groups: rounds per trigger pull (0 = automatic).</summary>
@@ -414,6 +429,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphGripKind gripKind;
         /// <summary>Grip parts: where the support hand closes on the part, on the canvas.</summary>
         public GraphPoint gripPoint;
+        /// <summary>Parts that take in the pistol grip (an animation-only body): where the firing hand closes on it.</summary>
+        public GraphPoint firingHand;
         /// <summary>Lower receivers: the front of the magazine well where a support hand can cup it.</summary>
         public GraphPoint magwellGrip;
         /// <summary>Magazines: where a support hand holds the magazine body.</summary>
@@ -632,6 +649,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public ModularWeaponInternalStats internalStats;
         /// <summary>Shots in one burst of an automatic trigger group.</summary>
         public int automaticBurstShots = 6;
+        /// <summary>
+        /// False for animation-only guns: legacy guns brought over as one body part (plus the magazine) for their
+        /// animation, with nothing to swap. They cannot be taken to the weapon bench.
+        /// </summary>
+        public bool moddable = true;
         /// <summary>Distance the bolt carrier travels on the canvas, in pixels.</summary>
         public float carrierTravel = 190f;
         /// <summary>Chance that one cycle completes with factory parts at the factory gas setting.</summary>

@@ -687,8 +687,8 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (node.def.muzzle == null) continue;
                 float tip = node.def.muzzle.Value.X + node.shift.X;
-                if (node.def.slot == "barrel") barrel = node;
-                if (node.def.slot == "barrel" || node.def.slot == "suppressor") reach = Math.Max(reach, tip);
+                if (node.def.Fills("barrel")) barrel = node;
+                if (node.def.Fills("barrel") || node.def.slot == "suppressor") reach = Math.Max(reach, tip);
             }
             if (barrel == null) return null;
             foreach (GraphPartNode node in Supported)

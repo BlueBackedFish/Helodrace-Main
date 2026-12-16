@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
 from dimensions import Dimensions  # noqa: E402
 from kra_shapes import load_shapes, path_points  # noqa: E402
+from svg_body import body_gaps, body_parts, merge_body  # noqa: E402
 from svg_extract import INK_NS, SODI_NS, XLINK_NS, family_paths, label, q  # noqa: E402
 
 FAMILY = "M1A1SMG"
@@ -51,6 +52,9 @@ PARTS = [
     ("grip", [33]),
     ("forend", [34, 36, 37]),
 ]
+# Animation-only gun (not moddable): the parts that never move are one body texture (svg_body.py),
+# placed where the receiver was; trigger, bolt, cocking knob, magazine and loops keep their own.
+BODY = ["barrel", "receiver", "frame", "sling_base_rear", "sling_base_front", "stock", "grip", "forend"]
 DROPPED = {0: "baked outline", 1: "baked outline of the trigger guard opening",
            31: "front swivel loop seen edge-on as a post; replaced by the swinging loop"}
 PORT, SLOT = 17, 20        # ejection port and cocking slot: holes in the receiver, their fills the inside
@@ -271,12 +275,14 @@ def main():
                                          "rx": "%.2f" % (LOOP_W / 2), "fill": LOOP_FILL})
             ET.SubElement(g, q("circle"), {"id": part + "_pin", "cx": "%.2f" % px, "cy": "%.2f" % py,
                                            "r": "%.2f" % LOOP_PIN_R, "fill": LOOP_PIN_FILL})
+    order = merge_body(layer, FAMILY, BODY, "receiver", q, INK_NS)
     ET.indent(layer, space="  ", level=1)
     tree.write(paths["svg"], xml_declaration=True, encoding="utf-8")
 
     raw = dims.raw
-    raw["assemblies"] = {"default": ["g_%s_%s" % (FAMILY.lower(), p) for p, _ in PARTS],
-                         "note": "drawing order, bottom first; the legacy layer order (build_svg.py)"}
+    raw["assemblies"] = {"default": order,
+                         "note": "drawing order, bottom first; the legacy layer order with the still parts merged into the body (build_svg.py)"}
+    raw["allowGaps"] = body_gaps(raw.get("allowGaps", []), FAMILY, BODY)
     travel = BOLT_TRAVEL_KRA * k
     raw["dims"]["bolt_travel"] = {"cm": round(BOLT_TRAVEL_KRA / KRA_PER_CM, 2),
                                   "source": "legacy cocking slot (shape 20): knob centre to the centre of the slot's rear end"}
@@ -300,6 +306,7 @@ def main():
     raw["parts"] = {"g_%s_%s" % (FAMILY.lower(), p): {
         "method": "C" if p == "bolt" or p.startswith("sling_loop_") else "K",
         "notes": added.get(p, "legacy shapes %s" % ns)} for p, ns in PARTS}
+    raw["parts"] = body_parts(raw["parts"], FAMILY, BODY, order)
     with open(paths["dimensions"], "w", encoding="utf-8") as f:
         json.dump(raw, f, indent=2, ensure_ascii=False)
         f.write("\n")

@@ -66,7 +66,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 shotAmmo = comp.Ammo;
                 float mass = 0f;
                 foreach (GraphPartNode node in comp.Assembly.Supported)
-                    if (node.def.slot == "barrel") mass = node.def.massKg;
+                    if (node.def.Fills("barrel")) mass = node.def.massKg;
                 heatPerShot = JoulesPerShot * GraphMuzzleSettings.From(comp).energy / (Math.Max(0.3f, mass) * SteelJoulesPerKgKelvin);
             }
             heat = Math.Min(MaxHeat, heat + heatPerShot);

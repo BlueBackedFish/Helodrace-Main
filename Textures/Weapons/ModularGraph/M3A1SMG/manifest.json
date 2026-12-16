@@ -1,0 +1,76 @@
+{
+  "weapon": "M3A1SMG",
+  "source": "ArtSource/M3A1SMGVector/m3a1smg.svg",
+  "canvas_px": [
+    2050,
+    960
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 75.7
+    },
+    "barrel_length": {
+      "in": 8.0
+    },
+    "source": "US Submachine Gun cal .45 M3A1 published specifications (29.8 in / 75.7 cm stock extended, 8 in barrel); every other length from the legacy shapes"
+  },
+  "legacyScale": 2.5652,
+  "parts": {
+    "g_m3a1smg_body": {
+      "file": "HDG_M3A1SMG_Body.png",
+      "x": 89,
+      "y": 92,
+      "w": 1832,
+      "h": 496,
+      "method": "K",
+      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [11, 12]; receiver: legacy shapes with the ejection port (34) masked out of upper receiver (20); trigger_guard: legacy shapes [6]; sling_base_front: added mounting boss under the front collar; stock: legacy shapes [37, 38]"
+    },
+    "g_m3a1smg_bolt": {
+      "file": "HDG_M3A1SMG_Bolt.png",
+      "x": 1116,
+      "y": 189,
+      "w": 286,
+      "h": 44,
+      "method": "C",
+      "notes": "full-length closed bolt body (#828282) + legacy finger cocking recess (36) shifted forward by bolt_travel"
+    },
+    "g_m3a1smg_magazine": {
+      "file": "HDG_M3A1SMG_Magazine.png",
+      "x": 1308,
+      "y": 426,
+      "w": 92,
+      "h": 455,
+      "method": "K",
+      "notes": "legacy shapes [3, 4]"
+    },
+    "g_m3a1smg_receiver_inner": {
+      "file": "HDG_M3A1SMG_ReceiverInner.png",
+      "x": 1115,
+      "y": 187,
+      "w": 287,
+      "h": 48,
+      "method": "K",
+      "notes": "the legacy ejection port (34) fill, seen through the cut hole"
+    },
+    "g_m3a1smg_sling_loop_front": {
+      "file": "HDG_M3A1SMG_SlingLoopFront.png",
+      "x": 1471,
+      "y": 301,
+      "w": 14,
+      "h": 50,
+      "method": "C",
+      "notes": "added swinging front sling loop, pin at top centre (pivot); replaces legacy tab 15"
+    },
+    "g_m3a1smg_trigger": {
+      "file": "HDG_M3A1SMG_Trigger.png",
+      "x": 848,
+      "y": 366,
+      "w": 65,
+      "h": 81,
+      "method": "K",
+      "notes": "legacy shapes [5]"
+    }
+  }
+}

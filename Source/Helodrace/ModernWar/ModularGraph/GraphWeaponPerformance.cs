@@ -34,6 +34,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool HasGas { get; private set; }
         /// <summary>A blowback bolt is installed: the action cycles without gas at the frame's rate.</summary>
         public bool Blowback { get; private set; }
+        /// <summary>An open-bolt action is installed: rests cocked back when drafted and slams forward to fire.</summary>
+        public bool OpenBolt { get; private set; }
         /// <summary>The action loads itself after each shot (a working gas system or a blowback bolt).</summary>
         public bool SelfLoading => HasGas || Blowback;
         public float GasBalance { get; private set; }
@@ -86,10 +88,11 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (part.bufferMass > 0f) buffer = part.bufferMass;
                 if (part.gasSystem) result.HasGas = true;
                 if (part.blowback) result.Blowback = true;
-                if (part.slot == "trigger_group") result.Burst = part.burst;
+                if (part.openBolt) result.OpenBolt = true;
+                if (part.Fills("trigger_group")) result.Burst = part.burst;
                 if (part.slot == "magazine" || part.capacity > 0) magazinePart = part;
-                if (part.slot == "barrel" && part.cartridge != null) barrelBoreMm = part.cartridge.boreMm;
-                if (part.slot == "bolt")
+                if (part.Fills("barrel") && part.cartridge != null) barrelBoreMm = part.cartridge.boreMm;
+                if (part.Fills("bolt"))
                 {
                     boltPresent = true;
                     boltBoreMm = part.cartridge != null ? part.cartridge.boreMm : frameBoreMm;

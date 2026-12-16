@@ -99,7 +99,8 @@ namespace Helodrace.ModernWar.ModularGraph
             if (stats.HasGas && stuckCycle < 0 && RoundsLoaded > 0 && cycleStarts.Count == RoundsLoaded)
                 holdOpenCycle = cycleStarts.Count - 1;
             this.ejectionPort = ejectionPort;
-            hasGas = stats.HasGas;
+            hasGas = stats.SelfLoading;
+            openBolt = stats.OpenBolt;
             triggerReleaseAt = cycleStarts[cycleStarts.Count - 1] + cycleSeconds * 0.55;
             Stoppage = GraphStoppage.None;
         }
@@ -107,6 +108,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private int stuckCycle = -1;
         private Vector2 ejectionPort;
         private bool hasGas = true;
+        private bool openBolt;
         private readonly HashSet<double> ejected = new HashSet<double>();
 
         /// <summary>Pulls the charging handle: clears a stoppage and cocks the hammer.</summary>
@@ -261,6 +263,26 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>
+        /// Carrier travel at <paramref name="t"/> for an open-bolt blowback cycle: starts cocked on the sear (1),
+        /// slams forward into battery (0) to fire, dwells briefly, then blows back (1) to catch on the sear again.
+        /// </summary>
+        public static float OpenBoltAt(float t)
+        {
+            if (t < 0.25f)
+            {
+                float x = Ramp01(t / 0.25f);
+                return 1f - x * x;
+            }
+            if (t < 0.30f) return 0f;
+            if (t < 0.85f)
+            {
+                float x = Ramp01((t - 0.30f) / 0.55f);
+                return 1f - (1f - x) * (1f - x);
+            }
+            return 1f;
+        }
+
+        /// <summary>
         /// Carrier travel at <paramref name="t"/>: the rearward stroke, a short rest against the buffer, the spring
         /// driving it forward through feeding, and the last few millimetres where the stopped bolt is turned shut.
         /// </summary>
@@ -366,6 +388,23 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Carrier travel from battery: 0 forward, 1 fully back.</summary>
         public float CarrierTravel(double now)
         {
+            if (openBolt)
+            {
+                double chargeLength = ChargeSeconds * SlowMotion / 4f;
+                if (now < chargeStart + chargeLength)
+                {
+                    float chargeT = (float)((now - chargeStart) / chargeLength);
+                    return chargeT < HandlePullEnd ? HandleAt(chargeT) : 1f;
+                }
+                if (Stoppage == GraphStoppage.FailureToFeed) return stuckTravel;
+                for (int i = cycleStarts.Count - 1; i >= 0; i--)
+                {
+                    double t = (now - cycleStarts[i]) / cycleSeconds;
+                    if (t < 0 || t > 1) continue;
+                    return (i == stuckCycle ? stuckTravel : 1f) * OpenBoltAt((float)t);
+                }
+                return RoundsLoaded == 0 ? 0f : 1f;
+            }
             if (now < chargeStart + ChargeSeconds * SlowMotion / 4f)
                 return chargeFromHold ? Math.Max(HandleTravel(now), now < chargeStart + HandleHoldReleased * ChargeSeconds * SlowMotion / 4f ? HoldOpenTravel : 0f)
                     : HandleTravel(now);

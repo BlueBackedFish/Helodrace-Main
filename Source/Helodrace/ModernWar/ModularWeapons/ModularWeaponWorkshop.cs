@@ -485,7 +485,8 @@ namespace Helodrace.ModernWar
                 return comp.Props.isAssemblyRoot
                     && comp.Props.allowPlayerConfiguration
                     && comp.IsTopLevelAssembly;
-            return weapon?.TryGetComp<ModularGraph.CompGraphModularWeapon>()?.Frame != null;
+            ModularGraph.GraphWeaponFrameDef frame = weapon?.TryGetComp<ModularGraph.CompGraphModularWeapon>()?.Frame;
+            return frame != null && frame.moddable;
         }
     }
 
