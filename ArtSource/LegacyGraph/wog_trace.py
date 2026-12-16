@@ -27,6 +27,9 @@ wog_map.json "trace" section:
   "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
 
+Each model object is projected, toned and traced on its own and becomes a sub-group (labelled with
+the object name) of its part group; the sub-groups are stacked by the same depth vote as the parts.
+
 Writes the part groups into the family SVG (only empty groups, or every listed group with --force),
 reorders the groups, writes assemblies.default into dimensions.json and the colours into palette.json.
 
@@ -56,12 +59,36 @@ MIN_AREA = 1.5    # smallest traced outline piece, canvas px²
 STEP_MIN_AREA = 8.0  # smallest depth step, canvas px²
 STEP_OPEN = 6     # depth steps thinner than about 2 * STEP_OPEN / SS canvas px (3 px) are dropped
 BASE_GROW = 4     # outlines grow by BASE_GROW / SS canvas px (1 px)
-LEVELS = 5        # depth steps per material
-RANGE_PCT = (2, 98)  # depth range of a material: these percentiles of its projected area
+LEVELS = 6        # depth steps per material (the guide allows 4-6)
+SPLIT_SPAN_CM = 0.3  # a piece is cut at the bore plane only if it reaches this far to both sides
+RANGE_PCT = (0.5, 99.9)  # depth range of a material: these percentiles of its projected area
+
+
+def components(v, f):
+    """Connected piece index of every triangle (vertices at the same position count as shared)."""
+    _, inv = np.unique(np.round(v, 3), axis=0, return_inverse=True)
+    ff = inv.ravel()[f]
+    parent = np.arange(ff.max() + 1)
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for a, b, c in ff:
+        ra = find(a)
+        parent[find(b)] = ra
+        parent[find(c)] = ra
+    return np.array([find(a) for a in ff[:, 0]])
 
 
 def part_triangles(model, cfg, place):
-    """{graph part: [(depth, material, [(x, y)*3] canvas px, [z]*3, object index)]}"""
+    """{graph part: [(depth, material, [(x, y)*3] canvas px, [z]*3, object index)]}
+
+    A part with a "split" goes piece by piece: every connected piece of its objects goes whole to the
+    near or the far part by its centre depth; only a piece that spans the bore plane by more than
+    SPLIT_SPAN_CM on both sides is cut there, triangle by triangle."""
     tr = cfg.get("trace", {})
     owner = {n: p for p, names in cfg["map"].items() for n in names}
     specs = tr.get("parts", {})
@@ -80,15 +107,25 @@ def part_triangles(model, cfg, place):
         fwd = p[:, :, 0].mean(axis=1)
         rear = v[:, 0].min()
         tip = spec.get("tip")
+        far = None
+        if part in split_of:
+            comp = components(v, f)
+            far = np.zeros(len(f), bool)
+            for c in np.unique(comp):
+                sel = comp == c
+                zs = v[f[sel].ravel(), 2]
+                if zs.min() < -SPLIT_SPAN_CM and zs.max() > SPLIT_SPAN_CM:
+                    far[sel] = centre_z[sel] < 0
+                else:
+                    far[sel] = zs.mean() < 0
         for t, tri in enumerate(f):
             mat = mat_default
             if tip and fwd[t] - rear > tip["from_rear_cm"]:
                 mat = tip["material"]
             target = part
-            if part in split_of:
+            if far is not None:
                 other, keep = split_of[part]
-                far = centre_z[t] < 0
-                if far == (keep == "far"):
+                if far[t] == (keep == "far"):
                     target = other
                     mat = tr["split"][other].get("material", mat)
             out.setdefault(target, []).append((depth[t], mat, [(x[i], y[i]) for i in tri],
@@ -123,8 +160,19 @@ def raster(tris, materials):
         l1 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / den
         l2 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / den
         l3 = 1 - l1 - l2
-        inside = (l1 >= -1e-6) & (l2 >= -1e-6) & (l3 >= -1e-6)
-        z = l1 * zs[0] + l2 * zs[1] + l3 * zs[2]
+        # a pixel counts when its centre is within half a pixel of the triangle (like a polygon fill
+        # that includes its edges), so neighbouring triangles and touching parts leave no hairline
+        # (bounded by the triangle's box, or a sliver triangle would reach far past its tips); the depth
+        # there is taken from the nearest point inside the triangle, never extrapolated
+        twice_area = abs(den)
+        tol = [min(0.5 * np.hypot(*(P[(k + 2) % 3] - P[(k + 1) % 3])) / twice_area, 1.0) for k in range(3)]
+        lo_x, lo_y = P.min(axis=0) - 0.5
+        hi_x, hi_y = P.max(axis=0) + 0.5
+        inside = ((l1 >= -tol[0]) & (l2 >= -tol[1]) & (l3 >= -tol[2])
+                  & (gx >= lo_x) & (gx <= hi_x) & (gy >= lo_y) & (gy <= hi_y))
+        c1, c2, c3 = np.clip(l1, 0, 1), np.clip(l2, 0, 1), np.clip(l3, 0, 1)
+        total = c1 + c2 + c3 + 1e-12
+        z = (c1 * zs[0] + c2 * zs[1] + c3 * zs[2]) / total
         win = z_img[by0:by1, bx0:bx1]
         nearer = inside & (z > win)
         win[nearer] = z[nearer]
@@ -180,20 +228,30 @@ def trace_mask(mask, offset, min_area=MIN_AREA):
 
 
 def project(part_tris, cfg, materials, names):
-    """{part: (material image, depth image used for tones, offset)}; names: model object names by index"""
+    """{part: {object name: (material image, depth image used for tones, offset)}}
+
+    Every model object of a part is projected and toned on its own (M14 practice: draw each piece
+    separately, colour it, then put the pieces together), so a pin or a knob keeps its own outline
+    and depth steps instead of merging into the part it sits on."""
     specs = cfg.get("trace", {}).get("parts", {})
     out = {}
     for part, tris in part_tris.items():
-        mat_img, z_img, obj_img, offset = raster(tris, materials)
         spec = specs.get(part, {})
         cyl = spec.get("cylinder")
-        if cyl:
-            objects = {oi for oi in set(t[4] for t in tris) if cyl is True or names[oi] in cyl}
-            z_img = section_depth(z_img, obj_img, objects)
-        if spec.get("flat"):
-            solid = mat_img > 0
-            z_img = np.where(solid, np.median(z_img[solid]), z_img)
-        out[part] = (mat_img, z_img, offset)
+        by_obj = {}
+        for t in tris:
+            by_obj.setdefault(t[4], []).append(t)
+        out[part] = {}
+        for oi, otris in by_obj.items():
+            mat_img, z_img, obj_img, offset = raster(otris, materials)
+            if not (mat_img > 0).any():
+                continue
+            if cyl is True or (cyl and names[oi] in cyl):
+                z_img = section_depth(z_img, obj_img, {oi})
+            if spec.get("flat"):
+                solid = mat_img > 0
+                z_img = np.where(solid, np.median(z_img[solid]), z_img)
+            out[part][names[oi]] = (mat_img, z_img, offset)
     return out
 
 
@@ -202,7 +260,7 @@ def depth_ranges(projected, materials):
     mats = list(materials)
     ranges = {}
     for i, mat in enumerate(mats):
-        zs = [z[m == 1 + i] for m, z, _ in projected.values()]
+        zs = [z[m == 1 + i] for objs in projected.values() for m, z, _ in objs.values()]
         zs = np.concatenate([a for a in zs if a.size]) if any(a.size for a in zs) else np.zeros(1)
         lo, hi = np.percentile(zs, RANGE_PCT)
         ranges[mat] = (float(lo), float(max(hi, lo + 1e-3)))
@@ -333,10 +391,19 @@ def main():
             continue
         for child in list(g):
             g.remove(child)
-        mat_img, z_img, offset = projected[part]
-        for i, (colour, d) in enumerate(draw_part(mat_img, z_img, offset, materials, ranges)):
-            ET.SubElement(g, q("path"), {"id": "%s_%d" % (part[2:], i), "d": d,
-                                         "style": "fill:%s;fill-rule:evenodd;stroke:none" % colour})
+        names = [o[0] for o in model.objects]
+        by_obj = {}
+        for t in part_tris[part]:
+            by_obj.setdefault(names[t[4]], []).append(t)
+        for obj in depth_order(by_obj, dims.canvas, []):
+            if obj not in projected[part]:
+                continue
+            safe = "".join(ch if ch.isalnum() else "_" for ch in obj)
+            sub = ET.SubElement(g, q("g"), {"id": "%s__%s" % (part[2:], safe), "{%s}label" % INK_NS: obj})
+            mat_img, z_img, offset = projected[part][obj]
+            for i, (colour, d) in enumerate(draw_part(mat_img, z_img, offset, materials, ranges)):
+                ET.SubElement(sub, q("path"), {"id": "%s__%s_%d" % (part[2:], safe, i), "d": d,
+                                               "style": "fill:%s;fill-rule:evenodd;stroke:none" % colour})
         drawn.append(part)
     for part in order:
         layer.remove(groups[part])

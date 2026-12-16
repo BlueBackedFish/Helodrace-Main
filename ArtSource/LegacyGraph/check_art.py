@@ -127,6 +127,25 @@ def overlaps(p, q, pad):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def clusters(mask):
+    """8-connected pixel clusters of a sparse mask, as lists of (y, x)."""
+    left = set(zip(*np.nonzero(mask)))
+    out = []
+    while left:
+        stack = [left.pop()]
+        cluster = []
+        while stack:
+            y, x = stack.pop()
+            cluster.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if (y + dy, x + dx) in left:
+                        left.remove((y + dy, x + dx))
+                        stack.append((y + dy, x + dx))
+        out.append(cluster)
+    return out
+
+
 def check_seams(art, failures, marks):
     keys = art.assembly()
     allowed = {frozenset(pair) for pair in art.dims.raw.get("allowGaps", [])}
@@ -137,10 +156,14 @@ def check_seams(art, failures, marks):
             if frozenset((ka, kb)) in allowed or not overlaps(art.parts[ka], art.parts[kb], REACH + 1):
                 continue
             gap = between(art.alpha(ka) >= SOLID, art.alpha(kb) >= SOLID) & see_through
-            n = int(gap.sum())
             # One or two half-covered pixels where a sloped edge meets another part's side are
-            # anti-aliasing at a corner of the silhouette, not a seam.
-            if n and (n >= CORNER_PX or whole[gap].min() < 128):
+            # anti-aliasing at a corner of the silhouette, not a seam; judged per cluster, since a
+            # pair of parts can meet at several corners.
+            for cluster in clusters(gap):
+                if len(cluster) < CORNER_PX and whole[tuple(np.array(cluster).T)].min() >= 128:
+                    gap[tuple(np.array(cluster).T)] = False
+            n = int(gap.sum())
+            if n:
                 ys, xs = np.nonzero(gap)
                 failures.append("seam %s | %s: %d see-through px, x %d-%d y %d-%d"
                                 % (ka, kb, n, xs.min(), xs.max(), ys.min(), ys.max()))

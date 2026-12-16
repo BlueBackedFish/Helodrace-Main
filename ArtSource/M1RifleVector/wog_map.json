@@ -161,38 +161,43 @@
     "materials": {
       "metal": [
         "#1a1e25",
-        "#232831",
-        "#2d343f",
-        "#38404d",
-        "#454f5e"
+        "#22272f",
+        "#2b313b",
+        "#353c48",
+        "#404856",
+        "#4d5767"
       ],
       "wood": [
         "#5c3a29",
-        "#6a4430",
-        "#7a4e3b",
-        "#8a5842",
-        "#9a634b"
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
       ],
       "brass": [
         "#7a5c2c",
-        "#8c6a32",
-        "#a27b3e",
-        "#b48c46",
-        "#c9a057"
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
       ],
       "copper": [
         "#6e4129",
-        "#7d4a2e",
-        "#905536",
-        "#a2603c",
-        "#b8744a"
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
       ],
       "clip": [
         "#3e444f",
-        "#4a515d",
-        "#565e6b",
-        "#626a78",
-        "#6e7786"
+        "#484f5b",
+        "#535a67",
+        "#5e6573",
+        "#69717f",
+        "#757d8c"
       ]
     },
     "parts": {
@@ -264,7 +269,7 @@
         "keep": "far"
       }
     },
-    "note": "tones by depth toward the viewer, 5 steps per material from far (dark) to near (light); cylinder objects get one flat colour per section (the user's Z-depth rule from the M14 work)",
+    "note": "tones by depth toward the viewer, 6 steps per material from far (dark) to near (light); cylinder objects get one flat colour per section (the user's Z-depth rule from the M14 work)",
     "order": [
       [
         "g_m1rifle_stock",
