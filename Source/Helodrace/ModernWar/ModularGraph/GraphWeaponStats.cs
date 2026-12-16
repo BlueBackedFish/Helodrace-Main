@@ -45,7 +45,7 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphGripStyleDef style = stationary && grip.stationaryStyle != null ? grip.stationaryStyle : grip.style;
             GraphWeaponStats result = Compare(ConvertNodes(frame, nodes, ammo, GasFlow(frame, performance), style,
                 grip.thumbSwitch != null && style == grip.style), Factory(frame));
-            if (performance != null && performance.HasGas && performance.RoundsPerMinute > 0f)
+            if (performance != null && performance.SelfLoading && performance.RoundsPerMinute > 0f)
             {
                 result.BurstIntervalTicks = System.Math.Max(1, Mathf.CeilToInt(3600f / performance.RoundsPerMinute));
                 result.BurstShots = performance.Burst <= 0 ? frame.automaticBurstShots : performance.Burst;
