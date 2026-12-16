@@ -1,9 +1,9 @@
 # 구형 총기 그래프 이관 계획: M1 Hartwell(개런드)·P320
 
-- 작성일: 2026-12-16
-- 상태: 설계안, 결정 사항 확정(2026-12-16). 아직 구현하지 않았다.
+- 작성일: 2026-12-16 (같은 날 개정: SVG 전환, 직교투영 보정, 치수·이음매 정합, M1 작동부 분리)
+- 상태: 설계안, 결정 사항 확정. 아직 구현하지 않았다.
 - 규칙: [`ModularWeapon_LegacyConversion_Rules.md`](ModularWeapon_LegacyConversion_Rules.md) (이하 "규칙 §N").
-- 목적: 구형 일반 총기 하나(M1 Hartwell)와 구형 트리 모듈 총기 하나(P320)를 기존 그림 + 작은 수치 조정으로 그래프 시스템에 옮겨, 두 유형의 이관 절차를 검증하고 이후 다른 구형 총기에 그대로 쓸 수 있게 한다.
+- 목적: 구형 일반 총기 하나(M1 Hartwell)와 구형 트리 모듈 총기 하나(P320)를 구형 그림을 바탕으로 한 SVG 원본으로 다시 만들어 그래프 시스템에 옮긴다. 원근 오류와 치수 불일치를 고치고, 장전·격발 애니메이션에 필요한 작동부를 분리한다. 이 두 총기로 일반 총기·모듈 총기 이관 절차를 검증해 다른 구형 총기에 그대로 쓴다.
 
 ## 현재 상태 (조사 결과)
 
@@ -12,208 +12,240 @@
 | 항목 | 내용 |
 |---|---|
 | Def | `Defs/GreatWar/Items/Weapons_GreatWar.xml` 1521행. `Graphic_Single`, `drawSize 1.25`, 2 verb(단발 + 2발 더블탭 대체 verb), `CompProperties_SharpshooterWeapon`(더블탭) |
-| 그림 | `Textures/Weapons/GreatWar/HD_m1garand.png` 1280×1280, 알파 경계 x 105–1177, y 539–740(1072×201 px). **검은 외곽선이 구워져 있다.** 원본 `Documents/GitHub/.texture/HD_m1garand.kra`(벡터 레이어 6개 + 래스터 `Layer 2`, 참고 사진 숨김) |
-| 배율 | 전장 110.7 cm 기준 9.68 px/cm → **k ≈ 2.48**(그래프 전장 약 2660 px, M14 캔버스 2860과 비슷) |
-| 참조 | `Recipes_Helod.xml`(제작·조립 레시피, M1D 개조 재료), `ProductionContracts.xml`, `Scenarios_Helod.xml`, `Patches/PersonalMagazines.xml`(8발, 장전 2초), `Patches/ProceduralGunfire.xml`(.30-06 M2 Ball, 24인치, 600 RPM), PawnKind weaponTags `HD_GreatWarM1Garand` 등 |
-| 파생 | M1D(`HD_Gun_M1D_Weapon`, `HD_m1d.png`)는 별도 그림·Def. 이번 이관 범위 밖(Step 5에서 선택 사항으로 다룸) |
+| 그림 | `Textures/Weapons/GreatWar/HD_m1garand.png` 1280×1280, 알파 경계 x 105–1177, y 539–740(1072×201 px). 검은 외곽선이 구워져 있다. 사진을 따라 그려 원근 흔적(둥근 총구 끝 등)이 있고, 작동부가 바탕에 붙어 있다 |
+| 원본 | `Documents/GitHub/.texture/HD_m1garand.kra`: 벡터 레이어 6개(각 수 KB, 일부 형상만) + 래스터 `Layer 2` + 숨긴 참고 사진 `2105_M1_Garand_rifle_USA_1932_00.jpg`. 참고 사진은 `ref_photo`로 쓴다(원근 있음, 치수표 우선) |
+| 배치 배율 | 전장 110.7 cm 기준 9.68 px/cm → 참고 레이어 k ≈ 2.48(그래프 전장 약 2660 px, M14 캔버스 2860과 비슷) |
+| 참조 | `Recipes_Helod.xml`(제작·조립 레시피, M1D 개조 재료), `ProductionContracts.xml`, `Scenarios_Helod.xml`, `Patches/PersonalMagazines.xml`(8발, 장전 2초, 연사 0.3/0.2초), `Patches/ProceduralGunfire.xml`(.30-06 M2 Ball, 24인치, 600 RPM), PawnKind weaponTags `HD_GreatWarM1Garand` 등 |
+| 파생 | M1D(`HD_Gun_M1D_Weapon`, `HD_m1d.png`)는 별도 그림·Def. 이번 범위 밖(Step 8) |
 
 ### P320 (`HD_Gun_P320_Weapon`) — 구형 트리 모듈 총기
 
 | 항목 | 내용 |
 |---|---|
 | Def | `ModularWeapons_P320_Development.xml`, `ModularWeapons_P320Variants.xml`, `ModularWeapons_PistolAccessories.xml`, 프리셋 3종(`P320_FullSize`, `P320_RaiderKit`, `P320_RaiderKitSuppressed`), `Patches/ModularWeapon_Balance.xml`, `Patches/PistolSharpshooterBalance.xml`, `WeaponWorkbench_ModernWar.xml` |
-| 그림 | 512×512 공통 캔버스, `assemblyScale 0.5`. 본그림과 `_Outline` 분리(외곽선 구워짐 없음). 원본 `.texture/모듈무기/p320/p320.kra`(벡터·클리핑 그룹 다수) |
-| 배율 | 손잡이 모듈 뒤끝–총구 184 px, 실측 전장 20.3 cm 기준 9.06 px/cm → **k ≈ 2.65**. 단, 구형 RMR은 31 px/45 mm(6.9 px/cm)로 본체와 24% 어긋난다(규칙 §2-3에 해당) |
+| 그림 | 512×512 공통 캔버스, `assemblyScale 0.5`. 본그림과 `_Outline` 분리. 512 기준으로 대략 그려 파츠 사이 빈틈·어긋난 직선이 있고 원근 흔적이 있다 |
+| 원본 | `.texture/모듈무기/p320/p320.kra`(벡터·클리핑 그룹 다수, 참고 이미지 `1911.png` 숨김) |
+| 배치 배율 | 손잡이 모듈 뒤끝–총구 184 px, 실측 전장 20.3 cm 기준 9.06 px/cm → k ≈ 2.65. 구형 RMR은 31 px/45 mm(6.9 px/cm)로 본체와 24% 어긋난다 |
 | 파츠(28) | FCU(본체), 손잡이 모듈 P320/M17, Flux Raider 섀시(검정·탄색, UP/DOWN 2층), 슬라이드 P320/M17(UP/DOWN 2층), 총열 4.7인치 일반/나사, 평방아쇠, 가늠자·가늠쇠, DPP 판, T2·RMR 낮은 마운트, PointSight T2, Lumicon RMR, DBAL-PL, X300, TLR-7 X, 나사 보호캡, Helvetic SRD9, Flux 개머리판, 탄창 17/21/30, 앞 예비 탄창 17/21/30(`CompProperties_AmmoPouch`), 9x19 M882 탄 |
 | 움직임 | `Slide`(-0.143 이동), `TiltingBarrel`(4°, 피벗 총구), `Trigger`(-13°) |
 
 ### 그래프 시스템에 없는 것
 
-- 권총 동작: `GraphPartMotion`에 슬라이드 전용 값은 없지만 슬라이드는 `BoltCarrier`(frame `carrierTravel`)로 표현할 수 있다. **틸팅 총열은 없다.**
-- 권총 파지·세팅: `GraphSetup.xml`의 파지 9종·역할 4종은 모두 소총용이다. 한손/두손 권총 파지와 권총 역할이 없다.
-- 고정 탄창 + en-bloc 클립: 그래프 탄창은 분리형 전제다. M14의 `m14_stripper_clip` 소켓은 레일 고정용이다.
+- 권총 동작: 슬라이드는 `BoltCarrier`(frame `carrierTravel`)로 표현할 수 있지만 **틸팅 총열, 슬라이드 멈치 레버 회전은 없다.**
+- 권총 파지·세팅: `GraphSetup.xml`의 파지 9종·역할 4종은 소총용이다.
+- 고정 탄창 + en-bloc 클립 장전·배출.
 - 파츠에 붙은 예비 탄창 주머니(`CompProperties_AmmoPouch`)의 그래프 대응.
 
 ## 단계별 구현
 
 ### Step 1. 공용 이관 도구
 
-**목적**: 두 총기가 함께 쓸 자르기·배율·외곽선 제거 도구를 만들어 규칙 §2~§4를 코드로 고정한다.
+**목적**: 규칙 §3~§9를 도구로 고정한다(SVG 뼈대, 초안 추출, 렌더·자르기, 그림 검사, Def 생성 공용부).
 
 **세부 구현**
-- `ArtSource/LegacyGraph/legacy_tools.py`(새 파일):
-  - `measure_scale(png, span_px, real_cm)` → `k`; 결과를 manifest `reference`에 기록.
-  - `strip_baked_outline(img, px)`: 알파 경계에서 검은 외곽선(명도 임계) 두께만큼 침식.
-  - `cut(img, polygon_or_rect)`, `fill_exposed(img, mask, travel_px)`: 인접 색 최소 보수.
-  - `upscale(img, k)`: 프리멀티플라이 LANCZOS, 알파 8 미만 제거.
-  - `recolor(img, palette)`, `splice_length(img, cut_x0, cut_x1, new_len)`(규칙 §6-B).
-  - `old_tree_to_canvas(pos, canvas=512, assembly_scale=0.5, k)`: 구형 transform → 그래프 px.
-  - `write_manifest(...)`: `canvas_px`, `scale_px_per_cm=24.04592`, `picatinny_pitch_px=24`, 파츠별 `file/x/y/w/h/legacyUpscale/method/notes`.
-- `ArtSource/M14Vector/build_defs.py`의 `L`/`S`/`P`와 XML 출력부를 `ArtSource/LegacyGraph/graph_defs_common.py`로 옮기고 M14 스크립트가 그것을 import하게 바꾼다. **M14 재생성 결과가 바이트 단위로 같아야 한다.**
-- `verify_graph.py`가 Family 인자를 받아 M14·새 Family에도 돌아가는지 확인(필요하면 인자만 추가).
+- `ArtSource/LegacyGraph/` 새 폴더:
+  - `svg_scaffold.py <Family>`: `ArtSource/<Family>Vector/dimensions.json` → `<family>.svg` 뼈대(캔버스, `datums`, k 배율 `ref_legacy`, `ref_photo` 자리, 파츠 그룹 이름). 기존 SVG는 `datums`·`ref_*`만 갱신.
+  - `trace_regions.py`: 구형 PNG → 팔레트 양자화 → 색 영역 윤곽 다각형(numpy, 외부 추적기 없음) → `draft_*` 레이어. `palette.json`도 여기서 뽑는다.
+  - `svg_extract.py`: `ArtSource/AR15Vector/extract_parts.py`의 Inkscape 그룹별 렌더·알파 자르기·manifest 기록을 공용 함수로 옮긴다. AR-15 스크립트는 이것을 부르게 바꾼다.
+  - `check_art.py <Family>`: 규칙 §9 검사(이음매 틈, 직선 연속, 직교, 작동부 끝 자세 구멍, 구형 대비 IoU, 팔레트).
+  - `graph_defs_common.py`: `ArtSource/M14Vector/build_defs.py`의 `L`/`S`/`P`·XML 출력부를 옮기고 M14 스크립트가 import하게 바꾼다.
+- `verify_graph.py`가 Family 인자로 새 계열에도 돌아가게 한다.
 
 **완료 기준**
-- M14 `build_defs.py` 재실행 후 `GraphParts_M14.xml` diff 없음.
-- `legacy_tools.py` 단위 확인 스크립트(`ArtSource/LegacyGraph/selftest.py`): 배율 계산, 외곽선 제거 후 경계 명도, 확대 후 알파 경계 위치 오차 ≤1 px.
-- 커밋: "Legacy graph conversion tools: scale, outline strip, cut, upscale, shared graph Def writer".
+- AR-15 추출·M14 build 재실행 결과가 바이트 단위로 같다(`GraphParts_AR15.xml`, `GraphParts_M14.xml`, AR-15 PNG·manifest diff 없음).
+- `ArtSource/LegacyGraph/selftest.py`: 작은 시험 SVG(이음매 1 px 틈, 기운 원통, 끊긴 직선을 일부러 넣은 것)에서 `check_art.py`가 세 문제를 모두 잡고, 고친 SVG는 통과.
+- 커밋: "Legacy graph conversion tools: SVG scaffold from dimensions, region draft tracer, shared extract and Def writer, art checks".
 
-### Step 2. M1 Hartwell 그림 이관 (일반 총기 → 파츠)
+### Step 2. M1 Hartwell SVG 원본
 
-**목적**: 한 장짜리 `HD_m1garand.png`를 그래프 파츠 그림으로 나눈다.
+**목적**: 구형 그림을 바탕으로 직교 측면도, 실측 치수, 분리된 작동부를 갖춘 `ArtSource/M1RifleVector/m1rifle.svg`를 만든다.
 
 **세부 구현**
-- 먼저 `.kra`의 벡터 레이어 6개가 어느 부분인지 렌더해 확인한다. 어떤 파츠의 벡터가 온전하면 그 파츠만 벡터 재렌더(규칙 §2-6), 나머지는 `Layer 2` 래스터(또는 게임 PNG)를 쓴다. 확인 결과를 manifest `notes`에 적는다.
-- `ArtSource/M1RifleLegacy/extract_legacy.py`: 외곽선 제거 → 아래 파츠로 자르기 → k≈2.48 확대 → `Textures/Weapons/ModularGraph/M1Rifle/`.
+1. `dimensions.json`: 전장 110.7 cm, 총열 24 in, 총열 외경 구간, 보어 축 높이, 총몸 길이·윗선, 가스 실린더 길이·지름, 총열덮개 앞뒤 끝, 개머리판 바닥선, 노리쇠·작동봉 후퇴량, 방아쇠 회전각, en-bloc 클립·.30-06 탄 치수. 출처를 적고 확인 못 한 값은 `"source": "legacy"`.
+2. `svg_scaffold.py M1Rifle` → 뼈대, `trace_regions.py`로 `HD_m1garand.png` 색 영역 초안과 `palette.json`.
+3. 직교 보정(규칙 §4): 총구·총열 끝·가스 실린더 앞마개 끝을 수직 직선으로, 총열·가스 실린더·작동봉 위아래 선을 평행으로, 총몸 윗선·보어 축을 전 구간 수평으로 고친다. 원근으로 짧아진 앞부분은 치수표 길이로 늘린다.
+4. 기준선·공유 모서리(규칙 §5): `BORE_Y`, `RECEIVER_TOP_Y`, `STOCK_TOP_LINE`, `HANDGUARD_TOP_Y`, `RECEIVER_FACE_X`. 총몸–개머리판, 총몸–총열, 총열덮개–가스 실린더, 개머리판–총열덮개 경계를 공유 모서리로 정의.
+5. 분리 파츠(규칙 §6). 오른쪽 면(작동봉 손잡이가 보이는 면)을 그린다.
 
-| 파츠(slot) | 자르는 부분 | 움직임 | 드러나는 면 보수 |
+| 파츠(slot / 그룹) | 방식 | 움직임 | 가려진 데까지 그릴 것 |
 |---|---|---|---|
-| `receiver` (루트) | 총몸, 가늠자 | — | 노리쇠 후퇴 구간 |
-| `bolt` | 배출구에 보이는 노리쇠 | `BoltCarrier` | — |
-| `op_rod` | 작동봉과 손잡이 | `BoltCarrier` | 작동봉 아래 목재 덮개 면, 후퇴 거리만큼 |
-| `trigger_group` | 방아쇠울·뭉치 | — | — |
-| `trigger` | 방아쇠 | `Trigger` | — |
-| `barrel` | 앞쪽에 보이는 총열 | — | — |
-| `gas_system` | 가스 실린더·가늠쇠 | — | — |
-| `stock` | 개머리판(개머리판판 포함) | — | 총몸·방아쇠 뭉치 아래 면 |
-| `handguard` | 위·아래 목재 총열덮개 | — | 총열 면 |
-| `magazine` | en-bloc 클립(보이는 경우) + 탄 | — | Step 3 참고 |
-| `sling_swivels` | 멜빵 고리 | `SlingSwivel` | — |
+| `receiver` (루트, 가늠자 포함) | A | — | 노리쇠가 후퇴하면 드러나는 총몸 안쪽 면, 클립이 들어가는 탄창 입구 |
+| `bolt` (노리쇠, 롤러 포함) | A+C | `BoltCarrier`(작동봉과 함께) | 앞쪽 노리쇠 머리(닫힌 상태에서 총몸에 가려진 부분) |
+| `op_rod` (작동봉 + 손잡이) | A+C | `BoltCarrier`, 손 장전 시 `ChargingHandle`처럼 손잡이로 당김 | 총열덮개 아래로 들어가는 앞쪽 전체 길이(분해 보기용) |
+| `op_rod_spring` (복좌 스프링 + 종동봉) | C/D | `Spring` | 보통 가려짐, 분해 보기·검사 자세용 |
+| `follower` (송탄 받침) | C | 탄 수에 따라 위치(클립 탄 배열과 같이) | 빈 총몸에서 보이는 윗면 |
+| `clip` (en-bloc 8발 클립) | C | 장전 시 위에서 들어감, 빈 클립은 위로 튐 | 클립 전체(장전 전 총 위에 있는 상태) |
+| `clip_rounds` (탄 배열) | D(`magazine_stack.py`, 2열 엇갈림) | 발사마다 1발씩 줄어듦 | 8발 전체 |
+| `chamber_round` | R(.30-06 탄 그림) | 약실에 있을 때만 | — |
+| `trigger_group` (방아쇠울·뭉치, 안전장치 포함) | A | — | 총몸·개머리판에 가려진 뭉치 윗부분(검사 자세에서 빼내 보일 때) |
+| `trigger` | A | `Trigger`(핀 피벗) | 뭉치 안 부분 |
+| `hammer` | C | `Hammer` | 뭉치 안 전체(검사 자세용) |
+| `safety` | A | 회전(선택: 정적) | — |
+| `barrel` | A+C | — | 총열덮개·개머리판에 가려진 전체 길이 |
+| `gas_system` (가스 실린더·가늠쇠·고정 나사) | A | — | — |
+| `handguard_front` / `handguard_rear` (목재 총열덮개 둘) | A | — | 작동봉이 지나가는 홈 면 |
+| `stock` (개머리판, 개머리 판 포함) | A | — | 총몸·방아쇠 뭉치 아래 홈, 작동봉 홈 |
+| `sling_swivels` | A | `SlingSwivel` | — |
 
-- 그림에 없는 것(장전된 탄, 클립 단독, 피벗)은 Step 3에서 규칙 §6 C/D로 만든다. 이 Step은 기존 픽셀만 쓴다.
+6. 렌더·검사: `svg_extract.py` → `Textures/Weapons/ModularGraph/M1Rifle/`, `check_art.py M1Rifle`(끝 자세: 노리쇠·작동봉 최대 후퇴, 손 장전 중간, 방아쇠 최대, 클립 들어가는 중간·배출 중간).
+7. 아이템 이미지(조립 합성)는 build 단계에서 만든다(AR-15 `compose_icon.py`).
 
 **완료 기준**
-- 모든 파츠를 원래 위치에 겹쳐 합성한 이미지가 외곽선 제거한 원본 확대본과 알파 IoU ≥ 0.99, 색 차이(평균 ΔRGB) ≤ 2.
-- 작동봉을 후퇴 거리만큼 옮긴 합성 이미지에 구멍(투명 픽셀) 없음.
-- 커밋: "M1 Hartwell art cut into graph parts from the legacy texture (k=2.48, baked outline stripped)".
+- 규칙 §11의 1·2(이 Step은 Def가 없으므로 그림 검사까지), 실측 대비 표(전장·총열·총몸 길이 ±1%).
+- 구형 그림과 새 그림을 같은 배율로 나란히 놓은 비교 이미지, 모든 끝 자세 합성 이미지를 결과 기록에 첨부.
+- 커밋: "M1 Hartwell SVG source: orthographic side view from the legacy art, measured datums, bolt, op rod, clip and trigger parts split".
 
-### Step 3. M1 Hartwell 그래프 Def와 탄 공급
+### Step 3. M1 Hartwell 그래프 Def와 장전 애니메이션
 
-**목적**: M1 Hartwell을 그래프 총기로 바꾸고, 구형 일반 총기 Def와 패치를 정리한다.
+**목적**: M1 Hartwell을 그래프 총기로 바꾸고, 격발·손 장전·클립 장전·클립 배출 애니메이션을 연결한다. 구형 일반 총기 Def와 패치를 정리한다.
 
 **세부 구현**
-- `ArtSource/M1RifleLegacy/build_defs.py` → `Defs/ModernWar/ModularGraph/GraphParts_M1Rifle.xml`(Family `M1Rifle`). 그래프 Def 폴더는 시대와 관계없이 `ModernWar/ModularGraph`에 모은다(로드 폴더 변경 없음).
-- `GraphWeapons_M1Rifle.xml`: defName `HD_Gun_M1Garand_Weapon` 유지, `Graphic_GraphModularWeapon`, 아이템 이미지는 기본 조립 합성. 구형 Def(`Weapons_GreatWar.xml` 1521행 블록)는 제거.
-  - 수치 보존(규칙 §5): Mass 4.31, Accuracy 0.55/0.72/0.86/0.78, Cooldown 1.4, 사거리 34.9, 제작비 Steel 90 + 기계부품 7, 설비 Turning 2/Milling 1, `recipeMaker IsNull`(조립 레시피 유지), 근접 도구.
-  - 더블탭: 구형 대체 verb 대신 그래프 역할 기반 사격 방식(`HDG_FireMode_DoubleTap`)으로 옮긴다. 기본 조립의 역할이 더블탭을 주도록 frame에 역할 고정 또는 세팅 규칙 추가를 확인한다.
-  - `Patches/ProceduralGunfire.xml`의 M1 항목 → frame `cartridge`(HDG_Cartridge_3006_M2Ball), 총열 `barrelLengthInches 24`, `roundsPerMinute 600`. 패치 항목 삭제.
-  - `Patches/PersonalMagazines.xml` M1 항목: 그래프 탄창 용량(8)과 장전 시간으로 대체되는지 확인 후 삭제. 대체가 안 되는 값(장전 2초, 연사 간격)은 frame 필드로 옮기거나 남은 과제로 기록.
-- **고정 탄창·en-bloc 클립(새 코드 최소)**: 탄창 슬롯을 `required`·비분리 파츠로 두고(`HDG_M1Rifle_Magazine_EnBloc8`), 장전 애니메이션은 클립째 위에서 넣는 동작으로 `GraphAnims_M1Rifle.xml`에 작성한다. 마지막 탄 발사 시 노리쇠 후퇴 고정은 `GraphWeaponBoltHold`를 그대로 쓰고, 클립 배출 연출(위로 튀는 클립 + 금속음)은 `GraphCasingFlight`를 클립 그림으로 한 번 재생하는 방식으로 넣는다. 일반화 이름: 파츠 필드 `ejectsClipOnEmpty`.
-- 그림 보완(규칙 §6): 탄창 속 .30-06 탄 배열(D, `magazine_stack.py` 2열 엇갈림), 클립 단독 그림(C, SVG), 약실 탄(기존 .30-06 탄 그림 회전, M14와 같은 `sourceRect` 방식).
-- 손·파지: 소총 파지 그대로(목재 총열덮개 = 기존 `HDG_Grip_Underhand` 계열). Show Me Your Hands 손 위치(`gripPoint`, `supportHand`)를 그림에서 잰다.
-- 텍스트: 구형 label `M1 Hartwell`·설명문을 frame/총기 Def로 옮기고, 파츠 label/description 영어 + `Languages/Korean (한국어)/DefInjected/GraphWeaponPartDef/GraphParts_M1Rifle.xml`·`ThingDef/GraphWeapons_M1Rifle.xml`.
-- 레시피·시나리오·생산 계약·M1D 개조 레시피 참조가 그대로 유효한지 확인(defName 유지).
+- `ArtSource/M1RifleVector/build_defs.py` → `Defs/ModernWar/ModularGraph/GraphParts_M1Rifle.xml`(Family `M1Rifle`).
+- `GraphWeapons_M1Rifle.xml`: defName `HD_Gun_M1Garand_Weapon` 유지, `Graphic_GraphModularWeapon`. 구형 Def(`Weapons_GreatWar.xml` 1521행 블록) 제거.
+  - 수치 보존(규칙 §10): Mass 4.31, Accuracy 0.55/0.72/0.86/0.78, Cooldown 1.4, 사거리 34.9, 제작비 Steel 90 + 기계부품 7, 설비 Turning 2/Milling 1, `recipeMaker IsNull`(조립 레시피 유지), 근접 도구.
+  - 더블탭: 구형 대체 verb 대신 그래프 역할 기반 사격 방식(`HDG_FireMode_DoubleTap`). 기본 조립이 더블탭 역할을 갖는지 확인하고 아니면 세팅 규칙을 추가.
+  - `Patches/ProceduralGunfire.xml` M1 항목 → frame `cartridge`(`HDG_Cartridge_3006_M2Ball`), 총열 `barrelLengthInches 24`, `roundsPerMinute 600`. 패치 항목 삭제.
+  - `Patches/PersonalMagazines.xml` M1 항목: 그래프 탄창 용량(8)·장전 시간으로 대체되는지 확인 후 삭제. 대체가 안 되는 값은 frame 필드로 옮기거나 남은 과제로 기록.
+- **고정 탄창·en-bloc 클립**: 탄창 슬롯 `clip`을 `required`·비분리 파츠로 두고, 파츠 필드 `ejectsClipOnEmpty`(일반화 이름)를 추가한다. 마지막 탄 발사 → `GraphWeaponBoltHold`로 노리쇠·작동봉 후퇴 고정 → 빈 클립이 `GraphCasingFlight`로 위로 튐(클립 그림, 금속음).
+- **애니메이션** `Animations/GraphAnims_M1Rifle.xml`(치수표의 이동량 사용):
+  - 격발: 방아쇠 회전 → 공이치기 낙하 → 작동봉·노리쇠 후퇴·복귀, 탄피 배출, 클립 탄 1발 감소.
+  - 손 장전: 작동봉 손잡이를 끝까지 당김 → 놓음.
+  - 재장전(빈 상태에서): 노리쇠 후퇴 고정 상태 → 새 클립(8발)이 위에서 총몸 안으로 들어감 → 노리쇠 멈춤 풀림 → 작동봉·노리쇠 전진(약실 장전).
+  - 클립 배출: 위 참고. 탄이 남은 클립을 손으로 빼는 동작은 범위 밖.
+  - 모딩 창 검사 자세(`inspectPoses`): 방아쇠 뭉치 아래로 빼기, 작동봉 손잡이 당기기, 클립 보기. 분해 보기에서 숨은 파츠(스프링·종동봉·공이치기)가 보인다.
+- 손·파지: 소총 파지 그대로. Show Me Your Hands 손 위치(`gripPoint`, `supportHand`)를 SVG에서 잰다. 장전 애니메이션 중 손(클립을 미는 엄지)은 Show Me Your Hands 장전 손 연출과 연결되는지 확인하고 안 되면 남은 과제로 기록.
+- 텍스트: 구형 label `M1 Hartwell`·설명문을 총기 Def로 옮기고, 파츠 label/description 영어 + `Languages/Korean (한국어)/DefInjected/GraphWeaponPartDef/GraphParts_M1Rifle.xml`·`ThingDef/GraphWeapons_M1Rifle.xml`.
+- 레시피·시나리오·생산 계약·M1D 개조 레시피 참조 확인(defName 유지).
 
 **완료 기준**
-- 빌드, `verify_graph.py`(기본 조립 + 1슬롯 교체), 1.7 게임 검사에 `M1Rifle` 검사 추가(Def·텍스처·번역·창 스크린샷 `window-m1-factory`·`window-m1-firing`·`window-m1-empty-clip`, 맵 `map-m1-held`, 저장/불러오기). 기존 실패 수 유지.
-- 구형 값 대조표(질량·명중·쿨다운·사거리·연사)를 결과 기록에 첨부, 5% 초과 차이 0.
-- `grep "HD_m1garand"` 참조 0 → `Textures/Weapons/GreatWar/HD_m1garand.png` 삭제(M1D 그림은 유지).
-- 커밋: "M1 Hartwell moves to the graph system: legacy art parts, en-bloc clip feed, double tap from its role".
+- 규칙 §11 전부. 게임 검사 스크린샷: `window-m1-factory`, `window-m1-firing`, `window-m1-charge`, `window-m1-reload`(클립 들어가는 중), `window-m1-empty-clip`(배출), `window-m1-exploded`, 맵 `map-m1-held`, 저장/불러오기.
+- 구형 값 대조표(질량·명중·쿨다운·사거리·연사), 5% 초과 차이 0.
+- `HD_m1garand` 참조 0 → `Textures/Weapons/GreatWar/HD_m1garand.png` 삭제(M1D 그림은 유지).
+- 커밋: "M1 Hartwell moves to the graph system: SVG parts, en-bloc clip reload and ejection, double tap from its role".
 
 ### Step 4. 그래프 권총 지원 (코드)
 
-**목적**: P320 이관에 필요한 권총 동작·파지를 그래프 코드에 일반 기능으로 넣는다. 그림·P320 Def는 아직 만들지 않는다.
+**목적**: P320에 필요한 권총 동작·파지를 그래프 코드에 일반 기능으로 넣는다. 그림·P320 Def는 아직 만들지 않는다.
 
 **세부 구현**
-- `GraphPartMotion.TiltingBarrel`: 운반체(슬라이드) 이동의 앞 구간 `tiltTravel` 동안 레이어가 함께 뒤로 가다가 `pivot` 중심으로 `tiltAngle`만큼 기운다. 필드는 `GraphPartLayer`(`tiltAngle`, `tiltTravel`)에 추가. `GraphWeaponAnimator`, `GraphWeaponWorldRenderer`, 모딩 창 미리보기, 외곽선 캐시 키에 반영.
-- 슬라이드는 `BoltCarrier` 모션 + frame `carrierTravel`을 그대로 쓴다(새 모션 추가 안 함). 마지막 탄 후 슬라이드 멈춤은 `GraphWeaponBoltHold`.
-- `GraphSetup.xml`: 권총 파지 `HDG_Grip_PistolTwoHand`(지지손이 손잡이를 감쌈), `HDG_Grip_PistolOneHand`(지지손 없음, 앞손잡이·레이저 버튼 없을 때 AI 근접 상황용은 범위 밖), 역할 `HDG_Role_Sidearm`(개머리판 없음, 총열 6인치 미만) / 섀시+개머리판이면 기존 `HDG_Role_CloseQuarters`. 파지 판정 규칙은 `GraphWeaponSetup`에 "손잡이 모듈에 `gripKind=None`·개머리판 없음 → 권총 파지"로 추가.
-- 맵 렌더링 크기: 권총은 그래프 배율로 약 0.19셀이다. 들고 있을 때 위치(`GraphAimPose`)가 소총 기준이면 권총용 손 위치 보정을 frame 필드(`heldOffset`)로 둔다.
-- Show Me Your Hands 호환(`Compat/ShowMeYourHands`): 두손 파지 손 위치 계산이 권총 손잡이 한 점(`gripPoint`)만으로 동작하는지 확인.
-- 기존 AR-15·M14 동작이 바뀌지 않아야 한다(새 필드 기본값 = 기존 동작).
+- `GraphPartMotion.TiltingBarrel`: 운반체(슬라이드) 이동의 앞 구간 `tiltTravel` 동안 레이어가 함께 뒤로 가다가 `pivot` 중심으로 `tiltAngle`만큼 기운다. `GraphPartLayer`에 `tiltAngle`, `tiltTravel` 추가. `GraphWeaponAnimator`, `GraphWeaponWorldRenderer`, 모딩 창 미리보기, 외곽선 캐시 키에 반영.
+- `GraphPartMotion.HoldLever`: 노리쇠(슬라이드) 후퇴 고정이 걸리면 `pivot` 중심으로 회전해 올라가는 레버(슬라이드 멈치). `GraphWeaponBoltHold` 상태를 읽는다. M1의 클립 래치 등 다른 총기에도 쓸 수 있게 이름을 일반화한다.
+- 슬라이드는 `BoltCarrier` + frame `carrierTravel`, 마지막 탄 후 멈춤은 `GraphWeaponBoltHold`(새 모션 없음).
+- `GraphSetup.xml`: 권총 파지 `HDG_Grip_PistolTwoHand`, `HDG_Grip_PistolOneHand`, 역할 `HDG_Role_Sidearm`(개머리판 없음, 총열 6인치 미만). 섀시+개머리판이면 기존 `HDG_Role_CloseQuarters`. 판정은 `GraphWeaponSetup`에 일반 규칙으로 추가.
+- 맵 렌더링: 권총은 그래프 배율로 약 0.19셀이다. 들고 있을 때 위치가 소총 기준이면 frame 필드(`heldOffset`)로 보정.
+- Show Me Your Hands: 두손 파지 손 위치가 권총 손잡이 한 점(`gripPoint`)으로 동작하는지 확인.
+- 새 필드 기본값은 기존 동작과 같다(AR-15·M14·M1 변화 없음).
 
 **완료 기준**
-- 빌드, 기존 그래프 검사 통과 수 유지, 새 단위 검사: 틸팅 각도(이동 0, tiltTravel/2, 끝), 권총 파지 판정 3사례.
-- 커밋: "Graph weapons learn pistol actions: tilting barrel, slide hold-open, pistol grips and the sidearm role".
+- 빌드, 기존 그래프 검사 통과 수 유지, 새 단위 검사: 틸팅 각도(이동 0, `tiltTravel`/2, 끝), 멈치 레버 각도(고정 전·후), 권총 파지 판정 3사례.
+- 커밋: "Graph weapons learn pistol actions: tilting barrel, hold-open lever, pistol grips and the sidearm role".
 
-### Step 5. P320 그림 이관 (트리 모듈 → 그래프 파츠)
+### Step 5. P320 SVG 원본
 
-**목적**: 구형 P320 세트 그림을 그래프 파츠 그림으로 옮긴다(방식 A, 규칙 §6).
+**목적**: 구형 P320 세트를 바탕으로 `ArtSource/P320Vector/p320.svg`를 만든다. 512 기준 대략 그림에서 생긴 빈틈·어긋난 직선과 원근 흔적을 고치고, 작동부를 분리한다.
 
 **세부 구현**
-- `ArtSource/P320Legacy/extract_legacy.py`: 원본 `.texture/모듈무기/p320/*.png`(게임 폴더 사본과 같은지 해시로 먼저 확인)에서 본그림만 읽어 k≈2.65 확대 → `Textures/Weapons/ModularGraph/P320/`. 512 캔버스 위치를 유지한 채 알파 경계로 잘라 manifest에 기록.
-- 2층 그림(UP/DOWN)은 한 파츠의 두 레이어로 옮긴다: 슬라이드 UP(손잡이 모듈 위)·DOWN(총열 아래), Flux 섀시 DOWN(본체 아래)·UP(슬라이드 위).
-- 레이어 순서는 구형 `graphicLayer`를 그대로 순서값으로 옮긴다(FCU -2, 총열 0, 손잡이 모듈 2, 슬라이드 3/-1, 조준기 4…).
-- 이관 대상: 방식 A 파츠 전부. **제외**: Lumicon RMR(본체와 배율 24% 어긋남 → Step 7에서 그래프 RMR 재사용, 방식 R), `_Outline` 파일 전부.
-- 소켓 좌표는 `old_tree_to_canvas`로 구형 transform에서 변환하고, 그림에서 잰 값과 2 px 넘게 차이 나면 그림 값을 쓰고 주석으로 남긴다.
+1. `dimensions.json`: 전장 20.3 cm, 슬라이드 길이·높이, 총열 4.7 in(3.9 in 변형은 Step 7), 보어 축 높이, 슬라이드 후퇴량, 총열 틸팅 각·피벗, 손잡이 모듈 각도, 탄창 길이(17/21/30), Flux 섀시·개머리판 치수, 피카티니 레일 슬롯 위치(24 px 간격), RMR·DPP 발자국, 9x19 탄 치수.
+2. 뼈대·초안: `svg_scaffold.py P320`, `trace_regions.py`로 파츠별 구형 PNG 초안(512 캔버스 위치 그대로 k 배율로 겹침)과 `palette.json`.
+3. 정합(규칙 §5): `BORE_Y`, `SLIDE_TOP_Y`, `SLIDE_REAR_X`, `FRAME_RAIL_Y`, `MAGWELL_AXIS`(기울기 포함). 슬라이드–손잡이 모듈 경계, 손잡이 모듈–탄창, 섀시–슬라이드, 섀시–개머리판 레일 경계를 공유 모서리로.
+4. 직교 보정(규칙 §4): 총열 끝·나사 보호캡·SRD9·라이트 앞면을 수직 직선으로, 슬라이드 윗면·레일 윗면을 수평으로, 원통 부품 위아래 평행.
+5. 분리 파츠:
+
+| 파츠 | 방식 | 움직임 | 가려진 데까지 그릴 것 |
+|---|---|---|---|
+| `fcu` (루트, 격발 뭉치 금속 틀) | A | — | 손잡이 모듈에 가려진 부분(분해 보기) |
+| `grip_module` P320/M17 | A | — | 슬라이드가 후퇴하면 드러나는 레일 윗면 |
+| `chassis` Flux 검정·탄색 (UP/DOWN 하위 그룹) | A + B(팔레트) | — | 슬라이드 후퇴 구간 |
+| `slide` P320/M17 (UP/DOWN 하위 그룹) | A + B(팔레트) | `BoltCarrier` | — |
+| `barrel` 일반/나사 | A | `TiltingBarrel` | 슬라이드에 가려진 약실 덮개·하부 러그 전체(후퇴 시 배출구로 보임) |
+| `recoil_spring` (스프링 + 가이드 봉) | C/D | `Spring` | 전체(슬라이드 아래로 일부 보임) |
+| `slide_catch` (슬라이드 멈치) | C | `HoldLever` | — |
+| `takedown_lever` | C | — | — |
+| `trigger` | A | `Trigger` | 손잡이 모듈 안 부분 |
+| `magazine` 17/21/30 + 탄 배열 | A + D | 재장전 시 빠짐·들어감 | 손잡이 모듈에 가려진 윗부분과 송탄 받침·탄 |
+| 가늠자·가늠쇠, DPP 판, T2 마운트, PointSight T2 | A | — | — |
+| X300·TLR-7 X·DBAL-PL | A | — | Step 7에서 공용화 |
+| 나사 보호캡, SRD9, Flux 개머리판, 앞 예비 탄창 | A | 개머리판은 레일 위치 단계 이동 | — |
+| Lumicon RMR | 제외 → R(그래프 RMR) | — | — |
+
+6. 렌더·검사: `svg_extract.py` → `Textures/Weapons/ModularGraph/P320/`, `check_art.py P320`(끝 자세: 슬라이드 최대 후퇴·멈춤, 총열 최대 틸팅, 방아쇠 최대, 탄창 반쯤 빠짐).
 
 **완료 기준**
-- 기본 조립(FullSize) 합성이 구형 트리 렌더 확대본과 알파 IoU ≥ 0.98.
-- 모든 파츠 `k`가 manifest에 기록되고 3.0 이하.
-- 커밋: "P320 legacy part art moved onto the graph canvas (k=2.65)".
+- 규칙 §11의 1·2, 실측 대비 표(전장·슬라이드·총열 ±1%), 구형 대비 비교 이미지, 끝 자세 합성 이미지.
+- 커밋: "P320 SVG source: orthographic redraw of the legacy set on measured datums, slide, tilting barrel, recoil spring and slide catch split".
 
-### Step 6. P320 그래프 Def
+### Step 6. P320 그래프 Def와 애니메이션
 
-**목적**: P320을 그래프 총기로 바꾸고 구형 트리 Def·프리셋·패치를 정리한다.
+**목적**: P320을 그래프 총기로 바꾸고 격발·탄창 교체·슬라이드 멈춤 애니메이션을 연결한다. 구형 트리 Def·프리셋·패치를 정리한다.
 
 **세부 구현**
-- `ArtSource/P320Legacy/build_defs.py` → `GraphParts_P320.xml`. 슬롯·소켓 호환표:
+- `ArtSource/P320Vector/build_defs.py` → `GraphParts_P320.xml`. 소켓 호환표:
 
 | 소켓 | 주는 파츠 | 받는 파츠 |
 |---|---|---|
 | `p320_grip_module` | FCU(루트) | 손잡이 모듈 P320/M17, Flux 섀시(검정·탄색) |
-| `p320_slide` / `p320_barrel` / `p320_trigger` / `p320_magwell` | FCU | 슬라이드, 총열, 방아쇠, 탄창 |
+| `p320_slide` / `p320_barrel` / `p320_trigger` / `p320_magwell` / `p320_recoil_spring` / `p320_slide_catch` | FCU | 슬라이드, 총열, 방아쇠, 탄창, 복좌 스프링, 슬라이드 멈치 |
 | `p320_rear_sight` / `p320_front_sight` / `p320_optic_plate` | 슬라이드 | 가늠자, 가늠쇠, DPP 판 |
 | `p320_muzzle_9mm` | 나사 총열 | 나사 보호캡, SRD9 |
 | `flux_stock` (레일형, 이동 가능) | Flux 섀시 | Flux 개머리판 |
-| `picatinny_*` (24 px 간격, `railTrack`) | 손잡이 모듈 아래 레일, Flux 위·아래 레일 | 라이트·레이저·T2 마운트 |
+| `picatinny_*` (24 px, `railTrack`) | 손잡이 모듈 아래 레일, Flux 위·아래 레일 | 라이트·레이저·T2 마운트 |
 | `flux_front_magazine` | Flux 섀시 | 앞 예비 탄창 |
 
-  - 움직임: 슬라이드 레이어 `BoltCarrier`, 총열 `TiltingBarrel`(4°, 피벗 총구), 방아쇠 `Trigger`(-13°). frame `carrierTravel`은 구형 `animationTravel (-0.143,0,0)`을 `old_tree_to_canvas`로 변환한 값을 쓰되, 실총 슬라이드 후퇴 거리(그래프 배율로 약 24 px/cm)와 대조해 20% 넘게 다르면 실측 쪽을 쓰고 기록한다.
+  - 움직임 값은 `dimensions.json`에서: 슬라이드 `carrierTravel`, 총열 틸팅 각·피벗, 방아쇠 각, 멈치 레버 각. 구형 값(`-0.143`, 4°, -13°)은 비교만 하고 실측과 20% 넘게 다르면 실측을 쓰고 기록.
   - 수치 보존: Mass 0.95, Accuracy 0.82/0.76/0.5/0.25, Cooldown 0.35, 사거리 22, 500 RPM, 제작비 Steel 24 + 기계부품 3, 연구 `HelodHighAutomaticRifle`, 설비 Turning 3/Milling 3, 파츠별 `internalStats`·`statFactors`. `Patches/ModularWeapon_Balance.xml`·`PistolSharpshooterBalance.xml`의 P320 항목은 파츠/frame 값으로 옮긴 뒤 삭제.
-  - 탄: 9x19 M882를 frame `ammunition`·`defaultAmmo`로. `cartridge`는 기존 `HDG_Cartridge_9x19_M882` 재사용.
-  - 앞 예비 탄창: 그래프에 탄약 주머니 대응이 없으므로 이 Step에서는 **외형 파츠**(장착 시 질량만)로 옮기고, `CompProperties_AmmoPouch` 기능 연결은 남은 과제로 기록한다(새 기능은 별도 요청 후).
-- `GraphWeapons_P320.xml`: defName `HD_Gun_P320_Weapon` 유지, 기본 조립 = FullSize. Raider·Raider 소음 조립은 구형 프리셋 대신 그래프 기본 조립 목록(또는 PawnKind 생성용 조립 Def가 그래프에 있으면 그것)으로 옮긴다.
-- 삭제: `ModularWeapons_P320_Development.xml`, `ModularWeapons_P320Variants.xml`, `ModularWeapons_PistolAccessories.xml`의 P320 전용 항목, `ModularPresets/P320_*.xml`, 구형 P320 텍스처(`Textures/Weapons/Modular/...P320*`, Flux, SRD9, 권총 부속 — 다른 구형 총기가 쓰지 않는 것만), `ModularWeaponDebugActions.cs`의 P320 항목, 테스트(`StageK/PistolChecks.cs`, `AmmoPouch`, `ModularWeaponBalance`)의 구형 P320 검사는 그래프 검사로 바꾸거나 삭제.
+  - 탄: 9x19 M882를 frame `ammunition`·`defaultAmmo`로, `cartridge`는 `HDG_Cartridge_9x19_M882`.
+  - 앞 예비 탄창: 질량만 있는 외형 파츠(결정 3). 탄약 주머니 기능은 남은 과제.
+- **애니메이션** `Animations/GraphAnims_P320.xml`: 격발(방아쇠 → 슬라이드 후퇴 + 총열 틸팅 → 복귀, 탄피 배출), 마지막 탄 후 슬라이드 멈춤(멈치 올라감), 탄창 교체(빈 탄창 빠짐 → 새 탄창 들어감 → 멈치 내림·슬라이드 전진), 손 장전(슬라이드 당김). 검사 자세: 슬라이드 당겨 약실 보기, 탄창 빼기.
+- `GraphWeapons_P320.xml`: defName `HD_Gun_P320_Weapon` 유지, 기본 조립 = FullSize. Raider·Raider 소음 조립은 그래프의 조립 목록(PawnKind 생성에 쓰는 방식이 있으면 그것)으로 옮긴다.
+- 삭제: `ModularWeapons_P320_Development.xml`, `ModularWeapons_P320Variants.xml`, `ModularWeapons_PistolAccessories.xml`의 P320 전용 항목, `ModularPresets/P320_*.xml`, 다른 구형 총기가 쓰지 않는 구형 P320·Flux·SRD9·권총 부속 텍스처, `ModularWeaponDebugActions.cs`의 P320 항목. 테스트(`StageK/PistolChecks.cs`, `AmmoPouch`, `ModularWeaponBalance`)의 구형 P320 검사는 그래프 검사로 바꾸거나 삭제.
 - 텍스트: 구형 label/description을 파츠로 옮기고 한국어 DefInjected를 새 파일로 이동. 가상 이름 유지.
 
 **완료 기준**
-- 빌드, `verify_graph.py`, 1.7 게임 검사 `P320` 추가(창 `window-p320-factory`·`window-p320-raider`·`window-p320-firing`·`window-p320-slide-lock`, 맵 `map-p320-held`, 저장/불러오기), 기존 실패 수 유지.
+- 규칙 §11 전부. 게임 검사 스크린샷: `window-p320-factory`, `window-p320-raider`, `window-p320-firing`, `window-p320-slide-lock`, `window-p320-mag-change`, `window-p320-exploded`, 맵 `map-p320-held`, 저장/불러오기.
 - 구형 대비 값 대조표(기본·Raider·Raider 소음 세 조립), 5% 초과 차이 0.
-- `grep -r "HD_ModularPart_.*P320\|FluxRaider\|HD_WeaponPreset_ModularP320"` 결과 0.
-- 커밋: "P320 moves to the graph system; tree P320 parts, presets and balance patches removed".
+- `HD_ModularPart_.*P320`, `FluxRaider`, `HD_WeaponPreset_ModularP320` 참조 0.
+- 커밋: "P320 moves to the graph system with slide, tilting barrel and magazine change animations; tree P320 parts, presets and patches removed".
 
 ### Step 7. P320 보완·추가 파츠
 
-**목적**: 이관 후 비어 있거나 그래프에서 새로 필요한 파츠를 규칙 §6의 방식으로 만든다. 이관(Step 5·6)과 분리한다.
+**목적**: 이관 후 필요한 파츠를 규칙 §8의 방식으로 만든다. 모든 그림은 `p320.svg` 안의 그룹이다.
 
-**세부 구현 — 보완(그래프에서 필요하지만 구형에 없던 것)**
-
-| 파츠 | 방식 | 만드는 법 |
-|---|---|---|
-| 반사식 조준경 RMR | R | M14의 `HDG_M14_Optic_RMR`를 공용으로 바꾸고(`shared` 또는 `rmr_footprint` 소켓 타입 공통화), P320 DPP 판·RMR 낮은 마운트가 같은 발자국 소켓을 주게 한다. 구형 Lumicon RMR 그림은 쓰지 않는다 |
-| 피카티니 라이트·레이저 | R + A | X300·TLR-7 X·DBAL-PL을 그래프 공용 레일 파츠(`shared=true`, 나사 `screws`·`clamp` 지정)로 만들어 AR-15·M14 레일에도 달리게 한다. 반대로 AR-15의 M600·AN/PEQ-15는 길이 때문에 권총 레일(`railSpanMax`)에서 걸러진다 |
-| 탄창 속 9 mm 탄 배열 | D | `magazine_stack.py`로 2열 엇갈림, 17/21/30발 길이별 |
-| 측면 9 mm 탄·탄피 | R/D | AR-15 9 mm 계열 탄피·탄 그림 재사용, 없으면 `make_fired_case.py` |
-| 복좌 스프링·가이드 봉 | C | 슬라이드 아래로 보이는 부분만 SVG로 새로 그림. `Spring` 모션으로 슬라이드 후퇴 시 압축 |
-| 슬라이드 멈치 | C | 작은 SVG 레버. `GraphWeaponBoltHold`가 걸릴 때 올라가는 레이어 |
-
-**세부 구현 — 추가(새 구성)**
+**보완**
 
 | 파츠 | 방식 | 만드는 법 |
 |---|---|---|
-| M18 계열(탄색 컴팩트 슬라이드·총열 3.9인치, 탄색 손잡이 모듈 컴팩트) | B | 4.7인치 슬라이드·총열을 `splice_length`로 0.8인치(≈49 px) 줄인다. 절단 구간은 톱니 홈과 배출구 사이의 무늬 없는 구간, 앞뒤 끝과 가늠쇠 홈은 보존. 탄색은 M17 팔레트로 `recolor`. 손잡이 모듈은 아래 끝(탄창 받는 부분)을 줄이는 같은 방식 |
-| 21·30발 탄창 탄색/검정 | B | 기존 탄창 `recolor` |
-| 탄창 연장 바닥판(+2) | B | 17발 탄창 바닥판을 `cut`해 아래로 늘인 변형 |
-| 보정기(컴펜세이터) | C | 나사 총열용 짧은 보정기 SVG. `muzzleDevice`를 AR-15 총구 장치와 같은 형식으로 설정(화염·총성 절차 생성) |
-| 섀시 키트 탄색 개머리판 | B | Flux 개머리판 `recolor` |
+| 반사식 조준경 RMR | R | M14의 `HDG_M14_Optic_RMR`를 공용으로 바꾸고(`shared` 또는 `rmr_footprint` 공통 소켓), DPP 판·RMR 낮은 마운트가 같은 발자국 소켓을 주게 한다 |
+| 피카티니 라이트·레이저 | R + A | X300·TLR-7 X·DBAL-PL을 `shared=true` 레일 파츠(`screws`·`clamp`)로 바꿔 AR-15·M14 레일에도 달리게 한다(결정 4). 긴 소총 부속은 `railSpanMax`로 권총 레일에서 걸러진다 |
+| 9 mm 탄·탄피 | R/D | 기존 9 mm 그림 재사용, 없으면 `make_fired_case.py` |
 
-- 추가 파츠의 이름은 실명 대신 기존 방식의 가상 이름을 붙이고, 수치는 같은 계열 기존 파츠에서 질량·길이 차이만큼만 조정한다(새 밸런스 축을 만들지 않는다). 값 근거를 결과 기록에 표로 남긴다.
-- 각 파츠는 manifest `method`(R/A/B/C/D) 기록, 소켓 호환표에 한 줄 추가, `verify_graph.py` 1슬롯 교체 통과.
+**추가**
+
+| 파츠 | 방식 | 만드는 법 |
+|---|---|---|
+| M18 계열(탄색 3.9인치 슬라이드·총열, 탄색 컴팩트 손잡이 모듈) | B | SVG 그룹을 복제해 슬라이드·총열의 무늬 없는 구간(톱니 홈과 배출구 사이) x 범위 노드를 0.8 in(≈49 px)만큼 앞으로 당긴다. 앞뒤 끝·가늠쇠 홈은 보존. M17 팔레트로 치환. 손잡이 모듈은 아래 끝 구간을 같은 방식으로 줄인다 |
+| 탄창 색 변형 | B | 팔레트 치환 |
+| 탄창 연장 바닥판(+2) | B | 바닥판 하위 그룹의 아래 구간 노드 이동 |
+| 보정기(컴펜세이터) | C | 나사 총열용 짧은 보정기. `muzzleDevice`를 AR-15 총구 장치와 같은 형식으로 설정 |
+| Flux 탄색 개머리판 | B | 팔레트 치환 |
+
+- 이름은 기존 방식의 가상 이름, 수치는 같은 계열 기존 파츠에서 질량·길이 차이만큼만 조정(새 밸런스 축 없음). 값 근거를 결과 기록에 표로.
+- 각 파츠 manifest `method` 기록, 소켓 호환표 추가, `check_art.py`·`verify_graph.py` 통과.
 
 **완료 기준**
-- 빌드, 그래프 검사(추가 파츠 장착 창 스크린샷 `window-p320-compact`, `window-p320-rail-light`), 공용화한 RMR·레일 파츠로 AR-15·M14 기존 검사 결과 변화 없음.
-- 커밋은 묶음별로 나눈다: ① 공용 RMR·레일 파츠, ② 탄 배열·스프링·멈치, ③ 컴팩트·색 변형·연장·보정기.
+- 빌드, 그래프 검사(`window-p320-compact`, `window-p320-rail-light`, `window-ar15-pistol-light`), 공용화로 AR-15·M14 기존 검사 결과 변화 없음.
+- 커밋을 묶음별로 나눈다: ① 공용 RMR·레일 파츠, ② 컴팩트·색 변형·연장·보정기.
 
 ### Step 8 (선택). M1D와 다른 구형 총기 목록
 
-**목적**: 이관 절차를 다음 총기로 넓히기 위한 목록과 우선순위를 정한다. 구현은 사용자 결정 후.
-
-- M1D: M1 Hartwell 그래프 위에 조준경 마운트·조준경·소염기 파츠로 만든다(`HD_m1d.png`에서 해당 부분만 방식 B로 추출). `HD_Gun_M1D_Weapon` defName 유지, 기본 조립만 다른 frame 또는 같은 frame의 조립 변형.
-- 후보 조사표: 구형 일반 총기(그림 1장)와 트리 모듈 총기 전체에 대해 그림 크기·외곽선 구워짐·`k`·움직이는 파츠 수·필요한 새 모션을 표로 만들어 이관 비용 순으로 정렬한다.
+- M1D: M1 Hartwell SVG에 조준경 마운트·조준경·소염기 그룹을 추가(방식 C, `HD_m1d.png`는 참고 레이어). `HD_Gun_M1D_Weapon` defName 유지, 기본 조립만 다른 frame 또는 같은 frame의 조립 변형.
+- 후보 조사표: 구형 일반·트리 모듈 총기 전체의 그림 크기, 원본 `.kra` 유무, 원근 흔적 정도, 움직이는 파츠 수, 필요한 새 모션을 표로 만들어 이관 비용 순으로 정렬.
 
 ## 결정 사항 (2026-12-16)
 
-1. **확대 상한 3.0배, 흐림 허용**: 규칙 §2-5대로 `k ≤ 3.0`이면 이관한다. 모딩 창을 확대했을 때 흐린 것은 받아들이고, 확대한 파츠는 manifest `legacyUpscale`로 재작업 목록에 남긴다. 결과 기록의 시각 검수는 흐림을 실패로 보지 않는다.
-2. **클립 배출 연출은 Step 3에 포함**: `ejectsClipOnEmpty`와 클립 그림(방식 C), 클립 배출 창 스크린샷(`window-m1-empty-clip`)이 Step 3 완료 기준에 들어간다.
-3. **P320 앞 예비 탄창은 외형만 먼저**: Step 6에서는 질량만 있는 외형 파츠로 옮긴다. `CompProperties_AmmoPouch` 기능을 그래프 파츠에 연결하는 일은 이 계획 밖의 별도 작업으로 하고, Step 6 결과 기록의 남은 과제에 적는다.
-4. **권총 레일 부속은 공용화**: X300·TLR-7 X·DBAL-PL을 Step 7에서 `shared=true` 피카티니 레일 파츠로 만들어 AR-15·M14 레일에도 달리게 한다. 긴 소총 부속(M600·AN/PEQ-15)은 `railSpanMax`로 권총 레일에서 걸러진다. 공용화 뒤 AR-15·M14 기존 검사 결과가 바뀌지 않아야 한다(Step 7 완료 기준).
+1. ~~확대 상한 3.0배, 흐림 허용~~ → **SVG 전환으로 대체**(같은 날 사용자 지시): 수정·새 그림은 모두 SVG 원본에서 렌더한다. 구형 그림 확대(k)는 참고 레이어 배치에만 쓴다(규칙 §2-3, §3).
+2. **클립 배출 연출은 Step 3에 포함.**
+3. **P320 앞 예비 탄창은 외형만 먼저**: 탄약 주머니 기능 연결은 이 계획 밖의 별도 작업. Step 6 결과 기록의 남은 과제에 적는다.
+4. **권총 레일 부속은 공용화**: Step 7. 공용화 뒤 AR-15·M14 기존 검사 결과가 바뀌지 않아야 한다.
+5. **원근 오류·치수 불일치·직선 끊김을 이관 중에 고친다**(같은 날 사용자 지시): 규칙 §0·§4·§5, 검사는 `check_art.py`.
+6. **M1 작동부 분리**(같은 날 사용자 지시): 노리쇠·작동봉·복좌 스프링·송탄 받침·클립·탄·방아쇠·공이치기를 분리해 장전 애니메이션을 연결한다(Step 2 표, Step 3 애니메이션).
+7. SVG 원본 위치는 저장소 안 `ArtSource/<Family>Vector/`(AR-15 원본은 저장소 밖 `.texture`에 있지만, 이관 원본은 스크립트·치수표와 같이 관리하려고 저장소에 둔다). 다르게 원하면 Step 1 전에 바꾼다.
