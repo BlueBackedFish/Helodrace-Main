@@ -20,6 +20,23 @@
     "2": "baked outline"
   },
   "parts": {
+    "breech": {
+      "shapes": [],
+      "rides": "lever",
+      "draw_kra": [
+        {
+          "rect": [
+            352,
+            466,
+            34,
+            16
+          ],
+          "fill": "#343434",
+          "rx": 1.5
+        }
+      ],
+      "draw_kra_note": "the rolling breechblock, hidden in the receiver until the lever rolls it down and back"
+    },
     "lever": {
       "shapes": [
         4
@@ -35,11 +52,7 @@
       "shapes": [
         5
       ],
-      "motion": "Trigger",
-      "pivot_kra": [
-        375,
-        501
-      ]
+      "rides": "lever"
     },
     "receiver": {
       "shapes": [
@@ -55,6 +68,7 @@
     }
   },
   "order": [
+    "breech",
     "lever",
     "trigger",
     "receiver",

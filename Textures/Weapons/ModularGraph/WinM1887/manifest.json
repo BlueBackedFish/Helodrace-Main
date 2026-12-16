@@ -24,6 +24,15 @@
       "method": "K",
       "notes": "legacy shapes [3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]"
     },
+    "g_winm1887_breech": {
+      "file": "HDG_WinM1887_Breech.png",
+      "x": 1076,
+      "y": 280,
+      "w": 110,
+      "h": 58,
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_winm1887_lever": {
       "file": "HDG_WinM1887_Lever.png",
       "x": 883,

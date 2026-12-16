@@ -21,24 +21,34 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
+        <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Breech</texPath>
+        <offset>961,175</offset>
+        <size>101,36</size>
+        <layer>1</layer>
+        <motion>Lever</motion>
+        <pivot>1068.6,215.3</pivot>
+        <swing>-50</swing>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Trigger</texPath>
         <offset>954,193</offset>
         <size>98,94</size>
-        <layer>1</layer>
-        <motion>Trigger</motion>
-        <pivot>994.1,205.4</pivot>
+        <layer>2</layer>
+        <motion>Lever</motion>
+        <pivot>1068.6,215.3</pivot>
+        <swing>-50</swing>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_StockBack</texPath>
         <offset>118,164</offset>
         <size>782,382</size>
-        <layer>2</layer>
+        <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Lever</texPath>
         <offset>734,216</offset>
         <size>369,156</size>
-        <layer>3</layer>
+        <layer>4</layer>
         <motion>Lever</motion>
         <pivot>1068.6,215.3</pivot>
         <swing>-50</swing>
@@ -47,13 +57,13 @@
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_ReceiverBack</texPath>
         <offset>856,71</offset>
         <size>494,189</size>
-        <layer>4</layer>
+        <layer>5</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Hammer</texPath>
         <offset>896,48</offset>
         <size>108,108</size>
-        <layer>5</layer>
+        <layer>6</layer>
         <motion>Hammer</motion>
         <pivot>976.7,140.8</pivot>
       </li>
@@ -61,13 +71,13 @@
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Barrel</texPath>
         <offset>1345,48</offset>
         <size>1413,120</size>
-        <layer>6</layer>
+        <layer>7</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Body</texPath>
         <offset>100,72</offset>
         <size>1249,470</size>
-        <layer>8</layer>
+        <layer>9</layer>
       </li>
     </layers>
     <sockets>
@@ -89,7 +99,7 @@
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Magazine</texPath>
         <offset>1344,122</offset>
         <size>1409,49</size>
-        <layer>7</layer>
+        <layer>8</layer>
       </li>
     </layers>
     <parents>

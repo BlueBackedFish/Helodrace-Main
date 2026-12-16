@@ -33,6 +33,15 @@
       "method": "K",
       "notes": "legacy shapes [11, 12, 13, 14, 15, 16, 17, 18, 19]"
     },
+    "g_henry_breech": {
+      "file": "HDG_Henry_Breech.png",
+      "x": 961,
+      "y": 175,
+      "w": 101,
+      "h": 36,
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_henry_hammer": {
       "file": "HDG_Henry_Hammer.png",
       "x": 896,

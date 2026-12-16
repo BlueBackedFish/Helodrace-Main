@@ -9,9 +9,9 @@
     <length>1</length>
     <tracks>
       <li><target>hand:right</target><channel>x</channel>
-        <keys><li>0 872.6 EaseInOut</li><li>0.06 872.6</li><li>0.1 880.7</li><li>0.2 940.8</li><li>0.3 1030.6</li><li>0.38 1119.5</li><li>0.46 1119.5</li><li>0.54 1030.6</li><li>0.62 956.6</li><li>0.7 900.9</li><li>0.8 872.6</li><li>0.9 872.6 EaseInOut</li><li>1 872.6</li></keys></li>
+        <keys><li>0 872.6 EaseInOut</li><li>0.06 872.6</li><li>0.1 880.7</li><li>0.2 940.8</li><li>0.3 1030.5</li><li>0.38 1119.5</li><li>0.46 1119.5</li><li>0.54 1030.5</li><li>0.62 956.6</li><li>0.7 900.9</li><li>0.8 872.6</li><li>0.9 872.6 EaseInOut</li><li>1 872.6</li></keys></li>
       <li><target>hand:right</target><channel>y</channel>
-        <keys><li>0 380.6 EaseInOut</li><li>0.06 380.6</li><li>0.1 406.7</li><li>0.2 528.7</li><li>0.3 631</li><li>0.38 693.9</li><li>0.46 693.9</li><li>0.54 631</li><li>0.62 551</li><li>0.7 457.3</li><li>0.8 380.6</li><li>0.9 380.6 EaseInOut</li><li>1 380.6</li></keys></li>
+        <keys><li>0 380.5 EaseInOut</li><li>0.06 380.5</li><li>0.1 406.6</li><li>0.2 528.6</li><li>0.3 630.9</li><li>0.38 693.9</li><li>0.46 693.9</li><li>0.54 630.9</li><li>0.62 550.9</li><li>0.7 457.2</li><li>0.8 380.5</li><li>0.9 380.5 EaseInOut</li><li>1 380.5</li></keys></li>
       <li><target>hand:left</target><channel>x</channel>
         <keys><li>0 1762</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
@@ -38,7 +38,7 @@
       <li><target>hand:right</target><channel>x</channel>
         <keys><li>0 872.6 EaseInOut</li><li>0.12 1250.3</li><li>0.127 1250.3 EaseIn</li><li>0.187 1250.3 EaseOut</li><li>0.231 1250.3</li><li>0.275 1250.3 EaseIn</li><li>0.335 1250.3 EaseOut</li><li>0.379 1250.3</li><li>0.423 1250.3 EaseIn</li><li>0.483 1250.3 EaseOut</li><li>0.527 1250.3</li><li>0.571 1250.3 EaseIn</li><li>0.631 1250.3 EaseOut</li><li>0.675 1250.3</li><li>0.719 1250.3 EaseIn</li><li>0.779 1250.3 EaseOut</li><li>0.823 1250.3</li><li>1 872.6</li></keys></li>
       <li><target>hand:right</target><channel>y</channel>
-        <keys><li>0 380.6 EaseInOut</li><li>0.12 160.6</li><li>0.127 160.6 EaseIn</li><li>0.187 124.6 EaseOut</li><li>0.231 160.6</li><li>0.275 160.6 EaseIn</li><li>0.335 124.6 EaseOut</li><li>0.379 160.6</li><li>0.423 160.6 EaseIn</li><li>0.483 124.6 EaseOut</li><li>0.527 160.6</li><li>0.571 160.6 EaseIn</li><li>0.631 124.6 EaseOut</li><li>0.675 160.6</li><li>0.719 160.6 EaseIn</li><li>0.779 124.6 EaseOut</li><li>0.823 160.6</li><li>1 380.6</li></keys></li>
+        <keys><li>0 380.5 EaseInOut</li><li>0.12 160.5</li><li>0.127 160.5 EaseIn</li><li>0.187 124.5 EaseOut</li><li>0.231 160.5</li><li>0.275 160.5 EaseIn</li><li>0.335 124.5 EaseOut</li><li>0.379 160.5</li><li>0.423 160.5 EaseIn</li><li>0.483 124.5 EaseOut</li><li>0.527 160.5</li><li>0.571 160.5 EaseIn</li><li>0.631 124.5 EaseOut</li><li>0.675 160.5</li><li>0.719 160.5 EaseIn</li><li>0.779 124.5 EaseOut</li><li>0.823 160.5</li><li>1 380.5</li></keys></li>
       <li><target>hand:left</target><channel>x</channel>
         <keys><li>0 1762</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
@@ -46,7 +46,7 @@
       <li><target>hand:round</target><channel>x</channel>
         <keys><li>0 1250.3</li><li>0.127 1250.3 EaseIn</li><li>0.187 1250.3</li><li>0.275 1250.3 EaseIn</li><li>0.335 1250.3</li><li>0.423 1250.3 EaseIn</li><li>0.483 1250.3</li><li>0.571 1250.3 EaseIn</li><li>0.631 1250.3</li><li>0.719 1250.3 EaseIn</li><li>0.779 1250.3</li></keys></li>
       <li><target>hand:round</target><channel>y</channel>
-        <keys><li>0 154.6</li><li>0.127 154.6 EaseIn</li><li>0.187 118.6</li><li>0.275 154.6 EaseIn</li><li>0.335 118.6</li><li>0.423 154.6 EaseIn</li><li>0.483 118.6</li><li>0.571 154.6 EaseIn</li><li>0.631 118.6</li><li>0.719 154.6 EaseIn</li><li>0.779 118.6</li></keys></li>
+        <keys><li>0 154.5</li><li>0.127 154.5 EaseIn</li><li>0.187 118.5</li><li>0.275 154.5 EaseIn</li><li>0.335 118.5</li><li>0.423 154.5 EaseIn</li><li>0.483 118.5</li><li>0.571 154.5 EaseIn</li><li>0.631 118.5</li><li>0.719 154.5 EaseIn</li><li>0.779 118.5</li></keys></li>
       <li><target>hand:round</target><channel>visible</channel>
         <keys><li>0 0 Step</li><li>0.127 1 Step</li><li>0.187 0 Step</li><li>0.275 1 Step</li><li>0.335 0 Step</li><li>0.423 1 Step</li><li>0.483 0 Step</li><li>0.571 1 Step</li><li>0.631 0 Step</li><li>0.719 1 Step</li><li>0.779 0 Step</li></keys></li>
       <li><target>weapon</target><channel>rot</channel>

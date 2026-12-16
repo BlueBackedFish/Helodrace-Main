@@ -8,6 +8,11 @@
   <g id="datums" inkscape:label="datums" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
     <line id="datum_BUTT_X" inkscape:label="BUTT_X" x1="100" y1="0" x2="100" y2="593" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" /><line id="datum_MUZZLE_X" inkscape:label="MUZZLE_X" x1="2757.07" y1="0" x2="2757.07" y2="593" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" /><line id="datum_BORE_Y" inkscape:label="BORE_Y" x1="0" y1="101" x2="2857" y2="101" style="stroke:#00b0ff;stroke-width:0.5;stroke-dasharray:6,3;fill:none" /></g>
   <g id="parts" inkscape:label="parts" inkscape:groupmode="layer" style="display:inline">
+    <g id="g_henry_breech" inkscape:label="g_henry_breech">
+      <g id="g_henry_breech_added" transform="matrix(2.484872 0.000000 0.000000 2.484872 -161.4086 -1295.4983)">
+        <rect id="g_henry_breech_added_0" x="452" y="592" width="40" height="14" rx="1.5" style="fill:#3a342d;stroke:none" />
+      </g>
+    </g>
     <g id="g_henry_trigger" inkscape:label="g_henry_trigger">
       <g id="kra_2_place" transform="matrix(4.799923 3.762521 -3.762521 4.799923 1005.2479 180.0693)">
         <path id="kra_2" fill="none" stroke="#727272" stroke-width="2.1096" stroke-linecap="square" stroke-linejoin="bevel" d="M8.9325 1.71L6.165 2.4525L3.465 4.1625L1.89 6.8625L1.6425 9.6525L2.4075 12.105L4.095 14.76L6.165 16.38L4.275 16.2L2.565 15.075L1.2825 13.275L0.5625 11.1375L0.0225 7.92L0 5.2425L1.575 2.88L6.165 0.405L8.3925 0Z" />

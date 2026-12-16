@@ -87,6 +87,10 @@ class Spec:
     rounds [{projectile, tex}] (the loose round of each kind drawn in the hand while loading, art tip up at
     ``ROUND_PX_PER_MM``; the first stands in for any other);
     text {body_label, body_desc, mag_label, mag_desc, ko_body_label, ko_body_desc, ko_mag_label, ko_mag_desc}.
+    A part with ``rides`` (another part's name) takes that part's motion, pivot and swing: a lever gun's trigger and
+    breech parts turn out of the receiver with the lever. ``barrel_level`` {shapes, pivot_kra, deg, points} turns
+    shapes drawn off the bore (a barrel set at its own angle in the legacy drawing) clockwise on screen by ``deg``
+    about ``pivot_kra`` before the whole drawing is levelled, and the named points with them.
     """
 
     def __init__(self, family):
@@ -97,6 +101,19 @@ class Spec:
         r = self.raw
         self.k = r["length_cm"] * PX_PER_CM / (r["span_kra"][1] - r["span_kra"][0])
         self.fam = family.lower()
+        for p in r["parts"].values():
+            if p.get("rides"):
+                host = r["parts"][p["rides"]]
+                p.update({k: host[k] for k in ("motion", "pivot_kra", "swing") if k in host})
+
+    def level(self):
+        """``barrel_level``: the shapes it turns, and the turn in .kra px (identity when there is none)."""
+        b = self.raw.get("barrel_level")
+        if not b:
+            return set(), np.eye(3)
+        t = np.radians(b["deg"])
+        (px, py), c, s = b["pivot_kra"], np.cos(t), np.sin(t)
+        return set(b["shapes"]), np.array([[c, -s, px - c * px + s * py], [s, c, py - s * px - c * py], [0, 0, 1]])
 
     def __getitem__(self, key):
         return self.raw[key]
@@ -124,7 +141,10 @@ class Spec:
         return (round(float(v[0]), 1), round(float(v[1]), 1))
 
     def pt(self, name, bore_y):
-        return self.kra_to_canvas(self.raw["points_kra"][name], bore_y)
+        p = self.raw["points_kra"][name]
+        if name in self.raw.get("barrel_level", {}).get("points", []):
+            p = (self.level()[1] @ [p[0], p[1], 1])[:2]
+        return self.kra_to_canvas(p, bore_y)
 
     def key(self, part):
         return "g_%s_%s" % (self.fam, part)
@@ -232,10 +252,12 @@ def art(family):
         if p.get("motion") == "Trigger" and poses:
             pivot = list(spec.kra_to_canvas(p["pivot_kra"], bore_y))
             poses[0]["rotate"] = {spec.key(name): [-12, *pivot]}
-    for name in spec.motion_parts("Lever"):
-        p = spec["parts"][name]
-        # check_art turns counterclockwise for a positive angle; the game's swing is clockwise on screen.
-        poses.append({"name": "lever_open", "rotate": {spec.key(name): [-p["swing"], *spec.kra_to_canvas(p["pivot_kra"], bore_y)]}})
+    if spec.motion_parts("Lever"):
+        # check_art turns counterclockwise for a positive angle; the game's swing is clockwise on screen. The lever
+        # and every part riding on it turn in one pose.
+        poses.append({"name": "lever_open", "rotate": {
+            spec.key(n): [-spec["parts"][n]["swing"], *spec.kra_to_canvas(spec["parts"][n]["pivot_kra"], bore_y)]
+            for n in spec.motion_parts("Lever")}})
     if spec.get("magazine_out_check", True) and not spec["parts"]["magazine"].get("fixed"):
         # A pouch hung outside the gun (magazine_out_check false) covers open air, not a magazine well.
         poses.append({"name": "magazine_out", "move": {spec.key("magazine"): [0, round(mag_h * 1.2)]}})
@@ -277,10 +299,11 @@ def art(family):
     for name in order:
         gid = spec.key(name)
         groups[name] = ET.SubElement(layer, q("g"), {"id": gid, "{%s}label" % INK_NS: gid})
+    levelled, turn = spec.level()
     for n, (_, op, el, m) in enumerate(shapes):
         if n in drop:
             continue
-        groups[moving.get(n, "body")].append(copy_shape(el, a @ m, op, n))
+        groups[moving.get(n, "body")].append(copy_shape(el, a @ turn @ m if n in levelled else a @ m, op, n))
     # Exposed parts the legacy drawing left out (ShapeIntent workflow), drawn in .kra px as rects.
     for name, p in spec["parts"].items():
         if p.get("draw_kra"):
@@ -610,7 +633,7 @@ def manual_anim_xml(spec, bore_y):
     lx, ly = spec.pt("load", bore_y)
     travel = spec["travel_cm"] * PX_PER_CM
     hammer = bool(spec.motion_parts("Hammer"))
-    levers = spec.motion_parts("Lever")
+    levers = [n for n in spec.motion_parts("Lever") if not spec["parts"][n].get("rides")]
     swing = spec["parts"][levers[0]]["swing"] if levers else 0.0
     pivot = spec.kra_to_canvas(spec["parts"][levers[0]]["pivot_kra"], bore_y) if levers else None
     R = lambda v: round(float(v), 1)

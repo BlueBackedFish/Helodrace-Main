@@ -48,6 +48,16 @@
     {
       "name": "lever_open",
       "rotate": {
+        "g_henry_breech": [
+          50,
+          1068.6,
+          215.3
+        ],
+        "g_henry_trigger": [
+          50,
+          1068.6,
+          215.3
+        ],
         "g_henry_lever": [
           50,
           1068.6,
@@ -57,6 +67,10 @@
     }
   ],
   "parts": {
+    "g_henry_breech": {
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_henry_trigger": {
       "method": "K",
       "notes": "legacy shapes [2]"
@@ -92,6 +106,7 @@
   },
   "assemblies": {
     "default": [
+      "g_henry_breech",
       "g_henry_trigger",
       "g_henry_stock_back",
       "g_henry_lever",

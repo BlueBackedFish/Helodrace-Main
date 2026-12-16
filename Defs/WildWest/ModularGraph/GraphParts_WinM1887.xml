@@ -21,10 +21,19 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
+        <texPath>Weapons/ModularGraph/WinM1887/HDG_WinM1887_Breech</texPath>
+        <offset>1076,280</offset>
+        <size>110,58</size>
+        <layer>1</layer>
+        <motion>Lever</motion>
+        <pivot>1197.4,341.2</pivot>
+        <swing>-45</swing>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/WinM1887/HDG_WinM1887_Lever</texPath>
         <offset>883,343</offset>
         <size>415,273</size>
-        <layer>1</layer>
+        <layer>2</layer>
         <motion>Lever</motion>
         <pivot>1197.4,341.2</pivot>
         <swing>-45</swing>
@@ -33,21 +42,22 @@
         <texPath>Weapons/ModularGraph/WinM1887/HDG_WinM1887_Trigger</texPath>
         <offset>1126,385</offset>
         <size>63,108</size>
-        <layer>2</layer>
-        <motion>Trigger</motion>
-        <pivot>1154.8,392.8</pivot>
+        <layer>3</layer>
+        <motion>Lever</motion>
+        <pivot>1197.4,341.2</pivot>
+        <swing>-45</swing>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinM1887/HDG_WinM1887_Receiver</texPath>
         <offset>1053,128</offset>
         <size>448,282</size>
-        <layer>3</layer>
+        <layer>4</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinM1887/HDG_WinM1887_Body</texPath>
         <offset>107,136</offset>
         <size>2952,633</size>
-        <layer>5</layer>
+        <layer>6</layer>
       </li>
     </layers>
     <sockets>
@@ -69,7 +79,7 @@
         <texPath>Weapons/ModularGraph/WinM1887/HDG_WinM1887_Magazine</texPath>
         <offset>1490,215</offset>
         <size>1059,92</size>
-        <layer>4</layer>
+        <layer>5</layer>
       </li>
     </layers>
     <parents>

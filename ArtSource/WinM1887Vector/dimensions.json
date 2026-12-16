@@ -48,7 +48,17 @@
     {
       "name": "lever_open",
       "rotate": {
+        "g_winm1887_breech": [
+          45,
+          1197.4,
+          341.2
+        ],
         "g_winm1887_lever": [
+          45,
+          1197.4,
+          341.2
+        ],
+        "g_winm1887_trigger": [
           45,
           1197.4,
           341.2
@@ -57,6 +67,10 @@
     }
   ],
   "parts": {
+    "g_winm1887_breech": {
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_winm1887_lever": {
       "method": "K",
       "notes": "legacy shapes [4]"
@@ -80,6 +94,7 @@
   },
   "assemblies": {
     "default": [
+      "g_winm1887_breech",
       "g_winm1887_lever",
       "g_winm1887_trigger",
       "g_winm1887_receiver",

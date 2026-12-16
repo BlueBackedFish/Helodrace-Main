@@ -20,15 +20,28 @@
     "3": "baked outline"
   },
   "parts": {
+    "breech": {
+      "shapes": [],
+      "rides": "lever",
+      "draw_kra": [
+        {
+          "rect": [
+            452,
+            592,
+            40,
+            14
+          ],
+          "fill": "#3a342d",
+          "rx": 1.5
+        }
+      ],
+      "draw_kra_note": "the carrier block under the toggle links, hidden in the receiver until the lever throws it down"
+    },
     "trigger": {
       "shapes": [
         2
       ],
-      "motion": "Trigger",
-      "pivot_kra": [
-        465,
-        604
-      ]
+      "rides": "lever"
     },
     "stock_back": {
       "shapes": [
@@ -75,6 +88,7 @@
     }
   },
   "order": [
+    "breech",
     "trigger",
     "stock_back",
     "lever",

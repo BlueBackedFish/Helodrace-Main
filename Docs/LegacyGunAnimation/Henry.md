@@ -25,7 +25,8 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| trigger | `Weapons/ModularGraph/Henry/HDG_Henry_Trigger` | 954, 193, 98, 94 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 994.1, 205.4 | - |
+| breech | `Weapons/ModularGraph/Henry/HDG_Henry_Breech` | 961, 175, 101, 36 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1068.6, 215.3 | swing -50 deg |
+| trigger | `Weapons/ModularGraph/Henry/HDG_Henry_Trigger` | 954, 193, 98, 94 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1068.6, 215.3 | swing -50 deg |
 | stock_back | `Weapons/ModularGraph/Henry/HDG_Henry_StockBack` | 118, 164, 782, 382 | fixed | - | - | - |
 | lever | `Weapons/ModularGraph/Henry/HDG_Henry_Lever` | 734, 216, 369, 156 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1068.6, 215.3 | swing -50 deg |
 | receiver_back | `Weapons/ModularGraph/Henry/HDG_Henry_ReceiverBack` | 856, 71, 494, 189 | fixed | - | - | - |
