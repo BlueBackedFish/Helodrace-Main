@@ -211,6 +211,57 @@
           "pin_straight": "metal",
           "machine_screw": "metal",
           "stock_ferrule": "metal"
+        },
+        "paint": {
+          "stock": {
+            "inside": [
+              [
+                88,
+                465
+              ],
+              [
+                553,
+                362
+              ],
+              [
+                665,
+                373
+              ],
+              [
+                706,
+                334
+              ],
+              [
+                767,
+                304
+              ],
+              [
+                900,
+                290
+              ],
+              [
+                1023,
+                254
+              ],
+              [
+                1023,
+                180
+              ],
+              [
+                60,
+                180
+              ],
+              [
+                60,
+                465
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ],
+            "note": "the legacy stock's two tones: light above the line, dark below. The line is the legacy light/dark border at the same fraction of the stock height per column, straightened (butt to wrist, then up to the stock top at the receiver)"
+          }
         }
       },
       "g_m1rifle_handguard_rear": {
@@ -297,9 +348,17 @@
               -1.0
             ]
           ]
-        }
+        },
+        "top_level": 4
       }
     },
-    "slices_note": "the receiver mesh in 0.4 cm layers: the right wall layers (z 1.0 and nearer) show the op rod track in the 1.4..1.8 layer; the left wall layers make the far receiver; the layers between the walls (top edges, ring inside) are left out"
+    "slices_note": "the receiver mesh in 0.4 cm layers: the right wall layers (z 1.0 and nearer) show the op rod track in the 1.4..1.8 layer; the left wall layers make the far receiver; the layers between the walls (top edges, ring inside) are left out",
+    "flat_levels": {
+      "windage_knob": 5,
+      "nut_lock": 4,
+      "rear_sight_nut": 3,
+      "nut_lock_spring": 3
+    },
+    "flat_levels_note": "rear sight round parts each one colour: the windage knob disc lightest, its lock and centre nut darker, against the receiver wall capped at step 4"
   }
 }

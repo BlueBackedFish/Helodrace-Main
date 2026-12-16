@@ -26,6 +26,9 @@ wog_map.json "trace" section:
   "order": [["g_stock", "g_op_rod"]]   pairs pinned bottom-first where the depth vote picks the wrong one
   "slices": {"receiver": {"step_cm": 0.4, "keep": {"g_receiver": [[1.0, 9]], "g_receiver_inner": [[-9, -1.0]]}}}
       cut an object into depth layers and keep only the listed ones, each part taking its own
+  "parts": {"g_stock": {"paint": {"stock": {"inside": [[x, y], ...], "levels": [4, 1]}}}}
+      the object takes step levels[0] inside the canvas polygon and levels[1] outside it
+  "flat_levels": {"windage_knob": 5}   one depth step for the whole object
   "split": {"g_receiver_inner": {"from": "g_receiver", "keep": "far", "material": "metal_far"}}
       the source part keeps the faces nearer the viewer than the bore plane, the split part the far ones
 
@@ -63,6 +66,8 @@ STEP_MIN_AREA = 8.0  # smallest depth step, canvas px²
 STEP_OPEN = 6     # depth steps thinner than about 2 * STEP_OPEN / SS canvas px (3 px) are dropped
 BASE_GROW = 4     # outlines grow by BASE_GROW / SS canvas px (1 px)
 LEVELS = 6        # depth steps per material (the guide allows 4-6)
+CIRCLE_TOL = 0.35   # a loop is a circle when no point is further than this (canvas px) off it
+CIRCLE_MIN_R = 1.2  # smallest circle radius, canvas px
 SPLIT_SPAN_CM = 0.3  # a piece is cut at the bore plane only if it reaches this far to both sides
 RANGE_PCT = (0.5, 99.9)  # depth range of a material: these percentiles of its projected area
 
@@ -160,6 +165,18 @@ def part_triangles(model, cfg, place):
     return out, names
 
 
+def painted_levels(paint, mat_img, offset):
+    """Depth step image of a painted object: paint["levels"] = [inside, outside] of the polygon
+    paint["inside"] (canvas px). Used where the art keeps a line of the legacy picture (the stock's
+    light upper half) instead of depth steps."""
+    h, w = mat_img.shape
+    ox, oy = offset
+    img = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(img).polygon([((x - ox) * SS, (y - oy) * SS) for x, y in paint["inside"]], fill=1)
+    inside = np.asarray(img) > 0
+    return np.where(inside, paint["levels"][0], paint["levels"][1])
+
+
 def slice_levels(by_obj, ranges, cfg):
     """Depth step of each sliced layer of a part: the nearest layer takes the step of its front
     depth, and every layer behind it one step darker, so adjacent layers (a groove floor and the
@@ -178,6 +195,7 @@ def slice_levels(by_obj, ranges, cfg):
         items.sort(reverse=True)
         lo, hi = ranges[owner_mat.get(base, "metal")]
         top = int(np.clip(np.floor((items[0][0] - lo) / (hi - lo) * LEVELS), 0, LEVELS - 1))
+        top = min(top, cfg["trace"].get("slices", {}).get(base, {}).get("top_level", LEVELS - 1))
         for rank, (_, obj) in enumerate(items):
             out[obj] = max(top - rank, 0)
     return out
@@ -294,17 +312,58 @@ def clean(mask, steps=STEP_OPEN):
     return grow(shrink(mask, steps), steps)
 
 
+def fit_circle(pts):
+    """(cx, cy, r) when a traced loop is a circle within CIRCLE_TOL, else None (pts in SS px)."""
+    p = np.asarray(pts, float)
+    if len(p) < 6:
+        return None
+    x, y = p[:, 0], p[:, 1]
+    a = np.column_stack([x, y, np.ones(len(p))])
+    c, *_ = np.linalg.lstsq(a, x * x + y * y, rcond=None)
+    cx, cy = c[0] / 2, c[1] / 2
+    r = np.sqrt(c[2] + cx * cx + cy * cy)
+    if not np.isfinite(r) or r < CIRCLE_MIN_R * SS:
+        return None
+    dev = np.abs(np.hypot(x - cx, y - cy) - r)
+    if dev.max() > max(CIRCLE_TOL * SS, 0.06 * r):
+        return None
+    # the loop must go all the way round, not be an arc with a chord
+    ang = np.sort(np.arctan2(y - cy, x - cx))
+    if np.max(np.diff(np.concatenate([ang, [ang[0] + 2 * np.pi]]))) > np.pi / 3:
+        return None
+    if abs(area(pts) / (np.pi * r * r) - 1) > 0.08:
+        return None
+    return cx, cy, r
+
+
 def trace_mask(mask, offset, min_area=MIN_AREA):
+    """Traced loops in canvas px: ("circle", cx, cy, r) for loops that are circles (holes and pins
+    get exact circles, as the M14 art does), else ("poly", [(x, y), ...])."""
     loops = []
+    ox, oy = offset
     for loop in boundary_loops(mask):
         pts = simplify(loop, EPSILON * SS)
         if len(pts) < 3 or area(pts) < min_area * SS * SS:
             continue
-        loops.append(pts)
-    if not loops:
-        return None
-    ox, oy = offset
-    return " ".join("M" + " L".join("%.2f,%.2f" % (ox + px / SS, oy + py / SS) for px, py in l) + " Z" for l in loops)
+        circle = fit_circle(simplify(loop, 0.5))
+        if circle:
+            cx, cy, r = circle
+            loops.append(("circle", ox + cx / SS, oy + cy / SS, r / SS))
+        else:
+            loops.append(("poly", [(ox + px / SS, oy + py / SS) for px, py in pts]))
+    return loops or None
+
+
+def loops_d(loops):
+    parts = []
+    for loop in loops:
+        if loop[0] == "circle":
+            _, cx, cy, r = loop
+            parts.append("M%.2f,%.2f A%.2f,%.2f 0 1 0 %.2f,%.2f A%.2f,%.2f 0 1 0 %.2f,%.2f Z"
+                         % (cx + r, cy, r, r, cx - r, cy, r, r, cx + r, cy))
+        else:
+            parts.append("M" + " L".join("%.2f,%.2f" % p for p in loop[1]) + " Z")
+    return " ".join(parts)
 
 
 def project(part_tris, cfg, materials, names):
@@ -347,8 +406,10 @@ def depth_ranges(projected, materials):
     return ranges
 
 
-def draw_part(mat_img, z_img, offset, materials, ranges, fixed_level=None):
-    """Shapes of one drawn object; fixed_level paints it all in one depth step (a sliced layer)."""
+def draw_part(mat_img, z_img, offset, materials, ranges, fixed_level=None, level_img=None):
+    """Shapes of one drawn object: [(colour, loops)]. fixed_level paints it all in one depth step
+    (a sliced layer or a part listed in flat_levels); level_img gives the step of every pixel (a
+    painted object)."""
     mats = list(materials)
     solid = mat_img > 0
     counts = {m: int((mat_img == 1 + i).sum()) for i, m in enumerate(mats)}
@@ -361,6 +422,8 @@ def draw_part(mat_img, z_img, offset, materials, ranges, fixed_level=None):
         level = np.clip(np.floor((z_img - lo) / (hi - lo) * LEVELS), 0, LEVELS - 1).astype(int)
         if fixed_level is not None:
             level = np.full_like(level, fixed_level)
+        if level_img is not None:
+            level = level_img
         # the outline is grown by BASE_GROW so parts that meet in the model overlap instead of leaving
         # an anti-aliased seam; nearer steps grow with it so no darker rim shows along the outline
         base = grow(here, BASE_GROW)
@@ -369,7 +432,7 @@ def draw_part(mat_img, z_img, offset, materials, ranges, fixed_level=None):
             continue
         floor_level = int(level[here].min())
         shapes.append((materials[mat][floor_level], d))
-        for k in range(floor_level + 1, LEVELS):
+        for k in sorted(set(np.unique(level[here]).tolist()) - {floor_level}):
             step = clean(here & (level >= k))
             if not step.any():
                 break
@@ -518,16 +581,26 @@ def main():
         for t in part_tris[part]:
             by_obj.setdefault(names[t[4]], []).append(t)
         layer_levels = slice_levels(by_obj, ranges, cfg)
+        flat_levels = cfg["trace"].get("flat_levels", {})
         for obj in depth_order(by_obj, dims.canvas, []):
             if obj not in projected[part]:
                 continue
             safe = "".join(ch if ch.isalnum() else "_" for ch in obj)
             sub = ET.SubElement(g, q("g"), {"id": "%s__%s" % (part[2:], safe), "{%s}label" % INK_NS: obj})
             mat_img, z_img, offset = projected[part][obj]
-            for i, (colour, d) in enumerate(draw_part(mat_img, z_img, offset, materials, ranges,
-                                                      layer_levels.get(obj))):
-                ET.SubElement(sub, q("path"), {"id": "%s__%s_%d" % (part[2:], safe, i), "d": d,
-                                               "style": "fill:%s;fill-rule:evenodd;stroke:none" % colour})
+            fixed = layer_levels.get(obj, flat_levels.get(obj))
+            paint = cfg["trace"].get("parts", {}).get(part, {}).get("paint", {}).get(obj)
+            level_img = painted_levels(paint, mat_img, offset) if paint else None
+            shapes = draw_part(mat_img, z_img, offset, materials, ranges, fixed, level_img)
+            for i, (colour, loops) in enumerate(shapes):
+                sid = "%s__%s_%d" % (part[2:], safe, i)
+                style = "fill:%s;fill-rule:evenodd;stroke:none" % colour
+                if len(loops) == 1 and loops[0][0] == "circle":
+                    _, cx, cy, r = loops[0]
+                    ET.SubElement(sub, q("circle"), {"id": sid, "cx": "%.2f" % cx, "cy": "%.2f" % cy,
+                                                     "r": "%.2f" % r, "style": style})
+                else:
+                    ET.SubElement(sub, q("path"), {"id": sid, "d": loops_d(loops), "style": style})
         drawn.append(part)
     for part in order:
         layer.remove(groups[part])
