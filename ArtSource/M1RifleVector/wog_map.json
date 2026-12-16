@@ -245,11 +245,23 @@
               ],
               [
                 1023,
-                180
+                236
+              ],
+              [
+                2200,
+                236
+              ],
+              [
+                2860,
+                234
+              ],
+              [
+                2860,
+                0
               ],
               [
                 60,
-                180
+                0
               ],
               [
                 60,
@@ -260,12 +272,43 @@
               4,
               1
             ],
-            "note": "the legacy stock's two tones: light above the line, dark below. The line is the legacy light/dark border at the same fraction of the stock height per column, straightened (butt to wrist, then up to the stock top at the receiver)"
+            "note": "the legacy wood two tones: light above the line, dark below. Butt to receiver: the legacy light/dark border at the same fraction of the stock height per column, straightened (butt to wrist, then up to the stock top at the receiver). Ahead of the receiver the legacy border is level at y 236 (234 at the front handguard): the forend below it is dark, the wood above it light"
           }
         }
       },
       "g_m1rifle_handguard_rear": {
-        "material": "wood"
+        "material": "wood",
+        "paint": {
+          "rear_handguard": {
+            "inside": [
+              [
+                1000,
+                0
+              ],
+              [
+                2860,
+                0
+              ],
+              [
+                2860,
+                234
+              ],
+              [
+                2200,
+                236
+              ],
+              [
+                1000,
+                236
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ],
+            "note": "same legacy line as the stock forend: light above y 236, dark below"
+          }
+        }
       },
       "g_m1rifle_handguard_front": {
         "material": "wood",
@@ -274,6 +317,37 @@
           "transform23": "metal",
           "lower_barrel_band": "metal",
           "lower_band_pin": "metal"
+        },
+        "paint": {
+          "front_handguard": {
+            "inside": [
+              [
+                1000,
+                0
+              ],
+              [
+                2860,
+                0
+              ],
+              [
+                2860,
+                234
+              ],
+              [
+                2200,
+                236
+              ],
+              [
+                1000,
+                236
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ],
+            "note": "same legacy line as the stock forend: light above y 236, dark below"
+          }
         }
       },
       "g_m1rifle_clip_rounds": {
