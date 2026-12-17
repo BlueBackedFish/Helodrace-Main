@@ -413,7 +413,7 @@ def cmd_init(args):
         "breech": {"part": bore_obj, "end": "rear"},
         "bore": {"part": bore_obj, "near": "front", "span_cm": 3},
         "map": {p: sorted(ns) for p, ns in sorted(mapping.items())},
-        "trace": {"materials": MATERIALS, "parts": trace_parts(mapping, view, axes, roles, review)},
+        "trace": {"materials": MATERIALS, "parts": trace_parts(mapping, view, axes, roles, review), "fit_arcs": True},
         "auto": {"tool": "wog_auto.py init", "review": review,
                  "unnamed": sorted(r.split(":")[0] for r in review if "no name rule" in r),
                  "exclude_reasons": {n: r for n, r in sorted(ex.items())}},
@@ -1274,7 +1274,8 @@ def cmd_dims(args):
         "assemblies": {"default": []},
     }
     if kept_canvas:
-        dims["datums"] = old["datums"]      # with the canvas: the barrel datums the Defs were made for
+        # with the canvas: the barrel datums the Defs were made for; the model fills in missing ones
+        dims["datums"] = dict(dims["datums"], **old["datums"])
     dims.update({
         "parts": {p: {"method": "W", "notes": "traced from the WOG model"} for p in cfg["map"]},
     })

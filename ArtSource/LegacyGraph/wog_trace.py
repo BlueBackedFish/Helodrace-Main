@@ -33,6 +33,7 @@ wog_map.json "trace" section:
   "flat_levels": {"windage_knob": 5}   one depth step for the whole object
   "groove": [{"part": "g_handguard", "by": "g_op_rod", "level": 1}]   where the by part is nearer,
       the part keeps a groove floor in that depth step (draw the by part above the part)
+  "fit_arcs": true   runs of short facets bending one way that lie on one circle are drawn as arcs
   "redraw": {"front_sight": [{"level": 3, "d": "M ... A ... Z"}]}   an object's traced polygon replaced
       by hand-fitted primitives (arcs for curved outlines); the path d is in canvas px
   "cut_behind": [["g_gas_system", "g_barrel"]]   take the upper part's pixels that lie behind the lower part out of it
@@ -332,6 +333,170 @@ def fit_circle(pts):
     return cx, cy, r
 
 
+ARC_TOL = 1.0        # canvas px: the outline points of an arc run lie this close to one circle (model facets of a 16-sided round sit about 0.9 px off)
+ARC_TOL_SHARE = 0.03  # ... or this share of its radius, whichever is larger
+ARC_MAX_TURN = 40.0  # degrees: a sharper bend is a corner, not a facet of a curve
+ARC_MIN_TURN = 1.0   # degrees: a straighter join is a straight side
+ARC_MIN_SPAN = 40.0  # degrees: an arc run must bend at least this much in all
+ARC_MIN_SEGS = 3     # and have at least this many facets
+ARC_R = (1.5, 150.0) # canvas px: radius range
+FIT_ARCS = False     # set from trace.fit_arcs
+
+
+def _circle(p):
+    x, y = p[:, 0], p[:, 1]
+    a = np.column_stack([x, y, np.ones(len(p))])
+    c, *_ = np.linalg.lstsq(a, x * x + y * y, rcond=None)
+    cx, cy = c[0] / 2, c[1] / 2
+    r = np.sqrt(c[2] + cx * cx + cy * cy)
+    return cx, cy, r
+
+
+ARC_ELLIPSE = 2.0    # an axis-aligned ellipse is tried when no circle fits, up to this axis ratio
+
+
+def _ell_dev(p, cx, cy, rx, ry):
+    """Approximate distance (SS px) of points from an axis-aligned ellipse."""
+    return np.abs(np.hypot((p[:, 0] - cx) / rx, (p[:, 1] - cy) / ry) - 1) * min(rx, ry)
+
+
+def _arc_shape(p, tol_px):
+    """(cx, cy, rx, ry) of the circle, else the axis-aligned ellipse, the points lie on, or None."""
+    cx, cy, r = _circle(p)
+    if np.isfinite(r) and ARC_R[0] * SS <= r <= ARC_R[1] * SS:
+        if _ell_dev(p, cx, cy, r, r).max() <= max(tol_px, ARC_TOL_SHARE * r):
+            return cx, cy, r, r
+    x, y = p[:, 0], p[:, 1]
+    a = np.column_stack([x * x, y * y, x, y])
+    try:
+        (A, B, C, D), *_ = np.linalg.lstsq(a, np.ones(len(p)), rcond=None)
+    except np.linalg.LinAlgError:
+        return None
+    if A <= 0 or B <= 0:
+        return None
+    cx, cy = -C / (2 * A), -D / (2 * B)
+    k = 1 + C * C / (4 * A) + D * D / (4 * B)
+    if k <= 0:
+        return None
+    rx, ry = np.sqrt(k / A), np.sqrt(k / B)
+    if not (ARC_R[0] * SS <= min(rx, ry) and max(rx, ry) <= ARC_R[1] * SS and max(rx, ry) / min(rx, ry) <= ARC_ELLIPSE):
+        return None
+    if _ell_dev(p, cx, cy, rx, ry).max() > max(tol_px, ARC_TOL_SHARE * min(rx, ry)):
+        return None
+    return cx, cy, rx, ry
+
+
+def svg_arc_points(p0, p1, rx, ry, large, sweep, n=12):
+    """Points along the SVG elliptical arc (rotation 0) from p0 to p1, as a renderer draws it
+    (SVG 1.1 implementation notes F.6.5, radii scaled up when too small)."""
+    (x1, y1), (x2, y2) = p0, p1
+    xp, yp = (x1 - x2) / 2, (y1 - y2) / 2
+    if xp == 0 and yp == 0:
+        return np.array([p0])
+    lam = xp * xp / (rx * rx) + yp * yp / (ry * ry)
+    if lam > 1:
+        rx, ry = rx * np.sqrt(lam), ry * np.sqrt(lam)
+    num = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp
+    den = rx * rx * yp * yp + ry * ry * xp * xp
+    coef = (-1 if large == sweep else 1) * np.sqrt(max(0.0, num / den))
+    cxp, cyp = coef * rx * yp / ry, -coef * ry * xp / rx
+    cx, cy = cxp + (x1 + x2) / 2, cyp + (y1 + y2) / 2
+    t1 = np.arctan2((yp - cyp) / ry, (xp - cxp) / rx)
+    t2 = np.arctan2((-yp - cyp) / ry, (-xp - cxp) / rx)
+    dt = t2 - t1
+    if sweep and dt < 0:
+        dt += 2 * np.pi
+    elif not sweep and dt > 0:
+        dt -= 2 * np.pi
+    s = t1 + dt * np.linspace(0, 1, n)
+    return np.column_stack([cx + rx * np.cos(s), cy + ry * np.sin(s)])
+
+
+def fit_arcs(pts, dense):
+    """Runs of short facets that bend one way by small steps and whose outline lies on one circle
+    become circular arcs; corners and straight sides stay. pts: simplified vertices, dense: the
+    finer outline (both SS px, same loop). Returns [("M", p0), ("L", p) | ("A", r, large, sweep, p), ...]
+    or None when nothing was fitted."""
+    v = np.asarray(pts, float)
+    n = len(v)
+    if n < ARC_MIN_SEGS + 2:
+        return None
+    d = np.asarray(dense, float)
+    # where each vertex sits on the dense outline
+    idx = np.array([int(np.argmin(((d - q) ** 2).sum(1))) for q in v])
+    seg = np.roll(v, -1, 0) - v
+    ang = np.degrees(np.arctan2(seg[:, 1], seg[:, 0]))
+    turn = (ang - np.roll(ang, 1) + 180) % 360 - 180        # bend at vertex i (from segment i-1 to i)
+    soft = (np.abs(turn) >= ARC_MIN_TURN) & (np.abs(turn) <= ARC_MAX_TURN)
+    corners = [i for i in range(n) if not soft[i]]
+    start = corners[0] if corners else 0
+    order = [(start + k) % n for k in range(n)]
+    out = []
+    fitted = False
+    k = 0
+
+    def dense_between(i, j):
+        a, b = idx[i], idx[j]
+        return d[a:b + 1] if a <= b else np.vstack([d[a:], d[:b + 1]])
+
+    while k < n:
+        i = order[k]
+        best = None
+        # grow a run i .. j over soft interior vertices with one turning sign
+        m = k + 1
+        while m < n and soft[order[m]]:
+            m += 1
+            j = order[m % n]
+            segs = m - k
+            if segs < ARC_MIN_SEGS:
+                continue
+            p = dense_between(i, j)
+            if len(p) < 5:
+                continue
+            fit = _arc_shape(p, max(ARC_TOL * SS, 0.0))
+            if fit is None:
+                continue
+            cx, cy, rx, ry = fit
+            # direction and sweep from the outline itself (y down: sweep 1 = angle increasing)
+            th = np.unwrap(np.arctan2((p[:, 1] - cy) / ry, (p[:, 0] - cx) / rx))
+            total = th[-1] - th[0]
+            if abs(total) < np.radians(ARC_MIN_SPAN) or abs(total) > 2 * np.pi - 0.3:
+                continue
+            if np.any(np.diff(th) * np.sign(total) < -0.05):
+                continue          # the outline must go round one way
+            # the arc drawn between the two vertices must stay on the outline
+            tol = max(ARC_TOL * SS, ARC_TOL_SHARE * min(rx, ry))
+            if max(_ell_dev(np.array([v[i], v[j]]), cx, cy, rx, ry)) > tol:
+                continue
+            best = (m, (rx, ry), cx, cy, th[0], total)
+        if best:
+            m, (rx, ry), cx, cy, th0, total = best
+            # pieces of at most 90 degrees: no large-arc choice, and the SVG centre is the fitted one
+            pieces = int(np.ceil(abs(total) / (np.pi / 2)))
+            ends = [(cx + rx * np.cos(th0 + total * q / pieces), cy + ry * np.sin(th0 + total * q / pieces))
+                    for q in range(1, pieces)] + [tuple(v[order[m % n]])]
+            arcs = [("A", (rx, ry), 0, int(total > 0), e) for e in ends]
+            # check the arcs as drawn against the outline they replace
+            run = dense_between(order[k], order[m % n])
+            prev, ok = tuple(v[order[k]]), True
+            tol = max(ARC_TOL * SS, ARC_TOL_SHARE * min(rx, ry)) * 1.5
+            for c in arcs:
+                sp = svg_arc_points(prev, c[4], rx, ry, 0, c[3])
+                dist = np.sqrt(((sp[:, None, :] - run[None, :, :]) ** 2).sum(-1)).min(1)
+                if dist.max() > tol:
+                    ok = False
+                    break
+                prev = c[4]
+            if ok:
+                out.extend(arcs)
+                fitted = True
+                k = m
+                continue
+        out.append(("L", tuple(v[order[(k + 1) % n]])))
+        k += 1
+    return [("M", tuple(v[start]))] + out if fitted else None
+
+
 def trace_mask(mask, offset, min_area=MIN_AREA):
     """Traced loops in canvas px: ("circle", cx, cy, r) for loops that are circles (holes and pins
     get exact circles, as the M14 art does), else ("poly", [(x, y), ...])."""
@@ -346,7 +511,13 @@ def trace_mask(mask, offset, min_area=MIN_AREA):
             cx, cy, r = circle
             loops.append(("circle", ox + cx / SS, oy + cy / SS, r / SS))
         else:
-            loops.append(("poly", [(ox + px / SS, oy + py / SS) for px, py in pts]))
+            arcs = fit_arcs(pts, simplify(loop, 0.5)) if FIT_ARCS else None
+            if arcs:
+                at = lambda q: (ox + q[0] / SS, oy + q[1] / SS)
+                loops.append(("arcs", [("A", (c[1][0] / SS, c[1][1] / SS), c[2], c[3], at(c[4])) if c[0] == "A" else (c[0], at(c[1]))
+                                       for c in arcs]))
+            else:
+                loops.append(("poly", [(ox + px / SS, oy + py / SS) for px, py in pts]))
     return loops or None
 
 
@@ -357,6 +528,15 @@ def loops_d(loops):
             _, cx, cy, r = loop
             parts.append("M%.2f,%.2f A%.2f,%.2f 0 1 0 %.2f,%.2f A%.2f,%.2f 0 1 0 %.2f,%.2f Z"
                          % (cx + r, cy, r, r, cx - r, cy, r, r, cx + r, cy))
+        elif loop[0] == "arcs":
+            cmds = []
+            for c in loop[1]:
+                if c[0] == "A":
+                    _, (rx, ry), large, sweep, (x, y) = c
+                    cmds.append("A%.2f,%.2f 0 %d %d %.2f,%.2f" % (rx, ry, large, sweep, x, y))
+                else:
+                    cmds.append("%s%.2f,%.2f" % (c[0], c[1][0], c[1][1]))
+            parts.append(" ".join(cmds) + " Z")
         else:
             parts.append("M" + " L".join("%.2f,%.2f" % p for p in loop[1]) + " Z")
     return " ".join(parts)
@@ -650,6 +830,8 @@ def main():
         paths["palette"] = os.path.join(args.work, "palette.json")
     with open(args.map or os.path.join(paths["dir"], "wog_map.json"), encoding="utf-8") as f:
         cfg = json.load(f)
+    global FIT_ARCS
+    FIT_ARCS = bool(cfg.get("trace", {}).get("fit_arcs"))
     dims = Dimensions(paths["dimensions"])
     model = Model(args.wog, cfg)
     place = to_canvas(model, cfg, dims)
