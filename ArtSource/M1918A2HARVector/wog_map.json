@@ -1,0 +1,1068 @@
+{
+  "model": "bar",
+  "source": "World of Guns bar, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference",
+  "root": "bar_hd/frame",
+  "exclude_exact": [
+    "_base_assy",
+    "_bolt_group",
+    "_bolt_group_and_slide",
+    "_bolt_link_assy",
+    "_bolt_lock_assy",
+    "_bracket_swivel_2_assy",
+    "_bracket_swivel_assy",
+    "_buffer_friction_assy",
+    "_butt_plate_lock_assy",
+    "_butt_stock_assy",
+    "_butt_swivel__bracket_assy",
+    "_elev_screw_assy",
+    "_elev_screw_knob_assy",
+    "_flat_head_screw",
+    "_flat_head_screw1",
+    "_forearm_assy",
+    "_front_sight_base_assy",
+    "_front_swivel_assy",
+    "_gas_cyl_tube_bracket_assy",
+    "_gas_piston_assy",
+    "_hinge_butt_plate_assy",
+    "_leaf_assy",
+    "_left_bipod_leg_assy",
+    "_left_bipod_leg_thumb_screw",
+    "_left_bipod_sliding_leg_thumb_screw",
+    "_left_bolt_support_assy",
+    "_magazine_assembly",
+    "_magazine_catch_assy",
+    "_operating_handle_plunger_assy",
+    "_outer_but_plate_assy",
+    "_pCube13",
+    "_pCube14",
+    "_right_bipod_leg_assy",
+    "_right_bipod_leg_thumb_screw",
+    "_right_bipod_sliding_leg_thumb_screw",
+    "_right_bolt_support_assy",
+    "_sear_assy",
+    "_sear_carrier_assy",
+    "_sear_release_assy",
+    "_slide_assy",
+    "_stock_retaining_sleeve_assy",
+    "_trigger_assy",
+    "_windage_scale_assy",
+    "_windage_screw_assy",
+    "_windage_screw_knob_assy",
+    "barrel_cut",
+    "bolt_cut",
+    "custom_bullets",
+    "gas_cyl_tube_bracket_cut",
+    "gas_cylinder_body_cut",
+    "gas_cylinder_tube_cut",
+    "slide_cut",
+    "top_plate_cut"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_m1918a2har_barrel": [
+      "barrel",
+      "bipod_body",
+      "bipod_body_empty",
+      "bipod_body_empty1",
+      "bipod_leg_thumb_screw1",
+      "bipod_leg_thumb_screw4",
+      "flash_supressor",
+      "left_bipod_leg",
+      "right_bipod_leg",
+      "_carryng_handle",
+      "polySurface1",
+      "polySurface2",
+      "polySurface3",
+      "polySurface4",
+      "polySurface5",
+      "carrying_handle_screw",
+      "carrying_handle_screw02",
+      "carrying_handle_screw03"
+    ],
+    "g_m1918a2har_bolt": [
+      "bolt",
+      "bolt_link_pin",
+      "bolt_lock",
+      "bolt_lock_pin",
+      "ejector",
+      "ejector_lock",
+      "ejector_lock_spring",
+      "extractor",
+      "extractor_spring",
+      "firing_pin"
+    ],
+    "g_m1918a2har_follower": [
+      "base 1",
+      "follower",
+      "follower_spring",
+      "follower_spring_empty"
+    ],
+    "g_m1918a2har_gas_system": [
+      "bipod_leg_key",
+      "bipod_leg_key 1",
+      "bipod_leg_thumb_screw2",
+      "bipod_leg_thumb_screw3",
+      "front_sight_base",
+      "front_sight_blade",
+      "front_sight_guard",
+      "front_sight_key",
+      "front_sight_key_pin",
+      "gas_cyl_tube_bracket",
+      "gas_cyl_tube_bracket_pin",
+      "gas_cylinder_body",
+      "gas_cylinder_body_key",
+      "gas_cylinder_regulator",
+      "gas_cylinder_tube",
+      "left_bipod_leg_empty",
+      "lh_sliding_leg",
+      "pHelix10",
+      "polySurface71",
+      "rh_sliding_leg",
+      "right_bipod_leg_empty"
+    ],
+    "g_m1918a2har_hammer": [
+      "bolt_link",
+      "hammer"
+    ],
+    "g_m1918a2har_handguard_front": [
+      "forearm",
+      "forearm_scutcheon",
+      "forearm_shield",
+      "long_forearm_screw",
+      "short_forearm_screw"
+    ],
+    "g_m1918a2har_magazine": [
+      "magazine",
+      "top_bullets"
+    ],
+    "g_m1918a2har_magazine_rounds": [
+      "bullet_1",
+      "bullet_10",
+      "bullet_11",
+      "bullet_12",
+      "bullet_13",
+      "bullet_14",
+      "bullet_15",
+      "bullet_16",
+      "bullet_17",
+      "bullet_18",
+      "bullet_19",
+      "bullet_2",
+      "bullet_20",
+      "bullet_6",
+      "bullet_7",
+      "bullet_8",
+      "bullet_9",
+      "case_1",
+      "case_10",
+      "case_11",
+      "case_12",
+      "case_13",
+      "case_14",
+      "case_15",
+      "case_16",
+      "case_17",
+      "case_18",
+      "case_19",
+      "case_2",
+      "case_20",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9"
+    ],
+    "g_m1918a2har_op_rod": [
+      "gas_piston",
+      "slide",
+      "spring_pin",
+      "operating_handle",
+      "operating_handle_plunger",
+      "operating_handle_plunger_spring",
+      "operating_handle_plunger_pin"
+    ],
+    "g_m1918a2har_op_rod_spring": [
+      "counterrecoil_spring",
+      "recoil_spring",
+      "recoil_spring_guide"
+    ],
+    "g_m1918a2har_receiver": [
+      "Shape02",
+      "Shape1",
+      "base",
+      "base_setscrew",
+      "base_spring",
+      "base_spring_empty",
+      "bolt_guide",
+      "bolt_support_rivet",
+      "bolt_support_rivet 1",
+      "bolt_support_rivet1",
+      "bolt_support_rivet1 1",
+      "bolt_support_rivet2",
+      "bolt_support_rivet2 1",
+      "elev_screw",
+      "frame",
+      "rear_sight_slide",
+      "top_plate",
+      "windage_scale",
+      "windage_scale_screw",
+      "windage_scale_screw1",
+      "windage_screw",
+      "windage_screw_knob",
+      "windage_screw_knob_pin",
+      "left_bolt_support",
+      "right_bolt_support"
+    ],
+    "g_m1918a2har_sling_swivels": [
+      "bracket_swivel",
+      "bracket_swivel 1",
+      "bracket_swivel_screw",
+      "bracket_swivel_screw 1",
+      "butt_swivel__bracket",
+      "flat_head_screw1",
+      "flat_head_screw2",
+      "front_swivel",
+      "front_swivel_empty"
+    ],
+    "g_m1918a2har_stock": [
+      "actuator_tube",
+      "bearing_pall",
+      "buffer_friction_cone",
+      "buffer_friction_cone 1",
+      "buffer_friction_cone 2",
+      "buffer_friction_cone 3",
+      "buffer_friction_cup",
+      "buffer_friction_cup1",
+      "buffer_friction_cup2",
+      "buffer_friction_cup3",
+      "buffer_head",
+      "buffer_key",
+      "buffer_spring",
+      "buffer_tube",
+      "butt_plate_hinge_pin",
+      "butt_plate_lock_spring",
+      "butt_plate_lock_spring_screw",
+      "butt_stock",
+      "elev_screw_knob",
+      "elev_screw_knob_click_plunger",
+      "elev_screw_knob_pin",
+      "elev_screw_retaining_screw_pin",
+      "flat_head_screw",
+      "inner_butt_plate",
+      "leaf",
+      "lock_washer",
+      "long_butt_plate_screw",
+      "outer_but_plate_body",
+      "plunger_spring",
+      "stock_retaining_sleeve",
+      "windage_screw_knob_click_plunger",
+      "windage_screw_knob_click_plunger_spring"
+    ],
+    "g_m1918a2har_trigger": [
+      "trigger",
+      "trigger_connector"
+    ],
+    "g_m1918a2har_trigger_group": [
+      "actuator_spring",
+      "change_and_stop_lever_spring",
+      "change_lever",
+      "hammer_pin",
+      "magazine_catch",
+      "magazine_catch_pin",
+      "magazine_catch_spring",
+      "magazine_release",
+      "pCylinder2",
+      "sear",
+      "sear_carrier",
+      "sear_pin",
+      "sear_release",
+      "sear_release_actuator",
+      "sear_release_stop_lever",
+      "sear_spring",
+      "transform106",
+      "transform107",
+      "transform108",
+      "transform109",
+      "transform110",
+      "transform111",
+      "transform112",
+      "transform113",
+      "transform114",
+      "transform115",
+      "transform116",
+      "transform117",
+      "transform118",
+      "transform119",
+      "transform121",
+      "transform122",
+      "transform132",
+      "trigger_guard",
+      "trigger_pin"
+    ]
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1e1f21",
+        "#27282a",
+        "#313335",
+        "#3c3e41",
+        "#484a4e",
+        "#57595d"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#444649",
+        "#4f5154",
+        "#5b5c60",
+        "#66686b",
+        "#717377",
+        "#7e8083"
+      ]
+    },
+    "finish": "parkerized",
+    "parts": {
+      "g_m1918a2har_receiver": {
+        "round_columns": [
+          "base",
+          "base_spring",
+          "bolt_guide",
+          "elev_screw",
+          "top_plate"
+        ],
+        "objects": {
+          "Shape02": "metal"
+        }
+      },
+      "g_m1918a2har_handguard_front": {
+        "material": "wood",
+        "objects": {
+          "short_forearm_screw": "metal",
+          "long_forearm_screw": "metal",
+          "forearm_shield": "metal"
+        },
+        "round_columns": [
+          "polySurface1",
+          "polySurface2"
+        ],
+        "cylinder": [
+          "polySurface4",
+          "polySurface5"
+        ],
+        "paint": {
+          "forearm_shield": {
+            "inside": [
+              [
+                1403,
+                363
+              ],
+              [
+                1443,
+                363
+              ],
+              [
+                1455,
+                361
+              ],
+              [
+                1460,
+                105
+              ],
+              [
+                1549,
+                100
+              ],
+              [
+                1720,
+                108
+              ],
+              [
+                1726,
+                361
+              ],
+              [
+                1868,
+                364
+              ],
+              [
+                1888,
+                355
+              ],
+              [
+                1928,
+                355
+              ],
+              [
+                1928,
+                0
+              ],
+              [
+                1403,
+                0
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ]
+          },
+          "forearm": {
+            "inside": [
+              [
+                1403,
+                363
+              ],
+              [
+                1443,
+                363
+              ],
+              [
+                1455,
+                361
+              ],
+              [
+                1460,
+                105
+              ],
+              [
+                1549,
+                100
+              ],
+              [
+                1720,
+                108
+              ],
+              [
+                1726,
+                361
+              ],
+              [
+                1868,
+                364
+              ],
+              [
+                1888,
+                355
+              ],
+              [
+                1928,
+                355
+              ],
+              [
+                1928,
+                0
+              ],
+              [
+                1403,
+                0
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ]
+          },
+          "forearm_scutcheon": {
+            "inside": [
+              [
+                1403,
+                363
+              ],
+              [
+                1443,
+                363
+              ],
+              [
+                1455,
+                361
+              ],
+              [
+                1460,
+                105
+              ],
+              [
+                1549,
+                100
+              ],
+              [
+                1720,
+                108
+              ],
+              [
+                1726,
+                361
+              ],
+              [
+                1868,
+                364
+              ],
+              [
+                1888,
+                355
+              ],
+              [
+                1928,
+                355
+              ],
+              [
+                1928,
+                0
+              ],
+              [
+                1403,
+                0
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ]
+          }
+        }
+      },
+      "g_m1918a2har_gas_system": {
+        "cylinder": [
+          "gas_cylinder_body",
+          "gas_cylinder_regulator",
+          "gas_cylinder_tube",
+          "polySurface71"
+        ]
+      },
+      "g_m1918a2har_barrel": {
+        "cylinder": [
+          "barrel",
+          "flash_supressor"
+        ],
+        "objects": {
+          "_carryng_handle": "metal",
+          "polySurface1": "metal",
+          "polySurface2": "metal",
+          "polySurface3": "metal",
+          "polySurface4": "metal",
+          "polySurface5": "metal",
+          "carrying_handle_screw": "metal",
+          "carrying_handle_screw02": "metal",
+          "carrying_handle_screw03": "metal"
+        }
+      },
+      "g_m1918a2har_follower": {
+        "round_columns": [
+          "base 1",
+          "follower_spring"
+        ]
+      },
+      "g_m1918a2har_magazine_rounds": {
+        "material": "brass",
+        "objects": {
+          "bullet_9": "copper",
+          "bullet_2": "copper",
+          "bullet_17": "copper",
+          "bullet_20": "copper",
+          "bullet_1": "copper",
+          "bullet_11": "copper",
+          "bullet_10": "copper",
+          "bullet_7": "copper",
+          "bullet_19": "copper",
+          "bullet_18": "copper",
+          "bullet_12": "copper",
+          "bullet_6": "copper",
+          "bullet_13": "copper",
+          "bullet_15": "copper",
+          "bullet_14": "copper",
+          "bullet_8": "copper",
+          "bullet_16": "copper"
+        },
+        "cylinder": true
+      },
+      "g_m1918a2har_stock": {
+        "material": "wood",
+        "objects": {
+          "leaf": "metal",
+          "elev_screw_retaining_screw_pin": "metal",
+          "elev_screw_knob_click_plunger": "metal",
+          "plunger_spring": "metal",
+          "elev_screw_knob": "metal",
+          "elev_screw_knob_pin": "metal",
+          "windage_screw_knob_click_plunger": "metal",
+          "windage_screw_knob_click_plunger_spring": "metal",
+          "long_butt_plate_screw": "metal",
+          "flat_head_screw": "metal",
+          "outer_but_plate_body": "metal",
+          "butt_plate_hinge_pin": "metal",
+          "inner_butt_plate": "metal",
+          "bearing_pall": "metal",
+          "butt_plate_lock_spring": "metal",
+          "butt_plate_lock_spring_screw": "metal",
+          "lock_washer": "metal",
+          "buffer_tube": "metal",
+          "buffer_head": "metal",
+          "buffer_key": "metal",
+          "buffer_spring": "metal",
+          "buffer_friction_cup1": "metal",
+          "buffer_friction_cone 1": "metal",
+          "buffer_friction_cup2": "metal",
+          "buffer_friction_cone 2": "metal",
+          "buffer_friction_cup": "metal",
+          "buffer_friction_cone": "metal",
+          "buffer_friction_cup3": "metal",
+          "buffer_friction_cone 3": "metal",
+          "actuator_tube": "metal"
+        },
+        "cylinder": [
+          "actuator_tube",
+          "buffer_tube",
+          "elev_screw_knob_click_plunger"
+        ],
+        "paint": {
+          "stock_retaining_sleeve": {
+            "inside": [
+              [
+                1403,
+                363
+              ],
+              [
+                1443,
+                363
+              ],
+              [
+                1455,
+                361
+              ],
+              [
+                1460,
+                105
+              ],
+              [
+                1549,
+                100
+              ],
+              [
+                1720,
+                108
+              ],
+              [
+                1726,
+                361
+              ],
+              [
+                1868,
+                364
+              ],
+              [
+                1888,
+                355
+              ],
+              [
+                1928,
+                355
+              ],
+              [
+                1928,
+                0
+              ],
+              [
+                1403,
+                0
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ]
+          },
+          "butt_stock": {
+            "inside": [
+              [
+                1403,
+                363
+              ],
+              [
+                1443,
+                363
+              ],
+              [
+                1455,
+                361
+              ],
+              [
+                1460,
+                105
+              ],
+              [
+                1549,
+                100
+              ],
+              [
+                1720,
+                108
+              ],
+              [
+                1726,
+                361
+              ],
+              [
+                1868,
+                364
+              ],
+              [
+                1888,
+                355
+              ],
+              [
+                1928,
+                355
+              ],
+              [
+                1928,
+                0
+              ],
+              [
+                1403,
+                0
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ]
+          }
+        }
+      },
+      "g_m1918a2har_trigger_group": {
+        "round_columns": [
+          "actuator_spring",
+          "sear_release"
+        ],
+        "cylinder": [
+          "magazine_release",
+          "sear_release_actuator"
+        ]
+      },
+      "g_m1918a2har_op_rod_spring": {
+        "round_columns": [
+          "recoil_spring"
+        ],
+        "cylinder": [
+          "recoil_spring_guide"
+        ]
+      },
+      "g_m1918a2har_bolt": {
+        "round_columns": [
+          "ejector_lock_spring",
+          "extractor",
+          "extractor_spring"
+        ],
+        "cylinder": [
+          "ejector_lock",
+          "firing_pin"
+        ]
+      },
+      "g_m1918a2har_op_rod": {
+        "cylinder": [
+          "gas_piston"
+        ],
+        "objects": {
+          "operating_handle": "metal",
+          "operating_handle_plunger": "metal",
+          "operating_handle_plunger_spring": "metal",
+          "operating_handle_plunger_pin": "metal"
+        }
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true
+  },
+  "auto": {
+    "tool": "wog_auto.py init",
+    "review": [
+      "bolt_support_rivet2: no name rule, placed with receiver, the nearest object (frame, 0.05 cm median distance)",
+      "left_bolt_support: no name rule, placed with magazine, the nearest object (magazine, 0.38 cm median distance)",
+      "bolt_support_rivet1: no name rule, placed with receiver, the nearest object (frame, 0.05 cm median distance)",
+      "bolt_support_rivet: no name rule, placed with receiver, the nearest object (frame, 0.05 cm median distance)",
+      "_carryng_handle: no name rule, placed with handguard_front, the nearest object (forearm, 1.32 cm median distance)",
+      "polySurface5: no name rule, placed with handguard_front, the nearest object (forearm, 6.21 cm median distance)",
+      "carrying_handle_screw: no name rule, placed with handguard_front, the nearest object (forearm, 6.70 cm median distance)",
+      "carrying_handle_screw03: no name rule, placed with gas_system, the nearest object (gas_cylinder_tube, 2.10 cm median distance)",
+      "polySurface1: no name rule, placed with handguard_front, the nearest object (forearm, 1.49 cm median distance)",
+      "carrying_handle_screw02: no name rule, placed with gas_system, the nearest object (gas_cylinder_tube, 2.09 cm median distance)",
+      "polySurface4: no name rule, placed with handguard_front, the nearest object (forearm, 6.41 cm median distance)",
+      "polySurface2: no name rule, placed with handguard_front, the nearest object (forearm, 2.06 cm median distance)",
+      "polySurface3: no name rule, placed with handguard_front, the nearest object (forearm, 6.75 cm median distance)",
+      "right_bolt_support: no name rule, placed with magazine, the nearest object (magazine, 0.37 cm median distance)",
+      "bolt_support_rivet1 1: no name rule, placed with receiver, the nearest object (frame, 0.05 cm median distance)",
+      "bolt_support_rivet 1: no name rule, placed with receiver, the nearest object (frame, 0.05 cm median distance)",
+      "bolt_support_rivet2 1: no name rule, placed with receiver, the nearest object (frame, 0.05 cm median distance)",
+      "bipod_body: no name rule, placed with barrel, the nearest object (barrel, 1.97 cm median distance)",
+      "right_bipod_leg: no name rule, placed with barrel, the nearest object (barrel, 3.74 cm median distance)",
+      "right_bipod_leg_empty: no name rule, placed with gas_system, the nearest object (front_sight_guard, 18.54 cm median distance)",
+      "bipod_leg_key 1: no name rule, placed with gas_system, the nearest object (front_sight_guard, 6.79 cm median distance)",
+      "bipod_leg_thumb_screw3: no name rule, placed with gas_system, the nearest object (front_sight_guard, 7.09 cm median distance)",
+      "lh_sliding_leg: no name rule, placed with gas_system, the nearest object (front_sight_guard, 7.32 cm median distance)",
+      "bipod_leg_thumb_screw1: no name rule, placed with barrel, the nearest object (barrel, 3.32 cm median distance)",
+      "bipod_leg_thumb_screw4: no name rule, placed with barrel, the nearest object (barrel, 3.33 cm median distance)",
+      "bipod_body_empty: no name rule, placed with barrel, the nearest object (barrel, 2.82 cm median distance)",
+      "left_bipod_leg: no name rule, placed with barrel, the nearest object (barrel, 3.74 cm median distance)",
+      "rh_sliding_leg: no name rule, placed with gas_system, the nearest object (front_sight_guard, 7.30 cm median distance)",
+      "left_bipod_leg_empty: no name rule, placed with gas_system, the nearest object (front_sight_guard, 5.22 cm median distance)",
+      "bipod_leg_thumb_screw2: no name rule, placed with gas_system, the nearest object (front_sight_guard, 7.14 cm median distance)",
+      "bipod_leg_key: no name rule, placed with gas_system, the nearest object (front_sight_guard, 6.85 cm median distance)",
+      "bipod_body_empty1: no name rule, placed with barrel, the nearest object (barrel, 2.88 cm median distance)",
+      "flash_supressor: no name rule, placed with barrel, the nearest object (barrel, 2.88 cm median distance)",
+      "Shape02: no name rule, placed with receiver, the nearest object (frame, 0.16 cm median distance)",
+      "base_setscrew: no name rule, placed with receiver, the nearest object (frame, 0.34 cm median distance)",
+      "base: no name rule, placed with receiver, the nearest object (frame, 0.85 cm median distance)",
+      "base_spring: no name rule, placed with receiver, the nearest object (frame, 0.65 cm median distance)",
+      "base_spring_empty: no name rule, placed with receiver, the nearest object (windage_scale, 0.40 cm median distance)",
+      "leaf: no name rule, placed with stock, the nearest object (plunger_spring, 0.96 cm median distance)",
+      "elev_screw_retaining_screw_pin: no name rule, placed with stock, the nearest object (plunger_spring, 0.21 cm median distance)",
+      "elev_screw: no name rule, placed with receiver, the nearest object (rear_sight_slide, 1.32 cm median distance)",
+      "elev_screw_knob: no name rule, placed with stock, the nearest object (elev_screw_knob_click_plunger, 0.45 cm median distance)",
+      "elev_screw_knob_pin: no name rule, placed with stock, the nearest object (elev_screw_knob_click_plunger, 0.61 cm median distance)",
+      "bolt_guide: no name rule, placed with receiver, the nearest object (frame, 0.19 cm median distance)",
+      "Shape1: no name rule, placed with receiver, the nearest object (frame, 0.08 cm median distance)",
+      "gas_cyl_tube_bracket: no name rule, placed with gas_system, the nearest object (gas_cylinder_tube, 0.37 cm median distance)",
+      "gas_cyl_tube_bracket_pin: no name rule, placed with gas_system, the nearest object (gas_cylinder_tube, 0.50 cm median distance)",
+      "top_plate: no name rule, placed with receiver, the nearest object (frame, 0.39 cm median distance)",
+      "bolt_link: no name rule, placed with hammer, the nearest object (hammer, 0.57 cm median distance)",
+      "bolt_link_pin: no name rule, placed with bolt, the nearest object (bolt_lock, 0.06 cm median distance)",
+      "operating_handle: no name rule, placed with stock, the nearest object (operating_handle_plunger, 0.49 cm median distance)",
+      "g_m1918a2har_receiver/base: round only in places (91% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_receiver/base_spring: round only in places (76% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_receiver/bolt_guide: round only in places (90% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_receiver/elev_screw: round only in places (100% of columns round, 15% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_receiver/top_plate: round only in places (92% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_handguard_front/polySurface1: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_handguard_front/polySurface2: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_follower/base 1: round only in places (77% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_follower/follower_spring: round only in places (99% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_trigger_group/actuator_spring: round only in places (66% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_trigger_group/sear_release: round only in places (83% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_op_rod_spring/recoil_spring: round only in places (79% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_bolt/ejector_lock_spring: round only in places (78% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_bolt/extractor: round only in places (99% of columns round, 17% of vertices on lathe rings): one colour per round column",
+      "g_m1918a2har_bolt/extractor_spring: round only in places (96% of columns round, 12% of vertices on lathe rings): one colour per round column"
+    ],
+    "unnamed": [
+      "Shape1",
+      "base",
+      "base_setscrew",
+      "base_spring",
+      "base_spring_empty",
+      "bipod_body",
+      "bipod_body_empty",
+      "bipod_body_empty1",
+      "bipod_leg_key",
+      "bipod_leg_key 1",
+      "bipod_leg_thumb_screw1",
+      "bipod_leg_thumb_screw2",
+      "bipod_leg_thumb_screw3",
+      "bipod_leg_thumb_screw4",
+      "bolt_guide",
+      "bolt_link",
+      "bolt_link_pin",
+      "bolt_support_rivet",
+      "bolt_support_rivet 1",
+      "bolt_support_rivet1",
+      "bolt_support_rivet1 1",
+      "bolt_support_rivet2",
+      "bolt_support_rivet2 1",
+      "elev_screw",
+      "elev_screw_knob",
+      "elev_screw_knob_pin",
+      "elev_screw_retaining_screw_pin",
+      "flash_supressor",
+      "gas_cyl_tube_bracket",
+      "gas_cyl_tube_bracket_pin",
+      "leaf",
+      "left_bipod_leg",
+      "left_bipod_leg_empty",
+      "lh_sliding_leg",
+      "rh_sliding_leg",
+      "right_bipod_leg",
+      "right_bipod_leg_empty",
+      "top_plate"
+    ],
+    "exclude_reasons": {
+      "_base_assy": "empty helper box of an assembly group",
+      "_bolt_group": "empty helper box of an assembly group",
+      "_bolt_group_and_slide": "empty helper box of an assembly group",
+      "_bolt_link_assy": "empty helper box of an assembly group",
+      "_bolt_lock_assy": "empty helper box of an assembly group",
+      "_bracket_swivel_2_assy": "empty helper box of an assembly group",
+      "_bracket_swivel_assy": "empty helper box of an assembly group",
+      "_buffer_friction_assy": "empty helper box of an assembly group",
+      "_butt_plate_lock_assy": "empty helper box of an assembly group",
+      "_butt_stock_assy": "empty helper box of an assembly group",
+      "_butt_swivel__bracket_assy": "empty helper box of an assembly group",
+      "_elev_screw_assy": "empty helper box of an assembly group",
+      "_elev_screw_knob_assy": "empty helper box of an assembly group",
+      "_flat_head_screw": "empty helper box of an assembly group",
+      "_flat_head_screw1": "empty helper box of an assembly group",
+      "_forearm_assy": "empty helper box of an assembly group",
+      "_front_sight_base_assy": "empty helper box of an assembly group",
+      "_front_swivel_assy": "empty helper box of an assembly group",
+      "_gas_cyl_tube_bracket_assy": "empty helper box of an assembly group",
+      "_gas_piston_assy": "empty helper box of an assembly group",
+      "_hinge_butt_plate_assy": "empty helper box of an assembly group",
+      "_leaf_assy": "empty helper box of an assembly group",
+      "_left_bipod_leg_assy": "empty helper box of an assembly group",
+      "_left_bipod_leg_thumb_screw": "empty helper box of an assembly group",
+      "_left_bipod_sliding_leg_thumb_screw": "empty helper box of an assembly group",
+      "_left_bolt_support_assy": "empty helper box of an assembly group",
+      "_magazine_assembly": "empty helper box of an assembly group",
+      "_magazine_catch_assy": "empty helper box of an assembly group",
+      "_operating_handle_plunger_assy": "empty helper box of an assembly group",
+      "_outer_but_plate_assy": "empty helper box of an assembly group",
+      "_pCube13": "empty helper box of an assembly group",
+      "_pCube14": "empty helper box of an assembly group",
+      "_right_bipod_leg_assy": "empty helper box of an assembly group",
+      "_right_bipod_leg_thumb_screw": "empty helper box of an assembly group",
+      "_right_bipod_sliding_leg_thumb_screw": "empty helper box of an assembly group",
+      "_right_bolt_support_assy": "empty helper box of an assembly group",
+      "_sear_assy": "empty helper box of an assembly group",
+      "_sear_carrier_assy": "empty helper box of an assembly group",
+      "_sear_release_assy": "empty helper box of an assembly group",
+      "_slide_assy": "empty helper box of an assembly group",
+      "_stock_retaining_sleeve_assy": "empty helper box of an assembly group",
+      "_trigger_assy": "empty helper box of an assembly group",
+      "_windage_scale_assy": "empty helper box of an assembly group",
+      "_windage_screw_assy": "empty helper box of an assembly group",
+      "_windage_screw_knob_assy": "empty helper box of an assembly group",
+      "barrel_cut": "cutaway or disassembly copy",
+      "bolt_cut": "cutaway or disassembly copy",
+      "custom_bullets": "optional fitting (custom_ group)",
+      "gas_cyl_tube_bracket_cut": "cutaway or disassembly copy",
+      "gas_cylinder_body_cut": "cutaway or disassembly copy",
+      "gas_cylinder_tube_cut": "cutaway or disassembly copy",
+      "slide_cut": "cutaway or disassembly copy",
+      "top_plate_cut": "cutaway or disassembly copy"
+    },
+    "derive": [
+      "material g_m1918a2har_receiver/Shape02: metal -> wood (100% of its 425 visible px over legacy wood)",
+      "slices gas_cylinder_tube: near wall z >= 0.05 (3 layers), far wall z <= -0.35 (3 layers), 1 layers between left out",
+      "draw order: 12199 wrongly covered px, moving parts counted x3 (painter's vote order: 82053)",
+      "cut_behind: g_m1918a2har_gas_system cut where g_m1918a2har_sling_swivels is nearer (1104 px)",
+      "cut_behind: g_m1918a2har_handguard_front cut where g_m1918a2har_barrel is nearer (697 px)",
+      "cut_behind: g_m1918a2har_gas_system cut where g_m1918a2har_barrel is nearer (647 px)",
+      "cut_behind: g_m1918a2har_receiver cut where g_m1918a2har_stock is nearer (363 px)",
+      "cut_behind: g_m1918a2har_handguard_front cut where g_m1918a2har_gas_system is nearer (142 px)",
+      "cut_behind: g_m1918a2har_receiver cut where g_m1918a2har_gas_system is nearer (7 px)",
+      "cut_behind: g_m1918a2har_receiver cut where g_m1918a2har_trigger_group is nearer (6 px)",
+      "groove: g_m1918a2har_receiver keeps a floor where g_m1918a2har_bolt (moving) lies in front of it (7939 px seen when it moves; the surface there is 3.5 cm behind the part around it)",
+      "paint: legacy wood tones (luminance 102 light, 76 dark) as steps 4 / 1 along a line of 8 points over 447 columns, on Shape02, butt_stock, forearm, forearm_scutcheon, forearm_shield, stock_retaining_sleeve",
+      "flat_levels polySurface2 = 3 (own depth step 4; met polySurface4 in step 4 along 477 of 477 border px)",
+      "flat_levels firing_pin = 1 (own depth step 2; met bolt in step 2 along 452 of 452 border px)",
+      "flat_levels magazine_release = 1 (own depth step 2; met trigger_guard in step 2 along 202 of 211 border px)",
+      "flat_levels front_sight_guard = 1 (own depth step 2; met front_sight_base in step 2 along 171 of 188 border px)",
+      "flat_levels extractor_spring = 1 (own depth step 2; met extractor in step 2 along 186 of 186 border px)",
+      "flat_levels base = 2 (own depth step 3; met frame in step 3 along 157 of 158 border px)",
+      "flat_levels extractor = 3 (own depth step 2; met bolt in step 2 along 155 of 155 border px)",
+      "flat_levels magazine_catch = 3 (own depth step 2; met trigger_guard in step 2 along 100 of 140 border px)",
+      "flat_levels base 1 = 1 (own depth step 2; met magazine in step 2 along 137 of 137 border px)",
+      "flat_levels ejector_lock_spring = 1 (own depth step 2; met trigger_guard in step 2 along 108 of 119 border px)",
+      "flat_levels pHelix10 = 1 (own depth step 2; met gas_cylinder_regulator in step 2 along 119 of 119 border px)",
+      "flat_levels flash_supressor = 3 (own depth step 2; met barrel in step 2 along 119 of 119 border px)",
+      "flat_levels bolt_lock = 3 (own depth step 2; met bolt in step 2 along 114 of 114 border px)",
+      "flat_levels slide = 2 (own depth step 3; met frame in step 3 along 102 of 102 border px)",
+      "flat_levels gas_cyl_tube_bracket = 3 (own depth step 2; met barrel in step 2 along 99 of 99 border px)",
+      "flat_levels top_plate = 2 (own depth step 3; met frame in step 3 along 77 of 96 border px)",
+      "flat_levels bracket_swivel_screw 1 = 1 (own depth step 2; met bracket_swivel 1 in step 2 along 93 of 93 border px)",
+      "flat_levels barrel = 2 (own depth step 2; met frame in step 3 along 72 of 74 border px)",
+      "flat_levels change_lever = 1 (own depth step 2; met trigger_guard in step 2 along 72 of 72 border px)",
+      "flat_levels polySurface5 = 3 (own depth step 4; met polySurface4 in step 4 along 70 of 70 border px)",
+      "flat_levels bipod_leg_thumb_screw2 = 4 (own depth step 4; met rh_sliding_leg in step 3 along 59 of 69 border px)",
+      "flat_levels bipod_leg_key = 2 (own depth step 3; met left_bipod_leg_empty in step 3 along 49 of 59 border px)",
+      "flat_levels elev_screw_knob_pin = 1 (own depth step 2; met elev_screw_knob in step 2 along 58 of 58 border px)",
+      "flat_levels windage_screw_knob_pin = 4 (own depth step 3; met windage_screw_knob in step 3 along 57 of 57 border px)",
+      "flat_levels left_bipod_leg = 2 (own depth step 3; met left_bipod_leg_empty in step 3 along 55 of 55 border px)",
+      "flat_levels carrying_handle_screw02 = 2 (own depth step 3; met polySurface2 in step 3 along 50 of 50 border px)",
+      "flat_levels gas_cylinder_body_key = 1 (own depth step 2; met gas_cylinder_body in step 2 along 49 of 49 border px)",
+      "flat_levels butt_plate_lock_spring_screw = 1 (own depth step 2; met inner_butt_plate in step 2 along 48 of 48 border px)",
+      "flat_levels front_sight_base = 3 (own depth step 2; met barrel in step 2 along 48 of 48 border px)",
+      "flat_levels front_swivel_empty = 3 (own depth step 2; met gas_piston in step 2 along 48 of 48 border px)",
+      "flat_levels sear_carrier = 1 (own depth step 2; met trigger_guard in step 2 along 47 of 47 border px)",
+      "flat_levels trigger_connector = 1 (own depth step 2; met trigger in step 2 along 47 of 47 border px)",
+      "flat_levels trigger = 3 (own depth step 2; met trigger_guard in step 2 along 41 of 41 border px)",
+      "flat_levels flat_head_screw2 = 1 (own depth step 2; met butt_swivel__bracket in step 2 along 31 of 37 border px)",
+      "flat_levels windage_screw = 2 (own depth step 3; met windage_screw_knob in step 3 along 26 of 26 border px)",
+      "flat_levels bolt_support_rivet 1 = 4 (own depth step 3; met frame in step 3 along 25 of 25 border px)",
+      "flat_levels bolt_lock_pin = 1 (own depth step 2; met bolt in step 2 along 24 of 24 border px)",
+      "flat_levels polySurface71 = 3 (own depth step 2; met gas_cylinder_regulator in step 2 along 23 of 23 border px)",
+      "flat_levels butt_plate_hinge_pin = 4 (own depth step 3; met outer_but_plate_body in step 3 along 23 of 23 border px)",
+      "flat_levels bolt_support_rivet1 1 = 4 (own depth step 3; met frame in step 3 along 23 of 23 border px)",
+      "flat_levels bolt_support_rivet2 1 = 4 (own depth step 3; met frame in step 3 along 22 of 22 border px)",
+      "flat_levels ejector_lock = 0 (own depth step 2; met ejector in step 2 along 16 of 16 border px)",
+      "flat_levels plunger_spring = 1 (own depth step 2; met leaf in step 2 along 16 of 16 border px)",
+      "flat_levels gas_cylinder_regulator = 4 (own depth step 2; met gas_cylinder_body in step 2 along 16 of 16 border px)",
+      "flat_levels polySurface3 = 5 (own depth step 4; met polySurface1 in step 4 along 14 of 14 border px)",
+      "flat_levels elev_screw_retaining_screw_pin = 1 (own depth step 2; met leaf in step 2 along 12 of 12 border px)"
+    ],
+    "derive_review": [
+      "g_m1918a2har_bolt (moving) drawn over g_m1918a2har_receiver, which is nearer over 8554 px",
+      "g_m1918a2har_bolt (moving) drawn over g_m1918a2har_trigger_group, which is nearer over 613 px",
+      "g_m1918a2har_receiver drawn over g_m1918a2har_magazine (moving), which is nearer over 13 px",
+      "rh_sliding_leg meets left_bipod_leg_empty in the same colour along 660 of 708 border px and neither can take a step of its own: needs a paint line or a split"
+    ],
+    "hand": [
+      "axes: up is +y (the old guess took the spread bipod width for height); wog_auto now picks up from where the hanging parts sit",
+      "frame: hand slices, near wall z >= 1.14 drawn over the bolt, far wall z <= -1.26 under it; the rule misses the far wall because its chamfered edge layers are thin",
+      "operating_handle and its plunger, pin and spring: with the slide (op_rod), as the handle is pinned to the slide; on the far (left) side, so mostly hidden in this view",
+      "carrying handle (_carryng_handle, polySurface1-5, carrying_handle_screw*): with the barrel, where it clamps; folded down on the viewer side as in the model",
+      "Shape02 (receiver front) and forearm_shield: metal; the legacy picture paints the forearm over them",
+      "left/right_bolt_support: riveted in the receiver (bolt_support_rivet*), not with the magazine",
+      "hand_paint share 0.45: the legacy forearm is light above 45% of its height; the legacy butt stock is not wood-coloured, so the derived line covered only part of the forearm and left a light block"
+    ]
+  },
+  "hand_slices": {
+    "frame": [
+      1.14,
+      -1.26
+    ]
+  },
+  "hand_paint": {
+    "share": 0.45
+  }
+}

@@ -12,7 +12,8 @@ Reads the family's manifest.json (parts at their assembled canvas positions) and
               ``taper`` straight and symmetric about the bore; with ``flatEnd`` the end face straight up
               and down (no rounded perspective ends);
 * poses     - each ``poses`` entry: parts moved/rotated to an animation end pose open no see-through
-              hole where the default assembly was solid and that joins no space already see-through;
+              hole where the default assembly was solid and that joins no space already see-through
+              (``allowHoles`` boxes, real through-holes such as tube vents, are left out);
 * legacy    - silhouette overlap (IoU) with the legacy art at its graph scale, reported only;
 * palette   - flat colours not in palette.json, reported only.
 
@@ -307,6 +308,10 @@ def check_poses(art, failures, out_dir):
         # A hole is newly opened see-through space that joins no space that was already see-through
         # (the outside, or an opening such as the inside of a trigger guard).
         holes = clear & solid & ~reach(clear, open_before)
+        # real through-holes a moving part uncovers (a vent hole through both walls of a tube):
+        # ``allowHoles`` [[x0, y0, x1, y1, reason]], canvas px, each a few px across
+        for x0, y0, x1, y1, _ in pose.get("allowHoles", []):
+            holes[int(y0):int(y1) + 1, int(x0):int(x1) + 1] = False
         n = int(holes.sum())
         if n:
             ys, xs = np.nonzero(holes)

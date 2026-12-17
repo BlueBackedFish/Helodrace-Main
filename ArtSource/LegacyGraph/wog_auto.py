@@ -127,8 +127,9 @@ def detect_axes(objs, roles):
     """forward / up / toward_viewer in model axes.
 
     forward: the longest extent; its sign points from the gun's centre to the barrel's centre.
-    up: the longer of the other two; sign: the barrel sits above the gun's middle (stock, grip,
-    trigger guard and magazine hang below the bore).
+    up: of the other two, the one along which the parts that hang below the bore (stock, grip,
+    trigger guard, magazine) sit furthest from the barrel; the longer one when there are none (a
+    bipod spread sideways can be wider than the gun is tall). Sign: the barrel is above them.
     toward_viewer: the right side. Unity is left-handed, so right = up x forward; checked against
     the operating handle, which is on the right of a right-handed gun when the model has one."""
     allv = np.vstack([v for _, v, _ in objs.values()])
@@ -136,14 +137,17 @@ def detect_axes(objs, roles):
     ext = hi - lo
     fi = int(np.argmax(ext))
     rest = [i for i in range(3) if i != fi]
-    ui = max(rest, key=lambda i: ext[i])
-    vi = next(i for i in rest if i != ui)
     barrel = [v for n, (r, v, _) in objs.items() if r == "barrel"]
     bv = np.vstack(barrel) if barrel else allv
     centre = (lo + hi) / 2
     fs = 1.0 if bv[:, fi].mean() > centre[fi] else -1.0
     under = [v for n, (r, v, _) in objs.items() if r in ("trigger_group", "trigger", "magazine", "stock")]
     uv = np.vstack(under) if under else allv
+    if under and barrel:
+        ui = max(rest, key=lambda i: abs(bv[:, i].mean() - uv[:, i].mean()))
+    else:
+        ui = max(rest, key=lambda i: ext[i])
+    vi = next(i for i in rest if i != ui)
     us = 1.0 if bv[:, ui].mean() > uv[:, ui].mean() else -1.0
     f = np.zeros(3)
     f[fi] = fs
@@ -1090,8 +1094,14 @@ def derive_paint(projected, cfg, dims, repo, report):
         return 0 if not len(idx) else 1 + int((np.diff(idx) > 1).sum())
 
     line = []
+    share = cfg.get("hand_paint", {}).get("share")
     for x in range(W):
         rows = np.nonzero(union[:, x])[0]
+        if share is not None:
+            # hand: the border at a fixed share of the model's wood height (legacy wood elsewhere)
+            if len(rows) >= 3:
+                line.append((x, rows.min() + share * (rows.max() - rows.min())))
+            continue
         lrows = np.nonzero(wood_leg[:, x])[0]
         if len(rows) < 3 or len(lrows) < 3:
             continue
@@ -1159,6 +1169,16 @@ def cmd_derive(args):
     early_review = []
     derive_materials(projected, wt.depth_order(part_tris, dims.canvas, []), cfg, dims, repo, report, early_review)
     slices, split = derive_slices(model, cfg, place, report)
+    # hand slices (map "hand_slices": {object: [near wall z from, far wall z to]}) for walls the rule
+    # misses, such as a receiver whose far wall has thin chamfered edges
+    owner = {n: p for p, ns in cfg["map"].items() for n in ns}
+    for name, (z_near, z_far) in cfg.get("hand_slices", {}).items():
+        part = owner[name]
+        inner = part + "_inner"
+        slices[name] = {"step_cm": SLICE_STEP_CM, "keep": {part: [[z_near, 99]], inner: [[-99, z_far]]},
+                        "top_level": LEVELS_DEFAULT - 2}
+        split[inner] = {"from": part, "keep": "far"}
+        report.append("slices %s (hand): near wall z >= %.2f, far wall z <= %.2f" % (name, z_near, z_far))
     if slices:
         tr["slices"], tr["split"] = slices, split
         for inner, s in split.items():

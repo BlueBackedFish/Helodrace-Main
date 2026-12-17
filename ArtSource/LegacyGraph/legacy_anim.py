@@ -320,6 +320,10 @@ def art(family):
     if spec.get("magazine_out_check", True) and not spec["parts"]["magazine"].get("fixed"):
         # A pouch hung outside the gun (magazine_out_check false) covers open air, not a magazine well.
         poses.append({"name": "magazine_out", "move": {spec.key("magazine"): [0, round(mag_h * 1.2)]}})
+    for pose in poses:
+        # anim_spec.json allowHoles {pose: [[x0, y0, x1, y1, reason]]}: real through-holes the pose uncovers
+        if spec.get("allowHoles", {}).get(pose["name"]):
+            pose["allowHoles"] = spec["allowHoles"][pose["name"]]
     dims = {
         "family": family,
         "canvas_px": list(canvas),
@@ -1090,6 +1094,10 @@ def R3(v):
 def write_icon(spec, manifest, tex_dir, order):
     from PIL import Image
     w, h = spec_canvas(spec)
+    # a traced drawing's canvas can be larger than the legacy span's (a bipod below, a flash hider ahead):
+    # cover every placed texture, or the gun is cut and the icon's scale no longer matches the game's picture
+    w = max([w] + [manifest[k]["x"] + manifest[k]["w"] for k in order])
+    h = max([h] + [manifest[k]["y"] + manifest[k]["h"] for k in order])
     canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     for key in order:
         e = manifest[key]

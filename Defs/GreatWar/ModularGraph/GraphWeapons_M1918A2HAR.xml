@@ -89,8 +89,8 @@
       <naturalSupport>0.2</naturalSupport>
       <massPositionMeters>0</massPositionMeters>
     </internalStats>
-    <!-- The bolt's run (anim_spec.json travel_cm, 2.50 cm). -->
-    <carrierTravel>60.1</carrierTravel>
+    <!-- The bolt's run (anim_spec.json travel_cm, 12.10 cm). -->
+    <carrierTravel>291.0</carrierTravel>
     <automaticBurstShots>5</automaticBurstShots>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_3006</casingTexPath>
     <casingRotation>90</casingRotation>

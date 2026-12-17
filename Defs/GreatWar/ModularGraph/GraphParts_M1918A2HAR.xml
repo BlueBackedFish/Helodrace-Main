@@ -15,11 +15,11 @@
     <gasSystem>true</gasSystem>
     <burst>0</burst>
     <required>true</required>
-    <ejectionPort>1263.9,268.5</ejectionPort>
-    <chamberRound>1263.9,279</chamberRound>
-    <muzzle>3019.5,279.4</muzzle>
+    <ejectionPort>1263.9,137.5</ejectionPort>
+    <chamberRound>1263.9,148</chamberRound>
+    <muzzle>2875.6,148</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>798.1,446.7</firingHand>
+    <firingHand>798.1,315.7</firingHand>
     <muzzleDevice>
       <flashSuppression>0.45</flashSuppression>
       <coneSpread>10</coneSpread>
@@ -29,29 +29,47 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Body</texPath>
-        <offset>99,49</offset>
-        <size>2920,813</size>
-        <layer>10</layer>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed1</texPath>
+        <offset>739,48</offset>
+        <size>2325,663</size>
+        <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Trigger</texPath>
-        <offset>913,391</offset>
-        <size>95,81</size>
-        <layer>11</layer>
-        <motion>Trigger</motion>
-        <pivot>929.2,400.2</pivot>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed2</texPath>
+        <offset>1106,48</offset>
+        <size>1845,664</size>
+        <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt</texPath>
-        <offset>1169,251</offset>
-        <size>188,33</size>
-        <layer>12</layer>
+        <offset>850,88</offset>
+        <size>1667,272</size>
+        <layer>4</layer>
         <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed3</texPath>
+        <offset>259,185</offset>
+        <size>1772,303</size>
+        <layer>5</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Trigger</texPath>
+        <offset>963,248</offset>
+        <size>126,97</size>
+        <layer>6</layer>
+        <motion>Trigger</motion>
+        <pivot>1026.2,269</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Body</texPath>
+        <offset>98,63</offset>
+        <size>1379,462</size>
+        <layer>7</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m1918a2har_magwell</type><point>1231,397.8</point></li>
+      <li><type>m1918a2har_magwell</type><point>1231,266.8</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -63,20 +81,20 @@
     <slot>magazine</slot>
     <massKg>0.6</massKg>
     <capacity>20</capacity>
-    <magazineRound>1231,417</magazineRound>
+    <magazineRound>1231,286</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Magazine</texPath>
-        <offset>1139,395</offset>
-        <size>219,253</size>
-        <layer>1</layer>
+        <offset>1190,155</offset>
+        <size>229,374</size>
+        <layer>2</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1918a2har_magwell</type>
         <positions>true</positions>
-        <anchor>1231,397.8</anchor>
+        <anchor>1231,266.8</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
