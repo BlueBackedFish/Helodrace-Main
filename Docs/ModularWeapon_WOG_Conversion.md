@@ -45,7 +45,7 @@
 | `HD_Gun_M27IAR_Weapon` | M27 IAR | 그래프(AR-15) | `hk_416` | 근사 | M27은 HK416 계열. 사용자 지침의 M27 작업은 Tarkov `.blend`를 썼다 |
 | `HD_Gun_Henry_Weapon` | Henry rifle | 애니메이션 전용(K) | `henry_leveract_rifle` | 일치 | `bolt`, `carrier`, `carrier_feed_lever`가 있다. 노리쇠 노출 대조에 바로 쓸 수 있다 |
 | `HD_Gun_WinMNinetyFive_Weapon` | Frontier Arms M1895 | 애니메이션 전용(K, Step 11) | `winchester_1895` | 일치 | 레버 축과 노리쇠를 사진 대조로 고쳤다. 모델로 다시 확인할 것 |
-| `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 기본형은 그것을 뺀다 |
+| `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 참호형으로 쓴다(2026-12-17 사용자 결정) |
 | `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
 | `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | A4는 가늠자가 없고 조준경이 있다. 모델의 조준경 형식은 확인해야 한다 |
 | `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(K) | `springfield_m1903` | 근사 | Pedersen 장치·탄창은 모델에 없다(C로 그림) |
@@ -659,7 +659,7 @@ Graylock M1903(`SprMThree`, 모델 `springfield_m1903`)의 그림을 구형 Krit
 |---|---|---|
 | Henry | 모델이 1860 Henry가 아니다. 황동 프레임이 아닌 강철 프레임이고, 총열과 따로 짧은 탄창관이 있으며, 총 모양이 현대식 레버 액션이다. §1-2의 "일치"는 틀렸다 | K 유지 또는 모델 형식 확인 |
 | M1895 | 모델은 군용 머스킷형이다(총열 띠·착검 돌기·긴 총열). 구형 그림은 반 앞나무 스포츠형이다. 앞나무·총열덮개가 금속으로 칠해졌다 | 어느 형식을 따를지 |
-| M1897 | 앞나무·총열덮개가 황동색으로 칠해졌다(재질 이름 판정 오류). 구형 그림은 방열 덮개와 착검 돌기가 있는 참호형인데 `init`이 `custom_trench_gun`을 뺐다 | 참호형 부품을 넣을지 |
+| M1897 | 앞나무·총열덮개가 황동색으로 칠해졌다(재질 이름 판정 오류). 구형 그림은 방열 덮개와 착검 돌기가 있는 참호형인데 `init`이 `custom_trench_gun`을 뺐다 | 참호형으로 전환 완료 (아래 결과) |
 | M1918A2 | 옆이 아니라 위에서 본 투영이 나왔다. 축 판정이 틀렸고(양각대가 위아래로 펼쳐져 보인다) 보는 축을 고쳐야 한다 | 전환 완료 (아래 결과) |
 
 M1·M1 Thompson(Harrington)·M3A1은 사용자 지시로 나중에 한다.
@@ -698,3 +698,53 @@ M1918A2 HAR(`M1918A2HAR`, 모델 `bar`)의 그림을 구형 Krita 도형에서 W
 - **G3 사용자 검수가 아직이다.** 맵·모딩 창 실제 크기 스크린샷과 장전 애니메이션 끝 자세를 봐야 한다.
 - 개머리판 색: 구형 그림은 어두운 회갈색이고 모델은 호두나무다. 호두나무(목재 사다리)로 유지한다(2026-12-17 사용자 결정).
 - 받침 손·탄창 입구 등 옛 그림에서 옮긴 점은 brief에서 대략 맞지만 게임 안에서는 확인하지 않았다.
+
+#### M1897 참호형 W 전환 결과 (2026-12-17)
+
+Frontier Arms M1897(`M1897`, 모델 `winchester_1897`)의 그림을 WOG 투영으로 바꿨다. 사용자 결정(2026-12-17)으로 참호형이다: 모델의 `custom_trench_gun`을 쓰고 대검 자체(`custom_bayonet`)는 달지 않는다. 마감은 blued다. 순서는 BAR와 같다.
+
+**자료 조사:**
+- 작동: 펌프 손잡이를 당기면 노리쇠가 곧게 뒤로 가고, 슬라이드와 노리쇠의 왕복이 드러난 공이치기를 젖힌다. 노리쇠는 공이치기를 밀어 젖히면서 기관부 뒤로 빠져나온다. 탄 운반판(carrier)은 뒤쪽 경첩을 축으로 기관부 아래에서 내려온다. ([Shooting Illustrated](https://www.shootingillustrated.com/articles/2018/7/5/classic-guns-winchester-model-1897-trench-gun), [American Rifleman, 1897 회고](https://www.americanrifleman.org/articles/2020/7/15/the-winchester-model-1897-a-look-back), [Wikipedia](https://en.wikipedia.org/wiki/Winchester_Model_1897), [RECOIL](https://www.recoilweb.com/winchester-model-97-jmbs-most-iconic-shotgun-192502.html))
+- 참호형(M1917): 20인치 원통형 총열 위에 구멍 뚫린 강철 방열 덮개를 씌우고, M1917 대검용 착검 어댑터와 멜빵 고리를 단다. ([IMFDB](https://www.imfdb.org/wiki/Winchester_Model_1897), [American Rifleman, The 'Trench Gun' In World War I](https://www.americanrifleman.org/content/the-trench-gun-in-world-war-i/))
+
+**작동 부품 목록** (모델 물체, cm):
+
+| 부품 | 움직임 | 모델 물체 |
+|---|---|---|
+| 노리쇠 | 뒤로 8.5 cm (BoltCarrier) | `breechbolt`(−1.6..9.3), `acton_slide_hook`과 나사, 공이·추출기 |
+| 펌프 손잡이 | 노리쇠와 함께 | `act_slide_guard`(나무), `action_slide`(관 바깥 벽·안쪽 벽), `act_slde_slv_scrw_cap` |
+| 공이치기 | `hammer_pin`(8.49, 16.0) 축 회전 | `hammer`, `hammer_stirrup` 등 |
+| 방아쇠 | 회전 | `trigger` |
+| 탄 운반판 | 고정 | `carrier`: 옆에서 보면 기관부 가까운 벽 뒤에 다 가려진다 |
+| 참호형 부품 | 고정 | `barrel_trench_gun`, `shroud`(방열 덮개), `shroud1`(오른쪽 착검 어댑터), `ring`(앞 멜빵 고리), 나사 |
+
+- 후퇴 거리: 오른쪽 배출구가 x −1.3..6.9이고 노리쇠 면이 −1.6에 있다. 배출구를 다 열려면 8.5 cm다(구형 추정 9.0). 이때 노리쇠 뒤 끝(9.3 + 8.5)은 기관부 뒤 끝(13.9)보다 약 3.9 cm 밖으로 나온다. 자료의 "노리쇠가 기관부 뒤로 나온다"와 맞는다.
+- 모델의 공이치기는 내려앉은 상태다(타격면이 공이 뒤끝 8.54에 닿음). 엔진은 그림을 내려앉은 자세(0°)로, 젖힌 자세를 −90°로 그린다. 그래서 피벗만 모델에서 가져왔다.
+
+**대응 지도 수정** (`ArtSource/M1897Vector/wog_map.json`, `auto.hand`):
+- 표준 총열(`barrel`, `ajusting_sleeve`)을 빼고 참호형 총열·방열 덮개·어댑터·고리·나사를 총열 파츠에 넣었다. breech·bore 기준도 `barrel_trench_gun`으로 바꿨다.
+- 노리쇠·연결 갈고리를 리시버에서 bolt로, 펌프 손잡이를 황동(rounds)·탄창에서 새 `forend` 그룹(나무, 금속 슬리브)으로 옮겼다. 추출기와 공이치기 스프링 같은 고정 부품은 리시버로 옮겼다.
+- `pivots.hammer = hammer_pin`
+- `hand_levels.barrel_trench_gun = 2`: 방열 덮개(최상 4단계)와 총열이 같은 단계라 덮개 옆 구멍이 사라졌다. 구멍으로 보이는 총열은 덮개 뒤에 있으므로 2단계 어둡게 했다.
+
+**도구 보완:**
+- `anim-spec`:
+  - 옛 spec의 움직이는 파츠와 이름이 같은 그룹은 그 파츠로 간다(펌프 총의 `forend`가 `bolt`와 따로 움직인다).
+  - 그 그룹의 `_inner`(먼 벽)는 같은 움직임의 파츠가 된다(`forend_inner`: 탄창관 뒤의 슬리브 벽).
+  - `hammer` 역할은 Hammer 움직임이다.
+  - 지도 `pivots`(`{파츠: 모델 물체}`)는 물체 중심을 회전축으로 쓴다(`--wog` 필요).
+- `derive`: 지도 `hand_levels`(`{물체: 단계}`)는 잘린 물체의 최상 단계 상한, 아니면 평면 단계를 정한다.
+- `legacy_anim.bolt_part`: 캐리어를 타는 파츠가 여럿이면 `bolt`라는 이름의 파츠를 쓴다(Defs 주석과 노리쇠 기준).
+
+**결과:**
+- 파츠 순서: `fixed_1` < `forend_inner` < `fixed_2` < `magazine`(고정 관형) < `body` < `forend` < `hammer` < `bolt` < `trigger` < `fixed_3`(방아쇠 뭉치·리시버·개머리판). 노리쇠는 리시버 가까운 벽 아래에 그려져 배출구로만 보인다. 슬리브 먼 벽은 탄창관 아래에 있다.
+- 모델에서 정한 점: 배출구(배출구 가운데), 받침 손·장전 손잡이(나무 손잡이 가운데 아래), 장전구(기관부 아래 장전구), 공이치기 축. 사수 손과 탄창 입구는 옛 그림에서 옮겼다.
+- 설명문을 참호형 장비(방열 덮개, 착검 어댑터)에 맞춰 영어·한국어로 고쳤다.
+- `check_art`: 실패 0. selftest: 실패 0. 구형 실루엣 IoU 0.656.
+- 게임 검사(`m97w1`): PASS 867, FAIL 0. 로그에 M1897 오류는 없다.
+
+**남은 것:**
+- **G3 사용자 검수가 아직이다.** 펌프 동작과 노리쇠가 뒤로 나오는 모습을 게임에서 봐야 한다.
+- 공이치기는 엔진 공통 각도(−90°)로 젖혀진다. 실물 1897은 노리쇠가 공이치기를 눌러 덮으므로 각도가 다를 수 있다.
+- 탄 운반판은 옆에서 가려져 움직이지 않는다. 노리쇠 잠금 블록이 기울어지는 동작도 그리지 않았다.
+- 애니메이션은 legacy_anim 임시 동작이다.

@@ -1179,6 +1179,12 @@ def cmd_derive(args):
                         "top_level": LEVELS_DEFAULT - 2}
         split[inner] = {"from": part, "keep": "far"}
         report.append("slices %s (hand): near wall z >= %.2f, far wall z <= %.2f" % (name, z_near, z_far))
+    # hand levels (map "hand_levels": {object: level}): a sliced object's nearest layer is capped at the
+    # level (a barrel seen through a heat shield's holes, kept a step below the shield); others are flat
+    for name, level in cfg.get("hand_levels", {}).items():
+        if name in slices:
+            slices[name]["top_level"] = level
+            report.append("slices %s: top level %d (hand)" % (name, level))
     if slices:
         tr["slices"], tr["split"] = slices, split
         for inner, s in split.items():
@@ -1204,6 +1210,10 @@ def cmd_derive(args):
     for part, objs in paint.items():
         tr["parts"].setdefault(part, {})["paint"] = objs
     flat = derive_flat_levels(projected, order, cfg, ranges, report, review)
+    for name, level in cfg.get("hand_levels", {}).items():
+        if name not in slices:
+            flat[name] = level
+            report.append("flat_levels %s = %d (hand)" % (name, level))
     if flat:
         tr["flat_levels"] = flat
     cfg.setdefault("auto", {})["derive"] = report
@@ -1401,7 +1411,7 @@ def cmd_build(args):
 # W roles -> the legacy_anim motion that carries them
 ANIM_MOTION = {"bolt": ("BoltCarrier", "ChargingHandle"), "op_rod": ("BoltCarrier", "ChargingHandle"),
                "op_rod_spring": None, "charging_handle": ("ChargingHandle", "BoltCarrier"),
-               "trigger": ("Trigger",), "lever": ("Lever",),
+               "trigger": ("Trigger",), "lever": ("Lever",), "hammer": ("Hammer",),
                "magazine": ("magazine",), "magazine_rounds": ("magazine",), "follower": ("magazine",),
                "clip": ("magazine",), "clip_rounds": ("magazine",)}
 HANDLE_NAMES = re.compile(r"handle|knob", re.I)
@@ -1468,11 +1478,20 @@ def cmd_anim_spec(args):
             by_motion.setdefault(key, name)
     fixed_mag = old["parts"].get("magazine", {}).get("fixed")
     owner = []
+    template = {}   # new part -> the old part it copies (a moving part's far-wall "_inner" group moves with it)
     for layer, _, el, _ in shapes:
         role = layer.split("_", 2)[-1]
         obj = el.get("{http://www.inkscape.org/namespaces/inkscape}label") or ""
         target = None
-        if role in ("bolt", "op_rod", "charging_handle") and HANDLE_NAMES.search(obj) and "BoltHandle" in by_motion:
+        base = role[:-len("_inner")] if role.endswith("_inner") else role
+        if base != role and old["parts"].get(base, {}).get("motion"):
+            target = role
+            template[role] = base
+        elif role in old["parts"] and (old["parts"][role].get("motion") or role == "magazine") and not (
+                role in ("bolt", "op_rod", "charging_handle") and HANDLE_NAMES.search(obj) and "BoltHandle" in by_motion):
+            # a group named after a moving part of the old spec (a pump gun's forend beside its bolt) goes to it
+            target = role
+        elif role in ("bolt", "op_rod", "charging_handle") and HANDLE_NAMES.search(obj) and "BoltHandle" in by_motion:
             target = by_motion["BoltHandle"]
         else:
             for m in ANIM_MOTION.get(role) or ():
@@ -1510,7 +1529,7 @@ def cmd_anim_spec(args):
         fixed_runs.append(pending)
         order.append(None)
     for o, i in keep.items():
-        parts[o] = dict(old["parts"][o], shapes=sorted(n for j, (oo, ns) in enumerate(runs) if oo == o for n in ns))
+        parts[o] = dict(old["parts"][template.get(o, o)], shapes=sorted(n for j, (oo, ns) in enumerate(runs) if oo == o for n in ns))
         if parts[o].get("pivot_kra"):
             parts[o]["pivot_kra"] = carry(parts[o]["pivot_kra"])
         parts[o].pop("draw_kra", None)
@@ -1567,6 +1586,24 @@ def cmd_anim_spec(args):
             review.append("muzzle, %s points and the handle and trigger pivots taken from the traced drawing; the others carried from the old "
                           "drawing: check them on the brief" % "/".join(k for k in ("handle", "action_hand")
                                                                          if k in new["points_kra"]))
+    # pivots the map names on the model: {part: object}, the object's centre (a hammer on its pin)
+    mp = os.path.join(work, "wog_map.json")
+    cfg = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
+    if cfg.get("pivots"):
+        if not args.wog:
+            raise SystemExit("the map names pivots: pass --wog")
+        from dimensions import Dimensions
+        from wog_sheet import Model, to_canvas
+        model = Model(args.wog, cfg)
+        place = to_canvas(model, cfg, Dimensions(os.path.join(work, "dimensions.json")))
+        for part, obj in cfg["pivots"].items():
+            if part not in new["parts"]:
+                review.append("pivot for %s: no such part" % part)
+                continue
+            v = model.verts_of(obj)
+            x, y = place((v[:, 0].min() + v[:, 0].max()) / 2, (v[:, 1].min() + v[:, 1].max()) / 2)
+            new["parts"][part]["pivot_kra"] = [round(float(x), 1), round(float(y), 1)]
+            review.append("%s pivot at the centre of the model's %s" % (part, obj))
     new["order"] = names
     # anti-aliased hairlines where separately exported groups meet: every pair of groups
     new["allowGaps"] = [["g_%s_%s" % (fam.lower(), a), "g_%s_%s" % (fam.lower(), b)]
@@ -1724,6 +1761,7 @@ def main():
     an.add_argument("family")
     an.add_argument("--work", required=True, help="a wog_auto.py build folder")
     an.add_argument("--model", help="WOG model name, recorded")
+    an.add_argument("--wog", help="the extracted model folder (needed when the map names pivots)")
     an.add_argument("--spec", help="the existing anim_spec.json (default the family's)")
     an.add_argument("--out", help="write here instead of over the existing anim_spec.json")
     an.set_defaults(fn=cmd_anim_spec)

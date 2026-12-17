@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_M1897_Body.label>프론티어 암즈 M1897</HDG_M1897_Body.label>
-  <HDG_M1897_Body.description>지급된 그대로의 프론티어 암즈 M1897입니다. 공이치기가 드러난 펌프 작동식 산탄총으로, 20인치 원통형 총열, 홈을 판 나무 펌프 손잡이, 호두나무 개머리판으로 이루어져 있습니다.</HDG_M1897_Body.description>
+  <HDG_M1897_Body.description>참호전용 사양의 프론티어 암즈 M1897입니다. 공이치기가 드러난 펌프 작동식 산탄총으로, 구멍 뚫린 강철 방열 덮개를 씌운 20인치 원통형 총열, 총구의 대검 어댑터, 홈을 판 나무 펌프 손잡이, 호두나무 개머리판으로 이루어져 있습니다.</HDG_M1897_Body.description>
 
   <HDG_M1897_Magazine.label>M1897 관형 탄창</HDG_M1897_Magazine.label>
   <HDG_M1897_Magazine.description>총열 아래의 5발 관형 탄창입니다. 기관부 아래의 장전구로 채웁니다.</HDG_M1897_Magazine.description>

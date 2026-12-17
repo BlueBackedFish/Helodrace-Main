@@ -4,7 +4,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1897_Body</defName>
     <label>Frontier Arms M1897</label>
-    <description>The Frontier Arms M1897 as issued: a slide-action shotgun with an exposed hammer, a 20-inch cylinder-bore barrel, a ribbed wooden slide handle and a walnut stock.</description>
+    <description>The Frontier Arms M1897 in its trench pattern: a slide-action shotgun with an exposed hammer, a 20-inch cylinder-bore barrel under a perforated steel heat shield, a bayonet adapter at the muzzle, a ribbed wooden slide handle and a walnut stock.</description>
     <family>M1897</family>
     <slot>receiver</slot>
     <actsAs><li>bolt</li><li>trigger_group</li><li>barrel</li><li>stock</li><li>pistol_grip</li><li>handguard</li></actsAs>
@@ -12,65 +12,78 @@
     <barrelLengthInches>20</barrelLengthInches>
     <burst>1</burst>
     <required>true</required>
-    <ejectionPort>1179.3,133.4</ejectionPort>
-    <chamberRound>1179.3,141</chamberRound>
-    <muzzle>2507,140.9</muzzle>
+    <ejectionPort>1234.5,89.5</ejectionPort>
+    <chamberRound>1234.5,91</chamberRound>
+    <muzzle>2710.7,91</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>866.2,283.4</firingHand>
+    <firingHand>866.2,233.4</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Hammer</texPath>
-        <offset>990,106</offset>
-        <size>69,59</size>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Fixed1</texPath>
+        <offset>1339,48</offset>
+        <size>1273,239</size>
         <layer>1</layer>
-        <motion>Hammer</motion>
-        <pivot>1049.4,153.1</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Under</texPath>
-        <offset>1261,110</offset>
-        <size>1247,97</size>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_ForendInner</texPath>
+        <offset>1297,112</offset>
+        <size>897,113</size>
         <layer>2</layer>
+        <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Mid</texPath>
-        <offset>899,108</offset>
-        <size>1609,236</size>
-        <layer>4</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Trigger</texPath>
-        <offset>960,257</offset>
-        <size>35,72</size>
-        <layer>5</layer>
-        <motion>Trigger</motion>
-        <pivot>975.5,262.2</pivot>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Fixed2</texPath>
+        <offset>1329,60</offset>
+        <size>751,135</size>
+        <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Body</texPath>
-        <offset>101,105</offset>
-        <size>2405,466</size>
-        <layer>6</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Bolt</texPath>
-        <offset>1083,115</offset>
-        <size>188,64</size>
-        <layer>7</layer>
-        <motion>BoltCarrier</motion>
+        <offset>786,48</offset>
+        <size>1826,239</size>
+        <layer>5</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Forend</texPath>
-        <offset>1573,169</offset>
-        <size>413,93</size>
+        <offset>1722,112</offset>
+        <size>472,113</size>
+        <layer>6</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Hammer</texPath>
+        <offset>999,78</offset>
+        <size>132,95</size>
+        <layer>7</layer>
+        <motion>Hammer</motion>
+        <pivot>1097.7,132.8</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Bolt</texPath>
+        <offset>1078,57</offset>
+        <size>274,88</size>
         <layer>8</layer>
         <motion>BoltCarrier</motion>
       </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Trigger</texPath>
+        <offset>998,187</offset>
+        <size>63,97</size>
+        <layer>9</layer>
+        <motion>Trigger</motion>
+        <pivot>1030.5,198.1</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Fixed3</texPath>
+        <offset>99,53</offset>
+        <size>1300,464</size>
+        <layer>10</layer>
+      </li>
     </layers>
     <sockets>
-      <li><type>m1897_magwell</type><point>1530.7,225.4</point></li>
+      <li><type>m1897_magwell</type><point>1530.7,175.4</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -82,20 +95,20 @@
     <slot>magazine</slot>
     <massKg>0.15</massKg>
     <capacity>5</capacity>
-    <magazineRound>1530.7,244.6</magazineRound>
+    <magazineRound>1530.7,194.6</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Magazine</texPath>
-        <offset>1295,176</offset>
-        <size>959,71</size>
-        <layer>3</layer>
+        <offset>1337,105</offset>
+        <size>1135,97</size>
+        <layer>4</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1897_magwell</type>
         <positions>true</positions>
-        <anchor>1530.7,225.4</anchor>
+        <anchor>1530.7,175.4</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

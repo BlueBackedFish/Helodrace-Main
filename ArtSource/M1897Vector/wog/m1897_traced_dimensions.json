@@ -1,0 +1,120 @@
+{
+  "family": "M1897",
+  "canvas_px": [
+    2811,
+    670
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 100.3
+    },
+    "source": "slide-action shotgun of 1897 with a 20-inch barrel (riot pattern), published overall length 39.5 in"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 52.19,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 108.57,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 145
+  },
+  "assemblies": {
+    "default": [
+      "g_m1897_barrel_inner",
+      "g_m1897_follower",
+      "g_m1897_forend_inner",
+      "g_m1897_magazine_rounds",
+      "g_m1897_magazine",
+      "g_m1897_receiver_inner",
+      "g_m1897_barrel",
+      "g_m1897_forend",
+      "g_m1897_hammer",
+      "g_m1897_bolt",
+      "g_m1897_trigger",
+      "g_m1897_trigger_group",
+      "g_m1897_receiver",
+      "g_m1897_stock"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m1897_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_bolt": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_follower": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_magazine_rounds": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_barrel_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_forend": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1897_forend_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_M1897.png",
+    "span_px": [
+      40.6,
+      981.3
+    ],
+    "real": {
+      "cm": 100.3
+    },
+    "anchor_legacy": [
+      40.6,
+      450.5
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  }
+}

@@ -1,0 +1,1143 @@
+{
+  "model": "winchester_1897",
+  "source": "World of Guns winchester_1897, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference",
+  "root": "winchester_1897_hd/receiver",
+  "exclude_exact": [
+    "_act_slde_lock_spring_assembly",
+    "_act_slide_plunger_assembly",
+    "_action_slide_assembly",
+    "_action_slide_lock_assembly",
+    "_ajust_sleeve_lock_assembly",
+    "_barrel_assembly",
+    "_breechbolt_assembly",
+    "_buttplate_assembly",
+    "_buttstock",
+    "_buttstock_assembly",
+    "_carrier_assembly",
+    "_chamber_ring_assembly",
+    "_custom_bullets",
+    "_ejector_spring_assembly",
+    "_extractor_left_assembly",
+    "_extractor_plunger_right_assembly",
+    "_firing_pin_assembly",
+    "_firing_pin_lock_assembly",
+    "_hammer_assembly",
+    "_hammer_stirrup_assembly",
+    "_mag_band_bushing_assembly",
+    "_mag_end_cap_assembly",
+    "_magazine_assembly",
+    "_mainspring_assembly",
+    "_sear_assembly",
+    "_sear_spring_assembly",
+    "_shell_guide_assembly",
+    "_shell_stop_left_assembly",
+    "_shell_stop_right_assembly",
+    "_trigger_assembly",
+    "_trigger_guard_group",
+    "act_slde_slv_scrw_cap_cut",
+    "act_slide_guard_cut",
+    "act_slide_hook_screw_cut",
+    "act_slide_plunger_cut",
+    "act_slide_plunger_spring1_cut",
+    "act_slide_plunger_spring2_cut",
+    "act_slide_plunger_spring_cut",
+    "act_slide_spring_cut",
+    "action_slide_cut",
+    "ajust_sleeve_lock_cut",
+    "ajust_sleeve_lock_screw_cut",
+    "ajusting_sleeve1",
+    "ajusting_sleeve_cut",
+    "barrel_cut",
+    "barrel_extension_cut",
+    "bayonet",
+    "bolt",
+    "bolt1",
+    "breechbolt_cut",
+    "buttplate_cut",
+    "buttstock_cut",
+    "carrier_cut",
+    "carrier_pin_cut",
+    "chamb_ret_screw_cut",
+    "chamber_ring_cut",
+    "custom_barrel_1",
+    "custom_bayonet",
+    "custom_trench_gun",
+    "extension_stop_screw_cut",
+    "extractor_plunger_right_cut",
+    "extractor_plunger_spring_cut",
+    "extractor_right_cut",
+    "gayka",
+    "gayka1",
+    "grips",
+    "hammer_pin_cut",
+    "knopka",
+    "mag_band_bushing_cut",
+    "mag_band_bushing_screw_cut",
+    "mag_band_cut",
+    "mag_end_cap_cut",
+    "mag_end_cap_stop_cut",
+    "mag_plug_screw_cut",
+    "magazine_cut",
+    "mainspring_pin_cut",
+    "piring_pin_stop_pin_cut",
+    "pruzhina",
+    "pyatka",
+    "receiver_shank_cut",
+    "sear_pin_cut",
+    "shell_guide_cut",
+    "shell_guide_friction_spring_cut",
+    "shell_guide_rivet_cut",
+    "shell_guide_stop_screw1_cut",
+    "shell_guide_stop_screw_cut",
+    "shell_stop_right_cut",
+    "shell_stop_spring002_cut",
+    "shell_stop_spring_right_cut",
+    "top_bullets",
+    "trigger_guard_cut",
+    "trigger_pin_cut",
+    "zacep",
+    "zashita",
+    "barrel",
+    "ajusting_sleeve"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel_trench_gun",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel_trench_gun",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_m1897_barrel": [
+      "ajust_sleeve_lock",
+      "ajust_sleeve_lock_screw",
+      "ajusting_sleeve2",
+      "barrel_extension",
+      "barrel_trench_gun",
+      "chamber_ring",
+      "mag_band",
+      "mag_band_bushing",
+      "mag_band_bushing_screw",
+      "mag_band_bushing_screw1",
+      "ring",
+      "screw1",
+      "screw2",
+      "screw3",
+      "shroud",
+      "shroud1"
+    ],
+    "g_m1897_bolt": [
+      "act_slide_hook_screw",
+      "acton_slide_hook",
+      "breechbolt",
+      "extractor_left",
+      "extractor_pin_left",
+      "extractor_plunger_right",
+      "extractor_plunger_spring",
+      "extractor_right",
+      "firing_pin",
+      "firing_pin_lock",
+      "firing_pin_lock_screw",
+      "firing_pin_lock_spring",
+      "piring_pin_stop_pin"
+    ],
+    "g_m1897_follower": [
+      "mag_spring",
+      "magazine_follower"
+    ],
+    "g_m1897_hammer": [
+      "hammer",
+      "hammer_stirrup",
+      "hammer_stirrup_pin"
+    ],
+    "g_m1897_magazine": [
+      "act_slide_spring",
+      "mag_end_cap",
+      "mag_end_cap_stop",
+      "mag_lock_pin",
+      "mag_lock_spring",
+      "mag_lock_spring1",
+      "mag_plug_screw",
+      "mag_plug_screw1",
+      "magazine",
+      "magazine_plug"
+    ],
+    "g_m1897_magazine_rounds": [
+      "bullet_1",
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "con",
+      "cover"
+    ],
+    "g_m1897_receiver": [
+      "act_sld_lock_jnt_pin_screw",
+      "act_slde_lock_joint_pin",
+      "act_slde_lock_spring",
+      "act_slde_lock_spring1",
+      "act_slide_lock_release_plung",
+      "act_slide_stop_spr_screw",
+      "action_slide_lock",
+      "carrier",
+      "carrier_pin",
+      "carrier_pin_stop_screw",
+      "chamb_ret_screw",
+      "chamb_ret_screw001",
+      "ejector_pin",
+      "ejector_spring",
+      "ejector_spring1",
+      "ejector_spring_screw",
+      "extension_stop_screw",
+      "mainspring",
+      "mainspring1",
+      "mainspring2",
+      "mainspring_pin",
+      "mainspring_screw",
+      "receiver",
+      "receiver_shank",
+      "shell_guide",
+      "shell_guide_friction_spring",
+      "shell_guide_rivet",
+      "shell_guide_stop_screw",
+      "shell_guide_stop_screw1",
+      "shell_stop_left",
+      "shell_stop_right",
+      "shell_stop_screw",
+      "shell_stop_spring002",
+      "shell_stop_spring1",
+      "shell_stop_spring_left",
+      "shell_stop_spring_right"
+    ],
+    "g_m1897_stock": [
+      "act_slide_plunger",
+      "act_slide_plunger_spring",
+      "act_slide_plunger_spring1",
+      "act_slide_plunger_spring2",
+      "buttplate",
+      "buttplate_screw",
+      "buttplate_screw001",
+      "buttstock",
+      "buttstock_bolr_washer",
+      "buttstock_bolt"
+    ],
+    "g_m1897_trigger": [
+      "trigger"
+    ],
+    "g_m1897_trigger_group": [
+      "hammer_pin",
+      "sear",
+      "sear_pin",
+      "sear_spring",
+      "sear_spring1",
+      "sear_spring2",
+      "sear_spring_screw",
+      "trigger_guard",
+      "trigger_pin",
+      "trigger_spring",
+      "trigger_stop_screw"
+    ],
+    "g_m1897_receiver_inner": [],
+    "g_m1897_barrel_inner": [],
+    "g_m1897_forend": [
+      "act_slde_slv_scrw_cap",
+      "act_slide_guard",
+      "action_slide"
+    ],
+    "g_m1897_forend_inner": []
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1a1c1f",
+        "#212428",
+        "#2a2d32",
+        "#34373d",
+        "#3e4249",
+        "#4b5057"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#3b3e44",
+        "#45484e",
+        "#4f5259",
+        "#595c63",
+        "#63676e",
+        "#6e7279"
+      ]
+    },
+    "finish": "blued",
+    "parts": {
+      "g_m1897_receiver": {
+        "round_columns": [
+          "receiver_shank"
+        ],
+        "cylinder": [
+          "extension_stop_screw",
+          "receiver"
+        ]
+      },
+      "g_m1897_trigger_group": {
+        "round_columns": [
+          "trigger_spring",
+          "trigger_stop_screw"
+        ]
+      },
+      "g_m1897_magazine_rounds": {
+        "material": "brass",
+        "objects": {
+          "bullet_1": "copper"
+        },
+        "cylinder": [
+          "bullet_1",
+          "case_1",
+          "case_2",
+          "case_3",
+          "case_4",
+          "case_5",
+          "case_6",
+          "con"
+        ]
+      },
+      "g_m1897_bolt": {
+        "round_columns": [
+          "firing_pin",
+          "breechbolt"
+        ],
+        "cylinder": [
+          "extractor_plunger_right"
+        ]
+      },
+      "g_m1897_stock": {
+        "material": "wood",
+        "objects": {
+          "buttplate": "metal",
+          "buttplate_screw001": "metal",
+          "buttplate_screw": "metal",
+          "act_slide_plunger": "metal",
+          "act_slide_plunger_spring": "metal",
+          "act_slide_plunger_spring1": "metal",
+          "act_slide_plunger_spring2": "metal"
+        },
+        "cylinder": [
+          "act_slide_plunger_spring1",
+          "act_slide_plunger_spring2",
+          "buttplate_screw",
+          "buttplate_screw001"
+        ],
+        "paint": {
+          "buttstock_bolt": {
+            "inside": [
+              [
+                84,
+                385
+              ],
+              [
+                124,
+                385
+              ],
+              [
+                583,
+                305
+              ],
+              [
+                628,
+                303
+              ],
+              [
+                671,
+                309
+              ],
+              [
+                711,
+                301
+              ],
+              [
+                744,
+                317
+              ],
+              [
+                764,
+                317
+              ],
+              [
+                876,
+                253
+              ],
+              [
+                938,
+                238
+              ],
+              [
+                978,
+                238
+              ],
+              [
+                978,
+                0
+              ],
+              [
+                84,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          },
+          "buttstock_bolr_washer": {
+            "inside": [
+              [
+                84,
+                385
+              ],
+              [
+                124,
+                385
+              ],
+              [
+                583,
+                305
+              ],
+              [
+                628,
+                303
+              ],
+              [
+                671,
+                309
+              ],
+              [
+                711,
+                301
+              ],
+              [
+                744,
+                317
+              ],
+              [
+                764,
+                317
+              ],
+              [
+                876,
+                253
+              ],
+              [
+                938,
+                238
+              ],
+              [
+                978,
+                238
+              ],
+              [
+                978,
+                0
+              ],
+              [
+                84,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          },
+          "buttstock": {
+            "inside": [
+              [
+                84,
+                385
+              ],
+              [
+                124,
+                385
+              ],
+              [
+                583,
+                305
+              ],
+              [
+                628,
+                303
+              ],
+              [
+                671,
+                309
+              ],
+              [
+                711,
+                301
+              ],
+              [
+                744,
+                317
+              ],
+              [
+                764,
+                317
+              ],
+              [
+                876,
+                253
+              ],
+              [
+                938,
+                238
+              ],
+              [
+                978,
+                238
+              ],
+              [
+                978,
+                0
+              ],
+              [
+                84,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          }
+        }
+      },
+      "g_m1897_barrel": {
+        "cylinder": [
+          "barrel_trench_gun"
+        ]
+      },
+      "g_m1897_magazine": {
+        "cylinder": [
+          "magazine"
+        ]
+      },
+      "g_m1897_follower": {
+        "round_columns": [
+          "mag_spring"
+        ],
+        "cylinder": [
+          "magazine_follower"
+        ]
+      },
+      "g_m1897_forend": {
+        "material": "wood",
+        "objects": {
+          "action_slide": "metal",
+          "act_slde_slv_scrw_cap": "metal"
+        },
+        "cylinder": [
+          "act_slide_guard"
+        ],
+        "paint": {
+          "action_slide z 1.4..1.8": {
+            "inside": [
+              [
+                84,
+                385
+              ],
+              [
+                124,
+                385
+              ],
+              [
+                583,
+                305
+              ],
+              [
+                628,
+                303
+              ],
+              [
+                671,
+                309
+              ],
+              [
+                711,
+                301
+              ],
+              [
+                744,
+                317
+              ],
+              [
+                764,
+                317
+              ],
+              [
+                876,
+                253
+              ],
+              [
+                938,
+                238
+              ],
+              [
+                978,
+                238
+              ],
+              [
+                978,
+                0
+              ],
+              [
+                84,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          },
+          "action_slide z 1.0..1.4": {
+            "inside": [
+              [
+                84,
+                385
+              ],
+              [
+                124,
+                385
+              ],
+              [
+                583,
+                305
+              ],
+              [
+                628,
+                303
+              ],
+              [
+                671,
+                309
+              ],
+              [
+                711,
+                301
+              ],
+              [
+                744,
+                317
+              ],
+              [
+                764,
+                317
+              ],
+              [
+                876,
+                253
+              ],
+              [
+                938,
+                238
+              ],
+              [
+                978,
+                238
+              ],
+              [
+                978,
+                0
+              ],
+              [
+                84,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          },
+          "act_slide_guard": {
+            "inside": [
+              [
+                84,
+                385
+              ],
+              [
+                124,
+                385
+              ],
+              [
+                583,
+                305
+              ],
+              [
+                628,
+                303
+              ],
+              [
+                671,
+                309
+              ],
+              [
+                711,
+                301
+              ],
+              [
+                744,
+                317
+              ],
+              [
+                764,
+                317
+              ],
+              [
+                876,
+                253
+              ],
+              [
+                938,
+                238
+              ],
+              [
+                978,
+                238
+              ],
+              [
+                978,
+                0
+              ],
+              [
+                84,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true,
+    "slices": {
+      "receiver": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_m1897_receiver": [
+            [
+              1.14,
+              99
+            ]
+          ],
+          "g_m1897_receiver_inner": [
+            [
+              -99,
+              -0.86
+            ]
+          ]
+        },
+        "top_level": 4
+      },
+      "barrel_trench_gun": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_m1897_barrel": [
+            [
+              0.28,
+              99
+            ]
+          ],
+          "g_m1897_barrel_inner": [
+            [
+              -99,
+              -0.52
+            ]
+          ]
+        },
+        "top_level": 2
+      },
+      "shroud": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_m1897_barrel": [
+            [
+              0.27,
+              99
+            ]
+          ],
+          "g_m1897_barrel_inner": [
+            [
+              -99,
+              -0.53
+            ]
+          ]
+        },
+        "top_level": 4
+      },
+      "action_slide": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_m1897_forend": [
+            [
+              0.99,
+              99
+            ]
+          ],
+          "g_m1897_forend_inner": [
+            [
+              -99,
+              -0.61
+            ]
+          ]
+        },
+        "top_level": 4
+      }
+    },
+    "split": {
+      "g_m1897_receiver_inner": {
+        "from": "g_m1897_receiver",
+        "keep": "far"
+      },
+      "g_m1897_barrel_inner": {
+        "from": "g_m1897_barrel",
+        "keep": "far"
+      },
+      "g_m1897_forend_inner": {
+        "from": "g_m1897_forend",
+        "keep": "far"
+      }
+    },
+    "draw_order": [
+      "g_m1897_barrel_inner",
+      "g_m1897_follower",
+      "g_m1897_forend_inner",
+      "g_m1897_magazine_rounds",
+      "g_m1897_magazine",
+      "g_m1897_receiver_inner",
+      "g_m1897_barrel",
+      "g_m1897_forend",
+      "g_m1897_hammer",
+      "g_m1897_bolt",
+      "g_m1897_trigger",
+      "g_m1897_trigger_group",
+      "g_m1897_receiver",
+      "g_m1897_stock"
+    ],
+    "cut_behind": [
+      [
+        "g_m1897_stock",
+        "g_m1897_receiver"
+      ]
+    ],
+    "flat_levels": {
+      "shell_guide": 5,
+      "shroud1": 5,
+      "mag_band": 5,
+      "mag_band_bushing": 3,
+      "mag_end_cap_stop": 5,
+      "shell_stop_right": 2,
+      "magazine": 2,
+      "breechbolt": 5,
+      "mag_lock_spring1": 1,
+      "firing_pin": 2,
+      "ejector_spring": 1,
+      "trigger": 2,
+      "extension_stop_screw": 3,
+      "firing_pin_lock_screw": 1,
+      "act_slide_lock_release_plung": 3,
+      "shell_guide_friction_spring": 3,
+      "chamber_ring": 4,
+      "shell_stop_spring_right": 3,
+      "mainspring_pin": 5
+    }
+  },
+  "auto": {
+    "tool": "wog_auto.py init",
+    "review": [
+      "extension_stop_screw: no name rule, placed with receiver, the nearest object (receiver, 0.11 cm median distance)",
+      "shell_guide_stop_screw: no name rule, placed with receiver, the nearest object (receiver, 0.00 cm median distance)",
+      "carrier_pin_stop_screw: no name rule, placed with receiver, the nearest object (receiver, 0.47 cm median distance)",
+      "carrier: no name rule, placed with receiver, the nearest object (receiver, 0.82 cm median distance)",
+      "act_slide_lock_release_plung: no name rule, placed with hammer, the nearest object (hammer, 0.50 cm median distance)",
+      "shell_guide_rivet: no name rule, placed with receiver, the nearest object (receiver, 0.87 cm median distance)",
+      "shell_guide: no name rule, placed with receiver, the nearest object (receiver, 0.71 cm median distance)",
+      "shell_guide_friction_spring: no name rule, placed with receiver, the nearest object (receiver, 0.67 cm median distance)",
+      "act_slde_lock_spring: no name rule, placed with receiver, the nearest object (act_slide_stop_spr_screw, 0.07 cm median distance)",
+      "act_slde_lock_spring1: no name rule, placed with receiver, the nearest object (receiver, 0.79 cm median distance)",
+      "act_sld_lock_jnt_pin_screw: no name rule, placed with receiver, the nearest object (receiver, 1.00 cm median distance)",
+      "act_slde_lock_joint_pin: no name rule, placed with receiver, the nearest object (receiver, 0.94 cm median distance)",
+      "action_slide_lock: no name rule, placed with receiver, the nearest object (receiver, 0.65 cm median distance)",
+      "mainspring_pin: no name rule, placed with receiver, the nearest object (receiver, 0.73 cm median distance)",
+      "mainspring: no name rule, placed with magazine_rounds, the nearest object (case_2, 0.64 cm median distance)",
+      "mainspring1: no name rule, placed with receiver, the nearest object (receiver, 1.47 cm median distance)",
+      "mainspring2: no name rule, placed with hammer, the nearest object (hammer_stirrup, 0.12 cm median distance)",
+      "mainspring_screw: no name rule, placed with bolt, the nearest object (firing_pin_lock, 0.73 cm median distance)",
+      "carrier_pin: no name rule, placed with receiver, the nearest object (receiver, 0.22 cm median distance)",
+      "shell_guide_stop_screw1: no name rule, placed with receiver, the nearest object (receiver, 0.07 cm median distance)",
+      "shell_stop_right: no name rule, placed with receiver, the nearest object (receiver, 0.12 cm median distance)",
+      "shell_stop_spring_right: no name rule, placed with receiver, the nearest object (receiver, 0.83 cm median distance)",
+      "shell_stop_spring002: no name rule, placed with receiver, the nearest object (receiver, 1.08 cm median distance)",
+      "chamb_ret_screw001: no name rule, placed with receiver, the nearest object (receiver, 0.01 cm median distance)",
+      "chamb_ret_screw: no name rule, placed with receiver, the nearest object (receiver, 0.01 cm median distance)",
+      "shell_stop_left: no name rule, placed with receiver, the nearest object (receiver, 0.10 cm median distance)",
+      "shell_stop_spring_left: no name rule, placed with receiver, the nearest object (receiver, 0.83 cm median distance)",
+      "shell_stop_spring1: no name rule, placed with receiver, the nearest object (receiver, 1.08 cm median distance)",
+      "shell_stop_screw: no name rule, placed with receiver, the nearest object (receiver, 0.07 cm median distance)",
+      "mag_band: no name rule, placed with barrel, the nearest object (barrel, 0.66 cm median distance)",
+      "mag_band_bushing_screw1: no name rule, placed with barrel, the nearest object (barrel, 0.54 cm median distance)",
+      "mag_band_bushing_screw: no name rule, placed with barrel, the nearest object (barrel, 0.55 cm median distance)",
+      "mag_band_bushing: no name rule, placed with barrel, the nearest object (barrel, 0.48 cm median distance)",
+      "act_slde_slv_scrw_cap: no name rule, placed with follower, the nearest object (magazine_follower, 0.60 cm median distance)",
+      "action_slide: no name rule, placed with magazine, the nearest object (magazine, 2.12 cm median distance)",
+      "act_slide_guard: no name rule, placed with magazine_rounds, the nearest object (case_6, 2.45 cm median distance)",
+      "mag_end_cap_stop: no name rule, placed with magazine, the nearest object (magazine, 0.22 cm median distance)",
+      "acton_slide_hook: no name rule, placed with receiver, the nearest object (receiver, 0.54 cm median distance)",
+      "act_slide_hook_screw: no name rule, placed with receiver, the nearest object (receiver, 0.69 cm median distance)",
+      "breechbolt: no name rule, placed with receiver, the nearest object (receiver, 0.91 cm median distance)",
+      "g_m1897_receiver/breechbolt: round only in places (95% of columns round, 8% of vertices on lathe rings): one colour per round column",
+      "g_m1897_receiver/receiver_shank: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1897_trigger_group/trigger_spring: round only in places (80% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1897_trigger_group/trigger_stop_screw: round only in places (98% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m1897_bolt/firing_pin: round only in places (100% of columns round, 12% of vertices on lathe rings): one colour per round column",
+      "g_m1897_follower/mag_spring: round only in places (81% of columns round, 5% of vertices on lathe rings): one colour per round column"
+    ],
+    "unnamed": [
+      "act_sld_lock_jnt_pin_screw",
+      "act_slde_lock_joint_pin",
+      "act_slde_lock_spring",
+      "act_slde_lock_spring1",
+      "act_slde_slv_scrw_cap",
+      "act_slide_guard",
+      "act_slide_hook_screw",
+      "act_slide_lock_release_plung",
+      "action_slide",
+      "action_slide_lock",
+      "acton_slide_hook",
+      "breechbolt",
+      "carrier",
+      "carrier_pin",
+      "carrier_pin_stop_screw",
+      "chamb_ret_screw",
+      "chamb_ret_screw001",
+      "extension_stop_screw",
+      "mag_band",
+      "mag_band_bushing",
+      "mag_band_bushing_screw",
+      "mag_band_bushing_screw1",
+      "mag_end_cap_stop",
+      "mainspring",
+      "mainspring1",
+      "mainspring2",
+      "mainspring_pin",
+      "mainspring_screw",
+      "shell_guide",
+      "shell_guide_friction_spring",
+      "shell_guide_rivet",
+      "shell_guide_stop_screw",
+      "shell_guide_stop_screw1",
+      "shell_stop_left",
+      "shell_stop_right",
+      "shell_stop_screw",
+      "shell_stop_spring002",
+      "shell_stop_spring1",
+      "shell_stop_spring_left",
+      "shell_stop_spring_right"
+    ],
+    "exclude_reasons": {
+      "_act_slde_lock_spring_assembly": "empty helper box of an assembly group",
+      "_act_slide_plunger_assembly": "empty helper box of an assembly group",
+      "_action_slide_assembly": "empty helper box of an assembly group",
+      "_action_slide_lock_assembly": "empty helper box of an assembly group",
+      "_ajust_sleeve_lock_assembly": "empty helper box of an assembly group",
+      "_barrel_assembly": "empty helper box of an assembly group",
+      "_breechbolt_assembly": "empty helper box of an assembly group",
+      "_buttplate_assembly": "empty helper box of an assembly group",
+      "_buttstock": "empty helper box of an assembly group",
+      "_buttstock_assembly": "empty helper box of an assembly group",
+      "_carrier_assembly": "empty helper box of an assembly group",
+      "_chamber_ring_assembly": "empty helper box of an assembly group",
+      "_custom_bullets": "empty helper box of an assembly group",
+      "_ejector_spring_assembly": "empty helper box of an assembly group",
+      "_extractor_left_assembly": "empty helper box of an assembly group",
+      "_extractor_plunger_right_assembly": "empty helper box of an assembly group",
+      "_firing_pin_assembly": "empty helper box of an assembly group",
+      "_firing_pin_lock_assembly": "empty helper box of an assembly group",
+      "_hammer_assembly": "empty helper box of an assembly group",
+      "_hammer_stirrup_assembly": "empty helper box of an assembly group",
+      "_mag_band_bushing_assembly": "empty helper box of an assembly group",
+      "_mag_end_cap_assembly": "empty helper box of an assembly group",
+      "_magazine_assembly": "empty helper box of an assembly group",
+      "_mainspring_assembly": "empty helper box of an assembly group",
+      "_sear_assembly": "empty helper box of an assembly group",
+      "_sear_spring_assembly": "empty helper box of an assembly group",
+      "_shell_guide_assembly": "empty helper box of an assembly group",
+      "_shell_stop_left_assembly": "empty helper box of an assembly group",
+      "_shell_stop_right_assembly": "empty helper box of an assembly group",
+      "_trigger_assembly": "empty helper box of an assembly group",
+      "_trigger_guard_group": "empty helper box of an assembly group",
+      "act_slde_slv_scrw_cap_cut": "cutaway or disassembly copy",
+      "act_slide_guard_cut": "cutaway or disassembly copy",
+      "act_slide_hook_screw_cut": "cutaway or disassembly copy",
+      "act_slide_plunger_cut": "cutaway or disassembly copy",
+      "act_slide_plunger_spring1_cut": "cutaway or disassembly copy",
+      "act_slide_plunger_spring2_cut": "cutaway or disassembly copy",
+      "act_slide_plunger_spring_cut": "cutaway or disassembly copy",
+      "act_slide_spring_cut": "cutaway or disassembly copy",
+      "action_slide_cut": "cutaway or disassembly copy",
+      "ajust_sleeve_lock_cut": "cutaway or disassembly copy",
+      "ajust_sleeve_lock_screw_cut": "cutaway or disassembly copy",
+      "ajusting_sleeve1": "optional fitting (custom_ group)",
+      "ajusting_sleeve2": "optional fitting (custom_ group)",
+      "ajusting_sleeve_cut": "cutaway or disassembly copy",
+      "barrel_cut": "cutaway or disassembly copy",
+      "barrel_extension_cut": "cutaway or disassembly copy",
+      "barrel_trench_gun": "optional fitting (custom_ group)",
+      "bayonet": "optional fitting (custom_ group)",
+      "bolt": "optional fitting (custom_ group)",
+      "bolt1": "optional fitting (custom_ group)",
+      "breechbolt_cut": "cutaway or disassembly copy",
+      "buttplate_cut": "cutaway or disassembly copy",
+      "buttstock_cut": "cutaway or disassembly copy",
+      "carrier_cut": "cutaway or disassembly copy",
+      "carrier_pin_cut": "cutaway or disassembly copy",
+      "chamb_ret_screw_cut": "cutaway or disassembly copy",
+      "chamber_ring_cut": "cutaway or disassembly copy",
+      "custom_barrel_1": "optional fitting (custom_ group)",
+      "custom_bayonet": "optional fitting (custom_ group)",
+      "custom_trench_gun": "optional fitting (custom_ group)",
+      "extension_stop_screw_cut": "cutaway or disassembly copy",
+      "extractor_plunger_right_cut": "cutaway or disassembly copy",
+      "extractor_plunger_spring_cut": "cutaway or disassembly copy",
+      "extractor_right_cut": "cutaway or disassembly copy",
+      "gayka": "optional fitting (custom_ group)",
+      "gayka1": "optional fitting (custom_ group)",
+      "grips": "optional fitting (custom_ group)",
+      "hammer_pin_cut": "cutaway or disassembly copy",
+      "knopka": "optional fitting (custom_ group)",
+      "mag_band_bushing_cut": "cutaway or disassembly copy",
+      "mag_band_bushing_screw_cut": "cutaway or disassembly copy",
+      "mag_band_cut": "cutaway or disassembly copy",
+      "mag_end_cap_cut": "cutaway or disassembly copy",
+      "mag_end_cap_stop_cut": "cutaway or disassembly copy",
+      "mag_plug_screw_cut": "cutaway or disassembly copy",
+      "magazine_cut": "cutaway or disassembly copy",
+      "magazine_plug": "optional fitting (custom_ group)",
+      "mainspring_pin_cut": "cutaway or disassembly copy",
+      "piring_pin_stop_pin_cut": "cutaway or disassembly copy",
+      "pruzhina": "optional fitting (custom_ group)",
+      "pyatka": "optional fitting (custom_ group)",
+      "receiver_shank_cut": "cutaway or disassembly copy",
+      "ring": "optional fitting (custom_ group)",
+      "screw1": "optional fitting (custom_ group)",
+      "screw2": "optional fitting (custom_ group)",
+      "screw3": "optional fitting (custom_ group)",
+      "sear_pin_cut": "cutaway or disassembly copy",
+      "shell_guide_cut": "cutaway or disassembly copy",
+      "shell_guide_friction_spring_cut": "cutaway or disassembly copy",
+      "shell_guide_rivet_cut": "cutaway or disassembly copy",
+      "shell_guide_stop_screw1_cut": "cutaway or disassembly copy",
+      "shell_guide_stop_screw_cut": "cutaway or disassembly copy",
+      "shell_stop_right_cut": "cutaway or disassembly copy",
+      "shell_stop_spring002_cut": "cutaway or disassembly copy",
+      "shell_stop_spring_right_cut": "cutaway or disassembly copy",
+      "shroud": "optional fitting (custom_ group)",
+      "shroud1": "optional fitting (custom_ group)",
+      "top_bullets": "placeholder",
+      "trigger_guard_cut": "cutaway or disassembly copy",
+      "trigger_pin_cut": "cutaway or disassembly copy",
+      "zacep": "optional fitting (custom_ group)",
+      "zashita": "optional fitting (custom_ group)"
+    },
+    "derive": [
+      "slices receiver: near wall z >= 1.14 (2 layers), far wall z <= -0.86 (3 layers), 5 layers between left out",
+      "slices barrel_trench_gun: near wall z >= 0.28 (3 layers), far wall z <= -0.52 (3 layers), 2 layers between left out",
+      "slices shroud: near wall z >= 0.27 (3 layers), far wall z <= -0.53 (3 layers), 2 layers between left out",
+      "slices action_slide: near wall z >= 0.99 (2 layers), far wall z <= -0.61 (3 layers), 4 layers between left out",
+      "slices barrel_trench_gun: top level 2 (hand)",
+      "draw order: 1724 wrongly covered px, moving parts counted x3 (painter's vote order: 1724)",
+      "cut_behind: g_m1897_stock cut where g_m1897_receiver is nearer (704 px)",
+      "paint: legacy wood tones (luminance 101 light, 77 dark) as steps 3 / 1 along a line of 9 points over 823 columns, on act_slide_guard, action_slide z 1.0..1.4, action_slide z 1.4..1.8, buttstock, buttstock_bolr_washer, buttstock_bolt",
+      "flat_levels shell_guide = 5 (own depth step 4; met carrier in step 4 along 616 of 617 border px)",
+      "flat_levels shroud1 = 5 (own depth step 4; met shroud z 1.1..1.5 in step 4 along 255 of 255 border px)",
+      "flat_levels mag_band = 5 (own depth step 4; met magazine in step 4 along 124 of 136 border px)",
+      "flat_levels mag_band_bushing = 3 (own depth step 4; met mag_band_bushing_screw in step 4 along 89 of 129 border px)",
+      "flat_levels mag_end_cap_stop = 5 (own depth step 4; met mag_end_cap in step 4 along 83 of 124 border px)",
+      "flat_levels shell_stop_right = 2 (own depth step 4; met carrier in step 4 along 88 of 96 border px)",
+      "flat_levels magazine = 2 (own depth step 4; met barrel_extension in step 4 along 58 of 68 border px)",
+      "flat_levels breechbolt = 5 (own depth step 4; met carrier in step 4 along 44 of 53 border px)",
+      "flat_levels mag_lock_spring1 = 1 (own depth step 2; met mag_lock_pin in step 2 along 25 of 42 border px)",
+      "flat_levels firing_pin = 2 (own depth step 3; met carrier in step 3 along 33 of 36 border px)",
+      "flat_levels ejector_spring = 1 (own depth step 0; met receiver z -1.9..-1.7 in step 0 along 30 of 30 border px)",
+      "flat_levels trigger = 2 (own depth step 3; met trigger_guard in step 3 along 30 of 30 border px)",
+      "flat_levels extension_stop_screw = 3 (own depth step 4; met receiver z 1.5..1.9 in step 4 along 29 of 29 border px)",
+      "flat_levels firing_pin_lock_screw = 1 (own depth step 1; met firing_pin_lock in step 2 along 24 of 24 border px)",
+      "flat_levels act_slide_lock_release_plung = 3 (own depth step 4; met carrier in step 4 along 22 of 22 border px)",
+      "flat_levels shell_guide_friction_spring = 3 (own depth step 4; met carrier in step 4 along 17 of 17 border px)",
+      "flat_levels chamber_ring = 4 (own depth step 4; met receiver z 1.1..1.5 in step 3 along 14 of 14 border px)",
+      "flat_levels shell_stop_spring_right = 3 (own depth step 4; met shell_stop_spring002 in step 4 along 14 of 14 border px)",
+      "flat_levels mainspring_pin = 5 (own depth step 4; met carrier in step 4 along 12 of 12 border px)"
+    ],
+    "derive_review": [
+      "g_m1897_forend/act_slide_guard (wood, no name rule): 39% of its 47878 visible px over legacy wood, too mixed to call wood or metal",
+      "g_m1897_barrel drawn over g_m1897_magazine (moving), which is nearer over 235 px",
+      "g_m1897_receiver drawn over g_m1897_bolt (moving), which is nearer over 97 px",
+      "action_slide z -1.8..-1.4 meets barrel_trench_gun z 0.3..0.7 in the same colour along 291 of 291 border px and neither can take a step of its own: needs a paint line or a split",
+      "barrel_extension meets ajust_sleeve_lock in the same colour along 45 of 70 border px and neither can take a step of its own: needs a paint line or a split",
+      "receiver z 1.5..1.9 meets carrier in the same colour along 19 of 19 border px and neither can take a step of its own: needs a paint line or a split"
+    ],
+    "hand": [
+      "trench gun (M1917 pattern, user decision 2026-12-17): custom_trench_gun's barrel_trench_gun, perforated shroud (heat shield), its ring, screws and shroud1 (bayonet adapter on the right side of the muzzle) replace the standard barrel; the bayonet itself (custom_bayonet) stays off",
+      "breechbolt, acton_slide_hook and its screw: bolt (init put them in the receiver); the bolt runs straight back and cocks the hammer",
+      "action_slide, act_slide_guard (the wooden slide handle) and its sleeve cap: forend, moving with the bolt (init gave the slide handle brass and the bar to the magazine)",
+      "ejector pin and spring, mainspring parts, slide lock release plunger: receiver (fixed parts, init scattered them on the bolt, hammer and rounds)",
+      "magazine_plug: magazine",
+      "pivots.hammer = hammer_pin: the hammer turns on its pin (model 8.49, 16.0 cm)",
+      "hand_levels barrel_trench_gun = 2: the barrel seen through the heat shield's holes lies behind the shield (top level 4), so it is kept two steps darker; at the same level the holes vanish"
+    ]
+  },
+  "pivots": {
+    "hammer": "hammer_pin"
+  },
+  "hand_levels": {
+    "barrel_trench_gun": 2
+  }
+}

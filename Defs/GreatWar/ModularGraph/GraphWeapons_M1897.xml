@@ -94,8 +94,8 @@
       <naturalSupport>0.15</naturalSupport>
       <massPositionMeters>0</massPositionMeters>
     </internalStats>
-    <!-- The bolt's run (anim_spec.json travel_cm, 9.00 cm). -->
-    <carrierTravel>216.4</carrierTravel>
+    <!-- The bolt's run (anim_spec.json travel_cm, 8.50 cm). -->
+    <carrierTravel>204.4</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
     <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
     <loadRounds>

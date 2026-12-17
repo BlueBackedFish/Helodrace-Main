@@ -152,7 +152,9 @@ class Spec:
         return "g_%s_%s" % (self.fam, part)
 
     def bolt_part(self):
-        return next((n for n, p in self.raw["parts"].items() if p.get("motion") in ("BoltCarrier", "ChargingHandle")), None)
+        # the part named "bolt" when several ride the carrier (a pump gun's slide handle, its far wall)
+        riders = [n for n, p in self.raw["parts"].items() if p.get("motion") in ("BoltCarrier", "ChargingHandle")]
+        return "bolt" if "bolt" in riders else next(iter(riders), None)
 
     @property
     def manual(self):
