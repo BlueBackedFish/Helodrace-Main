@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from svg_extract import family_paths  # noqa: E402
+import metal_tone  # noqa: E402
 
 # --- exclusions -----------------------------------------------------------------------------------
 # WOG keeps cutaway and disassembly copies beside the assembled gun, extras the player can fit, and
@@ -386,13 +387,18 @@ def trace_parts(mapping, view, axes, roles_of_part, review):
     return out
 
 
-MATERIALS = {  # the M1 ladders (far/dark to near/light), Docs §2-3
-    "metal": ["#1a1e25", "#22272f", "#2b313b", "#353c48", "#404856", "#4d5767"],
+MATERIALS = {  # the ladders (far/dark to near/light), Docs §2-3; metal and clip follow the finish (metal_tone.py)
+    "metal": metal_tone.ladder("parkerized"),
     "wood": ["#5c3a29", "#683f2e", "#764a37", "#845440", "#925e48", "#a06951"],
     "brass": ["#7a5c2c", "#886630", "#9a7339", "#ac8242", "#be944f", "#d1a85e"],
     "copper": ["#6e4129", "#7a482d", "#8b5234", "#9c5d3a", "#ad6942", "#bf784d"],
-    "clip": ["#3e444f", "#484f5b", "#535a67", "#5e6573", "#69717f", "#757d8c"],
+    "clip": metal_tone.ladder("parkerized", metal_tone.BASE_CLIP),
 }
+
+
+def materials_for(finish):
+    """MATERIALS with the steel ladders (metal, clip) of a finish: parkerized or blued."""
+    return dict(MATERIALS, metal=metal_tone.ladder(finish), clip=metal_tone.ladder(finish, metal_tone.BASE_CLIP))
 
 
 def cmd_init(args):
@@ -414,7 +420,7 @@ def cmd_init(args):
         "breech": {"part": bore_obj, "end": "rear"},
         "bore": {"part": bore_obj, "near": "front", "span_cm": 3},
         "map": {p: sorted(ns) for p, ns in sorted(mapping.items())},
-        "trace": {"materials": MATERIALS, "parts": trace_parts(mapping, view, axes, roles, review), "fit_arcs": True,
+        "trace": {"materials": materials_for(args.finish), "finish": args.finish, "parts": trace_parts(mapping, view, axes, roles, review), "fit_arcs": True,
                   "square_muzzle": True},
         "auto": {"tool": "wog_auto.py init", "review": review,
                  "unnamed": sorted(r.split(":")[0] for r in review if "no name rule" in r),
@@ -1347,8 +1353,18 @@ def cmd_build(args):
         import shutil
         shutil.copyfile(args.map, mp)
         print("> map", args.map)
+        if args.finish:
+            with open(mp, encoding="utf-8") as f:
+                cfg = json.load(f)
+            cfg["trace"]["materials"] = dict(cfg["trace"]["materials"], **{
+                k: v for k, v in materials_for(args.finish).items() if k in ("metal", "clip")})
+            cfg["trace"]["finish"] = args.finish
+            with open(mp, "w", encoding="utf-8") as f:
+                json.dump(cfg, f, indent=2, ensure_ascii=False)
+            print("> finish", args.finish)
     else:
-        run(up + [me, "init", fam, "--wog", args.wog, "--model", args.model, "--out", mp, "--force"], up[0])
+        run(up + [me, "init", fam, "--wog", args.wog, "--model", args.model, "--out", mp, "--force",
+                  "--finish", args.finish or "parkerized"], up[0])
     extra = ["--legacy-png", args.legacy_png] if args.legacy_png else []
     run(up + [me, "dims", fam, "--wog", args.wog, "--map", mp, "--out", dp] + extra, up[0])
     if os.path.exists(svg):
@@ -1648,6 +1664,8 @@ def main():
     a.add_argument("--model", required=True)
     a.add_argument("--out")
     a.add_argument("--force", action="store_true")
+    a.add_argument("--finish", choices=sorted(metal_tone.FINISHES), default="parkerized",
+                   help="steel finish: blued for pre-war blued guns, parkerized (default) for phosphate or anodized")
     a.set_defaults(fn=cmd_init)
     c = sub.add_parser("compare")
     c.add_argument("family")
@@ -1677,6 +1695,8 @@ def main():
     bd.add_argument("--work", required=True)
     bd.add_argument("--legacy-png")
     bd.add_argument("--map", help="start from this corrected wog_map.json instead of init's draft")
+    bd.add_argument("--finish", choices=sorted(metal_tone.FINISHES),
+                    help="steel finish (init's default parkerized; with --map, replaces the map's steel ladders)")
     bd.add_argument("--inkscape-python", default="python", help="interpreter that can run Inkscape exports")
     bd.add_argument("--tail", type=int, default=6)
     bd.set_defaults(fn=cmd_build)

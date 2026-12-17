@@ -620,3 +620,33 @@ Graylock M1903(`SprMThree`, 모델 `springfield_m1903`)의 그림을 구형 Krit
 - **G3 사용자 검수가 아직이다.** 맵·모딩 창 실제 크기 스크린샷과 장전 애니메이션 끝 자세를 봐야 한다.
 - 옛 그림에서 옮긴 손·배출구·탄창 입구·장전 점은 brief에서 대략 맞지만 게임 안에서는 확인하지 않았다.
 - 손잡이를 여는 회전(60°)은 옆에서 본 2D 회전이다. 실물은 볼트 축을 도는 회전이다.
+
+#### 금속 마감 색 정리 결과 (2026-12-17)
+
+사용자 결정: 금속 청색빛이 너무 강하다. 청색은 블루잉 강철에만 쓰고, 그것도 너무 밝게 하지 않는다. AR-15·M14 같은 기존 총기도 채도를 크게 낮춘다.
+
+**마감 근거:**
+- 파커라이징(인산염)은 중간 회색에서 거의 검정까지다. 녹색빛은 장기 보관 중 방청유와 반응한 결과로 본다. M14는 초기 M1과 같은 색이다.
+- 블루잉은 청흑색이다. 1차 대전기 M1903은 블루잉이다.
+- AR-15 상·하부 총몸은 아노다이징(검정·회색)이다. 이 항목의 색은 검색 결과로 확인하지 못했고 일반적인 무광 흑회색으로 둔다.
+- 참고: [NRA Women, 5 Firearm Finishes](https://nrawomen.com/content/5-firearm-finishes-what-s-the-difference), [American Rifleman, Trench Gun Finishes](https://americanrifleman.org/content/rifleman-q-a-u-s-trench-gun-finishes), [milsurps.com 토론](https://www.milsurps.com/archive/index.php/t-25890.html)
+
+**규칙** (`ArtSource/LegacyGraph/metal_tone.py`):
+- 금속 칠 판정: 색상 190–250°, HLS 채도 0.35 미만, 명도 0.55 미만. 나무·황동·구리·조준경 렌즈(채도 0.55 이상)·표시는 바뀌지 않는다.
+- `parkerized`(파커라이징·아노다이징): 채도 ×0.25. 옛 사다리 `#1a1e25…#4d5767`이 `#1e1f21…#57595d`가 된다.
+- `blued`(블루잉): 채도 ×0.55, 명도 ×0.9. `#1a1c1f…#4b5057`이 된다.
+- 같은 식을 SVG 색 값과 PNG 픽셀(색 사이 안티앨리어싱 포함)에 쓴다. 두 결과는 같은 색을 낸다.
+
+**적용:**
+- `wog_auto.py`의 기본 금속·클립 사다리는 parkerized다. `init --finish blued`와 `build --map … --finish`로 고를 수 있다. 지도에 `trace.finish`가 기록된다.
+- M1903: `wog_map.json` 금속·클립 사다리를 blued로 바꾸고 같은 차원 파일에서 다시 빌드했다. `anim_spec`·`dimensions`·manifest는 그대로이고 색만 바뀌었다. `check_art` 실패 0.
+- AR-15·M14:
+  - 원본 SVG(`.texture/모듈무기/ar15/ar15.svg` 230색, `m14/m14.svg` 66색, 저장소 밖)를 parkerized로 바꿨다. 바꾸기 전 파일은 같은 폴더의 `*.before_metal_tone.svg`로 남겼다.
+  - 내보낸 PNG는 다시 내보내지 않고 같은 식으로 픽셀만 바꿨다. AR15 186장, M14 29장이고, 이 중 173장이 실제로 바뀌었다.
+  - 바뀐 173장 모두 "HEAD 파일에 같은 식을 쓴 결과와 픽셀이 같다"를 확인했다. 그러니 사용자 수정분은 섞이지 않았다.
+  - 모양·크기·manifest는 그대로다.
+- selftest 실패 0.
+
+**남은 것:**
+- M1(Hartwell)의 손그림 `m1rifle.svg`와 M1 지도는 사용자가 나중으로 미뤘다. 아직 옛 청회색이다.
+- 옛 Krita 변환 총(헨리·크래그 등)은 이번 범위가 아니다.
