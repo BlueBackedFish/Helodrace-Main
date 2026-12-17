@@ -33,6 +33,7 @@ wog_map.json "trace" section:
   "flat_levels": {"windage_knob": 5}   one depth step for the whole object
   "groove": [{"part": "g_handguard", "by": "g_op_rod", "level": 1}]   where the by part is nearer,
       the part keeps a groove floor in that depth step (draw the by part above the part)
+  "square_muzzle": true   outlines ending at the muzzle get an upright front face (Rules §2)
   "fit_arcs": true   runs of short facets bending one way that lie on one circle are drawn as arcs
   "redraw": {"front_sight": [{"level": 3, "d": "M ... A ... Z"}]}   an object's traced polygon replaced
       by hand-fitted primitives (arcs for curved outlines); the path d is in canvas px
@@ -497,6 +498,56 @@ def fit_arcs(pts, dense):
     return [("M", tuple(v[start]))] + out if fitted else None
 
 
+MUZZLE_REACH = 0.04   # of the butt-to-muzzle span: an outline ending this close to the muzzle is at the muzzle end
+MUZZLE_BAND_CM = 2.0  # the face must lie this close to the bore line (sights and bayonet lugs stay as traced)
+MUZZLE_DEPTH = 5.0    # canvas px behind the front-most point that a rounded or leaning end may take
+MUZZLE = None         # (BUTT_X, MUZZLE_X, BORE_Y) canvas px, set from trace.square_muzzle
+
+
+def square_front(pts, offset):
+    """Rules §2: a cylinder's end is an upright straight line. An outline (SS px) ending at the muzzle has the
+    run of points at its front within MUZZLE_DEPTH of the front-most x and inside the bore band set upright
+    at that x, with the one-pixel corner every traced corner has. Returns the new points, or pts unchanged."""
+    if MUZZLE is None or len(pts) < 4:
+        return pts
+    butt, muzzle, bore = MUZZLE
+    ox, oy = offset
+    p = np.asarray(pts, float)
+    cx = ox + p[:, 0] / SS
+    cy = oy + p[:, 1] / SS
+    front = cx.max()
+    if front < muzzle - MUZZLE_REACH * (muzzle - butt):
+        return pts
+    near = cx >= front - MUZZLE_DEPTH
+    n = len(p)
+    i0 = int(np.argmax(cx))
+    # the contiguous run of near points around the front-most one
+    a = i0
+    while near[(a - 1) % n] and (a - 1) % n != i0:
+        a = (a - 1) % n
+    b = i0
+    while near[(b + 1) % n] and (b + 1) % n != a:
+        b = (b + 1) % n
+    run = [(a + k) % n for k in range(((b - a) % n) + 1)]
+    if len(run) >= n - 1:
+        return pts
+    ys = cy[run]
+    band = MUZZLE_BAND_CM * SCALE_PX_PER_CM
+    if ys.min() < bore - band or ys.max() > bore + band:
+        return pts
+    top, bottom = ys.min(), ys.max()
+    if bottom - top < 3:
+        return pts
+    # in outline order: from where the run starts to where it ends
+    first_top = cy[run[0]] < cy[run[-1]]
+    y0, y1 = (top, bottom) if first_top else (bottom, top)
+    s = 1 if first_top else -1
+    new = [(front - 1, y0), (front, y0 + s), (front, y1 - s), (front - 1, y1)]
+    new = [((x - ox) * SS, (y - oy) * SS) for x, y in new]
+    keep = [tuple(p[k % n]) for k in range(b + 1, b + 1 + n - len(run))]
+    return new + keep
+
+
 def trace_mask(mask, offset, min_area=MIN_AREA):
     """Traced loops in canvas px: ("circle", cx, cy, r) for loops that are circles (holes and pins
     get exact circles, as the M14 art does), else ("poly", [(x, y), ...])."""
@@ -506,6 +557,7 @@ def trace_mask(mask, offset, min_area=MIN_AREA):
         pts = simplify(loop, EPSILON * SS)
         if len(pts) < 3 or area(pts) < min_area * SS * SS:
             continue
+        pts = square_front(pts, offset)
         circle = fit_circle(simplify(loop, 0.5))
         if circle:
             cx, cy, r = circle
@@ -833,6 +885,10 @@ def main():
     global FIT_ARCS
     FIT_ARCS = bool(cfg.get("trace", {}).get("fit_arcs"))
     dims = Dimensions(paths["dimensions"])
+    global MUZZLE
+    if cfg.get("trace", {}).get("square_muzzle"):
+        d = dims.datums()
+        MUZZLE = (d["BUTT_X"], d["MUZZLE_X"], d["BORE_Y"])
     model = Model(args.wog, cfg)
     place = to_canvas(model, cfg, dims)
     materials = cfg["trace"]["materials"]
