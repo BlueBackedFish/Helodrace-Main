@@ -25,6 +25,7 @@ wog_map.json "trace" section:
       objects: material per model object; tip: faces further forward than from_rear_cm from each
       object's rear end take that material (bullets of one-piece cartridge meshes)
   "order": [["g_stock", "g_op_rod"]]   pairs pinned bottom-first where the depth vote picks the wrong one
+  "draw_order": ["g_a", "g_b", ...]    the whole bottom-first order instead of the depth vote
   "slices": {"receiver": {"step_cm": 0.4, "keep": {"g_receiver": [[1.0, 9]], "g_receiver_inner": [[-9, -1.0]]}}}
       cut an object into depth layers and keep only the listed ones, each part taking its own
   "parts": {"g_stock": {"paint": {"stock": {"inside": [[x, y], ...], "levels": [4, 1]}}}}
@@ -661,7 +662,12 @@ def main():
     grooves = groove_masks(projected, cfg.get("trace", {}).get("groove", []))
     tone_depths(projected, cfg)
     ranges = depth_ranges(projected, materials)
-    order = depth_order(part_tris, dims.canvas, dims.raw.get("assemblies", {}).get("default", []))
+    fixed_order = cfg.get("trace", {}).get("draw_order")
+    if fixed_order:
+        # a whole bottom-first order (wog_auto.py derive ranks the parts by true depth)
+        order = [p for p in fixed_order if p in part_tris] + sorted(p for p in part_tris if p not in fixed_order)
+    else:
+        order = depth_order(part_tris, dims.canvas, dims.raw.get("assemblies", {}).get("default", []))
     for below, above in cfg.get("trace", {}).get("order", []):
         # a part that is in front only in some places (a rod in a channel, seen in a gap) cannot follow
         # the pixel vote; wog_map.json pins those pairs

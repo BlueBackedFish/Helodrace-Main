@@ -7,6 +7,7 @@ Stages (each reads the wog_extract.py output folder):
   init     root, exclusions, axes, draft part map, materials, cylinders, cartridge tip
            -> ArtSource/<Family>Vector/wog_map.json (or --out); never overwrites without --force
   compare  draft vs a hand map: objects mapped to another part, exclusions, axes, settings
+  derive   slices and split, draw order, cut_behind, grooves, legacy paint lines and flat_levels from the projections
   compare-art  two exported texture sets (svg_extract.py --out): per-part silhouette IoU and colour match
 
 Decisions the rules cannot make are listed under "review" in the report (Docs §4 S2, gate G1).
@@ -459,6 +460,637 @@ def cmd_compare(args):
             print("  trace.parts %s\n     draft %s\n     hand  %s" % (part, json.dumps(b), json.dumps(a)))
 
 
+# --- derive: settings that need the projections --------------------------------------------------
+MOVING = ("bolt", "op_rod", "op_rod_spring", "follower", "clip", "clip_rounds", "chamber_round", "magazine",
+          "magazine_rounds", "trigger", "hammer", "safety", "charging_handle")
+SLICE_STEP_CM = 0.4
+SLICE_MIN_THICK_CM = 1.5      # only objects at least this thick across have two walls to slice
+SLICE_GAP = 0.3               # a layer between the walls covers less than this share of the largest layer
+SLICE_MIN_SHARE = 0.03        # only objects that cover this share of the gun's side view
+MIN_REGION_PX = 4             # canvas px² of a region where the lower part is nearer, after opening
+TOUCH_SAME = 0.5              # share of a shared border in the same colour that counts as merged
+TOUCH_MIN_PX = 12             # and at least this long (canvas px)
+FLAT_MAX_SHIFT = 2            # an object's own step moves at most this far
+
+
+def _layer_areas(v, f, place, step):
+    """[(z0, z1, side-view area in canvas px²)] of the object's depth layers, nearest first."""
+    from PIL import Image, ImageDraw
+    from wog_trace import clip_slab
+    zmax, zmin = float(v[:, 2].max()), float(v[:, 2].min())
+    tris = v[f]
+    x, y = place(v[:, 0], v[:, 1])
+    x0, y0 = int(x.min()) - 2, int(y.min()) - 2
+    w, h = int(x.max()) - x0 + 4, int(y.max()) - y0 + 4
+    out = []
+    top = zmax
+    while top > zmin:
+        z0, z1 = max(top - step, zmin), top
+        top -= step
+        img = Image.new("L", (w, h), 0)
+        d = ImageDraw.Draw(img)
+        sel = (tris[:, :, 2].max(axis=1) >= z0) & (tris[:, :, 2].min(axis=1) <= z1)
+        for tri in tris[sel]:
+            for a, b, c in clip_slab(tri, z0, z1):
+                P = np.array([a, b, c])
+                px, py = place(P[:, 0], P[:, 1])
+                d.polygon([(px[i] - x0, py[i] - y0) for i in range(3)], fill=255)
+        out.append((z0, z1, int((np.asarray(img) > 0).sum())))
+    return out
+
+
+def derive_slices(model, cfg, place, report):
+    """Large objects with two walls (a receiver): sliced into SLICE_STEP_CM layers; the near run of
+    wall layers stays with the part, the far run goes to a split part <part>_inner, the layers in
+    between (top edges, the inside of rings) are left out."""
+    owner = {n: p for p, ns in cfg["map"].items() for n in ns}
+    side = {}
+    for name, v, f in model.objects:
+        x, y = place(v[:, 0], v[:, 1])
+        side[name] = (np.ptp(x) * np.ptp(y), np.ptp(v[:, 2]))
+    total = sum(a for a, _ in side.values())
+    slices, split = {}, {}
+    for name, v, f in model.objects:
+        area, thick = side[name]
+        part = owner.get(name)
+        if part is None or area < SLICE_MIN_SHARE * total or thick < SLICE_MIN_THICK_CM:
+            continue
+        if cfg["trace"]["parts"].get(part, {}).get("material") == "wood":
+            continue
+        layers = _layer_areas(v, f, place, SLICE_STEP_CM)
+        big = max(a for _, _, a in layers)
+        # the gap: a run of thin layers (top and bottom edges only) with a wall layer on each side
+        thin = [a < SLICE_GAP * big for _, _, a in layers]
+        if not any(thin[1:-1]):
+            continue
+        first = next(i for i in range(1, len(thin) - 1) if thin[i])
+        last = max(i for i in range(1, len(thin) - 1) if thin[i])
+        near, far = first, len(layers) - 1 - last
+        if not near or not far or not all(thin[first:last + 1]):
+            continue
+        z_near = layers[near - 1][0]
+        z_far = layers[len(layers) - far][1]
+        inner = part + "_inner"
+        slices[name] = {"step_cm": SLICE_STEP_CM,
+                        "keep": {part: [[round(z_near, 2), 99]], inner: [[-99, round(z_far, 2)]]},
+                        "top_level": LEVELS_DEFAULT - 2}
+        split[inner] = {"from": part, "keep": "far"}
+        report.append("slices %s: near wall z >= %.2f (%d layers), far wall z <= %.2f (%d layers), %d layers "
+                      "between left out" % (name, z_near, near, z_far, far, len(layers) - near - far))
+    return slices, split
+
+
+LEVELS_DEFAULT = 6
+
+
+def _part_images(projected):
+    """{part: (true depth image, solid mask, (x, y) offset)} with the part's objects merged (nearest wins)."""
+    from wog_trace import SS
+    out = {}
+    for part, objs in projected.items():
+        if not objs:
+            continue
+        x0 = min(o[2][0] for o in objs.values())
+        y0 = min(o[2][1] for o in objs.values())
+        x1 = max(o[2][0] + o[0].shape[1] // SS for o in objs.values())
+        y1 = max(o[2][1] + o[0].shape[0] // SS for o in objs.values())
+        z = np.full(((y1 - y0) * SS, (x1 - x0) * SS), -np.inf)
+        for mat, zi, (ox, oy) in objs.values():
+            dy, dx = (oy - y0) * SS, (ox - x0) * SS
+            win = z[dy:dy + mat.shape[0], dx:dx + mat.shape[1]]
+            m = (mat > 0) & (zi > win)
+            win[m] = zi[m]
+        out[part] = (z, np.isfinite(z), (x0, y0))
+    return out
+
+
+def _overlap(a, b):
+    """Slices of two part images over their shared box, or None."""
+    from wog_trace import SS
+    za, ma, (ax, ay) = a
+    zb, mb, (bx, by) = b
+    x0, y0 = max(ax, bx), max(ay, by)
+    x1 = min(ax + za.shape[1] // SS, bx + zb.shape[1] // SS)
+    y1 = min(ay + za.shape[0] // SS, by + zb.shape[0] // SS)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    sa = np.s_[(y0 - ay) * SS:(y1 - ay) * SS, (x0 - ax) * SS:(x1 - ax) * SS]
+    sb = np.s_[(y0 - by) * SS:(y1 - by) * SS, (x0 - bx) * SS:(x1 - bx) * SS]
+    return za[sa], ma[sa], zb[sb], mb[sb]
+
+
+def _pair_counts(imgs):
+    """{(a, b): (pixels where a is nearer, pixels where b is nearer)} over every overlap (true depth)."""
+    from wog_trace import CUT_EPS_CM, SS
+    out = {}
+    names = sorted(imgs)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            ov = _overlap(imgs[a], imgs[b])
+            if ov is None:
+                continue
+            za, ma, zb, mb = ov
+            both = ma & mb
+            if not both.any():
+                continue
+            out[(a, b)] = (int((both & (za > zb + CUT_EPS_CM)).sum()) / SS ** 2,
+                           int((both & (zb > za + CUT_EPS_CM)).sum()) / SS ** 2)
+    return out
+
+
+def depth_rank(imgs, counts):
+    """Bottom-first order in which, for every overlapping pair, the part nearer over more of the
+    overlap comes later; cycles are broken where they cost the fewest pixels (Eades-Lin-Smyth)."""
+    w = {}
+    for (a, b), (na, nb) in counts.items():
+        if na > nb:
+            w[(b, a)] = na - nb      # b below a
+        elif nb > na:
+            w[(a, b)] = nb - na
+    nodes = set(imgs)
+    first, last = [], []
+    while nodes:
+        moved = True
+        while moved:
+            moved = False
+            for n in sorted(nodes):
+                outs = [v for (u, v) in w if u == n and v in nodes]
+                ins = [u for (u, v) in w if v == n and u in nodes]
+                if not outs:          # nothing above it: goes on top
+                    last.insert(0, n)
+                    nodes.remove(n)
+                    moved = True
+                    break
+                if not ins:           # nothing below it: goes to the bottom
+                    first.append(n)
+                    nodes.remove(n)
+                    moved = True
+                    break
+        if nodes:
+            n = max(sorted(nodes), key=lambda n: sum(c for (u, v), c in w.items() if u == n and v in nodes)
+                    - sum(c for (u, v), c in w.items() if v == n and u in nodes))
+            first.append(n)
+            nodes.remove(n)
+    return first + last
+
+
+def _canvas_stack(imgs, canvas):
+    """(part names, depth stack [part, y, x] at canvas px, -inf where the part is absent)."""
+    from wog_trace import SS
+    W, H = canvas
+    parts = sorted(imgs)
+    Z = np.full((len(parts), H, W), -np.inf, np.float32)
+    for k, p in enumerate(parts):
+        z, _, (x0, y0) = imgs[p]
+        zz = z[SS // 2::SS, SS // 2::SS]
+        h, w = zz.shape
+        ys, xs = slice(max(y0, 0), min(y0 + h, H)), slice(max(x0, 0), min(x0 + w, W))
+        Z[k, ys, xs] = zz[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
+    return parts, Z
+
+
+def composite_order(parts, Z, start, moving=(), pins=()):
+    """Bottom-first order that minimises the canvas pixels where the part drawn on top is not the
+    nearest part there (the picture, not the pairwise votes, is what is judged): insertion moves
+    from the painter's vote order until no single move helps."""
+    cov = np.isfinite(Z)
+    multi = cov.sum(0) >= 2
+    ys, xs = np.nonzero(multi)
+    C = cov[:, ys, xs]
+    N = np.argmax(np.where(C, Z[:, ys, xs], -1e9), 0)
+    index = {p: k for k, p in enumerate(parts)}
+    # a moving part hidden where it is in front costs more: the animation is what shows it
+    weight = np.where(np.isin(N, [index[p] for p in moving if p in index]), MOVING_WEIGHT, 1)
+
+    def cost(order):
+        top = np.full(len(ys), -1)
+        for p in order:
+            top = np.where(C[index[p]], index[p], top)
+        return int(((top != N) * weight).sum())
+
+    def allowed(order):
+        pos = {p: i for i, p in enumerate(order)}
+        return all(pos[a] < pos[b] for a, b in pins)
+
+    order = [p for p in start if p in index] + [p for p in parts if p not in start]
+    for a, b in pins:
+        if order.index(a) > order.index(b):
+            order.remove(b)
+            order.insert(order.index(a) + 1, b)
+    best = cost(order)
+    improved = True
+    while improved:
+        improved = False
+        for p in list(order):
+            i = order.index(p)
+            base = order[:i] + order[i + 1:]
+            tries = [(cost(base[:j] + [p] + base[j:]), j) for j in range(len(base) + 1)
+                     if allowed(base[:j] + [p] + base[j:])]
+            c, j = min(tries)
+            if c < best:
+                order, best = base[:j] + [p] + base[j:], c
+                improved = True
+    return order, best, cost(start)
+
+
+def derive_pairs(projected, roles, canvas, start, report):
+    """Draw order, cut_behind, grooves (Docs §4 S5).
+
+    The order minimises the wrongly covered pixels of the whole picture (composite_order). Where the
+    part on top is still not the nearest part:
+      both fixed: the top part is cut there (cut_behind), so the nearer part shows;
+      otherwise: listed for review (a moving part needs a split part or a pinned order).
+    A moving part drawn above a fixed one that it lies in front of leaves a groove floor (step 0) in
+    the fixed part where nothing fixed covers it, seen when the moving part travels (the op rod in
+    the rear handguard's channel)."""
+    from wog_trace import CUT_EPS_CM
+    imgs = _part_images(projected)
+    parts, Z = _canvas_stack(imgs, canvas)
+    order, wrong, wrong_start = composite_order(parts, Z, start, [p for p in parts if roles[p] in MOVING])
+    report.append("draw order: %d wrongly covered px, moving parts counted x%d (painter's vote order: %d)"
+                  % (wrong, MOVING_WEIGHT, wrong_start))
+    index = {p: k for k, p in enumerate(parts)}
+    cov = np.isfinite(Z)
+    near = np.where(cov.any(0), np.argmax(np.where(cov, Z, -1e9), 0), -1)
+    zn = np.take_along_axis(Z, np.maximum(near, 0)[None], 0)[0]
+
+    def wrong_pairs(order):
+        top = np.full(Z.shape[1:], -1)
+        for p in order:
+            top = np.where(cov[index[p]], index[p], top)
+        zt = np.take_along_axis(Z, np.maximum(top, 0)[None], 0)[0]
+        bad = (top >= 0) & (top != near) & (zn > zt + CUT_EPS_CM)
+        pairs = {}
+        for t_, n_ in zip(top[bad], near[bad]):
+            pairs[(t_, n_)] = pairs.get((t_, n_), 0) + 1
+        return pairs
+
+    pins = []
+    for _ in range(8):
+        # a moving part in front of a fixed part over a large visible stretch is drawn above it (an op rod
+        # in its channel along the stock), even where that hides some of the fixed part
+        pairs = wrong_pairs(order)
+        todo = [(n, parts[ti], parts[ni]) for (ti, ni), n in pairs.items()
+                if n >= PIN_MIN_PX and roles[parts[ni]] in MOVING and roles[parts[ti]] not in MOVING]
+        if not todo:
+            break
+        n, upper, lower = max(todo)
+        pins.append([upper, lower])
+        order, wrong, _ = composite_order(parts, Z, order, [p for p in parts if roles[p] in MOVING], pins)
+        report.append("order: %s (moving) pinned above %s, in front of it over %d visible px" % (lower, upper, n))
+    if pins:
+        report.append("draw order with the pins: %d wrongly covered px (moving parts x%d)" % (wrong, MOVING_WEIGHT))
+    pairs = wrong_pairs(order)
+    cuts, grooves, review = [], [], []
+    for (ti, ni), n in sorted(pairs.items(), key=lambda kv: -kv[1]):
+        if n < MIN_REGION_PX:
+            continue
+        upper, lower = parts[ti], parts[ni]
+        mv_u, mv_l = roles[upper] in MOVING, roles[lower] in MOVING
+        if not mv_u and not mv_l:
+            cuts.append([upper, lower])
+            report.append("cut_behind: %s cut where %s is nearer (%d px)" % (upper, lower, n))
+        elif [lower, upper] in pins:
+            report.append("%s (moving, pinned above) hides %s over %d px where that one is nearer" % (upper, lower, n))
+        else:
+            review.append("%s%s drawn over %s%s, which is nearer over %d px" % (
+                upper, " (moving)" if mv_u else "", lower, " (moving)" if mv_l else "", n))
+    # grooves: a moving part on top in front of a fixed part below it, nothing fixed above covering
+    for p in order:
+        if roles[p] not in MOVING:
+            continue
+        k = index[p]
+        pos = order.index(p)
+        fixed_above = [index[q] for q in order[pos + 1:] if roles[q] not in MOVING]
+        covered = cov[fixed_above].any(0) if fixed_above else np.zeros(Z.shape[1:], bool)
+        for q in order[:pos]:
+            if roles[q] in MOVING:
+                continue
+            j = index[q]
+            seen = cov[k] & cov[j] & (Z[k] > Z[j] + CUT_EPS_CM) & ~covered
+            n = int(seen.sum())
+            if n < GROOVE_MIN_PX:
+                continue
+            from wog_trace import grow
+            ring = grow(seen, 3) & ~seen & cov[j]
+            if not ring.any():
+                continue
+            recess = float(np.median(Z[j][ring]) - np.median(Z[j][seen]))
+            if recess >= GROOVE_DEPTH_CM:
+                # an open channel: through it the part's own far side shows, which would read as surface
+                grooves.append({"part": q, "by": p, "level": 0})
+                report.append("groove: %s keeps a floor where %s (moving) lies in front of it (%d px seen when "
+                              "it moves; the surface there is %.1f cm behind the part around it)" % (q, p, n, recess))
+    return order, cuts, grooves, review
+
+
+MOVING_WEIGHT = 3       # a pixel of a moving part hidden where it is in front counts this many times
+PIN_MIN_PX = 1000       # canvas px of a moving part in front of a fixed part drawn over it: pin it above
+GROOVE_MIN_PX = 200     # canvas px² of floor that shows when the moving part travels
+GROOVE_DEPTH_CM = 1.0   # only an open channel (the part's surface there this far behind its surroundings) gets a floor;
+                        # a shallow recess already reads darker from its true depth
+
+
+def _apply_pins(order, pins):
+    for below, above in pins:
+        if order.index(below) > order.index(above):
+            order.remove(above)
+            order.insert(order.index(below) + 1, above)
+    return order
+
+
+FLAT_MAX_PX = 3000     # canvas px²: larger objects (unless round or already one colour) are not made one colour
+ONE_COLOUR = 0.8       # an object with this share of its pixels in one step is as good as one colour
+
+
+def derive_flat_levels(projected, order, cfg, ranges, report, review):
+    """Touching objects of one material must differ by a step along their border (Rules §4/§5):
+    where two objects meet in the same colour along most of their border, the eligible one (small,
+    or a full cylinder; never a painted or hand-set one) takes one flat step of its own, the step
+    nearest its own depth that differs from every same-material neighbour along their borders.
+    Objects are settled from the largest to the smallest, so small parts adapt to the large ones
+    (a lock against a gas cylinder against a barrel)."""
+    from wog_trace import LEVELS, SS, painted_levels
+    mats = list(cfg["trace"]["materials"])
+    specs = cfg["trace"].get("parts", {})
+    given = dict(cfg["trace"].get("flat_levels", {}))
+    W = H = 0
+    for part in order:
+        for obj, (mat, z, (ox, oy)) in projected.get(part, {}).items():
+            W, H = max(W, ox + mat.shape[1] // SS), max(H, oy + mat.shape[0] // SS)
+    objc = np.full((H, W), -1, np.int32)
+    lev = np.full((H, W), -1, np.int32)
+    matc = np.full((H, W), -1, np.int32)
+    info = []
+    import wog_trace as wt
+    layer_levels = {}
+    for part in order:
+        layer_levels.update(wt.slice_levels({o: None for o in projected.get(part, {})}, ranges, cfg))
+    lo = np.array([ranges[m][0] for m in mats])
+    hi = np.array([ranges[m][1] for m in mats])
+    for part in order:
+        for obj, (mat, z, (ox, oy)) in projected.get(part, {}).items():
+            m = mat[SS // 2::SS, SS // 2::SS]
+            zz = z[SS // 2::SS, SS // 2::SS]
+            solid = m > 0
+            if not solid.any():
+                continue
+            mi = np.where(solid, m - 1, 0)
+            lv = np.clip(np.floor((zz - lo[mi]) / (hi[mi] - lo[mi]) * LEVELS), 0, LEVELS - 1).astype(int)
+            spec = specs.get(part, {})
+            painted = obj in spec.get("paint", {})
+            if painted:
+                lv = painted_levels(spec["paint"][obj], mat, (ox, oy))[SS // 2::SS, SS // 2::SS]
+            if obj in layer_levels:
+                lv[:] = layer_levels[obj]
+            if obj in given:
+                lv[:] = given[obj]
+            cyl = spec.get("cylinder") is True or obj in (spec.get("cylinder") or [])
+            one = np.bincount(lv[solid]).max() >= ONE_COLOUR * solid.sum()
+            k = len(info)
+            info.append({"part": part, "obj": obj, "area": int(solid.sum()), "z": float(np.median(zz[solid])),
+                         "natural": int(np.median(lv[solid])), "mat": int(np.bincount(mi[solid]).argmax()),
+                         "painted": painted,
+                         "eligible": not painted and obj not in given and " z " not in obj
+                         and (int(solid.sum()) <= FLAT_MAX_PX or cyl or one)})
+            win = np.s_[oy:oy + m.shape[0], ox:ox + m.shape[1]]
+            objc[win][solid] = k
+            lev[win][solid] = lv[solid]
+            matc[win][solid] = mi[solid]
+    # borders: per pair, border length, same-colour length, and each side's commonest step on it
+    border = {}
+    for sa, sb in ((np.s_[:, :-1], np.s_[:, 1:]), (np.s_[:-1, :], np.s_[1:, :])):
+        a, b = objc[sa], objc[sb]
+        m = (a >= 0) & (b >= 0) & (a != b) & (matc[sa] == matc[sb])
+        for x, y, la, lb in zip(a[m], b[m], lev[sa][m], lev[sb][m]):
+            key = (min(x, y), max(x, y))
+            e = border.setdefault(key, {"n": 0, "same": 0, "lev": {}})
+            e["n"] += 1
+            e["same"] += int(la == lb)
+            e["lev"].setdefault(x, []).append(la)
+            e["lev"].setdefault(y, []).append(lb)
+    conflict = {k for k, e in border.items() if e["same"] >= TOUCH_MIN_PX and e["same"] >= TOUCH_SAME * e["n"]}
+    nodes = sorted({i for k in conflict for i in k}, key=lambda i: -info[i]["area"])
+    level = {}
+
+    def side_level(i, key):
+        if i in level:
+            return level[i]
+        return int(np.bincount(border[key]["lev"][i]).argmax())
+
+    def other(k, i):
+        return k[0] if k[1] == i else k[1]
+
+    for key in sorted(conflict, key=lambda k: -border[k]["n"]):
+        a, b = key
+        if side_level(a, key) != side_level(b, key):
+            continue              # an earlier change already set them apart
+        movable = [i for i in sorted((a, b), key=lambda i: info[i]["area"]) if info[i]["eligible"] and i not in level]
+        pick = None
+        for i in movable:
+            j = other(key, i)
+            keys = [k for k, e in border.items() if i in k and e["n"] >= 6]
+            # settled neighbours, those that cannot change, and the one it clashes with constrain it
+            taken = {side_level(other(k, i), k) for k in keys
+                     if other(k, i) in level or not info[other(k, i)]["eligible"] or other(k, i) == j}
+            nat = info[i]["natural"]
+            up = info[i]["z"] >= info[j]["z"]     # nearer than the part it meets: lighter first
+            cands = sorted((L for L in range(LEVELS) if abs(L - nat) <= FLAT_MAX_SHIFT),
+                           key=lambda L: (abs(L - nat), (L < nat) if up else (L > nat)))
+            pick = next((L for L in cands if L not in taken), None)
+            if pick is not None:
+                break
+        if pick is None:
+            continue
+        level[i] = pick
+        for k in keys:
+            border[k]["lev"][i] = [pick]
+        report.append("flat_levels %s = %d (own depth step %d; met %s in step %d along %d of %d border px)" % (
+            info[i]["obj"], pick, nat, info[j]["obj"], side_level(j, key), border[key]["same"], border[key]["n"]))
+    for (a, b) in sorted(conflict):
+        la, lb = side_level(a, (a, b)), side_level(b, (a, b))
+        if info[a]["painted"] and info[b]["painted"]:
+            continue      # both follow the legacy paint line
+        if info[a]["obj"].split(" z ")[0] == info[b]["obj"].split(" z ")[0] and " z " in info[a]["obj"]:
+            continue      # layers of one sliced object
+        if la == lb:
+            review.append("%s meets %s in the same colour along %d of %d border px and neither can take a step of "
+                          "its own: needs a paint line or a split" % (info[a]["obj"], info[b]["obj"],
+                                                                      border[(a, b)]["same"], border[(a, b)]["n"]))
+    out = dict(given)
+    out.update({info[i]["obj"]: L for i, L in level.items()})
+    return out
+
+
+PAINT_SMOOTH_PX = 41     # median window along the line, canvas px
+PAINT_OUTLIER_PX = 6     # columns further than this from the running median are dropped
+PAINT_EPS_PX = 4.0       # straightening tolerance of the line, canvas px
+
+
+def _rdp(pts, eps):
+    pts = np.asarray(pts, float)
+    if len(pts) < 3:
+        return pts.tolist()
+    a, b = pts[0], pts[-1]
+    e = pts - a
+    d = np.abs((b - a)[0] * e[:, 1] - (b - a)[1] * e[:, 0]) / (np.linalg.norm(b - a) + 1e-9)
+    i = int(np.argmax(d))
+    if d[i] <= eps:
+        return [a.tolist(), b.tolist()]
+    return _rdp(pts[:i + 1], eps)[:-1] + _rdp(pts[i:], eps)
+
+
+def derive_paint(projected, cfg, dims, repo, report):
+    """The legacy picture's two wood tones as one shade line across every wooden part (Docs §4 S6):
+    per canvas column, the legacy border between the light and the dark wood is taken as a share of
+    the legacy wood height there and put at the same share of the model's wood height, then smoothed
+    and straightened. Each wooden object takes the ladder step nearest the legacy light tone above
+    the line and the one nearest the dark tone below it."""
+    from PIL import Image
+    from wog_trace import SS
+    leg = dims.raw.get("legacy", {})
+    if not leg.get("png"):
+        return {}
+    k, tx, ty = dims.legacy_placement()
+    W, H = dims.canvas
+    src = np.asarray(Image.open(os.path.join(repo, leg["png"])).convert("RGBA")).astype(int)
+    gx, gy = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
+    lx = np.clip(((gx - tx) / k).astype(int), 0, src.shape[1] - 1)
+    ly = np.clip(((gy - ty) / k).astype(int), 0, src.shape[0] - 1)
+    img = src[ly, lx]
+    r, g, b, a = img[..., 0], img[..., 1], img[..., 2], img[..., 3]
+    wood_leg = (a > 128) & (r > g) & (g > b) & (r - b > 30)
+    if wood_leg.sum() < 100:
+        return {}
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    vals = lum[wood_leg]
+    lo, hi = np.percentile(vals, 20), np.percentile(vals, 80)
+    for _ in range(10):
+        cut = (lo + hi) / 2
+        lo, hi = vals[vals < cut].mean(), vals[vals >= cut].mean()
+    light = wood_leg & (lum >= cut)
+    mats = cfg["trace"]["materials"]
+    wood_parts = {}
+    union = np.zeros((H, W), bool)
+    for part, objs in projected.items():
+        spec = cfg["trace"]["parts"].get(part, {})
+        for obj, (mat, z, (ox, oy)) in objs.items():
+            if spec.get("objects", {}).get(obj, spec.get("material", "metal")) != "wood":
+                continue
+            m = mat[SS // 2::SS, SS // 2::SS] > 0
+            h, w = m.shape
+            union[oy:oy + h, ox:ox + w] |= m
+            wood_parts.setdefault(part, []).append(obj)
+    if not wood_parts:
+        return {}
+    def runs(col):
+        idx = np.nonzero(col)[0]
+        return 0 if not len(idx) else 1 + int((np.diff(idx) > 1).sum())
+
+    line = []
+    for x in range(W):
+        rows = np.nonzero(union[:, x])[0]
+        lrows = np.nonzero(wood_leg[:, x])[0]
+        if len(rows) < 3 or len(lrows) < 3:
+            continue
+        lt, lb = lrows.min(), lrows.max()
+        col = light[lt:lb + 1, x].astype(int)
+        # border: the row that best splits light above from dark below
+        above = np.concatenate([[0], np.cumsum(1 - col)])        # dark rows above the split
+        below = np.concatenate([np.cumsum(col[::-1])[::-1], [0]])  # light rows below the split
+        s = int(np.argmin(above + below))
+        if s in (0, len(col)):
+            continue                                              # no border in this column
+        ratio = (rows.max() - rows.min()) / max(lb - lt, 1)
+        if runs(union[:, x]) == 1 and runs(wood_leg[:, x]) == 1 and 0.6 <= ratio <= 1.6:
+            # the same share of the wood height (the shapes differ a little)
+            line.append((x, rows.min() + s / len(col) * (rows.max() - rows.min())))
+        else:
+            line.append((x, lt + s))                              # broken columns: where the legacy border is
+    if not line:
+        return {}
+    xs = np.array([p[0] for p in line], float)
+    ys = np.array([p[1] for p in line], float)
+    half = PAINT_SMOOTH_PX // 2
+    med = np.array([np.median(ys[max(0, i - half):i + half + 1]) for i in range(len(ys))])
+    keep = np.abs(ys - med) <= PAINT_OUTLIER_PX
+    xs, ys = xs[keep], med[keep]
+    pts = _rdp(np.c_[xs, ys], PAINT_EPS_PX)
+    pts = [[round(x), round(y)] for x, y in pts]
+    inside = [[pts[0][0] - 40, pts[0][1]]] + pts + [[pts[-1][0] + 40, pts[-1][1]],
+                                                     [pts[-1][0] + 40, 0], [pts[0][0] - 40, 0]]
+    rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)])
+    lad = np.array([0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] for c in map(rgb, mats["wood"])])
+    step_light = int(np.argmin(np.abs(lad - hi)))
+    step_dark = int(np.argmin(np.abs(lad - lo)))
+    if step_light <= step_dark:
+        step_light = min(step_dark + 1, len(lad) - 1)
+    out = {}
+    for part, objs in wood_parts.items():
+        out[part] = {o: {"inside": inside, "levels": [step_light, step_dark]} for o in objs}
+    report.append("paint: legacy wood tones (luminance %.0f light, %.0f dark) as steps %d / %d along a line of "
+                  "%d points over %d columns, on %s" % (hi, lo, step_light, step_dark, len(pts), len(line),
+                                                        ", ".join(sorted(o for v in wood_parts.values() for o in v))))
+    return out
+
+
+def cmd_derive(args):
+    """Fill trace.slices, split, order, cut_behind, groove and flat_levels of a draft map from the
+    projections, then write the map back (--out, default: the same file)."""
+    from dimensions import Dimensions
+    from wog_sheet import Model, to_canvas
+    import wog_trace as wt
+    with open(args.map, encoding="utf-8") as f:
+        cfg = json.load(f)
+    paths = family_paths(args.family)
+    dims = Dimensions(args.dims or paths["dimensions"])
+    model = Model(args.wog, cfg)
+    place = wt_place = to_canvas(model, cfg, dims)
+    tr = cfg["trace"]
+    for k in ("slices", "split", "order", "draw_order", "cut_behind", "groove", "flat_levels"):
+        tr.pop(k, None)
+    report = []
+    slices, split = derive_slices(model, cfg, place, report)
+    if slices:
+        tr["slices"], tr["split"] = slices, split
+        for inner, s in split.items():
+            cfg["map"].setdefault(inner, [])
+    part_tris, names = wt.part_triangles(model, cfg, place)
+    materials = tr["materials"]
+    projected = wt.project(part_tris, cfg, materials, names)
+    roles = {p: p.split("_", 2)[2] if p.count("_") >= 2 else p for p in part_tris}
+    for inner, s in split.items():
+        roles[inner] = roles[s["from"]]
+    order, cuts, grooves, review = derive_pairs(projected, roles, dims.canvas,
+                                                wt.depth_order(part_tris, dims.canvas, []), report)
+    tr["draw_order"] = order
+    if cuts:
+        tr["cut_behind"] = cuts
+    if grooves:
+        tr["groove"] = grooves
+    wt.cut_behind(projected, cuts)
+    wt.tone_depths(projected, cfg)
+    ranges = wt.depth_ranges(projected, materials)
+    repo = os.path.dirname(os.path.dirname(HERE))
+    paint = derive_paint(projected, cfg, dims, repo, report)
+    for part, objs in paint.items():
+        tr["parts"].setdefault(part, {})["paint"] = objs
+    flat = derive_flat_levels(projected, order, cfg, ranges, report, review)
+    if flat:
+        tr["flat_levels"] = flat
+    cfg.setdefault("auto", {})["derive"] = report
+    cfg["auto"]["derive_review"] = review
+    out = args.out or args.map
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    for r in report:
+        print(r)
+    for r in review:
+        print("review:", r)
+    print("->", out)
+
+
 def _placed(tex_dir):
     from PIL import Image
     with open(os.path.join(tex_dir, "manifest.json"), encoding="utf-8") as f:
@@ -501,6 +1133,23 @@ def cmd_compare_art(args):
         else:
             print("  %-34s IoU %.3f  same colour %.3f%s" % (part, iou, same, "" if iou >= args.iou and same >= args.colour
                                                              else "   <-- below %.2f / %.2f" % (args.iou, args.colour)))
+    if args.compose:
+        tiles = []
+        for placed, dims_path in ((a, args.dims_a), (b, args.dims_b)):
+            with open(dims_path, encoding="utf-8") as f:
+                order = json.load(f)["assemblies"]["default"]
+            w, h = size
+            img = Image.new("RGBA", (w, h), (158, 163, 153, 255))
+            for part in order:
+                if part in placed:
+                    img.alpha_composite(Image.fromarray(placed[part]))
+            tiles.append(img.convert("RGB"))
+        w, h = size
+        sheet = Image.new("RGB", (w, h * 2 + 8), (0, 0, 0))
+        sheet.paste(tiles[0], (0, 0))
+        sheet.paste(tiles[1], (0, h + 8))
+        sheet.save(args.compose)
+        print("assembled A over B ->", args.compose)
     if args.sheet:
         w, h = size
         tiles = []
@@ -545,6 +1194,13 @@ def main():
     c.add_argument("--draft", required=True)
     c.add_argument("--hand")
     c.set_defaults(fn=cmd_compare)
+    d = sub.add_parser("derive")
+    d.add_argument("family")
+    d.add_argument("--wog", required=True)
+    d.add_argument("--map", required=True, help="the draft wog_map.json to complete")
+    d.add_argument("--dims", help="dimensions.json (default: the family's own)")
+    d.add_argument("--out")
+    d.set_defaults(fn=cmd_derive)
     c = sub.add_parser("compare-art")
     c.add_argument("a", help="exported texture folder with manifest.json")
     c.add_argument("b")
@@ -552,6 +1208,9 @@ def main():
     c.add_argument("--colour", type=float, default=0.9)
     c.add_argument("--sheet")
     c.add_argument("--worst", type=int, default=8)
+    c.add_argument("--compose", help="write both sets assembled, A above B (needs --dims-a and --dims-b)")
+    c.add_argument("--dims-a")
+    c.add_argument("--dims-b")
     c.set_defaults(fn=cmd_compare_art)
     args = ap.parse_args()
     args.fn(args)
