@@ -8,6 +8,8 @@ Stages (each reads the wog_extract.py output folder):
            -> ArtSource/<Family>Vector/wog_map.json (or --out); never overwrites without --force
   compare  draft vs a hand map: objects mapped to another part, exclusions, axes, settings
   derive   slices and split, draw order, cut_behind, grooves, legacy paint lines and flat_levels from the projections
+  dims     dimensions.json from the model (canvas, datums, legacy placement kept or fitted)
+  build    init, dims, scaffold, derive, trace and export into a work folder
   compare-art  two exported texture sets (svg_extract.py --out): per-part silhouette IoU and colour match
 
 Decisions the rules cannot make are listed under "review" in the report (Docs §4 S2, gate G1).
@@ -198,23 +200,21 @@ def draft(parts, arrays, family):
             continue
         chamber = "/bolt/" in o[3] or any(re.search(r"/bolt[^/]*/", o[3]) for _ in [0])
         o[0] = "chamber_round" if chamber else ("clip_rounds" if any(n == "clip" for n in objs) else "magazine_rounds")
-    # nearest mapped object in space for the rest
-    boxes = {n: (o[1].min(0), o[1].max(0)) for n, o in objs.items()}
+    # nearest mapped object in space for the rest: by the distance between the meshes' vertices
+    from scipy.spatial import cKDTree
+    trees = {n: cKDTree(o[1][:: max(1, len(o[1]) // 3000)]) for n, o in objs.items() if o[0]}
     for name, o in objs.items():
         if o[0]:
             continue
-        lo, hi = boxes[name]
+        pts = o[1][:: max(1, len(o[1]) // 500)]
         best, bd = None, np.inf
-        for other, oo in objs.items():
-            if other == name or not oo[0]:
-                continue
-            olo, ohi = boxes[other]
-            gap = np.maximum(0, np.maximum(olo - hi, lo - ohi))
-            d = float(np.linalg.norm(gap))
+        for other, tree in trees.items():
+            d = float(np.median(tree.query(pts)[0]))
             if d < bd:
-                best, bd = oo[0], d
-        o[0] = best
-        review.append("%s: no name rule, placed with the nearest part (%s, %.2f cm away)" % (name, best, bd))
+                best, bd = other, d
+        o[0] = objs[best][0]
+        review.append("%s: no name rule, placed with %s, the nearest object (%s, %.2f cm median distance)"
+                      % (name, o[0], best, bd))
     mapping = {}
     for name, o in objs.items():
         mapping.setdefault("g_%s_%s" % (fam, o[0]), []).append(name)
@@ -415,6 +415,7 @@ def cmd_init(args):
         "map": {p: sorted(ns) for p, ns in sorted(mapping.items())},
         "trace": {"materials": MATERIALS, "parts": trace_parts(mapping, view, axes, roles, review)},
         "auto": {"tool": "wog_auto.py init", "review": review,
+                 "unnamed": sorted(r.split(":")[0] for r in review if "no name rule" in r),
                  "exclude_reasons": {n: r for n, r in sorted(ex.items())}},
     }
     out = args.out or os.path.join(family_paths(args.family)["dir"], "wog_map.json")
@@ -515,8 +516,11 @@ def derive_slices(model, cfg, place, report):
         part = owner.get(name)
         if part is None or area < SLICE_MIN_SHARE * total or thick < SLICE_MIN_THICK_CM:
             continue
-        if cfg["trace"]["parts"].get(part, {}).get("material") == "wood":
+        spec = cfg["trace"]["parts"].get(part, {})
+        if spec.get("objects", {}).get(name, spec.get("material", "metal")) == "wood":
             continue
+        if part.split("_", 2)[-1] in MOVING:
+            continue          # moving parts are drawn whole (Rules §6)
         layers = _layer_areas(v, f, place, SLICE_STEP_CM)
         big = max(a for _, _, a in layers)
         # the gap: a run of thin layers (top and bottom edges only) with a wall layer on each side
@@ -940,6 +944,96 @@ def _rdp(pts, eps):
     return _rdp(pts[:i + 1], eps)[:-1] + _rdp(pts[i:], eps)
 
 
+LEGACY_WOOD_SHARE = 0.7     # visible pixels over legacy wood colour that make an object wood
+LEGACY_METAL_SHARE = 0.15   # ... at most this share and a wooden object becomes metal
+LEGACY_MIN_PX = 60          # visible canvas px needed to judge
+LEGACY_AMBIGUOUS_PX = 2000  # a larger object between the two shares goes to review
+
+
+def _legacy_on_canvas(dims, repo):
+    from PIL import Image
+    leg = dims.raw.get("legacy", {})
+    if not leg.get("png"):
+        return None
+    k, tx, ty = dims.legacy_placement()
+    W, H = dims.canvas
+    src = np.asarray(Image.open(os.path.join(repo, leg["png"])).convert("RGBA")).astype(int)
+    gx, gy = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
+    lx = ((gx - tx) / k).astype(int)
+    ly = ((gy - ty) / k).astype(int)
+    inside = (lx >= 0) & (ly >= 0) & (lx < src.shape[1]) & (ly < src.shape[0])
+    img = src[np.clip(ly, 0, src.shape[0] - 1), np.clip(lx, 0, src.shape[1] - 1)]
+    img[~inside] = 0
+    return img
+
+
+def _is_wood(img):
+    r, g, b, a = img[..., 0], img[..., 1], img[..., 2], img[..., 3]
+    return (a > 128) & (r > g) & (g > b) & (r - b > 30)
+
+
+def derive_materials(projected, order, cfg, dims, repo, report, review):
+    """Wood or metal from the legacy picture: an object whose visible pixels (on top in the drawn
+    picture) lie mostly over the legacy wood colour is wood, a wooden one that lies mostly over
+    other colours is metal. Catches parts the name rules cannot read (Object05 for a handguard).
+    Returns True when a material changed (the projection must be redone)."""
+    from wog_trace import SS
+    img = _legacy_on_canvas(dims, repo)
+    if img is None:
+        return False
+    wood = _is_wood(img)
+    seen = img[..., 3] > 128
+    W, H = dims.canvas
+    top = np.full((H, W), -1, np.int32)
+    keys = []
+    for part in order:
+        for obj, (mat, z, (ox, oy)) in projected.get(part, {}).items():
+            m = mat[SS // 2::SS, SS // 2::SS] > 0
+            h, w = m.shape
+            ys, xs = slice(max(oy, 0), min(oy + h, H)), slice(max(ox, 0), min(ox + w, W))
+            sub = m[ys.start - oy:ys.stop - oy, xs.start - ox:xs.stop - ox]
+            top[ys, xs][sub] = len(keys)
+            keys.append((part, obj))
+    changed = False
+    specs = cfg["trace"]["parts"]
+    unnamed = set(cfg.get("auto", {}).get("unnamed", []))
+    for k, (part, obj) in enumerate(keys):
+        # only objects no name rule could read, on fixed parts: a moving part sits elsewhere in the legacy picture
+        if " z " in obj or obj not in unnamed or part.split("_", 2)[-1] in MOVING:
+            continue
+        vis = (top == k) & seen
+        n = int(vis.sum())
+        if n < LEGACY_MIN_PX:
+            continue
+        share = float(wood[vis].mean())
+        spec = specs.setdefault(part, {})
+        cur = spec.get("objects", {}).get(obj, spec.get("material", "metal"))
+        new = None
+        if cur != "wood" and share >= LEGACY_WOOD_SHARE:
+            new = "wood"
+        elif cur == "wood" and share <= LEGACY_METAL_SHARE:
+            new = "metal"
+        if not new and n >= LEGACY_AMBIGUOUS_PX and LEGACY_METAL_SHARE < share < LEGACY_WOOD_SHARE:
+            review.append("%s/%s (%s, no name rule): %.0f%% of its %d visible px over legacy wood, too mixed to "
+                          "call wood or metal" % (part, obj, cur, share * 100, n))
+        if new:
+            objs = spec.setdefault("objects", {})
+            if new == spec.get("material", "metal"):
+                objs.pop(obj, None)
+            else:
+                objs[obj] = new
+            if spec.get("cylinder") is True:
+                spec["cylinder"] = []
+            elif obj in (spec.get("cylinder") or []):
+                spec["cylinder"].remove(obj)
+            if obj in spec.get("round_columns", []):
+                spec["round_columns"].remove(obj)
+            report.append("material %s/%s: %s -> %s (%.0f%% of its %d visible px over legacy wood)"
+                          % (part, obj, cur, new, share * 100, n))
+            changed = True
+    return changed
+
+
 def derive_paint(projected, cfg, dims, repo, report):
     """The legacy picture's two wood tones as one shade line across every wooden part (Docs §4 S6):
     per canvas column, the legacy border between the light and the dark wood is taken as a share of
@@ -1050,6 +1144,12 @@ def cmd_derive(args):
     for k in ("slices", "split", "order", "draw_order", "cut_behind", "groove", "flat_levels"):
         tr.pop(k, None)
     report = []
+    repo = os.path.dirname(os.path.dirname(HERE))
+    # materials first, on whole objects: a wooden object is neither sliced nor stepped as metal
+    part_tris, names = wt.part_triangles(model, cfg, place)
+    projected = wt.project(part_tris, cfg, tr["materials"], names)
+    early_review = []
+    derive_materials(projected, wt.depth_order(part_tris, dims.canvas, []), cfg, dims, repo, report, early_review)
     slices, split = derive_slices(model, cfg, place, report)
     if slices:
         tr["slices"], tr["split"] = slices, split
@@ -1061,8 +1161,8 @@ def cmd_derive(args):
     roles = {p: p.split("_", 2)[2] if p.count("_") >= 2 else p for p in part_tris}
     for inner, s in split.items():
         roles[inner] = roles[s["from"]]
-    order, cuts, grooves, review = derive_pairs(projected, roles, dims.canvas,
-                                                wt.depth_order(part_tris, dims.canvas, []), report)
+    vote = wt.depth_order(part_tris, dims.canvas, [])
+    order, cuts, grooves, review = derive_pairs(projected, roles, dims.canvas, vote, report)
     tr["draw_order"] = order
     if cuts:
         tr["cut_behind"] = cuts
@@ -1079,6 +1179,7 @@ def cmd_derive(args):
     if flat:
         tr["flat_levels"] = flat
     cfg.setdefault("auto", {})["derive"] = report
+    review = early_review + review
     cfg["auto"]["derive_review"] = review
     out = args.out or args.map
     with open(out, "w", encoding="utf-8") as f:
@@ -1089,6 +1190,163 @@ def cmd_derive(args):
     for r in review:
         print("review:", r)
     print("->", out)
+
+
+# --- dims: dimensions.json from the model (Docs §4 S3) ---------------------------------------------
+MARGIN_PX = 100
+
+
+def _legacy_fit(png, model_mask, bore_canvas, k0, x0_canvas):
+    """Legacy placement (anchor_legacy y at the bore) that best overlaps the model's side silhouette:
+    the legacy picture is scaled so its drawn span matches the model length and slid up and down."""
+    from PIL import Image
+    im = np.asarray(Image.open(png).convert("RGBA"))
+    alpha = im[..., 3] > 128
+    ys, xs = np.nonzero(alpha)
+    H, W = model_mask.shape
+    best = None
+    for k in k0 * np.array([0.98, 0.99, 1.0, 1.01, 1.02]):
+        sm = Image.fromarray((alpha * 255).astype(np.uint8)).resize(
+            (max(1, int(alpha.shape[1] * k)), max(1, int(alpha.shape[0] * k))), Image.NEAREST)
+        a = np.asarray(sm) > 0
+        ax = int(xs.min() * k)
+        for dy in range(-H, H, 2):
+            tx, ty = x0_canvas - ax, dy
+            canvas = np.zeros((H, W), bool)
+            y0, y1 = max(ty, 0), min(ty + a.shape[0], H)
+            x0, x1 = max(tx, 0), min(tx + a.shape[1], W)
+            if y1 <= y0 or x1 <= x0:
+                continue
+            canvas[y0:y1, x0:x1] = a[y0 - ty:y1 - ty, x0 - tx:x1 - tx]
+            iou = (canvas & model_mask).sum() / max((canvas | model_mask).sum(), 1)
+            if best is None or iou > best[0]:
+                best = (iou, k, tx, ty)
+    iou, k, tx, ty = best
+    return {"k": k, "tx": tx, "ty": ty, "iou": iou, "span": [int(xs.min()), int(xs.max())]}
+
+
+def cmd_dims(args):
+    """dimensions.json for a family from its draft map and the model: canvas, datums (butt, chamber,
+    muzzle, bore) measured on the model, the legacy picture's placement (kept from an existing
+    dimensions.json, else fitted to the model silhouette) and the part list."""
+    from dimensions import SCALE_PX_PER_CM
+    from wog_sheet import Model
+    with open(args.map, encoding="utf-8") as f:
+        cfg = json.load(f)
+    model = Model(args.wog, cfg)
+    allv = np.vstack([v for _, v, _ in model.objects])
+    rear, front = allv[:, 0].min(), allv[:, 0].max()
+    low, high = allv[:, 1].min(), allv[:, 1].max()
+    bv = model.verts_of(cfg["breech"]["part"])
+    breech, muzzle = bv[:, 0].min(), bv[:, 0].max()
+    near = bv[np.abs(bv[:, 0] - muzzle) <= 3]
+    bore = (near[:, 1].min() + near[:, 1].max()) / 2
+    s = SCALE_PX_PER_CM
+    W = int(np.ceil(MARGIN_PX * 2 + (front - rear) * s))
+    H = int(np.ceil(MARGIN_PX * 2 + (high - low) * s))
+    bore_y = int(round(MARGIN_PX + (high - bore) * s))
+    old = {}
+    old_path = args.existing or family_paths(args.family)["dimensions"]
+    if os.path.exists(old_path):
+        with open(old_path, encoding="utf-8") as f:
+            old = json.load(f)
+    kept_canvas = False
+    if old.get("canvas_px") and isinstance(old.get("datums", {}).get("BORE_Y"), (int, float)) \
+            and old["datums"].get("BUTT_X") == MARGIN_PX:
+        # the family's canvas and datums are part of its Defs: keep them while the model fits inside
+        oW, oH = old["canvas_px"]
+        oB = old["datums"]["BORE_Y"]
+        top, bottom = oB - (high - bore) * s, oB + (bore - low) * s
+        if 0 <= top and bottom <= oH and MARGIN_PX + (front - rear) * s <= oW:
+            W, H, bore_y, kept_canvas = oW, oH, int(oB), True
+    length = round(float(front - rear), 2)
+    dims = {
+        "family": args.family,
+        "canvas_px": [W, H],
+        "reference": old.get("reference") or {"overall_length": {"cm": length},
+                                              "source": "WOG model %s (no published length given)" % cfg["model"]},
+        "datums": {
+            "BUTT_X": MARGIN_PX,
+            "CHAMBER_X": {"from": "BUTT_X", "cm": round(float(breech - rear), 2), "source": "WOG model barrel rear end"},
+            "MUZZLE_X": {"from": "BUTT_X", "cm": round(float(muzzle - rear), 2), "source": "WOG model barrel front end"},
+            "BORE_Y": bore_y,
+        },
+        "assemblies": {"default": []},
+    }
+    if kept_canvas:
+        dims["datums"] = old["datums"]      # with the canvas: the barrel datums the Defs were made for
+    dims.update({
+        "parts": {p: {"method": "W", "notes": "traced from the WOG model"} for p in cfg["map"]},
+    })
+    legacy = old.get("legacy")
+    png = args.legacy_png or (legacy or {}).get("png")
+    if legacy and not args.legacy_png:
+        dims["legacy"] = legacy
+        how = "kept from %s" % os.path.relpath(old_path)
+    elif png:
+        from PIL import Image, ImageDraw
+        place = lambda f, u: (MARGIN_PX + (f - rear) * s, bore_y - (u - bore) * s)
+        mask = Image.new("L", (W, H), 0)
+        d = ImageDraw.Draw(mask)
+        for _, v, f in model.objects:
+            x, y = place(v[:, 0], v[:, 1])
+            for tri in f[:: max(1, len(f) // 4000)]:
+                d.polygon([(x[i], y[i]) for i in tri], fill=255)
+        repo = os.path.dirname(os.path.dirname(HERE))
+        from PIL import Image as _I
+        al = np.asarray(_I.open(os.path.join(repo, png)).convert("RGBA"))[..., 3] > 128
+        xs = np.nonzero(al.any(0))[0]
+        k0 = (front - rear) * s / max(xs.max() - xs.min(), 1)
+        fit = _legacy_fit(os.path.join(repo, png), np.asarray(mask) > 0, bore_y, k0, MARGIN_PX)
+        k = fit["k"]
+        dims["legacy"] = {"png": png, "span_px": fit["span"], "real": {"cm": round((fit["span"][1] - fit["span"][0]) * k / s, 2)},
+                          "anchor_legacy": [fit["span"][0], round((bore_y - fit["ty"]) / k, 1)],
+                          "anchor_canvas": "BUTT_X,BORE_Y",
+                          "note": "placed by wog_auto.py dims: scaled to the model length, slid to the best silhouette "
+                                  "overlap (IoU %.3f)" % fit["iou"]}
+        how = "fitted (IoU %.3f)" % fit["iou"]
+    else:
+        how = "none"
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(dims, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print("canvas %dx%d%s, model %.1f cm, chamber %.2f cm, muzzle %.2f cm from the butt, legacy %s -> %s" % (
+        W, H, " (kept)" if kept_canvas else "", length, breech - rear, muzzle - rear, how, args.out))
+
+
+def cmd_build(args):
+    """Everything from the model into --work: init, dims, scaffold SVG, derive, trace, export, check."""
+    import subprocess
+    work = os.path.abspath(args.work)
+    os.makedirs(work, exist_ok=True)
+    fam = args.family
+    mp = os.path.join(work, "wog_map.json")
+    dp = os.path.join(work, "dimensions.json")
+    svg = os.path.join(work, fam.lower() + ".svg")
+    me = os.path.abspath(__file__)
+
+    def run(cmd, py):
+        print(">", " ".join(os.path.basename(c) if c.endswith(".py") else c for c in cmd[2:]))
+        r = subprocess.run([py] + cmd[1:], capture_output=True, text=True, encoding="utf-8",
+                           env=dict(os.environ, PYTHONUTF8="1"))
+        out = (r.stdout + r.stderr).strip().splitlines()
+        for line in out[-args.tail:]:
+            print("   ", line)
+        if r.returncode:
+            sys.exit("failed: %s" % " ".join(cmd))
+
+    up = [sys.executable, "-P"]
+    run(up + [me, "init", fam, "--wog", args.wog, "--model", args.model, "--out", mp, "--force"], up[0])
+    extra = ["--legacy-png", args.legacy_png] if args.legacy_png else []
+    run(up + [me, "dims", fam, "--wog", args.wog, "--map", mp, "--out", dp] + extra, up[0])
+    if os.path.exists(svg):
+        os.remove(svg)
+    run(up + [os.path.join(HERE, "svg_scaffold.py"), fam, "--svg", svg, "--dims", dp], args.inkscape_python)
+    run(up + [me, "derive", fam, "--wog", args.wog, "--map", mp, "--dims", dp], up[0])
+    run(up + [os.path.join(HERE, "wog_trace.py"), fam, "--wog", args.wog, "--force", "--map", mp, "--work", work], up[0])
+    run(up + [os.path.join(HERE, "svg_extract.py"), fam, "--svg", svg, "--out", os.path.join(work, "tex"), "--dims", dp],
+        args.inkscape_python)
+    print("built into", work)
 
 
 def _placed(tex_dir):
@@ -1113,10 +1371,13 @@ def cmd_compare_art(args):
     (within 6 per channel), between two exported texture sets; writes a sheet of the differences."""
     from PIL import Image
     a, size = _placed(args.a)
-    b, _ = _placed(args.b)
+    b, size_b = _placed(args.b)
     rows = []
     worst = []
-    for part in sorted(set(a) | set(b)):
+    same_canvas = size == size_b
+    if not same_canvas:
+        print("different canvases (%dx%d, %dx%d): no per-part numbers" % (size + size_b))
+    for part in sorted(set(a) | set(b)) if same_canvas else []:
         if part not in a or part not in b:
             rows.append((part, None, None))
             continue
@@ -1135,22 +1396,20 @@ def cmd_compare_art(args):
                                                              else "   <-- below %.2f / %.2f" % (args.iou, args.colour)))
     if args.compose:
         tiles = []
-        for placed, dims_path in ((a, args.dims_a), (b, args.dims_b)):
+        for placed, dims_path, (w, h) in ((a, args.dims_a, size), (b, args.dims_b, size_b)):
             with open(dims_path, encoding="utf-8") as f:
                 order = json.load(f)["assemblies"]["default"]
-            w, h = size
             img = Image.new("RGBA", (w, h), (158, 163, 153, 255))
             for part in order:
                 if part in placed:
                     img.alpha_composite(Image.fromarray(placed[part]))
             tiles.append(img.convert("RGB"))
-        w, h = size
-        sheet = Image.new("RGB", (w, h * 2 + 8), (0, 0, 0))
+        sheet = Image.new("RGB", (max(t.width for t in tiles), tiles[0].height + tiles[1].height + 8), (0, 0, 0))
         sheet.paste(tiles[0], (0, 0))
-        sheet.paste(tiles[1], (0, h + 8))
+        sheet.paste(tiles[1], (0, tiles[0].height + 8))
         sheet.save(args.compose)
         print("assembled A over B ->", args.compose)
-    if args.sheet:
+    if args.sheet and same_canvas:
         w, h = size
         tiles = []
         for _, part in sorted(worst)[: args.worst]:
@@ -1201,6 +1460,23 @@ def main():
     d.add_argument("--dims", help="dimensions.json (default: the family's own)")
     d.add_argument("--out")
     d.set_defaults(fn=cmd_derive)
+    m = sub.add_parser("dims")
+    m.add_argument("family")
+    m.add_argument("--wog", required=True)
+    m.add_argument("--map", required=True)
+    m.add_argument("--out", required=True)
+    m.add_argument("--legacy-png", help="legacy picture (repo path) to fit when there is no dimensions.json to keep")
+    m.add_argument("--existing", help="dimensions.json whose legacy placement and reference are kept")
+    m.set_defaults(fn=cmd_dims)
+    bd = sub.add_parser("build")
+    bd.add_argument("family")
+    bd.add_argument("--wog", required=True)
+    bd.add_argument("--model", required=True)
+    bd.add_argument("--work", required=True)
+    bd.add_argument("--legacy-png")
+    bd.add_argument("--inkscape-python", default="python", help="interpreter that can run Inkscape exports")
+    bd.add_argument("--tail", type=int, default=6)
+    bd.set_defaults(fn=cmd_build)
     c = sub.add_parser("compare-art")
     c.add_argument("a", help="exported texture folder with manifest.json")
     c.add_argument("b")
