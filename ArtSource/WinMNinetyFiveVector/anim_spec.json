@@ -3,219 +3,10 @@
   "weapon": "HD_Gun_WinMNinetyFive_Weapon",
   "def_file": "Defs/WildWest/Items/Weapons_WildWest.xml",
   "out_dir": "Defs/WildWest/ModularGraph",
-  "kra": "m1895.kra",
   "legacy_png": "Textures/Weapons/WildWest/WinM1895.png",
   "kind": "rifle",
-  "length_cm": 117.0,
-  "length_source": "Frontier Arms M1895 musket with a 28-inch barrel, about 46 in (estimated)",
-  "tilt_deg": 0.68,
-  "span_kra": [
-    88.9,
-    1190.1
-  ],
-  "bore_kra_y": 570.5,
-  "drop": {
-    "0": "baked outline",
-    "1": "baked outline",
-    "2": "baked outline",
-    "3": "baked outline"
-  },
-  "parts": {
-    "lever": {
-      "shapes": [
-        8
-      ],
-      "motion": "Lever",
-      "pivot_kra": [
-        500,
-        613
-      ],
-      "swing": -70,
-      "pivot_note": "the finger lever pin at the top front of the lever plate, just behind the magazine under the receiver (maker's catalog cutaway; lever-open photo, American Rifleman); opened, the finger loop hangs about square to the bore"
-    },
-    "trigger": {
-      "shapes": [
-        4,
-        17
-      ],
-      "draw_kra": [
-        {
-          "poly": [
-            [
-              439.5,
-              635.5
-            ],
-            [
-              447.3,
-              631.5
-            ],
-            [
-              452.5,
-              612
-            ],
-            [
-              445,
-              612
-            ]
-          ],
-          "fill": "#3e3e3e"
-        },
-        {
-          "poly": [
-            [
-              428.3,
-              611.47
-            ],
-            [
-              501.73,
-              620.62
-            ],
-            [
-              501.16,
-              625.18
-            ],
-            [
-              427.73,
-              616.04
-            ]
-          ],
-          "fill": "#4a4a4a"
-        },
-        {
-          "circle": [
-            430,
-            614,
-            2.2
-          ],
-          "fill": "#6e6e6e",
-          "stroke": "#3a3a3a",
-          "stroke_px": 0.6
-        }
-      ],
-      "draw_kra_note": "the trigger's stem, and the link that carries the trigger: pinned to the lower tang at the rear, hidden behind the lever plate until the lever opens (patent US 549,345; rarewinchesters disassembly)",
-      "motion": "Lever",
-      "pivot_kra": [
-        430,
-        614
-      ],
-      "swing": 10.6,
-      "pivot_note": "the link turns about its tang pin; 10.6 deg brings its front pin onto the lever plate's lower pin with the lever open, so the trigger drops a little and comes back up as the lever is worked (Shooting Times)"
-    },
-    "stock": {
-      "shapes": [
-        5,
-        6,
-        7
-      ],
-      "draw_kra": [
-        {
-          "poly": [
-            [
-              431,
-              633.2
-            ],
-            [
-              441,
-              630.4
-            ],
-            [
-              441,
-              636
-            ],
-            [
-              431,
-              638
-            ]
-          ],
-          "fill": "#555555"
-        }
-      ],
-      "draw_kra_note": "the lower tang's underside behind the trigger, hidden by the lever until it opens"
-    },
-    "receiver": {
-      "shapes": [
-        9,
-        10
-      ]
-    },
-    "hammer": {
-      "shapes": [
-        11
-      ],
-      "motion": "Hammer",
-      "pivot_kra": [
-        438,
-        592
-      ]
-    },
-    "magazine": {
-      "shapes": [
-        20
-      ],
-      "fixed": true
-    },
-    "bolt": {
-      "shapes": [],
-      "motion": "BoltCarrier",
-      "draw_kra": [
-        {
-          "rect": [
-            460,
-            564.5,
-            100,
-            12
-          ],
-          "rx": 1.0,
-          "fill": "#4d4d4d",
-          "stroke": "#343434",
-          "stroke_px": 0.6
-        }
-      ],
-      "draw_kra_note": "the breech bolt, inside the receiver top; drawn back it stands out behind the receiver over the wrist (lever-open photo, catalog cutaway)"
-    }
-  },
-  "order": [
-    "trigger",
-    "stock",
-    "magazine",
-    "lever",
-    "hammer",
-    "bolt",
-    "receiver",
-    "body"
-  ],
   "travel_cm": 8.0,
-  "travel_source": "estimated: the bolt must clear a .30 Army round, 7.85 cm long",
-  "points_kra": {
-    "muzzle": [
-      1190.8,
-      571.9
-    ],
-    "ejection_port": [
-      520,
-      565
-    ],
-    "magwell": [
-      555,
-      610
-    ],
-    "firing_hand": [
-      391,
-      666
-    ],
-    "action_hand": [
-      391,
-      666
-    ],
-    "support_hand": [
-      740,
-      592
-    ],
-    "load": [
-      540,
-      566
-    ]
-  },
+  "travel_source": "WOG model winchester_1895: the bolt face (10.6 cm) opens back past the charger guides' rear edge (18.6 cm) so a clip can be stripped down into the box (the top round's rear is at 18.2 cm); the bolt's rear (20.8 cm) then stands about 8 cm behind its rest place, over the wrist",
   "action": "lever",
   "open_to_load": true,
   "burst": 1,
@@ -237,39 +28,14 @@
   "text": {
     "weapon_label": "Frontier Arms M1895",
     "body_label": "Frontier Arms M1895",
-    "body_desc": "The Frontier Arms M1895 as issued: a lever action strong enough for smokeless rifle rounds, its lever and finger loop under the receiver, a 28-inch barrel and a long forend.",
+    "body_desc": "The Frontier Arms M1895 in its musket pattern: a lever action strong enough for smokeless rifle rounds, its lever and finger loop under the receiver, charger guides on the receiver top, a 28-inch barrel, and a full-length forend and wooden handguard held by two barrel bands, the front one carrying a bayonet lug.",
     "mag_label": "Frontier Arms M1895 box magazine",
     "mag_desc": "A five-round box magazine under the receiver, ahead of the lever, filled from the top through the open action. A box keeps pointed bullets off the primers of the rounds ahead of them.",
     "ko_weapon_label": "프론티어 암즈 M1895",
     "ko_body_label": "프론티어 암즈 M1895",
-    "ko_body_desc": "지급된 그대로의 프론티어 암즈 M1895입니다. 무연 소총탄을 견디는 레버 기관, 기관부 아래의 레버와 손가락 고리, 28인치 총열과 긴 앞총대로 이루어져 있습니다.",
+    "ko_body_desc": "머스킷 사양의 프론티어 암즈 M1895입니다. 무연 소총탄을 견디는 레버 기관, 기관부 아래의 레버와 손가락 고리, 기관부 위의 클립 장전 가이드, 28인치 총열, 총열 띠 두 개로 고정한 긴 앞총대와 나무 총열덮개로 이루어져 있으며, 앞쪽 띠에 착검 돌기가 있습니다.",
     "ko_mag_label": "프론티어 암즈 M1895 상자형 탄창",
     "ko_mag_desc": "레버 앞, 기관부 아래에 붙은 5발 상자형 탄창입니다. 기관을 연 채 위에서 채웁니다. 상자형이라 뾰족한 탄두가 앞 탄의 뇌관에 닿지 않습니다."
-  },
-  "allowGaps": [
-    [
-      "g_winmninetyfive_trigger",
-      "g_winmninetyfive_lever"
-    ]
-  ],
-  "allowGaps_note": "the trigger sits in the lever's loop with an anti-aliased hairline, as drawn",
-  "barrel_level": {
-    "shapes": [
-      12,
-      13,
-      14,
-      15,
-      16
-    ],
-    "pivot_kra": [
-      600,
-      570
-    ],
-    "deg": 0.52,
-    "points": [
-      "muzzle"
-    ],
-    "note": "the legacy drawing set the barrel, its sights and the forearm 0.52 deg muzzle-up from the receiver; turned about the breech so the bore runs level"
   },
   "replace_shapes": {
     "8": {
@@ -506,5 +272,589 @@
       ]
     }
   },
-  "replace_shapes_note": "lever 8 ends at the magazine's rear wall (no arm along the magazine top); magazine 20 squared at the rear and its top run up under the receiver, as on the gun"
+  "replace_shapes_note": "lever 8 ends at the magazine's rear wall (no arm along the magazine top); magazine 20 squared at the rear and its top run up under the receiver, as on the gun",
+  "wog": {
+    "svg": "ArtSource/WinMNinetyFiveVector/wog/winmninetyfive_traced.svg",
+    "dims": "ArtSource/WinMNinetyFiveVector/wog/winmninetyfive_traced_dimensions.json",
+    "model": "winchester_1895",
+    "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
+  },
+  "length_cm": 105.35,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2633.2
+  ],
+  "bore_kra_y": 129,
+  "points_kra": {
+    "muzzle": [
+      2633.2,
+      129
+    ],
+    "ejection_port": [
+      1077.9,
+      120.9
+    ],
+    "magwell": [
+      1005.7,
+      148.3
+    ],
+    "firing_hand": [
+      650.0,
+      350.0
+    ],
+    "action_hand": [
+      650.0,
+      350.0
+    ],
+    "support_hand": [
+      1762.0,
+      180.9
+    ],
+    "load": [
+      1005.7,
+      120.9
+    ]
+  },
+  "parts": {
+    "bolt": {
+      "shapes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "motion": "BoltCarrier",
+      "draw_kra_note": "the breech bolt, inside the receiver top; drawn back it stands out behind the receiver over the wrist (lever-open photo, catalog cutaway)"
+    },
+    "fixed_1": {
+      "shapes": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    "hammer": {
+      "shapes": [
+        23,
+        24,
+        25
+      ],
+      "motion": "Hammer",
+      "pivot_kra": [
+        853.9,
+        197.5
+      ]
+    },
+    "lever_inner": {
+      "shapes": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "motion": "Lever",
+      "pivot_kra": [
+        1086.3,
+        144.3
+      ],
+      "swing": -70,
+      "pivot_note": "the finger lever pin at the top front of the lever plate, just behind the magazine under the receiver (maker's catalog cutaway; lever-open photo, American Rifleman); opened, the finger loop hangs about square to the bore"
+    },
+    "fixed_2": {
+      "shapes": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "fixed": true
+    },
+    "fixed_3": {
+      "shapes": [
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ]
+    },
+    "trigger": {
+      "shapes": [
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "draw_kra_note": "the trigger's stem, and the link that carries the trigger: pinned to the lower tang at the rear, hidden behind the lever plate until the lever opens (patent US 549,345; rarewinchesters disassembly)",
+      "motion": "Lever",
+      "pivot_kra": [
+        792.9,
+        266.7
+      ],
+      "swing": 10.6,
+      "pivot_note": "the link turns about its tang pin; 10.6 deg brings its front pin onto the lever plate's lower pin with the lever open, so the trigger drops a little and comes back up as the lever is worked (Shooting Times)"
+    },
+    "lever": {
+      "shapes": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "motion": "Lever",
+      "pivot_kra": [
+        1086.3,
+        144.3
+      ],
+      "swing": -70,
+      "pivot_note": "the finger lever pin at the top front of the lever plate, just behind the magazine under the receiver (maker's catalog cutaway; lever-open photo, American Rifleman); opened, the finger loop hangs about square to the bore"
+    }
+  },
+  "order": [
+    "bolt",
+    "fixed_1",
+    "hammer",
+    "lever_inner",
+    "fixed_2",
+    "magazine",
+    "fixed_3",
+    "trigger",
+    "lever",
+    "body"
+  ],
+  "allowGaps": [
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_fixed_1"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_hammer"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_lever_inner"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_fixed_2"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_magazine"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_fixed_3"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_hammer"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_lever_inner"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_fixed_2"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_magazine"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_fixed_3"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_fixed_1",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_lever_inner"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_fixed_2"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_magazine"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_fixed_3"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_hammer",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_fixed_2"
+    ],
+    [
+      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_magazine"
+    ],
+    [
+      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_fixed_3"
+    ],
+    [
+      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_fixed_2",
+      "g_winmninetyfive_magazine"
+    ],
+    [
+      "g_winmninetyfive_fixed_2",
+      "g_winmninetyfive_fixed_3"
+    ],
+    [
+      "g_winmninetyfive_fixed_2",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_fixed_2",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_fixed_2",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_magazine",
+      "g_winmninetyfive_fixed_3"
+    ],
+    [
+      "g_winmninetyfive_magazine",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_magazine",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_magazine",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_fixed_3",
+      "g_winmninetyfive_trigger"
+    ],
+    [
+      "g_winmninetyfive_fixed_3",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_fixed_3",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_trigger",
+      "g_winmninetyfive_lever"
+    ],
+    [
+      "g_winmninetyfive_trigger",
+      "g_winmninetyfive_body"
+    ],
+    [
+      "g_winmninetyfive_lever",
+      "g_winmninetyfive_body"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "auto": {
+    "tool": "wog_auto.py anim-spec",
+    "review": [
+      "lever pivot at the centre of the model's pCylinder1",
+      "trigger pivot at the centre of the model's Capsule004",
+      "hammer pivot at the centre of the model's Sphere023",
+      "lever_inner pivot at the centre of the model's pCylinder1"
+    ],
+    "shapes": {
+      "0": "g_winmninetyfive_bolt/Capsule011",
+      "1": "g_winmninetyfive_bolt/Circle025",
+      "2": "g_winmninetyfive_bolt/Rectangle025",
+      "3": "g_winmninetyfive_bolt/Sphere015",
+      "4": "g_winmninetyfive_bolt/ejector",
+      "5": "g_winmninetyfive_bolt/extractor",
+      "6": "g_winmninetyfive_bolt/Capsule010",
+      "7": "g_winmninetyfive_bolt/extractor1",
+      "8": "g_winmninetyfive_bolt/firing_pin",
+      "9": "g_winmninetyfive_bolt/firing_pin_lock",
+      "10": "g_winmninetyfive_bolt/ChamferCyl008",
+      "11": "g_winmninetyfive_bolt/polySurface10",
+      "12": "g_winmninetyfive_bolt/polySurface9",
+      "13": "g_winmninetyfive_bolt/spring",
+      "14": "g_winmninetyfive_bolt/bolt",
+      "15": "g_winmninetyfive_follower/mag_follower",
+      "16": "g_winmninetyfive_follower/carrier_cam_lever",
+      "17": "g_winmninetyfive_follower/carrier",
+      "18": "g_winmninetyfive_follower/carrier_cam_lever_pin",
+      "19": "g_winmninetyfive_follower/Capsule006",
+      "20": "g_winmninetyfive_follower/Rectangle028",
+      "21": "g_winmninetyfive_follower/Rectangle027",
+      "22": "g_winmninetyfive_follower/mag_follower_pin",
+      "23": "g_winmninetyfive_hammer/Tube001",
+      "24": "g_winmninetyfive_hammer/hammer",
+      "25": "g_winmninetyfive_hammer/Capsule012",
+      "26": "g_winmninetyfive_lever_inner/finger_lever z -0.9..-0.7",
+      "27": "g_winmninetyfive_lever_inner/finger_lever z -0.7..-0.3",
+      "28": "g_winmninetyfive_lever_inner/lever_latch",
+      "29": "g_winmninetyfive_lever_inner/Line025",
+      "30": "g_winmninetyfive_lever_inner/polySurface1",
+      "31": "g_winmninetyfive_lever_inner/polySurface2",
+      "32": "g_winmninetyfive_magazine_rounds/bullet_1",
+      "33": "g_winmninetyfive_magazine_rounds/case_1",
+      "34": "g_winmninetyfive_magazine_rounds/case_2",
+      "35": "g_winmninetyfive_magazine_rounds/case_3",
+      "36": "g_winmninetyfive_magazine_rounds/case_5",
+      "37": "g_winmninetyfive_magazine_rounds/case_4",
+      "38": "g_winmninetyfive_barrel/Plane028",
+      "39": "g_winmninetyfive_barrel/Rectangle024",
+      "40": "g_winmninetyfive_barrel/Sphere010",
+      "41": "g_winmninetyfive_barrel/Plane022",
+      "42": "g_winmninetyfive_barrel/front_sight",
+      "43": "g_winmninetyfive_barrel/barrel",
+      "44": "g_winmninetyfive_barrel/Object004",
+      "45": "g_winmninetyfive_barrel/Sphere002",
+      "46": "g_winmninetyfive_barrel/Rectangle015",
+      "47": "g_winmninetyfive_barrel/Sphere003",
+      "48": "g_winmninetyfive_barrel/Box014",
+      "49": "g_winmninetyfive_barrel/Rectangle022",
+      "50": "g_winmninetyfive_barrel/front_sight_pin",
+      "51": "g_winmninetyfive_magazine/ChamferCyl004",
+      "52": "g_winmninetyfive_magazine/ChamferCyl005",
+      "53": "g_winmninetyfive_magazine/ChamferCyl007",
+      "54": "g_winmninetyfive_magazine/ChamferCyl006",
+      "55": "g_winmninetyfive_magazine/polySurface3",
+      "56": "g_winmninetyfive_magazine/polySurface4",
+      "57": "g_winmninetyfive_magazine/magazine",
+      "58": "g_winmninetyfive_magazine/Plane015",
+      "59": "g_winmninetyfive_receiver_inner/Box016",
+      "60": "g_winmninetyfive_receiver_inner/Capsule004",
+      "61": "g_winmninetyfive_receiver_inner/Sphere001",
+      "62": "g_winmninetyfive_receiver_inner/Sphere009",
+      "63": "g_winmninetyfive_receiver_inner/Sphere011",
+      "64": "g_winmninetyfive_receiver_inner/Rectangle021",
+      "65": "g_winmninetyfive_receiver_inner/Object007",
+      "66": "g_winmninetyfive_receiver_inner/Sphere014",
+      "67": "g_winmninetyfive_receiver_inner/Sphere016",
+      "68": "g_winmninetyfive_receiver_inner/Sphere017",
+      "69": "g_winmninetyfive_receiver_inner/Sphere019",
+      "70": "g_winmninetyfive_receiver_inner/Sphere022",
+      "71": "g_winmninetyfive_receiver_inner/Sphere032",
+      "72": "g_winmninetyfive_receiver_inner/frame z -1.5..-1.3",
+      "73": "g_winmninetyfive_receiver_inner/Sphere023",
+      "74": "g_winmninetyfive_receiver_inner/frame z -1.3..-0.9",
+      "75": "g_winmninetyfive_receiver_inner/Rectangle006",
+      "76": "g_winmninetyfive_receiver_inner/Rectangle008",
+      "77": "g_winmninetyfive_receiver_inner/ChamferCyl001",
+      "78": "g_winmninetyfive_receiver_inner/ChamferCyl002",
+      "79": "g_winmninetyfive_receiver_inner/hammer_spring1",
+      "80": "g_winmninetyfive_receiver_inner/hammer_spring",
+      "81": "g_winmninetyfive_receiver_inner/Sphere033",
+      "82": "g_winmninetyfive_receiver_inner/pCylinder1",
+      "83": "g_winmninetyfive_receiver_inner/rear_sight_base",
+      "84": "g_winmninetyfive_receiver_inner/rear_sight_aperture",
+      "85": "g_winmninetyfive_receiver_inner/Rectangle018",
+      "86": "g_winmninetyfive_sling_swivels/Rectangle016",
+      "87": "g_winmninetyfive_sling_swivels/Sphere025",
+      "88": "g_winmninetyfive_sling_swivels/Sphere026",
+      "89": "g_winmninetyfive_sling_swivels/Spring003",
+      "90": "g_winmninetyfive_sling_swivels/Capsule002",
+      "91": "g_winmninetyfive_sling_swivels/rear_swivel_screw",
+      "92": "g_winmninetyfive_sling_swivels/Object005",
+      "93": "g_winmninetyfive_sling_swivels/Capsule001",
+      "94": "g_winmninetyfive_trigger/Circle008",
+      "95": "g_winmninetyfive_trigger/Line024",
+      "96": "g_winmninetyfive_trigger/Spring001",
+      "97": "g_winmninetyfive_trigger/trigger",
+      "98": "g_winmninetyfive_trigger/Circle009",
+      "99": "g_winmninetyfive_trigger/Capsule013",
+      "100": "g_winmninetyfive_lever/Spring002",
+      "101": "g_winmninetyfive_lever/lever_latch",
+      "102": "g_winmninetyfive_lever/polySurface1",
+      "103": "g_winmninetyfive_lever/finger_lever z 0.5..0.9",
+      "104": "g_winmninetyfive_lever/polySurface2",
+      "105": "g_winmninetyfive_trigger_group/sear_spring1",
+      "106": "g_winmninetyfive_trigger_group/sear_spring",
+      "107": "g_winmninetyfive_trigger_group/sear",
+      "108": "g_winmninetyfive_trigger_group/sear_pin",
+      "109": "g_winmninetyfive_receiver/Capsule004",
+      "110": "g_winmninetyfive_receiver/ChamferCyl001",
+      "111": "g_winmninetyfive_receiver/ChamferCyl002",
+      "112": "g_winmninetyfive_receiver/Rectangle008",
+      "113": "g_winmninetyfive_receiver/Sphere005",
+      "114": "g_winmninetyfive_receiver/Sphere008",
+      "115": "g_winmninetyfive_receiver/Rectangle021",
+      "116": "g_winmninetyfive_receiver/Sphere012",
+      "117": "g_winmninetyfive_receiver/Rectangle018",
+      "118": "g_winmninetyfive_receiver/Sphere019",
+      "119": "g_winmninetyfive_receiver/Sphere022",
+      "120": "g_winmninetyfive_receiver/Sphere029",
+      "121": "g_winmninetyfive_receiver/Sphere032",
+      "122": "g_winmninetyfive_receiver/hammer_spring1",
+      "123": "g_winmninetyfive_receiver/hammer_spring",
+      "124": "g_winmninetyfive_receiver/frame z 0.3..0.7",
+      "125": "g_winmninetyfive_receiver/Rectangle006",
+      "126": "g_winmninetyfive_receiver/frame z 0.7..1.1",
+      "127": "g_winmninetyfive_receiver/Sphere023",
+      "128": "g_winmninetyfive_receiver/pCylinder1",
+      "129": "g_winmninetyfive_receiver/frame z 1.1..1.5",
+      "130": "g_winmninetyfive_receiver/Box015",
+      "131": "g_winmninetyfive_receiver/Sphere024",
+      "132": "g_winmninetyfive_receiver/Sphere018",
+      "133": "g_winmninetyfive_receiver/rear_sight_aperture",
+      "134": "g_winmninetyfive_receiver/rear_sight_base",
+      "135": "g_winmninetyfive_receiver/Object007",
+      "136": "g_winmninetyfive_receiver/Sphere013",
+      "137": "g_winmninetyfive_stock/Plane027",
+      "138": "g_winmninetyfive_stock/Sphere021",
+      "139": "g_winmninetyfive_stock/Plane026",
+      "140": "g_winmninetyfive_stock/Sphere027",
+      "141": "g_winmninetyfive_stock/Sphere028",
+      "142": "g_winmninetyfive_stock/buttplate",
+      "143": "g_winmninetyfive_stock/stock",
+      "144": "g_winmninetyfive_handguard_front/Cylinder003",
+      "145": "g_winmninetyfive_handguard_front/Cylinder013",
+      "146": "g_winmninetyfive_handguard_front/polySurface5",
+      "147": "g_winmninetyfive_handguard_front/polySurface7",
+      "148": "g_winmninetyfive_handguard_front/forend",
+      "149": "g_winmninetyfive_handguard_front/handguard"
+    }
+  },
+  "points_source": "model: ejection port (top opening behind the chamber), load (the top round under the charger guides), magwell (0.8 cm above the top round case_2), lever/trigger/hammer pivots (pCylinder1, Capsule004, Sphere023); firing and action hand inside the finger loop (fingers through the loop, as the lever is worked); support hand carried from the legacy drawing",
+  "allowHoles": {
+    "lever_open": [
+      [
+        888,
+        193,
+        899,
+        204,
+        "the lower tang's slot for the lever and trigger link: the link fills it at rest and drops 10.6 deg with the lever open (Shooting Times: the trigger drops and comes back as the lever is worked)"
+      ]
+    ]
+  }
 }

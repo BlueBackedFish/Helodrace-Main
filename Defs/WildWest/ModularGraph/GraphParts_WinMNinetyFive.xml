@@ -4,7 +4,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_WinMNinetyFive_Body</defName>
     <label>Frontier Arms M1895</label>
-    <description>The Frontier Arms M1895 as issued: a lever action strong enough for smokeless rifle rounds, its lever and finger loop under the receiver, a 28-inch barrel and a long forend.</description>
+    <description>The Frontier Arms M1895 in its musket pattern: a lever action strong enough for smokeless rifle rounds, its lever and finger loop under the receiver, charger guides on the receiver top, a 28-inch barrel, and a full-length forend and wooden handguard held by two barrel bands, the front one carrying a bayonet lug.</description>
     <family>WinMNinetyFive</family>
     <slot>receiver</slot>
     <actsAs><li>bolt</li><li>trigger_group</li><li>barrel</li><li>stock</li><li>pistol_grip</li><li>handguard</li></actsAs>
@@ -12,68 +12,83 @@
     <barrelLengthInches>28</barrelLengthInches>
     <burst>1</burst>
     <required>true</required>
-    <ejectionPort>1199.1,118.6</ejectionPort>
-    <chamberRound>1199.1,129</chamberRound>
-    <muzzle>2913.1,129.6</muzzle>
+    <ejectionPort>1077.9,74.9</ejectionPort>
+    <chamberRound>1077.9,83</chamberRound>
+    <muzzle>2633.2,83</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>872.6,380.5</firingHand>
+    <firingHand>650,304</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger</texPath>
-        <offset>964,240</offset>
-        <size>191,106</size>
-        <layer>1</layer>
-        <motion>Lever</motion>
-        <pivot>970.7,246.5</pivot>
-        <swing>10.6</swing>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Stock</texPath>
-        <offset>100,192</offset>
-        <size>928,381</size>
-        <layer>2</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever</texPath>
-        <offset>760,231</offset>
-        <size>414,219</size>
-        <layer>4</layer>
-        <motion>Lever</motion>
-        <pivot>1149.5,241.8</pivot>
-        <swing>-70</swing>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Hammer</texPath>
-        <offset>904,148</offset>
-        <size>103,51</size>
-        <layer>5</layer>
-        <motion>Hammer</motion>
-        <pivot>990.5,190.1</pivot>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Bolt</texPath>
-        <offset>1045,115</offset>
-        <size>258,36</size>
-        <layer>6</layer>
+        <offset>862,67</offset>
+        <size>257,49</size>
+        <layer>1</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Receiver</texPath>
-        <offset>934,92</offset>
-        <size>484,186</size>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed1</texPath>
+        <offset>936,109</offset>
+        <size>212,84</size>
+        <layer>2</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Hammer</texPath>
+        <offset>797,51</offset>
+        <size>74,119</size>
+        <layer>3</layer>
+        <motion>Hammer</motion>
+        <pivot>853.9,151.5</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_LeverInner</texPath>
+        <offset>648,83</offset>
+        <size>455,264</size>
+        <layer>4</layer>
+        <motion>Lever</motion>
+        <pivot>1086.3,98.3</pivot>
+        <swing>-70</swing>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed2</texPath>
+        <offset>928,47</offset>
+        <size>1707,171</size>
+        <layer>5</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed3</texPath>
+        <offset>310,50</offset>
+        <size>1213,400</size>
         <layer>7</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body</texPath>
-        <offset>1011,60</offset>
-        <size>1901,179</size>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger</texPath>
+        <offset>783,148</offset>
+        <size>131,126</size>
         <layer>8</layer>
+        <motion>Lever</motion>
+        <pivot>792.9,220.7</pivot>
+        <swing>10.6</swing>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever</texPath>
+        <offset>648,83</offset>
+        <size>455,264</size>
+        <layer>9</layer>
+        <motion>Lever</motion>
+        <pivot>1086.3,98.3</pivot>
+        <swing>-70</swing>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body</texPath>
+        <offset>98,50</offset>
+        <size>2408,385</size>
+        <layer>10</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>winmninetyfive_magwell</type><point>1289.9,232.5</point></li>
+      <li><type>winmninetyfive_magwell</type><point>1005.7,102.3</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -85,20 +100,20 @@
     <slot>magazine</slot>
     <massKg>0.1</massKg>
     <capacity>5</capacity>
-    <magazineRound>1289.9,251.7</magazineRound>
+    <magazineRound>1005.7,121.5</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine</texPath>
-        <offset>1165,218</offset>
-        <size>255,126</size>
-        <layer>3</layer>
+        <offset>918,105</offset>
+        <size>242,150</size>
+        <layer>6</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>winmninetyfive_magwell</type>
         <positions>true</positions>
-        <anchor>1289.9,232.5</anchor>
+        <anchor>1005.7,102.3</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

@@ -44,7 +44,7 @@
 | `HD_Gun_M4A1_Weapon`, `HD_Gun_MK18_Weapon` | M4A1, MK18 | 그래프(AR-15) | `m4_carbine` | 일치 / 근사 | |
 | `HD_Gun_M27IAR_Weapon` | M27 IAR | 그래프(AR-15) | `hk_416` | 근사 | M27은 HK416 계열. 사용자 지침의 M27 작업은 Tarkov `.blend`를 썼다 |
 | `HD_Gun_Henry_Weapon` | Henry rifle | 애니메이션 전용(K) | `henry_leveract_rifle` | 일치 | `bolt`, `carrier`, `carrier_feed_lever`가 있다. 노리쇠 노출 대조에 바로 쓸 수 있다 |
-| `HD_Gun_WinMNinetyFive_Weapon` | Frontier Arms M1895 | 애니메이션 전용(K, Step 11) | `winchester_1895` | 일치 | 레버 축과 노리쇠를 사진 대조로 고쳤다. 모델로 다시 확인할 것 |
+| `HD_Gun_WinMNinetyFive_Weapon` | Frontier Arms M1895 | 애니메이션 전용(K, Step 11) | `winchester_1895` | 일치 | 머스킷형으로 W 전환했다(2026-12-17). 레버·방아쇠·공이치기 축은 모델 핀이다 |
 | `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 참호형으로 쓴다(2026-12-17 사용자 결정) |
 | `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
 | `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | A4는 가늠자가 없고 조준경이 있다. 모델의 조준경 형식은 확인해야 한다 |
@@ -658,7 +658,7 @@ Graylock M1903(`SprMThree`, 모델 `springfield_m1903`)의 그림을 구형 Krit
 | 총기 | 초안에서 본 문제 | 정할 것 |
 |---|---|---|
 | Henry | 모델이 1860 Henry가 아니다. 황동 프레임이 아닌 강철 프레임이고, 총열과 따로 짧은 탄창관이 있으며, 총 모양이 현대식 레버 액션이다. §1-2의 "일치"는 틀렸다 | K 유지 또는 모델 형식 확인 |
-| M1895 | 모델은 군용 머스킷형이다(총열 띠·착검 돌기·긴 총열). 구형 그림은 반 앞나무 스포츠형이다. 앞나무·총열덮개가 금속으로 칠해졌다 | 어느 형식을 따를지 |
+| M1895 | 모델은 군용 머스킷형이다(총열 띠·착검 돌기·긴 총열). 구형 그림은 반 앞나무 스포츠형이다. 앞나무·총열덮개가 금속으로 칠해졌다 | 머스킷형으로 전환 완료 (아래 결과) |
 | M1897 | 앞나무·총열덮개가 황동색으로 칠해졌다(재질 이름 판정 오류). 구형 그림은 방열 덮개와 착검 돌기가 있는 참호형인데 `init`이 `custom_trench_gun`을 뺐다 | 참호형으로 전환 완료 (아래 결과) |
 | M1918A2 | 옆이 아니라 위에서 본 투영이 나왔다. 축 판정이 틀렸고(양각대가 위아래로 펼쳐져 보인다) 보는 축을 고쳐야 한다 | 전환 완료 (아래 결과) |
 
@@ -747,4 +747,49 @@ Frontier Arms M1897(`M1897`, 모델 `winchester_1897`)의 그림을 WOG 투영�
 - **G3 사용자 검수가 아직이다.** 펌프 동작과 노리쇠가 뒤로 나오는 모습을 게임에서 봐야 한다.
 - 공이치기는 엔진 공통 각도(−90°)로 젖혀진다. 실물 1897은 노리쇠가 공이치기를 눌러 덮으므로 각도가 다를 수 있다.
 - 탄 운반판은 옆에서 가려져 움직이지 않는다. 노리쇠 잠금 블록이 기울어지는 동작도 그리지 않았다.
+- 애니메이션은 legacy_anim 임시 동작이다.
+
+#### M1895 머스킷형 W 전환 결과 (2026-12-17)
+
+Frontier Arms M1895(`WinMNinetyFive`, 모델 `winchester_1895`)의 그림을 WOG 투영으로 바꿨다. 사용자 결정(2026-12-17)으로 모델대로 머스킷형이다. 구형 그림은 스포츠형이었지만 설명문의 "28인치 총열, 긴 앞총대"는 머스킷형과 맞는다. 마감은 blued다. 순서는 M1897과 같다.
+
+**자료 조사:**
+- 작동: 레버가 노리쇠를 직접 뒤로 민다. 1894처럼 노리쇠 뒤를 잠근다. 레버가 방아쇠와 이어져 있어 레버를 조작할 때마다 방아쇠가 내려갔다 돌아온다. 상자형 탄창이 기관부 아래에 있고, 위에서 채운다. ([Shooting Times](https://www.shootingtimes.com/editorial/winchester-model-1895-review/367432), [American Rifleman, Rifleman Review](https://www.americanrifleman.org/content/rifleman-review-winchester-model-1895), [Wikipedia](https://en.wikipedia.org/wiki/Winchester_Model_1895), [Forgotten Weapons](https://www.forgottenweapons.com/winchester-lever-action-development-model-1895/))
+- 머스킷형: 28인치 총열, 나무 총열덮개까지 덮은 긴 총대, 총열 띠 두 개. 미군 1898년 계약분은 앞 띠에 착검 돌기가 있다. 러시아 계약분(7.62×54R)에는 클립 장전 가이드가 있다. ([Gun Digest](https://gunvalues.gundigest.com/winchester-repeating-arms/16048/model-1895/), [College Hill Arsenal](https://collegehillarsenal.com/us-military-winchester-m-1895-rare?tag=95), [American Rifleman, Russian Musket](https://www.americanrifleman.org/articles/winchester-model-1895-russian-musket))
+
+**작동 부품 목록** (모델 물체, cm):
+
+| 부품 | 움직임 | 모델 물체 |
+|---|---|---|
+| 노리쇠 | 뒤로 8.0 cm (BoltCarrier) | `bolt`(10.6..20.8), 공이·추출기·배출기·공이 잠금 |
+| 레버 | `pCylinder1`(11.65, 14.63) 축 −70° (Lever) | `finger_lever`, `lever_latch`과 핀·스프링, 링크 앞 핀 `polySurface1`. 먼 벽은 `lever_inner` |
+| 방아쇠와 링크 | 아래 탱 핀 `Capsule004`(23.85, 9.53) 축 10.6° (Lever) | `trigger`, `Circle009`/`Circle008`(링크), 핀·스프링 |
+| 공이치기 | `Sphere023`(21.31, 12.41) 축 (Hammer) | `hammer`, 부속 핀 |
+| 뒤 잠금 블록 | 고정 | `Rectangle006`/`Rectangle008`: 기관부 벽 안에서 내려가 옆에서 보이지 않는다 |
+| 탄 받침·급탄 레버 | 고정 | `carrier`, `carrier_cam_lever`: 탄창 안 |
+| 머스킷 부품 | 고정 | `forend`·`handguard`(나무)와 금속 고정쇠, 띠 `Object004`(앞, 착검 돌기)·`Box014`(뒤)와 멜빵 고리, 클립 가이드 `Box015`/`Box016` |
+
+- 후퇴 거리: 기관부 위는 10.6 cm부터 뒤로 열려 있다. 클립을 눌러 넣으려면 노리쇠 면(10.6)이 클립 가이드 뒤 끝(18.6)을 지나야 하므로 8.0 cm다(맨 위 탄 뒤 끝은 18.2). 이때 노리쇠 뒤 끝은 손목 위로 나온다.
+- 모델의 공이치기는 내려앉은 상태다(공이 뒤끝 20.91에 닿음). 엔진 규약과 같다.
+- 방아쇠 링크는 레버 판에 고정되어 있지 않다. 레버를 연 위치에서 링크 앞 핀까지의 거리가 링크 길이와 맞지 않는다(5.1 → 12.7 cm). 그래서 옛 spec의 10.6°(조금 내려갔다 돌아옴)를 유지했다.
+
+**대응 지도 수정** (`ArtSource/WinMNinetyFiveVector/wog_map.json`, `auto.hand`):
+- 레버·방아쇠 링크·공이치기를 리시버에서 각자의 그룹으로 옮겼다. 링크를 나무로 칠한 것을 금속으로 되돌렸다. 손으로 정한 물체는 `auto.unnamed`에서 빼서 구형 그림 재질 판정이 덮어쓰지 않게 했다.
+- 앞총대·총열덮개를 `handguard_front`(나무)로 옮기고 고정쇠는 금속으로 했다. 총열 띠·멜빵 고리·가늠쇠는 총열 파츠다.
+- 뒤 잠금 블록과 그 핀, 공이치기 스프링: 리시버(고정)
+- `wg_sign`(WOG 로고판), `case_fired`, `gas_anim`, `custom_clip`은 뺐다.
+- `pivots`: lever·lever_inner `pCylinder1`, trigger `Capsule004`, hammer `Sphere023`
+
+**결과:**
+- 파츠 순서: `bolt` < `fixed_1` < `hammer` < `lever_inner` < `fixed_2` < `magazine`(고정) < `fixed_3` < `trigger` < `lever` < `body`
+- 모델에서 정한 점: 배출구(약실 뒤 위 열림), 장전(클립 가이드 아래 맨 위 탄), 탄창 입구(맨 위 탄 `case_2`보다 0.8 cm 위), 세 회전축. 사수 손·조작 손은 손가락 고리 안으로 옮겼고, 받침 손은 옛 그림에서 옮겼다.
+- `allowHoles.lever_open`: 아래 탱의 레버·링크 홈. 쉬는 자세에서는 링크가 채우고 레버를 열면 링크가 내려가 비친다.
+- 설명문을 머스킷형 장비(긴 앞총대와 총열덮개, 띠 두 개, 착검 돌기, 클립 가이드)에 맞춰 영어·한국어로 고쳤다.
+- `check_art`: 실패 0. selftest: 실패 0. 구형 실루엣 IoU 0.486(스포츠형 그림과 비교라 낮다).
+- 게임 검사: 첫 실행(`m95w1`)은 M1895와 무관한 "A scoped rifle fires aimed single shots after settling for two seconds"(M16A2+TA11 사거리 x1.00, 기대 1.15) 하나가 실패해 멈췄다. 같은 작업 트리로 다시 돌린 `m95w2`는 PASS 869, FAIL 0이다. 시간에 따라 갈리는 검사로 보인다. 로그에 M1895 오류는 없다.
+
+**남은 것:**
+- **G3 사용자 검수가 아직이다.** 레버를 연 자세와 장전 애니메이션을 게임에서 봐야 한다.
+- 방아쇠 링크 각도(10.6°)는 옛 그림에서 잰 값이다. 레버를 열 때 실제 링크가 어떻게 움직이는지는 자료로 확인하지 못했다.
+- 조준 사수 검사(M16A2+TA11)가 가끔 실패하는 원인은 따로 봐야 한다.
 - 애니메이션은 legacy_anim 임시 동작이다.
