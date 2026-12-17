@@ -126,6 +126,8 @@ class Spec:
         screen), about the .kra canvas centre. span_kra and bore_kra_y are read on the levelled drawing;
         every other .kra point is given as drawn."""
         t = np.radians(self.raw.get("tilt_deg", 0.0))
+        if not t:
+            return np.eye(3)
         with open(os.path.join(self.dir, "kra_extract", "shapes.json"), encoding="utf-8") as f:
             cx, cy = json.load(f)["canvas_px"]
         cx, cy = cx / 2, cy / 2
@@ -189,8 +191,65 @@ def layout(spec, shapes):
     return bore_y, (w, h)
 
 
+def source_shapes(spec):
+    """The drawing's shapes as [(layer, opacity, element, matrix to drawing px)] in shape-number order.
+
+    From the .kra file, or with ``wog`` {"svg"} from a drawing traced from the World of Guns model
+    (wog_trace.py): each model object's sub-group of a part group is one shape, numbered bottom first in
+    document order, its layer the part group's id. Its "drawing px" are that SVG's canvas px, so span_kra and
+    bore_kra_y are its BUTT_X to MUZZLE_X and BORE_Y and every *_kra point is a canvas point of it."""
+    if spec.get("wog"):
+        root = ET.parse(os.path.join(REPO, spec["wog"]["svg"])).getroot()
+        out = []
+        for g in root.iter(q("g")):
+            gid = g.get("{%s}label" % INK_NS) or ""
+            if not gid.startswith("g_") or g.get("{%s}groupmode" % INK_NS) == "layer":
+                continue
+            for sub in g.findall(q("g")):
+                out.append((gid, 1.0, sub, np.eye(3)))
+        return out
+    return load_shapes(os.path.join(KRA_DIR, spec["kra"]))[1]
+
+
+ARC_PARAMS = re.compile(r"A\s*[-\d.eE]+[ ,]+[-\d.eE]+\s+[-\d.eE]+\s+[01][ ,]*[01][ ,]*")
+
+
+def _wog_legacy(spec):
+    """The legacy picture's placement of a traced drawing's build (``wog`` {"dims"}): relative to BUTT_X and BORE_Y,
+    so it holds on this canvas too."""
+    w = spec.get("wog") or {}
+    if not w.get("dims"):
+        return None
+    with open(os.path.join(REPO, w["dims"]), encoding="utf-8") as f:
+        return json.load(f).get("legacy")
+
+
+def svg_box(el):
+    """[x0, y0, x1, y1] of the paths and circles under an element (path points and arc ends, no transforms)."""
+    xs, ys = [], []
+    for e in el.iter():
+        tag = e.tag.split("}")[-1]
+        if tag == "path":
+            d = ARC_PARAMS.sub(" ", e.get("d", ""))
+            nums = [float(v) for v in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", d)]
+            xs += nums[0::2]
+            ys += nums[1::2]
+        elif tag == "circle":
+            cx, cy, r = (float(e.get(k, 0)) for k in ("cx", "cy", "r"))
+            xs += [cx - r, cx + r]
+            ys += [cy - r, cy + r]
+    return [min(xs), min(ys), max(xs), max(ys)] if xs else None
+
+
+def shape_names(spec):
+    """{shape number: "part/object"} of a traced drawing (``wog``), for the spec and the brief."""
+    return {n: "%s/%s" % (layer, el.get("{%s}label" % INK_NS)) for n, (layer, _, el, _) in enumerate(source_shapes(spec))}
+
+
 def shape_boxes(spec):
     """Each shape's box on the levelled drawing (its .kra box corners turned by ``Spec.straighten``)."""
+    if spec.get("wog"):
+        return {n: b for n, (_, _, el, _) in enumerate(source_shapes(spec)) for b in [svg_box(el)] if b}
     with open(os.path.join(spec.dir, "kra_extract", "shapes.json"), encoding="utf-8") as f:
         data = json.load(f)
     r = spec.straighten()
@@ -230,7 +289,7 @@ def art(family):
     from svg_scaffold import scaffold
 
     spec = Spec(family)
-    (_, shapes, _) = load_shapes(os.path.join(KRA_DIR, spec["kra"]))
+    shapes = source_shapes(spec)
     bore_y, canvas = layout(spec, shapes)
     a = spec.matrix(bore_y)
     drop = {int(n) for n in spec.get("drop", {})}
@@ -266,10 +325,13 @@ def art(family):
         "canvas_px": list(canvas),
         "reference": {"overall_length": {"cm": spec["length_cm"]},
                       "source": spec.get("length_source", "published overall length; every other length from the legacy shapes")},
-        "legacy": {"png": spec["legacy_png"], "span_px": spec["span_kra"], "real": {"cm": spec["length_cm"]},
+        "legacy": _wog_legacy(spec) or {"png": spec["legacy_png"], "span_px": spec["span_kra"], "real": {"cm": spec["length_cm"]},
                    "anchor_legacy": [spec["span_kra"][0], spec["bore_kra_y"]], "anchor_canvas": "BUTT_X,BORE_Y",
                    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"},
-        "kra": {"file": ".texture/" + spec["kra"], "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"},
+        "kra": ({"file": ".texture/" + spec["kra"], "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"}
+                if not spec.get("wog") else
+                {"file": spec["wog"]["svg"], "note": "traced from the World of Guns model (wog_auto.py build); one shape per "
+                 "model object, numbered bottom first; moving shapes in anim_spec.json"}),
         "datums": {"BUTT_X": BUTT_X, "MUZZLE_X": {"from": "BUTT_X", "cm": spec["length_cm"]}, "BORE_Y": bore_y},
         "dims": {"bolt_travel": {"cm": spec["travel_cm"], "source": spec.get("travel_source", "anim_spec.json")}},
         "poses": poses,
@@ -300,7 +362,7 @@ def art(family):
         gid = spec.key(name)
         groups[name] = ET.SubElement(layer, q("g"), {"id": gid, "{%s}label" % INK_NS: gid})
     levelled, turn = spec.level()
-    edited = edit_shapes(spec, shapes)
+    edited = {} if spec.get("wog") else edit_shapes(spec, shapes)   # traced drawings are already level and square
     scale = a @ np.linalg.inv(spec.straighten())   # levelled .kra px -> canvas
     for n, (_, op, el, m) in enumerate(shapes):
         if n in drop:

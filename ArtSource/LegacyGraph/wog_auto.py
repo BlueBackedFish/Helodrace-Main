@@ -10,6 +10,7 @@ Stages (each reads the wog_extract.py output folder):
   derive   slices and split, draw order, cut_behind, grooves, legacy paint lines and flat_levels from the projections
   dims     dimensions.json from the model (canvas, datums, legacy placement kept or fitted)
   build    init, dims, scaffold, derive, trace and export into a work folder
+  anim-spec  anim_spec.json for legacy_anim.py from a build (moving parts, order and points carried over)
   compare-art  two exported texture sets (svg_extract.py --out): per-part silhouette IoU and colour match
 
 Decisions the rules cannot make are listed under "review" in the report (Docs §4 S2, gate G1).
@@ -1350,6 +1351,162 @@ def cmd_build(args):
     print("built into", work)
 
 
+# --- anim-spec: a traced build into legacy_anim.py (Docs §4 S8) -----------------------------------
+# W roles -> the legacy_anim motion that carries them
+ANIM_MOTION = {"bolt": ("BoltCarrier", "ChargingHandle"), "op_rod": ("BoltCarrier", "ChargingHandle"),
+               "op_rod_spring": None, "charging_handle": ("ChargingHandle", "BoltCarrier"),
+               "trigger": ("Trigger",), "lever": ("Lever",),
+               "magazine": ("magazine",), "magazine_rounds": ("magazine",), "follower": ("magazine",),
+               "clip": ("magazine",), "clip_rounds": ("magazine",)}
+HANDLE_NAMES = re.compile(r"handle|knob|^sphere", re.I)   # a bolt handle's ball is often a bare sphere
+
+
+def cmd_anim_spec(args):
+    """anim_spec.json for legacy_anim.py from a traced build: the shapes are the build's model objects; each
+    moving part of the existing spec takes the objects whose W part carries that motion (a BoltHandle part the
+    bolt's handle and knob objects); the rest are fixed, split into runs in the build's drawing order so the
+    moving parts keep their place in it; the hand, port and pivot points are carried from the old canvas onto
+    the new one (same butt, same scale, bore to bore). The traced SVG and dimensions are copied next to it."""
+    import shutil
+    import legacy_anim as la
+    work = os.path.abspath(args.work)
+    fam = args.family
+    paths = family_paths(fam)
+    old_path = args.spec or os.path.join(paths["dir"], "anim_spec.json")
+    with open(old_path, encoding="utf-8") as f:
+        old = json.load(f)
+    with open(os.path.join(work, "dimensions.json"), encoding="utf-8") as f:
+        wd = json.load(f)
+    with open(paths["dimensions"], encoding="utf-8") as f:
+        od = json.load(f)
+    repo = os.path.dirname(os.path.dirname(HERE))
+    svg_rel = os.path.relpath(os.path.join(paths["dir"], "wog", fam.lower() + "_traced.svg"), repo).replace("\\", "/")
+    dims_rel = svg_rel.replace("_traced.svg", "_traced_dimensions.json")
+    os.makedirs(os.path.join(repo, os.path.dirname(svg_rel)), exist_ok=True)
+    shutil.copyfile(os.path.join(work, fam.lower() + ".svg"), os.path.join(repo, svg_rel))
+    shutil.copyfile(os.path.join(work, "dimensions.json"), os.path.join(repo, dims_rel))
+
+    review = []
+    # old .kra points -> old canvas -> new canvas
+    ospec = la.Spec.__new__(la.Spec)
+    ospec.family, ospec.dir, ospec.raw = fam, paths["dir"], old
+    ospec.k = old["length_cm"] * la.PX_PER_CM / (old["span_kra"][1] - old["span_kra"][0])
+    obore = od["datums"]["BORE_Y"]
+    wb = wd["datums"]["BORE_Y"]
+
+    def carry(p):
+        x, y = ospec.kra_to_canvas(p, obore)
+        return [round(x, 1), round(y - obore + wb, 1)]
+
+    new = {k: v for k, v in old.items() if k not in (
+        "kra", "tilt_deg", "drop", "edit_shapes", "cut_shapes", "barrel_level", "body_backing_kra", "order",
+        "span_kra", "bore_kra_y", "points_kra", "allowGaps", "allowGaps_note", "length_cm", "length_source", "parts")}
+    muzzle_cm = wd["datums"]["MUZZLE_X"]["cm"]
+    new["wog"] = {"svg": svg_rel, "dims": dims_rel, "model": args.model or "",
+                  "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"}
+    new["length_cm"] = muzzle_cm
+    new["length_source"] = "WOG model, butt to muzzle"
+    new["span_kra"] = [wd["datums"]["BUTT_X"], round(wd["datums"]["BUTT_X"] + muzzle_cm * la.PX_PER_CM, 1)]
+    new["bore_kra_y"] = wb
+    new["points_kra"] = {k: carry(v) for k, v in old["points_kra"].items()}
+
+    # shapes and their anim part
+    new["wog"]["svg"] = svg_rel
+    spec = la.Spec.__new__(la.Spec)
+    spec.raw = new
+    shapes = la.source_shapes(spec)
+    by_motion = {}
+    for name, p in old["parts"].items():
+        key = "magazine" if name == "magazine" else p.get("motion")
+        if key:
+            by_motion.setdefault(key, name)
+    fixed_mag = old["parts"].get("magazine", {}).get("fixed")
+    owner = []
+    for layer, _, el, _ in shapes:
+        role = layer.split("_", 2)[-1]
+        obj = el.get("{http://www.inkscape.org/namespaces/inkscape}label") or ""
+        target = None
+        if role in ("bolt", "op_rod", "charging_handle") and HANDLE_NAMES.search(obj) and "BoltHandle" in by_motion:
+            target = by_motion["BoltHandle"]
+        else:
+            for m in ANIM_MOTION.get(role) or ():
+                if m in by_motion and not (m == "magazine" and fixed_mag and role != "magazine"):
+                    target = by_motion[m]
+                    break
+        owner.append(target)
+    # runs in drawing order; a moving part split into several runs keeps its biggest one
+    runs = []
+    for n, o in enumerate(owner):
+        if runs and runs[-1][0] == o:
+            runs[-1][1].append(n)
+        else:
+            runs.append([o, [n]])
+    keep = {}
+    for i, (o, ns) in enumerate(runs):
+        if o is not None and (o not in keep or len(ns) > len(runs[keep[o]][1])):
+            keep[o] = i
+    order, parts, fixed_runs = [], {}, []
+    pending = []
+    for i, (o, ns) in enumerate(runs):
+        if o is None:
+            pending += ns
+            continue
+        if keep[o] != i:
+            review.append("%s: %d shape(s) drawn apart from the rest of it in the traced order, moved to its main run"
+                          % (o, len(ns)))
+            continue
+        if pending:
+            fixed_runs.append(pending)
+            order.append(None)
+            pending = []
+        order.append(o)
+    if pending:
+        fixed_runs.append(pending)
+        order.append(None)
+    for o, i in keep.items():
+        parts[o] = dict(old["parts"][o], shapes=sorted(n for j, (oo, ns) in enumerate(runs) if oo == o for n in ns))
+        if parts[o].get("pivot_kra"):
+            parts[o]["pivot_kra"] = carry(parts[o]["pivot_kra"])
+        parts[o].pop("draw_kra", None)
+    for name, p in old["parts"].items():
+        if name not in parts and p.get("motion") or name == "magazine" and name not in parts:
+            review.append("%s (%s): no traced object carries it; drawn nowhere" % (name, p.get("motion", "magazine")))
+    # the biggest fixed run is the body (every shape not listed); the others are fixed groups
+    big = max(range(len(fixed_runs)), key=lambda i: len(fixed_runs[i])) if fixed_runs else None
+    names = []
+    k = 0
+    for o in order:
+        if o is None:
+            if k == big:
+                names.append("body")
+            else:
+                nm = "fixed_%d" % (sum(1 for x in names if x.startswith("fixed_")) + 1)
+                parts[nm] = {"shapes": fixed_runs[k]}
+                names.append(nm)
+            k += 1
+        else:
+            names.append(o)
+    new["parts"] = {n: parts[n] for n in names if n in parts}
+    new["order"] = names
+    # anti-aliased hairlines where separately exported groups meet: every pair of groups
+    new["allowGaps"] = [["g_%s_%s" % (fam.lower(), a), "g_%s_%s" % (fam.lower(), b)]
+                        for i, a in enumerate(names) for b in names[i + 1:]]
+    new["allowGaps_note"] = "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+    new["auto"] = {"tool": "wog_auto.py anim-spec", "review": review,
+                   "shapes": {str(n): "%s/%s" % (l, e.get("{http://www.inkscape.org/namespaces/inkscape}label"))
+                              for n, (l, _, e, _) in enumerate(shapes)}}
+    out = args.out or old_path
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(new, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print("order:", " < ".join(names))
+    for o in keep:
+        print("%s: %d shapes" % (o, len(new["parts"][o]["shapes"])))
+    for r in review:
+        print("review:", r)
+    print("->", out)
+
+
 def _placed(tex_dir):
     from PIL import Image
     with open(os.path.join(tex_dir, "manifest.json"), encoding="utf-8") as f:
@@ -1478,6 +1635,13 @@ def main():
     bd.add_argument("--inkscape-python", default="python", help="interpreter that can run Inkscape exports")
     bd.add_argument("--tail", type=int, default=6)
     bd.set_defaults(fn=cmd_build)
+    an = sub.add_parser("anim-spec")
+    an.add_argument("family")
+    an.add_argument("--work", required=True, help="a wog_auto.py build folder")
+    an.add_argument("--model", help="WOG model name, recorded")
+    an.add_argument("--spec", help="the existing anim_spec.json (default the family's)")
+    an.add_argument("--out", help="write here instead of over the existing anim_spec.json")
+    an.set_defaults(fn=cmd_anim_spec)
     c = sub.add_parser("compare-art")
     c.add_argument("a", help="exported texture folder with manifest.json")
     c.add_argument("b")

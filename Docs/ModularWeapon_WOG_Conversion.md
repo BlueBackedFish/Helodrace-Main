@@ -391,7 +391,7 @@ python -I ArtSource/LegacyGraph/selftest.py
 - 비모딩 구형 총기(2026-12-16 사용자 결정): 파츠를 여럿으로 나누지 않고 애니메이션만 붙인다.
   - 본체 하나와 작동부만 둔다.
   - `legacy_anim.py`의 frame, 파츠, 클립 생성기를 쓴다. 입력은 그 총의 `anim_spec.json`이다.
-  - 그림만 W 투영 SVG에서 렌더한 것으로 바꾼다. 투영 SVG와 이 생성기를 잇는 작업은 구현 필요다.
+  - 그림만 W 투영 SVG에서 렌더한 것으로 바꾼다. `wog_auto.py build` 다음에 `wog_auto.py anim-spec <Family> --work <폴더>`, `legacy_anim.py art`, `legacy_anim.py defs` 순서로 돌린다(아래 "legacy_anim 연결 결과").
 - 모딩 총기(M1, M14 계열): M1 계획서 Step 3 절차.
 - 게임 검사:
 
@@ -449,7 +449,7 @@ python3 -P ArtSource/LegacyGraph/wog_auto.py build <Family> --wog <풀어 둔 �
 | 8. 명암선 | 완료 | 구형 그림에서 목재 밝음/어두움 경계를 열마다 재고, 목재 높이 비율로 옮긴다. 중앙값 41 px와 RDP 4 px로 다듬는다. 단계는 구형 명도에 가까운 사다리 단계다. |
 | 재질(추가) | 완료 | 이름 규칙이 없는 고정 파츠 물체는 구형 그림 위에서 보이는 화소의 70% 이상이 목재색이면 목재, 15% 이하면 금속으로 정한다. 그 사이이면서 2000 px 이상이면 검토 목록에 넣는다. |
 | 치수표(추가) | 완료 | 기존 `dimensions.json`의 캔버스에 모델이 들어가면 캔버스·기준선·구형 그림 배치를 그대로 쓴다. 없으면 모델에서 재고, 구형 그림을 실루엣이 가장 많이 겹치는 위치에 놓는다. |
-| 9. legacy_anim 연결 | **안 함** | |
+| 9. legacy_anim 연결 | 완료 (아래 결과) | `wog_auto.py anim-spec`와 `legacy_anim.py`의 `wog` 그림 원본 |
 | 10. 투영 총구 끝면 | **안 함** | |
 
 **M1 처음부터 재생성 (손 설정 없음, `build` 한 번, 약 1분 30초):**
@@ -516,4 +516,43 @@ python3 -P ArtSource/LegacyGraph/wog_auto.py build <Family> --wog <풀어 둔 �
 **남은 과제:**
 - 조준 구멍처럼 면이 2개뿐인 작은 곡선은 직선으로 남는다(`ARC_MIN_SEGS` 3).
 - legacy_anim 연결(9)
+- 투영 총구 끝면(10)
+
+#### legacy_anim 연결 결과 (2026-12-17)
+
+**`legacy_anim.py`에 추가한 것:** `anim_spec.json`에 `wog` {"svg", "dims"}가 있으면 Krita 파일 대신 투영 SVG에서 도형을 읽는다(`source_shapes`).
+- 모델 물체 하나(파츠 그룹 안의 하위 그룹)가 도형 하나다. 번호는 문서 순서대로 아래부터 매긴다.
+- "kra px"는 그 SVG의 캔버스 px다. 그래서 `span_kra`는 BUTT_X부터 MUZZLE_X까지, `bore_kra_y`는 BORE_Y이고 배율 k는 1이다.
+- 상자는 경로 점과 호 끝점에서 잰다(`svg_box`). 투영 그림은 이미 수평이고 총구 끝면도 정리되어 있어 `edit_shapes`는 건너뛴다.
+- 구형 그림 배치는 빌드의 `dimensions.json`에서 가져온다.
+- 기울기가 0이면 `kra_extract`를 읽지 않는다.
+- Krita 방식의 결과는 바뀌지 않는다. M1903으로 다시 돌려 확인했다.
+
+**`wog_auto.py anim-spec <Family> --work <build 폴더>`:**
+1. 기존 `anim_spec.json`을 바탕으로 새 스펙을 쓴다.
+2. 투영 SVG와 치수표는 `ArtSource/<Family>Vector/wog/<family>_traced*.`로 복사한다.
+3. 움직이는 파츠는 W 역할로 정한다:
+
+   | W 역할 | legacy_anim 파츠 |
+   |---|---|
+   | bolt·op_rod·charging_handle | BoltCarrier/ChargingHandle 파츠 |
+   | 이름이 handle·knob·sphere로 시작하는 물체 | BoltHandle 파츠 |
+   | trigger | Trigger |
+   | lever | Lever |
+   | magazine 계열 | magazine. 고정 탄창이면 magazine 물체만 |
+
+4. 나머지는 고정이다. 투영 그림의 그리는 순서대로 묶음을 나누고, 가장 큰 묶음을 `body`, 나머지를 `fixed_N`으로 한다. 움직이는 파츠가 여러 묶음에 흩어져 있으면 가장 큰 묶음 자리로 모으고 검토 목록에 적는다.
+5. 손·배출구·탄창 입구·회전축 점은 옛 캔버스에서 새 캔버스로 옮긴다(개머리판 끝과 배율이 같고, 총열 축끼리 맞춘다).
+6. `allowGaps`는 모든 그룹 쌍에 둔다. 따로 내보낸 그룹이 맞닿는 곳의 안티에일리어싱 실선 때문이다.
+
+**M1903으로 끝까지 시험** (`build` → `anim-spec` → `art` → `defs` → 게임 검사; 시험 뒤 M1903 파일은 모두 원래대로 돌림):
+- 파츠: `body` < `trigger` < `magazine`(고정) < `fixed_1`(개머리판 쪽) < `bolt`, 그리고 `bolt_handle`. 볼트 물체 15개, 손잡이 공 1개.
+- `check_art`: 실패 0. 볼트 후퇴 자세에서 볼트와 손잡이가 함께 물러난다.
+- 게임 검사: PASS 862, FAIL 0.
+  - 기준 863보다 1 적다. 옛 Lower·Upper 텍스처 두 장이 Fixed1 한 장이 되어 텍스처 읽기 검사가 하나 줄었다.
+  - 로그의 TraderKindDef 참조 오류 2건은 작업 중인 무역 Def 변경 때문이고 이 작업과 무관하다.
+- M1903을 이 경로로 실제 전환하지는 않았다. 상부 핸드가드가 금속으로 남고(재질 검토 항목), 손잡이 줄기가 `bolt` 메시에 붙어 있어 손잡이 회전은 공만 돈다. 전환 전에 `map`·`objects`를 고치고 G3 검수를 받아야 한다.
+
+**남은 과제:**
+- 손잡이가 볼트 메시와 한 덩어리인 모델의 손잡이 분리
 - 투영 총구 끝면(10)
