@@ -1277,7 +1277,10 @@ def cmd_dims(args):
     }
     if kept_canvas:
         # with the canvas: the barrel datums the Defs were made for; the model fills in missing ones
-        dims["datums"] = dict(dims["datums"], **old["datums"])
+        # barrel datums not measured on the model (a legacy length) give way to the model's
+        kept = {k: v for k, v in old["datums"].items()
+                if k not in ("CHAMBER_X", "MUZZLE_X") or "WOG model" in str(v.get("source", "") if isinstance(v, dict) else "")}
+        dims["datums"] = dict(dims["datums"], **kept)
     dims.update({
         "parts": {p: {"method": "W", "notes": "traced from the WOG model"} for p in cfg["map"]},
     })
@@ -1339,7 +1342,13 @@ def cmd_build(args):
             sys.exit("failed: %s" % " ".join(cmd))
 
     up = [sys.executable, "-P"]
-    run(up + [me, "init", fam, "--wog", args.wog, "--model", args.model, "--out", mp, "--force"], up[0])
+    if args.map:
+        # a corrected map (hand review of init's draft): derive refills its derived keys, the rest is kept
+        import shutil
+        shutil.copyfile(args.map, mp)
+        print("> map", args.map)
+    else:
+        run(up + [me, "init", fam, "--wog", args.wog, "--model", args.model, "--out", mp, "--force"], up[0])
     extra = ["--legacy-png", args.legacy_png] if args.legacy_png else []
     run(up + [me, "dims", fam, "--wog", args.wog, "--map", mp, "--out", dp] + extra, up[0])
     if os.path.exists(svg):
@@ -1359,7 +1368,7 @@ ANIM_MOTION = {"bolt": ("BoltCarrier", "ChargingHandle"), "op_rod": ("BoltCarrie
                "trigger": ("Trigger",), "lever": ("Lever",),
                "magazine": ("magazine",), "magazine_rounds": ("magazine",), "follower": ("magazine",),
                "clip": ("magazine",), "clip_rounds": ("magazine",)}
-HANDLE_NAMES = re.compile(r"handle|knob|^sphere", re.I)   # a bolt handle's ball is often a bare sphere
+HANDLE_NAMES = re.compile(r"handle|knob", re.I)
 
 
 def cmd_anim_spec(args):
@@ -1488,6 +1497,40 @@ def cmd_anim_spec(args):
         else:
             names.append(o)
     new["parts"] = {n: parts[n] for n in names if n in parts}
+    # points the model gives exactly: the muzzle on the bore, the bolt handle's ball (its lowest end)
+    if "muzzle" in new["points_kra"]:
+        new["points_kra"]["muzzle"] = [new["span_kra"][1], wb]
+    handle = next((n for n, p in new["parts"].items() if p.get("motion") == "BoltHandle"), None)
+    if handle:
+        pts = []
+        for n in new["parts"][handle]["shapes"]:
+            el = shapes[n][2]
+            for e in el.iter():
+                if e.tag.endswith("path"):
+                    d = la.ARC_PARAMS.sub(" ", e.get("d", ""))
+                    v = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+", d)]
+                    pts += list(zip(v[0::2], v[1::2]))
+        if pts:
+            P = np.array(pts)
+            low = P[P[:, 1] >= P[:, 1].max() - 10]
+            ball = [round(float(low[:, 0].mean()), 1), round(float(P[:, 1].max() - 5), 1)]
+            for k in ("handle", "action_hand"):
+                if k in new["points_kra"]:
+                    new["points_kra"][k] = ball
+            # the handle turns about the bolt's axis: the bore line at the handle's root
+            new["parts"][handle]["pivot_kra"] = [ball[0], wb]
+    trig = next((n for n, p in new["parts"].items() if p.get("motion") == "Trigger"), None)
+    if trig:
+        boxes = [la.svg_box(shapes[n][2]) for n in new["parts"][trig]["shapes"]]
+        boxes = [b for b in boxes if b]
+        if boxes:
+            x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+            x1 = max(b[2] for b in boxes)
+            # a trigger turns on its pin near the top of the blade
+            new["parts"][trig]["pivot_kra"] = [round((x0 + x1) / 2, 1), round(y0 + 0.15 * (x1 - x0) + 2, 1)]
+            review.append("muzzle, %s points and the handle and trigger pivots taken from the traced drawing; the others carried from the old "
+                          "drawing: check them on the brief" % "/".join(k for k in ("handle", "action_hand")
+                                                                         if k in new["points_kra"]))
     new["order"] = names
     # anti-aliased hairlines where separately exported groups meet: every pair of groups
     new["allowGaps"] = [["g_%s_%s" % (fam.lower(), a), "g_%s_%s" % (fam.lower(), b)]
@@ -1633,6 +1676,7 @@ def main():
     bd.add_argument("--model", required=True)
     bd.add_argument("--work", required=True)
     bd.add_argument("--legacy-png")
+    bd.add_argument("--map", help="start from this corrected wog_map.json instead of init's draft")
     bd.add_argument("--inkscape-python", default="python", help="interpreter that can run Inkscape exports")
     bd.add_argument("--tail", type=int, default=6)
     bd.set_defaults(fn=cmd_build)

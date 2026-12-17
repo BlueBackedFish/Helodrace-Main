@@ -57,6 +57,39 @@ def axis(spec):
     return sign, "xyz".index(spec[1])
 
 
+PIECE_AXES = {"forward": 0, "up": 1, "toward_viewer": 2}
+
+
+def cut_pieces(objects, pieces):
+    """``pieces`` {object: [{"name", "axis": forward|up|toward_viewer, "above_cm" | "below_cm"}]}: the object's
+    faces whose centre lies beyond the bound on that axis (gun cm, after the axes are applied) become an object of
+    their own under the given name (a bolt handle modelled in one mesh with the bolt). Listed in order; a face
+    goes to the first piece it falls in."""
+    if not pieces:
+        return objects
+    out = []
+    for name, v, f in objects:
+        rules = pieces.get(name)
+        if not rules:
+            out.append((name, v, f))
+            continue
+        left = np.ones(len(f), bool)
+        centre = v[f].mean(axis=1)
+        for r in rules:
+            c = centre[:, PIECE_AXES[r["axis"]]]
+            sel = left & ((c > r["above_cm"]) if "above_cm" in r else (c < r["below_cm"]))
+            if sel.any():
+                out.append(_compact(r["name"], v, f[sel]))
+            left &= ~sel
+        out.append(_compact(name, v, f[left]))
+    return out
+
+
+def _compact(name, v, f):
+    used, inv = np.unique(f, return_inverse=True)
+    return name, v[used], inv.reshape(f.shape).astype(f.dtype)
+
+
 class Model:
     def __init__(self, wog_dir, cfg):
         with open(os.path.join(wog_dir, "parts.json"), encoding="utf-8") as f:
@@ -78,6 +111,7 @@ class Model:
         # model -> (forward cm, up cm, toward viewer cm)
         self.local = lambda v: np.c_[fs * v[:, fi] * u, us * v[:, ui] * u, vs * v[:, vi] * u]
         self.objects = [(n, self.local(v), f) for n, v, f in self.objects]
+        self.objects = cut_pieces(self.objects, cfg.get("pieces", {}))
         self.names = sorted({n for n, _, _ in self.objects})
 
     def verts_of(self, name):

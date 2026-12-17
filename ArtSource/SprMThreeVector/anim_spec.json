@@ -3,120 +3,10 @@
   "weapon": "HD_Gun_SprMThree_Weapon",
   "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
   "out_dir": "Defs/GreatWar/ModularGraph",
-  "kra": "m1903.kra",
   "legacy_png": "Textures/Weapons/GreatWar/SprM1903.png",
   "kind": "rifle",
-  "length_cm": 109.7,
-  "length_source": "M1903 service rifle published overall length, 43.2 in",
-  "tilt_deg": 2.28,
-  "span_kra": [
-    122.3,
-    1154.4
-  ],
-  "bore_kra_y": 584.0,
-  "drop": {
-    "0": "baked outline",
-    "1": "baked outline",
-    "2": "baked outline",
-    "3": "baked outline",
-    "4": "baked outline",
-    "5": "baked outline"
-  },
-  "parts": {
-    "lower": {
-      "shapes": [
-        6,
-        7,
-        8
-      ]
-    },
-    "bolt": {
-      "shapes": [
-        9,
-        10
-      ],
-      "motion": "BoltCarrier"
-    },
-    "upper": {
-      "shapes": [
-        11,
-        12
-      ]
-    },
-    "magazine": {
-      "shapes": [
-        13
-      ],
-      "fixed": true
-    },
-    "trigger": {
-      "shapes": [
-        14
-      ],
-      "motion": "Trigger",
-      "pivot_kra": [
-        433,
-        619
-      ]
-    },
-    "bolt_handle": {
-      "shapes": [
-        32,
-        33
-      ],
-      "motion": "BoltHandle",
-      "pivot_kra": [
-        447,
-        576
-      ],
-      "swing": 60
-    }
-  },
-  "order": [
-    "lower",
-    "bolt",
-    "upper",
-    "magazine",
-    "trigger",
-    "body",
-    "bolt_handle"
-  ],
   "travel_cm": 9.5,
   "travel_source": "bolt draw, about the .30-06 round's length plus the lug run (estimated)",
-  "points_kra": {
-    "muzzle": [
-      1156,
-      604.6
-    ],
-    "ejection_port": [
-      520,
-      575
-    ],
-    "magwell": [
-      500,
-      590
-    ],
-    "firing_hand": [
-      392,
-      636
-    ],
-    "support_hand": [
-      720,
-      624
-    ],
-    "action_hand": [
-      450,
-      607
-    ],
-    "handle": [
-      450,
-      607
-    ],
-    "load": [
-      500,
-      566
-    ]
-  },
   "action": "bolt",
   "open_to_load": true,
   "stripper": true,
@@ -162,15 +52,295 @@
     "ko_mag_label": "그레이록 M1903 고정 탄창",
     "ko_mag_desc": "총대 안에 든 5발 복열 탄창입니다. 아래는 경첩식 바닥판으로 닫혀 있고, 볼트를 연 채 위에서 클립째 눌러 채웁니다."
   },
+  "wog": {
+    "svg": "ArtSource/SprMThreeVector/wog/sprmthree_traced.svg",
+    "dims": "ArtSource/SprMThreeVector/wog/sprmthree_traced_dimensions.json",
+    "model": "springfield_m1903",
+    "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
+  },
+  "length_cm": 110.47,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2756.4
+  ],
+  "bore_kra_y": 146,
+  "points_kra": {
+    "muzzle": [
+      2756.4,
+      146
+    ],
+    "ejection_port": [
+      1110.1,
+      135.3
+    ],
+    "magwell": [
+      1060.5,
+      175.7
+    ],
+    "firing_hand": [
+      789.4,
+      304.1
+    ],
+    "support_hand": [
+      1625.8,
+      240.1
+    ],
+    "action_hand": [
+      954.1,
+      250.4
+    ],
+    "handle": [
+      954.1,
+      250.4
+    ],
+    "load": [
+      1058.1,
+      114.4
+    ]
+  },
+  "parts": {
+    "trigger": {
+      "shapes": [
+        34
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        918.9,
+        199.9
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        35,
+        36,
+        37
+      ],
+      "fixed": true
+    },
+    "fixed_1": {
+      "shapes": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ],
+      "motion": "BoltCarrier"
+    },
+    "bolt_handle": {
+      "shapes": [
+        81
+      ],
+      "motion": "BoltHandle",
+      "pivot_kra": [
+        954.1,
+        146
+      ],
+      "swing": 60
+    }
+  },
+  "order": [
+    "body",
+    "trigger",
+    "magazine",
+    "fixed_1",
+    "bolt",
+    "bolt_handle"
+  ],
   "allowGaps": [
     [
-      "g_sprmthree_lower",
-      "g_sprmthree_body"
+      "g_sprmthree_body",
+      "g_sprmthree_trigger"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_magazine"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_fixed_1"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_magazine"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_fixed_1"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_bolt_handle"
     ],
     [
       "g_sprmthree_magazine",
-      "g_sprmthree_trigger"
+      "g_sprmthree_fixed_1"
+    ],
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_fixed_1",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_fixed_1",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_bolt",
+      "g_sprmthree_bolt_handle"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "auto": {
+    "tool": "wog_auto.py anim-spec",
+    "review": [
+      "muzzle, handle/action_hand points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
+    ],
+    "shapes": {
+      "0": "g_sprmthree_magazine_rounds/bullet_1",
+      "1": "g_sprmthree_magazine_rounds/case_1",
+      "2": "g_sprmthree_barrel/gas_anim",
+      "3": "g_sprmthree_barrel/barrel",
+      "4": "g_sprmthree_barrel/Object06",
+      "5": "g_sprmthree_follower/mag_spring",
+      "6": "g_sprmthree_follower/follower",
+      "7": "g_sprmthree_gas_system/front_sight",
+      "8": "g_sprmthree_gas_system/front_sight_pin",
+      "9": "g_sprmthree_gas_system/front_sight_post",
+      "10": "g_sprmthree_gas_system/front_sight_post_pin",
+      "11": "g_sprmthree_gas_system/front_sight_cover",
+      "12": "g_sprmthree_gas_system/locking_plate",
+      "13": "g_sprmthree_gas_system/front_sight_cover1",
+      "14": "g_sprmthree_receiver/Cylinder09",
+      "15": "g_sprmthree_receiver/Cylinder11",
+      "16": "g_sprmthree_receiver/Cylinder12",
+      "17": "g_sprmthree_receiver/Line01",
+      "18": "g_sprmthree_receiver/Spring02",
+      "19": "g_sprmthree_receiver/cutoff",
+      "20": "g_sprmthree_receiver/rear_sight",
+      "21": "g_sprmthree_receiver/rear_sight_post",
+      "22": "g_sprmthree_receiver/rear_sight_spring",
+      "23": "g_sprmthree_receiver/screw",
+      "24": "g_sprmthree_receiver/rear_sight_base",
+      "25": "g_sprmthree_receiver/receiver",
+      "26": "g_sprmthree_receiver/Circle03",
+      "27": "g_sprmthree_receiver/windage_knob_screw",
+      "28": "g_sprmthree_receiver/windage_screw",
+      "29": "g_sprmthree_receiver/windage_spring",
+      "30": "g_sprmthree_receiver/windage_knob",
+      "31": "g_sprmthree_sling_swivels/Cylinder14",
+      "32": "g_sprmthree_sling_swivels/Cylinder26",
+      "33": "g_sprmthree_sling_swivels/rear_swivel_screw",
+      "34": "g_sprmthree_trigger/trigger",
+      "35": "g_sprmthree_magazine/Cylinder21",
+      "36": "g_sprmthree_magazine/Cylinder24",
+      "37": "g_sprmthree_magazine/magazine",
+      "38": "g_sprmthree_trigger_group/sear_spring",
+      "39": "g_sprmthree_trigger_group/sear",
+      "40": "g_sprmthree_trigger_group/Cylinder10",
+      "41": "g_sprmthree_stock/Box02",
+      "42": "g_sprmthree_stock/Circle02",
+      "43": "g_sprmthree_stock/Cylinder06",
+      "44": "g_sprmthree_stock/Cylinder13",
+      "45": "g_sprmthree_stock/Cylinder25",
+      "46": "g_sprmthree_stock/Cylinder28",
+      "47": "g_sprmthree_stock/Cylinder29",
+      "48": "g_sprmthree_stock/Object02",
+      "49": "g_sprmthree_stock/Object03",
+      "50": "g_sprmthree_stock/Object05",
+      "51": "g_sprmthree_stock/Cylinder01",
+      "52": "g_sprmthree_stock/Rectangle01",
+      "53": "g_sprmthree_stock/Rectangle12",
+      "54": "g_sprmthree_stock/spring_screw",
+      "55": "g_sprmthree_stock/stock",
+      "56": "g_sprmthree_stock/Tube02",
+      "57": "g_sprmthree_stock/Tube01",
+      "58": "g_sprmthree_stock/Circle09",
+      "59": "g_sprmthree_stock/Cylinder27",
+      "60": "g_sprmthree_stock/Box01",
+      "61": "g_sprmthree_stock/Circle05",
+      "62": "g_sprmthree_stock/Cylinder22",
+      "63": "g_sprmthree_stock/upper_band",
+      "64": "g_sprmthree_stock/Cylinder23",
+      "65": "g_sprmthree_bolt/Cylinder05",
+      "66": "g_sprmthree_bolt/Cylinder07",
+      "67": "g_sprmthree_bolt/Sphere01",
+      "68": "g_sprmthree_bolt/Spring01",
+      "69": "g_sprmthree_bolt/Spring03",
+      "70": "g_sprmthree_bolt/Spring04",
+      "71": "g_sprmthree_bolt/cocking_piece",
+      "72": "g_sprmthree_bolt/ejector",
+      "73": "g_sprmthree_bolt/firing_pin_sleeve",
+      "74": "g_sprmthree_bolt/safety_lock",
+      "75": "g_sprmthree_bolt/sleeve_lock",
+      "76": "g_sprmthree_bolt/bolt_sleeve",
+      "77": "g_sprmthree_bolt/striker",
+      "78": "g_sprmthree_bolt/bolt",
+      "79": "g_sprmthree_bolt/extractor_collar",
+      "80": "g_sprmthree_bolt/extractor",
+      "81": "g_sprmthree_bolt/bolt_handle"
+    }
+  }
 }

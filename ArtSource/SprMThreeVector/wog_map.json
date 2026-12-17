@@ -1,0 +1,512 @@
+{
+  "model": "springfield_m1903",
+  "source": "World of Guns springfield_m1903, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference",
+  "root": "springfield_m1903_hd/stock",
+  "exclude_exact": [
+    "Box01_cut",
+    "Box01_cut 1",
+    "Box02_cut",
+    "Circle02_cut",
+    "Circle03_cut",
+    "Circle05_cut",
+    "Circle09_cut",
+    "Cylinder01_cut",
+    "Cylinder03",
+    "Cylinder06_cut",
+    "Cylinder13_cut",
+    "Cylinder14_cut",
+    "Cylinder19",
+    "Cylinder20",
+    "Cylinder21_cut",
+    "Cylinder22_cut",
+    "Cylinder23_cut",
+    "Cylinder24_cut",
+    "Cylinder25_cut",
+    "Cylinder26_cut",
+    "Cylinder27_cut",
+    "Cylinder28_cut",
+    "Cylinder29_cut",
+    "Cylinder30",
+    "Object02_cut",
+    "Object03_cut",
+    "Object05_cut",
+    "Object06_cut",
+    "Rectangle12_cut",
+    "Tube01_cut",
+    "Tube02_cut",
+    "_Circle05_assembly",
+    "_Circle09_assembly",
+    "_Cylinder21_assembly",
+    "_Cylinder28_assembly",
+    "_Cylinder29_assembly",
+    "_Object02_assembly",
+    "_Rectangle01_assembly",
+    "_Rectangle12_assembly",
+    "_cutoff_assembly",
+    "_ejector_assembly",
+    "_extractor_assembly",
+    "_magazine_assembly",
+    "_rear_swivel_screw_assembly",
+    "_sear_assembly",
+    "_sleeve_lock_assembly",
+    "_trigger_assembly",
+    "_windage_knob_assembly",
+    "barrel_cut",
+    "bolt_cut",
+    "bolt_sleeve_cut",
+    "case_2",
+    "case_3",
+    "case_4",
+    "case_5",
+    "custom_bullets",
+    "custom_lens",
+    "custom_lens3",
+    "custom_lens4",
+    "custom_lens5",
+    "custom_scope",
+    "custom_scope1",
+    "extractor_collar_cut",
+    "extractor_cut",
+    "front_sight_cover1_cut",
+    "front_sight_cover_cut",
+    "front_sight_cut",
+    "front_sight_pin_cut",
+    "front_sight_post_cut",
+    "lens6",
+    "lens:pso:m_optical_sight",
+    "lens:pso:pricel:lens2",
+    "magazine_cut",
+    "mount_plate",
+    "rear_sight_base_cut",
+    "rear_sight_post_cut",
+    "rear_sight_spring_cut",
+    "rear_swivel_screw_cut",
+    "receiver_cut",
+    "screw_cut",
+    "spring49:Cylinder02",
+    "spring49:Cylinder04",
+    "spring49:Cylinder15",
+    "spring49:Cylinder16",
+    "spring49:Cylinder17",
+    "top_bullets",
+    "upper_band_cut",
+    "windage_knob_cut",
+    "windage_knob_screw_cut",
+    "windage_screw_cut",
+    "windage_spring_cut"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_sprmthree_barrel": [
+      "Object06",
+      "barrel",
+      "gas_anim"
+    ],
+    "g_sprmthree_bolt": [
+      "Cylinder05",
+      "Cylinder07",
+      "Sphere01",
+      "Spring01",
+      "Spring03",
+      "Spring04",
+      "bolt",
+      "bolt_handle",
+      "bolt_sleeve",
+      "cocking_piece",
+      "ejector",
+      "extractor",
+      "extractor_collar",
+      "firing_pin_sleeve",
+      "safety_lock",
+      "sleeve_lock",
+      "striker"
+    ],
+    "g_sprmthree_follower": [
+      "follower",
+      "mag_spring"
+    ],
+    "g_sprmthree_gas_system": [
+      "front_sight",
+      "front_sight_cover",
+      "front_sight_cover1",
+      "front_sight_pin",
+      "front_sight_post",
+      "front_sight_post_pin",
+      "locking_plate"
+    ],
+    "g_sprmthree_magazine": [
+      "Cylinder21",
+      "Cylinder24",
+      "magazine"
+    ],
+    "g_sprmthree_magazine_rounds": [
+      "bullet_1",
+      "case_1"
+    ],
+    "g_sprmthree_receiver": [
+      "Circle03",
+      "Cylinder09",
+      "Cylinder11",
+      "Cylinder12",
+      "Line01",
+      "Spring02",
+      "cutoff",
+      "rear_sight",
+      "rear_sight_base",
+      "rear_sight_post",
+      "rear_sight_spring",
+      "receiver",
+      "screw",
+      "windage_knob",
+      "windage_knob_screw",
+      "windage_screw",
+      "windage_spring"
+    ],
+    "g_sprmthree_sling_swivels": [
+      "Cylinder14",
+      "Cylinder26",
+      "rear_swivel_screw"
+    ],
+    "g_sprmthree_stock": [
+      "Box01",
+      "Box02",
+      "Circle02",
+      "Circle05",
+      "Circle09",
+      "Cylinder01",
+      "Cylinder06",
+      "Cylinder13",
+      "Cylinder22",
+      "Cylinder23",
+      "Cylinder25",
+      "Cylinder27",
+      "Cylinder28",
+      "Cylinder29",
+      "Object02",
+      "Object03",
+      "Object05",
+      "Rectangle01",
+      "Rectangle12",
+      "Tube01",
+      "Tube02",
+      "plunger_spring",
+      "rear_sight_plunger",
+      "spring_screw",
+      "stock",
+      "upper_band"
+    ],
+    "g_sprmthree_trigger": [
+      "trigger"
+    ],
+    "g_sprmthree_trigger_group": [
+      "Cylinder10",
+      "sear",
+      "sear_spring"
+    ]
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1a1e25",
+        "#22272f",
+        "#2b313b",
+        "#353c48",
+        "#404856",
+        "#4d5767"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#3e444f",
+        "#484f5b",
+        "#535a67",
+        "#5e6573",
+        "#69717f",
+        "#757d8c"
+      ]
+    },
+    "parts": {
+      "g_sprmthree_stock": {
+        "material": "wood",
+        "objects": {
+          "Cylinder25": "metal",
+          "Rectangle12": "metal",
+          "spring_screw": "metal",
+          "Rectangle01": "metal",
+          "Cylinder06": "metal",
+          "Object02": "metal",
+          "Cylinder13": "metal",
+          "Cylinder29": "metal",
+          "Tube01": "metal",
+          "Object03": "metal",
+          "Cylinder22": "metal",
+          "Circle05": "metal",
+          "Tube02": "metal",
+          "Cylinder28": "metal",
+          "rear_sight_plunger": "metal",
+          "plunger_spring": "metal",
+          "Box02": "metal",
+          "Box01": "metal",
+          "Object05": "metal",
+          "Cylinder23": "metal",
+          "Cylinder27": "metal",
+          "Circle09": "metal",
+          "Circle02": "metal",
+          "upper_band": "metal"
+        },
+        "cylinder": [
+          "Cylinder25"
+        ]
+      },
+      "g_sprmthree_gas_system": {
+        "round_columns": [
+          "front_sight_cover1"
+        ]
+      },
+      "g_sprmthree_bolt": {
+        "round_columns": [
+          "Spring03"
+        ],
+        "cylinder": [
+          "cocking_piece",
+          "firing_pin_sleeve",
+          "striker"
+        ]
+      },
+      "g_sprmthree_receiver": {
+        "round_columns": [
+          "rear_sight_spring",
+          "receiver"
+        ],
+        "cylinder": [
+          "Cylinder09",
+          "windage_knob_screw"
+        ]
+      },
+      "g_sprmthree_barrel": {
+        "round_columns": [],
+        "cylinder": [
+          "barrel",
+          "gas_anim"
+        ]
+      },
+      "g_sprmthree_magazine_rounds": {
+        "material": "brass",
+        "objects": {
+          "bullet_1": "copper"
+        },
+        "cylinder": true
+      },
+      "g_sprmthree_follower": {
+        "round_columns": [
+          "follower"
+        ]
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true
+  },
+  "auto": {
+    "tool": "wog_auto.py init",
+    "review": [
+      "Cylinder25: no name rule, placed with stock, the nearest object (stock, 0.17 cm median distance)",
+      "Rectangle12: no name rule, placed with stock, the nearest object (stock, 0.33 cm median distance)",
+      "spring_screw: no name rule, placed with stock, the nearest object (stock, 1.07 cm median distance)",
+      "Rectangle01: no name rule, placed with stock, the nearest object (stock, 0.87 cm median distance)",
+      "Cylinder06: no name rule, placed with stock, the nearest object (stock, 0.84 cm median distance)",
+      "Object02: no name rule, placed with stock, the nearest object (stock, 0.57 cm median distance)",
+      "Cylinder13: no name rule, placed with stock, the nearest object (stock, 0.19 cm median distance)",
+      "Cylinder29: no name rule, placed with stock, the nearest object (stock, 0.13 cm median distance)",
+      "Tube01: no name rule, placed with stock, the nearest object (stock, 0.17 cm median distance)",
+      "Object03: no name rule, placed with stock, the nearest object (stock, 1.05 cm median distance)",
+      "Cylinder22: no name rule, placed with stock, the nearest object (stock, 0.72 cm median distance)",
+      "Circle05: no name rule, placed with stock, the nearest object (stock, 0.84 cm median distance)",
+      "Tube02: no name rule, placed with stock, the nearest object (stock, 0.13 cm median distance)",
+      "Cylinder28: no name rule, placed with stock, the nearest object (stock, 0.09 cm median distance)",
+      "Cylinder21: no name rule, placed with magazine, the nearest object (magazine, 0.11 cm median distance)",
+      "Cylinder24: no name rule, placed with magazine, the nearest object (magazine, 0.10 cm median distance)",
+      "Box02: no name rule, placed with stock, the nearest object (stock, 0.08 cm median distance)",
+      "Box01: no name rule, placed with stock, the nearest object (stock, 0.12 cm median distance)",
+      "Cylinder01: no name rule, placed with barrel, the nearest object (barrel, 0.98 cm median distance)",
+      "Object05: no name rule, placed with stock, the nearest object (stock, 0.95 cm median distance)",
+      "Object06: no name rule, placed with barrel, the nearest object (barrel, 1.49 cm median distance)",
+      "Cylinder23: no name rule, placed with stock, the nearest object (stock, 0.40 cm median distance)",
+      "Cylinder27: no name rule, placed with stock, the nearest object (stock, 0.50 cm median distance)",
+      "Circle09: no name rule, placed with stock, the nearest object (stock, 0.60 cm median distance)",
+      "Circle02: no name rule, placed with stock, the nearest object (stock, 0.81 cm median distance)",
+      "upper_band: no name rule, placed with stock, the nearest object (stock, 0.63 cm median distance)",
+      "g_sprmthree_gas_system/front_sight_cover1: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_sprmthree_bolt/Spring03: round only in places (99% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_sprmthree_receiver/rear_sight_spring: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_sprmthree_receiver/receiver: round only in places (77% of columns round, 1% of vertices on lathe rings): one colour per round column",
+      "g_sprmthree_barrel/Cylinder01: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_sprmthree_follower/follower: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column"
+    ],
+    "unnamed": [
+      "Box02",
+      "Circle02",
+      "Circle09",
+      "Cylinder06",
+      "Cylinder13",
+      "Cylinder21",
+      "Cylinder22",
+      "Cylinder23",
+      "Cylinder24",
+      "Cylinder27",
+      "Object02",
+      "Object03",
+      "Object05",
+      "Object06",
+      "Tube02",
+      "upper_band"
+    ],
+    "exclude_reasons": {
+      "Box01_cut": "cutaway or disassembly copy",
+      "Box01_cut 1": "placeholder",
+      "Box02_cut": "cutaway or disassembly copy",
+      "Circle02_cut": "cutaway or disassembly copy",
+      "Circle03_cut": "cutaway or disassembly copy",
+      "Circle05_cut": "cutaway or disassembly copy",
+      "Circle09_cut": "cutaway or disassembly copy",
+      "Cylinder01_cut": "cutaway or disassembly copy",
+      "Cylinder03": "optional fitting (custom_ group)",
+      "Cylinder06_cut": "cutaway or disassembly copy",
+      "Cylinder13_cut": "cutaway or disassembly copy",
+      "Cylinder14_cut": "cutaway or disassembly copy",
+      "Cylinder19": "optional fitting (custom_ group)",
+      "Cylinder20": "optional fitting (custom_ group)",
+      "Cylinder21_cut": "cutaway or disassembly copy",
+      "Cylinder22_cut": "cutaway or disassembly copy",
+      "Cylinder23_cut": "cutaway or disassembly copy",
+      "Cylinder24_cut": "cutaway or disassembly copy",
+      "Cylinder25_cut": "cutaway or disassembly copy",
+      "Cylinder26_cut": "cutaway or disassembly copy",
+      "Cylinder27_cut": "cutaway or disassembly copy",
+      "Cylinder28_cut": "cutaway or disassembly copy",
+      "Cylinder29_cut": "cutaway or disassembly copy",
+      "Cylinder30": "optional fitting (custom_ group)",
+      "Object02_cut": "cutaway or disassembly copy",
+      "Object03_cut": "cutaway or disassembly copy",
+      "Object05_cut": "cutaway or disassembly copy",
+      "Object06_cut": "cutaway or disassembly copy",
+      "Rectangle12_cut": "cutaway or disassembly copy",
+      "Tube01_cut": "cutaway or disassembly copy",
+      "Tube02_cut": "cutaway or disassembly copy",
+      "_Circle05_assembly": "empty helper box of an assembly group",
+      "_Circle09_assembly": "empty helper box of an assembly group",
+      "_Cylinder21_assembly": "empty helper box of an assembly group",
+      "_Cylinder28_assembly": "empty helper box of an assembly group",
+      "_Cylinder29_assembly": "empty helper box of an assembly group",
+      "_Object02_assembly": "empty helper box of an assembly group",
+      "_Rectangle01_assembly": "empty helper box of an assembly group",
+      "_Rectangle12_assembly": "empty helper box of an assembly group",
+      "_cutoff_assembly": "empty helper box of an assembly group",
+      "_ejector_assembly": "empty helper box of an assembly group",
+      "_extractor_assembly": "empty helper box of an assembly group",
+      "_magazine_assembly": "empty helper box of an assembly group",
+      "_rear_swivel_screw_assembly": "empty helper box of an assembly group",
+      "_sear_assembly": "empty helper box of an assembly group",
+      "_sleeve_lock_assembly": "empty helper box of an assembly group",
+      "_trigger_assembly": "empty helper box of an assembly group",
+      "_windage_knob_assembly": "empty helper box of an assembly group",
+      "barrel_cut": "cutaway or disassembly copy",
+      "bolt_cut": "cutaway or disassembly copy",
+      "bolt_sleeve_cut": "cutaway or disassembly copy",
+      "case_2": "optional fitting (custom_ group)",
+      "case_3": "optional fitting (custom_ group)",
+      "case_4": "optional fitting (custom_ group)",
+      "case_5": "optional fitting (custom_ group)",
+      "custom_bullets": "optional fitting (custom_ group)",
+      "custom_lens": "optional fitting (custom_ group)",
+      "custom_lens3": "optional fitting (custom_ group)",
+      "custom_lens4": "optional fitting (custom_ group)",
+      "custom_lens5": "optional fitting (custom_ group)",
+      "custom_scope": "optional fitting (custom_ group)",
+      "custom_scope1": "optional fitting (custom_ group)",
+      "extractor_collar_cut": "cutaway or disassembly copy",
+      "extractor_cut": "cutaway or disassembly copy",
+      "front_sight_cover1_cut": "cutaway or disassembly copy",
+      "front_sight_cover_cut": "cutaway or disassembly copy",
+      "front_sight_cut": "cutaway or disassembly copy",
+      "front_sight_pin_cut": "cutaway or disassembly copy",
+      "front_sight_post_cut": "cutaway or disassembly copy",
+      "lens6": "optional fitting (custom_ group)",
+      "lens:pso:m_optical_sight": "optional fitting (custom_ group)",
+      "lens:pso:pricel:lens2": "optional fitting (custom_ group)",
+      "magazine_cut": "cutaway or disassembly copy",
+      "mount_plate": "optional fitting (custom_ group)",
+      "rear_sight_base_cut": "cutaway or disassembly copy",
+      "rear_sight_post_cut": "cutaway or disassembly copy",
+      "rear_sight_spring_cut": "cutaway or disassembly copy",
+      "rear_swivel_screw_cut": "cutaway or disassembly copy",
+      "receiver_cut": "cutaway or disassembly copy",
+      "screw_cut": "cutaway or disassembly copy",
+      "spring49:Cylinder02": "optional fitting (custom_ group)",
+      "spring49:Cylinder04": "optional fitting (custom_ group)",
+      "spring49:Cylinder15": "optional fitting (custom_ group)",
+      "spring49:Cylinder16": "optional fitting (custom_ group)",
+      "spring49:Cylinder17": "optional fitting (custom_ group)",
+      "top_bullets": "placeholder",
+      "upper_band_cut": "cutaway or disassembly copy",
+      "windage_knob_cut": "cutaway or disassembly copy",
+      "windage_knob_screw_cut": "cutaway or disassembly copy",
+      "windage_screw_cut": "cutaway or disassembly copy",
+      "windage_spring_cut": "cutaway or disassembly copy"
+    },
+    "hand": [
+      "pieces: bolt_handle cut from the bolt mesh (faces more than 1.1 cm toward the viewer; the bolt body is 1.8 cm across)",
+      "Cylinder01 is the walnut upper handguard: moved from the barrel to the stock, wood",
+      "Cylinder25, Cylinder13 butt plate screws, spring_screw, Rectangle01, Object02, Cylinder06 butt trap parts, Tube01/Cylinder29 and Tube02/Cylinder28 stock cross-bolt ends, Box01/Box02 lower band spring: metal (the legacy picture leaves them out)",
+      "Rectangle12 butt plate and Circle05 lower band: metal, as drawn"
+    ]
+  },
+  "pieces": {
+    "bolt": [
+      {
+        "name": "bolt_handle",
+        "axis": "toward_viewer",
+        "above_cm": 1.1
+      }
+    ]
+  }
+}
