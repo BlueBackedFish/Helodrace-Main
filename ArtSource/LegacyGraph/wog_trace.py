@@ -20,7 +20,8 @@ wog_map.json "trace" section:
   "materials": {"metal": ["#far", ..., "#near"], ...}   LEVELS colours each, far (dark) to near (light)
   "parts": {"g_part": {"material": "metal", "objects": {"bullet_1": "copper"},
                        "tip": {"material": "copper", "from_rear_cm": 6.33},
-                       "cylinder": true or ["barrel", ...], "flat": false}}
+                       "cylinder": true or ["barrel", ...], "round_columns": ["gas_cylinder"], "flat": false}}
+      round_columns: objects flat per column only where that column's depth arches like a round section
       objects: material per model object; tip: faces further forward than from_rear_cm from each
       object's rear end take that material (bullets of one-piece cartridge meshes)
   "order": [["g_stock", "g_op_rod"]]   pairs pinned bottom-first where the depth vote picks the wrong one
@@ -59,7 +60,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from dimensions import Dimensions  # noqa: E402
+from dimensions import SCALE_PX_PER_CM, Dimensions  # noqa: E402
 from svg_extract import INK_NS, SODI_NS, XLINK_NS, family_paths, label, q  # noqa: E402
 from trace_regions import area, boundary_loops, simplify  # noqa: E402
 from wog_sheet import Model, to_canvas  # noqa: E402
@@ -395,9 +396,27 @@ def tone_depths(projected, cfg):
             if cyl is True or (cyl and name in cyl):
                 col = np.where(solid, z_img, -np.inf).max(axis=0)
                 z_img = np.where(solid, np.broadcast_to(col, z_img.shape), z_img)
+            if name in spec.get("round_columns", []):
+                z_img = round_columns(solid, z_img)
             if spec.get("flat"):
                 z_img = np.where(solid, np.median(z_img[solid]), z_img)
             objs[name] = (mat_img, z_img, offset)
+
+
+def round_columns(solid, z_img):
+    """Each column of an object whose visible depth arches like a round section (its nearest point at
+    least half its half height in front of its top and bottom edges) takes that nearest depth, so a
+    round stretch is one colour per section while flat stretches (a lug, a handle) keep their steps."""
+    out = z_img.copy()
+    for c in range(solid.shape[1]):
+        rows = np.nonzero(solid[:, c])[0]
+        if len(rows) < 4:
+            continue
+        col = z_img[rows, c]
+        half = len(rows) / SS / SCALE_PX_PER_CM / 2
+        if col.max() - (col[0] + col[-1]) / 2 >= 0.5 * half:
+            out[rows, c] = col.max()
+    return out
 
 
 def cut_behind(projected, pairs):
@@ -613,9 +632,22 @@ def main():
     ap.add_argument("--only", help="comma-separated part groups to draw")
     ap.add_argument("--slice-sheet", metavar="DIR",
                     help="also write slices_<object>.png there: every depth layer of each sliced object, kept or not")
+    ap.add_argument("--map", help="read this wog_map.json instead of the family's own (wog_auto.py drafts)")
+    ap.add_argument("--work", metavar="DIR",
+                    help="write the SVG, dimensions.json and palette.json into DIR (copies of the family's) "
+                         "instead of the family's own files")
     args = ap.parse_args()
     paths = family_paths(args.family)
-    with open(os.path.join(paths["dir"], "wog_map.json"), encoding="utf-8") as f:
+    if args.work:
+        import shutil
+        os.makedirs(args.work, exist_ok=True)
+        for key in ("svg", "dimensions"):
+            dst = os.path.join(args.work, os.path.basename(paths[key]))
+            if not os.path.exists(dst):
+                shutil.copyfile(paths[key], dst)
+            paths[key] = dst
+        paths["palette"] = os.path.join(args.work, "palette.json")
+    with open(args.map or os.path.join(paths["dir"], "wog_map.json"), encoding="utf-8") as f:
         cfg = json.load(f)
     dims = Dimensions(paths["dimensions"])
     model = Model(args.wog, cfg)

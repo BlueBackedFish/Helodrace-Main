@@ -67,7 +67,7 @@ class Model:
         for p in parts:
             if not (p["path"] == root or p["path"].startswith(root + "/")):
                 continue
-            if any(x in p["name"] for x in cfg.get("exclude", [])):
+            if any(x in p["name"] for x in cfg.get("exclude", [])) or p["name"] in cfg.get("exclude_exact", ()):
                 continue
             self.objects.append((p["name"], arrays[p["key"] + "_v"].astype(np.float64), arrays[p["key"] + "_f"]))
         u = 1.0 / cfg.get("units_cm", 1.0)
