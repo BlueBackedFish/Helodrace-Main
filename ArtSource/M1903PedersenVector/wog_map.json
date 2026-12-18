@@ -295,99 +295,99 @@
             "inside": [
               [
                 76,
-                625
+                643
               ],
               [
                 116,
-                625
+                643
               ],
               [
                 199,
-                617
+                635
               ],
               [
                 553,
-                571
+                589
               ],
               [
                 676,
-                568
+                586
               ],
               [
                 706,
-                560
+                578
               ],
               [
                 816,
-                515
+                533
               ],
               [
                 878,
-                496
+                514
               ],
               [
                 945,
-                489
+                507
               ],
               [
                 1020,
-                478
+                496
               ],
               [
                 1229,
-                463
+                481
               ],
               [
                 1255,
-                458
+                476
               ],
               [
                 1301,
-                445
+                463
               ],
               [
                 1324,
-                441
+                459
               ],
               [
                 1667,
-                438
+                456
               ],
               [
                 1819,
-                432
+                450
               ],
               [
                 1847,
-                434
+                452
               ],
               [
                 1904,
-                445
+                463
               ],
               [
                 1952,
-                447
+                465
               ],
               [
                 1985,
-                445
+                463
               ],
               [
                 2034,
-                435
+                453
               ],
               [
                 2065,
-                433
+                451
               ],
               [
                 2417,
-                432
+                450
               ],
               [
                 2457,
-                432
+                450
               ],
               [
                 2457,
@@ -407,99 +407,99 @@
             "inside": [
               [
                 76,
-                625
+                643
               ],
               [
                 116,
-                625
+                643
               ],
               [
                 199,
-                617
+                635
               ],
               [
                 553,
-                571
+                589
               ],
               [
                 676,
-                568
+                586
               ],
               [
                 706,
-                560
+                578
               ],
               [
                 816,
-                515
+                533
               ],
               [
                 878,
-                496
+                514
               ],
               [
                 945,
-                489
+                507
               ],
               [
                 1020,
-                478
+                496
               ],
               [
                 1229,
-                463
+                481
               ],
               [
                 1255,
-                458
+                476
               ],
               [
                 1301,
-                445
+                463
               ],
               [
                 1324,
-                441
+                459
               ],
               [
                 1667,
-                438
+                456
               ],
               [
                 1819,
-                432
+                450
               ],
               [
                 1847,
-                434
+                452
               ],
               [
                 1904,
-                445
+                463
               ],
               [
                 1952,
-                447
+                465
               ],
               [
                 1985,
-                445
+                463
               ],
               [
                 2034,
-                435
+                453
               ],
               [
                 2065,
-                433
+                451
               ],
               [
                 2417,
-                432
+                450
               ],
               [
                 2457,
-                432
+                450
               ],
               [
                 2457,
@@ -549,7 +549,16 @@
         "svg": "ArtSource/M1903PedersenVector/device_drawn.svg",
         "shapes": [
           "dev_1",
-          "dev_2"
+          "dev_2",
+          "dev_3",
+          "dev_4",
+          "dev_5",
+          "dev_6",
+          "dev_r0",
+          "dev_r1",
+          "dev_r2",
+          "dev_r3",
+          "dev_r4"
         ],
         "after": "g_m1903pedersen_barrel",
         "butt_x": 100,
@@ -563,7 +572,19 @@
         "svg": "ArtSource/M1903PedersenVector/device_drawn.svg",
         "shapes": [
           "mag_1",
-          "mag_2"
+          "mag_2",
+          "mag_s0",
+          "mag_s1",
+          "mag_s2",
+          "mag_s3",
+          "mag_s4",
+          "mag_s5",
+          "mag_s6",
+          "mag_s7",
+          "mag_s8",
+          "mag_s9",
+          "mag_s10",
+          "mag_h"
         ],
         "after": "g_m1903pedersen_stock",
         "butt_x": 100,
@@ -636,7 +657,7 @@
   "auto": {
     "hand": [
       "map taken from the M1903's (SprMThree): the device replaces the rifle's bolt, so the bolt, its sleeve, cocking piece and handle and the M1903's own cartridges and follower are left out; the M1903 magazine box and floorplate stay with the trigger group, fixed",
-      "trace.graft device and magazine from device_drawn.svg: the Pedersen device is not in the model; drawn to the NPS case photo of a fitted Mk I (see the SVG's note). The device body sits in the bolt way behind the receiver walls (step 2), its rear housing behind the bridge (step 3), the magazine nearer than the receiver as it leans toward the viewer (step 4, end cap 5)"
+      "trace.graft device and magazine from device_drawn.svg: the Pedersen device is not in the model; traced from Springfield Armory Museum Plate 78's fitted rifle (see the SVG's note). Device body in the bolt way behind the receiver walls (step 2), its top over the bridge, tail and lower body (step 3), collar and raised block (step 4) with its grip ribs (step 2); magazine nearer than the receiver as it leans toward the viewer (step 4, end cap 5, slots and round-count hole 1)"
     ],
     "derive": [
       "slices magazine: near wall z >= 0.59 (2 layers), far wall z <= -0.61 (2 layers), 3 layers between left out",

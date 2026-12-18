@@ -2,7 +2,7 @@
   "family": "M1903Pedersen",
   "canvas_px": [
     2856,
-    850
+    824
   ],
   "reference": {
     "overall_length": {
@@ -36,7 +36,7 @@
       "from": "BUTT_X",
       "cm": 110.47
     },
-    "BORE_Y": 450
+    "BORE_Y": 424
   },
   "dims": {
     "bolt_travel": {
@@ -48,19 +48,19 @@
   "parts": {
     "g_m1903pedersen_body": {
       "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]"
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]"
     },
     "g_m1903pedersen_trigger": {
       "method": "K",
-      "notes": "legacy shapes [39]"
+      "notes": "legacy shapes [48]"
     },
     "g_m1903pedersen_fixed_1": {
       "method": "K",
-      "notes": "legacy shapes [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]"
+      "notes": "legacy shapes [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]"
     },
     "g_m1903pedersen_magazine": {
       "method": "K",
-      "notes": "legacy shapes [70, 71]"
+      "notes": "legacy shapes [79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92]"
     }
   },
   "assemblies": {

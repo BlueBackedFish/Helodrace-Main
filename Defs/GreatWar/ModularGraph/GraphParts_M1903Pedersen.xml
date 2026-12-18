@@ -13,37 +13,37 @@
     <blowback>true</blowback>
     <burst>1</burst>
     <required>true</required>
-    <ejectionPort>1140,428</ejectionPort>
-    <chamberRound>1140,450</chamberRound>
-    <muzzle>2756.4,450</muzzle>
+    <ejectionPort>1140,402</ejectionPort>
+    <chamberRound>1140,424</chamberRound>
+    <muzzle>2756.4,424</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>790.2,613.2</firingHand>
+    <firingHand>790.2,587.2</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Body</texPath>
-        <offset>251,371</offset>
+        <offset>251,345</offset>
         <size>2507,431</size>
         <layer>1</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Trigger</texPath>
-        <offset>878,489</offset>
+        <offset>878,463</offset>
         <size>82,149</size>
         <layer>2</layer>
         <motion>Trigger</motion>
-        <pivot>918.9,503.9</pivot>
+        <pivot>918.9,477.9</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Fixed1</texPath>
-        <offset>98,399</offset>
+        <offset>98,373</offset>
         <size>2442,404</size>
         <layer>3</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m1903pedersen_magwell</type><point>1188,423</point></li>
+      <li><type>m1903pedersen_magwell</type><point>1175,397</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -55,12 +55,12 @@
     <slot>magazine</slot>
     <massKg>0.35</massKg>
     <capacity>40</capacity>
-    <magazineRound>1188,442.2</magazineRound>
+    <magazineRound>1175,416.2</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Magazine</texPath>
-        <offset>1143,48</offset>
-        <size>89,379</size>
+        <offset>1131,48</offset>
+        <size>87,349</size>
         <layer>4</layer>
       </li>
     </layers>
@@ -68,7 +68,7 @@
       <li>
         <type>m1903pedersen_magwell</type>
         <positions>true</positions>
-        <anchor>1188,423</anchor>
+        <anchor>1175,397</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

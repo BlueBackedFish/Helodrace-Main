@@ -48,7 +48,7 @@
 | `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 참호형으로 쓴다(2026-12-17 사용자 결정) |
 | `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
 | `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | W 전환했다(2026-12-18). 모델의 `custom_scope1`(Weaver 330-C형 조준경, Redfield 링)과 `custom_scope`(Redfield Junior 받침)를 썼다 |
-| `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(W, 2026-12-18) | `springfield_m1903` | 근사 | 소총은 모델 추적. Pedersen 장치·탄창은 모델에 없어 사진 측정으로 그림(`device_drawn.svg`) |
+| `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(W, 2026-12-18) | `springfield_m1903` | 근사 | 소총은 모델 추적. Pedersen 장치·탄창은 모델에 없어 Springfield Armory Museum 도판 78을 트레이싱해 그림(`device_drawn.svg`) |
 | `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR | 애니메이션 전용(K) | `bar` | 일치 | 양각대·운반 손잡이가 있다 |
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
 | `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델 총대를 손목에서 자르고, 모델에 없는 권총손잡이와 접이식 개머리판은 옛 그림에서 옮겨 붙였다(`trace.graft`) |
@@ -1015,3 +1015,30 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - `check_art`: 실패 0, 구형 실루엣 IoU 0.621.
 - selftest: 실패 0.
 - 게임 검사(`pedw1`): PASS 876, FAIL 0, COMPLETE. 노리쇠 파츠가 빠져 검사가 3개 줄었다. 로그에 Pedersen 오류 없음.
+
+#### Pedersen 장치 도판 트레이싱 결과 (2026-12-18)
+
+사용자가 Springfield Armory Museum 도판 78 "U.S. Pistol, Model 1918 (Pedersen device)"을 주며 트레이싱하라고 지시했다(2026-12-18). 도판 이미지는 저장소에 넣지 않았고, 잰 윤곽만 `device_drawn.svg`에 좌표로 넣었다.
+
+**측정:**
+- 기준은 도판 위쪽 가운데의 장치를 끼운 소총(오른쪽 면, 총구 오른쪽)이다. 개머리판 끝(도판 x 200.7)부터 총구까지 524 px = 109.7 cm, 4.78 px/cm이다. 12 in 막대로 재면 4.68이다.
+- 높이는 기관부 앞 고리와 볼트 길 벽 윗면에 맞췄다. 캔버스 x = 100 + (도판 x − 200.7) × 5.03, y = 400 + (도판 y − 191.8) × 5.03이다.
+- 개머리판 끝에서 잰 위치:
+
+| 부분 | 위치 | 앞 사진 측정과 비교 |
+|---|---|---|
+| 장치 뒤 끝 | 23.7 cm | 사진 23.6 cm와 맞음. 사진에서 아래로 굽어 보였던 끝은 도판에서 위로 꺾인 턱이다 |
+| 꼬리·목 고리 | 23.7~30.3 cm | |
+| 손잡이 홈이 있는 솟은 덩어리 | 30.3~35.8 cm | |
+| 탄창 | 43.0~46.3 cm, 기관부 위로 14.3 cm | 끝마개, 잔탄 구멍, 옆면의 비스듬한 홈 11개(도판 위치 그대로) |
+
+**단계:**
+- 볼트 길 안 몸통은 2, 꼬리와 아래 몸통은 3, 목 고리와 덩어리는 4, 손잡이 홈은 2다.
+- 탄창은 4, 끝마개는 5, 홈과 구멍은 1이다.
+
+**점:** 새 캔버스 기준선(450)으로 옮겼다. `magwell`은 탄창 발 가운데 [1175, 423]이다.
+
+**검사:**
+- `check_art`: 실패 0, IoU 0.620.
+- selftest: 실패 0.
+- 게임 검사(`pedw2`): PASS 876, FAIL 0, COMPLETE. 로그에 Pedersen 오류 없음.

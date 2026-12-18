@@ -1,14 +1,14 @@
 {
   "family": "M1903Pedersen",
   "canvas_px": [
-    2838,
-    895
+    2856,
+    850
   ],
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "the M1903 rifle it is fitted to, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 110.47,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 432
+    "BORE_Y": 450
   },
   "assemblies": {
     "default": [
@@ -68,11 +68,11 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1903pedersen_device": {
+    "g_m1903pedersen_trigger_group_inner": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1903pedersen_trigger_group_inner": {
+    "g_m1903pedersen_device": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
