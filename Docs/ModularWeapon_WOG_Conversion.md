@@ -1042,3 +1042,39 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - `check_art`: 실패 0, IoU 0.620.
 - selftest: 실패 0.
 - 게임 검사(`pedw2`): PASS 876, FAIL 0, COMPLETE. 로그에 Pedersen 오류 없음.
+
+#### 볼트 들어 올린 상태 결과 (2026-12-18)
+
+사용자 지시(2026-12-18): 볼트액션 총의 볼트를 위로 들어 올린 상태를 따로 그린다. 대상은 같은 모델(`springfield_m1903`)을 쓰는 M1903(SprMThree)과 M1903A4다.
+
+**근거:**
+- 회전 노리쇠는 손잡이를 위로 90° 돌려 잠금 돌기를 풀고 뒤로 당긴다. M1903은 열 때 공이가 젖혀진다(cock on opening). 출처: [Bolt action](https://en.wikipedia.org/wiki/Bolt_action), [M1903 Springfield](https://en.wikipedia.org/wiki/M1903_rifle).
+- 모델에서 잰 값: 노리쇠 뒤끝의 경사 홈이 아래쪽에서 0.94 cm 깊다(−19.41 대 −20.35). 그래서 들어 올리면 공이 뭉치가 0.94 cm 뒤로 나온다.
+
+**작동에 필요한 부품:**
+
+| 부품(모델 객체) | 들어 올릴 때 |
+|---|---|
+| 노리쇠 몸통·손잡이(`bolt`, 손잡이는 이 객체의 일부) | 총열 축(위 14.652, z 0)을 중심으로 90° 돈다. 손잡이가 오른쪽에서 위로 선다 |
+| 공이 뭉치(`cocking_piece`, `striker`, `firing_pin_sleeve`) | 돌지 않고 0.94 cm 뒤로 |
+| 노리쇠 뒷덮개·안전장치·고정쇠(`bolt_sleeve`, `safety_lock`, `Sphere01`, `Spring01`, `sleeve_lock`, `Cylinder05`, `Spring04`) | 돌지 않음 |
+| 추출기·고리, 배출기(`extractor`, `extractor_collar`, `ejector`, `Cylinder07`, `Spring03`) | 돌지 않음(고리가 노리쇠 위에서 따로 논다) |
+
+**도구:**
+- `wog_sheet.py`: 지도의 `turns`(`objects`, `about` [위, z], `deg`)로 객체를 총열 축 둘레로 돌린다. 양수면 가까운 쪽이 올라온다.
+- `wog_auto.py state <Fam> <name>`: 지도의 `states[name]`(`turns`, `moves`, `drop_pieces`, `group`)로 바꾼 지도를 만들어 같은 흐름으로 투영한다. 결과는 `ArtSource/<Fam>Vector/wog/<fam>_<name>.svg`와 치수 파일이다. 본 그림의 `dimensions.json`은 건드리지 않는다.
+- `wog_trace.py`: `trace.graft`의 `group`으로 다른 SVG의 그룹 하나를 통째로 옮겨 붙인다. 경로는 호 플래그를 지키며 옮긴다(`_move_path`).
+- `wog_auto.py anim-spec`: `bolt_lifted` 그룹을 `lifted` 파츠로 둔다. 그때 닫힌 손잡이 파츠는 BoltCarrier로 노리쇠와 함께 움직인다. 들린 그림의 가장 높은 점을 `action_hand_lifted`(손잡이 머리)로 둔다.
+- `legacy_anim.py`: `lifted` 파츠는 기본 조립·아이콘에서 빼고, Def의 `liftedLayers`(BoltCarrier)로 쓴다. 검수 그림에 `pose_bolt_lifted`를 더하고, `bolt_back`은 들린 노리쇠를 뒤로 민다. 작동 클립에서 오른손은 들린 손잡이 머리까지 올라간다.
+
+**게임:**
+- `GraphWeaponPartDef.liftedLayers`는 따로 둔 목록이라 개조 창·외곽선·아이콘은 그리지 않는다.
+- 월드 렌더러는 `pose.boltLift`가 0.5(`LiftedFrom`) 이상이면 그 파츠의 BoltCarrier·BoltHandle 층 대신 들린 층을 그린다. 들린 층은 BoltCarrier라 노리쇠와 함께 뒤로 간다.
+- ConfigErrors: 들린 층마다 texPath, offset, size가 있어야 하고 동작은 BoltCarrier여야 한다.
+
+**검사:**
+- `check_art`: 실패 0. IoU M1903 0.478, M1903A4 0.621(앞과 같음). selftest: 실패 0.
+- 처음 실행(`liftw1`)에서 M1903 아이템 그림 맞춤 검사가 실패했다. 아이콘에 들린 노리쇠까지 겹쳐 그렸기 때문이다. 아이콘에서 `lifted` 파츠를 빼서 고쳤다.
+- 새 게임 검사: 두 총 모두 들린 층이 하나 있고, 텍스처가 있으며, 작동 클립의 lift가 0.5를 넘는다.
+- `liftw2`·`liftw3`에서 무관한 검사가 하나씩 실패했다(M16A2 조준 사수 모드의 회복 배율, 작업대 개조 창). `liftw4`는 PASS 878, FAIL 0, COMPLETE였다.
+- 손 위치를 들린 손잡이 머리로 옮긴 뒤 다시 돌린 검사(`liftw5`): PASS 878, FAIL 0, COMPLETE. 로그에 두 총의 오류 없음.

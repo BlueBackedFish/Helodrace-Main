@@ -18,7 +18,7 @@
     "g_sprmthree_body": {
       "file": "HDG_SprMThree_Body.png",
       "x": 251,
-      "y": 48,
+      "y": 102,
       "w": 2507,
       "h": 431,
       "method": "K",
@@ -27,7 +27,7 @@
     "g_sprmthree_bolt": {
       "file": "HDG_SprMThree_Bolt.png",
       "x": 820,
-      "y": 85,
+      "y": 139,
       "w": 478,
       "h": 79,
       "method": "K",
@@ -36,16 +36,25 @@
     "g_sprmthree_bolt_handle": {
       "file": "HDG_SprMThree_BoltHandle.png",
       "x": 929,
-      "y": 108,
+      "y": 162,
       "w": 165,
       "h": 129,
       "method": "K",
       "notes": "legacy shapes [81]"
     },
+    "g_sprmthree_bolt_lifted": {
+      "file": "HDG_SprMThree_BoltLifted.png",
+      "x": 797,
+      "y": 47,
+      "w": 501,
+      "h": 171,
+      "method": "K",
+      "notes": "legacy shapes [82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97]"
+    },
     "g_sprmthree_fixed_1": {
       "file": "HDG_SprMThree_Fixed1.png",
       "x": 98,
-      "y": 76,
+      "y": 130,
       "w": 2442,
       "h": 404,
       "method": "K",
@@ -54,7 +63,7 @@
     "g_sprmthree_magazine": {
       "file": "HDG_SprMThree_Magazine.png",
       "x": 800,
-      "y": 163,
+      "y": 217,
       "w": 524,
       "h": 169,
       "method": "K",
@@ -63,7 +72,7 @@
     "g_sprmthree_trigger": {
       "file": "HDG_SprMThree_Trigger.png",
       "x": 878,
-      "y": 166,
+      "y": 220,
       "w": 82,
       "h": 149,
       "method": "K",

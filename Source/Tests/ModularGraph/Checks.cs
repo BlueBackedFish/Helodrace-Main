@@ -1223,6 +1223,20 @@ public sealed partial class Checks : GameComponent
                     Check(DefDatabase<GraphWeaponAnimDef>.AllDefs.Count(a => a.family == legacyFrame.family && a.kind == GraphAnimKind.Reload) >= 2,
                         $"{legacy} has tactical and empty reload animations");
             }
+            // A turnbolt traced open: its lifted image stands in for the closed bolt once a Cycle clip lifts past half.
+            foreach (string turnbolt in new[] { "HDG_Frame_SprMThree", "HDG_Frame_M1903A4" })
+            {
+                GraphWeaponFrameDef boltFrame = Def<GraphWeaponFrameDef>(turnbolt);
+                GraphWeaponPartDef boltBody = boltFrame.defaultParts.First(p => p.slot == "receiver");
+                GraphWeaponAnimDef boltCycle = GraphWeaponAnimPlayer.Choose(boltFrame, GraphAnimKind.Cycle, GraphAnimVariant.Any, GraphStoppage.None);
+                float liftPeak = boltCycle?.tracks.Where(t => t.target == "pose" && t.channel == "lift").SelectMany(t => t.keys).Select(k => k.v)
+                    .DefaultIfEmpty(0f).Max() ?? 0f;
+                Check(boltBody.liftedLayers.Count == 1 && boltBody.liftedLayers.All(l => l.motion == GraphPartMotion.BoltCarrier
+                          && ContentFinder<Texture2D>.Get(l.texPath, false) != null)
+                      && !boltBody.layers.Any(l => l.motion == GraphPartMotion.BoltHandle) && liftPeak >= GraphWeaponPartDef.LiftedFrom,
+                    $"{turnbolt} shows its bolt traced turned open once the cycle lifts it (peak lift {liftPeak:0.##}): "
+                    + string.Join(", ", boltBody.liftedLayers.Select(l => l.texPath)));
+            }
             Check(smgComp.FiringHand != null, "The Harrington's firing hand closes on the grip in its body: " + smgComp.FiringHand);
             Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(3, 0, -4)).ToVector3Shifted(), 3f);
             yield return 60;

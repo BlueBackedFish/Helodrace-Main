@@ -53,6 +53,37 @@ def _span(s):
     return f"{s[0]:g}~{s[1]:g}"
 
 
+def _write_layers(lines, field, layers, manifest_parts, tex, layer_order):
+    """<layers> or <liftedLayers>: each drawn layer's texture, place, draw order and motion."""
+    lines.append(f'    <{field}>')
+    for lay in layers:
+        mp = manifest_parts[lay["key"]]
+        tex_name = os.path.splitext(mp["file"])[0]
+        sr = lay.get("sourceRect")
+        adj = lay.get("offsetAdjust", (0, 0))
+        ox = (mp["x"] + sr[0] if sr else mp["x"]) + adj[0]
+        oy = (mp["y"] + sr[1] if sr else mp["y"]) + adj[1]
+        ow = sr[2] if sr else mp["w"]
+        oh = sr[3] if sr else mp["h"]
+        lines.append('      <li>')
+        lines.append(f'        <texPath>{tex}{tex_name}</texPath>')
+        lines.append(f'        <offset>{ox:g},{oy:g}</offset>')
+        lines.append(f'        <size>{ow:g},{oh:g}</size>')
+        lines.append(f'        <layer>{layer_order[lay["role"]]:g}</layer>')
+        if lay.get("rotation"):
+            lines.append(f'        <rotation>{lay["rotation"]:g}</rotation>')
+        if sr:
+            lines.append(f'        <sourceRect>{sr[0]:g},{sr[1]:g},{sr[2]:g},{sr[3]:g}</sourceRect>')
+        if lay.get("motion"):
+            lines.append(f'        <motion>{lay["motion"]}</motion>')
+        if lay.get("pivot"):
+            lines.append(f'        <pivot>{fmt_pt(lay["pivot"])}</pivot>')
+        if lay.get("swing"):
+            lines.append(f'        <swing>{lay["swing"]:g}</swing>')
+        lines.append('      </li>')
+    lines.append(f'    </{field}>')
+
+
 def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, generator, round_stack=None):
     """Write ``parts`` as GraphWeaponPartDefs.
 
@@ -165,33 +196,10 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
             lines.append('      </rounds>')
             lines.append('    </magazineStack>')
 
-        lines.append('    <layers>')
-        for lay in part["layers"]:
-            mp = manifest_parts[lay["key"]]
-            tex_name = os.path.splitext(mp["file"])[0]
-            sr = lay.get("sourceRect")
-            adj = lay.get("offsetAdjust", (0, 0))
-            ox = (mp["x"] + sr[0] if sr else mp["x"]) + adj[0]
-            oy = (mp["y"] + sr[1] if sr else mp["y"]) + adj[1]
-            ow = sr[2] if sr else mp["w"]
-            oh = sr[3] if sr else mp["h"]
-            lines.append('      <li>')
-            lines.append(f'        <texPath>{tex}{tex_name}</texPath>')
-            lines.append(f'        <offset>{ox:g},{oy:g}</offset>')
-            lines.append(f'        <size>{ow:g},{oh:g}</size>')
-            lines.append(f'        <layer>{layer_order[lay["role"]]:g}</layer>')
-            if lay.get("rotation"):
-                lines.append(f'        <rotation>{lay["rotation"]:g}</rotation>')
-            if sr:
-                lines.append(f'        <sourceRect>{sr[0]:g},{sr[1]:g},{sr[2]:g},{sr[3]:g}</sourceRect>')
-            if lay.get("motion"):
-                lines.append(f'        <motion>{lay["motion"]}</motion>')
-            if lay.get("pivot"):
-                lines.append(f'        <pivot>{fmt_pt(lay["pivot"])}</pivot>')
-            if lay.get("swing"):
-                lines.append(f'        <swing>{lay["swing"]:g}</swing>')
-            lines.append('      </li>')
-        lines.append('    </layers>')
+        for field in ("layers", "liftedLayers"):
+            if field == "liftedLayers" and not part.get(field):
+                continue
+            _write_layers(lines, field, part[field], manifest_parts, tex, layer_order)
 
         if part.get("parents"):
             lines.append('    <parents>')

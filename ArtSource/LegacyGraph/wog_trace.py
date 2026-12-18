@@ -943,6 +943,22 @@ def graft_group(gr, layer, groups, dims, materials, family):
     by_id = {e.get("id"): e for e in src.iter() if e.get("id")}
     parent = {c: p for p in src.iter() for c in p}
     tag = gr["part"][2:]
+    if gr.get("group"):
+        # a whole traced group (another state of the model, wog_auto.py state): its object groups as they are,
+        # moved between the canvases; the colours are this build's ladders already
+        for el in by_id[gr["group"]]:
+            copy = ET.fromstring(ET.tostring(el))
+            for c in copy.iter():
+                if c.get("id"):
+                    c.set("id", "%s__%s" % (tag, c.get("id")))
+                t = c.tag.split("}")[-1]
+                if t == "path":
+                    c.set("d", _move_path(c.get("d"), dx, dy))
+                elif t in ("circle", "ellipse"):
+                    c.set("cx", "%.2f" % (float(c.get("cx")) + dx))
+                    c.set("cy", "%.2f" % (float(c.get("cy")) + dy))
+            g.append(copy)
+        return g
     for sid in gr["shapes"]:
         e = by_id[sid]
         place = parent.get(e)
@@ -978,6 +994,32 @@ def graft_group(gr, layer, groups, dims, materials, family):
             del copy.attrib["transform"]
         g.append(copy)
     return g
+
+
+def _move_path(d, dx, dy):
+    """Absolute path data (M L H V C S Q T A Z) moved by (dx, dy); arc radii, angles and flags kept."""
+    if not dx and not dy:
+        return d
+    out = []
+    for cmd, body in re.findall(r"([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)", d):
+        if cmd.islower() and cmd != "z":
+            raise ValueError("graft: relative path commands are not handled (%s)" % cmd)
+        n = [float(x) for x in re.findall(r"-?[\d.]+(?:e-?\d+)?", body)]
+        if cmd == "A":
+            for i in range(0, len(n), 7):
+                n[i + 5] += dx
+                n[i + 6] += dy
+            txt = " ".join("%g %g %g %d %d %.2f,%.2f" % tuple(n[i:i + 7]) for i in range(0, len(n), 7))
+        elif cmd == "H":
+            txt = " ".join("%.2f" % (x + dx) for x in n)
+        elif cmd == "V":
+            txt = " ".join("%.2f" % (y + dy) for y in n)
+        elif cmd in "Zz":
+            txt = ""
+        else:
+            txt = " ".join("%.2f,%.2f" % (n[i] + dx, n[i + 1] + dy) for i in range(0, len(n), 2))
+        out.append(cmd + txt)
+    return " ".join(out)
 
 
 def _scale_offset(tf):

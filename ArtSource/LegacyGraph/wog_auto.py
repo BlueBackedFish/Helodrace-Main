@@ -1470,6 +1470,44 @@ def cmd_build(args):
     print("built into", work)
 
 
+def cmd_state(args):
+    """Trace the model in another state of its parts (map "states": {name: {"turns", "moves", "drop_pieces",
+    "group"}}), such as a bolt turned open, on the family's canvas: builds a copy of the map with the state's
+    turns and moves into --work and writes the traced SVG and its dimensions to the family's
+    wog/<family>_<name>.svg, where the map's trace.graft takes the state's group from."""
+    import argparse
+    import shutil
+    with open(args.map, encoding="utf-8") as f:
+        cfg = json.load(f)
+    st = cfg["states"][args.name]
+    var = json.loads(json.dumps(cfg))
+    var.pop("states", None)
+    var["trace"].pop("graft", None)
+    var["turns"] = var.get("turns", []) + st.get("turns", [])
+    var["moves"] = dict(var.get("moves", {}), **st.get("moves", {}))
+    for g in st.get("drop_pieces", []):
+        var.get("pieces", {}).pop(g, None)
+    os.makedirs(args.work, exist_ok=True)
+    vmap = os.path.join(os.path.abspath(args.work), "state_map.json")
+    with open(vmap, "w", encoding="utf-8") as f:
+        json.dump(var, f, indent=2, ensure_ascii=False)
+    paths = family_paths(args.family)
+    keep = open(paths["dimensions"], encoding="utf-8").read()
+    try:
+        cmd_build(argparse.Namespace(family=args.family, wog=args.wog, model=args.model, work=args.work,
+                                     legacy_png=None, map=vmap, finish=args.finish,
+                                     inkscape_python=args.inkscape_python, tail=args.tail))
+    finally:
+        # build writes the family's dimensions.json; the state leaves the family as it was
+        with open(paths["dimensions"], "w", encoding="utf-8") as f:
+            f.write(keep)
+    out = os.path.join(os.path.dirname(paths["dimensions"]), "wog", "%s_%s.svg" % (args.family.lower(), args.name))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    shutil.copyfile(os.path.join(args.work, args.family.lower() + ".svg"), out)
+    shutil.copyfile(os.path.join(args.work, "dimensions.json"), out[:-4] + "_dimensions.json")
+    print("state %s -> %s (group %s)" % (args.name, out, st["group"]))
+
+
 # --- anim-spec: a traced build into legacy_anim.py (Docs §4 S8) -----------------------------------
 # W roles -> the legacy_anim motion that carries them
 ANIM_MOTION = {"bolt": ("BoltCarrier", "ChargingHandle"), "op_rod": ("BoltCarrier", "ChargingHandle"),
@@ -1547,7 +1585,10 @@ def cmd_anim_spec(args):
         obj = el.get("{http://www.inkscape.org/namespaces/inkscape}label") or ""
         target = None
         base = role[:-len("_inner")] if role.endswith("_inner") else role
-        if base != role and old["parts"].get(base, {}).get("motion"):
+        if role == "bolt_lifted":
+            # the bolt traced turned open (wog_auto.py state): drawn in place of the closed bolt once lifted
+            target = role
+        elif base != role and old["parts"].get(base, {}).get("motion"):
             target = role
             template[role] = base
         elif role in old["parts"] and (old["parts"][role].get("motion") or role == "magazine") and not (
@@ -1605,10 +1646,20 @@ def cmd_anim_spec(args):
         fixed_runs.append(pending)
         order.append(None)
     for o, i in keep.items():
-        parts[o] = dict(old["parts"][template.get(o, o)], shapes=sorted(n for j, (oo, ns) in enumerate(runs) if oo == o for n in ns))
+        base = {"lifted": True} if o == "bolt_lifted" else old["parts"][template.get(o, o)]
+        parts[o] = dict(base, shapes=sorted(n for j, (oo, ns) in enumerate(runs) if oo == o for n in ns))
         if parts[o].get("pivot_kra"):
             parts[o]["pivot_kra"] = carry(parts[o]["pivot_kra"])
         parts[o].pop("draw_kra", None)
+    if "bolt_lifted" in parts:
+        # the lifted image shows the handle up: the closed handle no longer swings in the picture's plane, it
+        # rides back with the bolt until the lifted image takes over
+        for name, p in parts.items():
+            if p.get("motion") == "BoltHandle":
+                p["motion"] = "BoltCarrier"
+                p.pop("swing", None)
+                p.pop("pivot_kra", None)
+                review.append("%s: rides with the carrier; the traced bolt_lifted image shows the handle turned up" % name)
     for name, p in old["parts"].items():
         if name not in parts and p.get("motion") or name == "magazine" and name not in parts:
             review.append("%s (%s): no traced object carries it; drawn nowhere" % (name, p.get("motion", "magazine")))
@@ -1650,6 +1701,19 @@ def cmd_anim_spec(args):
                     new["points_kra"][k] = ball
             # the handle turns about the bolt's axis: the bore line at the handle's root
             new["parts"][handle]["pivot_kra"] = [ball[0], wb]
+    if "bolt_lifted" in new["parts"] and "action_hand" in new["points_kra"]:
+        # the bolt turned open stands its knob straight up: the highest point of the lifted image, where the hand
+        # holds it while the bolt is drawn back
+        pts = []
+        for n in new["parts"]["bolt_lifted"]["shapes"]:
+            for e in shapes[n][2].iter():
+                if e.tag.endswith("path"):
+                    v = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+", la.ARC_PARAMS.sub(" ", e.get("d", "")))]
+                    pts += list(zip(v[0::2], v[1::2]))
+        if pts:
+            P = np.array(pts)
+            top = P[P[:, 1] <= P[:, 1].min() + 10]
+            new["points_kra"]["action_hand_lifted"] = [round(float(top[:, 0].mean()), 1), round(float(P[:, 1].min() + 5), 1)]
     trig = next((n for n, p in new["parts"].items() if p.get("motion") == "Trigger"), None)
     if trig:
         boxes = [la.svg_box(shapes[n][2]) for n in new["parts"][trig]["shapes"]]
@@ -1833,6 +1897,17 @@ def main():
     bd.add_argument("--inkscape-python", default="python", help="interpreter that can run Inkscape exports")
     bd.add_argument("--tail", type=int, default=6)
     bd.set_defaults(fn=cmd_build)
+    stp = sub.add_parser("state")
+    stp.add_argument("family")
+    stp.add_argument("name")
+    stp.add_argument("--wog", required=True)
+    stp.add_argument("--model", required=True)
+    stp.add_argument("--work", required=True)
+    stp.add_argument("--map", required=True)
+    stp.add_argument("--finish", choices=sorted(metal_tone.FINISHES))
+    stp.add_argument("--inkscape-python", default="python")
+    stp.add_argument("--tail", type=int, default=3)
+    stp.set_defaults(fn=cmd_state)
     an = sub.add_parser("anim-spec")
     an.add_argument("family")
     an.add_argument("--work", required=True, help="a wog_auto.py build folder")

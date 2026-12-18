@@ -588,6 +588,15 @@
     "fit_arcs": true,
     "square_muzzle": true,
     "finish": "blued",
+    "graft": [
+      {
+        "part": "g_m1903a4_bolt_lifted",
+        "svg": "ArtSource/M1903A4Vector/wog/m1903a4_bolt_lifted.svg",
+        "group": "g_m1903a4_bolt",
+        "dims": "ArtSource/M1903A4Vector/wog/m1903a4_bolt_lifted_dimensions.json",
+        "after": "g_m1903a4_bolt_handle"
+      }
+    ],
     "draw_order": [
       "g_m1903a4_follower",
       "g_m1903a4_magazine_rounds",
@@ -778,5 +787,43 @@
     "spring49:Cylinder02": 3,
     "mount_plate": 1,
     "Cylinder30": 2
+  },
+  "states": {
+    "bolt_lifted": {
+      "group": "g_m1903a4_bolt",
+      "_note": "the bolt turned open: bolt (its handle is part of the bolt object) 90 degrees about the bore (bolt-action unlocking, Wikipedia 'Bolt action'), handle up; the cocking piece, striker and firing-pin sleeve drawn back 0.94 cm, the depth of the cocking notch at the bolt's rear (model: rear face at -19.41 below the bore, -20.35 elsewhere), as the M1903 cocks on opening; sleeve, safety, extractor and its collar do not turn",
+      "turns": [
+        {
+          "objects": [
+            "bolt"
+          ],
+          "about": [
+            14.652,
+            0.0
+          ],
+          "deg": 90
+        }
+      ],
+      "moves": {
+        "cocking_piece": [
+          -0.94,
+          0,
+          0
+        ],
+        "striker": [
+          -0.94,
+          0,
+          0
+        ],
+        "firing_pin_sleeve": [
+          -0.94,
+          0,
+          0
+        ]
+      },
+      "drop_pieces": [
+        "bolt"
+      ]
+    }
   }
 }

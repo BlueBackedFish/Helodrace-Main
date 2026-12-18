@@ -178,6 +178,10 @@ class Spec:
     def motion_parts(self, motion):
         return [n for n, p in self.raw["parts"].items() if p.get("motion") == motion]
 
+    def lifted_parts(self):
+        """Parts drawn only with the bolt turned open (``lifted``: the bolt traced in that state)."""
+        return [n for n, p in self.raw["parts"].items() if p.get("lifted")]
+
 
 def layout(spec, shapes):
     """Bore line and canvas size from the drawn extent."""
@@ -307,8 +311,19 @@ def art(family):
     poses = []
     # The carrier's run takes every part that rides on it (a pump's slide, a bolt's handle).
     riders = spec.motion_parts("BoltCarrier") + spec.motion_parts("ChargingHandle") + spec.motion_parts("BoltHandle")
+    lifted = spec.lifted_parts()
+    at_rest = [n for n in order if n not in lifted]
+    # a bolt traced turned open (``lifted`` parts) stands in for the closed bolt and handle once lifted: the
+    # open bolt is checked where it turns and where it is drawn back
+    open_view = [n for n in order if n not in riders or spec["parts"][n].get("motion") == "ChargingHandle"]
+    if lifted:
+        poses.append({"name": "bolt_lifted", "assembly": [spec.key(n) for n in open_view]})
     if riders:
-        poses.append({"name": "bolt_back", "move": {spec.key(n): [-travel, 0] for n in riders}})
+        moved = lifted if lifted else riders
+        pose = {"name": "bolt_back", "move": {spec.key(n): [-travel, 0] for n in moved}}
+        if lifted:
+            pose["assembly"] = [spec.key(n) for n in open_view]
+        poses.append(pose)
     for name, p in spec["parts"].items():
         if p.get("motion") == "Trigger" and poses:
             pivot = list(spec.kra_to_canvas(p["pivot_kra"], bore_y))
@@ -345,7 +360,7 @@ def art(family):
             sorted(set(range(len(shapes))) - set(moving) - drop) if n == "body" else
             spec["parts"][n].get("shapes", []) + (["added"] if spec["parts"][n].get("draw_kra") else []))}
             for n in order},
-        "assemblies": {"default": [spec.key(n) for n in order],
+        "assemblies": {"default": [spec.key(n) for n in at_rest],
                        "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"},
         "allowGaps": spec.get("allowGaps", []),
         "allowGaps_note": spec.get("allowGaps_note", ""),
@@ -941,8 +956,10 @@ def manual_anim_xml(spec, bore_y):
         cyc += _track("hand:right", "x", [(0, R(fx), "EaseInOut"), (0.16, R(ax), "EaseInOut"), (0.3, R(ax), "EaseInOut"),
                                           (0.48, R(ax - travel), "EaseInOut"), (0.56, R(ax - travel), "EaseInOut"),
                                           (0.72, R(ax), "EaseInOut"), (0.82, R(ax), "EaseInOut"), (1, R(fx), "")])
-        cyc += _track("hand:right", "y", [(0, R(fy), "EaseInOut"), (0.16, R(ay), "EaseInOut"), (0.3, R(ay - 6), "EaseInOut"),
-                                          (0.72, R(ay - 6), "EaseInOut"), (0.82, R(ay), "EaseInOut"), (1, R(fy), "")])
+        # a bolt traced turned open carries the knob up to its lifted point; otherwise the hand barely rises
+        uy = spec.pt("action_hand_lifted", bore_y)[1] if "action_hand_lifted" in spec["points_kra"] else ay - 6
+        cyc += _track("hand:right", "y", [(0, R(fy), "EaseInOut"), (0.16, R(ay), "EaseInOut"), (0.3, R(uy), "EaseInOut"),
+                                          (0.72, R(uy), "EaseInOut"), (0.82, R(ay), "EaseInOut"), (1, R(fy), "")])
         cyc += _track("hand:left", "x", [(0, R(sx), "")])
         cyc += _track("hand:left", "y", [(0, R(sy), "")])
         cyc += _track("pose", "lift", [(0, 0, ""), (0.18, 0, "EaseInOut"), (0.3, 1, ""), (0.72, 1, "EaseInOut"), (0.82, 0, "")])
@@ -1161,7 +1178,8 @@ def defs(family):
     with open(paths["dimensions"], encoding="utf-8") as f:
         dims = json.load(f)
     bore_y = dims["datums"]["BORE_Y"]
-    order = dims["assemblies"]["default"]
+    # every drawn part, the lifted bolt too (the default assembly leaves it out: at rest the bolt is closed)
+    order = [spec.key(n) for n in spec.order()]
     t = spec["text"]
     fire = gunfire(spec)
     tex = "Weapons/ModularGraph/%s/" % family
@@ -1181,7 +1199,7 @@ def defs(family):
             layer_value[name] = above
             above += 1
     m = spec.matrix(bore_y)
-    body_layers = []
+    body_layers, lifted_layers = [], []
     for key in order:
         name = key[len("g_%s_" % spec.fam):]
         if name == "magazine":
@@ -1190,6 +1208,10 @@ def defs(family):
         pivot = None
         if p.get("pivot_kra"):
             pivot = spec.kra_to_canvas(p["pivot_kra"], bore_y)
+        if p.get("lifted"):
+            # drawn in place of the closed bolt once lifted, back with the carrier (GraphWeaponPartDef.liftedLayers)
+            lifted_layers.append(L(key, name, "BoltCarrier"))
+            continue
         body_layers.append(L(key, name, p.get("motion"), pivot, swing=p.get("swing")))
     weapon_mass = spec["mass_kg"]
     mag_kg = spec.get("magazine_kg", 0.3)
@@ -1204,6 +1226,7 @@ def defs(family):
         label=t["body_label"],
         description=t["body_desc"],
         layers=body_layers,
+        liftedLayers=lifted_layers,
         sockets=[S("%s_magwell" % spec.fam, spec.pt("magwell", bore_y))],
         ejectionPort=spec.pt("ejection_port", bore_y),
         # The round in the chamber: on the bore line under the ejection port (points_kra "chamber" when given).
@@ -1242,7 +1265,8 @@ def defs(family):
     )
     write_parts_xml([body, magazine], manifest, out=os.path.join(out_dir, "GraphParts_%s.xml" % family), tex=tex,
                     family=family, layer_order=layer_value, generator="ArtSource/LegacyGraph/legacy_anim.py")
-    write_icon(spec, manifest, paths["tex_dir"], order)
+    # the item picture shows the gun at rest: the closed bolt, not its lifted image
+    write_icon(spec, manifest, paths["tex_dir"], [spec.key(n) for n in spec.order() if n not in spec.lifted_parts()])
 
     # The legacy ThingDef: out of its file, into the graph file with the frame.
     def_path = os.path.join(REPO, spec["def_file"])
@@ -1321,6 +1345,7 @@ POINT_NOTES = {
     "muzzle": "bore at the muzzle", "ejection_port": "where fired cases leave", "magwell": "magazine seat",
     "firing_hand": "right hand on the grip, at rest", "support_hand": "left hand under the fore-end, at rest",
     "handle": "what the right hand grips to work the action", "action_hand": "right hand working the action",
+    "action_hand_lifted": "right hand on the knob of the bolt turned open",
     "load": "where rounds are pushed in",
 }
 

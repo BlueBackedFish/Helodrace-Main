@@ -11,7 +11,7 @@
       <li><target>hand:right</target><channel>x</channel>
         <keys><li>0 789.4 EaseInOut</li><li>0.16 954.1 EaseInOut</li><li>0.3 954.1 EaseInOut</li><li>0.48 725.7 EaseInOut</li><li>0.56 725.7 EaseInOut</li><li>0.72 954.1 EaseInOut</li><li>0.82 954.1 EaseInOut</li><li>1 789.4</li></keys></li>
       <li><target>hand:right</target><channel>y</channel>
-        <keys><li>0 344.1 EaseInOut</li><li>0.16 290.4 EaseInOut</li><li>0.3 284.4 EaseInOut</li><li>0.72 284.4 EaseInOut</li><li>0.82 290.4 EaseInOut</li><li>1 344.1</li></keys></li>
+        <keys><li>0 344.1 EaseInOut</li><li>0.16 290.4 EaseInOut</li><li>0.3 57.8 EaseInOut</li><li>0.72 57.8 EaseInOut</li><li>0.82 290.4 EaseInOut</li><li>1 344.1</li></keys></li>
       <li><target>hand:left</target><channel>x</channel>
         <keys><li>0 1625.8</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>

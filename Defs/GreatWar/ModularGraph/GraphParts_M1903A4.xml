@@ -52,11 +52,18 @@
         <offset>929,167</offset>
         <size>165,129</size>
         <layer>6</layer>
-        <motion>BoltHandle</motion>
-        <pivot>954.1,186</pivot>
-        <swing>50</swing>
+        <motion>BoltCarrier</motion>
       </li>
     </layers>
+    <liftedLayers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_BoltLifted</texPath>
+        <offset>797,52</offset>
+        <size>501,171</size>
+        <layer>7</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </liftedLayers>
     <sockets>
       <li><type>m1903a4_magwell</type><point>1060.5,215.7</point></li>
     </sockets>

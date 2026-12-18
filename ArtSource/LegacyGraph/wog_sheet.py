@@ -190,6 +190,20 @@ class Model:
                         for n, v, f in self.objects]
         for b in cfg.get("bends", []):
             self.objects = [(n, *bend(v, f, b)) if n in b["objects"] else (n, v, f) for n, v, f in self.objects]
+        # "turns": [{"objects": [...], "about": [up, toward viewer] cm, "deg": d}]: objects turned about a line
+        # running forward through that point; a positive d brings the near side (toward the viewer) up, as a
+        # bolt lifted open brings its handle up from the right side
+        for t in cfg.get("turns", []):
+            a = np.radians(t["deg"])
+            cu, cz = t["about"]
+
+            def turn(v, a=a, cu=cu, cz=cz):
+                du, dz = v[:, 1] - cu, v[:, 2] - cz
+                return np.c_[v[:, 0], cu + du * np.cos(a) + dz * np.sin(a), cz + dz * np.cos(a) - du * np.sin(a)]
+            missing = sorted(set(t["objects"]) - {n for n, _, _ in self.objects})
+            if missing:
+                raise KeyError("turns name objects the model does not keep: %s" % ", ".join(missing))
+            self.objects = [(n, turn(v), f) if n in t["objects"] else (n, v, f) for n, v, f in self.objects]
         self.objects = cut_pieces(self.objects, cfg.get("pieces", {}))
         self.names = sorted({n for n, _, _ in self.objects})
 

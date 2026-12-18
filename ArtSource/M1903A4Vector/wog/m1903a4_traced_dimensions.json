@@ -37,7 +37,8 @@
       "g_m1903a4_magazine",
       "g_m1903a4_trigger_group",
       "g_m1903a4_stock",
-      "g_m1903a4_bolt"
+      "g_m1903a4_bolt",
+      "g_m1903a4_bolt_lifted"
     ],
     "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
   },
@@ -87,6 +88,10 @@
       "notes": "traced from the WOG model"
     },
     "g_m1903a4_scope_mount": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1903a4_bolt_lifted": {
       "method": "W",
       "notes": "traced from the WOG model"
     }

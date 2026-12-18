@@ -58,204 +58,10 @@
     "model": "springfield_m1903",
     "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
   },
-  "length_cm": 110.47,
-  "length_source": "WOG model, butt to muzzle",
-  "span_kra": [
-    100,
-    2756.4
-  ],
-  "bore_kra_y": 146,
-  "points_kra": {
-    "muzzle": [
-      2756.4,
-      146
-    ],
-    "ejection_port": [
-      1110.1,
-      135.3
-    ],
-    "magwell": [
-      1060.5,
-      175.7
-    ],
-    "firing_hand": [
-      789.4,
-      304.1
-    ],
-    "support_hand": [
-      1625.8,
-      240.1
-    ],
-    "action_hand": [
-      954.1,
-      250.4
-    ],
-    "handle": [
-      954.1,
-      250.4
-    ],
-    "load": [
-      1058.1,
-      114.4
-    ]
-  },
-  "parts": {
-    "trigger": {
-      "shapes": [
-        34
-      ],
-      "motion": "Trigger",
-      "pivot_kra": [
-        918.9,
-        199.9
-      ]
-    },
-    "magazine": {
-      "shapes": [
-        35,
-        36,
-        37
-      ],
-      "fixed": true
-    },
-    "fixed_1": {
-      "shapes": [
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64
-      ]
-    },
-    "bolt": {
-      "shapes": [
-        65,
-        66,
-        67,
-        68,
-        69,
-        70,
-        71,
-        72,
-        73,
-        74,
-        75,
-        76,
-        77,
-        78,
-        79,
-        80
-      ],
-      "motion": "BoltCarrier"
-    },
-    "bolt_handle": {
-      "shapes": [
-        81
-      ],
-      "motion": "BoltHandle",
-      "pivot_kra": [
-        954.1,
-        146
-      ],
-      "swing": 60
-    }
-  },
-  "order": [
-    "body",
-    "trigger",
-    "magazine",
-    "fixed_1",
-    "bolt",
-    "bolt_handle"
-  ],
-  "allowGaps": [
-    [
-      "g_sprmthree_body",
-      "g_sprmthree_trigger"
-    ],
-    [
-      "g_sprmthree_body",
-      "g_sprmthree_magazine"
-    ],
-    [
-      "g_sprmthree_body",
-      "g_sprmthree_fixed_1"
-    ],
-    [
-      "g_sprmthree_body",
-      "g_sprmthree_bolt"
-    ],
-    [
-      "g_sprmthree_body",
-      "g_sprmthree_bolt_handle"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_magazine"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_fixed_1"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_bolt"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_bolt_handle"
-    ],
-    [
-      "g_sprmthree_magazine",
-      "g_sprmthree_fixed_1"
-    ],
-    [
-      "g_sprmthree_magazine",
-      "g_sprmthree_bolt"
-    ],
-    [
-      "g_sprmthree_magazine",
-      "g_sprmthree_bolt_handle"
-    ],
-    [
-      "g_sprmthree_fixed_1",
-      "g_sprmthree_bolt"
-    ],
-    [
-      "g_sprmthree_fixed_1",
-      "g_sprmthree_bolt_handle"
-    ],
-    [
-      "g_sprmthree_bolt",
-      "g_sprmthree_bolt_handle"
-    ]
-  ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
   "auto": {
     "tool": "wog_auto.py anim-spec",
     "review": [
+      "bolt_handle: rides with the carrier; the traced bolt_lifted image shows the handle turned up",
       "muzzle, handle/action_hand points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
     ],
     "shapes": {
@@ -340,7 +146,263 @@
       "78": "g_sprmthree_bolt/bolt",
       "79": "g_sprmthree_bolt/extractor_collar",
       "80": "g_sprmthree_bolt/extractor",
-      "81": "g_sprmthree_bolt/bolt_handle"
+      "81": "g_sprmthree_bolt/bolt_handle",
+      "82": "g_sprmthree_bolt_lifted/Cylinder05",
+      "83": "g_sprmthree_bolt_lifted/Cylinder07",
+      "84": "g_sprmthree_bolt_lifted/Sphere01",
+      "85": "g_sprmthree_bolt_lifted/Spring01",
+      "86": "g_sprmthree_bolt_lifted/Spring03",
+      "87": "g_sprmthree_bolt_lifted/Spring04",
+      "88": "g_sprmthree_bolt_lifted/cocking_piece",
+      "89": "g_sprmthree_bolt_lifted/ejector",
+      "90": "g_sprmthree_bolt_lifted/firing_pin_sleeve",
+      "91": "g_sprmthree_bolt_lifted/safety_lock",
+      "92": "g_sprmthree_bolt_lifted/sleeve_lock",
+      "93": "g_sprmthree_bolt_lifted/bolt_sleeve",
+      "94": "g_sprmthree_bolt_lifted/striker",
+      "95": "g_sprmthree_bolt_lifted/bolt",
+      "96": "g_sprmthree_bolt_lifted/extractor_collar",
+      "97": "g_sprmthree_bolt_lifted/extractor"
     }
-  }
+  },
+  "length_cm": 110.47,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2756.4
+  ],
+  "bore_kra_y": 127,
+  "points_kra": {
+    "muzzle": [
+      2756.4,
+      127
+    ],
+    "ejection_port": [
+      1110.1,
+      116.3
+    ],
+    "magwell": [
+      1060.5,
+      156.7
+    ],
+    "firing_hand": [
+      789.4,
+      285.1
+    ],
+    "support_hand": [
+      1625.8,
+      221.1
+    ],
+    "action_hand": [
+      954.1,
+      231.4
+    ],
+    "handle": [
+      954.1,
+      231.4
+    ],
+    "load": [
+      1058.1,
+      95.4
+    ],
+    "action_hand_lifted": [
+      955.0,
+      -1.2
+    ]
+  },
+  "parts": {
+    "trigger": {
+      "shapes": [
+        34
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        918.9,
+        180.9
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        35,
+        36,
+        37
+      ],
+      "fixed": true
+    },
+    "fixed_1": {
+      "shapes": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ],
+      "motion": "BoltCarrier"
+    },
+    "bolt_handle": {
+      "shapes": [
+        81
+      ],
+      "motion": "BoltCarrier"
+    },
+    "bolt_lifted": {
+      "lifted": true,
+      "shapes": [
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ]
+    }
+  },
+  "order": [
+    "body",
+    "trigger",
+    "magazine",
+    "fixed_1",
+    "bolt",
+    "bolt_handle",
+    "bolt_lifted"
+  ],
+  "allowGaps": [
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_trigger"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_magazine"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_fixed_1"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_body",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_magazine"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_fixed_1"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_trigger",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_fixed_1"
+    ],
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_fixed_1",
+      "g_sprmthree_bolt"
+    ],
+    [
+      "g_sprmthree_fixed_1",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_fixed_1",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_bolt",
+      "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_bolt",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_bolt_handle",
+      "g_sprmthree_bolt_lifted"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
 }

@@ -397,6 +397,15 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
         public List<GraphPartLayer> layers = new List<GraphPartLayer>();
+        /// <summary>
+        /// A manual bolt drawn turned open (handle up, cocking piece drawn back), traced as its own image because the turn
+        /// is about the bore, out of the picture's plane. Once a clip's <c>lift</c> reaches <see cref="LiftedFrom"/> these
+        /// layers stand in for the part's <see cref="GraphPartMotion.BoltCarrier"/> and <see cref="GraphPartMotion.BoltHandle"/>
+        /// layers, and they move back with the carrier. Only the world renderer draws them: at rest the bolt is closed.
+        /// </summary>
+        public List<GraphPartLayer> liftedLayers = new List<GraphPartLayer>();
+        /// <summary>The clip's <c>lift</c> at which <see cref="liftedLayers"/> replace the closed bolt.</summary>
+        public const float LiftedFrom = 0.5f;
         public List<GraphPartLink> parents = new List<GraphPartLink>();
         public List<GraphSocket> sockets = new List<GraphSocket>();
         public float massKg;
@@ -564,6 +573,13 @@ namespace Helodrace.ModernWar.ModularGraph
                     yield return layer.texPath + ": " + layer.motion + " layer needs a swing";
                 if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
                     yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";
+            }
+            foreach (GraphPartLayer layer in liftedLayers)
+            {
+                if (layer.texPath.NullOrEmpty() || layer.offset == null || layer.size == null)
+                    yield return "lifted layer needs texPath, offset and size";
+                if (layer.motion != GraphPartMotion.BoltCarrier)
+                    yield return layer.texPath + ": a lifted bolt layer moves with the carrier (motion BoltCarrier)";
             }
             int positioning = 0;
             foreach (GraphPartLink link in parents)

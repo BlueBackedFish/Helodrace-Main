@@ -60,6 +60,7 @@
   "auto": {
     "tool": "wog_auto.py anim-spec",
     "review": [
+      "bolt_handle: rides with the carrier; the traced bolt_lifted image shows the handle turned up",
       "muzzle, handle/action_hand points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
     ],
     "shapes": {
@@ -139,7 +140,23 @@
       "73": "g_m1903a4_bolt/bolt",
       "74": "g_m1903a4_bolt/extractor_collar",
       "75": "g_m1903a4_bolt/extractor",
-      "76": "g_m1903a4_bolt/bolt_handle"
+      "76": "g_m1903a4_bolt/bolt_handle",
+      "77": "g_m1903a4_bolt_lifted/Cylinder05",
+      "78": "g_m1903a4_bolt_lifted/Cylinder07",
+      "79": "g_m1903a4_bolt_lifted/Sphere01",
+      "80": "g_m1903a4_bolt_lifted/Spring01",
+      "81": "g_m1903a4_bolt_lifted/Spring03",
+      "82": "g_m1903a4_bolt_lifted/Spring04",
+      "83": "g_m1903a4_bolt_lifted/cocking_piece",
+      "84": "g_m1903a4_bolt_lifted/ejector",
+      "85": "g_m1903a4_bolt_lifted/firing_pin_sleeve",
+      "86": "g_m1903a4_bolt_lifted/safety_lock",
+      "87": "g_m1903a4_bolt_lifted/sleeve_lock",
+      "88": "g_m1903a4_bolt_lifted/bolt_sleeve",
+      "89": "g_m1903a4_bolt_lifted/striker",
+      "90": "g_m1903a4_bolt_lifted/bolt",
+      "91": "g_m1903a4_bolt_lifted/extractor_collar",
+      "92": "g_m1903a4_bolt_lifted/extractor"
     }
   },
   "points_source": "the same receiver, stock and grip as the M1903 traced from the model: ejection port, magwell, load point and hands taken from SprMThree's points, moved 90 px down for this canvas's taller top (the scope)",
@@ -182,6 +199,10 @@
     "load": [
       1058.1,
       154.4
+    ],
+    "action_hand_lifted": [
+      955.0,
+      57.8
     ]
   },
   "parts": {
@@ -259,12 +280,28 @@
       "shapes": [
         76
       ],
-      "motion": "BoltHandle",
-      "pivot_kra": [
-        954.1,
-        186
-      ],
-      "swing": 50
+      "motion": "BoltCarrier"
+    },
+    "bolt_lifted": {
+      "lifted": true,
+      "shapes": [
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92
+      ]
     }
   },
   "order": [
@@ -273,7 +310,8 @@
     "magazine",
     "fixed_1",
     "bolt",
-    "bolt_handle"
+    "bolt_handle",
+    "bolt_lifted"
   ],
   "allowGaps": [
     [
@@ -297,6 +335,10 @@
       "g_m1903a4_bolt_handle"
     ],
     [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt_lifted"
+    ],
+    [
       "g_m1903a4_trigger",
       "g_m1903a4_magazine"
     ],
@@ -313,6 +355,10 @@
       "g_m1903a4_bolt_handle"
     ],
     [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt_lifted"
+    ],
+    [
       "g_m1903a4_magazine",
       "g_m1903a4_fixed_1"
     ],
@@ -325,6 +371,10 @@
       "g_m1903a4_bolt_handle"
     ],
     [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt_lifted"
+    ],
+    [
       "g_m1903a4_fixed_1",
       "g_m1903a4_bolt"
     ],
@@ -333,8 +383,20 @@
       "g_m1903a4_bolt_handle"
     ],
     [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt_lifted"
+    ],
+    [
       "g_m1903a4_bolt",
       "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_bolt",
+      "g_m1903a4_bolt_lifted"
+    ],
+    [
+      "g_m1903a4_bolt_handle",
+      "g_m1903a4_bolt_lifted"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"

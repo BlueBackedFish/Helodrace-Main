@@ -296,7 +296,209 @@
         },
         "cylinder": [
           "Cylinder25"
-        ]
+        ],
+        "paint": {
+          "stock": {
+            "inside": [
+              [
+                75,
+                323
+              ],
+              [
+                115,
+                323
+              ],
+              [
+                349,
+                294
+              ],
+              [
+                546,
+                255
+              ],
+              [
+                653,
+                243
+              ],
+              [
+                690,
+                233
+              ],
+              [
+                858,
+                173
+              ],
+              [
+                887,
+                167
+              ],
+              [
+                923,
+                162
+              ],
+              [
+                1231,
+                152
+              ],
+              [
+                1258,
+                148
+              ],
+              [
+                1309,
+                131
+              ],
+              [
+                1344,
+                127
+              ],
+              [
+                1549,
+                127
+              ],
+              [
+                1957,
+                142
+              ],
+              [
+                1992,
+                140
+              ],
+              [
+                2054,
+                129
+              ],
+              [
+                2105,
+                131
+              ],
+              [
+                2176,
+                127
+              ],
+              [
+                2424,
+                128
+              ],
+              [
+                2464,
+                128
+              ],
+              [
+                2464,
+                0
+              ],
+              [
+                75,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          },
+          "Cylinder01": {
+            "inside": [
+              [
+                75,
+                323
+              ],
+              [
+                115,
+                323
+              ],
+              [
+                349,
+                294
+              ],
+              [
+                546,
+                255
+              ],
+              [
+                653,
+                243
+              ],
+              [
+                690,
+                233
+              ],
+              [
+                858,
+                173
+              ],
+              [
+                887,
+                167
+              ],
+              [
+                923,
+                162
+              ],
+              [
+                1231,
+                152
+              ],
+              [
+                1258,
+                148
+              ],
+              [
+                1309,
+                131
+              ],
+              [
+                1344,
+                127
+              ],
+              [
+                1549,
+                127
+              ],
+              [
+                1957,
+                142
+              ],
+              [
+                1992,
+                140
+              ],
+              [
+                2054,
+                129
+              ],
+              [
+                2105,
+                131
+              ],
+              [
+                2176,
+                127
+              ],
+              [
+                2424,
+                128
+              ],
+              [
+                2464,
+                128
+              ],
+              [
+                2464,
+                0
+              ],
+              [
+                75,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          }
+        }
       },
       "g_sprmthree_gas_system": {
         "round_columns": [
@@ -345,7 +547,77 @@
     },
     "fit_arcs": true,
     "square_muzzle": true,
-    "finish": "blued"
+    "finish": "blued",
+    "graft": [
+      {
+        "part": "g_sprmthree_bolt_lifted",
+        "svg": "ArtSource/SprMThreeVector/wog/sprmthree_bolt_lifted.svg",
+        "group": "g_sprmthree_bolt",
+        "dims": "ArtSource/SprMThreeVector/wog/sprmthree_bolt_lifted_dimensions.json",
+        "after": "g_sprmthree_bolt_handle"
+      }
+    ],
+    "draw_order": [
+      "g_sprmthree_magazine_rounds",
+      "g_sprmthree_barrel",
+      "g_sprmthree_follower",
+      "g_sprmthree_gas_system",
+      "g_sprmthree_receiver",
+      "g_sprmthree_sling_swivels",
+      "g_sprmthree_trigger",
+      "g_sprmthree_magazine",
+      "g_sprmthree_trigger_group",
+      "g_sprmthree_stock",
+      "g_sprmthree_bolt"
+    ],
+    "cut_behind": [
+      [
+        "g_sprmthree_stock",
+        "g_sprmthree_receiver"
+      ],
+      [
+        "g_sprmthree_stock",
+        "g_sprmthree_barrel"
+      ]
+    ],
+    "groove": [
+      {
+        "part": "g_sprmthree_receiver",
+        "by": "g_sprmthree_bolt",
+        "level": 0
+      }
+    ],
+    "flat_levels": {
+      "Spring03": 0,
+      "cocking_piece": 2,
+      "safety_lock": 0,
+      "Circle09": 3,
+      "Object02": 0,
+      "firing_pin_sleeve": 3,
+      "Cylinder11": 2,
+      "rear_sight_base": 1,
+      "Rectangle01": 2,
+      "spring_screw": 0,
+      "Box01": 3,
+      "Circle03": 1,
+      "Cylinder23": 3,
+      "Spring04": 1,
+      "Cylinder22": 0,
+      "extractor_collar": 2,
+      "front_sight_cover1": 3,
+      "trigger": 0,
+      "windage_knob_screw": 1,
+      "Spring02": 2,
+      "Tube01": 4,
+      "Spring01": 1,
+      "striker": 0,
+      "windage_knob": 3,
+      "Cylinder07": 2,
+      "barrel": 1,
+      "extractor": 4,
+      "rear_sight_spring": 2,
+      "Cylinder05": 1
+    }
   },
   "auto": {
     "tool": "wog_auto.py init",
@@ -499,6 +771,46 @@
       "Cylinder01 is the walnut upper handguard: moved from the barrel to the stock, wood",
       "Cylinder25, Cylinder13 butt plate screws, spring_screw, Rectangle01, Object02, Cylinder06 butt trap parts, Tube01/Cylinder29 and Tube02/Cylinder28 stock cross-bolt ends, Box01/Box02 lower band spring: metal (the legacy picture leaves them out)",
       "Rectangle12 butt plate and Circle05 lower band: metal, as drawn"
+    ],
+    "derive": [
+      "draw order: 9549 wrongly covered px, moving parts counted x3 (painter's vote order: 13994)",
+      "cut_behind: g_sprmthree_stock cut where g_sprmthree_receiver is nearer (277 px)",
+      "cut_behind: g_sprmthree_stock cut where g_sprmthree_barrel is nearer (251 px)",
+      "groove: g_sprmthree_receiver keeps a floor where g_sprmthree_bolt (moving) lies in front of it (9266 px seen when it moves; the surface there is 2.7 cm behind the part around it)",
+      "paint: legacy wood tones (luminance 101 light, 75 dark) as steps 3 / 1 along a line of 19 points over 2051 columns, on Cylinder01, stock",
+      "flat_levels Spring03 = 0 (own depth step 1; met bolt in step 1 along 502 of 502 border px)",
+      "flat_levels cocking_piece = 2 (own depth step 1; met bolt in step 1 along 145 of 145 border px)",
+      "flat_levels safety_lock = 0 (own depth step 1; met bolt_sleeve in step 1 along 95 of 127 border px)",
+      "flat_levels Circle09 = 3 (own depth step 2; met upper_band in step 2 along 78 of 85 border px)",
+      "flat_levels Object02 = 0 (own depth step 1; met Rectangle12 in step 1 along 45 of 85 border px)",
+      "flat_levels firing_pin_sleeve = 3 (own depth step 1; met bolt in step 1 along 65 of 65 border px)",
+      "flat_levels Cylinder11 = 2 (own depth step 0; met cutoff in step 0 along 52 of 52 border px)",
+      "flat_levels rear_sight_base = 1 (own depth step 2; met receiver in step 2 along 49 of 49 border px)",
+      "flat_levels Rectangle01 = 2 (own depth step 1; met Rectangle12 in step 1 along 48 of 48 border px)",
+      "flat_levels spring_screw = 0 (own depth step 1; met Rectangle12 in step 1 along 45 of 45 border px)",
+      "flat_levels Box01 = 3 (own depth step 2; met Circle05 in step 2 along 45 of 45 border px)",
+      "flat_levels Circle03 = 1 (own depth step 2; met receiver in step 2 along 39 of 40 border px)",
+      "flat_levels Cylinder23 = 3 (own depth step 2; met upper_band in step 2 along 36 of 36 border px)",
+      "flat_levels Spring04 = 1 (own depth step 0; met sleeve_lock in step 0 along 36 of 36 border px)",
+      "flat_levels Cylinder22 = 0 (own depth step 1; met Circle05 in step 1 along 36 of 36 border px)",
+      "flat_levels extractor_collar = 2 (own depth step 1; met bolt in step 1 along 35 of 35 border px)",
+      "flat_levels front_sight_cover1 = 3 (own depth step 2; met barrel in step 2 along 17 of 33 border px)",
+      "flat_levels trigger = 0 (own depth step 1; met magazine in step 1 along 31 of 31 border px)",
+      "flat_levels windage_knob_screw = 1 (own depth step 2; met windage_knob in step 2 along 31 of 31 border px)",
+      "flat_levels Spring02 = 2 (own depth step 0; met cutoff in step 0 along 30 of 30 border px)",
+      "flat_levels Tube01 = 4 (own depth step 3; met Cylinder29 in step 3 along 26 of 26 border px)",
+      "flat_levels Spring01 = 1 (own depth step 0; met Sphere01 in step 0 along 25 of 25 border px)",
+      "flat_levels striker = 0 (own depth step 1; met bolt in step 1 along 23 of 23 border px)",
+      "flat_levels windage_knob = 3 (own depth step 2; met receiver in step 2 along 20 of 20 border px)",
+      "flat_levels Cylinder07 = 2 (own depth step 0; met ejector in step 0 along 20 of 20 border px)",
+      "flat_levels barrel = 1 (own depth step 2; met upper_band in step 2 along 12 of 20 border px)",
+      "flat_levels extractor = 4 (own depth step 2; met receiver in step 2 along 16 of 16 border px)",
+      "flat_levels rear_sight_spring = 2 (own depth step 1; met screw in step 1 along 12 of 15 border px)",
+      "flat_levels Cylinder05 = 1 (own depth step 0; met sleeve_lock in step 0 along 12 of 12 border px)"
+    ],
+    "derive_review": [
+      "g_sprmthree_bolt (moving) drawn over g_sprmthree_stock, which is nearer over 5206 px",
+      "g_sprmthree_bolt (moving) drawn over g_sprmthree_receiver, which is nearer over 3812 px"
     ]
   },
   "pieces": {
@@ -509,5 +821,43 @@
         "above_cm": 1.1
       }
     ]
+  },
+  "states": {
+    "bolt_lifted": {
+      "group": "g_sprmthree_bolt",
+      "_note": "the bolt turned open: bolt (its handle is part of the bolt object) 90 degrees about the bore (bolt-action unlocking, Wikipedia 'Bolt action'), handle up; the cocking piece, striker and firing-pin sleeve drawn back 0.94 cm, the depth of the cocking notch at the bolt's rear (model: rear face at -19.41 below the bore, -20.35 elsewhere), as the M1903 cocks on opening; sleeve, safety, extractor and its collar do not turn",
+      "turns": [
+        {
+          "objects": [
+            "bolt"
+          ],
+          "about": [
+            14.652,
+            0.0
+          ],
+          "deg": 90
+        }
+      ],
+      "moves": {
+        "cocking_piece": [
+          -0.94,
+          0,
+          0
+        ],
+        "striker": [
+          -0.94,
+          0,
+          0
+        ],
+        "firing_pin_sleeve": [
+          -0.94,
+          0,
+          0
+        ]
+      },
+      "drop_pieces": [
+        "bolt"
+      ]
+    }
   }
 }

@@ -2,7 +2,7 @@
   "family": "SprMThree",
   "canvas_px": [
     2856,
-    527
+    581
   ],
   "reference": {
     "overall_length": {
@@ -36,7 +36,7 @@
       "from": "BUTT_X",
       "cm": 110.47
     },
-    "BORE_Y": 127
+    "BORE_Y": 181
   },
   "dims": {
     "bolt_travel": {
@@ -46,24 +46,37 @@
   },
   "poses": [
     {
-      "name": "bolt_back",
-      "move": {
-        "g_sprmthree_bolt": [
-          -228.4,
-          0
-        ],
-        "g_sprmthree_bolt_handle": [
-          -228.4,
-          0
-        ]
-      },
+      "name": "bolt_lifted",
+      "assembly": [
+        "g_sprmthree_body",
+        "g_sprmthree_trigger",
+        "g_sprmthree_magazine",
+        "g_sprmthree_fixed_1",
+        "g_sprmthree_bolt_lifted"
+      ],
       "rotate": {
         "g_sprmthree_trigger": [
           -12,
           918.9,
-          180.9
+          234.9
         ]
       }
+    },
+    {
+      "name": "bolt_back",
+      "move": {
+        "g_sprmthree_bolt_lifted": [
+          -228.4,
+          0
+        ]
+      },
+      "assembly": [
+        "g_sprmthree_body",
+        "g_sprmthree_trigger",
+        "g_sprmthree_magazine",
+        "g_sprmthree_fixed_1",
+        "g_sprmthree_bolt_lifted"
+      ]
     }
   ],
   "parts": {
@@ -90,6 +103,10 @@
     "g_sprmthree_bolt_handle": {
       "method": "K",
       "notes": "legacy shapes [81]"
+    },
+    "g_sprmthree_bolt_lifted": {
+      "method": "K",
+      "notes": "legacy shapes [82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97]"
     }
   },
   "assemblies": {
@@ -125,6 +142,10 @@
       "g_sprmthree_bolt_handle"
     ],
     [
+      "g_sprmthree_body",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
       "g_sprmthree_trigger",
       "g_sprmthree_magazine"
     ],
@@ -141,6 +162,10 @@
       "g_sprmthree_bolt_handle"
     ],
     [
+      "g_sprmthree_trigger",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
       "g_sprmthree_magazine",
       "g_sprmthree_fixed_1"
     ],
@@ -153,6 +178,10 @@
       "g_sprmthree_bolt_handle"
     ],
     [
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
       "g_sprmthree_fixed_1",
       "g_sprmthree_bolt"
     ],
@@ -161,8 +190,20 @@
       "g_sprmthree_bolt_handle"
     ],
     [
+      "g_sprmthree_fixed_1",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
       "g_sprmthree_bolt",
       "g_sprmthree_bolt_handle"
+    ],
+    [
+      "g_sprmthree_bolt",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_bolt_handle",
+      "g_sprmthree_bolt_lifted"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"

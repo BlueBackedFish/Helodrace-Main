@@ -106,8 +106,17 @@ namespace Helodrace.ModernWar.ModularGraph
             }
 
             foreach (GraphPartNode node in comp.Assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+            {
+                // A bolt turned open past LiftedFrom: its traced open image stands in for the closed bolt and handle.
+                List<GraphPartLayer> lifted = node.def.liftedLayers.Count > 0 && pose.boltLift >= GraphWeaponPartDef.LiftedFrom
+                    ? node.def.liftedLayers : null;
+                int closedCount = node.def.layers.Count;
+                int layerCount = closedCount + (lifted?.Count ?? 0);
+                for (int layerIndex = 0; layerIndex < layerCount; layerIndex++)
                 {
+                    GraphPartLayer layer = layerIndex < closedCount ? node.def.layers[layerIndex] : lifted[layerIndex - closedCount];
+                    if (lifted != null && layerIndex < closedCount
+                        && (layer.motion == GraphPartMotion.BoltCarrier || layer.motion == GraphPartMotion.BoltHandle)) continue;
                     Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
                     Vector2 size = layer.size.Value;
                     float angle = layer.rotation;
@@ -152,6 +161,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
                     placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle, slot = node.def.slot });
                 }
+            }
 
             // A clip's spare copy of a part (the fresh magazine while the old one is still in the hand).
             if (sample != null && sample.spares.Count > 0)

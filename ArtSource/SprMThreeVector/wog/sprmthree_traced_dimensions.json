@@ -1,14 +1,14 @@
 {
   "family": "SprMThree",
   "canvas_px": [
-    2838,
-    607
+    2856,
+    527
   ],
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "M1903 service rifle published overall length, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 110.47,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 146
+    "BORE_Y": 127
   },
   "assemblies": {
     "default": [
@@ -36,7 +36,8 @@
       "g_sprmthree_magazine",
       "g_sprmthree_trigger_group",
       "g_sprmthree_stock",
-      "g_sprmthree_bolt"
+      "g_sprmthree_bolt",
+      "g_sprmthree_bolt_lifted"
     ],
     "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
   },
@@ -82,6 +83,10 @@
       "notes": "traced from the WOG model"
     },
     "g_sprmthree_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_sprmthree_bolt_lifted": {
       "method": "W",
       "notes": "traced from the WOG model"
     }
