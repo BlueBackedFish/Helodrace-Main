@@ -107,11 +107,11 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1918a2har_receiver_inner": {
+    "g_m1918a2har_gas_system_inner": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1918a2har_gas_system_inner": {
+    "g_m1918a2har_receiver_inner": {
       "method": "W",
       "notes": "traced from the WOG model"
     }

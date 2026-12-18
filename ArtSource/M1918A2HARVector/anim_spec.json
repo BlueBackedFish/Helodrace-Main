@@ -42,7 +42,6 @@
   "auto": {
     "tool": "wog_auto.py anim-spec",
     "review": [
-      "bolt: 7 shape(s) drawn at another depth in the traced order: part bolt_2 with the same motion",
       "magazine: 4 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
       "magazine: 2 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
       "muzzle, handle points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"

@@ -942,6 +942,18 @@ PAINT_SMOOTH_PX = 101    # median window along the line, canvas px (wide enough 
 PAINT_OUTLIER_PX = 6     # columns further than this from the running median are dropped
 PAINT_SIGMA_PX = 24      # then a gaussian along the line, so it bends in curves and not in steps
 PAINT_EPS_PX = 1.5       # straightening tolerance of the smoothed line, canvas px
+PAINT_FOLLOW_SIGMA_PX = 30   # hand_paint "follow": "top": gaussian on the top edge the line runs under
+
+
+def _smooth_line(xs, ys, sigma):
+    """Gaussian along a line sampled at xs (gaps bridged straight), returned at xs."""
+    full = np.arange(xs[0], xs[-1] + 1)
+    yf = np.interp(full, xs, ys)
+    r = int(3 * sigma)
+    kern = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    pad = np.r_[np.full(r, yf[0]), yf, np.full(r, yf[-1])]
+    yf = np.convolve(pad, kern / kern.sum(), mode="valid")
+    return np.interp(xs, full, yf)
 
 
 def _rdp(pts, eps):
@@ -1124,6 +1136,25 @@ def derive_paint(projected, cfg, dims, repo, report):
         return {}
     xs = np.array([p[0] for p in line], float)
     ys = np.array([p[1] for p in line], float)
+    hp = cfg.get("hand_paint", {})
+    top = {}
+    if hp.get("follow") == "top":
+        # hand: the line keeps a slowly changing depth under the wood's top edge, so it bends with the top's
+        # curve (comb, wrist) and takes no bend of its own from the legacy border or the grip below
+        for x in range(W):
+            rows = np.nonzero(union[:, x])[0]
+            if len(rows):
+                top[x] = rows.min()
+        tx = np.array([top.get(int(x), np.nan) for x in xs])
+        ok = ~np.isnan(tx)
+        xs, ys, tx = xs[ok], ys[ok], tx[ok]
+        # the depth under the top: one straight fit per wooden piece (gap > 40 px), so the line is the top's
+        # own curve, softened, tilted at most a little along the piece
+        tx = _smooth_line(xs, tx, hp.get("follow_sigma_px", PAINT_FOLLOW_SIGMA_PX))
+        cuts = np.r_[0, np.nonzero(np.diff(xs) > 40)[0] + 1, len(xs)]
+        for a, b in zip(cuts[:-1], cuts[1:]):
+            c = np.polyfit(xs[a:b], ys[a:b] - tx[a:b], 1) if b - a > 1 else [0, ys[a] - tx[a]]
+            ys[a:b] = tx[a:b] + np.polyval(c, xs[a:b])
     half = PAINT_SMOOTH_PX // 2
     med = np.array([np.median(ys[max(0, i - half):i + half + 1]) for i in range(len(ys))])
     keep = np.abs(ys - med) <= PAINT_OUTLIER_PX
@@ -1139,8 +1170,13 @@ def derive_paint(projected, cfg, dims, repo, report):
     xs, ys = full, yf
     pts = _rdp(np.c_[xs, ys], PAINT_EPS_PX)
     pts = [[round(x), round(y)] for x, y in pts]
-    inside = [[pts[0][0] - 40, pts[0][1]]] + pts + [[pts[-1][0] + 40, pts[-1][1]],
-                                                     [pts[-1][0] + 40, 0], [pts[0][0] - 40, 0]]
+    x0, x1 = pts[0][0] - 40, pts[-1][0] + 40
+    if hp.get("extend"):
+        # hand: the line runs on, level, to both ends of the wood, so a light band does not stop short
+        # in the middle of a forend where the legacy border was lost
+        cols = np.nonzero(union.any(axis=0))[0]
+        x0, x1 = min(x0, int(cols.min()) - 2), max(x1, int(cols.max()) + 2)
+    inside = [[x0, pts[0][1]]] + pts + [[x1, pts[-1][1]], [x1, 0], [x0, 0]]
     rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)])
     lad = np.array([0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] for c in map(rgb, mats["wood"])])
     step_light = int(np.argmin(np.abs(lad - hi)))
