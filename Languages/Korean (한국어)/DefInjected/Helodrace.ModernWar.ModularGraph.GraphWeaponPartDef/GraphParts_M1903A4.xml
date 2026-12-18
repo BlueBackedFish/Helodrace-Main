@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_M1903A4_Body.label>그레이록 M1903A4</HDG_M1903A4_Body.label>
-  <HDG_M1903A4_Body.description>저격수용으로 만든 그레이록 M1903입니다. 가늠자와 가늠쇠 없이, 기관부 앞 고리와 뒤 다리를 잇는 한 덩어리 받침 위에 링 두 개로 저배율 망원 조준경을 고정했습니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.</HDG_M1903A4_Body.description>
+  <HDG_M1903A4_Body.description>저격수용으로 만든 그레이록 M1903입니다. 가늠자와 가늠쇠 없이, 기관부 앞 고리와 뒤 다리를 잇는 한 덩어리 받침 위에 링 두 개로 저배율 망원 조준경을 고정했고, 총대 손잡이는 짧은 반권총형입니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.</HDG_M1903A4_Body.description>
 
   <HDG_M1903A4_Magazine.label>그레이록 M1903A4 고정 탄창</HDG_M1903A4_Magazine.label>
   <HDG_M1903A4_Magazine.description>총대 안에 든 M1903의 5발 탄창입니다. 조준경 받침 때문에 클립을 꽂을 자리가 없어 한 발씩 채웁니다.</HDG_M1903A4_Magazine.description>

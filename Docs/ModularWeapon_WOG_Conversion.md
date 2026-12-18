@@ -819,12 +819,32 @@ Graylock M1903A4(`M1903A4`, 모델 `springfield_m1903`)를 M1903의 지도에서
 **결과:**
 - 파츠: `body` < `trigger` < `magazine`(고정) < `fixed_1` < `bolt` < `bolt_handle`. 옛 `lower`·`upper`·`scope` 텍스처는 지웠다.
 - 배출구·탄창 입구·장전점·손 위치는 M1903(모델 기반)의 점을 이 캔버스로 옮겼다(조준경 때문에 위가 90 px 높다).
-- 설명문을 그린 장비에 맞췄다: 가늠자 없음, 링 두 개, 앞 고리와 다리를 잇는 한 덩어리 받침. 그리지 않은 굽은 볼트 손잡이와 권총형 손잡이 총대는 설명문에서 뺐다(영어·한국어).
+- 설명문을 그린 장비에 맞췄다: 가늠자 없음, 링 두 개, 앞 고리와 다리를 잇는 한 덩어리 받침. 그리지 않은 굽은 볼트 손잡이는 설명문에서 뺐다. 총대는 아래 확인 뒤 "짧은 반권총형 손잡이"를 넣었다(영어·한국어).
 - `check_art`: 실패 0, 구형 실루엣 IoU 0.621. selftest: 실패 0.
 - 게임 검사(`a4w1`): PASS 867, FAIL 0. 로그에 M1903A4 오류는 없다.
 
 **남은 것:**
 - **G3 사용자 검수가 아직이다.**
 - 볼트 손잡이는 모델(M1903)의 곧은 손잡이다. A4의 굽은 손잡이는 각도·길이 자료를 찾지 못해 그리지 않았다.
-- 총대는 모델의 곧은 총대다. 실물에 흔한 scant 총대(반권총형 손잡이)나 C 총대로 바꿀지는 사용자가 정해야 한다. 모델에 해당 총대가 없어 새로 그려야 한다.
+- 손잡이 앞끝이 사진보다 약 1.7 cm 뒤에 있다(아래 확인). 사진 한 장의 원근 오차 안이라 고치지 않았다.
 - 조준경 배율은 자료마다 달라 Def 수치는 바꾸지 않았다.
+
+#### M1903A4 총대 형식 확인 (2026-12-18)
+
+사용자가 A4 총대를 scant 총대로 하라고 했다(2026-12-18). 바꾸기 전에 모델 총대가 어느 형식인지 사진 두 장과 대조했다. 결론: **모델 총대는 이미 scant형이다.** 위 결과의 "곧은 총대"라는 판단은 틀렸다. 형상은 고치지 않았다.
+
+**자료 조사:**
+- Type S(곧은 총대)는 손잡이 굴곡이 없다. Type C(1929년 제식)는 완전 권총형 손잡이이고, 빗(comb)과 개머리판 뒤끝의 낙차가 S보다 작고 당김 길이가 길다. scant는 S용 목재 블랭크를 C 가공기로 깎아, 치수는 C와 같고 손잡이만 짧은 반권총형이다. ([American Rifleman, Rifleman Q&A: M1903 and M1903A1 Stocks](https://www.americanrifleman.org/content/rifleman-q-a-springfield-m1903-and-m1903a1-stocks), [American Rifleman, The Model 1903 National Match Rifle](https://www.americanrifleman.org/articles/2020/9/10/the-model-1903-national-match-rifle-a-peerless-precision-shooter/), [milsurps.com 토론](https://www.milsurps.com/showthread.php?p=40490))
+- 대부분의 M1903A4는 scant 총대이고, 초기 일부는 전쟁 전 C 총대를 썼다(위 Guns & Ammo 기사와 검색 요약).
+
+**대조 방법:** 사진은 저장소에 넣지 않고 브라우저에서 총대 위·아래 윤곽만 재었다.
+- scant: NRA 국립화기박물관 M1903A4(M82 조준경), 오른쪽 면 ([NRA Museums](https://www.nramuseum.org/guns/the-galleries/wwii,-korea,-vietnam-and-beyond-1940-to-present/case-41-korean-war-firearms/us-remington-model-1903a4-with-m82-telescopic-sight.aspx))
+- S: 스웨덴 육군박물관 M1903, 오른쪽 면 ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:M1903_Springfield_-_USA_-_30-06_-_Arm%C3%A9museum.jpg))
+- 총 길이로 맞추면 사진 원근 때문에 상하가 1 cm 넘게 어긋났다. 그래서 개머리판 뒤끝의 위·아래 모서리 두 점으로 맞췄다. 두 사진의 배율이 총 길이로 잰 배율과 1.5% 안에서 같았다.
+- 겹친 그림: `ArtSource/M1903A4Vector/review/stock_compare.png` (갈색 모델, 빨강 scant 사진, 파랑 S 사진)
+
+**결과:**
+- 손잡이 아래 굴곡: 모델은 캔버스 x 640에서 466 px, x 720에서 488 px(약 0.9 cm 내려감). scant 사진은 466 → 488로 같다. S 사진은 같은 구간에서 403 → 374로 곧게 올라간다.
+- 빗 윗선도 모델과 scant 사진이 겹친다.
+- 차이는 손잡이 앞끝뿐이다. 사진에서는 굴곡이 방아쇠울 쪽으로 약 40 px(1.7 cm) 더 이어진다. 사진 한 장의 원근·렌즈 오차 범위라 고치지 않았다.
+- 설명문에 "짧은 반권총형 손잡이"를 넣었다(영어·한국어). selftest 실패 0. 그림·애니메이션은 바뀌지 않았다.

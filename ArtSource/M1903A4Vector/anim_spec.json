@@ -42,12 +42,12 @@
   "text": {
     "weapon_label": "Graylock M1903A4",
     "body_label": "Graylock M1903A4",
-    "body_desc": "A Graylock M1903 built for the sniper: no iron sights, only a low-power telescope held in two rings on a one-piece base that spans the receiver ring and bridge. With the scope in the way, rounds go in one at a time through the open bolt.",
+    "body_desc": "A Graylock M1903 built for the sniper: no iron sights, only a low-power telescope held in two rings on a one-piece base that spans the receiver ring and bridge, over a stock with a short half pistol grip. With the scope in the way, rounds go in one at a time through the open bolt.",
     "mag_label": "Graylock M1903A4 internal magazine",
     "mag_desc": "The M1903's five-round magazine inside the stock. The scope mount leaves no room for a stripper clip, so it is filled a round at a time.",
     "ko_weapon_label": "그레이록 M1903A4",
     "ko_body_label": "그레이록 M1903A4",
-    "ko_body_desc": "저격수용으로 만든 그레이록 M1903입니다. 가늠자와 가늠쇠 없이, 기관부 앞 고리와 뒤 다리를 잇는 한 덩어리 받침 위에 링 두 개로 저배율 망원 조준경을 고정했습니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.",
+    "ko_body_desc": "저격수용으로 만든 그레이록 M1903입니다. 가늠자와 가늠쇠 없이, 기관부 앞 고리와 뒤 다리를 잇는 한 덩어리 받침 위에 링 두 개로 저배율 망원 조준경을 고정했고, 총대 손잡이는 짧은 반권총형입니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.",
     "ko_mag_label": "그레이록 M1903A4 고정 탄창",
     "ko_mag_desc": "총대 안에 든 M1903의 5발 탄창입니다. 조준경 받침 때문에 클립을 꽂을 자리가 없어 한 발씩 채웁니다."
   },

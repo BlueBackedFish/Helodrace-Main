@@ -4,7 +4,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1903A4_Body</defName>
     <label>Graylock M1903A4</label>
-    <description>A Graylock M1903 built for the sniper: no iron sights, only a low-power telescope held in two rings on a one-piece base that spans the receiver ring and bridge. With the scope in the way, rounds go in one at a time through the open bolt.</description>
+    <description>A Graylock M1903 built for the sniper: no iron sights, only a low-power telescope held in two rings on a one-piece base that spans the receiver ring and bridge, over a stock with a short half pistol grip. With the scope in the way, rounds go in one at a time through the open bolt.</description>
     <family>M1903A4</family>
     <slot>receiver</slot>
     <actsAs><li>bolt</li><li>trigger_group</li><li>barrel</li><li>stock</li><li>pistol_grip</li><li>handguard</li></actsAs>
