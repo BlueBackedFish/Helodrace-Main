@@ -1197,6 +1197,16 @@ def cmd_derive(args):
         roles[inner] = roles[s["from"]]
     vote = wt.depth_order(part_tris, dims.canvas, [])
     order, cuts, grooves, review = derive_pairs(projected, roles, dims.canvas, vote, report)
+    # hand order (map "hand_order": [[below, above], ...]): a moving part that shows only through an
+    # opening of a fixed part in front of it (a bolt behind a receiver wall's port) is drawn below it
+    for below, above in cfg.get("hand_order", []):
+        order = _apply_pins(order, [[below, above]])
+        report.append("order: %s drawn over %s (hand)" % (above, below))
+    if cfg.get("hand_order"):
+        tr["order"] = cfg["hand_order"]
+        # the review line of a pinned pair ("<below> (moving) drawn over <above>, which is nearer") is settled
+        review[:] = [r for r in review if not any(r.startswith(b + " ") and (" over " + a) in r
+                                                  for b, a in cfg["hand_order"])]
     tr["draw_order"] = order
     if cuts:
         tr["cut_behind"] = cuts
@@ -1510,6 +1520,19 @@ def cmd_anim_spec(args):
     for i, (o, ns) in enumerate(runs):
         if o is not None and (o not in keep or len(ns) > len(runs[keep[o]][1])):
             keep[o] = i
+    # a moving part (not the magazine) whose groups lie at two depths, such as a bolt behind the receiver's
+    # right wall and an operating slide in front of it, becomes one part per run, all with the same motion
+    for i, (o, ns) in enumerate(runs):
+        if o is not None and o != "magazine" and keep[o] != i and old["parts"].get(template.get(o, o), {}).get("motion"):
+            k = 2
+            while "%s_%d" % (o, k) in keep:
+                k += 1
+            name = "%s_%d" % (o, k)
+            template[name] = template.get(o, o)
+            runs[i][0] = name
+            keep[name] = i
+            review.append("%s: %d shape(s) drawn at another depth in the traced order: part %s with the same motion"
+                          % (o, len(ns), name))
     order, parts, fixed_runs = [], {}, []
     pending = []
     for i, (o, ns) in enumerate(runs):

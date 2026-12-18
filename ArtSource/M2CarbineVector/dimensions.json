@@ -1,14 +1,14 @@
 {
   "family": "M2Carbine",
   "canvas_px": [
-    2374,
-    529
+    2378,
+    585
   ],
   "reference": {
     "overall_length": {
-      "cm": 90.4
+      "cm": 90.59
     },
-    "source": "US Carbine cal .30 M2 published overall length (35.6 in)"
+    "source": "WOG model, butt to muzzle"
   },
   "legacy": {
     "png": "Textures/Weapons/GreatWar/HD_M2Carbine.png",
@@ -27,21 +27,21 @@
     "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
   },
   "kra": {
-    "file": ".texture/HD_M2Carbine.kra",
-    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+    "file": "ArtSource/M2CarbineVector/wog/m2carbine_traced.svg",
+    "note": "traced from the World of Guns model (wog_auto.py build); one shape per model object, numbered bottom first; moving shapes in anim_spec.json"
   },
   "datums": {
     "BUTT_X": 100,
     "MUZZLE_X": {
       "from": "BUTT_X",
-      "cm": 90.4
+      "cm": 90.59
     },
-    "BORE_Y": 109
+    "BORE_Y": 111
   },
   "dims": {
     "bolt_travel": {
-      "cm": 3.8,
-      "source": "operating slide run, estimated from the receiver opening"
+      "cm": 5.6,
+      "source": "the bolt face (0.47 cm behind the chamber mouth's rear on the model) must clear the top round's rear end (5.94 cm) for the next round to rise: 5.47 cm, rounded up to 5.6; the operating slide runs with the bolt"
     }
   },
   "poses": [
@@ -49,15 +49,19 @@
       "name": "bolt_back",
       "move": {
         "g_m2carbine_operating_slide": [
-          -91.4,
+          -134.7,
+          0
+        ],
+        "g_m2carbine_operating_slide_2": [
+          -134.7,
           0
         ]
       },
       "rotate": {
         "g_m2carbine_trigger": [
           -12,
-          865.4,
-          191.9
+          927.4,
+          205.5
         ]
       }
     },
@@ -66,47 +70,208 @@
       "move": {
         "g_m2carbine_magazine": [
           0,
-          358
+          525
         ]
       }
     }
   ],
   "parts": {
-    "g_m2carbine_trigger": {
+    "g_m2carbine_fixed_1": {
       "method": "K",
-      "notes": "legacy shapes [15]"
+      "notes": "legacy shapes [2, 3, 4]"
     },
     "g_m2carbine_magazine": {
       "method": "K",
-      "notes": "legacy shapes [20, 21, 22, 23, 24]"
+      "notes": "legacy shapes [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 47, 48, 49]"
+    },
+    "g_m2carbine_fixed_2": {
+      "method": "K",
+      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]"
+    },
+    "g_m2carbine_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [35]"
     },
     "g_m2carbine_body": {
       "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]"
+      "notes": "legacy shapes [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]"
     },
     "g_m2carbine_operating_slide": {
       "method": "K",
-      "notes": "legacy shapes [37, 38]"
+      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72]"
+    },
+    "g_m2carbine_fixed_3": {
+      "method": "K",
+      "notes": "legacy shapes [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93]"
+    },
+    "g_m2carbine_operating_slide_2": {
+      "method": "K",
+      "notes": "legacy shapes [94]"
+    },
+    "g_m2carbine_fixed_4": {
+      "method": "K",
+      "notes": "legacy shapes [95, 96, 97, 98, 99, 100, 101, 102]"
     }
   },
   "assemblies": {
     "default": [
-      "g_m2carbine_trigger",
+      "g_m2carbine_fixed_1",
       "g_m2carbine_magazine",
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_trigger",
       "g_m2carbine_body",
-      "g_m2carbine_operating_slide"
+      "g_m2carbine_operating_slide",
+      "g_m2carbine_fixed_3",
+      "g_m2carbine_operating_slide_2",
+      "g_m2carbine_fixed_4"
     ],
     "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
     [
-      "g_m2carbine_trigger",
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_magazine"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_fixed_2"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_trigger"
+    ],
+    [
+      "g_m2carbine_fixed_1",
       "g_m2carbine_body"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_operating_slide"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_fixed_3"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_fixed_2"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_trigger"
     ],
     [
       "g_m2carbine_magazine",
       "g_m2carbine_body"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_operating_slide"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_fixed_3"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_trigger"
+    ],
+    [
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_body"
+    ],
+    [
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_operating_slide"
+    ],
+    [
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_fixed_3"
+    ],
+    [
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_fixed_2",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_trigger",
+      "g_m2carbine_body"
+    ],
+    [
+      "g_m2carbine_trigger",
+      "g_m2carbine_operating_slide"
+    ],
+    [
+      "g_m2carbine_trigger",
+      "g_m2carbine_fixed_3"
+    ],
+    [
+      "g_m2carbine_trigger",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_trigger",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_body",
+      "g_m2carbine_operating_slide"
+    ],
+    [
+      "g_m2carbine_body",
+      "g_m2carbine_fixed_3"
+    ],
+    [
+      "g_m2carbine_body",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_body",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_operating_slide",
+      "g_m2carbine_fixed_3"
+    ],
+    [
+      "g_m2carbine_operating_slide",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_operating_slide",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_fixed_3",
+      "g_m2carbine_operating_slide_2"
+    ],
+    [
+      "g_m2carbine_fixed_3",
+      "g_m2carbine_fixed_4"
+    ],
+    [
+      "g_m2carbine_operating_slide_2",
+      "g_m2carbine_fixed_4"
     ]
   ],
-  "allowGaps_note": "the trigger sits in the open trigger guard and the magazine meets the stock's magazine cut-out with a sliver of air, as in the legacy drawing"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
 }

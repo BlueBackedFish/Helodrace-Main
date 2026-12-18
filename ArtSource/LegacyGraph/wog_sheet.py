@@ -61,7 +61,7 @@ PIECE_AXES = {"forward": 0, "up": 1, "toward_viewer": 2}
 
 
 def cut_pieces(objects, pieces):
-    """``pieces`` {object: [{"name", "axis": forward|up|toward_viewer, "above_cm" | "below_cm"}]}: the object's
+    """``pieces`` {object: [{"name", "axis": forward|up|toward_viewer, "above_cm" | "below_cm", "within"}]}: the object's
     faces whose centre lies beyond the bound on that axis (gun cm, after the axes are applied) become an object of
     their own under the given name (a bolt handle modelled in one mesh with the bolt). Listed in order; a face
     goes to the first piece it falls in."""
@@ -78,6 +78,9 @@ def cut_pieces(objects, pieces):
         for r in rules:
             c = centre[:, PIECE_AXES[r["axis"]]]
             sel = left & ((c > r["above_cm"]) if "above_cm" in r else (c < r["below_cm"]))
+            for ax, (lo, hi) in r.get("within", {}).items():
+                # and only inside this span on another axis (a stock wall just where it covers a slide)
+                sel &= (centre[:, PIECE_AXES[ax]] >= lo) & (centre[:, PIECE_AXES[ax]] <= hi)
             if sel.any():
                 out.append(_compact(r["name"], v, f[sel]))
             left &= ~sel
@@ -88,6 +91,68 @@ def cut_pieces(objects, pieces):
 def _compact(name, v, f):
     used, inv = np.unique(f, return_inverse=True)
     return name, v[used], inv.reshape(f.shape).astype(f.dtype)
+
+
+def split_at(v, f, axis, level):
+    """Cut every triangle that crosses the plane v[:, axis] == level, so no edge passes through it."""
+    v = list(map(tuple, v))
+    out = []
+    cache = {}
+
+    def cut(i, j):
+        key = (min(i, j), max(i, j))
+        if key not in cache:
+            a, b = np.asarray(v[i]), np.asarray(v[j])
+            t = (level - a[axis]) / (b[axis] - a[axis])
+            v.append(tuple(a + (b - a) * t))
+            cache[key] = len(v) - 1
+        return cache[key]
+
+    for tri in f:
+        s = [v[i][axis] - level for i in tri]
+        neg = [k for k in range(3) if s[k] < -1e-9]
+        pos = [k for k in range(3) if s[k] > 1e-9]
+        if not neg or not pos:
+            out.append(tuple(tri))
+            continue
+        # the lone vertex on one side, the other two on the other side (or one on the plane)
+        lone = neg[0] if len(neg) == 1 else pos[0]
+        a, b, c = tri[lone], tri[(lone + 1) % 3], tri[(lone + 2) % 3]
+        sb, sc = v[b][axis] - level, v[c][axis] - level
+        if abs(sb) <= 1e-9 or abs(sc) <= 1e-9:
+            # one vertex on the plane: two triangles
+            if abs(sb) <= 1e-9:            # b on the plane: cut a-c
+                m = cut(a, c)
+                out += [(a, b, m), (b, c, m)]
+            else:                          # c on the plane: cut a-b
+                m = cut(a, b)
+                out += [(a, m, c), (m, b, c)]
+            continue
+        ab, ac = cut(a, b), cut(a, c)
+        out += [(a, ab, ac), (ab, b, c), (ab, c, ac)]
+    return np.asarray(v, dtype=np.float64), np.asarray(out, dtype=f.dtype)
+
+
+def bend(v, f, b):
+    """Lengthen and kink the part of an object below a knee (local cm), for a variant the model lacks,
+    such as a longer magazine made of two bodies welded at an angle. Above knee_up: unchanged. Between
+    cut_up and knee_up: stretched downward by extend. Below cut_up (a floor plate or flange): moved down
+    by extend unchanged. Then everything below the knee turns by angle_deg about (pivot_forward, knee_up),
+    positive turning the lower end forward. Triangles crossing either level are cut there first, so the
+    walls stay straight on both sides of the kink."""
+    k, c, e = b["knee_up"], b["cut_up"], b["extend"]
+    v, f = split_at(v, f, 1, k)
+    v, f = split_at(v, f, 1, c)
+    v = v.copy()
+    low = v[:, 1] < k - 1e-9
+    u = v[low, 1]
+    stretched = k + (u - k) * (k - c + e) / (k - c)
+    u2 = np.where(u >= c - 1e-9, stretched, u - e)
+    a = np.radians(b["angle_deg"])
+    df, du = v[low, 0] - b["pivot_forward"], u2 - k
+    v[low, 0] = b["pivot_forward"] + df * np.cos(a) - du * np.sin(a)
+    v[low, 1] = k + df * np.sin(a) + du * np.cos(a)
+    return v, f
 
 
 class Model:
@@ -119,6 +184,8 @@ class Model:
             raise KeyError("moves name objects the model does not keep: %s" % ", ".join(missing))
         self.objects = [(n, v + np.asarray(moves[n], dtype=np.float64) if n in moves else v, f)
                         for n, v, f in self.objects]
+        for b in cfg.get("bends", []):
+            self.objects = [(n, *bend(v, f, b)) if n in b["objects"] else (n, v, f) for n, v, f in self.objects]
         self.objects = cut_pieces(self.objects, cfg.get("pieces", {}))
         self.names = sorted({n for n, _, _ in self.objects})
 

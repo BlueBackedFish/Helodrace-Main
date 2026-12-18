@@ -52,7 +52,7 @@
 | `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR | 애니메이션 전용(K) | `bar` | 일치 | 양각대·운반 손잡이가 있다 |
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
 | `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | M1A1은 접는 개머리판이다(모델은 목재 개머리판) |
-| `HD_Gun_M2Carbine_Weapon` | M2 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | M2의 조정간과 30발 탄창이 없다 |
+| `HD_Gun_M2Carbine_Weapon` | M2 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델의 15발 탄창을 30발 탄창(두 몸통을 11°로 이음)으로 늘렸다. 조정간은 왼쪽이라 보이지 않는다 |
 | `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 그래프(K 시범) | `thompson` | 근사 | 모델에 `rear_sight_mount_A1`, `compensator`, `fore_grip`이 있다. 1928형 부품이 섞여 있어 오브젝트를 골라야 한다 |
 | `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 그래프 | `m3_grease_gun` | 근사 | 모델은 M3다(장전 크랭크 `retracting_handle`). M3A1은 크랭크가 없고 노리쇠 손가락 구멍이 있다 |
 | `HD_Gun_M60E3_Weapon` | M60E3 | 애니메이션 전용(K) | `m60` | 근사 | 기본 M60이다. E3의 짧은 총열덮개, 앞손잡이, 가벼운 양각대는 다르다 |
@@ -848,3 +848,45 @@ Graylock M1903A4(`M1903A4`, 모델 `springfield_m1903`)를 M1903의 지도에서
 - 빗 윗선도 모델과 scant 사진이 겹친다.
 - 차이는 손잡이 앞끝뿐이다. 사진에서는 굴곡이 방아쇠울 쪽으로 약 40 px(1.7 cm) 더 이어진다. 사진 한 장의 원근·렌즈 오차 범위라 고치지 않았다.
 - 설명문에 "짧은 반권총형 손잡이"를 넣었다(영어·한국어). selftest 실패 0. 그림·애니메이션은 바뀌지 않았다.
+
+#### M2 카빈 W 전환 결과 (2026-12-18)
+
+M2 카빈(`M2Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. 사용자가 다음 총을 골라 계속하라고 했다(2026-12-18). 마감은 parkerized다.
+
+**자료 조사:**
+- M2는 M1 카빈에 조정간(기관부 왼쪽)을 달고 멈치·작동 슬라이드·방아쇠 뭉치를 바꾼 자동 사격형이다. 30발 굽은 탄창을 쓴다. ([Wikipedia, M1 carbine](https://en.wikipedia.org/wiki/M1_carbine))
+- 30발 탄창은 15발 탄창 몸통 두 개를 "11도"로 이어 용접해 만들었다. 왼쪽에 멈치 돌기가 하나 더 있다. ([Small Arms Review, Iannamico, Design and Development of the U.S. Carbine Thirty-Round Magazine](https://smallarmsreview.com/?p=3912))
+- 사진은 저장소에 넣지 않고 브라우저에서 비율만 재었다. 포트 루이스 박물관 M2 오른쪽 면에서 30발 탄창이 총대 아래로 보이는 길이가 기관부 위~총대 아래 깊이의 약 2.35배(약 12.2 cm)다. ([Wikimedia Commons, US_M2_Carbine.jpg](https://commons.wikimedia.org/wiki/File:US_M2_Carbine.jpg), 15발 탄창 사진 [SPAR1288](https://commons.wikimedia.org/wiki/File:M2_Carbine_SPAR1288_FEB._17._2005.jpg))
+
+**작동 부품 목록:** 작동 슬라이드와 노리쇠(BoltCarrier, 같은 움직임), 방아쇠(Trigger), 탄창(빠짐). 장전점은 작동 슬라이드 손잡이다.
+- 이동 거리: 옛 spec의 3.8 cm("추정")는 탄 한 발보다 짧았다. 모델에서 노리쇠 면(약실 뒤 0.47 cm)이 맨 위 탄의 뒤끝(5.94 cm)을 지나야 다음 탄이 올라오므로 5.47 cm, 올려서 **5.6 cm**로 했다.
+
+**모델 확인:**
+- 모델의 탄창은 15발짜리다(y 4.49..14.49, 총대 아래로 6.6 cm). 탄 간격은 0.466 cm/발이라 15발을 더하면 7.0 cm 늘어 약 13.6 cm가 보인다. 사진의 약 12.2 cm와 원근 오차 안에서 맞는다.
+- 모델에는 원뿔 소염기와 착검 돌기가 없다(Type 2 총열 고리, 조절식 경사 가늠자). 옛 그림에 있던 이 두 가지는 그리지 않았다.
+- 총열 덮개 `handguard`와 그 뒤 조각 `Object05`가 총열 그룹에 묶여 금속으로 칠해졌다. `gas_anim`·`gas_anim2`는 가스 효과 메시다.
+- 작동 슬라이드는 총대 홈 안(보는 쪽 z 1.0..1.96)에 있고, 총대 바깥 벽(z 2.2)이 그 앞을 가린다.
+
+**도구 수정:**
+- `wog_sheet.bend`: 지도의 `bends`로 물체의 무릎 아래를 늘리고 꺾는다. 무릎과 자르는 높이를 지나는 삼각형은 먼저 그 높이에서 잘라(`split_at`), 꺾인 곳 위아래 벽이 곧게 남는다.
+- `pieces`에 `within`(다른 축의 범위) 조건을 더했다. 총대 바깥 벽을 슬라이드가 지나는 구간만 떼어 낼 때 쓴다.
+- derive가 지도의 `hand_order` [[아래, 위]]를 그리기 순서에 고정하고, 그 쌍의 review 줄을 지운다.
+- anim-spec: 움직이는 파츠(탄창 제외)가 그리기 순서에서 두 깊이로 나뉘면 같은 움직임의 파츠를 하나 더 만든다(`operating_slide_2`). 전에는 작은 쪽을 큰 쪽 순서로 옮겨 깊이가 틀렸다.
+
+**대응 지도** (`ArtSource/M2CarbineVector/wog_map.json`):
+- `handguard`·`Object05`를 `handguard_rear`(목재, 옛 그림의 칠 선)로 옮기고 `gas_anim`·`gas_anim2`는 뺐다.
+- `bends`: `magazine`·`magazine_base`·`magazine_base1`·`magazine_spring`을 무릎 5.0 cm(15발 몸통의 바닥 쪽), 자름 4.8 cm, 7.0 cm 늘림, 11° 앞으로 꺾음.
+- `pieces`: 총대 중 z > 2.0이고 앞뒤 −1..15 cm(기관부 앞에서 슬라이드 앞끝까지)인 면을 `stock_wall`로 떼어 슬라이드 위에 그린다.
+- `hand_slices` 기관부 [1.2, 1.19]: 오른쪽 벽을 노리쇠 위에, 나머지(윗면·고리·왼쪽 벽)를 아래에 그린다. `hand_order`로 기관부를 노리쇠 위에 고정했다(노리쇠는 배출구로 보인다). 처음에 벽 둘로 나눴더니 가운데 윗면이 빠져 구멍이 났다.
+
+**결과:**
+- 파츠: `fixed_1` < `magazine` < `fixed_2` < `trigger` < `body` < `operating_slide`(노리쇠) < `fixed_3` < `operating_slide_2`(작동 슬라이드) < `fixed_4`.
+- 배출구(약실 뒤끝 위)와 탄창 입구(탄창이 총대를 나오는 곳의 가운데)는 모델에서 잡았다. 손 위치는 옛 그림에서 옮겼다. 애니메이션 클립은 다듬어진 것이라 그대로 두었다.
+- 설명문을 그린 장비에 맞췄다: 조절식 가늠자, 총열 고리, 두 몸통을 약간 꺾어 이은 30발 탄창(영어·한국어).
+- `check_art`: 실패 0, 구형 실루엣 IoU 0.602. selftest: 실패 0.
+- 게임 검사(`m2w1`): PASS 872, FAIL 0. 로그에 M2Carbine 오류는 없다.
+
+**남은 것:**
+- **G3 사용자 검수가 아직이다.**
+- 30발 탄창의 왼쪽 돌기는 보는 면 반대쪽이라 그리지 않았다.
+- 탄창 교환 클립의 탄창 내림 거리(329 px)는 늘어난 탄창을 감안하지 않은 옛 값이다. 화면 밖으로 사라지는 구간이라 그대로 두었다.

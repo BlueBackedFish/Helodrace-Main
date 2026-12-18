@@ -1,0 +1,140 @@
+{
+  "family": "M2Carbine",
+  "canvas_px": [
+    2379,
+    687
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 90.4
+    },
+    "source": "US Carbine cal .30 M2 published overall length (35.6 in)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 44.41,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 90.59,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 162
+  },
+  "assemblies": {
+    "default": [
+      "g_m2carbine_follower",
+      "g_m2carbine_hammer",
+      "g_m2carbine_magazine_rounds",
+      "g_m2carbine_barrel",
+      "g_m2carbine_handguard_rear",
+      "g_m2carbine_gas_system",
+      "g_m2carbine_op_rod_spring",
+      "g_m2carbine_trigger",
+      "g_m2carbine_trigger_group",
+      "g_m2carbine_magazine",
+      "g_m2carbine_receiver_inner",
+      "g_m2carbine_bolt",
+      "g_m2carbine_receiver",
+      "g_m2carbine_stock",
+      "g_m2carbine_op_rod",
+      "g_m2carbine_stock_wall",
+      "g_m2carbine_safety",
+      "g_m2carbine_handguard_front"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m2carbine_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_bolt": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_follower": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_gas_system": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_handguard_front": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_magazine_rounds": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_op_rod": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_op_rod_spring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_safety": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_handguard_rear": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_stock_wall": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m2carbine_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_M2Carbine.png",
+    "span_px": [
+      86,
+      938
+    ],
+    "real": {
+      "cm": 90.4
+    },
+    "anchor_legacy": [
+      86,
+      450.5
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  }
+}

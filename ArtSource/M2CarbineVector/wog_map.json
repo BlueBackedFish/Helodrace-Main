@@ -1,0 +1,1056 @@
+{
+  "model": "m1_carbine",
+  "source": "World of Guns m1_carbine, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference",
+  "root": "m1_carbine_hd/receiver",
+  "exclude_exact": [
+    "Object05_cut",
+    "_barrel_band_screw_assembly",
+    "_front_sight_assembly",
+    "_hammer_assembly",
+    "_magazine_assembly",
+    "_magazine_catch_assembly",
+    "_rear_sight_index_assembly",
+    "_rear_sight_knob_assembly",
+    "_recoil_plate_screw_assembly",
+    "_slide_stop_assembly",
+    "_trigger_assembly",
+    "_trigger_housing_assembly",
+    "aperture_cut",
+    "barrel_band1_cut",
+    "barrel_band_cut",
+    "barrel_band_screw_cut",
+    "barrel_cut",
+    "barrel_spring1_cut",
+    "barrel_spring_cut",
+    "bolt_cut",
+    "buttplate_cut",
+    "custom_bullets",
+    "custom_case_3",
+    "front_sight_cut",
+    "front_sight_key_cut",
+    "front_sight_pin_cut",
+    "gas_anim",
+    "gas_anim2",
+    "gas_piston_nut_cut",
+    "hammer_pin_cut",
+    "handguard_cut",
+    "housing_pin_cut",
+    "magazine_catch_cut",
+    "magazine_catch_rod_cut",
+    "magazine_catch_spring_cut",
+    "magazine_cut",
+    "rear_sight_base_cut",
+    "rear_sight_index_cut",
+    "rear_sight_knob_ball_cut",
+    "rear_sight_knob_cut",
+    "rear_sight_knob_spring_cut",
+    "rear_sight_ramp_cut",
+    "rear_sight_windage_screw_cut",
+    "safety_cut",
+    "slide_cut",
+    "slide_stop_spring_cut",
+    "stock_cut",
+    "top_bullets",
+    "trigger_housing_cut",
+    "trigger_pin_cut"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_m2carbine_barrel": [
+      "barrel",
+      "gas_piston",
+      "gas_piston_nut"
+    ],
+    "g_m2carbine_bolt": [
+      "bolt",
+      "ejector",
+      "ejector_spring",
+      "extractor",
+      "extractor_plunger",
+      "extractor_spring",
+      "firing_pin"
+    ],
+    "g_m2carbine_follower": [
+      "follower",
+      "magazine_spring"
+    ],
+    "g_m2carbine_gas_system": [
+      "front_sight",
+      "front_sight_key",
+      "front_sight_pin"
+    ],
+    "g_m2carbine_hammer": [
+      "hammer",
+      "hammer_spring",
+      "hammer_spring_plunger"
+    ],
+    "g_m2carbine_handguard_front": [
+      "Rectangle04",
+      "barrel_band",
+      "barrel_band1",
+      "barrel_band2",
+      "barrel_band_nut",
+      "barrel_band_screw"
+    ],
+    "g_m2carbine_magazine": [
+      "magazine",
+      "magazine_base",
+      "magazine_base1"
+    ],
+    "g_m2carbine_magazine_rounds": [
+      "bullet_1",
+      "case_1",
+      "case_10",
+      "case_11",
+      "case_12",
+      "case_13",
+      "case_14",
+      "case_15",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9"
+    ],
+    "g_m2carbine_op_rod": [
+      "slide"
+    ],
+    "g_m2carbine_op_rod_spring": [
+      "recoil_spring",
+      "recoil_spring1",
+      "recoil_spring2",
+      "recoil_spring3",
+      "recoil_spring_guide",
+      "recoil_spring_guide1"
+    ],
+    "g_m2carbine_receiver": [
+      "aperture",
+      "aperture_ball",
+      "aperture_spring",
+      "rear_sight_base",
+      "rear_sight_index",
+      "rear_sight_index_screw",
+      "rear_sight_knob",
+      "rear_sight_knob_ball",
+      "rear_sight_knob_spring",
+      "rear_sight_ramp",
+      "rear_sight_ramp_screw",
+      "rear_sight_ramp_screw_spring",
+      "rear_sight_windage_screw",
+      "receiver",
+      "slide_stop",
+      "slide_stop_spring"
+    ],
+    "g_m2carbine_safety": [
+      "safety"
+    ],
+    "g_m2carbine_stock": [
+      "barrel_spring",
+      "barrel_spring1",
+      "buttplate",
+      "buttplate_screw",
+      "magazine_catch_retainer_plunger",
+      "recoil_plate",
+      "recoil_plate_nut",
+      "recoil_plate_screw",
+      "safety_plunger",
+      "safety_plunger_spring",
+      "stock"
+    ],
+    "g_m2carbine_trigger": [
+      "trigger"
+    ],
+    "g_m2carbine_trigger_group": [
+      "hammer_pin",
+      "housing_pin",
+      "magazine_catch",
+      "magazine_catch_rod",
+      "magazine_catch_spring",
+      "sear",
+      "sear_spring",
+      "trigger_housing",
+      "trigger_pin",
+      "trigger_spring",
+      "trigger_spring1"
+    ],
+    "g_m2carbine_handguard_rear": [
+      "handguard",
+      "Object05"
+    ],
+    "g_m2carbine_stock_wall": [
+      "stock_wall"
+    ],
+    "g_m2carbine_receiver_inner": []
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1e1f21",
+        "#27282a",
+        "#313335",
+        "#3c3e41",
+        "#484a4e",
+        "#57595d"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#444649",
+        "#4f5154",
+        "#5b5c60",
+        "#66686b",
+        "#717377",
+        "#7e8083"
+      ]
+    },
+    "finish": "parkerized",
+    "parts": {
+      "g_m2carbine_receiver": {
+        "round_columns": [
+          "receiver"
+        ],
+        "cylinder": [
+          "rear_sight_index_screw"
+        ]
+      },
+      "g_m2carbine_barrel": {
+        "round_columns": [],
+        "cylinder": [
+          "barrel",
+          "gas_piston",
+          "gas_piston_nut"
+        ]
+      },
+      "g_m2carbine_stock": {
+        "material": "wood",
+        "objects": {
+          "safety_plunger": "metal",
+          "safety_plunger_spring": "metal",
+          "magazine_catch_retainer_plunger": "metal",
+          "recoil_plate": "metal",
+          "barrel_spring": "metal",
+          "barrel_spring1": "metal",
+          "recoil_plate_nut": "metal",
+          "recoil_plate_screw": "metal",
+          "buttplate_screw": "metal",
+          "buttplate": "metal"
+        },
+        "round_columns": [
+          "safety_plunger_spring"
+        ],
+        "cylinder": [
+          "buttplate_screw",
+          "magazine_catch_retainer_plunger",
+          "safety_plunger"
+        ],
+        "paint": {
+          "stock": {
+            "inside": [
+              [
+                88,
+                380
+              ],
+              [
+                128,
+                380
+              ],
+              [
+                170,
+                368
+              ],
+              [
+                174,
+                286
+              ],
+              [
+                199,
+                286
+              ],
+              [
+                207,
+                347
+              ],
+              [
+                212,
+                351
+              ],
+              [
+                244,
+                349
+              ],
+              [
+                332,
+                326
+              ],
+              [
+                505,
+                293
+              ],
+              [
+                551,
+                290
+              ],
+              [
+                630,
+                298
+              ],
+              [
+                674,
+                281
+              ],
+              [
+                720,
+                249
+              ],
+              [
+                773,
+                226
+              ],
+              [
+                784,
+                207
+              ],
+              [
+                797,
+                199
+              ],
+              [
+                848,
+                200
+              ],
+              [
+                942,
+                181
+              ],
+              [
+                1167,
+                153
+              ],
+              [
+                1329,
+                153
+              ],
+              [
+                1340,
+                166
+              ],
+              [
+                1691,
+                163
+              ],
+              [
+                1731,
+                163
+              ],
+              [
+                1731,
+                0
+              ],
+              [
+                88,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          }
+        }
+      },
+      "g_m2carbine_hammer": {
+        "round_columns": [
+          "hammer_spring"
+        ],
+        "cylinder": [
+          "hammer_spring_plunger"
+        ]
+      },
+      "g_m2carbine_bolt": {
+        "round_columns": [
+          "bolt",
+          "ejector_spring"
+        ],
+        "cylinder": [
+          "ejector",
+          "firing_pin"
+        ]
+      },
+      "g_m2carbine_handguard_front": {
+        "material": "wood",
+        "objects": {
+          "barrel_band": "metal",
+          "barrel_band_screw": "metal",
+          "barrel_band_nut": "metal",
+          "barrel_band2": "metal",
+          "barrel_band1": "metal",
+          "Rectangle04": "metal"
+        }
+      },
+      "g_m2carbine_magazine_rounds": {
+        "material": "brass",
+        "objects": {
+          "bullet_1": "copper"
+        },
+        "cylinder": true
+      },
+      "g_m2carbine_op_rod_spring": {
+        "round_columns": [
+          "recoil_spring",
+          "recoil_spring1",
+          "recoil_spring2",
+          "recoil_spring3"
+        ],
+        "cylinder": [
+          "recoil_spring_guide",
+          "recoil_spring_guide1"
+        ]
+      },
+      "g_m2carbine_handguard_rear": {
+        "material": "wood",
+        "paint": {
+          "handguard": {
+            "inside": [
+              [
+                88,
+                380
+              ],
+              [
+                128,
+                380
+              ],
+              [
+                170,
+                368
+              ],
+              [
+                174,
+                286
+              ],
+              [
+                199,
+                286
+              ],
+              [
+                207,
+                347
+              ],
+              [
+                212,
+                351
+              ],
+              [
+                244,
+                349
+              ],
+              [
+                332,
+                326
+              ],
+              [
+                505,
+                293
+              ],
+              [
+                551,
+                290
+              ],
+              [
+                630,
+                298
+              ],
+              [
+                674,
+                281
+              ],
+              [
+                720,
+                249
+              ],
+              [
+                773,
+                226
+              ],
+              [
+                784,
+                207
+              ],
+              [
+                797,
+                199
+              ],
+              [
+                848,
+                200
+              ],
+              [
+                942,
+                181
+              ],
+              [
+                1167,
+                153
+              ],
+              [
+                1329,
+                153
+              ],
+              [
+                1340,
+                166
+              ],
+              [
+                1691,
+                163
+              ],
+              [
+                1731,
+                163
+              ],
+              [
+                1731,
+                0
+              ],
+              [
+                88,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          },
+          "Object05": {
+            "inside": [
+              [
+                88,
+                380
+              ],
+              [
+                128,
+                380
+              ],
+              [
+                170,
+                368
+              ],
+              [
+                174,
+                286
+              ],
+              [
+                199,
+                286
+              ],
+              [
+                207,
+                347
+              ],
+              [
+                212,
+                351
+              ],
+              [
+                244,
+                349
+              ],
+              [
+                332,
+                326
+              ],
+              [
+                505,
+                293
+              ],
+              [
+                551,
+                290
+              ],
+              [
+                630,
+                298
+              ],
+              [
+                674,
+                281
+              ],
+              [
+                720,
+                249
+              ],
+              [
+                773,
+                226
+              ],
+              [
+                784,
+                207
+              ],
+              [
+                797,
+                199
+              ],
+              [
+                848,
+                200
+              ],
+              [
+                942,
+                181
+              ],
+              [
+                1167,
+                153
+              ],
+              [
+                1329,
+                153
+              ],
+              [
+                1340,
+                166
+              ],
+              [
+                1691,
+                163
+              ],
+              [
+                1731,
+                163
+              ],
+              [
+                1731,
+                0
+              ],
+              [
+                88,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          }
+        }
+      },
+      "g_m2carbine_stock_wall": {
+        "material": "wood",
+        "paint": {
+          "stock_wall": {
+            "inside": [
+              [
+                88,
+                380
+              ],
+              [
+                128,
+                380
+              ],
+              [
+                170,
+                368
+              ],
+              [
+                174,
+                286
+              ],
+              [
+                199,
+                286
+              ],
+              [
+                207,
+                347
+              ],
+              [
+                212,
+                351
+              ],
+              [
+                244,
+                349
+              ],
+              [
+                332,
+                326
+              ],
+              [
+                505,
+                293
+              ],
+              [
+                551,
+                290
+              ],
+              [
+                630,
+                298
+              ],
+              [
+                674,
+                281
+              ],
+              [
+                720,
+                249
+              ],
+              [
+                773,
+                226
+              ],
+              [
+                784,
+                207
+              ],
+              [
+                797,
+                199
+              ],
+              [
+                848,
+                200
+              ],
+              [
+                942,
+                181
+              ],
+              [
+                1167,
+                153
+              ],
+              [
+                1329,
+                153
+              ],
+              [
+                1340,
+                166
+              ],
+              [
+                1691,
+                163
+              ],
+              [
+                1731,
+                163
+              ],
+              [
+                1731,
+                0
+              ],
+              [
+                88,
+                0
+              ]
+            ],
+            "levels": [
+              3,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true,
+    "slices": {
+      "receiver": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_m2carbine_receiver": [
+            [
+              1.2,
+              99
+            ]
+          ],
+          "g_m2carbine_receiver_inner": [
+            [
+              -99,
+              1.19
+            ]
+          ]
+        },
+        "top_level": 4
+      }
+    },
+    "split": {
+      "g_m2carbine_receiver_inner": {
+        "from": "g_m2carbine_receiver",
+        "keep": "far"
+      }
+    },
+    "order": [
+      [
+        "g_m2carbine_bolt",
+        "g_m2carbine_receiver"
+      ]
+    ],
+    "draw_order": [
+      "g_m2carbine_follower",
+      "g_m2carbine_hammer",
+      "g_m2carbine_magazine_rounds",
+      "g_m2carbine_barrel",
+      "g_m2carbine_handguard_rear",
+      "g_m2carbine_gas_system",
+      "g_m2carbine_op_rod_spring",
+      "g_m2carbine_trigger",
+      "g_m2carbine_trigger_group",
+      "g_m2carbine_magazine",
+      "g_m2carbine_receiver_inner",
+      "g_m2carbine_bolt",
+      "g_m2carbine_receiver",
+      "g_m2carbine_stock",
+      "g_m2carbine_op_rod",
+      "g_m2carbine_stock_wall",
+      "g_m2carbine_safety",
+      "g_m2carbine_handguard_front"
+    ],
+    "cut_behind": [
+      [
+        "g_m2carbine_stock",
+        "g_m2carbine_receiver_inner"
+      ],
+      [
+        "g_m2carbine_stock",
+        "g_m2carbine_receiver"
+      ],
+      [
+        "g_m2carbine_stock",
+        "g_m2carbine_barrel"
+      ],
+      [
+        "g_m2carbine_stock",
+        "g_m2carbine_trigger_group"
+      ],
+      [
+        "g_m2carbine_handguard_front",
+        "g_m2carbine_stock"
+      ],
+      [
+        "g_m2carbine_handguard_rear",
+        "g_m2carbine_barrel"
+      ]
+    ],
+    "groove": [
+      {
+        "part": "g_m2carbine_handguard_rear",
+        "by": "g_m2carbine_op_rod",
+        "level": 0
+      }
+    ],
+    "flat_levels": {
+      "bolt": 1,
+      "magazine_base": 1,
+      "safety": 3,
+      "front_sight": 1,
+      "magazine_catch": 3,
+      "aperture": 1,
+      "rear_sight_knob": 4,
+      "barrel_band1": 2,
+      "magazine_base1": 1,
+      "barrel_spring1": 2,
+      "barrel_band": 3,
+      "rear_sight_index": 1
+    }
+  },
+  "auto": {
+    "tool": "wog_auto.py init",
+    "review": [
+      "gas_anim: no name rule, placed with barrel, the nearest object (barrel, 0.01 cm median distance)",
+      "gas_anim2: no name rule, placed with barrel, the nearest object (gas_piston, 0.00 cm median distance)",
+      "handguard: no name rule, placed with barrel, the nearest object (barrel, 1.06 cm median distance)",
+      "Object05: no name rule, placed with barrel, the nearest object (barrel, 0.39 cm median distance)",
+      "g_m2carbine_receiver/receiver: round only in places (86% of columns round, 2% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_barrel/Object05: round only in places (66% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_barrel/handguard: round only in places (100% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_stock/safety_plunger_spring: round only in places (98% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_hammer/hammer_spring: round only in places (98% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_bolt/bolt: round only in places (100% of columns round, 16% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_bolt/ejector_spring: round only in places (96% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_op_rod_spring/recoil_spring: round only in places (89% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_op_rod_spring/recoil_spring1: round only in places (89% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_op_rod_spring/recoil_spring2: round only in places (89% of columns round, 0% of vertices on lathe rings): one colour per round column",
+      "g_m2carbine_op_rod_spring/recoil_spring3: round only in places (88% of columns round, 0% of vertices on lathe rings): one colour per round column"
+    ],
+    "unnamed": [],
+    "exclude_reasons": {
+      "Object05_cut": "cutaway or disassembly copy",
+      "_barrel_band_screw_assembly": "empty helper box of an assembly group",
+      "_front_sight_assembly": "empty helper box of an assembly group",
+      "_hammer_assembly": "empty helper box of an assembly group",
+      "_magazine_assembly": "empty helper box of an assembly group",
+      "_magazine_catch_assembly": "empty helper box of an assembly group",
+      "_rear_sight_index_assembly": "empty helper box of an assembly group",
+      "_rear_sight_knob_assembly": "empty helper box of an assembly group",
+      "_recoil_plate_screw_assembly": "empty helper box of an assembly group",
+      "_slide_stop_assembly": "empty helper box of an assembly group",
+      "_trigger_assembly": "empty helper box of an assembly group",
+      "_trigger_housing_assembly": "empty helper box of an assembly group",
+      "aperture_cut": "cutaway or disassembly copy",
+      "barrel_band1_cut": "cutaway or disassembly copy",
+      "barrel_band_cut": "cutaway or disassembly copy",
+      "barrel_band_screw_cut": "cutaway or disassembly copy",
+      "barrel_cut": "cutaway or disassembly copy",
+      "barrel_spring1_cut": "cutaway or disassembly copy",
+      "barrel_spring_cut": "cutaway or disassembly copy",
+      "bolt_cut": "cutaway or disassembly copy",
+      "buttplate_cut": "cutaway or disassembly copy",
+      "custom_bullets": "optional fitting (custom_ group)",
+      "custom_case_3": "optional fitting (custom_ group)",
+      "front_sight_cut": "cutaway or disassembly copy",
+      "front_sight_key_cut": "cutaway or disassembly copy",
+      "front_sight_pin_cut": "cutaway or disassembly copy",
+      "gas_piston_nut_cut": "cutaway or disassembly copy",
+      "hammer_pin_cut": "cutaway or disassembly copy",
+      "handguard_cut": "cutaway or disassembly copy",
+      "housing_pin_cut": "cutaway or disassembly copy",
+      "magazine_catch_cut": "cutaway or disassembly copy",
+      "magazine_catch_rod_cut": "cutaway or disassembly copy",
+      "magazine_catch_spring_cut": "cutaway or disassembly copy",
+      "magazine_cut": "cutaway or disassembly copy",
+      "rear_sight_base_cut": "cutaway or disassembly copy",
+      "rear_sight_index_cut": "cutaway or disassembly copy",
+      "rear_sight_knob_ball_cut": "cutaway or disassembly copy",
+      "rear_sight_knob_cut": "cutaway or disassembly copy",
+      "rear_sight_knob_spring_cut": "cutaway or disassembly copy",
+      "rear_sight_ramp_cut": "cutaway or disassembly copy",
+      "rear_sight_windage_screw_cut": "cutaway or disassembly copy",
+      "safety_cut": "cutaway or disassembly copy",
+      "slide_cut": "cutaway or disassembly copy",
+      "slide_stop_spring_cut": "cutaway or disassembly copy",
+      "stock_cut": "cutaway or disassembly copy",
+      "top_bullets": "placeholder",
+      "trigger_housing_cut": "cutaway or disassembly copy",
+      "trigger_pin_cut": "cutaway or disassembly copy"
+    },
+    "derive": [
+      "slices receiver: near wall z >= 0.66 (3 layers), far wall z <= -0.54 (2 layers), 3 layers between left out",
+      "slices receiver (hand): near wall z >= 1.20, far wall z <= 1.19",
+      "draw order: 5795 wrongly covered px, moving parts counted x3 (painter's vote order: 6628)",
+      "cut_behind: g_m2carbine_stock cut where g_m2carbine_receiver_inner is nearer (1913 px)",
+      "cut_behind: g_m2carbine_stock cut where g_m2carbine_receiver is nearer (1391 px)",
+      "cut_behind: g_m2carbine_stock cut where g_m2carbine_barrel is nearer (588 px)",
+      "cut_behind: g_m2carbine_stock cut where g_m2carbine_trigger_group is nearer (415 px)",
+      "cut_behind: g_m2carbine_handguard_front cut where g_m2carbine_stock is nearer (297 px)",
+      "cut_behind: g_m2carbine_handguard_rear cut where g_m2carbine_barrel is nearer (286 px)",
+      "groove: g_m2carbine_handguard_rear keeps a floor where g_m2carbine_op_rod (moving) lies in front of it (2611 px seen when it moves; the surface there is 3.2 cm behind the part around it)",
+      "order: g_m2carbine_receiver drawn over g_m2carbine_bolt (hand)",
+      "paint: legacy wood tones (luminance 101 light, 76 dark) as steps 3 / 1 along a line of 22 points over 1337 columns, on Object05, handguard, stock, stock_wall",
+      "flat_levels bolt = 1 (own depth step 2; met receiver z 1.1..1.5 in step 2 along 175 of 176 border px)",
+      "flat_levels magazine_base = 1 (own depth step 2; met magazine in step 2 along 151 of 151 border px)",
+      "flat_levels safety = 3 (own depth step 2; met trigger_housing in step 2 along 65 of 71 border px)",
+      "flat_levels front_sight = 1 (own depth step 2; met barrel in step 2 along 66 of 66 border px)",
+      "flat_levels magazine_catch = 3 (own depth step 2; met trigger_housing in step 2 along 52 of 65 border px)",
+      "flat_levels aperture = 1 (own depth step 1; met rear_sight_ramp in step 2 along 33 of 45 border px)",
+      "flat_levels rear_sight_knob = 4 (own depth step 3; met rear_sight_base in step 3 along 44 of 44 border px)",
+      "flat_levels barrel_band1 = 2 (own depth step 2; met barrel_band in step 3 along 42 of 42 border px)",
+      "flat_levels magazine_base1 = 1 (own depth step 2; met magazine in step 2 along 25 of 36 border px)",
+      "flat_levels barrel_spring1 = 2 (own depth step 3; met barrel_band in step 3 along 26 of 26 border px)",
+      "flat_levels barrel_band = 3 (own depth step 3; met barrel in step 2 along 15 of 19 border px)",
+      "flat_levels rear_sight_index = 1 (own depth step 2; met rear_sight_ramp in step 2 along 15 of 15 border px)"
+    ],
+    "derive_review": [
+      "g_m2carbine_op_rod (moving) drawn over g_m2carbine_stock, which is nearer over 178 px",
+      "g_m2carbine_stock drawn over g_m2carbine_bolt (moving), which is nearer over 71 px",
+      "g_m2carbine_op_rod (moving) drawn over g_m2carbine_receiver, which is nearer over 15 px",
+      "g_m2carbine_stock drawn over g_m2carbine_magazine (moving), which is nearer over 12 px",
+      "receiver z 1.5..1.9 meets slide in the same colour along 15 of 15 border px and neither can take a step of its own: needs a paint line or a split"
+    ],
+    "hand": [
+      "handguard and its rear piece Object05: walnut, moved from the barrel to handguard_rear",
+      "gas_anim, gas_anim2: gas effect meshes, left out",
+      "bends: the 15-round magazine lengthened into the M2's 30-round magazine (see bends._note)",
+      "pieces: stock_wall is the stock's outer right wall (faces centred more than 2.0 cm toward the viewer) along the operating slide only (forward -1..15 cm, receiver front to the slide's front end), drawn over the slide, which lies in the stock's channel at z 1.0..1.96; the rest of the stock goes behind the slide. Both keep the legacy paint line",
+      "hand_slices receiver: the right wall (z >= 1.2) is drawn over the bolt, the rest of the receiver (top, rings, left wall) under it; the bolt shows through the right wall's opening (the ejection port)",
+      "hand_order: the receiver's right wall over the bolt; the bolt shows through the wall's opening (the ejection port)"
+    ]
+  },
+  "bends": [
+    {
+      "_note": "M2 30-round magazine: two 15-round bodies welded at an eleven-degree angle (Small Arms Review, Iannamico); the lower body adds the stack of 15 more rounds, 15 x 0.466 cm (the round spacing of the model's 15-round magazine) = 7.0 cm. The weld is at the 15-round body's floor; the floor plate moves down with the lower body",
+      "objects": [
+        "magazine",
+        "magazine_base",
+        "magazine_base1",
+        "magazine_spring"
+      ],
+      "knee_up": 5.0,
+      "cut_up": 4.8,
+      "extend": 7.0,
+      "angle_deg": 11.0,
+      "pivot_forward": -3.8
+    }
+  ],
+  "pieces": {
+    "stock": [
+      {
+        "name": "stock_wall",
+        "axis": "toward_viewer",
+        "above_cm": 2.0,
+        "within": {
+          "forward": [
+            -1.0,
+            15.0
+          ]
+        }
+      }
+    ]
+  },
+  "hand_slices": {
+    "receiver": [
+      1.2,
+      1.19
+    ]
+  },
+  "hand_order": [
+    [
+      "g_m2carbine_bolt",
+      "g_m2carbine_receiver"
+    ]
+  ]
+}
