@@ -3,141 +3,10 @@
   "weapon": "HD_Gun_M1903A4_Weapon",
   "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
   "out_dir": "Defs/GreatWar/ModularGraph",
-  "kra": "HD_m1903a4.kra",
   "legacy_png": "Textures/Weapons/GreatWar/HD_m1903a4.png",
   "kind": "rifle",
-  "length_cm": 109.7,
-  "length_source": "M1903A4 published overall length, 43.2 in",
-  "tilt_deg": 1.79,
-  "span_kra": [
-    124.1,
-    1155.5
-  ],
-  "bore_kra_y": 611.8,
-  "drop": {
-    "0": "baked outline",
-    "1": "baked outline",
-    "2": "baked outline"
-  },
-  "parts": {
-    "lower": {
-      "shapes": [
-        3,
-        4,
-        5
-      ],
-      "draw_kra": [
-        {
-          "rect": [
-            466,
-            590,
-            24,
-            9
-          ],
-          "fill": "#474747"
-        }
-      ],
-      "draw_kra_note": "the receiver opening under the bolt sleeve, uncovered when the bolt is drawn back"
-    },
-    "bolt": {
-      "shapes": [
-        6,
-        7
-      ],
-      "motion": "BoltCarrier"
-    },
-    "upper": {
-      "shapes": [
-        8,
-        9
-      ]
-    },
-    "magazine": {
-      "shapes": [
-        10
-      ],
-      "fixed": true
-    },
-    "trigger": {
-      "shapes": [
-        11
-      ],
-      "motion": "Trigger",
-      "pivot_kra": [
-        441,
-        648
-      ]
-    },
-    "bolt_handle": {
-      "shapes": [
-        23,
-        24
-      ],
-      "motion": "BoltHandle",
-      "pivot_kra": [
-        455,
-        606
-      ],
-      "swing": 50
-    },
-    "scope": {
-      "shapes": [
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31
-      ]
-    }
-  },
-  "order": [
-    "lower",
-    "bolt",
-    "upper",
-    "magazine",
-    "trigger",
-    "body",
-    "bolt_handle",
-    "scope"
-  ],
   "travel_cm": 9.5,
   "travel_source": "bolt draw, as the M1903 (estimated)",
-  "points_kra": {
-    "muzzle": [
-      1156,
-      627.9
-    ],
-    "ejection_port": [
-      527,
-      606
-    ],
-    "magwell": [
-      507,
-      620
-    ],
-    "firing_hand": [
-      400,
-      666
-    ],
-    "support_hand": [
-      727,
-      654
-    ],
-    "action_hand": [
-      457,
-      636
-    ],
-    "handle": [
-      457,
-      636
-    ],
-    "load": [
-      512,
-      598
-    ]
-  },
   "action": "bolt",
   "open_to_load": true,
   "burst": 1,
@@ -173,24 +42,300 @@
   "text": {
     "weapon_label": "Graylock M1903A4",
     "body_label": "Graylock M1903A4",
-    "body_desc": "A Graylock M1903 built for the sniper: a telescope sight on a bridge mount over the receiver, the bolt handle bent down to clear it, and a plain pistol-grip stock. With the scope in the way, rounds go in one at a time through the open bolt.",
+    "body_desc": "A Graylock M1903 built for the sniper: no iron sights, only a low-power telescope held in two rings on a one-piece base that spans the receiver ring and bridge. With the scope in the way, rounds go in one at a time through the open bolt.",
     "mag_label": "Graylock M1903A4 internal magazine",
     "mag_desc": "The M1903's five-round magazine inside the stock. The scope mount leaves no room for a stripper clip, so it is filled a round at a time.",
     "ko_weapon_label": "그레이록 M1903A4",
     "ko_body_label": "그레이록 M1903A4",
-    "ko_body_desc": "저격수용으로 만든 그레이록 M1903입니다. 기관부 위 다리형 받침에 망원 조준경을 얹고, 조준경에 걸리지 않게 볼트 손잡이를 아래로 굽혔으며, 권총형 손잡이 총대를 썼습니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.",
+    "ko_body_desc": "저격수용으로 만든 그레이록 M1903입니다. 가늠자와 가늠쇠 없이, 기관부 앞 고리와 뒤 다리를 잇는 한 덩어리 받침 위에 링 두 개로 저배율 망원 조준경을 고정했습니다. 조준경이 가로막아 열린 볼트로 한 발씩 장전합니다.",
     "ko_mag_label": "그레이록 M1903A4 고정 탄창",
     "ko_mag_desc": "총대 안에 든 M1903의 5발 탄창입니다. 조준경 받침 때문에 클립을 꽂을 자리가 없어 한 발씩 채웁니다."
   },
+  "wog": {
+    "svg": "ArtSource/M1903A4Vector/wog/m1903a4_traced.svg",
+    "dims": "ArtSource/M1903A4Vector/wog/m1903a4_traced_dimensions.json",
+    "model": "springfield_m1903",
+    "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
+  },
+  "length_cm": 110.47,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2756.4
+  ],
+  "bore_kra_y": 236,
+  "points_kra": {
+    "muzzle": [
+      2756.4,
+      236
+    ],
+    "ejection_port": [
+      1110.1,
+      225.3
+    ],
+    "magwell": [
+      1060.5,
+      265.7
+    ],
+    "firing_hand": [
+      789.4,
+      394.1
+    ],
+    "support_hand": [
+      1625.8,
+      330.1
+    ],
+    "action_hand": [
+      954.1,
+      340.4
+    ],
+    "handle": [
+      954.1,
+      340.4
+    ],
+    "load": [
+      1058.1,
+      204.4
+    ]
+  },
+  "parts": {
+    "trigger": {
+      "shapes": [
+        29
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        918.9,
+        289.9
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        30,
+        31,
+        32
+      ],
+      "fixed": true
+    },
+    "fixed_1": {
+      "shapes": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75
+      ],
+      "motion": "BoltCarrier"
+    },
+    "bolt_handle": {
+      "shapes": [
+        76
+      ],
+      "motion": "BoltHandle",
+      "pivot_kra": [
+        954.1,
+        236
+      ],
+      "swing": 50
+    }
+  },
+  "order": [
+    "body",
+    "trigger",
+    "magazine",
+    "fixed_1",
+    "bolt",
+    "bolt_handle"
+  ],
   "allowGaps": [
     [
-      "g_m1903a4_magazine",
+      "g_m1903a4_body",
       "g_m1903a4_trigger"
     ],
     [
       "g_m1903a4_body",
-      "g_m1903a4_scope"
+      "g_m1903a4_magazine"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_magazine"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_bolt",
+      "g_m1903a4_bolt_handle"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "auto": {
+    "tool": "wog_auto.py anim-spec",
+    "review": [
+      "muzzle, handle/action_hand points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
+    ],
+    "shapes": {
+      "0": "g_m1903a4_follower/mag_spring",
+      "1": "g_m1903a4_follower/follower",
+      "2": "g_m1903a4_magazine_rounds/bullet_1",
+      "3": "g_m1903a4_magazine_rounds/case_1",
+      "4": "g_m1903a4_barrel/gas_anim",
+      "5": "g_m1903a4_barrel/barrel",
+      "6": "g_m1903a4_barrel/Object06",
+      "7": "g_m1903a4_scope/custom_scope1",
+      "8": "g_m1903a4_scope/spring49:Cylinder02",
+      "9": "g_m1903a4_scope/spring49:Cylinder04",
+      "10": "g_m1903a4_scope/spring49:Cylinder15",
+      "11": "g_m1903a4_scope/spring49:Cylinder16",
+      "12": "g_m1903a4_scope/spring49:Cylinder17",
+      "13": "g_m1903a4_scope_mount/Cylinder03",
+      "14": "g_m1903a4_scope_mount/Cylinder19",
+      "15": "g_m1903a4_scope_mount/Cylinder20",
+      "16": "g_m1903a4_scope_mount/mount_plate",
+      "17": "g_m1903a4_scope_mount/Cylinder30",
+      "18": "g_m1903a4_receiver/Cylinder09",
+      "19": "g_m1903a4_receiver/Cylinder11",
+      "20": "g_m1903a4_receiver/Cylinder12",
+      "21": "g_m1903a4_receiver/Line01",
+      "22": "g_m1903a4_receiver/Spring02",
+      "23": "g_m1903a4_receiver/cutoff",
+      "24": "g_m1903a4_receiver/receiver",
+      "25": "g_m1903a4_receiver/Circle03",
+      "26": "g_m1903a4_sling_swivels/Cylinder14",
+      "27": "g_m1903a4_sling_swivels/Cylinder26",
+      "28": "g_m1903a4_sling_swivels/rear_swivel_screw",
+      "29": "g_m1903a4_trigger/trigger",
+      "30": "g_m1903a4_magazine/Cylinder21",
+      "31": "g_m1903a4_magazine/Cylinder24",
+      "32": "g_m1903a4_magazine/magazine",
+      "33": "g_m1903a4_trigger_group/sear_spring",
+      "34": "g_m1903a4_trigger_group/sear",
+      "35": "g_m1903a4_trigger_group/Cylinder10",
+      "36": "g_m1903a4_stock/Box02",
+      "37": "g_m1903a4_stock/Circle02",
+      "38": "g_m1903a4_stock/Cylinder06",
+      "39": "g_m1903a4_stock/Cylinder13",
+      "40": "g_m1903a4_stock/Cylinder25",
+      "41": "g_m1903a4_stock/Cylinder28",
+      "42": "g_m1903a4_stock/Cylinder29",
+      "43": "g_m1903a4_stock/Object02",
+      "44": "g_m1903a4_stock/Object03",
+      "45": "g_m1903a4_stock/Object05",
+      "46": "g_m1903a4_stock/Cylinder01",
+      "47": "g_m1903a4_stock/Rectangle01",
+      "48": "g_m1903a4_stock/Rectangle12",
+      "49": "g_m1903a4_stock/spring_screw",
+      "50": "g_m1903a4_stock/stock",
+      "51": "g_m1903a4_stock/Tube02",
+      "52": "g_m1903a4_stock/Tube01",
+      "53": "g_m1903a4_stock/Circle09",
+      "54": "g_m1903a4_stock/Cylinder27",
+      "55": "g_m1903a4_stock/Box01",
+      "56": "g_m1903a4_stock/Circle05",
+      "57": "g_m1903a4_stock/Cylinder22",
+      "58": "g_m1903a4_stock/upper_band",
+      "59": "g_m1903a4_stock/Cylinder23",
+      "60": "g_m1903a4_bolt/Cylinder05",
+      "61": "g_m1903a4_bolt/Cylinder07",
+      "62": "g_m1903a4_bolt/Sphere01",
+      "63": "g_m1903a4_bolt/Spring01",
+      "64": "g_m1903a4_bolt/Spring03",
+      "65": "g_m1903a4_bolt/Spring04",
+      "66": "g_m1903a4_bolt/cocking_piece",
+      "67": "g_m1903a4_bolt/ejector",
+      "68": "g_m1903a4_bolt/firing_pin_sleeve",
+      "69": "g_m1903a4_bolt/safety_lock",
+      "70": "g_m1903a4_bolt/sleeve_lock",
+      "71": "g_m1903a4_bolt/bolt_sleeve",
+      "72": "g_m1903a4_bolt/striker",
+      "73": "g_m1903a4_bolt/bolt",
+      "74": "g_m1903a4_bolt/extractor_collar",
+      "75": "g_m1903a4_bolt/extractor",
+      "76": "g_m1903a4_bolt/bolt_handle"
+    }
+  },
+  "points_source": "the same receiver, stock and grip as the M1903 traced from the model: ejection port, magwell, load point and hands taken from SprMThree's points, moved 90 px down for this canvas's taller top (the scope)"
 }

@@ -9,83 +9,65 @@
   "picatinny_pitch_px": 24.0,
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "M1903A4 published overall length, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "legacyScale": 2.5575,
   "parts": {
     "g_m1903a4_body": {
       "file": "HDG_M1903A4_Body.png",
-      "x": 100,
-      "y": 186,
-      "w": 2445,
-      "h": 424,
+      "x": 251,
+      "y": 48,
+      "w": 2507,
+      "h": 490,
       "method": "K",
-      "notes": "legacy shapes [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]"
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
     },
     "g_m1903a4_bolt": {
       "file": "HDG_M1903A4_Bolt.png",
-      "x": 880,
-      "y": 191,
-      "w": 174,
-      "h": 70,
+      "x": 820,
+      "y": 144,
+      "w": 478,
+      "h": 79,
       "method": "K",
-      "notes": "legacy shapes [6, 7]"
+      "notes": "legacy shapes [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]"
     },
     "g_m1903a4_bolt_handle": {
       "file": "HDG_M1903A4_BoltHandle.png",
-      "x": 908,
-      "y": 198,
-      "w": 70,
-      "h": 142,
+      "x": 929,
+      "y": 167,
+      "w": 165,
+      "h": 129,
       "method": "K",
-      "notes": "legacy shapes [23, 24]"
+      "notes": "legacy shapes [76]"
     },
-    "g_m1903a4_lower": {
-      "file": "HDG_M1903A4_Lower.png",
-      "x": 840,
-      "y": 129,
-      "w": 742,
-      "h": 140,
+    "g_m1903a4_fixed_1": {
+      "file": "HDG_M1903A4_Fixed1.png",
+      "x": 98,
+      "y": 135,
+      "w": 2442,
+      "h": 404,
       "method": "K",
-      "notes": "legacy shapes [3, 4, 5, 'added']"
+      "notes": "legacy shapes [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]"
     },
     "g_m1903a4_magazine": {
       "file": "HDG_M1903A4_Magazine.png",
       "x": 800,
-      "y": 310,
-      "w": 453,
-      "h": 128,
+      "y": 222,
+      "w": 524,
+      "h": 169,
       "method": "K",
-      "notes": "legacy shapes [10]"
-    },
-    "g_m1903a4_scope": {
-      "file": "HDG_M1903A4_Scope.png",
-      "x": 843,
-      "y": 49,
-      "w": 748,
-      "h": 153,
-      "method": "K",
-      "notes": "legacy shapes [25, 26, 27, 28, 29, 30, 31]"
+      "notes": "legacy shapes [30, 31, 32]"
     },
     "g_m1903a4_trigger": {
       "file": "HDG_M1903A4_Trigger.png",
-      "x": 891,
-      "y": 343,
-      "w": 40,
-      "h": 76,
+      "x": 878,
+      "y": 225,
+      "w": 82,
+      "h": 149,
       "method": "K",
-      "notes": "legacy shapes [11]"
-    },
-    "g_m1903a4_upper": {
-      "file": "HDG_M1903A4_Upper.png",
-      "x": 1051,
-      "y": 213,
-      "w": 1686,
-      "h": 44,
-      "method": "K",
-      "notes": "legacy shapes [8, 9]"
+      "notes": "legacy shapes [29]"
     }
   }
 }

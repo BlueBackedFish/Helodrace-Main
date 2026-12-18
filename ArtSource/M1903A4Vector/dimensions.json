@@ -1,14 +1,14 @@
 {
   "family": "M1903A4",
   "canvas_px": [
-    2838,
-    658
+    2856,
+    586
   ],
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "M1903A4 published overall length, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "legacy": {
     "png": "Textures/Weapons/GreatWar/HD_m1903a4.png",
@@ -27,16 +27,16 @@
     "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
   },
   "kra": {
-    "file": ".texture/HD_m1903a4.kra",
-    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+    "file": "ArtSource/M1903A4Vector/wog/m1903a4_traced.svg",
+    "note": "traced from the World of Guns model (wog_auto.py build); one shape per model object, numbered bottom first; moving shapes in anim_spec.json"
   },
   "datums": {
     "BUTT_X": 100,
     "MUZZLE_X": {
       "from": "BUTT_X",
-      "cm": 109.7
+      "cm": 110.47
     },
-    "BORE_Y": 236
+    "BORE_Y": 186
   },
   "dims": {
     "bolt_travel": {
@@ -60,68 +60,110 @@
       "rotate": {
         "g_m1903a4_trigger": [
           -12,
-          911.4,
-          344.5
+          918.9,
+          239.9
         ]
       }
     }
   ],
   "parts": {
-    "g_m1903a4_lower": {
+    "g_m1903a4_body": {
       "method": "K",
-      "notes": "legacy shapes [3, 4, 5, 'added']"
-    },
-    "g_m1903a4_bolt": {
-      "method": "K",
-      "notes": "legacy shapes [6, 7]"
-    },
-    "g_m1903a4_upper": {
-      "method": "K",
-      "notes": "legacy shapes [8, 9]"
-    },
-    "g_m1903a4_magazine": {
-      "method": "K",
-      "notes": "legacy shapes [10]"
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
     },
     "g_m1903a4_trigger": {
       "method": "K",
-      "notes": "legacy shapes [11]"
+      "notes": "legacy shapes [29]"
     },
-    "g_m1903a4_body": {
+    "g_m1903a4_magazine": {
       "method": "K",
-      "notes": "legacy shapes [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]"
+      "notes": "legacy shapes [30, 31, 32]"
+    },
+    "g_m1903a4_fixed_1": {
+      "method": "K",
+      "notes": "legacy shapes [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]"
+    },
+    "g_m1903a4_bolt": {
+      "method": "K",
+      "notes": "legacy shapes [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]"
     },
     "g_m1903a4_bolt_handle": {
       "method": "K",
-      "notes": "legacy shapes [23, 24]"
-    },
-    "g_m1903a4_scope": {
-      "method": "K",
-      "notes": "legacy shapes [25, 26, 27, 28, 29, 30, 31]"
+      "notes": "legacy shapes [76]"
     }
   },
   "assemblies": {
     "default": [
-      "g_m1903a4_lower",
-      "g_m1903a4_bolt",
-      "g_m1903a4_upper",
-      "g_m1903a4_magazine",
-      "g_m1903a4_trigger",
       "g_m1903a4_body",
-      "g_m1903a4_bolt_handle",
-      "g_m1903a4_scope"
+      "g_m1903a4_trigger",
+      "g_m1903a4_magazine",
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt",
+      "g_m1903a4_bolt_handle"
     ],
     "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
     [
-      "g_m1903a4_magazine",
+      "g_m1903a4_body",
       "g_m1903a4_trigger"
     ],
     [
       "g_m1903a4_body",
-      "g_m1903a4_scope"
+      "g_m1903a4_magazine"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_magazine"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_bolt",
+      "g_m1903a4_bolt_handle"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
 }

@@ -4,7 +4,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1903A4_Body</defName>
     <label>Graylock M1903A4</label>
-    <description>A Graylock M1903 built for the sniper: a telescope sight on a bridge mount over the receiver, the bolt handle bent down to clear it, and a plain pistol-grip stock. With the scope in the way, rounds go in one at a time through the open bolt.</description>
+    <description>A Graylock M1903 built for the sniper: no iron sights, only a low-power telescope held in two rings on a one-piece base that spans the receiver ring and bridge. With the scope in the way, rounds go in one at a time through the open bolt.</description>
     <family>M1903A4</family>
     <slot>receiver</slot>
     <actsAs><li>bolt</li><li>trigger_group</li><li>barrel</li><li>stock</li><li>pistol_grip</li><li>handguard</li></actsAs>
@@ -12,65 +12,53 @@
     <barrelLengthInches>24</barrelLengthInches>
     <burst>1</burst>
     <required>true</required>
-    <ejectionPort>1127.9,230.2</ejectionPort>
-    <chamberRound>1127.9,236</chamberRound>
-    <muzzle>2737.5,236</muzzle>
+    <ejectionPort>1110.1,175.3</ejectionPort>
+    <chamberRound>1110.1,186</chamberRound>
+    <muzzle>2756.4,186</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>808,393.8</firingHand>
+    <firingHand>789.4,344.1</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Lower</texPath>
-        <offset>840,129</offset>
-        <size>742,140</size>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Body</texPath>
+        <offset>251,48</offset>
+        <size>2507,490</size>
         <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Bolt</texPath>
-        <offset>880,191</offset>
-        <size>174,70</size>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Trigger</texPath>
+        <offset>878,225</offset>
+        <size>82,149</size>
         <layer>2</layer>
+        <motion>Trigger</motion>
+        <pivot>918.9,239.9</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Fixed1</texPath>
+        <offset>98,135</offset>
+        <size>2442,404</size>
+        <layer>4</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Bolt</texPath>
+        <offset>820,144</offset>
+        <size>478,79</size>
+        <layer>5</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Upper</texPath>
-        <offset>1051,213</offset>
-        <size>1686,44</size>
-        <layer>3</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Trigger</texPath>
-        <offset>891,343</offset>
-        <size>40,76</size>
-        <layer>5</layer>
-        <motion>Trigger</motion>
-        <pivot>911.4,344.5</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Body</texPath>
-        <offset>100,186</offset>
-        <size>2445,424</size>
-        <layer>6</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_BoltHandle</texPath>
-        <offset>908,198</offset>
-        <size>70,142</size>
-        <layer>7</layer>
+        <offset>929,167</offset>
+        <size>165,129</size>
+        <layer>6</layer>
         <motion>BoltHandle</motion>
-        <pivot>943.8,236</pivot>
+        <pivot>954.1,186</pivot>
         <swing>50</swing>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Scope</texPath>
-        <offset>843,49</offset>
-        <size>748,153</size>
-        <layer>8</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m1903a4_magwell</type><point>1077.8,267.6</point></li>
+      <li><type>m1903a4_magwell</type><point>1060.5,215.7</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -82,20 +70,20 @@
     <slot>magazine</slot>
     <massKg>0.1</massKg>
     <capacity>5</capacity>
-    <magazineRound>1077.8,286.8</magazineRound>
+    <magazineRound>1060.5,234.9</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Magazine</texPath>
-        <offset>800,310</offset>
-        <size>453,128</size>
-        <layer>4</layer>
+        <offset>800,222</offset>
+        <size>524,169</size>
+        <layer>3</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1903a4_magwell</type>
         <positions>true</positions>
-        <anchor>1077.8,267.6</anchor>
+        <anchor>1060.5,215.7</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

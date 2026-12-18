@@ -111,6 +111,14 @@ class Model:
         # model -> (forward cm, up cm, toward viewer cm)
         self.local = lambda v: np.c_[fs * v[:, fi] * u, us * v[:, ui] * u, vs * v[:, vi] * u]
         self.objects = [(n, self.local(v), f) for n, v, f in self.objects]
+        # "moves": {object: [forward, up, toward viewer] cm}: seats an object the model keeps in an exploded
+        # (disassembly) position, such as a scope mount floating above the receiver
+        moves = {k: v for k, v in cfg.get("moves", {}).items() if not k.startswith("_")}
+        missing = sorted(set(moves) - {n for n, _, _ in self.objects})
+        if missing:
+            raise KeyError("moves name objects the model does not keep: %s" % ", ".join(missing))
+        self.objects = [(n, v + np.asarray(moves[n], dtype=np.float64) if n in moves else v, f)
+                        for n, v, f in self.objects]
         self.objects = cut_pieces(self.objects, cfg.get("pieces", {}))
         self.names = sorted({n for n, _, _ in self.objects})
 

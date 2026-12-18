@@ -47,7 +47,7 @@
 | `HD_Gun_WinMNinetyFive_Weapon` | Frontier Arms M1895 | 애니메이션 전용(K, Step 11) | `winchester_1895` | 일치 | 머스킷형으로 W 전환했다(2026-12-17). 레버·방아쇠·공이치기 축은 모델 핀이다 |
 | `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 참호형으로 쓴다(2026-12-17 사용자 결정) |
 | `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
-| `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | A4는 가늠자가 없고 조준경이 있다. 모델의 조준경 형식은 확인해야 한다 |
+| `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | W 전환했다(2026-12-18). 모델의 `custom_scope1`(Weaver 330-C형 조준경, Redfield 링)과 `custom_scope`(Redfield Junior 받침)를 썼다 |
 | `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(K) | `springfield_m1903` | 근사 | Pedersen 장치·탄창은 모델에 없다(C로 그림) |
 | `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR | 애니메이션 전용(K) | `bar` | 일치 | 양각대·운반 손잡이가 있다 |
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
@@ -793,3 +793,38 @@ Frontier Arms M1895(`WinMNinetyFive`, 모델 `winchester_1895`)의 그림을 WOG
 - 방아쇠 링크 각도(10.6°)는 옛 그림에서 잰 값이다. 레버를 열 때 실제 링크가 어떻게 움직이는지는 자료로 확인하지 못했다.
 - 조준 사수 검사(M16A2+TA11)가 가끔 실패하는 원인은 따로 봐야 한다.
 - 애니메이션은 legacy_anim 임시 동작이다.
+
+#### M1903A4 W 전환 결과 (2026-12-18)
+
+Graylock M1903A4(`M1903A4`, 모델 `springfield_m1903`)를 M1903의 지도에서 출발해 WOG 투영으로 바꿨다(§1-3의 2번, 같은 모델 파생). 마감은 M1903과 같은 blued다.
+
+**자료 조사:**
+- 가늠자·가늠쇠가 없고 조준경(Weaver 330-C, 군 제식명 M73B1)만 있다. M1903A3에서 가늠자를 뺀 변형으로 시작했다. 조준경은 Redfield Junior 받침 위 Redfield 링에 얹는다. M73B1은 3/4인치 주관에 북 모양 고저·편차 조절 손잡이가 있다. 볼트 손잡이는 조준경을 피하게 굽히고 갈아 냈다. 총대는 주로 반권총형 손잡이의 "scant" 총대이고, 완전 권총형 "C" 총대도 많았다. 띠와 방아쇠울은 A3의 프레스 강판 부품이다. ([Guns & Ammo, Searching for the Best World War II Sniper Rifle: Part 4](https://www.gunsandammo.com/editorial/best-world-war-ii-sniper-rifle-4-springfield-m1903a4/527413))
+- 경매·수집 자료에서 같은 조합(Redfield Jr. 한 덩어리 받침, 3/4인치 링, M73B1)을 확인했다. 배율은 자료마다 2.2·2.5·2.75배로 다르다. ([GunsAmerica Digest](https://gunsamerica.com/digest/milsurp-collecting-model-1903a4-sniper-rifle/), [Rock Island Auction](https://www.rockislandauction.com/detail/4098/3292/wwii-us-remington-model-1903a4-sniper-rifle-with-m73b1-scope), [SSUSA, M73G4](https://www.ssusa.org/articles/2019/5/10/new-vintage-sniper-optics-using-the-m73g4-sniper-scope-for-competition))
+
+**작동 부품 목록:** M1903과 같다. 노리쇠 뒤로 9.5 cm(BoltCarrier), 볼트 손잡이 회전 50°(BoltHandle), 방아쇠(Trigger), 고정 탄창. 조준경·받침은 고정 부품이다. 조준경 때문에 클립 장전을 하지 않고 한 발씩 넣는다(옛 spec 유지).
+
+**모델 확인:**
+- 모델의 기관부 다리에 가늠자가 있다(A3형 배치). A4에서는 이것과 총열 가늠쇠(받침·덮개·핀)를 모두 뺐다.
+- `custom_scope1`은 주관(길이 29.0 cm, 앞 대물 −3.89, 뒤 접안 25.11), 앞 링 `spring49:Cylinder02`, 뒤 링 `Cylinder04`, 링 나사 셋이다. `custom_scope`는 한 덩어리 받침 `mount_plate`(4.76..19.01, 앞 고리에서 다리까지)와 나사 `Cylinder20`·`Cylinder03`, 뒤 링 편차 나사 `Cylinder19`·`Cylinder30`이다. 렌즈(`custom_lens*`, `lens6`, `lens:pso:*`)는 관 끝 안쪽이라 옆에서 보이지 않아 뺐다.
+- 모델은 받침과 조준경을 분해 위치에 둔다. 받침 아래면(22.25 / 22.58)이 기관부 앞 고리 위(16.31)와 다리 위(16.58)에서 5.9~6.0 cm 떠 있다. 편차 나사 하나(`Cylinder30`)는 6 cm 옆에 떨어져 있다.
+
+**도구 수정:** `wog_sheet.Model`이 지도의 `moves` {물체: [앞, 위, 보는 쪽] cm}를 읽어 분해 위치의 물체를 제자리로 옮긴다. 지도에 없는 물체 이름이면 멈춘다.
+
+**대응 지도** (`ArtSource/M1903A4Vector/wog_map.json`):
+- M1903 지도의 그룹을 이어받고 `scope`(관·링·링 나사)와 `scope_mount`(받침·나사)를 더했다.
+- `moves`: 받침과 나사 −5.95 cm(앞 고리·다리에 앉음), 조준경 −7.13 cm(뒤 링 발이 받침 윗면 23.42에 앉음. 앞 링의 비둘기꼬리 발은 받침 안으로 들어간다), `Cylinder30`은 `Cylinder19`의 맞은편으로.
+- `hand_levels`: 보는 쪽으로 나온 정도에 따라 기관부 1.91 cm(3단계), 링 1.13 cm(3), 가까운 편차 나사 1.37 cm(2), 받침 0.93 cm(1). 처음 초안은 앞 링과 받침이 같은 색으로 붙었다.
+
+**결과:**
+- 파츠: `body` < `trigger` < `magazine`(고정) < `fixed_1` < `bolt` < `bolt_handle`. 옛 `lower`·`upper`·`scope` 텍스처는 지웠다.
+- 배출구·탄창 입구·장전점·손 위치는 M1903(모델 기반)의 점을 이 캔버스로 옮겼다(조준경 때문에 위가 90 px 높다).
+- 설명문을 그린 장비에 맞췄다: 가늠자 없음, 링 두 개, 앞 고리와 다리를 잇는 한 덩어리 받침. 그리지 않은 굽은 볼트 손잡이와 권총형 손잡이 총대는 설명문에서 뺐다(영어·한국어).
+- `check_art`: 실패 0, 구형 실루엣 IoU 0.621. selftest: 실패 0.
+- 게임 검사(`a4w1`): PASS 867, FAIL 0. 로그에 M1903A4 오류는 없다.
+
+**남은 것:**
+- **G3 사용자 검수가 아직이다.**
+- 볼트 손잡이는 모델(M1903)의 곧은 손잡이다. A4의 굽은 손잡이는 각도·길이 자료를 찾지 못해 그리지 않았다.
+- 총대는 모델의 곧은 총대다. 실물에 흔한 scant 총대(반권총형 손잡이)나 C 총대로 바꿀지는 사용자가 정해야 한다. 모델에 해당 총대가 없어 새로 그려야 한다.
+- 조준경 배율은 자료마다 달라 Def 수치는 바꾸지 않았다.
