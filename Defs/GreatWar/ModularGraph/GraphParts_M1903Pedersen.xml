@@ -4,7 +4,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1903Pedersen_Body</defName>
     <label>Graylock M1903 with Whitmore device</label>
-    <description>A Graylock M1903 with its bolt taken out and the Whitmore device in its place: a small blowback action firing a short .30 pistol-length round, fed from a long magazine standing up from the receiver.</description>
+    <description>A Graylock M1903 with its bolt taken out and the Whitmore device in its place: a small blowback action firing a short .30 pistol-length round, fed from a long magazine standing up from the receiver. The device's housing runs back past the receiver bridge, and spent cases leave through a port cut in the receiver's left wall.</description>
     <family>M1903Pedersen</family>
     <slot>receiver</slot>
     <actsAs><li>bolt</li><li>trigger_group</li><li>barrel</li><li>stock</li><li>pistol_grip</li><li>handguard</li></actsAs>
@@ -13,56 +13,37 @@
     <blowback>true</blowback>
     <burst>1</burst>
     <required>true</required>
-    <ejectionPort>1110.6,429</ejectionPort>
-    <chamberRound>1110.6,432</chamberRound>
-    <muzzle>2737,431.9</muzzle>
+    <ejectionPort>1140,428</ejectionPort>
+    <chamberRound>1140,450</chamberRound>
+    <muzzle>2756.4,450</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>790.2,595.2</firingHand>
+    <firingHand>790.2,613.2</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Lower</texPath>
-        <offset>750,374</offset>
-        <size>821,93</size>
+        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Body</texPath>
+        <offset>251,371</offset>
+        <size>2507,431</size>
         <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Bolt</texPath>
-        <offset>1040,414</offset>
-        <size>161,48</size>
-        <layer>2</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Mid</texPath>
-        <offset>781,411</offset>
-        <size>1956,226</size>
-        <layer>3</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Trigger</texPath>
-        <offset>873,540</offset>
-        <size>41,77</size>
-        <layer>4</layer>
+        <offset>878,489</offset>
+        <size>82,149</size>
+        <layer>2</layer>
         <motion>Trigger</motion>
-        <pivot>892.8,542.5</pivot>
+        <pivot>918.9,503.9</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Upper</texPath>
-        <offset>101,416</offset>
-        <size>1781,427</size>
-        <layer>5</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Body</texPath>
-        <offset>106,355</offset>
-        <size>2607,490</size>
-        <layer>7</layer>
+        <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Fixed1</texPath>
+        <offset>98,399</offset>
+        <size>2442,404</size>
+        <layer>3</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m1903pedersen_magwell</type><point>1161.8,432</point></li>
+      <li><type>m1903pedersen_magwell</type><point>1188,423</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -74,20 +55,20 @@
     <slot>magazine</slot>
     <massKg>0.35</massKg>
     <capacity>40</capacity>
-    <magazineRound>1161.8,451.2</magazineRound>
+    <magazineRound>1188,442.2</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Magazine</texPath>
-        <offset>1120,50</offset>
-        <size>69,383</size>
-        <layer>6</layer>
+        <offset>1143,48</offset>
+        <size>89,379</size>
+        <layer>4</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1903pedersen_magwell</type>
         <positions>true</positions>
-        <anchor>1161.8,432</anchor>
+        <anchor>1188,423</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

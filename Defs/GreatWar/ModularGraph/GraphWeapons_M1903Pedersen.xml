@@ -82,7 +82,7 @@
       <naturalSupport>0.15</naturalSupport>
       <massPositionMeters>0</massPositionMeters>
     </internalStats>
-    <!-- The bolt's run (anim_spec.json travel_cm, 2.50 cm). -->
+    <!-- The breech's run (anim_spec.json travel_cm, 2.50 cm). -->
     <carrierTravel>60.1</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
     <!-- HDG_Cartridge_3018Auto (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->

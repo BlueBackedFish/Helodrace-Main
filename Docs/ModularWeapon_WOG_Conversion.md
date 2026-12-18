@@ -48,7 +48,7 @@
 | `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 참호형으로 쓴다(2026-12-17 사용자 결정) |
 | `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
 | `HD_Gun_M1903A4_Weapon` | Graylock M1903A4 | 애니메이션 전용(K) | `springfield_m1903` (+`custom_scope`) | 근사 | W 전환했다(2026-12-18). 모델의 `custom_scope1`(Weaver 330-C형 조준경, Redfield 링)과 `custom_scope`(Redfield Junior 받침)를 썼다 |
-| `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(K) | `springfield_m1903` | 근사 | Pedersen 장치·탄창은 모델에 없다(C로 그림) |
+| `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(W, 2026-12-18) | `springfield_m1903` | 근사 | 소총은 모델 추적. Pedersen 장치·탄창은 모델에 없어 사진 측정으로 그림(`device_drawn.svg`) |
 | `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR | 애니메이션 전용(K) | `bar` | 일치 | 양각대·운반 손잡이가 있다 |
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
 | `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델 총대를 손목에서 자르고, 모델에 없는 권총손잡이와 접이식 개머리판은 옛 그림에서 옮겨 붙였다(`trace.graft`) |
@@ -978,3 +978,40 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - `check_art`: 실패 0. IoU는 M1895 0.486, BAR 0.583.
 - selftest: 실패 0.
 - Def와 spec은 바뀌지 않아(텍스처만 바뀜) 게임 검사는 앞의 `paintfix1` 결과로 갈음한다.
+
+#### Pedersen 장치 W 전환 결과 (2026-12-18)
+
+**자료:**
+- [NPS Springfield Armory, Automatic Pistol](https://www.nps.gov/spar/learn/historyculture/automatic-pistol.htm): 장치가 볼트를 대신한다. Mk I은 기관부 왼쪽에 배출구가 있다. 40발 탄창. 전시장 사진(Case_28.jpg)에 장치와 탄창을 끼운 Mk I이 총구 오른쪽으로 걸려 있다.
+- [Wikipedia, Pedersen device](https://en.wikipedia.org/wiki/Pedersen_device): 탄창은 오른쪽 위 45°로 총열과 직각을 이룬다. 블로백 방식이며 노리쇠는 장치 안에 있다. 탄창 뒷면에 잔탄 확인 구멍이 있다.
+
+**사진 측정** (Case_28.jpg, 총 길이 546 px = 109.7 cm, 4.98 px/cm):
+- 탄창: 개머리판 끝에서 43.6~46.9 cm, 폭 3.3 cm, 기관부 위로 15.4 cm. 45° 기울어 옆에서는 곧게 서고 짧아 보인다(23 cm × cos 45° ≈ 16 cm와 맞음).
+- 장치 뒷몸통: 23.6~34.5 cm. 기관부 브리지 윗면 높이의 막대이고, 29.1 cm부터 1.7 cm 높은 덩어리가 있으며, 뒤 끝은 짧게 아래로 굽는다.
+
+**작동 부품 목록:**
+
+| 부품 | 오른쪽에서 보이나 | 움직임 | 처리 |
+|---|---|---|---|
+| 소총 몸통(개머리판·총열·기관부·가늠자) | 보임 | 고정 | 모델 추적(SprMThree 지도) |
+| M1903 볼트·슬리브·공이 뭉치·손잡이 | 장치로 대체 | - | 제외 |
+| M1903 탄창 상자·바닥판 | 보임 | 고정 | 방아쇠 뭉치에 넣음. 탄·급탄판은 제외 |
+| 장치 몸통(볼트 길 안) | 벽 위로 조금 | 고정 | 그림, 단계 2(기관부 벽 뒤) |
+| 장치 뒷몸통 | 보임 | 고정 | 그림, 단계 3 |
+| 장치 노리쇠 | 안 보임(장치 안) | 블로백 | 그린 부품 없음. 오른쪽에서 왕복하는 부품이 없다 |
+| 탄창 | 보임 | 위로 빼고 끼움 | 그림, 단계 4(보는 쪽으로 기움), 끝마개 단계 5 |
+| 방아쇠 | 보임 | 회전 | 모델 추적 |
+
+**지도·spec:**
+- SprMThree 지도에서 볼트 뭉치, M1903 탄·급탄판을 빼고 탄창 상자를 방아쇠 뭉치로 옮겼다.
+- `trace.graft`로 `device_drawn.svg`의 장치(기관부 아래 순서)와 탄창(맨 위)을 넣었다.
+- 옛 그림의 미끄러지는 조각(bolt, BoltCarrier)은 근거가 없어 뺐다.
+- `magwell`은 탄창 발 [1188, 405], `ejection_port`는 볼트 길 위 [1140, 410]이다. 실제 배출구는 왼쪽 벽이다.
+- 본문 설명(EN/KO)에 장치 뒷몸통과 왼쪽 배출구를 더했다.
+
+**남은 차이:** 모델의 가늠자는 기관부 브리지 위 구멍 가늠자이고, Mk I은 총열 위 M1905 가늠자다. SprMThree와 같은 모델이라 그대로 두었다.
+
+**검사:**
+- `check_art`: 실패 0, 구형 실루엣 IoU 0.621.
+- selftest: 실패 0.
+- 게임 검사(`pedw1`): PASS 876, FAIL 0, COMPLETE. 노리쇠 파츠가 빠져 검사가 3개 줄었다. 로그에 Pedersen 오류 없음.

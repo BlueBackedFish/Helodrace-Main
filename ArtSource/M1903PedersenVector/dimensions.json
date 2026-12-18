@@ -1,14 +1,14 @@
 {
   "family": "M1903Pedersen",
   "canvas_px": [
-    2838,
-    895
+    2856,
+    850
   ],
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "the M1903 rifle it is fitted to, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "legacy": {
     "png": "Textures/Weapons/GreatWar/HD_M1903Pedersen.png",
@@ -27,92 +27,76 @@
     "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
   },
   "kra": {
-    "file": ".texture/HD_M1903Pedersen.kra",
-    "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"
+    "file": "ArtSource/M1903PedersenVector/wog/m1903pedersen_traced.svg",
+    "note": "traced from the World of Guns model (wog_auto.py build); one shape per model object, numbered bottom first; moving shapes in anim_spec.json"
   },
   "datums": {
     "BUTT_X": 100,
     "MUZZLE_X": {
       "from": "BUTT_X",
-      "cm": 109.7
+      "cm": 110.47
     },
-    "BORE_Y": 432
+    "BORE_Y": 450
   },
   "dims": {
     "bolt_travel": {
       "cm": 2.5,
-      "source": "the device's bolt run, estimated from the .30-18 round"
+      "source": "the device's bolt run, estimated from the .30-18 round; the bolt works inside the device and shows nowhere from the right side, so no drawn part moves with it"
     }
   },
-  "poses": [
-    {
-      "name": "bolt_back",
-      "move": {
-        "g_m1903pedersen_bolt": [
-          -60.1,
-          0
-        ]
-      },
-      "rotate": {
-        "g_m1903pedersen_trigger": [
-          -12,
-          892.8,
-          542.5
-        ]
-      }
-    }
-  ],
+  "poses": [],
   "parts": {
-    "g_m1903pedersen_lower": {
+    "g_m1903pedersen_body": {
       "method": "K",
-      "notes": "legacy shapes [3, 4]"
-    },
-    "g_m1903pedersen_bolt": {
-      "method": "K",
-      "notes": "legacy shapes [5]"
-    },
-    "g_m1903pedersen_mid": {
-      "method": "K",
-      "notes": "legacy shapes [6, 7, 8]"
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]"
     },
     "g_m1903pedersen_trigger": {
       "method": "K",
-      "notes": "legacy shapes [9]"
+      "notes": "legacy shapes [39]"
     },
-    "g_m1903pedersen_upper": {
+    "g_m1903pedersen_fixed_1": {
       "method": "K",
-      "notes": "legacy shapes [10, 11, 12, 13]"
+      "notes": "legacy shapes [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]"
     },
     "g_m1903pedersen_magazine": {
       "method": "K",
-      "notes": "legacy shapes [14, 15]"
-    },
-    "g_m1903pedersen_body": {
-      "method": "K",
-      "notes": "legacy shapes [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]"
+      "notes": "legacy shapes [70, 71]"
     }
   },
   "assemblies": {
     "default": [
-      "g_m1903pedersen_lower",
-      "g_m1903pedersen_bolt",
-      "g_m1903pedersen_mid",
+      "g_m1903pedersen_body",
       "g_m1903pedersen_trigger",
-      "g_m1903pedersen_upper",
-      "g_m1903pedersen_magazine",
-      "g_m1903pedersen_body"
+      "g_m1903pedersen_fixed_1",
+      "g_m1903pedersen_magazine"
     ],
     "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
     [
-      "g_m1903pedersen_lower",
-      "g_m1903pedersen_body"
+      "g_m1903pedersen_body",
+      "g_m1903pedersen_trigger"
     ],
     [
-      "g_m1903pedersen_mid",
-      "g_m1903pedersen_trigger"
+      "g_m1903pedersen_body",
+      "g_m1903pedersen_fixed_1"
+    ],
+    [
+      "g_m1903pedersen_body",
+      "g_m1903pedersen_magazine"
+    ],
+    [
+      "g_m1903pedersen_trigger",
+      "g_m1903pedersen_fixed_1"
+    ],
+    [
+      "g_m1903pedersen_trigger",
+      "g_m1903pedersen_magazine"
+    ],
+    [
+      "g_m1903pedersen_fixed_1",
+      "g_m1903pedersen_magazine"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
 }

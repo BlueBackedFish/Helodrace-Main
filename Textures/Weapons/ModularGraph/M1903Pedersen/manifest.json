@@ -9,74 +9,47 @@
   "picatinny_pitch_px": 24.0,
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "the M1903 rifle it is fitted to, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "legacyScale": 2.5533,
   "parts": {
     "g_m1903pedersen_body": {
       "file": "HDG_M1903Pedersen_Body.png",
-      "x": 106,
-      "y": 355,
-      "w": 2607,
-      "h": 490,
+      "x": 251,
+      "y": 371,
+      "w": 2507,
+      "h": 431,
       "method": "K",
-      "notes": "legacy shapes [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]"
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]"
     },
-    "g_m1903pedersen_bolt": {
-      "file": "HDG_M1903Pedersen_Bolt.png",
-      "x": 1040,
-      "y": 414,
-      "w": 161,
-      "h": 48,
+    "g_m1903pedersen_fixed_1": {
+      "file": "HDG_M1903Pedersen_Fixed1.png",
+      "x": 98,
+      "y": 399,
+      "w": 2442,
+      "h": 404,
       "method": "K",
-      "notes": "legacy shapes [5]"
-    },
-    "g_m1903pedersen_lower": {
-      "file": "HDG_M1903Pedersen_Lower.png",
-      "x": 750,
-      "y": 374,
-      "w": 821,
-      "h": 93,
-      "method": "K",
-      "notes": "legacy shapes [3, 4]"
+      "notes": "legacy shapes [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]"
     },
     "g_m1903pedersen_magazine": {
       "file": "HDG_M1903Pedersen_Magazine.png",
-      "x": 1120,
-      "y": 50,
-      "w": 69,
-      "h": 383,
+      "x": 1143,
+      "y": 48,
+      "w": 89,
+      "h": 379,
       "method": "K",
-      "notes": "legacy shapes [14, 15]"
-    },
-    "g_m1903pedersen_mid": {
-      "file": "HDG_M1903Pedersen_Mid.png",
-      "x": 781,
-      "y": 411,
-      "w": 1956,
-      "h": 226,
-      "method": "K",
-      "notes": "legacy shapes [6, 7, 8]"
+      "notes": "legacy shapes [70, 71]"
     },
     "g_m1903pedersen_trigger": {
       "file": "HDG_M1903Pedersen_Trigger.png",
-      "x": 873,
-      "y": 540,
-      "w": 41,
-      "h": 77,
+      "x": 878,
+      "y": 489,
+      "w": 82,
+      "h": 149,
       "method": "K",
-      "notes": "legacy shapes [9]"
-    },
-    "g_m1903pedersen_upper": {
-      "file": "HDG_M1903Pedersen_Upper.png",
-      "x": 101,
-      "y": 416,
-      "w": 1781,
-      "h": 427,
-      "method": "K",
-      "notes": "legacy shapes [10, 11, 12, 13]"
+      "notes": "legacy shapes [39]"
     }
   }
 }

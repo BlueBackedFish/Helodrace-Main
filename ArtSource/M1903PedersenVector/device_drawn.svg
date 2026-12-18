@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Pedersen device parts drawn on the traced M1903's canvas (2838x895, BUTT_X 100, BORE_Y 432, 24.05 px/cm),
+     measured from the Springfield Armory NHS case photo of a Mk I rifle with the device and magazine fitted
+     (nps.gov/spar, Case_28.jpg): magazine 43.6..46.9 cm from the butt, 3.3 cm wide, 15.4 cm seen above the
+     receiver (40-round box set 45 degrees to the upper right, so it reads upright and foreshortened from the
+     side); the device's rear housing 23.6..34.5 cm from the butt, a bar level with the receiver bridge top with a
+     raised block 29.1 cm on and a short hook down at the rear end. The device body fills the bolt way. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="2838px" height="895px" viewBox="0 0 2838 895">
+  <g id="dev_1_place"><path id="dev_1" fill="#2a2d32" d="M 930 397 L 1250 397 L 1250 432 L 930 432 Z" /></g>
+  <g id="dev_2_place"><path id="dev_2" fill="#34373d" d="M 672 395 L 800 395 L 806 356 L 934 356 L 934 428 L 690 428 L 690 438 C 690 446 684 450 676 448 L 668 446 C 664 436 664 408 672 395 Z" /></g>
+  <g id="mag_1_place"><path id="mag_1" fill="#3e4249" d="M 1148 58 L 1228 58 L 1228 409 L 1148 409 Z" /></g>
+  <g id="mag_2_place"><path id="mag_2" fill="#4b5057" d="M 1144 30 L 1232 30 L 1232 58 L 1144 58 Z" /></g>
+</svg>
