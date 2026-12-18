@@ -9,9 +9,9 @@
   "picatinny_pitch_px": 24.0,
   "reference": {
     "overall_length": {
-      "cm": 90.4
+      "cm": 90.49
     },
-    "source": "US Carbine cal .30 M1A1 published overall length, stock extended (35.6 in)"
+    "source": "WOG model, butt to muzzle"
   },
   "legacyScale": 2.5454,
   "parts": {
@@ -19,37 +19,82 @@
       "file": "HDG_M1A1Carbine_Body.png",
       "x": 100,
       "y": 48,
-      "w": 2171,
-      "h": 402,
+      "w": 1723,
+      "h": 405,
       "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]"
+      "notes": "legacy shapes [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]"
+    },
+    "g_m1a1carbine_fixed_1": {
+      "file": "HDG_M1A1Carbine_Fixed1.png",
+      "x": 841,
+      "y": 104,
+      "w": 145,
+      "h": 102,
+      "method": "K",
+      "notes": "legacy shapes [2, 3, 4]"
+    },
+    "g_m1a1carbine_fixed_2": {
+      "file": "HDG_M1A1Carbine_Fixed2.png",
+      "x": 830,
+      "y": 58,
+      "w": 1448,
+      "h": 110,
+      "method": "K",
+      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]"
+    },
+    "g_m1a1carbine_fixed_3": {
+      "file": "HDG_M1A1Carbine_Fixed3.png",
+      "x": 808,
+      "y": 48,
+      "w": 408,
+      "h": 234,
+      "method": "K",
+      "notes": "legacy shapes [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]"
+    },
+    "g_m1a1carbine_fixed_4": {
+      "file": "HDG_M1A1Carbine_Fixed4.png",
+      "x": 948,
+      "y": 75,
+      "w": 815,
+      "h": 159,
+      "method": "K",
+      "notes": "legacy shapes [113, 114, 115, 116, 117, 118, 119, 120]"
     },
     "g_m1a1carbine_magazine": {
       "file": "HDG_M1A1Carbine_Magazine.png",
-      "x": 1029,
-      "y": 191,
-      "w": 111,
-      "h": 177,
+      "x": 1033,
+      "y": 99,
+      "w": 239,
+      "h": 264,
       "method": "K",
-      "notes": "legacy shapes [14, 15, 16, 17]"
+      "notes": "legacy shapes [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 47, 48, 49]"
     },
     "g_m1a1carbine_operating_slide": {
       "file": "HDG_M1A1Carbine_OperatingSlide.png",
-      "x": 1094,
-      "y": 64,
-      "w": 108,
-      "h": 67,
+      "x": 975,
+      "y": 91,
+      "w": 199,
+      "h": 45,
       "method": "K",
-      "notes": "legacy shapes [47, 48]"
+      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72]"
+    },
+    "g_m1a1carbine_operating_slide_2": {
+      "file": "HDG_M1A1Carbine_OperatingSlide2.png",
+      "x": 1096,
+      "y": 74,
+      "w": 430,
+      "h": 98,
+      "method": "K",
+      "notes": "legacy shapes [112]"
     },
     "g_m1a1carbine_trigger": {
       "file": "HDG_M1A1Carbine_Trigger.png",
-      "x": 853,
-      "y": 199,
-      "w": 68,
-      "h": 77,
+      "x": 873,
+      "y": 188,
+      "w": 104,
+      "h": 79,
       "method": "K",
-      "notes": "legacy shapes [10]"
+      "notes": "legacy shapes [35]"
     }
   }
 }

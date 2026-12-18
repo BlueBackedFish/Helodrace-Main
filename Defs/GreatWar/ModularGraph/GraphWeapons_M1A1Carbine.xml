@@ -81,8 +81,8 @@
       <naturalSupport>0.15</naturalSupport>
       <massPositionMeters>0</massPositionMeters>
     </internalStats>
-    <!-- The operating slide's run (anim_spec.json travel_cm, 3.80 cm). -->
-    <carrierTravel>91.4</carrierTravel>
+    <!-- The operating slide's run (anim_spec.json travel_cm, 5.60 cm). -->
+    <carrierTravel>134.7</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
     <!-- HDG_Cartridge_30Carbine_M1 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>

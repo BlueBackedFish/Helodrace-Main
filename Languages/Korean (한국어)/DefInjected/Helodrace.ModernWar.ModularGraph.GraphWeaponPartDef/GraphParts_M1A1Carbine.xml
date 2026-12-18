@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_M1A1Carbine_Body.label>M1A1 카빈</HDG_M1A1Carbine_Body.label>
-  <HDG_M1A1Carbine_Body.description>지급된 그대로의 M1A1 카빈입니다. 오른쪽에 작동 슬라이드가 달린 단행정 가스 작동식 기관부, 18인치 총열, 호두나무 총대와 총열 덮개, 권총 손잡이 받침에 달린 접이식 철사 개머리판으로 이루어져 있습니다.</HDG_M1A1Carbine_Body.description>
+  <HDG_M1A1Carbine_Body.description>지급된 그대로의 M1A1 카빈입니다. 오른쪽에 작동 슬라이드가 달린 단행정 가스 작동식 기관부, 조절식 가늠자, 18인치 총열, 총열 고리로 묶은 호두나무 앞총대와 총열 덮개, 접이식 철사 개머리판이 달린 호두나무 권총손잡이로 이루어져 있습니다.</HDG_M1A1Carbine_Body.description>
 
   <HDG_M1A1Carbine_Magazine.label>M1A1 카빈 15발 탄창</HDG_M1A1Carbine_Magazine.label>
   <HDG_M1A1Carbine_Magazine.description>카빈탄 15발을 두 줄로 담는 강철 상자형 탄창입니다.</HDG_M1A1Carbine_Magazine.description>

@@ -35,6 +35,11 @@ wog_map.json "trace" section:
       the part keeps a groove floor in that depth step (draw the by part above the part)
   "square_muzzle": true   outlines ending at the muzzle get an upright front face (Rules §2)
   "fit_arcs": true   runs of short facets bending one way that lie on one circle are drawn as arcs
+  "graft": [{"part": "g_grip", "svg": "ArtSource/<Fam>Vector/<fam>.svg", "shapes": ["kra_18"], "after": "g_stock"}]
+      shapes the model lacks (an M1A1's pistol grip and folding stock) taken from the old drawing: its butt
+      and bore datums are put on this canvas's, each fill recoloured to the nearest colour of the finish
+      (of the palettes named in "materials", all when left out), or with "spread": "<material>" the
+      old colours' order of lightness spread over that material's steps
   "redraw": {"front_sight": [{"level": 3, "d": "M ... A ... Z"}]}   an object's traced polygon replaced
       by hand-fitted primitives (arcs for curved outlines); the path d is in canvas px
   "cut_behind": [["g_gas_system", "g_barrel"]]   take the upper part's pixels that lie behind the lower part out of it
@@ -54,6 +59,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -857,6 +863,99 @@ def write_slice_sheets(model, cfg, place, out_dir):
         sheet.save(os.path.join(out_dir, "slices_%s.png" % name))
 
 
+def _hex(c):
+    c = c.lstrip("#")
+    return np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], dtype=float)
+
+
+def graft_group(gr, layer, groups, dims, materials, family):
+    """Copy shapes of an old drawing (its own canvas with BUTT_X and BORE_Y datums, the same px per cm) into
+    the part gr["part"], moved so the two drawings' butts and bores meet. Fills and strokes take the nearest
+    colour of this finish's palettes, so grafted wood and steel match the traced ones."""
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    src = ET.parse(os.path.join(repo, gr["svg"])).getroot()
+    old_dims = json.load(open(os.path.join(repo, gr["dims"]), encoding="utf-8")) if gr.get("dims") else None
+    ob = old_dims["datums"] if old_dims else {"BUTT_X": gr["butt_x"], "BORE_Y": gr["bore_y"]}
+    nx, ny = dims.point("BUTT_X,BORE_Y")
+    dx, dy = nx - float(ob["BUTT_X"]), ny - float(ob["BORE_Y"])
+    palette = [c for m, cs in materials.items() if m in gr.get("materials", materials) for c in cs]
+    pal = np.array([_hex(c) for c in palette])
+
+    spread = {}
+    if gr.get("spread"):
+        # the old drawing's tones kept apart: its colours, darkest to lightest, spread evenly over the
+        # one material's steps (nearest colour would fold an old drawing's light greys into one step)
+        cs = sorted({c.get(a) for sid in gr["shapes"] for c in src.iter() for a in ("fill", "stroke")
+                     if (c.get(a) or "").startswith("#") and len(c.get(a)) == 7}, key=lambda c: _hex(c).sum())
+        lum = [_hex(c).sum() for c in cs]
+        lo, hi = min(lum), max(lum)
+        steps = materials[gr["spread"]]
+        for c, l in zip(cs, lum):
+            spread[c] = steps[int(round((l - lo) / max(hi - lo, 1e-9) * (len(steps) - 1)))]
+
+    def nearest(c):
+        if not c or not c.startswith("#") or len(c) != 7:
+            return c
+        if c in spread:
+            return spread[c]
+        return palette[int(np.argmin(((pal - _hex(c)) ** 2).sum(axis=1)))]
+
+    g = groups.get(gr["part"])
+    if g is None:
+        g = ET.SubElement(layer, q("g"), {"id": gr["part"], "{%s}label" % INK_NS: gr["part"]})
+        groups[gr["part"]] = g
+    for child in list(g):
+        g.remove(child)
+    by_id = {e.get("id"): e for e in src.iter() if e.get("id")}
+    parent = {c: p for p in src.iter() for c in p}
+    tag = gr["part"][2:]
+    for sid in gr["shapes"]:
+        e = by_id[sid]
+        place = parent.get(e)
+        el = place if place is not None and (place.get("id") or "").endswith("_place") else e
+        copy = ET.fromstring(ET.tostring(el))
+        for c in copy.iter():
+            if c.get("id"):
+                c.set("id", "%s__%s" % (tag, c.get("id")))
+            for a in ("fill", "stroke"):
+                if c.get(a):
+                    c.set(a, nearest(c.get(a)))
+        # the place group's scale and offset (and the move between the canvases) written into the coordinates:
+        # the shape readers downstream take path data and circles as they stand
+        a, e, f = _scale_offset(copy.get("transform", ""))
+        e, f = e + dx, f + dy
+        for c in copy.iter():
+            t = c.tag.split("}")[-1]
+            if t == "path":
+                nums = iter(float(n) for n in re.findall(r"-?[\d.]+(?:e-?\d+)?", c.get("d")))
+                c.set("d", re.sub(r"-?[\d.]+(?:e-?\d+)?,?\s*-?[\d.]+(?:e-?\d+)?",
+                                  lambda m: "%.3f %.3f" % (next(nums) * a + e, next(nums) * a + f), c.get("d")))
+            elif t in ("circle", "ellipse"):
+                c.set("cx", "%.3f" % (float(c.get("cx")) * a + e))
+                c.set("cy", "%.3f" % (float(c.get("cy")) * a + f))
+                for r in ("r", "rx", "ry"):
+                    if c.get(r):
+                        c.set(r, "%.3f" % (float(c.get(r)) * a))
+            if c.get("stroke-width"):
+                c.set("stroke-width", "%.3f" % (float(c.get("stroke-width")) * a))
+            if t != "g" and c.get("transform"):
+                raise ValueError("graft %s: a transform inside the shape is not handled" % sid)
+        if "transform" in copy.attrib:
+            del copy.attrib["transform"]
+        g.append(copy)
+    return g
+
+
+def _scale_offset(tf):
+    """A place group's transform, matrix(a 0 0 a e f) or empty, as (a, e, f)."""
+    if not tf:
+        return 1.0, 0.0, 0.0
+    m = [float(n) for n in re.findall(r"-?[\d.]+(?:e-?\d+)?", tf)]
+    if not tf.startswith("matrix") or m[1] or m[2] or abs(m[0] - m[3]) > 1e-9:
+        raise ValueError("graft: only an even scale and offset are handled (%s)" % tf)
+    return m[0], m[4], m[5]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("family")
@@ -967,6 +1066,12 @@ def main():
                 else:
                     ET.SubElement(sub, q("path"), {"id": sid, "d": loops_d(loops), "style": style})
         drawn.append(part)
+    for gr in cfg.get("trace", {}).get("graft", []):
+        g = graft_group(gr, layer, groups, dims, materials, args.family)
+        if gr["part"] in order:
+            order.remove(gr["part"])
+        order.insert(order.index(gr["after"]) + 1 if gr.get("after") in order else len(order), gr["part"])
+        drawn.append(gr["part"])
     for part in order:
         layer.remove(groups[part])
         layer.append(groups[part])

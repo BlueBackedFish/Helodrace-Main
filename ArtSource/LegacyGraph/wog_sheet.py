@@ -61,7 +61,7 @@ PIECE_AXES = {"forward": 0, "up": 1, "toward_viewer": 2}
 
 
 def cut_pieces(objects, pieces):
-    """``pieces`` {object: [{"name", "axis": forward|up|toward_viewer, "above_cm" | "below_cm", "within"}]}: the object's
+    """``pieces`` {object: [{"name", "axis": forward|up|toward_viewer, "above_cm" | "below_cm", "within", "cut"}]}: the object's
     faces whose centre lies beyond the bound on that axis (gun cm, after the axes are applied) become an object of
     their own under the given name (a bolt handle modelled in one mesh with the bolt). Listed in order; a face
     goes to the first piece it falls in."""
@@ -73,6 +73,10 @@ def cut_pieces(objects, pieces):
         if not rules:
             out.append((name, v, f))
             continue
+        for r in rules:
+            if r.get("cut"):
+                # triangles crossing the bound are cut on it first, so the piece ends on a straight line
+                v, f = split_at(v, f, PIECE_AXES[r["axis"]], r.get("above_cm", r.get("below_cm")))
         left = np.ones(len(f), bool)
         centre = v[f].mean(axis=1)
         for r in rules:

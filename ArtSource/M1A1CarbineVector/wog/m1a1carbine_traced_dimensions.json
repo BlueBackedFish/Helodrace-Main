@@ -1,0 +1,150 @@
+{
+  "family": "M1A1Carbine",
+  "canvas_px": [
+    2376,
+    618
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 90.49
+    },
+    "source": "WOG model, butt to muzzle"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 44.31,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 90.49,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 162
+  },
+  "assemblies": {
+    "default": [
+      "g_m1a1carbine_follower",
+      "g_m1a1carbine_hammer",
+      "g_m1a1carbine_magazine_rounds",
+      "g_m1a1carbine_barrel",
+      "g_m1a1carbine_handguard_rear",
+      "g_m1a1carbine_gas_system",
+      "g_m1a1carbine_op_rod_spring",
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_trigger_group",
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_receiver_inner",
+      "g_m1a1carbine_bolt",
+      "g_m1a1carbine_receiver",
+      "g_m1a1carbine_stock",
+      "g_m1a1carbine_grip",
+      "g_m1a1carbine_folding_stock",
+      "g_m1a1carbine_op_rod",
+      "g_m1a1carbine_stock_wall",
+      "g_m1a1carbine_safety",
+      "g_m1a1carbine_handguard_front"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m1a1carbine_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_bolt": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_follower": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_gas_system": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_handguard_front": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_magazine_rounds": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_op_rod": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_op_rod_spring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_safety": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_handguard_rear": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_stock_wall": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_grip": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1carbine_folding_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_M1A1Carbine.png",
+    "span_px": [
+      85,
+      939
+    ],
+    "real": {
+      "cm": 90.4
+    },
+    "anchor_legacy": [
+      85,
+      456
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"
+  }
+}

@@ -51,7 +51,7 @@
 | `HD_Gun_M1903Pedersen_Weapon` | Graylock M1903 Whitmore device | 애니메이션 전용(K) | `springfield_m1903` | 근사 | Pedersen 장치·탄창은 모델에 없다(C로 그림) |
 | `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR | 애니메이션 전용(K) | `bar` | 일치 | 양각대·운반 손잡이가 있다 |
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
-| `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | M1A1은 접는 개머리판이다(모델은 목재 개머리판) |
+| `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델 총대를 손목에서 자르고, 모델에 없는 권총손잡이와 접이식 개머리판은 옛 그림에서 옮겨 붙였다(`trace.graft`) |
 | `HD_Gun_M2Carbine_Weapon` | M2 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델의 15발 탄창을 30발 탄창(두 몸통을 11°로 이음)으로 늘렸다. 조정간은 왼쪽이라 보이지 않는다 |
 | `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 그래프(K 시범) | `thompson` | 근사 | 모델에 `rear_sight_mount_A1`, `compensator`, `fore_grip`이 있다. 1928형 부품이 섞여 있어 오브젝트를 골라야 한다 |
 | `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 그래프 | `m3_grease_gun` | 근사 | 모델은 M3다(장전 크랭크 `retracting_handle`). M3A1은 크랭크가 없고 노리쇠 손가락 구멍이 있다 |
@@ -890,3 +890,36 @@ M2 카빈(`M2Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. 사�
 - **G3 사용자 검수가 아직이다.**
 - 30발 탄창의 왼쪽 돌기는 보는 면 반대쪽이라 그리지 않았다.
 - 탄창 교환 클립의 탄창 내림 거리(329 px)는 늘어난 탄창을 감안하지 않은 옛 값이다. 화면 밖으로 사라지는 구간이라 그대로 두었다.
+
+#### M1A1 카빈 W 전환 결과 (2026-12-18)
+
+M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M2 카빈과 같은 모델이라 M2 지도에서 출발했다(30발 탄창 `bends`는 뺐다). 마감은 parkerized다.
+
+**자료 조사:**
+- M1A1은 공수부대용으로, Inland(GM)가 1942년 말 두 차례에 걸쳐 약 14만 정을 만들었다. 옆으로 접히는 개머리판을 스프링 캠으로 고정한다. 그 밖에는 M1과 같다. 초기형은 조절되지 않는 "L"형 가늠자와 착검 돌기 없는 총열 고리를 썼다. ([Wikipedia, M1 carbine](https://en.wikipedia.org/wiki/M1_carbine) — 변형 절은 직접 읽지 못하고 요약으로만 확인했다)
+- 목재 권총손잡이와 접이식 개머리판의 구성은 American Rifleman 기사로 확인했다. 개머리판의 재질은 자료마다 철사(wire)·금속으로 다르게 쓴다. 접은 길이는 복제품 판매 자료마다 25.4~27.5인치로 다르다. ([American Rifleman, The M1A1 Carbine](https://www.americanrifleman.org/articles/2016/5/25/the-m1a1-carbine/) 검색 요약. 본문은 시간 초과로 읽지 못했다. 판매 자료: [Inland M1A1 Paratrooper](https://www.impactguns.com/inland-m1a1-paratrooper/))
+- 사진은 저장소에 넣지 않고 브라우저에서 윤곽만 재었다. 오른쪽 면 사진에서 목재가 시작되는 곳이 개머리판 끝에서 약 27.1 cm다(총 길이 90.4 cm 기준). 옛 그림에서는 26.45 cm다. ([Wikimedia Commons, M1A1_Carbine_tri_army.jpg](https://commons.wikimedia.org/wiki/File:M1A1_Carbine_tri_army.jpg))
+
+**작동 부품 목록:** M2와 같다. 작동 슬라이드와 노리쇠(BoltCarrier, 같은 움직임, 5.6 cm), 방아쇠(Trigger), 탄창(15발, 빠짐). 개머리판은 펼친 상태만 그린다(접기 동작은 없다).
+
+**도구 수정:**
+- `wog_trace`의 `trace.graft`: 모델에 없는 부품을 옛 그림의 도형으로 옮겨 붙인다. 옛 캔버스의 개머리판 끝·총강 기준선을 새 캔버스의 기준선에 맞춰 옮긴다. 배율은 둘 다 24.04592 px/cm다. 이동량은 좌표에 직접 써 넣는다(뒤 단계가 그룹 변환을 읽지 않는다). 색은 그 마감의 팔레트에서 가장 가까운 색으로 바꾸거나, `spread`로 옛 색의 밝기 순서를 한 재질의 단계에 고르게 나눈다(가까운 색으로만 바꾸면 옛 그림의 밝은 회색들이 한 단계로 합쳐졌다).
+- `pieces`의 `cut`: 경계를 지나는 삼각형을 먼저 그 선에서 잘라, 조각의 끝이 곧은 선이 된다(처음에는 면 중심으로만 나눠 자른 곳에 나무 조각이 삐져나왔다).
+- 옛 그림의 도형은 `ArtSource/M1A1CarbineVector/legacy_stock.svg`에 따로 두었다. `m1a1carbine.svg`는 art 단계가 다시 쓰기 때문이다.
+
+**대응 지도** (`ArtSource/M1A1CarbineVector/wog_map.json`):
+- 총대 중 개머리판 끝에서 26.45 cm 뒤(앞뒤 −18.6 cm 미만, 옛 그림의 목재가 시작되는 곳)를 잘라 뺐다. 개머리판 끝판과 나사도 뺐다.
+- `grip`: 옛 그림의 목재 권총손잡이(kra_18), 나무 팔레트. `folding_stock`: 접이식 개머리판(kra_22~40, 틀·덮개판·리벳·끝판·경첩), 금속 팔레트에 `spread`.
+- 총대 바깥 벽(`stock_wall`), 기관부 오른쪽 벽(`hand_slices`), `hand_order`는 M2와 같다.
+
+**결과:**
+- 파츠: `fixed_1` < `magazine` < `fixed_2` < `trigger` < `fixed_3` < `operating_slide`(노리쇠) < `body` < `operating_slide_2`(작동 슬라이드) < `fixed_4`.
+- 배출구와 탄창 입구는 M2의 모델 기반 점을 이 캔버스로 옮겼다. 손 위치는 옛 그림의 권총손잡이를 그대로 붙였으므로 옛 점을 썼다.
+- 설명문을 그린 장비에 맞췄다: 조절식 가늠자, 총열 고리로 묶은 앞총대, 접이식 철사 개머리판이 달린 권총손잡이(영어·한국어).
+- `check_art`: 실패 0, 구형 실루엣 IoU 0.481(M2는 0.602. 옛 그림의 기관부·총열 모양이 모델과 더 달랐다). selftest: 실패 0.
+- 게임 검사(`m1a1w1`): PASS 877, FAIL 0. 로그에 M1A1Carbine 오류는 없다.
+
+**남은 것:**
+- **G3 사용자 검수가 아직이다.**
+- 가늠자는 모델의 조절식이다. 초기 M1A1의 "L"형 가늠자는 그리지 않았다.
+- 권총손잡이와 접이식 개머리판은 옛 그림 그대로라 모델 부분처럼 깊이 단계로 칠해지지 않았다. 리벳의 황동색 테두리는 금속 단계로 바뀌어 거의 보이지 않는다.
