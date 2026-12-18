@@ -57,201 +57,6 @@
     "model": "springfield_m1903",
     "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
   },
-  "length_cm": 110.47,
-  "length_source": "WOG model, butt to muzzle",
-  "span_kra": [
-    100,
-    2756.4
-  ],
-  "bore_kra_y": 236,
-  "points_kra": {
-    "muzzle": [
-      2756.4,
-      236
-    ],
-    "ejection_port": [
-      1110.1,
-      225.3
-    ],
-    "magwell": [
-      1060.5,
-      265.7
-    ],
-    "firing_hand": [
-      789.4,
-      394.1
-    ],
-    "support_hand": [
-      1625.8,
-      330.1
-    ],
-    "action_hand": [
-      954.1,
-      340.4
-    ],
-    "handle": [
-      954.1,
-      340.4
-    ],
-    "load": [
-      1058.1,
-      204.4
-    ]
-  },
-  "parts": {
-    "trigger": {
-      "shapes": [
-        29
-      ],
-      "motion": "Trigger",
-      "pivot_kra": [
-        918.9,
-        289.9
-      ]
-    },
-    "magazine": {
-      "shapes": [
-        30,
-        31,
-        32
-      ],
-      "fixed": true
-    },
-    "fixed_1": {
-      "shapes": [
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59
-      ]
-    },
-    "bolt": {
-      "shapes": [
-        60,
-        61,
-        62,
-        63,
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        70,
-        71,
-        72,
-        73,
-        74,
-        75
-      ],
-      "motion": "BoltCarrier"
-    },
-    "bolt_handle": {
-      "shapes": [
-        76
-      ],
-      "motion": "BoltHandle",
-      "pivot_kra": [
-        954.1,
-        236
-      ],
-      "swing": 50
-    }
-  },
-  "order": [
-    "body",
-    "trigger",
-    "magazine",
-    "fixed_1",
-    "bolt",
-    "bolt_handle"
-  ],
-  "allowGaps": [
-    [
-      "g_m1903a4_body",
-      "g_m1903a4_trigger"
-    ],
-    [
-      "g_m1903a4_body",
-      "g_m1903a4_magazine"
-    ],
-    [
-      "g_m1903a4_body",
-      "g_m1903a4_fixed_1"
-    ],
-    [
-      "g_m1903a4_body",
-      "g_m1903a4_bolt"
-    ],
-    [
-      "g_m1903a4_body",
-      "g_m1903a4_bolt_handle"
-    ],
-    [
-      "g_m1903a4_trigger",
-      "g_m1903a4_magazine"
-    ],
-    [
-      "g_m1903a4_trigger",
-      "g_m1903a4_fixed_1"
-    ],
-    [
-      "g_m1903a4_trigger",
-      "g_m1903a4_bolt"
-    ],
-    [
-      "g_m1903a4_trigger",
-      "g_m1903a4_bolt_handle"
-    ],
-    [
-      "g_m1903a4_magazine",
-      "g_m1903a4_fixed_1"
-    ],
-    [
-      "g_m1903a4_magazine",
-      "g_m1903a4_bolt"
-    ],
-    [
-      "g_m1903a4_magazine",
-      "g_m1903a4_bolt_handle"
-    ],
-    [
-      "g_m1903a4_fixed_1",
-      "g_m1903a4_bolt"
-    ],
-    [
-      "g_m1903a4_fixed_1",
-      "g_m1903a4_bolt_handle"
-    ],
-    [
-      "g_m1903a4_bolt",
-      "g_m1903a4_bolt_handle"
-    ]
-  ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
   "auto": {
     "tool": "wog_auto.py anim-spec",
     "review": [
@@ -337,5 +142,200 @@
       "76": "g_m1903a4_bolt/bolt_handle"
     }
   },
-  "points_source": "the same receiver, stock and grip as the M1903 traced from the model: ejection port, magwell, load point and hands taken from SprMThree's points, moved 90 px down for this canvas's taller top (the scope)"
+  "points_source": "the same receiver, stock and grip as the M1903 traced from the model: ejection port, magwell, load point and hands taken from SprMThree's points, moved 90 px down for this canvas's taller top (the scope)",
+  "length_cm": 110.47,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2756.4
+  ],
+  "bore_kra_y": 186,
+  "points_kra": {
+    "muzzle": [
+      2756.4,
+      186
+    ],
+    "ejection_port": [
+      1110.1,
+      175.3
+    ],
+    "magwell": [
+      1060.5,
+      215.7
+    ],
+    "firing_hand": [
+      789.4,
+      344.1
+    ],
+    "support_hand": [
+      1625.8,
+      280.1
+    ],
+    "action_hand": [
+      954.1,
+      290.4
+    ],
+    "handle": [
+      954.1,
+      290.4
+    ],
+    "load": [
+      1058.1,
+      154.4
+    ]
+  },
+  "parts": {
+    "trigger": {
+      "shapes": [
+        29
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        918.9,
+        239.9
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        30,
+        31,
+        32
+      ],
+      "fixed": true
+    },
+    "fixed_1": {
+      "shapes": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75
+      ],
+      "motion": "BoltCarrier"
+    },
+    "bolt_handle": {
+      "shapes": [
+        76
+      ],
+      "motion": "BoltHandle",
+      "pivot_kra": [
+        954.1,
+        186
+      ],
+      "swing": 50
+    }
+  },
+  "order": [
+    "body",
+    "trigger",
+    "magazine",
+    "fixed_1",
+    "bolt",
+    "bolt_handle"
+  ],
+  "allowGaps": [
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_trigger"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_magazine"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_body",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_magazine"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_trigger",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_fixed_1"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_magazine",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt"
+    ],
+    [
+      "g_m1903a4_fixed_1",
+      "g_m1903a4_bolt_handle"
+    ],
+    [
+      "g_m1903a4_bolt",
+      "g_m1903a4_bolt_handle"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
 }

@@ -181,16 +181,50 @@ def part_triangles(model, cfg, place):
     return out, names
 
 
-def painted_levels(paint, mat_img, offset):
+RECESS_CM = 0.5       # a painted object's pixel this far behind the surface on both sides of it is a recess
+RECESS_SPAN_PX = 40  # canvas px looked at on each side (across a sling slot, about 30 px wide)
+
+
+def recess_mask(mat_img, z_img, depth_cm=None, span_px=None):
+    """Pixels of an object lying in a pit of its own surface (the inner wall of a sling slot or an
+    inletting): more than RECESS_CM behind the nearest surface on both sides, left and right or above
+    and below. A rounded edge has the surface on one side only, so it is not a recess."""
+    from scipy.ndimage import maximum_filter1d
+    z = np.where(mat_img > 0, z_img, -1e9).astype(float)
+    n = (span_px or RECESS_SPAN_PX) * SS | 1
+    h = n // 2 + 1
+    out = np.zeros(z.shape, bool)
+    for axis in (0, 1):
+        c = maximum_filter1d(z, n, axis=axis, mode="constant", cval=-1e9)   # centred window of n px
+        pad = [(0, 0), (0, 0)]
+        pad[axis] = (h, h)
+        cp = np.pad(c, pad, constant_values=-1e9)
+        L = z.shape[axis]
+        before = np.take(cp, np.arange(0, L), axis=axis)            # window ending 1 px before the pixel
+        after = np.take(cp, np.arange(2 * h, 2 * h + L), axis=axis)  # window starting 1 px after it
+        out |= np.minimum(before, after) - z > (depth_cm or RECESS_CM)
+    return out & (mat_img > 0)
+
+
+def painted_levels(paint, mat_img, offset, z_img=None):
     """Depth step image of a painted object: paint["levels"] = [inside, outside] of the polygon
     paint["inside"] (canvas px). Used where the art keeps a line of the legacy picture (the stock's
-    light upper half) instead of depth steps."""
+    light upper half) instead of depth steps. With z_img, recesses of the surface (recess_mask) take
+    one step below the darker paint level, so a sling slot's wall shows inside the slot."""
     h, w = mat_img.shape
     ox, oy = offset
     img = Image.new("L", (w, h), 0)
     ImageDraw.Draw(img).polygon([((x - ox) * SS, (y - oy) * SS) for x, y in paint["inside"]], fill=1)
     inside = np.asarray(img) > 0
-    return np.where(inside, paint["levels"][0], paint["levels"][1])
+    out = np.where(inside, paint["levels"][0], paint["levels"][1])
+    rec = paint.get("recess", True)
+    if z_img is not None and rec:
+        # paint["recess"]: true (defaults) or {"cm", "span_px", "level"} for shallow grooves such as a slide
+        # handle's ribs
+        rec = rec if isinstance(rec, dict) else {}
+        mask = recess_mask(mat_img, z_img, rec.get("cm"), rec.get("span_px"))
+        out = np.where(mask, rec.get("level", max(min(paint["levels"]) - 1, 0)), out)
+    return out
 
 
 def slice_levels(by_obj, ranges, cfg):
@@ -1043,7 +1077,7 @@ def main():
             mat_img, z_img, offset = projected[part][obj]
             fixed = layer_levels.get(obj, flat_levels.get(obj))
             paint = cfg["trace"].get("parts", {}).get(part, {}).get("paint", {}).get(obj)
-            level_img = painted_levels(paint, mat_img, offset) if paint else None
+            level_img = painted_levels(paint, mat_img, offset, z_img) if paint else None
             if (part, obj) in grooves:
                 gmask, glevel = grooves[(part, obj)]
                 if level_img is None:

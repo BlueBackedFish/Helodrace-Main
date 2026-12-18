@@ -48,6 +48,10 @@
     {
       "name": "bolt_back",
       "move": {
+        "g_m1918a2har_bolt_2": [
+          -291.0,
+          0
+        ],
         "g_m1918a2har_bolt": [
           -291.0,
           0
@@ -91,13 +95,21 @@
     },
     "g_m1918a2har_fixed_2": {
       "method": "K",
-      "notes": "legacy shapes [97, 98, 99, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130]"
+      "notes": "legacy shapes [97, 98, 99]"
+    },
+    "g_m1918a2har_bolt_2": {
+      "method": "K",
+      "notes": "legacy shapes [100, 101, 102, 103, 104, 105, 106]"
+    },
+    "g_m1918a2har_fixed_3": {
+      "method": "K",
+      "notes": "legacy shapes [107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130]"
     },
     "g_m1918a2har_bolt": {
       "method": "K",
-      "notes": "legacy shapes [100, 101, 102, 103, 104, 105, 106, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142]"
+      "notes": "legacy shapes [133, 134, 135, 136, 137, 138, 139, 140, 141, 142]"
     },
-    "g_m1918a2har_fixed_3": {
+    "g_m1918a2har_fixed_4": {
       "method": "K",
       "notes": "legacy shapes [143, 144, 145, 146, 147, 148, 149, 150, 151]"
     },
@@ -115,8 +127,10 @@
       "g_m1918a2har_fixed_1",
       "g_m1918a2har_magazine",
       "g_m1918a2har_fixed_2",
-      "g_m1918a2har_bolt",
+      "g_m1918a2har_bolt_2",
       "g_m1918a2har_fixed_3",
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_fixed_4",
       "g_m1918a2har_trigger",
       "g_m1918a2har_body"
     ],
@@ -133,11 +147,19 @@
     ],
     [
       "g_m1918a2har_fixed_1",
-      "g_m1918a2har_bolt"
+      "g_m1918a2har_bolt_2"
     ],
     [
       "g_m1918a2har_fixed_1",
       "g_m1918a2har_fixed_3"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_fixed_4"
     ],
     [
       "g_m1918a2har_fixed_1",
@@ -153,11 +175,19 @@
     ],
     [
       "g_m1918a2har_magazine",
+      "g_m1918a2har_bolt_2"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_fixed_3"
+    ],
+    [
+      "g_m1918a2har_magazine",
       "g_m1918a2har_bolt"
     ],
     [
       "g_m1918a2har_magazine",
-      "g_m1918a2har_fixed_3"
+      "g_m1918a2har_fixed_4"
     ],
     [
       "g_m1918a2har_magazine",
@@ -166,6 +196,14 @@
     [
       "g_m1918a2har_magazine",
       "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_bolt_2"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_fixed_3"
     ],
     [
       "g_m1918a2har_fixed_2",
@@ -173,7 +211,7 @@
     ],
     [
       "g_m1918a2har_fixed_2",
-      "g_m1918a2har_fixed_3"
+      "g_m1918a2har_fixed_4"
     ],
     [
       "g_m1918a2har_fixed_2",
@@ -184,16 +222,32 @@
       "g_m1918a2har_body"
     ],
     [
-      "g_m1918a2har_bolt",
+      "g_m1918a2har_bolt_2",
       "g_m1918a2har_fixed_3"
     ],
     [
-      "g_m1918a2har_bolt",
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
       "g_m1918a2har_trigger"
     ],
     [
-      "g_m1918a2har_bolt",
+      "g_m1918a2har_bolt_2",
       "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_fixed_3",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_fixed_3",
+      "g_m1918a2har_fixed_4"
     ],
     [
       "g_m1918a2har_fixed_3",
@@ -201,6 +255,26 @@
     ],
     [
       "g_m1918a2har_fixed_3",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_fixed_4",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_fixed_4",
       "g_m1918a2har_body"
     ],
     [

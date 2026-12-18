@@ -856,7 +856,7 @@ def derive_flat_levels(projected, order, cfg, ranges, report, review):
             spec = specs.get(part, {})
             painted = obj in spec.get("paint", {})
             if painted:
-                lv = painted_levels(spec["paint"][obj], mat, (ox, oy))[SS // 2::SS, SS // 2::SS]
+                lv = painted_levels(spec["paint"][obj], mat, (ox, oy), z)[SS // 2::SS, SS // 2::SS]
             if obj in layer_levels:
                 lv[:] = layer_levels[obj]
             if obj in given:
@@ -938,9 +938,10 @@ def derive_flat_levels(projected, order, cfg, ranges, report, review):
     return out
 
 
-PAINT_SMOOTH_PX = 41     # median window along the line, canvas px
+PAINT_SMOOTH_PX = 101    # median window along the line, canvas px (wide enough to pass over a sling slot's notch)
 PAINT_OUTLIER_PX = 6     # columns further than this from the running median are dropped
-PAINT_EPS_PX = 4.0       # straightening tolerance of the line, canvas px
+PAINT_SIGMA_PX = 24      # then a gaussian along the line, so it bends in curves and not in steps
+PAINT_EPS_PX = 1.5       # straightening tolerance of the smoothed line, canvas px
 
 
 def _rdp(pts, eps):
@@ -1127,6 +1128,15 @@ def derive_paint(projected, cfg, dims, repo, report):
     med = np.array([np.median(ys[max(0, i - half):i + half + 1]) for i in range(len(ys))])
     keep = np.abs(ys - med) <= PAINT_OUTLIER_PX
     xs, ys = xs[keep], med[keep]
+    # every column of the span (gaps bridged straight), then a gaussian: the median alone leaves the
+    # legacy border's small steps (a slot, the receiver's edge), which read as a wavy line
+    full = np.arange(xs[0], xs[-1] + 1)
+    yf = np.interp(full, xs, ys)
+    r = int(3 * PAINT_SIGMA_PX)
+    kern = np.exp(-0.5 * (np.arange(-r, r + 1) / PAINT_SIGMA_PX) ** 2)
+    pad = np.r_[np.full(r, yf[0]), yf, np.full(r, yf[-1])]
+    yf = np.convolve(pad, kern / kern.sum(), mode="valid")
+    xs, ys = full, yf
     pts = _rdp(np.c_[xs, ys], PAINT_EPS_PX)
     pts = [[round(x), round(y)] for x, y in pts]
     inside = [[pts[0][0] - 40, pts[0][1]]] + pts + [[pts[-1][0] + 40, pts[-1][1]],
@@ -1219,6 +1229,13 @@ def cmd_derive(args):
     paint = derive_paint(projected, cfg, dims, repo, report)
     for part, objs in paint.items():
         tr["parts"].setdefault(part, {})["paint"] = objs
+    # hand: an object kept off the legacy line, e.g. a ribbed slide handle in one tone with its grooves a
+    # step darker (map "hand_paint": {"objects": {obj: {"levels": [in, out], "recess": {...}}}})
+    for obj, over in cfg.get("hand_paint", {}).get("objects", {}).items():
+        for part, spec in tr["parts"].items():
+            if obj in spec.get("paint", {}):
+                spec["paint"][obj] = dict(spec["paint"][obj], **over)
+                report.append("paint: %s set by hand (%s)" % (obj, json.dumps(over)))
     flat = derive_flat_levels(projected, order, cfg, ranges, report, review)
     for name, level in cfg.get("hand_levels", {}).items():
         if name not in slices:

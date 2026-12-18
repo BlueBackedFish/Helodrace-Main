@@ -2,13 +2,13 @@
   "family": "M1897",
   "canvas_px": [
     2811,
-    670
+    565
   ],
   "reference": {
     "overall_length": {
-      "cm": 100.3
+      "cm": 108.57
     },
-    "source": "slide-action shotgun of 1897 with a 20-inch barrel (riot pattern), published overall length 39.5 in"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 108.57,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 145
+    "BORE_Y": 91
   },
   "assemblies": {
     "default": [

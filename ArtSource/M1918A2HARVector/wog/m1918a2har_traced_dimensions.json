@@ -1,14 +1,14 @@
 {
   "family": "M1918A2HAR",
   "canvas_px": [
-    3119,
-    911
+    3163,
+    862
   ],
   "reference": {
     "overall_length": {
-      "cm": 121.4
+      "cm": 115.43
     },
-    "source": "M1918A2 automatic rifle published overall length (47.8 in)"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 115.43,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 279
+    "BORE_Y": 199
   },
   "assemblies": {
     "default": [

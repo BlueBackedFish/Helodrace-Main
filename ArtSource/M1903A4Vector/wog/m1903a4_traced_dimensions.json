@@ -1,14 +1,14 @@
 {
   "family": "M1903A4",
   "canvas_px": [
-    2838,
-    658
+    2856,
+    586
   ],
   "reference": {
     "overall_length": {
-      "cm": 109.7
+      "cm": 110.47
     },
-    "source": "M1903A4 published overall length, 43.2 in"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 110.47,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 236
+    "BORE_Y": 186
   },
   "assemblies": {
     "default": [

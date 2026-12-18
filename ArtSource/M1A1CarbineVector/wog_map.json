@@ -291,51 +291,59 @@
           "stock": {
             "inside": [
               [
-                699,
-                231
+                714,
+                171
               ],
               [
-                739,
-                231
+                754,
+                171
               ],
               [
-                902,
-                192
-              ],
-              [
-                968,
-                182
-              ],
-              [
-                1104,
-                177
-              ],
-              [
-                1205,
-                154
-              ],
-              [
-                1402,
-                154
-              ],
-              [
-                1408,
+                794,
                 165
               ],
               [
-                1807,
-                165
+                881,
+                147
               ],
               [
-                1847,
-                165
+                953,
+                135
               ],
               [
-                1847,
+                1099,
+                124
+              ],
+              [
+                1189,
+                107
+              ],
+              [
+                1221,
+                104
+              ],
+              [
+                1363,
+                103
+              ],
+              [
+                1456,
+                110
+              ],
+              [
+                1804,
+                111
+              ],
+              [
+                1844,
+                111
+              ],
+              [
+                1844,
                 0
               ],
               [
-                699,
+                714,
                 0
               ]
             ],
@@ -400,51 +408,59 @@
           "handguard": {
             "inside": [
               [
-                699,
-                231
+                714,
+                171
               ],
               [
-                739,
-                231
+                754,
+                171
               ],
               [
-                902,
-                192
-              ],
-              [
-                968,
-                182
-              ],
-              [
-                1104,
-                177
-              ],
-              [
-                1205,
-                154
-              ],
-              [
-                1402,
-                154
-              ],
-              [
-                1408,
+                794,
                 165
               ],
               [
-                1807,
-                165
+                881,
+                147
               ],
               [
-                1847,
-                165
+                953,
+                135
               ],
               [
-                1847,
+                1099,
+                124
+              ],
+              [
+                1189,
+                107
+              ],
+              [
+                1221,
+                104
+              ],
+              [
+                1363,
+                103
+              ],
+              [
+                1456,
+                110
+              ],
+              [
+                1804,
+                111
+              ],
+              [
+                1844,
+                111
+              ],
+              [
+                1844,
                 0
               ],
               [
-                699,
+                714,
                 0
               ]
             ],
@@ -456,51 +472,59 @@
           "Object05": {
             "inside": [
               [
-                699,
-                231
+                714,
+                171
               ],
               [
-                739,
-                231
+                754,
+                171
               ],
               [
-                902,
-                192
-              ],
-              [
-                968,
-                182
-              ],
-              [
-                1104,
-                177
-              ],
-              [
-                1205,
-                154
-              ],
-              [
-                1402,
-                154
-              ],
-              [
-                1408,
+                794,
                 165
               ],
               [
-                1807,
-                165
+                881,
+                147
               ],
               [
-                1847,
-                165
+                953,
+                135
               ],
               [
-                1847,
+                1099,
+                124
+              ],
+              [
+                1189,
+                107
+              ],
+              [
+                1221,
+                104
+              ],
+              [
+                1363,
+                103
+              ],
+              [
+                1456,
+                110
+              ],
+              [
+                1804,
+                111
+              ],
+              [
+                1844,
+                111
+              ],
+              [
+                1844,
                 0
               ],
               [
-                699,
+                714,
                 0
               ]
             ],
@@ -517,51 +541,59 @@
           "stock_wall": {
             "inside": [
               [
-                699,
-                231
+                714,
+                171
               ],
               [
-                739,
-                231
+                754,
+                171
               ],
               [
-                902,
-                192
-              ],
-              [
-                968,
-                182
-              ],
-              [
-                1104,
-                177
-              ],
-              [
-                1205,
-                154
-              ],
-              [
-                1402,
-                154
-              ],
-              [
-                1408,
+                794,
                 165
               ],
               [
-                1807,
-                165
+                881,
+                147
               ],
               [
-                1847,
-                165
+                953,
+                135
               ],
               [
-                1847,
+                1099,
+                124
+              ],
+              [
+                1189,
+                107
+              ],
+              [
+                1221,
+                104
+              ],
+              [
+                1363,
+                103
+              ],
+              [
+                1456,
+                110
+              ],
+              [
+                1804,
+                111
+              ],
+              [
+                1844,
+                111
+              ],
+              [
+                1844,
                 0
               ],
               [
-                699,
+                714,
                 0
               ]
             ],
@@ -802,7 +834,7 @@
       "cut_behind: g_m1a1carbine_handguard_rear cut where g_m1a1carbine_barrel is nearer (291 px)",
       "groove: g_m1a1carbine_handguard_rear keeps a floor where g_m1a1carbine_op_rod (moving) lies in front of it (2616 px seen when it moves; the surface there is 3.2 cm behind the part around it)",
       "order: g_m1a1carbine_receiver drawn over g_m1a1carbine_bolt (hand)",
-      "paint: legacy wood tones (luminance 101 light, 76 dark) as steps 3 / 1 along a line of 8 points over 766 columns, on Object05, handguard, stock, stock_wall",
+      "paint: legacy wood tones (luminance 101 light, 76 dark) as steps 3 / 1 along a line of 10 points over 766 columns, on Object05, handguard, stock, stock_wall",
       "flat_levels bolt = 1 (own depth step 2; met receiver z 1.1..1.5 in step 2 along 174 of 174 border px)",
       "flat_levels magazine_base = 1 (own depth step 2; met magazine in step 2 along 128 of 128 border px)",
       "flat_levels rear_sight_ramp = 1 (own depth step 2; met rear_sight_base in step 2 along 100 of 100 border px)",

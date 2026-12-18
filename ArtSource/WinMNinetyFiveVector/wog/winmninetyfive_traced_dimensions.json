@@ -1,14 +1,14 @@
 {
   "family": "WinMNinetyFive",
   "canvas_px": [
-    3013,
-    621
+    2733,
+    498
   ],
   "reference": {
     "overall_length": {
-      "cm": 117.0
+      "cm": 105.35
     },
-    "source": "Frontier Arms M1895 musket with a 28-inch barrel, about 46 in (estimated)"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 105.35,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 129
+    "BORE_Y": 83
   },
   "assemblies": {
     "default": [

@@ -1,14 +1,14 @@
 {
   "family": "M2Carbine",
   "canvas_px": [
-    2379,
-    687
+    2378,
+    585
   ],
   "reference": {
     "overall_length": {
-      "cm": 90.4
+      "cm": 90.59
     },
-    "source": "US Carbine cal .30 M2 published overall length (35.6 in)"
+    "source": "WOG model, butt to muzzle"
   },
   "datums": {
     "BUTT_X": 100,
@@ -22,7 +22,7 @@
       "cm": 90.59,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 162
+    "BORE_Y": 111
   },
   "assemblies": {
     "default": [

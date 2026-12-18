@@ -36,28 +36,41 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed2</texPath>
-        <offset>1106,48</offset>
-        <size>1845,664</size>
+        <offset>1106,185</offset>
+        <size>985,90</size>
         <layer>3</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt</texPath>
-        <offset>850,88</offset>
-        <size>1667,272</size>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt2</texPath>
+        <offset>850,180</offset>
+        <size>1667,56</size>
         <layer>4</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed3</texPath>
+        <offset>1428,48</offset>
+        <size>1523,664</size>
+        <layer>5</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt</texPath>
+        <offset>1145,88</offset>
+        <size>294,272</size>
+        <layer>6</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed4</texPath>
         <offset>259,185</offset>
         <size>1772,303</size>
-        <layer>5</layer>
+        <layer>7</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Trigger</texPath>
         <offset>963,248</offset>
         <size>126,97</size>
-        <layer>6</layer>
+        <layer>8</layer>
         <motion>Trigger</motion>
         <pivot>1026.2,269</pivot>
       </li>
@@ -65,7 +78,7 @@
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Body</texPath>
         <offset>98,63</offset>
         <size>1379,462</size>
-        <layer>7</layer>
+        <layer>9</layer>
       </li>
     </layers>
     <sockets>

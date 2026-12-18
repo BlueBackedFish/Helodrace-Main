@@ -39,329 +39,11 @@
     "model": "bar",
     "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
   },
-  "length_cm": 115.43,
-  "length_source": "WOG model, butt to muzzle",
-  "span_kra": [
-    100,
-    2875.6
-  ],
-  "bore_kra_y": 279,
-  "points_kra": {
-    "muzzle": [
-      2875.6,
-      279
-    ],
-    "ejection_port": [
-      1263.9,
-      268.5
-    ],
-    "magwell": [
-      1231.0,
-      397.8
-    ],
-    "firing_hand": [
-      798.1,
-      446.7
-    ],
-    "support_hand": [
-      1665.1,
-      379.6
-    ],
-    "handle": [
-      1264.1,
-      273.6
-    ]
-  },
-  "parts": {
-    "fixed_1": {
-      "shapes": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59
-      ]
-    },
-    "magazine": {
-      "shapes": [
-        19,
-        20,
-        21,
-        22,
-        60,
-        61,
-        62,
-        63,
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        70,
-        71,
-        72,
-        73,
-        74,
-        75,
-        76,
-        77,
-        78,
-        79,
-        80,
-        81,
-        82,
-        83,
-        84,
-        85,
-        86,
-        87,
-        88,
-        89,
-        90,
-        91,
-        92,
-        93,
-        94,
-        95,
-        96,
-        131,
-        132
-      ],
-      "z": "below"
-    },
-    "fixed_2": {
-      "shapes": [
-        97,
-        98,
-        99,
-        107,
-        108,
-        109,
-        110,
-        111,
-        112,
-        113,
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127,
-        128,
-        129,
-        130
-      ]
-    },
-    "bolt": {
-      "shapes": [
-        100,
-        101,
-        102,
-        103,
-        104,
-        105,
-        106,
-        133,
-        134,
-        135,
-        136,
-        137,
-        138,
-        139,
-        140,
-        141,
-        142
-      ],
-      "z": "above",
-      "motion": "BoltCarrier"
-    },
-    "fixed_3": {
-      "shapes": [
-        143,
-        144,
-        145,
-        146,
-        147,
-        148,
-        149,
-        150,
-        151
-      ]
-    },
-    "trigger": {
-      "shapes": [
-        152,
-        153
-      ],
-      "z": "above",
-      "motion": "Trigger",
-      "pivot_kra": [
-        1026.2,
-        400.0
-      ]
-    }
-  },
-  "order": [
-    "fixed_1",
-    "magazine",
-    "fixed_2",
-    "bolt",
-    "fixed_3",
-    "trigger",
-    "body"
-  ],
-  "allowGaps": [
-    [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_magazine"
-    ],
-    [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_fixed_2"
-    ],
-    [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_bolt"
-    ],
-    [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_fixed_3"
-    ],
-    [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_fixed_2"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_bolt"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_fixed_3"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_bolt"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_fixed_3"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_bolt",
-      "g_m1918a2har_fixed_3"
-    ],
-    [
-      "g_m1918a2har_bolt",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_bolt",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_fixed_3",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_fixed_3",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_trigger",
-      "g_m1918a2har_body"
-    ]
-  ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
   "auto": {
     "tool": "wog_auto.py anim-spec",
     "review": [
+      "bolt: 7 shape(s) drawn at another depth in the traced order: part bolt_2 with the same motion",
       "magazine: 4 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
-      "bolt: 7 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
       "magazine: 2 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
       "muzzle, handle points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
     ],
@@ -619,5 +301,395 @@
         "gas cylinder tube vent hole, drilled through both walls; the gas piston covers it at rest (the next vents fore and aft are see-through at rest too)"
       ]
     ]
-  }
+  },
+  "length_cm": 115.43,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2875.6
+  ],
+  "bore_kra_y": 199,
+  "points_kra": {
+    "muzzle": [
+      2875.6,
+      199
+    ],
+    "ejection_port": [
+      1263.9,
+      188.5
+    ],
+    "magwell": [
+      1231.0,
+      317.8
+    ],
+    "firing_hand": [
+      798.1,
+      366.7
+    ],
+    "support_hand": [
+      1665.1,
+      299.6
+    ],
+    "handle": [
+      1264.1,
+      193.6
+    ]
+  },
+  "parts": {
+    "fixed_1": {
+      "shapes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        19,
+        20,
+        21,
+        22,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        131,
+        132
+      ],
+      "z": "below"
+    },
+    "fixed_2": {
+      "shapes": [
+        97,
+        98,
+        99
+      ]
+    },
+    "bolt_2": {
+      "shapes": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106
+      ],
+      "z": "above",
+      "motion": "BoltCarrier"
+    },
+    "fixed_3": {
+      "shapes": [
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
+      ]
+    },
+    "bolt": {
+      "shapes": [
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142
+      ],
+      "z": "above",
+      "motion": "BoltCarrier"
+    },
+    "fixed_4": {
+      "shapes": [
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151
+      ]
+    },
+    "trigger": {
+      "shapes": [
+        152,
+        153
+      ],
+      "z": "above",
+      "motion": "Trigger",
+      "pivot_kra": [
+        1026.2,
+        320.0
+      ]
+    }
+  },
+  "order": [
+    "fixed_1",
+    "magazine",
+    "fixed_2",
+    "bolt_2",
+    "fixed_3",
+    "bolt",
+    "fixed_4",
+    "trigger",
+    "body"
+  ],
+  "allowGaps": [
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_magazine"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_fixed_2"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_bolt_2"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_fixed_3"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_fixed_1",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_fixed_2"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_bolt_2"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_fixed_3"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_magazine",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_bolt_2"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_fixed_3"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_fixed_2",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_fixed_3"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_bolt_2",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_fixed_3",
+      "g_m1918a2har_bolt"
+    ],
+    [
+      "g_m1918a2har_fixed_3",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_fixed_3",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_fixed_3",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_fixed_4"
+    ],
+    [
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_bolt",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_fixed_4",
+      "g_m1918a2har_trigger"
+    ],
+    [
+      "g_m1918a2har_fixed_4",
+      "g_m1918a2har_body"
+    ],
+    [
+      "g_m1918a2har_trigger",
+      "g_m1918a2har_body"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
 }

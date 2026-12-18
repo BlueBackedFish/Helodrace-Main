@@ -2,7 +2,7 @@
   "family": "M1A1Carbine",
   "canvas_px": [
     2376,
-    618
+    503
   ],
   "reference": {
     "overall_length": {
@@ -22,7 +22,7 @@
       "cm": 90.49,
       "source": "WOG model barrel front end"
     },
-    "BORE_Y": 162
+    "BORE_Y": 111
   },
   "assemblies": {
     "default": [

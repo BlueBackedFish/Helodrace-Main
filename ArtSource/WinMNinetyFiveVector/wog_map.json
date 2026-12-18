@@ -331,83 +331,95 @@
           "forend": {
             "inside": [
               [
-                99,
-                349
+                103,
+                300
               ],
               [
-                139,
-                349
+                143,
+                300
               ],
               [
-                529,
-                282
+                204,
+                293
               ],
               [
-                572,
-                281
+                379,
+                261
               ],
               [
-                604,
-                290
+                511,
+                241
               ],
               [
-                605,
-                304
+                556,
+                239
               ],
               [
-                633,
-                304
+                618,
+                245
               ],
               [
-                655,
-                296
+                637,
+                244
               ],
               [
-                671,
-                268
+                656,
+                238
               ],
               [
-                682,
-                262
+                700,
+                214
               ],
               [
-                808,
-                227
+                732,
+                203
               ],
               [
-                1410,
-                171
+                770,
+                193
               ],
               [
-                1411,
-                164
+                846,
+                179
               ],
               [
-                1667,
-                154
+                1356,
+                130
               ],
               [
-                1673,
-                166
+                1441,
+                119
               ],
               [
-                1977,
-                164
+                1619,
+                108
+              ],
+              [
+                1646,
+                110
+              ],
+              [
+                1694,
+                118
+              ],
+              [
+                1723,
+                120
               ],
               [
                 2092,
-                171
+                121
               ],
               [
                 2132,
-                171
+                121
               ],
               [
                 2132,
                 0
               ],
               [
-                99,
+                103,
                 0
               ]
             ],
@@ -419,83 +431,95 @@
           "handguard": {
             "inside": [
               [
-                99,
-                349
+                103,
+                300
               ],
               [
-                139,
-                349
+                143,
+                300
               ],
               [
-                529,
-                282
+                204,
+                293
               ],
               [
-                572,
-                281
+                379,
+                261
               ],
               [
-                604,
-                290
+                511,
+                241
               ],
               [
-                605,
-                304
+                556,
+                239
               ],
               [
-                633,
-                304
+                618,
+                245
               ],
               [
-                655,
-                296
+                637,
+                244
               ],
               [
-                671,
-                268
+                656,
+                238
               ],
               [
-                682,
-                262
+                700,
+                214
               ],
               [
-                808,
-                227
+                732,
+                203
               ],
               [
-                1410,
-                171
+                770,
+                193
               ],
               [
-                1411,
-                164
+                846,
+                179
               ],
               [
-                1667,
-                154
+                1356,
+                130
               ],
               [
-                1673,
-                166
+                1441,
+                119
               ],
               [
-                1977,
-                164
+                1619,
+                108
+              ],
+              [
+                1646,
+                110
+              ],
+              [
+                1694,
+                118
+              ],
+              [
+                1723,
+                120
               ],
               [
                 2092,
-                171
+                121
               ],
               [
                 2132,
-                171
+                121
               ],
               [
                 2132,
                 0
               ],
               [
-                99,
+                103,
                 0
               ]
             ],
@@ -520,83 +544,95 @@
           "stock": {
             "inside": [
               [
-                99,
-                349
+                103,
+                300
               ],
               [
-                139,
-                349
+                143,
+                300
               ],
               [
-                529,
-                282
+                204,
+                293
               ],
               [
-                572,
-                281
+                379,
+                261
               ],
               [
-                604,
-                290
+                511,
+                241
               ],
               [
-                605,
-                304
+                556,
+                239
               ],
               [
-                633,
-                304
+                618,
+                245
               ],
               [
-                655,
-                296
+                637,
+                244
               ],
               [
-                671,
-                268
+                656,
+                238
               ],
               [
-                682,
-                262
+                700,
+                214
               ],
               [
-                808,
-                227
+                732,
+                203
               ],
               [
-                1410,
-                171
+                770,
+                193
               ],
               [
-                1411,
-                164
+                846,
+                179
               ],
               [
-                1667,
-                154
+                1356,
+                130
               ],
               [
-                1673,
-                166
+                1441,
+                119
               ],
               [
-                1977,
-                164
+                1619,
+                108
+              ],
+              [
+                1646,
+                110
+              ],
+              [
+                1694,
+                118
+              ],
+              [
+                1723,
+                120
               ],
               [
                 2092,
-                171
+                121
               ],
               [
                 2132,
-                171
+                121
               ],
               [
                 2132,
                 0
               ],
               [
-                99,
+                103,
                 0
               ]
             ],
@@ -615,83 +651,95 @@
           "Sphere022": {
             "inside": [
               [
-                99,
-                349
+                103,
+                300
               ],
               [
-                139,
-                349
+                143,
+                300
               ],
               [
-                529,
-                282
+                204,
+                293
               ],
               [
-                572,
-                281
+                379,
+                261
               ],
               [
-                604,
-                290
+                511,
+                241
               ],
               [
-                605,
-                304
+                556,
+                239
               ],
               [
-                633,
-                304
+                618,
+                245
               ],
               [
-                655,
-                296
+                637,
+                244
               ],
               [
-                671,
-                268
+                656,
+                238
               ],
               [
-                682,
-                262
+                700,
+                214
               ],
               [
-                808,
-                227
+                732,
+                203
               ],
               [
-                1410,
-                171
+                770,
+                193
               ],
               [
-                1411,
-                164
+                846,
+                179
               ],
               [
-                1667,
-                154
+                1356,
+                130
               ],
               [
-                1673,
-                166
+                1441,
+                119
               ],
               [
-                1977,
-                164
+                1619,
+                108
+              ],
+              [
+                1646,
+                110
+              ],
+              [
+                1694,
+                118
+              ],
+              [
+                1723,
+                120
               ],
               [
                 2092,
-                171
+                121
               ],
               [
                 2132,
-                171
+                121
               ],
               [
                 2132,
                 0
               ],
               [
-                99,
+                103,
                 0
               ]
             ],
@@ -816,7 +864,7 @@
     ],
     "flat_levels": {
       "extractor": 2,
-      "hammer": 4,
+      "hammer": 2,
       "Sphere024": 4,
       "polySurface2": 4,
       "extractor1": 2,
@@ -992,13 +1040,12 @@
       "top_bullets": "placeholder"
     },
     "derive": [
-      "material g_winmninetyfive_receiver/Sphere022: metal -> wood (100% of its 128 visible px over legacy wood)",
       "slices frame: near wall z >= 0.29 (3 layers), far wall z <= -0.91 (2 layers), 3 layers between left out",
       "slices finger_lever: near wall z >= 0.54 (1 layers), far wall z <= -0.26 (2 layers), 2 layers between left out",
       "draw order: 6770 wrongly covered px, moving parts counted x3 (painter's vote order: 6779)",
       "cut_behind: g_winmninetyfive_handguard_front cut where g_winmninetyfive_barrel is nearer (6404 px)",
       "cut_behind: g_winmninetyfive_handguard_front cut where g_winmninetyfive_receiver is nearer (366 px)",
-      "paint: legacy wood tones (luminance 103 light, 77 dark) as steps 4 / 1 along a line of 16 points over 1391 columns, on Sphere022, forend, handguard, stock",
+      "paint: legacy wood tones (luminance 103 light, 77 dark) as steps 4 / 1 along a line of 19 points over 1391 columns, on Sphere022, forend, handguard, stock",
       "flat_levels extractor = 2 (own depth step 3; met frame z 0.7..1.1 in step 3 along 120 of 120 border px)",
       "flat_levels hammer = 4 (own depth step 3; met frame z 0.7..1.1 in step 3 along 57 of 59 border px)",
       "flat_levels Sphere024 = 4 (own depth step 5; met Box015 in step 5 along 58 of 58 border px)",
@@ -1010,7 +1057,8 @@
       "flat_levels Sphere025 = 2 (own depth step 2; met rear_swivel_screw in step 3 along 13 of 16 border px)",
       "flat_levels Sphere026 = 2 (own depth step 2; met rear_swivel_screw in step 3 along 12 of 16 border px)",
       "flat_levels Sphere012 = 3 (own depth step 4; met Object007 in step 4 along 13 of 13 border px)",
-      "flat_levels Rectangle021 = 3 (own depth step 4; met Rectangle018 in step 4 along 12 of 12 border px)"
+      "flat_levels Rectangle021 = 3 (own depth step 4; met Rectangle018 in step 4 along 12 of 12 border px)",
+      "flat_levels hammer = 2 (hand)"
     ],
     "derive_review": [
       "frame z 1.1..1.5 meets Rectangle006 in the same colour along 15 of 15 border px and neither can take a step of its own: needs a paint line or a split"
@@ -1023,7 +1071,8 @@
       "Rectangle006/Rectangle008 and their pins: the rear locking block, inside the receiver walls (fixed; it drops inside the frame)",
       "Box015/Box016: the charger (stripper clip) guides on the receiver top; custom_clip stays off",
       "front sight moved from gas_system to barrel; wg_sign (the WOG logo plate), case_fired and gas_anim left out",
-      "pivots: lever pCylinder1, trigger Capsule004, hammer Sphere023"
+      "pivots: lever pCylinder1, trigger Capsule004, hammer Sphere023",
+      "hand_levels hammer = 2: the hammer rides in the receiver's middle slot, behind the receiver's right wall, and was drawn at the wall's step 4, so the two read as one piece; two steps darker"
     ]
   },
   "pivots": {
@@ -1031,5 +1080,8 @@
     "trigger": "Capsule004",
     "hammer": "Sphere023",
     "lever_inner": "pCylinder1"
+  },
+  "hand_levels": {
+    "hammer": 2
   }
 }
