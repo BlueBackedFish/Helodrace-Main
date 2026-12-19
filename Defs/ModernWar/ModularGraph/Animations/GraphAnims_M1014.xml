@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1014 tubular magazine shell-by-shell reload animations. -->
+<Defs>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1014_ReloadTactical</defName>
+    <label>M1014 shell reload</label>
+    <family>M1014</family>
+    <kind>Reload</kind>
+    <variant>Tactical</variant>
+    <length>1.1</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -10 EaseInOut</li><li>0.9 -10 EaseInOut</li><li>1.08 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -14 EaseInOut</li><li>0.9 -14 EaseInOut</li><li>1.08 0</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel><keys><li>0 1700</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel><keys><li>0 455</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel>
+        <keys><li>0 910 EaseInOut</li><li>0.22 1320 EaseInOut</li><li>0.48 1360 EaseIn</li><li>0.68 1340 EaseOut</li><li>1.05 910</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel>
+        <keys><li>0 580 EaseInOut</li><li>0.22 650 EaseInOut</li><li>0.48 485 EaseIn</li><li>0.68 560 EaseOut</li><li>1.05 580</li></keys></li>
+      <li><target>hand:round</target><channel>x</channel>
+        <keys><li>0 1320 Step</li><li>0.22 1320 EaseInOut</li><li>0.48 1370 EaseIn</li></keys></li>
+      <li><target>hand:round</target><channel>y</channel>
+        <keys><li>0 640 Step</li><li>0.22 640 EaseInOut</li><li>0.48 475 EaseIn</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.22 1 Step</li><li>0.52 0 Step</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.52</t><name>Refill</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1014_ReloadEmpty</defName>
+    <label>M1014 empty reload</label>
+    <family>M1014</family>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>1.8</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -10 EaseInOut</li><li>1.1 -10 EaseInOut</li><li>1.35 5 EaseInOut</li><li>1.75 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -14 EaseInOut</li><li>1.1 -14 EaseInOut</li><li>1.75 0</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel><keys><li>0 1700</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel><keys><li>0 455</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel>
+        <keys><li>0 910 EaseInOut</li><li>0.22 1320 EaseInOut</li><li>0.48 1360 EaseIn</li><li>0.85 1386 EaseInOut</li><li>1.2 1182 EaseOut</li><li>1.38 1182 EaseInOut</li><li>1.75 910</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel>
+        <keys><li>0 580 EaseInOut</li><li>0.22 650 EaseInOut</li><li>0.48 485 EaseIn</li><li>0.85 399 EaseInOut</li><li>1.2 399 EaseOut</li><li>1.38 420 EaseInOut</li><li>1.75 580</li></keys></li>
+      <li><target>hand:round</target><channel>x</channel>
+        <keys><li>0 1320 Step</li><li>0.22 1320 EaseInOut</li><li>0.48 1370 EaseIn</li></keys></li>
+      <li><target>hand:round</target><channel>y</channel>
+        <keys><li>0 640 Step</li><li>0.22 640 EaseInOut</li><li>0.48 475 EaseIn</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.22 1 Step</li><li>0.52 0 Step</li></keys></li>
+      <li><target>pose</target><channel>carrier</channel>
+        <keys><li>0 0</li><li>0.88 0 EaseInOut</li><li>1.2 1 Step</li><li>1.32 1 EaseIn</li><li>1.42 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.52</t><name>Refill</name></li>
+      <li><t>1.32</t><name>BoltRelease</name></li>
+      <li><t>1.42</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+</Defs>

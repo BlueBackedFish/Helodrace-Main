@@ -44,6 +44,8 @@ def find_layer(root, name):
 def fill_legacy(g, dims, svg_dir):
     for child in list(g):
         g.remove(child)
+    if "legacy" not in dims.raw:
+        return
     png = dims.legacy_path(REPO)
     k, tx, ty = dims.legacy_placement()
     w, h = Image.open(png).size
@@ -111,7 +113,8 @@ def scaffold(family, svg_path=None, dims_path=None):
     if created:
         ET.indent(tree, space="  ")  # never on an existing file: hand-drawn groups keep their whitespace
     tree.write(svg_path, xml_declaration=True, encoding="utf-8")
-    print("scaffold", os.path.relpath(svg_path, REPO), "canvas %dx%d" % (w, h), "k=%.4f" % dims.legacy_placement()[0])
+    k_str = "k=%.4f" % dims.legacy_placement()[0] if "legacy" in dims.raw else "no legacy"
+    print("scaffold", os.path.relpath(svg_path, REPO), "canvas %dx%d" % (w, h), k_str)
     return svg_path
 
 

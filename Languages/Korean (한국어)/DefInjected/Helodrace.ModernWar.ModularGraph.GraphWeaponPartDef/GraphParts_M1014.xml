@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1014_Receiver.label>M1014 리시버</HDG_M1014_Receiver.label>
+  <HDG_M1014_Receiver.description>조절식 고스트 링 가늠자와 쉘 스톱을 갖춘 M1014 알루미늄 합금 리시버입니다.</HDG_M1014_Receiver.description>
+
+  <HDG_M1014_TopRail.label>M1014 피카티니 레일</HDG_M1014_TopRail.label>
+  <HDG_M1014_TopRail.description>도트 사이트와 광학 조준경을 장착할 수 있는 12슬롯 MIL-STD-1913 상부 레일입니다.</HDG_M1014_TopRail.description>
+
+  <HDG_M1014_Barrel.label>M1014 18.5인치 총열</HDG_M1014_Barrel.label>
+  <HDG_M1014_Barrel.description>총열 연장부, 나사식 초크, 전방 멜빵 고리, 보호 날개가 달린 가늠쇠를 갖춘 18.5인치 크롬 도금 12게이지 총열입니다.</HDG_M1014_Barrel.description>
+
+  <HDG_M1014_GasSystem.label>M1014 ARGO 가스 작동계</HDG_M1014_GasSystem.label>
+  <HDG_M1014_GasSystem.description>약실 바로 앞에 배치된 자가 조절식 이중 단행정 스테인리스 가스 피스톤과 플러그 뭉치입니다.</HDG_M1014_GasSystem.description>
+
+  <HDG_M1014_Bolt.label>M1014 회전 노리쇠</HDG_M1014_Bolt.label>
+  <HDG_M1014_Bolt.description>이중 폐쇄 돌기 회전 노리쇠 머리, 운반체, 추출기, 공이, 오른쪽 왕복 장전 손잡이로 구성됩니다.</HDG_M1014_Bolt.description>
+
+  <HDG_M1014_TriggerGroup.label>M1014 방아쇠 뭉치</HDG_M1014_TriggerGroup.label>
+  <HDG_M1014_TriggerGroup.description>송탄판, 크로스볼트 안전장치, 내장 공이치기, 방아쇠를 담은 탈착식 반자동 방아쇠 뭉치입니다.</HDG_M1014_TriggerGroup.description>
+
+  <HDG_M1014_Handguard.label>M1014 폴리머 총열덮개</HDG_M1014_Handguard.label>
+  <HDG_M1014_Handguard.description>ARGO 가스 실린더와 전방 탄창관을 감싸는 좌우 분할식 폴리머 총열덮개입니다.</HDG_M1014_Handguard.description>
+
+  <HDG_M1014_Magazine_7.label>M1014 7발 관형 탄창</HDG_M1014_Magazine_7.label>
+  <HDG_M1014_Magazine_7.description>12게이지 산탄 7발을 담는 총열 하부 강철 관형 탄창입니다. 내부 스프링, 팔로워, 널링 끝마개가 포함됩니다.</HDG_M1014_Magazine_7.description>
+
+  <HDG_M1014_PistolGrip.label>M1014 권총손잡이</HDG_M1014_PistolGrip.label>
+  <HDG_M1014_PistolGrip.description>반동 제어를 위해 리시버 뒤쪽을 감싸는 고무 코팅 폴리머 권총손잡이입니다.</HDG_M1014_PistolGrip.description>
+
+  <HDG_M1014_BufferTube.label>M1014 복좌 스프링 튜브</HDG_M1014_BufferTube.label>
+  <HDG_M1014_BufferTube.description>신축식 개머리판을 3단계로 고정하고 내부에 복좌 스프링을 수납하는 강철 연장 튜브입니다.</HDG_M1014_BufferTube.description>
+
+  <HDG_M1014_Buffer.label>M1014 복좌 스프링과 플런저</HDG_M1014_Buffer.label>
+  <HDG_M1014_Buffer.description>복좌 스프링 튜브 안에서 노리쇠 링크와 맞물려 작동하는 복좌 스프링과 플런저입니다.</HDG_M1014_Buffer.description>
+
+  <HDG_M1014_Stock_Collapsible.label>M1014 신축식 개머리판</HDG_M1014_Stock_Collapsible.label>
+  <HDG_M1014_Stock_Collapsible.description>뺨받침, 길이 조절 버튼, 두꺼운 고무 반동 패드가 달린 신축식 폴리머 전투 개머리판입니다.</HDG_M1014_Stock_Collapsible.description>
+</LanguageData>

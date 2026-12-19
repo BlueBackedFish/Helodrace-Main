@@ -1164,3 +1164,22 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 **검사 (`m1911mod4`):**
 - `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0.
 - `PASS 415`(M1911 10파츠·19텍스처 전부 로드 PASS, 공장 그림 1024 px·아이콘 정합 `1.000 / 1.000` PASS, M1911 번역 PASS). 416번째 검사의 무관한 `HDG_Frame_M60E3` 번역 미비에서 중단.
+
+#### M1014 (Benelli M4) 모듈 그래프 총기 추가 결과 (2026-12-19)
+
+**사용자 지시:** M1014를 WOG `benelli_m4` 모델 기반으로 M14 수준의 파츠 분리도를 갖춘 모딩 가능 그래프 총기로 만든다.
+
+**자료 조사:**
+- [Wikipedia, Benelli M4](https://en.wikipedia.org/wiki/Benelli_M4): ARGO 자가 조절식 이중 단행정 가스 피스톤, 회전 노리쇠, 18.5인치(470 mm) 총열, 7발 관형 탄창(군용 7+1), 고스트 링 기계식 조준기, 리시버 상부 피카티니 레일, 3단계 신축식 개머리판. 전장 101.0 cm(개머리판 전개), 공허 질량 3.82 kg.
+- 모델 축척: `benelli_m4` 모델 길이 69.0 단위 → `units_cm: 0.715` 적용 시 전장 101.02 cm, 총열 18.5인치, 피카티니 레일 12슬롯(24 px/슬롯)으로 실측과 일치.
+
+**작동 부품 및 12파츠 모듈 구성 (`ArtSource/M1014Vector/build_defs.py` → `Defs/ModernWar/ModularGraph/GraphParts_M1014.xml`):**
+- `HDG_M1014_Receiver`(루트, `polySurface15` 가까운/먼 벽 분할로 배출구 개방 + 고스트 링 가늠자), `HDG_M1014_TopRail`(12슬롯 피카티니 레일, `picatinny_receiver_front`/`rear` 소켓으로 공용 광학 EXPS3·G33·Vudu·TA51·RM33 호환), `HDG_M1014_Barrel`(18.5인치 총열 + 가늠쇠), `HDG_M1014_GasSystem`(ARGO 이중 가스 피스톤·플러그), `HDG_M1014_Bolt`(회전 노리쇠·운반체 + 리시버 위층 `bolt_handle`, `BoltCarrier` 204.4 px / 8.5 cm), `HDG_M1014_TriggerGroup`(방아쇠울·송탄판 + `Trigger` 피벗 `trigger_pin_02` + `Hammer` 피벗 `trigger_pin_bushing`), `HDG_M1014_Handguard`(좌우 분할 폴리머 총열덮개), `HDG_M1014_Magazine_7`(7발 관형 탄창), `HDG_M1014_PistolGrip`(고무 권총손잡이), `HDG_M1014_BufferTube`(3단계 연장 튜브), `HDG_M1014_Buffer`(복좌 스프링·플런저·힌지 링크 분리로 노리쇠 후퇴 시 돌출 방지), `HDG_M1014_Stock_Collapsible`(신축식 개머리판).
+- 도구 보완: `svg_scaffold.py`가 구형 PNG(`legacy`)가 없는 신규 WOG 총기도 오류 없이 처리하도록 수정.
+- 생성물: `Defs/ModernWar/ModularGraph/GraphParts_M1014.xml`, `GraphWeapons_M1014.xml`, `Animations/GraphAnims_M1014.xml`(12게이지 산탄 1발 장전·빈 총 장전), 한국어 DefInjected 4개, `Textures/Weapons/ModularGraph/M1014/`(21파츠 텍스처 + `1024×1024` 아이콘).
+
+**검사:**
+- `verify_graph.py --family M1014`: 12파츠, `unsupported=[]`, `two-parent=[]`, `loose=[]`, 공용 광학(EXPS3·G33·Vudu·TA51·RM33) 전부 `fits`.
+- 게임 검사(`m1014w1`): `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0. `PASS 438`(ConfigError 0, M1014 텍스처 21장 전부 로드 PASS, 공장 그림 1024 px·아이콘 정합 `1.000 / 1.000` PASS, M1014 번역 PASS). 439번째 검사의 무관한 `HDG_Frame_M60E3` 번역 미비에서 중단.
+
+**남은 것:** G3 사용자 검수(개조 창 분해/광학 장착 및 인게임 사격/장전 확인).
