@@ -1,0 +1,140 @@
+{
+  "family": "M60E3",
+  "canvas_px": [
+    2859,
+    1009
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 107.7
+    },
+    "source": "M60E3 published overall length (42.4 in)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 44.31,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 104.16,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 369
+  },
+  "assemblies": {
+    "default": [
+      "g_m60e3_magazine",
+      "g_m60e3_barrel_inner",
+      "g_m60e3_buffer",
+      "g_m60e3_receiver_inner",
+      "g_m60e3_trigger_group_inner",
+      "g_m60e3_bolt",
+      "g_m60e3_gas_system",
+      "g_m60e3_barrel",
+      "g_m60e3_muzzle",
+      "g_m60e3_receiver",
+      "g_m60e3_charging_handle",
+      "g_m60e3_handguard",
+      "g_m60e3_stock_inner",
+      "g_m60e3_stock",
+      "g_m60e3_top_cover",
+      "g_m60e3_trigger",
+      "g_m60e3_trigger_group",
+      "g_m60e3_foregrip"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m60e3_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_top_cover": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_muzzle": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_gas_system": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_bolt": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_charging_handle": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_handguard": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_buffer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_barrel_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_trigger_group_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_stock_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m60e3_magazine": {
+      "method": "K",
+      "notes": "grafted 100-round green cloth belt pouch from legacy ArtSource/M60E3Vector/m60e3.svg"
+    },
+    "g_m60e3_foregrip": {
+      "method": "K",
+      "notes": "grafted M60E3 vertical foregrip from legacy ArtSource/M60E3Vector/m60e3.svg, retinted to parkerized polymer"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/ColdWar/HD_M60E3.png",
+    "span_px": [
+      123,
+      1156
+    ],
+    "real": {
+      "cm": 108.36
+    },
+    "anchor_legacy": [
+      123,
+      546.3
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "placed by wog_auto.py dims: scaled to the model length, slid to the best silhouette overlap (IoU 0.330)"
+  }
+}

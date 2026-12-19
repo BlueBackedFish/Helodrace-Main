@@ -67,6 +67,7 @@
   <HDG_Slot_hammer>Hammer</HDG_Slot_hammer>
   <HDG_Slot_hammer_spring>Hammer spring</HDG_Slot_hammer_spring>
   <HDG_Slot_grip_safety>Grip safety</HDG_Slot_grip_safety>
+  <HDG_Slot_top_cover>Feed cover</HDG_Slot_top_cover>
   <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>
@@ -123,6 +124,18 @@
   <HDG_Socket_m14_ebr_stock_tube>EBR telescoping stock channels</HDG_Socket_m14_ebr_stock_tube>
   <HDG_Socket_m14_picatinny_top>EBR top Picatinny rail</HDG_Socket_m14_picatinny_top>
   <HDG_Socket_m14_rmr_footprint>RM33 reflex sight footprint</HDG_Socket_m14_rmr_footprint>
+  <HDG_Socket_m60e3_top_cover>receiver feed cover hinge</HDG_Socket_m60e3_top_cover>
+  <HDG_Socket_m60e3_barrel>receiver quick-change barrel socket</HDG_Socket_m60e3_barrel>
+  <HDG_Socket_m60e3_muzzle>M60E3 muzzle thread</HDG_Socket_m60e3_muzzle>
+  <HDG_Socket_m60e3_gas_system>barrel gas cylinder bracket</HDG_Socket_m60e3_gas_system>
+  <HDG_Socket_m60e3_bolt>receiver boltway and op-rod channel</HDG_Socket_m60e3_bolt>
+  <HDG_Socket_m60e3_charging_handle>receiver cocking handle channel</HDG_Socket_m60e3_charging_handle>
+  <HDG_Socket_m60e3_trigger_group>receiver trigger housing mount</HDG_Socket_m60e3_trigger_group>
+  <HDG_Socket_m60e3_handguard>receiver forearm mount</HDG_Socket_m60e3_handguard>
+  <HDG_Socket_m60e3_foregrip>handguard vertical grip clamp</HDG_Socket_m60e3_foregrip>
+  <HDG_Socket_m60e3_buffer>receiver drive spring guide channel</HDG_Socket_m60e3_buffer>
+  <HDG_Socket_m60e3_stock>receiver buttstock socket</HDG_Socket_m60e3_stock>
+  <HDG_Socket_m60e3_magwell>receiver belt pouch hanger</HDG_Socket_m60e3_magwell>
 
   <HDG_Remove>Remove</HDG_Remove>
   <HDG_Remove_Desc>Take {0} off. Parts mounted on it come off with it.</HDG_Remove_Desc>

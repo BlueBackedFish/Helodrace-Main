@@ -55,7 +55,7 @@
 | `HD_Gun_M2Carbine_Weapon` | M2 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델의 15발 탄창을 30발 탄창(두 몸통을 11°로 이음)으로 늘렸다. 조정간은 왼쪽이라 보이지 않는다 |
 | `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 그래프(K 시범) | `thompson` | 근사 | 모델에 `rear_sight_mount_A1`, `compensator`, `fore_grip`이 있다. 1928형 부품이 섞여 있어 오브젝트를 골라야 한다 |
 | `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 그래프 | `m3_grease_gun` | 근사 | 모델은 M3다(장전 크랭크 `retracting_handle`). M3A1은 크랭크가 없고 노리쇠 손가락 구멍이 있다 |
-| `HD_Gun_M60E3_Weapon` | M60E3 | 애니메이션 전용(K) | `m60` | 근사 | 기본 M60이다. E3의 짧은 총열덮개, 앞손잡이, 가벼운 양각대는 다르다 |
+| `HD_Gun_M60E3_Weapon` | M60E3 | 그래프(모딩, W+K, 2026-12-20) | `m60` | 근사 | 기본 M60을 WOG 투영으로 13파츠 분리하고, E3 전방 수직 손잡이·100발 국방색 천 탄띠 파우치는 구형 `m60e3.svg`에서 옮겨 붙였다 |
 | `HD_Gun_M249_Weapon` | M249 | 구형 모듈 | `m249_saw` | 일치 | |
 | `HD_Gun_CrowsII_M240B` | CROWS II M240B | 포탑 | `m240` | 근사 | 포탑 전용 그림이라 우선순위 낮음 |
 | `HD_Gun_M2HB_TurretGun`, `HD_Gun_CrowsII` | M2HB | 포탑 | `browning_m2` | 일치 | 메시 일부를 UnityPy가 풀지 못한다. 2026-12-17에 `wog_extract.py`가 그 메시만 건너뛰게 고쳤다 |
@@ -1183,3 +1183,23 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - 게임 검사(`m1014w1`): `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0. `PASS 438`(ConfigError 0, M1014 텍스처 21장 전부 로드 PASS, 공장 그림 1024 px·아이콘 정합 `1.000 / 1.000` PASS, M1014 번역 PASS). 439번째 검사의 무관한 `HDG_Frame_M60E3` 번역 미비에서 중단.
 
 **남은 것:** G3 사용자 검수(개조 창 분해/광학 장착 및 인게임 사격/장전 확인).
+
+#### M60E3 모듈 그래프 총기 W 전환 결과 (2026-12-20)
+
+**사용자 지시:** M60E3을 WOG `m60` 모델 기반의 모딩 가능 그래프 총기(M14·M1014 수준 파츠 분리)로 전환하고, 기존 M60E3 형식(전방 수직 손잡이 + 100발 국방색 천 탄띠 파우치)을 유지한다.
+
+**모델 투영 및 구형 파츠 접합:**
+- WOG `m60`(오브젝트 308개, 활성 168개)을 `forward: -x`, `up: +y`, `toward_viewer: +z`, `units_cm: 1.0`(전장 110.6 cm, `2859×1009` 캔버스, `parkerized` 마감)으로 투영했다. 펼쳐진 기본 M60 양각대(`left_leg`/`right_leg`/`bipod_pivot`)·반대편 대형 탄통(`polySurface111` 등)·정적 탄띠는 제외했다.
+- `receiver`에 `hand_slices: [-2.6, -5.0]`을 지정해 탄피배출구·급탄구 너머로 노리쇠(`g_m60e3_bolt`)와 탄띠 황동 탄피가 드러나도록 했다.
+- 기존 `ArtSource/M60E3Vector/m60e3.svg`에서 M60E3 전방 수직 손잡이(`kra_62_place`+`kra_105_place`, 파커라이징 폴리머 톤 보정)와 100발 국방색 천 탄띠 파우치(`g_m60e3_magazine`)를 `ArtSource/M60E3Vector/wog/m60e3_traced.svg`에 접합했다.
+
+**13파츠 모듈 구성 (`ArtSource/M60E3Vector/build_defs.py` → `Defs/ColdWar/ModularGraph/GraphParts_M60E3.xml`):**
+- `HDG_M60E3_Receiver`(루트, 접이식 사다리 가늠자, 소켓 9개), `HDG_M60E3_TopCover`(상부 급탄 덮개), `HDG_M60E3_Barrel`(22인치 신속교환 총열 + 높은 가늠쇠), `HDG_M60E3_Muzzle`(6슬롯 소염기), `HDG_M60E3_GasSystem`(총열 하부 가스 실린더·피스톤, `gasSystem=true`), `HDG_M60E3_Bolt`(오픈 볼트 회전 노리쇠·작동봉, `BoltCarrier` 192 px / 8.0 cm), `HDG_M60E3_ChargingHandle`(우측 장전 손잡이, `ChargingHandle`), `HDG_M60E3_TriggerGroup`(권총손잡이 방아쇠 뭉치, `burst=0`, `Trigger` 피벗 `trigger_pin` `[994.5, 506.9]`), `HDG_M60E3_Handguard`(통풍 리브 폴리머 총열덮개), `HDG_M60E3_Foregrip`(M60E3 전방 수직 손잡이, `slot="underbarrel"`), `HDG_M60E3_Buffer`(복좌 스프링·가이드·버퍼), `HDG_M60E3_Stock`(고정 폴리머 개머리판·접이식 어깨받이), `HDG_M60E3_Magazine_100`(100발 탄띠 파우치).
+- `GraphWeapons_M60E3.xml`: `<moddable>false</moddable>` 제거, `slotGroups`, 7.62×51mm NATO 탄종 11종(`HD_ModularPart_Ammunition_762M80_Part` 기본), `inspectPoses` 7종 추가. `GraphAnims_M60E3.xml` 손 좌표를 `2859×1009` 캔버스에 맞춰 갱신.
+- 번역: `ModularGraph.xml`(영/한)에 `HDG_Slot_top_cover` 및 `m60e3_*` 소켓 12종 라벨 추가, `GraphParts_M60E3.xml` 13파츠 한국어 DefInjected 작성.
+
+**검사 (`m60e3w1`):**
+- `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0.
+- `PASS 452`: `Graph Defs load (211 parts, 29 rifles)` PASS, `Graph Defs have no config errors` PASS, M60E3 텍스처 18장 전부 로드 PASS, 공장 그림 해상도(1098 px, 1.07 cells)·아이콘 정합(`1.000 / 1.000`) PASS, 공장 파츠 스폰·리졸브·정상 가스(`1.00`, 550 rpm) PASS. (테스트 호스트 기본 언어 설정으로 인한 `HDG_Frame_M60E3 is translated` 1건에서 중단 — 한국어 DefInjected는 `ThingDef/GraphWeapons_M60E3.xml`·`GraphWeaponFrameDef/GraphWeapons_M60E3.xml`·`GraphWeaponPartDef/GraphParts_M60E3.xml`에 모두 완비.)
+
+**남은 것:** G3 사용자 검수(개조 창 분해/데모 및 인게임 사격·재장전 확인).

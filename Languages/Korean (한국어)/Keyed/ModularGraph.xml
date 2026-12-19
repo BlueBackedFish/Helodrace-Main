@@ -67,6 +67,7 @@
   <HDG_Slot_hammer>공이치기</HDG_Slot_hammer>
   <HDG_Slot_hammer_spring>해머 스프링</HDG_Slot_hammer_spring>
   <HDG_Slot_grip_safety>손잡이 안전장치</HDG_Slot_grip_safety>
+  <HDG_Slot_top_cover>상부 급탄 덮개</HDG_Slot_top_cover>
   <HDG_Slot_ammunition>탄종</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>장전됨</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>장전 가능</HDG_Ammo_Available>
@@ -123,6 +124,18 @@
   <HDG_Socket_m14_ebr_stock_tube>EBR 신축 개머리판 안내 홈</HDG_Socket_m14_ebr_stock_tube>
   <HDG_Socket_m14_picatinny_top>EBR 상부 피카티니 레일</HDG_Socket_m14_picatinny_top>
   <HDG_Socket_m14_rmr_footprint>RM33 반사 조준경 장착면</HDG_Socket_m14_rmr_footprint>
+  <HDG_Socket_m60e3_top_cover>총몸 급탄 덮개 경첩</HDG_Socket_m60e3_top_cover>
+  <HDG_Socket_m60e3_barrel>총몸 신속교환 총열 결합부</HDG_Socket_m60e3_barrel>
+  <HDG_Socket_m60e3_muzzle>M60E3 총구 나사산</HDG_Socket_m60e3_muzzle>
+  <HDG_Socket_m60e3_gas_system>총열 가스 실린더 거치부</HDG_Socket_m60e3_gas_system>
+  <HDG_Socket_m60e3_bolt>총몸 노리쇠·작동봉 통로</HDG_Socket_m60e3_bolt>
+  <HDG_Socket_m60e3_charging_handle>총몸 장전 손잡이 안내 홈</HDG_Socket_m60e3_charging_handle>
+  <HDG_Socket_m60e3_trigger_group>총몸 방아쇠 뭉치 결합부</HDG_Socket_m60e3_trigger_group>
+  <HDG_Socket_m60e3_handguard>총몸 총열덮개 결합부</HDG_Socket_m60e3_handguard>
+  <HDG_Socket_m60e3_foregrip>총열덮개 전방 손잡이 고정부</HDG_Socket_m60e3_foregrip>
+  <HDG_Socket_m60e3_buffer>총몸 복좌 스프링 안내 통로</HDG_Socket_m60e3_buffer>
+  <HDG_Socket_m60e3_stock>총몸 개머리판 결합부</HDG_Socket_m60e3_stock>
+  <HDG_Socket_m60e3_magwell>총몸 탄통 걸이</HDG_Socket_m60e3_magwell>
 
   <HDG_Remove>제거</HDG_Remove>
   <HDG_Remove_Desc>{0}을(를) 떼어 냅니다. 여기에 장착된 파츠도 함께 빠집니다.</HDG_Remove_Desc>
