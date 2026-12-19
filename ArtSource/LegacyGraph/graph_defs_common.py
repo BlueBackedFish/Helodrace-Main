@@ -11,11 +11,11 @@ import os
 from xml.sax.saxutils import escape
 
 
-def L(part_key, role, motion=None, pivot=None, sourceRect=None, rotation=0.0, offsetAdjust=(0, 0), swing=None):
-    """One drawn layer: manifest key, draw-order role, optional motion and pivot (and the swing in degrees
-    of a BoltHandle or Lever layer)."""
+def L(part_key, role, motion=None, pivot=None, sourceRect=None, rotation=0.0, offsetAdjust=(0, 0), swing=None, travel=None):
+    """One drawn layer: manifest key, draw-order role, optional motion, pivot, swing (degrees) and
+    linear travel (canvas pixels, e.g. straight-pull trigger)."""
     return {
-        "key": part_key, "role": role, "motion": motion, "pivot": pivot, "swing": swing,
+        "key": part_key, "role": role, "motion": motion, "pivot": pivot, "swing": swing, "travel": travel,
         "sourceRect": sourceRect, "rotation": rotation, "offsetAdjust": offsetAdjust,
     }
 
@@ -80,6 +80,8 @@ def _write_layers(lines, field, layers, manifest_parts, tex, layer_order):
             lines.append(f'        <pivot>{fmt_pt(lay["pivot"])}</pivot>')
         if lay.get("swing"):
             lines.append(f'        <swing>{lay["swing"]:g}</swing>')
+        if lay.get("travel"):
+            lines.append(f'        <travel>{lay["travel"]:g}</travel>')
         lines.append('      </li>')
     lines.append(f'    </{field}>')
 

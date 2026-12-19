@@ -59,7 +59,7 @@
 | `HD_Gun_M249_Weapon` | M249 | 구형 모듈 | `m249_saw` | 일치 | |
 | `HD_Gun_CrowsII_M240B` | CROWS II M240B | 포탑 | `m240` | 근사 | 포탑 전용 그림이라 우선순위 낮음 |
 | `HD_Gun_M2HB_TurretGun`, `HD_Gun_CrowsII` | M2HB | 포탑 | `browning_m2` | 일치 | 메시 일부를 UnityPy가 풀지 못한다. 2026-12-17에 `wog_extract.py`가 그 메시만 건너뛰게 고쳤다 |
-| `HD_Gun_M1911_Weapon` | Ironfang M1911 | 애니메이션 전용(W, 2026-12-19) | `colt_1911` | 일치 | W 전환 완료(M1911A1형: 곡면 메인스프링 하우징·랜야드 고리·스퍼 해머·호두나무 그립). 슬라이드를 보어 중심선에서 분할(`slide`/`slide_inner`)해 닫힌 배출구 안 총열이 드러남. 틸팅 총열·슬라이드 멈치 회전은 권총 코드(Step 4) 추가 후 연결 |
+| `HD_Gun_M1911_Weapon` | Ironfang M1911 | 그래프(모딩, W, 2026-12-19) | `colt_1911` | 일치 | 모딩 가능 그래프 총기(8파츠: 프레임·슬라이드·총열·공이치기·그립 안전장치·방아쇠·호두나무 그립·7발 탄창). 외장 공이치기 각도(`swing`), 직선 후퇴 방아쇠(`travel`), 그립 안전장치(`GripSafety`) C# 구현 |
 | `HD_Gun_Glock19Gen5_Weapon` | Glock 19 Gen5 | 구형 | `glock_19` | 근사 | 모델 세대는 확인해야 한다(Gen5는 손가락 홈이 없다) |
 | `HD_Gun_MP5_Weapon` | MP5 | 구형 모듈 | `mp5`, `hk_mp5k` | 일치 / 근사 | `mp5`는 접는 개머리판(A3)이고 레이저·조준경은 `custom_` |
 | `HD_Gun_ColtSAA_Weapon` | Ironfang SAA | 구형 | `colt_saa` | 일치 | 회전 탄창 리볼버라 새 모션이 필요하다 |
@@ -1121,3 +1121,31 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - **G3 사용자 검수가 아직이다.**
 - 틸팅 총열(`TiltingBarrel`)·슬라이드 멈치 회전(`HoldLever`)·그립 안전장치 회전·권총 전용 파지 규칙은 권총 그래프 코드(Step 4) 구현 후 연결한다.
 - 작업 트리의 `SprMThree` 미커밋 오류가 정리된 뒤 전체 ModularGraph 게임 검사(`COMPLETE`)를 한 번 더 돌려 확인한다.
+
+#### M1911 모듈 총기 전환·해머/그립세이프티/트리거 구현 결과 (2026-12-19)
+
+**사용자 지시:** M1911을 M4A1·M14 같은 모딩 가능 그래프 총기로 전환하고, 해머(`Hammer`)·그립 안전장치(`GripSafety`)·직선 후퇴 방아쇠(`Trigger`) 동작을 구현한다.
+
+**C# 그래프 모션 구현:**
+- `GraphPartMotion.GripSafety` 추가(`GraphWeaponDefs.cs`, `GraphWeaponAnimator.cs`, `GraphWeaponWorldRenderer.cs`, `CompGraphModularWeapon.cs`, `Dialog_GraphModularWeapon.cs`, `GraphWeaponOutline.cs`):
+  - 맵에서 폰이 장비 중(`ParentHolder is Pawn_EquipmentTracker`)이면 `pose.gripSafety = 1`로 피벗(`Safety_lock` 축) 둘레로 `swing`(-9°)만큼 손잡이 안쪽으로 눌리고, 바닥에 놓이면 `0`으로 복귀한다. 개조 창에서는 격발·`TriggerPull` 데모 중 눌린다. `IsDynamicMotion`에 포함해 외곽선이 함께 움직인다.
+- `GraphPartMotion.Hammer` 회전각 일반화(`GraphPartLayer.swing`):
+  - `GraphWeaponAnimator.HammerDrawAngle(fall, swing)`: `swing`이 0이면 기존 AR-15 기본값 90°(-90° 코킹~0° 격발)를 유지하고, 지정하면 해당 각도(M1911 `swing = 55`, -55° 코킹~0° 격발)를 사용한다.
+- `GraphPartMotion.Trigger` 직선 후퇴 지원(`GraphPartLayer.travel`):
+  - `travel`이 0이 아니면 회전 대신 `TriggerPullRatio(triggerAngle) * travel`(M1911 `travel = 8` px)만큼 뒤로 직선 이동한다. `travel != 0`인 트리거는 `pivot`을 요구하지 않는다(`ConfigErrors`).
+- `graph_defs_common.py`: `L(..., travel=...)`와 `<travel>` XML 출력 추가.
+
+**모듈 파츠 구성 (`ArtSource/M1911Vector/build_defs.py` → `Defs/GreatWar/ModularGraph/GraphParts_M1911.xml`):**
+- WOG 투영 SVG(`ArtSource/M1911Vector/wog/m1911_traced.svg`)에서 파츠별 텍스처 16장을 추출하고 `HDG_M1911_Assembled.png`(1024×1024, 0.4 배율)을 합성했다.
+- 8개 독립 모딩 파츠: `HDG_M1911_Frame`(루트, 소켓 7개), `HDG_M1911_Slide`(슬라이드 앞·뒤 2층 `BoltCarrier`, 기계식 조준기), `HDG_M1911_Barrel`(5인치, 총구 소켓), `HDG_M1911_Hammer`(`Hammer`, 피벗 `[177.2, 185.0]`, `swing 55`), `HDG_M1911_GripSafety`(`GripSafety`, 피벗 `[150.3, 199.8]`, `swing -9`), `HDG_M1911_Trigger`(`Trigger`, `travel 8`), `HDG_M1911_Grips_Walnut`, `HDG_M1911_Magazine_7`(7발).
+- `GraphWeapons_M1911.xml`: `<moddable>false</moddable>` 제거, `slotGroups`(`receiver`/`barrel`/`furniture`/`ammo`), `defaultAmmo`·`ammunition`(.45 ACP FMJ), `inspectPoses`(슬라이드 `CarrierHold`, 총열/해머/그립 안전장치/트리거 `TriggerPull`, 탄창 하방 탈착) 추가. `GraphAnims_M1911.xml` 손 좌표를 `749×541` 캔버스(`bore_y 135`)에 맞춰 +51 px 보정.
+- 번역: `Languages/English/Keyed/ModularGraph.xml`·`Languages/Korean (한국어)/Keyed/ModularGraph.xml`에 `HDG_Slot_slide`, `HDG_Slot_hammer`, `HDG_Slot_grip_safety` 추가 및 8개 파츠 한국어 DefInjected 작성.
+
+**검사 (`m1911mod3`):**
+- `Helodrace.dll`·`ModularGraphChecks.dll` 빌드: 경고 0, 오류 0.
+- `Graph Defs load (186 parts, 28 rifles)` PASS, `Graph Defs have no config errors` PASS.
+- M1911 텍스처 16개 전부 로드 PASS, `HDG_Frame_M1911` 공장 그림 해상도(1024 px)·아이콘 정합(1.000 / 1.000) PASS, M1911 번역 검사 PASS, `Player.log` M1911 오류 0건(413번째 검사의 무관한 `HDG_Frame_M60E3` 번역 미비에서 중단).
+
+**남은 것:**
+- **G3 사용자 검수** (개조 창에서 슬라이드·해머·그립 안전장치·방아쇠·탄창 분해/데모 및 인게임 사격/파지 확인).
+- 추후 틸팅 총열(`TiltingBarrel`)·슬라이드 멈치 회전(`HoldLever`) 추가 시 `HDG_M1911_Barrel`과 슬라이드 멈치에 연결한다.

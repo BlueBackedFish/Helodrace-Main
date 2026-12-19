@@ -62,6 +62,9 @@
   <HDG_Slot_chassis>Stock / chassis</HDG_Slot_chassis>
   <HDG_Slot_stock_adapter>Buttstock adapter</HDG_Slot_stock_adapter>
   <HDG_Slot_top_rail>Top rail</HDG_Slot_top_rail>
+  <HDG_Slot_slide>Slide</HDG_Slot_slide>
+  <HDG_Slot_hammer>Hammer</HDG_Slot_hammer>
+  <HDG_Slot_grip_safety>Grip safety</HDG_Slot_grip_safety>
   <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>

@@ -1,9 +1,9 @@
 {
   "weapon": "M1911",
-  "source": "ArtSource/M1911Vector/m1911.svg",
+  "source": "ArtSource/M1911Vector/wog/m1911_traced.svg",
   "canvas_px": [
-    748,
-    439
+    749,
+    541
   ],
   "scale_px_per_cm": 24.04592,
   "picatinny_pitch_px": 24.0,
@@ -11,90 +11,171 @@
     "overall_length": {
       "cm": 22.8
     },
-    "source": "WOG model colt_1911, mainspring housing/lanyard to barrel muzzle"
+    "source": "WOG model colt_1911 (no published length given)"
   },
   "legacyScale": 2.3165,
   "parts": {
-    "g_m1911_body": {
-      "file": "HDG_M1911_Body.png",
-      "x": 103,
-      "y": 100,
-      "w": 432,
-      "h": 292,
-      "method": "K",
-      "notes": "legacy shapes [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]"
-    },
-    "g_m1911_fixed_1": {
-      "file": "HDG_M1911_Fixed1.png",
+    "g_m1911_barrel": {
+      "file": "HDG_M1911_Barrel.png",
       "x": 315,
-      "y": 60,
+      "y": 111,
+      "w": 335,
+      "h": 86,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_barrel_inner": {
+      "file": "HDG_M1911_BarrelInner.png",
+      "x": 315,
+      "y": 111,
       "w": 335,
       "h": 79,
-      "method": "K",
-      "notes": "legacy shapes [0, 1, 2]"
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
-    "g_m1911_fixed_2": {
-      "file": "HDG_M1911_Fixed2.png",
-      "x": 98,
-      "y": 89,
-      "w": 437,
-      "h": 303,
-      "method": "K",
-      "notes": "legacy shapes [13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]"
+    "g_m1911_chamber_round": {
+      "file": "HDG_M1911_ChamberRound.png",
+      "x": 316,
+      "y": 119,
+      "w": 80,
+      "h": 32,
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
-    "g_m1911_fixed_3": {
-      "file": "HDG_M1911_Fixed3.png",
+    "g_m1911_follower": {
+      "file": "HDG_M1911_Follower.png",
+      "x": 146,
+      "y": 157,
+      "w": 164,
+      "h": 276,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_grip_safety": {
+      "file": "HDG_M1911_GripSafety.png",
       "x": 104,
-      "y": 60,
-      "w": 546,
-      "h": 194,
-      "method": "K",
-      "notes": "legacy shapes [39, 40, 41, 42, 43, 44, 45]"
+      "y": 188,
+      "w": 95,
+      "h": 117,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_grips": {
+      "file": "HDG_M1911_Grips.png",
+      "x": 123,
+      "y": 181,
+      "w": 166,
+      "h": 254,
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
     "g_m1911_hammer": {
       "file": "HDG_M1911_Hammer.png",
       "x": 127,
-      "y": 68,
+      "y": 119,
       "w": 72,
       "h": 201,
-      "method": "K",
-      "notes": "legacy shapes [36, 37, 38]"
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
     "g_m1911_magazine": {
       "file": "HDG_M1911_Magazine.png",
       "x": 140,
-      "y": 96,
+      "y": 147,
       "w": 170,
       "h": 293,
-      "method": "K",
-      "notes": "legacy shapes [5, 6, 7, 8, 9, 10, 11, 12, 27, 28]"
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_magazine_rounds": {
+      "file": "HDG_M1911_MagazineRounds.png",
+      "x": 179,
+      "y": 155,
+      "w": 128,
+      "h": 176,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_op_rod_spring": {
+      "file": "HDG_M1911_OpRodSpring.png",
+      "x": 382,
+      "y": 156,
+      "w": 252,
+      "h": 45,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_receiver": {
+      "file": "HDG_M1911_Receiver.png",
+      "x": 103,
+      "y": 155,
+      "w": 432,
+      "h": 288,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_receiver_inner": {
+      "file": "HDG_M1911_ReceiverInner.png",
+      "x": 98,
+      "y": 140,
+      "w": 437,
+      "h": 303,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_safety": {
+      "file": "HDG_M1911_Safety.png",
+      "x": 140,
+      "y": 172,
+      "w": 67,
+      "h": 56,
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
     "g_m1911_slide": {
       "file": "HDG_M1911_Slide.png",
       "x": 158,
-      "y": 48,
+      "y": 99,
       "w": 489,
       "h": 101,
-      "method": "K",
-      "notes": "legacy shapes [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]"
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
     "g_m1911_slide_inner": {
       "file": "HDG_M1911_SlideInner.png",
       "x": 159,
-      "y": 48,
+      "y": 99,
       "w": 488,
       "h": 101,
-      "method": "K",
-      "notes": "legacy shapes [29, 30, 31, 32, 33, 34, 35]"
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_slide_stop": {
+      "file": "HDG_M1911_SlideStop.png",
+      "x": 285,
+      "y": 168,
+      "w": 93,
+      "h": 28,
+      "method": "W",
+      "notes": "traced from the WOG model"
     },
     "g_m1911_trigger": {
       "file": "HDG_M1911_Trigger.png",
       "x": 193,
-      "y": 155,
-      "w": 147,
+      "y": 206,
+      "w": 146,
       "h": 62,
-      "method": "K",
-      "notes": "legacy shapes [46]"
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_trigger_group": {
+      "file": "HDG_M1911_TriggerGroup.png",
+      "x": 121,
+      "y": 151,
+      "w": 96,
+      "h": 271,
+      "method": "W",
+      "notes": "traced from the WOG model"
     }
   }
 }

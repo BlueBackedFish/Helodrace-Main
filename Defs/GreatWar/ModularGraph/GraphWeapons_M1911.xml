@@ -30,8 +30,6 @@
     <label>Ironfang M1911</label>
     <weapon>HD_Gun_M1911_Weapon</weapon>
     <family>M1911</family>
-    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
-    <moddable>false</moddable>
     <roundsPerMinute>450</roundsPerMinute>
     <internalStats>
       <recoilImpulse>2</recoilImpulse>
@@ -45,7 +43,7 @@
       <naturalSupport>0.05</naturalSupport>
       <massPositionMeters>0</massPositionMeters>
     </internalStats>
-    <!-- The slide inner's run (anim_spec.json travel_cm, 4.30 cm). -->
+    <!-- Slide rearward stroke (4.30 cm on 24.04592 px/cm canvas). -->
     <carrierTravel>103.4</carrierTravel>
     <automaticBurstShots>5</automaticBurstShots>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_45ACP</casingTexPath>
@@ -59,9 +57,99 @@
       <velocityMs>253</velocityMs>
       <bulletLengthMm>17</bulletLengthMm>
     </cartridge>
+    <slotGroups>
+      <li>
+        <key>receiver</key>
+        <slots>
+          <li>receiver</li>
+          <li>slide</li>
+          <li>hammer</li>
+          <li>grip_safety</li>
+          <li>trigger_group</li>
+          <li>magazine</li>
+        </slots>
+      </li>
+      <li>
+        <key>barrel</key>
+        <slots>
+          <li>barrel</li>
+          <li>muzzle</li>
+        </slots>
+      </li>
+      <li>
+        <key>furniture</key>
+        <slots>
+          <li>pistol_grip</li>
+        </slots>
+      </li>
+      <li>
+        <key>ammo</key>
+        <slots>
+          <li>ammunition</li>
+        </slots>
+      </li>
+    </slotGroups>
+    <defaultAmmo>HD_ModularPart_Ammunition_45ACPM1911_Part</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_ModularPart_Ammunition_45ACPM1911_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_45ACPM1911</roundTexPath><boreMm>11.43</boreMm><roundRotation>90</roundRotation><roundSize>29,76</roundSize><roundSourceRect>115,91,26,66</roundSourceRect></li>
+    </ammunition>
+    <inspectPoses>
+      <li>
+        <slot>slide</slot>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades>
+          <li>slide</li>
+        </fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>hammer</slot>
+        <fades>
+          <li>slide</li>
+        </fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>grip_safety</slot>
+        <fades>
+          <li>pistol_grip</li>
+        </fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades>
+          <li>pistol_grip</li>
+        </fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>magazine</slot>
+        <moves>
+          <li>
+            <slot>magazine</slot>
+            <direction>-0.3,0.95</direction>
+            <fraction>0.7</fraction>
+          </li>
+        </moves>
+      </li>
+    </inspectPoses>
     <defaultParts>
-      <li>HDG_M1911_Body</li>
-      <li>HDG_M1911_Magazine</li>
+      <li>HDG_M1911_Frame</li>
+      <li>HDG_M1911_Slide</li>
+      <li>HDG_M1911_Barrel</li>
+      <li>HDG_M1911_Hammer</li>
+      <li>HDG_M1911_GripSafety</li>
+      <li>HDG_M1911_Trigger</li>
+      <li>HDG_M1911_Grips_Walnut</li>
+      <li>HDG_M1911_Magazine_7</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
 </Defs>
