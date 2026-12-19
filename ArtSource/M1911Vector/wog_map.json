@@ -124,9 +124,14 @@
       "Right_grip_screw_2"
     ],
     "g_m1911_hammer": [
-      "Hammer",
+      "Hammer"
+    ],
+    "g_m1911_hammer_spring": [
       "Hummer_strut",
-      "Hummer_strut_pin"
+      "Hummer_strut_pin",
+      "Mainspring",
+      "Mainspring_cap",
+      "Mainspring_cap_pin"
     ],
     "g_m1911_magazine": [
       "Magazine_base_plate",
@@ -140,8 +145,10 @@
       "case_6",
       "case_7"
     ],
-    "g_m1911_op_rod_spring": [
-      "Recoil_spring",
+    "g_m1911_recoil_spring": [
+      "Recoil_spring"
+    ],
+    "g_m1911_recoil_guide": [
       "Recoil_spring_guid"
     ],
     "g_m1911_receiver": [
@@ -150,9 +157,6 @@
       "Magazine_Catch",
       "Magazine_Catch_Lock",
       "Magazine_Catch_Spring",
-      "Mainspring",
-      "Mainspring_cap",
-      "Mainspring_cap_pin",
       "Mainspring_housing",
       "Pin",
       "Plunger_spring",
@@ -242,12 +246,17 @@
     "parts": {
       "g_m1911_receiver": {
         "round_columns": [
-          "Mainspring_cap_pin",
           "Plunger_spring"
         ],
         "cylinder": [
           "Safety_lock_plunger",
           "Slide_stop_plunger"
+        ]
+      },
+      "g_m1911_hammer_spring": {
+        "round_columns": [
+          "Mainspring",
+          "Mainspring_cap_pin"
         ]
       },
       "g_m1911_grips": {
@@ -263,22 +272,22 @@
             "inside": [
               [
                 176,
-                291
+                241
               ],
               [
                 216,
-                291
+                241
               ],
               [
-                218,
-                291
+                217,
+                241
               ],
               [
-                258,
-                291
+                257,
+                241
               ],
               [
-                258,
+                257,
                 0
               ],
               [
@@ -296,22 +305,22 @@
             "inside": [
               [
                 176,
-                291
+                241
               ],
               [
                 216,
-                291
+                241
               ],
               [
-                218,
-                291
+                217,
+                241
               ],
               [
-                258,
-                291
+                257,
+                241
               ],
               [
-                258,
+                257,
                 0
               ],
               [
@@ -336,10 +345,12 @@
           "Firing_pin_spring"
         ]
       },
-      "g_m1911_op_rod_spring": {
+      "g_m1911_recoil_spring": {
         "round_columns": [
           "Recoil_spring"
-        ],
+        ]
+      },
+      "g_m1911_recoil_guide": {
         "cylinder": [
           "Recoil_spring_guid"
         ]
@@ -438,13 +449,15 @@
       "g_m1911_chamber_round",
       "g_m1911_follower",
       "g_m1911_magazine_rounds",
-      "g_m1911_op_rod_spring",
       "g_m1911_receiver_inner",
       "g_m1911_magazine",
+      "g_m1911_hammer_spring",
+      "g_m1911_grip_safety",
+      "g_m1911_recoil_guide",
+      "g_m1911_recoil_spring",
+      "g_m1911_safety",
       "g_m1911_slide_inner",
       "g_m1911_hammer",
-      "g_m1911_grip_safety",
-      "g_m1911_safety",
       "g_m1911_barrel",
       "g_m1911_slide_stop",
       "g_m1911_trigger",
@@ -464,7 +477,6 @@
       "Firing_pin_spring": 1,
       "Housing_pin": 5,
       "Barrel_bushing": 5,
-      "Mainspring_cap": 1,
       "Extractor": 5,
       "Hammer": 2,
       "Rear_sight": 4,
@@ -545,7 +557,7 @@
       "slices Slide: top level 4 (hand)",
       "slices Frame: top level 3 (hand)",
       "slices Barrel: top level 3 (hand)",
-      "draw order: 347 wrongly covered px, moving parts counted x3 (painter's vote order: 347)",
+      "draw order: 349 wrongly covered px, moving parts counted x3 (painter's vote order: 349)",
       "cut_behind: g_m1911_grips cut where g_m1911_receiver is nearer (60 px)",
       "paint: legacy wood tones (luminance 97 light, 73 dark) as steps 3 / 1 along a line of 2 points over 83 columns, on Left_grip, Right_grip",
       "paint: Right_grip set by hand ({\"levels\": [3, 3], \"recess\": false})",
@@ -554,7 +566,6 @@
       "flat_levels Firing_pin_spring = 1 (own depth step 2; met Slide z 0.1..0.5 in step 2 along 21 of 40 border px)",
       "flat_levels Housing_pin = 5 (own depth step 4; met Mainspring_housing in step 4 along 36 of 38 border px)",
       "flat_levels Barrel_bushing = 5 (own depth step 4; met Slide z 0.1..0.5 in step 2 along 36 of 37 border px)",
-      "flat_levels Mainspring_cap = 1 (own depth step 2; met Mainspring in step 2 along 29 of 36 border px)",
       "flat_levels Extractor = 5 (own depth step 4; met Slide z 0.9..1.3 in step 4 along 24 of 24 border px)",
       "flat_levels Hammer = 2 (own depth step 3; met Slide z 0.5..0.9 in step 3 along 24 of 24 border px)",
       "flat_levels Rear_sight = 4 (own depth step 4; met Slide z 0.5..0.9 in step 3 along 12 of 24 border px)",

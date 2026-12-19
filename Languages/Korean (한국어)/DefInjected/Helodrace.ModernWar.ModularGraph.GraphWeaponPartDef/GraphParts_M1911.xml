@@ -9,8 +9,14 @@
   <HDG_M1911_Barrel.label>M1911 5인치 총열</HDG_M1911_Barrel.label>
   <HDG_M1911_Barrel.description>이중 폐쇄 돌기와 스윙 링크가 달린 5인치 .45 ACP 강철 총열입니다.</HDG_M1911_Barrel.description>
 
+  <HDG_M1911_RecoilSpring.label>M1911 슬라이드 스프링</HDG_M1911_RecoilSpring.label>
+  <HDG_M1911_RecoilSpring.description>총열 아래에서 슬라이드 후퇴 시 압축되어 슬라이드를 전진 복귀시키는 복좌 스프링과 가이드 로드입니다.</HDG_M1911_RecoilSpring.description>
+
   <HDG_M1911_Hammer.label>M1911 스퍼 공이치기</HDG_M1911_Hammer.label>
   <HDG_M1911_Hammer.description>슬라이드 후퇴 시 젖혀지고 격발 시 앞으로 떨어져 공이를 때리는 외장 스퍼 공이치기입니다.</HDG_M1911_Hammer.description>
+
+  <HDG_M1911_HammerSpring.label>M1911 해머 스프링</HDG_M1911_HammerSpring.label>
+  <HDG_M1911_HammerSpring.description>공이치기 스트럿과 메인스프링 캡을 통해 공이치기에 격발 장력을 전달하는 메인스프링 뭉치입니다.</HDG_M1911_HammerSpring.description>
 
   <HDG_M1911_GripSafety.label>M1911 손잡이 안전장치</HDG_M1911_GripSafety.label>
   <HDG_M1911_GripSafety.description>손잡이 뒤쪽에서 사수의 손바닥에 눌려야 방아쇠가 당겨지는 수동형 그립 안전장치입니다.</HDG_M1911_GripSafety.description>

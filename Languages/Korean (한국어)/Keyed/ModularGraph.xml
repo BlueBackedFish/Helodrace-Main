@@ -63,7 +63,9 @@
   <HDG_Slot_stock_adapter>개머리판 어댑터</HDG_Slot_stock_adapter>
   <HDG_Slot_top_rail>상부 레일</HDG_Slot_top_rail>
   <HDG_Slot_slide>슬라이드</HDG_Slot_slide>
+  <HDG_Slot_recoil_spring>슬라이드 스프링</HDG_Slot_recoil_spring>
   <HDG_Slot_hammer>공이치기</HDG_Slot_hammer>
+  <HDG_Slot_hammer_spring>해머 스프링</HDG_Slot_hammer_spring>
   <HDG_Slot_grip_safety>손잡이 안전장치</HDG_Slot_grip_safety>
   <HDG_Slot_ammunition>탄종</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>장전됨</HDG_Ammo_Loaded>

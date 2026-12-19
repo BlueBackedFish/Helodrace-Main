@@ -1149,3 +1149,18 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 **남은 것:**
 - **G3 사용자 검수** (개조 창에서 슬라이드·해머·그립 안전장치·방아쇠·탄창 분해/데모 및 인게임 사격/파지 확인).
 - 추후 틸팅 총열(`TiltingBarrel`)·슬라이드 멈치 회전(`HoldLever`) 추가 시 `HDG_M1911_Barrel`과 슬라이드 멈치에 연결한다.
+
+#### M1911 해머·스프링 분리, 경사 탄창 장전, 슬라이드 방향 보정 결과 (2026-12-19)
+
+**사용자 피드백 반영:**
+- **해머 형상 분리**: `wog_map.json`의 `g_m1911_hammer`에서 `Hummer_strut`·`Hummer_strut_pin`을 빼고 순수 `Hammer`만 남겨 회전 시 스트럿 꼬리가 손잡이 밖으로 튀어나오지 않게 했다.
+- **해머 스프링·슬라이드 스프링 파츠 분리**:
+  - `HDG_M1911_HammerSpring` (`slot="hammer_spring"`): `Hummer_strut`·`Hummer_strut_pin`·`Mainspring`·`Mainspring_cap`·`Mainspring_cap_pin`을 별도 파츠로 분리.
+  - `HDG_M1911_RecoilSpring` (`slot="recoil_spring"`): `Recoil_spring_guid`(고정) + `Recoil_spring`(`motion="Spring"`, 슬라이드 후퇴 시 앞끝이 함께 압축)을 별도 파츠로 분리.
+- **슬라이드·탄창 착탈 방향 보정**: `SLIDE_SEAT`를 프레임 레일 높이(`(400, 139)`)로 내려 개조 창 착탈 시 슬라이드가 프레임 위로 올라가게 하고, `MAGWELL`을 탄창 삽입구 상단(`(255, 144)`)으로 옮겨 탄창이 손잡이 각도대로 아래로 빠지게 했다.
+- **탄창 장전 애니메이션(`GraphAnims_M1911.xml`)**: `Magazine_body` 메시에서 잰 12.9° 기울기(`dx/dy = -0.2294`)에 맞춰 `slot:magazine`의 `x` 트랙(`0 → -74 → -15 → 0`)과 `hand:left` 궤적을 동기화해 탄창이 프레임 앞쪽을 뚫지 않고 손잡이 통로를 따라 곧바로 빠지고 들어가게 고쳤다. `inspectPoses`의 탄창 이동 방향도 `-0.224,0.975`로 맞췄다.
+- **트리거 수평 운동**: `HDG_M1911_Trigger`는 `motion="Trigger"`, `travel=8`(피벗 없음)으로 회전 없이 뒤로 8 px 수평 이동한다(인게임 직접 테스트 시 `Helodrace.csproj` 빌드 반영 필요).
+
+**검사 (`m1911mod4`):**
+- `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0.
+- `PASS 415`(M1911 10파츠·19텍스처 전부 로드 PASS, 공장 그림 1024 px·아이콘 정합 `1.000 / 1.000` PASS, M1911 번역 PASS). 416번째 검사의 무관한 `HDG_Frame_M60E3` 번역 미비에서 중단.

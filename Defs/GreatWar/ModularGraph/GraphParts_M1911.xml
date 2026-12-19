@@ -8,59 +8,61 @@
     <family>M1911</family>
     <slot>receiver</slot>
     <requiredResearch><li>HelodSamiAutomaticPistol</li></requiredResearch>
-    <massKg>0.35</massKg>
+    <massKg>0.31</massKg>
     <required>true</required>
-    <ejectionPort>365,125</ejectionPort>
-    <chamberRound>340.5,97</chamberRound>
-    <firingHand>215,265</firingHand>
+    <ejectionPort>365,74</ejectionPort>
+    <chamberRound>340.5,46</chamberRound>
+    <firingHand>215,214</firingHand>
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_ReceiverInner</texPath>
-        <offset>98,140</offset>
+        <offset>98,89</offset>
         <size>437,303</size>
-        <layer>4</layer>
+        <layer>5</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Safety</texPath>
-        <offset>140,172</offset>
+        <offset>140,121</offset>
         <size>67,56</size>
-        <layer>9</layer>
+        <layer>10</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideStop</texPath>
-        <offset>285,168</offset>
+        <offset>285,117</offset>
         <size>93,28</size>
-        <layer>11</layer>
+        <layer>12</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_TriggerGroup</texPath>
-        <offset>121,151</offset>
+        <offset>121,100</offset>
         <size>96,271</size>
-        <layer>13</layer>
+        <layer>14</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Receiver</texPath>
-        <offset>103,155</offset>
+        <offset>103,104</offset>
         <size>432,288</size>
-        <layer>14</layer>
+        <layer>15</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m1911_slide</type><point>400,153</point></li>
-      <li><type>m1911_barrel</type><point>368,135</point></li>
-      <li><type>m1911_hammer</type><point>177.2,185</point></li>
-      <li><type>m1911_grip_safety</type><point>150.3,199.8</point></li>
-      <li><type>m1911_trigger</type><point>266,237</point></li>
-      <li><type>m1911_grip</type><point>206,308</point></li>
-      <li><type>m1911_magwell</type><point>190.7,430.6</point></li>
+      <li><type>m1911_slide</type><point>400,139</point></li>
+      <li><type>m1911_barrel</type><point>368,84</point></li>
+      <li><type>m1911_recoil_spring</type><point>430,127</point></li>
+      <li><type>m1911_hammer</type><point>177.2,134</point></li>
+      <li><type>m1911_hammer_spring</type><point>158,249</point></li>
+      <li><type>m1911_grip_safety</type><point>150.3,148.8</point></li>
+      <li><type>m1911_trigger</type><point>266,186</point></li>
+      <li><type>m1911_grip</type><point>206,257</point></li>
+      <li><type>m1911_magwell</type><point>255,144</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1911_Slide</defName>
     <label>M1911 slide</label>
-    <description>Blued steel pistol slide with fixed GI iron sights, barrel bushing, firing pin assembly, and right-side ejection port.</description>
+    <description>Blued steel pistol slide riding above the frame rails, with fixed GI iron sights, barrel bushing, firing pin assembly, and right-side ejection port.</description>
     <family>M1911</family>
     <slot>slide</slot>
     <actsAs><li>bolt</li></actsAs>
@@ -73,16 +75,16 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideInner</texPath>
-        <offset>159,99</offset>
+        <offset>159,48</offset>
         <size>488,101</size>
-        <layer>6</layer>
+        <layer>7</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Slide</texPath>
-        <offset>158,99</offset>
+        <offset>158,48</offset>
         <size>489,101</size>
-        <layer>16</layer>
+        <layer>17</layer>
         <motion>BoltCarrier</motion>
       </li>
     </layers>
@@ -90,7 +92,7 @@
       <li>
         <type>m1911_slide</type>
         <positions>true</positions>
-        <anchor>400,153</anchor>
+        <anchor>400,139</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -105,38 +107,72 @@
     <massKg>0.12</massKg>
     <barrelLengthInches>5</barrelLengthInches>
     <required>true</required>
-    <muzzle>648.2,135</muzzle>
+    <muzzle>648.2,84</muzzle>
     <internalStats><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.001</momentOfInertia></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_BarrelInner</texPath>
-        <offset>315,111</offset>
+        <offset>315,60</offset>
         <size>335,79</size>
         <layer>1</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Barrel</texPath>
-        <offset>315,111</offset>
+        <offset>315,60</offset>
         <size>335,86</size>
-        <layer>10</layer>
+        <layer>11</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1911_barrel</type>
         <positions>true</positions>
-        <anchor>368,135</anchor>
+        <anchor>368,84</anchor>
       </li>
     </parents>
     <sockets>
-      <li><type>m1911_muzzle</type><point>648.2,135</point></li>
+      <li><type>m1911_muzzle</type><point>648.2,84</point></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_RecoilSpring</defName>
+    <label>M1911 recoil spring</label>
+    <description>Helical steel recoil spring and GI guide rod seated under the barrel, compressing inside the slide tunnel to return the slide to battery.</description>
+    <family>M1911</family>
+    <slot>recoil_spring</slot>
+    <requiredResearch><li>HelodSamiAutomaticPistol</li></requiredResearch>
+    <massKg>0.03</massKg>
+    <required>true</required>
+    <internalStats><operatingReliability>0.001</operatingReliability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_RecoilGuide</texPath>
+        <offset>382,105</offset>
+        <size>111,45</size>
+        <layer>4</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_RecoilSpring</texPath>
+        <offset>393,112</offset>
+        <size>241,28</size>
+        <layer>4.5</layer>
+        <motion>Spring</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1911_recoil_spring</type>
+        <positions>true</positions>
+        <anchor>430,127</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1911_Hammer</defName>
     <label>M1911 spur hammer</label>
-    <description>External spur hammer with mainspring strut that cocks as the slide cycles and falls to strike the firing pin.</description>
+    <description>External spur hammer that cocks as the slide cycles and falls to strike the firing pin.</description>
     <family>M1911</family>
     <slot>hammer</slot>
     <requiredResearch><li>HelodSamiAutomaticPistol</li></requiredResearch>
@@ -146,11 +182,11 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Hammer</texPath>
-        <offset>127,119</offset>
-        <size>72,201</size>
-        <layer>7</layer>
+        <offset>127,68</offset>
+        <size>72,88</size>
+        <layer>8</layer>
         <motion>Hammer</motion>
-        <pivot>177.2,185</pivot>
+        <pivot>177.2,134</pivot>
         <swing>55</swing>
       </li>
     </layers>
@@ -158,7 +194,34 @@
       <li>
         <type>m1911_hammer</type>
         <positions>true</positions>
-        <anchor>177.2,185</anchor>
+        <anchor>177.2,134</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_HammerSpring</defName>
+    <label>M1911 hammer spring</label>
+    <description>Mainspring, cap, and hammer strut housed in the backstrap to drive the hammer forward.</description>
+    <family>M1911</family>
+    <slot>hammer_spring</slot>
+    <requiredResearch><li>HelodSamiAutomaticPistol</li></requiredResearch>
+    <massKg>0.02</massKg>
+    <required>true</required>
+    <internalStats><operatingReliability>0.001</operatingReliability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_HammerSpring</texPath>
+        <offset>124,126</offset>
+        <size>57,230</size>
+        <layer>7.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1911_hammer_spring</type>
+        <positions>true</positions>
+        <anchor>158,249</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -175,11 +238,11 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_GripSafety</texPath>
-        <offset>104,188</offset>
+        <offset>104,137</offset>
         <size>95,117</size>
-        <layer>8</layer>
+        <layer>9</layer>
         <motion>GripSafety</motion>
-        <pivot>150.3,199.8</pivot>
+        <pivot>150.3,148.8</pivot>
         <swing>-9</swing>
       </li>
     </layers>
@@ -187,7 +250,7 @@
       <li>
         <type>m1911_grip_safety</type>
         <positions>true</positions>
-        <anchor>150.3,199.8</anchor>
+        <anchor>150.3,148.8</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -206,9 +269,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Trigger</texPath>
-        <offset>193,206</offset>
+        <offset>193,155</offset>
         <size>146,62</size>
-        <layer>12</layer>
+        <layer>13</layer>
         <motion>Trigger</motion>
         <travel>8</travel>
       </li>
@@ -217,7 +280,7 @@
       <li>
         <type>m1911_trigger</type>
         <positions>true</positions>
-        <anchor>266,237</anchor>
+        <anchor>266,186</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -234,16 +297,16 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Grips</texPath>
-        <offset>123,181</offset>
+        <offset>123,130</offset>
         <size>166,254</size>
-        <layer>15</layer>
+        <layer>16</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1911_grip</type>
         <positions>true</positions>
-        <anchor>206,308</anchor>
+        <anchor>206,257</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -257,33 +320,33 @@
     <requiredResearch><li>HelodSamiAutomaticPistol</li></requiredResearch>
     <massKg>0.15</massKg>
     <capacity>7</capacity>
-    <magazineRound>252.7,132.7</magazineRound>
+    <magazineRound>252.7,81.7</magazineRound>
     <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Follower</texPath>
-        <offset>146,157</offset>
+        <offset>146,106</offset>
         <size>164,276</size>
         <layer>2</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_MagazineRounds</texPath>
-        <offset>179,155</offset>
+        <offset>179,104</offset>
         <size>128,176</size>
         <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Magazine</texPath>
-        <offset>140,147</offset>
+        <offset>140,96</offset>
         <size>170,293</size>
-        <layer>5</layer>
+        <layer>6</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1911_magwell</type>
         <positions>true</positions>
-        <anchor>190.7,430.6</anchor>
+        <anchor>255,144</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

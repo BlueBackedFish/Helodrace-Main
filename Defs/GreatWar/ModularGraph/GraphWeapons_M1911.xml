@@ -63,7 +63,9 @@
         <slots>
           <li>receiver</li>
           <li>slide</li>
+          <li>recoil_spring</li>
           <li>hammer</li>
+          <li>hammer_spring</li>
           <li>grip_safety</li>
           <li>trigger_group</li>
           <li>magazine</li>
@@ -107,9 +109,26 @@
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
+        <slot>recoil_spring</slot>
+        <fades>
+          <li>slide</li>
+        </fades>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
         <slot>hammer</slot>
         <fades>
           <li>slide</li>
+        </fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>hammer_spring</slot>
+        <fades>
+          <li>receiver</li>
+          <li>pistol_grip</li>
         </fades>
         <demo>TriggerPull</demo>
         <keepWhileFiring>true</keepWhileFiring>
@@ -135,7 +154,7 @@
         <moves>
           <li>
             <slot>magazine</slot>
-            <direction>-0.3,0.95</direction>
+            <direction>-0.224,0.975</direction>
             <fraction>0.7</fraction>
           </li>
         </moves>
@@ -145,7 +164,9 @@
       <li>HDG_M1911_Frame</li>
       <li>HDG_M1911_Slide</li>
       <li>HDG_M1911_Barrel</li>
+      <li>HDG_M1911_RecoilSpring</li>
       <li>HDG_M1911_Hammer</li>
+      <li>HDG_M1911_HammerSpring</li>
       <li>HDG_M1911_GripSafety</li>
       <li>HDG_M1911_Trigger</li>
       <li>HDG_M1911_Grips_Walnut</li>

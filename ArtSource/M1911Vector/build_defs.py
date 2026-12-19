@@ -2,7 +2,8 @@
 
 Image offsets and sizes come from the WOG-traced extraction manifest so the Defs stay in step with
 ArtSource/M1911Vector/wog/m1911_traced.svg. Sockets, links, draw layers, moving parts (slide,
-hammer, grip safety, straight-pull trigger) and part stats are declared below.
+recoil spring, hammer, hammer spring, grip safety, straight-pull trigger) and part stats are
+declared below.
 
 Usage:
     python -I ArtSource/M1911Vector/build_defs.py
@@ -26,41 +27,51 @@ MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "M1911"
 
 # Draw order on the 749x541 WOG M1911 canvas (higher layers cover lower ones).
+# Slide near wall sits above the frame and grips; slide_inner sits behind the barrel so the
+# barrel hood is visible through the closed ejection port.
 LAYER = {
     "barrel_inner": 1,
     "follower": 2,
     "magazine_rounds": 3,
-    "receiver_inner": 4,
-    "magazine": 5,
-    "slide_inner": 6,
-    "hammer": 7,
-    "grip_safety": 8,
-    "safety": 9,
-    "barrel": 10,
-    "slide_stop": 11,
-    "trigger": 12,
-    "trigger_group": 13,
-    "receiver": 14,
-    "grips": 15,
-    "slide": 16,
+    "recoil_guide": 4,
+    "recoil_spring": 4.5,
+    "receiver_inner": 5,
+    "magazine": 6,
+    "slide_inner": 7,
+    "hammer_spring": 7.5,
+    "hammer": 8,
+    "grip_safety": 9,
+    "safety": 10,
+    "barrel": 11,
+    "slide_stop": 12,
+    "trigger": 13,
+    "trigger_group": 14,
+    "receiver": 15,
+    "grips": 16,
+    "slide": 17,
 }
 
-# Socket points on the shared 749x541 canvas (pixels, measured from WOG colt_1911).
-SLIDE_SEAT = (400, 153)
-BARREL_SEAT = (368, 135)
-MUZZLE = (648.2, 135)
-HAMMER_SEAT = (177.2, 185.0)       # Hummer_pin center
-GRIP_SAFETY_SEAT = (150.3, 199.8)  # Safety_lock shaft pivot
-TRIGGER_SEAT = (266, 237)
-GRIP_SEAT = (206, 308)
-MAGWELL = (190.7, 430.6)
+# Socket points on the shared 748x439 canvas (BORE_Y = 84, measured from WOG colt_1911).
+# Positioned on the frame seat so SlideDirection slides each part naturally away from the frame:
+#   - SLIDE_SEAT on the frame rail below the slide center -> slide lifts UP over the frame.
+#   - MAGWELL at the top of the magwell -> magazine drops DOWN along the 12.9-deg grip axis.
+SLIDE_SEAT = (400, 139)
+BARREL_SEAT = (368, 84)
+RECOIL_SPRING_SEAT = (430, 127)
+MUZZLE = (648.2, 84)
+HAMMER_SEAT = (177.2, 134.0)       # Hummer_pin center
+HAMMER_SPRING_SEAT = (158, 249)    # Inside backstrap mainspring tunnel
+GRIP_SAFETY_SEAT = (150.3, 148.8)  # Safety_lock shaft pivot
+TRIGGER_SEAT = (266, 186)
+GRIP_SEAT = (206, 257)
+MAGWELL = (255, 144)
 
-EJECTION_PORT = (365, 125)
+EJECTION_PORT = (365, 74)
 # Top-left of the unrotated 29x76 .45 ACP bullet quad so the rotated horizontal 76x29 round sits
-# centered at (355, 135) in the chamber and (267.2, 170.7) at the top of the magazine.
-CHAMBER_ROUND = (340.5, 97)
-MAGAZINE_ROUND = (252.7, 132.7)
-FIRING_HAND = (215, 265)
+# centered at (355, 84) in the chamber and (267.2, 119.7) at the top of the magazine.
+CHAMBER_ROUND = (340.5, 46)
+MAGAZINE_ROUND = (252.7, 81.7)
+FIRING_HAND = (215, 214)
 
 
 PARTS = [
@@ -69,7 +80,7 @@ PARTS = [
         defName="HDG_M1911_Frame",
         slot="receiver",
         required=True,
-        massKg=0.35,
+        massKg=0.31,
         requiredResearch=["HelodSamiAutomaticPistol"],
         label="M1911 frame",
         description="Forged blued steel frame of the Ironfang M1911 service pistol, with arched mainspring housing, lanyard loop, slide stop, thumb safety, and sear assembly.",
@@ -83,7 +94,9 @@ PARTS = [
         sockets=[
             S("m1911_slide", SLIDE_SEAT),
             S("m1911_barrel", BARREL_SEAT),
+            S("m1911_recoil_spring", RECOIL_SPRING_SEAT),
             S("m1911_hammer", HAMMER_SEAT),
+            S("m1911_hammer_spring", HAMMER_SPRING_SEAT),
             S("m1911_grip_safety", GRIP_SAFETY_SEAT),
             S("m1911_trigger", TRIGGER_SEAT),
             S("m1911_grip", GRIP_SEAT),
@@ -95,7 +108,7 @@ PARTS = [
         internalStats=dict(aimStability=1.0),
     ),
 
-    # ---- slide (bolt carrier + integrated iron sights)
+    # ---- slide (rides above frame rails; near wall above frame, far wall behind barrel)
     dict(
         defName="HDG_M1911_Slide",
         slot="slide",
@@ -105,7 +118,7 @@ PARTS = [
         blowback=True,
         requiredResearch=["HelodSamiAutomaticPistol"],
         label="M1911 slide",
-        description="Blued steel pistol slide with fixed GI iron sights, barrel bushing, firing pin assembly, and right-side ejection port.",
+        description="Blued steel pistol slide riding above the frame rails, with fixed GI iron sights, barrel bushing, firing pin assembly, and right-side ejection port.",
         layers=[
             L("g_m1911_slide_inner", "slide_inner", "BoltCarrier"),
             L("g_m1911_slide", "slide", "BoltCarrier"),
@@ -136,7 +149,24 @@ PARTS = [
         internalStats=dict(mechanicalPrecision=1.0, momentOfInertia=0.001),
     ),
 
-    # ---- hammer (pivots on Hummer_pin, 55 deg fallen-to-cocked arc)
+    # ---- recoil spring (slide return spring + guide rod; compresses with slide travel)
+    dict(
+        defName="HDG_M1911_RecoilSpring",
+        slot="recoil_spring",
+        required=True,
+        massKg=0.03,
+        requiredResearch=["HelodSamiAutomaticPistol"],
+        label="M1911 recoil spring",
+        description="Helical steel recoil spring and GI guide rod seated under the barrel, compressing inside the slide tunnel to return the slide to battery.",
+        layers=[
+            L("g_m1911_recoil_guide", "recoil_guide"),
+            L("g_m1911_recoil_spring", "recoil_spring", "Spring"),
+        ],
+        parents=[P("m1911_recoil_spring", RECOIL_SPRING_SEAT, True)],
+        internalStats=dict(operatingReliability=0.001),
+    ),
+
+    # ---- hammer (clean spur hammer alone, separated from strut; pivots on Hummer_pin)
     dict(
         defName="HDG_M1911_Hammer",
         slot="hammer",
@@ -144,11 +174,27 @@ PARTS = [
         massKg=0.02,
         requiredResearch=["HelodSamiAutomaticPistol"],
         label="M1911 spur hammer",
-        description="External spur hammer with mainspring strut that cocks as the slide cycles and falls to strike the firing pin.",
+        description="External spur hammer that cocks as the slide cycles and falls to strike the firing pin.",
         layers=[
             L("g_m1911_hammer", "hammer", "Hammer", HAMMER_SEAT, swing=55),
         ],
         parents=[P("m1911_hammer", HAMMER_SEAT, True)],
+        internalStats=dict(operatingReliability=0.001),
+    ),
+
+    # ---- hammer spring (mainspring + cap + hammer strut)
+    dict(
+        defName="HDG_M1911_HammerSpring",
+        slot="hammer_spring",
+        required=True,
+        massKg=0.02,
+        requiredResearch=["HelodSamiAutomaticPistol"],
+        label="M1911 hammer spring",
+        description="Mainspring, cap, and hammer strut housed in the backstrap to drive the hammer forward.",
+        layers=[
+            L("g_m1911_hammer_spring", "hammer_spring"),
+        ],
+        parents=[P("m1911_hammer_spring", HAMMER_SPRING_SEAT, True)],
         internalStats=dict(operatingReliability=0.001),
     ),
 
@@ -168,7 +214,7 @@ PARTS = [
         internalStats=dict(operatingReliability=0.001),
     ),
 
-    # ---- trigger (straight-pull linear travel 8 px rearward)
+    # ---- trigger (straight-pull horizontal linear travel 8 px rearward, no rotation)
     dict(
         defName="HDG_M1911_Trigger",
         slot="trigger_group",
@@ -259,7 +305,7 @@ def main():
         generator="ArtSource/M1911Vector/build_defs.py",
     )
     compose_icon(man["parts"], man["canvas_px"])
-    # Remove unused extracted PNGs (chamber_round and op_rod_spring are not part layers).
+    # Remove unused extracted PNGs (chamber_round is drawn dynamically).
     used = {man["parts"][lay["key"]]["file"] for p in PARTS for lay in p["layers"]}
     used.add("HDG_M1911_Assembled.png")
     for fname in os.listdir(TEX_DIR):
