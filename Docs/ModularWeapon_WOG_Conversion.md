@@ -59,7 +59,7 @@
 | `HD_Gun_M249_Weapon` | M249 | 구형 모듈 | `m249_saw` | 일치 | |
 | `HD_Gun_CrowsII_M240B` | CROWS II M240B | 포탑 | `m240` | 근사 | 포탑 전용 그림이라 우선순위 낮음 |
 | `HD_Gun_M2HB_TurretGun`, `HD_Gun_CrowsII` | M2HB | 포탑 | `browning_m2` | 일치 | 메시 일부를 UnityPy가 풀지 못한다. 2026-12-17에 `wog_extract.py`가 그 메시만 건너뛰게 고쳤다 |
-| `HD_Gun_M1911_Weapon` | Ironfang M1911 | 구형 모듈 | `colt_1911` | 일치 | 권총 그래프 지원(M1 계획 Step 4)이 먼저 필요하다 |
+| `HD_Gun_M1911_Weapon` | Ironfang M1911 | 애니메이션 전용(W, 2026-12-19) | `colt_1911` | 일치 | W 전환 완료(M1911A1형: 곡면 메인스프링 하우징·랜야드 고리·스퍼 해머·호두나무 그립). 슬라이드를 보어 중심선에서 분할(`slide`/`slide_inner`)해 닫힌 배출구 안 총열이 드러남. 틸팅 총열·슬라이드 멈치 회전은 권총 코드(Step 4) 추가 후 연결 |
 | `HD_Gun_Glock19Gen5_Weapon` | Glock 19 Gen5 | 구형 | `glock_19` | 근사 | 모델 세대는 확인해야 한다(Gen5는 손가락 홈이 없다) |
 | `HD_Gun_MP5_Weapon` | MP5 | 구형 모듈 | `mp5`, `hk_mp5k` | 일치 / 근사 | `mp5`는 접는 개머리판(A3)이고 레이저·조준경은 `custom_` |
 | `HD_Gun_ColtSAA_Weapon` | Ironfang SAA | 구형 | `colt_saa` | 일치 | 회전 탄창 리볼버라 새 모션이 필요하다 |
@@ -1078,3 +1078,46 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - 새 게임 검사: 두 총 모두 들린 층이 하나 있고, 텍스처가 있으며, 작동 클립의 lift가 0.5를 넘는다.
 - `liftw2`·`liftw3`에서 무관한 검사가 하나씩 실패했다(M16A2 조준 사수 모드의 회복 배율, 작업대 개조 창). `liftw4`는 PASS 878, FAIL 0, COMPLETE였다.
 - 손 위치를 들린 손잡이 머리로 옮긴 뒤 다시 돌린 검사(`liftw5`): PASS 878, FAIL 0, COMPLETE. 로그에 두 총의 오류 없음.
+
+#### M1911 W 전환 결과 (2026-12-19)
+
+**사용자 지시와 결정:** `ModularWeapon_WOG_Workflow.md` 절차에 따라 Ironfang M1911(`HD_Gun_M1911_Weapon`)을 WOG `colt_1911` 모델 기반으로 전환한다. 기존 구형 모듈 Def(`ModularWeapons_M1911_Development.xml`)는 선택 파츠가 없는 단일 구성이었으므로 비모딩 애니메이션 전용 그래프 총기로 전환하고 구형 모듈 파츠 Def·프리셋·텍스처를 정리한다(단, `M1A1SMG`·`M3A1SMG`가 공용으로 참조하는 `HD_ModularPart_Ammunition_45ACPM1911_Part`와 `.45 ACP` 탄약·탄피 텍스처는 유지).
+
+**자료 조사:**
+- [Wikipedia, M1911 pistol](https://en.wikipedia.org/wiki/M1911_pistol): 쇼트 리코일 잠금 폐쇄식 반자동 권총. 전장 약 21.6 cm(8.5 in), 총열 5.03 in(127 mm), 단열 7발 탄창(.45 ACP). M1911A1은 곡면 메인스프링 하우징, 짧은 방아쇠, 방아쇠 뒤 프레임 절개, 길어진 그립 안전장치 탱을 갖춘다. WOG `colt_1911` 모델은 M1911A1형이며 전장 22.8 cm(랜야드 고리 끝 포함)다.
+- 오른쪽 면(배출구 쪽): 슬라이드 배출구, 프레임 오른쪽을 관통하는 슬라이드 멈치 핀 끝, 탄창 멈치 잠금 나사, 해머·시어·메인스프링 하우징 핀, 호두나무 그립 패널과 나사 2개가 보인다. 슬라이드 멈치 레버·엄지 안전장치 레버·탄창 멈치 버튼은 왼쪽 면이다.
+
+**작동 부품 목록:**
+
+| 부품 | 움직임(종류, 거리·각도, 축) | 모델 물체 | 근거 |
+|---|---|---|---|
+| 슬라이드(가까운 벽 / 먼 벽) | `BoltCarrier`, 후퇴 4.3 cm(103.4 px) | `Slide`, `Barrel_bushing`, `Recoil_spring_plug`, `Extractor`, `Firing_pin`, `Firing_pin_spring`, `Firing_pin_stop`, `front_sight`, `Rear_sight` | 실물 후퇴량 약 1.7 in(4.3 cm). 모델 약실 뒤끝~상단 탄 뒤끝 3.65 cm·배출기 끝 3.75 cm를 지나 프레임 먼지덮개 앞끝(4.47 cm)에 맞춤 |
+| 공이치기 | `Hammer`, 회전, 축 `Hummer_pin` `[177.2, 185.0]` | `Hammer`, `Hummer_strut`, `Hummer_strut_pin` | 모델 `Hummer_pin` 중심과 `Hammer` 원점이 0.3 px 이내로 일치 |
+| 방아쇠 | `Trigger`, 회전 근사, 축 `[328.0, 195.0]` | `Trigger` | 실물은 직선 후퇴이나 그래프 `Trigger` 모션에 맞춰 방아쇠 위쪽 피벗으로 작은 회전 근사 |
+| 탄창 | `magazine`, 아래로 탈착 | `Magazine_body`, `Magazine_base_plate`, `Feeder`, `Magazine_spring`, `case_2`..`case_7` | 7발 단열 강철 탄창(잔탄 확인 구멍 안 황동 탄피 포함) |
+| 총열·그립 안전장치·슬라이드 멈치·엄지 안전장치 | 고정(추후 권총 코드에서 틸팅·회전 확장 가능) | `Barrel`, `Barrel_link`, `Barrel_link_pin`, `Grip_safety`, `Slide_stop`, `Safety_lock` | `Slide`를 보어 중심선에서 분할해 닫힌 배출구 안 총열이 드러남 |
+| 복좌 스프링·약실 탄 | 제외(`drop`) | `Recoil_spring`, `bullet_1`, `case_1` | 복좌 스프링은 슬라이드 앞 통로 안에서 압축되어 외부에 드러나지 않음. 약실 탄은 게임이 동적 렌더링 |
+
+**대응 지도 수정 (`ArtSource/M1911Vector/wog_map.json`):**
+- `wog_auto.py`: 권총 역할 규칙(`grips`, `slide`, `grip_safety`, 프레임 플런저·메인스프링·탄창 멈치, `Hummer` 철자)과 `ANIM_MOTION["slide"] = ("BoltCarrier",)` 추가.
+- `hand_slices`: `Slide`를 보어 중심선 `[0.17, 0.17]`에서 가까운 벽(`g_m1911_slide`, 배출구 개방)과 먼 벽(`g_m1911_slide_inner`)으로 분할해 닫힌 상태에서 배출구 안 총열 약실부가 보이게 함.
+- `hand_levels`: `Slide` 4, `Frame` 3, `Barrel` 3, `Grip_safety` 2, `Mainspring_housing` 2, `Hammer` 2, `Trigger` 4로 맞닿는 부품 단계를 분리(`Grip_safety`–`Frame` 경계 경고 해소).
+- `hand_paint`: 왼쪽 면 구형 PNG(`HD_m1911.png`)에서 잘못 옮겨진 사각형 칠 선을 없애고 `Right_grip` 평면 단계 3(`Left_grip` 1)으로 정리.
+- `pivots`: `hammer` → `Hummer_pin`.
+
+**결과:**
+- 파츠 순서: `fixed_1` → `fixed_2` → `magazine` → `slide_inner`(`BoltCarrier`) → `hammer`(`Hammer`) → `fixed_3` → `trigger`(`Trigger`) → `body` → `slide`(`BoltCarrier`).
+- 정한 점(캔버스 748×439, `bore_y` 84): `muzzle [648.2, 84]`, `ejection_port [365, 74]`, `chamber [345, 84]`, `magwell [190.7, 379.6]`, `top_round [267.2, 119.7]`, `firing_hand [215, 214]`, `support_hand [235, 239]`, `handle [220, 99]`.
+- `allowGaps`: 탄창 바닥판 앞턱(`x 231-236 y 382`, 1 px)과 그립 안전장치 아래 틈(`x 148-149 y 250-251`, 2 px)의 실물 오목 틈 예외 등록.
+- 생성물: `Textures/Weapons/ModularGraph/M1911/`, `Defs/GreatWar/ModularGraph/GraphParts_M1911.xml`, `GraphWeapons_M1911.xml`, `Animations/GraphAnims_M1911.xml`, 한국어 DefInjected, `Docs/LegacyGunAnimation/M1911.md/.png`.
+- 정리: 구형 모듈 M1911 파츠 Def(공용 `.45 ACP` 탄약 Def 제외)·프리셋(`M1911_Default.xml`)·밸런스 패치·미사용 모듈 텍스처 18개 삭제. 밸런스 수치(`Cooldown 1`, `Accuracy 0.8/0.72/0.46/0.28`)는 `GraphWeapons_M1911.xml`에 직접 반영.
+
+**검사:**
+- `check_art` (`legacy_anim.py art M1911`): 실패 0, 구형 실루엣 IoU 0.689.
+- `selftest.py`: 실패 0.
+- 게임 검사(`m1911w3`): `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0. `Player.log`에서 `M1911`·`45ACP`·`M1A1SMG`·`M3A1SMG` 관련 ConfigError 및 cross-reference 오류 0건 확인(작업 트리 내 사용자의 미커밋 `HDGA_SprMThree_Reload`/`ReloadPartial` 채널 오류 `topRoundTilt`/`clipPush`로 전역 ConfigError 게이트가 먼저 중단됨).
+
+**남은 것:**
+- **G3 사용자 검수가 아직이다.**
+- 틸팅 총열(`TiltingBarrel`)·슬라이드 멈치 회전(`HoldLever`)·그립 안전장치 회전·권총 전용 파지 규칙은 권총 그래프 코드(Step 4) 구현 후 연결한다.
+- 작업 트리의 `SprMThree` 미커밋 오류가 정리된 뒤 전체 ModularGraph 게임 검사(`COMPLETE`)를 한 번 더 돌려 확인한다.

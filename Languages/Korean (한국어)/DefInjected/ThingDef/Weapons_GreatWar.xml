@@ -7,8 +7,6 @@
   <!-- Springfield M1903 Pedersen device -->
   <HD_Bullet_3018Auto_Proj.label>.30-18 오토 탄환</HD_Bullet_3018Auto_Proj.label>
   <!-- M1911 pistol -->
-  <HD_Gun_M1911_Weapon.label>아이언팽 M1911</HD_Gun_M1911_Weapon.label>
-  <HD_Gun_M1911_Weapon.description>하트먼이 설계한 튼튼한 반자동 군용 권총입니다. 묵직한 권총탄과 빠른 후속 사격으로 여러 세대에 걸쳐 쓰였으며, 베세니카를 상징하는 무기로 자리 잡았습니다.</HD_Gun_M1911_Weapon.description>
   <HD_Bullet_45ACP_Proj.label>.45 ACP 보통탄</HD_Bullet_45ACP_Proj.label>
   <!-- M1918A2 HAR -->
   <!-- M1 Garand -->
@@ -54,7 +52,6 @@
   <HD_Gun_M2HB_TurretGun.description>고정 방어 거치대용으로 설계된 탄띠 급탄식 12.7mm 중기관총입니다.</HD_Gun_M2HB_TurretGun.description>
   <HD_3InchMortarShell_HE_Proj.label>3인치 박격포 고폭탄</HD_3InchMortarShell_HE_Proj.label>
   <HD_3InchMortarShell_CG_Proj.label>3인치 박격포 포토클로로겐탄</HD_3InchMortarShell_CG_Proj.label>
-  <HD_Gun_M1911_Weapon.tools.0.label>손잡이</HD_Gun_M1911_Weapon.tools.0.label>
   <HD_Gun_M9A1_Weapon.tools.0.label>관</HD_Gun_M9A1_Weapon.tools.0.label>
   <HD_Gun_3InchHawkinsMortar_TurretGun.label>3인치 호킨스 박격포</HD_Gun_3InchHawkinsMortar_TurretGun.label>
   <HD_Gun_3InchHawkinsMortar_TurretGun.description>고각으로 고폭탄을 발사하는 단순한 보병 박격포입니다. 운용 인원과 준비된 포탄이 필요합니다.</HD_Gun_3InchHawkinsMortar_TurretGun.description>

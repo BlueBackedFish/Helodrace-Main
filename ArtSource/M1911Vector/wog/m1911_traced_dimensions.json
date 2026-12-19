@@ -1,0 +1,140 @@
+{
+  "family": "M1911",
+  "canvas_px": [
+    749,
+    541
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 22.8
+    },
+    "source": "WOG model colt_1911 (no published length given)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 9.0,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 22.8,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 135
+  },
+  "assemblies": {
+    "default": [
+      "g_m1911_barrel_inner",
+      "g_m1911_chamber_round",
+      "g_m1911_follower",
+      "g_m1911_magazine_rounds",
+      "g_m1911_op_rod_spring",
+      "g_m1911_receiver_inner",
+      "g_m1911_magazine",
+      "g_m1911_slide_inner",
+      "g_m1911_hammer",
+      "g_m1911_grip_safety",
+      "g_m1911_safety",
+      "g_m1911_barrel",
+      "g_m1911_slide_stop",
+      "g_m1911_trigger",
+      "g_m1911_trigger_group",
+      "g_m1911_receiver",
+      "g_m1911_grips",
+      "g_m1911_slide"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m1911_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_chamber_round": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_follower": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_grip_safety": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_grips": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_magazine_rounds": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_op_rod_spring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_safety": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_slide": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_slide_stop": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_barrel_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1911_slide_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_m1911.png",
+    "span_px": [
+      12,
+      244
+    ],
+    "real": {
+      "cm": 22.35
+    },
+    "anchor_legacy": [
+      12,
+      73.4
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "placed by wog_auto.py dims: scaled to the model length, slid to the best silhouette overlap (IoU 0.683)"
+  }
+}

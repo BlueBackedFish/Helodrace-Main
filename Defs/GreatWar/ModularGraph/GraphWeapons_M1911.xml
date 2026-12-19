@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ironfang M1911: animation-only graph gun (Docs/ModularWeapon_LegacyConversion_ShapeIntent.md Step 5). The ThingDef keeps the legacy stats; the frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>HD_Gun_M1911_Weapon</defName><label>Ironfang M1911</label>
+    <!-- Matches the dedicated manufacturing recipe; supplies vanilla smelting metadata. -->
+    <costList><HD_CarbonSteel>32</HD_CarbonSteel><HD_GeneralMachinePart>4</HD_GeneralMachinePart><HD_PressComponent>2</HD_PressComponent></costList>
+    <description>A rugged semi-automatic service pistol with a heavy cartridge and fast follow-up shots.</description>
+    <graphicData><!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+    <soundInteract>Interact_Revolver</soundInteract>
+    <weaponTags><li>HD_GreatWarPistol</li><li>HD_GreatWarCaravanGuard</li><li>HD_GreatWarEliteCaravanGuard</li></weaponTags>
+    <statBases><Mass>1.1</Mass><MarketValue>400</MarketValue><MaxHitPoints>100</MaxHitPoints><AccuracyTouch>0.8</AccuracyTouch><AccuracyShort>0.72</AccuracyShort><AccuracyMedium>0.46</AccuracyMedium><AccuracyLong>0.28</AccuracyLong><RangedWeapon_Cooldown>1</RangedWeapon_Cooldown></statBases>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <verbs>
+      <li><verbClass>Verb_Shoot</verbClass><hasStandardCommand>true</hasStandardCommand><defaultProjectile>HD_Bullet_45ACP_Proj</defaultProjectile><warmupTime>0.25</warmupTime><range>20.9</range><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>8</ticksBetweenBurstShots><muzzleFlashScale>0</muzzleFlashScale></li>
+    </verbs>
+    <tools><li><label>grip</label><capacities><li>Blunt</li></capacities><power>9</power><cooldownTime>2</cooldownTime></li></tools>
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1911</defName>
+    <label>Ironfang M1911</label>
+    <weapon>HD_Gun_M1911_Weapon</weapon>
+    <family>M1911</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>450</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>2</recoilImpulse>
+      <muzzleRise>3.5</muzzleRise>
+      <aimSpeed>75</aimSpeed>
+      <aimStability>40</aimStability>
+      <mechanicalPrecision>35</mechanicalPrecision>
+      <momentOfInertia>0.01</momentOfInertia>
+      <identificationDistanceMeters>80</identificationDistanceMeters>
+      <receiverLengthMeters>0.12</receiverLengthMeters>
+      <naturalSupport>0.05</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The slide inner's run (anim_spec.json travel_cm, 4.30 cm). -->
+    <carrierTravel>103.4</carrierTravel>
+    <automaticBurstShots>5</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_45ACP</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>35,55</casingSize>
+    <casingSourceRect>110,106,36,56</casingSourceRect>
+    <!-- HDG_Cartridge_45ACP_M1911 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>11.43</boreMm>
+      <energy>0.27</energy>
+      <velocityMs>253</velocityMs>
+      <bulletLengthMm>17</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M1911_Body</li>
+      <li>HDG_M1911_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

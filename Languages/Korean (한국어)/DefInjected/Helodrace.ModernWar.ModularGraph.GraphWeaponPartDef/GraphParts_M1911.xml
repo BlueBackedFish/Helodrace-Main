@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1911_Body.label>아이언팽 M1911</HDG_M1911_Body.label>
+  <HDG_M1911_Body.description>블루잉 강철 슬라이드와 프레임, 5인치 총열, 고정식 기계식 조준기, 스퍼 해머, 손잡이 안전장치, 랜야드 고리가 달린 곡면 메인스프링 하우징, 호두나무 그립 패널로 구성된 쇼트 리코일 반자동 군용 권총입니다.</HDG_M1911_Body.description>
+
+  <HDG_M1911_Magazine.label>M1911 7발 탄창</HDG_M1911_Magazine.label>
+  <HDG_M1911_Magazine.description>.45 ACP 탄 7발을 한 줄로 담는 강철 상자형 탄창입니다. 옆면에 잔탄 확인 구멍과 평평한 바닥판이 있습니다.</HDG_M1911_Magazine.description>
+</LanguageData>

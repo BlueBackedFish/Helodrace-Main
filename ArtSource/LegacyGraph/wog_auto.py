@@ -37,7 +37,7 @@ import metal_tone  # noqa: E402
 # WOG keeps cutaway and disassembly copies beside the assembled gun, extras the player can fit, and
 # empty helper boxes that group the pieces of an assembly. Names are matched on whole words.
 EXTRA_PREFIXES = ("custom_",)          # optional fittings (bayonet, scope, cheek pad); their children too
-EXTRA_NAMES = ("guide_bullet", "fire_muzzle", "lazer_beam", "lighter_cone")
+EXTRA_NAMES = ("guide_bullet", "fire_muzzle", "lazer_beam", "lighter_cone", "gas_anim", "case_fired")
 COPY_SUFFIX = re.compile(r"_(in|out|cut)(\d*)$")
 HELPER_MAX_VERTS = 24                  # an empty box (8 corners, 3 normals each)
 PLACEHOLDER_MAX_VERTS = 4              # a point or a single triangle
@@ -45,31 +45,38 @@ PLACEHOLDER_MAX_VERTS = 4              # a point or a single triangle
 # --- roles ----------------------------------------------------------------------------------------
 # Graph part role -> object name patterns, most specific first. The first pattern that matches an
 # object's own name decides; objects that match none take the role of their nearest mapped ancestor,
-# then of the nearest mapped object in space.
+# then of the nearest mapped object in space. Matched without case (the Colt 1911 model capitalises
+# its names and spells hammer "Hummer").
 ROLE_PATTERNS = [
     ("rounds", r"^(case|bullet|cartridge|shell|round)s?_?\d*( \d+)?$"),
     ("sling_swivels", r"swivel"),
+    # pistols: grip panels and their screws, the frame's plungers, mainspring and magazine catch, the
+    # slide with what rides in its nose (bushing, recoil spring plug), the grip safety
+    ("grips", r"^(left|right)_grip(_screw_?\d*)?$|^grip_panel"),
+    ("receiver", r"^plunger_tube$|^(slide_stop|safety_lock)_plunger$|^plunger_spring$|^mainspring|magazine_catch"),
+    ("slide", r"^slide$|recoil_spring_plug|barrel_bushing"),
+    ("grip_safety", r"^grip_safety$"),
     ("op_rod_spring", r"operating_rod_spring|follower_rod$|recoil_spring|action_spring|driving_spring|main_spring_guide"),
     ("handguard_front", r"barrel_band|lower_band|band_pin|front_handguard|forearm|fore_grip|handguard_ferrule"),
     ("handguard_rear", r"rear_handguard|upper_handguard|top_handguard"),
-    ("trigger_group", r"trigger_housing|trigger_guard|clip_ejector|^sear|disconnector|hammer_pin|housing_pin|trigger_pin|trigger_spring"),
-    ("hammer", r"^hammer"),
+    ("trigger_group", r"trigger_housing|trigger_guard|clip_ejector|^sear|disconnector|h[au]mmer_pin|housing_pin|trigger_pin|trigger_spring"),
+    ("hammer", r"^h[au]mmer"),
     ("trigger", r"^trigger\d*$"),
-    ("safety", r"^safety$|safety_lever|fire_selector"),
-    ("op_rod", r"operating_rod_handle|^op_rod|charging_handle|cocking_handle|retracting_handle|^slide$"),
+    ("safety", r"^safety$|safety_lever|safety_lock$|fire_selector"),
+    ("op_rod", r"operating_rod_handle|^op_rod|charging_handle|cocking_handle|retracting_handle"),
     ("bolt", r"^bolt(_carrier|_sleeve|_head)?$|extractor|extracrot|ejector|firing_pin|striker|cocking_piece|cam_pin"),
     ("follower", r"follower|accelerator|magazine_spring|magazine_follower"),
     ("magazine", r"^magazine$|magazine_(body|plate|floor|base)"),
     ("clip", r"^clip$"),
-    ("barrel", r"^barr?e?l$|barrel_block|barrel_extension|^chamber"),
+    ("barrel", r"^barr?e?l$|barrel_block|barrel_extension|^barrel_link|^chamber"),
     ("gas_system", r"gas_cylinder|gas_block|gas_tube|front_sight|gas_plug"),
     ("stock", r"stock|butt|^cap$|plunger|recoil_pad|cheek|grip_cap"),
     ("receiver", r"receiver|frame|rear_sight|aperture|windage|elevating|nut_lock|clip_latch|bolt_stop|slide_stop|trunnion"),
 ]
 # helper groups name what their pieces belong to (before the pieces' own generic names)
 HELPER_ROLES = [("follower", r"_magazine_assembly"), ("op_rod_spring", r"_follower_rod_mechanism")]
-WOOD_ROLES = ("stock", "handguard_front", "handguard_rear")
-WOOD_NAMES = re.compile(r"stock|handguard|forearm|fore_grip|^grip|grip_panel")
+WOOD_ROLES = ("stock", "handguard_front", "handguard_rear", "grips")
+WOOD_NAMES = re.compile(r"stock|handguard|forearm|fore_grip|^grip|grip_panel|_grip$", re.I)
 METAL_FITTINGS = re.compile(r"ferrule|band|plate|screw|pin|swivel|^cap|spring|plunger|nut|rivet|ring|clamp|latch")
 SPRING_NAMES = re.compile(r"spring")
 
@@ -118,7 +125,7 @@ def excluded(parts, root):
 
 def role_of(name):
     for role, pat in ROLE_PATTERNS:
-        if re.search(pat, name):
+        if re.search(pat, name, re.I):
             return role
     return None
 
@@ -141,7 +148,7 @@ def detect_axes(objs, roles):
     bv = np.vstack(barrel) if barrel else allv
     centre = (lo + hi) / 2
     fs = 1.0 if bv[:, fi].mean() > centre[fi] else -1.0
-    under = [v for n, (r, v, _) in objs.items() if r in ("trigger_group", "trigger", "magazine", "stock")]
+    under = [v for n, (r, v, _) in objs.items() if r in ("trigger_group", "trigger", "magazine", "stock", "grips")]
     uv = np.vstack(under) if under else allv
     if under and barrel:
         ui = max(rest, key=lambda i: abs(bv[:, i].mean() - uv[:, i].mean()))
@@ -188,7 +195,7 @@ def draft(parts, arrays, family):
         o[0] = role_of(name)
     for name, o in objs.items():
         bits = o[3][len(root):].split("/")[1:-1]
-        helper = next((r for b in reversed(bits) for r, pat in HELPER_ROLES if re.search(pat, b)), None)
+        helper = next((r for b in reversed(bits) for r, pat in HELPER_ROLES if re.search(pat, b, re.I)), None)
         if helper and (o[0] is None or o[0] in ("op_rod", "receiver", "bolt")) and o[0] != "rounds":
             if not (helper == "op_rod_spring" and o[0] not in (None,)) or o[0] is None:
                 o[0] = helper
@@ -475,7 +482,7 @@ def cmd_compare(args):
 
 # --- derive: settings that need the projections --------------------------------------------------
 MOVING = ("bolt", "op_rod", "op_rod_spring", "follower", "clip", "clip_rounds", "chamber_round", "magazine",
-          "magazine_rounds", "trigger", "hammer", "safety", "charging_handle")
+          "magazine_rounds", "trigger", "hammer", "safety", "charging_handle", "slide", "grip_safety")
 SLICE_STEP_CM = 0.4
 SLICE_MIN_THICK_CM = 1.5      # only objects at least this thick across have two walls to slice
 SLICE_GAP = 0.3               # a layer between the walls covers less than this share of the largest layer
@@ -1511,6 +1518,7 @@ def cmd_state(args):
 # --- anim-spec: a traced build into legacy_anim.py (Docs §4 S8) -----------------------------------
 # W roles -> the legacy_anim motion that carries them
 ANIM_MOTION = {"bolt": ("BoltCarrier", "ChargingHandle"), "op_rod": ("BoltCarrier", "ChargingHandle"),
+               "slide": ("BoltCarrier",),
                "op_rod_spring": None, "charging_handle": ("ChargingHandle", "BoltCarrier"),
                "trigger": ("Trigger",), "lever": ("Lever",), "hammer": ("Hammer",),
                "magazine": ("magazine",), "magazine_rounds": ("magazine",), "follower": ("magazine",),
