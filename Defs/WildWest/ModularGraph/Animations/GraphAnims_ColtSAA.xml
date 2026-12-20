@@ -1,85 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ironfang SAA single-action reload on 967x509 canvas: ejector rod punches out spent brass through the right-side loading gate (emitting Eject events only during reload), then fresh .45 Colt cartridges are thumb-fed into the cylinder. -->
+<!-- Ironfang SAA per-round loading gate reload on 967x509 canvas:
+     0.00..0.25: tilt revolver muzzle up (first round only)
+     0.25..1.75 (loop per round):
+       0.25..0.65: left hand pushes ejector rod back (pose:handle 0->1), firing 1 Eject event at t=0.65
+       0.65..0.85: ejector rod returns forward (1->0)
+       0.95..1.55: left hand slides fresh .45 Colt round straight into the right-side loading gate (x=250->318, y=175), firing 1 RoundIn event at t=1.55
+     1.75..2.00: return revolver to level (last round only) -->
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_ColtSAA_ReloadTactical</defName>
     <label>Ironfang SAA loading gate reload</label>
     <family>ColtSAA</family>
     <kind>Reload</kind>
-    <variant>Tactical</variant>
-    <length>2.1</length>
+    <variant>Any</variant>
+    <length>2.0</length>
+    <perRound>true</perRound>
+    <loopStart>0.25</loopStart>
+    <loopEnd>1.75</loopEnd>
     <weight>1.0</weight>
     <tracks>
       <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -18 EaseInOut</li><li>1.75 -18 EaseInOut</li><li>2.1 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.25 -18 EaseInOut</li><li>1.75 -18 EaseInOut</li><li>2.0 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -10 EaseInOut</li><li>1.75 -10 EaseInOut</li><li>2.1 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.25 -10 EaseInOut</li><li>1.75 -10 EaseInOut</li><li>2.0 0</li></keys></li>
       <li><target>hand:right</target><channel>x</channel><keys><li>0 215</li></keys></li>
       <li><target>hand:right</target><channel>y</channel><keys><li>0 295</li></keys></li>
       <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 380 EaseInOut</li><li>0.26 670 EaseInOut</li><li>0.48 562 EaseOut</li><li>0.64 670 EaseInOut</li><li>0.88 250 Step</li><li>1.04 250 EaseOut</li><li>1.36 315 EaseInOut</li><li>1.62 260 EaseOut</li><li>1.98 380</li></keys></li>
+        <keys><li>0 420 EaseInOut</li><li>0.25 670 EaseInOut</li><li>0.38 670 EaseInOut</li><li>0.65 562 EaseOut</li><li>0.82 670 EaseInOut</li><li>0.98 245 Step</li><li>1.12 248 EaseOut</li><li>1.55 318 EaseInOut</li><li>1.75 265 EaseOut</li><li>2.0 420</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 310 EaseInOut</li><li>0.26 165 EaseInOut</li><li>0.48 165 EaseOut</li><li>0.64 165 EaseInOut</li><li>0.88 330 Step</li><li>1.04 175 EaseOut</li><li>1.36 175 EaseInOut</li><li>1.62 215 EaseOut</li><li>1.98 310</li></keys></li>
+        <keys><li>0 310 EaseInOut</li><li>0.25 162 EaseInOut</li><li>0.38 162 EaseInOut</li><li>0.65 162 EaseOut</li><li>0.82 162 EaseInOut</li><li>0.98 310 Step</li><li>1.12 175 EaseOut</li><li>1.55 175 EaseInOut</li><li>1.75 210 EaseOut</li><li>2.0 310</li></keys></li>
       <li><target>hand:left</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.1 1 Step</li><li>0.82 0 Step</li><li>0.98 1 Step</li><li>1.98 0 Step</li></keys></li>
+        <keys><li>0 0 Step</li><li>0.10 1 Step</li><li>0.92 0 Step</li><li>1.06 1 Step</li><li>1.90 0 Step</li></keys></li>
       <li><target>hand:round</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.98 1 Step</li><li>1.36 0 Step</li></keys></li>
+        <keys><li>0 0 Step</li><li>1.06 1 Step</li><li>1.55 0 Step</li></keys></li>
       <li><target>hand:round</target><channel>x</channel>
-        <keys><li>0.98 250 EaseOut</li><li>1.36 315</li></keys></li>
+        <keys><li>1.06 248 EaseOut</li><li>1.55 318</li></keys></li>
       <li><target>hand:round</target><channel>y</channel>
-        <keys><li>0.98 175 EaseOut</li><li>1.36 175</li></keys></li>
+        <keys><li>1.06 175 EaseOut</li><li>1.55 175</li></keys></li>
       <li><target>pose</target><channel>handle</channel>
-        <keys><li>0 0</li><li>0.28 0 EaseInOut</li><li>0.48 1 EaseOut</li><li>0.64 0</li></keys></li>
+        <keys><li>0 0</li><li>0.38 0 EaseInOut</li><li>0.65 1 EaseOut</li><li>0.82 0</li></keys></li>
     </tracks>
     <events>
-      <li><t>0.46</t><name>Eject</name></li>
-      <li><t>0.52</t><name>Eject</name></li>
-      <li><t>1.36</t><name>MagIn</name></li>
-      <li><t>1.36</t><name>Refill</name></li>
-      <li><t>1.75</t><name>RoundChambered</name></li>
-    </events>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
-    <defName>HDGA_ColtSAA_ReloadEmpty</defName>
-    <label>Ironfang SAA full cylinder reload</label>
-    <family>ColtSAA</family>
-    <kind>Reload</kind>
-    <variant>Empty</variant>
-    <length>2.8</length>
-    <weight>1.0</weight>
-    <tracks>
-      <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -20 EaseInOut</li><li>2.45 -20 EaseInOut</li><li>2.8 0</li></keys></li>
-      <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -12 EaseInOut</li><li>2.45 -12 EaseInOut</li><li>2.8 0</li></keys></li>
-      <li><target>hand:right</target><channel>x</channel><keys><li>0 215</li></keys></li>
-      <li><target>hand:right</target><channel>y</channel><keys><li>0 295</li></keys></li>
-      <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 380 EaseInOut</li><li>0.26 670 EaseInOut</li><li>0.46 562 EaseOut</li><li>0.60 670 EaseInOut</li><li>0.80 562 EaseOut</li><li>0.94 670 EaseInOut</li><li>1.14 562 EaseOut</li><li>1.28 670 EaseInOut</li><li>1.48 250 Step</li><li>1.62 250 EaseOut</li><li>1.88 315 EaseInOut</li><li>2.02 250 EaseOut</li><li>2.28 315 EaseInOut</li><li>2.48 260 EaseOut</li><li>2.72 380</li></keys></li>
-      <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 310 EaseInOut</li><li>0.26 165 EaseInOut</li><li>0.46 165 EaseOut</li><li>0.60 165 EaseInOut</li><li>0.80 165 EaseOut</li><li>0.94 165 EaseInOut</li><li>1.14 165 EaseOut</li><li>1.28 165 EaseInOut</li><li>1.48 330 Step</li><li>1.62 175 EaseOut</li><li>1.88 175 EaseInOut</li><li>2.02 185 EaseOut</li><li>2.28 175 EaseInOut</li><li>2.48 215 EaseOut</li><li>2.72 310</li></keys></li>
-      <li><target>hand:left</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.1 1 Step</li><li>1.42 0 Step</li><li>1.56 1 Step</li><li>2.72 0 Step</li></keys></li>
-      <li><target>hand:round</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>1.56 1 Step</li><li>1.88 0 Step</li><li>2.00 1 Step</li><li>2.28 0 Step</li></keys></li>
-      <li><target>hand:round</target><channel>x</channel>
-        <keys><li>1.56 250 EaseOut</li><li>1.88 315 Step</li><li>2.00 250 EaseOut</li><li>2.28 315</li></keys></li>
-      <li><target>hand:round</target><channel>y</channel>
-        <keys><li>1.56 175 EaseOut</li><li>1.88 175 Step</li><li>2.00 185 EaseOut</li><li>2.28 175</li></keys></li>
-      <li><target>pose</target><channel>handle</channel>
-        <keys><li>0 0</li><li>0.28 0 EaseInOut</li><li>0.46 1 EaseOut</li><li>0.60 0 EaseInOut</li><li>0.80 1 EaseOut</li><li>0.94 0 EaseInOut</li><li>1.14 1 EaseOut</li><li>1.28 0</li></keys></li>
-    </tracks>
-    <events>
-      <li><t>0.44</t><name>Eject</name></li>
-      <li><t>0.50</t><name>Eject</name></li>
-      <li><t>0.78</t><name>Eject</name></li>
-      <li><t>0.84</t><name>Eject</name></li>
-      <li><t>1.12</t><name>Eject</name></li>
-      <li><t>1.18</t><name>Eject</name></li>
-      <li><t>2.28</t><name>MagIn</name></li>
-      <li><t>2.28</t><name>Refill</name></li>
-      <li><t>2.55</t><name>RoundChambered</name></li>
+      <li><t>0.65</t><name>Eject</name></li>
+      <li><t>1.55</t><name>RoundIn</name></li>
+      <li><t>1.90</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>
