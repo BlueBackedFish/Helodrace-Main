@@ -1,92 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- W&M Model 3 (Schofield) forceful top-break reload on 977x516 canvas:
-     Quick wrist wind-up (-24 deg) then forceful downward snap (+14 deg, pose:lever 0->1 = 80 deg open),
-     flinging all spent cases upward simultaneously via TopUp Eject burst, loading fresh .44 rounds,
-     and snapping the barrel shut with a crisp upward flick. -->
+<!-- W&M Model 3 (Schofield) natural top-break reload on 977x516 canvas:
+     - Gentle lift (-10 deg) as thumb releases the barrel latch, then crisp break-open (pose:lever 0->1 = 62 deg, weapon +4 deg -> -4 deg).
+     - Automatic star extractor ejects ALL 6 chambers simultaneously upward (both spent casings and unfired live rounds).
+     - At 62 deg open around joint_pivot (474,221), the rear cylinder face sits at (446,90); fresh .44 rounds drop straight in from (382,52) to (442,92).
+     - Left hand pushes the barrel rib cleanly shut (pose:lever 1->0) with a crisp lock-up flick. -->
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_SWModelThree_ReloadTactical</defName>
     <label>W&amp;M Model 3 top-break reload</label>
     <family>SWModelThree</family>
     <kind>Reload</kind>
-    <variant>Tactical</variant>
-    <length>1.85</length>
+    <variant>Any</variant>
+    <length>1.90</length>
     <weight>1.0</weight>
     <tracks>
       <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.14 -24 EaseIn</li><li>0.32 14 EaseOut</li><li>0.46 -10 EaseInOut</li><li>1.34 -10 EaseIn</li><li>1.54 -24 EaseOut</li><li>1.85 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.14 -10 EaseIn</li><li>0.28 4 EaseOut</li><li>0.44 -4 EaseInOut</li><li>1.42 -4 EaseIn</li><li>1.62 -12 EaseOut</li><li>1.90 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.14 -14 EaseIn</li><li>0.32 10 EaseOut</li><li>0.46 -6 EaseInOut</li><li>1.34 -6 EaseIn</li><li>1.54 -18 EaseOut</li><li>1.85 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.14 -6 EaseIn</li><li>0.28 4 EaseOut</li><li>0.44 -4 EaseInOut</li><li>1.42 -4 EaseIn</li><li>1.62 -10 EaseOut</li><li>1.90 0</li></keys></li>
       <li><target>hand:right</target><channel>x</channel><keys><li>0 195</li></keys></li>
       <li><target>hand:right</target><channel>y</channel><keys><li>0 305</li></keys></li>
       <li><target>pose</target><channel>lever</channel>
-        <keys><li>0 0</li><li>0.16 0 EaseOut</li><li>0.33 1</li><li>1.32 1 EaseIn</li><li>1.50 0</li></keys></li>
+        <keys><li>0 0</li><li>0.15 0 EaseOut</li><li>0.28 1</li><li>1.40 1 EaseIn</li><li>1.58 0</li></keys></li>
       <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 420 EaseInOut</li><li>0.18 520 EaseOut</li><li>0.34 575 Step</li><li>0.62 340 EaseOut</li><li>1.04 425 EaseInOut</li><li>1.30 555 EaseInOut</li><li>1.50 500 EaseOut</li><li>1.80 420</li></keys></li>
+        <keys><li>0 400 EaseInOut</li><li>0.14 345 EaseOut</li><li>0.28 490 Step</li><li>0.50 380 EaseOut</li><li>0.80 442 EaseInOut</li><li>0.94 380 EaseOut</li><li>1.22 442 EaseInOut</li><li>1.40 515 EaseInOut</li><li>1.58 500 EaseOut</li><li>1.85 400</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 310 EaseInOut</li><li>0.18 165 EaseOut</li><li>0.34 310 Step</li><li>0.62 120 EaseOut</li><li>1.04 175 EaseInOut</li><li>1.30 305 EaseInOut</li><li>1.50 165 EaseOut</li><li>1.80 310</li></keys></li>
+        <keys><li>0 310 EaseInOut</li><li>0.14 145 EaseOut</li><li>0.28 245 Step</li><li>0.50 52 EaseOut</li><li>0.80 92 EaseInOut</li><li>0.94 52 EaseOut</li><li>1.22 92 EaseInOut</li><li>1.40 245 EaseInOut</li><li>1.58 155 EaseOut</li><li>1.85 310</li></keys></li>
       <li><target>hand:left</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.08 1 Step</li><li>0.42 0 Step</li><li>0.60 1 Step</li><li>1.80 0 Step</li></keys></li>
+        <keys><li>0 0 Step</li><li>0.06 1 Step</li><li>0.34 0 Step</li><li>0.48 1 Step</li><li>1.82 0 Step</li></keys></li>
       <li><target>hand:round</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.60 1 Step</li><li>1.06 0 Step</li></keys></li>
+        <keys><li>0 0 Step</li><li>0.48 1 Step</li><li>0.80 0 Step</li><li>0.92 1 Step</li><li>1.22 0 Step</li></keys></li>
       <li><target>hand:round</target><channel>x</channel>
-        <keys><li>0.60 345 EaseOut</li><li>1.06 425</li></keys></li>
+        <keys><li>0.48 380 EaseOut</li><li>0.80 442 Step</li><li>0.92 380 EaseOut</li><li>1.22 442</li></keys></li>
       <li><target>hand:round</target><channel>y</channel>
-        <keys><li>0.60 118 EaseOut</li><li>1.06 175</li></keys></li>
+        <keys><li>0.48 52 EaseOut</li><li>0.80 92 Step</li><li>0.92 52 EaseOut</li><li>1.22 92</li></keys></li>
     </tracks>
     <events>
-      <li><t>0.32</t><name>Eject</name></li>
-      <li><t>0.325</t><name>Eject</name></li>
-      <li><t>0.33</t><name>Eject</name></li>
-      <li><t>0.335</t><name>Eject</name></li>
-      <li><t>0.34</t><name>Eject</name></li>
-      <li><t>0.345</t><name>Eject</name></li>
-      <li><t>1.06</t><name>MagIn</name></li>
-      <li><t>1.06</t><name>Refill</name></li>
-      <li><t>1.50</t><name>RoundChambered</name></li>
-    </events>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
-    <defName>HDGA_SWModelThree_ReloadEmpty</defName>
-    <label>W&amp;M Model 3 full top-break reload</label>
-    <family>SWModelThree</family>
-    <kind>Reload</kind>
-    <variant>Empty</variant>
-    <length>2.10</length>
-    <weight>1.0</weight>
-    <tracks>
-      <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.14 -26 EaseIn</li><li>0.32 16 EaseOut</li><li>0.46 -12 EaseInOut</li><li>1.58 -12 EaseIn</li><li>1.78 -26 EaseOut</li><li>2.10 0</li></keys></li>
-      <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.14 -16 EaseIn</li><li>0.32 12 EaseOut</li><li>0.46 -8 EaseInOut</li><li>1.58 -8 EaseIn</li><li>1.78 -20 EaseOut</li><li>2.10 0</li></keys></li>
-      <li><target>hand:right</target><channel>x</channel><keys><li>0 195</li></keys></li>
-      <li><target>hand:right</target><channel>y</channel><keys><li>0 305</li></keys></li>
-      <li><target>pose</target><channel>lever</channel>
-        <keys><li>0 0</li><li>0.16 0 EaseOut</li><li>0.33 1</li><li>1.56 1 EaseIn</li><li>1.74 0</li></keys></li>
-      <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 420 EaseInOut</li><li>0.18 520 EaseOut</li><li>0.34 575 Step</li><li>0.62 340 EaseOut</li><li>0.96 425 EaseInOut</li><li>1.12 345 EaseOut</li><li>1.40 425 EaseInOut</li><li>1.56 555 EaseInOut</li><li>1.74 500 EaseOut</li><li>2.04 420</li></keys></li>
-      <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 310 EaseInOut</li><li>0.18 165 EaseOut</li><li>0.34 310 Step</li><li>0.62 120 EaseOut</li><li>0.96 175 EaseInOut</li><li>1.12 120 EaseOut</li><li>1.40 175 EaseInOut</li><li>1.56 305 EaseInOut</li><li>1.74 165 EaseOut</li><li>2.04 310</li></keys></li>
-      <li><target>hand:left</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.08 1 Step</li><li>0.42 0 Step</li><li>0.60 1 Step</li><li>2.04 0 Step</li></keys></li>
-      <li><target>hand:round</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.60 1 Step</li><li>0.96 0 Step</li><li>1.10 1 Step</li><li>1.40 0 Step</li></keys></li>
-      <li><target>hand:round</target><channel>x</channel>
-        <keys><li>0.60 345 EaseOut</li><li>0.96 425 Step</li><li>1.10 345 EaseOut</li><li>1.40 425</li></keys></li>
-      <li><target>hand:round</target><channel>y</channel>
-        <keys><li>0.60 118 EaseOut</li><li>0.96 175 Step</li><li>1.10 118 EaseOut</li><li>1.40 175</li></keys></li>
-    </tracks>
-    <events>
-      <li><t>0.32</t><name>Eject</name></li>
-      <li><t>0.325</t><name>Eject</name></li>
-      <li><t>0.33</t><name>Eject</name></li>
-      <li><t>0.335</t><name>Eject</name></li>
-      <li><t>0.34</t><name>Eject</name></li>
-      <li><t>0.345</t><name>Eject</name></li>
-      <li><t>1.40</t><name>MagIn</name></li>
-      <li><t>1.40</t><name>Refill</name></li>
-      <li><t>1.74</t><name>RoundChambered</name></li>
+      <li><t>0.28</t><name>Eject</name></li>
+      <li><t>0.288</t><name>Eject</name></li>
+      <li><t>0.296</t><name>Eject</name></li>
+      <li><t>0.304</t><name>Eject</name></li>
+      <li><t>0.312</t><name>Eject</name></li>
+      <li><t>0.320</t><name>Eject</name></li>
+      <li><t>1.22</t><name>MagIn</name></li>
+      <li><t>1.22</t><name>Refill</name></li>
+      <li><t>1.58</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>

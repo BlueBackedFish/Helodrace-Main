@@ -79,7 +79,7 @@
         <layer>4</layer>
         <motion>Lever</motion>
         <pivot>474,221</pivot>
-        <swing>80</swing>
+        <swing>62</swing>
       </li>
     </layers>
     <parents>
@@ -114,7 +114,7 @@
         <layer>5</layer>
         <motion>Lever</motion>
         <pivot>474,221</pivot>
-        <swing>80</swing>
+        <swing>62</swing>
       </li>
     </layers>
     <parents>
