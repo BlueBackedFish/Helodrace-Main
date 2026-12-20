@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ironfang SAA per-round loading gate reload on 967x509 canvas:
-     0.00..0.25: tilt revolver muzzle up (first round only)
-     0.25..1.75 (loop per round):
-       0.25..0.65: left hand pushes ejector rod back (pose:handle 0->1), firing 1 Eject event at t=0.65
-       0.65..0.85: ejector rod returns forward (1->0)
-       0.95..1.55: left hand slides fresh .45 Colt round straight into the right-side loading gate (x=250->318, y=175), firing 1 RoundIn event at t=1.55
-     1.75..2.00: return revolver to level (last round only) -->
+<!-- Ironfang SAA reloads on 967x509 canvas:
+     - ReloadTactical (partial reload, perRound=true): per missing round, push ejector rod (1 Eject at t=0.65), then slide fresh .45 round into loading gate (x=248->318, y=175, RoundIn at t=1.55).
+     - ReloadEmpty (all 6 rounds spent, perRound=false): Phase 1 ejects all 6 spent cases first (6 rod strokes, 6 Eject events), then Phase 2 loads all 6 fresh .45 rounds through the loading gate (6 RoundIn events). -->
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_ColtSAA_ReloadTactical</defName>
     <label>Ironfang SAA loading gate reload</label>
     <family>ColtSAA</family>
     <kind>Reload</kind>
-    <variant>Any</variant>
+    <variant>Tactical</variant>
     <length>2.0</length>
     <perRound>true</perRound>
     <loopStart>0.25</loopStart>
@@ -44,6 +40,98 @@
       <li><t>0.65</t><name>Eject</name></li>
       <li><t>1.55</t><name>RoundIn</name></li>
       <li><t>1.90</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_ColtSAA_ReloadEmpty</defName>
+    <label>Ironfang SAA full cylinder reload</label>
+    <family>ColtSAA</family>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>6.0</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.22 -22 EaseInOut</li><li>2.65 -22 EaseInOut</li><li>2.85 -16 EaseInOut</li><li>5.65 -16 EaseInOut</li><li>6.0 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.22 -12 EaseInOut</li><li>5.65 -12 EaseInOut</li><li>6.0 0</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 215</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 295</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys>
+          <li>0 420 EaseInOut</li>
+          <li>0.24 670 EaseInOut</li><li>0.45 562 EaseOut</li><li>0.60 670 EaseInOut</li>
+          <li>0.85 562 EaseOut</li><li>1.00 670 EaseInOut</li>
+          <li>1.25 562 EaseOut</li><li>1.40 670 EaseInOut</li>
+          <li>1.65 562 EaseOut</li><li>1.80 670 EaseInOut</li>
+          <li>2.05 562 EaseOut</li><li>2.20 670 EaseInOut</li>
+          <li>2.45 562 EaseOut</li><li>2.62 670 EaseInOut</li>
+          <li>2.78 248 Step</li>
+          <li>2.90 248 EaseOut</li><li>3.15 318 EaseInOut</li>
+          <li>3.35 248 EaseOut</li><li>3.60 318 EaseInOut</li>
+          <li>3.80 248 EaseOut</li><li>4.05 318 EaseInOut</li>
+          <li>4.25 248 EaseOut</li><li>4.50 318 EaseInOut</li>
+          <li>4.70 248 EaseOut</li><li>4.95 318 EaseInOut</li>
+          <li>5.15 248 EaseOut</li><li>5.40 318 EaseInOut</li>
+          <li>5.65 265 EaseOut</li><li>5.92 420</li>
+        </keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys>
+          <li>0 310 EaseInOut</li>
+          <li>0.24 162 EaseInOut</li><li>2.62 162 EaseInOut</li>
+          <li>2.78 310 Step</li>
+          <li>2.90 175 EaseOut</li><li>5.40 175 EaseInOut</li>
+          <li>5.65 210 EaseOut</li><li>5.92 310</li>
+        </keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.10 1 Step</li><li>2.70 0 Step</li><li>2.84 1 Step</li><li>5.85 0 Step</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel>
+        <keys>
+          <li>0 0 Step</li>
+          <li>2.86 1 Step</li><li>3.15 0 Step</li>
+          <li>3.32 1 Step</li><li>3.60 0 Step</li>
+          <li>3.77 1 Step</li><li>4.05 0 Step</li>
+          <li>4.22 1 Step</li><li>4.50 0 Step</li>
+          <li>4.67 1 Step</li><li>4.95 0 Step</li>
+          <li>5.12 1 Step</li><li>5.40 0 Step</li>
+        </keys></li>
+      <li><target>hand:round</target><channel>x</channel>
+        <keys>
+          <li>2.86 248 EaseOut</li><li>3.15 318 Step</li>
+          <li>3.32 248 EaseOut</li><li>3.60 318 Step</li>
+          <li>3.77 248 EaseOut</li><li>4.05 318 Step</li>
+          <li>4.22 248 EaseOut</li><li>4.50 318 Step</li>
+          <li>4.67 248 EaseOut</li><li>4.95 318 Step</li>
+          <li>5.12 248 EaseOut</li><li>5.40 318</li>
+        </keys></li>
+      <li><target>hand:round</target><channel>y</channel>
+        <keys><li>2.86 175</li><li>5.40 175</li></keys></li>
+      <li><target>pose</target><channel>handle</channel>
+        <keys>
+          <li>0 0</li>
+          <li>0.26 0 EaseInOut</li><li>0.45 1 EaseOut</li><li>0.60 0 EaseInOut</li>
+          <li>0.85 1 EaseOut</li><li>1.00 0 EaseInOut</li>
+          <li>1.25 1 EaseOut</li><li>1.40 0 EaseInOut</li>
+          <li>1.65 1 EaseOut</li><li>1.80 0 EaseInOut</li>
+          <li>2.05 1 EaseOut</li><li>2.20 0 EaseInOut</li>
+          <li>2.45 1 EaseOut</li><li>2.62 0</li>
+        </keys></li>
+    </tracks>
+    <events>
+      <li><t>0.45</t><name>Eject</name></li>
+      <li><t>0.85</t><name>Eject</name></li>
+      <li><t>1.25</t><name>Eject</name></li>
+      <li><t>1.65</t><name>Eject</name></li>
+      <li><t>2.05</t><name>Eject</name></li>
+      <li><t>2.45</t><name>Eject</name></li>
+      <li><t>3.15</t><name>RoundIn</name></li>
+      <li><t>3.60</t><name>RoundIn</name></li>
+      <li><t>4.05</t><name>RoundIn</name></li>
+      <li><t>4.50</t><name>RoundIn</name></li>
+      <li><t>4.95</t><name>RoundIn</name></li>
+      <li><t>5.40</t><name>RoundIn</name></li>
+      <li><t>5.75</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>

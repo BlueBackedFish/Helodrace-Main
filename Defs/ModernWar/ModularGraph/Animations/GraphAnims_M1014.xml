@@ -8,6 +8,9 @@
     <kind>Reload</kind>
     <variant>Tactical</variant>
     <length>1.1</length>
+    <perRound>true</perRound>
+    <loopStart>0.20</loopStart>
+    <loopEnd>0.82</loopEnd>
     <weight>1.0</weight>
     <tracks>
       <li><target>weapon</target><channel>rot</channel>
@@ -28,7 +31,7 @@
         <keys><li>0 0 Step</li><li>0.22 1 Step</li><li>0.52 0 Step</li></keys></li>
     </tracks>
     <events>
-      <li><t>0.52</t><name>Refill</name></li>
+      <li><t>0.52</t><name>RoundIn</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 
@@ -39,6 +42,9 @@
     <kind>Reload</kind>
     <variant>Empty</variant>
     <length>1.8</length>
+    <perRound>true</perRound>
+    <loopStart>0.20</loopStart>
+    <loopEnd>0.82</loopEnd>
     <weight>1.0</weight>
     <tracks>
       <li><target>weapon</target><channel>rot</channel>
@@ -61,7 +67,7 @@
         <keys><li>0 0</li><li>0.88 0 EaseInOut</li><li>1.2 1 Step</li><li>1.32 1 EaseIn</li><li>1.42 0</li></keys></li>
     </tracks>
     <events>
-      <li><t>0.52</t><name>Refill</name></li>
+      <li><t>0.52</t><name>RoundIn</name></li>
       <li><t>1.32</t><name>BoltRelease</name></li>
       <li><t>1.42</t><name>RoundChambered</name></li>
     </events>

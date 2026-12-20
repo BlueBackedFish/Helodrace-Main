@@ -104,7 +104,7 @@ PARTS = [
         label="W&M Model 3 7-inch barrel",
         description="Hinged 7-inch ribbed top-break barrel with pinned half-moon front sight, cylinder arbor, and automatic star-extractor cam.",
         layers=[
-            L("g_swmodelthree_barrel", "barrel", "Lever", BARREL_HINGE, swing=65),
+            L("g_swmodelthree_barrel", "barrel", "Lever", BARREL_HINGE, swing=80),
         ],
         parents=[P("swmodel3_barrel", BARREL_HINGE, True)],
         sockets=[
@@ -128,7 +128,7 @@ PARTS = [
         label="6-round W&M Model 3 cylinder",
         description="Fluted six-chamber .44 Vesenican steel cylinder fitted with a spring-return star extractor that ejects all six spent cases simultaneously when broken open.",
         layers=[
-            L("g_swmodelthree_cylinder", "cylinder", "Lever", BARREL_HINGE, swing=65),
+            L("g_swmodelthree_cylinder", "cylinder", "Lever", BARREL_HINGE, swing=80),
         ],
         parents=[P("swmodel3_cylinder", CYLINDER_SEAT, True)],
     ),
