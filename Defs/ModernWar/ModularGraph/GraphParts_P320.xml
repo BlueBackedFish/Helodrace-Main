@@ -45,8 +45,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_SlideCatch</texPath>
-        <offset>219,172</offset>
-        <size>130,28</size>
+        <offset>217,170</offset>
+        <size>33,17</size>
         <layer>11</layer>
       </li>
     </layers>
@@ -246,8 +246,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_TakedownLever</texPath>
-        <offset>312,174</offset>
-        <size>70,32</size>
+        <offset>346,181</offset>
+        <size>26,26</size>
         <layer>10.5</layer>
       </li>
     </layers>
@@ -271,8 +271,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_MagCatch</texPath>
-        <offset>242,261</offset>
-        <size>25,25</size>
+        <offset>240,259</offset>
+        <size>23,29</size>
         <layer>10.6</layer>
       </li>
     </layers>
