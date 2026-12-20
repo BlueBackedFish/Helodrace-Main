@@ -183,7 +183,7 @@
         <fades>
           <li>slide</li>
         </fades>
-        <demo>BoltCycle</demo>
+        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
@@ -191,7 +191,7 @@
         <fades>
           <li>slide</li>
         </fades>
-        <demo>BoltCycle</demo>
+        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
@@ -200,7 +200,7 @@
           <li>slide</li>
           <li>pistol_grip</li>
         </fades>
-        <demo>BoltCycle</demo>
+        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
