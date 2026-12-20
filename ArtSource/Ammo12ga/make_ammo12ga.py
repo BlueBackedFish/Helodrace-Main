@@ -56,30 +56,40 @@ def band_rect(x0, y0, w, h, base_hex, out_lines):
 SHELLS = {
     "00Buck":          dict(hull="b82522", brass="d5a515", crimp="8d1c19", high_brass=38),
     "000Buck":         dict(hull="7a1a22", brass="d5a515", crimp="581218", high_brass=44),
-    "No1Buck":         dict(hull="c9541c", brass="d5a515", crimp="983d14", high_brass=38),
-    "No4Buck":         dict(hull="c78b28", brass="d5a515", crimp="96661c", high_brass=36),
     "Slug":            dict(hull="2d6b3c", brass="d5a515", crimp="7e858f", high_brass=42, roll_slug=True),
-    "APSlug":          dict(hull="565e68", brass="c8ccd2", crimp="2d3238", high_brass=46, roll_slug=True),
     "BuckAndBall":     dict(hull="2a2e35", brass="d5a515", crimp="1d2025", high_brass=42),
     "TSSBirdshot":     dict(hull="34577c", brass="c8ccd2", crimp="26415e", high_brass=36),
     "SingleFlechette": dict(hull="5b6638", brass="d5a515", crimp="434b28", high_brass=44),
+    "FlechetteLight":  dict(hull="a98c58", brass="d5a515", crimp="7e673e", high_brass=38),
+    "FlechetteHeavy":  dict(hull="4b5563", brass="c8ccd2", crimp="353c47", high_brass=44),
+    # 12-gauge shell loaded with a 12.7mm (.50 BMG) copper spitzer bullet protruding from the mouth!
+    "50BMG":           dict(hull="3e3a34", brass="d5a515", crimp="bb6b30", high_brass=46, bullet_50=True),
 }
 
 def shell_group(c, dx=0.0, spent=False):
     lines = []
     cx = CX + dx
     bh = c["high_brass"]
-    hull_y = Y_TOP + (3 if spent else 6)
-    hull_h = (Y_BOT - bh) - hull_y
-    if spent:
-        # Spent hull: slightly flared open mouth (dark hollow interior) + full-length unfolded plastic hull
-        band_rect(cx - BODY_R - 0.5, Y_TOP, (BODY_R + 0.5) * 2, 5, c["hull"], lines)
-        lines.append(f'<rect x="{cx - BODY_R + 3:.2f}" y="{Y_TOP + 1:.2f}" width="{(BODY_R - 3) * 2:.2f}" height="3.5" fill="#181a1e"/>')
-    elif c.get("roll_slug"):
-        band_rect(cx - BODY_R + 4, Y_TOP, (BODY_R - 4) * 2, 10, c["crimp"], lines)
-        band_rect(cx - BODY_R, Y_TOP + 6, BODY_R * 2, 7, c["hull"], lines)
+    if c.get("bullet_50") and not spent:
+        # 12.7mm spitzer projectile nose protruding from 12ga shell mouth (y=28..76, base inside hull)
+        hull_y = Y_TOP + 22
+        hull_h = (Y_BOT - bh) - hull_y
+        # 3-step curved cel-shaded copper spitzer bullet (r=14.5 at mouth tapering to sharp tip at y=26)
+        for k, fct in CURVED:
+            r = 14.5 * k
+            pts = f"{cx:.2f},26.00 {cx + r * 0.55:.2f},44.00 {cx + r:.2f},{hull_y:.2f} {cx - r:.2f},{hull_y:.2f} {cx - r * 0.55:.2f},44.00"
+            lines.append(f'<polygon points="{pts}" fill="{tone(c["crimp"], fct)}"/>')
     else:
-        band_rect(cx - BODY_R + 2.5, Y_TOP, (BODY_R - 2.5) * 2, 7, c["crimp"], lines)
+        hull_y = Y_TOP + (3 if spent else 6)
+        hull_h = (Y_BOT - bh) - hull_y
+        if spent:
+            band_rect(cx - BODY_R - 0.5, Y_TOP, (BODY_R + 0.5) * 2, 5, c["hull"], lines)
+            lines.append(f'<rect x="{cx - BODY_R + 3:.2f}" y="{Y_TOP + 1:.2f}" width="{(BODY_R - 3) * 2:.2f}" height="3.5" fill="#181a1e"/>')
+        elif c.get("roll_slug"):
+            band_rect(cx - BODY_R + 4, Y_TOP, (BODY_R - 4) * 2, 10, c["crimp"], lines)
+            band_rect(cx - BODY_R, Y_TOP + 6, BODY_R * 2, 7, c["hull"], lines)
+        else:
+            band_rect(cx - BODY_R + 2.5, Y_TOP, (BODY_R - 2.5) * 2, 7, c["crimp"], lines)
 
     band_rect(cx - BODY_R, hull_y, BODY_R * 2, hull_h, c["hull"], lines)
     for rx in (-13, -5, 5, 13):

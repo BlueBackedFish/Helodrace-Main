@@ -194,86 +194,86 @@
     </comps>
   </ThingDef>
 
-  <!-- 12ga #1 Buckshot (16 x 7.6mm pellets) -->
+  <!-- 12ga Light Multi-Flechette (14 small AP steel flechette darts) -->
   <ThingDef ParentName="BaseBullet">
-    <defName>HD_Bullet_12gaNo1Buck_Proj</defName>
+    <defName>HD_Bullet_12gaFlechetteLight_Proj</defName>
     <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
     <modExtensions>
       <li Class="Helodrace.ShotgunProjectileExtension">
-        <pelletCountOverride>16</pelletCountOverride>
-        <spreadMultiplier>1.05</spreadMultiplier>
-        <energyHalfDistance>38</energyHalfDistance>
-        <internalPenetrationChance>0.30</internalPenetrationChance>
+        <pelletCountOverride>14</pelletCountOverride>
+        <spreadMultiplier>0.95</spreadMultiplier>
+        <energyHalfDistance>48</energyHalfDistance>
+        <internalPenetrationChance>0.48</internalPenetrationChance>
       </li>
     </modExtensions>
-    <label>12-gauge #1 buckshot</label>
+    <label>12-gauge flechette dart (14-pack)</label>
     <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
       <damageAmountBase>3</damageAmountBase>
-      <armorPenetrationBase>0.09</armorPenetrationBase>
-      <stoppingPower>0.7</stoppingPower>
-      <speed>45</speed>
+      <armorPenetrationBase>0.26</armorPenetrationBase>
+      <stoppingPower>0.45</stoppingPower>
+      <speed>54</speed>
     </projectile>
   </ThingDef>
 
   <ThingDef ParentName="HD_RifleAmmunitionBase">
-    <defName>HD_Ammunition_12gaNo1Buck_Ammo</defName>
-    <label>12-gauge #1 buckshot shell</label>
-    <description>Sixteen 7.6mm #1 buckshot pellets offering higher hit probability and wound channel volume than 00 buck at close quarters.</description>
-    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaNo1Buck</texPath></graphicData>
-    <statBases><Mass>0.045</Mass><MarketValue>3</MarketValue></statBases>
+    <defName>HD_Ammunition_12gaFlechetteLight_Ammo</defName>
+    <label>12-gauge multi-flechette shell (14 darts)</label>
+    <description>Fourteen fin-stabilized hardened steel flechette darts packed into a 12-gauge shotshell, piercing light armor and foliage with a tight anti-personnel pattern.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaFlechetteLight</texPath></graphicData>
+    <statBases><Mass>0.044</Mass><MarketValue>6</MarketValue></statBases>
     <comps>
       <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
-        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
         <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
-        <ammunitionType>12ga #1 Buck</ammunitionType>
+        <ammunitionType>12ga Flechette (14)</ammunitionType>
         <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
-        <projectileOverride>HD_Bullet_12gaNo1Buck_Proj</projectileOverride>
-        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo1Buck</feedingRoundTexPath>
-        <overridePriority>21</overridePriority>
+        <projectileOverride>HD_Bullet_12gaFlechetteLight_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaFlechetteLight</feedingRoundTexPath>
+        <overridePriority>23</overridePriority>
       </li>
     </comps>
   </ThingDef>
 
-  <!-- 12ga #4 Buckshot (20 x 6.1mm CQB pellets) -->
+  <!-- 12ga Heavy Multi-Flechette (6 large heavy AP steel flechette darts) -->
   <ThingDef ParentName="BaseBullet">
-    <defName>HD_Bullet_12gaNo4Buck_Proj</defName>
+    <defName>HD_Bullet_12gaFlechetteHeavy_Proj</defName>
     <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
     <modExtensions>
       <li Class="Helodrace.ShotgunProjectileExtension">
-        <pelletCountOverride>20</pelletCountOverride>
-        <spreadMultiplier>1.18</spreadMultiplier>
-        <energyHalfDistance>32</energyHalfDistance>
-        <internalPenetrationChance>0.22</internalPenetrationChance>
+        <pelletCountOverride>6</pelletCountOverride>
+        <spreadMultiplier>0.72</spreadMultiplier>
+        <energyHalfDistance>58</energyHalfDistance>
+        <internalPenetrationChance>0.60</internalPenetrationChance>
       </li>
     </modExtensions>
-    <label>12-gauge #4 buckshot</label>
+    <label>12-gauge heavy flechette dart (6-pack)</label>
     <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>2</damageAmountBase>
-      <armorPenetrationBase>0.07</armorPenetrationBase>
-      <stoppingPower>0.5</stoppingPower>
-      <speed>46</speed>
+      <damageAmountBase>6</damageAmountBase>
+      <armorPenetrationBase>0.33</armorPenetrationBase>
+      <stoppingPower>0.80</stoppingPower>
+      <speed>58</speed>
     </projectile>
   </ThingDef>
 
   <ThingDef ParentName="HD_RifleAmmunitionBase">
-    <defName>HD_Ammunition_12gaNo4Buck_Ammo</defName>
-    <label>12-gauge #4 buckshot shell</label>
-    <description>Dense close-quarters defensive shotshell packed with twenty 6.1mm #4 buckshot pellets for maximum saturation against unarmored targets.</description>
-    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaNo4Buck</texPath></graphicData>
-    <statBases><Mass>0.044</Mass><MarketValue>3</MarketValue></statBases>
+    <defName>HD_Ammunition_12gaFlechetteHeavy_Ammo</defName>
+    <label>12-gauge heavy flechette shell (6 darts)</label>
+    <description>Six oversized hardened steel flechette darts offering deeper armor penetration and longer effective range than standard multi-flechette loads.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaFlechetteHeavy</texPath></graphicData>
+    <statBases><Mass>0.046</Mass><MarketValue>7</MarketValue></statBases>
     <comps>
       <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
-        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
         <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
-        <ammunitionType>12ga #4 Buck</ammunitionType>
+        <ammunitionType>12ga H-Flechette (6)</ammunitionType>
         <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
-        <projectileOverride>HD_Bullet_12gaNo4Buck_Proj</projectileOverride>
-        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo4Buck</feedingRoundTexPath>
-        <overridePriority>21</overridePriority>
+        <projectileOverride>HD_Bullet_12gaFlechetteHeavy_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaFlechetteHeavy</feedingRoundTexPath>
+        <overridePriority>24</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -320,44 +320,44 @@
     </comps>
   </ThingDef>
 
-  <!-- 12ga Armor-Piercing Hardened Slug (full-bore 12ga steel-core AP projectile) -->
+  <!-- 12ga 12.7mm (.50 BMG) Sabot Bullet Shell -->
   <ThingDef ParentName="BaseBullet">
-    <defName>HD_Bullet_12gaAPSlug_Proj</defName>
+    <defName>HD_Bullet_12ga50BMG_Proj</defName>
     <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
     <modExtensions>
       <li Class="Helodrace.ShotgunProjectileExtension">
         <pelletCountOverride>1</pelletCountOverride>
-        <spreadMultiplier>0.24</spreadMultiplier>
-        <energyHalfDistance>70</energyHalfDistance>
-        <internalPenetrationChance>0.72</internalPenetrationChance>
+        <spreadMultiplier>0.28</spreadMultiplier>
+        <energyHalfDistance>68</energyHalfDistance>
+        <internalPenetrationChance>0.74</internalPenetrationChance>
       </li>
     </modExtensions>
-    <label>12-gauge AP steel slug</label>
+    <label>12-gauge 12.7mm projectile</label>
     <graphicData><texPath>Things/Projectile/Bullet_Big</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>24</damageAmountBase>
-      <armorPenetrationBase>0.36</armorPenetrationBase>
-      <stoppingPower>2.0</stoppingPower>
-      <speed>62</speed>
+      <damageAmountBase>36</damageAmountBase>
+      <armorPenetrationBase>0.38</armorPenetrationBase>
+      <stoppingPower>2.8</stoppingPower>
+      <speed>54</speed>
     </projectile>
   </ThingDef>
 
   <ThingDef ParentName="HD_RifleAmmunitionBase">
-    <defName>HD_Ammunition_12gaAPSlug_Ammo</defName>
-    <label>12-gauge AP steel slug shell</label>
-    <description>Full-bore 12-gauge hardened steel-core armor-piercing slug built to punch through ballistic plates and light vehicle doors where soft lead slugs flatten.</description>
-    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaAPSlug</texPath></graphicData>
-    <statBases><Mass>0.049</Mass><MarketValue>6</MarketValue></statBases>
+    <defName>HD_Ammunition_12ga50BMG_Ammo</defName>
+    <label>12-gauge 12.7mm bullet shell</label>
+    <description>Custom 12-gauge shotshell hand-loaded with a massive 12.7x99mm (.50 BMG) copper-jacketed rifle bullet in a sabot wad, delivering crushing anti-materiel trauma and penetration.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12ga50BMG</texPath></graphicData>
+    <statBases><Mass>0.062</Mass><MarketValue>8</MarketValue></statBases>
     <comps>
       <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
         <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
         <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
-        <ammunitionType>12ga AP Slug</ammunitionType>
+        <ammunitionType>12ga 12.7mm</ammunitionType>
         <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
-        <projectileOverride>HD_Bullet_12gaAPSlug_Proj</projectileOverride>
-        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaAPSlug</feedingRoundTexPath>
-        <overridePriority>24</overridePriority>
+        <projectileOverride>HD_Bullet_12ga50BMG_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga50BMG</feedingRoundTexPath>
+        <overridePriority>25</overridePriority>
       </li>
     </comps>
   </ThingDef>
