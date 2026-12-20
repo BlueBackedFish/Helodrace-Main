@@ -66,46 +66,62 @@ def add_threaded_muzzle(src_path, dst_path, thread_px=18):
     return out.size
 
 
-def graft_kra_mag_extension(src_mag15_path, kra_mag_img, dst_path, kra_cut_y=248):
-    """Graft the exact lower polymer extension sleeve from p320.kra (layer55=21rd / layer56=30rd)
-    onto HDG_P320_Mag15.png's steel body (preserving 100% of Mag15's top notch/holes/catch),
-    with crisp 2-tone polymer recoloring."""
+def graft_kra_mag_extension(src_mag15_path, kra_mag_img, dst_path, kra_cut_y=266, steel_ext_dy=24):
+    """Graft the EXACT curved/stepped lower polymer extension sleeve from p320.kra (layer55=21rd / layer56=30rd)
+    onto HDG_P320_Mag15.png's steel body (preserving 100% of Mag15's top notch/holes/catch AND
+    preserving the exact grip-magwell-matching curved shoulder silhouette of the polymer extension!)."""
     m15 = Image.open(src_mag15_path).convert("RGBA")
     m15_arr = np.array(m15)
-    # Upper steel tube of Mag15 cleanly above its L-basepad (y=0..214)
-    steel_cut = 214
+    steel_cut = 216
     upper = m15.crop((0, 0, m15.width, steel_cut))
-    # Find left/right edges of Mag15 steel tube at steel_cut - 2
     u_xs = np.where(m15_arr[steel_cut - 2, :, 3] > 128)[0]
     u_cx = 0.5 * (u_xs[0] + u_xs[-1])
 
-    # Extract lower polymer extension from p320.kra layer (from kra_cut_y to bottom)
+    # Extract ONLY the lower polymer sleeve + floorplate from p320.kra (y >= kra_cut_y),
+    # skipping the upper vertical rib lines on the steel tube so the curved shoulder is razor-smooth!
     k_arr = np.array(kra_mag_img)
     ext_arr = k_arr[kra_cut_y:].copy()
-    # Find center of kra extension at its top row (y=6 inside ext_arr)
-    k_xs = np.where(ext_arr[6, :, 3] > 128)[0]
+    eh, ew = ext_arr.shape[:2]
+    a = ext_arr[:, :, 3] > 128
+    lum = ext_arr[:, :, :3].mean(axis=-1)
+
+    # Find the solid polymer shoulder rows (where contiguous lum>=54 span is >= 40px wide, ignoring thin 6px steel ribs above it!)
+    poly_mask = np.zeros((eh, ew), dtype=bool)
+    row_has_shoulder = np.array([int((a[r] & (lum[r] >= 54.0)).sum()) >= 38 for r in range(eh)])
+    shoulder_top = int(np.argmax(row_has_shoulder)) if row_has_shoulder.any() else 0
+    for x in range(ew):
+        ys = np.where(a[shoulder_top:, x] & (lum[shoulder_top:, x] >= 54.0))[0]
+        if len(ys):
+            y_start = shoulder_top + int(ys[0])
+            poly_mask[y_start:, x] = a[y_start:, x]
+
+    # Align horizontally to the extended steel tube center at (steel_cut + steel_ext_dy)
+    dx_per_dy = -0.2345
+    k_xs = np.where(a[shoulder_top])[0]
     k_cx = 0.5 * (k_xs[0] + k_xs[-1])
 
-    # Recolor kra extension to our crisp 2-tone polymer palette (#24282e body, #2c3138 panel, #1a1d22 basepad accent)
-    a = ext_arr[:, :, 3] > 0
-    lum = ext_arr[:, :, :3].mean(axis=-1)
-    recol = ext_arr.copy()
-    # In p320.kra layer55/56: ~56 = outer sleeve (#24282e), ~51 = inner recessed panel (#2c3138), ~62 = bottom floorplate (#1a1d22)
-    recol[a & (lum >= 59), :3] = [26, 29, 34]   # bottom floorplate lip
-    recol[a & (lum >= 53) & (lum < 59), :3] = [36, 40, 46]  # main polymer sleeve
-    recol[a & (lum < 53), :3] = [44, 49, 56]    # inset grip panel
+    # Recolor ONLY poly_mask pixels to our crisp 2-tone polymer palette (#24282e sleeve, #2c3138 inset panel, #1a1d22 floorplate)
+    recol = np.zeros_like(ext_arr)
+    recol[poly_mask, 3] = ext_arr[poly_mask, 3]
+    recol[poly_mask & (lum >= 59), :3] = [26, 29, 34]              # bottom floorplate
+    recol[poly_mask & (lum >= 53) & (lum < 59), :3] = [36, 40, 46] # curved polymer sleeve
+    recol[poly_mask & (lum < 53), :3] = [44, 49, 56]               # inset grip panel
     ext_im = Image.fromarray(recol, "RGBA")
 
-    # Align extension top-center to Mag15 steel bottom-center with 6px vertical overlap so there is ZERO seam
-    overlap = 6
-    dx = int(round(u_cx - k_cx))
-    # Shift canvas if dx < 0
+    # Extend Mag15 steel tube downward by (steel_ext_dy + 22) behind the curved shoulder so the shoulder sits right below the grip magwell!
+    ext_y = steel_cut + steel_ext_dy - shoulder_top
+    u_cx_at_shoulder = u_cx + (steel_ext_dy + 2) * dx_per_dy
+    dx = int(round(u_cx_at_shoulder - k_cx))
     shift_x = max(0, -dx)
     out_w = max(m15.width + shift_x, ext_im.width + dx + shift_x)
-    out_h = steel_cut + ext_im.height - overlap
+    out_h = ext_y + ext_im.height
     out = Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0))
     out.alpha_composite(upper, (shift_x, 0))
-    out.alpha_composite(ext_im, (dx + shift_x, steel_cut - overlap))
+    row_img = m15.crop((0, steel_cut - 2, m15.width, steel_cut - 1))
+    for k in range(steel_ext_dy + 22):
+        ox = int(round(shift_x + k * dx_per_dy))
+        out.alpha_composite(row_img, (ox, steel_cut - 1 + k))
+    out.alpha_composite(ext_im, (dx + shift_x, ext_y))
     out.save(dst_path, optimize=True)
     return out.size, shift_x
 
@@ -259,11 +275,11 @@ def main():
     (nw17, nh17), sx17 = extend_magazine(os.path.join(TEX_DIR, m15["file"]), os.path.join(TEX_DIR, "HDG_P320_Mag17.png"), 14)
     parts["g_p320_mag17"] = dict(m15, file="HDG_P320_Mag17.png", x=m15["x"] - sx17, w=nw17, h=nh17, notes="17-round magazine (+14px)")
 
-    (nw21, nh21), sx21 = graft_kra_mag_extension(os.path.join(TEX_DIR, m15["file"]), rendered["kra_mag21"][0], os.path.join(TEX_DIR, "HDG_P320_Mag21.png"), kra_cut_y=248)
-    parts["g_p320_mag21"] = dict(m15, file="HDG_P320_Mag21.png", x=m15["x"] - sx21, w=nw21, h=nh21, notes="21-round magazine with p320.kra lower polymer extension")
+    (nw21, nh21), sx21 = graft_kra_mag_extension(os.path.join(TEX_DIR, m15["file"]), rendered["kra_mag21"][0], os.path.join(TEX_DIR, "HDG_P320_Mag21.png"), kra_cut_y=260, steel_ext_dy=22)
+    parts["g_p320_mag21"] = dict(m15, file="HDG_P320_Mag21.png", x=m15["x"] - sx21, w=nw21, h=nh21, notes="21-round magazine with p320.kra curved lower polymer extension")
 
-    (nw30, nh30), sx30 = graft_kra_mag_extension(os.path.join(TEX_DIR, m15["file"]), rendered["kra_mag30"][0], os.path.join(TEX_DIR, "HDG_P320_Mag30.png"), kra_cut_y=248)
-    parts["g_p320_mag30"] = dict(m15, file="HDG_P320_Mag30.png", x=m15["x"] - sx30, w=nw30, h=nh30, notes="30-round magazine with p320.kra lower polymer extension")
+    (nw30, nh30), sx30 = graft_kra_mag_extension(os.path.join(TEX_DIR, m15["file"]), rendered["kra_mag30"][0], os.path.join(TEX_DIR, "HDG_P320_Mag30.png"), kra_cut_y=260, steel_ext_dy=22)
+    parts["g_p320_mag30"] = dict(m15, file="HDG_P320_Mag30.png", x=m15["x"] - sx30, w=nw30, h=nh30, notes="30-round magazine with p320.kra curved lower polymer extension")
 
     # Front spare magazines for Flux Raider forward magwell: 0-degree rotation (same angle as rear mag, exact p320.kra layer57 offset dx=+236, dy=+55!)
     for src_k, dst_k, fname in [

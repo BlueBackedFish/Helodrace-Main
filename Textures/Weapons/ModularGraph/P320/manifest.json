@@ -304,21 +304,21 @@
     },
     "g_p320_mag21": {
       "file": "HDG_P320_Mag21.png",
-      "x": 118,
+      "x": 116,
       "y": 164,
       "w": 173,
-      "h": 300,
+      "h": 310,
       "method": "W",
-      "notes": "21-round magazine with p320.kra lower polymer extension"
+      "notes": "21-round magazine with p320.kra curved lower polymer extension"
     },
     "g_p320_mag30": {
       "file": "HDG_P320_Mag30.png",
-      "x": 80,
+      "x": 78,
       "y": 164,
       "w": 211,
-      "h": 434,
+      "h": 444,
       "method": "W",
-      "notes": "30-round magazine with p320.kra lower polymer extension"
+      "notes": "30-round magazine with p320.kra curved lower polymer extension"
     },
     "g_p320_trigger_flat": {
       "file": "HDG_P320_TriggerFlat.png",
@@ -430,19 +430,19 @@
     },
     "g_p320_front_mag21": {
       "file": "HDG_P320_FrontMag21.png",
-      "x": 354,
+      "x": 352,
       "y": 219,
       "w": 173,
-      "h": 300,
+      "h": 310,
       "method": "A",
       "notes": "Flux Raider forward spare magazine (exact p320.kra layer57 alignment)"
     },
     "g_p320_front_mag30": {
       "file": "HDG_P320_FrontMag30.png",
-      "x": 316,
+      "x": 314,
       "y": 219,
       "w": 211,
-      "h": 434,
+      "h": 444,
       "method": "A",
       "notes": "Flux Raider forward spare magazine (exact p320.kra layer57 alignment)"
     },

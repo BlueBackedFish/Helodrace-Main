@@ -317,8 +317,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontMag21</texPath>
-        <offset>354,219</offset>
-        <size>173,300</size>
+        <offset>352,219</offset>
+        <size>173,310</size>
         <layer>3.5</layer>
       </li>
     </layers>
@@ -344,8 +344,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontMag30</texPath>
-        <offset>316,219</offset>
-        <size>211,434</size>
+        <offset>314,219</offset>
+        <size>211,444</size>
         <layer>3.5</layer>
       </li>
     </layers>
@@ -1151,8 +1151,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag21</texPath>
-        <offset>118,164</offset>
-        <size>173,300</size>
+        <offset>116,164</offset>
+        <size>173,310</size>
         <layer>4</layer>
       </li>
     </layers>
@@ -1222,8 +1222,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag30</texPath>
-        <offset>80,164</offset>
-        <size>211,434</size>
+        <offset>78,164</offset>
+        <size>211,444</size>
         <layer>4</layer>
       </li>
     </layers>
