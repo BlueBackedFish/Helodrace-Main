@@ -29,6 +29,7 @@
       <li><type>swmodel3_trigger</type><point>303.6,246.3</point></li>
       <li><type>swmodel3_mainspring</type><point>215,325</point></li>
       <li><type>swmodel3_grips</type><point>167.4,327.1</point></li>
+      <li><type>swmodel3_speedloader</type><point>395,184</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -232,6 +233,34 @@
         <type>swmodel3_grips</type>
         <positions>true</positions>
         <anchor>167.4,327.1</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_SWModelThree_Speedloader</defName>
+    <label>W&amp;M Model 3 .44 speedloader</label>
+    <description>Machined 6-round .44 Vesenican revolver speedloader with a knurled release knob. Drops all six cartridges into the opened top-break cylinder in a single motion, drastically cutting reload time.</description>
+    <family>SWModelThree</family>
+    <slot>speedloader</slot>
+    <requiredResearch><li>Gunsmithing</li></requiredResearch>
+    <massKg>0.06</massKg>
+    <speedloader>true</speedloader>
+    <reloadTimeFactor>0.42</reloadTimeFactor>
+    <hideOnWeapon>true</hideOnWeapon>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/SWModelThree/HDG_SWModelThree_Speedloader</texPath>
+        <offset>331,120</offset>
+        <size>128,128</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>swmodel3_speedloader</type>
+        <positions>true</positions>
+        <anchor>395,184</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

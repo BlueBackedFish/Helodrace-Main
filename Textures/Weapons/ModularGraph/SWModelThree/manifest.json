@@ -86,6 +86,15 @@
       "h": 81,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_speedloader": {
+      "file": "HDG_SWModelThree_Speedloader.png",
+      "x": 331,
+      "y": 120,
+      "w": 128,
+      "h": 128,
+      "method": "A",
+      "notes": "6-round .44 speedloader accessory"
     }
   }
 }

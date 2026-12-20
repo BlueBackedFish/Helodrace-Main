@@ -105,6 +105,7 @@
     <loadRoundLayer>4.5</loadRoundLayer>
     <loadRounds>
       <li><projectile>HD_Bullet_44Vesenican_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_44Rimfire</texPath><size>34,85</size><sourceRect>113,90,30,76</sourceRect></li>
+      <li><projectile>HD_Bullet_44Vesenican_Proj</projectile><count>6</count><texPath>Weapons/ModularGraph/SWModelThree/HDG_SWModelThree_Speedloader</texPath><size>115,115</size><rotation>90</rotation></li>
     </loadRounds>
     <!-- .44 Vesenican (.44 Russian / Schofield class) revolver cartridge -->
     <cartridge>
@@ -123,6 +124,7 @@
           <li>hammer</li>
           <li>trigger_group</li>
           <li>hammer_spring</li>
+          <li>speedloader</li>
         </slots>
       </li>
       <li>

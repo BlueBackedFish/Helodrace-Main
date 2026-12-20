@@ -305,4 +305,6 @@
   <HDG_RoleReason_Suppressed>소음기</HDG_RoleReason_Suppressed>
   <HDG_RoleReason_Bipod>양각대</HDG_RoleReason_Bipod>
   <HDG_Reliability_Grip>{0}: 손이 탄창을 잡아당김</HDG_Reliability_Grip>
+  <HDG_Slot_speedloader>스피드로더</HDG_Slot_speedloader>
+  <HDG_Socket_swmodel3_speedloader>스피드로더 키트</HDG_Socket_swmodel3_speedloader>
 </LanguageData>

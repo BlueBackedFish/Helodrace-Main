@@ -32,6 +32,7 @@ LAYER = {
     "frame": 6,
     "latch": 7,
     "grips": 8,
+    "speedloader": 9,
 }
 
 # Socket points on the shared 977x516 canvas (pixels, measured from WOG sw_schofield at 32.0 cm).
@@ -71,6 +72,7 @@ PARTS = [
             S("swmodel3_trigger", TRIGGER_SEAT),
             S("swmodel3_mainspring", MAINSPRING_SEAT),
             S("swmodel3_grips", GRIPS_SEAT),
+            S("swmodel3_speedloader", CYLINDER_SEAT),
         ],
         ejectionPort=EJECTION_PORT,
         chamberRound=CHAMBER_ROUND,
@@ -194,6 +196,24 @@ PARTS = [
         parents=[P("swmodel3_grips", GRIPS_SEAT, True)],
         internalStats=dict(aimStability=1.0),
     ),
+
+    # ---- optional 6-round speedloader kit (carried in shooter's rig, hidden on assembled gun)
+    dict(
+        defName="HDG_SWModelThree_Speedloader",
+        slot="speedloader",
+        required=False,
+        massKg=0.06,
+        speedloader=True,
+        reloadTimeFactor=0.42,
+        hideOnWeapon=True,
+        requiredResearch=["Gunsmithing"],
+        label="W&M Model 3 .44 speedloader",
+        description="Machined 6-round .44 Vesenican revolver speedloader with a knurled release knob. Drops all six cartridges into the opened top-break cylinder in a single motion, drastically cutting reload time.",
+        layers=[
+            L("g_swmodelthree_speedloader", "speedloader"),
+        ],
+        parents=[P("swmodel3_speedloader", CYLINDER_SEAT, True)],
+    ),
 ]
 
 
@@ -203,6 +223,8 @@ def compose_icon(manifest_parts: dict, canvas_px: list) -> None:
     img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     items = []
     for part in PARTS:
+        if part.get("hideOnWeapon"):
+            continue
         for lay in part["layers"]:
             items.append((LAYER[lay["role"]], manifest_parts[lay["key"]]))
     items.sort(key=lambda t: t[0])

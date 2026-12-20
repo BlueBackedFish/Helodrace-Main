@@ -131,6 +131,12 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
             lines.append('    <openBolt>true</openBolt>')
         if part.get("adjustableGas"):
             lines.append('    <adjustableGas>true</adjustableGas>')
+        if part.get("speedloader"):
+            lines.append('    <speedloader>true</speedloader>')
+        if part.get("reloadTimeFactor") is not None and part.get("reloadTimeFactor") != 1.0:
+            lines.append(f'    <reloadTimeFactor>{part["reloadTimeFactor"]:g}</reloadTimeFactor>')
+        if part.get("hideOnWeapon"):
+            lines.append('    <hideOnWeapon>true</hideOnWeapon>')
         if "burst" in part:
             lines.append(f'    <burst>{part["burst"]}</burst>')
         if part.get("capacity"):
