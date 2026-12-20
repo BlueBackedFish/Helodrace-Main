@@ -270,7 +270,7 @@
       "file": "HDG_P320_Barrel39Threaded.png",
       "x": 299,
       "y": 117,
-      "w": 252,
+      "w": 258,
       "h": 73,
       "method": "W",
       "notes": "3.9-inch threaded barrel"
@@ -288,7 +288,7 @@
       "file": "HDG_P320_Barrel47Threaded.png",
       "x": 299,
       "y": 117,
-      "w": 271,
+      "w": 277,
       "h": 73,
       "method": "W",
       "notes": "4.7-inch threaded barrel"
@@ -331,7 +331,7 @@
     },
     "g_p320_muzzle_srd9": {
       "file": "HDG_P320_Muzzle_SRD9.png",
-      "x": 540,
+      "x": 538,
       "y": 119,
       "w": 287,
       "h": 52,
@@ -386,7 +386,7 @@
     "g_p320_flux_down": {
       "file": "HDG_P320_FluxRaider_Down.png",
       "x": 45,
-      "y": 180,
+      "y": 168,
       "w": 567,
       "h": 263,
       "method": "V",
@@ -395,7 +395,7 @@
     "g_p320_flux_up": {
       "file": "HDG_P320_FluxRaider_Up.png",
       "x": -20,
-      "y": 90,
+      "y": 78,
       "w": 194,
       "h": 150,
       "method": "V",
@@ -404,7 +404,7 @@
     "g_p320_flux_tan_down": {
       "file": "HDG_P320_FluxRaiderTan_Down.png",
       "x": 45,
-      "y": 180,
+      "y": 168,
       "w": 567,
       "h": 263,
       "method": "V",
@@ -413,7 +413,7 @@
     "g_p320_flux_tan_up": {
       "file": "HDG_P320_FluxRaiderTan_Up.png",
       "x": -20,
-      "y": 90,
+      "y": 78,
       "w": 194,
       "h": 150,
       "method": "V",
@@ -422,7 +422,7 @@
     "g_p320_flux_stock": {
       "file": "HDG_P320_FluxStock.png",
       "x": -26,
-      "y": 184,
+      "y": 172,
       "w": 613,
       "h": 260,
       "method": "V",

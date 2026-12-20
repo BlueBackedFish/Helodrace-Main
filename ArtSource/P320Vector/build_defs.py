@@ -37,6 +37,7 @@ LAYER = {
     "striker": 8.5,
     "barrel": 9,
     "muzzle": 9.2,
+    "optic_cover": 9.3,
     "slide": 9.5,
     "extractor": 9.7,
     "front_sight": 9.8,
@@ -48,7 +49,6 @@ LAYER = {
     "stock": 11.2,
     "flux_up": 11.5,
     "rail_bottom": 11.8,
-    "optic_cover": 12,
     "optic": 13,
 }
 
@@ -57,9 +57,9 @@ SLIDE_SEAT = (336, 172)
 BARREL_SEAT = (380, 145)
 RECOIL_SPRING_SEAT = (446, 188)
 MUZZLE_39 = (537.9, 145)
-MUZZLE_39_TH = (549.9, 145)
+MUZZLE_39_TH = (555.9, 145)
 MUZZLE_47 = (556.9, 145)
-MUZZLE_47_TH = (568.9, 145)
+MUZZLE_47_TH = (574.9, 145)
 TRIGGER_SEAT = (315.6, 207.8)
 GRIP_SEAT = (250, 265)
 MAGWELL = (226, 205)
@@ -73,8 +73,8 @@ FRONT_SIGHT_SEAT_47 = (533, 118)
 REAR_SIGHT_SEAT = (169, 118)
 OPTIC_SEAT = (239, 122)
 BOTTOM_RAIL_SEAT = (468, 224)
-FLUX_BOTTOM_RAIL_SEAT = (528, 224)
-FLUX_STOCK_SEAT = (160, 240)
+FLUX_BOTTOM_RAIL_SEAT = (528, 212)
+FLUX_STOCK_SEAT = (160, 228)
 
 EJECTION_PORT = (344, 134)
 CHAMBER_ROUND = (318, 109.5)
