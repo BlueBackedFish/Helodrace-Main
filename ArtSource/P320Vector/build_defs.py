@@ -140,7 +140,7 @@ PARTS = [
             S("p320_takedown_lever", TAKEDOWN_SEAT),
             S("p320_mag_catch", MAG_CATCH_SEAT),
             S("picatinny_handguard_bottom", BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-1, maxStep=1,
-              railTrack=(424, 514), trackOriginStep=0),
+              railTrack="hg_bottom", trackOriginStep=0),
         ],
         internalStats=dict(aimStability=1.5),
     ),
@@ -276,7 +276,7 @@ PARTS = [
         label="P320 3.9-inch barrel",
         description="Compact 3.9-inch 9x19mm carbon-steel barrel with Nitron finish and Browning tilting lockup hood.",
         layers=[
-            L("g_p320_barrel", "barrel", "TiltingBarrel", (520, 145), swing=-3.8, travel=5),
+            L("g_p320_barrel", "barrel", "TiltingBarrel", (520, 145), swing=-2.0, travel=3),
         ],
         parents=[P("p320_barrel", BARREL_SEAT, True)],
         sockets=[S("p320_muzzle", MUZZLE)],

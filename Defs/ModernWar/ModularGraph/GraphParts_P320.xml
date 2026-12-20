@@ -93,7 +93,7 @@
     <sockets>
       <li><type>p320_takedown_lever</type><point>347,190</point></li>
       <li><type>p320_mag_catch</type><point>254,273</point></li>
-      <li><type>picatinny_handguard_bottom</type><point>468,224</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>(424, 514)</railTrack><trackOriginStep>0</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>468,224</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -323,8 +323,8 @@
         <layer>9</layer>
         <motion>TiltingBarrel</motion>
         <pivot>520,145</pivot>
-        <swing>-3.8</swing>
-        <travel>5</travel>
+        <swing>-2</swing>
+        <travel>3</travel>
       </li>
     </layers>
     <parents>

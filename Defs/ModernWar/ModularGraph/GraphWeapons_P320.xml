@@ -165,6 +165,10 @@
         </slots>
       </li>
     </slotGroups>
+    <defaultAmmo>HD_ModularPart_Ammunition_919M882_P320_Part</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_ModularPart_Ammunition_919M882_P320_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919M882</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>118,99,20,58</roundSourceRect></li>
+    </ammunition>
     <inspectPoses>
       <li>
         <slot>receiver</slot>
@@ -239,8 +243,5 @@
       <li>HDG_P320_Mag15</li>
       <li>HDG_P320_ROMEO1PRO</li>
     </defaultParts>
-    <ammunition>
-      <li>HD_ModularPart_Ammunition_919M882_P320_Part</li>
-    </ammunition>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
 </Defs>

@@ -126,8 +126,8 @@
         <layer>1</layer>
         <motion>TiltingBarrel</motion>
         <pivot>630,84</pivot>
-        <swing>-3.5</swing>
-        <travel>5</travel>
+        <swing>-1.6</swing>
+        <travel>3</travel>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Barrel</texPath>
@@ -136,8 +136,8 @@
         <layer>11</layer>
         <motion>TiltingBarrel</motion>
         <pivot>630,84</pivot>
-        <swing>-3.5</swing>
-        <travel>5</travel>
+        <swing>-1.6</swing>
+        <travel>3</travel>
       </li>
     </layers>
     <parents>
