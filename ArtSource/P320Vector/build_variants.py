@@ -100,11 +100,11 @@ def extend_magazine(src_path, dst_path, add_dy, sleeve_px=0):
         else:
             use_row = row_img
         out.alpha_composite(use_row, (ox, cut_y - 1 + k))
-    # For extended sleeve mags (21/30rd), continue the polymer sleeve seamlessly down to the L-basepad (no steel gap!)
+    # For extended sleeve mags (21/30rd), continue the polymer sleeve seamlessly all the way into the L-basepad (zero gap!)
     if sleeve_px > 0:
-        for k in range(add_dy + 2, add_dy + 34):
+        for k in range(add_dy + 2, add_dy + 46):
             ox = int(round(shift_x + k * dx_per_dy))
-            use_row = rim_row if k > add_dy + 26 else sleeve_row
+            use_row = rim_row if k > add_dy + 34 else sleeve_row
             out.alpha_composite(use_row, (ox, cut_y - 1 + k))
         # Overlay ONLY the polymer basepad pixels from bottom crop so the L-shaped basepad sits cleanly at the bottom
         bot = np.array(im.crop((0, cut_y, w, h)))
