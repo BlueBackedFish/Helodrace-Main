@@ -17,8 +17,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FCU</texPath>
-        <offset>118,159</offset>
-        <size>270,53</size>
+        <offset>118,148</offset>
+        <size>270,84</size>
         <layer>6</layer>
       </li>
     </layers>
@@ -154,7 +154,7 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaider_Up</texPath>
-        <offset>-20,88</offset>
+        <offset>-20,90</offset>
         <size>194,150</size>
         <layer>11.5</layer>
       </li>
@@ -191,7 +191,7 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaiderTan_Up</texPath>
-        <offset>-20,88</offset>
+        <offset>-20,90</offset>
         <size>194,150</size>
         <layer>11.5</layer>
       </li>

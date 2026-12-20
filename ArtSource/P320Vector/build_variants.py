@@ -116,7 +116,8 @@ def main():
 
     # ---- 1. Discrete flat-color M17 Coyote Tan recolors (ZERO gradients!)
     GRIP_TAN = {
-        (28, 31, 35): (140, 108, 76),
+        (24, 27, 30): (138, 106, 74),
+        (28, 31, 35): (148, 114, 80),
         (37, 41, 46): (173, 134, 93),
         (50, 55, 61): (187, 148, 107),
     }
@@ -125,8 +126,8 @@ def main():
         (37, 41, 46): (106, 79, 52),
         (48, 53, 59): (130, 97, 65),
         (60, 66, 74): (155, 116, 75),
-        (74, 81, 90): (161, 122, 81),
-        (89, 97, 108): (167, 128, 87),
+        (74, 81, 90): (167, 128, 87),
+        (89, 97, 108): (174, 136, 94),
     }
 
     for base_key, new_key, fname, cmap in [
@@ -207,24 +208,33 @@ def main():
     im_db, _, _ = rendered["dbalpl"]
     save_vec("dbalpl", "g_p320_laser_dbalpl", "HDG_P320_Laser_DBALPL.png", 468 - int(im_db.width * 0.42), 216)
 
-    # Flux Raider Black (exact coordinate transform from 512px KRA space -> 640x490 P320 canvas)
-    for key, part_key, fname in [
-        ("flux_down", "g_p320_flux_down", "HDG_P320_FluxRaider_Down.png"),
-        ("flux_up", "g_p320_flux_up", "HDG_P320_FluxRaider_Up.png"),
-        ("flux_stock", "g_p320_flux_stock", "HDG_P320_FluxStock.png"),
+    # Flux Raider Black: exact coordinate transform + cool charcoal P320 polymer color-adjustment + seamless UP/DOWN join
+    FLUX_BLACK = {
+        (28, 28, 28): (24, 27, 31),
+        (42, 42, 42): (33, 37, 42),
+        (58, 58, 58): (43, 48, 54),
+        (74, 74, 74): (55, 61, 69),
+        (96, 96, 96): (70, 77, 86),
+    }
+    for key, part_key, fname, dx_adj, dy_adj in [
+        ("flux_down", "g_p320_flux_down", "HDG_P320_FluxRaider_Down.png", 0, 0),
+        ("flux_up", "g_p320_flux_up", "HDG_P320_FluxRaider_Up.png", 0, 2),
+        ("flux_stock", "g_p320_flux_stock", "HDG_P320_FluxStock.png", 0, 0),
     ]:
         im, bb, _ = rendered[key]
-        nx = int(round(99 + (bb[0] - 159 * S_FLUX)))
-        ny = int(round(169 + (bb[1] - 210 * S_FLUX)))
+        nx = int(round(99 + (bb[0] - 159 * S_FLUX))) + dx_adj
+        ny = int(round(169 + (bb[1] - 210 * S_FLUX))) + dy_adj
         save_vec(key, part_key, fname, nx, ny)
+        if key in ("flux_down", "flux_up"):
+            recolor_discrete(os.path.join(TEX_DIR, fname), os.path.join(TEX_DIR, fname), FLUX_BLACK)
 
-    # Flux Raider Tan: flat discrete recolor of the crisp vector Flux Raider Black!
+    # Flux Raider Tan: generated directly by color-shifting the adjusted Flux Raider Black!
     FLUX_TAN = {
-        (36, 36, 36): (132, 102, 70),
-        (51, 51, 51): (158, 122, 85),
-        (68, 68, 68): (176, 138, 97),
-        (88, 88, 88): (190, 151, 110),
-        (115, 115, 115): (197, 158, 117),
+        (24, 27, 31): (132, 102, 70),
+        (33, 37, 42): (152, 118, 82),
+        (43, 48, 54): (173, 134, 93),
+        (55, 61, 69): (187, 148, 107),
+        (70, 77, 86): (197, 158, 117),
     }
     for src_k, dst_k, fname in [
         ("g_p320_flux_down", "g_p320_flux_tan_down", "HDG_P320_FluxRaiderTan_Down.png"),
@@ -232,7 +242,7 @@ def main():
     ]:
         bp = parts[src_k]
         recolor_discrete(os.path.join(TEX_DIR, bp["file"]), os.path.join(TEX_DIR, fname), FLUX_TAN)
-        parts[dst_k] = dict(bp, file=fname, notes="M17 Tan flat recolor of vector " + bp["file"])
+        parts[dst_k] = dict(bp, file=fname, notes="M17 Tan flat recolor of adjusted Flux Black " + bp["file"])
 
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(man, f, indent=2)
