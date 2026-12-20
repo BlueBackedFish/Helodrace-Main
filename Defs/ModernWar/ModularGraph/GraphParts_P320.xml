@@ -148,13 +148,13 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaider_Down</texPath>
-        <offset>43,169</offset>
-        <size>569,275</size>
+        <offset>45,180</offset>
+        <size>567,263</size>
         <layer>10</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaider_Up</texPath>
-        <offset>-21,87</offset>
+        <offset>-20,88</offset>
         <size>194,150</size>
         <layer>11.5</layer>
       </li>
@@ -185,13 +185,13 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaiderTan_Down</texPath>
-        <offset>43,169</offset>
-        <size>569,275</size>
+        <offset>45,180</offset>
+        <size>567,263</size>
         <layer>10</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaiderTan_Up</texPath>
-        <offset>-21,87</offset>
+        <offset>-20,88</offset>
         <size>194,150</size>
         <layer>11.5</layer>
       </li>
@@ -221,8 +221,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxStock</texPath>
-        <offset>-28,182</offset>
-        <size>615,263</size>
+        <offset>-26,184</offset>
+        <size>613,260</size>
         <layer>11.2</layer>
       </li>
     </layers>
@@ -720,8 +720,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Muzzle_ThreadProtector</texPath>
-        <offset>537,131</offset>
-        <size>24,28</size>
+        <offset>537,132</offset>
+        <size>23,26</size>
         <layer>9.2</layer>
         <motion>TiltingBarrel</motion>
         <pivot>520,145</pivot>
@@ -752,8 +752,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Muzzle_SRD9</texPath>
-        <offset>540,118</offset>
-        <size>287,54</size>
+        <offset>540,119</offset>
+        <size>287,52</size>
         <layer>9.2</layer>
         <motion>TiltingBarrel</motion>
         <pivot>520,145</pivot>
@@ -841,7 +841,7 @@
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_TriggerFlat</texPath>
         <offset>291,203</offset>
-        <size>44,76</size>
+        <size>43,74</size>
         <layer>7</layer>
         <motion>Trigger</motion>
         <pivot>315.6,207.8</pivot>
@@ -1144,8 +1144,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Optic_RMR</texPath>
-        <offset>199,87</offset>
-        <size>81,39</size>
+        <offset>200,89</offset>
+        <size>79,37</size>
         <layer>13</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -1223,8 +1223,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Light_X300</texPath>
-        <offset>379,216</offset>
-        <size>212,80</size>
+        <offset>380,216</offset>
+        <size>211,79</size>
         <layer>11.8</layer>
       </li>
     </layers>
@@ -1250,8 +1250,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Light_TLR7X</texPath>
-        <offset>398,216</offset>
-        <size>157,78</size>
+        <offset>399,216</offset>
+        <size>155,76</size>
         <layer>11.8</layer>
       </li>
     </layers>
@@ -1278,7 +1278,7 @@
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Laser_DBALPL</texPath>
         <offset>392,216</offset>
-        <size>183,86</size>
+        <size>181,84</size>
         <layer>11.8</layer>
       </li>
     </layers>

@@ -192,7 +192,7 @@
       "w": 437,
       "h": 258,
       "method": "W",
-      "notes": "M17 Coyote Tan color-shift of HDG_P320_Grip.png"
+      "notes": "M17 Coyote Tan flat recolor of HDG_P320_Grip.png"
     },
     "g_p320_grip_inner_m17tan": {
       "file": "HDG_P320_GripInner_M17Tan.png",
@@ -201,7 +201,7 @@
       "w": 437,
       "h": 258,
       "method": "W",
-      "notes": "M17 Coyote Tan color-shift of HDG_P320_GripInner.png"
+      "notes": "M17 Coyote Tan flat recolor of HDG_P320_GripInner.png"
     },
     "g_p320_slide_m17tan": {
       "file": "HDG_P320_Slide_M17Tan.png",
@@ -210,7 +210,7 @@
       "w": 402,
       "h": 92,
       "method": "W",
-      "notes": "M17 Coyote Tan color-shift of HDG_P320_Slide.png"
+      "notes": "M17 Coyote Tan flat recolor of HDG_P320_Slide.png"
     },
     "g_p320_slide_inner_m17tan": {
       "file": "HDG_P320_SlideInner_M17Tan.png",
@@ -219,7 +219,7 @@
       "w": 401,
       "h": 92,
       "method": "W",
-      "notes": "M17 Coyote Tan color-shift of HDG_P320_SlideInner.png"
+      "notes": "M17 Coyote Tan flat recolor of HDG_P320_SlideInner.png"
     },
     "g_p320_optic_cover_m17tan": {
       "file": "HDG_P320_OpticCover_M17Tan.png",
@@ -228,7 +228,7 @@
       "w": 114,
       "h": 11,
       "method": "W",
-      "notes": "M17 Coyote Tan color-shift of HDG_P320_OpticCover.png"
+      "notes": "M17 Coyote Tan flat recolor of HDG_P320_OpticCover.png"
     },
     "g_p320_slide47": {
       "file": "HDG_P320_Slide47.png",
@@ -324,109 +324,109 @@
       "file": "HDG_P320_TriggerFlat.png",
       "x": 291,
       "y": 203,
-      "w": 44,
-      "h": 76,
-      "method": "A",
-      "notes": "adapted from HD_Trigger_P320Flat.png"
+      "w": 43,
+      "h": 74,
+      "method": "V",
+      "notes": "vector render from p320.kra (trigger_flat)"
     },
     "g_p320_muzzle_srd9": {
       "file": "HDG_P320_Muzzle_SRD9.png",
       "x": 540,
-      "y": 118,
+      "y": 119,
       "w": 287,
-      "h": 54,
-      "method": "A",
-      "notes": "adapted from HD_Supp_HelveticSRD9.png"
+      "h": 52,
+      "method": "V",
+      "notes": "vector render from p320.kra (srd9)"
     },
     "g_p320_muzzle_protector": {
       "file": "HDG_P320_Muzzle_ThreadProtector.png",
       "x": 537,
-      "y": 131,
-      "w": 24,
-      "h": 28,
-      "method": "A",
-      "notes": "adapted from HD_Muzzle_9mmThreadProtector.png"
+      "y": 132,
+      "w": 23,
+      "h": 26,
+      "method": "V",
+      "notes": "vector render from p320.kra (protector)"
     },
     "g_p320_optic_rmr": {
       "file": "HDG_P320_Optic_RMR.png",
-      "x": 199,
-      "y": 87,
-      "w": 81,
-      "h": 39,
-      "method": "A",
-      "notes": "adapted from HD_Sight_LumiconRMR.png"
+      "x": 200,
+      "y": 89,
+      "w": 79,
+      "h": 37,
+      "method": "V",
+      "notes": "vector render from p320.kra (rmr)"
     },
     "g_p320_light_x300": {
       "file": "HDG_P320_Light_X300.png",
-      "x": 379,
+      "x": 380,
       "y": 216,
-      "w": 212,
-      "h": 80,
-      "method": "A",
-      "notes": "adapted from HD_PicatinnyLOW_X300.png"
+      "w": 211,
+      "h": 79,
+      "method": "V",
+      "notes": "vector render from p320.kra (x300)"
     },
     "g_p320_light_tlr7x": {
       "file": "HDG_P320_Light_TLR7X.png",
-      "x": 398,
+      "x": 399,
       "y": 216,
-      "w": 157,
-      "h": 78,
-      "method": "A",
-      "notes": "adapted from HD_PicatinnyLOW_TLR7X.png"
+      "w": 155,
+      "h": 76,
+      "method": "V",
+      "notes": "vector render from p320.kra (tlr7x)"
     },
     "g_p320_laser_dbalpl": {
       "file": "HDG_P320_Laser_DBALPL.png",
       "x": 392,
       "y": 216,
-      "w": 183,
-      "h": 86,
-      "method": "A",
-      "notes": "adapted from HD_PicatinnyLOW_DBALPL.png"
+      "w": 181,
+      "h": 84,
+      "method": "V",
+      "notes": "vector render from p320.kra (dbalpl)"
     },
     "g_p320_flux_down": {
       "file": "HDG_P320_FluxRaider_Down.png",
-      "x": 43,
-      "y": 169,
-      "w": 569,
-      "h": 275,
-      "method": "A",
-      "notes": "adapted from Receivers\\HD_Receiver_FluxRaiderKit_DOWN.png"
+      "x": 45,
+      "y": 180,
+      "w": 567,
+      "h": 263,
+      "method": "V",
+      "notes": "vector render from p320.kra (flux_down)"
     },
     "g_p320_flux_up": {
       "file": "HDG_P320_FluxRaider_Up.png",
-      "x": -21,
-      "y": 87,
+      "x": -20,
+      "y": 88,
       "w": 194,
       "h": 150,
-      "method": "A",
-      "notes": "adapted from Receivers\\HD_Receiver_FluxRaiderKit_UP.png"
+      "method": "V",
+      "notes": "vector render from p320.kra (flux_up)"
     },
     "g_p320_flux_tan_down": {
       "file": "HDG_P320_FluxRaiderTan_Down.png",
-      "x": 43,
-      "y": 169,
-      "w": 569,
-      "h": 275,
-      "method": "A",
-      "notes": "adapted from Receivers\\HD_Receiver_FluxRaiderKitTan_DOWN.png"
+      "x": 45,
+      "y": 180,
+      "w": 567,
+      "h": 263,
+      "method": "V",
+      "notes": "M17 Tan flat recolor of vector HDG_P320_FluxRaider_Down.png"
     },
     "g_p320_flux_tan_up": {
       "file": "HDG_P320_FluxRaiderTan_Up.png",
-      "x": -21,
-      "y": 87,
+      "x": -20,
+      "y": 88,
       "w": 194,
       "h": 150,
-      "method": "A",
-      "notes": "adapted from Receivers\\HD_Receiver_FluxRaiderKitTan_UP.png"
+      "method": "V",
+      "notes": "M17 Tan flat recolor of vector HDG_P320_FluxRaider_Up.png"
     },
     "g_p320_flux_stock": {
       "file": "HDG_P320_FluxStock.png",
-      "x": -28,
-      "y": 182,
-      "w": 615,
-      "h": 263,
-      "method": "A",
-      "notes": "adapted from Stocks\\HD_Stock_FluxRaiderKit.png"
+      "x": -26,
+      "y": 184,
+      "w": 613,
+      "h": 260,
+      "method": "V",
+      "notes": "vector render from p320.kra (flux_stock)"
     }
   }
 }
