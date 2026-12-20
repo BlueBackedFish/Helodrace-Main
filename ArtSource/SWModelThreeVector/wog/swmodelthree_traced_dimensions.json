@@ -1,0 +1,90 @@
+{
+  "family": "SWModelThree",
+  "canvas_px": [
+    977,
+    516
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 32.29
+    },
+    "source": "WOG model sw_schofield (no published length given)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 10.24,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 32.29,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 144
+  },
+  "assemblies": {
+    "default": [
+      "g_swmodelthree_trigger",
+      "g_swmodelthree_mainspring",
+      "g_swmodelthree_hammer",
+      "g_swmodelthree_barrel",
+      "g_swmodelthree_cylinder",
+      "g_swmodelthree_frame",
+      "g_swmodelthree_latch",
+      "g_swmodelthree_grips"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_swmodelthree_frame": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_latch": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_cylinder": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_mainspring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_grips": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/WildWest/SWModel3.png",
+    "span_px": [
+      27,
+      356
+    ],
+    "real": {
+      "cm": 31.64
+    },
+    "anchor_legacy": [
+      27,
+      147.9
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "placed by wog_auto.py dims: scaled to the model length, slid to the best silhouette overlap (IoU 0.567)"
+  }
+}

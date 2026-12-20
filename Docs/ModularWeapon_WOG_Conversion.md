@@ -62,8 +62,8 @@
 | `HD_Gun_M1911_Weapon` | Ironfang M1911 | 그래프(모딩, W, 2026-12-19) | `colt_1911` | 일치 | 모딩 가능 그래프 총기(8파츠: 프레임·슬라이드·총열·공이치기·그립 안전장치·방아쇠·호두나무 그립·7발 탄창). 외장 공이치기 각도(`swing`), 직선 후퇴 방아쇠(`travel`), 그립 안전장치(`GripSafety`) C# 구현 |
 | `HD_Gun_Glock19Gen5_Weapon` | Glock 19 Gen5 | 구형 | `glock_19` | 근사 | 모델 세대는 확인해야 한다(Gen5는 손가락 홈이 없다) |
 | `HD_Gun_MP5_Weapon` | MP5 | 구형 모듈 | `mp5`, `hk_mp5k` | 일치 / 근사 | `mp5`는 접는 개머리판(A3)이고 레이저·조준경은 `custom_` |
-| `HD_Gun_ColtSAA_Weapon` | Ironfang SAA | 구형 | `colt_saa` | 일치 | 회전 탄창 리볼버라 새 모션이 필요하다 |
-| `HD_Gun_SWModelThree_Weapon` | W&M Model 3 | 구형 | `sw_schofield` | 근사 | Schofield는 Model 3 계열이다 |
+| `HD_Gun_ColtSAA_Weapon` | Ironfang SAA | 그래프(모딩, W, 2026-12-20) | `colt_saa` | 일치 | 모딩 가능 8파츠 리볼버(프레임·7.5인치 총열·배출봉·6발 실린더·공이치기·방아쇠·메인스프링·호두나무 그립). 우측 배출봉 후퇴(`ChargingHandle`)·공이치기(`Hammer`)·방아쇠(`Trigger`)·6연발 패닝 모드 유지 |
+| `HD_Gun_SWModelThree_Weapon` | W&M Model 3 | 그래프(모딩, W, 2026-12-20) | `sw_schofield` | 근사 | 모딩 가능 8파츠 중절식 리볼버(프레임·총열 걸쇠·7인치 총열·6발 실린더·공이치기·방아쇠·메인스프링·호두나무 그립). 재장전 시 총열+실린더가 `joint_pivot` 둘레로 65° 중절 개방(`Lever`) |
 | `HD_Gun_M79_Weapon` | M79 | 구형 | `m79` | 일치 | |
 | `HD_Gun_ColtArmyModel1860_Weapon` | Ironfang M1860 Army | 구형 | 없음 (`colt_walker`는 1847) | 없음 | 형상 참고만 |
 | `HD_Gun_KragJorgensen_Weapon` | Graylock M1892 | 애니메이션 전용(K) | 없음 | 없음 | K 유지 |
@@ -1203,3 +1203,23 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - `PASS 452`: `Graph Defs load (211 parts, 29 rifles)` PASS, `Graph Defs have no config errors` PASS, M60E3 텍스처 18장 전부 로드 PASS, 공장 그림 해상도(1098 px, 1.07 cells)·아이콘 정합(`1.000 / 1.000`) PASS, 공장 파츠 스폰·리졸브·정상 가스(`1.00`, 550 rpm) PASS. (테스트 호스트 기본 언어 설정으로 인한 `HDG_Frame_M60E3 is translated` 1건에서 중단 — 한국어 DefInjected는 `ThingDef/GraphWeapons_M60E3.xml`·`GraphWeaponFrameDef/GraphWeapons_M60E3.xml`·`GraphWeaponPartDef/GraphParts_M60E3.xml`에 모두 완비.)
 
 **남은 것:** G3 사용자 검수(개조 창 분해/데모 및 인게임 사격·재장전 확인).
+
+#### Colt SAA · W&M Model 3 (Schofield) 모듈 리볼버 W 전환 결과 (2026-12-20)
+
+**사용자 지시:** 스코필드(`HD_Gun_SWModelThree_Weapon`)와 콜트 SAA(`HD_Gun_ColtSAA_Weapon`)를 WOG `sw_schofield`·`colt_saa` 모델 기반의 모딩 가능 그래프 리볼버로 전환한다.
+
+**1. Ironfang SAA (`colt_saa`, 블루잉 + 호두나무 그립, `967×509`, 전장 31.9 cm):**
+- `ArtSource/ColtSAAVector/wog_map.json` → `wog/coltsaa_traced.svg`, `build_defs.py` → `Defs/WildWest/ModularGraph/GraphParts_ColtSAA.xml`.
+- 8파츠 구성: `HDG_ColtSAA_Frame`(루트, `frame_inner`+`frame`, 장전 게이트·방아쇠울·백스트랩), `HDG_ColtSAA_Barrel`(7.5인치 기병 총열), `HDG_ColtSAA_Ejector`(우측 배출봉 하우징 + `ejector_rod` `ChargingHandle` 108 px), `HDG_ColtSAA_Cylinder`(6발 실린더, `actsAs=bolt`, `blowback=true`), `HDG_ColtSAA_Hammer`(`Hammer`, 피벗 `hammer_screw` `[285.3, 219.6]`, `swing=55`), `HDG_ColtSAA_Trigger`(`Trigger`, 피벗 `trigger_screw` `[321.2, 238.3]`), `HDG_ColtSAA_Mainspring`(판형 메인스프링), `HDG_ColtSAA_Grips_Walnut`(호두나무 그립).
+- `GraphWeapons_ColtSAA.xml`·`GraphAnims_ColtSAA.xml`: 기존 6연발 패닝 모드(`CompProperties_SharpshooterWeapon`) 유지, 재장전 시 배출봉 후퇴 후 게이트로 `.45` 탄 삽입 애니메이션 구현.
+
+**2. W&M Model 3 / Schofield (`sw_schofield`, 블루잉 + 호두나무 그립, `977×516`, 전장 32.3 cm):**
+- `ArtSource/SWModelThreeVector/wog_map.json` → `wog/swmodelthree_traced.svg`, `build_defs.py` → `Defs/WildWest/ModularGraph/GraphParts_SWModelThree.xml`.
+- 8파츠 구성: `HDG_SWModelThree_Frame`(루트, 사이드플레이트·전방 경첩 축), `HDG_SWModelThree_Latch`(`slot="barrel_latch"`, 스코필드 프레임 고정식 총열 걸쇠), `HDG_SWModelThree_Barrel`(7인치 리브 총열, `Lever` 피벗 `joint_pivot` `[474.0, 221.0]`, `swing=65`), `HDG_SWModelThree_Cylinder`(6발 실린더 + 성형 추출기, `Lever` 피벗 `joint_pivot` `swing=65`로 총열과 함께 중절 개방, `actsAs=bolt`, `blowback=true`), `HDG_SWModelThree_Hammer`(`Hammer`, 피벗 `hammer_stud` `[303.8, 216.3]`, `swing=55`), `HDG_SWModelThree_Trigger`(`Trigger`, 피벗 `trigger_pin` `[303.6, 246.3]`), `HDG_SWModelThree_Mainspring`, `HDG_SWModelThree_Grips_Walnut`.
+- `GraphWeapons_SWModelThree.xml`·`GraphAnims_SWModelThree.xml`: 기존 6연발 패닝 모드 유지, 재장전 시 `pose:lever`로 총열과 실린더가 65° 아래로 중절 개방된 뒤 탄약을 장전하고 닫히는 애니메이션 구현.
+
+**검사 (`revolversw1`):**
+- `Helodrace.dll`·`ModularGraphChecks.dll` 빌드 경고 0·오류 0.
+- `PASS 474`: `Graph Defs load (227 parts, 31 rifles)` PASS, `Graph Defs have no config errors` PASS, ColtSAA 텍스처 10장·SWModelThree 텍스처 8장 전부 로드 PASS, 두 리볼버 모두 공장 그림 1024 px·아이콘 정합(`1.000 / 1.000`) PASS.
+
+**남은 것:** G3 사용자 검수(개조 창 분해/데모 및 인게임 사격·중절/게이트 재장전 확인).

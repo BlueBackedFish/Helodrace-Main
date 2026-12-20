@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_ColtSAA_Frame.label>아이언팽 SAA 프레임</HDG_ColtSAA_Frame.label>
+  <HDG_ColtSAA_Frame.description>상부 홈 가늠자, 우측 경첩식 장전 게이트, 방아쇠울, 손잡이 백스트랩을 갖춘 단조 강철 일체형 리볼버 프레임입니다.</HDG_ColtSAA_Frame.description>
+
+  <HDG_ColtSAA_Barrel.label>아이언팽 SAA 7.5인치 총열</HDG_ColtSAA_Barrel.label>
+  <HDG_ColtSAA_Barrel.description>초승달형 블레이드 가늠쇠와 하부 배출봉 고정 돌기가 달린 블루잉 7.5인치 기병용 .45 콜트 리볼버 총열입니다.</HDG_ColtSAA_Barrel.description>
+
+  <HDG_ColtSAA_Ejector.label>아이언팽 SAA 탄피 배출봉</HDG_ColtSAA_Ejector.label>
+  <HDG_ColtSAA_Ejector.description>총열 오른쪽에 장착되어 약실마다 빈 탄피를 하나씩 밀어내는 원통형 하우징과 스프링 복귀식 배출봉입니다.</HDG_ColtSAA_Ejector.description>
+
+  <HDG_ColtSAA_Cylinder.label>아이언팽 SAA 6발 실린더</HDG_ColtSAA_Cylinder.label>
+  <HDG_ColtSAA_Cylinder.description>중앙 부싱과 탈착식 중심축 핀이 달린 홈 가공 6연발 .45 콜트 강철 실린더입니다.</HDG_ColtSAA_Cylinder.description>
+
+  <HDG_ColtSAA_Hammer.label>아이언팽 SAA 공이치기</HDG_ColtSAA_Hammer.label>
+  <HDG_ColtSAA_Hammer.description>미끄럼 방지 톱니가 새겨진 스퍼와 일체형 공이, 실린더 회전 핸드를 갖춘 싱글액션 공이치기입니다.</HDG_ColtSAA_Hammer.description>
+
+  <HDG_ColtSAA_Trigger.label>아이언팽 SAA 방아쇠</HDG_ColtSAA_Trigger.label>
+  <HDG_ColtSAA_Trigger.description>SAA 방아쇠울 안에서 경쾌하게 작동하는 곡선형 싱글액션 강철 방아쇠입니다.</HDG_ColtSAA_Trigger.description>
+
+  <HDG_ColtSAA_Mainspring.label>아이언팽 SAA 메인스프링</HDG_ColtSAA_Mainspring.label>
+  <HDG_ColtSAA_Mainspring.description>손잡이 프레임 내부에 고정되어 싱글액션 공이치기를 강하게 때리는 판형 열처리 강철 메인스프링입니다.</HDG_ColtSAA_Mainspring.description>
+
+  <HDG_ColtSAA_Grips_Walnut.label>아이언팽 SAA 호두나무 그립</HDG_ColtSAA_Grips_Walnut.label>
+  <HDG_ColtSAA_Grips_Walnut.description>가로 관통 나사 하나로 손잡이 프레임에 고정하는 오일 마감 2조각 호두나무 쟁기형 그립입니다.</HDG_ColtSAA_Grips_Walnut.description>
+</LanguageData>

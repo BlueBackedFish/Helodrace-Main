@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_SWModelThree_Frame.label>W&amp;M 모델 3 프레임</HDG_SWModelThree_Frame.label>
+  <HDG_SWModelThree_Frame.description>분리형 사이드플레이트, 전방 총열 경첩 축, 추출기 폴, 곡선 방아쇠울을 갖춘 단조 강철 중절식 리볼버 프레임입니다.</HDG_SWModelThree_Frame.description>
+
+  <HDG_SWModelThree_Latch.label>W&amp;M 모델 3 총열 걸쇠</HDG_SWModelThree_Latch.label>
+  <HDG_SWModelThree_Latch.description>가늠자 홈이 통합된 프레임 고정식 엄지 걸쇠로, 마상에서도 한 손으로 중절식 총열을 열 수 있습니다.</HDG_SWModelThree_Latch.description>
+
+  <HDG_SWModelThree_Barrel.label>W&amp;M 모델 3 7인치 총열</HDG_SWModelThree_Barrel.label>
+  <HDG_SWModelThree_Barrel.description>핀 고정 반달형 가늠쇠, 실린더 중심축, 자동 성형 추출기 캠이 달린 7인치 상부 리브 중절식 총열입니다.</HDG_SWModelThree_Barrel.description>
+
+  <HDG_SWModelThree_Cylinder.label>W&amp;M 모델 3 6발 실린더</HDG_SWModelThree_Cylinder.label>
+  <HDG_SWModelThree_Cylinder.description>총열을 꺾어 열면 스프링 복귀식 성형 추출기가 6발의 빈 탄피를 한꺼번에 밀어내는 .44 베세니칸 6연발 실린더입니다.</HDG_SWModelThree_Cylinder.description>
+
+  <HDG_SWModelThree_Hammer.label>W&amp;M 모델 3 공이치기</HDG_SWModelThree_Hammer.label>
+  <HDG_SWModelThree_Hammer.description>스트럽 링크와 스프링식 실린더 핸드가 연결된 노출형 싱글액션 리볼버 공이치기입니다.</HDG_SWModelThree_Hammer.description>
+
+  <HDG_SWModelThree_Trigger.label>W&amp;M 모델 3 방아쇠</HDG_SWModelThree_Trigger.label>
+  <HDG_SWModelThree_Trigger.description>모델 3 방아쇠울 안에서 작동하는 곡선형 싱글액션 방아쇠와 복귀 스프링입니다.</HDG_SWModelThree_Trigger.description>
+
+  <HDG_SWModelThree_Mainspring.label>W&amp;M 모델 3 메인스프링</HDG_SWModelThree_Mainspring.label>
+  <HDG_SWModelThree_Mainspring.description>손잡이 프레임 안에 자리 잡은 곡선 판형 메인스프링과 장력 조절용 스트레인 나사입니다.</HDG_SWModelThree_Mainspring.description>
+
+  <HDG_SWModelThree_Grips_Walnut.label>W&amp;M 모델 3 호두나무 그립</HDG_SWModelThree_Grips_Walnut.label>
+  <HDG_SWModelThree_Grips_Walnut.description>곡선형 모델 3 손잡이 프레임에 핀과 나사로 고정하는 매끄러운 2조각 호두나무 그립입니다.</HDG_SWModelThree_Grips_Walnut.description>
+</LanguageData>

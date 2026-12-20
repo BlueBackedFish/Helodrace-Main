@@ -68,6 +68,7 @@
   <HDG_Slot_hammer_spring>Hammer spring</HDG_Slot_hammer_spring>
   <HDG_Slot_grip_safety>Grip safety</HDG_Slot_grip_safety>
   <HDG_Slot_top_cover>Feed cover</HDG_Slot_top_cover>
+  <HDG_Slot_barrel_latch>Barrel latch</HDG_Slot_barrel_latch>
   <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
   <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>
@@ -136,6 +137,20 @@
   <HDG_Socket_m60e3_buffer>receiver drive spring guide channel</HDG_Socket_m60e3_buffer>
   <HDG_Socket_m60e3_stock>receiver buttstock socket</HDG_Socket_m60e3_stock>
   <HDG_Socket_m60e3_magwell>receiver belt pouch hanger</HDG_Socket_m60e3_magwell>
+  <HDG_Socket_coltsaa_barrel>frame barrel threads</HDG_Socket_coltsaa_barrel>
+  <HDG_Socket_coltsaa_ejector>barrel ejector housing stud</HDG_Socket_coltsaa_ejector>
+  <HDG_Socket_coltsaa_cylinder>frame cylinder window and base pin</HDG_Socket_coltsaa_cylinder>
+  <HDG_Socket_coltsaa_hammer>frame hammer screw</HDG_Socket_coltsaa_hammer>
+  <HDG_Socket_coltsaa_trigger>frame trigger screw</HDG_Socket_coltsaa_trigger>
+  <HDG_Socket_coltsaa_mainspring>grip frame mainspring seat</HDG_Socket_coltsaa_mainspring>
+  <HDG_Socket_coltsaa_grips>grip frame panels</HDG_Socket_coltsaa_grips>
+  <HDG_Socket_swmodel3_barrel>frame top-break hinge pivot</HDG_Socket_swmodel3_barrel>
+  <HDG_Socket_swmodel3_latch>frame top-break latch pin</HDG_Socket_swmodel3_latch>
+  <HDG_Socket_swmodel3_cylinder>barrel cylinder arbor</HDG_Socket_swmodel3_cylinder>
+  <HDG_Socket_swmodel3_hammer>frame hammer stud</HDG_Socket_swmodel3_hammer>
+  <HDG_Socket_swmodel3_trigger>frame trigger pin</HDG_Socket_swmodel3_trigger>
+  <HDG_Socket_swmodel3_mainspring>grip frame mainspring seat</HDG_Socket_swmodel3_mainspring>
+  <HDG_Socket_swmodel3_grips>grip frame panels</HDG_Socket_swmodel3_grips>
 
   <HDG_Remove>Remove</HDG_Remove>
   <HDG_Remove_Desc>Take {0} off. Parts mounted on it come off with it.</HDG_Remove_Desc>

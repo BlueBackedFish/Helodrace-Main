@@ -1,0 +1,100 @@
+{
+  "family": "ColtSAA",
+  "canvas_px": [
+    967,
+    509
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 31.86
+    },
+    "source": "WOG model colt_saa (no published length given)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 13.56,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 31.86,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 129
+  },
+  "assemblies": {
+    "default": [
+      "g_coltsaa_barrel",
+      "g_coltsaa_cylinder",
+      "g_coltsaa_ejector_rod",
+      "g_coltsaa_ejector",
+      "g_coltsaa_frame_inner",
+      "g_coltsaa_hammer",
+      "g_coltsaa_mainspring",
+      "g_coltsaa_trigger",
+      "g_coltsaa_frame",
+      "g_coltsaa_grips"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_coltsaa_frame": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_ejector": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_ejector_rod": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_cylinder": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_mainspring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_grips": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_coltsaa_frame_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/WildWest/ColtSAA.png",
+    "span_px": [
+      21,
+      361
+    ],
+    "real": {
+      "cm": 31.22
+    },
+    "anchor_legacy": [
+      21,
+      139.5
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "placed by wog_auto.py dims: scaled to the model length, slid to the best silhouette overlap (IoU 0.567)"
+  }
+}

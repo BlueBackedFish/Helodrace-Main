@@ -1,0 +1,91 @@
+{
+  "weapon": "SWModelThree",
+  "source": "../../../.gemini/antigravity/brain/42a3ddfd-6efb-4ec0-8645-c827b4902c35/scratch/auto/swmodel3_b2/swmodelthree.svg",
+  "canvas_px": [
+    977,
+    516
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 32.29
+    },
+    "source": "WOG model sw_schofield (no published length given)"
+  },
+  "legacyScale": 2.3125,
+  "parts": {
+    "g_swmodelthree_barrel": {
+      "file": "HDG_SWModelThree_Barrel.png",
+      "x": 322,
+      "y": 98,
+      "w": 556,
+      "h": 155,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_cylinder": {
+      "file": "HDG_SWModelThree_Cylinder.png",
+      "x": 337,
+      "y": 136,
+      "w": 109,
+      "h": 101,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_frame": {
+      "file": "HDG_SWModelThree_Frame.png",
+      "x": 98,
+      "y": 136,
+      "w": 407,
+      "h": 281,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_grips": {
+      "file": "HDG_SWModelThree_Grips.png",
+      "x": 99,
+      "y": 220,
+      "w": 139,
+      "h": 197,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_hammer": {
+      "file": "HDG_SWModelThree_Hammer.png",
+      "x": 238,
+      "y": 115,
+      "w": 107,
+      "h": 125,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_latch": {
+      "file": "HDG_SWModelThree_Latch.png",
+      "x": 304,
+      "y": 105,
+      "w": 35,
+      "h": 70,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_mainspring": {
+      "file": "HDG_SWModelThree_Mainspring.png",
+      "x": 185,
+      "y": 209,
+      "w": 96,
+      "h": 197,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_swmodelthree_trigger": {
+      "file": "HDG_SWModelThree_Trigger.png",
+      "x": 211,
+      "y": 229,
+      "w": 132,
+      "h": 81,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}

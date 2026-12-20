@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ironfang SAA single-action reload on 967x509 canvas: ejector rod punches out spent brass through the right-side loading gate, then fresh .45 Colt cartridges are thumb-fed into the cylinder. -->
+<Defs>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_ColtSAA_ReloadTactical</defName>
+    <label>Ironfang SAA loading gate reload</label>
+    <family>ColtSAA</family>
+    <kind>Reload</kind>
+    <variant>Tactical</variant>
+    <length>2.2</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.25 -14 EaseInOut</li><li>1.85 -14 EaseInOut</li><li>2.2 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.25 -8 EaseInOut</li><li>1.85 -8 EaseInOut</li><li>2.2 0</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 215</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 295</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 380 EaseInOut</li><li>0.3 670 EaseInOut</li><li>0.55 562 EaseOut</li><li>0.72 670 EaseInOut</li><li>0.98 250 Step</li><li>1.15 260 EaseOut</li><li>1.45 315 EaseInOut</li><li>1.7 260 EaseOut</li><li>2.05 380</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 310 EaseInOut</li><li>0.3 165 EaseInOut</li><li>0.55 165 EaseOut</li><li>0.72 165 EaseInOut</li><li>0.98 340 Step</li><li>1.15 175 EaseOut</li><li>1.45 175 EaseInOut</li><li>1.7 220 EaseOut</li><li>2.05 310</li></keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.12 1 Step</li><li>0.92 0 Step</li><li>1.05 1 Step</li><li>2.05 0 Step</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>1.05 1 Step</li><li>1.45 0 Step</li></keys></li>
+      <li><target>hand:round</target><channel>x</channel>
+        <keys><li>1.05 260 EaseOut</li><li>1.45 315</li></keys></li>
+      <li><target>hand:round</target><channel>y</channel>
+        <keys><li>1.05 175 EaseOut</li><li>1.45 175</li></keys></li>
+      <li><target>pose</target><channel>handle</channel>
+        <keys><li>0 0</li><li>0.32 0 EaseInOut</li><li>0.55 1 EaseOut</li><li>0.72 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.55</t><name>MagOut</name></li>
+      <li><t>1.45</t><name>MagIn</name></li>
+      <li><t>1.45</t><name>Refill</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_ColtSAA_ReloadEmpty</defName>
+    <label>Ironfang SAA full cylinder reload</label>
+    <family>ColtSAA</family>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>2.6</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.25 -16 EaseInOut</li><li>2.2 -16 EaseInOut</li><li>2.6 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.25 -10 EaseInOut</li><li>2.2 -10 EaseInOut</li><li>2.6 0</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 215</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 295</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 380 EaseInOut</li><li>0.28 670 EaseInOut</li><li>0.5 562 EaseOut</li><li>0.65 670 EaseInOut</li><li>0.85 562 EaseOut</li><li>1.0 670 EaseInOut</li><li>1.22 250 Step</li><li>1.4 260 EaseOut</li><li>1.75 315 EaseInOut</li><li>2.05 260 EaseOut</li><li>2.45 380</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 310 EaseInOut</li><li>0.28 165 EaseInOut</li><li>0.5 165 EaseOut</li><li>0.65 165 EaseInOut</li><li>0.85 165 EaseOut</li><li>1.0 165 EaseInOut</li><li>1.22 340 Step</li><li>1.4 175 EaseOut</li><li>1.75 175 EaseInOut</li><li>2.05 220 EaseOut</li><li>2.45 310</li></keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.12 1 Step</li><li>1.16 0 Step</li><li>1.3 1 Step</li><li>2.45 0 Step</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>1.3 1 Step</li><li>1.75 0 Step</li></keys></li>
+      <li><target>hand:round</target><channel>x</channel>
+        <keys><li>1.3 260 EaseOut</li><li>1.75 315</li></keys></li>
+      <li><target>hand:round</target><channel>y</channel>
+        <keys><li>1.3 175 EaseOut</li><li>1.75 175</li></keys></li>
+      <li><target>pose</target><channel>handle</channel>
+        <keys><li>0 0</li><li>0.3 0 EaseInOut</li><li>0.5 1 EaseOut</li><li>0.65 0 EaseInOut</li><li>0.85 1 EaseOut</li><li>1.0 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.5</t><name>MagOut</name></li>
+      <li><t>0.85</t><name>MagDrop</name></li>
+      <li><t>1.75</t><name>MagIn</name></li>
+      <li><t>1.75</t><name>Refill</name></li>
+      <li><t>2.2</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+</Defs>
