@@ -332,6 +332,7 @@
         <internalPenetrationChance>0.0</internalPenetrationChance>
         <applyZaperShock>true</applyZaperShock>
         <manualCycle>true</manualCycle>
+        <drawElectricTrail>true</drawElectricTrail>
         <stunTicks>300</stunTicks>
         <empStunTicks>180</empStunTicks>
       </li>
@@ -340,7 +341,7 @@
     <graphicData>
       <texPath>Weapons/Modular/Ammunition/HD_Proj_12gaX12</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.55,0.55)</drawSize>
+      <drawSize>(0.32,0.32)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Blunt</damageDef>
