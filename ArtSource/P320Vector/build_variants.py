@@ -67,22 +67,30 @@ def add_threaded_muzzle(src_path, dst_path, thread_px=18):
 
 
 def extend_magazine(src_path, dst_path, add_dy, sleeve_px=0):
-    """Extend P320 magazine along its 13.2-deg axis, with an optional extended polymer lower sleeve (like 21rd/30rd P320 mags)."""
+    """Extend P320 magazine along its 13.2-deg axis, preserving the original L-shaped basepad intact,
+    with an optional polymer lower sleeve (for 21rd/30rd extended mags)."""
     im = Image.open(src_path).convert("RGBA")
     w, h = im.size
     dx_per_dy = -0.2345
     shift_x = int(round(-add_dy * dx_per_dy))
     out = Image.new("RGBA", (w + shift_x, h + add_dy), (0, 0, 0, 0))
-    cut_y = h - 30
+    # Cut cleanly ABOVE the L-shaped basepad (which starts at h - 49) so the basepad is 100% intact!
+    cut_y = h - 55
     out.alpha_composite(im.crop((0, 0, w, cut_y)), (shift_x, 0))
     row_img = im.crop((0, cut_y - 2, w, cut_y - 1))
-    # Build extended lower polymer sleeve color row (#22262b) for the bottom sleeve_px
+    # Build extended lower polymer sleeve row (matching L-basepad polymer tone #24282e, slightly wider by 2px)
     r_arr = np.array(row_img)
-    s_arr = r_arr.copy()
-    s_arr[s_arr[:, :, 3] > 0, :3] = [34, 38, 43]
+    xs = np.where(r_arr[0, :, 3] > 128)[0]
+    x_l, x_r = int(xs[0]), int(xs[-1])
+    s_arr = np.zeros_like(r_arr)
+    sl_l, sl_r = max(0, x_l - 2), min(w - 1, x_r + 2)
+    s_arr[0, sl_l:sl_r + 1] = [36, 40, 46, 255]
+    # Subtle inner recessed panel on the sleeve (like old 21/30rd P320 mags)
+    if sl_r - sl_l > 16:
+        s_arr[0, sl_l + 6:sl_r - 5] = [44, 49, 56, 255]
     sleeve_row = Image.fromarray(s_arr, "RGBA")
-    rim_arr = r_arr.copy()
-    rim_arr[rim_arr[:, :, 3] > 0, :3] = [46, 51, 58]
+    rim_arr = np.zeros_like(r_arr)
+    rim_arr[0, sl_l:sl_r + 1] = [36, 40, 46, 255]
     rim_row = Image.fromarray(rim_arr, "RGBA")
     sleeve_start = max(0, add_dy - sleeve_px)
     for k in range(add_dy + 2):
@@ -92,7 +100,22 @@ def extend_magazine(src_path, dst_path, add_dy, sleeve_px=0):
         else:
             use_row = row_img
         out.alpha_composite(use_row, (ox, cut_y - 1 + k))
-    out.alpha_composite(im.crop((0, cut_y, w, h)), (0, cut_y + add_dy))
+    # For extended sleeve mags (21/30rd), continue the polymer sleeve seamlessly down to the L-basepad (no steel gap!)
+    if sleeve_px > 0:
+        for k in range(add_dy + 2, add_dy + 34):
+            ox = int(round(shift_x + k * dx_per_dy))
+            use_row = rim_row if k > add_dy + 26 else sleeve_row
+            out.alpha_composite(use_row, (ox, cut_y - 1 + k))
+        # Overlay ONLY the polymer basepad pixels from bottom crop so the L-shaped basepad sits cleanly at the bottom
+        bot = np.array(im.crop((0, cut_y, w, h)))
+        # Keep non-steel (polymer basepad) pixels where brightness < 55
+        lum = bot[:, :, :3].mean(axis=-1)
+        keep = (bot[:, :, 3] > 0) & (lum < 55)
+        bot_pad = bot.copy()
+        bot_pad[~keep] = 0
+        out.alpha_composite(Image.fromarray(bot_pad, "RGBA"), (0, cut_y + add_dy))
+    else:
+        out.alpha_composite(im.crop((0, cut_y, w, h)), (0, cut_y + add_dy))
     out.save(dst_path, optimize=True)
     return out.size, shift_x
 
@@ -180,9 +203,9 @@ def main():
     # ---- 3. 17rd / 21rd / 30rd Extended Magazines (with distinct polymer basepad / lower extension sleeve!)
     m15 = parts["g_p320_magazine"]
     for new_key, fname, add_dy, sleeve_px in [
-        ("g_p320_mag17", "HDG_P320_Mag17.png", 14, 10),
-        ("g_p320_mag21", "HDG_P320_Mag21.png", 40, 34),
-        ("g_p320_mag30", "HDG_P320_Mag30.png", 92, 22),
+        ("g_p320_mag17", "HDG_P320_Mag17.png", 14, 0),
+        ("g_p320_mag21", "HDG_P320_Mag21.png", 40, 32),
+        ("g_p320_mag30", "HDG_P320_Mag30.png", 92, 74),
     ]:
         (nw, nh), shift_x = extend_magazine(os.path.join(TEX_DIR, m15["file"]), os.path.join(TEX_DIR, fname), add_dy, sleeve_px)
         parts[new_key] = dict(m15, file=fname, x=m15["x"] - shift_x, w=nw, h=nh, notes=f"Extended magazine (+{add_dy}px, sleeve={sleeve_px}px)")

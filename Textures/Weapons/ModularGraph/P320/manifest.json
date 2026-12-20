@@ -300,7 +300,7 @@
       "w": 149,
       "h": 281,
       "method": "W",
-      "notes": "Extended magazine (+14px, sleeve=10px)"
+      "notes": "Extended magazine (+14px, sleeve=0px)"
     },
     "g_p320_mag21": {
       "file": "HDG_P320_Mag21.png",
@@ -309,7 +309,7 @@
       "w": 155,
       "h": 307,
       "method": "W",
-      "notes": "Extended magazine (+40px, sleeve=34px)"
+      "notes": "Extended magazine (+40px, sleeve=32px)"
     },
     "g_p320_mag30": {
       "file": "HDG_P320_Mag30.png",
@@ -318,7 +318,7 @@
       "w": 168,
       "h": 359,
       "method": "W",
-      "notes": "Extended magazine (+92px, sleeve=22px)"
+      "notes": "Extended magazine (+92px, sleeve=74px)"
     },
     "g_p320_trigger_flat": {
       "file": "HDG_P320_TriggerFlat.png",
@@ -451,7 +451,7 @@
       "x": 362,
       "y": 236,
       "w": 158,
-      "h": 380,
+      "h": 379,
       "method": "A",
       "notes": "Flux Raider forward spare magazine"
     },

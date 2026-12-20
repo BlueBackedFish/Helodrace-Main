@@ -342,7 +342,7 @@
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontMag30</texPath>
         <offset>362,236</offset>
-        <size>158,380</size>
+        <size>158,379</size>
         <layer>3.5</layer>
       </li>
     </layers>
