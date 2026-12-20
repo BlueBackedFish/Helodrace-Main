@@ -35,11 +35,11 @@ LAYER = {
     "trigger": 7,
     "slide_inner": 8,
     "barrel": 9,
+    "slide": 9.5,
     "grip": 10,
     "slide_catch": 11,
-    "slide": 12,
-    "optic_cover": 13,
-    "optic": 14,
+    "optic_cover": 12,
+    "optic": 13,
 }
 
 # Socket points on the shared 640x490 canvas (BORE_Y = 145, scale = 24.04592 px/cm).

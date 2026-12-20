@@ -46,6 +46,7 @@ LAYER = {
     "slide_stop": 12,
     "trigger": 13,
     "trigger_group": 14,
+    "slide_lower": 14.5,
     "receiver": 15,
     "grips": 16,
     "slide": 17,
@@ -121,7 +122,8 @@ PARTS = [
         description="Blued steel pistol slide riding above the frame rails, with fixed GI iron sights, barrel bushing, firing pin assembly, and right-side ejection port.",
         layers=[
             L("g_m1911_slide_inner", "slide_inner", "BoltCarrier"),
-            L("g_m1911_slide", "slide", "BoltCarrier"),
+            L("g_m1911_slide", "slide_lower", "BoltCarrier", sourceRect=(0, 72, 489, 29)),
+            L("g_m1911_slide", "slide", "BoltCarrier", sourceRect=(0, 0, 489, 72)),
         ],
         parents=[P("m1911_slide", SLIDE_SEAT, True)],
         sight="IronFront",
@@ -276,11 +278,16 @@ def compose_icon(manifest_parts, canvas_px):
     items = []
     for part in PARTS:
         for lay in part["layers"]:
-            items.append((LAYER[lay["role"]], manifest_parts[lay["key"]]))
+            items.append((LAYER[lay["role"]], manifest_parts[lay["key"]], lay.get("sourceRect")))
     items.sort(key=lambda t: t[0])
-    for _, mp in items:
+    for _, mp, sr in items:
         im = Image.open(os.path.join(TEX_DIR, mp["file"])).convert("RGBA")
-        img.alpha_composite(im, (int(round(mp["x"])), int(round(mp["y"]))))
+        ox, oy = int(round(mp["x"])), int(round(mp["y"]))
+        if sr:
+            im = im.crop((sr[0], sr[1], sr[0] + sr[2], sr[1] + sr[3]))
+            ox += sr[0]
+            oy += sr[1]
+        img.alpha_composite(im, (ox, oy))
     bbox = img.getbbox()
     if bbox:
         gun = img.crop(bbox)

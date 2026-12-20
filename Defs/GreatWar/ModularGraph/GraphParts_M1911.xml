@@ -82,9 +82,18 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Slide</texPath>
+        <offset>158,120</offset>
+        <size>489,29</size>
+        <layer>14.5</layer>
+        <sourceRect>0,72,489,29</sourceRect>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Slide</texPath>
         <offset>158,48</offset>
-        <size>489,101</size>
+        <size>489,72</size>
         <layer>17</layer>
+        <sourceRect>0,0,489,72</sourceRect>
         <motion>BoltCarrier</motion>
       </li>
     </layers>
