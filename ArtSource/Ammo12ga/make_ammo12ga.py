@@ -61,7 +61,6 @@ SHELLS = {
     "TSSBirdshot":     dict(hull="34577c", brass="c8ccd2", crimp="26415e", high_brass=36),
     "SingleFlechette": dict(hull="5b6638", brass="d5a515", crimp="434b28", high_brass=44),
     "FlechetteLight":  dict(hull="a98c58", brass="d5a515", crimp="7e673e", high_brass=38),
-    "FlechetteHeavy":  dict(hull="4b5563", brass="c8ccd2", crimp="353c47", high_brass=44),
     # 12-gauge shell loaded with a 12.7mm (.50 BMG) copper spitzer bullet protruding from the mouth!
     "50BMG":           dict(hull="3e3a34", brass="d5a515", crimp="bb6b30", high_brass=46, bullet_50=True),
 }

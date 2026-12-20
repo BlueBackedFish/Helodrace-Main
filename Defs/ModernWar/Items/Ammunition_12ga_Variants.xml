@@ -236,48 +236,6 @@
     </comps>
   </ThingDef>
 
-  <!-- 12ga Heavy Multi-Flechette (6 large heavy AP steel flechette darts) -->
-  <ThingDef ParentName="BaseBullet">
-    <defName>HD_Bullet_12gaFlechetteHeavy_Proj</defName>
-    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
-    <modExtensions>
-      <li Class="Helodrace.ShotgunProjectileExtension">
-        <pelletCountOverride>6</pelletCountOverride>
-        <spreadMultiplier>0.72</spreadMultiplier>
-        <energyHalfDistance>58</energyHalfDistance>
-        <internalPenetrationChance>0.60</internalPenetrationChance>
-      </li>
-    </modExtensions>
-    <label>12-gauge heavy flechette dart (6-pack)</label>
-    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
-    <projectile>
-      <damageDef>Bullet</damageDef>
-      <damageAmountBase>6</damageAmountBase>
-      <armorPenetrationBase>0.33</armorPenetrationBase>
-      <stoppingPower>0.80</stoppingPower>
-      <speed>58</speed>
-    </projectile>
-  </ThingDef>
-
-  <ThingDef ParentName="HD_RifleAmmunitionBase">
-    <defName>HD_Ammunition_12gaFlechetteHeavy_Ammo</defName>
-    <label>12-gauge heavy flechette shell (6 darts)</label>
-    <description>Six oversized hardened steel flechette darts offering deeper armor penetration and longer effective range than standard multi-flechette loads.</description>
-    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaFlechetteHeavy</texPath></graphicData>
-    <statBases><Mass>0.046</Mass><MarketValue>7</MarketValue></statBases>
-    <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
-        <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
-        <ammunitionType>12ga H-Flechette (6)</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
-        <projectileOverride>HD_Bullet_12gaFlechetteHeavy_Proj</projectileOverride>
-        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaFlechetteHeavy</feedingRoundTexPath>
-        <overridePriority>24</overridePriority>
-      </li>
-    </comps>
-  </ThingDef>
-
   <!-- 12ga Single AP Flechette (Sabot fin-stabilized single penetrator dart) -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_12gaSingleFlechette_Proj</defName>

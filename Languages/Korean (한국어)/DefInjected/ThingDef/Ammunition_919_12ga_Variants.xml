@@ -53,10 +53,6 @@
   <HD_Ammunition_12gaFlechetteLight_Ammo.label>12게이지 다발 플레셰트탄 (14발)</HD_Ammunition_12gaFlechetteLight_Ammo.label>
   <HD_Ammunition_12gaFlechetteLight_Ammo.description>경화 강철 플레셰트 다트 14발을 장전해 경장갑과 수풀을 관통하며 넓은 대인 제압력을 발휘하는 12게이지 산탄입니다.</HD_Ammunition_12gaFlechetteLight_Ammo.description>
 
-  <HD_Bullet_12gaFlechetteHeavy_Proj.label>12게이지 중량 다발 플레셰트 (6발)</HD_Bullet_12gaFlechetteHeavy_Proj.label>
-  <HD_Ammunition_12gaFlechetteHeavy_Ammo.label>12게이지 중량 다발 플레셰트탄 (6발)</HD_Ammunition_12gaFlechetteHeavy_Ammo.label>
-  <HD_Ammunition_12gaFlechetteHeavy_Ammo.description>대형 중량 플레셰트 다트 6발을 장전해 일반 다발 플레셰트보다 높은 관통력과 유효 사거리를 확보한 12게이지 산탄입니다.</HD_Ammunition_12gaFlechetteHeavy_Ammo.description>
-
   <HD_Bullet_12ga50BMG_Proj.label>12게이지 12.7mm 탄두</HD_Bullet_12ga50BMG_Proj.label>
   <HD_Ammunition_12ga50BMG_Ammo.label>12게이지 12.7mm 탄두탄</HD_Ammunition_12ga50BMG_Ammo.label>
   <HD_Ammunition_12ga50BMG_Ammo.description>12게이지 탄피에 12.7x99mm(.50 BMG) 대구경 소총 탄두를 장전한 특수탄으로, 압도적인 충격력과 장갑 관통력을 발휘합니다.</HD_Ammunition_12ga50BMG_Ammo.description>
