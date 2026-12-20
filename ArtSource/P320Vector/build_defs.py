@@ -40,6 +40,7 @@ LAYER = {
     "muzzle": 9.2,
     "optic_cover": 9.3,
     "slide": 9.5,
+    "optic_slide": 9.6,
     "extractor": 9.7,
     "front_sight": 9.8,
     "rear_sight": 9.8,
@@ -50,7 +51,8 @@ LAYER = {
     "stock": 11.2,
     "flux_up": 11.5,
     "rail_bottom": 11.8,
-    "optic": 13,
+    "optic_mount": 19.4,
+    "optic": 19.5,
 }
 
 # Socket points on the shared 640x490 canvas (BORE_Y = 145, scale = 24.04592 px/cm).
@@ -76,6 +78,8 @@ OPTIC_SEAT = (239, 122)
 BOTTOM_RAIL_SEAT = (468, 224)
 FLUX_BOTTOM_RAIL_SEAT = (588, 245)
 FLUX_TOP_RAIL_SEAT = (72, 73)
+FLUX_TOP_RAIL_REAR = (48, 73)
+T2_FOOTPRINT_SEAT = (72, 55)
 FLUX_FRONT_MAG_SEAT = (420, 310)
 FLUX_STOCK_SEAT = (160, 228)
 
@@ -187,10 +191,12 @@ PARTS = [
         layers=[L("g_p320_flux_down", "grip"), L("g_p320_flux_up", "flux_up")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=[
-            S("p320_flux_stock", FLUX_STOCK_SEAT),
+            S("p320_flux_stock", FLUX_STOCK_SEAT, stepPixels=48, minStep=-5, maxStep=0, isStockTube=True),
             S("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT),
             S("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=2,
               railTrack="receiver_top", trackOriginStep=2),
+            S("picatinny_receiver_rear", FLUX_TOP_RAIL_REAR, stepPixels=24, minStep=-1, maxStep=3,
+              railTrack="receiver_top", trackOriginStep=1),
             S("picatinny_handguard_bottom", FLUX_BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=1,
               railTrack="hg_bottom", trackOriginStep=2),
         ],
@@ -207,10 +213,12 @@ PARTS = [
         layers=[L("g_p320_flux_tan_down", "grip"), L("g_p320_flux_tan_up", "flux_up")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=[
-            S("p320_flux_stock", FLUX_STOCK_SEAT),
+            S("p320_flux_stock", FLUX_STOCK_SEAT, stepPixels=48, minStep=-5, maxStep=0, isStockTube=True),
             S("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT),
             S("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=2,
               railTrack="receiver_top", trackOriginStep=2),
+            S("picatinny_receiver_rear", FLUX_TOP_RAIL_REAR, stepPixels=24, minStep=-1, maxStep=3,
+              railTrack="receiver_top", trackOriginStep=1),
             S("picatinny_handguard_bottom", FLUX_BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=1,
               railTrack="hg_bottom", trackOriginStep=2),
         ],
@@ -225,7 +233,7 @@ PARTS = [
         label="Flux Raider retractable stock",
         description="Spring-deployed dual-rod steel stock sliding along the Flux Raider P320 chassis rails for shoulder-fired stability.",
         layers=[L("g_p320_flux_stock", "stock")],
-        parents=[P("p320_flux_stock", FLUX_STOCK_SEAT, True)],
+        parents=[P("p320_flux_stock", FLUX_STOCK_SEAT, True, defaultStep=0)],
         internalStats=dict(muzzleRise=-1.4, aimStability=6.0, aimSpeed=3.0),
     ),
 
@@ -283,18 +291,31 @@ PARTS = [
         internalStats=dict(aimStability=1.8, aimSpeed=-0.5),
     ),
 
-    # ---- PointSight T2 on low Picatinny mount (universal Picatinny optic for Flux Raider & rifles!)
+    # ---- PointSight T2 low Picatinny mount + T2 reflex sight (separate optic_mount -> optic!)
+    dict(
+        defName="HDG_P320_OpticMount_T2Low",
+        slot="optic_mount",
+        required=False,
+        shared=True,
+        massKg=0.04,
+        requiredResearch=["HelodAdvancedWeaponOptics"],
+        label="PointSight T2 low Picatinny mount",
+        description="Low-profile Picatinny rail mount with Aimpoint Micro T2 footprint.",
+        layers=[L("g_p320_optic_mount_t2", "optic_mount")],
+        parents=[P("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, True, defaultStep=0)],
+        sockets=[S("p320_t2_footprint", T2_FOOTPRINT_SEAT)],
+    ),
     dict(
         defName="HDG_P320_Optic_T2",
         slot="optic",
         required=False,
         shared=True,
-        massKg=0.14,
+        massKg=0.10,
         requiredResearch=["HelodAdvancedWeaponOptics"],
-        label="PointSight T2 reflex sight (low mount)",
-        description="Compact tube reflex sight on a low Picatinny mount, riding on the Flux Raider top rail bridge or standard Picatinny receivers.",
+        label="PointSight T2 reflex sight",
+        description="Compact tube reflex sight mounting onto an Aimpoint Micro T2 footprint mount.",
         layers=[L("g_p320_optic_t2", "optic")],
-        parents=[P("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, True, defaultStep=0)],
+        parents=[P("p320_t2_footprint", T2_FOOTPRINT_SEAT, True)],
         sight="Reflex",
         internalStats=dict(aimSpeed=8.5, mechanicalPrecision=7.0, identificationDistanceMeters=55),
     ),
@@ -600,7 +621,7 @@ PARTS = [
         internalStats=dict(momentOfInertia=0.003, aimSpeed=-1.2),
     ),
 
-    # ---- Slide Optics & Cover Plates (ROMEO1PRO, Lumicon RMR, Black Cover, M17 Tan Cover)
+    # ---- Slide Optics & Cover Plates (ROMEO1PRO, Black Cover, M17 Tan Cover)
     dict(
         defName="HDG_P320_ROMEO1PRO",
         slot="optic",
@@ -609,23 +630,10 @@ PARTS = [
         requiredResearch=["HelodAdvancedWeaponOptics"],
         label="ROMEO1PRO reflex sight",
         description="Ruggedized aircraft-aluminum miniature reflex sight mounted directly to the P320 slide cut, co-witnessing with X-RAY3 suppressor-height iron sights.",
-        layers=[L("g_p320_optic", "optic", "BoltCarrier")],
+        layers=[L("g_p320_optic", "optic_slide", "BoltCarrier")],
         parents=[P("p320_optic", OPTIC_SEAT, True)],
         sight="Reflex",
         internalStats=dict(aimSpeed=7.5, mechanicalPrecision=5.0, identificationDistanceMeters=45),
-    ),
-    dict(
-        defName="HDG_P320_Optic_RMR",
-        slot="optic",
-        required=False,
-        massKg=0.035,
-        requiredResearch=["HelodAdvancedWeaponOptics"],
-        label="Lumicon RMR reflex sight",
-        description="Compact ruggedized RMR-pattern pistol reflex sight mounted on the P320 slide cut.",
-        layers=[L("g_p320_optic_rmr", "optic", "BoltCarrier")],
-        parents=[P("p320_optic", OPTIC_SEAT, True)],
-        sight="Reflex",
-        internalStats=dict(aimSpeed=6.9, mechanicalPrecision=6.0, identificationDistanceMeters=45),
     ),
     dict(
         defName="HDG_P320_OpticCover",

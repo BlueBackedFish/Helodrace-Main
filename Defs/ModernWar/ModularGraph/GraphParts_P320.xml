@@ -177,9 +177,10 @@
       </li>
     </parents>
     <sockets>
-      <li><type>p320_flux_stock</type><point>160,228</point></li>
+      <li><type>p320_flux_stock</type><point>160,228</point><stepPixels>48</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
       <li><type>p320_flux_front_mag</type><point>420,310</point></li>
       <li><type>picatinny_receiver_front</type><point>72,73</point><stepPixels>24</stepPixels><minStep>-2</minStep><maxStep>2</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>2</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>48,73</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>3</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>1</trackOriginStep></li>
       <li><type>picatinny_handguard_bottom</type><point>588,245</point><stepPixels>24</stepPixels><minStep>-2</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>2</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -216,9 +217,10 @@
       </li>
     </parents>
     <sockets>
-      <li><type>p320_flux_stock</type><point>160,228</point></li>
+      <li><type>p320_flux_stock</type><point>160,228</point><stepPixels>48</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
       <li><type>p320_flux_front_mag</type><point>420,310</point></li>
       <li><type>picatinny_receiver_front</type><point>72,73</point><stepPixels>24</stepPixels><minStep>-2</minStep><maxStep>2</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>2</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>48,73</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>3</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>1</trackOriginStep></li>
       <li><type>picatinny_handguard_bottom</type><point>588,245</point><stepPixels>24</stepPixels><minStep>-2</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>2</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -245,6 +247,7 @@
         <type>p320_flux_stock</type>
         <positions>true</positions>
         <anchor>160,228</anchor>
+        <defaultStep>0</defaultStep>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -287,8 +290,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontMag17</texPath>
-        <offset>362,236</offset>
-        <size>145,301</size>
+        <offset>365,219</offset>
+        <size>149,281</size>
         <layer>3.5</layer>
       </li>
     </layers>
@@ -314,8 +317,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontMag21</texPath>
-        <offset>362,236</offset>
-        <size>148,328</size>
+        <offset>354,219</offset>
+        <size>173,300</size>
         <layer>3.5</layer>
       </li>
     </layers>
@@ -341,8 +344,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontMag30</texPath>
-        <offset>362,236</offset>
-        <size>158,379</size>
+        <offset>316,219</offset>
+        <size>211,434</size>
         <layer>3.5</layer>
       </li>
     </layers>
@@ -356,22 +359,20 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_P320_Optic_T2</defName>
-    <label>PointSight T2 reflex sight (low mount)</label>
-    <description>Compact tube reflex sight on a low Picatinny mount, riding on the Flux Raider top rail bridge or standard Picatinny receivers.</description>
+    <defName>HDG_P320_OpticMount_T2Low</defName>
+    <label>PointSight T2 low Picatinny mount</label>
+    <description>Low-profile Picatinny rail mount with Aimpoint Micro T2 footprint.</description>
     <family>P320</family>
     <shared>true</shared>
-    <slot>optic</slot>
+    <slot>optic_mount</slot>
     <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
-    <massKg>0.14</massKg>
-    <sight><kind>Reflex</kind></sight>
-    <internalStats><aimSpeed>8.5</aimSpeed><mechanicalPrecision>7</mechanicalPrecision><identificationDistanceMeters>55</identificationDistanceMeters></internalStats>
+    <massKg>0.04</massKg>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_Optic_T2</texPath>
-        <offset>7,-51</offset>
-        <size>130,131</size>
-        <layer>13</layer>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_OpticMount_T2Low</texPath>
+        <offset>29,55</offset>
+        <size>86,24</size>
+        <layer>19.4</layer>
       </li>
     </layers>
     <parents>
@@ -380,6 +381,37 @@
         <positions>true</positions>
         <anchor>72,73</anchor>
         <defaultStep>0</defaultStep>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>p320_t2_footprint</type><point>72,55</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_Optic_T2</defName>
+    <label>PointSight T2 reflex sight</label>
+    <description>Compact tube reflex sight mounting onto an Aimpoint Micro T2 footprint mount.</description>
+    <family>P320</family>
+    <shared>true</shared>
+    <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.1</massKg>
+    <sight><kind>Reflex</kind></sight>
+    <internalStats><aimSpeed>8.5</aimSpeed><mechanicalPrecision>7</mechanicalPrecision><identificationDistanceMeters>55</identificationDistanceMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_Optic_T2</texPath>
+        <offset>7,-52</offset>
+        <size>130,115</size>
+        <layer>19.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_t2_footprint</type>
+        <positions>true</positions>
+        <anchor>72,55</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1119,8 +1151,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag21</texPath>
-        <offset>123,164</offset>
-        <size>155,307</size>
+        <offset>118,164</offset>
+        <size>173,300</size>
         <layer>4</layer>
       </li>
     </layers>
@@ -1190,8 +1222,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag30</texPath>
-        <offset>110,164</offset>
-        <size>168,359</size>
+        <offset>80,164</offset>
+        <size>211,434</size>
         <layer>4</layer>
       </li>
     </layers>
@@ -1219,35 +1251,7 @@
         <texPath>Weapons/ModularGraph/P320/HDG_P320_ROMEO1PRO</texPath>
         <offset>182,59</offset>
         <size>114,73</size>
-        <layer>13</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>p320_optic</type>
-        <positions>true</positions>
-        <anchor>239,122</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_P320_Optic_RMR</defName>
-    <label>Lumicon RMR reflex sight</label>
-    <description>Compact ruggedized RMR-pattern pistol reflex sight mounted on the P320 slide cut.</description>
-    <family>P320</family>
-    <slot>optic</slot>
-    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
-    <massKg>0.035</massKg>
-    <sight><kind>Reflex</kind></sight>
-    <internalStats><aimSpeed>6.9</aimSpeed><mechanicalPrecision>6</mechanicalPrecision><identificationDistanceMeters>45</identificationDistanceMeters></internalStats>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_Optic_RMR</texPath>
-        <offset>196,85</offset>
-        <size>86,41</size>
-        <layer>13</layer>
+        <layer>9.6</layer>
         <motion>BoltCarrier</motion>
       </li>
     </layers>

@@ -33,8 +33,10 @@
   <HDG_P320_FrontMag30.label>Flux Raider 30발 전방 예비 탄창</HDG_P320_FrontMag30.label>
   <HDG_P320_FrontMag30.description>Flux Raider 섀시 전방 탄창 삽입구에 장착하는 30발 대용량 9x19mm 예비 탄창입니다.</HDG_P320_FrontMag30.description>
 
-  <HDG_P320_Optic_T2.label>PointSight T2 반사 조준경 (로우 마운트)</HDG_P320_Optic_T2.label>
-  <HDG_P320_Optic_T2.description>Flux Raider 상부 피카티니 레일 브리지에 장착하는 로우 마운트 소형 경통형 반사 조준경입니다.</HDG_P320_Optic_T2.description>
+  <HDG_P320_OpticMount_T2Low.label>PointSight T2 로우 피카티니 마운트</HDG_P320_OpticMount_T2Low.label>
+  <HDG_P320_OpticMount_T2Low.description>에임포인트 마이크로 T2 규격 조준경을 피카티니 레일에 장착하는 저상형 마운트입니다.</HDG_P320_OpticMount_T2Low.description>
+  <HDG_P320_Optic_T2.label>PointSight T2 반사 조준경</HDG_P320_Optic_T2.label>
+  <HDG_P320_Optic_T2.description>T2 규격 마운트 위에 장착하는 소형 경통형 반사 조준경입니다.</HDG_P320_Optic_T2.description>
 
   <HDG_P320_Slide.label>P320 RXP 콤팩트 슬라이드</HDG_P320_Slide.label>
   <HDG_P320_Slide.description>넓은 사선형 전후방 파지 홈(세레이션)과 공장 가공 옵틱 컷을 갖춘 나이트론 마감 3.9인치 콤팩트 슬라이드입니다.</HDG_P320_Slide.description>
@@ -102,8 +104,6 @@
   <HDG_P320_ROMEO1PRO.label>ROMEO1PRO 반사 조준경</HDG_P320_ROMEO1PRO.label>
   <HDG_P320_ROMEO1PRO.description>P320 슬라이드 옵틱 컷에 직결 장착되는 항공 알루미늄 초소형 반사 조준경으로, X-RAY3 기계식 조준기와 공조준이 가능합니다.</HDG_P320_ROMEO1PRO.description>
 
-  <HDG_P320_Optic_RMR.label>Lumicon RMR 반사 조준경</HDG_P320_Optic_RMR.label>
-  <HDG_P320_Optic_RMR.description>P320 슬라이드 옵틱 컷에 장착되는 견고한 RMR 규격 소형 반사 조준경입니다.</HDG_P320_Optic_RMR.description>
 
   <HDG_P320_OpticCover.label>P320 슬라이드 옵틱 커버 플레이트</HDG_P320_OpticCover.label>
   <HDG_P320_OpticCover.description>광학 조준경 없이 기계식 조준기만 사용할 때 P320 슬라이드 옵틱 컷을 덮는 검정 강철 플레이트입니다.</HDG_P320_OpticCover.description>

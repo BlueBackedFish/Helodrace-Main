@@ -300,25 +300,25 @@
       "w": 149,
       "h": 281,
       "method": "W",
-      "notes": "Extended magazine (+14px, sleeve=0px)"
+      "notes": "17-round magazine (+14px)"
     },
     "g_p320_mag21": {
       "file": "HDG_P320_Mag21.png",
-      "x": 123,
+      "x": 118,
       "y": 164,
-      "w": 155,
-      "h": 307,
+      "w": 173,
+      "h": 300,
       "method": "W",
-      "notes": "Extended magazine (+40px, sleeve=32px)"
+      "notes": "21-round magazine with p320.kra lower polymer extension"
     },
     "g_p320_mag30": {
       "file": "HDG_P320_Mag30.png",
-      "x": 110,
+      "x": 80,
       "y": 164,
-      "w": 168,
-      "h": 359,
+      "w": 211,
+      "h": 434,
       "method": "W",
-      "notes": "Extended magazine (+92px, sleeve=74px)"
+      "notes": "30-round magazine with p320.kra lower polymer extension"
     },
     "g_p320_trigger_flat": {
       "file": "HDG_P320_TriggerFlat.png",
@@ -346,15 +346,6 @@
       "h": 39,
       "method": "V",
       "notes": "FCU-scaled (2.8125x) vector render from p320.kra (protector)"
-    },
-    "g_p320_optic_rmr": {
-      "file": "HDG_P320_Optic_RMR.png",
-      "x": 196,
-      "y": 85,
-      "w": 86,
-      "h": 41,
-      "method": "V",
-      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (rmr)"
     },
     "g_p320_light_x300": {
       "file": "HDG_P320_Light_X300.png",
@@ -430,39 +421,48 @@
     },
     "g_p320_front_mag17": {
       "file": "HDG_P320_FrontMag17.png",
-      "x": 362,
-      "y": 236,
-      "w": 145,
-      "h": 301,
+      "x": 365,
+      "y": 219,
+      "w": 149,
+      "h": 281,
       "method": "A",
-      "notes": "Flux Raider forward spare magazine"
+      "notes": "Flux Raider forward spare magazine (exact p320.kra layer57 alignment)"
     },
     "g_p320_front_mag21": {
       "file": "HDG_P320_FrontMag21.png",
-      "x": 362,
-      "y": 236,
-      "w": 148,
-      "h": 328,
+      "x": 354,
+      "y": 219,
+      "w": 173,
+      "h": 300,
       "method": "A",
-      "notes": "Flux Raider forward spare magazine"
+      "notes": "Flux Raider forward spare magazine (exact p320.kra layer57 alignment)"
     },
     "g_p320_front_mag30": {
       "file": "HDG_P320_FrontMag30.png",
-      "x": 362,
-      "y": 236,
-      "w": 158,
-      "h": 379,
+      "x": 316,
+      "y": 219,
+      "w": 211,
+      "h": 434,
       "method": "A",
-      "notes": "Flux Raider forward spare magazine"
+      "notes": "Flux Raider forward spare magazine (exact p320.kra layer57 alignment)"
     },
     "g_p320_optic_t2": {
       "file": "HDG_P320_Optic_T2.png",
       "x": 7,
-      "y": -51,
+      "y": -52,
       "w": 130,
-      "h": 131,
+      "h": 115,
       "method": "V",
-      "notes": "FCU-scaled PointSight T2 + low mount for Flux Raider top rail"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (t2_optic)"
+    },
+    "g_p320_optic_mount_t2": {
+      "file": "HDG_P320_OpticMount_T2Low.png",
+      "x": 29,
+      "y": 55,
+      "w": 86,
+      "h": 24,
+      "method": "V",
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (t2_mount)"
     }
   }
 }

@@ -332,4 +332,5 @@
   <HDG_Socket_p320_flux_stock>Flux Raider stock rails</HDG_Socket_p320_flux_stock>
   <HDG_Slot_front_magazine>Front spare magazine</HDG_Slot_front_magazine>
   <HDG_Socket_p320_flux_front_mag>Flux Raider front spare magwell</HDG_Socket_p320_flux_front_mag>
+  <HDG_Socket_p320_t2_footprint>T2 optic mount footprint</HDG_Socket_p320_t2_footprint>
 </LanguageData>
