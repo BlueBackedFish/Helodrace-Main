@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_P320_FCU.label>P320 사격통제유닛(FCU)</HDG_P320_FCU.label>
+  <HDG_P320_FCU.description>스트라이커 시어 뭉치, 프레임 레일, 양손잡이용 슬라이드 멈치가 일체화된 스테인리스 강철 P320 사격통제유닛(FCU)입니다.</HDG_P320_FCU.description>
+
+  <HDG_P320_GripModule.label>P320 콤팩트 그립 모듈</HDG_P320_GripModule.label>
+  <HDG_P320_GripModule.description>하부 3슬롯 피카티니 레일, 좌우 전환식 탄창 멈치, 분해 레버가 통합된 텍스처드 폴리머 P320 콤팩트 그립 모듈입니다.</HDG_P320_GripModule.description>
+
+  <HDG_P320_Slide.label>P320 RXP 콤팩트 슬라이드</HDG_P320_Slide.label>
+  <HDG_P320_Slide.description>전후방 세레이션, X-RAY3 하이 프로파일 기계식 조준기, 스트라이커 뭉치, 공장 가공 ROMEO1PRO 옵틱 컷을 갖춘 나이트론 마감 스테인리스 슬라이드입니다.</HDG_P320_Slide.description>
+
+  <HDG_P320_Barrel.label>P320 3.9인치 총열</HDG_P320_Barrel.label>
+  <HDG_P320_Barrel.description>나이트론 마감과 브라우닝 틸팅 폐쇄 후드를 갖춘 3.9인치 9x19mm 탄소강 콤팩트 총열입니다.</HDG_P320_Barrel.description>
+
+  <HDG_P320_RecoilSpring.label>P320 복좌용수철 뭉치</HDG_P320_RecoilSpring.label>
+  <HDG_P320_RecoilSpring.description>P320 콤팩트 총열 하부에 장착되는 일체형 강철 가이드 로드와 평선 복좌용수철입니다.</HDG_P320_RecoilSpring.description>
+
+  <HDG_P320_Trigger.label>P320 스트라이커 방아쇠</HDG_P320_Trigger.label>
+  <HDG_P320_Trigger.description>깔끔한 격발감과 짧은 리셋을 제공하는 표준 곡선형 P320 스트라이커 방아쇠입니다.</HDG_P320_Trigger.description>
+
+  <HDG_P320_Mag15.label>P320 콤팩트 15발 탄창</HDG_P320_Mag15.label>
+  <HDG_P320_Mag15.description>폴리머 하판을 갖춘 P320 콤팩트용 9x19mm 복열 15발 강철 탄창입니다.</HDG_P320_Mag15.description>
+
+  <HDG_P320_ROMEO1PRO.label>ROMEO1PRO 반사 조준경</HDG_P320_ROMEO1PRO.label>
+  <HDG_P320_ROMEO1PRO.description>P320 RXP 슬라이드 옵틱 컷에 직결 장착되는 항공 알루미늄 초소형 반사 조준경으로, X-RAY3 기계식 조준기와 공조준이 가능합니다.</HDG_P320_ROMEO1PRO.description>
+
+  <HDG_P320_OpticCover.label>P320 슬라이드 옵틱 커버 플레이트</HDG_P320_OpticCover.label>
+  <HDG_P320_OpticCover.description>광학 조준경 없이 기계식 조준기만 사용할 때 P320 RXP 슬라이드 옵틱 컷을 깔끔하게 덮는 강철 플레이트입니다.</HDG_P320_OpticCover.description>
+</LanguageData>

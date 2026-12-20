@@ -1,0 +1,135 @@
+{
+  "weapon": "P320",
+  "source": "ArtSource/P320Vector/wog/p320_traced.svg",
+  "canvas_px": [
+    640,
+    490
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 18.21
+    },
+    "source": "Sig Sauer P320 RXP Compact 3D model"
+  },
+  "parts": {
+    "g_p320_grip_inner": {
+      "file": "HDG_P320_GripInner.png",
+      "x": 99,
+      "y": 169,
+      "w": 437,
+      "h": 258,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_follower": {
+      "file": "HDG_P320_Follower.png",
+      "x": 149,
+      "y": 167,
+      "w": 128,
+      "h": 252,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_magazine": {
+      "file": "HDG_P320_Mag15.png",
+      "x": 132,
+      "y": 164,
+      "w": 146,
+      "h": 267,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_recoil_spring": {
+      "file": "HDG_P320_RecoilSpring.png",
+      "x": 358,
+      "y": 177,
+      "w": 177,
+      "h": 23,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_fcu": {
+      "file": "HDG_P320_FCU.png",
+      "x": 118,
+      "y": 159,
+      "w": 270,
+      "h": 53,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_trigger": {
+      "file": "HDG_P320_Trigger.png",
+      "x": 272,
+      "y": 174,
+      "w": 63,
+      "h": 105,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_slide_inner": {
+      "file": "HDG_P320_SlideInner.png",
+      "x": 134,
+      "y": 99,
+      "w": 404,
+      "h": 110,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_barrel": {
+      "file": "HDG_P320_Barrel.png",
+      "x": 299,
+      "y": 117,
+      "w": 240,
+      "h": 73,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_grip": {
+      "file": "HDG_P320_Grip.png",
+      "x": 99,
+      "y": 169,
+      "w": 437,
+      "h": 258,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_slide_catch": {
+      "file": "HDG_P320_SlideCatch.png",
+      "x": 219,
+      "y": 172,
+      "w": 130,
+      "h": 28,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_slide": {
+      "file": "HDG_P320_Slide.png",
+      "x": 134,
+      "y": 99,
+      "w": 404,
+      "h": 110,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_optic_cover": {
+      "file": "HDG_P320_OpticCover.png",
+      "x": 182,
+      "y": 117,
+      "w": 114,
+      "h": 11,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    },
+    "g_p320_optic": {
+      "file": "HDG_P320_ROMEO1PRO.png",
+      "x": 182,
+      "y": 59,
+      "w": 114,
+      "h": 73,
+      "method": "W",
+      "notes": "projected from P320 RXP Compact 3D model"
+    }
+  }
+}

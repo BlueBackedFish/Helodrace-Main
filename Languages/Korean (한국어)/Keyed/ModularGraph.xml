@@ -307,4 +307,12 @@
   <HDG_Reliability_Grip>{0}: 손이 탄창을 잡아당김</HDG_Reliability_Grip>
   <HDG_Slot_speedloader>스피드로더</HDG_Slot_speedloader>
   <HDG_Socket_swmodel3_speedloader>스피드로더 키트</HDG_Socket_swmodel3_speedloader>
+  <HDG_Socket_p320_grip_module>P320 그립 모듈 결합부</HDG_Socket_p320_grip_module>
+  <HDG_Socket_p320_slide>P320 슬라이드 레일</HDG_Socket_p320_slide>
+  <HDG_Socket_p320_barrel>P320 총열 결합부</HDG_Socket_p320_barrel>
+  <HDG_Socket_p320_recoil_spring>P320 복좌용수철 가이드</HDG_Socket_p320_recoil_spring>
+  <HDG_Socket_p320_trigger>P320 방아쇠 축</HDG_Socket_p320_trigger>
+  <HDG_Socket_p320_magwell>P320 탄창 삽입구</HDG_Socket_p320_magwell>
+  <HDG_Socket_p320_optic>P320 슬라이드 옵틱 컷</HDG_Socket_p320_optic>
+  <HDG_Socket_p320_muzzle>P320 총구</HDG_Socket_p320_muzzle>
 </LanguageData>

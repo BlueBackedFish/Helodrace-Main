@@ -1,0 +1,283 @@
+{
+  "model": "p320_rxp_compact",
+  "source": "User-supplied Sig Sauer P320 RXP Compact FBX model (unpacked outside repo to scratch/wog/p320_rxp_compact); used only as a measuring/projection reference",
+  "root": "p320_rxp_compact",
+  "exclude_exact": [
+    "Bullet",
+    "Case",
+    "sightButtons"
+  ],
+  "axes": {
+    "forward": "-z",
+    "up": "+y",
+    "toward_viewer": "+x"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "Barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "Barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_p320_fcu": [
+      "Frame",
+      "Frame Cap",
+      "Metall Plate"
+    ],
+    "g_p320_slide_catch": [
+      "Slide Catch Lever"
+    ],
+    "g_p320_grip": [
+      "Grip Module",
+      "Magazine Catch",
+      "Magazine Catch Stop",
+      "Takedown Lever"
+    ],
+    "g_p320_grip_inner": [],
+    "g_p320_slide": [
+      "Slide",
+      "Slide Cap",
+      "Extractor",
+      "Extractor Spring Guide",
+      "Firing Pin",
+      "Rear Sight",
+      "Rear White Dot",
+      "Front Sight",
+      "Front White Dot"
+    ],
+    "g_p320_slide_inner": [],
+    "g_p320_barrel": [
+      "Barrel"
+    ],
+    "g_p320_recoil_spring": [
+      "Recoil Spring Guide"
+    ],
+    "g_p320_trigger": [
+      "Trigger"
+    ],
+    "g_p320_magazine": [
+      "Magazine Tube",
+      "Magazine Floorplate",
+      "Magazine Insert"
+    ],
+    "g_p320_follower": [
+      "Cartridge Lift",
+      "Magazine Coil"
+    ],
+    "g_p320_optic": [
+      "Sight Body",
+      "Lens Cap",
+      "Overal Lens Diameter_low",
+      "Battery Cap",
+      "Laser",
+      "screws",
+      "sideSwitch",
+      "baseAttachments",
+      "baseAttachmentsParts"
+    ],
+    "g_p320_optic_cover": [
+      "Adjustable Mount Cover"
+    ]
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1d2024",
+        "#272b30",
+        "#32373d",
+        "#3e444b",
+        "#4c535c",
+        "#5b636d"
+      ],
+      "polymer": [
+        "#15171a",
+        "#1d2024",
+        "#26292e",
+        "#30343a",
+        "#3a3f46",
+        "#454b53"
+      ],
+      "steel": [
+        "#5b6169",
+        "#6c737c",
+        "#7e8690",
+        "#919aa5",
+        "#a4aeb9",
+        "#b8c2cd"
+      ],
+      "glass": [
+        "#2b4c5e",
+        "#396378",
+        "#497a91",
+        "#5c92ab",
+        "#72abc4",
+        "#8cc4dd"
+      ],
+      "white": [
+        "#bcc0c6",
+        "#cbd0d6",
+        "#dadfe5",
+        "#e6ebf0",
+        "#f1f4f8",
+        "#fbfcfe"
+      ]
+    },
+    "finish": "parkerized",
+    "parts": {
+      "g_p320_fcu": {
+        "material": "steel"
+      },
+      "g_p320_slide_catch": {
+        "material": "metal"
+      },
+      "g_p320_grip": {
+        "material": "polymer",
+        "objects": {
+          "Takedown Lever": "metal",
+          "Magazine Catch": "metal"
+        }
+      },
+      "g_p320_grip_inner": {
+        "material": "polymer"
+      },
+      "g_p320_slide": {
+        "material": "metal",
+        "objects": {
+          "Rear White Dot": "white",
+          "Front White Dot": "white",
+          "Firing Pin": "steel",
+          "Extractor Spring Guide": "steel"
+        }
+      },
+      "g_p320_slide_inner": {
+        "material": "metal"
+      },
+      "g_p320_barrel": {
+        "material": "metal",
+        "cylinder": [
+          "Barrel"
+        ]
+      },
+      "g_p320_recoil_spring": {
+        "material": "steel",
+        "cylinder": [
+          "Recoil Spring Guide"
+        ]
+      },
+      "g_p320_trigger": {
+        "material": "metal"
+      },
+      "g_p320_magazine": {
+        "material": "metal",
+        "objects": {
+          "Magazine Floorplate": "polymer",
+          "Magazine Insert": "polymer"
+        }
+      },
+      "g_p320_follower": {
+        "material": "steel",
+        "objects": {
+          "Cartridge Lift": "polymer"
+        }
+      },
+      "g_p320_optic": {
+        "material": "metal",
+        "objects": {
+          "Overal Lens Diameter_low": "glass",
+          "screws": "steel",
+          "sideSwitch": "steel"
+        }
+      },
+      "g_p320_optic_cover": {
+        "material": "metal"
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true,
+    "slices": {
+      "Grip Module": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_p320_grip": [
+            [
+              0.15,
+              99
+            ]
+          ],
+          "g_p320_grip_inner": [
+            [
+              -99,
+              0.15
+            ]
+          ]
+        },
+        "top_level": 3
+      },
+      "Slide": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_p320_slide": [
+            [
+              0.15,
+              99
+            ]
+          ],
+          "g_p320_slide_inner": [
+            [
+              -99,
+              0.15
+            ]
+          ]
+        },
+        "top_level": 4
+      }
+    },
+    "split": {
+      "g_p320_grip_inner": {
+        "from": "g_p320_grip",
+        "keep": "far"
+      },
+      "g_p320_slide_inner": {
+        "from": "g_p320_slide",
+        "keep": "far"
+      }
+    },
+    "draw_order": [
+      "g_p320_grip_inner",
+      "g_p320_follower",
+      "g_p320_magazine",
+      "g_p320_recoil_spring",
+      "g_p320_fcu",
+      "g_p320_trigger",
+      "g_p320_slide_inner",
+      "g_p320_barrel",
+      "g_p320_grip",
+      "g_p320_slide_catch",
+      "g_p320_slide",
+      "g_p320_optic_cover",
+      "g_p320_optic"
+    ],
+    "flat_levels": {
+      "Barrel": 3,
+      "Trigger": 4,
+      "Takedown Lever": 4,
+      "Slide Catch Lever": 5,
+      "Magazine Catch": 4,
+      "Extractor": 5,
+      "Rear Sight": 4,
+      "Front Sight": 4,
+      "Rear White Dot": 5,
+      "Front White Dot": 5,
+      "Adjustable Mount Cover": 3,
+      "Overal Lens Diameter_low": 4
+    }
+  }
+}

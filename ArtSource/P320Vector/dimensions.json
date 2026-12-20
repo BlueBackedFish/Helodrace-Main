@@ -1,0 +1,33 @@
+{
+  "family": "P320",
+  "canvas_px": [
+    640,
+    490
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 18.21
+    },
+    "source": "Sig Sauer P320 RXP Compact 3D model (P320_RXP_Compact_Skfb.fbx, 18.21 cm OAL, 3.9-inch barrel)"
+  },
+  "kra": {
+    "file": "ArtSource/P320Vector/wog/p320_traced.svg",
+    "note": "traced from the P320 RXP Compact 3D model with wog_trace.py"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": 300.36,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 18.2111
+    },
+    "BORE_Y": 145
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 3.8,
+      "source": "P320 Compact slide rearward stroke (~3.8 cm / 1.50 in), clearing the 2.97 cm 9x19mm ejection port"
+    }
+  },
+  "parts": {}
+}
