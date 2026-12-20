@@ -58,10 +58,10 @@ SHELLS = {
     "000Buck":         dict(hull="7a1a22", brass="d5a515", crimp="581218", high_brass=44),
     "Slug":            dict(hull="2d6b3c", brass="d5a515", crimp="7e858f", high_brass=42, roll_slug=True),
     "BuckAndBall":     dict(hull="2a2e35", brass="d5a515", crimp="1d2025", high_brass=42),
-    "TSSBirdshot":     dict(hull="34577c", brass="c8ccd2", crimp="26415e", high_brass=36),
+    "TSSBirdshot":     dict(hull="34577c", brass="d5a515", crimp="26415e", high_brass=36),
     "SingleFlechette": dict(hull="5b6638", brass="d5a515", crimp="434b28", high_brass=44),
     "FlechetteLight":  dict(hull="a98c58", brass="d5a515", crimp="7e673e", high_brass=38),
-    # 12-gauge shell loaded with a 12.7mm (.50 BMG) copper spitzer bullet protruding from the mouth!
+    # 12-gauge shell loaded with a 12.7mm (.50 BMG) copper bullet nose barely peeking out of the mouth!
     "50BMG":           dict(hull="3e3a34", brass="d5a515", crimp="bb6b30", high_brass=46, bullet_50=True),
 }
 
@@ -70,13 +70,12 @@ def shell_group(c, dx=0.0, spent=False):
     cx = CX + dx
     bh = c["high_brass"]
     if c.get("bullet_50") and not spent:
-        # 12.7mm spitzer projectile nose protruding from 12ga shell mouth (y=28..76, base inside hull)
-        hull_y = Y_TOP + 22
+        # 12.7mm copper nose barely peeking out (7px above mouth at y=46..56)
+        hull_y = Y_TOP + 3
         hull_h = (Y_BOT - bh) - hull_y
-        # 3-step curved cel-shaded copper spitzer bullet (r=14.5 at mouth tapering to sharp tip at y=26)
         for k, fct in CURVED:
-            r = 14.5 * k
-            pts = f"{cx:.2f},26.00 {cx + r * 0.55:.2f},44.00 {cx + r:.2f},{hull_y:.2f} {cx - r:.2f},{hull_y:.2f} {cx - r * 0.55:.2f},44.00"
+            r = 12.5 * k
+            pts = f"{cx:.2f},{Y_TOP - 6:.2f} {cx + r * 0.65:.2f},{Y_TOP - 1:.2f} {cx + r:.2f},{hull_y + 1:.2f} {cx - r:.2f},{hull_y + 1:.2f} {cx - r * 0.65:.2f},{Y_TOP - 1:.2f}"
             lines.append(f'<polygon points="{pts}" fill="{tone(c["crimp"], fct)}"/>')
     else:
         hull_y = Y_TOP + (3 if spent else 6)
@@ -203,7 +202,21 @@ def main():
         arr[a, 2] = np.clip(nick[a].astype(int) + 6, 0, 255).astype(np.uint8)
         Image.fromarray(arr, "RGBA").save(os.path.join(SHELL_DIR, "HD_Shell_919_Nickel.png"), optimize=True)
 
-    print(f"Generated {len(bullet_pairs)} 12ga shells, {len(shell_pairs)} matching spent casings, and 9mm nickel casing!")
+    # Also export in-flight X12 dart projectile from C:\Users\human\Documents\GitHub\.texture\x12.svg -> HD_Proj_12gaX12.png
+    x12_flight_svg = r"C:\Users\human\Documents\GitHub\.texture\x12.svg"
+    if os.path.exists(x12_flight_svg):
+        raw_p = os.path.join(OUT, "_x12_flight_raw.png")
+        subprocess.run([INKSCAPE, x12_flight_svg, "--export-area-drawing", "--export-type=png", "--export-width=256", f"--export-filename={raw_p}"], check=True, capture_output=True)
+        fim = Image.open(raw_p).convert("RGBA").rotate(90, resample=Image.BICUBIC, expand=True)
+        fim = fim.crop(fim.getbbox())
+        sc = min(180.0 / fim.width, 220.0 / fim.height)
+        fim = fim.resize((max(1, int(round(fim.width * sc))), max(1, int(round(fim.height * sc)))), Image.LANCZOS)
+        fcan = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        fcan.alpha_composite(fim, ((256 - fim.width) // 2, (256 - fim.height) // 2))
+        fcan.save(os.path.join(MOD_AMMO_DIR, "HD_Proj_12gaX12.png"), optimize=True)
+        os.remove(raw_p)
+
+    print(f"Generated {len(bullet_pairs)} 12ga shells, {len(shell_pairs)} matching spent casings, X12 flight proj, and 9mm nickel casing!")
 
 if __name__ == "__main__":
     main()

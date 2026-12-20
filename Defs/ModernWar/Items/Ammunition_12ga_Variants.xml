@@ -82,9 +82,9 @@
     <graphicData><texPath>Things/Projectile/Bullet_Big</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>28</damageAmountBase>
+      <damageAmountBase>36</damageAmountBase>
       <armorPenetrationBase>0.15</armorPenetrationBase>
-      <stoppingPower>2.2</stoppingPower>
+      <stoppingPower>2.5</stoppingPower>
       <speed>58</speed>
     </projectile>
   </ThingDef>
@@ -210,10 +210,10 @@
     <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>3</damageAmountBase>
-      <armorPenetrationBase>0.26</armorPenetrationBase>
-      <stoppingPower>0.45</stoppingPower>
-      <speed>54</speed>
+      <damageAmountBase>2</damageAmountBase>
+      <armorPenetrationBase>0.34</armorPenetrationBase>
+      <stoppingPower>0.40</stoppingPower>
+      <speed>56</speed>
     </projectile>
   </ThingDef>
 
@@ -252,10 +252,10 @@
     <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>19</damageAmountBase>
-      <armorPenetrationBase>0.42</armorPenetrationBase>
-      <stoppingPower>1.2</stoppingPower>
-      <speed>68</speed>
+      <damageAmountBase>18</damageAmountBase>
+      <armorPenetrationBase>0.54</armorPenetrationBase>
+      <stoppingPower>1.1</stoppingPower>
+      <speed>70</speed>
     </projectile>
   </ThingDef>
 
@@ -294,10 +294,10 @@
     <graphicData><texPath>Things/Projectile/Bullet_Big</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <projectile>
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>36</damageAmountBase>
-      <armorPenetrationBase>0.38</armorPenetrationBase>
-      <stoppingPower>2.8</stoppingPower>
-      <speed>54</speed>
+      <damageAmountBase>28</damageAmountBase>
+      <armorPenetrationBase>0.42</armorPenetrationBase>
+      <stoppingPower>2.4</stoppingPower>
+      <speed>56</speed>
     </projectile>
   </ThingDef>
 
@@ -332,15 +332,15 @@
         <internalPenetrationChance>0.0</internalPenetrationChance>
         <applyZaperShock>true</applyZaperShock>
         <manualCycle>true</manualCycle>
-        <stunTicks>180</stunTicks>
+        <stunTicks>300</stunTicks>
         <empStunTicks>180</empStunTicks>
       </li>
     </modExtensions>
     <label>12-gauge X12 XREP electro-shock dart</label>
     <graphicData>
-      <texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</texPath>
+      <texPath>Weapons/Modular/Ammunition/HD_Proj_12gaX12</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.65,0.65)</drawSize>
+      <drawSize>(0.55,0.55)</drawSize>
     </graphicData>
     <projectile>
       <damageDef>Blunt</damageDef>
