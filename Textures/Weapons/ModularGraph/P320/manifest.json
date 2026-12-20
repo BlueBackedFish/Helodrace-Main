@@ -322,111 +322,111 @@
     },
     "g_p320_trigger_flat": {
       "file": "HDG_P320_TriggerFlat.png",
-      "x": 291,
-      "y": 203,
-      "w": 43,
-      "h": 74,
+      "x": 287,
+      "y": 200,
+      "w": 49,
+      "h": 84,
       "method": "V",
-      "notes": "vector render from p320.kra (trigger_flat)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (trigger_flat)"
     },
     "g_p320_muzzle_srd9": {
       "file": "HDG_P320_Muzzle_SRD9.png",
       "x": 538,
-      "y": 119,
-      "w": 287,
-      "h": 52,
+      "y": 114,
+      "w": 342,
+      "h": 63,
       "method": "V",
-      "notes": "vector render from p320.kra (srd9)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (srd9)"
     },
     "g_p320_muzzle_protector": {
       "file": "HDG_P320_Muzzle_ThreadProtector.png",
-      "x": 537,
-      "y": 132,
-      "w": 23,
-      "h": 26,
+      "x": 536,
+      "y": 126,
+      "w": 34,
+      "h": 39,
       "method": "V",
-      "notes": "vector render from p320.kra (protector)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (protector)"
     },
     "g_p320_optic_rmr": {
       "file": "HDG_P320_Optic_RMR.png",
-      "x": 200,
-      "y": 89,
-      "w": 79,
-      "h": 37,
+      "x": 196,
+      "y": 85,
+      "w": 86,
+      "h": 41,
       "method": "V",
-      "notes": "vector render from p320.kra (rmr)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (rmr)"
     },
     "g_p320_light_x300": {
       "file": "HDG_P320_Light_X300.png",
-      "x": 380,
-      "y": 216,
-      "w": 211,
-      "h": 79,
+      "x": 363,
+      "y": 215,
+      "w": 252,
+      "h": 94,
       "method": "V",
-      "notes": "vector render from p320.kra (x300)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (x300)"
     },
     "g_p320_light_tlr7x": {
       "file": "HDG_P320_Light_TLR7X.png",
-      "x": 399,
-      "y": 216,
-      "w": 155,
-      "h": 76,
+      "x": 385,
+      "y": 215,
+      "w": 186,
+      "h": 91,
       "method": "V",
-      "notes": "vector render from p320.kra (tlr7x)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (tlr7x)"
     },
     "g_p320_laser_dbalpl": {
       "file": "HDG_P320_Laser_DBALPL.png",
-      "x": 392,
-      "y": 216,
-      "w": 181,
-      "h": 84,
+      "x": 369,
+      "y": 215,
+      "w": 236,
+      "h": 109,
       "method": "V",
-      "notes": "vector render from p320.kra (dbalpl)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (dbalpl)"
     },
     "g_p320_flux_down": {
       "file": "HDG_P320_FluxRaider_Down.png",
-      "x": 45,
-      "y": 168,
-      "w": 567,
-      "h": 263,
+      "x": 24,
+      "y": 173,
+      "w": 625,
+      "h": 290,
       "method": "V",
-      "notes": "vector render from p320.kra (flux_down)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (flux_down)"
     },
     "g_p320_flux_up": {
       "file": "HDG_P320_FluxRaider_Up.png",
-      "x": -20,
-      "y": 78,
-      "w": 194,
-      "h": 150,
+      "x": -47,
+      "y": 73,
+      "w": 213,
+      "h": 165,
       "method": "V",
-      "notes": "vector render from p320.kra (flux_up)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (flux_up)"
     },
     "g_p320_flux_tan_down": {
       "file": "HDG_P320_FluxRaiderTan_Down.png",
-      "x": 45,
-      "y": 168,
-      "w": 567,
-      "h": 263,
+      "x": 24,
+      "y": 173,
+      "w": 625,
+      "h": 290,
       "method": "V",
       "notes": "M17 Tan flat recolor of adjusted Flux Black HDG_P320_FluxRaider_Down.png"
     },
     "g_p320_flux_tan_up": {
       "file": "HDG_P320_FluxRaiderTan_Up.png",
-      "x": -20,
-      "y": 78,
-      "w": 194,
-      "h": 150,
+      "x": -47,
+      "y": 73,
+      "w": 213,
+      "h": 165,
       "method": "V",
       "notes": "M17 Tan flat recolor of adjusted Flux Black HDG_P320_FluxRaider_Up.png"
     },
     "g_p320_flux_stock": {
       "file": "HDG_P320_FluxStock.png",
-      "x": -26,
-      "y": 172,
-      "w": 613,
-      "h": 260,
+      "x": -54,
+      "y": 176,
+      "w": 676,
+      "h": 287,
       "method": "V",
-      "notes": "vector render from p320.kra (flux_stock)"
+      "notes": "FCU-scaled (2.8125x) vector render from p320.kra (flux_stock)"
     }
   }
 }

@@ -173,43 +173,56 @@ def main():
         (nw, nh), shift_x = extend_magazine(os.path.join(TEX_DIR, m15["file"]), os.path.join(TEX_DIR, fname), add_dy)
         parts[new_key] = dict(m15, file=fname, x=m15["x"] - shift_x, w=nw, h=nh, notes=f"Extended magazine (+{add_dy}px)")
 
-    # ---- 4. Native vector SVG renders from .texture/모듈무기/p320/p320.kra (zero pixelation!)
-    S_FLUX = 2.55
-    W_FLUX = int(round(512 * S_FLUX))  # 1306 px
+    # ---- 4. Native vector SVG renders from .texture/모듈무기/p320/p320.kra locked to EXACT FCU scale!
+    # Old HD_FCU_P320 width = 96 px (bbox x=171..267, y=208..240 on 512x512 canvas)
+    # New HDG_P320_FCU width = 270 px (canvas x=118..388, top rail y=159) -> S_FCU = 270 / 96 = 2.8125x!
+    S_FCU = 270.0 / 96.0
+    W_FCU = int(round(512 * S_FCU))  # 1440 px
     rendered = render_kra_layers({
-        "trigger_flat": ("layer54", int(round(512 * 2.45))),
-        "srd9": ("layer44", int(round(512 * 2.35))),
-        "protector": ("layer45", int(round(512 * 1.85))),
-        "rmr": ("layer9", int(round(512 * 2.60))),
-        "x300": ("layer26", int(round(512 * 2.35))),
-        "tlr7x": ("layer27", int(round(512 * 2.35))),
-        "dbalpl": ("layer28", int(round(512 * 2.15))),
-        "flux_down": ("layer33", W_FLUX),
-        "flux_up": ("layer14", W_FLUX),
-        "flux_stock": ("layer16", W_FLUX),
+        "trigger_flat": ("layer54", W_FCU),
+        "srd9": ("layer44", W_FCU),
+        "protector": ("layer45", W_FCU),
+        "rmr": ("layer9", W_FCU),
+        "x300": ("layer26", W_FCU),
+        "tlr7x": ("layer27", W_FCU),
+        "dbalpl": ("layer28", W_FCU),
+        "flux_down": ("layer33", W_FCU),
+        "flux_up": ("layer14", W_FCU),
+        "flux_stock": ("layer16", W_FCU),
     })
 
     def save_vec(key, part_key, fname, x, y):
         im, _, _ = rendered[key]
         im.save(os.path.join(TEX_DIR, fname), optimize=True)
-        parts[part_key] = {"file": fname, "x": x, "y": y, "w": im.width, "h": im.height, "method": "V", "notes": f"vector render from p320.kra ({key})"}
+        parts[part_key] = {"file": fname, "x": x, "y": y, "w": im.width, "h": im.height, "method": "V", "notes": f"FCU-scaled (2.8125x) vector render from p320.kra ({key})"}
 
-    save_vec("trigger_flat", "g_p320_trigger_flat", "HDG_P320_TriggerFlat.png", 291, 203)
+    # Exact FCU-anchored positions (old FCU top-left (171, 208) -> new FCU top-left (118, 159))
+    def fcu_pos(bb, dx_adj=0, dy_adj=0):
+        return int(round(118 + bb[0] - 171 * S_FCU)) + dx_adj, int(round(159 + bb[1] - 208 * S_FCU)) + dy_adj
+
+    # Trigger flat anchored to TRIGGER_SEAT (315.6, 207.8)
+    im_tf, bb_tf, _ = rendered["trigger_flat"]
+    save_vec("trigger_flat", "g_p320_trigger_flat", "HDG_P320_TriggerFlat.png", 287, 200)
+
+    # Muzzle devices aligned to 3.9" threaded muzzle (538..556, bore y=145)
     im_srd, _, _ = rendered["srd9"]
     save_vec("srd9", "g_p320_muzzle_srd9", "HDG_P320_Muzzle_SRD9.png", 538, 145 - im_srd.height // 2)
     im_pr, _, _ = rendered["protector"]
-    save_vec("protector", "g_p320_muzzle_protector", "HDG_P320_Muzzle_ThreadProtector.png", 537, 145 - im_pr.height // 2)
+    save_vec("protector", "g_p320_muzzle_protector", "HDG_P320_Muzzle_ThreadProtector.png", 536, 145 - im_pr.height // 2)
+
+    # Lumicon RMR seated on P320 slide optic cut (239, 122)
     im_rmr, _, _ = rendered["rmr"]
     save_vec("rmr", "g_p320_optic_rmr", "HDG_P320_Optic_RMR.png", 239 - im_rmr.width // 2, 122 - im_rmr.height + 4)
-    im_x3, _, _ = rendered["x300"]
-    save_vec("x300", "g_p320_light_x300", "HDG_P320_Light_X300.png", 468 - int(im_x3.width * 0.42), 216)
-    im_tl, _, _ = rendered["tlr7x"]
-    save_vec("tlr7x", "g_p320_light_tlr7x", "HDG_P320_Light_TLR7X.png", 468 - int(im_tl.width * 0.45), 216)
-    im_db, _, _ = rendered["dbalpl"]
-    save_vec("dbalpl", "g_p320_laser_dbalpl", "HDG_P320_Laser_DBALPL.png", 468 - int(im_db.width * 0.42), 216)
 
-    # Flux Raider Black: exact 1-to-1 5-tone mapping preserving ALL original rail & chassis bevels,
-    # shifted UP -12px so the P320 slide sits dead-flush inside Flux Raider's raised slide channel!
+    # Underbarrel Picatinny lights & laser seated on BOTTOM_RAIL_SEAT (468, 224)
+    im_x3, _, _ = rendered["x300"]
+    save_vec("x300", "g_p320_light_x300", "HDG_P320_Light_X300.png", 468 - int(im_x3.width * 0.42), 215)
+    im_tl, _, _ = rendered["tlr7x"]
+    save_vec("tlr7x", "g_p320_light_tlr7x", "HDG_P320_Light_TLR7X.png", 468 - int(im_tl.width * 0.45), 215)
+    im_db, _, _ = rendered["dbalpl"]
+    save_vec("dbalpl", "g_p320_laser_dbalpl", "HDG_P320_Laser_DBALPL.png", 468 - int(im_db.width * 0.42), 215)
+
+    # Flux Raider Black: exact FCU-anchored transform (1-to-1 with 270px FCU!) + 5-tone rail bevel preservation
     FLUX_BLACK = {
         (36, 36, 36): (22, 25, 29),
         (49, 49, 49): (30, 34, 39),
@@ -218,13 +231,12 @@ def main():
         (71, 71, 71): (56, 62, 70),
     }
     for key, part_key, fname, dx_adj, dy_adj in [
-        ("flux_down", "g_p320_flux_down", "HDG_P320_FluxRaider_Down.png", 0, -12),
-        ("flux_up", "g_p320_flux_up", "HDG_P320_FluxRaider_Up.png", 0, -10),
-        ("flux_stock", "g_p320_flux_stock", "HDG_P320_FluxStock.png", 0, -12),
+        ("flux_down", "g_p320_flux_down", "HDG_P320_FluxRaider_Down.png", 0, -4),
+        ("flux_up", "g_p320_flux_up", "HDG_P320_FluxRaider_Up.png", 0, -2),
+        ("flux_stock", "g_p320_flux_stock", "HDG_P320_FluxStock.png", 0, -4),
     ]:
-        im, bb, _ = rendered[key]
-        nx = int(round(99 + (bb[0] - 159 * S_FLUX))) + dx_adj
-        ny = int(round(169 + (bb[1] - 210 * S_FLUX))) + dy_adj
+        _, bb, _ = rendered[key]
+        nx, ny = fcu_pos(bb, dx_adj, dy_adj)
         save_vec(key, part_key, fname, nx, ny)
         if key in ("flux_down", "flux_up"):
             recolor_discrete(os.path.join(TEX_DIR, fname), os.path.join(TEX_DIR, fname), FLUX_BLACK)

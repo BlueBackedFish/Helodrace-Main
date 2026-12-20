@@ -148,14 +148,14 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaider_Down</texPath>
-        <offset>45,168</offset>
-        <size>567,263</size>
+        <offset>24,173</offset>
+        <size>625,290</size>
         <layer>10</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaider_Up</texPath>
-        <offset>-20,78</offset>
-        <size>194,150</size>
+        <offset>-47,73</offset>
+        <size>213,165</size>
         <layer>11.5</layer>
       </li>
     </layers>
@@ -168,7 +168,7 @@
     </parents>
     <sockets>
       <li><type>p320_flux_stock</type><point>160,228</point></li>
-      <li><type>picatinny_handguard_bottom</type><point>528,212</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>548,224</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -185,14 +185,14 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaiderTan_Down</texPath>
-        <offset>45,168</offset>
-        <size>567,263</size>
+        <offset>24,173</offset>
+        <size>625,290</size>
         <layer>10</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxRaiderTan_Up</texPath>
-        <offset>-20,78</offset>
-        <size>194,150</size>
+        <offset>-47,73</offset>
+        <size>213,165</size>
         <layer>11.5</layer>
       </li>
     </layers>
@@ -205,7 +205,7 @@
     </parents>
     <sockets>
       <li><type>p320_flux_stock</type><point>160,228</point></li>
-      <li><type>picatinny_handguard_bottom</type><point>528,212</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>548,224</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -221,8 +221,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_FluxStock</texPath>
-        <offset>-26,172</offset>
-        <size>613,260</size>
+        <offset>-54,176</offset>
+        <size>676,287</size>
         <layer>11.2</layer>
       </li>
     </layers>
@@ -720,8 +720,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Muzzle_ThreadProtector</texPath>
-        <offset>537,132</offset>
-        <size>23,26</size>
+        <offset>536,126</offset>
+        <size>34,39</size>
         <layer>9.2</layer>
         <motion>TiltingBarrel</motion>
         <pivot>520,145</pivot>
@@ -752,8 +752,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Muzzle_SRD9</texPath>
-        <offset>538,119</offset>
-        <size>287,52</size>
+        <offset>538,114</offset>
+        <size>342,63</size>
         <layer>9.2</layer>
         <motion>TiltingBarrel</motion>
         <pivot>520,145</pivot>
@@ -840,8 +840,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_TriggerFlat</texPath>
-        <offset>291,203</offset>
-        <size>43,74</size>
+        <offset>287,200</offset>
+        <size>49,84</size>
         <layer>7</layer>
         <motion>Trigger</motion>
         <pivot>315.6,207.8</pivot>
@@ -1144,8 +1144,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Optic_RMR</texPath>
-        <offset>200,89</offset>
-        <size>79,37</size>
+        <offset>196,85</offset>
+        <size>86,41</size>
         <layer>13</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -1223,8 +1223,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Light_X300</texPath>
-        <offset>380,216</offset>
-        <size>211,79</size>
+        <offset>363,215</offset>
+        <size>252,94</size>
         <layer>11.8</layer>
       </li>
     </layers>
@@ -1250,8 +1250,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Light_TLR7X</texPath>
-        <offset>399,216</offset>
-        <size>155,76</size>
+        <offset>385,215</offset>
+        <size>186,91</size>
         <layer>11.8</layer>
       </li>
     </layers>
@@ -1277,8 +1277,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Laser_DBALPL</texPath>
-        <offset>392,216</offset>
-        <size>181,84</size>
+        <offset>369,215</offset>
+        <size>236,109</size>
         <layer>11.8</layer>
       </li>
     </layers>
