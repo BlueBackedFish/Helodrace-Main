@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_Gun_P320RXP_Weapon.label>P320 RXP 콤팩트</HD_Gun_P320RXP_Weapon.label>
-  <HD_Gun_P320RXP_Weapon.description>일련번호가 각인된 스테인리스 사격통제유닛(FCU)을 중심으로 설계된 모듈식 스트라이커 격발 9x19mm 콤팩트 권총입니다. 슬라이드 직결식 ROMEO1PRO 반사 조준경과 공조준 X-RAY3 하이 프로파일 가늠쇠·가늠자가 기본 장착되어 있습니다.</HD_Gun_P320RXP_Weapon.description>
-  <HD_Gun_P320RXP_Weapon.tools.grip.label>손잡이</HD_Gun_P320RXP_Weapon.tools.grip.label>
+  <HD_Gun_P320_Weapon.label>P320</HD_Gun_P320_Weapon.label>
+  <HD_Gun_P320_Weapon.description>일련번호가 각인된 스테인리스 사격통제유닛(FCU)을 중심으로 설계된 모듈식 스트라이커 격발 9x19mm 권총입니다. 콤팩트 RXP, M17 제식형, Flux Raider PDW 섀시까지 자유롭게 구성할 수 있습니다.</HD_Gun_P320_Weapon.description>
+  <HD_Gun_P320_Weapon.tools.grip.label>손잡이</HD_Gun_P320_Weapon.tools.grip.label>
 </LanguageData>

@@ -522,7 +522,6 @@
   <Operation Class="PatchOperationRemove"><xpath>/Defs/ThingDef[defName="HD_ModularPart_Optic_VOTechEXPS" or defName="HD_ModularPart_Magnifier_VOTechG33_Part" or defName="HD_ModularPart_Scope_LumiconTA11_Part" or defName="HD_ModularPart_Optic_PointSightT2_Part" or defName="HD_ModularPart_Optic_LumiconRMR"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/statFactors</xpath></Operation>
   <!-- Recovery after the burst, not the mechanical interval between rounds. -->
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_MP5FamilyBase"]/statBases/RangedWeapon_Cooldown</xpath><value><RangedWeapon_Cooldown>1.65</RangedWeapon_Cooldown></value></Operation>
-  <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_ModularP320Root"]/statBases/RangedWeapon_Cooldown</xpath><value><RangedWeapon_Cooldown>1</RangedWeapon_Cooldown></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[defName="HD_Gun_M249_Weapon"]/statBases/RangedWeapon_Cooldown</xpath><value><RangedWeapon_Cooldown>1.6</RangedWeapon_Cooldown></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_M16FamilyBase"]/statBases/AccuracyTouch</xpath><value><AccuracyTouch>0.6</AccuracyTouch></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_M16FamilyBase"]/statBases/AccuracyShort</xpath><value><AccuracyShort>0.7</AccuracyShort></value></Operation>
@@ -532,10 +531,6 @@
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_MP5FamilyBase"]/statBases/AccuracyShort</xpath><value><AccuracyShort>0.7</AccuracyShort></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_MP5FamilyBase"]/statBases/AccuracyMedium</xpath><value><AccuracyMedium>0.45</AccuracyMedium></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_MP5FamilyBase"]/statBases/AccuracyLong</xpath><value><AccuracyLong>0.25</AccuracyLong></value></Operation>
-  <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_ModularP320Root"]/statBases/AccuracyTouch</xpath><value><AccuracyTouch>0.8</AccuracyTouch></value></Operation>
-  <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_ModularP320Root"]/statBases/AccuracyShort</xpath><value><AccuracyShort>0.72</AccuracyShort></value></Operation>
-  <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_ModularP320Root"]/statBases/AccuracyMedium</xpath><value><AccuracyMedium>0.45</AccuracyMedium></value></Operation>
-  <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_ModularP320Root"]/statBases/AccuracyLong</xpath><value><AccuracyLong>0.28</AccuracyLong></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[defName="HD_Gun_M249_Weapon"]/statBases/AccuracyTouch</xpath><value><AccuracyTouch>0.4</AccuracyTouch></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[defName="HD_Gun_M249_Weapon"]/statBases/AccuracyShort</xpath><value><AccuracyShort>0.52</AccuracyShort></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[defName="HD_Gun_M249_Weapon"]/statBases/AccuracyMedium</xpath><value><AccuracyMedium>0.45</AccuracyMedium></value></Operation>

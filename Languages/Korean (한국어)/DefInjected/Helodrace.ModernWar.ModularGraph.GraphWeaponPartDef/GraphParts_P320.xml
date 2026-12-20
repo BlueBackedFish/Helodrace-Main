@@ -9,14 +9,35 @@
   <HDG_P320_GripModule.label>P320 콤팩트 그립 모듈</HDG_P320_GripModule.label>
   <HDG_P320_GripModule.description>하부 3슬롯 피카티니 레일이 통합되어 사격통제유닛(FCU)을 그대로 끼워 넣는 텍스처드 폴리머 P320 콤팩트 그립 모듈입니다.</HDG_P320_GripModule.description>
 
+  <HDG_P320_GripModule_M17Tan.label>M17 코요테 탄 그립 모듈</HDG_P320_GripModule_M17Tan.label>
+  <HDG_P320_GripModule_M17Tan.description>하부 피카티니 레일을 갖춘 P320 사격통제유닛용 코요테 탄 색상 M17 폴리머 그립 모듈입니다.</HDG_P320_GripModule_M17Tan.description>
+
+  <HDG_P320_FluxRaider.label>Flux Raider P320 섀시</HDG_P320_FluxRaider.label>
+  <HDG_P320_FluxRaider.description>전방 예비 탄창 삽입구, 측면 개머리판 레일, 하부 피카티니 레일을 갖춘 검정색 P320용 PDW 섀시입니다.</HDG_P320_FluxRaider.description>
+
+  <HDG_P320_FluxRaider_Tan.label>Flux Raider 탄 P320 섀시</HDG_P320_FluxRaider_Tan.label>
+  <HDG_P320_FluxRaider_Tan.description>전방 예비 탄창 삽입구, 측면 개머리판 레일, 하부 피카티니 레일을 갖춘 코요테 탄 색상 P320용 PDW 섀시입니다.</HDG_P320_FluxRaider_Tan.description>
+
+  <HDG_P320_FluxStock.label>Flux Raider 신축식 개머리판</HDG_P320_FluxStock.label>
+  <HDG_P320_FluxStock.description>Flux Raider 섀시 측면 레일을 따라 스프링으로 전개되는 이중 강철 막대 개머리판입니다.</HDG_P320_FluxStock.description>
+
   <HDG_P320_TakedownLever.label>P320 분해 레버</HDG_P320_TakedownLever.label>
   <HDG_P320_TakedownLever.description>공구 없이 야전 분해가 가능하도록 사격통제유닛과 총열 캠 러그를 그립 모듈에 고정하는 회전식 강철 분해 레버입니다.</HDG_P320_TakedownLever.description>
 
   <HDG_P320_MagCatch.label>P320 탄창 멈치</HDG_P320_MagCatch.label>
-  <HDG_P320_MagCatch.description>콤팩트 그립 모듈에 장착되는 좌우 전환식 삼각형 탄창 멈치 버튼과 스프링 스톱입니다.</HDG_P320_MagCatch.description>
+  <HDG_P320_MagCatch.description>그립 모듈에 장착되는 좌우 전환식 삼각형 탄창 멈치 버튼과 스프링 스톱입니다.</HDG_P320_MagCatch.description>
 
   <HDG_P320_Slide.label>P320 RXP 콤팩트 슬라이드</HDG_P320_Slide.label>
-  <HDG_P320_Slide.description>넓은 사선형 전후방 파지 홈(세레이션), 도브테일 조준기 홈, 공장 가공 ROMEO1PRO 옵틱 컷을 갖춘 나이트론 마감 스테인리스 슬라이드입니다.</HDG_P320_Slide.description>
+  <HDG_P320_Slide.description>넓은 사선형 전후방 파지 홈(세레이션)과 공장 가공 옵틱 컷을 갖춘 나이트론 마감 3.9인치 콤팩트 슬라이드입니다.</HDG_P320_Slide.description>
+
+  <HDG_P320_Slide_M17Tan.label>P320 콤팩트 탄 슬라이드</HDG_P320_Slide_M17Tan.label>
+  <HDG_P320_Slide_M17Tan.description>코요테 PVD 마감과 전후방 사선 파지 홈, 옵틱 컷을 갖춘 3.9인치 콤팩트 슬라이드입니다.</HDG_P320_Slide_M17Tan.description>
+
+  <HDG_P320_Slide47.label>P320 4.7인치 풀사이즈 슬라이드</HDG_P320_Slide47.label>
+  <HDG_P320_Slide47.description>조준선 길이가 확장된 나이트론 마감 4.7인치 풀사이즈 P320 스테인리스 슬라이드입니다.</HDG_P320_Slide47.description>
+
+  <HDG_P320_Slide47_M17Tan.label>M17 탄 4.7인치 슬라이드</HDG_P320_Slide47_M17Tan.label>
+  <HDG_P320_Slide47_M17Tan.description>코요테 PVD 마감의 M17 제식 4.7인치 풀사이즈 슬라이드입니다.</HDG_P320_Slide47_M17Tan.description>
 
   <HDG_P320_Striker.label>P320 스트라이커 뭉치</HDG_P320_Striker.label>
   <HDG_P320_Striker.description>P320 슬라이드 내부에 수납되는 스프링식 스테인리스 스트라이커 공이와 후면 슬라이드 백플레이트입니다.</HDG_P320_Striker.description>
@@ -28,23 +49,65 @@
   <HDG_P320_FrontSight.description>슬라이드 장착 반사 조준경과 공조준이 가능한 높은 도브테일 강철 가늠쇠입니다.</HDG_P320_FrontSight.description>
 
   <HDG_P320_RearSight.label>X-RAY3 하이 프로파일 가늠자</HDG_P320_RearSight.label>
-  <HDG_P320_RearSight.description>ROMEO1PRO 반사 조준경과 공조준되는 2점식 화이트 도트 강철 도브테일 가늠자입니다.</HDG_P320_RearSight.description>
+  <HDG_P320_RearSight.description>슬라이드 장착 반사 조준경과 공조준되는 2점식 화이트 도트 강철 도브테일 가늠자입니다.</HDG_P320_RearSight.description>
 
   <HDG_P320_Barrel.label>P320 3.9인치 총열</HDG_P320_Barrel.label>
   <HDG_P320_Barrel.description>나이트론 마감과 브라우닝 틸팅 폐쇄 후드를 갖춘 3.9인치 9x19mm 탄소강 콤팩트 총열입니다.</HDG_P320_Barrel.description>
 
-  <HDG_P320_RecoilSpring.label>P320 복좌용수철 뭉치</HDG_P320_RecoilSpring.label>
-  <HDG_P320_RecoilSpring.description>P320 콤팩트 총열 하부에 장착되는 일체형 강철 가이드 로드와 평선 복좌용수철입니다.</HDG_P320_RecoilSpring.description>
+  <HDG_P320_Barrel39Threaded.label>P320 3.9인치 나사산 총열</HDG_P320_Barrel39Threaded.label>
+  <HDG_P320_Barrel39Threaded.description>9mm 소음기 및 나사산 보호캡 장착용 1/2x28 총구 나사산이 가공된 콤팩트 총열입니다.</HDG_P320_Barrel39Threaded.description>
 
-  <HDG_P320_Trigger.label>P320 스트라이커 방아쇠</HDG_P320_Trigger.label>
+  <HDG_P320_Barrel47.label>P320 4.7인치 총열</HDG_P320_Barrel47.label>
+  <HDG_P320_Barrel47.description>더 높은 포구 초속과 집탄도를 제공하는 4.7인치 9x19mm 풀사이즈 제식 총열입니다.</HDG_P320_Barrel47.description>
+
+  <HDG_P320_Barrel47Threaded.label>P320 4.7인치 나사산 총열</HDG_P320_Barrel47Threaded.label>
+  <HDG_P320_Barrel47Threaded.description>9mm 소음기 장착을 위한 1/2x28 나사산 총구를 갖춘 4.7인치 풀사이즈 총열입니다.</HDG_P320_Barrel47Threaded.description>
+
+  <HDG_P320_ThreadProtector.label>9mm 나사산 보호캡</HDG_P320_ThreadProtector.label>
+  <HDG_P320_ThreadProtector.description>소음기를 분리한 상태에서 1/2x28 권총 총구 나사산을 보호하는 널링 강철 캡입니다.</HDG_P320_ThreadProtector.description>
+
+  <HDG_P320_Suppressor_SRD9.label>Helvetic SRD9 소음기</HDG_P320_Suppressor_SRD9.label>
+  <HDG_P320_Suppressor_SRD9.description>틸팅 총열용 닐슨 부스터가 내장된 직결식 9x19mm 권총 소음기로, 총성과 화염을 크게 줄여 줍니다.</HDG_P320_Suppressor_SRD9.description>
+
+  <HDG_P320_RecoilSpring.label>P320 복좌용수철 뭉치</HDG_P320_RecoilSpring.label>
+  <HDG_P320_RecoilSpring.description>P320 총열 하부에 장착되는 일체형 강철 가이드 로드와 평선 복좌용수철입니다.</HDG_P320_RecoilSpring.description>
+
+  <HDG_P320_Trigger.label>P320 곡선 스트라이커 방아쇠</HDG_P320_Trigger.label>
   <HDG_P320_Trigger.description>깔끔한 격발감과 짧은 리셋을 제공하는 표준 곡선형 P320 스트라이커 방아쇠입니다.</HDG_P320_Trigger.description>
+
+  <HDG_P320_Trigger_Flat.label>P320 플랫 방아쇠</HDG_P320_Trigger_Flat.label>
+  <HDG_P320_Trigger_Flat.description>일관된 지렛대 감각과 깔끔한 90도 격발점을 제공하는 직선형 X-시리즈 플랫 방아쇠입니다.</HDG_P320_Trigger_Flat.description>
 
   <HDG_P320_Mag15.label>P320 콤팩트 15발 탄창</HDG_P320_Mag15.label>
   <HDG_P320_Mag15.description>폴리머 하판을 갖춘 P320 콤팩트용 9x19mm 복열 15발 강철 탄창입니다.</HDG_P320_Mag15.description>
 
+  <HDG_P320_Mag17.label>P320 17발 탄창</HDG_P320_Mag17.label>
+  <HDG_P320_Mag17.description>P320 풀사이즈 및 M17용 표준 17발 복열 9x19mm 강철 탄창입니다.</HDG_P320_Mag17.description>
+
+  <HDG_P320_Mag21.label>P320 21발 연장 탄창</HDG_P320_Mag21.label>
+  <HDG_P320_Mag21.description>폴리머 연장 슬리브가 달린 21발 복열 9x19mm 연장 탄창입니다.</HDG_P320_Mag21.description>
+
+  <HDG_P320_Mag30.label>P320 30발 대용량 탄창</HDG_P320_Mag30.label>
+  <HDG_P320_Mag30.description>지속 사격과 Flux Raider PDW 구성에 적합한 30발 연장형 9x19mm 스틱 탄창입니다.</HDG_P320_Mag30.description>
+
   <HDG_P320_ROMEO1PRO.label>ROMEO1PRO 반사 조준경</HDG_P320_ROMEO1PRO.label>
-  <HDG_P320_ROMEO1PRO.description>P320 RXP 슬라이드 옵틱 컷에 직결 장착되는 항공 알루미늄 초소형 반사 조준경으로, X-RAY3 기계식 조준기와 공조준이 가능합니다.</HDG_P320_ROMEO1PRO.description>
+  <HDG_P320_ROMEO1PRO.description>P320 슬라이드 옵틱 컷에 직결 장착되는 항공 알루미늄 초소형 반사 조준경으로, X-RAY3 기계식 조준기와 공조준이 가능합니다.</HDG_P320_ROMEO1PRO.description>
+
+  <HDG_P320_Optic_RMR.label>Lumicon RMR 반사 조준경</HDG_P320_Optic_RMR.label>
+  <HDG_P320_Optic_RMR.description>P320 슬라이드 옵틱 컷에 장착되는 견고한 RMR 규격 소형 반사 조준경입니다.</HDG_P320_Optic_RMR.description>
 
   <HDG_P320_OpticCover.label>P320 슬라이드 옵틱 커버 플레이트</HDG_P320_OpticCover.label>
-  <HDG_P320_OpticCover.description>광학 조준경 없이 기계식 조준기만 사용할 때 P320 RXP 슬라이드 옵틱 컷을 깔끔하게 덮는 강철 플레이트입니다.</HDG_P320_OpticCover.description>
+  <HDG_P320_OpticCover.description>광학 조준경 없이 기계식 조준기만 사용할 때 P320 슬라이드 옵틱 컷을 덮는 검정 강철 플레이트입니다.</HDG_P320_OpticCover.description>
+
+  <HDG_P320_OpticCover_M17Tan.label>M17 탄 슬라이드 옵틱 커버 플레이트</HDG_P320_OpticCover_M17Tan.label>
+  <HDG_P320_OpticCover_M17Tan.description>광학 조준경 없이 기계식 조준기만 사용할 때 M17/P320 슬라이드 옵틱 컷을 덮는 코요테 탄 강철 플레이트입니다.</HDG_P320_OpticCover_M17Tan.description>
+
+  <HDG_P320_Light_X300.label>X300 권총 전술 라이트</HDG_P320_Light_X300.label>
+  <HDG_P320_Light_X300.description>P320 하부 피카티니 레일에 장착하는 고출력 풀사이즈 권총 전술 라이트입니다.</HDG_P320_Light_X300.description>
+
+  <HDG_P320_Light_TLR7X.label>TLR-7 X 콤팩트 라이트</HDG_P320_Light_TLR7X.label>
+  <HDG_P320_Light_TLR7X.description>P320 하부 피카티니 레일에 깔끔하게 밀착되는 콤팩트 권총 전술 라이트입니다.</HDG_P320_Light_TLR7X.description>
+
+  <HDG_P320_Laser_DBALPL.label>DBAL-PL 권총 레이저</HDG_P320_Laser_DBALPL.label>
+  <HDG_P320_Laser_DBALPL.description>P320 하부 피카티니 레일에 장착하는 가시광/적외선 권총 표적지시기입니다.</HDG_P320_Laser_DBALPL.description>
 </LanguageData>

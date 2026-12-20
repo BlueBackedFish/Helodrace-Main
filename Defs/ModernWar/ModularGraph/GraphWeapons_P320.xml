@@ -3,9 +3,9 @@
      polymer grip module, optic-cut slide, ROMEO1PRO reflex sight, and 15-round 9x19mm magazine. -->
 <Defs>
   <ThingDef ParentName="BaseHumanMakeableGun">
-    <defName>HD_Gun_P320RXP_Weapon</defName>
-    <label>P320 RXP Compact</label>
-    <description>A modular striker-fired 9x19mm compact pistol built around a serialized stainless-steel Fire Control Unit, fitted with a factory slide-mounted ROMEO1PRO reflex sight and co-witnessing X-RAY3 suppressor-height iron sights.</description>
+    <defName>HD_Gun_P320_Weapon</defName>
+    <label>P320</label>
+    <description>A modular striker-fired 9x19mm pistol built around a serialized stainless-steel Fire Control Unit, configurable from a Compact RXP pistol or M17 service pistol to a Flux Raider PDW chassis.</description>
     <graphicData>
       <!-- The texPath image is the item icon; on the map the pistol is drawn from its parts. -->
       <texPath>Weapons/ModularGraph/P320/HDG_P320_Assembled</texPath>
@@ -90,8 +90,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
     <defName>HDG_Frame_P320</defName>
-    <label>P320 RXP Compact</label>
-    <weapon>HD_Gun_P320RXP_Weapon</weapon>
+    <label>P320</label>
+    <weapon>HD_Gun_P320_Weapon</weapon>
     <family>P320</family>
     <roundsPerMinute>500</roundsPerMinute>
     <internalStats>
@@ -153,6 +153,7 @@
         <key>furniture</key>
         <slots>
           <li>pistol_grip</li>
+          <li>stock</li>
           <li>takedown_lever</li>
           <li>mag_catch</li>
           <li>rail_handguard_bottom</li>
