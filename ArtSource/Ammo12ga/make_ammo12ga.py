@@ -1,74 +1,180 @@
-"""12게이지 12/70(2-3/4in) 산탄 탄 텍스처 SVG 생성기: 00 벅샷(빨간 플라스틱 탄피).
+"""12-gauge (2-3/4" / 70mm) shotgun shell texture generator (00Buck, 000Buck, Slug, BuckAndBall, TSSBirdshot)
+plus conversion of the user's custom TASER X12 XREP vector (C:/Users/human/Documents/GitHub/.texture/x12.svg).
 
-치수(mm)는 C.I.P. Cal. 12 TAB. VII 도면을 쓴다: 림 Ø22.45 두께 1.85, 황동 헤드 Ø20.60, 탄피 Ø20.20, 전장 69.80.
-황동 헤드 높이(17.5)와 끝 말림(스타 크림프) 형상은 도면에 없어 실물 비율로 잡았다. 캔버스 256px, 2.15 px/mm(Ammo556과 같은 척도),
-탄은 세로·끝이 위, 캔버스 중앙. 채색은 Ammo556과 같다(축 기준 줄인 윤곽 3단 셀, 곡면/경사면 톤 구분, 외곽선·그라데이션·반투명 없음).
+Canvas: 256x256, shell centered at (128, 128), size ~48x150 px (matching M1014 loadRounds sourceRect 104,53,48,150).
+Flat 3-step curved cel shading (no outlines, no gradients, no blur) matching Ammo919 / Ammo556 style.
 
+Usage:
     python ArtSource/Ammo12ga/make_ammo12ga.py
 """
-import os, subprocess, shutil
+import os
+import shutil
+import subprocess
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(HERE, "output")
-S = 2.15
-OAL = 69.8
-CX, BASE = 128.0, 128.0 + OAL*S/2
+MOD_AMMO_DIR = os.path.join(REPO, "Textures", "Weapons", "Modular", "Ammunition")
+UI_ROUNDS_DIR = os.path.join(REPO, "Textures", "UI", "MixedAmmo", "Rounds")
+X12_SVG = r"C:\Users\human\Documents\GitHub\.texture\x12.svg"
+INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 
-G_D, RIM_T, D_D, H_D, HEAD_L = 22.45, 1.85, 20.60, 20.20, 17.5
-BRASS = "d5a515"
-TYPES = {"12Buck": "c8342a"}   # 이름: 탄피 색
+os.makedirs(OUT, exist_ok=True)
 
-def px(a, r): return (CX + r*S, BASE - a*S)
-def poly(pts, k=1.0):
-    right = [px(a, r*k) for a, r in pts]
-    left = [px(a, -r*k) for a, r in reversed(pts)]
-    return " ".join(f"{x:.2f},{y:.2f}" for x, y in right+left)
+# 12ga shell dimensions on 256x256 canvas (centered at x=128, y=53..203 -> h=150, body w=44, rim w=48)
+CX = 128.0
+Y_BOT = 203.0
+Y_TOP = 53.0
+RIM_H = 7.0
+BRASS_H = 38.0    # high-brass head height
+RIM_R = 24.0
+BODY_R = 21.5
 
-def hex2rgb(h): return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
+def hex2rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
 def tone(h, fct):
     c = hex2rgb(h)
-    if fct <= 1: v = [x*fct for x in c]
-    else: v = [x + (255-x)*(fct-1)*0.9 for x in c]
+    if fct <= 1.0:
+        v = [x * fct for x in c]
+    else:
+        v = [x + (255 - x) * (fct - 1.0) * 0.9 for x in c]
     return "#%02x%02x%02x" % tuple(max(0, min(255, round(x))) for x in v)
-CURVED = [(1.00, 0.80), (0.80, 1.00), (0.40, 1.10)]  # 곡면: 3단 셀, 가장자리 / 기본 / 가운데
-SLOPE = [(1.00, 0.72), (0.80, 0.85), (0.45, 0.98)]   # 경사면: 곡면보다 어두운 3단
-GROOVE = [(1.00, 0.68), (0.80, 0.80), (0.45, 0.94)]  # 홈 바닥 평면: 가장 어두운 3단
 
-def region(rid, pts, base, defs, body, bands=None):
-    bands = bands or CURVED
-    defs.append(f'<clipPath id="{rid}c"><polygon points="{poly(pts)}"/></clipPath>')
-    body.append(f'<g clip-path="url(#{rid}c)">')
-    body.append(f'<polygon points="{poly(pts)}" fill="{tone(base, bands[0][1])}"/>')
-    for k, fct in bands[1:]:
-        body.append(f'<polygon points="{poly(pts, k)}" fill="{tone(base, fct)}"/>')
-    body.append('</g>')
+CURVED = [(1.00, 0.80), (0.78, 1.00), (0.38, 1.12)]
 
-HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs>'
+def band_rect(x0, y0, w, h, base_hex, out_lines):
+    cx = x0 + w * 0.5
+    for k, fct in CURVED:
+        bw = w * k
+        out_lines.append(f'<rect x="{cx - bw * 0.5:.2f}" y="{y0:.2f}" width="{bw:.2f}" height="{h:.2f}" fill="{tone(base_hex, fct)}"/>')
 
-def write(name, defs, body):
-    os.makedirs(OUT, exist_ok=True)
-    p = os.path.join(OUT, name + ".svg")
-    open(p, "w", encoding="utf-8").write(HEAD + "".join(defs) + "</defs>" + "".join(body) + "</svg>")
-    ink = shutil.which("inkscape")
-    if ink:
-        subprocess.run([ink, p, "-o", p[:-4] + ".png", "-w", "256", "-h", "256"], check=True, capture_output=True)
+# Distinct real-world 12-gauge shell hull colors & bands:
+SHELLS = {
+    # Classic red tactical 00 Buckshot hull with brass head
+    "00Buck":      dict(hull="b82522", brass="d5a515", band=None, crimp="8d1c19", high_brass=38),
+    # Dark crimson / black-band heavy 000 Buckshot magnum hull
+    "000Buck":     dict(hull="7c1d22", brass="d5a515", band=("1e2024", 18), crimp="5a1418", high_brass=44),
+    # Forest green / dark green rifled Foster/Brenneke Slug hull with silver-gray slug roll-crimp top
+    "Slug":        dict(hull="2d6b3c", brass="d5a515", band=("d4d8de", 14), crimp="7e858f", high_brass=42, roll_slug=True),
+    # Matte black tactical Buck & Ball hull with amber/gold identification band
+    "BuckAndBall": dict(hull="2b2f36", brass="d5a515", band=("d69224", 16), crimp="1e2126", high_brass=42),
+    # Tungsten Super Shot (TSS) Birdshot: steel-blue / tungsten-gray hull with gold TSS band
+    "TSSBirdshot": dict(hull="3a5270", brass="c8ccd2", band=("c99a2e", 14), crimp="2a3c52", high_brass=36),
+}
 
-def round_group(name, hull):
-    defs, body = [], []
-    f = 0.4
-    parts = [("rim", [(0, G_D/2-f), (f, G_D/2), (RIM_T, G_D/2), (RIM_T, D_D/2)], BRASS, CURVED),
-             ("head", [(RIM_T, D_D/2), (HEAD_L, D_D/2)], BRASS, CURVED),
-             ("hull", [(HEAD_L, H_D/2), (66.0, H_D/2)], hull, CURVED),
-             ("crimp", [(66.0, H_D/2), (67.6, 9.9), (68.8, 9.2), (69.4, 8.5), (OAL, 7.8)], hull, SLOPE)]
-    for pid, pp, col, bd in parts:
-        region(f"{name}_{pid}", pp, col, defs, body, bd)
-    return defs, body
+def shell_group(c, dx=0.0):
+    lines = []
+    cx = CX + dx
+    bh = c["high_brass"]
+    hull_y = Y_TOP + 6
+    hull_h = (Y_BOT - bh) - hull_y
+    # 1. Crimp top (slightly tapered star crimp or recessed lead slug roll crimp)
+    if c.get("roll_slug"):
+        # Exposed lead slug nose peeking slightly inside roll-crimped mouth
+        band_rect(cx - BODY_R + 4, Y_TOP, (BODY_R - 4) * 2, 10, c["crimp"], lines)
+        band_rect(cx - BODY_R, Y_TOP + 6, BODY_R * 2, 7, c["hull"], lines)
+    else:
+        band_rect(cx - BODY_R + 2.5, Y_TOP, (BODY_R - 2.5) * 2, 7, c["crimp"], lines)
+    # 2. Ribbed plastic hull body
+    band_rect(cx - BODY_R, hull_y, BODY_R * 2, hull_h, c["hull"], lines)
+    # Subtle vertical hull rib lines
+    for rx in (-13, -5, 5, 13):
+        lines.append(f'<rect x="{cx + rx - 0.8:.2f}" y="{hull_y + 3:.2f}" width="1.6" height="{hull_h - 6:.2f}" fill="{tone(c["hull"], 0.86)}"/>')
+    # Optional identification color band
+    if c["band"]:
+        bcol, bheight = c["band"]
+        band_rect(cx - BODY_R, hull_y + 22, BODY_R * 2, bheight, bcol, lines)
+    # 3. High-brass head
+    brass_y = Y_BOT - bh
+    band_rect(cx - BODY_R - 0.5, brass_y, (BODY_R + 0.5) * 2, bh - RIM_H, c["brass"], lines)
+    # 4. Rim flange at bottom
+    band_rect(cx - RIM_R, Y_BOT - RIM_H, RIM_R * 2, RIM_H, c["brass"], lines)
+    return lines
+
+def write_svg(path, inner_lines):
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">\n'
+        + "\n".join(inner_lines)
+        + "\n</svg>\n"
+    )
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+def sync_ui_round(src_png, ui_dst_png):
+    im = Image.open(src_png).convert("RGBA")
+    bb = im.getbbox()
+    if not bb:
+        return
+    crop = im.crop(bb)
+    scale = min(240.0 / crop.width, 240.0 / crop.height)
+    nw = max(1, int(round(crop.width * scale)))
+    nh = max(1, int(round(crop.height * scale)))
+    resized = crop.resize((nw, nh), Image.LANCZOS)
+    canvas = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    canvas.alpha_composite(resized, ((256 - nw) // 2, (256 - nh) // 2))
+    canvas.save(ui_dst_png, optimize=True)
 
 def main():
-    for n, hull in TYPES.items():
-        defs, body = round_group(n, hull)
-        write(f"HD_Bullet_{n}", defs, body)
-    print("done", OUT)
+    actions = []
+    pairs = []
+    for name, cfg in SHELLS.items():
+        # Single shell (HD_Bullet_12ga*)
+        bsvg = os.path.join(OUT, f"HD_Bullet_12ga{name}.svg")
+        bpng = os.path.join(OUT, f"HD_Bullet_12ga{name}.png")
+        write_svg(bsvg, shell_group(cfg, 0.0))
+        actions.append(f"file-open:{bsvg};export-area-page;export-width:256;export-type:png;export-filename:{bpng};export-do;file-close")
+        pairs.append((f"HD_Bullet_12ga{name}.png", bpng, True))
+
+        # 3-shell bundle icon (HD_Ammunition_12ga*)
+        asvg = os.path.join(OUT, f"HD_Ammunition_12ga{name}.svg")
+        apng = os.path.join(OUT, f"HD_Ammunition_12ga{name}.png")
+        bundle = []
+        for dx in (-56.0, 0.0, 56.0):
+            bundle.extend(shell_group(cfg, dx))
+        write_svg(asvg, bundle)
+        actions.append(f"file-open:{asvg};export-area-page;export-width:256;export-type:png;export-filename:{apng};export-do;file-close")
+        pairs.append((f"HD_Ammunition_12ga{name}.png", apng, False))
+
+    subprocess.run([INKSCAPE, "--actions=" + ";".join(actions)], check=True, capture_output=True)
+
+    # Convert user's x12.svg (TASER XREP X12) -> vertical tip-up 256x256 HD_Bullet_12gaX12.png + 3-shell HD_Ammunition_12gaX12.png
+    x12_raw = os.path.join(OUT, "_x12_raw.png")
+    subprocess.run([INKSCAPE, X12_SVG, "--export-area-drawing", "--export-type=png", "--export-width=360", f"--export-filename={x12_raw}"], check=True, capture_output=True)
+    raw = Image.open(x12_raw).convert("RGBA")
+    # x12.svg points RIGHT (electrodes on right, fins on left) -> rotate +90 deg CCW so electrodes point UP (tip-up!)
+    vert = raw.rotate(90, resample=Image.BICUBIC, expand=True)
+    bb = vert.getbbox()
+    vert = vert.crop(bb)
+    # Fit into 150px height centered at (128, 128) to match the other 12ga shells!
+    sc = min(72.0 / vert.width, 150.0 / vert.height)
+    vw = max(1, int(round(vert.width * sc)))
+    vh = max(1, int(round(vert.height * sc)))
+    v_res = vert.resize((vw, vh), Image.LANCZOS)
+    b_x12 = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    b_x12.alpha_composite(v_res, ((256 - vw) // 2, (256 - vh) // 2))
+    b_x12_path = os.path.join(OUT, "HD_Bullet_12gaX12.png")
+    b_x12.save(b_x12_path, optimize=True)
+    pairs.append(("HD_Bullet_12gaX12.png", b_x12_path, True))
+
+    # 3-shell bundle for HD_Ammunition_12gaX12.png
+    a_x12 = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    sc3 = min(64.0 / vert.width, 146.0 / vert.height)
+    v3 = vert.resize((max(1, int(round(vert.width * sc3))), max(1, int(round(vert.height * sc3)))), Image.LANCZOS)
+    for dx in (-68, 0, 68):
+        a_x12.alpha_composite(v3, (128 + dx - v3.width // 2, 128 - v3.height // 2))
+    a_x12_path = os.path.join(OUT, "HD_Ammunition_12gaX12.png")
+    a_x12.save(a_x12_path, optimize=True)
+    pairs.append(("HD_Ammunition_12gaX12.png", a_x12_path, False))
+    os.remove(x12_raw)
+
+    # Copy all outputs to Textures/Weapons/Modular/Ammunition/ and sync UI/MixedAmmo/Rounds/
+    for bn, src, is_bullet in pairs:
+        shutil.copy2(src, os.path.join(MOD_AMMO_DIR, bn))
+        if is_bullet:
+            sync_ui_round(src, os.path.join(UI_ROUNDS_DIR, bn))
+    print(f"Generated and synced {len(pairs)} 12ga shell textures (including custom X12)!")
 
 if __name__ == "__main__":
     main()

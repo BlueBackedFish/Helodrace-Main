@@ -282,6 +282,12 @@
       <li><ammo>HD_Ammunition_458Socom405Cast_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Cast</roundTexPath><boreMm>11.63</boreMm></li>
       <li><ammo>HD_Ammunition_458Socom500Sub_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_458Sub500</roundTexPath><boreMm>11.63</boreMm></li>
       <li><ammo>HD_Ammunition_919M882_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_919M882</roundTexPath><boreMm>9.02</boreMm></li>
+      <li><ammo>HD_Ammunition_919GoldDot_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919GoldDot</roundTexPath><boreMm>9.02</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919HST_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919HST</roundTexPath><boreMm>9.02</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919CriticalDuty_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919CriticalDuty</roundTexPath><boreMm>9.02</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919AP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919AP</roundTexPath><boreMm>9.02</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919JHP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919JHP</roundTexPath><boreMm>9.02</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919Tracer_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919Tracer</roundTexPath><boreMm>9.02</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
     </ammunition>
     <inspectPoses>
       <li>

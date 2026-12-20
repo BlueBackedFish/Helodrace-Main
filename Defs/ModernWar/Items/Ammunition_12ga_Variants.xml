@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ============================================================
+       12-Gauge Shotgun Ammunition Variants:
+       00 Buck, 000 Buck, Foster/Brenneke Slug, Buck & Ball, TSS Birdshot, TASER X12 XREP
+       ============================================================ -->
+
+  <!-- 12ga 00 Buck (uses existing HD_Bullet_12Gauge00Buck_Proj) -->
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12ga00Buck_Ammo</defName>
+    <label>12-gauge 00 buckshot shell</label>
+    <description>Standard 2-3/4-inch 12-gauge combat shotshell loaded with nine 8.4mm lead 00 buckshot pellets.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12ga00Buck</texPath></graphicData>
+    <statBases><Mass>0.045</Mass><MarketValue>3</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga 00 Buck</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12Gauge00Buck_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck</feedingRoundTexPath>
+        <overridePriority>20</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga 000 Buck (Triple-Ought: 8 heavier 9.1mm pellets) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12ga000Buck_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>8</pelletCountOverride>
+        <spreadMultiplier>0.92</spreadMultiplier>
+        <energyHalfDistance>46</energyHalfDistance>
+        <internalPenetrationChance>0.42</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge 000 buckshot</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>5</damageAmountBase>
+      <armorPenetrationBase>0.11</armorPenetrationBase>
+      <stoppingPower>1.1</stoppingPower>
+      <speed>46</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12ga000Buck_Ammo</defName>
+    <label>12-gauge 000 buckshot shell</label>
+    <description>Heavy magnum 12-gauge shotshell packed with eight 9.1mm 000 buckshot pellets for deeper penetration and harder impact than 00 buck.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12ga000Buck</texPath></graphicData>
+    <statBases><Mass>0.048</Mass><MarketValue>4</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga 000 Buck</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12ga000Buck_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga000Buck</feedingRoundTexPath>
+        <overridePriority>21</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga Rifled Slug (1 heavy solid slug, tight spread, high AP & stopping power) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaSlug_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>1</pelletCountOverride>
+        <spreadMultiplier>0.22</spreadMultiplier>
+        <energyHalfDistance>65</energyHalfDistance>
+        <internalPenetrationChance>0.65</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge rifled slug</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Big</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>28</damageAmountBase>
+      <armorPenetrationBase>0.26</armorPenetrationBase>
+      <stoppingPower>2.2</stoppingPower>
+      <speed>58</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaSlug_Ammo</defName>
+    <label>12-gauge rifled slug shell</label>
+    <description>Single 1-ounce (28g) solid lead rifled slug delivering devastating blunt trauma and barrier penetration out to medium range.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaSlug</texPath></graphicData>
+    <statBases><Mass>0.048</Mass><MarketValue>4</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga Slug</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaSlug_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSlug</feedingRoundTexPath>
+        <overridePriority>22</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga Buck & Ball (1 heavy round ball + 3 00-buckshot pellets in one shell!) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaBuckAndBall_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>1</pelletCountOverride>
+        <extraPelletDef>HD_Bullet_12Gauge00Buck_Proj</extraPelletDef>
+        <extraPelletCount>3</extraPelletCount>
+        <spreadMultiplier>0.38</spreadMultiplier>
+        <energyHalfDistance>52</energyHalfDistance>
+        <internalPenetrationChance>0.55</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge buck &amp; ball</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Big</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>18</damageAmountBase>
+      <armorPenetrationBase>0.18</armorPenetrationBase>
+      <stoppingPower>1.7</stoppingPower>
+      <speed>50</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaBuckAndBall_Ammo</defName>
+    <label>12-gauge buck &amp; ball shell</label>
+    <description>Duplex 12-gauge load combining one heavy .65-caliber lead ball with three 00 buckshot pellets for both heavy central impact and close-range spread.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaBuckAndBall</texPath></graphicData>
+    <statBases><Mass>0.047</Mass><MarketValue>4</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga Buck &amp; Ball</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaBuckAndBall_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaBuckAndBall</feedingRoundTexPath>
+        <overridePriority>22</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga TSS Birdshot (18 dense Tungsten Super Shot pellets, wide pattern, high AP for birdshot) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaTSSBirdshot_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>18</pelletCountOverride>
+        <spreadMultiplier>1.30</spreadMultiplier>
+        <energyHalfDistance>34</energyHalfDistance>
+        <internalPenetrationChance>0.28</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge TSS birdshot</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>2</damageAmountBase>
+      <armorPenetrationBase>0.15</armorPenetrationBase>
+      <stoppingPower>0.35</stoppingPower>
+      <speed>48</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaTSSBirdshot_Ammo</defName>
+    <label>12-gauge TSS birdshot shell</label>
+    <description>Ultra-dense Tungsten Super Shot (18 g/cc) birdshot load throwing a dense swarm of 18 high-penetration tungsten pellets, lethal against fast unarmored targets and drones.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaTSSBirdshot</texPath></graphicData>
+    <statBases><Mass>0.044</Mass><MarketValue>5</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga TSS Birdshot</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaTSSBirdshot_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaTSSBirdshot</feedingRoundTexPath>
+        <overridePriority>23</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga TASER X12 XREP (Wireless Electro-Muscular Incapacitation non-lethal stun + EMP shotgun projectile) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaX12_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>1</pelletCountOverride>
+        <spreadMultiplier>0.28</spreadMultiplier>
+        <energyHalfDistance>50</energyHalfDistance>
+        <internalPenetrationChance>0.0</internalPenetrationChance>
+        <stunTicks>240</stunTicks>
+        <empStunTicks>180</empStunTicks>
+      </li>
+    </modExtensions>
+    <label>12-gauge X12 XREP electro-shock dart</label>
+    <graphicData>
+      <texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.65,0.65)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Stun</damageDef>
+      <damageAmountBase>4</damageAmountBase>
+      <armorPenetrationBase>0.12</armorPenetrationBase>
+      <stoppingPower>2.0</stoppingPower>
+      <speed>42</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaX12_Ammo</defName>
+    <label>12-gauge X12 XREP stun shell</label>
+    <description>Self-contained wireless electro-muscular incapacitation projectile fired from a standard 12-gauge shotgun. Barbed electrodes deliver a high-voltage incapacitating shock to organic targets and disrupt electronics.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaX12</texPath></graphicData>
+    <statBases><Mass>0.042</Mass><MarketValue>12</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga X12 XREP</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaX12_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</feedingRoundTexPath>
+        <overridePriority>25</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

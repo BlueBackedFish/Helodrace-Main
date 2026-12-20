@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 9x19mm Variants -->
+  <HD_Bullet_919GoldDot_Proj.label>9x19mm 골드닷 +P 할로우포인트 탄두</HD_Bullet_919GoldDot_Proj.label>
+  <HD_Ammunition_919GoldDot_Ammo.label>9x19mm 골드닷 +P 탄약 (JHP)</HD_Ammunition_919GoldDot_Ammo.label>
+  <HD_Ammunition_919GoldDot_Ammo.description>전기화학 접합 방식의 124그레인 +P 할로우포인트 탄약으로, 비장갑 표적에 대한 안정적인 팽창과 저지력으로 유명한 법집행기관용 탄약입니다.</HD_Ammunition_919GoldDot_Ammo.description>
+
+  <HD_Bullet_919HST_Proj.label>9x19mm HST 147gr 아음속 JHP 탄두</HD_Bullet_919HST_Proj.label>
+  <HD_Ammunition_919HST_Ammo.label>9x19mm HST 147gr 아음속 탄약 (JHP)</HD_Ammunition_919HST_Ammo.label>
+  <HD_Ammunition_919HST_Ammo.description>무거운 147그레인 아음속 할로우포인트 탄약으로, 넓은 팽창력과 강한 저지력을 지녀 소음기 장착 권총 및 PDW에 적합합니다.</HD_Ammunition_919HST_Ammo.description>
+
+  <HD_Bullet_919CriticalDuty_Proj.label>9x19mm 크리티컬 듀티 +P 탄두</HD_Bullet_919CriticalDuty_Proj.label>
+  <HD_Ammunition_919CriticalDuty_Ammo.label>9x19mm 크리티컬 듀티 +P 탄약 (FlexLock)</HD_Ammunition_919CriticalDuty_Ammo.label>
+  <HD_Ammunition_919CriticalDuty_Ammo.description>붉은 엘라스토머 플렉스 팁을 삽입해 두꺼운 의복이나 경장애물을 관통해도 탄두가 막히지 않고 안정적으로 팽창하는 135그레인 +P 전술 탄약입니다.</HD_Ammunition_919CriticalDuty_Ammo.description>
+
+  <HD_Bullet_919AP_Proj.label>9x19mm 7N21 철갑탄두</HD_Bullet_919AP_Proj.label>
+  <HD_Ammunition_919AP_Ammo.label>9x19mm 7N21 탄약 (AP)</HD_Ammunition_919AP_Ammo.label>
+  <HD_Ammunition_919AP_Ammo.description>고압 장약과 경화 강철 관통자를 결합해 연질 방탄복을 관통할 수 있는 9x19mm 철갑탄입니다.</HD_Ammunition_919AP_Ammo.description>
+
+  <HD_Bullet_919JHP_Proj.label>9x19mm JHP 탄두</HD_Bullet_919JHP_Proj.label>
+  <HD_Ammunition_919JHP_Ammo.label>9x19mm JHP 탄약</HD_Ammunition_919JHP_Ammo.label>
+  <HD_Ammunition_919JHP_Ammo.description>관통력을 일부 낮추는 대신 비장갑 표적에 대한 대인 피해와 저지력을 높인 표준 115그레인 할로우포인트 탄약입니다.</HD_Ammunition_919JHP_Ammo.description>
+
+  <HD_Bullet_919Tracer_Proj.label>9x19mm 예광탄두</HD_Bullet_919Tracer_Proj.label>
+  <HD_Ammunition_919Tracer_Ammo.label>9x19mm 예광탄약 (T)</HD_Ammunition_919Tracer_Ammo.label>
+  <HD_Ammunition_919Tracer_Ammo.description>야간 및 자동 사격 시 탄도를 육안으로 확인할 수 있는 주황색 탄두 9x19mm 예광탄입니다.</HD_Ammunition_919Tracer_Ammo.description>
+
+  <!-- 12-Gauge Shotgun Variants -->
+  <HD_Ammunition_12ga00Buck_Ammo.label>12게이지 더블오(00) 벅샷</HD_Ammunition_12ga00Buck_Ammo.label>
+  <HD_Ammunition_12ga00Buck_Ammo.description>직경 8.4mm 납 산탄 9발이 들어 있는 표준 12게이지 전투용 더블오(00) 벅샷 산탄입니다.</HD_Ammunition_12ga00Buck_Ammo.description>
+
+  <HD_Bullet_12ga000Buck_Proj.label>12게이지 트리플오(000) 벅샷 산탄</HD_Bullet_12ga000Buck_Proj.label>
+  <HD_Ammunition_12ga000Buck_Ammo.label>12게이지 트리플오(000) 벅샷</HD_Ammunition_12ga000Buck_Ammo.label>
+  <HD_Ammunition_12ga000Buck_Ammo.description>더블오보다 큰 9.1mm 중량 산탄 8발을 장전해 낱발 관통력과 저지력을 높인 트리플오(000) 벅샷 산탄입니다.</HD_Ammunition_12ga000Buck_Ammo.description>
+
+  <HD_Bullet_12gaSlug_Proj.label>12게이지 슬러그 탄두</HD_Bullet_12gaSlug_Proj.label>
+  <HD_Ammunition_12gaSlug_Ammo.label>12게이지 슬러그탄</HD_Ammunition_12gaSlug_Ammo.label>
+  <HD_Ammunition_12gaSlug_Ammo.description>28g 단일 납 탄두를 발사해 중거리에서도 높은 관통력과 압도적인 충격력을 발휘하는 12게이지 슬러그탄입니다.</HD_Ammunition_12gaSlug_Ammo.description>
+
+  <HD_Bullet_12gaBuckAndBall_Proj.label>12게이지 벅 앤 볼</HD_Bullet_12gaBuckAndBall_Proj.label>
+  <HD_Ammunition_12gaBuckAndBall_Ammo.label>12게이지 벅 앤 볼</HD_Ammunition_12gaBuckAndBall_Ammo.label>
+  <HD_Ammunition_12gaBuckAndBall_Ammo.description>대구경 납 구슬 1발과 더블오 벅샷 3발을 함께 장전해 중앙 중타격과 근거리 산개 효과를 동시에 노리는 복합 산탄입니다.</HD_Ammunition_12gaBuckAndBall_Ammo.description>
+
+  <HD_Bullet_12gaTSSBirdshot_Proj.label>12게이지 TSS 버드샷 산탄</HD_Bullet_12gaTSSBirdshot_Proj.label>
+  <HD_Ammunition_12gaTSSBirdshot_Ammo.label>12게이지 TSS 버드샷</HD_Ammunition_12gaTSSBirdshot_Ammo.label>
+  <HD_Ammunition_12gaTSSBirdshot_Ammo.description>초고밀도 텅스텐 합금(TSS) 미세 산탄 18발을 촘촘히 뿌려 빠른 표적과 경장갑 표적에 높은 명중률과 관통력을 발휘하는 산탄입니다.</HD_Ammunition_12gaTSSBirdshot_Ammo.description>
+
+  <HD_Bullet_12gaX12_Proj.label>12게이지 X12 전기충격탄두</HD_Bullet_12gaX12_Proj.label>
+  <HD_Ammunition_12gaX12_Ammo.label>12게이지 X12 비살상 전기충격탄</HD_Ammunition_12gaX12_Ammo.label>
+  <HD_Ammunition_12gaX12_Ammo.description>12게이지 산탄총에서 발사되는 무선 전기충격 발사체(XREP)입니다. 전방 전극이 표적에 꽂혀 고압 전류로 제압하고 전자장비를 교란합니다.</HD_Ammunition_12gaX12_Ammo.description>
+</LanguageData>

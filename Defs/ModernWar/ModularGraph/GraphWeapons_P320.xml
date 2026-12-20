@@ -169,6 +169,12 @@
     <defaultAmmo>HD_ModularPart_Ammunition_919M882_P320_Part</defaultAmmo>
     <ammunition>
       <li><ammo>HD_ModularPart_Ammunition_919M882_P320_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919M882</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919GoldDot_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919GoldDot</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919HST_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919HST</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919CriticalDuty_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919CriticalDuty</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919AP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919AP</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919JHP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919JHP</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919Tracer_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919Tracer</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
     </ammunition>
     <inspectPoses>
       <li>
