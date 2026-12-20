@@ -3631,6 +3631,7 @@
     <description>Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <shared>true</shared>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.075</massKg>
     <muzzle>1726,205</muzzle>
@@ -3663,6 +3664,7 @@
     <description>Three-lug quick-detach barrel adapter and knurled thread protector for 9x19mm submachine gun suppressors.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <shared>true</shared>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
     <muzzle>1836,205</muzzle>
@@ -3698,6 +3700,7 @@
     <description>Compact dual-chamber 9x19mm muzzle brake with an external ASR taper mount for the Hybrid 46M sound suppressor.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
+    <shared>true</shared>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
     <muzzle>1861,205</muzzle>
@@ -3737,6 +3740,7 @@
     <description>Slim modular 9x19mm pistol-caliber suppressor locking onto a 3-lug muzzle mount.</description>
     <family>AR15</family>
     <slot>suppressor</slot>
+    <shared>true</shared>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.31</massKg>
     <muzzle>2217,205</muzzle>

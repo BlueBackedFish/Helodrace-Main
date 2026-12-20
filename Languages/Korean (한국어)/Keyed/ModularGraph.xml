@@ -330,4 +330,6 @@
   <HDG_Socket_p320_front_sight>P320 가늠쇠 도브테일</HDG_Socket_p320_front_sight>
   <HDG_Socket_p320_rear_sight>P320 가늠자 도브테일</HDG_Socket_p320_rear_sight>
   <HDG_Socket_p320_flux_stock>Flux Raider 개머리판 레일</HDG_Socket_p320_flux_stock>
+  <HDG_Slot_front_magazine>전방 예비 탄창</HDG_Slot_front_magazine>
+  <HDG_Socket_p320_flux_front_mag>Flux Raider 전방 탄창 삽입구</HDG_Socket_p320_flux_front_mag>
 </LanguageData>

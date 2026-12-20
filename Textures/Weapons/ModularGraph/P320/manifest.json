@@ -300,7 +300,7 @@
       "w": 149,
       "h": 281,
       "method": "W",
-      "notes": "Extended magazine (+14px)"
+      "notes": "Extended magazine (+14px, sleeve=10px)"
     },
     "g_p320_mag21": {
       "file": "HDG_P320_Mag21.png",
@@ -309,7 +309,7 @@
       "w": 155,
       "h": 307,
       "method": "W",
-      "notes": "Extended magazine (+40px)"
+      "notes": "Extended magazine (+40px, sleeve=34px)"
     },
     "g_p320_mag30": {
       "file": "HDG_P320_Mag30.png",
@@ -318,7 +318,7 @@
       "w": 168,
       "h": 359,
       "method": "W",
-      "notes": "Extended magazine (+92px)"
+      "notes": "Extended magazine (+92px, sleeve=22px)"
     },
     "g_p320_trigger_flat": {
       "file": "HDG_P320_TriggerFlat.png",
@@ -427,6 +427,42 @@
       "h": 287,
       "method": "V",
       "notes": "FCU-scaled (2.8125x) vector render from p320.kra (flux_stock)"
+    },
+    "g_p320_front_mag17": {
+      "file": "HDG_P320_FrontMag17.png",
+      "x": 362,
+      "y": 236,
+      "w": 145,
+      "h": 301,
+      "method": "A",
+      "notes": "Flux Raider forward spare magazine"
+    },
+    "g_p320_front_mag21": {
+      "file": "HDG_P320_FrontMag21.png",
+      "x": 362,
+      "y": 236,
+      "w": 148,
+      "h": 328,
+      "method": "A",
+      "notes": "Flux Raider forward spare magazine"
+    },
+    "g_p320_front_mag30": {
+      "file": "HDG_P320_FrontMag30.png",
+      "x": 362,
+      "y": 236,
+      "w": 158,
+      "h": 380,
+      "method": "A",
+      "notes": "Flux Raider forward spare magazine"
+    },
+    "g_p320_optic_t2": {
+      "file": "HDG_P320_Optic_T2.png",
+      "x": 7,
+      "y": -51,
+      "w": 130,
+      "h": 131,
+      "method": "V",
+      "notes": "FCU-scaled PointSight T2 + low mount for Flux Raider top rail"
     }
   }
 }

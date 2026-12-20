@@ -66,7 +66,8 @@ def add_threaded_muzzle(src_path, dst_path, thread_px=18):
     return out.size
 
 
-def extend_magazine(src_path, dst_path, add_dy):
+def extend_magazine(src_path, dst_path, add_dy, sleeve_px=0):
+    """Extend P320 magazine along its 13.2-deg axis, with an optional extended polymer lower sleeve (like 21rd/30rd P320 mags)."""
     im = Image.open(src_path).convert("RGBA")
     w, h = im.size
     dx_per_dy = -0.2345
@@ -75,9 +76,22 @@ def extend_magazine(src_path, dst_path, add_dy):
     cut_y = h - 30
     out.alpha_composite(im.crop((0, 0, w, cut_y)), (shift_x, 0))
     row_img = im.crop((0, cut_y - 2, w, cut_y - 1))
+    # Build extended lower polymer sleeve color row (#22262b) for the bottom sleeve_px
+    r_arr = np.array(row_img)
+    s_arr = r_arr.copy()
+    s_arr[s_arr[:, :, 3] > 0, :3] = [34, 38, 43]
+    sleeve_row = Image.fromarray(s_arr, "RGBA")
+    rim_arr = r_arr.copy()
+    rim_arr[rim_arr[:, :, 3] > 0, :3] = [46, 51, 58]
+    rim_row = Image.fromarray(rim_arr, "RGBA")
+    sleeve_start = max(0, add_dy - sleeve_px)
     for k in range(add_dy + 2):
         ox = int(round(shift_x + k * dx_per_dy))
-        out.alpha_composite(row_img, (ox, cut_y - 1 + k))
+        if sleeve_px > 0 and k >= sleeve_start:
+            use_row = rim_row if k < sleeve_start + 5 else sleeve_row
+        else:
+            use_row = row_img
+        out.alpha_composite(use_row, (ox, cut_y - 1 + k))
     out.alpha_composite(im.crop((0, cut_y, w, h)), (0, cut_y + add_dy))
     out.save(dst_path, optimize=True)
     return out.size, shift_x
@@ -163,15 +177,30 @@ def main():
     nw, nh = add_threaded_muzzle(os.path.join(TEX_DIR, "HDG_P320_Barrel47.png"), os.path.join(TEX_DIR, "HDG_P320_Barrel47Threaded.png"), 18)
     parts["g_p320_barrel47_threaded"] = dict(b39, file="HDG_P320_Barrel47Threaded.png", w=nw, h=nh, notes="4.7-inch threaded barrel")
 
-    # ---- 3. 17rd / 21rd / 30rd Extended Magazines
+    # ---- 3. 17rd / 21rd / 30rd Extended Magazines (with distinct polymer basepad / lower extension sleeve!)
     m15 = parts["g_p320_magazine"]
-    for new_key, fname, add_dy in [
-        ("g_p320_mag17", "HDG_P320_Mag17.png", 14),
-        ("g_p320_mag21", "HDG_P320_Mag21.png", 40),
-        ("g_p320_mag30", "HDG_P320_Mag30.png", 92),
+    for new_key, fname, add_dy, sleeve_px in [
+        ("g_p320_mag17", "HDG_P320_Mag17.png", 14, 10),
+        ("g_p320_mag21", "HDG_P320_Mag21.png", 40, 34),
+        ("g_p320_mag30", "HDG_P320_Mag30.png", 92, 22),
     ]:
-        (nw, nh), shift_x = extend_magazine(os.path.join(TEX_DIR, m15["file"]), os.path.join(TEX_DIR, fname), add_dy)
-        parts[new_key] = dict(m15, file=fname, x=m15["x"] - shift_x, w=nw, h=nh, notes=f"Extended magazine (+{add_dy}px)")
+        (nw, nh), shift_x = extend_magazine(os.path.join(TEX_DIR, m15["file"]), os.path.join(TEX_DIR, fname), add_dy, sleeve_px)
+        parts[new_key] = dict(m15, file=fname, x=m15["x"] - shift_x, w=nw, h=nh, notes=f"Extended magazine (+{add_dy}px, sleeve={sleeve_px}px)")
+
+    # Front spare magazines for Flux Raider forward angled magwell (rotated slightly forward -24 deg to match Flux magwell!)
+    for src_k, dst_k, fname in [
+        ("g_p320_mag17", "g_p320_front_mag17", "HDG_P320_FrontMag17.png"),
+        ("g_p320_mag21", "g_p320_front_mag21", "HDG_P320_FrontMag21.png"),
+        ("g_p320_mag30", "g_p320_front_mag30", "HDG_P320_FrontMag30.png"),
+    ]:
+        sm = Image.open(os.path.join(TEX_DIR, parts[src_k]["file"])).convert("RGBA")
+        # Rotate +24 deg CCW (PIL positive = CCW) so magazine aligns cleanly with Flux Raider's front magwell!
+        rot = sm.rotate(24, resample=Image.BICUBIC, expand=True)
+        bb = rot.getbbox()
+        rot = rot.crop(bb)
+        rot.save(os.path.join(TEX_DIR, fname), optimize=True)
+        # Anchor rotated spare mag centered inside Flux Raider front magwell
+        parts[dst_k] = {"file": fname, "x": 362, "y": 236, "w": rot.width, "h": rot.height, "method": "A", "notes": "Flux Raider forward spare magazine"}
 
     # ---- 4. Native vector SVG renders from .texture/모듈무기/p320/p320.kra locked to EXACT FCU scale!
     # Old HD_FCU_P320 width = 96 px (bbox x=171..267, y=208..240 on 512x512 canvas)
@@ -189,6 +218,8 @@ def main():
         "flux_down": ("layer33", W_FCU),
         "flux_up": ("layer14", W_FCU),
         "flux_stock": ("layer16", W_FCU),
+        "t2_optic": ("layer8", W_FCU),
+        "t2_mount": ("layer6", W_FCU),
     })
 
     def save_vec(key, part_key, fname, x, y):
@@ -213,6 +244,17 @@ def main():
     # Lumicon RMR seated on P320 slide optic cut (239, 122)
     im_rmr, _, _ = rendered["rmr"]
     save_vec("rmr", "g_p320_optic_rmr", "HDG_P320_Optic_RMR.png", 239 - im_rmr.width // 2, 122 - im_rmr.height + 4)
+
+    # PointSight T2 + low Picatinny mount for Flux Raider top rail (picatinny_receiver_front at (72, 73))
+    im_t2, bb_t2, _ = rendered["t2_optic"]
+    im_t2m, bb_t2m, _ = rendered["t2_mount"]
+    x0 = min(bb_t2[0], bb_t2m[0]); y0 = min(bb_t2[1], bb_t2m[1])
+    x1 = max(bb_t2[2], bb_t2m[2]); y1 = max(bb_t2[3], bb_t2m[3])
+    t2_comb = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    t2_comb.alpha_composite(im_t2m, (bb_t2m[0] - x0, bb_t2m[1] - y0))
+    t2_comb.alpha_composite(im_t2, (bb_t2[0] - x0, bb_t2[1] - y0))
+    t2_comb.save(os.path.join(TEX_DIR, "HDG_P320_Optic_T2.png"), optimize=True)
+    parts["g_p320_optic_t2"] = {"file": "HDG_P320_Optic_T2.png", "x": 72 - t2_comb.width // 2, "y": 73 - t2_comb.height + 7, "w": t2_comb.width, "h": t2_comb.height, "method": "V", "notes": "FCU-scaled PointSight T2 + low mount for Flux Raider top rail"}
 
     # Underbarrel Picatinny lights & laser seated on BOTTOM_RAIL_SEAT (468, 224)
     im_x3, _, _ = rendered["x300"]

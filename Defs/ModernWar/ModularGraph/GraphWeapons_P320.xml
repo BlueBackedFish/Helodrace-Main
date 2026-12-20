@@ -154,8 +154,8 @@
         <slots>
           <li>pistol_grip</li>
           <li>stock</li>
+          <li>front_magazine</li>
           <li>takedown_lever</li>
-          <li>mag_catch</li>
           <li>rail_handguard_bottom</li>
         </slots>
       </li>
@@ -168,7 +168,7 @@
     </slotGroups>
     <defaultAmmo>HD_ModularPart_Ammunition_919M882_P320_Part</defaultAmmo>
     <ammunition>
-      <li><ammo>HD_ModularPart_Ammunition_919M882_P320_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919M882</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>118,99,20,58</roundSourceRect></li>
+      <li><ammo>HD_ModularPart_Ammunition_919M882_P320_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919M882</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
     </ammunition>
     <inspectPoses>
       <li>
@@ -232,7 +232,6 @@
       <li>HDG_P320_SlideCatch</li>
       <li>HDG_P320_GripModule</li>
       <li>HDG_P320_TakedownLever</li>
-      <li>HDG_P320_MagCatch</li>
       <li>HDG_P320_Slide</li>
       <li>HDG_P320_Striker</li>
       <li>HDG_P320_Extractor</li>

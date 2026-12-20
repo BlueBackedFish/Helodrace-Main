@@ -330,4 +330,6 @@
   <HDG_Socket_p320_front_sight>P320 front sight dovetail</HDG_Socket_p320_front_sight>
   <HDG_Socket_p320_rear_sight>P320 rear sight dovetail</HDG_Socket_p320_rear_sight>
   <HDG_Socket_p320_flux_stock>Flux Raider stock rails</HDG_Socket_p320_flux_stock>
+  <HDG_Slot_front_magazine>Front spare magazine</HDG_Slot_front_magazine>
+  <HDG_Socket_p320_flux_front_mag>Flux Raider front spare magwell</HDG_Socket_p320_flux_front_mag>
 </LanguageData>

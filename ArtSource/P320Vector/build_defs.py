@@ -27,6 +27,7 @@ FAMILY = "P320"
 # Draw order on the 640x490 P320 canvas (higher layers cover lower ones).
 LAYER = {
     "grip_inner": 1,
+    "front_mag": 3.5,
     "follower": 2,
     "magazine_rounds": 3,
     "magazine": 4,
@@ -73,7 +74,9 @@ FRONT_SIGHT_SEAT_47 = (533, 118)
 REAR_SIGHT_SEAT = (169, 118)
 OPTIC_SEAT = (239, 122)
 BOTTOM_RAIL_SEAT = (468, 224)
-FLUX_BOTTOM_RAIL_SEAT = (548, 224)
+FLUX_BOTTOM_RAIL_SEAT = (588, 245)
+FLUX_TOP_RAIL_SEAT = (72, 73)
+FLUX_FRONT_MAG_SEAT = (420, 310)
 FLUX_STOCK_SEAT = (160, 228)
 
 EJECTION_PORT = (344, 134)
@@ -84,14 +87,13 @@ FIRING_HAND = (206, 260)
 ROUND_STACK = dict(
     draw_size=(24, 71),
     rotation=90,
-    source_rect=(118, 99, 20, 58),
+    source_rect=(117, 96, 22, 64),
 )
 
 
 def _grip_sockets(bottom_rail_pt=BOTTOM_RAIL_SEAT):
     return [
         S("p320_takedown_lever", TAKEDOWN_SEAT),
-        S("p320_mag_catch", MAG_CATCH_SEAT),
         S("picatinny_handguard_bottom", bottom_rail_pt, stepPixels=24, minStep=-1, maxStep=1,
           railTrack="hg_bottom", trackOriginStep=0),
     ]
@@ -147,16 +149,16 @@ PARTS = [
         internalStats=dict(operatingReliability=0.001),
     ),
 
-    # ---- Grip Modules / Chassis (4 variants: Compact Black, M17 Coyote Tan, Flux Raider Black, Flux Raider Tan)
+    # ---- Grip Modules / Chassis (MagCatch integrated directly into grip module layers!)
     dict(
         defName="HDG_P320_GripModule",
         slot="pistol_grip",
         required=True,
-        massKg=0.14,
+        massKg=0.15,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="P320 Compact grip module",
-        description="Textured polymer P320 Compact grip module with an integrated 3-slot underbarrel Picatinny rail, accepting the drop-in Fire Control Unit.",
-        layers=[L("g_p320_grip_inner", "grip_inner"), L("g_p320_grip", "grip")],
+        description="Textured polymer P320 Compact grip module with integrated reversible magazine catch and 3-slot underbarrel Picatinny rail.",
+        layers=[L("g_p320_grip_inner", "grip_inner"), L("g_p320_grip", "grip"), L("g_p320_mag_catch", "mag_catch")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=_grip_sockets(),
         internalStats=dict(aimStability=1.5),
@@ -165,11 +167,11 @@ PARTS = [
         defName="HDG_P320_GripModule_M17Tan",
         slot="pistol_grip",
         required=True,
-        massKg=0.15,
+        massKg=0.16,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="M17 coyote tan grip module",
-        description="Coyote tan M17 polymer grip module for the P320 Fire Control Unit with an integrated underbarrel Picatinny rail.",
-        layers=[L("g_p320_grip_inner_m17tan", "grip_inner"), L("g_p320_grip_m17tan", "grip")],
+        description="Coyote tan M17 polymer grip module with integrated magazine catch and underbarrel Picatinny rail.",
+        layers=[L("g_p320_grip_inner_m17tan", "grip_inner"), L("g_p320_grip_m17tan", "grip"), L("g_p320_mag_catch", "mag_catch")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=_grip_sockets(),
         internalStats=dict(aimStability=1.6),
@@ -181,13 +183,16 @@ PARTS = [
         massKg=0.42,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="Flux Raider P320 chassis",
-        description="Black PDW chassis housing the P320 Fire Control Unit with a forward spare magazine well, side brace rails, and underbarrel Picatinny rail.",
+        description="Black PDW chassis housing the P320 Fire Control Unit with a forward spare magazine well, top optic Picatinny rail, side brace rails, and underbarrel Picatinny rail.",
         layers=[L("g_p320_flux_down", "grip"), L("g_p320_flux_up", "flux_up")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=[
             S("p320_flux_stock", FLUX_STOCK_SEAT),
-            S("picatinny_handguard_bottom", FLUX_BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-1, maxStep=1,
-              railTrack="hg_bottom", trackOriginStep=0),
+            S("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT),
+            S("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=2,
+              railTrack="receiver_top", trackOriginStep=2),
+            S("picatinny_handguard_bottom", FLUX_BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=1,
+              railTrack="hg_bottom", trackOriginStep=2),
         ],
         internalStats=dict(aimStability=4.5, recoilImpulse=-0.25, aimSpeed=-1.5),
     ),
@@ -198,13 +203,16 @@ PARTS = [
         massKg=0.42,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="Flux Raider tan P320 chassis",
-        description="Coyote tan PDW chassis housing the P320 Fire Control Unit with a forward spare magazine well, side brace rails, and underbarrel Picatinny rail.",
+        description="Coyote tan PDW chassis housing the P320 Fire Control Unit with a forward spare magazine well, top optic Picatinny rail, side brace rails, and underbarrel Picatinny rail.",
         layers=[L("g_p320_flux_tan_down", "grip"), L("g_p320_flux_tan_up", "flux_up")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=[
             S("p320_flux_stock", FLUX_STOCK_SEAT),
-            S("picatinny_handguard_bottom", FLUX_BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-1, maxStep=1,
-              railTrack="hg_bottom", trackOriginStep=0),
+            S("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT),
+            S("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=2,
+              railTrack="receiver_top", trackOriginStep=2),
+            S("picatinny_handguard_bottom", FLUX_BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-2, maxStep=1,
+              railTrack="hg_bottom", trackOriginStep=2),
         ],
         internalStats=dict(aimStability=4.5, recoilImpulse=-0.25, aimSpeed=-1.5),
     ),
@@ -221,7 +229,7 @@ PARTS = [
         internalStats=dict(muzzleRise=-1.4, aimStability=6.0, aimSpeed=3.0),
     ),
 
-    # ---- rotating takedown lever & reversible magazine catch
+    # ---- rotating takedown lever
     dict(
         defName="HDG_P320_TakedownLever",
         slot="takedown_lever",
@@ -233,16 +241,62 @@ PARTS = [
         layers=[L("g_p320_takedown_lever", "takedown_lever")],
         parents=[P("p320_takedown_lever", TAKEDOWN_SEAT, True)],
     ),
+
+    # ---- Flux Raider forward spare magazines (17 / 21 / 30 rounds)
     dict(
-        defName="HDG_P320_MagCatch",
-        slot="mag_catch",
+        defName="HDG_P320_FrontMag17",
+        slot="front_magazine",
         required=False,
-        massKg=0.01,
+        massKg=0.22,
+        reloadTimeFactor=0.88,
         requiredResearch=["HelodHighAutomaticRifle"],
-        label="P320 magazine catch",
-        description="Reversible triangular magazine release button and spring stop seated in the grip module.",
-        layers=[L("g_p320_mag_catch", "mag_catch")],
-        parents=[P("p320_mag_catch", MAG_CATCH_SEAT, True)],
+        label="17-round Flux Raider spare magazine",
+        description="17-round spare 9x19mm magazine seated in the forward magazine well of the Flux Raider chassis, doubling as an angled foregrip.",
+        layers=[L("g_p320_front_mag17", "front_mag")],
+        parents=[P("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT, True)],
+        internalStats=dict(aimStability=1.2),
+    ),
+    dict(
+        defName="HDG_P320_FrontMag21",
+        slot="front_magazine",
+        required=False,
+        massKg=0.26,
+        reloadTimeFactor=0.85,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="21-round Flux Raider spare magazine",
+        description="21-round extended spare 9x19mm magazine seated in the forward magazine well of the Flux Raider chassis.",
+        layers=[L("g_p320_front_mag21", "front_mag")],
+        parents=[P("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT, True)],
+        internalStats=dict(aimStability=1.5),
+    ),
+    dict(
+        defName="HDG_P320_FrontMag30",
+        slot="front_magazine",
+        required=False,
+        massKg=0.35,
+        reloadTimeFactor=0.82,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="30-round Flux Raider spare magazine",
+        description="30-round extended spare 9x19mm stick magazine seated in the forward magazine well of the Flux Raider chassis.",
+        layers=[L("g_p320_front_mag30", "front_mag")],
+        parents=[P("p320_flux_front_mag", FLUX_FRONT_MAG_SEAT, True)],
+        internalStats=dict(aimStability=1.8, aimSpeed=-0.5),
+    ),
+
+    # ---- PointSight T2 on low Picatinny mount (universal Picatinny optic for Flux Raider & rifles!)
+    dict(
+        defName="HDG_P320_Optic_T2",
+        slot="optic",
+        required=False,
+        shared=True,
+        massKg=0.14,
+        requiredResearch=["HelodAdvancedWeaponOptics"],
+        label="PointSight T2 reflex sight (low mount)",
+        description="Compact tube reflex sight on a low Picatinny mount, riding on the Flux Raider top rail bridge or standard Picatinny receivers.",
+        layers=[L("g_p320_optic_t2", "optic")],
+        parents=[P("picatinny_receiver_front", FLUX_TOP_RAIL_SEAT, True, defaultStep=0)],
+        sight="Reflex",
+        internalStats=dict(aimSpeed=8.5, mechanicalPrecision=7.0, identificationDistanceMeters=55),
     ),
 
     # ---- Slides (4 variants: 3.9" Compact Black/Tan, 4.7" Full-Size Black/M17 Tan)
@@ -383,7 +437,7 @@ PARTS = [
         description="Compact 9x19mm barrel extended with 1/2x28 muzzle threads for 9mm suppressors and thread protectors.",
         layers=[L("g_p320_barrel39_threaded", "barrel", "TiltingBarrel", (520, 145), swing=-2.0, travel=3)],
         parents=[P("p320_barrel", BARREL_SEAT, True)],
-        sockets=[S("p320_muzzle", MUZZLE_39_TH)],
+        sockets=[S("ar15_9mm_muzzle_thread", MUZZLE_39_TH)],
         muzzle=MUZZLE_39_TH,
         internalStats=dict(mechanicalPrecision=1.8, momentOfInertia=0.001),
     ),
@@ -412,33 +466,35 @@ PARTS = [
         description="Full-size 4.7-inch 9x19mm barrel with 1/2x28 threaded muzzle for mounting 9mm suppressors.",
         layers=[L("g_p320_barrel47_threaded", "barrel", "TiltingBarrel", (539, 145), swing=-1.8, travel=3)],
         parents=[P("p320_barrel", BARREL_SEAT, True)],
-        sockets=[S("p320_muzzle", MUZZLE_47_TH)],
+        sockets=[S("ar15_9mm_muzzle_thread", MUZZLE_47_TH)],
         muzzle=MUZZLE_47_TH,
         internalStats=dict(mechanicalPrecision=2.8, momentOfInertia=0.002),
     ),
 
-    # ---- Muzzle devices (adapted from existing Modular textures!)
+    # ---- Muzzle devices (shared 1/2x28 9mm thread compatible with AR9 & P320!)
     dict(
         defName="HDG_P320_ThreadProtector",
         slot="muzzle",
         required=False,
+        shared=True,
         massKg=0.01,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="9mm thread protector",
         description="Knurled steel thread protector safeguarding 1/2x28 pistol muzzle threads when shooting unsuppressed.",
         layers=[L("g_p320_muzzle_protector", "muzzle", "TiltingBarrel", (520, 145), swing=-2.0, travel=3)],
-        parents=[P("p320_muzzle", MUZZLE_39_TH, True)],
+        parents=[P("ar15_9mm_muzzle_thread", MUZZLE_39_TH, True)],
     ),
     dict(
         defName="HDG_P320_Suppressor_SRD9",
         slot="muzzle",
         required=False,
+        shared=True,
         massKg=0.34,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="Helvetic SRD9 suppressor",
         description="Direct-thread 9x19mm pistol suppressor with Nielsen booster assembly, cutting muzzle blast and flash.",
         layers=[L("g_p320_muzzle_srd9", "muzzle", "TiltingBarrel", (520, 145), swing=-2.0, travel=3)],
-        parents=[P("p320_muzzle", MUZZLE_39_TH, True)],
+        parents=[P("ar15_9mm_muzzle_thread", MUZZLE_39_TH, True)],
         muzzle=(820, 145),
         extraXml=["<suppressed>true</suppressed>"],
         internalStats=dict(muzzleRise=-0.9, aimSpeed=-4.5, momentOfInertia=0.004),
@@ -639,7 +695,6 @@ DEFAULT_ICON_PARTS = {
     "HDG_P320_SlideCatch",
     "HDG_P320_GripModule",
     "HDG_P320_TakedownLever",
-    "HDG_P320_MagCatch",
     "HDG_P320_Slide",
     "HDG_P320_Striker",
     "HDG_P320_Extractor",
