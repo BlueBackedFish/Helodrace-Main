@@ -276,7 +276,7 @@ PARTS = [
         label="P320 3.9-inch barrel",
         description="Compact 3.9-inch 9x19mm carbon-steel barrel with Nitron finish and Browning tilting lockup hood.",
         layers=[
-            L("g_p320_barrel", "barrel"),
+            L("g_p320_barrel", "barrel", "TiltingBarrel", (520, 145), swing=-3.8, travel=5),
         ],
         parents=[P("p320_barrel", BARREL_SEAT, True)],
         sockets=[S("p320_muzzle", MUZZLE)],
@@ -294,7 +294,7 @@ PARTS = [
         label="P320 recoil spring assembly",
         description="Captive steel recoil guide rod and flat-wire return spring seated beneath the P320 Compact barrel.",
         layers=[
-            L("g_p320_recoil_spring", "recoil_spring", "RecoilSpring"),
+            L("g_p320_recoil_spring", "recoil_spring", "Spring"),
         ],
         parents=[P("p320_recoil_spring", RECOIL_SPRING_SEAT, True)],
     ),

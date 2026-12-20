@@ -321,6 +321,10 @@
         <offset>299,117</offset>
         <size>240,73</size>
         <layer>9</layer>
+        <motion>TiltingBarrel</motion>
+        <pivot>520,145</pivot>
+        <swing>-3.8</swing>
+        <travel>5</travel>
       </li>
     </layers>
     <parents>
@@ -350,7 +354,7 @@
         <offset>358,177</offset>
         <size>177,23</size>
         <layer>5</layer>
-        <motion>RecoilSpring</motion>
+        <motion>Spring</motion>
       </li>
     </layers>
     <parents>

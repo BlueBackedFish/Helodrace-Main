@@ -142,8 +142,8 @@ PARTS = [
         label="M1911 5-inch barrel",
         description="Five-inch .45 ACP steel barrel with dual locking lugs and swinging barrel link.",
         layers=[
-            L("g_m1911_barrel_inner", "barrel_inner"),
-            L("g_m1911_barrel", "barrel"),
+            L("g_m1911_barrel_inner", "barrel_inner", "TiltingBarrel", (630, 84), swing=-3.5, travel=5),
+            L("g_m1911_barrel", "barrel", "TiltingBarrel", (630, 84), swing=-3.5, travel=5),
         ],
         parents=[P("m1911_barrel", BARREL_SEAT, True)],
         sockets=[S("m1911_muzzle", MUZZLE)],

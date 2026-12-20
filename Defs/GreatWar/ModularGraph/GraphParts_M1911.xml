@@ -124,12 +124,20 @@
         <offset>315,60</offset>
         <size>335,79</size>
         <layer>1</layer>
+        <motion>TiltingBarrel</motion>
+        <pivot>630,84</pivot>
+        <swing>-3.5</swing>
+        <travel>5</travel>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Barrel</texPath>
         <offset>315,60</offset>
         <size>335,86</size>
         <layer>11</layer>
+        <motion>TiltingBarrel</motion>
+        <pivot>630,84</pivot>
+        <swing>-3.5</swing>
+        <travel>5</travel>
       </li>
     </layers>
     <parents>
