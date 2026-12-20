@@ -36,24 +36,36 @@
       "Slide Catch Lever"
     ],
     "g_p320_grip": [
-      "Grip Module",
-      "Magazine Catch",
-      "Magazine Catch Stop",
-      "Takedown Lever"
+      "Grip Module"
     ],
     "g_p320_grip_inner": [],
+    "g_p320_takedown_lever": [
+      "Takedown Lever"
+    ],
+    "g_p320_mag_catch": [
+      "Magazine Catch",
+      "Magazine Catch Stop"
+    ],
     "g_p320_slide": [
-      "Slide",
-      "Slide Cap",
-      "Extractor",
-      "Extractor Spring Guide",
+      "Slide"
+    ],
+    "g_p320_slide_inner": [],
+    "g_p320_striker": [
       "Firing Pin",
-      "Rear Sight",
-      "Rear White Dot",
+      "Slide Cap"
+    ],
+    "g_p320_extractor": [
+      "Extractor",
+      "Extractor Spring Guide"
+    ],
+    "g_p320_front_sight": [
       "Front Sight",
       "Front White Dot"
     ],
-    "g_p320_slide_inner": [],
+    "g_p320_rear_sight": [
+      "Rear Sight",
+      "Rear White Dot"
+    ],
     "g_p320_barrel": [
       "Barrel"
     ],
@@ -90,20 +102,20 @@
   "trace": {
     "materials": {
       "metal": [
-        "#1d2024",
-        "#272b30",
-        "#32373d",
-        "#3e444b",
-        "#4c535c",
-        "#5b636d"
+        "#1b1e22",
+        "#25292e",
+        "#30353b",
+        "#3c424a",
+        "#4a515a",
+        "#59616c"
       ],
       "polymer": [
-        "#15171a",
-        "#1d2024",
-        "#26292e",
-        "#30343a",
-        "#3a3f46",
-        "#454b53"
+        "#141619",
+        "#1c1f23",
+        "#25292e",
+        "#2f343a",
+        "#3a4047",
+        "#464d55"
       ],
       "steel": [
         "#5b6169",
@@ -139,26 +151,46 @@
         "material": "metal"
       },
       "g_p320_grip": {
-        "material": "polymer",
-        "objects": {
-          "Takedown Lever": "metal",
-          "Magazine Catch": "metal"
-        }
+        "material": "polymer"
       },
       "g_p320_grip_inner": {
         "material": "polymer"
       },
+      "g_p320_takedown_lever": {
+        "material": "metal"
+      },
+      "g_p320_mag_catch": {
+        "material": "metal"
+      },
       "g_p320_slide": {
-        "material": "metal",
-        "objects": {
-          "Rear White Dot": "white",
-          "Front White Dot": "white",
-          "Firing Pin": "steel",
-          "Extractor Spring Guide": "steel"
-        }
+        "material": "metal"
       },
       "g_p320_slide_inner": {
         "material": "metal"
+      },
+      "g_p320_striker": {
+        "material": "steel",
+        "objects": {
+          "Slide Cap": "metal"
+        }
+      },
+      "g_p320_extractor": {
+        "material": "metal",
+        "objects": {
+          "Extractor Spring Guide": "steel"
+        }
+      },
+      "g_p320_front_sight": {
+        "material": "metal",
+        "objects": {
+          "Front White Dot": "white"
+        }
+      },
+      "g_p320_rear_sight": {
+        "material": "metal",
+        "objects": {
+          "Rear White Dot": "white"
+        }
       },
       "g_p320_barrel": {
         "material": "metal",
@@ -204,7 +236,7 @@
     "square_muzzle": true,
     "slices": {
       "Grip Module": {
-        "step_cm": 0.4,
+        "step_cm": 0.25,
         "keep": {
           "g_p320_grip": [
             [
@@ -219,10 +251,10 @@
             ]
           ]
         },
-        "top_level": 3
+        "top_level": 4
       },
       "Slide": {
-        "step_cm": 0.4,
+        "step_cm": 0.18,
         "keep": {
           "g_p320_slide": [
             [
@@ -237,7 +269,7 @@
             ]
           ]
         },
-        "top_level": 4
+        "top_level": 5
       }
     },
     "split": {
@@ -258,10 +290,16 @@
       "g_p320_fcu",
       "g_p320_trigger",
       "g_p320_slide_inner",
+      "g_p320_striker",
       "g_p320_barrel",
-      "g_p320_grip",
-      "g_p320_slide_catch",
       "g_p320_slide",
+      "g_p320_extractor",
+      "g_p320_front_sight",
+      "g_p320_rear_sight",
+      "g_p320_grip",
+      "g_p320_takedown_lever",
+      "g_p320_mag_catch",
+      "g_p320_slide_catch",
       "g_p320_optic_cover",
       "g_p320_optic"
     ],

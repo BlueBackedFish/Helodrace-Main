@@ -170,9 +170,6 @@
     "g_m1911_slide": [
       "Barrel_bushing",
       "Extractor",
-      "Firing_pin",
-      "Firing_pin_spring",
-      "Firing_pin_stop",
       "Rear_sight",
       "Recoil_spring_plug",
       "Slide",
@@ -197,7 +194,11 @@
     ],
     "g_m1911_receiver_inner": [],
     "g_m1911_barrel_inner": [],
-    "g_m1911_slide_inner": []
+    "g_m1911_slide_inner": [
+      "Firing_pin",
+      "Firing_pin_spring",
+      "Firing_pin_stop"
+    ]
   },
   "trace": {
     "materials": {
@@ -412,11 +413,11 @@
         "top_level": 3
       },
       "Slide": {
-        "step_cm": 0.4,
+        "step_cm": 0.18,
         "keep": {
           "g_m1911_slide": [
             [
-              0.17,
+              0.55,
               99
             ]
           ],
@@ -427,7 +428,7 @@
             ]
           ]
         },
-        "top_level": 4
+        "top_level": 5
       }
     },
     "split": {

@@ -315,4 +315,18 @@
   <HDG_Socket_p320_magwell>P320 탄창 삽입구</HDG_Socket_p320_magwell>
   <HDG_Socket_p320_optic>P320 슬라이드 옵틱 컷</HDG_Socket_p320_optic>
   <HDG_Socket_p320_muzzle>P320 총구</HDG_Socket_p320_muzzle>
+  <HDG_Slot_slide_catch>슬라이드 멈치</HDG_Slot_slide_catch>
+  <HDG_Slot_takedown_lever>분해 레버</HDG_Slot_takedown_lever>
+  <HDG_Slot_mag_catch>탄창 멈치</HDG_Slot_mag_catch>
+  <HDG_Slot_firing_pin>공이 / 스트라이커</HDG_Slot_firing_pin>
+  <HDG_Slot_extractor>갈퀴</HDG_Slot_extractor>
+  <HDG_Slot_front_sight>가늠쇠</HDG_Slot_front_sight>
+  <HDG_Slot_rear_sight>가늠자</HDG_Slot_rear_sight>
+  <HDG_Socket_p320_slide_catch>P320 슬라이드 멈치 축</HDG_Socket_p320_slide_catch>
+  <HDG_Socket_p320_takedown_lever>P320 분해 레버 축</HDG_Socket_p320_takedown_lever>
+  <HDG_Socket_p320_mag_catch>P320 탄창 멈치 홈</HDG_Socket_p320_mag_catch>
+  <HDG_Socket_p320_striker>P320 스트라이커 통로</HDG_Socket_p320_striker>
+  <HDG_Socket_p320_extractor>P320 갈퀴 결합부</HDG_Socket_p320_extractor>
+  <HDG_Socket_p320_front_sight>P320 가늠쇠 도브테일</HDG_Socket_p320_front_sight>
+  <HDG_Socket_p320_rear_sight>P320 가늠자 도브테일</HDG_Socket_p320_rear_sight>
 </LanguageData>

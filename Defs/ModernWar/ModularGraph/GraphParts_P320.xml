@@ -4,11 +4,11 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_P320_FCU</defName>
     <label>P320 Fire Control Unit</label>
-    <description>Serialized stainless-steel P320 Fire Control Unit (FCU) housing the striker sear assembly, frame rails, and ambidextrous slide catch lever.</description>
+    <description>Serialized stainless-steel P320 Fire Control Unit (FCU) housing the striker sear assembly and precision frame rails.</description>
     <family>P320</family>
     <slot>receiver</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.14</massKg>
+    <massKg>0.12</massKg>
     <required>true</required>
     <ejectionPort>344,134</ejectionPort>
     <chamberRound>318,109.5</chamberRound>
@@ -21,15 +21,10 @@
         <size>270,53</size>
         <layer>6</layer>
       </li>
-      <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_SlideCatch</texPath>
-        <offset>219,172</offset>
-        <size>130,28</size>
-        <layer>11</layer>
-      </li>
     </layers>
     <sockets>
       <li><type>p320_grip_module</type><point>250,265</point></li>
+      <li><type>p320_slide_catch</type><point>284,186</point></li>
       <li><type>p320_slide</type><point>336,172</point></li>
       <li><type>p320_barrel</type><point>380,145</point></li>
       <li><type>p320_recoil_spring</type><point>446,188</point></li>
@@ -39,13 +34,39 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_SlideCatch</defName>
+    <label>P320 ambidextrous slide catch</label>
+    <description>Low-profile ambidextrous steel slide catch lever pinned to the Fire Control Unit, locking the slide open on an empty magazine.</description>
+    <family>P320</family>
+    <slot>slide_catch</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.02</massKg>
+    <internalStats><operatingReliability>0.001</operatingReliability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_SlideCatch</texPath>
+        <offset>219,172</offset>
+        <size>130,28</size>
+        <layer>11</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_slide_catch</type>
+        <positions>true</positions>
+        <anchor>284,186</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_P320_GripModule</defName>
     <label>P320 Compact grip module</label>
-    <description>Textured polymer P320 Compact grip module with integrated 3-slot Picatinny accessory rail, reversible magazine catch, and takedown lever.</description>
+    <description>Textured polymer P320 Compact grip module with an integrated 3-slot underbarrel Picatinny rail, accepting the drop-in Fire Control Unit.</description>
     <family>P320</family>
     <slot>pistol_grip</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.16</massKg>
+    <massKg>0.14</massKg>
     <required>true</required>
     <internalStats><aimStability>1.5</aimStability></internalStats>
     <layers>
@@ -69,33 +90,89 @@
         <anchor>250,265</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>p320_takedown_lever</type><point>347,190</point></li>
+      <li><type>p320_mag_catch</type><point>254,273</point></li>
+      <li><type>picatinny_handguard_bottom</type><point>468,224</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>(424, 514)</railTrack><trackOriginStep>0</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_TakedownLever</defName>
+    <label>P320 takedown lever</label>
+    <description>Rotating steel takedown lever locking the Fire Control Unit and barrel cam lug into the polymer grip module for tool-free field stripping.</description>
+    <family>P320</family>
+    <slot>takedown_lever</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.02</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_TakedownLever</texPath>
+        <offset>312,174</offset>
+        <size>70,32</size>
+        <layer>10.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_takedown_lever</type>
+        <positions>true</positions>
+        <anchor>347,190</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_MagCatch</defName>
+    <label>P320 magazine catch</label>
+    <description>Reversible triangular magazine release button and spring stop seated in the Compact grip module.</description>
+    <family>P320</family>
+    <slot>mag_catch</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.01</massKg>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_MagCatch</texPath>
+        <offset>242,261</offset>
+        <size>25,25</size>
+        <layer>10.6</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_mag_catch</type>
+        <positions>true</positions>
+        <anchor>254,273</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_P320_Slide</defName>
     <label>P320 RXP Compact slide</label>
-    <description>Nitron-finished stainless steel P320 Compact slide with front and rear serrations, X-RAY3 suppressor-height iron sights, striker assembly, and factory ROMEO1PRO optic cut.</description>
+    <description>Nitron-finished stainless steel P320 Compact slide machined with wide angled front and rear cocking serrations, dovetail sight cuts, and a factory ROMEO1PRO optic cut.</description>
     <family>P320</family>
     <slot>slide</slot>
     <actsAs><li>bolt</li></actsAs>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.31</massKg>
+    <massKg>0.27</massKg>
     <blowback>true</blowback>
     <required>true</required>
-    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
     <internalStats><operatingReliability>0.003</operatingReliability><momentOfInertia>0.002</momentOfInertia><aimSpeed>-0.5</aimSpeed></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_SlideInner</texPath>
-        <offset>134,99</offset>
-        <size>404,110</size>
+        <offset>137,117</offset>
+        <size>401,92</size>
         <layer>8</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Slide</texPath>
-        <offset>134,99</offset>
-        <size>404,110</size>
+        <offset>136,117</offset>
+        <size>402,92</size>
         <layer>9.5</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -108,8 +185,122 @@
       </li>
     </parents>
     <sockets>
+      <li><type>p320_striker</type><point>218,148</point></li>
+      <li><type>p320_extractor</type><point>228,142</point></li>
+      <li><type>p320_front_sight</type><point>514,118</point></li>
+      <li><type>p320_rear_sight</type><point>169,118</point></li>
       <li><type>p320_optic</type><point>239,122</point></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_Striker</defName>
+    <label>P320 striker assembly</label>
+    <description>Spring-loaded stainless striker firing pin and removable rear slide backplate retained inside the P320 slide.</description>
+    <family>P320</family>
+    <slot>firing_pin</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.02</massKg>
+    <required>true</required>
+    <internalStats><operatingReliability>0.002</operatingReliability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_Striker</texPath>
+        <offset>134,125</offset>
+        <size>169,47</size>
+        <layer>8.5</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_striker</type>
+        <positions>true</positions>
+        <anchor>218,148</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_Extractor</defName>
+    <label>P320 extractor assembly</label>
+    <description>External pivoting steel extractor claw and coil spring guide seated in the right wall of the P320 slide.</description>
+    <family>P320</family>
+    <slot>extractor</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.01</massKg>
+    <required>true</required>
+    <internalStats><operatingReliability>0.002</operatingReliability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_Extractor</texPath>
+        <offset>144,131</offset>
+        <size>168,23</size>
+        <layer>9.7</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_extractor</type>
+        <positions>true</positions>
+        <anchor>228,142</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_FrontSight</defName>
+    <label>X-RAY3 suppressor-height front sight</label>
+    <description>High-visibility dovetail steel front blade with bright white aiming dot, tall enough to co-witness through a slide-mounted reflex optic.</description>
+    <family>P320</family>
+    <slot>front_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.01</massKg>
+    <sight><kind>IronFront</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_FrontSight</texPath>
+        <offset>499,99</offset>
+        <size>31,27</size>
+        <layer>9.8</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_front_sight</type>
+        <positions>true</positions>
+        <anchor>514,118</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_P320_RearSight</defName>
+    <label>X-RAY3 suppressor-height rear sight</label>
+    <description>Steel dovetail rear notch sight with dual white reference dots, co-witnessing with the ROMEO1PRO reflex sight.</description>
+    <family>P320</family>
+    <slot>rear_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.01</massKg>
+    <sight><kind>IronRear</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/P320/HDG_P320_RearSight</texPath>
+        <offset>156,99</offset>
+        <size>26,25</size>
+        <layer>9.8</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>p320_rear_sight</type>
+        <positions>true</positions>
+        <anchor>169,118</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

@@ -1,13 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_P320_FCU.label>P320 사격통제유닛(FCU)</HDG_P320_FCU.label>
-  <HDG_P320_FCU.description>스트라이커 시어 뭉치, 프레임 레일, 양손잡이용 슬라이드 멈치가 일체화된 스테인리스 강철 P320 사격통제유닛(FCU)입니다.</HDG_P320_FCU.description>
+  <HDG_P320_FCU.description>스트라이커 시어 뭉치와 정밀 프레임 레일이 일체화된 스테인리스 강철 P320 사격통제유닛(FCU)입니다.</HDG_P320_FCU.description>
+
+  <HDG_P320_SlideCatch.label>P320 양손잡이용 슬라이드 멈치</HDG_P320_SlideCatch.label>
+  <HDG_P320_SlideCatch.description>사격통제유닛(FCU)에 핀으로 결합되어 잔탄 소진 시 슬라이드를 후퇴 고정하는 저프로파일 양손잡이용 강철 슬라이드 멈치입니다.</HDG_P320_SlideCatch.description>
 
   <HDG_P320_GripModule.label>P320 콤팩트 그립 모듈</HDG_P320_GripModule.label>
-  <HDG_P320_GripModule.description>하부 3슬롯 피카티니 레일, 좌우 전환식 탄창 멈치, 분해 레버가 통합된 텍스처드 폴리머 P320 콤팩트 그립 모듈입니다.</HDG_P320_GripModule.description>
+  <HDG_P320_GripModule.description>하부 3슬롯 피카티니 레일이 통합되어 사격통제유닛(FCU)을 그대로 끼워 넣는 텍스처드 폴리머 P320 콤팩트 그립 모듈입니다.</HDG_P320_GripModule.description>
+
+  <HDG_P320_TakedownLever.label>P320 분해 레버</HDG_P320_TakedownLever.label>
+  <HDG_P320_TakedownLever.description>공구 없이 야전 분해가 가능하도록 사격통제유닛과 총열 캠 러그를 그립 모듈에 고정하는 회전식 강철 분해 레버입니다.</HDG_P320_TakedownLever.description>
+
+  <HDG_P320_MagCatch.label>P320 탄창 멈치</HDG_P320_MagCatch.label>
+  <HDG_P320_MagCatch.description>콤팩트 그립 모듈에 장착되는 좌우 전환식 삼각형 탄창 멈치 버튼과 스프링 스톱입니다.</HDG_P320_MagCatch.description>
 
   <HDG_P320_Slide.label>P320 RXP 콤팩트 슬라이드</HDG_P320_Slide.label>
-  <HDG_P320_Slide.description>전후방 세레이션, X-RAY3 하이 프로파일 기계식 조준기, 스트라이커 뭉치, 공장 가공 ROMEO1PRO 옵틱 컷을 갖춘 나이트론 마감 스테인리스 슬라이드입니다.</HDG_P320_Slide.description>
+  <HDG_P320_Slide.description>넓은 사선형 전후방 파지 홈(세레이션), 도브테일 조준기 홈, 공장 가공 ROMEO1PRO 옵틱 컷을 갖춘 나이트론 마감 스테인리스 슬라이드입니다.</HDG_P320_Slide.description>
+
+  <HDG_P320_Striker.label>P320 스트라이커 뭉치</HDG_P320_Striker.label>
+  <HDG_P320_Striker.description>P320 슬라이드 내부에 수납되는 스프링식 스테인리스 스트라이커 공이와 후면 슬라이드 백플레이트입니다.</HDG_P320_Striker.description>
+
+  <HDG_P320_Extractor.label>P320 갈퀴 뭉치</HDG_P320_Extractor.label>
+  <HDG_P320_Extractor.description>P320 슬라이드 우측 벽에 장착되는 외장형 피벗 강철 갈퀴(추출기)와 스프링 가이드입니다.</HDG_P320_Extractor.description>
+
+  <HDG_P320_FrontSight.label>X-RAY3 하이 프로파일 가늠쇠</HDG_P320_FrontSight.label>
+  <HDG_P320_FrontSight.description>슬라이드 장착 반사 조준경과 공조준이 가능한 높은 도브테일 강철 가늠쇠입니다.</HDG_P320_FrontSight.description>
+
+  <HDG_P320_RearSight.label>X-RAY3 하이 프로파일 가늠자</HDG_P320_RearSight.label>
+  <HDG_P320_RearSight.description>ROMEO1PRO 반사 조준경과 공조준되는 2점식 화이트 도트 강철 도브테일 가늠자입니다.</HDG_P320_RearSight.description>
 
   <HDG_P320_Barrel.label>P320 3.9인치 총열</HDG_P320_Barrel.label>
   <HDG_P320_Barrel.description>나이트론 마감과 브라우닝 틸팅 폐쇄 후드를 갖춘 3.9인치 9x19mm 탄소강 콤팩트 총열입니다.</HDG_P320_Barrel.description>

@@ -8,10 +8,16 @@
     <g id="g_p320_fcu"/>
     <g id="g_p320_trigger"/>
     <g id="g_p320_slide_inner"/>
+    <g id="g_p320_striker"/>
     <g id="g_p320_barrel"/>
-    <g id="g_p320_grip"/>
-    <g id="g_p320_slide_catch"/>
     <g id="g_p320_slide"/>
+    <g id="g_p320_extractor"/>
+    <g id="g_p320_front_sight"/>
+    <g id="g_p320_rear_sight"/>
+    <g id="g_p320_grip"/>
+    <g id="g_p320_takedown_lever"/>
+    <g id="g_p320_mag_catch"/>
+    <g id="g_p320_slide_catch"/>
     <g id="g_p320_optic_cover"/>
     <g id="g_p320_optic"/>
   </g>

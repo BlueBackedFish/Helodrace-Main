@@ -1,4 +1,4 @@
-"""Write the modular Sig Sauer P320 RXP Compact graph part Defs from
+"""Write the modular Sig Sauer P320 RXP Compact graph part Defs (16 separate parts) from
 Textures/Weapons/ModularGraph/P320/manifest.json.
 
 Usage:
@@ -23,8 +23,8 @@ MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "P320"
 
 # Draw order on the 640x490 P320 RXP Compact canvas (higher layers cover lower ones).
-# Slide near wall sits above the grip module and barrel; slide_inner sits behind the barrel so
-# the chamber hood is visible through the closed ejection port.
+# Slide sits above barrel (9) and BELOW polymer grip module (10) so the front lower recoil lug
+# tucks cleanly inside the grip module's dust cover.
 LAYER = {
     "grip_inner": 1,
     "follower": 2,
@@ -34,9 +34,15 @@ LAYER = {
     "fcu": 6,
     "trigger": 7,
     "slide_inner": 8,
+    "striker": 8.5,
     "barrel": 9,
     "slide": 9.5,
+    "extractor": 9.7,
+    "front_sight": 9.8,
+    "rear_sight": 9.8,
     "grip": 10,
+    "takedown_lever": 10.5,
+    "mag_catch": 10.6,
     "slide_catch": 11,
     "optic_cover": 12,
     "optic": 13,
@@ -50,11 +56,17 @@ MUZZLE = (537.9, 145)
 TRIGGER_SEAT = (315.6, 207.8)
 GRIP_SEAT = (250, 265)
 MAGWELL = (226, 205)
+SLIDE_CATCH_SEAT = (284, 186)
+TAKEDOWN_SEAT = (347, 190)
+MAG_CATCH_SEAT = (254, 273)
+STRIKER_SEAT = (218, 148)
+EXTRACTOR_SEAT = (228, 142)
+FRONT_SIGHT_SEAT = (514, 118)
+REAR_SIGHT_SEAT = (169, 118)
 OPTIC_SEAT = (239, 122)
+BOTTOM_RAIL_SEAT = (468, 224)
 
 EJECTION_PORT = (344, 134)
-# Top-left of unrotated 24x71 9x19mm bullet quad so rotated horizontal 71x24 round sits
-# centered at (330, 145) in the chamber and (236, 188) at the top of the magazine.
 CHAMBER_ROUND = (318, 109.5)
 MAGAZINE_ROUND = (224, 152.5)
 FIRING_HAND = (206, 260)
@@ -72,16 +84,16 @@ PARTS = [
         defName="HDG_P320_FCU",
         slot="receiver",
         required=True,
-        massKg=0.14,
+        massKg=0.12,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="P320 Fire Control Unit",
-        description="Serialized stainless-steel P320 Fire Control Unit (FCU) housing the striker sear assembly, frame rails, and ambidextrous slide catch lever.",
+        description="Serialized stainless-steel P320 Fire Control Unit (FCU) housing the striker sear assembly and precision frame rails.",
         layers=[
             L("g_p320_fcu", "fcu"),
-            L("g_p320_slide_catch", "slide_catch"),
         ],
         sockets=[
             S("p320_grip_module", GRIP_SEAT),
+            S("p320_slide_catch", SLIDE_CATCH_SEAT),
             S("p320_slide", SLIDE_SEAT),
             S("p320_barrel", BARREL_SEAT),
             S("p320_recoil_spring", RECOIL_SPRING_SEAT),
@@ -94,45 +106,163 @@ PARTS = [
         internalStats=dict(aimStability=1.0),
     ),
 
-    # ---- polymer Compact grip module with 3-slot Picatinny rail, takedown lever & mag catch
+    # ---- ambidextrous slide catch lever (mounted on FCU)
+    dict(
+        defName="HDG_P320_SlideCatch",
+        slot="slide_catch",
+        required=False,
+        massKg=0.02,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="P320 ambidextrous slide catch",
+        description="Low-profile ambidextrous steel slide catch lever pinned to the Fire Control Unit, locking the slide open on an empty magazine.",
+        layers=[
+            L("g_p320_slide_catch", "slide_catch"),
+        ],
+        parents=[P("p320_slide_catch", SLIDE_CATCH_SEAT, True)],
+        internalStats=dict(operatingReliability=0.001),
+    ),
+
+    # ---- polymer Compact grip module with 3-slot Picatinny accessory rail
     dict(
         defName="HDG_P320_GripModule",
         slot="pistol_grip",
         required=True,
-        massKg=0.16,
+        massKg=0.14,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="P320 Compact grip module",
-        description="Textured polymer P320 Compact grip module with integrated 3-slot Picatinny accessory rail, reversible magazine catch, and takedown lever.",
+        description="Textured polymer P320 Compact grip module with an integrated 3-slot underbarrel Picatinny rail, accepting the drop-in Fire Control Unit.",
         layers=[
             L("g_p320_grip_inner", "grip_inner"),
             L("g_p320_grip", "grip"),
         ],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
+        sockets=[
+            S("p320_takedown_lever", TAKEDOWN_SEAT),
+            S("p320_mag_catch", MAG_CATCH_SEAT),
+            S("picatinny_handguard_bottom", BOTTOM_RAIL_SEAT, stepPixels=24, minStep=-1, maxStep=1,
+              railTrack=(424, 514), trackOriginStep=0),
+        ],
         internalStats=dict(aimStability=1.5),
     ),
 
-    # ---- Nitron stainless-steel Compact slide with X-RAY3 suppressor-height iron sights & optic cut
+    # ---- rotating takedown lever
+    dict(
+        defName="HDG_P320_TakedownLever",
+        slot="takedown_lever",
+        required=True,
+        massKg=0.02,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="P320 takedown lever",
+        description="Rotating steel takedown lever locking the Fire Control Unit and barrel cam lug into the polymer grip module for tool-free field stripping.",
+        layers=[
+            L("g_p320_takedown_lever", "takedown_lever"),
+        ],
+        parents=[P("p320_takedown_lever", TAKEDOWN_SEAT, True)],
+    ),
+
+    # ---- reversible magazine catch & stop
+    dict(
+        defName="HDG_P320_MagCatch",
+        slot="mag_catch",
+        required=True,
+        massKg=0.01,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="P320 magazine catch",
+        description="Reversible triangular magazine release button and spring stop seated in the Compact grip module.",
+        layers=[
+            L("g_p320_mag_catch", "mag_catch"),
+        ],
+        parents=[P("p320_mag_catch", MAG_CATCH_SEAT, True)],
+    ),
+
+    # ---- Nitron stainless-steel Compact slide with front/rear angled serrations & optic cut
     dict(
         defName="HDG_P320_Slide",
         slot="slide",
         actsAs=["bolt"],
         required=True,
-        massKg=0.31,
+        massKg=0.27,
         blowback=True,
         requiredResearch=["HelodHighAutomaticRifle"],
         label="P320 RXP Compact slide",
-        description="Nitron-finished stainless steel P320 Compact slide with front and rear serrations, X-RAY3 suppressor-height iron sights, striker assembly, and factory ROMEO1PRO optic cut.",
+        description="Nitron-finished stainless steel P320 Compact slide machined with wide angled front and rear cocking serrations, dovetail sight cuts, and a factory ROMEO1PRO optic cut.",
         layers=[
             L("g_p320_slide_inner", "slide_inner", "BoltCarrier"),
             L("g_p320_slide", "slide", "BoltCarrier"),
         ],
         parents=[P("p320_slide", SLIDE_SEAT, True)],
         sockets=[
+            S("p320_striker", STRIKER_SEAT),
+            S("p320_extractor", EXTRACTOR_SEAT),
+            S("p320_front_sight", FRONT_SIGHT_SEAT),
+            S("p320_rear_sight", REAR_SIGHT_SEAT),
             S("p320_optic", OPTIC_SEAT),
         ],
-        sight="IronFront",
-        ironPair=True,
         internalStats=dict(operatingReliability=0.003, momentOfInertia=0.002, aimSpeed=-0.5),
+    ),
+
+    # ---- striker & rear slide cover plate assembly (rides inside slide!)
+    dict(
+        defName="HDG_P320_Striker",
+        slot="firing_pin",
+        required=True,
+        massKg=0.02,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="P320 striker assembly",
+        description="Spring-loaded stainless striker firing pin and removable rear slide backplate retained inside the P320 slide.",
+        layers=[
+            L("g_p320_striker", "striker", "BoltCarrier"),
+        ],
+        parents=[P("p320_striker", STRIKER_SEAT, True)],
+        internalStats=dict(operatingReliability=0.002),
+    ),
+
+    # ---- external extractor & spring guide (rides on slide!)
+    dict(
+        defName="HDG_P320_Extractor",
+        slot="extractor",
+        required=True,
+        massKg=0.01,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="P320 extractor assembly",
+        description="External pivoting steel extractor claw and coil spring guide seated in the right wall of the P320 slide.",
+        layers=[
+            L("g_p320_extractor", "extractor", "BoltCarrier"),
+        ],
+        parents=[P("p320_extractor", EXTRACTOR_SEAT, True)],
+        internalStats=dict(operatingReliability=0.002),
+    ),
+
+    # ---- X-RAY3 suppressor-height front iron sight (rides on slide!)
+    dict(
+        defName="HDG_P320_FrontSight",
+        slot="front_sight",
+        required=False,
+        massKg=0.01,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="X-RAY3 suppressor-height front sight",
+        description="High-visibility dovetail steel front blade with bright white aiming dot, tall enough to co-witness through a slide-mounted reflex optic.",
+        layers=[
+            L("g_p320_front_sight", "front_sight", "BoltCarrier"),
+        ],
+        parents=[P("p320_front_sight", FRONT_SIGHT_SEAT, True)],
+        sight="IronFront",
+    ),
+
+    # ---- X-RAY3 suppressor-height rear iron sight (rides on slide!)
+    dict(
+        defName="HDG_P320_RearSight",
+        slot="rear_sight",
+        required=False,
+        massKg=0.01,
+        requiredResearch=["HelodHighAutomaticRifle"],
+        label="X-RAY3 suppressor-height rear sight",
+        description="Steel dovetail rear notch sight with dual white reference dots, co-witnessing with the ROMEO1PRO reflex sight.",
+        layers=[
+            L("g_p320_rear_sight", "rear_sight", "BoltCarrier"),
+        ],
+        parents=[P("p320_rear_sight", REAR_SIGHT_SEAT, True)],
+        sight="IronRear",
     ),
 
     # ---- 3.9-inch 9x19mm carbon-steel barrel

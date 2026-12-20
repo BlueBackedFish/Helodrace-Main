@@ -125,7 +125,10 @@
         <key>receiver</key>
         <slots>
           <li>receiver</li>
+          <li>slide_catch</li>
           <li>slide</li>
+          <li>firing_pin</li>
+          <li>extractor</li>
           <li>recoil_spring</li>
           <li>trigger_group</li>
           <li>magazine</li>
@@ -142,12 +145,17 @@
         <key>optics</key>
         <slots>
           <li>optic</li>
+          <li>front_sight</li>
+          <li>rear_sight</li>
         </slots>
       </li>
       <li>
         <key>furniture</key>
         <slots>
           <li>pistol_grip</li>
+          <li>takedown_lever</li>
+          <li>mag_catch</li>
+          <li>rail_handguard_bottom</li>
         </slots>
       </li>
       <li>
@@ -164,6 +172,22 @@
           <li>pistol_grip</li>
           <li>slide</li>
         </fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>firing_pin</slot>
+        <fades>
+          <li>slide</li>
+        </fades>
+        <demo>BoltCycle</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>extractor</slot>
+        <fades>
+          <li>slide</li>
+        </fades>
+        <demo>BoltCycle</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
@@ -200,8 +224,15 @@
     </inspectPoses>
     <defaultParts>
       <li>HDG_P320_FCU</li>
+      <li>HDG_P320_SlideCatch</li>
       <li>HDG_P320_GripModule</li>
+      <li>HDG_P320_TakedownLever</li>
+      <li>HDG_P320_MagCatch</li>
       <li>HDG_P320_Slide</li>
+      <li>HDG_P320_Striker</li>
+      <li>HDG_P320_Extractor</li>
+      <li>HDG_P320_FrontSight</li>
+      <li>HDG_P320_RearSight</li>
       <li>HDG_P320_Barrel</li>
       <li>HDG_P320_RecoilSpring</li>
       <li>HDG_P320_Trigger</li>

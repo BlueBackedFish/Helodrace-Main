@@ -315,4 +315,18 @@
   <HDG_Socket_p320_magwell>P320 magazine well</HDG_Socket_p320_magwell>
   <HDG_Socket_p320_optic>P320 slide optic cut</HDG_Socket_p320_optic>
   <HDG_Socket_p320_muzzle>P320 muzzle</HDG_Socket_p320_muzzle>
+  <HDG_Slot_slide_catch>Slide catch</HDG_Slot_slide_catch>
+  <HDG_Slot_takedown_lever>Takedown lever</HDG_Slot_takedown_lever>
+  <HDG_Slot_mag_catch>Magazine catch</HDG_Slot_mag_catch>
+  <HDG_Slot_firing_pin>Striker / Firing pin</HDG_Slot_firing_pin>
+  <HDG_Slot_extractor>Extractor</HDG_Slot_extractor>
+  <HDG_Slot_front_sight>Front sight</HDG_Slot_front_sight>
+  <HDG_Slot_rear_sight>Rear sight</HDG_Slot_rear_sight>
+  <HDG_Socket_p320_slide_catch>P320 slide catch pin</HDG_Socket_p320_slide_catch>
+  <HDG_Socket_p320_takedown_lever>P320 takedown lever bore</HDG_Socket_p320_takedown_lever>
+  <HDG_Socket_p320_mag_catch>P320 magazine catch slot</HDG_Socket_p320_mag_catch>
+  <HDG_Socket_p320_striker>P320 striker channel</HDG_Socket_p320_striker>
+  <HDG_Socket_p320_extractor>P320 extractor pocket</HDG_Socket_p320_extractor>
+  <HDG_Socket_p320_front_sight>P320 front sight dovetail</HDG_Socket_p320_front_sight>
+  <HDG_Socket_p320_rear_sight>P320 rear sight dovetail</HDG_Socket_p320_rear_sight>
 </LanguageData>

@@ -122,7 +122,7 @@ PARTS = [
         description="Blued steel pistol slide riding above the frame rails, with fixed GI iron sights, barrel bushing, firing pin assembly, and right-side ejection port.",
         layers=[
             L("g_m1911_slide_inner", "slide_inner", "BoltCarrier"),
-            L("g_m1911_slide", "slide_lower", "BoltCarrier", sourceRect=(0, 72, 489, 29)),
+            L("g_m1911_slide", "slide_lower", "BoltCarrier", sourceRect=(0, 72, 489, 26)),
             L("g_m1911_slide", "slide", "BoltCarrier", sourceRect=(0, 0, 489, 72)),
         ],
         parents=[P("m1911_slide", SLIDE_SEAT, True)],
