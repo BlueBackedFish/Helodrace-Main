@@ -99,6 +99,8 @@
     <casingRotation>90</casingRotation>
     <casingSize>34,56</casingSize>
     <casingSourceRect>113,103,30,50</casingSourceRect>
+    <ejectionStyle>ManualRight</ejectionStyle>
+    <ejectOnReloadOnly>true</ejectOnReloadOnly>
     <chamberLayer>5.5</chamberLayer>
     <loadRoundLayer>7.5</loadRoundLayer>
     <loadRounds>
