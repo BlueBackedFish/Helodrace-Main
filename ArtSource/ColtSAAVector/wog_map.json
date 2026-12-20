@@ -271,12 +271,6 @@
           "ejector_housing"
         ]
       },
-      "g_coltsaa_cylinder": {
-        "material": "metal",
-        "cylinders": [
-          "cylinder"
-        ]
-      },
       "g_coltsaa_frame": {}
     },
     "fit_arcs": true,
@@ -448,7 +442,7 @@
     "backstrap": 2,
     "hammer": 3,
     "trigger": 3,
-    "gate": 4,
+    "gate": 2,
     "ejector_head": 4,
     "ejector_rod": 3
   },
