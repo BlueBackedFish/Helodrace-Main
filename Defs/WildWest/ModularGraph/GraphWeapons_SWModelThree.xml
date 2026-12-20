@@ -101,8 +101,8 @@
     <casingSourceRect>113,103,30,50</casingSourceRect>
     <ejectionStyle>TopUp</ejectionStyle>
     <ejectOnReloadOnly>true</ejectOnReloadOnly>
-    <chamberLayer>5.5</chamberLayer>
-    <loadRoundLayer>7.5</loadRoundLayer>
+    <chamberLayer>4.5</chamberLayer>
+    <loadRoundLayer>4.5</loadRoundLayer>
     <loadRounds>
       <li><projectile>HD_Bullet_44Vesenican_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_44Rimfire</texPath><size>34,85</size><sourceRect>113,90,30,76</sourceRect></li>
     </loadRounds>

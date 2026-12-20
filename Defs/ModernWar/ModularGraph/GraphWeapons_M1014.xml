@@ -122,7 +122,7 @@
     <casingSize>56,168</casingSize>
     <casingSourceRect>103,53,50,150</casingSourceRect>
     <chamberLayer>14.5</chamberLayer>
-    <loadRoundLayer>19.5</loadRoundLayer>
+    <loadRoundLayer>13.5</loadRoundLayer>
     <loadRounds>
       <li><projectile>HD_Bullet_12Gauge00Buck_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_12Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
     </loadRounds>
