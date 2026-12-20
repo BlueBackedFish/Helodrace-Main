@@ -1,17 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<rect x="109.00" y="53.00" width="38.00" height="7.00" fill="#481013"/>
-<rect x="113.18" y="53.00" width="29.64" height="7.00" fill="#5a1418"/>
-<rect x="120.78" y="53.00" width="14.44" height="7.00" fill="#6c2d31"/>
-<rect x="106.50" y="59.00" width="43.00" height="100.00" fill="#63171b"/>
-<rect x="111.23" y="59.00" width="33.54" height="100.00" fill="#7c1d22"/>
-<rect x="119.83" y="59.00" width="16.34" height="100.00" fill="#8a353a"/>
-<rect x="114.20" y="62.00" width="1.6" height="94.00" fill="#6b191d"/>
-<rect x="122.20" y="62.00" width="1.6" height="94.00" fill="#6b191d"/>
-<rect x="132.20" y="62.00" width="1.6" height="94.00" fill="#6b191d"/>
-<rect x="140.20" y="62.00" width="1.6" height="94.00" fill="#6b191d"/>
-<rect x="106.50" y="81.00" width="43.00" height="18.00" fill="#181a1d"/>
-<rect x="111.23" y="81.00" width="33.54" height="18.00" fill="#1e2024"/>
-<rect x="119.83" y="81.00" width="16.34" height="18.00" fill="#36383c"/>
+<rect x="109.00" y="53.00" width="38.00" height="7.00" fill="#460e13"/>
+<rect x="113.18" y="53.00" width="29.64" height="7.00" fill="#581218"/>
+<rect x="120.78" y="53.00" width="14.44" height="7.00" fill="#6a2c31"/>
+<rect x="106.50" y="59.00" width="43.00" height="100.00" fill="#62151b"/>
+<rect x="111.23" y="59.00" width="33.54" height="100.00" fill="#7a1a22"/>
+<rect x="119.83" y="59.00" width="16.34" height="100.00" fill="#88333a"/>
+<rect x="114.20" y="62.00" width="1.6" height="94.00" fill="#69161d"/>
+<rect x="122.20" y="62.00" width="1.6" height="94.00" fill="#69161d"/>
+<rect x="132.20" y="62.00" width="1.6" height="94.00" fill="#69161d"/>
+<rect x="140.20" y="62.00" width="1.6" height="94.00" fill="#69161d"/>
 <rect x="106.00" y="159.00" width="44.00" height="37.00" fill="#aa8411"/>
 <rect x="110.84" y="159.00" width="34.32" height="37.00" fill="#d5a515"/>
 <rect x="119.64" y="159.00" width="16.72" height="37.00" fill="#daaf2e"/>

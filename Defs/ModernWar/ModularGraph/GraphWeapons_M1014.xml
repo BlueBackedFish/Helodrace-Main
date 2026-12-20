@@ -126,10 +126,14 @@
     <loadRounds>
       <li><projectile>HD_Bullet_12Gauge00Buck_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
       <li><projectile>HD_Bullet_12ga000Buck_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12ga000Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+      <li><projectile>HD_Bullet_12gaNo1Buck_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo1Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+      <li><projectile>HD_Bullet_12gaNo4Buck_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo4Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
       <li><projectile>HD_Bullet_12gaSlug_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSlug</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+      <li><projectile>HD_Bullet_12gaAPSlug_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaAPSlug</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
       <li><projectile>HD_Bullet_12gaBuckAndBall_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaBuckAndBall</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
       <li><projectile>HD_Bullet_12gaTSSBirdshot_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaTSSBirdshot</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
-      <li><projectile>HD_Bullet_12gaX12_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</texPath><size>66,167.8</size><sourceRect>92,53,72,150</sourceRect></li>
+      <li><projectile>HD_Bullet_12gaSingleFlechette_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSingleFlechette</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+      <li><projectile>HD_Bullet_12gaX12_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
     </loadRounds>
     <!-- HDG_Cartridge_12ga_00Buck (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
@@ -184,12 +188,16 @@
     </slotGroups>
     <defaultAmmo>HD_Ammunition_12ga00Buck_Ammo</defaultAmmo>
     <ammunition>
-      <li><ammo>HD_Ammunition_12ga00Buck_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck</roundTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_12ga000Buck_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga000Buck</roundTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_12gaSlug_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSlug</roundTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_12gaBuckAndBall_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaBuckAndBall</roundTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_12gaTSSBirdshot_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaTSSBirdshot</roundTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_12gaX12_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</roundTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>66,168</roundSize><roundSourceRect>92,53,72,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12ga00Buck_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_00Buck</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12ga000Buck_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga000Buck</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_000Buck</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaNo1Buck_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo1Buck</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_No1Buck</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaNo4Buck_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo4Buck</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_No4Buck</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaSlug_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSlug</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_Slug</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaAPSlug_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaAPSlug</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_APSlug</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaBuckAndBall_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaBuckAndBall</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_BuckAndBall</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaTSSBirdshot_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaTSSBirdshot</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_TSSBirdshot</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaSingleFlechette_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSingleFlechette</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_SingleFlechette</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaX12_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_X12</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
     </ammunition>
     <inspectPoses>
       <li>

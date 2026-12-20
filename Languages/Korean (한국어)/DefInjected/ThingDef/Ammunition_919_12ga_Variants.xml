@@ -45,6 +45,22 @@
   <HD_Ammunition_12gaTSSBirdshot_Ammo.label>12게이지 TSS 버드샷</HD_Ammunition_12gaTSSBirdshot_Ammo.label>
   <HD_Ammunition_12gaTSSBirdshot_Ammo.description>초고밀도 텅스텐 합금(TSS) 미세 산탄 18발을 촘촘히 뿌려 빠른 표적과 경장갑 표적에 높은 명중률과 관통력을 발휘하는 산탄입니다.</HD_Ammunition_12gaTSSBirdshot_Ammo.description>
 
+  <HD_Bullet_12gaNo1Buck_Proj.label>12게이지 #1 벅샷 산탄</HD_Bullet_12gaNo1Buck_Proj.label>
+  <HD_Ammunition_12gaNo1Buck_Ammo.label>12게이지 #1 벅샷</HD_Ammunition_12gaNo1Buck_Ammo.label>
+  <HD_Ammunition_12gaNo1Buck_Ammo.description>직경 7.6mm #1 벅샷 16발을 장전해 근거리 명중률과 상처 체적을 극대화한 전투용 산탄입니다.</HD_Ammunition_12gaNo1Buck_Ammo.description>
+
+  <HD_Bullet_12gaNo4Buck_Proj.label>12게이지 #4 벅샷 산탄</HD_Bullet_12gaNo4Buck_Proj.label>
+  <HD_Ammunition_12gaNo4Buck_Ammo.label>12게이지 #4 벅샷</HD_Ammunition_12gaNo4Buck_Ammo.label>
+  <HD_Ammunition_12gaNo4Buck_Ammo.description>직경 6.1mm #4 벅샷 20발을 촘촘히 장전해 실내전과 비장갑 표적 제압에 특화된 방어용 산탄입니다.</HD_Ammunition_12gaNo4Buck_Ammo.description>
+
+  <HD_Bullet_12gaSingleFlechette_Proj.label>12게이지 단일 플레셰트 탄두</HD_Bullet_12gaSingleFlechette_Proj.label>
+  <HD_Ammunition_12gaSingleFlechette_Ammo.label>12게이지 단일 플레셰트탄 (AP)</HD_Ammunition_12gaSingleFlechette_Ammo.label>
+  <HD_Ammunition_12gaSingleFlechette_Ammo.description>이탈피(사보)에 담긴 고속 익안정 강철 플레셰트 1발을 발사해 원거리 중장갑 표적을 관통하는 12게이지 철갑탄입니다.</HD_Ammunition_12gaSingleFlechette_Ammo.description>
+
+  <HD_Bullet_12gaAPSlug_Proj.label>12게이지 철갑 슬러그 탄두</HD_Bullet_12gaAPSlug_Proj.label>
+  <HD_Ammunition_12gaAPSlug_Ammo.label>12게이지 철갑 슬러그탄 (AP)</HD_Ammunition_12gaAPSlug_Ammo.label>
+  <HD_Ammunition_12gaAPSlug_Ammo.description>일반 납 슬러그가 뭉개지는 방탄판과 경장갑 차량 문을 관통하도록 경화 강철 코어를 결합한 12게이지 대구경 철갑 슬러그탄입니다.</HD_Ammunition_12gaAPSlug_Ammo.description>
+
   <HD_Bullet_12gaX12_Proj.label>12게이지 X12 전기충격탄두</HD_Bullet_12gaX12_Proj.label>
   <HD_Ammunition_12gaX12_Ammo.label>12게이지 X12 비살상 전기충격탄</HD_Ammunition_12gaX12_Ammo.label>
   <HD_Ammunition_12gaX12_Ammo.description>12게이지 산탄총에서 발사되는 무선 전기충격 발사체(XREP)입니다. 전방 전극이 표적에 꽂혀 고압 전류로 제압하고 전자장비를 교란합니다.</HD_Ammunition_12gaX12_Ammo.description>

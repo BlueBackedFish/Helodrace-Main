@@ -1,8 +1,9 @@
-"""12-gauge (2-3/4" / 70mm) shotgun shell texture generator (00Buck, 000Buck, Slug, BuckAndBall, TSSBirdshot)
-plus conversion of the user's custom TASER X12 XREP vector (C:/Users/human/Documents/GitHub/.texture/x12.svg).
-
-Canvas: 256x256, shell centered at (128, 128), size ~48x150 px (matching M1014 loadRounds sourceRect 104,53,48,150).
-Flat 3-step curved cel shading (no outlines, no gradients, no blur) matching Ammo919 / Ammo556 style.
+"""12-gauge (2-3/4" / 70mm) shotgun shell & spent-casing generator:
+  - Clean solid civilian/tactical hull colors (NO bands/stripes!)
+  - Uses the user's ArtSource/Ammo12ga/output/HD_Bullet_12X12.svg directly for TASER X12 XREP
+  - Generates 10 shell types: 00Buck, 000Buck, No1Buck, No4Buck, Slug, APSlug, BuckAndBall, TSSBirdshot, SingleFlechette, X12
+  - Generates matching spent casings (Textures/Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_<type>.png)
+    plus nickel-plated 9mm spent casing (HD_Shell_919_Nickel.png) for Gold Dot / HST / Critical Duty!
 
 Usage:
     python ArtSource/Ammo12ga/make_ammo12ga.py
@@ -10,24 +11,25 @@ Usage:
 import os
 import shutil
 import subprocess
+import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(HERE, "output")
 MOD_AMMO_DIR = os.path.join(REPO, "Textures", "Weapons", "Modular", "Ammunition")
+SHELL_DIR = os.path.join(MOD_AMMO_DIR, "Shell")
 UI_ROUNDS_DIR = os.path.join(REPO, "Textures", "UI", "MixedAmmo", "Rounds")
-X12_SVG = r"C:\Users\human\Documents\GitHub\.texture\x12.svg"
+USER_X12_SVG = os.path.join(OUT, "HD_Bullet_12X12.svg")
 INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
 
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(SHELL_DIR, exist_ok=True)
 
-# 12ga shell dimensions on 256x256 canvas (centered at x=128, y=53..203 -> h=150, body w=44, rim w=48)
 CX = 128.0
 Y_BOT = 203.0
 Y_TOP = 53.0
 RIM_H = 7.0
-BRASS_H = 38.0    # high-brass head height
 RIM_R = 24.0
 BODY_R = 21.5
 
@@ -50,46 +52,41 @@ def band_rect(x0, y0, w, h, base_hex, out_lines):
         bw = w * k
         out_lines.append(f'<rect x="{cx - bw * 0.5:.2f}" y="{y0:.2f}" width="{bw:.2f}" height="{h:.2f}" fill="{tone(base_hex, fct)}"/>')
 
-# Distinct real-world 12-gauge shell hull colors & bands:
+# Pure solid hull colors (NO bands/stripes — civilian/tactical 12ga shell style!)
 SHELLS = {
-    # Classic red tactical 00 Buckshot hull with brass head
-    "00Buck":      dict(hull="b82522", brass="d5a515", band=None, crimp="8d1c19", high_brass=38),
-    # Dark crimson / black-band heavy 000 Buckshot magnum hull
-    "000Buck":     dict(hull="7c1d22", brass="d5a515", band=("1e2024", 18), crimp="5a1418", high_brass=44),
-    # Forest green / dark green rifled Foster/Brenneke Slug hull with silver-gray slug roll-crimp top
-    "Slug":        dict(hull="2d6b3c", brass="d5a515", band=("d4d8de", 14), crimp="7e858f", high_brass=42, roll_slug=True),
-    # Matte black tactical Buck & Ball hull with amber/gold identification band
-    "BuckAndBall": dict(hull="2b2f36", brass="d5a515", band=("d69224", 16), crimp="1e2126", high_brass=42),
-    # Tungsten Super Shot (TSS) Birdshot: steel-blue / tungsten-gray hull with gold TSS band
-    "TSSBirdshot": dict(hull="3a5270", brass="c8ccd2", band=("c99a2e", 14), crimp="2a3c52", high_brass=36),
+    "00Buck":          dict(hull="b82522", brass="d5a515", crimp="8d1c19", high_brass=38),
+    "000Buck":         dict(hull="7a1a22", brass="d5a515", crimp="581218", high_brass=44),
+    "No1Buck":         dict(hull="c9541c", brass="d5a515", crimp="983d14", high_brass=38),
+    "No4Buck":         dict(hull="c78b28", brass="d5a515", crimp="96661c", high_brass=36),
+    "Slug":            dict(hull="2d6b3c", brass="d5a515", crimp="7e858f", high_brass=42, roll_slug=True),
+    "APSlug":          dict(hull="565e68", brass="c8ccd2", crimp="2d3238", high_brass=46, roll_slug=True),
+    "BuckAndBall":     dict(hull="2a2e35", brass="d5a515", crimp="1d2025", high_brass=42),
+    "TSSBirdshot":     dict(hull="34577c", brass="c8ccd2", crimp="26415e", high_brass=36),
+    "SingleFlechette": dict(hull="5b6638", brass="d5a515", crimp="434b28", high_brass=44),
 }
 
-def shell_group(c, dx=0.0):
+def shell_group(c, dx=0.0, spent=False):
     lines = []
     cx = CX + dx
     bh = c["high_brass"]
-    hull_y = Y_TOP + 6
+    hull_y = Y_TOP + (3 if spent else 6)
     hull_h = (Y_BOT - bh) - hull_y
-    # 1. Crimp top (slightly tapered star crimp or recessed lead slug roll crimp)
-    if c.get("roll_slug"):
-        # Exposed lead slug nose peeking slightly inside roll-crimped mouth
+    if spent:
+        # Spent hull: slightly flared open mouth (dark hollow interior) + full-length unfolded plastic hull
+        band_rect(cx - BODY_R - 0.5, Y_TOP, (BODY_R + 0.5) * 2, 5, c["hull"], lines)
+        lines.append(f'<rect x="{cx - BODY_R + 3:.2f}" y="{Y_TOP + 1:.2f}" width="{(BODY_R - 3) * 2:.2f}" height="3.5" fill="#181a1e"/>')
+    elif c.get("roll_slug"):
         band_rect(cx - BODY_R + 4, Y_TOP, (BODY_R - 4) * 2, 10, c["crimp"], lines)
         band_rect(cx - BODY_R, Y_TOP + 6, BODY_R * 2, 7, c["hull"], lines)
     else:
         band_rect(cx - BODY_R + 2.5, Y_TOP, (BODY_R - 2.5) * 2, 7, c["crimp"], lines)
-    # 2. Ribbed plastic hull body
+
     band_rect(cx - BODY_R, hull_y, BODY_R * 2, hull_h, c["hull"], lines)
-    # Subtle vertical hull rib lines
     for rx in (-13, -5, 5, 13):
         lines.append(f'<rect x="{cx + rx - 0.8:.2f}" y="{hull_y + 3:.2f}" width="1.6" height="{hull_h - 6:.2f}" fill="{tone(c["hull"], 0.86)}"/>')
-    # Optional identification color band
-    if c["band"]:
-        bcol, bheight = c["band"]
-        band_rect(cx - BODY_R, hull_y + 22, BODY_R * 2, bheight, bcol, lines)
-    # 3. High-brass head
+
     brass_y = Y_BOT - bh
     band_rect(cx - BODY_R - 0.5, brass_y, (BODY_R + 0.5) * 2, bh - RIM_H, c["brass"], lines)
-    # 4. Rim flange at bottom
     band_rect(cx - RIM_R, Y_BOT - RIM_H, RIM_R * 2, RIM_H, c["brass"], lines)
     return lines
 
@@ -118,63 +115,86 @@ def sync_ui_round(src_png, ui_dst_png):
 
 def main():
     actions = []
-    pairs = []
+    bullet_pairs = []
+    ammo_pairs = []
+    shell_pairs = []
+
     for name, cfg in SHELLS.items():
         # Single shell (HD_Bullet_12ga*)
         bsvg = os.path.join(OUT, f"HD_Bullet_12ga{name}.svg")
         bpng = os.path.join(OUT, f"HD_Bullet_12ga{name}.png")
-        write_svg(bsvg, shell_group(cfg, 0.0))
+        write_svg(bsvg, shell_group(cfg, 0.0, spent=False))
         actions.append(f"file-open:{bsvg};export-area-page;export-width:256;export-type:png;export-filename:{bpng};export-do;file-close")
-        pairs.append((f"HD_Bullet_12ga{name}.png", bpng, True))
+        bullet_pairs.append((f"HD_Bullet_12ga{name}.png", bpng))
 
         # 3-shell bundle icon (HD_Ammunition_12ga*)
         asvg = os.path.join(OUT, f"HD_Ammunition_12ga{name}.svg")
         apng = os.path.join(OUT, f"HD_Ammunition_12ga{name}.png")
         bundle = []
         for dx in (-56.0, 0.0, 56.0):
-            bundle.extend(shell_group(cfg, dx))
+            bundle.extend(shell_group(cfg, dx, spent=False))
         write_svg(asvg, bundle)
         actions.append(f"file-open:{asvg};export-area-page;export-width:256;export-type:png;export-filename:{apng};export-do;file-close")
-        pairs.append((f"HD_Ammunition_12ga{name}.png", apng, False))
+        ammo_pairs.append((f"HD_Ammunition_12ga{name}.png", apng))
+
+        # Matching spent casing (HD_Shell_12ga_<name>.png)
+        ssvg = os.path.join(OUT, f"HD_Shell_12ga_{name}.svg")
+        spng = os.path.join(OUT, f"HD_Shell_12ga_{name}.png")
+        write_svg(ssvg, shell_group(cfg, 0.0, spent=True))
+        actions.append(f"file-open:{ssvg};export-area-page;export-width:256;export-type:png;export-filename:{spng};export-do;file-close")
+        shell_pairs.append((f"HD_Shell_12ga_{name}.png", spng))
+
+    # X12 spent translucent/black-base hull casing
+    x12_shell_cfg = dict(hull="c4c8ce", brass="24272c", crimp="9ea3aa", high_brass=26)
+    xssvg = os.path.join(OUT, "HD_Shell_12ga_X12.svg")
+    xspng = os.path.join(OUT, "HD_Shell_12ga_X12.png")
+    write_svg(xssvg, shell_group(x12_shell_cfg, 0.0, spent=True))
+    actions.append(f"file-open:{xssvg};export-area-page;export-width:256;export-type:png;export-filename:{xspng};export-do;file-close")
+    shell_pairs.append(("HD_Shell_12ga_X12.png", xspng))
+
+    # Render user's ArtSource/Ammo12ga/output/HD_Bullet_12X12.svg directly!
+    x12_bpng = os.path.join(OUT, "HD_Bullet_12gaX12.png")
+    actions.append(f"file-open:{USER_X12_SVG};export-area-page;export-width:256;export-type:png;export-filename:{x12_bpng};export-do;file-close")
+    bullet_pairs.append(("HD_Bullet_12gaX12.png", x12_bpng))
 
     subprocess.run([INKSCAPE, "--actions=" + ";".join(actions)], check=True, capture_output=True)
 
-    # Convert user's x12.svg (TASER XREP X12) -> vertical tip-up 256x256 HD_Bullet_12gaX12.png + 3-shell HD_Ammunition_12gaX12.png
-    x12_raw = os.path.join(OUT, "_x12_raw.png")
-    subprocess.run([INKSCAPE, X12_SVG, "--export-area-drawing", "--export-type=png", "--export-width=360", f"--export-filename={x12_raw}"], check=True, capture_output=True)
-    raw = Image.open(x12_raw).convert("RGBA")
-    # x12.svg points RIGHT (electrodes on right, fins on left) -> rotate +90 deg CCW so electrodes point UP (tip-up!)
-    vert = raw.rotate(90, resample=Image.BICUBIC, expand=True)
-    bb = vert.getbbox()
-    vert = vert.crop(bb)
-    # Fit into 150px height centered at (128, 128) to match the other 12ga shells!
-    sc = min(72.0 / vert.width, 150.0 / vert.height)
-    vw = max(1, int(round(vert.width * sc)))
-    vh = max(1, int(round(vert.height * sc)))
-    v_res = vert.resize((vw, vh), Image.LANCZOS)
-    b_x12 = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    b_x12.alpha_composite(v_res, ((256 - vw) // 2, (256 - vh) // 2))
-    b_x12_path = os.path.join(OUT, "HD_Bullet_12gaX12.png")
-    b_x12.save(b_x12_path, optimize=True)
-    pairs.append(("HD_Bullet_12gaX12.png", b_x12_path, True))
-
-    # 3-shell bundle for HD_Ammunition_12gaX12.png
+    # Compose 3-shell bundle icon for HD_Ammunition_12gaX12.png from the rendered HD_Bullet_12gaX12.png
+    x12_im = Image.open(x12_bpng).convert("RGBA")
+    bb = x12_im.getbbox()
+    x12_crop = x12_im.crop(bb)
+    sc3 = min(56.0 / x12_crop.width, 150.0 / x12_crop.height)
+    x12_s = x12_crop.resize((max(1, int(round(x12_crop.width * sc3))), max(1, int(round(x12_crop.height * sc3)))), Image.LANCZOS)
     a_x12 = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    sc3 = min(64.0 / vert.width, 146.0 / vert.height)
-    v3 = vert.resize((max(1, int(round(vert.width * sc3))), max(1, int(round(vert.height * sc3)))), Image.LANCZOS)
-    for dx in (-68, 0, 68):
-        a_x12.alpha_composite(v3, (128 + dx - v3.width // 2, 128 - v3.height // 2))
+    for dx in (-58, 0, 58):
+        a_x12.alpha_composite(x12_s, (128 + dx - x12_s.width // 2, 128 - x12_s.height // 2))
     a_x12_path = os.path.join(OUT, "HD_Ammunition_12gaX12.png")
     a_x12.save(a_x12_path, optimize=True)
-    pairs.append(("HD_Ammunition_12gaX12.png", a_x12_path, False))
-    os.remove(x12_raw)
+    ammo_pairs.append(("HD_Ammunition_12gaX12.png", a_x12_path))
 
-    # Copy all outputs to Textures/Weapons/Modular/Ammunition/ and sync UI/MixedAmmo/Rounds/
-    for bn, src, is_bullet in pairs:
+    # Sync all outputs
+    for bn, src in bullet_pairs:
         shutil.copy2(src, os.path.join(MOD_AMMO_DIR, bn))
-        if is_bullet:
-            sync_ui_round(src, os.path.join(UI_ROUNDS_DIR, bn))
-    print(f"Generated and synced {len(pairs)} 12ga shell textures (including custom X12)!")
+        sync_ui_round(src, os.path.join(UI_ROUNDS_DIR, bn))
+    for bn, src in ammo_pairs:
+        shutil.copy2(src, os.path.join(MOD_AMMO_DIR, bn))
+    for bn, src in shell_pairs:
+        shutil.copy2(src, os.path.join(SHELL_DIR, bn))
+
+    # Also generate silver nickel-plated 9mm spent casing from existing HD_Shell_919.png (or brass casing)
+    s919 = os.path.join(SHELL_DIR, "HD_Shell_919.png")
+    if os.path.exists(s919):
+        arr = np.array(Image.open(s919).convert("RGBA"))
+        a = arr[:, :, 3] > 0
+        # Desaturate brass gold -> clean nickel silver
+        lum = (0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2])
+        nick = np.clip(lum * 1.15, 0, 235).astype(np.uint8)
+        arr[a, 0] = np.clip(nick[a].astype(int) - 4, 0, 255).astype(np.uint8)
+        arr[a, 1] = nick[a]
+        arr[a, 2] = np.clip(nick[a].astype(int) + 6, 0, 255).astype(np.uint8)
+        Image.fromarray(arr, "RGBA").save(os.path.join(SHELL_DIR, "HD_Shell_919_Nickel.png"), optimize=True)
+
+    print(f"Generated {len(bullet_pairs)} 12ga shells, {len(shell_pairs)} matching spent casings, and 9mm nickel casing!")
 
 if __name__ == "__main__":
     main()

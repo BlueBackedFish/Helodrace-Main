@@ -337,7 +337,7 @@
     </parents>
     <sockets>
       <li><type>m1014_buffer</type><point>960,450</point></li>
-      <li><type>m1014_stock</type><point>620,535</point><isStockTube>true</isStockTube></li>
+      <li><type>m1014_stock</type><point>620,535</point><stepPixels>58</stepPixels><minStep>0</minStep><maxStep>2</maxStep><isStockTube>true</isStockTube></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 

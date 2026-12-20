@@ -83,7 +83,7 @@
     <projectile>
       <damageDef>Bullet</damageDef>
       <damageAmountBase>28</damageAmountBase>
-      <armorPenetrationBase>0.26</armorPenetrationBase>
+      <armorPenetrationBase>0.15</armorPenetrationBase>
       <stoppingPower>2.2</stoppingPower>
       <speed>58</speed>
     </projectile>
@@ -194,7 +194,175 @@
     </comps>
   </ThingDef>
 
-  <!-- 12ga TASER X12 XREP (Wireless Electro-Muscular Incapacitation non-lethal stun + EMP shotgun projectile) -->
+  <!-- 12ga #1 Buckshot (16 x 7.6mm pellets) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaNo1Buck_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>16</pelletCountOverride>
+        <spreadMultiplier>1.05</spreadMultiplier>
+        <energyHalfDistance>38</energyHalfDistance>
+        <internalPenetrationChance>0.30</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge #1 buckshot</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>3</damageAmountBase>
+      <armorPenetrationBase>0.09</armorPenetrationBase>
+      <stoppingPower>0.7</stoppingPower>
+      <speed>45</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaNo1Buck_Ammo</defName>
+    <label>12-gauge #1 buckshot shell</label>
+    <description>Sixteen 7.6mm #1 buckshot pellets offering higher hit probability and wound channel volume than 00 buck at close quarters.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaNo1Buck</texPath></graphicData>
+    <statBases><Mass>0.045</Mass><MarketValue>3</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga #1 Buck</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaNo1Buck_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo1Buck</feedingRoundTexPath>
+        <overridePriority>21</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga #4 Buckshot (20 x 6.1mm CQB pellets) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaNo4Buck_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>20</pelletCountOverride>
+        <spreadMultiplier>1.18</spreadMultiplier>
+        <energyHalfDistance>32</energyHalfDistance>
+        <internalPenetrationChance>0.22</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge #4 buckshot</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>2</damageAmountBase>
+      <armorPenetrationBase>0.07</armorPenetrationBase>
+      <stoppingPower>0.5</stoppingPower>
+      <speed>46</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaNo4Buck_Ammo</defName>
+    <label>12-gauge #4 buckshot shell</label>
+    <description>Dense close-quarters defensive shotshell packed with twenty 6.1mm #4 buckshot pellets for maximum saturation against unarmored targets.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaNo4Buck</texPath></graphicData>
+    <statBases><Mass>0.044</Mass><MarketValue>3</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga #4 Buck</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaNo4Buck_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaNo4Buck</feedingRoundTexPath>
+        <overridePriority>21</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga Single AP Flechette (Sabot fin-stabilized single penetrator dart) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaSingleFlechette_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>1</pelletCountOverride>
+        <spreadMultiplier>0.20</spreadMultiplier>
+        <energyHalfDistance>78</energyHalfDistance>
+        <internalPenetrationChance>0.75</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge sabot flechette</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>19</damageAmountBase>
+      <armorPenetrationBase>0.42</armorPenetrationBase>
+      <stoppingPower>1.2</stoppingPower>
+      <speed>68</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaSingleFlechette_Ammo</defName>
+    <label>12-gauge single flechette shell (AP)</label>
+    <description>Saboted single fin-stabilized tungsten-steel flechette dart fired at high velocity from a 12-gauge bore, defeating heavy armor at extended range.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaSingleFlechette</texPath></graphicData>
+    <statBases><Mass>0.042</Mass><MarketValue>7</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga Flechette (1)</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaSingleFlechette_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSingleFlechette</feedingRoundTexPath>
+        <overridePriority>24</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga Armor-Piercing Hardened Slug (full-bore 12ga steel-core AP projectile) -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaAPSlug_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>1</pelletCountOverride>
+        <spreadMultiplier>0.24</spreadMultiplier>
+        <energyHalfDistance>70</energyHalfDistance>
+        <internalPenetrationChance>0.72</internalPenetrationChance>
+      </li>
+    </modExtensions>
+    <label>12-gauge AP steel slug</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Big</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>24</damageAmountBase>
+      <armorPenetrationBase>0.36</armorPenetrationBase>
+      <stoppingPower>2.0</stoppingPower>
+      <speed>62</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaAPSlug_Ammo</defName>
+    <label>12-gauge AP steel slug shell</label>
+    <description>Full-bore 12-gauge hardened steel-core armor-piercing slug built to punch through ballistic plates and light vehicle doors where soft lead slugs flatten.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaAPSlug</texPath></graphicData>
+    <statBases><Mass>0.049</Mass><MarketValue>6</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+        <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
+        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+        <ammunitionType>12ga AP Slug</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <projectileOverride>HD_Bullet_12gaAPSlug_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaAPSlug</feedingRoundTexPath>
+        <overridePriority>24</overridePriority>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 12ga TASER X12 XREP (Wireless Electro-Muscular Incapacitation: modest kinetic damage + ZaperX26 shock/sound + manual bolt cycle!) -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_12gaX12_Proj</defName>
     <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
@@ -204,7 +372,9 @@
         <spreadMultiplier>0.28</spreadMultiplier>
         <energyHalfDistance>50</energyHalfDistance>
         <internalPenetrationChance>0.0</internalPenetrationChance>
-        <stunTicks>240</stunTicks>
+        <applyZaperShock>true</applyZaperShock>
+        <manualCycle>true</manualCycle>
+        <stunTicks>180</stunTicks>
         <empStunTicks>180</empStunTicks>
       </li>
     </modExtensions>
@@ -215,9 +385,9 @@
       <drawSize>(0.65,0.65)</drawSize>
     </graphicData>
     <projectile>
-      <damageDef>Stun</damageDef>
-      <damageAmountBase>4</damageAmountBase>
-      <armorPenetrationBase>0.12</armorPenetrationBase>
+      <damageDef>Blunt</damageDef>
+      <damageAmountBase>6</damageAmountBase>
+      <armorPenetrationBase>0.10</armorPenetrationBase>
       <stoppingPower>2.0</stoppingPower>
       <speed>42</speed>
     </projectile>

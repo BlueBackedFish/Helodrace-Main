@@ -72,4 +72,32 @@
       <li><t>1.42</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <!-- Manual bolt-rack cycle played when firing low-pressure non-lethal shells (e.g. TASER X12 XREP)
+       that cannot cycle the M1014's ARGO gas pistons automatically. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1014_ManualCycle</defName>
+    <label>M1014 manual bolt cycle</label>
+    <family>M1014</family>
+    <kind>Cycle</kind>
+    <length>0.9</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -5 EaseInOut</li><li>0.56 -5 EaseInOut</li><li>0.86 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -6 EaseInOut</li><li>0.56 -6 EaseInOut</li><li>0.86 0</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel>
+        <keys><li>0 910 EaseInOut</li><li>0.22 1355 EaseInOut</li><li>0.48 1150 EaseOut</li><li>0.60 1150 EaseInOut</li><li>0.86 910</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel>
+        <keys><li>0 580 EaseInOut</li><li>0.22 395 EaseInOut</li><li>0.48 395 EaseOut</li><li>0.60 410 EaseInOut</li><li>0.86 580</li></keys></li>
+      <li><target>pose</target><channel>carrier</channel>
+        <keys><li>0 0</li><li>0.22 0 EaseInOut</li><li>0.48 1 Step</li><li>0.56 1 EaseIn</li><li>0.66 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.46</t><name>Eject</name></li>
+      <li><t>0.56</t><name>BoltRelease</name></li>
+      <li><t>0.66</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>
