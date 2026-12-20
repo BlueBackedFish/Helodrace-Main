@@ -285,7 +285,7 @@
     <slot>front_magazine</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.22</massKg>
-    <reloadTimeFactor>0.88</reloadTimeFactor>
+    <reloadTimeFactor>0.68</reloadTimeFactor>
     <internalStats><aimStability>1.2</aimStability></internalStats>
     <layers>
       <li>
@@ -312,7 +312,7 @@
     <slot>front_magazine</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.26</massKg>
-    <reloadTimeFactor>0.85</reloadTimeFactor>
+    <reloadTimeFactor>0.65</reloadTimeFactor>
     <internalStats><aimStability>1.5</aimStability></internalStats>
     <layers>
       <li>
@@ -339,7 +339,7 @@
     <slot>front_magazine</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.35</massKg>
-    <reloadTimeFactor>0.82</reloadTimeFactor>
+    <reloadTimeFactor>0.62</reloadTimeFactor>
     <internalStats><aimStability>1.8</aimStability><aimSpeed>-0.5</aimSpeed></internalStats>
     <layers>
       <li>

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sig Sauer P320 RXP Compact reload animations on 640x490 canvas:
-     Magazine slides cleanly out and back along the 13.2-degree grip well axis (dx/dy = -0.2345). -->
+<!-- Sig Sauer P320 RXP Compact & Flux Raider reload animations on 640x490 canvas:
+     - Exact magazine well axis slope: dx/dy = -0.2687 (measured from HDG_P320_Mag15.png).
+     - Linear easing strictly along the grip axis while inside the magwell -> ZERO frame/grip clipping.
+     - Fresh magazines are drawn from the shooter's body/pouch (-280, 200) rather than spawning below.
+     - Flux Raider with a front spare magazine (slot:front_magazine) pulls the spare mag directly from
+       the forward magwell (+236, +55) into the rear magwell for a fast PDW reload. -->
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_P320_ReloadTactical</defName>
@@ -12,28 +16,43 @@
     <weight>1.0</weight>
     <tracks>
       <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.24 -8 EaseInOut</li><li>1.40 -8 EaseOut</li><li>1.48 -10.5 EaseInOut</li><li>1.60 -7.5 EaseInOut</li><li>2.05 -7.5 EaseInOut</li><li>2.38 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.22 -8 EaseInOut</li><li>1.48 -8 EaseOut</li><li>1.56 -11 EaseInOut</li><li>1.68 -7.5 EaseInOut</li><li>2.08 -7.5 EaseInOut</li><li>2.38 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.24 -10 EaseInOut</li><li>1.40 -10 EaseOut</li><li>1.48 -20 EaseInOut</li><li>1.60 -10 EaseInOut</li><li>2.05 -10 EaseInOut</li><li>2.38 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.22 -10 EaseInOut</li><li>1.48 -10 EaseOut</li><li>1.56 -20 EaseInOut</li><li>1.68 -10 EaseInOut</li><li>2.08 -10 EaseInOut</li><li>2.38 0</li></keys></li>
+      <!-- Left hand pulls old mag straight along grip axis to clear bottom, tucks to body pouch, brings fresh mag from body -->
       <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 226 EaseInOut</li><li>0.28 184 EaseInOut</li><li>0.46 184 EaseIn</li><li>0.68 114 Step</li><li>0.86 114 EaseOut</li><li>1.22 170 EaseIn</li><li>1.40 184 EaseInOut</li><li>1.62 184 EaseInOut</li><li>2.34 226 EaseInOut</li></keys></li>
+        <keys><li>0 226 EaseInOut</li><li>0.24 180 EaseInOut</li><li>0.40 180 Linear</li><li>0.62 121 EaseInOut</li><li>0.82 -80 Step</li><li>0.94 -80 EaseOut</li><li>1.26 121 Linear</li><li>1.48 180 EaseInOut</li><li>1.68 180 EaseInOut</li><li>2.34 226 EaseInOut</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 280 EaseInOut</li><li>0.28 422 EaseInOut</li><li>0.46 422 EaseIn</li><li>0.68 722 Step</li><li>0.86 722 EaseOut</li><li>1.22 482 EaseIn</li><li>1.40 422 EaseInOut</li><li>1.62 422 EaseInOut</li><li>2.34 280 EaseInOut</li></keys></li>
+        <keys><li>0 280 EaseInOut</li><li>0.24 415 EaseInOut</li><li>0.40 415 Linear</li><li>0.62 635 EaseInOut</li><li>0.82 615 Step</li><li>0.94 615 EaseOut</li><li>1.26 635 Linear</li><li>1.48 415 EaseInOut</li><li>1.68 415 EaseInOut</li><li>2.34 280 EaseInOut</li></keys></li>
       <li><target>hand:left</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.68 0 Step</li><li>0.86 1 Step</li></keys></li>
+        <keys><li>0 1 Step</li><li>0.82 0 Step</li><li>0.94 1 Step</li></keys></li>
       <li><target>hand:right</target><channel>x</channel><keys><li>0 206</li></keys></li>
       <li><target>hand:right</target><channel>y</channel><keys><li>0 260</li></keys></li>
+      <!-- Old magazine: Linear along exact grip axis (-59, 220) to clear grip completely, then tucked back to body (-260, 200) -->
       <li><target>slot:magazine</target><channel>x</channel>
-        <keys><li>0 0</li><li>0.46 0 EaseIn</li><li>0.68 -70 Step</li><li>0.86 -70 EaseOut</li><li>1.22 -14 EaseIn</li><li>1.40 0</li></keys></li>
+        <keys><li>0 0</li><li>0.40 0 Linear</li><li>0.62 -59 EaseInOut</li><li>0.82 -260 Step</li><li>1.48 0</li></keys></li>
       <li><target>slot:magazine</target><channel>y</channel>
-        <keys><li>0 0</li><li>0.46 0 EaseIn</li><li>0.68 300 Step</li><li>0.86 300 EaseOut</li><li>1.22 60 EaseIn</li><li>1.40 0</li></keys></li>
+        <keys><li>0 0</li><li>0.40 0 Linear</li><li>0.62 220 EaseInOut</li><li>0.82 200 Step</li><li>1.48 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>rot</channel>
+        <pivot>180,415</pivot>
+        <keys><li>0 0</li><li>0.62 0 EaseInOut</li><li>0.82 -24 Step</li><li>1.48 0</li></keys></li>
       <li><target>slot:magazine</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.68 0 Step</li><li>0.86 1 Step</li></keys></li>
+        <keys><li>0 1 Step</li><li>0.82 0 Step</li><li>1.48 1 Step</li></keys></li>
+      <!-- Fresh magazine drawn from shooter's body (-280, 200) -> aligned below magwell (-59, 220) -> Linear straight up into grip -->
+      <li><target>spare:magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.94 1 Step</li><li>1.48 0 Step</li></keys></li>
+      <li><target>spare:magazine</target><channel>x</channel>
+        <keys><li>0 -280 Step</li><li>0.94 -280 EaseOut</li><li>1.26 -59 Linear</li><li>1.48 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>y</channel>
+        <keys><li>0 200 Step</li><li>0.94 200 EaseOut</li><li>1.26 220 Linear</li><li>1.48 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>rot</channel>
+        <pivot>180,415</pivot>
+        <keys><li>0 -26 Step</li><li>0.94 -26 EaseOut</li><li>1.24 0 Linear</li><li>1.48 0</li></keys></li>
     </tracks>
     <events>
-      <li><t>0.46</t><name>MagOut</name></li>
-      <li><t>1.40</t><name>MagIn</name></li>
-      <li><t>1.40</t><name>Refill</name></li>
+      <li><t>0.40</t><name>MagOut</name></li>
+      <li><t>1.48</t><name>MagIn</name></li>
+      <li><t>1.48</t><name>Refill</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 
@@ -43,37 +62,160 @@
     <family>P320</family>
     <kind>Reload</kind>
     <variant>Empty</variant>
-    <length>2.9</length>
+    <length>2.85</length>
     <weight>1.0</weight>
     <tracks>
       <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -9 EaseInOut</li><li>1.34 -9 EaseOut</li><li>1.42 -11.5 EaseInOut</li><li>1.54 -8 EaseInOut</li><li>1.88 5 EaseInOut</li><li>2.36 5 EaseInOut</li><li>2.85 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.20 -9 EaseInOut</li><li>1.36 -9 EaseOut</li><li>1.44 -11.5 EaseInOut</li><li>1.56 -8 EaseInOut</li><li>1.88 5 EaseInOut</li><li>2.34 5 EaseInOut</li><li>2.80 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -12 EaseInOut</li><li>1.34 -12 EaseOut</li><li>1.42 -22 EaseInOut</li><li>1.54 -12 EaseInOut</li><li>1.88 -6 EaseInOut</li><li>2.36 -6 EaseInOut</li><li>2.85 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.20 -12 EaseInOut</li><li>1.36 -12 EaseOut</li><li>1.44 -22 EaseInOut</li><li>1.56 -12 EaseInOut</li><li>1.88 -6 EaseInOut</li><li>2.34 -6 EaseInOut</li><li>2.80 0</li></keys></li>
+      <!-- Left hand goes straight to body pouch while empty mag drops along grip axis, brings fresh mag from body -->
       <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 226 EaseInOut</li><li>0.26 184 EaseInOut</li><li>0.42 184 EaseIn</li><li>0.62 114 Step</li><li>0.80 114 EaseOut</li><li>1.16 170 EaseIn</li><li>1.34 184 EaseInOut</li><li>1.54 184 EaseInOut</li><li>1.86 240 EaseInOut</li><li>1.96 240 EaseInOut</li><li>2.20 148 EaseOut</li><li>2.36 148 EaseInOut</li><li>2.80 226</li></keys></li>
+        <keys><li>0 226 EaseInOut</li><li>0.40 -80 Step</li><li>0.64 -80 EaseOut</li><li>1.14 121 Linear</li><li>1.36 180 EaseInOut</li><li>1.56 180 EaseInOut</li><li>1.86 240 EaseInOut</li><li>1.96 240 EaseInOut</li><li>2.20 148 EaseOut</li><li>2.34 148 EaseInOut</li><li>2.78 226</li></keys></li>
       <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 280 EaseInOut</li><li>0.26 422 EaseInOut</li><li>0.42 422 EaseIn</li><li>0.62 722 Step</li><li>0.80 722 EaseOut</li><li>1.16 482 EaseIn</li><li>1.34 422 EaseInOut</li><li>1.54 422 EaseInOut</li><li>1.86 145 EaseInOut</li><li>2.20 145 EaseOut</li><li>2.36 160 EaseInOut</li><li>2.80 280</li></keys></li>
+        <keys><li>0 280 EaseInOut</li><li>0.40 615 Step</li><li>0.64 615 EaseOut</li><li>1.14 635 Linear</li><li>1.36 415 EaseInOut</li><li>1.56 415 EaseInOut</li><li>1.86 145 EaseInOut</li><li>2.20 145 EaseOut</li><li>2.34 160 EaseInOut</li><li>2.78 280</li></keys></li>
       <li><target>hand:left</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.62 0 Step</li><li>0.80 1 Step</li></keys></li>
+        <keys><li>0 1 Step</li><li>0.40 0 Step</li><li>0.64 1 Step</li></keys></li>
       <li><target>hand:right</target><channel>x</channel><keys><li>0 206</li></keys></li>
       <li><target>hand:right</target><channel>y</channel><keys><li>0 260</li></keys></li>
+      <!-- Empty magazine drops strictly along grip axis dx/dy = -0.2687 -> zero clipping -->
       <li><target>slot:magazine</target><channel>x</channel>
-        <keys><li>0 0</li><li>0.42 0 EaseIn</li><li>0.62 -70 Step</li><li>0.80 -70 EaseOut</li><li>1.16 -14 EaseIn</li><li>1.34 0</li></keys></li>
+        <keys><li>0 0</li><li>0.32 0 Linear</li><li>0.58 -81 Step</li><li>1.36 0</li></keys></li>
       <li><target>slot:magazine</target><channel>y</channel>
-        <keys><li>0 0</li><li>0.42 0 EaseIn</li><li>0.62 300 Step</li><li>0.80 300 EaseOut</li><li>1.16 60 EaseIn</li><li>1.34 0</li></keys></li>
+        <keys><li>0 0</li><li>0.32 0 Linear</li><li>0.58 300 Step</li><li>1.36 0</li></keys></li>
       <li><target>slot:magazine</target><channel>visible</channel>
-        <keys><li>0 1 Step</li><li>0.62 0 Step</li><li>0.80 1 Step</li></keys></li>
+        <keys><li>0 1 Step</li><li>0.58 0 Step</li><li>1.36 1 Step</li></keys></li>
+      <!-- Fresh magazine from body pouch (-280, 200) -> (-59, 220) -> Linear (0, 0) -->
+      <li><target>spare:magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.64 1 Step</li><li>1.36 0 Step</li></keys></li>
+      <li><target>spare:magazine</target><channel>x</channel>
+        <keys><li>0 -280 Step</li><li>0.64 -280 EaseOut</li><li>1.14 -59 Linear</li><li>1.36 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>y</channel>
+        <keys><li>0 200 Step</li><li>0.64 200 EaseOut</li><li>1.14 220 Linear</li><li>1.36 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>rot</channel>
+        <pivot>180,415</pivot>
+        <keys><li>0 -26 Step</li><li>0.64 -26 EaseOut</li><li>1.12 0 Linear</li><li>1.36 0</li></keys></li>
       <li><target>pose</target><channel>carrier</channel>
         <keys><li>0 0</li><li>1.96 0 EaseInOut</li><li>2.20 1 Step</li><li>2.30 1 EaseIn</li><li>2.38 0.06</li><li>2.42 0</li></keys></li>
     </tracks>
     <events>
-      <li><t>0.42</t><name>MagOut</name></li>
-      <li><t>0.42</t><name>MagDrop</name></li>
-      <li><t>1.34</t><name>MagIn</name></li>
-      <li><t>1.34</t><name>Refill</name></li>
+      <li><t>0.32</t><name>MagOut</name></li>
+      <li><t>0.32</t><name>MagDrop</name></li>
+      <li><t>1.36</t><name>MagIn</name></li>
+      <li><t>1.36</t><name>Refill</name></li>
       <li><t>2.30</t><name>BoltRelease</name></li>
       <li><t>2.42</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <!-- Flux Raider Front Spare Magazine Reload (Tactical):
+       Drops rear mag cleanly along grip axis, pulls front spare mag straight out of the forward magwell,
+       slams it into the rear magwell, then replenishes the forward magwell from the body pouch. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_P320_FluxFrontMag_ReloadTactical</defName>
+    <label>Flux Raider front spare magazine reload</label>
+    <family>P320</family>
+    <requiredParts><li>slot:front_magazine</li></requiredParts>
+    <kind>Reload</kind>
+    <variant>Tactical</variant>
+    <length>2.1</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -7 EaseInOut</li><li>1.04 -7 EaseOut</li><li>1.12 -10 EaseInOut</li><li>1.24 -6 EaseInOut</li><li>1.85 -5 EaseInOut</li><li>2.08 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -8 EaseInOut</li><li>1.04 -8 EaseOut</li><li>1.12 -18 EaseInOut</li><li>1.24 -8 EaseInOut</li><li>1.85 -6 EaseInOut</li><li>2.08 0</li></keys></li>
+      <!-- Left hand starts on front magwell (416, 470), pulls front mag out, seats into rear magwell (180, 415), then restocks front magwell from body -->
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 416 EaseInOut</li><li>0.34 416 Linear</li><li>0.58 357 EaseInOut</li><li>0.82 121 Linear</li><li>1.04 180 EaseInOut</li><li>1.22 180 EaseInOut</li><li>1.42 -80 Step</li><li>1.52 -80 EaseOut</li><li>1.78 357 Linear</li><li>1.96 416 EaseInOut</li><li>2.08 416</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 440 EaseInOut</li><li>0.34 470 Linear</li><li>0.58 690 EaseInOut</li><li>0.82 635 Linear</li><li>1.04 415 EaseInOut</li><li>1.22 415 EaseInOut</li><li>1.42 615 Step</li><li>1.52 615 EaseOut</li><li>1.78 690 Linear</li><li>1.96 470 EaseInOut</li><li>2.08 440</li></keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>1.42 0 Step</li><li>1.52 1 Step</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 206</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 260</li></keys></li>
+      <!-- Rear magazine drops cleanly along exact grip axis dx/dy = -0.2687 -->
+      <li><target>slot:magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.22 0 Linear</li><li>0.50 -81 Step</li><li>1.04 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.22 0 Linear</li><li>0.50 300 Step</li><li>1.04 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.50 0 Step</li><li>1.04 1 Step</li></keys></li>
+      <!-- Front spare magazine slides Linear out of forward magwell -> moves to rear magwell entry (-295, 165) -> Linear up into rear magwell (-236, -55)! -->
+      <li><target>slot:front_magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.34 0 Linear</li><li>0.58 -59 EaseInOut</li><li>0.82 -295 Linear</li><li>1.04 -236 Step</li><li>1.96 0</li></keys></li>
+      <li><target>slot:front_magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.34 0 Linear</li><li>0.58 220 EaseInOut</li><li>0.82 165 Linear</li><li>1.04 -55 Step</li><li>1.96 0</li></keys></li>
+      <li><target>slot:front_magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>1.04 0 Step</li><li>1.96 1 Step</li></keys></li>
+      <!-- Fresh spare magazine brought from body pouch (-480, 180) -> aligned under front magwell (-59, 220) -> Linear up into front magwell (0, 0) -->
+      <li><target>spare:front_magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>1.52 1 Step</li><li>1.96 0 Step</li></keys></li>
+      <li><target>spare:front_magazine</target><channel>x</channel>
+        <keys><li>0 -480 Step</li><li>1.52 -480 EaseOut</li><li>1.78 -59 Linear</li><li>1.96 0</li></keys></li>
+      <li><target>spare:front_magazine</target><channel>y</channel>
+        <keys><li>0 180 Step</li><li>1.52 180 EaseOut</li><li>1.78 220 Linear</li><li>1.96 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.22</t><name>MagOut</name></li>
+      <li><t>0.22</t><name>MagDrop</name></li>
+      <li><t>1.04</t><name>MagIn</name></li>
+      <li><t>1.04</t><name>Refill</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <!-- Flux Raider Front Spare Magazine Reload (Empty):
+       Same fast front-to-rear swap + slide release/chambering + replenishing front magwell. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_P320_FluxFrontMag_ReloadEmpty</defName>
+    <label>Flux Raider front spare magazine empty reload</label>
+    <family>P320</family>
+    <requiredParts><li>slot:front_magazine</li></requiredParts>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>2.4</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -8 EaseInOut</li><li>1.00 -8 EaseOut</li><li>1.08 -11 EaseInOut</li><li>1.20 -7 EaseInOut</li><li>1.42 4 EaseInOut</li><li>1.68 4 EaseInOut</li><li>2.36 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.18 -10 EaseInOut</li><li>1.00 -10 EaseOut</li><li>1.08 -20 EaseInOut</li><li>1.20 -10 EaseInOut</li><li>1.42 -6 EaseInOut</li><li>1.68 -6 EaseInOut</li><li>2.36 0</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 416 EaseInOut</li><li>0.32 416 Linear</li><li>0.56 357 EaseInOut</li><li>0.78 121 Linear</li><li>1.00 180 EaseInOut</li><li>1.16 180 EaseInOut</li><li>1.40 240 EaseInOut</li><li>1.56 148 EaseOut</li><li>1.68 148 EaseInOut</li><li>1.82 -80 Step</li><li>1.90 -80 EaseOut</li><li>2.12 357 Linear</li><li>2.28 416 EaseInOut</li><li>2.38 416</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 440 EaseInOut</li><li>0.32 470 Linear</li><li>0.56 690 EaseInOut</li><li>0.78 635 Linear</li><li>1.00 415 EaseInOut</li><li>1.16 415 EaseInOut</li><li>1.40 145 EaseInOut</li><li>1.56 145 EaseOut</li><li>1.68 160 EaseInOut</li><li>1.82 615 Step</li><li>1.90 615 EaseOut</li><li>2.12 690 Linear</li><li>2.28 470 EaseInOut</li><li>2.38 440</li></keys></li>
+      <li><target>hand:left</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>1.82 0 Step</li><li>1.90 1 Step</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 206</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 260</li></keys></li>
+      <li><target>slot:magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.20 0 Linear</li><li>0.46 -81 Step</li><li>1.00 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.20 0 Linear</li><li>0.46 300 Step</li><li>1.00 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.46 0 Step</li><li>1.00 1 Step</li></keys></li>
+      <li><target>slot:front_magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.32 0 Linear</li><li>0.56 -59 EaseInOut</li><li>0.78 -295 Linear</li><li>1.00 -236 Step</li><li>2.28 0</li></keys></li>
+      <li><target>slot:front_magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.32 0 Linear</li><li>0.56 220 EaseInOut</li><li>0.78 165 Linear</li><li>1.00 -55 Step</li><li>2.28 0</li></keys></li>
+      <li><target>slot:front_magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>1.00 0 Step</li><li>2.28 1 Step</li></keys></li>
+      <li><target>spare:front_magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>1.90 1 Step</li><li>2.28 0 Step</li></keys></li>
+      <li><target>spare:front_magazine</target><channel>x</channel>
+        <keys><li>0 -480 Step</li><li>1.90 -480 EaseOut</li><li>2.12 -59 Linear</li><li>2.28 0</li></keys></li>
+      <li><target>spare:front_magazine</target><channel>y</channel>
+        <keys><li>0 180 Step</li><li>1.90 180 EaseOut</li><li>2.12 220 Linear</li><li>2.28 0</li></keys></li>
+      <li><target>pose</target><channel>carrier</channel>
+        <keys><li>0 0</li><li>1.42 0 EaseInOut</li><li>1.56 1 Step</li><li>1.64 1 EaseIn</li><li>1.72 0.06</li><li>1.76 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.20</t><name>MagOut</name></li>
+      <li><t>0.20</t><name>MagDrop</name></li>
+      <li><t>1.00</t><name>MagIn</name></li>
+      <li><t>1.00</t><name>Refill</name></li>
+      <li><t>1.64</t><name>BoltRelease</name></li>
+      <li><t>1.76</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>
