@@ -25,10 +25,11 @@ namespace Helodrace.Questlines
 
     public sealed class QuestlineDef : Def
     {
-        public const string HighContactRootBridge = "__ROOT__";
-        public const string HighContactIntranetBridge = "__INTRANET__";
+        public const string HighContactUnifiedBridge = "__HIGH_CONTACT__";
 
         public string category = "General";
+        [MustTranslate] public string finalRewardLabel;
+        [MustTranslate] public string finalRewardDescription;
         public List<QuestlineDef> prerequisites = new List<QuestlineDef>();
         public bool requireAnyPrerequisite;
 
@@ -52,6 +53,8 @@ namespace Helodrace.Questlines
         public int order;
 
         public bool IsHighContactBridge => !highContactRouteDefName.NullOrEmpty();
+
+        public bool IsHighContactUnified => highContactRouteDefName == HighContactUnifiedBridge;
 
         public override IEnumerable<string> ConfigErrors()
         {

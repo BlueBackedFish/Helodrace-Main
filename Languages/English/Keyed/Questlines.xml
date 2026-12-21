@@ -40,6 +40,27 @@
   <HD_Questline_Section_Links>Connected questlines</HD_Questline_Section_Links>
   <HD_Questline_Section_StepFlow>Quest progression</HD_Questline_Section_StepFlow>
   <HD_Questline_Section_StepDetail>Selected step details</HD_Questline_Section_StepDetail>
+  <HD_Questline_FinalRewardHeader>★ Final reward</HD_Questline_FinalRewardHeader>
+  <HD_Questline_FinalRewardInline>Reward: {0}</HD_Questline_FinalRewardInline>
+  <HD_Questline_Reward_Unlocked>Reward unlocked</HD_Questline_Reward_Unlocked>
+  <HD_Questline_Reward_Locked>Complete any route to unlock</HD_Questline_Reward_Locked>
+  <HD_Questline_Reward_GrantedBy>Unlocked via {0}</HD_Questline_Reward_GrantedBy>
+  <HD_Questline_PreludeHeader>Entry</HD_Questline_PreludeHeader>
+  <HD_Questline_BranchHint>Complete any one sub-route to unlock the final reward.</HD_Questline_BranchHint>
+  <HD_Questline_SubLinesFooter>{0} sub-routes · complete any 1</HD_Questline_SubLinesFooter>
+  <HD_Questline_ActiveSubLineSummary>{0} — {1}</HD_Questline_ActiveSubLineSummary>
+  <HD_Questline_ShortLineOpen>Short line (open immediately)</HD_Questline_ShortLineOpen>
+  <HD_Questline_SubLine_Low>Mercantile Route</HD_Questline_SubLine_Low>
+  <HD_Questline_SubLine_Union>Outlander Union Route</HD_Questline_SubLine_Union>
+  <HD_Questline_SubLine_Empire>Empire Route</HD_Questline_SubLine_Empire>
+  <HD_Questline_SubLine_EmpireShort>Public Trade City Route</HD_Questline_SubLine_EmpireShort>
+  <HD_Questline_SubLineShort_Low>Mercantile</HD_Questline_SubLineShort_Low>
+  <HD_Questline_SubLineShort_Union>Union</HD_Questline_SubLineShort_Union>
+  <HD_Questline_SubLineShort_Empire>Empire</HD_Questline_SubLineShort_Empire>
+  <HD_Questline_SubLineShort_EmpireShort>Trade City</HD_Questline_SubLineShort_EmpireShort>
+  <HD_Questline_DetailContext_SubLine>{0}  ·  Step {1}</HD_Questline_DetailContext_SubLine>
+  <HD_Questline_DetailContext_Prelude>Entry  ·  Step {0}</HD_Questline_DetailContext_Prelude>
+  <HD_Questline_EntryConditionLabel>Route entry: {0}</HD_Questline_EntryConditionLabel>
   <HD_Questline_PrereqLink>← {0}</HD_Questline_PrereqLink>
   <HD_Questline_NextLink>{0} →</HD_Questline_NextLink>
   <HD_Questline_StepNumber>Step {0}</HD_Questline_StepNumber>
@@ -82,8 +103,6 @@
   <HD_Questline_HC_Step_WatchDesc>Requires machining center, radio, over 10 kW generation, and required tech.</HD_Questline_HC_Step_WatchDesc>
   <HD_Questline_HC_Step_Flyover>High-altitude flyover</HD_Questline_HC_Step_Flyover>
   <HD_Questline_HC_Step_FlyoverDesc>An observation aircraft surveys the colony before opening diplomatic routes.</HD_Questline_HC_Step_FlyoverDesc>
-  <HD_Questline_HC_Step_Line>Contact routes</HD_Questline_HC_Step_Line>
-  <HD_Questline_HC_Step_LineDesc>Complete any linked route to connect to the Providence State.</HD_Questline_HC_Step_LineDesc>
 
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_1>Ask the Mercantile Association about the reconnaissance drone and request an introduction.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1>
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_2>Pay the informant over the radio to identify the state and the oil company that trades with it.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2>

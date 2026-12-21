@@ -40,6 +40,27 @@
   <HD_Questline_Section_Links>연결된 퀘스트라인</HD_Questline_Section_Links>
   <HD_Questline_Section_StepFlow>퀘스트 진행 흐름</HD_Questline_Section_StepFlow>
   <HD_Questline_Section_StepDetail>선택한 단계 상세</HD_Questline_Section_StepDetail>
+  <HD_Questline_FinalRewardHeader>★ 최종 보상</HD_Questline_FinalRewardHeader>
+  <HD_Questline_FinalRewardInline>최종 보상: {0}</HD_Questline_FinalRewardInline>
+  <HD_Questline_Reward_Unlocked>최종 보상 해금 완료</HD_Questline_Reward_Unlocked>
+  <HD_Questline_Reward_Locked>서브 루트 중 하나를 완료해 해금</HD_Questline_Reward_Locked>
+  <HD_Questline_Reward_GrantedBy>{0} 해금</HD_Questline_Reward_GrantedBy>
+  <HD_Questline_PreludeHeader>진입 단계</HD_Questline_PreludeHeader>
+  <HD_Questline_BranchHint>서브 루트 중 하나를 완료하면 최종 보상이 해금됩니다.</HD_Questline_BranchHint>
+  <HD_Questline_SubLinesFooter>서브 루트 {0}개 · 택1 완료</HD_Questline_SubLinesFooter>
+  <HD_Questline_ActiveSubLineSummary>{0} — {1}</HD_Questline_ActiveSubLineSummary>
+  <HD_Questline_ShortLineOpen>단축 라인 (즉시 개방)</HD_Questline_ShortLineOpen>
+  <HD_Questline_SubLine_Low>상업조합 루트</HD_Questline_SubLine_Low>
+  <HD_Questline_SubLine_Union>외지인 연합 루트</HD_Questline_SubLine_Union>
+  <HD_Questline_SubLine_Empire>제국 루트</HD_Questline_SubLine_Empire>
+  <HD_Questline_SubLine_EmpireShort>공개 거래 도시 루트</HD_Questline_SubLine_EmpireShort>
+  <HD_Questline_SubLineShort_Low>상업조합</HD_Questline_SubLineShort_Low>
+  <HD_Questline_SubLineShort_Union>연합</HD_Questline_SubLineShort_Union>
+  <HD_Questline_SubLineShort_Empire>제국</HD_Questline_SubLineShort_Empire>
+  <HD_Questline_SubLineShort_EmpireShort>거래 도시</HD_Questline_SubLineShort_EmpireShort>
+  <HD_Questline_DetailContext_SubLine>{0}  ·  {1}단계</HD_Questline_DetailContext_SubLine>
+  <HD_Questline_DetailContext_Prelude>진입 단계  ·  {0}단계</HD_Questline_DetailContext_Prelude>
+  <HD_Questline_EntryConditionLabel>루트 진입 조건: {0}</HD_Questline_EntryConditionLabel>
   <HD_Questline_PrereqLink>← {0}</HD_Questline_PrereqLink>
   <HD_Questline_NextLink>{0} →</HD_Questline_NextLink>
   <HD_Questline_StepNumber>{0}단계</HD_Questline_StepNumber>
@@ -82,8 +103,6 @@
   <HD_Questline_HC_Step_WatchDesc>머시닝센터, 무전기, 10kW 이상 발전량 및 관련 연구가 필요합니다.</HD_Questline_HC_Step_WatchDesc>
   <HD_Questline_HC_Step_Flyover>고고도 정찰기 비행</HD_Questline_HC_Step_Flyover>
   <HD_Questline_HC_Step_FlyoverDesc>정찰기가 정착지를 확인한 뒤 외교 접촉 루트가 열립니다.</HD_Questline_HC_Step_FlyoverDesc>
-  <HD_Questline_HC_Step_Line>접촉 루트 진행</HD_Questline_HC_Step_Line>
-  <HD_Questline_HC_Step_LineDesc>연계된 루트 중 하나를 완료해 프로비던스 주와 연결됩니다.</HD_Questline_HC_Step_LineDesc>
 
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_1>상업조합에 정찰기의 정체를 묻고 정보원 소개를 요청합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1>
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_2>무전으로 정보료를 지불하고 정찰기의 소속 국가와 거래 회사를 알아냅니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2>

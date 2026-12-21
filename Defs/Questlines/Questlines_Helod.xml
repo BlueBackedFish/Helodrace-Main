@@ -2,72 +2,13 @@
 <Defs>
   <Helodrace.Questlines.QuestlineDef>
     <defName>HD_Questline_HighContact</defName>
-    <label>High Contact</label>
-    <description>Establishing contact with the Providence State opens access to high-tier corporate networks and the Vesenica intranet.</description>
+    <label>Providence State Contact</label>
+    <description>Establish contact with the Providence State through one of three diplomatic routes to unlock Vesenica intranet credentials and high-tier corporate networks.</description>
     <category>Diplomacy</category>
-    <highContactRouteDefName>__ROOT__</highContactRouteDefName>
+    <finalRewardLabel>Vesenica Intranet Access</finalRewardLabel>
+    <finalRewardDescription>Grants terminal access to the Vesenica intranet, unlocking corporate email, Vanguard Expeditionary Group forward base contracts, GridCore Energy power ports, and Forward Dynamics supply deliveries.</finalRewardDescription>
+    <highContactRouteDefName>__HIGH_CONTACT__</highContactRouteDefName>
     <graphColumn>0</graphColumn>
     <order>0</order>
-  </Helodrace.Questlines.QuestlineDef>
-
-  <Helodrace.Questlines.QuestlineDef>
-    <defName>HD_Questline_HighContact_Low</defName>
-    <label>Mercantile Route</label>
-    <description>Work through Helod Mercantile Association intermediaries to secure an introduction to the Providence State.</description>
-    <category>Diplomacy</category>
-    <prerequisites>
-      <li>HD_Questline_HighContact</li>
-    </prerequisites>
-    <requiredFaction>HD_HelodCivilLowFaction</requiredFaction>
-    <minFactionGoodwill>50</minFactionGoodwill>
-    <highContactRouteDefName>HD_HighContactRoute_Low</highContactRouteDefName>
-    <graphColumn>1</graphColumn>
-    <graphRow>0</graphRow>
-    <order>10</order>
-  </Helodrace.Questlines.QuestlineDef>
-
-  <Helodrace.Questlines.QuestlineDef>
-    <defName>HD_Questline_HighContact_Union</defName>
-    <label>Union Route</label>
-    <description>Partner with an allied outlander union on joint ventures and relay work to gain Providence State access.</description>
-    <category>Diplomacy</category>
-    <prerequisites>
-      <li>HD_Questline_HighContact</li>
-    </prerequisites>
-    <highContactRouteDefName>HD_HighContactRoute_Union</highContactRouteDefName>
-    <graphColumn>1</graphColumn>
-    <graphRow>1</graphRow>
-    <order>20</order>
-  </Helodrace.Questlines.QuestlineDef>
-
-  <Helodrace.Questlines.QuestlineDef>
-    <defName>HD_Questline_HighContact_Empire</defName>
-    <label>Empire Route</label>
-    <description>Coordinate with the Empire on border sightings and expeditions to establish official high-tier credentials.</description>
-    <category>Diplomacy</category>
-    <prerequisites>
-      <li>HD_Questline_HighContact</li>
-    </prerequisites>
-    <highContactRouteDefName>HD_HighContactRoute_Empire</highContactRouteDefName>
-    <graphColumn>1</graphColumn>
-    <graphRow>2</graphRow>
-    <order>30</order>
-  </Helodrace.Questlines.QuestlineDef>
-
-  <Helodrace.Questlines.QuestlineDef>
-    <defName>HD_Questline_VesenicaIntranet</defName>
-    <label>Vesenica Intranet</label>
-    <description>Any completed High Contact route grants terminal credentials to the Vesenica intranet and its corporate marketplaces.</description>
-    <category>Network</category>
-    <prerequisites>
-      <li>HD_Questline_HighContact_Low</li>
-      <li>HD_Questline_HighContact_Union</li>
-      <li>HD_Questline_HighContact_Empire</li>
-    </prerequisites>
-    <requireAnyPrerequisite>true</requireAnyPrerequisite>
-    <requireIntranet>true</requireIntranet>
-    <highContactRouteDefName>__INTRANET__</highContactRouteDefName>
-    <graphColumn>2</graphColumn>
-    <order>40</order>
   </Helodrace.Questlines.QuestlineDef>
 </Defs>

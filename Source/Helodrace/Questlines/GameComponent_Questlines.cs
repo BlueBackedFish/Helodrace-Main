@@ -41,18 +41,38 @@ namespace Helodrace.Questlines
         public string StatusNote;
     }
 
+    public sealed class QuestlineSubLineSnapshot
+    {
+        public string Id;
+        public string Label;
+        public string ShortLabel;
+        public string EntryRequirement;
+        public bool EntryMet;
+        public QuestlineState State;
+        public bool IsSuperseded;
+        public string StatusSummary;
+        public List<QuestlineStepSnapshot> Steps = new List<QuestlineStepSnapshot>();
+        public int CompletedStepCount;
+        public int TotalStepCount;
+    }
+
     public sealed class QuestlineProgressSnapshot
     {
         public QuestlineDef Def;
         public QuestlineState State;
         public string StatusSummary;
         public List<QuestlineConditionStatus> Conditions = new List<QuestlineConditionStatus>();
+        public List<QuestlineStepSnapshot> PreludeSteps = new List<QuestlineStepSnapshot>();
+        public List<QuestlineSubLineSnapshot> SubLines = new List<QuestlineSubLineSnapshot>();
         public List<QuestlineStepSnapshot> Steps = new List<QuestlineStepSnapshot>();
+        public QuestlineStepSnapshot FinalRewardStep;
         public Quest CurrentQuest;
         public bool CanStartManually;
         public int CompletedStepCount;
         public int TotalStepCount;
         public bool IsSuperseded;
+
+        public bool HasSubLines => SubLines != null && SubLines.Count > 0;
 
         public float ProgressRatio => TotalStepCount > 0
             ? Math.Clamp((float)CompletedStepCount / TotalStepCount, 0f, 1f)
@@ -394,35 +414,42 @@ namespace Helodrace.Questlines
                 && record != null
                 && record.currentStepIndex < def.steps.Count
                 && def.steps[record.currentStepIndex]?.questScript != null;
+
+            if (!def.finalRewardLabel.NullOrEmpty())
+            {
+                snapshot.FinalRewardStep = new QuestlineStepSnapshot
+                {
+                    Id = "__FINAL_REWARD__",
+                    Label = def.finalRewardLabel,
+                    Description = def.finalRewardDescription ?? string.Empty,
+                    State = snapshot.State == QuestlineState.Completed
+                        ? QuestlineStepState.Completed
+                        : (snapshot.State == QuestlineState.Active ? QuestlineStepState.Pending : QuestlineStepState.Locked),
+                    StatusNote = snapshot.State == QuestlineState.Completed
+                        ? "HD_Questline_Reward_Unlocked".Translate().ToString()
+                        : "HD_Questline_Reward_Locked".Translate().ToString()
+                };
+            }
+
             return snapshot;
         }
 
         private QuestlineState GetHighContactBridgeState(QuestlineDef def)
         {
             GameComponent_HighContact hc = GameComponent_HighContact.Instance;
-            if (def.highContactRouteDefName == QuestlineDef.HighContactRootBridge)
+            if (def.IsHighContactUnified)
             {
                 if (hc == null || hc.Stage == HighContactStage.Watching)
                 {
                     return QuestlineState.Locked;
                 }
 
-                if (hc.IntranetAccess || (hc.LineQuest != null && hc.LineQuest.State == QuestState.EndedSuccess))
+                if (hc.IntranetAccess)
                 {
                     return QuestlineState.Completed;
                 }
 
                 return QuestlineState.Active;
-            }
-
-            if (def.highContactRouteDefName == QuestlineDef.HighContactIntranetBridge)
-            {
-                if (hc?.IntranetAccess == true)
-                {
-                    return QuestlineState.Completed;
-                }
-
-                return ArePrerequisitesMet(def) ? QuestlineState.Available : QuestlineState.Locked;
             }
 
             HighContactRoute route = FindHighContactRoute(hc, def.highContactRouteDefName);
@@ -446,110 +473,240 @@ namespace Helodrace.Questlines
             GameComponent_HighContact hc = GameComponent_HighContact.Instance;
             snapshot.State = GetHighContactBridgeState(def);
 
-            if (def.highContactRouteDefName == QuestlineDef.HighContactRootBridge)
+            if (!def.IsHighContactUnified)
             {
-                snapshot.CurrentQuest = hc?.LineQuest;
-                HighContactStage stage = hc?.Stage ?? HighContactStage.Watching;
-                snapshot.StatusSummary = stage switch
-                {
-                    HighContactStage.Watching => "HD_Questline_HC_Watching".Translate().ToString(),
-                    HighContactStage.Contacted => "HD_Questline_HC_Contacted".Translate().ToString(),
-                    _ => "HD_Questline_HC_LineStarted".Translate().ToString()
-                };
-
-                snapshot.Steps.Add(new QuestlineStepSnapshot
-                {
-                    Id = "watch",
-                    Label = "HD_Questline_HC_Step_Watch".Translate().ToString(),
-                    Description = "HD_Questline_HC_Step_WatchDesc".Translate().ToString(),
-                    State = stage == HighContactStage.Watching ? QuestlineStepState.Active : QuestlineStepState.Completed
-                });
-                snapshot.Steps.Add(new QuestlineStepSnapshot
-                {
-                    Id = "flyover",
-                    Label = "HD_Questline_HC_Step_Flyover".Translate().ToString(),
-                    Description = "HD_Questline_HC_Step_FlyoverDesc".Translate().ToString(),
-                    State = stage switch
-                    {
-                        HighContactStage.Watching => QuestlineStepState.Locked,
-                        HighContactStage.Contacted => QuestlineStepState.Active,
-                        _ => QuestlineStepState.Completed
-                    }
-                });
-                snapshot.Steps.Add(new QuestlineStepSnapshot
-                {
-                    Id = "line",
-                    Label = "HD_Questline_HC_Step_Line".Translate().ToString(),
-                    Description = "HD_Questline_HC_Step_LineDesc".Translate().ToString(),
-                    State = stage switch
-                    {
-                        HighContactStage.LineStarted when hc?.IntranetAccess == true => QuestlineStepState.Completed,
-                        HighContactStage.LineStarted => QuestlineStepState.Active,
-                        _ => QuestlineStepState.Locked
-                    },
-                    LinkedQuest = hc?.LineQuest,
-                    StatusNote = hc?.LineQuest != null ? FormatQuestState(hc.LineQuest.State) : string.Empty
-                });
-                snapshot.TotalStepCount = snapshot.Steps.Count;
-                snapshot.CompletedStepCount = snapshot.Steps.Count(s => s.State == QuestlineStepState.Completed);
                 return;
             }
 
-            if (def.highContactRouteDefName == QuestlineDef.HighContactIntranetBridge)
-            {
-                bool access = hc?.IntranetAccess == true;
-                snapshot.StatusSummary = access
-                    ? "HD_Questline_Intranet_Unlocked".Translate().ToString()
-                    : "HD_Questline_Intranet_Locked".Translate().ToString();
-
-                string grantedBy = hc?.IntranetGrantedBy != null
-                    ? hc.IntranetGrantedBy.LabelCapFor(hc.Line).ToString()
-                    : string.Empty;
-                snapshot.Steps.Add(new QuestlineStepSnapshot
-                {
-                    Id = "intranet",
-                    Label = "HD_Questline_Intranet_Step".Translate().ToString(),
-                    Description = "HD_Questline_Intranet_StepDesc".Translate().ToString(),
-                    State = access ? QuestlineStepState.Completed : (snapshot.State == QuestlineState.Available ? QuestlineStepState.Pending : QuestlineStepState.Locked),
-                    StatusNote = grantedBy
-                });
-                snapshot.TotalStepCount = 1;
-                snapshot.CompletedStepCount = access ? 1 : 0;
-                return;
-            }
-
+            HighContactStage stage = hc?.Stage ?? HighContactStage.Watching;
             HighContactLine activeLine = ResolveHighContactLine(hc);
             bool isShort = HighContactLineUtility.IsShortLine(activeLine);
-            IReadOnlyList<string> stepIds = GetHighContactStepSequence(def.highContactRouteDefName, activeLine);
+            bool unlocked = hc?.IntranetAccess == true;
+            string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
 
-            if (def.highContactRouteDefName == "HD_HighContactRoute_Empire" && !isShort && !ModsConfig.RoyaltyActive)
+            snapshot.CurrentQuest = hc?.LineQuest;
+
+            // Prelude steps (2 steps)
+            snapshot.PreludeSteps.Add(new QuestlineStepSnapshot
+            {
+                Id = "watch",
+                Label = "HD_Questline_HC_Step_Watch".Translate().ToString(),
+                Description = "HD_Questline_HC_Step_WatchDesc".Translate().ToString(),
+                State = stage == HighContactStage.Watching ? QuestlineStepState.Active : QuestlineStepState.Completed,
+                StatusNote = stage == HighContactStage.Watching ? "HD_Questline_HC_Watching".Translate().ToString() : doneNote
+            });
+            snapshot.PreludeSteps.Add(new QuestlineStepSnapshot
+            {
+                Id = "flyover",
+                Label = "HD_Questline_HC_Step_Flyover".Translate().ToString(),
+                Description = "HD_Questline_HC_Step_FlyoverDesc".Translate().ToString(),
+                State = stage switch
+                {
+                    HighContactStage.Watching => QuestlineStepState.Locked,
+                    HighContactStage.Contacted => QuestlineStepState.Active,
+                    _ => QuestlineStepState.Completed
+                },
+                LinkedQuest = hc?.LineQuest,
+                StatusNote = stage switch
+                {
+                    HighContactStage.LineStarted => doneNote,
+                    HighContactStage.Contacted => "HD_Questline_HC_Contacted".Translate().ToString(),
+                    _ => string.Empty
+                }
+            });
+
+            // 3 Sub-lines
+            snapshot.SubLines.Add(BuildHighContactSubLine(
+                hc,
+                "HD_HighContactRoute_Low",
+                "HD_Questline_SubLine_Low".Translate().ToString(),
+                "HD_Questline_SubLineShort_Low".Translate().ToString(),
+                activeLine,
+                isShort,
+                stage));
+            snapshot.SubLines.Add(BuildHighContactSubLine(
+                hc,
+                "HD_HighContactRoute_Union",
+                "HD_Questline_SubLine_Union".Translate().ToString(),
+                "HD_Questline_SubLineShort_Union".Translate().ToString(),
+                activeLine,
+                isShort,
+                stage));
+            snapshot.SubLines.Add(BuildHighContactSubLine(
+                hc,
+                "HD_HighContactRoute_Empire",
+                (isShort ? "HD_Questline_SubLine_EmpireShort" : "HD_Questline_SubLine_Empire").Translate().ToString(),
+                (isShort ? "HD_Questline_SubLineShort_EmpireShort" : "HD_Questline_SubLineShort_Empire").Translate().ToString(),
+                activeLine,
+                isShort,
+                stage));
+
+            // Final reward convergence node
+            string rewardLabel = !def.finalRewardLabel.NullOrEmpty()
+                ? def.finalRewardLabel
+                : "HD_Questline_Intranet_Step".Translate().ToString();
+            string rewardDesc = !def.finalRewardDescription.NullOrEmpty()
+                ? def.finalRewardDescription
+                : "HD_Questline_Intranet_StepDesc".Translate().ToString();
+            string rewardNote = unlocked
+                ? (hc?.IntranetGrantedBy != null
+                    ? "HD_Questline_Reward_GrantedBy".Translate(hc.IntranetGrantedBy.LabelCapFor(hc.Line)).ToString()
+                    : "HD_Questline_Intranet_Unlocked".Translate().ToString())
+                : "HD_Questline_Intranet_Locked".Translate().ToString();
+
+            snapshot.FinalRewardStep = new QuestlineStepSnapshot
+            {
+                Id = "__FINAL_REWARD__",
+                Label = rewardLabel,
+                Description = rewardDesc,
+                State = unlocked
+                    ? QuestlineStepState.Completed
+                    : (stage == HighContactStage.LineStarted ? QuestlineStepState.Pending : QuestlineStepState.Locked),
+                StatusNote = rewardNote
+            };
+
+            // Overall progress: prelude + best/winning sub-line + final reward
+            int preludeDone = snapshot.PreludeSteps.Count(s => s.State == QuestlineStepState.Completed);
+            int preludeTotal = snapshot.PreludeSteps.Count;
+
+            QuestlineSubLineSnapshot bestSub = null;
+            if (unlocked && hc?.IntranetGrantedBy != null)
+            {
+                bestSub = snapshot.SubLines.FirstOrDefault(s => s.Id == hc.IntranetGrantedBy.defName);
+            }
+
+            if (bestSub == null)
+            {
+                bestSub = snapshot.SubLines
+                    .OrderByDescending(s => s.State == QuestlineState.Completed ? 1 : 0)
+                    .ThenByDescending(s => s.CompletedStepCount)
+                    .ThenByDescending(s => s.State == QuestlineState.Active ? 1 : 0)
+                    .FirstOrDefault();
+            }
+
+            int subDone = bestSub?.CompletedStepCount ?? 0;
+            int subTotal = bestSub?.TotalStepCount ?? (isShort ? 3 : 5);
+            int rewardDone = unlocked ? 1 : 0;
+
+            snapshot.CompletedStepCount = preludeDone + subDone + rewardDone;
+            snapshot.TotalStepCount = preludeTotal + subTotal + 1;
+
+            if (unlocked)
+            {
+                snapshot.StatusSummary = "HD_Questline_Intranet_Unlocked".Translate().ToString();
+            }
+            else if (stage == HighContactStage.Watching)
+            {
+                snapshot.StatusSummary = "HD_Questline_HC_Watching".Translate().ToString();
+            }
+            else if (stage == HighContactStage.Contacted)
+            {
+                snapshot.StatusSummary = "HD_Questline_HC_Contacted".Translate().ToString();
+            }
+            else
+            {
+                QuestlineSubLineSnapshot activeSub = snapshot.SubLines
+                    .Where(s => s.State == QuestlineState.Active)
+                    .OrderByDescending(s => s.CompletedStepCount)
+                    .FirstOrDefault();
+                snapshot.StatusSummary = activeSub != null
+                    ? "HD_Questline_ActiveSubLineSummary".Translate(activeSub.ShortLabel, activeSub.StatusSummary).ToString()
+                    : "HD_Questline_HC_LineStarted".Translate().ToString();
+            }
+        }
+
+        private static QuestlineSubLineSnapshot BuildHighContactSubLine(
+            GameComponent_HighContact hc,
+            string routeDefName,
+            string label,
+            string shortLabel,
+            HighContactLine activeLine,
+            bool isShort,
+            HighContactStage stage)
+        {
+            QuestlineSubLineSnapshot sub = new QuestlineSubLineSnapshot
+            {
+                Id = routeDefName,
+                Label = label,
+                ShortLabel = shortLabel
+            };
+
+            // Entry condition evaluation
+            if (isShort)
+            {
+                sub.EntryRequirement = "HD_Questline_ShortLineOpen".Translate().ToString();
+                sub.EntryMet = stage == HighContactStage.LineStarted;
+            }
+            else if (routeDefName == "HD_HighContactRoute_Low")
+            {
+                Faction low = GameComponent_HighContact.LowFaction;
+                int gw = low?.PlayerGoodwill ?? int.MinValue;
+                string fName = low?.def?.LabelCap.ToString() ?? GameComponent_HighContact.LowFactionDefName;
+                sub.EntryRequirement = "HD_Questline_Cond_FactionGoodwill".Translate(
+                    fName,
+                    HighContactRoute_Low.CommonEntryGoodwill,
+                    low != null ? gw.ToString() : "-").ToString();
+                sub.EntryMet = low != null && gw >= HighContactRoute_Low.CommonEntryGoodwill;
+            }
+            else if (routeDefName == "HD_HighContactRoute_Union")
+            {
+                sub.EntryRequirement = "HD_HighContactRoute_Union_Entry".Translate().ToString();
+                sub.EntryMet = GameComponent_HighContact.UnionAlly() != null;
+            }
+            else if (routeDefName == "HD_HighContactRoute_Empire")
+            {
+                if (!ModsConfig.RoyaltyActive)
+                {
+                    sub.EntryRequirement = "HD_Questline_Cond_Royalty".Translate().ToString();
+                    sub.EntryMet = false;
+                }
+                else
+                {
+                    Faction empire = GameComponent_HighContact.EmpireFaction;
+                    sub.EntryRequirement = "HD_HighContactRoute_Empire_Entry".Translate().ToString();
+                    sub.EntryMet = empire != null && !empire.defeated && empire.RelationKindWith(Faction.OfPlayer) == FactionRelationKind.Ally;
+                }
+            }
+
+            IReadOnlyList<string> stepIds = GetHighContactStepSequence(routeDefName, activeLine);
+            if (routeDefName == "HD_HighContactRoute_Empire" && !isShort && !ModsConfig.RoyaltyActive)
             {
                 for (int i = 0; i < stepIds.Count; i++)
                 {
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepIds[i], QuestlineStepState.Locked));
+                    sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepIds[i], QuestlineStepState.Locked));
                 }
 
-                snapshot.StatusSummary = "HD_Questline_HC_NeedsRoyalty".Translate().ToString();
-                snapshot.CompletedStepCount = 0;
-                snapshot.TotalStepCount = snapshot.Steps.Count;
-                return;
+                sub.State = QuestlineState.Locked;
+                sub.StatusSummary = "HD_Questline_HC_NeedsRoyalty".Translate().ToString();
+                sub.CompletedStepCount = 0;
+                sub.TotalStepCount = sub.Steps.Count;
+                return sub;
             }
 
-            HighContactRoute route = FindHighContactRoute(hc, def.highContactRouteDefName);
+            HighContactRoute route = FindHighContactRoute(hc, routeDefName);
             if (route == null)
             {
                 for (int i = 0; i < stepIds.Count; i++)
                 {
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepIds[i], QuestlineStepState.Locked));
+                    sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepIds[i], QuestlineStepState.Locked));
                 }
 
-                snapshot.StatusSummary = "HD_Questline_HC_NotActive".Translate().ToString();
-                snapshot.CompletedStepCount = 0;
-                snapshot.TotalStepCount = snapshot.Steps.Count;
-                return;
+                sub.State = QuestlineState.Locked;
+                sub.StatusSummary = "HD_Questline_HC_NotActive".Translate().ToString();
+                sub.CompletedStepCount = 0;
+                sub.TotalStepCount = sub.Steps.Count;
+                return sub;
             }
 
-            snapshot.CurrentQuest = route.StepQuest;
+            sub.State = route.State switch
+            {
+                HighContactRouteState.Active => QuestlineState.Active,
+                HighContactRouteState.Completed => QuestlineState.Completed,
+                HighContactRouteState.Sealed => QuestlineState.Failed,
+                HighContactRouteState.Superseded => QuestlineState.Locked,
+                _ => QuestlineState.Locked
+            };
+
             int currentIdx = -1;
             if (!route.Step.NullOrEmpty())
             {
@@ -563,22 +720,22 @@ namespace Helodrace.Questlines
                 }
             }
 
+            string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
             if (route.State == HighContactRouteState.Locked)
             {
                 for (int i = 0; i < stepIds.Count; i++)
                 {
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepIds[i], QuestlineStepState.Locked));
+                    sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepIds[i], QuestlineStepState.Locked));
                 }
 
-                snapshot.StatusSummary = route.CommonEntryText().Resolve();
+                sub.StatusSummary = route.CommonEntryText().Resolve();
             }
-            else if (def.highContactRouteDefName == "HD_HighContactRoute_Union" && route.Step == HighContactRoute_Union.PayoutStep)
+            else if (routeDefName == "HD_HighContactRoute_Union" && route.Step == HighContactRoute_Union.PayoutStep)
             {
                 string[] prePayout = isShort ? new[] { "2C" } : new[] { "1", "2" };
-                string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
                 for (int i = 0; i < prePayout.Length; i++)
                 {
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, prePayout[i], QuestlineStepState.Completed, statusNote: doneNote));
+                    sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, prePayout[i], QuestlineStepState.Completed, statusNote: doneNote));
                 }
 
                 bool payoutDone = route.State == HighContactRouteState.Completed;
@@ -587,25 +744,24 @@ namespace Helodrace.Questlines
                     : (route.RemainingWaitTicks > 0
                         ? "HD_Questline_WaitingTime".Translate(route.RemainingWaitTicks.ToStringTicksToPeriod()).ToString()
                         : "HD_Questline_StepPreparing".Translate().ToString());
-                snapshot.Steps.Add(BuildHighContactStepSnapshot(
-                    def.highContactRouteDefName,
+                sub.Steps.Add(BuildHighContactStepSnapshot(
+                    routeDefName,
                     HighContactRoute_Union.PayoutStep,
                     payoutDone ? QuestlineStepState.Completed : QuestlineStepState.Active,
                     linkedQuest: route.StepQuest,
                     statusNote: payoutNote));
-                snapshot.StatusSummary = payoutDone
+                sub.StatusSummary = payoutDone
                     ? "HD_Questline_HC_PayoutDone".Translate().ToString()
                     : "HD_Questline_CurrentStepSummary".Translate(route.StepLabel).ToString();
             }
             else if (route.State == HighContactRouteState.Active)
             {
-                string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
                 for (int i = 0; i < stepIds.Count; i++)
                 {
                     string stepId = stepIds[i];
                     if (currentIdx >= 0 && i < currentIdx)
                     {
-                        snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepId, QuestlineStepState.Completed, statusNote: doneNote));
+                        sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepId, QuestlineStepState.Completed, statusNote: doneNote));
                     }
                     else if (i == currentIdx)
                     {
@@ -614,73 +770,71 @@ namespace Helodrace.Questlines
                             : (route.RemainingWaitTicks > 0
                                 ? "HD_Questline_WaitingTime".Translate(route.RemainingWaitTicks.ToStringTicksToPeriod()).ToString()
                                 : "HD_Questline_StepPreparing".Translate().ToString());
-                        snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepId, QuestlineStepState.Active, linkedQuest: route.StepQuest, statusNote: note));
+                        sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepId, QuestlineStepState.Active, linkedQuest: route.StepQuest, statusNote: note));
                     }
                     else
                     {
-                        snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepId, QuestlineStepState.Pending));
+                        sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepId, QuestlineStepState.Pending));
                     }
                 }
 
-                snapshot.StatusSummary = "HD_Questline_CurrentStepSummary".Translate(route.StepLabel).ToString();
+                sub.StatusSummary = "HD_Questline_CurrentStepSummary".Translate(route.StepLabel).ToString();
             }
             else if (route.State == HighContactRouteState.Completed)
             {
-                string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
                 for (int i = 0; i < stepIds.Count; i++)
                 {
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepIds[i], QuestlineStepState.Completed, statusNote: doneNote));
+                    sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepIds[i], QuestlineStepState.Completed, statusNote: doneNote));
                 }
 
-                snapshot.StatusSummary = "HD_Questline_State_Completed".Translate().ToString();
+                sub.StatusSummary = "HD_Questline_State_Completed".Translate().ToString();
             }
             else if (route.State == HighContactRouteState.Sealed)
             {
-                string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
                 for (int i = 0; i < stepIds.Count; i++)
                 {
                     QuestlineStepState stepState = currentIdx >= 0
                         ? (i < currentIdx ? QuestlineStepState.Completed : (i == currentIdx ? QuestlineStepState.Failed : QuestlineStepState.Locked))
                         : QuestlineStepState.Locked;
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(
-                        def.highContactRouteDefName,
+                    sub.Steps.Add(BuildHighContactStepSnapshot(
+                        routeDefName,
                         stepIds[i],
                         stepState,
                         statusNote: stepState == QuestlineStepState.Completed ? doneNote : string.Empty));
                 }
 
-                snapshot.StatusSummary = "HD_Questline_HC_Sealed".Translate().ToString();
+                sub.StatusSummary = "HD_Questline_HC_Sealed".Translate().ToString();
             }
             else if (route.State == HighContactRouteState.Superseded)
             {
-                snapshot.IsSuperseded = true;
-                string doneNote = "HD_Questline_StepState_Completed".Translate().ToString();
+                sub.IsSuperseded = true;
                 for (int i = 0; i < stepIds.Count; i++)
                 {
                     QuestlineStepState stepState = currentIdx >= 0 && i < currentIdx
                         ? QuestlineStepState.Completed
                         : QuestlineStepState.Locked;
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(
-                        def.highContactRouteDefName,
+                    sub.Steps.Add(BuildHighContactStepSnapshot(
+                        routeDefName,
                         stepIds[i],
                         stepState,
                         statusNote: stepState == QuestlineStepState.Completed ? doneNote : string.Empty));
                 }
 
-                snapshot.StatusSummary = "HD_Questline_HC_Superseded".Translate().ToString();
+                sub.StatusSummary = "HD_Questline_HC_Superseded".Translate().ToString();
             }
             else
             {
                 for (int i = 0; i < stepIds.Count; i++)
                 {
-                    snapshot.Steps.Add(BuildHighContactStepSnapshot(def.highContactRouteDefName, stepIds[i], QuestlineStepState.Locked));
+                    sub.Steps.Add(BuildHighContactStepSnapshot(routeDefName, stepIds[i], QuestlineStepState.Locked));
                 }
 
-                snapshot.StatusSummary = route.StatusLine();
+                sub.StatusSummary = route.StatusLine();
             }
 
-            snapshot.TotalStepCount = snapshot.Steps.Count;
-            snapshot.CompletedStepCount = snapshot.Steps.Count(s => s.State == QuestlineStepState.Completed);
+            sub.TotalStepCount = sub.Steps.Count;
+            sub.CompletedStepCount = sub.Steps.Count(s => s.State == QuestlineStepState.Completed);
+            return sub;
         }
 
         private static HighContactLine ResolveHighContactLine(GameComponent_HighContact hc)
@@ -808,49 +962,10 @@ namespace Helodrace.Questlines
                 }
             }
 
-            if (def?.highContactRouteDefName == QuestlineDef.HighContactRootBridge)
+            if (def?.IsHighContactUnified == true)
             {
                 list.AddRange(BuildHighContactTriggerConditions());
                 list.AddRange(BuildIndependentConditions(def));
-                return list;
-            }
-
-            if (def?.IsHighContactBridge == true && def.highContactRouteDefName != QuestlineDef.HighContactIntranetBridge)
-            {
-                HighContactLine activeLine = ResolveHighContactLine(GameComponent_HighContact.Instance);
-                if (!HighContactLineUtility.IsShortLine(activeLine))
-                {
-                    list.AddRange(BuildIndependentConditions(def));
-                    if (def.highContactRouteDefName == "HD_HighContactRoute_Union")
-                    {
-                        list.Add(new QuestlineConditionStatus
-                        {
-                            Label = "HD_HighContactRoute_Union_Entry".Translate().ToString(),
-                            Met = GameComponent_HighContact.UnionAlly() != null
-                        });
-                    }
-                    else if (def.highContactRouteDefName == "HD_HighContactRoute_Empire")
-                    {
-                        if (!ModsConfig.RoyaltyActive)
-                        {
-                            list.Add(new QuestlineConditionStatus
-                            {
-                                Label = "HD_Questline_Cond_Royalty".Translate().ToString(),
-                                Met = false
-                            });
-                        }
-                        else
-                        {
-                            Faction empire = GameComponent_HighContact.EmpireFaction;
-                            list.Add(new QuestlineConditionStatus
-                            {
-                                Label = "HD_HighContactRoute_Empire_Entry".Translate().ToString(),
-                                Met = empire != null && !empire.defeated && empire.RelationKindWith(Faction.OfPlayer) == FactionRelationKind.Ally
-                            });
-                        }
-                    }
-                }
-
                 return list;
             }
 
