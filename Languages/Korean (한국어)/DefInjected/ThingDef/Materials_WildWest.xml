@@ -53,6 +53,8 @@
   <HD_PrimaryCell.description>화학 반응으로 전기를 내는 단순한 일회용 전지입니다.</HD_PrimaryCell.description>
   <HD_Naphtha.ingestible.ingestCommandString>나프타 마시기</HD_Naphtha.ingestible.ingestCommandString>
   <HD_Naphtha.ingestible.ingestReportString>나프타를 마시는 중.</HD_Naphtha.ingestible.ingestReportString>
+  <HD_Asphalt.label>아스팔트</HD_Asphalt.label>
+  <HD_Asphalt.description>배치식 증류기에서 경질 연료 유분을 끓여 날려 보내고 남은 무겁고 끈적한 검은 잔류물입니다. 도로 포장과 방수 자재로 쓰여 개척지 상단이 널리 사들입니다.</HD_Asphalt.description>
   <HD_AromaticBaseOil.ingestible.ingestCommandString>방향족 기유 마시기</HD_AromaticBaseOil.ingestible.ingestCommandString>
   <HD_AromaticBaseOil.ingestible.ingestReportString>방향족 기유를 마시는 중.</HD_AromaticBaseOil.ingestible.ingestReportString>
   <HD_PlainDogChew.ingestible.ingestCommandString>씹기: {0}</HD_PlainDogChew.ingestible.ingestCommandString>

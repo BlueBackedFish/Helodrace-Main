@@ -299,6 +299,30 @@
     </comps>
   </ThingDef>
 
+  <!-- Asphalt -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>HD_Asphalt</defName>
+    <label>asphalt</label>
+    <description>A heavy, tarry black residue left behind in a batch still after lighter fuel fractions boil off. It is widely bought by frontier caravans for roadwork and waterproofing.</description>
+    <graphicData>
+      <texPath>Items/HD_charcoal</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(42,42,46)</color>
+    </graphicData>
+    <stackLimit>150</stackLimit>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <MarketValue>3.5</MarketValue>
+      <Mass>0.25</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>0.5</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+  </ThingDef>
+
   <!-- Charcoal -->
   <ThingDef ParentName="ResourceBase">
     <defName>HD_Charcoal</defName>

@@ -36,6 +36,9 @@
         <thingDef>HD_AromaticBaseOil</thingDef>
         <countRange>40~80</countRange>
       </li>
+      <li Class="StockGenerator_BuySingleDef">
+        <thingDef>HD_Asphalt</thingDef>
+      </li>
     </stockGenerators>
   </TraderKindDef>
 </Defs>

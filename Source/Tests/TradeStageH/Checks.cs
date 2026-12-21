@@ -147,6 +147,7 @@ public sealed partial class Checks : GameComponent
         new ScenPart_StarterSupplyCaravan().PostGameStart();
         Check(starter.Armed && starter.ArrivalTick >= Find.TickManager.TicksGame + 59999, "Scenario callback schedules first-day visit");
         Low.TryAffectGoodwillWith(Faction.OfPlayer, -100 - Low.PlayerGoodwill, false, false);
+        AccessTools.Field(typeof(GameComponent_StarterSupplyCaravan), "arrivalTick").SetValue(starter, Find.TickManager.TicksGame);
         AccessTools.Field(typeof(GameComponent_StarterSupplyCaravan), "nextRetryTick").SetValue(starter, Find.TickManager.TicksGame);
         starter.GameComponentTick(); Check(!starter.Delivered && StarterVisits == 0, "Hostile provider postpones supply rather than spawning an enemy caravan");
         Low.TryAffectGoodwillWith(Faction.OfPlayer, -Low.PlayerGoodwill, false, false);

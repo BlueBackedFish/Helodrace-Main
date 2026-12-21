@@ -15,6 +15,7 @@
       </playerFaction>
       <parts Inherit="False">
         <li Class="Helodrace.Economy.ScenPart_StarterSupplyCaravan"><def>HD_StarterSupplyCaravan</def><visible>false</visible></li>
+        <li Class="Helodrace.Economy.ScenPart_CommercialUnionProtection"><def>HD_CommercialUnionProtection</def></li>
         <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations"><def>HD_HelodStartingRelations</def></li>
         <!-- Arrival Method (Standard Vanilla DropPods arrival) -->
         <li Class="ScenPart_PlayerPawnsArriveMethod">
@@ -138,6 +139,8 @@
         <factionDef>HD_HelodPlayerColony</factionDef>
       </playerFaction>
       <parts Inherit="False">
+        <li Class="Helodrace.Economy.ScenPart_StarterSupplyCaravan"><def>HD_StarterSupplyCaravan</def><visible>false</visible></li>
+        <li Class="Helodrace.Economy.ScenPart_CommercialUnionProtection"><def>HD_CommercialUnionProtection</def></li>
         <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations"><def>HD_HelodStartingRelations</def></li>
         <!-- Wartime stimulant use left many veterans addicted to amphetamines. -->
         <li Class="ScenPart_ForcedHediff">
@@ -292,6 +295,8 @@
       </playerFaction>
       <parts Inherit="False">
         <!-- Years of trading between LOW and HIGH left 30 financial goodwill with each. -->
+        <li Class="Helodrace.Economy.ScenPart_StarterSupplyCaravan"><def>HD_StarterSupplyCaravan</def><visible>false</visible></li>
+        <li Class="Helodrace.Economy.ScenPart_CommercialUnionProtection"><def>HD_CommercialUnionProtection</def></li>
         <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations">
           <def>HD_HelodStartingRelations</def>
           <lowGoodwill>40</lowGoodwill>

@@ -57,6 +57,17 @@
   </PawnKindDef>
 
   <PawnKindDef ParentName="HD_GW_HelodSoldierBase">
+    <defName>HD_LOW_LiaisonObserver</defName>
+    <label>union liaison observer</label>
+    <combatPower>75</combatPower>
+    <defaultFactionType>HD_HelodCivilLowFaction</defaultFactionType>
+    <apparelRequired>
+      <li>HD_Apparel_SCR300_Radio</li>
+    </apparelRequired>
+    <weaponTags><li>HD_GreatWarCarbine</li></weaponTags>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="HD_GW_HelodSoldierBase">
     <defName>HD_GW_HelodHAR</defName>
     <label>Great War Helod HAR gunner</label>
     <combatPower>110</combatPower>

@@ -55,9 +55,25 @@ namespace Helodrace
                 if (ActiveCommitment(company) != null) return "HD_Commitment_Active".Translate();
             Faction provider = comp.Provider;
             bool hostile = provider.HostileTo(Faction.OfPlayer);
-            float finance = GameComponent_FinancialGoodwill.Current?.Get(provider) ?? 0f;
-            if (!TelegraphTradeRules.CanRequest(finance, hostile, requested.Count))
-                return "HD_Company_NeedsFinancial".Translate(TelegraphTradeRules.RequiredFinancial(hostile, requested.Count), finance.ToString("0.##"));
+            bool allFreeInitial = !hostile && requested.Count > 0;
+            if (allFreeInitial)
+            {
+                var protection = GameComponent_CommercialUnionProtection.Current;
+                for (int i = 0; i < requested.Count; i++)
+                {
+                    if (protection?.HasFreeInitialCaravanCall(requested[i]) != true)
+                    {
+                        allFreeInitial = false;
+                        break;
+                    }
+                }
+            }
+            if (!allFreeInitial)
+            {
+                float finance = GameComponent_FinancialGoodwill.Current?.Get(provider) ?? 0f;
+                if (!TelegraphTradeRules.CanRequest(finance, hostile, requested.Count))
+                    return "HD_Company_NeedsFinancial".Translate(TelegraphTradeRules.RequiredFinancial(hostile, requested.Count), finance.ToString("0.##"));
+            }
             if (!comp.HasTransmissionCapacity(requested.Count)) return "HD_Company_NeedsCells".Translate(requested.Count);
             return null;
         }
@@ -92,7 +108,14 @@ namespace Helodrace
                 reason = "HD_Company_RequestUnavailable".Translate(); return false;
             }
             for (int i = 0; i < requested.Count; i++) comp.TryTransmit();
-            foreach (var company in requested) caravanProviders[company] = provider;
+            foreach (var company in requested)
+            {
+                caravanProviders[company] = provider;
+                if (!hostile && GameComponent_CommercialUnionProtection.Current?.HasFreeInitialCaravanCall(company) == true)
+                {
+                    GameComponent_CommercialUnionProtection.Current.MarkInitialCaravanCallUsed(company);
+                }
+            }
             Messages.Message("HD_Company_CaravansRequested".Translate(requested.Count), actor, MessageTypeDefOf.PositiveEvent);
             return true;
         }

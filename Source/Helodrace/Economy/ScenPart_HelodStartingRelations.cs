@@ -12,11 +12,15 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
 {
     public const string LowFaction = "HD_HelodCivilLowFaction";
     public const string HighFaction = "HD_HelodCivilHighFaction";
+    public const string EmpireFaction = "Empire";
     public int lowGoodwill = 20;
     public FactionRelationKind lowKind = FactionRelationKind.Ally;
     public bool setHighRelation;
     public int highGoodwill;
     public FactionRelationKind highKind = FactionRelationKind.Neutral;
+    public bool setEmpireRelation = true;
+    public int empireGoodwill = -80;
+    public FactionRelationKind empireKind = FactionRelationKind.Hostile;
     public float lowFinancialGoodwill;
     public float highFinancialGoodwill;
 
@@ -24,6 +28,8 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
     {
         var lines = new List<string> { Line(LowFaction, lowKind, lowGoodwill) };
         if (setHighRelation) lines.Add(Line(HighFaction, highKind, highGoodwill));
+        if (setEmpireRelation && DefDatabase<FactionDef>.GetNamedSilentFail(EmpireFaction) != null)
+            lines.Add(Line(EmpireFaction, empireKind, empireGoodwill));
         if (lowFinancialGoodwill != 0f) lines.Add(FinancialLine(LowFaction, lowFinancialGoodwill));
         if (highFinancialGoodwill != 0f) lines.Add(FinancialLine(HighFaction, highFinancialGoodwill));
         return string.Join("\n", lines);
@@ -52,8 +58,10 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
         Faction player = manager.OfPlayer;
         Faction low = manager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamedSilentFail(LowFaction));
         Faction high = manager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamedSilentFail(HighFaction));
+        Faction empire = manager.OfEmpire;
         if (player != null && low != null) Set(player, low, lowKind, lowGoodwill);
         if (player != null && high != null && setHighRelation) Set(player, high, highKind, highGoodwill);
+        if (player != null && empire != null && setEmpireRelation) Set(player, empire, empireKind, empireGoodwill);
         if (low != null && high != null) Set(low, high, FactionRelationKind.Neutral, 0);
         var ledger = GameComponent_FinancialGoodwill.Current;
         if (ledger == null) return;
@@ -76,6 +84,9 @@ public sealed class ScenPart_HelodStartingRelations : ScenPart
         Scribe_Values.Look(ref setHighRelation, "setHighRelation");
         Scribe_Values.Look(ref highGoodwill, "highGoodwill");
         Scribe_Values.Look(ref highKind, "highKind", FactionRelationKind.Neutral);
+        Scribe_Values.Look(ref setEmpireRelation, "setEmpireRelation", true);
+        Scribe_Values.Look(ref empireGoodwill, "empireGoodwill", -80);
+        Scribe_Values.Look(ref empireKind, "empireKind", FactionRelationKind.Hostile);
         Scribe_Values.Look(ref lowFinancialGoodwill, "lowFinancialGoodwill");
         Scribe_Values.Look(ref highFinancialGoodwill, "highFinancialGoodwill");
     }

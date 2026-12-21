@@ -420,6 +420,7 @@
     </fixedIngredientFilter>
     <products>
       <HD_Diesel>20</HD_Diesel>
+      <HD_Asphalt>15</HD_Asphalt>
     </products>
     <recipeUsers>
       <li>HD_BatchStill</li>
@@ -454,6 +455,7 @@
     </fixedIngredientFilter>
     <products>
       <HD_Kerosene>15</HD_Kerosene>
+      <HD_Asphalt>15</HD_Asphalt>
     </products>
     <recipeUsers>
       <li>HD_BatchStill</li>
@@ -488,6 +490,7 @@
     </fixedIngredientFilter>
     <products>
       <Chemfuel>45</Chemfuel>
+      <HD_Asphalt>15</HD_Asphalt>
     </products>
     <recipeUsers>
       <li>HD_BatchStill</li>
@@ -522,6 +525,7 @@
     </fixedIngredientFilter>
     <products>
       <HD_Naphtha>10</HD_Naphtha>
+      <HD_Asphalt>15</HD_Asphalt>
     </products>
     <recipeUsers>
       <li>HD_BatchStill</li>

@@ -102,6 +102,67 @@ namespace Helodrace
                 }
                 yield return cancelCas;
             }
+
+            Helodrace.Economy.GameComponent_CommercialUnionProtection protection =
+                Helodrace.Economy.GameComponent_CommercialUnionProtection.Current;
+            if (protection != null && protection.IsProtectionActive)
+            {
+                Command_Action fireSupport = new Command_Action
+                {
+                    defaultLabel = "HD_UnionProtection_FireSupport_Label".Translate(),
+                    defaultDesc = "HD_UnionProtection_FireSupport_Desc".Translate(),
+                    icon = parent.def.uiIcon,
+                    action = () => protection.BeginFireSupportTargeting(wearer)
+                };
+                if (!protection.CanCallFireSupport(wearer, out string fireSupportDisabled))
+                {
+                    fireSupport.Disable(fireSupportDisabled);
+                }
+                yield return fireSupport;
+            }
+
+            if (protection != null && protection.AnyFreeInitialCaravanCallRemaining())
+            {
+                Command_Action initCaravan = new Command_Action
+                {
+                    defaultLabel = "HD_UnionProtection_InitialCaravan_Label".Translate(),
+                    defaultDesc = "HD_UnionProtection_InitialCaravan_Desc".Translate(),
+                    icon = TexCommand.DesirePower,
+                    action = () =>
+                    {
+                        var options = new List<FloatMenuOption>();
+                        foreach (TelegraphCompany company in TelegraphCompanies.CaravanCompanies)
+                        {
+                            if (!protection.HasFreeInitialCaravanCall(company))
+                            {
+                                continue;
+                            }
+
+                            TelegraphCompany selected = company;
+                            options.Add(new FloatMenuOption(
+                                TelegraphCompanies.Name(selected),
+                                () =>
+                                {
+                                    if (!protection.TryRequestInitialCaravanViaRadio(wearer, selected, out string reason)
+                                        && !string.IsNullOrEmpty(reason))
+                                    {
+                                        Messages.Message(reason, MessageTypeDefOf.RejectInput);
+                                    }
+                                }));
+                        }
+
+                        if (options.Count > 0)
+                        {
+                            Find.WindowStack.Add(new FloatMenu(options));
+                        }
+                    }
+                };
+                if (wearer.Map != null && SCR300RadioUtility.IsBlackout(wearer.Map))
+                {
+                    initCaravan.Disable("HD_SCR300_SolarFlare".Translate());
+                }
+                yield return initCaravan;
+            }
         }
     }
 }

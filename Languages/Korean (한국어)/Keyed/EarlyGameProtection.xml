@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_UnionProtection_Summary>최대 1년(60일) 동안 상업조합이 무전기를 멘 연락 관측병 1명을 파견하고, 식량·필수 약물 부족 시 긴급 보급, 105mm 1포대 화력 지원, 기지가치가 낮을 때 대규모 습격 인원 제한, 그리고 각 상단 회사 초회 1회 무료 호출을 제공합니다.</HD_UnionProtection_Summary>
+  <HD_UnionProtection_StartTitle>상업조합 보호 협정 발효</HD_UnionProtection_StartTitle>
+  <HD_UnionProtection_StartDesc>헤로드 상업조합 소속 연락 관측병 {0}(이)가 SCR-300 야전 무전기를 메고 도착했습니다. 앞으로 {1}일 동안 다음 지원이 제공됩니다.\n\n- 무전기를 통한 105mm 1포대 화력 지원 (재사용 대기 3일)\n- 식량·BTX·필수 각성제 부족 시 긴급 보급 투하\n- 기지가치 {2} 이하일 때 5명 이상 습격을 4명으로 제한\n- 상업조합 소속 모든 상단 회사 초회 1회 무료 호출 (무전기·전신기)</HD_UnionProtection_StartDesc>
+  <HD_UnionProtection_EndTitle>상업조합 보호 협정 만료</HD_UnionProtection_EndTitle>
+  <HD_UnionProtection_EndDesc>헤로드 상업조합과의 1년 보호 협정이 종료되었습니다. 연락 관측병이 복귀하며 긴급 지원이 중단됩니다.</HD_UnionProtection_EndDesc>
+  <HD_UnionProtection_Inactive>상업조합 보호 협정이 유효하지 않습니다.</HD_UnionProtection_Inactive>
+  <HD_UnionProtection_FireSupport_Label>상업조합 105mm 포격</HD_UnionProtection_FireSupport_Label>
+  <HD_UnionProtection_FireSupport_Desc>상업조합 1년 보호 협정에 따라 105mm 포병 1포대(4일제사 x 6문) 화력 지원을 요청합니다.</HD_UnionProtection_FireSupport_Desc>
+  <HD_UnionProtection_FireSupportCooldown>재정비 중 ({0})</HD_UnionProtection_FireSupportCooldown>
+  <HD_UnionProtection_FireSupportCalled>상업조합 105mm 포대 포격이 요청되었습니다.</HD_UnionProtection_FireSupportCalled>
+  <HD_UnionProtection_InitialCaravan_Label>상단 초회 호출</HD_UnionProtection_InitialCaravan_Label>
+  <HD_UnionProtection_InitialCaravan_Desc>금융 우호도 조건 없이 상업조합 소속 상단 회사를 회사별 초회 1회에 한해 무료로 호출합니다.</HD_UnionProtection_InitialCaravan_Desc>
+  <HD_UnionProtection_InitialCaravanUsed>해당 상단 회사의 초회 호출은 이미 사용했습니다.</HD_UnionProtection_InitialCaravanUsed>
+  <HD_UnionProtection_InitialCaravanCalled>초회 호출 권한으로 {0} 상단을 불렀습니다.</HD_UnionProtection_InitialCaravanCalled>
+  <HD_UnionProtection_RaidCapLiftedTitle>경비 억제선 해제</HD_UnionProtection_RaidCapLiftedTitle>
+  <HD_UnionProtection_RaidCapLiftedDesc>기지가치가 {0}(을)를 넘어섰습니다. 경비 피해가 커져 상업조합이 습격 규모 제한을 해제했습니다. 나머지 보호 지원은 협정 만료까지 유지됩니다.</HD_UnionProtection_RaidCapLiftedDesc>
+  <HD_UnionProtection_RaidCapped>상업조합 순찰대가 습격대 일부를 차단했습니다 ({0}명 → {1}명).</HD_UnionProtection_RaidCapped>
+  <HD_UnionProtection_FoodSupply>상업조합이 긴급 식량(페미컨 {0}개)을 투하했습니다.</HD_UnionProtection_FoodSupply>
+  <HD_UnionProtection_BtxSupply>상업조합이 긴급 BTX 보급(무첨가 개껌 {0}개)을 투하했습니다.</HD_UnionProtection_BtxSupply>
+  <HD_UnionProtection_AmphSupply>상업조합이 긴급 각성제(벤제드린 {0}개)를 투하했습니다.</HD_UnionProtection_AmphSupply>
+</LanguageData>
