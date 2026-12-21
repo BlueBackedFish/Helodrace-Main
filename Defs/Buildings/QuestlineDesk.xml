@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_QuestlineDesk</defName>
+    <label>operations desk</label>
+    <description>A wide planning desk covered with regional maps, pinned memos, a straightedge ruler, and a protractor. Colonists use it to review active questlines, prerequisite chains, and operational progress.</description>
+    <thingClass>Helodrace.Questlines.Building_QuestlineDesk</thingClass>
+    <graphicData>
+      <texPath>Buildings/HD_QuestlineDesk</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.35,2.35)</drawSize>
+      <shaderType>Cutout</shaderType>
+    </graphicData>
+    <size>(2,2)</size>
+    <rotatable>true</rotatable>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <designationCategory>HD_HelodTechnology_Build</designationCategory>
+    <uiOrder>1952</uiOrder>
+    <stuffCategories>
+      <li>Woody</li>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>60</costStuffCount>
+    <costList>
+      <Steel>15</Steel>
+    </costList>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Flammability>1.0</Flammability>
+      <Mass>25</Mass>
+      <Beauty>2</Beauty>
+    </statBases>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.2</staticSunShadowHeight>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+  </ThingDef>
+
+  <JobDef>
+    <defName>HD_UseQuestlineDesk</defName>
+    <driverClass>Helodrace.Questlines.JobDriver_UseQuestlineDesk</driverClass>
+    <reportString>reviewing questlines at TargetA.</reportString>
+  </JobDef>
+</Defs>

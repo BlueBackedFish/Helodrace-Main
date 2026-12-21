@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_QuestlineDesk_Use>Review questlines</HD_QuestlineDesk_Use>
+  <HD_QuestlineDesk_Open_Label>Questlines</HD_QuestlineDesk_Open_Label>
+  <HD_QuestlineDesk_Open_Desc>Open the questline graph to review dependencies, unlock conditions, and live quest progress.</HD_QuestlineDesk_Open_Desc>
+
+  <HD_Questline_WindowTitle>Questlines</HD_Questline_WindowTitle>
+  <HD_Questline_WindowSubtitle>Drag the map to pan. Select a node to inspect unlock conditions and step progress.</HD_Questline_WindowSubtitle>
+  <HD_Questline_Empty>No questlines are defined.</HD_Questline_Empty>
+
+  <HD_Questline_State_Locked>Locked</HD_Questline_State_Locked>
+  <HD_Questline_State_Available>Available</HD_Questline_State_Available>
+  <HD_Questline_State_Active>Active</HD_Questline_State_Active>
+  <HD_Questline_State_Completed>Completed</HD_Questline_State_Completed>
+  <HD_Questline_State_Failed>Failed</HD_Questline_State_Failed>
+
+  <HD_Questline_StepState_Locked>Locked</HD_Questline_StepState_Locked>
+  <HD_Questline_StepState_Pending>Pending</HD_Questline_StepState_Pending>
+  <HD_Questline_StepState_Active>Active</HD_Questline_StepState_Active>
+  <HD_Questline_StepState_Completed>Done</HD_Questline_StepState_Completed>
+  <HD_Questline_StepState_Failed>Failed</HD_Questline_StepState_Failed>
+
+  <HD_Questline_QuestState_NotYetAccepted>Waiting for acceptance</HD_Questline_QuestState_NotYetAccepted>
+  <HD_Questline_QuestState_Ongoing>In progress</HD_Questline_QuestState_Ongoing>
+  <HD_Questline_QuestState_EndedSuccess>Completed</HD_Questline_QuestState_EndedSuccess>
+  <HD_Questline_QuestState_EndedFailed>Failed</HD_Questline_QuestState_EndedFailed>
+  <HD_Questline_QuestState_EndedOfferExpired>Expired</HD_Questline_QuestState_EndedOfferExpired>
+  <HD_Questline_QuestState_EndedUnknownOutcome>Ended</HD_Questline_QuestState_EndedUnknownOutcome>
+  <HD_Questline_QuestState_EndedInvalid>Invalid</HD_Questline_QuestState_EndedInvalid>
+
+  <HD_Questline_Section_Conditions>Unlock conditions</HD_Questline_Section_Conditions>
+  <HD_Questline_Section_Steps>Progress and steps</HD_Questline_Section_Steps>
+  <HD_Questline_NoConditions>No prerequisites (always eligible).</HD_Questline_NoConditions>
+  <HD_Questline_NoSteps>No steps recorded yet.</HD_Questline_NoSteps>
+  <HD_Questline_StepRatio>{0} / {1} steps complete</HD_Questline_StepRatio>
+  <HD_Questline_StartButton>Start questline</HD_Questline_StartButton>
+  <HD_Questline_OpenQuest>Open quest: {0}</HD_Questline_OpenQuest>
+
+  <HD_Questline_Started>Questline started: {0}</HD_Questline_Started>
+  <HD_Questline_Completed>Questline completed: {0}</HD_Questline_Completed>
+  <HD_Questline_NoQuestScript>This step has no quest script configured.</HD_Questline_NoQuestScript>
+  <HD_Questline_StartFailed>Could not start the questline.</HD_Questline_StartFailed>
+  <HD_Questline_AutoManaged>This questline is managed automatically by its story event.</HD_Questline_AutoManaged>
+  <HD_Questline_NotAvailable>This questline is not currently available to start.</HD_Questline_NotAvailable>
+
+  <HD_Questline_Cond_Prereq>Complete questline: {0}</HD_Questline_Cond_Prereq>
+  <HD_Questline_Cond_PrereqAny>Complete any linked questline: {0}</HD_Questline_Cond_PrereqAny>
+  <HD_Questline_Cond_Research>Research: {0}</HD_Questline_Cond_Research>
+  <HD_Questline_Cond_Wealth>Colony wealth >= {0} (current: {1})</HD_Questline_Cond_Wealth>
+  <HD_Questline_Cond_FactionGoodwill>{0} goodwill >= {1} (current: {2})</HD_Questline_Cond_FactionGoodwill>
+  <HD_Questline_Cond_Intranet>Vesenica intranet access unlocked</HD_Questline_Cond_Intranet>
+
+  <HD_Questline_HC_Watching>Watching for industrial signal</HD_Questline_HC_Watching>
+  <HD_Questline_HC_Contacted>Recon flyover detected</HD_Questline_HC_Contacted>
+  <HD_Questline_HC_LineStarted>Contact routes open</HD_Questline_HC_LineStarted>
+  <HD_Questline_HC_NotActive>Route opens once High Contact begins.</HD_Questline_HC_NotActive>
+  <HD_Questline_HC_Step_Watch>Industrial signal check</HD_Questline_HC_Step_Watch>
+  <HD_Questline_HC_Step_WatchDesc>Requires machining center, radio, over 10 kW generation, and required tech.</HD_Questline_HC_Step_WatchDesc>
+  <HD_Questline_HC_Step_Flyover>High-altitude flyover</HD_Questline_HC_Step_Flyover>
+  <HD_Questline_HC_Step_FlyoverDesc>An observation aircraft surveys the colony before opening diplomatic routes.</HD_Questline_HC_Step_FlyoverDesc>
+  <HD_Questline_HC_Step_Line>Contact routes</HD_Questline_HC_Step_Line>
+  <HD_Questline_HC_Step_LineDesc>Complete any linked route to connect to the Providence State.</HD_Questline_HC_Step_LineDesc>
+
+  <HD_Questline_Intranet_Unlocked>Connected</HD_Questline_Intranet_Unlocked>
+  <HD_Questline_Intranet_Locked>Awaiting credentials</HD_Questline_Intranet_Locked>
+  <HD_Questline_Intranet_Step>Intranet access</HD_Questline_Intranet_Step>
+  <HD_Questline_Intranet_StepDesc>Unlocks email and corporate websites on the computer terminal.</HD_Questline_Intranet_StepDesc>
+</LanguageData>

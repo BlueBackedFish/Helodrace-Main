@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_Questline_HighContact.label>상위 접촉</HD_Questline_HighContact.label>
+  <HD_Questline_HighContact.description>프로비던스 주와 접촉하면 상위 기업망과 베세니카 인트라넷에 접근할 수 있습니다.</HD_Questline_HighContact.description>
+  <HD_Questline_HighContact_Low.label>상업조합 루트</HD_Questline_HighContact_Low.label>
+  <HD_Questline_HighContact_Low.description>헤로드 상업조합 중개인들을 거쳐 프로비던스 주 소개선을 확보합니다.</HD_Questline_HighContact_Low.description>
+  <HD_Questline_HighContact_Union.label>연합 루트</HD_Questline_HighContact_Union.label>
+  <HD_Questline_HighContact_Union.description>동맹 외지인 연합과 합작 사업 및 중계 작업을 진행해 프로비던스 주 접촉선을 엽니다.</HD_Questline_HighContact_Union.description>
+  <HD_Questline_HighContact_Empire.label>제국 루트</HD_Questline_HighContact_Empire.label>
+  <HD_Questline_HighContact_Empire.description>제국과 국경 정찰 및 원정 임무를 협력해 공식 상위 접촉 자격을 얻습니다.</HD_Questline_HighContact_Empire.description>
+  <HD_Questline_VesenicaIntranet.label>베세니카 인트라넷</HD_Questline_VesenicaIntranet.label>
+  <HD_Questline_VesenicaIntranet.description>상위 접촉 루트 중 하나를 완료하면 베세니카 인트라넷과 기업 마켓플레이스 접속 권한을 얻습니다.</HD_Questline_VesenicaIntranet.description>
+</LanguageData>

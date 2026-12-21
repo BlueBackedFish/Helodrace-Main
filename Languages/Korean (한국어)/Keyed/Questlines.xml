@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_QuestlineDesk_Use>퀘스트라인 확인</HD_QuestlineDesk_Use>
+  <HD_QuestlineDesk_Open_Label>퀘스트라인</HD_QuestlineDesk_Open_Label>
+  <HD_QuestlineDesk_Open_Desc>퀘스트라인 그래프를 열어 연계 선행 관계, 해금 조건, 현재 진행 상황을 확인합니다.</HD_QuestlineDesk_Open_Desc>
+
+  <HD_Questline_WindowTitle>퀘스트라인</HD_Questline_WindowTitle>
+  <HD_Questline_WindowSubtitle>배경을 드래그해 이동하고 노드를 클릭해 해금 조건과 진행 단계를 확인하세요.</HD_Questline_WindowSubtitle>
+  <HD_Questline_Empty>등록된 퀘스트라인이 없습니다.</HD_Questline_Empty>
+
+  <HD_Questline_State_Locked>잠김</HD_Questline_State_Locked>
+  <HD_Questline_State_Available>진행 가능</HD_Questline_State_Available>
+  <HD_Questline_State_Active>진행 중</HD_Questline_State_Active>
+  <HD_Questline_State_Completed>완료</HD_Questline_State_Completed>
+  <HD_Questline_State_Failed>실패</HD_Questline_State_Failed>
+
+  <HD_Questline_StepState_Locked>잠김</HD_Questline_StepState_Locked>
+  <HD_Questline_StepState_Pending>대기</HD_Questline_StepState_Pending>
+  <HD_Questline_StepState_Active>진행 중</HD_Questline_StepState_Active>
+  <HD_Questline_StepState_Completed>완료</HD_Questline_StepState_Completed>
+  <HD_Questline_StepState_Failed>실패</HD_Questline_StepState_Failed>
+
+  <HD_Questline_QuestState_NotYetAccepted>수락 대기 중</HD_Questline_QuestState_NotYetAccepted>
+  <HD_Questline_QuestState_Ongoing>진행 중</HD_Questline_QuestState_Ongoing>
+  <HD_Questline_QuestState_EndedSuccess>완료</HD_Questline_QuestState_EndedSuccess>
+  <HD_Questline_QuestState_EndedFailed>실패</HD_Questline_QuestState_EndedFailed>
+  <HD_Questline_QuestState_EndedOfferExpired>만료</HD_Questline_QuestState_EndedOfferExpired>
+  <HD_Questline_QuestState_EndedUnknownOutcome>종료</HD_Questline_QuestState_EndedUnknownOutcome>
+  <HD_Questline_QuestState_EndedInvalid>무효</HD_Questline_QuestState_EndedInvalid>
+
+  <HD_Questline_Section_Conditions>해금 조건</HD_Questline_Section_Conditions>
+  <HD_Questline_Section_Steps>진행 현황 및 단계</HD_Questline_Section_Steps>
+  <HD_Questline_NoConditions>선행 조건 없음 (상시 진행 가능).</HD_Questline_NoConditions>
+  <HD_Questline_NoSteps>아직 기록된 단계가 없습니다.</HD_Questline_NoSteps>
+  <HD_Questline_StepRatio>{0} / {1} 단계 완료</HD_Questline_StepRatio>
+  <HD_Questline_StartButton>퀘스트라인 시작</HD_Questline_StartButton>
+  <HD_Questline_OpenQuest>퀘스트 열기: {0}</HD_Questline_OpenQuest>
+
+  <HD_Questline_Started>퀘스트라인 시작: {0}</HD_Questline_Started>
+  <HD_Questline_Completed>퀘스트라인 완료: {0}</HD_Questline_Completed>
+  <HD_Questline_NoQuestScript>이 단계에 연결된 퀘스트 스크립트가 없습니다.</HD_Questline_NoQuestScript>
+  <HD_Questline_StartFailed>퀘스트라인을 시작할 수 없습니다.</HD_Questline_StartFailed>
+  <HD_Questline_AutoManaged>이 퀘스트라인은 관련 사건에 의해 자동으로 관리됩니다.</HD_Questline_AutoManaged>
+  <HD_Questline_NotAvailable>현재 시작할 수 없는 상태입니다.</HD_Questline_NotAvailable>
+
+  <HD_Questline_Cond_Prereq>선행 퀘스트라인 완료: {0}</HD_Questline_Cond_Prereq>
+  <HD_Questline_Cond_PrereqAny>연계 퀘스트라인 중 하나 완료: {0}</HD_Questline_Cond_PrereqAny>
+  <HD_Questline_Cond_Research>연구 완료: {0}</HD_Questline_Cond_Research>
+  <HD_Questline_Cond_Wealth>기지 가치 {0} 이상 (현재: {1})</HD_Questline_Cond_Wealth>
+  <HD_Questline_Cond_FactionGoodwill>{0} 우호도 {1} 이상 (현재: {2})</HD_Questline_Cond_FactionGoodwill>
+  <HD_Questline_Cond_Intranet>베세니카 인트라넷 접속 권한 획득</HD_Questline_Cond_Intranet>
+
+  <HD_Questline_HC_Watching>산업 신호 관측 중</HD_Questline_HC_Watching>
+  <HD_Questline_HC_Contacted>정찰기 통과 확인</HD_Questline_HC_Contacted>
+  <HD_Questline_HC_LineStarted>접촉 루트 개방</HD_Questline_HC_LineStarted>
+  <HD_Questline_HC_NotActive>High Contact 사건이 시작되면 루트가 열립니다.</HD_Questline_HC_NotActive>
+  <HD_Questline_HC_Step_Watch>산업 신호 충족 확인</HD_Questline_HC_Step_Watch>
+  <HD_Questline_HC_Step_WatchDesc>머시닝센터, 무전기, 10kW 이상 발전량 및 관련 연구가 필요합니다.</HD_Questline_HC_Step_WatchDesc>
+  <HD_Questline_HC_Step_Flyover>고고도 정찰기 비행</HD_Questline_HC_Step_Flyover>
+  <HD_Questline_HC_Step_FlyoverDesc>정찰기가 정착지를 확인한 뒤 외교 접촉 루트가 열립니다.</HD_Questline_HC_Step_FlyoverDesc>
+  <HD_Questline_HC_Step_Line>접촉 루트 진행</HD_Questline_HC_Step_Line>
+  <HD_Questline_HC_Step_LineDesc>연계된 루트 중 하나를 완료해 프로비던스 주와 연결됩니다.</HD_Questline_HC_Step_LineDesc>
+
+  <HD_Questline_Intranet_Unlocked>접속 완료</HD_Questline_Intranet_Unlocked>
+  <HD_Questline_Intranet_Locked>접속 권한 대기 중</HD_Questline_Intranet_Locked>
+  <HD_Questline_Intranet_Step>인트라넷 접속</HD_Questline_Intranet_Step>
+  <HD_Questline_Intranet_StepDesc>컴퓨터 단말기에서 이메일과 기업 웹사이트를 이용할 수 있게 됩니다.</HD_Questline_Intranet_StepDesc>
+</LanguageData>
