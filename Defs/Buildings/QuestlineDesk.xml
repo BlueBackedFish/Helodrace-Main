@@ -7,9 +7,10 @@
     <thingClass>Helodrace.Questlines.Building_QuestlineDesk</thingClass>
     <graphicData>
       <texPath>Buildings/HD_QuestlineDesk</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(2.35,2.35)</drawSize>
-      <shaderType>Cutout</shaderType>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,3)</drawSize>
+      <drawOffset>(0,0,-0.350696862)</drawOffset>
+      <shaderType>CutoutComplex</shaderType>
     </graphicData>
     <size>(2,2)</size>
     <rotatable>true</rotatable>

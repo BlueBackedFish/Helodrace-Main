@@ -1,0 +1,82 @@
+{
+  "footprint": [
+    2,
+    2
+  ],
+  "asset": "HD_QuestlineDesk",
+  "features": [
+    "existing authored building; geometry and colors retained"
+  ],
+  "mesh_objects": 15,
+  "design_period": "frontier operations office",
+  "texture_resolution": [
+    512,
+    512
+  ],
+  "nominal_pixels_per_footprint_tile": 256,
+  "pixels_per_game_unit": 170.66666666666666,
+  "outline_width_in_game_units": 0.0703125,
+  "orthographic_scale": 3.0,
+  "outline_pixels": 12,
+  "expected_draw_size": [
+    3.0,
+    3.0
+  ],
+  "presentation_rule": "one_model_unit_per_game_tile",
+  "ground_anchor": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "camera_target": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "expected_draw_offset": [
+    0.0,
+    0.0,
+    -0.350696861743927
+  ],
+  "tabletop_anchor": [
+    0.0,
+    0.0,
+    0.7999999523162842
+  ],
+  "cameras": {
+    "North": {
+      "downward_degrees": 64.00000113525775,
+      "minimum_margin": 41,
+      "mask_alpha_matches": true
+    },
+    "East": {
+      "downward_degrees": 64.00000113525775,
+      "minimum_margin": 41,
+      "mask_alpha_matches": true
+    },
+    "South": {
+      "downward_degrees": 64.00000113525775,
+      "minimum_margin": 41,
+      "mask_alpha_matches": true
+    },
+    "West": {
+      "downward_degrees": 64.00000113525775,
+      "minimum_margin": 41,
+      "mask_alpha_matches": true
+    }
+  },
+  "in_game_tested": false,
+  "building_theme_version": 0,
+  "building_theme_family": "authored",
+  "building_theme_roles": {},
+  "theme_secondary_color": [
+    255,
+    255,
+    255
+  ],
+  "density_export_preserves_geometry_and_palette": true,
+  "density_export_geometry_palette_sha256": "16e5effe0bd1257cdc04af3de28f772b9b8711209b8f04188ed908e58c49d5ba",
+  "rotation_export_geometry_palette_sha256": "16e5effe0bd1257cdc04af3de28f772b9b8711209b8f04188ed908e58c49d5ba",
+  "definition": "Defs/Buildings/QuestlineDesk.xml",
+  "gameplay_fields_preserved_sha256": "8f2da037edfc263323ca59fab0364c7b9be0eae4b1ec0b744ab5f0e7e83df623"
+}
