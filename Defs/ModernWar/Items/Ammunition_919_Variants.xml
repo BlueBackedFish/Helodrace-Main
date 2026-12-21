@@ -239,6 +239,7 @@
     <defName>HD_Bullet_919Tracer_Proj</defName>
     <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
     <modExtensions>
+      <li Class="Helodrace.TracerProjectileExtension" />
       <li Class="Helodrace.BulletBallisticsExtension">
         <projectileMassGrams>8.0</projectileMassGrams>
         <referenceVelocityMetersPerSecond>350</referenceVelocityMetersPerSecond>
