@@ -5,8 +5,15 @@
   <HD_QuestlineDesk_Open_Desc>Open the questline graph to review dependencies, unlock conditions, and live quest progress.</HD_QuestlineDesk_Open_Desc>
 
   <HD_Questline_WindowTitle>Questlines</HD_Questline_WindowTitle>
-  <HD_Questline_WindowSubtitle>Drag the map to pan. Select a node to inspect unlock conditions and step progress.</HD_Questline_WindowSubtitle>
+  <HD_Questline_WindowSubtitle>Click a questline to zoom in and view quest progress. Drag the canvas to pan.</HD_Questline_WindowSubtitle>
   <HD_Questline_Empty>No questlines are defined.</HD_Questline_Empty>
+  <HD_Questline_BackToOverview>← All questlines</HD_Questline_BackToOverview>
+  <HD_Questline_Breadcrumb>Questlines  ›  {0}</HD_Questline_Breadcrumb>
+  <HD_Questline_ClickToExpand>Click to inspect quests ›</HD_Questline_ClickToExpand>
+  <HD_Questline_StepCount>{0} steps</HD_Questline_StepCount>
+  <HD_Questline_ProgressPercent>Completed: {0} / {1} ({2}%)</HD_Questline_ProgressPercent>
+  <HD_Questline_StepBreakdown>Done {0} · Active {1} · Remaining {2}</HD_Questline_StepBreakdown>
+  <HD_Questline_OrBadge>ANY</HD_Questline_OrBadge>
 
   <HD_Questline_State_Locked>Locked</HD_Questline_State_Locked>
   <HD_Questline_State_Available>Available</HD_Questline_State_Available>
@@ -30,11 +37,21 @@
 
   <HD_Questline_Section_Conditions>Unlock conditions</HD_Questline_Section_Conditions>
   <HD_Questline_Section_Steps>Progress and steps</HD_Questline_Section_Steps>
+  <HD_Questline_Section_Links>Connected questlines</HD_Questline_Section_Links>
+  <HD_Questline_Section_StepFlow>Quest progression</HD_Questline_Section_StepFlow>
+  <HD_Questline_Section_StepDetail>Selected step details</HD_Questline_Section_StepDetail>
+  <HD_Questline_PrereqLink>← {0}</HD_Questline_PrereqLink>
+  <HD_Questline_NextLink>{0} →</HD_Questline_NextLink>
+  <HD_Questline_StepNumber>Step {0}</HD_Questline_StepNumber>
   <HD_Questline_NoConditions>No prerequisites (always eligible).</HD_Questline_NoConditions>
   <HD_Questline_NoSteps>No steps recorded yet.</HD_Questline_NoSteps>
   <HD_Questline_StepRatio>{0} / {1} steps complete</HD_Questline_StepRatio>
   <HD_Questline_StartButton>Start questline</HD_Questline_StartButton>
   <HD_Questline_OpenQuest>Open quest: {0}</HD_Questline_OpenQuest>
+  <HD_Questline_OpenQuestShort>Open quest</HD_Questline_OpenQuestShort>
+  <HD_Questline_CurrentStepSummary>Current: {0}</HD_Questline_CurrentStepSummary>
+  <HD_Questline_WaitingTime>Waiting ({0} left)</HD_Questline_WaitingTime>
+  <HD_Questline_StepPreparing>Preparing next quest</HD_Questline_StepPreparing>
 
   <HD_Questline_Started>Questline started: {0}</HD_Questline_Started>
   <HD_Questline_Completed>Questline completed: {0}</HD_Questline_Completed>
@@ -46,20 +63,50 @@
   <HD_Questline_Cond_Prereq>Complete questline: {0}</HD_Questline_Cond_Prereq>
   <HD_Questline_Cond_PrereqAny>Complete any linked questline: {0}</HD_Questline_Cond_PrereqAny>
   <HD_Questline_Cond_Research>Research: {0}</HD_Questline_Cond_Research>
-  <HD_Questline_Cond_Wealth>Colony wealth >= {0} (current: {1})</HD_Questline_Cond_Wealth>
+  <HD_Questline_Cond_Building>Building on home map: {0}</HD_Questline_Cond_Building>
+  <HD_Questline_Cond_Power>Rated power generation &gt; {0} W (current: {1} W)</HD_Questline_Cond_Power>
+  <HD_Questline_Cond_Royalty>Royalty DLC active</HD_Questline_Cond_Royalty>
+  <HD_Questline_Cond_Wealth>Colony wealth &gt;= {0} (current: {1})</HD_Questline_Cond_Wealth>
   <HD_Questline_Cond_FactionGoodwill>{0} goodwill >= {1} (current: {2})</HD_Questline_Cond_FactionGoodwill>
   <HD_Questline_Cond_Intranet>Vesenica intranet access unlocked</HD_Questline_Cond_Intranet>
 
   <HD_Questline_HC_Watching>Watching for industrial signal</HD_Questline_HC_Watching>
   <HD_Questline_HC_Contacted>Recon flyover detected</HD_Questline_HC_Contacted>
   <HD_Questline_HC_LineStarted>Contact routes open</HD_Questline_HC_LineStarted>
-  <HD_Questline_HC_NotActive>Route opens once High Contact begins.</HD_Questline_HC_NotActive>
+  <HD_Questline_HC_NotActive>Opens once High Contact begins.</HD_Questline_HC_NotActive>
+  <HD_Questline_HC_Sealed>Permanently closed</HD_Questline_HC_Sealed>
+  <HD_Questline_HC_Superseded>Contact made via another route</HD_Questline_HC_Superseded>
+  <HD_Questline_HC_PayoutDone>Investment share settled</HD_Questline_HC_PayoutDone>
+  <HD_Questline_HC_NeedsRoyalty>Requires Royalty DLC</HD_Questline_HC_NeedsRoyalty>
   <HD_Questline_HC_Step_Watch>Industrial signal check</HD_Questline_HC_Step_Watch>
   <HD_Questline_HC_Step_WatchDesc>Requires machining center, radio, over 10 kW generation, and required tech.</HD_Questline_HC_Step_WatchDesc>
   <HD_Questline_HC_Step_Flyover>High-altitude flyover</HD_Questline_HC_Step_Flyover>
   <HD_Questline_HC_Step_FlyoverDesc>An observation aircraft surveys the colony before opening diplomatic routes.</HD_Questline_HC_Step_FlyoverDesc>
   <HD_Questline_HC_Step_Line>Contact routes</HD_Questline_HC_Step_Line>
   <HD_Questline_HC_Step_LineDesc>Complete any linked route to connect to the Providence State.</HD_Questline_HC_Step_LineDesc>
+
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_1>Ask the Mercantile Association about the reconnaissance drone and request an introduction.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_2>Pay the informant over the radio to identify the state and the oil company that trades with it.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_3>Fulfill the refined fuel order for Continental Petroleum to reach the state's trade clerk.</HD_Questline_StepDesc_HD_HighContactRoute_Low_3>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_4>Locate the outlaw hideout and rescue the captured trade clerk safely.</HD_Questline_StepDesc_HD_HighContactRoute_Low_4>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_5>Pay the connection fee over the radio to link the colony to the Providence State intranet.</HD_Questline_StepDesc_HD_HighContactRoute_Low_5>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_1C>Call the old trade frequency to reach the clerk, only to learn they went missing on the road.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1C>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_2C>Locate the outlaw hideout and rescue the captured trade clerk safely.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2C>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_3C>Pay the connection fee over the radio to restore access to the Providence State intranet.</HD_Questline_StepDesc_HD_HighContactRoute_Low_3C>
+
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_1>Contact an allied outlander union council to ask about the reconnaissance aircraft.</HD_Questline_StepDesc_HD_HighContactRoute_Union_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_2>Invest trade goods in the union's joint venture to seek a route to the state.</HD_Questline_StepDesc_HD_HighContactRoute_Union_2>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_2C>Invest trade goods in the joint venture and share the state's commercial radio band.</HD_Questline_StepDesc_HD_HighContactRoute_Union_2C>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_3>Plant analysis equipment at a state radio station unseen and withdraw without fighting.</HD_Questline_StepDesc_HD_HighContactRoute_Union_3>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_4>Send caravans to install radio relays at the marked points to bridge the trade band.</HD_Questline_StepDesc_HD_HighContactRoute_Union_4>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_5>Collect the return on the joint investment and join the Providence State intranet.</HD_Questline_StepDesc_HD_HighContactRoute_Union_5>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_Payout>Receive the colony's settled share from the joint venture after making contact elsewhere.</HD_Questline_StepDesc_HD_HighContactRoute_Union_Payout>
+
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_1>Report the aircraft sightings to an allied Empire liaison officer over the radio.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_2>Offer a private gift to the liaison officer to obtain the location of a public trade city.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_2>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_3>Send a caravan to the marked public trade city to establish contact at the border office.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_3>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_4>Haul the requested consignment from the warehouse to the public trade city's border office.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_4>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_5>Complete border clearance and gain official credentials for the Providence State intranet.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_5>
 
   <HD_Questline_Intranet_Unlocked>Connected</HD_Questline_Intranet_Unlocked>
   <HD_Questline_Intranet_Locked>Awaiting credentials</HD_Questline_Intranet_Locked>

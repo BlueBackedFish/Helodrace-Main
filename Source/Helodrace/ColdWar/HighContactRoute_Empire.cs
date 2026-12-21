@@ -40,6 +40,13 @@ namespace Helodrace
 
         public override TaggedString CommonEntryText() => "HD_HighContactRoute_Empire_Entry".Translate();
 
+        private static readonly string[] CommonSteps = { "1", "2", "3", "4", "5" };
+        private static readonly string[] ShortSteps = { "3", "4", "5" };
+
+        public static IReadOnlyList<string> StepsForLine(HighContactLine line) => HighContactLineUtility.IsShortLine(line) ? ShortSteps : CommonSteps;
+
+        public override IReadOnlyList<string> StepSequence(HighContactLine line) => StepsForLine(line);
+
         public override string EntryStep(HighContactLine line) => HighContactLineUtility.IsShortLine(line) ? "3" : "1";
 
         public static string QuestDefFor(string step)

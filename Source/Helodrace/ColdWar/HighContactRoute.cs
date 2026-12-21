@@ -155,6 +155,10 @@ namespace Helodrace
 
         public virtual TaggedString StepLabel => step == null ? TaggedString.Empty : (def.defName + "_Step_" + step).Translate();
 
+        public virtual IReadOnlyList<string> StepSequence(HighContactLine line) => Array.Empty<string>();
+
+        public TaggedString StepLabelFor(string stepId) => stepId.NullOrEmpty() ? TaggedString.Empty : (def.defName + "_Step_" + stepId).Translate();
+
         // ---- Helpers for routes ------------------------------------------------------------------------------
 
         protected void GoToStep(string next)
@@ -167,6 +171,8 @@ namespace Helodrace
         protected void Wait(int ticks) => waitUntilTick = Find.TickManager.TicksGame + ticks;
 
         protected bool Waiting => waitUntilTick >= 0 && Find.TickManager.TicksGame < waitUntilTick;
+
+        public int RemainingWaitTicks => Waiting && Find.TickManager != null ? Math.Max(0, waitUntilTick - Find.TickManager.TicksGame) : 0;
 
         /// <summary>Gives a quest for the current step and tracks it; <see cref="OnStepQuestEnded"/> follows when it ends.</summary>
         protected Quest GiveStepQuest(QuestScriptDef questDef, Slate slate)

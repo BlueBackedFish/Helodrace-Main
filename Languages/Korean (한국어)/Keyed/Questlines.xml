@@ -5,8 +5,15 @@
   <HD_QuestlineDesk_Open_Desc>퀘스트라인 그래프를 열어 연계 선행 관계, 해금 조건, 현재 진행 상황을 확인합니다.</HD_QuestlineDesk_Open_Desc>
 
   <HD_Questline_WindowTitle>퀘스트라인</HD_Questline_WindowTitle>
-  <HD_Questline_WindowSubtitle>배경을 드래그해 이동하고 노드를 클릭해 해금 조건과 진행 단계를 확인하세요.</HD_Questline_WindowSubtitle>
+  <HD_Questline_WindowSubtitle>퀘스트라인을 클릭하면 확대되어 진행 단계와 완료한 퀘스트를 확인할 수 있습니다. 배경을 드래그해 이동하세요.</HD_Questline_WindowSubtitle>
   <HD_Questline_Empty>등록된 퀘스트라인이 없습니다.</HD_Questline_Empty>
+  <HD_Questline_BackToOverview>← 전체 퀘스트라인</HD_Questline_BackToOverview>
+  <HD_Questline_Breadcrumb>퀘스트라인  ›  {0}</HD_Questline_Breadcrumb>
+  <HD_Questline_ClickToExpand>클릭하여 퀘스트 상세 보기 ›</HD_Questline_ClickToExpand>
+  <HD_Questline_StepCount>총 {0}단계</HD_Questline_StepCount>
+  <HD_Questline_ProgressPercent>완료: {0} / {1} 단계 ({2}%)</HD_Questline_ProgressPercent>
+  <HD_Questline_StepBreakdown>완료 {0} · 진행 중 {1} · 남은 단계 {2}</HD_Questline_StepBreakdown>
+  <HD_Questline_OrBadge>택1</HD_Questline_OrBadge>
 
   <HD_Questline_State_Locked>잠김</HD_Questline_State_Locked>
   <HD_Questline_State_Available>진행 가능</HD_Questline_State_Available>
@@ -30,11 +37,21 @@
 
   <HD_Questline_Section_Conditions>해금 조건</HD_Questline_Section_Conditions>
   <HD_Questline_Section_Steps>진행 현황 및 단계</HD_Questline_Section_Steps>
+  <HD_Questline_Section_Links>연결된 퀘스트라인</HD_Questline_Section_Links>
+  <HD_Questline_Section_StepFlow>퀘스트 진행 흐름</HD_Questline_Section_StepFlow>
+  <HD_Questline_Section_StepDetail>선택한 단계 상세</HD_Questline_Section_StepDetail>
+  <HD_Questline_PrereqLink>← {0}</HD_Questline_PrereqLink>
+  <HD_Questline_NextLink>{0} →</HD_Questline_NextLink>
+  <HD_Questline_StepNumber>{0}단계</HD_Questline_StepNumber>
   <HD_Questline_NoConditions>선행 조건 없음 (상시 진행 가능).</HD_Questline_NoConditions>
   <HD_Questline_NoSteps>아직 기록된 단계가 없습니다.</HD_Questline_NoSteps>
   <HD_Questline_StepRatio>{0} / {1} 단계 완료</HD_Questline_StepRatio>
   <HD_Questline_StartButton>퀘스트라인 시작</HD_Questline_StartButton>
   <HD_Questline_OpenQuest>퀘스트 열기: {0}</HD_Questline_OpenQuest>
+  <HD_Questline_OpenQuestShort>퀘스트 열기</HD_Questline_OpenQuestShort>
+  <HD_Questline_CurrentStepSummary>현재: {0}</HD_Questline_CurrentStepSummary>
+  <HD_Questline_WaitingTime>대기 중 ({0} 남음)</HD_Questline_WaitingTime>
+  <HD_Questline_StepPreparing>다음 퀘스트 준비 중</HD_Questline_StepPreparing>
 
   <HD_Questline_Started>퀘스트라인 시작: {0}</HD_Questline_Started>
   <HD_Questline_Completed>퀘스트라인 완료: {0}</HD_Questline_Completed>
@@ -46,6 +63,9 @@
   <HD_Questline_Cond_Prereq>선행 퀘스트라인 완료: {0}</HD_Questline_Cond_Prereq>
   <HD_Questline_Cond_PrereqAny>연계 퀘스트라인 중 하나 완료: {0}</HD_Questline_Cond_PrereqAny>
   <HD_Questline_Cond_Research>연구 완료: {0}</HD_Questline_Cond_Research>
+  <HD_Questline_Cond_Building>본거지 보유 건물: {0}</HD_Questline_Cond_Building>
+  <HD_Questline_Cond_Power>정격 발전 용량 {0} W 초과 (현재: {1} W)</HD_Questline_Cond_Power>
+  <HD_Questline_Cond_Royalty>로열티 DLC 활성화</HD_Questline_Cond_Royalty>
   <HD_Questline_Cond_Wealth>기지 가치 {0} 이상 (현재: {1})</HD_Questline_Cond_Wealth>
   <HD_Questline_Cond_FactionGoodwill>{0} 우호도 {1} 이상 (현재: {2})</HD_Questline_Cond_FactionGoodwill>
   <HD_Questline_Cond_Intranet>베세니카 인트라넷 접속 권한 획득</HD_Questline_Cond_Intranet>
@@ -53,13 +73,40 @@
   <HD_Questline_HC_Watching>산업 신호 관측 중</HD_Questline_HC_Watching>
   <HD_Questline_HC_Contacted>정찰기 통과 확인</HD_Questline_HC_Contacted>
   <HD_Questline_HC_LineStarted>접촉 루트 개방</HD_Questline_HC_LineStarted>
-  <HD_Questline_HC_NotActive>High Contact 사건이 시작되면 루트가 열립니다.</HD_Questline_HC_NotActive>
+  <HD_Questline_HC_NotActive>상위 접촉 시작 대기</HD_Questline_HC_NotActive>
+  <HD_Questline_HC_Sealed>영구히 닫힘</HD_Questline_HC_Sealed>
+  <HD_Questline_HC_Superseded>다른 경로로 접촉 완료</HD_Questline_HC_Superseded>
+  <HD_Questline_HC_PayoutDone>출자금 정산 완료</HD_Questline_HC_PayoutDone>
+  <HD_Questline_HC_NeedsRoyalty>로열티 DLC 필요</HD_Questline_HC_NeedsRoyalty>
   <HD_Questline_HC_Step_Watch>산업 신호 충족 확인</HD_Questline_HC_Step_Watch>
   <HD_Questline_HC_Step_WatchDesc>머시닝센터, 무전기, 10kW 이상 발전량 및 관련 연구가 필요합니다.</HD_Questline_HC_Step_WatchDesc>
   <HD_Questline_HC_Step_Flyover>고고도 정찰기 비행</HD_Questline_HC_Step_Flyover>
   <HD_Questline_HC_Step_FlyoverDesc>정찰기가 정착지를 확인한 뒤 외교 접촉 루트가 열립니다.</HD_Questline_HC_Step_FlyoverDesc>
   <HD_Questline_HC_Step_Line>접촉 루트 진행</HD_Questline_HC_Step_Line>
   <HD_Questline_HC_Step_LineDesc>연계된 루트 중 하나를 완료해 프로비던스 주와 연결됩니다.</HD_Questline_HC_Step_LineDesc>
+
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_1>상업조합에 정찰기의 정체를 묻고 정보원 소개를 요청합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_2>무전으로 정보료를 지불하고 정찰기의 소속 국가와 거래 회사를 알아냅니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_3>콘티넨탈 석유회사의 정제 연료 발주를 완수해 거래 담당자의 행방을 확인합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_3>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_4>무법자 은신처에서 붙잡힌 거래 담당자를 찾아 무사히 구출합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_4>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_5>무전으로 연결비를 치르고 프로비던스 주의 인트라넷에 접속합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_5>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_1C>옛 거래 호출 부호로 담당자에게 연락했다가 실종 소식을 확인합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1C>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_2C>무법자 은신처에서 붙잡힌 거래 담당자를 찾아 무사히 구출합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2C>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_3C>무전으로 연결비를 치르고 프로비던스 주 인트라넷 연결을 재개합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Low_3C>
+
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_1>동맹 외지인 연합 평의회에 연락해 정찰기와 그 국가에 대해 묻습니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_2>외지인 연합의 공동 투자에 물품을 출자해 국가 접촉 사업에 참여합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_2>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_2C>공동 투자에 물품을 출자하고 국가가 쓰는 상용 교역 주파수를 공유합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_2C>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_3>국가 전파소에 들키지 않고 분석 장비를 설치한 뒤 교전 없이 철수합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_3>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_4>표시된 지점에 캐러밴을 보내 교역 대역을 이어 줄 중계기를 설치합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_4>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_5>공동 투자 수익을 정산받고 프로비던스 주 인트라넷에 무료로 연결됩니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_5>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Union_Payout>다른 경로로 접촉을 마친 뒤 공동 투자에 들어간 출자금과 수익을 정산받습니다.</HD_Questline_StepDesc_HD_HighContactRoute_Union_Payout>
+
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_1>동맹 제국 연락관에게 무전으로 정찰기 목격 사실을 보고합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_2>연락관에게 비공식 선물을 건네고 공개 거래 도시의 위치를 얻습니다.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_2>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_3>표시된 공개 거래 도시로 캐러밴을 보내 출입국 사무소와 접촉합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_3>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_4>지정된 창고에서 화물을 인수해 공개 거래 도시의 출입국 사무소에 납품합니다.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_4>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Empire_5>출입국 심사를 마치고 프로비던스 주 인트라넷의 공식 접속 권한을 얻습니다.</HD_Questline_StepDesc_HD_HighContactRoute_Empire_5>
 
   <HD_Questline_Intranet_Unlocked>접속 완료</HD_Questline_Intranet_Unlocked>
   <HD_Questline_Intranet_Locked>접속 권한 대기 중</HD_Questline_Intranet_Locked>
