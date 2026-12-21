@@ -19,14 +19,40 @@ namespace Helodrace
         public const string HelodRaceDefName = "Helod";
         public const float DeficiencyNeedThreshold = 0.30f;
         public const float AutomaticRefillThreshold = 0.35f;
+        public const float DependencyMinAgeYears = 3f;
 
         public static bool IsHelod(Pawn pawn)
         {
             return pawn?.def?.defName == HelodRaceDefName;
         }
 
+        public static bool IsDependencyAgeActive(Pawn pawn)
+        {
+            if (pawn == null)
+            {
+                return false;
+            }
+
+            if (pawn.DevelopmentalStage.Newborn() || pawn.DevelopmentalStage.Baby())
+            {
+                return false;
+            }
+
+            if (pawn.ageTracker != null && pawn.ageTracker.AgeBiologicalYearsFloat < DependencyMinAgeYears)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         public static bool HasBTXDependency(Pawn pawn)
         {
+            if (!IsDependencyAgeActive(pawn))
+            {
+                return false;
+            }
+
             GeneDef dependencyGene = DefDatabase<GeneDef>.GetNamedSilentFail(BTXDependencyGeneDefName);
             return dependencyGene != null
                 && pawn?.genes?.HasActiveGene(dependencyGene) == true;
@@ -113,7 +139,9 @@ namespace Helodrace
                 return;
             }
 
-            if (BTXUtility.HasBTXDependency(ingester))
+            NeedDef btxNeedDef = DefDatabase<NeedDef>.GetNamedSilentFail(BTXUtility.ChemicalNeedDefName);
+            bool hasBtxNeed = btxNeedDef != null && ingester.needs?.TryGetNeed(btxNeedDef) != null;
+            if (BTXUtility.HasBTXDependency(ingester) || hasBtxNeed)
             {
                 ReplenishBTXNeed(__instance, ingester);
                 return;
@@ -170,7 +198,7 @@ namespace Helodrace
                 props.chemical,
                 ref needOffset,
                 true,
-                true);
+                false);
             chemicalNeed.CurLevel += needOffset;
         }
     }

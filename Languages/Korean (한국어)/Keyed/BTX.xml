@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_BTX_HediffTip_Level>BTX 잔량: {0}</HD_BTX_HediffTip_Level>
+  <HD_BTX_HediffTip_InDeficiency>상태: 결핍 진행 중 (30% 미만)</HD_BTX_HediffTip_InDeficiency>
+  <HD_BTX_HediffTip_UntilDeficiency>결핍 진입까지: {0}</HD_BTX_HediffTip_UntilDeficiency>
+  <HD_BTX_HediffTip_DeficiencySeverity>결핍 진행도: {0}</HD_BTX_HediffTip_DeficiencySeverity>
+  <HD_BTX_HediffTip_Recovering>상태: 회복 중 (BTX 30% 이상)</HD_BTX_HediffTip_Recovering>
+  <HD_BTX_HediffTip_UntilDeath>사망까지 예상 시간: {0}</HD_BTX_HediffTip_UntilDeath>
+  <HD_BTX_HediffTip_StockMap>가용 BTX 재고: 소지 {0}개, 맵 {1}개</HD_BTX_HediffTip_StockMap>
+  <HD_BTX_HediffTip_StockCaravan>가용 BTX 재고: 소지 {0}개, 상단 {1}개</HD_BTX_HediffTip_StockCaravan>
+  <HD_DrugDep_HediffTip_StockMap>가용 약물 재고: 소지 {0}개, 맵 {1}개</HD_DrugDep_HediffTip_StockMap>
+  <HD_DrugDep_HediffTip_StockCaravan>가용 약물 재고: 소지 {0}개, 상단 {1}개</HD_DrugDep_HediffTip_StockCaravan>
+  <HD_Alert_RequiredDrugsLow>필수 약물 부족</HD_Alert_RequiredDrugsLow>
+  <HD_Alert_RequiredDrugsDepleted>필수 약물 고갈</HD_Alert_RequiredDrugsDepleted>
+  <HD_Alert_RequiredDrugsLow_Line>{0} - {1}: 의존 정착민 {2}명, 남은 재고 {3}개.</HD_Alert_RequiredDrugsLow_Line>
+  <HD_Alert_RequiredDrugsDepleted_Line>{0} - {1}: 의존 정착민 {2}명, 남은 재고 없음.</HD_Alert_RequiredDrugsDepleted_Line>
+  <HD_Alert_DrugDeficiency>필수 약물 결핍</HD_Alert_DrugDeficiency>
+  <HD_Alert_DrugDeficiency_BTXLine>{0} - BTX 결핍 (잔량 {1}, 사망까지 약 {2})</HD_Alert_DrugDeficiency_BTXLine>
+  <HD_Alert_DrugDeficiency_DepLine>{0} - {1} 결핍 ({2})</HD_Alert_DrugDeficiency_DepLine>
+</LanguageData>

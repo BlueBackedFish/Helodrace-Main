@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_BTX_HediffTip_Level>BTX level: {0}</HD_BTX_HediffTip_Level>
+  <HD_BTX_HediffTip_InDeficiency>Status: in deficiency (below 30%)</HD_BTX_HediffTip_InDeficiency>
+  <HD_BTX_HediffTip_UntilDeficiency>Time until deficiency: {0}</HD_BTX_HediffTip_UntilDeficiency>
+  <HD_BTX_HediffTip_DeficiencySeverity>Deficiency severity: {0}</HD_BTX_HediffTip_DeficiencySeverity>
+  <HD_BTX_HediffTip_Recovering>Status: recovering (BTX at or above 30%)</HD_BTX_HediffTip_Recovering>
+  <HD_BTX_HediffTip_UntilDeath>Estimated time until death: {0}</HD_BTX_HediffTip_UntilDeath>
+  <HD_BTX_HediffTip_StockMap>Available BTX: {0} carried, {1} on map</HD_BTX_HediffTip_StockMap>
+  <HD_BTX_HediffTip_StockCaravan>Available BTX: {0} carried, {1} in caravan</HD_BTX_HediffTip_StockCaravan>
+  <HD_DrugDep_HediffTip_StockMap>Available stock: {0} carried, {1} on map</HD_DrugDep_HediffTip_StockMap>
+  <HD_DrugDep_HediffTip_StockCaravan>Available stock: {0} carried, {1} in caravan</HD_DrugDep_HediffTip_StockCaravan>
+  <HD_Alert_RequiredDrugsLow>Required drugs low</HD_Alert_RequiredDrugsLow>
+  <HD_Alert_RequiredDrugsDepleted>Required drugs depleted</HD_Alert_RequiredDrugsDepleted>
+  <HD_Alert_RequiredDrugsLow_Line>{0} - {1}: {3} left for {2} dependent colonist(s).</HD_Alert_RequiredDrugsLow_Line>
+  <HD_Alert_RequiredDrugsDepleted_Line>{0} - {1}: NONE left for {2} dependent colonist(s).</HD_Alert_RequiredDrugsDepleted_Line>
+  <HD_Alert_DrugDeficiency>Drug deficiency</HD_Alert_DrugDeficiency>
+  <HD_Alert_DrugDeficiency_BTXLine>{0} - BTX deficiency (level {1}, ~{2} until death)</HD_Alert_DrugDeficiency_BTXLine>
+  <HD_Alert_DrugDeficiency_DepLine>{0} - {1} deficiency ({2})</HD_Alert_DrugDeficiency_DepLine>
+</LanguageData>

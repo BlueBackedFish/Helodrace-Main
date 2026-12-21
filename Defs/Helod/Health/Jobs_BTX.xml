@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <JobDef>
+    <defName>HD_AdministerRequiredDrug</defName>
+    <driverClass>Helodrace.JobDriver_AdministerRequiredDrug</driverClass>
+    <reportString>administering required drug to TargetB.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>HD_WorkGiver_AdministerRequiredDrug</defName>
+    <label>administer required drug</label>
+    <giverClass>Helodrace.WorkGiver_AdministerRequiredDrug</giverClass>
+    <workType>Doctor</workType>
+    <priorityInType>55</priorityInType>
+    <verb>administer required drug</verb>
+    <gerund>administering required drug</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+</Defs>

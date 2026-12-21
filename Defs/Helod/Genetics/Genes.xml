@@ -3,12 +3,13 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_BTXDependency</defName>
     <label>BTX dependency</label>
-    <description>Carriers of this gene permanently develop BTX addiction. The addiction creates a BTX need which must be replenished with benzene, toluene, or xylene compounds to prevent dangerous withdrawal.</description>
+    <description>Carriers of this gene permanently develop BTX addiction from age 3 onward. The addiction creates a BTX need which must be replenished with benzene, toluene, or xylene compounds to prevent dangerous withdrawal.</description>
     <geneClass>Helodrace.Gene_BTXAddiction</geneClass>
     <chemical>BTX</chemical>
     <labelShortAdj>BTX-dependent</labelShortAdj>
     <iconPath>Icons/HD_Aromatic</iconPath>
     <displayCategory>Drugs</displayCategory>
+    <minAgeActive>3</minAgeActive>
     <biostatCpx>1</biostatCpx>
     <biostatMet>3</biostatMet>
     <exclusionTags>

@@ -93,7 +93,7 @@
     <label>BTX deficiency</label>
     <labelNoun>BTX deficiency</labelNoun>
     <description>A progressive biochemical collapse caused by keeping the BTX need below 30 percent. Continuous deficiency becomes fatal after ten days, while restoring the need gradually reverses the damage.</description>
-    <hediffClass>HediffWithComps</hediffClass>
+    <hediffClass>Helodrace.Hediff_BTXDeficiency</hediffClass>
     <defaultLabelColor>(0.9,0.35,0.25)</defaultLabelColor>
     <scenarioCanAdd>true</scenarioCanAdd>
     <maxSeverity>1.0</maxSeverity>
@@ -206,7 +206,7 @@
     <defName>HD_BTXAddiction</defName>
     <label>BTX addiction</label>
     <description>A permanent biochemical addiction to benzene, toluene, and xylene compounds caused by the BTX dependency gene. This addiction creates and controls the BTX need.</description>
-    <hediffClass>Hediff_Addiction</hediffClass>
+    <hediffClass>Helodrace.Hediff_BTXAddiction</hediffClass>
     <chemicalNeed>Chemical_BTX</chemicalNeed>
     <everCurableByItem>false</everCurableByItem>
     <stages>

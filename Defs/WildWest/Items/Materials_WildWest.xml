@@ -220,6 +220,8 @@
       <drugCategory>Medical</drugCategory>
       <ingestCommandString>Drink naphtha</ingestCommandString>
       <ingestReportString>Drinking naphtha.</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <ingestHoldUsesTable>false</ingestHoldUsesTable>
       <maxNumToIngestAtOnce>1</maxNumToIngestAtOnce>
       <tasteThought>HD_DrankNaphtha</tasteThought>
       <outcomeDoers>
@@ -272,6 +274,8 @@
       <drugCategory>Medical</drugCategory>
       <ingestCommandString>Drink aromatic base oil</ingestCommandString>
       <ingestReportString>Drinking aromatic base oil.</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <ingestHoldUsesTable>false</ingestHoldUsesTable>
       <maxNumToIngestAtOnce>1</maxNumToIngestAtOnce>
       <outcomeDoers>
         <li Class="IngestionOutcomeDoer_GiveHediff">

@@ -32,7 +32,7 @@ namespace Helodrace
 
         private void EnsureAddiction()
         {
-            if (!Active)
+            if (!Active || !BTXUtility.IsDependencyAgeActive(pawn))
             {
                 RemoveAddiction();
                 return;
@@ -71,7 +71,7 @@ namespace Helodrace
 
         private void UpdateDeficiency(int delta)
         {
-            if (!Active || delta <= 0 || pawn?.health?.hediffSet == null)
+            if (!Active || !BTXUtility.IsDependencyAgeActive(pawn) || delta <= 0 || pawn?.health?.hediffSet == null)
             {
                 return;
             }
