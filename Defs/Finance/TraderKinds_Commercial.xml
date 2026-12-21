@@ -82,6 +82,11 @@
       <li Class="StockGenerator_SingleDef"><thingDef>HD_Alumina</thingDef><countRange>20~50</countRange></li>
       <li Class="StockGenerator_SingleDef"><thingDef>HD_AluminiumAlloy</thingDef><countRange>20~50</countRange></li>
       <li Class="StockGenerator_SingleDef"><thingDef>HD_Silicon</thingDef><countRange>20~50</countRange></li>
+      <li Class="StockGenerator_Category">
+        <categoryDef>HD_ResearchDocuments</categoryDef>
+        <thingDefCountRange>1~2</thingDefCountRange>
+        <countRange>1~2</countRange>
+      </li>
     </stockGenerators>
   </TraderKindDef>
 </Defs>

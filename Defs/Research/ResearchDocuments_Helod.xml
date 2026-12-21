@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingCategoryDef>
+    <defName>HD_ResearchDocuments</defName>
+    <label>Helod research documents</label>
+    <parent>Books</parent>
+  </ThingCategoryDef>
+
+  <JobDef>
+    <defName>HD_StudyResearchDocument</defName>
+    <driverClass>Helodrace.JobDriver_StudyResearchDocument</driverClass>
+    <reportString>studying TargetA.</reportString>
+  </JobDef>
+
+  <ThingDef ParentName="ResourceBase" Name="HD_ResearchDocumentBase" Abstract="True">
+    <graphicData>
+      <texPath>Things/Item/Book/Schematic/Schematic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Item/Book/Schematic/Schematic</uiIconPath>
+    <stackLimit>10</stackLimit>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <MarketValue>140</MarketValue>
+      <Mass>0.35</Mass>
+      <Flammability>1.0</Flammability>
+      <DeteriorationRate>2</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>HD_ResearchDocuments</li>
+    </thingCategories>
+    <thingSetMakerTags>
+      <li>RewardStandardMidFreq</li>
+    </thingSetMakerTags>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_ResearchDocumentBase">
+    <defName>HD_ResearchDoc_Mechanical</defName>
+    <label>mechanical engineering dossier</label>
+    <description>Bound workshop drawings, tolerance charts, and field notes covering steam power, machine tools, metallurgy, and heavy industry. Studying it advances an available mechanical or industrial Helod research project.</description>
+    <graphicData>
+      <color>(142,198,188)</color>
+    </graphicData>
+    <comps>
+      <li Class="Helodrace.CompProperties_ResearchDocument">
+        <baseResearchAmount>350</baseResearchAmount>
+        <sectionDefNames>
+          <li>HD_ResearchSection_Shared</li>
+          <li>HD_ResearchSection_Mechanical</li>
+          <li>HD_ResearchSection_SteamOil</li>
+          <li>HD_ResearchSection_Transmission</li>
+          <li>HD_ResearchSection_Precision</li>
+          <li>HD_ResearchSection_EnginePetro</li>
+          <li>HD_ResearchSection_Thermal</li>
+          <li>HD_ResearchSection_Practical</li>
+          <li>HD_ResearchSection_IntegratedMachining</li>
+        </sectionDefNames>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_ResearchDocumentBase">
+    <defName>HD_ResearchDoc_Chemistry</defName>
+    <label>chemical and medical dossier</label>
+    <description>Annotated bench procedures, distillation logs, and reagent notes for experimental chemistry, explosives, and medicine. Studying it advances an available chemical or medical Helod research project.</description>
+    <graphicData>
+      <color>(152,212,168)</color>
+    </graphicData>
+    <comps>
+      <li Class="Helodrace.CompProperties_ResearchDocument">
+        <baseResearchAmount>350</baseResearchAmount>
+        <sectionDefNames>
+          <li>HD_ResearchSection_Experiments</li>
+          <li>HD_ResearchSection_SyntheticChemistry</li>
+        </sectionDefNames>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_ResearchDocumentBase">
+    <defName>HD_ResearchDoc_Electronics</defName>
+    <label>electrical and comms dossier</label>
+    <description>Circuit schematics, wiring diagrams, and signal-processing manuals covering cells, radio, numerical control, and semiconductors. Studying it advances an available electrical, electronic, or communications Helod research project.</description>
+    <graphicData>
+      <color>(142,204,224)</color>
+    </graphicData>
+    <comps>
+      <li Class="Helodrace.CompProperties_ResearchDocument">
+        <baseResearchAmount>350</baseResearchAmount>
+        <sectionDefNames>
+          <li>HD_ResearchSection_CellsTelegraph</li>
+          <li>HD_ResearchSection_BasicElectric</li>
+          <li>HD_ResearchSection_Motor</li>
+          <li>HD_ResearchSection_VacuumRadio</li>
+          <li>HD_ResearchSection_NumericalControl</li>
+          <li>HD_ResearchSection_Semiconductor</li>
+          <li>HD_ResearchSection_GuidanceComms</li>
+          <li>HD_ResearchSection_RemoteControl</li>
+        </sectionDefNames>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_ResearchDocumentBase">
+    <defName>HD_ResearchDoc_Ordnance</defName>
+    <label>ordnance and ballistics dossier</label>
+    <description>Firing tables, breech blueprints, and ammunition specifications covering firearms, artillery, grenades, and optics. Studying it advances an available ordnance or ballistics Helod research project.</description>
+    <graphicData>
+      <color>(222,174,152)</color>
+    </graphicData>
+    <comps>
+      <li Class="Helodrace.CompProperties_ResearchDocument">
+        <baseResearchAmount>350</baseResearchAmount>
+        <sectionDefNames>
+          <li>HD_ResearchSection_EarlyFirearms</li>
+          <li>HD_ResearchSection_Infantry</li>
+          <li>HD_ResearchSection_MachineGuns</li>
+          <li>HD_ResearchSection_HandGrenades</li>
+          <li>HD_ResearchSection_Artillery</li>
+          <li>HD_ResearchSection_AntiAir</li>
+          <li>HD_ResearchSection_GrenadeLaunchers</li>
+          <li>HD_ResearchSection_ModernGrenades</li>
+          <li>HD_ResearchSection_RifleSights</li>
+          <li>HD_ResearchSection_AdvancedAmmunition</li>
+        </sectionDefNames>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_ResearchDocumentBase">
+    <defName>HD_ResearchDoc_Tactical</defName>
+    <label>tactical and civil dossier</label>
+    <description>Staff manuals, armor specifications, and doctrine folders covering service gear, protective equipment, and special operations. Studying it advances an available tactical or civil Helod research project.</description>
+    <graphicData>
+      <color>(202,178,230)</color>
+    </graphicData>
+    <comps>
+      <li Class="Helodrace.CompProperties_ResearchDocument">
+        <baseResearchAmount>350</baseResearchAmount>
+        <sectionDefNames>
+          <li>HD_ResearchSection_SocietyProtection</li>
+          <li>HD_ResearchSection_ServiceInfantry</li>
+          <li>HD_ResearchSection_SpecialOperations</li>
+        </sectionDefNames>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

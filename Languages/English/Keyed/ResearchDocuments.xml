@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_ResearchDoc_Used>{0} studied the dossier and added {2} research progress to {1}.</HD_ResearchDoc_Used>
+  <HD_ResearchDoc_StudyFor>Study {0} for {1}</HD_ResearchDoc_StudyFor>
+  <HD_ResearchDoc_StudyChoose>Study {0} (choose project...)</HD_ResearchDoc_StudyChoose>
+  <HD_ResearchDoc_NoAvailableProject>{0}: no available project in this research group.</HD_ResearchDoc_NoAvailableProject>
+  <HD_ResearchDoc_DisabledIntellectual>{0}: incapable of intellectual work.</HD_ResearchDoc_DisabledIntellectual>
+  <HD_ResearchDoc_InspectStatus>Available projects: {0} ({1}/{2} finished)</HD_ResearchDoc_InspectStatus>
+  <HD_ResearchDoc_InspectAllDone>All projects in this research group are finished.</HD_ResearchDoc_InspectAllDone>
+</LanguageData>

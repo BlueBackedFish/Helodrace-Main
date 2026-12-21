@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <HD_ResearchDoc_Mechanical.label>기계·산업공학 연구 문서</HD_ResearchDoc_Mechanical.label>
+  <HD_ResearchDoc_Mechanical.description>증기 동력, 공작기계, 야금, 중공업 분야의 도면과 공차표, 현장 기록을 묶은 문서입니다. 학습하면 해당 헤로드 연구 그룹의 진행 가능한 노드 연구량을 올립니다.</HD_ResearchDoc_Mechanical.description>
+  <HD_ResearchDoc_Chemistry.label>화학·의학 연구 문서</HD_ResearchDoc_Chemistry.label>
+  <HD_ResearchDoc_Chemistry.description>실험 화학, 화약, 의약품 합성의 절차서와 증류 기록을 묶은 문서입니다. 학습하면 해당 헤로드 연구 그룹의 진행 가능한 노드 연구량을 올립니다.</HD_ResearchDoc_Chemistry.description>
+  <HD_ResearchDoc_Electronics.label>전기·전자·통신 연구 문서</HD_ResearchDoc_Electronics.label>
+  <HD_ResearchDoc_Electronics.description>전지, 무선 통신, 수치제어, 반도체 분야의 회로도와 배선도를 묶은 문서입니다. 학습하면 해당 헤로드 연구 그룹의 진행 가능한 노드 연구량을 올립니다.</HD_ResearchDoc_Electronics.description>
+  <HD_ResearchDoc_Ordnance.label>화기·병기·탄약 연구 문서</HD_ResearchDoc_Ordnance.label>
+  <HD_ResearchDoc_Ordnance.description>화기, 포병, 수류탄, 조준경, 탄약 사양서와 사표를 묶은 문서입니다. 학습하면 해당 헤로드 연구 그룹의 진행 가능한 노드 연구량을 올립니다.</HD_ResearchDoc_Ordnance.description>
+  <HD_ResearchDoc_Tactical.label>전술·방호·민사 연구 문서</HD_ResearchDoc_Tactical.label>
+  <HD_ResearchDoc_Tactical.description>제식 장비, 방호구, 특수작전 교리 문건을 묶은 문서입니다. 학습하면 해당 헤로드 연구 그룹의 진행 가능한 노드 연구량을 올립니다.</HD_ResearchDoc_Tactical.description>
+</LanguageData>
