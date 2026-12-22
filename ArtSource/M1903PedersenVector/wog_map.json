@@ -519,7 +519,10 @@
       "windage_knob_screw": 3,
       "Line01": 2,
       "windage_knob": 5,
-      "Cylinder09": 1
+      "Cylinder09": 1,
+      "Circle05": 4,
+      "Box01": 5,
+      "Cylinder23": 5
     }
   },
   "auto": {
@@ -636,5 +639,10 @@
       }
     },
     "note": "the upper handguard is all light and the stock under it all dark: their straight joint is the border, not the legacy picture's line"
+  },
+  "hand_levels": {
+    "Circle05": 4,
+    "Box01": 5,
+    "Cylinder23": 5
   }
 }
