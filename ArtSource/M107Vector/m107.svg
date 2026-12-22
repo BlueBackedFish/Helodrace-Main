@@ -509,17 +509,6 @@
         <path id="m107_stock__recoil_pad_0" d="M185.50,346.25 L186.50,347.25 L186.50,661.50 L185.50,662.50 L167.50,662.50 L145.50,657.50 L129.25,646.00 L119.25,625.50 L118.50,601.25 L123.50,573.75 L126.75,543.75 L126.75,508.00 L119.25,469.00 A123.18,123.18 0 0 1 108.25,362.00 L122.75,349.50 L142.00,346.25 L185.50,346.25 Z" style="fill:#1e1f21;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
-    <g id="g_m107_pistol_grip" inkscape:label="g_m107_pistol_grip">
-      <g id="m107_pistol_grip__pistol_grip_stock_screw" inkscape:label="pistol_grip_stock_screw">
-        <path id="m107_pistol_grip__pistol_grip_stock_screw_0" d="M929.75,555.50 L940.25,561.75 L941.25,562.75 L941.25,563.50 L909.00,616.25 L909.25,617.00 L911.75,618.25 L913.00,619.75 L908.00,628.00 L906.00,629.50 L888.50,619.00 L886.50,616.75 L891.50,608.25 L892.75,607.00 L897.00,609.25 L928.25,557.00 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_pistol_grip__pistol_grip_stock_washer" inkscape:label="pistol_grip_stock_washer">
-        <path id="m107_pistol_grip__pistol_grip_stock_washer_0" d="M890.00,603.25 L916.75,619.00 L917.75,620.00 L916.75,622.00 L915.75,623.00 L915.00,622.75 L889.25,607.25 L888.00,605.75 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_pistol_grip__pistol_grip_stock" inkscape:label="pistol_grip_stock">
-        <path id="m107_pistol_grip__pistol_grip_stock_0" d="M882.75,543.50 L951.50,543.50 L957.50,546.00 L959.00,547.50 L961.25,553.00 L961.25,618.50 L940.00,650.25 L939.00,666.25 L944.50,675.50 L945.50,678.25 L942.00,683.25 L928.25,683.25 A119.12,119.12 0 0 0 885.50,756.00 L895.25,770.50 L895.25,778.25 L894.25,779.25 L866.25,779.25 L774.25,751.25 L770.00,749.75 L769.00,748.50 L792.75,701.25 L815.75,659.50 L844.75,618.50 L881.50,569.75 L881.75,544.50 L882.75,543.50 Z" style="fill:#1e1f21;fill-rule:evenodd;stroke:none" />
-      </g>
-    </g>
     <g id="g_m107_rear_sight" inkscape:label="g_m107_rear_sight">
       <g id="m107_rear_sight__elevation_screw_ball" inkscape:label="elevation_screw_ball">
         <circle id="m107_rear_sight__elevation_screw_ball_0" cx="1038.52" cy="294.07" r="2.59" style="fill:#313335;fill-rule:evenodd;stroke:none" />

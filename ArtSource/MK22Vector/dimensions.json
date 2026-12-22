@@ -47,7 +47,6 @@
    "g_mk22_lower_pin",
    "g_mk22_stock_inner",
    "g_mk22_stock",
-   "g_mk22_pistol_grip",
    "g_mk22_bolt_handle",
    "g_mk22_scope",
    "g_mk22_scope_mount",
@@ -101,10 +100,6 @@
    "notes": "traced from the WOG model"
   },
   "g_mk22_magazine": {
-   "method": "W",
-   "notes": "traced from the WOG model"
-  },
-  "g_mk22_pistol_grip": {
    "method": "W",
    "notes": "traced from the WOG model"
   },
@@ -192,7 +187,6 @@
     "g_mk22_lower_pin",
     "g_mk22_stock_inner",
     "g_mk22_stock",
-    "g_mk22_pistol_grip",
     "g_mk22_scope",
     "g_mk22_scope_mount",
     "g_mk22_bolt_handle_lifted",
@@ -226,7 +220,6 @@
     "g_mk22_lower_pin",
     "g_mk22_stock_inner",
     "g_mk22_stock",
-    "g_mk22_pistol_grip",
     "g_mk22_scope",
     "g_mk22_scope_mount",
     "g_mk22_bolt_handle_lifted",
@@ -264,7 +257,6 @@
     "g_mk22_lower_pin",
     "g_mk22_stock_inner",
     "g_mk22_stock",
-    "g_mk22_pistol_grip",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
     "g_mk22_scope_mount",
@@ -298,7 +290,6 @@
     "g_mk22_lower_pin",
     "g_mk22_stock_inner",
     "g_mk22_stock",
-    "g_mk22_pistol_grip",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
     "g_mk22_scope_mount",
@@ -341,7 +332,6 @@
     "g_mk22_lower_pin",
     "g_mk22_stock_inner",
     "g_mk22_stock",
-    "g_mk22_pistol_grip",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
     "g_mk22_scope_mount",
@@ -369,7 +359,6 @@
     "g_mk22_lower_pin",
     "g_mk22_stock_inner",
     "g_mk22_stock",
-    "g_mk22_pistol_grip",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
     "g_mk22_scope_mount",

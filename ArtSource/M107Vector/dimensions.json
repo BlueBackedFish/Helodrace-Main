@@ -44,7 +44,6 @@
       "g_m107_rear_sight",
       "g_m107_upper_receiver",
       "g_m107_stock",
-      "g_m107_pistol_grip",
       "g_m107_optic",
       "g_m107_charging_handle"
     ],
@@ -102,10 +101,6 @@
       "notes": "traced from the WOG model"
     },
     "g_m107_trigger": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m107_pistol_grip": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
@@ -192,6 +187,10 @@
   ],
   "allowGaps": [
     [
+      "g_m107_trigger_group",
+      "g_m107_receiver"
+    ],
+    [
       "g_m107_barrel",
       "g_m107_receiver"
     ],
@@ -216,5 +215,5 @@
       "g_m107_stock"
     ]
   ],
-  "allowGapsNote": "real openings: the cooling slots beside the barrel, the rail teeth under the handle clamp, the folded bipod foot and the monopod beside the frame"
+  "allowGapsNote": "real openings: the cooling slots beside the barrel, the rail teeth under the handle clamp, the folded bipod foot the monopod beside the frame, and a slit in the grip lug, which the AR-15 grip covers"
 }

@@ -27,9 +27,11 @@ FAMILY = "AR15"
 # Draw order follows the M4A1 group order in the source (later groups cover earlier ones).
 LAYER = {
     "upper_back": 1, "gas_tube": 2, "trigger_body": 3, "trigger": 3.1, "hammer": 3.2,
-    "spring": 3.8, "buffer": 3.9, "bolt": 4, "carrier": 4.05, "magazine": 5, "lower": 6, "grip": 7, "buffer_tube": 8, "stock": 9,
+    "spring": 3.8, "buffer": 3.9, "bolt": 4, "carrier": 4.05, "magazine": 5, "lower": 6, "buffer_tube": 8, "stock": 9,
     "buffer_tube_rear": 5.9, "barrel": 10, "charging_handle": 11, "upper": 12, "charging_handle_upper": 12.5, "carry_handle": 13, "handguard_upper": 14,
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
+    # Above the lower receivers of the other rifles that take these grips (M107 15, MK22 12.2).
+    "grip": 15.5,
     "gas_block_low": 13.5, "optic_mount": 19.4, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
     "ris_lower": 13.8, "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
@@ -169,7 +171,7 @@ PARTS = [
                  L("HDG_AR15_M16A2_M16a2TriggerSetHammer", "hammer", "Hammer", HAMMER_PIVOT)],
          parents=[P("ar15_fcg_pocket", FCG_POCKET, True)]),
 
-    # ---- grips
+    # ---- grips: the M107 and MK22 lowers take them too
     dict(defName="HDG_AR15_Grip_A1", slot="pistol_grip", massKg=0.06,
          label="A1 pistol grip",
          description="Smooth early pistol grip without a finger swell.",
@@ -179,6 +181,12 @@ PARTS = [
          label="A2 pistol grip",
          description="Pistol grip with a finger swell and a checkered surface.",
          layers=[L("HDG_AR15_M4A1_ColtA2PistolGrip", "grip")],
+         parents=[P("ar15_grip_mount", GRIP_MOUNT, True)]),
+
+    dict(defName="HDG_AR15_Grip_MOE", slot="pistol_grip", massKg=0.08,
+         label="MOE pistol grip",
+         description="One-piece polymer pistol grip with a beavertail that fills the hand behind the receiver. Its sides are pebbled and both straps are ribbed, and a cap in the base closes a small storage space.",
+         layers=[L("HDG_AR15_Grip_MOE", "grip")],
          parents=[P("ar15_grip_mount", GRIP_MOUNT, True)]),
 
     # ---- buffer tubes
@@ -835,27 +843,27 @@ PARTS = [
          sockets=[S("picatinny_handguard_top", (1560, 130), stepPixels=24, minStep=-15, maxStep=0, railTrack="hg_top", trackOriginStep=15),
                   S("picatinny_handguard_side", (1400, 204), stepPixels=24, minStep=-8, maxStep=6, railTrack="hg_side", trackOriginStep=8),
                   S("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, stepPixels=24, minStep=-8, maxStep=7, railTrack="hg_bottom", trackOriginStep=8)]),
-    dict(defName="HDG_AR15_Muzzle_9mm_ZeroedLinear", slot="muzzle", massKg=0.075, muzzle=(1726, 205),
+    dict(defName="HDG_AR15_Muzzle_9mm_ZeroedLinear", slot="muzzle", shared=True, massKg=0.075, muzzle=(1726, 205),
          muzzleDevice=dict(flashSuppression=0.55, coneSpread=4, blastGainDb=-2.5),
          label="CMMG ZEROED 9mm linear compensator",
          description="Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.",
          layers=[L("HDG_AR15_Banshee_ZeroedLinearComp", "muzzle")],
          parents=[P("ar15_9mm_muzzle_thread", (1633, 205), True)]),
-    dict(defName="HDG_AR15_Muzzle_9mm_3Lug", slot="muzzle", massKg=0.06, muzzle=(1836, 205),
+    dict(defName="HDG_AR15_Muzzle_9mm_3Lug", slot="muzzle", shared=True, massKg=0.06, muzzle=(1836, 205),
          muzzleDevice=dict(flashSuppression=0.35, coneSpread=6, blastGainDb=-1),
          label="9mm 3-lug quick-detach mount",
          description="Three-lug quick-detach barrel adapter and knurled thread protector for 9x19mm submachine gun suppressors.",
          layers=[L("HDG_AR15_M4A1_Ar9_3LugMount", "muzzle")],
          parents=[P("ar15_9mm_muzzle_thread", (1784, 205), True)],
          sockets=[S("ar15_9mm_suppressor_mount", (1745, 205))]),
-    dict(defName="HDG_AR15_Muzzle_9mm_CharlieASR", slot="muzzle", massKg=0.09, muzzle=(1861, 205),
+    dict(defName="HDG_AR15_Muzzle_9mm_CharlieASR", slot="muzzle", shared=True, massKg=0.09, muzzle=(1861, 205),
          muzzleDevice=dict(flashSuppression=0.30, coneSpread=6, blastGainDb=2.0, jets=[(90, 0.65), (-90, 0.65)]),
          label="Charlie ASR muzzle brake (9mm)",
          description="Compact dual-chamber 9x19mm muzzle brake with an external ASR taper mount for the Hybrid 46M sound suppressor.",
          layers=[L("HDG_AR15_Banshee_CharlieAsrBrake_9mm", "muzzle")],
          parents=[P("ar15_9mm_muzzle_thread", SHORT_MUZZLE, True)],
          sockets=[S("ar15_458_suppressor_mount", CHARLIE_ASR_SUPP)]),
-    dict(defName="HDG_AR15_Suppressor_9mm", slot="suppressor", massKg=0.31, muzzle=(2217, 205),
+    dict(defName="HDG_AR15_Suppressor_9mm", slot="suppressor", shared=True, massKg=0.31, muzzle=(2217, 205),
          muzzleDevice=dict(flashSuppression=0.95, coneSpread=3, baffled=True, blastGainDb=-22),
          label="Obsidian 9 modular 9mm suppressor",
          description="Slim modular 9x19mm pistol-caliber suppressor locking onto a 3-lug muzzle mount.",
@@ -1017,6 +1025,7 @@ PART_STATS = {
     "HDG_AR15_Trigger_Burst": dict(stats=ST(aimStability=-0.5)),
     "HDG_AR15_Grip_A1": dict(stats=ST(aimSpeed=2.0, aimStability=2.5, massPositionMeters=-0.05)),
     "HDG_AR15_Grip_A2": dict(stats=ST(aimSpeed=2.3, aimStability=3, massPositionMeters=-0.05)),
+    "HDG_AR15_Grip_MOE": dict(stats=ST(aimSpeed=2.6, aimStability=3.2, massPositionMeters=-0.05)),
     "HDG_AR15_Buffer_Carbine": dict(stats=ST(massPositionMeters=-0.15)),
     "HDG_AR15_Buffer_HK": dict(stats=ST(massPositionMeters=-0.15)),
     "HDG_AR15_Buffer_Rifle": dict(stats=ST(massPositionMeters=-0.2)),
@@ -1171,7 +1180,7 @@ def part_research(def_name):
     if "_Underbarrel_M203" in def_name:
         return ["HelodHighAutomaticRifle", "HelodLowVelocityGrenades"]
     if any(k in def_name for k in (
-        "_M16A4", "_RIS2", "_M5RAS", "_M4RAS", "_RailPanel_", "_Light_",
+        "_M16A4", "_Grip_MOE", "_RIS2", "_M5RAS", "_M4RAS", "_RailPanel_", "_Light_",
         "_Foregrip_", "_Barrel_103", "_Stock_B5", "_Buffer_HK",
         "_GasBlock_LowProfile", "_GasBlock_SLRSentry", "_Mag_PMAG",
     )):
@@ -1202,6 +1211,8 @@ def build():
     for name, extra in SETUP.items():
         by_name[name].update(extra)
     for part in PARTS:
+        if part["slot"] == "pistol_grip":
+            part["shared"] = True
         # Rail panels give the hand something to hold where they cover the teeth.
         if "_RailPanel_" in part["defName"]:
             part["railCover"] = True

@@ -228,7 +228,6 @@ MAP = {
     G + "trigger_group": ["trigger_housing", "sear", "trigger_set_screw", "trigger_weight_screw"],
     G + "trigger": ["trigger"],
     G + "magazine": ["magazine", "magazine_floor_plate"],
-    G + "pistol_grip": ["pistol_grip"],
     G + "stock": ["folding_stock", "fold_stock_pin_bushing_1", "fold_stock_pin_bushing_2", "folding_stock_pin", "buttpad_base_plate",
                   "buttpad_base_plate_rod_1", "buttpad_base_plate_rod_2", "folding_stock_bushing_1", "folding_stock_bushing_2",
                   "folding_stock_button", "buttpad_base_plate_latch", "stock_cheek_piece", "cheek_piece_lock_knob", "buttpad"],
@@ -282,7 +281,7 @@ def main():
         "hand_order": [[G + a, G + b] for a, b in [
             ("upper_inner", "guide"), ("guide", "barrel"), ("barrel", "bolt"), ("bolt", "guide_near"), ("guide_near", "upper"), ("upper", "lower"),
             ("lower_inner", "trigger_group"), ("trigger_group", "trigger"), ("trigger", "magazine"), ("magazine_catch", "lower"),
-            ("magazine", "lower"), ("lower", "bolt_handle"), ("upper_inner", "lower_inner"), ("lower", "pistol_grip"),
+            ("magazine", "lower"), ("lower", "bolt_handle"), ("upper_inner", "lower_inner"),
             ("lower", "stock"), ("barrel", "muzzle_brake"), ("upper", "scope_mount"), ("scope", "scope_mount")]],
         "trace": {
             "materials": {"metal": ["#1e1f21", "#27282a", "#313335", "#3c3e41", "#484a4e", "#57595d"],
@@ -293,7 +292,6 @@ def main():
                 G + "upper": {"material": "coyote", "objects": {o: "metal" for o in ("index_pin", "barrel_screw1", "barrel_screw2", "upper_receiver_pin")}},
                 G + "barrel": {"material": "coyote", "cylinder": True},
                 G + "magazine": {"material": "polymer"}, G + "guide": {"material": "polymer"}, G + "guide_near": {"material": "polymer"},
-                G + "pistol_grip": {"material": "polymer"},
                 G + "stock": {"material": "coyote", "objects": dict(
                     {o: "metal" for o in ("fold_stock_pin_bushing_1", "fold_stock_pin_bushing_2", "folding_stock_pin", "buttpad_base_plate_rod_1", "buttpad_base_plate_rod_2",
                                           "folding_stock_bushing_1", "folding_stock_bushing_2", "folding_stock_button", "buttpad_base_plate_latch", "buttpad_base_plate")},
@@ -315,7 +313,7 @@ def main():
                    "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "barrel"} for name in OTHER_BARRELS]
                + [{"part": G + "magazine_" + kind, "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "magazine_" + kind,
                    "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "magazine"} for kind in "ac"],
-            "redraw": {"barrel": BARREL, "magazine": magazine("d")[0], "magazine_floor_plate": magazine("d")[1], "pistol_grip": [{"material": "polymer", "level": 3, "d": outlines["pistol_grip"]}],
+            "redraw": {"barrel": BARREL, "magazine": magazine("d")[0], "magazine_floor_plate": magazine("d")[1],
                        "custom_optic_trijicontr23": SCOPE, "lock1": ring(8.43), "lock2": ring(-1.685)},
         },
         "states": {"bolt_lifted": {

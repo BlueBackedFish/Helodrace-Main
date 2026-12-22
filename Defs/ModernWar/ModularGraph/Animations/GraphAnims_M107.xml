@@ -48,11 +48,11 @@
       </li>
       <li>
         <target>hand:right</target><channel>x</channel>
-        <keys><li>0 865</li></keys>
+        <keys><li>0 855</li></keys>
       </li>
       <li>
         <target>hand:right</target><channel>y</channel>
-        <keys><li>0 640</li></keys>
+        <keys><li>0 624</li></keys>
       </li>
     </tracks>
     <events>
@@ -113,11 +113,11 @@
       </li>
       <li>
         <target>hand:right</target><channel>x</channel>
-        <keys><li>0 865</li><li>2.75 865 EaseInOut</li><li>3.35 1500 EaseInOut</li><li>3.72 1043 EaseInOut</li><li>3.92 1023 EaseInOut</li><li>4.6 865</li></keys>
+        <keys><li>0 855</li><li>2.75 855 EaseInOut</li><li>3.35 1500 EaseInOut</li><li>3.72 1043 EaseInOut</li><li>3.92 1023 EaseInOut</li><li>4.6 855</li></keys>
       </li>
       <li>
         <target>hand:right</target><channel>y</channel>
-        <keys><li>0 640</li><li>2.75 640 EaseInOut</li><li>3.35 380 EaseInOut</li><li>3.72 380 EaseInOut</li><li>3.92 420 EaseInOut</li><li>4.6 640</li></keys>
+        <keys><li>0 624</li><li>2.75 624 EaseInOut</li><li>3.35 380 EaseInOut</li><li>3.72 380 EaseInOut</li><li>3.92 420 EaseInOut</li><li>4.6 624</li></keys>
       </li>
       <li>
         <target>pose</target><channel>carrier</channel>
@@ -160,11 +160,11 @@
       </li>
       <li>
         <target>hand:right</target><channel>x</channel>
-        <keys><li>0 865 EaseInOut</li><li>0.6 1500 EaseInOut</li><li>0.95 1362.9 EaseInOut</li><li>1.6 1362.9 EaseInOut</li><li>1.85 1500 EaseInOut</li><li>2.6 865</li></keys>
+        <keys><li>0 855 EaseInOut</li><li>0.6 1500 EaseInOut</li><li>0.95 1362.9 EaseInOut</li><li>1.6 1362.9 EaseInOut</li><li>1.85 1500 EaseInOut</li><li>2.6 855</li></keys>
       </li>
       <li>
         <target>hand:right</target><channel>y</channel>
-        <keys><li>0 640 EaseInOut</li><li>0.6 380 EaseInOut</li><li>0.95 380 EaseInOut</li><li>1.6 380 EaseInOut</li><li>1.85 380 EaseInOut</li><li>2.6 640</li></keys>
+        <keys><li>0 624 EaseInOut</li><li>0.6 380 EaseInOut</li><li>0.95 380 EaseInOut</li><li>1.6 380 EaseInOut</li><li>1.85 380 EaseInOut</li><li>2.6 624</li></keys>
       </li>
       <li>
         <target>pose</target><channel>carrier</channel>
@@ -199,11 +199,11 @@
       </li>
       <li>
         <target>hand:right</target><channel>x</channel>
-        <keys><li>0 865</li></keys>
+        <keys><li>0 855</li></keys>
       </li>
       <li>
         <target>hand:right</target><channel>y</channel>
-        <keys><li>0 640</li></keys>
+        <keys><li>0 624</li></keys>
       </li>
     </tracks>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>

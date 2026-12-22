@@ -41,7 +41,7 @@
       <li><type>mk22_upper</type><point>1000,425</point></li>
       <li><type>mk22_trigger_group</type><point>960,480</point></li>
       <li><type>mk22_magwell</type><point>1208,430</point></li>
-      <li><type>mk22_pistol_grip</type><point>835,520</point></li>
+      <li><type>ar15_grip_mount</type><point>768,521</point></li>
       <li><type>mk22_stock</type><point>619,400</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -412,32 +412,6 @@
       </li>
       <li>
         <type>mk22_feed_norma</type>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MK22_PistolGrip</defName>
-    <label>MK22 pistol grip</label>
-    <description>Black polymer pistol grip with a flat front strap. It bolts to the lower receiver with one screw, like the grips of service carbines.</description>
-    <family>MK22</family>
-    <slot>pistol_grip</slot>
-    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.1</massKg>
-    <internalStats><aimSpeed>1</aimSpeed><aimStability>2</aimStability></internalStats>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_PistolGrip</texPath>
-        <offset>691,510</offset>
-        <size>179,247</size>
-        <layer>15</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mk22_pistol_grip</type>
-        <positions>true</positions>
-        <anchor>835,520</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

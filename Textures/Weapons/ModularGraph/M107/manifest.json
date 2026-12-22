@@ -123,15 +123,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m107_pistol_grip": {
-      "file": "HDG_M107_PistolGrip.png",
-      "x": 769,
-      "y": 543,
-      "w": 193,
-      "h": 237,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m107_rear_sight": {
       "file": "HDG_M107_RearSight.png",
       "x": 896,

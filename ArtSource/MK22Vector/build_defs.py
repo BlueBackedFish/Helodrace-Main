@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [HERE, os.path.join(REPO, "ArtSource", "LegacyGraph")]
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, ar15_grip, write_parts_xml  # noqa: E402
 from make_map import X, Y  # noqa: E402
 
 DEFS = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
@@ -31,7 +31,7 @@ G = "g_mk22_"
 LAYER = {
     "upper_inner": 1, "guide": 2, "barrel": 3, "barrel_338": 3, "barrel_762": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
     "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "magazine_a": 9, "magazine_c": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
-    "lower": 12, "lower_pin": 12.2, "stock_inner": 13, "stock": 14, "pistol_grip": 15, "bolt_handle": 16, "scope": 17,
+    "lower": 12, "lower_pin": 12.2, "stock_inner": 13, "stock": 14, "bolt_handle": 16, "scope": 17,
     "scope_mount": 18, "bolt_handle_lifted": 18.5, "muzzle_brake": 19,
 }
 
@@ -42,7 +42,7 @@ BARREL_SEAT = (1333, BORE)
 BOLT_SEAT = (1200, BORE)
 TRIGGER_SEAT = (960, 480)
 MAGWELL = (1208, 430)
-GRIP_SEAT = (835, 520)
+GRIP_SEAT = (768, 521)              # an AR-15 grip mounts at 700,330 on its own canvas: top edge y 513, front edge on the trigger guard
 STOCK_SEAT = (619, 400)
 BRAKE_SEAT = (2926, BORE)
 MLOK_SEAT = (2040, 428)
@@ -114,7 +114,7 @@ PARTS = [
         description="Machined aluminum lower with the magazine well, trigger guard and a thumb safety that turns 45 degrees. Two pins join it to the upper, so the trigger lifts out for cleaning without tools.",
         layers=[layer("lower_inner"), layer("magazine_catch"), layer("lower"), layer("lower_pin")],
         sockets=[S("mk22_upper", UPPER_SEAT), S("mk22_trigger_group", TRIGGER_SEAT), S("mk22_magwell", MAGWELL),
-                 S("mk22_pistol_grip", GRIP_SEAT), S("mk22_stock", STOCK_SEAT)],
+                 S("ar15_grip_mount", GRIP_SEAT), S("mk22_stock", STOCK_SEAT)],
         extraXml=["<magwellGrip>1335,470</magwellGrip>"],
     ),
     dict(
@@ -181,14 +181,6 @@ PARTS = [
         extraXml=["<magazineGrip>1215,560</magazineGrip>", stack_xml(STACK, RECT)],
     ),
     dict(
-        defName="HDG_MK22_PistolGrip", slot="pistol_grip", massKg=0.1, requiredResearch=RIFLE,
-        label="MK22 pistol grip",
-        description="Black polymer pistol grip with a flat front strap. It bolts to the lower receiver with one screw, like the grips of service carbines.",
-        layers=[layer("pistol_grip")],
-        parents=[P("mk22_pistol_grip", GRIP_SEAT, True)],
-        internalStats=dict(aimSpeed=1.0, aimStability=2.0),
-    ),
-    dict(
         defName="HDG_MK22_Stock_Folding", slot="stock", massKg=1.05, requiredResearch=RIFLE,
         label="MK22 folding stock",
         description="Aluminum stock that folds to the right and latches around the bolt handle. The butt pad and cheek rest set to the shooter without tools, and a short rail under the toe takes a rear monopod.",
@@ -244,7 +236,7 @@ DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in OPTIONAL]
 
 
 # ---------------------------------------------------------------- clips
-REST_R = (780.5, 592.3)             # where the game puts the firing hand on the pistol grip
+REST_R = (785.5, 566.3)             # where the game puts the firing hand on the pistol grip
 REST_L = (1650, 428)                # and the support hand under the handguard
 KNOB, KNOB_UP = (973, 453), (973, 311)
 KNOB_BACK = (round(KNOB_UP[0] - TRAVEL, 1), KNOB_UP[1])
@@ -348,6 +340,8 @@ def compose(manifest_parts, canvas_px):
     for lay in sorted(layers, key=lambda lay: LAYER[lay["role"]]):
         mp = manifest_parts[lay["key"]]
         img.alpha_composite(Image.open(os.path.join(TEX_DIR, mp["file"])).convert("RGBA"), (int(round(mp["x"])), int(round(mp["y"]))))
+    path, at = ar15_grip("HDG_AR15_Grip_MOE", GRIP_SEAT)
+    img.alpha_composite(Image.open(path).convert("RGBA"), at)
     return img
 
 

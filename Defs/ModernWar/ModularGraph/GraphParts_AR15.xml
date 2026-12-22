@@ -222,13 +222,14 @@
     <slot>pistol_grip</slot>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>2</aimSpeed><aimStability>2.5</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_ColtA1PistolGrip</texPath>
         <offset>600,322</offset>
         <size>212,239</size>
-        <layer>7</layer>
+        <layer>15.5</layer>
       </li>
     </layers>
     <parents>
@@ -248,13 +249,41 @@
     <slot>pistol_grip</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.07</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>2.3</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M4A1_ColtA2PistolGrip</texPath>
         <offset>600,322</offset>
         <size>212,239</size>
-        <layer>7</layer>
+        <layer>15.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_grip_mount</type>
+        <positions>true</positions>
+        <anchor>700,330</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Grip_MOE</defName>
+    <label>MOE pistol grip</label>
+    <description>One-piece polymer pistol grip with a beavertail that fills the hand behind the receiver. Its sides are pebbled and both straps are ribbed, and a cap in the base closes a small storage space.</description>
+    <family>AR15</family>
+    <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.08</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>2.6</aimSpeed><aimStability>3.2</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grip_MOE</texPath>
+        <offset>623,280</offset>
+        <size>189,286</size>
+        <layer>15.5</layer>
       </li>
     </layers>
     <parents>
@@ -3322,13 +3351,14 @@
     <slot>pistol_grip</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.075</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>2.6</aimSpeed><aimStability>3.2</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Banshee_ZeroedGrip</texPath>
         <offset>641,272</offset>
         <size>174,280</size>
-        <layer>7</layer>
+        <layer>15.5</layer>
       </li>
     </layers>
     <parents>
@@ -3631,9 +3661,9 @@
     <description>Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
-    <shared>true</shared>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.075</massKg>
+    <shared>true</shared>
     <muzzle>1726,205</muzzle>
     <muzzleDevice>
       <flashSuppression>0.55</flashSuppression>
@@ -3664,9 +3694,9 @@
     <description>Three-lug quick-detach barrel adapter and knurled thread protector for 9x19mm submachine gun suppressors.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
-    <shared>true</shared>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
+    <shared>true</shared>
     <muzzle>1836,205</muzzle>
     <muzzleDevice>
       <flashSuppression>0.35</flashSuppression>
@@ -3700,9 +3730,9 @@
     <description>Compact dual-chamber 9x19mm muzzle brake with an external ASR taper mount for the Hybrid 46M sound suppressor.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
-    <shared>true</shared>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
+    <shared>true</shared>
     <muzzle>1861,205</muzzle>
     <muzzleDevice>
       <flashSuppression>0.3</flashSuppression>
@@ -3740,9 +3770,9 @@
     <description>Slim modular 9x19mm pistol-caliber suppressor locking onto a 3-lug muzzle mount.</description>
     <family>AR15</family>
     <slot>suppressor</slot>
-    <shared>true</shared>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
     <massKg>0.31</massKg>
+    <shared>true</shared>
     <muzzle>2217,205</muzzle>
     <muzzleDevice>
       <flashSuppression>0.95</flashSuppression>
@@ -4204,13 +4234,14 @@
     <slot>pistol_grip</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.08</massKg>
+    <shared>true</shared>
     <internalStats><aimSpeed>2.5</aimSpeed><aimStability>3.4</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M27_GripHKV2</texPath>
         <offset>627,270</offset>
         <size>185,304</size>
-        <layer>7</layer>
+        <layer>15.5</layer>
       </li>
     </layers>
     <parents>

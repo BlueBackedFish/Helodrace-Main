@@ -180,15 +180,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_mk22_pistol_grip": {
-      "file": "HDG_MK22_PistolGrip.png",
-      "x": 691,
-      "y": 510,
-      "w": 179,
-      "h": 247,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_mk22_rail_bottom": {
       "file": "HDG_MK22_RailBottom.png",
       "x": 1925,

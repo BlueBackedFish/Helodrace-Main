@@ -16,8 +16,6 @@
   <HDG_M107_MainSpring.description>총몸 뒤쪽에 들어가는 복좌용수철과 고무 완충기입니다. 뒤로 밀려난 노리쇠 뭉치를 멈춰 세우고 다시 앞으로 보냅니다.</HDG_M107_MainSpring.description>
   <HDG_M107_TriggerGroup.label>M107 방아쇠 뭉치</HDG_M107_TriggerGroup.label>
   <HDG_M107_TriggerGroup.description>반자동 방아쇠와 단발자, 노리쇠 뭉치 안의 시어를 건드리는 전달봉으로 이루어진 뭉치입니다.</HDG_M107_TriggerGroup.description>
-  <HDG_M107_PistolGrip.label>M107 권총손잡이</HDG_M107_PistolGrip.label>
-  <HDG_M107_PistolGrip.description>손가락 홈이 있는 검은 폴리머 손잡이입니다. 나사 하나로 하부 총몸에 고정합니다.</HDG_M107_PistolGrip.description>
   <HDG_M107_Butt.label>M107 개머리판</HDG_M107_Butt.label>
   <HDG_M107_Butt.description>두꺼운 고무 완충판과 총몸 아래의 뒷손잡이입니다. 양각대를 받치고 쏠 때 남는 손으로 뒷손잡이를 잡아 총을 어깨에 붙입니다.</HDG_M107_Butt.description>
   <HDG_M107_Monopod.label>M107 후방 외다리</HDG_M107_Monopod.label>

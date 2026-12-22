@@ -16,6 +16,8 @@
   <HDG_AR15_Grip_A1.description>손가락 받침이 없는 매끈한 초기형 권총손잡이.</HDG_AR15_Grip_A1.description>
   <HDG_AR15_Grip_A2.label>A2 권총손잡이</HDG_AR15_Grip_A2.label>
   <HDG_AR15_Grip_A2.description>손가락 받침과 체커링 표면을 갖춘 권총손잡이.</HDG_AR15_Grip_A2.description>
+  <HDG_AR15_Grip_MOE.label>MOE 권총손잡이</HDG_AR15_Grip_MOE.label>
+  <HDG_AR15_Grip_MOE.description>총몸 뒤에서 손아귀를 받치는 꼬리가 달린 일체형 폴리머 권총손잡이. 옆면은 오돌토돌하고 앞뒤에는 가로 홈이 있으며, 바닥 마개 안에 작은 수납공간이 있다.</HDG_AR15_Grip_MOE.description>
   <HDG_AR15_Buffer_Carbine.label>카빈 버퍼 튜브</HDG_AR15_Buffer_Carbine.label>
   <HDG_AR15_Buffer_Carbine.description>신축식 개머리판용 고정 홈이 난 짧은 총몸 연장관. 안에 카빈 버퍼와 복좌 스프링이 들어간다.</HDG_AR15_Buffer_Carbine.description>
   <HDG_AR15_Buffer_Rifle.label>소총 버퍼 튜브</HDG_AR15_Buffer_Rifle.label>

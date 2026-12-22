@@ -2,8 +2,8 @@
 
 The art is traced from a World of Guns model (ArtSource/M107Vector/wog_map.json, wog_auto.py build). The
 rifle is split at M14 level: lower and upper receiver, rail, barrel, muzzle brake, bolt carrier with the
-charging handle fixed to it, main spring, trigger group, pistol grip, butt, monopod, bipod, magazine,
-carrying handle and telescope.
+charging handle fixed to it, main spring, trigger group, butt, monopod, bipod, magazine,
+carrying handle and telescope. The pistol grip is any AR-15 one (ArtSource/AR15Vector).
 
 The real barrel recoils about 25 mm with the bolt before they unlock. The engine has no moving barrel, so
 the barrel is drawn still and only the bolt carrier runs; ``blowback`` makes the action load itself without
@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, ar15_grip, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M107.xml")
 TEX = "Weapons/ModularGraph/M107/"
@@ -52,7 +52,6 @@ LAYER = {
     "rear_sight": 16,
     "upper_receiver": 17,
     "stock": 18,
-    "pistol_grip": 19,
     "optic": 20,
     "charging_handle": 21,
 }
@@ -66,7 +65,9 @@ BOLT_SEAT = (1262, 404)
 SPRING_SEAT = (600, 410)
 TRIGGER_SEAT = (960, 480)
 TRIGGER_PIVOT = (999.3, 511.8)
-GRIP_SEAT = (930, 580)      # the lug inside the grip
+# An AR-15 grip mounts at 700,330 on its own canvas; this puts its top edge under the receiver and its front edge against
+# the trigger guard, over the lug.
+GRIP_SEAT = (849, 552)
 REAR_SIGHT_SEAT = (916, 322)
 STOCK_SEAT = (186, 500)
 MONOPOD_SEAT = (209, 660)
@@ -91,7 +92,7 @@ PARTS = [
          "Two pins join it to the upper receiver, so the rifle breaks down for carrying.",
          [L("g_m107_receiver_inner", "receiver_inner"), L("g_m107_receiver", "receiver")], 2.3,
          required=True,
-         sockets=[S("m107_upper", UPPER_SEAT), S("m107_trigger_group", TRIGGER_SEAT), S("m107_pistol_grip", GRIP_SEAT),
+         sockets=[S("m107_upper", UPPER_SEAT), S("m107_trigger_group", TRIGGER_SEAT), S("ar15_grip_mount", GRIP_SEAT),
                   S("m107_stock", STOCK_SEAT), S("m107_bipod", BIPOD_SEAT), S("m107_magwell", MAGWELL)],
          extraXml=["<magwellGrip>1505,535</magwellGrip>"]),
     part("UpperReceiver", "upper_receiver", "M107 upper receiver",
@@ -151,11 +152,6 @@ PARTS = [
          [L("g_m107_trigger", "trigger", "Trigger", TRIGGER_PIVOT), L("g_m107_trigger_group", "trigger_group")], 0.2,
          required=True, burst=1,
          parents=[P("m107_trigger_group", TRIGGER_SEAT, True)]),
-    part("PistolGrip", "pistol_grip", "M107 pistol grip",
-         "Black polymer pistol grip with finger grooves, held to the lower receiver by one screw.",
-         [L("g_m107_pistol_grip", "pistol_grip")], 0.12,
-         parents=[P("m107_pistol_grip", GRIP_SEAT, True)],
-         firingHand=(865, 640)),
     part("Butt", "stock", "M107 butt",
          "Thick rubber recoil pad with a rear hand grip under the receiver, where the free hand steadies the butt while the "
          "rifle rests on its bipod.",
@@ -207,6 +203,8 @@ def compose_icon(parts, canvas):
     layers = [(LAYER[lay["role"]], parts[lay["key"]]) for p in PARTS if p.get("default", True) for lay in p["layers"]]
     for _, mp in sorted(layers, key=lambda t: t[0]):
         img.alpha_composite(Image.open(os.path.join(TEX_DIR, mp["file"])).convert("RGBA"), (round(mp["x"]), round(mp["y"])))
+    path, corner = ar15_grip("HDG_AR15_M4A1_ColtA2PistolGrip", GRIP_SEAT)
+    img.alpha_composite(Image.open(path).convert("RGBA"), corner)
     gun = img.crop(img.getbbox())
     cells = max(1.0, (max(gun.size) + 2 * (16 / 0.4 + 2)) * 0.4 / 1024)
     k = 0.4 / cells

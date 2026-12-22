@@ -49,12 +49,9 @@
     "_trigger_assembly",
     "_yoke_mount1_assembly",
     "_yoke_mount2_assembly",
-    "custom_bullets",
-    "custom_silencer",
-    "fire_muzzle",
-    "top_bullets",
     "bullet_1",
     "case_1",
+    "case_10",
     "case_2",
     "case_3",
     "case_4",
@@ -63,7 +60,13 @@
     "case_7",
     "case_8",
     "case_9",
-    "case_10"
+    "custom_bullets",
+    "custom_silencer",
+    "fire_muzzle",
+    "pistol_grip_stock",
+    "pistol_grip_stock_screw",
+    "pistol_grip_stock_washer",
+    "top_bullets"
   ],
   "axes": {
     "forward": "-x",
@@ -208,11 +211,6 @@
     ],
     "g_m107_trigger": [
       "trigger"
-    ],
-    "g_m107_pistol_grip": [
-      "pistol_grip_stock",
-      "pistol_grip_stock_screw",
-      "pistol_grip_stock_washer"
     ],
     "g_m107_stock": [
       "recoil_pad",
@@ -386,7 +384,6 @@
       "g_m107_recoil_spring",
       "g_m107_receiver",
       "g_m107_stock",
-      "g_m107_pistol_grip",
       "g_m107_upper_receiver",
       "g_m107_charging_handle"
     ],
@@ -444,7 +441,6 @@
       "midlock_assembly_pin": 2,
       "yoke_mount2": 2,
       "windage_screw": 2,
-      "pistol_grip_stock_washer": 1,
       "bipod_shim_bushing1": 1,
       "accelerator_spring": 2,
       "windage_knob_pin": 2,
@@ -530,8 +526,6 @@
       "trigger_spring": 1,
       "trigger_spring_part": 1,
       "trigger": 4,
-      "pistol_grip_stock": 0,
-      "pistol_grip_stock_screw": 1,
       "recoil_pad": 0,
       "screw_12": 2,
       "screw_13": 2,
@@ -621,7 +615,6 @@
       "flat_levels midlock_assembly_pin = 5 (own depth step 4; met bipod_leg2 in step 4 along 29 of 36 border px)",
       "flat_levels yoke_mount2 = 5 (own depth step 3; met lower_near in step 3 along 32 of 32 border px)",
       "flat_levels windage_screw = 2 (own depth step 3; met rear_sight_body in step 3 along 28 of 28 border px)",
-      "flat_levels pistol_grip_stock_washer = 3 (own depth step 2; met pistol_grip_stock_screw in step 2 along 19 of 19 border px)",
       "flat_levels bipod_shim_bushing1 = 3 (own depth step 2; met bipod_yoke_pin in step 2 along 16 of 16 border px)",
       "flat_levels accelerator_spring = 1 (own depth step 2; met bolt_carrier_pin1 in step 2 along 16 of 16 border px)",
       "flat_levels windage_knob_pin = 0 (own depth step 1; met windage_knob in step 1 along 14 of 14 border px)",
@@ -725,9 +718,6 @@
       "flat_levels trigger_spring = 1 (hand)",
       "flat_levels trigger_spring_part = 1 (hand)",
       "flat_levels trigger = 4 (hand)",
-      "flat_levels pistol_grip_stock = 0 (hand)",
-      "flat_levels pistol_grip_stock_screw = 1 (hand)",
-      "flat_levels pistol_grip_stock_washer = 1 (hand)",
       "flat_levels recoil_pad = 0 (hand)",
       "flat_levels screw_12 = 2 (hand)",
       "flat_levels screw_13 = 2 (hand)",
@@ -1161,9 +1151,6 @@
     "trigger_spring": 1,
     "trigger_spring_part": 1,
     "trigger": 4,
-    "pistol_grip_stock": 0,
-    "pistol_grip_stock_screw": 1,
-    "pistol_grip_stock_washer": 1,
     "recoil_pad": 0,
     "screw_12": 2,
     "screw_13": 2,

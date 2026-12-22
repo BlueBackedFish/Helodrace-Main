@@ -110,6 +110,7 @@
   "pasted__front_screw",
   "pasted__left_side",
   "pasted__rear_screw",
+  "pistol_grip",
   "pistol_grip_cut",
   "pistol_grip_screw",
   "pistol_grip_shim",
@@ -221,9 +222,6 @@
   "g_mk22_magazine": [
    "magazine",
    "magazine_floor_plate"
-  ],
-  "g_mk22_pistol_grip": [
-   "pistol_grip"
   ],
   "g_mk22_stock": [
    "folding_stock",
@@ -423,10 +421,6 @@
   ],
   [
    "g_mk22_lower",
-   "g_mk22_pistol_grip"
-  ],
-  [
-   "g_mk22_lower",
    "g_mk22_stock"
   ],
   [
@@ -508,9 +502,6 @@
     "material": "polymer"
    },
    "g_mk22_guide_near": {
-    "material": "polymer"
-   },
-   "g_mk22_pistol_grip": {
     "material": "polymer"
    },
    "g_mk22_stock": {
@@ -667,13 +658,6 @@
      "material": "polymer",
      "level": 2,
      "d": "M1344.30,600.30 L1339.00,606.80 L1091.50,643.80 L1089.50,643.80 L1087.30,639.50 L1093.00,637.00 L1338.00,600.50 Z"
-    }
-   ],
-   "pistol_grip": [
-    {
-     "material": "polymer",
-     "level": 3,
-     "d": "M806.75,510.50 L808.50,512.00 L809.00,513.50 L868.00,513.50 L869.25,514.75 L869.25,580.75 L867.00,584.75 L863.50,587.50 L860.00,593.25 L846.50,625.50 L799.50,725.75 A27.95,27.95 0 0 0 798.75,746.00 A9.74,9.74 0 0 1 794.11,754.90 A9.74,9.74 0 0 1 784.00,755.25 L701.00,716.50 A10.76,10.76 0 0 1 691.75,708.25 L706.50,679.75 L723.50,649.50 L741.75,619.50 L775.00,570.50 L782.25,560.75 L784.50,558.50 L790.25,554.50 L794.50,549.50 L798.00,546.00 L799.75,545.00 L803.00,535.50 L803.00,516.50 L805.25,512.00 L806.75,510.50 Z"
     }
    ],
    "custom_optic_trijicontr23": [

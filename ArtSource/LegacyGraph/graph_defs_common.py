@@ -7,6 +7,7 @@ leaves its generated file unchanged.
 
 Coordinates are pixels on the family's graph canvas (24.04592 px/cm, y down).
 """
+import json
 import os
 from xml.sax.saxutils import escape
 
@@ -43,6 +44,16 @@ def P(type_, anchor=None, positions=False, loose=(), penalty=0.03, defaultStep=N
         "screws": list(screws), "clamp": clamp, "body": body, "fixedStep": fixedStep,
         "otherRails": list(otherRails),
     }
+
+
+def ar15_grip(texture, seat):
+    """An AR-15 pistol grip fitted to another family's rifle: its image file and top-left corner on that rifle's canvas, with
+    the grip mount (700,330 on the AR-15 canvas) at ``seat``."""
+    repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    with open(os.path.join(repo, "ArtSource", "AR15Vector", "manifest.json"), encoding="utf-8") as f:
+        entry = next(p for p in json.load(f)["parts"] if p["texture"] == texture)
+    path = os.path.join(repo, "Textures", "Weapons", "ModularGraph", "AR15", texture + ".png")
+    return path, (entry["x"] + seat[0] - 700, entry["y"] + seat[1] - 330)
 
 
 def fmt_pt(p):

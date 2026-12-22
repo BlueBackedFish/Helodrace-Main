@@ -2049,6 +2049,16 @@
       "y": 242,
       "width": 281,
       "height": 79
+    },
+    {
+      "variant": "MOE",
+      "label": "g_ar15_grip_moe",
+      "svgId": "g_ar15_grip_moe",
+      "texture": "HDG_AR15_Grip_MOE",
+      "x": 623,
+      "y": 280,
+      "width": 189,
+      "height": 286
     }
   ]
 }

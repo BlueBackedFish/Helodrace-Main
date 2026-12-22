@@ -28,7 +28,7 @@
     <sockets>
       <li><type>m107_upper</type><point>560,420</point></li>
       <li><type>m107_trigger_group</type><point>960,480</point></li>
-      <li><type>m107_pistol_grip</type><point>930,580</point></li>
+      <li><type>ar15_grip_mount</type><point>849,552</point></li>
       <li><type>m107_stock</type><point>186,500</point></li>
       <li><type>m107_bipod</type><point>2103,480</point></li>
       <li><type>m107_magwell</type><point>1300,440</point></li>
@@ -294,32 +294,6 @@
         <type>m107_trigger_group</type>
         <positions>true</positions>
         <anchor>960,480</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_PistolGrip</defName>
-    <label>M107 pistol grip</label>
-    <description>Black polymer pistol grip with finger grooves, held to the lower receiver by one screw.</description>
-    <family>M107</family>
-    <slot>pistol_grip</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.12</massKg>
-    <firingHand>865,640</firingHand>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M107/HDG_M107_PistolGrip</texPath>
-        <offset>769,543</offset>
-        <size>193,237</size>
-        <layer>19</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_pistol_grip</type>
-        <positions>true</positions>
-        <anchor>930,580</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
