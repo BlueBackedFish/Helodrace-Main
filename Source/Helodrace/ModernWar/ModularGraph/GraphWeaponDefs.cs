@@ -679,6 +679,21 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<string> slots = new List<string>();
     }
 
+    /// <summary>Direction and arc of ejected spent casings for a weapon frame.</summary>
+    public enum GraphEjectionStyle
+    {
+        /// <summary>Standard self-loading rightward throw (AR-15, M14, BAR, M1897).</summary>
+        SideRight,
+        /// <summary>Left-side ejection port (M1903 Pedersen Mk I).</summary>
+        SideLeft,
+        /// <summary>Open-top receiver upward ejection (M1895, Henry, M1887, M1873 Trapdoor).</summary>
+        TopUp,
+        /// <summary>High-arc forward-right 1-2 o'clock ejection (M1 Garand, M1/M2 Carbine).</summary>
+        TopForwardRight,
+        /// <summary>Hand-worked bolt-action moderate rightward toss (M1903, M1903A4, Krag).</summary>
+        ManualRight,
+    }
+
     /// <summary>An experimental rifle: its default parts and cycling data.</summary>
     public class GraphWeaponFrameDef : Def
     {
@@ -712,6 +727,16 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphRect casingSourceRect;
         /// <summary>Casing image when a big-bore conversion (.458 SOCOM) is installed.</summary>
         public string bigBoreCasingTexPath;
+        /// <summary>When true, firing the last round locks the bolt open and pops the empty en-bloc clip upward with a metallic ping (M1 Garand).</summary>
+        public bool ejectsClipOnEmpty;
+        /// <summary>Texture of the empty en-bloc clip ejected on the last round.</summary>
+        public string emptyClipTexPath;
+        /// <summary>Canvas pixel size (width, height) of the ejected empty en-bloc clip.</summary>
+        public GraphPoint emptyClipSize;
+        /// <summary>Draw layer of a fired case while still inside the receiver (between bolt and near receiver wall). Defaults to 10.5.</summary>
+        public float chamberLayer = 10.5f;
+        /// <summary>Ejection direction/arc style for spent casings.</summary>
+        public GraphEjectionStyle ejectionStyle = GraphEjectionStyle.SideRight;
         /// <summary>The factory cartridge; a conversion part can replace it.</summary>
         public GraphCartridge cartridge = new GraphCartridge();
         /// <summary>How the modding window shows each slot's part when it is selected.</summary>

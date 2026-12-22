@@ -35,6 +35,10 @@ namespace Helodrace.ModernWar.ModularGraph
             public bool fromPort;
             /// <summary>Gravity drop from an open breech (M203/M79 40mm case): softer toss and heavier tumble than a rifle ejector.</summary>
             public bool drop;
+            /// <summary>Upward spring-loaded pop of an empty en-bloc clip (M1 Garand).</summary>
+            public bool clipPop;
+            /// <summary>Dedicated ejection direction and trajectory style.</summary>
+            public GraphEjectionStyle ejectionStyle;
         }
 
         public struct Sample
@@ -73,7 +77,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphCasingFlight(Setup setup, Random random)
         {
             this.setup = setup;
-            right = Clockwise(setup.bore, 90f);
+            right = Clockwise(setup.bore, setup.ejectionStyle == GraphEjectionStyle.SideLeft ? -90f : 90f);
             if (setup.fromPort) ejectAt = releaseAt = 0f;
             else
             {
@@ -117,12 +121,52 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2 boreOrigin = setup.chamberCenter - setup.bore * half - new Vector2(0f, GunHeight);
             float height = GunHeight;
             float bolt = setup.fromPort ? 0f : BoltSpeed(releaseAt);
-            float vu = setup.drop ? -(0.12f + 0.28f * (float)random.NextDouble()) : -(0.7f * bolt + 0.2f * (float)random.NextDouble());
-            float vr = setup.drop ? 0.25f + 0.35f * (float)random.NextDouble() : 1.3f + 0.4f * (float)random.NextDouble();
-            float vh = setup.drop ? 0.05f + 0.18f * (float)random.NextDouble() : 0.5f + 0.4f * (float)random.NextDouble();
+            float vu, vr, vh, spin;
+            if (setup.clipPop)
+            {
+                vu = 0.2f + 0.25f * (float)random.NextDouble();
+                vr = 0.45f + 0.35f * (float)random.NextDouble();
+                vh = 1.65f + 0.35f * (float)random.NextDouble();
+                spin = 520f + 360f * (float)random.NextDouble();
+            }
+            else if (setup.drop)
+            {
+                vu = -(0.12f + 0.28f * (float)random.NextDouble());
+                vr = 0.25f + 0.35f * (float)random.NextDouble();
+                vh = 0.05f + 0.18f * (float)random.NextDouble();
+                spin = (240f + 240f * (float)random.NextDouble()) * (random.Next(2) == 0 ? -1f : 1f);
+            }
+            else
+            {
+                switch (setup.ejectionStyle)
+                {
+                    case GraphEjectionStyle.TopUp:
+                        vu = -(0.18f + 0.22f * (float)random.NextDouble());
+                        vr = 0.25f + 0.30f * (float)random.NextDouble();
+                        vh = 1.35f + 0.40f * (float)random.NextDouble();
+                        spin = 540f + 420f * (float)random.NextDouble();
+                        break;
+                    case GraphEjectionStyle.TopForwardRight:
+                        vu = 0.55f + 0.40f * (float)random.NextDouble();
+                        vr = 1.05f + 0.38f * (float)random.NextDouble();
+                        vh = 0.95f + 0.38f * (float)random.NextDouble();
+                        spin = 680f + 520f * (float)random.NextDouble();
+                        break;
+                    case GraphEjectionStyle.ManualRight:
+                        vu = -(0.12f + 0.20f * (float)random.NextDouble());
+                        vr = 0.85f + 0.35f * (float)random.NextDouble();
+                        vh = 0.65f + 0.30f * (float)random.NextDouble();
+                        spin = 440f + 320f * (float)random.NextDouble();
+                        break;
+                    default:
+                        vu = -(0.7f * bolt + 0.2f * (float)random.NextDouble());
+                        vr = 1.3f + 0.4f * (float)random.NextDouble();
+                        vh = 0.5f + 0.4f * (float)random.NextDouble();
+                        spin = 700f + 600f * (float)random.NextDouble();
+                        break;
+                }
+            }
             float yaw = setup.bodyAngle + swing;
-            float spin = (setup.drop ? 240f + 240f * (float)random.NextDouble() : 700f + 600f * (float)random.NextDouble())
-                * (setup.drop && random.Next(2) == 0 ? -1f : 1f);
             bool landed = false, resting = false;
             flight.Add(new Sample { position = center, yaw = yaw });
             for (float t = 0f; t < MaxFlight; t += Step)

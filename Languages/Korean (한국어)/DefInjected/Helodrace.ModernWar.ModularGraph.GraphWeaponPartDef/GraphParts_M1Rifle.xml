@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1Rifle_Body.label>M1 하츠웰</HDG_M1Rifle_Body.label>
+  <HDG_M1Rifle_Body.description>제식 M1 하츠웰 소총입니다. 가스 작동 회전 노리쇠, 가스 실린더가 달린 24인치 총열, 호두나무 총대와 2분할 총열덮개를 갖추고 8발 en-bloc 클립으로 급탄합니다.</HDG_M1Rifle_Body.description>
+  <HDG_M1Rifle_Magazine.label>8발 M1 en-bloc 클립</HDG_M1Rifle_Magazine.label>
+  <HDG_M1Rifle_Magazine.description>.30-06 탄약 8발을 묶는 강철 en-bloc 클립입니다. 총몸 안에 통째로 삽입되며 마지막 탄을 쏘면 맑은 금속 핑 소리와 함께 위로 튀어 나옵니다.</HDG_M1Rifle_Magazine.description>
+</LanguageData>

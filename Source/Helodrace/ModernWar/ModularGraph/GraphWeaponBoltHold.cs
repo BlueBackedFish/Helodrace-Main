@@ -37,7 +37,13 @@ namespace Helodrace.ModernWar.ModularGraph
             if (checkAfterShot)
             {
                 checkAfterShot = false;
-                if (rounds == 0 && (comp.Performance?.HasGas ?? false)) heldOpen = true;
+                if (rounds == 0 && (comp.Performance?.HasGas ?? false))
+                {
+                    bool newlyHeld = !heldOpen;
+                    heldOpen = true;
+                    if (newlyHeld && comp.Frame?.ejectsClipOnEmpty == true)
+                        comp.NotifyClipEject();
+                }
             }
             // A full magazine came in without a clip to press the catch (no clip fits, or the rifle was off screen).
             if (heldOpen && rounds > 0 && GraphWeaponAnimPlayer.Playing(comp)?.kind != GraphAnimKind.Reload) heldOpen = false;

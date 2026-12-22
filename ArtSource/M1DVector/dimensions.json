@@ -1,0 +1,71 @@
+{
+  "family": "M1D",
+  "canvas_px": [
+    2960,
+    700
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 110.7
+    },
+    "barrel_length": {
+      "in": 24
+    },
+    "source": "US Rifle cal .30 M1 published specifications (43.6 in overall, 24 in barrel); other lengths from the legacy art"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 110.25,
+      "source": "WOG model barrel front end"
+    },
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 49.74,
+      "source": "WOG model barrel rear end, placed for a 24 in barrel on the 110.7 cm legacy length; the WOG butt plate reaches 0.42 cm behind BUTT_X"
+    },
+    "RECEIVER_FACE_X": {
+      "px": 1339,
+      "source": "WOG model receiver front end (51.53 cm)"
+    },
+    "LOWER_BAND_X": {
+      "from": "BUTT_X",
+      "cm": 75.8,
+      "source": "WOG model stock front end"
+    },
+    "GAS_CYLINDER_X": {
+      "from": "BUTT_X",
+      "cm": 94.32,
+      "source": "WOG model gas cylinder rear end"
+    },
+    "BORE_Y": 220
+  },
+  "assemblies": {
+    "default": [
+      "g_m1d_scope",
+      "g_m1d_cheekpad",
+      "g_m1d_flash_hider"
+    ],
+    "note": "only the parts the M1D adds to the M1 Hartwell (M1RifleVector); same datums"
+  },
+  "parts": {
+    "g_m1d_scope": {
+      "method": "W",
+      "notes": "custom_scope and scope_screw of the WOG m1_garand, left of the bore as on the real mount"
+    },
+    "g_m1d_cheekpad": {
+      "method": "W",
+      "notes": "outline of custom_cheekpad, ragged lacing edge straightened, former red-brown leather tones"
+    },
+    "g_m1d_flash_hider": {
+      "method": "C",
+      "notes": "M2 cone; not in the model, length from the former drawing HD_m1d.png"
+    }
+  },
+  "wog": {
+    "model": "m1_garand",
+    "svg": "wog/m1d_traced.svg",
+    "map": "wog_map.json"
+  }
+}

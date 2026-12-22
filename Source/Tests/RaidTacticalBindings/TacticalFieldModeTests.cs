@@ -86,6 +86,8 @@ internal static class TacticalFieldModeTests
         Check(clock.StartedAt==-1 && clock.Remaining(700,0)==0,"Normal mode has no setup timer or shot blockade.");
         string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../../"));
         var defs = XDocument.Load(Path.Combine(root,"Defs/GreatWar/Items/Weapons_GreatWar.xml"));
+        // The M1D is a graph gun that keeps its own second verb, and with it the mode set in its Def.
+        defs.Root.Add(XDocument.Load(Path.Combine(root,"Defs/GreatWar/ModularGraph/GraphWeapons_M1D.xml")).Root.Elements("ThingDef"));
         string[] tagged = defs.Root.Elements("ThingDef").Where(x=>x.Descendants("aiModeTags").Any(t=>t.Elements("li").Any(v=>v.Value=="Defensive")))
             .Select(x=>x.Element("defName").Value).OrderBy(x=>x).ToArray();
         // The M1918A2, M1919A6, M1903A4, M1861 and M1873 are graph guns now: their mode, its Defensive tag and its

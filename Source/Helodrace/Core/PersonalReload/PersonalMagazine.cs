@@ -99,6 +99,7 @@ namespace Helodrace
         private List<ThingDef> mixed;
         // Reloading is a clock on the weapon, not a job: the holder keeps moving.
         private int reloadLeft = -1;
+        private int reloadStartRounds;
         private bool reloadInterruptible;
 
         private PersonalMagazineExtension Extension => parent.def.GetModExtension<PersonalMagazineExtension>();
@@ -184,6 +185,8 @@ namespace Helodrace
 
         public bool LoadsOneAtATime => Extension?.loadOneAtATime == true && Capacity > 1;
         public bool Reloading => reloadLeft >= 0;
+        /// <summary>Rounds that were in the weapon when the current reload started.</summary>
+        public int ReloadStartRounds => reloadStartRounds;
 
         /// <summary>Ticks to load the next round, or to load the whole magazine.</summary>
         private int StepTicks => Math.Max(1, LoadsOneAtATime
@@ -207,6 +210,7 @@ namespace Helodrace
             if (!UsesReload || Reloading || (Full && !restart)) return;
             if (restart && LoadsOneAtATime) { rounds = 0; SyncGraphMagazine(); }
             reloadInterruptible = interruptible;
+            reloadStartRounds = Rounds;
             reloadLeft = StepTicks;
         }
 

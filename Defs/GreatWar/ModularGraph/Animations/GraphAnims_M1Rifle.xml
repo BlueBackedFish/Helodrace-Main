@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1 Hartwell (M1 Garand) en-bloc 8-round clip reloads (2860x620 canvas, bore y 220, carrierTravel 226.0). -->
+<Defs>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1Rifle_ReloadEmpty</defName>
+    <label>M1 Hartwell en-bloc clip reload</label>
+    <family>M1Rifle</family>
+    <kind>Reload</kind>
+    <variant>Empty</variant>
+    <length>2.4</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.22 -7 EaseInOut</li><li>1.05 -7 EaseOut</li><li>1.26 -4.5 EaseInOut</li><li>1.42 -7 EaseInOut</li><li>1.78 -3.5 EaseOut</li><li>1.92 -0.8 EaseOut</li><li>2.35 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>x</channel>
+        <keys><li>0 0</li><li>1.68 0 EaseIn</li><li>1.82 16 EaseOut</li><li>2.05 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.22 -10 EaseInOut</li><li>1.05 -10 EaseOut</li><li>1.26 4 EaseInOut</li><li>1.42 -8 EaseInOut</li><li>1.82 -4 EaseOut</li><li>2.35 0</li></keys>
+      </li>
+      <!-- Right hand fetches a fresh 8-round en-bloc clip from above, presses it straight down into the open receiver, and nudges the op-rod handle forward. -->
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 760 EaseInOut</li><li>0.26 900 Step</li><li>0.44 1040 EaseOut</li><li>0.82 1170 EaseInOut</li><li>1.02 1170 EaseInOut</li><li>1.28 1170 EaseOut</li><li>1.48 1220 EaseInOut</li><li>1.66 1080 EaseInOut</li><li>1.82 1285 EaseOut</li><li>2.35 760</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 385 EaseInOut</li><li>0.26 560 Step</li><li>0.44 48 EaseOut</li><li>0.82 65 EaseInOut</li><li>1.02 72 EaseIn</li><li>1.28 192 EaseOut</li><li>1.48 155 EaseInOut</li><li>1.66 225 EaseInOut</li><li>1.82 225 EaseOut</li><li>2.35 385</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>0.26 0 Step</li><li>0.44 1 Step</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1680</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 285</li></keys>
+      </li>
+      <!-- Fresh 8-round en-bloc clip enters from above the open receiver and seats at y=0. -->
+      <li>
+        <target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.44 1 Step</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>x</channel>
+        <keys><li>0 -90 Step</li><li>0.44 -90 EaseOut</li><li>0.82 0</li><li>1.28 0</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 -240 Step</li><li>0.44 -240 EaseOut</li><li>0.82 -140 EaseInOut</li><li>1.02 -125 EaseIn</li><li>1.28 0</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>rot</channel>
+        <pivot>1122.7,289.3</pivot>
+        <keys><li>0 -14 Step</li><li>0.44 -14 EaseOut</li><li>0.82 0</li><li>1.28 0</li></keys>
+      </li>
+      <!-- Bolt and op-rod start locked open (0.90), release once the clip latches, and snap forward to chamber the top round. -->
+      <li>
+        <target>pose</target><channel>carrier</channel>
+        <keys><li>0 0.9 Step</li><li>1.64 0.9 EaseIn</li><li>1.78 0.06</li><li>1.84 0</li></keys>
+      </li>
+    </tracks>
+    <events>
+      <li><t>1.28</t><name>MagIn</name></li>
+      <li><t>1.28</t><name>Refill</name></li>
+      <li><t>1.66</t><name>BoltRelease</name></li>
+      <li><t>1.84</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <!-- Tactical clip reload: pulls op-rod back, catches and recovers the partially-spent clip (showing exact 1..7 remaining rounds), then inserts a fresh full 8-round clip (spare:magazine) and releases op-rod forward. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1Rifle_ReloadTactical</defName>
+    <label>M1 Hartwell tactical clip change</label>
+    <family>M1Rifle</family>
+    <kind>Reload</kind>
+    <variant>Tactical</variant>
+    <length>3.1</length>
+    <weight>1.0</weight>
+    <tracks>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.22 -7 EaseInOut</li><li>0.58 -9.5 EaseInOut</li><li>1.25 -7.5 EaseInOut</li><li>1.82 -7.5 EaseOut</li><li>2.06 -3.5 EaseInOut</li><li>2.24 -7.5 EaseInOut</li><li>2.62 -3 EaseOut</li><li>3.05 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.3 0 EaseOut</li><li>0.56 -16 EaseInOut</li><li>2.44 -16 EaseIn</li><li>2.6 15 EaseOut</li><li>2.85 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.22 -10 EaseInOut</li><li>1.82 -10 EaseOut</li><li>2.06 6 EaseInOut</li><li>2.24 -8 EaseInOut</li><li>3.05 0</li></keys>
+      </li>
+      <!-- Right hand pulls op-rod back, lifts and stows the partially-spent clip (1..7 rounds), brings a fresh 8-rd clip from above, presses it down, and releases op-rod. -->
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 760 EaseInOut</li><li>0.28 1285 EaseOut</li><li>0.56 1059 EaseInOut</li><li>0.7 1165 EaseInOut</li><li>0.92 1150 EaseInOut</li><li>1.16 940 Step</li><li>1.34 1040 EaseOut</li><li>1.68 1170 EaseInOut</li><li>1.84 1170 EaseIn</li><li>2.08 1170 EaseOut</li><li>2.26 1220 EaseInOut</li><li>2.44 1080 EaseInOut</li><li>2.6 1285 EaseOut</li><li>3.05 760</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 385 EaseInOut</li><li>0.28 225 EaseOut</li><li>0.56 225 EaseInOut</li><li>0.7 155 EaseInOut</li><li>0.92 52 EaseInOut</li><li>1.16 420 Step</li><li>1.34 48 EaseOut</li><li>1.68 64 EaseInOut</li><li>1.84 70 EaseIn</li><li>2.08 194 EaseOut</li><li>2.26 155 EaseInOut</li><li>2.44 225 EaseInOut</li><li>2.6 225 EaseOut</li><li>3.05 385</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>1.16 0 Step</li><li>1.34 1 Step</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1680</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 285</li></keys>
+      </li>
+      <!-- Old partial clip (slot:magazine, rendered with 1..7 remaining rounds): lifted cleanly out of receiver and stowed by right hand. -->
+      <li>
+        <target>slot:magazine</target><channel>visible</channel>
+        <keys><li>0 1 Step</li><li>1.16 0 Step</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>x</channel>
+        <keys><li>0 0</li><li>0.68 0 EaseOut</li><li>0.92 -18 EaseInOut</li><li>1.16 -220 Step</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.68 0 EaseOut</li><li>0.92 -185 EaseInOut</li><li>1.16 140 Step</li></keys>
+      </li>
+      <li>
+        <target>slot:magazine</target><channel>rot</channel>
+        <pivot>1122.7,289.3</pivot>
+        <keys><li>0 0</li><li>0.68 0 EaseOut</li><li>0.92 -12 EaseInOut</li><li>1.16 -32 Step</li></keys>
+      </li>
+      <!-- Fresh full 8-round en-bloc clip (spare:magazine): brought down from above and pressed firmly into receiver. -->
+      <li>
+        <target>spare:magazine</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>1.34 1 Step</li></keys>
+      </li>
+      <li>
+        <target>spare:magazine</target><channel>x</channel>
+        <keys><li>0 -95 Step</li><li>1.34 -95 EaseOut</li><li>1.68 0</li><li>2.08 0</li></keys>
+      </li>
+      <li>
+        <target>spare:magazine</target><channel>y</channel>
+        <keys><li>0 -240 Step</li><li>1.34 -240 EaseOut</li><li>1.68 -140 EaseInOut</li><li>1.84 -125 EaseIn</li><li>2.08 0</li></keys>
+      </li>
+      <li>
+        <target>spare:magazine</target><channel>rot</channel>
+        <pivot>1122.7,289.3</pivot>
+        <keys><li>0 -14 Step</li><li>1.34 -14 EaseOut</li><li>1.68 0</li><li>2.08 0</li></keys>
+      </li>
+      <li>
+        <target>pose</target><channel>carrier</channel>
+        <keys><li>0 0</li><li>0.3 0 EaseOut</li><li>0.56 0.92 Step</li><li>2.44 0.92 EaseIn</li><li>2.58 0.06</li><li>2.64 0</li></keys>
+      </li>
+    </tracks>
+    <events>
+      <li><t>0.68</t><name>MagOut</name></li>
+      <li><t>2.08</t><name>MagIn</name></li>
+      <li><t>2.08</t><name>Refill</name></li>
+      <li><t>2.46</t><name>BoltRelease</name></li>
+      <li><t>2.64</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+</Defs>

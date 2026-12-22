@@ -107,6 +107,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
+                // An empty en-bloc clip rifle (M1 Garand) has already popped its clip out while locked open.
+                if (node.def.slot == "magazine" && comp.Frame.ejectsClipOnEmpty && comp.BoltHold.HeldOpen && sample == null) continue;
                 // A bolt turned open past LiftedFrom: its traced open image stands in for the closed bolt and handle.
                 List<GraphPartLayer> lifted = node.def.liftedLayers.Count > 0 && pose.boltLift >= GraphWeaponPartDef.LiftedFrom
                     ? node.def.liftedLayers : null;
@@ -159,7 +161,31 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + pivotShift, angle);
                     if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
-                    placed.Add(new Placed { layer = layer, center = center, size = size, angle = angle, slot = node.def.slot });
+                    GraphPartLayer drawnLayer = layer;
+                    // On an en-bloc clip rifle (M1 Garand), show the exact remaining 1..7 rounds in the clip while firing or recovering a partial clip.
+                    if (node.def.slot == "magazine" && comp.Frame.ejectsClipOnEmpty && layer.texPath.EndsWith("_ClipRounds")
+                        && (sample == null || !sample.magazineFull))
+                    {
+                        CompPersonalMagazine pm = comp.parent.TryGetComp<CompPersonalMagazine>();
+                        int rem = pm != null && pm.Reloading ? pm.ReloadStartRounds : (comp.LoadedRounds ?? 8);
+                        if (rem >= 1 && rem <= 7)
+                        {
+                            drawnLayer = new GraphPartLayer
+                            {
+                                texPath = layer.texPath + "_" + rem,
+                                offset = layer.offset,
+                                size = layer.size,
+                                layer = layer.layer,
+                                motion = layer.motion,
+                                pivot = layer.pivot,
+                                swing = layer.swing,
+                                rotation = layer.rotation,
+                                shade = layer.shade,
+                                sourceRect = layer.sourceRect,
+                            };
+                        }
+                    }
+                    placed.Add(new Placed { layer = drawnLayer, center = center, size = size, angle = angle, slot = node.def.slot });
                 }
             }
 

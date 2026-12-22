@@ -642,6 +642,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private GraphAimPose lastAim = new GraphAimPose { frame = -1000 };
+        private Pawn lastShooter;
 
         /// <summary>Records where the equipped rifle was drawn, for placing shot effects.</summary>
         public void RecordAim(GraphAimPose pose) => lastAim = pose;
@@ -660,6 +661,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphWeaponAnimPlayer.Play(this, GraphAnimKind.Cycle, seconds: between > 0f ? between.Value * 0.9f : 0f);
             }
             Pawn shooter = verb.CasterPawn;
+            lastShooter = shooter;
             Map map = shooter?.MapHeld;
             if (map == null) return;
             GraphAimPose pose = lastAim;
@@ -680,6 +682,19 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphBulletCrack.PlayAlong(GunshotSettings, muzzle, verb.CurrentTarget.CenterVector3.ToNative(), map);
         }
 
+        /// <summary>The last round of an en-bloc clip rifle was fired: eject the empty clip upward and play the metallic ping.</summary>
+        public void NotifyClipEject()
+        {
+            Pawn pawn = lastShooter ?? (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
+            Map map = pawn?.MapHeld;
+            if (map == null) return;
+            GraphAimPose pose = lastAim;
+            if (Waylith.Time.FrameCount - pose.frame > 30)
+                pose = GraphWeaponWorldRenderer.AimPose(parent, pawn.DrawPos.ToNative(), pawn.Rotation.AsAngle);
+            map.GetComponent<MapComponent_GraphWeaponEffects>()?.EjectClip(this, pose);
+            GraphGarandPingAudio.Play(SoundInfo.InMap(new TargetInfo(pawn.Position, map)));
+        }
+
         /// <summary>A manual action threw out the fired case (the <c>Eject</c> event of a <see cref="GraphAnimKind.Cycle"/> clip).</summary>
         public void NotifyEject(Pawn pawn)
         {
@@ -695,6 +710,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public void NotifyLauncherShot(Verb verb)
         {
             Pawn shooter = verb.CasterPawn;
+            lastShooter = shooter;
             Map map = shooter?.MapHeld;
             if (map == null) return;
             GraphAimPose pose = lastAim;

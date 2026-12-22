@@ -36,8 +36,8 @@
 
 | Helodrace 총기 (defName) | 가상 이름 | 지금 상태 | WOG 모델 | 대응 | 형식 차이·메모 |
 |---|---|---|---|---|---|
-| `HD_Gun_M1Garand_Weapon` | M1 Hartwell | 애니메이션 전용(W). 그래프 Def는 작업 트리에 있고 아직 커밋 전(2026-12-22) | `m1_garand` | 일치 | 기준 작업(§2). 총검·조준경·뺨받침은 `custom_`이라 뺀다 |
-| `HD_Gun_M1D_Weapon` | M1D Hartwell | 애니메이션 전용(W). M1 Def에 의존해 함께 커밋 전(2026-12-22) | `m1_garand` (+`custom_scope`, `custom_cheekpad`) | 근사 | M1 그림을 공유하고 조준경·볼받침만 모델에서 얹었다. 소염기는 모델에 없어 그렸다 |
+| `HD_Gun_M1Garand_Weapon` | M1 Hartwell | 애니메이션 전용(W, 2026-12-22) | `m1_garand` | 일치 | 기준 작업(§2). 총검·조준경·뺨받침은 `custom_`이라 뺀다 |
+| `HD_Gun_M1D_Weapon` | M1D Hartwell | 애니메이션 전용(W, 2026-12-22) | `m1_garand` (+`custom_scope`, `custom_cheekpad`) | 근사 | M1 그림을 공유하고 조준경·볼받침만 모델에서 얹었다. 소염기는 모델에 없어 그렸다 |
 | `HD_Gun_M14_Weapon`, `HD_Gun_MK14EBR_Weapon` | M14, MK14 EBR | 그래프(모딩). 사용자가 WOG 기반으로 작성 | `m14` | 일치 / 근사 | M1 op rod 홈을 같이 넣었다(8f93468a8) |
 | `HD_Gun_M16A1_Weapon` | M16A1 | 그래프(AR-15) | `m16_a1` | 일치 | AR-15 계열은 별도 SVG 체계다(사용자 지침 §1-2) |
 | `HD_Gun_M16A2/A3/A4_Weapon` | M16A2~A4 | 그래프(AR-15) | `m16_a1` | 근사 | 가늠자·총열덮개·개머리판이 다르다 |
@@ -1288,7 +1288,7 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 
 **남은 것:**
 - 사용자 검수. 장전 중 손과 탄창이 맞물리는 모습은 화면이 작아 확대해서 보지 못했다.
-- M1과 M1D의 Def는 아직 커밋되지 않은 C#(`ejectsClipOnEmpty` 등)에 의존한다. 그 작업과 함께 커밋해야 한다.
+- M1과 M1D의 Def는 빈 클립 배출 C#(`ejectsClipOnEmpty`, 핑 소리, 남은 탄 그림, `ejectionStyle`)과 함께 커밋했다. 개인 장전 설정을 켰을 때만 남은 탄 수를 세어 클립을 배출한다. 8발·5발 표시, 마지막 발의 노리쇠 멈춤과 클립 배출을 게임에서 확인했다.
 
 #### M3A1 채색·M1D 조준경 수정 (2026-12-22)
 

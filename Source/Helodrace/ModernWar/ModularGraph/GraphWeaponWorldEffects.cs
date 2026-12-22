@@ -154,6 +154,48 @@ namespace Helodrace.ModernWar.ModularGraph
             if (thrown != null) effects.Add(thrown);
         }
 
+        /// <summary>Pops the empty en-bloc clip upward out of the receiver on the last round (M1 Garand).</summary>
+        public void EjectClip(CompGraphModularWeapon comp, GraphAimPose pose)
+        {
+            string clipPath = comp.Frame?.emptyClipTexPath;
+            if (clipPath.NullOrEmpty()) return;
+            Material mat = MaterialPool.MatFrom(clipPath, ShaderDatabase.Cutout);
+            if (mat == null) return;
+            GraphWeaponAssembly assembly = comp.Assembly;
+            Vector2? port = assembly.EjectionPort ?? assembly.ChamberRound;
+            if (port == null) return;
+            UnityEngine.Texture tex = mat.mainTexture;
+            Vector2 pixels = comp.Frame.emptyClipSize?.Value ?? (tex == null ? new Vector2(75f, 135f) : new Vector2(tex.width, tex.height));
+            Vector3 at = GraphWeaponWorldRenderer.CanvasToWorld(comp, port.Value, pose);
+            Vector3 ahead = GraphWeaponWorldRenderer.CanvasToWorld(comp, port.Value + new Vector2(100f, 0f), pose);
+            Vector2 bore = Vector2.Normalize(new Vector2(ahead.X - at.X, ahead.Z - at.Z));
+            float maxLayer = 0f;
+            foreach (GraphPartNode node in assembly.Supported)
+                foreach (GraphPartLayer layer in node.def.layers)
+                    maxLayer = Math.Max(maxLayer, layer.layer);
+            var setup = new GraphCasingFlight.Setup
+            {
+                chamberCenter = new Vector2(at.X, at.Z),
+                bore = bore,
+                bodyAngle = pose.bodyAngle,
+                caseLength = MathF.Max(pixels.X, pixels.Y) * GraphWeaponWorldRenderer.CellsPerPixel,
+                fromPort = true,
+                clipPop = true,
+            };
+            effects.Add(new Casing
+            {
+                material = mat,
+                outline = GraphCasingOutline.For(clipPath, pixels, null),
+                flight = new GraphCasingFlight(setup, random),
+                size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
+                flipped = pose.flipped,
+                baseRotation = 0f,
+                receiverAltitude = pose.origin.Y + ChamberLayer * GunLayerStep,
+                aboveGunAltitude = pose.origin.Y + (maxLayer + 1f) * GunLayerStep,
+                start = clock,
+            });
+        }
+
         /// <summary>
         /// The fired case of a shot. Its image is the case part of the chambered round's image (head at the left,
         /// same pixel size), so it starts exactly where the round was drawn at the upper's chamber point.
@@ -186,6 +228,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 deflector = chamber != null && deflector != null
                     ? (deflector.Value.X - chamber.Value.X) * GraphWeaponWorldRenderer.CellsPerPixel : (float?)null,
                 fromPort = chamber == null,
+                ejectionStyle = comp.Frame.ejectionStyle,
             };
             return new Casing
             {
@@ -196,7 +239,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 flipped = pose.flipped,
                 baseRotation = comp.Frame.casingRotation,
                 sourceRect = comp.Frame.casingSourceRect,
-                receiverAltitude = pose.origin.Y + ChamberLayer * GunLayerStep,
+                receiverAltitude = pose.origin.Y + comp.Frame.chamberLayer * GunLayerStep,
                 aboveGunAltitude = pose.origin.Y + (maxLayer + 1f) * GunLayerStep,
                 start = clock,
             };

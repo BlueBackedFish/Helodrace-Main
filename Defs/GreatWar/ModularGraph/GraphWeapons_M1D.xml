@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1D Hartwell: the M1 Hartwell (GraphWeapons_M1Rifle.xml) with a telescope, cheek pad and flash hider
+     (GraphParts_M1D.xml, ArtSource/M1DVector). -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M1D_Weapon</defName>
+    <weaponTags>
+      <li>HD_GreatWarSemiAutoRifle</li>
+      <li>HD_GreatWarSniper</li>
+    </weaponTags>
+    <label>M1D Hartwell</label>
+    <description>An M1 Hartwell semi-automatic rifle modified to carry an optical sight.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1D/HDG_M1D_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>52000</WorkToMake>
+      <Mass>4.7</Mass>
+      <AccuracyTouch>0.50</AccuracyTouch>
+      <AccuracyShort>0.70</AccuracyShort>
+      <AccuracyMedium>0.88</AccuracyMedium>
+      <AccuracyLong>0.86</AccuracyLong>
+      <RangedWeapon_Cooldown>1.5</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>95</Steel>
+      <HD_GeneralMachinePart>8</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon">
+        <aiModeTags><li>Defensive</li></aiModeTags>
+        <stationaryPreparationTicks>120</stationaryPreparationTicks>
+        <altVerbIndex>1</altVerbIndex>
+        <altCooldownMultiplier>1.0</altCooldownMultiplier>
+        <altAccuracyMultiplier>1.3</altAccuracyMultiplier>
+      </li>
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_3006M2Ball_Proj</defaultProjectile>
+        <warmupTime>1.1</warmupTime>
+        <range>39.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_3006M2Ball_Proj</defaultProjectile>
+        <warmupTime>1.7</warmupTime>
+        <range>47.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1D</defName>
+    <label>M1D Hartwell</label>
+    <weapon>HD_Gun_M1D_Weapon</weapon>
+    <!-- The M1's family: its clip and its reload clips serve both rifles. -->
+    <family>M1Rifle</family>
+    <moddable>false</moddable>
+    <roundsPerMinute>600</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.5</recoilImpulse>
+      <muzzleRise>4.8</muzzleRise>
+      <aimSpeed>55</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>60</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.21</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- Bolt and operating rod rearward stroke: 9.4 cm (226.0 px). -->
+    <carrierTravel>226.0</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_3006</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>29,152</casingSize>
+    <casingSourceRect>115,82,26,138</casingSourceRect>
+    <chamberLayer>8.5</chamberLayer>
+    <ejectionStyle>TopForwardRight</ejectionStyle>
+    <ejectsClipOnEmpty>true</ejectsClipOnEmpty>
+    <emptyClipTexPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Clip</emptyClipTexPath>
+    <emptyClipSize>75,135</emptyClipSize>
+    <!-- HDG_Cartridge_3006_M2Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.82</boreMm>
+      <energy>2.04</energy>
+      <velocityMs>855</velocityMs>
+      <bulletLengthMm>28.4</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M1D_Body</li>
+      <li>HDG_M1Rifle_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

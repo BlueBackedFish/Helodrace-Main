@@ -17,31 +17,7 @@
       </li>
     </value>
   </Operation>
-  <!-- M1 Garand: 24-inch barrel, bare muzzle, semi-automatic (action cycle ~600 rpm) -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M1Garand_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
-        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
-        <barrelInches>24</barrelInches>
-        <roundsPerMinute>600</roundsPerMinute>
-      </li>
-    </value>
-  </Operation>
-  <!-- M1D: 24-inch barrel with the M2 conical flash hider -->
-  <Operation Class="PatchOperationAddModExtension">
-    <xpath>/Defs/ThingDef[defName="HD_Gun_M1D_Weapon"]</xpath>
-    <value>
-      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
-        <cartridge>HDG_Cartridge_3006_M2Ball</cartridge>
-        <casingMoteDef>HD_Mote_Shell3006_Mote</casingMoteDef>
-        <barrelInches>24</barrelInches>
-        <muzzleDevice>HDG_MuzzleDevice_ConeHider</muzzleDevice>
-        <roundsPerMinute>600</roundsPerMinute>
-      </li>
-    </value>
-  </Operation>
+  <!-- HD_Gun_M1Garand_Weapon moved to GraphWeapons_M1Rifle.xml -->
   <!-- Colt Single Action Army: 7.5-inch Cavalry barrel -->
   <Operation Class="PatchOperationAddModExtension">
     <xpath>/Defs/ThingDef[defName="HD_Gun_ColtSAA_Weapon"]</xpath>
