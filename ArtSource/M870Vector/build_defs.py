@@ -17,7 +17,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [HERE, os.path.join(REPO, "ArtSource", "LegacyGraph")]
 
 from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
-from make_map import HAMMER_PIN, RAIL_DOWN, RAIL_SLOTS, RAIL_TOP, STEP, PX, X, Y, slot_f  # noqa: E402
+from make_map import HAMMER_PIN, LIFTER_PIN, RAIL_DOWN, RAIL_SLOTS, RAIL_TOP, STEP, PX, X, Y, slot_f  # noqa: E402
 
 DEFS = os.path.join(REPO, "Defs", "ColdWar", "ModularGraph")
 TEX = "Weapons/ModularGraph/M870/"
@@ -33,7 +33,7 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 LAYER = {
     "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2, "barrel": 3, "bead": 3.2, "sight_rear": 3.3, "sight_front": 3.4,
     "action_bars": 4, "bolt": 5, "mag_extension": 6, "mag_nut": 6.5, "mag_cap_plug": 6.6, "hammer": 7, "trigger": 8,
-    "trigger_group": 9, "stock_wood": 10, "stock_synthetic": 10, "receiver": 12, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
+    "trigger_group": 9, "lifter": 9.2, "stock_wood": 10, "stock_synthetic": 10, "receiver": 12, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
 }
 
 BORE = 151
@@ -49,6 +49,7 @@ LONGER = 61                         # px: one inch more barrel
 SHELL = (54, 168)
 corner = lambda f, u: (round(X(f) - SHELL[0] / 2, 1), round(Y(u) - SHELL[1] / 2, 1))
 TUBE_U = 15.3                       # magazine tube's axis
+LIFT = -13                          # degrees: the lifter's front clears a shell on its way into the tube (pose "lever", 0..1)
 FIRST, PITCH = 6.2, 7.0             # cm: centre of the shell at the shell latch, and shell to shell
 
 
@@ -127,7 +128,8 @@ PARTS = [
         defName="HDG_M870_TriggerGroup", slot="trigger_group", required=True, massKg=0.2, burst=1, requiredResearch=RESEARCH,
         label="M870 trigger group",
         description="Trigger plate carrying the hidden hammer, the cross-bolt safety and the shell carrier. A lock on its left side holds the action shut until the gun is fired; the serrated tab ahead of the trigger guard releases it by hand.",
-        layers=[layer("hammer", "Hammer", p2(*HAMMER_PIN), swing=38), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("trigger_group")],
+        layers=[layer("hammer", "Hammer", p2(*HAMMER_PIN), swing=38), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("trigger_group"),
+                layer("lifter", "Lever", p2(*LIFTER_PIN), swing=LIFT)],
         parents=[P("m870_trigger_group", TRIGGER_SEAT, True)],
     ),
     forend("Walnut", "forend_wood", 0.3, "M870 walnut slide handle",
@@ -207,7 +209,7 @@ LEAD, EACH = 0.2, 0.9
 
 def loading(count, pump):
     """The whole load in one clip: ``count`` shells through the port, then (``pump``) the slide worked once to chamber one."""
-    right, sx, sy, srot, shown, events = [(0, REST_R, E)], [], [], [], [(0, 0, HOLD)], []
+    right, sx, sy, srot, shown, lifter, events = [(0, REST_R, E)], [], [], [], [(0, 0, HOLD)], [(0, 0)], []
     for k in range(count):
         t = LEAD + EACH * k
         right += [(t, hold(BELT), O), (t + .26, hold(UNDER), E), (t + .38, hold(NOSE_IN), I), (t + .54, hold(HOME), O)]
@@ -215,6 +217,8 @@ def loading(count, pump):
             keys += [(t, BELT[i], O), (t + .26, UNDER[i], E), (t + .38, NOSE_IN[i], I), (t + .54, HOME[i], HOLD)]
         srot += [(t, -30, O), (t + .26, -24, E), (t + .38, -16, I), (t + .54, 0, HOLD)]
         shown += [(t, 1, HOLD), (t + .54, 0, HOLD)]
+        # the shell's nose pushes the lifter up into the receiver; it drops shut behind the finger
+        lifter += [(t + .24, 0, E), (t + .4, 1), (t + .58, 1, I), (t + .7, 0)]
     end = LEAD + EACH * (count - 1) + .54
     right.append((end + (.4 if pump else .16), REST_R))
     tilt = [(0, 0, O), (LEAD, -9), (end, -9, E)]
@@ -224,6 +228,8 @@ def loading(count, pump):
         a = end + .42
         left += [(a, REST_L, O), (a + .2, BACK_L, E), (a + .27, BACK_L, E), (a + .48, REST_L)]
         carrier = [(0, 0), (a, 0, O), (a + .2, 1), (a + .27, 1, E), (a + .48, 0)]
+        # the bolt running forward throws the lifter up to bring the shell to the chamber, then lets it fall
+        lifter += [(a + .27, 0, O), (a + .34, 1), (a + .42, 1, E), (a + .52, 0)]
         hammer = [(0, 38), (a + .05, 38, I), (a + .18, 0)]
         shift = [(0, 0), (a, 0, O), (a + .2, -10, E), (a + .27, -10, E), (a + .48, 8, O), (a + .62, 0)]
         tilt += [(a, -4, O), (a + .2, -5.5, E), (a + .48, 1, O), (a + .7, 0)]
@@ -238,7 +244,8 @@ def loading(count, pump):
     if shift:
         tracks.append(track("weapon", "x", *shift))
     tracks += hand("left", *left) + hand("right", *right)
-    tracks += [track("hand:round", "x", *sx), track("hand:round", "y", *sy), track("hand:round", "rot", *srot), track("hand:round", "visible", *shown)]
+    tracks += [track("hand:round", "x", *sx), track("hand:round", "y", *sy), track("hand:round", "rot", *srot), track("hand:round", "visible", *shown),
+               track("pose", "lever", *lifter)]
     if pump:
         tracks += [track("pose", "carrier", *carrier), track("pose", "hammer", *hammer)]
     return length, tracks, events
@@ -248,7 +255,8 @@ def write_clips(path):
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
              "<!-- Generated by ArtSource/M870Vector/build_defs.py. Edit the script, not this file.",
              "     M870 slide worked after each shot, and the tube loaded shell by shell through the port underneath (2876x708 canvas,",
-             "     bore y 151, carrierTravel 204.4). Handle, action bars and bolt move together; the bolt going back cocks the hammer. -->", "<Defs>"]
+             "     bore y 151, carrierTravel 204.4). Handle, action bars and bolt move together; the bolt going back cocks the hammer.",
+             "     The pose channel \"lever\" swings the shell lifter. -->", "<Defs>"]
     lines += clip("Cycle", "M870 slide worked", "Cycle", 1, [
         track("weapon", "rot", (0, 0, O), (.12, -2, E), (.38, -4, E), (.46, -4, E), (.7, 1.2, O), (.95, 0)),
         track("weapon", "x", (0, 0), (.12, 0, O), (.38, -12, E), (.46, -12, E), (.7, 9, O), (.9, 0)),

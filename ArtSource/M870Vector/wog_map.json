@@ -229,14 +229,16 @@
   "g_m870_trigger_group": [
    "trigger_plate",
    "trigger_plate_pin_bushing",
-   "carrier_assembly",
-   "carrier_dog",
-   "carrier_dog_washer",
    "polySurface2",
    "sear",
    "hammer_plunger",
    "safety_mechanism",
    "connector_left"
+  ],
+  "g_m870_lifter": [
+   "carrier_assembly",
+   "carrier_dog",
+   "carrier_dog_washer"
   ],
   "g_m870_trigger": [
    "trigge"
@@ -319,6 +321,10 @@
    "g_m870_trigger_group"
   ],
   [
+   "g_m870_trigger_group",
+   "g_m870_lifter"
+  ],
+  [
    "g_m870_mag_tube",
    "g_m870_barrel"
   ],
@@ -393,6 +399,7 @@
     ]
    },
    "g_m870_trigger_group": {},
+   "g_m870_lifter": {},
    "g_m870_trigger": {},
    "g_m870_hammer": {},
    "g_m870_stock_synthetic": {

@@ -83,11 +83,10 @@ TOP = ["M", (-15.9, 14.35), "L", (-17.35, 18.55), "L", (-17.7, 18.45), "C", (-19
        "C", (-25.0, 15.5), (-25.9, 15.45), (-26.8, 15.75), "C", (-27.7, 16.05), (-28.8, 16.12), (-30.0, 16.05)]
 STOCK = path(*TOP, "L", (-51.35, 13.75), "L", (-50.35, 0.95), "L", (-31.0, 8.25), "C", (-29.6, 8.8), (-28.4, 8.75), (-27.4, 8.25),
              "C", (-26.4, 7.65), (-25.2, 7.55), (-24.4, 8.35), "C", (-23.4, 9.6), (-22.6, 11.1), (-20.6, 12.2), "C", (-19.0, 13.1), (-17.9, 13.35), (-16.9, 13.6))
-# the turned-under belly, one area two steps darker
-BELLY = path("M", (-16.9, 13.6), "C", (-17.9, 13.35), (-19.0, 13.1), (-20.6, 12.2), "C", (-22.6, 11.1), (-23.4, 9.6), (-24.4, 8.35),
-             "C", (-25.2, 7.55), (-26.4, 7.65), (-27.4, 8.25), "C", (-28.4, 8.75), (-29.6, 8.8), (-31.0, 8.25), "L", (-50.35, 0.95), "L", (-50.5, 2.9),
-             "L", (-31.0, 9.95), "C", (-29.0, 10.6), (-27.6, 10.4), (-26.4, 9.9), "C", (-25.4, 9.6), (-24.9, 9.9), (-24.0, 10.9),
-             "C", (-22.4, 12.6), (-20.0, 13.4), (-16.9, 13.6))
+# the lower half, two steps darker: the line runs along the middle of the wood from the butt plate to the receiver
+BELLY = path("M", (-15.9, 14.35), "L", (-16.9, 13.6), "C", (-17.9, 13.35), (-19.0, 13.1), (-20.6, 12.2), "C", (-22.6, 11.1), (-23.4, 9.6), (-24.4, 8.35),
+             "C", (-25.2, 7.55), (-26.4, 7.65), (-27.4, 8.25), "C", (-28.4, 8.75), (-29.6, 8.8), (-31.0, 8.25), "L", (-50.35, 0.95), "L", (-50.86, 7.5),
+             "L", (-31.0, 12.1), "C", (-28.2, 12.75), (-25.4, 12.6), (-23.2, 13.4), "C", (-21.0, 14.2), (-19.2, 15.6), (-16.6, 16.4))
 PAD = path("M", (-51.3, 13.76), "L", (-52.35, 13.62), "C", (-52.8, 13.55), (-52.95, 13.2), (-52.9, 12.7), "L", (-52.0, 1.0), "C", (-51.95, 0.55), (-51.7, 0.4), (-51.3, 0.55), "L", (-50.3, 0.95))
 
 # synthetic stock: the model's outline with its full pistol grip and hollow behind it, in two flat areas
@@ -107,10 +106,9 @@ PORT = path("M", (-4.75, 19.8), "L", (2.0, 19.8), "C", (2.25, 19.8), (2.42, 19.6
             "L", (-4.75, 17.8), "C", (-5.0, 17.8), (-5.17, 17.97), (-5.17, 18.25), "L", (-5.17, 19.37), "C", (-5.17, 19.62), (-5.0, 19.8), (-4.75, 19.8))
 EJECTOR = P(2, "metal", (-5.95, 19.1), (-1.35, 19.1), (-1.35, 18.55), (-5.95, 18.55))
 
-# slide handle: the model's outline; the turned-under belly and the panel of lengthwise grooves are one flat area each
+# slide handle: the model's outline; one colour, with the panel of lengthwise grooves as a flat area
 FOREND = path("M", (10.95, 12.93), "L", (10.95, 15.75), "C", (10.95, 16.15), (11.2, 16.37), (11.6, 16.4), "C", (12.9, 16.5), (13.7, 17.2), (14.5, 18.43),
               "L", (34.85, 18.43), "C", (35.1, 18.43), (35.25, 18.2), (35.25, 17.95), "L", (35.25, 12.93))
-FOREND_BELLY = path("M", (10.95, 12.93), "L", (10.95, 13.95), "L", (35.25, 13.95), "L", (35.25, 12.93))
 FOREND_PANEL = path("M", (17.0, 15.0), "L", (32.8, 15.0), "C", (33.3, 15.0), (33.6, 15.35), (33.6, 15.85), "C", (33.6, 16.35), (33.3, 16.7), (32.8, 16.7),
                     "L", (17.0, 16.7), "C", (16.5, 16.7), (16.2, 16.35), (16.2, 15.85), "C", (16.2, 15.35), (16.5, 15.0), (17.0, 15.0))
 
@@ -135,6 +133,7 @@ BARS = [poly(3, (-4.85, 16.7), (-4.55, 17.16), (34.0, 17.16), (34.0, 16.35), (-4
 
 
 # hammer: the model's outline, standing fallen on the firing pin; the game turns it back about its pin to cock it
+LIFTER_PIN = (-10.16, 15.55)        # the shell lifter turns on the tube around the front trigger-plate pin
 HAMMER_PIN = (-7.13, 14.97)
 HAMMER = [poly(3, (-7.7, 14.6), (-7.55, 16.05), (-6.8, 17.4), (-6.95, 18.25), (-7.4, 18.5), (-8.0, 18.42), (-8.37, 18.7), (-8.25, 19.25),
                (-7.5, 19.45), (-6.55, 19.55), (-6.27, 17.9), (-6.5, 17.1), (-6.6, 16.05), (-6.55, 14.6), material="metal")]
@@ -142,13 +141,13 @@ HAMMER = [poly(3, (-7.7, 14.6), (-7.55, 16.05), (-6.8, 17.4), (-6.95, 18.25), (-
 
 def hand_svg():
     pin = lambda n, f, r: shape(n, METAL[2], disc(f, 15.55, r))
-    forend = lambda n, c, body, belly, panel: [shape(n, c[body], FOREND), shape(n + "_belly", c[belly], FOREND_BELLY), shape(n + "_panel", c[panel], FOREND_PANEL)]
+    forend = lambda n, c, body, panel: [shape(n, c[body], FOREND), shape(n + "_panel", c[panel], FOREND_PANEL)]
     groups = {
         "receiver_inner": [shape("receiver_far_wall", METAL[0], OUTLINE), shape("receiver_ejector", *EJECTOR)],
         "receiver": [shape("receiver_wall", METAL[4], OUTLINE + " " + PORT).replace("<path ", '<path fill-rule="evenodd" '),
                      pin("receiver_pin_rear", -15.27, 0.3), pin("receiver_pin_front", -10.16, 0.24)],
-        "forend_wood": forend("forend_wood", WOOD, 4, 2, 3),
-        "forend_polymer": forend("forend_polymer", POLYMER, 2, 0, 0),
+        "forend_wood": forend("forend_wood", WOOD, 4, 3),
+        "forend_polymer": forend("forend_polymer", POLYMER, 2, 0),
         "stock_wood": [shape("stock_wood", WOOD[4], STOCK), shape("stock_wood_belly", WOOD[2], BELLY), shape("stock_pad", POLYMER[1], PAD)],
         "mag_cap_plug": [shape("mag_cap_plug", *CAP_PLUG[0])],
         "bead": [shape("bead", *BEAD)],
@@ -171,8 +170,9 @@ MAP = {
     "mag_tube": ["magazine_follower"],
     "mag_nut": ["magazine_cap"],
     "mag_extension": ["magazine_tube", "magazine_band", "uv2_det_06", "magazine_band_screw"],
-    "trigger_group": ["trigger_plate", "trigger_plate_pin_bushing", "carrier_assembly", "carrier_dog", "carrier_dog_washer", "polySurface2",
+    "trigger_group": ["trigger_plate", "trigger_plate_pin_bushing", "polySurface2",
                       "sear", "hammer_plunger", "safety_mechanism", "connector_left"],
+    "lifter": ["carrier_assembly", "carrier_dog", "carrier_dog_washer"],
     "trigger": ["trigge"],
     "hammer": ["hammer"],
     "stock_synthetic": ["stock", "buttplate"],      # keeps the butt datum on the model; both drawn flat (redraw)
@@ -213,7 +213,7 @@ def main():
             "polySurface10": 1, "polySurface11": 1, "custom_muzzlebreack": 4,
         },
         "hand_order": [[G + a, G + b] for a, b in [
-            ("barrel", "bolt"), ("hammer", "trigger_group"), ("trigger", "trigger_group"), ("mag_tube", "barrel"), ("barrel", "action_bars"),
+            ("barrel", "bolt"), ("hammer", "trigger_group"), ("trigger", "trigger_group"), ("trigger_group", "lifter"), ("mag_tube", "barrel"), ("barrel", "action_bars"),
             ("barrel", "mag_extension"), ("mag_extension", "mag_nut"), ("breacher", "barrel"), ("trigger_group", "rail"), ("stock_synthetic", "trigger_group")]],
         "trace": {
             "materials": LADDERS,
@@ -221,7 +221,7 @@ def main():
             "parts": {
                 G + "barrel": {"cylinder": True}, G + "bolt": {}, G + "action_bars": {},
                 G + "mag_tube": {"cylinder": True}, G + "mag_nut": {"cylinder": True}, G + "mag_extension": {"cylinder": ["magazine_tube"]},
-                G + "trigger_group": {}, G + "trigger": {}, G + "hammer": {},
+                G + "trigger_group": {}, G + "lifter": {}, G + "trigger": {}, G + "hammer": {},
                 G + "stock_synthetic": {"material": "polymer"}, G + "rail": {}, G + "breacher": {},
             },
             "fit_arcs": True, "square_muzzle": True,

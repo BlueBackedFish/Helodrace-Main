@@ -40,6 +40,7 @@
       "g_m870_hammer",
       "g_m870_trigger",
       "g_m870_trigger_group",
+      "g_m870_lifter",
       "g_m870_stock_wood",
       "g_m870_receiver",
       "g_m870_forend_wood"
@@ -88,6 +89,10 @@
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
     "g_m870_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
+    },
+    "g_m870_lifter": {
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
@@ -147,6 +152,7 @@
         "g_m870_hammer",
         "g_m870_trigger",
         "g_m870_trigger_group",
+        "g_m870_lifter",
         "g_m870_stock_wood",
         "g_m870_receiver",
         "g_m870_forend_wood"
@@ -179,10 +185,10 @@
   "allowGaps": [
     [
       "g_m870_receiver_inner",
-      "g_m870_trigger_group"
+      "g_m870_lifter"
     ],
     [
-      "g_m870_trigger_group",
+      "g_m870_lifter",
       "g_m870_receiver"
     ],
     [
@@ -190,5 +196,5 @@
       "g_m870_forend_wood"
     ]
   ],
-  "allowGaps_note": "real openings: the shell carrier hangs a little below the loading port, and daylight shows between the barrel and the magazine tube behind the slide handle"
+  "allowGaps_note": "real openings: the shell lifter hangs a little below the loading port, and daylight shows between the barrel and the magazine tube behind the slide handle"
 }

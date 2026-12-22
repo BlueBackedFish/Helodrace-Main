@@ -90,6 +90,15 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
+    "g_m870_lifter": {
+      "file": "HDG_M870_Lifter.png",
+      "x": 1063,
+      "y": 184,
+      "w": 366,
+      "h": 89,
+      "method": "W",
+      "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
+    },
     "g_m870_mag_cap_plug": {
       "file": "HDG_M870_MagCapPlug.png",
       "x": 2295,
@@ -201,9 +210,9 @@
     "g_m870_trigger_group": {
       "file": "HDG_M870_TriggerGroup.png",
       "x": 942,
-      "y": 184,
-      "w": 487,
-      "h": 163,
+      "y": 198,
+      "w": 318,
+      "h": 149,
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     }

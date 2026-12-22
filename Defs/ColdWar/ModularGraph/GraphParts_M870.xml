@@ -184,9 +184,18 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_TriggerGroup</texPath>
-        <offset>942,184</offset>
-        <size>487,163</size>
+        <offset>942,198</offset>
+        <size>318,149</size>
         <layer>9</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_Lifter</texPath>
+        <offset>1063,184</offset>
+        <size>366,89</size>
+        <layer>9.2</layer>
+        <motion>Lever</motion>
+        <pivot>1128.9,230.2</pivot>
+        <swing>-13</swing>
       </li>
     </layers>
     <parents>
