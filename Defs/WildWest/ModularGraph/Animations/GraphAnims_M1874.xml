@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by ArtSource/M1874Vector/build_anims.py: half cock, lever down (the breechblock drops, the case is thrown out), a round into the chamber, lever up, full cock. -->
+<Defs>
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1874_Reload</defName>
+    <label>M1874 loading</label>
+    <family>M1874</family>
+    <kind>Reload</kind>
+    <length>1</length>
+    <tracks>
+      <li><target>hand:right</target><channel>x</channel>
+        <keys><li>0 872 EaseInOut</li><li>0.05 925 EaseInOut</li><li>0.11 912 EaseInOut</li><li>0.18 950</li><li>0.192 955.777</li><li>0.204 973.756</li><li>0.216 1005.86</li><li>0.228 1052.35</li><li>0.24 1109.69</li><li>0.252 1170.7</li><li>0.264 1226.87</li><li>0.276 1271.12</li><li>0.288 1299.28</li><li>0.3 1309.17 EaseInOut</li><li>0.4 960 EaseInOut</li><li>0.5 1008 EaseInOut</li><li>0.56 1028 EaseIn</li><li>0.62 1118 EaseOut</li><li>0.7 1309.17</li><li>0.711 1299.28</li><li>0.722 1271.12</li><li>0.733 1226.87</li><li>0.744 1170.7</li><li>0.755 1109.69</li><li>0.766 1052.35</li><li>0.777 1005.86</li><li>0.788 973.756</li><li>0.799 955.777</li><li>0.81 950 EaseInOut</li><li>0.86 912 EaseInOut</li><li>0.92 890 EaseInOut</li><li>1 872</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel>
+        <keys><li>0 312 EaseInOut</li><li>0.05 160 EaseInOut</li><li>0.11 172 EaseInOut</li><li>0.18 390</li><li>0.192 400.128</li><li>0.204 426.152</li><li>0.216 459.899</li><li>0.228 492.033</li><li>0.24 514.227</li><li>0.252 521.826</li><li>0.264 515.536</li><li>0.276 501.012</li><li>0.288 486.602</li><li>0.3 480.417 EaseInOut</li><li>0.4 430 EaseInOut</li><li>0.5 112 EaseInOut</li><li>0.56 153 EaseIn</li><li>0.62 158 EaseOut</li><li>0.7 480.417</li><li>0.711 486.602</li><li>0.722 501.012</li><li>0.733 515.536</li><li>0.744 521.826</li><li>0.755 514.227</li><li>0.766 492.033</li><li>0.777 459.899</li><li>0.788 426.152</li><li>0.799 400.128</li><li>0.81 390 EaseInOut</li><li>0.86 172 EaseInOut</li><li>0.92 190 EaseInOut</li><li>1 312</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel>
+        <keys><li>0 1500</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel>
+        <keys><li>0 262</li></keys></li>
+      <li><target>hand:round</target><channel>x</channel>
+        <keys><li>0.4 990 EaseInOut</li><li>0.5 1058 EaseInOut</li><li>0.56 1086 EaseIn</li><li>0.62 1219</li></keys></li>
+      <li><target>hand:round</target><channel>y</channel>
+        <keys><li>0.4 420 EaseInOut</li><li>0.5 118 EaseInOut</li><li>0.56 162 EaseIn</li><li>0.62 182</li></keys></li>
+      <li><target>hand:round</target><channel>rot</channel>
+        <keys><li>0.4 0 EaseInOut</li><li>0.5 28 EaseInOut</li><li>0.56 14 EaseIn</li><li>0.62 0</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.4 1 Step</li><li>0.62 0 Step</li></keys></li>
+      <li><target>pose</target><channel>lift</channel>
+        <keys><li>0 1</li><li>0.06 1 EaseInOut</li><li>0.12 0.725</li><li>0.86 0.725 EaseInOut</li><li>0.92 0</li></keys></li>
+      <li><target>pose</target><channel>lever</channel>
+        <keys><li>0 0</li><li>0.18 0</li><li>0.192 0.028</li><li>0.204 0.104</li><li>0.216 0.216</li><li>0.228 0.352</li><li>0.24 0.5</li><li>0.252 0.648</li><li>0.264 0.784</li><li>0.276 0.896</li><li>0.288 0.972</li><li>0.3 1</li><li>0.7 1</li><li>0.711 0.972</li><li>0.722 0.896</li><li>0.733 0.784</li><li>0.744 0.648</li><li>0.755 0.5</li><li>0.766 0.352</li><li>0.777 0.216</li><li>0.788 0.104</li><li>0.799 0.028</li><li>0.81 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel>
+        <keys><li>0 0</li><li>0.18 0</li><li>0.192 0</li><li>0.204 0</li><li>0.216 3.086</li><li>0.228 10.484</li><li>0.24 20.786</li><li>0.252 32.306</li><li>0.264 43.566</li><li>0.276 53.489</li><li>0.288 60.872</li><li>0.3 63.82</li><li>0.7 63.82</li><li>0.711 60.872</li><li>0.722 53.489</li><li>0.733 43.566</li><li>0.744 32.306</li><li>0.755 20.786</li><li>0.766 10.484</li><li>0.777 3.086</li><li>0.788 0</li><li>0.799 0</li><li>0.81 0</li></keys></li>
+      <li><target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.06 -8</li><li>0.94 -8 EaseInOut</li><li>1 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.06 -10</li><li>0.94 -10 EaseInOut</li><li>1 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>0.29</t><name>Eject</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+</Defs>

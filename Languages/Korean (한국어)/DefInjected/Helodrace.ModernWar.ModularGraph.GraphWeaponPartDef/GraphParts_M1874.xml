@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1874_Body.label>M1874 버팔로 소총</HDG_M1874_Body.label>
+  <HDG_M1874_Body.description>사냥꾼용으로 만든 M1874입니다. 30인치 팔각 총열, 오른쪽에 공이치기가 달린 표면경화 총몸, 이중 방아쇠, 접이식 가늠자를 갖췄고, 곧은 손목의 호두나무 개머리판에 강철 덮개판을 댔습니다.</HDG_M1874_Body.description>
+
+  <HDG_M1874_Magazine.label>M1874 노리쇠 뭉치</HDG_M1874_Magazine.label>
+  <HDG_M1874_Magazine.description>약실 뒤에 세로로 난 홈을 따라 오르내리는 강철 뭉치로, 방아쇠울 레버와 연결되어 있습니다. 공이를 품고 있으며 탄 한 발이 든 약실을 막습니다.</HDG_M1874_Magazine.description>
+</LanguageData>

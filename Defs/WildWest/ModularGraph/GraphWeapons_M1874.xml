@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M1874: animation-only graph gun (Docs/ModularWeapon_WOG_Workflow.md), new to the mod and drawn from the World of Guns model. The frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M1874_Weapon</defName>
+    <label>M1874 buffalo rifle</label>
+    <description>A heavy single-shot rifle favored by professional buffalo hunters. A finger lever lowers a solid steel breechblock behind the chamber, and the massive octagonal barrel soaks up the recoil of its black-powder cartridges. Double set triggers give a light, clean release for deliberate shots across open prairie.</description>
+    <weaponTags>
+      <li>HD_WildWestSharpshooter</li>
+    </weaponTags>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.35,1.35)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>26000</WorkToMake>
+      <Mass>5.0</Mass>
+      <AccuracyTouch>0.42</AccuracyTouch>
+      <AccuracyShort>0.66</AccuracyShort>
+      <AccuracyMedium>0.84</AccuracyMedium>
+      <AccuracyLong>0.84</AccuracyLong>
+      <RangedWeapon_Cooldown>3.4</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <HD_GeneralMachinePart>3</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_4570_Proj</defaultProjectile>
+        <warmupTime>2.0</warmupTime>
+        <range>38.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li>
+      <!-- One round over the lowered breechblock after every shot, the hammer set by hand before and after. -->
+      <li Class="Helodrace.PersonalMagazineExtension">
+        <capacity>1</capacity>
+        <reloadSeconds>3</reloadSeconds>
+        <cycleSeconds>0.4</cycleSeconds>
+        <altCycleSeconds>0.4</altCycleSeconds>
+        <warmupFactor>1.1</warmupFactor>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M1874</defName>
+    <label>M1874 buffalo rifle</label>
+    <weapon>HD_Gun_M1874_Weapon</weapon>
+    <family>M1874</family>
+    <!-- Animation-only gun: one body part plus the falling breechblock, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>60</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.5</recoilImpulse>
+      <muzzleRise>4.8</muzzleRise>
+      <aimSpeed>55</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>72</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.21</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- Nothing slides: the breechblock is dropped by the loading clip. -->
+    <carrierTravel>0.0</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_4570</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>38,129</casingSize>
+    <casingSourceRect>111,70,34,116</casingSourceRect>
+    <ejectionStyle>TopUp</ejectionStyle>
+    <!-- Between the far receiver wall (1) and the barrel (2): a round or case shows only over the lowered breechblock. -->
+    <chamberLayer>1.6</chamberLayer>
+    <loadRoundLayer>1.5</loadRoundLayer>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_4570_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_4570</texPath><size>38,156.6</size><sourceRect>111,58,34,140</sourceRect></li>
+    </loadRounds>
+    <!-- HDG_Cartridge_4570Gov_BlackPowder (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml), carried back to a 20-inch barrel. -->
+    <cartridge>
+      <boreMm>11.6</boreMm>
+      <energy>1.23</energy>
+      <velocityMs>382</velocityMs>
+      <bulletLengthMm>28</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M1874_Body</li>
+      <li>HDG_M1874_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

@@ -1,0 +1,84 @@
+{
+  "family": "M1874",
+  "canvas_px": [
+    3092,
+    716
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 120.24
+    },
+    "source": "WOG model sharps_1874 (no published length given)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 43.43,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 120.24,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 182
+  },
+  "assemblies": {
+    "default": [
+      "g_m1874_receiver_inner",
+      "g_m1874_barrel",
+      "g_m1874_lever",
+      "g_m1874_trigger",
+      "g_m1874_trigger_group",
+      "g_m1874_magazine",
+      "g_m1874_receiver",
+      "g_m1874_stock",
+      "g_m1874_lock",
+      "g_m1874_hammer"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m1874_lever": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_lock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1874_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}

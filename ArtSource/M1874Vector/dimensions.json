@@ -1,0 +1,221 @@
+{
+  "family": "M1874",
+  "canvas_px": [
+    3091,
+    614
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 120.24
+    },
+    "source": "WOG model, butt to muzzle"
+  },
+  "kra": {
+    "file": "ArtSource/M1874Vector/wog/m1874_traced.svg",
+    "note": "traced from the World of Guns model (wog_auto.py build); one shape per model object, numbered bottom first; moving shapes in anim_spec.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 120.24
+    },
+    "BORE_Y": 131
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 0,
+      "source": "no sliding bolt: the breechblock drops straight down with the finger lever (build_anims.py)"
+    }
+  },
+  "poses": [
+    {
+      "name": "bolt_back",
+      "move": {
+        "g_m1874_hammer": [
+          -0.0,
+          0
+        ]
+      },
+      "rotate": {
+        "g_m1874_trigger": [
+          -12,
+          979.1,
+          252.7
+        ]
+      }
+    },
+    {
+      "name": "lever_open",
+      "rotate": {
+        "g_m1874_lever": [
+          95,
+          1170.8,
+          219.7
+        ]
+      }
+    }
+  ],
+  "parts": {
+    "g_m1874_fixed_1": {
+      "method": "K",
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5]"
+    },
+    "g_m1874_fixed_3": {
+      "method": "K",
+      "notes": "legacy shapes [6, 7, 8, 9, 10, 11, 12]"
+    },
+    "g_m1874_lever": {
+      "method": "K",
+      "notes": "legacy shapes [13]"
+    },
+    "g_m1874_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [14]"
+    },
+    "g_m1874_fixed_2": {
+      "method": "K",
+      "notes": "legacy shapes [15, 16, 17]"
+    },
+    "g_m1874_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [18, 19, 20]"
+    },
+    "g_m1874_body": {
+      "method": "K",
+      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]"
+    },
+    "g_m1874_hammer": {
+      "method": "K",
+      "notes": "legacy shapes [38, 39]"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_m1874_fixed_1",
+      "g_m1874_fixed_3",
+      "g_m1874_lever",
+      "g_m1874_trigger",
+      "g_m1874_fixed_2",
+      "g_m1874_magazine",
+      "g_m1874_body",
+      "g_m1874_hammer"
+    ],
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
+  },
+  "allowGaps": [
+    [
+      "g_m1874_fixed_1",
+      "g_m1874_lever"
+    ],
+    [
+      "g_m1874_fixed_1",
+      "g_m1874_trigger"
+    ],
+    [
+      "g_m1874_fixed_1",
+      "g_m1874_fixed_2"
+    ],
+    [
+      "g_m1874_fixed_1",
+      "g_m1874_magazine"
+    ],
+    [
+      "g_m1874_fixed_1",
+      "g_m1874_body"
+    ],
+    [
+      "g_m1874_fixed_1",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_lever",
+      "g_m1874_trigger"
+    ],
+    [
+      "g_m1874_lever",
+      "g_m1874_fixed_2"
+    ],
+    [
+      "g_m1874_lever",
+      "g_m1874_magazine"
+    ],
+    [
+      "g_m1874_lever",
+      "g_m1874_body"
+    ],
+    [
+      "g_m1874_lever",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_trigger",
+      "g_m1874_fixed_2"
+    ],
+    [
+      "g_m1874_trigger",
+      "g_m1874_magazine"
+    ],
+    [
+      "g_m1874_trigger",
+      "g_m1874_body"
+    ],
+    [
+      "g_m1874_trigger",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_fixed_2",
+      "g_m1874_magazine"
+    ],
+    [
+      "g_m1874_fixed_2",
+      "g_m1874_body"
+    ],
+    [
+      "g_m1874_fixed_2",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_magazine",
+      "g_m1874_body"
+    ],
+    [
+      "g_m1874_magazine",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_body",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_fixed_1"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_lever"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_trigger"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_fixed_2"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_magazine"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_body"
+    ],
+    [
+      "g_m1874_fixed_3",
+      "g_m1874_hammer"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+}
