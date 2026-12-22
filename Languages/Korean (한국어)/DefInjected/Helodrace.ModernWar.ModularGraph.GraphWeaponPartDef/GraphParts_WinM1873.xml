@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_WinM1873_Body.label>프론티어 암즈 M1873</HDG_WinM1873_Body.label>
+  <HDG_WinM1873_Body.description>소총 사양의 프론티어 암즈 M1873입니다. 미닫이식 먼지 덮개 아래에 토글 링크식 레버 기관을 담은 강철 기관부, 오른쪽 면의 장전구, 24인치 팔각 총열, 강철 마개를 끼운 호두나무 앞총대, 초승달 모양 개머리판 덮개로 이루어져 있습니다.</HDG_WinM1873_Body.description>
+
+  <HDG_WinM1873_Magazine.label>프론티어 암즈 M1873 관형 탄창</HDG_WinM1873_Magazine.label>
+  <HDG_WinM1873_Magazine.description>총열 아래의 15발 관형 탄창입니다. 기관부 옆면의 장전구로 채우며, 황동 운반 블록이 탄을 한 발씩 약실 높이로 들어 올립니다.</HDG_WinM1873_Magazine.description>
+</LanguageData>

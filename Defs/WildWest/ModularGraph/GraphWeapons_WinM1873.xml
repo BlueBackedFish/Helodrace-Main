@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frontier Arms M1873: animation-only graph gun (Docs/ModularWeapon_WOG_Workflow.md), new to the mod and drawn from the World of Guns model. The frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_WinM1873_Weapon</defName>
+    <weaponTags>
+      <li>HD_WildWestLeverActionRifle</li>
+    </weaponTags>
+    <label>Frontier Arms M1873</label>
+    <description>A steel-framed lever-action rifle from Frontier Arms, loaded through a gate in the side of the receiver. It fires a centerfire .44 cartridge that many revolvers also took, so a rider could carry one kind of ammunition for both.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>27000</WorkToMake>
+      <Mass>4.1</Mass>
+      <AccuracyTouch>0.64</AccuracyTouch>
+      <AccuracyShort>0.79</AccuracyShort>
+      <AccuracyMedium>0.72</AccuracyMedium>
+      <AccuracyLong>0.58</AccuracyLong>
+      <RangedWeapon_Cooldown>1.9</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>65</Steel>
+      <HD_GeneralMachinePart>4</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_4440_Proj</defaultProjectile>
+        <warmupTime>1.1</warmupTime>
+        <range>31.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li>
+      <!-- 15-round tube filled through the side gate, quicker than the Henry's front-loaded tube (10 s) -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>15</capacity><reloadSeconds>8</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.6</cycleSeconds><altCycleSeconds>0.4</altCycleSeconds><warmupFactor>1.25</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_WinM1873</defName>
+    <label>Frontier Arms M1873</label>
+    <weapon>HD_Gun_WinM1873_Weapon</weapon>
+    <family>WinM1873</family>
+    <!-- Animation-only gun: one body part plus the magazine tube, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>60</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.5</recoilImpulse>
+      <muzzleRise>4.8</muzzleRise>
+      <aimSpeed>55</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>72</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.21</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The bolt's run (anim_spec.json travel_cm, 4.70 cm). -->
+    <carrierTravel>113.0</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_4440</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>34,81</casingSize>
+    <casingSourceRect>113,92,30,72</casingSourceRect>
+    <ejectionStyle>TopUp</ejectionStyle>
+    <!-- Between the far receiver wall (3) and the near one (9): the chambered round never shows from the side. -->
+    <chamberLayer>3.5</chamberLayer>
+    <loadRoundLayer>9.5</loadRoundLayer>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_4440_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_4440</texPath><size>33.6,98.4</size><sourceRect>113,84,30,88</sourceRect></li>
+    </loadRounds>
+    <!-- .44-40, 200-grain lead over 40 grains of black powder: 933 J, 379.5 m/s from 24 inches, carried back to a 20-inch barrel. -->
+    <cartridge>
+      <boreMm>10.9</boreMm>
+      <energy>0.52</energy>
+      <velocityMs>367</velocityMs>
+      <bulletLengthMm>15.5</bulletLengthMm>
+      <blackPowder>true</blackPowder>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_WinM1873_Body</li>
+      <li>HDG_WinM1873_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

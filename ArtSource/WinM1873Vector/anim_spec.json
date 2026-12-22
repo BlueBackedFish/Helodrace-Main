@@ -1,0 +1,425 @@
+{
+  "family": "WinM1873",
+  "weapon": "HD_Gun_WinM1873_Weapon",
+  "def_file": "Defs/WildWest/Items/Weapons_WildWest.xml",
+  "out_dir": "Defs/WildWest/ModularGraph",
+  "kind": "rifle",
+  "action": "lever",
+  "open_to_load": false,
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 15,
+  "mass_kg": 4.1,
+  "magazine_kg": 0.25,
+  "travel_cm": 4.7,
+  "travel_source": "WOG model links: the rear link (3.22 cm) turned straight down by the lever draws the 3.98 cm front link and the bolt back 4.7-5 cm, which clears the carrier block (its rear 4.65 cm behind the bolt face)",
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_4440_BlackPowder",
+    "barrelInches": "24",
+    "selfLoading": "false"
+  },
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_4440_Proj",
+      "tex": "Weapons/WildWest/Ammo/HD_Bullet_4440"
+    }
+  ],
+  "text": {
+    "weapon_label": "Frontier Arms M1873",
+    "body_label": "Frontier Arms M1873",
+    "body_desc": "The Frontier Arms M1873 in its rifle pattern: a steel receiver holding a toggle-link lever action under a sliding dust cover, a loading gate in the right side, a 24-inch octagonal barrel, a walnut forend with a steel cap and a crescent buttplate.",
+    "mag_label": "Frontier Arms M1873 magazine tube",
+    "mag_desc": "A fifteen-round tube under the barrel, filled through the gate in the side of the receiver. A brass block lifts each round from the tube to the chamber.",
+    "ko_weapon_label": "프론티어 암즈 M1873",
+    "ko_body_label": "프론티어 암즈 M1873",
+    "ko_body_desc": "소총 사양의 프론티어 암즈 M1873입니다. 미닫이식 먼지 덮개 아래에 토글 링크식 레버 기관을 담은 강철 기관부, 오른쪽 면의 장전구, 24인치 팔각 총열, 강철 마개를 끼운 호두나무 앞총대, 초승달 모양 개머리판 덮개로 이루어져 있습니다.",
+    "ko_mag_label": "프론티어 암즈 M1873 관형 탄창",
+    "ko_mag_desc": "총열 아래의 15발 관형 탄창입니다. 기관부 옆면의 장전구로 채우며, 황동 운반 블록이 탄을 한 발씩 약실 높이로 들어 올립니다."
+  },
+  "wog": {
+    "svg": "ArtSource/WinM1873Vector/wog/winm1873_traced.svg",
+    "dims": "ArtSource/WinM1873Vector/wog/winm1873_traced_dimensions.json",
+    "model": "winchester_1873",
+    "note": "traced from the World of Guns model fitted by prep_model.py, then finish_art.py"
+  },
+  "length_cm": 113.14,
+  "length_source": "WOG model with a 24-inch barrel and the butt 5 cm shorter, butt to muzzle",
+  "span_kra": [
+    100,
+    2820.6
+  ],
+  "bore_kra_y": 161,
+  "points_kra": {
+    "muzzle": [
+      2820.6,
+      161
+    ],
+    "ejection_port": [
+      1290.0,
+      131.8
+    ],
+    "chamber": [
+      1285.2,
+      161.0
+    ],
+    "magwell": [
+      1410.3,
+      203.9
+    ],
+    "top_round": [
+      1410.3,
+      204.6
+    ],
+    "firing_hand": [
+      822,
+      318
+    ],
+    "support_hand": [
+      1700,
+      215
+    ],
+    "action_hand": [
+      835,
+      392
+    ],
+    "handle": [
+      835,
+      392
+    ],
+    "load": [
+      1179.4,
+      215.9
+    ]
+  },
+  "drop": {
+    "25": "screw tip, a 3 px dot",
+    "36": "screw tip, a 3 px dot",
+    "37": "screw tip, a 3 px dot",
+    "56": "screw tip, a 3 px dot"
+  },
+  "parts": {
+    "magazine": {
+      "fixed": true,
+      "shapes": [
+        9,
+        10,
+        11
+      ]
+    },
+    "barrel": {
+      "shapes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "receiver_inner": {
+      "shapes": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "forend": {
+      "shapes": [
+        36,
+        37,
+        38,
+        39
+      ]
+    },
+    "lever": {
+      "motion": "Lever",
+      "pivot_kra": [
+        1085.3,
+        286.9
+      ],
+      "swing": -57,
+      "shapes": [
+        40
+      ]
+    },
+    "hammer": {
+      "motion": "Hammer",
+      "pivot_kra": [
+        959.0,
+        247.4
+      ],
+      "shapes": [
+        41
+      ]
+    },
+    "bolt": {
+      "motion": "BoltCarrier",
+      "shapes": [
+        42,
+        43,
+        44
+      ]
+    },
+    "trigger": {
+      "motion": "Trigger",
+      "pivot_kra": [
+        967.0,
+        282.2
+      ],
+      "shapes": [
+        45,
+        46
+      ]
+    }
+  },
+  "order": [
+    "magazine",
+    "barrel",
+    "receiver_inner",
+    "forend",
+    "lever",
+    "hammer",
+    "bolt",
+    "trigger",
+    "body"
+  ],
+  "allowGaps": [
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_barrel"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_receiver_inner"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_forend"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_lever"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_hammer"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_bolt"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_magazine",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_receiver_inner"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_forend"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_lever"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_hammer"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_bolt"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_barrel",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_receiver_inner",
+      "g_winm1873_forend"
+    ],
+    [
+      "g_winm1873_receiver_inner",
+      "g_winm1873_lever"
+    ],
+    [
+      "g_winm1873_receiver_inner",
+      "g_winm1873_hammer"
+    ],
+    [
+      "g_winm1873_receiver_inner",
+      "g_winm1873_bolt"
+    ],
+    [
+      "g_winm1873_receiver_inner",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_receiver_inner",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_forend",
+      "g_winm1873_lever"
+    ],
+    [
+      "g_winm1873_forend",
+      "g_winm1873_hammer"
+    ],
+    [
+      "g_winm1873_forend",
+      "g_winm1873_bolt"
+    ],
+    [
+      "g_winm1873_forend",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_forend",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_lever",
+      "g_winm1873_hammer"
+    ],
+    [
+      "g_winm1873_lever",
+      "g_winm1873_bolt"
+    ],
+    [
+      "g_winm1873_lever",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_lever",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_hammer",
+      "g_winm1873_bolt"
+    ],
+    [
+      "g_winm1873_hammer",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_hammer",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_bolt",
+      "g_winm1873_trigger"
+    ],
+    [
+      "g_winm1873_bolt",
+      "g_winm1873_body"
+    ],
+    [
+      "g_winm1873_trigger",
+      "g_winm1873_body"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "auto": {
+    "tool": "finish_art.py",
+    "shapes": {
+      "0": "g_winm1873_barrel_inner/barrel z -1.1..-0.9",
+      "1": "g_winm1873_barrel_inner/barrel z -0.9..-0.5",
+      "2": "g_winm1873_barrel_inner/barrel z -0.5..-0.1",
+      "3": "g_winm1873_barrel_inner/front_sight",
+      "4": "g_winm1873_barrel_inner/magazine_tube_bearing_pin",
+      "5": "g_winm1873_barrel_inner/magazine_band",
+      "6": "g_winm1873_barrel_inner/protection_running_bearing",
+      "7": "g_winm1873_barrel_inner/rear1",
+      "8": "g_winm1873_barrel_inner/rear",
+      "9": "g_winm1873_magazine/magazine_cap",
+      "10": "g_winm1873_magazine/pCylinder6",
+      "11": "g_winm1873_magazine/magazine_tube",
+      "12": "g_winm1873_barrel/front_sight",
+      "13": "g_winm1873_barrel/magazine_tube_bearing_pin",
+      "14": "g_winm1873_barrel/magazine_band",
+      "15": "g_winm1873_barrel/rear_sight",
+      "16": "g_winm1873_barrel/rear1",
+      "17": "g_winm1873_barrel/rear",
+      "18": "g_winm1873_barrel/barrel z 0.3..0.7",
+      "19": "g_winm1873_barrel/protection_running_bearing",
+      "20": "g_winm1873_barrel/barrel z 0.7..1.1",
+      "21": "g_winm1873_receiver_inner/Mesh61",
+      "22": "g_winm1873_receiver_inner/frame z -1.3..-1.1",
+      "23": "g_winm1873_receiver_inner/protection_running",
+      "24": "g_winm1873_receiver_inner/Mesh74",
+      "25": "g_winm1873_receiver_inner/side_plate_screw",
+      "26": "g_winm1873_receiver_inner/side_plate_left",
+      "27": "g_winm1873_receiver_inner/frame z -1.1..-0.7",
+      "28": "g_winm1873_receiver_inner/frame z -0.7..-0.3",
+      "29": "g_winm1873_receiver_inner/finger_lever_screw",
+      "30": "g_winm1873_receiver_inner/lower_tang",
+      "31": "g_winm1873_receiver_inner/lover_tang_screw",
+      "32": "g_winm1873_receiver_inner/liver_latch",
+      "33": "g_winm1873_receiver_inner/liver_latch_pin",
+      "34": "g_winm1873_receiver_inner/protection_running_screw",
+      "35": "g_winm1873_receiver_inner/tang_screw",
+      "36": "g_winm1873_forend/Mesh54",
+      "37": "g_winm1873_forend/Mesh53",
+      "38": "g_winm1873_forend/fore_end",
+      "39": "g_winm1873_forend/Mesh35",
+      "40": "g_winm1873_lever/finger_liver",
+      "41": "g_winm1873_hammer/hammer",
+      "42": "g_winm1873_bolt/extractor",
+      "43": "g_winm1873_bolt/firing_pin",
+      "44": "g_winm1873_bolt/polySurface3",
+      "45": "g_winm1873_trigger/trigger",
+      "46": "g_winm1873_trigger/trigger_upper_portion",
+      "47": "g_winm1873_receiver/Mesh43",
+      "48": "g_winm1873_receiver/Mesh73",
+      "49": "g_winm1873_receiver/liver_latch",
+      "50": "g_winm1873_receiver/liver_latch_pin",
+      "51": "g_winm1873_receiver/lover_tang_screw",
+      "52": "g_winm1873_receiver/lower_tang",
+      "53": "g_winm1873_receiver/frame z 0.5..0.9",
+      "54": "g_winm1873_receiver/finger_lever_screw",
+      "55": "g_winm1873_receiver/protection_running",
+      "56": "g_winm1873_receiver/side_plate_screw",
+      "57": "g_winm1873_receiver/sprin_cover1",
+      "58": "g_winm1873_receiver/frame z 0.9..1.3",
+      "59": "g_winm1873_receiver/side_plate_right",
+      "60": "g_winm1873_receiver/Mesh60",
+      "61": "g_winm1873_stock/stock",
+      "62": "g_winm1873_stock/buttplate"
+    }
+  }
+}

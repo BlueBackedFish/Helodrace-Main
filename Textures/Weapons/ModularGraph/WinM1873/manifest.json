@@ -1,0 +1,100 @@
+{
+  "weapon": "WinM1873",
+  "source": "ArtSource/WinM1873Vector/winm1873.svg",
+  "canvas_px": [
+    2921,
+    607
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 113.14
+    },
+    "source": "WOG model with a 24-inch barrel and the butt 5 cm shorter, butt to muzzle"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_winm1873_barrel": {
+      "file": "HDG_WinM1873_Barrel.png",
+      "x": 1353,
+      "y": 48,
+      "w": 1469,
+      "h": 127,
+      "method": "K",
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20]"
+    },
+    "g_winm1873_body": {
+      "file": "HDG_WinM1873_Body.png",
+      "x": 98,
+      "y": 73,
+      "w": 1309,
+      "h": 486,
+      "method": "K",
+      "notes": "legacy shapes [47, 48, 49, 50, 51, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
+    },
+    "g_winm1873_bolt": {
+      "file": "HDG_WinM1873_Bolt.png",
+      "x": 978,
+      "y": 86,
+      "w": 381,
+      "h": 53,
+      "method": "K",
+      "notes": "legacy shapes [42, 43, 44]"
+    },
+    "g_winm1873_forend": {
+      "file": "HDG_WinM1873_Forend.png",
+      "x": 1401,
+      "y": 105,
+      "w": 663,
+      "h": 85,
+      "method": "K",
+      "notes": "legacy shapes [36, 37, 38, 39]"
+    },
+    "g_winm1873_hammer": {
+      "file": "HDG_WinM1873_Hammer.png",
+      "x": 909,
+      "y": 79,
+      "w": 139,
+      "h": 138,
+      "method": "K",
+      "notes": "legacy shapes [41]"
+    },
+    "g_winm1873_lever": {
+      "file": "HDG_WinM1873_Lever.png",
+      "x": 702,
+      "y": 139,
+      "w": 418,
+      "h": 264,
+      "method": "K",
+      "notes": "legacy shapes [40]"
+    },
+    "g_winm1873_magazine": {
+      "file": "HDG_WinM1873_Magazine.png",
+      "x": 1353,
+      "y": 122,
+      "w": 1468,
+      "h": 51,
+      "method": "K",
+      "notes": "legacy shapes [9, 10, 11]"
+    },
+    "g_winm1873_receiver_inner": {
+      "file": "HDG_WinM1873_ReceiverInner.png",
+      "x": 556,
+      "y": 72,
+      "w": 851,
+      "h": 330,
+      "method": "K",
+      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]"
+    },
+    "g_winm1873_trigger": {
+      "file": "HDG_WinM1873_Trigger.png",
+      "x": 951,
+      "y": 197,
+      "w": 41,
+      "h": 123,
+      "method": "K",
+      "notes": "legacy shapes [45, 46]"
+    }
+  }
+}

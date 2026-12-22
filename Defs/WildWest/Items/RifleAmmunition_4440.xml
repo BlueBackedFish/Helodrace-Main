@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- .44-40 centerfire: the lead bullet of the Frontier Arms M1873 and its fired brass case (art 2.15 px/mm, ArtSource/WinM1873Vector/make_rounds4440.py). -->
+<Defs>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_4440_Proj</defName>
+    <label>.44-40 bullet</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>14</damageAmountBase>
+      <armorPenetrationBase>0.10</armorPenetrationBase>
+      <stoppingPower>1.2</stoppingPower>
+      <speed>63</speed>
+    </projectile>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>13</projectileMassGrams><referenceVelocityMetersPerSecond>380</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>45</velocityHalfDistance><diameterMillimeters>10.9</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="MoteBase">
+    <defName>HD_Mote_Shell4440_Mote</defName>
+    <label>.44-40 cartridge case</label>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData>
+      <texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_4440</texPath>
+      <graphicClass>Graphic_Mote</graphicClass>
+      <drawSize>(0.19,0.19)</drawSize>
+    </graphicData>
+    <mote>
+      <fadeInTime>0</fadeInTime>
+      <solidTime>0.7</solidTime>
+      <fadeOutTime>0.3</fadeOutTime>
+      <archHeight>0.26</archHeight>
+      <archDuration>0.4</archDuration>
+      <speedPerTime>-2.8</speedPerTime>
+    </mote>
+  </ThingDef>
+</Defs>
