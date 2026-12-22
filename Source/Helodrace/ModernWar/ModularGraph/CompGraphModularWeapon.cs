@@ -650,6 +650,9 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Records where the equipped rifle was drawn, for placing shot effects.</summary>
         public void RecordAim(GraphAimPose pose) => lastAim = pose;
 
+        /// <summary>The rifle was drawn in its holder's hands this frame.</summary>
+        public bool DrawnInHands => lastAim.frame == Waylith.Time.FrameCount;
+
         /// <summary>One successful shot: cycles the moving parts and starts muzzle and casing effects.</summary>
         public void NotifyShot(Verb verb)
         {

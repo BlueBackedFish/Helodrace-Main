@@ -54,7 +54,8 @@ public sealed partial class Checks : GameComponent
             if (stage > 0) { steps = Resume().GetEnumerator(); return; }
             Directory.CreateDirectory(output);
             File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual 1.7 experimental graph modding checks\n");
-            steps = Run().GetEnumerator();
+            steps = (GenCommandLine.TryGetCommandLineArg("hdModularGraphOnly", out string only) && only == "carry"
+                ? CarryChecks(Find.CurrentMap, Find.CurrentMap.Center) : Run()).GetEnumerator();
         }
         catch (Exception e) { Fail(e); }
     }
@@ -1497,6 +1498,8 @@ public sealed partial class Checks : GameComponent
         foreach (int wait in GunfireChecks(map, spot)) yield return wait;
         // The LANCE LRA-7, a future weapon with its own lore-based shot.
         foreach (int wait in LanceChecks(map, spot)) yield return wait;
+        // Slings, sleepers' guns, rain and shimmer.
+        foreach (int wait in CarryChecks(map, spot)) yield return wait;
 
         // Window: factory M4A1, mid-cycle in slow motion, and the swapped long-barrel carbine.
         Thing shown = GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")), map.Center, map);

@@ -445,8 +445,21 @@ namespace Helodrace.ModernWar.ModularGraph
             return pose.origin + new Vector3(world.X, 0f, world.Y);
         }
 
+        /// <summary>
+        /// Draws a rifle that is put by (slung or laid down) at rest: from its parts, or as its composed picture when zoomed far out.
+        /// </summary>
+        /// <param name="slingAngle">Turns of the sling loops, for loops a strap pulls on; null lets them hang.</param>
+        public static void DrawAtRest(CompGraphModularWeapon comp, Vector3 origin, float bodyAngle, bool flipped, Func<GraphPartLayer, float> slingAngle = null)
+        {
+            Mesh mesh = flipped ? MeshPool.plane10Flip : MeshPool.plane10;
+            GraphWeaponImage.Image image = Find.CameraDriver.ZoomRootSize > FarZoom ? GraphWeaponImage.For(comp) : null;
+            if (image != null) DrawPlane(mesh, image.material, origin, Vector2.Zero, 0f, new Vector2(image.sizeCells), bodyAngle, bodyAngle);
+            else Draw(comp, origin, bodyAngle, flipped, mesh, comp.CurrentPose(), null, slingAngle);
+        }
+
+        /// <param name="slingAngle">Turns of the sling loops; null swings them as <see cref="GraphSlingPhysics"/> does.</param>
         public static void Draw(CompGraphModularWeapon comp, Vector3 origin, float bodyAngle, bool flipped, Mesh mesh, GraphWeaponPose pose,
-            GraphAnimSample sample = null)
+            GraphAnimSample sample = null, Func<GraphPartLayer, float> slingAngle = null)
         {
             Vector2 reference = ReferenceCenter(comp.Frame);
             // The outline is the assembled silhouette and follows the whole rifle; while a clip moves parts out of place,
@@ -494,8 +507,7 @@ namespace Helodrace.ModernWar.ModularGraph
             double now = Waylith.Time.RealtimeSinceStartupAsDouble;
             float animRot = sample?.weapon.rot ?? 0f;
             Vector2 animOff = sample?.weapon.offset ?? Vector2.Zero;
-            foreach (Placed item in Place(comp, pose, sample, false,
-                layer => GraphSlingPhysics.SampleWorld(comp, layer, origin, bodyAngle, flipped, animRot, animOff, pose.carrierTravel, now)))
+            foreach (Placed item in Place(comp, pose, sample, false, slingAngle ?? (layer => GraphSlingPhysics.SampleWorld(comp, layer, origin, bodyAngle, flipped, animRot, animOff, pose.carrierTravel, now))))
             {
                 Vector2 local = Local(item.center, reference, flipped);
                 float yaw = bodyAngle + (flipped ? -item.angle : item.angle);

@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Helodrace.ModernWar.ModularGraph;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace Helodrace.Tests.ModularGraph;
+
+// Guns out of the hands and in the weather: the sling each rifle takes, the rifle on the back in all four facings, the gun
+// beside or in the arms of a sleeper, rain on a rifle under the open sky, and the shimmer over a hot barrel.
+public sealed partial class Checks
+{
+    static readonly Dictionary<string, int> SlingPoints = new Dictionary<string, int>
+    {
+        ["HD_Gun_M1897_Weapon"] = 1, ["HD_Gun_M3A1_Weapon"] = 1, ["HD_Gun_M14_Weapon"] = 2, ["HD_Gun_M700_Weapon"] = 2,
+        ["HD_Gun_M1941_Weapon"] = 2, ["HD_Gun_M1903A4_Weapon"] = 3,
+    };
+
+    IEnumerable<int> CarryChecks(Map map, IntVec3 spot)
+    {
+        // Which sling each rifle takes.
+        var rifles = new List<(ThingDef def, int points)>();
+        foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.HasComp(typeof(CompGraphModularWeapon))))
+        {
+            Thing thing = ThingMaker.MakeThing(def);
+            var comp = thing.TryGetComp<CompGraphModularWeapon>();
+            if (comp?.Frame == null) continue;
+            int points = GraphSlingLayout.For(comp.Assembly).Points;
+            rifles.Add((def, points));
+            Write($"  sling: {def.defName} {points} point(s)");
+        }
+        foreach (var expected in SlingPoints)
+        {
+            var found = rifles.Where(r => r.def.defName == expected.Key).ToList();
+            if (found.Count == 0) { Write("  sling: no Def named " + expected.Key); continue; }
+            Check(found[0].points == expected.Value, $"{expected.Key} takes a {expected.Value}-point sling ({found[0].points})");
+        }
+        Check(new[] { 1, 2, 3 }.All(n => rifles.Any(r => r.points == n)), "Rifles with one, two and three sling points exist");
+
+        // Who holds the gun asleep is fixed by the pawn's ID.
+        int huggers = Enumerable.Range(1, 20000).Count(GraphWeaponCarry.HugsByNature);
+        Check(Math.Abs(huggers / 200f - GraphWeaponCarry.HuggersPerHundred) < 1.5f && GraphWeaponCarry.HugsByNature(1234) == GraphWeaponCarry.HugsByNature(1234),
+            $"{huggers / 200f:0.0}% of pawn IDs sleep holding the gun");
+
+        foreach (IntVec3 c in CellRect.CenteredOn(spot, 9))
+        {
+            if (!c.InBounds(map)) continue;
+            foreach (Thing t in c.GetThingList(map).ToList()) if (t.def.destroyable) t.Destroy();
+            map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete); map.roofGrid.SetRoof(c, null); map.fogGrid.Unfog(c);
+        }
+        Find.TickManager.Pause();
+        // Closer than the game lets the player zoom, to see the details.
+        float closest = Find.CameraDriver.config.sizeRange.min;
+        Find.CameraDriver.config.sizeRange.min = 2f;
+        // Around noon, so the pictures are bright.
+        Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 15000);
+        Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
+
+        // On the back: a row per kind of sling, a column per facing.
+        var spawned = new List<Thing>();
+        var shown = new[] { 1, 2, 3 }.Select(n => rifles.First(r => r.points == n).def).ToList();
+        for (int row = 0; row < shown.Count; row++)
+            for (int facing = 0; facing < 4; facing++)
+            {
+                Pawn pawn = Carrier(shown[row]);
+                GenSpawn.Spawn(pawn, spot + new IntVec3(facing * 2 - 3, 0, 2 - row * 2), map, new Rot4(facing));
+                spawned.Add(pawn);
+            }
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 3.5f);
+        yield return 60;
+        for (int i = 0; i < spawned.Count; i++) spawned[i].Rotation = new Rot4(i % 4);
+        yield return 5;
+        Check(spawned.Cast<Pawn>().All(p => !p.Drafted && !p.equipment.Primary.TryGetComp<CompGraphModularWeapon>().DrawnInHands),
+            "Undrafted pawns do not have the rifle in their hands");
+        Shot("carry-slung.png");
+        yield return 10;
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 24f);
+        yield return 30;
+        Shot("carry-slung-far.png");
+        yield return 10;
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 3.5f);
+        foreach (Pawn pawn in spawned.Cast<Pawn>()) pawn.drafter.Drafted = true;
+        yield return 30;
+        Shot("carry-drafted.png");
+        yield return 10;
+        foreach (Thing thing in spawned) thing.Destroy();
+        spawned.Clear();
+
+        // Asleep in beds with the head toward each side; the upper row leaves the gun beside them, the lower row holds it.
+        for (int i = 0; i < 8; i++)
+        {
+            bool hug = i >= 4;
+            Pawn pawn = Carrier(i % 4 == 3 ? Def<ThingDef>("Gun_BoltActionRifle") : shown[i % 4 % shown.Count]);
+            for (int tries = 0; GraphWeaponCarry.HugsByNature(pawn.thingIDNumber) != hug && tries < 400; tries++)
+            { pawn.Destroy(); pawn = Carrier(i % 4 == 3 ? Def<ThingDef>("Gun_BoltActionRifle") : shown[i % 4 % shown.Count]); }
+            Check(GraphWeaponCarry.Hugs(pawn) == hug, "A sleeper who " + (hug ? "holds" : "puts down") + " the gun is found");
+            IntVec3 at = spot + new IntVec3(i % 4 * 3 - 5, 0, hug ? -3 : 2);
+            var bed = (Building_Bed)GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Bed, ThingDefOf.WoodLog), at, map, new Rot4(i % 4));
+            bed.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(pawn, bed.GetSleepingSlotPos(0), map);
+            pawn.ownership.ClaimBedIfNonMedical(bed);
+            Job sleep = JobMaker.MakeJob(JobDefOf.LayDown, bed);
+            sleep.forceSleep = true;
+            pawn.jobs.StartJob(sleep, JobCondition.InterruptForced);
+            spawned.Add(bed);
+            spawned.Add(pawn);
+        }
+        for (int i = 0; i < 30; i++) Find.TickManager.DoSingleTick();
+        Check(spawned.OfType<Pawn>().All(p => p.GetPosture().Laying()), "The sleepers lie down: " + string.Join(", ", spawned.OfType<Pawn>().Select(p => p.CurJobDef?.defName + " " + p.GetPosture())));
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 4.5f);
+        yield return 60;
+        Shot("carry-asleep.png");
+        yield return 10;
+        foreach (Thing thing in spawned) if (!thing.Destroyed) thing.Destroy();
+        spawned.Clear();
+
+        // In a cryptosleep casket everyone holds the gun, whatever they do in bed.
+        Pawn frozen = Carrier(shown[1]);
+        for (int tries = 0; GraphWeaponCarry.HugsByNature(frozen.thingIDNumber) && tries < 400; tries++) { frozen.Destroy(); frozen = Carrier(shown[1]); }
+        var casket = (Building_CryptosleepCasket)GenSpawn.Spawn(ThingMaker.MakeThing(Def<ThingDef>("CryptosleepCasket")), spot, map, Rot4.South);
+        Check(!GraphWeaponCarry.Hugs(frozen) && casket.TryAcceptThing(frozen, false) && GraphWeaponCarry.Hugs(frozen),
+            "A pawn that puts the gun down in bed holds it in a cryptosleep casket");
+        yield return 10;
+        casket.Destroy();
+        if (!frozen.Destroyed) frozen.Destroy();
+
+        // Rain: the open sky wets a rifle on the ground and one on the back; a roof keeps it dry.
+        WeatherDef before = map.weatherManager.curWeather;
+        map.weatherManager.curWeather = map.weatherManager.lastWeather = Def<WeatherDef>("Rain");
+        map.weatherManager.curWeatherAge = 100000;
+        IntVec3 roofed = spot + new IntVec3(3, 0, 0);
+        map.roofGrid.SetRoof(roofed, RoofDefOf.RoofConstructed);
+        Thing open = GenSpawn.Spawn(ThingMaker.MakeThing(shown[1]), spot + new IntVec3(-2, 0, 0), map);
+        Thing dry = GenSpawn.Spawn(ThingMaker.MakeThing(shown[1]), roofed, map);
+        Pawn wetPawn = Carrier(shown[1]);
+        GenSpawn.Spawn(wetPawn, spot, map, Rot4.North);
+        spawned.Add(open); spawned.Add(dry); spawned.Add(wetPawn);
+        var openComp = open.TryGetComp<CompGraphModularWeapon>();
+        var dryComp = dry.TryGetComp<CompGraphModularWeapon>();
+        var heldComp = wetPawn.equipment.Primary.TryGetComp<CompGraphModularWeapon>();
+        for (int i = 0; i < 1500; i++)
+        {
+            Find.TickManager.DoSingleTick();
+            if (i % 60 == 0) { _ = openComp.Thermal; _ = dryComp.Thermal; _ = heldComp.Thermal; wetPawn.Position = spot; }
+        }
+        Check(map.weatherManager.RainRate > 0.05f, $"It rains ({map.weatherManager.RainRate:0.00})");
+        Check(openComp.Thermal.wetBody > 0.5f && heldComp.Thermal.wetBody > 0.5f, $"Rain wets a rifle on the ground ({openComp.Thermal.wetBody:0.00}) and a carried one ({heldComp.Thermal.wetBody:0.00})");
+        Check(dryComp.Thermal.wetBody == 0f, "A rifle under a roof stays dry");
+        // The water films are painted in the background; a rifle on the ground is printed again once they are ready.
+        yield return 60;
+        for (int i = 0; i < 300; i++) { Find.TickManager.DoSingleTick(); Stay(Rot4.North); }
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 2.5f);
+        yield return 60;
+        Shot("carry-rain.png");
+        yield return 10;
+
+        // Hot barrel: dries its own front, and the air over it shimmers.
+        map.weatherManager.curWeather = map.weatherManager.lastWeather = before;
+        wetPawn.drafter.Drafted = true;
+        foreach (IntVec3 c in CellRect.CenteredOn(spot, 2)) map.terrainGrid.SetTerrain(c, TerrainDefOf.WoodPlankFloor);
+        heldComp.Thermal.heat = 260f;
+        for (int i = 0; i < 300; i++) { Find.TickManager.DoSingleTick(); if (i % 30 == 0) heldComp.Thermal.heat = 260f; Stay(Rot4.East); }
+        Check(heldComp.Thermal.wetFront < heldComp.Thermal.wetBody * 0.6f, $"The hot barrel dries first ({heldComp.Thermal.wetFront:0.00} against {heldComp.Thermal.wetBody:0.00})");
+        yield return 20;
+        Shot("carry-hot.png");
+        yield return 10;
+        heldComp.Thermal.heat = 0f;
+        yield return 5;
+        Shot("carry-cold.png");
+        yield return 10;
+        void Stay(Rot4 facing)
+        {
+            wetPawn.pather.StopDead();
+            wetPawn.Position = spot;
+            wetPawn.Notify_Teleported(false);
+            wetPawn.Rotation = facing;
+        }
+        foreach (Thing thing in spawned) if (!thing.Destroyed) thing.Destroy();
+        map.roofGrid.SetRoof(roofed, null);
+        Find.CameraDriver.config.sizeRange.min = closest;
+        yield return 2;
+    }
+
+    static Pawn Carrier(ThingDef gun)
+    {
+        Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+            mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
+        pawn.equipment.DestroyAllEquipment();
+        pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(gun, gun.MadeFromStuff ? GenStuff.DefaultStuffFor(gun) : null));
+        return pawn;
+    }
+}
