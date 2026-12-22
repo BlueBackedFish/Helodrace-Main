@@ -35,7 +35,7 @@ def blender(what, job):
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise SystemExit(r.stdout[-3000:] + r.stderr[-3000:])
-    return [x for x in r.stdout.splitlines() if x.startswith("BUILT")]
+    return [x for x in r.stdout.splitlines() if x.startswith(("BUILT", "MERGED"))]
 
 
 def source_cache(src):

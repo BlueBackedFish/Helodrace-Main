@@ -27,6 +27,13 @@
    "groups": "^(bone_gun|gun_barrel|mg_twin|roll_01)"
   }
  ],
+ "merge": [
+  {
+   "id": "turret_body",
+   "parts": "^bone_turret#(0|4|5|7|10|12|13|14|15|17|24|25|26|28|29|30|37|39|46|55|59)$",
+   "why": "포탑 본체와 그 위에 겹친 장갑판·지붕판"
+  }
+ ],
  "rules": {
   "^turret_inside": {
    "drop": true,
@@ -42,14 +49,18 @@
    "flatten": false,
    "why": "조종수 해치: 둥근 테두리를 유지"
   },
+  "^hatch_02#1$|^bone_turret#2$": {
+   "op": "hull",
+   "why": "전차장 해치 뚜껑, 포탑 바구니 바닥: 오목한 안쪽을 메운 단순한 덩어리"
+  },
+  "^bone_turret#2$": {
+   "flatten": false,
+   "why": "바구니 벽과 틈이 벌어지지 않게"
+  },
   "^bone_turret#47$": {
    "flatten": false,
    "tolerance": 0.005,
    "why": "안테나 보호 테: 철사 형태라 면을 합치면 조각난다"
-  },
-  "^bone_turret#0$": {
-   "tolerance": 0.012,
-   "budget": 2
   },
   "^@root#(3|10|11|15|16|18|19)$": {
    "tone": 7,

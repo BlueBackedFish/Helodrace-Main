@@ -373,6 +373,7 @@ def build(job):
     tree = BVHTree.FromPolygons([tuple(p) for p in W["v"]], [tuple(map(int, f)) for f in W["f"]])
     K, fit = spec["keep"], spec["fit"]
     parts, det, log, paints = [], [], [], []
+    bodies = [{**b, "v": []} for b in rec.get("merge", [])]
 
     def rule(name):
         r = {}
@@ -430,6 +431,13 @@ def build(job):
         else:
             jobs = [(f"{g}#{i}", sh, None, None) for i, sh in enumerate(lp.shells(gm))]
         for pid, sh, q, op in jobs:
+            body = next((b for b in bodies if sh is not None and re.search(b["parts"], pid)), None)
+            if body:
+                body["v"].append(gm["v"][np.unique(gm["f"][sh])])
+                body.setdefault("group", g)
+                body.setdefault("rig", rig)
+                log.append([pid, "merged", body["id"]])
+                continue
             r = {**r0, **rule(pid)}
             mat = M[faces[0]] if sh is None else M[faces[sh[0]]]
             role = r.get("role") or role_of(g, str(mat), spec)
@@ -512,6 +520,23 @@ def build(job):
                 if ((n * sn[j]).sum(1) * a).sum() < 0:
                     q["f"] = q["f"][:, ::-1]
             parts.append({**base, "op": op, "v": q["v"], "f": q["f"]})
+    for b in bodies:                                    # overlapping plates -> one convex body
+        if not b["v"]:
+            raise SystemExit(f"merge {b['id']}: no part matches {b['parts']}")
+        q = facets(hull(np.vstack(b["v"]), spec, b.get("angle", 10)), spec)
+        q = drop_slivers(lp.weld(dict(q, v=snap(q["v"], spec["snap"]["mesh"])), 1e-4)[0])
+        n, a = lp.normals_areas(q)
+        back = ((q["v"][q["f"]].mean(1) - q["v"].mean(0)) * n).sum(1) < 0      # convex: outward is away from the centre
+        q["f"][back] = q["f"][back][:, ::-1]
+        n = np.where(back[:, None], -n, n)
+        n, off = n[a > 1e-4], (n * q["v"][q["f"][:, 0]]).sum(1)[a > 1e-4]
+        gone = {p["id"] for p in parts if p["rig"] == b["rig"] and (p["v"] @ n.T - off).max() < b.get("swallow", .02)}
+        parts = [p for p in parts if p["id"] not in gone]
+        log += [[i, "inside", b["id"]] for i in sorted(gone)]
+        role = b.get("role") or role_of(b["group"], "", spec)
+        parts.append({"id": b["id"], "group": b["group"], "role": role, "rig": b["rig"], "ramp": spec["roles"][role]["ramp"],
+                      "tone": b.get("tone", spec["roles"][role]["tone"]), "op": "merge", "v": q["v"], "f": q["f"]})
+        print("MERGED", b["id"], len(b["v"]), "->", len(q["f"]), "swallowed", sorted(gone))
     empty = {"p": np.empty((0, 3)), "a": np.empty(0), "s": np.empty(0), "h": np.empty(0)}
     for p in parts:
         mine = [d for d in det if d["rig"] == p["rig"]]
