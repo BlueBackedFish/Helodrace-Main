@@ -57,10 +57,6 @@
     }
   ],
   "parts": {
-    "g_winm1873_magazine": {
-      "method": "K",
-      "notes": "legacy shapes [9, 11, 27, 28]"
-    },
     "g_winm1873_lever": {
       "method": "K",
       "notes": "legacy shapes [40]"
@@ -79,12 +75,11 @@
     },
     "g_winm1873_body": {
       "method": "K",
-      "notes": "legacy shapes [12, 14, 15, 16, 17, 18, 20, 30, 34, 38, 39, 47, 49, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
+      "notes": "legacy shapes [9, 11, 12, 14, 15, 16, 17, 18, 20, 27, 28, 30, 34, 38, 39, 47, 49, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
     }
   },
   "assemblies": {
     "default": [
-      "g_winm1873_magazine",
       "g_winm1873_lever",
       "g_winm1873_hammer",
       "g_winm1873_bolt",
@@ -95,36 +90,16 @@
   },
   "allowGaps": [
     [
-      "g_winm1873_magazine",
-      "g_winm1873_body"
-    ],
-    [
-      "g_winm1873_magazine",
-      "g_winm1873_lever"
-    ],
-    [
       "g_winm1873_body",
       "g_winm1873_lever"
-    ],
-    [
-      "g_winm1873_magazine",
-      "g_winm1873_hammer"
     ],
     [
       "g_winm1873_body",
       "g_winm1873_hammer"
     ],
     [
-      "g_winm1873_magazine",
-      "g_winm1873_bolt"
-    ],
-    [
       "g_winm1873_body",
       "g_winm1873_bolt"
-    ],
-    [
-      "g_winm1873_magazine",
-      "g_winm1873_trigger"
     ],
     [
       "g_winm1873_body",

@@ -52,12 +52,6 @@
         <pivot>1037.4,229.8</pivot>
         <swing>-57</swing>
       </li>
-      <li>
-        <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Body</texPath>
-        <offset>98,76</offset>
-        <size>2660,462</size>
-        <layer>6</layer>
-      </li>
     </layers>
     <sockets>
       <li><type>henry_magwell</type><point>1346.5,153</point></li>
@@ -75,10 +69,10 @@
     <magazineRound>1346.5,153</magazineRound>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Magazine</texPath>
-        <offset>645,48</offset>
-        <size>2110,220</size>
-        <layer>1</layer>
+        <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Body</texPath>
+        <offset>98,48</offset>
+        <size>2660,490</size>
+        <layer>6</layer>
       </li>
     </layers>
     <parents>

@@ -525,12 +525,9 @@
     },
     "magazine": {
       "fixed": true,
-      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
+      "note": "fixed in the gun; only what hangs under the receiver",
       "shapes": [
-        57,
-        87,
-        88,
-        91
+        57
       ]
     },
     "trigger": {
@@ -765,5 +762,25 @@
     "145": "never seen: Cylinder013",
     "146": "never seen: polySurface5",
     "147": "never seen: polySurface7"
-  }
+  },
+  "cuts": [
+    {
+      "shapes": [
+        57
+      ],
+      "boxes": [
+        [
+          900,
+          160,
+          1200,
+          270
+        ]
+      ]
+    }
+  ],
+  "shape_order": [
+    87,
+    88,
+    91
+  ]
 }

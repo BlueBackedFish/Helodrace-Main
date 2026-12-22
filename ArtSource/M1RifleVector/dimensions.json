@@ -76,15 +76,7 @@
   },
   "cylinders": [
     {
-      "part": "g_m1rifle_receiver_inner",
-      "x": [
-        1345.0,
-        1420.0
-      ],
-      "note": "chamber section between receiver and rear handguard"
-    },
-    {
-      "part": "g_m1rifle_receiver_inner",
+      "part": "g_m1rifle_body",
       "x": [
         2724.0,
         2748.0

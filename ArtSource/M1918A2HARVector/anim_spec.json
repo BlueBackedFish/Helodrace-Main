@@ -432,10 +432,18 @@
       "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
     },
     "fixed_1": {
-      "shapes": [
-        6,
-        10
-      ]
+      "draw_kra": [
+        {
+          "rect": [
+            1213,
+            156,
+            216,
+            53
+          ],
+          "fill": "#313335"
+        }
+      ],
+      "note": "closes the bolt opening from behind, nothing more"
     }
   },
   "order": [
@@ -623,6 +631,21 @@
     "142": "inside the slide and the handle, never seen",
     "133": "the ejector: held in the trigger housing, hidden by it",
     "134": "the ejector: held in the trigger housing, hidden by it",
-    "135": "the ejector: held in the trigger housing, hidden by it"
-  }
+    "135": "the ejector: held in the trigger housing, hidden by it",
+    "6": "the receiver's far wall: only the bolt opening shows it (fixed_1)"
+  },
+  "body_draw_kra": [
+    {
+      "circle": [
+        1153.5,
+        251,
+        8
+      ],
+      "fill": "#313335"
+    }
+  ],
+  "body_draw_kra_note": "the screw in the hole beside the bolt, see-through in the trace",
+  "shape_order": [
+    10
+  ]
 }

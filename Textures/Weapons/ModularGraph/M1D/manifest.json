@@ -20,10 +20,10 @@
   "parts": {
     "g_m1d_receiver_inner": {
       "file": "HDG_M1D_ReceiverInner.png",
-      "x": 828,
+      "x": 980,
       "y": 65,
-      "w": 1923,
-      "h": 303,
+      "w": 693,
+      "h": 180,
       "method": "W",
       "notes": "merged by build_defs.py"
     },

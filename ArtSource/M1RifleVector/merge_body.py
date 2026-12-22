@@ -1,5 +1,8 @@
 """Merge the M1's fixed parts into two pictures: ReceiverInner behind the moving parts and Body in front of them.
 
+ReceiverInner is only the far wall seen through the opening over the bolt and the clip; the barrel and what else of the
+receiver's inside shows at an edge belong to Body.
+
     python3 -P ArtSource/M1RifleVector/merge_body.py
 
 The M1 is never taken apart in the game, so only what moves keeps a picture of its own. The separate pictures (svg_extract.py
@@ -17,8 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 CANVAS = (2960, 700)
 # part: place on the canvas; bottom first
-INNER = {"ReceiverInner": (828, 144), "Barrel": (1295, 174)}
-BODY = {"ReceiverLower": (826, 213), "Safety": (959, 259), "TriggerGroup": (840, 265), "Stock": (90, 234),
+INNER = {"ReceiverInner": (828, 144)}
+OPENING = (1005, 0, 1300, 245)   # of INNER only this stands behind the bolt and the clip; the rest lies under the body
+BODY = {"Barrel": (1295, 174), "ReceiverLower": (826, 213), "Safety": (959, 259), "TriggerGroup": (840, 265), "Stock": (90, 234),
         "HandguardRear": (1458, 174), "ReceiverUpper": (849, 134), "HandguardFront": (1903, 180), "GasSystem": (2368, 141),
         "SlingSwivels": (261, 274)}
 
@@ -26,6 +30,20 @@ BODY = {"ReceiverLower": (826, 213), "Safety": (959, 259), "TriggerGroup": (840,
 def pictures(parts, folder=os.path.join(HERE, "parts"), family="M1Rifle"):
     """[(picture, place)] of the separate parts."""
     return [(Image.open(os.path.join(folder, "HDG_%s_%s.png" % (family, n))).convert("RGBA"), at) for n, at in parts.items()]
+
+
+def opening(inside):
+    """INNER cut to OPENING, or without it."""
+    out = []
+    for im, (x, y) in pictures(INNER):
+        x0, y0, x1, y1 = OPENING
+        box = (max(0, x0 - x), max(0, y0 - y), min(im.width, x1 - x), min(im.height, y1 - y))
+        if inside:
+            out.append((im.crop(box), (x + box[0], y + box[1])))
+        else:
+            im.paste((0, 0, 0, 0), box)
+            out.append((im, (x, y)))
+    return out
 
 
 def merge(pics, path):
@@ -44,8 +62,9 @@ def main():
         manifest = json.load(f)
     manifest["parts"] = {k: v for k, v in manifest["parts"].items() if os.path.exists(os.path.join(tex, v["file"]))
                          and k != "g_m1rifle_receiver_inner"}
-    for key, name, parts in (("receiver_inner", "ReceiverInner", INNER), ("body", "Body", BODY)):
-        x, y, w, h = merge(pictures(parts), os.path.join(tex, "HDG_M1Rifle_%s.png" % name))
+    for key, name, parts, pics in (("receiver_inner", "ReceiverInner", INNER, opening(True)),
+                                   ("body", "Body", {**INNER, **BODY}, opening(False) + pictures(BODY))):
+        x, y, w, h = merge(pics, os.path.join(tex, "HDG_M1Rifle_%s.png" % name))
         manifest["parts"]["g_m1rifle_" + key] = {"file": "HDG_M1Rifle_%s.png" % name, "x": x, "y": y, "w": w, "h": h,
                                                  "method": "W", "notes": "merged by merge_body.py: " + ", ".join(parts)}
         print(name, "offset %d,%d size %d,%d" % (x, y, w, h))

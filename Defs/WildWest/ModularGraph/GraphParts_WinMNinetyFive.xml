@@ -101,8 +101,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine</texPath>
-        <offset>310,108</offset>
-        <size>850,285</size>
+        <offset>924,160</offset>
+        <size>236,95</size>
         <layer>4.75</layer>
       </li>
     </layers>

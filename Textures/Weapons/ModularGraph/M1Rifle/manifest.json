@@ -110,21 +110,21 @@
     },
     "g_m1rifle_receiver_inner": {
       "file": "HDG_M1Rifle_ReceiverInner.png",
-      "x": 828,
-      "y": 144,
-      "w": 1923,
-      "h": 224,
+      "x": 1005,
+      "y": 173,
+      "w": 295,
+      "h": 72,
       "method": "W",
-      "notes": "merged by merge_body.py: ReceiverInner, Barrel"
+      "notes": "merged by merge_body.py: ReceiverInner"
     },
     "g_m1rifle_body": {
       "file": "HDG_M1Rifle_Body.png",
       "x": 90,
       "y": 134,
-      "w": 2634,
+      "w": 2661,
       "h": 474,
       "method": "W",
-      "notes": "merged by merge_body.py: ReceiverLower, Safety, TriggerGroup, Stock, HandguardRear, ReceiverUpper, HandguardFront, GasSystem, SlingSwivels"
+      "notes": "merged by merge_body.py: ReceiverInner, Barrel, ReceiverLower, Safety, TriggerGroup, Stock, HandguardRear, ReceiverUpper, HandguardFront, GasSystem, SlingSwivels"
     }
   }
 }

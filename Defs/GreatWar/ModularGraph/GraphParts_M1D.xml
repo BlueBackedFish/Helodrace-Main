@@ -50,8 +50,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1D/HDG_M1D_ReceiverInner</texPath>
-        <offset>828,65</offset>
-        <size>1923,303</size>
+        <offset>980,65</offset>
+        <size>693,180</size>
         <layer>1</layer>
       </li>
       <li>

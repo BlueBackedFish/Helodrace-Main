@@ -52,12 +52,6 @@
         <motion>Trigger</motion>
         <pivot>967,231.2</pivot>
       </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Body</texPath>
-        <offset>98,48</offset>
-        <size>2724,511</size>
-        <layer>8.75</layer>
-      </li>
     </layers>
     <sockets>
       <li><type>winm1873_magwell</type><point>1410.3,152.9</point></li>
@@ -75,10 +69,10 @@
     <magazineRound>1410.3,153.6</magazineRound>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Magazine</texPath>
-        <offset>673,74</offset>
-        <size>2148,202</size>
-        <layer>1.75</layer>
+        <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Body</texPath>
+        <offset>98,48</offset>
+        <size>2724,511</size>
+        <layer>8.75</layer>
       </li>
     </layers>
     <parents>

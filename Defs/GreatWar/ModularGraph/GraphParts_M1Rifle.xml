@@ -27,8 +27,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_ReceiverInner</texPath>
-        <offset>828,144</offset>
-        <size>1923,224</size>
+        <offset>1005,173</offset>
+        <size>295,72</size>
         <layer>1</layer>
       </li>
       <li>
@@ -57,7 +57,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Body</texPath>
         <offset>90,134</offset>
-        <size>2634,474</size>
+        <size>2661,474</size>
         <layer>14</layer>
       </li>
       <li>

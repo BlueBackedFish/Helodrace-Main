@@ -153,8 +153,8 @@
     },
     "magazine": {
       "fixed": true,
-      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
-      "shapes": [
+      "picture": "body",
+      "box_shapes": [
         21,
         22,
         6,
@@ -162,11 +162,11 @@
         12,
         13,
         14
-      ]
+      ],
+      "note": "built in: its Def carries the one fixed picture, the body Def only what moves"
     }
   },
   "order": [
-    "magazine",
     "hammer",
     "bolt",
     "trigger",
@@ -175,40 +175,20 @@
   ],
   "allowGaps": [
     [
-      "g_henry_magazine",
-      "g_henry_hammer"
-    ],
-    [
       "g_henry_body",
       "g_henry_hammer"
-    ],
-    [
-      "g_henry_magazine",
-      "g_henry_bolt"
     ],
     [
       "g_henry_body",
       "g_henry_bolt"
     ],
     [
-      "g_henry_magazine",
-      "g_henry_trigger"
-    ],
-    [
       "g_henry_body",
       "g_henry_trigger"
     ],
     [
-      "g_henry_magazine",
-      "g_henry_lever"
-    ],
-    [
       "g_henry_body",
       "g_henry_lever"
-    ],
-    [
-      "g_henry_magazine",
-      "g_henry_body"
     ],
     [
       "g_henry_hammer",
@@ -316,7 +296,6 @@
     47
   ],
   "layers": {
-    "magazine": 1.0,
     "hammer": 2.0,
     "bolt": 3.0,
     "trigger": 4.0,

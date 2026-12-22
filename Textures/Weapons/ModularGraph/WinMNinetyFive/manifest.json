@@ -2,8 +2,8 @@
   "weapon": "WinMNinetyFive",
   "source": "ArtSource/WinMNinetyFiveVector/winmninetyfive.svg",
   "canvas_px": [
-    3013,
-    621
+    2733,
+    498
   ],
   "scale_px_per_cm": 24.04592,
   "picatinny_pitch_px": 24.0,
@@ -22,7 +22,7 @@
       "w": 2537,
       "h": 388,
       "method": "K",
-      "notes": "legacy shapes [42, 43, 44, 45, 47, 48, 50, 59, 71, 81, 84, 108, 114, 117, 118, 119, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 140, 141, 142, 143, 148, 149]"
+      "notes": "legacy shapes [42, 43, 44, 45, 47, 48, 50, 59, 71, 81, 84, 87, 88, 91, 108, 114, 117, 118, 119, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 140, 141, 142, 143, 148, 149]"
     },
     "g_winmninetyfive_bolt": {
       "file": "HDG_WinMNinetyFive_Bolt.png",
@@ -53,12 +53,12 @@
     },
     "g_winmninetyfive_magazine": {
       "file": "HDG_WinMNinetyFive_Magazine.png",
-      "x": 310,
-      "y": 108,
-      "w": 850,
-      "h": 285,
+      "x": 924,
+      "y": 160,
+      "w": 236,
+      "h": 95,
       "method": "K",
-      "notes": "legacy shapes [57, 87, 88, 91]"
+      "notes": "legacy shapes [57]"
     },
     "g_winmninetyfive_sling_loop_front": {
       "file": "HDG_WinMNinetyFive_SlingLoopFront.png",

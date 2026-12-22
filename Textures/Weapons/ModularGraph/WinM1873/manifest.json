@@ -22,7 +22,7 @@
       "w": 2724,
       "h": 511,
       "method": "K",
-      "notes": "legacy shapes [12, 14, 15, 16, 17, 18, 20, 30, 34, 38, 39, 47, 49, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
+      "notes": "legacy shapes [9, 11, 12, 14, 15, 16, 17, 18, 20, 27, 28, 30, 34, 38, 39, 47, 49, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
     },
     "g_winm1873_bolt": {
       "file": "HDG_WinM1873_Bolt.png",
@@ -50,15 +50,6 @@
       "h": 264,
       "method": "K",
       "notes": "legacy shapes [40]"
-    },
-    "g_winm1873_magazine": {
-      "file": "HDG_WinM1873_Magazine.png",
-      "x": 673,
-      "y": 74,
-      "w": 2148,
-      "h": 202,
-      "method": "K",
-      "notes": "legacy shapes [9, 11, 27, 28]"
     },
     "g_winm1873_trigger": {
       "file": "HDG_WinM1873_Trigger.png",

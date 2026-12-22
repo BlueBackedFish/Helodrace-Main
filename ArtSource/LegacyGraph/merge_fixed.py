@@ -13,7 +13,8 @@ many pixels do not force another picture.
 
 ``--defs`` after ``art``: writes the new pictures and draw order into GraphParts_<Family>.xml; everything else there stays.
 
-A built-in magazine's Def must have a picture, so it takes the far fixed one (part "magazine"). ``front_boxes`` and
+A built-in magazine's Def must have a picture, so it takes the far fixed one (part "magazine"), or with ``picture`` "body"
+in the spec the only fixed one, and the body's Def then holds just the moving parts. ``front_boxes`` and
 ``front_layer`` in the spec (M1903): the shapes of ``body`` also stand in front of the bolt inside those boxes.
 Run it once on a separated drawing: a spec script (M1941 build_spec.py, Henry make_henry.py, WinM1873 finish_art.py,
 wog_auto.py anim-spec) writes the separated parts again, and needs its art, its Defs and this after it.
@@ -399,6 +400,8 @@ def write_defs(family):
             rows += re.findall(r"<(?:rotation|motion|pivot|swing|travel)>[^<]*</\w+>", old[name])
         return "      <li>\n" + "".join("        %s\n" % r for r in rows) + "      </li>\n"
 
+    shared = spec["parts"]["magazine"].get("picture")
+
     def block(part):
         slot = re.search(r"<slot>(\w+)</slot>", part)
         for field in ("layers", "liftedLayers") if slot else ():
@@ -409,9 +412,9 @@ def write_defs(family):
             if slot.group(1) == "magazine" and not spec["parts"]["magazine"].get("fixed"):
                 new = re.sub(r"<layer>[^<]*<", "<layer>%g<" % spec["layers"]["magazine"], m.group(1))
             elif slot.group(1) == "magazine":
-                new = layer("magazine", old)
+                new = layer(shared or "magazine", old)
             else:
-                new = "".join(layer(n, old) for n in spec["order"] if n != "magazine"
+                new = "".join(layer(n, old) for n in spec["order"] if n not in ("magazine", shared)
                               and bool(spec["parts"].get(n, {}).get("lifted")) == (field == "liftedLayers"))
             part = part[:m.start(1)] + new + part[m.end(1):]
         return part

@@ -96,6 +96,8 @@ class Spec:
     ``front_boxes``), ``body_draw_kra`` (``draw_kra`` of the body) and ``layers`` {part: draw order in the game}.
     ``cuts`` [{shapes, boxes}]: of these shapes only what lies in the boxes (canvas px) is drawn: a bolt that shows
     above the receiver's rail and in its slot can then lie over the receiver, joined with what lies over it anyway.
+    A built-in magazine with ``picture`` "body" has no picture of its own: its Def carries the body's (``box_shapes``: its
+    shapes, for its size only).
     """
 
     def __init__(self, family):
@@ -197,7 +199,8 @@ def layout(spec, shapes):
     top = min(b[1] for b in bbox.values())
     bottom = max(b[3] for b in bbox.values())
     bore_y = round(MARGIN + (by - top) * k)
-    w = round(BUTT_X + spec["length_cm"] * PX_PER_CM + 100)
+    right = max(b[2] for b in bbox.values()) - spec["span_kra"][0]   # a muzzle brake may stand past the published length
+    w = round(BUTT_X + max(spec["length_cm"] * PX_PER_CM + 100, right * k + MARGIN))
     h = round(bore_y + (bottom - by) * k + MARGIN)
     return bore_y, (w, h)
 
@@ -684,7 +687,7 @@ def _round_part(info, subs):
 def _part_box(spec, name):
     boxes = shape_boxes(spec)
     p = spec["parts"][name]
-    b = [boxes[n] for n in p.get("shapes", [])]
+    b = [boxes[n] for n in p.get("shapes", []) + p.get("box_shapes", [])]
     b += [added_box(r) for r in p.get("draw_kra", [])]
     b = np.array(b)
     return [b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()]

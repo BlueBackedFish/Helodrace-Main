@@ -1,8 +1,8 @@
 """Merge the M1D Hartwell's fixed pictures and write its body part Def and item icon.
 
 The body is the M1 Hartwell's (Defs/GreatWar/ModularGraph/GraphParts_M1Rifle.xml, family M1Rifle) with two pictures of
-its own: the M1's fixed parts merged with the scope (behind the moving parts) and with the cheek pad and flash hider (in
-front), from the separate pictures in ``parts`` here (svg_extract.py of m1d.svg) and in ArtSource/M1RifleVector/parts. The
+its own: the whole scope with the receiver's far wall (behind the moving parts) and the other fixed parts with the cheek
+pad and flash hider (in front), from the separate pictures in ``parts`` here (svg_extract.py of m1d.svg) and in ArtSource/M1RifleVector/parts. The
 moving parts, the en-bloc clip and the reload clips are the M1's. Run again after changing the M1's body part.
 
 Usage:
@@ -41,9 +41,9 @@ def main():
         own[key[len("g_m1d_"):]] = (Image.open(os.path.join(HERE, "parts", e["file"])).convert("RGBA"), (e["x"], e["y"]))
     tex = os.path.join(TEXTURES, "Weapons", "ModularGraph", "M1D")
     front = [name for name in m1_body.BODY if name not in ("HandguardRear", "ReceiverUpper", "HandguardFront", "GasSystem", "SlingSwivels")]
-    merged = {   # bottom first: the scope stands left of the gun; the pad lies on the stock, the hider on the gas cylinder
-        "ReceiverInner": [own["scope"], *m1_body.pictures(m1_body.INNER)],
-        "Body": [*m1_body.pictures({n: m1_body.BODY[n] for n in front}), own["cheekpad"],
+    merged = {   # bottom first: the scope stands left of the gun, and is kept whole; the pad lies on the stock, the hider on the gas cylinder
+        "ReceiverInner": [*m1_body.opening(True), own["scope"]],
+        "Body": [*m1_body.opening(False), *m1_body.pictures({n: m1_body.BODY[n] for n in front}), own["cheekpad"],
                  *m1_body.pictures({n: at for n, at in m1_body.BODY.items() if n not in front}), own["flash_hider"]]}
     manifest["parts"] = {}
     for name, pics in merged.items():
