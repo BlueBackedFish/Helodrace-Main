@@ -1,0 +1,136 @@
+{
+ "name": "M3A3 Bradley",
+ "source": {
+  "path": "C:/Users/human/Downloads/Dagor-Asset-Explorer-1.0.0/Dagor-Asset-Explorer-1.0.0/ext/m3a3_bradley_0.obj",
+  "sha256": "8cf128f1c44037f3caff8db7104a83ff6c6e70b05d06a1e89dbe5b5ab420b813",
+  "forward": "x",
+  "up": "y"
+ },
+ "rigs": [
+  {
+   "id": "turret",
+   "pivot": [
+    -0.17,
+    0.2,
+    1.75
+   ],
+   "groups": "^(bone_|gun_barrel|mg_twin|hatch_0[23]|antenna|roll_|rocket|ex_armor_03|ex_decor_0[123])"
+  },
+  {
+   "id": "gun",
+   "parent": "turret",
+   "pivot": [
+    -0.2,
+    -0.3,
+    2.14
+   ],
+   "groups": "^(bone_gun|gun_barrel|mg_twin|roll_01)"
+  }
+ ],
+ "rules": {
+  "^turret_inside": {
+   "drop": true,
+   "why": "내부"
+  },
+  "^track_": {
+   "op": "track"
+  },
+  "^hatch_0[1235]#0$": {
+   "op": "hull"
+  },
+  "^bone_turret#0$": {
+   "tolerance": 0.012,
+   "budget": 2
+  },
+  "^@root#(3|10|11|15|16|18|19)$": {
+   "tone": 7,
+   "why": "측면 장갑: 차체보다 밝은 판"
+  },
+  "^@root#(22|23)$": {
+   "tone": 2,
+   "why": "측면 배기 그릴"
+  },
+  "^@root#(4|6|124)$": {
+   "tone": 3,
+   "why": "후방 램프"
+  },
+  "^@root#27$|^hatch_06#0$": {
+   "border": 1
+  },
+  "^ex_lantern_[lr]_01#0$": {
+   "op": "box",
+   "why": "좌우 전조등 하우징을 같은 상자로"
+  }
+ },
+ "regions": [
+  {
+   "part": "^@root#(22|23)$",
+   "box": [
+    [
+     -2,
+     -0.5,
+     1.06
+    ],
+    [
+     2,
+     0.13,
+     1.6
+    ]
+   ],
+   "pattern": "stripes",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "period": 1,
+   "tones": [
+    [
+     "paint",
+     2
+    ],
+    [
+     "paint",
+     0
+    ]
+   ]
+  },
+  {
+   "part": "^@root#(0|26|46|136)$",
+   "normal": [
+    0,
+    0,
+    1
+   ],
+   "box": [
+    [
+     -0.55,
+     -1.42,
+     1.7
+    ],
+    [
+     0.19,
+     -0.7,
+     1.95
+    ]
+   ],
+   "pattern": "stripes",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "period": 1,
+   "tones": [
+    [
+     "dark",
+     3
+    ],
+    [
+     "dark",
+     6
+    ]
+   ]
+  }
+ ]
+}

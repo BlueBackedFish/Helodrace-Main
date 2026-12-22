@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "name": "blockbench16",
+ "about": "low-poly-m3a3-bradley 실측(pairs/m3a3_bradley/report.json)에서 정한 공통 규격. 모든 부품은 이 규격으로 저장하고 이식한다.",
+ "scale": 0.875,
+ "px": 0.0625,
+ "snap": {"mesh": 0.015625, "primitive": 0.03125},
+ "chart_angle": 11,
+ "segments": [[0.45, 16], [0.15, 12], [0, 8]],
+ "rings": 7,
+ "keep": {"longest": 0.11, "second": 0.045, "rod_length": 0.7, "flush": 0.03, "flush_area": 0.12, "visible": 0.04, "wire": 0.8, "wire_length": 0.6},
+ "fit": {"cylinder": 0.035, "box": 0.86, "hull": 0.02, "hull_fill": 0.12, "small": 0.6, "deviation": 0.016},
+ "detail": {"longest": 0.05, "distance": 0.045, "coverage": 0.3, "min_chart_area": 0.05, "tone": -1},
+ "limits": {"triangles_per_vehicle": 24000, "triangles_per_part": 400, "tone_gap": [1, 3], "contact_gap_px": 0.5, "sink_px": [0, 2], "buried": 0.35, "scale_tolerance": 0.12, "density_tolerance": 0.05},
+ "palette": {
+  "paint": [[50,55,52],[56,63,58],[60,67,62],[63,71,66],[65,70,67],[67,73,69],[71,77,73],[76,83,78],[79,85,81],[83,98,87]],
+  "dark": [[12,12,12],[29,29,29],[33,33,33],[37,37,37],[40,40,40],[46,47,47],[54,54,54]],
+  "glass": [[33,33,33],[54,61,57],[91,188,244]],
+  "lamp": [[244,134,134],[248,221,114],[200,205,205]]
+ },
+ "roles": {
+  "lamp":    {"ramp": "lamp", "tone": 2, "match": ["@headlight"]},
+  "glass":   {"ramp": "glass", "tone": 0, "match": ["@optic", "@dynamic_glass"]},
+  "track":   {"ramp": "dark", "tone": 4, "match": ["^track_"]},
+  "wheel":   {"ramp": "paint", "tone": 0, "match": ["^wheel_[lr]_\\d"]},
+  "sprocket":{"ramp": "paint", "tone": 8, "match": ["^wheel_"]},
+  "running": {"ramp": "paint", "tone": 1, "match": ["^suspension_"]},
+  "barrel":  {"ramp": "dark", "tone": 6, "match": ["^gun_barrel", "^mg_"]},
+  "antenna": {"ramp": "dark", "tone": 3, "match": ["^antenna"]},
+  "skirt":   {"ramp": "paint", "tone": 2, "match": ["^ex_armor_[lr]_"]},
+  "turret":  {"ramp": "paint", "tone": 3, "match": ["^bone_turret", "^bone_gun", "^turret_"]},
+  "equip":   {"ramp": "paint", "tone": 5, "match": ["^hatch", "^ex_", "^roll", "^rocket", "^bone_"]},
+    "hull":    {"ramp": "paint", "tone": 4, "match": ["."]}
+ }
+}

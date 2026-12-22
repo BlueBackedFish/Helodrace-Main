@@ -1,0 +1,6 @@
+{
+ "reference": {"path": "C:/Users/human/Downloads/low-poly-m3a3-bradley/source/model.gltf", "front": "-z", "ignore_bones": ["bone52", "bone63", "bone61"], "ignore_nodes": [113, 140, 143]},
+ "source": {"path": "C:/Users/human/Downloads/Dagor-Asset-Explorer-1.0.0/Dagor-Asset-Explorer-1.0.0/ext/m3a3_bradley_0.obj", "sha256": "8cf128f1c44037f3caff8db7104a83ff6c6e70b05d06a1e89dbe5b5ab420b813", "forward": "x", "up": "y", "ignore_groups": "^antenna|^turret_inside"},
+ "landmarks": [[[1, 25], "^wheel_[lr]_01"], [[3, 26], "^wheel_[lr]_02"], [[4, 27], "^wheel_[lr]_03"], [[5, 32], "^wheel_[lr]_04"], [[6, 29], "^wheel_[lr]_05"], [[7, 28], "^wheel_[lr]_06"]],
+ "extents": {"차체 길이": [[48], "^@root", 1], "장갑 폭": [[221, 222], "^ex_armor_[lr]", 0], "보기륜 지름": [[3], "^wheel_l_02", 2], "포탑 지붕 높이(지면부터)": [[0, 88], "^track_|^bone_gun", 2]}
+}
