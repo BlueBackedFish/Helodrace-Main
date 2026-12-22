@@ -2,8 +2,8 @@
   "weapon": "M2Carbine",
   "source": "ArtSource/M2CarbineVector/m2carbine.svg",
   "canvas_px": [
-    2374,
-    529
+    2378,
+    585
   ],
   "scale_px_per_cm": 24.04592,
   "picatinny_pitch_px": 24.0,
@@ -24,6 +24,15 @@
       "method": "K",
       "notes": "legacy shapes [21, 25, 44, 46, 56, 73, 78, 79, 80, 85, 86, 88, 90, 91, 92, 93, 95, 96, 100, 101, 102]"
     },
+    "g_m2carbine_bolt": {
+      "file": "HDG_M2Carbine_Bolt.png",
+      "x": 978,
+      "y": 91,
+      "w": 198,
+      "h": 45,
+      "method": "K",
+      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72]"
+    },
     "g_m2carbine_fixed_1": {
       "file": "HDG_M2Carbine_Fixed1.png",
       "x": 810,
@@ -31,7 +40,7 @@
       "w": 1470,
       "h": 111,
       "method": "K",
-      "notes": "legacy shapes [23, 58, 62, 63, 64, 65, 81, 82, 83, 27, 28]"
+      "notes": "legacy shapes [23, 58, 62, 63, 64, 65, 81, 82, 83, 27, 28, 'added']"
     },
     "g_m2carbine_magazine": {
       "file": "HDG_M2Carbine_Magazine.png",
@@ -44,12 +53,12 @@
     },
     "g_m2carbine_operating_slide": {
       "file": "HDG_M2Carbine_OperatingSlide.png",
-      "x": 978,
+      "x": 1098,
       "y": 74,
-      "w": 551,
+      "w": 431,
       "h": 98,
       "method": "K",
-      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72, 94]"
+      "notes": "legacy shapes [94]"
     },
     "g_m2carbine_trigger": {
       "file": "HDG_M2Carbine_Trigger.png",

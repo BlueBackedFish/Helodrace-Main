@@ -48,6 +48,10 @@
     {
       "name": "bolt_back",
       "move": {
+        "g_m1a1carbine_bolt": [
+          -134.7,
+          0
+        ],
         "g_m1a1carbine_operating_slide": [
           -134.7,
           0
@@ -80,13 +84,17 @@
       "method": "K",
       "notes": "legacy shapes [35]"
     },
+    "g_m1a1carbine_bolt": {
+      "method": "K",
+      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72]"
+    },
     "g_m1a1carbine_fixed_1": {
       "method": "K",
-      "notes": "legacy shapes [23, 59, 61, 62, 63, 64, 65, 81, 82, 83, 27, 28]"
+      "notes": "legacy shapes [23, 59, 61, 62, 63, 64, 65, 81, 82, 83, 27, 28, 'added']"
     },
     "g_m1a1carbine_operating_slide": {
       "method": "K",
-      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72, 112]"
+      "notes": "legacy shapes [112]"
     },
     "g_m1a1carbine_body": {
       "method": "K",
@@ -97,6 +105,7 @@
     "default": [
       "g_m1a1carbine_magazine",
       "g_m1a1carbine_trigger",
+      "g_m1a1carbine_bolt",
       "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_operating_slide",
       "g_m1a1carbine_body"
@@ -143,6 +152,26 @@
     [
       "g_m1a1carbine_trigger",
       "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_bolt"
+    ],
+    [
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_bolt"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_bolt"
+    ],
+    [
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_bolt"
+    ],
+    [
+      "g_m1a1carbine_operating_slide",
+      "g_m1a1carbine_bolt"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"

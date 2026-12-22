@@ -32,6 +32,13 @@
         <pivot>925.2,205.5</pivot>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Bolt</texPath>
+        <offset>975,91</offset>
+        <size>199,45</size>
+        <layer>4.5</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed1</texPath>
         <offset>808,58</offset>
         <size>1470,110</size>
@@ -39,8 +46,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_OperatingSlide</texPath>
-        <offset>975,74</offset>
-        <size>551,98</size>
+        <offset>1096,74</offset>
+        <size>430,98</size>
         <layer>8</layer>
         <motion>BoltCarrier</motion>
       </li>

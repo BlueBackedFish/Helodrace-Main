@@ -223,7 +223,7 @@
         205.5
       ]
     },
-    "operating_slide": {
+    "bolt": {
       "shapes": [
         66,
         67,
@@ -231,12 +231,10 @@
         69,
         70,
         71,
-        72,
-        94
+        72
       ],
-      "z": "above",
       "motion": "BoltCarrier",
-      "note": "the bolt and the operating slide, which run together"
+      "note": "behind the receiver: only its top shows, and it goes into the bridge as it runs back"
     },
     "fixed_1": {
       "shapes": [
@@ -252,12 +250,34 @@
         27,
         28
       ],
-      "note": "the barrel with the front sight, and the whole receiver"
+      "note": "the barrel with the front sight, and the whole receiver",
+      "draw_kra": [
+        {
+          "rect": [
+            867.5,
+            111.5,
+            247,
+            8.5
+          ],
+          "rx": 4,
+          "fill": "#27282a",
+          "note": "the groove in the receiver side (its floor lies behind the bolt in the model, so the bolt showed through)"
+        }
+      ]
+    },
+    "operating_slide": {
+      "shapes": [
+        94
+      ],
+      "z": "above",
+      "motion": "BoltCarrier",
+      "note": "the operating slide with its handle"
     }
   },
   "order": [
     "magazine",
     "trigger",
+    "bolt",
     "fixed_1",
     "operating_slide",
     "body"
@@ -302,12 +322,33 @@
     [
       "g_m2carbine_trigger",
       "g_m2carbine_operating_slide"
+    ],
+    [
+      "g_m2carbine_fixed_1",
+      "g_m2carbine_bolt"
+    ],
+    [
+      "g_m2carbine_body",
+      "g_m2carbine_bolt"
+    ],
+    [
+      "g_m2carbine_magazine",
+      "g_m2carbine_bolt"
+    ],
+    [
+      "g_m2carbine_trigger",
+      "g_m2carbine_bolt"
+    ],
+    [
+      "g_m2carbine_operating_slide",
+      "g_m2carbine_bolt"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
   "layers": {
     "magazine": 2.0,
     "trigger": 4.0,
+    "bolt": 4.5,
     "fixed_1": 5.0,
     "operating_slide": 8.0,
     "body": 9.0
@@ -355,42 +396,6 @@
     "98": "never seen: barrel_band2",
     "99": "never seen: barrel_band_nut"
   },
-  "cuts": [
-    {
-      "shapes": [
-        66,
-        67,
-        68,
-        69,
-        70,
-        71,
-        72
-      ],
-      "boxes": [
-        [
-          900,
-          91,
-          1400,
-          103
-        ],
-        [
-          900,
-          110,
-          1400,
-          119
-        ]
-      ],
-      "note": "the bolt lies over the receiver: only what shows above its rail and in its slot"
-    }
-  ],
-  "front_boxes": [
-    [
-      790,
-      60,
-      963,
-      170
-    ]
-  ],
   "shape_order": [
     0,
     1,
@@ -439,13 +444,7 @@
     79,
     80,
     81,
-    [
-      81
-    ],
     82,
-    [
-      82
-    ],
     83,
     85,
     86,
