@@ -1,4 +1,4 @@
-"""Write the M1A1 Harrington graph part Defs from Textures/Weapons/ModularGraph/M1A1SMG/manifest.json.
+"""Write the M1A1 Harrington graph part Defs from ArtSource/FullTextures/Weapons/ModularGraph/M1A1SMG/manifest.json.
 
 Image offsets and sizes come from the extraction manifest so the Defs stay in step with the
 vector source (build_svg.py). Sockets, links, draw layers, the magazine stack and part stats are
@@ -21,7 +21,7 @@ from build_svg import LOOPS  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph", "GraphParts_M1A1SMG.xml")
 TEX = "Weapons/ModularGraph/M1A1SMG/"
-MANIFEST = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M1A1SMG", "manifest.json")
+MANIFEST = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M1A1SMG", "manifest.json")
 FAMILY = "M1A1SMG"
 
 # .45 ACP round: the vertical 256 px bullet art (bullet box 115,91,26,66) turned 90 degrees; 74 px is

@@ -1,4 +1,4 @@
-"""Write the M14 graph part Defs from Textures/Weapons/ModularGraph/M14/manifest.json.
+"""Write the M14 graph part Defs from ArtSource/FullTextures/Weapons/ModularGraph/M14/manifest.json.
 
 Image offsets and sizes come from the extraction manifest so the Defs stay in step with the
 vector source. Sockets, links, draw layers, magazine stacks and part stats are declared below.
@@ -18,7 +18,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M14.xml")
 TEX = "Weapons/ModularGraph/M14/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M14")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M14")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 # Existing vertical 7.62x51mm bullet textures (256x256, bullet bbox 115,46,26,143) tightly cropped and rotated 90 deg.
 # Real 7.62x51mm at 24.04592 px/cm is 171x29 px; 166x28 px (~97% of real scale) fits cleanly inside both the

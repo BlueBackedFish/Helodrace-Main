@@ -1,4 +1,4 @@
-"""Write the M3A1 Grease Gun graph part Defs from Textures/Weapons/ModularGraph/M3A1SMG/manifest.json.
+"""Write the M3A1 Grease Gun graph part Defs from ArtSource/FullTextures/Weapons/ModularGraph/M3A1SMG/manifest.json.
 
 Image offsets and sizes come from the extraction manifest so the Defs stay in step with the
 vector source (build_svg.py). Canvas: 2050 x 960, 24.04592 px/cm, bore at y 240.
@@ -20,7 +20,7 @@ from build_svg import LOOPS  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph", "GraphParts_M3A1SMG.xml")
 TEX = "Weapons/ModularGraph/M3A1SMG/"
-MANIFEST = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M3A1SMG", "manifest.json")
+MANIFEST = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M3A1SMG", "manifest.json")
 FAMILY = "M3A1SMG"
 
 ROUND_DRAW_SIZE = (29, 74)

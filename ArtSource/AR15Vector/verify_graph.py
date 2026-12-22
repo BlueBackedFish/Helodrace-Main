@@ -20,8 +20,11 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
+
+from publish_textures import full_path  # noqa: E402
+
 DEFS = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
-TEXTURES = os.path.join(REPO, "Textures")
 
 
 def pt(text):
@@ -125,7 +128,7 @@ def render(nodes, path, scale=0.5, edge=3):
     canvas = Image.new("RGBA", (int(2600 * scale), int((760 + 120) * scale)), (158, 163, 153, 255))
     images = []
     for _, layer, shift in items:
-        im = Image.open(os.path.join(TEXTURES, layer["tex"] + ".png")).convert("RGBA")
+        im = Image.open(full_path(layer["tex"])).convert("RGBA")
         w, h = max(1, round(layer["size"][0] * scale)), max(1, round(layer["size"][1] * scale))
         im = im.resize((w, h), Image.LANCZOS)
         pos = (round((layer["offset"][0] + shift[0]) * scale), round((layer["offset"][1] + shift[1]) * scale + 20 + 120 * scale))

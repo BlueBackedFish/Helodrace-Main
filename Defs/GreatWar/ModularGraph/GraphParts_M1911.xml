@@ -85,7 +85,7 @@
         <offset>158,120</offset>
         <size>489,26</size>
         <layer>14.5</layer>
-        <sourceRect>0,72,489,26</sourceRect>
+        <sourceRect>0,29,196,10</sourceRect>
         <motion>BoltCarrier</motion>
       </li>
       <li>
@@ -93,7 +93,7 @@
         <offset>158,48</offset>
         <size>489,72</size>
         <layer>17</layer>
-        <sourceRect>0,0,489,72</sourceRect>
+        <sourceRect>0,0,196,29</sourceRect>
         <motion>BoltCarrier</motion>
       </li>
     </layers>

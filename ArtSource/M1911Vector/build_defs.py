@@ -1,4 +1,4 @@
-"""Write the modular M1911 graph part Defs from Textures/Weapons/ModularGraph/M1911/manifest.json.
+"""Write the modular M1911 graph part Defs from ArtSource/FullTextures/Weapons/ModularGraph/M1911/manifest.json.
 
 Image offsets and sizes come from the WOG-traced extraction manifest so the Defs stay in step with
 ArtSource/M1911Vector/wog/m1911_traced.svg. Sockets, links, draw layers, moving parts (slide,
@@ -22,7 +22,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph", "GraphParts_M1911.xml")
 TEX = "Weapons/ModularGraph/M1911/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M1911")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M1911")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "M1911"
 

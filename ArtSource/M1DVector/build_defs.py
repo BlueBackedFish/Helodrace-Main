@@ -26,7 +26,7 @@ import merge_body as m1_body  # noqa: E402
 from build_svg import BORE_Y, MUZZLE_X  # noqa: E402
 
 GRAPH = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph")
-TEXTURES = os.path.join(REPO, "Textures")
+TEXTURES = os.path.join(REPO, "ArtSource", "FullTextures")
 OUT = os.path.join(GRAPH, "GraphParts_M1D.xml")
 ICON_WIDTH = 1002    # the in-game picture is 1.14 cells wide with its outline; shrunk to one cell the gun is this wide
 DESCRIPTION = ("An M1 Hartwell fitted out for the marksman. A block on the barrel carries a low-power telescope to the left of "

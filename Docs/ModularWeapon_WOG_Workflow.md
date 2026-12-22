@@ -40,7 +40,8 @@
 | 풀어 둔 모델 | 저장소 밖 작업 폴더 `<scratch>/wog/<모델>` (`wog_extract.py`로 푼다) |
 | 빌드 작업 폴더 | 저장소 밖 `<scratch>/auto/<이름>` |
 | 총별 원본 | `ArtSource/<Family>Vector/` — `wog_map.json`, `dimensions.json`, `anim_spec.json`, `wog/<family>_traced.svg`, `review/` |
-| 생성물 | `Textures/Weapons/ModularGraph/<Family>/`, `Defs/.../ModularGraph/GraphParts_<Family>.xml`, `Animations/GraphAnims_<Family>.xml`, `Docs/LegacyGunAnimation/<Family>.md/.png` |
+| 원본 크기 그림 | `ArtSource/FullTextures/Weapons/ModularGraph/<Family>/` (`manifest.json` 포함). 고친 뒤 `python3 -P ArtSource/LegacyGraph/publish_textures.py <Family>`로 게임 그림을 만든다 |
+| 생성물 | `Textures/Weapons/ModularGraph/<Family>/`(원본의 0.4배), `Defs/.../ModularGraph/GraphParts_<Family>.xml`, `Animations/GraphAnims_<Family>.xml`, `Docs/LegacyGunAnimation/<Family>.md/.png` |
 | 캔버스 축척 | 24.05 px/cm (`PX_PER_CM`) |
 
 도구는 모두 `ArtSource/LegacyGraph/`에 있다.
@@ -54,6 +55,7 @@
 | `metal_tone.py` | 금속 마감 사다리(`parkerized`, `blued`) |
 | `legacy_anim.py` | `anim_spec.json`에서 텍스처(`art`), Def·아이콘·클립(`defs`), 검수 문서(`brief`)를 만든다 |
 | `graph_defs_common.py` | 파츠 Def XML 쓰기(`layers`, `liftedLayers`, 탄창 탄 쌓기, 부모 연결) |
+| `publish_textures.py` | 원본 크기 그림을 게임 배율(0.4배)로 줄여 `Textures/`에 쓴다. `--check`는 둘이 맞는지만 본다 |
 | `check_art.py`, `selftest.py` | 그림 검사, 도구 자체 시험 |
 
 ---
@@ -179,6 +181,7 @@ PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/merge_fixed.py <Family> --defs
 | 검사 | 명령 | 기준 |
 |---|---|---|
 | 그림 | `legacy_anim art`에 포함 | 실패 0. 구형 실루엣 IoU는 참고값(형식이 다르면 낮다) |
+| 게임 그림 | `python3 -P ArtSource/LegacyGraph/publish_textures.py <Family> --check` | 차이 0 |
 | 도구 | `PYTHONUTF8=1 python -I -B ArtSource/LegacyGraph/selftest.py` | 실패 0 |
 | 게임 | 아래 | FAIL 0, `COMPLETE`, PASS 수가 줄지 않음(줄면 이유를 적는다) |
 

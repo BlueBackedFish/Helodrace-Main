@@ -11,6 +11,8 @@ import json
 import os
 from xml.sax.saxutils import escape
 
+from publish_textures import game_rect
+
 
 def L(part_key, role, motion=None, pivot=None, sourceRect=None, rotation=0.0, offsetAdjust=(0, 0), swing=None, travel=None):
     """One drawn layer: manifest key, draw-order role, optional motion, pivot, swing (degrees) and
@@ -52,7 +54,7 @@ def ar15_grip(texture, seat):
     repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     with open(os.path.join(repo, "ArtSource", "AR15Vector", "manifest.json"), encoding="utf-8") as f:
         entry = next(p for p in json.load(f)["parts"] if p["texture"] == texture)
-    path = os.path.join(repo, "Textures", "Weapons", "ModularGraph", "AR15", texture + ".png")
+    path = os.path.join(repo, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15", texture + ".png")
     return path, (entry["x"] + seat[0] - 700, entry["y"] + seat[1] - 330)
 
 
@@ -84,6 +86,7 @@ def _write_layers(lines, field, layers, manifest_parts, tex, layer_order):
         if lay.get("rotation"):
             lines.append(f'        <rotation>{lay["rotation"]:g}</rotation>')
         if sr:
+            sr = game_rect(sr)
             lines.append(f'        <sourceRect>{sr[0]:g},{sr[1]:g},{sr[2]:g},{sr[3]:g}</sourceRect>')
         if lay.get("motion"):
             lines.append(f'        <motion>{lay["motion"]}</motion>')

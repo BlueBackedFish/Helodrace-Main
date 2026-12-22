@@ -1,5 +1,5 @@
 """Write the modular M60E3 general-purpose machine gun graph part Defs from
-Textures/Weapons/ModularGraph/M60E3/manifest.json.
+ArtSource/FullTextures/Weapons/ModularGraph/M60E3/manifest.json.
 
 Image offsets and sizes come from the WOG-traced extraction manifest so the Defs stay in step with
 ArtSource/M60E3Vector/wog/m60e3_traced.svg (base M60 traced from WOG m60 + M60E3 vertical foregrip
@@ -22,7 +22,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ColdWar", "ModularGraph", "GraphParts_M60E3.xml")
 TEX = "Weapons/ModularGraph/M60E3/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M60E3")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M60E3")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "M60E3"
 

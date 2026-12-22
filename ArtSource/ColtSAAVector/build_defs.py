@@ -1,5 +1,5 @@
 """Write the modular Ironfang SAA (Colt Single Action Army) graph part Defs from
-Textures/Weapons/ModularGraph/ColtSAA/manifest.json.
+ArtSource/FullTextures/Weapons/ModularGraph/ColtSAA/manifest.json.
 
 Usage:
     python -I ArtSource/ColtSAAVector/build_defs.py
@@ -18,7 +18,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "WildWest", "ModularGraph", "GraphParts_ColtSAA.xml")
 TEX = "Weapons/ModularGraph/ColtSAA/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "ColtSAA")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "ColtSAA")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "ColtSAA"
 

@@ -51,7 +51,7 @@
   - 파츠 그룹: `inkscape:label` = manifest 파츠 키(`g_<family>_<part>`). 조립 위치에 그린다. 여러 층이 필요한 파츠(위·아래 조각, 슬라이드 UP/DOWN)는 하위 그룹으로 나누고 키를 따로 준다.
 - 표현: 평면 단색 면을 §4의 Z깊이 단계로 나눈다. 그라데이션·필터·블러 없음, **외곽선 없음**(`stroke` 없음, 경계는 명도 차이로). 색은 구형 그림에서 뽑은 팔레트(`palette.json`)를 쓰고 새 색을 만들 때는 이유를 적는다.
 - 그리는 방법: 구형 그림을 덮어 따라 그리되, 좌표는 §2·§5 값에 맞춘다. 반복 형상(톱니 홈, 리브, 나사, 레일 슬롯)은 스크립트로 생성한 `<use>`/경로로 넣는다. 색 영역 윤곽을 자동 추출하는 도구(§7)의 결과는 **초안**이며, 기준선 맞춤과 직교 보정 없이 그대로 쓰지 않는다.
-- 렌더: Inkscape로 그룹마다 따로 렌더해 알파 경계로 자르고 `Textures/Weapons/ModularGraph/<Family>/`와 `manifest.json`에 쓴다(AR-15 `extract_parts.py`와 같은 방식). PNG는 생성물이며 손으로 고치지 않는다.
+- 렌더: Inkscape로 그룹마다 따로 렌더해 알파 경계로 자르고 `ArtSource/FullTextures/Weapons/ModularGraph/<Family>/`와 그 안의 `manifest.json`에 쓴 뒤, `publish_textures.py`로 0.4배 게임 그림을 `Textures/Weapons/ModularGraph/<Family>/`에 만든다(AR-15 `extract_parts.py`와 같은 방식). PNG는 생성물이며 손으로 고치지 않는다.
 - 원본 보존: `.texture/...kra`, 구형 PNG는 읽기만 한다. 구형 게임 텍스처는 참조가 0이 된 Step에서 지운다.
 
 ## 4. 직교투영 규칙
@@ -95,7 +95,8 @@ AR-15·M14와 같은 구조를 따른다. **생성된 Def XML과 PNG를 손으�
 |---|---|---|
 | 뼈대 | `ArtSource/LegacyGraph/svg_scaffold.py <Family>` | `dimensions.json` → 빈 SVG(캔버스, `datums`, k 배율 `ref_legacy`, 파츠 그룹 이름) 생성. 이미 있는 SVG는 `datums`·`ref_*`만 갱신하고 파츠 그룹은 건드리지 않는다 |
 | 초안 추출(선택) | `ArtSource/LegacyGraph/trace_regions.py` | 구형 PNG의 색 영역을 팔레트로 양자화하고 윤곽 다각형을 SVG 초안으로 출력(numpy만 사용). 초안은 `draft_*` 레이어에만 넣는다 |
-| 렌더·자르기 | `ArtSource/<Family>Vector/extract_parts.py` (AR-15 것을 공용화한 `ArtSource/LegacyGraph/svg_extract.py` 호출) | 그룹별 렌더 → 알파 경계로 자르기 → `Textures/Weapons/ModularGraph/<Family>/` + `manifest.json` |
+| 렌더·자르기 | `ArtSource/<Family>Vector/extract_parts.py` (AR-15 것을 공용화한 `ArtSource/LegacyGraph/svg_extract.py` 호출) | 그룹별 렌더 → 알파 경계로 자르기 → `ArtSource/FullTextures/Weapons/ModularGraph/<Family>/` + `manifest.json` |
+| 게임 그림 | `ArtSource/LegacyGraph/publish_textures.py <Family>` | 원본 크기 그림 → 0.4배 → `Textures/Weapons/ModularGraph/<Family>/` |
 | Def 생성 | `ArtSource/<Family>Vector/build_defs.py` (`ArtSource/LegacyGraph/graph_defs_common.py` 사용) | 파츠 표 + manifest + `dimensions.json` → `Defs/ModernWar/ModularGraph/GraphParts_<Family>.xml` |
 | 3D 대조 | `wog_extract.py <모델> --out <폴더>`(UnityPy가 있는 Python으로 실행), `wog_sheet.py <Family> --wog <폴더> --out <폴더> [--svg-layer]` | WOG 모델을 그래프 배율·직교 측면으로 렌더하고 약실 기준으로 맞춰 전체 차이 그림, 부품별 겹침 타일(IoU, 상자 크기·위치 cm), 덧그리기용 윤곽 그림을 만든다. 부품 대응은 `ArtSource/<Family>Vector/wog_map.json` |
 | 3D 투영 그리기 | `wog_trace.py <Family> --wog <폴더> [--force] [--only g_a,g_b]` | `wog_map.json`의 `map`(부품 대응)·`trace`(재질별 깊이 5단 색, 부품별 재질, 탄두 구간, `cylinder`, 깊이로 나누는 `split`, 고정 순서 `order`)대로 파츠 그룹을 그리고, 그리는 순서(`assemblies.default`)와 `palette.json`을 다시 쓴다. 빈 그룹만 채우고 `--force`일 때 다시 그린다 |

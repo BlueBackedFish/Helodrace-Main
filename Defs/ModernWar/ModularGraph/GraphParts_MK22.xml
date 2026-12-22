@@ -150,14 +150,14 @@
         <offset>1333,323</offset>
         <size>897,94</size>
         <layer>3</layer>
-        <sourceRect>0,0,897,94</sourceRect>
+        <sourceRect>0,0,359,38</sourceRect>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Barrel</texPath>
         <offset>2230,323</offset>
         <size>605,94</size>
         <layer>3</layer>
-        <sourceRect>1019,0,605,94</sourceRect>
+        <sourceRect>408,0,242,38</sourceRect>
       </li>
     </layers>
     <parents>

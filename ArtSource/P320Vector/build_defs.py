@@ -1,7 +1,7 @@
 """Write the modular Sig Sauer P320 graph part Defs (33 parts: Compact RXP, M17 Tan,
 4.7" Full-Size, Threaded Barrels, 15/17/21/30rd Mags, Flat Trigger, ROMEO1PRO/RMR,
 SRD9 Suppressor, X300/TLR-7X/DBAL-PL, Flux Raider Black/Tan Chassis + Stock)
-from Textures/Weapons/ModularGraph/P320/manifest.json.
+from ArtSource/FullTextures/Weapons/ModularGraph/P320/manifest.json.
 
 Usage:
     python -I ArtSource/P320Vector/build_defs.py
@@ -20,7 +20,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_P320.xml")
 TEX = "Weapons/ModularGraph/P320/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "P320")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "P320")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "P320"
 

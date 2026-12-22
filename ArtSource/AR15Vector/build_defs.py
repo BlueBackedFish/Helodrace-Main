@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)  # python -I leaves the script's folder off the path
 import magazine_stack  # noqa: E402
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_AR15.xml")
 TEX = "Weapons/ModularGraph/AR15/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 # Every cartridge image is the same size; this one sizes the rounds in a magazine stack.
 STACK_ROUND = "HDG_AR15_Round_M855"
 FAMILY = "AR15"

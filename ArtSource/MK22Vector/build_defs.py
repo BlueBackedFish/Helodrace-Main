@@ -1,4 +1,4 @@
-"""Write the MK22 MRAD's graph part Defs, its clips and its item icon from Textures/Weapons/ModularGraph/MK22/manifest.json.
+"""Write the MK22 MRAD's graph part Defs, its clips and its item icon from ArtSource/FullTextures/Weapons/ModularGraph/MK22/manifest.json.
 
 Image offsets and sizes come from the traced drawing (mk22.svg, written by wog_auto.py build from wog_map.json).
 Points were read off that drawing or measured on the model (make_map.py: X, Y turn gun centimetres into canvas pixels).
@@ -21,7 +21,7 @@ from make_map import X, Y  # noqa: E402
 
 DEFS = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
 TEX = "Weapons/ModularGraph/MK22/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "MK22")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "MK22")
 FAMILY = "MK22"
 G = "g_mk22_"
 

@@ -1,4 +1,4 @@
-"""Write the M870's graph part Defs, its clips and its item icon from Textures/Weapons/ModularGraph/M870/manifest.json.
+"""Write the M870's graph part Defs, its clips and its item icon from ArtSource/FullTextures/Weapons/ModularGraph/M870/manifest.json.
 
 Image offsets and sizes come from the drawing (m870.svg, written by wog_auto.py build from wog_map.json).
 Points were measured on the model (make_map.py: X, Y turn gun centimetres into canvas pixels).
@@ -21,7 +21,7 @@ from make_map import HAMMER_PIN, LIFTER_PIN, RAIL_DOWN, RAIL_SLOTS, RAIL_TOP, ST
 
 DEFS = os.path.join(REPO, "Defs", "ColdWar", "ModularGraph")
 TEX = "Weapons/ModularGraph/M870/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M870")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M870")
 FAMILY = "M870"
 G = "g_m870_"
 with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:

@@ -394,21 +394,21 @@
         <offset>257,490</offset>
         <size>17,41</size>
         <layer>9</layer>
-        <sourceRect>0,212,17,41</sourceRect>
+        <sourceRect>0,85,7,16</sourceRect>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M14/HDG_M14_SlingSwivels</texPath>
         <offset>1862,278</offset>
         <size>96,8</size>
         <layer>9</layer>
-        <sourceRect>1605,0,96,8</sourceRect>
+        <sourceRect>642,0,38,3</sourceRect>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M14/HDG_M14_SlingSwivels</texPath>
         <offset>260,527</offset>
         <size>13,49</size>
         <layer>9.1</layer>
-        <sourceRect>3,249,13,49</sourceRect>
+        <sourceRect>1,100,5,19</sourceRect>
         <motion>SlingSwivel</motion>
         <pivot>266,533</pivot>
       </li>
@@ -417,7 +417,7 @@
         <offset>1862,282</offset>
         <size>13,46</size>
         <layer>9.1</layer>
-        <sourceRect>1605,4,13,46</sourceRect>
+        <sourceRect>642,2,5,18</sourceRect>
         <motion>SlingSwivel</motion>
         <pivot>1868,287.5</pivot>
       </li>
@@ -513,14 +513,14 @@
         <offset>784,173</offset>
         <size>56,201</size>
         <layer>13.8</layer>
-        <sourceRect>148,0,56,201</sourceRect>
+        <sourceRect>59,0,23,80</sourceRect>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M14/HDG_M14_EBR_ButtstockAdapter</texPath>
         <offset>636,173</offset>
         <size>148,201</size>
         <layer>14.5</layer>
-        <sourceRect>0,0,148,201</sourceRect>
+        <sourceRect>0,0,59,80</sourceRect>
       </li>
     </layers>
     <parents>

@@ -1,4 +1,4 @@
-"""Write the M107 graph part Defs and the item icon from Textures/Weapons/ModularGraph/M107/manifest.json.
+"""Write the M107 graph part Defs and the item icon from ArtSource/FullTextures/Weapons/ModularGraph/M107/manifest.json.
 
 The art is traced from a World of Guns model (ArtSource/M107Vector/wog_map.json, wog_auto.py build). The
 rifle is split at M14 level: lower and upper receiver, rail, barrel, muzzle brake, bolt carrier with the
@@ -26,7 +26,7 @@ from graph_defs_common import L, P, S, ar15_grip, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M107.xml")
 TEX = "Weapons/ModularGraph/M107/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M107")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M107")
 FAMILY = "M107"
 RESEARCH = ["HelodHighAutomaticRifle"]
 

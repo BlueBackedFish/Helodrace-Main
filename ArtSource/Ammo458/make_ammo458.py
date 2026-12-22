@@ -10,8 +10,8 @@
 - ArtSource/Ammo458/output/HD_Bullet_458*.svg/.png, HD_Case_458Socom.svg/.png
 - Textures/Weapons/Modular/Ammunition/HD_Bullet_458*.png (세로 단발 탄 아이콘 / 복합탄창 UI 원본)
 - Textures/Weapons/Modular/Ammunition/Shell/HD_Shell_458Socom.png (세로 빈 탄피)
-- Textures/Weapons/ModularGraph/AR15/HDG_AR15_Round_458*.png (가로 탄창/약실용, 141x35)
-- Textures/Weapons/ModularGraph/AR15/HDG_AR15_Case_458.png (가로 탄피 배출용, 탄두 제거)
+- ArtSource/FullTextures/Weapons/ModularGraph/AR15/HDG_AR15_Round_458*.png (가로 탄창/약실용, 141x35)
+- ArtSource/FullTextures/Weapons/ModularGraph/AR15/HDG_AR15_Case_458.png (가로 탄피 배출용, 탄두 제거)
 
     python ArtSource/Ammo458/make_ammo458.py
 """
@@ -23,7 +23,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(HERE, "output")
 TEX_BULLET = os.path.join(ROOT, "Textures", "Weapons", "Modular", "Ammunition")
 TEX_SHELL = os.path.join(TEX_BULLET, "Shell")
-TEX_AR15 = os.path.join(ROOT, "Textures", "Weapons", "ModularGraph", "AR15")
+TEX_AR15 = os.path.join(ROOT, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 
 S = 2.15
 L6, L3 = 57.15, 40.13

@@ -58,7 +58,7 @@ def merge(pics, path):
 
 
 def main():
-    tex = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M1Rifle")
+    tex = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M1Rifle")
     with open(os.path.join(HERE, "parts", "manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)
     manifest["parts"] = {k: v for k, v in manifest["parts"].items() if os.path.exists(os.path.join(tex, v["file"]))

@@ -10,7 +10,7 @@ import os
 import numpy as np
 from PIL import Image
 
-DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Textures", "Weapons", "ModularGraph", "AR15")
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 TIP_X = 131                  # 142px = 57.4mm 에서 끝 4mm
 ORANGE = np.array([0xe0, 0x56, 0x1b], dtype=float)
 PAIRS = {"M196": "M193", "M856": "M855", "M856A1": "M855A1"}

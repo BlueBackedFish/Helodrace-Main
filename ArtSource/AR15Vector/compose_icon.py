@@ -15,8 +15,12 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
+
+from publish_textures import full_path  # noqa: E402
+
 GRAPH = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
-OUT_TEX = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15")
+OUT_TEX = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 CANVAS_WIDTH, CANVAS_HEIGHT, MARGIN = 2480, 720, 80
 # Source canvas pixels (2 per document unit) to icon pixels: the extractor's icon scale is 0.8 per unit.
 SCALE = 0.4
@@ -34,7 +38,7 @@ def main():
             layers.append((float(layer.findtext("layer")), layer.findtext("texPath"), x, y))
     canvas = Image.new("RGBA", (CANVAS_WIDTH, CANVAS_HEIGHT + 2 * MARGIN), (0, 0, 0, 0))
     for _, tex, x, y in sorted(layers):
-        image = Image.open(os.path.join(REPO, "Textures", tex.replace("/", os.sep) + ".png")).convert("RGBA")
+        image = Image.open(full_path(tex)).convert("RGBA")
         canvas.alpha_composite(image, (x, y + MARGIN))
     rifle = canvas.crop(canvas.getchannel("A").getbbox())
     rifle = rifle.resize((round(rifle.width * SCALE), round(rifle.height * SCALE)), Image.LANCZOS)

@@ -32,7 +32,7 @@ from svg_extract import (INK_NS, INKSCAPE, SVG_NS, alpha_box, hidden, inkscape_p
                          label, set_visible)
 from svg_extract import keep_only as _keep_only  # noqa: E402
 
-OUT_TEX = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15")
+OUT_TEX = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 # All variants sit off-page at the same spot; this frame (document px) covers them.
 # The canvas origin stays at AREA's top-left corner; parts are rendered with MARGIN extra
 # document px above it (optics stand tall), so their offsets can be negative.

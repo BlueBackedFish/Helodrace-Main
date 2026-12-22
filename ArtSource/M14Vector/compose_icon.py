@@ -18,8 +18,12 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
+
+from publish_textures import SCALE as SHRINK, full_path  # noqa: E402
+
 GRAPH = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
-OUT_TEX = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M14")
+OUT_TEX = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M14")
 CELL = 1024
 SCALE = 0.4                      # picture pixels per canvas pixel (GraphWeaponWorldRenderer.CellsPerPixel * 1024)
 OUTLINE = 16 / SCALE + 2         # outline radius in canvas pixels plus the picture's 2 px margin (GraphWeaponImage.Paint)
@@ -51,9 +55,9 @@ def main():
 
     canvas = Image.new("RGBA", (int(right) + 1, int(bottom) + 1), (0, 0, 0, 0))
     for _, tex, x, y, w, h, rect in sorted(layers, key=lambda l: l[0]):
-        image = Image.open(os.path.join(REPO, "Textures", tex.replace("/", os.sep) + ".png")).convert("RGBA")
+        image = Image.open(full_path(tex)).convert("RGBA")
         if rect:
-            image = image.crop((rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3]))
+            image = image.crop(tuple(round(v / SHRINK) for v in (rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3])))   # the Def's box is in the game's small picture
         if image.size != (int(w), int(h)):
             image = image.resize((int(w), int(h)), Image.LANCZOS)
         canvas.alpha_composite(image, (int(x), int(y)))

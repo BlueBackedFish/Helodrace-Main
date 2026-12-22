@@ -1,4 +1,4 @@
-"""Write the M500's graph part Defs, its clips and its item icon from Textures/Weapons/ModularGraph/M500/manifest.json.
+"""Write the M500's graph part Defs, its clips and its item icon from ArtSource/FullTextures/Weapons/ModularGraph/M500/manifest.json.
 
 Points are gun centimetres measured on the model, turned into canvas pixels by make_svg.py's X and Y.
 
@@ -20,7 +20,7 @@ from make_svg import CHOKE_SHIFT, MUZZLE_18, MUZZLE_20, PITCH, RAIL_TOP, SIGHT_S
 
 DEFS = os.path.join(REPO, "Defs", "ColdWar", "ModularGraph")
 TEX = "Weapons/ModularGraph/M500/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M500")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M500")
 FAMILY = "M500"
 
 # Draw order, bottom first. The modding window draws a chambered round at 10.5 and the magazine's round at 4.9, both of

@@ -108,10 +108,10 @@
     <loadRoundLayer>8.5</loadRoundLayer>
     <!-- A full five-round clip per kind of round, drawn over the receiver and behind the magazine housing. -->
     <loadRounds>
-      <li><projectile>HD_Bullet_3006M2Ball_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M2Ball</texPath><size>69,208</size><sourceRect>93,24,69,208</sourceRect></li>
-      <li><projectile>HD_Bullet_3006M2AP_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M2AP</texPath><size>69,209</size><sourceRect>93,23,69,209</sourceRect></li>
-      <li><projectile>HD_Bullet_3006M1Tracer_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M1Tracer</texPath><size>69,209</size><sourceRect>93,23,69,209</sourceRect></li>
-      <li><projectile>HD_Bullet_3006M1Ball_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M1Ball</texPath><size>69,208</size><sourceRect>93,24,69,208</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M2Ball_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M2Ball</texPath><size>69,208</size><sourceRect>37,10,28,83</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M2AP_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M2AP</texPath><size>69,209</size><sourceRect>37,9,28,84</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M1Tracer_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M1Tracer</texPath><size>69,209</size><sourceRect>37,9,28,84</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M1Ball_Proj</projectile><texPath>Weapons/ModularGraph/M1941/HDG_M1941_Clip_M1Ball</texPath><size>69,208</size><sourceRect>37,10,28,83</sourceRect></li>
     </loadRounds>
     <!-- HDG_Cartridge_3006_M2Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml), carried back to a 20-inch barrel. -->
     <cartridge>

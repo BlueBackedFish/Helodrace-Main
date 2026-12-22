@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 import legacy_anim as la  # noqa: E402
+from publish_textures import full_path, game_rect  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph")
 WEAPON = os.path.join(OUT, "GraphWeapons_M1941.xml")
@@ -128,7 +129,7 @@ def clip_picture(kind):
     ox, oy = (256 - pw) // 2, (256 - ph) // 2
     full.alpha_composite(im, (ox, oy))
     name = "HDG_M1941_Clip_" + kind
-    full.save(os.path.join(REPO, "Textures", TEX + name + ".png"), optimize=True)
+    full.save(full_path(TEX + name), optimize=True)
     return TEX + name, (pw, ph), (ox, oy, pw, ph)
 
 
@@ -230,7 +231,7 @@ def main():
     for kind in ROUNDS:
         tex, size, rect = clip_picture(kind)
         loads.append("      <li><projectile>HD_Bullet_3006%s_Proj</projectile><texPath>%s</texPath><size>%d,%d</size><sourceRect>%d,%d,%d,%d</sourceRect></li>"
-                     % ((kind, tex) + size + rect))
+                     % ((kind, tex) + size + game_rect(rect)))
     loads.append("    </loadRounds>")
     frame = re.sub(r"(    <casingSourceRect>[^\n]*\n)", lambda m: m.group(1)
                    + "    <!-- Between the far receiver wall and the bolt: seen only through the open port. -->\n    <chamberLayer>%g</chamberLayer>\n" % (layers["fixed_1"] + .5)

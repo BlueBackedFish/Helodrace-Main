@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-TEX = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15")
+TEX = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 CPP = 0.4 / 1024.0
 GUN_HEIGHT = 0.35
 DEFAULTS = {"HDG_AR15_Upper_M4A1": ["Lower_M4A1", "Upper_M4A1", "Carrier_M4A1", "Bolt_Standard", "ChargingHandle_M4A1",

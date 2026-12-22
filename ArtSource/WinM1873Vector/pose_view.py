@@ -19,7 +19,7 @@ FALLEN, COCKED, PUSHED = 20.3, 0.0, -3.5   # pose:hammer of the clips
 
 
 def tex():
-    return os.path.join(REPO, "Textures", "Weapons", "ModularGraph", FAMILY)
+    return os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", FAMILY)
 
 
 def load():

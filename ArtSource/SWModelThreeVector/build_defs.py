@@ -1,5 +1,5 @@
 """Write the modular W&M Model 3 (S&W Schofield) graph part Defs from
-Textures/Weapons/ModularGraph/SWModelThree/manifest.json.
+ArtSource/FullTextures/Weapons/ModularGraph/SWModelThree/manifest.json.
 
 Usage:
     python -I ArtSource/SWModelThreeVector/build_defs.py
@@ -18,7 +18,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "WildWest", "ModularGraph", "GraphParts_SWModelThree.xml")
 TEX = "Weapons/ModularGraph/SWModelThree/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "SWModelThree")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "SWModelThree")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "SWModelThree"
 

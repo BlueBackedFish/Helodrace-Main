@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "P320")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "P320")
 KRA_PATH = os.path.abspath(os.path.join(REPO, "..", ".texture", "모듈무기", "p320", "p320.kra"))
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.com"

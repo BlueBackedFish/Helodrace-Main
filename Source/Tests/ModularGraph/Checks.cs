@@ -111,6 +111,13 @@ public sealed partial class Checks : GameComponent
         yield return 2;
     }
 
+    /// <summary>Part pictures hold one pixel per pixel drawn on a 1024 px map cell, not per canvas pixel (ArtSource/LegacyGraph/publish_textures.py).</summary>
+    static bool AtGameScale(Texture2D texture, GraphPoint size)
+    {
+        const float scale = GraphWeaponWorldRenderer.CellsPerPixel * 1024f;
+        return texture.width == Math.Max(1, (int)(size.x * scale + 0.5f)) && texture.height == Math.Max(1, (int)(size.y * scale + 0.5f));
+    }
+
     IEnumerable<int> Run()
     {
         Map map = Find.CurrentMap;
@@ -132,11 +139,11 @@ public sealed partial class Checks : GameComponent
                         || layer.sourceRect.y + layer.sourceRect.h > texture.height)
                         throw new Exception($"{layer.texPath} sourceRect ({layer.sourceRect.x},{layer.sourceRect.y},{layer.sourceRect.w},{layer.sourceRect.h}) exceeds {texture.width}x{texture.height}");
                 }
-                else if (texture.width != (int)layer.size.x || texture.height != (int)layer.size.y)
-                    throw new Exception($"{layer.texPath} is {texture.width}x{texture.height}, Def says {layer.size.x}x{layer.size.y}");
+                else if (!AtGameScale(texture, layer.size))
+                    throw new Exception($"{layer.texPath} is {texture.width}x{texture.height}, not the Def's {layer.size.x}x{layer.size.y} at the game's scale");
                 layers++;
             }
-        Write($"PASS: All {layers} part layers load at their Def size");
+        Write($"PASS: All {layers} part layers load at the game's scale of their Def size");
         foreach (int wait in ImageChecks(map)) yield return wait;
 
         foreach (GraphWeaponFrameDef frame in frames)
@@ -2048,8 +2055,8 @@ public sealed partial class Checks : GameComponent
         foreach (GraphLauncherRound grenade in launcherPart.launcherRounds)
         {
             Texture2D grenadeTexture = ContentFinder<Texture2D>.Get(grenade.texPath, false);
-            Check(grenadeTexture != null && grenadeTexture.width == (int)grenade.size.x && grenadeTexture.height == (int)grenade.size.y,
-                "The grenade picture loads at its Def size: " + grenade.texPath);
+            Check(grenadeTexture != null && AtGameScale(grenadeTexture, grenade.size),
+                "The grenade picture loads at the game's scale of its Def size: " + grenade.texPath);
         }
         Check(launcherPart.launcherRounds.Select(r => r.ammo.defName).OrderBy(n => n).SequenceEqual(a4Comp.Launcher.Props.allowedAmmoDefs.Select(d => d.defName).OrderBy(n => n)),
             "Every grenade the launcher takes has a picture");

@@ -36,6 +36,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+from publish_textures import full_path  # noqa: E402
 from svg_extract import INK_NS, INKSCAPE, q  # noqa: E402
 
 LABEL = "{%s}label" % INK_NS
@@ -92,7 +93,7 @@ class Gun:
 
     def picture(self, layer):
         canvas = Image.new("RGBA", self.size)
-        canvas.paste(Image.open(os.path.join(REPO, "Textures", layer["tex"] + ".png")).convert("RGBA"), tuple(int(v) for v in layer["offset"]))
+        canvas.paste(Image.open(full_path(layer["tex"])).convert("RGBA"), tuple(int(v) for v in layer["offset"]))
         return canvas
 
     def tracks(self, target):
@@ -384,7 +385,7 @@ def write_defs(family):
     """New pictures and draw order in GraphParts_<Family>.xml; a removable magazine only gets its draw order."""
     with open(os.path.join(REPO, "ArtSource", family + "Vector", "anim_spec.json"), encoding="utf-8") as f:
         spec = json.load(f)
-    with open(os.path.join(REPO, "Textures", "Weapons", "ModularGraph", family, "manifest.json"), encoding="utf-8") as f:
+    with open(os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", family, "manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)["parts"]
     path = os.path.join(REPO, spec["out_dir"], "GraphParts_%s.xml" % family)
     with open(path, encoding="utf-8", newline="") as f:

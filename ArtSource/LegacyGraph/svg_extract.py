@@ -133,8 +133,8 @@ def family_paths(family):
         "svg": os.path.join(vector, family.lower() + ".svg"),
         "dimensions": os.path.join(vector, "dimensions.json"),
         "palette": os.path.join(vector, "palette.json"),
-        "tex_dir": os.path.join(REPO, "Textures", "Weapons", "ModularGraph", family),
-        "manifest": os.path.join(REPO, "Textures", "Weapons", "ModularGraph", family, "manifest.json"),
+        "tex_dir": os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", family),
+        "manifest": os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", family, "manifest.json"),
     }
 
 
@@ -270,7 +270,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("family", help="family name, e.g. M1Rifle (reads ArtSource/<Family>Vector/<family>.svg)")
     ap.add_argument("--svg", help="render this SVG instead of the family's own")
-    ap.add_argument("--out", help="write textures and manifest.json here instead of Textures/Weapons/ModularGraph/<Family>")
+    ap.add_argument("--out", help="write textures and manifest.json here instead of ArtSource/FullTextures/Weapons/ModularGraph/<Family>")
     ap.add_argument("--only", nargs="+", metavar="KEY", help="re-export just these part groups into the existing manifest")
     ap.add_argument("--dims", help="read this dimensions.json instead of the family's own")
     args = ap.parse_args()

@@ -100,7 +100,7 @@
         <offset>2469,118</offset>
         <size>240,158</size>
         <layer>3</layer>
-        <sourceRect>1051,0,240,158</sourceRect>
+        <sourceRect>420,0,96,63</sourceRect>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_SightRear</texPath>

@@ -1,4 +1,4 @@
-"""Write the modular M1014 (Benelli M4) graph part Defs from Textures/Weapons/ModularGraph/M1014/manifest.json.
+"""Write the modular M1014 (Benelli M4) graph part Defs from ArtSource/FullTextures/Weapons/ModularGraph/M1014/manifest.json.
 
 Image offsets and sizes come from the WOG-traced extraction manifest so the Defs stay in step with
 ArtSource/M1014Vector/wog/m1014_traced.svg. M14-level part separation: 11 modular parts including
@@ -24,7 +24,7 @@ from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M1014.xml")
 TEX = "Weapons/ModularGraph/M1014/"
-TEX_DIR = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "M1014")
+TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "M1014")
 MANIFEST = os.path.join(TEX_DIR, "manifest.json")
 FAMILY = "M1014"
 

@@ -25,7 +25,7 @@ from svg_extract import alpha_box, inkscape_png, save_png, save_text  # noqa: E4
 
 NAME = "HDG_AR15_Grip_MOE"
 SVG = os.path.join(HERE, NAME + ".svg")
-PNG = os.path.join(REPO, "Textures", "Weapons", "ModularGraph", "AR15", NAME + ".png")
+PNG = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15", NAME + ".png")
 AREA = (600, 260, 840, 600)
 BASE, EDGE, PANEL, PEBBLE, LIGHT, DARK = "#313234", "#28292b", "#252628", "#2c2d2f", "#3b3c3f", "#1b1c1d"
 
