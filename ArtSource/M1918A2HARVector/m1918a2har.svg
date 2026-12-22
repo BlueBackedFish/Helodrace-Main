@@ -671,6 +671,8 @@
       </g>
       <g id="g_m1918a2har_body_added" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
         <circle id="g_m1918a2har_body_added_0" cx="1153.5" cy="251" r="8" style="fill:#313335;stroke:none;stroke-width:0;stroke-linejoin:round" />
+        <path id="g_m1918a2har_body_added_1" style="fill:#313335;stroke:none;stroke-width:0;stroke-linejoin:round;fill-rule:evenodd" d="M 1186,334 L 1247,334 L 1247,378 L 1243,389 L 1234,397 L 1206,398 L 1196,389 L 1190,376 L 1186,362 Z" />
+        <rect id="g_m1918a2har_body_added_2" x="1190" y="314.5" width="226" height="9" rx="0" style="fill:#1e1f21;stroke:none;stroke-width:0;stroke-linejoin:round" />
       </g>
     </g>
   </g>

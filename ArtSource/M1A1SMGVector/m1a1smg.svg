@@ -62,6 +62,8 @@
         <rect id="marking_1" fill="#3c3e41" x="735.00" y="218.00" width="115.00" height="3.00" rx="1.50" />
         <rect id="marking_2" fill="#3c3e41" x="737.00" y="233.00" width="123.00" height="3.00" rx="1.50" />
         <rect id="marking_3" fill="#3c3e41" x="737.00" y="241.00" width="123.00" height="3.00" rx="1.50" />
+        <rect id="magwell_wall" fill="#484a4e" x="1200.00" y="225.00" width="118.00" height="53.00" />
+        <rect id="magwell_mouth" fill="#1e1f21" x="1206.00" y="270.00" width="106.00" height="8.00" />
         <circle id="receiver_screw" fill="#484a4e" cx="1385.00" cy="205.00" r="5.00" />
       </g>
       <g id="piece_rear_sight" inkscape:label="piece_rear_sight">

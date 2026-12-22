@@ -642,9 +642,59 @@
         8
       ],
       "fill": "#313335"
+    },
+    {
+      "poly": [
+        [
+          1186,
+          334
+        ],
+        [
+          1247,
+          334
+        ],
+        [
+          1247,
+          378
+        ],
+        [
+          1243,
+          389
+        ],
+        [
+          1234,
+          397
+        ],
+        [
+          1206,
+          398
+        ],
+        [
+          1196,
+          389
+        ],
+        [
+          1190,
+          376
+        ],
+        [
+          1186,
+          362
+        ]
+      ],
+      "fill": "#313335"
+    },
+    {
+      "rect": [
+        1190,
+        314.5,
+        226,
+        9
+      ],
+      "fill": "#1e1f21"
     }
   ],
-  "body_draw_kra_note": "the screw in the hole beside the bolt, see-through in the trace",
+  "body_draw_kra_note": "the screw in the hole beside the bolt, see-through in the trace; the hollow in the magazine guide in front of the trigger guard, and the mouth of the magazine well along the receiver's lower edge",
   "shape_order": [
     10
   ]
