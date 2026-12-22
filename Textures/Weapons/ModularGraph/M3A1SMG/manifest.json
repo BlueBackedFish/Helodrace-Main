@@ -25,7 +25,7 @@
       "w": 1824,
       "h": 492,
       "method": "W",
-      "notes": "still parts: traced receiver, barrel, collar, housing, magazine catch, guard and wire stock without the M3's crank; M3A1 port cut to length, legacy open cover (7-10) and stock sling hook (38), swivel boss"
+      "notes": "still parts, outlines traced and toned part by part after the former drawing: receiver, barrel, collar, housing, magazine catch, guard and wire stock without the M3's crank; M3A1 port cut to length, legacy open cover (7-10) and stock sling hook (38), swivel boss"
     },
     "g_m3a1smg_bolt": {
       "file": "HDG_M3A1SMG_Bolt.png",
@@ -34,7 +34,7 @@
       "w": 281,
       "h": 51,
       "method": "C",
-      "notes": "M3A1 bolt with its finger hole (legacy 36), full length behind the port"
+      "notes": "M3A1 bolt with its finger groove (rear end after legacy 36), full length behind the port"
     },
     "g_m3a1smg_magazine": {
       "file": "HDG_M3A1SMG_Magazine.png",

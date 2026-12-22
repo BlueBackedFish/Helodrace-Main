@@ -40,6 +40,37 @@ def take(groups, gid, drop=(), only=None):
     return out
 
 
+def flat(elements, fill):
+    """Traced elements with every depth step in one fill: the object's outline as a single tone."""
+    for e in elements:
+        for p in e.iter(q("path")):
+            p.set("style", re.sub(r"fill:#[0-9a-fA-F]{6}", "fill:" + fill, p.get("style")))
+    return elements
+
+
+def regions(root, parent, name, outline, parts):
+    """An outline painted by region: parts is a list of (path data, fill), later ones on top, each cut to the outline.
+
+    outline() returns fresh traced elements; the regions may reach past it freely."""
+    defs = root.find(q("defs"))
+    for i, (d, fill) in enumerate(parts):
+        cid = "%s_region_%d" % (name, i)
+        for old in [e for e in defs if e.get("id") == cid]:
+            defs.remove(old)
+        clip = ET.SubElement(defs, q("clipPath"), {"id": cid, "clipPathUnits": "userSpaceOnUse"})
+        ET.SubElement(clip, q("path"), {"d": d})
+        g = ET.SubElement(parent, q("g"), {"id": cid + "_fill", "clip-path": "url(#%s)" % cid})
+        for e in flat(outline(), fill):
+            for n in e.iter():
+                if n.get("id"):
+                    n.set("id", "%s_r%d" % (n.get("id"), i))
+            g.append(e)
+
+
+def box(x0, y0, x1, y1):
+    return "M %g,%g H %g V %g H %g Z" % (x0, y0, x1, y1, x0)
+
+
 def shape(parent, tag, sid, fill, **attrs):
     a = {"id": sid, "fill": fill}
     a.update({k.replace("_", "-"): v if isinstance(v, str) else "%.2f" % v for k, v in attrs.items()})
