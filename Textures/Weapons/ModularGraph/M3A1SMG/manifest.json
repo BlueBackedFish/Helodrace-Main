@@ -18,23 +18,23 @@
   },
   "legacyScale": 2.5652,
   "parts": {
-    "g_m3a1smg_body": {
-      "file": "HDG_M3A1SMG_Body.png",
-      "x": 98,
-      "y": 92,
-      "w": 1824,
-      "h": 492,
+    "g_m3a1smg_receiver_inner": {
+      "file": "HDG_M3A1SMG_ReceiverInner.png",
+      "x": 1117,
+      "y": 183,
+      "w": 283,
+      "h": 55,
       "method": "W",
-      "notes": "still parts, outlines traced and toned part by part after the former drawing: receiver, barrel, collar, housing, magazine catch, guard and wire stock without the M3's crank; M3A1 port cut to length, legacy open cover (7-10) and stock sling hook (38), swivel boss"
+      "notes": "cut_parts.py"
     },
-    "g_m3a1smg_bolt": {
-      "file": "HDG_M3A1SMG_Bolt.png",
-      "x": 1118,
-      "y": 185,
-      "w": 281,
-      "h": 51,
-      "method": "C",
-      "notes": "M3A1 bolt with its finger groove (rear end after legacy 36), full length behind the port"
+    "g_m3a1smg_trigger": {
+      "file": "HDG_M3A1SMG_Trigger.png",
+      "x": 856,
+      "y": 378,
+      "w": 57,
+      "h": 73,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m3a1smg_magazine": {
       "file": "HDG_M3A1SMG_Magazine.png",
@@ -43,16 +43,25 @@
       "w": 98,
       "h": 632,
       "method": "W",
-      "notes": "traced"
+      "notes": "cut_parts.py"
     },
-    "g_m3a1smg_receiver_inner": {
-      "file": "HDG_M3A1SMG_ReceiverInner.png",
-      "x": 1117,
-      "y": 183,
-      "w": 283,
-      "h": 151,
-      "method": "C",
-      "notes": "far wall seen through the ejection port, and the magazine catch's slot"
+    "g_m3a1smg_bolt": {
+      "file": "HDG_M3A1SMG_Bolt.png",
+      "x": 1118,
+      "y": 185,
+      "w": 281,
+      "h": 51,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_m3a1smg_body": {
+      "file": "HDG_M3A1SMG_Body.png",
+      "x": 98,
+      "y": 92,
+      "w": 1824,
+      "h": 492,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m3a1smg_sling_loop_front": {
       "file": "HDG_M3A1SMG_SlingLoopFront.png",
@@ -60,17 +69,8 @@
       "y": 311,
       "w": 14,
       "h": 50,
-      "method": "C",
-      "notes": "swinging loop"
-    },
-    "g_m3a1smg_trigger": {
-      "file": "HDG_M3A1SMG_Trigger.png",
-      "x": 835,
-      "y": 286,
-      "w": 86,
-      "h": 165,
       "method": "W",
-      "notes": "traced"
+      "notes": "cut_parts.py"
     }
   }
 }

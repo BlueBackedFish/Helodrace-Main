@@ -30,44 +30,37 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed1</texPath>
-        <offset>739,63</offset>
-        <size>738,232</size>
+        <offset>1015,87</offset>
+        <size>413,70</size>
         <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt2</texPath>
-        <offset>850,180</offset>
-        <size>1667,56</size>
-        <layer>4</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt</texPath>
-        <offset>1145,88</offset>
-        <size>294,272</size>
+        <offset>850,88</offset>
+        <size>604,272</size>
         <layer>6</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_SlingLoopFront</texPath>
-        <offset>2008,244</offset>
-        <size>19,68</size>
+        <offset>2008,259</offset>
+        <size>18,53</size>
         <layer>6.25</layer>
         <motion>SlingSwivel</motion>
         <pivot>2017.3,253.5</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_SlingLoopRear</texPath>
-        <offset>440,420</offset>
-        <size>19,68</size>
+        <offset>441,436</offset>
+        <size>17,52</size>
         <layer>6.375</layer>
         <motion>SlingSwivel</motion>
         <pivot>449.6,429.4</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Trigger</texPath>
-        <offset>963,248</offset>
-        <size>126,97</size>
+        <offset>966,270</offset>
+        <size>115,75</size>
         <layer>8</layer>
         <motion>Trigger</motion>
         <pivot>1026.2,269</pivot>

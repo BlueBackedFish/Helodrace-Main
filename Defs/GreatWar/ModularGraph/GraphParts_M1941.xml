@@ -25,14 +25,14 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed1</texPath>
-        <offset>821,78</offset>
-        <size>1220,139</size>
+        <offset>1060,107</offset>
+        <size>389,50</size>
         <layer>0.75</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Bolt</texPath>
-        <offset>1206,90</offset>
-        <size>333,66</size>
+        <offset>1206,106</offset>
+        <size>333,50</size>
         <layer>2</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -46,25 +46,25 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_SlingLoopRear</texPath>
-        <offset>299,412</offset>
-        <size>22,62</size>
+        <offset>299,418</offset>
+        <size>20,56</size>
         <layer>5</layer>
         <motion>SlingSwivel</motion>
         <pivot>310.4,423.1</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Trigger</texPath>
-        <offset>880,204</offset>
-        <size>39,122</size>
+        <offset>886,260</offset>
+        <size>33,66</size>
         <layer>7</layer>
         <motion>Trigger</motion>
         <pivot>888.3,212.2</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Body</texPath>
-        <offset>684,47</offset>
-        <size>2191,182</size>
-        <layer>7.75</layer>
+        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed2</texPath>
+        <offset>1063,74</offset>
+        <size>421,154</size>
+        <layer>7.375</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_BoltHandle</texPath>
@@ -74,9 +74,9 @@
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed2</texPath>
-        <offset>98,49</offset>
-        <size>2761,435</size>
+        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Body</texPath>
+        <offset>98,47</offset>
+        <size>2777,437</size>
         <layer>12</layer>
       </li>
     </layers>

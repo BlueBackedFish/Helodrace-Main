@@ -22,8 +22,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Fixed1</texPath>
-        <offset>941,89</offset>
-        <size>251,146</size>
+        <offset>1094,92</offset>
+        <size>66,137</size>
         <layer>0.75</layer>
       </li>
       <li>
@@ -37,8 +37,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Trigger</texPath>
-        <offset>931,227</offset>
-        <size>62,88</size>
+        <offset>971,254</offset>
+        <size>20,61</size>
         <layer>4</layer>
         <motion>Trigger</motion>
         <pivot>979.1,252.7</pivot>

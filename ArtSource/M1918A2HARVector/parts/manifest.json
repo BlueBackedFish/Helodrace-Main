@@ -1,0 +1,91 @@
+{
+  "weapon": "M1918A2HAR",
+  "source": "ArtSource/M1918A2HARVector/m1918a2har.svg",
+  "canvas_px": [
+    3119,
+    959
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 115.43
+    },
+    "source": "WOG model, butt to muzzle"
+  },
+  "legacyScale": 2.5562,
+  "parts": {
+    "g_m1918a2har_body": {
+      "file": "HDG_M1918A2HAR_Body.png",
+      "x": 98,
+      "y": 48,
+      "w": 2966,
+      "h": 664,
+      "method": "K",
+      "notes": "legacy shapes [23, 37, 38, 41, 46, 47, 48, 50, 51, 52, 53, 55, 56, 57, 107, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 122, 123, 124, 125, 127, 128, 129, 130, 145, 148, 150, 151, 158, 160, 186, 202, 211, 213, 214, 216, 217, 218, 221, 224, 227, 230, 231, 232, 233, 234, 235, 236, 237, 239, 240]"
+    },
+    "g_m1918a2har_bolt": {
+      "file": "HDG_M1918A2HAR_Bolt.png",
+      "x": 1145,
+      "y": 88,
+      "w": 294,
+      "h": 272,
+      "method": "K",
+      "notes": "legacy shapes [133, 134, 135, 136, 137, 138, 139, 140, 141, 142]"
+    },
+    "g_m1918a2har_bolt_2": {
+      "file": "HDG_M1918A2HAR_Bolt2.png",
+      "x": 850,
+      "y": 180,
+      "w": 1667,
+      "h": 56,
+      "method": "K",
+      "notes": "legacy shapes [100, 101, 102, 103, 104, 105, 106]"
+    },
+    "g_m1918a2har_fixed_1": {
+      "file": "HDG_M1918A2HAR_Fixed1.png",
+      "x": 739,
+      "y": 63,
+      "w": 738,
+      "h": 232,
+      "method": "K",
+      "notes": "legacy shapes [6, 10]"
+    },
+    "g_m1918a2har_magazine": {
+      "file": "HDG_M1918A2HAR_Magazine.png",
+      "x": 1190,
+      "y": 155,
+      "w": 229,
+      "h": 374,
+      "method": "K",
+      "notes": "legacy shapes [19, 20, 21, 22, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 131, 132]"
+    },
+    "g_m1918a2har_sling_loop_front": {
+      "file": "HDG_M1918A2HAR_SlingLoopFront.png",
+      "x": 2008,
+      "y": 244,
+      "w": 19,
+      "h": 68,
+      "method": "K",
+      "notes": "legacy shapes [143]"
+    },
+    "g_m1918a2har_sling_loop_rear": {
+      "file": "HDG_M1918A2HAR_SlingLoopRear.png",
+      "x": 440,
+      "y": 420,
+      "w": 19,
+      "h": 68,
+      "method": "K",
+      "notes": "legacy shapes [144]"
+    },
+    "g_m1918a2har_trigger": {
+      "file": "HDG_M1918A2HAR_Trigger.png",
+      "x": 963,
+      "y": 248,
+      "w": 126,
+      "h": 97,
+      "method": "K",
+      "notes": "legacy shapes [152, 153]"
+    }
+  }
+}

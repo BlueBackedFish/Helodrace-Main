@@ -23,30 +23,30 @@
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Hammer</texPath>
         <offset>869,81</offset>
-        <size>133,131</size>
+        <size>133,82</size>
         <layer>2</layer>
         <motion>Hammer</motion>
         <pivot>917.3,192.2</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Bolt</texPath>
-        <offset>935,87</offset>
-        <size>363,51</size>
+        <offset>935,99</offset>
+        <size>126,21</size>
         <layer>3</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Trigger</texPath>
-        <offset>910,193</offset>
-        <size>39,117</size>
+        <offset>911,226</offset>
+        <size>32,84</size>
         <layer>4</layer>
         <motion>Trigger</motion>
         <pivot>924.9,225.3</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Lever</texPath>
-        <offset>673,137</offset>
-        <size>397,252</size>
+        <offset>673,224</offset>
+        <size>397,165</size>
         <layer>5</layer>
         <motion>Lever</motion>
         <pivot>1037.4,229.8</pivot>
@@ -54,8 +54,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Body</texPath>
-        <offset>98,76</offset>
-        <size>2660,462</size>
+        <offset>98,48</offset>
+        <size>2660,490</size>
         <layer>6</layer>
       </li>
     </layers>
@@ -76,8 +76,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Magazine</texPath>
-        <offset>645,48</offset>
-        <size>2110,220</size>
+        <offset>833,82</offset>
+        <size>242,154</size>
         <layer>1</layer>
       </li>
     </layers>

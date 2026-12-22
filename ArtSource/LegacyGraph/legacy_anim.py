@@ -1406,7 +1406,10 @@ def brief(family):
 
     points = {k: spec.pt(k, bore_y) for k in spec["points_kra"]}
     rows, boxes, pivots = [], [], []
-    for key in dims["assemblies"]["default"]:
+    keys = dims["assemblies"]["default"]
+    if any(m.get("notes") == "cut_parts.py" for m in manifest["parts"].values()):
+        keys = [k for k in manifest["parts"] if k[len("g_%s_" % spec.fam):] not in spec.lifted_parts()]
+    for key in keys:
         name = key[len("g_%s_" % spec.fam):]
         m = manifest["parts"][key]
         p = spec["parts"].get(name, {})
@@ -1479,7 +1482,7 @@ def brief(family):
 
     # The labelled picture: the assembled gun, a 100 px grid in canvas units, part boxes, points and pivots.
     gun = Image.new("RGBA", (cw, ch))
-    for key in dims["assemblies"]["default"]:
+    for key in keys:
         m = manifest["parts"][key]
         part = Image.open(os.path.join(paths["tex_dir"], m["file"])).convert("RGBA")
         gun.alpha_composite(part.resize((m["w"], m["h"])) if part.size != (m["w"], m["h"]) else part, (m["x"], m["y"]))

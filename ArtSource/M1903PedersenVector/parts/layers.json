@@ -1,0 +1,9 @@
+[
+  {"file": "HDG_M1903Pedersen_Fixed1.png", "slot": "receiver", "lifted": false, "offset": [805.0, 345.0], "layer": 0.75},
+  {"file": "HDG_M1903Pedersen_Trigger.png", "slot": "receiver", "lifted": false, "offset": [878.0, 463.0], "layer": 2.0, "motion": "Trigger", "pivot": [918.9, 477.9], "swing": 0.0},
+  {"file": "HDG_M1903Pedersen_SlingLoopFront.png", "slot": "receiver", "lifted": false, "offset": [2422.0, 476.0], "layer": 2.5, "motion": "SlingSwivel", "pivot": [2433.3, 486.9], "swing": 0.0},
+  {"file": "HDG_M1903Pedersen_SlingLoopMiddle.png", "slot": "receiver", "lifted": false, "offset": [1864.0, 506.0], "layer": 2.5, "motion": "SlingSwivel", "pivot": [1875.5, 516.7], "swing": 0.0},
+  {"file": "HDG_M1903Pedersen_Body.png", "slot": "receiver", "lifted": false, "offset": [98.0, 345.0], "layer": 3.25},
+  {"file": "HDG_M1903Pedersen_SlingLoopRear.png", "slot": "receiver", "lifted": false, "offset": [300.0, 727.0], "layer": 3.625, "motion": "SlingSwivel", "pivot": [306.1, 733.1], "swing": 0.0},
+  {"file": "HDG_M1903Pedersen_Magazine.png", "slot": "magazine", "lifted": false, "offset": [1131.0, 48.0], "layer": 4.0}
+]

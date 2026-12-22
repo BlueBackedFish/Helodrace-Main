@@ -1,0 +1,7 @@
+[
+  {"file": "HDG_Auto5_Bolt.png", "slot": "receiver", "lifted": false, "offset": [1170.0, 53.0], "layer": 3.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_Auto5_Trigger.png", "slot": "receiver", "lifted": false, "offset": [1006.0, 164.0], "layer": 5.0, "motion": "Trigger", "pivot": [1048.2, 205.3], "swing": 0.0},
+  {"file": "HDG_Auto5_Body.png", "slot": "receiver", "lifted": false, "offset": [99.0, 48.0], "layer": 6.0},
+  {"file": "HDG_Auto5_BoltKnob.png", "slot": "receiver", "lifted": false, "offset": [1335.0, 97.0], "layer": 7.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_Auto5_Magazine.png", "slot": "magazine", "lifted": false, "offset": [724.0, 52.0], "layer": 1.25}
+]

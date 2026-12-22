@@ -18,14 +18,23 @@
   },
   "legacyScale": 2.5518,
   "parts": {
-    "g_m1a1smg_body": {
-      "file": "HDG_M1A1SMG_Body.png",
-      "x": 98,
-      "y": 135,
-      "w": 1957,
-      "h": 541,
+    "g_m1a1smg_receiver_inner": {
+      "file": "HDG_M1A1SMG_ReceiverInner.png",
+      "x": 926,
+      "y": 193,
+      "w": 426,
+      "h": 85,
       "method": "W",
-      "notes": "still parts: traced receiver, frame, controls, stamped rear sight, stock, grip and forend; drawn smooth barrel, front sight, cocking slot, markings, finger groove and swivel plates"
+      "notes": "cut_parts.py"
+    },
+    "g_m1a1smg_trigger": {
+      "file": "HDG_M1A1SMG_Trigger.png",
+      "x": 1076,
+      "y": 330,
+      "w": 67,
+      "h": 77,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m1a1smg_bolt": {
       "file": "HDG_M1A1SMG_Bolt.png",
@@ -33,17 +42,8 @@
       "y": 196,
       "w": 418,
       "h": 54,
-      "method": "C",
-      "notes": "M1A1 bolt block seen in the port (dark top, flat side) and the slot; the model's M1928 bolt has the top actuator"
-    },
-    "g_m1a1smg_cocking_knob": {
-      "file": "HDG_M1A1SMG_CockingKnob.png",
-      "x": 1139,
-      "y": 201,
-      "w": 42,
-      "h": 43,
-      "method": "C",
-      "notes": "side cocking knob of the M1A1"
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m1a1smg_magazine": {
       "file": "HDG_M1A1SMG_Magazine.png",
@@ -52,25 +52,25 @@
       "w": 110,
       "h": 566,
       "method": "W",
-      "notes": "traced 20-round stick magazine, body lengthened 6.1 cm for 30 rounds; witness holes redrawn"
+      "notes": "cut_parts.py"
     },
-    "g_m1a1smg_receiver_inner": {
-      "file": "HDG_M1A1SMG_ReceiverInner.png",
-      "x": 900,
-      "y": 190,
-      "w": 470,
-      "h": 86,
-      "method": "C",
-      "notes": "far wall seen through the ejection port and the cocking slot"
+    "g_m1a1smg_body": {
+      "file": "HDG_M1A1SMG_Body.png",
+      "x": 98,
+      "y": 135,
+      "w": 1957,
+      "h": 541,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
-    "g_m1a1smg_sling_loop_front": {
-      "file": "HDG_M1A1SMG_SlingLoopFront.png",
-      "x": 1817,
-      "y": 345,
-      "w": 14,
-      "h": 50,
-      "method": "C",
-      "notes": "swinging loop"
+    "g_m1a1smg_cocking_knob": {
+      "file": "HDG_M1A1SMG_CockingKnob.png",
+      "x": 1139,
+      "y": 201,
+      "w": 42,
+      "h": 43,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m1a1smg_sling_loop_rear": {
       "file": "HDG_M1A1SMG_SlingLoopRear.png",
@@ -78,17 +78,17 @@
       "y": 590,
       "w": 14,
       "h": 50,
-      "method": "C",
-      "notes": "swinging loop"
-    },
-    "g_m1a1smg_trigger": {
-      "file": "HDG_M1A1SMG_Trigger.png",
-      "x": 1057,
-      "y": 277,
-      "w": 118,
-      "h": 130,
       "method": "W",
-      "notes": "traced"
+      "notes": "cut_parts.py"
+    },
+    "g_m1a1smg_sling_loop_front": {
+      "file": "HDG_M1A1SMG_SlingLoopRear.png",
+      "x": 1817,
+      "y": 345,
+      "w": 14,
+      "h": 50,
+      "method": "W",
+      "notes": "cut_parts.py"
     }
   }
 }

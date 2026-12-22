@@ -15,23 +15,41 @@
   },
   "legacyScale": null,
   "parts": {
+    "g_auto5_magazine": {
+      "file": "HDG_Auto5_Magazine.png",
+      "x": 1095,
+      "y": 69,
+      "w": 259,
+      "h": 67,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_auto5_bolt": {
+      "file": "HDG_Auto5_Bolt.png",
+      "x": 1170,
+      "y": 68,
+      "w": 193,
+      "h": 68,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_auto5_trigger": {
+      "file": "HDG_Auto5_Trigger.png",
+      "x": 1010,
+      "y": 218,
+      "w": 53,
+      "h": 63,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
     "g_auto5_body": {
       "file": "HDG_Auto5_Body.png",
       "x": 99,
       "y": 48,
       "w": 2907,
       "h": 474,
-      "method": "K",
-      "notes": "legacy shapes [9, 13, 14, 15, 16, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]"
-    },
-    "g_auto5_bolt": {
-      "file": "HDG_Auto5_Bolt.png",
-      "x": 1170,
-      "y": 53,
-      "w": 193,
-      "h": 87,
-      "method": "K",
-      "notes": "legacy shapes [17, 18, 19, 20, 21, 22]"
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_auto5_bolt_knob": {
       "file": "HDG_Auto5_BoltKnob.png",
@@ -39,26 +57,8 @@
       "y": 97,
       "w": 19,
       "h": 19,
-      "method": "K",
-      "notes": "legacy shapes [40]"
-    },
-    "g_auto5_magazine": {
-      "file": "HDG_Auto5_Magazine.png",
-      "x": 724,
-      "y": 52,
-      "w": 1432,
-      "h": 187,
-      "method": "K",
-      "notes": "legacy shapes [1, 4, 7, 8, 10, 11, 12]"
-    },
-    "g_auto5_trigger": {
-      "file": "HDG_Auto5_Trigger.png",
-      "x": 1006,
-      "y": 164,
-      "w": 69,
-      "h": 117,
-      "method": "K",
-      "notes": "legacy shapes [24]"
+      "method": "W",
+      "notes": "cut_parts.py"
     }
   }
 }

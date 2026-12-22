@@ -215,15 +215,6 @@
       "h": 177,
       "method": "W",
       "notes": "traced from the WOG model (trigger_housing, trigger_guard, trigger_guard_part, clip_ejector, clip_ejector_part, hammer_pin, hammer_spring_housing_pin, sear, sear_pin)"
-    },
-    "g_m1rifle_op_rod_handle": {
-      "file": "HDG_M1Rifle_OpRodHandle.png",
-      "x": 1242,
-      "y": 193,
-      "w": 436,
-      "h": 51,
-      "method": "W",
-      "notes": "the part of the operating rod that is seen, cut from OpRod"
     }
   }
 }

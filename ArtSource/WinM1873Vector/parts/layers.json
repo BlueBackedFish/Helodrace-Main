@@ -1,0 +1,8 @@
+[
+  {"file": "HDG_WinM1873_Lever.png", "slot": "receiver", "lifted": false, "offset": [702.0, 139.0], "layer": 5.0, "motion": "Lever", "pivot": [1085.3, 235.9], "swing": -57.0},
+  {"file": "HDG_WinM1873_Hammer.png", "slot": "receiver", "lifted": false, "offset": [909.0, 79.0], "layer": 6.0, "motion": "Hammer", "pivot": [959.0, 196.4], "swing": 0.0},
+  {"file": "HDG_WinM1873_Bolt.png", "slot": "receiver", "lifted": false, "offset": [978.0, 86.0], "layer": 7.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_WinM1873_Trigger.png", "slot": "receiver", "lifted": false, "offset": [951.0, 197.0], "layer": 8.0, "motion": "Trigger", "pivot": [967.0, 231.2], "swing": 0.0},
+  {"file": "HDG_WinM1873_Body.png", "slot": "receiver", "lifted": false, "offset": [98.0, 48.0], "layer": 8.75},
+  {"file": "HDG_WinM1873_Magazine.png", "slot": "magazine", "lifted": false, "offset": [673.0, 74.0], "layer": 1.75}
+]

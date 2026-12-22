@@ -24,43 +24,30 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
+        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed1</texPath>
+        <offset>840,76</offset>
+        <size>692,58</size>
+        <layer>5</layer>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Trigger</texPath>
-        <offset>875,188</offset>
-        <size>105,79</size>
-        <layer>4</layer>
+        <offset>884,214</offset>
+        <size>38,53</size>
+        <layer>5.75</layer>
         <motion>Trigger</motion>
         <pivot>927.4,205.5</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed1</texPath>
-        <offset>810,67</offset>
-        <size>1470,101</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide</texPath>
-        <offset>978,91</offset>
-        <size>198,45</size>
-        <layer>6</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body</texPath>
-        <offset>101,88</offset>
-        <size>1725,381</size>
-        <layer>7.25</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide2</texPath>
-        <offset>1098,74</offset>
-        <size>431,98</size>
+        <offset>978,74</offset>
+        <size>551,60</size>
         <layer>8</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed2</texPath>
+        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body</texPath>
         <offset>98,48</offset>
-        <size>2156,421</size>
+        <size>2182,421</size>
         <layer>9</layer>
       </li>
     </layers>

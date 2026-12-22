@@ -15,68 +15,50 @@
   },
   "legacyScale": 2.5514,
   "parts": {
-    "g_m2carbine_body": {
-      "file": "HDG_M2Carbine_Body.png",
-      "x": 101,
-      "y": 88,
-      "w": 1725,
-      "h": 381,
-      "method": "K",
-      "notes": "legacy shapes [44, 46, 81, 82, 83, 85, 86, 88, 90]"
-    },
-    "g_m2carbine_fixed_1": {
-      "file": "HDG_M2Carbine_Fixed1.png",
-      "x": 810,
-      "y": 67,
-      "w": 1470,
-      "h": 101,
-      "method": "K",
-      "notes": "legacy shapes [23, 25, 58, 62, 63, 64, 65]"
-    },
-    "g_m2carbine_fixed_2": {
-      "file": "HDG_M2Carbine_Fixed2.png",
-      "x": 98,
-      "y": 48,
-      "w": 2156,
-      "h": 421,
-      "method": "K",
-      "notes": "legacy shapes [21, 27, 28, 56, 73, 78, 79, 80, 91, 92, 93, 95, 96, 100, 101, 102]"
-    },
     "g_m2carbine_magazine": {
       "file": "HDG_M2Carbine_Magazine.png",
       "x": 1035,
       "y": 99,
       "w": 239,
       "h": 430,
-      "method": "K",
-      "notes": "legacy shapes [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 47, 48, 49]"
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_m2carbine_fixed_1": {
+      "file": "HDG_M2Carbine_Fixed1.png",
+      "x": 840,
+      "y": 76,
+      "w": 692,
+      "h": 58,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_m2carbine_trigger": {
+      "file": "HDG_M2Carbine_Trigger.png",
+      "x": 884,
+      "y": 214,
+      "w": 38,
+      "h": 53,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m2carbine_operating_slide": {
       "file": "HDG_M2Carbine_OperatingSlide.png",
       "x": 978,
-      "y": 91,
-      "w": 198,
-      "h": 45,
-      "method": "K",
-      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72]"
-    },
-    "g_m2carbine_operating_slide_2": {
-      "file": "HDG_M2Carbine_OperatingSlide2.png",
-      "x": 1098,
       "y": 74,
-      "w": 431,
-      "h": 98,
-      "method": "K",
-      "notes": "legacy shapes [94]"
+      "w": 551,
+      "h": 60,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
-    "g_m2carbine_trigger": {
-      "file": "HDG_M2Carbine_Trigger.png",
-      "x": 875,
-      "y": 188,
-      "w": 105,
-      "h": 79,
-      "method": "K",
-      "notes": "legacy shapes [35]"
+    "g_m2carbine_body": {
+      "file": "HDG_M2Carbine_Body.png",
+      "x": 98,
+      "y": 48,
+      "w": 2182,
+      "h": 421,
+      "method": "W",
+      "notes": "cut_parts.py"
     }
   }
 }

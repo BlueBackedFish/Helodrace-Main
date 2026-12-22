@@ -15,68 +15,50 @@
   },
   "legacyScale": 2.5454,
   "parts": {
-    "g_m1a1carbine_body": {
-      "file": "HDG_M1A1Carbine_Body.png",
-      "x": 735,
-      "y": 67,
-      "w": 1088,
-      "h": 215,
-      "method": "K",
-      "notes": "legacy shapes [25, 44, 46, 81, 82, 83, 87, 89]"
-    },
-    "g_m1a1carbine_fixed_1": {
-      "file": "HDG_M1A1Carbine_Fixed1.png",
-      "x": 808,
-      "y": 76,
-      "w": 1470,
-      "h": 92,
-      "method": "K",
-      "notes": "legacy shapes [23, 59, 61, 62, 63, 64, 65]"
-    },
-    "g_m1a1carbine_fixed_2": {
-      "file": "HDG_M1A1Carbine_Fixed2.png",
-      "x": 100,
-      "y": 48,
-      "w": 2152,
-      "h": 405,
-      "method": "K",
-      "notes": "legacy shapes [27, 28, 55, 73, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 113, 114, 118, 119, 120]"
-    },
     "g_m1a1carbine_magazine": {
       "file": "HDG_M1A1Carbine_Magazine.png",
       "x": 1033,
       "y": 99,
       "w": 239,
       "h": 264,
-      "method": "K",
-      "notes": "legacy shapes [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 47, 48, 49]"
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_m1a1carbine_fixed_1": {
+      "file": "HDG_M1A1Carbine_Fixed1.png",
+      "x": 838,
+      "y": 76,
+      "w": 691,
+      "h": 58,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_m1a1carbine_trigger": {
+      "file": "HDG_M1A1Carbine_Trigger.png",
+      "x": 882,
+      "y": 214,
+      "w": 37,
+      "h": 53,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_m1a1carbine_operating_slide": {
       "file": "HDG_M1A1Carbine_OperatingSlide.png",
       "x": 975,
-      "y": 91,
-      "w": 199,
-      "h": 45,
-      "method": "K",
-      "notes": "legacy shapes [66, 67, 68, 69, 70, 71, 72]"
-    },
-    "g_m1a1carbine_operating_slide_2": {
-      "file": "HDG_M1A1Carbine_OperatingSlide2.png",
-      "x": 1096,
       "y": 74,
-      "w": 430,
-      "h": 98,
-      "method": "K",
-      "notes": "legacy shapes [112]"
+      "w": 551,
+      "h": 60,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
-    "g_m1a1carbine_trigger": {
-      "file": "HDG_M1A1Carbine_Trigger.png",
-      "x": 873,
-      "y": 188,
-      "w": 104,
-      "h": 79,
-      "method": "K",
-      "notes": "legacy shapes [35]"
+    "g_m1a1carbine_body": {
+      "file": "HDG_M1A1Carbine_Body.png",
+      "x": 100,
+      "y": 48,
+      "w": 2178,
+      "h": 405,
+      "method": "W",
+      "notes": "cut_parts.py"
     }
   }
 }

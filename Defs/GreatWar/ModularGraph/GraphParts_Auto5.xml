@@ -25,15 +25,15 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/Auto5/HDG_Auto5_Bolt</texPath>
-        <offset>1170,53</offset>
-        <size>193,87</size>
+        <offset>1170,68</offset>
+        <size>193,68</size>
         <layer>3</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Auto5/HDG_Auto5_Trigger</texPath>
-        <offset>1006,164</offset>
-        <size>69,117</size>
+        <offset>1010,218</offset>
+        <size>53,63</size>
         <layer>5</layer>
         <motion>Trigger</motion>
         <pivot>1048.2,205.3</pivot>
@@ -69,8 +69,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/Auto5/HDG_Auto5_Magazine</texPath>
-        <offset>724,52</offset>
-        <size>1432,187</size>
+        <offset>1095,69</offset>
+        <size>259,67</size>
         <layer>1.25</layer>
       </li>
     </layers>

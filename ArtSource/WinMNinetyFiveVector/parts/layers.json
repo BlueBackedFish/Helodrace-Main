@@ -1,0 +1,12 @@
+[
+  {"file": "HDG_WinMNinetyFive_Bolt.png", "slot": "receiver", "lifted": false, "offset": [862.0, 67.0], "layer": 1.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_WinMNinetyFive_Hammer.png", "slot": "receiver", "lifted": false, "offset": [797.0, 51.0], "layer": 3.0, "motion": "Hammer", "pivot": [853.9, 151.5], "swing": 0.0},
+  {"file": "HDG_WinMNinetyFive_LeverInner.png", "slot": "receiver", "lifted": false, "offset": [648.0, 83.0], "layer": 4.0, "motion": "Lever", "pivot": [1086.3, 98.3], "swing": -70.0},
+  {"file": "HDG_WinMNinetyFive_SlingLoopRear.png", "slot": "receiver", "lifted": false, "offset": [339.0, 377.0], "layer": 7.5, "motion": "SlingSwivel", "pivot": [346.5, 384.5], "swing": 0.0},
+  {"file": "HDG_WinMNinetyFive_Trigger.png", "slot": "receiver", "lifted": false, "offset": [783.0, 148.0], "layer": 8.0, "motion": "Lever", "pivot": [792.9, 220.7], "swing": 10.6},
+  {"file": "HDG_WinMNinetyFive_Lever.png", "slot": "receiver", "lifted": false, "offset": [648.0, 83.0], "layer": 9.0, "motion": "Lever", "pivot": [1086.3, 98.3], "swing": -70.0},
+  {"file": "HDG_WinMNinetyFive_Body.png", "slot": "receiver", "lifted": false, "offset": [98.0, 47.0], "layer": 10.0},
+  {"file": "HDG_WinMNinetyFive_SlingLoopFront.png", "slot": "receiver", "lifted": false, "offset": [2356.0, 147.0], "layer": 11.0, "motion": "SlingSwivel", "pivot": [2361.9, 152.1], "swing": 0.0},
+  {"file": "HDG_WinMNinetyFive_SlingLoopMiddle.png", "slot": "receiver", "lifted": false, "offset": [1681.0, 164.0], "layer": 12.0, "motion": "SlingSwivel", "pivot": [1686.8, 168.8], "swing": 0.0},
+  {"file": "HDG_WinMNinetyFive_Magazine.png", "slot": "magazine", "lifted": false, "offset": [310.0, 108.0], "layer": 4.75}
+]

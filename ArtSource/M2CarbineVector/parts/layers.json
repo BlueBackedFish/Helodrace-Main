@@ -1,0 +1,9 @@
+[
+  {"file": "HDG_M2Carbine_Trigger.png", "slot": "receiver", "lifted": false, "offset": [875.0, 188.0], "layer": 4.0, "motion": "Trigger", "pivot": [927.4, 205.5], "swing": 0.0},
+  {"file": "HDG_M2Carbine_Fixed1.png", "slot": "receiver", "lifted": false, "offset": [810.0, 67.0], "layer": 5.0},
+  {"file": "HDG_M2Carbine_OperatingSlide.png", "slot": "receiver", "lifted": false, "offset": [978.0, 91.0], "layer": 6.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_M2Carbine_Body.png", "slot": "receiver", "lifted": false, "offset": [101.0, 88.0], "layer": 7.25},
+  {"file": "HDG_M2Carbine_OperatingSlide2.png", "slot": "receiver", "lifted": false, "offset": [1098.0, 74.0], "layer": 8.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_M2Carbine_Fixed2.png", "slot": "receiver", "lifted": false, "offset": [98.0, 48.0], "layer": 9.0},
+  {"file": "HDG_M2Carbine_Magazine.png", "slot": "magazine", "lifted": false, "offset": [1035.0, 99.0], "layer": 2.0}
+]

@@ -15,14 +15,14 @@
   },
   "legacyScale": 2.5548,
   "parts": {
-    "g_winmninetyfive_body": {
-      "file": "HDG_WinMNinetyFive_Body.png",
-      "x": 98,
-      "y": 47,
-      "w": 2537,
-      "h": 388,
-      "method": "K",
-      "notes": "legacy shapes [42, 43, 44, 45, 47, 48, 50, 59, 71, 81, 84, 108, 114, 117, 118, 119, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 140, 141, 142, 143, 148, 149]"
+    "g_winmninetyfive_magazine": {
+      "file": "HDG_WinMNinetyFive_Magazine.png",
+      "x": 312,
+      "y": 167,
+      "w": 842,
+      "h": 226,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_winmninetyfive_bolt": {
       "file": "HDG_WinMNinetyFive_Bolt.png",
@@ -30,62 +30,17 @@
       "y": 67,
       "w": 257,
       "h": 49,
-      "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]"
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_winmninetyfive_hammer": {
       "file": "HDG_WinMNinetyFive_Hammer.png",
       "x": 797,
       "y": 51,
-      "w": 74,
-      "h": 119,
-      "method": "K",
-      "notes": "legacy shapes [23, 24, 25]"
-    },
-    "g_winmninetyfive_lever": {
-      "file": "HDG_WinMNinetyFive_Lever.png",
-      "x": 648,
-      "y": 83,
-      "w": 455,
-      "h": 264,
-      "method": "K",
-      "notes": "legacy shapes [100, 101, 102, 103, 104]"
-    },
-    "g_winmninetyfive_lever_inner": {
-      "file": "HDG_WinMNinetyFive_LeverInner.png",
-      "x": 648,
-      "y": 83,
-      "w": 455,
-      "h": 264,
-      "method": "K",
-      "notes": "legacy shapes [26, 27, 28, 29, 30, 31]"
-    },
-    "g_winmninetyfive_magazine": {
-      "file": "HDG_WinMNinetyFive_Magazine.png",
-      "x": 310,
-      "y": 108,
-      "w": 850,
-      "h": 285,
-      "method": "K",
-      "notes": "legacy shapes [57, 87, 88, 91]"
-    },
-    "g_winmninetyfive_sling_loop_front": {
-      "file": "HDG_WinMNinetyFive_SlingLoopFront.png",
-      "x": 2356,
-      "y": 147,
-      "w": 11,
-      "h": 36,
-      "method": "K",
-      "notes": "legacy shapes [46]"
-    },
-    "g_winmninetyfive_sling_loop_middle": {
-      "file": "HDG_WinMNinetyFive_SlingLoopMiddle.png",
-      "x": 1681,
-      "y": 164,
-      "w": 11,
-      "h": 36,
-      "method": "K",
-      "notes": "legacy shapes [49]"
+      "w": 72,
+      "h": 82,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_winmninetyfive_sling_loop_rear": {
       "file": "HDG_WinMNinetyFive_SlingLoopRear.png",
@@ -93,17 +48,53 @@
       "y": 377,
       "w": 15,
       "h": 73,
-      "method": "K",
-      "notes": "legacy shapes [86, 89, 90, 92, 93]"
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_winmninetyfive_trigger": {
       "file": "HDG_WinMNinetyFive_Trigger.png",
-      "x": 783,
-      "y": 148,
-      "w": 131,
-      "h": 126,
-      "method": "K",
-      "notes": "legacy shapes [94, 95, 96, 97, 98, 99]"
+      "x": 789,
+      "y": 165,
+      "w": 125,
+      "h": 109,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_winmninetyfive_lever": {
+      "file": "HDG_WinMNinetyFive_Lever.png",
+      "x": 648,
+      "y": 121,
+      "w": 433,
+      "h": 226,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_winmninetyfive_body": {
+      "file": "HDG_WinMNinetyFive_Body.png",
+      "x": 98,
+      "y": 47,
+      "w": 2537,
+      "h": 388,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_winmninetyfive_sling_loop_front": {
+      "file": "HDG_WinMNinetyFive_SlingLoopFront.png",
+      "x": 2356,
+      "y": 147,
+      "w": 11,
+      "h": 36,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_winmninetyfive_sling_loop_middle": {
+      "file": "HDG_WinMNinetyFive_SlingLoopFront.png",
+      "x": 1681,
+      "y": 164,
+      "w": 11,
+      "h": 36,
+      "method": "W",
+      "notes": "cut_parts.py"
     }
   }
 }

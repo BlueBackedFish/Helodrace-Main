@@ -1,0 +1,11 @@
+[
+  {"file": "HDG_M1903A4_Trigger.png", "slot": "receiver", "lifted": false, "offset": [878.0, 225.0], "layer": 2.0, "motion": "Trigger", "pivot": [918.9, 239.9], "swing": 0.0},
+  {"file": "HDG_M1903A4_Bolt.png", "slot": "receiver", "lifted": false, "offset": [820.0, 144.0], "layer": 3.5, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_M1903A4_SlingLoopFront.png", "slot": "receiver", "lifted": false, "offset": [2422.0, 238.0], "layer": 3.9, "motion": "SlingSwivel", "pivot": [2433.3, 248.9], "swing": 0.0},
+  {"file": "HDG_M1903A4_SlingLoopMiddle.png", "slot": "receiver", "lifted": false, "offset": [1864.0, 268.0], "layer": 3.9, "motion": "SlingSwivel", "pivot": [1875.5, 278.7], "swing": 0.0},
+  {"file": "HDG_M1903A4_Body.png", "slot": "receiver", "lifted": false, "offset": [98.0, 48.0], "layer": 4.95},
+  {"file": "HDG_M1903A4_SlingLoopRear.png", "slot": "receiver", "lifted": false, "offset": [300.0, 489.0], "layer": 5.475, "motion": "SlingSwivel", "pivot": [306.1, 495.1], "swing": 0.0},
+  {"file": "HDG_M1903A4_BoltHandle.png", "slot": "receiver", "lifted": false, "offset": [929.0, 167.0], "layer": 6.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_M1903A4_BoltLifted.png", "slot": "receiver", "lifted": true, "offset": [797.0, 52.0], "layer": 3.5, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
+  {"file": "HDG_M1903A4_Magazine.png", "slot": "magazine", "lifted": false, "offset": [800.0, 138.0], "layer": 2.6}
+]

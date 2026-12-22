@@ -22,8 +22,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Lever</texPath>
-        <offset>702,139</offset>
-        <size>418,264</size>
+        <offset>702,233</offset>
+        <size>418,170</size>
         <layer>5</layer>
         <motion>Lever</motion>
         <pivot>1085.3,235.9</pivot>
@@ -32,22 +32,22 @@
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Hammer</texPath>
         <offset>909,79</offset>
-        <size>139,138</size>
+        <size>139,86</size>
         <layer>6</layer>
         <motion>Hammer</motion>
         <pivot>959,196.4</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Bolt</texPath>
-        <offset>978,86</offset>
-        <size>381,53</size>
+        <offset>978,99</offset>
+        <size>132,21</size>
         <layer>7</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Trigger</texPath>
-        <offset>951,197</offset>
-        <size>41,123</size>
+        <offset>953,232</offset>
+        <size>33,88</size>
         <layer>8</layer>
         <motion>Trigger</motion>
         <pivot>967,231.2</pivot>
@@ -76,8 +76,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Magazine</texPath>
-        <offset>673,74</offset>
-        <size>2148,202</size>
+        <offset>870,80</offset>
+        <size>249,161</size>
         <layer>1.75</layer>
       </li>
     </layers>

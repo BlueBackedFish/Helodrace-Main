@@ -23,18 +23,18 @@
     <internalStats><aimStability>2.1</aimStability><aimSpeed>0.9</aimSpeed><mechanicalPrecision>1.5</mechanicalPrecision><momentOfInertia>0.009</momentOfInertia><massPositionMeters>0.01</massPositionMeters><lengthExtensionMeters>0.2</lengthExtensionMeters></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Trigger</texPath>
-        <offset>835,286</offset>
-        <size>86,165</size>
-        <layer>1</layer>
-        <motion>Trigger</motion>
-        <pivot>898,301</pivot>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_ReceiverInner</texPath>
         <offset>1117,183</offset>
-        <size>283,151</size>
+        <size>283,55</size>
         <layer>4</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Trigger</texPath>
+        <offset>856,378</offset>
+        <size>57,73</size>
+        <layer>4.5</layer>
+        <motion>Trigger</motion>
+        <pivot>898,301</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Bolt</texPath>
@@ -115,7 +115,7 @@
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Magazine</texPath>
         <offset>1303,261</offset>
         <size>98,632</size>
-        <layer>3</layer>
+        <layer>4.75</layer>
       </li>
     </layers>
     <parents>

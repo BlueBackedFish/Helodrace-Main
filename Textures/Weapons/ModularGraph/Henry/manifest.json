@@ -15,59 +15,59 @@
   },
   "legacyScale": null,
   "parts": {
-    "g_henry_body": {
-      "file": "HDG_Henry_Body.png",
-      "x": 98,
-      "y": 76,
-      "w": 2660,
-      "h": 462,
-      "method": "K",
-      "notes": "legacy shapes [7, 8, 9, 10, 15, 16, 17, 36, 39, 40, 41, 42, 43, 44, 45, 46, 47]"
-    },
-    "g_henry_bolt": {
-      "file": "HDG_Henry_Bolt.png",
-      "x": 935,
-      "y": 87,
-      "w": 363,
-      "h": 51,
-      "method": "K",
-      "notes": "legacy shapes [31, 32, 33]"
+    "g_henry_magazine": {
+      "file": "HDG_Henry_Magazine.png",
+      "x": 833,
+      "y": 82,
+      "w": 242,
+      "h": 154,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_henry_hammer": {
       "file": "HDG_Henry_Hammer.png",
       "x": 869,
       "y": 81,
       "w": 133,
-      "h": 131,
-      "method": "K",
-      "notes": "legacy shapes [30]"
+      "h": 82,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_henry_bolt": {
+      "file": "HDG_Henry_Bolt.png",
+      "x": 935,
+      "y": 99,
+      "w": 126,
+      "h": 21,
+      "method": "W",
+      "notes": "cut_parts.py"
+    },
+    "g_henry_trigger": {
+      "file": "HDG_Henry_Trigger.png",
+      "x": 911,
+      "y": 226,
+      "w": 32,
+      "h": 84,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
     "g_henry_lever": {
       "file": "HDG_Henry_Lever.png",
       "x": 673,
-      "y": 137,
+      "y": 224,
       "w": 397,
-      "h": 252,
-      "method": "K",
-      "notes": "legacy shapes [29]"
+      "h": 165,
+      "method": "W",
+      "notes": "cut_parts.py"
     },
-    "g_henry_magazine": {
-      "file": "HDG_Henry_Magazine.png",
-      "x": 645,
+    "g_henry_body": {
+      "file": "HDG_Henry_Body.png",
+      "x": 98,
       "y": 48,
-      "w": 2110,
-      "h": 220,
-      "method": "K",
-      "notes": "legacy shapes [21, 22, 6, 11, 12, 13, 14]"
-    },
-    "g_henry_trigger": {
-      "file": "HDG_Henry_Trigger.png",
-      "x": 910,
-      "y": 193,
-      "w": 39,
-      "h": 117,
-      "method": "K",
-      "notes": "legacy shapes [34, 35]"
+      "w": 2660,
+      "h": 490,
+      "method": "W",
+      "notes": "cut_parts.py"
     }
   }
 }

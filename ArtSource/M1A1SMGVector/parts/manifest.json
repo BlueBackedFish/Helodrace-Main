@@ -1,0 +1,94 @@
+{
+  "weapon": "M1A1SMG",
+  "source": "ArtSource/M1A1SMGVector/m1a1smg.svg",
+  "canvas_px": [
+    2200,
+    820
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 81.3
+    },
+    "barrel_length": {
+      "in": 10.5
+    },
+    "source": "US Submachine Gun cal .45 M1A1 published specifications (32 in overall, 10.5 in barrel); every other length from the legacy shapes"
+  },
+  "legacyScale": 2.5518,
+  "parts": {
+    "g_m1a1smg_body": {
+      "file": "HDG_M1A1SMG_Body.png",
+      "x": 98,
+      "y": 135,
+      "w": 1957,
+      "h": 541,
+      "method": "W",
+      "notes": "still parts: traced receiver, frame, controls, stamped rear sight, stock, grip and forend; drawn smooth barrel, front sight, cocking slot, markings, finger groove and swivel plates"
+    },
+    "g_m1a1smg_bolt": {
+      "file": "HDG_M1A1SMG_Bolt.png",
+      "x": 938,
+      "y": 196,
+      "w": 418,
+      "h": 54,
+      "method": "C",
+      "notes": "M1A1 bolt block seen in the port (dark top, flat side) and the slot; the model's M1928 bolt has the top actuator"
+    },
+    "g_m1a1smg_cocking_knob": {
+      "file": "HDG_M1A1SMG_CockingKnob.png",
+      "x": 1139,
+      "y": 201,
+      "w": 42,
+      "h": 43,
+      "method": "C",
+      "notes": "side cocking knob of the M1A1"
+    },
+    "g_m1a1smg_magazine": {
+      "file": "HDG_M1A1SMG_Magazine.png",
+      "x": 1185,
+      "y": 232,
+      "w": 110,
+      "h": 566,
+      "method": "W",
+      "notes": "traced 20-round stick magazine, body lengthened 6.1 cm for 30 rounds; witness holes redrawn"
+    },
+    "g_m1a1smg_receiver_inner": {
+      "file": "HDG_M1A1SMG_ReceiverInner.png",
+      "x": 900,
+      "y": 190,
+      "w": 470,
+      "h": 86,
+      "method": "C",
+      "notes": "far wall seen through the ejection port and the cocking slot"
+    },
+    "g_m1a1smg_sling_loop_front": {
+      "file": "HDG_M1A1SMG_SlingLoopFront.png",
+      "x": 1817,
+      "y": 345,
+      "w": 14,
+      "h": 50,
+      "method": "C",
+      "notes": "swinging loop"
+    },
+    "g_m1a1smg_sling_loop_rear": {
+      "file": "HDG_M1A1SMG_SlingLoopRear.png",
+      "x": 332,
+      "y": 590,
+      "w": 14,
+      "h": 50,
+      "method": "C",
+      "notes": "swinging loop"
+    },
+    "g_m1a1smg_trigger": {
+      "file": "HDG_M1A1SMG_Trigger.png",
+      "x": 1057,
+      "y": 277,
+      "w": 118,
+      "h": 130,
+      "method": "W",
+      "notes": "traced"
+    }
+  }
+}
