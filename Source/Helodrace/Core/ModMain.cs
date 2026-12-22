@@ -21,6 +21,7 @@ namespace Helodrace
             RemoveQualityFromHelodraceGuns();
             PersonalReload.InjectComps();
             Economy.HelodMoneyTrading.AddMoneyStockToTraderKinds();
+            MethodWarmup.Start();
         }
 
         private static void RemoveQualityFromHelodraceGuns()
