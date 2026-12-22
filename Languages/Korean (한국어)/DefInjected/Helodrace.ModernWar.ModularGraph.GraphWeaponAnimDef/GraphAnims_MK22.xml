@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDGA_MK22_Cycle.label>MK22 노리쇠 조작</HDGA_MK22_Cycle.label>
+  <HDGA_MK22_ReloadTactical.label>MK22 탄창 교체</HDGA_MK22_ReloadTactical.label>
+  <HDGA_MK22_ReloadEmpty.label>MK22 빈 탄창 재장전</HDGA_MK22_ReloadEmpty.label>
+  <HDGA_MK22_ReadyShift.label>MK22 저자세 전환</HDGA_MK22_ReadyShift.label>
+</LanguageData>

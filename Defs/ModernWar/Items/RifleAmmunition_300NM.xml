@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- .300 Norma Magnum (63.3 mm case, 93.5 mm overall): a 14.9 g open-tip match bullet at 904 m/s from the
+       MK22's 26-inch barrel, about 6.1 kJ. Game values sit between 7.62x51mm M80 (16) and .50 BMG (25); the long, slim
+       bullet keeps its speed far better than M80. Art: ArtSource/MK22Vector/make_ammo300nm.py. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_300NM_Proj</defName>
+    <label>.300 Norma Magnum bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>14.9</projectileMassGrams><referenceVelocityMetersPerSecond>904</referenceVelocityMetersPerSecond><referenceBarrelInches>26</referenceBarrelInches><velocityHalfDistance>125</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>21</damageAmountBase><armorPenetrationBase>0.38</armorPenetrationBase><stoppingPower>1.5</stoppingPower><speed>96</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_300NM_Ammo</defName>
+    <label>.300 Norma Magnum cartridge (OTM)</label>
+    <description>Long-range match cartridge with a heavy, slender open-tip bullet. It stays supersonic past 1,500 meters and drifts little in the wind.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_300NM</texPath></graphicData>
+    <statBases><Mass>0.047</Mass><MarketValue>6</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>.300 NM (OTM)</ammunitionType><ammunitionCaliber>300NM</ammunitionCaliber>
+      <projectileDiameterMm>7.82</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_300NM_Proj</projectileOverride><overridePriority>20</overridePriority>
+      <casingMoteDef>HD_Mote_Shell300NM_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_300NM</feedingRoundTexPath>
+      <mounts><li><id>mk22_ammunition_mount</id><socketTags><li>mk22_ammunition</li></socketTags></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="MoteBase">
+    <defName>HD_Mote_Shell300NM_Mote</defName>
+    <label>.300 Norma Magnum cartridge case</label>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_300NM</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.21,0.21)</drawSize></graphicData>
+    <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.26</archHeight><archDuration>0.4</archDuration><speedPerTime>-2.8</speedPerTime></mote>
+  </ThingDef>
+</Defs>

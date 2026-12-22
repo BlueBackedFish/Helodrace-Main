@@ -1,0 +1,685 @@
+{
+ "model": "barrett_mrad",
+ "source": "World of Guns barrett_mrad, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference; written by make_map.py",
+ "root": "barrett_mrad_hd/lower_receiver",
+ "exclude_exact": [
+  "ACOG_plane",
+  "ACOG_screw1",
+  "ACOG_screw2",
+  "Burris_front_glass",
+  "Burris_rear_glass",
+  "DP",
+  "DP_cut",
+  "_barrel_assembly",
+  "_bolt_head_assembly",
+  "_bolt_stop_assembly",
+  "_buttpad_assembly",
+  "_buttpad_base_plate_assembly",
+  "_buttpad_base_plate_latch_assembly",
+  "_buttpad_base_plate_rod_assembly",
+  "_ejector_assembly",
+  "_extractor_assembly",
+  "_firing_pin_assembly",
+  "_fold_stock_assembly",
+  "_folding_stock_bushing_assembly",
+  "_magazine_assembly",
+  "_magazine_catch_assembly",
+  "_muzzle_brake_assembly",
+  "_pistol_grip_assembly",
+  "_receiver_latch_assembly",
+  "_receiver_latch_seat_assembly",
+  "_sear_assembly",
+  "_stock_cheek_piece_assembly",
+  "_trigger_assembly",
+  "_trigger_housing_assembly",
+  "_trigger_set_screw_assembly",
+  "_trigger_weight_screw_assembly",
+  "_upper_receiver_open",
+  "_upper_receiver_pin_assembly",
+  "acog_front_glass",
+  "acog_rear_glass",
+  "barrel_cut",
+  "barrel_screw1_cut",
+  "barrel_screw1_sleeve",
+  "barrel_screw1_washer",
+  "barrel_screw1_washer_cut",
+  "barrel_screw2_cut",
+  "barrel_screw2_sleeve",
+  "barrel_screw2_washer",
+  "barrel_screw2_washer_cut",
+  "bolt_carrier_cut",
+  "bolt_handle_latch",
+  "bolt_handle_latch_spring",
+  "bolt_head_pin",
+  "bolt_stop_pin",
+  "bullet_1",
+  "buttpad_base_plate_latch_spring",
+  "buttpad_base_ring",
+  "buttpad_base_ring1",
+  "buttpad_screw_1",
+  "buttpad_screw_2",
+  "case_1",
+  "case_10",
+  "case_2",
+  "case_3",
+  "case_4",
+  "case_5",
+  "case_6",
+  "case_7",
+  "case_8",
+  "case_9",
+  "case_x",
+  "cocking_piece",
+  "cocking_piece_pin",
+  "cocking_piece_shroud_cut",
+  "custom_bullets",
+  "custom_case1",
+  "custom_case2",
+  "custom_optic_Burris_xtr2",
+  "custom_optic_TrijiconACOG",
+  "ejector",
+  "ejector_pin",
+  "ejector_spring",
+  "extractor_spring",
+  "extractor_spring1",
+  "extractor_spring2",
+  "firing_pin",
+  "firing_pin_spring",
+  "folding_stock_latch",
+  "folding_stock_spring",
+  "follower",
+  "follower_pin",
+  "front_bolt_guide_cut",
+  "gas_anim",
+  "magazine_catch_cut",
+  "magazine_catch_pin_cut",
+  "magazine_catch_spring",
+  "magazine_catch_spring1",
+  "magazine_catch_spring1_cut",
+  "magazine_catch_spring_cut",
+  "magazine_cut",
+  "magazine_floor_plate_retainer",
+  "magazine_floor_plate_retainer_pin",
+  "magazine_spring",
+  "magazine_spring1",
+  "magazine_spring2",
+  "magazine_spring3",
+  "muzzle_brake_cut",
+  "muzzle_brake_nut_cut",
+  "pHelix1",
+  "pasted__front_screw",
+  "pasted__left_side",
+  "pasted__rear_screw",
+  "pistol_grip_cut",
+  "pistol_grip_screw",
+  "pistol_grip_shim",
+  "polySurface5",
+  "rear_bolt_guide_cut",
+  "receiver_latch_pin_cut",
+  "receiver_latch_seat",
+  "receiver_latch_seat_pin",
+  "receiver_safety_latch",
+  "receiver_safety_latch_spring",
+  "safety_lewer_cut",
+  "safety_lewer_detent",
+  "safety_lewer_detent_cut",
+  "safety_lewer_spring",
+  "safety_lewer_spring_cut",
+  "sear_pin",
+  "sear_pin_cut",
+  "sear_spring",
+  "sear_stop",
+  "sear_stop_cut",
+  "sec_sght_ring",
+  "top_bullets",
+  "tr23_front_glass",
+  "tr23_rear_glass",
+  "trigger_housing_cut",
+  "trigger_housing_pin",
+  "trigger_housing_pin_cut",
+  "trigger_pin",
+  "trigger_pin_cut",
+  "trigger_set_nut",
+  "trigger_set_screw_2",
+  "trigger_weight_jam_nut",
+  "upper_receiver_cut",
+  "upper_receiver_pin_cut",
+  "upper_receiver_pin_plunger",
+  "upper_receiver_pin_spring"
+ ],
+ "axes": {
+  "forward": "-x",
+  "up": "+y",
+  "toward_viewer": "+z"
+ },
+ "units_cm": 1.0,
+ "align": {
+  "model": "breech",
+  "canvas": "CHAMBER_X,BORE_Y"
+ },
+ "breech": {
+  "part": "barrel",
+  "end": "rear"
+ },
+ "bore": {
+  "part": "barrel",
+  "near": "front",
+  "span_cm": 3
+ },
+ "map": {
+  "g_mk22_lower": [
+   "lower_receiver",
+   "magazine_catch_pin",
+   "receiver_latch_pin",
+   "receiver_latch",
+   "safety_lewer"
+  ],
+  "g_mk22_magazine_catch": [
+   "magazine_catch"
+  ],
+  "g_mk22_upper": [
+   "upper_receiver",
+   "index_pin",
+   "barrel_screw1",
+   "barrel_screw2",
+   "upper_receiver_pin"
+  ],
+  "g_mk22_barrel": [
+   "barrel"
+  ],
+  "g_mk22_muzzle_brake": [
+   "muzzle_brake",
+   "muzzle_brake_nut"
+  ],
+  "g_mk22_bolt": [
+   "bolt_carrier",
+   "bolt_head",
+   "extractor",
+   "cocking_piece_shroud",
+   "bolt_stop"
+  ],
+  "g_mk22_bolt_handle": [
+   "bolt_handle_arm",
+   "bolt_handle_knob"
+  ],
+  "g_mk22_guide": [
+   "rear_guide_far",
+   "front_guide_far"
+  ],
+  "g_mk22_guide_near": [
+   "rear_bolt_guide"
+  ],
+  "g_mk22_trigger_group": [
+   "trigger_housing",
+   "sear",
+   "trigger_set_screw",
+   "trigger_weight_screw"
+  ],
+  "g_mk22_trigger": [
+   "trigger"
+  ],
+  "g_mk22_magazine": [
+   "magazine",
+   "magazine_floor_plate"
+  ],
+  "g_mk22_pistol_grip": [
+   "pistol_grip"
+  ],
+  "g_mk22_stock": [
+   "folding_stock",
+   "fold_stock_pin_bushing_1",
+   "fold_stock_pin_bushing_2",
+   "folding_stock_pin",
+   "buttpad_base_plate",
+   "buttpad_base_plate_rod_1",
+   "buttpad_base_plate_rod_2",
+   "folding_stock_bushing_1",
+   "folding_stock_bushing_2",
+   "folding_stock_button",
+   "buttpad_base_plate_latch",
+   "stock_cheek_piece",
+   "cheek_piece_lock_knob",
+   "buttpad"
+  ],
+  "g_mk22_scope": [
+   "custom_optic_trijicontr23"
+  ],
+  "g_mk22_scope_mount": [
+   "lock1",
+   "lock2"
+  ]
+ },
+ "pieces": {
+  "bolt_carrier": [
+   {
+    "name": "bolt_handle_arm",
+    "axis": "toward_viewer",
+    "above_cm": 1.5,
+    "cut": true
+   }
+  ],
+  "rear_bolt_guide": [
+   {
+    "name": "rear_guide_far",
+    "axis": "toward_viewer",
+    "below_cm": 0,
+    "cut": true
+   }
+  ],
+  "front_bolt_guide": [
+   {
+    "name": "front_guide_far",
+    "axis": "toward_viewer",
+    "below_cm": 0,
+    "cut": true
+   }
+  ]
+ },
+ "moves": {
+  "_note": "the brake follows the longer barrel; the telescope comes down from its exploded place onto the rail",
+  "muzzle_brake": [
+   9.3,
+   0,
+   0
+  ],
+  "muzzle_brake_nut": [
+   9.3,
+   0,
+   0
+  ],
+  "custom_optic_trijicontr23": [
+   0,
+   -4.45,
+   0
+  ],
+  "lock1": [
+   0,
+   -4.45,
+   0
+  ],
+  "lock2": [
+   0,
+   -4.45,
+   0
+  ]
+ },
+ "stretches": [
+  {
+   "objects": [
+    "barrel"
+   ],
+   "axis": "forward",
+   "above_cm": 45,
+   "by_cm": 9.3
+  }
+ ],
+ "hand_slices": {
+  "upper_receiver": [
+   0.5,
+   -0.5
+  ],
+  "lower_receiver": [
+   0.6,
+   -0.8
+  ]
+ },
+ "hand_levels": {
+  "upper_receiver": 4,
+  "lower_receiver": 3,
+  "barrel_screw1": 2,
+  "barrel_screw2": 2,
+  "index_pin": 2,
+  "upper_receiver_pin": 2,
+  "magazine_catch_pin": 2,
+  "receiver_latch_pin": 2,
+  "receiver_latch": 1,
+  "safety_lewer": 4,
+  "magazine_catch": 3,
+  "muzzle_brake": 3,
+  "muzzle_brake_nut": 1,
+  "bolt_carrier": 4,
+  "bolt_head": 3,
+  "extractor": 2,
+  "cocking_piece_shroud": 2,
+  "bolt_stop": 5,
+  "bolt_handle_arm": 4,
+  "bolt_handle_knob": 5,
+  "rear_guide_far": 0,
+  "front_guide_far": 0,
+  "rear_bolt_guide": 2,
+  "trigger_housing": 1,
+  "sear": 1,
+  "trigger_set_screw": 2,
+  "trigger_weight_screw": 2,
+  "trigger": 4,
+  "magazine": 2,
+  "magazine_floor_plate": 4,
+  "stock_cheek_piece": 3,
+  "cheek_piece_lock_knob": 5,
+  "buttpad": 2,
+  "folding_stock_button": 4,
+  "folding_stock_pin": 2,
+  "fold_stock_pin_bushing_1": 2,
+  "fold_stock_pin_bushing_2": 2,
+  "folding_stock_bushing_1": 2,
+  "folding_stock_bushing_2": 2,
+  "buttpad_base_plate_rod_1": 3,
+  "buttpad_base_plate_rod_2": 3,
+  "buttpad_base_plate": 1,
+  "buttpad_base_plate_latch": 1
+ },
+ "hand_order": [
+  [
+   "g_mk22_upper_inner",
+   "g_mk22_guide"
+  ],
+  [
+   "g_mk22_guide",
+   "g_mk22_barrel"
+  ],
+  [
+   "g_mk22_barrel",
+   "g_mk22_bolt"
+  ],
+  [
+   "g_mk22_bolt",
+   "g_mk22_guide_near"
+  ],
+  [
+   "g_mk22_guide_near",
+   "g_mk22_upper"
+  ],
+  [
+   "g_mk22_upper",
+   "g_mk22_lower"
+  ],
+  [
+   "g_mk22_lower_inner",
+   "g_mk22_trigger_group"
+  ],
+  [
+   "g_mk22_trigger_group",
+   "g_mk22_trigger"
+  ],
+  [
+   "g_mk22_trigger",
+   "g_mk22_magazine"
+  ],
+  [
+   "g_mk22_magazine_catch",
+   "g_mk22_lower"
+  ],
+  [
+   "g_mk22_magazine",
+   "g_mk22_lower"
+  ],
+  [
+   "g_mk22_lower",
+   "g_mk22_bolt_handle"
+  ],
+  [
+   "g_mk22_upper_inner",
+   "g_mk22_lower_inner"
+  ],
+  [
+   "g_mk22_lower",
+   "g_mk22_pistol_grip"
+  ],
+  [
+   "g_mk22_lower",
+   "g_mk22_stock"
+  ],
+  [
+   "g_mk22_barrel",
+   "g_mk22_muzzle_brake"
+  ],
+  [
+   "g_mk22_upper",
+   "g_mk22_scope_mount"
+  ],
+  [
+   "g_mk22_scope",
+   "g_mk22_scope_mount"
+  ]
+ ],
+ "trace": {
+  "materials": {
+   "metal": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "coyote": [
+    "#5a4a38",
+    "#6b5943",
+    "#7c684e",
+    "#8d785b",
+    "#9d8869",
+    "#ad9877"
+   ],
+   "polymer": [
+    "#1b1c1e",
+    "#232527",
+    "#2b2d2f",
+    "#333538",
+    "#3c3e41",
+    "#46484b"
+   ]
+  },
+  "finish": "parkerized",
+  "parts": {
+   "g_mk22_lower": {
+    "material": "coyote",
+    "objects": {
+     "magazine_catch_pin": "metal",
+     "receiver_latch_pin": "metal",
+     "receiver_latch": "metal",
+     "safety_lewer": "metal"
+    }
+   },
+   "g_mk22_upper": {
+    "material": "coyote",
+    "objects": {
+     "index_pin": "metal",
+     "barrel_screw1": "metal",
+     "barrel_screw2": "metal",
+     "upper_receiver_pin": "metal"
+    }
+   },
+   "g_mk22_barrel": {
+    "material": "coyote",
+    "cylinder": true
+   },
+   "g_mk22_guide": {
+    "material": "polymer"
+   },
+   "g_mk22_guide_near": {
+    "material": "polymer"
+   },
+   "g_mk22_pistol_grip": {
+    "material": "polymer"
+   },
+   "g_mk22_stock": {
+    "material": "coyote",
+    "objects": {
+     "fold_stock_pin_bushing_1": "metal",
+     "fold_stock_pin_bushing_2": "metal",
+     "folding_stock_pin": "metal",
+     "buttpad_base_plate_rod_1": "metal",
+     "buttpad_base_plate_rod_2": "metal",
+     "folding_stock_bushing_1": "metal",
+     "folding_stock_bushing_2": "metal",
+     "folding_stock_button": "metal",
+     "buttpad_base_plate_latch": "metal",
+     "buttpad_base_plate": "metal",
+     "stock_cheek_piece": "polymer",
+     "cheek_piece_lock_knob": "polymer",
+     "buttpad": "polymer"
+    }
+   },
+   "g_mk22_scope": {
+    "material": "polymer"
+   },
+   "g_mk22_scope_mount": {}
+  },
+  "fit_arcs": true,
+  "square_muzzle": true,
+  "graft": [
+   {
+    "part": "g_mk22_bolt_lifted",
+    "svg": "ArtSource/MK22Vector/wog/mk22_bolt_lifted.svg",
+    "group": "g_mk22_bolt",
+    "dims": "ArtSource/MK22Vector/wog/mk22_bolt_lifted_dimensions.json",
+    "after": "g_mk22_bolt"
+   },
+   {
+    "part": "g_mk22_guide_near_lifted",
+    "svg": "ArtSource/MK22Vector/wog/mk22_bolt_lifted.svg",
+    "group": "g_mk22_guide_near",
+    "dims": "ArtSource/MK22Vector/wog/mk22_bolt_lifted_dimensions.json",
+    "after": "g_mk22_bolt_lifted"
+   },
+   {
+    "part": "g_mk22_bolt_handle_lifted",
+    "svg": "ArtSource/MK22Vector/wog/mk22_bolt_lifted.svg",
+    "group": "g_mk22_bolt_handle",
+    "dims": "ArtSource/MK22Vector/wog/mk22_bolt_lifted_dimensions.json",
+    "after": "g_mk22_bolt_handle"
+   },
+   {
+    "part": "g_mk22_rail_bottom",
+    "svg": "ArtSource/MK22Vector/hand_drawn.svg",
+    "group": "g_mk22_rail_bottom",
+    "butt_x": 100,
+    "bore_y": 370,
+    "after": "g_mk22_upper"
+   },
+   {
+    "part": "g_mk22_lower_pin",
+    "svg": "ArtSource/MK22Vector/hand_drawn.svg",
+    "group": "g_mk22_lower_pin",
+    "butt_x": 100,
+    "bore_y": 370,
+    "after": "g_mk22_lower"
+   }
+  ],
+  "redraw": {
+   "barrel": [
+    {
+     "level": 2,
+     "d": "M1333.8,335.9 L1362.7,335.9 L1362.7,323.8 L1617.5,325.0 L1627.2,329.1 L2860.7,339.0 L2956.9,339.2 L2956.9,400.8 L2860.7,401.0 L1627.2,410.9 L1617.5,415.0 L1362.7,416.2 L1362.7,404.1 L1333.8,404.1 Z",
+     "material": "coyote"
+    },
+    {
+     "level": 1,
+     "d": "M1892.9,370.0 L1907.3,362.8 L2855.9,362.8 L2870.3,370.0 L2870.3,370.0 L2855.9,377.2 L1907.3,377.2 L1892.9,370.0 Z",
+     "material": "coyote"
+    }
+   ],
+   "pistol_grip": [
+    {
+     "material": "polymer",
+     "level": 3,
+     "d": "M806.75,510.50 L808.50,512.00 L809.00,513.50 L868.00,513.50 L869.25,514.75 L869.25,580.75 L867.00,584.75 L863.50,587.50 L860.00,593.25 L846.50,625.50 L799.50,725.75 A27.95,27.95 0 0 0 798.75,746.00 A9.74,9.74 0 0 1 794.11,754.90 A9.74,9.74 0 0 1 784.00,755.25 L701.00,716.50 A10.76,10.76 0 0 1 691.75,708.25 L706.50,679.75 L723.50,649.50 L741.75,619.50 L775.00,570.50 L782.25,560.75 L784.50,558.50 L790.25,554.50 L794.50,549.50 L798.00,546.00 L799.75,545.00 L803.00,535.50 L803.00,516.50 L805.25,512.00 L806.75,510.50 Z"
+    }
+   ],
+   "custom_optic_trijicontr23": [
+    {
+     "level": 1,
+     "d": "M937.0,155.0 L1331.4,155.0 L1331.4,239.2 L937.0,239.2 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 2,
+     "d": "M1320.6,155.0 L1480.5,122.6 L1480.5,271.7 L1320.6,239.2 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 4,
+     "d": "M1475.7,119.4 L1699.3,119.4 L1699.3,274.8 L1475.7,274.8 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 4,
+     "d": "M763.9,143.4 L901.0,143.4 L901.0,250.9 L763.9,250.9 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 2,
+     "d": "M742.3,145.4 L765.1,145.4 L765.1,248.8 L742.3,248.8 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 3,
+     "d": "M899.8,147.8 L949.1,147.8 L949.1,246.4 L899.8,246.4 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 3,
+     "d": "M1088.5,146.6 L1194.3,146.6 L1194.3,247.6 L1088.5,247.6 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 2,
+     "d": "M1098.1,137.0 L1184.7,137.0 L1184.7,149.0 L1098.1,149.0 Z",
+     "material": "polymer"
+    },
+    {
+     "level": 4,
+     "d": "M1090.9,138.2 L1090.9,100.9 L1096.9,94.9 L1185.9,94.9 L1191.9,100.9 L1191.9,138.2 Z",
+     "material": "polymer"
+    },
+    {
+     "material": "polymer",
+     "level": 5,
+     "d": "M1101.8,197.1 A39.7,39.7 0 1 1 1181.1,197.1 A39.7,39.7 0 1 1 1101.8,197.1 Z"
+    }
+   ],
+   "lock1": [
+    {
+     "level": 4,
+     "d": "M1243.1,147.8 L1296.0,147.8 L1296.0,274.1 L1302.1,281.3 L1302.1,304.1 L1237.1,304.1 L1237.1,281.3 L1243.1,274.1 Z",
+     "material": "metal"
+    }
+   ],
+   "lock2": [
+    {
+     "level": 4,
+     "d": "M999.9,147.8 L1052.8,147.8 L1052.8,274.1 L1058.8,281.3 L1058.8,304.1 L993.9,304.1 L993.9,281.3 L999.9,274.1 Z",
+     "material": "metal"
+    }
+   ]
+  }
+ },
+ "states": {
+  "bolt_lifted": {
+   "group": "g_mk22_bolt",
+   "_note": "bolt, handle and rear guide turned 60 degrees about the bore: three rows of lugs, and the handle root then lies in the receiver's slot (model: root at -33 degrees closed, slot at +27)",
+   "turns": [
+    {
+     "objects": [
+      "bolt_carrier",
+      "bolt_handle_knob",
+      "bolt_head",
+      "extractor",
+      "rear_bolt_guide"
+     ],
+     "about": [
+      16.31,
+      0.0
+     ],
+     "deg": 60
+    }
+   ]
+  }
+ },
+ "auto": {
+  "tool": "make_map.py",
+  "review": [],
+  "unnamed": [],
+  "hand": []
+ }
+}

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- MK22 MRAD bolt-action sniper rifle: a moddable graph gun drawn from the World of Guns model
+       (ArtSource/MK22Vector, Docs/ModularWeapon_WOG_Workflow.md). -->
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_MK22_Weapon</defName>
+    <label>MK22 MRAD</label>
+    <description>A bolt-action sniper rifle in .300 Norma Magnum, built on an aluminum chassis with a folding stock. Loosening one clamp screw frees the barrel, so a team in the field can change barrel and caliber on the same rifle. It took over the work of several older sniper rifles at once.</description>
+    <weaponTags>
+      <li>HD_ModernSniper</li>
+    </weaponTags>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the rifle is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>72000</WorkToMake>
+      <Mass>8</Mass>
+      <AccuracyTouch>0.34</AccuracyTouch>
+      <AccuracyShort>0.58</AccuracyShort>
+      <AccuracyMedium>0.92</AccuracyMedium>
+      <AccuracyLong>0.97</AccuracyLong>
+      <RangedWeapon_Cooldown>2.8</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>110</Steel>
+      <HD_GeneralMachinePart>12</HD_GeneralMachinePart>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the rifle's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_300NM_Proj</defaultProjectile>
+        <warmupTime>2.3</warmupTime>
+        <range>49.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>10</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension">
+        <requirements>
+          <HD_Turning>3</HD_Turning>
+          <HD_Milling>3</HD_Milling>
+        </requirements>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_MK22</defName>
+    <label>MK22 MRAD</label>
+    <weapon>HD_Gun_MK22_Weapon</weapon>
+    <family>MK22</family>
+    <roundsPerMinute>50</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>8.5</recoilImpulse>
+      <muzzleRise>6.5</muzzleRise>
+      <aimSpeed>48</aimSpeed>
+      <aimStability>72</aimStability>
+      <mechanicalPrecision>88</mechanicalPrecision>
+      <momentOfInertia>0.11</momentOfInertia>
+      <identificationDistanceMeters>600</identificationDistanceMeters>
+      <receiverLengthMeters>0.29</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- 13.0 cm bolt run, measured on the model: the cocking shroud meets the rear of the receiver. -->
+    <carrierTravel>312.6</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_300NM</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>36.1,152.7</casingSize>
+    <casingSourceRect>113,94,30,127</casingSourceRect>
+    <ejectionStyle>ManualRight</ejectionStyle>
+    <!-- Between the bolt guide (2) and the barrel (3): a chambered round lies inside the barrel, a fired case shows in the open port. -->
+    <chamberLayer>2.5</chamberLayer>
+    <!-- .300 Norma Magnum match: 14.9 g at 904 m/s, on the energy scale where 7.62x51mm M80 is 1.96. -->
+    <cartridge>
+      <boreMm>7.82</boreMm>
+      <energy>3.44</energy>
+      <velocityMs>904</velocityMs>
+      <bulletLengthMm>41</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_MK22_LowerReceiver</li>
+      <li>HDG_MK22_UpperReceiver</li>
+      <li>HDG_MK22_Barrel_26</li>
+      <li>HDG_MK22_MuzzleBrake</li>
+      <li>HDG_MK22_Bolt</li>
+      <li>HDG_MK22_TriggerGroup</li>
+      <li>HDG_MK22_Magazine_10</li>
+      <li>HDG_MK22_PistolGrip</li>
+      <li>HDG_MK22_Stock_Folding</li>
+      <li>HDG_MK22_Optic_5x25</li>
+      <li>HDG_MK22_RailSection</li>
+    </defaultParts>
+    <defaultAmmo>HD_Ammunition_300NM_Ammo</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_Ammunition_300NM_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_300NM</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,34,30,187</roundSourceRect></li>
+    </ammunition>
+    <ammoCutaway>
+      <li>lower_receiver</li>
+      <li>upper_receiver</li>
+      <li>barrel</li>
+      <li>magazine</li>
+    </ammoCutaway>
+    <slotGroups>
+      <li>
+        <key>lower</key>
+        <slots>
+          <li>lower_receiver</li>
+          <li>trigger_group</li>
+          <li>pistol_grip</li>
+          <li>stock</li>
+          <li>magazine</li>
+        </slots>
+      </li>
+      <li>
+        <key>upper</key>
+        <slots>
+          <li>upper_receiver</li>
+          <li>bolt</li>
+        </slots>
+      </li>
+      <li>
+        <key>barrel</key>
+        <slots>
+          <li>barrel</li>
+          <li>muzzle</li>
+        </slots>
+      </li>
+      <li>
+        <key>rail</key>
+        <slots>
+          <li>optic_mount</li>
+          <li>optic</li>
+          <li>magnifier</li>
+          <li>rail_handguard_top</li>
+          <li>underbarrel</li>
+          <li>rail_handguard_bottom</li>
+        </slots>
+      </li>
+      <li>
+        <key>ammo</key>
+        <slots>
+          <li>ammunition</li>
+        </slots>
+      </li>
+    </slotGroups>
+    <inspectPoses>
+      <!-- No carrier demo: the modding window draws only the closed bolt, whose handle cannot slide back. -->
+      <li>
+        <slot>bolt</slot>
+        <fades>
+          <li>upper_receiver</li>
+          <li>lower_receiver</li>
+        </fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades>
+          <li>upper_receiver</li>
+        </fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades>
+          <li>lower_receiver</li>
+        </fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>magazine</slot>
+        <moves>
+          <li>
+            <slot>magazine</slot>
+            <direction>0,1</direction>
+            <fraction>0.7</fraction>
+          </li>
+        </moves>
+      </li>
+    </inspectPoses>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>
