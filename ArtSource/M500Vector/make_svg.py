@@ -76,9 +76,35 @@ O = json.load(open(os.path.join(HERE, "outlines.json"), encoding="utf-8"))
 O = {k: pts(v) for k, v in O.items()}
 
 
-def stock(outer, side, pad, spacer):
-    return [poly(O["stock"], outer), poly(O["stock_side"], side), poly(O["recoil_pad"], pad),
+# The stock's two flat tones meet on this line, butt to receiver.
+STOCK_LINE = pts("-47,7.5 -45.77,7.6 -31.5,10.15 -29.2,10.4 -27.2,10.55 -25.4,10.95 -23.6,11.9 -21.8,13.0 -18,14.3")
+
+
+def below(points, line):
+    """The part of an outline that lies under a line running rear to front."""
+    height = lambda f: next((u0 + (u1 - u0) * (f - f0) / (f1 - f0) for (f0, u0), (f1, u1) in zip(line, line[1:]) if f <= f1), line[-1][1])
+    dense = []
+    for (f0, u0), (f1, u1) in zip(points, points[1:] + points[:1]):
+        n = max(1, int(math.hypot(f1 - f0, u1 - u0) / 0.05))
+        dense += [(f0 + (f1 - f0) * i / n, u0 + (u1 - u0) * i / n) for i in range(n)]
+    under = [u < height(f) for f, u in dense]
+    first = next(i for i in range(len(dense)) if under[i] and not under[i - 1])
+    dense, under = dense[first:] + dense[:first], under[first:] + under[:first]
+    run = dense[:under.index(False)]
+    assert not any(under[len(run):]), "the line crosses the outline more than twice"
+    ends = sorted((run[0][0], run[-1][0]))
+    top = [(f, height(f)) for f in [ends[0]] + [f for f, _ in line if ends[0] < f < ends[1]] + [ends[1]]]
+    return run + (top if run[-1][0] < run[0][0] else top[::-1])
+
+
+def stock(upper, lower, pad, spacer):
+    return [poly(O["stock"], upper), poly(below(O["stock"], STOCK_LINE), lower), poly(O["recoil_pad"], pad),
             box(-46.1, -45.7, 0.3, 11.86, spacer)]
+
+
+def forend(outline, side, under, line):
+    """A flat side with a darker underside: no rim around it, which would make it bulge toward the viewer."""
+    return [poly(outline, side), poly(below(outline, [(0, line), (60, line)]), under)]
 
 
 def ribs(first, count, pitch, width, u0, u1, fill):
@@ -134,6 +160,8 @@ def tactical():
             box(-57.7 + b, -41.06 + b, 12.35, 14.4, B[3]), poly(s("tactical_latch"), B[3]), poly(s("tactical_pad"), B[0])]
 
 
+RIBBED = move(O["forend"], FOREND_SHIFT)
+
 PARTS = {
     # inside of the far receiver wall, seen through the ejection port, with the ejector and the raised shell elevator
     "receiver_inner": [box(-13.4, 0.8, 13.0, 17.3, M[0]), poly(O["elevator"], M[2]), box(-8.53, -3.29, 15.25, 16.14, M[2]),
@@ -142,8 +170,8 @@ PARTS = {
                  dot(-15.67, 14.97, .37, M[3]), dot(-16.9, 13.19, .27, M[3]), dot(-7.17, 12.93, .29, M[3]),
                  poly(O["safety"], M[5])],
     "bolt": [poly(O["bolt"], M[5]), box(-3.1, -0.95, 15.70, 15.99, M[3]), box(-8.8, -1.04, 14.0, 14.9, M[3])],
-    "action_bars": [box(-4.69, 12.4, 13.55, 14.62, M[3]), box(12.35, 14.17, 11.20, 14.46, M[3]), box(14.17, 32.04, 11.38, 14.27, M[3]),
-                    box(32.04, 33.19, 11.24, 14.42, M[3]), box(33.1, 33.28, 11.35, 14.30, M[3])],
+    "action_bars": [box(-4.69, 12.4, 13.55, 14.62, M[2]), box(12.35, 14.17, 11.20, 14.46, M[3]), box(14.17, 32.04, 11.38, 14.27, M[3]),
+                    box(32.04, 33.19, 11.24, 14.42, M[2]), box(33.1, 33.28, 11.35, 14.30, M[3])],
     "trigger_group": [poly(O["trigger_housing"], B[1], O["guard_opening"])],
     "trigger": [poly(O["trigger"], M[4])],
     "barrel_extension": [poly(pts("-3.72,17.24 -1.0,17.24 -1.0,15.15 -3.72,15.15"), M[1])],
@@ -153,11 +181,11 @@ PARTS = {
                                             box(43.05 + 2.82, 44.6 + 2.82, 19.3, 20.2, M[3])],
     "magazine_5": magazine(0),
     "magazine_7": magazine(TUBE_7),
-    "forend_ribbed": [poly(move(O["forend"], FOREND_SHIFT), B[2]), poly(move(O["forend_side"], FOREND_SHIFT), B[4])]
-                     + ribs(45.60 + FOREND_SHIFT, 18, 0.651, 0.30, 11.41, 14.4, B[2]),
-    "forend_wood": [poly(O["wood_forend"], W[2]), poly(O["wood_forend_side"], W[4])],
-    "stock_polymer": stock(B[1], B[2], B[0], M[3]),
-    "stock_wood": stock(W[2], W[4], B[1], B[0]),
+    "forend_ribbed": forend(RIBBED, B[4], B[2], 11.55)
+                     + ribs(45.60 + FOREND_SHIFT, 18, 0.651, 0.30, 11.55, 14.78, B[3]),
+    "forend_wood": forend(O["wood_forend"], W[4], W[1], 11.75),
+    "stock_polymer": stock(B[3], B[1], B[0], M[3]),
+    "stock_wood": stock(W[4], W[1], B[1], B[0]),
     "grip": grip("grip", "grip_side"),
     "grip_tactical": tactical() + grip("tube_grip", "tube_grip_side"),
     "choke": [box(62.5 + CHOKE_SHIFT, 65.9 + CHOKE_SHIFT, 14.69, 17.01, M[2]), box(65.86 + CHOKE_SHIFT, 69.55 + CHOKE_SHIFT, 14.56, 17.14, M[3])]
