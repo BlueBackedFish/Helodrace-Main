@@ -6,7 +6,8 @@
 
 From the finished M1873 drawing (ArtSource/WinM1873Vector/wog/winm1873_traced.svg):
 - the gate, dust cover, forend, its cap and the magazine band are left out, and the side plate runs on over the gate's place;
-- frame, plates and buttplate are brass; barrel, lever, hammer and bolt stay dark steel;
+- the side plate reaches forward to the barrel; frame, plates and buttplate are brass, barrel and tube browned, and lever,
+  hammer and bolt stay dark steel;
 - everything behind the frame's front end is 0.951 as large, for the Henry's 110.5 cm with the same 24-inch barrel;
 - the loading sleeve at the muzzle and the follower's brass tab under the tube are added.
 """
@@ -29,6 +30,11 @@ SCALE = (FRONT - 100 - SHIFT) / (FRONT - 100)
 MUZZLE = 100 + LENGTH * PX
 SLEEVE = MUZZLE - 5 * 2.54 * PX
 
+# browned steel, from the earlier Henry drawing: barrel side, its edge facets and the sights, tube, seams
+BROWN, BROWN_EDGE, BROWN_TUBE, SEAM = "#4b2d1a", "#3a2214", "#271308", "#150a04"
+# the plate over the M1873's gate and on to the frame's front end, a border's width inside the frame's lower edge
+PLATE = [(1068, 188), (1235, 188), (1235, 150), (1404, 150), (1404, 156.5), (1407, 157.5), (1407, 229), (1377, 231), (1358, 239),
+         (1342, 254.5), (1200, 254.5), (1200, 242), (1068, 242)]
 LIGHT, MID, DARK = "#e2a656", "#c5905a", "#a57547"
 DROP = {
     "barrel_inner": {"magazine_band", "magazine_tube_bearing_pin", "protection_running_bearing"},
@@ -107,15 +113,16 @@ def main():
                     fill = DARK
                 elif role == "receiver_inner" and not obj.startswith("liver_latch"):
                     fill = MID          # a sliver of the far wall must not read as a dark line
+                elif front:
+                    fill = BROWN if obj == "barrel z 0.7..1.1" else BROWN_TUBE if role == "magazine" else BROWN_EDGE
                 if fill:
                     e.set("style", re.sub(r"fill:#\w+", "fill:" + fill, e.get("style")))
-        extra = {"magazine": [("sleeve_tube", rect(SLEEVE, 184, MUZZLE - 3, 223.5), "#2a2d32"),
-                              ("sleeve_seam", rect(SLEEVE - 4, 184, SLEEVE, 223.5), "#121416"),
+        extra = {"magazine": [("sleeve_tube", rect(SLEEVE, 184, MUZZLE - 3, 223.5), BROWN_EDGE),
+                              ("sleeve_seam", rect(SLEEVE - 4, 184, SLEEVE, 223.5), SEAM),
                               ("follower_tab", rect(SLEEVE - 62, 216, SLEEVE - 40, 236), MID)],
-                 "barrel_inner": [("tube_seam", rect(1354 - SHIFT, 176, MUZZLE - 3, 192), "#212428")],
-                 # the plate where the M1873 has its loading gate
-                 "receiver": [("gate_closed", move_path(rect(1068, 188, 1242, 242), False), LIGHT)],
-                 "barrel": [("sleeve_seam", rect(SLEEVE - 4, 134.5, SLEEVE, 187), "#1a1c1f")]}.get(role, [])
+                 "barrel_inner": [("tube_seam", rect(1354 - SHIFT, 176, MUZZLE - 3, 192), BROWN_EDGE)],
+                 "receiver": [("side_plate_front", move_path("M" + " L".join("%g,%g" % p for p in PLATE) + " Z", False), LIGHT)],
+                 "barrel": [("sleeve_seam", rect(SLEEVE - 4, 134.5, SLEEVE, 187), SEAM)]}.get(role, [])
         for name, d, fill in extra:
             sub = ET.SubElement(g, "{%s}g" % SVG, {"id": "henry_%s__%s" % (role, name), LABEL: name})
             ET.SubElement(sub, "{%s}path" % SVG, {"id": "henry_%s__%s_0" % (role, name), "d": d,
