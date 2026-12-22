@@ -36,14 +36,14 @@
 
 | Helodrace 총기 (defName) | 가상 이름 | 지금 상태 | WOG 모델 | 대응 | 형식 차이·메모 |
 |---|---|---|---|---|---|
-| `HD_Gun_M1Garand_Weapon` | M1 Hartwell | 구형 Def 사용 중. 그래프 그림(W)은 완성, Def는 없음 | `m1_garand` | 일치 | 기준 작업(§2). 총검·조준경·뺨받침은 `custom_`이라 뺀다 |
-| `HD_Gun_M1D_Weapon` | M1D Hartwell | 구형 | `m1_garand` (+`custom_scope`) | 근사 | M1에 조준경 마운트·소염기 추가(M1 Step 8) |
+| `HD_Gun_M1Garand_Weapon` | M1 Hartwell | 애니메이션 전용(W). 그래프 Def는 작업 트리에 있고 아직 커밋 전(2026-12-22) | `m1_garand` | 일치 | 기준 작업(§2). 총검·조준경·뺨받침은 `custom_`이라 뺀다 |
+| `HD_Gun_M1D_Weapon` | M1D Hartwell | 애니메이션 전용(W). M1 Def에 의존해 함께 커밋 전(2026-12-22) | `m1_garand` (+`custom_scope`, `custom_cheekpad`) | 근사 | M1 그림을 공유하고 조준경·볼받침만 모델에서 얹었다. 소염기는 모델에 없어 그렸다 |
 | `HD_Gun_M14_Weapon`, `HD_Gun_MK14EBR_Weapon` | M14, MK14 EBR | 그래프(모딩). 사용자가 WOG 기반으로 작성 | `m14` | 일치 / 근사 | M1 op rod 홈을 같이 넣었다(8f93468a8) |
 | `HD_Gun_M16A1_Weapon` | M16A1 | 그래프(AR-15) | `m16_a1` | 일치 | AR-15 계열은 별도 SVG 체계다(사용자 지침 §1-2) |
 | `HD_Gun_M16A2/A3/A4_Weapon` | M16A2~A4 | 그래프(AR-15) | `m16_a1` | 근사 | 가늠자·총열덮개·개머리판이 다르다 |
 | `HD_Gun_M4A1_Weapon`, `HD_Gun_MK18_Weapon` | M4A1, MK18 | 그래프(AR-15) | `m4_carbine` | 일치 / 근사 | |
 | `HD_Gun_M27IAR_Weapon` | M27 IAR | 그래프(AR-15) | `hk_416` | 근사 | M27은 HK416 계열. 사용자 지침의 M27 작업은 Tarkov `.blend`를 썼다 |
-| `HD_Gun_Henry_Weapon` | Henry rifle | 애니메이션 전용(K) | `henry_leveract_rifle` | 일치 | `bolt`, `carrier`, `carrier_feed_lever`가 있다. 노리쇠 노출 대조에 바로 쓸 수 있다 |
+| `HD_Gun_Henry_Weapon` | Henry rifle | 애니메이션 전용(K) | `henry_leveract_rifle` | 없음 | 모델은 현대형 .22 LR Henry다(강철 총몸, 나무 앞덮개, 따로 붙은 탄창관). 1860 Henry와 달라 K 그림을 유지한다(2026-12-22) |
 | `HD_Gun_WinMNinetyFive_Weapon` | Frontier Arms M1895 | 애니메이션 전용(K, Step 11) | `winchester_1895` | 일치 | 머스킷형으로 W 전환했다(2026-12-17). 레버·방아쇠·공이치기 축은 모델 핀이다 |
 | `HD_Gun_M1897_Weapon` | Frontier Arms M1897 | 애니메이션 전용(K) | `winchester_1897` | 일치 | `custom_trench_gun` 변형(방열 덮개)이 있다. 참호형으로 쓴다(2026-12-17 사용자 결정) |
 | `HD_Gun_SprMThree_Weapon` | Graylock M1903 | 애니메이션 전용(K) | `springfield_m1903` | 일치 | |
@@ -53,8 +53,8 @@
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | 애니메이션 전용(K) | `browning_1919a4` | 근사 | A6의 개머리판·양각대·소염기·운반 손잡이가 없다. A4의 삼각대 받침은 뺀다 |
 | `HD_Gun_M1A1Carbine_Weapon` | M1A1 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델 총대를 손목에서 자르고, 모델에 없는 권총손잡이와 접이식 개머리판은 옛 그림에서 옮겨 붙였다(`trace.graft`) |
 | `HD_Gun_M2Carbine_Weapon` | M2 carbine | 애니메이션 전용(K) | `m1_carbine` | 근사 | W 전환했다(2026-12-18). 모델의 15발 탄창을 30발 탄창(두 몸통을 11°로 이음)으로 늘렸다. 조정간은 왼쪽이라 보이지 않는다 |
-| `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 그래프(K 시범) | `thompson` | 근사 | 모델에 `rear_sight_mount_A1`, `compensator`, `fore_grip`이 있다. 1928형 부품이 섞여 있어 오브젝트를 골라야 한다 |
-| `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 그래프 | `m3_grease_gun` | 근사 | 모델은 M3다(장전 크랭크 `retracting_handle`). M3A1은 크랭크가 없고 노리쇠 손가락 구멍이 있다 |
+| `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 애니메이션 전용(W, 2026-12-22) | `thompson` | 근사 | 모델은 M1928A1이다. 매끈한 총열·가늠쇠·오른쪽 장전 손잡이·노리쇠는 그렸다 |
+| `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 애니메이션 전용(W, 2026-12-22) | `m3_grease_gun` | 근사 | 모델은 M3다. 크랭크 부품을 빼고 긴 배출구·큰 덮개·손가락 구멍 노리쇠를 넣었다 |
 | `HD_Gun_M60E3_Weapon` | M60E3 | 그래프(모딩, W+K, 2026-12-20) | `m60` | 근사 | 기본 M60을 WOG 투영으로 13파츠 분리하고, E3 전방 수직 손잡이·100발 국방색 천 탄띠 파우치는 구형 `m60e3.svg`에서 옮겨 붙였다 |
 | `HD_Gun_M249_Weapon` | M249 | 구형 모듈 | `m249_saw` | 일치 | |
 | `HD_Gun_CrowsII_M240B` | CROWS II M240B | 포탑 | `m240` | 근사 | 포탑 전용 그림이라 우선순위 낮음 |
@@ -662,7 +662,7 @@ Graylock M1903(`SprMThree`, 모델 `springfield_m1903`)의 그림을 구형 Krit
 | M1897 | 앞나무·총열덮개가 황동색으로 칠해졌다(재질 이름 판정 오류). 구형 그림은 방열 덮개와 착검 돌기가 있는 참호형인데 `init`이 `custom_trench_gun`을 뺐다 | 참호형으로 전환 완료 (아래 결과) |
 | M1918A2 | 옆이 아니라 위에서 본 투영이 나왔다. 축 판정이 틀렸고(양각대가 위아래로 펼쳐져 보인다) 보는 축을 고쳐야 한다 | 전환 완료 (아래 결과) |
 
-M1·M1 Thompson(Harrington)·M3A1은 사용자 지시로 나중에 한다.
+M1·M1 Thompson(Harrington)·M3A1은 사용자 지시로 나중에 했다(2026-12-22 결과 참고).
 
 #### M1918A2 HAR W 전환 결과 (2026-12-17)
 
@@ -1251,3 +1251,41 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - **검증**: 9정 `check_art` 실패 0, `selftest` 실패 0. 고리를 뺀 나머지 그림은 분리 전과 같고, 바뀐 곳은 위에 적은 자리뿐이다. ±72° 합성 그림을 눈으로 확인했다.
 - **게임 검사**: 이 변경만 얹은 커밋 사본에서 M1을 뺀 8정의 Def 오류 없음, 고리 24개 각각의 외곽선 생성, 폰이 들고 겨눈 화면을 확인했다.
 - **남은 일**: `ModularGraph` 전체 게임 검사는 이 작업과 무관한 오류(AR-15·P320 탄약 항목 등 Defs와 C#의 버전 차이) 때문에 두 번째 항목 `Graph Defs have no config errors`에서 멈춘다. M1 Hartwell은 그래프 Defs가 아직 커밋되지 않아 합성 그림으로만 확인했다.
+
+#### M1A1 Harrington·M3A1 W 전환, M1D 그래프 전환 결과 (2026-12-22)
+
+**사용자 지시:** Henry 모델이 현대형인지 확인하고, 재작업 목록의 1~5번(Henry, M1, M1D, M1A1, M3A1)을 진행한다.
+
+**Henry:** `henry_leveract_rifle`은 현대형 .22 LR 총이다. 탄이 지름 6.6 mm·길이 24 mm이고, 나무 앞덮개와 총열 띠, 따로 붙은 탄창관이 있다. 1860 Henry로 쓸 수 없어 K 그림을 유지한다.
+
+**자료 조사:**
+- M1A1: [American Rifleman, The G.I. Thompson In World War II](https://www.americanrifleman.org/content/the-g-i-thompson-in-world-war-ii/), [Small Arms Review](https://smallarmsreview.com/?p=37511). 장전 손잡이가 오른쪽이고, 보정기·냉각핀이 없으며, 가늠자는 고정식이다.
+- M3A1: [American Rifleman, The M3 & M3A1 "Grease Guns"](https://www.americanrifleman.org/content/the-m3-and-m3a1-grease-guns/). 크랭크를 없애고 노리쇠의 홈에 손가락을 넣어 당기며, 그래서 배출구가 커졌다.
+- M1D: [Forgotten Weapons, M1D Sniper Garand](https://www.forgottenweapons.com/m1d-sniper-garand/), [American Rifleman, The M1C Garand Sniper Rifle](https://www.americanrifleman.org/content/the-m1c-garand-sniper-rifle/). 조준경은 클립을 피해 총 왼쪽으로 비켜 달리고 받침은 총열에 붙는다. T4 가죽 볼받침과 M2 소염기를 쓴다.
+
+**작동 부품 목록:**
+
+| 총기 | 부품 | 움직임 | 근거 |
+|---|---|---|---|
+| M1A1 | 노리쇠·장전 손잡이 | `BoltCarrier` 222.8 px(9.3 cm) | 손잡이 홈의 길이 |
+| M1A1 | 방아쇠 | `Trigger`, 축 1127,298 | 모델의 프레임 핀 |
+| M1A1 | 탄창 | 탄창구 1240,250 | 모델의 20발 탄창 몸통을 6.1 cm 늘려 30발 |
+| M1A1 | 고리 | 뒤 339,597 · 앞 1824,352 | 모델의 고리 받침 |
+| M3A1 | 노리쇠 | `BoltCarrier` 164.2 px(6.8 cm) | 손가락 구멍이 닫힌 자리에서 배출구 뒤끝까지 |
+| M3A1 | 방아쇠 | `Trigger`, 축 898,301 | 모델의 방아쇠 핀 |
+| M3A1 | 앞 고리 | 1478.3,318 | 앞 테두리 밑 |
+| M1D | M1과 같음 | M1과 같음 | `GraphParts_M1Rifle.xml` |
+
+**만든 방법:**
+- 변형 총은 `<family>_traced.svg`(투영)와 직접 그린 부품을 `build_svg.py`가 합친다. 공용 함수는 `ArtSource/LegacyGraph/svg_compose.py`에 있다. 두 SMG는 캔버스와 보어 기준을 그대로 두어 장전 클립을 다시 만들지 않았다. M1A1은 탄창(+33 px)·장전 손잡이(+45 px)·손잡이(+20 px)만큼 손 좌표와 회전축을 옮겼다.
+- M1D는 family를 `M1Rifle`로 두어 클립과 장전 동작을 M1과 함께 쓴다. `ArtSource/M1DVector/build_defs.py`가 M1 몸통 Def에 조준경(0.5)·볼받침(13.5)·소염기(17.5) 레이어를 더한다. **M1 몸통 Def를 고치면 이 스크립트를 다시 돌려야 한다.** 수치와 정밀 사격 모드(준비 120틱, 정확도 1.3배, 사거리 47.9)는 그대로다.
+- M1 Hartwell Def에서 고친 것: 그래프 총성과 겹치던 `soundCast`·총구 화염 12 제거, 코드에 없는 `recoilControl`을 `recoilImpulse` 5.5·`muzzleRise` 4.8로 교체, 한국어 표기 `하트웰`을 `하츠웰`로 통일, 프레임 번역 추가.
+
+**검사:**
+- `check_art` 3정 실패 0, `selftest` 실패 0. `allowGaps`: 두 SMG의 방아쇠 끝, M1A1 탄창 어깨(모두 2~3 px 구석).
+- 게임(`smgw3`): 네 정만 도는 임시 검사 32항목 통과. Def 오류, 텍스처 크기, 번역, 아이콘 정합, 장전 클립 연결, 폰의 실사격을 봤다.
+- 전체 `ModularGraph` 검사는 이 작업과 무관한 오류(AR-15 탄약 항목 등)로 두 번째 항목에서 멈춘다.
+
+**남은 것:**
+- 사용자 검수. 장전 중 손과 탄창이 맞물리는 모습은 화면이 작아 확대해서 보지 못했다.
+- M1과 M1D의 Def는 아직 커밋되지 않은 C#(`ejectsClipOnEmpty` 등)에 의존한다. 그 작업과 함께 커밋해야 한다.

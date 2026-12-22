@@ -20,57 +20,57 @@
   "parts": {
     "g_m3a1smg_body": {
       "file": "HDG_M3A1SMG_Body.png",
-      "x": 89,
+      "x": 98,
       "y": 92,
-      "w": 1832,
-      "h": 496,
-      "method": "K",
-      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [11, 12]; receiver: legacy shapes with the ejection port (34) masked out of upper receiver (20); trigger_guard: legacy shapes [6]; sling_base_front: added mounting boss under the front collar; stock: legacy shapes [37, 38]"
+      "w": 1824,
+      "h": 492,
+      "method": "W",
+      "notes": "still parts: traced receiver, barrel, collar, housing, magazine catch, guard and wire stock without the M3's crank; M3A1 port cut to length, legacy open cover (7-10) and stock sling hook (38), swivel boss"
     },
     "g_m3a1smg_bolt": {
       "file": "HDG_M3A1SMG_Bolt.png",
-      "x": 1116,
-      "y": 189,
-      "w": 286,
-      "h": 44,
+      "x": 1118,
+      "y": 185,
+      "w": 281,
+      "h": 51,
       "method": "C",
-      "notes": "full-length closed bolt body (#828282) + legacy finger cocking recess (36) shifted forward by bolt_travel"
+      "notes": "M3A1 bolt with its finger hole (legacy 36), full length behind the port"
     },
     "g_m3a1smg_magazine": {
       "file": "HDG_M3A1SMG_Magazine.png",
-      "x": 1308,
-      "y": 426,
-      "w": 92,
-      "h": 455,
-      "method": "K",
-      "notes": "legacy shapes [3, 4]"
+      "x": 1303,
+      "y": 261,
+      "w": 98,
+      "h": 632,
+      "method": "W",
+      "notes": "traced"
     },
     "g_m3a1smg_receiver_inner": {
       "file": "HDG_M3A1SMG_ReceiverInner.png",
-      "x": 1115,
-      "y": 187,
-      "w": 287,
-      "h": 48,
-      "method": "K",
-      "notes": "the legacy ejection port (34) fill, seen through the cut hole"
+      "x": 1117,
+      "y": 183,
+      "w": 283,
+      "h": 151,
+      "method": "C",
+      "notes": "far wall seen through the ejection port, and the magazine catch's slot"
     },
     "g_m3a1smg_sling_loop_front": {
       "file": "HDG_M3A1SMG_SlingLoopFront.png",
       "x": 1471,
-      "y": 301,
+      "y": 311,
       "w": 14,
       "h": 50,
       "method": "C",
-      "notes": "added swinging front sling loop, pin at top centre (pivot); replaces legacy tab 15"
+      "notes": "swinging loop"
     },
     "g_m3a1smg_trigger": {
       "file": "HDG_M3A1SMG_Trigger.png",
-      "x": 848,
-      "y": 366,
-      "w": 65,
-      "h": 81,
-      "method": "K",
-      "notes": "legacy shapes [5]"
+      "x": 835,
+      "y": 286,
+      "w": 86,
+      "h": 165,
+      "method": "W",
+      "notes": "traced"
     }
   }
 }

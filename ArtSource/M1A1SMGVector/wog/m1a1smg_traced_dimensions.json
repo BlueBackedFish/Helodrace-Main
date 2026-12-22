@@ -1,0 +1,118 @@
+{
+  "family": "M1A1SMG",
+  "canvas_px": [
+    2200,
+    820
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 81.3
+    },
+    "barrel_length": {
+      "in": 10.5
+    },
+    "source": "US Submachine Gun cal .45 M1A1 published specifications (32 in overall, 10.5 in barrel); every other length from the legacy shapes"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 53.75,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 81.24,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 220
+  },
+  "assemblies": {
+    "default": [
+      "g_m1a1smg_barrel_inner",
+      "g_m1a1smg_barrel",
+      "g_m1a1smg_forend",
+      "g_m1a1smg_rear_sight",
+      "g_m1a1smg_receiver_inner",
+      "g_m1a1smg_bolt",
+      "g_m1a1smg_magazine",
+      "g_m1a1smg_receiver",
+      "g_m1a1smg_sling_base_rear",
+      "g_m1a1smg_trigger",
+      "g_m1a1smg_frame",
+      "g_m1a1smg_stock",
+      "g_m1a1smg_grip"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m1a1smg_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_bolt": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_frame": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_rear_sight": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_grip": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_forend": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_sling_base_rear": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_barrel_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1a1smg_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  },
+  "legacy": {
+    "png": "Textures/Weapons/GreatWar/HD_Thompsonm1a1.png",
+    "span_px": [
+      129.4,
+      895.5
+    ],
+    "real": {
+      "cm": 81.3
+    },
+    "anchor_legacy": [
+      129.4,
+      425.25
+    ],
+    "anchor_canvas": "BUTT_X,BORE_Y",
+    "note": "the game texture is the 1024 px .kra drawing; span is the drawn gun without the baked outline, from the butt (129.4) to the barrel band (895.5)"
+  }
+}

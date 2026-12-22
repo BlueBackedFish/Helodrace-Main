@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 sys.path.insert(0, HERE)
 
 from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
-from build_svg import LOOPS, SPAN_KRA, BORE_KRA_Y  # noqa: E402
+from build_svg import LOOPS  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph", "GraphParts_M3A1SMG.xml")
 TEX = "Weapons/ModularGraph/M3A1SMG/"
@@ -42,14 +42,12 @@ MAGWELL = (1354, 426)
 EJECTION_PORT = (1280, 211)
 CHAMBER_ROUND = (1385, 203)
 MUZZLE = (1920, 240)
-TRIGGER_PIVOT = (895, 372)
+TRIGGER_PIVOT = (898, 301)   # the pin between trigger and connector on the model
 
 
 def loop_pivot(name):
     """Canvas centre of a sling loop's pin (build_svg draws the loop round it)."""
-    k = (MUZZLE[0] - 100) / (SPAN_KRA[1] - SPAN_KRA[0])
-    x, y = LOOPS[name]
-    return (round(100 + (x - SPAN_KRA[0]) * k, 1), round(240 + (y - BORE_KRA_Y) * k, 1))
+    return LOOPS[name]
 
 
 # Animation-only gun (not moddable): one body part, which is at once the receiver, bolt, trigger group,

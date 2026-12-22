@@ -1,316 +1,160 @@
-"""Build the M1A1 Harrington family SVG from the legacy Krita shapes (method K).
+"""Build the M1A1 Harrington family SVG: the traced Thompson with the M1A1's own parts.
 
-The legacy shapes are copied as they are (same element, fill, stroke and layer opacity), moved and
-scaled uniformly onto the graph canvas (BUTT_X, BORE_Y, 24.04592 px/cm) and grouped into graph parts
-by kra_parts.json. Only the exposed parts the legacy art lacks are added (the bolt behind the
-ejection port and the buttplate), plus what a moving part uncovers (the receiver's inner wall behind
-the port). Docs/ModularWeapon_LegacyConversion_ShapeIntent.md.
+The WOG model (wog_map.json, wog/m1a1smg_traced.svg) is an M1928A1: receiver, frame, controls, stock,
+grip, horizontal forend, stamped rear sight and the stick magazine (lengthened to 30 rounds) come from
+it. The M1A1 differs in what is drawn here: a smooth barrel with a plain front sight instead of the
+finned barrel and compensator, and the cocking knob in a slot on the right side instead of on top.
 
 Usage:
     python -I ArtSource/M1A1SMGVector/build_svg.py
-then svg_extract.py M1A1SMG and check_art.py M1A1SMG.
+then svg_extract.py M1A1SMG, check_art.py M1A1SMG and build_defs.py.
 """
-import copy
 import json
 import os
-import re
 import sys
 import xml.etree.ElementTree as ET
-
-import numpy as np
-from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
 from dimensions import Dimensions  # noqa: E402
-from kra_shapes import load_shapes, path_points  # noqa: E402
-from svg_body import body_gaps, body_parts, merge_body  # noqa: E402
-from svg_extract import INK_NS, SODI_NS, XLINK_NS, family_paths, label, q  # noqa: E402
+from svg_body import merge_body  # noqa: E402
+from svg_compose import STEEL, WOOD, hole_mask, masked, poly, register, shape, sling_loop, take, traced_groups  # noqa: E402
+from svg_extract import INK_NS, family_paths, label, q  # noqa: E402
 
 FAMILY = "M1A1SMG"
-KRA = os.path.join(REPO, "..", ".texture", "HD_Thompsonm1a1.kra")
-SPAN_KRA = (129.4, 895.5)   # butt end to barrel band in .kra px (outline excluded)
-BORE_KRA_Y = 425.25         # barrel (shape 5) centre line in .kra px
-
-# graph parts, bottom first, with their legacy shape numbers (kra_parts.json names them)
-PARTS = [
-    ("trigger", [2]),
-    ("barrel", [4, 5, 6]),
-    ("magazine", [7, 8]),
-    ("receiver_inner", []),          # the legacy port (17) and slot (20) fills, seen through the holes
-    ("bolt", []),                    # added: the bolt seen in the port and the cocking slot
-    ("receiver", [9, 10, 12, 16, 18, 19, 28, 38, 39, 40, 41]),   # + added port bevel
-    ("frame", [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]),
-    ("cocking_knob", [21, 22]),
-    ("sling_base_rear", [29]),
-    ("sling_base_front", [30]),
-    ("sling_loop_rear", []),          # added: swinging loops (SlingSwivel motion), simple shapes as on the M14
-    ("sling_loop_front", []),
-    ("stock", [32, 35]),             # + added buttplate
-    ("grip", [33]),
-    ("forend", [34, 36, 37]),
-]
-# Animation-only gun (not moddable): the parts that never move are one body texture (svg_body.py),
-# placed where the receiver was; trigger, bolt, cocking knob, magazine and loops keep their own.
-BODY = ["barrel", "receiver", "frame", "sling_base_rear", "sling_base_front", "stock", "grip", "forend"]
-DROPPED = {0: "baked outline", 1: "baked outline of the trigger guard opening",
-           31: "front swivel loop seen edge-on as a post; replaced by the swinging loop"}
-PORT, SLOT = 17, 20        # ejection port and cocking slot: holes in the receiver, their fills the inside
-CUT_FROM = [12, 16]        # receiver shapes drawn over the port and the slot
-# Measured on a right-side photo of an M1A1 (IMFDB Tommy_m1.jpg, 21.2 px/cm): the port is dark inside
-# for its upper part and shows the bolt's flat side only below 0.8 cm from the receiver top; its rear
-# end is a lit bevel; the cocking slot shows the bolt. The legacy port and slot already match the
-# photo in place and size (within 0.3 cm), so only what is seen through them is drawn.
-RECEIVER_TOP_KRA = 413.2
-BOLT_X_KRA = (518.0, 604.0)     # closed bolt, rear (behind the knob) to the chamber (past the port front)
-BOLT_TOP_KRA = 416.0            # just below the receiver top line, which tilts down to the front
-BOLT_SIDE_TOP_CM = 0.8          # flat side face starts this far below the receiver top
-BOLT_BOTTOM_KRA = 437.5         # below the slot
-BOLT_TOP_FILL, BOLT_SIDE_FILL = "#262626", "#646464"
-BEVEL_KRA = 3.5                 # width of the lit bevel along the port's rear curve
-BEVEL_FILL = "#626262"
-# knob centre to the centre of the slot's rounded rear end
-BOLT_TRAVEL_KRA = 527.4 - (436.5 + 3.6)
-# Sling swivel loops: hinged on a pin in the legacy base and hanging straight down (the game swings
-# them as pendulums). Drawn as the M14's: a rounded bar seen edge-on with the pin at its top.
-# Pin centres in .kra px; loop size in canvas px (the M14's 13 x 49).
-LOOPS = {"rear": (207.5, 580.5), "front": (812.3, 467.0)}
-LOOP_W, LOOP_H, LOOP_PIN_R = 13.0, 49.0, 3.0
-LOOP_FILL, LOOP_PIN_FILL = "#5e5e5e", "#262626"
-KRA_PER_CM = (SPAN_KRA[1] - SPAN_KRA[0]) / 81.3
-GROW = {}   # shape number -> canvas px of same-colour stroke, to close a seam between parts
-BUTTPLATE_CM = 0.5
-BUTT_REACH_KRA = 13   # rows whose butt edge lies within this of the rearmost point (heel to toe)
-BUTTPLATE_FILL = "#3a3a3a"
-
-
-def affine(dims):
-    k = (dims.datum("MUZZLE_X") - dims.datum("BUTT_X")) / (SPAN_KRA[1] - SPAN_KRA[0])
-    return np.array([[k, 0, dims.datum("BUTT_X") - SPAN_KRA[0] * k],
-                     [0, k, dims.datum("BORE_Y") - BORE_KRA_Y * k], [0, 0, 1]]), k
-
-
-def matrix_attr(m):
-    return "matrix(%.6f %.6f %.6f %.6f %.4f %.4f)" % (m[0, 0], m[1, 0], m[0, 1], m[1, 1], m[0, 2], m[1, 2])
-
-
-def transform_d(d, m):
-    """Path d with every point mapped by m (absolute output; Bezier control points map exactly)."""
-    toks = re.findall(r"[MLHVCQZmlhvcqz]|-?\d*\.?\d+(?:[eE][-+]?\d+)?", d)
-    out, i, cmd, pos, start = [], 0, None, np.zeros(2), np.zeros(2)
-
-    def num():
-        nonlocal i
-        i += 1
-        return float(toks[i - 1])
-
-    def put(p):
-        v = m @ [p[0], p[1], 1]
-        return "%.3f,%.3f" % (v[0], v[1])
-
-    while i < len(toks):
-        if re.match(r"[A-Za-z]", toks[i]):
-            cmd = toks[i]
-            i += 1
-            if cmd in "Zz":
-                out.append("Z")
-                pos = start.copy()
-                continue
-        rel, c = cmd.islower(), cmd.upper()
-        base = pos if rel else np.zeros(2)
-        if c == "M":
-            pos = start = base + [num(), num()]
-            out.append("M " + put(pos))
-            cmd = "l" if rel else "L"
-        elif c == "L":
-            pos = base + [num(), num()]
-            out.append("L " + put(pos))
-        elif c == "H":
-            pos = np.array([(pos[0] if rel else 0) + num(), pos[1]])
-            out.append("L " + put(pos))
-        elif c == "V":
-            pos = np.array([pos[0], (pos[1] if rel else 0) + num()])
-            out.append("L " + put(pos))
-        elif c in "CQ":
-            pts = [base + [num(), num()] for _ in range(3 if c == "C" else 2)]
-            out.append(c + " " + " ".join(put(p) for p in pts))
-            pos = pts[-1]
-    return " ".join(out)
-
-
-def copy_shape(el, m, opacity, n):
-    """The legacy element with its whole transform baked into one matrix on a wrapper group."""
-    e = copy.deepcopy(el)
-    e.attrib.pop("transform", None)
-    e.set("id", "kra_%d" % n)
-    for k in list(e.attrib):
-        if k.startswith("{http://krita.org") or k.startswith("{%s}" % SODI_NS):
-            del e.attrib[k]
-    g = ET.Element(q("g"), {"id": "kra_%d_place" % n, "transform": matrix_attr(m)})
-    if opacity < 0.999:
-        g.set("opacity", "%.3f" % opacity)
-    e.tag = q(e.tag.split("}")[-1])
-    g.append(e)
-    return g
-
-
-def butt_profile(found, a):
-    """Canvas polygon of the buttplate: the stock's butt end (union of shapes 32 and 35), BUTTPLATE_CM
-    deep, along the rows where the wood reaches its rearmost line."""
-    ss = 8
-    w, h = 400, 260   # .kra window x 100..150, y 430..610 is enough; drawn at ss
-    x0, y0 = 100.0, 430.0
-    img = Image.new("L", (w * ss // 8 * 8, h * ss // 8 * 8), 0)
-    dr = ImageDraw.Draw(img)
-    for n in (32, 35):
-        layer, op, el, m = found[n]
-        for sub in path_points(el.get("d")):
-            pts = [tuple(((p @ m[:2, :2].T + m[:2, 2]) - [x0, y0]) * ss) for p in np.asarray(sub["pts"])]
-            dr.polygon(pts, fill=255)
-    mask = np.asarray(img) > 0
-    rows = np.nonzero(mask.any(1))[0]
-    left = np.array([np.argmax(mask[r]) for r in rows])
-    keep = left <= left.min() + BUTT_REACH_KRA * ss
-    rows, left = rows[keep], left[keep]
-    k = a[0, 0]
-    depth = BUTTPLATE_CM * 24.04592 / k * ss
-    step = max(1, len(rows) // 24)
-    rs = list(rows[::step]) + [rows[-1]]
-    ls = [left[list(rows).index(r)] for r in rs]
-    outer = [(x0 + l / ss, y0 + r / ss) for r, l in zip(rs, ls)]
-    inner = [(x0 + (l + depth) / ss, y0 + r / ss) for r, l in reversed(list(zip(rs, ls)))]
-    return [tuple((a @ [x, y, 1])[:2]) for x, y in outer + inner]
+BORE_Y = 220.0
+# Cocking slot and knob on the receiver's right side. Size, height and run from the former drawing, which
+# was checked against a right-side photo (IMFDB Tommy_m1.jpg); placed by the ejection port, 45 px
+# further forward on the model than in that drawing.
+SLOT = (929.0, 1140.0, 213.0, 232.0)      # x0, x1, y0, y1
+SLOT_NOTCH = (1030.0, 232.0, 17.0)        # takedown notch in the slot's lower edge: centre x, y, radius
+KNOB = (1160.0, 222.5)
+BOLT_TRAVEL = 222.8
+BOLT = (938.0, 1356.0, 196.0, 250.0)      # closed bolt: rear end behind the knob, face at the chamber
+BOLT_SIDE_Y = 206.5                       # flat side below 0.8 cm from the receiver top (same photo)
+# ejection port: the model's outline, open through the near wall
+PORT = "M 1223,185 H 1349 V 200 Q 1348,205 1342,207 L 1330,209 H 1232 Q 1226,206 1223,197 Z"
+WITNESS = [(1224.0, 440.0 + 73.0 * i) for i in range(4)]   # five-round holes below the frame
+LOOPS = {"rear": (339.0, 597.0), "front": (1824.0, 352.0)}
+BODY = ["barrel", "receiver", "rear_sight", "sling_base_rear", "frame", "stock", "grip", "forend"]
 
 
 def main():
+    register()
     paths = family_paths(FAMILY)
     dims = Dimensions(paths["dimensions"])
-    a, k = affine(dims)
-    _, found, _ = load_shapes(KRA)
-    assigned = {n for _, ns in PARTS for n in ns} | set(DROPPED) | {PORT, SLOT}
-    missing = set(range(len(found))) - assigned
-    if missing:
-        raise SystemExit("shapes not assigned to a part: %s" % sorted(missing))
-
-    for prefix, uri in (("", "http://www.w3.org/2000/svg"), ("inkscape", INK_NS), ("sodipodi", SODI_NS),
-                        ("xlink", XLINK_NS)):
-        ET.register_namespace(prefix, uri)
+    src = traced_groups(os.path.join(HERE, "wog", "m1a1smg_traced.svg"))
     tree = ET.parse(paths["svg"])
     root = tree.getroot()
     layer = next(g for g in root.findall(q("g")) if label(g) == "parts")
     for child in list(layer):
         layer.remove(child)
+    for defs in root.findall(q("defs")):
+        for e in list(defs):
+            if e.get("id") in ("port_cut", "receiver_body", "receiver_cut", "forend_cut"):
+                defs.remove(e)
+    slot_rect = ("rect", {"x": SLOT[0], "y": SLOT[2], "width": SLOT[1] - SLOT[0], "height": SLOT[3] - SLOT[2],
+                          "rx": (SLOT[3] - SLOT[2]) / 2})
+    notch = ("circle", {"cx": SLOT_NOTCH[0], "cy": SLOT_NOTCH[1], "r": SLOT_NOTCH[2]})
+    hole_mask(root, "receiver_cut", dims.canvas, [slot_rect, notch, ("path", {"d": PORT})])
+    # the forend mesh has its sling swivel in one piece with the wood: cut off below the wood's edge
+    hole_mask(root, "forend_cut", dims.canvas, [("rect", {"x": 1740, "y": 339, "width": 170, "height": 80})])
 
-    port_layer, port_op, port_el, port_m = found[PORT]
-    defs = root.find(q("defs"))
-    if defs is None:
-        defs = ET.Element(q("defs"))
-        root.insert(0, defs)
-    for old in [e for e in defs if e.get("id") == "port_cut"]:
-        defs.remove(old)
-    w, h = dims.canvas
-    mask = ET.SubElement(defs, q("mask"), {"id": "port_cut", "maskUnits": "userSpaceOnUse",
-                                           "x": "0", "y": "0", "width": str(w), "height": str(h)})
-    ET.SubElement(mask, q("rect"), {"x": "0", "y": "0", "width": str(w), "height": str(h), "fill": "#ffffff"})
-    for old in [e for e in defs if e.get("id") == "receiver_body"]:
-        defs.remove(old)
-    clip = ET.SubElement(defs, q("clipPath"), {"id": "receiver_body", "clipPathUnits": "userSpaceOnUse"})
-    for n in CUT_FROM:   # the inside never shows past the receiver's own outline
-        ET.SubElement(clip, q("path"), {"d": transform_d(found[n][2].get("d"), a @ found[n][3])})
-    for n in (PORT, SLOT):
-        ET.SubElement(mask, q("path"), {"d": transform_d(found[n][2].get("d"), a @ found[n][3]), "fill": "#000000"})
-    for part, shapes in PARTS:
-        gid = "g_%s_%s" % (FAMILY.lower(), part)
-        g = ET.SubElement(layer, q("g"), {"id": gid, "{%s}label" % INK_NS: gid})
-        for n in shapes:
-            _, op, el, m = found[n]
-            sub = copy_shape(el, a @ m, op, n)
-            if n in GROW:
-                scale = float(np.sqrt(abs(np.linalg.det((a @ m)[:2, :2]))))
-                sub[0].set("stroke", sub[0].get("fill"))
-                sub[0].set("stroke-width", "%.4f" % (GROW[n] / scale))
-                sub[0].set("stroke-linejoin", "round")
-            if n in CUT_FROM:
-                # the port is open: the receiver shapes over it are masked by its outline
-                wrap = ET.SubElement(g, q("g"), {"id": "kra_%d_port_cut" % n, "mask": "url(#port_cut)"})
-                wrap.append(sub)
-            else:
-                g.append(sub)
-        if part == "receiver_inner":
-            g = ET.SubElement(g, q("g"), {"id": "receiver_inner_clip", "clip-path": "url(#receiver_body)"})
-            for n in (PORT, SLOT):
-                sub = copy_shape(found[n][2], a @ found[n][3], found[n][1], n)
-                # reach under the hole's anti-aliased edge (same-colour stroke)
-                sub[0].set("stroke", sub[0].get("fill"))
-                sub[0].set("stroke-width", "%.4f" % (3.0 / k))
-                g.append(sub)
-        if part == "bolt":
-            side_top = RECEIVER_TOP_KRA + BOLT_SIDE_TOP_CM * KRA_PER_CM
-            for bid, y0, y1, fill in (("bolt_top", BOLT_TOP_KRA, side_top, BOLT_TOP_FILL),
-                                      ("bolt_side", side_top, BOLT_BOTTOM_KRA, BOLT_SIDE_FILL)):
-                p0, p1 = a @ [BOLT_X_KRA[0], y0, 1], a @ [BOLT_X_KRA[1], y1, 1]
-                ET.SubElement(g, q("rect"), {"id": bid, "x": "%.2f" % p0[0], "y": "%.2f" % p0[1],
-                                             "width": "%.2f" % (p1[0] - p0[0]),
-                                             "height": "%.2f" % (p1[1] - p0[1]), "fill": fill})
-        if part == "receiver":
-            # lit bevel at the port's rear end: the rear curve and the same curve moved forward
-            pts = [np.asarray(sub["pts"]) for sub in path_points(port_el.get("d"))][0]
-            pts = pts @ port_m[:2, :2].T + port_m[:2, 2]
-            rear = pts[pts[:, 0] < pts[:, 0].min() + 7]
-            rear = rear[np.argsort(rear[:, 1])]
-            poly = list(rear) + [p + [BEVEL_KRA, 0] for p in rear[::-1]]
-            ET.SubElement(g, q("path"), {"id": "port_bevel", "fill": BEVEL_FILL, "d": "M " + " L ".join(
-                "%.2f,%.2f" % tuple((a @ [x, y, 1])[:2]) for x, y in poly) + " Z"})
-        if part == "stock":
-            pts = butt_profile(found, a)
-            ET.SubElement(g, q("path"), {"id": "buttplate", "fill": BUTTPLATE_FILL,
-                                         "d": "M " + " L ".join("%.2f,%.2f" % p for p in pts) + " Z"})
-        if part.startswith("sling_loop_"):
-            px, py = (a @ [*LOOPS[part.rsplit("_", 1)[1]], 1])[:2]
-            top = py - LOOP_W / 2
-            ET.SubElement(g, q("rect"), {"id": part + "_bar", "x": "%.2f" % (px - LOOP_W / 2), "y": "%.2f" % top,
-                                         "width": "%.2f" % LOOP_W, "height": "%.2f" % LOOP_H,
-                                         "rx": "%.2f" % (LOOP_W / 2), "fill": LOOP_FILL})
-            ET.SubElement(g, q("circle"), {"id": part + "_pin", "cx": "%.2f" % px, "cy": "%.2f" % py,
-                                           "r": "%.2f" % LOOP_PIN_R, "fill": LOOP_PIN_FILL})
+    def group(name):
+        gid = "g_%s_%s" % (FAMILY.lower(), name)
+        return ET.SubElement(layer, q("g"), {"id": gid, "{%s}label" % INK_NS: gid})
+
+    t = "g_m1a1smg_"
+    group("trigger").extend(take(src, t + "trigger"))
+
+    g = group("receiver_inner")
+    shape(g, "rect", "inner_wall", STEEL[0], x=900, y=190, width=470, height=64)
+    shape(g, "rect", "inner_magwell_rear", STEEL[1], x=1192, y=250, width=20, height=26)
+
+    g = group("bolt")
+    shape(g, "rect", "bolt_top", STEEL[2], x=BOLT[0], y=BOLT[2], width=BOLT[1] - BOLT[0], height=BOLT_SIDE_Y - BOLT[2] + 1)
+    shape(g, "rect", "bolt_side", STEEL[3], x=BOLT[0], y=BOLT_SIDE_Y, width=BOLT[1] - BOLT[0], height=BOLT[3] - BOLT_SIDE_Y)
+
+    g = group("magazine")
+    g.extend(take(src, t + "magazine"))
+    # the model's own four holes were stretched with the body: closed, and drawn round every five rounds
+    shape(g, "rect", "witness_strip", STEEL[5], x=1214, y=280, width=20, height=420)
+    for i, (x, y) in enumerate(WITNESS):
+        shape(g, "circle", "witness_%d" % i, STEEL[1], cx=x, cy=y, r=4.5)
+
+    g = group("barrel")
+    # smooth M1A1 barrel: 27.5 mm at the receiver tapering to 17 mm, square muzzle; round, so one flat tone
+    poly(g, "barrel_tube", STEEL[3], [(1400, BORE_Y - 31), (1470, BORE_Y - 30), (1800, BORE_Y - 21), (2055, BORE_Y - 20),
+                                      (2055, BORE_Y + 20), (1800, BORE_Y + 21), (1470, BORE_Y + 30), (1400, BORE_Y + 31)])
+    # front sight: a blade on a band at the muzzle
+    shape(g, "rect", "front_sight_band", STEEL[4], x=2016, y=BORE_Y - 25, width=37, height=50, rx=2)
+    poly(g, "front_sight_blade", STEEL[4], [(2017, 197), (2019, 181), (2025, 178), (2027, 158), (2041, 158), (2050, 168),
+                                            (2050, 181), (2052, 197)])
+
+    g = group("receiver")
+    cut = masked(g, "receiver_cut_group", "receiver_cut")
+    # near wall over the whole length, then the traced depth steps on it
+    cut.extend(take(src, t + "receiver_inner"))
+    cut.extend(take(src, t + "receiver"))
+    for i, (x0, x1, y) in enumerate(((735, 850, 210), (735, 850, 218), (737, 860, 233), (737, 860, 241))):
+        shape(g, "rect", "marking_%d" % i, STEEL[3], x=x0, y=y, width=x1 - x0, height=3, rx=1.5)
+    shape(g, "circle", "receiver_screw", STEEL[4], cx=1385, cy=205, r=5)
+
+    group("rear_sight").extend(take(src, t + "rear_sight"))
+    g = group("frame")
+    g.extend(take(src, t + "frame"))
+
+    g = group("cocking_knob")
+    shape(g, "circle", "knob_rim", STEEL[5], cx=KNOB[0], cy=KNOB[1], r=21)
+    shape(g, "circle", "knob_face", STEEL[1], cx=KNOB[0], cy=KNOB[1], r=15)
+
+    g = group("sling_base_rear")
+    # base plate along the stock's underside with its two screws; the loop hangs from the pin
+    shape(g, "path", "rear_plate", STEEL[3], d="M 281,611 L 372,562 L 377,573 L 351,588 L 347,603 A 9 9 0 0 1 331,603 L 327,601 L 287,622 Z")
+    g = group("stock")
+    g.extend(take(src, t + "stock"))
+    group("grip").extend(take(src, t + "grip"))
+    g = group("forend")
+    cut = masked(g, "forend_cut_group", "forend_cut")
+    cut.extend(take(src, t + "forend"))
+    shape(g, "rect", "finger_groove", WOOD[0], x=1500, y=277, width=350, height=30, rx=15)
+    shape(g, "path", "front_plate", STEEL[3], d="M 1774,337 H 1874 V 343 H 1845 L 1834,352 A 10 10 0 0 1 1814,352 L 1803,343 H 1774 Z")
+    for name in ("rear", "front"):
+        sling_loop(group("sling_loop_" + name), "sling_loop_" + name, LOOPS[name])
+
     order = merge_body(layer, FAMILY, BODY, "receiver", q, INK_NS)
     ET.indent(layer, space="  ", level=1)
     tree.write(paths["svg"], xml_declaration=True, encoding="utf-8")
 
     raw = dims.raw
-    raw["assemblies"] = {"default": order,
-                         "note": "drawing order, bottom first; the legacy layer order with the still parts merged into the body (build_svg.py)"}
-    raw["allowGaps"] = body_gaps(raw.get("allowGaps", []), FAMILY, BODY)
-    travel = BOLT_TRAVEL_KRA * k
-    raw["dims"]["bolt_travel"] = {"cm": round(BOLT_TRAVEL_KRA / KRA_PER_CM, 2),
-                                  "source": "legacy cocking slot (shape 20): knob centre to the centre of the slot's rear end"}
-    def pin(name):
-        return [round(v, 1) for v in (a @ [*LOOPS[name], 1])[:2]]
+    raw["assemblies"] = {"default": order, "note": "drawing order, bottom first; still parts merged into the body (build_svg.py)"}
+    raw["dims"]["bolt_travel"] = {"cm": 9.26, "source": "the cocking knob's run in its slot"}
     raw["poses"] = [
-        {"name": "bolt_back", "move": {"g_m1a1smg_bolt": [round(-travel, 1), 0],
-                                       "g_m1a1smg_cocking_knob": [round(-travel, 1), 0]},
-         "rotate": {"g_m1a1smg_trigger": [-12, 1062, 340]}},
-        {"name": "magazine_out", "move": {"g_m1a1smg_magazine": [0, 560]}},
-        # the swivel loops swung 45 degrees on their pins, as the game's pendulum does
-        {"name": "loops_swung", "rotate": {"g_m1a1smg_sling_loop_rear": [45, *pin("rear")],
-                                           "g_m1a1smg_sling_loop_front": [-45, *pin("front")]}},
+        {"name": "bolt_back", "move": {"g_m1a1smg_bolt": [-BOLT_TRAVEL, 0], "g_m1a1smg_cocking_knob": [-BOLT_TRAVEL, 0]},
+         "rotate": {"g_m1a1smg_trigger": [-12, 1127, 298]}},
+        {"name": "magazine_out", "move": {"g_m1a1smg_magazine": [0, 590]}},
+        {"name": "loops_swung", "rotate": {"g_m1a1smg_sling_loop_rear": [45, *LOOPS["rear"]],
+                                           "g_m1a1smg_sling_loop_front": [-45, *LOOPS["front"]]}},
     ]
-    added = {"receiver_inner": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes",
-             "bolt": "added: the bolt seen in the port (dark top, flat side below 0.8 cm) and the slot; moves with the cocking knob",
-             "receiver": "legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end",
-             "sling_loop_rear": "added: swinging rear sling loop, pin at the top centre (pivot)",
-             "sling_loop_front": "added: swinging front sling loop, pin at the top centre (pivot); replaces the legacy edge-on loop 31",
-             "stock": "legacy shapes plus an added steel buttplate"}
-    raw["parts"] = {"g_%s_%s" % (FAMILY.lower(), p): {
-        "method": "C" if p == "bolt" or p.startswith("sling_loop_") else "K",
-        "notes": added.get(p, "legacy shapes %s" % ns)} for p, ns in PARTS}
-    raw["parts"] = body_parts(raw["parts"], FAMILY, BODY, order)
+    notes = {
+        "trigger": ("W", "traced"), "magazine": ("W", "traced 20-round stick magazine, body lengthened 6.1 cm for 30 rounds; witness holes redrawn"),
+        "receiver_inner": ("C", "far wall seen through the ejection port and the cocking slot"),
+        "bolt": ("C", "M1A1 bolt block seen in the port (dark top, flat side) and the slot; the model's M1928 bolt has the top actuator"),
+        "body": ("W", "still parts: traced receiver, frame, controls, stamped rear sight, stock, grip and forend; drawn smooth barrel, front sight, "
+                      "cocking slot, markings, finger groove and swivel plates"),
+        "cocking_knob": ("C", "side cocking knob of the M1A1"),
+        "sling_loop_rear": ("C", "swinging loop"), "sling_loop_front": ("C", "swinging loop"),
+    }
+    raw["parts"] = {k: {"method": notes[k[len(t):]][0], "notes": notes[k[len(t):]][1]} for k in order}
+    raw["wog"] = {"model": "thompson", "svg": "wog/m1a1smg_traced.svg", "map": "wog_map.json"}
+    raw["allowGaps"] = [["g_m1a1smg_trigger", "g_m1a1smg_body"], ["g_m1a1smg_receiver_inner", "g_m1a1smg_magazine"]]
+    raw["allowGaps_note"] = "the trigger tip and the guard or grip leave a 2 px corner, as do the magazine shoulder and the far wall"
     with open(paths["dimensions"], "w", encoding="utf-8") as f:
         json.dump(raw, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    print("scale k=%.4f, %d parts" % (k, len(PARTS)))
+    print(FAMILY, len(order), "parts")
 
 
 if __name__ == "__main__":

@@ -24,38 +24,38 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Trigger</texPath>
-        <offset>848,366</offset>
-        <size>65,81</size>
+        <offset>835,286</offset>
+        <size>86,165</size>
         <layer>1</layer>
         <motion>Trigger</motion>
-        <pivot>895,372</pivot>
+        <pivot>898,301</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_ReceiverInner</texPath>
-        <offset>1115,187</offset>
-        <size>287,48</size>
+        <offset>1117,183</offset>
+        <size>283,151</size>
         <layer>4</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Bolt</texPath>
-        <offset>1116,189</offset>
-        <size>286,44</size>
+        <offset>1118,185</offset>
+        <size>281,51</size>
         <layer>5</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Body</texPath>
-        <offset>89,92</offset>
-        <size>1832,496</size>
+        <offset>98,92</offset>
+        <size>1824,492</size>
         <layer>6</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_SlingLoopFront</texPath>
-        <offset>1471,301</offset>
+        <offset>1471,311</offset>
         <size>14,50</size>
         <layer>8.1</layer>
         <motion>SlingSwivel</motion>
-        <pivot>1478.1,307.8</pivot>
+        <pivot>1478.3,318</pivot>
       </li>
     </layers>
     <sockets>
@@ -113,8 +113,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M3A1SMG/HDG_M3A1SMG_Magazine</texPath>
-        <offset>1308,426</offset>
-        <size>92,455</size>
+        <offset>1303,261</offset>
+        <size>98,632</size>
         <layer>3</layer>
       </li>
     </layers>

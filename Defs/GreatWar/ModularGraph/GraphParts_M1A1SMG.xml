@@ -14,67 +14,67 @@
     <openBolt>true</openBolt>
     <burst>0</burst>
     <required>true</required>
-    <ejectionPort>1240,205</ejectionPort>
-    <chamberRound>1333.5,183</chamberRound>
+    <ejectionPort>1285,200</ejectionPort>
+    <chamberRound>1378.5,183</chamberRound>
     <muzzle>2055,220</muzzle>
     <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
-    <firingHand>932,414</firingHand>
+    <firingHand>950,420</firingHand>
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <internalStats><aimStability>6</aimStability><aimSpeed>2.5</aimSpeed><mechanicalPrecision>2</mechanicalPrecision><momentOfInertia>0.013</momentOfInertia><massPositionMeters>0</massPositionMeters><lengthExtensionMeters>0.27</lengthExtensionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Trigger</texPath>
-        <offset>1037,334</offset>
-        <size>74,68</size>
+        <offset>1057,277</offset>
+        <size>118,130</size>
         <layer>1</layer>
         <motion>Trigger</motion>
-        <pivot>1062,340</pivot>
+        <pivot>1127,298</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_ReceiverInner</texPath>
-        <offset>880,193</offset>
-        <size>432,60</size>
+        <offset>900,190</offset>
+        <size>470,86</size>
         <layer>4</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Bolt</texPath>
-        <offset>1091,196</offset>
-        <size>221,56</size>
+        <offset>938,196</offset>
+        <size>418,54</size>
         <layer>5</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Body</texPath>
-        <offset>99,133</offset>
-        <size>1956,518</size>
+        <offset>98,135</offset>
+        <size>1957,541</size>
         <layer>6</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_CockingKnob</texPath>
-        <offset>1094,202</offset>
-        <size>43,43</size>
+        <offset>1139,201</offset>
+        <size>42,43</size>
         <layer>8</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_SlingLoopRear</texPath>
-        <offset>292,609</offset>
+        <offset>332,590</offset>
         <size>14,50</size>
         <layer>9.1</layer>
         <motion>SlingSwivel</motion>
-        <pivot>299.3,616.2</pivot>
+        <pivot>339,597</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_SlingLoopFront</texPath>
-        <offset>1836,320</offset>
-        <size>14,49</size>
+        <offset>1817,345</offset>
+        <size>14,50</size>
         <layer>9.1</layer>
         <motion>SlingSwivel</motion>
-        <pivot>1842.7,326.5</pivot>
+        <pivot>1824,352</pivot>
       </li>
     </layers>
     <sockets>
-      <li><type>m1a1smg_magwell</type><point>1207,250</point></li>
+      <li><type>m1a1smg_magwell</type><point>1240,250</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -86,58 +86,58 @@
     <slot>magazine</slot>
     <massKg>0.3</massKg>
     <capacity>30</capacity>
-    <magazineRound>1192.5,214</magazineRound>
+    <magazineRound>1225.5,200</magazineRound>
     <internalStats><aimSpeed>-0.4</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>0.02</massPositionMeters></internalStats>
     <magazineStack>
       <roundSize>29,74</roundSize>
       <roundRotation>90</roundRotation>
       <roundSourceRect>115,91,26,66</roundSourceRect>
       <rounds>
-        <li>1207.0,258.0,0.00</li>
-        <li>1207.1,272.9,0.00</li>
-        <li>1207.2,287.8,0.00</li>
-        <li>1207.3,302.7,0.00</li>
-        <li>1207.4,317.6,0.00</li>
-        <li>1207.5,332.5,0.00</li>
-        <li>1207.6,347.4,0.00</li>
-        <li>1207.7,362.3,0.00</li>
-        <li>1207.8,377.2,0.00</li>
-        <li>1207.9,392.1,0.00</li>
-        <li>1208.0,407.0,0.00</li>
-        <li>1208.1,421.9,0.00</li>
-        <li>1208.2,436.8,0.00</li>
-        <li>1208.3,451.7,0.00</li>
-        <li>1208.4,466.6,0.00</li>
-        <li>1208.6,481.4,0.00</li>
-        <li>1208.7,496.3,0.00</li>
-        <li>1208.8,511.2,0.00</li>
-        <li>1208.9,526.1,0.00</li>
-        <li>1209.0,541.0,0.00</li>
-        <li>1209.1,555.9,0.00</li>
-        <li>1209.2,570.8,0.00</li>
-        <li>1209.3,585.7,0.00</li>
-        <li>1209.4,600.6,0.00</li>
-        <li>1209.5,615.5,0.00</li>
-        <li>1209.6,630.4,0.00</li>
-        <li>1209.7,645.3,0.00</li>
-        <li>1209.8,660.2,0.00</li>
-        <li>1209.9,675.1,0.00</li>
-        <li>1210.0,690.0,0.00</li>
+        <li>1240.0,250.0,0.00</li>
+        <li>1240.1,266.7,0.00</li>
+        <li>1240.2,283.4,0.00</li>
+        <li>1240.3,300.2,0.00</li>
+        <li>1240.4,316.9,0.00</li>
+        <li>1240.5,333.6,0.00</li>
+        <li>1240.6,350.3,0.00</li>
+        <li>1240.7,367.1,0.00</li>
+        <li>1240.8,383.8,0.00</li>
+        <li>1240.9,400.5,0.00</li>
+        <li>1241.0,417.2,0.00</li>
+        <li>1241.1,434.0,0.00</li>
+        <li>1241.2,450.7,0.00</li>
+        <li>1241.3,467.4,0.00</li>
+        <li>1241.4,484.1,0.00</li>
+        <li>1241.6,500.9,0.00</li>
+        <li>1241.7,517.6,0.00</li>
+        <li>1241.8,534.3,0.00</li>
+        <li>1241.9,551.0,0.00</li>
+        <li>1242.0,567.8,0.00</li>
+        <li>1242.1,584.5,0.00</li>
+        <li>1242.2,601.2,0.00</li>
+        <li>1242.3,617.9,0.00</li>
+        <li>1242.4,634.7,0.00</li>
+        <li>1242.5,651.4,0.00</li>
+        <li>1242.6,668.1,0.00</li>
+        <li>1242.7,684.8,0.00</li>
+        <li>1242.8,701.6,0.00</li>
+        <li>1242.9,718.3,0.00</li>
+        <li>1243.0,735.0,0.00</li>
       </rounds>
     </magazineStack>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Magazine</texPath>
-        <offset>1158,241</offset>
-        <size>98,508</size>
-        <layer>3</layer>
+        <offset>1185,232</offset>
+        <size>110,566</size>
+        <layer>5.5</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m1a1smg_magwell</type>
         <positions>true</positions>
-        <anchor>1207,250</anchor>
+        <anchor>1240,250</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

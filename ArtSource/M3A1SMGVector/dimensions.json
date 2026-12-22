@@ -44,7 +44,7 @@
   "dims": {
     "bolt_travel": {
       "cm": 6.83,
-      "source": "closed bolt front (539.0) to legacy open bolt front (475.0) in .kra px"
+      "source": "finger hole from the closed bolt to the port's rear end (former drawing)"
     }
   },
   "poses": [
@@ -59,8 +59,8 @@
       "rotate": {
         "g_m3a1smg_trigger": [
           -12,
-          895,
-          372
+          898,
+          301
         ]
       }
     },
@@ -69,7 +69,7 @@
       "move": {
         "g_m3a1smg_magazine": [
           0,
-          560
+          660
         ]
       }
     },
@@ -79,35 +79,35 @@
         "g_m3a1smg_sling_loop_front": [
           -45,
           1478.3,
-          307.8
+          318.0
         ]
       }
     }
   ],
   "parts": {
     "g_m3a1smg_trigger": {
-      "method": "K",
-      "notes": "legacy shapes [5]"
+      "method": "W",
+      "notes": "traced"
     },
     "g_m3a1smg_magazine": {
-      "method": "K",
-      "notes": "legacy shapes [3, 4]"
+      "method": "W",
+      "notes": "traced"
     },
     "g_m3a1smg_receiver_inner": {
-      "method": "K",
-      "notes": "the legacy ejection port (34) fill, seen through the cut hole"
+      "method": "C",
+      "notes": "far wall seen through the ejection port, and the magazine catch's slot"
     },
     "g_m3a1smg_bolt": {
       "method": "C",
-      "notes": "full-length closed bolt body (#828282) + legacy finger cocking recess (36) shifted forward by bolt_travel"
+      "notes": "M3A1 bolt with its finger hole (legacy 36), full length behind the port"
     },
     "g_m3a1smg_body": {
-      "method": "K",
-      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [11, 12]; receiver: legacy shapes with the ejection port (34) masked out of upper receiver (20); trigger_guard: legacy shapes [6]; sling_base_front: added mounting boss under the front collar; stock: legacy shapes [37, 38]"
+      "method": "W",
+      "notes": "still parts: traced receiver, barrel, collar, housing, magazine catch, guard and wire stock without the M3's crank; M3A1 port cut to length, legacy open cover (7-10) and stock sling hook (38), swivel boss"
     },
     "g_m3a1smg_sling_loop_front": {
       "method": "C",
-      "notes": "added swinging front sling loop, pin at top centre (pivot); replaces legacy tab 15"
+      "notes": "swinging loop"
     }
   },
   "assemblies": {
@@ -119,6 +119,18 @@
       "g_m3a1smg_body",
       "g_m3a1smg_sling_loop_front"
     ],
-    "note": "drawing order, bottom first; the legacy layer order with the still parts merged into the body (build_svg.py)"
-  }
+    "note": "drawing order, bottom first; still parts merged into the body (build_svg.py)"
+  },
+  "wog": {
+    "model": "m3_grease_gun",
+    "svg": "wog/m3a1smg_traced.svg",
+    "map": "wog_map.json"
+  },
+  "allowGaps": [
+    [
+      "g_m3a1smg_trigger",
+      "g_m3a1smg_body"
+    ]
+  ],
+  "allowGaps_note": "the trigger tip and the guard or grip leave a 2 px corner"
 }

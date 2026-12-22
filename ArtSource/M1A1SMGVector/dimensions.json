@@ -44,7 +44,7 @@
   "dims": {
     "bolt_travel": {
       "cm": 9.26,
-      "source": "legacy cocking slot (shape 20): knob centre to the centre of the slot's rear end"
+      "source": "the cocking knob's run in its slot"
     }
   },
   "poses": [
@@ -63,8 +63,8 @@
       "rotate": {
         "g_m1a1smg_trigger": [
           -12,
-          1062,
-          340
+          1127,
+          298
         ]
       }
     },
@@ -73,7 +73,7 @@
       "move": {
         "g_m1a1smg_magazine": [
           0,
-          560
+          590
         ]
       }
     },
@@ -82,64 +82,78 @@
       "rotate": {
         "g_m1a1smg_sling_loop_rear": [
           45,
-          299.3,
-          616.2
+          339.0,
+          597.0
         ],
         "g_m1a1smg_sling_loop_front": [
           -45,
-          1842.6,
-          326.5
+          1824.0,
+          352.0
         ]
       }
     }
   ],
   "parts": {
     "g_m1a1smg_trigger": {
-      "method": "K",
-      "notes": "legacy shapes [2]"
-    },
-    "g_m1a1smg_magazine": {
-      "method": "K",
-      "notes": "legacy shapes [7, 8]"
+      "method": "W",
+      "notes": "traced"
     },
     "g_m1a1smg_receiver_inner": {
-      "method": "K",
-      "notes": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes"
+      "method": "C",
+      "notes": "far wall seen through the ejection port and the cocking slot"
     },
     "g_m1a1smg_bolt": {
       "method": "C",
-      "notes": "added: the bolt seen in the port (dark top, flat side below 0.8 cm) and the slot; moves with the cocking knob"
+      "notes": "M1A1 bolt block seen in the port (dark top, flat side) and the slot; the model's M1928 bolt has the top actuator"
+    },
+    "g_m1a1smg_magazine": {
+      "method": "W",
+      "notes": "traced 20-round stick magazine, body lengthened 6.1 cm for 30 rounds; witness holes redrawn"
     },
     "g_m1a1smg_body": {
-      "method": "K",
-      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [4, 5, 6]; receiver: legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end; frame: legacy shapes [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]; sling_base_rear: legacy shapes [29]; sling_base_front: legacy shapes [30]; stock: legacy shapes plus an added steel buttplate; grip: legacy shapes [33]; forend: legacy shapes [34, 36, 37]"
+      "method": "W",
+      "notes": "still parts: traced receiver, frame, controls, stamped rear sight, stock, grip and forend; drawn smooth barrel, front sight, cocking slot, markings, finger groove and swivel plates"
     },
     "g_m1a1smg_cocking_knob": {
-      "method": "K",
-      "notes": "legacy shapes [21, 22]"
+      "method": "C",
+      "notes": "side cocking knob of the M1A1"
     },
     "g_m1a1smg_sling_loop_rear": {
       "method": "C",
-      "notes": "added: swinging rear sling loop, pin at the top centre (pivot)"
+      "notes": "swinging loop"
     },
     "g_m1a1smg_sling_loop_front": {
       "method": "C",
-      "notes": "added: swinging front sling loop, pin at the top centre (pivot); replaces the legacy edge-on loop 31"
+      "notes": "swinging loop"
     }
   },
   "assemblies": {
     "default": [
       "g_m1a1smg_trigger",
-      "g_m1a1smg_magazine",
       "g_m1a1smg_receiver_inner",
       "g_m1a1smg_bolt",
+      "g_m1a1smg_magazine",
       "g_m1a1smg_body",
       "g_m1a1smg_cocking_knob",
       "g_m1a1smg_sling_loop_rear",
       "g_m1a1smg_sling_loop_front"
     ],
-    "note": "drawing order, bottom first; the legacy layer order with the still parts merged into the body (build_svg.py)"
+    "note": "drawing order, bottom first; still parts merged into the body (build_svg.py)"
   },
-  "allowGaps": [],
-  "allowGaps_note": "concave silhouette corners where two legacy shapes meet at the outer edge (1-3 anti-aliased px at 914,344 and 283,607); the legacy art hid them under its baked outline and the graph outline covers them"
+  "allowGaps": [
+    [
+      "g_m1a1smg_trigger",
+      "g_m1a1smg_body"
+    ],
+    [
+      "g_m1a1smg_receiver_inner",
+      "g_m1a1smg_magazine"
+    ]
+  ],
+  "wog": {
+    "model": "thompson",
+    "svg": "wog/m1a1smg_traced.svg",
+    "map": "wog_map.json"
+  },
+  "allowGaps_note": "the trigger tip and the guard or grip leave a 2 px corner, as do the magazine shoulder and the far wall"
 }

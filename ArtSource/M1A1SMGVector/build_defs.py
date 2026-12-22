@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 sys.path.insert(0, HERE)
 
 from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
-from build_svg import LOOPS, LOOP_W, SPAN_KRA, BORE_KRA_Y  # noqa: E402
+from build_svg import LOOPS  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph", "GraphParts_M1A1SMG.xml")
 TEX = "Weapons/ModularGraph/M1A1SMG/"
@@ -30,34 +30,32 @@ ROUND_DRAW_SIZE = (29, 74)
 ROUND_ROTATION = 90
 ROUND_SOURCE_RECT = (115, 91, 26, 66)
 
-# Draw order, bottom first: the legacy layer order (build_svg.PARTS) with the still parts in one body.
+# Draw order, bottom first: the magazine in front of the bolt, both behind the body's walls (build_svg.py).
 LAYER = {
     "trigger": 1,
-    "magazine": 3,
     "receiver_inner": 4,
     "bolt": 5,
+    "magazine": 5.5,
     "body": 6,
     "cocking_knob": 8,
     "sling_loop": 9.1,
 }
 
-MAGWELL = (1207, 250)
-# The firing hand on the pistol grip (grip piece 831..1033 x 334..573): across it, a third of the way down.
-FIRING_HAND = (932, 414)
+MAGWELL = (1240, 250)
+# The firing hand on the pistol grip (grip piece 839..1063 x 335..598): across it, a third of the way down.
+FIRING_HAND = (950, 420)
 
-EJECTION_PORT = (1240, 205)
+EJECTION_PORT = (1285, 200)
 # Top-left of the unrotated 29 x 74 round so the turned round lies in the chamber ahead of the closed
-# bolt face (x 1311): centre (1348, 220).
-CHAMBER_ROUND = (1333.5, 183)
+# bolt face (x 1356): centre (1393, 220).
+CHAMBER_ROUND = (1378.5, 183)
 MUZZLE = (2055, 220)
-TRIGGER_PIVOT = (1062, 340)
+TRIGGER_PIVOT = (1127, 298)   # the frame pin above the trigger on the model
 
 
 def loop_pivot(name):
     """Canvas centre of a sling loop's pin (build_svg draws the loop round it)."""
-    k = (MUZZLE[0] - 100) / (SPAN_KRA[1] - SPAN_KRA[0])
-    x, y = LOOPS[name]
-    return (round(100 + (x - SPAN_KRA[0]) * k, 1), round(220 + (y - BORE_KRA_Y) * k, 1))
+    return LOOPS[name]
 
 
 # Animation-only gun (not moddable): one body part, which is at once the receiver, bolt, trigger group,
@@ -113,9 +111,9 @@ PARTS = [
         description="Double-column steel box magazine for thirty .45 caliber pistol cartridges.",
         layers=[L("g_m1a1smg_magazine", "magazine")],
         parents=[P("m1a1smg_magwell", MAGWELL, True)],
-        magazineRound=(1192.5, 214),
-        # Straight double column in the 98 px body, rounds level and square to its walls.
-        magazineStackSpec=dict(top_center=(1207, 258), bottom_center=(1210, 690), angle=0.0),
+        magazineRound=(1225.5, 200),
+        # Straight double column in the 110 px body, rounds level and square to its walls.
+        magazineStackSpec=dict(top_center=(1240, 250), bottom_center=(1243, 735), angle=0.0),
         internalStats=dict(aimSpeed=-0.4, momentOfInertia=0.002, massPositionMeters=0.02),
     ),
 ]

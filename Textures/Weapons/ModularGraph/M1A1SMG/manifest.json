@@ -20,75 +20,75 @@
   "parts": {
     "g_m1a1smg_body": {
       "file": "HDG_M1A1SMG_Body.png",
-      "x": 99,
-      "y": 133,
-      "w": 1956,
-      "h": 518,
-      "method": "K",
-      "notes": "still parts merged (animation-only gun) - barrel: legacy shapes [4, 5, 6]; receiver: legacy shapes, port and slot cut out (mask), plus a lit bevel at the port's rear end; frame: legacy shapes [3, 11, 13, 14, 15, 23, 24, 25, 26, 27]; sling_base_rear: legacy shapes [29]; sling_base_front: legacy shapes [30]; stock: legacy shapes plus an added steel buttplate; grip: legacy shapes [33]; forend: legacy shapes [34, 36, 37]"
+      "x": 98,
+      "y": 135,
+      "w": 1957,
+      "h": 541,
+      "method": "W",
+      "notes": "still parts: traced receiver, frame, controls, stamped rear sight, stock, grip and forend; drawn smooth barrel, front sight, cocking slot, markings, finger groove and swivel plates"
     },
     "g_m1a1smg_bolt": {
       "file": "HDG_M1A1SMG_Bolt.png",
-      "x": 1091,
+      "x": 938,
       "y": 196,
-      "w": 221,
-      "h": 56,
+      "w": 418,
+      "h": 54,
       "method": "C",
-      "notes": "added: the bolt seen in the port (dark top, flat side below 0.8 cm) and the slot; moves with the cocking knob"
+      "notes": "M1A1 bolt block seen in the port (dark top, flat side) and the slot; the model's M1928 bolt has the top actuator"
     },
     "g_m1a1smg_cocking_knob": {
       "file": "HDG_M1A1SMG_CockingKnob.png",
-      "x": 1094,
-      "y": 202,
-      "w": 43,
+      "x": 1139,
+      "y": 201,
+      "w": 42,
       "h": 43,
-      "method": "K",
-      "notes": "legacy shapes [21, 22]"
+      "method": "C",
+      "notes": "side cocking knob of the M1A1"
     },
     "g_m1a1smg_magazine": {
       "file": "HDG_M1A1SMG_Magazine.png",
-      "x": 1158,
-      "y": 241,
-      "w": 98,
-      "h": 508,
-      "method": "K",
-      "notes": "legacy shapes [7, 8]"
+      "x": 1185,
+      "y": 232,
+      "w": 110,
+      "h": 566,
+      "method": "W",
+      "notes": "traced 20-round stick magazine, body lengthened 6.1 cm for 30 rounds; witness holes redrawn"
     },
     "g_m1a1smg_receiver_inner": {
       "file": "HDG_M1A1SMG_ReceiverInner.png",
-      "x": 880,
-      "y": 193,
-      "w": 432,
-      "h": 60,
-      "method": "K",
-      "notes": "the legacy ejection port (17) and cocking slot (20) fills, seen through their holes"
+      "x": 900,
+      "y": 190,
+      "w": 470,
+      "h": 86,
+      "method": "C",
+      "notes": "far wall seen through the ejection port and the cocking slot"
     },
     "g_m1a1smg_sling_loop_front": {
       "file": "HDG_M1A1SMG_SlingLoopFront.png",
-      "x": 1836,
-      "y": 320,
-      "w": 14,
-      "h": 49,
-      "method": "C",
-      "notes": "added: swinging front sling loop, pin at the top centre (pivot); replaces the legacy edge-on loop 31"
-    },
-    "g_m1a1smg_sling_loop_rear": {
-      "file": "HDG_M1A1SMG_SlingLoopRear.png",
-      "x": 292,
-      "y": 609,
+      "x": 1817,
+      "y": 345,
       "w": 14,
       "h": 50,
       "method": "C",
-      "notes": "added: swinging rear sling loop, pin at the top centre (pivot)"
+      "notes": "swinging loop"
+    },
+    "g_m1a1smg_sling_loop_rear": {
+      "file": "HDG_M1A1SMG_SlingLoopRear.png",
+      "x": 332,
+      "y": 590,
+      "w": 14,
+      "h": 50,
+      "method": "C",
+      "notes": "swinging loop"
     },
     "g_m1a1smg_trigger": {
       "file": "HDG_M1A1SMG_Trigger.png",
-      "x": 1037,
-      "y": 334,
-      "w": 74,
-      "h": 68,
-      "method": "K",
-      "notes": "legacy shapes [2]"
+      "x": 1057,
+      "y": 277,
+      "w": 118,
+      "h": 130,
+      "method": "W",
+      "notes": "traced"
     }
   }
 }
