@@ -1352,6 +1352,7 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 | 멜빵 고리 | 뒤 251.7,605.3 · 앞 1784.1,342 | 모델의 고리 핀 |
 
 - **게임 데이터:** `Defs/ColdWar/ModularGraph/GraphWeapons_M40.xml`. 7.62 mm M80, 5발, 한 발씩 장전. 연구는 `HelodSniperRifle`과 `HelodLowAutomaticRifle`이 모두 필요하다. 무기 태그는 `HD_ColdWarSniper`·`HD_ColdWarWeapon`이며, 이 태그로 무장하는 병과는 아직 없다.
+- **개머리판 색(사용자 지시·확정, 2026-12-22):** 상하 두 단색으로 칠했다. 위 `#925e48`, 아래 `#683f2e`. 한 덩어리 나무라서 경계선을 뒤끝에서 앞총대 끝까지 이었다(지도 `trace.parts.g_m40_stock.paint`).
 - **장전 동작:** 다섯 발을 한 클립에 담았다. 한 발씩 반복하는 `perRound` 클립은 처리 코드가 아직 커밋되지 않아 쓰지 않았다.
 - **도구:** `stretches`, 상태 전용 `pieces`·`map`을 더했다. 손으로 다시 그린 물체는 두 벽 자동 분리에서 뺀다. `legacy_anim.py`는 옛 그림이 없는 총도 처리한다.
 - **검사:** `check_art` 실패 0, `selftest` 실패 0. HEAD에 이 변경만 얹은 복사본에서 빌드 경고 0·오류 0, M40·M1903A4만 추린 게임 검사 통과(정의 오류 없음, 텍스처, 번역, 아이콘 정합 1.000, 실제 사격). `ModularGraph` 전체 검사는 돌리지 않았고, 목록에 M40만 더했다.

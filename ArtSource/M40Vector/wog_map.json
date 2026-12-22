@@ -249,6 +249,145 @@
         "material": "wood",
         "objects": {
           "buttplate": "metal"
+        },
+        "paint": {
+          "stock": {
+            "inside": [
+              [
+                60,
+                0
+              ],
+              [
+                60,
+                505.0
+              ],
+              [
+                130,
+                492.0
+              ],
+              [
+                380,
+                446.0
+              ],
+              [
+                560,
+                413.8
+              ],
+              [
+                600,
+                408.0
+              ],
+              [
+                620,
+                405.5
+              ],
+              [
+                640,
+                403.3
+              ],
+              [
+                660,
+                401.2
+              ],
+              [
+                680,
+                399.1
+              ],
+              [
+                700,
+                396.9
+              ],
+              [
+                720,
+                394.9
+              ],
+              [
+                740,
+                392.8
+              ],
+              [
+                760,
+                390.4
+              ],
+              [
+                780,
+                387.3
+              ],
+              [
+                800,
+                383.1
+              ],
+              [
+                820,
+                378.0
+              ],
+              [
+                840,
+                372.9
+              ],
+              [
+                860,
+                368.1
+              ],
+              [
+                880,
+                364.0
+              ],
+              [
+                900,
+                360.0
+              ],
+              [
+                920,
+                356.2
+              ],
+              [
+                940,
+                353.0
+              ],
+              [
+                960,
+                351.0
+              ],
+              [
+                980,
+                349.8
+              ],
+              [
+                1000,
+                348.9
+              ],
+              [
+                1020,
+                348.2
+              ],
+              [
+                1040,
+                347.6
+              ],
+              [
+                1060,
+                347.0
+              ],
+              [
+                1500,
+                338.0
+              ],
+              [
+                1980,
+                329.0
+              ],
+              [
+                1980,
+                0
+              ]
+            ],
+            "levels": [
+              4,
+              1
+            ],
+            "recess": false
+          }
         }
       },
       "g_m40_bolt": {
@@ -387,7 +526,8 @@
       "scope drawn in a dark green anodized ladder (Redfield 3-9x Accu-Range, green anodized)",
       "barrel outline redrawn without the notches of the sight screw holes",
       "scope and rings redrawn from the model's measured radii: one colour per turned section, brighter where wider",
-      "stock_far: the far half of the stock, drawn behind the action so that the port shows the receiver and bolt"
+      "stock_far: the far half of the stock, drawn behind the action so that the port shows the receiver and bolt",
+      "stock painted in two flat tones, light above and dark below a hand line that runs from the butt through the wrist to the fore-end tip"
     ]
   },
   "pieces": {
