@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$RuntimeRoot,[int]$TimeoutSeconds=300)
+param([Parameter(Mandatory)][string]$RuntimeRoot,[int]$TimeoutSeconds=300,[switch]$KeepCaches)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Game17Runtime.ps1')
 $runtime=[IO.Path]::GetFullPath($RuntimeRoot)
@@ -37,5 +37,6 @@ Copy-Item -LiteralPath $log.FullName -Destination (Join-Path $runtime 'Evidence/
 Copy-Item -LiteralPath $log.FullName -Destination (Join-Path $runtime 'Player.log') -Force
 @{processId=$manifest.processId;processExitCode=$exitCode;completedUtc=[DateTime]::UtcNow.ToString('o')} |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtime 'Evidence/host-result.json') -Encoding UTF8
+Clear-Game17FinishedCaches -KeepCachesOf $(if($KeepCaches){$runtime})
 if($null -ne $exitCode -and $exitCode -ne 0){throw ('The host exited with code '+$exitCode)}
 Write-Output ('Host exited; collected log: '+$runtime+'/Player.log')

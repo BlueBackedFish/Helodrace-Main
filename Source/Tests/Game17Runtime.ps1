@@ -9,6 +9,20 @@ function Wait-Game17Host {
     & (Join-Path $PSScriptRoot 'Wait-Game17Host.ps1') -RuntimeRoot $RuntimeRoot -TimeoutSeconds $TimeoutSeconds
 }
 
+# Each run fills its profile with about 120 MB of regenerable caches. Started runs are listed here until those are gone.
+$script:Game17PendingCaches=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../.codex-staging/pending-caches.txt'))
+
+function Clear-Game17FinishedCaches {
+    param([string]$KeepCachesOf)
+    if(-not(Test-Path -LiteralPath $script:Game17PendingCaches)){return}
+    $remaining=@(foreach($root in @(Get-Content -LiteralPath $script:Game17PendingCaches -Encoding UTF8 | Where-Object {$_} | Select-Object -Unique)){
+        if($root -eq $KeepCachesOf -or -not(Test-Path -LiteralPath (Join-Path $root 'launcher.json'))){continue}
+        try{$null=& (Join-Path $PSScriptRoot 'EngineMigration/Clear-MigrationCaches.ps1') -RuntimeRoot $root}
+        catch{Write-Warning ('Caches kept for now: '+$root+': '+$_.Exception.Message);$root}
+    })
+    Set-Content -LiteralPath $script:Game17PendingCaches -Value $remaining -Encoding UTF8
+}
+
 function New-Game17Runtime {
     param(
         [Parameter(Mandatory)][string]$RuntimeRoot,
@@ -17,6 +31,8 @@ function New-Game17Runtime {
         [string]$BlancasRoot,
         [string[]]$ExtraPackageIds=@(),
         [string[]]$ExtraModRoots=@(),
+        # Results are kept here, apart from the runtime; set HELODRACE_TEST_RESULTS to choose another folder.
+        [string]$ResultsRoot=$(if($env:HELODRACE_TEST_RESULTS){$env:HELODRACE_TEST_RESULTS}else{'H:\Helodrace-TestResults'}),
         [switch]$PrepareOnly
     )
     $ErrorActionPreference='Stop'
@@ -28,6 +44,7 @@ function New-Game17Runtime {
         -not $runtime.StartsWith($temporary,[StringComparison]::OrdinalIgnoreCase)){throw 'Use a dedicated runtime under .codex-staging or CreatorTemp.'}
     if(Test-Path -LiteralPath $runtime){throw 'Use a fresh runtime to preserve earlier evidence.'}
     if(-not $PrepareOnly -and @(Get-Game17Processes).Count){throw 'Preserve the running game; wait for it to exit before collecting another host log.'}
+    if(-not $PrepareOnly){Clear-Game17FinishedCaches}
     $version=(Get-Content -LiteralPath (Join-Path $GameRoot 'Version.txt') -Raw).Trim()
     if(-not $version.StartsWith('1.7.')){throw 'An actual RimWorld 1.7 runtime is required.'}
     if(-not $BlancasRoot){$BlancasRoot=Join-Path $repository '../Helodrace-blancasdrugs'}
@@ -49,8 +66,19 @@ function New-Game17Runtime {
     $unique=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach($id in $mods){if(-not $unique.Add($id)){throw ('Duplicate runtime packageId: '+$id)}}
     $game=Join-Path $runtime 'Game'; $profile=Join-Path $runtime 'Profile'; $evidence=Join-Path $runtime 'Evidence'
-    foreach($directory in @('Game/Mods/Main/Assemblies','Profile/Config','Evidence')){
+    foreach($directory in @('Game/Mods/Main/Assemblies','Profile/Config')){
         New-Item -ItemType Directory -Path (Join-Path $runtime $directory) -Force | Out-Null
+    }
+    # The game folder must stay on the Steam drive (hard links); Evidence is a junction to the results folder.
+    $results=$null
+    if(Test-Path -LiteralPath ([IO.Path]::GetPathRoot([IO.Path]::GetFullPath($ResultsRoot)))){
+        $relative=$runtime.Substring($(if($runtime.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase)){$allowed}else{$temporary}).Length)
+        $results=Join-Path ([IO.Path]::GetFullPath($ResultsRoot)) (($relative -replace '[\\/]+','-')+'_'+[DateTime]::Now.ToString('yyyyMMdd-HHmmss'))
+        New-Item -ItemType Directory -Path $results | Out-Null
+        New-Item -ItemType Junction -Path $evidence -Target $results | Out-Null
+    }else{
+        Write-Warning ('The results drive is not available; keeping results in '+$evidence)
+        New-Item -ItemType Directory -Path $evidence | Out-Null
     }
     foreach($directory in Get-ChildItem -LiteralPath $GameRoot -Directory | Where-Object {$_.Name -ne 'Mods'}){
         New-Item -ItemType Junction -Path (Join-Path $game $directory.Name) -Target $directory.FullName | Out-Null
@@ -77,7 +105,7 @@ function New-Game17Runtime {
     foreach($id in $mods){$item=$xml.CreateElement('li');$item.InnerText=$id.ToLowerInvariant();$null=$xml.SelectSingleNode('/ModsConfigData/activeMods').AppendChild($item)}
     $xml.Save((Join-Path $profile 'Config/ModsConfig.xml'))
     [IO.File]::WriteAllText((Join-Path $profile 'Config/Prefs.xml'),'<PrefsData><devMode>True</devMode><runInBackground>True</runInBackground><volumeGame>0</volumeGame><volumeMusic>0</volumeMusic></PrefsData>')
-    [pscustomobject]@{Root=$runtime;Game=$game;Profile=$profile;Evidence=$evidence;Repository=$repository;Version=$version;GameRoot=$GameRoot;HarmonyAssembly=$harmony;BlancasRoot=$BlancasRoot;ExtraMods=$extraMods;ExplicitMods=@('brrainz.harmony','BlueBackedFish.Helod.BlancasDrugs','BlueBackedFish.Helodrace.Main')+$ExtraPackageIds}
+    [pscustomobject]@{Root=$runtime;Game=$game;Profile=$profile;Evidence=$evidence;Results=$results;Repository=$repository;Version=$version;GameRoot=$GameRoot;HarmonyAssembly=$harmony;BlancasRoot=$BlancasRoot;ExtraMods=$extraMods;ExplicitMods=@('brrainz.harmony','BlueBackedFish.Helod.BlancasDrugs','BlueBackedFish.Helodrace.Main')+$ExtraPackageIds}
 }
 
 function Start-Game17Runtime {
@@ -113,8 +141,10 @@ function Start-Game17Runtime {
     $null=$process.Handle
     $manifest.processId=$process.Id
     $manifest.processStartedUtc=$process.StartTime.ToUniversalTime().ToString('o')
+    $manifest.results=$Runtime.Results
     $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $Runtime.Root 'launcher.json') -Encoding UTF8
-    Write-Host ('1.7 check started: pid='+$process.Id+' root='+$Runtime.Root)
+    Add-Content -LiteralPath $script:Game17PendingCaches -Value $Runtime.Root -Encoding UTF8
+    Write-Host ('1.7 check started: pid='+$process.Id+' root='+$Runtime.Root+$(if($Runtime.Results){' results='+$Runtime.Results}))
     return $process
 }
 
@@ -141,6 +171,6 @@ function Wait-Game17Runtime {
     $complete=$result -match $manifest.completionPattern
     @{processExitCode=$exitCode;completedUtc=[DateTime]::UtcNow.ToString('o');checksComplete=$complete} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Runtime.Evidence 'result.json') -Encoding UTF8
     if(-not $complete -or $result -match '(?m)^FAIL[: ]' -or ($null -ne $exitCode -and $exitCode -ne 0)){throw ('Game check failed. Inspect '+$manifest.resultFile+' and '+$Runtime.Evidence+'/engine.log')}
-    if(-not $KeepCaches){$null=& (Join-Path $PSScriptRoot 'EngineMigration/Clear-MigrationCaches.ps1') -RuntimeRoot $Runtime.Root}
+    Clear-Game17FinishedCaches -KeepCachesOf $(if($KeepCaches){$Runtime.Root})
     Write-Output ('PASS: '+$manifest.resultFile)
 }
