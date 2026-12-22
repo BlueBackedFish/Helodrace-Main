@@ -327,7 +327,7 @@
     },
     "g_m1rifle_stock": {
       "method": "W",
-      "notes": "traced from the WOG model (stock, machine_screw, butt_plate, cap, plunger, plunger_spring, pin_straight, stock_ferrule)"
+      "notes": "traced from the WOG model (stock, machine_screw, butt_plate, but_plate_swivel under the wood, cap, plunger, plunger_spring, pin_straight, stock_ferrule)"
     },
     "g_m1rifle_handguard_rear": {
       "method": "W",
@@ -343,7 +343,7 @@
     },
     "g_m1rifle_sling_swivels": {
       "method": "W",
-      "notes": "traced from the WOG model (front_sling_swivel_screw, but_plate_swivel, stacking_swivel_pin); the swinging loops are their own parts; rear_swivel_bracket drawn: the bracket let into the stock under the rear loop, covering the notch in the stock outline"
+      "notes": "traced from the WOG model (front_sling_swivel_screw, stacking_swivel_pin); the swinging loops are their own parts; rear_swivel_bracket drawn: the bracket let into the stock under the rear loop, covering the notch in the stock outline"
     },
     "g_m1rifle_sling_loop_front": {
       "method": "W",

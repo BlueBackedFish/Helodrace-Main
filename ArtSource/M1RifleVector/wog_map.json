@@ -140,6 +140,7 @@
       "stock",
       "machine_screw",
       "butt_plate",
+      "but_plate_swivel",
       "cap",
       "plunger",
       "plunger_spring",
@@ -148,7 +149,6 @@
     ],
     "g_m1rifle_sling_swivels": [
       "front_sling_swivel_screw",
-      "but_plate_swivel",
       "stacking_swivel_pin"
     ],
     "g_m1rifle_sling_loop_front": [
@@ -211,6 +211,7 @@
         "material": "wood",
         "objects": {
           "butt_plate": "metal",
+          "but_plate_swivel": "metal",
           "cap": "metal",
           "plunger": "metal",
           "plunger_spring": "metal",
@@ -443,9 +444,14 @@
       "lock_screw": 2,
       "front_sight": 3,
       "front_sight_bolt": 4,
-      "barrel": 4
+      "barrel": 4,
+      "lower_barrel_band": 4,
+      "lower_band_pin": 4,
+      "stock_ferrule": 4,
+      "front_handguard_ferrule": 4
     },
-    "flat_levels_note": "rear sight round parts each one colour: the windage knob disc lightest, its lock and centre nut darker, against the receiver wall capped at step 4. Muzzle: the barrel and the gas cylinder tube have the same diameter, so the tube (with its rear band) is two steps darker than the barrel (step 4); the lock (3), its plug (2) and the front sight (3) each a step apart from what they touch",
+    "flat_levels_note": "rear sight round parts each one colour: the windage knob disc lightest, its lock and centre nut darker, against the receiver wall capped at step 4. Muzzle: the barrel and the gas cylinder tube have the same diameter, so the tube (with its rear band) is two steps darker than the barrel (step 4); the lock (3), its plug (2) and the front sight (3) each a step apart from what they touch. The bands joining stock and handguards are one colour (user, 2026-12-22)",
+    "butt_plate_swivel_note": "the hinge's tang runs inside the stock: drawn under the wood, only its knuckle at the butt plate shows",
     "cut_behind": [
       [
         "g_m1rifle_gas_system",
