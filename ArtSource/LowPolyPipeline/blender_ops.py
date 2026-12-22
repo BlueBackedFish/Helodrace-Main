@@ -2,6 +2,7 @@
 
 blender -b --factory-startup -P blender_ops.py -- build job.json
 """
+import heapq
 import re
 import sys
 from pathlib import Path
@@ -174,6 +175,92 @@ def reduce(m, pts, spec, tol, ratios=(.6, .4, .28, .18, .12, .08, .05)):
     return drop_slivers(lp.weld(best, 1e-4)[0])
 
 
+def planes(m, angle, tol, speck):
+    """Greedy merge of neighbouring faces into flat regions. -> region per face, (normal, offset) per region
+
+    Two regions join when one plane keeps all their corners within tol; below `angle` for real faces, any angle for specks.
+    """
+    n, a = lp.normals_areas(m)
+    N, C, A = list(n * a[:, None]), list(m["v"][m["f"]].mean(1) * a[:, None]), list(a)
+    pts, live, ver = [set(t) for t in m["f"].tolist()], [True] * len(a), [0] * len(a)
+    owner, near, edges = np.arange(len(a)), [set() for _ in a], {}
+    for i, t in enumerate(m["f"].tolist()):
+        for k in range(3):
+            edges.setdefault(tuple(sorted((t[k], t[(k + 1) % 3]))), []).append(i)
+    for e in edges.values():
+        if len(e) == 2:
+            near[e[0]].add(e[1])
+            near[e[1]].add(e[0])
+    unit = lambda q: q / max(np.linalg.norm(q), 1e-12)
+    cos = np.cos(np.radians(angle))
+
+    def cost(i, j):
+        c = unit(N[i]) @ unit(N[j])
+        if c < cos and min(A[i], A[j]) > speck:
+            return None
+        k = unit(N[i] + N[j])
+        d = abs(m["v"][list(pts[i] | pts[j])] @ k - (C[i] + C[j]) @ k / max(A[i] + A[j], 1e-12)).max()
+        return None if d > tol else round(float(d + .02 * (1 - c)), 7)
+    heap = [(q, i, j, 0, 0) for i in range(len(a)) for j in sorted(near[i]) if i < j for q in [cost(i, j)] if q is not None]
+    heapq.heapify(heap)
+    while heap:
+        _, i, j, vi, vj = heapq.heappop(heap)
+        if not (live[i] and live[j]) or (ver[i], ver[j]) != (vi, vj):
+            continue
+        N[i], C[i], A[i], pts[i], live[j] = N[i] + N[j], C[i] + C[j], A[i] + A[j], pts[i] | pts[j], False
+        owner[owner == j] = i
+        ver[i] += 1
+        near[i] = {k for k in near[i] | near[j] if k not in (i, j)}
+        for k in sorted(near[i]):
+            near[k].discard(j)
+            near[k].add(i)
+            q = cost(min(i, k), max(i, k))
+            if q is not None:
+                heapq.heappush(heap, (q, *((i, k, ver[i], ver[k]) if i < k else (k, i, ver[k], ver[i]))))
+    return owner, {i: (unit(N[i]), C[i] @ unit(N[i]) / max(A[i], 1e-12)) for i in range(len(a)) if live[i]}
+
+
+def facets(m, spec):
+    """Strongest flattening that keeps the shape; a plate must keep its thickness, so its area may not shrink."""
+    area, thin = lp.normals_areas(m)[1].sum(), lp.obb(m["v"])[2].min()
+    F = spec["facet"]
+    top = np.clip(F["relative"] * np.ptp(m["v"], axis=0).max(), *F["tolerance"])      # a hatch keeps its ring, a hull side may lose a pixel
+    for tol in (1, .7, .5, .25):
+        tol = min(top, .4 * thin) * tol
+        if tol < .004:
+            break
+        q = flatten(m, spec, tol)
+        if 4 <= len(q["f"]) <= len(m["f"]) and abs(lp.normals_areas(q)[1].sum() / area - 1) < F["area"] \
+                and deviation(lp.sample(m, 200)[0], q) < tol and deviation(lp.sample(q, 200)[0], m) < tol:
+            return q
+    return m
+
+
+def flatten(m, spec, tol):
+    """Few clean facets instead of many small ones: every corner moves to where its flat regions meet."""
+    F = spec["facet"]
+    m = lp.weld(m, 1e-4)[0]
+    owner, P = planes(m, F["angle"], tol, F["speck"])
+    touch = [set() for _ in m["v"]]
+    for t, o in zip(m["f"], owner):
+        for i in t:
+            touch[i].add(int(o))
+    v = m["v"].copy()
+    for i, regions in enumerate(touch):
+        if not regions:
+            continue
+        n, d = np.array([P[r][0] for r in sorted(regions)]), np.array([P[r][1] for r in sorted(regions)])
+        x = v[i] + np.linalg.solve(n.T @ n + np.eye(3) * .02, n.T @ (d - n @ v[i]))
+        move = np.linalg.norm(x - v[i])
+        v[i] += (x - v[i]) * min(1, 2 * tol / max(move, 1e-9))
+    b = to_bm(dict(m, v=v))
+    bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=.008)
+    bmesh.ops.dissolve_degenerate(b, edges=b.edges[:], dist=.004)
+    bmesh.ops.dissolve_limit(b, angle_limit=np.radians(F["dissolve"]), verts=b.verts[:], edges=b.edges[:])
+    q = from_bm(b)
+    return drop_slivers(lp.weld(dict(q, v=snap(q["v"], spec["snap"]["mesh"])), 1e-4)[0])
+
+
 def track(m, spec, link=.3125):
     """Belt with alternating thick/thin blocks, as in the reference."""
     v = m["v"]
@@ -306,6 +393,23 @@ def build(job):
                     break
         return seen.mean()
 
+    rig_of = lambda g: next((k["id"] for k in rec.get("rigs", [])[::-1] if re.search(k["groups"], g)), None)
+    own = {}
+
+    def exposed(m, rig):
+        """Drop faces nobody can see. Other rigs do not count as cover: they turn away."""
+        if rig not in own:
+            k = np.isin(G, [g for g in set(G) if rig_of(g) == rig and not rule(g).get("drop")])
+            own[rig] = BVHTree.FromPolygons([tuple(p) for p in W["v"]], [tuple(map(int, f)) for f in W["f"][k]])
+        n, _ = lp.normals_areas(m)
+        t = m["v"][m["f"]]
+        w = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, 1], [1, 3, 3], [3, 1, 3], [10, 1, 1], [1, 10, 1], [1, 1, 10]], float)
+        w /= w.sum(1)[:, None]
+        reach = spec["facet"]["reach"]                   # start clear of the source skin the simplified face replaced
+        keep = [any(own[rig].ray_cast(Vector(p + b * side * reach), Vector(d))[0] is None
+                    for p in w @ q for side in (1, -1) for d in RAYS if (d @ b) * side > .05) for q, b in zip(t, n)]
+        return lp.subset(m, np.flatnonzero(keep))
+
     def add_detail(m, sign, height):
         p, _, _ = lp.sample(m, max(8, int(lp.normals_areas(m)[1].sum() / .0002)))
         a = lp.normals_areas(m)[1].sum() / len(p) / 2          # both sides of a thin part cover the same pixels
@@ -314,7 +418,7 @@ def build(job):
     for g in sorted(set(G)):
         r0 = rule(g)
         faces = np.flatnonzero(G == g)
-        rig = next((k["id"] for k in rec.get("rigs", [])[::-1] if re.search(k["groups"], g)), None)
+        rig = rig_of(g)
         gm = lp.subset(W, faces)
         if r0.get("drop"):
             log.append([g, "drop", r0.get("why", "")])
@@ -374,7 +478,12 @@ def build(job):
                     lim = max(fit["hull"], .1 * d[1]) * (2 if d[0] < fit["small"] else 1)    # fittings: a clean lump beats shards
                     # both directions: the second one rejects hulls that fill a hollow or an L shape
                     ok = op or deviation(pts, hb) < lim and deviation(lp.sample(hb, 160)[0], sm) < max(lim, (.02 + fit["hull_fill"] * d[1]) * (2 if d[0] < fit["small"] else 1))
-                    if op == "box" or op is None and ok and vol / max(np.prod(np.maximum(size, .002)), 1e-9) > fit["box"]:
+                    fill = vol / max(np.prod(np.maximum(size, .002)), 1e-9)
+                    lump = op is None and not r.get("keep") and not rod and d[0] < fit["lump"]
+                    if lump and fill < fit["lump_box"] and d[2] < fit["lump_flat"]:     # tie-downs, brackets: a cone of shards at this size
+                        add_detail(sm, -1, d[2])
+                        continue
+                    if op == "box" or op is None and (ok and fill > fit["box"] or lump and fill > fit["lump_box"]):
                         q, op = box(sm["v"], spec["snap"]["primitive"]), "box"
                     elif op == "hull" or ok:
                         hb["v"] = snap(hb["v"], spec["snap"]["mesh"])
@@ -388,6 +497,14 @@ def build(job):
             if not len(q["f"]):
                 log.append([pid, "empty"])
                 continue
+            if op in ("reduce", "hull") and r.get("flatten", base["ramp"] == "paint"):     # barrels and aerials are round
+                if op == "reduce" and np.ptp(q["v"], axis=0).max() > spec["facet"]["cull_from"]:
+                    k = len(q["f"])
+                    q = exposed(q, rig)
+                    log.append([pid, "unseen", k - len(q["f"])])
+                    if not len(q["f"]):
+                        continue
+                q = facets(q, spec)
             if op in ("reduce", "hull"):                # sheets have no inside: keep the winding of the source
                 sp, sn, _ = lp.sample(gm if sh is None else sm, 400)
                 n, a = lp.normals_areas(q)

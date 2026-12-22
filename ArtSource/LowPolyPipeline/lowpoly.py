@@ -176,7 +176,7 @@ def check(model, spec, base=None):
         if p["triangles"] > L["triangles_per_part"] and p["op"] != "track":
             warn.append(f"{p['id']}: 삼각형 {p['triangles']}")
         if size[0] < spec["keep"]["longest"] * .8:
-            warn.append(f"{p['id']}: 너무 작은 형상 {size[0]:.3f} — 픽셀로 옮길 후보")
+            warn.append(f"{p['id']}: 너무 작은 형상 {size[0]:.3f}: 픽셀로 옮길 후보")
         ua = va = 0
         for c in p["charts"]:
             t, uv = v[np.array(c["f"])], np.array(c["uv"])
@@ -194,9 +194,9 @@ def check(model, spec, base=None):
             if g["gap_px"] > L["contact_gap_px"]:
                 bad.append(f"{p['id']}: 바닥에서 {g['gap_px']}px 떠 있음")
             if g.get("buried", 0) > L["buried"]:
-                bad.append(f"{p['id']}: {g['buried']:.0%}가 바탕에 묻힘 — 원래 경사면용 부품이거나 자리가 맞지 않음")
+                bad.append(f"{p['id']}: {g['buried']:.0%}가 바탕에 묻힘: 원래 경사면용 부품이거나 자리가 맞지 않음")
             if g["sink_px"] > L["sink_px"][1]:
-                warn.append(f"{p['id']}: 바닥에 {g['sink_px']}px 묻힘 — 받침이 맞지 않는 자리")
+                warn.append(f"{p['id']}: 바닥에 {g['sink_px']}px 묻힘: 받침이 맞지 않는 자리")
             if g.get("tone_gap") is not None and not L["tone_gap"][0] <= abs(g["tone_gap"]) <= L["tone_gap"][1]:
                 bad.append(f"{p['id']}: 바탕과 톤 차이 {g['tone_gap']} (허용 {L['tone_gap']})")
     return {"triangles": total, "parts": len(model["parts"]), "errors": bad, "warnings": warn}
@@ -418,6 +418,7 @@ def render(out, paths, shifts):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")            # cp949 consoles cannot print every character
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = a.add_subparsers(dest="cmd", required=True)
     for c in ("analyze", "build", "graft"):

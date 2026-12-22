@@ -38,6 +38,15 @@
   "^hatch_0[1235]#0$": {
    "op": "hull"
   },
+  "^hatch_01#0$": {
+   "flatten": false,
+   "why": "조종수 해치: 둥근 테두리를 유지"
+  },
+  "^bone_turret#47$": {
+   "flatten": false,
+   "tolerance": 0.005,
+   "why": "안테나 보호 테: 철사 형태라 면을 합치면 조각난다"
+  },
   "^bone_turret#0$": {
    "tolerance": 0.012,
    "budget": 2
