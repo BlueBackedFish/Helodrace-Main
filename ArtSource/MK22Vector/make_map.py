@@ -38,21 +38,23 @@ def disc(level, f, u, r, material):
 
 # --- telescope: 15.67 in long, 35 mm tube, objective 2.54 in, eyepiece 1.76 in across, objective section 6.2 in,
 # eyepiece section 3.3 in (Leupold's published drawing). One flat tone per turned section, brighter where wider.
+# The Army's is flat dark earth (leupold.com/blog/post/leupold-mark-5hd-selected-by-army-precision-sniper-rifle-program).
+# Its issued mount is not named in any source found, so the two rings are plain ones.
 AX = 23.5                           # optical axis: 38 mm above the rail
 EYE, OBJ = -13.5, 26.3
-sec = lambda lv, f0, f1, r: box(lv, f0, f1, AX - r, AX + r, "polymer")
+sec = lambda lv, f0, f1, r: box(lv, f0, f1, AX - r, AX + r, "fde")
 SCOPE = [
     sec(1, -5.4, 11.0, 1.75),
-    poly(2, (10.55, AX + 1.75), (17.2, AX + 3.1), (17.2, AX - 3.1), (10.55, AX - 1.75), material="polymer"),
+    poly(2, (10.55, AX + 1.75), (17.2, AX + 3.1), (17.2, AX - 3.1), (10.55, AX - 1.75), material="fde"),
     sec(4, 17.0, OBJ, 3.23),
     sec(4, EYE + 0.9, -6.9, 2.235),
     sec(2, EYE, EYE + 0.95, 2.15),
     sec(3, -6.95, -4.9, 2.05),
-    box(3, 0.9, 5.3, AX - 2.1, AX + 2.1, "polymer"),
-    box(2, 1.3, 4.9, AX + 2.0, AX + 2.5, "polymer"),
+    box(3, 0.9, 5.3, AX - 2.1, AX + 2.1, "fde"),
+    box(2, 1.3, 4.9, AX + 2.0, AX + 2.5, "fde"),
     poly(4, (1.0, AX + 2.45), (1.0, AX + 4.0), (1.25, AX + 4.25), (4.95, AX + 4.25), (5.2, AX + 4.0), (5.2, AX + 2.45),
-         material="polymer"),
-    disc(5, 3.1, AX, 1.65, "polymer"),
+         material="fde"),
+    disc(5, 3.1, AX, 1.65, "fde"),
 ]
 
 
@@ -133,6 +135,7 @@ def hand_svg(outlines):
 
 # steps half as wide as the usual ladder: the upper and lower receiver sit four steps apart and looked like two finishes
 COYOTE = ["#736049", "#7b684e", "#846f54", "#8c775a", "#947f61", "#9c8768"]
+FDE = ["#685a42", "#73644a", "#7e6e53", "#89785b", "#948264", "#9f8d6e"]         # the telescope, a little yellower than the rifle
 POLYMER = ["#1b1c1e", "#232527", "#2b2d2f", "#333538", "#3c3e41", "#46484b"]
 G = "g_mk22_"
 LIFTED = "ArtSource/MK22Vector/wog/mk22_bolt_lifted"      # wog_auto.py state MK22 bolt_lifted
@@ -208,7 +211,7 @@ def main():
             ("lower", "stock"), ("barrel", "muzzle_brake"), ("upper", "scope_mount"), ("scope", "scope_mount")]],
         "trace": {
             "materials": {"metal": ["#1e1f21", "#27282a", "#313335", "#3c3e41", "#484a4e", "#57595d"],
-                          "coyote": COYOTE, "polymer": POLYMER},
+                          "coyote": COYOTE, "polymer": POLYMER, "fde": FDE},
             "finish": "parkerized",
             "parts": {
                 G + "lower": {"material": "coyote", "objects": {o: "metal" for o in ("magazine_catch_pin", "receiver_latch_pin", "receiver_latch", "safety_lewer")}},
@@ -220,7 +223,7 @@ def main():
                     {o: "metal" for o in ("fold_stock_pin_bushing_1", "fold_stock_pin_bushing_2", "folding_stock_pin", "buttpad_base_plate_rod_1", "buttpad_base_plate_rod_2",
                                           "folding_stock_bushing_1", "folding_stock_bushing_2", "folding_stock_button", "buttpad_base_plate_latch", "buttpad_base_plate")},
                     stock_cheek_piece="polymer", cheek_piece_lock_knob="polymer", buttpad="polymer")},
-                G + "scope": {"material": "polymer"}, G + "scope_mount": {},
+                G + "scope": {"material": "fde"}, G + "scope_mount": {},
             },
             "fit_arcs": True, "square_muzzle": True,
             "graft": [
