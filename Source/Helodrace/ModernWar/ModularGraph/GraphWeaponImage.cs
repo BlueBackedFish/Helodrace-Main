@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -6,6 +7,7 @@ using System.Text;
 using HarmonyLib;
 using RimWorld;
 using Verse;
+using Waylith.Graphics.Textures;
 using Color32 = Waylith.Math.Color32;
 using Vector2 = System.Numerics.Vector2;
 
@@ -17,6 +19,7 @@ namespace Helodrace.ModernWar.ModularGraph
     /// icon of its fire command and its picture on the ground. A picture is composed when a rifle's part assembly is first
     /// shown and then kept for that assembly, so it is composed again only after parts change, a save loads or a rifle is made
     /// (each replaces <see cref="CompGraphModularWeapon.Assembly"/>). Rifles built alike share one picture. Nothing is saved.
+    /// Composing runs in the background over a few frames; until it is done the rifle shows its item texture.
     /// </summary>
     public static class GraphWeaponImage
     {
@@ -43,6 +46,36 @@ namespace Helodrace.ModernWar.ModularGraph
         private sealed class Entry
         {
             public Image image;
+            /// <summary>The picture being composed for this assembly; <see cref="image"/> is null until it is done.</summary>
+            public Composition pending;
+        }
+
+        /// <summary>A picture on its way: part textures are read on the main thread, painted in the background, uploaded on the main thread.</summary>
+        private sealed class Composition
+        {
+            public string signature;
+            public List<Layer> layers;
+            public Canvas canvas;
+            /// <summary>Pixels of part textures not resampled before, by texture path.</summary>
+            public readonly Dictionary<string, Pixels> read = new Dictionary<string, Pixels>();
+            public int nextLayer;
+            public GraphBackground.Work<Picture> painting;
+            public readonly List<(Entry entry, System.WeakReference<CompGraphModularWeapon> user)> waiting = new List<(Entry, System.WeakReference<CompGraphModularWeapon>)>();
+        }
+
+        private struct Canvas
+        {
+            public int size;
+            public float sizeCells, scale, left, top;
+        }
+
+        /// <summary>A part texture's pixels, unpacked on the thread that paints.</summary>
+        private sealed class Pixels
+        {
+            public Func<Color32[]> unpack;
+            public int width, height;
+            private Color32[] colors;
+            public Color32[] Colors => colors ??= unpack();
         }
 
         private sealed class Source
@@ -63,12 +96,14 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static readonly ConditionalWeakTable<GraphWeaponAssembly, Entry> byAssembly = new ConditionalWeakTable<GraphWeaponAssembly, Entry>();
         private static readonly Dictionary<string, Image> bySignature = new Dictionary<string, Image>();
-        private static readonly Dictionary<string, Source> sources = new Dictionary<string, Source>();
-        private static readonly List<Layer> layers = new List<Layer>();
+        private static readonly ConcurrentDictionary<string, Source> sources = new ConcurrentDictionary<string, Source>();
+        private static readonly List<Composition> compositions = new List<Composition>();
+        /// <summary>Main-thread time a frame may spend reading part textures for pictures.</summary>
+        private const double ReadMillisecondsPerFrame = 3.0;
         private static long clock;
         private static bool reportedFailure;
 
-        /// <summary>The rifle's picture, composed on first use after its parts last changed; null if it cannot be composed.</summary>
+        /// <summary>The rifle's picture; null while it is being composed after its parts last changed, or if it cannot be composed.</summary>
         public static Image For(CompGraphModularWeapon comp)
         {
             if (comp?.Frame == null) return null;
@@ -78,42 +113,121 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (known.image != null) known.image.used = ++clock;
                 return known.image;
             }
-            Image image = null;
+            var entry = new Entry();
+            byAssembly.AddOrUpdate(assembly, entry);
             try
             {
-                image = Compose(comp);
+                List<Layer> layers = Collect(comp, out string signature);
+                if (layers == null) return null;
+                if (bySignature.TryGetValue(signature, out Image shared))
+                {
+                    Show(entry, shared, comp);
+                    return shared;
+                }
+                Composition composition = compositions.Find(c => c.signature == signature);
+                if (composition == null)
+                {
+                    composition = new Composition { signature = signature, layers = layers, canvas = Measure(layers, GraphWeaponWorldRenderer.ReferenceCenter(comp.Frame)) };
+                    compositions.Add(composition);
+                }
+                entry.pending = composition;
+                composition.waiting.Add((entry, new System.WeakReference<CompGraphModularWeapon>(comp)));
             }
             catch (Exception ex)
             {
-                if (!reportedFailure)
-                {
-                    reportedFailure = true;
-                    Log.Warning("[Helodrace] Graph rifle picture could not be composed; using the item texture. " + ex);
-                }
+                ReportFailure(ex);
             }
-            byAssembly.AddOrUpdate(assembly, new Entry { image = image });
-            if (image != null)
-            {
-                image.used = ++clock;
-                image.users.Add(new System.WeakReference<CompGraphModularWeapon>(comp));
-            }
-            return image;
+            return null;
         }
 
-        private static Image Compose(CompGraphModularWeapon comp)
+        /// <summary>The rifle's picture, finished on the spot if it is still being composed.</summary>
+        public static Image ForNow(CompGraphModularWeapon comp)
         {
-            string signature = Collect(comp);
-            if (signature == null) return null;
-            if (bySignature.TryGetValue(signature, out Image shared)) return shared;
-            Picture picture = Paint(GraphWeaponWorldRenderer.ReferenceCenter(comp.Frame));
+            Image image = For(comp);
+            if (image != null || comp?.Frame == null || !byAssembly.TryGetValue(comp.Assembly, out Entry entry) || entry.pending == null) return image;
+            Composition composition = entry.pending;
+            while (!ReadNext(composition)) { }
+            Finish(composition);
+            return entry.image;
+        }
 
-            // The game's icon and material contracts take its own texture type; the pixels go in through the engine texture.
-            var texture = new UnityEngine.Texture2D(picture.size, picture.size, UnityEngine.TextureFormat.RGBA32, true) { name = "HDG_GraphRifle" };
-            Waylith.Rendering.Texture2D core = texture.CoreTexture;
-            core.wrapMode = Waylith.Rendering.TextureWrapMode.Clamp;
-            core.filterMode = Waylith.Rendering.FilterMode.Bilinear;
-            core.SetPixels32(picture.pixels);
-            core.Apply(true, true);
+        /// <summary>Advances the pictures being composed: a little reading and at most one upload each frame.</summary>
+        internal static void CollectFinished()
+        {
+            if (compositions.Count == 0) return;
+            long from = System.Diagnostics.Stopwatch.GetTimestamp();
+            Composition finished = null;
+            foreach (Composition composition in compositions)
+            {
+                if (composition.painting != null)
+                {
+                    if (finished == null && (composition.painting.Done || composition.painting.Failed)) finished = composition;
+                    continue;
+                }
+                while (System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds < ReadMillisecondsPerFrame)
+                    if (ReadNext(composition)) break;
+            }
+            if (finished != null) Finish(finished);
+        }
+
+        /// <summary>Reads the next part texture not seen before; true once all are read and painting has started.</summary>
+        private static bool ReadNext(Composition composition)
+        {
+            while (composition.nextLayer < composition.layers.Count)
+            {
+                Layer layer = composition.layers[composition.nextLayer++];
+                if (sources.ContainsKey(SourceKey(layer, composition.canvas.scale)) || composition.read.ContainsKey(layer.texPath)) continue;
+                composition.read[layer.texPath] = Read(layer.texPath);
+                return false;
+            }
+            composition.painting ??= GraphBackground.Start(() =>
+            {
+                Picture picture = Paint(composition.layers, composition.canvas, composition.read);
+                picture.levels = GraphDeferredTexture.Encode(picture.pixels, picture.size, picture.size);
+                return picture;
+            });
+            return true;
+        }
+
+        private static void Finish(Composition composition)
+        {
+            compositions.Remove(composition);
+            Image image = null;
+            try
+            {
+                image = Upload(composition.painting.Result(), composition.signature);
+            }
+            catch (Exception ex)
+            {
+                ReportFailure(ex);
+            }
+            foreach ((Entry entry, System.WeakReference<CompGraphModularWeapon> user) in composition.waiting)
+            {
+                entry.pending = null;
+                if (image == null || !user.TryGetTarget(out CompGraphModularWeapon comp)) continue;
+                Show(entry, image, comp);
+                // A rifle on the ground was printed with its item texture meanwhile.
+                if (comp.parent.Spawned && comp.parent.Map.listerThings.Contains(comp.parent)) comp.parent.DirtyMapMesh(comp.parent.Map);
+            }
+        }
+
+        private static void Show(Entry entry, Image image, CompGraphModularWeapon comp)
+        {
+            entry.image = image;
+            image.used = ++clock;
+            image.users.Add(new System.WeakReference<CompGraphModularWeapon>(comp));
+        }
+
+        private static void ReportFailure(Exception ex)
+        {
+            if (reportedFailure) return;
+            reportedFailure = true;
+            Log.Warning("[Helodrace] Graph rifle picture could not be composed; using the item texture. " + ex);
+        }
+
+        private static Image Upload(Picture picture, string signature)
+        {
+            UnityEngine.Texture2D texture = GraphDeferredTexture.Upload(picture.levels, picture.size, picture.size, "HDG_GraphRifle");
             var image = new Image
             {
                 texture = texture,
@@ -132,16 +246,25 @@ namespace Helodrace.ModernWar.ModularGraph
             public Color32[] pixels;
             public int size;
             public float sizeCells;
+            /// <summary>The pixels with mipmaps, ready to upload.</summary>
+            internal byte[][] levels;
         }
 
         /// <summary>The rifle's picture as pixels, composed afresh (for checks; the game uses <see cref="For"/>).</summary>
         public static Picture PaintFor(CompGraphModularWeapon comp)
-            => comp?.Frame == null || Collect(comp) == null ? null : Paint(GraphWeaponWorldRenderer.ReferenceCenter(comp.Frame));
-
-        /// <summary>Gathers the rifle's part layers at rest and returns the build's signature, or null with no layers.</summary>
-        private static string Collect(CompGraphModularWeapon comp)
         {
-            layers.Clear();
+            List<Layer> layers = comp?.Frame == null ? null : Collect(comp, out _);
+            if (layers == null) return null;
+            var composition = new Composition { layers = layers, canvas = Measure(layers, GraphWeaponWorldRenderer.ReferenceCenter(comp.Frame)) };
+            while (!ReadNext(composition)) { }
+            return composition.painting.Result();
+        }
+
+        /// <summary>Gathers the rifle's part layers at rest and the build's signature; null with no layers.</summary>
+        private static List<Layer> Collect(CompGraphModularWeapon comp, out string signature)
+        {
+            signature = null;
+            var layers = new List<Layer>();
             foreach (GraphWeaponWorldRenderer.Placed item in GraphWeaponWorldRenderer.PlaceParts(comp))
                 layers.Add(new Layer { texPath = item.layer.texPath, shade = item.layer.shade, center = item.center, size = item.size, angle = item.angle, sourceRect = item.layer.sourceRect });
             if (layers.Count == 0) return null;
@@ -155,11 +278,12 @@ namespace Helodrace.ModernWar.ModularGraph
                     key.Append('[').Append(Number(layer.sourceRect.x)).Append(',').Append(Number(layer.sourceRect.y))
                         .Append(',').Append(Number(layer.sourceRect.w)).Append(',').Append(Number(layer.sourceRect.h)).Append(']');
             }
-            return key.ToString();
+            signature = key.ToString();
+            return layers;
         }
 
-        /// <summary>Composes the gathered layers around <paramref name="reference"/>.</summary>
-        private static Picture Paint(Vector2 reference)
+        /// <summary>The square canvas that holds the layers around <paramref name="reference"/>.</summary>
+        private static Canvas Measure(List<Layer> layers, Vector2 reference)
         {
             // Square around the reference centre, wide enough for every layer (turned) and the outline.
             float outlineCanvas = GraphWeaponOutline.Radius / GraphWeaponOutline.Scale;
@@ -178,15 +302,20 @@ namespace Helodrace.ModernWar.ModularGraph
             int size = Math.Min(MaxPixels, (int)MathF.Ceiling(sizeCells * PixelsPerCell));
             // Picture pixels per source canvas pixel (0.4 unless a very long rifle hits MaxPixels).
             float scale = size / (sizeCells / GraphWeaponWorldRenderer.CellsPerPixel);
-            float canvasLeft = reference.X - size * 0.5f / scale, canvasTop = reference.Y - size * 0.5f / scale;
+            return new Canvas { size = size, sizeCells = sizeCells, scale = scale, left = reference.X - size * 0.5f / scale, top = reference.Y - size * 0.5f / scale };
+        }
 
+        /// <summary>Composes the layers. Runs on another thread, from pixels already read.</summary>
+        private static Picture Paint(List<Layer> layers, Canvas canvas, Dictionary<string, Pixels> read)
+        {
+            int size = canvas.size;
+            float scale = canvas.scale;
             // Premultiplied colour, rows top-down like the canvas.
             var color = new float[size * size * 4];
             foreach (Layer layer in layers)
             {
-                Source source = Resampled(layer.texPath, Math.Max(1, (int)MathF.Round(layer.size.X * scale)),
-                    Math.Max(1, (int)MathF.Round(layer.size.Y * scale)), layer.sourceRect);
-                if (source != null) Draw(color, size, source, layer, scale, canvasLeft, canvasTop);
+                Source source = Resampled(layer, scale, read);
+                if (source != null) Draw(color, size, source, layer, scale, canvas.left, canvas.top);
             }
 
             // The outline: black grown around the composed silhouette, under the parts.
@@ -205,7 +334,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (alpha <= 0f) continue;
                     pixels[i] = new Color32(Byte(color[i * 4] / alpha), Byte(color[i * 4 + 1] / alpha), Byte(color[i * 4 + 2] / alpha), Byte(alpha));
                 }
-            return new Picture { pixels = pixels, size = size, sizeCells = sizeCells };
+            return new Picture { pixels = pixels, size = size, sizeCells = canvas.sizeCells };
         }
 
         private static string Number(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
@@ -262,21 +391,58 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
         }
 
-        /// <summary>A layer texture box-filtered to <paramref name="width"/>×<paramref name="height"/>, premultiplied.</summary>
-        private static Source Resampled(string texPath, int width, int height, GraphRect sourceRect = null)
+        private static (int width, int height) ResampledSize(Layer layer, float scale)
+            => (Math.Max(1, (int)MathF.Round(layer.size.X * scale)), Math.Max(1, (int)MathF.Round(layer.size.Y * scale)));
+
+        private static string SourceKey(Layer layer, float scale)
         {
-            string key = sourceRect == null
-                ? texPath + "@" + width + "x" + height
-                : $"{texPath}@{width}x{height}[{sourceRect.x:0.#},{sourceRect.y:0.#},{sourceRect.w:0.#},{sourceRect.h:0.#}]";
-            if (sources.TryGetValue(key, out Source known)) return known;
-            UnityEngine.Texture2D texture = ContentFinder<UnityEngine.Texture2D>.Get(texPath, false);
-            Waylith.Rendering.Texture2D core = texture?.CoreTexture;
-            Source result = null;
-            if (core != null)
+            (int width, int height) = ResampledSize(layer, scale);
+            GraphRect sourceRect = layer.sourceRect;
+            return sourceRect == null
+                ? layer.texPath + "@" + width + "x" + height
+                : $"{layer.texPath}@{width}x{height}[{sourceRect.x:0.#},{sourceRect.y:0.#},{sourceRect.w:0.#},{sourceRect.h:0.#}]";
+        }
+
+        /// <summary>A part texture's pixels; null if it has none. Main thread only.</summary>
+        private static Pixels Read(string texPath)
+        {
+            Waylith.Rendering.Texture2D core = ContentFinder<UnityEngine.Texture2D>.Get(texPath, false)?.CoreTexture;
+            if (core == null) return null;
+            var pixels = new Pixels { width = core.width, height = core.height };
+            TexturePixelData data = core.EnsureCpuData();
+            byte[] top = data?.Levels?.Length > 0 ? data.Levels[0] : null;
+            if (top == null)
             {
-                core.EnsureCpuData();
-                Color32[] read = core.GetPixels32();
-                int tw = core.width, th = core.height;
+                Color32[] colors = core.GetPixels32();
+                pixels.unpack = () => colors;
+                return pixels;
+            }
+            // The engine may drop its own data at any time, so a copy (compressed as it is) is unpacked in the background.
+            var copy = new TexturePixelData(1, 1, data.Format, data.Linear, 1, true, 1);
+            copy.Replace(data.Width, data.Height, data.Format, new[] { (byte[])top.Clone() }, 1, data.Linear);
+            copy.Swizzle = data.Swizzle;
+            copy.AlphaIsPremultiplied = data.AlphaIsPremultiplied;
+            pixels.unpack = () =>
+            {
+                Color32[] colors = copy.GetPixels32();
+                copy.Release();
+                return colors;
+            };
+            return pixels;
+        }
+
+        /// <summary>A layer's texture box-filtered to its size on the canvas, premultiplied; kept for other pictures.</summary>
+        private static Source Resampled(Layer layer, float scale, Dictionary<string, Pixels> textures)
+        {
+            string key = SourceKey(layer, scale);
+            if (sources.TryGetValue(key, out Source known)) return known;
+            (int width, int height) = ResampledSize(layer, scale);
+            GraphRect sourceRect = layer.sourceRect;
+            Source result = null;
+            if (textures.TryGetValue(layer.texPath, out Pixels texture) && texture != null)
+            {
+                Color32[] read = texture.Colors;
+                int tw = texture.width, th = texture.height;
                 if (read != null && read.Length == tw * th)
                 {
                     int rx = sourceRect != null ? Math.Clamp((int)MathF.Round(sourceRect.x), 0, tw - 1) : 0;

@@ -952,14 +952,14 @@ public sealed partial class Checks : GameComponent
         {
             for (int f = 0; f < GraphMuzzleFx.FlashFrames; f++)
             {
-                double ms = Timed(() => Check2(generated.FlashMaterial(v, f) != null));
+                double ms = Timed(() => Check2(generated.Flash(v, f) != null));
                 total += ms;
                 if (ms >= 30) { retimed++; ms = Math.Min(ms, Timed(() => GraphMuzzleFx.RenderFlash(generated.settings, v, f))); }
                 if (ms > slowest) { slowest = ms; slowestAt = $"flash {v}/{f}"; }
             }
             for (int f = 0; f < GraphMuzzleFx.SmokeFrames; f++)
             {
-                double ms = Timed(() => Check2(generated.SmokeMaterial(v, f) != null));
+                double ms = Timed(() => Check2(generated.Smoke(v, f) != null));
                 total += ms;
                 if (ms >= 30) { retimed++; ms = Math.Min(ms, Timed(() => GraphMuzzleFx.RenderSmoke(generated.settings, v, f))); }
                 if (ms > slowest) { slowest = ms; slowestAt = $"smoke {v}/{f}"; }

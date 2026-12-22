@@ -119,31 +119,40 @@ public sealed partial class Checks
         var first = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
         var second = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"));
         var comp = first.GetComp<CompGraphModularWeapon>();
-        GraphWeaponImage.Image factory = GraphWeaponImage.For(comp);
-        Check(factory?.texture != null && factory.material != null && ReferenceEquals(GraphWeaponImage.For(comp), factory),
+        GraphWeaponImage.Image factory = GraphWeaponImage.ForNow(comp);
+        Check(factory?.texture != null && factory.material != null && ReferenceEquals(GraphWeaponImage.ForNow(comp), factory),
             "The rifle's picture is composed once and reused while its parts stay");
-        Check(ReferenceEquals(GraphWeaponImage.For(second.GetComp<CompGraphModularWeapon>()), factory), "Rifles built alike share one picture");
+        Check(ReferenceEquals(GraphWeaponImage.ForNow(second.GetComp<CompGraphModularWeapon>()), factory), "Rifles built alike share one picture");
+        // Showing a rifle never waits for its picture: it composes over the next frames.
+        var waiting = ((ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon"))).GetComp<CompGraphModularWeapon>();
+        waiting.SetParts(waiting.Parts.Where(part => part.slot != Part("HDG_AR15_Muzzle_A1").slot).ToList());
+        bool deferred = GraphWeaponImage.For(waiting) == null;
+        for (int i = 0; i < 300 && GraphWeaponImage.For(waiting) == null; i++) yield return 1;
+        Check(deferred && GraphWeaponImage.For(waiting)?.texture != null, "A new build's picture is composed in the background and then shown");
+        waiting.parent.Destroy();
         List<GraphWeaponPartDef> factoryParts = comp.Parts.ToList();
         comp.SetParts(GraphWeaponAssembly.Install(comp.Parts.ToList(), Part("HDG_AR15_Barrel_20A2"), out _, out _));
-        GraphWeaponImage.Image swapped = GraphWeaponImage.For(comp);
+        GraphWeaponImage.Image swapped = GraphWeaponImage.ForNow(comp);
         Check(swapped != null && !ReferenceEquals(swapped, factory) && swapped.sizeCells >= factory.sizeCells,
             $"Changing parts composes a new picture ({swapped?.sizeCells:0.000} cells with the 20-inch barrel)");
         comp.SetParts(factoryParts);
-        Check(ReferenceEquals(GraphWeaponImage.For(comp), factory), "Putting the factory parts back returns the factory picture");
+        Check(ReferenceEquals(GraphWeaponImage.ForNow(comp), factory), "Putting the factory parts back returns the factory picture");
 
         // Icons: the item icon and the fire command of a held rifle show the build.
+        GraphWeaponImage.ForNow(groundComp);
+        GraphWeaponImage.ForNow(heldRifle.GetComp<CompGraphModularWeapon>());
         Texture icon = Widgets.GetIconFor(ground[0], Vector2.one, null, false, out _, out _, out _, out _, out _);
-        Check(icon != null && icon == GraphWeaponImage.For(groundComp).texture && icon != ground[0].def.uiIcon,
+        Check(icon != null && icon == GraphWeaponImage.ForNow(groundComp).texture && icon != ground[0].def.uiIcon,
             "A modified rifle's item icon is its composed picture");
         ThingWithComps held = holder.equipment.Primary;
         Command_VerbTarget command = holder.equipment.PrimaryEq.GetVerbsCommands().OfType<Command_VerbTarget>().First();
         Check(command.ownerThing == held && Widgets.GetIconFor(held, Vector2.one, null, false, out _, out _, out _, out _, out _)
-                == GraphWeaponImage.For(held.GetComp<CompGraphModularWeapon>()).texture,
+                == GraphWeaponImage.ForNow(held.GetComp<CompGraphModularWeapon>()).texture,
             "The held rifle's fire command draws the rifle's composed picture as its icon");
 
         // Ground: the lying rifle prints its picture and hands its material to real-time drawing (racks, carrying), also through
         // the random-rotation wrapper the weapon base adds.
-        Material groundMaterial = GraphWeaponImage.For(groundComp).material;
+        Material groundMaterial = GraphWeaponImage.ForNow(groundComp).material;
         Check(ground[0].Graphic is Graphic_RandomRotated && ground[0].Graphic.MatSingleFor(ground[0]) == groundMaterial
               && ground[0].Graphic.MatAt(Rot4.North, ground[0]) == groundMaterial,
             $"A rifle on the ground and in real-time item drawing uses its composed picture ({ground[0].Graphic.GetType().Name} of "

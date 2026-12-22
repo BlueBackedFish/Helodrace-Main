@@ -129,49 +129,153 @@ namespace Helodrace.ModernWar.ModularGraph
         public const float FlashSeconds = 0.09f, SmokeSeconds = 1.4f;
 
         /// <summary>
-        /// The frame sequences of one setting. Each frame is generated the first time it is
-        /// drawn, so the cost (a few milliseconds per frame) is spread over the frames of the
-        /// first shot instead of stalling it.
+        /// The frame sequences of one setting. Pixels are calculated in the background, one variant as soon as a gun aims and
+        /// the others once a shot first uses them; each frame becomes a texture the first time it is drawn. While a variant
+        /// is still being calculated its shots show the prepared one, so drawing never waits.
         /// </summary>
         public sealed class Set
         {
             public GraphMuzzleSettings settings;
-            private readonly Texture2D[,] flash = new Texture2D[Variants, FlashFrames];
-            private readonly Texture2D[,] smoke = new Texture2D[Variants, SmokeFrames];
-            private readonly Material[,] flashMaterials = new Material[Variants, FlashFrames];
-            private readonly Material[,] smokeMaterials = new Material[Variants, SmokeFrames];
+            private readonly Sequence flash, smoke;
 
-            public Texture2D Flash(int variant, int frame)
+            public Set(GraphMuzzleSettings settings)
             {
-                if (flash[variant, frame] == null)
+                this.settings = settings;
+                flash = new Sequence("HDG_MuzzleFlash", FlashWidth, FlashHeight, FlashFrames, ShaderDatabase.MoteGlow, (v, f) => RenderFlash(settings, v, f));
+                smoke = new Sequence("HDG_MuzzleSmoke", SmokeSize, SmokeSize, SmokeFrames, ShaderDatabase.Transparent, (v, f) => RenderSmoke(settings, v, f));
+            }
+
+            /// <summary>Starts one variant of flash and smoke ahead of the first shot.</summary>
+            public void Prepare()
+            {
+                if (settings.Intensity > MinimumFlash) flash.Start(0, false);
+                smoke.Start(0, false);
+            }
+
+            /// <summary>A frame's texture, calculated on the spot if it is not ready.</summary>
+            public Texture2D Flash(int variant, int frame) => flash.Now(variant, frame);
+            public Texture2D Smoke(int variant, int frame) => smoke.Now(variant, frame);
+
+            /// <summary>A frame's material for map drawing, or the closest finished one; clear while there is none.</summary>
+            public Material FlashMaterial(int variant, int frame) => flash.Soon(variant, frame);
+            public Material SmokeMaterial(int variant, int frame) => smoke.Soon(variant, frame);
+        }
+
+        /// <summary>Weaker flashes are not drawn.</summary>
+        public const float MinimumFlash = 0.05f;
+        /// <summary>Main-thread time one drawn frame may spend making textures; a frame over it shows the previous picture.</summary>
+        private const double UploadMillisecondsPerFrame = 2.0;
+        private static int uploadFrame = -1;
+        private static double uploadSpent;
+
+        /// <summary>Every variant of one effect of one setting.</summary>
+        private sealed class Sequence
+        {
+            private readonly string name;
+            private readonly int width, height, frames;
+            private readonly Shader shader;
+            private readonly Func<int, int, Color32[]> render;
+            private readonly GraphBackground.Work<byte[][]>[,] pixels;
+            private readonly Texture2D[,] textures;
+            private readonly Material[,] materials;
+            private readonly bool[] started = new bool[Variants], hurried = new bool[Variants], calculated = new bool[Variants];
+
+            public Sequence(string name, int width, int height, int frames, Shader shader, Func<int, int, Color32[]> render)
+            {
+                this.name = name;
+                this.width = width;
+                this.height = height;
+                this.frames = frames;
+                this.shader = shader;
+                this.render = render;
+                pixels = new GraphBackground.Work<byte[][]>[Variants, frames];
+                textures = new Texture2D[Variants, frames];
+                materials = new Material[Variants, frames];
+            }
+
+            public void Start(int variant, bool first)
+            {
+                if (started[variant] && (!first || hurried[variant])) return;
+                for (int f = 0; f < frames; f++)
                 {
-                    flash[variant, frame] = Upload(RenderFlash(settings, variant, frame), FlashWidth, FlashHeight, "HDG_MuzzleFlash");
-                    flashMaterials[variant, frame] = MaterialPool.MatFrom(new MaterialRequest(flash[variant, frame], ShaderDatabase.MoteGlow));
+                    if (textures[variant, f] != null) continue;
+                    if (pixels[variant, f] == null) pixels[variant, f] = Calculate(variant, f, first);
+                    else if (first) GraphBackground.Hurry(pixels[variant, f]);
                 }
-                return flash[variant, frame];
+                started[variant] = true;
+                hurried[variant] |= first;
             }
 
-            public Texture2D Smoke(int variant, int frame)
+            private GraphBackground.Work<byte[][]> Calculate(int variant, int frame, bool first)
+                => GraphBackground.Start(() => Encode(variant, frame), first);
+
+            private byte[][] Encode(int variant, int frame)
+                => GraphDeferredTexture.Encode(FlipRows(render(variant, frame), width, height), width, height);
+
+            public Texture2D Now(int variant, int frame)
             {
-                if (smoke[variant, frame] == null)
+                if (textures[variant, frame] == null)
+                    Upload(variant, frame, pixels[variant, frame] != null ? pixels[variant, frame].Result() : Encode(variant, frame));
+                return textures[variant, frame];
+            }
+
+            public Material Soon(int variant, int frame)
+            {
+                if (!Calculated(variant))
                 {
-                    smoke[variant, frame] = Upload(RenderSmoke(settings, variant, frame), SmokeSize, SmokeSize, "HDG_MuzzleSmoke");
-                    smokeMaterials[variant, frame] = MaterialPool.MatFrom(new MaterialRequest(smoke[variant, frame], ShaderDatabase.Transparent));
+                    // A prepared variant stands in for the whole shot; the chosen one is calculated for later shots.
+                    bool standIn = Calculated(0);
+                    Start(variant, !standIn);
+                    if (standIn) variant = 0;
                 }
-                return smoke[variant, frame];
+                if (textures[variant, frame] == null && pixels[variant, frame]?.Done == true && MayUpload())
+                {
+                    long from = System.Diagnostics.Stopwatch.GetTimestamp();
+                    Upload(variant, frame, pixels[variant, frame].Result());
+                    uploadSpent += System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+                }
+                for (int f = frame; f >= 0; f--)
+                    if (materials[variant, f] != null) return materials[variant, f];
+                return BaseContent.ClearMat;
             }
 
-            public Material FlashMaterial(int variant, int frame)
+            /// <summary>Whether every frame of a variant can be shown.</summary>
+            private bool Calculated(int variant)
             {
-                Flash(variant, frame);
-                return flashMaterials[variant, frame];
+                if (calculated[variant]) return true;
+                for (int f = 0; f < frames; f++)
+                    if (textures[variant, f] == null && pixels[variant, f]?.Done != true) return false;
+                return calculated[variant] = true;
             }
 
-            public Material SmokeMaterial(int variant, int frame)
+            private static bool MayUpload()
             {
-                Smoke(variant, frame);
-                return smokeMaterials[variant, frame];
+                if (uploadFrame != Waylith.Time.FrameCount)
+                {
+                    uploadFrame = Waylith.Time.FrameCount;
+                    uploadSpent = 0;
+                }
+                return uploadSpent < UploadMillisecondsPerFrame;
             }
+
+            private void Upload(int variant, int frame, byte[][] levels)
+            {
+                Texture2D texture = GraphDeferredTexture.Upload(levels, width, height, name);
+                textures[variant, frame] = texture;
+                materials[variant, frame] = MaterialPool.MatFrom(new MaterialRequest(texture, shader));
+                pixels[variant, frame] = null;
+            }
+        }
+
+        /// <summary>Engine texture rows go top-down; the effects are calculated bottom-up.</summary>
+        private static Color32[] FlipRows(Color32[] pixels, int width, int height)
+        {
+            for (int low = 0, high = height - 1; low < high; low++, high--)
+            {
+                Span<Color32> a = pixels.AsSpan(low * width, width), b = pixels.AsSpan(high * width, width);
+                for (int x = 0; x < width; x++) (a[x], b[x]) = (b[x], a[x]);
+            }
+            return pixels;
         }
 
         private static readonly Dictionary<string, Set> cache = new Dictionary<string, Set>();
@@ -182,7 +286,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Set set;
             if (!cache.TryGetValue(key, out set))
             {
-                set = new Set { settings = settings };
+                set = new Set(settings);
                 cache[key] = set;
             }
             return set;

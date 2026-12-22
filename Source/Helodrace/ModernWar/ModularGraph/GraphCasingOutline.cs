@@ -21,7 +21,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public sealed class Silhouette
         {
-            public Material material;
+            /// <summary>Clear until the outline has been generated in the background.</summary>
+            public Material material = BaseContent.ClearMat;
             /// <summary>Size in map cells, centred on the case image.</summary>
             public Vector2 sizeCells;
         }
@@ -45,15 +46,27 @@ namespace Helodrace.ModernWar.ModularGraph
             int pad = (int)MathF.Ceiling(Radius) + 2;
             int w = Math.Max(1, (int)MathF.Round(pixels.X * GraphWeaponOutline.Scale));
             int h = Math.Max(1, (int)MathF.Round(pixels.Y * GraphWeaponOutline.Scale));
-            byte[] alpha = GraphWeaponOutline.LayerAlpha(texPath, w, h, sourceRect);
-            if (alpha == null) return null;
+            if (ContentFinder<Texture2D>.Get(texPath, false) == null) return null;
+            byte[] alpha = null;
             int width = w + pad * 2, height = h + pad * 2;
-            // Solid pixels of the case (rows bottom-up, as read back and as the texture is written).
+            // The case part is w x h outline pixels for pixels.X x pixels.Y canvas pixels; scale so it covers the case exactly.
+            Vector2 cellsPerOutlinePixel = pixels * GraphWeaponWorldRenderer.CellsPerPixel / new Vector2(w, h);
+            var silhouette = new Silhouette { sizeCells = new Vector2(width, height) * cellsPerOutlinePixel };
+            GraphDeferredTexture.Request(() => Grow(alpha, w, h, pad), width, height, "HDG_GraphCasingOutline", material => silhouette.material = material,
+                1, _ => alpha = GraphWeaponOutline.LayerAlpha(texPath, w, h, sourceRect));
+            return silhouette;
+        }
+
+        /// <summary>The image's alpha grown and filled black, rows top-down. Runs on another thread.</summary>
+        private static Color32[] Grow(byte[] alpha, int w, int h, int pad)
+        {
+            int width = w + pad * 2, height = h + pad * 2;
+            // Solid pixels of the case (rows bottom-up, as read back).
             var solid = new List<(int x, int y)>();
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                     if (alpha[y * w + x] >= 128) solid.Add((x + pad, y + pad));
-            var pixelsOut = new UnityEngine.Color32[width * height];
+            var pixelsOut = new Color32[width * height];
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
                 {
@@ -65,23 +78,9 @@ namespace Helodrace.ModernWar.ModularGraph
                         if (d < best) best = d;
                     }
                     byte a = (byte)(Math.Clamp(Radius + 0.5f - MathF.Sqrt(best), 0f, 1f) * 255f);
-                    pixelsOut[y * width + x] = new Color32(0, 0, 0, a).ToGame();
+                    pixelsOut[(height - 1 - y) * width + x] = new Color32(0, 0, 0, a);
                 }
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
-            {
-                name = "HDG_GraphCasingOutline",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
-            };
-            texture.SetPixels32(pixelsOut);
-            texture.Apply(true, true);
-            // The case part is w x h outline pixels for pixels.X x pixels.Y canvas pixels; scale so it covers the case exactly.
-            Vector2 cellsPerOutlinePixel = pixels * GraphWeaponWorldRenderer.CellsPerPixel / new Vector2(w, h);
-            return new Silhouette
-            {
-                material = MaterialPool.MatFrom(new MaterialRequest(texture, ShaderDatabase.Transparent)),
-                sizeCells = new Vector2(width, height) * cellsPerOutlinePixel,
-            };
+            return pixelsOut;
         }
     }
 }

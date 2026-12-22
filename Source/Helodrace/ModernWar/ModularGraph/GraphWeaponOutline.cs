@@ -29,7 +29,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public sealed class Silhouette
         {
-            public Material material;
+            /// <summary>Clear until the silhouette has been generated in the background.</summary>
+            public Material material = BaseContent.ClearMat;
             /// <summary>Centre of the silhouette on the source canvas.</summary>
             public Vector2 center;
             /// <summary>Size in map cells.</summary>
@@ -251,80 +252,82 @@ namespace Helodrace.ModernWar.ModularGraph
             if (min.X > max.X) return null;
             int width = (int)MathF.Ceiling((max.X - min.X) * Scale) + Padding * 2;
             int height = (int)MathF.Ceiling((max.Y - min.Y) * Scale) + Padding * 2;
-            var mask = new byte[width * height];
-            foreach ((GraphPartLayer layer, Vector2 shift) in layers)
-                {
-                    if (layer.motion == GraphPartMotion.SlingSwivel && !includeSwivels) continue;
-                    int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
-                    int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
-                    byte[] alpha = LayerAlpha(layer.texPath, w, h, layer.sourceRect);
-                    if (alpha == null) continue;
-                    if (MathF.Abs(layer.rotation) >= 0.01f)
-                    {
-                        float rad = layer.rotation * (MathF.PI / 180f);
-                        float cos = MathF.Cos(rad), sin = MathF.Sin(rad);
-                        Vector2 center = (layer.offset.Value + shift + layer.size.Value * 0.5f - min) * Scale + new Vector2(Padding, Padding);
-                        float halfW = w * 0.5f, halfH = h * 0.5f;
-                        float reachX = halfW * MathF.Abs(cos) + halfH * MathF.Abs(sin) + 1f;
-                        float reachY = halfW * MathF.Abs(sin) + halfH * MathF.Abs(cos) + 1f;
-                        int x0 = Math.Max(0, (int)MathF.Floor(center.X - reachX));
-                        int x1 = Math.Min(width - 1, (int)MathF.Ceiling(center.X + reachX));
-                        int y0 = Math.Max(0, (int)MathF.Floor(center.Y - reachY));
-                        int y1 = Math.Min(height - 1, (int)MathF.Ceiling(center.Y + reachY));
-                        for (int y = y0; y <= y1; y++)
-                        {
-                            int row = y * width;
-                            float dy = y + 0.5f - center.Y;
-                            for (int x = x0; x <= x1; x++)
-                            {
-                                float dx = x + 0.5f - center.X;
-                                float lx = dx * cos + dy * sin + halfW;
-                                float ly = -dx * sin + dy * cos + halfH;
-                                int sx = (int)MathF.Floor(lx), sy = (int)MathF.Floor(ly);
-                                if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
-                                byte a = alpha[(h - 1 - sy) * w + sx];
-                                if (a > mask[row + x]) mask[row + x] = a;
-                            }
-                        }
-                        continue;
-                    }
-                    Vector2 corner = (layer.offset.Value + shift - min) * Scale;
-                    int gx0 = (int)MathF.Round(corner.X) + Padding, gy0 = (int)MathF.Round(corner.Y) + Padding;
-                    for (int y = 0; y < h; y++)
-                    {
-                        // Readback rows start at the bottom of the image; the mask's start at the top.
-                        int row = (gy0 + y) * width, source = (h - 1 - y) * w;
-                        for (int x = 0; x < w; x++)
-                            if (alpha[source + x] > mask[row + gx0 + x]) mask[row + gx0 + x] = alpha[source + x];
-                    }
-                }
+            // Layer images are read over the next frames; the silhouette is then painted and grown in the background.
+            var placed = new List<(GraphPartLayer layer, Vector2 shift)>(layers);
+            var alphas = new byte[placed.Count][];
+            var silhouette = new Silhouette { center = (min + max) * 0.5f, sizeCells = new Vector2(width, height) / 1024f };
+            GraphDeferredTexture.Request(Paint, width, height, "HDG_GraphOutline", material => silhouette.material = material, alphas.Length, Read);
+            return silhouette;
 
-            float[] distance = DistanceOutside(mask, width, height);
-            var pixels = new Color32[width * height];
-            for (int y = 0; y < height; y++)
-                for (int x = 0; x < width; x++)
-                {
-                    float d = distance[y * width + x];
-                    byte a = (byte)(Mathf.Clamp01(Radius + 0.5f - d) * 255f);
-                    // Texture rows go bottom-up.
-                    pixels[(height - 1 - y) * width + x] = new Color32(0, 0, 0, a);
-                }
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
+            void Read(int n)
             {
-                name = "HDG_GraphOutline",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
-            };
-            var gamePixels = new UnityEngine.Color32[pixels.Length];
-            for (int i = 0; i < pixels.Length; i++) gamePixels[i] = pixels[i].ToGame();
-            texture.SetPixels32(gamePixels);
-            texture.Apply(true, true);
-            return new Silhouette
+                GraphPartLayer layer = placed[n].layer;
+                alphas[n] = LayerAlpha(layer.texPath, Math.Max(1, (int)MathF.Round(layer.size.x * Scale)),
+                    Math.Max(1, (int)MathF.Round(layer.size.y * Scale)), layer.sourceRect);
+            }
+
+            Color32[] Paint()
             {
-                material = MaterialPool.MatFrom(new MaterialRequest(texture, ShaderDatabase.Transparent)),
-                center = (min + max) * 0.5f,
-                sizeCells = new Vector2(width, height) / 1024f,
-            };
+                var mask = new byte[width * height];
+                for (int n = 0; n < placed.Count; n++)
+                    {
+                        (GraphPartLayer layer, Vector2 shift) = placed[n];
+                        if (layer.motion == GraphPartMotion.SlingSwivel && !includeSwivels) continue;
+                        int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
+                        int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
+                        byte[] alpha = alphas[n];
+                        if (alpha == null) continue;
+                        if (MathF.Abs(layer.rotation) >= 0.01f)
+                        {
+                            float rad = layer.rotation * (MathF.PI / 180f);
+                            float cos = MathF.Cos(rad), sin = MathF.Sin(rad);
+                            Vector2 center = (layer.offset.Value + shift + layer.size.Value * 0.5f - min) * Scale + new Vector2(Padding, Padding);
+                            float halfW = w * 0.5f, halfH = h * 0.5f;
+                            float reachX = halfW * MathF.Abs(cos) + halfH * MathF.Abs(sin) + 1f;
+                            float reachY = halfW * MathF.Abs(sin) + halfH * MathF.Abs(cos) + 1f;
+                            int x0 = Math.Max(0, (int)MathF.Floor(center.X - reachX));
+                            int x1 = Math.Min(width - 1, (int)MathF.Ceiling(center.X + reachX));
+                            int y0 = Math.Max(0, (int)MathF.Floor(center.Y - reachY));
+                            int y1 = Math.Min(height - 1, (int)MathF.Ceiling(center.Y + reachY));
+                            for (int y = y0; y <= y1; y++)
+                            {
+                                int row = y * width;
+                                float dy = y + 0.5f - center.Y;
+                                for (int x = x0; x <= x1; x++)
+                                {
+                                    float dx = x + 0.5f - center.X;
+                                    float lx = dx * cos + dy * sin + halfW;
+                                    float ly = -dx * sin + dy * cos + halfH;
+                                    int sx = (int)MathF.Floor(lx), sy = (int)MathF.Floor(ly);
+                                    if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+                                    byte a = alpha[(h - 1 - sy) * w + sx];
+                                    if (a > mask[row + x]) mask[row + x] = a;
+                                }
+                            }
+                            continue;
+                        }
+                        Vector2 corner = (layer.offset.Value + shift - min) * Scale;
+                        int gx0 = (int)MathF.Round(corner.X) + Padding, gy0 = (int)MathF.Round(corner.Y) + Padding;
+                        for (int y = 0; y < h; y++)
+                        {
+                            // Readback rows start at the bottom of the image; the mask's start at the top.
+                            int row = (gy0 + y) * width, source = (h - 1 - y) * w;
+                            for (int x = 0; x < w; x++)
+                                if (alpha[source + x] > mask[row + gx0 + x]) mask[row + gx0 + x] = alpha[source + x];
+                        }
+                    }
+
+                float[] distance = DistanceOutside(mask, width, height);
+                var pixels = new Color32[width * height];
+                for (int y = 0; y < height; y++)
+                    for (int x = 0; x < width; x++)
+                    {
+                        float d = distance[y * width + x];
+                        byte a = (byte)(Mathf.Clamp01(Radius + 0.5f - d) * 255f);
+                        pixels[y * width + x] = new Color32(0, 0, 0, a);
+                    }
+                return pixels;
+            }
         }
 
         /// <summary>

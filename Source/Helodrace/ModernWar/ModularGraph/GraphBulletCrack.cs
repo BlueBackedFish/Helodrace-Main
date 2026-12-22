@@ -29,7 +29,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Miss distances (m) the timbre is bucketed into; level falls off with the game's distance model.</summary>
         public static readonly float[] Buckets = { 1.5f, 3f, 6f, 12f, 24f };
 
-        private static readonly Dictionary<string, AudioClip[]> cache = new Dictionary<string, AudioClip[]>();
+        private static readonly GraphSoundBank bank = new GraphSoundBank("HDG_Crack", Variants);
         private static readonly System.Random random = new System.Random();
         private static SoundDef soundDef;
         public static int Played { get; private set; }
@@ -155,27 +155,13 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>Cached crack clip for a bullet and miss distance bucket, or null when subsonic.</summary>
         public static AudioClip Clip(GraphGunshotSettings s, float missM, int variant)
+            => s.Supersonic ? bank.Clip(Entry(s, missM), variant) : null;
+
+        private static GraphSoundBank.Entry Entry(GraphGunshotSettings s, float missM)
         {
-            if (!s.Supersonic) return null;
-            float bucket = Bucket(missM);
-            string key = string.Format(CultureInfo.InvariantCulture, "{0:0.0}|{1:0}|{2:0}|{3}",
-                s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity / 10f, bucket);
-            AudioClip[] clips;
-            if (!cache.TryGetValue(key, out clips))
-            {
-                clips = new AudioClip[Variants];
-                cache[key] = clips;
-            }
-            if (clips[variant] == null)
-            {
-                float[] pcm = Render(s.cartridge.CrackDiameter, s.cartridge.bulletLengthMm, s.MuzzleVelocity, bucket, variant);
-                if (pcm == null) return null;
-                // The game's one-shot sample takes an AudioClip; this is the only crossing.
-                AudioClip clip = AudioClip.Create("HDG_Crack_" + key + "_" + variant, pcm.Length, 1, GraphGunshotSynth.SampleRate, false);
-                clip.SetData(pcm, 0);
-                clips[variant] = clip;
-            }
-            return clips[variant];
+            float bucket = Bucket(missM), diameter = s.cartridge.CrackDiameter, length = s.cartridge.bulletLengthMm, velocity = s.MuzzleVelocity;
+            string key = string.Format(CultureInfo.InvariantCulture, "{0:0.0}|{1:0}|{2:0}|{3}", diameter, length, velocity / 10f, bucket);
+            return bank.For(key, variant => Render(diameter, length, velocity, bucket, variant));
         }
 
         /// <summary>
@@ -194,12 +180,10 @@ namespace Helodrace.ModernWar.ModularGraph
             along = Mathf.Clamp(along, 2f, length);
             Vector3 point = muzzle + direction * along;
             float miss = MathF.Max(1.5f, new Vector3(listener.X - point.X, 0f, listener.Z - point.Z).Length());
-            AudioClip clip = Clip(settings, miss, random.Next(Variants));
-            if (clip == null) return;
             IntVec3 cell = new IntVec3((int)MathF.Floor(point.X), 0, (int)MathF.Floor(point.Z));
             if (!cell.InBounds(map)) return;
             soundDef ??= DefDatabase<SoundDef>.GetNamed("HDG_GraphBulletCrack");
-            if (GraphGunshotAudio.Play(soundDef, clip, SoundInfo.InMap(new TargetInfo(cell, map)))) Played++;
+            if (GraphGunshotAudio.PlayWhenReady(bank, Entry(settings, miss), random.Next(Variants), soundDef, SoundInfo.InMap(new TargetInfo(cell, map)))) Played++;
         }
     }
 }
