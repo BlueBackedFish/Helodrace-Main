@@ -243,6 +243,7 @@ namespace Helodrace
 
         private readonly Map map;
         private readonly List<HelodGasDef> defs;
+        private readonly HelodGasRedraw redraw;
         private byte[][] grids;
         private int[] activeCellCounts;
         private int totalActiveCells;
@@ -270,6 +271,7 @@ namespace Helodrace
         public HelodGasState(Map map)
         {
             this.map = map;
+            redraw = new HelodGasRedraw(map);
             defs = DefDatabase<HelodGasDef>.AllDefsListForReading;
             grids = new byte[defs.Count][];
             activeCellCounts = new int[defs.Count];
@@ -383,6 +385,8 @@ namespace Helodrace
                 cycleIndexDiffusion++;
             }
         }
+
+        public void RedrawChanged() => redraw.Update();
 
         public void ApplyEffects(Pawn pawn)
         {
@@ -644,7 +648,7 @@ namespace Helodrace
 
             if (previous == 0 || value == 0 || (previous >> 4) != (value >> 4))
             {
-                map.mapDrawer.MapMeshDirty(map.cellIndices.IndexToCell(cellIndex), MapMeshFlagDefOf.Gas);
+                redraw.Changed(map.cellIndices.IndexToCell(cellIndex));
             }
         }
 
@@ -663,6 +667,83 @@ namespace Helodrace
                         totalActiveCells++;
                     }
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gathers density changes so that a map section is redrawn a few times a second instead of on nearly every tick.
+    /// A section that has been still is redrawn at once. Uses real time: only the picture waits, never the gas itself.
+    /// </summary>
+    internal sealed class HelodGasRedraw
+    {
+        private const double MinSecondsBetween = 0.12;
+        private const double MaxSecondsBetween = 0.18;
+
+        private readonly Map map;
+        private readonly int sectionsWide;
+        private readonly bool[] changed;
+        private readonly double[] nextAllowed;
+        private readonly List<int> waiting = new List<int>();
+
+        public HelodGasRedraw(Map map)
+        {
+            this.map = map;
+            sectionsWide = (map.Size.x + Section.Size - 1) / Section.Size;
+            int count = sectionsWide * ((map.Size.z + Section.Size - 1) / Section.Size);
+            changed = new bool[count];
+            nextAllowed = new double[count];
+        }
+
+        public void Changed(IntVec3 cell)
+        {
+            int section = cell.z / Section.Size * sectionsWide + cell.x / Section.Size;
+            if (changed[section])
+            {
+                return;
+            }
+
+            changed[section] = true;
+            waiting.Add(section);
+        }
+
+        public void Update()
+        {
+            if (waiting.Count == 0)
+            {
+                return;
+            }
+
+            double now = Waylith.Time.RealtimeSinceStartupAsDouble;
+            for (int i = waiting.Count - 1; i >= 0; i--)
+            {
+                int section = waiting[i];
+                if (now < nextAllowed[section])
+                {
+                    continue;
+                }
+
+                waiting.RemoveAt(i);
+                changed[section] = false;
+                // Slightly different intervals keep the sections of one cloud from all being redrawn in the same frame.
+                nextAllowed[section] = now + MinSecondsBetween + (MaxSecondsBetween - MinSecondsBetween) * (section * 5 % 8) / 7.0;
+                var corner = new IntVec3(section % sectionsWide * Section.Size, 0, section / sectionsWide * Section.Size);
+                map.mapDrawer.MapMeshDirty(corner, MapMeshFlagDefOf.Gas);
+            }
+        }
+    }
+
+    public sealed class MapComponent_HelodGasRedraw : MapComponent
+    {
+        public MapComponent_HelodGasRedraw(Map map) : base(map)
+        {
+        }
+
+        public override void MapComponentUpdate()
+        {
+            if (HelodGasStore.TryGet(map, out HelodGasState state))
+            {
+                state.RedrawChanged();
             }
         }
     }
