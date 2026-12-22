@@ -79,8 +79,8 @@
       <naturalSupport>0.15</naturalSupport>
       <massPositionMeters>0</massPositionMeters>
     </internalStats>
-    <!-- The breech's run (anim_spec.json travel_cm, 0.00 cm). -->
-    <carrierTravel>0.0</carrierTravel>
+    <!-- The bolt's run (anim_spec.json travel_cm, 4.47 cm). -->
+    <carrierTravel>107.5</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
     <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
     <loadRounds>

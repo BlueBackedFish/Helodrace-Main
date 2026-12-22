@@ -13,88 +13,79 @@
     },
     "source": "Henry rifle of 1860 published overall length, 43.5 in"
   },
-  "legacyScale": 2.4849,
+  "legacyScale": null,
   "parts": {
     "g_henry_barrel": {
       "file": "HDG_Henry_Barrel.png",
-      "x": 1345,
+      "x": 1290,
       "y": 48,
-      "w": 1412,
-      "h": 120,
+      "w": 1468,
+      "h": 93,
       "method": "K",
-      "notes": "legacy shapes [9]"
+      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17]"
     },
     "g_henry_body": {
       "file": "HDG_Henry_Body.png",
-      "x": 100,
-      "y": 72,
-      "w": 1249,
-      "h": 470,
+      "x": 98,
+      "y": 76,
+      "w": 1246,
+      "h": 462,
       "method": "K",
-      "notes": "legacy shapes [11, 12, 13, 14, 15, 16, 17, 18, 19]"
+      "notes": "legacy shapes [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]"
     },
-    "g_henry_breech": {
-      "file": "HDG_Henry_Breech.png",
-      "x": 961,
-      "y": 175,
-      "w": 101,
-      "h": 36,
+    "g_henry_bolt": {
+      "file": "HDG_Henry_Bolt.png",
+      "x": 935,
+      "y": 87,
+      "w": 363,
+      "h": 51,
       "method": "K",
-      "notes": "legacy shapes ['added']"
+      "notes": "legacy shapes [31, 32, 33]"
     },
     "g_henry_hammer": {
       "file": "HDG_Henry_Hammer.png",
-      "x": 896,
-      "y": 48,
-      "w": 108,
-      "h": 108,
+      "x": 869,
+      "y": 81,
+      "w": 133,
+      "h": 131,
       "method": "K",
-      "notes": "legacy shapes [8]"
+      "notes": "legacy shapes [30]"
     },
     "g_henry_lever": {
       "file": "HDG_Henry_Lever.png",
-      "x": 734,
-      "y": 216,
-      "w": 369,
-      "h": 156,
+      "x": 673,
+      "y": 137,
+      "w": 397,
+      "h": 252,
       "method": "K",
-      "notes": "legacy shapes [5, 6]"
+      "notes": "legacy shapes [29]"
     },
     "g_henry_magazine": {
       "file": "HDG_Henry_Magazine.png",
-      "x": 1344,
-      "y": 122,
-      "w": 1405,
-      "h": 49,
+      "x": 1289,
+      "y": 133,
+      "w": 1466,
+      "h": 52,
       "method": "K",
-      "notes": "legacy shapes [10]"
+      "notes": "legacy shapes [7, 8, 9, 10]"
     },
-    "g_henry_receiver_back": {
-      "file": "HDG_Henry_ReceiverBack.png",
-      "x": 856,
-      "y": 71,
-      "w": 494,
-      "h": 189,
+    "g_henry_receiver_inner": {
+      "file": "HDG_Henry_ReceiverInner.png",
+      "x": 534,
+      "y": 75,
+      "w": 810,
+      "h": 313,
       "method": "K",
-      "notes": "legacy shapes [7]"
-    },
-    "g_henry_stock_back": {
-      "file": "HDG_Henry_StockBack.png",
-      "x": 118,
-      "y": 164,
-      "w": 782,
-      "h": 382,
-      "method": "K",
-      "notes": "legacy shapes [4]"
+      "notes": "legacy shapes [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
     },
     "g_henry_trigger": {
       "file": "HDG_Henry_Trigger.png",
-      "x": 954,
+      "x": 910,
       "y": 193,
-      "w": 98,
-      "h": 94,
+      "w": 39,
+      "h": 117,
       "method": "K",
-      "notes": "legacy shapes [2]"
+      "notes": "legacy shapes [34, 35]"
     }
   }
 }
