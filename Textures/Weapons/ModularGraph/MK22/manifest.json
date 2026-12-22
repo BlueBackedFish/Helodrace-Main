@@ -1,6 +1,6 @@
 {
   "weapon": "MK22",
-  "source": "../../../AppData/Local/Temp/claude/s/938298775774/scratchpad/b5/mk22.svg",
+  "source": "../../../AppData/Local/Temp/claude/s/938298775774/scratchpad/b8/mk22.svg",
   "canvas_px": [
     3173,
     860
@@ -213,6 +213,15 @@
       "y": 329,
       "w": 492,
       "h": 325,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_mk22_top_rail": {
+      "file": "HDG_MK22_TopRail.png",
+      "x": 632,
+      "y": 286,
+      "w": 1724,
+      "h": 54,
       "method": "W",
       "notes": "traced from the WOG model"
     },

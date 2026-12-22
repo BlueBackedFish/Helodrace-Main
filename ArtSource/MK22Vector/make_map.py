@@ -67,12 +67,12 @@ def rod(level, material, *stations):
     return poly(level, *[(f, BORE_U + r) for f, r in stations], *[(f, BORE_U - r) for f, r in reversed(stations)], material=material)
 
 
-# --- barrel: radii measured on the model, front end moved forward; the flute facing the viewer is one darker area
+# --- barrel: one step below the darkest face of the top rail; radii measured on the model, front end moved forward; the flute facing the viewer is one darker area
 def barrel(shift):
     """The barrel with its front end ``shift`` cm from the 26-inch one's; the breech stays where the receiver clamps it."""
     return [
-        rod(2, "coyote", (11.1, 1.42), (12.3, 1.42), (12.3, 1.92), (22.9, 1.87), (23.3, 1.7), (74.6 + shift, 1.29), (78.6 + shift, 1.28)),
-        rod(1, "coyote", (34.35, 0.0), (34.95, 0.3), (74.4 + shift, 0.3), (75.0 + shift, 0.0)),
+        rod(1, "coyote", (11.1, 1.42), (12.3, 1.42), (12.3, 1.92), (22.9, 1.87), (23.3, 1.7), (74.6 + shift, 1.29), (78.6 + shift, 1.28)),
+        rod(0, "coyote", (34.35, 0.0), (34.95, 0.3), (74.4 + shift, 0.3), (75.0 + shift, 0.0)),
     ]
 
 
@@ -85,10 +85,38 @@ OTHER_BARRELS = {"barrel_338": barrel(2.54), "barrel_762": barrel(-6 * 2.54)}
 # standard: 24 canvas px (10.0 mm) from slot to slot, slots 5.2 mm wide and 3 mm deep
 RAIL_X, RAIL_TOP, RAIL_SLOTS = 1925, 427, 9
 
+
+# --- top rail and the receiver's shoulder below it, one tone per face by its slope instead of by depth (the trace cut the
+# shoulder's single slope into three bands). Faces measured on the model: the teeth's upper flank faces up, the undercut
+# faces down, the neck stands upright, the shoulder faces up again. The rail falls 20 minutes of angle toward the front.
+def top_rail_svg(teeth_top):
+    fall = lambda x, y: y + 0.00582 * (x - 946)
+    rear, front = lambda y: 1198 - y, lambda y: 2016 + y                   # the slanted ends of the rail
+    foot = 317.4
+    apex_r, apex_f = fall(903, 294.9), fall(2318, 294.9)                   # teeth's widest line, rear and front end
+    neck_r, neck_f = fall(896, 302.1), fall(2326, 302.1)
+    band = lambda r0, f0, r1, f1: [(rear(r0), r0), (front(f0), f0), (front(f1), f1), (rear(r1), r1)]
+    # shoulder: around the bolt slot, the ejection port and the twelve M-LOK slots, whose dark walls stay
+    shoulder = [[(632, 316), (rear(316), 316), (rear(foot), foot), (front(foot), foot), (front(327), 327), (632, 327)],
+                [(632, 327), (1075, 327), (1075, 339), (632, 339)], [(1075, 327), (1325, 327), (1325, 331.5), (1075, 331.5)],
+                [(1325, 327), (1597, 327), (1592.2, 332), (1592.2, 336), (1596, 340), (1325, 340)],
+                [(2305.5, 327), (front(327), 327), (front(340), 340), (2306.5, 340), (2308.7, 336), (2308.7, 332)]]
+    for k in range(11):
+        x = 1630.25 + 61.475 * k
+        shoulder.append([(x, 327), (x + 25.4, 327), (x + 22.7, 333), (x + 22.7, 336.5), (x + 24.5, 340),
+                         (x + 0.8, 340), (x + 2.6, 336.5), (x + 2.6, 333)])
+    faces = [(5, [teeth_top + [(front(apex_f), apex_f), (rear(apex_r), apex_r)]]), (2, [band(apex_r, apex_f, neck_r, neck_f)]),
+             (3, [band(neck_r, neck_f, foot, foot)]), (5, shoulder)]
+    path = lambda pts: "M" + " L".join("%.2f,%.2f" % p for p in pts) + " Z"
+    return '<g id="%stop_rail">%s</g>' % (G, "".join(
+        '<path id="top_rail_%d" fill="%s" d="%s"/>' % (i, COYOTE[level], " ".join(map(path, polys)))
+        for i, (level, polys) in enumerate(faces)))
+
+
 PIN = (-3.18, 13.52)                 # a pin hole of the lower receiver that shows once the handle is up: filled with its pin
 
 
-def hand_svg():
+def hand_svg(outlines):
     teeth = "".join("M%.2f,440 L%.2f,440 L%.2f,451 L%.2f,451 Z " % (x, x + 11.5, x + 11.5, x)
                     for x in (RAIL_X + 24.05 * k for k in range(RAIL_SLOTS + 1)))
     end = RAIL_X + 24.05 * RAIL_SLOTS + 11.5
@@ -96,10 +124,11 @@ def hand_svg():
     barrels = "".join('<g id="%s">%s</g>' % (G + name, "".join(
         '<path id="%s_%d" fill="%s" d="%s"/>' % (name, i, COYOTE[s["level"]], s["d"]) for i, s in enumerate(shapes)))
         for name, shapes in OTHER_BARRELS.items())
+    rail = top_rail_svg([tuple(map(float, p.split(","))) for p in outlines["rail_top"][1:].split(" L")])
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3173 860" width="3173" height="860">'
             '<g id="g_mk22_rail_bottom"><path id="rail_base" fill="%s" d="%s"/><path id="rail_teeth" fill="%s" d="%s"/></g>'
             '<g id="g_mk22_lower_pin"><path id="lower_pin" fill="%s" d="%s"/></g>%s</svg>\n'
-            % (POLYMER[2], base, POLYMER[4], teeth.strip(), POLYMER[3], disc(3, *PIN, 0.21, "polymer")["d"], barrels))
+            % (POLYMER[2], base, POLYMER[4], teeth.strip(), POLYMER[3], disc(3, *PIN, 0.21, "polymer")["d"], barrels + rail))
 
 
 # steps half as wide as the usual ladder: the upper and lower receiver sit four steps apart and looked like two finishes
@@ -200,6 +229,8 @@ def main():
                                            ("bolt_handle_lifted", "bolt_handle", "bolt_handle"))
             ] + [{"part": G + "rail_bottom", "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "rail_bottom",
                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "upper"},
+                 {"part": G + "top_rail", "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "top_rail",
+                  "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "upper"},
                  {"part": G + "lower_pin", "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "lower_pin",
                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "lower"}]
                + [{"part": G + name, "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + name,
@@ -215,7 +246,7 @@ def main():
         "auto": {"tool": "make_map.py", "review": [], "unnamed": [], "hand": []},
     }
     with open(os.path.join(HERE, "hand_drawn.svg"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(hand_svg())
+        f.write(hand_svg(outlines))
     with open(os.path.join(HERE, "wog_map.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(cfg, f, indent=1, ensure_ascii=False)
         f.write("\n")

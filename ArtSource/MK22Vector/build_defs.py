@@ -30,7 +30,7 @@ G = "g_mk22_"
 # nearer the viewer than the telescope's rings.
 LAYER = {
     "upper_inner": 1, "guide": 2, "barrel": 3, "barrel_338": 3, "barrel_762": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
-    "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "upper": 10, "rail_bottom": 11,
+    "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
     "lower": 12, "lower_pin": 12.2, "stock_inner": 13, "stock": 14, "pistol_grip": 15, "bolt_handle": 16, "scope": 17,
     "scope_mount": 18, "bolt_handle_lifted": 18.5, "muzzle_brake": 19,
 }
@@ -120,7 +120,7 @@ PARTS = [
         defName="HDG_MK22_UpperReceiver", slot="upper_receiver", actsAs=["handguard"], required=True, massKg=1.35, requiredResearch=RIFLE,
         label="MK22 upper receiver",
         description="One-piece aluminum upper and handguard. A single clamp screwed down from the side holds the barrel, so a soldier can change caliber in the field. The rail along its top slopes 20 minutes of angle to leave the telescope room for long-range adjustment.",
-        layers=[layer("upper_inner"), layer("upper")],
+        layers=[layer("upper_inner"), layer("upper"), layer("top_rail")],
         parents=[P("mk22_upper", UPPER_SEAT, True)],
         sockets=[S("mk22_barrel", BARREL_SEAT), S("mk22_bolt", BOLT_SEAT), S("mk22_mlok_bottom", MLOK_SEAT),
                  rail("picatinny_receiver_front", RAIL_FRONT, 17), rail("picatinny_receiver_rear", RAIL_REAR, 7),

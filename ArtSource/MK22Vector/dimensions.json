@@ -41,6 +41,7 @@
    "g_mk22_magazine_catch",
    "g_mk22_magazine",
    "g_mk22_upper",
+   "g_mk22_top_rail",
    "g_mk22_rail_bottom",
    "g_mk22_lower",
    "g_mk22_lower_pin",
@@ -150,6 +151,10 @@
   "g_mk22_bolt_handle_lifted": {
    "method": "W",
    "notes": "traced from the WOG model"
+  },
+  "g_mk22_top_rail": {
+   "method": "hand",
+   "notes": "faces measured on the WOG model, one tone per slope"
   }
  },
  "dims": {
@@ -173,6 +178,7 @@
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
     "g_mk22_upper",
+    "g_mk22_top_rail",
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
@@ -206,6 +212,7 @@
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
     "g_mk22_upper",
+    "g_mk22_top_rail",
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
@@ -243,6 +250,7 @@
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
     "g_mk22_upper",
+    "g_mk22_top_rail",
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
@@ -276,6 +284,7 @@
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
     "g_mk22_upper",
+    "g_mk22_top_rail",
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",

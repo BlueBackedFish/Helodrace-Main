@@ -74,6 +74,12 @@
         <size>1755,170</size>
         <layer>10</layer>
       </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_TopRail</texPath>
+        <offset>632,286</offset>
+        <size>1724,54</size>
+        <layer>10.2</layer>
+      </li>
     </layers>
     <parents>
       <li>

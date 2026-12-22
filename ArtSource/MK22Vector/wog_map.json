@@ -558,6 +558,14 @@
     "after": "g_mk22_upper"
    },
    {
+    "part": "g_mk22_top_rail",
+    "svg": "ArtSource/MK22Vector/hand_drawn.svg",
+    "group": "g_mk22_top_rail",
+    "butt_x": 100,
+    "bore_y": 370,
+    "after": "g_mk22_upper"
+   },
+   {
     "part": "g_mk22_lower_pin",
     "svg": "ArtSource/MK22Vector/hand_drawn.svg",
     "group": "g_mk22_lower_pin",
@@ -585,12 +593,12 @@
   "redraw": {
    "barrel": [
     {
-     "level": 2,
+     "level": 1,
      "d": "M1333.8,335.9 L1362.7,335.9 L1362.7,323.8 L1617.5,325.0 L1627.2,329.1 L2860.7,339.0 L2956.9,339.2 L2956.9,400.8 L2860.7,401.0 L1627.2,410.9 L1617.5,415.0 L1362.7,416.2 L1362.7,404.1 L1333.8,404.1 Z",
      "material": "coyote"
     },
     {
-     "level": 1,
+     "level": 0,
      "d": "M1892.9,370.0 L1907.3,362.8 L2855.9,362.8 L2870.3,370.0 L2870.3,370.0 L2855.9,377.2 L1907.3,377.2 L1892.9,370.0 Z",
      "material": "coyote"
     }
