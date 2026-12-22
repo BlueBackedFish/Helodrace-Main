@@ -87,6 +87,9 @@ def scaffold(family, svg_path=None, dims_path=None):
     if not created:
         tree = ET.parse(svg_path)
         root = tree.getroot()
+        # the drawing's canvas follows dimensions.json: an old size would cut off what reaches past it
+        for k, v in (("width", "%dpx" % w), ("height", "%dpx" % h), ("viewBox", "0 0 %d %d" % (w, h))):
+            root.set(k, v)
     else:
         root = ET.Element(q("svg"), {"width": "%dpx" % w, "height": "%dpx" % h, "viewBox": "0 0 %d %d" % (w, h)})
         ET.SubElement(root, q("defs"), {"id": "defs"})
