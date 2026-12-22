@@ -1,6 +1,6 @@
 {
   "weapon": "MK22",
-  "source": "../../../AppData/Local/Temp/claude/s/938298775774/scratchpad/b8/mk22.svg",
+  "source": "../../../AppData/Local/Temp/claude/s/938298775774/scratchpad/b10/mk22.svg",
   "canvas_px": [
     3173,
     860
@@ -141,6 +141,24 @@
       "y": 391,
       "w": 271,
       "h": 253,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_mk22_magazine_a": {
+      "file": "HDG_MK22_MagazineA.png",
+      "x": 1074,
+      "y": 391,
+      "w": 271,
+      "h": 253,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_mk22_magazine_c": {
+      "file": "HDG_MK22_MagazineC.png",
+      "x": 1074,
+      "y": 391,
+      "w": 270,
+      "h": 241,
       "method": "W",
       "notes": "traced from the WOG model"
     },

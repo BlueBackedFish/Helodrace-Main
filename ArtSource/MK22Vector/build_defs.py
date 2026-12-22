@@ -30,7 +30,7 @@ G = "g_mk22_"
 # nearer the viewer than the telescope's rings.
 LAYER = {
     "upper_inner": 1, "guide": 2, "barrel": 3, "barrel_338": 3, "barrel_762": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
-    "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
+    "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "magazine_a": 9, "magazine_c": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
     "lower": 12, "lower_pin": 12.2, "stock_inner": 13, "stock": 14, "pistol_grip": 15, "bolt_handle": 16, "scope": 17,
     "scope_mount": 18, "bolt_handle_lifted": 18.5, "muzzle_brake": 19,
 }
@@ -81,8 +81,9 @@ def stack_xml(stack, rect):
 # The Norma bolt fits both magnums (same 14.93 mm rim), so its key lies between 7.82 and 8.6.
 KEY_762, KEY_300, KEY_338, KEY_NORMA_BOLT = 7.2, 7.82, 8.6, 8.2
 key_xml = lambda key: "<cartridge><boreMm>%g</boreMm></cartridge>" % key
-# A magazine also needs the bolt of its case-head size. Two calibres share the Norma magazine and it carries no key, so the
-# barrel alone decides which rounds go in; the link keeps it out of a 7.62 rifle.
+# A magazine also needs the bolt of its case-head size. Three types: D feeds both Norma cartridges and carries no key, so the
+# barrel alone decides which rounds go in; A (made for the longer .338 Lapua case, also rated for .338 Norma) carries the .338
+# key; C is for 7.62x51. The feed link keeps A and D out of a 7.62 rifle and C out of a Norma one.
 FEED_NORMA, FEED_762 = "mk22_feed_norma", "mk22_feed_762"
 FEED_POINT = (1300, BORE)
 
@@ -171,9 +172,9 @@ PARTS = [
         parents=[P("mk22_trigger_group", TRIGGER_SEAT, True)],
     ),
     dict(
-        defName="HDG_MK22_Magazine_10", slot="magazine", required=True, massKg=0.35, capacity=10, requiredResearch=RIFLE,
-        label="10-round MK22 magazine (Norma Magnum)",
-        description="Polymer box magazine holding ten .300 or .338 Norma Magnum rounds in two columns. It goes straight up into the well until the catch snaps over it.",
+        defName="HDG_MK22_Magazine_10", slot="magazine", required=True, massKg=0.21, capacity=10, requiredResearch=RIFLE,
+        label="10-round MK22 magazine, type D (Norma Magnum)",
+        description="Polymer box magazine shaped for the short shoulder of the .300 and .338 Norma Magnum, holding ten rounds in two columns. The letter D is molded low on its side, and six ribs down the front give the hand a grip.",
         layers=[layer("magazine")],
         parents=[P("mk22_magwell", MAGWELL, True), P(FEED_NORMA)],
         magazineRound=corner(X(5.44), Y(14.29)),
@@ -223,18 +224,22 @@ def variant(name, **changes):
     return dict(next(p for p in PARTS if p["defName"] == name), **changes)
 
 
-# The 7.62x51mm bolt and magazine: the model has only the magnum ones, and the bolt face and the feed lips that differ are
-# hidden inside the receiver, so both reuse the traced images.
+# The 7.62x51mm bolt reuses the magnum bolt's images: the face that differs is hidden inside the receiver.
 PARTS += [
     variant("HDG_MK22_Bolt", defName="HDG_MK22_Bolt_762", massKg=0.56, label="MK22 bolt (7.62x51mm)",
             description="Bolt with a smaller face and extractor cut for the 7.62x51mm case. Everything else matches the magnum bolt, so handling stays the same after a caliber change.",
             sockets=[S(FEED_762, FEED_POINT)], extraXml=[key_xml(KEY_762)]),
-    variant("HDG_MK22_Magazine_10", defName="HDG_MK22_Magazine_762_10", massKg=0.33, label="10-round MK22 magazine (7.62x51mm)",
-            description="Polymer magazine for ten 7.62x51mm rounds. The outside fits the same well as the magnum magazine, while the inside is narrowed for the shorter, slimmer cartridge.",
+    variant("HDG_MK22_Magazine_10", defName="HDG_MK22_Magazine_762_10", massKg=0.19, label="10-round MK22 magazine, type C (7.62x51mm)",
+            layers=[layer("magazine_c")],
+            description="Polymer magazine for ten 7.62x51mm rounds. It fits the same well as the magnum types but is a little shorter, with only three ribs on the front, so a soldier can tell it apart by touch in the dark.",
             parents=[P("mk22_magwell", MAGWELL, True), P(FEED_762)],
             extraXml=[key_xml(KEY_762), "<magazineGrip>1215,560</magazineGrip>", stack_xml(STACK_762, RECT_762)]),
+    variant("HDG_MK22_Magazine_10", defName="HDG_MK22_Magazine_A_10", label="10-round MK22 magazine, type A (.338)",
+            layers=[layer("magazine_a")],
+            description="Polymer magazine first made for the longer .338 Lapua Magnum case. It also feeds ten .338 Norma Magnum rounds, but not the .300. Only the molded letter A sets it apart from the type D outside.",
+            extraXml=[key_xml(KEY_338), "<magazineGrip>1215,560</magazineGrip>", stack_xml(STACK, RECT)]),
 ]
-OPTIONAL = {"HDG_MK22_Barrel_24", "HDG_MK22_Barrel_338_27", "HDG_MK22_Barrel_762_20", "HDG_MK22_Bolt_762", "HDG_MK22_Magazine_762_10"}
+OPTIONAL = {"HDG_MK22_Barrel_24", "HDG_MK22_Barrel_338_27", "HDG_MK22_Barrel_762_20", "HDG_MK22_Bolt_762", "HDG_MK22_Magazine_762_10", "HDG_MK22_Magazine_A_10"}
 DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in OPTIONAL]
 
 

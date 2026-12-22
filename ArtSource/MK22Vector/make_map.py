@@ -8,6 +8,7 @@ Usage:
     python -I ArtSource/MK22Vector/make_map.py
 """
 import json
+import math
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -115,6 +116,77 @@ def top_rail_svg(teeth_top):
         for i, (level, polys) in enumerate(faces)))
 
 
+# --- magazines A, C and D. The model's is the A type: a waffle of recessed panels, six ribs down the front edge. Measured on
+# it (canvas px); photographs of the three (charliescustomclones.com, opticsplanet.com) show that D differs only in its
+# letter, and that C has three ribs and a bottom row of panels 5 mm lower, so its body is that much shorter.
+MAG_SLOPE = 0.0583                   # the front edge leans forward toward the bottom
+MAG_PANELS = [                       # corners of each panel; the front column runs out into the rounded front corner
+    [(1090.3, 407.7), (1152.8, 405.6), (1153.9, 427.6), (1091.3, 431.4)], [(1092.0, 439.7), (1154.5, 436.6), (1155.6, 458.9), (1093.1, 463.0)],
+    [(1168.3, 405.6), (1240.8, 404.3), (1241.1, 422.5), (1169.3, 426.6)], [(1170.0, 435.5), (1242.1, 432.1), (1242.8, 453.7), (1171.0, 458.9)],
+    [(1171.7, 467.5), (1243.9, 463.7), (1245.6, 508.7), (1174.1, 523.8)], [(1174.8, 532.1), (1246.9, 519.0), (1248.3, 557.5), (1176.5, 568.5)],
+    [(1255.9, 403.9), (1308.9, 403.2), (1309.4, 418.4), (1256.9, 421.1)], [(1257.2, 431.1), (1309.9, 428.7), (1310.8, 451.7), (1258.6, 454.4)],
+    [(1259.0, 462.7), (1311.1, 460.3), (1312.5, 496.0), (1260.7, 505.3)], [(1261.7, 514.2), (1312.8, 504.6), (1314.5, 548.5), (1263.4, 555.8)]]
+MAG_ARCH = [[(1093.7, 471.3), (1156.3, 468.2), (1158.7, 527.6), (1142.5, 537.2), (1127.1, 550.9), (1116.8, 564.7), (1109.9, 576.0), (1104.7, 578.4),
+             (1099.2, 574.3)],
+            [(1154.5, 539.6), (1159.7, 542.4), (1161.1, 570.9), (1125.3, 576.7), (1120.9, 570.5), (1128.8, 557.8), (1140.8, 546.5)]]
+MAG_LOW_PANELS = [[(1099.6, 588.0), (1161.8, 580.1), (1163.1, 612.8), (1101.0, 621.0)], [(1177.2, 576.7), (1249.7, 567.1), (1250.4, 598.7), (1178.9, 609.7)],
+                  [(1264.1, 564.0), (1315.1, 557.1), (1316.6, 590.1), (1265.8, 597.0)]]
+LETTERS = {                          # 8 x 9.5 units: outline, then the hole
+    "a": [[(0, 9.5), (3, 0), (5, 0), (8, 9.5), (5.9, 9.5), (5.4, 7.6), (2.6, 7.6), (2.1, 9.5)], [(3.1, 5.9), (4.9, 5.9), (4, 2.7)]],
+    "c": [[(2, 0), (6, 0), (8, 2), (8, 3.2), (6, 3.2), (6, 2.6), (5.2, 1.9), (2.8, 1.9), (2, 2.7), (2, 6.8), (2.8, 7.6), (5.2, 7.6), (6, 6.9), (6, 6.3),
+           (8, 6.3), (8, 7.5), (6, 9.5), (2, 9.5), (0, 7.5), (0, 2)]],
+    "d": [[(0, 0), (5.2, 0), (8, 2.6), (8, 6.9), (5.2, 9.5), (0, 9.5)], [(2, 1.9), (4.5, 1.9), (6, 3.3), (6, 6.2), (4.5, 7.6), (2, 7.6)]],
+}
+
+
+def path_px(*loops):
+    return " ".join("M" + " L".join("%.2f,%.2f" % p for p in loop) + " Z" for loop in loops)
+
+
+def rounded_px(pts, r, only=None):
+    """A polygon in canvas px with its corners (or just the listed ones) cut to a curve of about radius r."""
+    out = []
+    for i, p in enumerate(pts):
+        if only is not None and i not in only:
+            out.append("%.2f,%.2f" % p)
+            continue
+        ends = []
+        for q in (pts[i - 1], pts[(i + 1) % len(pts)]):
+            n = math.dist(p, q)
+            k = min(r, n / 2) / n
+            ends.append((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k))
+        out.append("%.2f,%.2f Q%.2f,%.2f %.2f,%.2f" % (*ends[0], *p, *ends[1]))
+    return "M" + " L".join(out) + " Z"
+
+
+def magazine(kind):
+    """(body shapes, floor plate shapes) of a magazine type: "a", "c" or "d"."""
+    short = 12.5 if kind == "c" else 0                                   # 0.52 cm
+    low = lambda pts: [(x - 0.057 * short, y - short) for x, y in pts]
+    front = lambda y: 1324 + (y - 398) * MAG_SLOPE
+    ribs = [[(front(y - 4.4), y - 4.4), (front(y) + 5.6, y - 3.4), (front(y) + 6.9, y), (front(y) + 6.5, y + 2.4), (front(y), y + 4.4)]
+            for y in (502.1 + 14.6 * i - short for i in range(3 if kind == "c" else 0, 6))]
+    outline = ([(1074.3, 399), (1076.5, 395.3), (1081, 394), (1311.3, 391.5), (1319.8, 392), (1323.3, 395), (1324, 398)] + sum(ribs, [])
+               + low([(1335.5, 595), (1336, 602), (1087.5, 637), (1086.3, 634)])
+               + [(1081.5, 541.8), (1078.3, 540), (1077, 532), (1080.5, 520.3)])
+    corner = [(1308.4, 391.6), (1319.8, 392), (1323.3, 395), (1324, 398)] + low([(1335.5, 595), (1316.7, 597.5)])
+    bars = [[(front(y) - 8, y - 2.6), (front(y) + 3, y - 2.6), (front(y) + 3, y + 2.6), (front(y) - 8, y + 2.6)] for y in (r[2][1] for r in ribs)]
+    bottom = [[a, b, *low([c, d])] for a, b, c, d in MAG_LOW_PANELS]
+    panels = MAG_PANELS + bottom
+    plain = lambda level, d: {"material": "polymer", "level": level, "d": d}
+    body = [plain(3, path_px(outline)), plain(2, path_px(corner)), plain(4, path_px(*bars))]
+    body.append(plain(1, " ".join([rounded_px(p, 5, (0, 3) if p[0][0] > 1255 else None) for p in panels] + [rounded_px(p, 3) for p in MAG_ARCH])))
+    # the letter in its square, moulded on the bottom rear panel
+    ox, oy = 1106.5, 598.5 - 0.6 * short
+    local = lambda pts, dx=0, dy=0: [(ox + (x + dx) + 0.05 * (y + dy), oy - 0.13 * (x + dx) + (y + dy)) for x, y in pts]
+    square = lambda a, b: local([(a, a), (b, a), (b, b), (a, b)])
+    body.append(plain(4, path_px(square(0, 15), square(1.4, 13.6), *[local(loop, 3.5, 2.75) for loop in LETTERS[kind]])))
+    plate = [plain(4, path_px(low([(1344.3, 600.3), (1339, 606.8), (1091.5, 643.8), (1089.5, 643.8), (1086.5, 638.5), (1087.5, 631.5), (1094.5, 624.8),
+                                   (1335, 588.8), (1340.5, 590.8), (1343, 594.5)]))),
+             plain(2, path_px(low([(1344.3, 600.3), (1339, 606.8), (1091.5, 643.8), (1089.5, 643.8), (1087.3, 639.5), (1093, 637), (1338, 600.5)])))]
+    return body, plate
+
+
 PIN = (-3.18, 13.52)                 # a pin hole of the lower receiver that shows once the handle is up: filled with its pin
 
 
@@ -126,6 +198,9 @@ def hand_svg(outlines):
     barrels = "".join('<g id="%s">%s</g>' % (G + name, "".join(
         '<path id="%s_%d" fill="%s" d="%s"/>' % (name, i, COYOTE[s["level"]], s["d"]) for i, s in enumerate(shapes)))
         for name, shapes in OTHER_BARRELS.items())
+    barrels += "".join('<g id="%smagazine_%s">%s</g>' % (G, kind, "".join(
+        '<path id="magazine_%s_%d" fill="%s" fill-rule="evenodd" d="%s"/>' % (kind, i, POLYMER[s["level"]], s["d"])
+        for i, s in enumerate(sum(magazine(kind), [])))) for kind in "ac")
     rail = top_rail_svg([tuple(map(float, p.split(","))) for p in outlines["rail_top"][1:].split(" L")])
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3173 860" width="3173" height="860">'
             '<g id="g_mk22_rail_bottom"><path id="rail_base" fill="%s" d="%s"/><path id="rail_teeth" fill="%s" d="%s"/></g>'
@@ -217,7 +292,7 @@ def main():
                 G + "lower": {"material": "coyote", "objects": {o: "metal" for o in ("magazine_catch_pin", "receiver_latch_pin", "receiver_latch", "safety_lewer")}},
                 G + "upper": {"material": "coyote", "objects": {o: "metal" for o in ("index_pin", "barrel_screw1", "barrel_screw2", "upper_receiver_pin")}},
                 G + "barrel": {"material": "coyote", "cylinder": True},
-                G + "guide": {"material": "polymer"}, G + "guide_near": {"material": "polymer"},
+                G + "magazine": {"material": "polymer"}, G + "guide": {"material": "polymer"}, G + "guide_near": {"material": "polymer"},
                 G + "pistol_grip": {"material": "polymer"},
                 G + "stock": {"material": "coyote", "objects": dict(
                     {o: "metal" for o in ("fold_stock_pin_bushing_1", "fold_stock_pin_bushing_2", "folding_stock_pin", "buttpad_base_plate_rod_1", "buttpad_base_plate_rod_2",
@@ -237,8 +312,10 @@ def main():
                  {"part": G + "lower_pin", "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "lower_pin",
                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "lower"}]
                + [{"part": G + name, "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + name,
-                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "barrel"} for name in OTHER_BARRELS],
-            "redraw": {"barrel": BARREL, "pistol_grip": [{"material": "polymer", "level": 3, "d": outlines["pistol_grip"]}],
+                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "barrel"} for name in OTHER_BARRELS]
+               + [{"part": G + "magazine_" + kind, "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "magazine_" + kind,
+                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "magazine"} for kind in "ac"],
+            "redraw": {"barrel": BARREL, "magazine": magazine("d")[0], "magazine_floor_plate": magazine("d")[1], "pistol_grip": [{"material": "polymer", "level": 3, "d": outlines["pistol_grip"]}],
                        "custom_optic_trijicontr23": SCOPE, "lock1": ring(8.43), "lock2": ring(-1.685)},
         },
         "states": {"bolt_lifted": {

@@ -385,12 +385,12 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Magazine_10</defName>
-    <label>10-round MK22 magazine (Norma Magnum)</label>
-    <description>Polymer box magazine holding ten .300 or .338 Norma Magnum rounds in two columns. It goes straight up into the well until the catch snaps over it.</description>
+    <label>10-round MK22 magazine, type D (Norma Magnum)</label>
+    <description>Polymer box magazine shaped for the short shoulder of the .300 and .338 Norma Magnum, holding ten rounds in two columns. The letter D is molded low on its side, and six ribs down the front give the hand a grip.</description>
     <family>MK22</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.35</massKg>
+    <massKg>0.21</massKg>
     <capacity>10</capacity>
     <required>true</required>
     <magazineRound>1179.6,306.2</magazineRound>
@@ -615,12 +615,12 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Magazine_762_10</defName>
-    <label>10-round MK22 magazine (7.62x51mm)</label>
-    <description>Polymer magazine for ten 7.62x51mm rounds. The outside fits the same well as the magnum magazine, while the inside is narrowed for the shorter, slimmer cartridge.</description>
+    <label>10-round MK22 magazine, type C (7.62x51mm)</label>
+    <description>Polymer magazine for ten 7.62x51mm rounds. It fits the same well as the magnum types but is a little shorter, with only three ribs on the front, so a soldier can tell it apart by touch in the dark.</description>
     <family>MK22</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.33</massKg>
+    <massKg>0.19</massKg>
     <capacity>10</capacity>
     <required>true</required>
     <magazineRound>1179.6,306.2</magazineRound>
@@ -629,7 +629,41 @@
     <magazineStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,2,30,187</roundSourceRect><rounds><li>1197.7,418.6,-0.60</li><li>1197.9,432.3,-1.20</li><li>1198.9,446.1,-1.80</li><li>1199.6,459.4,-2.14</li><li>1200.3,473.0,-2.70</li><li>1201.1,486.7,-3.27</li><li>1202.3,500.5,-3.82</li><li>1203.0,513.7,-4.13</li><li>1203.9,527.2,-4.62</li><li>1204.9,540.8,-5.10</li></rounds></magazineStack>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Magazine</texPath>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_MagazineC</texPath>
+        <offset>1074,391</offset>
+        <size>270,241</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>mk22_magwell</type>
+        <positions>true</positions>
+        <anchor>1208,430</anchor>
+      </li>
+      <li>
+        <type>mk22_feed_762</type>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_MK22_Magazine_A_10</defName>
+    <label>10-round MK22 magazine, type A (.338)</label>
+    <description>Polymer magazine first made for the longer .338 Lapua Magnum case. It also feeds ten .338 Norma Magnum rounds, but not the .300. Only the molded letter A sets it apart from the type D outside.</description>
+    <family>MK22</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.21</massKg>
+    <capacity>10</capacity>
+    <required>true</required>
+    <magazineRound>1179.6,306.2</magazineRound>
+    <cartridge><boreMm>8.6</boreMm></cartridge>
+    <magazineGrip>1215,560</magazineGrip>
+    <magazineStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,34,30,187</roundSourceRect><rounds><li>1197.7,418.6,-0.60</li><li>1197.9,435.6,-1.20</li><li>1198.9,452.7,-1.80</li><li>1199.6,469.3,-2.14</li><li>1200.3,486.1,-2.70</li><li>1201.1,503.2,-3.27</li><li>1202.3,520.3,-3.82</li><li>1203.0,536.6,-4.13</li><li>1203.9,553.5,-4.62</li><li>1204.9,570.3,-5.10</li></rounds></magazineStack>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_MagazineA</texPath>
         <offset>1074,391</offset>
         <size>271,253</size>
         <layer>9</layer>
@@ -642,7 +676,7 @@
         <anchor>1208,430</anchor>
       </li>
       <li>
-        <type>mk22_feed_762</type>
+        <type>mk22_feed_norma</type>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

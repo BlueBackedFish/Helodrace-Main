@@ -14,8 +14,8 @@
   <HDG_MK22_Bolt.description>세 줄로 늘어선 폐쇄 돌기 아홉 개가 총열에 맞물리는 회전식 노리쇠입니다. 손잡이를 60도 들어 올리면 열리면서 공이까지 젖혀집니다. 기름칠이 필요 없는 폴리머 안내통 속을 오가므로 모래가 덜 낍니다. 탄피 밑면 크기가 같은 .300과 .338 노르마 매그넘에 함께 씁니다.</HDG_MK22_Bolt.description>
   <HDG_MK22_TriggerGroup.label>MK22 방아쇠 뭉치</HDG_MK22_TriggerGroup.label>
   <HDG_MK22_TriggerGroup.description>당기는 무게와 거리를 조절할 수 있는 일체형 방아쇠 뭉치입니다. 하부 총몸에서 통째로 빠집니다.</HDG_MK22_TriggerGroup.description>
-  <HDG_MK22_Magazine_10.label>MK22 10발 탄창 (노르마 매그넘)</HDG_MK22_Magazine_10.label>
-  <HDG_MK22_Magazine_10.description>.300이나 .338 노르마 매그넘탄 10발을 두 줄로 담는 폴리머 상자형 탄창입니다. 멈치가 걸릴 때까지 삽입구에 곧게 밀어 올립니다.</HDG_MK22_Magazine_10.description>
+  <HDG_MK22_Magazine_10.label>MK22 D형 10발 탄창 (노르마 매그넘)</HDG_MK22_Magazine_10.label>
+  <HDG_MK22_Magazine_10.description>어깨가 짧은 .300과 .338 노르마 매그넘탄에 맞춘 폴리머 탄창으로, 10발을 두 줄로 담습니다. 옆면 아래에 글자 D가 새겨져 있고, 앞면의 돌기 여섯 줄이 손에 걸려 잡기 쉽습니다.</HDG_MK22_Magazine_10.description>
   <HDG_MK22_PistolGrip.label>MK22 권총손잡이</HDG_MK22_PistolGrip.label>
   <HDG_MK22_PistolGrip.description>앞면이 평평한 검은 폴리머 권총손잡이입니다. 제식 카빈의 손잡이처럼 나사 하나로 하부 총몸에 고정합니다.</HDG_MK22_PistolGrip.description>
   <HDG_MK22_Stock_Folding.label>MK22 접이식 개머리판</HDG_MK22_Stock_Folding.label>
@@ -30,6 +30,8 @@
   <HDG_MK22_Barrel_762_20.description>8인치에 한 바퀴 도는 강선을 판 짧은 20인치 총열입니다. 저격수들이 흔한 7.62x51mm탄으로 훈련하거나 가까운 거리에서 작전할 때 끼웁니다. 7.62mm용 노리쇠와 탄창이 함께 필요합니다.</HDG_MK22_Barrel_762_20.description>
   <HDG_MK22_Bolt_762.label>MK22 노리쇠 (7.62x51mm)</HDG_MK22_Bolt_762.label>
   <HDG_MK22_Bolt_762.description>7.62x51mm 탄피에 맞춰 앞면과 갈퀴 자리를 작게 깎은 노리쇠입니다. 나머지는 매그넘용과 같아서 구경을 바꿔도 다루는 법이 달라지지 않습니다.</HDG_MK22_Bolt_762.description>
-  <HDG_MK22_Magazine_762_10.label>MK22 10발 탄창 (7.62x51mm)</HDG_MK22_Magazine_762_10.label>
-  <HDG_MK22_Magazine_762_10.description>7.62x51mm탄 10발이 들어가는 폴리머 탄창입니다. 겉은 매그넘용과 같은 삽입구에 맞고, 안쪽은 더 짧고 가는 탄에 맞춰 좁혔습니다.</HDG_MK22_Magazine_762_10.description>
+  <HDG_MK22_Magazine_762_10.label>MK22 C형 10발 탄창 (7.62x51mm)</HDG_MK22_Magazine_762_10.label>
+  <HDG_MK22_Magazine_762_10.description>7.62x51mm탄 10발이 들어가는 폴리머 탄창입니다. 매그넘용과 같은 삽입구에 맞지만 길이가 조금 짧고 앞면 돌기가 세 줄뿐이라, 어두운 곳에서도 손으로 구별할 수 있습니다.</HDG_MK22_Magazine_762_10.description>
+  <HDG_MK22_Magazine_A_10.label>MK22 A형 10발 탄창 (.338)</HDG_MK22_Magazine_A_10.label>
+  <HDG_MK22_Magazine_A_10.description>탄피가 더 긴 .338 라푸아 매그넘에 맞춰 먼저 나온 폴리머 탄창입니다. .338 노르마 매그넘탄도 10발 들어가지만 .300은 쓸 수 없습니다. 겉으로는 새겨진 글자 A만 D형과 다릅니다.</HDG_MK22_Magazine_A_10.description>
 </LanguageData>

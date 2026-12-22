@@ -124,16 +124,16 @@
   "note": "per material, depth step 0 (farthest, darkest) to 5 (nearest)",
   "depthRangesCm": {
     "metal": [
-      -2.079,
-      6.013
+      -2.256,
+      6.025
     ],
     "coyote": [
       -2.381,
       2.858
     ],
     "polymer": [
-      -1.769,
-      1.974
+      -1.759,
+      1.976
     ],
     "fde": [
       0.043,
