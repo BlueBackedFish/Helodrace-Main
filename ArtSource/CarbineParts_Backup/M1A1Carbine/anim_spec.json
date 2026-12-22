@@ -1,0 +1,491 @@
+{
+  "family": "M1A1Carbine",
+  "weapon": "HD_Gun_M1A1Carbine_Weapon",
+  "def_file": "Defs/GreatWar/Items/Weapons_GreatWar.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "legacy_png": "Textures/Weapons/GreatWar/HD_M1A1Carbine.png",
+  "kind": "carbine",
+  "travel_cm": 5.6,
+  "travel_source": "the bolt face (0.47 cm behind the chamber mouth's rear on the model) must clear the top round's rear end (5.94 cm) for the next round to rise: 5.47 cm, rounded up to 5.6; the operating slide runs with the bolt (as on the M2 carbine)",
+  "action": "gas",
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 15,
+  "mass_kg": 2.36,
+  "magazine_kg": 0.2,
+  "text": {
+    "weapon_label": "M1A1 carbine",
+    "handle_name": "operating slide handle",
+    "body_label": "M1A1 carbine",
+    "body_desc": "The M1A1 carbine as issued: short-stroke gas action with the operating slide on the right, an adjustable rear sight, 18-inch barrel, walnut forend and handguard behind a barrel band, and a walnut pistol grip carrying the folding wire stock.",
+    "mag_label": "15-round M1A1 carbine magazine",
+    "mag_desc": "Double-column steel box magazine for fifteen carbine cartridges.",
+    "ko_weapon_label": "M1A1 카빈",
+    "ko_body_label": "M1A1 카빈",
+    "ko_body_desc": "지급된 그대로의 M1A1 카빈입니다. 오른쪽에 작동 슬라이드가 달린 단행정 가스 작동식 기관부, 조절식 가늠자, 18인치 총열, 총열 고리로 묶은 호두나무 앞총대와 총열 덮개, 접이식 철사 개머리판이 달린 호두나무 권총손잡이로 이루어져 있습니다.",
+    "ko_mag_label": "M1A1 카빈 15발 탄창",
+    "ko_mag_desc": "카빈탄 15발을 두 줄로 담는 강철 상자형 탄창입니다."
+  },
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_30Carbine_M1",
+    "barrelInches": "18",
+    "roundsPerMinute": "750"
+  },
+  "wog": {
+    "svg": "ArtSource/M1A1CarbineVector/wog/m1a1carbine_traced.svg",
+    "dims": "ArtSource/M1A1CarbineVector/wog/m1a1carbine_traced_dimensions.json",
+    "model": "m1_carbine",
+    "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
+  },
+  "auto": {
+    "tool": "wog_auto.py anim-spec",
+    "review": [
+      "operating_slide: 1 shape(s) drawn at another depth in the traced order: part operating_slide_2 with the same motion",
+      "magazine: 2 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
+      "magazine: 3 shape(s) drawn apart from the rest of it in the traced order, moved to its main run",
+      "muzzle, handle points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
+    ],
+    "shapes": {
+      "0": "g_m1a1carbine_follower/magazine_spring",
+      "1": "g_m1a1carbine_follower/follower",
+      "2": "g_m1a1carbine_hammer/hammer_spring_plunger",
+      "3": "g_m1a1carbine_hammer/hammer_spring",
+      "4": "g_m1a1carbine_hammer/hammer",
+      "5": "g_m1a1carbine_magazine_rounds/bullet_1",
+      "6": "g_m1a1carbine_magazine_rounds/case_1",
+      "7": "g_m1a1carbine_magazine_rounds/case_11",
+      "8": "g_m1a1carbine_magazine_rounds/case_13",
+      "9": "g_m1a1carbine_magazine_rounds/case_12",
+      "10": "g_m1a1carbine_magazine_rounds/case_15",
+      "11": "g_m1a1carbine_magazine_rounds/case_14",
+      "12": "g_m1a1carbine_magazine_rounds/case_3",
+      "13": "g_m1a1carbine_magazine_rounds/case_2",
+      "14": "g_m1a1carbine_magazine_rounds/case_5",
+      "15": "g_m1a1carbine_magazine_rounds/case_4",
+      "16": "g_m1a1carbine_magazine_rounds/case_7",
+      "17": "g_m1a1carbine_magazine_rounds/case_9",
+      "18": "g_m1a1carbine_magazine_rounds/case_8",
+      "19": "g_m1a1carbine_magazine_rounds/case_6",
+      "20": "g_m1a1carbine_magazine_rounds/case_10",
+      "21": "g_m1a1carbine_barrel/gas_piston",
+      "22": "g_m1a1carbine_barrel/gas_piston_nut",
+      "23": "g_m1a1carbine_barrel/barrel",
+      "24": "g_m1a1carbine_handguard_rear/Object05",
+      "25": "g_m1a1carbine_handguard_rear/handguard",
+      "26": "g_m1a1carbine_gas_system/front_sight_key",
+      "27": "g_m1a1carbine_gas_system/front_sight_pin",
+      "28": "g_m1a1carbine_gas_system/front_sight",
+      "29": "g_m1a1carbine_op_rod_spring/recoil_spring3",
+      "30": "g_m1a1carbine_op_rod_spring/recoil_spring2",
+      "31": "g_m1a1carbine_op_rod_spring/recoil_spring_guide",
+      "32": "g_m1a1carbine_op_rod_spring/recoil_spring_guide1",
+      "33": "g_m1a1carbine_op_rod_spring/recoil_spring1",
+      "34": "g_m1a1carbine_op_rod_spring/recoil_spring",
+      "35": "g_m1a1carbine_trigger/trigger",
+      "36": "g_m1a1carbine_trigger_group/hammer_pin",
+      "37": "g_m1a1carbine_trigger_group/magazine_catch_rod",
+      "38": "g_m1a1carbine_trigger_group/magazine_catch_spring",
+      "39": "g_m1a1carbine_trigger_group/sear",
+      "40": "g_m1a1carbine_trigger_group/sear_spring",
+      "41": "g_m1a1carbine_trigger_group/trigger_pin",
+      "42": "g_m1a1carbine_trigger_group/trigger_spring",
+      "43": "g_m1a1carbine_trigger_group/trigger_spring1",
+      "44": "g_m1a1carbine_trigger_group/trigger_housing",
+      "45": "g_m1a1carbine_trigger_group/housing_pin",
+      "46": "g_m1a1carbine_trigger_group/magazine_catch",
+      "47": "g_m1a1carbine_magazine/magazine_base",
+      "48": "g_m1a1carbine_magazine/magazine_base1",
+      "49": "g_m1a1carbine_magazine/magazine",
+      "50": "g_m1a1carbine_receiver_inner/rear_sight_ramp_screw_spring",
+      "51": "g_m1a1carbine_receiver_inner/rear_sight_windage_screw",
+      "52": "g_m1a1carbine_receiver_inner/aperture_ball",
+      "53": "g_m1a1carbine_receiver_inner/aperture_spring",
+      "54": "g_m1a1carbine_receiver_inner/aperture",
+      "55": "g_m1a1carbine_receiver_inner/rear_sight_index_screw",
+      "56": "g_m1a1carbine_receiver_inner/rear_sight_ramp",
+      "57": "g_m1a1carbine_receiver_inner/rear_sight_index",
+      "58": "g_m1a1carbine_receiver_inner/rear_sight_ramp_screw",
+      "59": "g_m1a1carbine_receiver_inner/receiver z -0.9..-0.5",
+      "60": "g_m1a1carbine_receiver_inner/rear_sight_base",
+      "61": "g_m1a1carbine_receiver_inner/receiver z -0.1..0.3",
+      "62": "g_m1a1carbine_receiver_inner/receiver z -0.5..-0.1",
+      "63": "g_m1a1carbine_receiver_inner/receiver z -1.2..-0.9",
+      "64": "g_m1a1carbine_receiver_inner/receiver z 0.3..0.7",
+      "65": "g_m1a1carbine_receiver_inner/receiver z 0.7..1.1",
+      "66": "g_m1a1carbine_bolt/ejector",
+      "67": "g_m1a1carbine_bolt/ejector_spring",
+      "68": "g_m1a1carbine_bolt/extractor_plunger",
+      "69": "g_m1a1carbine_bolt/extractor_spring",
+      "70": "g_m1a1carbine_bolt/firing_pin",
+      "71": "g_m1a1carbine_bolt/extractor",
+      "72": "g_m1a1carbine_bolt/bolt",
+      "73": "g_m1a1carbine_receiver/aperture",
+      "74": "g_m1a1carbine_receiver/rear_sight_index",
+      "75": "g_m1a1carbine_receiver/rear_sight_knob_ball",
+      "76": "g_m1a1carbine_receiver/rear_sight_knob_spring",
+      "77": "g_m1a1carbine_receiver/rear_sight_ramp",
+      "78": "g_m1a1carbine_receiver/rear_sight_base",
+      "79": "g_m1a1carbine_receiver/rear_sight_knob",
+      "80": "g_m1a1carbine_receiver/rear_sight_windage_screw",
+      "81": "g_m1a1carbine_receiver/receiver z 1.1..1.5",
+      "82": "g_m1a1carbine_receiver/receiver z 1.5..1.9",
+      "83": "g_m1a1carbine_receiver/slide_stop",
+      "84": "g_m1a1carbine_receiver/slide_stop_spring",
+      "85": "g_m1a1carbine_stock/recoil_plate_nut",
+      "86": "g_m1a1carbine_stock/recoil_plate_screw",
+      "87": "g_m1a1carbine_stock/recoil_plate",
+      "88": "g_m1a1carbine_stock/safety_plunger",
+      "89": "g_m1a1carbine_stock/stock",
+      "90": "g_m1a1carbine_stock/barrel_spring1",
+      "91": "g_m1a1carbine_stock/barrel_spring",
+      "92": "g_m1a1carbine_grip/None",
+      "93": "g_m1a1carbine_folding_stock/None",
+      "94": "g_m1a1carbine_folding_stock/None",
+      "95": "g_m1a1carbine_folding_stock/None",
+      "96": "g_m1a1carbine_folding_stock/None",
+      "97": "g_m1a1carbine_folding_stock/None",
+      "98": "g_m1a1carbine_folding_stock/None",
+      "99": "g_m1a1carbine_folding_stock/None",
+      "100": "g_m1a1carbine_folding_stock/None",
+      "101": "g_m1a1carbine_folding_stock/None",
+      "102": "g_m1a1carbine_folding_stock/None",
+      "103": "g_m1a1carbine_folding_stock/None",
+      "104": "g_m1a1carbine_folding_stock/None",
+      "105": "g_m1a1carbine_folding_stock/None",
+      "106": "g_m1a1carbine_folding_stock/None",
+      "107": "g_m1a1carbine_folding_stock/None",
+      "108": "g_m1a1carbine_folding_stock/None",
+      "109": "g_m1a1carbine_folding_stock/None",
+      "110": "g_m1a1carbine_folding_stock/None",
+      "111": "g_m1a1carbine_folding_stock/None",
+      "112": "g_m1a1carbine_op_rod/slide",
+      "113": "g_m1a1carbine_stock_wall/stock_wall",
+      "114": "g_m1a1carbine_safety/safety",
+      "115": "g_m1a1carbine_handguard_front/Rectangle04",
+      "116": "g_m1a1carbine_handguard_front/barrel_band2",
+      "117": "g_m1a1carbine_handguard_front/barrel_band_nut",
+      "118": "g_m1a1carbine_handguard_front/barrel_band1",
+      "119": "g_m1a1carbine_handguard_front/barrel_band",
+      "120": "g_m1a1carbine_handguard_front/barrel_band_screw"
+    }
+  },
+  "points_source": "ejection port above the chamber's rear end and magwell at the magazine's centre where it leaves the stock, both from the model (m1_carbine, the M2 carbine's points moved onto this canvas); hands carried from the old drawing, whose pistol grip is grafted unchanged",
+  "length_cm": 90.49,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2275.9
+  ],
+  "bore_kra_y": 111,
+  "points_kra": {
+    "muzzle": [
+      2275.9,
+      111
+    ],
+    "ejection_port": [
+      1169.1,
+      70.2
+    ],
+    "magwell": [
+      1092.2,
+      188.1
+    ],
+    "firing_hand": [
+      779.6,
+      261.2
+    ],
+    "support_hand": [
+      1512.7,
+      167.0
+    ],
+    "handle": [
+      1171.6,
+      83.0
+    ]
+  },
+  "parts": {
+    "fixed_1": {
+      "shapes": [
+        2,
+        3,
+        4
+      ]
+    },
+    "magazine": {
+      "shapes": [
+        0,
+        1,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        47,
+        48,
+        49
+      ],
+      "z": "below"
+    },
+    "fixed_2": {
+      "shapes": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ]
+    },
+    "trigger": {
+      "shapes": [
+        35
+      ],
+      "z": "below",
+      "motion": "Trigger",
+      "pivot_kra": [
+        925.2,
+        205.5
+      ]
+    },
+    "fixed_3": {
+      "shapes": [
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "operating_slide": {
+      "shapes": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "z": "above",
+      "motion": "BoltCarrier"
+    },
+    "operating_slide_2": {
+      "shapes": [
+        112
+      ],
+      "z": "above",
+      "motion": "BoltCarrier"
+    },
+    "fixed_4": {
+      "shapes": [
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ]
+    }
+  },
+  "order": [
+    "fixed_1",
+    "magazine",
+    "fixed_2",
+    "trigger",
+    "fixed_3",
+    "operating_slide",
+    "body",
+    "operating_slide_2",
+    "fixed_4"
+  ],
+  "allowGaps": [
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_magazine"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_fixed_2"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_trigger"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_fixed_3"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_fixed_2"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_trigger"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_fixed_3"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_magazine",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_trigger"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_fixed_3"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_fixed_3"
+    ],
+    [
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_trigger",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_fixed_3",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_fixed_3",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_fixed_3",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_fixed_3",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_operating_slide",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_operating_slide",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_operating_slide",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_operating_slide_2"
+    ],
+    [
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_fixed_4"
+    ],
+    [
+      "g_m1a1carbine_operating_slide_2",
+      "g_m1a1carbine_fixed_4"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+}
