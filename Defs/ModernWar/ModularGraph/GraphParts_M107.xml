@@ -28,7 +28,7 @@
     <sockets>
       <li><type>m107_upper</type><point>560,420</point></li>
       <li><type>m107_trigger_group</type><point>960,480</point></li>
-      <li><type>m107_pistol_grip</type><point>900,548</point></li>
+      <li><type>m107_pistol_grip</type><point>930,580</point></li>
       <li><type>m107_stock</type><point>186,500</point></li>
       <li><type>m107_bipod</type><point>2103,480</point></li>
       <li><type>m107_magwell</type><point>1300,440</point></li>
@@ -38,15 +38,15 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M107_UpperReceiver</defName>
     <label>M107 upper receiver</label>
-    <description>Sheet steel upper receiver with a row of cooling slots over the barrel and a long ejection port on the right side. Folding iron sights stand at both ends of its rail.</description>
+    <description>Sheet steel upper receiver with a row of cooling slots over the barrel and a long ejection port on the right side. A folding front sight stands on its rail.</description>
     <family>M107</family>
     <slot>upper_receiver</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>1.95</massKg>
+    <massKg>1.85</massKg>
     <required>true</required>
     <ejectionPort>1400,385</ejectionPort>
     <chamberRound>1560.6,380.2</chamberRound>
-    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <sight><kind>IronFront</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_UpperReceiverInner</texPath>
@@ -56,9 +56,9 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_UpperReceiver</texPath>
-        <offset>182,277</offset>
-        <size>2194,158</size>
-        <layer>16</layer>
+        <offset>182,282</offset>
+        <size>2194,153</size>
+        <layer>17</layer>
       </li>
     </layers>
     <parents>
@@ -73,7 +73,34 @@
       <li><type>m107_bolt</type><point>1262,404</point></li>
       <li><type>m107_recoil_spring</type><point>600,410</point></li>
       <li><type>m107_top_rail</type><point>1650,338</point></li>
+      <li><type>m107_rear_sight</type><point>916,322</point></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M107_RearSight</defName>
+    <label>M107 rear sight</label>
+    <description>Folding aperture sight with a range scale and a windage knob, pinned between two ears at the rear of the upper receiver. It serves as a spare when the telescope fails.</description>
+    <family>M107</family>
+    <slot>rear_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.1</massKg>
+    <sight><kind>IronRear</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M107/HDG_M107_RearSight</texPath>
+        <offset>896,277</offset>
+        <size>147,46</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m107_rear_sight</type>
+        <positions>true</positions>
+        <anchor>916,322</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -122,7 +149,7 @@
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Barrel</texPath>
         <offset>1479,342</offset>
         <size>1903,123</size>
-        <layer>10</layer>
+        <layer>11</layer>
       </li>
     </layers>
     <parents>
@@ -189,14 +216,14 @@
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Bolt</texPath>
         <offset>994,345</offset>
         <size>581,119</size>
-        <layer>11</layer>
+        <layer>10</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_ChargingHandle</texPath>
         <offset>1465,339</offset>
         <size>69,82</size>
-        <layer>20</layer>
+        <layer>21</layer>
         <motion>BoltCarrier</motion>
       </li>
     </layers>
@@ -221,8 +248,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_RecoilSpring</texPath>
-        <offset>218,355</offset>
-        <size>779,110</size>
+        <offset>218,357</offset>
+        <size>778,107</size>
         <layer>7</layer>
         <motion>Spring</motion>
       </li>
@@ -285,14 +312,14 @@
         <texPath>Weapons/ModularGraph/M107/HDG_M107_PistolGrip</texPath>
         <offset>769,543</offset>
         <size>193,237</size>
-        <layer>18</layer>
+        <layer>19</layer>
       </li>
     </layers>
     <parents>
       <li>
         <type>m107_pistol_grip</type>
         <positions>true</positions>
-        <anchor>900,548</anchor>
+        <anchor>930,580</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -313,7 +340,7 @@
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Stock</texPath>
         <offset>100,346</offset>
         <size>456,321</size>
-        <layer>17</layer>
+        <layer>18</layer>
       </li>
     </layers>
     <parents>
@@ -393,14 +420,47 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Follower</texPath>
-        <offset>1126,456</offset>
-        <size>334,338</size>
+        <offset>1128,457</offset>
+        <size>330,305</size>
         <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Magazine</texPath>
         <offset>1115,428</offset>
         <size>369,374</size>
+        <layer>4</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m107_magwell</type>
+        <positions>true</positions>
+        <anchor>1300,440</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M107_Magazine_5</defName>
+    <label>M107 5-round magazine</label>
+    <description>Short sheet steel magazine for five 12.7mm cartridges. It barely shows below the magazine well, so the rifle lies lower on its bipod.</description>
+    <family>M107</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.3</massKg>
+    <capacity>5</capacity>
+    <required>true</required>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M107/HDG_M107_Follower5</texPath>
+        <offset>1128,457</offset>
+        <size>330,150</size>
+        <layer>3</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M107/HDG_M107_Magazine5</texPath>
+        <offset>1115,428</offset>
+        <size>369,231</size>
         <layer>4</layer>
       </li>
     </layers>
@@ -451,9 +511,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Optic</texPath>
-        <offset>895,98</offset>
-        <size>841,233</size>
-        <layer>19</layer>
+        <offset>899,7</offset>
+        <size>831,324</size>
+        <layer>20</layer>
       </li>
     </layers>
     <parents>

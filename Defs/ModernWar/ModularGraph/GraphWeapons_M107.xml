@@ -98,9 +98,9 @@
     <casingRotation>90</casingRotation>
     <casingSize>49.8,241.5</casingSize>
     <casingSourceRect>233,188,46,223</casingSourceRect>
-    <!-- Between the barrel (10) and the bolt carrier (11): seen only through the open port. -->
-    <chamberLayer>10.5</chamberLayer>
-    <loadRoundLayer>10.4</loadRoundLayer>
+    <!-- Under the bolt carrier (10) and the barrel (11): seen only through the open port. -->
+    <chamberLayer>9.5</chamberLayer>
+    <loadRoundLayer>9.4</loadRoundLayer>
     <!-- Service loads (TM 9-1005-239-10; its saboted rounds are barred from this barrel). Art at 2.22 px/mm. -->
     <loadRounds>
       <li><projectile>HD_Bullet_12799MK211_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799MK211</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
@@ -123,7 +123,7 @@
       <li><key>upper</key><slots><li>upper_receiver</li><li>bolt</li><li>recoil_spring</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li></slots></li>
       <li><key>furniture</key><slots><li>stock</li><li>monopod</li><li>bipod</li><li>carry_handle</li></slots></li>
-      <li><key>rail</key><slots><li>top_rail</li><li>optic</li><li>magnifier</li></slots></li>
+      <li><key>rail</key><slots><li>top_rail</li><li>rear_sight</li><li>optic</li><li>magnifier</li></slots></li>
     </slotGroups>
     <inspectPoses>
       <li>
@@ -157,6 +157,7 @@
       <li>HDG_M107_LowerReceiver</li>
       <li>HDG_M107_UpperReceiver</li>
       <li>HDG_M107_TopRail</li>
+      <li>HDG_M107_RearSight</li>
       <li>HDG_M107_Barrel</li>
       <li>HDG_M107_MuzzleBrake</li>
       <li>HDG_M107_BoltCarrier</li>

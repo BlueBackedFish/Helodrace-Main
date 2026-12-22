@@ -32,7 +32,7 @@ RESEARCH = ["HelodHighAutomaticRifle"]
 
 # Draw order, bottom first. The bolt carrier shows through the ejection port of the upper receiver's near
 # wall; the charging handle stands out of the port and is drawn over the wall. A chambered round and a
-# fired case lie at 10.5 (frame chamberLayer), over the barrel and under the carrier.
+# fired case lie at 9.5 (frame chamberLayer), under the carrier and the barrel.
 LAYER = {
     "upper_receiver_inner": 1,
     "receiver_inner": 2,
@@ -43,17 +43,18 @@ LAYER = {
     "recoil_spring": 7,
     "monopod": 8,
     "top_rail": 9,
-    "barrel": 10,
-    "bolt": 11,
+    "bolt": 10,       # the head goes into the barrel extension
+    "barrel": 11,
     "muzzle": 12,
     "bipod": 13,
     "carry_handle": 14,
     "receiver": 15,
-    "upper_receiver": 16,
-    "stock": 17,
-    "pistol_grip": 18,
-    "optic": 19,
-    "charging_handle": 20,
+    "rear_sight": 16,
+    "upper_receiver": 17,
+    "stock": 18,
+    "pistol_grip": 19,
+    "optic": 20,
+    "charging_handle": 21,
 }
 
 # Points on the 3668x966 canvas (24.04592 px/cm, bore y 404), measured on the model.
@@ -65,7 +66,8 @@ BOLT_SEAT = (1262, 404)
 SPRING_SEAT = (600, 410)
 TRIGGER_SEAT = (960, 480)
 TRIGGER_PIVOT = (999.3, 511.8)
-GRIP_SEAT = (900, 548)
+GRIP_SEAT = (930, 580)      # the lug inside the grip
+REAR_SIGHT_SEAT = (916, 322)
 STOCK_SEAT = (186, 500)
 MONOPOD_SEAT = (209, 660)
 BIPOD_SEAT = (2103, 480)
@@ -94,14 +96,20 @@ PARTS = [
          extraXml=["<magwellGrip>1505,535</magwellGrip>"]),
     part("UpperReceiver", "upper_receiver", "M107 upper receiver",
          "Sheet steel upper receiver with a row of cooling slots over the barrel and a long ejection port on the right side. "
-         "Folding iron sights stand at both ends of its rail.",
-         [L("g_m107_upper_receiver_inner", "upper_receiver_inner"), L("g_m107_upper_receiver", "upper_receiver")], 1.95,
+         "A folding front sight stands on its rail.",
+         [L("g_m107_upper_receiver_inner", "upper_receiver_inner"), L("g_m107_upper_receiver", "upper_receiver")], 1.85,
          required=True,
          parents=[P("m107_upper", UPPER_SEAT, True)],
          sockets=[S("m107_barrel", BARREL_SEAT), S("m107_bolt", BOLT_SEAT), S("m107_recoil_spring", SPRING_SEAT),
-                  S("m107_top_rail", RAIL_SEAT)],
+                  S("m107_top_rail", RAIL_SEAT), S("m107_rear_sight", REAR_SIGHT_SEAT)],
          ejectionPort=(1400, 385), chamberRound=(1560.6, 380.2),
-         sight="IronFront", ironPair=True),
+         sight="IronFront"),
+    part("RearSight", "rear_sight", "M107 rear sight",
+         "Folding aperture sight with a range scale and a windage knob, pinned between two ears at the rear of the upper receiver. "
+         "It serves as a spare when the telescope fails.",
+         [L("g_m107_rear_sight", "rear_sight")], 0.1,
+         sight="IronRear",
+         parents=[P("m107_rear_sight", REAR_SIGHT_SEAT, True)]),
     part("TopRail", "top_rail", "M107 top rail",
          "MIL-STD-1913 rail screwed along the top of the upper receiver, long enough for a telescope and a night sight in front of it.",
          [L("g_m107_top_rail", "top_rail")], 0.25,
@@ -173,6 +181,12 @@ PARTS = [
          [L("g_m107_follower", "follower"), L("g_m107_magazine", "magazine")], 0.45,
          required=True, capacity=10,
          parents=[P("m107_magwell", MAGWELL, True)]),
+    part("Magazine_5", "magazine", "M107 5-round magazine",
+         "Short sheet steel magazine for five 12.7mm cartridges. It barely shows below the magazine well, so the rifle lies "
+         "lower on its bipod.",
+         [L("g_m107_follower_5", "follower"), L("g_m107_magazine_5", "magazine")], 0.3,
+         required=True, capacity=5, default=False,
+         parents=[P("m107_magwell", MAGWELL, True)]),
     part("CarryHandle", "carry_handle", "M107 carrying handle",
          "Swinging carrying handle clamped to the rail near the balance point. It hangs on the left side when it is let go.",
          [L("g_m107_carry_handle", "carry_handle")], 0.1,
@@ -190,7 +204,7 @@ PARTS = [
 def compose_icon(parts, canvas):
     """The item icon, at the scale GraphWeaponImage draws the gun (0.4 px per canvas px)."""
     img = Image.new("RGBA", tuple(canvas), (0, 0, 0, 0))
-    layers = [(LAYER[lay["role"]], parts[lay["key"]]) for p in PARTS for lay in p["layers"]]
+    layers = [(LAYER[lay["role"]], parts[lay["key"]]) for p in PARTS if p.get("default", True) for lay in p["layers"]]
     for _, mp in sorted(layers, key=lambda t: t[0]):
         img.alpha_composite(Image.open(os.path.join(TEX_DIR, mp["file"])).convert("RGBA"), (round(mp["x"]), round(mp["y"])))
     gun = img.crop(img.getbbox())
@@ -211,7 +225,7 @@ def main():
     cells = compose_icon(man["parts"], man["canvas_px"])
     drawn = {lay["key"] for p in PARTS for lay in p["layers"]}
     print("mass %.2f kg, icon drawn over %.2f cells, not drawn: %s" % (
-        sum(p["massKg"] for p in PARTS), cells, sorted(set(man["parts"]) - drawn) or "none"))
+        sum(p["massKg"] for p in PARTS if p.get("default", True)), cells, sorted(set(man["parts"]) - drawn) or "none"))
 
 
 if __name__ == "__main__":

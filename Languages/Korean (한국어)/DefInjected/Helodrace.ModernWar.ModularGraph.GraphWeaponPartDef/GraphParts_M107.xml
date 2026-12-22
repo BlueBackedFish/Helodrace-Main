@@ -3,7 +3,7 @@
   <HDG_M107_LowerReceiver.label>M107 하부 총몸</HDG_M107_LowerReceiver.label>
   <HDG_M107_LowerReceiver.description>강판을 용접해 만든 하부 총몸입니다. 탄창 삽입구와 방아쇠 뭉치, 개머리판 뼈대가 여기에 붙습니다. 핀 두 개로 상부 총몸과 이어져 있어 둘로 나눠 운반할 수 있습니다.</HDG_M107_LowerReceiver.description>
   <HDG_M107_UpperReceiver.label>M107 상부 총몸</HDG_M107_UpperReceiver.label>
-  <HDG_M107_UpperReceiver.description>총열을 식히는 구멍이 줄지어 뚫린 강판제 상부 총몸입니다. 오른쪽에 긴 탄피 배출구가 있고, 앞뒤에는 접이식 가늠자와 가늠쇠가 있습니다.</HDG_M107_UpperReceiver.description>
+  <HDG_M107_UpperReceiver.description>총열을 식히는 구멍이 줄지어 뚫린 강판제 상부 총몸입니다. 오른쪽에 긴 탄피 배출구가 있고, 레일 위에는 접이식 가늠쇠가 서 있습니다.</HDG_M107_UpperReceiver.description>
   <HDG_M107_TopRail.label>M107 상부 레일</HDG_M107_TopRail.label>
   <HDG_M107_TopRail.description>상부 총몸 위에 나사로 고정한 MIL-STD-1913 레일입니다. 조준경 앞에 야간 조준기까지 얹을 만큼 깁니다.</HDG_M107_TopRail.description>
   <HDG_M107_Barrel.label>M107 29인치 총열</HDG_M107_Barrel.label>
@@ -30,4 +30,8 @@
   <HDG_M107_CarryHandle.description>무게중심 근처 레일에 물린 회전식 손잡이입니다. 놓으면 왼쪽으로 늘어집니다.</HDG_M107_CarryHandle.description>
   <HDG_M107_Optic_Scope.label>4.5-14×50 장거리 조준경</HDG_M107_Optic_Scope.label>
   <HDG_M107_Optic_Scope.description>대물렌즈가 50mm인 가변배율 조준경으로, 강철 고리 두 개로 레일에 고정합니다. 십자선 눈금으로 거리를 어림하고 1km가 넘는 표적의 낙차를 보정합니다.</HDG_M107_Optic_Scope.description>
+  <HDG_M107_RearSight.label>M107 가늠자</HDG_M107_RearSight.label>
+  <HDG_M107_RearSight.description>거리 눈금과 좌우 조절 손잡이가 달린 접이식 조리개 가늠자입니다. 상부 총몸 뒤쪽의 두 귀 사이에 핀으로 고정하며, 조준경이 고장 났을 때 대신 씁니다.</HDG_M107_RearSight.description>
+  <HDG_M107_Magazine_5.label>M107 5발 탄창</HDG_M107_Magazine_5.label>
+  <HDG_M107_Magazine_5.description>12.7mm탄 5발을 담는 짧은 강판제 탄창입니다. 탄창 삽입구 아래로 거의 나오지 않아 양각대를 펴고 엎드렸을 때 총을 더 낮게 둘 수 있습니다.</HDG_M107_Magazine_5.description>
 </LanguageData>

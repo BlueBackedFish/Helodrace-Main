@@ -35,17 +35,24 @@
       "g_m107_recoil_spring",
       "g_m107_monopod",
       "g_m107_top_rail",
-      "g_m107_barrel",
       "g_m107_bolt",
+      "g_m107_barrel",
       "g_m107_muzzle",
       "g_m107_bipod",
       "g_m107_carry_handle",
       "g_m107_receiver",
+      "g_m107_rear_sight",
       "g_m107_upper_receiver",
       "g_m107_stock",
       "g_m107_pistol_grip",
       "g_m107_optic",
       "g_m107_charging_handle"
+    ],
+    "magazine_5": [
+      "g_m107_receiver_inner",
+      "g_m107_follower_5",
+      "g_m107_magazine_5",
+      "g_m107_receiver"
     ],
     "note": "drawing order of build_defs.py LAYER, bottom first"
   },
@@ -117,6 +124,18 @@
     "g_m107_magazine": {
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m107_rear_sight": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m107_magazine_5": {
+      "method": "H",
+      "notes": "the 10-round wall shortened by five rounds (shade_parts.py)"
+    },
+    "g_m107_follower_5": {
+      "method": "H",
+      "notes": "drawn by shade_parts.py"
     },
     "g_m107_follower": {
       "method": "W",
