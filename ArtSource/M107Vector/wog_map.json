@@ -1,0 +1,1224 @@
+{
+  "model": "barrett_m107",
+  "source": "World of Guns barrett_m107, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference",
+  "root": "barrett_m107_hd/lower_receiver_complete",
+  "exclude_exact": [
+    "_accelerator_assembly",
+    "_accelerator_spring_assembly",
+    "_barrel_assembly",
+    "_barrel_key_assembly",
+    "_barrel_spring1_assembly",
+    "_barrel_spring2_assembly",
+    "_barrel_spring_screw1_assembly",
+    "_barrel_spring_screw2_assembly",
+    "_barrel_spring_screw3_assembly",
+    "_barrel_spring_screw4_assembly",
+    "_bipod_leg1_assembly",
+    "_bipod_leg2_assembly",
+    "_bipod_yoke_assembly",
+    "_bolt_assembly",
+    "_bolt_carrier_assembly",
+    "_bolt_latch_assembly",
+    "_cam_pin_complete_assembly",
+    "_carrying_handle_assembly",
+    "_carrying_handle_mount_assembly",
+    "_disconnector_assembly",
+    "_ejector_assembly",
+    "_extractor_assembly",
+    "_firing_pin_assembly",
+    "_front_sight_assembly",
+    "_front_sight_catch_assembly",
+    "_lock_knob_assembly",
+    "_magazine_assembly",
+    "_magazine_catch_assembly",
+    "_main_spring_assembly",
+    "_monopod_foot_assembly",
+    "_muzzle_brake_assembly",
+    "_picatinny_rail_assembly",
+    "_pistol_grip_stock_assembly",
+    "_rear_hand_grip_assembly",
+    "_rear_sight_aperture_assembly",
+    "_rear_sight_base_detent_assembly",
+    "_rear_sight_body_assembly",
+    "_rear_sight_scale_assembly",
+    "_recoil_pad_assembly",
+    "_safety_assembly",
+    "_sear_assembly 1",
+    "_sear_lever_assembly",
+    "_transfer_bar_assembly",
+    "_trigger_assembly",
+    "_yoke_mount1_assembly",
+    "_yoke_mount2_assembly",
+    "custom_bullets",
+    "custom_silencer",
+    "fire_muzzle",
+    "top_bullets",
+    "bullet_1",
+    "case_1",
+    "case_2",
+    "case_3",
+    "case_4",
+    "case_5",
+    "case_6",
+    "case_7",
+    "case_8",
+    "case_9",
+    "case_10"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_m107_receiver": [
+      "lower_near",
+      "lower_magwell",
+      "lower_housing",
+      "lower_front",
+      "trigger_guard",
+      "magazine_catch",
+      "magazine_catch_pin",
+      "midlock_assembly_pin",
+      "safety",
+      "magazine_catch_pin004"
+    ],
+    "g_m107_receiver_inner": [
+      "lower_far"
+    ],
+    "g_m107_upper_receiver": [
+      "upper_near",
+      "rear_assembly_pin",
+      "front_sight",
+      "front_sight_catch",
+      "front_sight_catch_pin",
+      "front_sight_pin",
+      "front_sight_spring",
+      "front_sight_spring_part",
+      "rear_sight_aperture",
+      "rear_sight_base_detent",
+      "rear_sight_body",
+      "rear_sight_scale",
+      "rear_sight_scale_screw",
+      "windage_knob",
+      "windage_knob_pin",
+      "windage_screw",
+      "windage_screw_spring",
+      "elevation_screw1",
+      "elevation_screw_spring",
+      "elevation_screw_ball",
+      "elevation_screw_pin",
+      "bipod_spring003"
+    ],
+    "g_m107_upper_receiver_inner": [
+      "upper_far"
+    ],
+    "g_m107_top_rail": [
+      "picatinny_rail",
+      "picatinny_rail_screw_1",
+      "picatinny_rail_screw_2",
+      "picatinny_rail_screw_3",
+      "picatinny_rail_screw_4",
+      "picatinny_rail_screw_5",
+      "picatinny_rail_screw_6",
+      "picatinny_rail_screw_7",
+      "picatinny_rail_screw_8",
+      "picatinny_rail_screw_9"
+    ],
+    "g_m107_barrel": [
+      "barrel",
+      "barrel_washer",
+      "barrel_bumper_impact",
+      "battery_bumper",
+      "barrel_key"
+    ],
+    "g_m107_muzzle": [
+      "muzzle_brake",
+      "muzzle_brake_washer1",
+      "muzzle_brake_washer2",
+      "screw_15",
+      "screw_16"
+    ],
+    "g_m107_bolt": [
+      "bolt",
+      "bolt_carrier",
+      "bolt_carrier_pin1",
+      "bolt_carrier_pin2",
+      "bolt_carrier_pin3",
+      "bolt_latch",
+      "bolt_latch_pin",
+      "bolt_latch_spring",
+      "bolt_spring",
+      "cam_pin_complete",
+      "cam_pin_pin",
+      "ejector",
+      "ejector_pin",
+      "ejector_spring",
+      "extractor",
+      "extractor_plunger",
+      "extractor_spring",
+      "firing_pin",
+      "firing_pin_extension",
+      "firing_pin_extension_spring",
+      "firing_pin_pin1",
+      "firing_pin_pin2",
+      "accelerator",
+      "accelerator_rod",
+      "accelerator_spring",
+      "accelerator_spring_screw",
+      "sear",
+      "sear_spring",
+      "sear_lever",
+      "coking_lever_spring",
+      "coking_lever_spring_part"
+    ],
+    "g_m107_charging_handle": [
+      "charging_handle"
+    ],
+    "g_m107_recoil_spring": [
+      "main_spring",
+      "main_spring_buffer"
+    ],
+    "g_m107_trigger_group": [
+      "transfer_bar",
+      "transfer_bar_pin",
+      "transfer_bar_spring",
+      "spring_pin",
+      "headles_shulder_pin",
+      "safity_detent",
+      "safity_spring",
+      "disconnector",
+      "disconnector_spring",
+      "trigger_spring",
+      "trigger_spring_part"
+    ],
+    "g_m107_trigger": [
+      "trigger"
+    ],
+    "g_m107_pistol_grip": [
+      "pistol_grip_stock",
+      "pistol_grip_stock_screw",
+      "pistol_grip_stock_washer"
+    ],
+    "g_m107_stock": [
+      "recoil_pad",
+      "screw_12",
+      "screw_13",
+      "rear_hand_grip1",
+      "rear_hand_grip2",
+      "rear_hand_nut1",
+      "rear_hand_nut2",
+      "screw_10",
+      "screw_11",
+      "lock_knob"
+    ],
+    "g_m107_monopod": [
+      "elevation_collar",
+      "elevation_screw2",
+      "monopod_foot",
+      "monopod_foot_screw",
+      "monopod_foot_washer"
+    ],
+    "g_m107_bipod": [
+      "bipod_detent1",
+      "bipod_detent2",
+      "bipod_leg1",
+      "bipod_leg2",
+      "bipod_pin1",
+      "bipod_pin2",
+      "bipod_screw1",
+      "bipod_screw2",
+      "bipod_shim_bushing1",
+      "bipod_shim_bushing2",
+      "bipod_spring1",
+      "bipod_spring2",
+      "bipod_yoke",
+      "bipod_yoke_pin",
+      "yoke_mount1",
+      "yoke_mount2",
+      "yoke_mount_nut1",
+      "yoke_mount_nut2",
+      "yoke_mount_washer1",
+      "yoke_mount_washer2"
+    ],
+    "g_m107_magazine": [
+      "magazine",
+      "magazine_floor_plate"
+    ],
+    "g_m107_follower": [
+      "magazine_fallower",
+      "magazine_spring"
+    ],
+    "g_m107_carry_handle": [
+      "carrying_handle",
+      "carrying_handle_mount",
+      "carrying_handle_mount_screw",
+      "carrying_handle_mount_clamp",
+      "carring_handle_nut",
+      "carring_handle_pin",
+      "scope_ring_washer"
+    ],
+    "g_m107_optic": [
+      "custom_optical_sight",
+      "screw_1",
+      "screw_2",
+      "nail_1",
+      "nail_2",
+      "scope_cover_1",
+      "scope_cover_2",
+      "carrying_handle_mount_clamp003",
+      "carrying_handle_mount_clamp004",
+      "scope_ring_1",
+      "scope_ring_2"
+    ]
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1e1f21",
+        "#27282a",
+        "#313335",
+        "#3c3e41",
+        "#484a4e",
+        "#57595d"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#444649",
+        "#4f5154",
+        "#5b5c60",
+        "#66686b",
+        "#717377",
+        "#7e8083"
+      ]
+    },
+    "finish": "parkerized",
+    "parts": {
+      "g_m107_barrel": {
+        "cylinder": [
+          "barrel",
+          "barrel_washer",
+          "barrel_bumper_impact",
+          "battery_bumper"
+        ],
+        "round_columns": []
+      },
+      "g_m107_recoil_spring": {
+        "round_columns": [
+          "main_spring"
+        ],
+        "cylinder": [
+          "main_spring_buffer"
+        ]
+      },
+      "g_m107_bolt": {
+        "cylinder": [
+          "bolt",
+          "firing_pin",
+          "firing_pin_extension"
+        ]
+      },
+      "g_m107_follower": {
+        "round_columns": [
+          "magazine_spring"
+        ]
+      },
+      "g_m107_optic": {
+        "cylinder": [
+          "custom_optical_sight"
+        ]
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true,
+    "draw_order": [
+      "g_m107_follower",
+      "g_m107_magazine",
+      "g_m107_monopod",
+      "g_m107_top_rail",
+      "g_m107_optic",
+      "g_m107_carry_handle",
+      "g_m107_trigger",
+      "g_m107_trigger_group",
+      "g_m107_upper_receiver_inner",
+      "g_m107_receiver_inner",
+      "g_m107_bolt",
+      "g_m107_bipod",
+      "g_m107_barrel",
+      "g_m107_muzzle",
+      "g_m107_recoil_spring",
+      "g_m107_receiver",
+      "g_m107_stock",
+      "g_m107_pistol_grip",
+      "g_m107_upper_receiver",
+      "g_m107_charging_handle"
+    ],
+    "cut_behind": [
+      [
+        "g_m107_upper_receiver",
+        "g_m107_receiver"
+      ],
+      [
+        "g_m107_receiver",
+        "g_m107_bipod"
+      ],
+      [
+        "g_m107_upper_receiver",
+        "g_m107_top_rail"
+      ],
+      [
+        "g_m107_stock",
+        "g_m107_receiver"
+      ],
+      [
+        "g_m107_carry_handle",
+        "g_m107_top_rail"
+      ]
+    ],
+    "flat_levels": {
+      "picatinny_rail": 2,
+      "lower_magwell": 3,
+      "magazine_floor_plate": 4,
+      "elevation_collar": 2,
+      "lower_housing": 1,
+      "main_spring_buffer": 1,
+      "barrel_bumper_impact": 1,
+      "scope_cover_2": 0,
+      "custom_optical_sight": 1,
+      "nail_2": 4,
+      "nail_1": 4,
+      "screw_16": 3,
+      "rear_sight_scale": 2,
+      "elevation_screw1": 2,
+      "carring_handle_nut": 4,
+      "windage_screw_spring": 2,
+      "carrying_handle_mount_clamp003": 3,
+      "carrying_handle": 1,
+      "carrying_handle_mount_clamp004": 3,
+      "barrel": 4,
+      "bipod_shim_bushing2": 1,
+      "barrel_washer": 1,
+      "lower_front": 1,
+      "monopod_foot_washer": 2,
+      "yoke_mount1": 2,
+      "elevation_screw2": 2,
+      "yoke_mount_nut2": 1,
+      "accelerator": 2,
+      "midlock_assembly_pin": 2,
+      "yoke_mount2": 2,
+      "windage_screw": 2,
+      "pistol_grip_stock_washer": 1,
+      "bipod_shim_bushing1": 1,
+      "accelerator_spring": 2,
+      "windage_knob_pin": 2,
+      "sear_spring": 2,
+      "lower_near": 2,
+      "trigger_guard": 2,
+      "magazine_catch": 4,
+      "magazine_catch_pin": 2,
+      "safety": 4,
+      "magazine_catch_pin004": 2,
+      "headles_shulder_pin": 1,
+      "transfer_bar": 1,
+      "lower_far": 0,
+      "upper_far": 0,
+      "upper_near": 3,
+      "rear_assembly_pin": 4,
+      "front_sight": 2,
+      "front_sight_catch": 2,
+      "front_sight_catch_pin": 2,
+      "front_sight_pin": 2,
+      "front_sight_spring": 2,
+      "front_sight_spring_part": 2,
+      "rear_sight_aperture": 2,
+      "rear_sight_base_detent": 2,
+      "rear_sight_body": 2,
+      "rear_sight_scale_screw": 2,
+      "windage_knob": 4,
+      "elevation_screw_spring": 2,
+      "elevation_screw_ball": 2,
+      "elevation_screw_pin": 2,
+      "bipod_spring003": 2,
+      "picatinny_rail_screw_1": 1,
+      "picatinny_rail_screw_2": 1,
+      "picatinny_rail_screw_3": 1,
+      "picatinny_rail_screw_4": 1,
+      "picatinny_rail_screw_5": 1,
+      "picatinny_rail_screw_6": 1,
+      "picatinny_rail_screw_7": 1,
+      "picatinny_rail_screw_8": 1,
+      "picatinny_rail_screw_9": 1,
+      "battery_bumper": 1,
+      "barrel_key": 1,
+      "muzzle_brake": 2,
+      "muzzle_brake_washer1": 3,
+      "muzzle_brake_washer2": 3,
+      "screw_15": 3,
+      "bolt": 3,
+      "bolt_carrier": 4,
+      "bolt_carrier_pin1": 2,
+      "bolt_carrier_pin2": 2,
+      "bolt_carrier_pin3": 2,
+      "bolt_latch": 3,
+      "bolt_latch_pin": 2,
+      "bolt_latch_spring": 2,
+      "bolt_spring": 2,
+      "cam_pin_complete": 2,
+      "cam_pin_pin": 2,
+      "ejector": 2,
+      "ejector_pin": 2,
+      "ejector_spring": 2,
+      "extractor": 2,
+      "extractor_plunger": 2,
+      "extractor_spring": 2,
+      "firing_pin": 2,
+      "firing_pin_extension": 2,
+      "firing_pin_extension_spring": 2,
+      "firing_pin_pin1": 2,
+      "firing_pin_pin2": 2,
+      "accelerator_rod": 2,
+      "accelerator_spring_screw": 2,
+      "sear": 2,
+      "sear_lever": 2,
+      "coking_lever_spring": 2,
+      "coking_lever_spring_part": 2,
+      "charging_handle": 5,
+      "transfer_bar_pin": 1,
+      "transfer_bar_spring": 1,
+      "spring_pin": 1,
+      "safity_detent": 1,
+      "safity_spring": 1,
+      "disconnector": 1,
+      "disconnector_spring": 1,
+      "trigger_spring": 1,
+      "trigger_spring_part": 1,
+      "trigger": 4,
+      "pistol_grip_stock": 0,
+      "pistol_grip_stock_screw": 1,
+      "recoil_pad": 0,
+      "screw_12": 2,
+      "screw_13": 2,
+      "rear_hand_grip1": 3,
+      "rear_hand_grip2": 3,
+      "rear_hand_nut1": 2,
+      "rear_hand_nut2": 2,
+      "screw_10": 2,
+      "screw_11": 2,
+      "lock_knob": 1,
+      "monopod_foot": 1,
+      "monopod_foot_screw": 2,
+      "bipod_detent1": 1,
+      "bipod_detent2": 1,
+      "bipod_leg1": 1,
+      "bipod_leg2": 3,
+      "bipod_pin1": 1,
+      "bipod_pin2": 1,
+      "bipod_screw1": 1,
+      "bipod_screw2": 1,
+      "bipod_spring1": 1,
+      "bipod_spring2": 1,
+      "bipod_yoke": 2,
+      "bipod_yoke_pin": 1,
+      "yoke_mount_nut1": 1,
+      "yoke_mount_washer1": 1,
+      "yoke_mount_washer2": 1,
+      "magazine": 4,
+      "magazine_fallower": 3,
+      "carrying_handle_mount": 3,
+      "carrying_handle_mount_screw": 4,
+      "carrying_handle_mount_clamp": 3,
+      "carring_handle_pin": 4,
+      "scope_ring_washer": 3,
+      "screw_1": 4,
+      "screw_2": 4,
+      "scope_cover_1": 0,
+      "scope_ring_1": 2,
+      "scope_ring_2": 2
+    }
+  },
+  "auto": {
+    "tool": "hand-curated from wog_auto.py init barrett_m107",
+    "hand": [
+      "units 1.0 = cm: overall 144.2 cm (57 in = 144.8 cm published), barrel 79.0 cm with its thread and shank (29 in = 73.7 cm to the chamber face)",
+      "moves: the scope group floats 14.673 cm above the rail in the model; its clamps are seated at the height of the carrying-handle clamp",
+      "pieces: the receivers are cut at 1 cm either side of the bore plane into a near wall, a far wall and an undrawn middle; the magazine well, the trigger housing and the front block are pieces of their own so each takes one flat tone",
+      "pieces: the charging handle is one mesh with the bolt carrier; the part standing 2.9 cm out from the bore is drawn above the upper receiver",
+      "left out: the two barrel springs and their screws (toothed edges in the slots), the folded carrying handle on the far side, the far walls ahead of the barrel key (their slots do not line up with the near ones)",
+      "hand_levels: one flat step per object, touching parts at least one step apart"
+    ],
+    "derive": [
+      "draw order: 5084 wrongly covered px, moving parts counted x3 (painter's vote order: 175200)",
+      "cut_behind: g_m107_upper_receiver cut where g_m107_receiver is nearer (2514 px)",
+      "cut_behind: g_m107_receiver cut where g_m107_bipod is nearer (890 px)",
+      "cut_behind: g_m107_upper_receiver cut where g_m107_top_rail is nearer (743 px)",
+      "cut_behind: g_m107_stock cut where g_m107_receiver is nearer (608 px)",
+      "cut_behind: g_m107_carry_handle cut where g_m107_top_rail is nearer (297 px)",
+      "flat_levels picatinny_rail = 2 (own depth step 3; met upper_near in step 3 along 1382 of 1382 border px)",
+      "flat_levels lower_magwell = 3 (own depth step 4; met lower_near in step 4 along 482 of 512 border px)",
+      "flat_levels magazine_floor_plate = 2 (own depth step 3; met magazine in step 3 along 371 of 401 border px)",
+      "flat_levels elevation_collar = 3 (own depth step 2; met elevation_screw2 in step 2 along 310 of 310 border px)",
+      "flat_levels lower_housing = 4 (own depth step 3; met lower_near in step 3 along 272 of 280 border px)",
+      "flat_levels main_spring_buffer = 2 (own depth step 3; met main_spring in step 3 along 119 of 221 border px)",
+      "flat_levels barrel_bumper_impact = 5 (own depth step 4; met upper_near in step 4 along 103 of 202 border px)",
+      "flat_levels scope_cover_2 = 5 (own depth step 4; met custom_optical_sight in step 4 along 90 of 180 border px)",
+      "flat_levels custom_optical_sight = 4 (own depth step 4; met scope_ring_1 in step 3 along 124 of 160 border px)",
+      "flat_levels nail_2 = 4 (own depth step 3; met carrying_handle_mount_clamp003 in step 3 along 160 of 160 border px)",
+      "flat_levels nail_1 = 4 (own depth step 3; met carrying_handle_mount_clamp004 in step 3 along 160 of 160 border px)",
+      "flat_levels screw_16 = 2 (own depth step 3; met muzzle_brake in step 3 along 114 of 151 border px)",
+      "flat_levels rear_sight_scale = 2 (own depth step 3; met rear_sight_body in step 3 along 117 of 117 border px)",
+      "flat_levels elevation_screw1 = 2 (own depth step 3; met rear_sight_body in step 3 along 112 of 112 border px)",
+      "flat_levels carring_handle_nut = 4 (own depth step 3; met carrying_handle_mount_clamp in step 3 along 104 of 104 border px)",
+      "flat_levels windage_screw_spring = 4 (own depth step 3; met rear_sight_body in step 3 along 88 of 88 border px)",
+      "flat_levels carrying_handle_mount_clamp003 = 5 (own depth step 3; met scope_ring_2 in step 3 along 79 of 79 border px)",
+      "flat_levels carrying_handle = 1 (own depth step 2; met carrying_handle_mount in step 2 along 78 of 78 border px)",
+      "flat_levels carrying_handle_mount_clamp004 = 5 (own depth step 3; met scope_ring_1 in step 3 along 78 of 78 border px)",
+      "flat_levels barrel = 2 (own depth step 3; met barrel_key in step 3 along 68 of 73 border px)",
+      "flat_levels bipod_shim_bushing2 = 1 (own depth step 2; met yoke_mount2 in step 2 along 35 of 70 border px)",
+      "flat_levels barrel_washer = 4 (own depth step 3; met muzzle_brake in step 3 along 52 of 63 border px)",
+      "flat_levels lower_front = 2 (own depth step 3; met lower_near in step 3 along 57 of 57 border px)",
+      "flat_levels monopod_foot_washer = 2 (own depth step 3; met monopod_foot in step 3 along 44 of 54 border px)",
+      "flat_levels yoke_mount1 = 2 (own depth step 3; met lower_near in step 3 along 32 of 54 border px)",
+      "flat_levels elevation_screw2 = 1 (own depth step 2; met rear_hand_grip1 in step 2 along 47 of 47 border px)",
+      "flat_levels yoke_mount_nut2 = 2 (own depth step 3; met lower_near in step 3 along 22 of 41 border px)",
+      "flat_levels accelerator = 1 (own depth step 1; met upper_near in step 3 along 29 of 38 border px)",
+      "flat_levels midlock_assembly_pin = 5 (own depth step 4; met bipod_leg2 in step 4 along 29 of 36 border px)",
+      "flat_levels yoke_mount2 = 5 (own depth step 3; met lower_near in step 3 along 32 of 32 border px)",
+      "flat_levels windage_screw = 2 (own depth step 3; met rear_sight_body in step 3 along 28 of 28 border px)",
+      "flat_levels pistol_grip_stock_washer = 3 (own depth step 2; met pistol_grip_stock_screw in step 2 along 19 of 19 border px)",
+      "flat_levels bipod_shim_bushing1 = 3 (own depth step 2; met bipod_yoke_pin in step 2 along 16 of 16 border px)",
+      "flat_levels accelerator_spring = 1 (own depth step 2; met bolt_carrier_pin1 in step 2 along 16 of 16 border px)",
+      "flat_levels windage_knob_pin = 0 (own depth step 1; met windage_knob in step 1 along 14 of 14 border px)",
+      "flat_levels sear_spring = 1 (own depth step 2; met sear in step 2 along 14 of 14 border px)",
+      "flat_levels lower_near = 2 (hand)",
+      "flat_levels lower_magwell = 3 (hand)",
+      "flat_levels lower_housing = 1 (hand)",
+      "flat_levels lower_front = 1 (hand)",
+      "flat_levels trigger_guard = 2 (hand)",
+      "flat_levels magazine_catch = 4 (hand)",
+      "flat_levels magazine_catch_pin = 2 (hand)",
+      "flat_levels midlock_assembly_pin = 2 (hand)",
+      "flat_levels safety = 4 (hand)",
+      "flat_levels magazine_catch_pin004 = 2 (hand)",
+      "flat_levels headles_shulder_pin = 1 (hand)",
+      "flat_levels transfer_bar = 1 (hand)",
+      "flat_levels lower_far = 0 (hand)",
+      "flat_levels upper_far = 0 (hand)",
+      "flat_levels upper_near = 3 (hand)",
+      "flat_levels rear_assembly_pin = 4 (hand)",
+      "flat_levels front_sight = 2 (hand)",
+      "flat_levels front_sight_catch = 2 (hand)",
+      "flat_levels front_sight_catch_pin = 2 (hand)",
+      "flat_levels front_sight_pin = 2 (hand)",
+      "flat_levels front_sight_spring = 2 (hand)",
+      "flat_levels front_sight_spring_part = 2 (hand)",
+      "flat_levels rear_sight_aperture = 2 (hand)",
+      "flat_levels rear_sight_base_detent = 2 (hand)",
+      "flat_levels rear_sight_body = 2 (hand)",
+      "flat_levels rear_sight_scale = 2 (hand)",
+      "flat_levels rear_sight_scale_screw = 2 (hand)",
+      "flat_levels windage_knob = 4 (hand)",
+      "flat_levels windage_knob_pin = 2 (hand)",
+      "flat_levels windage_screw = 2 (hand)",
+      "flat_levels windage_screw_spring = 2 (hand)",
+      "flat_levels elevation_screw1 = 2 (hand)",
+      "flat_levels elevation_screw_spring = 2 (hand)",
+      "flat_levels elevation_screw_ball = 2 (hand)",
+      "flat_levels elevation_screw_pin = 2 (hand)",
+      "flat_levels bipod_spring003 = 2 (hand)",
+      "flat_levels picatinny_rail = 2 (hand)",
+      "flat_levels picatinny_rail_screw_1 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_2 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_3 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_4 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_5 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_6 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_7 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_8 = 1 (hand)",
+      "flat_levels picatinny_rail_screw_9 = 1 (hand)",
+      "flat_levels barrel = 4 (hand)",
+      "flat_levels barrel_washer = 1 (hand)",
+      "flat_levels barrel_bumper_impact = 1 (hand)",
+      "flat_levels battery_bumper = 1 (hand)",
+      "flat_levels barrel_key = 1 (hand)",
+      "flat_levels muzzle_brake = 2 (hand)",
+      "flat_levels muzzle_brake_washer1 = 3 (hand)",
+      "flat_levels muzzle_brake_washer2 = 3 (hand)",
+      "flat_levels screw_15 = 3 (hand)",
+      "flat_levels screw_16 = 3 (hand)",
+      "flat_levels bolt = 3 (hand)",
+      "flat_levels bolt_carrier = 4 (hand)",
+      "flat_levels bolt_carrier_pin1 = 2 (hand)",
+      "flat_levels bolt_carrier_pin2 = 2 (hand)",
+      "flat_levels bolt_carrier_pin3 = 2 (hand)",
+      "flat_levels bolt_latch = 3 (hand)",
+      "flat_levels bolt_latch_pin = 2 (hand)",
+      "flat_levels bolt_latch_spring = 2 (hand)",
+      "flat_levels bolt_spring = 2 (hand)",
+      "flat_levels cam_pin_complete = 2 (hand)",
+      "flat_levels cam_pin_pin = 2 (hand)",
+      "flat_levels ejector = 2 (hand)",
+      "flat_levels ejector_pin = 2 (hand)",
+      "flat_levels ejector_spring = 2 (hand)",
+      "flat_levels extractor = 2 (hand)",
+      "flat_levels extractor_plunger = 2 (hand)",
+      "flat_levels extractor_spring = 2 (hand)",
+      "flat_levels firing_pin = 2 (hand)",
+      "flat_levels firing_pin_extension = 2 (hand)",
+      "flat_levels firing_pin_extension_spring = 2 (hand)",
+      "flat_levels firing_pin_pin1 = 2 (hand)",
+      "flat_levels firing_pin_pin2 = 2 (hand)",
+      "flat_levels accelerator = 2 (hand)",
+      "flat_levels accelerator_rod = 2 (hand)",
+      "flat_levels accelerator_spring = 2 (hand)",
+      "flat_levels accelerator_spring_screw = 2 (hand)",
+      "flat_levels sear = 2 (hand)",
+      "flat_levels sear_spring = 2 (hand)",
+      "flat_levels sear_lever = 2 (hand)",
+      "flat_levels coking_lever_spring = 2 (hand)",
+      "flat_levels coking_lever_spring_part = 2 (hand)",
+      "flat_levels charging_handle = 5 (hand)",
+      "flat_levels main_spring_buffer = 1 (hand)",
+      "flat_levels transfer_bar_pin = 1 (hand)",
+      "flat_levels transfer_bar_spring = 1 (hand)",
+      "flat_levels spring_pin = 1 (hand)",
+      "flat_levels safity_detent = 1 (hand)",
+      "flat_levels safity_spring = 1 (hand)",
+      "flat_levels disconnector = 1 (hand)",
+      "flat_levels disconnector_spring = 1 (hand)",
+      "flat_levels trigger_spring = 1 (hand)",
+      "flat_levels trigger_spring_part = 1 (hand)",
+      "flat_levels trigger = 4 (hand)",
+      "flat_levels pistol_grip_stock = 0 (hand)",
+      "flat_levels pistol_grip_stock_screw = 1 (hand)",
+      "flat_levels pistol_grip_stock_washer = 1 (hand)",
+      "flat_levels recoil_pad = 0 (hand)",
+      "flat_levels screw_12 = 2 (hand)",
+      "flat_levels screw_13 = 2 (hand)",
+      "flat_levels rear_hand_grip1 = 3 (hand)",
+      "flat_levels rear_hand_grip2 = 3 (hand)",
+      "flat_levels rear_hand_nut1 = 2 (hand)",
+      "flat_levels rear_hand_nut2 = 2 (hand)",
+      "flat_levels screw_10 = 2 (hand)",
+      "flat_levels screw_11 = 2 (hand)",
+      "flat_levels lock_knob = 1 (hand)",
+      "flat_levels elevation_collar = 2 (hand)",
+      "flat_levels elevation_screw2 = 2 (hand)",
+      "flat_levels monopod_foot = 1 (hand)",
+      "flat_levels monopod_foot_screw = 2 (hand)",
+      "flat_levels monopod_foot_washer = 2 (hand)",
+      "flat_levels bipod_detent1 = 1 (hand)",
+      "flat_levels bipod_detent2 = 1 (hand)",
+      "flat_levels bipod_leg1 = 1 (hand)",
+      "flat_levels bipod_leg2 = 3 (hand)",
+      "flat_levels bipod_pin1 = 1 (hand)",
+      "flat_levels bipod_pin2 = 1 (hand)",
+      "flat_levels bipod_screw1 = 1 (hand)",
+      "flat_levels bipod_screw2 = 1 (hand)",
+      "flat_levels bipod_shim_bushing1 = 1 (hand)",
+      "flat_levels bipod_shim_bushing2 = 1 (hand)",
+      "flat_levels bipod_spring1 = 1 (hand)",
+      "flat_levels bipod_spring2 = 1 (hand)",
+      "flat_levels bipod_yoke = 2 (hand)",
+      "flat_levels bipod_yoke_pin = 1 (hand)",
+      "flat_levels yoke_mount1 = 2 (hand)",
+      "flat_levels yoke_mount2 = 2 (hand)",
+      "flat_levels yoke_mount_nut1 = 1 (hand)",
+      "flat_levels yoke_mount_nut2 = 1 (hand)",
+      "flat_levels yoke_mount_washer1 = 1 (hand)",
+      "flat_levels yoke_mount_washer2 = 1 (hand)",
+      "flat_levels magazine = 4 (hand)",
+      "flat_levels magazine_floor_plate = 4 (hand)",
+      "flat_levels magazine_fallower = 3 (hand)",
+      "flat_levels carrying_handle = 1 (hand)",
+      "flat_levels carrying_handle_mount = 3 (hand)",
+      "flat_levels carrying_handle_mount_screw = 4 (hand)",
+      "flat_levels carrying_handle_mount_clamp = 3 (hand)",
+      "flat_levels carring_handle_nut = 4 (hand)",
+      "flat_levels carring_handle_pin = 4 (hand)",
+      "flat_levels scope_ring_washer = 3 (hand)",
+      "flat_levels custom_optical_sight = 1 (hand)",
+      "flat_levels screw_1 = 4 (hand)",
+      "flat_levels screw_2 = 4 (hand)",
+      "flat_levels nail_1 = 4 (hand)",
+      "flat_levels nail_2 = 4 (hand)",
+      "flat_levels scope_cover_1 = 0 (hand)",
+      "flat_levels scope_cover_2 = 0 (hand)",
+      "flat_levels carrying_handle_mount_clamp003 = 3 (hand)",
+      "flat_levels carrying_handle_mount_clamp004 = 3 (hand)",
+      "flat_levels scope_ring_1 = 2 (hand)",
+      "flat_levels scope_ring_2 = 2 (hand)"
+    ],
+    "derive_review": [
+      "upper_far meets lower_far in the same colour along 16 of 16 border px and neither can take a step of its own: needs a paint line or a split",
+      "bolt_carrier meets lower_near in the same colour along 75 of 77 border px and neither can take a step of its own: needs a paint line or a split",
+      "bolt_carrier meets upper_near in the same colour along 271 of 325 border px and neither can take a step of its own: needs a paint line or a split",
+      "bipod_yoke meets bipod_leg2 in the same colour along 59 of 61 border px and neither can take a step of its own: needs a paint line or a split",
+      "barrel_key meets upper_near in the same colour along 56 of 56 border px and neither can take a step of its own: needs a paint line or a split",
+      "lower_near meets recoil_pad in the same colour along 201 of 227 border px and neither can take a step of its own: needs a paint line or a split",
+      "lower_near meets upper_near in the same colour along 1714 of 1714 border px and neither can take a step of its own: needs a paint line or a split"
+    ]
+  },
+  "moves": {
+    "custom_optical_sight": [
+      0,
+      -14.673,
+      0
+    ],
+    "screw_1": [
+      0,
+      -14.673,
+      0
+    ],
+    "screw_2": [
+      0,
+      -14.673,
+      0
+    ],
+    "nail_1": [
+      0,
+      -14.673,
+      0
+    ],
+    "nail_2": [
+      0,
+      -14.673,
+      0
+    ],
+    "scope_cover_1": [
+      0,
+      -14.673,
+      0
+    ],
+    "scope_cover_2": [
+      0,
+      -14.673,
+      0
+    ],
+    "carrying_handle_mount_clamp003": [
+      0,
+      -14.673,
+      0
+    ],
+    "carrying_handle_mount_clamp004": [
+      0,
+      -14.673,
+      0
+    ]
+  },
+  "pieces": {
+    "bolt_carrier": [
+      {
+        "name": "charging_handle",
+        "axis": "toward_viewer",
+        "above_cm": 2.9,
+        "cut": true
+      }
+    ],
+    "carrying_handle": [
+      {
+        "name": "carrying_handle_far",
+        "axis": "up",
+        "below_cm": 27.2,
+        "cut": true
+      }
+    ],
+    "upper_receiver_complete": [
+      {
+        "name": "upper_near",
+        "axis": "toward_viewer",
+        "above_cm": 1.0,
+        "cut": true
+      },
+      {
+        "name": "cut2",
+        "axis": "forward",
+        "above_cm": 26.3,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "upper_far",
+        "axis": "toward_viewer",
+        "below_cm": -1.0,
+        "within": {
+          "forward": [
+            -60,
+            26.3
+          ]
+        },
+        "cut": true
+      }
+    ],
+    "lower_receiver_complete": [
+      {
+        "name": "trigger_guard",
+        "axis": "up",
+        "below_cm": 18.5,
+        "within": {
+          "forward": [
+            -14.95,
+            -8.6
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "lower_housing",
+        "axis": "up",
+        "below_cm": 21.7,
+        "within": {
+          "forward": [
+            -20.8,
+            -8.6
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "lower_front",
+        "axis": "up",
+        "below_cm": 21.65,
+        "within": {
+          "forward": [
+            10.8,
+            46
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "cut1",
+        "axis": "up",
+        "above_cm": 22.62,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "lower_magwell",
+        "axis": "toward_viewer",
+        "above_cm": 1.0,
+        "within": {
+          "forward": [
+            -9.0,
+            10.8
+          ],
+          "up": [
+            10,
+            22.62
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "lower_near",
+        "axis": "toward_viewer",
+        "above_cm": 1.0,
+        "cut": true
+      },
+      {
+        "name": "cut2",
+        "axis": "forward",
+        "above_cm": 26.3,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "lower_far",
+        "axis": "toward_viewer",
+        "below_cm": -1.0,
+        "within": {
+          "forward": [
+            -60,
+            26.3
+          ]
+        },
+        "cut": true
+      }
+    ],
+    "custom_optical_sight": [
+      {
+        "name": "c0",
+        "axis": "forward",
+        "above_cm": -5.26,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "c1",
+        "axis": "forward",
+        "above_cm": -1.86,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "c2",
+        "axis": "forward",
+        "above_cm": 2.76,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "c3",
+        "axis": "forward",
+        "above_cm": 6.19,
+        "within": {
+          "up": [
+            900,
+            901
+          ]
+        },
+        "cut": true
+      },
+      {
+        "name": "scope_ring_1",
+        "axis": "forward",
+        "above_cm": -5.26,
+        "within": {
+          "forward": [
+            -5.26,
+            -1.86
+          ]
+        }
+      },
+      {
+        "name": "scope_ring_2",
+        "axis": "forward",
+        "above_cm": 2.76,
+        "within": {
+          "forward": [
+            2.76,
+            6.19
+          ]
+        }
+      }
+    ]
+  },
+  "hand_slices": {},
+  "hand_levels": {
+    "lower_near": 2,
+    "lower_magwell": 3,
+    "lower_housing": 1,
+    "lower_front": 1,
+    "trigger_guard": 2,
+    "magazine_catch": 4,
+    "magazine_catch_pin": 2,
+    "midlock_assembly_pin": 2,
+    "safety": 4,
+    "magazine_catch_pin004": 2,
+    "headles_shulder_pin": 1,
+    "transfer_bar": 1,
+    "lower_far": 0,
+    "upper_far": 0,
+    "upper_near": 3,
+    "rear_assembly_pin": 4,
+    "front_sight": 2,
+    "front_sight_catch": 2,
+    "front_sight_catch_pin": 2,
+    "front_sight_pin": 2,
+    "front_sight_spring": 2,
+    "front_sight_spring_part": 2,
+    "rear_sight_aperture": 2,
+    "rear_sight_base_detent": 2,
+    "rear_sight_body": 2,
+    "rear_sight_scale": 2,
+    "rear_sight_scale_screw": 2,
+    "windage_knob": 4,
+    "windage_knob_pin": 2,
+    "windage_screw": 2,
+    "windage_screw_spring": 2,
+    "elevation_screw1": 2,
+    "elevation_screw_spring": 2,
+    "elevation_screw_ball": 2,
+    "elevation_screw_pin": 2,
+    "bipod_spring003": 2,
+    "picatinny_rail": 2,
+    "picatinny_rail_screw_1": 1,
+    "picatinny_rail_screw_2": 1,
+    "picatinny_rail_screw_3": 1,
+    "picatinny_rail_screw_4": 1,
+    "picatinny_rail_screw_5": 1,
+    "picatinny_rail_screw_6": 1,
+    "picatinny_rail_screw_7": 1,
+    "picatinny_rail_screw_8": 1,
+    "picatinny_rail_screw_9": 1,
+    "barrel": 4,
+    "barrel_washer": 1,
+    "barrel_bumper_impact": 1,
+    "battery_bumper": 1,
+    "barrel_key": 1,
+    "muzzle_brake": 2,
+    "muzzle_brake_washer1": 3,
+    "muzzle_brake_washer2": 3,
+    "screw_15": 3,
+    "screw_16": 3,
+    "bolt": 3,
+    "bolt_carrier": 4,
+    "bolt_carrier_pin1": 2,
+    "bolt_carrier_pin2": 2,
+    "bolt_carrier_pin3": 2,
+    "bolt_latch": 3,
+    "bolt_latch_pin": 2,
+    "bolt_latch_spring": 2,
+    "bolt_spring": 2,
+    "cam_pin_complete": 2,
+    "cam_pin_pin": 2,
+    "ejector": 2,
+    "ejector_pin": 2,
+    "ejector_spring": 2,
+    "extractor": 2,
+    "extractor_plunger": 2,
+    "extractor_spring": 2,
+    "firing_pin": 2,
+    "firing_pin_extension": 2,
+    "firing_pin_extension_spring": 2,
+    "firing_pin_pin1": 2,
+    "firing_pin_pin2": 2,
+    "accelerator": 2,
+    "accelerator_rod": 2,
+    "accelerator_spring": 2,
+    "accelerator_spring_screw": 2,
+    "sear": 2,
+    "sear_spring": 2,
+    "sear_lever": 2,
+    "coking_lever_spring": 2,
+    "coking_lever_spring_part": 2,
+    "charging_handle": 5,
+    "main_spring_buffer": 1,
+    "transfer_bar_pin": 1,
+    "transfer_bar_spring": 1,
+    "spring_pin": 1,
+    "safity_detent": 1,
+    "safity_spring": 1,
+    "disconnector": 1,
+    "disconnector_spring": 1,
+    "trigger_spring": 1,
+    "trigger_spring_part": 1,
+    "trigger": 4,
+    "pistol_grip_stock": 0,
+    "pistol_grip_stock_screw": 1,
+    "pistol_grip_stock_washer": 1,
+    "recoil_pad": 0,
+    "screw_12": 2,
+    "screw_13": 2,
+    "rear_hand_grip1": 3,
+    "rear_hand_grip2": 3,
+    "rear_hand_nut1": 2,
+    "rear_hand_nut2": 2,
+    "screw_10": 2,
+    "screw_11": 2,
+    "lock_knob": 1,
+    "elevation_collar": 2,
+    "elevation_screw2": 2,
+    "monopod_foot": 1,
+    "monopod_foot_screw": 2,
+    "monopod_foot_washer": 2,
+    "bipod_detent1": 1,
+    "bipod_detent2": 1,
+    "bipod_leg1": 1,
+    "bipod_leg2": 3,
+    "bipod_pin1": 1,
+    "bipod_pin2": 1,
+    "bipod_screw1": 1,
+    "bipod_screw2": 1,
+    "bipod_shim_bushing1": 1,
+    "bipod_shim_bushing2": 1,
+    "bipod_spring1": 1,
+    "bipod_spring2": 1,
+    "bipod_yoke": 2,
+    "bipod_yoke_pin": 1,
+    "yoke_mount1": 2,
+    "yoke_mount2": 2,
+    "yoke_mount_nut1": 1,
+    "yoke_mount_nut2": 1,
+    "yoke_mount_washer1": 1,
+    "yoke_mount_washer2": 1,
+    "magazine": 4,
+    "magazine_floor_plate": 4,
+    "magazine_fallower": 3,
+    "carrying_handle": 1,
+    "carrying_handle_mount": 3,
+    "carrying_handle_mount_screw": 4,
+    "carrying_handle_mount_clamp": 3,
+    "carring_handle_nut": 4,
+    "carring_handle_pin": 4,
+    "scope_ring_washer": 3,
+    "custom_optical_sight": 1,
+    "screw_1": 4,
+    "screw_2": 4,
+    "nail_1": 4,
+    "nail_2": 4,
+    "scope_cover_1": 0,
+    "scope_cover_2": 0,
+    "carrying_handle_mount_clamp003": 3,
+    "carrying_handle_mount_clamp004": 3,
+    "scope_ring_1": 2,
+    "scope_ring_2": 2
+  }
+}

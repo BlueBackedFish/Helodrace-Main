@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M107: graph-modded semi-automatic anti-materiel rifle, new to the mod and drawn from the World of Guns model (ArtSource/M107Vector). -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M107_Weapon</defName>
+    <label>M107</label>
+    <description>A semi-automatic rifle that fires the 12.7mm heavy machine gun cartridge from a ten-round magazine. The barrel slides back with the bolt and a large muzzle brake turns the gas aside, so one soldier can bear the recoil. It is meant for vehicles, radars and munitions as much as for people, at ranges no ordinary sniper rifle reaches, but it is long, slow to bring to bear and nearly as heavy as a machine gun.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the rifle is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M107/HDG_M107_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.5,1.5)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponTags>
+      <li>HD_ModernWarWeapon</li>
+      <li>HD_ModernAntiMateriel</li>
+    </weaponTags>
+    <statBases>
+      <WorkToMake>90000</WorkToMake>
+      <!-- 28.5 lb with the scope and an empty magazine (TM 9-1005-239-10). -->
+      <Mass>12.9</Mass>
+      <MaxHitPoints>100</MaxHitPoints>
+      <AccuracyTouch>0.22</AccuracyTouch>
+      <AccuracyShort>0.48</AccuracyShort>
+      <AccuracyMedium>0.86</AccuracyMedium>
+      <AccuracyLong>0.90</AccuracyLong>
+      <RangedWeapon_Cooldown>2.4</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>190</Steel>
+      <HD_GeneralMachinePart>16</HD_GeneralMachinePart>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <!-- The rifle had to be accurate with Mk 211 Mod 0, its service load against materiel. -->
+        <defaultProjectile>HD_Bullet_12799MK211_Proj</defaultProjectile>
+        <warmupTime>3.2</warmupTime>
+        <range>54.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>11</power>
+        <cooldownTime>3</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M107</defName>
+    <label>M107</label>
+    <weapon>HD_Gun_M107_Weapon</weapon>
+    <family>M107</family>
+    <roundsPerMinute>200</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>14</recoilImpulse>
+      <muzzleRise>7</muzzleRise>
+      <aimSpeed>30</aimSpeed>
+      <aimStability>60</aimStability>
+      <mechanicalPrecision>66</mechanicalPrecision>
+      <momentOfInertia>0.3</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.38</receiverLengthMeters>
+      <naturalSupport>0.1</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- 19.0 cm: the bolt face clears the head of the next cartridge (dimensions.json, estimated on the model). -->
+    <carrierTravel>457</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12799</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>49.8,241.5</casingSize>
+    <casingSourceRect>233,188,46,223</casingSourceRect>
+    <!-- Between the barrel (10) and the bolt carrier (11): seen only through the open port. -->
+    <chamberLayer>10.5</chamberLayer>
+    <loadRoundLayer>10.4</loadRoundLayer>
+    <!-- Service loads (TM 9-1005-239-10; its saboted rounds are barred from this barrel). Art at 2.22 px/mm. -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_12799MK211_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799MK211</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
+      <li><projectile>HD_Bullet_12799M8_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M8</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
+      <li><projectile>HD_Bullet_12799M20_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M20</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
+      <li><projectile>HD_Bullet_12799M2Ball_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M2</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
+      <li><projectile>HD_Bullet_12799M1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M1</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
+      <li><projectile>HD_Bullet_12799M17_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M17</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
+    </loadRounds>
+    <!-- Mk 211 Mod 0 from the 29-inch barrel: 43.5 g at 853 m/s, 15.8 kJ. -->
+    <cartridge>
+      <boreMm>12.7</boreMm>
+      <energy>8.9</energy>
+      <velocityMs>798</velocityMs>
+      <bulletLengthMm>58</bulletLengthMm>
+    </cartridge>
+    <slotGroups>
+      <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li></slots></li>
+      <li><key>upper</key><slots><li>upper_receiver</li><li>bolt</li><li>recoil_spring</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li></slots></li>
+      <li><key>furniture</key><slots><li>stock</li><li>monopod</li><li>bipod</li><li>carry_handle</li></slots></li>
+      <li><key>rail</key><slots><li>top_rail</li><li>optic</li><li>magnifier</li></slots></li>
+    </slotGroups>
+    <inspectPoses>
+      <li>
+        <slot>bolt</slot>
+        <fades><li>upper_receiver</li><li>top_rail</li></fades>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>recoil_spring</slot>
+        <fades><li>upper_receiver</li><li>lower_receiver</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades><li>lower_receiver</li></fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades><li>upper_receiver</li><li>lower_receiver</li><li>top_rail</li><li>bipod</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>magazine</slot>
+        <moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.7</fraction></li></moves>
+      </li>
+    </inspectPoses>
+    <defaultParts>
+      <li>HDG_M107_LowerReceiver</li>
+      <li>HDG_M107_UpperReceiver</li>
+      <li>HDG_M107_TopRail</li>
+      <li>HDG_M107_Barrel</li>
+      <li>HDG_M107_MuzzleBrake</li>
+      <li>HDG_M107_BoltCarrier</li>
+      <li>HDG_M107_MainSpring</li>
+      <li>HDG_M107_TriggerGroup</li>
+      <li>HDG_M107_PistolGrip</li>
+      <li>HDG_M107_Butt</li>
+      <li>HDG_M107_Monopod</li>
+      <li>HDG_M107_Bipod</li>
+      <li>HDG_M107_Magazine_10</li>
+      <li>HDG_M107_CarryHandle</li>
+      <li>HDG_M107_Optic_Scope</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

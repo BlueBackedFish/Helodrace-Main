@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M107_Weapon.label>M107</HD_Gun_M107_Weapon.label>
+  <HD_Gun_M107_Weapon.description>12.7mm 중기관총탄을 10발 탄창으로 쏘는 반자동 소총입니다. 총열이 노리쇠와 함께 뒤로 밀리고 커다란 제퇴기가 가스를 옆으로 흘려보내, 병사 혼자서도 반동을 견딜 수 있습니다. 사람만이 아니라 차량과 레이더, 쌓아 둔 탄약까지 노리는 총이며 보통 저격소총이 닿지 않는 거리에서 씁니다. 그만큼 길고 겨누는 데 오래 걸리며, 무게도 기관총에 가깝습니다.</HD_Gun_M107_Weapon.description>
+  <HD_Gun_M107_Weapon.tools.0.label>개머리판</HD_Gun_M107_Weapon.tools.0.label>
+</LanguageData>
