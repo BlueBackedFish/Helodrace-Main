@@ -56,7 +56,7 @@
       </li>
     </tools>
     <modExtensions>
-      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>1</HD_Turning></requirements></li>
       <!-- One round over the lowered breechblock after every shot, the hammer set by hand before and after. -->
       <li Class="Helodrace.PersonalMagazineExtension">
         <capacity>1</capacity>
@@ -109,6 +109,7 @@
       <energy>1.23</energy>
       <velocityMs>382</velocityMs>
       <bulletLengthMm>28</bulletLengthMm>
+      <blackPowder>true</blackPowder>
     </cartridge>
     <defaultParts>
       <li>HDG_M1874_Body</li>

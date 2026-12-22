@@ -71,7 +71,7 @@ THING = '''<?xml version="1.0" encoding="utf-8"?>
       </li>
     </tools>
     <modExtensions>
-      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>1</HD_Turning></requirements></li>
       <!-- One round over the lowered breechblock after every shot, the hammer set by hand before and after. -->
       <li Class="Helodrace.PersonalMagazineExtension">
         <capacity>1</capacity>
@@ -123,6 +123,7 @@ def main():
     text = sub(text, r"<energy>[^<]*</energy>", "<energy>%.2f</energy>" % (2215 / 1806))
     text = sub(text, r"<velocityMs>[^<]*</velocityMs>", "<velocityMs>%.0f</velocityMs>" % (411 / (30 / 20) ** 0.18))
     text = sub(text, r"(?<=ProceduralGunfire\.xml\))\. -->\n    <cartridge>", ", carried back to a 20-inch barrel. -->\n    <cartridge>")
+    text = sub(text, r"      <bulletLengthMm>28</bulletLengthMm>\n", "      <bulletLengthMm>28</bulletLengthMm>\n      <blackPowder>true</blackPowder>\n")
     text = sub(text, r"    <!-- Animation-only legacy gun:[^\n]*\n", "    <!-- Animation-only gun: one body part plus the falling breechblock, nothing to swap at the bench. -->\n")
     text = sub(text, r"    <!-- The [^\n]*travel_cm[^\n]*\n", "    <!-- Nothing slides: the breechblock is dropped by the loading clip. -->\n")
     # case 2.105 in long, drawn from HD_Shell_4570 (34 x 116 px of art)

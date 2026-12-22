@@ -68,6 +68,7 @@
 | `HD_Gun_M1A1Carbine_Weapon` | M1A1 카빈 | .30 Carbine | 18" | 맨 총구 | 가스 반자동, 순환 750(M2와 같은 기구) |
 | `HD_Gun_M2Carbine_Weapon` | M2 카빈 | .30 Carbine | 18" | 맨 총구 | 가스 750 |
 | `HD_Gun_M1Garand_Weapon` | M1 하트웰 (M1 개런드) | .30-06 M2 | 24" | 맨 총구 | 가스 반자동, 순환 약 600(추정) |
+| `HD_Gun_M1941_Weapon` | M1941 소총 (존슨 M1941) | .30-06 M2 | 22" | 맨 총구 | 쇼트 리코일 반자동, 순환 약 600(추정) |
 | `HD_Gun_M1D_Weapon` | M1D | .30-06 M2 | 24" | 원뿔형 | 가스 반자동, 순환 약 600(추정) |
 | `HD_Gun_M1918A2HAR_Weapon` | M1918A2 HAR (BAR) | .30-06 M2 | 24" | 원뿔형 | 가스, 고속 550 |
 | `HD_Gun_M1919A6LMG_Weapon` | M1919A6 | .30-06 M1 | 24" | 원뿔형 | 반동 500 |
@@ -76,18 +77,24 @@
 | `HD_Gun_M1903A4_Weapon` | 그레이록 M1903A4 | .30-06 M2 | 24" | 맨 총구 | 볼트 |
 | `HD_Gun_M40_Weapon` | M40 | 7.62 M80 | 24" | 맨 총구 | 볼트 |
 | `HD_Gun_MK22_Weapon` | MK22 MRAD (바렛 MRAD) | .300 노르마 매그넘 | 26" | 제퇴기 | 볼트 |
+| `HD_Gun_MK22_Weapon` (구경 교체) | MK22 MRAD (바렛 MRAD) | .338 노르마 매그넘 / 7.62×51 | 27" / 20" | 제퇴기 | 볼트 |
 | `HD_Gun_M107_Weapon` | M107 (바렛 M107) | 12.7×99 Mk 211 | 29" | 2실식 제퇴기 | 쇼트 리코일 반자동 |
 | `HD_Gun_M1903Pedersen_Weapon` | M1903 휘트모어 장치 (페더슨 장치) | .30-18 Auto | 24" | 맨 총구 | 블로우백 반자동, 순환 약 600(추정) |
 | `HD_Gun_KragJorgensen_Weapon` | 그레이록 M1892 (크라그-요르겐센) | .30-40 Krag | 30" | 맨 총구 | 볼트 |
 | `HD_Gun_WinMNinetyFive_Weapon` | 프런티어 암스 M1895 (윈체스터 1895) | .30-40 Krag | 28" | 맨 총구 | 레버 |
 | `HD_Gun_M1897_Weapon` | 프런티어 암스 M1897 (윈체스터 1897 트렌치건) | 12ga 00 벅 | 20" | 맨 총구 | 펌프 |
+| `HD_Gun_Auto5_Weapon` | 오토-5 산탄총 (브라우닝 오토-5) | 12ga 00 벅 | 26.9" | 맨 총구 | 롱 리코일 반자동 |
+| `HD_Gun_M870_Weapon` | M870 산탄총 (레밍턴 870) | 12ga 00 벅 | 20" | 맨 총구 | 펌프 |
+| `HD_Gun_M500_Weapon` | M500 산탄총 (모스버그 500) | 12ga 00 벅 | 20" | 맨 총구 | 펌프 |
 | `HD_Gun_WinM1887_Weapon` | 프런티어 암스 M1887 (윈체스터 1887) | 12ga 흑색화약 00 벅 | 30" | 맨 총구 | 레버 |
 | `HD_Gun_ColtSAA_Weapon` | 아이언팽 SAA (콜트 SAA) | .45 Colt | 7.5" | 맨 총구 | 싱글 액션 |
 | `HD_Gun_ColtArmyModel1860_Weapon` | 아이언팽 M1860 아미 (콜트 1860 아미) | .44 뇌관식 | 8" | 맨 총구 | 싱글 액션 |
 | `HD_Gun_SWModelThree_Weapon` | W&M 모델 3 (S&W 모델 3) | .44 Russian | 6.5" | 맨 총구 | 싱글 액션 |
 | `HD_Gun_Henry_Weapon` | 헨리 소총 | .44 Henry | 24" | 맨 총구 | 레버 |
+| `HD_Gun_WinM1873_Weapon` | 프런티어 암스 M1873 (윈체스터 1873) | .44-40 흑색화약 | 24" | 맨 총구 | 레버 |
 | `HD_Gun_SprMOne_Weapon` | 그레이록 M1861 (스프링필드 1861) | .58 미니에 | 40" | 맨 총구 | 전강식 |
 | `HD_Gun_SprMThreeHigh_Weapon` | 그레이록 M1873 (스프링필드 1873 트랩도어) | .45-70 | 32.6" | 맨 총구 | 단발 |
+| `HD_Gun_M1874_Weapon` | M1874 버팔로 소총 (샤프스 1874) | .45-70 | 30" | 맨 총구 | 단발 |
 | `HD_Gun_M1917HMG_TurretGun` | M1917(A1) 수랭식 중기관총 | .30-06 M1 | 24" | 원뿔형 | 반동 500 |
 | `HD_Gun_M2HB_TurretGun` | M2HB | .50 BMG M8 | 45" | 맨 총구 | 반동 500 |
 | `HD_Gun_CrowsII` | CROWS II M2HB QCB | .50 BMG M8 | 45" | 맨 총구 | 반동 500 |

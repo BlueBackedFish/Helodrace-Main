@@ -131,8 +131,8 @@
     <!-- HDG_Cartridge_12ga_00Buck (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>18.5</boreMm>
-      <energy>1.45</energy>
-      <velocityMs>404</velocityMs>
+      <energy>1.42</energy>
+      <velocityMs>380</velocityMs>
       <bulletLengthMm>8.4</bulletLengthMm>
     </cartridge>
     <slotGroups>

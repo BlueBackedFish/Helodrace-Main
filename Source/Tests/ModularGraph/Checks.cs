@@ -1189,11 +1189,13 @@ public sealed partial class Checks : GameComponent
             // action is worked by a Cycle clip after each shot.
             var legacyFrames = DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => !f.moddable).Select(f => f.defName).OrderBy(n => n).ToList();
             string[] manualFrames = { "HDG_Frame_Henry", "HDG_Frame_KragJorgensen", "HDG_Frame_M1897", "HDG_Frame_WinM1887",
-                "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M40", "HDG_Frame_WinMNinetyFive", "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh" };
+                "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M40", "HDG_Frame_WinMNinetyFive", "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh",
+                "HDG_Frame_WinM1873", "HDG_Frame_M1874" };
             // Single shots load after every shot and have nothing to work between shots.
-            string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh" };
+            string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh", "HDG_Frame_M1874" };
             Check(legacyFrames.SequenceEqual(new[] { "HDG_Frame_M1918A2HAR", "HDG_Frame_M1919A6LMG", "HDG_Frame_M1A1Carbine", "HDG_Frame_M1A1SMG",
-                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M1903Pedersen", "HDG_Frame_M1Rifle", "HDG_Frame_M1D" }.Concat(manualFrames).OrderBy(n => n)),
+                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M1903Pedersen", "HDG_Frame_M1Rifle", "HDG_Frame_M1D",
+                    "HDG_Frame_M1941", "HDG_Frame_Auto5" }.Concat(manualFrames).OrderBy(n => n)),
                 "Animation-only legacy guns: " + string.Join(", ", legacyFrames));
             foreach (string legacy in legacyFrames)
             {

@@ -187,6 +187,24 @@
   <HD_Make_Gun_M107_Weapon.label>M107 제작</HD_Make_Gun_M107_Weapon.label>
   <HD_Make_Gun_M107_Weapon.description>M107을 제작합니다.</HD_Make_Gun_M107_Weapon.description>
   <HD_Make_Gun_M107_Weapon.jobString>M107 제작 중.</HD_Make_Gun_M107_Weapon.jobString>
+  <HD_Make_Gun_WinM1873_Weapon.label>프론티어 암즈 M1873 제작</HD_Make_Gun_WinM1873_Weapon.label>
+  <HD_Make_Gun_WinM1873_Weapon.description>프론티어 암즈 M1873을 제작합니다.</HD_Make_Gun_WinM1873_Weapon.description>
+  <HD_Make_Gun_WinM1873_Weapon.jobString>프론티어 암즈 M1873 제작 중.</HD_Make_Gun_WinM1873_Weapon.jobString>
+  <HD_Make_Gun_M1874_Weapon.label>M1874 버팔로 소총 제작</HD_Make_Gun_M1874_Weapon.label>
+  <HD_Make_Gun_M1874_Weapon.description>M1874 버팔로 소총을 제작합니다.</HD_Make_Gun_M1874_Weapon.description>
+  <HD_Make_Gun_M1874_Weapon.jobString>M1874 버팔로 소총 제작 중.</HD_Make_Gun_M1874_Weapon.jobString>
+  <HD_Make_Gun_M1941_Weapon.label>M1941 소총 제작</HD_Make_Gun_M1941_Weapon.label>
+  <HD_Make_Gun_M1941_Weapon.description>M1941 소총을 제작합니다.</HD_Make_Gun_M1941_Weapon.description>
+  <HD_Make_Gun_M1941_Weapon.jobString>M1941 소총 제작 중.</HD_Make_Gun_M1941_Weapon.jobString>
+  <HD_Make_Gun_Auto5_Weapon.label>오토-5 산탄총 제작</HD_Make_Gun_Auto5_Weapon.label>
+  <HD_Make_Gun_Auto5_Weapon.description>오토-5 산탄총을 제작합니다.</HD_Make_Gun_Auto5_Weapon.description>
+  <HD_Make_Gun_Auto5_Weapon.jobString>오토-5 산탄총 제작 중.</HD_Make_Gun_Auto5_Weapon.jobString>
+  <HD_Make_Gun_M870_Weapon.label>M870 산탄총 제작</HD_Make_Gun_M870_Weapon.label>
+  <HD_Make_Gun_M870_Weapon.description>M870 산탄총을 제작합니다.</HD_Make_Gun_M870_Weapon.description>
+  <HD_Make_Gun_M870_Weapon.jobString>M870 산탄총 제작 중.</HD_Make_Gun_M870_Weapon.jobString>
+  <HD_Make_Gun_M500_Weapon.label>M500 산탄총 제작</HD_Make_Gun_M500_Weapon.label>
+  <HD_Make_Gun_M500_Weapon.description>M500 산탄총을 제작합니다.</HD_Make_Gun_M500_Weapon.description>
+  <HD_Make_Gun_M500_Weapon.jobString>M500 산탄총 제작 중.</HD_Make_Gun_M500_Weapon.jobString>
   <HD_Make_Gun_M60E3_Weapon.label>M60E3 다목적기관총 제작</HD_Make_Gun_M60E3_Weapon.label>
   <HD_Make_Gun_M60E3_Weapon.description>고급 총기 부품으로 M60E3 다목적기관총을 제작합니다.</HD_Make_Gun_M60E3_Weapon.description>
   <HD_Make_Gun_M60E3_Weapon.jobString>M60E3 다목적기관총 제작 중.</HD_Make_Gun_M60E3_Weapon.jobString>

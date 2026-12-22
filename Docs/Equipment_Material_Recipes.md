@@ -78,6 +78,12 @@ DefenTech IIIA는 플라스틸 30을 아라미드 30으로, IronHide IV는 플�
 | `HD_Make_Gun_M40_Weapon` | `HD_GeneralMachinePart` 8 + `HD_CarbonSteel` 70 + `WoodLog` 15 |
 | `HD_Make_Gun_MK22_Weapon` | `HD_GeneralMachinePart` 14 + `HD_CarbonSteel` 90 |
 | `HD_Make_Gun_M107_Weapon` | `HD_GeneralMachinePart` 16 + `HD_CarbonSteel` 190 + `HD_PressComponent` 6 |
+| `HD_Make_Gun_WinM1873_Weapon` | `HD_GeneralMachinePart` 5 + `HD_CarbonSteel` 80 + `WoodLog` 20 |
+| `HD_Make_Gun_M1874_Weapon` | `HD_GeneralMachinePart` 3 + `HD_CarbonSteel` 75 + `WoodLog` 20 |
+| `HD_Make_Gun_M1941_Weapon` | `HD_GeneralMachinePart` 9 + `HD_CarbonSteel` 105 + `WoodLog` 20 + `HD_PressComponent` 3 |
+| `HD_Make_Gun_Auto5_Weapon` | `HD_GeneralMachinePart` 7 + `HD_CarbonSteel` 95 + `WoodLog` 20 + `HD_PressComponent` 3 |
+| `HD_Make_Gun_M870_Weapon` | `HD_GeneralMachinePart` 6 + `HD_CarbonSteel` 80 + `WoodLog` 15 |
+| `HD_Make_Gun_M500_Weapon` | `HD_GeneralMachinePart` 5 + `HD_CarbonSteel` 60 |
 | `HD_Make_Gun_M60E3_Weapon` | `HD_GeneralMachinePart` 12 + `HD_CarbonSteel` 105 + `HD_PressComponent` 6 |
 | `HD_Gun_ColtSAA_Weapon` | `Steel` 30 + `HD_GeneralMachinePart` 2 |
 | `HD_Gun_ColtArmyModel1860_Weapon` | `Steel` 28 + `HD_GeneralMachinePart` 1 |
