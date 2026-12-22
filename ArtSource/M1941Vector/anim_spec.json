@@ -1,0 +1,536 @@
+{
+  "family": "M1941",
+  "weapon": "HD_Gun_M1941_Weapon",
+  "def_file": "Defs/GreatWar/ModularGraph/GraphWeapons_M1941.xml",
+  "out_dir": "Defs/GreatWar/ModularGraph",
+  "kind": "rifle",
+  "travel_cm": 14.3,
+  "travel_source": "from the closed handle to the rear end of the handle slot on the model (no published bolt travel found)",
+  "action": "gas",
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 10,
+  "mass_kg": 4.31,
+  "magazine_kg": 0.1,
+  "action_note": "really short recoil; the engine has no recoiling barrel, and only a gas-driven part holds the bolt open on an empty magazine",
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_3006_M2Ball",
+    "casingMoteDef": "HD_Mote_Shell3006_Mote",
+    "barrelInches": "22",
+    "roundsPerMinute": "600"
+  },
+  "text": {
+    "weapon_label": "M1941 rifle",
+    "body_label": "M1941 rifle",
+    "body_desc": "A recoil-operated semi-automatic rifle with an eight-lug rotating bolt. The 22-inch barrel slides back a short way inside a perforated jacket to unlock it. The action is parkerized, the bolt is polished steel, and the stock and forend are walnut.",
+    "mag_label": "M1941 rotary magazine",
+    "mag_desc": "Fixed ten-round rotary magazine in a rounded housing ahead of the trigger. A spring-loaded cover closes its loading port on the right side, where lips cut in the receiver take the five-round clip of the M1903.",
+    "ko_weapon_label": "M1941 소총",
+    "ko_body_label": "M1941 소총",
+    "ko_body_desc": "폐쇄돌기 여덟 개짜리 회전 노리쇠를 쓰는 반동식 반자동 소총입니다. 22인치 총열이 구멍 뚫린 덮개 안에서 조금 물러나며 노리쇠를 풉니다. 기관부는 파커라이징 처리했고 노리쇠는 연마한 강철이며, 개머리판과 앞총대는 호두나무입니다.",
+    "ko_mag_label": "M1941 회전식 탄창",
+    "ko_mag_desc": "방아쇠 앞쪽의 둥근 몸체에 고정된 10발들이 회전식 탄창입니다. 오른쪽 장전구는 용수철 덮개가 막고 있으며, 기관부에 깎아 낸 홈에 M1903용 5발 클립을 끼웁니다."
+  },
+  "points_source": "canvas points of the traced drawing",
+  "wog": {
+    "svg": "ArtSource/M1941Vector/wog/m1941_traced.svg",
+    "dims": "ArtSource/M1941Vector/wog/m1941_traced_dimensions.json",
+    "model": "johnson_m1941",
+    "note": "drawing traced from the World of Guns model (wog_auto.py build)"
+  },
+  "length_cm": 115.35,
+  "length_source": "WOG model scaled to the published 22-inch barrel, butt to muzzle (published 116.5 cm)",
+  "span_kra": [
+    100,
+    2873.7
+  ],
+  "bore_kra_y": 179,
+  "points_kra": {
+    "muzzle": [
+      2873.7,
+      179
+    ],
+    "ejection_port": [
+      1350,
+      172
+    ],
+    "chamber": [
+      1440,
+      179
+    ],
+    "magwell": [
+      1338,
+      235
+    ],
+    "firing_hand": [
+      735,
+      290
+    ],
+    "support_hand": [
+      1690,
+      262
+    ],
+    "handle": [
+      1430,
+      190
+    ],
+    "load": [
+      1338,
+      235
+    ]
+  },
+  "parts": {
+    "fixed_1": {
+      "shapes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "draw_kra": [
+        {
+          "rect": [
+            1545,
+            141,
+            490,
+            12
+          ],
+          "fill": "#1e1f21"
+        },
+        {
+          "rect": [
+            1058,
+            169,
+            150,
+            18
+          ],
+          "fill": "#1e1f21"
+        }
+      ],
+      "note": "dark strips: the inside of the jacket behind its top row of holes, and of the receiver behind the handle slot"
+    },
+    "bolt": {
+      "shapes": [
+        11,
+        12,
+        13
+      ],
+      "motion": "BoltCarrier"
+    },
+    "fixed_2": {
+      "shapes": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    "sling_loop_front": {
+      "shapes": [
+        23
+      ],
+      "motion": "SlingSwivel",
+      "pivot_kra": [
+        2031.0,
+        259.3
+      ]
+    },
+    "sling_loop_rear": {
+      "shapes": [
+        24
+      ],
+      "motion": "SlingSwivel",
+      "pivot_kra": [
+        310.4,
+        474.1
+      ]
+    },
+    "fixed_3": {
+      "shapes": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "trigger": {
+      "shapes": [
+        36
+      ],
+      "motion": "Trigger",
+      "pivot_kra": [
+        888.3,
+        263.2
+      ],
+      "note": "the trigger pin on the model"
+    },
+    "fixed_4": {
+      "shapes": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ]
+    },
+    "bolt_handle": {
+      "shapes": [
+        52,
+        53
+      ],
+      "motion": "BoltCarrier"
+    },
+    "magazine": {
+      "shapes": [
+        60,
+        61
+      ],
+      "fixed": true,
+      "note": "the spring-loaded cover of the loading port; the magazine itself is fixed_5"
+    },
+    "fixed_5": {
+      "shapes": [
+        62
+      ],
+      "draw_kra": [
+        {
+          "rect": [
+            1448.5,
+            193,
+            20,
+            5.5
+          ],
+          "fill": "#3c3e41"
+        },
+        {
+          "rect": [
+            1443.5,
+            244,
+            14.5,
+            16
+          ],
+          "fill": "#3c3e41"
+        },
+        {
+          "circle": [
+            1839.3,
+            238.6,
+            7.2
+          ],
+          "fill": "#313335"
+        }
+      ],
+      "note": "the forend bracket closed where slivers of wood showed; the plug of the forend's cross hole"
+    }
+  },
+  "order": [
+    "fixed_1",
+    "bolt",
+    "fixed_2",
+    "sling_loop_front",
+    "sling_loop_rear",
+    "fixed_3",
+    "trigger",
+    "fixed_4",
+    "bolt_handle",
+    "body",
+    "magazine",
+    "fixed_5"
+  ],
+  "allowGaps": [
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_bolt"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_fixed_2"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_sling_loop_front"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_sling_loop_rear"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_fixed_3"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_trigger"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_fixed_1",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_fixed_2"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_sling_loop_front"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_sling_loop_rear"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_fixed_3"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_trigger"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_bolt",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_sling_loop_front"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_sling_loop_rear"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_fixed_3"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_trigger"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_fixed_2",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_sling_loop_rear"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_fixed_3"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_trigger"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_sling_loop_front",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_fixed_3"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_trigger"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_sling_loop_rear",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_fixed_3",
+      "g_m1941_trigger"
+    ],
+    [
+      "g_m1941_fixed_3",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_fixed_3",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_fixed_3",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_fixed_3",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_fixed_3",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_trigger",
+      "g_m1941_fixed_4"
+    ],
+    [
+      "g_m1941_trigger",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_trigger",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_trigger",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_trigger",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_fixed_4",
+      "g_m1941_bolt_handle"
+    ],
+    [
+      "g_m1941_fixed_4",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_fixed_4",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_fixed_4",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_bolt_handle",
+      "g_m1941_body"
+    ],
+    [
+      "g_m1941_bolt_handle",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_bolt_handle",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_body",
+      "g_m1941_magazine"
+    ],
+    [
+      "g_m1941_body",
+      "g_m1941_fixed_5"
+    ],
+    [
+      "g_m1941_magazine",
+      "g_m1941_fixed_5"
+    ]
+  ],
+  "allowGaps_note": "layers of one drawing: they touch or not as on the model"
+}

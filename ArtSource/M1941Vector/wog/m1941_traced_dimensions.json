@@ -1,0 +1,119 @@
+{
+  "family": "M1941",
+  "canvas_px": [
+    2974,
+    635
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 115.35
+    },
+    "source": "WOG model johnson_m1941 (no published length given)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 59.47,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 115.35,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 179
+  },
+  "assemblies": {
+    "default": [
+      "g_m1941_receiver_inner",
+      "g_m1941_ejector",
+      "g_m1941_bolt",
+      "g_m1941_barrel",
+      "g_m1941_sling_loop_front",
+      "g_m1941_sling_loop_rear",
+      "g_m1941_sling_mounts",
+      "g_m1941_rear_sight",
+      "g_m1941_trigger",
+      "g_m1941_trigger_group",
+      "g_m1941_well",
+      "g_m1941_receiver",
+      "g_m1941_bolt_handle",
+      "g_m1941_stock",
+      "g_m1941_forend",
+      "g_m1941_port_cover",
+      "g_m1941_magazine_body"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_m1941_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_rear_sight": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_bolt": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_bolt_handle": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_forend": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_stock": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_magazine_body": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_sling_mounts": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_sling_loop_front": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_sling_loop_rear": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_port_cover": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_well": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_ejector": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m1941_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}

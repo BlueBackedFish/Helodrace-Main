@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M1941_Body.label>M1941 소총</HDG_M1941_Body.label>
+  <HDG_M1941_Body.description>폐쇄돌기 여덟 개짜리 회전 노리쇠를 쓰는 반동식 반자동 소총입니다. 22인치 총열이 구멍 뚫린 덮개 안에서 조금 물러나며 노리쇠를 풉니다. 기관부는 파커라이징 처리했고 노리쇠는 연마한 강철이며, 개머리판과 앞총대는 호두나무입니다.</HDG_M1941_Body.description>
+
+  <HDG_M1941_Magazine.label>M1941 회전식 탄창</HDG_M1941_Magazine.label>
+  <HDG_M1941_Magazine.description>방아쇠 앞쪽의 둥근 몸체에 고정된 10발들이 회전식 탄창입니다. 오른쪽 장전구는 용수철 덮개가 막고 있으며, 기관부에 깎아 낸 홈에 M1903용 5발 클립을 끼웁니다.</HDG_M1941_Magazine.description>
+</LanguageData>

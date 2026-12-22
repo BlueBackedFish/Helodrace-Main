@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M1941_Weapon.label>M1941 소총</HD_Gun_M1941_Weapon.label>
+  <HD_Gun_M1941_Weapon.description>총열이 물러나는 반동으로 작동하는 반자동 소총입니다. 해병 기습대와 공수부대에 소량 지급되었습니다. 10발들이 회전식 탄창은 오른쪽 장전구에 M1903용 클립을 끼워 채우며, 약실에 탄이 든 채 노리쇠가 닫혀 있어도 장전할 수 있습니다.</HD_Gun_M1941_Weapon.description>
+  <HD_Gun_M1941_Weapon.tools.0.label>개머리판</HD_Gun_M1941_Weapon.tools.0.label>
+</LanguageData>
