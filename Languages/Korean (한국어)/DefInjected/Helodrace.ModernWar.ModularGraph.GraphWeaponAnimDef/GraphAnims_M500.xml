@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDGA_M500_Cycle.label>M500 펌프 조작</HDGA_M500_Cycle.label>
+  <HDGA_M500_ReloadTactical.label>M500 장전</HDGA_M500_ReloadTactical.label>
+  <HDGA_M500_ReloadEmpty.label>M500 빈 총 장전</HDGA_M500_ReloadEmpty.label>
+  <HDGA_M500_ReloadTactical_5.label>M500 짧은 탄창관 장전</HDGA_M500_ReloadTactical_5.label>
+  <HDGA_M500_ReloadEmpty_5.label>M500 짧은 탄창관 빈 총 장전</HDGA_M500_ReloadEmpty_5.label>
+  <HDGA_M500_CheckChamber.label>M500 약실 확인</HDGA_M500_CheckChamber.label>
+</LanguageData>

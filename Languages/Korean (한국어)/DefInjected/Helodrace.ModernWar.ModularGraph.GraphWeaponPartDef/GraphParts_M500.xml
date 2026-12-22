@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M500_Receiver.label>M500 기관부</HDG_M500_Receiver.label>
+  <HDG_M500_Receiver.description>알루미늄을 깎아 만든 기관부입니다. 노리쇠가 강철 총열에 직접 물려 잠기므로 가벼운 합금이 발사 압력을 버틸 필요가 없습니다. 안전장치는 어느 손 엄지로도 닿도록 기관부 뒤쪽 윗면에 달았습니다.</HDG_M500_Receiver.description>
+  <HDG_M500_Bolt.label>M500 노리쇠와 작동봉</HDG_M500_Bolt.label>
+  <HDG_M500_Bolt.description>탄창관 양옆을 지나는 작동봉 두 개로 전방 손잡이와 이어진 강철 노리쇠입니다. 양쪽에서 고르게 당겨 거칠게 다뤄도 비틀려 걸리지 않습니다.</HDG_M500_Bolt.description>
+  <HDG_M500_TriggerGroup.label>M500 방아쇠 뭉치</HDG_M500_TriggerGroup.label>
+  <HDG_M500_TriggerGroup.description>방아쇠와 공이치기, 방아쇠울을 폴리머 틀 하나에 모았습니다. 핀 하나로 기관부에 고정합니다.</HDG_M500_TriggerGroup.description>
+  <HDG_M500_Barrel_20.label>M500 20인치 총열</HDG_M500_Barrel_20.label>
+  <HDG_M500_Barrel_20.description>회색 인산염 피막을 입힌 원통형 강내 총열로, 총구에 단순한 강철 구슬 가늠쇠가 있습니다. 긴 탄창관보다 앞으로 나옵니다.</HDG_M500_Barrel_20.description>
+  <HDG_M500_Barrel_18.label>M500 18.5인치 총열</HDG_M500_Barrel_18.label>
+  <HDG_M500_Barrel_18.description>순찰차와 함선 통로, 계단에서 쓰기 좋은 짧은 원통형 강내 총열입니다. 긴 탄창관은 총구보다 튀어나오므로 5발 탄창관과 함께 씁니다.</HDG_M500_Barrel_18.description>
+  <HDG_M500_Barrel_20_Ghost.label>M500 소총식 가늠쇠 20인치 총열</HDG_M500_Barrel_20_Ghost.label>
+  <HDG_M500_Barrel_20_Ghost.description>슬러그탄 사격에 맞춰 보호대를 두른 높은 가늠쇠를 단 20인치 총열입니다. 기관부 위의 고리형 가늠자와 높이가 맞습니다.</HDG_M500_Barrel_20_Ghost.description>
+  <HDG_M500_Magazine_7.label>M500 7발 탄창관</HDG_M500_Magazine_7.label>
+  <HDG_M500_Magazine_7.description>총열 아래에 놓는 긴 강철관입니다. 앞쪽 나사가 관과 총열을 함께 기관부에 고정합니다.</HDG_M500_Magazine_7.description>
+  <HDG_M500_Magazine_5.label>M500 5발 탄창관</HDG_M500_Magazine_5.label>
+  <HDG_M500_Magazine_5.description>총열 아래에 놓는 기본 강철관입니다. 총구보다 한참 뒤에서 끝나 총 앞쪽이 가볍습니다.</HDG_M500_Magazine_5.description>
+  <HDG_M500_Forend_Ribbed.label>M500 골진 폴리머 손잡이</HDG_M500_Forend_Ribbed.label>
+  <HDG_M500_Forend_Ribbed.description>젖은 장갑을 껴도 미끄러지지 않도록 깊은 골을 판 검은 폴리머 전방 손잡이입니다.</HDG_M500_Forend_Ribbed.description>
+  <HDG_M500_Forend_Wood.label>M500 호두나무 손잡이</HDG_M500_Forend_Wood.label>
+  <HDG_M500_Forend_Wood.description>수렵용 모델에서 가져온 매끈한 호두나무 전방 손잡이입니다. 폴리머 손잡이보다 작동봉을 더 길게 덮습니다.</HDG_M500_Forend_Wood.description>
+  <HDG_M500_Stock_Polymer.label>M500 폴리머 개머리판</HDG_M500_Stock_Polymer.label>
+  <HDG_M500_Stock_Polymer.description>고무 패드를 댄 검은 폴리머 개머리판입니다. 바닷물이나 열대의 습기에도 불어나지 않습니다.</HDG_M500_Stock_Polymer.description>
+  <HDG_M500_Stock_Wood.label>M500 호두나무 개머리판</HDG_M500_Stock_Wood.label>
+  <HDG_M500_Stock_Wood.description>수렵용 모델에서 가져온 호두나무 개머리판으로, 끝에 고무 패드를 댔습니다. 많은 경찰서가 이 개머리판을 단 산탄총을 사들였습니다.</HDG_M500_Stock_Wood.description>
+  <HDG_M500_Stock_PistolGripOnly.label>M500 권총손잡이</HDG_M500_Stock_PistolGripOnly.label>
+  <HDG_M500_Stock_PistolGripOnly.description>개머리판 자리에 볼트로 고정하는 폴리머 권총손잡이입니다. 차 좌석 뒤나 승선 장비 가방에 들어갈 만큼 총이 짧아지지만, 반동을 모두 손목으로 받아야 합니다.</HDG_M500_Stock_PistolGripOnly.description>
+  <HDG_M500_Stock_Tactical.label>M500 권총손잡이 개머리판</HDG_M500_Stock_Tactical.label>
+  <HDG_M500_Stock_Tactical.description>짧은 알루미늄관에 권총손잡이와 카빈식 개머리판을 이었습니다. 전방 손잡이를 조작하는 동안에도 개머리판을 어깨에 단단히 당겨 붙일 수 있습니다.</HDG_M500_Stock_Tactical.description>
+  <HDG_M500_Choke_Breaching.label>M500 문 파쇄용 총구</HDG_M500_Choke_Breaching.label>
+  <HDG_M500_Choke_Breaching.description>자물쇠나 경첩 옆 문짝에 대고 쏘는 강철 받침관입니다. 옆면 구멍으로 가스가 빠지고 탄은 문짝을 뚫고 들어갑니다.</HDG_M500_Choke_Breaching.description>
+  <HDG_M500_TopRail.label>M500 기관부 레일</HDG_M500_TopRail.label>
+  <HDG_M500_TopRail.description>기관부 윗면의 조준기 나사 구멍에 고정하는 12칸 장비용 레일입니다.</HDG_M500_TopRail.description>
+  <HDG_M500_RearSight.label>M500 고리형 가늠자</HDG_M500_RearSight.label>
+  <HDG_M500_RearSight.description>기관부 레일에 물리는 큰 구멍 가늠자로, 좌우와 높낮이 조절 나사가 있습니다. 고리 가운데로 가늠쇠가 자연스럽게 들어옵니다.</HDG_M500_RearSight.description>
+</LanguageData>

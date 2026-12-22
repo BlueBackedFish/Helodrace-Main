@@ -1,0 +1,208 @@
+{
+  "weapon": "M500",
+  "source": "ArtSource/M500Vector/m500.svg",
+  "canvas_px": [
+    2620,
+    860
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 97.7
+    },
+    "source": "WOG model from the butt to the breech, with a 20 in barrel (Mossberg 500 MILS, en.wikipedia.org/wiki/Mossberg_500)"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_m500_action_bars": {
+      "file": "HDG_M500_ActionBars.png",
+      "x": 1087,
+      "y": 399,
+      "w": 914,
+      "h": 83,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_barrel_18": {
+      "file": "HDG_M500_Barrel18.png",
+      "x": 1174,
+      "y": 330,
+      "w": 1133,
+      "h": 74,
+      "method": "W",
+      "notes": "model barrel cut to 18.5 in"
+    },
+    "g_m500_barrel_20": {
+      "file": "HDG_M500_Barrel20.png",
+      "x": 1174,
+      "y": 330,
+      "w": 1225,
+      "h": 74,
+      "method": "W",
+      "notes": "model barrel drawn out to 20 in; bead sight drawn from photos, the model has none"
+    },
+    "g_m500_barrel_20_ghost": {
+      "file": "HDG_M500_Barrel20Ghost.png",
+      "x": 1174,
+      "y": 263,
+      "w": 1225,
+      "h": 141,
+      "method": "W",
+      "notes": "model barrel and front sight, drawn out to 20 in"
+    },
+    "g_m500_barrel_extension": {
+      "file": "HDG_M500_BarrelExtension.png",
+      "x": 1110,
+      "y": 336,
+      "w": 66,
+      "h": 51,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_bolt": {
+      "file": "HDG_M500_Bolt.png",
+      "x": 985,
+      "y": 342,
+      "w": 193,
+      "h": 73,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_choke": {
+      "file": "HDG_M500_Choke.png",
+      "x": 2390,
+      "y": 338,
+      "w": 170,
+      "h": 64,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_forend_ribbed": {
+      "file": "HDG_M500_ForendRibbed.png",
+      "x": 1483,
+      "y": 389,
+      "w": 506,
+      "h": 111,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_forend_wood": {
+      "file": "HDG_M500_ForendWood.png",
+      "x": 1413,
+      "y": 381,
+      "w": 576,
+      "h": 116,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_grip": {
+      "file": "HDG_M500_Grip.png",
+      "x": 580,
+      "y": 372,
+      "w": 211,
+      "h": 375,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_grip_tactical": {
+      "file": "HDG_M500_GripTactical.png",
+      "x": 71,
+      "y": 373,
+      "w": 720,
+      "h": 379,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_magazine_5": {
+      "file": "HDG_M500_Magazine5.png",
+      "x": 1182,
+      "y": 390,
+      "w": 965,
+      "h": 95,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_magazine_7": {
+      "file": "HDG_M500_Magazine7.png",
+      "x": 1182,
+      "y": 390,
+      "w": 1203,
+      "h": 95,
+      "method": "W",
+      "notes": "model tube drawn out by two shells"
+    },
+    "g_m500_rear_sight": {
+      "file": "HDG_M500_RearSight.png",
+      "x": 896,
+      "y": 250,
+      "w": 136,
+      "h": 69,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_receiver": {
+      "file": "HDG_M500_Receiver.png",
+      "x": 698,
+      "y": 329,
+      "w": 525,
+      "h": 154,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_receiver_inner": {
+      "file": "HDG_M500_ReceiverInner.png",
+      "x": 877,
+      "y": 335,
+      "w": 343,
+      "h": 104,
+      "method": "W",
+      "notes": "far wall, ejector and shell elevator measured on the WOG model"
+    },
+    "g_m500_stock_polymer": {
+      "file": "HDG_M500_StockPolymer.png",
+      "x": 50,
+      "y": 372,
+      "w": 684,
+      "h": 392,
+      "method": "W",
+      "notes": "same mould as the wooden stock"
+    },
+    "g_m500_stock_wood": {
+      "file": "HDG_M500_StockWood.png",
+      "x": 50,
+      "y": 372,
+      "w": 684,
+      "h": 392,
+      "method": "W",
+      "notes": "sling swivel stud left out"
+    },
+    "g_m500_top_rail": {
+      "file": "HDG_M500_TopRail.png",
+      "x": 886,
+      "y": 306,
+      "w": 310,
+      "h": 25,
+      "method": "W",
+      "notes": "redrawn at the shared 24.05 px pitch; length and height measured on the WOG model"
+    },
+    "g_m500_trigger": {
+      "file": "HDG_M500_Trigger.png",
+      "x": 812,
+      "y": 428,
+      "w": 39,
+      "h": 117,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m500_trigger_group": {
+      "file": "HDG_M500_TriggerGroup.png",
+      "x": 702,
+      "y": 421,
+      "w": 293,
+      "h": 136,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    }
+  }
+}
