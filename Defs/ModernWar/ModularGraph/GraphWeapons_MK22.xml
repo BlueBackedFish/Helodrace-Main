@@ -64,6 +64,14 @@
           <HD_Milling>3</HD_Milling>
         </requirements>
       </li>
+      <li Class="Helodrace.PersonalMagazineExtension">
+        <!-- The capacity comes from the installed magazine; this one is for other mods that read it. -->
+        <capacity>10</capacity>
+        <reloadSeconds>3.6</reloadSeconds>
+        <cycleSeconds>1.2</cycleSeconds>
+        <altCycleSeconds>1.2</altCycleSeconds>
+        <warmupFactor>1.25</warmupFactor>
+      </li>
     </modExtensions>
   </ThingDef>
 
@@ -95,11 +103,12 @@
     <ejectionStyle>ManualRight</ejectionStyle>
     <!-- Between the bolt guide (2) and the barrel (3): a chambered round lies inside the barrel, a fired case shows in the open port. -->
     <chamberLayer>2.5</chamberLayer>
-    <!-- .300 Norma Magnum match: 14.9 g at 904 m/s, on the energy scale where 7.62x51mm M80 is 1.96. -->
+    <!-- .300 Norma Magnum match: 14.9 g at 904 m/s and 6.09 kJ from the 26-inch barrel.
+         Energy is relative to 1806 J; velocity is carried back to a 20-inch barrel (GunCartridgeDef.ToGraph). -->
     <cartridge>
       <boreMm>7.82</boreMm>
-      <energy>3.44</energy>
-      <velocityMs>904</velocityMs>
+      <energy>3.37</energy>
+      <velocityMs>862</velocityMs>
       <bulletLengthMm>41</bulletLengthMm>
     </cartridge>
     <defaultParts>

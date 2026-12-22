@@ -104,11 +104,11 @@
       <li><projectile>HD_Bullet_76251M62A1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
       <li><projectile>HD_Bullet_76251M959_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</texPath><size>26.8,157.7</size><sourceRect>116,48,24,141</sourceRect></li>
     </loadRounds>
-    <!-- HDG_Cartridge_762x51_M80 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <!-- HDG_Cartridge_762x51_M80 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml), carried back to a 20-inch barrel. -->
     <cartridge>
       <boreMm>7.62</boreMm>
-      <energy>1.96</energy>
-      <velocityMs>853</velocityMs>
+      <energy>1.92</energy>
+      <velocityMs>839</velocityMs>
       <bulletLengthMm>28.9</bulletLengthMm>
     </cartridge>
     <defaultParts>

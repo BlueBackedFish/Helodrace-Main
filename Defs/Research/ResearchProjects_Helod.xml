@@ -693,7 +693,7 @@ Develops the M1902 saber and service dress.</description>
     <ResearchProjectDef>
         <defName>HelodHighAutomaticRifle</defName>
         <label>One Rifle, Many Roles</label>
-        <description>Develops the M16A4 and M4A1 alongside SOCOM 16 and MK14 EBR components.</description>
+        <description>Develops the M16A4 and M4A1, the MK22 MRAD and M107 long-range rifles, and SOCOM 16 and MK14 EBR components.</description>
         <baseCost>1800</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>

@@ -2634,6 +2634,119 @@
   </RecipeDef>
 
   <RecipeDef>
+    <defName>HD_Make_Gun_MK22_Weapon</defName>
+    <label>make MK22 MRAD</label>
+    <description>Craft an MK22 MRAD using firearm components at a workbench.</description>
+    <jobString>Making MK22 MRAD.</jobString>
+    <workAmount>72000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodSniperRifle</li>
+      <li>HelodHighAutomaticRifle</li>
+      <li>HelodAdvancedWeaponOptics</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>14</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>90</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products><HD_Gun_MK22_Weapon>1</HD_Gun_MK22_Weapon></products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>12</Crafting></skillRequirements>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>HD_Make_Gun_M107_Weapon</defName>
+    <label>make M107</label>
+    <description>Craft an M107 using firearm components at a workbench.</description>
+    <jobString>Making M107.</jobString>
+    <workAmount>90000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodSniperRifle</li>
+      <li>HelodHighAutomaticRifle</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>16</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>190</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_PressComponent</li>
+          </thingDefs>
+        </filter>
+        <count>6</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+        <li>HD_PressComponent</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products><HD_Gun_M107_Weapon>1</HD_Gun_M107_Weapon></products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>12</Crafting></skillRequirements>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+        <li>HD_PressComponent</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef>
     <defName>HD_Make_Gun_M60E3_Weapon</defName>
     <label>craft M60E3 general-purpose machine gun</label>
     <description>Craft an M60E3 general-purpose machine gun using advanced firearm components at a workbench.</description>

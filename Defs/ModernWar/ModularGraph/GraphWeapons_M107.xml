@@ -60,7 +60,17 @@
         <cooldownTime>3</cooldownTime>
       </li>
     </tools>
-    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li>
+      <li Class="Helodrace.PersonalMagazineExtension">
+        <!-- The capacity comes from the installed magazine; this one is for other mods that read it. -->
+        <capacity>10</capacity>
+        <reloadSeconds>4.5</reloadSeconds>
+        <cycleSeconds>1.0</cycleSeconds>
+        <altCycleSeconds>1.0</altCycleSeconds>
+        <warmupFactor>1.15</warmupFactor>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
@@ -100,10 +110,11 @@
       <li><projectile>HD_Bullet_12799M1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M1</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
       <li><projectile>HD_Bullet_12799M17_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M17</texPath><size>49.8,333.6</size><sourceRect>233,103,46,308</sourceRect></li>
     </loadRounds>
-    <!-- Mk 211 Mod 0 from the 29-inch barrel: 43.5 g at 853 m/s, 15.8 kJ. -->
+    <!-- Mk 211 Mod 0 from the 29-inch barrel: 43.5 g at 853 m/s, 15.8 kJ.
+         Energy is relative to 1806 J; velocity is carried back to a 20-inch barrel (GunCartridgeDef.ToGraph). -->
     <cartridge>
       <boreMm>12.7</boreMm>
-      <energy>8.9</energy>
+      <energy>8.77</energy>
       <velocityMs>798</velocityMs>
       <bulletLengthMm>58</bulletLengthMm>
     </cartridge>
