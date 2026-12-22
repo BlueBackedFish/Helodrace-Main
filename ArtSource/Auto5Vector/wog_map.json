@@ -1,0 +1,710 @@
+{
+  "model": "browning_a5",
+  "source": "World of Guns browning_a5, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference",
+  "root": "browning_a5_hd/receiver",
+  "exclude_exact": [
+    "_action_spring_assembly",
+    "_bolt_assembly",
+    "_butt_plate_assembly",
+    "_carrier_latch_assembly",
+    "_cartridge_stop_assembly",
+    "_extractor_1_assembly",
+    "_extractor_2_assembly",
+    "_firing_pin_assembly",
+    "_friction_mechanism_assembly",
+    "_hammer_assembly",
+    "_left_carrier_screw_assembly",
+    "_locking_block_assembly",
+    "_locking_block_latch_assembly",
+    "_magazine_assembly",
+    "_magazine_cutoff_assembly",
+    "_main_spring_assembly",
+    "_pCube2",
+    "_right_carrier_screw_assembly",
+    "_safety_sear_assembly",
+    "_tang_screw_assembly",
+    "_trigger_assembly",
+    "_trigger_plate_front_screw_assembly",
+    "_trigger_plate_rear_screw_assembly",
+    "_trigger_spring_and_safety_ball",
+    "action_spring",
+    "action_spring_follower",
+    "action_spring_plug",
+    "action_spring_plug_pin",
+    "barrel_cut",
+    "barrel_extension_cut",
+    "bolt_cut",
+    "bronze_friction_piece",
+    "bullet_1",
+    "butt_plate_screw_1",
+    "butt_plate_screw_2",
+    "butt_stock_cut",
+    "carier_latch_pin",
+    "carrier",
+    "carrier_dog",
+    "carrier_dog_follower",
+    "carrier_dog_follower_spring",
+    "carrier_latch",
+    "carrier_latch_spring",
+    "carrier_latch_spring1",
+    "carrier_latch_spring_rivet_1",
+    "carrier_latch_spring_rivet_2",
+    "carrier_spring",
+    "carrier_spring1",
+    "cartridge_stop_pin",
+    "case_1",
+    "case_2",
+    "case_3",
+    "case_4",
+    "custom_bullets",
+    "extractor_1_spring",
+    "extractor_2",
+    "extractor_2_pin",
+    "extractor_2_spring",
+    "firing_pin",
+    "follower",
+    "follower_spring",
+    "forearm_cut",
+    "friction_ring",
+    "friction_ring_cut",
+    "friction_spring",
+    "hammer",
+    "hammer_pin",
+    "hammer_roller",
+    "hammer_roller_pin",
+    "hammer_spring1",
+    "left_carrier_screw",
+    "link",
+    "link_pin",
+    "lock_screw_2",
+    "locking_block_latch",
+    "locking_block_latch_pin",
+    "locking_block_latch_spring",
+    "magazine_cap_retainer",
+    "magazine_cap_retainer_spring",
+    "magazine_cutoff",
+    "magazine_cutoff_pin",
+    "magazine_cutoff_spring",
+    "magazine_cutoff_spring_screw",
+    "magazine_spring_retainer",
+    "magazine_tube_cut",
+    "main_spring",
+    "mainspring_screw",
+    "operating_handle_cut",
+    "pCylinder32",
+    "pHelix7",
+    "recoil_spring",
+    "recoil_spring_cut",
+    "safety_ball",
+    "safety_sear",
+    "safety_sear_follower",
+    "safety_sear_pin",
+    "safety_sear_spring",
+    "top_bullets",
+    "trigger_pin",
+    "trigger_spring",
+    "trigger_spring_end",
+    "trigger_spring_safety_end"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_auto5_barrel": [
+      "barrel",
+      "pCube2",
+      "front_sight"
+    ],
+    "g_auto5_extension": [
+      "barrel_extension",
+      "ejector",
+      "ejector_rivet",
+      "cartridge_stop"
+    ],
+    "g_auto5_bolt": [
+      "bolt",
+      "operating_handle",
+      "extractor_1",
+      "extractor_1_pin",
+      "firing_pin_stop_pin",
+      "locking_block"
+    ],
+    "g_auto5_bolt_knob": [
+      "bolt_knob"
+    ],
+    "g_auto5_magazine": [
+      "magazine_tube",
+      "magazine_cap"
+    ],
+    "g_auto5_handguard_front": [
+      "forearm"
+    ],
+    "g_auto5_receiver": [
+      "receiver",
+      "right_carrier_screw",
+      "lock_screw_1",
+      "lock_screw_3",
+      "lock_screw_4",
+      "trigger_plate_front_screw",
+      "trigger_plate_rear_screw",
+      "carrier_latch_button"
+    ],
+    "g_auto5_trigger": [
+      "trigger"
+    ],
+    "g_auto5_trigger_group": [
+      "trigger_plate",
+      "safety_crossbolt"
+    ],
+    "g_auto5_stock": [
+      "butt_stock",
+      "butt_plate",
+      "tang_screw",
+      "lock_screw_5"
+    ],
+    "g_auto5_receiver_inner": []
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1a1c1f",
+        "#212428",
+        "#2a2d32",
+        "#34373d",
+        "#3e4249",
+        "#4b5057"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#3b3e44",
+        "#45484e",
+        "#4f5259",
+        "#595c63",
+        "#63676e",
+        "#6e7279"
+      ]
+    },
+    "finish": "blued",
+    "parts": {
+      "g_auto5_receiver": {
+        "round_columns": [
+          "right_carrier_screw"
+        ]
+      },
+      "g_auto5_stock": {
+        "material": "wood",
+        "objects": {
+          "butt_plate": "metal",
+          "tang_screw": "metal",
+          "lock_screw_5": "metal"
+        },
+        "paint": {
+          "butt_stock": {
+            "inside": [
+              [
+                60,
+                397
+              ],
+              [
+                99,
+                397
+              ],
+              [
+                144,
+                385
+              ],
+              [
+                189,
+                374
+              ],
+              [
+                234,
+                364
+              ],
+              [
+                279,
+                353
+              ],
+              [
+                324,
+                343
+              ],
+              [
+                369,
+                333
+              ],
+              [
+                414,
+                324
+              ],
+              [
+                459,
+                314
+              ],
+              [
+                504,
+                305
+              ],
+              [
+                549,
+                297
+              ],
+              [
+                594,
+                289
+              ],
+              [
+                639,
+                287
+              ],
+              [
+                684,
+                294
+              ],
+              [
+                729,
+                297
+              ],
+              [
+                774,
+                284
+              ],
+              [
+                819,
+                264
+              ],
+              [
+                864,
+                246
+              ],
+              [
+                909,
+                232
+              ],
+              [
+                958,
+                218
+              ],
+              [
+                1000,
+                218
+              ],
+              [
+                1000,
+                0
+              ],
+              [
+                60,
+                0
+              ]
+            ],
+            "levels": [
+              5,
+              3
+            ],
+            "recess": false
+          }
+        }
+      },
+      "g_auto5_barrel": {
+        "cylinder": [
+          "barrel"
+        ]
+      },
+      "g_auto5_magazine": {
+        "cylinder": [
+          "magazine_tube",
+          "magazine_cap"
+        ]
+      },
+      "g_auto5_handguard_front": {
+        "material": "wood",
+        "paint": {
+          "forearm": {
+            "inside": [
+              [
+                1380,
+                238
+              ],
+              [
+                2120,
+                228
+              ],
+              [
+                2120,
+                0
+              ],
+              [
+                1380,
+                0
+              ]
+            ],
+            "levels": [
+              5,
+              3
+            ],
+            "recess": {
+              "cm": 0.08,
+              "span_px": 30,
+              "level": 4
+            }
+          }
+        }
+      },
+      "g_auto5_bolt_knob": {
+        "cylinder": [
+          "bolt_knob"
+        ]
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true,
+    "redraw": {
+      "barrel": [
+        {
+          "level": 3,
+          "d": "M1363.4,113.3 L1368,113.3 L1368,107.5 L1409.6,107.5 L1588.5,114.3 L1922.2,115 L3005.7,115 L3005.7,177 L1922.2,177 L1588.5,177.7 L1409.6,184.5 L1368,184.5 L1368,178.7 L1363.4,178.7 Z"
+        }
+      ]
+    },
+    "slices": {
+      "receiver": {
+        "step_cm": 0.4,
+        "keep": {
+          "g_auto5_receiver": [
+            [
+              0.39,
+              99
+            ]
+          ],
+          "g_auto5_receiver_inner": [
+            [
+              -99,
+              -0.41
+            ]
+          ]
+        },
+        "top_level": 4
+      }
+    },
+    "split": {
+      "g_auto5_receiver_inner": {
+        "from": "g_auto5_receiver",
+        "keep": "far"
+      }
+    },
+    "order": [
+      [
+        "g_auto5_extension",
+        "g_auto5_bolt"
+      ],
+      [
+        "g_auto5_bolt",
+        "g_auto5_receiver"
+      ],
+      [
+        "g_auto5_extension",
+        "g_auto5_receiver"
+      ],
+      [
+        "g_auto5_barrel",
+        "g_auto5_receiver"
+      ],
+      [
+        "g_auto5_barrel",
+        "g_auto5_handguard_front"
+      ],
+      [
+        "g_auto5_magazine",
+        "g_auto5_handguard_front"
+      ],
+      [
+        "g_auto5_receiver",
+        "g_auto5_bolt_knob"
+      ],
+      [
+        "g_auto5_handguard_front",
+        "g_auto5_receiver"
+      ],
+      [
+        "g_auto5_trigger",
+        "g_auto5_trigger_group"
+      ],
+      [
+        "g_auto5_trigger_group",
+        "g_auto5_receiver"
+      ],
+      [
+        "g_auto5_extension",
+        "g_auto5_barrel"
+      ],
+      [
+        "g_auto5_magazine",
+        "g_auto5_receiver"
+      ]
+    ],
+    "draw_order": [
+      "g_auto5_magazine",
+      "g_auto5_receiver_inner",
+      "g_auto5_extension",
+      "g_auto5_barrel",
+      "g_auto5_bolt",
+      "g_auto5_handguard_front",
+      "g_auto5_trigger",
+      "g_auto5_trigger_group",
+      "g_auto5_receiver",
+      "g_auto5_stock",
+      "g_auto5_bolt_knob"
+    ],
+    "cut_behind": [
+      [
+        "g_auto5_stock",
+        "g_auto5_trigger_group"
+      ]
+    ],
+    "groove": [
+      {
+        "part": "g_auto5_extension",
+        "by": "g_auto5_bolt",
+        "level": 0
+      }
+    ],
+    "flat_levels": {
+      "magazine_cap": 4,
+      "safety_crossbolt": 4,
+      "trigger": 2,
+      "extractor_1": 2,
+      "magazine_tube": 2,
+      "firing_pin_stop_pin": 4,
+      "barrel": 5,
+      "tang_screw": 2,
+      "lock_screw_1": 3,
+      "lock_screw_5": 2,
+      "butt_plate": 1,
+      "operating_handle": 3,
+      "bolt": 5,
+      "bolt_knob": 5,
+      "pCube2": 4,
+      "front_sight": 5,
+      "cartridge_stop": 0
+    }
+  },
+  "auto": {
+    "tool": "wog_auto.py init",
+    "review": [],
+    "unnamed": [],
+    "exclude_reasons": {
+      "_action_spring_assembly": "empty helper box of an assembly group",
+      "_bolt_assembly": "empty helper box of an assembly group",
+      "_butt_plate_assembly": "empty helper box of an assembly group",
+      "_carrier_latch_assembly": "empty helper box of an assembly group",
+      "_cartridge_stop_assembly": "empty helper box of an assembly group",
+      "_extractor_1_assembly": "empty helper box of an assembly group",
+      "_extractor_2_assembly": "empty helper box of an assembly group",
+      "_firing_pin_assembly": "empty helper box of an assembly group",
+      "_friction_mechanism_assembly": "empty helper box of an assembly group",
+      "_hammer_assembly": "empty helper box of an assembly group",
+      "_left_carrier_screw_assembly": "empty helper box of an assembly group",
+      "_locking_block_latch_assembly": "empty helper box of an assembly group",
+      "_magazine_assembly": "empty helper box of an assembly group",
+      "_magazine_cutoff_assembly": "empty helper box of an assembly group",
+      "_main_spring_assembly": "empty helper box of an assembly group",
+      "_pCube2": "empty helper box of an assembly group",
+      "_right_carrier_screw_assembly": "empty helper box of an assembly group",
+      "_safety_sear_assembly": "empty helper box of an assembly group",
+      "_tang_screw_assembly": "empty helper box of an assembly group",
+      "_trigger_assembly": "empty helper box of an assembly group",
+      "_trigger_plate_front_screw_assembly": "empty helper box of an assembly group",
+      "_trigger_plate_rear_screw_assembly": "empty helper box of an assembly group",
+      "_trigger_spring_and_safety_ball": "empty helper box of an assembly group",
+      "barrel_cut": "cutaway or disassembly copy",
+      "barrel_extension_cut": "cutaway or disassembly copy",
+      "bolt_cut": "cutaway or disassembly copy",
+      "butt_stock_cut": "cutaway or disassembly copy",
+      "custom_bullets": "optional fitting (custom_ group)",
+      "forearm_cut": "cutaway or disassembly copy",
+      "friction_ring_cut": "cutaway or disassembly copy",
+      "magazine_tube_cut": "cutaway or disassembly copy",
+      "operating_handle_cut": "cutaway or disassembly copy",
+      "recoil_spring_cut": "cutaway or disassembly copy",
+      "top_bullets": "placeholder"
+    },
+    "hand": [
+      "springs, sears, carrier parts, left-side screws and the magazine cut-off (left side of the receiver) left out: hidden by the receiver, stock or fore-end",
+      "bolt_knob cut from operating_handle (more than 1.72 cm toward the viewer): it rides outside the receiver along the ejection port and its slot, so it is drawn over the receiver wall while the bolt is drawn under it",
+      "barrel_extension drawn under the bolt: its far wall is what the open port shows; the barrel and the extension stay fixed (the engine has no motion for a recoiling barrel)",
+      "link of the bolt left out: it turns down into the stock in the real gun and would stick out behind the receiver",
+      "barrel redrawn from the model's measured radii in one colour, without the lug hidden in the fore-end; front ring of barrel_extension cut off (it stood 1 px out of the receiver)",
+      "stock and fore-end painted in two tones along a hand line; the finger groove of the fore-end one step darker"
+    ],
+    "derive": [
+      "slices receiver: near wall z >= 0.39 (4 layers), far wall z <= -0.41 (4 layers), 2 layers between left out",
+      "draw order: 244 wrongly covered px, moving parts counted x3 (painter's vote order: 244)",
+      "cut_behind: g_auto5_stock cut where g_auto5_trigger_group is nearer (49 px)",
+      "groove: g_auto5_extension keeps a floor where g_auto5_bolt (moving) lies in front of it (8643 px seen when it moves; the surface there is 2.4 cm behind the part around it)",
+      "order: g_auto5_bolt drawn over g_auto5_extension (hand)",
+      "order: g_auto5_receiver drawn over g_auto5_bolt (hand)",
+      "order: g_auto5_receiver drawn over g_auto5_extension (hand)",
+      "order: g_auto5_receiver drawn over g_auto5_barrel (hand)",
+      "order: g_auto5_handguard_front drawn over g_auto5_barrel (hand)",
+      "order: g_auto5_handguard_front drawn over g_auto5_magazine (hand)",
+      "order: g_auto5_bolt_knob drawn over g_auto5_receiver (hand)",
+      "order: g_auto5_receiver drawn over g_auto5_handguard_front (hand)",
+      "order: g_auto5_trigger_group drawn over g_auto5_trigger (hand)",
+      "order: g_auto5_receiver drawn over g_auto5_trigger_group (hand)",
+      "order: g_auto5_barrel drawn over g_auto5_extension (hand)",
+      "order: g_auto5_receiver drawn over g_auto5_magazine (hand)",
+      "flat_levels magazine_cap = 5 (own depth step 4; met magazine_tube in step 4 along 163 of 177 border px)",
+      "flat_levels safety_crossbolt = 4 (own depth step 3; met trigger_plate in step 3 along 75 of 75 border px)",
+      "flat_levels trigger = 2 (own depth step 3; met trigger_plate in step 3 along 34 of 41 border px)",
+      "flat_levels extractor_1 = 3 (own depth step 5; met bolt in step 5 along 30 of 39 border px)",
+      "flat_levels magazine_tube = 2 (own depth step 4; met receiver z 1.6..2.0 in step 4 along 37 of 37 border px)",
+      "flat_levels firing_pin_stop_pin = 4 (own depth step 5; met bolt in step 5 along 36 of 36 border px)",
+      "flat_levels barrel = 5 (own depth step 4; met receiver z 1.6..2.0 in step 4 along 30 of 30 border px)",
+      "flat_levels tang_screw = 2 (own depth step 3; met trigger_plate in step 3 along 20 of 26 border px)",
+      "flat_levels lock_screw_1 = 4 (own depth step 5; met right_carrier_screw in step 5 along 19 of 19 border px)",
+      "flat_levels lock_screw_5 = 2 (own depth step 3; met trigger_plate in step 3 along 15 of 17 border px)",
+      "flat_levels butt_plate = 1 (hand)",
+      "flat_levels magazine_cap = 4 (hand)",
+      "flat_levels trigger = 2 (hand)",
+      "flat_levels operating_handle = 3 (hand)",
+      "flat_levels bolt = 5 (hand)",
+      "flat_levels bolt_knob = 5 (hand)",
+      "flat_levels extractor_1 = 2 (hand)",
+      "flat_levels lock_screw_1 = 3 (hand)",
+      "flat_levels pCube2 = 4 (hand)",
+      "flat_levels front_sight = 5 (hand)",
+      "flat_levels cartridge_stop = 0 (hand)"
+    ],
+    "derive_review": [
+      "g_auto5_bolt (moving) drawn over g_auto5_extension, which is nearer over 159 px",
+      "bolt meets operating_handle in the same colour along 82 of 150 border px and neither can take a step of its own: needs a paint line or a split",
+      "bolt meets receiver z 1.2..1.6 in the same colour along 61 of 90 border px and neither can take a step of its own: needs a paint line or a split",
+      "locking_block meets receiver z 1.2..1.6 in the same colour along 107 of 107 border px and neither can take a step of its own: needs a paint line or a split"
+    ]
+  },
+  "pieces": {
+    "operating_handle": [
+      {
+        "name": "bolt_knob",
+        "axis": "toward_viewer",
+        "above_cm": 1.72
+      }
+    ],
+    "barrel_extension": [
+      {
+        "name": "extension_front",
+        "axis": "forward",
+        "above_cm": 2.3,
+        "cut": true
+      }
+    ]
+  },
+  "hand_order": [
+    [
+      "g_auto5_extension",
+      "g_auto5_bolt"
+    ],
+    [
+      "g_auto5_bolt",
+      "g_auto5_receiver"
+    ],
+    [
+      "g_auto5_extension",
+      "g_auto5_receiver"
+    ],
+    [
+      "g_auto5_barrel",
+      "g_auto5_receiver"
+    ],
+    [
+      "g_auto5_barrel",
+      "g_auto5_handguard_front"
+    ],
+    [
+      "g_auto5_magazine",
+      "g_auto5_handguard_front"
+    ],
+    [
+      "g_auto5_receiver",
+      "g_auto5_bolt_knob"
+    ],
+    [
+      "g_auto5_handguard_front",
+      "g_auto5_receiver"
+    ],
+    [
+      "g_auto5_trigger",
+      "g_auto5_trigger_group"
+    ],
+    [
+      "g_auto5_trigger_group",
+      "g_auto5_receiver"
+    ],
+    [
+      "g_auto5_extension",
+      "g_auto5_barrel"
+    ],
+    [
+      "g_auto5_magazine",
+      "g_auto5_receiver"
+    ]
+  ],
+  "hand_paint": {
+    "share": 0.45,
+    "follow": "top",
+    "extend": true
+  },
+  "hand_levels": {
+    "butt_plate": 1,
+    "magazine_cap": 4,
+    "trigger": 2,
+    "operating_handle": 3,
+    "bolt": 5,
+    "bolt_knob": 5,
+    "extractor_1": 2,
+    "lock_screw_1": 3,
+    "pCube2": 4,
+    "front_sight": 5,
+    "cartridge_stop": 0
+  }
+}

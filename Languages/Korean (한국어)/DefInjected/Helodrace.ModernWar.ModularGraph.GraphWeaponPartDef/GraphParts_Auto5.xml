@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_Auto5_Body.label>오토-5 산탄총</HDG_Auto5_Body.label>
+  <HDG_Auto5_Body.description>등이 각지게 솟은 기관부를 가진 장반동식 산탄총입니다. 평평한 기관부 윗면을 따라 총구의 가늠쇠로 시선이 이어집니다. 격발하면 총열과 노리쇠가 함께 물러났다가 총열이 먼저 앞으로 돌아가면서 빈 탄피를 남겨 둡니다. 관형 탄창을 감싼 마찰 고리가 반동을 줄여 줍니다.</HDG_Auto5_Body.description>
+
+  <HDG_Auto5_Magazine.label>오토-5 관형 탄창</HDG_Auto5_Magazine.label>
+  <HDG_Auto5_Magazine.description>총열 아래 나무 앞총대 속에 든 4발 관형 탄창입니다. 기관부 아래의 장전구에 산탄을 엄지로 밀어 넣어 채웁니다.</HDG_Auto5_Magazine.description>
+</LanguageData>

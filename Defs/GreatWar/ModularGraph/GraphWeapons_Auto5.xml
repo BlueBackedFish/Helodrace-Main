@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-5: animation-only graph gun (Docs/ModularWeapon_WOG_Workflow.md), new to the mod and drawn from the World of Guns model. The frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_Auto5_Weapon</defName>
+    <label>Auto-5 shotgun</label>
+    <description>A self-loading shotgun known by its humped receiver. The barrel recoils together with the bolt, throwing out the empty case and bringing up the next shell from the tube under the barrel. Its many fitted springs and friction rings make it slower to build than a slide-action gun.</description>
+    <weaponTags>
+      <li>HD_GreatWarShotgun</li>
+      <li>HD_GreatWarEliteCaravanGuard</li>
+    </weaponTags>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/Auto5/HDG_Auto5_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>42000</WorkToMake>
+      <Mass>4.1</Mass>
+      <AccuracyTouch>0.80</AccuracyTouch>
+      <AccuracyShort>0.68</AccuracyShort>
+      <AccuracyMedium>0.37</AccuracyMedium>
+      <AccuracyLong>0.13</AccuracyLong>
+      <RangedWeapon_Cooldown>1.6</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>80</Steel>
+      <HD_GeneralMachinePart>7</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li Class="Helodrace.VerbProperties_Shotgun">
+        <verbClass>Helodrace.Verb_ShootShotgun</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_12Gauge00Buck_Proj</defaultProjectile>
+        <warmupTime>0.8</warmupTime>
+        <range>17.9</range>
+        <burstShotCount>1</burstShotCount>
+        <ticksBetweenBurstShots>0</ticksBetweenBurstShots>
+        <pelletCount>9</pelletCount>
+        <spreadAngle>0.8</spreadAngle>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+      <li>
+        <label>barrel</label>
+        <capacities>
+          <li>Blunt</li>
+          <li>Poke</li>
+        </capacities>
+        <power>8</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>2</HD_Milling></requirements></li>
+      <!-- The four-shell tube, counted like the M1897's: without the shell in the chamber. Shells go in singly. -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>4</capacity><reloadSeconds>5</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.35</cycleSeconds><altCycleSeconds>0.25</altCycleSeconds><warmupFactor>1.25</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_Auto5</defName>
+    <label>Auto-5 shotgun</label>
+    <weapon>HD_Gun_Auto5_Weapon</weapon>
+    <family>Auto5</family>
+    <!-- Animation-only legacy gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>240</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>6.5</recoilImpulse>
+      <muzzleRise>5</muzzleRise>
+      <aimSpeed>58</aimSpeed>
+      <aimStability>55</aimStability>
+      <mechanicalPrecision>30</mechanicalPrecision>
+      <momentOfInertia>0.05</momentOfInertia>
+      <identificationDistanceMeters>120</identificationDistanceMeters>
+      <receiverLengthMeters>0.22</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The bolt's run (anim_spec.json travel_cm, 8.30 cm). -->
+    <carrierTravel>199.6</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_12Gauge00Buck_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_12Buck</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+    </loadRounds>
+    <!-- 12 gauge 00 buck: 2565 J / 1806; 404 m/s from a 28 in barrel / (28/20)^0.18. -->
+    <cartridge>
+      <boreMm>18.5</boreMm>
+      <energy>1.42</energy>
+      <velocityMs>380.3</velocityMs>
+      <bulletLengthMm>8.4</bulletLengthMm>
+    </cartridge>
+    <!-- The shell goes behind the bolt, the fore-end and the receiver wall. -->
+    <loadRoundLayer>2.5</loadRoundLayer>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>56,168</casingSize>
+    <casingSourceRect>103,53,50,150</casingSourceRect>
+    <defaultParts>
+      <li>HDG_Auto5_Body</li>
+      <li>HDG_Auto5_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

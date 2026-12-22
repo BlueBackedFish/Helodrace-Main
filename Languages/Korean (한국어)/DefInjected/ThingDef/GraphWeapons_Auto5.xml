@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_Auto5_Weapon.label>오토-5 산탄총</HD_Gun_Auto5_Weapon.label>
+  <HD_Gun_Auto5_Weapon.description>등이 각지게 솟은 기관부로 알아볼 수 있는 반자동 산탄총입니다. 총열이 노리쇠와 함께 물러나면서 빈 탄피를 내보내고, 총열 아래의 관형 탄창에서 다음 산탄을 올립니다. 맞춰 넣어야 할 용수철과 마찰 고리가 많아 펌프액션 산탄총보다 만드는 데 손이 더 갑니다.</HD_Gun_Auto5_Weapon.description>
+  <HD_Gun_Auto5_Weapon.tools.0.label>개머리판</HD_Gun_Auto5_Weapon.tools.0.label>
+  <HD_Gun_Auto5_Weapon.tools.1.label>총열</HD_Gun_Auto5_Weapon.tools.1.label>
+</LanguageData>
