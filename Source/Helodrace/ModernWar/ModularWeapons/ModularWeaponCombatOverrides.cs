@@ -11,6 +11,10 @@ namespace Helodrace.ModernWar
     [HarmonyPatch(typeof(Verb_LaunchProjectile), "get_Projectile")]
     public static class Patch_Verb_Projectile_ModularWeapon
     {
+        // Every mod assembly is loaded before patches run. Null without Combat Extended.
+        private static readonly Assembly combatExtended = System.Array.Find(
+            System.AppDomain.CurrentDomain.GetAssemblies(), assembly => assembly.GetName().Name == "CombatExtended");
+
         [HarmonyPostfix]
         public static void Postfix(Verb_LaunchProjectile __instance, ref ThingDef __result)
         {
@@ -18,14 +22,14 @@ namespace Helodrace.ModernWar
             // CE resolves the projectile from CompAmmoUser.CurrentAmmo. Replacing that
             // result with a vanilla projectile would silently defeat CE ammo selection.
             // Keep the main assembly CE-agnostic by identifying the verb assembly.
-            if (__instance?.GetType().Assembly.GetName().Name == "CombatExtended")
+            if (combatExtended != null && __instance.GetType().Assembly == combatExtended)
                 return;
 
-            CompModularWeaponNode comp = __instance?.EquipmentSource
-                ?.TryGetComp<CompModularWeaponNode>();
+            ThingWithComps weapon = __instance.EquipmentSource;
+            if (weapon == null) return;
             // Experimental graph rifles fire the bullet of their loaded ammunition.
-            ThingDef replacement = comp?.ProjectileOverride
-                ?? __instance?.EquipmentSource?.TryGetComp<ModularGraph.CompGraphModularWeapon>()?.ProjectileOverride;
+            ThingDef replacement = weapon.GetComp<CompModularWeaponNode>()?.ProjectileOverride
+                ?? weapon.GetComp<ModularGraph.CompGraphModularWeapon>()?.ProjectileOverride;
             if (replacement != null) __result = replacement;
         }
     }
