@@ -147,25 +147,14 @@ namespace Helodrace
     {
         public static CompTowLauncher LauncherMannedBy(Pawn pawn)
         {
-            if (pawn?.Map == null)
+            // Runs for every selected pawn on every GUI event, so ask the pawn instead of searching the map.
+            if (pawn?.Map == null || pawn.mindState == null)
             {
                 return null;
             }
 
-            foreach (Thing thing in pawn.Map.listerThings.AllThings)
-            {
-                if (thing is Building_TurretGun turret
-                    && turret.TryGetComp<CompMannable>()?.ManningPawn == pawn)
-                {
-                    CompTowLauncher comp = turret.TryGetComp<CompTowLauncher>();
-                    if (comp != null)
-                    {
-                        return comp;
-                    }
-                }
-            }
-
-            return null;
+            Thing manned = pawn.MannedThing();
+            return manned != null && manned.Map == pawn.Map ? manned.TryGetComp<CompTowLauncher>() : null;
         }
 
         public static bool CanStartFire(Verb verb, ref bool result)
