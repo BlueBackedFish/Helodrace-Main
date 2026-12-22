@@ -57,10 +57,6 @@
     }
   ],
   "parts": {
-    "g_m1874_fixed_1": {
-      "method": "K",
-      "notes": "legacy shapes [0, 1]"
-    },
     "g_m1874_lever": {
       "method": "K",
       "notes": "legacy shapes [13]"
@@ -84,7 +80,6 @@
   },
   "assemblies": {
     "default": [
-      "g_m1874_fixed_1",
       "g_m1874_lever",
       "g_m1874_trigger",
       "g_m1874_magazine",
@@ -95,36 +90,16 @@
   },
   "allowGaps": [
     [
-      "g_m1874_fixed_1",
-      "g_m1874_lever"
-    ],
-    [
       "g_m1874_body",
       "g_m1874_lever"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_trigger"
     ],
     [
       "g_m1874_body",
       "g_m1874_trigger"
     ],
     [
-      "g_m1874_fixed_1",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_magazine"
-    ],
-    [
       "g_m1874_body",
       "g_m1874_magazine"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_hammer"
     ],
     [
       "g_m1874_body",

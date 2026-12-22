@@ -121,16 +121,9 @@
         38,
         39
       ]
-    },
-    "fixed_1": {
-      "shapes": [
-        0,
-        1
-      ]
     }
   },
   "order": [
-    "fixed_1",
     "lever",
     "trigger",
     "magazine",
@@ -139,36 +132,16 @@
   ],
   "allowGaps": [
     [
-      "g_m1874_fixed_1",
-      "g_m1874_lever"
-    ],
-    [
       "g_m1874_body",
       "g_m1874_lever"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_trigger"
     ],
     [
       "g_m1874_body",
       "g_m1874_trigger"
     ],
     [
-      "g_m1874_fixed_1",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_magazine"
-    ],
-    [
       "g_m1874_body",
       "g_m1874_magazine"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_hammer"
     ],
     [
       "g_m1874_body",
@@ -254,7 +227,6 @@
     ]
   },
   "layers": {
-    "fixed_1": 0.75,
     "lever": 3.0,
     "trigger": 4.0,
     "magazine": 6.0,
@@ -269,6 +241,8 @@
     "33": "never seen: front_lockplate_screw",
     "34": "never seen: main_spring_stud_screw",
     "35": "never seen: rear_lockplate_screw",
-    "36": "never seen: sear_screw"
+    "36": "never seen: sear_screw",
+    "0": "never seen: the near wall and the breech block cover it",
+    "1": "never seen: the near wall and the breech block cover it"
   }
 }

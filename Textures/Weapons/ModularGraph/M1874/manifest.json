@@ -24,15 +24,6 @@
       "method": "K",
       "notes": "legacy shapes [2, 3, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 37]"
     },
-    "g_m1874_fixed_1": {
-      "file": "HDG_M1874_Fixed1.png",
-      "x": 941,
-      "y": 89,
-      "w": 251,
-      "h": 146,
-      "method": "K",
-      "notes": "legacy shapes [0, 1]"
-    },
     "g_m1874_hammer": {
       "file": "HDG_M1874_Hammer.png",
       "x": 902,

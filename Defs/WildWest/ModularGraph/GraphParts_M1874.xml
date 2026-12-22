@@ -21,12 +21,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Fixed1</texPath>
-        <offset>941,89</offset>
-        <size>251,146</size>
-        <layer>0.75</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Lever</texPath>
         <offset>875,171</offset>
         <size>316,180</size>
