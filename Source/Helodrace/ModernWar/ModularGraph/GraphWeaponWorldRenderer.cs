@@ -548,6 +548,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector3 position = origin + new Vector3(world.X, HeatAltitude, world.Y + height * 0.55f);
                 DrawFlat(haze, position, new Vector2(span.X * CellsPerPixel, height), 0f);
             }
+            DrawShimmer(comp, GraphWeaponThermal.HazeStrength(thermal.heat), geometry, origin, reference, flipped, bodyAngle, ticks);
             // Rain on hot steel goes up as steam well before the barrel smokes by itself.
             float steam = Mathf.Clamp01((thermal.heat - GraphThermalState.SteamStart) / 90f) * Math.Max(thermal.Rain, thermal.wetFront);
             float wisps = Math.Max(GraphWeaponThermal.WispStrength(thermal.heat), steam);
@@ -575,6 +576,31 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector2 at = new Vector2(geometry.spanMin.X + (geometry.spanMax.X - geometry.spanMin.X) * along, (geometry.spanMin.Y + geometry.spanMax.Y) * 0.5f);
                 Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(at, reference, flipped), bodyAngle);
                 DrawFlat(dripMaterial, origin + new Vector3(world.X, HeatAltitude, world.Y - 0.03f - 0.28f * t * t), new Vector2(0.018f, 0.03f + 0.04f * t), 0f);
+            }
+        }
+
+        private const int ShimmerPeriod = 80, ShimmerCells = 3;
+
+        /// <summary>Cells of hot air rising off the barrel that bend the view behind them; left out when zoomed too far to see.</summary>
+        private static void DrawShimmer(CompGraphModularWeapon comp, float strength, GraphThermalGeometry geometry, Vector3 origin,
+            Vector2 reference, bool flipped, float bodyAngle, int ticks)
+        {
+            float zoom = Find.CameraDriver.ZoomRootSize;
+            if (strength <= 0.05f || zoom > FarZoom) return;
+            int seed = comp.parent.thingIDNumber % 97;
+            for (int i = 0; i < ShimmerCells; i++)
+            {
+                int phase = ticks + seed * 11 + i * ShimmerPeriod / ShimmerCells;
+                float t = phase % ShimmerPeriod / (float)ShimmerPeriod;
+                int turn = phase / ShimmerPeriod + i * 5 + seed;
+                Material material = GraphWeaponThermal.Shimmer(turn, (0.4f + 0.6f * strength) * MathF.Sin(MathF.PI * t), zoom);
+                if (material == null) continue;
+                // Each cell of air leaves the barrel at another place, spread along it.
+                float along = (i + 0.25f + turn * 0.37f % 0.5f) / ShimmerCells;
+                Vector2 at = new Vector2(geometry.spanMin.X + (geometry.spanMax.X - geometry.spanMin.X) * along, (geometry.spanMin.Y + geometry.spanMax.Y) * 0.5f);
+                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(at, reference, flipped), bodyAngle);
+                float size = 0.26f + 0.16f * t;
+                DrawFlat(material, origin + new Vector3(world.X, HeatAltitude + 0.004f, world.Y + 0.04f + 0.24f * t), new Vector2(size, size * 1.25f), 0f);
             }
         }
 

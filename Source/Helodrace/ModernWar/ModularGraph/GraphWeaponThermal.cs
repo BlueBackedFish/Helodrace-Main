@@ -189,13 +189,18 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool valid, hasMuzzle, hasGas;
         public GraphWeaponAssembly assembly;
 
+        /// <summary>Share of a rifle drawn in one piece that is its barrel, and half the barrel's thickness in canvas pixels.</summary>
+        private const float OnePieceBarrel = 0.42f, OnePieceHalfHeight = 40f;
+
         public static GraphThermalGeometry Build(GraphWeaponAssembly assembly)
         {
             var geometry = new GraphThermalGeometry { assembly = assembly };
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
+            float butt = float.MaxValue;
             foreach (GraphPartNode node in assembly.Supported)
             {
                 string slot = node.def.slot;
+                foreach (GraphPartLayer layer in node.def.layers) butt = Math.Min(butt, layer.offset.x + node.shift.X);
                 bool span = slot == "barrel" || slot == "handguard" || slot == "handguard_lower";
                 if ((slot == "gas_block" || slot == "gas_system") && node.def.layers.Count > 0)
                 {
@@ -209,6 +214,12 @@ namespace Helodrace.ModernWar.ModularGraph
                     min = Vector2.Min(min, layer.offset.Value + node.shift);
                     max = Vector2.Max(max, layer.offset.Value + node.shift + layer.size.Value);
                 }
+            }
+            if (min.X > max.X && assembly.MuzzlePoint is Vector2 front)
+            {
+                // Drawn in one piece with its receiver: the barrel is the forward part of the rifle, in line with the muzzle.
+                min = new Vector2(front.X - (front.X - butt) * OnePieceBarrel, front.Y - OnePieceHalfHeight);
+                max = new Vector2(front.X, front.Y + OnePieceHalfHeight);
             }
             geometry.valid = min.X <= max.X;
             if (!geometry.valid) return geometry;
@@ -428,6 +439,54 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         // ---------------------------------------------------------------- haze and wisps
+
+        private const int ShimmerFrames = 4, ShimmerLevels = 16, ShimmerSize = 48;
+        /// <summary>Furthest the shimmer shifts what is behind it, in cells, and the share of the screen the shader shifts at full strength.</summary>
+        private const float ShimmerCells = 0.022f, ShimmerIntensity = 0.005f;
+        private static readonly Material[,] shimmerMaterials = new Material[ShimmerFrames, ShimmerLevels + 1];
+        private static readonly Texture2D[] shimmerTextures = new Texture2D[ShimmerFrames];
+
+        /// <summary>
+        /// Hot air that bends what is seen through it, with the game's own distortion shader. The game copies the screen once
+        /// a frame for all such effects, and only while one is drawn. The shift is a share of the screen, so it follows the
+        /// camera's <paramref name="zoom"/> (half the height of the view, in cells) to stay the same size on the map.
+        /// </summary>
+        public static Material Shimmer(int frame, float strength, float zoom)
+        {
+            float share = ShimmerCells / (2f * Math.Max(1f, zoom)) / ShimmerIntensity;
+            int level = Mathf.Clamp((int)MathF.Round(strength * share * ShimmerLevels), 0, ShimmerLevels);
+            if (level == 0) return null;
+            frame %= ShimmerFrames;
+            Material material = shimmerMaterials[frame, level];
+            if (material == null)
+            {
+                if (shimmerTextures[frame] == null)
+                    shimmerTextures[frame] = GraphMuzzleFx.Upload(RenderShimmer(frame), ShimmerSize, ShimmerSize, "HDG_GraphShimmer");
+                material = new Material(ShaderDatabase.MoteGlowDistortBG) { mainTexture = BaseContent.BlackTex };
+                material.SetTexture("_DistortionTex", shimmerTextures[frame]);
+                material.SetFloat("_distortionIntensity", ShimmerIntensity);
+                material.SetFloat("_brightnessMultiplier", 1f);
+                material.color = new Waylith.Math.Color(1f, 1f, 1f, level / (float)ShimmerLevels).ToGame();
+                shimmerMaterials[frame, level] = material;
+            }
+            return material;
+        }
+
+        /// <summary>How strongly each point bends the view (red): rolling cells of air, fading out toward the edge.</summary>
+        private static Color32[] RenderShimmer(int frame)
+        {
+            var pixels = new Color32[ShimmerSize * ShimmerSize];
+            for (int y = 0; y < ShimmerSize; y++)
+                for (int x = 0; x < ShimmerSize; x++)
+                {
+                    float u = x / (ShimmerSize - 1f) * 2f - 1f, v = y / (ShimmerSize - 1f) * 2f - 1f;
+                    float envelope = GraphMuzzleFx.Smooth(Mathf.Clamp01((1f - MathF.Sqrt(u * u + v * v)) / 0.6f));
+                    float roll = GraphMuzzleFx.Fbm(u * 3.2f + 7f, v * 2.2f + 11f, 5151 + frame * 97);
+                    byte value = (byte)(255f * envelope * Mathf.Clamp01(roll * 1.7f - 0.25f));
+                    pixels[y * ShimmerSize + x] = new Color32(value, value, value, 255);
+                }
+            return pixels;
+        }
 
         /// <summary>Haze frame for a game tick at a strength (0..1); a few frames loop slowly.</summary>
         public static Material Haze(int ticks, float strength)
