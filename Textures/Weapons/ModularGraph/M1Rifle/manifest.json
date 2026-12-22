@@ -54,15 +54,6 @@
       "method": "W",
       "notes": "traced from the WOG model (case_2, case_3, case_4, case_5, case_6, case_7, case_8)"
     },
-    "g_m1rifle_hammer": {
-      "file": "HDG_M1Rifle_Hammer.png",
-      "x": 928,
-      "y": 204,
-      "w": 153,
-      "h": 144,
-      "method": "W",
-      "notes": "traced from the WOG model (hammer, hammer_spring_housing, hammer_spring, hammer_spring_plunger)"
-    },
     "g_m1rifle_sling_loop_front": {
       "file": "HDG_M1Rifle_SlingLoopFront.png",
       "x": 1894,

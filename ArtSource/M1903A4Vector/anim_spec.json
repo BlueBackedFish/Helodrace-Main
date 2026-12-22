@@ -221,8 +221,7 @@
       "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
       "shapes": [
         5,
-        24,
-        32
+        24
       ]
     },
     "bolt": {

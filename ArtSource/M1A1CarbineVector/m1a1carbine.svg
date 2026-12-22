@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:xlink="http://www.w3.org/1999/xlink" width="2376px" height="503px" viewBox="0 0 2376 503">
-  <defs id="defs"><clipPath id="front_boxes" clipPathUnits="userSpaceOnUse"><rect x="790" y="60" width="171" height="110" /></clipPath><clipPath id="cut_0" clipPathUnits="userSpaceOnUse"><rect x="900" y="91" width="500" height="12" /><rect x="900" y="110" width="500" height="9" /></clipPath><clipPath id="front_boxes" clipPathUnits="userSpaceOnUse"><rect x="790" y="60" width="171" height="110" /></clipPath><clipPath id="cut_0" clipPathUnits="userSpaceOnUse"><rect x="900" y="91" width="500" height="12" /><rect x="900" y="110" width="500" height="9" /></clipPath></defs>
+  <defs id="defs"><clipPath id="cut_0" clipPathUnits="userSpaceOnUse"><rect x="1090" y="70" width="331" height="52.5" /></clipPath></defs>
   <sodipodi:namedview id="namedview" inkscape:document-units="px" />
   <g id="ref_legacy" inkscape:label="ref_legacy" inkscape:groupmode="layer" style="display:none" sodipodi:insensitive="true">
     <image id="ref_legacy_image" xlink:href="../../Textures/Weapons/GreatWar/HD_M1A1Carbine.png" preserveAspectRatio="none" x="-116.357" y="-1049.69" width="2606.47" height="2606.47" style="image-rendering:optimizeSpeed;opacity:0.6" /><desc>legacy art at k=2.5454 (canvas = legacy * k + (-116.36, -1049.69))</desc></g>
@@ -192,21 +192,11 @@
         </g>
       </g>
     </g>
-    <g id="g_m1a1carbine_fixed_1" inkscape:label="g_m1a1carbine_fixed_1">
+    <g id="g_m1a1carbine_body" inkscape:label="g_m1a1carbine_body">
       <g id="kra_23_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
         <g id="kra_23" inkscape:label="barrel">
           <path id="m1a1carbine_barrel__barrel_0" d="M2276.00,91.50 L2277.00,92.50 L2277.00,129.50 L2276.00,130.50 L2164.00,130.50 L2163.75,131.00 L1524.75,131.00 L1523.75,132.25 L1509.75,132.25 L1508.25,133.25 L1500.50,135.25 L1475.00,135.25 L1472.75,140.50 L1469.75,152.50 L1469.00,158.00 L1469.00,167.00 L1468.00,168.00 L1426.75,168.00 L1425.75,167.00 L1425.75,132.00 L1216.00,132.00 L1213.75,133.75 L1213.75,138.00 L1212.75,139.00 L1203.25,139.00 L1202.25,138.00 L1202.25,133.75 L1172.25,133.75 L1171.25,132.75 L1171.25,112.25 L1165.25,112.25 L1164.25,111.25 L1164.25,89.25 L1165.25,88.25 L1202.25,88.25 L1202.25,84.00 L1203.25,83.00 L1236.50,83.00 L1241.75,86.00 L1247.00,87.75 L1256.75,89.00 L1429.00,89.00 L1429.00,87.75 L1430.00,86.75 L1500.50,86.75 L1508.25,88.75 L1509.75,89.75 L1523.75,89.75 L1524.75,91.00 L2163.75,91.00 L2164.00,91.50 L2202.25,91.50 L2203.75,92.25 L2249.00,92.25 L2250.25,91.50 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
           <path id="m1a1carbine_barrel__barrel_1" d="M2276.00,91.50 L2277.00,92.50 L2277.00,129.50 L2276.00,130.50 L2163.75,130.50 L2163.50,131.00 L1523.75,131.00 L1522.75,132.25 L1509.50,132.25 L1509.00,133.00 L1500.50,135.25 L1475.00,135.25 L1472.75,140.50 L1469.75,152.50 L1469.00,158.00 L1469.00,165.50 L1466.50,168.00 L1428.25,168.00 L1425.75,165.50 L1425.75,132.00 L1216.00,132.00 A2.98,2.98 0 0 0 1213.82,133.77 A2.98,2.98 0 0 0 1213.75,136.50 L1211.25,139.00 L1204.75,139.00 L1202.25,136.50 L1202.25,133.75 L1173.75,133.75 L1171.25,131.25 L1171.25,90.75 L1173.75,88.25 L1202.25,88.25 L1202.25,85.50 L1204.75,83.00 L1236.50,83.00 L1241.75,86.00 L1247.00,87.75 L1256.75,89.00 L1429.50,89.00 L1431.50,86.75 L1500.50,86.75 L1508.25,88.75 L1509.50,89.75 L1522.75,89.75 L1523.75,91.00 L2163.50,91.00 L2163.75,91.50 L2202.25,91.50 L2203.75,92.25 L2249.00,92.25 L2250.25,91.50 L2276.00,91.50 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
-      <g id="kra_27_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
-        <g id="kra_27" inkscape:label="front_sight_pin">
-          <path id="m1a1carbine_gas_system__front_sight_pin_0" d="M2230.50,83.25 L2231.50,84.25 L2231.50,92.00 L2230.50,93.00 L2224.25,92.50 A4.91,4.91 0 0 1 2221.75,86.00 L2224.25,83.50 L2225.75,83.00 L2230.50,83.25 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
-      <g id="kra_28_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
-        <g id="kra_28" inkscape:label="front_sight">
-          <path id="m1a1carbine_gas_system__front_sight_0" d="M2251.25,132.00 L2250.25,133.00 L2202.25,133.00 L2201.25,132.00 L2201.25,84.00 L2201.75,79.75 L2202.75,78.75 L2203.50,78.75 L2213.50,65.25 L2217.50,61.00 L2219.50,59.50 L2225.75,58.00 L2238.75,58.00 L2243.75,58.50 A9.00,9.00 0 0 1 2251.25,67.00 L2251.25,132.00 Z M2229.29,88.02 A2.88,2.88 0 1 0 2223.53,88.02 A2.88,2.88 0 1 0 2229.29,88.02 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
       <g id="kra_59_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
@@ -254,21 +244,16 @@
           <path id="m1a1carbine_receiver__slide_stop_0" d="M1115.00,91.25 L1120.75,91.25 L1122.75,93.25 L1123.50,102.75 L1122.25,105.75 L1122.25,112.50 L1123.25,113.25 L1123.25,116.50 L1121.50,117.75 L1121.50,120.25 L1120.50,121.25 L1115.00,121.25 L1114.00,120.25 L1114.00,117.75 L1112.25,116.50 L1112.25,113.25 L1113.50,112.25 L1113.50,106.00 L1112.25,103.00 L1112.25,98.50 L1113.00,97.00 L1113.00,93.25 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
-      <g id="g_m1a1carbine_fixed_1_added" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
-        <rect id="g_m1a1carbine_fixed_1_added_0" x="865" y="111.5" width="247" height="8.5" rx="4" style="fill:#27282a;stroke:none;stroke-width:0;stroke-linejoin:round" />
-      </g>
-    </g>
-    <g id="g_m1a1carbine_operating_slide" inkscape:label="g_m1a1carbine_operating_slide">
-      <g id="kra_112_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
-        <g id="kra_112" inkscape:label="slide">
-          <path id="m1a1carbine_op_rod__slide_0" d="M1203.00,74.50 L1204.00,75.50 L1204.00,89.25 L1205.00,92.75 A10.03,10.03 0 0 0 1213.75,97.50 L1411.00,97.50 L1425.50,111.25 L1524.75,111.25 L1525.75,112.25 L1525.75,170.50 L1524.75,171.50 L1383.00,171.50 A11.49,11.49 0 0 1 1372.50,161.75 L1372.50,138.00 L1373.50,137.00 L1382.75,137.00 L1382.75,126.75 A6.21,6.21 0 0 0 1380.51,122.41 A6.21,6.21 0 0 0 1376.00,120.50 L1114.25,120.50 L1111.75,123.25 L1097.25,123.25 L1096.25,122.25 L1096.25,98.50 L1097.25,97.50 L1099.75,97.50 L1099.75,96.50 L1101.25,95.25 L1112.00,95.25 L1114.25,97.50 L1142.25,97.50 A20.38,20.38 0 0 0 1157.00,78.25 L1160.25,75.25 L1163.00,74.50 L1203.00,74.50 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
-          <path id="m1a1carbine_op_rod__slide_1" d="M1201.50,74.50 L1204.00,77.00 L1204.00,89.25 L1205.00,92.75 A10.03,10.03 0 0 0 1213.75,97.50 L1411.00,97.50 L1425.50,111.25 L1523.25,111.25 L1525.75,113.75 L1525.75,159.25 L1523.25,161.75 L1518.00,162.00 L1385.25,161.75 L1382.75,159.25 L1382.75,126.25 A6.38,6.38 0 0 0 1376.00,120.50 L1114.25,120.50 L1112.25,122.50 L1102.25,122.50 L1100.50,120.50 L1098.75,120.50 L1096.25,118.00 L1096.25,100.00 L1098.75,97.50 L1100.25,97.50 L1102.25,95.25 L1112.00,95.25 L1114.25,97.50 L1142.25,97.50 A19.28,19.28 0 0 0 1156.75,79.00 L1160.25,75.50 L1165.25,74.50 L1201.50,74.50 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
-          <path id="m1a1carbine_op_rod__slide_2" d="M1102.25,95.25 L1112.00,95.25 L1114.25,97.50 L1124.75,97.50 L1127.25,100.00 L1127.25,118.00 L1124.75,120.50 L1114.25,120.50 L1112.25,122.50 L1102.25,122.50 L1097.75,118.00 L1096.75,110.25 L1097.25,102.25 L1097.75,100.00 Z" style="fill:#484a4e;fill-rule:evenodd;stroke:none" />
-          <path id="m1a1carbine_op_rod__slide_3" d="M1102.25,95.25 L1109.00,95.25 A25.36,25.36 0 0 1 1109.25,122.50 L1102.25,122.50 L1099.50,119.25 L1099.00,113.25 L1099.25,100.75 L1099.75,97.75 L1102.25,95.25 Z" style="fill:#57595d;fill-rule:evenodd;stroke:none" />
+      <g id="kra_27_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
+        <g id="kra_27" inkscape:label="front_sight_pin">
+          <path id="m1a1carbine_gas_system__front_sight_pin_0" d="M2230.50,83.25 L2231.50,84.25 L2231.50,92.00 L2230.50,93.00 L2224.25,92.50 A4.91,4.91 0 0 1 2221.75,86.00 L2224.25,83.50 L2225.75,83.00 L2230.50,83.25 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
-    </g>
-    <g id="g_m1a1carbine_body" inkscape:label="g_m1a1carbine_body">
+      <g id="kra_28_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
+        <g id="kra_28" inkscape:label="front_sight">
+          <path id="m1a1carbine_gas_system__front_sight_0" d="M2251.25,132.00 L2250.25,133.00 L2202.25,133.00 L2201.25,132.00 L2201.25,84.00 L2201.75,79.75 L2202.75,78.75 L2203.50,78.75 L2213.50,65.25 L2217.50,61.00 L2219.50,59.50 L2225.75,58.00 L2238.75,58.00 L2243.75,58.50 A9.00,9.00 0 0 1 2251.25,67.00 L2251.25,132.00 Z M2229.29,88.02 A2.88,2.88 0 1 0 2223.53,88.02 A2.88,2.88 0 1 0 2229.29,88.02 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
       <g id="kra_25_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
         <g id="kra_25" inkscape:label="handguard">
           <path id="m1a1carbine_handguard_rear__handguard_0" d="M1217.00,67.00 L1580.50,68.25 L1701.50,70.00 L1703.50,70.25 L1704.75,71.50 L1704.75,77.50 L1715.25,77.50 L1716.75,79.00 L1716.75,110.75 L1715.50,112.00 L1431.00,112.00 L1429.50,110.75 L1427.50,102.50 L1425.25,99.75 L1420.75,98.00 L1217.00,98.00 L1215.50,96.50 L1215.50,68.25 Z" style="fill:#5c3a29;fill-rule:evenodd;stroke:none" />
@@ -463,6 +448,21 @@
         <g id="kra_120" inkscape:label="barrel_band_screw">
           <circle id="m1a1carbine_handguard_front__barrel_band_screw_0" cx="1740.63" cy="180.25" r="10.15" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
           <path id="m1a1carbine_handguard_front__barrel_band_screw_1" d="M1740.00,169.75 A10.06,10.06 0 0 1 1750.04,176.36 A10.06,10.06 0 0 1 1747.25,187.75 L1744.00,184.75 L1737.25,173.00 L1740.00,169.75 Z M1734.00,172.75 L1737.00,175.25 L1744.00,187.50 L1741.25,190.75 A10.05,10.05 0 0 1 1731.21,184.14 A10.05,10.05 0 0 1 1734.00,172.75 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
+      <g id="g_m1a1carbine_body_added" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
+        <rect id="g_m1a1carbine_body_added_0" x="865" y="111.5" width="247" height="8.5" rx="4" style="fill:#27282a;stroke:none;stroke-width:0;stroke-linejoin:round" />
+      </g>
+    </g>
+    <g id="g_m1a1carbine_operating_slide" inkscape:label="g_m1a1carbine_operating_slide">
+      <g id="kra_112_cut" clip-path="url(#cut_0)">
+        <g id="kra_112_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -0.0008)">
+          <g id="kra_112" inkscape:label="slide">
+            <path id="m1a1carbine_op_rod__slide_0" d="M1203.00,74.50 L1204.00,75.50 L1204.00,89.25 L1205.00,92.75 A10.03,10.03 0 0 0 1213.75,97.50 L1411.00,97.50 L1425.50,111.25 L1524.75,111.25 L1525.75,112.25 L1525.75,170.50 L1524.75,171.50 L1383.00,171.50 A11.49,11.49 0 0 1 1372.50,161.75 L1372.50,138.00 L1373.50,137.00 L1382.75,137.00 L1382.75,126.75 A6.21,6.21 0 0 0 1380.51,122.41 A6.21,6.21 0 0 0 1376.00,120.50 L1114.25,120.50 L1111.75,123.25 L1097.25,123.25 L1096.25,122.25 L1096.25,98.50 L1097.25,97.50 L1099.75,97.50 L1099.75,96.50 L1101.25,95.25 L1112.00,95.25 L1114.25,97.50 L1142.25,97.50 A20.38,20.38 0 0 0 1157.00,78.25 L1160.25,75.25 L1163.00,74.50 L1203.00,74.50 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
+            <path id="m1a1carbine_op_rod__slide_1" d="M1201.50,74.50 L1204.00,77.00 L1204.00,89.25 L1205.00,92.75 A10.03,10.03 0 0 0 1213.75,97.50 L1411.00,97.50 L1425.50,111.25 L1523.25,111.25 L1525.75,113.75 L1525.75,159.25 L1523.25,161.75 L1518.00,162.00 L1385.25,161.75 L1382.75,159.25 L1382.75,126.25 A6.38,6.38 0 0 0 1376.00,120.50 L1114.25,120.50 L1112.25,122.50 L1102.25,122.50 L1100.50,120.50 L1098.75,120.50 L1096.25,118.00 L1096.25,100.00 L1098.75,97.50 L1100.25,97.50 L1102.25,95.25 L1112.00,95.25 L1114.25,97.50 L1142.25,97.50 A19.28,19.28 0 0 0 1156.75,79.00 L1160.25,75.50 L1165.25,74.50 L1201.50,74.50 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
+            <path id="m1a1carbine_op_rod__slide_2" d="M1102.25,95.25 L1112.00,95.25 L1114.25,97.50 L1124.75,97.50 L1127.25,100.00 L1127.25,118.00 L1124.75,120.50 L1114.25,120.50 L1112.25,122.50 L1102.25,122.50 L1097.75,118.00 L1096.75,110.25 L1097.25,102.25 L1097.75,100.00 Z" style="fill:#484a4e;fill-rule:evenodd;stroke:none" />
+            <path id="m1a1carbine_op_rod__slide_3" d="M1102.25,95.25 L1109.00,95.25 A25.36,25.36 0 0 1 1109.25,122.50 L1102.25,122.50 L1099.50,119.25 L1099.00,113.25 L1099.25,100.75 L1099.75,97.75 L1102.25,95.25 Z" style="fill:#57595d;fill-rule:evenodd;stroke:none" />
+          </g>
         </g>
       </g>
     </g>

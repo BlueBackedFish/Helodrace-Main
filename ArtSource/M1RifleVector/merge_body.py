@@ -7,7 +7,8 @@ receiver's inside shows at an edge belong to Body.
 
 The M1 is never taken apart in the game, so only what moves keeps a picture of its own. The separate pictures (svg_extract.py
 of m1rifle.svg, the receiver cut in an upper and a lower half) are kept in ``parts``. Left out, because nothing of them is
-ever seen in the closed or the working gun: the follower, the operating rod's spring and its tube under the handguards.
+ever seen in the closed or the working gun: the follower, the operating rod's spring and its tube under the handguards. The
+hammer is left out too: the bolt hides it, and cocked it would hang into the trigger guard.
 ArtSource/M1DVector/build_defs.py merges the M1D's the same way with its scope, cheek pad and flash hider. After a change
 run this, copy the printed places to GraphParts_M1Rifle.xml, then run the M1D's script.
 """

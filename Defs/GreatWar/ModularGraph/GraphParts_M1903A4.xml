@@ -99,8 +99,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Magazine</texPath>
-        <offset>800,138</offset>
-        <size>1958,253</size>
+        <offset>805,138</offset>
+        <size>1953,119</size>
         <layer>2.6</layer>
       </li>
     </layers>

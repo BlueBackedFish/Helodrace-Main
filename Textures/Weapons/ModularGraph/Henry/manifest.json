@@ -27,9 +27,9 @@
     "g_henry_bolt": {
       "file": "HDG_Henry_Bolt.png",
       "x": 935,
-      "y": 87,
-      "w": 363,
-      "h": 51,
+      "y": 99,
+      "w": 127,
+      "h": 21,
       "method": "K",
       "notes": "legacy shapes [31, 32, 33]"
     },

@@ -39,23 +39,17 @@
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed1</texPath>
-        <offset>810,57</offset>
-        <size>1470,111</size>
+        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body</texPath>
+        <offset>98,48</offset>
+        <size>2182,421</size>
         <layer>5</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide</texPath>
         <offset>1098,74</offset>
-        <size>431,98</size>
+        <size>323,49</size>
         <layer>8</layer>
         <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body</texPath>
-        <offset>98,48</offset>
-        <size>1728,421</size>
-        <layer>9</layer>
       </li>
     </layers>
     <sockets>

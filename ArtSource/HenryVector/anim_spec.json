@@ -301,5 +301,23 @@
     "trigger": 4.0,
     "lever": 5.0,
     "body": 6.0
-  }
+  },
+  "cuts": [
+    {
+      "shapes": [
+        31,
+        32,
+        33
+      ],
+      "boxes": [
+        [
+          900,
+          40,
+          1062,
+          200
+        ]
+      ],
+      "note": "the front never leaves the receiver"
+    }
+  ]
 }

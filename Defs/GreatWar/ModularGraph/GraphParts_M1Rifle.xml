@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- M1 Hartwell (M1 Garand) graph weapon parts: WOG 3D orthographic layers with gas-operated bolt, operating rod, spring, trigger, hammer and 8-round en-bloc clip (2860x620 canvas, bore y 220). -->
+<!-- M1 Hartwell (M1 Garand) graph weapon parts: WOG 3D orthographic layers with gas-operated bolt, operating rod, spring, trigger and 8-round en-bloc clip (2860x620 canvas, bore y 220). -->
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1Rifle_Body</defName>
@@ -30,14 +30,6 @@
         <offset>1005,173</offset>
         <size>295,72</size>
         <layer>1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Hammer</texPath>
-        <offset>928,204</offset>
-        <size>153,144</size>
-        <layer>2</layer>
-        <motion>Hammer</motion>
-        <pivot>1061.3,324.9</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Bolt</texPath>

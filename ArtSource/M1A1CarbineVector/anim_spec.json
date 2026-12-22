@@ -254,36 +254,6 @@
       "motion": "BoltCarrier",
       "note": "behind the receiver: only its top shows, and it goes into the bridge as it runs back"
     },
-    "fixed_1": {
-      "shapes": [
-        23,
-        59,
-        61,
-        62,
-        63,
-        64,
-        65,
-        81,
-        82,
-        83,
-        27,
-        28
-      ],
-      "note": "the barrel with the front sight, and the whole receiver",
-      "draw_kra": [
-        {
-          "rect": [
-            865,
-            111.5,
-            247,
-            8.5
-          ],
-          "rx": 4,
-          "fill": "#27282a",
-          "note": "the groove in the receiver side (its floor lies behind the bolt in the model, so the bolt showed through)"
-        }
-      ]
-    },
     "operating_slide": {
       "shapes": [
         112
@@ -297,34 +267,17 @@
     "magazine",
     "trigger",
     "bolt",
-    "fixed_1",
-    "operating_slide",
-    "body"
+    "body",
+    "operating_slide"
   ],
   "allowGaps": [
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_magazine"
-    ],
-    [
       "g_m1a1carbine_body",
       "g_m1a1carbine_magazine"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_trigger"
-    ],
-    [
       "g_m1a1carbine_body",
       "g_m1a1carbine_trigger"
-    ],
-    [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_operating_slide"
     ],
     [
       "g_m1a1carbine_body",
@@ -341,10 +294,6 @@
     [
       "g_m1a1carbine_trigger",
       "g_m1a1carbine_operating_slide"
-    ],
-    [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_bolt"
     ],
     [
       "g_m1a1carbine_body",
@@ -368,9 +317,8 @@
     "magazine": 2.0,
     "trigger": 4.0,
     "bolt": 4.5,
-    "fixed_1": 5.0,
     "operating_slide": 8.0,
-    "body": 9.0
+    "body": 5.0
   },
   "drop": {
     "2": "never seen: hammer_spring_plunger",
@@ -417,6 +365,18 @@
     "117": "never seen: barrel_band_nut"
   },
   "shape_order": [
+    23,
+    59,
+    61,
+    62,
+    63,
+    64,
+    65,
+    81,
+    82,
+    83,
+    27,
+    28,
     0,
     1,
     5,
@@ -435,10 +395,7 @@
     18,
     19,
     20,
-    23,
     25,
-    27,
-    28,
     35,
     44,
     46,
@@ -446,12 +403,6 @@
     48,
     49,
     55,
-    59,
-    61,
-    62,
-    63,
-    64,
-    65,
     66,
     67,
     68,
@@ -463,9 +414,6 @@
     78,
     79,
     80,
-    81,
-    82,
-    83,
     87,
     89,
     90,
@@ -496,5 +444,34 @@
     118,
     119,
     120
+  ],
+  "body_draw_kra": [
+    {
+      "rect": [
+        865,
+        111.5,
+        247,
+        8.5
+      ],
+      "rx": 4,
+      "fill": "#27282a",
+      "note": "the groove in the receiver side (its floor lies behind the bolt in the model, so the bolt showed through)"
+    }
+  ],
+  "cuts": [
+    {
+      "shapes": [
+        112
+      ],
+      "boxes": [
+        [
+          1090,
+          70,
+          1421,
+          122.5
+        ]
+      ],
+      "note": "the slide runs over the stock and the handguard: only what shows above the stock"
+    }
   ]
 }

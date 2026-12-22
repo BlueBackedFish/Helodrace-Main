@@ -28,7 +28,7 @@ Box is the texture's place on the canvas: left, top, width, height.
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
 | hammer | `Weapons/ModularGraph/Henry/HDG_Henry_Hammer` | 869, 81, 133, 131 | Hammer | `pose` `hammer`: 0 cocked .. 38 fallen, degrees about the pivot | 917.3, 192.2 | - |
-| bolt | `Weapons/ModularGraph/Henry/HDG_Henry_Bolt` | 935, 87, 363, 51 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 107.5 px (4.47 cm) |
+| bolt | `Weapons/ModularGraph/Henry/HDG_Henry_Bolt` | 935, 99, 127, 21 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 107.5 px (4.47 cm) |
 | trigger | `Weapons/ModularGraph/Henry/HDG_Henry_Trigger` | 910, 193, 39, 117 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 924.9, 225.3 | - |
 | lever | `Weapons/ModularGraph/Henry/HDG_Henry_Lever` | 673, 137, 397, 252 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1037.4, 229.8 | swing -57 deg |
 | body | `Weapons/ModularGraph/Henry/HDG_Henry_Body` | 98, 48, 2660, 490 | fixed | - | - | - |

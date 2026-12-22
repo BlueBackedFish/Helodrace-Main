@@ -22,7 +22,7 @@
       "w": 2907,
       "h": 474,
       "method": "K",
-      "notes": "legacy shapes [9, 13, 14, 15, 16, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]"
+      "notes": "legacy shapes [1, 9, 14, 15, 16, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]"
     },
     "g_auto5_bolt": {
       "file": "HDG_Auto5_Bolt.png",
@@ -31,25 +31,16 @@
       "w": 193,
       "h": 87,
       "method": "K",
-      "notes": "legacy shapes [17, 18, 19, 20, 21, 22]"
-    },
-    "g_auto5_bolt_knob": {
-      "file": "HDG_Auto5_BoltKnob.png",
-      "x": 1335,
-      "y": 97,
-      "w": 19,
-      "h": 19,
-      "method": "K",
-      "notes": "legacy shapes [40]"
+      "notes": "legacy shapes [17, 18, 19, 20, 21, 22, 40]"
     },
     "g_auto5_magazine": {
       "file": "HDG_Auto5_Magazine.png",
-      "x": 724,
-      "y": 52,
-      "w": 1432,
-      "h": 187,
+      "x": 1094,
+      "y": 57,
+      "w": 264,
+      "h": 76,
       "method": "K",
-      "notes": "legacy shapes [1, 4, 7, 8, 10, 11, 12]"
+      "notes": "legacy shapes ['added']"
     },
     "g_auto5_trigger": {
       "file": "HDG_Auto5_Trigger.png",

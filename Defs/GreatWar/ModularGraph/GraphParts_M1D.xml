@@ -55,14 +55,6 @@
         <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Hammer</texPath>
-        <offset>928,204</offset>
-        <size>153,144</size>
-        <layer>2</layer>
-        <motion>Hammer</motion>
-        <pivot>1061.3,324.9</pivot>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Bolt</texPath>
         <offset>1070,195</offset>
         <size>238,51</size>

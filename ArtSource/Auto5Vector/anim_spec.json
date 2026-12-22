@@ -84,15 +84,17 @@
   "parts": {
     "magazine": {
       "fixed": true,
-      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
-      "shapes": [
-        1,
-        4,
-        7,
-        8,
-        10,
-        11,
-        12
+      "note": "fixed in the gun: its Def carries the cover that closes the ejection port and the handle's slot from behind",
+      "draw_kra": [
+        {
+          "rect": [
+            1094,
+            108,
+            264,
+            76
+          ],
+          "fill": "#1a1c1f"
+        }
       ]
     },
     "bolt": {
@@ -102,7 +104,8 @@
         19,
         20,
         21,
-        22
+        22,
+        40
       ],
       "motion": "BoltCarrier"
     },
@@ -115,12 +118,6 @@
         1048.2,
         256.3
       ]
-    },
-    "bolt_knob": {
-      "shapes": [
-        40
-      ],
-      "motion": "BoltCarrier"
     }
   },
   "allowGaps": [
@@ -138,21 +135,26 @@
     "magazine",
     "bolt",
     "trigger",
-    "body",
-    "bolt_knob"
+    "body"
   ],
   "layers": {
     "magazine": 1.25,
     "bolt": 3.0,
     "trigger": 5.0,
-    "body": 6.0,
-    "bolt_knob": 7.0
+    "body": 6.0
   },
   "drop": {
     "0": "never seen: magazine_tube",
     "2": "never seen: lock_screw_3",
     "3": "never seen: lock_screw_4",
     "5": "never seen: trigger_plate_front_screw",
-    "6": "never seen: trigger_plate_rear_screw"
+    "6": "never seen: trigger_plate_rear_screw",
+    "4": "the receiver's inside: only the port shows it (magazine)",
+    "7": "the receiver's inside: only the port shows it (magazine)",
+    "8": "the receiver's inside: only the port shows it (magazine)",
+    "10": "the receiver's inside: only the port shows it (magazine)",
+    "11": "the receiver's inside: only the port shows it (magazine)",
+    "12": "the receiver's inside: only the port shows it (magazine)",
+    "13": "never seen: ejector_rivet"
   }
 }

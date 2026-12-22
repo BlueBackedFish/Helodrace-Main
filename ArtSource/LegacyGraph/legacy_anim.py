@@ -403,6 +403,9 @@ def art(family):
     scale = a @ np.linalg.inv(spec.straighten())   # levelled .kra px -> canvas
     ranked = spec.get("shape_order", [])
     placed = {n for n in ranked if not isinstance(n, list)}
+    defs = root.find(q("defs"))
+    for old in [c for c in defs if re.match(r"front_boxes$|cut_\d+$", c.get("id") or "")]:   # of the run before
+        defs.remove(old)
     if spec.get("front_boxes"):
         clip = ET.SubElement(root.find(q("defs")), q("clipPath"), {"id": "front_boxes", "clipPathUnits": "userSpaceOnUse"})
         for x0, y0, x1, y1 in spec["front_boxes"]:

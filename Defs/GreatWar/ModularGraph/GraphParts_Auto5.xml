@@ -44,13 +44,6 @@
         <size>2907,474</size>
         <layer>6</layer>
       </li>
-      <li>
-        <texPath>Weapons/ModularGraph/Auto5/HDG_Auto5_BoltKnob</texPath>
-        <offset>1335,97</offset>
-        <size>19,19</size>
-        <layer>7</layer>
-        <motion>BoltCarrier</motion>
-      </li>
     </layers>
     <sockets>
       <li><type>auto5_magwell</type><point>1367,175</point></li>
@@ -69,8 +62,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/Auto5/HDG_Auto5_Magazine</texPath>
-        <offset>724,52</offset>
-        <size>1432,187</size>
+        <offset>1094,57</offset>
+        <size>264,76</size>
         <layer>1.25</layer>
       </li>
     </layers>

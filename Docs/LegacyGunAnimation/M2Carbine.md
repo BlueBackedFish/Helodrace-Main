@@ -26,9 +26,8 @@ Box is the texture's place on the canvas: left, top, width, height.
 | magazine | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Magazine` | 1035, 99, 239, 430 | fixed | `slot:magazine` x, y, rot, visible | - | - |
 | trigger | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Trigger` | 875, 188, 105, 79 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 927.4, 205.5 | - |
 | bolt | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Bolt` | 978, 91, 198, 45 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 134.7 px (5.60 cm) |
-| fixed_1 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed1` | 810, 57, 1470, 111 | fixed | - | - | - |
-| operating_slide | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide` | 1098, 74, 431, 98 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 134.7 px (5.60 cm) |
-| body | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body` | 98, 48, 1728, 421 | fixed | - | - | - |
+| body | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body` | 98, 48, 2182, 421 | fixed | - | - | - |
+| operating_slide | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide` | 1098, 74, 323, 49 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 134.7 px (5.60 cm) |
 
 ## Clips now (placeholders)
 

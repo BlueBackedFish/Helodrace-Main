@@ -244,32 +244,17 @@
   "parts": {
     "magazine": {
       "fixed": true,
-      "note": "fixed in the gun: the barrel, the shroud and the magazine tube, with the far receiver wall",
-      "shapes": [
-        36,
-        37,
-        38,
-        48,
-        60,
-        62,
-        64,
-        19,
-        20,
-        21,
-        9,
-        39,
-        41,
-        70,
-        71,
-        72,
-        78,
-        80,
-        81,
-        82,
-        83,
-        84,
-        87,
-        88
+      "note": "fixed in the gun: its Def carries the cover that closes the ejection port from behind",
+      "draw_kra": [
+        {
+          "rect": [
+            1130,
+            52,
+            216,
+            90
+          ],
+          "fill": "#1a1c1f"
+        }
       ]
     },
     "hammer": {
@@ -289,14 +274,10 @@
         100,
         102,
         103,
-        108,
-        89,
-        90,
-        91,
-        92
+        108
       ],
       "motion": "BoltCarrier",
-      "note": "the bolt, the action slide and the forend, which run together"
+      "note": "the bolt; the forend runs with it"
     },
     "trigger": {
       "shapes": [
@@ -333,6 +314,16 @@
       ],
       "swing": 19,
       "note": "the shell carrier with its guide plate: turns on the carrier pin at the rear; its front drops below the receiver while the slide is back and lifts the shell to the bore on the way forward (angle measured on a photo of an open action)"
+    },
+    "forend": {
+      "shapes": [
+        89,
+        90,
+        91,
+        92
+      ],
+      "motion": "BoltCarrier",
+      "note": "the action slide and the forend: they run over the barrel and the magazine tube, which are one picture with the receiver"
     }
   },
   "order": [
@@ -342,6 +333,7 @@
     "bolt",
     "trigger",
     "body",
+    "forend",
     "sling_loop"
   ],
   "allowGaps": [
@@ -404,6 +396,30 @@
     [
       "g_m1897_trigger",
       "g_m1897_carrier"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_body"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_bolt"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_magazine"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_carrier"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_trigger"
+    ],
+    [
+      "g_m1897_forend",
+      "g_m1897_hammer"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
@@ -414,7 +430,8 @@
     "bolt": 8.0,
     "trigger": 9.0,
     "body": 10.5,
-    "sling_loop": 11.5
+    "sling_loop": 11.5,
+    "forend": 11.0
   },
   "drop": {
     "0": "never seen: barrel_extension",
@@ -506,7 +523,9 @@
     "137": "never seen: shell_stop_spring_right",
     "142": "never seen: act_slide_plunger_spring2",
     "148": "never seen: buttstock_bolr_washer",
-    "149": "never seen: buttstock_bolt"
+    "149": "never seen: buttstock_bolt",
+    "48": "the receiver's far wall behind the port: only the cover (magazine) shows",
+    "60": "the receiver's far wall behind the port: only the cover (magazine) shows"
   },
   "cuts": [
     {
@@ -524,6 +543,33 @@
         ]
       ],
       "note": "the action bars, seen only between the barrel and the magazine tube"
+    },
+    {
+      "shapes": [
+        62,
+        64
+      ],
+      "boxes": [
+        [
+          960,
+          40,
+          1130,
+          240
+        ],
+        [
+          1130,
+          40,
+          1346,
+          57
+        ],
+        [
+          1346,
+          40,
+          1400,
+          240
+        ]
+      ],
+      "note": "not in the port"
     }
   ],
   "front_boxes": [

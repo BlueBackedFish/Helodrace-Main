@@ -30,8 +30,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Bolt</texPath>
-        <offset>935,87</offset>
-        <size>363,51</size>
+        <offset>935,99</offset>
+        <size>127,21</size>
         <layer>3</layer>
         <motion>BoltCarrier</motion>
       </li>
