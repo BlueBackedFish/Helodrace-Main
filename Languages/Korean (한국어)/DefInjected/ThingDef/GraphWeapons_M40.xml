@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M40_Weapon.label>M40</HD_Gun_M40_Weapon.label>
+  <HD_Gun_M40_Weapon.description>수렵용 볼트액션을 바탕으로 만든 해병대 저격소총입니다. 총대에 닿지 않는 중총열과 호두나무 총대, 가변배율 조준경을 갖췄습니다. 2인 1조로 움직이는 숙련된 사수에게 지급되어 일반 소총수가 닿지 못하는 먼 거리의 표적을 하나씩 노립니다.</HD_Gun_M40_Weapon.description>
+  <HD_Gun_M40_Weapon.tools.0.label>개머리판</HD_Gun_M40_Weapon.tools.0.label>
+</LanguageData>

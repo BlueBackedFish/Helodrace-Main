@@ -1,0 +1,388 @@
+{
+  "family": "M40",
+  "canvas_px": [
+    2876,
+    714
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 111.27
+    },
+    "source": "WOG model, butt to muzzle"
+  },
+  "kra": {
+    "file": "ArtSource/M40Vector/wog/m40_traced.svg",
+    "note": "traced from the World of Guns model (wog_auto.py build); one shape per model object, numbered bottom first; moving shapes in anim_spec.json"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 111.27
+    },
+    "BORE_Y": 249
+  },
+  "dims": {
+    "bolt_travel": {
+      "cm": 10.8,
+      "source": "from the closed bolt's face to the rear edge of the ejection port on the model (estimated; no published bolt travel found)"
+    }
+  },
+  "poses": [
+    {
+      "name": "bolt_lifted",
+      "assembly": [
+        "g_m40_magazine",
+        "g_m40_fixed_1",
+        "g_m40_sling_loop_front",
+        "g_m40_sling_loop_rear",
+        "g_m40_fixed_2",
+        "g_m40_bolt_lifted",
+        "g_m40_fixed_3",
+        "g_m40_trigger",
+        "g_m40_body"
+      ],
+      "rotate": {
+        "g_m40_trigger": [
+          -12,
+          940.5,
+          356.0
+        ]
+      }
+    },
+    {
+      "name": "bolt_back",
+      "move": {
+        "g_m40_bolt_lifted": [
+          -259.7,
+          0
+        ]
+      },
+      "assembly": [
+        "g_m40_magazine",
+        "g_m40_fixed_1",
+        "g_m40_sling_loop_front",
+        "g_m40_sling_loop_rear",
+        "g_m40_fixed_2",
+        "g_m40_bolt_lifted",
+        "g_m40_fixed_3",
+        "g_m40_trigger",
+        "g_m40_body"
+      ]
+    },
+    {
+      "name": "sling_back",
+      "rotate": {
+        "g_m40_sling_loop_front": [
+          -60,
+          1784.1,
+          342.0
+        ],
+        "g_m40_sling_loop_rear": [
+          -60,
+          251.7,
+          605.3
+        ]
+      }
+    },
+    {
+      "name": "sling_forward",
+      "rotate": {
+        "g_m40_sling_loop_front": [
+          60,
+          1784.1,
+          342.0
+        ],
+        "g_m40_sling_loop_rear": [
+          60,
+          251.7,
+          605.3
+        ]
+      }
+    }
+  ],
+  "parts": {
+    "g_m40_magazine": {
+      "method": "K",
+      "notes": "legacy shapes [0]"
+    },
+    "g_m40_fixed_1": {
+      "method": "K",
+      "notes": "legacy shapes [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+    },
+    "g_m40_sling_loop_front": {
+      "method": "K",
+      "notes": "legacy shapes [11]"
+    },
+    "g_m40_sling_loop_rear": {
+      "method": "K",
+      "notes": "legacy shapes [12]"
+    },
+    "g_m40_fixed_2": {
+      "method": "K",
+      "notes": "legacy shapes [13, 14, 15, 16, 17]"
+    },
+    "g_m40_bolt": {
+      "method": "K",
+      "notes": "legacy shapes [18, 19, 20, 21]"
+    },
+    "g_m40_bolt_lifted": {
+      "method": "K",
+      "notes": "legacy shapes [22, 23, 24, 25, 26]"
+    },
+    "g_m40_fixed_3": {
+      "method": "K",
+      "notes": "legacy shapes [27, 28, 29, 30, 31, 32, 33, 34, 35, 36]"
+    },
+    "g_m40_trigger": {
+      "method": "K",
+      "notes": "legacy shapes [37]"
+    },
+    "g_m40_body": {
+      "method": "K",
+      "notes": "legacy shapes [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]"
+    },
+    "g_m40_bolt_handle": {
+      "method": "K",
+      "notes": "legacy shapes [49]"
+    }
+  },
+  "assemblies": {
+    "default": [
+      "g_m40_magazine",
+      "g_m40_fixed_1",
+      "g_m40_sling_loop_front",
+      "g_m40_sling_loop_rear",
+      "g_m40_fixed_2",
+      "g_m40_bolt",
+      "g_m40_fixed_3",
+      "g_m40_trigger",
+      "g_m40_body",
+      "g_m40_bolt_handle"
+    ],
+    "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
+  },
+  "allowGaps": [
+    [
+      "g_m40_magazine",
+      "g_m40_fixed_1"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_sling_loop_front"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_sling_loop_rear"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_sling_loop_front"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_sling_loop_rear"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_sling_loop_rear"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_fixed_3",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_fixed_3",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_fixed_3",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_trigger",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_trigger",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_body",
+      "g_m40_bolt_handle"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+}

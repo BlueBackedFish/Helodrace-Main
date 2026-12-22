@@ -34,7 +34,7 @@
 |---|---|
 | 뇌관식·초기 후장식 총기 (콜트 1860·SAA, S&W 모델 3, 스프링필드 M1·M3 하이) | 선삭 Lv.1 |
 | 레버·볼트액션, 반자동 권총, 제1·2차 대전기 소총·기관총·바주카, 신호탄총, 화염방사기 | 선삭 Lv.2 + 밀링 Lv.1 |
-| 냉전기 자동소총·분대 화기 (M14, M16A1~A3, M249, M60E3, M79, M47 드래곤, 네일건) | 선삭 Lv.3 + 밀링 Lv.2 |
+| 냉전기 자동소총·분대 화기 (M14, M16A1~A3, M40, M249, M60E3, M79, M47 드래곤, 네일건) | 선삭 Lv.3 + 밀링 Lv.2 |
 | 현대 화기 (M4A1, M16A4, 글록 19, P320, MP5) | 선삭 Lv.3 + 밀링 Lv.3 |
 | LANCE LRA7 | 선삭 Lv.4 + 밀링 Lv.4 |
 | 금속 조끼, M1 철모, M1952A 방탄 조끼, 진압 방패 | 프레스 성형 Lv.1 |
@@ -74,6 +74,7 @@
 | `HD_Make_Gun_M1Garand_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M2Carbine_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M3A1_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
+| `HD_Make_Gun_M40_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저격소총·냉전기 소총 연구 모두 필요 |
 | `HD_Make_Gun_M60E3_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M9A1_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_SprMOne_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |

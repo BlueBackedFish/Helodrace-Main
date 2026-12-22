@@ -633,7 +633,7 @@ Develops the M1902 saber and service dress.</description>
     <ResearchProjectDef>
         <defName>HelodLowAutomaticRifle</defName>
         <label>Fire and Maneuver</label>
-        <description>Develops the M14, M16A1, and M2 carbine.</description>
+        <description>Develops the M14, M16A1, M40, and M2 carbine.</description>
         <baseCost>1400</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>

@@ -178,6 +178,9 @@
   <HD_Make_Gun_M9A1_Weapon.label>M9A1 무반동포 제작</HD_Make_Gun_M9A1_Weapon.label>
   <HD_Make_Gun_M9A1_Weapon.description>M9A1 무반동포를 제작합니다.</HD_Make_Gun_M9A1_Weapon.description>
   <HD_Make_Gun_M9A1_Weapon.jobString>M9A1 무반동포 제작 중.</HD_Make_Gun_M9A1_Weapon.jobString>
+  <HD_Make_Gun_M40_Weapon.label>M40 제작</HD_Make_Gun_M40_Weapon.label>
+  <HD_Make_Gun_M40_Weapon.description>M40을 제작합니다.</HD_Make_Gun_M40_Weapon.description>
+  <HD_Make_Gun_M40_Weapon.jobString>M40 제작 중.</HD_Make_Gun_M40_Weapon.jobString>
   <HD_Make_Gun_M60E3_Weapon.label>M60E3 다목적기관총 제작</HD_Make_Gun_M60E3_Weapon.label>
   <HD_Make_Gun_M60E3_Weapon.description>고급 총기 부품으로 M60E3 다목적기관총을 제작합니다.</HD_Make_Gun_M60E3_Weapon.description>
   <HD_Make_Gun_M60E3_Weapon.jobString>M60E3 다목적기관총 제작 중.</HD_Make_Gun_M60E3_Weapon.jobString>

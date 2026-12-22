@@ -1,0 +1,618 @@
+{
+  "model": "remington_700",
+  "source": "World of Guns remington_700, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a measuring reference; the USMC M40 of 1966: no iron sights, 24-inch barrel, telescope on a one-piece mount",
+  "root": "remington_700_hd/stock",
+  "exclude_exact": [
+    "_bolt_assembly",
+    "_buttplate_assembly",
+    "_ejector_assembly",
+    "_floorplate_latch_assembly",
+    "_front_sight_ramp_assembly",
+    "_magazine_assembly",
+    "_pCub",
+    "_rear_sight_base_assembly",
+    "_rear_swivel_screw2_assembly",
+    "_trigger_assembly",
+    "_trigger_grup_assembly",
+    "_trigger_guard_assembly",
+    "_trigger_housing_assembly",
+    "b_cut",
+    "baks",
+    "barrel_cut",
+    "bolt_cut",
+    "bolt_plug_cut",
+    "bolt_stop_pin",
+    "bolt_stop_spring",
+    "bolt_stop_spring1",
+    "bullet_1",
+    "buttplate_screw",
+    "buttplate_screw001",
+    "case_1",
+    "case_2",
+    "case_3",
+    "case_4",
+    "case_5",
+    "custom_bullets",
+    "custom_lens",
+    "custom_lens1",
+    "custom_lens2",
+    "custom_lens3",
+    "custom_picatinni_rail",
+    "ejector",
+    "ejector_pin",
+    "ejector_pin_cut",
+    "ejector_spring",
+    "elevation_screw",
+    "elevation_screw_cut",
+    "ens2",
+    "firing_pin",
+    "firing_pin_cross_pin",
+    "fpl_pin",
+    "fpl_pivot_pin",
+    "fpl_spring",
+    "front_sight",
+    "front_sight_cut",
+    "front_sight_hud",
+    "front_sight_hud_cut",
+    "front_sight_ramp",
+    "front_sight_ramp_cut",
+    "front_sight_ramp_screw",
+    "front_sight_ramp_screw001",
+    "front_swivel_nut",
+    "gas_anim",
+    "lens6",
+    "magazine_cut",
+    "magazine_spring",
+    "magazine_spring1",
+    "main_spring",
+    "optical_sight",
+    "rear_sight_aperture",
+    "rear_sight_aperture_cut",
+    "rear_sight_base",
+    "rear_sight_base_cut",
+    "rear_sight_base_screw",
+    "rear_sight_base_screw001",
+    "rear_sight_slide",
+    "rear_sight_slide_cut",
+    "receiver_cut",
+    "safety_detent_ball",
+    "safety_detent_spring",
+    "safety_detent_spring1",
+    "safety_pivot_pin",
+    "scope_b",
+    "scope_b001",
+    "scope_s",
+    "scope_s001",
+    "scope_w",
+    "scope_w001",
+    "screw",
+    "screw1",
+    "screw_003",
+    "screw_004",
+    "screw_1",
+    "screw_2",
+    "sear_pin",
+    "sear_safety_cam",
+    "sear_spring",
+    "top_bullets",
+    "trigger_ajusting_screw",
+    "trigger_connector",
+    "trigger_engagement_screw",
+    "trigger_housing_cut",
+    "trigger_pin",
+    "trigger_spring",
+    "trigger_stop_screw",
+    "windage_screw"
+  ],
+  "axes": {
+    "forward": "-x",
+    "up": "+y",
+    "toward_viewer": "+z"
+  },
+  "units_cm": 1.0,
+  "align": {
+    "model": "breech",
+    "canvas": "CHAMBER_X,BORE_Y"
+  },
+  "breech": {
+    "part": "barrel",
+    "end": "rear"
+  },
+  "bore": {
+    "part": "barrel",
+    "near": "front",
+    "span_cm": 3
+  },
+  "map": {
+    "g_m40_barrel": [
+      "barrel"
+    ],
+    "g_m40_receiver": [
+      "receiver",
+      "b",
+      "bolt_stop"
+    ],
+    "g_m40_bolt": [
+      "bolt",
+      "bolt_plug",
+      "firing_pin_a",
+      "extractor"
+    ],
+    "g_m40_safety": [
+      "safety",
+      "safety_snap_w"
+    ],
+    "g_m40_follower": [
+      "magazine_folower"
+    ],
+    "g_m40_magazine": [
+      "magazine"
+    ],
+    "g_m40_stock": [
+      "stock",
+      "buttplate"
+    ],
+    "g_m40_trigger": [
+      "trigger"
+    ],
+    "g_m40_trigger_group": [
+      "trigger_guard",
+      "floorplate",
+      "floorplate_latch",
+      "bolt_stop_release",
+      "trigger_housing"
+    ],
+    "g_m40_sling_swivels": [
+      "rear_swivel_screw1",
+      "rear_swivel_screw2"
+    ],
+    "g_m40_sling_loop_rear": [
+      "sling_loop_rear"
+    ],
+    "g_m40_sling_loop_front": [
+      "sling_loop_front"
+    ],
+    "g_m40_scope": [
+      "custom_scope",
+      "scope_turret_cap",
+      "scope_windage_cap"
+    ],
+    "g_m40_scope_mount": [
+      "pikatini001",
+      "pikatini002"
+    ],
+    "g_m40_bolt_handle": [
+      "bolt_handle"
+    ],
+    "g_m40_scope_rings": [
+      "scope_ring_front",
+      "scope_ring_rear"
+    ],
+    "g_m40_stock_far": [
+      "stock_far"
+    ]
+  },
+  "trace": {
+    "materials": {
+      "metal": [
+        "#1e1f21",
+        "#27282a",
+        "#313335",
+        "#3c3e41",
+        "#484a4e",
+        "#57595d"
+      ],
+      "wood": [
+        "#5c3a29",
+        "#683f2e",
+        "#764a37",
+        "#845440",
+        "#925e48",
+        "#a06951"
+      ],
+      "brass": [
+        "#7a5c2c",
+        "#886630",
+        "#9a7339",
+        "#ac8242",
+        "#be944f",
+        "#d1a85e"
+      ],
+      "copper": [
+        "#6e4129",
+        "#7a482d",
+        "#8b5234",
+        "#9c5d3a",
+        "#ad6942",
+        "#bf784d"
+      ],
+      "clip": [
+        "#444649",
+        "#4f5154",
+        "#5b5c60",
+        "#66686b",
+        "#717377",
+        "#7e8083"
+      ],
+      "scope": [
+        "#1c231e",
+        "#242c26",
+        "#2d362f",
+        "#374139",
+        "#424d44",
+        "#4e5a50"
+      ]
+    },
+    "finish": "parkerized",
+    "parts": {
+      "g_m40_stock": {
+        "material": "wood",
+        "objects": {
+          "buttplate": "metal"
+        }
+      },
+      "g_m40_bolt": {
+        "round_columns": [
+          "bolt"
+        ],
+        "cylinder": [
+          "bolt_plug",
+          "firing_pin_a"
+        ]
+      },
+      "g_m40_receiver": {
+        "round_columns": [
+          "receiver"
+        ]
+      },
+      "g_m40_barrel": {
+        "cylinder": true
+      },
+      "g_m40_follower": {},
+      "g_m40_scope": {
+        "material": "scope",
+        "cylinder": true
+      },
+      "g_m40_scope_mount": {},
+      "g_m40_bolt_handle": {},
+      "g_m40_scope_rings": {},
+      "g_m40_stock_far": {
+        "material": "wood"
+      }
+    },
+    "fit_arcs": true,
+    "square_muzzle": true,
+    "redraw": {
+      "barrel": [
+        {
+          "level": 2,
+          "d": "M2775.75,277.75 L2776.75,278.75 L2776.75,323.25 L2775.75,324.25 L1662.5,324.25 L1511,327.25 L1402.75,339.75 L1369.75,339.75 L1367.5,337.5 L1367.5,334.25 L1310.75,334.25 L1308.75,332.5 L1308.75,269.5 L1310.75,267.75 L1367.5,267.75 L1367.5,264.5 L1369.75,262.25 L1402.75,262.25 L1511,274.75 L1662.5,277.75 Z"
+        }
+      ],
+      "custom_scope": [
+        {
+          "material": "scope",
+          "level": 1,
+          "d": "M980,141.1 L1345,141.1 L1345,201.1 L980,201.1 Z"
+        },
+        {
+          "material": "scope",
+          "level": 1,
+          "d": "M943,130.1 L984,135.1 L992,140.6 L992,201.6 L984,207.1 L943,212.1 Z"
+        },
+        {
+          "material": "scope",
+          "level": 2,
+          "d": "M1334,140.6 L1402,111.1 L1437,111.1 L1437,231.1 L1402,231.1 L1334,201.6 Z"
+        },
+        {
+          "material": "scope",
+          "level": 3,
+          "d": "M767,120.6 L905,120.6 L915,130.1 L915,212.1 L905,221.6 L767,221.6 Z"
+        },
+        {
+          "material": "scope",
+          "level": 2,
+          "d": "M779,118.4 L797,118.4 L797,223.8 L779,223.8 Z"
+        },
+        {
+          "material": "scope",
+          "level": 2,
+          "d": "M915,127.6 L943.5,127.6 L943.5,214.6 L915,214.6 Z"
+        },
+        {
+          "material": "scope",
+          "level": 3,
+          "d": "M1435,109.1 L1441,104.1 L1540,104.1 L1540,238.1 L1441,238.1 L1435,233.1 Z"
+        },
+        {
+          "material": "scope",
+          "level": 2,
+          "d": "M1540,106.6 L1561,106.6 L1561,235.6 L1540,235.6 Z"
+        },
+        {
+          "material": "scope",
+          "level": 2,
+          "d": "M1118,141.1 L1130,133.1 L1197,133.1 L1209,141.1 L1209,201.1 L1197,209.1 L1130,209.1 L1118,201.1 Z"
+        }
+      ],
+      "scope_turret_cap": [
+        {
+          "material": "scope",
+          "level": 3,
+          "d": "M1126,108 L1134,100.2 L1193.5,100.2 L1201.5,108 L1201.5,112 L1199.5,114 L1199.5,146 L1128,146 L1128,114 L1126,112 Z"
+        }
+      ],
+      "scope_windage_cap": [
+        {
+          "material": "scope",
+          "level": 4,
+          "d": "M1134.2,171.1 A29.5,29.5 0 1 1 1193.2,171.1 A29.5,29.5 0 1 1 1134.2,171.1 Z"
+        }
+      ],
+      "scope_ring_front": [
+        {
+          "material": "metal",
+          "level": 3,
+          "d": "M1278.8,136 L1326.8,136 L1326.8,263.5 L1278.8,263.5 Z"
+        }
+      ],
+      "scope_ring_rear": [
+        {
+          "material": "metal",
+          "level": 3,
+          "d": "M999.6,136 L1047.7,136 L1047.7,263.5 L999.6,263.5 Z"
+        }
+      ]
+    },
+    "graft": [
+      {
+        "part": "g_m40_bolt_lifted",
+        "svg": "ArtSource/M40Vector/wog/m40_bolt_lifted.svg",
+        "group": "g_m40_bolt",
+        "dims": "ArtSource/M40Vector/wog/m40_bolt_lifted_dimensions.json",
+        "after": "g_m40_bolt"
+      }
+    ]
+  },
+  "auto": {
+    "tool": "wog_auto.py init",
+    "review": [],
+    "unnamed": [],
+    "hand": [
+      "iron sights left out: the M40 had none",
+      "inner springs, screws and pins hidden by the stock left out",
+      "bolt_handle cut from the bolt mesh (faces more than 1.0 cm toward the viewer; the bolt body is 1.76 cm across)",
+      "sling loops cut from the swivel screws below their pins, to swing on their own",
+      "scope drawn in a dark green anodized ladder (Redfield 3-9x Accu-Range, green anodized)",
+      "barrel outline redrawn without the notches of the sight screw holes",
+      "scope and rings redrawn from the model's measured radii: one colour per turned section, brighter where wider",
+      "stock_far: the far half of the stock, drawn behind the action so that the port shows the receiver and bolt"
+    ]
+  },
+  "pieces": {
+    "bolt": [
+      {
+        "name": "bolt_handle",
+        "axis": "toward_viewer",
+        "above_cm": 1.0
+      }
+    ],
+    "rear_swivel_screw1": [
+      {
+        "name": "sling_loop_rear",
+        "axis": "up",
+        "below_cm": 2.42
+      }
+    ],
+    "rear_swivel_screw2": [
+      {
+        "name": "sling_loop_front",
+        "axis": "up",
+        "below_cm": 13.36
+      }
+    ],
+    "custom_scope": [
+      {
+        "name": "scope_ring_front",
+        "axis": "up",
+        "above_cm": 0,
+        "within": {
+          "forward": [
+            -0.29,
+            1.73
+          ]
+        }
+      },
+      {
+        "name": "scope_ring_rear",
+        "axis": "up",
+        "above_cm": 0,
+        "within": {
+          "forward": [
+            -11.9,
+            -9.88
+          ]
+        }
+      },
+      {
+        "name": "scope_windage_cap",
+        "axis": "toward_viewer",
+        "above_cm": 1.75,
+        "within": {
+          "forward": [
+            -7.6,
+            -3.0
+          ]
+        }
+      },
+      {
+        "name": "scope_turret_cap",
+        "axis": "up",
+        "above_cm": 24.0,
+        "within": {
+          "forward": [
+            -7.6,
+            -3.0
+          ]
+        }
+      }
+    ],
+    "stock": [
+      {
+        "name": "stock_far",
+        "axis": "toward_viewer",
+        "below_cm": 0
+      }
+    ]
+  },
+  "moves": {
+    "_note": "the model keeps the scope and its bases exploded above the receiver: the bases drop onto the receiver ring (top 19.03 cm) and bridge (18.81 cm), the scope until its ring bolts lie in the base slots",
+    "pikatini001": [
+      0,
+      -3.74,
+      0
+    ],
+    "pikatini002": [
+      0,
+      -3.77,
+      0
+    ],
+    "custom_scope": [
+      0,
+      -11.12,
+      0
+    ]
+  },
+  "stretches": [
+    {
+      "objects": [
+        "barrel"
+      ],
+      "axis": "forward",
+      "above_cm": 30,
+      "by_cm": 3.09
+    },
+    {
+      "objects": [
+        "pikatini001"
+      ],
+      "axis": "forward",
+      "below_cm": -0.4,
+      "by_cm": -9.4
+    },
+    {
+      "objects": [
+        "custom_scope"
+      ],
+      "axis": "up",
+      "above_cm": 25.6,
+      "by_cm": -0.8
+    }
+  ],
+  "hand_paint": {
+    "share": 0.45,
+    "follow": "top",
+    "extend": true
+  },
+  "states": {
+    "bolt_lifted": {
+      "group": "g_m40_bolt",
+      "_note": "bolt (handle part of it) turned 90 degrees about the bore; the firing pin head drawn back 0.85 cm, the depth of the cocking notch in the bolt rear (model: 13.23 below against 14.08 elsewhere)",
+      "turns": [
+        {
+          "objects": [
+            "bolt"
+          ],
+          "about": [
+            17.319,
+            0.0
+          ],
+          "deg": 90
+        }
+      ],
+      "moves": {
+        "firing_pin_a": [
+          -0.85,
+          0,
+          0
+        ]
+      },
+      "drop_pieces": [
+        "bolt"
+      ],
+      "pieces": {
+        "bolt": [
+          {
+            "name": "bolt_handle_up",
+            "axis": "up",
+            "above_cm": 18.35
+          }
+        ]
+      },
+      "map": {
+        "g_m40_bolt": [
+          "bolt_handle_up"
+        ]
+      }
+    }
+  },
+  "_stretches_note": "barrel 22.8 to 24 inches (American Rifleman, Long-Range Warriors); the front base runs back to the rear one as a one-piece mount (same source: Redfield, near the M1903A4 one); the elevation cap 0.8 cm lower (usmcweaponry.com: no target turrets)",
+  "hand_order": [
+    [
+      "g_m40_bolt",
+      "g_m40_receiver"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_stock"
+    ],
+    [
+      "g_m40_receiver_inner",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_stock",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_receiver",
+      "g_m40_stock"
+    ],
+    [
+      "g_m40_stock_far",
+      "g_m40_barrel"
+    ],
+    [
+      "g_m40_stock_far",
+      "g_m40_receiver_inner"
+    ],
+    [
+      "g_m40_stock_far",
+      "g_m40_follower"
+    ],
+    [
+      "g_m40_safety",
+      "g_m40_stock"
+    ]
+  ],
+  "hand_levels": {
+    "pikatini001": 1,
+    "pikatini002": 1,
+    "scope_ring_front": 3,
+    "scope_ring_rear": 3,
+    "scope_turret_cap": 3,
+    "scope_windage_cap": 4,
+    "bolt": 3
+  },
+  "hand_slices": {
+    "receiver": [
+      0.91,
+      -0.69
+    ],
+    "trigger_guard": [
+      0.17,
+      -0.23
+    ]
+  }
+}

@@ -1,0 +1,531 @@
+{
+  "family": "M40",
+  "weapon": "HD_Gun_M40_Weapon",
+  "def_file": "Defs/ColdWar/Items/Weapons_ColdWar.xml",
+  "out_dir": "Defs/ColdWar/ModularGraph",
+  "kind": "rifle",
+  "travel_cm": 10.8,
+  "travel_source": "from the closed bolt's face to the rear edge of the ejection port on the model (estimated; no published bolt travel found)",
+  "action": "bolt",
+  "open_to_load": true,
+  "burst": 1,
+  "auto_shots": 1,
+  "capacity": 5,
+  "mass_kg": 4.2,
+  "magazine_kg": 0.1,
+  "gunfire": {
+    "cartridge": "HDG_Cartridge_762x51_M80",
+    "casingMoteDef": "HD_Mote_Shell76251_Mote",
+    "ejection": "Operation",
+    "barrelInches": "24",
+    "selfLoading": "false"
+  },
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_76251M80_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M80"
+    },
+    {
+      "projectile": "HD_Bullet_76251M80A1_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M80A1"
+    },
+    {
+      "projectile": "HD_Bullet_76251M198_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M198"
+    },
+    {
+      "projectile": "HD_Bullet_76251M948_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M948"
+    },
+    {
+      "projectile": "HD_Bullet_76251M993_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M993"
+    },
+    {
+      "projectile": "HD_Bullet_76251M1158_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M1158"
+    },
+    {
+      "projectile": "HD_Bullet_76251MK316_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251MK316"
+    },
+    {
+      "projectile": "HD_Bullet_76251MK319_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251MK319"
+    },
+    {
+      "projectile": "HD_Bullet_76251M62_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M62"
+    },
+    {
+      "projectile": "HD_Bullet_76251M62A1_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M62A1"
+    },
+    {
+      "projectile": "HD_Bullet_76251M959_Proj",
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_76251M959"
+    }
+  ],
+  "text": {
+    "weapon_label": "M40",
+    "body_label": "M40",
+    "body_desc": "A sporting bolt-action turned Marine Corps sniper rifle: a heavy 24-inch barrel floating free of an oiled walnut stock, no iron sights, and a green-anodized variable telescope held in two rings on a one-piece base. Damp jungle air swells the stock, so its bedding needs regular care.",
+    "mag_label": "M40 internal magazine",
+    "mag_desc": "A five-round magazine inside the stock, closed below by a hinged aluminum floorplate. The scope base covers the receiver, so rounds are pressed in singly through the open bolt.",
+    "ko_weapon_label": "M40",
+    "ko_body_label": "M40",
+    "ko_body_desc": "수렵용 볼트액션을 바탕으로 만든 해병대 저격소총입니다. 기름을 먹인 호두나무 총대에 닿지 않게 띄운 24인치 중총열을 쓰고, 가늠자와 가늠쇠 없이 한 덩어리 받침 위 링 두 개로 녹색 양극산화 가변배율 조준경을 고정했습니다. 습한 밀림에서는 나무 총대가 불어나므로 총몸이 맞물리는 자리를 자주 손봐야 합니다.",
+    "ko_mag_label": "M40 고정 탄창",
+    "ko_mag_desc": "총대 안에 든 5발 탄창으로, 아래쪽은 경첩식 알루미늄 바닥판이 막습니다. 조준경 받침이 기관부 위를 덮어 열린 노리쇠 사이로 한 발씩 밀어 넣습니다."
+  },
+  "points_source": "canvas points of the traced drawing: knob, port, magazine, grip and fore-end read off it",
+  "wog": {
+    "svg": "ArtSource/M40Vector/wog/m40_traced.svg",
+    "dims": "ArtSource/M40Vector/wog/m40_traced_dimensions.json",
+    "model": "remington_700",
+    "note": "drawing traced from the World of Guns model (wog_auto.py build, then anim-spec)"
+  },
+  "length_cm": 111.27,
+  "length_source": "WOG model, butt to muzzle",
+  "span_kra": [
+    100,
+    2775.6
+  ],
+  "bore_kra_y": 301,
+  "points_kra": {
+    "muzzle": [
+      2775.6,
+      301
+    ],
+    "ejection_port": [
+      1157.8,
+      285.0
+    ],
+    "magwell": [
+      1146.8,
+      331.0
+    ],
+    "firing_hand": [
+      789.9,
+      427.0
+    ],
+    "support_hand": [
+      1619.8,
+      386.0
+    ],
+    "action_hand": [
+      926.9,
+      379.0
+    ],
+    "handle": [
+      926.9,
+      379.0
+    ],
+    "load": [
+      1146.8,
+      270.0
+    ],
+    "action_hand_lifted": [
+      934.7,
+      178.8
+    ]
+  },
+  "parts": {
+    "magazine": {
+      "fixed": true,
+      "shapes": [
+        0
+      ]
+    },
+    "fixed_1": {
+      "shapes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "sling_loop_front": {
+      "motion": "SlingSwivel",
+      "pivot_kra": [
+        1784.1,
+        394.0
+      ],
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down",
+      "shapes": [
+        11
+      ]
+    },
+    "sling_loop_rear": {
+      "motion": "SlingSwivel",
+      "pivot_kra": [
+        251.7,
+        657.3
+      ],
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down",
+      "shapes": [
+        12
+      ]
+    },
+    "fixed_2": {
+      "shapes": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    "bolt": {
+      "motion": "BoltCarrier",
+      "shapes": [
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    "bolt_lifted": {
+      "lifted": true,
+      "shapes": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    "fixed_3": {
+      "shapes": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    "trigger": {
+      "motion": "Trigger",
+      "pivot_kra": [
+        940.5,
+        408.0
+      ],
+      "shapes": [
+        37
+      ],
+      "note": "the trigger pin on the model (forward 14.38, up 12.87 cm)"
+    },
+    "bolt_handle": {
+      "motion": "BoltCarrier",
+      "shapes": [
+        49
+      ]
+    }
+  },
+  "order": [
+    "magazine",
+    "fixed_1",
+    "sling_loop_front",
+    "sling_loop_rear",
+    "fixed_2",
+    "bolt",
+    "bolt_lifted",
+    "fixed_3",
+    "trigger",
+    "body",
+    "bolt_handle"
+  ],
+  "allowGaps": [
+    [
+      "g_m40_magazine",
+      "g_m40_fixed_1"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_sling_loop_front"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_sling_loop_rear"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_magazine",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_sling_loop_front"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_sling_loop_rear"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_fixed_1",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_sling_loop_rear"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_sling_loop_front",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_fixed_2"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_sling_loop_rear",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_bolt"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_fixed_2",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_bolt_lifted"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_bolt",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_fixed_3"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_bolt_lifted",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_fixed_3",
+      "g_m40_trigger"
+    ],
+    [
+      "g_m40_fixed_3",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_fixed_3",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_trigger",
+      "g_m40_body"
+    ],
+    [
+      "g_m40_trigger",
+      "g_m40_bolt_handle"
+    ],
+    [
+      "g_m40_body",
+      "g_m40_bolt_handle"
+    ]
+  ],
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "auto": {
+    "tool": "wog_auto.py anim-spec",
+    "review": [
+      "bolt_handle: rides with the carrier; the traced bolt_lifted image shows the handle turned up",
+      "muzzle, handle/action_hand points and the handle and trigger pivots taken from the traced drawing; the others carried from the old drawing: check them on the brief"
+    ],
+    "shapes": {
+      "0": "g_m40_magazine/magazine",
+      "1": "g_m40_scope/scope_turret_cap",
+      "2": "g_m40_scope/custom_scope",
+      "3": "g_m40_scope/scope_windage_cap",
+      "4": "g_m40_scope_rings/scope_ring_front",
+      "5": "g_m40_scope_rings/scope_ring_rear",
+      "6": "g_m40_stock_far/stock_far",
+      "7": "g_m40_follower/magazine_folower",
+      "8": "g_m40_barrel/barrel",
+      "9": "g_m40_sling_swivels/rear_swivel_screw1",
+      "10": "g_m40_sling_swivels/rear_swivel_screw2",
+      "11": "g_m40_sling_loop_front/sling_loop_front",
+      "12": "g_m40_sling_loop_rear/sling_loop_rear",
+      "13": "g_m40_receiver_inner/receiver z -1.7..-1.5",
+      "14": "g_m40_receiver_inner/receiver z -1.5..-1.1",
+      "15": "g_m40_receiver_inner/bolt_stop",
+      "16": "g_m40_receiver_inner/receiver z -1.1..-0.7",
+      "17": "g_m40_receiver_inner/b",
+      "18": "g_m40_bolt/extractor",
+      "19": "g_m40_bolt/firing_pin_a",
+      "20": "g_m40_bolt/bolt_plug",
+      "21": "g_m40_bolt/bolt",
+      "22": "g_m40_bolt_lifted/extractor",
+      "23": "g_m40_bolt_lifted/firing_pin_a",
+      "24": "g_m40_bolt_lifted/bolt_plug",
+      "25": "g_m40_bolt_lifted/bolt",
+      "26": "g_m40_bolt_lifted/bolt_handle_up",
+      "27": "g_m40_safety/safety",
+      "28": "g_m40_safety/safety_snap_w",
+      "29": "g_m40_scope_mount/pikatini002",
+      "30": "g_m40_scope_mount/pikatini001",
+      "31": "g_m40_trigger_group_inner/bolt_stop_release",
+      "32": "g_m40_trigger_group_inner/trigger_guard z -1.4..-1.0",
+      "33": "g_m40_trigger_group_inner/trigger_guard z -1.0..-0.6",
+      "34": "g_m40_trigger_group_inner/trigger_guard z -0.6..-0.2",
+      "35": "g_m40_trigger_group_inner/floorplate",
+      "36": "g_m40_trigger_group_inner/trigger_housing",
+      "37": "g_m40_trigger/trigger",
+      "38": "g_m40_trigger_group/floorplate_latch",
+      "39": "g_m40_trigger_group/trigger_guard z 0.2..0.6",
+      "40": "g_m40_trigger_group/floorplate",
+      "41": "g_m40_trigger_group/trigger_housing",
+      "42": "g_m40_trigger_group/trigger_guard z 0.6..1.0",
+      "43": "g_m40_trigger_group/trigger_guard z 1.0..1.4",
+      "44": "g_m40_receiver/receiver z 0.9..1.3",
+      "45": "g_m40_receiver/b",
+      "46": "g_m40_receiver/receiver z 1.3..1.7",
+      "47": "g_m40_stock/stock",
+      "48": "g_m40_stock/buttplate",
+      "49": "g_m40_bolt_handle/bolt_handle"
+    }
+  }
+}

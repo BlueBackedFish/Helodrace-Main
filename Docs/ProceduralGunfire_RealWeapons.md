@@ -74,6 +74,7 @@
 | `HD_Gun_M60E3_Weapon` | M60E3 | 7.62 M80 | 22" | 슬롯형 | 가스 550 |
 | `HD_Gun_SprMThree_Weapon` | 그레이록 M1903 (스프링필드 M1903) | .30-06 M2 | 24" | 맨 총구 | 볼트 |
 | `HD_Gun_M1903A4_Weapon` | 그레이록 M1903A4 | .30-06 M2 | 24" | 맨 총구 | 볼트 |
+| `HD_Gun_M40_Weapon` | M40 | 7.62 M80 | 24" | 맨 총구 | 볼트 |
 | `HD_Gun_M1903Pedersen_Weapon` | M1903 휘트모어 장치 (페더슨 장치) | .30-18 Auto | 24" | 맨 총구 | 블로우백 반자동, 순환 약 600(추정) |
 | `HD_Gun_KragJorgensen_Weapon` | 그레이록 M1892 (크라그-요르겐센) | .30-40 Krag | 30" | 맨 총구 | 볼트 |
 | `HD_Gun_WinMNinetyFive_Weapon` | 프런티어 암스 M1895 (윈체스터 1895) | .30-40 Krag | 28" | 맨 총구 | 레버 |

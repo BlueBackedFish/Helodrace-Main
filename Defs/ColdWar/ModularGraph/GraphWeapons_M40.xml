@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M40: animation-only graph gun (Docs/ModularWeapon_WOG_Workflow.md), new to the mod and drawn from the World of Guns model. The frame gives the gunfire, rate and moving parts. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M40_Weapon</defName>
+    <label>M40</label>
+    <description>A Marine Corps sniper rifle built on a sporting bolt-action, with a free-floated heavy barrel, a walnut stock and a variable-power telescope. It is handed to trained marksmen working in pairs, who pick single targets well beyond the reach of an ordinary rifleman.</description>
+    <weaponTags>
+      <li>HD_ColdWarSniper</li>
+      <li>HD_ColdWarWeapon</li>
+    </weaponTags>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M40/HDG_M40_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <statBases>
+      <WorkToMake>52000</WorkToMake>
+      <Mass>4.2</Mass>
+      <AccuracyTouch>0.42</AccuracyTouch>
+      <AccuracyShort>0.64</AccuracyShort>
+      <AccuracyMedium>0.92</AccuracyMedium>
+      <AccuracyLong>0.94</AccuracyLong>
+      <RangedWeapon_Cooldown>2.5</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>85</Steel>
+      <HD_GeneralMachinePart>8</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_76251M80_Proj</defaultProjectile>
+        <warmupTime>1.8</warmupTime>
+        <range>44.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>2</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M40</defName>
+    <label>M40</label>
+    <weapon>HD_Gun_M40_Weapon</weapon>
+    <family>M40</family>
+    <!-- Animation-only gun: one body part plus the magazine, nothing to swap at the bench. -->
+    <moddable>false</moddable>
+    <roundsPerMinute>60</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.5</recoilImpulse>
+      <muzzleRise>4.8</muzzleRise>
+      <aimSpeed>55</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>72</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>300</identificationDistanceMeters>
+      <receiverLengthMeters>0.21</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- The bolt's run (anim_spec.json travel_cm, 10.80 cm). -->
+    <carrierTravel>259.7</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>29,123</casingSize>
+    <casingSourceRect>116,86,24,103</casingSourceRect>
+    <ejectionStyle>ManualRight</ejectionStyle>
+    <!-- Between the far receiver wall (5) and the bolt (6): seen only through the open port. -->
+    <chamberLayer>5.7</chamberLayer>
+    <loadRoundLayer>5.4</loadRoundLayer>
+    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_76251M80_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80</texPath><size>26.8,158.8</size><sourceRect>116,47,24,142</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M80A1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80A1</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M198_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M198</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M948_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M948</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M993_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M993</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M1158_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M1158</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251MK316_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK316</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251MK319_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK319</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M62_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M62A1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</texPath><size>26.8,159.9</size><sourceRect>116,46,24,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M959_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</texPath><size>26.8,157.7</size><sourceRect>116,48,24,141</sourceRect></li>
+    </loadRounds>
+    <!-- HDG_Cartridge_762x51_M80 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>7.62</boreMm>
+      <energy>1.96</energy>
+      <velocityMs>853</velocityMs>
+      <bulletLengthMm>28.9</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M40_Body</li>
+      <li>HDG_M40_Magazine</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

@@ -188,6 +188,21 @@ class Model:
             raise KeyError("moves name objects the model does not keep: %s" % ", ".join(missing))
         self.objects = [(n, v + np.asarray(moves[n], dtype=np.float64) if n in moves else v, f)
                         for n, v, f in self.objects]
+        # "stretches": [{"objects": [...], "axis": forward|up|toward_viewer, "above_cm" | "below_cm": c, "by_cm": d}]: the
+        # end of an object beyond c on that axis moves along it by d, which lengthens or shortens what joins it to the
+        # rest, for a variant the model lacks (a longer barrel, a lower turret cap)
+        for st in cfg.get("stretches", []):
+            missing = sorted(set(st["objects"]) - {n for n, _, _ in self.objects})
+            if missing:
+                raise KeyError("stretches name objects the model does not keep: %s" % ", ".join(missing))
+
+            def stretch(v, st=st):
+                a = PIECE_AXES[st["axis"]]
+                end = v[:, a] > st["above_cm"] if "above_cm" in st else v[:, a] < st["below_cm"]
+                v = v.copy()
+                v[end, a] += st["by_cm"]
+                return v
+            self.objects = [(n, stretch(v), f) if n in st["objects"] else (n, v, f) for n, v, f in self.objects]
         for b in cfg.get("bends", []):
             self.objects = [(n, *bend(v, f, b)) if n in b["objects"] else (n, v, f) for n, v, f in self.objects]
         # "turns": [{"objects": [...], "about": [up, toward viewer] cm, "deg": d}]: objects turned about a line

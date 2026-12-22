@@ -2573,6 +2573,67 @@
   </RecipeDef>
 
   <RecipeDef>
+    <defName>HD_Make_Gun_M40_Weapon</defName>
+    <label>make M40</label>
+    <description>Craft an M40 using firearm components at a workbench.</description>
+    <jobString>Making M40.</jobString>
+    <workAmount>52000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodSniperRifle</li>
+      <li>HelodLowAutomaticRifle</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>8</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>70</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>WoodLog</li>
+          </thingDefs>
+        </filter>
+        <count>15</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+        <li>WoodLog</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products><HD_Gun_M40_Weapon>1</HD_Gun_M40_Weapon></products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>10</Crafting></skillRequirements>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+        <li>WoodLog</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef>
     <defName>HD_Make_Gun_M60E3_Weapon</defName>
     <label>craft M60E3 general-purpose machine gun</label>
     <description>Craft an M60E3 general-purpose machine gun using advanced firearm components at a workbench.</description>

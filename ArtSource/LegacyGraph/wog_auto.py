@@ -535,6 +535,8 @@ def derive_slices(model, cfg, place, report):
         part = owner.get(name)
         if part is None or area < SLICE_MIN_SHARE * total or thick < SLICE_MIN_THICK_CM:
             continue
+        if name in cfg["trace"].get("redraw", {}):
+            continue          # drawn by hand: there are no walls to tell apart
         spec = cfg["trace"]["parts"].get(part, {})
         if spec.get("objects", {}).get(name, spec.get("material", "metal")) == "wood":
             continue
@@ -1479,7 +1481,7 @@ def cmd_build(args):
 
 def cmd_state(args):
     """Trace the model in another state of its parts (map "states": {name: {"turns", "moves", "drop_pieces",
-    "group"}}), such as a bolt turned open, on the family's canvas: builds a copy of the map with the state's
+    "pieces", "map", "group"}}), such as a bolt turned open, on the family's canvas: builds a copy of the map with the state's
     turns and moves into --work and writes the traced SVG and its dimensions to the family's
     wog/<family>_<name>.svg, where the map's trace.graft takes the state's group from."""
     import argparse
@@ -1492,8 +1494,18 @@ def cmd_state(args):
     var["trace"].pop("graft", None)
     var["turns"] = var.get("turns", []) + st.get("turns", [])
     var["moves"] = dict(var.get("moves", {}), **st.get("moves", {}))
+    gone = set()
     for g in st.get("drop_pieces", []):
-        var.get("pieces", {}).pop(g, None)
+        gone |= {p["name"] for p in var.get("pieces", {}).pop(g, [])}
+    # a part made only of dropped pieces (a bolt handle back in its bolt) is gone in this state, and its pins with it
+    empty = {part for part, objs in var["map"].items() if objs and set(objs) <= gone}
+    var["map"] = {part: [o for o in objs if o not in gone] for part, objs in var["map"].items() if part not in empty}
+    if var.get("hand_order"):
+        var["hand_order"] = [pin for pin in var["hand_order"] if not empty & set(pin)]
+    # pieces cut after the state's turns (the handle of a bolt standing up), and the parts they go to
+    var["pieces"] = dict(var.get("pieces", {}), **st.get("pieces", {}))
+    for part, objs in st.get("map", {}).items():
+        var["map"][part] = var["map"].get(part, []) + objs
     os.makedirs(args.work, exist_ok=True)
     vmap = os.path.join(os.path.abspath(args.work), "state_map.json")
     with open(vmap, "w", encoding="utf-8") as f:

@@ -352,9 +352,9 @@ def art(family):
         "canvas_px": list(canvas),
         "reference": {"overall_length": {"cm": spec["length_cm"]},
                       "source": spec.get("length_source", "published overall length; every other length from the legacy shapes")},
-        "legacy": _wog_legacy(spec) or {"png": spec["legacy_png"], "span_px": spec["span_kra"], "real": {"cm": spec["length_cm"]},
+        "legacy": _wog_legacy(spec) or (spec.get("legacy_png") and {"png": spec["legacy_png"], "span_px": spec["span_kra"], "real": {"cm": spec["length_cm"]},
                    "anchor_legacy": [spec["span_kra"][0], spec["bore_kra_y"]], "anchor_canvas": "BUTT_X,BORE_Y",
-                   "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"},
+                   "note": "the game texture is the .kra drawing; span from the butt to the muzzle in .kra px"}),
         "kra": ({"file": ".texture/" + spec["kra"], "note": "shape numbers from kra_shapes.py; moving shapes in anim_spec.json"}
                 if not spec.get("wog") else
                 {"file": spec["wog"]["svg"], "note": "traced from the World of Guns model (wog_auto.py build); one shape per "
@@ -371,6 +371,8 @@ def art(family):
         "allowGaps": spec.get("allowGaps", []),
         "allowGaps_note": spec.get("allowGaps_note", ""),
     }
+    if not dims["legacy"]:
+        del dims["legacy"]   # a gun made without a legacy picture has nothing to be compared with
     with open(paths["dimensions"], "w", encoding="utf-8") as f:
         json.dump(dims, f, indent=2, ensure_ascii=False)
         f.write("\n")
