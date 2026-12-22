@@ -102,7 +102,8 @@ def hand_svg():
             % (POLYMER[2], base, POLYMER[4], teeth.strip(), POLYMER[3], disc(3, *PIN, 0.21, "polymer")["d"], barrels))
 
 
-COYOTE = ["#5a4a38", "#6b5943", "#7c684e", "#8d785b", "#9d8869", "#ad9877"]
+# steps half as wide as the usual ladder: the upper and lower receiver sit four steps apart and looked like two finishes
+COYOTE = ["#736049", "#7b684e", "#846f54", "#8c775a", "#947f61", "#9c8768"]
 POLYMER = ["#1b1c1e", "#232527", "#2b2d2f", "#333538", "#3c3e41", "#46484b"]
 G = "g_mk22_"
 LIFTED = "ArtSource/MK22Vector/wog/mk22_bolt_lifted"      # wog_auto.py state MK22 bolt_lifted
