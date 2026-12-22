@@ -226,6 +226,7 @@
     "finish": "blued",
     "parts": {
       "g_auto5_receiver": {
+        "paint": {"receiver z 0.4..0.8": {"inside": [[400, 0], [1500, 0], [1500, 500], [400, 500]], "levels": [4, 4], "recess": false}, "receiver z 0.8..1.2": {"inside": [[400, 0], [1500, 0], [1500, 500], [400, 500]], "levels": [4, 4], "recess": false}, "receiver z 1.2..1.6": {"inside": [[400, 0], [1500, 0], [1500, 500], [400, 500]], "levels": [4, 4], "recess": false}, "receiver z 1.6..2.0": {"inside": [[400, 0], [1500, 0], [1500, 500], [400, 500]], "levels": [4, 4], "recess": false}},
         "round_columns": [
           "right_carrier_screw"
         ]
