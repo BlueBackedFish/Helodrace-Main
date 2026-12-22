@@ -271,6 +271,7 @@
   <HDG_Inspect_Reliability>Experimental assembly: about one stoppage every {0} rounds.</HDG_Inspect_Reliability>
   <HDG_Inspect_BarrelHot>Barrel temperature: about {0} °C.</HDG_Inspect_BarrelHot>
   <HDG_Inspect_Rime>A thin rime covers the exposed metal.</HDG_Inspect_Rime>
+  <HDG_Inspect_Wet>Rainwater beads on the gun.</HDG_Inspect_Wet>
 
   <!-- Setup: role, sharpshooter fire mode and support-hand hold -->
   <HDG_Setup_Heading>Setup</HDG_Setup_Heading>

@@ -13,6 +13,7 @@ namespace Helodrace.ModernWar.ModularGraph
     /// scanned at, so a rifle nobody looks at costs nothing and an idle one costs a few comparisons.
     /// Heat is kept as kelvin above the ambient air and follows Newton cooling, quicker outdoors and in the cold.
     /// Rime builds on exposed metal below freezing; heat from firing melts it from the barrel outward.
+    /// Rain wets a rifle under the open sky; it dries slowly in the air and quickly off a hot barrel.
     /// </summary>
     public sealed class GraphThermalState
     {
@@ -28,6 +29,12 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public float heat;
         public readonly float[] frost = new float[Zones];
+        /// <summary>Water standing on the front of the rifle (which its own heat dries) and on the rest of it, 0..1.</summary>
+        public float wetFront, wetBody;
+        public const int WetLevels = 5;
+        /// <summary>Kelvin above ambient at which the barrel starts to boil the water off.</summary>
+        public const float SteamStart = 55f;
+        private float rain;
         private int tick = -1;
         private float ambient = 21f;
         private bool outdoors;
@@ -41,19 +48,24 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Barrel temperature in °C.</summary>
         public float BarrelCelsius => ambient + heat;
 
-        /// <summary>Anything worth drawing: a warm barrel or rime on a part.</summary>
+        /// <summary>Rain falling on the rifle now, 0..1.</summary>
+        public float Rain => rain;
+
+        /// <summary>Anything worth drawing: a warm barrel, water or rime on a part.</summary>
         public bool Visible { get; private set; }
 
         public int FrostLevel(int zone) => Mathf.Clamp((int)MathF.Round(frost[zone] * FrostLevels), 0, FrostLevels);
 
-        /// <summary>One number that changes whenever the printed frost on a lying rifle would look different.</summary>
-        public int FrostSignature
+        public int WetLevel(bool front) => Mathf.Clamp((int)MathF.Round((front ? wetFront : wetBody) * WetLevels), 0, WetLevels);
+
+        /// <summary>One number that changes whenever the printed frost or water on a lying rifle would look different.</summary>
+        public int SurfaceSignature
         {
             get
             {
                 int signature = 0;
                 for (int i = 0; i < Zones; i++) signature = signature * (FrostLevels + 1) + FrostLevel(i);
-                return signature;
+                return (signature * (WetLevels + 1) + WetLevel(true)) * (WetLevels + 1) + WetLevel(false);
             }
         }
 
@@ -86,19 +98,35 @@ namespace Helodrace.ModernWar.ModularGraph
                 bool rime = false;
                 for (int i = 0; i < Zones; i++) if (frost[i] > 0.0005f) rime = true;
                 heat = 0f;
-                if (!rime) { Visible = false; return; }
+                if (!rime && rain <= 0f && wetFront <= 0f && wetBody <= 0f) { Visible = false; return; }
             }
 
             // Cooling: air takes heat faster outdoors (wind) and the colder it is.
-            float tau = 900f / ((outdoors ? 1.5f : 1f) * (1f + Math.Clamp((15f - ambient) / 45f, 0f, 1.5f)));
+            float tau = 900f / ((outdoors ? 1.5f : 1f) * (1f + Math.Clamp((15f - ambient) / 45f, 0f, 1.5f)) * (1f + rain));
             int steps = dt <= 30 ? 1 : Math.Min(8, dt / 30);
             float step = dt / (float)steps;
             float decay = MathF.Exp(-step / tau);
             float grow = 1f - MathF.Exp(-step / 2400f);
             float thaw = 1f - MathF.Exp(-step / (ambient > 5f ? 700f : 2600f));
             float cold = Math.Clamp((-ambient - 1f) / 14f, 0f, 1f);
+            // Water: a steady rain covers the rifle in about a quarter of an hour of the day; it dries over a few hours.
+            float soak = rain > 0f ? 1f - MathF.Exp(-step * rain / 600f) : 0f;
+            float dry = MathF.Exp(-step * (outdoors ? 1.4f : 1f) * (1f + Math.Clamp(ambient / 25f, -0.6f, 1.5f)) / 5000f);
             for (int s = 0; s < steps; s++)
             {
+                if (soak > 0f)
+                {
+                    wetFront += (1f - wetFront) * soak;
+                    wetBody += (1f - wetBody) * soak;
+                }
+                else
+                {
+                    wetFront *= dry;
+                    wetBody *= dry;
+                }
+                if (heat > SteamStart) wetFront *= MathF.Exp(-step * (1f + (heat - SteamStart) / 40f) / 260f);
+                if (wetFront < 0.01f) wetFront = 0f;
+                if (wetBody < 0.01f) wetBody = 0f;
                 for (int zone = 0; zone < Zones; zone++)
                 {
                     float f = frost[zone];
@@ -112,7 +140,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
                 heat *= decay;
             }
-            Visible = heat >= 20f || frost[0] > 0.04f || frost[1] > 0.04f || frost[2] > 0.04f;
+            Visible = heat >= 20f || frost[0] > 0.04f || frost[1] > 0.04f || frost[2] > 0.04f || WetLevel(true) > 0 || WetLevel(false) > 0;
         }
 
         private void SampleAmbient(Thing parent)
@@ -124,15 +152,22 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 ambient = 21f;
                 outdoors = false;
+                rain = 0f;
                 return;
             }
             ambient = GenTemperature.GetTemperatureForCell(cell, map);
             outdoors = cell.UsesOutdoorTemperature(map);
+            // Rain reaches a rifle on the ground or in someone's hands or on their back, not one packed away.
+            bool open = parent.Spawned || (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn?.Spawned == true;
+            float falling = open && !map.roofGrid.Roofed(cell) ? map.weatherManager.RainRate : 0f;
+            rain = falling > 0.05f ? Math.Min(1f, falling) : 0f;
         }
 
         public void Expose()
         {
             Scribe_Values.Look(ref heat, "graphHeat", 0f);
+            Scribe_Values.Look(ref wetFront, "graphWetFront", 0f);
+            Scribe_Values.Look(ref wetBody, "graphWetBody", 0f);
             float rimeFront = frost[0], rimeGuard = frost[1], rimeReceiver = frost[2];
             Scribe_Values.Look(ref rimeFront, "graphFrostFront", 0f);
             Scribe_Values.Look(ref rimeGuard, "graphFrostGuard", 0f);
@@ -307,6 +342,89 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (v < min) min = v;
             }
             return min;
+        }
+
+        // ---------------------------------------------------------------- water
+
+        private const float WetAlpha = 0.85f;
+
+        private sealed class WetFilm
+        {
+            /// <summary>Null until its pixels are painted (in the background) and uploaded.</summary>
+            public Texture texture;
+            public readonly Material[] levels = new Material[GraphThermalState.WetLevels + 1];
+        }
+
+        // By image, size and crop: a layer rebuilt for each draw (the rounds left in a clip) keeps its film.
+        private static readonly Dictionary<(string path, float w, float h, GraphRect crop), WetFilm> wetCache =
+            new Dictionary<(string, float, float, GraphRect), WetFilm>();
+
+        /// <summary>
+        /// Water on a layer at one of <see cref="GraphThermalState.WetLevels"/> strengths: the surface darkens, its upper
+        /// edges shine and drops stand on it. Null while dry or while the film is still being painted.
+        /// </summary>
+        public static Material Wet(GraphPartLayer layer, int level)
+        {
+            if (level <= 0) return null;
+            level = Math.Min(level, GraphThermalState.WetLevels);
+            var key = (layer.texPath, layer.size.x, layer.size.y, layer.sourceRect);
+            if (!wetCache.TryGetValue(key, out WetFilm film))
+            {
+                film = new WetFilm();
+                wetCache[key] = film;
+                RequestWet(layer, film);
+            }
+            if (film.texture == null) return null;
+            return film.levels[level] ??= MaterialPool.MatFrom(new MaterialRequest(film.texture, ShaderDatabase.Transparent,
+                new Waylith.Math.Color(1f, 1f, 1f, WetAlpha * level / GraphThermalState.WetLevels).ToGame()));
+        }
+
+        private static void RequestWet(GraphPartLayer layer, WetFilm film)
+        {
+            int w = Math.Max(2, (int)MathF.Round(layer.size.x * BakeScale));
+            int h = Math.Max(2, (int)MathF.Round(layer.size.y * BakeScale));
+            byte[] alpha = null;
+            string path = layer.texPath;
+            GraphRect crop = layer.sourceRect;
+            GraphDeferredTexture.Request(() => PaintWet(alpha, w, h, path.GetHashCode() & 0xFFFF), w, h, "HDG_GraphWet",
+                material => film.texture = material.mainTexture, 1, _ => alpha = GraphWeaponOutline.LayerAlpha(path, w, h, crop));
+        }
+
+        /// <summary>The water film of a part image, rows top-down (<paramref name="alpha"/> goes bottom-up). Runs on another thread.</summary>
+        internal static Color32[] PaintWet(byte[] alpha, int w, int h, int seed)
+        {
+            var pixels = new Color32[w * h];
+            if (alpha == null) return pixels;
+            // A map cell is about 1300 of these pixels and at most 50 on the screen in the unmodified game, so drops and the
+            // shining edge are drawn large enough to survive that.
+            const float cell = 64f;
+            const int edge = 22;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float mask = alpha[y * w + x] / 255f;
+                    if (mask <= 0.02f) continue;
+                    float film = 0.26f + 0.16f * GraphMuzzleFx.Fbm(x * 0.012f, y * 0.02f, seed);
+                    float above = y + edge < h ? alpha[(y + edge) * w + x] / 255f : 0f;
+                    float sheen = Mathf.Clamp01(mask - above) * (0.35f + 0.65f * GraphMuzzleFx.Fbm(x * 0.008f, 0f, seed + 3));
+                    int cx = (int)(x / cell), cy = (int)(y / cell);
+                    uint hash = (uint)(cx * 73856093 ^ cy * 19349663 ^ seed * 83492791);
+                    hash = (hash ^ (hash >> 13)) * 1274126177u;
+                    float drop = 0f, glint = 0f;
+                    if ((hash & 7) < 5)
+                    {
+                        float radius = 10f + ((hash >> 3) & 15) / 15f * 12f;
+                        float dx = x + 0.5f - (cx + 0.3f + ((hash >> 7) & 15) / 15f * 0.4f) * cell;
+                        float dy = y + 0.5f - (cy + 0.3f + ((hash >> 11) & 15) / 15f * 0.4f) * cell;
+                        drop = Mathf.Clamp01((radius - MathF.Sqrt(dx * dx + dy * dy)) * 0.5f);
+                        // Light from the upper left stands on the drop.
+                        glint = drop * Mathf.Clamp01((dy - dx) / radius);
+                    }
+                    float light = Mathf.Clamp01(0.75f * sheen + glint);
+                    float a = mask * Mathf.Clamp01(film + 0.18f * drop + 0.5f * light);
+                    pixels[(h - 1 - y) * w + x] = new Color32((byte)(18f + 192f * light), (byte)(24f + 200f * light), (byte)(32f + 208f * light), (byte)(a * 255f));
+                }
+            return pixels;
         }
 
         // ---------------------------------------------------------------- haze and wisps

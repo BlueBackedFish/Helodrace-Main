@@ -605,7 +605,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private readonly GraphThermalState thermal = new GraphThermalState();
         private GraphThermalGeometry thermalGeometry;
-        private int printedFrost;
+        private int printedSurface;
 
         /// <summary>Barrel heat and rime brought up to the current tick.</summary>
         public GraphThermalState Thermal
@@ -627,16 +627,19 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        /// <summary>Notes the frost a lying rifle was printed with (see <see cref="ThermalTickRare"/>).</summary>
-        public void MarkFrostPrinted() => printedFrost = thermal.FrostSignature;
+        /// <summary>
+        /// Notes the frost and water a lying rifle was printed with (see <see cref="ThermalTickRare"/>). While a film is still
+        /// being painted the print is not <paramref name="complete"/>, and the next update repeats it.
+        /// </summary>
+        public void MarkSurfacePrinted(bool complete) => printedSurface = complete ? thermal.SurfaceSignature : -1;
 
-        /// <summary>Occasional update for a rifle lying on the map: reprints its mesh when the rime changed visibly.</summary>
+        /// <summary>Occasional update for a rifle lying on the map: reprints its mesh when the rime or water changed visibly.</summary>
         public void ThermalTickRare()
         {
             thermal.Update(this);
-            if (thermal.FrostSignature != printedFrost && parent.Spawned)
+            if (thermal.SurfaceSignature != printedSurface && parent.Spawned)
             {
-                printedFrost = thermal.FrostSignature;
+                printedSurface = thermal.SurfaceSignature;
                 parent.DirtyMapMesh(parent.Map);
             }
         }
@@ -833,6 +836,7 @@ namespace Helodrace.ModernWar.ModularGraph
             string extra = null;
             if (state.heat >= 40f) extra = "HDG_Inspect_BarrelHot".Translate(state.BarrelCelsius.ToString("0")).ToString();
             else if (state.frost[0] > 0.3f || state.frost[2] > 0.3f) extra = "HDG_Inspect_Rime".Translate().ToString();
+            else if (state.wetBody > 0.3f) extra = "HDG_Inspect_Wet".Translate().ToString();
             if (extra != null) text = text.Length > 0 ? text + "\n" + extra : extra;
             return text.Length > 0 ? text : null;
         }

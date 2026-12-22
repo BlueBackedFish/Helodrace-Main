@@ -339,7 +339,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>
         /// Prints a rifle lying on the ground into the map section mesh as its composed picture (<see cref="GraphWeaponImage"/>,
-        /// the same one its icon shows), sized, stacked and turned like other items, with rime over the frosted parts.
+        /// the same one its icon shows), sized, stacked and turned like other items, with rime and water over its parts.
         /// Returns false when the picture cannot be composed, so the item texture is printed instead.
         /// </summary>
         public static bool Print(CompGraphModularWeapon comp, SectionLayer sectionLayer, Thing thing, float extraRotation)
@@ -351,24 +351,36 @@ namespace Helodrace.ModernWar.ModularGraph
             float stackScale = thing.MultipleItemsPerCellDrawn() ? 0.8f : 1f;
             Printer_Plane.PrintPlane(sectionLayer, origin.ToGame(), new Vector2(image.sizeCells * stackScale).ToGame(), image.material, extraRotation, false);
             GraphThermalState thermal = comp.Thermal;
-            if (thermal.frost[0] > 0.02f || thermal.frost[1] > 0.02f || thermal.frost[2] > 0.02f)
+            bool complete = true;
+            if (thermal.SurfaceSignature != 0)
             {
                 Vector2 reference = ReferenceCenter(comp.Frame);
                 foreach (Placed item in PlaceParts(comp))
                 {
-                    Material rime = RimeOf(thermal, item.slot, item.layer);
-                    if (rime == null) continue;
+                    Material wet = WetOf(thermal, item.slot, item.layer);
+                    if (wet == null && item.slot != null && thermal.WetLevel(GraphWeaponThermal.ZoneOf(item.slot) == 0) > 0) complete = false;
+                    PrintFilm(wet, item, WetAltitude);
+                    PrintFilm(RimeOf(thermal, item.slot, item.layer), item, RimeAltitude);
+                }
+
+                void PrintFilm(Material film, Placed item, float altitude)
+                {
+                    if (film == null) return;
                     Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(item.center, reference, false) * stackScale, extraRotation);
-                    Vector3 center = origin + new Vector3(world.X, RimeAltitude + item.layer.layer * LayerAltitudeStep, world.Y);
-                    Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(), rime,
+                    Vector3 center = origin + new Vector3(world.X, altitude + item.layer.layer * LayerAltitudeStep, world.Y);
+                    Printer_Plane.PrintPlane(sectionLayer, center.ToGame(), (item.size * CellsPerPixel * stackScale).ToGame(), film,
                         extraRotation + item.angle, false);
                 }
             }
-            comp.MarkFrostPrinted();
+            comp.MarkSurfacePrinted(complete);
             return true;
         }
 
-        private const float RimeAltitude = 0.0002f, TipAltitude = 0.0003f;
+        private const float WetAltitude = 0.0001f, RimeAltitude = 0.0002f, TipAltitude = 0.0003f;
+
+        /// <summary>Water on a part of the rifle (rounds, hands and the launcher grenade have no slot and stay dry).</summary>
+        private static Material WetOf(GraphThermalState thermal, string slot, GraphPartLayer layer)
+            => slot == null ? null : GraphWeaponThermal.Wet(layer, thermal.WetLevel(GraphWeaponThermal.ZoneOf(slot) == 0));
 
         private static Material RimeOf(GraphThermalState thermal, string slot, GraphPartLayer layer)
         {
@@ -499,6 +511,9 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (swivel != null) DrawOutline(mesh, swivel, origin, item.center, item.angle, reference, flipped, bodyAngle);
                 }
                 if (thermal == null) continue;
+                Material wet = WetOf(thermal, item.slot, item.layer);
+                if (wet != null)
+                    DrawPlane(mesh, wet, origin, local, item.layer.layer * LayerAltitudeStep + WetAltitude, item.size * CellsPerPixel, yaw, bodyAngle);
                 Material rime = RimeOf(thermal, item.slot, item.layer);
                 if (rime != null)
                     DrawPlane(mesh, rime, origin, local, item.layer.layer * LayerAltitudeStep + RimeAltitude, item.size * CellsPerPixel, yaw, bodyAngle);
@@ -512,6 +527,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             if (thermal != null && thermal.heat >= GraphWeaponThermal.HazeStart && (sample == null || !sample.MovesParts))
                 DrawHeat(comp, thermal, origin, reference, flipped, bodyAngle);
+            if (thermal != null) DrawDrips(comp, thermal, origin, reference, flipped, bodyAngle);
         }
 
         private const float HeatAltitude = 0.03f;
@@ -532,11 +548,38 @@ namespace Helodrace.ModernWar.ModularGraph
                 Vector3 position = origin + new Vector3(world.X, HeatAltitude, world.Y + height * 0.55f);
                 DrawFlat(haze, position, new Vector2(span.X * CellsPerPixel, height), 0f);
             }
-            float wisps = GraphWeaponThermal.WispStrength(thermal.heat);
+            // Rain on hot steel goes up as steam well before the barrel smokes by itself.
+            float steam = Mathf.Clamp01((thermal.heat - GraphThermalState.SteamStart) / 90f) * Math.Max(thermal.Rain, thermal.wetFront);
+            float wisps = Math.Max(GraphWeaponThermal.WispStrength(thermal.heat), steam);
             if (wisps <= 0f) return;
             if (geometry.hasMuzzle) DrawWisps(geometry.muzzle, wisps, comp, origin, reference, flipped, bodyAngle, 2, 0);
             if (geometry.hasGas) DrawWisps(geometry.gas, wisps * 0.7f, comp, origin, reference, flipped, bodyAngle, 1, 3);
         }
+
+        private const int DripPeriod = 70, Drips = 3;
+        private static Material dripMaterial;
+
+        /// <summary>In the rain, drops run off the underside of a wet barrel now and then and fall.</summary>
+        private static void DrawDrips(CompGraphModularWeapon comp, GraphThermalState thermal, Vector3 origin, Vector2 reference, bool flipped, float bodyAngle)
+        {
+            GraphThermalGeometry geometry = comp.ThermalGeometry;
+            if (!geometry.valid || thermal.Rain <= 0f || thermal.wetBody < 0.4f || Find.CameraDriver.ZoomRootSize > FarZoom) return;
+            dripMaterial ??= MaterialPool.MatFrom(new MaterialRequest(BaseContent.WhiteTex, ShaderDatabase.Transparent,
+                new Waylith.Math.Color(0.78f, 0.87f, 0.95f, 0.6f).ToGame()));
+            for (int i = 0; i < Drips; i++)
+            {
+                int phase = Find.TickManager.TicksGame + comp.parent.thingIDNumber % 89 * 13 + i * DripPeriod / Drips;
+                float t = phase % DripPeriod / (float)DripPeriod * 2f;
+                if (t >= 1f) continue;
+                float along = (phase / DripPeriod * 0.618f + i * 0.37f) % 1f;
+                Vector2 at = new Vector2(geometry.spanMin.X + (geometry.spanMax.X - geometry.spanMin.X) * along, (geometry.spanMin.Y + geometry.spanMax.Y) * 0.5f);
+                Vector2 world = ModularTransform2D.RotateForWorldYaw(Local(at, reference, flipped), bodyAngle);
+                DrawFlat(dripMaterial, origin + new Vector3(world.X, HeatAltitude, world.Y - 0.03f - 0.28f * t * t), new Vector2(0.018f, 0.03f + 0.04f * t), 0f);
+            }
+        }
+
+        /// <summary>Camera size beyond which the game itself draws pawns from cached pictures.</summary>
+        internal const float FarZoom = 18f;
 
         private const int WispPeriod = 110;
 

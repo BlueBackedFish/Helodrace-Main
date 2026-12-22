@@ -271,6 +271,7 @@
   <HDG_Inspect_Reliability>실험적 조립: 약 {0}발마다 작동 불량 1회.</HDG_Inspect_Reliability>
   <HDG_Inspect_BarrelHot>총열 온도: 약 {0} °C.</HDG_Inspect_BarrelHot>
   <HDG_Inspect_Rime>노출된 금속 표면에 얇은 서리가 끼어 있습니다.</HDG_Inspect_Rime>
+  <HDG_Inspect_Wet>총에 빗물이 맺혀 있습니다.</HDG_Inspect_Wet>
 
   <!-- Setup: role, sharpshooter fire mode and support-hand hold -->
   <HDG_Setup_Heading>세팅</HDG_Setup_Heading>
