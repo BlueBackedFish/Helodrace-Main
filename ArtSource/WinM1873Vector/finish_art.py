@@ -35,7 +35,8 @@ BORE_UP, BREECH_F = 19.785, 1.69    # model cm: bore height, barrel's rear end
 def boxes(d):
     """Sub-paths of an absolute path with their boxes."""
     for sub in re.findall(r"M[^M]*", d):
-        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", re.sub(r"A[^A-Z]*", " ", sub))]
+        ends = re.sub(r"A[^A-Z]*", lambda m: " " + " ".join(re.findall(r"-?\d*\.?\d+", m.group())[-2:]) + " ", sub)   # an arc counts by its end point
+        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", ends)]
         yield sub, (max(n[0::2]) - min(n[0::2]) if len(n) > 3 else 99, max(n[1::2]) - min(n[1::2]) if len(n) > 3 else 99)
 
 
@@ -54,7 +55,7 @@ def main(work):
             for e in sub:
                 if (role, obj) in TONES:
                     e.set("style", re.sub(r"fill:#\w+", "fill:" + TONES[(role, obj)], e.get("style")))
-                if e.get("d") and (role, obj) in (("receiver", "side_plate_right"), ("receiver", "frame z 0.9..1.3")):
+                if e.get("d") and (role, obj) in (("receiver", "side_plate_right"), ("receiver", "frame z 0.9..1.3"), ("forend", "Mesh35")):
                     e.set("d", " ".join(s.strip() for s, (w, h) in boxes(e.get("d")) if w > 7 or h > 7))
             groups.setdefault(role, []).append(n)
             shapes[str(n)] = "%s/%s" % (lab, obj)
