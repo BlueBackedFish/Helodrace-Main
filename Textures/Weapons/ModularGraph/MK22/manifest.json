@@ -1,6 +1,6 @@
 {
   "weapon": "MK22",
-  "source": "../../../AppData/Local/Temp/claude/s/938298775774/scratchpad/b4/mk22.svg",
+  "source": "../../../AppData/Local/Temp/claude/s/938298775774/scratchpad/b5/mk22.svg",
   "canvas_px": [
     3173,
     860
@@ -11,7 +11,10 @@
     "overall_length": {
       "cm": 123.6
     },
-    "source": "WOG model barrett_mrad (no published length given)"
+    "published": {
+      "cm": 122.9
+    },
+    "source": "model with the 26-inch barrel; published overall length 48.4 in (https://barrett.net/products/firearms/mrad-mk22/)"
   },
   "legacyScale": null,
   "parts": {
@@ -20,6 +23,24 @@
       "x": 1333,
       "y": 323,
       "w": 1624,
+      "h": 94,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_mk22_barrel_338": {
+      "file": "HDG_MK22_Barrel338.png",
+      "x": 1333,
+      "y": 323,
+      "w": 1685,
+      "h": 94,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_mk22_barrel_762": {
+      "file": "HDG_MK22_Barrel762.png",
+      "x": 1333,
+      "y": 323,
+      "w": 1258,
       "h": 94,
       "method": "W",
       "notes": "traced from the WOG model"

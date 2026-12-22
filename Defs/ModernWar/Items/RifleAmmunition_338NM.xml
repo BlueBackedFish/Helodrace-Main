@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- .338 Norma Magnum (63.3 mm case, 93.5 mm overall): a 19.44 g (300 gr) open-tip match bullet at 823 m/s from a 24-inch
+       barrel (en.wikipedia.org/wiki/.338_Norma_Magnum), about 6.9 kJ from the MK22's 27 inches. Game values sit between
+       .300 Norma Magnum (21, 0.38) and 12.7mm M8 (28, 0.42). Art: ArtSource/MK22Vector/make_ammo338nm.py. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_338NM_Proj</defName>
+    <label>.338 Norma Magnum bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>19.44</projectileMassGrams><referenceVelocityMetersPerSecond>823</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>135</velocityHalfDistance><diameterMillimeters>8.6</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>23</damageAmountBase><armorPenetrationBase>0.41</armorPenetrationBase><stoppingPower>1.8</stoppingPower><speed>92</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_338NM_Ammo</defName>
+    <label>.338 Norma Magnum cartridge (OTM)</label>
+    <description>Heavy long-range match cartridge. Its 300-grain open-tip bullet carries more energy downrange than the .300 Norma Magnum and pierces light cover more easily, at the cost of recoil.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_338NM</texPath></graphicData>
+    <statBases><Mass>0.052</Mass><MarketValue>7</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>.338 NM (OTM)</ammunitionType><ammunitionCaliber>338NM</ammunitionCaliber>
+      <projectileDiameterMm>8.6</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_338NM_Proj</projectileOverride><overridePriority>20</overridePriority>
+      <casingMoteDef>HD_Mote_Shell338NM_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_338NM</feedingRoundTexPath>
+      <mounts><li><id>mk22_ammunition_mount</id><socketTags><li>mk22_ammunition</li></socketTags></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="MoteBase">
+    <defName>HD_Mote_Shell338NM_Mote</defName>
+    <label>.338 Norma Magnum cartridge case</label>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_338NM</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.21,0.21)</drawSize></graphicData>
+    <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.26</archHeight><archDuration>0.4</archDuration><speedPerTime>-2.8</speedPerTime></mote>
+  </ThingDef>
+</Defs>

@@ -68,10 +68,18 @@ def rod(level, material, *stations):
 
 
 # --- barrel: radii measured on the model, front end moved forward; the flute facing the viewer is one darker area
-BARREL = [
-    rod(2, "coyote", (11.1, 1.42), (12.3, 1.42), (12.3, 1.92), (22.9, 1.87), (23.3, 1.7), (74.6, 1.29), (78.6, 1.28)),
-    rod(1, "coyote", (34.35, 0.0), (34.95, 0.3), (74.4, 0.3), (75.0, 0.0)),
-]
+def barrel(shift):
+    """The barrel with its front end ``shift`` cm from the 26-inch one's; the breech stays where the receiver clamps it."""
+    return [
+        rod(2, "coyote", (11.1, 1.42), (12.3, 1.42), (12.3, 1.92), (22.9, 1.87), (23.3, 1.7), (74.6 + shift, 1.29), (78.6 + shift, 1.28)),
+        rod(1, "coyote", (34.35, 0.0), (34.95, 0.3), (74.4 + shift, 0.3), (75.0 + shift, 0.0)),
+    ]
+
+
+BARREL = barrel(0)
+# The other two calibres of the MK22 set. The model has one barrel, so these are the same turned shape at the published
+# lengths: .338 Norma Magnum 27 in, 7.62x51mm 20 in (https://barrett.net/products/firearms/mrad-mk22/).
+OTHER_BARRELS = {"barrel_338": barrel(2.54), "barrel_762": barrel(-6 * 2.54)}
 
 # --- nine-slot MIL-STD-1913 rail section under the front of the M-LOK handguard; not on the model, drawn to the
 # standard: 24 canvas px (10.0 mm) from slot to slot, slots 5.2 mm wide and 3 mm deep
@@ -85,10 +93,13 @@ def hand_svg():
                     for x in (RAIL_X + 24.05 * k for k in range(RAIL_SLOTS + 1)))
     end = RAIL_X + 24.05 * RAIL_SLOTS + 11.5
     base = "M%d,%d L%.2f,%d L%.2f,440 L%d,440 Z" % (RAIL_X, RAIL_TOP, end, RAIL_TOP, end, RAIL_X)
+    barrels = "".join('<g id="%s">%s</g>' % (G + name, "".join(
+        '<path id="%s_%d" fill="%s" d="%s"/>' % (name, i, COYOTE[s["level"]], s["d"]) for i, s in enumerate(shapes)))
+        for name, shapes in OTHER_BARRELS.items())
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3173 860" width="3173" height="860">'
             '<g id="g_mk22_rail_bottom"><path id="rail_base" fill="%s" d="%s"/><path id="rail_teeth" fill="%s" d="%s"/></g>'
-            '<g id="g_mk22_lower_pin"><path id="lower_pin" fill="%s" d="%s"/></g></svg>\n'
-            % (POLYMER[2], base, POLYMER[4], teeth.strip(), POLYMER[3], disc(3, *PIN, 0.21, "polymer")["d"]))
+            '<g id="g_mk22_lower_pin"><path id="lower_pin" fill="%s" d="%s"/></g>%s</svg>\n'
+            % (POLYMER[2], base, POLYMER[4], teeth.strip(), POLYMER[3], disc(3, *PIN, 0.21, "polymer")["d"], barrels))
 
 
 COYOTE = ["#5a4a38", "#6b5943", "#7c684e", "#8d785b", "#9d8869", "#ad9877"]
@@ -189,7 +200,9 @@ def main():
             ] + [{"part": G + "rail_bottom", "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "rail_bottom",
                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "upper"},
                  {"part": G + "lower_pin", "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + "lower_pin",
-                  "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "lower"}],
+                  "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "lower"}]
+               + [{"part": G + name, "svg": "ArtSource/MK22Vector/hand_drawn.svg", "group": G + name,
+                   "butt_x": MARGIN, "bore_y": BORE_Y, "after": G + "barrel"} for name in OTHER_BARRELS],
             "redraw": {"barrel": BARREL, "pistol_grip": [{"material": "polymer", "level": 3, "d": outlines["pistol_grip"]}],
                        "custom_optic_trijicontr23": SCOPE, "lock1": ring(8.43), "lock2": ring(-1.685)},
         },

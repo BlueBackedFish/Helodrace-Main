@@ -564,6 +564,22 @@
     "butt_x": 100,
     "bore_y": 370,
     "after": "g_mk22_lower"
+   },
+   {
+    "part": "g_mk22_barrel_338",
+    "svg": "ArtSource/MK22Vector/hand_drawn.svg",
+    "group": "g_mk22_barrel_338",
+    "butt_x": 100,
+    "bore_y": 370,
+    "after": "g_mk22_barrel"
+   },
+   {
+    "part": "g_mk22_barrel_762",
+    "svg": "ArtSource/MK22Vector/hand_drawn.svg",
+    "group": "g_mk22_barrel_762",
+    "butt_x": 100,
+    "bore_y": 370,
+    "after": "g_mk22_barrel"
    }
   ],
   "redraw": {

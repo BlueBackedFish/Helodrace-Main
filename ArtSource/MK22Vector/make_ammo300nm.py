@@ -59,18 +59,18 @@ def png(svg_text, name):
     return out
 
 
-def main():
+def main(code="300NM", key="NM300"):
     os.makedirs(OUT, exist_ok=True)
     m.S, m.BASE = SINGLE
-    bullet = png(m.svg_single("NM300", MATCH), "HD_Bullet_300NM")
-    shell = png(cases.fired_case_svg(m, "HD_Shell_300NM"), "HD_Shell_300NM")
+    bullet = png(m.svg_single(key, MATCH), "HD_Bullet_" + code)
+    shell = png(cases.fired_case_svg(m, "HD_Shell_" + code), "HD_Shell_" + code)
     m.S, m.BASE = BUNDLE
-    bundle = png(m.svg_group("NM300", MATCH), "HD_Ammunition_300NM")
-    shutil.copyfile(bullet, os.path.join(AMMO, "HD_Bullet_300NM.png"))
-    shutil.copyfile(bundle, os.path.join(AMMO, "HD_Ammunition_300NM.png"))
-    shutil.copyfile(shell, os.path.join(AMMO, "Shell", "HD_Shell_300NM.png"))
+    bundle = png(m.svg_group(key, MATCH), "HD_Ammunition_" + code)
+    shutil.copyfile(bullet, os.path.join(AMMO, "HD_Bullet_" + code + ".png"))
+    shutil.copyfile(bundle, os.path.join(AMMO, "HD_Ammunition_" + code + ".png"))
+    shutil.copyfile(shell, os.path.join(AMMO, "Shell", "HD_Shell_" + code + ".png"))
     rounds = load("MixedAmmoUI/make_rounds.py")
-    rounds.normalise(bullet).save(os.path.join(TEX, "UI", "MixedAmmo", "Rounds", "HD_Bullet_300NM.png"))
+    rounds.normalise(bullet).save(os.path.join(TEX, "UI", "MixedAmmo", "Rounds", "HD_Bullet_" + code + ".png"))
     from PIL import Image
     for path in (bullet, bundle, shell):
         print(os.path.basename(path), Image.open(path).getbbox())

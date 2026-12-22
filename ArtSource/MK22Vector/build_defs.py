@@ -29,7 +29,7 @@ G = "g_mk22_"
 # images; the guide does not slide, so its lifted image lies fixed under the closed one. The lifted knob stands
 # nearer the viewer than the telescope's rings.
 LAYER = {
-    "upper_inner": 1, "guide": 2, "barrel": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
+    "upper_inner": 1, "guide": 2, "barrel": 3, "barrel_338": 3, "barrel_762": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
     "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "upper": 10, "rail_bottom": 11,
     "lower": 12, "lower_pin": 12.2, "stock_inner": 13, "stock": 14, "pistol_grip": 15, "bolt_handle": 16, "scope": 17,
     "scope_mount": 18, "bolt_handle_lifted": 18.5, "muzzle_brake": 19,
@@ -64,8 +64,27 @@ CHAMBERED = corner(X((12.83 + 22.31) / 2), BORE)
 # the model's rounds in the magazine (forward, up, nose-up degrees); the tenth goes on at the same spacing
 STACK = [(5.44, 14.29, .6), (5.45, 13.58, 1.2), (5.49, 12.87, 1.8), (5.52, 12.18, 2.14), (5.55, 11.48, 2.7), (5.58, 10.77, 3.27),
          (5.63, 10.06, 3.82), (5.66, 9.38, 4.13), (5.70, 8.68, 4.62), (5.74, 7.98, 5.1)]
-STACK_XML = ("<magazineStack><roundSize>%g,%g</roundSize><roundRotation>90</roundRotation><roundSourceRect>%d,%d,%d,%d</roundSourceRect><rounds>"
-             % (ROUND + RECT) + "".join("<li>%.1f,%.1f,%.2f</li>" % (X(f), Y(u), -a) for f, u, a in STACK) + "</rounds></magazineStack>")
+# 7.62x51mm art has its base 32 px higher in the picture: a rectangle of the same size, moved up by that, keeps the case heads
+# of all three cartridges at the same place. The narrower rounds (12.0 against 14.9 mm) lie closer together.
+RECT_762 = (113, 2, 30, 187)
+STACK_762 = [(f, 14.29 - (14.29 - u) * 12.0 / 14.9, a) for f, u, a in STACK]
+
+
+def stack_xml(stack, rect):
+    return ("<magazineStack><roundSize>%g,%g</roundSize><roundRotation>90</roundRotation><roundSourceRect>%d,%d,%d,%d</roundSourceRect><rounds>"
+            % (ROUND + rect) + "".join("<li>%.1f,%.1f,%.2f</li>" % (X(f), Y(u), -a) for f, u, a in stack) + "</rounds></magazineStack>")
+
+
+# Calibre keys. The game matches barrel, bolt, magazine and ammunition by <cartridge><boreMm>, equal within 0.5; a mismatch
+# stops the rifle from firing. .300 Norma and 7.62x51 share a 7.82 mm bullet, so real diameters cannot tell them apart:
+# 7.62x51 parts and rounds carry 7.2 instead. Sound and stats read the frame's cartridge and the bullet, never these keys.
+# The Norma bolt fits both magnums (same 14.93 mm rim), so its key lies between 7.82 and 8.6.
+KEY_762, KEY_300, KEY_338, KEY_NORMA_BOLT = 7.2, 7.82, 8.6, 8.2
+key_xml = lambda key: "<cartridge><boreMm>%g</boreMm></cartridge>" % key
+# A magazine also needs the bolt of its case-head size. Two calibres share the Norma magazine and it carries no key, so the
+# barrel alone decides which rounds go in; the link keeps it out of a 7.62 rifle.
+FEED_NORMA, FEED_762 = "mk22_feed_norma", "mk22_feed_762"
+FEED_POINT = (1300, BORE)
 
 RIFLE = ["HelodSniperRifle", "HelodHighAutomaticRifle"]
 CUT = 122                           # px: 2 inches off the barrel, taken where the handguard covers it
@@ -75,13 +94,16 @@ def layer(name, motion=None, pivot=None, **kw):
     return L(G + name, name, motion, pivot, **kw)
 
 
-def barrel(inches, layers, shift, mass, label, description, **stats):
+def barrel(name, inches, key, layers, shift, mass, label, description, **stats):
     return dict(
-        defName="HDG_MK22_Barrel_%d" % inches, slot="barrel", required=True, massKg=mass, barrelLengthInches=inches,
+        defName="HDG_MK22_Barrel_" + name, slot="barrel", required=True, massKg=mass, barrelLengthInches=inches,
         requiredResearch=RIFLE, label=label, description=description, layers=layers,
         parents=[P("mk22_barrel", BARREL_SEAT, True)],
         sockets=[S("mk22_muzzle", (BRAKE_SEAT[0] - shift, BORE))],
-        muzzle=(MUZZLE_BARE[0] - shift, BORE), internalStats=stats)
+        muzzle=(MUZZLE_BARE[0] - shift, BORE), internalStats=stats, extraXml=[key_xml(key)])
+
+
+INCH = 2.54 * 24.04592
 
 
 PARTS = [
@@ -107,13 +129,19 @@ PARTS = [
         # The hand room stops short of a C-clamp's reach: a rifle this heavy is cradled from below.
         extraXml=["<supportHand>1590~1930</supportHand>", "<supportHandHeight>330~428</supportHandHeight>", "<handSurface>Smooth</handSurface>"],
     ),
-    barrel(26, [layer("barrel")], 0, 2.39, "MK22 26-inch barrel (.300 Norma Magnum)",
+    barrel("26", 26, KEY_300, [layer("barrel")], 0, 2.39, "MK22 26-inch barrel (.300 Norma Magnum)",
            "Fluted 26-inch barrel with one turn of rifling in eight inches, cut for heavy .300 Norma Magnum match bullets. It touches only the receiver clamp and hangs free inside the handguard.",
            mechanicalPrecision=2.0),
-    barrel(24, [layer("barrel", sourceRect=(0, 0, 897, 94)), layer("barrel", sourceRect=(897 + CUT, 0, 605, 94), offsetAdjust=(-CUT, 0))],
+    barrel("24", 24, KEY_300, [layer("barrel", sourceRect=(0, 0, 897, 94)), layer("barrel", sourceRect=(897 + CUT, 0, 605, 94), offsetAdjust=(-CUT, 0))],
            CUT, 1.95, "MK22 24-inch barrel (.300 Norma Magnum)",
            "Lighter 24-inch barrel with one turn of rifling in ten inches. It is easier to carry and swings faster, but gives up some muzzle velocity.",
            mechanicalPrecision=1.0, aimSpeed=1.5, momentOfInertia=-0.006),
+    barrel("338_27", 27, KEY_338, [layer("barrel_338")], round(-INCH, 1), 2.39, "MK22 27-inch barrel (.338 Norma Magnum)",
+           "Fluted 27-inch barrel with one turn of rifling in 9.4 inches for 300-grain .338 Norma Magnum bullets. It takes the same bolt and magazine as .300 Norma Magnum and hits harder at long range, with more recoil.",
+           mechanicalPrecision=2.0, recoilImpulse=1.7, muzzleRise=1.1, aimSpeed=-0.6, momentOfInertia=0.004),
+    barrel("762_20", 20, KEY_762, [layer("barrel_762")], round(6 * INCH, 1), 1.80, "MK22 20-inch barrel (7.62x51mm)",
+           "Short 20-inch barrel with one turn of rifling in eight inches. Snipers fit it to train with common 7.62x51mm ammunition or to work at closer range. It needs the 7.62mm bolt and magazine.",
+           mechanicalPrecision=1.5, recoilImpulse=-3.2, muzzleRise=-2.4, aimSpeed=3.5, momentOfInertia=-0.02, rangeAdjustmentPercent=-14),
     dict(
         defName="HDG_MK22_MuzzleBrake", slot="muzzle", massKg=0.18, requiredResearch=RIFLE,
         label="MK22 muzzle brake",
@@ -126,12 +154,14 @@ PARTS = [
     ),
     dict(
         defName="HDG_MK22_Bolt", slot="bolt", required=True, massKg=0.55, requiredResearch=RIFLE,
-        label="MK22 bolt",
-        description="Turn bolt with nine locking lugs in three rows, opened by a 60-degree lift that also cocks the striker. It slides in a polymer guide that needs no oil and keeps sand out of the action.",
+        label="MK22 bolt (Norma Magnum)",
+        description="Turn bolt with nine locking lugs in three rows, opened by a 60-degree lift that also cocks the striker. It slides in a polymer guide that needs no oil and keeps sand out of the action. Its face fits the .300 and .338 Norma Magnum, which share a case head.",
         layers=[layer("guide"), layer("bolt", "BoltCarrier"), layer("guide_near_lifted"), layer("guide_near", "BoltCarrier"),
                 layer("bolt_handle", "BoltCarrier")],
         liftedLayers=[layer("bolt_lifted", "BoltCarrier"), layer("bolt_handle_lifted", "BoltCarrier")],
         parents=[P("mk22_bolt", BOLT_SEAT, True)],
+        sockets=[S(FEED_NORMA, FEED_POINT)],
+        extraXml=[key_xml(KEY_NORMA_BOLT)],
     ),
     dict(
         defName="HDG_MK22_TriggerGroup", slot="trigger_group", required=True, massKg=0.12, burst=1, requiredResearch=RIFLE,
@@ -142,12 +172,12 @@ PARTS = [
     ),
     dict(
         defName="HDG_MK22_Magazine_10", slot="magazine", required=True, massKg=0.35, capacity=10, requiredResearch=RIFLE,
-        label="10-round MK22 magazine",
-        description="Polymer box magazine holding ten .300 Norma Magnum rounds in two columns. It goes straight up into the well until the catch snaps over it.",
+        label="10-round MK22 magazine (Norma Magnum)",
+        description="Polymer box magazine holding ten .300 or .338 Norma Magnum rounds in two columns. It goes straight up into the well until the catch snaps over it.",
         layers=[layer("magazine")],
-        parents=[P("mk22_magwell", MAGWELL, True)],
+        parents=[P("mk22_magwell", MAGWELL, True), P(FEED_NORMA)],
         magazineRound=corner(X(5.44), Y(14.29)),
-        extraXml=["<magazineGrip>1215,560</magazineGrip>", STACK_XML],
+        extraXml=["<magazineGrip>1215,560</magazineGrip>", stack_xml(STACK, RECT)],
     ),
     dict(
         defName="HDG_MK22_PistolGrip", slot="pistol_grip", massKg=0.1, requiredResearch=RIFLE,
@@ -187,7 +217,25 @@ PARTS = [
                    railTrack="hg_bottom", trackOriginStep=4)],
     ),
 ]
-DEFAULT = [p["defName"] for p in PARTS if p["defName"] != "HDG_MK22_Barrel_24"]
+
+
+def variant(name, **changes):
+    return dict(next(p for p in PARTS if p["defName"] == name), **changes)
+
+
+# The 7.62x51mm bolt and magazine: the model has only the magnum ones, and the bolt face and the feed lips that differ are
+# hidden inside the receiver, so both reuse the traced images.
+PARTS += [
+    variant("HDG_MK22_Bolt", defName="HDG_MK22_Bolt_762", massKg=0.56, label="MK22 bolt (7.62x51mm)",
+            description="Bolt with a smaller face and extractor cut for the 7.62x51mm case. Everything else matches the magnum bolt, so handling stays the same after a caliber change.",
+            sockets=[S(FEED_762, FEED_POINT)], extraXml=[key_xml(KEY_762)]),
+    variant("HDG_MK22_Magazine_10", defName="HDG_MK22_Magazine_762_10", massKg=0.33, label="10-round MK22 magazine (7.62x51mm)",
+            description="Polymer magazine for ten 7.62x51mm rounds. The outside fits the same well as the magnum magazine, while the inside is narrowed for the shorter, slimmer cartridge.",
+            parents=[P("mk22_magwell", MAGWELL, True), P(FEED_762)],
+            extraXml=[key_xml(KEY_762), "<magazineGrip>1215,560</magazineGrip>", stack_xml(STACK_762, RECT_762)]),
+]
+OPTIONAL = {"HDG_MK22_Barrel_24", "HDG_MK22_Barrel_338_27", "HDG_MK22_Barrel_762_20", "HDG_MK22_Bolt_762", "HDG_MK22_Magazine_762_10"}
+DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in OPTIONAL]
 
 
 # ---------------------------------------------------------------- clips

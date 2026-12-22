@@ -227,6 +227,81 @@
      0
     ]
    }
+  },
+  {
+   "name": "barrel_338",
+   "assembly": [
+    "g_mk22_upper_inner",
+    "g_mk22_guide",
+    "g_mk22_barrel_338",
+    "g_mk22_bolt",
+    "g_mk22_guide_near_lifted",
+    "g_mk22_guide_near",
+    "g_mk22_lower_inner",
+    "g_mk22_trigger_group",
+    "g_mk22_trigger",
+    "g_mk22_magazine_catch",
+    "g_mk22_magazine",
+    "g_mk22_upper",
+    "g_mk22_rail_bottom",
+    "g_mk22_lower",
+    "g_mk22_lower_pin",
+    "g_mk22_stock_inner",
+    "g_mk22_stock",
+    "g_mk22_pistol_grip",
+    "g_mk22_bolt_handle",
+    "g_mk22_scope",
+    "g_mk22_scope_mount",
+    "g_mk22_muzzle_brake"
+   ],
+   "move": {
+    "g_mk22_muzzle_brake": [
+     61.1,
+     0
+    ]
+   }
+  },
+  {
+   "name": "barrel_762",
+   "assembly": [
+    "g_mk22_upper_inner",
+    "g_mk22_guide",
+    "g_mk22_barrel_762",
+    "g_mk22_bolt",
+    "g_mk22_guide_near_lifted",
+    "g_mk22_guide_near",
+    "g_mk22_lower_inner",
+    "g_mk22_trigger_group",
+    "g_mk22_trigger",
+    "g_mk22_magazine_catch",
+    "g_mk22_magazine",
+    "g_mk22_upper",
+    "g_mk22_rail_bottom",
+    "g_mk22_lower",
+    "g_mk22_lower_pin",
+    "g_mk22_stock_inner",
+    "g_mk22_stock",
+    "g_mk22_pistol_grip",
+    "g_mk22_bolt_handle",
+    "g_mk22_scope",
+    "g_mk22_scope_mount",
+    "g_mk22_muzzle_brake"
+   ],
+   "move": {
+    "g_mk22_muzzle_brake": [
+     -366.4,
+     0
+    ]
+   },
+   "allowHoles": [
+    [
+     2614,
+     345,
+     2691,
+     394,
+     "the brake ports, open right through, now 6 inches farther back"
+    ]
+   ]
   }
  ],
  "allowGaps": [
@@ -241,6 +316,22 @@
   [
    "g_mk22_stock_inner",
    "g_mk22_stock"
+  ],
+  [
+   "g_mk22_upper_inner",
+   "g_mk22_barrel_338"
+  ],
+  [
+   "g_mk22_barrel_338",
+   "g_mk22_upper"
+  ],
+  [
+   "g_mk22_upper_inner",
+   "g_mk22_barrel_762"
+  ],
+  [
+   "g_mk22_barrel_762",
+   "g_mk22_upper"
   ]
  ],
  "allowGaps_note": "the M-LOK slots at the upper and lower edges of the handguard go right through, so daylight shows between the barrel and the tube on the real rifle too; the stock pair is 8 half-covered pixels on the rims of its lightening holes"

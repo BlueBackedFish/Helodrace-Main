@@ -98,8 +98,8 @@
     <automaticBurstShots>1</automaticBurstShots>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_300NM</casingTexPath>
     <casingRotation>90</casingRotation>
-    <casingSize>36.1,152.7</casingSize>
-    <casingSourceRect>113,94,30,127</casingSourceRect>
+    <casingSize>36.1,162.3</casingSize>
+    <casingSourceRect>113,86,30,135</casingSourceRect>
     <ejectionStyle>ManualRight</ejectionStyle>
     <!-- Between the bolt guide (2) and the barrel (3): a chambered round lies inside the barrel, a fired case shows in the open port. -->
     <chamberLayer>2.5</chamberLayer>
@@ -126,7 +126,17 @@
     </defaultParts>
     <defaultAmmo>HD_Ammunition_300NM_Ammo</defaultAmmo>
     <ammunition>
+      <!-- boreMm is a calibre key here (see build_defs.py): 7.62x51mm carries 7.2, because its bullet is as wide as the .300 Norma's. -->
       <li><ammo>HD_Ammunition_300NM_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_300NM</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,34,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_338NM_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_338NM</roundTexPath><boreMm>8.6</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,34,30,187</roundSourceRect></li>
+      <li><ammo>HD_ModularPart_Ammunition_762M80_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M80A1_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80A1</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M993_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M993</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M1158_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M1158</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251MK316_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK316</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251MK319_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK319</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M62_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M62A1_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</roundTexPath><boreMm>7.2</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
     </ammunition>
     <ammoCutaway>
       <li>lower_receiver</li>

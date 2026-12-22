@@ -104,6 +104,7 @@
     <required>true</required>
     <muzzle>2957,370</muzzle>
     <internalStats><mechanicalPrecision>2</mechanicalPrecision></internalStats>
+    <cartridge><boreMm>7.82</boreMm></cartridge>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Barrel</texPath>
@@ -136,6 +137,7 @@
     <required>true</required>
     <muzzle>2835,370</muzzle>
     <internalStats><mechanicalPrecision>1</mechanicalPrecision><aimSpeed>1.5</aimSpeed><momentOfInertia>-0.006</momentOfInertia></internalStats>
+    <cartridge><boreMm>7.82</boreMm></cartridge>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Barrel</texPath>
@@ -161,6 +163,72 @@
     </parents>
     <sockets>
       <li><type>mk22_muzzle</type><point>2804,370</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_MK22_Barrel_338_27</defName>
+    <label>MK22 27-inch barrel (.338 Norma Magnum)</label>
+    <description>Fluted 27-inch barrel with one turn of rifling in 9.4 inches for 300-grain .338 Norma Magnum bullets. It takes the same bolt and magazine as .300 Norma Magnum and hits harder at long range, with more recoil.</description>
+    <family>MK22</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>2.39</massKg>
+    <barrelLengthInches>27</barrelLengthInches>
+    <required>true</required>
+    <muzzle>3018.1,370</muzzle>
+    <internalStats><mechanicalPrecision>2</mechanicalPrecision><recoilImpulse>1.7</recoilImpulse><muzzleRise>1.1</muzzleRise><aimSpeed>-0.6</aimSpeed><momentOfInertia>0.004</momentOfInertia></internalStats>
+    <cartridge><boreMm>8.6</boreMm></cartridge>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Barrel338</texPath>
+        <offset>1333,323</offset>
+        <size>1685,94</size>
+        <layer>3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>mk22_barrel</type>
+        <positions>true</positions>
+        <anchor>1333,370</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>mk22_muzzle</type><point>2987.1,370</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_MK22_Barrel_762_20</defName>
+    <label>MK22 20-inch barrel (7.62x51mm)</label>
+    <description>Short 20-inch barrel with one turn of rifling in eight inches. Snipers fit it to train with common 7.62x51mm ammunition or to work at closer range. It needs the 7.62mm bolt and magazine.</description>
+    <family>MK22</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>1.8</massKg>
+    <barrelLengthInches>20</barrelLengthInches>
+    <required>true</required>
+    <muzzle>2590.5,370</muzzle>
+    <internalStats><mechanicalPrecision>1.5</mechanicalPrecision><recoilImpulse>-3.2</recoilImpulse><muzzleRise>-2.4</muzzleRise><aimSpeed>3.5</aimSpeed><momentOfInertia>-0.02</momentOfInertia><rangeAdjustmentPercent>-14</rangeAdjustmentPercent></internalStats>
+    <cartridge><boreMm>7.2</boreMm></cartridge>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Barrel762</texPath>
+        <offset>1333,323</offset>
+        <size>1258,94</size>
+        <layer>3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>mk22_barrel</type>
+        <positions>true</positions>
+        <anchor>1333,370</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>mk22_muzzle</type><point>2559.5,370</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -203,13 +271,14 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Bolt</defName>
-    <label>MK22 bolt</label>
-    <description>Turn bolt with nine locking lugs in three rows, opened by a 60-degree lift that also cocks the striker. It slides in a polymer guide that needs no oil and keeps sand out of the action.</description>
+    <label>MK22 bolt (Norma Magnum)</label>
+    <description>Turn bolt with nine locking lugs in three rows, opened by a 60-degree lift that also cocks the striker. It slides in a polymer guide that needs no oil and keeps sand out of the action. Its face fits the .300 and .338 Norma Magnum, which share a case head.</description>
     <family>MK22</family>
     <slot>bolt</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.55</massKg>
     <required>true</required>
+    <cartridge><boreMm>8.2</boreMm></cartridge>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Guide</texPath>
@@ -268,6 +337,9 @@
         <anchor>1200,370</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>mk22_feed_norma</type><point>1300,370</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -307,8 +379,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Magazine_10</defName>
-    <label>10-round MK22 magazine</label>
-    <description>Polymer box magazine holding ten .300 Norma Magnum rounds in two columns. It goes straight up into the well until the catch snaps over it.</description>
+    <label>10-round MK22 magazine (Norma Magnum)</label>
+    <description>Polymer box magazine holding ten .300 or .338 Norma Magnum rounds in two columns. It goes straight up into the well until the catch snaps over it.</description>
     <family>MK22</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -331,6 +403,9 @@
         <type>mk22_magwell</type>
         <positions>true</positions>
         <anchor>1208,430</anchor>
+      </li>
+      <li>
+        <type>mk22_feed_norma</type>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -457,6 +532,113 @@
     <sockets>
       <li><type>picatinny_handguard_bottom</type><point>2039,446</point><stepPixels>24.05</stepPixels><minStep>-4</minStep><maxStep>4</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>4</trackOriginStep></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_MK22_Bolt_762</defName>
+    <label>MK22 bolt (7.62x51mm)</label>
+    <description>Bolt with a smaller face and extractor cut for the 7.62x51mm case. Everything else matches the magnum bolt, so handling stays the same after a caliber change.</description>
+    <family>MK22</family>
+    <slot>bolt</slot>
+    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.56</massKg>
+    <required>true</required>
+    <cartridge><boreMm>7.2</boreMm></cartridge>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Guide</texPath>
+        <offset>632,321</offset>
+        <size>721,98</size>
+        <layer>2</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Bolt</texPath>
+        <offset>945,333</offset>
+        <size>439,74</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_GuideNearLifted</texPath>
+        <offset>632,321</offset>
+        <size>416,98</size>
+        <layer>4.4</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_GuideNear</texPath>
+        <offset>632,321</offset>
+        <size>416,98</size>
+        <layer>4.6</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_BoltHandle</texPath>
+        <offset>943,379</offset>
+        <size>86,105</size>
+        <layer>16</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <liftedLayers>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_BoltLifted</texPath>
+        <offset>945,333</offset>
+        <size>439,74</size>
+        <layer>4.2</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_BoltHandleLifted</texPath>
+        <offset>943,280</offset>
+        <size>86,77</size>
+        <layer>18.5</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </liftedLayers>
+    <parents>
+      <li>
+        <type>mk22_bolt</type>
+        <positions>true</positions>
+        <anchor>1200,370</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>mk22_feed_762</type><point>1300,370</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_MK22_Magazine_762_10</defName>
+    <label>10-round MK22 magazine (7.62x51mm)</label>
+    <description>Polymer magazine for ten 7.62x51mm rounds. The outside fits the same well as the magnum magazine, while the inside is narrowed for the shorter, slimmer cartridge.</description>
+    <family>MK22</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.33</massKg>
+    <capacity>10</capacity>
+    <required>true</required>
+    <magazineRound>1179.6,306.2</magazineRound>
+    <cartridge><boreMm>7.2</boreMm></cartridge>
+    <magazineGrip>1215,560</magazineGrip>
+    <magazineStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,2,30,187</roundSourceRect><rounds><li>1197.7,418.6,-0.60</li><li>1197.9,432.3,-1.20</li><li>1198.9,446.1,-1.80</li><li>1199.6,459.4,-2.14</li><li>1200.3,473.0,-2.70</li><li>1201.1,486.7,-3.27</li><li>1202.3,500.5,-3.82</li><li>1203.0,513.7,-4.13</li><li>1203.9,527.2,-4.62</li><li>1204.9,540.8,-5.10</li></rounds></magazineStack>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Magazine</texPath>
+        <offset>1074,391</offset>
+        <size>271,253</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>mk22_magwell</type>
+        <positions>true</positions>
+        <anchor>1208,430</anchor>
+      </li>
+      <li>
+        <type>mk22_feed_762</type>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
 </Defs>
