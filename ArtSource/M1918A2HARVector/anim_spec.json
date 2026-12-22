@@ -381,7 +381,97 @@
         131,
         132
       ],
-      "z": "below"
+      "z": "below",
+      "draw_kra": [
+        {
+          "poly": [
+            [
+              1218,
+              213
+            ],
+            [
+              1221,
+              209
+            ],
+            [
+              1229,
+              209
+            ],
+            [
+              1232,
+              213
+            ],
+            [
+              1232,
+              570
+            ],
+            [
+              1218,
+              570.5
+            ]
+          ],
+          "fill": "#1e1f21"
+        },
+        {
+          "poly": [
+            [
+              1354,
+              216
+            ],
+            [
+              1358,
+              210
+            ],
+            [
+              1364,
+              208
+            ],
+            [
+              1370,
+              208
+            ],
+            [
+              1370,
+              541
+            ],
+            [
+              1354,
+              544
+            ]
+          ],
+          "fill": "#1e1f21"
+        },
+        {
+          "poly": [
+            [
+              1370,
+              208
+            ],
+            [
+              1377,
+              208
+            ],
+            [
+              1383,
+              210
+            ],
+            [
+              1387,
+              216
+            ],
+            [
+              1387,
+              537
+            ],
+            [
+              1370,
+              541
+            ]
+          ],
+          "fill": "#3c3e41"
+        }
+      ],
+      "note": "the two channels pressed into the side, as in the World of Guns model; the wide one has a far side turned to the light"
     },
     "bolt": {
       "shapes": [
@@ -642,59 +732,9 @@
         8
       ],
       "fill": "#313335"
-    },
-    {
-      "poly": [
-        [
-          1186,
-          334
-        ],
-        [
-          1247,
-          334
-        ],
-        [
-          1247,
-          378
-        ],
-        [
-          1243,
-          389
-        ],
-        [
-          1234,
-          397
-        ],
-        [
-          1206,
-          398
-        ],
-        [
-          1196,
-          389
-        ],
-        [
-          1190,
-          376
-        ],
-        [
-          1186,
-          362
-        ]
-      ],
-      "fill": "#313335"
-    },
-    {
-      "rect": [
-        1190,
-        314.5,
-        226,
-        9
-      ],
-      "fill": "#1e1f21"
     }
   ],
-  "body_draw_kra_note": "the screw in the hole beside the bolt, see-through in the trace; the hollow in the magazine guide in front of the trigger guard, and the mouth of the magazine well along the receiver's lower edge",
+  "body_draw_kra_note": "the screw in the hole beside the bolt, see-through in the trace",
   "shape_order": [
     10
   ]

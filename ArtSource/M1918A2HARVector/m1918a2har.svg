@@ -271,6 +271,11 @@
           <path id="m1918a2har_magazine__magazine_0" d="M1201.75,206.75 L1244.25,206.75 L1264.50,208.25 L1284.50,211.75 L1297.75,213.00 L1315.75,211.75 L1337.25,208.75 L1359.00,206.75 L1418.00,206.75 L1419.00,207.75 L1419.00,527.25 L1417.25,529.75 L1413.25,531.50 L1387.50,537.00 L1386.00,536.00 L1385.75,532.50 L1357.50,538.50 L1355.00,539.25 L1355.00,543.00 L1353.50,544.25 L1235.50,569.50 L1234.75,569.50 L1233.75,568.50 L1233.75,565.25 L1232.50,565.25 L1197.75,573.00 L1196.50,573.00 L1195.50,572.00 L1195.50,509.75 L1198.50,506.50 L1195.50,503.00 L1195.50,413.50 L1198.50,410.25 L1195.50,406.75 L1195.50,272.50 L1196.75,268.50 L1200.25,261.25 L1196.50,261.00 L1195.50,260.00 L1195.50,224.50 L1196.50,223.50 L1200.75,223.50 L1200.75,207.75 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
+      <g id="g_m1918a2har_magazine_added" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
+        <path id="g_m1918a2har_magazine_added_0" style="fill:#1e1f21;stroke:none;stroke-width:0;stroke-linejoin:round;fill-rule:evenodd" d="M 1218,213 L 1221,209 L 1229,209 L 1232,213 L 1232,570 L 1218,570.5 Z" />
+        <path id="g_m1918a2har_magazine_added_1" style="fill:#1e1f21;stroke:none;stroke-width:0;stroke-linejoin:round;fill-rule:evenodd" d="M 1354,216 L 1358,210 L 1364,208 L 1370,208 L 1370,541 L 1354,544 Z" />
+        <path id="g_m1918a2har_magazine_added_2" style="fill:#3c3e41;stroke:none;stroke-width:0;stroke-linejoin:round;fill-rule:evenodd" d="M 1370,208 L 1377,208 L 1383,210 L 1387,216 L 1387,537 L 1370,541 Z" />
+      </g>
     </g>
     <g id="g_m1918a2har_bolt" inkscape:label="g_m1918a2har_bolt">
       <g id="kra_103_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
@@ -671,8 +676,6 @@
       </g>
       <g id="g_m1918a2har_body_added" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
         <circle id="g_m1918a2har_body_added_0" cx="1153.5" cy="251" r="8" style="fill:#313335;stroke:none;stroke-width:0;stroke-linejoin:round" />
-        <path id="g_m1918a2har_body_added_1" style="fill:#313335;stroke:none;stroke-width:0;stroke-linejoin:round;fill-rule:evenodd" d="M 1186,334 L 1247,334 L 1247,378 L 1243,389 L 1234,397 L 1206,398 L 1196,389 L 1190,376 L 1186,362 Z" />
-        <rect id="g_m1918a2har_body_added_2" x="1190" y="314.5" width="226" height="9" rx="0" style="fill:#1e1f21;stroke:none;stroke-width:0;stroke-linejoin:round" />
       </g>
     </g>
   </g>
