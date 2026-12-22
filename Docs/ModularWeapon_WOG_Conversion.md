@@ -1659,3 +1659,15 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - **도구:** 칠은 `ArtSource/M1897Vector/paint.py`가 투영 그림(`wog/m1897_traced.svg`)에 한다. 다시 투영했으면 이것을 돌린 뒤 `legacy_anim.py art`를 돌린다. 아이콘도 새 그림으로 다시 만들었다.
 - **검사:** `check_art` 실패 0, `selftest` 실패 0. M1897만 추린 게임 검사(`paint1`) 통과 28, 실패 0. `ModularGraph` 전체(`fullpaint1`)는 통과 1255, 실패 4이고 실패는 앞 검사와 같은 네 건이다.
 - **남은 것:** 같은 까닭으로 M2 카빈의 탄창 아래쪽 약 8픽셀이 잘려 있다. 그 그림은 다른 작업에서 고치는 중이라 건드리지 않았다.
+
+#### M1897 노리쇠와 올림판 결과 (2026-12-23)
+
+**사용자 지시:** 실물은 노리쇠 위쪽이 그림처럼 복잡하지 않고, 노리쇠 아래 구조물(올림판)이 아래로 돌았다가 탄을 올린다. 확인하고 구현한다.
+
+**실물 확인:** [약실을 연 사진](https://en.wikipedia.org/wiki/File:Action_open.JPG), [닫힌 총몸 사진](https://www.imfdb.org/images/2/21/WinchesterM1897.jpg), [American Rifleman 기사](https://www.americanrifleman.org/content/the-winchester-model-1897-a-look-back/).
+
+- **노리쇠:** 위는 둥근 막대, 아래는 평평한 레일뿐이다. WoG 모델에서 비쳐 보이던 공이, 공이 잠금쇠와 나사·용수철, 왼쪽 차개 등은 노리쇠 속이나 반대편 부품이라 뺐다(`drop`). 두 색(3, 5)으로 칠한다.
+- **올림판:** 총몸 그림에서 떼어 `HDG_M1897_Carrier`로 만들었다. 뒤쪽 핀(1015.6, 120.2)을 축으로 19도 내려간다. 각도는 약실을 연 사진에서 쟀다. 움직임은 레버와 같은 `Lever`이고 `pose` `lever` 채널로 움직인다.
+- **작동 동작:** 펌프를 당기면 올림판이 내려오고, 밀면 다음 탄을 총열 높이로 올린다. 노리쇠가 탄을 약실로 밀어 넣고 나면 올림판이 노리쇠 밑으로 닫힌다. 탄은 `hand:round`로 그린다. 마지막 탄을 쏜 뒤에는 올릴 탄이 없으므로 그리지 않는다(`GraphWeaponWorldRenderer`의 `nothingToFeed`).
+- **총열 뒤끝:** 약실로 들어가는 탄이 총열 위로 보이지 않게, 총열 뒤끝을 앞 그림에 한 번 더 그린다(`front_boxes`).
+- **검사:** `check_art` 실패 0, `selftest` 실패 0. M1897만 추린 게임 검사(`lift1`)는 통과 28, 실패 0.. `ModularGraph` 전체(`fulllift1`)는 통과 1256, 실패 4이고 실패는 앞 검사와 같은 네 건이다.

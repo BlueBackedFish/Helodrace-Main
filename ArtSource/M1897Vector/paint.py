@@ -25,15 +25,22 @@ LEVELS = {
                "ajusting_sleeve2": 4, "barrel_extension": 5, "ajust_sleeve_lock": 4},
     "barrel_inner": {"shroud z -0.9..-0.5": 4, "ring": 5},
     # flat milled walls; the far wall's edge that shows over the near one belongs to the same face
-    "receiver": {"receiver z 1.1..1.5": 4, "receiver z 1.5..1.9": 4},
+    # the carrier swings out below the receiver, so it is not left in the dark
     "receiver_inner": {"receiver z -1.9..-1.7": 4, "receiver z -1.3..-0.9": 4, "receiver z -1.7..-1.3": 4},
+    "receiver": {**{"receiver z 1.1..1.5": 4, "receiver z 1.5..1.9": 4}, "carrier": 2, "shell_guide": 3},
     "trigger_group": {"trigger_guard": 3},
     "forend": {"act_slde_slv_scrw_cap": 4},
     "magazine": {"mag_end_cap": 4},
 }
-# shadow behind the shield's holes, and the inside of the receiver behind the ejection port
+# drawn over an object: shadow behind the shield's holes, and the inside of the receiver behind the ejection port
 SHADOWS = [("barrel", "shroud z 0.3..0.7", "holes", "M1717,57.5 H2428 V100 H1717 Z", 1, 0),
-           ("receiver_inner", "receiver z -1.7..-1.3", "port", "M1137,57 H1340 V190 H1137 Z", 0, None)]
+           ("receiver_inner", "receiver z -1.7..-1.3", "port", "M1137,57 H1340 V190 H1137 Z", 0, None),
+           # the bolt: a round top, and the flat rail under it as bright as the front lug
+           ("bolt", "breechbolt", "top", "M1108.50,57.00 L1323.00,57.00 L1326.75,59.00 L1332.25,60.25 L1340.50,60.50 "
+            "L1341.50,61.50 L1341.50,79 L1078.12,79 L1078.00,77.00 L1080.75,73.50 L1100.75,61.50 L1104.25,59.75 "
+            "L1107.25,59.75 L1107.25,58.25 Z", 3, None),
+           # the pin hole in the carrier's front lug is blind
+           ("receiver", "carrier", "hole", "M1314,123 H1326 V135 H1314 Z", 1, 0)]
 DIMPLE = re.compile(r"M2019\.\d+,7\d\.\d+[^M]*|M20(?:19|2[0-4])\.\d+,7[2-5]\.\d+[^M]*")   # a dent in the shield, not a hole
 
 

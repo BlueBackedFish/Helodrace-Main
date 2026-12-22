@@ -29,6 +29,15 @@
         <pivot>1097.7,132.8</pivot>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Carrier</texPath>
+        <offset>998,82</offset>
+        <size>334,106</size>
+        <layer>7.5</layer>
+        <motion>Lever</motion>
+        <pivot>1015.6,120.2</pivot>
+        <swing>19</swing>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Bolt</texPath>
         <offset>1078,57</offset>
         <size>1116,168</size>
@@ -46,7 +55,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Body</texPath>
         <offset>99,48</offset>
-        <size>1356,469</size>
+        <size>1417,469</size>
         <layer>10.5</layer>
       </li>
       <li>

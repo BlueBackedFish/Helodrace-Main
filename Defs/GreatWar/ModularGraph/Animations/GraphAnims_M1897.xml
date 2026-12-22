@@ -22,6 +22,27 @@
         <keys><li>0 38</li><li>0.1 38 EaseIn</li><li>0.4 0</li></keys></li>
       <li><target>weapon</target><channel>rot</channel>
         <keys><li>0 0 EaseInOut</li><li>0.4 -2 EaseInOut</li><li>1 0</li></keys></li>
+      <!-- The carrier drops as the slide starts back, lifts the next shell to the bore on the way forward and closes under the bolt. -->
+      <li>
+        <target>pose</target><channel>lever</channel>
+        <keys><li>0 0</li><li>0.12 0 EaseOut</li><li>0.17 0.42 EaseOut</li><li>0.316 1</li><li>0.48 1 EaseInOut</li><li>0.553 0.42</li><li>0.688 0.42 EaseInOut</li><li>0.76 0</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>x</channel>
+        <keys><li>0 1371</li><li>0.36 1371 EaseInOut</li><li>0.48 1246</li><li>0.553 1260.201</li><li>0.584 1293.049</li><li>0.61 1323.3</li><li>0.636 1353.551</li><li>0.662 1381.35</li><li>0.688 1404.242</li><li>0.714 1419.777</li><li>0.727 1424</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>y</channel>
+        <keys><li>0 165</li><li>0.48 165 EaseInOut</li><li>0.553 91</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>rot</channel>
+        <keys><li>0 90</li><li>0.48 90 EaseOut</li><li>0.516 82 EaseInOut</li><li>0.574 90</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.36 1 Step</li><li>0.727 0 Step</li></keys>
+      </li>
     </tracks>
     <events>
       <li><t>0.4</t><name>Eject</name></li>

@@ -269,7 +269,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 }
             }
             // A loose round in the hand while the gun is loaded a round at a time: the kind that goes in next.
-            if (sample != null && sample.round.visible && !partsOnly)
+            // While an action is worked it is the round fed from the magazine: none after the last shot.
+            bool nothingToFeed = sample?.def?.kind == GraphAnimKind.Cycle && comp.LoadedRounds == 0;
+            if (sample != null && sample.round.visible && !partsOnly && !nothingToFeed)
             {
                 ThingDef next = mixed?.MixedProjectile ?? comp.ProjectileOverride
                     ?? (comp.parent.def.Verbs.Count > 0 ? comp.parent.def.Verbs[0].defaultProjectile : null);
