@@ -335,66 +335,6 @@
     ]
   },
   "parts": {
-    "fixed_1": {
-      "shapes": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59
-      ]
-    },
     "magazine": {
       "shapes": [
         19,
@@ -443,13 +383,6 @@
       ],
       "z": "below"
     },
-    "fixed_2": {
-      "shapes": [
-        97,
-        98,
-        99
-      ]
-    },
     "bolt_2": {
       "shapes": [
         100,
@@ -462,34 +395,6 @@
       ],
       "z": "above",
       "motion": "BoltCarrier"
-    },
-    "fixed_3": {
-      "shapes": [
-        107,
-        108,
-        109,
-        110,
-        111,
-        112,
-        113,
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127,
-        128,
-        129,
-        130
-      ]
     },
     "bolt": {
       "shapes": [
@@ -506,17 +411,6 @@
       ],
       "z": "above",
       "motion": "BoltCarrier"
-    },
-    "fixed_4": {
-      "shapes": [
-        145,
-        146,
-        147,
-        148,
-        149,
-        150,
-        151
-      ]
     },
     "trigger": {
       "shapes": [
@@ -551,18 +445,21 @@
       ],
       "motion": "SlingSwivel",
       "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "fixed_1": {
+      "shapes": [
+        6,
+        10
+      ]
     }
   },
   "order": [
     "fixed_1",
     "magazine",
-    "fixed_2",
     "bolt_2",
-    "fixed_3",
     "bolt",
     "sling_loop_front",
     "sling_loop_rear",
-    "fixed_4",
     "trigger",
     "body"
   ],
@@ -572,36 +469,36 @@
       "g_m1918a2har_magazine"
     ],
     [
+      "g_m1918a2har_body",
+      "g_m1918a2har_magazine"
+    ],
+    [
       "g_m1918a2har_fixed_1",
-      "g_m1918a2har_fixed_2"
+      "g_m1918a2har_body"
     ],
     [
       "g_m1918a2har_fixed_1",
       "g_m1918a2har_bolt_2"
     ],
     [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_fixed_3"
+      "g_m1918a2har_body",
+      "g_m1918a2har_bolt_2"
     ],
     [
       "g_m1918a2har_fixed_1",
       "g_m1918a2har_bolt"
     ],
     [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_fixed_4"
+      "g_m1918a2har_body",
+      "g_m1918a2har_bolt"
     ],
     [
       "g_m1918a2har_fixed_1",
       "g_m1918a2har_trigger"
     ],
     [
-      "g_m1918a2har_fixed_1",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_fixed_2"
+      "g_m1918a2har_body",
+      "g_m1918a2har_trigger"
     ],
     [
       "g_m1918a2har_magazine",
@@ -609,51 +506,11 @@
     ],
     [
       "g_m1918a2har_magazine",
-      "g_m1918a2har_fixed_3"
-    ],
-    [
-      "g_m1918a2har_magazine",
       "g_m1918a2har_bolt"
     ],
     [
       "g_m1918a2har_magazine",
-      "g_m1918a2har_fixed_4"
-    ],
-    [
-      "g_m1918a2har_magazine",
       "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_magazine",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_bolt_2"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_fixed_3"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_bolt"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_fixed_4"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_fixed_2",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_bolt_2",
-      "g_m1918a2har_fixed_3"
     ],
     [
       "g_m1918a2har_bolt_2",
@@ -661,56 +518,138 @@
     ],
     [
       "g_m1918a2har_bolt_2",
-      "g_m1918a2har_fixed_4"
-    ],
-    [
-      "g_m1918a2har_bolt_2",
       "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_bolt_2",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_fixed_3",
-      "g_m1918a2har_bolt"
-    ],
-    [
-      "g_m1918a2har_fixed_3",
-      "g_m1918a2har_fixed_4"
-    ],
-    [
-      "g_m1918a2har_fixed_3",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_fixed_3",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_bolt",
-      "g_m1918a2har_fixed_4"
     ],
     [
       "g_m1918a2har_bolt",
       "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_bolt",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_fixed_4",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_fixed_4",
-      "g_m1918a2har_body"
-    ],
-    [
-      "g_m1918a2har_trigger",
-      "g_m1918a2har_body"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "layers": {
+    "fixed_1": 1.0,
+    "magazine": 2.0,
+    "bolt_2": 4.0,
+    "bolt": 6.0,
+    "sling_loop_front": 6.25,
+    "sling_loop_rear": 6.375,
+    "trigger": 8.0,
+    "body": 9.0
+  },
+  "drop": {
+    "0": "never seen: Shape02",
+    "1": "never seen: frame z -2.1..-1.7",
+    "2": "never seen: bolt_guide",
+    "3": "never seen: Shape1",
+    "4": "never seen: frame z -2.5..-2.1",
+    "5": "never seen: frame z -2.6..-2.5",
+    "7": "never seen: bolt_support_rivet2",
+    "8": "never seen: bolt_support_rivet1",
+    "9": "never seen: bolt_support_rivet",
+    "11": "never seen: left_bolt_support",
+    "12": "never seen: top_plate",
+    "13": "never seen: windage_scale_screw1",
+    "14": "never seen: windage_scale",
+    "15": "never seen: windage_screw",
+    "16": "never seen: rear_sight_slide",
+    "17": "never seen: base_spring_empty",
+    "18": "never seen: base_spring",
+    "24": "never seen: front_sight_key",
+    "25": "never seen: front_sight_key_pin",
+    "26": "never seen: front_sight_guard",
+    "27": "never seen: front_sight_base",
+    "28": "never seen: front_sight_blade",
+    "29": "never seen: gas_cyl_tube_bracket",
+    "30": "never seen: gas_cyl_tube_bracket_pin",
+    "31": "never seen: gas_cylinder_body",
+    "32": "never seen: gas_cylinder_body_key",
+    "33": "never seen: gas_cylinder_regulator",
+    "34": "never seen: gas_cylinder_tube z -0.8..-0.4",
+    "35": "never seen: gas_cylinder_tube z -1.2..-0.8",
+    "36": "never seen: gas_cylinder_tube z -1.3..-1.2",
+    "39": "never seen: right_bipod_leg_empty",
+    "40": "never seen: _carryng_handle",
+    "42": "never seen: bipod_body_empty1",
+    "43": "never seen: bipod_leg_thumb_screw4",
+    "44": "never seen: carrying_handle_screw",
+    "45": "never seen: carrying_handle_screw02",
+    "49": "never seen: carrying_handle_screw03",
+    "54": "never seen: right_bipod_leg",
+    "58": "never seen: bolt_link",
+    "59": "never seen: hammer",
+    "97": "never seen: counterrecoil_spring",
+    "98": "never seen: recoil_spring_guide",
+    "99": "never seen: recoil_spring",
+    "109": "never seen: front_sight_key",
+    "111": "never seen: front_sight_key_pin",
+    "121": "never seen: pHelix10",
+    "126": "never seen: forearm_shield",
+    "146": "never seen: flat_head_screw1",
+    "147": "never seen: flat_head_screw2",
+    "149": "never seen: front_swivel",
+    "154": "never seen: actuator_spring",
+    "155": "never seen: hammer_pin",
+    "156": "never seen: magazine_catch",
+    "157": "never seen: magazine_catch_spring",
+    "159": "never seen: pCylinder2",
+    "161": "never seen: sear_release_stop_lever",
+    "162": "never seen: sear_carrier",
+    "163": "never seen: sear_pin",
+    "164": "never seen: sear_release",
+    "165": "never seen: sear_release_actuator",
+    "166": "never seen: sear",
+    "167": "never seen: sear_spring",
+    "168": "never seen: transform106",
+    "169": "never seen: transform107",
+    "170": "never seen: change_and_stop_lever_spring",
+    "171": "never seen: transform108",
+    "172": "never seen: transform109",
+    "173": "never seen: transform110",
+    "174": "never seen: transform111",
+    "175": "never seen: transform112",
+    "176": "never seen: transform113",
+    "177": "never seen: transform114",
+    "178": "never seen: transform115",
+    "179": "never seen: transform116",
+    "180": "never seen: transform117",
+    "181": "never seen: transform118",
+    "182": "never seen: transform119",
+    "183": "never seen: transform121",
+    "184": "never seen: transform122",
+    "185": "never seen: transform132",
+    "187": "never seen: magazine_catch_pin",
+    "188": "never seen: trigger_pin",
+    "189": "never seen: actuator_tube",
+    "190": "never seen: bearing_pall",
+    "191": "never seen: buffer_friction_cone",
+    "192": "never seen: buffer_friction_cone 1",
+    "193": "never seen: buffer_friction_cone 2",
+    "194": "never seen: buffer_friction_cone 3",
+    "195": "never seen: buffer_friction_cup",
+    "196": "never seen: buffer_friction_cup1",
+    "197": "never seen: buffer_friction_cup2",
+    "198": "never seen: buffer_friction_cup3",
+    "199": "never seen: buffer_key",
+    "200": "never seen: buffer_head",
+    "201": "never seen: buffer_spring",
+    "203": "never seen: butt_plate_lock_spring",
+    "204": "never seen: butt_plate_lock_spring_screw",
+    "205": "never seen: elev_screw_knob_click_plunger",
+    "206": "never seen: elev_screw_knob_pin",
+    "207": "never seen: elev_screw_retaining_screw_pin",
+    "208": "never seen: flat_head_screw",
+    "209": "never seen: lock_washer",
+    "210": "never seen: long_butt_plate_screw",
+    "212": "never seen: plunger_spring",
+    "215": "never seen: stock_retaining_sleeve",
+    "219": "never seen: windage_screw_knob_click_plunger",
+    "220": "never seen: windage_screw_knob_click_plunger_spring",
+    "222": "never seen: base_spring",
+    "223": "never seen: base_spring_empty",
+    "225": "never seen: rear_sight_slide",
+    "226": "never seen: right_bolt_support",
+    "228": "never seen: windage_scale",
+    "229": "never seen: windage_scale_screw",
+    "238": "never seen: windage_screw_knob_pin"
+  }
 }

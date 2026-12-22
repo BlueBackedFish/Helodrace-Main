@@ -25,9 +25,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed1</texPath>
-        <offset>684,78</offset>
-        <size>1357,139</size>
-        <layer>1</layer>
+        <offset>821,78</offset>
+        <size>1220,139</size>
+        <layer>0.75</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Bolt</texPath>
@@ -35,12 +35,6 @@
         <size>333,66</size>
         <layer>2</layer>
         <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed2</texPath>
-        <offset>1483,49</offset>
-        <size>1392,128</size>
-        <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_SlingLoopFront</texPath>
@@ -59,12 +53,6 @@
         <pivot>310.4,423.1</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed3</texPath>
-        <offset>264,47</offset>
-        <size>1778,388</size>
-        <layer>6</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Trigger</texPath>
         <offset>880,204</offset>
         <size>39,122</size>
@@ -73,10 +61,10 @@
         <pivot>888.3,212.2</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed4</texPath>
-        <offset>684,78</offset>
-        <size>1357,260</size>
-        <layer>8</layer>
+        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Body</texPath>
+        <offset>684,47</offset>
+        <size>2191,182</size>
+        <layer>7.75</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1941/HDG_M1941_BoltHandle</texPath>
@@ -86,15 +74,9 @@
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Body</texPath>
-        <offset>98,142</offset>
-        <size>1930,342</size>
-        <layer>10</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed5</texPath>
-        <offset>1228,142</offset>
-        <size>619,176</size>
+        <texPath>Weapons/ModularGraph/M1941/HDG_M1941_Fixed2</texPath>
+        <offset>98,49</offset>
+        <size>2761,435</size>
         <layer>12</layer>
       </li>
     </layers>

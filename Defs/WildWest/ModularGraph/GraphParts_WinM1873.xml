@@ -21,24 +21,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Barrel</texPath>
-        <offset>1353,48</offset>
-        <size>1469,127</size>
-        <layer>2</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_ReceiverInner</texPath>
-        <offset>556,72</offset>
-        <size>851,330</size>
-        <layer>3</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Forend</texPath>
-        <offset>1401,105</offset>
-        <size>663,85</size>
-        <layer>4</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Lever</texPath>
         <offset>702,139</offset>
         <size>418,264</size>
@@ -72,9 +54,9 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Body</texPath>
-        <offset>98,73</offset>
-        <size>1309,486</size>
-        <layer>9</layer>
+        <offset>98,48</offset>
+        <size>2724,511</size>
+        <layer>8.75</layer>
       </li>
     </layers>
     <sockets>
@@ -94,9 +76,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/WinM1873/HDG_WinM1873_Magazine</texPath>
-        <offset>1353,122</offset>
-        <size>1468,51</size>
-        <layer>1</layer>
+        <offset>673,74</offset>
+        <size>2148,202</size>
+        <layer>1.75</layer>
       </li>
     </layers>
     <parents>

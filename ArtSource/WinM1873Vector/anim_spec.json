@@ -95,64 +95,42 @@
     "25": "screw tip, a 3 px dot",
     "36": "screw tip, a 3 px dot",
     "37": "screw tip, a 3 px dot",
-    "56": "screw tip, a 3 px dot"
+    "56": "screw tip, a 3 px dot",
+    "10": "never seen: pCylinder6",
+    "0": "never seen: barrel z -1.1..-0.9",
+    "1": "never seen: barrel z -0.9..-0.5",
+    "2": "never seen: barrel z -0.5..-0.1",
+    "3": "never seen: front_sight",
+    "4": "never seen: magazine_tube_bearing_pin",
+    "5": "never seen: magazine_band",
+    "6": "never seen: protection_running_bearing",
+    "7": "never seen: rear1",
+    "8": "never seen: rear",
+    "13": "never seen: magazine_tube_bearing_pin",
+    "19": "never seen: protection_running_bearing",
+    "21": "never seen: Mesh61",
+    "22": "never seen: frame z -1.3..-1.1",
+    "23": "never seen: protection_running",
+    "24": "never seen: Mesh74",
+    "26": "never seen: side_plate_left",
+    "29": "never seen: finger_lever_screw",
+    "31": "never seen: lover_tang_screw",
+    "32": "never seen: liver_latch",
+    "33": "never seen: liver_latch_pin",
+    "35": "never seen: tang_screw",
+    "48": "never seen: Mesh73",
+    "50": "never seen: liver_latch_pin",
+    "51": "never seen: lover_tang_screw"
   },
   "parts": {
     "magazine": {
       "fixed": true,
+      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
       "shapes": [
         9,
-        10,
-        11
-      ]
-    },
-    "barrel": {
-      "shapes": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20
-      ]
-    },
-    "receiver_inner": {
-      "shapes": [
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
+        11,
         27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35
-      ]
-    },
-    "forend": {
-      "shapes": [
-        36,
-        37,
-        38,
-        39
+        28
       ]
     },
     "lever": {
@@ -198,9 +176,6 @@
   },
   "order": [
     "magazine",
-    "barrel",
-    "receiver_inner",
-    "forend",
     "lever",
     "hammer",
     "bolt",
@@ -210,18 +185,14 @@
   "allowGaps": [
     [
       "g_winm1873_magazine",
-      "g_winm1873_barrel"
+      "g_winm1873_body"
     ],
     [
       "g_winm1873_magazine",
-      "g_winm1873_receiver_inner"
+      "g_winm1873_lever"
     ],
     [
-      "g_winm1873_magazine",
-      "g_winm1873_forend"
-    ],
-    [
-      "g_winm1873_magazine",
+      "g_winm1873_body",
       "g_winm1873_lever"
     ],
     [
@@ -229,88 +200,24 @@
       "g_winm1873_hammer"
     ],
     [
+      "g_winm1873_body",
+      "g_winm1873_hammer"
+    ],
+    [
       "g_winm1873_magazine",
       "g_winm1873_bolt"
     ],
     [
+      "g_winm1873_body",
+      "g_winm1873_bolt"
+    ],
+    [
       "g_winm1873_magazine",
       "g_winm1873_trigger"
     ],
     [
-      "g_winm1873_magazine",
-      "g_winm1873_body"
-    ],
-    [
-      "g_winm1873_barrel",
-      "g_winm1873_receiver_inner"
-    ],
-    [
-      "g_winm1873_barrel",
-      "g_winm1873_forend"
-    ],
-    [
-      "g_winm1873_barrel",
-      "g_winm1873_lever"
-    ],
-    [
-      "g_winm1873_barrel",
-      "g_winm1873_hammer"
-    ],
-    [
-      "g_winm1873_barrel",
-      "g_winm1873_bolt"
-    ],
-    [
-      "g_winm1873_barrel",
+      "g_winm1873_body",
       "g_winm1873_trigger"
-    ],
-    [
-      "g_winm1873_barrel",
-      "g_winm1873_body"
-    ],
-    [
-      "g_winm1873_receiver_inner",
-      "g_winm1873_forend"
-    ],
-    [
-      "g_winm1873_receiver_inner",
-      "g_winm1873_lever"
-    ],
-    [
-      "g_winm1873_receiver_inner",
-      "g_winm1873_hammer"
-    ],
-    [
-      "g_winm1873_receiver_inner",
-      "g_winm1873_bolt"
-    ],
-    [
-      "g_winm1873_receiver_inner",
-      "g_winm1873_trigger"
-    ],
-    [
-      "g_winm1873_receiver_inner",
-      "g_winm1873_body"
-    ],
-    [
-      "g_winm1873_forend",
-      "g_winm1873_lever"
-    ],
-    [
-      "g_winm1873_forend",
-      "g_winm1873_hammer"
-    ],
-    [
-      "g_winm1873_forend",
-      "g_winm1873_bolt"
-    ],
-    [
-      "g_winm1873_forend",
-      "g_winm1873_trigger"
-    ],
-    [
-      "g_winm1873_forend",
-      "g_winm1873_body"
     ],
     [
       "g_winm1873_lever",
@@ -323,10 +230,6 @@
     [
       "g_winm1873_lever",
       "g_winm1873_trigger"
-    ],
-    [
-      "g_winm1873_lever",
-      "g_winm1873_body"
     ],
     [
       "g_winm1873_hammer",
@@ -335,22 +238,10 @@
     [
       "g_winm1873_hammer",
       "g_winm1873_trigger"
-    ],
-    [
-      "g_winm1873_hammer",
-      "g_winm1873_body"
     ],
     [
       "g_winm1873_bolt",
       "g_winm1873_trigger"
-    ],
-    [
-      "g_winm1873_bolt",
-      "g_winm1873_body"
-    ],
-    [
-      "g_winm1873_trigger",
-      "g_winm1873_body"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
@@ -421,5 +312,13 @@
       "61": "g_winm1873_stock/stock",
       "62": "g_winm1873_stock/buttplate"
     }
+  },
+  "layers": {
+    "magazine": 1.75,
+    "lever": 5.0,
+    "hammer": 6.0,
+    "bolt": 7.0,
+    "trigger": 8.0,
+    "body": 8.75
   }
 }

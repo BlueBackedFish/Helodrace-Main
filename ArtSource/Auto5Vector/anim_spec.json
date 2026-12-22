@@ -83,26 +83,16 @@
   },
   "parts": {
     "magazine": {
+      "fixed": true,
+      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
       "shapes": [
-        0,
-        1
-      ],
-      "fixed": true
-    },
-    "fixed_1": {
-      "shapes": [
-        2,
-        3,
+        1,
         4,
-        5,
-        6,
         7,
         8,
-        9,
         10,
         11,
-        12,
-        13
+        12
       ]
     },
     "bolt": {
@@ -115,14 +105,6 @@
         22
       ],
       "motion": "BoltCarrier"
-    },
-    "fixed_2": {
-      "shapes": [
-        14,
-        15,
-        16,
-        23
-      ]
     },
     "trigger": {
       "shapes": [
@@ -144,17 +126,33 @@
   "allowGaps": [
     [
       "g_auto5_trigger",
+      "g_auto5_magazine"
+    ],
+    [
+      "g_auto5_trigger",
       "g_auto5_body"
     ]
   ],
   "allowGaps_note": "the open space between the trigger and the guard bow and below the safety is open in the real gun",
   "order": [
     "magazine",
-    "fixed_1",
     "bolt",
-    "fixed_2",
     "trigger",
     "body",
     "bolt_knob"
-  ]
+  ],
+  "layers": {
+    "magazine": 1.25,
+    "bolt": 3.0,
+    "trigger": 5.0,
+    "body": 6.0,
+    "bolt_knob": 7.0
+  },
+  "drop": {
+    "0": "never seen: magazine_tube",
+    "2": "never seen: lock_screw_3",
+    "3": "never seen: lock_screw_4",
+    "5": "never seen: trigger_plate_front_screw",
+    "6": "never seen: trigger_plate_rear_screw"
+  }
 }

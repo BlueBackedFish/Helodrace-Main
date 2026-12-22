@@ -185,38 +185,6 @@
         503.9
       ]
     },
-    "fixed_1": {
-      "shapes": [
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        70,
-        71,
-        72,
-        73,
-        74,
-        75,
-        76,
-        77,
-        78
-      ]
-    },
     "magazine": {
       "shapes": [
         79,
@@ -267,46 +235,108 @@
       ],
       "motion": "SlingSwivel",
       "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "fixed_1": {
+      "shapes": [
+        1,
+        3,
+        4,
+        7,
+        8,
+        21,
+        26,
+        27,
+        31,
+        32
+      ]
     }
   },
   "order": [
+    "fixed_1",
+    "trigger",
+    "sling_loop_front",
+    "sling_loop_middle",
     "body",
     "sling_loop_rear",
-    "trigger",
-    "sling_loop_middle",
-    "sling_loop_front",
-    "fixed_1",
     "magazine"
   ],
   "allowGaps": [
+    [
+      "g_m1903pedersen_fixed_1",
+      "g_m1903pedersen_trigger"
+    ],
     [
       "g_m1903pedersen_body",
       "g_m1903pedersen_trigger"
     ],
     [
-      "g_m1903pedersen_body",
-      "g_m1903pedersen_fixed_1"
-    ],
-    [
-      "g_m1903pedersen_body",
-      "g_m1903pedersen_magazine"
-    ],
-    [
-      "g_m1903pedersen_trigger",
-      "g_m1903pedersen_fixed_1"
-    ],
-    [
-      "g_m1903pedersen_trigger",
-      "g_m1903pedersen_magazine"
+      "g_m1903pedersen_fixed_1",
+      "g_m1903pedersen_body"
     ],
     [
       "g_m1903pedersen_fixed_1",
       "g_m1903pedersen_magazine"
     ],
     [
+      "g_m1903pedersen_body",
+      "g_m1903pedersen_magazine"
+    ],
+    [
+      "g_m1903pedersen_trigger",
+      "g_m1903pedersen_magazine"
+    ],
+    [
       "g_m1903pedersen_sling_loop_front",
       "g_m1903pedersen_fixed_1"
+    ],
+    [
+      "g_m1903pedersen_sling_loop_front",
+      "g_m1903pedersen_body"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order sling loops: the narrow opening beside a hanging loop."
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order sling loops: the narrow opening beside a hanging loop.",
+  "layers": {
+    "fixed_1": 0.75,
+    "trigger": 2.0,
+    "sling_loop_front": 2.5,
+    "sling_loop_middle": 2.5,
+    "body": 3.25,
+    "sling_loop_rear": 3.625,
+    "magazine": 4.0
+  },
+  "drop": {
+    "0": "never seen: gas_anim",
+    "14": "never seen: front_sight",
+    "15": "never seen: front_sight_pin",
+    "17": "never seen: front_sight_post_pin",
+    "19": "never seen: locking_plate",
+    "22": "never seen: Cylinder11",
+    "23": "never seen: Cylinder12",
+    "24": "never seen: Line01",
+    "25": "never seen: Spring02",
+    "28": "never seen: rear_sight_post",
+    "29": "never seen: rear_sight_spring",
+    "30": "never seen: screw",
+    "34": "never seen: windage_knob_screw",
+    "35": "never seen: windage_screw",
+    "36": "never seen: windage_spring",
+    "38": "never seen: Cylinder14",
+    "39": "never seen: Cylinder26",
+    "41": "never seen: magazine z -1.4..-1.0",
+    "43": "never seen: Cylinder21",
+    "44": "never seen: Cylinder24",
+    "45": "never seen: sear",
+    "46": "never seen: Cylinder10",
+    "47": "never seen: sear_spring",
+    "53": "never seen: sear",
+    "54": "never seen: Cylinder10",
+    "55": "never seen: Box02",
+    "57": "never seen: Cylinder06",
+    "58": "never seen: Cylinder13",
+    "59": "never seen: Cylinder25",
+    "62": "never seen: Object02",
+    "64": "never seen: Object05",
+    "66": "never seen: Rectangle01",
+    "68": "never seen: spring_screw"
+  }
 }

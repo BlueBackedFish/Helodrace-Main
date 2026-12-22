@@ -1,8 +1,9 @@
-"""Write the M1D Hartwell's body part Def and item icon.
+"""Merge the M1D Hartwell's fixed pictures and write its body part Def and item icon.
 
-The body is the M1 Hartwell's (Defs/GreatWar/ModularGraph/GraphParts_M1Rifle.xml, family M1Rifle) with the
-M1D's scope, cheek pad and flash hider as extra layers. The en-bloc clip and the reload clips are shared
-with the M1. Run again after changing the M1's body part.
+The body is the M1 Hartwell's (Defs/GreatWar/ModularGraph/GraphParts_M1Rifle.xml, family M1Rifle) with two pictures of
+its own: the M1's fixed parts merged with the scope (behind the moving parts) and with the cheek pad and flash hider (in
+front), from the separate pictures in ``parts`` here (svg_extract.py of m1d.svg) and in ArtSource/M1RifleVector/parts. The
+moving parts, the en-bloc clip and the reload clips are the M1's. Run again after changing the M1's body part.
 
 Usage:
     python -I ArtSource/M1DVector/build_defs.py
@@ -18,22 +19,40 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, "ArtSource", "M1RifleVector"))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
+import merge_body as m1_body  # noqa: E402
 from build_svg import BORE_Y, MUZZLE_X  # noqa: E402
 
 GRAPH = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph")
 TEXTURES = os.path.join(REPO, "Textures")
 OUT = os.path.join(GRAPH, "GraphParts_M1D.xml")
-LAYERS = {"scope": 0.5, "cheekpad": 13.5, "flash_hider": 17.5}   # among the M1's: behind all, on the stock, on the gas cylinder
 ICON_WIDTH = 1002    # the in-game picture is 1.14 cells wide with its outline; shrunk to one cell the gun is this wide
 DESCRIPTION = ("An M1 Hartwell fitted out for the marksman. A block on the barrel carries a low-power telescope to the left of "
                "the action, clear of the clip, a laced leather pad brings the cheek over to meet it, and a cone hides the muzzle flash.")
 
 
 def main():
-    with open(os.path.join(TEXTURES, "Weapons", "ModularGraph", "M1D", "manifest.json"), encoding="utf-8") as f:
-        manifest = json.load(f)["parts"]
+    with open(os.path.join(HERE, "parts", "manifest.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    own = {}
+    for key, e in manifest["parts"].items():
+        own[key[len("g_m1d_"):]] = (Image.open(os.path.join(HERE, "parts", e["file"])).convert("RGBA"), (e["x"], e["y"]))
+    tex = os.path.join(TEXTURES, "Weapons", "ModularGraph", "M1D")
+    front = [name for name in m1_body.BODY if name not in ("HandguardRear", "ReceiverUpper", "HandguardFront", "GasSystem", "SlingSwivels")]
+    merged = {   # bottom first: the scope stands left of the gun; the pad lies on the stock, the hider on the gas cylinder
+        "ReceiverInner": [own["scope"], *m1_body.pictures(m1_body.INNER)],
+        "Body": [*m1_body.pictures({n: m1_body.BODY[n] for n in front}), own["cheekpad"],
+                 *m1_body.pictures({n: at for n, at in m1_body.BODY.items() if n not in front}), own["flash_hider"]]}
+    manifest["parts"] = {}
+    for name, pics in merged.items():
+        x, y, w, h = m1_body.merge(pics, os.path.join(tex, "HDG_M1D_%s.png" % name))
+        manifest["parts"]["g_m1d_" + {"ReceiverInner": "receiver_inner"}.get(name, "body")] = {
+            "file": "HDG_M1D_%s.png" % name, "x": x, "y": y, "w": w, "h": h, "method": "W", "notes": "merged by build_defs.py"}
+    with open(os.path.join(tex, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     m1 = ET.parse(os.path.join(GRAPH, "GraphParts_M1Rifle.xml")).getroot()
     body = copy.deepcopy(next(p for p in m1 if p.findtext("defName") == "HDG_M1Rifle_Body"))
     body.find("defName").text = "HDG_M1D_Body"
@@ -47,13 +66,13 @@ def main():
         ET.SubElement(device, name).text = value
     body.insert(list(body).index(body.find("muzzle")) + 1, device)
     layers = body.find("layers")
-    for name, depth in LAYERS.items():
-        e = manifest["g_m1d_" + name]
-        li = ET.SubElement(layers, "li")
-        for tag, text in (("texPath", "Weapons/ModularGraph/M1D/" + os.path.splitext(e["file"])[0]),
-                          ("offset", "%d,%d" % (e["x"], e["y"])), ("size", "%d,%d" % (e["w"], e["h"])), ("layer", "%g" % depth)):
-            ET.SubElement(li, tag).text = text
-    layers[:] = sorted(layers, key=lambda li: float(li.findtext("layer")))
+    for li in layers:
+        name = li.findtext("texPath").rsplit("_", 1)[1]
+        if name in merged:
+            e = manifest["parts"]["g_m1d_" + {"ReceiverInner": "receiver_inner"}.get(name, "body")]
+            li.find("texPath").text = "Weapons/ModularGraph/M1D/HDG_M1D_" + name
+            li.find("offset").text = "%d,%d" % (e["x"], e["y"])
+            li.find("size").text = "%d,%d" % (e["w"], e["h"])
 
     root = ET.Element("Defs")
     root.append(body)

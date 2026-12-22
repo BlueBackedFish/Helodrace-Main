@@ -17,12 +17,12 @@
   "parts": {
     "g_m1941_body": {
       "file": "HDG_M1941_Body.png",
-      "x": 98,
-      "y": 142,
-      "w": 1930,
-      "h": 342,
+      "x": 684,
+      "y": 47,
+      "w": 2191,
+      "h": 182,
       "method": "K",
-      "notes": "legacy shapes [54, 55, 56, 57, 58, 59]"
+      "notes": "legacy shapes [14, 16, 25, 27, 30, 31, 32, 33, 34, 35, 40, 43, 44, 45, 46, 47, 48, 49]"
     },
     "g_m1941_bolt": {
       "file": "HDG_M1941_Bolt.png",
@@ -44,48 +44,21 @@
     },
     "g_m1941_fixed_1": {
       "file": "HDG_M1941_Fixed1.png",
-      "x": 684,
+      "x": 821,
       "y": 78,
-      "w": 1357,
+      "w": 1220,
       "h": 139,
       "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 'added']"
+      "notes": "legacy shapes [3, 4, 10, 'added']"
     },
     "g_m1941_fixed_2": {
       "file": "HDG_M1941_Fixed2.png",
-      "x": 1483,
+      "x": 98,
       "y": 49,
-      "w": 1392,
-      "h": 128,
+      "w": 2761,
+      "h": 435,
       "method": "K",
-      "notes": "legacy shapes [14, 15, 16, 17, 18, 19, 20, 21, 22]"
-    },
-    "g_m1941_fixed_3": {
-      "file": "HDG_M1941_Fixed3.png",
-      "x": 264,
-      "y": 47,
-      "w": 1778,
-      "h": 388,
-      "method": "K",
-      "notes": "legacy shapes [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]"
-    },
-    "g_m1941_fixed_4": {
-      "file": "HDG_M1941_Fixed4.png",
-      "x": 684,
-      "y": 78,
-      "w": 1357,
-      "h": 260,
-      "method": "K",
-      "notes": "legacy shapes [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51]"
-    },
-    "g_m1941_fixed_5": {
-      "file": "HDG_M1941_Fixed5.png",
-      "x": 1228,
-      "y": 142,
-      "w": 619,
-      "h": 176,
-      "method": "K",
-      "notes": "legacy shapes [62, 'added']"
+      "notes": "legacy shapes [17, 18, 19, 20, 21, 22, 26, 28, 29, 37, 39, 50, 51, 54, 55, 56, 57, 58, 59, 62, 'added']"
     },
     "g_m1941_magazine": {
       "file": "HDG_M1941_Magazine.png",

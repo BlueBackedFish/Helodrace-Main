@@ -80,16 +80,6 @@
     ]
   },
   "parts": {
-    "fixed_1": {
-      "shapes": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5
-      ]
-    },
     "lever": {
       "motion": "Lever",
       "swing": -95,
@@ -109,13 +99,6 @@
       ],
       "shapes": [
         14
-      ]
-    },
-    "fixed_2": {
-      "shapes": [
-        15,
-        16,
-        17
       ]
     },
     "magazine": {
@@ -139,24 +122,17 @@
         39
       ]
     },
-    "fixed_3": {
+    "fixed_1": {
       "shapes": [
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
+        0,
+        1
       ]
     }
   },
   "order": [
     "fixed_1",
-    "fixed_3",
     "lever",
     "trigger",
-    "fixed_2",
     "magazine",
     "body",
     "hammer"
@@ -167,79 +143,31 @@
       "g_m1874_lever"
     ],
     [
+      "g_m1874_body",
+      "g_m1874_lever"
+    ],
+    [
       "g_m1874_fixed_1",
       "g_m1874_trigger"
     ],
     [
-      "g_m1874_fixed_1",
-      "g_m1874_fixed_2"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_magazine"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_fixed_1",
-      "g_m1874_hammer"
-    ],
-    [
-      "g_m1874_lever",
+      "g_m1874_body",
       "g_m1874_trigger"
     ],
     [
-      "g_m1874_lever",
-      "g_m1874_fixed_2"
+      "g_m1874_fixed_1",
+      "g_m1874_body"
     ],
     [
-      "g_m1874_lever",
+      "g_m1874_fixed_1",
       "g_m1874_magazine"
     ],
     [
-      "g_m1874_lever",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_lever",
-      "g_m1874_hammer"
-    ],
-    [
-      "g_m1874_trigger",
-      "g_m1874_fixed_2"
-    ],
-    [
-      "g_m1874_trigger",
+      "g_m1874_body",
       "g_m1874_magazine"
     ],
     [
-      "g_m1874_trigger",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_trigger",
-      "g_m1874_hammer"
-    ],
-    [
-      "g_m1874_fixed_2",
-      "g_m1874_magazine"
-    ],
-    [
-      "g_m1874_fixed_2",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_fixed_2",
-      "g_m1874_hammer"
-    ],
-    [
-      "g_m1874_magazine",
-      "g_m1874_body"
-    ],
-    [
-      "g_m1874_magazine",
+      "g_m1874_fixed_1",
       "g_m1874_hammer"
     ],
     [
@@ -247,31 +175,27 @@
       "g_m1874_hammer"
     ],
     [
-      "g_m1874_fixed_3",
-      "g_m1874_fixed_1"
-    ],
-    [
-      "g_m1874_fixed_3",
-      "g_m1874_lever"
-    ],
-    [
-      "g_m1874_fixed_3",
+      "g_m1874_lever",
       "g_m1874_trigger"
     ],
     [
-      "g_m1874_fixed_3",
-      "g_m1874_fixed_2"
-    ],
-    [
-      "g_m1874_fixed_3",
+      "g_m1874_lever",
       "g_m1874_magazine"
     ],
     [
-      "g_m1874_fixed_3",
-      "g_m1874_body"
+      "g_m1874_lever",
+      "g_m1874_hammer"
     ],
     [
-      "g_m1874_fixed_3",
+      "g_m1874_trigger",
+      "g_m1874_magazine"
+    ],
+    [
+      "g_m1874_trigger",
+      "g_m1874_hammer"
+    ],
+    [
+      "g_m1874_magazine",
       "g_m1874_hammer"
     ]
   ],
@@ -328,5 +252,23 @@
       "trigger, lever and hammer pivots from the model's pins",
       "barrel split from the far receiver wall, so a round being loaded passes between them"
     ]
+  },
+  "layers": {
+    "fixed_1": 0.75,
+    "lever": 3.0,
+    "trigger": 4.0,
+    "magazine": 6.0,
+    "body": 7.0,
+    "hammer": 8.0
+  },
+  "drop": {
+    "4": "never seen: finger_lever_pin",
+    "5": "never seen: receiver z -0.9..-0.5",
+    "31": "never seen: bridle_screw1",
+    "32": "never seen: bridle_screw2",
+    "33": "never seen: front_lockplate_screw",
+    "34": "never seen: main_spring_stud_screw",
+    "35": "never seen: rear_lockplate_screw",
+    "36": "never seen: sear_screw"
   }
 }

@@ -91,23 +91,26 @@
       204
     ]
   },
-  "drop": {},
+  "drop": {
+    "18": "never seen: Mesh61",
+    "19": "never seen: frame z -1.3..-1.1",
+    "20": "never seen: side_plate_left",
+    "23": "never seen: finger_lever_screw",
+    "24": "never seen: lower_tang",
+    "25": "never seen: lover_tang_screw",
+    "26": "never seen: liver_latch",
+    "27": "never seen: liver_latch_pin",
+    "28": "never seen: tang_screw",
+    "0": "never seen: barrel z -1.1..-0.9",
+    "1": "never seen: barrel z -0.9..-0.5",
+    "2": "never seen: barrel z -0.5..-0.1",
+    "3": "never seen: front_sight",
+    "4": "never seen: rear1",
+    "5": "never seen: rear",
+    "37": "never seen: liver_latch_pin",
+    "38": "never seen: lover_tang_screw"
+  },
   "parts": {
-    "receiver_inner": {
-      "shapes": [
-        18,
-        19,
-        20,
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28
-      ]
-    },
     "hammer": {
       "motion": "Hammer",
       "pivot_kra": [
@@ -148,156 +151,88 @@
         29
       ]
     },
-    "barrel": {
+    "magazine": {
+      "fixed": true,
+      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
       "shapes": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
+        21,
+        22,
         6,
         11,
         12,
         13,
-        14,
-        15,
-        16,
-        17
-      ]
-    },
-    "magazine": {
-      "fixed": true,
-      "shapes": [
-        7,
-        8,
-        9,
-        10
+        14
       ]
     }
   },
   "order": [
-    "receiver_inner",
+    "magazine",
     "hammer",
     "bolt",
     "trigger",
     "lever",
-    "barrel",
-    "magazine",
     "body"
   ],
   "allowGaps": [
     [
-      "g_henry_receiver_inner",
+      "g_henry_magazine",
       "g_henry_hammer"
     ],
     [
-      "g_henry_receiver_inner",
+      "g_henry_body",
+      "g_henry_hammer"
+    ],
+    [
+      "g_henry_magazine",
       "g_henry_bolt"
     ],
     [
-      "g_henry_receiver_inner",
-      "g_henry_trigger"
-    ],
-    [
-      "g_henry_receiver_inner",
-      "g_henry_lever"
-    ],
-    [
-      "g_henry_receiver_inner",
-      "g_henry_barrel"
-    ],
-    [
-      "g_henry_receiver_inner",
-      "g_henry_magazine"
-    ],
-    [
-      "g_henry_receiver_inner",
-      "g_henry_body"
-    ],
-    [
-      "g_henry_hammer",
+      "g_henry_body",
       "g_henry_bolt"
     ],
     [
-      "g_henry_hammer",
+      "g_henry_magazine",
       "g_henry_trigger"
     ],
     [
-      "g_henry_hammer",
-      "g_henry_lever"
-    ],
-    [
-      "g_henry_hammer",
-      "g_henry_barrel"
-    ],
-    [
-      "g_henry_hammer",
-      "g_henry_magazine"
-    ],
-    [
-      "g_henry_hammer",
-      "g_henry_body"
-    ],
-    [
-      "g_henry_bolt",
+      "g_henry_body",
       "g_henry_trigger"
     ],
     [
-      "g_henry_bolt",
+      "g_henry_magazine",
       "g_henry_lever"
     ],
     [
-      "g_henry_bolt",
-      "g_henry_barrel"
-    ],
-    [
-      "g_henry_bolt",
-      "g_henry_magazine"
-    ],
-    [
-      "g_henry_bolt",
-      "g_henry_body"
-    ],
-    [
-      "g_henry_trigger",
+      "g_henry_body",
       "g_henry_lever"
-    ],
-    [
-      "g_henry_trigger",
-      "g_henry_barrel"
-    ],
-    [
-      "g_henry_trigger",
-      "g_henry_magazine"
-    ],
-    [
-      "g_henry_trigger",
-      "g_henry_body"
-    ],
-    [
-      "g_henry_lever",
-      "g_henry_barrel"
-    ],
-    [
-      "g_henry_lever",
-      "g_henry_magazine"
-    ],
-    [
-      "g_henry_lever",
-      "g_henry_body"
-    ],
-    [
-      "g_henry_barrel",
-      "g_henry_magazine"
-    ],
-    [
-      "g_henry_barrel",
-      "g_henry_body"
     ],
     [
       "g_henry_magazine",
       "g_henry_body"
+    ],
+    [
+      "g_henry_hammer",
+      "g_henry_bolt"
+    ],
+    [
+      "g_henry_hammer",
+      "g_henry_trigger"
+    ],
+    [
+      "g_henry_hammer",
+      "g_henry_lever"
+    ],
+    [
+      "g_henry_bolt",
+      "g_henry_trigger"
+    ],
+    [
+      "g_henry_bolt",
+      "g_henry_lever"
+    ],
+    [
+      "g_henry_trigger",
+      "g_henry_lever"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
@@ -353,5 +288,39 @@
       "46": "g_henry_stock/stock",
       "47": "g_henry_stock/buttplate"
     }
+  },
+  "shape_order": [
+    21,
+    22,
+    6,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    7,
+    8,
+    9,
+    10,
+    36,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+  ],
+  "layers": {
+    "magazine": 1.0,
+    "hammer": 2.0,
+    "bolt": 3.0,
+    "trigger": 4.0,
+    "lever": 5.0,
+    "body": 6.0
   }
 }

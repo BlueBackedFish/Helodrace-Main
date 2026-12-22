@@ -18,32 +18,23 @@
   },
   "legacyScale": null,
   "parts": {
-    "g_m1d_cheekpad": {
-      "file": "HDG_M1D_Cheekpad.png",
-      "x": 262,
-      "y": 273,
-      "w": 411,
-      "h": 287,
-      "method": "W",
-      "notes": "outline of custom_cheekpad, ragged lacing edge straightened, former red-brown leather tones"
-    },
-    "g_m1d_flash_hider": {
-      "file": "HDG_M1D_FlashHider.png",
-      "x": 2722,
-      "y": 191,
-      "w": 194,
-      "h": 58,
-      "method": "C",
-      "notes": "M2 cone; not in the model, length from the former drawing HD_m1d.png"
-    },
-    "g_m1d_scope": {
-      "file": "HDG_M1D_Scope.png",
-      "x": 980,
+    "g_m1d_receiver_inner": {
+      "file": "HDG_M1D_ReceiverInner.png",
+      "x": 828,
       "y": 65,
-      "w": 693,
-      "h": 162,
+      "w": 1923,
+      "h": 303,
       "method": "W",
-      "notes": "custom_scope and scope_screw of the WOG m1_garand, left of the bore as on the real mount"
+      "notes": "merged by build_defs.py"
+    },
+    "g_m1d_body": {
+      "file": "HDG_M1D_Body.png",
+      "x": 90,
+      "y": 134,
+      "w": 2826,
+      "h": 474,
+      "method": "W",
+      "notes": "merged by build_defs.py"
     }
   }
 }

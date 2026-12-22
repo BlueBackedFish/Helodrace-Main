@@ -17,48 +17,30 @@
   "parts": {
     "g_m1a1carbine_body": {
       "file": "HDG_M1A1Carbine_Body.png",
-      "x": 100,
-      "y": 48,
-      "w": 1723,
-      "h": 405,
+      "x": 735,
+      "y": 67,
+      "w": 1088,
+      "h": 215,
       "method": "K",
-      "notes": "legacy shapes [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]"
+      "notes": "legacy shapes [25, 44, 46, 81, 82, 83, 87, 89]"
     },
     "g_m1a1carbine_fixed_1": {
       "file": "HDG_M1A1Carbine_Fixed1.png",
-      "x": 841,
-      "y": 104,
-      "w": 145,
-      "h": 102,
+      "x": 808,
+      "y": 76,
+      "w": 1470,
+      "h": 92,
       "method": "K",
-      "notes": "legacy shapes [2, 3, 4]"
+      "notes": "legacy shapes [23, 59, 61, 62, 63, 64, 65]"
     },
     "g_m1a1carbine_fixed_2": {
       "file": "HDG_M1A1Carbine_Fixed2.png",
-      "x": 830,
-      "y": 58,
-      "w": 1448,
-      "h": 110,
-      "method": "K",
-      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]"
-    },
-    "g_m1a1carbine_fixed_3": {
-      "file": "HDG_M1A1Carbine_Fixed3.png",
-      "x": 808,
+      "x": 100,
       "y": 48,
-      "w": 408,
-      "h": 234,
+      "w": 2152,
+      "h": 405,
       "method": "K",
-      "notes": "legacy shapes [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]"
-    },
-    "g_m1a1carbine_fixed_4": {
-      "file": "HDG_M1A1Carbine_Fixed4.png",
-      "x": 948,
-      "y": 75,
-      "w": 815,
-      "h": 159,
-      "method": "K",
-      "notes": "legacy shapes [113, 114, 115, 116, 117, 118, 119, 120]"
+      "notes": "legacy shapes [27, 28, 55, 73, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 113, 114, 118, 119, 120]"
     },
     "g_m1a1carbine_magazine": {
       "file": "HDG_M1A1Carbine_Magazine.png",

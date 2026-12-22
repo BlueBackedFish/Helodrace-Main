@@ -21,20 +21,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Body</texPath>
-        <offset>251,102</offset>
-        <size>2507,396</size>
-        <layer>1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopRear</texPath>
-        <offset>300,484</offset>
-        <size>12,49</size>
-        <layer>1.5</layer>
-        <motion>SlingSwivel</motion>
-        <pivot>306.1,490.1</pivot>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Trigger</texPath>
         <offset>878,220</offset>
         <size>82,149</size>
@@ -43,12 +29,11 @@
         <pivot>918.9,234.9</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopMiddle</texPath>
-        <offset>1864,263</offset>
-        <size>23,59</size>
-        <layer>3.9</layer>
-        <motion>SlingSwivel</motion>
-        <pivot>1875.5,273.7</pivot>
+        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Bolt</texPath>
+        <offset>820,139</offset>
+        <size>478,79</size>
+        <layer>3.5</layer>
+        <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopFront</texPath>
@@ -59,17 +44,26 @@
         <pivot>2433.3,243.9</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Fixed1</texPath>
-        <offset>98,130</offset>
-        <size>2442,404</size>
-        <layer>4</layer>
+        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopMiddle</texPath>
+        <offset>1864,263</offset>
+        <size>23,59</size>
+        <layer>3.9</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>1875.5,273.7</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Bolt</texPath>
-        <offset>820,139</offset>
-        <size>478,79</size>
-        <layer>5</layer>
-        <motion>BoltCarrier</motion>
+        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Body</texPath>
+        <offset>98,102</offset>
+        <size>2639,432</size>
+        <layer>4.95</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopRear</texPath>
+        <offset>300,484</offset>
+        <size>12,49</size>
+        <layer>5.475</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>306.1,490.1</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_BoltHandle</texPath>
@@ -84,7 +78,7 @@
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_BoltLifted</texPath>
         <offset>797,47</offset>
         <size>501,171</size>
-        <layer>7</layer>
+        <layer>3.5</layer>
         <motion>BoltCarrier</motion>
       </li>
     </liftedLayers>
@@ -105,9 +99,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Magazine</texPath>
-        <offset>800,217</offset>
-        <size>524,169</size>
-        <layer>3</layer>
+        <offset>805,102</offset>
+        <size>1953,150</size>
+        <layer>0.75</layer>
       </li>
     </layers>
     <parents>

@@ -162,6 +162,17 @@ PYTHONUTF8=1 python -I -B ArtSource/LegacyGraph/legacy_anim.py brief <Family>
 - `brief`: `Docs/LegacyGunAnimation/<Family>.md/.png`에 점과 파츠를 그린 검수 문서를 쓴다.
 - Windows 파일 잠금 오류(`OSError: [Errno 22]`)가 가끔 난다. 같은 명령을 다시 돌리면 된다.
 
+모딩하지 않는 총은 `art` 앞뒤로 고정 부품을 합친다.
+
+```
+PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/merge_fixed.py <Family>
+PYTHONUTF8=1 python -I -B ArtSource/LegacyGraph/legacy_anim.py art <Family>
+PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/merge_fixed.py <Family> --defs
+```
+
+- 첫 명령은 분리된 부품의 Def·클립이 이미 있어야 한다(`art`·`defs`를 한 번 돌린 뒤). 어느 자세에서도 보이지 않는 도형은 `drop`으로 간다.
+- `anim-spec`이나 총별 spec 스크립트를 다시 돌리면 부품이 분리된 상태로 돌아가므로 위 순서도 다시 돌린다.
+
 ### S9. 검사
 
 | 검사 | 명령 | 기준 |

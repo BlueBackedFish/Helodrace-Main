@@ -30,15 +30,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed1</texPath>
-        <offset>739,48</offset>
-        <size>2325,663</size>
+        <offset>739,63</offset>
+        <size>738,232</size>
         <layer>1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed2</texPath>
-        <offset>1106,185</offset>
-        <size>985,90</size>
-        <layer>3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt2</texPath>
@@ -46,12 +40,6 @@
         <size>1667,56</size>
         <layer>4</layer>
         <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed3</texPath>
-        <offset>1428,48</offset>
-        <size>1523,664</size>
-        <layer>5</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Bolt</texPath>
@@ -64,7 +52,7 @@
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_SlingLoopFront</texPath>
         <offset>2008,244</offset>
         <size>19,68</size>
-        <layer>6.5</layer>
+        <layer>6.25</layer>
         <motion>SlingSwivel</motion>
         <pivot>2017.3,253.5</pivot>
       </li>
@@ -72,15 +60,9 @@
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_SlingLoopRear</texPath>
         <offset>440,420</offset>
         <size>19,68</size>
-        <layer>6.5</layer>
+        <layer>6.375</layer>
         <motion>SlingSwivel</motion>
         <pivot>449.6,429.4</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed4</texPath>
-        <offset>259,185</offset>
-        <size>1772,290</size>
-        <layer>7</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Trigger</texPath>
@@ -92,8 +74,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Body</texPath>
-        <offset>98,63</offset>
-        <size>1379,462</size>
+        <offset>98,48</offset>
+        <size>2966,664</size>
         <layer>9</layer>
       </li>
     </layers>

@@ -25,15 +25,15 @@ Box is the texture's place on the canvas: left, top, width, height.
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
 | bolt | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Bolt` | 862, 67, 257, 49 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 192.4 px (8.00 cm) |
-| fixed_1 | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed1` | 936, 109, 212, 84 | fixed | - | - | - |
 | hammer | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Hammer` | 797, 51, 74, 119 | Hammer | `pose` `hammer`: 0 cocked .. 38 fallen, degrees about the pivot | 853.9, 151.5 | - |
 | lever_inner | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_LeverInner` | 648, 83, 455, 264 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1086.3, 98.3 | swing -70 deg |
-| fixed_2 | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed2` | 928, 47, 1707, 171 | fixed | - | - | - |
-| magazine | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine` | 918, 105, 242, 150 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| fixed_3 | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed3` | 310, 50, 1213, 400 | fixed | - | - | - |
+| magazine | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Magazine` | 310, 108, 850, 285 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
+| sling_loop_rear | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_SlingLoopRear` | 339, 377, 15, 73 | SlingSwivel | - | 346.5, 384.5 | - |
 | trigger | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger` | 783, 148, 131, 126 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 792.9, 220.7 | swing 10.6 deg |
 | lever | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Lever` | 648, 83, 455, 264 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1086.3, 98.3 | swing -70 deg |
-| body | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body` | 98, 50, 2408, 385 | fixed | - | - | - |
+| body | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Body` | 98, 47, 2537, 388 | fixed | - | - | - |
+| sling_loop_front | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_SlingLoopFront` | 2356, 147, 11, 36 | SlingSwivel | - | 2361.9, 152.1 | - |
+| sling_loop_middle | `Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_SlingLoopMiddle` | 1681, 164, 11, 36 | SlingSwivel | - | 1686.8, 168.8 | - |
 
 ## Loose round in the hand (`hand:round`)
 

@@ -21,20 +21,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Body</texPath>
-        <offset>251,48</offset>
-        <size>2507,455</size>
-        <layer>1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopRear</texPath>
-        <offset>300,489</offset>
-        <size>13,49</size>
-        <layer>1.5</layer>
-        <motion>SlingSwivel</motion>
-        <pivot>306.1,495.1</pivot>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Trigger</texPath>
         <offset>878,225</offset>
         <size>82,149</size>
@@ -43,12 +29,11 @@
         <pivot>918.9,239.9</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopMiddle</texPath>
-        <offset>1864,268</offset>
-        <size>23,59</size>
-        <layer>3.9</layer>
-        <motion>SlingSwivel</motion>
-        <pivot>1875.5,278.7</pivot>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Bolt</texPath>
+        <offset>820,144</offset>
+        <size>478,79</size>
+        <layer>3.5</layer>
+        <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopFront</texPath>
@@ -59,17 +44,26 @@
         <pivot>2433.3,248.9</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Fixed1</texPath>
-        <offset>98,135</offset>
-        <size>2442,404</size>
-        <layer>4</layer>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopMiddle</texPath>
+        <offset>1864,268</offset>
+        <size>23,59</size>
+        <layer>3.9</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>1875.5,278.7</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Bolt</texPath>
-        <offset>820,144</offset>
-        <size>478,79</size>
-        <layer>5</layer>
-        <motion>BoltCarrier</motion>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Body</texPath>
+        <offset>98,48</offset>
+        <size>2442,491</size>
+        <layer>4.95</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopRear</texPath>
+        <offset>300,489</offset>
+        <size>13,49</size>
+        <layer>5.475</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>306.1,495.1</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_BoltHandle</texPath>
@@ -84,7 +78,7 @@
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_BoltLifted</texPath>
         <offset>797,52</offset>
         <size>501,171</size>
-        <layer>7</layer>
+        <layer>3.5</layer>
         <motion>BoltCarrier</motion>
       </li>
     </liftedLayers>
@@ -105,9 +99,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Magazine</texPath>
-        <offset>800,222</offset>
-        <size>524,169</size>
-        <layer>3</layer>
+        <offset>800,138</offset>
+        <size>1958,253</size>
+        <layer>2.6</layer>
       </li>
     </layers>
     <parents>

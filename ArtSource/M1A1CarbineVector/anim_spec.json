@@ -204,13 +204,6 @@
     ]
   },
   "parts": {
-    "fixed_1": {
-      "shapes": [
-        2,
-        3,
-        4
-      ]
-    },
     "magazine": {
       "shapes": [
         0,
@@ -237,24 +230,6 @@
       ],
       "z": "below"
     },
-    "fixed_2": {
-      "shapes": [
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34
-      ]
-    },
     "trigger": {
       "shapes": [
         35
@@ -264,37 +239,6 @@
       "pivot_kra": [
         925.2,
         205.5
-      ]
-    },
-    "fixed_3": {
-      "shapes": [
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64,
-        65
       ]
     },
     "operating_slide": {
@@ -317,13 +261,50 @@
       "z": "above",
       "motion": "BoltCarrier"
     },
-    "fixed_4": {
+    "fixed_1": {
       "shapes": [
+        23,
+        59,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "fixed_2": {
+      "shapes": [
+        27,
+        28,
+        55,
+        73,
+        78,
+        79,
+        80,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
         113,
         114,
-        115,
-        116,
-        117,
         118,
         119,
         120
@@ -331,15 +312,13 @@
     }
   },
   "order": [
-    "fixed_1",
     "magazine",
-    "fixed_2",
     "trigger",
-    "fixed_3",
+    "fixed_1",
     "operating_slide",
     "body",
     "operating_slide_2",
-    "fixed_4"
+    "fixed_2"
   ],
   "allowGaps": [
     [
@@ -347,7 +326,23 @@
       "g_m1a1carbine_magazine"
     ],
     [
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_magazine"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_magazine"
+    ],
+    [
       "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_fixed_2"
+    ],
+    [
+      "g_m1a1carbine_body",
       "g_m1a1carbine_fixed_2"
     ],
     [
@@ -355,28 +350,36 @@
       "g_m1a1carbine_trigger"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_fixed_3"
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_trigger"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_trigger"
     ],
     [
       "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_operating_slide"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_body"
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_operating_slide"
     ],
     [
       "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_operating_slide_2"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_fixed_4"
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_operating_slide_2"
     ],
     [
-      "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_2"
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_operating_slide_2"
     ],
     [
       "g_m1a1carbine_magazine",
@@ -384,51 +387,11 @@
     ],
     [
       "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_3"
-    ],
-    [
-      "g_m1a1carbine_magazine",
       "g_m1a1carbine_operating_slide"
     ],
     [
       "g_m1a1carbine_magazine",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_magazine",
       "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_trigger"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_fixed_3"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_operating_slide"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_trigger",
-      "g_m1a1carbine_fixed_3"
     ],
     [
       "g_m1a1carbine_trigger",
@@ -436,56 +399,65 @@
     ],
     [
       "g_m1a1carbine_trigger",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_trigger",
       "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_trigger",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_operating_slide"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_operating_slide",
-      "g_m1a1carbine_body"
     ],
     [
       "g_m1a1carbine_operating_slide",
       "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_operating_slide",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_body",
-      "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_body",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_operating_slide_2",
-      "g_m1a1carbine_fixed_4"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "layers": {
+    "magazine": 2.0,
+    "trigger": 4.0,
+    "fixed_1": 5.0,
+    "operating_slide": 6.0,
+    "body": 7.25,
+    "operating_slide_2": 8.0,
+    "fixed_2": 9.0
+  },
+  "drop": {
+    "2": "never seen: hammer_spring_plunger",
+    "3": "never seen: hammer_spring",
+    "4": "never seen: hammer",
+    "21": "never seen: gas_piston",
+    "22": "never seen: gas_piston_nut",
+    "24": "never seen: Object05",
+    "26": "never seen: front_sight_key",
+    "29": "never seen: recoil_spring3",
+    "30": "never seen: recoil_spring2",
+    "31": "never seen: recoil_spring_guide",
+    "32": "never seen: recoil_spring_guide1",
+    "33": "never seen: recoil_spring1",
+    "34": "never seen: recoil_spring",
+    "36": "never seen: hammer_pin",
+    "37": "never seen: magazine_catch_rod",
+    "38": "never seen: magazine_catch_spring",
+    "39": "never seen: sear",
+    "40": "never seen: sear_spring",
+    "41": "never seen: trigger_pin",
+    "42": "never seen: trigger_spring",
+    "43": "never seen: trigger_spring1",
+    "45": "never seen: housing_pin",
+    "50": "never seen: rear_sight_ramp_screw_spring",
+    "51": "never seen: rear_sight_windage_screw",
+    "52": "never seen: aperture_ball",
+    "53": "never seen: aperture_spring",
+    "54": "never seen: aperture",
+    "56": "never seen: rear_sight_ramp",
+    "57": "never seen: rear_sight_index",
+    "58": "never seen: rear_sight_ramp_screw",
+    "60": "never seen: rear_sight_base",
+    "74": "never seen: rear_sight_index",
+    "75": "never seen: rear_sight_knob_ball",
+    "76": "never seen: rear_sight_knob_spring",
+    "77": "never seen: rear_sight_ramp",
+    "84": "never seen: slide_stop_spring",
+    "85": "never seen: recoil_plate_nut",
+    "86": "never seen: recoil_plate_screw",
+    "88": "never seen: safety_plunger",
+    "115": "never seen: Rectangle04",
+    "116": "never seen: barrel_band2",
+    "117": "never seen: barrel_band_nut"
+  }
 }

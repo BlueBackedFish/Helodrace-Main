@@ -222,40 +222,14 @@
       ]
     },
     "magazine": {
+      "fixed": true,
+      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
       "shapes": [
-        35,
-        36,
-        37
-      ],
-      "fixed": true
-    },
-    "fixed_1": {
-      "shapes": [
-        38,
-        39,
-        40,
-        41,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64
+        3,
+        20,
+        24,
+        25,
+        30
       ]
     },
     "bolt": {
@@ -341,72 +315,43 @@
     }
   },
   "order": [
+    "magazine",
+    "trigger",
+    "bolt",
+    "bolt_lifted",
+    "sling_loop_front",
+    "sling_loop_middle",
     "body",
     "sling_loop_rear",
-    "trigger",
-    "magazine",
-    "sling_loop_middle",
-    "sling_loop_front",
-    "fixed_1",
-    "bolt",
-    "bolt_handle",
-    "bolt_lifted"
+    "bolt_handle"
   ],
   "allowGaps": [
+    [
+      "g_sprmthree_magazine",
+      "g_sprmthree_trigger"
+    ],
     [
       "g_sprmthree_body",
       "g_sprmthree_trigger"
     ],
     [
-      "g_sprmthree_body",
-      "g_sprmthree_magazine"
+      "g_sprmthree_magazine",
+      "g_sprmthree_body"
     ],
     [
-      "g_sprmthree_body",
-      "g_sprmthree_fixed_1"
+      "g_sprmthree_magazine",
+      "g_sprmthree_bolt"
     ],
     [
       "g_sprmthree_body",
       "g_sprmthree_bolt"
     ],
     [
-      "g_sprmthree_body",
+      "g_sprmthree_magazine",
       "g_sprmthree_bolt_handle"
     ],
     [
       "g_sprmthree_body",
-      "g_sprmthree_bolt_lifted"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_magazine"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_fixed_1"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_bolt"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_bolt_handle"
-    ],
-    [
-      "g_sprmthree_trigger",
-      "g_sprmthree_bolt_lifted"
-    ],
-    [
-      "g_sprmthree_magazine",
-      "g_sprmthree_fixed_1"
-    ],
-    [
-      "g_sprmthree_magazine",
-      "g_sprmthree_bolt"
-    ],
-    [
-      "g_sprmthree_magazine",
       "g_sprmthree_bolt_handle"
     ],
     [
@@ -414,15 +359,19 @@
       "g_sprmthree_bolt_lifted"
     ],
     [
-      "g_sprmthree_fixed_1",
+      "g_sprmthree_body",
+      "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_trigger",
       "g_sprmthree_bolt"
     ],
     [
-      "g_sprmthree_fixed_1",
+      "g_sprmthree_trigger",
       "g_sprmthree_bolt_handle"
     ],
     [
-      "g_sprmthree_fixed_1",
+      "g_sprmthree_trigger",
       "g_sprmthree_bolt_lifted"
     ],
     [
@@ -439,8 +388,116 @@
     ],
     [
       "g_sprmthree_sling_loop_front",
-      "g_sprmthree_fixed_1"
+      "g_sprmthree_magazine"
+    ],
+    [
+      "g_sprmthree_sling_loop_front",
+      "g_sprmthree_body"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order sling loops: the narrow opening beside a hanging loop."
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order sling loops: the narrow opening beside a hanging loop.",
+  "shape_order": [
+    3,
+    4,
+    9,
+    11,
+    13,
+    20,
+    24,
+    25,
+    26,
+    30,
+    33,
+    37,
+    [
+      14
+    ],
+    [
+      19
+    ],
+    [
+      24
+    ],
+    [
+      25
+    ],
+    46,
+    47,
+    51,
+    53,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+  ],
+  "front_boxes": [
+    [
+      855,
+      102,
+      976,
+      229
+    ],
+    [
+      1192,
+      102,
+      1316,
+      229
+    ]
+  ],
+  "layers": {
+    "magazine": 0.75,
+    "trigger": 2.0,
+    "bolt": 3.5,
+    "bolt_lifted": 3.5,
+    "sling_loop_front": 3.9,
+    "sling_loop_middle": 3.9,
+    "body": 4.95,
+    "sling_loop_rear": 5.475,
+    "bolt_handle": 6.0
+  },
+  "drop": {
+    "0": "never seen: bullet_1",
+    "1": "never seen: case_1",
+    "2": "never seen: gas_anim",
+    "5": "never seen: mag_spring",
+    "6": "never seen: follower",
+    "7": "never seen: front_sight",
+    "8": "never seen: front_sight_pin",
+    "10": "never seen: front_sight_post_pin",
+    "12": "never seen: locking_plate",
+    "14": "only its front copy is seen: Cylinder09",
+    "15": "never seen: Cylinder11",
+    "16": "never seen: Cylinder12",
+    "17": "never seen: Line01",
+    "18": "never seen: Spring02",
+    "19": "only its front copy is seen: cutoff",
+    "21": "never seen: rear_sight_post",
+    "22": "never seen: rear_sight_spring",
+    "23": "never seen: screw",
+    "27": "never seen: windage_knob_screw",
+    "28": "never seen: windage_screw",
+    "29": "never seen: windage_spring",
+    "31": "never seen: Cylinder14",
+    "32": "never seen: Cylinder26",
+    "35": "never seen: Cylinder21",
+    "36": "never seen: Cylinder24",
+    "38": "never seen: sear_spring",
+    "39": "never seen: sear",
+    "40": "never seen: Cylinder10",
+    "41": "never seen: Box02",
+    "43": "never seen: Cylinder06",
+    "44": "never seen: Cylinder13",
+    "45": "never seen: Cylinder25",
+    "48": "never seen: Object02",
+    "50": "never seen: Object05",
+    "52": "never seen: Rectangle01",
+    "54": "never seen: spring_screw"
+  },
+  "front_layer": 3.8
 }

@@ -76,25 +76,17 @@
     }
   ],
   "parts": {
-    "g_m1a1carbine_fixed_1": {
-      "method": "K",
-      "notes": "legacy shapes [2, 3, 4]"
-    },
     "g_m1a1carbine_magazine": {
       "method": "K",
       "notes": "legacy shapes [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 47, 48, 49]"
-    },
-    "g_m1a1carbine_fixed_2": {
-      "method": "K",
-      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]"
     },
     "g_m1a1carbine_trigger": {
       "method": "K",
       "notes": "legacy shapes [35]"
     },
-    "g_m1a1carbine_fixed_3": {
+    "g_m1a1carbine_fixed_1": {
       "method": "K",
-      "notes": "legacy shapes [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]"
+      "notes": "legacy shapes [23, 59, 61, 62, 63, 64, 65]"
     },
     "g_m1a1carbine_operating_slide": {
       "method": "K",
@@ -102,28 +94,26 @@
     },
     "g_m1a1carbine_body": {
       "method": "K",
-      "notes": "legacy shapes [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]"
+      "notes": "legacy shapes [25, 44, 46, 81, 82, 83, 87, 89]"
     },
     "g_m1a1carbine_operating_slide_2": {
       "method": "K",
       "notes": "legacy shapes [112]"
     },
-    "g_m1a1carbine_fixed_4": {
+    "g_m1a1carbine_fixed_2": {
       "method": "K",
-      "notes": "legacy shapes [113, 114, 115, 116, 117, 118, 119, 120]"
+      "notes": "legacy shapes [27, 28, 55, 73, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 113, 114, 118, 119, 120]"
     }
   },
   "assemblies": {
     "default": [
-      "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_2",
       "g_m1a1carbine_trigger",
-      "g_m1a1carbine_fixed_3",
+      "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_operating_slide",
       "g_m1a1carbine_body",
       "g_m1a1carbine_operating_slide_2",
-      "g_m1a1carbine_fixed_4"
+      "g_m1a1carbine_fixed_2"
     ],
     "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
@@ -133,7 +123,23 @@
       "g_m1a1carbine_magazine"
     ],
     [
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_magazine"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_magazine"
+    ],
+    [
       "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_body"
+    ],
+    [
+      "g_m1a1carbine_fixed_1",
+      "g_m1a1carbine_fixed_2"
+    ],
+    [
+      "g_m1a1carbine_body",
       "g_m1a1carbine_fixed_2"
     ],
     [
@@ -141,28 +147,36 @@
       "g_m1a1carbine_trigger"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_fixed_3"
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_trigger"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_trigger"
     ],
     [
       "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_operating_slide"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_body"
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_operating_slide"
+    ],
+    [
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_operating_slide"
     ],
     [
       "g_m1a1carbine_fixed_1",
       "g_m1a1carbine_operating_slide_2"
     ],
     [
-      "g_m1a1carbine_fixed_1",
-      "g_m1a1carbine_fixed_4"
+      "g_m1a1carbine_body",
+      "g_m1a1carbine_operating_slide_2"
     ],
     [
-      "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_2"
+      "g_m1a1carbine_fixed_2",
+      "g_m1a1carbine_operating_slide_2"
     ],
     [
       "g_m1a1carbine_magazine",
@@ -170,51 +184,11 @@
     ],
     [
       "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_3"
-    ],
-    [
-      "g_m1a1carbine_magazine",
       "g_m1a1carbine_operating_slide"
     ],
     [
       "g_m1a1carbine_magazine",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_magazine",
       "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_magazine",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_trigger"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_fixed_3"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_operating_slide"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_fixed_2",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_trigger",
-      "g_m1a1carbine_fixed_3"
     ],
     [
       "g_m1a1carbine_trigger",
@@ -222,55 +196,11 @@
     ],
     [
       "g_m1a1carbine_trigger",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_trigger",
       "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_trigger",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_operating_slide"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_body"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_fixed_3",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_operating_slide",
-      "g_m1a1carbine_body"
     ],
     [
       "g_m1a1carbine_operating_slide",
       "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_operating_slide",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_body",
-      "g_m1a1carbine_operating_slide_2"
-    ],
-    [
-      "g_m1a1carbine_body",
-      "g_m1a1carbine_fixed_4"
-    ],
-    [
-      "g_m1a1carbine_operating_slide_2",
-      "g_m1a1carbine_fixed_4"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"

@@ -21,12 +21,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/Henry/HDG_Henry_ReceiverInner</texPath>
-        <offset>534,75</offset>
-        <size>810,313</size>
-        <layer>1</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Hammer</texPath>
         <offset>869,81</offset>
         <size>133,131</size>
@@ -59,16 +53,10 @@
         <swing>-57</swing>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Barrel</texPath>
-        <offset>1290,48</offset>
-        <size>1468,93</size>
-        <layer>6</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Body</texPath>
         <offset>98,76</offset>
-        <size>1246,462</size>
-        <layer>8</layer>
+        <size>2660,462</size>
+        <layer>6</layer>
       </li>
     </layers>
     <sockets>
@@ -88,9 +76,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/Henry/HDG_Henry_Magazine</texPath>
-        <offset>1289,133</offset>
-        <size>1466,52</size>
-        <layer>7</layer>
+        <offset>645,48</offset>
+        <size>2110,220</size>
+        <layer>1</layer>
       </li>
     </layers>
     <parents>

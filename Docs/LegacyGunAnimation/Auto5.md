@@ -24,12 +24,10 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| magazine | `Weapons/ModularGraph/Auto5/HDG_Auto5_Magazine` | 1366, 134, 790, 82 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| fixed_1 | `Weapons/ModularGraph/Auto5/HDG_Auto5_Fixed1` | 429, 48, 980, 277 | fixed | - | - | - |
+| magazine | `Weapons/ModularGraph/Auto5/HDG_Auto5_Magazine` | 724, 52, 1432, 187 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
 | bolt | `Weapons/ModularGraph/Auto5/HDG_Auto5_Bolt` | 1170, 53, 193, 87 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 199.6 px (8.30 cm) |
-| fixed_2 | `Weapons/ModularGraph/Auto5/HDG_Auto5_Fixed2` | 1363, 49, 1643, 178 | fixed | - | - | - |
 | trigger | `Weapons/ModularGraph/Auto5/HDG_Auto5_Trigger` | 1006, 164, 69, 117 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 1048.2, 205.3 | - |
-| body | `Weapons/ModularGraph/Auto5/HDG_Auto5_Body` | 99, 48, 1310, 474 | fixed | - | - | - |
+| body | `Weapons/ModularGraph/Auto5/HDG_Auto5_Body` | 99, 48, 2907, 474 | fixed | - | - | - |
 | bolt_knob | `Weapons/ModularGraph/Auto5/HDG_Auto5_BoltKnob` | 1335, 97, 19, 19 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 199.6 px (8.30 cm) |
 
 ## Loose round in the hand (`hand:round`)

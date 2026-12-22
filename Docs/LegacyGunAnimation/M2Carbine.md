@@ -23,15 +23,13 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| fixed_1 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed1` | 844, 104, 145, 102 | fixed | - | - | - |
 | magazine | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Magazine` | 1035, 99, 239, 430 | fixed | `slot:magazine` x, y, rot, visible | - | - |
-| fixed_2 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed2` | 832, 57, 1448, 111 | fixed | - | - | - |
 | trigger | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Trigger` | 875, 188, 105, 79 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 927.4, 205.5 | - |
-| body | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body` | 810, 48, 408, 235 | fixed | - | - | - |
+| fixed_1 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed1` | 810, 67, 1470, 101 | fixed | - | - | - |
 | operating_slide | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide` | 978, 91, 198, 45 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 134.7 px (5.60 cm) |
-| fixed_3 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed3` | 98, 48, 1728, 421 | fixed | - | - | - |
+| body | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Body` | 101, 88, 1725, 381 | fixed | - | - | - |
 | operating_slide_2 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_OperatingSlide2` | 1098, 74, 431, 98 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 134.7 px (5.60 cm) |
-| fixed_4 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed4` | 950, 75, 816, 159 | fixed | - | - | - |
+| fixed_2 | `Weapons/ModularGraph/M2Carbine/HDG_M2Carbine_Fixed2` | 98, 48, 2156, 421 | fixed | - | - | - |
 
 ## Clips now (placeholders)
 

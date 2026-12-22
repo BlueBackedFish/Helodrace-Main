@@ -242,27 +242,6 @@
     ]
   },
   "parts": {
-    "fixed_1": {
-      "shapes": [
-        0,
-        1,
-        2,
-        3,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17
-      ]
-    },
     "forend_inner": {
       "shapes": [
         18,
@@ -273,33 +252,18 @@
       ],
       "motion": "BoltCarrier"
     },
-    "fixed_2": {
-      "shapes": [
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31
-      ]
-    },
     "magazine": {
+      "fixed": true,
+      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
       "shapes": [
-        32,
-        33,
-        34,
-        35,
         36,
         37,
         38,
-        39,
-        40,
-        41
-      ],
-      "fixed": true
+        48,
+        60,
+        62,
+        64
+      ]
     },
     "forend": {
       "shapes": [
@@ -350,51 +314,6 @@
         198.1
       ]
     },
-    "fixed_3": {
-      "shapes": [
-        110,
-        111,
-        112,
-        113,
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127,
-        128,
-        129,
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        136,
-        137,
-        138,
-        139,
-        140,
-        141,
-        142,
-        143,
-        144,
-        145,
-        146,
-        147,
-        148,
-        149,
-        150
-      ]
-    },
     "sling_loop": {
       "shapes": [
         4,
@@ -409,114 +328,23 @@
     }
   },
   "order": [
-    "fixed_1",
-    "forend_inner",
-    "fixed_2",
     "magazine",
-    "body",
-    "sling_loop",
-    "forend",
+    "forend_inner",
     "hammer",
     "bolt",
     "trigger",
-    "fixed_3"
+    "body",
+    "sling_loop",
+    "forend"
   ],
   "allowGaps": [
     [
-      "g_m1897_fixed_1",
+      "g_m1897_magazine",
       "g_m1897_forend_inner"
     ],
     [
-      "g_m1897_fixed_1",
-      "g_m1897_fixed_2"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_magazine"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_body"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_fixed_1",
-      "g_m1897_fixed_3"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_fixed_2"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_magazine"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_body"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_fixed_3"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_magazine"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_body"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_fixed_2",
-      "g_m1897_fixed_3"
+      "g_m1897_body",
+      "g_m1897_forend_inner"
     ],
     [
       "g_m1897_magazine",
@@ -527,40 +355,48 @@
       "g_m1897_forend"
     ],
     [
-      "g_m1897_magazine",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_magazine",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_magazine",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_magazine",
-      "g_m1897_fixed_3"
-    ],
-    [
       "g_m1897_body",
       "g_m1897_forend"
     ],
     [
+      "g_m1897_magazine",
+      "g_m1897_hammer"
+    ],
+    [
       "g_m1897_body",
       "g_m1897_hammer"
+    ],
+    [
+      "g_m1897_magazine",
+      "g_m1897_bolt"
     ],
     [
       "g_m1897_body",
       "g_m1897_bolt"
     ],
     [
-      "g_m1897_body",
+      "g_m1897_magazine",
       "g_m1897_trigger"
     ],
     [
       "g_m1897_body",
-      "g_m1897_fixed_3"
+      "g_m1897_trigger"
+    ],
+    [
+      "g_m1897_forend_inner",
+      "g_m1897_forend"
+    ],
+    [
+      "g_m1897_forend_inner",
+      "g_m1897_hammer"
+    ],
+    [
+      "g_m1897_forend_inner",
+      "g_m1897_bolt"
+    ],
+    [
+      "g_m1897_forend_inner",
+      "g_m1897_trigger"
     ],
     [
       "g_m1897_forend",
@@ -573,10 +409,6 @@
     [
       "g_m1897_forend",
       "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_fixed_3"
     ],
     [
       "g_m1897_hammer",
@@ -585,23 +417,102 @@
     [
       "g_m1897_hammer",
       "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_hammer",
-      "g_m1897_fixed_3"
     ],
     [
       "g_m1897_bolt",
       "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_bolt",
-      "g_m1897_fixed_3"
-    ],
-    [
-      "g_m1897_trigger",
-      "g_m1897_fixed_3"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "layers": {
+    "magazine": 1.0,
+    "forend_inner": 2.0,
+    "hammer": 7.0,
+    "bolt": 8.0,
+    "trigger": 9.0,
+    "body": 10.5,
+    "sling_loop": 11.5,
+    "forend": 12.5
+  },
+  "drop": {
+    "0": "never seen: barrel_extension",
+    "1": "never seen: ajusting_sleeve2",
+    "2": "never seen: barrel_trench_gun z -1.5..-1.3",
+    "3": "never seen: mag_band_bushing_screw1",
+    "5": "never seen: barrel_trench_gun z -0.9..-0.5",
+    "6": "never seen: chamber_ring",
+    "7": "never seen: mag_band",
+    "8": "never seen: barrel_trench_gun z -1.3..-0.9",
+    "10": "never seen: screw1",
+    "11": "never seen: screw2",
+    "12": "never seen: screw3",
+    "13": "never seen: mag_band_bushing",
+    "14": "never seen: shroud z -1.3..-0.9",
+    "15": "never seen: shroud z -1.5..-1.3",
+    "16": "never seen: mag_spring",
+    "17": "never seen: magazine_follower",
+    "23": "never seen: bullet_1",
+    "24": "never seen: case_2",
+    "25": "never seen: case_3",
+    "26": "never seen: case_4",
+    "27": "never seen: case_5",
+    "28": "never seen: case_6",
+    "29": "never seen: con",
+    "30": "never seen: cover",
+    "31": "never seen: case_1",
+    "32": "never seen: mag_lock_spring",
+    "33": "never seen: mag_lock_spring1",
+    "34": "never seen: mag_plug_screw1",
+    "35": "never seen: magazine_plug",
+    "40": "never seen: act_slide_spring",
+    "42": "never seen: act_sld_lock_jnt_pin_screw",
+    "43": "never seen: act_slde_lock_spring",
+    "44": "never seen: act_slde_lock_spring1",
+    "45": "never seen: act_slide_stop_spr_screw",
+    "46": "never seen: chamb_ret_screw001",
+    "47": "never seen: ejector_spring",
+    "49": "never seen: ejector_spring_screw",
+    "50": "never seen: mainspring1",
+    "51": "never seen: mainspring",
+    "52": "never seen: mainspring_pin",
+    "53": "never seen: act_slde_lock_joint_pin",
+    "54": "never seen: mainspring2",
+    "55": "never seen: carrier",
+    "56": "never seen: mainspring_screw",
+    "57": "never seen: act_slide_lock_release_plung",
+    "58": "never seen: receiver z -1.9..-1.7",
+    "59": "never seen: action_slide_lock",
+    "61": "never seen: carrier_pin_stop_screw",
+    "63": "never seen: carrier_pin",
+    "65": "never seen: receiver_shank",
+    "66": "never seen: shell_stop_left",
+    "67": "never seen: shell_stop_screw",
+    "68": "never seen: shell_stop_spring1",
+    "69": "never seen: shell_stop_spring_left",
+    "79": "never seen: mag_band_bushing",
+    "86": "never seen: screw1",
+    "110": "never seen: hammer_pin",
+    "111": "never seen: sear",
+    "112": "never seen: sear_pin",
+    "113": "never seen: sear_spring2",
+    "114": "never seen: sear_spring1",
+    "115": "never seen: sear_spring_screw",
+    "116": "never seen: sear_spring",
+    "117": "never seen: trigger_spring",
+    "122": "never seen: mainspring",
+    "123": "never seen: mainspring1",
+    "124": "never seen: mainspring2",
+    "125": "never seen: mainspring_pin",
+    "126": "never seen: mainspring_screw",
+    "128": "never seen: act_slide_lock_release_plung",
+    "130": "never seen: receiver_shank",
+    "132": "never seen: shell_guide_friction_spring",
+    "133": "never seen: shell_guide_rivet",
+    "134": "never seen: shell_guide_stop_screw1",
+    "136": "never seen: shell_stop_spring002",
+    "137": "never seen: shell_stop_spring_right",
+    "142": "never seen: act_slide_plunger_spring2",
+    "148": "never seen: buttstock_bolr_washer",
+    "149": "never seen: buttstock_bolt"
+  }
 }

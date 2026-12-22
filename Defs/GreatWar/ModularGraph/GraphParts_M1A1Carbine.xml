@@ -24,18 +24,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed1</texPath>
-        <offset>841,104</offset>
-        <size>145,102</size>
-        <layer>1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed2</texPath>
-        <offset>830,58</offset>
-        <size>1448,110</size>
-        <layer>3</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Trigger</texPath>
         <offset>873,188</offset>
         <size>104,79</size>
@@ -44,9 +32,9 @@
         <pivot>925.2,205.5</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed3</texPath>
-        <offset>808,48</offset>
-        <size>408,234</size>
+        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed1</texPath>
+        <offset>808,76</offset>
+        <size>1470,92</size>
         <layer>5</layer>
       </li>
       <li>
@@ -58,9 +46,9 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Body</texPath>
-        <offset>100,48</offset>
-        <size>1723,405</size>
-        <layer>7</layer>
+        <offset>735,67</offset>
+        <size>1088,215</size>
+        <layer>7.25</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_OperatingSlide2</texPath>
@@ -70,9 +58,9 @@
         <motion>BoltCarrier</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed4</texPath>
-        <offset>948,75</offset>
-        <size>815,159</size>
+        <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Fixed2</texPath>
+        <offset>100,48</offset>
+        <size>2152,405</size>
         <layer>9</layer>
       </li>
     </layers>

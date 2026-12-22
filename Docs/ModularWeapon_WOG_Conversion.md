@@ -1599,3 +1599,27 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - **검사:** `check_art` 실패 0(M107의 방아쇠 뭉치와 손잡이 심 사이 3픽셀 틈은 손잡이가 덮으므로 `allowGaps`에 넣음), `selftest` 실패 0. 두 총만 추린 게임 검사는 통과 38, 실패 0: 두 총과 M4A1에 손잡이 다섯 종이 모두 달리고 발사할 수 있으며, 실제 사격과 빈 탄창 재장전도 된다. `ModularGraph` 전체 검사는 통과 1317, 실패 4이고 실패는 앞 검사와 같은 네 건이다.
 
 **출처:** https://www.opticsplanet.com/v/mag415-blk-magpul-moe-ar-grip-black-mpimag415blk.html
+
+#### 비모딩 총기 고정 부품 병합 결과 (2026-12-23)
+
+- **결정:** 사용자 요청으로 모딩하지 않는 WoG 총기의 움직이지 않는 부품을 합치고, 어느 자세에서도 보이지 않는 부품(탄창 용수철, 송탄판, 반대쪽 면 등)을 지웠다. 합치기 전 M1A1·M2 카빈의 분리 부품은 `ArtSource/CarbineParts_Backup/`에 되돌리는 방법과 함께 두었다.
+- **방식:** 움직이는 부품(노리쇠·손잡이·레버·공이치기·방아쇠·멜빵 고리·탄창·약실의 탄·손에 든 탄)이 지나가는 자리를 모두 계산해, 그 앞뒤로 나눌 수 있는 가장 적은 수의 그림에 고정 부품을 모은다. 대부분 노리쇠 뒤 그림과 앞 그림 두 장이다. M1941과 두 카빈은 움직이는 부품이 고정 부품 사이를 지나가서 세 장이다.
+- **고정 탄창:** 탄창 Def에는 그림이 하나 있어야 하므로, 고정 탄창 총은 뒤 그림을 탄창 Def가 가진다.
+
+| 총 | 그림 층 (전 → 후) | 총 | 그림 층 (전 → 후) |
+|---|---|---|---|
+| M1 하츠웰 | 23 → 11 | M1D 하츠웰 | 26 → 11 |
+| M1897 | 11 → 8 | WinMNinetyFive | 13 → 10 |
+| M1903 (SprMThree) | 11 → 9 | M1903A4 | 11 → 9 |
+| M1903Pedersen | 7 → 7 (안 보이는 도형만 삭제) | M1918A2HAR | 11 → 8 |
+| M1A1Carbine | 9 → 7 | M2Carbine | 9 → 7 |
+| M1941 | 12 → 9 | M1874 | 8 → 6 |
+| Henry | 8 → 6 | WinM1873 | 9 → 6 |
+| Auto5 | 7 → 5 | M1A1SMG·M3A1SMG | 이미 두 장이라 그대로 |
+
+- **도구:** `ArtSource/LegacyGraph/merge_fixed.py`를 더했다. 순서는 `merge_fixed.py <Family>` → `legacy_anim.py art <Family>` → `merge_fixed.py <Family> --defs`다. M1941·Auto5·M1A1Carbine은 `--edge 100`으로 돌렸다. `legacy_anim.py`는 `anim_spec.json`의 `layers`(그리는 순서), `shape_order`, `front_boxes`, `body_draw_kra`를 읽는다. M1941 `build_spec.py`, Henry `make_henry.py`, WinM1873 `finish_art.py`, `wog_auto.py anim-spec`은 분리된 부품으로 되돌리므로, 그 뒤에 이 순서를 다시 돌린다.
+- **M1·M1D:** 분리된 그림을 `ArtSource/M1RifleVector/parts`, `ArtSource/M1DVector/parts`로 옮기고 `merge_body.py`와 M1D `build_defs.py`가 합친다.
+- **M1903 두 총:** 노리쇠가 총몸 앞쪽 벽 뒤로 지나가는 모습을 앞 그림 한 장(`front_boxes`)으로 만든다.
+- **검사:** 합친 총 모두 `check_art` 실패 0, `selftest` 실패 0. 노리쇠·레버·멜빵 고리·탄창을 움직인 여러 자세를 합치기 전 그림과 겹쳐 비교했고, 외곽선 가장자리 픽셀과 WinMNinetyFive 2픽셀, M1941 8픽셀 말고는 같다. 열다섯 총만 추린 게임 검사에서 정의·그림 정렬·사격·재장전이 통과했다(`merge1`, `merge2`, `merge3`). 남은 실패 하나(`M1Rifle has a recipe`)는 검사가 만든 제작법 이름이 실제 이름(`M1Garand`)과 달라서 난 것이다.
+- **전체 검사:** `ModularGraph` 전체는 통과 1263, 실패 4(`fullmerge3`)이고 실패는 앞 검사와 같은 네 건이다. 통과 수가 1317에서 줄어든 것은 지운 텍스처의 읽기 검사 54건이다. 앞선 `fullmerge2`에서는 M16A2 조준 사격 검사가 한 번 실패했다가 같은 파일로 다시 돌리자 통과했다.
+- **주의한 점:** `legacy_anim.py art`가 폴더의 그림을 모두 지우고 다시 만들면서 `build_defs.py`가 그린 M1941 클립 그림까지 지웠다. 되살리고, `_Clip_` 그림은 남기도록 고쳤다.

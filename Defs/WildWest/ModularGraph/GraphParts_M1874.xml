@@ -22,15 +22,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Fixed1</texPath>
-        <offset>743,81</offset>
-        <size>449,164</size>
-        <layer>1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Fixed3</texPath>
-        <offset>1154,48</offset>
-        <size>1838,121</size>
-        <layer>2</layer>
+        <offset>941,89</offset>
+        <size>251,146</size>
+        <layer>0.75</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Lever</texPath>
@@ -50,15 +44,9 @@
         <pivot>979.1,252.7</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Fixed2</texPath>
-        <offset>645,206</offset>
-        <size>453,176</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1874/HDG_M1874_Body</texPath>
-        <offset>98,81</offset>
-        <size>1742,486</size>
+        <offset>98,48</offset>
+        <size>2894,519</size>
         <layer>7</layer>
       </li>
       <li>

@@ -15,23 +15,14 @@
   },
   "legacyScale": null,
   "parts": {
-    "g_winm1873_barrel": {
-      "file": "HDG_WinM1873_Barrel.png",
-      "x": 1353,
-      "y": 48,
-      "w": 1469,
-      "h": 127,
-      "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20]"
-    },
     "g_winm1873_body": {
       "file": "HDG_WinM1873_Body.png",
       "x": 98,
-      "y": 73,
-      "w": 1309,
-      "h": 486,
+      "y": 48,
+      "w": 2724,
+      "h": 511,
       "method": "K",
-      "notes": "legacy shapes [47, 48, 49, 50, 51, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
+      "notes": "legacy shapes [12, 14, 15, 16, 17, 18, 20, 30, 34, 38, 39, 47, 49, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
     },
     "g_winm1873_bolt": {
       "file": "HDG_WinM1873_Bolt.png",
@@ -41,15 +32,6 @@
       "h": 53,
       "method": "K",
       "notes": "legacy shapes [42, 43, 44]"
-    },
-    "g_winm1873_forend": {
-      "file": "HDG_WinM1873_Forend.png",
-      "x": 1401,
-      "y": 105,
-      "w": 663,
-      "h": 85,
-      "method": "K",
-      "notes": "legacy shapes [36, 37, 38, 39]"
     },
     "g_winm1873_hammer": {
       "file": "HDG_WinM1873_Hammer.png",
@@ -71,21 +53,12 @@
     },
     "g_winm1873_magazine": {
       "file": "HDG_WinM1873_Magazine.png",
-      "x": 1353,
-      "y": 122,
-      "w": 1468,
-      "h": 51,
+      "x": 673,
+      "y": 74,
+      "w": 2148,
+      "h": 202,
       "method": "K",
-      "notes": "legacy shapes [9, 10, 11]"
-    },
-    "g_winm1873_receiver_inner": {
-      "file": "HDG_WinM1873_ReceiverInner.png",
-      "x": 556,
-      "y": 72,
-      "w": 851,
-      "h": 330,
-      "method": "K",
-      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]"
+      "notes": "legacy shapes [9, 11, 27, 28]"
     },
     "g_winm1873_trigger": {
       "file": "HDG_WinM1873_Trigger.png",

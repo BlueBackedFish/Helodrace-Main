@@ -91,6 +91,9 @@ class Spec:
     breech parts turn out of the receiver with the lever. ``barrel_level`` {shapes, pivot_kra, deg, points} turns
     shapes drawn off the bore (a barrel set at its own angle in the legacy drawing) clockwise on screen by ``deg``
     about ``pivot_kra`` before the whole drawing is levelled, and the named points with them.
+    Written by merge_fixed.py for a gun whose parts are never exchanged: ``shape_order`` (drawing order of the shapes,
+    where merged groups need another than their numbers; ``[n]`` is a copy of shape n in ``body``, cut to
+    ``front_boxes``), ``body_draw_kra`` (``draw_kra`` of the body) and ``layers`` {part: draw order in the game}.
     """
 
     def __init__(self, family):
@@ -187,7 +190,7 @@ def layout(spec, shapes):
     """Bore line and canvas size from the drawn extent."""
     k = spec.k
     by = spec["bore_kra_y"]
-    drop = {int(n) for n in spec.get("drop", {})}
+    drop = {int(n) for n in spec.get("drop", {})} - {n[0] for n in spec.get("shape_order", []) if isinstance(n, list)}
     bbox = {n: b for n, b in shape_boxes(spec).items() if n not in drop}
     top = min(b[1] for b in bbox.values())
     bottom = max(b[3] for b in bbox.values())
@@ -393,16 +396,34 @@ def art(family):
     levelled, turn = spec.level()
     edited = {} if spec.get("wog") else edit_shapes(spec, shapes)   # traced drawings are already level and square
     scale = a @ np.linalg.inv(spec.straighten())   # levelled .kra px -> canvas
-    for n, (_, op, el, m) in enumerate(shapes):
-        if n in drop:
+    ranked = spec.get("shape_order", [])
+    placed = {n for n in ranked if not isinstance(n, list)}
+    if spec.get("front_boxes"):
+        clip = ET.SubElement(root.find(q("defs")), q("clipPath"), {"id": "front_boxes", "clipPathUnits": "userSpaceOnUse"})
+        for x0, y0, x1, y1 in spec["front_boxes"]:
+            ET.SubElement(clip, q("rect"), {"x": "%g" % x0, "y": "%g" % y0, "width": "%g" % (x1 - x0), "height": "%g" % (y1 - y0)})
+    for n in ranked + [n for n in range(len(shapes)) if n not in placed]:
+        cut = isinstance(n, list)
+        n = n[0] if cut else n
+        if n in drop and not cut:
             continue
+        _, op, el, m = shapes[n]
         if n in edited:
-            groups[moving.get(n, "body")].append(copy_shape(edited[n], scale, op, n))
+            shape = copy_shape(edited[n], scale, op, n)
         else:
-            groups[moving.get(n, "body")].append(copy_shape(el, a @ turn @ m if n in levelled else a @ m, op, n))
+            shape = copy_shape(el, a @ turn @ m if n in levelled else a @ m, op, n)
+        if cut:
+            # the part of a far shape that also stands in front of the moving parts
+            for e in shape.iter():
+                if e.get("id"):
+                    e.set("id", e.get("id") + "_front")
+            g = ET.SubElement(groups["body"], q("g"), {"id": "kra_%d_cut" % n, "clip-path": "url(#front_boxes)"})
+            g.append(shape)
+        else:
+            groups[moving.get(n, "body")].append(shape)
     # Exposed parts the legacy drawing left out (ShapeIntent workflow), drawn in .kra px as drawn: rects,
     # polygons and circles, each filled and optionally stroked.
-    for name, p in spec["parts"].items():
+    for name, p in [*spec["parts"].items(), ("body", {"draw_kra": spec.get("body_draw_kra")})]:
         if p.get("draw_kra"):
             g = ET.SubElement(groups[name], q("g"), {"id": "%s_added" % spec.key(name), "transform": matrix_attr(a)})
             for i, r in enumerate(p["draw_kra"]):
@@ -423,7 +444,7 @@ def art(family):
     tex_dir = paths["tex_dir"]
     if os.path.isdir(tex_dir):
         for f in os.listdir(tex_dir):
-            if f.endswith(".png") and not f.endswith("_Assembled.png"):
+            if f.endswith(".png") and not f.endswith("_Assembled.png") and "_Clip_" not in f:   # reload clips come from build_defs
                 os.remove(os.path.join(tex_dir, f))
     extract_family(family)
     return check_run(family, out_dir=os.path.join(spec.dir, "review"))
@@ -1196,7 +1217,9 @@ def defs(family):
     layer_value, below, above = {}, 1, 11
     for i, key in enumerate(order):
         name = key[len("g_%s_" % spec.fam):]
-        if spec.get("order"):
+        if name in spec.get("layers", {}):
+            layer_value[name] = spec["layers"][name]
+        elif spec.get("order"):
             layer_value[name] = i + 1
         elif name == "body":
             layer_value[name] = 10

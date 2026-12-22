@@ -53,19 +53,11 @@
   "parts": {
     "g_auto5_magazine": {
       "method": "K",
-      "notes": "legacy shapes [0, 1]"
-    },
-    "g_auto5_fixed_1": {
-      "method": "K",
-      "notes": "legacy shapes [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]"
+      "notes": "legacy shapes [1, 4, 7, 8, 10, 11, 12]"
     },
     "g_auto5_bolt": {
       "method": "K",
       "notes": "legacy shapes [17, 18, 19, 20, 21, 22]"
-    },
-    "g_auto5_fixed_2": {
-      "method": "K",
-      "notes": "legacy shapes [14, 15, 16, 23]"
     },
     "g_auto5_trigger": {
       "method": "K",
@@ -73,7 +65,7 @@
     },
     "g_auto5_body": {
       "method": "K",
-      "notes": "legacy shapes [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]"
+      "notes": "legacy shapes [9, 13, 14, 15, 16, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]"
     },
     "g_auto5_bolt_knob": {
       "method": "K",
@@ -83,9 +75,7 @@
   "assemblies": {
     "default": [
       "g_auto5_magazine",
-      "g_auto5_fixed_1",
       "g_auto5_bolt",
-      "g_auto5_fixed_2",
       "g_auto5_trigger",
       "g_auto5_body",
       "g_auto5_bolt_knob"
@@ -93,6 +83,10 @@
     "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
+    [
+      "g_auto5_trigger",
+      "g_auto5_magazine"
+    ],
     [
       "g_auto5_trigger",
       "g_auto5_body"

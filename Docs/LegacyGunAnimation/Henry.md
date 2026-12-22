@@ -27,14 +27,12 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| receiver_inner | `Weapons/ModularGraph/Henry/HDG_Henry_ReceiverInner` | 534, 75, 810, 313 | fixed | - | - | - |
+| magazine | `Weapons/ModularGraph/Henry/HDG_Henry_Magazine` | 645, 48, 2110, 220 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
 | hammer | `Weapons/ModularGraph/Henry/HDG_Henry_Hammer` | 869, 81, 133, 131 | Hammer | `pose` `hammer`: 0 cocked .. 38 fallen, degrees about the pivot | 917.3, 192.2 | - |
 | bolt | `Weapons/ModularGraph/Henry/HDG_Henry_Bolt` | 935, 87, 363, 51 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 107.5 px (4.47 cm) |
 | trigger | `Weapons/ModularGraph/Henry/HDG_Henry_Trigger` | 910, 193, 39, 117 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 924.9, 225.3 | - |
 | lever | `Weapons/ModularGraph/Henry/HDG_Henry_Lever` | 673, 137, 397, 252 | Lever | `pose` `lever`: 0..1 of the swing, about the pivot | 1037.4, 229.8 | swing -57 deg |
-| barrel | `Weapons/ModularGraph/Henry/HDG_Henry_Barrel` | 1290, 48, 1468, 93 | fixed | - | - | - |
-| magazine | `Weapons/ModularGraph/Henry/HDG_Henry_Magazine` | 1289, 133, 1466, 52 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| body | `Weapons/ModularGraph/Henry/HDG_Henry_Body` | 98, 76, 1246, 462 | fixed | - | - | - |
+| body | `Weapons/ModularGraph/Henry/HDG_Henry_Body` | 98, 76, 2660, 462 | fixed | - | - | - |
 
 ## Loose round in the hand (`hand:round`)
 

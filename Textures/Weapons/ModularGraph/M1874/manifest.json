@@ -18,38 +18,20 @@
     "g_m1874_body": {
       "file": "HDG_M1874_Body.png",
       "x": 98,
-      "y": 81,
-      "w": 1742,
-      "h": 486,
+      "y": 48,
+      "w": 2894,
+      "h": 519,
       "method": "K",
-      "notes": "legacy shapes [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]"
+      "notes": "legacy shapes [2, 3, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 37]"
     },
     "g_m1874_fixed_1": {
       "file": "HDG_M1874_Fixed1.png",
-      "x": 743,
-      "y": 81,
-      "w": 449,
-      "h": 164,
+      "x": 941,
+      "y": 89,
+      "w": 251,
+      "h": 146,
       "method": "K",
-      "notes": "legacy shapes [0, 1, 2, 3, 4, 5]"
-    },
-    "g_m1874_fixed_2": {
-      "file": "HDG_M1874_Fixed2.png",
-      "x": 645,
-      "y": 206,
-      "w": 453,
-      "h": 176,
-      "method": "K",
-      "notes": "legacy shapes [15, 16, 17]"
-    },
-    "g_m1874_fixed_3": {
-      "file": "HDG_M1874_Fixed3.png",
-      "x": 1154,
-      "y": 48,
-      "w": 1838,
-      "h": 121,
-      "method": "K",
-      "notes": "legacy shapes [6, 7, 8, 9, 10, 11, 12]"
+      "notes": "legacy shapes [0, 1]"
     },
     "g_m1874_hammer": {
       "file": "HDG_M1874_Hammer.png",
