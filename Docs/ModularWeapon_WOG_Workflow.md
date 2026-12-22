@@ -172,15 +172,7 @@ PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/merge_fixed.py <Family> --defs
 
 - 첫 명령은 분리된 부품의 Def·클립이 이미 있어야 한다(`art`·`defs`를 한 번 돌린 뒤). 어느 자세에서도 보이지 않는 도형은 `drop`으로 간다.
 - `anim-spec`이나 총별 spec 스크립트를 다시 돌리면 부품이 분리된 상태로 돌아가므로 위 순서도 다시 돌린다.
-
-합친 다음에는 픽셀 단위로 자른다. 그림이나 Def를 새로 만들었으면 `--take`를 붙이고, 클립만 바뀌었으면 붙이지 않는다.
-
-```
-PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/cut_parts.py <Family> --take
-```
-
-- `--take`는 자르기 전 그림을 `ArtSource/<Family>Vector/parts`에 새로 담는다. 이미 자른 그림에는 돌지 않는다.
-- M1은 `parts/`가 원본이므로 `--take` 없이 돌리고, 이어서 `ArtSource/M1DVector/build_defs.py`를 돌린다.
+- 고정 그림이 세 장 이상 남으면 `auto.shapes`로 도형이 어느 부품인지 보고 `anim_spec.json`의 `parts`를 실제 부품 단위로 고쳐 묶는다. 순서가 엇갈리는 도형은 `cuts`(상자 안만 그림)와 `front_boxes`(앞 그림에 한 번 더 그림)로 푼 뒤 `art`와 `--defs`만 돌린다. 예: 카빈 두 총, M1897.
 
 ### S9. 검사
 

@@ -1,8 +1,0 @@
-[
-  {"file": "HDG_M3A1SMG_Trigger.png", "slot": "receiver", "lifted": false, "offset": [835.0, 286.0], "layer": 1.0, "motion": "Trigger", "pivot": [898.0, 301.0], "swing": 0.0},
-  {"file": "HDG_M3A1SMG_ReceiverInner.png", "slot": "receiver", "lifted": false, "offset": [1117.0, 183.0], "layer": 4.0},
-  {"file": "HDG_M3A1SMG_Bolt.png", "slot": "receiver", "lifted": false, "offset": [1118.0, 185.0], "layer": 5.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
-  {"file": "HDG_M3A1SMG_Body.png", "slot": "receiver", "lifted": false, "offset": [98.0, 92.0], "layer": 6.0},
-  {"file": "HDG_M3A1SMG_SlingLoopFront.png", "slot": "receiver", "lifted": false, "offset": [1471.0, 311.0], "layer": 8.1, "motion": "SlingSwivel", "pivot": [1478.3, 318.0], "swing": 0.0},
-  {"file": "HDG_M3A1SMG_Magazine.png", "slot": "magazine", "lifted": false, "offset": [1303.0, 261.0], "layer": 3.0}
-]

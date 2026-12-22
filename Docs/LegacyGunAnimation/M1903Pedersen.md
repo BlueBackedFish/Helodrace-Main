@@ -23,11 +23,11 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| fixed_1 | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Fixed1` | 1093, 410, 94, 25 | fixed | - | - | - |
-| trigger | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Trigger` | 878, 552, 37, 60 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 918.9, 477.9 | - |
-| sling_loop_front | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopFront` | 2422, 480, 19, 56 | SlingSwivel | - | 2433.3, 486.9 | - |
-| sling_loop_middle | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopMiddle` | 1872, 526, 9, 39 | SlingSwivel | - | 1875.5, 516.7 | - |
-| body | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Body` | 98, 345, 2660, 432 | fixed | - | - | - |
+| fixed_1 | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Fixed1` | 805, 345, 1953, 150 | fixed | - | - | - |
+| trigger | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Trigger` | 878, 463, 82, 149 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 918.9, 477.9 | - |
+| sling_loop_front | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopFront` | 2422, 476, 22, 60 | SlingSwivel | - | 2433.3, 486.9 | - |
+| sling_loop_middle | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopMiddle` | 1864, 506, 23, 59 | SlingSwivel | - | 1875.5, 516.7 | - |
+| body | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Body` | 98, 345, 2639, 432 | fixed | - | - | - |
 | sling_loop_rear | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopRear` | 300, 727, 12, 49 | SlingSwivel | - | 306.1, 733.1 | - |
 | magazine | `Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Magazine` | 1131, 48, 87, 349 | fixed | `slot:magazine` x, y, rot, visible | - | - |
 

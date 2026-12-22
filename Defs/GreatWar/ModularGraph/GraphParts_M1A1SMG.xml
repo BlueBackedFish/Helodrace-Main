@@ -23,18 +23,18 @@
     <internalStats><aimStability>6</aimStability><aimSpeed>2.5</aimSpeed><mechanicalPrecision>2</mechanicalPrecision><momentOfInertia>0.013</momentOfInertia><massPositionMeters>0</massPositionMeters><lengthExtensionMeters>0.27</lengthExtensionMeters></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_ReceiverInner</texPath>
-        <offset>926,193</offset>
-        <size>426,85</size>
-        <layer>4</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Trigger</texPath>
-        <offset>1076,330</offset>
-        <size>67,77</size>
-        <layer>4.5</layer>
+        <offset>1057,277</offset>
+        <size>118,130</size>
+        <layer>1</layer>
         <motion>Trigger</motion>
         <pivot>1127,298</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_ReceiverInner</texPath>
+        <offset>900,190</offset>
+        <size>470,86</size>
+        <layer>4</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_Bolt</texPath>
@@ -65,7 +65,7 @@
         <pivot>339,597</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_SlingLoopRear</texPath>
+        <texPath>Weapons/ModularGraph/M1A1SMG/HDG_M1A1SMG_SlingLoopFront</texPath>
         <offset>1817,345</offset>
         <size>14,50</size>
         <layer>9.1</layer>

@@ -15,59 +15,59 @@
   },
   "legacyScale": null,
   "parts": {
-    "g_winm1873_magazine": {
-      "file": "HDG_WinM1873_Magazine.png",
-      "x": 870,
-      "y": 80,
-      "w": 249,
-      "h": 161,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_winm1873_lever": {
-      "file": "HDG_WinM1873_Lever.png",
-      "x": 702,
-      "y": 233,
-      "w": 418,
-      "h": 170,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_winm1873_hammer": {
-      "file": "HDG_WinM1873_Hammer.png",
-      "x": 909,
-      "y": 79,
-      "w": 139,
-      "h": 86,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_winm1873_bolt": {
-      "file": "HDG_WinM1873_Bolt.png",
-      "x": 978,
-      "y": 99,
-      "w": 132,
-      "h": 21,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_winm1873_trigger": {
-      "file": "HDG_WinM1873_Trigger.png",
-      "x": 953,
-      "y": 232,
-      "w": 33,
-      "h": 88,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
     "g_winm1873_body": {
       "file": "HDG_WinM1873_Body.png",
       "x": 98,
       "y": 48,
       "w": 2724,
       "h": 511,
-      "method": "W",
-      "notes": "cut_parts.py"
+      "method": "K",
+      "notes": "legacy shapes [12, 14, 15, 16, 17, 18, 20, 30, 34, 38, 39, 47, 49, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62]"
+    },
+    "g_winm1873_bolt": {
+      "file": "HDG_WinM1873_Bolt.png",
+      "x": 978,
+      "y": 86,
+      "w": 381,
+      "h": 53,
+      "method": "K",
+      "notes": "legacy shapes [42, 43, 44]"
+    },
+    "g_winm1873_hammer": {
+      "file": "HDG_WinM1873_Hammer.png",
+      "x": 909,
+      "y": 79,
+      "w": 139,
+      "h": 138,
+      "method": "K",
+      "notes": "legacy shapes [41]"
+    },
+    "g_winm1873_lever": {
+      "file": "HDG_WinM1873_Lever.png",
+      "x": 702,
+      "y": 139,
+      "w": 418,
+      "h": 264,
+      "method": "K",
+      "notes": "legacy shapes [40]"
+    },
+    "g_winm1873_magazine": {
+      "file": "HDG_WinM1873_Magazine.png",
+      "x": 673,
+      "y": 74,
+      "w": 2148,
+      "h": 202,
+      "method": "K",
+      "notes": "legacy shapes [9, 11, 27, 28]"
+    },
+    "g_winm1873_trigger": {
+      "file": "HDG_WinM1873_Trigger.png",
+      "x": 951,
+      "y": 197,
+      "w": 41,
+      "h": 123,
+      "method": "K",
+      "notes": "legacy shapes [45, 46]"
     }
   }
 }

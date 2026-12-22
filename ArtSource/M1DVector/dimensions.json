@@ -43,29 +43,31 @@
   },
   "assemblies": {
     "default": [
-      "g_m1d_scope",
-      "g_m1d_cheekpad",
-      "g_m1d_flash_hider"
+      "g_m1d_receiver_inner",
+      "g_m1d_body"
     ],
-    "note": "only the parts the M1D adds to the M1 Hartwell (M1RifleVector); same datums"
+    "note": "the M1D's own two pictures (build_defs.py); its moving parts are the M1 Hartwell's (M1RifleVector); same datums"
   },
   "parts": {
-    "g_m1d_scope": {
+    "g_m1d_receiver_inner": {
       "method": "W",
-      "notes": "custom_scope and scope_screw of the WOG m1_garand, left of the bore as on the real mount"
+      "notes": "the M1's back picture with custom_scope and scope_screw of the WOG m1_garand, left of the bore as on the real mount"
     },
-    "g_m1d_cheekpad": {
-      "method": "W",
-      "notes": "outline of custom_cheekpad, ragged lacing edge straightened, former red-brown leather tones"
-    },
-    "g_m1d_flash_hider": {
-      "method": "C",
-      "notes": "M2 cone; not in the model, length from the former drawing HD_m1d.png"
+    "g_m1d_body": {
+      "method": "W/C",
+      "notes": "the M1's front picture with the cheek pad (outline of custom_cheekpad, former red-brown leather tones) and the M2 cone (not in the model, length from the former drawing HD_m1d.png)"
     }
   },
   "wog": {
     "model": "m1_garand",
     "svg": "wog/m1d_traced.svg",
     "map": "wog_map.json"
-  }
+  },
+  "allowGaps": [
+    [
+      "g_m1d_receiver_inner",
+      "g_m1d_body"
+    ]
+  ],
+  "allowGaps_note": "the open space between the scope mount and the rear sight"
 }

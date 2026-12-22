@@ -231,48 +231,28 @@
         69,
         70,
         71,
-        72
-      ],
-      "z": "above",
-      "motion": "BoltCarrier"
-    },
-    "operating_slide_2": {
-      "shapes": [
+        72,
         94
       ],
       "z": "above",
-      "motion": "BoltCarrier"
+      "motion": "BoltCarrier",
+      "note": "the bolt and the operating slide, which run together"
     },
     "fixed_1": {
       "shapes": [
         23,
-        25,
         58,
         62,
         63,
         64,
-        65
-      ]
-    },
-    "fixed_2": {
-      "shapes": [
-        21,
+        65,
+        81,
+        82,
+        83,
         27,
-        28,
-        56,
-        73,
-        78,
-        79,
-        80,
-        91,
-        92,
-        93,
-        95,
-        96,
-        100,
-        101,
-        102
-      ]
+        28
+      ],
+      "note": "the barrel with the front sight, and the whole receiver"
     }
   },
   "order": [
@@ -280,9 +260,7 @@
     "trigger",
     "fixed_1",
     "operating_slide",
-    "body",
-    "operating_slide_2",
-    "fixed_2"
+    "body"
   ],
   "allowGaps": [
     [
@@ -294,31 +272,15 @@
       "g_m2carbine_magazine"
     ],
     [
-      "g_m2carbine_fixed_2",
-      "g_m2carbine_magazine"
-    ],
-    [
       "g_m2carbine_fixed_1",
       "g_m2carbine_body"
     ],
     [
       "g_m2carbine_fixed_1",
-      "g_m2carbine_fixed_2"
-    ],
-    [
-      "g_m2carbine_body",
-      "g_m2carbine_fixed_2"
-    ],
-    [
-      "g_m2carbine_fixed_1",
       "g_m2carbine_trigger"
     ],
     [
       "g_m2carbine_body",
-      "g_m2carbine_trigger"
-    ],
-    [
-      "g_m2carbine_fixed_2",
       "g_m2carbine_trigger"
     ],
     [
@@ -330,44 +292,16 @@
       "g_m2carbine_operating_slide"
     ],
     [
-      "g_m2carbine_fixed_2",
-      "g_m2carbine_operating_slide"
-    ],
-    [
-      "g_m2carbine_fixed_1",
-      "g_m2carbine_operating_slide_2"
-    ],
-    [
-      "g_m2carbine_body",
-      "g_m2carbine_operating_slide_2"
-    ],
-    [
-      "g_m2carbine_fixed_2",
-      "g_m2carbine_operating_slide_2"
-    ],
-    [
       "g_m2carbine_magazine",
       "g_m2carbine_trigger"
     ],
     [
       "g_m2carbine_magazine",
       "g_m2carbine_operating_slide"
-    ],
-    [
-      "g_m2carbine_magazine",
-      "g_m2carbine_operating_slide_2"
     ],
     [
       "g_m2carbine_trigger",
       "g_m2carbine_operating_slide"
-    ],
-    [
-      "g_m2carbine_trigger",
-      "g_m2carbine_operating_slide_2"
-    ],
-    [
-      "g_m2carbine_operating_slide",
-      "g_m2carbine_operating_slide_2"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
@@ -375,10 +309,8 @@
     "magazine": 2.0,
     "trigger": 4.0,
     "fixed_1": 5.0,
-    "operating_slide": 6.0,
-    "body": 7.25,
-    "operating_slide_2": 8.0,
-    "fixed_2": 9.0
+    "operating_slide": 8.0,
+    "body": 9.0
   },
   "drop": {
     "2": "never seen: hammer_spring_plunger",
@@ -422,5 +354,111 @@
     "97": "never seen: Rectangle04",
     "98": "never seen: barrel_band2",
     "99": "never seen: barrel_band_nut"
-  }
+  },
+  "cuts": [
+    {
+      "shapes": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "boxes": [
+        [
+          900,
+          91,
+          1400,
+          103
+        ],
+        [
+          900,
+          110,
+          1400,
+          119
+        ]
+      ],
+      "note": "the bolt lies over the receiver: only what shows above its rail and in its slot"
+    }
+  ],
+  "front_boxes": [
+    [
+      790,
+      60,
+      963,
+      170
+    ]
+  ],
+  "shape_order": [
+    0,
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    23,
+    25,
+    27,
+    28,
+    35,
+    44,
+    46,
+    47,
+    48,
+    49,
+    56,
+    58,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    78,
+    79,
+    80,
+    81,
+    [
+      81
+    ],
+    82,
+    [
+      82
+    ],
+    83,
+    85,
+    86,
+    88,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    100,
+    101,
+    102
+  ]
 }

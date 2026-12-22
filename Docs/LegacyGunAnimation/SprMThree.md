@@ -26,12 +26,12 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| magazine | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Magazine` | 973, 102, 222, 92 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| trigger | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Trigger` | 878, 309, 37, 60 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 918.9, 234.9 | - |
+| magazine | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Magazine` | 805, 102, 1953, 150 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
+| trigger | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Trigger` | 878, 220, 82, 149 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 918.9, 234.9 | - |
 | bolt | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Bolt` | 820, 139, 478, 79 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 228.4 px (9.50 cm) |
-| sling_loop_front | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopFront` | 2422, 237, 19, 56 | SlingSwivel | - | 2433.3, 243.9 | - |
-| sling_loop_middle | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopMiddle` | 1872, 283, 9, 39 | SlingSwivel | - | 1875.5, 273.7 | - |
-| body | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Body` | 98, 102, 2660, 432 | fixed | - | - | - |
+| sling_loop_front | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopFront` | 2422, 233, 22, 60 | SlingSwivel | - | 2433.3, 243.9 | - |
+| sling_loop_middle | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopMiddle` | 1864, 263, 23, 59 | SlingSwivel | - | 1875.5, 273.7 | - |
+| body | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_Body` | 98, 102, 2639, 432 | fixed | - | - | - |
 | sling_loop_rear | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopRear` | 300, 484, 12, 49 | SlingSwivel | - | 306.1, 490.1 | - |
 | bolt_handle | `Weapons/ModularGraph/SprMThree/HDG_SprMThree_BoltHandle` | 929, 162, 165, 129 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 228.4 px (9.50 cm) |
 

@@ -50,31 +50,44 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1D/HDG_M1D_ReceiverInner</texPath>
-        <offset>991,87</offset>
-        <size>1418,238</size>
-        <layer>0.5</layer>
+        <offset>828,65</offset>
+        <size>1923,303</size>
+        <layer>1</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Hammer</texPath>
         <offset>928,204</offset>
-        <size>148,139</size>
+        <size>153,144</size>
         <layer>2</layer>
         <motion>Hammer</motion>
         <pivot>1061.3,324.9</pivot>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Bolt</texPath>
+        <offset>1070,195</offset>
+        <size>238,51</size>
+        <layer>8</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Trigger</texPath>
-        <offset>892,366</offset>
-        <size>50,57</size>
+        <offset>892,287</offset>
+        <size>67,136</size>
         <layer>10</layer>
         <motion>Trigger</motion>
         <pivot>940.6,330.4</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Bolt</texPath>
-        <offset>1070,195</offset>
-        <size>238,48</size>
-        <layer>12.5</layer>
+        <texPath>Weapons/ModularGraph/M1D/HDG_M1D_Body</texPath>
+        <offset>90,134</offset>
+        <size>2826,474</size>
+        <layer>14</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_OpRodHandle</texPath>
+        <offset>1242,193</offset>
+        <size>436,51</size>
+        <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
       <li>
@@ -92,19 +105,6 @@
         <layer>17.9</layer>
         <motion>SlingSwivel</motion>
         <pivot>2393.2,282.2</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1D/HDG_M1D_Body</texPath>
-        <offset>90,65</offset>
-        <size>2826,543</size>
-        <layer>18</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_OpRodHandle</texPath>
-        <offset>1242,193</offset>
-        <size>436,51</size>
-        <layer>18.25</layer>
-        <motion>BoltCarrier</motion>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_SlingLoopRear</texPath>

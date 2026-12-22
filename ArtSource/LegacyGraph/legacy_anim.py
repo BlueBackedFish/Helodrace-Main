@@ -94,6 +94,8 @@ class Spec:
     Written by merge_fixed.py for a gun whose parts are never exchanged: ``shape_order`` (drawing order of the shapes,
     where merged groups need another than their numbers; ``[n]`` is a copy of shape n in ``body``, cut to
     ``front_boxes``), ``body_draw_kra`` (``draw_kra`` of the body) and ``layers`` {part: draw order in the game}.
+    ``cuts`` [{shapes, boxes}]: of these shapes only what lies in the boxes (canvas px) is drawn: a bolt that shows
+    above the receiver's rail and in its slot can then lie over the receiver, joined with what lies over it anyway.
     """
 
     def __init__(self, family):
@@ -402,6 +404,12 @@ def art(family):
         clip = ET.SubElement(root.find(q("defs")), q("clipPath"), {"id": "front_boxes", "clipPathUnits": "userSpaceOnUse"})
         for x0, y0, x1, y1 in spec["front_boxes"]:
             ET.SubElement(clip, q("rect"), {"x": "%g" % x0, "y": "%g" % y0, "width": "%g" % (x1 - x0), "height": "%g" % (y1 - y0)})
+    cuts = {}
+    for i, c in enumerate(spec.get("cuts", [])):
+        clip = ET.SubElement(root.find(q("defs")), q("clipPath"), {"id": "cut_%d" % i, "clipPathUnits": "userSpaceOnUse"})
+        for x0, y0, x1, y1 in c["boxes"]:
+            ET.SubElement(clip, q("rect"), {"x": "%g" % x0, "y": "%g" % y0, "width": "%g" % (x1 - x0), "height": "%g" % (y1 - y0)})
+        cuts.update(dict.fromkeys(c["shapes"], "url(#cut_%d)" % i))
     for n in ranked + [n for n in range(len(shapes)) if n not in placed]:
         cut = isinstance(n, list)
         n = n[0] if cut else n
@@ -419,6 +427,8 @@ def art(family):
                     e.set("id", e.get("id") + "_front")
             g = ET.SubElement(groups["body"], q("g"), {"id": "kra_%d_cut" % n, "clip-path": "url(#front_boxes)"})
             g.append(shape)
+        elif n in cuts:
+            ET.SubElement(groups[moving.get(n, "body")], q("g"), {"id": "kra_%d_cut" % n, "clip-path": cuts[n]}).append(shape)
         else:
             groups[moving.get(n, "body")].append(shape)
     # Exposed parts the legacy drawing left out (ShapeIntent workflow), drawn in .kra px as drawn: rects,
@@ -1406,10 +1416,7 @@ def brief(family):
 
     points = {k: spec.pt(k, bore_y) for k in spec["points_kra"]}
     rows, boxes, pivots = [], [], []
-    keys = dims["assemblies"]["default"]
-    if any(m.get("notes") == "cut_parts.py" for m in manifest["parts"].values()):
-        keys = [k for k in manifest["parts"] if k[len("g_%s_" % spec.fam):] not in spec.lifted_parts()]
-    for key in keys:
+    for key in dims["assemblies"]["default"]:
         name = key[len("g_%s_" % spec.fam):]
         m = manifest["parts"][key]
         p = spec["parts"].get(name, {})
@@ -1482,7 +1489,7 @@ def brief(family):
 
     # The labelled picture: the assembled gun, a 100 px grid in canvas units, part boxes, points and pivots.
     gun = Image.new("RGBA", (cw, ch))
-    for key in keys:
+    for key in dims["assemblies"]["default"]:
         m = manifest["parts"][key]
         part = Image.open(os.path.join(paths["tex_dir"], m["file"])).convert("RGBA")
         gun.alpha_composite(part.resize((m["w"], m["h"])) if part.size != (m["w"], m["h"]) else part, (m["x"], m["y"]))

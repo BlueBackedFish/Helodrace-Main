@@ -22,9 +22,9 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Trigger</texPath>
-        <offset>878,314</offset>
-        <size>37,60</size>
-        <layer>2.9</layer>
+        <offset>878,225</offset>
+        <size>82,149</size>
+        <layer>2</layer>
         <motion>Trigger</motion>
         <pivot>918.9,239.9</pivot>
       </li>
@@ -37,16 +37,16 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopFront</texPath>
-        <offset>2422,242</offset>
-        <size>19,56</size>
+        <offset>2422,238</offset>
+        <size>22,60</size>
         <layer>3.9</layer>
         <motion>SlingSwivel</motion>
         <pivot>2433.3,248.9</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_SlingLoopMiddle</texPath>
-        <offset>1872,288</offset>
-        <size>9,39</size>
+        <offset>1864,268</offset>
+        <size>23,59</size>
         <layer>3.9</layer>
         <motion>SlingSwivel</motion>
         <pivot>1875.5,278.7</pivot>
@@ -54,7 +54,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Body</texPath>
         <offset>98,48</offset>
-        <size>2660,491</size>
+        <size>2442,491</size>
         <layer>4.95</layer>
       </li>
       <li>
@@ -99,8 +99,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903A4/HDG_M1903A4_Magazine</texPath>
-        <offset>973,146</offset>
-        <size>222,167</size>
+        <offset>800,138</offset>
+        <size>1958,253</size>
         <layer>2.6</layer>
       </li>
     </layers>

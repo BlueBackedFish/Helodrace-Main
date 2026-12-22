@@ -18,32 +18,23 @@
   },
   "legacyScale": 2.557,
   "parts": {
-    "g_m1rifle_receiver_inner": {
-      "file": "HDG_M1Rifle_ReceiverInner.png",
-      "x": 1012,
-      "y": 175,
-      "w": 1397,
-      "h": 150,
+    "g_m1rifle_bolt": {
+      "file": "HDG_M1Rifle_Bolt.png",
+      "x": 1070,
+      "y": 195,
+      "w": 238,
+      "h": 51,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (bolt, extractor, extracrot_spring_plunger, extracrot_spring, ejector, ejector_spring, firing_pin)"
     },
-    "g_m1rifle_hammer": {
-      "file": "HDG_M1Rifle_Hammer.png",
-      "x": 928,
+    "g_m1rifle_chamber_round": {
+      "file": "HDG_M1Rifle_ChamberRound.png",
+      "x": 1298,
       "y": 204,
-      "w": 148,
-      "h": 139,
+      "w": 205,
+      "h": 32,
       "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_m1rifle_clip_rounds": {
-      "file": "HDG_M1Rifle_ClipRounds.png",
-      "x": 1089,
-      "y": 236,
-      "w": 210,
-      "h": 121,
-      "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (case_1, bullet_1)"
     },
     "g_m1rifle_clip": {
       "file": "HDG_M1Rifle_Clip.png",
@@ -52,25 +43,25 @@
       "w": 75,
       "h": 135,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (clip)"
     },
-    "g_m1rifle_trigger": {
-      "file": "HDG_M1Rifle_Trigger.png",
-      "x": 892,
-      "y": 366,
-      "w": 50,
-      "h": 57,
+    "g_m1rifle_clip_rounds": {
+      "file": "HDG_M1Rifle_ClipRounds.png",
+      "x": 1089,
+      "y": 236,
+      "w": 210,
+      "h": 121,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (case_2, case_3, case_4, case_5, case_6, case_7, case_8)"
     },
-    "g_m1rifle_bolt": {
-      "file": "HDG_M1Rifle_Bolt.png",
-      "x": 1070,
-      "y": 195,
-      "w": 238,
-      "h": 48,
+    "g_m1rifle_hammer": {
+      "file": "HDG_M1Rifle_Hammer.png",
+      "x": 928,
+      "y": 204,
+      "w": 153,
+      "h": 144,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (hammer, hammer_spring_housing, hammer_spring, hammer_spring_plunger)"
     },
     "g_m1rifle_sling_loop_front": {
       "file": "HDG_M1Rifle_SlingLoopFront.png",
@@ -79,34 +70,7 @@
       "w": 24,
       "h": 65,
       "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_m1rifle_sling_loop_stacking": {
-      "file": "HDG_M1Rifle_SlingLoopStacking.png",
-      "x": 2381,
-      "y": 269,
-      "w": 25,
-      "h": 66,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_m1rifle_body": {
-      "file": "HDG_M1Rifle_Body.png",
-      "x": 90,
-      "y": 134,
-      "w": 2661,
-      "h": 474,
-      "method": "W",
-      "notes": "cut_parts.py"
-    },
-    "g_m1rifle_op_rod_handle": {
-      "file": "HDG_M1Rifle_OpRodHandle.png",
-      "x": 1242,
-      "y": 193,
-      "w": 436,
-      "h": 51,
-      "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (front_sling_swivel); swings on its pin (SlingSwivel)"
     },
     "g_m1rifle_sling_loop_rear": {
       "file": "HDG_M1Rifle_SlingLoopRear.png",
@@ -115,7 +79,52 @@
       "w": 12,
       "h": 49,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "traced from the WOG model (rear_sling_swivel) below its hinge; swings on its pin (SlingSwivel)"
+    },
+    "g_m1rifle_sling_loop_stacking": {
+      "file": "HDG_M1Rifle_SlingLoopStacking.png",
+      "x": 2381,
+      "y": 269,
+      "w": 25,
+      "h": 66,
+      "method": "W",
+      "notes": "traced from the WOG model (stacking_swivel); swings on its pin (SlingSwivel)"
+    },
+    "g_m1rifle_trigger": {
+      "file": "HDG_M1Rifle_Trigger.png",
+      "x": 892,
+      "y": 287,
+      "w": 67,
+      "h": 136,
+      "method": "W",
+      "notes": "traced from the WOG model (trigger)"
+    },
+    "g_m1rifle_op_rod_handle": {
+      "file": "HDG_M1Rifle_OpRodHandle.png",
+      "x": 1242,
+      "y": 193,
+      "w": 436,
+      "h": 51,
+      "method": "W",
+      "notes": "the part of the operating rod that is seen, cut from OpRod"
+    },
+    "g_m1rifle_receiver_inner": {
+      "file": "HDG_M1Rifle_ReceiverInner.png",
+      "x": 828,
+      "y": 144,
+      "w": 1923,
+      "h": 224,
+      "method": "W",
+      "notes": "merged by merge_body.py: ReceiverInner, Barrel"
+    },
+    "g_m1rifle_body": {
+      "file": "HDG_M1Rifle_Body.png",
+      "x": 90,
+      "y": 134,
+      "w": 2634,
+      "h": 474,
+      "method": "W",
+      "notes": "merged by merge_body.py: ReceiverLower, Safety, TriggerGroup, Stock, HandguardRear, ReceiverUpper, HandguardFront, GasSystem, SlingSwivels"
     }
   }
 }

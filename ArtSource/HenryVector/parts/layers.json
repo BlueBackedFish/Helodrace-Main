@@ -1,8 +1,0 @@
-[
-  {"file": "HDG_Henry_Hammer.png", "slot": "receiver", "lifted": false, "offset": [869.0, 81.0], "layer": 2.0, "motion": "Hammer", "pivot": [917.3, 192.2], "swing": 0.0},
-  {"file": "HDG_Henry_Bolt.png", "slot": "receiver", "lifted": false, "offset": [935.0, 87.0], "layer": 3.0, "motion": "BoltCarrier", "pivot": null, "swing": 0.0},
-  {"file": "HDG_Henry_Trigger.png", "slot": "receiver", "lifted": false, "offset": [910.0, 193.0], "layer": 4.0, "motion": "Trigger", "pivot": [924.9, 225.3], "swing": 0.0},
-  {"file": "HDG_Henry_Lever.png", "slot": "receiver", "lifted": false, "offset": [673.0, 137.0], "layer": 5.0, "motion": "Lever", "pivot": [1037.4, 229.8], "swing": -57.0},
-  {"file": "HDG_Henry_Body.png", "slot": "receiver", "lifted": false, "offset": [98.0, 76.0], "layer": 6.0},
-  {"file": "HDG_Henry_Magazine.png", "slot": "magazine", "lifted": false, "offset": [645.0, 48.0], "layer": 1.0}
-]

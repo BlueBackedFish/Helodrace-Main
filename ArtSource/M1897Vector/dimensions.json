@@ -48,14 +48,6 @@
     {
       "name": "bolt_back",
       "move": {
-        "g_m1897_forend_inner": [
-          -204.4,
-          0
-        ],
-        "g_m1897_forend": [
-          -204.4,
-          0
-        ],
         "g_m1897_bolt": [
           -204.4,
           0
@@ -93,11 +85,7 @@
   "parts": {
     "g_m1897_magazine": {
       "method": "K",
-      "notes": "legacy shapes [36, 37, 38, 48, 60, 62, 64]"
-    },
-    "g_m1897_forend_inner": {
-      "method": "K",
-      "notes": "legacy shapes [18, 19, 20, 21, 22]"
+      "notes": "legacy shapes [36, 37, 38, 48, 60, 62, 64, 19, 20, 21, 9, 39, 41, 70, 71, 72, 78, 80, 81, 82, 83, 84, 87, 88]"
     },
     "g_m1897_hammer": {
       "method": "K",
@@ -105,7 +93,7 @@
     },
     "g_m1897_bolt": {
       "method": "K",
-      "notes": "legacy shapes [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108]"
+      "notes": "legacy shapes [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 89, 90, 91, 92]"
     },
     "g_m1897_trigger": {
       "method": "K",
@@ -113,38 +101,32 @@
     },
     "g_m1897_body": {
       "method": "K",
-      "notes": "legacy shapes [9, 39, 41, 70, 71, 72, 73, 74, 75, 76, 77, 78, 80, 81, 82, 83, 84, 87, 88, 118, 119, 120, 121, 127, 129, 131, 135, 138, 139, 140, 141, 143, 144, 145, 146, 147, 150]"
+      "notes": "legacy shapes [73, 74, 75, 76, 77, 118, 119, 120, 121, 127, 129, 131, 135, 138, 139, 140, 141, 143, 144, 145, 146, 147, 150]"
     },
     "g_m1897_sling_loop": {
       "method": "K",
       "notes": "legacy shapes [4, 85]"
-    },
-    "g_m1897_forend": {
-      "method": "K",
-      "notes": "legacy shapes [89, 90, 91, 92]"
     }
   },
   "assemblies": {
     "default": [
       "g_m1897_magazine",
-      "g_m1897_forend_inner",
       "g_m1897_hammer",
       "g_m1897_bolt",
       "g_m1897_trigger",
       "g_m1897_body",
-      "g_m1897_sling_loop",
-      "g_m1897_forend"
+      "g_m1897_sling_loop"
     ],
     "note": "drawing order, bottom first (anim_spec.json order, or moving parts below the body, the body, moving parts above it)"
   },
   "allowGaps": [
     [
       "g_m1897_magazine",
-      "g_m1897_forend_inner"
+      "g_m1897_bolt"
     ],
     [
       "g_m1897_body",
-      "g_m1897_forend_inner"
+      "g_m1897_bolt"
     ],
     [
       "g_m1897_magazine",
@@ -152,14 +134,6 @@
     ],
     [
       "g_m1897_magazine",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_body",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_magazine",
       "g_m1897_hammer"
     ],
     [
@@ -168,58 +142,22 @@
     ],
     [
       "g_m1897_magazine",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_body",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_magazine",
       "g_m1897_trigger"
     ],
     [
       "g_m1897_body",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_hammer",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_hammer",
       "g_m1897_trigger"
     ],
     [
       "g_m1897_bolt",
+      "g_m1897_hammer"
+    ],
+    [
+      "g_m1897_bolt",
+      "g_m1897_trigger"
+    ],
+    [
+      "g_m1897_hammer",
       "g_m1897_trigger"
     ]
   ],

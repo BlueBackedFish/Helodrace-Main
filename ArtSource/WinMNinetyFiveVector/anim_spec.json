@@ -523,23 +523,6 @@
         151.5
       ]
     },
-    "lever_inner": {
-      "shapes": [
-        26,
-        27,
-        28,
-        29,
-        30,
-        31
-      ],
-      "motion": "Lever",
-      "pivot_kra": [
-        1086.3,
-        98.3
-      ],
-      "swing": -70,
-      "pivot_note": "the finger lever pin at the top front of the lever plate, just behind the magazine under the receiver (maker's catalog cutaway; lever-open photo, American Rifleman); opened, the finger loop hangs about square to the bore"
-    },
     "magazine": {
       "fixed": true,
       "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
@@ -570,6 +553,12 @@
     },
     "lever": {
       "shapes": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
         100,
         101,
         102,
@@ -625,7 +614,6 @@
   "order": [
     "bolt",
     "hammer",
-    "lever_inner",
     "magazine",
     "sling_loop_rear",
     "trigger",
@@ -649,31 +637,27 @@
     ],
     [
       "g_winmninetyfive_bolt",
-      "g_winmninetyfive_lever_inner"
+      "g_winmninetyfive_lever"
     ],
     [
       "g_winmninetyfive_bolt",
       "g_winmninetyfive_trigger"
     ],
     [
-      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_magazine",
+      "g_winmninetyfive_hammer"
+    ],
+    [
+      "g_winmninetyfive_body",
+      "g_winmninetyfive_hammer"
+    ],
+    [
+      "g_winmninetyfive_magazine",
       "g_winmninetyfive_lever"
     ],
     [
-      "g_winmninetyfive_magazine",
-      "g_winmninetyfive_hammer"
-    ],
-    [
       "g_winmninetyfive_body",
-      "g_winmninetyfive_hammer"
-    ],
-    [
-      "g_winmninetyfive_magazine",
-      "g_winmninetyfive_lever_inner"
-    ],
-    [
-      "g_winmninetyfive_body",
-      "g_winmninetyfive_lever_inner"
+      "g_winmninetyfive_lever"
     ],
     [
       "g_winmninetyfive_magazine",
@@ -688,43 +672,22 @@
       "g_winmninetyfive_trigger"
     ],
     [
-      "g_winmninetyfive_magazine",
-      "g_winmninetyfive_lever"
-    ],
-    [
-      "g_winmninetyfive_body",
-      "g_winmninetyfive_lever"
-    ],
-    [
       "g_winmninetyfive_hammer",
-      "g_winmninetyfive_lever_inner"
+      "g_winmninetyfive_lever"
     ],
     [
       "g_winmninetyfive_hammer",
       "g_winmninetyfive_trigger"
     ],
     [
-      "g_winmninetyfive_hammer",
-      "g_winmninetyfive_lever"
-    ],
-    [
-      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_lever",
       "g_winmninetyfive_trigger"
-    ],
-    [
-      "g_winmninetyfive_lever_inner",
-      "g_winmninetyfive_lever"
-    ],
-    [
-      "g_winmninetyfive_trigger",
-      "g_winmninetyfive_lever"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
   "layers": {
     "bolt": 1.0,
     "hammer": 3.0,
-    "lever_inner": 4.0,
     "magazine": 4.75,
     "sling_loop_rear": 7.5,
     "trigger": 8.0,

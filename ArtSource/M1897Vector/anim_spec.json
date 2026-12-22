@@ -242,19 +242,9 @@
     ]
   },
   "parts": {
-    "forend_inner": {
-      "shapes": [
-        18,
-        19,
-        20,
-        21,
-        22
-      ],
-      "motion": "BoltCarrier"
-    },
     "magazine": {
       "fixed": true,
-      "note": "fixed in the gun, so its Def carries the far fixed picture (merge_fixed.py)",
+      "note": "fixed in the gun: the barrel, the shroud and the magazine tube, with the far receiver wall",
       "shapes": [
         36,
         37,
@@ -262,17 +252,25 @@
         48,
         60,
         62,
-        64
+        64,
+        19,
+        20,
+        21,
+        9,
+        39,
+        41,
+        70,
+        71,
+        72,
+        78,
+        80,
+        81,
+        82,
+        83,
+        84,
+        87,
+        88
       ]
-    },
-    "forend": {
-      "shapes": [
-        89,
-        90,
-        91,
-        92
-      ],
-      "motion": "BoltCarrier"
     },
     "hammer": {
       "shapes": [
@@ -300,9 +298,14 @@
         105,
         106,
         107,
-        108
+        108,
+        89,
+        90,
+        91,
+        92
       ],
-      "motion": "BoltCarrier"
+      "motion": "BoltCarrier",
+      "note": "the bolt, the action slide and the forend, which run together"
     },
     "trigger": {
       "shapes": [
@@ -329,22 +332,20 @@
   },
   "order": [
     "magazine",
-    "forend_inner",
     "hammer",
     "bolt",
     "trigger",
     "body",
-    "sling_loop",
-    "forend"
+    "sling_loop"
   ],
   "allowGaps": [
     [
       "g_m1897_magazine",
-      "g_m1897_forend_inner"
+      "g_m1897_bolt"
     ],
     [
       "g_m1897_body",
-      "g_m1897_forend_inner"
+      "g_m1897_bolt"
     ],
     [
       "g_m1897_magazine",
@@ -352,14 +353,6 @@
     ],
     [
       "g_m1897_magazine",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_body",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_magazine",
       "g_m1897_hammer"
     ],
     [
@@ -368,71 +361,33 @@
     ],
     [
       "g_m1897_magazine",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_body",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_magazine",
       "g_m1897_trigger"
     ],
     [
       "g_m1897_body",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_forend"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_forend_inner",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_hammer"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_forend",
-      "g_m1897_trigger"
-    ],
-    [
-      "g_m1897_hammer",
-      "g_m1897_bolt"
-    ],
-    [
-      "g_m1897_hammer",
       "g_m1897_trigger"
     ],
     [
       "g_m1897_bolt",
+      "g_m1897_hammer"
+    ],
+    [
+      "g_m1897_bolt",
+      "g_m1897_trigger"
+    ],
+    [
+      "g_m1897_hammer",
       "g_m1897_trigger"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
   "layers": {
     "magazine": 1.0,
-    "forend_inner": 2.0,
     "hammer": 7.0,
     "bolt": 8.0,
     "trigger": 9.0,
     "body": 10.5,
-    "sling_loop": 11.5,
-    "forend": 12.5
+    "sling_loop": 11.5
   },
   "drop": {
     "0": "never seen: barrel_extension",
@@ -513,6 +468,26 @@
     "137": "never seen: shell_stop_spring_right",
     "142": "never seen: act_slide_plunger_spring2",
     "148": "never seen: buttstock_bolr_washer",
-    "149": "never seen: buttstock_bolt"
-  }
+    "149": "never seen: buttstock_bolt",
+    "18": "far side of the forend, never seen",
+    "22": "far side of the forend cap, never seen"
+  },
+  "cuts": [
+    {
+      "shapes": [
+        19,
+        20,
+        21
+      ],
+      "boxes": [
+        [
+          1297,
+          119,
+          1722,
+          132
+        ]
+      ],
+      "note": "the action bars, seen only between the barrel and the magazine tube"
+    }
+  ]
 }

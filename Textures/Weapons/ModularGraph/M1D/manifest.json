@@ -20,21 +20,21 @@
   "parts": {
     "g_m1d_receiver_inner": {
       "file": "HDG_M1D_ReceiverInner.png",
-      "x": 991,
-      "y": 87,
-      "w": 1418,
-      "h": 238,
+      "x": 828,
+      "y": 65,
+      "w": 1923,
+      "h": 303,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "merged by build_defs.py"
     },
     "g_m1d_body": {
       "file": "HDG_M1D_Body.png",
       "x": 90,
-      "y": 65,
+      "y": 134,
       "w": 2826,
-      "h": 543,
+      "h": 474,
       "method": "W",
-      "notes": "cut_parts.py"
+      "notes": "merged by build_defs.py"
     }
   }
 }

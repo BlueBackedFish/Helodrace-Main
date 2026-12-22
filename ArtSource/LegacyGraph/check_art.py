@@ -406,10 +406,7 @@ def review(art, keys, marks, path, moves=None, rotations=None):
 def run(family, manifest_path=None, dims_path=None, out_dir=None):
     paths = family_paths(family)
     dims = Dimensions(dims_path or paths["dimensions"])
-    if not manifest_path:   # pictures cut by cut_parts.py: check the uncut ones it keeps
-        with open(paths["manifest"], encoding="utf-8") as f:
-            manifest_path = os.path.join(paths["dir"], "parts", "manifest.json") if "cut_parts.py" in f.read() else paths["manifest"]
-    art = Art(manifest_path, dims)
+    art = Art(manifest_path or paths["manifest"], dims)
     failures = []
     marks = np.zeros((art.h, art.w), dtype=bool)
     if out_dir:
@@ -437,7 +434,7 @@ def run(family, manifest_path=None, dims_path=None, out_dir=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("family")
-    ap.add_argument("--manifest", help="manifest.json to check (default: the family's texture folder, or its uncut parts)")
+    ap.add_argument("--manifest", help="manifest.json to check (default: the family's texture folder)")
     ap.add_argument("--dims", help="dimensions.json (default: the family's own)")
     ap.add_argument("--out", help="write review images (assembly with seam gaps in red, poses with holes in red, "
                                   "legacy comparison)")

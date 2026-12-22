@@ -24,9 +24,9 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | part | texture | box | motion | moved by | pivot | range |
 |---|---|---|---|---|---|---|
-| magazine | `Weapons/ModularGraph/Auto5/HDG_Auto5_Magazine` | 1095, 69, 259, 67 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
-| bolt | `Weapons/ModularGraph/Auto5/HDG_Auto5_Bolt` | 1170, 68, 193, 68 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 199.6 px (8.30 cm) |
-| trigger | `Weapons/ModularGraph/Auto5/HDG_Auto5_Trigger` | 1010, 218, 53, 63 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 1048.2, 205.3 | - |
+| magazine | `Weapons/ModularGraph/Auto5/HDG_Auto5_Magazine` | 724, 52, 1432, 187 | fixed | `slot:magazine` x, y, rot, visible (built in: moved only for show) | - | - |
+| bolt | `Weapons/ModularGraph/Auto5/HDG_Auto5_Bolt` | 1170, 53, 193, 87 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 199.6 px (8.30 cm) |
+| trigger | `Weapons/ModularGraph/Auto5/HDG_Auto5_Trigger` | 1006, 164, 69, 117 | Trigger | `pose` `trigger`: degrees about the pivot (about 0..12) | 1048.2, 205.3 | - |
 | body | `Weapons/ModularGraph/Auto5/HDG_Auto5_Body` | 99, 48, 2907, 474 | fixed | - | - | - |
 | bolt_knob | `Weapons/ModularGraph/Auto5/HDG_Auto5_BoltKnob` | 1335, 97, 19, 19 | BoltCarrier | `pose` `carrier`: 0..1 of the carrier travel, drawn back (toward -x) | - | travel 199.6 px (8.30 cm) |
 

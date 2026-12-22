@@ -57,11 +57,6 @@
     {
       "name": "lever_open",
       "rotate": {
-        "g_winmninetyfive_lever_inner": [
-          70,
-          1086.3,
-          98.3
-        ],
         "g_winmninetyfive_trigger": [
           -10.6,
           792.9,
@@ -133,10 +128,6 @@
       "method": "K",
       "notes": "legacy shapes [23, 24, 25]"
     },
-    "g_winmninetyfive_lever_inner": {
-      "method": "K",
-      "notes": "legacy shapes [26, 27, 28, 29, 30, 31]"
-    },
     "g_winmninetyfive_magazine": {
       "method": "K",
       "notes": "legacy shapes [57, 87, 88, 91]"
@@ -151,7 +142,7 @@
     },
     "g_winmninetyfive_lever": {
       "method": "K",
-      "notes": "legacy shapes [100, 101, 102, 103, 104]"
+      "notes": "legacy shapes [26, 27, 28, 29, 30, 31, 100, 101, 102, 103, 104]"
     },
     "g_winmninetyfive_body": {
       "method": "K",
@@ -170,7 +161,6 @@
     "default": [
       "g_winmninetyfive_bolt",
       "g_winmninetyfive_hammer",
-      "g_winmninetyfive_lever_inner",
       "g_winmninetyfive_magazine",
       "g_winmninetyfive_sling_loop_rear",
       "g_winmninetyfive_trigger",
@@ -196,31 +186,27 @@
     ],
     [
       "g_winmninetyfive_bolt",
-      "g_winmninetyfive_lever_inner"
+      "g_winmninetyfive_lever"
     ],
     [
       "g_winmninetyfive_bolt",
       "g_winmninetyfive_trigger"
     ],
     [
-      "g_winmninetyfive_bolt",
+      "g_winmninetyfive_magazine",
+      "g_winmninetyfive_hammer"
+    ],
+    [
+      "g_winmninetyfive_body",
+      "g_winmninetyfive_hammer"
+    ],
+    [
+      "g_winmninetyfive_magazine",
       "g_winmninetyfive_lever"
     ],
     [
-      "g_winmninetyfive_magazine",
-      "g_winmninetyfive_hammer"
-    ],
-    [
       "g_winmninetyfive_body",
-      "g_winmninetyfive_hammer"
-    ],
-    [
-      "g_winmninetyfive_magazine",
-      "g_winmninetyfive_lever_inner"
-    ],
-    [
-      "g_winmninetyfive_body",
-      "g_winmninetyfive_lever_inner"
+      "g_winmninetyfive_lever"
     ],
     [
       "g_winmninetyfive_magazine",
@@ -235,36 +221,16 @@
       "g_winmninetyfive_trigger"
     ],
     [
-      "g_winmninetyfive_magazine",
-      "g_winmninetyfive_lever"
-    ],
-    [
-      "g_winmninetyfive_body",
-      "g_winmninetyfive_lever"
-    ],
-    [
       "g_winmninetyfive_hammer",
-      "g_winmninetyfive_lever_inner"
+      "g_winmninetyfive_lever"
     ],
     [
       "g_winmninetyfive_hammer",
       "g_winmninetyfive_trigger"
     ],
     [
-      "g_winmninetyfive_hammer",
-      "g_winmninetyfive_lever"
-    ],
-    [
-      "g_winmninetyfive_lever_inner",
+      "g_winmninetyfive_lever",
       "g_winmninetyfive_trigger"
-    ],
-    [
-      "g_winmninetyfive_lever_inner",
-      "g_winmninetyfive_lever"
-    ],
-    [
-      "g_winmninetyfive_trigger",
-      "g_winmninetyfive_lever"
     ]
   ],
   "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"

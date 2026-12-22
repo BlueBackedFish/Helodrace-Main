@@ -383,34 +383,19 @@
       ],
       "z": "below"
     },
-    "bolt_2": {
-      "shapes": [
-        100,
-        101,
-        102,
-        103,
-        104,
-        105,
-        106
-      ],
-      "z": "above",
-      "motion": "BoltCarrier"
-    },
     "bolt": {
       "shapes": [
-        133,
-        134,
-        135,
-        136,
+        103,
+        106,
         137,
         138,
         139,
         140,
-        141,
-        142
+        141
       ],
       "z": "above",
-      "motion": "BoltCarrier"
+      "motion": "BoltCarrier",
+      "note": "the bolt, the slide with the gas piston and the operating handle"
     },
     "trigger": {
       "shapes": [
@@ -456,7 +441,6 @@
   "order": [
     "fixed_1",
     "magazine",
-    "bolt_2",
     "bolt",
     "sling_loop_front",
     "sling_loop_rear",
@@ -478,14 +462,6 @@
     ],
     [
       "g_m1918a2har_fixed_1",
-      "g_m1918a2har_bolt_2"
-    ],
-    [
-      "g_m1918a2har_body",
-      "g_m1918a2har_bolt_2"
-    ],
-    [
-      "g_m1918a2har_fixed_1",
       "g_m1918a2har_bolt"
     ],
     [
@@ -502,22 +478,10 @@
     ],
     [
       "g_m1918a2har_magazine",
-      "g_m1918a2har_bolt_2"
-    ],
-    [
-      "g_m1918a2har_magazine",
       "g_m1918a2har_bolt"
     ],
     [
       "g_m1918a2har_magazine",
-      "g_m1918a2har_trigger"
-    ],
-    [
-      "g_m1918a2har_bolt_2",
-      "g_m1918a2har_bolt"
-    ],
-    [
-      "g_m1918a2har_bolt_2",
       "g_m1918a2har_trigger"
     ],
     [
@@ -529,7 +493,6 @@
   "layers": {
     "fixed_1": 1.0,
     "magazine": 2.0,
-    "bolt_2": 4.0,
     "bolt": 6.0,
     "sling_loop_front": 6.25,
     "sling_loop_rear": 6.375,
@@ -650,6 +613,16 @@
     "226": "never seen: right_bolt_support",
     "228": "never seen: windage_scale",
     "229": "never seen: windage_scale_screw",
-    "238": "never seen: windage_screw_knob_pin"
+    "238": "never seen: windage_screw_knob_pin",
+    "100": "the gas piston: inside its tube",
+    "101": "inside the slide and the handle, never seen",
+    "102": "inside the slide and the handle, never seen",
+    "104": "inside the slide and the handle, never seen",
+    "105": "inside the slide and the handle, never seen",
+    "136": "inside the slide and the handle, never seen",
+    "142": "inside the slide and the handle, never seen",
+    "133": "the ejector: held in the trigger housing, hidden by it",
+    "134": "the ejector: held in the trigger housing, hidden by it",
+    "135": "the ejector: held in the trigger housing, hidden by it"
   }
 }

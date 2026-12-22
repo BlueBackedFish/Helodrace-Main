@@ -23,30 +23,30 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Fixed1</texPath>
-        <offset>1093,410</offset>
-        <size>94,25</size>
+        <offset>805,345</offset>
+        <size>1953,150</size>
         <layer>0.75</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Trigger</texPath>
-        <offset>878,552</offset>
-        <size>37,60</size>
+        <offset>878,463</offset>
+        <size>82,149</size>
         <layer>2</layer>
         <motion>Trigger</motion>
         <pivot>918.9,477.9</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopFront</texPath>
-        <offset>2422,480</offset>
-        <size>19,56</size>
+        <offset>2422,476</offset>
+        <size>22,60</size>
         <layer>2.5</layer>
         <motion>SlingSwivel</motion>
         <pivot>2433.3,486.9</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_SlingLoopMiddle</texPath>
-        <offset>1872,526</offset>
-        <size>9,39</size>
+        <offset>1864,506</offset>
+        <size>23,59</size>
         <layer>2.5</layer>
         <motion>SlingSwivel</motion>
         <pivot>1875.5,516.7</pivot>
@@ -54,7 +54,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1903Pedersen/HDG_M1903Pedersen_Body</texPath>
         <offset>98,345</offset>
-        <size>2660,432</size>
+        <size>2639,432</size>
         <layer>3.25</layer>
       </li>
       <li>

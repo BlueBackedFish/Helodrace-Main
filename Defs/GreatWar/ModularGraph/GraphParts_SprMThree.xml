@@ -22,8 +22,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Trigger</texPath>
-        <offset>878,309</offset>
-        <size>37,60</size>
+        <offset>878,220</offset>
+        <size>82,149</size>
         <layer>2</layer>
         <motion>Trigger</motion>
         <pivot>918.9,234.9</pivot>
@@ -37,16 +37,16 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopFront</texPath>
-        <offset>2422,237</offset>
-        <size>19,56</size>
+        <offset>2422,233</offset>
+        <size>22,60</size>
         <layer>3.9</layer>
         <motion>SlingSwivel</motion>
         <pivot>2433.3,243.9</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_SlingLoopMiddle</texPath>
-        <offset>1872,283</offset>
-        <size>9,39</size>
+        <offset>1864,263</offset>
+        <size>23,59</size>
         <layer>3.9</layer>
         <motion>SlingSwivel</motion>
         <pivot>1875.5,273.7</pivot>
@@ -54,7 +54,7 @@
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Body</texPath>
         <offset>98,102</offset>
-        <size>2660,432</size>
+        <size>2639,432</size>
         <layer>4.95</layer>
       </li>
       <li>
@@ -99,8 +99,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/SprMThree/HDG_SprMThree_Magazine</texPath>
-        <offset>973,102</offset>
-        <size>222,92</size>
+        <offset>805,102</offset>
+        <size>1953,150</size>
         <layer>0.75</layer>
       </li>
     </layers>
