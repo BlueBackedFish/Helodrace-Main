@@ -57,10 +57,34 @@
         <layer>5</layer>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_SlingLoopFront</texPath>
+        <offset>2356,147</offset>
+        <size>11,36</size>
+        <layer>5.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>2361.9,152.1</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_SlingLoopMiddle</texPath>
+        <offset>1681,164</offset>
+        <size>11,36</size>
+        <layer>5.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>1686.8,168.8</pivot>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Fixed3</texPath>
         <offset>310,50</offset>
-        <size>1213,400</size>
+        <size>1213,343</size>
         <layer>7</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_SlingLoopRear</texPath>
+        <offset>339,377</offset>
+        <size>15,73</size>
+        <layer>7.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>346.5,384.5</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/WinMNinetyFive/HDG_WinMNinetyFive_Trigger</texPath>

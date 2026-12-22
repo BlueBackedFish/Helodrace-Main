@@ -194,14 +194,12 @@
         53,
         54,
         55,
-        56,
         57,
         58,
         59,
         60,
         61,
         62,
-        63,
         64,
         65,
         66,
@@ -236,11 +234,47 @@
         91,
         92
       ]
+    },
+    "sling_loop_rear": {
+      "shapes": [
+        93
+      ],
+      "pivot_kra": [
+        306.1,
+        759.1
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "sling_loop_middle": {
+      "shapes": [
+        63
+      ],
+      "pivot_kra": [
+        1875.5,
+        542.7
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "sling_loop_front": {
+      "shapes": [
+        56
+      ],
+      "pivot_kra": [
+        2433.3,
+        512.9
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
     }
   },
   "order": [
     "body",
+    "sling_loop_rear",
     "trigger",
+    "sling_loop_middle",
+    "sling_loop_front",
     "fixed_1",
     "magazine"
   ],
@@ -268,7 +302,11 @@
     [
       "g_m1903pedersen_fixed_1",
       "g_m1903pedersen_magazine"
+    ],
+    [
+      "g_m1903pedersen_sling_loop_front",
+      "g_m1903pedersen_fixed_1"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order sling loops: the narrow opening beside a hanging loop."
 }

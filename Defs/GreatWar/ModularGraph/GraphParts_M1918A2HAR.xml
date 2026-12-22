@@ -61,9 +61,25 @@
         <motion>BoltCarrier</motion>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_SlingLoopFront</texPath>
+        <offset>2008,244</offset>
+        <size>19,68</size>
+        <layer>6.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>2017.3,253.5</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_SlingLoopRear</texPath>
+        <offset>440,420</offset>
+        <size>19,68</size>
+        <layer>6.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>449.6,429.4</pivot>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/M1918A2HAR/HDG_M1918A2HAR_Fixed4</texPath>
         <offset>259,185</offset>
-        <size>1772,303</size>
+        <size>1772,290</size>
         <layer>7</layer>
       </li>
       <li>

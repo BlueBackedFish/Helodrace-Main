@@ -334,6 +334,12 @@ def art(family):
         poses.append({"name": "lever_open", "rotate": {
             spec.key(n): [-spec["parts"][n]["swing"], *spec.kra_to_canvas(spec["parts"][n]["pivot_kra"], bore_y)]
             for n in spec.motion_parts("Lever")}})
+    if spec.motion_parts("SlingSwivel"):
+        # The sling loops swing up to 72 degrees either way about their pins (GraphSlingPhysics).
+        for side, deg in (("back", -60), ("forward", 60)):
+            poses.append({"name": "sling_" + side, "rotate": {
+                spec.key(n): [deg, *spec.kra_to_canvas(spec["parts"][n]["pivot_kra"], bore_y)]
+                for n in spec.motion_parts("SlingSwivel")}})
     if spec.get("magazine_out_check", True) and not spec["parts"]["magazine"].get("fixed"):
         # A pouch hung outside the gun (magazine_out_check false) covers open air, not a magazine well.
         poses.append({"name": "magazine_out", "move": {spec.key("magazine"): [0, round(mag_h * 1.2)]}})

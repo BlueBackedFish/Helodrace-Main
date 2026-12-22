@@ -23,7 +23,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Fixed1</texPath>
         <offset>1339,48</offset>
-        <size>1273,239</size>
+        <size>1273,183</size>
         <layer>1</layer>
       </li>
       <li>
@@ -42,8 +42,16 @@
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Body</texPath>
         <offset>786,48</offset>
-        <size>1826,239</size>
+        <size>1826,186</size>
         <layer>5</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1897/HDG_M1897_SlingLoop</texPath>
+        <offset>2436,175</offset>
+        <size>15,112</size>
+        <layer>5.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>2443.9,182.5</pivot>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1897/HDG_M1897_Forend</texPath>

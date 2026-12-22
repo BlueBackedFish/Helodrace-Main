@@ -568,10 +568,8 @@
         43,
         44,
         45,
-        46,
         47,
         48,
-        49,
         50
       ]
     },
@@ -617,14 +615,9 @@
         83,
         84,
         85,
-        86,
         87,
         88,
-        89,
-        90,
-        91,
-        92,
-        93
+        91
       ]
     },
     "trigger": {
@@ -660,6 +653,43 @@
       ],
       "swing": -70,
       "pivot_note": "the finger lever pin at the top front of the lever plate, just behind the magazine under the receiver (maker's catalog cutaway; lever-open photo, American Rifleman); opened, the finger loop hangs about square to the bore"
+    },
+    "sling_loop_front": {
+      "shapes": [
+        46
+      ],
+      "pivot_kra": [
+        2361.9,
+        152.1
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "sling_loop_middle": {
+      "shapes": [
+        49
+      ],
+      "pivot_kra": [
+        1686.75,
+        168.8
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "sling_loop_rear": {
+      "shapes": [
+        86,
+        89,
+        90,
+        92,
+        93
+      ],
+      "pivot_kra": [
+        346.45,
+        384.5
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
     }
   },
   "order": [
@@ -668,8 +698,11 @@
     "hammer",
     "lever_inner",
     "fixed_2",
+    "sling_loop_middle",
+    "sling_loop_front",
     "magazine",
     "fixed_3",
+    "sling_loop_rear",
     "trigger",
     "lever",
     "body"

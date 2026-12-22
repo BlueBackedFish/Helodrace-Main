@@ -20,7 +20,7 @@
       "x": 251,
       "y": 48,
       "w": 2507,
-      "h": 490,
+      "h": 455,
       "method": "K",
       "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
     },
@@ -58,7 +58,7 @@
       "w": 2442,
       "h": 404,
       "method": "K",
-      "notes": "legacy shapes [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]"
+      "notes": "legacy shapes [33, 34, 35, 36, 38, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]"
     },
     "g_m1903a4_magazine": {
       "file": "HDG_M1903A4_Magazine.png",
@@ -68,6 +68,33 @@
       "h": 169,
       "method": "K",
       "notes": "legacy shapes [30, 31, 32]"
+    },
+    "g_m1903a4_sling_loop_front": {
+      "file": "HDG_M1903A4_SlingLoopFront.png",
+      "x": 2422,
+      "y": 238,
+      "w": 22,
+      "h": 60,
+      "method": "K",
+      "notes": "legacy shapes [37]"
+    },
+    "g_m1903a4_sling_loop_middle": {
+      "file": "HDG_M1903A4_SlingLoopMiddle.png",
+      "x": 1864,
+      "y": 268,
+      "w": 23,
+      "h": 59,
+      "method": "K",
+      "notes": "legacy shapes [44]"
+    },
+    "g_m1903a4_sling_loop_rear": {
+      "file": "HDG_M1903A4_SlingLoopRear.png",
+      "x": 300,
+      "y": 489,
+      "w": 13,
+      "h": 49,
+      "method": "K",
+      "notes": "legacy shapes [93]"
     },
     "g_m1903a4_trigger": {
       "file": "HDG_M1903A4_Trigger.png",

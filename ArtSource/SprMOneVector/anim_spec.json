@@ -16,7 +16,8 @@
   "bore_kra_y": 712.9,
   "drop": {
     "0": "baked outline",
-    "1": "baked outline"
+    "1": "baked outline",
+    "28": "pin of the slanted guard swivel, redrawn with sling_loop_guard"
   },
   "parts": {
     "front": {
@@ -59,14 +60,50 @@
         25,
         26,
         27,
-        28,
         29,
         30
       ]
+    },
+    "sling_loop_guard": {
+      "draw_kra": [
+        {
+          "circle": [
+            477.54,
+            772.14,
+            3.71
+          ],
+          "fill": "#7d7d7d"
+        },
+        {
+          "rect": [
+            475.0,
+            772.14,
+            5.08,
+            19.55
+          ],
+          "rx": 1.56,
+          "fill": "#7d7d7d"
+        },
+        {
+          "circle": [
+            477.54,
+            772.14,
+            1.76
+          ],
+          "fill": "#939393"
+        }
+      ],
+      "pivot_kra": [
+        477.54,
+        772.14
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
     }
   },
   "order": [
     "front",
+    "sling_loop_guard",
     "magazine",
     "trigger",
     "body",
@@ -142,7 +179,27 @@
     [
       "g_sprmone_body",
       "g_sprmone_hammer"
+    ],
+    [
+      "g_sprmone_front",
+      "g_sprmone_sling_loop_guard"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part; the ramrod lies in its channel with a hairline of air"
+  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part; the ramrod lies in its channel with a hairline of air sling loops: the narrow opening beside a hanging loop.",
+  "edit_shapes": [
+    {
+      "shapes": [
+        4
+      ],
+      "box": [
+        475.58,
+        777.81,
+        489.27,
+        792.28
+      ],
+      "x": 479.88,
+      "y": 777.23,
+      "note": "the slanted swivel bar cut back to its stud"
+    }
+  ]
 }

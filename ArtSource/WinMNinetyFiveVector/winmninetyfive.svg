@@ -288,12 +288,6 @@
           <circle id="winmninetyfive_barrel__Sphere002_0" cx="2404.23" cy="111.46" r="8.79" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
-      <g id="kra_46_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
-        <g id="kra_46" inkscape:label="Rectangle015">
-          <path id="winmninetyfive_barrel__Rectangle015_0" d="M2361.50,147.25 L2363.75,147.75 L2366.25,150.25 L2366.75,151.75 L2366.75,178.50 A4.64,4.64 0 0 1 2361.92,182.70 A4.64,4.64 0 0 1 2357.00,178.75 L2357.00,151.50 A5.15,5.15 0 0 1 2361.50,147.25 Z" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
-          <path id="winmninetyfive_barrel__Rectangle015_1" d="M2366.25,175.50 L2362.50,178.75 A5.73,5.73 0 0 1 2358.50,176.77 A5.73,5.73 0 0 1 2357.00,172.50 L2357.00,157.75 A4.60,4.60 0 0 1 2359.24,152.74 A4.60,4.60 0 0 1 2364.52,152.85 A4.60,4.60 0 0 1 2366.75,158.00 L2366.75,172.25 L2366.25,175.50 Z" style="fill:#4b5057;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
       <g id="kra_47_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
         <g id="kra_47" inkscape:label="Sphere003">
           <circle id="winmninetyfive_barrel__Sphere003_0" cx="1687.92" cy="108.82" r="7.05" style="fill:#1a1c1f;fill-rule:evenodd;stroke:none" />
@@ -308,15 +302,25 @@
           <path id="winmninetyfive_barrel__Box014_3" d="M1691.75,109.25 L1696.75,114.25 L1698.25,129.25 L1697.50,131.00 L1694.25,134.25 L1687.75,138.50 A18.78,18.78 0 0 1 1677.50,129.00 L1678.75,115.75 L1679.25,114.00 L1683.75,109.50 A4.11,4.11 0 0 0 1687.92,111.68 A4.11,4.11 0 0 0 1691.75,109.25 Z" style="fill:#4b5057;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
+      <g id="kra_50_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
+        <g id="kra_50" inkscape:label="front_sight_pin">
+          <circle id="winmninetyfive_barrel__front_sight_pin_0" cx="2574.00" cy="63.25" r="3.05" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
+    </g>
+    <g id="g_winmninetyfive_sling_loop_middle" inkscape:label="g_winmninetyfive_sling_loop_middle">
       <g id="kra_49_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
         <g id="kra_49" inkscape:label="Rectangle022">
           <path id="winmninetyfive_barrel__Rectangle022_0" d="M1687.50,199.50 L1684.75,199.00 L1682.25,196.75 L1681.75,194.75 L1681.75,168.75 A4.70,4.70 0 0 1 1686.75,164.09 A4.70,4.70 0 0 1 1691.75,168.75 L1691.75,194.75 L1691.25,196.75 L1687.50,199.50 Z" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
           <path id="winmninetyfive_barrel__Rectangle022_1" d="M1691.25,171.25 L1691.25,173.75 L1691.75,174.00 L1691.75,189.00 L1691.25,189.50 L1691.25,192.25 A4.22,4.22 0 0 1 1686.77,195.16 A4.22,4.22 0 0 1 1682.25,192.25 L1682.25,189.75 L1681.75,189.25 L1681.75,174.50 L1682.25,173.75 L1682.25,171.25 A4.19,4.19 0 0 1 1686.73,168.32 A4.19,4.19 0 0 1 1691.25,171.25 Z" style="fill:#4b5057;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
-      <g id="kra_50_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
-        <g id="kra_50" inkscape:label="front_sight_pin">
-          <circle id="winmninetyfive_barrel__front_sight_pin_0" cx="2574.00" cy="63.25" r="3.05" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
+    </g>
+    <g id="g_winmninetyfive_sling_loop_front" inkscape:label="g_winmninetyfive_sling_loop_front">
+      <g id="kra_46_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
+        <g id="kra_46" inkscape:label="Rectangle015">
+          <path id="winmninetyfive_barrel__Rectangle015_0" d="M2361.50,147.25 L2363.75,147.75 L2366.25,150.25 L2366.75,151.75 L2366.75,178.50 A4.64,4.64 0 0 1 2361.92,182.70 A4.64,4.64 0 0 1 2357.00,178.75 L2357.00,151.50 A5.15,5.15 0 0 1 2361.50,147.25 Z" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
+          <path id="winmninetyfive_barrel__Rectangle015_1" d="M2366.25,175.50 L2362.50,178.75 A5.73,5.73 0 0 1 2358.50,176.77 A5.73,5.73 0 0 1 2357.00,172.50 L2357.00,157.75 A4.60,4.60 0 0 1 2359.24,152.74 A4.60,4.60 0 0 1 2364.52,152.85 A4.60,4.60 0 0 1 2366.75,158.00 L2366.75,172.25 L2366.25,175.50 Z" style="fill:#4b5057;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
     </g>
@@ -516,13 +520,6 @@
           <path id="winmninetyfive_receiver_inner__Rectangle018_2" d="M1407.50,50.25 L1409.00,50.25 L1411.50,52.75 L1411.50,54.50 L1409.00,57.00 L1407.50,57.00 L1405.00,54.50 L1405.00,52.75 Z M1414.50,59.50 L1416.25,59.50 L1418.75,62.00 L1418.75,66.00 L1416.25,68.50 L1413.50,68.50 L1411.00,66.00 L1411.00,63.25 Z" style="fill:#2a2d32;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
-      <g id="kra_86_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
-        <g id="kra_86" inkscape:label="Rectangle016">
-          <path id="winmninetyfive_sling_swivels__Rectangle016_0" d="M349.00,449.75 L344.00,449.75 L342.00,446.50 L342.00,422.50 L343.00,420.00 L342.00,417.50 L340.25,415.50 L339.50,413.00 L339.50,384.50 A6.61,6.61 0 0 1 346.04,378.00 A6.61,6.61 0 0 1 353.25,383.75 L353.50,412.75 L352.75,415.50 A5.17,5.17 0 0 0 350.75,422.00 L350.75,447.00 L349.00,449.75 Z M348.89,384.54 A2.41,2.41 0 1 0 344.06,384.54 A2.41,2.41 0 1 0 348.89,384.54 Z M348.88,412.53 A2.41,2.41 0 1 0 344.06,412.53 A2.41,2.41 0 1 0 348.88,412.53 Z" style="fill:#212428;fill-rule:evenodd;stroke:none" />
-          <path id="winmninetyfive_sling_swivels__Rectangle016_1" d="M343.75,406.25 L346.25,408.75 L349.25,406.25 L352.75,409.75 L350.25,412.25 L352.75,415.00 A5.42,5.42 0 0 0 350.75,422.00 L350.75,447.00 L348.00,449.75 L345.00,449.75 L342.00,446.50 L342.00,422.50 L343.00,420.00 L342.00,417.50 L340.00,414.75 L342.50,412.50 L340.25,409.50 L343.75,406.25 Z M343.00,412.75 A3.54,3.54 0 0 0 346.72,414.79 A3.54,3.54 0 0 0 350.00,412.25 L346.25,409.00 L343.00,412.75 Z" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
-          <path id="winmninetyfive_sling_swivels__Rectangle016_2" d="M345.00,421.00 L348.00,421.00 L350.75,424.25 L350.75,444.75 L348.00,448.00 L345.00,448.00 L342.00,444.50 L342.00,424.50 Z" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
       <g id="kra_87_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
         <g id="kra_87" inkscape:label="Sphere025">
           <path id="winmninetyfive_sling_swivels__Sphere025_0" d="M354.25,330.00 L359.00,334.25 L361.50,339.00 L370.00,370.50 L372.75,372.00 L374.00,373.50 L370.50,376.50 L367.75,377.50 L366.75,377.00 A6.55,6.55 0 0 1 359.75,378.25 L358.75,377.25 L360.75,372.75 L354.50,350.50 A23.04,23.04 0 0 1 354.25,330.00 Z" style="fill:#2a2d32;fill-rule:evenodd;stroke:none" />
@@ -531,6 +528,21 @@
       <g id="kra_88_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
         <g id="kra_88" inkscape:label="Sphere026">
           <path id="winmninetyfive_sling_swivels__Sphere026_0" d="M312.75,341.25 L317.25,345.25 L320.00,350.75 L328.25,381.50 L332.25,384.50 L332.25,385.00 L329.50,387.25 L326.75,388.50 L325.00,388.00 L324.00,389.25 L318.50,389.50 L317.00,388.25 L319.00,383.75 L312.25,359.50 L310.50,350.50 L310.50,345.75 L311.50,342.50 Z" style="fill:#2a2d32;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
+      <g id="kra_91_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
+        <g id="kra_91" inkscape:label="rear_swivel_screw">
+          <path id="winmninetyfive_sling_swivels__rear_swivel_screw_0" d="M375.75,367.00 A3.78,3.78 0 0 1 377.27,371.80 A3.78,3.78 0 0 1 373.00,374.50 A18.42,18.42 0 0 0 355.50,382.25 L355.50,386.50 L353.25,390.00 L348.75,393.00 L344.00,393.00 L340.50,391.25 L337.25,386.50 A28.64,28.64 0 0 0 315.25,390.00 A4.60,4.60 0 0 1 312.00,384.75 L313.50,383.50 L375.00,367.00 L375.75,367.00 Z M348.88,384.51 A2.41,2.41 0 1 0 344.06,384.51 A2.41,2.41 0 1 0 348.88,384.51 Z" style="fill:#2a2d32;fill-rule:evenodd;stroke:none" />
+          <path id="winmninetyfive_sling_swivels__rear_swivel_screw_1" d="M374.00,367.50 L376.50,370.00 L376.75,371.25 L373.75,374.00 L366.00,375.25 L361.25,377.25 L358.75,377.50 A7.13,7.13 0 0 0 354.75,387.00 L351.00,391.25 A9.38,9.38 0 0 1 342.70,391.75 A9.38,9.38 0 0 1 336.75,385.50 A13.64,13.64 0 0 0 325.00,386.25 L316.00,389.50 L312.75,386.00 L315.25,383.00 L373.00,367.50 L374.00,367.50 Z M348.88,384.51 A2.41,2.41 0 1 0 344.06,384.51 A2.41,2.41 0 1 0 348.88,384.51 Z" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
+    </g>
+    <g id="g_winmninetyfive_sling_loop_rear" inkscape:label="g_winmninetyfive_sling_loop_rear">
+      <g id="kra_86_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
+        <g id="kra_86" inkscape:label="Rectangle016">
+          <path id="winmninetyfive_sling_swivels__Rectangle016_0" d="M349.00,449.75 L344.00,449.75 L342.00,446.50 L342.00,422.50 L343.00,420.00 L342.00,417.50 L340.25,415.50 L339.50,413.00 L339.50,384.50 A6.61,6.61 0 0 1 346.04,378.00 A6.61,6.61 0 0 1 353.25,383.75 L353.50,412.75 L352.75,415.50 A5.17,5.17 0 0 0 350.75,422.00 L350.75,447.00 L349.00,449.75 Z M348.89,384.54 A2.41,2.41 0 1 0 344.06,384.54 A2.41,2.41 0 1 0 348.89,384.54 Z M348.88,412.53 A2.41,2.41 0 1 0 344.06,412.53 A2.41,2.41 0 1 0 348.88,412.53 Z" style="fill:#212428;fill-rule:evenodd;stroke:none" />
+          <path id="winmninetyfive_sling_swivels__Rectangle016_1" d="M343.75,406.25 L346.25,408.75 L349.25,406.25 L352.75,409.75 L350.25,412.25 L352.75,415.00 A5.42,5.42 0 0 0 350.75,422.00 L350.75,447.00 L348.00,449.75 L345.00,449.75 L342.00,446.50 L342.00,422.50 L343.00,420.00 L342.00,417.50 L340.00,414.75 L342.50,412.50 L340.25,409.50 L343.75,406.25 Z M343.00,412.75 A3.54,3.54 0 0 0 346.72,414.79 A3.54,3.54 0 0 0 350.00,412.25 L346.25,409.00 L343.00,412.75 Z" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
+          <path id="winmninetyfive_sling_swivels__Rectangle016_2" d="M345.00,421.00 L348.00,421.00 L350.75,424.25 L350.75,444.75 L348.00,448.00 L345.00,448.00 L342.00,444.50 L342.00,424.50 Z" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
       <g id="kra_89_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
@@ -542,12 +554,6 @@
         <g id="kra_90" inkscape:label="Capsule002">
           <circle id="winmninetyfive_sling_swivels__Capsule002_0" cx="346.44" cy="412.53" r="5.49" style="fill:#212428;fill-rule:evenodd;stroke:none" />
           <path id="winmninetyfive_sling_swivels__Capsule002_1" d="M350.75,414.00 L347.25,417.00 A4.25,4.25 0 0 1 342.66,414.42 A4.25,4.25 0 0 1 343.73,409.40 A4.25,4.25 0 0 1 348.86,409.08 A4.25,4.25 0 0 1 350.75,414.00 Z" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
-      <g id="kra_91_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">
-        <g id="kra_91" inkscape:label="rear_swivel_screw">
-          <path id="winmninetyfive_sling_swivels__rear_swivel_screw_0" d="M375.75,367.00 A3.78,3.78 0 0 1 377.27,371.80 A3.78,3.78 0 0 1 373.00,374.50 A18.42,18.42 0 0 0 355.50,382.25 L355.50,386.50 L353.25,390.00 L348.75,393.00 L344.00,393.00 L340.50,391.25 L337.25,386.50 A28.64,28.64 0 0 0 315.25,390.00 A4.60,4.60 0 0 1 312.00,384.75 L313.50,383.50 L375.00,367.00 L375.75,367.00 Z M348.88,384.51 A2.41,2.41 0 1 0 344.06,384.51 A2.41,2.41 0 1 0 348.88,384.51 Z" style="fill:#2a2d32;fill-rule:evenodd;stroke:none" />
-          <path id="winmninetyfive_sling_swivels__rear_swivel_screw_1" d="M374.00,367.50 L376.50,370.00 L376.75,371.25 L373.75,374.00 L366.00,375.25 L361.25,377.25 L358.75,377.50 A7.13,7.13 0 0 0 354.75,387.00 L351.00,391.25 A9.38,9.38 0 0 1 342.70,391.75 A9.38,9.38 0 0 1 336.75,385.50 A13.64,13.64 0 0 0 325.00,386.25 L316.00,389.50 L312.75,386.00 L315.25,383.00 L373.00,367.50 L374.00,367.50 Z M348.88,384.51 A2.41,2.41 0 1 0 344.06,384.51 A2.41,2.41 0 1 0 348.88,384.51 Z" style="fill:#34373d;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
       <g id="kra_92_place" transform="matrix(1.000015 0.000000 0.000000 1.000015 -0.0015 -0.0012)">

@@ -20,9 +20,9 @@
       "x": 968,
       "y": 118,
       "w": 304,
-      "h": 199,
+      "h": 113,
       "method": "K",
-      "notes": "legacy shapes [25, 26, 27, 28, 29, 30]"
+      "notes": "legacy shapes [25, 26, 27, 28, 30]"
     },
     "g_sprmthreehigh_breechblock": {
       "file": "HDG_SprMThreeHigh_Breechblock.png",
@@ -69,14 +69,41 @@
       "method": "K",
       "notes": "legacy shapes [19]"
     },
+    "g_sprmthreehigh_sling_loop_front_1": {
+      "file": "HDG_SprMThreeHigh_SlingLoopFront1.png",
+      "x": 2809,
+      "y": 233,
+      "w": 46,
+      "h": 44,
+      "method": "K",
+      "notes": "legacy shapes [22]"
+    },
+    "g_sprmthreehigh_sling_loop_front_2": {
+      "file": "HDG_SprMThreeHigh_SlingLoopFront2.png",
+      "x": 2838,
+      "y": 233,
+      "w": 39,
+      "h": 42,
+      "method": "K",
+      "notes": "legacy shapes [23]"
+    },
+    "g_sprmthreehigh_sling_loop_guard": {
+      "file": "HDG_SprMThreeHigh_SlingLoopGuard.png",
+      "x": 1050,
+      "y": 304,
+      "w": 19,
+      "h": 60,
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_sprmthreehigh_top": {
       "file": "HDG_SprMThreeHigh_Top.png",
       "x": 1265,
       "y": 119,
-      "w": 1612,
-      "h": 158,
+      "w": 104,
+      "h": 47,
       "method": "K",
-      "notes": "legacy shapes [20, 21, 22, 23]"
+      "notes": "legacy shapes [20, 21]"
     },
     "g_sprmthreehigh_trigger": {
       "file": "HDG_SprMThreeHigh_Trigger.png",

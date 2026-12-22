@@ -147,12 +147,18 @@
       "stock_ferrule"
     ],
     "g_m1rifle_sling_swivels": [
-      "front_sling_swivel",
       "front_sling_swivel_screw",
-      "rear_sling_swivel",
       "but_plate_swivel",
-      "stacking_swivel",
       "stacking_swivel_pin"
+    ],
+    "g_m1rifle_sling_loop_front": [
+      "front_sling_swivel"
+    ],
+    "g_m1rifle_sling_loop_stacking": [
+      "stacking_swivel"
+    ],
+    "g_m1rifle_sling_loop_rear": [
+      "rear_sling_swivel"
     ]
   },
   "exclude_note": "cutaways, the empty helper boxes of assembly groups, the loose guide round, bayonet and scope extras",

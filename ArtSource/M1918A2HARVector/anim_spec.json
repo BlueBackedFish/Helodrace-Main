@@ -509,8 +509,6 @@
     },
     "fixed_4": {
       "shapes": [
-        143,
-        144,
         145,
         146,
         147,
@@ -531,6 +529,28 @@
         1026.2,
         320.0
       ]
+    },
+    "sling_loop_front": {
+      "shapes": [
+        143
+      ],
+      "pivot_kra": [
+        2017.3,
+        304.5
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
+    },
+    "sling_loop_rear": {
+      "shapes": [
+        144
+      ],
+      "pivot_kra": [
+        449.6,
+        480.4
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
     }
   },
   "order": [
@@ -540,6 +560,8 @@
     "bolt_2",
     "fixed_3",
     "bolt",
+    "sling_loop_front",
+    "sling_loop_rear",
     "fixed_4",
     "trigger",
     "body"

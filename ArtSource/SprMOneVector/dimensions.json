@@ -44,11 +44,36 @@
       "source": "no breech: loaded from the muzzle"
     }
   },
-  "poses": [],
+  "poses": [
+    {
+      "name": "sling_back",
+      "rotate": {
+        "g_sprmone_sling_loop_guard": [
+          -60,
+          1067.0,
+          316.5
+        ]
+      }
+    },
+    {
+      "name": "sling_forward",
+      "rotate": {
+        "g_sprmone_sling_loop_guard": [
+          60,
+          1067.0,
+          316.5
+        ]
+      }
+    }
+  ],
   "parts": {
     "g_sprmone_front": {
       "method": "K",
       "notes": "legacy shapes [2, 3, 4]"
+    },
+    "g_sprmone_sling_loop_guard": {
+      "method": "K",
+      "notes": "legacy shapes ['added']"
     },
     "g_sprmone_magazine": {
       "method": "K",
@@ -68,12 +93,13 @@
     },
     "g_sprmone_top": {
       "method": "K",
-      "notes": "legacy shapes [23, 24, 25, 26, 27, 28, 29, 30]"
+      "notes": "legacy shapes [23, 24, 25, 26, 27, 29, 30]"
     }
   },
   "assemblies": {
     "default": [
       "g_sprmone_front",
+      "g_sprmone_sling_loop_guard",
       "g_sprmone_magazine",
       "g_sprmone_trigger",
       "g_sprmone_body",
@@ -94,7 +120,11 @@
     [
       "g_sprmone_body",
       "g_sprmone_hammer"
+    ],
+    [
+      "g_sprmone_front",
+      "g_sprmone_sling_loop_guard"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part; the ramrod lies in its channel with a hairline of air"
+  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part; the ramrod lies in its channel with a hairline of air sling loops: the narrow opening beside a hanging loop."
 }

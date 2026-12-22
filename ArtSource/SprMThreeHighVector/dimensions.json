@@ -54,6 +54,46 @@
           133.7
         ]
       }
+    },
+    {
+      "name": "sling_back",
+      "rotate": {
+        "g_sprmthreehigh_sling_loop_guard": [
+          -60,
+          1059.5,
+          314.0
+        ],
+        "g_sprmthreehigh_sling_loop_front_1": [
+          -60,
+          2831.6,
+          239.0
+        ],
+        "g_sprmthreehigh_sling_loop_front_2": [
+          -60,
+          2857.5,
+          239.0
+        ]
+      }
+    },
+    {
+      "name": "sling_forward",
+      "rotate": {
+        "g_sprmthreehigh_sling_loop_guard": [
+          60,
+          1059.5,
+          314.0
+        ],
+        "g_sprmthreehigh_sling_loop_front_1": [
+          60,
+          2831.6,
+          239.0
+        ],
+        "g_sprmthreehigh_sling_loop_front_2": [
+          60,
+          2857.5,
+          239.0
+        ]
+      }
     }
   ],
   "parts": {
@@ -61,9 +101,21 @@
       "method": "K",
       "notes": "legacy shapes [2, 3, 4, 5]"
     },
+    "g_sprmthreehigh_sling_loop_guard": {
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_sprmthreehigh_trigger": {
       "method": "K",
       "notes": "legacy shapes [6]"
+    },
+    "g_sprmthreehigh_sling_loop_front_2": {
+      "method": "K",
+      "notes": "legacy shapes [23]"
+    },
+    "g_sprmthreehigh_sling_loop_front_1": {
+      "method": "K",
+      "notes": "legacy shapes [22]"
     },
     "g_sprmthreehigh_wood": {
       "method": "K",
@@ -83,7 +135,7 @@
     },
     "g_sprmthreehigh_top": {
       "method": "K",
-      "notes": "legacy shapes [20, 21, 22, 23]"
+      "notes": "legacy shapes [20, 21]"
     },
     "g_sprmthreehigh_hammer": {
       "method": "K",
@@ -91,13 +143,16 @@
     },
     "g_sprmthreehigh_body": {
       "method": "K",
-      "notes": "legacy shapes [25, 26, 27, 28, 29, 30]"
+      "notes": "legacy shapes [25, 26, 27, 28, 30]"
     }
   },
   "assemblies": {
     "default": [
       "g_sprmthreehigh_front",
+      "g_sprmthreehigh_sling_loop_guard",
       "g_sprmthreehigh_trigger",
+      "g_sprmthreehigh_sling_loop_front_2",
+      "g_sprmthreehigh_sling_loop_front_1",
       "g_sprmthreehigh_wood",
       "g_sprmthreehigh_breechblock",
       "g_sprmthreehigh_lock",
@@ -132,7 +187,23 @@
     [
       "g_sprmthreehigh_top",
       "g_sprmthreehigh_body"
+    ],
+    [
+      "g_sprmthreehigh_front",
+      "g_sprmthreehigh_sling_loop_guard"
+    ],
+    [
+      "g_sprmthreehigh_front",
+      "g_sprmthreehigh_sling_loop_front_1"
+    ],
+    [
+      "g_sprmthreehigh_front",
+      "g_sprmthreehigh_sling_loop_front_2"
+    ],
+    [
+      "g_sprmthreehigh_sling_loop_front_1",
+      "g_sprmthreehigh_sling_loop_front_2"
     ]
   ],
-  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part"
+  "allowGaps_note": "anti-aliased hairlines where fixed groups of the legacy drawing meet; the groups are split only to keep the drawing order around the moving parts, and are drawn at rest in one part sling loops: the narrow opening beside a hanging loop."
 }

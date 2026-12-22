@@ -49,8 +49,11 @@
       "name": "bolt_lifted",
       "assembly": [
         "g_sprmthree_body",
+        "g_sprmthree_sling_loop_rear",
         "g_sprmthree_trigger",
         "g_sprmthree_magazine",
+        "g_sprmthree_sling_loop_middle",
+        "g_sprmthree_sling_loop_front",
         "g_sprmthree_fixed_1",
         "g_sprmthree_bolt_lifted"
       ],
@@ -72,17 +75,64 @@
       },
       "assembly": [
         "g_sprmthree_body",
+        "g_sprmthree_sling_loop_rear",
         "g_sprmthree_trigger",
         "g_sprmthree_magazine",
+        "g_sprmthree_sling_loop_middle",
+        "g_sprmthree_sling_loop_front",
         "g_sprmthree_fixed_1",
         "g_sprmthree_bolt_lifted"
       ]
+    },
+    {
+      "name": "sling_back",
+      "rotate": {
+        "g_sprmthree_sling_loop_rear": [
+          -60,
+          306.1,
+          490.1
+        ],
+        "g_sprmthree_sling_loop_middle": [
+          -60,
+          1875.5,
+          273.7
+        ],
+        "g_sprmthree_sling_loop_front": [
+          -60,
+          2433.3,
+          243.9
+        ]
+      }
+    },
+    {
+      "name": "sling_forward",
+      "rotate": {
+        "g_sprmthree_sling_loop_rear": [
+          60,
+          306.1,
+          490.1
+        ],
+        "g_sprmthree_sling_loop_middle": [
+          60,
+          1875.5,
+          273.7
+        ],
+        "g_sprmthree_sling_loop_front": [
+          60,
+          2433.3,
+          243.9
+        ]
+      }
     }
   ],
   "parts": {
     "g_sprmthree_body": {
       "method": "K",
       "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]"
+    },
+    "g_sprmthree_sling_loop_rear": {
+      "method": "K",
+      "notes": "legacy shapes [98]"
     },
     "g_sprmthree_trigger": {
       "method": "K",
@@ -92,9 +142,17 @@
       "method": "K",
       "notes": "legacy shapes [35, 36, 37]"
     },
+    "g_sprmthree_sling_loop_middle": {
+      "method": "K",
+      "notes": "legacy shapes [49]"
+    },
+    "g_sprmthree_sling_loop_front": {
+      "method": "K",
+      "notes": "legacy shapes [42]"
+    },
     "g_sprmthree_fixed_1": {
       "method": "K",
-      "notes": "legacy shapes [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]"
+      "notes": "legacy shapes [38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]"
     },
     "g_sprmthree_bolt": {
       "method": "K",
@@ -112,8 +170,11 @@
   "assemblies": {
     "default": [
       "g_sprmthree_body",
+      "g_sprmthree_sling_loop_rear",
       "g_sprmthree_trigger",
       "g_sprmthree_magazine",
+      "g_sprmthree_sling_loop_middle",
+      "g_sprmthree_sling_loop_front",
       "g_sprmthree_fixed_1",
       "g_sprmthree_bolt",
       "g_sprmthree_bolt_handle"
@@ -204,7 +265,11 @@
     [
       "g_sprmthree_bolt_handle",
       "g_sprmthree_bolt_lifted"
+    ],
+    [
+      "g_sprmthree_sling_loop_front",
+      "g_sprmthree_fixed_1"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order"
+  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order sling loops: the narrow opening beside a hanging loop."
 }

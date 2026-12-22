@@ -796,18 +796,22 @@
         </g>
       </g>
     </g>
-    <g id="g_m1918a2har_fixed_4" inkscape:label="g_m1918a2har_fixed_4">
+    <g id="g_m1918a2har_sling_loop_front" inkscape:label="g_m1918a2har_sling_loop_front">
       <g id="kra_143_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
         <g id="kra_143" inkscape:label="bracket_swivel">
           <path id="m1918a2har_sling_swivels__bracket_swivel_0" d="M2017.50,362.75 L2013.75,361.25 L2012.75,360.25 L2011.50,357.25 L2011.50,326.50 L2008.25,306.00 A8.82,8.82 0 0 1 2011.98,297.46 A8.82,8.82 0 0 1 2021.10,296.58 A8.82,8.82 0 0 1 2026.50,304.25 L2023.25,325.75 L2023.25,357.25 A5.68,5.68 0 0 1 2017.50,362.75 Z M2022.11,304.46 A4.83,4.83 0 1 0 2012.46,304.46 A4.83,4.83 0 1 0 2022.11,304.46 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
+    </g>
+    <g id="g_m1918a2har_sling_loop_rear" inkscape:label="g_m1918a2har_sling_loop_rear">
       <g id="kra_144_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
         <g id="kra_144" inkscape:label="bracket_swivel 1">
           <path id="m1918a2har_sling_swivels__bracket_swivel_1_0" d="M449.00,471.25 A9.79,9.79 0 0 1 458.75,480.00 L455.50,502.25 L455.75,532.75 A5.68,5.68 0 0 1 449.83,538.22 A5.68,5.68 0 0 1 443.75,533.00 L443.75,502.00 L440.50,481.50 A9.93,9.93 0 0 1 449.00,471.25 Z M454.41,480.34 A4.83,4.83 0 1 0 444.76,480.34 A4.83,4.83 0 1 0 454.41,480.34 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
           <path id="m1918a2har_sling_swivels__bracket_swivel_1_1" d="M455.75,531.00 L455.25,531.25 A5.32,5.32 0 0 1 449.50,536.44 A5.32,5.32 0 0 1 443.75,531.00 L443.75,505.25 A5.36,5.36 0 0 1 449.52,499.83 A5.36,5.36 0 0 1 455.75,505.00 L455.75,531.00 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
+    </g>
+    <g id="g_m1918a2har_fixed_4" inkscape:label="g_m1918a2har_fixed_4">
       <g id="kra_145_place" transform="matrix(1.000007 0.000000 0.000000 1.000007 -0.0007 -51.0015)">
         <g id="kra_145" inkscape:label="bracket_swivel_screw 1">
           <circle id="m1918a2har_sling_swivels__bracket_swivel_screw_1_0" cx="449.68" cy="480.43" r="10.52" style="fill:#27282a;fill-rule:evenodd;stroke:none" />

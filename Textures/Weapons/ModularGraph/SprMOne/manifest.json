@@ -51,14 +51,23 @@
       "method": "K",
       "notes": "legacy shapes [5]"
     },
+    "g_sprmone_sling_loop_guard": {
+      "file": "HDG_SprMOne_SlingLoopGuard.png",
+      "x": 1057,
+      "y": 307,
+      "w": 20,
+      "h": 60,
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
     "g_sprmone_top": {
       "file": "HDG_SprMOne_Top.png",
       "x": 974,
       "y": 112,
       "w": 365,
-      "h": 207,
+      "h": 121,
       "method": "K",
-      "notes": "legacy shapes [23, 24, 25, 26, 27, 28, 29, 30]"
+      "notes": "legacy shapes [23, 24, 25, 26, 27, 29, 30]"
     },
     "g_sprmone_trigger": {
       "file": "HDG_SprMOne_Trigger.png",

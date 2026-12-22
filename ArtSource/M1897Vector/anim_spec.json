@@ -248,7 +248,6 @@
         1,
         2,
         3,
-        4,
         5,
         6,
         7,
@@ -395,6 +394,18 @@
         149,
         150
       ]
+    },
+    "sling_loop": {
+      "shapes": [
+        4,
+        85
+      ],
+      "pivot_kra": [
+        2443.9,
+        182.5
+      ],
+      "motion": "SlingSwivel",
+      "note": "sling swivel loop, hung on its pin (GraphPartMotion.SlingSwivel): drawn straight down"
     }
   },
   "order": [
@@ -403,6 +414,7 @@
     "fixed_2",
     "magazine",
     "body",
+    "sling_loop",
     "forend",
     "hammer",
     "bolt",

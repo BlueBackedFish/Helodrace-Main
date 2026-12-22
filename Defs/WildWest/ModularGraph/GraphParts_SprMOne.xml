@@ -27,6 +27,14 @@
         <layer>1</layer>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/SprMOne/HDG_SprMOne_SlingLoopGuard</texPath>
+        <offset>1057,307</offset>
+        <size>20,60</size>
+        <layer>1.5</layer>
+        <motion>SlingSwivel</motion>
+        <pivot>1067,316.5</pivot>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/SprMOne/HDG_SprMOne_Trigger</texPath>
         <offset>882,246</offset>
         <size>127,98</size>
@@ -51,7 +59,7 @@
       <li>
         <texPath>Weapons/ModularGraph/SprMOne/HDG_SprMOne_Top</texPath>
         <offset>974,112</offset>
-        <size>365,207</size>
+        <size>365,121</size>
         <layer>6</layer>
       </li>
     </layers>

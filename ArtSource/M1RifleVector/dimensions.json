@@ -77,7 +77,10 @@
       "g_m1rifle_op_rod",
       "g_m1rifle_handguard_front",
       "g_m1rifle_gas_system",
-      "g_m1rifle_sling_swivels"
+      "g_m1rifle_sling_loop_front",
+      "g_m1rifle_sling_loop_stacking",
+      "g_m1rifle_sling_swivels",
+      "g_m1rifle_sling_loop_rear"
     ],
     "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
   },
@@ -178,7 +181,10 @@
         "g_m1rifle_handguard_rear",
         "g_m1rifle_handguard_front",
         "g_m1rifle_gas_system",
-        "g_m1rifle_sling_swivels"
+        "g_m1rifle_sling_loop_front",
+        "g_m1rifle_sling_loop_stacking",
+        "g_m1rifle_sling_swivels",
+        "g_m1rifle_sling_loop_rear"
       ],
       "move": {
         "g_m1rifle_bolt": [
@@ -206,6 +212,46 @@
         ]
       },
       "note": "follower raised 1.5 cm as a whole for the hole check only; the real follower arm swings about 1315.4,269.5 (Step 3)"
+    },
+    {
+      "name": "sling_back",
+      "rotate": {
+        "g_m1rifle_sling_loop_front": [
+          -60,
+          1905.7,
+          312.7
+        ],
+        "g_m1rifle_sling_loop_stacking": [
+          -60,
+          2393.2,
+          282.2
+        ],
+        "g_m1rifle_sling_loop_rear": [
+          -60,
+          271.2,
+          556
+        ]
+      }
+    },
+    {
+      "name": "sling_forward",
+      "rotate": {
+        "g_m1rifle_sling_loop_front": [
+          60,
+          1905.7,
+          312.7
+        ],
+        "g_m1rifle_sling_loop_stacking": [
+          60,
+          2393.2,
+          282.2
+        ],
+        "g_m1rifle_sling_loop_rear": [
+          60,
+          271.2,
+          556
+        ]
+      }
     }
   ],
   "allowGaps": [
@@ -297,7 +343,19 @@
     },
     "g_m1rifle_sling_swivels": {
       "method": "W",
-      "notes": "traced from the WOG model (front_sling_swivel, front_sling_swivel_screw, rear_sling_swivel, but_plate_swivel, stacking_swivel, stacking_swivel_pin)"
+      "notes": "traced from the WOG model (front_sling_swivel_screw, but_plate_swivel, stacking_swivel_pin); the swinging loops are their own parts; rear_swivel_bracket drawn: the bracket let into the stock under the rear loop, covering the notch in the stock outline"
+    },
+    "g_m1rifle_sling_loop_front": {
+      "method": "W",
+      "notes": "traced from the WOG model (front_sling_swivel); swings on its pin (SlingSwivel)"
+    },
+    "g_m1rifle_sling_loop_stacking": {
+      "method": "W",
+      "notes": "traced from the WOG model (stacking_swivel); swings on its pin (SlingSwivel)"
+    },
+    "g_m1rifle_sling_loop_rear": {
+      "method": "W",
+      "notes": "traced from the WOG model (rear_sling_swivel) below its hinge; swings on its pin (SlingSwivel)"
     }
   },
   "dims": {

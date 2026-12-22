@@ -20,7 +20,7 @@
       "x": 251,
       "y": 345,
       "w": 2507,
-      "h": 431,
+      "h": 396,
       "method": "K",
       "notes": "legacy shapes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]"
     },
@@ -31,7 +31,7 @@
       "w": 2442,
       "h": 404,
       "method": "K",
-      "notes": "legacy shapes [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]"
+      "notes": "legacy shapes [49, 50, 51, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]"
     },
     "g_m1903pedersen_magazine": {
       "file": "HDG_M1903Pedersen_Magazine.png",
@@ -41,6 +41,33 @@
       "h": 349,
       "method": "K",
       "notes": "legacy shapes [79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92]"
+    },
+    "g_m1903pedersen_sling_loop_front": {
+      "file": "HDG_M1903Pedersen_SlingLoopFront.png",
+      "x": 2422,
+      "y": 476,
+      "w": 22,
+      "h": 60,
+      "method": "K",
+      "notes": "legacy shapes [56]"
+    },
+    "g_m1903pedersen_sling_loop_middle": {
+      "file": "HDG_M1903Pedersen_SlingLoopMiddle.png",
+      "x": 1864,
+      "y": 506,
+      "w": 23,
+      "h": 59,
+      "method": "K",
+      "notes": "legacy shapes [63]"
+    },
+    "g_m1903pedersen_sling_loop_rear": {
+      "file": "HDG_M1903Pedersen_SlingLoopRear.png",
+      "x": 300,
+      "y": 727,
+      "w": 12,
+      "h": 49,
+      "method": "K",
+      "notes": "legacy shapes [93]"
     },
     "g_m1903pedersen_trigger": {
       "file": "HDG_M1903Pedersen_Trigger.png",

@@ -75,6 +75,36 @@
       ]
     },
     {
+      "name": "sling_back",
+      "rotate": {
+        "g_m1918a2har_sling_loop_front": [
+          -60,
+          2017.3,
+          253.5
+        ],
+        "g_m1918a2har_sling_loop_rear": [
+          -60,
+          449.6,
+          429.4
+        ]
+      }
+    },
+    {
+      "name": "sling_forward",
+      "rotate": {
+        "g_m1918a2har_sling_loop_front": [
+          60,
+          2017.3,
+          253.5
+        ],
+        "g_m1918a2har_sling_loop_rear": [
+          60,
+          449.6,
+          429.4
+        ]
+      }
+    },
+    {
       "name": "magazine_out",
       "move": {
         "g_m1918a2har_magazine": [
@@ -109,9 +139,17 @@
       "method": "K",
       "notes": "legacy shapes [133, 134, 135, 136, 137, 138, 139, 140, 141, 142]"
     },
+    "g_m1918a2har_sling_loop_front": {
+      "method": "K",
+      "notes": "legacy shapes [143]"
+    },
+    "g_m1918a2har_sling_loop_rear": {
+      "method": "K",
+      "notes": "legacy shapes [144]"
+    },
     "g_m1918a2har_fixed_4": {
       "method": "K",
-      "notes": "legacy shapes [143, 144, 145, 146, 147, 148, 149, 150, 151]"
+      "notes": "legacy shapes [145, 146, 147, 148, 149, 150, 151]"
     },
     "g_m1918a2har_trigger": {
       "method": "K",
@@ -130,6 +168,8 @@
       "g_m1918a2har_bolt_2",
       "g_m1918a2har_fixed_3",
       "g_m1918a2har_bolt",
+      "g_m1918a2har_sling_loop_front",
+      "g_m1918a2har_sling_loop_rear",
       "g_m1918a2har_fixed_4",
       "g_m1918a2har_trigger",
       "g_m1918a2har_body"

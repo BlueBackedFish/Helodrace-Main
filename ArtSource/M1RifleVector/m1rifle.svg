@@ -392,29 +392,38 @@
         <path id="m1rifle_gas_system__gas_cylinder_0" d="M2634.00,189.75 L2656.00,189.75 L2657.00,191.00 L2654.75,193.75 L2674.50,193.75 L2675.50,194.75 L2675.50,280.00 L2674.50,281.00 L2529.75,281.00 L2529.75,282.25 L2528.75,283.25 L2526.50,283.25 L2526.50,286.25 L2538.75,286.25 L2539.75,287.25 L2539.75,292.50 L2538.75,293.50 L2495.75,293.50 L2494.75,292.50 L2494.75,287.25 L2495.75,286.25 L2498.00,286.25 L2498.00,283.25 L2495.75,283.25 L2494.75,282.25 L2494.75,281.00 L2406.25,281.00 L2405.50,286.25 L2403.00,290.50 L2398.00,294.00 L2394.00,295.00 L2388.50,294.00 L2384.50,291.75 L2381.00,286.50 L2380.50,283.25 L2369.25,283.25 L2368.25,282.25 L2368.25,274.00 L2369.25,273.00 L2372.75,273.00 L2372.75,194.75 L2373.75,193.75 L2394.00,193.75 L2395.00,194.75 L2395.00,237.00 L2623.25,236.75 L2623.25,194.75 L2624.25,193.75 L2635.50,193.75 L2633.00,191.00 Z M2398.01,282.15 A4.84,4.84 0 1 0 2388.33,282.15 A4.84,4.84 0 1 0 2398.01,282.15 Z" style="fill:#2b313b;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
+    <g id="g_m1rifle_sling_loop_front" inkscape:label="g_m1rifle_sling_loop_front">
+      <g id="m1rifle_sling_loops__front_sling_swivel" inkscape:label="front_sling_swivel">
+        <path id="m1rifle_sling_loops__front_sling_swivel_0" d="M1905.25,300.75 L1911.25,302.00 L1916.25,307.25 L1917.50,312.50 L1915.75,318.25 L1911.50,322.25 L1911.50,361.25 L1905.75,365.00 L1901.25,362.50 L1900.00,361.25 L1900.00,322.25 L1895.50,318.00 L1894.00,313.25 L1895.25,307.00 L1900.00,302.00 Z M1910.44,312.66 A4.76,4.76 0 1 0 1900.92,312.66 A4.76,4.76 0 1 0 1910.44,312.66 Z" style="fill:#2b313b;fill-rule:evenodd;stroke:none" />
+        <path id="m1rifle_sling_loops__front_sling_swivel_1" d="M1905.25,325.75 L1908.75,327.25 L1911.50,330.00 L1911.50,360.50 L1908.75,363.25 L1905.75,365.00 L1902.50,363.25 L1900.00,360.75 L1900.00,330.00 L1902.75,327.25 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
+        <path id="m1rifle_sling_loops__front_sling_swivel_2" d="M1905.50,326.00 L1909.00,328.00 L1911.50,330.50 L1911.50,360.00 L1908.75,362.75 L1906.00,364.50 L1903.00,363.00 L1900.00,360.00 L1900.00,330.50 L1902.75,327.75 Z" style="fill:#404856;fill-rule:evenodd;stroke:none" />
+      </g>
+    </g>
+    <g id="g_m1rifle_sling_loop_stacking" inkscape:label="g_m1rifle_sling_loop_stacking">
+      <g id="m1rifle_sling_loops__stacking_swivel" inkscape:label="stacking_swivel">
+        <path id="m1rifle_sling_loops__stacking_swivel_0" d="M2392.75,269.75 L2398.25,271.25 L2402.25,274.50 L2404.25,276.75 L2405.25,281.50 L2403.75,287.75 L2399.00,292.00 L2399.00,330.75 L2393.25,334.50 L2388.75,332.00 L2387.50,330.75 L2387.50,292.00 L2382.75,288.00 L2381.00,282.25 L2382.25,276.25 L2387.50,271.50 Z M2388.25,282.25 L2389.00,285.00 L2390.25,286.25 L2393.50,287.00 L2397.00,285.50 L2398.00,281.75 L2397.50,279.75 L2396.25,278.00 L2393.00,277.25 L2390.25,278.00 L2389.00,279.25 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
+        <path id="m1rifle_sling_loops__stacking_swivel_1" d="M2393.00,295.50 L2396.50,297.50 L2399.00,300.00 L2399.00,329.50 L2396.25,332.25 L2393.25,334.00 L2390.50,332.50 L2387.50,329.50 L2387.50,300.00 L2390.25,297.25 Z" style="fill:#404856;fill-rule:evenodd;stroke:none" />
+      </g>
+    </g>
     <g id="g_m1rifle_sling_swivels" inkscape:label="g_m1rifle_sling_swivels">
+      <g id="m1rifle_sling_swivels__rear_swivel_bracket" inkscape:label="rear_swivel_bracket">
+        <path id="m1rifle_sling_swivels__rear_swivel_bracket_0" d="M261.50,551.00 L281.00,544.50 L281.00,554.50 L277.50,560.00 L267.00,563.00 L261.50,561.00 Z" style="fill:#2b313b;fill-rule:evenodd;stroke:none" />
+      </g>
       <g id="m1rifle_sling_swivels__but_plate_swivel" inkscape:label="but_plate_swivel">
         <path id="m1rifle_sling_swivels__but_plate_swivel_0" d="M151.00,364.25 L153.75,364.25 L154.75,365.25 L155.50,377.25 L154.50,378.25 L101.50,382.50 L99.50,384.75 L95.50,386.00 L94.25,385.00 L92.75,367.50 L93.75,366.25 L99.00,367.00 L100.00,368.00 L100.00,368.75 L101.00,368.75 Z" style="fill:#2b313b;fill-rule:evenodd;stroke:none" />
         <path id="m1rifle_sling_swivels__but_plate_swivel_1" d="M95.75,370.00 L97.75,370.50 L100.50,373.50 L100.75,378.75 L98.00,381.50 L96.75,382.00 L93.75,379.50 L93.50,377.25 L93.25,372.50 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
       </g>
-      <g id="m1rifle_sling_swivels__front_sling_swivel" inkscape:label="front_sling_swivel">
-        <path id="m1rifle_sling_swivels__front_sling_swivel_0" d="M1905.25,300.75 L1911.25,302.00 L1916.25,307.25 L1917.50,312.50 L1915.75,318.25 L1911.50,322.25 L1911.50,361.25 L1905.75,365.00 L1901.25,362.50 L1900.00,361.25 L1900.00,322.25 L1895.50,318.00 L1894.00,313.25 L1895.25,307.00 L1900.00,302.00 Z M1910.44,312.66 A4.76,4.76 0 1 0 1900.92,312.66 A4.76,4.76 0 1 0 1910.44,312.66 Z" style="fill:#2b313b;fill-rule:evenodd;stroke:none" />
-        <path id="m1rifle_sling_swivels__front_sling_swivel_1" d="M1905.25,325.75 L1908.75,327.25 L1911.50,330.00 L1911.50,360.50 L1908.75,363.25 L1905.75,365.00 L1902.50,363.25 L1900.00,360.75 L1900.00,330.00 L1902.75,327.25 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
-        <path id="m1rifle_sling_swivels__front_sling_swivel_2" d="M1905.50,326.00 L1909.00,328.00 L1911.50,330.50 L1911.50,360.00 L1908.75,362.75 L1906.00,364.50 L1903.00,363.00 L1900.00,360.00 L1900.00,330.50 L1902.75,327.75 Z" style="fill:#404856;fill-rule:evenodd;stroke:none" />
-      </g>
       <g id="m1rifle_sling_swivels__front_sling_swivel_screw" inkscape:label="front_sling_swivel_screw">
         <circle id="m1rifle_sling_swivels__front_sling_swivel_screw_0" cx="1905.71" cy="312.67" r="9.41" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
       </g>
-      <g id="m1rifle_sling_swivels__rear_sling_swivel" inkscape:label="rear_sling_swivel">
-        <path id="m1rifle_sling_swivels__rear_sling_swivel_0" d="M266.50,522.50 L276.00,522.50 L277.00,523.50 L277.00,594.75 L271.75,598.25 L270.75,598.25 L265.50,594.75 L265.50,523.50 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
-        <path id="m1rifle_sling_swivels__rear_sling_swivel_1" d="M271.00,559.50 L274.25,561.25 L277.00,564.00 L277.00,593.50 L274.25,596.25 L271.25,598.00 L268.25,596.25 L265.50,593.50 L265.50,564.00 L268.25,561.25 Z" style="fill:#404856;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m1rifle_sling_swivels__stacking_swivel" inkscape:label="stacking_swivel">
-        <path id="m1rifle_sling_swivels__stacking_swivel_0" d="M2392.75,269.75 L2398.25,271.25 L2402.25,274.50 L2404.25,276.75 L2405.25,281.50 L2403.75,287.75 L2399.00,292.00 L2399.00,330.75 L2393.25,334.50 L2388.75,332.00 L2387.50,330.75 L2387.50,292.00 L2382.75,288.00 L2381.00,282.25 L2382.25,276.25 L2387.50,271.50 Z M2388.25,282.25 L2389.00,285.00 L2390.25,286.25 L2393.50,287.00 L2397.00,285.50 L2398.00,281.75 L2397.50,279.75 L2396.25,278.00 L2393.00,277.25 L2390.25,278.00 L2389.00,279.25 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
-        <path id="m1rifle_sling_swivels__stacking_swivel_1" d="M2393.00,295.50 L2396.50,297.50 L2399.00,300.00 L2399.00,329.50 L2396.25,332.25 L2393.25,334.00 L2390.50,332.50 L2387.50,329.50 L2387.50,300.00 L2390.25,297.25 Z" style="fill:#404856;fill-rule:evenodd;stroke:none" />
-      </g>
       <g id="m1rifle_sling_swivels__stacking_swivel_pin" inkscape:label="stacking_swivel_pin">
         <circle id="m1rifle_sling_swivels__stacking_swivel_pin_0" cx="2393.16" cy="282.16" r="8.05" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
+      </g>
+    </g>
+    <g id="g_m1rifle_sling_loop_rear" inkscape:label="g_m1rifle_sling_loop_rear">
+      <g id="m1rifle_sling_loops__rear_sling_swivel" inkscape:label="rear_sling_swivel">
+        <path id="m1rifle_sling_loops__rear_sling_swivel_0" d="M277.00,556.00 L277.00,594.75 L271.75,598.25 L270.75,598.25 L265.50,594.75 L265.50,556.00 A5.75,5.75 0 0 1 277.00,556.00 Z" style="fill:#353c48;fill-rule:evenodd;stroke:none" />
+        <path id="m1rifle_sling_loops__rear_sling_swivel_1" d="M271.00,559.50 L274.25,561.25 L277.00,564.00 L277.00,593.50 L274.25,596.25 L271.25,598.00 L268.25,596.25 L265.50,593.50 L265.50,564.00 L268.25,561.25 Z" style="fill:#404856;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
   </g>
